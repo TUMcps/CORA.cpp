@@ -31,8 +31,10 @@
 //           poly_problem - the same with initial_set a polynomial zonotope of dimension n
 //           alg - the algorithm:
 //             alg::Standard       sets over the steps by the homogeneous and the input solution,
-//                                 reduced to zonotope_order after each step with an input set
-//                                 (time_step, taylor_terms, zonotope_order)
+//                                 reduced to zonotope_order after each step with an input set; on
+//                                 the lean backend, or with method = sound, with every rounding
+//                                 error (time_step, taylor_terms, zonotope_order, linear_step,
+//                                 method)
 //             alg::WrappingFree   the input solutions are accumulated as a box (time_step,
 //                                 taylor_terms)
 //             alg::FromStart      each step maps the solution of the first step forward by e^{A k
@@ -76,7 +78,7 @@
 
 // Authors:       Claude Opus 5.5
 // Written:       02-November-2026
-// Last update:   14-December-2026
+// Last update:   22-December-2026
 // Reviewed:      ---
 
 // CORA authors: Mark Wetzlinger, Matthias Althoff

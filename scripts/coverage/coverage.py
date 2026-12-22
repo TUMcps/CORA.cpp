@@ -174,6 +174,14 @@ reviewed decisions, each with its reason, are in [certificates-decisions.json](c
 
 # the ledger of CORA.cpp's own algorithms
 HEADER += """
+**What the certified share means.** The benchmark report and panel (b) of the status figure count the lines that a
+benchmark executes. A line is certified if it belongs to a proven algorithm: its rows are at `oracle`, so the
+computation has a theorem and is compared bit for bit with CORALean on the lean backend. The benchmarks may run on
+another backend: the share then says that the algorithm is proven, not that the run is certified, since a certificate
+holds only for the lean backend. Where another backend takes another path than lean, only the lines that really run
+count: `alg::Standard` takes its proven steps on lean and those of CORA on eigen, so a benchmark on eigen gets nothing
+for the proven ones. Such paths therefore have files and rows of their own.
+
 **CORA.cpp's own algorithms.** The algorithms and solvers that the ARCH-COMP and VNN-COMP instances run and
 that have no CORA function (energy, exp-ball, Lyapunov, Krylov windows, linprog, ...) are rows `coracpp/<area>/<name>`
 of [coracpp-algorithms.json](coracpp-algorithms.json); [coracpp-algorithms.md](coracpp-algorithms.md) lists

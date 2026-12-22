@@ -149,6 +149,28 @@ bool Tensor::allows_threads() const { return priv_backend_threads(impl_->backend
 bool Tensor::products_as_eigen() const { return impl_->backend == backend_id::eigen; }
 
 
+// ===================================  holds_host_doubles  =================================== //
+// Authors:       Claude Opus 5.6
+// Written:       22-December-2026
+// Last update:   ---
+// Reviewed:      ---
+
+/// Whether the entries are doubles in the memory of the CPU, read unchanged by a host algorithm.
+bool Tensor::holds_host_doubles() const {
+    return impl_->dtype == DType::float64 && device() == "cpu";
+}
+
+
+// ====================================  computes_as_lean  ==================================== //
+// Authors:       Claude Opus 5.6
+// Written:       22-December-2026
+// Last update:   ---
+// Reviewed:      ---
+
+/// Whether the operations are those of the CORALean oracle (the lean backend).
+bool Tensor::computes_as_lean() const { return impl_->backend == backend_id::lean; }
+
+
 // ===========================================  to  =========================================== //
 // Authors:       Claude Sonnet 5.5
 // Written:       01-October-2026

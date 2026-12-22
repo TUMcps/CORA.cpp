@@ -48,40 +48,16 @@ using Steps = std::optional<std::vector<AdaptiveSoundStep>>;
 
 // The comparison ----------------------------------------------------------------------------------
 
-/// Counts the values compared, and those that differ.
-struct Count {
-    int64_t values = 0, wrong = 0;
-    void operator()(double mine, const Json &theirs) {
-        ++values;
-        wrong += mine == test::wire_value(theirs.text) ? 0 : 1;
-    }
-    void operator()(const std::vector<double> &mine, const Json &theirs) {
-        const std::vector<Json> &data = theirs["data"].items;
-        wrong += mine.size() == data.size() ? 0 : 1;
-        for (std::size_t i = 0; i < mine.size() && i < data.size(); ++i) {
-            (*this)(mine[i], data[i]);
-        }
-    }
-    void operator()(const VerifyZono &mine, const Json &theirs) {
-        const std::vector<Json> &G = theirs["G"].items;
-        (*this)(mine.c, theirs["c"]);
-        (*this)(mine.r, theirs["r"]);
-        wrong += mine.G.size() == G.size() ? 0 : 1;
-        for (std::size_t g = 0; g < mine.G.size() && g < G.size(); ++g) {
-            (*this)(mine.G[g], G[g]);
-        }
-    }
-};
-
 /// The steps against the expected ones.
-void aux_compare(const std::string &name, const Steps &mine, const Json &expected, Count &total) {
+void aux_compare(const std::string &name, const Steps &mine, const Json &expected,
+                 test::ValueCount &total) {
     check(mine.has_value() == expected["ok"].boolean, name + ": computed by both or neither");
     if (!mine || !expected["ok"].boolean) {
         return;
     }
     const std::vector<Json> &theirs = expected["steps"].items;
     check(mine->size() == theirs.size(), name + ": the same number of steps");
-    Count n;
+    test::ValueCount n;
     for (std::size_t j = 0; j < mine->size() && j < theirs.size(); ++j) {
         const AdaptiveSoundStep &a = (*mine)[j];
         const Json &b = theirs[j];
@@ -127,7 +103,7 @@ void aux_pass_agrees(const std::string &name, VerifyZonotopePass &pass, const St
 
 /// Every fixture: the steps against the expected ones and the pass on their grid.
 void fixtures_agree() {
-    Count total;
+    test::ValueCount total;
     const std::vector<test::AdaptiveCase> fixtures = test::adaptive_fixtures();
     for (const test::AdaptiveCase &c : fixtures) {
         VerifyZonotopePass pass = test::adaptive_pass(c);

@@ -79,7 +79,7 @@ std::optional<std::vector<lean::AdaptiveSoundStep>> aux_theirs(const AdaptiveCas
 
 /// An output set against the oracle's.
 void aux_check_set(const std::string &at, const VerifyZono &mine,
-                   const lean::AdaptiveSoundSet &theirs, Seen &seen) {
+                   const lean::SoundOutputSet &theirs, Seen &seen) {
     const auto q = int64_t(mine.c.size());
     test::oracle::check(at + " c", Tensor::from_data(mine.c, {q, 1}), theirs.c);
     test::oracle::check(at + " r", Tensor::from_data(mine.r, {q, 1}), theirs.r);

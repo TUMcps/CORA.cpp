@@ -54,6 +54,7 @@
 #include "cora/dynamics/lin_param_sys/lin_param_sys.h"
 #include "cora/dynamics/linear_sys/algorithms/linear_step.h"
 #include "cora/dynamics/linear_sys/algorithms/standard.h"
+#include "cora/dynamics/linear_sys/algorithms/standard_method.h"
 #include "cora/dynamics/linear_sys/linear_sys.h"
 #include "cora/dynamics/nonlinear_sys/algorithms/linearization.h"
 #include "cora/dynamics/nonlinear_sys/algorithms/poly_nonlinear_reach.h"
@@ -287,6 +288,12 @@ class BundleSteps {
             canonical_.emplace(sys.A(), sys.A().eye_like());
             init_own(*canonical_, U_state, flow, horizon);
             return;
+        }
+        // the sound steps are not made for a location: their error bound reaches the guards
+        if (standard->method == alg::StandardMethod::sound) {
+            CORA_FAIL(Error::not_supported,
+                      "method = sound of alg::Standard does not run in a location of a hybrid "
+                      "automaton; use method = cora");
         }
         // the float step with an input set on a single zonotope, window by window
         if (standard->linear_step == alg::LinearStep::coralean) {

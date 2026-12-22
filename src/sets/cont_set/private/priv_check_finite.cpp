@@ -43,9 +43,9 @@
 #include "cora/sets/polytope/polytope.h"
 #include "cora/sets/zono_bundle/zono_bundle.h"
 #include "cora/sets/zonotope/zonotope.h"
+#include "global/tensor/private/priv_entries_finite.h"
 
 #include <algorithm>
-#include <cmath>
 #include <initializer_list>
 
 namespace cora::sets {
@@ -54,19 +54,14 @@ namespace cora::sets {
 
 namespace {
 
-/// Whether the sum of the entries is finite, which only finite entries have (they may overflow).
-bool aux_finite_sum(const Tensor &t) {
-    return !t.defined() || t.numel() == 0 || std::isfinite(t.detach().sum().item());
-}
-
 /// Whether no entry of t is NaN; infinite ones are allowed.
 bool aux_no_nan(const Tensor &t) {
-    return aux_finite_sum(t) || t.detach().isnan().sum().item() == 0.0;
+    return priv_all_finite(t) || t.detach().isnan().sum().item() == 0.0;
 }
 
 /// Whether every entry of every one of the tensors is finite.
 bool aux_all_finite(std::initializer_list<Tensor> parts) {
-    return std::all_of(parts.begin(), parts.end(), priv_all_finite);
+    return priv_entries_finite({parts.begin(), parts.size()});
 }
 
 /// Whether no entry of any of the tensors is NaN.
@@ -135,8 +130,8 @@ bool aux_comparable(const ContSet &S) {
 // ===========================================  MAIN  =========================================== //
 
 bool priv_all_finite(const Tensor &t) {
-    // 1. a finite sum, or every entry on its own (a sum of finite ones can overflow)
-    return aux_finite_sum(t) || t.detach().isfinite().sum().item() == double(t.numel());
+    // 1. every entry, read in place on the CPU
+    return priv_entries_finite({&t, 1});
 }
 
 void priv_check_finite(const ContSet &S) {

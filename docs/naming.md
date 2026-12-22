@@ -275,6 +275,7 @@ changed, and the reasons are listed below.
 | `options.taylorTerms` | `taylor_terms` | `taylor_terms` |
 | `options.zonotopeOrder` | `zonotope_order` | `zonotope_order` |
 | `options.linAlg = 'standard'` | `alg::Standard{...}` | `alg="standard"` |
+| CORA.cpp only: the steps of `standard` | `alg::Standard::method`: `StandardMethod::automatic` (sound on the lean backend, else CORA's), `sound`, `cora` | `method="auto"`, `"sound"`, `"cora"` |
 | `options.linAlg = 'wrapping-free'` | `alg::WrappingFree{...}` | `alg="wrapping_free"` |
 | `options.linAlg = 'fromStart'` | `alg::FromStart{...}` | `alg="from_start"` |
 | `options.linAlg = 'decomp'`, `options.partition` | `alg::Decomposition{...}`, `partition` (0-based blocks) | `alg="decomposition"`, `partition=[[0, 1], [2, 2]]` |

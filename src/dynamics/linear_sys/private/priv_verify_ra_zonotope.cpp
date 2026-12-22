@@ -48,7 +48,6 @@
 #include "cora/dynamics/linear_sys/linear_sys.h"
 #include "cora/global/error.h"
 #include "cora/global/linprog.h"
-#include "cora/global/sparse_matrix.h"
 #include "cora/global/tensor/tensor.h"
 #include "cora/global/tensor/tolerance.h"
 #include "cora/sets/zonotope/zonotope.h"
@@ -56,8 +55,6 @@
 #include "dynamics/linear_sys/private/priv_krylov.h"
 #include "dynamics/linear_sys/private/priv_reach_adaptive_sound.h"
 #include "dynamics/linear_sys/private/priv_verify.h"
-#include "dynamics/linear_sys/private/priv_verify_correction.h"
-#include "dynamics/linear_sys/private/priv_verify_exp_ball.h"
 #include "dynamics/linear_sys/private/priv_verify_time.h"
 #include "dynamics/linear_sys/private/priv_verify_zonotope_pass.h"
 #include "dynamics/linear_sys/private/priv_verify_zonotope_step.h"
@@ -900,8 +897,6 @@ constexpr int kSoundRefinements = 3;
 /// Tuning: no refinement by a factor starts after this many seconds (each tightens the error bound
 /// tenfold, and its reach can take very long).
 constexpr double kSoundRefineSeconds = 60.0;
-/// Tuning: the growth e^x of the scaled errors over the horizon above which a weight is tried.
-constexpr double kWeightGrowth = 20.0;
 /// The times of a step at which a witness is sought, as shares of the step.
 constexpr double kWitnessShares[] = {1.0, 0.0, 0.5, 0.25, 0.75};
 
@@ -942,56 +937,6 @@ std::vector<CellStretch> aux_verified_cells(const std::vector<OpenCells> &open) 
 
 
 // The sound problem -------------------------------------------------------------------------------
-
-/// The system on the host, as the sound pass takes it: G0 (n, m), B (n, k), GU (k, p), C (q, n).
-VerifyZonoSystem aux_sound_system(const LinearSys &sys, const Zonotope &R0, const Zonotope &U) {
-    VerifyZonoSystem S;
-    S.A = sys.A();
-    S.n = S.A.shape()[0];
-    S.x0 = R0.center().data();
-    S.m = R0.nr_generators();
-    S.G0 = R0.generators().matrix_transpose().data();
-    // the input with B, C the identity without one
-    if (sys.B()) {
-        S.k = sys.B()->shape()[1];
-        S.B = sys.B()->data();
-        S.uc = U.center().data();
-        S.p = U.nr_generators();
-        S.GU = U.generators().matrix_transpose().data();
-    }
-    S.q = sys.C() ? sys.C()->shape()[0] : S.n;
-    if (sys.C()) {
-        S.C = sys.C()->data();
-    } else {
-        S.C.assign(std::size_t(S.n * S.n), 0.0);
-        for (int64_t i = 0; i < S.n; ++i) {
-            S.C[std::size_t(i * S.n + i)] = 1.0;
-        }
-    }
-    return S;
-}
-
-/// Tuning: a Lyapunov weight of A for the pass where the scaled errors could grow by more than
-/// e^kWeightGrowth over the horizon (the balanced log norm times t_final): the first weight that
-/// Krylov.lyapunovCertificateFloat accepts, by the sign function iteration or the Schur form.
-void aux_attach_weight(VerifyZonotopePass &pass, double t_final) {
-    const VerifyZonoSystem &S = pass.system();
-    const std::vector<double> a = S.A.data();
-    const std::vector<double> s = priv_verify_balance_scales(a, S.n);
-    if (!(priv_verify_log_norm_up(a, s, S.n) * t_final > kWeightGrowth)) {
-        return;
-    }
-    const SparseMatrix A = SparseMatrix::from_dense(S.A);
-    for (const LyapunovMethod method :
-         {LyapunovMethod::sign_single, LyapunovMethod::sign, LyapunovMethod::schur}) {
-        LyapunovWeight w = priv_lyapunov_solve(A, method);
-        if (w.P.empty() || !priv_lyapunov_certificate(A, w.P, w.L, w.a).ok) {
-            continue;
-        }
-        pass.set_weight(std::move(w.P), std::move(w.L), w.a);
-        return;
-    }
-}
 
 /// The specifications as the sound pass checks them: their own rows a'y <= b, not normalized.
 std::vector<VerifySpecSet> aux_sound_specs(const std::vector<Specification> &specs) {
@@ -1178,10 +1123,10 @@ struct RaRun {
     RaRun(const LinearSys &sys, const Zonotope &R0, const Zonotope &U, double t_final_,
           const std::vector<Specification> &specs, VerifyZonotopeTrace *trace_)
         : t_final(t_final_), trace(trace_), start(std::chrono::steady_clock::now()),
-          pass(aux_sound_system(sys, R0, U)), sound_specs(aux_sound_specs(specs)),
+          pass(priv_verify_zono_system(sys, R0, U)), sound_specs(aux_sound_specs(specs)),
           open(specs.size(), OpenCells{{0, int64_t(1) << kLevels}}) {
         aux_get_sets_from_spec(specs, pass.system().q, safe_sets, unsafe_sets);
-        aux_attach_weight(pass, t_final);
+        priv_verify_attach_weight(pass, t_final);
         if (trace) {
             trace->weight = pass.weight();
         }

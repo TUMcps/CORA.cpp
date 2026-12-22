@@ -25,7 +25,7 @@
 //           step - the state after the step, the input's share and the set at the end
 //           sets - the set over the step, its image in the outputs and that of the set at the end
 //
-// See also: priv_verify_zonotope_pass, priv_reach_adaptive_sound
+// See also: priv_verify_zonotope_pass, priv_reach_adaptive_sound, priv_reach_standard_sound
 //
 // References:
 //    [1] M. Wetzlinger et al. "Fully automated verification of linear systems using inner- and
@@ -45,7 +45,9 @@
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
+#include "cora/dynamics/linear_sys/linear_sys.h"
 #include "cora/global/tensor/tensor.h"
+#include "cora/sets/zonotope/zonotope.h"
 #include "dynamics/linear_sys/private/priv_krylov.h"
 #include "dynamics/linear_sys/private/priv_verify_correction.h"
 #include "dynamics/linear_sys/private/priv_verify_exp_ball.h"
@@ -127,6 +129,11 @@ priv_verify_girard_reduce(std::vector<std::vector<double>> P,
                           const std::vector<std::vector<double>> &added, std::vector<double> &b,
                           double budget);
 
+/// The generators P reduced to at most `count`: the others, those of smallest metric (stable),
+/// join the box b.
+std::vector<std::vector<double>> priv_verify_order_reduce(std::vector<std::vector<double>> P,
+                                                          std::vector<double> &b, int64_t count);
+
 /// The steps of one system: the scales, the input's points, the weight and what each step size
 /// needs, computed once.
 class VerifyZonotopeStepper {
@@ -159,6 +166,18 @@ class VerifyZonotopeStepper {
     std::optional<VerifyZonoStepResult> advance(const VerifyZonoStepCache &L, double budget,
                                                 const VerifyZonoState &st) const;
 
+    /// The same step, the input's generators of the state handed over as P (st.P is not read).
+    std::optional<VerifyZonoStepResult> advance(const VerifyZonoStepCache &L, double budget,
+                                                const VerifyZonoState &st,
+                                                std::vector<std::vector<double>> P) const;
+
+    /// The set over the step r from the state st, in the state space; L was asked for in full.
+    VerifyZono interval_set(const VerifyZonoStepCache &L, const VerifyZonoState &st,
+                            const VerifyZonoStepResult &r) const;
+
+    /// The image C Z of a set of the state space in the outputs, its box as generators.
+    VerifyZono output(const VerifyZono &Z) const;
+
     /// The sets of the step r from the state st; L was asked for in full.
     VerifyZonoSets output_sets(const VerifyZonoStepCache &L, const VerifyZonoState &st,
                                const VerifyZonoStepResult &r) const;
@@ -179,6 +198,18 @@ class VerifyZonotopeStepper {
     LyapunovWeight weight_;
     std::optional<LyapunovCertificate> cert_;
 };
+
+
+// The setup ---------------------------------------------------------------------------------------
+
+/// The system on the host with the initial set R0 and the input set U (without B: no input); C the
+/// identity without one.
+VerifyZonoSystem priv_verify_zono_system(const LinearSys &sys, const sets::Zonotope &R0,
+                                         const sets::Zonotope &U);
+
+/// Gives the stepper a Lyapunov weight of A where the scaled errors could grow by more than e^20
+/// over the horizon: the first one that the certificate check accepts, none if it accepts none.
+void priv_verify_attach_weight(VerifyZonotopeStepper &stepper, double t_final);
 
 } // namespace cora::dynamics
 

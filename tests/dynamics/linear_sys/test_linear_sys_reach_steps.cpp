@@ -1,10 +1,11 @@
 // test_linear_sys_reach_steps - linear_sys reach: the time points are exact, the number of steps,
 //
-// a system that does not move, and the verified float steps (linear_step = coralean)
+// a system that does not move, the verified float steps (linear_step = coralean), and the refusal
+// of sets that are not finite
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       02-November-2026
-// Last update:   12-December-2026
+// Last update:   22-December-2026
 // Reviewed:      ---
 
 // CORA authors: Mark Wetzlinger
@@ -20,14 +21,21 @@
 #include "cora/global/rng.h"
 #include "cora/global/settings.h"
 #include "cora/global/tensor/tensor.h"
+#include "cora/sets/interval/interval.h"
+#include "cora/sets/poly_zonotope/poly_zonotope.h"
 #include "cora/sets/zonotope/zonotope.h"
 #include "dynamics/linear_sys/linear_sys_testing.h"
 #include "dynamics/linear_sys/matlab_reference.h"
+#include "global/tensor/private/priv_entries_finite.h"
+#include "global/tensor/toy_backend.h"
 #include "testing.h"
 
+#include <cmath>
 #include <cstddef>
+#include <limits>
 #include <optional>
 #include <string>
+#include <vector>
 
 using namespace cora;
 using namespace cora::sets;
@@ -131,6 +139,83 @@ void float_steps() {
           "float steps: a step no Taylor order admits");
 }
 
+/// Whether f raises Error::reach_set_explosion with the hint to the step size.
+template <class F>
+bool explodes(const F &f) {
+    return test::raises(f, Error::reach_set_explosion, "lower the time_step");
+}
+
+/// x' = a x from [0.9, 1.1] with a step of the size dt over ten steps: sets with NaN or infinity,
+/// which reach returned as completed, are refused by every way to the sets.
+void refused(const std::string &name, double a, const alg::Standard &standard) {
+    const LinearSys sys(Tensor({{a, 0.0}, {0.0, a}}));
+    const Zonotope X0(Tensor({1.0, 1.0}), Tensor({{0.1, 0.0}, {0.0, 0.1}}));
+    const ReachProblem<> problem{.initial_set = X0, .t_final = 10 * standard.time_step};
+    check(explodes([&] { (void)sys.reach(problem, standard); }), name + ", reach");
+    check(explodes([&] { (void)sys.reach(problem, standard, [](const Zonotope &) {}); }),
+          name + ", callback");
+    check(explodes([&] {
+              auto steps = standard.start(sys, problem);
+              while (steps.next()) {
+              }
+          }),
+          name + ", step by step");
+}
+
+/// Sets that are not finite: a state that overflows, and a step too large for the enclosure. A
+/// smaller step or horizon, as the message says, gives finite sets.
+void sets_that_are_not_finite_are_refused(const std::string &b) {
+    using alg::LinearStep;
+    const alg::Standard verified{.time_step = 1, .linear_step = LinearStep::coralean};
+    refused(b + ": x' = -100 x, coralean", -100, verified);
+    refused(b + ": x' = 800 x, coralean", 800,
+            {.time_step = 0.1, .linear_step = LinearStep::coralean});
+    // the same systems with a smaller step or horizon
+    const Zonotope X0(Tensor({1.0}), Tensor({{0.1}}));
+    const auto last = [&](double a, double t_final, const alg::Standard &standard) {
+        return LinearSys(Tensor({{a}}))
+            .reach({.initial_set = X0, .t_final = t_final}, standard)
+            .time_interval.back()
+            .interval()
+            .sup()
+            .item();
+    };
+    alg::Standard small = verified;
+    small.time_step = 0.01;
+    check(std::isfinite(last(-100, 10, small)), b + ": x' = -100 x, coralean, a smaller step");
+    small.time_step = 0.001;
+    check(std::isfinite(last(800, 0.5, small)), b + ": x' = 800 x, coralean, a smaller horizon");
+    if (b == "lean") {
+        return; // no matrix exponential
+    }
+    refused(b + ": x' = 800 x", 800, {.time_step = 0.1});
+    refused(b + ": x' = -800 x", -800, {.time_step = 1});
+    check(std::isfinite(last(-800, 1, {.time_step = 0.1})), b + ": x' = -800 x, a smaller step");
+    check(std::isfinite(last(800, 0.5, {.time_step = 0.1})), b + ": x' = 800 x, a smaller horizon");
+    // with an input set, and from a polynomial zonotope
+    const LinearSys sys(Tensor({{800.0}}), Tensor({{1.0}}));
+    check(explodes([&] {
+              (void)sys.reach({.initial_set = X0, .input_set = X0, .t_final = 1},
+                              alg::Standard{.time_step = 0.1});
+          }),
+          b + ": an input set");
+    const ReachProblem<PolyZonotope> poly{.initial_set = PolyZonotope(X0), .t_final = 1};
+    check(explodes([&] { (void)sys.reach(poly, alg::Standard{.time_step = 0.1}); }),
+          b + ": a polynomial zonotope");
+}
+
+/// Large finite entries pass although their sum overflows; one that is not finite does not.
+void only_the_entries_decide(const std::string &b) {
+    const double inf = std::numeric_limits<double>::infinity();
+    const double nan = std::numeric_limits<double>::quiet_NaN();
+    const Tensor large({1.5e308, 1.5e308}), none = Tensor::zeros({0, 2});
+    check(priv_entries_finite(std::vector<Tensor>{large, none, Tensor()}), b + ": large entries");
+    for (const Tensor &bad : {Tensor({1.0, inf}), Tensor({-inf, inf}), Tensor({nan, 1.0})}) {
+        check(!priv_entries_finite(std::vector<Tensor>{none, large, bad}),
+              b + ": an entry that is not finite");
+    }
+}
+
 /// t_final 0 and time_step 0 are refused; with the checks off the sets are the same.
 void checks_and_their_switch() {
     const LinearSys sys = LinearSys(Tensor({{-1.0, 0.5}, {-0.5, -1.0}}));
@@ -165,7 +250,20 @@ int main() {
         time_points_are_exact(b);
         a_zero_system_stays_put(b);
         counts_steps_up(b);
+        sets_that_are_not_finite_are_refused(b);
+        only_the_entries_decide(b);
     });
+    {
+        const BackendScope lean("lean");
+        sets_that_are_not_finite_are_refused("lean");
+        only_the_entries_decide("lean");
+    }
+    {
+        // a backend whose tensors are not read as memory of the CPU, as on a GPU
+        test::register_toy_backend("toy");
+        const BackendScope toy("toy");
+        only_the_entries_decide("toy");
+    }
     float_steps();
     checks_and_their_switch();
     return test::finish("linear_sys reach (steps)");

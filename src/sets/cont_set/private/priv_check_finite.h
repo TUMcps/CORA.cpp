@@ -36,7 +36,7 @@
 
 namespace cora::sets {
 
-/// Whether every entry of t is finite: one sum over the entries where it is.
+/// Whether every entry of t is finite (priv_entries_finite: no allocation on the CPU).
 bool priv_all_finite(const Tensor &t);
 
 /// Raises Error::reach_set_explosion if a test on the set S would have no answer.

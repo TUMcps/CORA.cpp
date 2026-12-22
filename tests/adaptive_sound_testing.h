@@ -1,13 +1,15 @@
-// adaptive_sound_testing - CORALean's fixtures of the adaptive sound reach for the tests
+// adaptive_sound_testing - CORALean's fixtures of the sound reaches for the tests
 //
-// The requests 12700 to 12707 of LinearSys.reachAdaptiveSoundFloat at nearest and their expected
-// values, one JSON object {request, expected} per line of
-// dynamics/linear_sys/fixtures/reach_adaptive_sound.jsonl.
+// The requests 12700 to 12707 of LinearSys.reachAdaptiveSoundFloat and 12720 to 12727 of
+// LinearSys.reachStandardSoundFloat at nearest and their expected values, one JSON object
+// {request, expected} per line of reach_adaptive_sound.jsonl and reach_standard_sound.jsonl in
+// dynamics/linear_sys/fixtures; and the output sets of the standard sound reach.
 //
 // Syntax:
 //           for (const test::AdaptiveCase &c : test::adaptive_fixtures()) { ... }
+//           auto sets = test::standard_outputs(standard_case);
 //
-// See also: testing.h, priv_reach_adaptive_sound
+// See also: testing.h, priv_reach_adaptive_sound, priv_reach_standard_sound
 
 // Authors:       Claude Opus 5.6
 // Written:       22-December-2026
@@ -22,6 +24,7 @@
 #include "cora/global/tensor/tensor.h"
 #include "dynamics/linear_sys/private/priv_krylov.h"
 #include "dynamics/linear_sys/private/priv_reach_adaptive_sound.h"
+#include "dynamics/linear_sys/private/priv_reach_standard_sound.h"
 #include "dynamics/linear_sys/private/priv_verify_zonotope_pass.h"
 #include "dynamics/linear_sys/private/priv_verify_zonotope_step.h"
 
@@ -30,6 +33,7 @@
 #include <cstdint>
 #include <filesystem>
 #include <fstream>
+#include <optional>
 #include <string>
 #include <vector>
 
@@ -50,6 +54,31 @@ inline double wire_value(const std::string &text) {
     const std::size_t star = text.find("*2^");
     return std::ldexp(std::stod(text.substr(0, star)), std::stoi(text.substr(star + 3)));
 }
+
+/// Counts the values compared, and those that differ.
+struct ValueCount {
+    int64_t values = 0, wrong = 0;
+    void operator()(double mine, const cora::Json &theirs) {
+        ++values;
+        wrong += mine == wire_value(theirs.text) ? 0 : 1;
+    }
+    void operator()(const std::vector<double> &mine, const cora::Json &theirs) {
+        const std::vector<cora::Json> &data = theirs["data"].items;
+        wrong += mine.size() == data.size() ? 0 : 1;
+        for (std::size_t i = 0; i < mine.size() && i < data.size(); ++i) {
+            (*this)(mine[i], data[i]);
+        }
+    }
+    void operator()(const cora::dynamics::VerifyZono &mine, const cora::Json &theirs) {
+        const std::vector<cora::Json> &G = theirs["G"].items;
+        (*this)(mine.c, theirs["c"]);
+        (*this)(mine.r, theirs["r"]);
+        wrong += mine.G.size() == G.size() ? 0 : 1;
+        for (std::size_t g = 0; g < mine.G.size() && g < G.size(); ++g) {
+            (*this)(mine.G[g], G[g]);
+        }
+    }
+};
 
 /// The entries of the matrix `name`, row-major, and its number of columns (0 if absent).
 inline std::vector<double> wire_matrix(const cora::Json &j, const std::string &name,
@@ -113,13 +142,21 @@ inline cora::dynamics::LyapunovWeight wire_weight(const cora::Json &req) {
     return w;
 }
 
-/// The fixtures, in their order.
-inline std::vector<AdaptiveCase> adaptive_fixtures() {
+/// The lines {request, expected} of the fixture file `name`.
+inline std::vector<cora::Json> wire_fixtures(const std::string &name) {
     const std::filesystem::path folder = std::filesystem::path(__FILE__).parent_path();
-    std::ifstream in(folder / "dynamics/linear_sys/fixtures/reach_adaptive_sound.jsonl");
-    std::vector<AdaptiveCase> out;
+    std::ifstream in(folder / "dynamics/linear_sys/fixtures" / name);
+    std::vector<cora::Json> out;
     for (std::string line; std::getline(in, line);) {
-        const cora::Json j = cora::Json::parse(line);
+        out.push_back(cora::Json::parse(line));
+    }
+    return out;
+}
+
+/// The fixtures of the adaptive reach, in their order.
+inline std::vector<AdaptiveCase> adaptive_fixtures() {
+    std::vector<AdaptiveCase> out;
+    for (const cora::Json &j : wire_fixtures("reach_adaptive_sound.jsonl")) {
         const cora::Json &req = j["request"];
         out.push_back({"fixture " + req["id"].text, wire_system(req), wire_weight(req),
                        wire_options(req), j["expected"]});
@@ -134,6 +171,47 @@ inline cora::dynamics::VerifyZonotopePass adaptive_pass(const AdaptiveCase &c) {
         pass.set_weight(c.weight.P, c.weight.L, c.weight.a);
     }
     return pass;
+}
+
+
+// The standard reach ------------------------------------------------------------------------------
+
+/// A run of the standard sound reach: the system, the weight (P empty without one), the step size,
+/// the number of steps and the order.
+struct StandardCase {
+    std::string name;
+    cora::dynamics::VerifyZonoSystem system;
+    cora::dynamics::LyapunovWeight weight;
+    double time_step = 0;
+    int64_t steps = 0;
+    int order = 0;
+};
+
+/// The output sets over the steps and at their ends, the images of the sets of alg::Standard under
+/// C; none if a step has no enclosure.
+inline std::optional<std::vector<cora::dynamics::StandardSoundSets>>
+standard_outputs(const StandardCase &c) {
+    cora::dynamics::VerifyZonotopeStepper stepper(c.system);
+    if (!c.weight.P.empty()) {
+        stepper.set_weight(c.weight.P, c.weight.L, c.weight.a);
+    }
+    const cora::dynamics::VerifyZonoStepCache *L =
+        stepper.scales_ok() ? stepper.level(c.time_step, true) : nullptr;
+    if (L == nullptr) {
+        return std::nullopt;
+    }
+    // the steps, each set mapped to the outputs
+    const int64_t count = cora::dynamics::priv_standard_sound_count(c.order, c.system.n);
+    cora::dynamics::VerifyZonoState state = stepper.initial_state();
+    std::vector<cora::dynamics::StandardSoundSets> out;
+    for (int64_t k = 0; k < c.steps; ++k) {
+        const auto sets = cora::dynamics::priv_standard_sound_step(stepper, *L, count, state);
+        if (!sets) {
+            return std::nullopt;
+        }
+        out.push_back({stepper.output(sets->interval), stepper.output(sets->point)});
+    }
+    return out;
 }
 
 } // namespace test

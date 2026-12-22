@@ -929,6 +929,28 @@ PROOF_OP(
     "CORALean.LinearSys.timePoint_subset_reachFloat",
     "")
 PROOF_OP(
+    "linearSys.reachStandardSound",
+    proven,
+    "",
+    "CORALean.LinearSys.IsCanonicalTrajectory.discretizeEnclosureFloat_mem_reach;CORALean."
+    "LinearSys.IsCanonicalTrajectory.discretizeEnclosure_mem_reach;CORALean.LinearSys."
+    "IsCanonicalTrajectory.discretizeMatZonotopeFloat_mem_reach;CORALean.LinearSys."
+    "IsCanonicalTrajectory.discretizeMatZonotope_mem_reach;CORALean.LinearSys."
+    "IsCanonicalTrajectory.reach_outer;CORALean.LinearSys.IsCanonicalTrajectory.reach_outer_"
+    "convexCompact;CORALean.LinearSys.IsCanonicalTrajectory.reach_outer_horizon;CORALean."
+    "LinearSys.IsCanonicalTrajectory.reach_outer_horizon_inputSolution;CORALean.LinearSys."
+    "IsCanonicalTrajectory.reach_outer_inputSolution;CORALean.LinearSys.WithInput.reach_outer;"
+    "CORALean.LinearSys.WithInputSplit.reach_outer;CORALean.LinearSys.discretizeEnclosureFloat_"
+    "reach_subset_add_errorFloat;CORALean.LinearSys.discretizeEnclosureFloat_reach_succ;"
+    "CORALean.LinearSys.holds_of_check;CORALean.LinearSys.reachFloatChecked_eq_some;CORALean."
+    "LinearSys.reachFloat_outer;CORALean.LinearSys.reachFloat_timePoint_outer;CORALean."
+    "LinearSys.reachInnerRepFloat_inner;CORALean.LinearSys.reachInnerRep_inner;CORALean."
+    "LinearSys.reachSetExact_subset_reach;CORALean.LinearSys.reachStandardSoundFloat_outer;"
+    "CORALean.LinearSys.reach_outer;CORALean.LinearSys.reach_subset_discretize_reachSetExact_"
+    "add_error;CORALean.LinearSys.timePoint_subset_reachFloat;CORALean.LinearSys.zero_mem_"
+    "discretizeEnclosureFloat_reach_error",
+    "")
+PROOF_OP(
     "linearSys.standardSteps",
     unproven,
     "no theorem about `LinearSys.standardStepsFloat`; served at nearest only "
@@ -3384,6 +3406,7 @@ PROOF_ROW(
     "krylov.arnoldi krylov.errorBound krylov.lyapunovCertificate krylov.restartedBound krylov."
     "subspace krylov.windowBound krylov.windows")
 PROOF_ROW("coracpp/linearSys/krylov_windows", "", "linearSys.verifyKrylovPass")
+PROOF_ROW("coracpp/linearSys/reach_standard_sound", "", "linearSys.reachStandardSound")
 PROOF_ROW(
     "coracpp/linearSys/verify_energy",
     "",
@@ -4586,6 +4609,12 @@ PROOF_FILE(
 PROOF_FILE(
     "src/dynamics/linear_sys/private/priv_reach_standard.cpp",
     "contDynamics/linearSys/priv_reach_standard")
+PROOF_FILE(
+    "src/dynamics/linear_sys/private/priv_reach_standard_sound.cpp",
+    "coracpp/linearSys/reach_standard_sound")
+PROOF_FILE(
+    "src/dynamics/linear_sys/private/priv_reach_standard_sound.h",
+    "coracpp/linearSys/reach_standard_sound")
 PROOF_FILE("src/dynamics/linear_sys/private/priv_spec_rows.cpp", "contDynamics/linearSys/verify")
 PROOF_FILE(
     "src/dynamics/linear_sys/private/priv_standard_stepper.h",

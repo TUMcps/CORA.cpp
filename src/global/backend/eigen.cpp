@@ -6,7 +6,7 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       01-October-2026
-// Last update:   08-December-2026
+// Last update:   22-December-2026
 // Reviewed:      ---
 
 // CORA.cpp only: the backends of Tensor replace MATLAB's matrices.
@@ -663,6 +663,16 @@ HostView host_view(const Tensor &t) {
     }
     const auto &h = static_cast<const H<double> &>(t.impl());
     return {h.p, h.dtype, h.shape, t.ptr(), alone && h.owns()};
+}
+
+const void *host_data(const Tensor &t) {
+    if (!is_host(t)) {
+        CORA_FAIL(Error::wrong_value, "not a tensor of a host backend");
+    }
+    if (t.dtype() == DType::float32) {
+        return static_cast<const H<float> &>(t.impl()).p;
+    }
+    return static_cast<const H<double> &>(t.impl()).p;
 }
 
 } // namespace cora

@@ -47,6 +47,7 @@
 #include "cora/dynamics/hybrid_automaton/transition/transition.h"
 #include "cora/dynamics/lin_param_sys/lin_param_sys.h"
 #include "cora/dynamics/linear_sys/algorithms/linear_step.h"
+#include "cora/dynamics/linear_sys/algorithms/standard_method.h"
 #include "cora/dynamics/nonlinear_sys/nonlinear_sys.h"
 #include "cora/global/error.h"
 #include "cora/global/expr.h"
@@ -540,6 +541,11 @@ void flow_refusals() {
     b.flow = {alg::Standard{.taylor_terms = 6, .linear_step = alg::LinearStep::coralean}};
     check(test::raises([&] { HA.reach(aux_drop(), b); }, Error::not_supported),
           "flow: the float steps from a bundle");
+    // the sound steps of alg::Standard, which no location takes
+    alg::HybridStandard sound = aux_alg(alg::ZonoGirard{});
+    sound.flow = {alg::Standard{.taylor_terms = 6, .method = alg::StandardMethod::sound}};
+    check(test::raises([&] { HA.reach(aux_drop(), sound); }, Error::not_supported),
+          "flow: the sound steps in a location");
     b.flow = {MyFlow{}};
     check(test::raises([&] { HA.reach(aux_drop(), b); }, Error::not_supported),
           "flow: one's own flow from a bundle");

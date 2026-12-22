@@ -13,7 +13,7 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       03-November-2026
-// Last update:   ---
+// Last update:   22-December-2026
 // Reviewed:      ---
 
 #pragma once
@@ -51,6 +51,10 @@ struct HostView {
 
 /// The view of the host memory of a tensor, without a copy.
 HostView host_view(const Tensor &t);
+
+/// The row-major data of a host tensor without a copy of its shape or a reference to the tensor,
+/// valid as long as the tensor is.
+const void *host_data(const Tensor &t);
 
 } // namespace cora
 
