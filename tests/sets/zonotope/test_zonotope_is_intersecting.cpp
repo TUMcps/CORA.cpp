@@ -12,6 +12,7 @@
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/global/error.h"
+#include "cora/global/linprog.h"
 #include "cora/global/rng.h"
 #include "cora/global/settings.h"
 #include "cora/global/tensor/tensor.h"
@@ -117,7 +118,9 @@ void checks_and_their_switch() {
 
 /// Stated property: the answer for sets times s is that of the sets, for s from 1e-300 to 1e300 (at
 /// tol 0, which is absolute): overlapping sets, sets apart in no coordinate alone, and flat ones.
-void every_scale(const std::string &b) {
+/// With and without the check of the program.
+void every_scale(const std::string &b, const std::string &setting) {
+    const LinProgCheckScope scope(setting);
     const Zonotope diamond(vec({0.0, 0.0}), Tensor({{0.5, 0.5}, {0.5, -0.5}}));
     const Zonotope corner(vec({0.8, 0.8}), Tensor({{0.2, 0.0}, {0.0, 0.2}}));
     const Zonotope reaching(vec({0.8, 0.8}), Tensor({{0.35, 0.0}, {0.0, 0.35}}));
@@ -144,7 +147,8 @@ void every_scale(const std::string &b) {
 }
 
 /// The sets of the bug: the solver's tolerances made sets that are 4 s apart meet below s = 1e-9.
-void tiny_sets(const std::string &b) {
+void tiny_sets(const std::string &b, const std::string &setting) {
+    const LinProgCheckScope scope(setting);
     for (int e = -12; e <= 0; ++e) {
         const double s = std::pow(10.0, e);
         const Tensor G = Tensor({{1.0, 0.0}, {0.0, 1.0}, {0.1, 0.1}});
@@ -161,8 +165,10 @@ void tiny_sets(const std::string &b) {
 
 int main() {
     test::for_each_backend([](const std::string &b) {
-        every_scale(b);
-        tiny_sets(b);
+        for (const std::string setting : {"on", "off"}) {
+            every_scale(b, setting);
+            tiny_sets(b, setting);
+        }
         intersecting_known(b);
         intersecting_property(b);
     });

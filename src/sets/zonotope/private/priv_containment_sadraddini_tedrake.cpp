@@ -1,10 +1,11 @@
-// priv_containment_sadraddini_tedrake - zonotope in zonotope, a sufficient checked test
+// priv_containment_sadraddini_tedrake - zonotope in zonotope, a sufficient test and its check
 //
 // The inner zonotope (c_in, G_in) lies in the outer one if G_in = G_out Gamma and
 // c_in - c_out = G_out beta with |[Gamma beta]|_inf (the largest absolute row sum) at most 1
 // (Sadraddini and Tedrake, CDC 2019, Thm. 3). A linear program that minimizes that row sum suggests
 // the witness [Gamma beta]; a true answer comes only from priv_contains_zonotope, a check
 // in directed rounding that is proved sound; a set that touches the boundary of the other fails it.
+// The row sum alone, the solver's word within its tolerance, is priv_containment_scaling.
 //
 // That check takes a right inverse H of G_out and tests Gamma = H G_in. To test any Gamma, the sets
 // get further coordinates: with rows R that make [G_out; R] invertible, the lifted sets
@@ -14,6 +15,7 @@
 //
 // Syntax:
 //           bool res = priv_containment_sadraddini_tedrake(inner, outer);
+//           double scaling = priv_containment_scaling(inner, outer);
 //           bool res = priv_contains_witness(outer, inner, Gamma);
 //           bool res = priv_contains_zonotope(outer, inner, H);
 //
@@ -25,6 +27,7 @@
 //
 // Outputs:
 //           res - true only if inner is proved to be in outer; false proves nothing
+//           scaling - the least row sum; up to 1 the solver finds inner in outer
 //
 // See also: priv_containment_vertex_enumeration
 //
@@ -52,6 +55,7 @@
 #include <cmath>
 #include <cstddef>
 #include <cstdint>
+#include <limits>
 #include <utility>
 #include <vector>
 
@@ -239,21 +243,28 @@ void aux_add_row_sums(LinProg &lp, int64_t block, int64_t mc, int64_t mi) {
     }
 }
 
-/// The witness [Gamma beta] (m_out x (m_in + 1), row-major) of the least row sum that the solver
-/// finds; empty if it finds none.
-std::vector<double> aux_suggest(const HostZonotope &inner, const HostZonotope &outer) {
-    // 1. the program in Gamma, Lambda and tau: G_out Gamma = G_in, |Gamma| <= Lambda, row sums tau
+/// The program in Gamma, Lambda and tau: G_out Gamma = G_in, |Gamma| <= Lambda, row sums tau; its
+/// rows scaled by powers of two for the absolute tolerances of the solver.
+LinProg aux_containment_program(const HostZonotope &inner, const HostZonotope &outer) {
     const int64_t mi = inner.m + 1, mc = outer.m, block = mc * mi;
     LinProg lp = aux_program(block);
     aux_add_equalities(lp, outer, aux_inner_matrix(inner, outer), inner.n, mi);
     aux_add_absolute_values(lp, block);
     aux_add_row_sums(lp, block, mc, mi);
-    // 2. its solution, column by column
-    const LinProgResult r = linprog(lp);
+    return linprog_scale_rows(lp);
+}
+
+/// The witness [Gamma beta] (m_out x (m_in + 1), row-major) of the least row sum that the solver
+/// finds; empty if it finds none.
+std::vector<double> aux_suggest(const HostZonotope &inner, const HostZonotope &outer) {
+    // 1. the solution of the program
+    const int64_t mi = inner.m + 1, mc = outer.m;
+    const LinProgResult r = linprog(aux_containment_program(inner, outer));
     if (r.status != LinProgResult::Status::optimal) {
         return {};
     }
-    std::vector<double> Gamma(std::size_t(block), 0.0);
+    // 2. its first variables, column by column
+    std::vector<double> Gamma(std::size_t(mc * mi), 0.0);
     for (int64_t j = 0; j < mi; ++j) {
         for (int64_t k = 0; k < mc; ++k) {
             Gamma[k * mi + j] = r.x[std::size_t(j * mc + k)];
@@ -565,6 +576,14 @@ bool priv_containment_sadraddini_tedrake(const HostZonotope &inner, const HostZo
     }
     // 3. the witness of the program, which only the check turns into an answer
     return priv_contains_witness(out, in, aux_suggest(in, out));
+}
+
+double priv_containment_scaling(const HostZonotope &inner, const HostZonotope &outer) {
+    // 1. the program's solution
+    const LinProgResult r = linprog(aux_containment_program(inner, outer));
+    // 2. the least row sum, or infinity without a solution
+    return r.status == LinProgResult::Status::optimal ? r.fval
+                                                      : std::numeric_limits<double>::infinity();
 }
 
 } // namespace cora::sets

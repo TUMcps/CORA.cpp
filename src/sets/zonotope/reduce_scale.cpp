@@ -2,10 +2,12 @@
 //
 // Girard's reduction gives a template of generators; they are scaled by the factors that enclose
 // the zonotope with the least total length of the scaled generators (a linear program, the
-// containment of Sadraddini and Tedrake) and enlarged by at least 2^-40 (about 1e-12) of their
-// size, so that a check in directed rounding proves the result to contain the zonotope. Without an
-// optimum or a proof (as for a flat zonotope) Girard's reduction is returned. The result contains
-// the zonotope and has at most order * n generators. Not a batch.
+// containment of Sadraddini and Tedrake), within the solver's tolerance. While the programs are
+// checked (linprog_checked: by default on the lean backend) they are also enlarged by at least
+// 2^-40 (about 1e-12) of their size, so that a check in directed rounding proves the result to
+// contain the zonotope. Without an optimum or a proof (as for a flat zonotope) Girard's reduction
+// is returned.
+// The result contains the zonotope and has at most order * n generators. Not a batch.
 //
 // Syntax:
 //           Zred = Z.reduce_scale();
@@ -84,7 +86,7 @@ Zonotope Zonotope::reduce_scale(int order) const {
     if (nr_generators() <= order * dim()) {
         return girard;
     }
-    // 3. the template scaled, proved to contain the zonotope; without a proof the template
+    // 3. the template scaled (checked: proved to contain the zonotope), else the template
     const std::optional<std::pair<Zonotope, double>> scaled =
         priv_scaled_template(*this, girard, false);
     return scaled ? scaled->first : girard;

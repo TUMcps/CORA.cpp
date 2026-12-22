@@ -7,9 +7,11 @@
 // l1-norm at most 1 and every row of D of l1-norm at most d. The absolute values are split into a
 // positive and a negative part.
 //
-// The solver only suggests s and T: priv_scaled_template gives the scaled template if a check in
-// directed rounding proves that it contains X. The optimal template touches X, which no check with
-// rounding proves, so the scales are enlarged by the factor 1 + 2^-40 (or 2^-32, 2^-24) first.
+// While the programs are checked (linprog_checked: by default on the lean backend), the solver only
+// suggests s and T: priv_scaled_template gives the scaled template if a check in directed rounding
+// proves that it contains X. The optimal template touches X, which no check with rounding proves,
+// so the scales are enlarged by the factor 1 + 2^-40 (or 2^-32, 2^-24) first. Unchecked, the result
+// is the optimal template, which contains X within the solver's tolerance.
 //
 // Syntax:
 //           std::optional<ScaleResult> r = priv_scale_lp(Gx, Gy, n, hausdorff);
@@ -26,7 +28,8 @@
 // Outputs:
 //           r - the scales s of the template generators and the distance d (hausdorff); none if
 //             the program has no optimal solution
-//           res - the scaled template, proved to contain Z, and the distance; none without a proof
+//           res - the scaled template (checked: proved to contain Z) and the distance; none without
+//             a solution or a proof
 //
 // See also: Zonotope::reduce_scale, Zonotope::reduce_scale_hausdorff
 //
@@ -271,13 +274,20 @@ priv_scaled_template(const Zonotope &Z, const Zonotope &girard, bool hausdorff) 
     if (!best) {
         return std::nullopt;
     }
-    // 3. the least enlargement of the scales that is proved to contain Z
+    // 3. unchecked: the optimal template
+    if (!linprog_checked()) {
+        const Tensor factors =
+            Tensor::like(Z.generators(), best->scale, {int64_t(best->scale.size()), 1});
+        return std::pair{Zonotope(Z.center(), girard.generators().multiply(factors)),
+                         best->distance};
+    }
+    // 4. the least enlargement of the scales that is proved to contain Z
     for (const double grow : {0x1p-40, 0x1p-32, 0x1p-24}) {
         if (const auto proved = aux_proved_template(Z, girard, X, *best, grow, hausdorff)) {
             return proved;
         }
     }
-    // 4. none is
+    // 5. none is
     return std::nullopt;
 }
 
