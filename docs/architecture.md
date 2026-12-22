@@ -137,14 +137,17 @@ MCP server, reads as easily as a person reads `cora.help`.
   docstring (never `exact` for an enclosure, checked by `scripts/ci/docstring_rules.py`), and the
   gradient of a Tensor operation from `ops.def`.
 - A guarantee is the docstring's claim, `proof` is what is proven. A function's page holds `proof`:
-  `status` (`proven`, `conditional`, `unproven`, `none`), `reason`, the CORALean `theorems` and
+  `status` (`proven`, `conditional`, `unproven`, `none`), `reason`, `limits` (what a proven result
+  is restricted to, from the `limits` of the decisions), the CORALean `theorems` and
   `coralean_commit`, per row of the coverage table (with its oracle operations) and per variant (an algorithm, a
   value of `method` or `type`).
   The status of the whole is the weakest, so that one proven variant does not make an operation
   proven. `cora.proofs(status, cls, guarantee)` (`cora::proofs`) and the MCP tool `search` with
   `proof` list operations by it. The source is `docs/coverage/certificates.json`: `coverage.py`
   writes it into `src/global/proof_table.def`, which the library compiles in (`--check` fails when
-  the table is stale); what the statuses mean is stated in `help()`.
+  the table is stale); what the statuses mean is stated in `help()`. A value of `method` or `type`
+  is proven only as the default that the certificate tests run, by its own certified row, by an
+  oracle operation named after it, or by the `variants` and `runs` of the decisions.
 - The guide for AI assistants, `AGENTS.md`, is generated from `help_json` by
   `scripts/gen_agents_guide.py` and ships with the package and the installation;
   `tests/python/test_agents_guide.py` fails when it is stale.

@@ -158,6 +158,11 @@ void tools() {
         server, "search", Json::object().set("query", "LinearSys.reach").set("proof", "unproven"));
     check(algorithm["structuredContent"]["results"][0]["name"].text == "LinearSys.reach",
           "search: the proof of an algorithm");
+    // search and help: a proven result comes with what it is restricted to
+    const Json limited =
+        aux_tool(server, "search", Json::object().set("query", "NonlinearSys.reach"));
+    check(!limited["structuredContent"]["results"][0]["proof"]["limits"].items.empty(),
+          "search: the limits of a proof");
     // help: a page, and an unknown name
     const Json page = aux_tool(server, "help", Json::object().set("name", "Zonotope.reduce"));
     check(page["structuredContent"]["kind"].text == "function" &&

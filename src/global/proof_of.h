@@ -21,7 +21,7 @@
 //           proof - a value of proof_of or algorithm_proof
 //
 // Outputs:
-//           proof - {status, reason, theorems, coralean_commit, rows, variants}
+//           proof - {status, reason, theorems, limits, coralean_commit, rows, variants}
 //           line - "Proof: ...", what the text of help says
 //           text - what "proven", "conditional", "unproven" and "none" mean
 //

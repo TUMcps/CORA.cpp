@@ -731,8 +731,8 @@ def generate(root, inventory, lean, evidence, ledger, names, algorithms=None):
     certificates = load_json(root / FOLDER / CERTIFICATES)
     if certificates:
         files[f"{FOLDER}/certificates.md"] = certificates_page(certificates)
-        excluded = load_json(root / FOLDER / "certificates-decisions.json").get("rows", {})
-        files[proof_table.TABLE] = proof_table.render(root, certificates, excluded, tagged_sources(root, groups))
+        decisions = load_json(root / FOLDER / "certificates-decisions.json")
+        files[proof_table.TABLE] = proof_table.render(root, certificates, decisions, tagged_sources(root, groups))
     return files, status
 
 

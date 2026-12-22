@@ -196,7 +196,8 @@ Tool priv_tool_search() {
         "Find classes, functions and methods of CORA++ by words of their name or summary, with "
         "filters. Each result has its kind, module, class, one-line summary, guarantee (exact, "
         "outer = an enclosure, inner, or null: not stated), differentiability and proof (proven, "
-        "conditional, unproven or none, with the CORALean theorems; the guarantee is prose, "
+        "conditional, unproven or none, with the CORALean theorems and the limits outside of "
+        "which nothing is proven; the guarantee is prose, "
         "only proof says what is proven). Which operations are proven outer approximations: "
         "guarantee \"outer\", proof \"proven\". Read a result with the tool help.",
         priv_schema(
@@ -205,10 +206,10 @@ Tool priv_tool_search() {
              {"module", "string", "only this module: \"sets\", \"dynamics\", \"nn\", ..."},
              {"class", "string", "only the methods of this class, e.g. \"Zonotope\""},
              {"guarantee", "string", "only this guarantee: \"exact\", \"outer\" or \"inner\""},
+             // the status of the certificates, next to the guarantee of the docstring
              {"proof", "string",
               "only operations (or one of their algorithms or methods) of this proof status: "
-              "\"proven\", "
-              "\"conditional\", \"unproven\" or \"none\""},
+              "\"proven\", \"conditional\", \"unproven\" or \"none\""},
              {"limit", "integer", "the most results to list (default 20)"}}),
         search};
 }

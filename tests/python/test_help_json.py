@@ -92,6 +92,9 @@ class Pages(unittest.TestCase):
         reach = cora.help_json("LinearSys.reach")["proof"]
         self.assertNotEqual(reach["status"], "proven")
         self.assertIn("krylov", [a["name"] for a in reach["variants"]])
+        # what a proven result is restricted to
+        nonlinear = cora.help_json("NonlinearSys.reach")["proof"]
+        self.assertTrue(any("without div" in limit for limit in nonlinear["limits"]), nonlinear)
         with self.assertRaises(cora.CORAError):
             cora.proofs("maybe")
 

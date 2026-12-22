@@ -242,6 +242,50 @@ void proof_fields() {
     check(help_text().find("Proofs (CORALean ") != std::string::npos, "the overview's paragraph");
 }
 
+/// Whether one of the limits of a proof or of a variant names the elementary functions left out.
+bool aux_restricted(const Json &proof) {
+    for (const Json &limit : proof["limits"].items) {
+        if (limit.text.find("without div, sqrt, log, tan and atan") != std::string::npos) {
+            return true;
+        }
+    }
+    return false;
+}
+
+/// What a proven result is restricted to, and which values of an argument no test is known to run.
+void proof_limits() {
+    // the nonlinear reach: the page, its adaptive algorithm, the line, the query
+    const Json reach = help_json("NonlinearSys.reach")["proof"];
+    check(aux_restricted(reach), "the limits of the operation: " + reach.dump());
+    for (const Json &v : reach["variants"].items) {
+        check(v["name"].text != "linearization_adaptive" || aux_restricted(v),
+              "the limits of an algorithm: " + v.dump());
+    }
+    check(aux_restricted(help_json("NonlinearSys.reach", "alg", "linearization_adaptive")["proof"]),
+          "the limits of one entry");
+    check(help_text("NonlinearSys.reach").find("limits:") != std::string::npos,
+          "the line shows the limits");
+    const Json nonlinear = proofs("proven", "NonlinearSys");
+    for (const Json &r : nonlinear["results"].items) {
+        check(r["name"].text != "NonlinearSys.reach" || aux_restricted(r["proof"]),
+              "the query shows the limits: " + r.dump());
+    }
+    check(help_json("Zonotope.plus")["proof"]["limits"].items.empty(), "no limits where none hold");
+    // a method that no decision, row or operation name ties to a certificate is not proven
+    const Json reduce = help_json("Zonotope.reduce")["proof"];
+    for (const Json &v : reduce["variants"].items) {
+        check(v["name"].text != "scott" ||
+                  v["reason"].text == "not established which method the test covers",
+              "the reason of an untied method: " + v.dump());
+    }
+    // the certificate of center runs "avg", not the default
+    const Json center = help_json("Polytope.center")["proof"];
+    for (const Json &v : center["variants"].items) {
+        check(v["status"].text == (v["name"].text == "avg" ? "proven" : "none"),
+              "the value that the tests run: " + v.dump());
+    }
+}
+
 /// The query proofs: by status, class and guarantee, its counts and its errors.
 void the_query() {
     const Json proven = proofs("proven", "Zonotope", "outer");
@@ -299,6 +343,7 @@ int main(int argc, char **argv) {
     every_name_has_a_page();
     proof_fields();
     the_query();
+    proof_limits();
     return test::finish("help_json");
 }
 

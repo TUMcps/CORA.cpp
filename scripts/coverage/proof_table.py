@@ -3,17 +3,18 @@
 The help and the MCP server say which operations are proven (cora::proofs). The library reads nothing
 from docs/ when it runs, so coverage.py writes what certificates.json says about the rows as a table of
 C++ macros, and `coverage.py --check` fails when the committed table is stale. The table holds the oracle
-operations (status, reason, theorems), per row the operations it depends on, per source file the rows of
-its tags, per built-in algorithm the rows of the files that declare and implement it, and per row the argument
-values that its certifying tests pass.
+operations (status, reason, theorems, what a proven one is restricted to), per row the operations it
+depends on, the arms that a decision names, the values that the tests run in place of a default, per
+source file the rows of its tags and per built-in algorithm the rows of the files that declare and
+implement it.
 
 Syntax:
-          text = render(root, certificates, excluded, sources)
+          text = render(root, certificates, decisions, sources)
 
 Inputs:
           root - the repository
           certificates - the dict of docs/coverage/certificates.json
-          excluded - {row: reason}, the rows of certificates-decisions.json that are not certified
+          decisions - the dict of docs/coverage/certificates-decisions.json: its rows, variants, runs and limits
           sources - {source or header file, relative: [row]}, the rows that its tags name
 
 Outputs:
@@ -35,10 +36,13 @@ from pathlib import Path
 # where the table is written
 TABLE = "src/global/proof_table.def"
 
+# the macros of the table, each empty unless the including file defines it
+MACROS = ("PROOF_COMMIT", "PROOF_OP", "PROOF_ROW", "PROOF_VARIANT", "PROOF_RUNS", "PROOF_FILE", "PROOF_ALGORITHM")
 
-def render(root, certificates, excluded, sources):
+
+def render(root, certificates, decisions, sources):
     """The text of the table."""
-    root = Path(root)
+    root, excluded = Path(root), decisions.get("rows", {})
     # 1. the rows with their operations, over every test that tags them
     rows = {}
     for test in certificates.get("tests", {}).values():
@@ -48,10 +52,11 @@ def render(root, certificates, excluded, sources):
     named = sorted({k for keys in sources.values() for k in keys} | {k for keys in algorithms.values() for k in keys})
     used_rows = [k for k in named if k in rows or k in excluded]
     used_ops = sorted({o for k in used_rows for o in rows.get(k, ())})
-    literals = literals_of(root, certificates)
     # 2. the entries, each kind sorted by its key
-    lines = [HEADER, f"PROOF_COMMIT({quoted(certificates.get('coralean_commit', 'unknown'))})", "",
-             "// the oracle operations: name, status, reason, theorems"]
+    guards = [f"#ifndef {m}\n#define {m}(...)\n#endif" for m in MACROS]
+    commit = quoted(certificates.get("coralean_commit", "unknown"))
+    lines = [HEADER, *guards, "", f"PROOF_COMMIT({commit})", "",
+             "// the oracle operations: name, status, reason, theorems, what a proven one is restricted to"]
     for name in used_ops:
         entry = certificates["operations"][name]
         status, reason = entry["status"], entry.get("note", "")
@@ -60,18 +65,25 @@ def render(root, certificates, excluded, sources):
         elif status == "proven":
             reason = ""
         theorems = ";".join(backing(entry)) if status == "proven" else ""
-        lines.append(call("PROOF_OP", quoted(name), status, quoted(reason), quoted(theorems)))
-    # the rows, the files and the algorithms, each under a comment that says what its fields are
-    lines += ["", "// the rows: key, why it is not certified whatever its operations say, its operations, the",
-              "// values of `method` and `type` arguments that its certifying tests pass"]
-    lines += [call("PROOF_ROW", quoted(k), quoted(excluded.get(k, "")), quoted(" ".join(sorted(rows.get(k, ())))),
-                   quoted(" ".join(sorted(literals.get(k, ()))))) for k in used_rows]
+        limits = decisions.get("overrides", {}).get(name, {}).get("limits", "") if status == "proven" else ""
+        lines.append(call("PROOF_OP", quoted(name), status, quoted(reason), quoted(theorems), quoted(limits)))
+    # the rows, the variants, the files and the algorithms, each under a comment on their fields
+    lines += ["", "// the rows: key, why it is not certified whatever its operations say, its operations"]
+    lines += [call("PROOF_ROW", quoted(k), quoted(excluded.get(k, "")), quoted(" ".join(sorted(rows.get(k, ())))))
+              for k in used_rows]
+    lines += ["", "// the arms that a decision names: operation, value, status, reason"]
+    lines += [call("PROOF_VARIANT", quoted(op), quoted(v["literal"]), v["status"], quoted(v["reason"]))
+              for op, arms in sorted(decisions.get("variants", {}).items()) for v in arms if op in used_ops]
+    lines += ["", "// the values that the certificate tests run where not the default: operation of help, values"]
+    lines += [call("PROOF_RUNS", quoted(name), quoted(" ".join(entry["values"])))
+              for name, entry in sorted(decisions.get("runs", {}).items())]
     lines += ["", "// the files of src/ and include/: the rows of their tags"]
     lines += [call("PROOF_FILE", quoted(f), quoted(" ".join(sorted(keys)))) for f, keys in sorted(sources.items())]
     lines += ["", "// the built-in algorithms: function, name, the rows of its header and source"]
     lines += [call("PROOF_ALGORITHM", quoted(f), quoted(n), quoted(" ".join(keys)))
               for (f, n), keys in sorted(algorithms.items())]
-    # 3. the end marker of the layout
+    # 3. the macros of this inclusion end with it, then the end marker of the layout
+    lines += ["", *[f"#undef {m}" for m in MACROS]]
     lines += ["", "// " + "-" * 39 + "  END OF CODE  " + "-" * 40 + " //"]
     return "\n".join(lines) + "\n"
 
@@ -85,8 +97,9 @@ HEADER = """\
 // proof_table - what docs/coverage/certificates.json says, as a table the library compiles in
 //
 // Generated by scripts/coverage/coverage.py (proof_table.py); never edited by hand. An includer
-// defines PROOF_COMMIT, PROOF_OP, PROOF_ROW, PROOF_FILE and PROOF_ALGORITHM. The strings of a list
-// are separated by blanks, the theorems by ';'.
+// defines one or more of PROOF_COMMIT, PROOF_OP, PROOF_ROW, PROOF_VARIANT, PROOF_RUNS, PROOF_FILE
+// and PROOF_ALGORITHM; the file undefines them all at its end, so that it can be included once per
+// macro. The strings of a list are separated by blanks, the theorems by ';'.
 
 // Authors:       Claude Sonnet 5.6
 // Written:       21-December-2026
@@ -107,26 +120,6 @@ def backing(entry):
     spaces = tuple(f"CORALean.{d.removeprefix('CORALean.').rsplit('.', 1)[0]}." for d in entry.get("lean", []))
     own = [t for t in public if t.startswith("instance field") or (spaces and t.startswith(spaces))]
     return own or public or [t["name"] for t in entry.get("theorems", [])]
-
-
-# a value as a docstring lists it: //             "girard" (default)  ...
-VALUE = re.compile(r"^//\s+\"([\w:.-]+)\"", re.M)
-
-
-def literals_of(root, certificates):
-    """`{row: {value}}`: the documented argument values that a test certifying the row passes, as a
-    string literal or, for a norm, as `Norm::x` (written `Norm.x`)."""
-    documented = {v for file in (root / "src").rglob("*.cpp") for v in VALUE.findall(file.read_text(encoding="utf-8"))}
-    out = {}
-    for name, test in certificates.get("tests", {}).items():
-        file = root / name
-        text = file.read_text(encoding="utf-8") if file.is_file() else ""
-        passed = documented & set(re.findall(r"\"([\w:.-]+)\"", text))
-        passed |= {f"Norm.{v}" for v in re.findall(r"\bNorm::(\w+)", text)}
-        for key, row in test["rows"].items():
-            if row["certified"]:
-                out.setdefault(key, set()).update(passed)
-    return out
 
 
 def algorithms_of(root, sources):

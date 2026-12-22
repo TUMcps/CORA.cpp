@@ -3,7 +3,9 @@
 // The table proof_table.def (scripts/coverage/coverage.py writes it) is read into maps at the first
 // call. The rows of an operation are those of its source file of the same name, the rows of its
 // name in its other source files, and those of its built-in algorithms. Its variants are those
-// algorithms and the values of its arguments `method` and `type`, each with a status of its own. A
+// algorithms and the values of its arguments `method` and `type`, each with a status of its own (a
+// value is proven only as the default, by its own rows, by an operation named after it or by a
+// decision), and the limits of the proven operations behind it. A
 // row without a certificate test has the status "none", a row that certificates-decisions.json
 // excludes is "unproven" with that reason. A private helper of CORA without a test does not weaken
 // the other rows of an operation; it does count for an algorithm, whose body it often is.
@@ -21,7 +23,7 @@
 //           proof - a value of proof_of or algorithm_proof
 //
 // Outputs:
-//           proof - {status, reason, theorems, coralean_commit, rows, variants}
+//           proof - {status, reason, theorems, limits, coralean_commit, rows, variants}
 //           line - "Proof: ..."
 //
 // See also: proof_of.h, proofs.cpp, scripts/coverage/proof_table.py
@@ -71,6 +73,8 @@ struct Operation {
     std::string reason;
     /// The CORALean theorems.
     std::vector<std::string> theorems;
+    /// What a proven one is restricted to, else empty.
+    std::string limits;
 };
 
 /// A row of the coverage table: why it is excluded, its oracle operations.
@@ -79,8 +83,14 @@ struct Row {
     std::string excluded;
     /// The names of its operations.
     std::vector<std::string> operations;
-    /// The argument values that its certifying tests pass.
-    std::vector<std::string> values;
+};
+
+/// An arm of an operation that a decision names: its status and reason.
+struct Arm {
+    /// Its status.
+    Proof status = Proof::none;
+    /// Why it is not proven.
+    std::string reason;
 };
 
 /// The tables of proof_table.def.
@@ -91,6 +101,10 @@ struct Table {
     std::map<std::string, Operation> operations;
     /// The rows with a certificate test by key.
     std::map<std::string, Row> rows;
+    /// The arms that a decision names, by operation and value.
+    std::map<std::pair<std::string, std::string>, Arm> arms;
+    /// The values that the certificate tests of an operation of help run in place of its default.
+    std::map<std::string, std::vector<std::string>> runs;
     /// The rows that the tags of a file name.
     std::map<std::string, std::vector<std::string>> files;
     /// The rows of the built-in algorithms by function and name.
@@ -109,26 +123,98 @@ std::vector<std::string> aux_pieces(const std::string &text, char separator) {
     return out;
 }
 
-/// The table, read at the first call.
+
+// The constant arrays -----------------------------------------------------------------------------
+
+// one inclusion of proof_table.def per array: statements that build the maps compile for an hour
+
+/// The arguments of PROOF_OP.
+struct OperationEntry {
+    const char *name;     ///< the oracle operation
+    Proof status;         ///< its status
+    const char *reason;   ///< why it is not proven
+    const char *theorems; ///< separated by ';'
+    const char *limits;   ///< what a proven one is restricted to
+};
+
+/// The arguments of PROOF_ROW, PROOF_FILE and PROOF_ALGORITHM, up to three strings.
+struct TextEntry {
+    const char *first;  ///< the row, file or function
+    const char *second; ///< why excluded, the rows or the algorithm
+    const char *third;  ///< the operations or rows, else empty
+};
+
+/// The arguments of PROOF_VARIANT.
+struct ArmEntry {
+    const char *operation; ///< the oracle operation
+    const char *value;     ///< the value that selects the arm
+    Proof status;          ///< its status
+    const char *reason;    ///< why it is not proven
+};
+
+#define PROOF_COMMIT(hash) constexpr const char *table_commit = hash;
+#include "global/proof_table.def"
+
+/// The oracle operations.
+constexpr OperationEntry operation_entries[] = {
+#define PROOF_OP(name, status, reason, theorems, limits)                                           \
+    {name, Proof::status, reason, theorems, limits},
+#include "global/proof_table.def"
+};
+
+/// The rows with a certificate test.
+constexpr TextEntry row_entries[] = {
+#define PROOF_ROW(key, excluded, operations) {key, excluded, operations},
+#include "global/proof_table.def"
+};
+
+/// The arms that a decision names.
+constexpr ArmEntry arm_entries[] = {
+#define PROOF_VARIANT(operation, value, status, reason) {operation, value, Proof::status, reason},
+#include "global/proof_table.def"
+};
+
+/// The operations whose certificate tests do not run the default.
+constexpr TextEntry run_entries[] = {
+#define PROOF_RUNS(function, values) {function, values, ""},
+#include "global/proof_table.def"
+};
+
+/// The files with tagged rows.
+constexpr TextEntry file_entries[] = {
+#define PROOF_FILE(file, rows) {file, rows, ""},
+#include "global/proof_table.def"
+};
+
+/// The built-in algorithms.
+constexpr TextEntry algorithm_entries[] = {
+#define PROOF_ALGORITHM(function, name, rows) {function, name, rows},
+#include "global/proof_table.def"
+};
+
+/// The table, its maps filled from the arrays at the first call.
 const Table &aux_table() {
     static const Table table = [] {
         Table t;
-        const Proof proven = Proof::proven, conditional = Proof::conditional,
-                    unproven = Proof::unproven;
-#define PROOF_COMMIT(hash) t.commit = hash;
-#define PROOF_OP(name, status, reason, theorems)                                                   \
-    t.operations[name] = {status, reason, aux_pieces(theorems, ';')};
-#define PROOF_ROW(key, excluded, operations, values)                                               \
-    t.rows[key] = {excluded, aux_pieces(operations, ' '), aux_pieces(values, ' ')};
-#define PROOF_FILE(file, rows) t.files[file] = aux_pieces(rows, ' ');
-#define PROOF_ALGORITHM(function, name, rows)                                                      \
-    t.algorithms[{function, name}] = aux_pieces(rows, ' ');
-#include "global/proof_table.def"
-#undef PROOF_COMMIT
-#undef PROOF_OP
-#undef PROOF_ROW
-#undef PROOF_FILE
-#undef PROOF_ALGORITHM
+        t.commit = table_commit;
+        for (const OperationEntry &e : operation_entries) {
+            t.operations[e.name] = {e.status, e.reason, aux_pieces(e.theorems, ';'), e.limits};
+        }
+        for (const TextEntry &e : row_entries) {
+            t.rows[e.first] = {e.second, aux_pieces(e.third, ' ')};
+        }
+        for (const ArmEntry &e : arm_entries) {
+            t.arms[{e.operation, e.value}] = {e.status, e.reason};
+        }
+        for (const TextEntry &e : run_entries) {
+            t.runs[e.first] = aux_pieces(e.second, ' ');
+        }
+        for (const TextEntry &e : file_entries) {
+            t.files[e.first] = aux_pieces(e.second, ' ');
+        }
+        for (const TextEntry &e : algorithm_entries) {
+            t.algorithms[{e.first, e.second}] = aux_pieces(e.third, ' ');
+        }
         return t;
     }();
     return table;
@@ -172,6 +258,8 @@ struct Judged {
     std::string reason;
     /// The theorems of its proven operations.
     std::set<std::string> theorems;
+    /// What its proven operations are restricted to.
+    std::set<std::string> limits;
     /// Its oracle operations as data.
     Json operations = Json::array();
 };
@@ -200,12 +288,16 @@ Judged aux_row(const std::string &key) {
             out.reason = name + ": " + op.reason;
         }
         out.theorems.insert(op.theorems.begin(), op.theorems.end());
+        if (!op.limits.empty()) {
+            out.limits.insert(op.limits);
+        }
         out.operations.push(
             Json::object()
                 .set("operation", name)
                 .set("status", aux_name(op.status))
                 .set("reason", aux_reason(op.reason))
-                .set("theorems", aux_array({op.theorems.begin(), op.theorems.end()})));
+                .set("theorems", aux_array({op.theorems.begin(), op.theorems.end()}))
+                .set("limits", aux_reason(op.limits)));
     }
     // a row that the decisions exclude is unproven whatever its operations say
     if (!row->second.excluded.empty()) {
@@ -237,9 +329,10 @@ Json aux_together(const std::vector<Judged> &rows, bool full, bool helpers) {
     }
     status = counted == 0 ? Proof::none : status;
     std::string reason = rows.empty() ? "no certificate: no CORA row of this operation" : "";
-    std::set<std::string> theorems;
+    std::set<std::string> theorems, limits;
     Json listed = Json::array();
     for (const Judged &row : rows) {
+        limits.insert(row.limits.begin(), row.limits.end());
         // the reason: how many rows are proven and why the first of the weakest is not
         if (reason.empty() && row.status == status && status != Proof::proven &&
             (helpers || !aux_helper(row))) {
@@ -261,6 +354,7 @@ Json aux_together(const std::vector<Judged> &rows, bool full, bool helpers) {
         .set("status", aux_name(status))
         .set("reason", aux_reason(reason))
         .set("theorems", aux_array(theorems))
+        .set("limits", aux_array(limits))
         .set("coralean_commit", aux_table().commit)
         .set("rows", listed);
 }
@@ -349,42 +443,98 @@ std::vector<Value> aux_values(const std::string &function) {
     return out;
 }
 
-/// The status of one value: that of the rows named after the operation and the value
-/// (priv_reducePCA), else proven if a certifying test of a row of the operation passes it, else
-/// none; the default has the status of the operation's rows.
-Proof aux_variant(const std::string &function, const Value &value,
-                  const std::set<std::string> &keys, Proof rows) {
-    const Table &table = aux_table();
-    const std::string member = function.substr(function.rfind('.') + 1);
-    const std::string own = aux_plain("priv" + member + value.name);
+/// The status of one value of an argument, why it is not proven and what it is restricted to.
+struct Variant {
+    /// Its status.
+    Proof status = Proof::none;
+    /// Why it is not proven.
+    std::string reason;
+    /// What it is restricted to.
+    std::set<std::string> limits;
+};
+
+/// The rows of a set taken together as a variant: the weakest status, its reason, all limits.
+Variant aux_variant_of(const std::set<std::string> &keys) {
+    if (keys.empty()) {
+        return {Proof::none, "no certificate: no CORA row", {}};
+    }
+    Variant out{Proof::proven, "", {}};
+    for (const Judged &row : aux_rows(keys)) {
+        if (row.status < out.status) {
+            out.status = row.status;
+            out.reason = row.key + ": " + row.reason;
+        }
+        out.limits.insert(row.limits.begin(), row.limits.end());
+    }
+    return out;
+}
+
+/// The rows named after the operation and the value, priv_reducePCA of reduce and "pca".
+std::set<std::string> aux_own_rows(const std::string &member, const std::string &value,
+                                   const std::set<std::string> &keys) {
+    const std::string own = aux_plain("priv" + member + value);
     const std::string folder = keys.begin()->substr(0, keys.begin()->rfind('/') + 1);
     std::set<std::string> named;
-    for (const auto &[key, row] : table.rows) {
+    for (const auto &[key, row] : aux_table().rows) {
         if (key.rfind(folder, 0) == 0 && aux_plain(key.substr(folder.size())) == own) {
             named.insert(key);
         }
     }
-    if (!named.empty()) {
-        Proof status = Proof::proven;
-        for (const Judged &row : aux_rows(named)) {
-            status = std::min(status, row.status);
-        }
-        return status;
-    }
-    if (value.standard) {
-        return rows;
-    }
-    // a norm is written Norm::two in the tests, Tensor.Norm.two in the values
-    const std::string literal =
-        value.name.rfind("Tensor.", 0) == 0 ? value.name.substr(7) : value.name;
+    return named;
+}
+
+/// The oracle operations of the rows.
+std::set<std::string> aux_operations_of(const std::set<std::string> &keys) {
+    std::set<std::string> out;
     for (const std::string &key : keys) {
-        const auto row = table.rows.find(key);
-        if (row != table.rows.end() && aux_row(key).status == Proof::proven &&
-            std::count(row->second.values.begin(), row->second.values.end(), literal) != 0) {
-            return Proof::proven;
+        if (const auto row = aux_table().rows.find(key); row != aux_table().rows.end()) {
+            out.insert(row->second.operations.begin(), row->second.operations.end());
         }
     }
-    return Proof::none;
+    return out;
+}
+
+/// The status of one value: from a decision on the arm, its own rows (priv_reducePCA), an oracle
+/// operation of its name (reducePca) or, if the certificate tests run it, the operation's rows;
+/// else none.
+Variant aux_variant(const std::string &function, const Value &value,
+                    const std::set<std::string> &keys, Proof rows) {
+    const Table &table = aux_table();
+    const std::string member = function.substr(function.rfind('.') + 1);
+    const std::set<std::string> named = aux_own_rows(member, value.name, keys);
+    std::set<std::string> operations = aux_operations_of(keys);
+    operations.merge(aux_operations_of(named));
+    const auto runs = table.runs.find(function);
+    const bool listed = runs != table.runs.end() &&
+                        std::count(runs->second.begin(), runs->second.end(), value.name) != 0;
+    // 1. a decision on the arm
+    for (const std::string &op : operations) {
+        if (const auto arm = table.arms.find({op, value.name}); arm != table.arms.end()) {
+            return {arm->second.status, op + ": " + arm->second.reason, {}};
+        }
+    }
+    // 2. its own certified rows
+    if (!named.empty()) {
+        return aux_variant_of(named);
+    }
+    // 3. an operation of the name
+    for (const std::string &op : operations) {
+        if (aux_plain(op.substr(op.find('.') + 1)) == aux_plain(member + value.name)) {
+            const Operation &found = table.operations.at(op);
+            const std::set<std::string> limits =
+                found.limits.empty() ? std::set<std::string>{} : std::set{found.limits};
+            return {found.status, found.status == Proof::proven ? "" : op + ": " + found.reason,
+                    limits};
+        }
+    }
+    // 4. the value the certificate tests run: the default, or those that a decision lists
+    if (listed || (value.standard && runs == table.runs.end())) {
+        Variant standard = aux_variant_of(keys);
+        standard.status = rows;
+        standard.reason = rows == Proof::proven ? "" : "as the operation's rows";
+        return standard;
+    }
+    return {Proof::none, "not established which " + value.argument + " the test covers", {}};
 }
 
 
@@ -432,24 +582,33 @@ void aux_add_variants(Json &out, const std::string &function,
     const Proof rows = aux_value(out["status"].text);
     Proof weakest = Proof::proven;
     std::string open;
-    const auto add = [&](const std::string &argument, const std::string &name, Proof status) {
+    std::set<std::string> limits;
+    for (const Json &limit : out["limits"].items) {
+        limits.insert(limit.text);
+    }
+    // one entry of the list: it adds its limits and may weaken the operation
+    const auto add = [&](const std::string &argument, const std::string &name,
+                         const Variant &variant) {
         listed.push(Json::object()
                         .set("argument", argument)
                         .set("name", name)
-                        .set("status", aux_name(status)));
-        if (status < weakest) {
-            weakest = status;
-            open = argument + " " + name + " is " + aux_name(status);
+                        .set("status", aux_name(variant.status))
+                        .set("reason", aux_reason(variant.reason))
+                        .set("limits", aux_array(variant.limits)));
+        limits.insert(variant.limits.begin(), variant.limits.end());
+        if (variant.status < weakest) {
+            weakest = variant.status;
+            open = argument + " " + name + " is " + aux_name(variant.status);
         }
     };
     // the algorithms of alg, then the values of method and type of an operation that has rows
     for (const std::string &name : algorithms) {
-        const std::set<std::string> own = aux_algorithm_keys(function, name, true);
-        add("alg", name, aux_value(aux_together(aux_rows(own), false, true)["status"].text));
+        add("alg", name, aux_variant_of(aux_algorithm_keys(function, name, true)));
     }
     for (const Value &value : keys.empty() ? std::vector<Value>{} : aux_values(function)) {
         add(value.argument, value.name, aux_variant(function, value, keys, rows));
     }
+    out.set("limits", aux_array(limits));
     if (!listed.items.empty() && weakest < rows) {
         out.set("status", aux_name(weakest)).set("reason", open);
     }
@@ -475,7 +634,8 @@ std::string aux_line_status(const Json &proof) {
     return out;
 }
 
-/// The second part of the line: the algorithms and argument values, grouped by their status.
+/// The second part of the line: the algorithms and argument values, grouped by their status, and
+/// what the proof is restricted to.
 std::string aux_line_variants(const Json &proof) {
     std::map<std::string, std::string> groups;
     const Json *variants = proof.find("variants");
@@ -486,6 +646,9 @@ std::string aux_line_variants(const Json &proof) {
     std::string out;
     for (const auto &[group, names] : groups) {
         out += "; " + group + ": " + names;
+    }
+    for (const Json &limit : proof["limits"].items) {
+        out += "; limits: " + limit.text;
     }
     return out;
 }
@@ -505,7 +668,8 @@ const std::string &proof_definition() {
         "floating-point results of CORA++ include rounding errors. conditional: a theorem assumes "
         "a hypothesis that no proof discharges. unproven: a definition has no theorem, or none "
         "covers the path. none: no certificate (a row, a private helper of CORA apart, has no "
-        "bit-exact test against CORALean).";
+        "bit-exact test against CORALean), or it is not established which method a test covers. "
+        "limits: what a proven result is restricted to; outside them nothing is proven.";
     return text;
 }
 

@@ -119,6 +119,7 @@ def rules(cora, overview):
     counts = guarantee_counts(cora)
     # the operations whose algorithm is chosen through alg, and the syntax of one in both languages
     with_alg = sorted(next((r["functions"] for r in overview["registries"] if r["argument"] == "alg"), []))
+    # the rules on results and algorithms
     return ("## Rules\n\n"
             "1. **An enclosure is not an exact result.** Most set operations return a set that contains the true "
             "result (`guarantee: \"outer\"`); some are exact (`\"exact\"`), some lie inside it (`\"inner\"`). The "
@@ -127,10 +128,12 @@ def rules(cora, overview):
             f"Stated so far: {counts['exact']} exact, {counts['outer']} outer, {counts['inner']} inner.\n"
             "   **A guarantee is not a proof.** It is the docstring's claim; the `proof` field of a page says "
             "what is proven: its `status` (`proven`, `conditional`, `unproven`, `none`), the reason, the "
-            "CORALean theorems and commit, per row and per variant (algorithm, `method` or `type` value). "
+            "`limits` of a proven result (outside them nothing is proven), the CORALean "
+            "theorems and commit, per row and per variant (algorithm, `method` or `type` value). "
             '`cora.proofs("proven", "Zonotope", "outer")` (C++: `cora::proofs`) lists operations by status, '
             "class and guarantee, as does the MCP tool `search` with `proof`. What the statuses mean: "
             '`help_json()["proof"]`.\n'
+            # algorithms and their choices
             "2. **Algorithms are chosen through `alg`.** An operation with several algorithms takes one argument "
             "`alg`: a struct of `cora::dynamics::alg` with its options in C++, its name and options as keywords in "
             "Python. Its choices and their options are `help_json(name, \"alg\")`; an algorithm of one's own is "

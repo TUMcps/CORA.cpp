@@ -2,10 +2,10 @@
 //
 // An operation is a method, operator or free function of the help. Its proof says whether it is
 // proven, conditional, unproven or without a certificate (what these mean: the member definition of
-// the result, also in help()), why, by which CORALean theorems, and per row and per variant (an
-// algorithm, a value of `method` or `type`), so that an operation with one proven variant does not
-// pass as proven. A status filter matches the operation as a whole or one of its variants. The MCP
-// tool search takes the same filter.
+// the result, also in help()), why, restricted to what (limits), by which CORALean theorems, and
+// per row and per variant (an algorithm, a value of `method` or `type`), so that an operation with
+// one proven variant does not pass as proven. A status filter matches the operation as a whole or
+// one of its variants. The MCP tool search takes the same filter.
 //
 // Syntax:
 //           result = proofs();
