@@ -17,6 +17,7 @@
 #include "cora/dynamics/dynamics/cont_dynamics.h"
 #include "cora/dynamics/linear_sys/linear_sys.h"
 #include "cora/global/backend/torch.h"
+#include "cora/global/error.h"
 #include "cora/global/tensor/tensor.h"
 #include "cora/sets/zonotope/zonotope.h"
 #include "dynamics/linear_sys/linear_sys_testing.h"
@@ -161,7 +162,7 @@ int main() {
     std::vector<std::string> names{"cpu"};
     if (torch::cuda::is_available()) {
         all.push_back(torch::TensorOptions().dtype(torch::kDouble).device(torch::kCUDA, 0));
-        names.push_back("gpu");
+        names.emplace_back("gpu");
     }
     const BackendScope torch_backend("torch");
     torch::manual_seed(7);
