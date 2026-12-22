@@ -5,7 +5,7 @@
 
 // Authors:       Claude Sonnet 5.5
 // Written:       16-December-2026
-// Last update:   ---
+// Last update:   22-December-2026
 // Reviewed:      ---
 
 // CORA authors: Niklas Kochdumper
@@ -48,6 +48,22 @@ int main() {
         check(test::raises([&] { Zonotope(Tensor({0.0}), Tensor({{1.0}, {2.0}})).reduce_scale(0); },
                            Error::wrong_value),
               b + ": order");
+        // the result is proved to contain the zonotope at any scale, and not longer than Girard's
+        Rng scales(5);
+        for (int trial = 0; trial < 10; ++trial) {
+            const Zonotope Y = Zonotope::generate_random(scales, 2 + trial % 2, std::nullopt, 7);
+            for (const double s : {1.0, 1e-10, 1e-200, 1e200}) {
+                const Zonotope Ys(Y.center() * 0.0, Y.generators() * s), Yr = Ys.reduce_scale(2);
+                check(Yr.contains(Ys, "approx"), b + ": proved to contain the zonotope");
+                // the lengths at the size one, where their squares neither vanish nor overflow
+                const auto length = [&](const Zonotope &X) {
+                    const Tensor G = X.generators() * (1 / s);
+                    return G.vector_norm(Tensor::Norm::two, -1).sum().item();
+                };
+                check(length(Yr) <= length(Ys.reduce(2)) * (1 + 1e-9),
+                      b + ": not longer than the template at any scale");
+            }
+        }
         // the stated property on random zonotopes
         Rng rng(2026);
         test::check_reduction(
