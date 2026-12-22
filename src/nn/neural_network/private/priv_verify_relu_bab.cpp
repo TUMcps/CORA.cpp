@@ -270,10 +270,10 @@ int ConZonotopeBounding::aux_relu_bab_polytope(NnProblem &problem, int64_t p,
                            Tensor *best, int64_t steps) {
         const StepTimer timer(&stats, "relu_bab_bound_seconds");
         Tensor mu;
-        const Tensor low =
-            priv_sure_lower(base.expand_dims(0) +
-                     priv_dual_lower_phases(w, sub, signs(sg, m), steps, o_.dual_step_size, dtype,
-                                            l0, best, nullptr, aux_guides() ? &mu : nullptr));
+        const Tensor low = priv_sure_lower(
+            base.expand_dims(0) + priv_dual_lower_phases(w, sub, signs(sg, m), steps,
+                                                         o_.dual_step_size, dtype, l0, best,
+                                                         nullptr, aux_guides() ? &mu : nullptr));
         if (aux_guides()) {
             aux_record_nodes(sg, low, mu, sg.shape()[1] + m);
         }

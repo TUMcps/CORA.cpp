@@ -1083,8 +1083,7 @@ std::vector<Tensor> priv_alpha_start(const ZonoPropagation &out, const ZonoNet &
 Tensor priv_sure_lower(const Tensor &lower) {
     // 1. below +inf (not a number: neither) it is a bound
     const double inf = std::numeric_limits<double>::infinity();
-    return Tensor::where(lower.less(lower.full_like({1}, inf)), lower,
-                         lower.full_like({1}, -inf));
+    return Tensor::where(lower.less(lower.full_like({1}, inf)), lower, lower.full_like({1}, -inf));
 }
 
 // NOLINT(length): the backward pass and its reverse, which hold the coefficients across layers
