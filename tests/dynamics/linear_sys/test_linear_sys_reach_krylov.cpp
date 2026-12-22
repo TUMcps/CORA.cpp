@@ -36,7 +36,6 @@
 #include <cmath>
 #include <cstddef>
 #include <cstdint>
-#include <functional>
 #include <limits>
 #include <optional>
 #include <string>
@@ -272,7 +271,8 @@ void checks_and_their_switch() {
 }
 
 /// Raises Error::reach_set_explosion with the algorithm to take instead.
-bool explodes(const std::function<void()> &f) {
+template <class F>
+bool explodes(const F &f) {
     return test::raises(f, Error::reach_set_explosion, "alg::Standard with linear_step = coralean");
 }
 
@@ -292,7 +292,7 @@ void decayed_states_are_refused(const std::string &b) {
         check(explodes([&] { (void)sys.reach(problem, krylov, [](const Zonotope &) {}); }),
               name + ", callback");
         check(explodes([&] {
-                  alg::Steps<> steps = krylov.start(sys, problem);
+                  auto steps = krylov.start(sys, problem);
                   while (steps.next()) {
                   }
               }),
