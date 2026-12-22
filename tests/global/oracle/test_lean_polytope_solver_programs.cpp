@@ -2,7 +2,8 @@
 //
 // The Chebyshev centers (of a polytope and of one cut by a box), priv_in_hull and
 // priv_extreme_points (priv_solver_programs.cpp) are the solver's verdicts (chebyshevCenterFloat,
-// inHullFloat and extremePointsFloat), which no theorem covers: tested, not certified. The
+// inHullFloat and extremePointsFloat), and the points of maxima and supports, which no theorem
+// covers: tested, not certified. The
 // polytopes are those of test_lean_polytope_programs.cpp.
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Claude Sonnet 5.6
@@ -16,10 +17,13 @@
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/global/linprog.h"
+#include "cora/global/oracle/con_zonotope_programs.h"
 #include "cora/global/oracle/polytope_programs.h"
+#include "cora/sets/con_zonotope/con_zonotope.h"
 #include "cora/sets/polytope/polytope.h"
 #include "oracle_testing.h"
 #include "polytope_programs_oracle_testing.h"
+#include "sets/con_zonotope/private/priv.h"
 #include "sets/polytope/private/priv.h"
 #include "testing.h"
 
@@ -32,6 +36,7 @@
 
 using namespace cora;
 using namespace cora::sets;
+using test::oracle::axis_row;
 using test::oracle::box_polytope;
 using test::oracle::check;
 using test::oracle::kInf;
@@ -58,6 +63,49 @@ void aux_center(const PolytopeCase &c) {
                                                        : (*center)[j] == (*raw.chebyshev)[j];
             test::check(same, "polytope programs: the Chebyshev center");
         }
+    }
+}
+
+/// The points of the maxima over a polytope and a box, where CORALean's holds exactly.
+void aux_maximum_points(Random &rnd, const PolytopeCase &c, const Row &lb, const Row &ub) {
+    if (c.H.A.empty()) {
+        return; // a Polytope of no halfspace has no matrix to build here
+    }
+    const auto programs = box_polytope(c.H).linear_programs(lb, ub);
+    const std::vector<Row> costs = {random_row(rnd, c.H.n), axis_row(c.H.n, c.H.n - 1, -1.0)};
+    const lean::CertifiedBoxPrograms theirs = lean::box_programs_certified(c.P, lb, ub, costs);
+    for (std::size_t i = 0; i < costs.size(); ++i) {
+        const auto best = programs.maximum(costs[i]);
+        if (best && theirs.maximum_points[i]) {
+            check(without_negative_zero(best->x), without_negative_zero(*theirs.maximum_points[i]));
+        }
+    }
+}
+
+/// The points c + G x of the supports of a constrained zonotope, where CORALean's factors hold.
+void aux_support_points(Random &rnd, const ConZonotope &cz) {
+    const HostConZonotope H = priv_host_con_zonotope(cz);
+    const auto rows = [&](const std::vector<double> &values) {
+        std::vector<std::vector<double>> out;
+        for (int64_t k = 0; k + H.m <= int64_t(values.size()); k += H.m) {
+            out.emplace_back(values.begin() + k, values.begin() + k + H.m);
+        }
+        return out;
+    };
+    const lean::ConZonotopeData Z{H.n, H.m, H.c, rows(H.G), rows(H.A()), H.b()};
+    const std::vector<std::vector<double>> directions = {rnd.direction(H.n).data()};
+    const lean::ConZonotopePrograms theirs = lean::con_zonotope_programs(Z, directions, true);
+    const auto mine = priv_support(H, directions[0]);
+    const auto &support = theirs.directions[0].support;
+    if (mine && support && !support->second.empty()) {
+        std::vector<double> point = H.c;
+        for (int64_t i = 0; i < H.n; ++i) {
+            for (int64_t j = 0; j < H.m; ++j) {
+                point[std::size_t(i)] +=
+                    H.G[std::size_t(i * H.m + j)] * support->second[std::size_t(j)];
+            }
+        }
+        test::check(mine->point == point, "conZonotope programs: a support point");
     }
 }
 
@@ -112,10 +160,18 @@ int main() {
             test::check(extreme == theirs.extreme, "polytope programs: the extreme points");
         }
     });
+    test::oracle::run("conZonotope.factorPrograms", [](Random &rnd) {
+        for (const int64_t n : {1, 2, 3}) {
+            for (const int64_t m : {2, 4, 6}) {
+                aux_support_points(rnd, rnd.con_zonotope(n, m, 1));
+            }
+        }
+    });
     test::oracle::run("polytope.boxPrograms", [](Random &rnd) {
         for (const int64_t n : {1, 2, 3, 4}) {
             for (const PolytopeCase &c : polytope_cases(rnd, n)) {
                 const Row lb(std::size_t(n), -3.0), ub(std::size_t(n), 3.0);
+                aux_maximum_points(rnd, c, lb, ub);
                 aux_box_center(c, lb, ub);
                 // a box that is open on some sides
                 Row lo = lb, hi = ub;

@@ -151,6 +151,10 @@ struct PrivSupport {
 };
 std::optional<PrivSupport> priv_support(const HostConZonotope &H, const std::vector<double> &d);
 
+/// The point c + G x of the maximizer of a certificate (priv_maximizer), summed in doubles; not
+/// certified.
+std::vector<double> priv_maximizer_point(const HostConZonotope &H, LinProgCertificate best);
+
 /// Whether no x has |x|_inf <= 1 and A x = b.
 bool priv_is_empty(const HostConZonotope &H);
 

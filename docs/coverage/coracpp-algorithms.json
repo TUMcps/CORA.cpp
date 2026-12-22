@@ -64,7 +64,7 @@
    ]
   },
   "coracpp/global/trajectory_data": {
-   "description": "The data of trajectories: points of a time point, initial state, finite differences, resampling, joining, display"
+   "description": "The data of trajectories in rounded arithmetic: sampling times, points of a time point, initial state, finite differences, resampling, joining, display"
   },
   "coracpp/global/verify_time": {
    "description": "Time intervals where a specification is not yet verified",
@@ -157,7 +157,7 @@
    "description": "Linear programs over a polytope cut by a box, prepared for many costs"
   },
   "coracpp/polytope/solver_programs": {
-   "description": "The programs answered without a certificate: Chebyshev center, hull membership, extreme points, the boundedness check before an enumeration"
+   "description": "The programs' answers without a certificate: Chebyshev center, hull membership, extreme points, the points of maxima and supports, the boundedness check before an enumeration, programs without variables"
   },
   "coracpp/polytope/factor_rows": {
    "description": "Polytope in the coordinates of an interval: rescale, scale, select and stack columns and rows"

@@ -1,13 +1,11 @@
 // test_lean_trajectory - the constructor and from_points of a trajectory against the oracle
 //
-// The constructor (the arrays kept, the time points, the sampling time, the constant steps, the
-// counts and its checks) and from_points against trajectoryMakeFloat and
-// trajectoryFromPointsFloat of global.trajectory, bit for bit at nearest: CORALean proves that an
-// accepted trajectory keeps the arrays and nonnegative nondecreasing time points and that
-// from_points moves entries only. The same seeded trajectories as test_lean_trajectory_data:
-// inputs of K and K - 1 points, outputs, nearly uniform, uneven and late-starting time points.
-// Raising: a sampling time off the mean step, decreasing times, two initial states; whether it
-// raises is compared, not the message.
+// The constructor (the arrays and given time points kept, the counts, whether it raises) and
+// from_points against trajectoryMakeFloat and trajectoryFromPointsFloat of global.trajectory, bit
+// for bit at nearest: CORALean proves that an accepted trajectory keeps the arrays and time points,
+// nonnegative and nondecreasing, and that from_points moves entries only. What is rounded or
+// compared with a tolerance (the sampling time, the constant flag, times from a sampling time) is
+// compared by test_lean_trajectory_data. The trajectories are its trajectories.
 
 // Authors:       Claude Opus 5.5, Claude Sonnet 5.6
 // Written:       17-December-2026
@@ -49,7 +47,11 @@ void aux_compare(const std::string &what, const Spec &s) {
         aux_try<Trajectory>([&] { return Trajectory(s.u, s.x, s.y, s.t, s.time_step); });
     test::check(T.has_value() == (reply.find("raised") == nullptr), what + ": raises alike");
     if (T) {
-        aux_check_trajectory(what, *T, reply.at("T"));
+        aux_check_arrays(what, *T, reply.at("T"));
+        // given times are kept; times from a sampling time are rounded (test_lean_trajectory_data)
+        if (!s.t.empty()) {
+            aux_check_times(what + " t", T->t(), reply.at("T").at("t"));
+        }
     }
 }
 

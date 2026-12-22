@@ -1,7 +1,8 @@
 // priv_linear_programs - the linear programs of a constrained zonotope: ranges and emptiness
 //
 // The programs are those of the factor polytope in the unit box (Polytope::LinearPrograms); the
-// range and the support of d'(c + G x) are checked as one affine function (linprog_certify_affine).
+// range and the support of d'(c + G x) are checked as one affine function (linprog_certify_affine);
+// the point of a support is in priv_solver_programs.cpp.
 //
 // Syntax:
 //           HostConZonotope H = priv_host_con_zonotope(cz);
@@ -34,8 +35,6 @@
 #include "cora/sets/polytope/polytope.h"
 #include "sets/con_zonotope/private/priv.h"
 
-#include <cstddef>
-#include <cstdint>
 #include <limits>
 #include <optional>
 #include <utility>
@@ -60,26 +59,6 @@ std::vector<double> aux_negated(std::vector<double> d) {
         x = -x;
     }
     return d;
-}
-
-/// The factors of the maximum: the point that holds exactly, else the solver's, else NaN.
-std::vector<double> aux_maximizer(LinProgCertificate best, int64_t m) {
-    std::vector<double> x = best.point ? std::move(*best.point) : std::move(best.solved.x);
-    if (x.size() != std::size_t(m)) {
-        x.assign(std::size_t(m), std::numeric_limits<double>::quiet_NaN());
-    }
-    return x;
-}
-
-/// The point c + G x of the set for the factors x.
-std::vector<double> aux_point(const HostConZonotope &H, const std::vector<double> &x) {
-    std::vector<double> point = H.c;
-    for (int64_t i = 0; i < H.n; ++i) {
-        for (int64_t j = 0; j < H.m; ++j) {
-            point[i] += H.G[i * H.m + j] * x[j];
-        }
-    }
-    return point;
 }
 
 } // namespace
@@ -135,9 +114,10 @@ std::optional<PrivSupport> priv_support(const HostConZonotope &H, const std::vec
     if (best.empty) {
         return std::nullopt;
     }
-    // 4. the proved bound (+Inf where none is) and the point c + G x of the maximizer
+    // 4. the proved bound, +Inf where none is
     const double value = best.lower ? -*best.lower : std::numeric_limits<double>::infinity();
-    return PrivSupport{value, aux_point(H, aux_maximizer(std::move(best), H.m))};
+    // 5. with it the point c + G x of the maximizer (priv_solver_programs: not certified)
+    return PrivSupport{value, priv_maximizer_point(H, std::move(best))};
 }
 
 

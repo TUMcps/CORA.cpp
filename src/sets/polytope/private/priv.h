@@ -22,6 +22,7 @@
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
+#include "cora/global/linprog.h"
 #include "cora/global/tensor/tensor.h"
 #include "cora/sets/interval/interval.h"
 #include "cora/sets/polytope/polytope.h"
@@ -108,9 +109,13 @@ std::pair<Rows, Row> priv_equality_to_inequality(const HostH &H);
 /// (everything is then cleared).
 bool priv_compact_zeros(HostH &H, double tol);
 
-/// The pairs a x <= c, -a x <= -c of rows become the equality
-/// a x = c: exact partners (tol = 0, the same set), or up to tol (predicates).
-void priv_compact_to_equality(HostH &H, double tol = 0.0);
+/// The pairs a x <= c, -a x <= -c of rows, exactly opposite, become the equality a x = c (the
+/// same set).
+void priv_compact_to_equality(HostH &H);
+
+/// Makes rows that are opposite up to tol exactly opposite (a later one the negative of an earlier
+/// one), for predicates that pair them.
+void priv_snap_opposite_rows(HostH &H, double tol);
 
 /// Of rows with one normal only the smallest offset stays (in
 /// the order of sorting the rows); the equalities' version returns true if two aligned ones differ.
@@ -152,10 +157,22 @@ bool priv_is_bounded(const HostH &H);
 /// checks before an enumeration; not a proof (priv_is_bounded is).
 bool priv_solver_bounded(const HostH &H);
 
-/// Whether a one-dimensional set has no infinite vertex, and whether every coordinate of a set is
-/// restricted by some row.
+/// Whether a one-dimensional set is empty or has no infinite vertex, by its vertices (the
+/// unchecked answers), and whether every coordinate of a set is restricted by some row.
+bool priv_empty_1d(const HostH &H);
 bool priv_bounded_1d(const HostH &H);
 bool priv_all_restricted(const HostH &H);
+
+/// The point of a maximum: the certificate's that holds exactly, else the solver's, else NaN (n
+/// values); not certified.
+std::vector<double> priv_maximizer(LinProgCertificate best, std::size_t n);
+
+/// The solver's point of a support; where no bound is proved and it has none, the point at infinity
+/// along the direction that improves min f'x.
+Row priv_solver_point(const LinProgCertificate &q, const Row &f, bool proved);
+
+/// The certificate of a program without variables: exact while checked (linprog_checked).
+LinProgCertificate priv_no_variables(const LinProg &lp);
 
 /// The center of the largest ball (the Chebyshev center): the point, or none if the set is
 /// empty, or the point of NaNs if the radius is unbounded.

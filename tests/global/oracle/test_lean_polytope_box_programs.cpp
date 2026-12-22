@@ -2,9 +2,9 @@
 //
 // `Polytope::linear_programs` (linear_programs.cpp: emptiness, range, maximum, bounds) against
 // polytope.boxPrograms with `certify` (LinProg.certify, proved sound), bit for bit; where CORALean
-// proves nothing CORA.cpp's bound is infinite. A maximum's point is compared where CORALean finds
-// one that holds exactly, else it is the solver's. The Chebyshev center is the solver's and in
-// test_lean_polytope_solver_programs. The polytopes are those of test_lean_polytope_programs.cpp.
+// proves nothing CORA.cpp's bound is infinite. The points of the maxima and the
+// Chebyshev center are in test_lean_polytope_solver_programs. The polytopes are those of
+// test_lean_polytope_programs.cpp.
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Claude Sonnet 5.6
 // Written:       21-December-2026
@@ -41,7 +41,6 @@ using test::oracle::polytope_cases;
 using test::oracle::PolytopeCase;
 using test::oracle::Random;
 using test::oracle::random_row;
-using test::oracle::without_negative_zero;
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
@@ -81,9 +80,6 @@ void aux_box_programs(Random &rnd, const PolytopeCase &c, const Row &lb, const R
         check(!best.has_value(), empty);
         if (best) {
             aux_bound(best->value, theirs.maximum_values[i], true, "a maximum");
-        }
-        if (best && theirs.maximum_points[i]) {
-            check(without_negative_zero(best->x), without_negative_zero(*theirs.maximum_points[i]));
         }
     }
     // the bounds of every coordinate

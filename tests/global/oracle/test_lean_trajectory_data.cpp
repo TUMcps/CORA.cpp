@@ -1,5 +1,6 @@
 // test_lean_trajectory_data - the operations on a trajectory against the oracle
 //
+// The sampling time, the constant flag and the times from a sampling time of the constructor, and
 // points_at, initial_state, data_points (finite differences), uniform_time_step (linear
 // interpolation) and concat (NaN padding) against TrajectoryFloat.lean, bit for bit at nearest, on
 // the trajectories of test_lean_trajectory; whether an operation raises is compared, not the
@@ -67,6 +68,7 @@ void aux_compare(const std::string &what, const Spec &s, std::optional<double> u
     if (!T) {
         return;
     }
+    aux_check_trajectory(what, *T, reply.at("T"));
     // 3. the points of every time point, and the initial state
     for (const auto &[outputs, key] : {std::pair{false, "pointsAt"}, {true, "outputsAt"}}) {
         const std::optional<Tensor> &a = outputs ? T->y() : T->x();

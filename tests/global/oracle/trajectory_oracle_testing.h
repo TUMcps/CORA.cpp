@@ -139,12 +139,8 @@ std::optional<R> aux_try(const std::function<R()> &f) {
     }
 }
 
-/// The whole trajectory agrees with the oracle's `{t, timeStep, constant, M, S, K, u, x, y}`.
-void aux_check_trajectory(const std::string &what, const Trajectory &T, const Json &theirs) {
-    aux_check_times(what + " t", T.t(), theirs.at("t"));
-    aux_check(what + " time step", Tensor::from_data({T.time_step()}, {1}),
-              Json::array().push(theirs.at("timeStep")));
-    test::check(T.constant_time_step() == theirs.at("constant").boolean, what + ": constant");
+/// The arrays and counts agree with the oracle's `{M, S, K, u, x, y}`.
+void aux_check_arrays(const std::string &what, const Trajectory &T, const Json &theirs) {
     test::check(std::to_string(T.num_trajectories()) == theirs.at("M").text &&
                     std::to_string(T.num_samples()) == theirs.at("S").text &&
                     std::to_string(T.num_steps()) == theirs.at("K").text,
@@ -155,6 +151,15 @@ void aux_check_trajectory(const std::string &what, const Trajectory &T, const Js
             aux_check(what + " " + name, **mine, theirs.at(name));
         }
     }
+}
+
+/// The whole trajectory agrees with the oracle's `{t, timeStep, constant, M, S, K, u, x, y}`.
+void aux_check_trajectory(const std::string &what, const Trajectory &T, const Json &theirs) {
+    aux_check_times(what + " t", T.t(), theirs.at("t"));
+    aux_check(what + " time step", Tensor::from_data({T.time_step()}, {1}),
+              Json::array().push(theirs.at("timeStep")));
+    test::check(T.constant_time_step() == theirs.at("constant").boolean, what + ": constant");
+    aux_check_arrays(what, T, theirs);
 }
 
 /// A random array of the shape, entries in [-2, 2).

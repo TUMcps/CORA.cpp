@@ -22,10 +22,10 @@ The lines of `src/` and `include/` that the instances of a category execute (a l
 
 | category | instances | counted lines | oracle | property | ported | untested | todo | suggestions | left out |
 |---|---|---|---|---|---|---|---|---|---|
-| AFF | 47 | 6641 | 5545 | 1020 | 76 | 0 | 0 | 0 | 380 |
-| NLN | 12 | 7166 | 5166 | 2000 | 0 | 0 | 0 | 0 | 515 |
-| AINNCS | 26 | 3076 | 2074 | 1002 | 0 | 0 | 0 | 0 | 308 |
-| VNN-COMP | 24 | 2244 | 948 | 1296 | 0 | 0 | 0 | 228 | 86 |
+| AFF | 47 | 6641 | 5577 | 988 | 76 | 0 | 0 | 0 | 380 |
+| NLN | 12 | 7166 | 5194 | 1972 | 0 | 0 | 0 | 0 | 515 |
+| AINNCS | 26 | 3076 | 2088 | 988 | 0 | 0 | 0 | 0 | 308 |
+| VNN-COMP | 24 | 2244 | 980 | 1264 | 0 | 0 | 0 | 228 | 86 |
 
 ### Lines that are not counted, by kind
 
@@ -484,7 +484,7 @@ The to-do list for CORALean batches: `CORALean` is what CORALean has for the row
 No CORA function of their own (`coracpp-algorithms.json`, [coracpp-algorithms.md](coracpp-algorithms.md)); their status is computed like that of a CORA row.
 
 - `coracpp/conZonotope/cut` (oracle): 10 instances
-- `coracpp/conZonotope/factor_programs` (property): 16 instances
+- `coracpp/conZonotope/factor_programs` (oracle): 16 instances
 - `coracpp/conZonotope/interval_cert` (oracle): 2 instances
 - `coracpp/conZonotope/interval_tight` (oracle): 9 instances
 - `coracpp/expr/build` (property): 30 instances

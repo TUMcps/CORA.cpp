@@ -185,12 +185,18 @@ PROOF_OP(
     "")
 PROOF_OP(
     "conZonotope.factorPrograms",
-    unproven,
-    "not reviewed: the test calls the checked arm (`LinProg.certify`, `certifyAffine`) and the "
-    "handler also has an unchecked one",
+    proven,
     "",
+    "CORALean.LinProg.certify_sound;CORALean.LinProg.certifyAffine_sound",
     "")
-PROOF_OP("conZonotope.fourierMotzkinBounds", unproven, "undecided: unmatched", "", "")
+PROOF_OP(
+    "conZonotope.fourierMotzkinBounds",
+    proven,
+    "",
+    "CORALean.Float.ConZonotope.fourierMotzkinPass_outer;CORALean.Float.ConZonotope."
+    "fourierMotzkinPasses_outer;CORALean.Float.Interval.contractHalfspace_outer;CORALean.Float."
+    "Interval.contractHalfspaceRowSum_outer",
+    "")
 PROOF_OP(
     "conZonotope.intersectStrip",
     proven,
@@ -480,7 +486,8 @@ PROOF_OP(
     proven,
     "",
     "CORALean.trajectoryMakeFloat_sound;CORALean.trajectoryFromPointsFloat_exact",
-    "the sampling time and the constant-step flag are rounded: nothing is claimed of them")
+    "nothing is claimed of the sampling time, the constant-step flag or times computed from a "
+    "sampling time: they are rounded (row coracpp/global/trajectory_data)")
 PROOF_OP(
     "global.trajectory:uniform",
     unproven,
@@ -1623,13 +1630,7 @@ PROOF_OP(
     "CORALean.Float.HPolytope.intersection_outer;CORALean.Float.VPolytope.intersection_outer",
     "")
 PROOF_OP("polytope.box", proven, "", "CORALean.Float.VPolytope.interval_contains", "")
-PROOF_OP(
-    "polytope.boxPrograms",
-    proven,
-    "",
-    "CORALean.LinProg.certify_sound",
-    "a maximum's point holds exactly only where CORALean finds such a point; elsewhere it is "
-    "the solver's point, within its tolerance (the bound is certified either way)")
+PROOF_OP("polytope.boxPrograms", proven, "", "CORALean.LinProg.certify_sound", "")
 PROOF_OP(
     "polytope.cartProd",
     proven,
@@ -3176,7 +3177,7 @@ PROOF_ROW(
 PROOF_ROW(
     "contSet/polytope/priv_feasiblePoint",
     "the feasible point is the solver's raw answer (`chebyshevCenterFloat`, no theorem)",
-    "polytope.boxPrograms polytope.hullPrograms polytope.programs")
+    "conZonotope.factorPrograms polytope.boxPrograms polytope.hullPrograms polytope.programs")
 PROOF_ROW(
     "contSet/polytope/priv_normalizeConstraints",
     "",
@@ -3330,11 +3331,7 @@ PROOF_ROW("contSet/zonotope/underapproximate", "", "zonotope.underapproximate")
 PROOF_ROW("contSet/zonotope/vertices_", "", "zonotope.vertices")
 PROOF_ROW("contSet/zonotope/zonoBundle", "", "interval.zonoBundle zonotope.zonoBundle")
 PROOF_ROW("coracpp/conZonotope/cut", "", "conZonotope.cut")
-PROOF_ROW(
-    "coracpp/conZonotope/factor_programs",
-    "the point of a maximum is c + G x summed in doubles, of the solver's factors where none "
-    "hold exactly; the certified bounds do not carry the row",
-    "conZonotope.factorPrograms")
+PROOF_ROW("coracpp/conZonotope/factor_programs", "", "conZonotope.factorPrograms")
 PROOF_ROW("coracpp/conZonotope/interval_cert", "", "conZonotope.intervalCert")
 PROOF_ROW("coracpp/conZonotope/interval_tight", "", "conZonotope.intervalTight")
 PROOF_ROW("coracpp/expr/build", "", "global.expr")
@@ -3386,8 +3383,9 @@ PROOF_ROW(
 PROOF_ROW("coracpp/polytope/box_programs", "", "polytope.boxPrograms")
 PROOF_ROW(
     "coracpp/polytope/solver_programs",
-    "the solver's raw answers (Chebyshev center, hull membership, extreme points): no theorem",
-    "polytope.boxPrograms polytope.hullPrograms polytope.programs")
+    "the answers no theorem covers (Chebyshev center, hull membership, extreme points, points "
+    "of maxima and supports): the solver's",
+    "conZonotope.factorPrograms polytope.boxPrograms polytope.hullPrograms polytope.programs")
 PROOF_ROW(
     "coracpp/taylm/from_sets",
     "",
@@ -4945,6 +4943,7 @@ PROOF_FILE("src/dynamics/trajectory/from_points.cpp", "coracpp/global/trajectory
 PROOF_FILE("src/dynamics/trajectory/initial_state.cpp", "coracpp/global/trajectory_data")
 PROOF_FILE("src/dynamics/trajectory/operators.cpp", "coracpp/global/trajectory_data")
 PROOF_FILE("src/dynamics/trajectory/points_at.cpp", "coracpp/global/trajectory_data")
+PROOF_FILE("src/dynamics/trajectory/private/priv_sampling.cpp", "coracpp/global/trajectory_data")
 PROOF_FILE("src/dynamics/trajectory/trajectory.cpp", "coracpp/global/trajectory")
 PROOF_FILE("src/dynamics/trajectory/uniform_time_step.cpp", "coracpp/global/trajectory_data")
 PROOF_FILE("src/global/exact_rational.h", "coracpp/global/linprog_certify")
@@ -5323,6 +5322,9 @@ PROOF_FILE(
 PROOF_FILE(
     "src/sets/con_zonotope/private/priv_linear_programs.cpp",
     "coracpp/conZonotope/factor_programs")
+PROOF_FILE(
+    "src/sets/con_zonotope/private/priv_solver_programs.cpp",
+    "coracpp/polytope/solver_programs")
 PROOF_FILE(
     "src/sets/con_zonotope/private/priv_vertex_candidates.cpp",
     "contSet/conZonotope/priv_potVertices")

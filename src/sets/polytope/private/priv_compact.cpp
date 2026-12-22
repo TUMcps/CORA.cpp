@@ -61,6 +61,15 @@ bool aux_same(double a, double b) { return within_tol(a, b, machine_eps()); }
 
 // Small helpers -----------------------------------------------------------------------------------
 
+/// The row with every sign changed.
+Row aux_negated(const Row &row) {
+    Row out = row;
+    for (double &a : out) {
+        a = -a;
+    }
+    return out;
+}
+
 /// The rank of the 2 x 2 matrix with the columns u and v, by MATLAB's tolerance
 /// max(size) eps(largest singular value).
 int aux_rank_2x2(const Row &u, const Row &v) {
@@ -585,6 +594,25 @@ void priv_normalize_rows(HostH &H) {
 
 
 // Rows that repeat --------------------------------------------------------------------------------
+
+void priv_snap_opposite_rows(HostH &H, double tol) {
+    // 1. every later row that is the negative of an earlier one up to tol becomes exactly that
+    std::vector<bool> snapped(H.A.size(), false);
+    // 2. each row against the later ones, itself not snapped before
+    for (std::size_t i = 0; i < H.A.size(); ++i) {
+        for (std::size_t j = i + 1; !snapped[i] && j < H.A.size(); ++j) {
+            bool opposite = within_tol(H.b[j] + H.b[i], 0.0, tol);
+            for (std::size_t k = 0; opposite && k < H.A[i].size(); ++k) {
+                opposite = within_tol(H.A[j][k] + H.A[i][k], 0.0, tol);
+            }
+            if (opposite) {
+                H.A[j] = aux_negated(H.A[i]);
+                H.b[j] = -H.b[i];
+                snapped[j] = true;
+            }
+        }
+    }
+}
 
 void priv_compact_aligned_inequalities(HostH &H, double tol) {
     // 1. the rows sorted: ascending by the first column, then the second, and so on

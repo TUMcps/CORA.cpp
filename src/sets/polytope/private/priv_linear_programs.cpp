@@ -132,37 +132,23 @@ Row aux_objective(const Row &direction, bool upper) {
 }
 
 /// The support value from the certificate of the program min f'x: the proved lower bound (negated
-/// for the maximum) and the solver's point, +-Inf for a set proved empty, or +-Inf where no bound
-/// is proved, with the solver's point or the point at infinity along the improving direction.
+/// for the maximum), +-Inf for a set proved empty or where no bound is proved; and the point of
+/// priv_solver_point, which no theorem covers.
 Support aux_support_of(const LinProgCertificate &q, const Row &f, bool upper) {
     Support s;
     if (q.lower) {
         s.status = Support::Status::optimal;
         s.value = upper ? -*q.lower : *q.lower;
-        s.x = q.solved.x;
+        s.x = priv_solver_point(q, f, true);
     } else if (q.empty) {
         s.status = Support::Status::infeasible;
         s.value = upper ? -kInf : kInf;
     } else {
         s.status = Support::Status::unbounded;
         s.value = upper ? kInf : -kInf;
-        s.x = q.solved.x;
-        // without the solver's point: the point at infinity along the improving direction
-        if (s.x.empty()) {
-            s.x.resize(f.size());
-            for (std::size_t i = 0; i < f.size(); ++i) {
-                s.x[i] = f[i] > 0 ? -kInf : (f[i] < 0 ? kInf : 0.0);
-            }
-        }
+        s.x = priv_solver_point(q, f, false);
     }
     return s;
-}
-
-/// Whether a one-dimensional set is empty, by its vertices.
-bool aux_empty_1d(const HostH &H) {
-    bool empty = false;
-    priv_vertices_1d(H, empty);
-    return empty;
 }
 
 
@@ -196,14 +182,6 @@ std::pair<Row, Row> aux_box_of(const std::vector<LinProgCertificate> &qs, int64_
 // ===========================================  MAIN  =========================================== //
 
 // Boundedness -------------------------------------------------------------------------------------
-
-bool priv_bounded_1d(const HostH &H) {
-    // 1. the vertices of the set
-    bool empty = false;
-    const Row v = priv_vertices_1d(H, empty);
-    // 2. none of them infinite
-    return std::none_of(v.begin(), v.end(), [](double x) { return std::isinf(x); });
-}
 
 bool priv_all_restricted(const HostH &H) {
     // 1. every coordinate has a nonzero entry in some row
@@ -243,9 +221,9 @@ Support priv_support(const HostH &H, const Row &direction, bool upper) {
 // Emptiness and boundedness -----------------------------------------------------------------------
 
 bool priv_is_empty(const HostH &H) {
-    // 1. in 1D the vertices tell
-    if (H.n == 1) {
-        return aux_empty_1d(H);
+    // 1. unchecked in 1D the vertices tell, within their tolerance
+    if (H.n == 1 && !linprog_checked()) {
+        return priv_empty_1d(H);
     }
     // 2. without rows the set is R^n
     if (H.b.empty() && H.be.empty()) {
@@ -264,8 +242,8 @@ bool priv_is_empty(const HostH &H) {
 }
 
 bool priv_is_bounded(const HostH &H) {
-    // 1. in 1D no vertex is infinite
-    if (H.n == 1) {
+    // 1. unchecked in 1D no vertex is infinite
+    if (H.n == 1 && !linprog_checked()) {
         return priv_bounded_1d(H);
     }
     // 2. a coordinate that no row restricts is free

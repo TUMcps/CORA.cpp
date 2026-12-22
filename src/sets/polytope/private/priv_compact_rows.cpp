@@ -11,8 +11,7 @@
 //
 // Inputs:
 //           H - a single polytope in halfspace form
-//           tol - zeros: how close to 0 a zero row's offset counts as 0; toEquality: how exact
-//                 opposite rows are (default: exactly)
+//           tol - how close to 0 a zero row's offset counts as 0
 //
 // Outputs:
 //           A - the inequalities of H, then the equalities as both
@@ -110,15 +109,13 @@ Rows aux_join_offsets(const Rows &A, const Row &b) {
     return joined;
 }
 
-/// Marks the rows whose (a, c) is the negative of row i, exactly (tol = 0) or up to tol; whether
-/// there is one.
-bool aux_mark_partners(const Rows &joined, std::vector<bool> &moved, std::size_t i, double tol) {
+/// Marks the rows whose (a, c) is exactly the negative of row i; whether there is one.
+bool aux_mark_partners(const Rows &joined, std::vector<bool> &moved, std::size_t i) {
     bool any_inverted = false;
     for (std::size_t j = 0; j < joined.size(); ++j) {
         bool inverted = true;
         for (std::size_t k = 0; k < joined[i].size(); ++k) {
-            const bool opposite = tol == 0.0 ? joined[j][k] == -joined[i][k]
-                                             : within_tol(joined[j][k] + joined[i][k], 0.0, tol);
+            const bool opposite = joined[j][k] == -joined[i][k];
             if (!opposite) {
                 inverted = false;
             }
@@ -183,14 +180,14 @@ bool priv_compact_zeros(HostH &H, double tol) {
     return false;
 }
 
-void priv_compact_to_equality(HostH &H, double tol) {
+void priv_compact_to_equality(HostH &H) {
     // 1. the rows with their offsets, a x <= c as (a, c)
     const Rows joined = aux_join_offsets(H.A, H.b);
     // 2. which rows became equalities or are the partner of one
     std::vector<bool> moved(H.A.size(), false);
     // 3. a row with a partner of opposite sign becomes an equality, the partner goes
     for (std::size_t i = 0; i < moved.size(); ++i) {
-        if (!moved[i] && aux_mark_partners(joined, moved, i, tol)) {
+        if (!moved[i] && aux_mark_partners(joined, moved, i)) {
             moved[i] = true;
             H.Ae.push_back(H.A[i]);
             H.be.push_back(H.b[i]);

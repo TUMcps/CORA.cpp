@@ -1,14 +1,12 @@
 // linear_programs - the linear programs over a polytope cut by a box, prepared for many costs
 //
 // The box stays the bounds lb <= x <= ub of every program; the rows are the halfspaces of the
-// polytope. Every answer is what an exact check of the solver's answers proves (linprog_certify):
-// the ranges and bounds hold the true ones (+-Inf where no bound is proved), a maximum is a bound
-// with a point that holds exactly (the solver's point where none does), emptiness needs a Farkas
-// certificate. Without variables the programs read 0 <= b and 0 = be and are decided up to the
-// simplex tolerance. The programs of different costs share the first phase of the simplex method.
-// The Chebyshev center is the solver's and is in priv_solver_programs.cpp.
-// Without the check (linprog_checked: the default off the lean backend) all of these are the
-// solver's answers, within its tolerance.
+// polytope. The ranges, the bounds, the value of a maximum and emptiness are what an exact check of
+// the solver's answers proves (linprog_certify): the ranges and bounds hold the true ones (+-Inf
+// where no bound is proved), emptiness needs a Farkas certificate. The programs of different costs
+// share the first phase of the simplex method. A maximum's point, the Chebyshev center and the
+// programs without variables are in priv_solver_programs.cpp. Without the check (linprog_checked:
+// the default off the lean backend) all of these are the solver's answers, within its tolerance.
 //
 // Syntax:
 //           lp = P.linear_programs(lb, ub);
@@ -50,10 +48,9 @@
 #include "cora/global/linprog.h"
 #include "cora/global/settings.h"
 #include "cora/global/tensor/tensor.h"
-#include "cora/global/tensor/tolerance.h"
 #include "cora/sets/polytope/polytope.h"
+#include "sets/polytope/private/priv.h"
 
-#include <algorithm>
 #include <cmath>
 #include <cstddef>
 #include <cstdint>
@@ -83,30 +80,13 @@ std::vector<double> aux_host_rows(const Tensor &T) {
     return T.shape()[0] == 0 ? std::vector<double>{} : T.data();
 }
 
-/// The program without variables: the rows read 0 <= b and 0 = be, which hold up to the
-/// feasibility tolerance of the simplex method; every cost is 0 at the point of no coordinates.
-LinProgCertificate aux_no_variables(const LinProg &lp) {
-    const auto small = [](double x) { return std::abs(x) <= numerics::kSimplexFeasible; };
-    const bool feasible = std::all_of(lp.beq.begin(), lp.beq.end(), small) &&
-                          std::all_of(lp.bineq.begin(), lp.bineq.end(),
-                                      [](double x) { return x >= -numerics::kSimplexFeasible; });
-    LinProgCertificate none;
-    none.empty = !feasible;
-    if (feasible) {
-        none.lower = 0.0;
-        none.upper = 0.0;
-        none.point = std::vector<double>{};
-    }
-    return none;
-}
-
 /// The certificates of the program with each of the costs (they share phase 1).
 std::vector<LinProgCertificate> aux_solve(const LinProg &lp,
                                           const std::vector<std::vector<double>> &costs) {
     if (lp.n > 0) {
         return linprog_certify(lp, costs);
     }
-    return std::vector<LinProgCertificate>(costs.size(), aux_no_variables(lp));
+    return std::vector<LinProgCertificate>(costs.size(), priv_no_variables(lp));
 }
 
 /// The cost negated: the maximum of f'x is the negated minimum of -f'x.
@@ -160,17 +140,6 @@ aux_ends(const std::vector<LinProgCertificate> &solved, std::size_t n) {
         hi[j] = high.empty ? nan : (high.lower ? -*high.lower : inf);
     }
     return {lo, hi};
-}
-
-/// The maximum from the certificate of -f: the negated lower bound (+Inf where none is proved), and
-/// the point that holds exactly, else the solver's point, else NaN.
-Polytope::LinearPrograms::Maximum aux_maximum(LinProgCertificate best, int n) {
-    const double inf = std::numeric_limits<double>::infinity();
-    std::vector<double> x = best.point ? std::move(*best.point) : std::move(best.solved.x);
-    if (x.size() != std::size_t(n)) {
-        x.assign(std::size_t(n), std::numeric_limits<double>::quiet_NaN());
-    }
-    return {best.lower ? -*best.lower : inf, std::move(x)};
 }
 
 /// Fails unless the programs run on one polytope in halfspace form.
@@ -278,8 +247,10 @@ Polytope::LinearPrograms::maximum(const std::vector<double> &f) const {
     if (best.empty) {
         return std::nullopt;
     }
-    // 3. the proved bound (+Inf where none is) and the point that holds exactly, else the solver's
-    return aux_maximum(std::move(best), lp_.n);
+    // 3. the proved bound, +Inf where none is
+    const double value = best.lower ? -*best.lower : std::numeric_limits<double>::infinity();
+    // 4. with it a point near the maximizer (priv_solver_programs: not certified)
+    return Maximum{value, priv_maximizer(std::move(best), std::size_t(lp_.n))};
 }
 
 std::pair<std::vector<double>, std::vector<double>> Polytope::LinearPrograms::bounds() const {

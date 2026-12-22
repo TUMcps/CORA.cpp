@@ -134,8 +134,20 @@
    ]
   },
   "conZonotope.factorPrograms": {
-   "status": "unproven",
-   "reason": "not reviewed: the test calls the checked arm (`LinProg.certify`, `certifyAffine`) and the handler also has an unchecked one"
+   "status": "proven",
+   "reason": "CORA.cpp sends `certify`, for which the handler runs `LinProg.certify` (emptiness from the cost zero, the factor ranges from the unit costs) and `LinProg.certifyAffine` (the range and the support of d'(c + G x)), bit-exact with linprog_certify and linprog_certify_affine; the unchecked arm is not requested",
+   "lean": [
+    "LinProg.certify",
+    "LinProg.certifyAffine"
+   ],
+   "theorems": [
+    "LinProg.certify_sound",
+    "LinProg.certifyAffine_sound"
+   ],
+   "flags": [
+    "dtype:certifyField",
+    "dtype:requireNearestSolver"
+   ]
   },
   "conZonotope.isIntersecting": {
    "status": "proven",
@@ -1227,8 +1239,7 @@
    "flags": [
     "dtype:certifyField",
     "dtype:dops.guaranteed"
-   ],
-   "limits": "a maximum's point holds exactly only where CORALean finds such a point; elsewhere it is the solver's point, within its tolerance (the bound is certified either way)"
+   ]
   },
   "polytope.contains": {
    "status": "proven",
@@ -1745,7 +1756,7 @@
   "global.trajectory": {
    "status": "proven",
    "reason": "the constructor and `from_points`: `trajectoryMakeFloat_sound` (an accepted trajectory keeps the arrays and time points given, the time points nonnegative and nondecreasing) and `trajectoryFromPointsFloat_exact` (entries moved only)",
-   "limits": "the sampling time and the constant-step flag are rounded: nothing is claimed of them",
+   "limits": "nothing is claimed of the sampling time, the constant-step flag or times computed from a sampling time: they are rounded (row coracpp/global/trajectory_data)",
    "lean": [
     "trajectoryMakeFloat",
     "trajectoryFromPointsFloat"
@@ -1780,6 +1791,22 @@
    "flags": [
     "dtype:dops.guaranteed",
     "refusal"
+   ]
+  },
+  "conZonotope.fourierMotzkinBounds": {
+   "status": "proven",
+   "reason": "the handler runs `fourierMotzkinPass` or `fourierMotzkinPasses` with the row cut `contractHalfspace` or `contractHalfspaceRowSum` (field `order`): the passes keep every feasible factor vector for a cut that keeps its halfspace, which both cuts' theorems state",
+   "lean": [
+    "Float.ConZonotope.fourierMotzkinPass",
+    "Float.ConZonotope.fourierMotzkinPasses",
+    "Float.Interval.contractHalfspace",
+    "Float.Interval.contractHalfspaceRowSum"
+   ],
+   "theorems": [
+    "Float.ConZonotope.fourierMotzkinPass_outer",
+    "Float.ConZonotope.fourierMotzkinPasses_outer",
+    "Float.Interval.contractHalfspace_outer",
+    "Float.Interval.contractHalfspaceRowSum_outer"
    ]
   }
  },
@@ -1918,8 +1945,7 @@
  "rows": {
   "coracpp/global/linprog": "test_lean_linprog compares the raw solver answers (`linprogFloat`, no theorem); what is proven is the check of them, row coracpp/global/linprog_certify",
   "contSet/polytope/priv_feasiblePoint": "the feasible point is the solver's raw answer (`chebyshevCenterFloat`, no theorem)",
-  "coracpp/conZonotope/factor_programs": "the point of a maximum is c + G x summed in doubles, of the solver's factors where none hold exactly; the certified bounds do not carry the row",
-  "coracpp/polytope/solver_programs": "the solver's raw answers (Chebyshev center, hull membership, extreme points): no theorem",
+  "coracpp/polytope/solver_programs": "the answers no theorem covers (Chebyshev center, hull membership, extreme points, points of maxima and supports): the solver's",
   "contSet/zonotope/isFullDim": "the library answers with a numerical rank or eigenvalues against a tolerance and does not run the proven check (a wrong true is known for scaled flat sets)",
   "contSet/polytope/isFullDim": "the library answers with a numerical rank or eigenvalues against a tolerance and does not run the proven check (a wrong true is known for scaled flat sets)",
   "contSet/ellipsoid/isFullDim": "the library answers with a numerical rank or eigenvalues against a tolerance and does not run the proven check",

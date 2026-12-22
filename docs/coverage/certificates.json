@@ -1263,32 +1263,59 @@
   "conZonotope.factorPrograms": {
    "handler": "src/CORALean/Examples/Oracle/Ops/ConZonotopeProgramOps.lean: handleConZonotopeProgramOp",
    "lean": [
-    "Float.ConZonotope.empty",
-    "Real.ConZonotope.map"
+    "LinProg.certify",
+    "LinProg.certifyAffine"
    ],
-   "theorems": [],
-   "status": "unproven",
-   "note": "not reviewed: the test calls the checked arm (`LinProg.certify`, `certifyAffine`) and the handler also has an unchecked one",
-   "missing": "not reviewed: the test calls the checked arm (`LinProg.certify`, `certifyAffine`) and the handler also has an unchecked one",
+   "theorems": [
+    {
+     "name": "CORALean.LinProg.certify_sound",
+     "states": "sound verdict"
+    },
+    {
+     "name": "CORALean.LinProg.certifyAffine_sound",
+     "states": "sound verdict"
+    }
+   ],
+   "status": "proven",
+   "note": "CORA.cpp sends `certify`, for which the handler runs `LinProg.certify` (emptiness from the cost zero, the factor ranges from the unit costs) and `LinProg.certifyAffine` (the range and the support of d'(c + G x)), bit-exact with linprog_certify and linprog_certify_affine; the unchecked arm is not requested",
    "tests": [
-    "tests/global/oracle/test_lean_con_zonotope_programs.cpp"
+    "tests/global/oracle/test_lean_con_zonotope_programs.cpp",
+    "tests/global/oracle/test_lean_polytope_solver_programs.cpp"
    ],
    "rows": [
-    "coracpp/conZonotope/factor_programs"
+    "contSet/polytope/priv_feasiblePoint",
+    "coracpp/conZonotope/factor_programs",
+    "coracpp/polytope/solver_programs"
    ]
   },
   "conZonotope.fourierMotzkinBounds": {
    "handler": "src/CORALean/Examples/Oracle/Ops/ConZonotopeOps.lean: handleConZonotopeOp",
    "lean": [
-    "Float.ConZonotope.HalfspaceCut",
     "Float.ConZonotope.fourierMotzkinPass",
     "Float.ConZonotope.fourierMotzkinPasses",
-    "Float.ConZonotope.interval"
+    "Float.Interval.contractHalfspace",
+    "Float.Interval.contractHalfspaceRowSum"
    ],
-   "theorems": [],
-   "status": "unproven",
-   "note": "undecided: unmatched",
-   "missing": "undecided: unmatched",
+   "theorems": [
+    {
+     "name": "CORALean.Float.ConZonotope.fourierMotzkinPass_outer",
+     "states": "encloses (outer)"
+    },
+    {
+     "name": "CORALean.Float.ConZonotope.fourierMotzkinPasses_outer",
+     "states": "encloses (outer)"
+    },
+    {
+     "name": "CORALean.Float.Interval.contractHalfspace_outer",
+     "states": "encloses (outer)"
+    },
+    {
+     "name": "CORALean.Float.Interval.contractHalfspaceRowSum_outer",
+     "states": "encloses (outer)"
+    }
+   ],
+   "status": "proven",
+   "note": "the handler runs `fourierMotzkinPass` or `fourierMotzkinPasses` with the row cut `contractHalfspace` or `contractHalfspaceRowSum` (field `order`): the passes keep every feasible factor vector for a cut that keeps its halfspace, which both cuts' theorems state",
    "tests": [
     "tests/global/oracle/test_lean_con_zonotope_fourier_motzkin.cpp",
     "tests/global/oracle/test_lean_nn_verify.cpp"
@@ -15418,13 +15445,13 @@
    "ops": [
     "conZonotope.fourierMotzkinBounds"
    ],
-   "certified": false,
+   "certified": true,
    "rows": {
     "contSet/conZonotope/approximateBoundsWithGPU": {
      "ops": [
       "conZonotope.fourierMotzkinBounds"
      ],
-     "certified": false
+     "certified": true
     }
    }
   },
@@ -15523,13 +15550,13 @@
    "ops": [
     "conZonotope.factorPrograms"
    ],
-   "certified": false,
+   "certified": true,
    "rows": {
     "coracpp/conZonotope/factor_programs": {
      "ops": [
       "conZonotope.factorPrograms"
      ],
-     "certified": false
+     "certified": true
     }
    }
   },
@@ -19236,7 +19263,7 @@
     "conZonotope.fourierMotzkinBounds",
     "neuralNetwork.evaluate"
    ],
-   "certified": false,
+   "certified": true,
    "rows": {
     "nn/layers/evaluateZonotopeBatch": {
      "ops": [
@@ -20726,6 +20753,7 @@
   },
   "tests/global/oracle/test_lean_polytope_solver_programs.cpp": {
    "ops": [
+    "conZonotope.factorPrograms",
     "polytope.boxPrograms",
     "polytope.hullPrograms",
     "polytope.programs"
@@ -20734,6 +20762,7 @@
    "rows": {
     "contSet/polytope/priv_feasiblePoint": {
      "ops": [
+      "conZonotope.factorPrograms",
       "polytope.boxPrograms",
       "polytope.hullPrograms",
       "polytope.programs"
@@ -20742,6 +20771,7 @@
     },
     "coracpp/polytope/solver_programs": {
      "ops": [
+      "conZonotope.factorPrograms",
       "polytope.boxPrograms",
       "polytope.hullPrograms",
       "polytope.programs"

@@ -83,13 +83,11 @@ void aux_programs(Random &rnd, const PolytopeCase &c) {
         aux_support(priv_support(c.H, directions[i], false), theirs.supports[i].lower, false,
                     theirs);
     }
-    if (c.H.n != 1) {
-        check(priv_is_empty(c.H), theirs.is_empty == true);
-        // bounded where the oracle proves every bound; CORA.cpp also where it proves emptiness
-        const bool bounded = priv_is_bounded(c.H);
-        test::check(bounded == (theirs.is_bounded || (bounded && theirs.is_empty == true)),
-                    "polytope programs: boundedness");
-    }
+    check(priv_is_empty(c.H), theirs.is_empty == true);
+    // bounded where the oracle proves every bound; CORA.cpp also where it proves emptiness
+    const bool bounded = priv_is_bounded(c.H);
+    test::check(bounded == (theirs.is_bounded || (bounded && theirs.is_empty == true)),
+                "polytope programs: boundedness");
     const std::optional<std::pair<Row, Row>> box = priv_box_bounds(c.H);
     check(!box.has_value(), theirs.is_empty == true);
     for (std::size_t j = 0; box && j < box->first.size(); ++j) {
