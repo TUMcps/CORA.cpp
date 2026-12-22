@@ -12,7 +12,7 @@ tools, the programs and how to run them, and the rows that CORALean backs bit-ex
 | AINNCS | 27 | 23 of 23 in ARCH26 (24 of 25 equal CORA's; the two new rows verify what no tool did) | 21 of 23 | 19.1 / 13.8 | 39 / 25 (23 instances) |
 
 <!-- BEGIN overall -->
-Over the 85 instances, 2089 of 3160 rows (66.1%) that they execute and that can be bit-exact are bit-exact against CORALean's `nearest` oracle (the rows summed per instance, CORA's private functions included; constructors and accessors are left out, see `docs/coverage/README.md`).
+Over the 85 instances, 2087 of 3160 rows (66.0%) that they execute and that can be bit-exact are bit-exact against CORALean's `nearest` oracle (the rows summed per instance, CORA's private functions included; constructors and accessors are left out, see `docs/coverage/README.md`).
 <!-- END overall -->
 
 The speedups are over the instances where CORA.cpp's verdict is the expected one and the ARCH26 report
@@ -164,7 +164,7 @@ for both steps, 5e-5, 3e-4 and 1e-2, where both verify (closed form 4.3e-6, 9.6e
 | PLAA01_BND50 | 1 | 1 | 3.02 | 26/37 bit-exact, 11 property | - | 7.77 | 7.77 (CORA) | 2.58 |
 | PLAD01_BND30 | 1 | 1 | 0.144 | 19/27 bit-exact, 8 property | - | 4.03 | 4.03 (CORA) | 28.1 |
 | PLAD01_BND42 | 1 | 1 | 0.0273 | 19/27 bit-exact, 8 property | - | 3.07 | 0.05 (JuliaReach) | 1.83 |
-| PLAN01 | 1 (script: 0) | 1 | 52.2 | 38/54 bit-exact, 15 property | 173 | 162 | - | - |
+| PLAN01 | 1 (script: 0) | 1 | 52.2 | 37/54 bit-exact, 16 property | 173 | 162 | - | - |
 | GRBX01 | 1 | 1 | 0.0688 [b] | 33/58 bit-exact, 24 property | - | 2.28 | 2.28 (CORA) | 33.1 |
 | GRBX02 | 1 | 1 | 0.0631 [b] | 33/58 bit-exact, 24 property | - | 2.44 | 2.44 (CORA) | 38.7 |
 | BRKDC01 | 1 | 1 | 0.0391 | 11/17 bit-exact, 6 property | - | 22.66 | 0.1 (JuliaReach) | 2.56 |
@@ -399,7 +399,7 @@ width of s, LOVO area) belong to the instances that have one; TRAF22, SPRE22 and
 | LALO20 W001 | 1 | 1 | 1.64 | 18/22 bit-exact, 4 property | 12.3 | 9.3 | 9.3 (CORA) [c] | 5.68 |
 | LALO20 W005 | 1 | 1 | 9.75 | 18/22 bit-exact, 4 property | 21.9 | 17 | 17 (CORA) [c] | 1.74 |
 | LALO20 W01 | 1 | 1 | 253 | 27/30 bit-exact, 3 property | 208 | 248 | 248 (CORA) [c] | 0.981 |
-| TSPS25 | 1 | 1 | 55.6 | 28/47 bit-exact, 19 property | 312 | 299 | 299 (CORA) | 5.38 |
+| TSPS25 | 1 | 1 | 55.6 | 27/47 bit-exact, 20 property | 312 | 299 | 299 (CORA) | 5.38 |
 | LOVO25 | 1 | 1 [e] | 4.04 | 53/103 bit-exact, 50 property | 11.4 | 9.6 | 9.6 (CORA) [d] | 2.38 |
 
 [a] TRAF22: JuliaReach's ARCH-COMP 2026 repeatability code (32 s, `vehicle.jl`) holds the disturbances w constant (w' = 0), where the problem lets them vary arbitrarily over time, as the report states (p. 58).
@@ -915,7 +915,7 @@ of scope cannot be, and is left out of the denominator (`docs/coverage/benchmark
 | PLAA01_BND50 | 26/37 | 11 | 31 |
 | PLAD01_BND30 | 19/27 | 8 | 28 |
 | PLAD01_BND42 | 19/27 | 8 | 28 |
-| PLAN01 | 38/54 | 16 | 31 |
+| PLAN01 | 37/54 | 17 | 31 |
 | QUAD-reach | 46/64 | 18 | 41 |
 | RAND01 | 6/8 | 2 | 27 |
 | RAND02 | 6/8 | 2 | 27 |
@@ -945,7 +945,7 @@ of scope cannot be, and is left out of the denominator (`docs/coverage/benchmark
 | TORA-reach-tanh | 37/54 | 17 | 41 |
 | TORA-remain | 51/75 | 24 | 44 |
 | TRAF22 | 25/29 | 4 | 31 |
-| TSPS25 | 28/47 | 19 | 31 |
+| TSPS25 | 27/47 | 20 | 31 |
 | Unicycle-reach | 30/47 | 17 | 41 |
 | Unicycle-reach-disturbance | 30/47 | 17 | 41 |
 | VCAS-middle-19.5 | 20/23 | 3 | 29 |
