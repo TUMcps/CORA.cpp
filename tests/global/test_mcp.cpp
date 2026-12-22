@@ -11,7 +11,7 @@
 
 // Authors:       Claude Opus 5.5, Claude Sonnet 5.6
 // Written:       15-December-2026
-// Last update:   21-December-2026
+// Last update:   22-December-2026
 // Reviewed:      ---
 
 // CORA.cpp only: MATLAB CORA has no server for AI assistants.
@@ -416,12 +416,14 @@ void run() {
 /// run: the memory limit, the records of the library's messages, a long output, the hint.
 void run_output() {
     mcp::Server server = aux_server();
+#ifndef __APPLE__ // macOS enforces no memory limit (priv_run_process)
     const Json big = aux_tool(
         server, "run",
         Json::object().set("code", "x = bytearray(4 << 30)\nprint(len(x))").set("memory", 512));
     check(big["structuredContent"]["exit_code"].integer() != 0 &&
               big["structuredContent"]["stdout"].text.empty(),
           "run: an allocation beyond the memory limit fails; got " + big.dump());
+#endif
     // the records among the lines, a line that only looks like one, a long stdout cut
     const Json records =
         aux_tool(server, "run",
@@ -630,6 +632,8 @@ void helpers() {
           "command line: quotes escaped, backslashes before a quote doubled");
     check(mcp::priv_newlines("42\r\nx\ry\r\n\r") == "42\nx\ry\n\r",
           "line ends: CRLF as LF, a CR alone kept");
+    // Windows' text mode writes a CRLF of the program as CR CRLF
+    check(mcp::priv_newlines("a\r\r\nb") == "a\nb", "line ends: a run of CRs before an LF");
 }
 
 } // namespace

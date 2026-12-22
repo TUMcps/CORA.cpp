@@ -53,7 +53,7 @@
 //           docs - the entries of docs/index.md: name, path, audience, summary
 //           result - the output, errors, exit code and time of the process
 //           line - the command line of Windows, each argument quoted
-//           out - the text with each CRLF as LF
+//           out - the text with the CRs before each LF dropped
 //           schema - the JSON schema of the arguments
 //           value - the argument, null if absent
 //           ref - the ref of the GitHub links and its kind: {tag, "release"}, {commit, "commit"}
@@ -61,9 +61,9 @@
 //
 // See also: cora/global/mcp.h
 
-// Authors:       Claude Opus 5.5
+// Authors:       Claude Opus 5.5, Claude Sonnet 5.6
 // Written:       15-December-2026
-// Last update:   15-December-2026
+// Last update:   22-December-2026
 // Reviewed:      ---
 
 #pragma once
@@ -151,7 +151,7 @@ ProcessResult priv_run_process(const std::vector<std::string> &command,
 /// The command line of a program and its arguments as Windows' C runtime splits it again.
 std::string priv_command_line(const std::vector<std::string> &command);
 
-/// The text with each CRLF as LF.
+/// The text with the CRs before each LF dropped.
 std::string priv_newlines(const std::string &text);
 
 /// The JSON schema of an object with the properties {name, JSON type, description}.

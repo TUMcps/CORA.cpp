@@ -6,9 +6,9 @@
 //
 // See also: global/stack_frames.h, global/terminal.cpp
 
-// Authors:       Claude Sonnet 5.5
+// Authors:       Claude Sonnet 5.5, Claude Sonnet 5.6
 // Written:       14-December-2026
-// Last update:   ---
+// Last update:   22-December-2026
 // Reviewed:      ---
 
 // CORA.cpp only: MATLAB shows the stack of an error in its own Command Window.
@@ -45,9 +45,19 @@ namespace {
 /// The most frames kept.
 constexpr int kMaxFrames = 48;
 
-/// The runtime libraries under the user's program: libc, libstdc++, libgomp and the loader.
-constexpr std::array<std::string_view, 7> kRuntime = {"libc.",  "libstdc++",  "libgomp", "libm.",
-                                                      "libgcc", "libpthread", "ld-linux"};
+/// The runtime libraries under the user's program: libc, libstdc++, libgomp and the loader, on
+/// macOS libc++, the libsystem_* libraries (a thread's start) and dyld.
+constexpr std::array<std::string_view, 10> kRuntime = {
+    "libc.",      "libstdc++", "libgomp", "libm.",      "libgcc",
+    "libpthread", "ld-linux",  "libc++",  "libsystem_", "dyld"};
+
+/// Whether the mangled `symbol` is a function of std. A template's demangled name begins with its
+/// return type ("void* std::__1::__thread_proxy<...>"), so the name alone does not tell.
+bool aux_in_std(std::string_view symbol) {
+    // 1. result: nested in std, or std's own short form
+    return symbol.starts_with("_ZSt") || symbol.starts_with("_ZNSt") ||
+           symbol.starts_with("_ZNKSt");
+}
 
 /// `symbol` demangled, without its parameter list ("ns::f(int) const" is "ns::f").
 std::string aux_function(const char *symbol) {
@@ -80,7 +90,7 @@ std::string aux_basename(const char *path) {
 // The frames --------------------------------------------------------------------------------------
 
 /// The frame of the return address `address`: the module and, if its symbol table has it, the name.
-Frame aux_frame(void *address) {
+Frame aux_frame(void *address, bool &in_std) {
     // 1. the call is one byte before the address it returns to
     char *call = static_cast<char *>(address) - 1;
     // 2. the module and the symbol around it
@@ -90,6 +100,7 @@ Frame aux_frame(void *address) {
         frame.module = aux_basename(info.dli_fname);
         frame.offset = static_cast<std::size_t>(call - static_cast<char *>(info.dli_fbase)) + 1;
         frame.function = info.dli_sname != nullptr ? aux_function(info.dli_sname) : "";
+        in_std = info.dli_sname != nullptr && aux_in_std(info.dli_sname);
     }
     // 3. result
     return frame;
@@ -137,9 +148,10 @@ std::vector<Frame> aux_frames(const std::vector<void *> &addresses, bool full) {
     // 1. every address, from the outermost
     bool inside = false;
     for (void *address : addresses | std::views::reverse) {
-        Frame frame = aux_frame(address);
+        bool in_std = false;
+        Frame frame = aux_frame(address, in_std);
         inside = inside || frame.function.starts_with("cora::");
-        if (full || !(aux_is_library(frame) || (inside && frame.function.empty()))) {
+        if (full || !(in_std || aux_is_library(frame) || (inside && frame.function.empty()))) {
             frames.push_back(std::move(frame));
         }
     }

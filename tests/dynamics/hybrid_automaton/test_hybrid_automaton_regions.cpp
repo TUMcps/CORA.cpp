@@ -6,9 +6,9 @@
 // without rows is the full space; the automaton names its locations and its dimension, and the
 // problem of reach lists its fields.
 
-// Authors:       Claude Sonnet 5.5
+// Authors:       Claude Sonnet 5.5, Claude Sonnet 5.6
 // Written:       21-December-2026
-// Last update:   ---
+// Last update:   22-December-2026
 // Reviewed:      ---
 
 // CORA.cpp only: CORA lifts and intersects any contSet; here the two classes of a Region
@@ -158,7 +158,9 @@ void accessors() {
           "the room: its name, four locations, two states");
     check(std::tuple_size_v<decltype(HybridReachProblem::fields())> == 7,
           "seven fields of the problem");
-    const auto fields = HybridReachProblem::fields();
+    // read through a volatile pointer: a call the compiler cannot evaluate runs, and is measured
+    auto *volatile read = &HybridReachProblem::fields;
+    const auto fields = read();
     check(std::string(std::get<0>(fields).name) == "initial_set" &&
               std::string(std::get<6>(fields).name) == "final_locations",
           "the names of the fields");

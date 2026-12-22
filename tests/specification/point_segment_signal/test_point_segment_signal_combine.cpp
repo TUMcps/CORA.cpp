@@ -1,8 +1,8 @@
 // test_point_segment_signal_combine - an operation on the values of several logic signals
 
-// Authors:       Claude Opus 5.5
+// Authors:       Claude Opus 5.5, Claude Sonnet 5.6
 // Written:       15-December-2026
-// Last update:   ---
+// Last update:   22-December-2026
 // Reviewed:      ---
 
 // CORA authors: Florian Lercher
@@ -43,7 +43,8 @@ const bool tt = true, ff = false;
 template <class V>
 void run_v(const std::string &b) {
     Rng rng(25);
-    const auto op = [](const std::vector<V> &v) { return v[0] == v[1] ? v[2] : v[0]; };
+    // the value, not v[..]: libc++ returns a reference into the vector for bool
+    const auto op = [](const std::vector<V> &v) -> V { return v[0] == v[1] ? v[2] : v[0]; };
     for (int i = 0; i < 20; ++i) {
         const std::vector<PointSegmentSignal<V>> s{sig_test::random_signal<V>(rng),
                                                    sig_test::random_signal<V>(rng),

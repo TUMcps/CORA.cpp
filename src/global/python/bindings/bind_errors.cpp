@@ -8,9 +8,9 @@
 //
 // See also: bindings/bindings.h, bindings.cpp, cora/errors.py, cora/_terminal.py
 
-// Authors:       Claude Sonnet 5.5, Claude Opus 5.5
+// Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Claude Sonnet 5.6
 // Written:       01-October-2026
-// Last update:   13-December-2026
+// Last update:   22-December-2026
 // Reviewed:      ---
 
 // CORA.cpp only: the Python package has no CORA counterpart.
@@ -107,7 +107,8 @@ terminal::Style aux_style(const char *name) {
     }
     const bool tty = py::hasattr(stream, "isatty") && stream.attr("isatty")().cast<bool>();
     const py::object encoding = py::getattr(stream, "encoding", py::none());
-    return terminal::detect(tty, encoding.is_none() ? "" : encoding.cast<std::string>());
+    // a stream of text without an encoding (io.StringIO) holds any character, whatever the console
+    return terminal::detect(tty, encoding.is_none() ? "utf-8" : encoding.cast<std::string>());
 }
 
 /// Writes text on a Python stream.

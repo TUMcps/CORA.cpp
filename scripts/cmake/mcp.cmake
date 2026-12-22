@@ -8,9 +8,9 @@
 # <prefix>/share/cora), so that the program finds its data beside it in both. The Python package
 # carries the same data in its own folder, with include/ too (python.cmake).
 
-# Authors:       Claude Opus 5.5
+# Authors:       Claude Opus 5.5, Claude Sonnet 5.6
 # Written:       15-December-2026
-# Last update:   15-December-2026
+# Last update:   22-December-2026
 # Reviewed:      ---
 
 # -----------------------------------------  BEGIN CODE  ----------------------------------------- #
@@ -29,6 +29,11 @@ if(APPLE)
   set_target_properties(cora-mcp PROPERTIES INSTALL_RPATH "@loader_path/../${CMAKE_INSTALL_LIBDIR}")
 elseif(NOT WIN32)
   set_target_properties(cora-mcp PROPERTIES INSTALL_RPATH "$ORIGIN/../${CMAKE_INSTALL_LIBDIR}")
+endif()
+# CMake's link path leaves out directories inside the source and build trees, where the downloaded
+# libtorch and the .venv of the torch presets lie
+if(CORACPP_TORCH_LIB AND NOT WIN32)
+  set_property(TARGET cora-mcp APPEND PROPERTY INSTALL_RPATH "${CORACPP_TORCH_LIB}")
 endif()
 
 # the docs it serves: the links of docs/index.md (scripts/gen_docs_index.py), relative to docs/

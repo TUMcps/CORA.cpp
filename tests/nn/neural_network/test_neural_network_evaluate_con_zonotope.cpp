@@ -6,9 +6,9 @@
 // ways to bound a neuron). CORALean serves no op for it (docs/oracle-requests.md), so these are
 // property tests.
 
-// Authors:       Claude Sonnet 5.5
+// Authors:       Claude Sonnet 5.5, Claude Sonnet 5.6
 // Written:       23-November-2026
-// Last update:   ---
+// Last update:   22-December-2026
 // Reviewed:      ---
 
 // CORA authors: Niklas Kochdumper, Tobias Ladner
@@ -148,13 +148,67 @@ void con_zonotope(const std::string &b) {
     }
 }
 
+/// Generators of size 1e-19 beside ordinary ones, the bounds by linear programs: the rows alone
+/// prove none for many neurons, and the set must still be finite and hold the sampled outputs.
+void tiny_generators(const std::string &b) {
+    Rng rng(3);
+    const auto draw = [&rng](int count, double scale) {
+        std::vector<double> v(static_cast<std::size_t>(count));
+        rng.uniform(v.data(), v.size(), -scale, scale);
+        return v;
+    };
+    bool finite = true, inside = true;
+    for (int it = 0; it < 6; ++it) {
+        const NeuralNetwork nn(
+            cora::nn::detail::Pairs{},
+            {{Tensor::from_data(draw(9, 1.0), {3, 3}), Tensor::from_data(draw(3, 1.0), {3})},
+             {Tensor::from_data(draw(9, 1.0), {3, 3}), Tensor::from_data(draw(3, 1.0), {3})},
+             {Tensor::from_data(draw(9, 1.0), {3, 3}), Tensor::from_data(draw(3, 1.0), {3})}},
+            {Activation::relu, Activation::relu, Activation::identity});
+        // five generators (rows), the second and the fourth of size 1e-19 along one axis
+        const std::vector<double> c = draw(3, 0.1);
+        std::vector<double> G = draw(15, 0.3);
+        for (std::size_t j = 1; j < 5; j += 2) {
+            for (std::size_t i = 0; i < 3; ++i) {
+                G[j * 3 + i] = i == j % 3 ? 1e-19 : 0.0;
+            }
+        }
+        NnOptions options;
+        options.bound_approx = false;
+        const ConZonotope Y = nn.evaluate_con_zonotope(
+            ConZonotope(Tensor::from_data(c, {3}), Tensor::from_data(G, {5, 3})), options);
+        // the set is finite, and only then are the outputs of samples asked for
+        for (const Tensor &T : {Y.c(), Y.generators(), Y.A(), Y.b()}) {
+            for (const double v : T.data()) {
+                finite = finite && std::isfinite(v);
+            }
+        }
+        for (int s = 0; s < 5 && finite; ++s) {
+            const std::vector<double> xi = draw(5, 1.0);
+            std::vector<double> p = c;
+            for (std::size_t j = 0; j < 5; ++j) {
+                for (std::size_t i = 0; i < 3; ++i) {
+                    p[i] += xi[j] * G[j * 3 + i];
+                }
+            }
+            const Tensor out = nn.evaluate(Tensor::from_data(p, {1, 3})).squeeze(0);
+            inside = inside && Y.contains(out, "exact", 1e-7);
+        }
+    }
+    check(finite, b + ": tiny generators give a finite set");
+    check(inside, b + ": tiny generators: the sampled outputs lie in the set");
+}
+
 } // namespace
 
 
 // ===========================================  MAIN  =========================================== //
 
 int main() {
-    test::for_each_backend([](const std::string &b) { con_zonotope(b); });
+    test::for_each_backend([](const std::string &b) {
+        con_zonotope(b);
+        tiny_generators(b);
+    });
     return test::finish("neuralNetwork evaluate on constrained zonotopes");
 }
 

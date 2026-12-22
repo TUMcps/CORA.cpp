@@ -52,6 +52,10 @@ on:
         description: remove the runner's preinstalled toolchains first (a sanitizer build fills the disk)
         type: boolean
         default: false
+      shared:
+        description: CORACPP_SHARED, libcora as one shared library instead of a copy in every program (not Windows)
+        type: boolean
+        default: false
       build_labels:
         description: build only the test programs of these ctest labels (and the library they link), empty for everything
         type: string
@@ -131,7 +135,8 @@ jobs:
           CXX_FLAGS: ${{ inputs.cxx_flags }}
           CXX_FLAGS_DEBUG: ${{ inputs.cxx_flags_debug }}
           ORACLE: ${{ inputs.oracle && '-DCORACPP_ORACLE=DOWNLOAD' || '' }}
-        run: cmake --preset ${{ inputs.preset }} -G $GENERATOR $COMPILERS -DCORACPP_NATIVE=OFF ${BUILD_TYPE:+-DCMAKE_BUILD_TYPE=$BUILD_TYPE} "-DCMAKE_CXX_FLAGS=$CXX_FLAGS" ${CXX_FLAGS_DEBUG:+"-DCMAKE_CXX_FLAGS_DEBUG=$CXX_FLAGS_DEBUG"} $ORACLE
+          SHARED: ${{ inputs.shared && '-DCORACPP_SHARED=ON' || '' }}
+        run: cmake --preset ${{ inputs.preset }} -G $GENERATOR $COMPILERS -DCORACPP_NATIVE=OFF ${BUILD_TYPE:+-DCMAKE_BUILD_TYPE=$BUILD_TYPE} "-DCMAKE_CXX_FLAGS=$CXX_FLAGS" ${CXX_FLAGS_DEBUG:+"-DCMAKE_CXX_FLAGS_DEBUG=$CXX_FLAGS_DEBUG"} $ORACLE $SHARED
       - name: python packages
         if: inputs.python_packages != ''
         env:

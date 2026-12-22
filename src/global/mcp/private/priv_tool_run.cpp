@@ -20,9 +20,9 @@
 //
 // See also: priv.h, priv_run_process
 
-// Authors:       Claude Opus 5.5
+// Authors:       Claude Opus 5.5, Claude Sonnet 5.6
 // Written:       15-December-2026
-// Last update:   ---
+// Last update:   22-December-2026
 // Reviewed:      ---
 
 // CORA.cpp only: MATLAB CORA has no server for AI assistants.
@@ -145,11 +145,12 @@ Tool priv_tool_run(const std::string &python) {
             "...) and get its exit code, stdout, stderr and CORA's errors and warnings as records "
             "(id, call, text, help). Each call starts anew: nothing is kept between calls. Limits: "
             "timeout seconds (default 60, at most 600) and memory megabytes (default 4096, 0 for "
-            "none).",
+            "none; macOS enforces no memory limit).",
             priv_schema({{"code", "string", "the Python code to run"},
                          {"timeout", "number", "the seconds it may run (default 60, at most 600)"},
                          {"memory", "integer",
-                          "the megabytes of memory it may take (default 4096; 0: no limit)"}},
+                          "the megabytes of memory it may take (default 4096; 0: no limit; "
+                          "not on macOS)"}},
                         {"code"}),
             run};
 }
