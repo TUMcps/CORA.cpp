@@ -1,12 +1,14 @@
 // priv_halfspace_image - the image of a polytope in halfspace form under a matrix
 //
 // A zero matrix gives the origin. For halfspaces a scalar scales (a negative one flips the rows)
-// and an invertible square M divides the rows (A / M). Else the singular value decomposition M = U
-// S V' splits the coordinates w = V'x: those with a singular value are kept, the others projected
-// out, and the image is U_r z with z = S_r w, the rows (A V_r S_r^-1) U_r' together with the
-// equalities U_perp' y = 0 if r < m. This covers any rank; the whole space maps to the whole space
-// if M has full row rank. Not a batch except for invertible square matrices. Numerical: no proof
-// covers the rounding of the divisions and decompositions.
+// and an invertible square M divides the rows (A / M): proved invertible by a right inverse with a
+// small residual, or of full numerical and exact rank. A direction is dropped only if the numerical
+// rank is that of the stored matrix in exact arithmetic, else Error::not_supported. Else the
+// singular value decomposition M = U S V' splits the coordinates w = V'x: those with a singular
+// value are kept, the others projected out, and the image is U_r z with z = S_r w, the rows (A V_r
+// S_r^-1) U_r' together with the equalities U_perp' y = 0 if r < m. This covers any rank; the whole
+// space maps to the whole space if M has full row rank. Not a batch except for invertible square
+// matrices. Numerical: no proof covers the rounding of the divisions and decompositions.
 //
 // Syntax:
 //           Polytope Pres = priv_halfspace_image(P, M);
@@ -32,12 +34,14 @@
 
 #include "cora/global/error.h"
 #include "cora/global/tensor/tensor.h"
-#include "cora/global/tensor/tolerance.h"
 #include "cora/sets/polytope/polytope.h"
 #include "global/blocks.h"
+#include "global/exact_rational.h"
+#include "sets/cont_set/private/priv_certificates.h"
 #include "sets/polytope/private/priv.h"
 
 #include <array>
+#include <cmath>
 #include <cstddef>
 #include <cstdint>
 #include <numeric>
@@ -50,6 +54,51 @@ namespace cora::sets {
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
 namespace {
+// Rank decisions ----------------------------------------------------------------------------------
+
+/// The rank of the matrix (m, n) as stored, by elimination in exact rational arithmetic.
+int64_t aux_exact_rank(const Tensor &M) {
+    const std::size_t m = std::size_t(M.shape()[0]), n = std::size_t(M.shape()[1]);
+    const std::vector<double> data = M.data();
+    std::vector<std::vector<ExactRational>> rows(m);
+    for (std::size_t i = 0; i < m; ++i) {
+        for (std::size_t j = 0; j < n; ++j) {
+            rows[i].push_back(ExactRational::from_double(data[i * n + j]));
+        }
+    }
+    std::size_t rank = 0;
+    for (std::size_t j = 0; j < n && rank < m; ++j) {
+        std::size_t pivot = rank;
+        while (pivot < m && rows[pivot][j].is_zero()) {
+            ++pivot;
+        }
+        if (pivot == m) {
+            continue;
+        }
+        std::swap(rows[rank], rows[pivot]);
+        for (std::size_t i = rank + 1; i < m; ++i) {
+            if (rows[i][j].is_zero()) {
+                continue;
+            }
+            const ExactRational factor = rows[i][j] / rows[rank][j];
+            for (std::size_t c = j; c < n; ++c) {
+                rows[i][c] = rows[i][c] - factor * rows[rank][c];
+            }
+        }
+        ++rank;
+    }
+    return int64_t(rank);
+}
+
+/// Whether the square matrix M is invertible: a right inverse with a small residual proves it
+/// however badly it is scaled, else the numerical and the exact rank must both be full.
+bool aux_invertible(const Tensor &M) {
+    const int64_t n = M.shape()[0];
+    return priv_zonotope_full_dim_certificate(M.matrix_transpose()) ||
+           (M.matrix_rank() == n && aux_exact_rank(M) == n);
+}
+
+
 // The images --------------------------------------------------------------------------------------
 
 /// The rows of the halfspaces mapped by the scalar c: the offsets scale, a negative c flips A.
@@ -73,7 +122,11 @@ Tensor aux_divide(const Tensor &A, const Tensor &M) {
     if (A.shape()[A.ndim() - 2] == 0) {
         return A;
     }
-    return M.matrix_transpose().solve(A.matrix_transpose()).matrix_transpose();
+    const Tensor D = M.matrix_transpose().solve(A.matrix_transpose()).matrix_transpose();
+    if (!std::isfinite(D.detach().abs().max().item())) {
+        CORA_FAIL(Error::not_supported, std::string("the inverse of the matrix overflows"));
+    }
+    return D;
 }
 
 
@@ -130,7 +183,7 @@ std::optional<Polytope> aux_image_of_rows(const Polytope &P, const Tensor &M) {
     if (single && m == 1 && n == 1) {
         return aux_scale(P, M);
     }
-    if (m == n && (!single || M.matrix_rank() == n)) {
+    if (m == n && (!single || aux_invertible(M))) {
         return Polytope(aux_divide(P.A(), M), P.b(), aux_divide(P.Ae(), M), P.be());
     }
     return std::nullopt;
@@ -141,6 +194,13 @@ Polytope aux_image_by_decomposition(const Polytope &P, const Tensor &M) {
     const int64_t m = M.shape()[M.ndim() - 2];
     aux_require_single(M.ndim() == 2 && P.A().ndim() == 2);
     const int64_t r = M.matrix_rank();
+    // a direction is dropped only if the matrix, as stored, does not have it
+    if (r != aux_exact_rank(M)) {
+        CORA_FAIL(Error::not_supported,
+                  std::string("the rank of the matrix is not decided in floating point (it is "
+                              "badly scaled or nearly singular), so the image of halfspaces "
+                              "could lose points"));
+    }
     if (priv_is_fullspace(P) && r == m) {
         return Polytope::inf(m);
     }
@@ -155,7 +215,7 @@ Polytope aux_image_by_decomposition(const Polytope &P, const Tensor &M) {
 
 Polytope priv_halfspace_image(const Polytope &P, const Tensor &M) {
     // 1. the zero matrix maps to the origin, whatever the set
-    if (M.detach().abs().max().item() <= numerics::kPolytopeZeroMatrix) {
+    if (M.detach().abs().max().item() == 0.0) {
         return Polytope::origin(M.shape()[M.ndim() - 2]);
     }
     // 2. the images that the rows alone give: a scalar, an invertible matrix

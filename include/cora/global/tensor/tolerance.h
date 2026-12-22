@@ -234,7 +234,6 @@ inline constexpr double kPolytopeMeet = 1e-6;
 inline constexpr double kPolytopeFullDim = 1e-9;  ///< polytope isFullDim: an inradius below is zero
 inline constexpr double kPolytopeSubspace = 1e-8; ///< polytope isFullDim: a step below is zero
 inline constexpr double kPolytopeDistance = 1e-12;   ///< polytope distance: tolerance for meeting
-inline constexpr double kPolytopeZeroMatrix = 1e-12; ///< polytope mtimes: a matrix below is zero
 inline constexpr double kFixedFactor = 1e-9;  ///< a factor whose range is this narrow is fixed
 inline constexpr double kBoundTighter = 1e-8; ///< Fourier-Motzkin: bounds that move less end it
 

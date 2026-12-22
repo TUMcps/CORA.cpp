@@ -23,6 +23,7 @@
 #include "polytope_testing.h"
 #include "testing.h"
 
+#include <cmath>
 #include <cstddef>
 #include <string>
 #include <vector>
@@ -104,6 +105,36 @@ void properties(const std::string &b) {
     check(inside && back, b + ": samples map into the image, and M^-1 M P = P");
 }
 
+/// Regression: the images of the square [-1, 1]^2 under badly scaled invertible matrices keep the
+/// images of its points (a rank decided by a tolerance flattened them), or are refused.
+void bad_scales_keep_the_image(const std::string &b) {
+    const Tensor A({{1.0, 0.0}, {0.0, 1.0}, {-1.0, 0.0}, {0.0, -1.0}});
+    const Polytope P(A, Tensor::ones({4}));
+    const double c = std::cos(0.3), s = std::sin(0.3);
+    const Tensor R({{c, -s}, {s, c}});
+    const Tensor x({{0.5, 0.5, -0.5, -0.5}, {0.5, -0.5, 0.5, -0.5}});
+    for (int k = -20; k <= 20; ++k) {
+        const double e = std::pow(10.0, k);
+        const Tensor D({{1.0, 0.0}, {0.0, e}});
+        const std::string at = b + ": e = 1e" + std::to_string(k);
+        const Polytope Q = P.linear_map(D);
+        const Tensor y = D.matmul(x);
+        check((Q.A().matmul(y) - Q.b().expand_dims(-1)).max().item() <= 1e-9, at + " keeps them");
+        const Tensor far = D.matmul(x * 4.0);
+        check((Q.A().matmul(far) - Q.b().expand_dims(-1)).max().item() > 0.5, at + " is bounded");
+        for (const Tensor &M :
+             {R.matmul(D), D.matmul(R), R.matmul(D).matmul(R.matrix_transpose())}) {
+            try {
+                const Polytope S = P.linear_map(M);
+                const Tensor residual = S.A().matmul(M.matmul(x)) - S.b().expand_dims(-1);
+                check(residual.max().item() <= 0.4, at + " rotated keeps them");
+            } catch (const Error &error) {
+                check(error.id() == Error::not_supported && std::abs(k) > 6, at + " refuses");
+            }
+        }
+    }
+}
+
 } // namespace
 
 
@@ -115,6 +146,7 @@ int main() {
         decomposed(b);
         batches(b);
         properties(b);
+        bad_scales_keep_the_image(b);
     });
     // the columns of the matrix must be the dimension; a batch of singular matrices has no rows
     check(test::raises([] { test::square_h().linear_map(Tensor::eye(3)); },
