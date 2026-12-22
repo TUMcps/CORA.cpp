@@ -5,7 +5,7 @@
 // takes the dense product there to agree bit for bit.
 //
 // Syntax:
-//           if (priv_sums_dense(t)) { ... }
+//           bool dense = priv_sums_dense(t);
 //
 // Inputs:
 //           t - a tensor of the backend (batch..., n)
