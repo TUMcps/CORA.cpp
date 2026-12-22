@@ -6482,6 +6482,127 @@
     "contDynamics/linearSys/priv_subspace_Krylov_jaweckiBound"
    ]
   },
+  "linearSys.reachStandardSound": {
+   "handler": "src/CORALean/Examples/Oracle/Ops/LinearSysOps.lean: handleLinearSysOp",
+   "lean": [
+    "LinearSys.reach",
+    "LinearSys.reachFloat",
+    "LinearSys.reachStandardSoundFloat"
+   ],
+   "theorems": [
+    {
+     "name": "LinearSys.IsCanonicalTrajectory.aux_discretizeEnclosureFloat_mem_reach_horizon (private, ContDynamics/NeurNetContrSys/Theorems/ReachFloatOuter.lean)",
+     "states": "encloses (membership)"
+    },
+    {
+     "name": "CORALean.LinearSys.IsCanonicalTrajectory.discretizeEnclosureFloat_mem_reach",
+     "states": "encloses (membership)"
+    },
+    {
+     "name": "CORALean.LinearSys.IsCanonicalTrajectory.discretizeEnclosure_mem_reach",
+     "states": "encloses (membership)"
+    },
+    {
+     "name": "CORALean.LinearSys.IsCanonicalTrajectory.discretizeMatZonotopeFloat_mem_reach",
+     "states": "encloses (membership)"
+    },
+    {
+     "name": "CORALean.LinearSys.IsCanonicalTrajectory.discretizeMatZonotope_mem_reach",
+     "states": "encloses (membership)"
+    },
+    {
+     "name": "CORALean.LinearSys.IsCanonicalTrajectory.reach_outer",
+     "states": "encloses (outer)"
+    },
+    {
+     "name": "CORALean.LinearSys.IsCanonicalTrajectory.reach_outer_convexCompact",
+     "states": "encloses (outer)"
+    },
+    {
+     "name": "CORALean.LinearSys.IsCanonicalTrajectory.reach_outer_horizon",
+     "states": "encloses (outer)"
+    },
+    {
+     "name": "CORALean.LinearSys.IsCanonicalTrajectory.reach_outer_horizon_inputSolution",
+     "states": "encloses (outer)"
+    },
+    {
+     "name": "CORALean.LinearSys.IsCanonicalTrajectory.reach_outer_inputSolution",
+     "states": "encloses (outer)"
+    },
+    {
+     "name": "CORALean.LinearSys.WithInput.reach_outer",
+     "states": "encloses (outer)"
+    },
+    {
+     "name": "CORALean.LinearSys.WithInputSplit.reach_outer",
+     "states": "encloses (outer)"
+    },
+    {
+     "name": "CORALean.LinearSys.discretizeEnclosureFloat_reach_subset_add_errorFloat",
+     "states": "encloses (subset)"
+    },
+    {
+     "name": "CORALean.LinearSys.discretizeEnclosureFloat_reach_succ",
+     "states": "states the result"
+    },
+    {
+     "name": "CORALean.LinearSys.holds_of_check",
+     "states": "the verdict implies the property"
+    },
+    {
+     "name": "CORALean.LinearSys.reachFloatChecked_eq_some",
+     "states": "equals a proven definition"
+    },
+    {
+     "name": "CORALean.LinearSys.reachFloat_outer",
+     "states": "encloses (outer)"
+    },
+    {
+     "name": "CORALean.LinearSys.reachFloat_timePoint_outer",
+     "states": "encloses (outer)"
+    },
+    {
+     "name": "CORALean.LinearSys.reachInnerRepFloat_inner",
+     "states": "inner approximation"
+    },
+    {
+     "name": "CORALean.LinearSys.reachInnerRep_inner",
+     "states": "inner approximation"
+    },
+    {
+     "name": "CORALean.LinearSys.reachSetExact_subset_reach",
+     "states": "exact"
+    },
+    {
+     "name": "CORALean.LinearSys.reachStandardSoundFloat_outer",
+     "states": "encloses (outer)"
+    },
+    {
+     "name": "CORALean.LinearSys.reach_outer",
+     "states": "encloses (outer)"
+    },
+    {
+     "name": "CORALean.LinearSys.reach_subset_discretize_reachSetExact_add_error",
+     "states": "exact"
+    },
+    {
+     "name": "CORALean.LinearSys.timePoint_subset_reachFloat",
+     "states": "encloses (subset)"
+    },
+    {
+     "name": "CORALean.LinearSys.zero_mem_discretizeEnclosureFloat_reach_error",
+     "states": "encloses (membership)"
+    }
+   ],
+   "status": "proven",
+   "tests": [
+    "tests/global/oracle/test_lean_linear_sys_reach_standard_sound.cpp"
+   ],
+   "rows": [
+    "contDynamics/linearSys/priv_reach_standard"
+   ]
+  },
   "linearSys.standardSteps": {
    "handler": "src/CORALean/Examples/Oracle/Ops/LinearSysOps.lean: handleLinearSysOp",
    "lean": [
@@ -18400,6 +18521,20 @@
       "zonotope.reduceUnderApproxSum"
      ],
      "certified": false
+    }
+   }
+  },
+  "tests/global/oracle/test_lean_linear_sys_reach_standard_sound.cpp": {
+   "ops": [
+    "linearSys.reachStandardSound"
+   ],
+   "certified": true,
+   "rows": {
+    "contDynamics/linearSys/priv_reach_standard": {
+     "ops": [
+      "linearSys.reachStandardSound"
+     ],
+     "certified": true
     }
    }
   },
