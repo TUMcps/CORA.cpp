@@ -16,9 +16,11 @@
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/global/error.h"
+#include "cora/global/linprog.h"
 #include "cora/global/rng.h"
 #include "cora/global/settings.h"
 #include "cora/global/tensor/tensor.h"
+#include "cora/sets/interval/interval.h"
 #include "cora/sets/registry.h"
 #include "cora/sets/zonotope/zonotope.h"
 #include "sets/zonotope/private/priv.h"
@@ -358,20 +360,28 @@ void wrong_witnesses(const std::string &b) {
     }
 }
 
-/// What the proof costs: a set that touches the boundary of Z is not proved to be in it, one that
-/// keeps a relative distance of 1e-10 is.
-void touching_sets(const std::string &b) {
+/// What the proof costs: checked, a set that touches the boundary of Z is not proved to be in it;
+/// unchecked, it is in it. A relative distance of 1e-10 decides in both. "auto" checks on lean.
+void touching_sets(const std::string &b, const std::string &setting) {
+    const LinProgCheckScope scope(setting);
+    const bool touching = setting == "off" || (setting == "auto" && b != "lean");
     cora::Rng rng(7);
     for (int trial = 0; trial < 12; ++trial) {
         const int64_t n = 2 + trial % 3;
         const Zonotope Z = Zonotope::generate_random(rng, n, std::nullopt, 2 * n);
-        const std::string at = ", trial " + std::to_string(trial);
-        check(!Z.contains(Z, "approx"), b + ": Z in Z touches, not proved" + at);
-        check(!Z.reduce(1).contains(Z, "approx"), b + ": Z in its reduction touches" + at);
+        const std::string at = ", check " + setting + ", trial " + std::to_string(trial);
+        check(Z.contains(Z, "approx") == touching, b + ": Z in Z" + at);
+        check(Z.reduce(1).contains(Z, "approx") == touching, b + ": Z in its reduction" + at);
+        check((Z * 1e-10).contains(Z * 1e-10, "approx:st") == touching, b + ": tiny Z in Z" + at);
+        // a set in a flat zonotope, up to the tolerance
+        const Zonotope flat = Z.cart_prod(Zonotope(vec({1.0}), Tensor({{0.0}})));
+        check(flat.contains(flat, "approx") == touching, b + ": a flat Z in Z" + at);
         check(Z.contains(Zonotope(Z.center(), Z.generators() * (1 - 1e-10)), "approx"),
               b + ": a relative distance of 1e-10 is proved" + at);
-        check(!Z.contains(Zonotope(Z.center(), Z.generators() * (1 + 1e-10)), "approx"),
-              b + ": 1e-10 outside is not" + at);
+        const Zonotope wider(Z.center(), Z.generators() * (1 + 1e-10));
+        check(!Z.contains(wider, "approx"), b + ": 1e-10 outside is not" + at);
+        // the tolerance counts unchecked only
+        check(Z.contains(wider, "approx", 1e-6) == touching, b + ": outside within tol" + at);
     }
 }
 
@@ -380,8 +390,9 @@ void touching_sets(const std::string &b) {
 
 /// Stated property: a set times s is in Z times s exactly if it is in Z, for s from 1e-300 to
 /// 1e300 (at tol 0, which is absolute): 0.9 Z and a point inside, 1.1 Z, 0.01 Z moved out and a
-/// point outside.
-void every_scale(const std::string &b) {
+/// point outside. With and without the check of the programs.
+void every_scale(const std::string &b, const std::string &setting) {
+    const LinProgCheckScope scope(setting);
     cora::Rng rng(19);
     for (const int64_t n : {2, 3, 4}) {
         const Zonotope Z(vec(std::vector<double>(std::size_t(n), 0.0)),
@@ -406,10 +417,12 @@ void every_scale(const std::string &b) {
 }
 
 /// The sets of the bug: generators s I and s / 10, the other set at 5 s. The solver's tolerances
-/// hid the difference below s = 1e-9. Also one coordinate of the size 1 and one of the size s, a
-/// set far from the origin for its size, and the default tolerance.
-void tiny_and_mixed_sets(const std::string &b) {
-    for (int e = -14; e <= 0; ++e) {
+/// hid the difference below s = 1e-9. Also one coordinate of the size 1 and one of the size s
+/// (unchecked down to the tolerance, which is relative to the set), a set far from the origin for
+/// its size, and the default tolerance.
+void tiny_and_mixed_sets(const std::string &b, const std::string &setting) {
+    const LinProgCheckScope scope(setting);
+    for (int e = setting == "on" ? -14 : -12; e <= 0; ++e) {
         const double s = std::pow(10.0, e);
         const Tensor G = Tensor({{1.0, 0.0}, {0.0, 1.0}, {0.1, 0.1}});
         const Zonotope Z(vec({0.0, 0.0}), G * s), far(vec({5 * s, 5 * s}), G * (0.01 * s));
@@ -427,6 +440,7 @@ void tiny_and_mixed_sets(const std::string &b) {
               b + ": off the origin at 1e" + std::to_string(e));
     }
 }
+
 
 } // namespace
 
@@ -446,9 +460,12 @@ int main() {
         batches_and_float32(b);
         witnesses(b);
         wrong_witnesses(b);
-        touching_sets(b);
-        every_scale(b);
-        tiny_and_mixed_sets(b);
+        touching_sets(b, "auto");
+        for (const std::string setting : {"on", "off"}) {
+            touching_sets(b, setting);
+            every_scale(b, setting);
+            tiny_and_mixed_sets(b, setting);
+        }
     });
     checks_and_their_switch();
     return test::finish("zonotope contains");

@@ -142,9 +142,9 @@ struct ScaleResult {
 std::optional<ScaleResult> priv_scale_lp(const std::vector<double> &Gx,
                                          const std::vector<double> &Gy, int64_t n, bool hausdorff);
 
-/// The zonotope with the generators of `girard`, a reduction of Z, scaled by priv_scale_lp and by
-/// 1 + 2^-40 (or 2^-32, 2^-24), the first that priv_contains_witness proves to contain Z, and the
-/// distance with what that adds; none without a solution or a proof.
+/// The zonotope with the generators of `girard`, a reduction of Z, scaled by priv_scale_lp, and the
+/// distance. Checked (linprog_checked), also by 1 + 2^-40 (or 2^-32, 2^-24), the first that
+/// priv_contains_witness proves to contain Z. None without a solution or a proof.
 std::optional<std::pair<Zonotope, double>>
 priv_scaled_template(const Zonotope &Z, const Zonotope &girard, bool hausdorff);
 
@@ -230,6 +230,10 @@ bool priv_containment_vertex_enumeration(const HostZonotope &inner, const HostZo
 /// Whether `inner` is proved to lie in `outer`: the witness of the sufficient test of Sadraddini
 /// and Tedrake (CDC 2019, Thm. 3) that a linear program suggests passes priv_contains_witness.
 bool priv_containment_sadraddini_tedrake(const HostZonotope &inner, const HostZonotope &outer);
+
+/// The scaling of the same test, unchecked: the solver finds `inner` in the scaling of `outer`
+/// about its center, so in `outer` if it is at most 1; infinity if it finds none.
+double priv_containment_scaling(const HostZonotope &inner, const HostZonotope &outer);
 
 /// Whether the suggested [Gamma beta] (outer.m x (inner.m + 1), row-major), G_in = G_out Gamma and
 /// c_in - c_out = G_out beta, proves that `inner` lies in `outer`, by priv_contains_zonotope on

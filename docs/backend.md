@@ -44,6 +44,8 @@ a backend without automatic differentiation ignores the tag, as eigen and lean d
 **The check of linear programs.** Sets solve linear programs with CORA++'s own solver. On the backend
 `lean` every answer is also checked in exact rational arithmetic (`linprog_certify`), and a bound, a
 point, "apart" and "empty" are kept only where the check proves them, so that they are certified there.
+For zonotopes, `contains` of a set with `"approx"`, "apart" and `reduce_scale` are checked in directed
+rounding instead, under the same setting.
 On every other backend the check is off by default: the answers are the solver's, within its tolerance.
 The setting is `"auto"` (that default), `"on"` or `"off"`: `with cora.linprog_check("on"):`
 (`LinProgCheckScope` in C++), `cora.set_default_linprog_check`, or `CORACPP_LINPROG_CHECK`. `"auto"`

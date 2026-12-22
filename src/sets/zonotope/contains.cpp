@@ -7,10 +7,12 @@
 // "exact" picks polymax below dimension 4. A zonotope that is not full-dimensional is enlarged by
 // tol. Not for a batch.
 //
-// "approx" (for sets) is the sufficient test [1]: a linear program suggests a witness, and true
-// comes only from the check of the witness, Zonotope.containsZonotope of CORALean in directed
-// rounding (priv_contains_zonotope), without a tolerance. The check needs slack: a set that touches
-// the boundary of Z, such as Z itself, and any set in a flat Z are answered with false.
+// "approx" (for sets) is the sufficient test [1], a linear program. While its answers are checked
+// (linprog_checked: by default on the lean backend), the program suggests a witness, and true comes
+// only from Zonotope.containsZonotope of CORALean in directed rounding (priv_contains_zonotope),
+// without a tolerance. That needs slack: a set that touches the boundary of Z, such as Z itself,
+// and any set in a flat Z are answered with false. Unchecked, the answer is the solver's: S lies in
+// Z scaled by at most 1 + tol, tol relative to the size of the sets.
 //
 // Syntax:
 //           mask = Z.contains(p);
@@ -28,16 +30,16 @@
 //             "exact" (default)    exact
 //             "exact:venum"        exact, by the vertices of S
 //             "exact:polymax"      exact, by the support values of S along the facets of Z
-//             "approx"             sufficient: true is proved, false proves nothing [1]; for points
-//               as "exact"
+//             "approx"             sufficient: true is proved if checked (above), else up to tol;
+//               false proves nothing [1]; for points as "exact"
 //             "approx:st"          as "approx", for sets only
 //             "approx:stDual"      Error::not_supported
 //             "sampling"           Error::not_supported
 //             "sampling:primal"    Error::not_supported
 //             "sampling:dual"      Error::not_supported
 //             "opt"                Error::not_supported
-//           tol - how far a point may lie outside, and how flat Z may be; not used by "approx" for
-//             sets; optional, default: the repository tolerance (docs/architecture.md)
+//           tol - how far a point may lie outside, and how flat Z may be; not used by a checked
+//             "approx" for sets; optional, default: the repository tolerance (docs/architecture.md)
 //
 // Outputs:
 //           mask - one flag per point (...), of the shape of p without its last axis
@@ -68,6 +70,7 @@
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/global/error.h"
+#include "cora/global/linprog.h"
 #include "cora/global/settings.h"
 #include "cora/global/tensor/tolerance.h"
 #include "cora/global/within_tol.h"
@@ -108,19 +111,20 @@ Zonotope aux_prepared(const Zonotope &Z, double tol) {
     return compacted.plus(Interval(r.negative(), r));
 }
 
-/// The power of two that brings the largest generator entry of the sets to the size one, where the
-/// products of a facet normal or a singular value could overflow or vanish; else 1. Sets, points
-/// and tol times this number give the same answer.
-double aux_size_factor(const Zonotope &Z, const Zonotope &S) {
+/// Generators of the size one up to this factor stay for the exact methods: beyond it, the products
+/// of a facet normal or a singular value could overflow or vanish.
+constexpr double kKeepSize = 0x1p64;
+
+/// The power of two that brings the largest generator entry of the sets to the size one, if it is
+/// outside [1 / keep, keep]; else 1. Sets, points and tol times this number give the same answer.
+double aux_size_factor(const Zonotope &Z, const Zonotope &S, double keep = kKeepSize) {
     double largest = 0;
     for (const Zonotope *set : {&Z, &S}) {
         for (const double g : set->generators().detach().data()) {
             largest = std::max(largest, std::abs(g));
         }
     }
-    constexpr double kLarge = 0x1p64;
-    if (!(largest > 0) || !std::isfinite(largest) ||
-        (largest <= kLarge && largest >= 1.0 / kLarge)) {
+    if (!(largest > 0) || !std::isfinite(largest) || (largest <= keep && largest >= 1.0 / keep)) {
         return 1.0;
     }
     const double factor = std::ldexp(1.0, std::min(1023, -std::ilogb(largest)));
@@ -186,14 +190,15 @@ bool aux_contains_polymax(const Zonotope &Z, const Zonotope &S, double tol) {
 /// Whether the zonotope contains the zonotope S by the method.
 bool aux_contains_zonotope(const Zonotope &Z, const Zonotope &S, const std::string &method,
                            double tol) {
-    // 1. the sufficient test: true only by the check of a witness, so no shortcut comes before it
-    if (method == "approx" || method == "approx:st") {
+    // 1. checked, the sufficient test is true only by a witness: no shortcut comes before it
+    const bool approx = method == "approx" || method == "approx:st";
+    if (approx && linprog_checked()) {
         return priv_containment_sadraddini_tedrake(priv_host_zonotope(S), priv_host_zonotope(Z));
     }
-    // 2. sets of the size one
-    const double k = aux_size_factor(Z, S);
+    // 2. sets of the size one: for the solver always, with a tolerance relative to it
+    const double k = aux_size_factor(Z, S, approx ? 1.0 : kKeepSize);
     if (k != 1.0) {
-        return aux_contains_zonotope(Z * k, S * k, method, tol * k);
+        return aux_contains_zonotope(Z * k, S * k, method, approx ? tol : tol * k);
     }
     const Zonotope inner = aux_compact(S, tol);
     // 3. a point, a point Z, a box
@@ -208,8 +213,13 @@ bool aux_contains_zonotope(const Zonotope &Z, const Zonotope &S, const std::stri
         const Interval box = compacted.interval(), around = inner.interval();
         return box.contains(around.inf(), tol).all() && box.contains(around.sup(), tol).all();
     }
-    // 4. the exact methods
+    // 4. the sufficient test, the solver's word
     const Zonotope outer = aux_prepared(Z, tol);
+    if (approx) {
+        return priv_containment_scaling(priv_host_zonotope(inner), priv_host_zonotope(outer)) <=
+               1 + tol;
+    }
+    // 5. the exact methods
     // "exact" is the vertex search from dimension 4 on
     const bool polymax = method == "exact:polymax" || (method == "exact" && Z.dim() < 4);
     if (polymax) {

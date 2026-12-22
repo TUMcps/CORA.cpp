@@ -254,8 +254,8 @@ class Zonotope : public ContSet {
     Mask contains(const Tensor &p, const std::string &method = "exact",
                   Tol tol = std::nullopt) const;
 
-    /// Whether the zonotope contains the zonotope S, by the method. "approx" says true only with a
-    /// proof (a checked witness); a set that touches the boundary has none.
+    /// Whether the zonotope contains the zonotope S, by the method. "approx": true only with a
+    /// proof if linprog_checked (none for a set that touches the boundary), else up to tol.
     bool contains(const Zonotope &S, const std::string &method = "exact",
                   Tol tol = std::nullopt) const;
 
@@ -373,7 +373,7 @@ class Zonotope : public ContSet {
 
     /// Whether the zonotope and a zonotope, an interval or points (..., n) (one flag per point)
     /// intersect, S enlarged by tol (default: the repository tolerance). "exact": a linear program,
-    /// false only with a checked separating direction; "approx": the boxes. Not a batch.
+    /// if linprog_checked false only with a proof; "approx": the boxes. Not a batch.
     bool is_intersecting(const Zonotope &S, const std::string &method = "exact",
                          Tol tol = std::nullopt) const;
 
@@ -549,7 +549,7 @@ class Zonotope : public ContSet {
     Zonotope reduce_redistribute(int order = 1) const;
 
     /// Girard's template scaled by the factors of least total length that still enclose the
-    /// zonotope (a linear program), enlarged by about 1e-12 to prove it. Not a batch.
+    /// zonotope (a linear program), enlarged by about 1e-12 if linprog_checked. Not a batch.
     Zonotope reduce_scale(int order = 1) const;
 
     /// Girard's template scaled by the factors of least Hausdorff distance that still enclose the

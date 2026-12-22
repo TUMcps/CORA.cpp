@@ -3,9 +3,11 @@
 // "approx" can say true for disjoint sets. A point meets Z if it lies in Z, as decided by an exact
 // contains with the tolerance tol, whatever the method. Not a batch.
 //
-// "exact" says false only with a proof: a direction y with y'(c2 - c1) > |[G1 G2 tol I]'y|_1, which
-// a linear program suggests and a sum in directed rounding checks. Without one the answer is true,
-// which is the solver's word: sets that are closer than its tolerances can be called intersecting.
+// "exact" is a linear program. While its answers are checked (linprog_checked: by default on the
+// lean backend), false comes only with a proof: a direction y with
+// y'(c2 - c1) > |[G1 G2 tol I]'y|_1, which the program suggests and a sum in directed rounding
+// checks. Without one the answer is true: sets that are closer than the solver's tolerances can be
+// called intersecting. Unchecked, both answers are the solver's within its tolerance.
 //
 // Syntax:
 //           res = Z.is_intersecting(S);
@@ -152,7 +154,8 @@ std::vector<double> aux_widest_gap(const HostZonotope &Z, const std::vector<doub
 // The program -------------------------------------------------------------------------------------
 
 /// Whether c1 + G1 a = c2 + G2 b + e, |a|, |b| <= 1, |e| <= tol has a solution: the point c2 - c1
-/// is in the zonotope with the generators [G1 G2 tol I], a linear program. False is proved.
+/// is in the zonotope with the generators [G1 G2 tol I], a linear program. False is proved
+/// while its answers are checked.
 bool aux_overlap_exact(const Zonotope &Z, const Zonotope &S, double tol) {
     // 1. the sum of the sets about c1, and the point c2
     const Tensor slack = Z.center().expand_dims(-1).eye_like(Z.dim()) * tol;
@@ -171,7 +174,10 @@ bool aux_overlap_exact(const Zonotope &Z, const Zonotope &S, double tol) {
     if (norm.value <= 1 || within_tol(norm.value, 1, default_tol(Z.center().dtype()))) {
         return true;
     }
-    // 3. apart only with a direction that separates them: the program's own, else the widest gap
+    if (!linprog_checked()) {
+        return false;
+    }
+    // 3. checked, apart only with a direction that separates them: the program's, or the widest gap
     return !aux_separates(norm.normal, sum, c2) && !aux_separates(aux_widest_gap(sum, p), sum, c2);
 }
 
