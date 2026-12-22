@@ -132,6 +132,10 @@
     "Float.ConZonotope.intersection_outer"
    ]
   },
+  "conZonotope.factorPrograms": {
+   "status": "unproven",
+   "reason": "CORA.cpp's client does not ask for the checked answers (`certify`): the raw answers of the solver, `factorIsEmptyFloat`, `factorRangeFloat` and `factorSupportFloat`, have no theorem"
+  },
   "conZonotope.isIntersecting": {
    "status": "proven",
    "reason": "the handler runs `Float.ConZonotope.isDisjointLP`; `Float.ConZonotope.isDisjointLP_sound` states what a sound result is",
@@ -1546,25 +1550,6 @@
    ],
    "theorems": [
     "Float.Zonotope.hPolytopeFacets_contains"
-   ]
-  },
-  "zonotope.reduce": {
-   "status": "proven",
-   "reason": "methods girard, combastel, adaptive; `combastelCora` is the variant `zonotope.reduce:combastelCora`; the handler's only dtype branch and refusal are that method's",
-   "limits": "methods girard, combastel (not CORA.cpp's order, `combastelCora`) and adaptive",
-   "lean": [
-    "Float.Zonotope.reduceGirard",
-    "Float.Zonotope.reduceCombastel",
-    "Float.Zonotope.reduceAdaptive"
-   ],
-   "theorems": [
-    "Float.Zonotope.reduceGirard_outer",
-    "Float.Zonotope.reduceCombastel_outer",
-    "Float.Zonotope.reduceAdaptive_outer"
-   ],
-   "flags": [
-    "dtype:dops.guaranteed",
-    "refusal"
    ]
   },
   "zonotope.supportFunc": {

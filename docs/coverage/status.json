@@ -1149,7 +1149,7 @@
   "contDynamics/linearSys/priv_inputSolution_Krylov": "oracle",
   "contDynamics/linearSys/priv_krylov_R_uTrans": "oracle",
   "contDynamics/linearSys/priv_outputSet_canonicalForm": "todo",
-  "contDynamics/linearSys/priv_reach_adaptive": "property",
+  "contDynamics/linearSys/priv_reach_adaptive": "oracle",
   "contDynamics/linearSys/priv_reach_backward_AE_timeinterval": "property",
   "contDynamics/linearSys/priv_reach_backward_AE_timepoint": "property",
   "contDynamics/linearSys/priv_reach_backward_EA_timeinterval": "property",

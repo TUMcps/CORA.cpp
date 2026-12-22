@@ -1,5 +1,5 @@
 {
- "coralean_commit": "2c210532397c04d24ba7de4c6cec0b3cf8725611",
+ "coralean_commit": "931c695a4890d175799eb164030150e876582269",
  "rule": "A test certifies a row (status oracle) only if the oracle operations the row depends on are proven: the CORALean definition an operation evaluates has a theorem that it is sound (encloses, exact, inner, or a sound verdict) that names it and covers the path the nearest run takes, or the operation computes nothing to prove (trivial, reviewed). What the script cannot establish is not certified. #641",
  "operations": {
   "capsule.center": {
@@ -1262,15 +1262,13 @@
   "conZonotope.factorPrograms": {
    "handler": "src/CORALean/Examples/Oracle/Ops/ConZonotopeProgramOps.lean: handleConZonotopeProgramOp",
    "lean": [
-    "factorIsEmptyFloat",
-    "factorRangeFloat",
-    "factorRangesFloat",
-    "factorSupportFloat"
+    "Float.ConZonotope.empty",
+    "Real.ConZonotope.map"
    ],
    "theorems": [],
    "status": "unproven",
-   "note": "no theorem names the definition the handler evaluates",
-   "missing": "no theorem names the definition the handler evaluates",
+   "note": "CORA.cpp's client does not ask for the checked answers (`certify`): the raw answers of the solver, `factorIsEmptyFloat`, `factorRangeFloat` and `factorSupportFloat`, have no theorem",
+   "missing": "CORA.cpp's client does not ask for the checked answers (`certify`): the raw answers of the solver, `factorIsEmptyFloat`, `factorRangeFloat` and `factorSupportFloat`, have no theorem",
    "tests": [
     "tests/global/oracle/test_lean_con_zonotope_programs.cpp"
    ],
@@ -3977,11 +3975,16 @@
   "interval.minkDiff": {
    "handler": "src/CORALean/Examples/Oracle/Ops/IntervalOps.lean: handleIntervalOp",
    "lean": [
-    "Float.Interval.minkDiff"
+    "Float.Interval.minkDiff",
+    "Float.Interval.minkDiffSupport"
    ],
    "theorems": [
     {
      "name": "Float.Interval.aux_minkDiff_inner_refines (private, ContSet/Interval/Float/Theorems/MinkDiffInner.lean)",
+     "states": "inner approximation"
+    },
+    {
+     "name": "CORALean.Float.Interval.minkDiffSupport_inner",
      "states": "inner approximation"
     },
     {
@@ -5739,6 +5742,10 @@
     {
      "name": "CORALean.Float.Krylov.windowErrorBoundFloat_sound_of_errorBoundFloat",
      "states": "sound verdict"
+    },
+    {
+     "name": "CORALean.LinearSys.verifyZonoStepFloat_sound",
+     "states": "sound verdict"
     }
    ],
    "status": "proven",
@@ -6183,6 +6190,114 @@
    ],
    "rows": []
   },
+  "linearSys.reachAdaptiveSound": {
+   "handler": "src/CORALean/Examples/Oracle/Ops/LinearSysOps.lean: handleLinearSysOp",
+   "lean": [
+    "LinearSys.reach",
+    "LinearSys.reachAdaptiveSoundFloat"
+   ],
+   "theorems": [
+    {
+     "name": "LinearSys.IsCanonicalTrajectory.aux_discretizeEnclosureFloat_mem_reach_horizon (private, ContDynamics/NeurNetContrSys/Theorems/ReachFloatOuter.lean)",
+     "states": "encloses (membership)"
+    },
+    {
+     "name": "CORALean.LinearSys.IsCanonicalTrajectory.discretizeEnclosureFloat_mem_reach",
+     "states": "encloses (membership)"
+    },
+    {
+     "name": "CORALean.LinearSys.IsCanonicalTrajectory.discretizeEnclosure_mem_reach",
+     "states": "encloses (membership)"
+    },
+    {
+     "name": "CORALean.LinearSys.IsCanonicalTrajectory.discretizeMatZonotopeFloat_mem_reach",
+     "states": "encloses (membership)"
+    },
+    {
+     "name": "CORALean.LinearSys.IsCanonicalTrajectory.discretizeMatZonotope_mem_reach",
+     "states": "encloses (membership)"
+    },
+    {
+     "name": "CORALean.LinearSys.IsCanonicalTrajectory.reach_outer",
+     "states": "encloses (outer)"
+    },
+    {
+     "name": "CORALean.LinearSys.IsCanonicalTrajectory.reach_outer_convexCompact",
+     "states": "encloses (outer)"
+    },
+    {
+     "name": "CORALean.LinearSys.IsCanonicalTrajectory.reach_outer_horizon",
+     "states": "encloses (outer)"
+    },
+    {
+     "name": "CORALean.LinearSys.IsCanonicalTrajectory.reach_outer_horizon_inputSolution",
+     "states": "encloses (outer)"
+    },
+    {
+     "name": "CORALean.LinearSys.IsCanonicalTrajectory.reach_outer_inputSolution",
+     "states": "encloses (outer)"
+    },
+    {
+     "name": "CORALean.LinearSys.WithInput.reach_outer",
+     "states": "encloses (outer)"
+    },
+    {
+     "name": "CORALean.LinearSys.WithInputSplit.reach_outer",
+     "states": "encloses (outer)"
+    },
+    {
+     "name": "CORALean.LinearSys.discretizeEnclosureFloat_reach_subset_add_errorFloat",
+     "states": "encloses (subset)"
+    },
+    {
+     "name": "CORALean.LinearSys.discretizeEnclosureFloat_reach_succ",
+     "states": "states the result"
+    },
+    {
+     "name": "CORALean.LinearSys.holds_of_check",
+     "states": "the verdict implies the property"
+    },
+    {
+     "name": "CORALean.LinearSys.reachAdaptiveSoundFloat_outer",
+     "states": "encloses (outer)"
+    },
+    {
+     "name": "CORALean.LinearSys.reachInnerRepFloat_inner",
+     "states": "inner approximation"
+    },
+    {
+     "name": "CORALean.LinearSys.reachInnerRep_inner",
+     "states": "inner approximation"
+    },
+    {
+     "name": "CORALean.LinearSys.reachSetExact_subset_reach",
+     "states": "exact"
+    },
+    {
+     "name": "CORALean.LinearSys.reach_outer",
+     "states": "encloses (outer)"
+    },
+    {
+     "name": "CORALean.LinearSys.reach_subset_discretize_reachSetExact_add_error",
+     "states": "exact"
+    },
+    {
+     "name": "CORALean.LinearSys.verifyZonotopePassFloat_eq_reachAdaptiveSoundFloat",
+     "states": "sound verdict"
+    },
+    {
+     "name": "CORALean.LinearSys.zero_mem_discretizeEnclosureFloat_reach_error",
+     "states": "encloses (membership)"
+    }
+   ],
+   "status": "proven",
+   "tests": [
+    "tests/global/oracle/test_lean_linear_sys_reach_adaptive_sound.cpp"
+   ],
+   "rows": [
+    "contDynamics/linearSys/priv_reach_adaptive"
+   ]
+  },
   "linearSys.reachInner": {
    "handler": "src/CORALean/Examples/Oracle/Ops/LinearSysOps.lean: handleLinearSysOp",
    "lean": [
@@ -6357,6 +6472,10 @@
     "LinearSys.verifyZonotopePassFloat"
    ],
    "theorems": [
+    {
+     "name": "CORALean.LinearSys.verifyZonotopePassFloat_eq_reachAdaptiveSoundFloat",
+     "states": "sound verdict"
+    },
     {
      "name": "CORALean.LinearSys.verifyZonotopePassFloat_sound",
      "states": "sound verdict"
@@ -7026,6 +7145,7 @@
     "Layer.batchNorm",
     "Layer.batchNormFold",
     "Layer.conv",
+    "Layer.conv2d",
     "Layer.elementwiseAffine",
     "Layer.exp",
     "Layer.identity",
@@ -7269,6 +7389,7 @@
     "Layer.batchNorm",
     "Layer.batchNormFold",
     "Layer.conv",
+    "Layer.conv2d",
     "Layer.elementwiseAffine",
     "Layer.exp",
     "Layer.identity",
@@ -14072,13 +14193,18 @@
   "zonotope.reduce": {
    "handler": "src/CORALean/Examples/Oracle/Dispatch.lean: handleLegacyZonotope",
    "lean": [
-    "Float.Zonotope.reduceGirard",
+    "Float.Zonotope.reduceAdaptive",
     "Float.Zonotope.reduceCombastel",
-    "Float.Zonotope.reduceAdaptive"
+    "Float.Zonotope.reduceCombastelCora",
+    "Float.Zonotope.reduceGirard"
    ],
    "theorems": [
     {
-     "name": "CORALean.Float.Zonotope.reduceGirard_outer",
+     "name": "CORALean.Float.Zonotope.reduceAdaptive_outer",
+     "states": "encloses (outer)"
+    },
+    {
+     "name": "CORALean.Float.Zonotope.reduceCombastelCora_outer",
      "states": "encloses (outer)"
     },
     {
@@ -14086,12 +14212,11 @@
      "states": "encloses (outer)"
     },
     {
-     "name": "CORALean.Float.Zonotope.reduceAdaptive_outer",
+     "name": "CORALean.Float.Zonotope.reduceGirard_outer",
      "states": "encloses (outer)"
     }
    ],
    "status": "proven",
-   "note": "methods girard, combastel, adaptive; `combastelCora` is the variant `zonotope.reduce:combastelCora`; the handler's only dtype branch and refusal are that method's",
    "tests": [
     "tests/global/oracle/test_lean_backend.cpp",
     "tests/global/oracle/test_lean_cont_set.cpp",
@@ -17921,6 +18046,20 @@
     "contDynamics/linearSys/outputSet": {
      "ops": [
       "linearSys.outputSet"
+     ],
+     "certified": true
+    }
+   }
+  },
+  "tests/global/oracle/test_lean_linear_sys_reach_adaptive_sound.cpp": {
+   "ops": [
+    "linearSys.reachAdaptiveSound"
+   ],
+   "certified": true,
+   "rows": {
+    "contDynamics/linearSys/priv_reach_adaptive": {
+     "ops": [
+      "linearSys.reachAdaptiveSound"
      ],
      "certified": true
     }

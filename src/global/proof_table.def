@@ -36,7 +36,7 @@
 #define PROOF_ALGORITHM(...)
 #endif
 
-PROOF_COMMIT("2c210532397c04d24ba7de4c6cec0b3cf8725611")
+PROOF_COMMIT("931c695a4890d175799eb164030150e876582269")
 
 // the oracle operations: name, status, reason, theorems, what a proven one is restricted to
 PROOF_OP(
@@ -198,7 +198,9 @@ PROOF_OP(
 PROOF_OP(
     "conZonotope.factorPrograms",
     unproven,
-    "no theorem names the definition the handler evaluates",
+    "CORA.cpp's client does not ask for the checked answers (`certify`): the raw answers of "
+    "the solver, `factorIsEmptyFloat`, `factorRangeFloat` and `factorSupportFloat`, have no "
+    "theorem",
     "",
     "")
 PROOF_OP(
@@ -588,8 +590,8 @@ PROOF_OP(
     "interval.minkDiff",
     proven,
     "",
-    "CORALean.Float.Interval.minkDiff_inner;instance field `minkDiff_inner` (ContSet/Interval/"
-    "Float/Instances.lean)",
+    "CORALean.Float.Interval.minkDiffSupport_inner;CORALean.Float.Interval.minkDiff_inner;"
+    "instance field `minkDiff_inner` (ContSet/Interval/Float/Instances.lean)",
     "")
 PROOF_OP(
     "interval.minus",
@@ -885,6 +887,27 @@ PROOF_OP(
     "CORALean.OutputEq.outputSet_outer;CORALean.OutputEq.outputSetNoise_outer",
     "")
 PROOF_OP(
+    "linearSys.reachAdaptiveSound",
+    proven,
+    "",
+    "CORALean.LinearSys.IsCanonicalTrajectory.discretizeEnclosureFloat_mem_reach;CORALean."
+    "LinearSys.IsCanonicalTrajectory.discretizeEnclosure_mem_reach;CORALean.LinearSys."
+    "IsCanonicalTrajectory.discretizeMatZonotopeFloat_mem_reach;CORALean.LinearSys."
+    "IsCanonicalTrajectory.discretizeMatZonotope_mem_reach;CORALean.LinearSys."
+    "IsCanonicalTrajectory.reach_outer;CORALean.LinearSys.IsCanonicalTrajectory.reach_outer_"
+    "convexCompact;CORALean.LinearSys.IsCanonicalTrajectory.reach_outer_horizon;CORALean."
+    "LinearSys.IsCanonicalTrajectory.reach_outer_horizon_inputSolution;CORALean.LinearSys."
+    "IsCanonicalTrajectory.reach_outer_inputSolution;CORALean.LinearSys.WithInput.reach_outer;"
+    "CORALean.LinearSys.WithInputSplit.reach_outer;CORALean.LinearSys.discretizeEnclosureFloat_"
+    "reach_subset_add_errorFloat;CORALean.LinearSys.discretizeEnclosureFloat_reach_succ;"
+    "CORALean.LinearSys.holds_of_check;CORALean.LinearSys.reachAdaptiveSoundFloat_outer;"
+    "CORALean.LinearSys.reachInnerRepFloat_inner;CORALean.LinearSys.reachInnerRep_inner;"
+    "CORALean.LinearSys.reachSetExact_subset_reach;CORALean.LinearSys.reach_outer;CORALean."
+    "LinearSys.reach_subset_discretize_reachSetExact_add_error;CORALean.LinearSys."
+    "verifyZonotopePassFloat_eq_reachAdaptiveSoundFloat;CORALean.LinearSys.zero_mem_"
+    "discretizeEnclosureFloat_reach_error",
+    "")
+PROOF_OP(
     "linearSys.reachInner",
     unproven,
     "no theorem about `LinearSys.reachInnerCora`, `LinearSys.reachInnerStatesCora`; served at "
@@ -930,7 +953,8 @@ PROOF_OP(
     "linearSys.verifyZonotopePass",
     proven,
     "",
-    "CORALean.LinearSys.verifyZonotopePassFloat_sound",
+    "CORALean.LinearSys.verifyZonotopePassFloat_eq_reachAdaptiveSoundFloat;CORALean.LinearSys."
+    "verifyZonotopePassFloat_sound",
     "")
 PROOF_OP(
     "linearSys.verifyZonotopeRun",
@@ -2378,9 +2402,10 @@ PROOF_OP(
     "zonotope.reduce",
     proven,
     "",
-    "CORALean.Float.Zonotope.reduceGirard_outer;CORALean.Float.Zonotope.reduceCombastel_outer;"
-    "CORALean.Float.Zonotope.reduceAdaptive_outer",
-    "methods girard, combastel (not CORA.cpp's order, `combastelCora`) and adaptive")
+    "CORALean.Float.Zonotope.reduceAdaptive_outer;CORALean.Float.Zonotope.reduceCombastelCora_"
+    "outer;CORALean.Float.Zonotope.reduceCombastel_outer;CORALean.Float.Zonotope.reduceGirard_"
+    "outer",
+    "")
 PROOF_OP(
     "zonotope.reduce:combastelCora",
     unproven,
@@ -2456,6 +2481,7 @@ PROOF_ROW(
 PROOF_ROW("contDynamics/linearSys/priv_initReach_Krylov", "", "linearSys.reachKrylovSound")
 PROOF_ROW("contDynamics/linearSys/priv_inputSolution_Krylov", "", "linearSys.reachKrylovSound")
 PROOF_ROW("contDynamics/linearSys/priv_krylov_R_uTrans", "", "linearSys.reachKrylovSound")
+PROOF_ROW("contDynamics/linearSys/priv_reach_adaptive", "", "linearSys.reachAdaptiveSound")
 PROOF_ROW("contDynamics/linearSys/priv_reach_krylov", "", "linearSys.reachKrylovSound")
 PROOF_ROW(
     "contDynamics/linearSys/priv_reach_standard",
