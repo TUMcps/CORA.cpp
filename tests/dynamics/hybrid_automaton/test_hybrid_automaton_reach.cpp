@@ -66,6 +66,7 @@
 #include <array>
 #include <cmath>
 #include <cstddef>
+#include <limits>
 #include <optional>
 #include <tuple>
 #include <utility>
@@ -161,7 +162,7 @@ static_assert(alg::IsFlowAlgorithm<MyFlow> && alg::IsFlowAlgorithm<alg::Standard
               alg::IsFlowAlgorithm<alg::LinParamStandard> && !alg::IsFlowAlgorithm<RunOnly>);
 
 /// How the steps of FrozenFlow end, or what is wrong with them.
-enum class Frozen { full, early, no_interval, long_steps, own_type };
+enum class Frozen { full, early, no_interval, long_steps, own_type, nan_interval, nan_point };
 
 /// The steps of FrozenFlow: `count` steps of `length`, each the start set itself.
 struct FrozenSteps {
@@ -169,6 +170,7 @@ struct FrozenSteps {
     int count;
     double length;
     bool interval;
+    Frozen frozen = Frozen::full;
 
     Zonotope initial() const { return start; }
 
@@ -179,6 +181,15 @@ struct FrozenSteps {
         alg::Step<> step{.time_point = start, .length = length};
         if (interval) {
             step.time_interval = start;
+        }
+        // the second last step has NaN over it, or at its end
+        const Zonotope broken(start.center() * std::numeric_limits<double>::quiet_NaN(),
+                              start.generators());
+        if (count == 1 && frozen == Frozen::nan_interval) {
+            step.time_interval = broken;
+        }
+        if (count == 1 && frozen == Frozen::nan_point) {
+            step.time_point = broken;
         }
         return step;
     }
@@ -229,7 +240,8 @@ struct FrozenFlow {
         return FrozenSteps{.start = *problem.initial_set,
                            .count = frozen == Frozen::early ? 3 : all,
                            .length = frozen == Frozen::long_steps ? 2 * time_step : time_step,
-                           .interval = frozen != Frozen::no_interval};
+                           .interval = frozen != Frozen::no_interval,
+                           .frozen = frozen};
     }
 };
 
@@ -493,6 +505,13 @@ void flow_refusals() {
     check(test::raises([&] { (void)alg::FlowAlgorithm(MyFlow{}).start(sys, problem, 0.01); },
                        Error::not_supported),
           "flow: no steps of MyFlow for a NonlinearSys");
+    // a set with NaN raises: it would leave the invariant and end the branch unnoticed
+    for (const Frozen kind : {Frozen::nan_interval, Frozen::nan_point}) {
+        alg::HybridStandard broken = aux_alg(alg::ZonoGirard{});
+        broken.flow = {FrozenFlow{.frozen = kind}};
+        check(test::raises([&] { HA.reach(aux_drop(), broken); }, Error::reach_set_explosion),
+              "flow: a set with NaN");
+    }
     // the steps of one's own flow that a location cannot take
     alg::HybridStandard a = aux_alg(alg::ZonoGirard{});
     a.flow = {FrozenFlow{.frozen = Frozen::no_interval}};

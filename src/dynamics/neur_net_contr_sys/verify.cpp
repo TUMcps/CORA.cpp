@@ -1,9 +1,9 @@
 // verify - the verdict whether a neural network controlled system satisfies specifications
 //
 // First random runs are simulated; if one violates a specification, the reach from its start point
-// confirms it: falsified if that reach does not verify the specifications either. Else (and if no
-// run violates) the reach from the whole initial set stops at the first violating step; the verdict
-// is verified if it completes and the specifications hold. Else the initial set is split
+// confirms it: falsified if that reach does not explode and does not verify the specifications.
+// Else (and if no run violates) the reach from the whole initial set stops at the first violating
+// step; verified if it completes and the specifications hold. Else the initial set is split
 // recursively: the box is cut in the middle of the dimension of the largest radius times mean
 // absolute sensitivity of the network at the center (split.rule), and every piece is reached on its
 // own, on a pool of threads: verified when every leaf verifies, unknown when a piece fails after
@@ -50,7 +50,7 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       11-November-2026
-// Last update:   10-December-2026
+// Last update:   22-December-2026
 // Reviewed:      ---
 
 // CORA authors: Tobias Ladner
@@ -72,6 +72,7 @@
 #include "cora/sets/poly_zonotope/poly_zonotope.h"
 #include "dynamics/neur_net_contr_sys/private/priv_holds.h"
 #include "dynamics/neur_net_contr_sys/private/priv_verify_trace.h"
+#include "sets/cont_set/private/priv_check_finite.h"
 
 #include <algorithm>
 #include <condition_variable>
@@ -97,7 +98,7 @@ namespace {
 VerifyTrace *g_verify_trace = nullptr;
 
 /// The first run that violates a specification at a sampled time: its index (-1 if none) and
-/// the sample.
+/// the sample. A run that diverged to NaN or infinity is no witness there.
 std::pair<int64_t, std::size_t> aux_violating_run(const TimedSpecifications &specs,
                                                   const Trajectory &traj) {
     for (std::size_t k = 0; k < std::size_t(traj.num_steps()); ++k) {
@@ -107,8 +108,9 @@ std::pair<int64_t, std::size_t> aux_violating_run(const TimedSpecifications &spe
                 continue;
             }
             for (int64_t j = 0; j < x.shape()[0]; ++j) {
-                if (!spec.spec.check(Zonotope(x.slice(0, j, j + 1).squeeze(0),
-                                              x.zeros_like({0, x.shape()[1]})))) {
+                const Tensor state = x.slice(0, j, j + 1).squeeze(0);
+                if (priv_all_finite(state) &&
+                    !spec.spec.check(Zonotope(state, x.zeros_like({0, x.shape()[1]})))) {
                     return {j, k};
                 }
             }
@@ -151,7 +153,9 @@ bool aux_confirmed(const NeurNetContrSys &sys, const Tensor &start,
                    const std::optional<Zonotope> &U, double t_final,
                    const ClosedLoopOptions &options, const TimedSpecifications &specs) {
     const PolyZonotope point{Zonotope(start, start.zeros_like({0, sys.dim()}))};
-    return !aux_verified(specs, sys.reach(point, U, t_final, options));
+    const ReachSet<PolyZonotope> R = sys.reach(point, U, t_final, options);
+    // a reach that exploded shows nothing about the run
+    return !aux_verified(specs, R) && !R.exploded;
 }
 
 

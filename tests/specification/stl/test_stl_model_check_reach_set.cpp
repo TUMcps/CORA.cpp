@@ -29,6 +29,7 @@
 
 #include <cmath>
 #include <cstdint>
+#include <limits>
 #include <string>
 #include <vector>
 
@@ -114,6 +115,25 @@ void branches(const std::string &b) {
           b + ": several branches incrementally");
     check(test::raises([&] { (void)below.model_check_reach_set(R, "rtl"); }, Error::not_supported),
           b + ": several branches by rtl");
+}
+
+/// A step with NaN has no answer in any method, for a formula and for its negation.
+void a_step_with_nan(const std::string &b) {
+    const auto y = StlExpr::variables("y", 2);
+    ReachSet<> R = rotation(2);
+    const double nan = std::numeric_limits<double>::quiet_NaN();
+    for (Zonotope &Z : R.time_interval) {
+        Z = Zonotope(test::vec({nan, nan}), Tensor::zeros({0, 2}));
+    }
+    R.time_point = {R.time_interval.begin(), R.time_interval.end()};
+    for (const Stl &phi :
+         {(y[1] < 0.5).globally(StlInterval(0, 2)), (y[1] > 0.5).globally(StlInterval(0, 2))}) {
+        for (const std::string &m : kMethods) {
+            check(test::raises([&] { (void)phi.model_check_reach_set(R, m); },
+                               Error::reach_set_explosion),
+                  b + ": a set with NaN by " + m);
+        }
+    }
 }
 
 /// What a method cannot do, and the checks off.
@@ -212,6 +232,7 @@ void soundness(const std::string &b) {
 void run(const std::string &b) {
     cora_cases(b);
     branches(b);
+    a_step_with_nan(b);
     limits(b);
     soundness(b);
 }

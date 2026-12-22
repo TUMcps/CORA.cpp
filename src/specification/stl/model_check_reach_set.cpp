@@ -11,7 +11,7 @@
 //                 can stop early; one branch
 // The second form takes the branches of a hybrid automaton (ReachSet::parent). Raises
 // Error::wrong_value for an unknown method, and Error::not_supported for several branches with a
-// method other than "signals".
+// method other than "signals". A set with NaN that the formula reads is Error::reach_set_explosion.
 //
 // Syntax:
 //           res = phi.model_check_reach_set(R);
