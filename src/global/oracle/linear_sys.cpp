@@ -554,6 +554,50 @@ VerifyKrylovPass LinearSys::verify_krylov_pass(const cora::Tensor &x0, const cor
 }
 
 
+// The sound Krylov reach -------------------------------------------------------------------------
+
+std::vector<Step>
+LinearSys::reach_krylov_sound(const cora::Tensor &x0, const cora::Tensor &G0,
+                              const cora::Tensor &uc, const cora::Tensor &GU,
+                              const std::vector<std::vector<std::pair<int64_t, int64_t>>> &plans,
+                              const std::optional<VerifyWeight> &cert, double eps, double time_step,
+                              int64_t steps, int64_t order) const {
+    // 1. the system, the initial set and the input set (only with B)
+    std::vector<Operand> fields{{"A", A_}, {"x0", Tensor(x0)}, {"G0", Tensor(G0)}};
+    if (B_) {
+        fields.push_back({"B", *B_});
+        fields.push_back({"uc", Tensor(uc)});
+        fields.push_back({"GU", Tensor(GU)});
+    }
+    if (C_) {
+        fields.push_back({"C", *C_});
+    }
+    // 2. the plan of every vector's windows, each [[order, steps], ...]
+    Json jp = Json::array();
+    for (const auto &plan : plans) {
+        Json windows = Json::array();
+        for (const auto &[k, m] : plan) {
+            windows.push(Json::array().push(Json(k)).push(Json(m)));
+        }
+        jp.push(windows);
+    }
+    fields.push_back({"plans", Wire(jp, "")});
+    // 3. the weight, the breakdown limit, the grid and the order
+    aux_weight_fields(fields, cert);
+    fields.push_back({"eps", eps});
+    fields.push_back({"timeStep", time_step});
+    fields.push_back({"steps", steps});
+    fields.push_back({"zonotopeOrder", order});
+    // 4. per step the set at its end and over it
+    const Reply r = ask("linearSys.reachKrylovSound", fields);
+    std::vector<Step> out;
+    for (const Reply &s : r.list("steps")) {
+        out.push_back({s.get<Zonotope>("timePoint"), s.get<Zonotope>("timeInterval")});
+    }
+    return out;
+}
+
+
 // The error bookkeeping of the adaptive algorithm -------------------------------------------------
 
 Json lin_error_bound_scalar(double x) {

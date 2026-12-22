@@ -70,6 +70,11 @@ struct VerifyKrylovSetup {
     double r_d = 0, n_d = 0;
 };
 
+/// The constants of the window W at dt (LinearSys.step_verifyKrylovSetupFloat, also the sound
+/// reach's step_krylovSetup); empty if a scale is not positive or the ball of e^{H dt} or [F] is
+/// not computed.
+std::optional<VerifyKrylovSetup> priv_verify_krylov_setup(const KrylovWindow &W, double dt);
+
 /// The bounds of one direction step by step.
 class VerifyKrylovStepper {
   public:

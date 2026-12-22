@@ -100,21 +100,20 @@ What is not formalized, and so oracle debt (the coverage rows stay below `oracle
 | op (proposed) | CORA.cpp step | what it needs |
 |---|---|---|
 | `krylov.restart` | the window length of `KrylovWindows` (`priv_krylov_windows.cpp`): the longest window whose bound at its end meets `tol` | tuning, not checked: each window it plans is `step_verifyKrylovWindowFloat` (`linearSys.verifyKrylovPass` below) |
-| `krylov.inputSolution`, `krylov.constantInput` | `priv_inputSolution_Krylov`, `priv_krylov_R_uTrans`: the subspace of the integrator system `[A u; 0 0]` (the order search above applies to it), the Taylor terms `V H^i e_1 dt^i / i!`, the interval enclosure of their remainders, the correction matrix `G(H)` (its use in the step, `C V G(H) H e^{H t} e_1`, is `linearSys.reachKrylov`'s, below) | the input solution of the printed corollaries fails (`Krylov.partial_input_solution_counterexample`, `varying_input_reach_counterexample`); its corrected form has no float definition |
 
-### The steps of `alg::Krylov` (CORA.cpp#602)
+### The steps of `alg::Krylov` (CORA.cpp#641)
 
-`linearSys.reachKrylov` serves `LinearSys.reachKrylovFloat`, the steps of `alg::Krylov`
-(`krylov.cpp`) at nearest. Its inputs are what `krylov.cpp` takes from the other Krylov files: the
-windows of each vector of `R0` (`V`, `H`, `|v|`, `F`, error, steps), the subspaces of the input
-solution `RV` (with their bounds) and `RV`, and the constant input (`C V`, `H`, `V`, `G(H)`,
-bound). The matrix exponentials are inputs too, as the lean backend has none.
-`test_lean_linear_sys_krylov_steps` records them with `priv_trace_krylov` and takes eigen's
-exponentials through `priv_krylov_set_expm`. The oracle forms the zero vectors, the lifts `|v| C V`,
-the row lengths of `C` and the error boxes, `C R0`, `C RV`, every step with the generator curvature
-scaled by `[-1, 1]`, the curvature of the constant input (#605), and the input split `B U`, `B c_U`.
-Every set agrees bit for bit, on stable, oscillating and rotating systems and twenty states whose
-windows restart.
+`linearSys.reachKrylovSound` serves `LinearSys.reachKrylovSoundFloat`, proven an enclosure at every
+sound dtype (`reachKrylovSoundFloat_outer`), and `alg::Krylov` (`krylov.cpp`, `priv_krylov_track.cpp`,
+`priv_krylov_sets.cpp`) runs every step of it at nearest. The request carries `A`, `B`, `C`, the
+initial set and the input set, CORA.cpp's tuning (the plan `[[order, steps], ...]` of every vector's
+windows: the center, the generators, the columns of `B`) and the Lyapunov weight `P`, `L`, `a` that
+`KrylovWindows` tried, recorded by `priv_trace_krylov`; the oracle forms the windows, the brackets of
+`nu C V`, the iterates of the ball of `e^{H dt}` with their carried error, the curvature, the input
+boxes and the reduced sets. `test_lean_linear_sys_krylov_steps` compares every set at the end of a
+step and over it, bit for bit: the shapes of the fixtures 12409-12412, a non-normal block whose
+weight is in use, a zero generator and random systems with inputs and outputs. `C R0`, the set before
+the first step, is not a step of the proven algorithm.
 
 ## Krylov support function verify (PR "verify/krylov-port", part of #45)
 

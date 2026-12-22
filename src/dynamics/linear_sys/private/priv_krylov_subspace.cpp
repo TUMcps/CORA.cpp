@@ -1,27 +1,37 @@
 // priv_krylov_subspace - the order of a Krylov subspace by the bound of its error
 //
-// The order k of the subspace of v grows by krylov_step until the bound of the error of the stored
-// basis (priv_krylov_float.cpp) at the final time is at most krylov_error. The bound holds for
-// every matrix, not for a nonexpansive one only, and does not overflow for large k. Arnoldi is
-// extended pass by pass instead of rerun per order (the same passes), and stops at n columns.
+// The order search of Krylov.subspaceFloat: the order k of the subspace of c grows by `step` until
+// the bound of the error of the stored basis (priv_krylov_float.cpp) at tf is at most tol. The
+// bound holds for every matrix, not for a nonexpansive one only, and does not overflow for large k.
+// Arnoldi is extended pass by pass instead of rerun per order (the same passes), and stops at n
+// columns. Also the basis of the first k passes and the products with the system's A.
 //
 // Syntax:
-//           KrylovSubspace S = priv_krylov_subspace(A, v, order, error, step, t_final, like);
+//           KrylovSearch s = priv_krylov_search(A, c, k0, step, tf, tol, fuel, q, breakdown);
+//           auto [V, H] = priv_krylov_basis(s.state, n, k);
+//           HostMatVec A = priv_state_matvec(sys);
 //
 // Inputs:
 //           A - the products with the matrix
-//           v - the start vector (host)
-//           order - the order of the first try (in), the order found (out)
-//           krylov_error - the tolerance of the bound
+//           c - the start vector (host)
+//           n - the number of states
+//           k - the order of the basis
+//           k0 - the order of the first try
 //           step - how much the order grows per try
-//           t_final - the time of the bound
-//           like - a tensor (...) with the backend, device and dtype of the result
+//           tf - the time of the bound
+//           tol - the tolerance of the bound
+//           fuel - the most tries
+//           q - the squarings of the exponential
+//           breakdown - the happy-breakdown limit
+//           sys - the system
 //
 // Outputs:
-//           S - the subspace of the order found: its basis (n, k), the Hessenberg matrix
-//               (k, k), the scale |v|, the error bound and whether it meets the tolerance
+//           s - the Arnoldi data, the last order tried, its bound and whether it meets tol
+//           V - the basis (n, k), row-major
+//           H - the Hessenberg matrix (k, k), row-major
+//           A - the products with the system's state matrix
 //
-// See also: priv_reach_krylov, priv_krylov_float
+// See also: priv_krylov_windows.cpp, priv_krylov_float.cpp
 //
 // References:
 //    [1] T. Jawecki, W. Auzinger, O. Koch. "Computable upper error bounds for Krylov
@@ -32,7 +42,7 @@
 
 // Authors:       Claude Opus 5.5, Claude Sonnet 5.5
 // Written:       09-November-2026
-// Last update:   12-November-2026
+// Last update:   21-December-2026
 // Reviewed:      ---
 
 // CORA authors: Matthias Althoff
@@ -42,10 +52,8 @@
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/dynamics/linear_sys/linear_sys.h"
-#include "cora/global/error.h"
 #include "cora/global/sparse_matrix.h"
 #include "cora/global/tensor/tensor.h"
-#include "cora/global/tensor/tolerance.h"
 #include "dynamics/linear_sys/private/priv_krylov.h"
 
 #include <algorithm>
@@ -53,7 +61,6 @@
 #include <cstdint>
 #include <memory>
 #include <optional>
-#include <string>
 #include <utility>
 #include <vector>
 
@@ -105,29 +112,6 @@ KrylovSearch priv_krylov_search(const HostMatVec &A, const std::vector<double> &
     return out;
 }
 
-KrylovSubspace priv_krylov_subspace(const HostMatVec &A, const std::vector<double> &v,
-                                    int64_t &order, double krylov_error, int krylov_step,
-                                    double t_final, const Tensor &like) {
-    // 1. the order of the first try, then krylov_step more until the bound meets the tolerance
-    const KrylovSearch found =
-        priv_krylov_search(A, v, std::max<int64_t>(order, 1), krylov_step, t_final, krylov_error,
-                           A.n, kKrylovSquarings, machine_eps());
-    // 2. the iteration, the order found and the number of states
-    const ArnoldiFloat &s = found.state;
-    const int64_t k = found.order, n = A.n;
-    // 3. the order found is returned
-    order = k;
-    // 4. V (n, k) and H (k, k) from the first k vectors and columns
-    const auto [V, H] = priv_krylov_basis(s, n, k);
-    // 5. the tensors like `like`, with the scale, the order and the bound
-    return {Tensor::like(like, V, {n, k}),
-            Tensor::like(like, H, {k, k}),
-            s.nu,
-            k,
-            found.ok,
-            found.bound};
-}
-
 std::pair<std::vector<double>, std::vector<double>> priv_krylov_basis(const ArnoldiFloat &s,
                                                                       int64_t n, int64_t k) {
     // 1. V (n, k) and H (k, k), zero where the iteration has no entry
@@ -145,18 +129,6 @@ std::pair<std::vector<double>, std::vector<double>> priv_krylov_basis(const Arno
     return {std::move(V), std::move(H)};
 }
 
-void priv_krylov_require_ok(const KrylovSubspace &S, double krylov_error) {
-    // 1. a subspace within the tolerance is fine
-    if (S.ok) {
-        return;
-    }
-    // 2. any other is refused, with its order and bound
-    CORA_FAIL(Error::not_converged,
-              std::string("the Krylov subspace of order ") + std::to_string(S.order) +
-                  " has the error bound " + std::to_string(S.bound) + ", above krylov_error " +
-                  std::to_string(krylov_error) + " (e^{t mu} of its growth rate mu is large)");
-}
-
 HostMatVec priv_state_matvec(const LinearSys &sys) {
     // 1. the number of states
     const int64_t n = sys.dim();
@@ -170,9 +142,9 @@ HostMatVec priv_state_matvec(const LinearSys &sys) {
     return {n, dense, std::nullopt};
 }
 
-HostMatVec priv_integrator_matvec(const HostMatVec &A, const std::vector<double> &u) {
-    // 1. the products with [A u; 0 0]: A with the column u appended, and a zero row
-    return {A.n + 1, std::make_shared<SparseMatrix>(A.M->augment_column(u)), std::nullopt};
+Tensor priv_krylov_expm(const Tensor &M) {
+    // 1. the backend's exponential
+    return M.expm();
 }
 
 } // namespace cora::dynamics

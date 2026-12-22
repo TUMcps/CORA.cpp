@@ -222,7 +222,8 @@
     "src/nn/neural_network/private/priv_verify_options.cpp",
     "include/cora/dynamics/algorithms.h",
     "include/cora/dynamics/dynamics/algorithms/algorithm.h",
-    "include/cora/dynamics/dynamics/algorithms/steps.h"
+    "include/cora/dynamics/dynamics/algorithms/steps.h",
+    "src/dynamics/dynamics/algorithms/common_options.cpp"
    ]
   },
   {
@@ -248,6 +249,21 @@
    "reason": "numbers, shapes and matrices as text, for the display of sets",
    "paths": [
     "src/global/format.h"
+   ]
+  },
+  {
+   "kind": "output",
+   "reason": "JSON, the progress line, the terminal and the verbose output, and the tables of the choices by name: no CORA counterpart, no algorithm",
+   "paths": [
+    "include/cora/global/json.h",
+    "src/global/json/*",
+    "include/cora/global/progress.h",
+    "src/global/progress.cpp",
+    "src/global/terminal.cpp",
+    "src/global/verbose.cpp",
+    "include/cora/global/registry.h",
+    "src/global/registry.cpp",
+    "src/global/operators.cpp"
    ]
   },
   {

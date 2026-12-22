@@ -527,6 +527,16 @@
     "OutputEq.outputSetNoise_outer"
    ]
   },
+  "linearSys.reachKrylovSound": {
+   "status": "proven",
+   "reason": "evaluates `LinearSys.reachKrylovSoundFloat` only (the handler's dispatch also names `reachFloat`, which this op does not run); `reachKrylovSoundFloat_outer` proves it an enclosure at every sound dtype",
+   "lean": [
+    "LinearSys.reachKrylovSoundFloat"
+   ],
+   "theorems": [
+    "LinearSys.reachKrylovSoundFloat_outer"
+   ]
+  },
   "location.guardIntersect_conZonotope": {
    "status": "proven",
    "reason": "the handler runs `Location.guardIntersectPolytopeFloat`, `Location.guardIntersectPolytopeHFloat`; `Location.guardIntersectPolytopeFloat_outer`, `Location.guardIntersectPolytopeHFloat_outer` state what a sound result is",

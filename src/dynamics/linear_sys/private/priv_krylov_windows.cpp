@@ -11,6 +11,7 @@
 //
 // Syntax:
 //           KrylovWindows traj(A, v, dt, steps, tol, krylov_step, 15, like);
+//           KrylovWindows traj(A, v, dt, steps, tol, krylov_step, 15, like, max_order);
 //           bool finished = traj.done();
 //           KrylovWindow w = traj.next();
 //           bool weighted = traj.weighted();
@@ -25,6 +26,7 @@
 //           krylov_step - how much the order grows per try
 //           first_order - the order of the first try
 //           like - a tensor (...) with the backend, device and dtype of V and H
+//           max_order - the largest order of a window; optional, default kKrylovMaxOrder
 //
 // Outputs:
 //           finished - whether the windows cover the horizon
@@ -44,7 +46,7 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       12-November-2026
-// Last update:   19-November-2026
+// Last update:   21-December-2026
 // Reviewed:      ---
 
 // CORA.cpp only: the restart windows, where CORA runs one subspace to the final time.
@@ -100,8 +102,9 @@ struct Choice {
 /// The orders tried in turn, each with its valid steps: the order grows until the window ends the
 /// horizon, the cap is reached or it stops growing.
 std::vector<Choice> aux_tries(ArnoldiFloat &state, const HostMatVec &A, double dt,
-                              int64_t remaining, double tol, int64_t first_order, int step) {
-    const int64_t cap = std::min(kKrylovMaxOrder, A.n);
+                              int64_t remaining, double tol, int64_t first_order, int step,
+                              int64_t max_order) {
+    const int64_t cap = std::min(max_order, A.n);
     std::vector<Choice> tried;
     int64_t k = std::min<int64_t>(std::max<int64_t>(first_order, 1), cap);
     for (;; k = std::min<int64_t>(k + step, cap)) {
@@ -133,8 +136,9 @@ Choice aux_pick(const std::vector<Choice> &tried) {
 
 /// The order and the steps of the next window; refused if not even one step meets the tolerance.
 Choice aux_order(ArnoldiFloat &state, const HostMatVec &A, double dt, int64_t remaining, double tol,
-                 int64_t first_order, int step) {
-    const Choice chosen = aux_pick(aux_tries(state, A, dt, remaining, tol, first_order, step));
+                 int64_t first_order, int step, int64_t max_order) {
+    const Choice chosen =
+        aux_pick(aux_tries(state, A, dt, remaining, tol, first_order, step, max_order));
     if (chosen.m < 1) {
         CORA_FAIL(Error::not_converged,
                   "not even one step of " + std::to_string(dt) +
@@ -254,10 +258,11 @@ double aux_carried_error(std::optional<RestartedBound> &weighted, std::vector<Kr
 // The windows -------------------------------------------------------------------------------------
 
 KrylovWindows::KrylovWindows(HostMatVec A, std::vector<double> v, double time_step, int64_t steps,
-                             double tol, int krylov_step, int64_t first_order, const Tensor &like)
+                             double tol, int krylov_step, int64_t first_order, const Tensor &like,
+                             int64_t max_order)
     : A_(std::move(A)), start_(std::move(v)), dt_(time_step), tol_(tol),
       mu_A_(std::max(0.0, A_.quad_bound())), steps_(steps), first_order_(first_order),
-      step_(krylov_step), like_(like) {
+      step_(krylov_step), max_order_(max_order), like_(like) {
     // 1. the weight, if the Gershgorin carry would grow by more than e over the horizon
     if (mu_A_ * time_step * double(steps) > 1.0) {
         // 1.a the certificate of the weight that A holds
@@ -278,7 +283,8 @@ KrylovWindow KrylovWindows::next() {
     // 1. Arnoldi starts at v(1) = start / |start|
     ArnoldiFloat state = priv_arnoldi_start(start_);
     // 2. the order and the steps of the window, the order growing until it ends the horizon
-    const Choice chosen = aux_order(state, A_, dt_, steps_ - done_, tol_, first_order_, step_);
+    const Choice chosen =
+        aux_order(state, A_, dt_, steps_ - done_, tol_, first_order_, step_, max_order_);
     // 3. the window: the subspace of the first k vectors and columns
     KrylovWindow window = aux_window(state, like_, A_.n, chosen);
     // 4. the length m dt with its range checks, the local error and the Gershgorin carry
