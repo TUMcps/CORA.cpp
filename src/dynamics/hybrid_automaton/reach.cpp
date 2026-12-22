@@ -3,8 +3,9 @@
 // A queue holds the sets that enter a location (first the initial set): each is analysed in its
 // location until its sets leave the invariant or reach t_final (the last step may be shorter), its
 // jumps join the end of the queue with their uncertain times, and its sets are one branch. The
-// analysis stops when the queue is empty or a specification is violated. An instant transition (a
-// guard that is all of R^n) fires at once.
+// analysis stops when the queue is empty or a specification is violated; a specification with a
+// time window is checked on the sets whose times meet it, and one whose window lies outside the
+// horizon is not verified. An instant transition (a guard that is all of R^n) fires at once.
 //
 // Raises Error::wrong_value for not exactly one initial set, another dimension than n, a flow
 // alg::Polynomialization without a polynomial initial set, a wrong start_location, horizon, option

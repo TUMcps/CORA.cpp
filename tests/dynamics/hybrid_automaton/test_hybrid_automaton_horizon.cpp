@@ -1,9 +1,10 @@
-// test_hybrid_automaton_horizon - HybridAutomaton::reach covers the horizon
+// test_hybrid_automaton_horizon - HybridAutomaton::reach covers the horizon and reads the windows
 //
 // A clock x1' = 1 from 0, so x1 = t. The step size does not divide the horizon, or a jump enters
 // the next location between two steps: the last step is shorter and ends at t_final, for every flow
 // (closed form, float steps, parametric, nonlinear on zonotopes and polynomial zonotopes, one's
-// own), so that a violation at the end is found.
+// own), so that a violation at the end is found. A specification holds outside its time window and
+// is checked inside it.
 //
 // Property: exact states of random runs through a jump lie in the sets of their times, for random
 // step sizes
@@ -264,6 +265,49 @@ void a_parallel_automaton() {
           "parallel: a violation in the rest of the horizon is found");
 }
 
+
+// The time windows --------------------------------------------------------------------------------
+
+/// The unsafe set x1 >= 0.5 is reached at t = 0.49: a window before it holds, one after it does
+/// not; an instant at a step is checked on the time-point set there, inside a step on the step.
+void specifications_hold_outside_their_window(Clock kind, const std::string &name) {
+    const HybridAutomaton HA = aux_clock(kind);
+    const HybridReachProblem p = aux_problem(kind, 1.0);
+    const alg::HybridStandard a = aux_alg(kind, {0.25});
+    const auto verified = [&](double b, double t0, double t1) {
+        return HA.reach(p, a, {{aux_beyond(b).with_time(t0, t1)}}).verified;
+    };
+    check(verified(0.6, 0.0, 0.4), name + ": a window before the violation");
+    check(!verified(0.6, 0.0, 0.7) && !verified(0.6, 0.9, 1.0) && !verified(0.95, 1.0, 1.0),
+          name + ": a window that meets the violation");
+    check(verified(0.6, 0.5, 0.5) && !verified(0.6, 0.55, 0.55) && !verified(0.4, 0.5, 0.5),
+          name + ": the window of one instant");
+    // the behavior after the horizon is not known
+    check(!verified(5.0, 2.0, 3.0) && verified(5.0, 0.5, 3.0),
+          name + ": a window outside the horizon is not verified");
+}
+
+/// After a jump at an uncertain time the sets hold over widened times: the window of one instant is
+/// checked on the steps, not on a time-point set that not all runs share.
+void a_window_after_an_uncertain_jump() {
+    const Location first =
+        aux_location(Clock::closed_form, aux_half({1.0, 0.0}, 0.5),
+                     {Transition(aux_plane(0.5), LinearReset(Tensor::eye(2)), 1)});
+    const HybridAutomaton HA(
+        "two", {first, aux_location(Clock::closed_form, aux_half({1.0, 0.0}, 1e9), {})});
+    // from x1 in [-0.2, 0.2] the guard is met at t in [0.3, 0.7]; at t = 1 x1 is up to 1.2
+    HybridReachProblem p;
+    p.initial_set = Zonotope(vec({0.0, 1.0}), Tensor({{0.2, 0.0}, {0.0, 0.1}}));
+    p.t_final = 1.5;
+    const alg::HybridStandard a = aux_alg(Clock::closed_form, {0.1});
+    for (const double t : {0.8, 0.9, 1.0, 1.1}) {
+        const HybridReachSet R = HA.reach(p, a, {{aux_beyond(t + 0.19).with_time(t, t), {1}}});
+        check(!R.verified, "an uncertain jump: the latest state at t = " + std::to_string(t));
+    }
+    check(HA.reach(p, a, {{aux_beyond(1.0).with_time(0.0, 0.3), {1}}}).verified,
+          "an uncertain jump: a window before the violation");
+}
+
 } // namespace
 
 
@@ -273,10 +317,12 @@ int main() {
     for (const auto &[kind, name] : kClocks) {
         the_last_step_ends_at_the_horizon(kind, name);
         a_branch_after_a_jump_reaches_the_horizon(kind, name);
+        specifications_hold_outside_their_window(kind, name);
     }
     random_runs_are_covered();
     a_jump_at_the_horizon_is_checked();
     a_parallel_automaton();
+    a_window_after_an_uncertain_jump();
     return test::finish("hybrid automaton horizon");
 }
 
