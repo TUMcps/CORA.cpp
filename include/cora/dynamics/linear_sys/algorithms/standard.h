@@ -1,11 +1,17 @@
 // standard - the "standard" algorithm of LinearSys::reach, step by step
 //
-// Each step maps the set of the step before by e^{A dt} and adds the input solution; the curvature
-// of the solution inside the step and the Taylor remainder go into an enlargement, so that the sets
-// enclose the states over the whole step [1]. With an input set the sets are reduced to
-// zonotope_order after each step. Choose it first: it is the default and works for any linear
-// system of moderate dimension; the wrapping effect accumulates over many steps, FromStart avoids
-// that.
+// Each step carries the initial set by e^{A dt}; the set over the step is made from the sets at its
+// ends, enlarged by the curvature of the solution inside the step and the remainder of the series
+// of e^{A dt}, so that it encloses the states over the whole step [1]. Choose it first: it is the
+// default and works for any linear system of moderate dimension.
+//
+// For one system and one zonotope in double precision on the CPU the sets include every rounding
+// error, in a box (the last n generators), and nothing wraps. The box stays small if every
+// eigenvalue of A is stable; with a clock, an integrator or an undamped oscillation it may grow
+// exponentially: over a long horizon choose FromStart. Otherwise (a batch, a PolyZonotope, a hybrid
+// location, a gradient, single precision, a GPU) each step maps the set before it, without the
+// rounding errors, and the wrapping effect accumulates. Error::reach_set_explosion refuses a step
+// that is too large, and a set that is not finite (also where a state decays to a subnormal).
 //
 // Syntax:
 //           sys.reach(problem, alg::Standard{.time_step = 0.01, .taylor_terms = 4});
@@ -13,12 +19,13 @@
 //
 // Options:
 //           time_step - the step size, required; positive and finite; default: 0
-//           taylor_terms - the order of the Taylor series of the curvature enlargement; >= 1;
+//           taylor_terms - the order of the Taylor series of the curvature enlargement, where the
+//             rounding errors are not included (else the series is as long as it needs); >= 1;
 //             default: 10
-//           zonotope_order - with an input set, the order the sets are reduced to per step; >= 1;
-//             default: 50
+//           zonotope_order - with an input set, the order that the input's solution (without the
+//             rounding errors: every set) is reduced to per step; >= 1; default: 50
 //           linear_step - coralean: the steps of the verified float implementation (one system,
-//             one initial set); else those of e^{A dt}; default: closed_form
+//             one initial set); else those described above; default: closed_form
 //
 // See also: linear_sys.h, wrapping_free.h, from_start.h
 //
@@ -28,7 +35,7 @@
 
 // Authors:       Claude Opus 5.5, Claude Sonnet 5.5
 // Written:       02-November-2026
-// Last update:   14-December-2026
+// Last update:   22-December-2026
 // Reviewed:      ---
 
 // CORA authors: Mark Wetzlinger, Matthias Althoff
@@ -63,8 +70,8 @@ using StandardOperations =
 /// The linear algorithm "standard": the sets of every step are enclosed and propagated.
 struct Standard {
     double time_step = 0;    ///< the step size, required
-    int taylor_terms = 10;   ///< the order of the Taylor series of the curvature enlargement
-    int zonotope_order = 50; ///< with an input set, the order the sets are reduced to per step
+    int taylor_terms = 10;   ///< the order of the Taylor series, where rounding is not included
+    int zonotope_order = 50; ///< with an input set, the order its solution is reduced to per step
     LinearStep linear_step = LinearStep::closed_form; ///< coralean: the verified float steps
 
     /// The name of the algorithm, "standard".

@@ -46,8 +46,10 @@
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "dynamics/linear_sys/private/priv_verify_zonotope_step.h"
+#include "cora/dynamics/linear_sys/linear_sys.h"
 #include "cora/global/sparse_matrix.h"
 #include "cora/global/threads.h"
+#include "cora/sets/zonotope/zonotope.h"
 #include "dynamics/linear_sys/private/priv_krylov.h"
 #include "dynamics/linear_sys/private/priv_krylov_rounding.h"
 #include "dynamics/linear_sys/private/priv_verify_correction.h"
@@ -223,13 +225,14 @@ void aux_weight(const LyapunovCertificate &c, const Vec &s, double dt, const Loc
 // The reduction -----------------------------------------------------------------------------------
 
 /// LinearSys.verifyBoxOutFloat: the flagged generators stay, the others join the box b.
-Vecs aux_box_out(const Vecs &L, const std::vector<char> &keep, Vec &b) {
+Vecs aux_box_out(Vecs L, const std::vector<char> &keep, Vec &b) {
     const std::size_t n = b.size();
     Vec out(n, 0.0);
     Vecs stay;
+    stay.reserve(L.size());
     for (std::size_t g = 0; g < L.size(); ++g) {
         if (keep[g]) {
-            stay.push_back(L[g]);
+            stay.push_back(std::move(L[g]));
             continue;
         }
         for (std::size_t i = 0; i < n; ++i) {
@@ -295,6 +298,7 @@ VerifyZono aux_of_boxes(const Vec &cen_lo, const Vec &cen_hi, const Vecs &cols_l
         Z.G.push_back(std::move(mid));
     }
     // the generators P stay, the half-widths join the box
+    Z.G.reserve(Z.G.size() + P.size());
     for (const Vec &g : P) {
         Z.G.push_back(g);
     }
@@ -348,13 +352,18 @@ void aux_append_generators(Vecs &P, const Vecs &added, Vec &b) {
     }
 }
 
-/// The generators in increasing order of the metric (stable).
-std::vector<std::size_t> aux_metric_order(const Vecs &P) {
-    std::vector<double> gir(P.size());
+/// The metric of every generator.
+Vec aux_metrics(const Vecs &P) {
+    Vec gir(P.size());
     for (std::size_t g = 0; g < P.size(); ++g) {
         gir[g] = aux_girard(P[g]);
     }
-    std::vector<std::size_t> order(P.size());
+    return gir;
+}
+
+/// The generators in increasing order of the metric (stable).
+std::vector<std::size_t> aux_metric_order(const Vec &gir) {
+    std::vector<std::size_t> order(gir.size());
     std::iota(order.begin(), order.end(), 0);
     std::stable_sort(order.begin(), order.end(),
                      [&](std::size_t i, std::size_t j) { return gir[i] < gir[j]; });
@@ -380,6 +389,16 @@ std::size_t aux_reducible_prefix(const Vecs &P, const std::vector<std::size_t> &
         ++count;
     }
     return count;
+}
+
+/// Whether the prefix of the order is not empty, without the sort: its first generator is the first
+/// one of least metric. True where a metric is NaN, whose place in the order only the sort tells.
+bool aux_some_reducible(const Vecs &P, const Vec &gir, std::size_t n, double budget) {
+    if (std::any_of(gir.begin(), gir.end(), [](double x) { return std::isnan(x); })) {
+        return true;
+    }
+    const auto first = std::size_t(std::min_element(gir.begin(), gir.end()) - gir.begin());
+    return !P.empty() && aux_reducible_prefix(P, {first}, n, budget) > 0;
 }
 
 /// The flags of the generators that stay: all but the first `count` of the order.
@@ -620,6 +639,37 @@ bool aux_weighted_carry(const std::optional<LyapunovCertificate> &cert, const Ve
     return true;
 }
 
+
+// The setup ---------------------------------------------------------------------------------------
+
+/// Tuning: the growth e^x of the scaled errors over the horizon above which a weight is tried.
+constexpr double kWeightGrowth = 20.0;
+
+/// The identity (n, n), row-major.
+Vec aux_identity(int64_t n) {
+    Vec I(std::size_t(n * n), 0.0);
+    for (int64_t i = 0; i < n; ++i) {
+        I[std::size_t(i * n + i)] = 1.0;
+    }
+    return I;
+}
+
+/// The initial set and the input set in the fields of S: G0 (n, m), B (n, k), GU (k, p).
+void aux_set_sets(VerifyZonoSystem &S, const LinearSys &sys, const sets::Zonotope &R0,
+                  const sets::Zonotope &U) {
+    S.x0 = R0.center().data();
+    S.m = R0.nr_generators();
+    S.G0 = R0.generators().matrix_transpose().data();
+    // the input with B
+    if (sys.B()) {
+        S.k = sys.B()->shape()[1];
+        S.B = sys.B()->data();
+        S.uc = U.center().data();
+        S.p = U.nr_generators();
+        S.GU = U.generators().matrix_transpose().data();
+    }
+}
+
 } // namespace
 
 
@@ -630,16 +680,67 @@ bool aux_weighted_carry(const std::optional<LyapunovCertificate> &cert, const Ve
 Vecs priv_verify_girard_reduce(Vecs P, const Vecs &added, Vec &b, double budget) {
     // 1. the axis-aligned new generators into the box, the others appended
     aux_append_generators(P, added, b);
-    // 2. the generators in increasing order of the metric (stable)
-    const std::vector<std::size_t> order = aux_metric_order(P);
+    // 2. the generators in increasing order of the metric (stable), if any can leave
+    const Vec gir = aux_metrics(P);
+    const std::vector<std::size_t> order = aux_some_reducible(P, gir, b.size(), budget)
+                                               ? aux_metric_order(gir)
+                                               : std::vector<std::size_t>();
     // 3. the longest prefix with 4 ||sum of hats||_2^2 <= budget^2 joins the box
     const std::size_t count = aux_reducible_prefix(P, order, b.size(), budget);
     // 4. the others stay as generators
-    return aux_box_out(P, aux_stay(P.size(), order, count), b);
+    const std::vector<char> stay = aux_stay(P.size(), order, count);
+    return aux_box_out(std::move(P), stay, b);
+}
+
+Vecs priv_verify_order_reduce(Vecs P, Vec &b, int64_t count) {
+    // 1. all but the last `count` of the increasing order of the metric (stable) leave
+    const auto out = std::size_t(std::max(int64_t(P.size()) - count, int64_t(0)));
+    const std::vector<char> stay = aux_stay(
+        P.size(), out > 0 ? aux_metric_order(aux_metrics(P)) : std::vector<std::size_t>(), out);
+    // 2. they join the box, which is summed also when none leaves
+    return aux_box_out(std::move(P), stay, b);
 }
 
 
 // The setup ---------------------------------------------------------------------------------------
+
+VerifyZonoSystem priv_verify_zono_system(const LinearSys &sys, const sets::Zonotope &R0,
+                                         const sets::Zonotope &U) {
+    // 1. the system matrix and the sets
+    VerifyZonoSystem S;
+    S.A = sys.A();
+    S.n = S.A.shape()[0];
+    // 2. the initial set and the input set
+    aux_set_sets(S, sys, R0, U);
+    // 3. C, the identity without one
+    S.q = sys.C() ? sys.C()->shape()[0] : S.n;
+    S.C = sys.C() ? sys.C()->data() : aux_identity(S.n);
+    return S;
+}
+
+void priv_verify_attach_weight(VerifyZonotopeStepper &stepper, double t_final) {
+    // 1. the balanced log norm times the horizon bounds the growth: small, and no weight is needed
+    const VerifyZonoSystem &S = stepper.system();
+    const double growth = priv_verify_log_norm_up(S.A.data(), stepper.scales(), S.n) * t_final;
+    // 2. no weight is tried below the limit
+    if (!(growth > kWeightGrowth)) {
+        return;
+    }
+    // 3. the matrix of the certificate check
+    const SparseMatrix A = SparseMatrix::from_dense(S.A);
+    // 4. the methods that solve for a weight, the fastest first
+    for (const LyapunovMethod method :
+         {LyapunovMethod::sign_single, LyapunovMethod::sign, LyapunovMethod::schur}) {
+        // a. the weight, none if the certificate check refuses it
+        LyapunovWeight w = priv_lyapunov_solve(A, method);
+        if (w.P.empty() || !priv_lyapunov_certificate(A, w.P, w.L, w.a).ok) {
+            continue;
+        }
+        // b. the first accepted one is kept
+        stepper.set_weight(std::move(w.P), std::move(w.L), w.a);
+        return;
+    }
+}
 
 VerifyZonotopeStepper::VerifyZonotopeStepper(VerifyZonoSystem sys)
     : sys_(std::move(sys)), powers_(sys_.A.data(), sys_.n) {
@@ -709,13 +810,9 @@ VerifyZonoState VerifyZonotopeStepper::initial_state() const {
     VerifyZonoState st;
     st.c = sys_.x0;
     st.G = sys_.G0;
-    // 2. Phi = I: zeros
-    st.Phi.assign(std::size_t(sys_.n * sys_.n), 0.0);
-    // 3. and a unit diagonal
-    for (int64_t i = 0; i < sys_.n; ++i) {
-        st.Phi[std::size_t(i * sys_.n + i)] = 1.0;
-    }
-    // 4. no input yet
+    // 2. Phi = I
+    st.Phi = aux_identity(sys_.n);
+    // 3. no input yet
     st.b.assign(sys_.n, 0.0);
     return st;
 }
@@ -723,6 +820,14 @@ VerifyZonoState VerifyZonotopeStepper::initial_state() const {
 std::optional<VerifyZonoStepResult>
 VerifyZonotopeStepper::advance(const VerifyZonoStepCache &L, double budget,
                                const VerifyZonoState &st) const {
+    // 1. the step with a copy of the input's generators
+    return advance(L, budget, st, st.P);
+}
+
+std::optional<VerifyZonoStepResult> VerifyZonotopeStepper::advance(const VerifyZonoStepCache &L,
+                                                                   double budget,
+                                                                   const VerifyZonoState &st,
+                                                                   Vecs P) const {
     // 1. the input over the step: its orders carried by Phi, the remainder
     InputOrders orders = aux_input_orders(st, *L.input, sys_.n, sys_.p);
     StepBox boxes = aux_step_box(st, *L.input, L.vs, orders, sys_.n);
@@ -730,7 +835,7 @@ VerifyZonotopeStepper::advance(const VerifyZonoStepCache &L, double budget,
     auto [next, local] =
         aux_carry(s_, L.D, L.ball->r, L.input->w_lo, L.input->w_hi, st, sys_.n, sys_.m);
     // 3. the input's generators reduced within the budget, its box and error
-    next.P = priv_verify_girard_reduce(st.P, orders.added, boxes.box, budget);
+    next.P = priv_verify_girard_reduce(std::move(P), orders.added, boxes.box, budget);
     next.b = std::move(boxes.box);
     next.rho = st.rho + st.phi * aux_scaled_vec(s_, boxes.beta_u);
     // 4. the weight's carry, none if the step leaves its range
@@ -743,14 +848,26 @@ VerifyZonotopeStepper::advance(const VerifyZonoStepCache &L, double budget,
                                 std::move(stop)};
 }
 
+VerifyZono VerifyZonotopeStepper::interval_set(const VerifyZonoStepCache &L,
+                                               const VerifyZonoState &st,
+                                               const VerifyZonoStepResult &r) const {
+    // 1. the linear combination, the curvatures and the errors from the states at both ends
+    return aux_interval(s_, *L.F, L.gu_lo, L.gu_hi, st, r.state, sys_.n, sys_.m);
+}
+
+VerifyZono VerifyZonotopeStepper::output(const VerifyZono &Z) const {
+    // 1. the image, the box as the generators C e_i r_i
+    return aux_map(sys_.C, Z, sys_.q, sys_.n);
+}
+
 VerifyZonoSets VerifyZonotopeStepper::output_sets(const VerifyZonoStepCache &L,
                                                   const VerifyZonoState &st,
                                                   const VerifyZonoStepResult &r) const {
     // 1. the set over the step in the state space
-    VerifyZono Z = aux_interval(s_, *L.F, L.gu_lo, L.gu_hi, st, r.state, sys_.n, sys_.m);
+    VerifyZono Z = interval_set(L, st, r);
     // 2. its image in the outputs, and that of the set at the end
-    VerifyZono Y = aux_map(sys_.C, Z, sys_.q, sys_.n);
-    return {std::move(Z), std::move(Y), aux_map(sys_.C, r.stop, sys_.q, sys_.n)};
+    VerifyZono Y = output(Z);
+    return {std::move(Z), std::move(Y), output(r.stop)};
 }
 
 } // namespace cora::dynamics

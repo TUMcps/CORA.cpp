@@ -188,8 +188,8 @@ struct AdaptiveSoundRequest {
     int64_t max_trials = 0;
 };
 
-/// An output set of reach_adaptive_sound: the zonotope <c, G> plus the box of radius r.
-struct AdaptiveSoundSet {
+/// An output set of the sound reaches: the zonotope <c, G> plus the box of radius r.
+struct SoundOutputSet {
     /// The center c of the zonotope.
     Tensor c;
     /// The radius r of the box.
@@ -213,7 +213,25 @@ struct AdaptiveSoundStep {
     /// The error of the set at its end.
     double error_end = 0;
     /// The sets over the step and at its end; none where the step is skipped.
-    std::optional<std::pair<AdaptiveSoundSet, AdaptiveSoundSet>> sets;
+    std::optional<std::pair<SoundOutputSet, SoundOutputSet>> sets;
+};
+
+/// What reach_standard_sound is asked for.
+struct StandardSoundRequest {
+    /// The step size.
+    double time_step = 0;
+    /// The number of steps.
+    int64_t steps = 0;
+    /// The order of the varying input's solution.
+    int64_t zonotope_order = 0;
+};
+
+/// A step of reach_standard_sound: the output sets over it and at its end.
+struct StandardSoundStep {
+    /// The set over the step.
+    SoundOutputSet time_interval;
+    /// The set at its end.
+    SoundOutputSet time_point;
 };
 
 /// A witness of verify_zonotope_run: the specification, the time, the coefficients b (m, 1) of the
@@ -374,6 +392,13 @@ class LinearSys {
     std::optional<std::vector<AdaptiveSoundStep>>
     reach_adaptive_sound(const cora::Tensor &x0, const cora::Tensor &G0, const cora::Tensor &uc,
                          const cora::Tensor &GU, const AdaptiveSoundRequest &request,
+                         const std::optional<VerifyWeight> &weight = std::nullopt) const;
+
+    /// CORALean's LinearSys.reachStandardSoundFloat of the same system, set, input and weight: the
+    /// steps in order; none if the step size is not positive or a step has no enclosure.
+    std::optional<std::vector<StandardSoundStep>>
+    reach_standard_sound(const cora::Tensor &x0, const cora::Tensor &G0, const cora::Tensor &uc,
+                         const cora::Tensor &GU, const StandardSoundRequest &request,
                          const std::optional<VerifyWeight> &weight = std::nullopt) const;
 
     /// CORALean's LinearSys.verifyZonotopeRunFloat on the passes' grids and the witnesses: true

@@ -149,6 +149,18 @@ bool Tensor::allows_threads() const { return priv_backend_threads(impl_->backend
 bool Tensor::products_as_eigen() const { return impl_->backend == backend_id::eigen; }
 
 
+// ===================================  holds_host_doubles  =================================== //
+// Authors:       ---
+// Written:       22-December-2026
+// Last update:   ---
+// Reviewed:      ---
+
+/// Whether the entries are doubles in the memory of the CPU, read unchanged by a host algorithm.
+bool Tensor::holds_host_doubles() const {
+    return impl_->dtype == DType::float64 && device() == "cpu";
+}
+
+
 // ===========================================  to  =========================================== //
 // Authors:       Claude Sonnet 5.5
 // Written:       01-October-2026

@@ -90,9 +90,8 @@ std::vector<sets::Zonotope> priv_inner_time_points(const sets::Zonotope &X0, con
                                                    int64_t steps, const std::string &technique,
                                                    double order);
 
-/// The steps of "standard" with inputs one at a time, for callers that stop early (a location
-/// of a hybrid automaton stops once its sets leave the invariant); alg::Standard::start is the
-/// same algorithm, and replaces this class once the locations use it.
+/// The steps of "standard" with inputs one at a time, without the rounding errors, for callers that
+/// stop early (a location of a hybrid automaton stops once its sets leave the invariant).
 class StandardSteps {
   public:
     StandardSteps(const sets::Zonotope &X0, const Tensor &e_adt, const sets::Interval &F,

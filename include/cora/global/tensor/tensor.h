@@ -757,6 +757,9 @@ class Tensor {
     /// Whether matmul sums as Eigen's dense kernels do (the Eigen backend), so that a host loop
     /// can reproduce a product bit for bit.
     bool products_as_eigen() const;
+    /// Whether the entries are doubles in the memory of the CPU, so that a host algorithm in double
+    /// precision reads them unchanged.
+    bool holds_host_doubles() const;
 
     /// The entries as host values, row-major.
     std::vector<double> data() const { return impl_->data(); }

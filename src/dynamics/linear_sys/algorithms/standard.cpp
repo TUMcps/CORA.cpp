@@ -1,6 +1,8 @@
 // standard - the steps of the algorithm "standard" of LinearSys::reach
 //
-// Every step propagates the time-point set X_k and encloses it again:
+// For one system and one zonotope in double precision on the CPU the steps are sound with their
+// rounding and map no enclosure again (priv_reach_standard_sound). For the others every step
+// propagates the time-point set X_k and encloses it again:
 //    X_{k+1} = e^{A dt} X_k;   H = linear_combination(X_k, X_{k+1});   C = F X_k;   R_k = H + C
 //
 // With inputs the affine solution Hti of the first step is propagated and
@@ -34,7 +36,7 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       08-December-2026
-// Last update:   14-December-2026
+// Last update:   22-December-2026
 // Reviewed:      ---
 
 // CORA authors: Matthias Althoff, Mark Wetzlinger
@@ -54,6 +56,7 @@
 #include "cora/sets/zonotope/zonotope.h"
 #include "dynamics/linear_sys/private/priv.h"
 #include "dynamics/linear_sys/private/priv_float_step.h"
+#include "dynamics/linear_sys/private/priv_reach_standard_sound.h"
 #include "dynamics/linear_sys/private/priv_standard_stepper.h"
 
 #include <memory>
@@ -126,6 +129,45 @@ class FloatSteps {
     int k_ = 0;
 };
 
+
+// The steps with sound rounding -------------------------------------------------------------------
+
+/// The steps of one system from one zonotope, sound with their rounding.
+class SoundSteps {
+  public:
+    SoundSteps(const LinearSys &sys, const ReachProblem<> &problem, const Standard &options)
+        : run_(sys, *problem.initial_set, problem.input_set, options.time_step, problem.t_final,
+               options.zonotope_order),
+          steps_(priv_num_steps(problem.t_final, options.time_step)), dt_(options.time_step),
+          start_(*problem.initial_set) {}
+
+    /// The initial set.
+    Zonotope initial() const { return start_; }
+
+    /// The step size.
+    double time_step() const { return dt_; }
+
+    /// The number of steps.
+    int step_count() const { return steps_; }
+
+    /// The next step, none after the last.
+    std::optional<Step<>> next() {
+        if (k_ >= steps_) {
+            return std::nullopt;
+        }
+        ++k_;
+        Zonotope interval = run_.next();
+        return std::optional<Step<>>(std::in_place, run_.time_point(), std::move(interval), dt_);
+    }
+
+  private:
+    StandardSoundSteps run_;
+    int steps_;
+    double dt_;
+    Zonotope start_;
+    int k_ = 0;
+};
+
 } // namespace
 
 
@@ -136,7 +178,11 @@ Steps<> Standard::start(const LinearSys &sys, const ReachProblem<> &problem) con
     if (linear_step == LinearStep::coralean) {
         return Steps<>(FloatSteps(sys, problem, *this));
     }
-    // 2. the matrices of the step and the input solution, once for every step
+    // 2. the steps with sound rounding, for one system and one set of each kind on the host
+    if (priv_standard_sound_serves(sys, *problem.initial_set, problem.input_set)) {
+        return Steps<>(SoundSteps(sys, problem, *this));
+    }
+    // 3. the matrices of the step and the input solution, once for every step
     return Steps<>(StandardStepper<Zonotope>(sys, problem, *this));
 }
 

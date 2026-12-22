@@ -4,7 +4,7 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       02-November-2026
-// Last update:   12-December-2026
+// Last update:   22-December-2026
 // Reviewed:      ---
 
 // CORA authors: Mark Wetzlinger
@@ -98,7 +98,7 @@ void counts_steps_up(const std::string &b) {
           b + ": a step longer than t_final");
 }
 
-/// The verified float steps (linear_step = coralean) enclose the closed form, which they are
+/// The verified float steps (linear_step = coralean) enclose the steps of e^{A dt}, which they are
 /// close to, with and without an input set; they take one system and one initial set, and a step
 /// that some Taylor order admits.
 void float_steps() {
@@ -111,7 +111,7 @@ void float_steps() {
     const Eigen::VectorXd d = (Eigen::VectorXd(2) << 0.3, -1.0).finished();
     for (const std::optional<Zonotope> &input : {std::optional<Zonotope>(), std::optional(U)}) {
         const ReachProblem<> problem{.initial_set = X0, .input_set = input, .t_final = 1};
-        const ReachSet<> e = sys.reach(problem, exact), v = sys.reach(problem, verified);
+        const ReachSet<> e = matlab_steps(sys, problem, exact), v = sys.reach(problem, verified);
         bool ok = v.time_interval.size() == 10 && v.time_point.size() == 11 && v.time_step == 0.1;
         for (std::size_t k = 0; ok && k < v.time_point.size(); ++k) {
             const double inner = support(e.time_point[k], d), outer = support(v.time_point[k], d);

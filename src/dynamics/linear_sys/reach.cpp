@@ -31,7 +31,8 @@
 //           poly_problem - the same with initial_set a polynomial zonotope of dimension n
 //           alg - the algorithm:
 //             alg::Standard       sets over the steps by the homogeneous and the input solution,
-//                                 reduced to zonotope_order after each step with an input set
+//                                 the latter reduced to zonotope_order after each step; one system
+//                                 in double precision on the CPU includes the rounding errors
 //                                 (time_step, taylor_terms, zonotope_order)
 //             alg::WrappingFree   the input solutions are accumulated as a box (time_step,
 //                                 taylor_terms)
@@ -76,7 +77,7 @@
 
 // Authors:       Claude Opus 5.5
 // Written:       02-November-2026
-// Last update:   14-December-2026
+// Last update:   22-December-2026
 // Reviewed:      ---
 
 // CORA authors: Mark Wetzlinger, Matthias Althoff

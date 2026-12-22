@@ -1,6 +1,7 @@
 // priv_reach_standard - the steps of "standard" with an input, for the locations of hybrid automata
 //
-// alg::Standard::start is the same algorithm for reach; this class goes when the locations use it.
+// These are the steps that alg::Standard::start takes for a batch. For one system it includes the
+// rounding errors, whose bound grows too fast for a location with a clock (no Lyapunov weight).
 //
 // Every step propagates the time-point set X_k and encloses it again:
 //    X_{k+1} = e^{A dt} X_k;   H = linear_combination(X_k, X_{k+1});   C = F X_k;   R_k = H + C
