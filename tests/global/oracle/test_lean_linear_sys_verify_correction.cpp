@@ -10,7 +10,7 @@
 
 // Authors:       Claude Opus 5.5
 // Written:       17-November-2026
-// Last update:   ---
+// Last update:   22-December-2026
 // Reviewed:      ---
 
 // CORA authors: Mark Wetzlinger
@@ -97,6 +97,9 @@ int main() {
                     0.125);
         // too large a step: the terms grow past order 74, neither sum stops
         aux_compare("diverging", Tensor({{-50.0, 3.0}, {1.0, -40.0}}), 2.0);
+        // A^2 overflows, so the zeros of A^3 are 0 * Inf, NaN, and neither sum stops
+        aux_compare("overflow", Tensor({{0.0, 1e200, 0.0}, {0.0, 0.0, 1e200}, {0.0, 0.0, 0.0}}),
+                    1e-160);
     });
     return test::finish("lean linearSys verifyCorrection");
 }

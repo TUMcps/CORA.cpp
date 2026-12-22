@@ -9,7 +9,7 @@
 
 // Authors:       Claude Opus 5.5
 // Written:       19-November-2026
-// Last update:   ---
+// Last update:   22-December-2026
 // Reviewed:      ---
 
 // CORA.cpp only: no CORA counterpart.
@@ -17,8 +17,15 @@
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
+#include "cora/dynamics/algorithms.h"
+#include "cora/dynamics/linear_sys/linear_sys.h"
+#include "cora/global/tensor/tensor.h"
+#include "cora/sets/zonotope/zonotope.h"
+#include "cora/specification/specification.h"
 #include "dynamics/linear_sys/private/priv_verify_correction.h"
 #include "dynamics/linear_sys/private/priv_verify_energy.h"
+#include "dynamics/linear_sys/private/priv_verify_exp_ball.h"
+#include "spec_testing.h"
 #include "testing.h"
 
 #include <algorithm>
@@ -87,6 +94,38 @@ void aux_beam_check(const std::string &name, int64_t h, double k, double alpha, 
     check(kappa.has_value() && *kappa >= 1.0 && std::isfinite(*kappa), name + ": a factor >= 1");
 }
 
+/// A finite A whose square overflows: the zeros of the next product are 0 * Inf, NaN. The
+/// corrections F and G are refused, the radius of e^{A dt} bounds nothing, and verify proves
+/// nothing.
+void overflow_refuses() {
+    const std::vector<double> a{0, 1e200, 0, 0, 0, 1e200, 0, 0, 0};
+    const std::vector<double> s = priv_verify_balance_scales(a, 3), ones(3, 1.0);
+    VerifyPowers P(a, 3);
+    check(std::isinf(P.power(2)[2]) && std::isnan(P.power(3)[0]), "overflow: 0 * Inf is NaN");
+    check(!priv_verify_correction_state(P, s, 1e-160).has_value(), "overflow: no F");
+    check(!priv_verify_correction_input(P, s, 1e-160).has_value(), "overflow: no G");
+    // an infinite entry: the first power is I A
+    VerifyPowers Q({0, INFINITY, 0, 0}, 2);
+    check(std::isnan(Q.power(1)[3]), "infinite entry: the first power has 0 * Inf");
+    // e^{A dt}: no finite radius
+    const Tensor A = Tensor::from_data(a, {3, 3});
+    const std::optional<VerifyExpBall> ball = priv_verify_exp_ball(A, s, 1.0);
+    check(!ball || !(ball->r < INFINITY), "overflow: the radius bounds nothing");
+    // a NaN in any row counts in the norms
+    const std::vector<double> nan_first{NAN, 0, 0, 1};
+    check(std::isnan(priv_verify_scaled_norm_up(nan_first, ones, 2)), "the norm keeps a NaN");
+    check(std::isnan(priv_verify_log_norm_up(nan_first, ones, 2)), "the log norm keeps a NaN");
+    // the whole zonotope algorithm: x_1 leaves the safe set, and it must not be verified
+    const sets::Zonotope R0(Tensor::from_data({0, 0, 1}, {3}), A.zeros_like({0, 3}));
+    const sets::Zonotope none(A.zeros_like({1}), A.zeros_like({0, 1}));
+    const VerifyResult r = LinearSys(A, A.zeros_like({3, 1}))
+                               .verify({R0, none, 1.0},
+                                       {specification::Specification::safe_set(
+                                           test::halfspace(test::column({1, 0, 0}), 1.0))},
+                                       alg::ReachAvoidZonotope{});
+    check(!r.verified, "overflow: not verified");
+}
+
 } // namespace
 
 
@@ -109,6 +148,7 @@ int main() {
     check(!priv_verify_energy_weight(off, 7, 1.0).has_value(), "one ulp off: no weight");
     const std::vector<double> chain{-1, 1, 0, 1, -2, 1, 0, 1, -1};
     check(!priv_verify_energy_weight(chain, 3, 1.0).has_value(), "heat: no weight");
+    overflow_refuses();
     return test::finish("linear_sys verify energy");
 }
 

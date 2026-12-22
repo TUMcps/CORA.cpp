@@ -2,7 +2,8 @@
 //
 // Every rounded operation is at nearest, in a fixed order: the sums over the inner index of a
 // product from the last index down (nested to the right), the sums of the Taylor terms from the
-// first term up.
+// first term up. A term with a zero factor is skipped only where the other factor is finite; after
+// an overflow it is NaN (0 * Inf), which no comparison accepts, so no order stops the sums.
 //
 // Syntax:
 //           VerifyPowers P(A_rows, n);
@@ -22,7 +23,7 @@
 
 // Authors:       Claude Opus 5.5
 // Written:       17-November-2026
-// Last update:   ---
+// Last update:   22-December-2026
 // Reviewed:      ---
 
 // CORA authors: Mark Wetzlinger
@@ -58,8 +59,39 @@ constexpr int kLastOrder = 74;  // CORA's limit: at order 75 a step counts as no
 constexpr int kSweeps = 5;      // Osborne sweeps of balanceScalesFloat
 constexpr int kFactorFuel = 64; // doublings or halvings of one visit
 
-/// x A / d: each entry sums x_ik a_kj over k from n - 1 down to 0, zero terms skipped (adding a
-/// zero leaves a sum that is not -0 as it is), then divides by d. Rows in parallel.
+/// x A / d with every term computed, also 0 * Inf: each entry sums x_ik a_kj over k from n - 1 down
+/// to 0, then divides by d.
+std::vector<double> aux_times_all(const std::vector<double> &x, const std::vector<double> &A,
+                                  int64_t n, double d) {
+    std::vector<double> out(std::size_t(n) * n, 0.0);
+    for (int64_t i = 0; i < n; ++i) {
+        double *row = &out[std::size_t(i) * n];
+        for (int64_t k = n - 1; k >= 0; --k) {
+            for (int64_t j = 0; j < n; ++j) {
+                row[j] += x[std::size_t(i) * n + k] * A[std::size_t(k) * n + j];
+            }
+        }
+        for (int64_t j = 0; j < n; ++j) {
+            row[j] /= d;
+        }
+    }
+    return out;
+}
+
+/// I A: A itself, with NaN in the columns that have an entry that is not finite (0 * Inf).
+std::vector<double> aux_first_power(const std::vector<double> &A, int64_t n) {
+    if (priv_verify_all_finite(A)) {
+        return A;
+    }
+    std::vector<double> identity(A.size(), 0.0);
+    for (std::size_t e = 0; e < identity.size(); e += std::size_t(n) + 1) {
+        identity[e] = 1.0;
+    }
+    return aux_times_all(identity, A, n, 1.0);
+}
+
+/// x A / d for finite x and A by the nonzeros of A, zero terms skipped (adding a zero leaves a sum
+/// that is not -0 as it is). Rows in parallel.
 std::vector<double> aux_times_a(const std::vector<double> &x, const std::vector<int64_t> &row_ptr,
                                 const std::vector<int64_t> &col_idx, const std::vector<double> &val,
                                 int64_t n, double d) {
@@ -125,7 +157,7 @@ std::optional<VerifyCorrection> aux_correction(VerifyPowers &P, const std::vecto
         // CORA's stop: the term changes neither sum (its ends against eps times the sums)
         for (std::size_t e = 0; e < nn && converged; ++e) {
             const double p = c * pw[e], z = 0.0 * pw[e];
-            converged = std::max(p, z) <= eps * hi[e] && eps * lo[e] <= std::min(p, z);
+            converged = lean_maximum(p, z) <= eps * hi[e] && eps * lo[e] <= lean_minimum(p, z);
         }
         // stopped: the sums so far, widened by the remainder past their last order
         if (converged) {
@@ -144,9 +176,9 @@ std::optional<VerifyCorrection> aux_correction(VerifyPowers &P, const std::vecto
         }
         // not yet: the term joins the sums, its negative part below and its positive part above
         for (std::size_t e = 0; e < nn; ++e) {
-            const double p = c * pw[e];
-            lo[e] = lo[e] + std::min(p, 0.0);
-            hi[e] = hi[e] + std::max(p, 0.0);
+            const double p = c * pw[e], z = 0.0 * pw[e];
+            lo[e] = lo[e] + lean_minimum(lean_minimum(p, z), 0.0);
+            hi[e] = hi[e] + lean_maximum(lean_maximum(p, z), 0.0);
         }
     }
     return std::nullopt;
@@ -210,7 +242,8 @@ void aux_balance_row(const std::vector<double> &A, std::vector<double> &s, int64
     s[i] = s[i] * aux_balance_factor(row, col);
 }
 
-/// The norm of dt N, N_jk = |a_jk| s_k / s_j: the largest row sum, each from the last index down.
+/// The norm of dt N, N_jk = |a_jk| s_k / s_j: the largest row sum, each from the last index down;
+/// NaN if one of them is.
 double aux_scaled_norm(const std::vector<double> &A, const std::vector<double> &s, int64_t n,
                        double dt) {
     double nrm = 0;
@@ -219,7 +252,7 @@ double aux_scaled_norm(const std::vector<double> &A, const std::vector<double> &
         for (int64_t k = n - 1; k >= 0; --k) {
             sum = ((std::abs(A[std::size_t(j) * n + k]) * s[k]) / s[j]) * dt + sum;
         }
-        nrm = std::max(nrm, sum);
+        nrm = lean_maximum(nrm, sum);
     }
     return nrm;
 }
@@ -243,6 +276,17 @@ struct Nonzeros {
     std::vector<int64_t> u;
     std::vector<std::vector<int64_t>> m;
 };
+
+/// Every index, for the terms of an order that is not finite: 0 * Inf counts.
+Nonzeros aux_all_indices(int64_t n, int64_t k) {
+    Nonzeros nz;
+    nz.u.reserve(std::size_t(n));
+    for (int64_t j = n - 1; j >= 0; --j) {
+        nz.u.push_back(j);
+    }
+    nz.m.assign(std::size_t(k), nz.u);
+    return nz;
+}
 
 Nonzeros aux_nonzeros(const std::vector<double> &u0, const std::vector<double> &M, int64_t n,
                       int64_t k) {
@@ -271,14 +315,20 @@ struct OrderTerm {
 /// The terms of the order i, with the coefficient dt^{i+1}/(i+1) and the power A^i/i! (the identity
 /// at i = 0), each entry summed from the last index down.
 OrderTerm aux_order_term(VerifyPowers &P, double dt, const std::vector<double> &u0,
-                         const std::vector<double> &M, const Nonzeros &nz, int64_t k, int i) {
+                         const std::vector<double> &M, const Nonzeros &nonzeros, int64_t k, int i) {
     const int64_t n = P.n();
     const std::size_t nk = std::size_t(n) * k;
     const double coef = priv_float_power(i + 1, dt) / double(i + 1);
     const std::vector<double> *Pi = i == 0 ? nullptr : &P.power(i);
     auto entry = [&](int64_t l, int64_t j) {
-        return Pi ? coef * (*Pi)[std::size_t(l) * n + j] : (l == j ? coef * 1.0 : 0.0);
+        return coef * (Pi ? (*Pi)[std::size_t(l) * n + j] : (l == j ? 1.0 : 0.0));
     };
+    // the zeros of u0 and M are skipped where the entries are finite
+    const bool finite = std::isfinite(coef) &&
+                        (!Pi || std::all_of(Pi->begin(), Pi->end(),
+                                            [coef](double p) { return std::isfinite(coef * p); }));
+    const Nonzeros all = finite ? Nonzeros{} : aux_all_indices(n, k);
+    const Nonzeros &nz = finite ? nonzeros : all;
     OrderTerm t{std::vector<double>(n, 0.0), std::vector<double>(nk, 0.0), std::vector<double>(n)};
     for (int64_t l = 0; l < n; ++l) {
         double sum = 0;
@@ -394,6 +444,12 @@ bool aux_remainder_terms(VerifyPowers &P, const std::vector<double> &s, double d
 
 // ===========================================  MAIN  =========================================== //
 
+bool priv_verify_all_finite(const std::vector<double> &x) {
+    // 1. no NaN and no infinity
+    return std::all_of(x.begin(), x.end(), [](double v) { return std::isfinite(v); });
+}
+
+
 // The powers --------------------------------------------------------------------------------------
 
 VerifyPowers::VerifyPowers(std::vector<double> A, int64_t n) : n_(n), A_(std::move(A)) {
@@ -409,15 +465,18 @@ VerifyPowers::VerifyPowers(std::vector<double> A, int64_t n) : n_(n), A_(std::mo
         }
         row_ptr_.push_back(static_cast<int64_t>(val_.size()));
     }
-    // 3. the first power is A
-    powers_.push_back(A_);
+    // 3. the first power is A, as the product I A
+    powers_.push_back(aux_first_power(A_, n));
 }
 
 const std::vector<double> &VerifyPowers::power(int i) {
     // 1. the powers up to i, each from the one before, divided by its order
     while (static_cast<int>(powers_.size()) < i) {
         const int next = static_cast<int>(powers_.size()) + 1;
-        powers_.push_back(aux_times_a(powers_.back(), row_ptr_, col_idx_, val_, n_, next));
+        const std::vector<double> &last = powers_.back();
+        const bool finite = priv_verify_all_finite(last) && priv_verify_all_finite(val_);
+        powers_.push_back(finite ? aux_times_a(last, row_ptr_, col_idx_, val_, n_, next)
+                                 : aux_times_all(last, A_, n_, next));
     }
     // 2. the power i
     return powers_[i - 1];
