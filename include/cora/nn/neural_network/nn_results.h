@@ -29,6 +29,7 @@
 
 #include "cora/global/tensor/tensor.h"
 
+#include <cstdint>
 #include <vector>
 
 namespace cora::nn {
@@ -59,6 +60,36 @@ struct WeightGradients {
     std::vector<Tensor> W;
     /// The bias vectors.
     std::vector<Tensor> b;
+};
+
+/// The choices of the heuristics in one run of verify's bounding "conzonotope", which the oracle
+/// takes from here (lean::verify_zonotack): per batch and open set a list of choices.
+struct NnVerifyChoices {
+    /// The splits of each open set: input factors {g}, neurons {l, i} (neuron i before ReLU l).
+    std::vector<std::vector<std::vector<std::vector<int64_t>>>> splits;
+    /// The neurons {l, i} with ReLU rows.
+    std::vector<std::vector<std::vector<std::vector<int64_t>>>> relu_neurons;
+};
+
+/// The numbers at which the steps in the search dtype of crown-bab or affine-bab ended, one search
+/// each; the oracle bounds the nodes at them (lean::verify_crown_bab).
+struct NnVerifyGuide {
+    /// The case of the searched interval.
+    int64_t box_case = 0;
+    /// The searched polytope (-1: the roots of all open rows).
+    int64_t polytope = -1;
+    /// Whether the search is the one on the affine forms.
+    bool affine = false;
+    /// crown-bab: per node, row and ReLU layer the lower slopes (empty: no crossing neuron).
+    std::vector<std::vector<std::vector<std::vector<double>>>> alpha;
+    /// crown-bab: the multipliers of the splits, as alpha.
+    std::vector<std::vector<std::vector<std::vector<double>>>> beta;
+    /// affine-bab: per node whether its bound is evaluated in float64.
+    std::vector<bool> evaluated;
+    /// affine-bab: per node the multipliers of one side of the splits.
+    std::vector<std::vector<double>> p;
+    /// affine-bab: per node the multipliers of the other side.
+    std::vector<std::vector<double>> q;
 };
 
 } // namespace cora::nn

@@ -205,7 +205,7 @@ class ZonoBundle : public ContSet {
     /// intersection (decided on its constrained zonotope). Not a batch; tol: the repository one.
     bool is_full_dim(Tol tol = std::nullopt) const;
 
-    /// Whether the bundle meets a bundle. Method "exact" asks whether the bundle of both is empty;
+    /// Whether the bundle meets a bundle. Method "exact" is false only if proved disjoint;
     /// "approx" tests the interval enclosures, S's enlarged by tol. Not a batch.
     bool is_intersecting(const ZonoBundle &S, const std::string &method = "exact",
                          Tol tol = std::nullopt) const;

@@ -5,8 +5,8 @@
 // of a negative power exclude 0, the argument of log and sqrt is above 0 and tan has no pole, for
 // f and for its first and second derivatives. The partial operations of f are collected once per
 // system; a system without one is regular on every box, so its check is skipped. The derivative
-// trees add divisors that are powers of the divisors and arguments of f, so they are decided from
-// the boxes of the arguments of f alone.
+// trees divide by the divisors and arguments of f alone (and by powers of the base of a negative
+// power), so they are decided from the boxes of the arguments of f.
 // A check returns nothing and raises Error::out_of_domain where a box leaves the domain.
 //
 // Syntax:
@@ -74,7 +74,7 @@ struct ProvenModel {
 };
 
 /// The model of f with the derivatives of the system: where f has partial operations, its trees are
-/// derived by priv_diff instead, both orders of every pair.
+/// derived by priv_diff instead. The Hessian entries (j, k) and (k, j) are one tree.
 std::shared_ptr<const ProvenModel> priv_make_model(const std::vector<tensor::Expr> &f,
                                                    const std::vector<tensor::Expr> &jacobian,
                                                    const std::vector<tensor::Expr> &hessian,

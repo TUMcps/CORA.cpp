@@ -1,9 +1,9 @@
 // is_intersecting - whether a zonotope bundle and a set or points intersect
 //
-// "exact" asks whether the bundle of both is empty, which is a linear program on its constrained
-// zonotope; "approx" tests the interval enclosures of the two sets, so it can say true for disjoint
-// sets. Points are tested by contains, whatever the method, a flag per point. The empty interval
-// meets nothing. Not a batch.
+// "exact" is false only where it is proved in exact arithmetic that the members of the bundle and
+// the other set share no point (a linear program with a checked certificate); "approx" tests the
+// interval enclosures of the two sets, so it can say true for disjoint sets. Points are tested by
+// contains, whatever the method, a flag per point. The empty interval meets nothing. Not a batch.
 //
 // Syntax:
 //           res = bundle.is_intersecting(S);
@@ -20,7 +20,7 @@
 //           I - an interval of dimension n
 //           p - points (..., n), one per row
 //           method - how the intersection is decided (optional):
-//             "exact" (default)   a linear program
+//             "exact" (default)   not proved disjoint, by a linear program
 //             "approx"            the interval enclosures only; for points as "exact"
 //           tol - for points the tolerance of contains, for "approx" how far the interval enclosure
 //             of the set is enlarged; optional, default: the repository tolerance
@@ -34,7 +34,7 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       04-November-2026
-// Last update:   08-December-2026
+// Last update:   22-December-2026
 // Reviewed:      ---
 
 // CORA authors: Niklas Kochdumper
@@ -120,8 +120,8 @@ bool ZonoBundle::is_intersecting(const ZonoBundle &S, const std::string &method,
     if (method == "approx") {
         return interval().is_intersecting(S.interval(), tol).all();
     }
-    // 3. else the bundle of both must not be empty
-    return !priv_bundle_is_empty(intersect(S));
+    // 3. else the bundle of both is not proved empty
+    return !priv_bundle_proved_disjoint(intersect(S));
 }
 
 bool ZonoBundle::is_intersecting(const Zonotope &Z, const std::string &method, Tol tol_arg) const {
@@ -138,8 +138,8 @@ bool ZonoBundle::is_intersecting(const Zonotope &Z, const std::string &method, T
     if (method == "approx") {
         return interval().is_intersecting(Z.interval(), tol).all();
     }
-    // 3. else the bundle of both must not be empty
-    return !priv_bundle_is_empty(intersect(Z));
+    // 3. else the bundle of both is not proved empty
+    return !priv_bundle_proved_disjoint(intersect(Z));
 }
 
 bool ZonoBundle::is_intersecting(const Interval &I, const std::string &method, Tol tol_arg) const {
@@ -157,7 +157,7 @@ bool ZonoBundle::is_intersecting(const Interval &I, const std::string &method, T
         return interval().is_intersecting(I, tol).all();
     }
     // 3. the empty interval meets nothing; else as for a zonotope
-    return !I.is_empty() && !priv_bundle_is_empty(intersect(I));
+    return !I.is_empty() && !priv_bundle_proved_disjoint(intersect(I));
 }
 
 Mask ZonoBundle::is_intersecting(const Tensor &p, const std::string &method, Tol tol_arg) const {

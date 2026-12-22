@@ -18,12 +18,10 @@
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
-#include "cora/global/oracle/neural_network.h"
 #include "nn_verify_testing.h"
 #include "oracle_testing.h"
 #include "testing.h"
 
-#include <cstdint>
 #include <limits>
 #include <map>
 #include <string>
@@ -126,46 +124,6 @@ void aux_check_limited(oracle::Random &rnd) {
             o.backward_bound = false;
             aux_check_run(what + " zonotope", deep, p, o);
         }
-    }
-}
-
-/// CORA.cpp's verify at "crown-bab" against the oracle's: the verdict, the point, the counts. An
-/// oracle's "unknown" leaves the closing attack, which the oracle does not run.
-void aux_check_crown_run(const std::string &what, const NeuralNetwork &nn, const NnProperty &p,
-                         const NnVerifyOptions &o, std::map<std::string, int> &seen) {
-    const NnVerifyResult mine = nn.verify(p, 1e6, o);
-    const lean::NnCrownBabRun theirs = lean::verify_crown_bab(nn, p, o);
-    ++seen[theirs.status];
-    test::check(mine.status == theirs.status ||
-                    (theirs.status == "unknown" && mine.status == "sat"),
-                what + ": the verdict " + mine.status + " is the oracle's " + theirs.status);
-    if (mine.status == "sat" && theirs.status == "sat") {
-        const auto n = int64_t(mine.x.size()), m = int64_t(mine.y.size());
-        oracle::check(what + " x", aux_plain(Tensor::like(p.lo, mine.x, {n})), theirs.x);
-        oracle::check(what + " y", aux_plain(Tensor::like(p.lo, mine.y, {m})), theirs.y);
-    }
-    // the counts under CORA.cpp's names of the statistics
-    const auto stat = [&](const std::string &key) {
-        const auto it = mine.stats.find(key);
-        return it == mine.stats.end() ? 0.0 : it->second;
-    };
-    const std::map<std::string, std::string> names = {
-        {"open_polytopes", "crown_bab_open_polytopes"},
-        {"nodes", "crown_bab_nodes"},
-        {"verified_nodes", "crown_bab_verified_nodes"},
-        {"affine_verified", "affine_bab_verified"},
-        {"affine_nodes", "affine_bab_nodes"}};
-    for (const auto &[key, value] : theirs.counts) {
-        test::check(stat(names.at(key)) == value, what + ": " + key + " " +
-                                                      std::to_string(stat(names.at(key))) +
-                                                      " is the oracle's " + std::to_string(value));
-    }
-    // a search of CORA.cpp's where the oracle searched, to the same least root margin
-    const bool searched = mine.stats.count("crown_bab_root_margin") > 0;
-    test::check(searched == theirs.root_margin.has_value(), what + ": a search as the oracle's");
-    if (searched && theirs.root_margin) {
-        test::check(stat("crown_bab_root_margin") == *theirs.root_margin,
-                    what + ": the oracle's root margin");
     }
 }
 

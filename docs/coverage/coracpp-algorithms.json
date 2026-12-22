@@ -27,9 +27,6 @@
   "coracpp/expr/substitute": {
    "description": "Expression with every variable replaced by an expression (the composition of the flows and resets of a parallel hybrid automaton)"
   },
-  "coracpp/global/exact_rational": {
-   "description": "Integers and rationals of any size, for the exact checks of linprog_certify"
-  },
   "coracpp/global/exact_time": {
    "description": "A time that is a sum of doubles, kept exactly (the adaptive algorithms compare the time left with a step size exactly)"
   },
@@ -49,7 +46,7 @@
    ]
   },
   "coracpp/global/linprog_certify": {
-   "description": "The exact check of the solver's answers (CORALean's LinProg.certify): proved bounds by weak duality, exactly feasible points and Farkas certificates of emptiness"
+   "description": "The exact check of the solver's answers (CORALean's LinProg.certify): proved bounds by weak duality, exactly feasible points and Farkas certificates of emptiness; with its helper header of exact integers and rationals (exact_rational.h), on which every value it returns depends"
   },
   "coracpp/global/sparse_matrix": {
    "description": "Sparse matrix of doubles: products rounded from the last entry, bound of the quadratic form, transpose, column augmentation"
@@ -61,10 +58,13 @@
    ]
   },
   "coracpp/global/trajectory": {
-   "description": "The class of measured or simulated trajectories: constructor, points of a time point, trajectories of simulated points",
+   "description": "The class of measured or simulated trajectories: the constructor with its checks, trajectories of simulated points",
    "cora": [
     "global/classes/@trajectory/trajectory.m"
    ]
+  },
+  "coracpp/global/trajectory_data": {
+   "description": "The data of trajectories in rounded arithmetic: sampling times, points of a time point, initial state, finite differences, resampling, joining, display"
   },
   "coracpp/global/verify_time": {
    "description": "Time intervals where a specification is not yet verified",
@@ -93,10 +93,13 @@
    "description": "Taylor series of the interval matrix exponential from a given start, with its factorials"
   },
   "coracpp/linearSys/krylov_lyapunov": {
-   "description": "Checked Lyapunov weight P of a stable matrix (A'P + PA = -I, Bartels-Stewart) and the error of Krylov windows in its norm"
+   "description": "The certificate of a Lyapunov weight P of a matrix (proposed by lyapunov_weight) and the error of Krylov windows in its norm; rests on the certificate (lyapunovCertificateFloat_sound), not on the Arnoldi relation"
   },
   "coracpp/linearSys/krylov_windows": {
    "description": "A Krylov trajectory in restart windows, each with a certified error bound (CORA runs one subspace to the final time)"
+  },
+  "coracpp/linearSys/lyapunov_weight": {
+   "description": "Proposal of a Lyapunov weight P of a stable matrix with a factor of P - aI (Bartels-Stewart, sign function iteration); the certificate checks it"
   },
   "coracpp/linearSys/verify_energy": {
    "description": "Checked growth bound kappa e^{rt} of e^{tA} from an energy weight, all roundings at nearest (the sound ARCH verification)"
@@ -119,11 +122,35 @@
   "coracpp/location/guard_sets": {
    "description": "Reachable set of a location taken apart and put together, tested against a polytope guard, bases of a guard hyperplane"
   },
+  "coracpp/neurNetContrSys/reach_poly": {
+   "description": "The closed loop of a neural network controlled system from a polynomial zonotope; the polyZonotope loop is not proven",
+   "cora": [
+    "contDynamics/@neurNetContrSys/reach.m"
+   ]
+  },
+  "coracpp/neuralNetwork/crown_bab": {
+   "description": "The ReLU splits of verify with CROWN's node bound (crown-bab) and on the root's affine form (affine-bab)"
+  },
   "coracpp/neuralNetwork/crown_bounds": {
    "description": "CROWN bounds of the inputs of the activation layers, for the zonotope"
   },
+  "coracpp/neuralNetwork/crown_windows": {
+   "description": "CROWN's layer bounds of a convolution chain on the windows of the receptive fields"
+  },
+  "coracpp/neuralNetwork/split_memory": {
+   "description": "The clamps of a layer's bounds by remembered neuron splits"
+  },
   "coracpp/neuralNetwork/verify_bounding": {
-   "description": "Phase 2 of the verification bounding: memory budget, CROWN, slopes, duals and relu-bab splits"
+   "description": "Phase 2 of the verification bounding: memory budget, CROWN, slopes and the root of crown-bab"
+  },
+  "coracpp/neuralNetwork/verify_dual_bound": {
+   "description": "The dual certificate of verify's check and the ReLU splits under it (relu-bab)"
+  },
+  "coracpp/neuralNetwork/verify_split_heuristics": {
+   "description": "The heuristics that choose verify's splits and the registries of its strategies"
+  },
+  "coracpp/neuralNetwork/verify_zonotope_bounding": {
+   "description": "Verify's bounding by the output zonotope of evaluate with input splits (bounding \"zonotope\")"
   },
   "coracpp/nonlinDASys/derivative_evaluation": {
    "description": "Dynamics f, constraints g and their Jacobians and Hessian enclosures of a differential-algebraic system (CORA calls the handles that derivatives.m writes)",
@@ -159,6 +186,9 @@
   "coracpp/polytope/factor_rows": {
    "description": "Polytope in the coordinates of an interval: rescale, scale, select and stack columns and rows"
   },
+  "coracpp/polytope/solver_programs": {
+   "description": "The programs' answers without a certificate: Chebyshev center, hull membership, extreme points, the points of maxima and supports, the boundedness check before an enumeration, programs without variables"
+  },
   "coracpp/taylm/embedded": {
    "description": "A Taylor model over more variables (exponent 0 for the new ones)"
   },
@@ -173,6 +203,16 @@
   }
  },
  "suggestions": [
+  {
+   "rows": [
+    "coracpp/linearSys/lyapunov_weight"
+   ],
+   "files": [
+    "src/dynamics/linear_sys/private/priv_lyapunov_solve.cpp"
+   ],
+   "reason": "The solve only proposes P and its factor: krylov.lyapunovCertificate accepts or refuses them, and a poor P costs time or the certificate",
+   "checked_by": "coracpp/linearSys/krylov_lyapunov"
+  },
   {
    "rows": [
     "nn/neuralNetwork/computePGDAttack",

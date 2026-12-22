@@ -1,7 +1,8 @@
 // test_lean_zono_bundle - the operations of ZonoBundle that the CORALean oracle serves
 //
 // Bit for bit where CORALean builds the same set: and, cartProd, empty, enlarge, interval,
-// isBounded, isIntersecting (CORA's "approx": the oracle tests the intervals), isequal (members)
+// isBounded, isIntersecting ("approx": the oracle tests the intervals; "exact": the certificate
+// of a common point's linear program, op isIntersectingExact), isequal (members)
 // and lift. The constrained zonotope is checked as CORALean's form of the same set (inequality rows
 // for the agreement of the points, as for conZonotope.and). enclose is not compared here: the
 // oracle's `zonoBundle.enclose` is the generic route (all combinations of members), CORA's is
@@ -12,7 +13,7 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       04-November-2026
-// Last update:   18-November-2026
+// Last update:   22-December-2026
 // Reviewed:      ---
 
 // ORACLE: contSet/@zonoBundle/and_.m
@@ -123,6 +124,25 @@ int main() {
         oracle::check(a.is_intersecting(b, "approx", 0.0), lean::ZonoBundle(a).is_intersecting(b));
         oracle::check(a.is_intersecting(far, "approx", 0.0),
                       lean::ZonoBundle(a).is_intersecting(far));
+    });
+    // the exact test: apart, meeting, touching at a face and apart by one bit of the last place
+    oracle::run("zonoBundle.isIntersectingExact", [](oracle::Random &rnd) {
+        const auto agree = [](const ZonoBundle &x, const ZonoBundle &y) {
+            oracle::check(x.is_intersecting(y), lean::ZonoBundle(x).is_intersecting_exact(y));
+        };
+        for (int k = 0; k < 4; ++k) {
+            const ZonoBundle a = rnd.zono_bundle(3, 2, 4), b = rnd.zono_bundle(3, 2, 3);
+            agree(a, b);
+            agree(a, aux_shifted(b, Tensor::from_data({100.0, 100.0, 100.0}, {3})));
+            agree(a, aux_shifted(a, Tensor::from_data({1.5, -1.0, 0.5}, {3})));
+        }
+        const auto box = [](double c, double r) {
+            return ZonoBundle(
+                std::vector<Zonotope>{{Tensor({c, 0.0}), Tensor({{r, 0.0}, {0.0, r}})}});
+        };
+        agree(box(0.0, 1.0), box(2.0, 1.0));
+        agree(box(0.0, 1.0), box(2.0 + 0x1p-51, 1.0));
+        agree(box(0.0, 1.0), ZonoBundle::empty(2));
     });
     oracle::run("zonoBundle.isequal", [](oracle::Random &rnd) {
         const ZonoBundle a = rnd.zono_bundle(3, 2, 4), b = rnd.zono_bundle(3, 2, 4);

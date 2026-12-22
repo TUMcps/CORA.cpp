@@ -30,6 +30,7 @@
 // Reviewed:      ---
 
 // CORA.cpp only: the dual bound of the check (CORA bounds the factors' box by dual-iter only)
+// CORA.cpp: coracpp/neuralNetwork/verify_dual_bound
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 

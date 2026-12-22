@@ -21,6 +21,7 @@
 // CORA: nn/@neuralNetwork/computePGDAttack.m
 // CORA: nn/@neuralNetwork/computeFGSMAttack.m
 // PROPERTY: nn/@neuralNetwork/evaluateZonotopeBatch_.m
+// PROPERTY: coracpp/neuralNetwork/crown_windows
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 

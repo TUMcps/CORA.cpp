@@ -18,6 +18,8 @@
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/global/oracle/polytope_programs.h"
+#include "cora/global/tensor/tensor.h"
+#include "cora/sets/polytope/polytope.h"
 #include "oracle_testing.h"
 #include "sets/polytope/private/priv.h"
 
@@ -46,6 +48,19 @@ inline PolytopeCase polytope_case(int64_t n, const Rows &A, const Row &b, const 
     c.H = {n, A, b, Ae, be};
     c.P = {n, A, b, Ae, be};
     return c;
+}
+
+/// The polytope of the halfspaces and equalities of rows (at least one halfspace).
+inline cora::sets::Polytope box_polytope(const cora::sets::HostH &H) {
+    const auto matrix = [&](const cora::sets::Rows &rows) {
+        std::vector<double> data;
+        for (const cora::sets::Row &r : rows) {
+            data.insert(data.end(), r.begin(), r.end());
+        }
+        return cora::Tensor::from_data(data, {int64_t(rows.size()), H.n});
+    };
+    return {matrix(H.A), cora::Tensor::from_data(H.b, {int64_t(H.b.size())}), matrix(H.Ae),
+            cora::Tensor::from_data(H.be, {int64_t(H.be.size())})};
 }
 
 /// n numbers.

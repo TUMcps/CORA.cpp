@@ -171,7 +171,8 @@ bool aux_is_con_hyperplane(const Polytope &P, double tol) {
         return false;
     }
     priv_normalize_rows(H);
-    priv_compact_to_equality(H, tol);
+    priv_snap_opposite_rows(H, tol);
+    priv_compact_to_equality(H);
     return H.Ae.size() == 1;
 }
 

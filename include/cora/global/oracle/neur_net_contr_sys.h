@@ -8,7 +8,7 @@
 //           run = lean::verify_closed_loop(lo, hi, "sensitivity", depth, violates, verdicts, sens);
 //
 // Outputs:
-//           sets - the state sets at the ends of the control periods, computed by the float
+//           sets - the state sets of every period and step, computed by the float
 //             definition of the oracle at the dtype of its unguaranteed operations (nearest)
 //           run - the verdict of verify, its counts and the boxes of its pieces
 //
@@ -19,9 +19,9 @@
 //
 // See also: lean/nonlinear_sys.h, lean/neural_network.h, dynamics/neur_net_contr_sys
 
-// Authors:       Claude Sonnet 5.5
+// Authors:       Claude Sonnet 5.5, Claude Sonnet 5.6
 // Written:       13-November-2026
-// Last update:   ---
+// Last update:   22-December-2026
 // Reviewed:      ---
 
 #pragma once
@@ -42,6 +42,14 @@
 
 namespace cora::lean {
 
+/// The sets of a closed loop: at the end of every control period, and over and at the end of every
+/// step, in the states of the plant.
+struct ClosedLoopReach {
+    std::vector<Zonotope> time_point;    ///< at the end of each period
+    std::vector<Zonotope> time_interval; ///< over each step
+    std::vector<Zonotope> step_point;    ///< at the end of each step
+};
+
 /// The closed loop of a nonlinear plant and a neural network controller, computed by CORALean.
 class NeurNetContrSys {
   public:
@@ -49,13 +57,12 @@ class NeurNetContrSys {
     NeurNetContrSys(const cora::dynamics::NonlinearSys &plant, std::vector<NnLayer> layers,
                     int64_t controls, double dt);
 
-    /// The state sets at the ends of the periods 1 ... t_final / dt from X0 and the external input
-    /// set U (none: no input), the plant by alg (the error loop) and the network at poly_method;
-    /// none if the oracle refuses the run.
-    std::optional<std::vector<Zonotope>> reach(const Zonotope &X0, const std::optional<Zonotope> &U,
-                                               double t_final,
-                                               const dynamics::alg::Linearization &alg,
-                                               const std::string &poly_method = "singh") const;
+    /// The sets of the periods 1 ... t_final / dt from X0 and the external input set U (none: no
+    /// input), the plant by alg (the error loop) and the network at poly_method; none if the oracle
+    /// refuses the run.
+    std::optional<ClosedLoopReach> reach(const Zonotope &X0, const std::optional<Zonotope> &U,
+                                         double t_final, const dynamics::alg::Linearization &alg,
+                                         const std::string &poly_method = "singh") const;
 
   private:
     int64_t n_, m_, external_;

@@ -1,5 +1,5 @@
 {
- "coralean_commit": "931c695a4890d175799eb164030150e876582269",
+ "coralean_commit": "f9153c6756ee453b6fe6bc02629e445fbbb2d283",
  "rule": "A test certifies a row (status oracle) only if the oracle operations the row depends on are proven: the CORALean definition an operation evaluates has a theorem that it is sound (encloses, exact, inner, or a sound verdict) that names it and covers the path the nearest run takes, or the operation computes nothing to prove (trivial, reviewed). What the script cannot establish is not certified. #641",
  "operations": {
   "capsule.center": {
@@ -958,10 +958,13 @@
    "lean": [
     "Float.ConPolyZono.quadMapCora"
    ],
-   "theorems": [],
-   "status": "unproven",
-   "note": "no theorem about `Float.ConPolyZono.quadMapCora`; served at nearest only (requireUnguaranteed)",
-   "missing": "no theorem about `Float.ConPolyZono.quadMapCora`; served at nearest only (requireUnguaranteed)",
+   "theorems": [
+    {
+     "name": "CORALean.Float.ConPolyZono.quadMapCora_outer",
+     "states": "encloses (outer)"
+    }
+   ],
+   "status": "proven",
    "tests": [
     "tests/global/oracle/test_lean_con_poly_zono_quad_rescale.cpp"
    ],
@@ -1210,18 +1213,16 @@
   "conZonotope.cut": {
    "handler": "src/CORALean/Examples/Oracle/Ops/ConZonotopeProgramOps.lean: handleConZonotopeProgramOp",
    "lean": [
-    "Float.ConZonotope.boundDot",
-    "Float.ConZonotope.hPolytope",
-    "Float.ConZonotope.interval",
-    "Float.ConZonotope.plus",
-    "Float.ConZonotope.toSet",
-    "Real.ConZonotope.ellipsoid",
-    "Real.ConZonotope.vPolytope"
+    "Float.cutFloat"
    ],
-   "theorems": [],
-   "status": "unproven",
-   "note": "served at nearest only: CORA.cpp rounds to nearest (refused at guaranteed dtypes; no theorem)",
-   "missing": "served at nearest only: CORA.cpp rounds to nearest (refused at guaranteed dtypes; no theorem)",
+   "theorems": [
+    {
+     "name": "CORALean.Float.cutFloat_outer",
+     "states": "encloses (outer)"
+    }
+   ],
+   "status": "proven",
+   "note": "the handler runs `Float.cutFloat` at `nearest`, which CORA.cpp is bit-exact with; `Float.cutFloat_outer` says that the rows on the factors hold for every point of the set in the polytope",
    "tests": [
     "tests/global/oracle/test_lean_con_zonotope_cut.cpp"
    ],
@@ -1262,40 +1263,59 @@
   "conZonotope.factorPrograms": {
    "handler": "src/CORALean/Examples/Oracle/Ops/ConZonotopeProgramOps.lean: handleConZonotopeProgramOp",
    "lean": [
-    "LinProg.certifyAffine",
-    "LinProg.certify"
+    "LinProg.certify",
+    "LinProg.certifyAffine"
    ],
    "theorems": [
     {
-     "name": "CORALean.LinProg.certifyAffine_sound",
+     "name": "CORALean.LinProg.certify_sound",
      "states": "sound verdict"
     },
     {
-     "name": "CORALean.LinProg.certify_sound",
+     "name": "CORALean.LinProg.certifyAffine_sound",
      "states": "sound verdict"
     }
    ],
    "status": "proven",
-   "note": "CORA.cpp runs linprog_certify and linprog_certify_affine, bit-exact with `LinProg.certify` and `LinProg.certifyAffine`, which the handler runs for the requests with `certify` that CORA.cpp's ORACLE test sends; the arithmetic of the checks is exact",
+   "note": "CORA.cpp sends `certify`, for which the handler runs `LinProg.certify` (emptiness from the cost zero, the factor ranges from the unit costs) and `LinProg.certifyAffine` (the range and the support of d'(c + G x)), bit-exact with linprog_certify and linprog_certify_affine; the unchecked arm is not requested",
    "tests": [
-    "tests/global/oracle/test_lean_con_zonotope_programs.cpp"
+    "tests/global/oracle/test_lean_con_zonotope_programs.cpp",
+    "tests/global/oracle/test_lean_polytope_solver_programs.cpp"
    ],
    "rows": [
-    "coracpp/conZonotope/factor_programs"
+    "contSet/polytope/priv_feasiblePoint",
+    "coracpp/conZonotope/factor_programs",
+    "coracpp/polytope/solver_programs"
    ]
   },
   "conZonotope.fourierMotzkinBounds": {
    "handler": "src/CORALean/Examples/Oracle/Ops/ConZonotopeOps.lean: handleConZonotopeOp",
    "lean": [
-    "Float.ConZonotope.fourierMotzkinBounds"
+    "Float.ConZonotope.fourierMotzkinPass",
+    "Float.ConZonotope.fourierMotzkinPasses",
+    "Float.Interval.contractHalfspace",
+    "Float.Interval.contractHalfspaceRowSum"
    ],
    "theorems": [
     {
-     "name": "CORALean.Float.ConZonotope.fourierMotzkinBounds_outer",
+     "name": "CORALean.Float.ConZonotope.fourierMotzkinPass_outer",
+     "states": "encloses (outer)"
+    },
+    {
+     "name": "CORALean.Float.ConZonotope.fourierMotzkinPasses_outer",
+     "states": "encloses (outer)"
+    },
+    {
+     "name": "CORALean.Float.Interval.contractHalfspace_outer",
+     "states": "encloses (outer)"
+    },
+    {
+     "name": "CORALean.Float.Interval.contractHalfspaceRowSum_outer",
      "states": "encloses (outer)"
     }
    ],
    "status": "proven",
+   "note": "the handler runs `fourierMotzkinPass` or `fourierMotzkinPasses` with the row cut `contractHalfspace` or `contractHalfspaceRowSum` (field `order`): the passes keep every feasible factor vector for a cut that keeps its halfspace, which both cuts' theorems state",
    "tests": [
     "tests/global/oracle/test_lean_con_zonotope_fourier_motzkin.cpp",
     "tests/global/oracle/test_lean_nn_verify.cpp"
@@ -2382,31 +2402,99 @@
   "floatPrimitives.calls": {
    "handler": "src/CORALean/Examples/Oracle/Ops/FloatPrimitivesOps.lean: handleFloatPrimitivesOp",
    "lean": [
-    "Float.Interval.matMul",
-    "Float.Interval.mulHi",
-    "Float.Interval.mulLo",
-    "Float.Interval.plus",
-    "Float.Interval.power",
-    "Float.Interval.smul",
-    "Float.MatExp.corrCoeffLowTight",
-    "Float.MatExp.expRemainderBound",
     "Float.MatExp.factorialDown",
-    "Float.MatExp.normUpperBound",
     "Float.MatExp.powUp",
     "Float.MatExp.taylorCoeffBounds",
+    "Float.MatExp.expRemainderBound",
+    "Float.MatExp.corrCoeffLowTight",
+    "Float.MatExp.normUpperBound",
+    "Float.Interval.smul",
+    "Float.Interval.matMul",
+    "Float.Interval.plus",
+    "Float.Interval.minus",
+    "Float.Interval.uminus",
+    "Float.Interval.intersection",
+    "Float.Interval.times",
+    "Float.Interval.power",
     "Float.maximumOver",
-    "Float.subDown",
-    "Float.subUp",
-    "Float.sumUp",
-    "Real.HPolytope.rowLin",
-    "Real.relu",
-    "reduceOnTheFly",
-    "reluSlope"
+    "Float.sumUp"
    ],
-   "theorems": [],
-   "status": "unproven",
-   "note": "served at nearest only: CORA.cpp's copies compute at nearest (refused at guaranteed dtypes; no theorem)",
-   "missing": "served at nearest only: CORA.cpp's copies compute at nearest (refused at guaranteed dtypes; no theorem)",
+   "theorems": [
+    {
+     "name": "CORALean.Float.MatExp.factorialDown_mem",
+     "states": "encloses (membership)"
+    },
+    {
+     "name": "CORALean.Float.MatExp.le_powUp",
+     "states": "states the result"
+    },
+    {
+     "name": "CORALean.Float.MatExp.taylorCoeffBounds_mem",
+     "states": "encloses (membership)"
+    },
+    {
+     "name": "CORALean.Float.MatExp.expRemainderBound_le",
+     "states": "bound holds"
+    },
+    {
+     "name": "CORALean.Float.MatExp.corrCoeffLowTight_le",
+     "states": "bound holds"
+    },
+    {
+     "name": "CORALean.Float.MatExp.norm_absMax_le_normUpperBound",
+     "states": "bound holds"
+    },
+    {
+     "name": "CORALean.Float.Interval.smul_outer",
+     "states": "encloses (outer)"
+    },
+    {
+     "name": "CORALean.Float.Interval.matMul_outer",
+     "states": "encloses (outer)"
+    },
+    {
+     "name": "CORALean.Float.Interval.plus_outer",
+     "states": "encloses (outer)"
+    },
+    {
+     "name": "CORALean.Float.Interval.minus_outer",
+     "states": "encloses (outer)"
+    },
+    {
+     "name": "CORALean.Float.Interval.uminus_exact",
+     "states": "exact"
+    },
+    {
+     "name": "CORALean.Float.Interval.intersection_exact",
+     "states": "exact"
+    },
+    {
+     "name": "CORALean.Float.Interval.times_outer",
+     "states": "encloses (outer)"
+    },
+    {
+     "name": "CORALean.Float.Interval.power_outer",
+     "states": "encloses (outer)"
+    },
+    {
+     "name": "CORALean.Float.le_maximumOver",
+     "states": "states the result"
+    },
+    {
+     "name": "CORALean.Float.sum_le_sumUp",
+     "states": "bound holds"
+    },
+    {
+     "name": "CORALean.Float.le_dotUp",
+     "states": "states the result"
+    },
+    {
+     "name": "CORALean.Float.toReal_absolute",
+     "states": "states the result"
+    }
+   ],
+   "status": "proven",
+   "note": "every value is that of a CORALean definition with a bound theorem, and the handler refuses a call outside the theorem's hypothesis (power a >= 0, taylorCoeff r >= 0, remainderBound 0 <= nrm <= (eta + 2) / 2, corrCoeffLowTight i >= 2); the dense product is `dotUp` per entry; absolute, maximum, minimum and half are exact by the laws of `SoundFloatArithmetic`",
    "tests": [
     "tests/global/oracle/test_lean_float_primitives.cpp"
    ],
@@ -2935,18 +3023,44 @@
   "global.trajectory": {
    "handler": "src/CORALean/Examples/Oracle/Ops/GlobalOps.lean: handleGlobalOp",
    "lean": [
-    "trajectoryFromPointsFloat",
-    "trajectoryMakeFloat"
+    "trajectoryMakeFloat",
+    "trajectoryFromPointsFloat"
    ],
-   "theorems": [],
-   "status": "unproven",
-   "note": "served at nearest only: CORA.cpp's tests of the time points branch on rounded values (refused at guaranteed dtypes; no theorem)",
-   "missing": "served at nearest only: CORA.cpp's tests of the time points branch on rounded values (refused at guaranteed dtypes; no theorem)",
+   "theorems": [
+    {
+     "name": "CORALean.trajectoryMakeFloat_sound",
+     "states": "sound verdict"
+    },
+    {
+     "name": "CORALean.trajectoryFromPointsFloat_exact",
+     "states": "exact"
+    }
+   ],
+   "status": "proven",
+   "note": "the constructor and `from_points`: `trajectoryMakeFloat_sound` (an accepted trajectory keeps the arrays and time points given, the time points nonnegative and nondecreasing) and `trajectoryFromPointsFloat_exact` (entries moved only)",
    "tests": [
     "tests/global/oracle/test_lean_trajectory.cpp"
    ],
    "rows": [
     "coracpp/global/trajectory"
+   ]
+  },
+  "global.trajectory:uniform": {
+   "handler": "src/CORALean/Examples/Oracle/Ops/GlobalOps.lean: handleGlobalOp",
+   "lean": [
+    "trajectoryDataPointsFloat",
+    "trajectoryUniformFloat",
+    "trajectoryConcatFloat"
+   ],
+   "theorems": [],
+   "status": "unproven",
+   "note": "points at a time point, data points, resampling and joining have no theorem",
+   "missing": "points at a time point, data points, resampling and joining have no theorem",
+   "tests": [
+    "tests/global/oracle/test_lean_trajectory_data.cpp"
+   ],
+   "rows": [
+    "coracpp/global/trajectory_data"
    ]
   },
   "hybridAutomaton.reach": {
@@ -5691,10 +5805,14 @@
    "lean": [
     "Float.Krylov.arnoldiFloat"
    ],
-   "theorems": [],
-   "status": "unproven",
-   "note": "no theorem about `Float.Krylov.arnoldiFloat`",
-   "missing": "no theorem about `Float.Krylov.arnoldiFloat`",
+   "theorems": [
+    {
+     "name": "CORALean.Float.Krylov.arnoldiFloat_relation",
+     "states": "states the result"
+    }
+   ],
+   "status": "proven",
+   "note": "the handler runs `Float.Krylov.arnoldiFloat` with nu = normUp c; `Float.Krylov.arnoldiFloat_relation` bounds nu, the Hessenberg shape, the start error and every column residual, with no hypothesis",
    "tests": [
     "tests/global/oracle/test_lean_krylov.cpp"
    ],
@@ -6630,13 +6748,16 @@
   "location.calcBasis": {
    "handler": "src/CORALean/Examples/Oracle/Ops/HybridOps.lean: handleLocationOp",
    "lean": [
-    "Location.calcBasisBox",
     "Location.calcBasisPcaFloat"
    ],
-   "theorems": [],
-   "status": "unproven",
-   "note": "no theorem about `Location.calcBasisBox`, `Location.calcBasisPcaFloat`",
-   "missing": "no theorem about `Location.calcBasisBox`, `Location.calcBasisPcaFloat`",
+   "theorems": [
+    {
+     "name": "CORALean.Location.calcBasisPcaFloat_zonoGirardMember_mem",
+     "states": "encloses (membership)"
+    }
+   ],
+   "status": "proven",
+   "note": "'pca' is `Location.calcBasisPcaFloat`, whose guard intersection holds every state on the guard; 'box' is the constant identity, exact in every format, and the same theorem holds for any basis (`Location.zonoGirardMemberFloat_mem`)",
    "tests": [
     "tests/global/oracle/test_lean_location_calc_basis.cpp"
    ],
@@ -7015,13 +7136,21 @@
   "neurNetContrSys.reach": {
    "handler": "src/CORALean/Examples/Oracle/Ops/NeurNetContrSysOps.lean: handleNeurNetContrSysOp",
    "lean": [
-    "NeurNetContrSys.reach",
-    "NeurNetContrSys.reachFloat"
+    "NeurNetContrSys.reachTreesFloat",
+    "ControlNet.enclose"
    ],
-   "theorems": [],
-   "status": "conditional",
-   "note": "served at nearest only (requireUnguaranteed): its theorem assumes the model `Encloses` the system, which no proof discharges for the model built from the request",
-   "missing": "served at nearest only (requireUnguaranteed): its theorem assumes the model `Encloses` the system, which no proof discharges for the model built from the request",
+   "theorems": [
+    {
+     "name": "CORALean.NeurNetContrSys.reachTreesFloat_outer",
+     "states": "encloses (outer)"
+    },
+    {
+     "name": "CORALean.ControlNet.enclose_tracks",
+     "states": "states the result"
+    }
+   ],
+   "status": "proven",
+   "note": "the handler runs `NeurNetContrSys.reachTreesFloat` on the plant's trees and the network's layers; `NeurNetContrSys.reachTreesFloat_outer` covers the sets over and at the end of every step, with no hypothesis on the trees",
    "tests": [
     "tests/global/oracle/test_lean_nncs_reach.cpp"
    ],
@@ -7163,15 +7292,9 @@
     "Layer.relu",
     "Layer.root",
     "Layer.sigmoid",
-    "Layer.sigmoidRegression",
-    "Layer.sigmoidRegressionExact",
-    "Layer.sigmoidSingh",
     "Layer.softplus",
     "Layer.square",
     "Layer.tanh",
-    "Layer.tanhRegression",
-    "Layer.tanhRegressionExact",
-    "Layer.tanhSingh",
     "NeuralNetwork.enclose",
     "NeuralNetwork.eval"
    ],
@@ -7416,15 +7539,9 @@
     "Layer.relu",
     "Layer.root",
     "Layer.sigmoid",
-    "Layer.sigmoidRegression",
-    "Layer.sigmoidRegressionExact",
-    "Layer.sigmoidSingh",
     "Layer.softplus",
     "Layer.square",
     "Layer.tanh",
-    "Layer.tanhRegression",
-    "Layer.tanhRegressionExact",
-    "Layer.tanhSingh",
     "NeuralNetwork.enclose",
     "NeuralNetwork.eval",
     "WeightNetwork.normalForm"
@@ -7653,7 +7770,7 @@
     }
    ],
    "status": "proven",
-   "note": "the handler runs `Float.SetBasedNet.verifyCrownBab`; `unsat` is `SetBasedNet.verifyCrownBab_verified`, `sat` `verifyCrownBab_falsified`.",
+   "note": "the handler runs `Float.SetBasedNet.verifyCrownBab`; `unsat` is `SetBasedNet.verifyCrownBab_verified` at any slopes, multipliers and next neurons (`guides`: CORA.cpp's steps in the search dtype), `sat` `verifyCrownBab_falsified`.",
    "tests": [
     "tests/global/oracle/test_lean_nn_verify_crown.cpp"
    ],
@@ -7671,10 +7788,10 @@
    "note": "covers the input-split score inside the proven configuration of neuralNetwork.verifyZonotack; its use for neuron splits and ReLU rows is outside CORALean's verify",
    "missing": "covers the input-split score inside the proven configuration of neuralNetwork.verifyZonotack; its use for neuron splits and ReLU rows is outside CORALean's verify",
    "tests": [
-    "tests/global/oracle/test_lean_nn_verify_zonotack.cpp"
+    "tests/global/oracle/test_lean_nn_verify_heuristics.cpp"
    ],
    "rows": [
-    "nn/neuralNetwork/verify"
+    "coracpp/neuralNetwork/verify_split_heuristics"
    ]
   },
   "neuralNetwork.verifyPgd": {
@@ -7698,15 +7815,31 @@
    "lean": [
     "Float.SetBasedNet.verify"
    ],
-   "theorems": [],
-   "status": "conditional",
-   "note": "proven for dense ReLU chains at `fourier_motzkin_order` \"coralean\", `exact_backprop` false, input splits only (`num_neuron_splits` 0, `num_relu_constraints` 0): `unsat` is `SetBasedNet.verify_encloseChain_verified` (bounding conzonotope) or `verify_crownBounding_verified` (`zonotope-alpha` / `backward_bound`, either `alpha_method`, limited `num_init_gens` / `num_approx_err` with `alpha_method` \"crown\"), `sat` `verify_falsified`. Limits: the VNN-COMP presets run `fourier_motzkin_order` \"cora\" and `exact_backprop` true, which no theorem covers; neuron-split rows, ReLU rows and folded bounding are not modelled; convolutions are not tested",
-   "missing": "proven for dense ReLU chains at `fourier_motzkin_order` \"coralean\", `exact_backprop` false, input splits only (`num_neuron_splits` 0, `num_relu_constraints` 0): `unsat` is `SetBasedNet.verify_encloseChain_verified` (bounding conzonotope) or `verify_crownBounding_verified` (`zonotope-alpha` / `backward_bound`, either `alpha_method`, limited `num_init_gens` / `num_approx_err` with `alpha_method` \"crown\"), `sat` `verify_falsified`. Limits: the VNN-COMP presets run `fourier_motzkin_order` \"cora\" and `exact_backprop` true, which no theorem covers; neuron-split rows, ReLU rows and folded bounding are not modelled; convolutions are not tested",
+   "theorems": [
+    {
+     "name": "CORALean.Float.SetBasedNet.verify_encloseChain_verified",
+     "states": "states the result"
+    },
+    {
+     "name": "CORALean.Float.SetBasedNet.verify_crownBounding_verified",
+     "states": "bound holds"
+    },
+    {
+     "name": "CORALean.Float.SetBasedNet.verify_falsified",
+     "states": "states the result"
+    }
+   ],
+   "status": "proven",
+   "note": "the handler runs `Float.SetBasedNet.verify` with CORA.cpp's order of Fourier-Motzkin, splits (`split_choices`) and ReLU rows (`relu_row_choices`); `unsat` is `SetBasedNet.verify_encloseChain_verified` (bounding conzonotope) or `verify_crownBounding_verified` (`zonotope-alpha` / `backward_bound`), `sat` `verify_falsified`; any split covers (`verify_children_cover`). `dops.guaranteed` refuses a negative margin only, and the probe of `step_rescale` is the test whether a box stopped moving, which only ends the refinement.",
    "tests": [
     "tests/global/oracle/test_lean_nn_verify_crown.cpp",
+    "tests/global/oracle/test_lean_nn_verify_presets.cpp",
     "tests/global/oracle/test_lean_nn_verify_zonotack.cpp"
    ],
    "rows": [
+    "coracpp/neuralNetwork/crown_bab",
+    "coracpp/neuralNetwork/crown_bounds",
+    "coracpp/neuralNetwork/verify_bounding",
     "nn/neuralNetwork/verify"
    ]
   },
@@ -8159,15 +8292,26 @@
    "lean": [
     "NonlinearSys.FloatHessModel.linReachPolyAdaptivePassFloat"
    ],
-   "theorems": [],
-   "status": "conditional",
-   "note": "served at nearest only (requireUnguaranteed): its theorem assumes the model `Encloses` the system, which no proof discharges for the model built from the request",
-   "missing": "served at nearest only (requireUnguaranteed): its theorem assumes the model `Encloses` the system, which no proof discharges for the model built from the request",
+   "theorems": [
+    {
+     "name": "CORALean.NonlinearSys.dynModelFloat_linReachPolyAdaptivePassFloat_outer",
+     "states": "encloses (outer)"
+    },
+    {
+     "name": "CORALean.NonlinearSys.FloatHessModel.Encloses.linReachPolyAdaptivePassFloat_outer",
+     "states": "encloses (outer)"
+    }
+   ],
+   "status": "proven",
+   "note": "the theorem has no hypothesis on the dynamics' trees: the run checks on every box the proof reads that each operation is defined and smooth there, and refuses otherwise",
    "tests": [
     "tests/global/oracle/test_lean_nonlinear_sys_poly_adaptive.cpp"
    ],
    "rows": [
-    "contDynamics/nonlinearSys/priv_abstractionError_adaptive"
+    "contDynamics/nonlinearSys/linReach_adaptive",
+    "contDynamics/nonlinearSys/priv_abstractionError_adaptive",
+    "contDynamics/nonlinearSys/priv_precompStatError_adaptive",
+    "contSet/polyZonotope/priv_reduceAdaptive"
    ]
   },
   "nonlinearSys.ordersAdaptive": {
@@ -8187,31 +8331,24 @@
     "contDynamics/nonlinearSys/priv_abstractionError_adaptive"
    ]
   },
-  "nonlinearSys.polyOps": {
-   "handler": "src/CORALean/Examples/Oracle/Ops/NonlinearSysOps.lean: handleNonlinearSysOp",
-   "lean": [
-    "NonlinearSys.FloatModel.reachFloat"
-   ],
-   "theorems": [],
-   "status": "unproven",
-   "note": "served at nearest only: the reductions branch on rounded values (refused at guaranteed dtypes; no theorem)",
-   "missing": "served at nearest only: the reductions branch on rounded values (refused at guaranteed dtypes; no theorem)",
-   "tests": [
-    "tests/global/oracle/test_lean_nonlinear_sys_poly_ops.cpp"
-   ],
-   "rows": [
-    "contSet/polyZonotope/priv_reduceAdaptive"
-   ]
-  },
   "nonlinearSys.polyWindow": {
    "handler": "src/CORALean/Examples/Oracle/Ops/NonlinearSysOps.lean: handleNonlinearSysOp",
    "lean": [
-    "LinearSys.canonicalFloat"
+    "LinearSys.polyWindowFloat",
+    "LinearSys.polyPointFloat"
    ],
-   "theorems": [],
-   "status": "conditional",
-   "note": "served at nearest only (requireUnguaranteed): its theorem assumes the model `Encloses` the system, which no proof discharges for the model built from the request",
-   "missing": "served at nearest only (requireUnguaranteed): its theorem assumes the model `Encloses` the system, which no proof discharges for the model built from the request",
+   "theorems": [
+    {
+     "name": "CORALean.LinearSys.IsCanonicalTrajectory.polyWindowFloat_outer",
+     "states": "encloses (outer)"
+    },
+    {
+     "name": "CORALean.LinearSys.IsCanonicalTrajectory.polyPointFloat_outer",
+     "states": "encloses (outer)"
+    }
+   ],
+   "status": "proven",
+   "note": "the handler runs `LinearSys.polyWindowFloat` and `LinearSys.polyPointFloat` on the canonical system of the request's matrix, refusing a time step not above 0; `polyWindowFloat_outer` and `polyPointFloat_outer` hold every solution, with no hypothesis on a model",
    "tests": [
     "tests/global/oracle/test_lean_nonlinear_sys_poly_window.cpp"
    ],
@@ -8254,11 +8391,14 @@
     "contDynamics/contDynamics/priv_abstrerr_lin",
     "contDynamics/contDynamics/reach",
     "contDynamics/nonlinearSys/initReach",
+    "contDynamics/nonlinearSys/linReach_adaptive",
     "contDynamics/nonlinearSys/linearize",
     "contDynamics/nonlinearSys/nonlinearSys",
     "contDynamics/nonlinearSys/post",
     "contDynamics/nonlinearSys/priv_abstractionError_adaptive",
-    "contDynamics/nonlinearSys/reach_adaptive"
+    "contDynamics/nonlinearSys/priv_precompStatError_adaptive",
+    "contDynamics/nonlinearSys/reach_adaptive",
+    "contSet/polyZonotope/priv_reduceAdaptive"
    ]
   },
   "nonlinearSys.reachAdaptive": {
@@ -8291,18 +8431,28 @@
   "nonlinearSys.reachPolyAdaptive": {
    "handler": "src/CORALean/Examples/Oracle/Ops/NonlinearSysOps.lean: handleNonlinearSysOp",
    "lean": [
-    "NonlinearSys.FloatHessModel.reachPolyAdaptiveFloat",
-    "NonlinearSys.FloatModel.reachFloat"
+    "NonlinearSys.FloatHessModel.reachPolyAdaptiveFloat"
    ],
-   "theorems": [],
-   "status": "conditional",
-   "note": "served at nearest only (requireUnguaranteed): its theorem assumes the model `Encloses` the system, which no proof discharges for the model built from the request",
-   "missing": "served at nearest only (requireUnguaranteed): its theorem assumes the model `Encloses` the system, which no proof discharges for the model built from the request",
+   "theorems": [
+    {
+     "name": "CORALean.NonlinearSys.dynModelFloat_reachPolyAdaptiveFloat_outer",
+     "states": "encloses (outer)"
+    },
+    {
+     "name": "CORALean.NonlinearSys.FloatHessModel.Encloses.reachPolyAdaptiveFloat_outer",
+     "states": "encloses (outer)"
+    }
+   ],
+   "status": "proven",
+   "note": "the theorem has no hypothesis on the dynamics' trees: the run checks on every box the proof reads that each operation is defined and smooth there, and refuses otherwise",
    "tests": [
     "tests/global/oracle/test_lean_nonlinear_sys_poly_adaptive.cpp"
    ],
    "rows": [
-    "contDynamics/nonlinearSys/priv_abstractionError_adaptive"
+    "contDynamics/nonlinearSys/linReach_adaptive",
+    "contDynamics/nonlinearSys/priv_abstractionError_adaptive",
+    "contDynamics/nonlinearSys/priv_precompStatError_adaptive",
+    "contSet/polyZonotope/priv_reduceAdaptive"
    ]
   },
   "parallelHybridAutomaton.mergeFlows": {
@@ -8403,6 +8553,7 @@
    ],
    "rows": [
     "contSet/polyZonotope/compact_",
+    "contSet/polyZonotope/priv_multiply",
     "coracpp/polyZonotope/compact_gens",
     "coracpp/polyZonotope/exponents"
    ]
@@ -8414,6 +8565,10 @@
    ],
    "theorems": [
     {
+     "name": "CORALean.Float.PolyZonotope.compactGensStored_eq",
+     "states": "equals a proven definition"
+    },
+    {
      "name": "CORALean.Float.PolyZonotope.compactGens_outer",
      "states": "encloses (outer)"
     }
@@ -8423,6 +8578,7 @@
     "tests/global/oracle/test_lean_poly_zonotope_exponents.cpp"
    ],
    "rows": [
+    "contSet/polyZonotope/priv_multiply",
     "coracpp/polyZonotope/exponents"
    ]
   },
@@ -8439,10 +8595,16 @@
    ],
    "status": "proven",
    "tests": [
+    "tests/global/oracle/test_lean_nonlinear_sys_poly_adaptive.cpp",
     "tests/global/oracle/test_lean_poly_zonotope.cpp",
     "tests/global/oracle/test_lean_poly_zonotope_exponents.cpp"
    ],
    "rows": [
+    "contDynamics/nonlinearSys/linReach_adaptive",
+    "contDynamics/nonlinearSys/priv_abstractionError_adaptive",
+    "contDynamics/nonlinearSys/priv_precompStatError_adaptive",
+    "contSet/polyZonotope/priv_multiply",
+    "contSet/polyZonotope/priv_reduceAdaptive",
     "contSet/polyZonotope/splitLongestGen",
     "coracpp/polyZonotope/exponents"
    ]
@@ -8492,10 +8654,15 @@
    "status": "trivial",
    "note": "an accessor: the dimension of the parsed set",
    "tests": [
+    "tests/global/oracle/test_lean_nonlinear_sys_poly_adaptive.cpp",
     "tests/global/oracle/test_lean_poly_zonotope.cpp"
    ],
    "rows": [
+    "contDynamics/nonlinearSys/linReach_adaptive",
+    "contDynamics/nonlinearSys/priv_abstractionError_adaptive",
+    "contDynamics/nonlinearSys/priv_precompStatError_adaptive",
     "contSet/polyZonotope/dim",
+    "contSet/polyZonotope/priv_reduceAdaptive",
     "contSet/polyZonotope/splitLongestGen"
    ]
   },
@@ -8578,6 +8745,7 @@
    ],
    "rows": [
     "contSet/polyZonotope/exactPlus",
+    "contSet/polyZonotope/priv_multiply",
     "contSet/polyZonotope/splitLongestGen",
     "coracpp/polyZonotope/exponents"
    ]
@@ -8771,6 +8939,7 @@
    ],
    "rows": [
     "contSet/polyZonotope/linComb",
+    "contSet/polyZonotope/priv_multiply",
     "coracpp/polyZonotope/exponents"
    ]
   },
@@ -8796,6 +8965,7 @@
    ],
    "rows": [
     "contSet/polyZonotope/matMap",
+    "contSet/polyZonotope/priv_multiply",
     "coracpp/polyZonotope/exponents"
    ]
   },
@@ -8843,6 +9013,7 @@
     "tests/global/oracle/test_lean_poly_zonotope_exponents.cpp"
    ],
    "rows": [
+    "contSet/polyZonotope/priv_multiply",
     "coracpp/polyZonotope/exponents"
    ]
   },
@@ -9114,6 +9285,7 @@
     "tests/global/oracle/test_lean_poly_zonotope_maps.cpp"
    ],
    "rows": [
+    "contSet/polyZonotope/priv_multiply",
     "contSet/polyZonotope/restructure",
     "coracpp/polyZonotope/exponents"
    ]
@@ -9713,11 +9885,13 @@
    "status": "proven",
    "note": "CORA.cpp runs linprog_certify, bit-exact with `LinProg.certify`, which the oracle runs at every dtype, `nearest` included, for the requests with `certify` that CORA.cpp sends; the arithmetic of the check is exact",
    "tests": [
+    "tests/global/oracle/test_lean_polytope_box_programs.cpp",
     "tests/global/oracle/test_lean_polytope_solver_programs.cpp"
    ],
    "rows": [
     "contSet/polytope/priv_feasiblePoint",
-    "coracpp/polytope/box_programs"
+    "coracpp/polytope/box_programs",
+    "coracpp/polytope/solver_programs"
    ]
   },
   "polytope.cartProd": {
@@ -9766,36 +9940,89 @@
     "contSet/polytope/center"
    ]
   },
-  "polytope.compactRows": {
+  "polytope.compactRows:compactToEquality": {
    "handler": "src/CORALean/Examples/Oracle/Ops/PolytopeProgramOps.lean: handlePolytopeProgramOp",
    "lean": [
-    "Float.HPolytope.conZonotope",
-    "Float.HPolytope.ellipsoid",
-    "Float.HPolytope.interval",
-    "Float.HPolytope.toSet",
-    "Float.VPolytope.boundDot",
-    "Float.VPolytope.conZonotope",
-    "Float.VPolytope.ellipsoid",
-    "Float.VPolytope.hPolytope",
-    "Float.VPolytope.interval",
-    "Float.VPolytope.plus",
-    "Float.VPolytope.toSet",
-    "Float.VPolytope.vec",
-    "Real.HPolytope.rowLin",
-    "Real.HPolytope.vPolytope",
-    "Real.VPolytope.map"
+    "HalfspaceRows.compactToEqualityFloat"
    ],
    "theorems": [],
-   "status": "unproven",
-   "note": "served at nearest only: the tests of zero and closeness branch on rounded values (refused at guaranteed dtypes; no theorem)",
-   "missing": "served at nearest only: the tests of zero and closeness branch on rounded values (refused at guaranteed dtypes; no theorem)",
+   "status": "proven",
+   "note": "`compactToEqualityFloat_exact`: exactly opposite rows as one equality describe the same set",
+   "missing": "`compactToEqualityFloat_exact`: exactly opposite rows as one equality describe the same set",
    "tests": [
     "tests/global/oracle/test_lean_polytope_compact_rows.cpp"
    ],
    "rows": [
     "contSet/polytope/priv_compact_toEquality",
     "contSet/polytope/priv_compact_zeros",
-    "contSet/polytope/priv_equalityToInequality",
+    "contSet/polytope/priv_equalityToInequality"
+   ]
+  },
+  "polytope.compactRows:compactZeros": {
+   "handler": "src/CORALean/Examples/Oracle/Ops/PolytopeProgramOps.lean: handlePolytopeProgramOp",
+   "lean": [
+    "HalfspaceRows.compactZerosFloat"
+   ],
+   "theorems": [],
+   "status": "proven",
+   "note": "`compactZerosFloat_outer`: no point is lost, and empty is only answered for the empty set",
+   "missing": "`compactZerosFloat_outer`: no point is lost, and empty is only answered for the empty set",
+   "tests": [
+    "tests/global/oracle/test_lean_polytope_compact_rows.cpp"
+   ],
+   "rows": [
+    "contSet/polytope/priv_compact_toEquality",
+    "contSet/polytope/priv_compact_zeros",
+    "contSet/polytope/priv_equalityToInequality"
+   ]
+  },
+  "polytope.compactRows:equalityToInequality": {
+   "handler": "src/CORALean/Examples/Oracle/Ops/PolytopeProgramOps.lean: handlePolytopeProgramOp",
+   "lean": [
+    "HalfspaceRows.equalityToInequalityFloat"
+   ],
+   "theorems": [],
+   "status": "proven",
+   "note": "`equalityToInequalityFloat_exact`: the two inequalities describe the same set",
+   "missing": "`equalityToInequalityFloat_exact`: the two inequalities describe the same set",
+   "tests": [
+    "tests/global/oracle/test_lean_polytope_compact_rows.cpp"
+   ],
+   "rows": [
+    "contSet/polytope/priv_compact_toEquality",
+    "contSet/polytope/priv_compact_zeros",
+    "contSet/polytope/priv_equalityToInequality"
+   ]
+  },
+  "polytope.compactRows:normalizeOffsets": {
+   "handler": "src/CORALean/Examples/Oracle/Ops/PolytopeProgramOps.lean: handlePolytopeProgramOp",
+   "lean": [
+    "HalfspaceRows.normalizeOffsetsFloat"
+   ],
+   "theorems": [],
+   "status": "unproven",
+   "note": "the rounded divisions tilt the halfspaces: no theorem",
+   "missing": "the rounded divisions tilt the halfspaces: no theorem",
+   "tests": [
+    "tests/global/oracle/test_lean_polytope_normalize_rows.cpp"
+   ],
+   "rows": [
+    "contSet/polytope/priv_normalizeConstraints"
+   ]
+  },
+  "polytope.compactRows:normalizeRows": {
+   "handler": "src/CORALean/Examples/Oracle/Ops/PolytopeProgramOps.lean: handlePolytopeProgramOp",
+   "lean": [
+    "HalfspaceRows.normalizeRowsFloat"
+   ],
+   "theorems": [],
+   "status": "unproven",
+   "note": "the rounded divisions tilt the halfspaces: no theorem",
+   "missing": "the rounded divisions tilt the halfspaces: no theorem",
+   "tests": [
+    "tests/global/oracle/test_lean_polytope_normalize_rows.cpp"
+   ],
+   "rows": [
     "contSet/polytope/priv_normalizeConstraints"
    ]
   },
@@ -9891,7 +10118,7 @@
    ],
    "rows": [
     "contSet/polytope/priv_feasiblePoint",
-    "coracpp/polytope/box_programs"
+    "coracpp/polytope/solver_programs"
    ]
   },
   "polytope.interval": {
@@ -10193,7 +10420,7 @@
     "contSet/polytope/priv_feasiblePoint",
     "contSet/polytope/priv_representsa_emptySet",
     "contSet/polytope/priv_supportFunc",
-    "coracpp/polytope/box_programs"
+    "coracpp/polytope/solver_programs"
    ]
   },
   "polytope.project": {
@@ -10717,15 +10944,43 @@
   "sparseMatrix.ops": {
    "handler": "src/CORALean/Examples/Oracle/Ops/SparseMatrixOps.lean: handleSparseMatrixOp",
    "lean": [
-    "Real.HPolytope.rowLin",
-    "Real.relu",
-    "reduceOnTheFly",
-    "reluSlope"
+    "sparseMatrixFloat",
+    "SparseMatrixData.matvecFloat",
+    "SparseMatrixData.matvecDownFloat",
+    "SparseMatrixData.augmentColumnFloat"
    ],
-   "theorems": [],
-   "status": "unproven",
-   "note": "served at nearest only: the sums are rounded to nearest (refused at guaranteed dtypes; no theorem)",
-   "missing": "served at nearest only: the sums are rounded to nearest (refused at guaranteed dtypes; no theorem)",
+   "theorems": [
+    {
+     "name": "CORALean.sparseMatrixFloat_entry",
+     "states": "states the result"
+    },
+    {
+     "name": "CORALean.SparseMatrixData.matvecFloat_le",
+     "states": "bound holds"
+    },
+    {
+     "name": "CORALean.SparseMatrixData.matvecDownFloat_le",
+     "states": "bound holds"
+    },
+    {
+     "name": "CORALean.sparseMatrixFloat_denseFloat",
+     "states": "states the result"
+    },
+    {
+     "name": "CORALean.sparseMatrixFloat_transposeFloat",
+     "states": "states the result"
+    },
+    {
+     "name": "CORALean.SparseMatrixData.augmentColumnFloat_row",
+     "states": "states the result"
+    },
+    {
+     "name": "CORALean.sparseMatrixFloat_quadBoundUpFloat",
+     "states": "bound holds"
+    }
+   ],
+   "status": "proven",
+   "note": "the handler runs the definitions of `SparseMatrixFloat.lean` at `nearest`, which CORA.cpp is bit-exact with; each has its theorem (those of the dense matrix, the transpose and the quadratic bound are stated of the matrix `sparseMatrixFloat` builds)",
    "tests": [
     "tests/global/oracle/test_lean_sparse_matrix.cpp"
    ],
@@ -12759,6 +13014,31 @@
    ],
    "status": "proven",
    "note": "through the interface instance, whose verdict is `Float.step_disjointBundles`; `Float.step_disjointBundles_sound` states what a sound result is",
+   "tests": [
+    "tests/global/oracle/test_lean_zono_bundle.cpp"
+   ],
+   "rows": [
+    "contSet/zonoBundle/isIntersecting_"
+   ]
+  },
+  "zonoBundle.isIntersectingExact": {
+   "handler": "src/CORALean/Examples/Oracle/Ops/ZonoBundleOps.lean: handleZonoBundleOp",
+   "lean": [
+    "Float.ZonoBundle.disjointExact",
+    "Float.ZonoBundle.intersection"
+   ],
+   "theorems": [
+    {
+     "name": "CORALean.Float.ZonoBundle.disjointExact_sound",
+     "states": "exact"
+    },
+    {
+     "name": "CORALean.Float.ZonoBundle.disjointExact_intersection",
+     "states": "exact"
+    }
+   ],
+   "status": "proven",
+   "note": "the handler runs `Float.ZonoBundle.disjointExact` of the intersection of the bundles; `disjointExact_sound` and `disjointExact_intersection` state that a true answer proves they share no point",
    "tests": [
     "tests/global/oracle/test_lean_zono_bundle.cpp"
    ],
@@ -15047,7 +15327,7 @@
      "ops": [
       "conPolyZono.quadMap"
      ],
-     "certified": false
+     "certified": true
     },
     "contSet/conPolyZono/rescale": {
      "ops": [
@@ -15121,7 +15401,7 @@
      "ops": [
       "conZonotope.and"
      ],
-     "certified": true
+     "certified": false
     },
     "contSet/conZonotope/cartProd_": {
      "ops": [
@@ -15167,13 +15447,13 @@
    "ops": [
     "conZonotope.cut"
    ],
-   "certified": false,
+   "certified": true,
    "rows": {
     "coracpp/conZonotope/cut": {
      "ops": [
       "conZonotope.cut"
      ],
-     "certified": false
+     "certified": true
     }
    }
   },
@@ -15292,7 +15572,7 @@
      "ops": [
       "conZonotope.factorPrograms"
      ],
-     "certified": false
+     "certified": true
     }
    }
   },
@@ -15920,7 +16200,7 @@
      "ops": [
       "ellipsoid.isBigger"
      ],
-     "certified": true
+     "certified": false
     },
     "contSet/ellipsoid/isBounded": {
      "ops": [
@@ -15932,7 +16212,7 @@
      "ops": [
       "ellipsoid.isFullDim"
      ],
-     "certified": true
+     "certified": false
     },
     "contSet/ellipsoid/isequal": {
      "ops": [
@@ -16013,7 +16293,7 @@
      "ops": [
       "ellipsoid.enclosePoints"
      ],
-     "certified": true
+     "certified": false
     },
     "contSet/ellipsoid/isnan": {
      "ops": [
@@ -16336,13 +16616,13 @@
    "ops": [
     "floatPrimitives.calls"
    ],
-   "certified": false,
+   "certified": true,
    "rows": {
     "coracpp/global/float_primitives": {
      "ops": [
       "floatPrimitives.calls"
      ],
-     "certified": false
+     "certified": true
     }
    }
   },
@@ -16553,7 +16833,7 @@
      "ops": [
       "hybridAutomaton.reach"
      ],
-     "certified": true
+     "certified": false
     },
     "hybridDynamics/location/guardIntersect": {
      "ops": [
@@ -16565,7 +16845,7 @@
      "ops": [
       "hybridAutomaton.reach"
      ],
-     "certified": true
+     "certified": false
     }
    }
   },
@@ -17740,7 +18020,7 @@
     "krylov.windowBound",
     "krylov.windows"
    ],
-   "certified": false,
+   "certified": true,
    "rows": {
     "contDynamics/linearSys/priv_subspace_Krylov_individual_Jawecki": {
      "ops": [
@@ -17758,7 +18038,7 @@
       "krylov.windowBound",
       "krylov.windows"
      ],
-     "certified": false
+     "certified": true
     }
    }
   },
@@ -17833,7 +18113,7 @@
      "ops": [
       "linearSys.canonicalForm"
      ],
-     "certified": true
+     "certified": false
     },
     "contDynamics/linearSys/isCanonicalForm": {
      "ops": [
@@ -18011,7 +18291,7 @@
      "ops": [
       "linearSys.errorSolution_adaptive"
      ],
-     "certified": true
+     "certified": false
     }
    }
   },
@@ -18290,13 +18570,13 @@
    "ops": [
     "location.calcBasis"
    ],
-   "certified": false,
+   "certified": true,
    "rows": {
     "hybridDynamics/location/calcBasis": {
      "ops": [
       "location.calcBasis"
      ],
-     "certified": false
+     "certified": true
     }
    }
   },
@@ -18372,7 +18652,7 @@
      "ops": [
       "location.potInt"
      ],
-     "certified": true
+     "certified": false
     }
    }
   },
@@ -18437,7 +18717,7 @@
      "ops": [
       "matZonotope.representsa"
      ],
-     "certified": true
+     "certified": false
     },
     "others/matZonotope/transpose": {
      "ops": [
@@ -18601,14 +18881,14 @@
       "neuralNetwork.evaluate",
       "nnLayer.evaluateZonotope"
      ],
-     "certified": true
+     "certified": false
     },
     "nn/layers/nnReLULayer": {
      "ops": [
       "neuralNetwork.evaluate",
       "nnLayer.evaluateZonotope"
      ],
-     "certified": true
+     "certified": false
     },
     "nn/layers/nnRootLayer": {
      "ops": [
@@ -19020,12 +19300,26 @@
     "neuralNetwork.verifyCrownBab",
     "neuralNetwork.verifyZonotack"
    ],
-   "certified": false,
+   "certified": true,
    "rows": {
     "nn/neuralNetwork/verify": {
      "ops": [
       "neuralNetwork.verifyCrownBab",
       "neuralNetwork.verifyZonotack"
+     ],
+     "certified": true
+    }
+   }
+  },
+  "tests/global/oracle/test_lean_nn_verify_heuristics.cpp": {
+   "ops": [
+    "neuralNetwork.verifyHeuristic"
+   ],
+   "certified": false,
+   "rows": {
+    "coracpp/neuralNetwork/verify_split_heuristics": {
+     "ops": [
+      "neuralNetwork.verifyHeuristic"
      ],
      "certified": false
     }
@@ -19045,19 +19339,49 @@
     }
    }
   },
-  "tests/global/oracle/test_lean_nn_verify_zonotack.cpp": {
+  "tests/global/oracle/test_lean_nn_verify_presets.cpp": {
    "ops": [
-    "neuralNetwork.verifyHeuristic",
     "neuralNetwork.verifyZonotack"
    ],
-   "certified": false,
+   "certified": true,
+   "rows": {
+    "coracpp/neuralNetwork/crown_bab": {
+     "ops": [
+      "neuralNetwork.verifyZonotack"
+     ],
+     "certified": true
+    },
+    "coracpp/neuralNetwork/crown_bounds": {
+     "ops": [
+      "neuralNetwork.verifyZonotack"
+     ],
+     "certified": true
+    },
+    "coracpp/neuralNetwork/verify_bounding": {
+     "ops": [
+      "neuralNetwork.verifyZonotack"
+     ],
+     "certified": true
+    },
+    "nn/neuralNetwork/verify": {
+     "ops": [
+      "neuralNetwork.verifyZonotack"
+     ],
+     "certified": true
+    }
+   }
+  },
+  "tests/global/oracle/test_lean_nn_verify_zonotack.cpp": {
+   "ops": [
+    "neuralNetwork.verifyZonotack"
+   ],
+   "certified": true,
    "rows": {
     "nn/neuralNetwork/verify": {
      "ops": [
-      "neuralNetwork.verifyHeuristic",
       "neuralNetwork.verifyZonotack"
      ],
-     "certified": false
+     "certified": true
     }
    }
   },
@@ -19107,25 +19431,25 @@
    "ops": [
     "neurNetContrSys.reach"
    ],
-   "certified": false,
+   "certified": true,
    "rows": {
     "contDynamics/neurNetContrSys/reach": {
      "ops": [
       "neurNetContrSys.reach"
      ],
-     "certified": false
+     "certified": true
     },
     "contDynamics/nonlinearSys/initReach": {
      "ops": [
       "neurNetContrSys.reach"
      ],
-     "certified": false
+     "certified": true
     },
     "contDynamics/nonlinearSys/post": {
      "ops": [
       "neurNetContrSys.reach"
      ],
-     "certified": false
+     "certified": true
     }
    }
   },
@@ -19173,13 +19497,13 @@
      "ops": [
       "zonotope.reduce"
      ],
-     "certified": true
+     "certified": false
     },
     "contDynamics/nonlinDASys/post": {
      "ops": [
       "zonotope.reduce"
      ],
-     "certified": true
+     "certified": false
     }
    }
   },
@@ -19229,7 +19553,7 @@
       "nonlinearSys.reach",
       "nonlinearSys.reachAdaptive"
      ],
-     "certified": true
+     "certified": false
     },
     "contDynamics/nonlinearSys/reach_adaptive": {
      "ops": [
@@ -19257,13 +19581,13 @@
       "nonlinearSys.linReach",
       "nonlinearSys.reach"
      ],
-     "certified": true
+     "certified": false
     },
     "contDynamics/contDynamics/reach": {
      "ops": [
       "nonlinearSys.reach"
      ],
-     "certified": true
+     "certified": false
     },
     "contDynamics/nonlinearSys/initReach": {
      "ops": [
@@ -19277,7 +19601,7 @@
       "nonlinearSys.linReach",
       "nonlinearSys.reach"
      ],
-     "certified": true
+     "certified": false
     },
     "contDynamics/nonlinearSys/nonlinearSys": {
      "ops": [
@@ -19311,7 +19635,7 @@
      "ops": [
       "nonlinearSys.linReachPoly"
      ],
-     "certified": true
+     "certified": false
     },
     "contDynamics/nonlinearSys/initReach": {
      "ops": [
@@ -19343,31 +19667,57 @@
    "ops": [
     "nonlinearSys.linReachPolyAdaptivePass",
     "nonlinearSys.reach",
-    "nonlinearSys.reachPolyAdaptive"
+    "nonlinearSys.reachPolyAdaptive",
+    "polyZonotope.constructor",
+    "polyZonotope.dim"
    ],
-   "certified": false,
+   "certified": true,
    "rows": {
+    "contDynamics/nonlinearSys/linReach_adaptive": {
+     "ops": [
+      "nonlinearSys.linReachPolyAdaptivePass",
+      "nonlinearSys.reach",
+      "nonlinearSys.reachPolyAdaptive",
+      "polyZonotope.constructor",
+      "polyZonotope.dim"
+     ],
+     "certified": true
+    },
     "contDynamics/nonlinearSys/priv_abstractionError_adaptive": {
      "ops": [
       "nonlinearSys.linReachPolyAdaptivePass",
       "nonlinearSys.reach",
-      "nonlinearSys.reachPolyAdaptive"
+      "nonlinearSys.reachPolyAdaptive",
+      "polyZonotope.constructor",
+      "polyZonotope.dim"
      ],
-     "certified": false
-    }
-   }
-  },
-  "tests/global/oracle/test_lean_nonlinear_sys_poly_ops.cpp": {
-   "ops": [
-    "nonlinearSys.polyOps"
-   ],
-   "certified": false,
-   "rows": {
+     "certified": true
+    },
+    "contDynamics/nonlinearSys/priv_precompStatError_adaptive": {
+     "ops": [
+      "nonlinearSys.linReachPolyAdaptivePass",
+      "nonlinearSys.reach",
+      "nonlinearSys.reachPolyAdaptive",
+      "polyZonotope.constructor",
+      "polyZonotope.dim"
+     ],
+     "certified": true
+    },
+    "contDynamics/nonlinearSys/reach_adaptive": {
+     "ops": [
+      "nonlinearSys.reach"
+     ],
+     "certified": true
+    },
     "contSet/polyZonotope/priv_reduceAdaptive": {
      "ops": [
-      "nonlinearSys.polyOps"
+      "nonlinearSys.linReachPolyAdaptivePass",
+      "nonlinearSys.reach",
+      "nonlinearSys.reachPolyAdaptive",
+      "polyZonotope.constructor",
+      "polyZonotope.dim"
      ],
-     "certified": false
+     "certified": true
     }
    }
   },
@@ -19375,13 +19725,13 @@
    "ops": [
     "nonlinearSys.polyWindow"
    ],
-   "certified": false,
+   "certified": true,
    "rows": {
     "contDynamics/linearSys/initReach_adaptive": {
      "ops": [
       "nonlinearSys.polyWindow"
      ],
-     "certified": false
+     "certified": true
     }
    }
   },
@@ -19745,6 +20095,19 @@
    ],
    "certified": true,
    "rows": {
+    "contSet/polyZonotope/priv_multiply": {
+     "ops": [
+      "polyZonotope.compact",
+      "polyZonotope.compactGens",
+      "polyZonotope.constructor",
+      "polyZonotope.exactPlus",
+      "polyZonotope.linComb",
+      "polyZonotope.matMap",
+      "polyZonotope.mul",
+      "polyZonotope.restructure"
+     ],
+     "certified": true
+    },
     "coracpp/polyZonotope/compact_gens": {
      "ops": [
       "polyZonotope.compact"
@@ -20148,7 +20511,7 @@
      "ops": [
       "polytope.and"
      ],
-     "certified": true
+     "certified": false
     },
     "contSet/polytope/box": {
      "ops": [
@@ -20200,35 +20563,51 @@
     }
    }
   },
+  "tests/global/oracle/test_lean_polytope_box_programs.cpp": {
+   "ops": [
+    "polytope.boxPrograms"
+   ],
+   "certified": true,
+   "rows": {
+    "coracpp/polytope/box_programs": {
+     "ops": [
+      "polytope.boxPrograms"
+     ],
+     "certified": true
+    }
+   }
+  },
   "tests/global/oracle/test_lean_polytope_compact_rows.cpp": {
    "ops": [
-    "polytope.compactRows"
+    "polytope.compactRows:compactToEquality",
+    "polytope.compactRows:compactZeros",
+    "polytope.compactRows:equalityToInequality"
    ],
-   "certified": false,
+   "certified": true,
    "rows": {
     "contSet/polytope/priv_compact_toEquality": {
      "ops": [
-      "polytope.compactRows"
+      "polytope.compactRows:compactToEquality",
+      "polytope.compactRows:compactZeros",
+      "polytope.compactRows:equalityToInequality"
      ],
-     "certified": false
+     "certified": true
     },
     "contSet/polytope/priv_compact_zeros": {
      "ops": [
-      "polytope.compactRows"
+      "polytope.compactRows:compactToEquality",
+      "polytope.compactRows:compactZeros",
+      "polytope.compactRows:equalityToInequality"
      ],
-     "certified": false
+     "certified": true
     },
     "contSet/polytope/priv_equalityToInequality": {
      "ops": [
-      "polytope.compactRows"
+      "polytope.compactRows:compactToEquality",
+      "polytope.compactRows:compactZeros",
+      "polytope.compactRows:equalityToInequality"
      ],
-     "certified": false
-    },
-    "contSet/polytope/priv_normalizeConstraints": {
-     "ops": [
-      "polytope.compactRows"
-     ],
-     "certified": false
+     "certified": true
     }
    }
   },
@@ -20244,7 +20623,7 @@
       "interval.polytope",
       "polytope.and"
      ],
-     "certified": true
+     "certified": false
     },
     "contSet/polytope/polytope": {
      "ops": [
@@ -20283,7 +20662,7 @@
      "ops": [
       "polytope.isFullDim"
      ],
-     "certified": true
+     "certified": false
     },
     "contSet/polytope/isIntersecting_": {
      "ops": [
@@ -20313,7 +20692,7 @@
      "ops": [
       "polytope.mtimes"
      ],
-     "certified": true
+     "certified": false
     },
     "contSet/polytope/or": {
      "ops": [
@@ -20351,7 +20730,7 @@
      "ops": [
       "polytope.representsa"
      ],
-     "certified": true
+     "certified": false
     },
     "contSet/polytope/supportFunc_": {
      "ops": [
@@ -20396,6 +20775,22 @@
     }
    }
   },
+  "tests/global/oracle/test_lean_polytope_normalize_rows.cpp": {
+   "ops": [
+    "polytope.compactRows:normalizeOffsets",
+    "polytope.compactRows:normalizeRows"
+   ],
+   "certified": false,
+   "rows": {
+    "contSet/polytope/priv_normalizeConstraints": {
+     "ops": [
+      "polytope.compactRows:normalizeOffsets",
+      "polytope.compactRows:normalizeRows"
+     ],
+     "certified": false
+    }
+   }
+  },
   "tests/global/oracle/test_lean_polytope_programs.cpp": {
    "ops": [
     "polytope.programs"
@@ -20418,6 +20813,7 @@
   },
   "tests/global/oracle/test_lean_polytope_solver_programs.cpp": {
    "ops": [
+    "conZonotope.factorPrograms",
     "polytope.boxPrograms",
     "polytope.hullPrograms",
     "polytope.programs"
@@ -20426,14 +20822,16 @@
    "rows": {
     "contSet/polytope/priv_feasiblePoint": {
      "ops": [
+      "conZonotope.factorPrograms",
       "polytope.boxPrograms",
       "polytope.hullPrograms",
       "polytope.programs"
      ],
      "certified": false
     },
-    "coracpp/polytope/box_programs": {
+    "coracpp/polytope/solver_programs": {
      "ops": [
+      "conZonotope.factorPrograms",
       "polytope.boxPrograms",
       "polytope.hullPrograms",
       "polytope.programs"
@@ -20516,13 +20914,13 @@
    "ops": [
     "sparseMatrix.ops"
    ],
-   "certified": false,
+   "certified": true,
    "rows": {
     "coracpp/global/sparse_matrix": {
      "ops": [
       "sparseMatrix.ops"
      ],
-     "certified": false
+     "certified": true
     }
    }
   },
@@ -21610,11 +22008,25 @@
    "ops": [
     "global.trajectory"
    ],
-   "certified": false,
+   "certified": true,
    "rows": {
     "coracpp/global/trajectory": {
      "ops": [
       "global.trajectory"
+     ],
+     "certified": true
+    }
+   }
+  },
+  "tests/global/oracle/test_lean_trajectory_data.cpp": {
+   "ops": [
+    "global.trajectory:uniform"
+   ],
+   "certified": false,
+   "rows": {
+    "coracpp/global/trajectory_data": {
+     "ops": [
+      "global.trajectory:uniform"
      ],
      "certified": false
     }
@@ -21648,6 +22060,7 @@
     "zonoBundle.interval",
     "zonoBundle.isBounded",
     "zonoBundle.isIntersecting",
+    "zonoBundle.isIntersectingExact",
     "zonoBundle.isequal",
     "zonoBundle.lift"
    ],
@@ -21697,7 +22110,8 @@
     },
     "contSet/zonoBundle/isIntersecting_": {
      "ops": [
-      "zonoBundle.isIntersecting"
+      "zonoBundle.isIntersecting",
+      "zonoBundle.isIntersectingExact"
      ],
      "certified": true
     },
@@ -21926,13 +22340,13 @@
      "ops": [
       "zonotope.encloseMany"
      ],
-     "certified": true
+     "certified": false
     },
     "contSet/zonotope/enclosePoints": {
      "ops": [
       "zonotope.enclosePoints"
      ],
-     "certified": true
+     "certified": false
     },
     "contSet/zonotope/exactPlus": {
      "ops": [
@@ -21950,7 +22364,7 @@
      "ops": [
       "zonotope.isFullDim"
      ],
-     "certified": true
+     "certified": false
     },
     "contSet/zonotope/isIntersecting_": {
      "ops": [
@@ -21988,7 +22402,7 @@
      "ops": [
       "zonotope.polytope"
      ],
-     "certified": true
+     "certified": false
     }
    }
   },

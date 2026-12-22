@@ -27,9 +27,9 @@
 // Last update:   22-December-2026
 // Reviewed:      ---
 
-// CORA.cpp only: CORALean's ℚ and ToRat, for the checks of linprog_certify
+// CORA.cpp only: CORALean's ℚ and ToRat, part of the checks of linprog_certify
 // CORALean: Global/Float/RatUp.lean
-// CORA.cpp: coracpp/global/exact_rational
+// CORA.cpp: coracpp/global/linprog_certify
 
 #pragma once
 

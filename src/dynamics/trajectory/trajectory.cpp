@@ -11,6 +11,9 @@
 // decreasing or not of length K, the sampling time does not match t, or from_points gets no points
 // or too few outputs.
 //
+// What is rounded or compared with a tolerance (the times from a sampling time, the sampling time,
+// the constant flag and two checks) is in private/priv_sampling.cpp.
+//
 // Syntax:
 //           Trajectory T(u, x, y);
 //           Trajectory T(u, x, y, t);
@@ -43,9 +46,9 @@
 //
 // See also: concat, uniform_time_step
 
-// Authors:       Claude Opus 5.5
+// Authors:       Claude Opus 5.5, Claude Sonnet 5.6
 // Written:       30-November-2026
-// Last update:   02-December-2026
+// Last update:   22-December-2026
 // Reviewed:      ---
 
 // CORA authors: Laura Luetzow
@@ -58,10 +61,9 @@
 #include "cora/global/error.h"
 #include "cora/global/settings.h"
 #include "cora/global/tensor/tensor.h"
-#include "cora/global/tensor/tolerance.h"
+#include "dynamics/trajectory/private/priv.h"
 
 #include <algorithm>
-#include <cmath>
 #include <cstddef>
 #include <cstdint>
 #include <optional>
@@ -95,13 +97,6 @@ Tensor aux_batched(const Tensor &a, int64_t rank, const char *what) {
     return a.reshape(Shape(shape));
 }
 
-/// The largest absolute spread of the initial states over the realizations, (M, S, K, n).
-double aux_initial_spread(const Tensor &x) {
-    const Tensor first = x.slice(2, 0, 1);
-    return (first - first.slice(1, 0, 1)).abs().max().item();
-}
-
-
 /// The number of trajectories M, realizations S and time points K of the arrays u, x, y (each
 /// batched or not given) and of nt time points.
 std::tuple<int64_t, int64_t, int64_t> aux_counts(const std::optional<Tensor> &u,
@@ -132,46 +127,8 @@ std::tuple<int64_t, int64_t, int64_t> aux_counts(const std::optional<Tensor> &u,
     return {M, S, std::max<int64_t>(K, int64_t(nt))};
 }
 
-/// The time points: the given ones, or K of them from the sampling time.
-std::vector<double> aux_times(std::vector<double> t, int64_t K,
-                              const std::optional<double> &time_step) {
-    if (t.empty() && time_step) {
-        for (int64_t i = 0; i < K; ++i) {
-            t.push_back(double(i) * *time_step);
-        }
-    }
-    return t;
-}
-
-/// The average step of the time points (more than one).
-double aux_mean_step(const std::vector<double> &t) {
-    return (t.back() - t.front()) / double(t.size() - 1);
-}
-
-/// The sampling time: the given one, or the average step of the time points (0 for fewer than two).
-double aux_sampling_time(const std::vector<double> &t, const std::optional<double> &time_step) {
-    return time_step.value_or(t.size() > 1 ? aux_mean_step(t) : 0.0);
-}
-
-/// Whether every step of the time points equals the sampling time.
-bool aux_is_constant(const std::vector<double> &t, double time_step) {
-    bool constant = true;
-    for (std::size_t i = 1; i < t.size(); ++i) {
-        constant = constant && std::abs(t[i] - t[i - 1] - time_step) <= numerics::kSamplingMatch;
-    }
-    return constant;
-}
-
 
 // Checks ------------------------------------------------------------------------------------------
-
-/// Raises if the sampling time does not match the average of the time points.
-void aux_check_sampling(const std::optional<double> &time_step, double mean) {
-    if (!(!time_step || std::abs(*time_step - mean) <= numerics::kSamplingMatch)) {
-        CORA_FAIL(Error::wrong_input_in_constructor,
-                  std::string("time points and average sampling time do not match"));
-    }
-}
 
 /// Raises if the arrays u, x, y and the times t do not fit the K time points and M trajectories.
 void aux_check_formats(const std::optional<Tensor> &u, const std::optional<Tensor> &x,
@@ -200,10 +157,7 @@ void aux_check_formats(const std::optional<Tensor> &u, const std::optional<Tenso
     }
 
     // the realizations of a trajectory start from one state
-    if (!(!x || aux_initial_spread(*x) < numerics::kSamplingMatch)) {
-        CORA_FAIL(Error::wrong_input_in_constructor,
-                  std::string("the realizations must share the initial state"));
-    }
+    priv_check_initial_state(x);
     if (!(t.empty() || int64_t(t.size()) == K)) {
         CORA_FAIL(Error::wrong_input_in_constructor, std::string("t must have K time points"));
     }
@@ -229,10 +183,8 @@ void aux_check_inputs(const std::optional<Tensor> &u, const std::optional<Tensor
     const std::optional<Tensor> xb = x ? std::optional(aux_batched(*x, 4, "x")) : std::nullopt;
     const std::optional<Tensor> yb = y ? std::optional(aux_batched(*y, 4, "y")) : std::nullopt;
     const auto [M, S, K] = aux_counts(ub, xb, yb, t.size());
-    const std::vector<double> times = aux_times(t, K, time_step);
-    if (times.size() > 1) {
-        aux_check_sampling(time_step, aux_mean_step(times));
-    }
+    const std::vector<double> times = priv_times(t, K, time_step);
+    priv_check_sampling(times, time_step);
     aux_check_formats(ub, xb, yb, times, K, M);
 }
 
@@ -265,11 +217,11 @@ Trajectory::Trajectory(std::optional<Tensor> u, std::optional<Tensor> x, std::op
     // 4. the counts: trajectories, realizations and time points of all arrays
     std::tie(M_, S_, K_) = aux_counts(u_, x_, y_, t_.size());
     // 5. the times from the sampling time, if none are given
-    t_ = aux_times(std::move(t_), K_, time_step);
+    t_ = priv_times(std::move(t_), K_, time_step);
     // 6. the sampling time: given, or the average step of the times
-    time_step_ = aux_sampling_time(t_, time_step);
+    time_step_ = priv_sampling_time(t_, time_step);
     // 7. whether every step equals the sampling time
-    constant_ = aux_is_constant(t_, time_step_);
+    constant_ = priv_is_constant(t_, time_step_);
 }
 
 } // namespace cora::dynamics

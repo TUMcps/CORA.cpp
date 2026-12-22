@@ -3,17 +3,18 @@
 // CORA.cpp's copies of the float layer's primitives (priv_float_scalars.h, priv_krylov_rounding.h,
 // scalar_interval.h) against CORALean's definitions (op floatPrimitives.calls), bit for bit at
 // nearest, on seeded random finite inputs: factorialDown, powUp, taylorCoeffBounds,
-// expRemainderBound, corrCoeffLowTight (and the Bernoulli bound outside [2, 1024]), the halving,
+// expRemainderBound, corrCoeffLowTight (and the Bernoulli bound past 1024), the halving,
 // normUpperBound of interval and dense matrices, the box scaling (Interval.smul), the interval and
 // the dense matrix products (Interval.matMul, matMulUp), absolute, maximum, minimum, half,
-// maximumOver and sumUp, and the interval arithmetic of scalars (plus, minus, negation, meet,
-// times with and without 0 * Inf taken as 0, square). The functions that compute on tensors
+// maximumOver and sumUp, each inside the hypothesis of its bound theorem (the oracle refuses a
+// call outside it), and the interval arithmetic of scalars (plus, minus, negation, meet, times
+// with and without 0 * Inf taken as 0, square). The functions that compute on tensors
 // (priv_float_smul) are compared on the lean pass; priv_lin_comb orders its generators as CORA
 // does, and is compared through the closed-form step (test_lean_linear_sys_closed_form_step).
 
 // Authors:       Claude Opus 5.5
 // Written:       16-December-2026
-// Last update:   ---
+// Last update:   22-December-2026
 // Reviewed:      ---
 
 // ORACLE: coracpp/global/float_primitives
@@ -31,6 +32,7 @@
 #include "oracle_testing.h"
 #include "testing.h"
 
+#include <algorithm>
 #include <cmath>
 #include <cstddef>
 #include <cstdint>
@@ -161,7 +163,8 @@ void aux_series(Calls &c, oracle::Random &rnd) {
               "power");
         const auto [lo, hi] = dyn::priv_float_taylor_coeff(r, k);
         c.add(aux_call("taylorCoeff").set("r", aux_scalar(r)).set("k", k), {lo, hi}, "taylorCoeff");
-        const double nrm = rnd.uniform(0.0, 1.5);
+        // the oracle answers only where the bound holds: nrm <= (eta + 2) / 2
+        const double nrm = rnd.uniform(0.0, std::min(1.5, 0.5 * (k + 2)));
         c.add(aux_call("remainderBound").set("nrm", aux_scalar(nrm)).set("eta", k),
               {dyn::priv_float_remainder_bound(nrm, k)}, "remainderBound");
         const double dt = rnd.uniform(0.001, 10.0);
@@ -169,10 +172,10 @@ void aux_series(Calls &c, oracle::Random &rnd) {
               {dyn::priv_float_halved(dt, k)}, "halved");
     }
     // the tight correction coefficient, and the Bernoulli bound where it is the tight one
-    for (int i : {1, 2, 3, 4, 5, 7, 10, 16, 33, 100, 513, 1000, 1024, 1025, 2000}) {
+    for (int i : {2, 3, 4, 5, 7, 10, 16, 33, 100, 513, 1000, 1024, 1025, 2000}) {
         c.add(aux_call("corrCoeffLowTight").set("i", i), {dyn::priv_float_corr_coeff_low_tight(i)},
               "corrCoeffLowTight " + std::to_string(i));
-        if (i < 2 || i > 1024) {
+        if (i > 1024) {
             c.add(aux_call("corrCoeffLowTight").set("i", i), {dyn::priv_float_corr_coeff_low(i)},
                   "corrCoeffLow " + std::to_string(i));
         }

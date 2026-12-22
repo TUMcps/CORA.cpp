@@ -24,14 +24,14 @@
 //
 // See also: priv_krylov_lyapunov
 
-// Authors:       Claude Sonnet 5.5
+// Authors:       Claude Sonnet 5.5, Claude Sonnet 5.6
 // Written:       12-November-2026
-// Last update:   12-November-2026
+// Last update:   22-December-2026
 // Reviewed:      ---
 
 // CORA.cpp only: CORA has no Lyapunov weight; the solve is Bartels-Stewart (Comm. ACM 15, 1972)
 //                and Roberts (Int. J. Control 32, 1980)
-// CORA.cpp: coracpp/linearSys/krylov_lyapunov
+// CORA.cpp: coracpp/linearSys/lyapunov_weight
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 

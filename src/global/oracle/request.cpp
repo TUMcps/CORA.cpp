@@ -2,9 +2,9 @@
 //
 // See also: lean/oracle.h, lean/interval.h
 
-// Authors:       Claude Sonnet 5.5, Claude Opus 5.5
+// Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Claude Sonnet 5.6
 // Written:       02-November-2026
-// Last update:   24-November-2026
+// Last update:   22-December-2026
 // Reviewed:      ---
 
 // CORA.cpp only: the client of the CORALean oracle; CORA has no counterpart.
@@ -270,6 +270,18 @@ struct Decode<std::vector<Zonotope>> {
         return sets;
     }
 };
+// The polynomial zonotopes of a list.
+template <>
+struct Decode<std::vector<PolyZonotope>> {
+    static std::vector<PolyZonotope> of(const std::string &dt, const Json &j) {
+        std::vector<PolyZonotope> sets;
+        sets.reserve(j.items.size());
+        for (const Json &z : j.items) {
+            sets.push_back(PolyZonotope::from_json(dt, z));
+        }
+        return sets;
+    }
+};
 // JSON null is nothing.
 template <class T>
 struct Decode<std::optional<T>> {
@@ -408,6 +420,7 @@ template std::vector<Tensor> Reply::get<std::vector<Tensor>>(const char *) const
 template std::vector<std::optional<Tensor>>
 Reply::get<std::vector<std::optional<Tensor>>>(const char *) const;
 template std::vector<Zonotope> Reply::get<std::vector<Zonotope>>(const char *) const;
+template std::vector<PolyZonotope> Reply::get<std::vector<PolyZonotope>>(const char *) const;
 template std::optional<double> Reply::get<std::optional<double>>(const char *) const;
 template std::optional<int64_t> Reply::get<std::optional<int64_t>>(const char *) const;
 template std::optional<Tensor> Reply::get<std::optional<Tensor>>(const char *) const;

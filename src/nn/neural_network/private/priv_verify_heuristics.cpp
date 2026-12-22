@@ -2,7 +2,10 @@
 //
 // A heuristic scores every neuron (or input dimension) from its bounds l, u, its approximation
 // error er, its sensitivity and the gradient of the output's F-radius; verify splits or constrains
-// the best ones. The registries map an option name to a strategy; the built-ins are registered when
+// the best ones; every split covers the set, so the choices only suggest and cannot change what a
+// verdict means.
+// The look-ahead split "fsb" (aux_look_ahead) scores by CROWN's bound of the children. The
+// registries map an option name to a strategy; the built-ins are registered when
 // a registry is first read, so a program's own registration (register_attack, ...) may replace one.
 //
 // Syntax:
@@ -21,6 +24,7 @@
 
 // CORA authors: Lukas Koller
 // CORA: nn/@neuralNetwork/verify.m
+// CORA.cpp: coracpp/neuralNetwork/verify_split_heuristics
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
@@ -30,7 +34,10 @@
 #include "cora/nn/neural_network/options/nn_verify_options.h"
 #include "cora/nn/neural_network/verify.h"
 #include "nn/neural_network/private/priv_verify.h"
+#include "nn/neural_network/private/priv_verify_zonotack.h"
+#include "nn/neural_network/private/priv_zono_batch.h"
 
+#include <algorithm>
 #include <chrono>
 #include <cstdint>
 #include <exception>
@@ -321,6 +328,80 @@ Tensor priv_compute_heuristic(const std::string &name, const HeuristicInputs &in
     // 6. the scores
     return score;
 }
+
+
+// The lookahead of the neuron splits -------------------------------------------------------------
+
+// NOLINT(length): the children's bounds, one statement per tensor
+Tensor ConZonotopeBounding::aux_look_ahead(const Tensor &xi, const Tensor &ri, const Tensor &ci,
+                                           const Tensor &si, const Artifacts &art,
+                                           const Tensor &score, int64_t k) const {
+    // 1. the numbers of sets, columns and candidates, and the best columns of the score
+    const int64_t B = xi.shape()[0], cols = score.shape()[1];
+    const int64_t C = std::min(std::max(k, o_.look_ahead_candidates), cols);
+    const Tensor cand = score.topk(C, 1).second;
+
+    // 2. the neuron id of every column of the score (0 for the padding columns)
+    std::vector<Tensor> id_cols;
+    id_cols.reserve(art.out.layers.size() + 1);
+
+    // 3. the ids of each activation layer's neurons
+    for (const ZonoLayerRecord &rec : art.out.layers) {
+        id_cols.push_back(rec.l.arange_like(rec.l.shape()[1]) + double(rec.first_id));
+    }
+
+    // 4. the padding columns' ids (0), and the candidates' ids
+    id_cols.push_back(xi.zeros_like({k}));
+    const Tensor all_ids = Tensor::concat(id_cols, 0).reshape({1, cols}).broadcast_to({B, cols});
+    const Tensor ids = all_ids.take_along_axis(cand, 1);
+
+    // 5. each candidate's two children: at least 0 (-id) and at most 0 (+id) (FSB)
+    const Tensor sides = Tensor::concat({ids.negative(), ids}, 1).reshape({B * 2 * C, 1});
+    std::vector<int64_t> each;
+
+    // 6. each set's rows for its 2 C children
+    for (int64_t i = 0; i < B; ++i) {
+        for (int64_t j = 0; j < 2 * C; ++j) {
+            each.push_back(i);
+        }
+    }
+
+    // 7. the children's record: only the layers' bounds, repeated per child
+    ZonoPropagation light;
+
+    // 8. each layer's bounds taken per child
+    for (const ZonoLayerRecord &rec : art.out.layers) {
+        ZonoLayerRecord r;
+        r.index = rec.index;
+        r.first_id = rec.first_id;
+        r.l = rec.l.take(each, 0);
+        r.u = rec.u.take(each, 0);
+        light.layers.push_back(r);
+    }
+
+    // 9. the children's splits, and their lower bounds by CROWN's backward pass
+    const Tensor child_splits = Tensor::concat({si.take(each, 0), sides}, 1);
+    const Tensor lower = (priv_backward_lower(light, *net_, child_splits, xi.take(each, 0),
+                                              ri.take(each, 0), AT_.matrix_transpose()) -
+                          b_.reshape({P_ * K_}))
+                             .reshape({B, 2 * C, P_, K_});
+
+    // 10. a child's objective: the worst polytope of the case, by the polytope's best row
+    const Tensor other = ci.expand_dims(1).not_equal(poly_case_.expand_dims(0)).expand_dims(1);
+    const Tensor best = Tensor::where(other, lower.full_like({1}, kInf), lower.max(3));
+    const Tensor child = best.min(2);
+
+    // 11. a pair of children is worth the smaller; padding and filtered columns never win
+    Tensor value = child.slice(1, 0, C).minimum(child.slice(1, C, 2 * C));
+    const Tensor allowed =
+        score.take_along_axis(cand, 1).isfinite().multiply(ids.not_equal(ids.zeros_like()));
+    value = Tensor::where(allowed, value, value.full_like({1}, -kInf));
+
+    // 12. the k candidates of the largest value
+    const Tensor order = value.argsort(1, true).slice(1, 0, k);
+    return cand.take_along_axis(order, 1);
+}
+
 
 } // namespace cora::nn
 

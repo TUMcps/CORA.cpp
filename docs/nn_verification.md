@@ -1017,4 +1017,15 @@ Bit for bit on the lean backend against the CORALean oracle at dtype nearest
 - a whole verify of an ACAS Xu-sized network on lean (`unsat` after splits), and the sets of its first
   batch: the output zonotope and the factor system of Prop. 2.
 
+**The VNN-COMP presets with a proven verdict** (acasxu, tllverifybench, sat_relu, safenlp,
+malbeware, collins_rul_cnn, metaroom; `test_lean_nn_verify_presets.cpp`): whole runs of verify at
+the preset's options on chains of dense or convolution layers with ReLU against
+`neuralNetwork.verifyZonotack` and `verifyCrownBab`. The oracle takes CORA.cpp's choices of splits
+and ReLU rows and, for steps in the search dtype, the slopes and multipliers they ended at: CORALean
+proves the verdict for any of them. An `unsat` comes from float64 alone: the check's bounds
+(`ConZonotopeBounding::prepare` builds its net from the float64 network and intervals), crown-bab's
+last evaluation at its best slopes and multipliers (`CrownBab::bound`) and affine-bab's
+(`aux_bound`); float32 only proposes. Without a theorem: the clamp by a remembered neuron split,
+the dual certificate and relu-bab, CROWN's windows, residual graphs and activations other than ReLU.
+
 The gaps are in `docs/oracle-requests.md` ("Latent-space verify").

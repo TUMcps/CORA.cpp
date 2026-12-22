@@ -28,7 +28,7 @@
 
 // CORA authors: Tobias Ladner, Laura Luetzow
 // CORA: global/classes/@trajectory/printTrajectory.m
-// CORA.cpp: coracpp/global/trajectory
+// CORA.cpp: coracpp/global/trajectory_data
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 

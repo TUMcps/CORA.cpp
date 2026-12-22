@@ -2,9 +2,9 @@
 //
 // See also: lean/request.h
 
-// Authors:       Claude Sonnet 5.5, Claude Opus 5.5
+// Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Claude Sonnet 5.6
 // Written:       13-November-2026
-// Last update:   23-November-2026
+// Last update:   22-December-2026
 // Reviewed:      ---
 
 // CORA.cpp only: the client of the CORALean oracle; CORA has no counterpart.
@@ -381,13 +381,24 @@ Json PolyZonotope::to_json() const {
 }
 
 PolyZonotope PolyZonotope::from_json(const std::string &dtype, const Json &j) {
+    cora::sets::Exponents Exp = aux_exponents_of(j.at("Exp"));
+    // a reply without identifiers numbers the factors of the exponent matrix 1, ..., p
     std::vector<int64_t> id;
-    for (const Json &i : j.at("id").items) {
-        id.push_back(std::stoll(i.text));
+    if (j.find("id") != nullptr) {
+        for (const Json &i : j.at("id").items) {
+            id.push_back(std::stoll(i.text));
+        }
+    } else {
+        for (int64_t k = 1; k <= std::stoll(j.at("Exp").at("rows").text); ++k) {
+            id.push_back(k);
+        }
     }
-    return {Tensor::from_json(dtype, j.at("c")),  Tensor::from_json(dtype, j.at("G")),
-            Tensor::from_json(dtype, j.at("GI")), Interval::from_json(dtype, j.at("E")),
-            aux_exponents_of(j.at("Exp")),        std::move(id)};
+    return {Tensor::from_json(dtype, j.at("c")),
+            Tensor::from_json(dtype, j.at("G")),
+            Tensor::from_json(dtype, j.at("GI")),
+            Interval::from_json(dtype, j.at("E")),
+            std::move(Exp),
+            std::move(id)};
 }
 
 } // namespace cora::lean

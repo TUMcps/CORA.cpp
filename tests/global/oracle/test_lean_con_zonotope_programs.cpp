@@ -3,11 +3,11 @@
 // `priv_range`, `priv_support`, `priv_is_empty` and `priv_factor_ranges` of ConZonotope against
 // `conZonotope.factorPrograms` with `certify` (LinProg.certify, LinProg.certifyAffine) at dtype
 // nearest, bit for bit: emptiness, the range of every factor, and per direction d the range of
-// d'(c + G x) and the largest value with its factors, the point c + G x of them summed in
-// CORA.cpp's order. A bound that is not proved is infinite. The sets are random with constraints
-// that a factor vector satisfies, without constraints, and empty (a constraint no factor in the
-// unit box meets); the directions are random, an axis and zero. A result is the oracle's up to the
-// sign of a zero.
+// d'(c + G x) and the largest value (the points are compared by
+// test_lean_polytope_solver_programs). A bound that is not proved is infinite. The sets are random
+// with constraints that a factor vector satisfies, without constraints, and empty (a constraint no
+// factor in the unit box meets); the directions are random, an axis and zero. A result is the
+// oracle's up to the sign of a zero.
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       17-December-2026
@@ -65,17 +65,6 @@ void aux_bound(double mine, double theirs, bool upper, const std::string &what) 
                 "conZonotope programs: " + what);
 }
 
-/// The point c + G x, summed as CORA.cpp's priv_linear_programs does.
-std::vector<double> aux_point(const HostConZonotope &H, const std::vector<double> &x) {
-    std::vector<double> point = H.c;
-    for (int64_t i = 0; i < H.n; ++i) {
-        for (int64_t j = 0; j < H.m; ++j) {
-            point[std::size_t(i)] += H.G[std::size_t(i * H.m + j)] * x[std::size_t(j)];
-        }
-    }
-    return point;
-}
-
 /// The range and the support along d against the oracle's answer.
 void aux_direction(const HostConZonotope &H, const std::vector<double> &d,
                    const lean::ConZonotopeDirection &theirs) {
@@ -89,11 +78,6 @@ void aux_direction(const HostConZonotope &H, const std::vector<double> &d,
     check(support.has_value(), theirs.support.has_value());
     if (support && theirs.support) {
         aux_bound(support->value, theirs.support->first, true, "a support");
-        // the factors that hold exactly; else CORA.cpp takes the solver's, which are not sent
-        if (!theirs.support->second.empty()) {
-            test::check(support->point == aux_point(H, theirs.support->second),
-                        "conZonotope programs: a support point");
-        }
     }
 }
 

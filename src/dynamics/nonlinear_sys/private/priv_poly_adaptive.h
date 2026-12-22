@@ -23,9 +23,9 @@
 //    [1] M. Wetzlinger, A. Kulmburg, A. Le Penven and M. Althoff. "Adaptive Reachability
 //        Algorithms for Nonlinear Systems Using Abstraction Error Analysis", NAHS, 2022.
 
-// Authors:       Claude Sonnet 5.5, Claude Opus 5.5
+// Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Claude Sonnet 5.6
 // Written:       12-November-2026
-// Last update:   18-November-2026
+// Last update:   22-December-2026
 // Reviewed:      ---
 
 // CORA.cpp only: the declarations of the private functions of the poly-adaptive algorithm.
@@ -82,8 +82,8 @@ struct PolyAdaptivePass {
 };
 
 /// The static error of a step (CORA's priv_precompStatError_adaptive): Vstat as a polynomial
-/// zonotope over the factors of the start set, and Zdelta, the zonotope of the start set with the
-/// input.
+/// zonotope over the factors of the start set, and Zdelta, the zonotope of the start set with a
+/// zero input.
 struct PolyStatic {
     sets::PolyZonotope Vstat;
     sets::Zonotope Zdelta;
@@ -137,19 +137,16 @@ sets::PolyZonotope priv_poly_exact_plus(const sets::PolyZonotope &Z1, const sets
 
 // The errors and the linear steps -----------------------------------------------------------------
 
-/// CORALean's PolyZonotope.quadMap (priv_poly_quad.cpp): the bilinear map of the set with itself
-/// after absorbRounding, all (h + 1)^2 pairs of columns apart (the n absorbed zero generators
-/// stay). Not CORA's quadMap, which merges (i, j) and (j, i).
-sets::PolyZonotope priv_poly_quad_map(const sets::PolyZonotope &Z, const std::vector<Tensor> &Q);
+/// CORALean's PolyZonotope.quadMap (priv_poly_quad.cpp): after absorbRounding all (h + 1)^2 pairs
+/// of columns, (i, j) and (j, i) apart (CORA's quadMap merges them; the n absorbed zero generators
+/// stay). The absorbed factors get identifiers above `above`.
+sets::PolyZonotope priv_poly_quad_map(const sets::PolyZonotope &Z, const std::vector<Tensor> &Q,
+                                      int64_t above = 0);
 
-/// The generators and the center shift (zonotopeEven) of the three products with a difference
-/// in CORALean's abstrErrPolyAdaptiveFloat; structurally zero generators are left out.
-struct SecondOrder {
-    Tensor G; // one generator per row
-    Vec shift;
-};
-SecondOrder priv_second_order_error(const sets::Zonotope &Zdelta, const sets::Zonotope &Zdiff,
-                                    const std::vector<Tensor> &Q);
+/// The three second-order products that carry a difference (priv_poly_quad.cpp): Zdelta with
+/// Zdiff, Zdiff with Zdelta and Zdiff with itself, CORA's quadratic maps of zonotopes.
+sets::Zonotope priv_second_order_error(const sets::Zonotope &Zdelta, const sets::Zonotope &Zdiff,
+                                       const std::vector<Tensor> &Q);
 
 /// priv_precompStatError_adaptive for the start set Rdelta (relative to xs) and the input set U.
 PolyStatic priv_precomp_stat_error_adaptive(const NonlinearSys &sys, const Vec &xs,
@@ -171,8 +168,9 @@ priv_abstr_err_poly_adaptive(const NonlinearSys &sys, const Vec &xs, const sets:
 /// Computed once per linearization, every sum nested to the right as CORALean's sumDown and sumUp.
 class PolySeries {
   public:
-    /// The matrices of A at dt from the Taylor order taylor_terms (raised until admissible unless
-    /// raise is false), none where no order or no number of halvings s < 128 is admissible.
+    /// The matrices of A at dt > 0 from the Taylor order taylor_terms (raised until admissible
+    /// unless raise is false), none for another dt and where no order or no number of halvings
+    /// s < 128 is admissible.
     static std::optional<PolySeries> make(const Tensor &A, double dt, int taylor_terms,
                                           bool raise = true);
 

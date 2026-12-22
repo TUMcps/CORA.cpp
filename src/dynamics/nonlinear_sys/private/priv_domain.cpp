@@ -71,13 +71,12 @@ bool aux_tan_regular(double lo, double hi) {
 /// Whether the operation and its derivatives are defined on the range [lo, hi] of its argument.
 bool aux_regular(const PartialOperation &p, double lo, double hi) {
     switch (p.op) {
-    // the second derivative of a quotient divides by the fourth power of the divisor
+    // the derivatives of a quotient divide by the divisor alone
     case ExprOp::div:
-        return aux_away_from_zero(lo, hi, 4);
+        return aux_away_from_zero(lo, hi, 1);
     case ExprOp::pow:
         return aux_away_from_zero(lo, hi, -p.exponent + (p.variable ? 2 : 0));
     case ExprOp::log:
-        return lo > 0 && lo * lo > 0;
     case ExprOp::rpow:
         return lo > 0;
     case ExprOp::tan:
@@ -140,7 +139,7 @@ struct Collector {
             // the inner operations are collected before this one
             const bool divisor = v.op == ExprOp::div;
             const bool by_constant = divisor && v.b.view().op == ExprOp::constant &&
-                                     aux_away_from_zero(v.b.view().value, v.b.view().value, 4);
+                                     aux_away_from_zero(v.b.view().value, v.b.view().value, 1);
             rounded = rounded || (v.op == ExprOp::rpow && v.value == 0.5) ||
                       (v.op == ExprOp::pow && std::abs(v.index) >= 4);
             slope = slope || (v.op == ExprOp::rpow && v.value == 0.5);
@@ -154,7 +153,8 @@ struct Collector {
 };
 
 
-/// The derivatives of an f with partial operations: each by priv_diff, both orders of a pair.
+/// The derivatives of an f with partial operations by priv_diff, one tree per pair of variables:
+/// the Hessian entries (j, k) and (k, j) are derived by the lower variable first.
 void aux_derive(ProvenModel &model, const std::vector<Expr> &f, int64_t r, int64_t d) {
     if (model.partial.empty()) {
         return;
@@ -163,8 +163,10 @@ void aux_derive(ProvenModel &model, const std::vector<Expr> &f, int64_t r, int64
         for (int64_t j = 0; j < d; ++j) {
             const Expr first = priv_diff(f[std::size_t(i)], int(j));
             model.jacobian[std::size_t(i * d + j)] = first;
-            for (int64_t k = 0; k < d; ++k) {
-                model.hessian[std::size_t((i * d + j) * d + k)] = priv_diff(first, int(k));
+            for (int64_t k = j; k < d; ++k) {
+                const Expr second = priv_diff(first, int(k));
+                model.hessian[std::size_t((i * d + j) * d + k)] = second;
+                model.hessian[std::size_t((i * d + k) * d + j)] = second;
             }
         }
     }

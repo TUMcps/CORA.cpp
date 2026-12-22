@@ -1,13 +1,13 @@
 // priv_abstrerr_poly_adaptive - the static and the dynamic error of a step with alg "poly-adaptive"
 //
-// The static error Vstat is the quadratic map of the start set, reduced and with the Hessian at
-// the linearization point, kept as a polynomial zonotope over the factors of the start set Rdelta;
-// the independent generators go through the map as dependent ones, as absorbRounding does
-// (priv_poly_quad.cpp: its quadMap, pairs (i, j) and (j, i) apart). Zdelta is the zonotope of
-// Rdelta with the input. The dynamic error VerrorDyn of a region Rmax with the differences Rdiff
-// to the start of the step is the three second-order products carrying a difference (Zdelta with
-// Zdiff, Zdiff with Zdelta, Zdiff with itself) and the Hessian remainder over the box of Rmax
-// joined with the linearization point, less the Hessian at the point.
+// The static error Vstat is the quadratic map of the start set, reduced, with the state block of
+// the Hessian at the linearization point, kept as a polynomial zonotope over the factors of the
+// start set Rdelta. It holds the start point alone: the products with the input, which vary in
+// time, are part of the dynamic error. Zdelta is the zonotope of Rdelta with a zero input. The
+// dynamic error VerrorDyn of a region Rmax with the differences Rdiff to the start of the step is
+// the three second-order products carrying a difference (Zdelta with Zdiff, Zdiff with Zdelta,
+// Zdiff with itself) and the Hessian remainder over the box of Rmax joined with the
+// linearization point, less the Hessian at the point [3].
 //
 // Syntax:
 //           PolyStatic S = priv_precomp_stat_error_adaptive(sys, xs, U, zeta_z, Rdelta);
@@ -20,7 +20,7 @@
 //           zeta_z - the reduction factor
 //           Rdelta - the start set
 //           Rmax - the region of the states over the step
-//           Zdelta - the start set as a zonotope with the input
+//           Zdelta - the start set as a zonotope with a zero input
 //           Rdiff - the differences to the start of the step
 //
 // Outputs:
@@ -34,15 +34,18 @@
 //        uncertain parameters using conservative linearization", CDC 2008.
 //    [2] M. Althoff. "Reachability analysis of nonlinear systems using conservative
 //        polynomialization and non-convex sets", HSCC 2013.
+//    [3] CORALean, precompStatErrorAdaptiveFloat and abstrErrPolyAdaptiveFloat.
 
-// Authors:       Claude Sonnet 5.5, Claude Opus 5.5
+// Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Claude Sonnet 5.6
 // Written:       12-November-2026
-// Last update:   18-November-2026
+// Last update:   22-December-2026
 // Reviewed:      ---
 
 // CORA authors: Mark Wetzlinger
 // CORA: contDynamics/@nonlinearSys/private/priv_precompStatError_adaptive.m
 // CORA: contDynamics/@nonlinearSys/private/priv_abstractionError_adaptive.m
+// CORALean: ContDynamics/NonlinearSys/Operations/PrecompStatErrorAdaptiveFloat.lean
+// CORALean: ContDynamics/NonlinearSys/Operations/AbstrErrPolyAdaptiveFloat.lean
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
@@ -54,6 +57,7 @@
 #include "dynamics/nonlinear_sys/private/priv_domain.h"
 #include "dynamics/nonlinear_sys/private/priv_poly_adaptive.h"
 
+#include <algorithm>
 #include <cmath>
 #include <cstdint>
 #include <optional>
@@ -73,11 +77,25 @@ Vec aux_input_point(const std::optional<Zonotope> &U, int64_t m) {
     return m > 0 ? U->center().expand_dims(-1).data() : Vec{};
 }
 
-/// The input set without its center, the zero set without inputs.
-Zonotope aux_centered_input(const Tensor &like, const std::optional<Zonotope> &U, int64_t n,
-                            int64_t m) {
-    return m > 0 ? *U - U->center()
-                 : Zonotope(like.zeros_like().squeeze(-1), like.zeros_like({0, n}));
+/// The zonotope Z with m zero coordinates appended: the zero input.
+Zonotope aux_zero_input(const Zonotope &Z, int64_t m) {
+    const Tensor &c = Z.center();
+    return m > 0 ? Z.cart_prod(Zonotope(c.zeros_like({m}), c.zeros_like({0, m}))) : Z;
+}
+
+/// The state block, the leading n x n, of each matrix.
+std::vector<Tensor> aux_state_blocks(const std::vector<Tensor> &Q, int64_t n) {
+    std::vector<Tensor> out;
+    out.reserve(Q.size());
+    for (const Tensor &Qi : Q) {
+        out.push_back(Qi.slice(-2, 0, n).slice(-1, 0, n));
+    }
+    return out;
+}
+
+/// The largest identifier of the factors of the set, 0 for a set without factors.
+int64_t aux_last_id(const PolyZonotope &Z) {
+    return Z.ids().empty() ? 0 : *std::max_element(Z.ids().begin(), Z.ids().end());
 }
 
 /// The boxes of Rmax and of U, each joined with the expansion point.
@@ -108,12 +126,6 @@ Zonotope aux_hessian_rest(const NonlinearSys &sys, const Tensor &like, const Reg
                                                     priv_slope(sys, like, R.X, R.Ub, xs, us)));
 }
 
-/// The generators of the products, then those of the remainder, reduced.
-Zonotope aux_reduced_sum(const SecondOrder &second, const Zonotope &rest, double rf) {
-    const Zonotope sum(rest.center(), Tensor::concat({second.G, rest.generators()}, -2));
-    return sum.reduce_adaptive(rf);
-}
-
 } // namespace
 
 
@@ -130,17 +142,15 @@ PolyStatic priv_precomp_stat_error_adaptive(const NonlinearSys &sys, const Vec &
     const PolyZonotope Rred = priv_reduce_adaptive_poly(Rdelta, rf);
     // 3. and as a zonotope
     const Zonotope Rdz = Rdelta.zonotope().reduce_adaptive(rf);
-    // 4. the half Hessians at the expansion point (xs, the center of U)
-    const std::vector<Tensor> Q = priv_half_hessians(
-        like, priv_point_hessian(sys, like, xs, aux_input_point(U, m)), n, n + m);
-    // 5. the input set without its center
-    const Zonotope Urec = aux_centered_input(like, U, n, m);
-    // 6. the start set with the input
-    const PolyZonotope Z = m > 0 ? Rred.cart_prod(Urec) : Rred;
-    // 7. 1/2 quadMap(cartProd(Rred, U), H), reduced
-    const PolyZonotope second = priv_poly_quad_map(Z, Q);
-    // 8. the static error, with the zonotope of the start set and the input
-    return {priv_reduce_adaptive_poly(second, rf), m > 0 ? Rdz.cart_prod(Urec) : Rdz};
+    // 4. the state blocks of the half Hessians at the expansion point (xs, the center of U)
+    const std::vector<Tensor> Qx = aux_state_blocks(
+        priv_half_hessians(like, priv_point_hessian(sys, like, xs, aux_input_point(U, m)), n,
+                           n + m),
+        n);
+    // 5. 1/2 quadMap(Rred, H), reduced; its new factors are above every factor of Rdelta
+    const PolyZonotope second = priv_poly_quad_map(Rred, Qx, aux_last_id(Rdelta));
+    // 6. the static error, with the zonotope of the start set and a zero input
+    return {priv_reduce_adaptive_poly(second, rf), aux_zero_input(Rdz, m)};
 }
 
 Zonotope priv_abstr_err_poly_adaptive(const NonlinearSys &sys, const Vec &xs, const Zonotope &Rmax,
@@ -157,16 +167,12 @@ Zonotope priv_abstr_err_poly_adaptive(const NonlinearSys &sys, const Vec &xs, co
     // 4. the Hessian at the expansion point
     const Hessian Hp = priv_point_hessian(sys, like, xs, us);
     // 5. the three products with a difference of the start set
-    const SecondOrder second = priv_second_order_error(Zdelta, aux_difference_set(Rdiff, U, rf, m),
-                                                       priv_half_hessians(like, Hp, n, n + m));
+    const Zonotope second = priv_second_order_error(Zdelta, aux_difference_set(Rdiff, U, rf, m),
+                                                    priv_half_hessians(like, Hp, n, n + m));
     // 6. the Hessian over the region less the one at the point
     const Zonotope rest = aux_hessian_rest(sys, like, region, Hp, xs, us, n);
-    // 7. the generators of the products, then those of the remainder, reduced
-    const Zonotope red = aux_reduced_sum(second, rest, rf);
-    // 8. the shift joins the center
-    return Zonotope(
-        (red.center().expand_dims(-1) + Tensor::like(like, second.shift, {n, 1})).squeeze(-1),
-        red.generators());
+    // 7. the sum of both, reduced
+    return (second + rest).reduce_adaptive(rf);
 }
 
 } // namespace cora::dynamics

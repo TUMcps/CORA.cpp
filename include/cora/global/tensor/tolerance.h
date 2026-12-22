@@ -107,6 +107,18 @@ class ToleranceScope {
 /// pivot size, a picture resolution), not tolerances that a user relaxes. Numeric literals of
 /// this kind live here, each with its meaning; library code has none of its own.
 namespace numerics {
+// Ellipsoids --------------------------------------------------------------------------------------
+
+/// mink_diff: shape matrices whose difference is at most this share of them are nearly equal.
+inline constexpr double kNearShapes = 1e-6;
+/// mink_diff: a difference of a squared size up to this is read as a point by the intersection.
+inline constexpr double kPointShape = 1e-12;
+/// mink_diff: a subtrahend whose eigenvalues span more than this has no relative eigenvalues.
+inline constexpr double kIllConditioned = 1e-10;
+/// mink_diff: eigenvalues up to this share of the largest one are outside the range.
+inline constexpr double kRangeEigenvalue = 1e-12;
+
+
 // Time and steps ----------------------------------------------------------------------------------
 
 inline constexpr double kStepCount = 1e-9;     ///< slack of ceil(T / dt - slack): 0.3 / 0.1 is 3

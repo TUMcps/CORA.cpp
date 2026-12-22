@@ -27,9 +27,10 @@
   },
   "ZonoBundle.is_intersecting": {
    "values": [
-    "approx"
+    "approx",
+    "exact"
    ],
-   "reason": "test_lean_zono_bundle.cpp calls is_intersecting with \"approx\", never the default \"exact\""
+   "reason": "test_lean_zono_bundle.cpp calls is_intersecting with \"approx\" and with the default \"exact\""
   },
   "Zonotope.contains": {
    "values": [
@@ -134,19 +135,31 @@
   },
   "conZonotope.factorPrograms": {
    "status": "proven",
-   "reason": "CORA.cpp runs linprog_certify and linprog_certify_affine, bit-exact with `LinProg.certify` and `LinProg.certifyAffine`, which the handler runs for the requests with `certify` that CORA.cpp's ORACLE test sends; the arithmetic of the checks is exact",
-   "limits": "the requests with `certify` (nearest only): emptiness, factor ranges, ranges and support values",
+   "reason": "CORA.cpp sends `certify`, for which the handler runs `LinProg.certify` (emptiness from the cost zero, the factor ranges from the unit costs) and `LinProg.certifyAffine` (the range and the support of d'(c + G x)), bit-exact with linprog_certify and linprog_certify_affine; the unchecked arm is not requested",
    "lean": [
-    "LinProg.certifyAffine",
-    "LinProg.certify"
+    "LinProg.certify",
+    "LinProg.certifyAffine"
    ],
    "theorems": [
-    "LinProg.certifyAffine_sound",
-    "LinProg.certify_sound"
+    "LinProg.certify_sound",
+    "LinProg.certifyAffine_sound"
    ],
    "flags": [
     "dtype:certifyField",
     "dtype:requireNearestSolver"
+   ]
+  },
+  "conZonotope.fourierMotzkinBounds": {
+   "status": "proven",
+   "reason": "the handler runs `Float.ConZonotope.fourierMotzkinPass` (one pass from a box) or `fourierMotzkinPasses` (from the unit box) with the cut of a row's sums in either order, `Float.Interval.contractHalfspace` or `contractHalfspaceRowSum`; the pass theorems hold for every cut that keeps the halfspace, and both cuts do",
+   "lean": [
+    "Float.ConZonotope.fourierMotzkinPass",
+    "Float.ConZonotope.fourierMotzkinPasses"
+   ],
+   "theorems": [
+    "Float.ConZonotope.fourierMotzkinPass_outer",
+    "Float.ConZonotope.fourierMotzkinPasses_outer",
+    "Float.Interval.contractHalfspaceRowSum_outer"
    ]
   },
   "conZonotope.isIntersecting": {
@@ -223,6 +236,52 @@
    "status": "trivial",
    "reason": "the constant `-inf`, nothing computed",
    "lean": []
+  },
+  "floatPrimitives.calls": {
+   "status": "proven",
+   "reason": "every value is that of a CORALean definition with a bound theorem, and the handler refuses a call outside the theorem's hypothesis (power a >= 0, taylorCoeff r >= 0, remainderBound 0 <= nrm <= (eta + 2) / 2, corrCoeffLowTight i >= 2); the dense product is `dotUp` per entry; absolute, maximum, minimum and half are exact by the laws of `SoundFloatArithmetic`",
+   "lean": [
+    "Float.MatExp.factorialDown",
+    "Float.MatExp.powUp",
+    "Float.MatExp.taylorCoeffBounds",
+    "Float.MatExp.expRemainderBound",
+    "Float.MatExp.corrCoeffLowTight",
+    "Float.MatExp.normUpperBound",
+    "Float.Interval.smul",
+    "Float.Interval.matMul",
+    "Float.Interval.plus",
+    "Float.Interval.minus",
+    "Float.Interval.uminus",
+    "Float.Interval.intersection",
+    "Float.Interval.times",
+    "Float.Interval.power",
+    "Float.maximumOver",
+    "Float.sumUp"
+   ],
+   "theorems": [
+    "Float.MatExp.factorialDown_mem",
+    "Float.MatExp.le_powUp",
+    "Float.MatExp.taylorCoeffBounds_mem",
+    "Float.MatExp.expRemainderBound_le",
+    "Float.MatExp.corrCoeffLowTight_le",
+    "Float.MatExp.norm_absMax_le_normUpperBound",
+    "Float.Interval.smul_outer",
+    "Float.Interval.matMul_outer",
+    "Float.Interval.plus_outer",
+    "Float.Interval.minus_outer",
+    "Float.Interval.uminus_exact",
+    "Float.Interval.intersection_exact",
+    "Float.Interval.times_outer",
+    "Float.Interval.power_outer",
+    "Float.le_maximumOver",
+    "Float.sum_le_sumUp",
+    "Float.le_dotUp",
+    "Float.toReal_absolute"
+   ],
+   "flags": [
+    "dtype:dops.guaranteed",
+    "refusal"
+   ]
   },
   "fullspace.contains": {
    "status": "trivial",
@@ -498,6 +557,17 @@
     "Float.Interval.matVolume_le"
    ]
   },
+  "krylov.arnoldi": {
+   "status": "proven",
+   "reason": "the handler runs `Float.Krylov.arnoldiFloat` with nu = normUp c; `Float.Krylov.arnoldiFloat_relation` bounds nu, the Hessenberg shape, the start error and every column residual, with no hypothesis",
+   "lean": [
+    "Float.Krylov.arnoldiFloat"
+   ],
+   "theorems": [
+    "Float.Krylov.arnoldiFloat_relation"
+   ],
+   "limits": "the basis and the Hessenberg entries enclose no exact Arnoldi output; they satisfy the Krylov identity up to the computed bounds"
+  },
   "krylov.restartedBound": {
    "status": "proven",
    "reason": "the handler runs `Float.Krylov.restartedErrorBoundFloat`, `Float.Krylov.restartedErrorOkFloat`; `Float.Krylov.restartedErrorBoundFloat_sound` states what a sound result is",
@@ -542,6 +612,16 @@
    "theorems": [
     "OutputEq.outputSet_outer",
     "OutputEq.outputSetNoise_outer"
+   ]
+  },
+  "location.calcBasis": {
+   "status": "proven",
+   "reason": "'pca' is `Location.calcBasisPcaFloat`, whose guard intersection holds every state on the guard; 'box' is the constant identity, exact in every format, and the same theorem holds for any basis (`Location.zonoGirardMemberFloat_mem`)",
+   "lean": [
+    "Location.calcBasisPcaFloat"
+   ],
+   "theorems": [
+    "Location.calcBasisPcaFloat_zonoGirardMember_mem"
    ]
   },
   "location.guardIntersect_conZonotope": {
@@ -794,7 +874,7 @@
   },
   "neuralNetwork.verifyCrownBab": {
    "status": "proven",
-   "reason": "the handler runs `Float.SetBasedNet.verifyCrownBab`; `unsat` is `SetBasedNet.verifyCrownBab_verified`, `sat` `verifyCrownBab_falsified`.",
+   "reason": "the handler runs `Float.SetBasedNet.verifyCrownBab`; `unsat` is `SetBasedNet.verifyCrownBab_verified` at any slopes, multipliers and next neurons (`guides`: CORA.cpp's steps in the search dtype), `sat` `verifyCrownBab_falsified`.",
    "lean": [
     "Float.SetBasedNet.verifyCrownBab"
    ],
@@ -805,15 +885,28 @@
    "flags": [
     "dtype:dops.guaranteed"
    ],
-   "limits": "dense ReLU chains; `crown_bab_search` false, `affine_bab_search` false, `affine_bab_steps` 0, no CROWN windows, no product planes, `crown_bab_fsb` 0; the closing attack is `verifyPgd`'s"
+   "limits": "chains of dense, convolution, batch normalization and average pooling layers with ReLU; no CROWN windows, no product planes; the closing attack is `verifyPgd`'s"
   },
   "neuralNetwork.verifyHeuristic": {
    "status": "conditional",
    "reason": "covers the input-split score inside the proven configuration of neuralNetwork.verifyZonotack; its use for neuron splits and ReLU rows is outside CORALean's verify"
   },
   "neuralNetwork.verifyZonotack": {
-   "status": "conditional",
-   "reason": "proven for dense ReLU chains at `fourier_motzkin_order` \"coralean\", `exact_backprop` false, input splits only (`num_neuron_splits` 0, `num_relu_constraints` 0): `unsat` is `SetBasedNet.verify_encloseChain_verified` (bounding conzonotope) or `verify_crownBounding_verified` (`zonotope-alpha` / `backward_bound`, either `alpha_method`, limited `num_init_gens` / `num_approx_err` with `alpha_method` \"crown\"), `sat` `verify_falsified`. Limits: the VNN-COMP presets run `fourier_motzkin_order` \"cora\" and `exact_backprop` true, which no theorem covers; neuron-split rows, ReLU rows and folded bounding are not modelled; convolutions are not tested"
+   "status": "proven",
+   "reason": "the handler runs `Float.SetBasedNet.verify` with CORA.cpp's order of Fourier-Motzkin, splits (`split_choices`) and ReLU rows (`relu_row_choices`); `unsat` is `SetBasedNet.verify_encloseChain_verified` (bounding conzonotope) or `verify_crownBounding_verified` (`zonotope-alpha` / `backward_bound`), `sat` `verify_falsified`; any split covers (`verify_children_cover`). `dops.guaranteed` refuses a negative margin only, and the probe of `step_rescale` is the test whether a box stopped moving, which only ends the refinement.",
+   "limits": "chains of dense, convolution, batch normalization and average pooling layers with ReLU; no clamp by a remembered neuron split, no dual certificate, no folded bounding; a limited `num_init_gens` needs the input_split_heuristic zono-norm-gradient and a limited `num_init_gens` or `num_approx_err` the alpha_method \"crown\"",
+   "lean": [
+    "Float.SetBasedNet.verify"
+   ],
+   "theorems": [
+    "Float.SetBasedNet.verify_encloseChain_verified",
+    "Float.SetBasedNet.verify_crownBounding_verified",
+    "Float.SetBasedNet.verify_falsified"
+   ],
+   "flags": [
+    "dtype:dops.guaranteed",
+    "probe:Float.SetBasedNet.step_rescale"
+   ]
   },
   "nnLayer.backpropZonotopeBatch": {
    "status": "proven",
@@ -1610,6 +1703,137 @@
     "Float.Zonotope.polygon_contains",
     "Float.Zonotope.vPolytope_contains"
    ]
+  },
+  "zonoBundle.isIntersectingExact": {
+   "status": "proven",
+   "reason": "the handler runs `Float.ZonoBundle.disjointExact` of the intersection of the bundles; `disjointExact_sound` and `disjointExact_intersection` state that a true answer proves they share no point",
+   "lean": [
+    "Float.ZonoBundle.disjointExact",
+    "Float.ZonoBundle.intersection"
+   ],
+   "theorems": [
+    "Float.ZonoBundle.disjointExact_sound",
+    "Float.ZonoBundle.disjointExact_intersection"
+   ]
+  },
+  "neurNetContrSys.reach": {
+   "status": "proven",
+   "reason": "the handler runs `NeurNetContrSys.reachTreesFloat` on the plant's trees and the network's layers; `NeurNetContrSys.reachTreesFloat_outer` covers the sets over and at the end of every step, with no hypothesis on the trees",
+   "limits": "zonotope sets; networks of linear, relu, leaky relu (slope at most 1), sigmoid and tanh layers; dynamics of +, -, *, /, integer powers, sqrt, exp, log, sin, cos, tan and atan (no other real powers, inverse sine and cosine or hyperbolic functions)",
+   "lean": [
+    "NeurNetContrSys.reachTreesFloat",
+    "ControlNet.enclose"
+   ],
+   "theorems": [
+    "NeurNetContrSys.reachTreesFloat_outer",
+    "ControlNet.enclose_tracks"
+   ]
+  },
+  "nonlinearSys.linReachPolyAdaptivePass": {
+   "status": "proven",
+   "reason": "the theorem has no hypothesis on the dynamics' trees: the run checks on every box the proof reads that each operation is defined and smooth there, and refuses otherwise",
+   "limits": "dynamics of +, -, *, /, integer powers, sqrt, exp, log, sin, cos, tan and atan (no other real powers, inverse sine and cosine or hyperbolic functions)",
+   "lean": [
+    "NonlinearSys.FloatHessModel.linReachPolyAdaptivePassFloat"
+   ],
+   "theorems": [
+    "NonlinearSys.dynModelFloat_linReachPolyAdaptivePassFloat_outer",
+    "NonlinearSys.FloatHessModel.Encloses.linReachPolyAdaptivePassFloat_outer"
+   ]
+  },
+  "nonlinearSys.polyWindow": {
+   "status": "proven",
+   "reason": "the handler runs `LinearSys.polyWindowFloat` and `LinearSys.polyPointFloat` on the canonical system of the request's matrix, refusing a time step not above 0; `polyWindowFloat_outer` and `polyPointFloat_outer` hold every solution, with no hypothesis on a model",
+   "lean": [
+    "LinearSys.polyWindowFloat",
+    "LinearSys.polyPointFloat"
+   ],
+   "theorems": [
+    "LinearSys.IsCanonicalTrajectory.polyWindowFloat_outer",
+    "LinearSys.IsCanonicalTrajectory.polyPointFloat_outer"
+   ]
+  },
+  "nonlinearSys.reachPolyAdaptive": {
+   "status": "proven",
+   "reason": "the theorem has no hypothesis on the dynamics' trees: the run checks on every box the proof reads that each operation is defined and smooth there, and refuses otherwise",
+   "limits": "dynamics of +, -, *, /, integer powers, sqrt, exp, log, sin, cos, tan and atan (no other real powers, inverse sine and cosine or hyperbolic functions)",
+   "lean": [
+    "NonlinearSys.FloatHessModel.reachPolyAdaptiveFloat"
+   ],
+   "theorems": [
+    "NonlinearSys.dynModelFloat_reachPolyAdaptiveFloat_outer",
+    "NonlinearSys.FloatHessModel.Encloses.reachPolyAdaptiveFloat_outer"
+   ]
+  },
+  "conZonotope.cut": {
+   "status": "proven",
+   "reason": "the handler runs `Float.cutFloat` at `nearest`, which CORA.cpp is bit-exact with; `Float.cutFloat_outer` says that the rows on the factors hold for every point of the set in the polytope",
+   "lean": [
+    "Float.cutFloat"
+   ],
+   "theorems": [
+    "Float.cutFloat_outer"
+   ],
+   "flags": [
+    "dtype:dops.guaranteed",
+    "refusal"
+   ]
+  },
+  "global.trajectory": {
+   "status": "proven",
+   "reason": "the constructor and `from_points`: `trajectoryMakeFloat_sound` (an accepted trajectory keeps the arrays and time points given, the time points nonnegative and nondecreasing) and `trajectoryFromPointsFloat_exact` (entries moved only)",
+   "limits": "nothing is claimed of the sampling time, the constant-step flag or times computed from a sampling time: they are rounded (row coracpp/global/trajectory_data)",
+   "lean": [
+    "trajectoryMakeFloat",
+    "trajectoryFromPointsFloat"
+   ],
+   "theorems": [
+    "trajectoryMakeFloat_sound",
+    "trajectoryFromPointsFloat_exact"
+   ],
+   "flags": [
+    "dtype:dops.guaranteed",
+    "refusal"
+   ]
+  },
+  "sparseMatrix.ops": {
+   "status": "proven",
+   "reason": "the handler runs the definitions of `SparseMatrixFloat.lean` at `nearest`, which CORA.cpp is bit-exact with; each has its theorem (those of the dense matrix, the transpose and the quadratic bound are stated of the matrix `sparseMatrixFloat` builds)",
+   "lean": [
+    "sparseMatrixFloat",
+    "SparseMatrixData.matvecFloat",
+    "SparseMatrixData.matvecDownFloat",
+    "SparseMatrixData.augmentColumnFloat"
+   ],
+   "theorems": [
+    "sparseMatrixFloat_entry",
+    "SparseMatrixData.matvecFloat_le",
+    "SparseMatrixData.matvecDownFloat_le",
+    "sparseMatrixFloat_denseFloat",
+    "sparseMatrixFloat_transposeFloat",
+    "SparseMatrixData.augmentColumnFloat_row",
+    "sparseMatrixFloat_quadBoundUpFloat"
+   ],
+   "flags": [
+    "dtype:dops.guaranteed",
+    "refusal"
+   ]
+  },
+  "conZonotope.fourierMotzkinBounds": {
+   "status": "proven",
+   "reason": "the handler runs `fourierMotzkinPass` or `fourierMotzkinPasses` with the row cut `contractHalfspace` or `contractHalfspaceRowSum` (field `order`): the passes keep every feasible factor vector for a cut that keeps its halfspace, which both cuts' theorems state",
+   "lean": [
+    "Float.ConZonotope.fourierMotzkinPass",
+    "Float.ConZonotope.fourierMotzkinPasses",
+    "Float.Interval.contractHalfspace",
+    "Float.Interval.contractHalfspaceRowSum"
+   ],
+   "theorems": [
+    "Float.ConZonotope.fourierMotzkinPass_outer",
+    "Float.ConZonotope.fourierMotzkinPasses_outer",
+    "Float.Interval.contractHalfspace_outer",
+    "Float.Interval.contractHalfspaceRowSum_outer"
+   ]
   }
  },
  "trivial": {
@@ -1650,6 +1874,18 @@
   "zonotope.origin": "an accessor or a query of the stored data: nothing computed"
  },
  "variants": {
+  "global.trajectory": [
+   {
+    "literal": "uniform",
+    "status": "unproven",
+    "reason": "points at a time point, data points, resampling and joining have no theorem",
+    "lean": [
+     "trajectoryDataPointsFloat",
+     "trajectoryUniformFloat",
+     "trajectoryConcatFloat"
+    ]
+   }
+  ],
   "neuralNetwork.evaluate": [
    {
     "literal": "poly",
@@ -1679,12 +1915,89 @@
      "Layer.activationPowers"
     ]
    }
+  ],
+  "polytope.compactRows": [
+   {
+    "literal": "equalityToInequality",
+    "status": "proven",
+    "reason": "`equalityToInequalityFloat_exact`: the two inequalities describe the same set",
+    "lean": [
+     "HalfspaceRows.equalityToInequalityFloat"
+    ],
+    "theorems": [
+     "HalfspaceRows.equalityToInequalityFloat_exact"
+    ]
+   },
+   {
+    "literal": "compactZeros",
+    "status": "proven",
+    "reason": "`compactZerosFloat_outer`: no point is lost, and empty is only answered for the empty set",
+    "lean": [
+     "HalfspaceRows.compactZerosFloat"
+    ],
+    "theorems": [
+     "HalfspaceRows.compactZerosFloat_outer"
+    ]
+   },
+   {
+    "literal": "compactToEquality",
+    "status": "proven",
+    "reason": "`compactToEqualityFloat_exact`: exactly opposite rows as one equality describe the same set",
+    "lean": [
+     "HalfspaceRows.compactToEqualityFloat"
+    ],
+    "theorems": [
+     "HalfspaceRows.compactToEqualityFloat_exact"
+    ]
+   },
+   {
+    "literal": "normalizeOffsets",
+    "status": "unproven",
+    "reason": "the rounded divisions tilt the halfspaces: no theorem",
+    "lean": [
+     "HalfspaceRows.normalizeOffsetsFloat"
+    ]
+   },
+   {
+    "literal": "normalizeRows",
+    "status": "unproven",
+    "reason": "the rounded divisions tilt the halfspaces: no theorem",
+    "lean": [
+     "HalfspaceRows.normalizeRowsFloat"
+    ]
+   }
   ]
  },
  "rows": {
   "coracpp/global/linprog": "test_lean_linprog compares the raw solver answers (`linprogFloat`, no theorem); what is proven is the check of them, row coracpp/global/linprog_certify",
-  "contSet/polytope/priv_feasiblePoint": "the feasible point and the Chebyshev center are the solver's raw answer (`chebyshevCenterFloat`, no theorem)",
-  "coracpp/polytope/box_programs": "`LinearPrograms` also returns raw solver answers: the Chebyshev center, and a maximum's point where no point holds exactly; the certified bounds do not carry the row",
-  "coracpp/conZonotope/factor_programs": "the point of a maximum is c + G x summed in doubles, of the solver's factors where none hold exactly; the certified bounds do not carry the row"
+  "contSet/polytope/priv_feasiblePoint": "the feasible point is the solver's raw answer (`chebyshevCenterFloat`, no theorem)",
+  "coracpp/polytope/solver_programs": "the answers no theorem covers (Chebyshev center, hull membership, extreme points, points of maxima and supports): the solver's",
+  "contSet/zonotope/isFullDim": "the library answers with a numerical rank or eigenvalues against a tolerance and does not run the proven check (a wrong true is known for scaled flat sets)",
+  "contSet/polytope/isFullDim": "the library answers with a numerical rank or eigenvalues against a tolerance and does not run the proven check (a wrong true is known for scaled flat sets)",
+  "contSet/ellipsoid/isFullDim": "the library answers with a numerical rank or eigenvalues against a tolerance and does not run the proven check",
+  "contSet/ellipsoid/isBigger": "the library answers with a numerical rank or eigenvalues against a tolerance and does not run the proven check",
+  "contSet/zonotope/encloseMany": "the inverse of the frame is a general LU inverse, CORALean's a closed form; compared only for n = 2 and 3",
+  "contSet/polytope/mtimes": "a branch of the files is not what the theorem is about: the halfspace form goes through solve or svd, the theorem is about the vertex form",
+  "contSet/polytope/constraints": "a branch of the files is not what the theorem is about: the facets from vertices use svd and have no oracle operation",
+  "contSet/zonotope/polytope": "a branch of the files is not what the theorem is about: flat zonotopes and those without generators use svd",
+  "contSet/zonotope/enclosePoints": "a branch of the files is not what the theorem is about: the theorem needs an exactly orthogonal frame, which the svd does not give",
+  "contSet/ellipsoid/enclosePoints": "a branch of the files is not what the theorem is about: clouds that do not span the space are not covered",
+  "nn/layers/nnReLULayer": "a branch of the files is not what the theorem is about: constrained zonotopes with constraints use pinv and a null space",
+  "nn/layers/nnLeakyReLULayer": "the executed file has no leaky ReLU",
+  "contDynamics/contDynamics/reach": "the test runs NonlinearSys::reach, the executed files are the reach of parametric and DAE systems, without a theorem",
+  "contDynamics/contDynamics/priv_abstrerr_lin": "no proven path calls it and the test does not execute it",
+  "contDynamics/contDynamics/priv_abstrerr_poly": "only alg::Polynomialization calls it, which has no theorem",
+  "contSet/polytope/and_": "the row names con_zonotope/intersect.cpp, the test compares polytope with polytope",
+  "contSet/conZonotope/and_": "the benchmarks intersect with a polytope, the theorem and the test cover two constrained zonotopes",
+  "contDynamics/linearSys/errorSolution_adaptive": "only a radius that the tuning reads is compared",
+  "contDynamics/nonlinDASys/initReach": "the test compares the library with itself; the step has no theorem",
+  "contDynamics/nonlinDASys/post": "the test compares the library with itself; the step has no theorem",
+  "contSet/polytope/representsa_": "proven for fullspace only, the benchmarks ask other types",
+  "others/matZonotope/representsa": "compared at tolerance 0 only, the default has another",
+  "contDynamics/nonlinearSys/linearize": "only unproven steps call it, no test compares its result",
+  "contDynamics/linearSys/canonicalForm": "the executed file priv_canonical_input.cpp is not compared with CORALean",
+  "hybridDynamics/hybridAutomaton/reach": "compared only with linear_step coralean and time_point_swap false; the benchmarks run the default options",
+  "hybridDynamics/location/reach": "compared only with linear_step coralean and time_point_swap false; the benchmarks run the default options",
+  "hybridDynamics/location/potInt": "the time-triggered branch, on by default, keeps one time point by a tolerance and is not proven"
  }
 }

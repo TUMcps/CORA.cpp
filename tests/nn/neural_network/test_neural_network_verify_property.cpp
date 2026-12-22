@@ -22,6 +22,10 @@
 // PROPERTY: nn/@neuralNetwork/verify.m
 // PROPERTY: coracpp/neuralNetwork/verify_bounding
 // PROPERTY: coracpp/neuralNetwork/crown_bounds
+// PROPERTY: coracpp/neuralNetwork/crown_bab
+// PROPERTY: coracpp/neuralNetwork/verify_dual_bound
+// PROPERTY: coracpp/neuralNetwork/verify_zonotope_bounding
+// PROPERTY: coracpp/neuralNetwork/verify_split_heuristics
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 

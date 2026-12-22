@@ -13,6 +13,7 @@
 // Reviewed:      ---
 
 // PROPERTY: coracpp/global/trajectory
+// PROPERTY: coracpp/global/trajectory_data
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 

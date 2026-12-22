@@ -191,21 +191,13 @@ an older oracle makes the tests skip them.
 ## Nonlinear systems, alg "poly-adaptive"
 
 CORA.cpp's `alg::PolynomializationAdaptive` is CORA's poly-adaptive as CORALean repairs it
-(`reachPolyAdaptiveFloat`, CORALean !912). The oracle serves its ops (`nonlinearSys.reachPolyAdaptive`,
-`linReachPolyAdaptive`, `linReachPolyAdaptivePass`) from the pinned tag `oracle-20261112-e3fba3c5b`
-on (`lean::NonlinearSys`, `reach_poly_adaptive`, `lin_reach_poly_adaptive_pass`). The linear step
-(`polyWindowFloat`, `polyPointFloat`, !915) follows the float definition; the free intervals of the
-sets agree with the oracle's to 1e-5 on the van der Pol and quadratic fixtures, not bit for bit. The
-true error and the radius of the error solutions are bit for bit (`priv_poly_quad.cpp`: CORALean's
-`quadMap`, `quadMapMixed` and `zonotopeEven`, pairs (i, j) and (j, i) apart). What stays open:
-`zonotopeEven` moves the shift of the even and constant columns into the error interval of
-`VerrorDyn`, where `polyWindowFloat` reads it as part of the varying input; CORA.cpp's zonotopes
-have no error interval and add it to the center, so the window and the end set differ by up to the
-error scale (7e-7 on the quadratic fixture). Needs an error interval on `Zonotope` (or a shift
-carried beside it) first. The operations of the polynomial zonotope float layer behind them
-(`reduceAdaptive`, `restructure`, `quadMapMixed`, `mtimesIntervalMat`) stay oracle debt: the oracle
-serves none of them on its own. `linReachPolyAdaptive` (one step with its tuning) is not tested; the
-tuning formulas are the lin-adaptive ones (`dHused` aside).
+(`reachPolyAdaptiveFloat`, proven sound: `dynModelFloat_reachPolyAdaptiveFloat_outer`). The static
+error holds the start point alone and the input's products are part of the dynamic error, as in
+CORALean. `test_lean_nonlinear_sys_poly_adaptive` compares one pass, one step and whole runs
+(`nonlinearSys.linReachPolyAdaptivePass`, `reachPolyAdaptive`) on systems with and without inputs:
+the sets themselves bit for bit, up to the factors and zero independent generators that CORA.cpp
+drops. `linReachPolyAdaptive` (one step with its tuning) has no client of its own; the runs cover
+it.
 
 The linear step on its own is `oracle` (CORA.cpp#602, `initReach_adaptive`):
 `nonlinearSys.polyWindow` serves `polyWindowFloat` and `polyPointFloat` for given `A`, `V`, `X0`

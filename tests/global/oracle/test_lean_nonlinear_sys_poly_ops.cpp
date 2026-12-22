@@ -6,14 +6,16 @@
 // and with a zonotope, the exact sum, the hull, the map by an interval matrix, the restructuring,
 // the absorption of the independent generators, the radius and the volume ratio. The sets are
 // random, some stored verbatim with equal exponent columns, constant and zero generators, and
-// some without dependent or independent generators.
+// some without dependent or independent generators. The mirror has no soundness theorem, so it
+// certifies no row: test_lean_nonlinear_sys_poly_adaptive does that on the proven reach.
 
-// Authors:       Claude Opus 5.5
+// Authors:       Claude Opus 5.5, Claude Sonnet 5.6
 // Written:       16-December-2026
-// Last update:   ---
+// Last update:   22-December-2026
 // Reviewed:      ---
 
-// ORACLE: contSet/@polyZonotope/private/priv_reduceAdaptive.m
+// CORA authors: Niklas Kochdumper, Mark Wetzlinger
+// CORA: contSet/@polyZonotope/private/priv_reduceAdaptive.m
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 

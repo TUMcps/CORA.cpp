@@ -8,9 +8,9 @@
 // without a center, and reduction factors that reduce or keep the generators. The series is
 // computed in doubles on the host, so the steps run on the host backend.
 
-// Authors:       Claude Opus 5.5
+// Authors:       Claude Opus 5.5, Claude Sonnet 5.6
 // Written:       16-December-2026
-// Last update:   ---
+// Last update:   22-December-2026
 // Reviewed:      ---
 
 // ORACLE: contDynamics/@linearSys/initReach_adaptive.m
@@ -137,6 +137,10 @@ int main() {
         for (const Case &c : aux_cases()) {
             aux_compare(c);
         }
+        // a step without positive width is none, as the op refuses it
+        test::check(!PolySeries::make(aux_cases().front().A, 0.0, 4) &&
+                        !PolySeries::make(aux_cases().front().A, -0.01, 4),
+                    "no series for a step of no positive width");
     });
     return test::finish("priv_poly_window against the oracle");
 }

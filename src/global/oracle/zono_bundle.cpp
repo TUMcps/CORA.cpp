@@ -184,6 +184,13 @@ Certified ZonoBundle::is_intersecting(const ZonoBundle &other, double tol) const
         .proved_disjoint();
 }
 
+// the program of a common point proved empty, or nothing
+Certified ZonoBundle::is_intersecting_exact(const ZonoBundle &other, double tol) const {
+    return ask("zonoBundle.isIntersectingExact",
+               {{"zB", *this}, {"zB2", other}, {"tol", number(tol)}})
+        .proved_disjoint();
+}
+
 bool ZonoBundle::isequal(const ZonoBundle &other, double tol) const {
     return ask("zonoBundle.isequal", {{"zB", *this}, {"zB2", other}, {"tol", number(tol)}})
         .get<bool>("value");
