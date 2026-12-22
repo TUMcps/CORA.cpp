@@ -44,6 +44,7 @@
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/global/expr.h"
+#include "global/nearest_interval.h"
 
 #include <memory>
 #include <optional>
@@ -51,36 +52,6 @@
 #include <vector>
 
 namespace cora::tensor {
-
-/// The interval [lo, hi] of one coordinate, as CORALean's Interval of dimension 1.
-struct Iv {
-    double lo = 0, hi = 0;
-};
-
-/// The point interval [v, v].
-inline Iv priv_point(double v) { return {v, v}; }
-
-/// CORALean's maximum: the sum, so a NaN, where the two do not compare.
-double priv_max(double a, double b);
-/// CORALean's minimum: the sum, so a NaN, where the two do not compare.
-double priv_min(double a, double b);
-
-/// The sum [a.lo + b.lo, a.hi + b.hi].
-Iv priv_plus(const Iv &a, const Iv &b);
-/// The difference [a.lo - b.hi, a.hi - b.lo].
-Iv priv_minus(const Iv &a, const Iv &b);
-/// The product: the least and the greatest of the four products.
-Iv priv_times(const Iv &a, const Iv &b);
-/// The quotient: a times the reciprocal of b.
-Iv priv_rdivide(const Iv &a, const Iv &b);
-/// The negation [-a.hi, -a.lo].
-Iv priv_neg(const Iv &a);
-/// The intersection, empty where the lower end lies above the upper one.
-Iv priv_meet(const Iv &a, const Iv &b);
-/// The power a^k, k >= 0, by repeated multiplication of the bounds.
-Iv priv_int_power(const Iv &a, int k);
-/// x^k by repeated multiplication from one.
-double priv_repeated(double x, int k);
 
 /// One node of a tree; zero and one are the constants the derivative drops.
 struct DynNode {
