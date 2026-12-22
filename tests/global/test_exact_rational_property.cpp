@@ -14,7 +14,7 @@
 // Last update:   22-December-2026
 // Reviewed:      ---
 
-// PROPERTY: coracpp/global/exact_rational
+// PROPERTY: coracpp/global/linprog_certify
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 

@@ -15,7 +15,7 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       04-November-2026
-// Last update:   21-December-2026
+// Last update:   22-December-2026
 // Reviewed:      ---
 
 #pragma once
@@ -26,6 +26,7 @@
 #include "cora/sets/interval/interval.h"
 #include "cora/sets/polytope/polytope.h"
 
+#include <cstddef>
 #include <cstdint>
 #include <optional>
 #include <string>
@@ -75,6 +76,26 @@ std::optional<Row> priv_solve(Rows M, Row r, double pivot_tol);
 
 // Normalization and compaction --------------------------------------------------------------------
 
+/// The values at the positions where keep is true.
+template <class T>
+std::vector<T> priv_select(const std::vector<T> &values, const std::vector<bool> &keep) {
+    std::vector<T> out;
+    for (std::size_t i = 0; i < values.size(); ++i) {
+        if (keep[i]) {
+            out.push_back(values[i]);
+        }
+    }
+    return out;
+}
+
+/// Clears all rows: the set is found to be empty.
+inline void priv_clear(HostH &H) {
+    H.A.clear();
+    H.b.clear();
+    H.Ae.clear();
+    H.be.clear();
+}
+
 /// Normalizes the constraints: "b" scales every row so that its nonzero offset is +-1 (an
 /// equality's is 1); "A" scales every row to unit length (a zero row stays).
 void priv_normalize_offsets(HostH &H);
@@ -87,9 +108,9 @@ std::pair<Rows, Row> priv_equality_to_inequality(const HostH &H);
 /// (everything is then cleared).
 bool priv_compact_zeros(HostH &H, double tol);
 
-/// The pairs a x <= c, -a x <= -c of normalized rows become the
-/// equality a x = c.
-void priv_compact_to_equality(HostH &H, double tol);
+/// The pairs a x <= c, -a x <= -c of rows become the equality
+/// a x = c: exact partners (tol = 0, the same set), or up to tol (predicates).
+void priv_compact_to_equality(HostH &H, double tol = 0.0);
 
 /// Of rows with one normal only the smallest offset stays (in
 /// the order of sorting the rows); the equalities' version returns true if two aligned ones differ.
@@ -99,7 +120,7 @@ bool priv_compact_aligned_equalities(HostH &H);
 /// The minimal rows in one, two and several dimensions (an empty result is returned as true), and
 /// of all of them (which also says if the result is minimal).
 bool priv_compact_1d(HostH &H, double tol);
-bool priv_compact_2d(HostH &H);
+bool priv_compact_2d(HostH &H, double tol);
 bool priv_compact_nd(HostH &H, double tol);
 bool priv_compact_all(HostH &H, double tol, bool &minimal);
 
@@ -130,6 +151,11 @@ bool priv_is_bounded(const HostH &H);
 /// Whether the solver finds the polytope bounded (no axis and not the diagonal unbounded), for the
 /// checks before an enumeration; not a proof (priv_is_bounded is).
 bool priv_solver_bounded(const HostH &H);
+
+/// Whether a one-dimensional set has no infinite vertex, and whether every coordinate of a set is
+/// restricted by some row.
+bool priv_bounded_1d(const HostH &H);
+bool priv_all_restricted(const HostH &H);
 
 /// The center of the largest ball (the Chebyshev center): the point, or none if the set is
 /// empty, or the point of NaNs if the radius is unbounded.

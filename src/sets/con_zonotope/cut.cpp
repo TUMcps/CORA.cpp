@@ -22,12 +22,12 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       10-November-2026
-// Last update:   02-December-2026
+// Last update:   22-December-2026
 // Reviewed:      ---
 
 // CORA.cpp only: the rows stay rows on the factors instead of slack factors
 // CORA.cpp: coracpp/conZonotope/cut
-// CORALean: ContSet/ConZonotope/Float/Operations/IntersectHPolytope.lean
+// CORALean: ContSet/ConZonotope/Float/Operations/CutFloat.lean
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
@@ -84,8 +84,9 @@ std::pair<Vec, Vec> aux_rows(const Polytope::Constraints &H) {
     return {a, r};
 }
 
-/// Each row a x <= r onto the factors: C = a'G, and d = r - a'c widened by the carrying error and
-/// the error interval (both zero).
+/// Each row a x <= r onto the factors: C = a'G, and d = r - a'c widened by what rounding C may
+/// lose (zero at nearest rounding, where both roundings of an entry agree) and by the set's error
+/// interval (zero).
 std::pair<Vec, Vec> aux_onto_factors(const std::pair<Vec, Vec> &rows, const Tensor &center,
                                      const Tensor &generators) {
     const int64_t n = center.shape()[0], h = generators.size(-2);
@@ -94,11 +95,13 @@ std::pair<Vec, Vec> aux_onto_factors(const std::pair<Vec, Vec> &rows, const Tens
     Vec C, d;
     for (std::size_t i = 0; i < r.size(); ++i) {
         const double *row = a.data() + std::ptrdiff_t(i) * n;
+        double gap = 0.0;
         for (int64_t j = 0; j < h; ++j) {
             C.push_back(aux_dot(row, G, n, h, j));
+            gap = gap + (C.back() + -C.back());
         }
         const double slack = r[i] - aux_dot(row, c, n, 1, 0);
-        d.push_back((slack + 0.0) + 0.0);
+        d.push_back((slack + gap) + 0.0);
     }
     return {C, d};
 }

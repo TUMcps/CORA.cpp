@@ -18,7 +18,7 @@
 //             "Ae"              the equalities (aligned ones merged)
 //             "aligned"         the aligned rows
 //             "zeros"           the rows 0 <= b and 0 = b
-//             "AtoAe"           pairs a x <= c, -a x <= -c become the equality a x = c
+//             "AtoAe"           exactly opposite rows a x <= c, -a x <= -c become the equality
 //             "V"               the vertices that are not extreme (needs the vertex form)
 //           tol - what counts as zero and as aligned; optional, default: the repository tolerance
 //
@@ -73,11 +73,11 @@ bool aux_apply(const std::string &method, HostH &H, double tol) {
         return priv_compact_aligned_equalities(H);
     }
     if (method == "AtoAe") {
-        priv_compact_to_equality(H, tol);
+        priv_compact_to_equality(H);
         return false;
     }
     if (method == "A") {
-        priv_compact_to_equality(H, tol);
+        priv_compact_to_equality(H);
         priv_compact_aligned_inequalities(H, tol);
         // the inequalities alone, CORA hands the equalities to nothing here
         HostH inequalities = H;

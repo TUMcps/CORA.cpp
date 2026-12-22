@@ -6,6 +6,7 @@
 // with a point that holds exactly (the solver's point where none does), emptiness needs a Farkas
 // certificate. Without variables the programs read 0 <= b and 0 = be and are decided up to the
 // simplex tolerance. The programs of different costs share the first phase of the simplex method.
+// The Chebyshev center is the solver's and is in priv_solver_programs.cpp.
 // Without the check (linprog_checked: the default off the lean backend) all of these are the
 // solver's answers, within its tolerance.
 //
@@ -36,7 +37,7 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       04-November-2026
-// Last update:   21-December-2026
+// Last update:   22-December-2026
 // Reviewed:      ---
 
 // CORA.cpp only: the box of the factors of a constrained zonotope is part of the programs
@@ -160,39 +161,6 @@ aux_ends(const std::vector<LinProgCertificate> &solved, std::size_t n) {
         hi[j] = high.empty ? nan : (high.lower ? -*high.lower : inf);
     }
     return {lo, hi};
-}
-
-/// The halfspaces of the program: its rows, then the finite lower and upper sides of the box, and
-/// its equalities.
-HostH aux_halfspaces(const LinProg &lp) {
-    const std::size_t n = std::size_t(lp.n);
-    HostH H;
-    H.n = lp.n;
-    for (std::size_t i = 0; i < lp.bineq.size(); ++i) {
-        H.A.emplace_back(lp.Aineq.begin() + std::ptrdiff_t(i * n),
-                         lp.Aineq.begin() + std::ptrdiff_t((i + 1) * n));
-    }
-    H.b = lp.bineq;
-    // the finite sides of the box as rows
-    for (const double sign : {-1.0, 1.0}) {
-        const std::vector<double> &side = sign < 0 ? lp.lb : lp.ub;
-        for (std::size_t j = 0; j < n; ++j) {
-            if (std::isinf(side[j])) {
-                continue;
-            }
-            Row row(n, 0.0);
-            row[j] = sign;
-            H.A.push_back(row);
-            H.b.push_back(sign * side[j]);
-        }
-    }
-    // the equalities
-    for (std::size_t i = 0; i < lp.beq.size(); ++i) {
-        H.Ae.emplace_back(lp.Aeq.begin() + std::ptrdiff_t(i * n),
-                          lp.Aeq.begin() + std::ptrdiff_t((i + 1) * n));
-    }
-    H.be = lp.beq;
-    return H;
 }
 
 /// The maximum from the certificate of -f: the negated lower bound (+Inf where none is proved), and
@@ -325,19 +293,6 @@ std::pair<std::vector<double>, std::vector<double>> Polytope::LinearPrograms::bo
     const std::vector<LinProgCertificate> solved = aux_solve(lp_, costs);
     // 3. the bounds of every coordinate
     return aux_ends(solved, std::size_t(lp_.n));
-}
-
-
-// The Chebyshev center ----------------------------------------------------------------------------
-
-std::optional<std::vector<double>> Polytope::LinearPrograms::chebyshev_center() const {
-    // check inputs
-    InputChecks checks;
-
-    // 1. the halfspaces of the program
-    const HostH H = aux_halfspaces(lp_);
-    // 2. the center of the largest ball
-    return priv_chebyshev_center(H);
 }
 
 } // namespace cora::sets

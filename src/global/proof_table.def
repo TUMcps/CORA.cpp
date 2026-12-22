@@ -36,7 +36,7 @@
 #define PROOF_ALGORITHM(...)
 #endif
 
-PROOF_COMMIT("931c695a4890d175799eb164030150e876582269")
+PROOF_COMMIT("d5e4aff61424cdae00c7085db34b2ed6cd334e39")
 
 // the oracle operations: name, status, reason, theorems, what a proven one is restricted to
 PROOF_OP(
@@ -145,13 +145,7 @@ PROOF_OP(
 PROOF_OP("conPolyZono.ofZonotope", proven, "", "CORALean.Float.Zonotope.conPolyZono_contains", "")
 PROOF_OP("conPolyZono.plus", proven, "", "CORALean.Float.ConPolyZono.plus_outer", "")
 PROOF_OP("conPolyZono.project", proven, "", "CORALean.Float.ConPolyZono.project_outer", "")
-PROOF_OP(
-    "conPolyZono.quadMap",
-    unproven,
-    "no theorem about `Float.ConPolyZono.quadMapCora`; served at nearest only "
-    "(requireUnguaranteed)",
-    "",
-    "")
+PROOF_OP("conPolyZono.quadMap", proven, "", "CORALean.Float.ConPolyZono.quadMapCora_outer", "")
 PROOF_OP("conPolyZono.reduce", proven, "", "CORALean.Float.ConPolyZono.reduce_outer", "")
 PROOF_OP(
     "conPolyZono.rescale",
@@ -182,13 +176,7 @@ PROOF_OP(
     "",
     "CORALean.Float.ConZonotope.conIntersect_outer",
     "")
-PROOF_OP(
-    "conZonotope.cut",
-    unproven,
-    "served at nearest only: CORA.cpp rounds to nearest (refused at guaranteed dtypes; no "
-    "theorem)",
-    "",
-    "")
+PROOF_OP("conZonotope.cut", proven, "", "CORALean.Float.cutFloat_outer", "")
 PROOF_OP(
     "conZonotope.dim",
     proven,
@@ -488,9 +476,14 @@ PROOF_OP(
 PROOF_OP("global.linprog", proven, "", "CORALean.LinProg.certify_sound", "")
 PROOF_OP(
     "global.trajectory",
+    proven,
+    "",
+    "CORALean.trajectoryMakeFloat_sound;CORALean.trajectoryFromPointsFloat_exact",
+    "the sampling time and the constant-step flag are rounded: nothing is claimed of them")
+PROOF_OP(
+    "global.trajectory:uniform",
     unproven,
-    "served at nearest only: CORA.cpp's tests of the time points branch on rounded values "
-    "(refused at guaranteed dtypes; no theorem)",
+    "points at a time point, data points, resampling and joining have no theorem",
     "",
     "")
 PROOF_OP(
@@ -989,12 +982,7 @@ PROOF_OP(
     "(requireUnguaranteed)",
     "",
     "")
-PROOF_OP(
-    "location.calcBasis",
-    unproven,
-    "no theorem about `Location.calcBasisBox`, `Location.calcBasisPcaFloat`",
-    "",
-    "")
+PROOF_OP("location.calcBasis", unproven, "no theorem about `Location.calcBasisBox`", "", "")
 PROOF_OP("location.checkFlow", proven, "", "CORALean.Location.mem_checkFlowFloat_of_jump", "")
 PROOF_OP(
     "location.guardIntersect_conZonotope",
@@ -1055,10 +1043,11 @@ PROOF_OP("matZonotope.vertices", proven, "", "CORALean.Float.Zonotope.matPolytop
 PROOF_OP("matZonotope.zonotope", proven, "", "CORALean.Float.Zonotope.vec_exact", "")
 PROOF_OP(
     "neurNetContrSys.reach",
-    conditional,
-    "served at nearest only (requireUnguaranteed): its theorem assumes the model `Encloses` "
-    "the system, which no proof discharges for the model built from the request",
+    proven,
     "",
+    "CORALean.NeurNetContrSys.holds_of_checkFloat;CORALean.NeurNetContrSys.reachFloatChecked_"
+    "eq_some;CORALean.NeurNetContrSys.reachFloat_outer;CORALean.NeurNetContrSys."
+    "reachTreesFloat_outer",
     "")
 PROOF_OP(
     "neurNetContrSys.verify",
@@ -1372,10 +1361,9 @@ PROOF_OP(
     "real powers, inverse sine and cosine or hyperbolic functions)")
 PROOF_OP(
     "nonlinearSys.linReachPolyAdaptivePass",
-    conditional,
-    "served at nearest only (requireUnguaranteed): its theorem assumes the model `Encloses` "
-    "the system, which no proof discharges for the model built from the request",
+    proven,
     "",
+    "CORALean.NonlinearSys.FloatHessModel.Encloses.linReachPolyAdaptivePassFloat_outer",
     "")
 PROOF_OP(
     "nonlinearSys.ordersAdaptive",
@@ -1392,13 +1380,7 @@ PROOF_OP(
     "dtypes; no theorem)",
     "",
     "")
-PROOF_OP(
-    "nonlinearSys.polyWindow",
-    conditional,
-    "served at nearest only (requireUnguaranteed): its theorem assumes the model `Encloses` "
-    "the system, which no proof discharges for the model built from the request",
-    "",
-    "")
+PROOF_OP("nonlinearSys.polyWindow", unproven, "undecided: unmatched", "", "")
 PROOF_OP(
     "nonlinearSys.reach",
     proven,
@@ -1416,10 +1398,11 @@ PROOF_OP(
     "real powers, inverse sine and cosine or hyperbolic functions)")
 PROOF_OP(
     "nonlinearSys.reachPolyAdaptive",
-    conditional,
-    "served at nearest only (requireUnguaranteed): its theorem assumes the model `Encloses` "
-    "the system, which no proof discharges for the model built from the request",
+    proven,
     "",
+    "CORALean.NonlinearSys.FloatHessModel.Encloses.reachPolyAdaptiveFloat_outer;CORALean."
+    "NonlinearSys.FloatModel.Encloses.reachFloat_outer;CORALean.NonlinearSys.FloatModel."
+    "reachFloatChecked_eq_some",
     "")
 PROOF_OP(
     "parallelHybridAutomaton.mergeFlows",
@@ -1440,7 +1423,8 @@ PROOF_OP(
     "polyZonotope.compactGens",
     proven,
     "",
-    "CORALean.Float.PolyZonotope.compactGens_outer",
+    "CORALean.Float.PolyZonotope.compactGensStored_eq;CORALean.Float.PolyZonotope.compactGens_"
+    "outer",
     "")
 PROOF_OP("polyZonotope.constructor", proven, "", "CORALean.Float.PolyZonotope.construct_outer", "")
 PROOF_OP("polyZonotope.convHull", proven, "", "CORALean.Float.PolyZonotope.convHull_outer", "")
@@ -1636,11 +1620,19 @@ PROOF_OP(
     "CORALean.Float.HPolytope.cartProd_exact;CORALean.Float.HPolytope.cartProd_nominal_exact",
     "")
 PROOF_OP("polytope.center", proven, "", "CORALean.Float.VPolytope.centerBox_meets", "")
+PROOF_OP("polytope.compactRows:compactToEquality", proven, "", "", "")
+PROOF_OP("polytope.compactRows:compactZeros", proven, "", "", "")
+PROOF_OP("polytope.compactRows:equalityToInequality", proven, "", "", "")
 PROOF_OP(
-    "polytope.compactRows",
+    "polytope.compactRows:normalizeOffsets",
     unproven,
-    "served at nearest only: the tests of zero and closeness branch on rounded values (refused "
-    "at guaranteed dtypes; no theorem)",
+    "the rounded divisions tilt the halfspaces: no theorem",
+    "",
+    "")
+PROOF_OP(
+    "polytope.compactRows:normalizeRows",
+    unproven,
+    "the rounded divisions tilt the halfspaces: no theorem",
     "",
     "")
 PROOF_OP("polytope.contains", proven, "", "CORALean.Float.step_containsRows_sound", "")
@@ -1791,10 +1783,10 @@ PROOF_OP(
     "")
 PROOF_OP(
     "sparseMatrix.ops",
-    unproven,
-    "served at nearest only: the sums are rounded to nearest (refused at guaranteed dtypes; no "
-    "theorem)",
+    proven,
     "",
+    "CORALean.SparseMatrixData.matvecFloat_le;CORALean.SparseMatrixData.matvecDownFloat_le;"
+    "CORALean.SparseMatrixData.augmentColumnFloat_row",
     "")
 PROOF_OP("specification.check", proven, "", "CORALean.Specification.check_sound", "")
 PROOF_OP(
@@ -3101,15 +3093,29 @@ PROOF_ROW("contSet/polytope/or", "", "polytope.or")
 PROOF_ROW("contSet/polytope/origin", "", "polytope.origin")
 PROOF_ROW("contSet/polytope/plus", "", "polytope.plus")
 PROOF_ROW("contSet/polytope/polytope", "", "interval.polytope")
-PROOF_ROW("contSet/polytope/priv_compact_toEquality", "", "polytope.compactRows")
-PROOF_ROW("contSet/polytope/priv_compact_zeros", "", "polytope.compactRows")
-PROOF_ROW("contSet/polytope/priv_equalityToInequality", "", "polytope.compactRows")
+PROOF_ROW(
+    "contSet/polytope/priv_compact_toEquality",
+    "",
+    "polytope.compactRows:compactToEquality polytope.compactRows:compactZeros polytope."
+    "compactRows:equalityToInequality")
+PROOF_ROW(
+    "contSet/polytope/priv_compact_zeros",
+    "",
+    "polytope.compactRows:compactToEquality polytope.compactRows:compactZeros polytope."
+    "compactRows:equalityToInequality")
+PROOF_ROW(
+    "contSet/polytope/priv_equalityToInequality",
+    "",
+    "polytope.compactRows:compactToEquality polytope.compactRows:compactZeros polytope."
+    "compactRows:equalityToInequality")
 PROOF_ROW(
     "contSet/polytope/priv_feasiblePoint",
-    "the feasible point and the Chebyshev center are the solver's raw answer "
-    "(`chebyshevCenterFloat`, no theorem)",
+    "the feasible point is the solver's raw answer (`chebyshevCenterFloat`, no theorem)",
     "polytope.boxPrograms polytope.hullPrograms polytope.programs")
-PROOF_ROW("contSet/polytope/priv_normalizeConstraints", "", "polytope.compactRows")
+PROOF_ROW(
+    "contSet/polytope/priv_normalizeConstraints",
+    "",
+    "polytope.compactRows:normalizeOffsets polytope.compactRows:normalizeRows")
 PROOF_ROW("contSet/polytope/priv_representsa_emptySet", "", "polytope.programs")
 PROOF_ROW("contSet/polytope/priv_supportFunc", "", "polytope.programs")
 PROOF_ROW("contSet/polytope/project", "", "polytope.project polytope.projectHighDim")
@@ -3261,6 +3267,7 @@ PROOF_ROW(
 PROOF_ROW("coracpp/global/linprog_certify", "", "global.linprog")
 PROOF_ROW("coracpp/global/sparse_matrix", "", "sparseMatrix.ops")
 PROOF_ROW("coracpp/global/trajectory", "", "global.trajectory")
+PROOF_ROW("coracpp/global/trajectory_data", "", "global.trajectory:uniform")
 PROOF_ROW("coracpp/linearSys/block_ops", "", "zonotope.cartProd")
 PROOF_ROW(
     "coracpp/linearSys/krylov_lyapunov",
@@ -3292,10 +3299,10 @@ PROOF_ROW(
     "polyZonotope.compact polyZonotope.compactGens polyZonotope.constructor polyZonotope."
     "exactPlus polyZonotope.linComb polyZonotope.matMap polyZonotope.mul polyZonotope."
     "restructure")
+PROOF_ROW("coracpp/polytope/box_programs", "", "polytope.boxPrograms")
 PROOF_ROW(
-    "coracpp/polytope/box_programs",
-    "`LinearPrograms` also returns raw solver answers: the Chebyshev center, and a maximum's "
-    "point where no point holds exactly; the certified bounds do not carry the row",
+    "coracpp/polytope/solver_programs",
+    "the solver's raw answers (Chebyshev center, hull membership, extreme points): no theorem",
     "polytope.boxPrograms polytope.hullPrograms polytope.programs")
 PROOF_ROW(
     "coracpp/taylm/from_sets",
@@ -3645,6 +3652,11 @@ PROOF_ROW(
     "polytope2stl trajectoryAnalyzer.analyze")
 
 // the arms that a decision names: operation, value, status, reason
+PROOF_VARIANT(
+    "global.trajectory",
+    "uniform",
+    unproven,
+    "points at a time point, data points, resampling and joining have no theorem")
 PROOF_VARIANT(
     "neuralNetwork.evaluate",
     "poly",
@@ -4838,16 +4850,16 @@ PROOF_FILE(
 PROOF_FILE(
     "src/dynamics/parallel_hybrid_automaton/simulate_random.cpp",
     "hybridDynamics/parallelHybridAutomaton/simulateRandom")
-PROOF_FILE("src/dynamics/trajectory/concat.cpp", "coracpp/global/trajectory")
-PROOF_FILE("src/dynamics/trajectory/data_points.cpp", "coracpp/global/trajectory")
-PROOF_FILE("src/dynamics/trajectory/display.cpp", "coracpp/global/trajectory")
+PROOF_FILE("src/dynamics/trajectory/concat.cpp", "coracpp/global/trajectory_data")
+PROOF_FILE("src/dynamics/trajectory/data_points.cpp", "coracpp/global/trajectory_data")
+PROOF_FILE("src/dynamics/trajectory/display.cpp", "coracpp/global/trajectory_data")
 PROOF_FILE("src/dynamics/trajectory/from_points.cpp", "coracpp/global/trajectory")
-PROOF_FILE("src/dynamics/trajectory/initial_state.cpp", "coracpp/global/trajectory")
-PROOF_FILE("src/dynamics/trajectory/operators.cpp", "coracpp/global/trajectory")
-PROOF_FILE("src/dynamics/trajectory/points_at.cpp", "coracpp/global/trajectory")
+PROOF_FILE("src/dynamics/trajectory/initial_state.cpp", "coracpp/global/trajectory_data")
+PROOF_FILE("src/dynamics/trajectory/operators.cpp", "coracpp/global/trajectory_data")
+PROOF_FILE("src/dynamics/trajectory/points_at.cpp", "coracpp/global/trajectory_data")
 PROOF_FILE("src/dynamics/trajectory/trajectory.cpp", "coracpp/global/trajectory")
-PROOF_FILE("src/dynamics/trajectory/uniform_time_step.cpp", "coracpp/global/trajectory")
-PROOF_FILE("src/global/exact_rational.h", "coracpp/global/exact_rational")
+PROOF_FILE("src/dynamics/trajectory/uniform_time_step.cpp", "coracpp/global/trajectory_data")
+PROOF_FILE("src/global/exact_rational.h", "coracpp/global/linprog_certify")
 PROOF_FILE("src/global/exact_time.h", "coracpp/global/exact_time")
 PROOF_FILE("src/global/expr/basic.cpp", "coracpp/expr/build")
 PROOF_FILE("src/global/expr/diff.cpp", "coracpp/expr/diff")
@@ -5759,17 +5771,21 @@ PROOF_FILE(
     "src/sets/polytope/private/priv_compact.cpp",
     "contSet/polytope/priv_compact_1D contSet/polytope/priv_compact_2D contSet/polytope/priv_"
     "compact_alignedEq contSet/polytope/priv_compact_alignedIneq contSet/polytope/priv_compact_"
-    "all contSet/polytope/priv_compact_nD contSet/polytope/priv_compact_toEquality contSet/"
-    "polytope/priv_compact_zeros contSet/polytope/priv_equalityToInequality contSet/polytope/"
-    "priv_normalizeConstraints")
+    "all contSet/polytope/priv_compact_nD contSet/polytope/priv_normalizeConstraints")
+PROOF_FILE(
+    "src/sets/polytope/private/priv_compact_rows.cpp",
+    "contSet/polytope/priv_compact_toEquality contSet/polytope/priv_compact_zeros contSet/"
+    "polytope/priv_equalityToInequality")
 PROOF_FILE("src/sets/polytope/private/priv_distance.cpp", "contSet/polytope/hausdorffDist")
 PROOF_FILE(
     "src/sets/polytope/private/priv_linear_programs.cpp",
-    "contSet/polytope/priv_feasiblePoint contSet/polytope/priv_representsa_emptySet contSet/"
-    "polytope/priv_supportFunc")
+    "contSet/polytope/priv_representsa_emptySet contSet/polytope/priv_supportFunc")
 PROOF_FILE(
     "src/sets/polytope/private/priv_project.cpp",
     "contSet/polytope/plus contSet/polytope/project")
+PROOF_FILE(
+    "src/sets/polytope/private/priv_solver_programs.cpp",
+    "contSet/polytope/priv_feasiblePoint coracpp/polytope/solver_programs")
 PROOF_FILE(
     "src/sets/polytope/private/priv_vertices.cpp",
     "contSet/polytope/constraints contSet/polytope/priv_vertices_1D contSet/polytope/vertices_")

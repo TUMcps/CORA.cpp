@@ -1,19 +1,17 @@
 // test_lean_polytope_solver_programs - the raw solver answers against CORALean
 //
-// The Chebyshev center, priv_in_hull and priv_extreme_points are the solver's verdicts
-// (chebyshevCenterFloat, inHullFloat and extremePointsFloat), which no theorem covers. The
-// programs of `Polytope::linear_programs` over a polytope cut by a box (linear_programs.cpp:
-// emptiness, range, maximum, bounds) are certified, but the class also answers its Chebyshev
-// center, so its row is tested here with it and certifies nothing. The polytopes are those of
-// test_lean_polytope_programs.cpp.
+// The Chebyshev centers (of a polytope and of one cut by a box), priv_in_hull and
+// priv_extreme_points (priv_solver_programs.cpp) are the solver's verdicts (chebyshevCenterFloat,
+// inHullFloat and extremePointsFloat), which no theorem covers: tested, not certified. The
+// polytopes are those of test_lean_polytope_programs.cpp.
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Claude Sonnet 5.6
 // Written:       21-December-2026
-// Last update:   ---
+// Last update:   22-December-2026
 // Reviewed:      ---
 
 // ORACLE: contSet/@polytope/private/priv_feasiblePoint.m
-// ORACLE: coracpp/polytope/box_programs
+// ORACLE: coracpp/polytope/solver_programs
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
@@ -36,7 +34,7 @@
 
 using namespace cora;
 using namespace cora::sets;
-using test::oracle::axis_row;
+using test::oracle::box_polytope;
 using test::oracle::check;
 using test::oracle::kInf;
 using test::oracle::polytope_cases;
@@ -48,15 +46,6 @@ using test::oracle::without_negative_zero;
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
 namespace {
-
-/// A bound of CORA.cpp against the oracle's: the same where the oracle proves one, else infinite
-/// toward the side it bounds (or NaN).
-void aux_bound(double mine, const std::optional<double> &theirs, bool upper,
-               const std::string &what) {
-    const double inf = upper ? kInf : -kInf;
-    test::check(theirs ? mine == *theirs : (mine == inf || std::isnan(mine)),
-                "polytope programs: " + what);
-}
 
 /// The Chebyshev center of a polytope, the solver's point; a NaN center (an unbounded radius) on
 /// both sides.
@@ -74,55 +63,13 @@ void aux_center(const PolytopeCase &c) {
     }
 }
 
-/// The tensors (rows, n) of rows, as Polytope takes them.
-Tensor aux_matrix(const Rows &rows, int64_t n) {
-    std::vector<double> data;
-    for (const Row &r : rows) {
-        data.insert(data.end(), r.begin(), r.end());
-    }
-    return Tensor::from_data(data, {int64_t(rows.size()), n});
-}
-
-/// The programs of `Polytope::linear_programs` against the oracle's.
-void aux_box_programs(Random &rnd, const PolytopeCase &c, const Row &lb, const Row &ub) {
+/// The Chebyshev center of the programs over a polytope and a box, the solver's point.
+void aux_box_center(const PolytopeCase &c, const Row &lb, const Row &ub) {
     if (c.H.A.empty()) {
         return; // a Polytope of no halfspace has no matrix to build here
     }
-    const Polytope P(aux_matrix(c.H.A, c.H.n), Tensor::from_data(c.H.b, {int64_t(c.H.b.size())}),
-                     aux_matrix(c.H.Ae, c.H.n),
-                     Tensor::from_data(c.H.be, {int64_t(c.H.be.size())}));
-    // the programs of CORA.cpp, and the oracle's for the same costs
-    const Polytope::LinearPrograms mine = P.linear_programs(lb, ub);
-    const std::vector<Row> costs = {random_row(rnd, c.H.n), axis_row(c.H.n, c.H.n - 1, -1.0),
-                                    Row(std::size_t(c.H.n), 0.0)};
-    const lean::CertifiedBoxPrograms theirs = lean::box_programs_certified(c.P, lb, ub, costs);
-    const bool empty = mine.is_empty();
-    check(empty, theirs.empty == true);
-    // the range and the maximum of every cost
-    for (std::size_t i = 0; i < costs.size(); ++i) {
-        const auto range = mine.range(costs[i]);
-        check(!range.has_value(), empty);
-        if (range) {
-            aux_bound(range->first, theirs.ranges[i].lower, false, "a range");
-            aux_bound(range->second, theirs.ranges[i].upper, true, "a range");
-        }
-        const auto best = mine.maximum(costs[i]);
-        check(!best.has_value(), empty);
-        if (best) {
-            aux_bound(best->value, theirs.maximum_values[i], true, "a maximum");
-        }
-        if (best && theirs.maximum_points[i]) {
-            check(without_negative_zero(best->x), without_negative_zero(*theirs.maximum_points[i]));
-        }
-    }
-    // the bounds of every coordinate, and the Chebyshev center (the solver's point)
-    const auto bounds = mine.bounds();
-    for (std::size_t j = 0; j < bounds.first.size(); ++j) {
-        aux_bound(bounds.first[j], theirs.bounds[j].lower, false, "the bounds");
-        aux_bound(bounds.second[j], theirs.bounds[j].upper, true, "the bounds");
-    }
+    const auto center = box_polytope(c.H).linear_programs(lb, ub).chebyshev_center();
     const lean::BoxPrograms raw = lean::box_programs(c.P, lb, ub, {});
-    const auto center = mine.chebyshev_center();
     check(center.has_value(), raw.chebyshev.has_value());
     if (center && raw.chebyshev) {
         check(without_negative_zero(*center), without_negative_zero(*raw.chebyshev));
@@ -171,12 +118,12 @@ int main() {
         for (const int64_t n : {1, 2, 3, 4}) {
             for (const PolytopeCase &c : polytope_cases(rnd, n)) {
                 const Row lb(std::size_t(n), -3.0), ub(std::size_t(n), 3.0);
-                aux_box_programs(rnd, c, lb, ub);
+                aux_box_center(c, lb, ub);
                 // a box that is open on some sides
                 Row lo = lb, hi = ub;
                 lo[0] = -kInf;
                 hi[std::size_t(n) - 1] = kInf;
-                aux_box_programs(rnd, c, lo, hi);
+                aux_box_center(c, lo, hi);
             }
         }
     });

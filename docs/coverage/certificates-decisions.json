@@ -1726,6 +1726,60 @@
     "NonlinearSys.dynModelFloat_reachPolyAdaptiveFloat_outer",
     "NonlinearSys.FloatHessModel.Encloses.reachPolyAdaptiveFloat_outer"
    ]
+  },
+  "conZonotope.cut": {
+   "status": "proven",
+   "reason": "the handler runs `Float.cutFloat` at `nearest`, which CORA.cpp is bit-exact with; `Float.cutFloat_outer` says that the rows on the factors hold for every point of the set in the polytope",
+   "lean": [
+    "Float.cutFloat"
+   ],
+   "theorems": [
+    "Float.cutFloat_outer"
+   ],
+   "flags": [
+    "dtype:dops.guaranteed",
+    "refusal"
+   ]
+  },
+  "global.trajectory": {
+   "status": "proven",
+   "reason": "the constructor and `from_points`: `trajectoryMakeFloat_sound` (an accepted trajectory keeps the arrays and time points given, the time points nonnegative and nondecreasing) and `trajectoryFromPointsFloat_exact` (entries moved only)",
+   "limits": "the sampling time and the constant-step flag are rounded: nothing is claimed of them",
+   "lean": [
+    "trajectoryMakeFloat",
+    "trajectoryFromPointsFloat"
+   ],
+   "theorems": [
+    "trajectoryMakeFloat_sound",
+    "trajectoryFromPointsFloat_exact"
+   ],
+   "flags": [
+    "dtype:dops.guaranteed",
+    "refusal"
+   ]
+  },
+  "sparseMatrix.ops": {
+   "status": "proven",
+   "reason": "the handler runs the definitions of `SparseMatrixFloat.lean` at `nearest`, which CORA.cpp is bit-exact with; each has its theorem (those of the dense matrix, the transpose and the quadratic bound are stated of the matrix `sparseMatrixFloat` builds)",
+   "lean": [
+    "sparseMatrixFloat",
+    "SparseMatrixData.matvecFloat",
+    "SparseMatrixData.matvecDownFloat",
+    "SparseMatrixData.augmentColumnFloat"
+   ],
+   "theorems": [
+    "sparseMatrixFloat_entry",
+    "SparseMatrixData.matvecFloat_le",
+    "SparseMatrixData.matvecDownFloat_le",
+    "sparseMatrixFloat_denseFloat",
+    "sparseMatrixFloat_transposeFloat",
+    "SparseMatrixData.augmentColumnFloat_row",
+    "sparseMatrixFloat_quadBoundUpFloat"
+   ],
+   "flags": [
+    "dtype:dops.guaranteed",
+    "refusal"
+   ]
   }
  },
  "trivial": {
@@ -1766,6 +1820,18 @@
   "zonotope.origin": "an accessor or a query of the stored data: nothing computed"
  },
  "variants": {
+  "global.trajectory": [
+   {
+    "literal": "uniform",
+    "status": "unproven",
+    "reason": "points at a time point, data points, resampling and joining have no theorem",
+    "lean": [
+     "trajectoryDataPointsFloat",
+     "trajectoryUniformFloat",
+     "trajectoryConcatFloat"
+    ]
+   }
+  ],
   "neuralNetwork.evaluate": [
    {
     "literal": "poly",
@@ -1795,12 +1861,63 @@
      "Layer.activationPowers"
     ]
    }
+  ],
+  "polytope.compactRows": [
+   {
+    "literal": "equalityToInequality",
+    "status": "proven",
+    "reason": "`equalityToInequalityFloat_exact`: the two inequalities describe the same set",
+    "lean": [
+     "HalfspaceRows.equalityToInequalityFloat"
+    ],
+    "theorems": [
+     "HalfspaceRows.equalityToInequalityFloat_exact"
+    ]
+   },
+   {
+    "literal": "compactZeros",
+    "status": "proven",
+    "reason": "`compactZerosFloat_outer`: no point is lost, and empty is only answered for the empty set",
+    "lean": [
+     "HalfspaceRows.compactZerosFloat"
+    ],
+    "theorems": [
+     "HalfspaceRows.compactZerosFloat_outer"
+    ]
+   },
+   {
+    "literal": "compactToEquality",
+    "status": "proven",
+    "reason": "`compactToEqualityFloat_exact`: exactly opposite rows as one equality describe the same set",
+    "lean": [
+     "HalfspaceRows.compactToEqualityFloat"
+    ],
+    "theorems": [
+     "HalfspaceRows.compactToEqualityFloat_exact"
+    ]
+   },
+   {
+    "literal": "normalizeOffsets",
+    "status": "unproven",
+    "reason": "the rounded divisions tilt the halfspaces: no theorem",
+    "lean": [
+     "HalfspaceRows.normalizeOffsetsFloat"
+    ]
+   },
+   {
+    "literal": "normalizeRows",
+    "status": "unproven",
+    "reason": "the rounded divisions tilt the halfspaces: no theorem",
+    "lean": [
+     "HalfspaceRows.normalizeRowsFloat"
+    ]
+   }
   ]
  },
  "rows": {
   "coracpp/global/linprog": "test_lean_linprog compares the raw solver answers (`linprogFloat`, no theorem); what is proven is the check of them, row coracpp/global/linprog_certify",
-  "contSet/polytope/priv_feasiblePoint": "the feasible point and the Chebyshev center are the solver's raw answer (`chebyshevCenterFloat`, no theorem)",
-  "coracpp/polytope/box_programs": "`LinearPrograms` also returns raw solver answers: the Chebyshev center, and a maximum's point where no point holds exactly; the certified bounds do not carry the row",
-  "coracpp/conZonotope/factor_programs": "the point of a maximum is c + G x summed in doubles, of the solver's factors where none hold exactly; the certified bounds do not carry the row"
+  "contSet/polytope/priv_feasiblePoint": "the feasible point is the solver's raw answer (`chebyshevCenterFloat`, no theorem)",
+  "coracpp/conZonotope/factor_programs": "the point of a maximum is c + G x summed in doubles, of the solver's factors where none hold exactly; the certified bounds do not carry the row",
+  "coracpp/polytope/solver_programs": "the solver's raw answers (Chebyshev center, hull membership, extreme points): no theorem"
  }
 }

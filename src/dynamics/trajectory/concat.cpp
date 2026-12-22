@@ -22,7 +22,7 @@
 // Reviewed:      ---
 
 // CORA.cpp only: CORA's arrays of trajectory objects are one batched object here
-// CORA.cpp: coracpp/global/trajectory
+// CORA.cpp: coracpp/global/trajectory_data
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 

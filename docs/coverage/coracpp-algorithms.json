@@ -27,9 +27,6 @@
   "coracpp/expr/substitute": {
    "description": "Expression with every variable replaced by an expression (the composition of the flows and resets of a parallel hybrid automaton)"
   },
-  "coracpp/global/exact_rational": {
-   "description": "Integers and rationals of any size, for the exact checks of linprog_certify"
-  },
   "coracpp/global/exact_time": {
    "description": "A time that is a sum of doubles, kept exactly (the adaptive algorithms compare the time left with a step size exactly)"
   },
@@ -49,7 +46,7 @@
    ]
   },
   "coracpp/global/linprog_certify": {
-   "description": "The exact check of the solver's answers (CORALean's LinProg.certify): proved bounds by weak duality, exactly feasible points and Farkas certificates of emptiness"
+   "description": "The exact check of the solver's answers (CORALean's LinProg.certify): proved bounds by weak duality, exactly feasible points and Farkas certificates of emptiness; with its helper header of exact integers and rationals (exact_rational.h), on which every value it returns depends"
   },
   "coracpp/global/sparse_matrix": {
    "description": "Sparse matrix of doubles: products rounded from the last entry, bound of the quadratic form, transpose, column augmentation"
@@ -61,10 +58,13 @@
    ]
   },
   "coracpp/global/trajectory": {
-   "description": "The class of measured or simulated trajectories: constructor, points of a time point, trajectories of simulated points",
+   "description": "The class of measured or simulated trajectories: the constructor with its checks, trajectories of simulated points",
    "cora": [
     "global/classes/@trajectory/trajectory.m"
    ]
+  },
+  "coracpp/global/trajectory_data": {
+   "description": "The data of trajectories: points of a time point, initial state, finite differences, resampling, joining, display"
   },
   "coracpp/global/verify_time": {
    "description": "Time intervals where a specification is not yet verified",
@@ -155,6 +155,9 @@
   },
   "coracpp/polytope/box_programs": {
    "description": "Linear programs over a polytope cut by a box, prepared for many costs"
+  },
+  "coracpp/polytope/solver_programs": {
+   "description": "The programs answered without a certificate: Chebyshev center, hull membership, extreme points, the boundedness check before an enumeration"
   },
   "coracpp/polytope/factor_rows": {
    "description": "Polytope in the coordinates of an interval: rescale, scale, select and stack columns and rows"

@@ -10,7 +10,7 @@
 // Last update:   ---
 // Reviewed:      ---
 
-// CORA.cpp: coracpp/global/exact_rational
+// CORA.cpp: coracpp/global/linprog_certify
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
