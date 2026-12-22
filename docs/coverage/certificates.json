@@ -6078,22 +6078,6 @@
     "contDynamics/linearSys/isCanonicalForm"
    ]
   },
-  "linearSys.linErrorBound": {
-   "handler": "src/CORALean/Examples/Oracle/Ops/LinearSysOps.lean: handleLinearSysOp",
-   "lean": [
-    "LinearSys.linErrorBoundFloat"
-   ],
-   "theorems": [],
-   "status": "unproven",
-   "note": "served at nearest only: the methods branch on rounded values (refused at guaranteed dtypes; no theorem)",
-   "missing": "served at nearest only: the methods branch on rounded values (refused at guaranteed dtypes; no theorem)",
-   "tests": [
-    "tests/global/oracle/test_lean_linear_sys_error_bookkeeping.cpp"
-   ],
-   "rows": [
-    "coracpp/global/lin_error_bound"
-   ]
-  },
   "linearSys.oneStepClosedForm": {
    "handler": "src/CORALean/Examples/Oracle/Ops/LinearSysOps.lean: handleLinearSysOp",
    "lean": [
@@ -6198,24 +6182,6 @@
     "tests/global/oracle/test_lean_linear_sys_float_step.cpp"
    ],
    "rows": []
-  },
-  "linearSys.reachAdaptive": {
-   "handler": "src/CORALean/Examples/Oracle/Ops/LinearSysOps.lean: handleLinearSysOp",
-   "lean": [
-    "LinearSys.reach",
-    "LinearSys.reachFloat"
-   ],
-   "theorems": [],
-   "status": "unproven",
-   "note": "served at nearest only: the algorithm branches on rounded values (refused at guaranteed dtypes; no theorem)",
-   "missing": "served at nearest only: the algorithm branches on rounded values (refused at guaranteed dtypes; no theorem)",
-   "tests": [
-    "tests/global/oracle/test_lean_linear_sys_reach_adaptive.cpp"
-   ],
-   "rows": [
-    "contDynamics/linearSys/priv_reach_adaptive",
-    "coracpp/global/taylor_lin_sys"
-   ]
   },
   "linearSys.reachInner": {
    "handler": "src/CORALean/Examples/Oracle/Ops/LinearSysOps.lean: handleLinearSysOp",
@@ -17873,20 +17839,6 @@
     }
    }
   },
-  "tests/global/oracle/test_lean_linear_sys_error_bookkeeping.cpp": {
-   "ops": [
-    "linearSys.linErrorBound"
-   ],
-   "certified": false,
-   "rows": {
-    "coracpp/global/lin_error_bound": {
-     "ops": [
-      "linearSys.linErrorBound"
-     ],
-     "certified": false
-    }
-   }
-  },
   "tests/global/oracle/test_lean_linear_sys_error_solution_adaptive.cpp": {
    "ops": [
     "linearSys.errorSolution_adaptive"
@@ -17971,26 +17923,6 @@
       "linearSys.outputSet"
      ],
      "certified": true
-    }
-   }
-  },
-  "tests/global/oracle/test_lean_linear_sys_reach_adaptive.cpp": {
-   "ops": [
-    "linearSys.reachAdaptive"
-   ],
-   "certified": false,
-   "rows": {
-    "contDynamics/linearSys/priv_reach_adaptive": {
-     "ops": [
-      "linearSys.reachAdaptive"
-     ],
-     "certified": false
-    },
-    "coracpp/global/taylor_lin_sys": {
-     "ops": [
-      "linearSys.reachAdaptive"
-     ],
-     "certified": false
     }
    }
   },

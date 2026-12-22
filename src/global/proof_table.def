@@ -872,13 +872,6 @@ PROOF_OP(
     "CORALean.LinearSys.isCanonicalFormFloat_sound",
     "")
 PROOF_OP(
-    "linearSys.linErrorBound",
-    unproven,
-    "served at nearest only: the methods branch on rounded values (refused at guaranteed "
-    "dtypes; no theorem)",
-    "",
-    "")
-PROOF_OP(
     "linearSys.oneStepClosedForm",
     proven,
     "",
@@ -890,13 +883,6 @@ PROOF_OP(
     proven,
     "",
     "CORALean.OutputEq.outputSet_outer;CORALean.OutputEq.outputSetNoise_outer",
-    "")
-PROOF_OP(
-    "linearSys.reachAdaptive",
-    unproven,
-    "served at nearest only: the algorithm branches on rounded values (refused at guaranteed "
-    "dtypes; no theorem)",
-    "",
     "")
 PROOF_OP(
     "linearSys.reachInner",
@@ -2470,7 +2456,6 @@ PROOF_ROW(
 PROOF_ROW("contDynamics/linearSys/priv_initReach_Krylov", "", "linearSys.reachKrylovSound")
 PROOF_ROW("contDynamics/linearSys/priv_inputSolution_Krylov", "", "linearSys.reachKrylovSound")
 PROOF_ROW("contDynamics/linearSys/priv_krylov_R_uTrans", "", "linearSys.reachKrylovSound")
-PROOF_ROW("contDynamics/linearSys/priv_reach_adaptive", "", "linearSys.reachAdaptive")
 PROOF_ROW("contDynamics/linearSys/priv_reach_krylov", "", "linearSys.reachKrylovSound")
 PROOF_ROW(
     "contDynamics/linearSys/priv_reach_standard",
@@ -3234,7 +3219,6 @@ PROOF_ROW("coracpp/expr/enclose", "", "interval.enclose")
 PROOF_ROW("coracpp/expr/eval", "", "global.expr")
 PROOF_ROW("coracpp/global/exact_time", "", "global.exactTime")
 PROOF_ROW("coracpp/global/float_primitives", "", "floatPrimitives.calls")
-PROOF_ROW("coracpp/global/lin_error_bound", "", "linearSys.linErrorBound")
 PROOF_ROW(
     "coracpp/global/linprog",
     "test_lean_linprog compares the raw solver answers (`linprogFloat`, no theorem); what is "
@@ -3242,7 +3226,6 @@ PROOF_ROW(
     "global.linprog")
 PROOF_ROW("coracpp/global/linprog_certify", "", "global.linprog")
 PROOF_ROW("coracpp/global/sparse_matrix", "", "sparseMatrix.ops")
-PROOF_ROW("coracpp/global/taylor_lin_sys", "", "linearSys.reachAdaptive")
 PROOF_ROW("coracpp/global/trajectory", "", "global.trajectory")
 PROOF_ROW("coracpp/linearSys/block_ops", "", "zonotope.cartProd")
 PROOF_ROW(
@@ -4418,16 +4401,13 @@ PROOF_FILE(
     "src/dynamics/linear_sys/private/priv_krylov_windows.cpp",
     "coracpp/linearSys/krylov_windows")
 PROOF_FILE(
-    "src/dynamics/linear_sys/private/priv_lin_error_bound.cpp",
-    "coracpp/global/lin_error_bound")
-PROOF_FILE(
-    "src/dynamics/linear_sys/private/priv_lin_error_bound.h",
-    "coracpp/global/lin_error_bound")
-PROOF_FILE(
     "src/dynamics/linear_sys/private/priv_lyapunov_solve.cpp",
     "coracpp/linearSys/krylov_lyapunov")
 PROOF_FILE(
-    "src/dynamics/linear_sys/private/priv_reach_adaptive.cpp",
+    "src/dynamics/linear_sys/private/priv_reach_adaptive_sound.cpp",
+    "contDynamics/linearSys/priv_reach_adaptive")
+PROOF_FILE(
+    "src/dynamics/linear_sys/private/priv_reach_adaptive_sound.h",
     "contDynamics/linearSys/priv_reach_adaptive")
 PROOF_FILE(
     "src/dynamics/linear_sys/private/priv_reach_backward.cpp",
@@ -4498,6 +4478,12 @@ PROOF_FILE(
     "contDynamics/linearSys/priv_verifyRA_zonotope")
 PROOF_FILE(
     "src/dynamics/linear_sys/private/priv_verify_zonotope_pass.h",
+    "contDynamics/linearSys/priv_verifyRA_zonotope")
+PROOF_FILE(
+    "src/dynamics/linear_sys/private/priv_verify_zonotope_step.cpp",
+    "contDynamics/linearSys/priv_verifyRA_zonotope")
+PROOF_FILE(
+    "src/dynamics/linear_sys/private/priv_verify_zonotope_step.h",
     "contDynamics/linearSys/priv_verifyRA_zonotope")
 PROOF_FILE(
     "src/dynamics/linear_sys/private/priv_wrapping_free_steps.h",

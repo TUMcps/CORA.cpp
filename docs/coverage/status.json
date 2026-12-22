@@ -2064,7 +2064,6 @@
   "coracpp/global/exact_time": "property",
   "coracpp/global/float_primitives": "property",
   "coracpp/global/gram_schmidt": "property",
-  "coracpp/global/lin_error_bound": "property",
   "coracpp/global/linprog": "property",
   "coracpp/global/linprog_certify": "oracle",
   "coracpp/global/sparse_matrix": "property",
