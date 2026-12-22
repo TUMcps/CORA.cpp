@@ -12,7 +12,7 @@
 // Outputs:
 //           Ainv - the inverse, or empty if A is (numerically) singular
 //
-// See also: priv_verify_ra_support_function, priv_reach_adaptive
+// See also: priv_verify_ra_support_function
 
 // Authors:       Claude Sonnet 5.5
 // Written:       02-November-2026

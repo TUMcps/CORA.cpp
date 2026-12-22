@@ -16,7 +16,7 @@
 //           e_adt - e^{A dt}, cached per step size
 //           F - the correction matrix of the state, empty if its Taylor sum has not converged
 //
-// See also: priv_reach_adaptive, priv_verify_ra_zonotope
+// See also: priv_verify_ra_support_function, LinearSys::reach
 
 // Authors:       Claude Opus 5.5
 // Written:       02-November-2026

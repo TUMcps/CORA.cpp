@@ -1,10 +1,10 @@
 // priv_verify_ra_zonotope - reach-avoid verification of a linear system with zonotopes [1]
 //
-// The tuning (priv_reach_adaptive with an error bound, its distances to the specifications)
-// chooses the grids; on each, the sound pass (VerifyZonotopePass) decides: its flags remove the
-// verified times, and a violation is shown by a witness trajectory that is enclosed and checked,
-// never by the inner approximation; otherwise the result is undecided. The error bound shrinks
-// by the distances until the sound flags settle every time.
+// The sound adaptive reach (priv_reach_adaptive_sound) computes the output sets within an error
+// bound; the specifications are checked on these sets, whose flags remove the verified cells of the
+// horizon. A violation is shown by a witness trajectory that is enclosed and checked, never by the
+// inner approximation; otherwise the result is undecided. The error bound shrinks by the distances
+// of the sets to the specifications until the flags settle every cell.
 // Supported as in the ARCH benchmarks: x' = A x + B u, y = C x, a zonotope R0 and a constant
 // zonotope U, no offsets; every specification applies over the whole horizon [0, t_final].
 //
@@ -28,7 +28,7 @@
 // Outputs:
 //           res - whether the specifications are verified, and the run's statistics
 //
-// See also: LinearSys::verify, priv_reach_adaptive
+// See also: LinearSys::verify, priv_reach_adaptive_sound
 //
 // References:
 //    [1] M. Wetzlinger et al. "Fully automated verification of linear systems using inner- and
@@ -36,7 +36,7 @@
 
 // Authors:       Claude Opus 5.5
 // Written:       02-November-2026
-// Last update:   19-November-2026
+// Last update:   22-December-2026
 // Reviewed:      ---
 
 // CORA authors: Niklas Kochdumper, Mark Wetzlinger
@@ -53,14 +53,10 @@
 #include "cora/sets/zonotope/zonotope.h"
 #include "cora/specification/specification.h"
 #include "dynamics/linear_sys/private/priv_krylov.h"
-#include "dynamics/linear_sys/private/priv_reach_adaptive.h"
-#include "dynamics/linear_sys/private/priv_taylor_lin_sys.h"
+#include "dynamics/linear_sys/private/priv_reach_adaptive_sound.h"
 #include "dynamics/linear_sys/private/priv_verify.h"
-#include "dynamics/linear_sys/private/priv_verify_correction.h"
-#include "dynamics/linear_sys/private/priv_verify_exp_ball.h"
 #include "dynamics/linear_sys/private/priv_verify_time.h"
 #include "dynamics/linear_sys/private/priv_verify_zonotope_pass.h"
-#include "global/exact_time.h"
 
 #include <algorithm>
 #include <chrono>
@@ -95,12 +91,11 @@ struct ZHost {
 };
 
 /// A polytope {x | A x <= b} with unit row normals (A row-major, rows x dim), and what is
-/// precomputed for specifications: the time it still needs to be verified, whether it is bounded
-/// and its interval hull, and whether it is one halfspace perpendicular to an axis.
+/// precomputed for specifications: whether it is bounded and its interval hull, and whether it is
+/// one halfspace perpendicular to an axis.
 struct Poly {
     int rows = 0, dim = 0;
     std::vector<double> A, b;
-    VerifyTime time;
     std::size_t spec = 0; ///< the specification it comes from
     bool is_bounded = false, fast_inner = false;
     std::vector<double> lo, hi;
@@ -113,12 +108,28 @@ struct InnerSet {
     double rho = 0;
 };
 
-ZHost aux_zhost(const Zonotope &Z) {
+/// The output set as one zonotope: its generators, then its box where that has a width.
+ZHost aux_zhost(const VerifyZono &Z) {
     ZHost h;
-    h.n = static_cast<int>(Z.dim());
-    h.m = static_cast<int>(Z.nr_generators());
-    h.c = Z.center().data();
-    h.G = Z.generators().matrix_transpose().data(); // the host loops read CORA's columns
+    h.n = static_cast<int>(Z.c.size());
+    std::vector<std::size_t> axes;
+    for (std::size_t i = 0; i < Z.r.size(); ++i) {
+        if (Z.r[i] != 0) {
+            axes.push_back(i);
+        }
+    }
+    const std::size_t g = Z.G.size(), m = g + axes.size();
+    h.m = static_cast<int>(m);
+    h.c = Z.c;
+    h.G.assign(Z.c.size() * m, 0.0);
+    for (std::size_t i = 0; i < Z.c.size(); ++i) {
+        for (std::size_t j = 0; j < g; ++j) {
+            h.G[i * m + j] = Z.G[j][i];
+        }
+    }
+    for (std::size_t a = 0; a < axes.size(); ++a) {
+        h.G[axes[a] * m + g + a] = Z.r[axes[a]];
+    }
     return h;
 }
 
@@ -415,8 +426,8 @@ bool aux_polytope_hull(Poly &P) {
 
 /// The safe sets and the unsafe sets of the specifications. An unsafe set of one halfspace is
 /// turned into the safe set of its complement; the others stay polytopes that must not be
-/// intersected. All are to be verified over [0, t_final].
-void aux_get_sets_from_spec(const std::vector<Specification> &specs, int64_t p, double t_final,
+/// intersected. All are to be verified over the whole horizon.
+void aux_get_sets_from_spec(const std::vector<Specification> &specs, int64_t p,
                             std::vector<Poly> &safe_sets, std::vector<Poly> &unsafe_sets) {
     for (std::size_t i = 0; i < specs.size(); ++i) {
         const Specification &spec = specs[i];
@@ -441,7 +452,7 @@ void aux_get_sets_from_spec(const std::vector<Specification> &specs, int64_t p, 
             CORA_FAIL(Error::wrong_value, "unknown specification type");
         }
     }
-    // Every set is verified over the whole horizon; an axis-aligned halfspace needs no inner set.
+    // an axis-aligned halfspace needs no inner set
     for (std::vector<Poly> *sets : {&safe_sets, &unsafe_sets}) {
         for (Poly &P : *sets) {
             int nnz = 0;
@@ -449,7 +460,6 @@ void aux_get_sets_from_spec(const std::vector<Specification> &specs, int64_t p, 
                 nnz += v != 0;
             }
             P.fast_inner = P.rows == 1 && nnz == 1;
-            P.time = VerifyTime({{0.0, t_final}});
         }
     }
 }
@@ -576,7 +586,7 @@ double aux_distance_poly_point(const Poly &P, const std::vector<double> &p) {
 }
 
 
-// Initial error -----------------------------------------------------------------------------------
+// The simulations ---------------------------------------------------------------------------------
 
 // ode45 -------------------------------------------------------------------------------------------
 
@@ -716,6 +726,9 @@ void aux_ode45(const std::vector<double> &A, int n, const std::vector<double> &b
     }
 }
 
+
+// Initial error -----------------------------------------------------------------------------------
+
 /// The smallest value of the error scale 10 - 9 t / t_end over the time points.
 double aux_scale_min(const std::vector<double> &t) {
     double lo = kInf;
@@ -826,7 +839,7 @@ double aux_init_error(const Tensor &A, const std::optional<Tensor> &C, const Ten
         // The distance of the output trajectory to the unsafe sets.
         for (const Poly &P : unsafe_sets) {
             for (std::size_t j = 0; j < t.size(); ++j) {
-                if (!P.time.contains(t[j])) {
+                if (!(t[j] <= t_final)) {
                     continue;
                 }
                 double est;
@@ -851,7 +864,7 @@ double aux_init_error(const Tensor &A, const std::optional<Tensor> &C, const Ten
         // The distance to the safe sets.
         for (const Poly &P : safe_sets) {
             for (std::size_t j = 0; j < t.size(); ++j) {
-                if (!P.time.contains(t[j])) {
+                if (!(t[j] <= t_final)) {
                     continue;
                 }
                 double est;
@@ -875,37 +888,56 @@ double aux_init_error(const Tensor &A, const std::optional<Tensor> &C, const Ten
 
 // The sound pass ----------------------------------------------------------------------------------
 
-/// The share of the horizon by which the tuning's unverified times are widened: the exact ends of
-/// the grid's steps differ from the double times of the tuning by a few rounding errors.
-constexpr double kTimeMargin = numerics::kTimeStepMatch;
-/// The passes after the tuning has verified everything while the sound flags have not.
+/// The finest level of the adaptive reach: the horizon has 2^kLevels cells.
+constexpr int kLevels = 30;
+/// The refinements by a factor after the distances found nothing to decide while the flags have not
+/// verified every cell.
 constexpr int kSoundRefinements = 3;
-/// Tuning: no refinement for the sound pass starts after this many seconds (
-/// each refinement tightens the tuning's bound tenfold, and its reach can take very long).
+/// Tuning: no refinement by a factor starts after this many seconds (each tightens the error bound
+/// tenfold, and its reach can take very long).
 constexpr double kSoundRefineSeconds = 60.0;
 /// Tuning: the growth e^x of the scaled errors over the horizon above which a weight is tried.
 constexpr double kWeightGrowth = 20.0;
-/// The halvings of a step size whose enclosures are not computed.
-constexpr int kGridSplits = 20;
 /// The times of a step at which a witness is sought, as shares of the step.
 constexpr double kWitnessShares[] = {1.0, 0.0, 0.5, 0.25, 0.75};
 
 
-// The unverified times ----------------------------------------------------------------------------
+// The unverified cells ----------------------------------------------------------------------------
 
-/// The total length of the unverified times, rounded: whether a pass made progress.
-double aux_unverified_length(const std::vector<ExactIntervals> &unsat) {
-    double total = 0;
-    for (const ExactIntervals &U : unsat) {
-        for (const auto &iv : U) {
-            total += (iv[1] - iv[0]).nearest();
+/// The cells of the horizon where a specification is not verified: sorted, disjoint stretches.
+using OpenCells = std::vector<CellStretch>;
+
+/// The number of unverified cells of all specifications: whether a run made progress.
+int64_t aux_open_length(const std::vector<OpenCells> &open) {
+    int64_t total = 0;
+    for (const OpenCells &U : open) {
+        for (const CellStretch &s : U) {
+            total += s[1] - s[0];
         }
     }
     return total;
 }
 
+/// Whether the step shares a cell with the unverified ones.
+bool aux_meets(const OpenCells &U, const AdaptiveSoundStep &step) {
+    return std::any_of(U.begin(), U.end(), [&](const CellStretch &s) {
+        return step.start < s[1] && s[0] < step.start + step.width;
+    });
+}
 
-// The sound problem and its grids -----------------------------------------------------------------
+/// The stretches of the horizon where every specification is verified: no set is needed there.
+std::vector<CellStretch> aux_verified_cells(const std::vector<OpenCells> &open) {
+    OpenCells rest{{0, int64_t(1) << kLevels}};
+    for (const OpenCells &U : open) {
+        for (const CellStretch &s : U) {
+            priv_verify_setdiff(rest, s[0], s[1]);
+        }
+    }
+    return rest;
+}
+
+
+// The sound problem -------------------------------------------------------------------------------
 
 /// The system on the host, as the sound pass takes it: G0 (n, m), B (n, k), GU (k, p), C (q, n).
 VerifyZonoSystem aux_sound_system(const LinearSys &sys, const Zonotope &R0, const Zonotope &U) {
@@ -970,47 +1002,6 @@ std::vector<VerifySpecSet> aux_sound_specs(const std::vector<Specification> &spe
         out.push_back(std::move(S));
     }
     return out;
-}
-
-/// The unverified times of the tuning: the exact ones widened by the margin, merged, in [0, T].
-VerifyTime aux_tuning_time(const ExactIntervals &U, double margin, double t_final) {
-    VerifyTime out;
-    for (const auto &iv : U) {
-        const double lo = std::max(0.0, iv[0].nearest() - margin);
-        const double hi = std::min(t_final, iv[1].nearest() + margin);
-        if (!out.bounds.empty() && lo <= out.bounds.back()[1]) {
-            out.bounds.back()[1] = std::max(out.bounds.back()[1], hi);
-        } else {
-            out.bounds.push_back({lo, hi});
-        }
-    }
-    return out;
-}
-
-
-// The grid of the sound pass ----------------------------------------------------------------------
-
-/// The grid of a run of the tuning: its step sizes, the steps it computed in full, its budgets. A
-/// last step that ends the horizon in doubles is lengthened to end it exactly.
-std::vector<VerifyGridStep> aux_grid(const AdaptiveResult &R, const ExactTime &T, double margin,
-                                     double t_final) {
-    std::vector<VerifyGridStep> grid;
-    ExactTime t;
-    for (std::size_t j = 0; j < R.time_step.size(); ++j) {
-        grid.push_back({R.time_step[j], R.time_interval[j].has_value(), R.budget[j]});
-        if (j + 1 < R.time_step.size()) {
-            t = t + ExactTime(R.time_step[j]);
-        }
-    }
-    if (!grid.empty() && R.time.back() >= t_final - margin) {
-        const ExactTime rest = T - t;
-        double dt = rest.nearest();
-        if (ExactTime(dt) < rest) {
-            dt = std::nextafter(dt, kInf);
-        }
-        grid.back().dt = std::max(grid.back().dt, dt);
-    }
-    return grid;
 }
 
 
@@ -1156,63 +1147,48 @@ std::optional<Falsification> aux_falsify(VerifyZonotopePass &pass,
 
 // The run -----------------------------------------------------------------------------------------
 
-/// One run of the verification: the tuning's outer approximation with an error bound, the sound
-/// pass on its grid, and the distances that refine the bound, until a verdict.
+/// One run of the verification: the sound adaptive reach with an error bound, the specifications on
+/// its sets, and the distances that refine the bound, until a verdict.
 struct RaRun {
-    // the problem and what it is run with
-    const LinearSys &sys;
-    const Zonotope &R0;
     double t_final;
-    const std::vector<Specification> &specs;
     VerifyZonotopeTrace *trace;
     std::chrono::steady_clock::time_point start;
     VerifyResult res;
-    [[maybe_unused]] VerifyFlushDenormals flush; // a no-op off x86
-    const Tensor &A;
-    CanonicalInput input;
-    int64_t n, p;
     std::vector<Poly> safe_sets, unsafe_sets;
-    std::optional<VerifyZonotopePass> pass;
+    VerifyZonotopePass pass;
     std::vector<VerifySpecSet> sound_specs;
-    ExactTime T;
-    std::vector<ExactIntervals> unsat;
-    double margin;
+    std::vector<OpenCells> open; ///< per specification, the cells that are not verified
     double emax = 0;
-    TaylorLinSys taylor;
-    AdaptiveSaveData savedata;
-    AdaptiveParams ap;
     int sound_refinements = 0;
     bool decided = false;
     // the state of the running refinement
-    AdaptiveResult R;
-    std::vector<VerifyGridStep> grid;
-    std::optional<std::vector<std::optional<VerifyZonoStep>>> steps;
-    double left_before = 0;
+    std::vector<AdaptiveSoundStep> steps;
+    std::vector<OpenCells> asked; ///< the unverified cells when the reach started
     double d_go = -kInf, d_gi = -kInf, d_fo = -kInf, d_fi = kInf;
     int ind_go = -1, ind_gi = -1, ind_fo = -1, ind_fi = -1;
     const Poly *poly_fi = nullptr;
     std::vector<std::optional<InnerSet>> inner;
 
-    /// The run for the system: its canonical form, the specifications as polytopes and as the sound
-    /// pass checks them, and the first error bound, estimated from simulations (U centered).
-    RaRun(const LinearSys &sys_, const Zonotope &R0_, const Zonotope &U, double t_final_,
-          const std::vector<Specification> &specs_, VerifyZonotopeTrace *trace_)
-        : sys(sys_), R0(R0_), t_final(t_final_), specs(specs_), trace(trace_),
-          start(std::chrono::steady_clock::now()), A(sys_.A()),
-          input(priv_canonical_input(sys_, U)), n(input.n), p(input.p),
-          sound_specs(aux_sound_specs(specs_)), T(t_final_),
-          unsat(specs_.size(), ExactIntervals{{ExactTime(), T}}), margin(kTimeMargin * t_final_),
-          taylor(A), ap{R0_, input.GU, input.u_trans, sys_.C(), t_final_} {
-        aux_get_sets_from_spec(specs, p, t_final, safe_sets, unsafe_sets);
-        // the sound pass, the specifications as it checks them and their exact unverified times
-        pass.emplace(aux_sound_system(sys, R0, U));
-        aux_attach_weight(*pass, t_final);
+    /// The run for the system: the specifications as polytopes and as the sound pass checks them,
+    /// and the first error bound, estimated from simulations (U centered).
+    RaRun(const LinearSys &sys, const Zonotope &R0, const Zonotope &U, double t_final_,
+          const std::vector<Specification> &specs, VerifyZonotopeTrace *trace_)
+        : t_final(t_final_), trace(trace_), start(std::chrono::steady_clock::now()),
+          pass(aux_sound_system(sys, R0, U)), sound_specs(aux_sound_specs(specs)),
+          open(specs.size(), OpenCells{{0, int64_t(1) << kLevels}}) {
+        aux_get_sets_from_spec(specs, pass.system().q, safe_sets, unsafe_sets);
+        aux_attach_weight(pass, t_final);
         if (trace) {
-            trace->weight = pass->weight();
+            trace->weight = pass.weight();
         }
-        const Tensor no_input = A.zeros_like({n, 1});
-        emax = aux_init_error(A, sys.C(), no_input, R0, safe_sets, unsafe_sets, t_final);
+        // the estimate alone flushes denormal numbers: the sound steps run as they are proven
+        [[maybe_unused]] const VerifyFlushDenormals flush; // a no-op off x86
+        const Tensor no_input = sys.A().zeros_like({pass.system().n, 1});
+        emax = aux_init_error(sys.A(), sys.C(), no_input, R0, safe_sets, unsafe_sets, t_final);
     }
+
+    /// The time of a cell of the horizon.
+    double time(int64_t cell) const { return t_final * std::ldexp(double(cell), -kLevels); }
 
     /// The verdict is reached: the computation time is stored.
     void finish() {
@@ -1222,8 +1198,8 @@ struct RaRun {
 
     /// The specifications are violated: a witness checked by the sound pass, else undecided.
     void falsify(const Poly &P, std::size_t j) {
-        res.falsification =
-            aux_falsify(*pass, sound_specs, P.spec, R.time[j], R.time[j + 1], t_final, trace);
+        res.falsification = aux_falsify(pass, sound_specs, P.spec, time(steps[j].start),
+                                        time(steps[j].start + steps[j].width), t_final, trace);
         res.verified = false;
         finish();
     }
@@ -1232,8 +1208,8 @@ struct RaRun {
     /// times the error of the step, formed on first use.
     const InnerSet &inner_of(std::size_t j) {
         if (!inner[j]) {
-            const ZHost Z = aux_zhost(*R.time_interval[j]);
-            inner[j] = InnerSet{Z, std::sqrt(double(Z.n)) * R.time_interval_error[j]};
+            const ZHost Z = aux_zhost(steps[j].sets->first);
+            inner[j] = InnerSet{Z, std::sqrt(double(Z.n)) * steps[j].error};
         }
         return *inner[j];
     }
@@ -1263,10 +1239,10 @@ struct RaRun {
         d_fi = kInf;
         ind_go = ind_gi = ind_fo = ind_fi = -1;
         poly_fi = nullptr;
-        inner.assign(R.time_interval.size(), std::nullopt);
+        inner.assign(steps.size(), std::nullopt);
     }
 
-    /// Whether the tuning decides by a violation to witness; the witness search then runs.
+    /// Whether the distances decide by a violation to witness; the witness search then runs.
     bool witnessed() {
         if (d_fi == 0 && !(d_go <= 0 && d_fo <= 0)) {
             falsify(*poly_fi, std::size_t(ind_fi));
@@ -1285,85 +1261,56 @@ struct RaRun {
         return false;
     }
 
-    /// The tuning's outer approximation with the bound emax, where the flags have not verified.
-    void outer_approximation() {
-        std::vector<VerifyTime> times;
-        times.reserve(unsafe_sets.size() + safe_sets.size());
-        for (std::vector<Poly> *sets : {&unsafe_sets, &safe_sets}) {
-            for (Poly &P : *sets) {
-                P.time = aux_tuning_time(unsat[P.spec], margin, t_final);
-                times.push_back(P.time);
-            }
+    /// The sound adaptive reach with the bound emax, in full where a specification is not verified;
+    /// undecided if a step of the finest level exceeds the bound.
+    bool outer_approximation() {
+        asked = open;
+        std::optional<std::vector<AdaptiveSoundStep>> reached =
+            priv_reach_adaptive_sound(pass, {t_final, emax, kLevels, aux_verified_cells(open)});
+        if (!reached) {
+            finish();
+            return false;
         }
-        R = priv_reach_adaptive(taylor, ap, times, emax, true, savedata);
-        res.num_steps = static_cast<int>(R.time_interval.size());
+        steps = std::move(*reached);
+        // the statistics, and the grid for the oracle tests
+        res.num_steps = static_cast<int>(steps.size());
         res.time_step = kInf;
-        for (std::size_t j = 0; j + 1 < R.time.size(); ++j) {
-            res.time_step = std::min(res.time_step, R.time[j + 1] - R.time[j]);
+        std::vector<VerifyGridStep> grid;
+        for (const AdaptiveSoundStep &step : steps) {
+            res.time_step = std::min(res.time_step, step.dt);
+            grid.push_back({step.dt, step.sets.has_value(), step.budget});
         }
-    }
-
-    /// The sound pass on the tuning's grid: its flags remove the verified steps of every
-    /// specification.
-    void sound_pass() {
-        grid = aux_grid(R, T, margin, t_final);
-        std::size_t failed = 0;
-        steps = pass->run(sound_specs, grid, &failed);
-        // a step size whose enclosures are not computed is halved (the tuning leaves it free)
-        for (int split = 0; !steps && failed < grid.size() && split < kGridSplits; ++split) {
-            const VerifyGridStep bad = grid[failed];
-            std::vector<VerifyGridStep> finer;
-            for (const VerifyGridStep &g : grid) {
-                if (g.dt != bad.dt || (bad.full && !g.full)) {
-                    finer.push_back(g);
-                    continue;
-                }
-                finer.push_back({0.5 * g.dt, g.full, g.budget});
-                finer.push_back({0.5 * g.dt, g.full, g.budget});
-            }
-            grid = std::move(finer);
-            steps = pass->run(sound_specs, grid, &failed);
-        }
-        // the flags remove the verified steps of every specification
         if (trace) {
-            trace->passes.push_back(grid);
+            trace->passes.push_back(std::move(grid));
         }
-        left_before = aux_unverified_length(unsat);
-        if (steps) {
-            ExactTime t0;
-            for (std::size_t j = 0; j < grid.size(); ++j) {
-                const ExactTime t1 = t0 + ExactTime(grid[j].dt);
-                if ((*steps)[j]) {
-                    for (std::size_t s = 0; s < specs.size(); ++s) {
-                        if ((*steps)[j]->flags[s]) {
-                            priv_verify_setdiff_exact(unsat[s], t0, t1);
-                        }
-                    }
+        return true;
+    }
+
+    /// The specifications on the sets: a flag removes the cells of the step.
+    void check_flags() {
+        for (const AdaptiveSoundStep &step : steps) {
+            for (std::size_t s = 0; step.sets && s < sound_specs.size(); ++s) {
+                if (aux_meets(open[s], step) &&
+                    priv_verify_spec_holds(step.sets->first, sound_specs[s])) {
+                    priv_verify_setdiff(open[s], step.start, step.start + step.width);
                 }
-                t0 = t1;
             }
         }
     }
 
-    /// Whether no specification has an unverified time left.
-    bool all_verified() const {
-        bool all = true;
-        for (const ExactIntervals &u : unsat) {
-            all = all && u.empty();
-        }
-        return all;
-    }
+    /// Whether no specification has an unverified cell left.
+    bool all_verified() const { return aux_open_length(open) == 0; }
 
     /// The outer approximation inside the safe sets, the inner one not inside: unsafe. True if a
     /// violation is witnessed (or the sound pass fails to).
     bool check_safe_sets() {
         for (const Poly &P : safe_sets) {
-            for (std::size_t j = 0; j < R.time_interval.size(); ++j) {
-                if (!R.time_interval[j] || !P.time.is_intersecting(R.time[j], R.time[j + 1])) {
+            for (std::size_t j = 0; j < steps.size(); ++j) {
+                if (!steps[j].sets || !aux_meets(asked[P.spec], steps[j])) {
                     continue;
                 }
-                const ZHost Z = aux_zhost(*R.time_interval[j]);
-                const double err = R.time_interval_error[j];
+                const ZHost Z = aux_zhost(steps[j].sets->first);
+                const double err = steps[j].error;
                 double d = aux_containment_check_zono(Z, P);
                 if (d > d_go) {
                     d_go = d, ind_go = static_cast<int>(j);
@@ -1394,11 +1341,11 @@ struct RaRun {
     /// violation is witnessed (or the sound pass fails to).
     bool check_unsafe_sets() {
         for (const Poly &P : unsafe_sets) {
-            for (std::size_t j = 0; j < R.time_interval.size(); ++j) {
-                if (!R.time_interval[j] || !P.time.is_intersecting(R.time[j], R.time[j + 1])) {
+            for (std::size_t j = 0; j < steps.size(); ++j) {
+                if (!steps[j].sets || !aux_meets(asked[P.spec], steps[j])) {
                     continue;
                 }
-                const ZHost Z = aux_zhost(*R.time_interval[j]);
+                const ZHost Z = aux_zhost(steps[j].sets->first);
                 if (!aux_intersection_check_fast(Z, P)) {
                     continue;
                 }
@@ -1406,7 +1353,7 @@ struct RaRun {
                 if (d > d_fo) {
                     d_fo = d, ind_fo = static_cast<int>(j);
                 }
-                if (P.fast_inner && d > R.time_interval_error[j]) {
+                if (P.fast_inner && d > steps[j].error) {
                     falsify(P, j);
                     return true;
                 }
@@ -1427,10 +1374,10 @@ struct RaRun {
         return false;
     }
 
-    /// The sound pass gained nothing on a finer bound: the error carry it cannot shrink; the bound
-    /// is scaled by 0.1, until the refinements are spent (tuning), gain nothing or take long.
+    /// The distances have nothing to refine by: the bound is scaled by 0.1, until these refinements
+    /// are spent (tuning), gain nothing or take long.
     void refine_by_factor() {
-        const bool progress = aux_unverified_length(unsat) < left_before;
+        const bool progress = aux_open_length(open) < aux_open_length(asked);
         ++sound_refinements;
         if (sound_refinements > kSoundRefinements || (sound_refinements > 1 && !progress) ||
             priv_seconds_since(start) > kSoundRefineSeconds) {
@@ -1461,7 +1408,7 @@ struct RaRun {
         if (ind < 0) {
             CORA_FAIL(Error::special_error, "no step to refine the error bound by");
         }
-        emax = std::max(0.1 * emax, std::min(d * emax / R.time_interval_error[ind], 0.9 * emax));
+        emax = std::max(0.1 * emax, std::min(d * emax / steps[std::size_t(ind)].error, 0.9 * emax));
     }
 };
 
@@ -1480,10 +1427,12 @@ VerifyResult priv_verify_ra_zonotope(const LinearSys &sys, const Zonotope &R0, c
     while (!run.decided) {
         // a. counted; the error bound is a positive number
         run.count_iteration();
-        // b. the tuning's outer approximation with the bound emax
-        run.outer_approximation();
-        // c. the sound pass on the tuning's grid: its flags remove the verified steps
-        run.sound_pass();
+        // b. the sound adaptive reach with the bound emax, undecided if there is none
+        if (!run.outer_approximation()) {
+            continue;
+        }
+        // c. the specifications on its sets: the flags remove the verified cells
+        run.check_flags();
         // d. every specification is verified
         if (run.verified_everywhere()) {
             continue;
@@ -1494,7 +1443,7 @@ VerifyResult priv_verify_ra_zonotope(const LinearSys &sys, const Zonotope &R0, c
         if (run.check_safe_sets() || run.check_unsafe_sets()) {
             continue;
         }
-        // g. decided by the tuning: a violation to witness
+        // g. decided by the distances: a violation to witness
         if (run.witnessed()) {
             continue;
         }

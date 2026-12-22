@@ -115,6 +115,18 @@ step and over it, bit for bit: the shapes of the fixtures 12409-12412, a non-nor
 weight is in use, a zero generator and random systems with inputs and outputs. `C R0`, the set before
 the first step, is not a step of the proven algorithm.
 
+### The adaptive steps of `alg::ReachAvoidZonotope` (CORA.cpp#641)
+
+| op (proposed) | CORALean definition | request fields | reply |
+|---|---|---|---|
+| `linearSys.reachAdaptiveSound` | `LinearSys.reachAdaptiveSoundFloat` (`ReachAdaptiveSoundFloat.lean`) | `A`, `x0`, `G0`, `B`, `uc`, `GU`, `C`, the weight `P`, `L`, `a`, `tFinal`, `error`, `levels`, `skip` (stretches of cells), `maxTrials` | `steps`: `start`, `width`, `timeStep`, `budget`, `error`, `errorEnd`, `timeInterval`, `timePoint`, or no steps |
+
+`test_linear_sys_reach_adaptive_sound` compares `priv_reach_adaptive_sound` with CORALean's fixtures
+12700 to 12707 of this op, bit for bit. Its sets over the steps are those of
+`linearSys.verifyZonotopePass` on the grid of the steps, which the oracle serves
+(`test_lean_linear_sys_verify_zonotope`); the choice of the steps, their errors and the sets at their
+ends are not compared with the oracle yet.
+
 ## Krylov support function verify (PR "verify/krylov-port", part of #45)
 
 `alg::ReachAvoidKrylov` (the verify of the random benchmarks RND02, RND04-06) follows no CORA file of

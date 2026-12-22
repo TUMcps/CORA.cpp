@@ -597,49 +597,6 @@ LinearSys::reach_krylov_sound(const cora::Tensor &x0, const cora::Tensor &G0,
     return out;
 }
 
-
-// The error bookkeeping of the adaptive algorithm -------------------------------------------------
-
-Json lin_error_bound_scalar(double x) {
-    if (std::isnan(x)) {
-        return Json();
-    }
-    if (std::isinf(x)) {
-        return Json(x > 0 ? "inf" : "-inf");
-    }
-    return Json(Tensor::encode(x));
-}
-
-double lin_error_bound_value(const Json &j) {
-    if (j.is_null()) {
-        return std::numeric_limits<double>::quiet_NaN();
-    }
-    if (j.text == "inf" || j.text == "-inf") {
-        return (j.text == "inf" ? 1.0 : -1.0) * std::numeric_limits<double>::infinity();
-    }
-    return Tensor::decode(j.text);
-}
-
-LinErrorBoundReplay lin_error_bound(double emax, double t_final, const Json &events) {
-    // 1. the constructor's arguments and the events
-    Json request = Json::object();
-    request.set("op", "linearSys.linErrorBound")
-        .set("dtype", lean::dtype())
-        .set("emax", lin_error_bound_scalar(emax))
-        .set("tFinal", lin_error_bound_scalar(t_final))
-        .set("events", events);
-    // 2. the outputs and the state
-    const Json r = call(request);
-    LinErrorBoundReplay out;
-    out.failed = r.at("failed").boolean;
-    const Json &outs = r.at("outputs");
-    for (std::size_t i = 0; i < outs.size(); ++i) {
-        out.outputs.push_back(outs[i]);
-    }
-    out.state = r.at("state");
-    return out;
-}
-
 } // namespace cora::lean
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

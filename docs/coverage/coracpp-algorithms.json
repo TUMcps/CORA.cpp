@@ -42,12 +42,6 @@
     "global/functions/matlab/init/gramSchmidt.m"
    ]
   },
-  "coracpp/global/lin_error_bound": {
-   "description": "The error bookkeeping of the adaptive reachability algorithm: bounds per step, accumulated errors and their check, the share of emax for the reduction error, the step size by approximation functions or bisection",
-   "cora": [
-    "global/classes/linErrorBound.m"
-   ]
-  },
   "coracpp/global/linprog": {
    "description": "Dense linear program solver (two-phase simplex) behind every linear program",
    "cora": [
