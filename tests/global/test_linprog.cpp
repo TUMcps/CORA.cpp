@@ -1,8 +1,17 @@
 // test_linprog - the simplex linear program solver: known optima, statuses, random programs
+//
+// The solver only suggests: linprog_certify checks its answers. Its properties are tested against a
+// reference in exact rationals, Fourier-Motzkin elimination of every variable but the cost: the
+// status (optimal, infeasible, unbounded), the optimum, the feasibility of x, the signs of the
+// multipliers and the duality gap, on small programs with integer data (degenerate vertices,
+// repeated and zero rows, free and fixed variables, no rows, one variable) and on the same programs
+// with rows and variables scaled by powers of two. With tiny and huge coefficients the solver's
+// absolute tolerances may give a wrong answer; there the certificates must not contradict the
+// reference.
 
 // Authors:       Claude Sonnet 5.5
 // Written:       30-September-2026
-// Last update:   13-December-2026
+// Last update:   22-December-2026
 // Reviewed:      ---
 
 // PROPERTY: coracpp/global/linprog
@@ -12,12 +21,17 @@
 #include "cora/global/error.h"
 #include "cora/global/linprog.h"
 #include "cora/global/rng.h"
+#include "global/exact_rational.h"
 #include "testing.h"
 
 #include <algorithm>
 #include <cmath>
 #include <cstddef>
+#include <iostream>
+#include <limits>
+#include <optional>
 #include <string>
+#include <utility>
 #include <vector>
 
 using namespace cora;
@@ -288,6 +302,415 @@ void no_variables() {
           "a program without variables, with costs");
 }
 
+
+// The rational reference --------------------------------------------------------------------------
+
+using Q = ExactRational;
+constexpr double kInf = std::numeric_limits<double>::infinity();
+
+/// A row a'x <= r of the reference (the last entry of a: the cost's variable).
+struct Row {
+    std::vector<Q> a;
+    Q r;
+};
+
+/// What the reference knows of a program: a feasible point exists, and the optimum (none:
+/// unbounded).
+struct Reference {
+    bool feasible = false;
+    std::optional<Q> optimum;
+};
+
+/// The row divided by the magnitude of its first nonzero entry (rows that repeat become equal).
+void aux_normalize(Row &row) {
+    for (const Q &v : row.a) {
+        if (!v.is_zero()) {
+            const Q s = v < Q(0) ? -v : v;
+            for (Q &w : row.a) {
+                w = w / s;
+            }
+            row.r = row.r / s;
+            return;
+        }
+    }
+}
+
+/// The rows without the variable c: every pair of a lower and an upper bound of it combined; of
+/// rows with the same left-hand side only the tightest stays.
+std::vector<Row> aux_eliminate(const std::vector<Row> &rows, std::size_t c) {
+    std::vector<Row> out;
+    const auto keep = [&](Row row) {
+        aux_normalize(row);
+        for (Row &old : out) {
+            if (old.a == row.a) {
+                old.r = row.r < old.r ? row.r : old.r;
+                return;
+            }
+        }
+        out.push_back(std::move(row));
+    };
+    for (const Row &up : rows) {
+        if (up.a[c].is_zero()) {
+            keep(up);
+            continue;
+        }
+        if (up.a[c] < Q(0)) {
+            continue;
+        }
+        for (const Row &low : rows) {
+            if (!(low.a[c] < Q(0))) {
+                continue;
+            }
+            // up / up_c + low / -low_c: the variable cancels
+            Row row;
+            for (std::size_t j = 0; j < up.a.size(); ++j) {
+                row.a.push_back(up.a[j] / up.a[c] - low.a[j] / low.a[c]);
+            }
+            row.r = up.r / up.a[c] - low.r / low.a[c];
+            keep(std::move(row));
+        }
+    }
+    return out;
+}
+
+/// The exact status and optimum of a program: t = f'x as a further variable, all others
+/// eliminated; what is left bounds t.
+Reference aux_reference(const LinProg &lp) {
+    const std::size_t n = std::size_t(lp.n);
+    std::vector<Row> rows;
+    const auto add = [&](const std::vector<Q> &a, const Q &r, bool both) {
+        rows.push_back({a, r});
+        if (both) {
+            std::vector<Q> minus;
+            for (const Q &v : a) {
+                minus.push_back(-v);
+            }
+            rows.push_back({minus, -r});
+        }
+    };
+    const auto matrix = [&](const std::vector<double> &A, const std::vector<double> &b, bool both) {
+        for (std::size_t i = 0; i < b.size(); ++i) {
+            std::vector<Q> a(n + 1);
+            for (std::size_t j = 0; j < n; ++j) {
+                a[j] = Q::from_double(A[i * n + j]);
+            }
+            add(a, Q::from_double(b[i]), both);
+        }
+    };
+    matrix(lp.Aineq, lp.bineq, false);
+    matrix(lp.Aeq, lp.beq, true);
+    // the finite bounds
+    for (std::size_t j = 0; j < n; ++j) {
+        std::vector<Q> a(n + 1);
+        if (!lp.ub.empty() && std::isfinite(lp.ub[j])) {
+            a[j] = Q(1);
+            add(a, Q::from_double(lp.ub[j]), false);
+        }
+        if (!lp.lb.empty() && std::isfinite(lp.lb[j])) {
+            a[j] = Q(-1);
+            add(a, -Q::from_double(lp.lb[j]), false);
+        }
+    }
+    // f'x - t = 0
+    std::vector<Q> cost(n + 1);
+    for (std::size_t j = 0; j < n; ++j) {
+        cost[j] = Q::from_double(lp.f[j]);
+    }
+    cost[n] = Q(-1);
+    add(cost, Q(0), true);
+    for (std::size_t j = 0; j < n; ++j) {
+        rows = aux_eliminate(rows, j);
+    }
+    // the bounds of t, and the rows 0 <= r
+    Reference ref;
+    std::optional<Q> low, up;
+    for (const Row &row : rows) {
+        if (row.a[n].is_zero()) {
+            if (row.r < Q(0)) {
+                return ref;
+            }
+            continue;
+        }
+        const Q v = row.r / row.a[n];
+        if (row.a[n] < Q(0)) {
+            low = !low || *low < v ? v : *low;
+        } else {
+            up = !up || v < *up ? v : *up;
+        }
+    }
+    ref.feasible = !low || !up || *low <= *up;
+    ref.optimum = ref.feasible ? low : std::nullopt;
+    return ref;
+}
+
+/// The magnitude of a rational.
+Q aux_abs(const Q &v) { return v < Q(0) ? -v : v; }
+
+/// a'x - r of row i, exactly, and the size of its terms (at least 1).
+std::pair<Q, Q> aux_residual(const std::vector<double> &A, double r, std::size_t i,
+                             const std::vector<double> &x) {
+    Q s = -Q::from_double(r), size = Q(1) + aux_abs(s);
+    for (std::size_t j = 0; j < x.size(); ++j) {
+        const Q v = Q::from_double(A[i * x.size() + j]) * Q::from_double(x[j]);
+        s = s + v;
+        size = size + aux_abs(v);
+    }
+    return {s, size};
+}
+
+/// The solver's answer against the reference: the status, the feasibility of x, the optimum, and
+/// the multipliers' signs and dual value, every sum in exact arithmetic; tol is relative to the
+/// size of a sum's terms.
+void aux_compare(const LinProg &lp, const Reference &ref, const std::string &what, double tol) {
+    const LinProgResult r = linprog(lp);
+    const Status expected = !ref.feasible ? Status::infeasible
+                            : ref.optimum ? Status::optimal
+                                          : Status::unbounded;
+    check(r.status == expected, what + ": the status of the reference");
+    if (r.status != Status::optimal || expected != Status::optimal) {
+        return;
+    }
+    const Q eps = Q::from_double(tol);
+    const std::size_t n = std::size_t(lp.n);
+    // primal feasibility
+    bool feasible = r.x.size() == n;
+    for (std::size_t i = 0; i < lp.bineq.size(); ++i) {
+        const auto [s, size] = aux_residual(lp.Aineq, lp.bineq[i], i, r.x);
+        feasible = feasible && s <= eps * size;
+    }
+    for (std::size_t i = 0; i < lp.beq.size(); ++i) {
+        const auto [s, size] = aux_residual(lp.Aeq, lp.beq[i], i, r.x);
+        feasible = feasible && aux_abs(s) <= eps * size;
+    }
+    for (std::size_t j = 0; j < n; ++j) {
+        const double slack = tol * (1.0 + std::abs(r.x[j]));
+        feasible = feasible && (lp.lb.empty() || r.x[j] >= lp.lb[j] - slack) &&
+                   (lp.ub.empty() || r.x[j] <= lp.ub[j] + slack);
+    }
+    check(feasible, what + ": x is feasible");
+    // the optimum
+    const Q size = Q(1) + aux_abs(*ref.optimum);
+    check(aux_abs(Q::from_double(r.fval) - *ref.optimum) <= eps * size, what + ": the optimum");
+    // dual feasibility: signs, and a reduced cost only where a bound pays it; then the dual value
+    bool dual = r.dual_ineq.size() == lp.bineq.size() && r.dual_eq.size() == lp.beq.size();
+    Q value;
+    for (std::size_t i = 0; dual && i < lp.bineq.size(); ++i) {
+        dual = r.dual_ineq[i] >= -tol;
+        value = value - Q::from_double(r.dual_ineq[i]) * Q::from_double(lp.bineq[i]);
+    }
+    for (std::size_t i = 0; dual && i < lp.beq.size(); ++i) {
+        value = value - Q::from_double(r.dual_eq[i]) * Q::from_double(lp.beq[i]);
+    }
+    for (std::size_t j = 0; dual && j < n; ++j) {
+        Q g = Q::from_double(lp.f[j]), terms = Q(1) + aux_abs(g);
+        for (std::size_t i = 0; i < lp.bineq.size() + lp.beq.size(); ++i) {
+            const bool ineq = i < lp.bineq.size();
+            const std::size_t k = ineq ? i : i - lp.bineq.size();
+            const Q v = Q::from_double(ineq ? r.dual_ineq[k] : r.dual_eq[k]) *
+                        Q::from_double(ineq ? lp.Aineq[k * n + j] : lp.Aeq[k * n + j]);
+            g = g + v;
+            terms = terms + aux_abs(v);
+        }
+        const double at = Q(0) <= g ? (lp.lb.empty() ? -kInf : lp.lb[j])
+                                    : (lp.ub.empty() ? kInf : lp.ub[j]);
+        if (std::isfinite(at)) {
+            value = value + g * Q::from_double(at);
+        } else {
+            dual = aux_abs(g) <= eps * terms;
+        }
+    }
+    check(dual, what + ": the multipliers are dual feasible");
+    check(!dual || aux_abs(value - *ref.optimum) <= Q(100) * eps * size, what + ": no duality gap");
+}
+
+/// A random integer in [-k, k].
+double aux_int(Rng &rng, int k) { return std::floor(rng.uniform(-k, k + 1.0)); }
+
+/// A random program with integer data: most programs have degenerate vertices or repeated rows,
+/// some no feasible point, some no optimum. A bound is absent, one-sided, a range or one value.
+LinProg aux_integer_program(Rng &rng, int n, int m, int p) {
+    LinProg lp;
+    lp.n = n;
+    for (int j = 0; j < n; ++j) {
+        lp.f.push_back(aux_int(rng, 2));
+    }
+    for (int i = 0; i < m; ++i) {
+        // a row again, twice the last one, or a new one
+        const bool again = i > 0 && rng.uniform(0.0, 1.0) < 0.15;
+        for (int j = 0; j < n; ++j) {
+            lp.Aineq.push_back(again ? 2.0 * lp.Aineq[lp.Aineq.size() - std::size_t(n)]
+                                     : aux_int(rng, 2));
+        }
+        lp.bineq.push_back(again ? 2.0 * lp.bineq.back() : aux_int(rng, 3));
+    }
+    for (int i = 0; i < p; ++i) {
+        for (int j = 0; j < n; ++j) {
+            lp.Aeq.push_back(aux_int(rng, 2));
+        }
+        lp.beq.push_back(aux_int(rng, 2));
+    }
+    // the bounds of each variable; all absent in one program of four
+    if (rng.uniform(0.0, 1.0) < 0.75) {
+        for (int j = 0; j < n; ++j) {
+            const double kind = aux_int(rng, 2), lo = aux_int(rng, 2);
+            lp.lb.push_back(kind == -2 ? -kInf : lo);
+            lp.ub.push_back(kind == -1 ? kInf : (kind == 0 ? lo : lo + 2.0));
+        }
+    }
+    return lp;
+}
+
+/// The program with row i multiplied by row(i) and variable j replaced by col(j) y_j (powers of
+/// two: the data stay exact), which has the same status and optimum.
+template <class Scale>
+LinProg aux_scaled(const LinProg &lp, const Scale &row, const Scale &col) {
+    LinProg s = lp;
+    const std::size_t n = std::size_t(lp.n);
+    std::vector<double> c;
+    for (std::size_t j = 0; j < n; ++j) {
+        c.push_back(col());
+        s.f[j] *= c[j];
+        if (!s.lb.empty()) {
+            s.lb[j] /= c[j];
+            s.ub[j] /= c[j];
+        }
+    }
+    const auto scale = [&](std::vector<double> &A, std::vector<double> &b) {
+        for (std::size_t i = 0; i < b.size(); ++i) {
+            const double r = row();
+            b[i] *= r;
+            for (std::size_t j = 0; j < n; ++j) {
+                A[i * n + j] *= r * c[j];
+            }
+        }
+    };
+    scale(s.Aineq, s.bineq);
+    scale(s.Aeq, s.beq);
+    return s;
+}
+
+/// Random integer programs against the reference, and each with rows and variables scaled mildly.
+void rational_reference() {
+    Rng rng(4);
+    int infeasible = 0, unbounded = 0, optimal = 0;
+    for (int draw = 0; draw < 400; ++draw) {
+        const int n = 1 + draw % 3, m = (draw / 3) % 6, p = draw % 4 == 0 ? 1 + draw % 2 : 0;
+        const LinProg lp = aux_integer_program(rng, n, m, p);
+        const Reference ref = aux_reference(lp);
+        (!ref.feasible ? infeasible : ref.optimum ? optimal : unbounded) += 1;
+        const std::string what = "integer program " + std::to_string(draw);
+        aux_compare(lp, ref, what, 1e-9);
+        const auto mild = [&] { return std::ldexp(1.0, int(aux_int(rng, 4))); };
+        aux_compare(aux_scaled(lp, mild, mild), ref, what + " scaled", 1e-7);
+    }
+    std::cout << "integer programs: " << optimal << " optimal, " << infeasible << " infeasible, "
+              << unbounded << " unbounded\n";
+    check(optimal > 50 && infeasible > 50 && unbounded > 50, "programs of every status");
+}
+
+/// Programs without rows, with zero rows, and with one variable.
+void empty_and_one_variable_programs() {
+    // no rows: the bounds alone decide
+    for (const double f : {-1.0, 0.0, 1.0}) {
+        for (const double lo : {-kInf, -2.0, 3.0}) {
+            for (const double hi : {3.0, kInf}) {
+                LinProg lp;
+                lp.n = 1;
+                lp.f = {f};
+                lp.lb = {lo};
+                lp.ub = {hi};
+                aux_compare(lp, aux_reference(lp),
+                            "one variable, f = " + std::to_string(f) + " in [" +
+                                std::to_string(lo) + ", " + std::to_string(hi) + "]",
+                            1e-12);
+            }
+        }
+    }
+    // a zero row 0 <= r or 0 = r holds or makes the program infeasible
+    for (const double r : {-1.0, 0.0, 1.0}) {
+        for (const bool equality : {false, true}) {
+            LinProg lp;
+            lp.n = 2;
+            lp.f = {1.0, 1.0};
+            lp.lb = {0.0, 0.0};
+            (equality ? lp.Aeq : lp.Aineq) = {0.0, 0.0};
+            (equality ? lp.beq : lp.bineq) = {r};
+            aux_compare(lp, aux_reference(lp), "a zero row with " + std::to_string(r), 1e-12);
+        }
+    }
+    // no costs, no results
+    LinProg lp;
+    lp.n = 1;
+    check(linprog_costs(lp, {}).empty(), "no cost, no result");
+}
+
+/// Beale's and Klee-Minty's programs: cycling and long paths of the simplex method.
+void hard_paths() {
+    // Beale's program cycles under the largest-coefficient rule: optimum -1/20
+    LinProg beale;
+    beale.n = 4;
+    beale.f = {-0.75, 150.0, -0.02, 6.0};
+    beale.Aineq = {0.25, -60.0, -0.04, 9.0, 0.5, -90.0, -0.02, 3.0, 0.0, 0.0, 1.0, 0.0};
+    beale.bineq = {0.0, 0.0, 1.0};
+    beale.lb = {0.0, 0.0, 0.0, 0.0};
+    const LinProgResult b = linprog(beale);
+    check(b.status == Status::optimal && test::close(b.fval, -0.05, 1e-9), "Beale's program");
+    // Klee-Minty: max sum 2^(n-j) x_j, optimum 5^n
+    for (int n = 2; n <= 8; ++n) {
+        LinProg lp;
+        lp.n = n;
+        for (int i = 0; i < n; ++i) {
+            lp.f.push_back(-std::ldexp(1.0, n - 1 - i));
+            for (int j = 0; j < n; ++j) {
+                lp.Aineq.push_back(j < i ? std::ldexp(1.0, i - j + 1) : (j == i ? 1.0 : 0.0));
+            }
+            lp.bineq.push_back(std::pow(5.0, i + 1));
+        }
+        lp.lb.assign(std::size_t(n), 0.0);
+        const LinProgResult r = linprog(lp);
+        check(r.status == Status::optimal && test::close(r.fval, -std::pow(5.0, n), 1e-3),
+              "Klee-Minty " + std::to_string(n));
+    }
+}
+
+/// Tiny and huge coefficients: the solver may answer wrong (its tolerances are absolute), or give
+/// up, but the check of its answer never contradicts the reference.
+void extreme_coefficients() {
+    Rng rng(4);
+    int wrong = 0, total = 0;
+    for (int draw = 0; draw < 240; ++draw) {
+        const int n = 1 + draw % 3, m = 1 + (draw / 3) % 4, p = draw % 4 == 0 ? 1 : 0;
+        const int size = draw % 3 == 0 ? 20 : (draw % 3 == 1 ? 60 : 200);
+        const auto scale = [&] { return std::ldexp(1.0, int(aux_int(rng, size))); };
+        const LinProg lp = aux_scaled(aux_integer_program(rng, n, m, p), scale, scale);
+        const Reference ref = aux_reference(lp);
+        const std::string what = "extreme program " + std::to_string(draw);
+        // the solver ends, with an answer or the error of its pivot limit
+        LinProgCertificate q;
+        try {
+            q = linprog_certify(lp, {lp.f}).front();
+        } catch (const Error &) {
+            ++wrong;
+            continue;
+        }
+        const Status expected = !ref.feasible ? Status::infeasible
+                                : ref.optimum ? Status::optimal
+                                              : Status::unbounded;
+        ++total;
+        wrong += q.solved.status != expected ? 1 : 0;
+        check(!q.empty || !ref.feasible, what + ": certified empty only without a point");
+        check(!q.lower || !ref.feasible ||
+                  (ref.optimum && Q::from_double(*q.lower) <= *ref.optimum),
+              what + ": the certified lower bound holds");
+        check(!q.point || ref.feasible, what + ": a certified point only of a feasible program");
+        check(!q.upper || !std::isfinite(*q.upper) ||
+                  (ref.feasible && (!ref.optimum || *ref.optimum <= Q::from_double(*q.upper))),
+              what + ": the certified upper bound holds");
+    }
+    std::cout << "extreme coefficients: " << wrong << " of " << total
+              << " answers of the solver have another status than the reference\n";
+}
+
 } // namespace
 
 
@@ -299,6 +722,10 @@ int main() {
     multipliers();
     shared_phase_one();
     no_variables();
+    rational_reference();
+    empty_and_one_variable_programs();
+    hard_paths();
+    extreme_coefficients();
     return test::finish("linprog");
 }
 
