@@ -21,7 +21,11 @@
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/dynamics/algorithms.h"
+#include "cora/dynamics/dynamics/algorithms/common_options.h"
+#include "cora/dynamics/dynamics/algorithms/steps.h"
+#include "cora/dynamics/dynamics/cont_dynamics.h"
 #include "cora/dynamics/hybrid_automaton/hybrid_automaton.h"
+#include "cora/dynamics/hybrid_automaton/input_bind.h"
 #include "cora/dynamics/hybrid_automaton/linear_reset/linear_reset.h"
 #include "cora/dynamics/hybrid_automaton/location/location.h"
 #include "cora/dynamics/hybrid_automaton/transition/transition.h"
