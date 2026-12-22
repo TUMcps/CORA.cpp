@@ -196,8 +196,9 @@ std::vector<Tensor> priv_alpha_gradients(const ZonoPropagation &out, const ZonoN
                                          const Tensor &g_c, const Tensor &g_gen,
                                          const Tensor &g_dr);
 
-/// The ReLU slopes of a recorded propagation's lines, u / (u - l) at the clamped bounds where a
-/// neuron crosses zero (the start of the optimization), per layer; undefined for the others.
+/// The ReLU slopes of a recorded propagation's lines at the clamped bounds, u / (u - l) where a
+/// neuron crosses zero, else 1 (active) or 0 (the optimization's start), per ReLU layer;
+/// undefined for the others.
 std::vector<Tensor> priv_alpha_start(const ZonoPropagation &out, const ZonoNet &net,
                                      const Tensor &splits);
 

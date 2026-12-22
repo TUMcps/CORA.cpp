@@ -1413,10 +1413,10 @@ std::vector<Tensor> priv_alpha_start(const ZonoPropagation &out, const ZonoNet &
         const bool split = splits.defined() && splits.shape()[1] > 0;
         const auto [lc, uc] =
             split ? net.clamp(rec.first_id, rec.l, rec.u, splits) : std::pair{rec.l, rec.u};
-        // u / (u - l) where the neuron crosses zero, else a slope that is never read
+        // the chord's slope if crossing, else 0 or 1, where a later step may make the neuron cross
         const Tensor cross = aux_crossing(lc, uc);
-        alpha[k] =
-            Tensor::where(cross, uc.divide((uc - lc).maximum(numerics::kTiny)), lc.zeros_like());
+        const Tensor fixed = uc.greater(uc.zeros_like()).multiply(1.0 - cross);
+        alpha[k] = Tensor::where(cross, uc.divide((uc - lc).maximum(numerics::kTiny)), fixed);
     }
 
     // 3. the slopes
