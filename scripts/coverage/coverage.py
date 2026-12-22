@@ -25,7 +25,8 @@ Writes:
 Checks:
           --check: the files are current; every tag names an inventory row; every public operation
           has a tag or a reason; no row falls below its committed status; no row becomes oracle debt;
-          every source file that an ARCH-COMP or VNN-COMP instance executes is tagged to a row or is
+          every suggestion (`suggestions` of coracpp-algorithms.json) is property tested and names what
+          checks it; every source file that an ARCH-COMP or VNN-COMP instance executes is tagged to a row or is
           in a kind that is not counted (coracpp-algorithms.json, "excluded")
 
 Exit code:
@@ -34,7 +35,7 @@ Exit code:
 
 # Authors:       Claude Opus 5.5, Claude Sonnet 5.5, Claude Sonnet 5.6
 # Written:       02-November-2026
-# Last update:   21-December-2026
+# Last update:   22-December-2026
 # Reviewed:      ---
 
 # -----------------------------------------  BEGIN CODE  ----------------------------------------- #
@@ -181,6 +182,18 @@ line, `// PROPERTY:` or `// ORACLE:`; the status is computed as for a CORA row. 
 files that are not algorithmic and not counted in panel (b) of the status figure (Python bindings, tensor
 operations and backends, threads, options, errors, display, settings, class plumbing); `coverage.py --check` fails
 for an executed file that is tagged to no row and is in none of these kinds.
+"""
+
+# the suggestions, which need no proof
+HEADER += """
+**Suggestions.** Code that only makes suggestions which other code then checks needs no proof: a wrong suggestion
+costs time or an answer, never a guarantee. The list `suggestions` of [coracpp-algorithms.json](coracpp-algorithms.json)
+names its `rows` and `files` with a `reason` and what checks it: `checked_by`, a row at `oracle` with a theorem, or
+`"affects": "falsified"` with the `evaluation` (`file`, `function`) that every counterexample passes, where no theorem
+is needed. The lines of these files leave the count of panel (b), certified and not, and have a number of their own
+([benchmarks.md](benchmarks.md)); the status of the rows does not change. `coverage.py --check` fails if such a row is
+below `property`, if what checks it is missing or not certified, or if a listed file carries a row that is no
+suggestion. A file belongs on the list only if every caller checks its answer; when in doubt it stays in the count.
 """
 
 # the plumbing rows of the benchmark report
@@ -584,6 +597,109 @@ def classification_problems(root, groups, rows, excluded, evidence):
     return out
 
 
+# -------------------------------------------------------------------------------- the suggestions
+
+def suggestions_of(root):
+    """The entries `suggestions` of docs/coverage/coracpp-algorithms.json: `[{"rows", "files", "reason", and
+    "checked_by" or "affects" with "evaluation"}]`, the code that other code checks (docs/coverage/README.md)."""
+    return load_json(Path(root) / FOLDER / LEDGER_FILE).get("suggestions", [])
+
+
+def suggestion_files(root):
+    """The files whose lines are suggestions: counted apart in panel (b)."""
+    return {name for entry in suggestions_of(root) for name in entry.get("files", [])}
+
+
+def has_theorem(key, evidence, certificates):
+    """Whether an ORACLE test of the row calls a proven operation that names its theorem (`evidence` as
+    certified_evidence leaves it: a row whose operations only have nothing to prove is no check)."""
+    tests, ops = certificates.get("tests", {}), certificates.get("operations", {})
+    for file in evidence.get(key, {}).get("oracle", []):
+        test = tests.get(file, {})
+        for op in test.get("rows", {}).get(key, test).get("ops", []):
+            if ops.get(op, {}).get("status") == "proven" and ops[op].get("theorems"):
+                return True
+    return False
+
+
+def suggestion_problems(root, groups, entries, status, evidence, certificates):
+    """What keeps a suggestion from leaving the count: a missing field, a row below `property`, a check that is
+    missing or not certified, a listed file that carries a row that is no suggestion."""
+    out, where = [], f"{FOLDER}/{LEDGER_FILE}"
+    suggested = {key for entry in entries for key in entry.get("rows", [])}
+    files = {name for entry in entries for name in entry.get("files", [])}
+    for entry in entries:
+        rows, names = entry.get("rows", []), entry.get("files", [])
+        if not (rows and names and str(entry.get("reason", "")).strip()):
+            out.append(f"{where}: a suggestion has rows, files and a reason: {entry}")
+            continue
+        # every row is property tested
+        for key in rows:
+            state = status.get(key)
+            if state is None:
+                out.append(f"{where}: the suggestion `{key}` is no row")
+            elif state not in ("property", "oracle"):
+                out.append(f"{where}: the suggestion `{key}` is `{state}`: a suggestion is property tested "
+                           "(`// PROPERTY:`)")
+        out += check_problems(root, entry, suggested, files, status, evidence, certificates)
+        # the listed files carry these rows and no other
+        for name in names:
+            path = Path(root) / name
+            if not path.is_file():
+                out.append(f"{where}: the suggestion file {name} does not exist")
+                continue
+            keys = {resolve(tag, groups)[0] for kind, tag, _ in tags_of(Path(root), path, True)
+                    if kind in ("CORA", "CORA.cpp")} - {None}
+            for key in sorted(keys - suggested):
+                out.append(f"{name}: is listed as a suggestion in {where} and carries `{key}`, which is none: "
+                           "separate the code")
+            if not keys & set(rows):
+                out.append(f"{name}: is listed as a suggestion in {where} and carries none of its rows")
+    return out
+
+
+def check_problems(root, entry, suggested, files, status, evidence, certificates):
+    """What is wrong with the check of a suggestion: `checked_by`, a certified row that is no suggestion itself, or
+    `affects: falsified` with the evaluation of the counterexample."""
+    where, name = f"{FOLDER}/{LEDGER_FILE}", f"the suggestion `{entry['rows'][0]}`"
+    if "affects" in entry:
+        # no theorem is needed for a counterexample: the evaluation at the point is the check
+        evaluation = entry.get("evaluation", {})
+        file, function = evaluation.get("file", ""), evaluation.get("function", "")
+        if entry["affects"] != "falsified" or "checked_by" in entry:
+            return [f"{where}: {name}: `affects` is `falsified`, without `checked_by`"]
+        if not (file and function):
+            return [f"{where}: {name} affects `falsified` and names no `evaluation` (`file` and `function`)"]
+        path = Path(root) / file
+        if file in files or not path.is_file() or f"{function}(" not in path.read_text(encoding="utf-8"):
+            return [f"{where}: {name}: the evaluation `{function}` is not in {file}, or is a suggestion itself"]
+        return []
+    key = entry.get("checked_by")
+    if not key:
+        return [f"{where}: {name} names no `checked_by` (or `affects: falsified` with its `evaluation`)"]
+    if key in suggested:
+        return [f"{where}: {name} is checked by `{key}`, a suggestion itself"]
+    if status.get(key) != "oracle" or not has_theorem(key, evidence, certificates):
+        return [f"{where}: {name} is checked by `{key}`, which is not certified (`{status.get(key)}`): "
+                "`oracle` with a theorem"]
+    return []
+
+
+def suggestions_section(entries, status):
+    """The table of the suggestions, for docs/coverage/coracpp-algorithms.md."""
+    lines = ["", "## Suggestions", "",
+             "Code whose answers other code checks: it needs no proof, is property tested, and its lines have a number "
+             "of their own beside panel (b) (see [the rule](README.md)).", "",
+             "| Rows | Status | Files | Checked by | Why |", "|---|---|---|---|---|"]
+    for entry in entries:
+        check = f"`{entry['checked_by']}`" if "checked_by" in entry else \
+            f"affects FALSIFIED only: `{entry['evaluation']['function']}` (`{Path(entry['evaluation']['file']).name}`)"
+        lines.append(f"| {', '.join(f'`{k}`' for k in entry['rows'])} | "
+                     f"{', '.join(status[k] for k in entry['rows'])} | "
+                     f"{', '.join(f'`{Path(f).name}`' for f in entry['files'])} | {check} | {entry['reason']} |")
+    return "\n".join(lines) + "\n"
+
+
 def algorithms_page(rows, status, evidence):
     """docs/coverage/coracpp-algorithms.md: the ledger with the status of each row and its files."""
     lines = ["# CORA.cpp's own algorithms and solvers", "",
@@ -728,6 +844,11 @@ def generate(root, inventory, lean, evidence, ledger, names, algorithms=None):
     files[f"{FOLDER}/status.json"] = status_text(inventory, status)
     if algorithms:
         files[f"{FOLDER}/coracpp-algorithms.md"] = algorithms_page(algorithms, status, evidence)
+        # the suggestions; with a problem nothing is written, so an incomplete entry only needs to be left out
+        entries = suggestions_of(root)
+        if entries and not suggestion_problems(root, groups, entries, status, evidence,
+                                               load_json(root / FOLDER / CERTIFICATES)):
+            files[f"{FOLDER}/coracpp-algorithms.md"] += suggestions_section(entries, status)
     certificates = load_json(root / FOLDER / CERTIFICATES)
     if certificates:
         files[f"{FOLDER}/certificates.md"] = certificates_page(certificates)
@@ -826,6 +947,8 @@ def run(root, check=True, accept_drop=(), accept_debt=False, cora=None):
     problems += classification_problems(root, groups, algorithms, excluded, evidence)
     # the generated files, and the statuses against the committed ones
     expected, status = generate(root, inventory, lean, evidence, ledger, python_names(root), algorithms)
+    problems += suggestion_problems(root, groups, suggestions_of(root), status, evidence,
+                                    load_json(root / FOLDER / CERTIFICATES))
     committed = load_json(root / FOLDER / "status.json")
     more, warnings = ratchet(status, committed, lean, set(accept_drop), accept_debt, set(apart))
     problems += more
