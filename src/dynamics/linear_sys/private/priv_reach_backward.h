@@ -2,7 +2,7 @@
 //
 // The sets of the four time-point algorithms (AE and EA, outer and inner) and the helpers they
 // share: the support function of the particular solution of an input or a disturbance summed over
-// the steps, and the sum of its explicit sets.
+// the steps, the sum of its explicit sets, and the check that a set is finite.
 //
 // Syntax:
 //           Set S = priv_reach_backward_ae_timepoint(sys, problem, time_step, taylor_terms, inner);
@@ -22,7 +22,7 @@
 
 // Authors:       Claude Sonnet 5.5
 // Written:       17-December-2026
-// Last update:   ---
+// Last update:   22-December-2026
 // Reviewed:      ---
 
 // CORA.cpp only: CORA keeps these in the private folder of linearSys.
@@ -33,6 +33,7 @@
 
 #include "cora/dynamics/linear_sys/backward_problem.h"
 #include "cora/dynamics/linear_sys/linear_sys.h"
+#include "cora/sets/con_zonotope/con_zonotope.h"
 #include "cora/sets/set.h"
 #include "cora/sets/zonotope/zonotope.h"
 
@@ -52,6 +53,9 @@ sets::Set priv_reach_backward_ae_timepoint(const LinearSys &sys, const BackwardP
 /// The set of EA at -t_final: forall u() exists w(), outer or inner.
 sets::Set priv_reach_backward_ea_timepoint(const LinearSys &sys, const BackwardProblem &problem,
                                            double time_step, int taylor_terms, bool inner);
+
+/// The set S; Error::reach_set_explosion if an entry is NaN or infinite (e^{-A t} overflows).
+sets::ConZonotope priv_finite_backward(sets::ConZonotope S);
 
 /// The solution of Z over one step, outer (time-varying input) or inner (constant input).
 sets::Zonotope priv_backward_solution(const LinearSys &sys, const sets::Zonotope &Z,

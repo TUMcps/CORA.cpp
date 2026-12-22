@@ -30,7 +30,7 @@
 
 // Authors:       Claude Sonnet 5.5
 // Written:       17-December-2026
-// Last update:   ---
+// Last update:   22-December-2026
 // Reviewed:      ---
 
 // CORA authors: Mark Wetzlinger
@@ -241,7 +241,8 @@ ConZonotope aux_ae_step(const AeContext &ctx, AeState &s) {
         aux_swap(top, n) * -1.0 + curvature_sf + aux_swap(s.zw_sf, n) - s.zw_c * 2.0;
     s.e_prev = e_next;
     s.xend = xend_next;
-    return aux_intersection(hull, ctx.N, top + s.zw_sf - zu_before, lower - 1.0);
+    return priv_finite_backward(
+        aux_intersection(hull, ctx.N, top + s.zw_sf - zu_before, lower - 1.0));
 }
 
 
@@ -370,15 +371,16 @@ std::optional<ConZonotope> aux_ea_step(const EaContext &ctx, EaState &s) {
     const Zonotope end_box(ctx.e_adt.matmul(ctx.box_c.reshape(Shape{ctx.box_c.size(0), 1}))
                                .reshape(Shape{ctx.box_c.size(0)}),
                            ctx.box_g.matmul(ctx.e_adt.matrix_transpose()));
-    const ConZonotope start = aux_cut_box(ctx.P1, ctx.A1, start_box, s.c1, s.g1);
-    const ConZonotope end = aux_cut_box(ctx.P2, ctx.A2, end_box, s.c2, s.g2);
+    const ConZonotope start =
+        priv_finite_backward(aux_cut_box(ctx.P1, ctx.A1, start_box, s.c1, s.g1));
+    const ConZonotope end = priv_finite_backward(aux_cut_box(ctx.P2, ctx.A2, end_box, s.c2, s.g2));
     // 2. an empty set stays empty
     const bool empty = start.representsa("emptySet") || end.representsa("emptySet");
     // 3. the hull minus the input solutions so far, mapped back to the start of the interval
     s.e_back = s.e_back.matmul(ctx.e_back);
     std::optional<ConZonotope> result;
     if (!empty) {
-        result = start.convex_hull(end).plus(-s.zu_sum).linear_map(s.e_back);
+        result = priv_finite_backward(start.convex_hull(end).plus(-s.zu_sum).linear_map(s.e_back));
     }
     s.zu_sum = s.zu_sum.plus(ctx.zu.linear_map(s.e_prev));
     s.e_prev = s.e_prev.matmul(ctx.e_adt);

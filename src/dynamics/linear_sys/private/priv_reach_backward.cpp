@@ -31,7 +31,7 @@
 
 // Authors:       Claude Sonnet 5.5
 // Written:       17-December-2026
-// Last update:   ---
+// Last update:   22-December-2026
 // Reviewed:      ---
 
 // CORA authors: Mark Wetzlinger
@@ -56,6 +56,7 @@
 #include <cstdint>
 #include <optional>
 #include <string>
+#include <utility>
 #include <vector>
 
 using namespace cora::sets;
@@ -229,6 +230,27 @@ Zonotope aux_shift(const LinearSys &sys, const std::optional<Zonotope> &Z, doubl
 
 // The set at the end time -------------------------------------------------------------------------
 
+/// Raises: the backward set has NaN or infinite entries.
+[[noreturn]] void aux_explodes() {
+    CORA_FAIL(
+        Error::reach_set_explosion,
+        std::string("a backward set has NaN or infinite entries: e^{-A t} overflows, as for a "
+                    "system that is stable forward in time; lower t_final"));
+}
+
+/// Whether every entry of t is finite.
+bool aux_all_finite(const Tensor &t) { return t.numel() == 0 || t.isfinite().min().item() == 1.0; }
+
+/// The polytope P; raises if a normal is not finite or an offset is NaN (an infinite offset is a
+/// halfspace without a bound).
+Polytope aux_finite_polytope(Polytope P) {
+    const Polytope::Constraints H = P.constraints();
+    if (!aux_all_finite(H.A) || (H.b.numel() > 0 && H.b.isnan().max().item() != 0.0)) {
+        aux_explodes();
+    }
+    return P;
+}
+
 /// The offsets of the target halfspaces changed by the terms.
 Tensor aux_offsets(const Polytope::Constraints &target, const Tensor &e_adt, int64_t steps,
                    const std::vector<Parts::Term> &terms) {
@@ -246,16 +268,21 @@ Set aux_assemble(const LinearSys &sys, const BackwardProblem &problem, double ti
     const Polytope::Constraints target = problem.target_set->constraints();
     const Tensor e_adt = (sys.A() * time_step).expm();
     const int64_t steps = aux_steps(problem, time_step);
-    const Polytope P(target.A, aux_offsets(target, e_adt, steps, parts.terms));
+    const Polytope P =
+        aux_finite_polytope(Polytope(target.A, aux_offsets(target, e_adt, steps, parts.terms)));
     const Tensor back = (sys.A() * -problem.t_final).expm();
+    if (!aux_all_finite(back)) {
+        aux_explodes();
+    }
     if (parts.polytope) {
-        return Set(P.linear_map(back));
+        return Set(aux_finite_polytope(P.linear_map(back)));
     }
     const ConZonotope cz(P);
     if (cz.representsa("emptySet")) {
         return Set(Interval::empty(sys.dim()));
     }
-    return Set(cz.plus(-aux_set_sum(e_adt, steps, *parts.shift)).linear_map(back));
+    return Set(
+        priv_finite_backward(cz.plus(-aux_set_sum(e_adt, steps, *parts.shift)).linear_map(back)));
 }
 
 } // namespace
@@ -300,6 +327,17 @@ Set priv_reach_backward_ea_timepoint(const LinearSys &sys, const BackwardProblem
     parts.shift = aux_shift(sys, U, time_step, taylor_terms, inner);
     // 4. the set at -t_final
     return aux_assemble(sys, problem, time_step, parts);
+}
+
+ConZonotope priv_finite_backward(ConZonotope S) {
+    // 1. the center, the generators and the constraints
+    for (const Tensor &entries : {S.c(), S.generators(), S.A(), S.b()}) {
+        if (!aux_all_finite(entries)) {
+            aux_explodes();
+        }
+    }
+    // 2. the set
+    return S;
 }
 
 Zonotope priv_backward_solution(const LinearSys &sys, const Zonotope &Z, double time_step,

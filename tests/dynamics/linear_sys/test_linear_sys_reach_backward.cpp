@@ -8,7 +8,7 @@
 
 // Authors:       Claude Sonnet 5.5
 // Written:       17-December-2026
-// Last update:   ---
+// Last update:   22-December-2026
 // Reviewed:      ---
 
 // CORA authors: Mark Wetzlinger
@@ -298,6 +298,34 @@ void a_large_disturbance_ends_the_ea_sets(const std::string &b) {
     check(R.time_interval.size() < 6, b + ": the sets of EA stop at the first empty one");
 }
 
+/// Backward in time a stable system grows without bound: where e^{-A t} overflows the sets had NaN
+/// or infinite entries, and the run counted as completed. A shorter horizon keeps its sets.
+void an_overflow_is_refused(const std::string &b) {
+    const LinearSys sys(Tensor({{-10.0}}), Tensor({{1.0}}));
+    BackwardProblem p;
+    p.target_set = Polytope(Tensor({{1.0}, {-1.0}}), Tensor({1.0, 1.0}));
+    const auto explodes = [&](const alg::BackwardOf &a) {
+        p.t_final = 100;
+        const bool raised =
+            test::raises([&] { (void)sys.reach_backward(p, a); }, Error::reach_set_explosion);
+        p.t_final = 1;
+        const ReachSet<Set> R = sys.reach_backward(p, a);
+        return raised && R.time_point.size() + R.time_interval.size() > 0;
+    };
+    // the set at -t_final, and AE over the steps
+    for (const std::string approximation : {"outer", "inner"}) {
+        check(explodes(alg::BackwardAe{.time_step = 0.5, .approximation = approximation}),
+              b + ": AE overflows, " + approximation);
+        check(explodes(alg::BackwardEa{.time_step = 0.5, .approximation = approximation}),
+              b + ": EA overflows, " + approximation);
+    }
+    check(explodes(alg::BackwardAe{.time_step = 0.5, .time = "interval"}),
+          b + ": AE overflows over the steps");
+    // EA over the steps needs smaller ones, else the target is used up at the start
+    check(explodes(alg::BackwardEa{.time_step = 0.05, .time = "interval"}),
+          b + ": EA overflows over the steps");
+}
+
 /// The problems and the options that are refused.
 void checks_and_their_errors(const std::string &b) {
     const LinearSys sys(sys_A(), sys_B());
@@ -361,6 +389,7 @@ int main() {
         a_disturbance_moves_the_sets(b);
         the_time_intervals_cover_the_mapped_target(b);
         a_large_disturbance_ends_the_ea_sets(b);
+        an_overflow_is_refused(b);
         checks_and_their_errors(b);
     });
     return test::finish("linear_sys reach_backward");
