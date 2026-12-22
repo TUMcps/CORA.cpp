@@ -3,8 +3,9 @@
 // The level-set contractor and quadratic evaluation and the Taylor model remainder compute with
 // single intervals of numbers, where an Interval of tensors would cost a tensor per operation.
 // They share this type. The corner products come in the two conventions the callers need: times
-// takes IEEE products (0 * Inf is NaN), times_zero_inf takes a corner 0 * Inf as 0. A hull keeps
-// the first of equal corners and a NaN in the first corner, as std::min and std::max do.
+// takes IEEE products (0 * Inf is NaN), times_zero_inf takes a corner 0 * Inf as 0; a NaN operand
+// of either gives NaN. A hull keeps the first of equal corners and a NaN in the first corner, as
+// std::min and std::max do.
 //
 // Syntax:
 //           ScalarInterval a{lo, hi};
@@ -75,14 +76,31 @@ inline ScalarInterval hull_of_corners(const std::array<double, 4> &v) {
     return {lo, hi};
 }
 
-/// The product with IEEE corner products: 0 * Inf is NaN.
+/// Whether an end of a or b is NaN: the hull of the corners would drop it.
+inline bool has_nan(const ScalarInterval &a, const ScalarInterval &b) {
+    return std::isnan(a.lo) || std::isnan(a.hi) || std::isnan(b.lo) || std::isnan(b.hi);
+}
+
+/// The interval of NaN: what a product of a NaN operand is.
+inline ScalarInterval nan_interval() {
+    constexpr double kNaN = std::numeric_limits<double>::quiet_NaN();
+    return {kNaN, kNaN};
+}
+
+/// The product with IEEE corner products: 0 * Inf is NaN. A NaN operand gives NaN.
 inline ScalarInterval times(const ScalarInterval &a, const ScalarInterval &b) {
+    if (has_nan(a, b)) {
+        return nan_interval();
+    }
     return hull_of_corners({a.lo * b.lo, a.lo * b.hi, a.hi * b.lo, a.hi * b.hi});
 }
 
 /// The product with a corner 0 * Inf taken as 0 (an exact 0 factor), as the matrix product of
 /// intervals does.
 inline ScalarInterval times_zero_inf(const ScalarInterval &a, const ScalarInterval &b) {
+    if (has_nan(a, b)) {
+        return nan_interval();
+    }
     const auto corner = [](double x, double y) { return x == 0.0 || y == 0.0 ? 0.0 : x * y; };
     return hull_of_corners(
         {corner(a.lo, b.lo), corner(a.lo, b.hi), corner(a.hi, b.lo), corner(a.hi, b.hi)});

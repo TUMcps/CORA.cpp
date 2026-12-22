@@ -21,11 +21,13 @@
 
 #include "cora/sets/interval/interval.h"
 #include "cora/sets/zonotope/zonotope.h"
+#include "dynamics/linear_sys/private/priv_krylov_rounding.h"
 
 #include <algorithm>
 #include <cmath>
 #include <cstddef>
 #include <cstdint>
+#include <limits>
 #include <utility>
 #include <vector>
 
@@ -95,9 +97,9 @@ inline double priv_float_norm_upper_bound(const sets::Interval &M) {
     for (std::size_t i = 0; i < rows; ++i) {
         double sum = 0;
         for (std::size_t j = n; j-- > 0;) {
-            sum = std::max(std::abs(lo[i * n + j]), std::abs(hi[i * n + j])) + sum;
+            sum = lean_maximum(std::abs(lo[i * n + j]), std::abs(hi[i * n + j])) + sum;
         }
-        nrm = std::max(nrm, sum);
+        nrm = lean_maximum(nrm, sum);
     }
     return nrm;
 }
@@ -121,10 +123,10 @@ inline sets::Interval priv_float_symmetric(const Tensor &like, double w) {
 /// A row-major (n, n) matrix of doubles.
 using DenseMat = std::vector<double>;
 
-/// a * b, a NaN corner (0 * Inf) taken as 0.
+/// a * b, the NaN of 0 * Inf taken as 0; a NaN operand stays.
 inline double priv_float_mul(double a, double b) {
     const double p = a * b;
-    return std::isnan(p) ? 0.0 : p;
+    return std::isnan(p) && !std::isnan(a) && !std::isnan(b) ? 0.0 : p;
 }
 
 /// L R, each sum over the inner index nested to the right, a(0) + (a(1) + ... + 0).
@@ -168,7 +170,7 @@ inline double priv_float_dense_norm(const DenseMat &M, std::size_t n) {
         for (std::size_t j = n; j-- > 0;) {
             sum = std::abs(M[i * n + j]) + sum;
         }
-        nrm = std::max(nrm, sum);
+        nrm = lean_maximum(nrm, sum);
     }
     return nrm;
 }
@@ -179,8 +181,9 @@ inline std::pair<DenseMat, DenseMat> priv_float_dense_box_scale(double lo, doubl
     DenseMat inf(M.size()), sup(M.size());
     for (std::size_t e = 0; e < M.size(); ++e) {
         const double a = priv_float_mul(lo, M[e]), b = priv_float_mul(hi, M[e]);
-        inf[e] = std::min(a, b);
-        sup[e] = std::max(a, b);
+        // std::min and std::max keep a NaN only in their first argument
+        inf[e] = std::isnan(b) ? b : std::min(a, b);
+        sup[e] = std::isnan(b) ? b : std::max(a, b);
     }
     return {std::move(inf), std::move(sup)};
 }
@@ -199,8 +202,15 @@ priv_float_interval_matmul(const DenseMat &Llo, const DenseMat &Lhi, const Dense
                 const double c = Rlo[k * n + j], d = Rhi[k * n + j];
                 const double p[4] = {priv_float_mul(a, c), priv_float_mul(a, d),
                                      priv_float_mul(b, c), priv_float_mul(b, d)};
-                sum_lo = std::min(std::min(p[0], p[1]), std::min(p[2], p[3])) + sum_lo;
-                sum_hi = std::max(std::max(p[0], p[1]), std::max(p[2], p[3])) + sum_hi;
+                // a NaN entry stays: std::min and std::max would drop it
+                const bool bad =
+                    std::isnan(a) || std::isnan(b) || std::isnan(c) || std::isnan(d);
+                sum_lo = (bad ? std::numeric_limits<double>::quiet_NaN()
+                              : std::min(std::min(p[0], p[1]), std::min(p[2], p[3]))) +
+                         sum_lo;
+                sum_hi = (bad ? std::numeric_limits<double>::quiet_NaN()
+                              : std::max(std::max(p[0], p[1]), std::max(p[2], p[3]))) +
+                         sum_hi;
             }
             lo[i * n + j] = sum_lo;
             hi[i * n + j] = sum_hi;

@@ -23,9 +23,9 @@
 //    [1] S. Sadraddini, R. Tedrake. "Linear encodings for polytope containment problems", CDC
 //        2019.
 
-// Authors:       Claude Sonnet 5.5, Claude Opus 5.5
+// Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Claude Sonnet 5.6
 // Written:       04-November-2026
-// Last update:   21-December-2026
+// Last update:   22-December-2026
 // Reviewed:      ---
 
 // CORA authors: Matthias Althoff, Niklas Kochdumper
@@ -106,7 +106,7 @@ Zonotope aux_solution_zonotope(const Tensor &G, const std::vector<double> &x, in
 Zonotope priv_union_linprog(const Zonotope &iterative,
                             const std::function<Tensor(const Tensor &)> &support) {
     // 1. the enclosure without zero generators
-    const Zonotope enclosure = iterative.compact("zeros", machine_eps(iterative.center().dtype()));
+    const Zonotope enclosure = iterative.compact("zeros", 0.0);
     // 2. its generators of unit length
     const Tensor G = aux_unit_generators(enclosure);
     // 3. the dimension

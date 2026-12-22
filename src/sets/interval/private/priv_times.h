@@ -1,6 +1,6 @@
 // priv_times - the entrywise product of two intervals
 //
-// A NaN corner (0 * Inf) is taken as 0.
+// A NaN operand gives NaN; only the NaN of 0 * Inf is taken as 0.
 //
 // Syntax:
 //           auto [lo, hi] = priv_times(a_inf, a_sup, b_inf, b_sup);
@@ -17,9 +17,9 @@
 //
 // See also: priv_matmul, prod, rdivide
 
-// Authors:       Claude Sonnet 5.5, Claude Opus 5.5
+// Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Claude Sonnet 5.6
 // Written:       03-November-2026
-// Last update:   ---
+// Last update:   22-December-2026
 // Reviewed:      ---
 
 #pragma once
@@ -31,6 +31,10 @@
 #include <utility>
 
 namespace cora::sets {
+
+/// r, and NaN where one of a, b, c or d is NaN (elementwise, broadcast).
+Tensor priv_keep_nan(const Tensor &a, const Tensor &b, const Tensor &c, const Tensor &d,
+                     const Tensor &r);
 
 std::pair<Tensor, Tensor> priv_times(const Tensor &a_inf, const Tensor &a_sup, const Tensor &b_inf,
                                      const Tensor &b_sup);
