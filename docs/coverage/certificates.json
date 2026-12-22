@@ -6237,12 +6237,32 @@
   "linearSys.reachKrylovSound": {
    "handler": "src/CORALean/Examples/Oracle/Ops/LinearSysOps.lean: handleLinearSysOp",
    "lean": [
+    "LinearSys.reachFloat",
     "LinearSys.reachKrylovSoundFloat"
    ],
-   "theorems": [],
-   "status": "unproven",
-   "note": "evaluates `LinearSys.reachKrylovSoundFloat` only (the handler's dispatch also names `reachFloat`, which this op does not run); `reachKrylovSoundFloat_outer` proves it an enclosure at every sound dtype",
-   "missing": "evaluates `LinearSys.reachKrylovSoundFloat` only (the handler's dispatch also names `reachFloat`, which this op does not run); `reachKrylovSoundFloat_outer` proves it an enclosure at every sound dtype",
+   "theorems": [
+    {
+     "name": "CORALean.LinearSys.reachFloatChecked_eq_some",
+     "states": "equals a proven definition"
+    },
+    {
+     "name": "CORALean.LinearSys.reachFloat_outer",
+     "states": "encloses (outer)"
+    },
+    {
+     "name": "CORALean.LinearSys.reachFloat_timePoint_outer",
+     "states": "encloses (outer)"
+    },
+    {
+     "name": "CORALean.LinearSys.reachKrylovSoundFloat_outer",
+     "states": "encloses (outer)"
+    },
+    {
+     "name": "CORALean.LinearSys.timePoint_subset_reachFloat",
+     "states": "encloses (subset)"
+    }
+   ],
+   "status": "proven",
    "tests": [
     "tests/global/oracle/test_lean_linear_sys_krylov_steps.cpp"
    ],
@@ -7881,11 +7901,28 @@
     "NonlinearSys.FloatHessModel.linReachFloat",
     "NonlinearSys.FloatHessModel.linReachLoopFloat"
    ],
-   "theorems": [],
-   "status": "unproven",
-   "note": "the nearest run takes the definitions the guaranteed dtypes take (`requireProvedDynModel` only refuses trees there); the theorem's model hypothesis is discharged for the proved fragment (`dynModelFloat_encloses`: no div, sqrt, log, tan, atan), which is what the certificate covers",
-   "missing": "the nearest run takes the definitions the guaranteed dtypes take (`requireProvedDynModel` only refuses trees there); the theorem's model hypothesis is discharged for the proved fragment (`dynModelFloat_encloses`: no div, sqrt, log, tan, atan), which is what the certificate covers",
+   "theorems": [
+    {
+     "name": "CORALean.NonlinearSys.dynModelFloat_linReachFloat_outer",
+     "states": "encloses (outer)"
+    },
+    {
+     "name": "CORALean.NonlinearSys.dynModelFloat_linReachLoopFloat_outer",
+     "states": "encloses (outer)"
+    },
+    {
+     "name": "CORALean.NonlinearSys.FloatHessModel.Encloses.linReachFloat_outer",
+     "states": "encloses (outer)"
+    },
+    {
+     "name": "CORALean.NonlinearSys.FloatHessModel.Encloses.linReachLoopFloat_outer",
+     "states": "encloses (outer)"
+    }
+   ],
+   "status": "proven",
+   "note": "the theorem has no hypothesis on the dynamics' trees: the run checks on every box the proof reads that each operation is defined and smooth there, and refuses otherwise",
    "tests": [
+    "tests/global/oracle/test_lean_nonlinear_sys_domain.cpp",
     "tests/global/oracle/test_lean_nonlinear_sys_lin_reach.cpp"
    ],
    "rows": [
@@ -7902,10 +7939,18 @@
    "lean": [
     "NonlinearSys.FloatHessModel.linReachAdaptiveFloat"
    ],
-   "theorems": [],
-   "status": "unproven",
-   "note": "the nearest run takes the definitions the guaranteed dtypes take (`requireProvedDynModel` only refuses trees there); the theorem's model hypothesis is discharged for the proved fragment (`dynModelFloat_encloses`: no div, sqrt, log, tan, atan), which is what the certificate covers",
-   "missing": "the nearest run takes the definitions the guaranteed dtypes take (`requireProvedDynModel` only refuses trees there); the theorem's model hypothesis is discharged for the proved fragment (`dynModelFloat_encloses`: no div, sqrt, log, tan, atan), which is what the certificate covers",
+   "theorems": [
+    {
+     "name": "CORALean.NonlinearSys.dynModelFloat_linReachAdaptiveFloat_outer",
+     "states": "encloses (outer)"
+    },
+    {
+     "name": "CORALean.NonlinearSys.FloatHessModel.Encloses.linReachAdaptiveFloat_outer",
+     "states": "encloses (outer)"
+    }
+   ],
+   "status": "proven",
+   "note": "the theorem has no hypothesis on the dynamics' trees: the run checks on every box the proof reads that each operation is defined and smooth there, and refuses otherwise",
    "tests": [
     "tests/global/oracle/test_lean_nonlinear_sys_reach_adaptive.cpp"
    ],
@@ -7919,14 +7964,24 @@
    "lean": [
     "NonlinearSys.FloatHessModel.linReachAdaptivePassFloat"
    ],
-   "theorems": [],
-   "status": "unproven",
-   "note": "the nearest run takes the definitions the guaranteed dtypes take (`requireProvedDynModel` only refuses trees there); the theorem's model hypothesis is discharged for the proved fragment (`dynModelFloat_encloses`: no div, sqrt, log, tan, atan), which is what the certificate covers",
-   "missing": "the nearest run takes the definitions the guaranteed dtypes take (`requireProvedDynModel` only refuses trees there); the theorem's model hypothesis is discharged for the proved fragment (`dynModelFloat_encloses`: no div, sqrt, log, tan, atan), which is what the certificate covers",
+   "theorems": [
+    {
+     "name": "CORALean.NonlinearSys.dynModelFloat_linReachAdaptivePassFloat_outer",
+     "states": "encloses (outer)"
+    },
+    {
+     "name": "CORALean.NonlinearSys.FloatHessModel.Encloses.linReachAdaptivePassFloat_outer",
+     "states": "encloses (outer)"
+    }
+   ],
+   "status": "proven",
+   "note": "the theorem has no hypothesis on the dynamics' trees: the run checks on every box the proof reads that each operation is defined and smooth there, and refuses otherwise",
    "tests": [
-    "tests/global/oracle/test_lean_nonlinear_sys_adaptive_pass.cpp"
+    "tests/global/oracle/test_lean_nonlinear_sys_adaptive_pass.cpp",
+    "tests/global/oracle/test_lean_nonlinear_sys_domain.cpp"
    ],
    "rows": [
+    "contDynamics/contDynamics/linReach",
     "contDynamics/nonlinearSys/linReach_adaptive",
     "contDynamics/nonlinearSys/priv_abstractionError_adaptive"
    ]
@@ -7936,11 +7991,20 @@
    "lean": [
     "NonlinearSys.FloatHessModel.linReachPolyFloat"
    ],
-   "theorems": [],
-   "status": "unproven",
-   "note": "the nearest run takes the definitions the guaranteed dtypes take (`requireProvedDynModel` only refuses trees there); the theorem's model hypothesis is discharged for the proved fragment (`dynModelFloat_encloses`: no div, sqrt, log, tan, atan), which is what the certificate covers",
-   "missing": "the nearest run takes the definitions the guaranteed dtypes take (`requireProvedDynModel` only refuses trees there); the theorem's model hypothesis is discharged for the proved fragment (`dynModelFloat_encloses`: no div, sqrt, log, tan, atan), which is what the certificate covers",
+   "theorems": [
+    {
+     "name": "CORALean.NonlinearSys.dynModelFloat_linReachPolyFloat_outer",
+     "states": "encloses (outer)"
+    },
+    {
+     "name": "CORALean.NonlinearSys.FloatHessModel.Encloses.linReachPolyFloat_outer",
+     "states": "encloses (outer)"
+    }
+   ],
+   "status": "proven",
+   "note": "the theorem has no hypothesis on the dynamics' trees: the run checks on every box the proof reads that each operation is defined and smooth there, and refuses otherwise",
    "tests": [
+    "tests/global/oracle/test_lean_nonlinear_sys_domain.cpp",
     "tests/global/oracle/test_lean_nonlinear_sys_lin_reach_poly.cpp"
    ],
    "rows": [
@@ -8023,11 +8087,28 @@
     "NonlinearSys.FloatHessModel.reachAlgFloat",
     "NonlinearSys.FloatHessModel.reachLoopFloat"
    ],
-   "theorems": [],
-   "status": "unproven",
-   "note": "the nearest run takes the definitions the guaranteed dtypes take (`requireProvedDynModel` only refuses trees there); the theorem's model hypothesis is discharged for the proved fragment (`dynModelFloat_encloses`: no div, sqrt, log, tan, atan), which is what the certificate covers",
-   "missing": "the nearest run takes the definitions the guaranteed dtypes take (`requireProvedDynModel` only refuses trees there); the theorem's model hypothesis is discharged for the proved fragment (`dynModelFloat_encloses`: no div, sqrt, log, tan, atan), which is what the certificate covers",
+   "theorems": [
+    {
+     "name": "CORALean.NonlinearSys.dynModelFloat_reachAlgFloat_outer",
+     "states": "encloses (outer)"
+    },
+    {
+     "name": "CORALean.NonlinearSys.dynModelFloat_reachLoopFloat_outer",
+     "states": "encloses (outer)"
+    },
+    {
+     "name": "CORALean.NonlinearSys.FloatHessModel.Encloses.reachAlgFloat_outer",
+     "states": "encloses (outer)"
+    },
+    {
+     "name": "CORALean.NonlinearSys.FloatHessModel.Encloses.reachLoopFloat_outer",
+     "states": "encloses (outer)"
+    }
+   ],
+   "status": "proven",
+   "note": "the theorem has no hypothesis on the dynamics' trees: the run checks on every box the proof reads that each operation is defined and smooth there, and refuses otherwise",
    "tests": [
+    "tests/global/oracle/test_lean_nonlinear_sys_domain.cpp",
     "tests/global/oracle/test_lean_nonlinear_sys_lin_reach.cpp",
     "tests/global/oracle/test_lean_nonlinear_sys_poly_adaptive.cpp"
    ],
@@ -8038,7 +8119,8 @@
     "contDynamics/nonlinearSys/linearize",
     "contDynamics/nonlinearSys/nonlinearSys",
     "contDynamics/nonlinearSys/post",
-    "contDynamics/nonlinearSys/priv_abstractionError_adaptive"
+    "contDynamics/nonlinearSys/priv_abstractionError_adaptive",
+    "contDynamics/nonlinearSys/reach_adaptive"
    ]
   },
   "nonlinearSys.reachAdaptive": {
@@ -8046,14 +8128,24 @@
    "lean": [
     "NonlinearSys.FloatHessModel.reachAdaptiveFloat"
    ],
-   "theorems": [],
-   "status": "unproven",
-   "note": "the nearest run takes the definitions the guaranteed dtypes take (`requireProvedDynModel` only refuses trees there); the theorem's model hypothesis is discharged for the proved fragment (`dynModelFloat_encloses`: no div, sqrt, log, tan, atan), which is what the certificate covers",
-   "missing": "the nearest run takes the definitions the guaranteed dtypes take (`requireProvedDynModel` only refuses trees there); the theorem's model hypothesis is discharged for the proved fragment (`dynModelFloat_encloses`: no div, sqrt, log, tan, atan), which is what the certificate covers",
+   "theorems": [
+    {
+     "name": "CORALean.NonlinearSys.dynModelFloat_reachAdaptiveFloat_outer",
+     "states": "encloses (outer)"
+    },
+    {
+     "name": "CORALean.NonlinearSys.FloatHessModel.Encloses.reachAdaptiveFloat_outer",
+     "states": "encloses (outer)"
+    }
+   ],
+   "status": "proven",
+   "note": "the theorem has no hypothesis on the dynamics' trees: the run checks on every box the proof reads that each operation is defined and smooth there, and refuses otherwise",
    "tests": [
+    "tests/global/oracle/test_lean_nonlinear_sys_domain.cpp",
     "tests/global/oracle/test_lean_nonlinear_sys_reach_adaptive.cpp"
    ],
    "rows": [
+    "contDynamics/contDynamics/reach",
     "contDynamics/nonlinearSys/linReach_adaptive",
     "contDynamics/nonlinearSys/reach_adaptive"
    ]
@@ -17828,43 +17920,43 @@
    "ops": [
     "linearSys.reachKrylovSound"
    ],
-   "certified": false,
+   "certified": true,
    "rows": {
     "contDynamics/linearSys/priv_exponential_Krylov_projected_linSysInput": {
      "ops": [
       "linearSys.reachKrylovSound"
      ],
-     "certified": false
+     "certified": true
     },
     "contDynamics/linearSys/priv_initReach_Krylov": {
      "ops": [
       "linearSys.reachKrylovSound"
      ],
-     "certified": false
+     "certified": true
     },
     "contDynamics/linearSys/priv_inputSolution_Krylov": {
      "ops": [
       "linearSys.reachKrylovSound"
      ],
-     "certified": false
+     "certified": true
     },
     "contDynamics/linearSys/priv_krylov_R_uTrans": {
      "ops": [
       "linearSys.reachKrylovSound"
      ],
-     "certified": false
+     "certified": true
     },
     "contDynamics/linearSys/priv_reach_krylov": {
      "ops": [
       "linearSys.reachKrylovSound"
      ],
-     "certified": false
+     "certified": true
     },
     "contDynamics/linearSys/priv_subspace_Krylov_jaweckiBound": {
      "ops": [
       "linearSys.reachKrylovSound"
      ],
-     "certified": false
+     "certified": true
     }
    }
   },
@@ -18972,21 +19064,54 @@
     "nonlinearSys.linReachAdaptivePass",
     "nonlinearSys.ordersAdaptive"
    ],
-   "certified": false,
+   "certified": true,
    "rows": {
     "contDynamics/nonlinearSys/linReach_adaptive": {
      "ops": [
       "nonlinearSys.linReachAdaptivePass",
       "nonlinearSys.ordersAdaptive"
      ],
-     "certified": false
+     "certified": true
     },
     "contDynamics/nonlinearSys/priv_abstractionError_adaptive": {
      "ops": [
       "nonlinearSys.linReachAdaptivePass",
       "nonlinearSys.ordersAdaptive"
      ],
-     "certified": false
+     "certified": true
+    }
+   }
+  },
+  "tests/global/oracle/test_lean_nonlinear_sys_domain.cpp": {
+   "ops": [
+    "nonlinearSys.linReach",
+    "nonlinearSys.linReachAdaptivePass",
+    "nonlinearSys.linReachPoly",
+    "nonlinearSys.reach",
+    "nonlinearSys.reachAdaptive"
+   ],
+   "certified": true,
+   "rows": {
+    "contDynamics/contDynamics/linReach": {
+     "ops": [
+      "nonlinearSys.linReach",
+      "nonlinearSys.linReachAdaptivePass",
+      "nonlinearSys.linReachPoly"
+     ],
+     "certified": true
+    },
+    "contDynamics/contDynamics/reach": {
+     "ops": [
+      "nonlinearSys.reach",
+      "nonlinearSys.reachAdaptive"
+     ],
+     "certified": true
+    },
+    "contDynamics/nonlinearSys/reach_adaptive": {
+     "ops": [
+      "nonlinearSys.reach"
+     ],
+     "certified": true
     }
    }
   },
@@ -18995,54 +19120,54 @@
     "nonlinearSys.linReach",
     "nonlinearSys.reach"
    ],
-   "certified": false,
+   "certified": true,
    "rows": {
     "contDynamics/contDynamics/linReach": {
      "ops": [
       "nonlinearSys.linReach"
      ],
-     "certified": false
+     "certified": true
     },
     "contDynamics/contDynamics/priv_abstrerr_lin": {
      "ops": [
       "nonlinearSys.linReach",
       "nonlinearSys.reach"
      ],
-     "certified": false
+     "certified": true
     },
     "contDynamics/contDynamics/reach": {
      "ops": [
       "nonlinearSys.reach"
      ],
-     "certified": false
+     "certified": true
     },
     "contDynamics/nonlinearSys/initReach": {
      "ops": [
       "nonlinearSys.linReach",
       "nonlinearSys.reach"
      ],
-     "certified": false
+     "certified": true
     },
     "contDynamics/nonlinearSys/linearize": {
      "ops": [
       "nonlinearSys.linReach",
       "nonlinearSys.reach"
      ],
-     "certified": false
+     "certified": true
     },
     "contDynamics/nonlinearSys/nonlinearSys": {
      "ops": [
       "nonlinearSys.linReach",
       "nonlinearSys.reach"
      ],
-     "certified": false
+     "certified": true
     },
     "contDynamics/nonlinearSys/post": {
      "ops": [
       "nonlinearSys.linReach",
       "nonlinearSys.reach"
      ],
-     "certified": false
+     "certified": true
     }
    }
   },
@@ -19050,43 +19175,43 @@
    "ops": [
     "nonlinearSys.linReachPoly"
    ],
-   "certified": false,
+   "certified": true,
    "rows": {
     "contDynamics/contDynamics/linReach": {
      "ops": [
       "nonlinearSys.linReachPoly"
      ],
-     "certified": false
+     "certified": true
     },
     "contDynamics/contDynamics/priv_abstrerr_poly": {
      "ops": [
       "nonlinearSys.linReachPoly"
      ],
-     "certified": false
+     "certified": true
     },
     "contDynamics/nonlinearSys/initReach": {
      "ops": [
       "nonlinearSys.linReachPoly"
      ],
-     "certified": false
+     "certified": true
     },
     "contDynamics/nonlinearSys/post": {
      "ops": [
       "nonlinearSys.linReachPoly"
      ],
-     "certified": false
+     "certified": true
     },
     "contSet/polyZonotope/enclose": {
      "ops": [
       "nonlinearSys.linReachPoly"
      ],
-     "certified": false
+     "certified": true
     },
     "contSet/polyZonotope/zonotope": {
      "ops": [
       "nonlinearSys.linReachPoly"
      ],
-     "certified": false
+     "certified": true
     }
    }
   },
@@ -19141,21 +19266,21 @@
     "nonlinearSys.linReachAdaptive",
     "nonlinearSys.reachAdaptive"
    ],
-   "certified": false,
+   "certified": true,
    "rows": {
     "contDynamics/nonlinearSys/linReach_adaptive": {
      "ops": [
       "nonlinearSys.linReachAdaptive",
       "nonlinearSys.reachAdaptive"
      ],
-     "certified": false
+     "certified": true
     },
     "contDynamics/nonlinearSys/reach_adaptive": {
      "ops": [
       "nonlinearSys.linReachAdaptive",
       "nonlinearSys.reachAdaptive"
      ],
-     "certified": false
+     "certified": true
     }
    }
   },

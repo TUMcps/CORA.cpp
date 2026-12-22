@@ -118,11 +118,11 @@
 \addlegendimage{fill=white}
 \addlegendentry{not ported}
 \begin{scope}\clip[rounded corners=1.5pt] ([yshift=-5.5pt]axis cs:0,0) rectangle ([yshift=5.5pt]axis cs:100,0);
-\fill[CORAcolorReachSet] ([yshift=-5.5pt]axis cs:0,0) rectangle ([yshift=5.5pt]axis cs:59.8499,0);
-\fill[CORAcolorReachSet!50!CORAcolorReachSet2] ([yshift=-5.5pt]axis cs:59.8499,0) rectangle ([yshift=5.5pt]axis cs:100,0);
+\fill[CORAcolorReachSet] ([yshift=-5.5pt]axis cs:0,0) rectangle ([yshift=5.5pt]axis cs:63.239,0);
+\fill[CORAcolorReachSet!50!CORAcolorReachSet2] ([yshift=-5.5pt]axis cs:63.239,0) rectangle ([yshift=5.5pt]axis cs:100,0);
 \end{scope}
 \draw[black, line width=0.2pt] [rounded corners=1.5pt] ([yshift=-5.5pt]axis cs:0,0) rectangle ([yshift=5.5pt]axis cs:100,0);
-\node[anchor=west, font=\ttfamily\scriptsize, inner sep=3pt] at (axis cs:100,0) {4068/6797};
+\node[anchor=west, font=\ttfamily\scriptsize, inner sep=3pt] at (axis cs:100,0) {4311/6817};
 \begin{scope}\clip[rounded corners=1.5pt] ([yshift=-5.5pt]axis cs:0,1) rectangle ([yshift=5.5pt]axis cs:100,1);
 \fill[CORAcolorReachSet] ([yshift=-5.5pt]axis cs:0,1) rectangle ([yshift=5.5pt]axis cs:54.8702,1);
 \fill[CORAcolorReachSet!50!CORAcolorReachSet2] ([yshift=-5.5pt]axis cs:54.8702,1) rectangle ([yshift=5.5pt]axis cs:100,1);
@@ -146,7 +146,7 @@
 \end{axis}
 \begin{axis}[at={(arch.south west)}, anchor=south west, height=2.12cm, width=2.12cm, xmax=100, hide axis, clip=false]
 \addplot[draw=none] coordinates {(0,0) (0,3)};
-\node[font=\ttfamily\scriptsize, text=white, inner sep=0pt] at (axis cs:29.925,0) {59.8\%};
+\node[font=\ttfamily\scriptsize, text=white, inner sep=0pt] at (axis cs:31.6195,0) {63.2\%};
 \node[font=\ttfamily\scriptsize, text=white, inner sep=0pt] at (axis cs:27.4351,1) {54.9\%};
 \node[font=\ttfamily\scriptsize, text=white, inner sep=0pt] at (axis cs:26.5767,2) {53.2\%};
 \node[font=\ttfamily\scriptsize, text=white, inner sep=0pt] at (axis cs:16.8689,3) {33.7\%};

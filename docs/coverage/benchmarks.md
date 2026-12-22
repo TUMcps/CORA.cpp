@@ -14,7 +14,7 @@ The rows are CORA's public functions and its private ones (`private/priv_*.m`, r
 algorithms of CORA.cpp without a CORA function are rows of their own (`coracpp-algorithms.md`) and are
 counted in the lines, not in these row numbers.
 
-Over the 85 instances, 2341 of 3376 rows (69.3%) that they execute and that can be bit-exact are bit-exact against CORALean's `nearest` oracle (the rows summed per instance, CORA's private functions included; constructors and accessors are left out, see `docs/coverage/README.md`).
+Over the 85 instances, 2336 of 3361 rows (69.5%) that they execute and that can be bit-exact are bit-exact against CORALean's `nearest` oracle (the rows summed per instance, CORA's private functions included; constructors and accessors are left out, see `docs/coverage/README.md`).
 
 ## Executed source lines, by status
 
@@ -22,19 +22,19 @@ The lines of `src/` and `include/` that the instances of a category execute (a l
 
 | category | instances | counted lines | oracle | property | ported | untested | todo | left out |
 |---|---|---|---|---|---|---|---|---|
-| AFF | 47 | 6797 | 4068 | 2729 | 0 | 0 | 0 | 332 |
+| AFF | 47 | 6817 | 4311 | 2506 | 0 | 0 | 0 | 330 |
 | NLN | 12 | 7166 | 3932 | 3234 | 0 | 0 | 0 | 515 |
 | AINNCS | 26 | 3076 | 1635 | 1439 | 2 | 0 | 0 | 308 |
 | VNN-COMP | 24 | 2472 | 834 | 1324 | 314 | 0 | 0 | 86 |
 
 ### Lines that are not counted, by kind
 
-| category | bindings | display | errors | options | plumbing | settings | tensor-backends | threads | untagged |
-|---|---|---|---|---|---|---|---|---|---|
-| AFF | 0 | 1 | 35 | 104 | 119 | 37 | 1617 | 97 | 0 |
-| NLN | 0 | 0 | 31 | 174 | 156 | 45 | 1720 | 99 | 0 |
-| AINNCS | 0 | 0 | 7 | 22 | 42 | 20 | 985 | 61 | 0 |
-| VNN-COMP | 2822 | 0 | 31 | 254 | 0 | 22 | 1074 | 42 | 0 |
+| category | bindings | display | errors | options | output | plumbing | settings | tensor-backends | threads | untagged |
+|---|---|---|---|---|---|---|---|---|---|---|
+| AFF | 0 | 1 | 37 | 161 | 434 | 110 | 43 | 1423 | 97 | 0 |
+| NLN | 0 | 0 | 31 | 174 | 0 | 156 | 45 | 1720 | 99 | 0 |
+| AINNCS | 0 | 0 | 7 | 22 | 0 | 42 | 20 | 985 | 61 | 0 |
+| VNN-COMP | 2822 | 0 | 31 | 254 | 0 | 0 | 22 | 1074 | 42 | 0 |
 
 The kinds, with their reasons (`coracpp-algorithms.json`, "excluded"):
 
@@ -44,6 +44,7 @@ The kinds, with their reasons (`coracpp-algorithms.json`, "excluded"):
 - **options**: options: the field lists of the option structs, their checks and presets, and the algorithm types that carry them
 - **errors**: errors, warnings and the checks of inputs and data that raise them
 - **display**: numbers, shapes and matrices as text, for the display of sets
+- **output**: JSON, the progress line, the terminal and the verbose output, and the tables of the choices by name: no CORA counterpart, no algorithm
 - **settings**: the switches of the input checks, per process and per thread
 - **plumbing**: class plumbing: accessors and shape queries, forwarding operators, batch masks, the wrapper of a set of unknown class, the declarations of the private helpers
 
@@ -54,7 +55,7 @@ The kinds, with their reasons (`coracpp-algorithms.json`, "excluded"):
 | ACC-safe-distance | 100 | 46 | 38 | 15 | 1 | 0 | 0 | 31 | 10 | 38/59 |
 | Airplane-continuous | 100 | 46 | 38 | 15 | 1 | 0 | 0 | 31 | 10 | 38/59 |
 | Attitude_Control-avoid | 101 | 45 | 36 | 18 | 2 | 0 | 0 | 35 | 11 | 36/55 |
-| BRKDC01 | 45 | 10 | 25 | 9 | 1 | 0 | 0 | 23 | 5 | 10/17 |
+| BRKDC01 | 45 | 11 | 24 | 9 | 1 | 0 | 0 | 23 | 5 | 11/17 |
 | BRKNC01 | 100 | 41 | 39 | 19 | 1 | 0 | 0 | 28 | 12 | 39/60 |
 | BRKNP01 | 79 | 35 | 27 | 16 | 1 | 0 | 0 | 26 | 11 | 33/42 |
 | CBC01 | 34 | 9 | 18 | 7 | 0 | 0 | 0 | 20 | 6 | 7/8 |
@@ -81,7 +82,7 @@ The kinds, with their reasons (`coracpp-algorithms.json`, "excluded"):
 | GRBX02 | 102 | 41 | 41 | 19 | 1 | 0 | 0 | 28 | 12 | 39/62 |
 | HEAT01 | 34 | 9 | 18 | 7 | 0 | 0 | 0 | 20 | 6 | 7/8 |
 | HEAT02 | 34 | 9 | 18 | 7 | 0 | 0 | 0 | 20 | 6 | 7/8 |
-| HEAT03 | 58 | 18 | 31 | 8 | 1 | 0 | 0 | 22 | 5 | 18/31 |
+| HEAT03 | 41 | 10 | 23 | 7 | 1 | 0 | 0 | 21 | 4 | 10/16 |
 | HEAT04 | not measured: failed or over 3600 s | | | | | | | | | |
 | ISSC01_ISS02 | 34 | 9 | 18 | 7 | 0 | 0 | 0 | 20 | 6 | 7/8 |
 | ISSC01_ISU02 | 34 | 9 | 18 | 7 | 0 | 0 | 0 | 20 | 6 | 7/8 |
@@ -96,8 +97,8 @@ The kinds, with their reasons (`coracpp-algorithms.json`, "excluded"):
 | NAV-standard | 110 | 51 | 39 | 18 | 2 | 0 | 0 | 35 | 11 | 42/64 |
 | PLAA01_BND42 | 68 | 29 | 27 | 11 | 1 | 0 | 0 | 25 | 6 | 28/37 |
 | PLAA01_BND50 | 68 | 29 | 27 | 11 | 1 | 0 | 0 | 25 | 6 | 28/37 |
-| PLAD01_BND30 | 55 | 18 | 27 | 9 | 1 | 0 | 0 | 23 | 5 | 18/27 |
-| PLAD01_BND42 | 55 | 18 | 27 | 9 | 1 | 0 | 0 | 23 | 5 | 18/27 |
+| PLAD01_BND30 | 55 | 19 | 26 | 9 | 1 | 0 | 0 | 23 | 5 | 19/27 |
+| PLAD01_BND42 | 55 | 19 | 26 | 9 | 1 | 0 | 0 | 23 | 5 | 19/27 |
 | PLAN01 | 85 | 43 | 30 | 11 | 1 | 0 | 0 | 25 | 6 | 42/54 |
 | QUAD-reach | 110 | 55 | 39 | 15 | 1 | 0 | 0 | 31 | 10 | 47/69 |
 | RAND01 | 44 | 17 | 19 | 8 | 0 | 0 | 0 | 20 | 7 | 15/17 |
@@ -163,8 +164,8 @@ The to-do list for CORALean batches: `CORALean` is what CORALean has for the row
 | `contSet/contSet/vertices_` | property | out-of-scope | 80 | ACC-safe-distance, Airplane-continuous, Attitude_Control-avoid, BRKDC01, BRKNC01, BRKNP01, CBC01, CBC02, CBC03, CBF01, CBF02, CBF03, CVDP23, CartPole-reach, CartPole-reach-report, DTN01, DTN02, DTN03, DTN04, DTN05, DTN06, Docking-constraint, Double_Pendulum-less-robust, Double_Pendulum-less-robust-script, Double_Pendulum-more-robust, GRBX01, GRBX02, HEAT01, HEAT02, HEAT03, ISSC01_ISS02, ISSC01_ISU02, ISSF01_ISS01, ISSF01_ISU01, LALO20_W001, LALO20_W005, LALO20_W01, LOVO25, LOVO25-script, NAV-robust, NAV-standard, PLAA01_BND42, PLAA01_BND50, PLAD01_BND30, PLAD01_BND42, PLAN01, QUAD-reach, RAND01, RAND02, RND01, RND02, RND03, RND04, RND05, ROBE25_1, ROBE25_2, ROBE25_3, SPRE22, SRA01, SRA02, SRA03, SRA04, SRA05, SRA06, SRA07, SRA08, SRNA01, SRU01, SRU02, Single_Pendulum-reach, TORA-reach-sigmoid, TORA-reach-tanh, TORA-remain, TRAF22, TSPS25, Unicycle-reach, Unicycle-reach-disturbance, VCAS-middle-19.5, VCAS-middle-22.5, VCAS-worst-19.5 |
 | `contSet/contSet/zonoBundle` | property | out-of-scope | 80 | ACC-safe-distance, Airplane-continuous, Attitude_Control-avoid, BRKDC01, BRKNC01, BRKNP01, CBC01, CBC02, CBC03, CBF01, CBF02, CBF03, CVDP23, CartPole-reach, CartPole-reach-report, DTN01, DTN02, DTN03, DTN04, DTN05, DTN06, Docking-constraint, Double_Pendulum-less-robust, Double_Pendulum-less-robust-script, Double_Pendulum-more-robust, GRBX01, GRBX02, HEAT01, HEAT02, HEAT03, ISSC01_ISS02, ISSC01_ISU02, ISSF01_ISS01, ISSF01_ISU01, LALO20_W001, LALO20_W005, LALO20_W01, LOVO25, LOVO25-script, NAV-robust, NAV-standard, PLAA01_BND42, PLAA01_BND50, PLAD01_BND30, PLAD01_BND42, PLAN01, QUAD-reach, RAND01, RAND02, RND01, RND02, RND03, RND04, RND05, ROBE25_1, ROBE25_2, ROBE25_3, SPRE22, SRA01, SRA02, SRA03, SRA04, SRA05, SRA06, SRA07, SRA08, SRNA01, SRU01, SRU02, Single_Pendulum-reach, TORA-reach-sigmoid, TORA-reach-tanh, TORA-remain, TRAF22, TSPS25, Unicycle-reach, Unicycle-reach-disturbance, VCAS-middle-19.5, VCAS-middle-22.5, VCAS-worst-19.5 |
 | `contSet/contSet/zonotope` | property | out-of-scope | 80 | ACC-safe-distance, Airplane-continuous, Attitude_Control-avoid, BRKDC01, BRKNC01, BRKNP01, CBC01, CBC02, CBC03, CBF01, CBF02, CBF03, CVDP23, CartPole-reach, CartPole-reach-report, DTN01, DTN02, DTN03, DTN04, DTN05, DTN06, Docking-constraint, Double_Pendulum-less-robust, Double_Pendulum-less-robust-script, Double_Pendulum-more-robust, GRBX01, GRBX02, HEAT01, HEAT02, HEAT03, ISSC01_ISS02, ISSC01_ISU02, ISSF01_ISS01, ISSF01_ISU01, LALO20_W001, LALO20_W005, LALO20_W01, LOVO25, LOVO25-script, NAV-robust, NAV-standard, PLAA01_BND42, PLAA01_BND50, PLAD01_BND30, PLAD01_BND42, PLAN01, QUAD-reach, RAND01, RAND02, RND01, RND02, RND03, RND04, RND05, ROBE25_1, ROBE25_2, ROBE25_3, SPRE22, SRA01, SRA02, SRA03, SRA04, SRA05, SRA06, SRA07, SRA08, SRNA01, SRU01, SRU02, Single_Pendulum-reach, TORA-reach-sigmoid, TORA-reach-tanh, TORA-remain, TRAF22, TSPS25, Unicycle-reach, Unicycle-reach-disturbance, VCAS-middle-19.5, VCAS-middle-22.5, VCAS-worst-19.5 |
-| `others/intervalMatrix/interval` | property | out-of-scope | 58 | ACC-safe-distance, Airplane-continuous, Attitude_Control-avoid, BRKDC01, BRKNC01, BRKNP01, CVDP23, CartPole-reach, CartPole-reach-report, DTN01, DTN02, DTN03, DTN04, DTN05, DTN06, Docking-constraint, Double_Pendulum-less-robust, Double_Pendulum-less-robust-script, Double_Pendulum-more-robust, GRBX01, GRBX02, HEAT03, LALO20_W001, LALO20_W005, LALO20_W01, LOVO25, LOVO25-script, NAV-robust, NAV-standard, PLAA01_BND42, PLAA01_BND50, PLAD01_BND30, PLAD01_BND42, PLAN01, QUAD-reach, ROBE25_1, ROBE25_2, ROBE25_3, SPRE22, SRA01, SRA02, SRA03, SRA04, SRA05, SRA06, SRA07, SRA08, SRNA01, SRU01, SRU02, Single_Pendulum-reach, TORA-reach-sigmoid, TORA-reach-tanh, TORA-remain, TRAF22, TSPS25, Unicycle-reach, Unicycle-reach-disturbance |
-| `contSet/zonotope/priv_reduceGirard` | property | - | 50 | ACC-safe-distance, Airplane-continuous, Attitude_Control-avoid, BRKNC01, CVDP23, CartPole-reach, CartPole-reach-report, DTN01, DTN02, DTN03, DTN04, DTN05, DTN06, Docking-constraint, Double_Pendulum-less-robust, Double_Pendulum-less-robust-script, Double_Pendulum-more-robust, GRBX01, GRBX02, HEAT03, LOVO25, LOVO25-script, NAV-robust, NAV-standard, PLAA01_BND42, PLAA01_BND50, PLAD01_BND30, PLAD01_BND42, PLAN01, QUAD-reach, SPRE22, SRA01, SRA02, SRA03, SRA04, SRA05, SRA06, SRA07, SRA08, SRNA01, SRU01, SRU02, Single_Pendulum-reach, TORA-reach-sigmoid, TORA-reach-tanh, TORA-remain, TRAF22, TSPS25, Unicycle-reach, Unicycle-reach-disturbance |
+| `others/intervalMatrix/interval` | property | out-of-scope | 57 | ACC-safe-distance, Airplane-continuous, Attitude_Control-avoid, BRKDC01, BRKNC01, BRKNP01, CVDP23, CartPole-reach, CartPole-reach-report, DTN01, DTN02, DTN03, DTN04, DTN05, DTN06, Docking-constraint, Double_Pendulum-less-robust, Double_Pendulum-less-robust-script, Double_Pendulum-more-robust, GRBX01, GRBX02, LALO20_W001, LALO20_W005, LALO20_W01, LOVO25, LOVO25-script, NAV-robust, NAV-standard, PLAA01_BND42, PLAA01_BND50, PLAD01_BND30, PLAD01_BND42, PLAN01, QUAD-reach, ROBE25_1, ROBE25_2, ROBE25_3, SPRE22, SRA01, SRA02, SRA03, SRA04, SRA05, SRA06, SRA07, SRA08, SRNA01, SRU01, SRU02, Single_Pendulum-reach, TORA-reach-sigmoid, TORA-reach-tanh, TORA-remain, TRAF22, TSPS25, Unicycle-reach, Unicycle-reach-disturbance |
+| `contSet/zonotope/priv_reduceGirard` | property | - | 49 | ACC-safe-distance, Airplane-continuous, Attitude_Control-avoid, BRKNC01, CVDP23, CartPole-reach, CartPole-reach-report, DTN01, DTN02, DTN03, DTN04, DTN05, DTN06, Docking-constraint, Double_Pendulum-less-robust, Double_Pendulum-less-robust-script, Double_Pendulum-more-robust, GRBX01, GRBX02, LOVO25, LOVO25-script, NAV-robust, NAV-standard, PLAA01_BND42, PLAA01_BND50, PLAD01_BND30, PLAD01_BND42, PLAN01, QUAD-reach, SPRE22, SRA01, SRA02, SRA03, SRA04, SRA05, SRA06, SRA07, SRA08, SRNA01, SRU01, SRU02, Single_Pendulum-reach, TORA-reach-sigmoid, TORA-reach-tanh, TORA-remain, TRAF22, TSPS25, Unicycle-reach, Unicycle-reach-disturbance |
 | `contSet/polytope/priv_feasiblePoint` | property | - | 39 | ACC-safe-distance, Airplane-continuous, BRKNC01, BRKNP01, CVDP23, CartPole-reach, CartPole-reach-report, DTN01, DTN02, DTN03, DTN04, DTN05, DTN06, Double_Pendulum-less-robust, Double_Pendulum-less-robust-script, Double_Pendulum-more-robust, GRBX01, GRBX02, NAV-robust, NAV-standard, QUAD-reach, SPRE22, SRA01, SRA02, SRA03, SRA04, SRA05, SRA06, SRA07, SRA08, SRNA01, SRU01, SRU02, Single_Pendulum-reach, TORA-reach-sigmoid, TORA-reach-tanh, TORA-remain, Unicycle-reach, Unicycle-reach-disturbance |
 | `contSet/contSet/supportFunc` | property | float | 38 | ACC-safe-distance, Airplane-continuous, BRKNC01, CVDP23, CartPole-reach, CartPole-reach-report, DTN01, DTN02, DTN03, DTN04, DTN05, DTN06, Double_Pendulum-less-robust, Double_Pendulum-less-robust-script, Double_Pendulum-more-robust, GRBX01, GRBX02, NAV-robust, NAV-standard, QUAD-reach, SPRE22, SRA01, SRA02, SRA03, SRA04, SRA05, SRA06, SRA07, SRA08, SRNA01, SRU01, SRU02, Single_Pendulum-reach, TORA-reach-sigmoid, TORA-reach-tanh, TORA-remain, Unicycle-reach, Unicycle-reach-disturbance |
 | `contSet/contSet/supportFunc_` | property | float | 38 | ACC-safe-distance, Airplane-continuous, BRKNC01, CVDP23, CartPole-reach, CartPole-reach-report, DTN01, DTN02, DTN03, DTN04, DTN05, DTN06, Double_Pendulum-less-robust, Double_Pendulum-less-robust-script, Double_Pendulum-more-robust, GRBX01, GRBX02, NAV-robust, NAV-standard, QUAD-reach, SPRE22, SRA01, SRA02, SRA03, SRA04, SRA05, SRA06, SRA07, SRA08, SRNA01, SRU01, SRU02, Single_Pendulum-reach, TORA-reach-sigmoid, TORA-reach-tanh, TORA-remain, Unicycle-reach, Unicycle-reach-disturbance |
@@ -210,7 +211,6 @@ The to-do list for CORALean batches: `CORALean` is what CORALean has for the row
 | `contDynamics/linearSys/priv_reach_adaptive` | property | - | 4 | RAND01, RAND02, RND01, RND03 |
 | `contDynamics/linearSys/priv_reach_decomp` | property | - | 4 | BRKDC01, HEAT03, PLAD01_BND30, PLAD01_BND42 |
 | `contDynamics/linearSys/priv_reach_fromStart` | property | - | 4 | BRKDC01, HEAT03, PLAD01_BND30, PLAD01_BND42 |
-| `contDynamics/linearSys/priv_reach_krylov` | property | - | 4 | BRKDC01, HEAT03, PLAD01_BND30, PLAD01_BND42 |
 | `contDynamics/linearSys/reach` | property | float | 4 | BRKDC01, HEAT03, PLAD01_BND30, PLAD01_BND42 |
 | `nn/neuralNetwork/calcSensitivity` | property | float | 4 | CartPole-reach-report, Double_Pendulum-less-robust, NAV-standard, QUAD-reach |
 | `contSet/zonotope/priv_reducePCA` | property | - | 3 | CVDP23, LOVO25, LOVO25-script |
@@ -258,11 +258,6 @@ The to-do list for CORALean batches: `CORALean` is what CORALean has for the row
 | `specification/syntaxTree/uplus` | property | float | 2 | LOVO25, LOVO25-script |
 | `contDynamics/contDynamics/priv_precompStatError` | property | - | 1 | CVDP23 |
 | `contDynamics/linearSys/initReach_adaptive` | property | float | 1 | LALO20_W01 |
-| `contDynamics/linearSys/priv_exponential_Krylov_projected_linSysInput` | property | - | 1 | HEAT03 |
-| `contDynamics/linearSys/priv_initReach_Krylov` | property | - | 1 | HEAT03 |
-| `contDynamics/linearSys/priv_inputSolution_Krylov` | property | - | 1 | HEAT03 |
-| `contDynamics/linearSys/priv_krylov_R_uTrans` | property | - | 1 | HEAT03 |
-| `contDynamics/linearSys/priv_subspace_Krylov_jaweckiBound` | property | - | 1 | HEAT03 |
 | `contDynamics/nonlinDASys/consistentInitialState` | property | float | 1 | TSPS25 |
 | `contDynamics/nonlinDASys/linReach` | property | proved | 1 | TSPS25 |
 | `contDynamics/nonlinDASys/priv_linError_mixed_noInt` | property | - | 1 | TSPS25 |
@@ -283,19 +278,23 @@ The to-do list for CORALean batches: `CORALean` is what CORALean has for the row
 - `include/cora/dynamics/dynamics/algorithms/algorithm.h`: 5 instances
 - `include/cora/dynamics/dynamics/algorithms/steps.h`: 5 instances
 - `include/cora/dynamics/hybrid_automaton/region.h`: 25 instances
+- `include/cora/global/json.h`: 1 instance
 - `include/cora/global/options.h`: 5 instances
+- `include/cora/global/progress.h`: 1 instance
+- `include/cora/global/registry.h`: 1 instance
 - `include/cora/global/tensor/tolerance.h`: 53 instances
 - `include/cora/sets/dimension_set.h`: 2 instances
 - `include/cora/sets/empty_mask.h`: 80 instances
 - `include/cora/sets/mask.h`: 16 instances
-- `include/cora/sets/set.h`: 77 instances
+- `include/cora/sets/set.h`: 76 instances
+- `src/dynamics/dynamics/algorithms/common_options.cpp`: 1 instance
 - `src/dynamics/hybrid_automaton/location/b.cpp`: 7 instances
 - `src/dynamics/hybrid_automaton/location/basic.cpp`: 11 instances
 - `src/dynamics/hybrid_automaton/location/private/priv.h`: 24 instances
 - `src/dynamics/hybrid_automaton/location/private/priv_box_cut.cpp`: 9 instances
 - `src/dynamics/hybrid_automaton/location/private/priv_defect.cpp`: 22 instances
 - `src/dynamics/hybrid_automaton/location/private/priv_sets.cpp`: 25 instances
-- `src/dynamics/linear_sys/basic.cpp`: 49 instances
+- `src/dynamics/linear_sys/basic.cpp`: 48 instances
 - `src/dynamics/linear_sys/mat_exp/private/priv_expm_series.cpp`: 1 instance
 - `src/dynamics/linear_sys/private/priv_block.cpp`: 6 instances
 - `src/dynamics/linear_sys/private/priv_float_scalars.h`: 77 instances
@@ -308,7 +307,7 @@ The to-do list for CORALean batches: `CORALean` is what CORALean has for the row
 - `src/dynamics/linear_sys/private/priv_verify_energy.h`: 10 instances
 - `src/dynamics/linear_sys/private/priv_verify_exp_ball.cpp`: 20 instances
 - `src/dynamics/linear_sys/private/priv_verify_exp_ball.h`: 20 instances
-- `src/dynamics/linear_sys/private/priv_verify_krylov.cpp`: 3 instances
+- `src/dynamics/linear_sys/private/priv_verify_krylov.cpp`: 4 instances
 - `src/dynamics/linear_sys/private/priv_verify_ra_krylov.cpp`: 3 instances
 - `src/dynamics/linear_sys/validate.cpp`: 4 instances
 - `src/dynamics/nonlin_das_sys/constraints_columns.cpp`: 1 instance
@@ -363,38 +362,44 @@ The to-do list for CORALean batches: `CORALean` is what CORALean has for the row
 - `src/global/expr/rdivide.cpp`: 11 instances
 - `src/global/expr/times.cpp`: 30 instances
 - `src/global/expr/variable_columns.cpp`: 30 instances
+- `src/global/json/basic.cpp`: 1 instance
+- `src/global/json/json.cpp`: 1 instance
+- `src/global/json/operators.cpp`: 1 instance
+- `src/global/json/parse.cpp`: 1 instance
 - `src/global/lazy_rank.h`: 6 instances
 - `src/global/linprog_certify.cpp`: 34 instances
+- `src/global/operators.cpp`: 1 instance
 - `src/global/options_check.cpp`: 5 instances
+- `src/global/progress.cpp`: 1 instance
+- `src/global/registry.cpp`: 1 instance
 - `src/global/rng/private/priv_mix.cpp`: 26 instances
 - `src/global/rng/uniform.cpp`: 26 instances
 - `src/global/scalar_interval.h`: 2 instances
 - `src/global/settings.cpp`: 85 instances
-- `src/global/sparse_matrix/augment_column.cpp`: 1 instance
 - `src/global/sparse_matrix/matvec_down.cpp`: 4 instances
 - `src/global/sparse_matrix/quad_bound_up.cpp`: 4 instances
 - `src/global/sparse_matrix/sparse_matrix.cpp`: 5 instances
 - `src/global/sparse_matrix/transpose.cpp`: 4 instances
-- `src/global/tensor/all.cpp`: 48 instances
+- `src/global/tensor/all.cpp`: 47 instances
 - `src/global/tensor/any.cpp`: 22 instances
 - `src/global/tensor/backend.cpp`: 85 instances
 - `src/global/tensor/basic.cpp`: 85 instances
-- `src/global/tensor/binary.cpp`: 72 instances
+- `src/global/tensor/binary.cpp`: 71 instances
 - `src/global/tensor/derived_matrix_norm.cpp`: 1 instance
 - `src/global/tensor/derived_vector_norm.cpp`: 16 instances
 - `src/global/tensor/detail_axis_of.cpp`: 85 instances
 - `src/global/tensor/detail_check_pair.cpp`: 85 instances
 - `src/global/tensor/diag.cpp`: 62 instances
 - `src/global/tensor/diagonal.cpp`: 12 instances
-- `src/global/tensor/eye_like.cpp`: 46 instances
+- `src/global/tensor/eye_like.cpp`: 45 instances
 - `src/global/tensor/fused.cpp`: 65 instances
 - `src/global/tensor/item.cpp`: 74 instances
 - `src/global/tensor/matmul.cpp`: 83 instances
 - `src/global/tensor/matrix_rank.cpp`: 1 instance
 - `src/global/tensor/matrix_transpose.cpp`: 84 instances
-- `src/global/tensor/nonzero.cpp`: 53 instances
+- `src/global/tensor/nonzero.cpp`: 52 instances
 - `src/global/tensor/operators.cpp`: 7 instances
-- `src/global/tensor/ops.cpp`: 59 instances
+- `src/global/tensor/ops.cpp`: 58 instances
 - `src/global/tensor/pinv.cpp`: 1 instance
 - `src/global/tensor/private/priv_backend_registry.cpp`: 5 instances
 - `src/global/tensor/private/priv_batch_with.cpp`: 12 instances
@@ -404,7 +409,7 @@ The to-do list for CORALean batches: `CORALean` is what CORALean has for the row
 - `src/global/tensor/private/priv_require_matrix.cpp`: 84 instances
 - `src/global/tensor/private/priv_text.cpp`: 7 instances
 - `src/global/tensor/reduce.cpp`: 78 instances
-- `src/global/tensor/scalar_op.cpp`: 64 instances
+- `src/global/tensor/scalar_op.cpp`: 63 instances
 - `src/global/tensor/sigmoid.cpp`: 3 instances
 - `src/global/tensor/slice.cpp`: 60 instances
 - `src/global/tensor/solve.cpp`: 1 instance
@@ -417,7 +422,9 @@ The to-do list for CORALean batches: `CORALean` is what CORALean has for the row
 - `src/global/tensor/tolerance.cpp`: 56 instances
 - `src/global/tensor/unary.cpp`: 51 instances
 - `src/global/tensor/vector_norm.cpp`: 16 instances
+- `src/global/terminal.cpp`: 1 instance
 - `src/global/threads.cpp`: 42 instances
+- `src/global/verbose.cpp`: 1 instance
 - `src/global/within_tol.cpp`: 21 instances
 - `src/sets/con_zonotope/cut.cpp`: 10 instances
 - `src/sets/con_zonotope/factor_polytope_of.cpp`: 16 instances
@@ -429,11 +436,11 @@ The to-do list for CORALean batches: `CORALean` is what CORALean has for the row
 - `src/sets/con_zonotope/private/priv_check_polytope.cpp`: 2 instances
 - `src/sets/con_zonotope/private/priv_finite.cpp`: 2 instances
 - `src/sets/con_zonotope/private/priv_linear_programs.cpp`: 10 instances
-- `src/sets/cont_set/empty_mask.cpp`: 25 instances
+- `src/sets/cont_set/empty_mask.cpp`: 24 instances
 - `src/sets/cont_set/private/priv_matrix_set.cpp`: 1 instance
 - `src/sets/cont_set/private/priv_rand_point.cpp`: 18 instances
 - `src/sets/interval/basic.cpp`: 33 instances
-- `src/sets/interval/operators.cpp`: 33 instances
+- `src/sets/interval/operators.cpp`: 32 instances
 - `src/sets/interval/private/priv_empty.cpp`: 3 instances
 - `src/sets/interval/private/priv_present.cpp`: 16 instances
 - `src/sets/level_set/fun_han.cpp`: 2 instances
@@ -511,7 +518,7 @@ No CORA function of their own (`coracpp-algorithms.json`, [coracpp-algorithms.md
 - `coracpp/linearSys/krylov_windows` (oracle): 4 instances
 - `coracpp/linearSys/verify_energy` (oracle): 12 instances
 - `coracpp/linearSys/verify_exp_ball` (oracle): 20 instances
-- `coracpp/linearSys/verify_krylov` (oracle): 3 instances
+- `coracpp/linearSys/verify_krylov` (oracle): 4 instances
 - `coracpp/linearSys/verify_ra_krylov` (oracle): 3 instances
 - `coracpp/location/box_cut` (oracle): 9 instances
 - `coracpp/location/defect` (oracle): 22 instances
@@ -548,9 +555,9 @@ No CORA function of their own (`coracpp-algorithms.json`, [coracpp-algorithms.md
 
 </details>
 
-<details><summary>BRKDC01: 10/17</summary>
+<details><summary>BRKDC01: 11/17</summary>
 
-`contDynamics/contDynamics/contDynamics` (untested), `contDynamics/linearSys/linearSys` (ported), `contDynamics/linearSys/priv_reach_decomp` (property), `contDynamics/linearSys/priv_reach_fromStart` (property), `contDynamics/linearSys/priv_reach_krylov` (property), `contDynamics/linearSys/priv_reach_standard` (property), `contDynamics/linearSys/priv_reach_wrappingfree` (property), `contDynamics/linearSys/reach` (property), `contSet/contSet/Inf` (property), `contSet/contSet/capsule` (property), `contSet/contSet/conPolyZono` (property), `contSet/contSet/conZonotope` (property), `contSet/contSet/contSet` (ported), `contSet/contSet/cubMap` (property), `contSet/contSet/dim` (ported), `contSet/contSet/ellipsoid` (property), `contSet/contSet/empty` (property), `contSet/contSet/enclosePoints` (property), `contSet/contSet/origin` (property), `contSet/contSet/polyZonotope` (property), `contSet/contSet/polygon` (property), `contSet/contSet/polytope` (property), `contSet/contSet/project` (ported), `contSet/contSet/quadMap` (property), `contSet/contSet/randPoint_` (property), `contSet/contSet/vertices_` (property), `contSet/contSet/zonoBundle` (property), `contSet/contSet/zonotope` (property), `contSet/interval/interval` (ported), `contSet/zonotope/dim` (ported), `contSet/zonotope/generators` (ported), `contSet/zonotope/zonotope` (ported), `others/intervalMatrix/interval` (property), `others/matZonotope/matZonotope` (property), `others/matZonotope/numgens` (ported)
+`contDynamics/contDynamics/contDynamics` (untested), `contDynamics/linearSys/linearSys` (ported), `contDynamics/linearSys/priv_reach_decomp` (property), `contDynamics/linearSys/priv_reach_fromStart` (property), `contDynamics/linearSys/priv_reach_standard` (property), `contDynamics/linearSys/priv_reach_wrappingfree` (property), `contDynamics/linearSys/reach` (property), `contSet/contSet/Inf` (property), `contSet/contSet/capsule` (property), `contSet/contSet/conPolyZono` (property), `contSet/contSet/conZonotope` (property), `contSet/contSet/contSet` (ported), `contSet/contSet/cubMap` (property), `contSet/contSet/dim` (ported), `contSet/contSet/ellipsoid` (property), `contSet/contSet/empty` (property), `contSet/contSet/enclosePoints` (property), `contSet/contSet/origin` (property), `contSet/contSet/polyZonotope` (property), `contSet/contSet/polygon` (property), `contSet/contSet/polytope` (property), `contSet/contSet/project` (ported), `contSet/contSet/quadMap` (property), `contSet/contSet/randPoint_` (property), `contSet/contSet/vertices_` (property), `contSet/contSet/zonoBundle` (property), `contSet/contSet/zonotope` (property), `contSet/interval/interval` (ported), `contSet/zonotope/dim` (ported), `contSet/zonotope/generators` (ported), `contSet/zonotope/zonotope` (ported), `others/intervalMatrix/interval` (property), `others/matZonotope/matZonotope` (property), `others/matZonotope/numgens` (ported)
 
 </details>
 
@@ -704,9 +711,9 @@ No CORA function of their own (`coracpp-algorithms.json`, [coracpp-algorithms.md
 
 </details>
 
-<details><summary>HEAT03: 18/31</summary>
+<details><summary>HEAT03: 10/16</summary>
 
-`contDynamics/contDynamics/contDynamics` (untested), `contDynamics/linearSys/linearSys` (ported), `contDynamics/linearSys/priv_exponential_Krylov_projected_linSysInput` (property), `contDynamics/linearSys/priv_initReach_Krylov` (property), `contDynamics/linearSys/priv_inputSolution_Krylov` (property), `contDynamics/linearSys/priv_krylov_R_uTrans` (property), `contDynamics/linearSys/priv_reach_decomp` (property), `contDynamics/linearSys/priv_reach_fromStart` (property), `contDynamics/linearSys/priv_reach_krylov` (property), `contDynamics/linearSys/priv_reach_standard` (property), `contDynamics/linearSys/priv_reach_wrappingfree` (property), `contDynamics/linearSys/priv_subspace_Krylov_jaweckiBound` (property), `contDynamics/linearSys/reach` (property), `contSet/contSet/Inf` (property), `contSet/contSet/capsule` (property), `contSet/contSet/conPolyZono` (property), `contSet/contSet/conZonotope` (property), `contSet/contSet/contSet` (ported), `contSet/contSet/cubMap` (property), `contSet/contSet/dim` (ported), `contSet/contSet/ellipsoid` (property), `contSet/contSet/empty` (property), `contSet/contSet/enclosePoints` (property), `contSet/contSet/origin` (property), `contSet/contSet/polyZonotope` (property), `contSet/contSet/polygon` (property), `contSet/contSet/polytope` (property), `contSet/contSet/quadMap` (property), `contSet/contSet/randPoint_` (property), `contSet/contSet/vertices_` (property), `contSet/contSet/zonoBundle` (property), `contSet/contSet/zonotope` (property), `contSet/interval/interval` (ported), `contSet/zonotope/dim` (ported), `contSet/zonotope/generators` (ported), `contSet/zonotope/priv_reduceGirard` (property), `contSet/zonotope/zonotope` (ported), `others/intervalMatrix/interval` (property), `others/matZonotope/matZonotope` (property), `others/matZonotope/numgens` (ported)
+`contDynamics/contDynamics/contDynamics` (untested), `contDynamics/linearSys/linearSys` (ported), `contDynamics/linearSys/priv_reach_decomp` (property), `contDynamics/linearSys/priv_reach_fromStart` (property), `contDynamics/linearSys/priv_reach_standard` (property), `contDynamics/linearSys/priv_reach_wrappingfree` (property), `contDynamics/linearSys/reach` (property), `contSet/contSet/Inf` (property), `contSet/contSet/capsule` (property), `contSet/contSet/conPolyZono` (property), `contSet/contSet/conZonotope` (property), `contSet/contSet/contSet` (ported), `contSet/contSet/cubMap` (property), `contSet/contSet/dim` (ported), `contSet/contSet/ellipsoid` (property), `contSet/contSet/empty` (property), `contSet/contSet/enclosePoints` (property), `contSet/contSet/origin` (property), `contSet/contSet/polyZonotope` (property), `contSet/contSet/polygon` (property), `contSet/contSet/polytope` (property), `contSet/contSet/quadMap` (property), `contSet/contSet/randPoint_` (property), `contSet/contSet/vertices_` (property), `contSet/contSet/zonoBundle` (property), `contSet/contSet/zonotope` (property), `contSet/zonotope/dim` (ported), `contSet/zonotope/generators` (ported), `contSet/zonotope/zonotope` (ported), `others/matZonotope/matZonotope` (property), `others/matZonotope/numgens` (ported)
 
 </details>
 
@@ -788,15 +795,15 @@ No CORA function of their own (`coracpp-algorithms.json`, [coracpp-algorithms.md
 
 </details>
 
-<details><summary>PLAD01_BND30: 18/27</summary>
+<details><summary>PLAD01_BND30: 19/27</summary>
 
-`contDynamics/contDynamics/contDynamics` (untested), `contDynamics/linearSys/initReach` (property), `contDynamics/linearSys/linearSys` (ported), `contDynamics/linearSys/priv_reach_decomp` (property), `contDynamics/linearSys/priv_reach_fromStart` (property), `contDynamics/linearSys/priv_reach_krylov` (property), `contDynamics/linearSys/priv_reach_standard` (property), `contDynamics/linearSys/priv_reach_wrappingfree` (property), `contDynamics/linearSys/reach` (property), `contSet/contSet/Inf` (property), `contSet/contSet/capsule` (property), `contSet/contSet/conPolyZono` (property), `contSet/contSet/conZonotope` (property), `contSet/contSet/contSet` (ported), `contSet/contSet/cubMap` (property), `contSet/contSet/dim` (ported), `contSet/contSet/ellipsoid` (property), `contSet/contSet/empty` (property), `contSet/contSet/enclosePoints` (property), `contSet/contSet/origin` (property), `contSet/contSet/polyZonotope` (property), `contSet/contSet/polygon` (property), `contSet/contSet/polytope` (property), `contSet/contSet/project` (ported), `contSet/contSet/quadMap` (property), `contSet/contSet/randPoint_` (property), `contSet/contSet/vertices_` (property), `contSet/contSet/zonoBundle` (property), `contSet/contSet/zonotope` (property), `contSet/interval/interval` (ported), `contSet/zonotope/dim` (ported), `contSet/zonotope/generators` (ported), `contSet/zonotope/priv_reduceGirard` (property), `contSet/zonotope/zonotope` (ported), `others/intervalMatrix/interval` (property), `others/matZonotope/matZonotope` (property), `others/matZonotope/numgens` (ported)
+`contDynamics/contDynamics/contDynamics` (untested), `contDynamics/linearSys/initReach` (property), `contDynamics/linearSys/linearSys` (ported), `contDynamics/linearSys/priv_reach_decomp` (property), `contDynamics/linearSys/priv_reach_fromStart` (property), `contDynamics/linearSys/priv_reach_standard` (property), `contDynamics/linearSys/priv_reach_wrappingfree` (property), `contDynamics/linearSys/reach` (property), `contSet/contSet/Inf` (property), `contSet/contSet/capsule` (property), `contSet/contSet/conPolyZono` (property), `contSet/contSet/conZonotope` (property), `contSet/contSet/contSet` (ported), `contSet/contSet/cubMap` (property), `contSet/contSet/dim` (ported), `contSet/contSet/ellipsoid` (property), `contSet/contSet/empty` (property), `contSet/contSet/enclosePoints` (property), `contSet/contSet/origin` (property), `contSet/contSet/polyZonotope` (property), `contSet/contSet/polygon` (property), `contSet/contSet/polytope` (property), `contSet/contSet/project` (ported), `contSet/contSet/quadMap` (property), `contSet/contSet/randPoint_` (property), `contSet/contSet/vertices_` (property), `contSet/contSet/zonoBundle` (property), `contSet/contSet/zonotope` (property), `contSet/interval/interval` (ported), `contSet/zonotope/dim` (ported), `contSet/zonotope/generators` (ported), `contSet/zonotope/priv_reduceGirard` (property), `contSet/zonotope/zonotope` (ported), `others/intervalMatrix/interval` (property), `others/matZonotope/matZonotope` (property), `others/matZonotope/numgens` (ported)
 
 </details>
 
-<details><summary>PLAD01_BND42: 18/27</summary>
+<details><summary>PLAD01_BND42: 19/27</summary>
 
-`contDynamics/contDynamics/contDynamics` (untested), `contDynamics/linearSys/initReach` (property), `contDynamics/linearSys/linearSys` (ported), `contDynamics/linearSys/priv_reach_decomp` (property), `contDynamics/linearSys/priv_reach_fromStart` (property), `contDynamics/linearSys/priv_reach_krylov` (property), `contDynamics/linearSys/priv_reach_standard` (property), `contDynamics/linearSys/priv_reach_wrappingfree` (property), `contDynamics/linearSys/reach` (property), `contSet/contSet/Inf` (property), `contSet/contSet/capsule` (property), `contSet/contSet/conPolyZono` (property), `contSet/contSet/conZonotope` (property), `contSet/contSet/contSet` (ported), `contSet/contSet/cubMap` (property), `contSet/contSet/dim` (ported), `contSet/contSet/ellipsoid` (property), `contSet/contSet/empty` (property), `contSet/contSet/enclosePoints` (property), `contSet/contSet/origin` (property), `contSet/contSet/polyZonotope` (property), `contSet/contSet/polygon` (property), `contSet/contSet/polytope` (property), `contSet/contSet/project` (ported), `contSet/contSet/quadMap` (property), `contSet/contSet/randPoint_` (property), `contSet/contSet/vertices_` (property), `contSet/contSet/zonoBundle` (property), `contSet/contSet/zonotope` (property), `contSet/interval/interval` (ported), `contSet/zonotope/dim` (ported), `contSet/zonotope/generators` (ported), `contSet/zonotope/priv_reduceGirard` (property), `contSet/zonotope/zonotope` (ported), `others/intervalMatrix/interval` (property), `others/matZonotope/matZonotope` (property), `others/matZonotope/numgens` (ported)
+`contDynamics/contDynamics/contDynamics` (untested), `contDynamics/linearSys/initReach` (property), `contDynamics/linearSys/linearSys` (ported), `contDynamics/linearSys/priv_reach_decomp` (property), `contDynamics/linearSys/priv_reach_fromStart` (property), `contDynamics/linearSys/priv_reach_standard` (property), `contDynamics/linearSys/priv_reach_wrappingfree` (property), `contDynamics/linearSys/reach` (property), `contSet/contSet/Inf` (property), `contSet/contSet/capsule` (property), `contSet/contSet/conPolyZono` (property), `contSet/contSet/conZonotope` (property), `contSet/contSet/contSet` (ported), `contSet/contSet/cubMap` (property), `contSet/contSet/dim` (ported), `contSet/contSet/ellipsoid` (property), `contSet/contSet/empty` (property), `contSet/contSet/enclosePoints` (property), `contSet/contSet/origin` (property), `contSet/contSet/polyZonotope` (property), `contSet/contSet/polygon` (property), `contSet/contSet/polytope` (property), `contSet/contSet/project` (ported), `contSet/contSet/quadMap` (property), `contSet/contSet/randPoint_` (property), `contSet/contSet/vertices_` (property), `contSet/contSet/zonoBundle` (property), `contSet/contSet/zonotope` (property), `contSet/interval/interval` (ported), `contSet/zonotope/dim` (ported), `contSet/zonotope/generators` (ported), `contSet/zonotope/priv_reduceGirard` (property), `contSet/zonotope/zonotope` (ported), `others/intervalMatrix/interval` (property), `others/matZonotope/matZonotope` (property), `others/matZonotope/numgens` (ported)
 
 </details>
 

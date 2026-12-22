@@ -12,7 +12,7 @@ tools, the programs and how to run them, and the rows that CORALean backs bit-ex
 | AINNCS | 27 | 23 of 23 in ARCH26 (24 of 25 equal CORA's; the two new rows verify what no tool did) | 21 of 23 | 19.1 / 13.8 | 39 / 25 (23 instances) |
 
 <!-- BEGIN overall -->
-Over the 85 instances, 2341 of 3376 rows (69.3%) that they execute and that can be bit-exact are bit-exact against CORALean's `nearest` oracle (the rows summed per instance, CORA's private functions included; constructors and accessors are left out, see `docs/coverage/README.md`).
+Over the 85 instances, 2336 of 3361 rows (69.5%) that they execute and that can be bit-exact are bit-exact against CORALean's `nearest` oracle (the rows summed per instance, CORA's private functions included; constructors and accessors are left out, see `docs/coverage/README.md`).
 <!-- END overall -->
 
 The speedups are over the instances where CORA.cpp's verdict is the expected one and the ARCH26 report
@@ -167,7 +167,7 @@ for both steps, 5e-5, 3e-4 and 1e-2, where both verify (closed form 4.3e-6, 9.6e
 | PLAN01 | 1 (script: 0) | 1 | 52.2 | 42/54 bit-exact, 12 property | 173 | 162 | - | - |
 | GRBX01 | 1 | 1 | 0.0688 [b] | 39/62 bit-exact, 23 property | - | 2.28 | 2.28 (CORA) | 33.1 |
 | GRBX02 | 1 | 1 | 0.0631 [b] | 39/62 bit-exact, 23 property | - | 2.44 | 2.44 (CORA) | 38.7 |
-| BRKDC01 | 1 | 1 | 0.0391 | 10/17 bit-exact, 7 property | - | 22.66 | 0.1 (JuliaReach) | 2.56 |
+| BRKDC01 | 1 | 1 | 0.0391 | 11/17 bit-exact, 6 property | - | 22.66 | 0.1 (JuliaReach) | 2.56 |
 | BRKNC01 | 1 | 1 | 2.89 | 39/60 bit-exact, 21 property | - | 32.07 | 0.17 (JuliaReach) | 0.0589 |
 | BRKNP01 | 1 (script: 0) | 0 (reach_set_explosion) | 0.000605 | 33/42 bit-exact, 9 property | 438 | 52.2 | 16.99 (JuliaReach) | - |
 | BRKNC01-sampled | 1 | 1 | 0.0259 | - | 16.4 | 32.07 | 0.17 (JuliaReach) | 6.55 |
@@ -873,7 +873,7 @@ of scope cannot be, and is left out of the denominator (`docs/coverage/benchmark
 | ACC-safe-distance | 38/59 | 21 | 41 |
 | Airplane-continuous | 38/59 | 21 | 41 |
 | Attitude_Control-avoid | 36/55 | 19 | 46 |
-| BRKDC01 | 10/17 | 7 | 28 |
+| BRKDC01 | 11/17 | 6 | 28 |
 | BRKNC01 | 39/60 | 21 | 40 |
 | BRKNP01 | 33/42 | 9 | 37 |
 | CBC01 | 7/8 | 1 | 26 |

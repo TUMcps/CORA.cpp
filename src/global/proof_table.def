@@ -36,7 +36,7 @@
 #define PROOF_ALGORITHM(...)
 #endif
 
-PROOF_COMMIT("8a4167fe8437ecbdfe90acd13b42da59559a8cbb")
+PROOF_COMMIT("2c210532397c04d24ba7de4c6cec0b3cf8725611")
 
 // the oracle operations: name, status, reason, theorems, what a proven one is restricted to
 PROOF_OP(
@@ -906,11 +906,12 @@ PROOF_OP(
     "",
     "")
 PROOF_OP(
-    "linearSys.reachKrylov",
-    unproven,
-    "no theorem about `LinearSys.reachKrylovFloat`; served at nearest only "
-    "(requireUnguaranteed)",
+    "linearSys.reachKrylovSound",
+    proven,
     "",
+    "CORALean.LinearSys.reachFloatChecked_eq_some;CORALean.LinearSys.reachFloat_outer;CORALean."
+    "LinearSys.reachFloat_timePoint_outer;CORALean.LinearSys.reachKrylovSoundFloat_outer;"
+    "CORALean.LinearSys.timePoint_subset_reachFloat",
     "")
 PROOF_OP(
     "linearSys.standardSteps",
@@ -1325,25 +1326,29 @@ PROOF_OP(
     "",
     "CORALean.NonlinearSys.FloatHessModel.Encloses.linReachFloat_outer;CORALean.NonlinearSys."
     "FloatHessModel.Encloses.linReachLoopFloat_outer",
-    "dynamics without div, sqrt, log, tan and atan")
+    "dynamics of +, -, *, /, integer powers, sqrt, exp, log, sin, cos, tan and atan (no other "
+    "real powers, inverse sine and cosine or hyperbolic functions)")
 PROOF_OP(
     "nonlinearSys.linReachAdaptive",
     proven,
     "",
     "CORALean.NonlinearSys.FloatHessModel.Encloses.linReachAdaptiveFloat_outer",
-    "dynamics without div, sqrt, log, tan and atan")
+    "dynamics of +, -, *, /, integer powers, sqrt, exp, log, sin, cos, tan and atan (no other "
+    "real powers, inverse sine and cosine or hyperbolic functions)")
 PROOF_OP(
     "nonlinearSys.linReachAdaptivePass",
     proven,
     "",
     "CORALean.NonlinearSys.FloatHessModel.Encloses.linReachAdaptivePassFloat_outer",
-    "dynamics without div, sqrt, log, tan and atan")
+    "dynamics of +, -, *, /, integer powers, sqrt, exp, log, sin, cos, tan and atan (no other "
+    "real powers, inverse sine and cosine or hyperbolic functions)")
 PROOF_OP(
     "nonlinearSys.linReachPoly",
     proven,
     "",
     "CORALean.NonlinearSys.FloatHessModel.Encloses.linReachPolyFloat_outer",
-    "dynamics without div, sqrt, log, tan and atan")
+    "dynamics of +, -, *, /, integer powers, sqrt, exp, log, sin, cos, tan and atan (no other "
+    "real powers, inverse sine and cosine or hyperbolic functions)")
 PROOF_OP(
     "nonlinearSys.linReachPolyAdaptivePass",
     conditional,
@@ -1379,13 +1384,15 @@ PROOF_OP(
     "",
     "CORALean.NonlinearSys.FloatHessModel.Encloses.reachAlgFloat_outer;CORALean.NonlinearSys."
     "FloatHessModel.Encloses.reachLoopFloat_outer",
-    "dynamics without div, sqrt, log, tan and atan")
+    "dynamics of +, -, *, /, integer powers, sqrt, exp, log, sin, cos, tan and atan (no other "
+    "real powers, inverse sine and cosine or hyperbolic functions)")
 PROOF_OP(
     "nonlinearSys.reachAdaptive",
     proven,
     "",
     "CORALean.NonlinearSys.FloatHessModel.Encloses.reachAdaptiveFloat_outer",
-    "dynamics without div, sqrt, log, tan and atan")
+    "dynamics of +, -, *, /, integer powers, sqrt, exp, log, sin, cos, tan and atan (no other "
+    "real powers, inverse sine and cosine or hyperbolic functions)")
 PROOF_OP(
     "nonlinearSys.reachPolyAdaptive",
     conditional,
@@ -2355,17 +2362,19 @@ PROOF_OP(
     "zonotope.plus",
     proven,
     "",
-    "CORALean.Float.Zonotope.containsAt_plus;CORALean.Float.Zonotope.plus_outer;CORALean.Float."
-    "Zonotope.plus_subset_add_box;CORALean.Float.Zonotope.zero_mem_plus_error;instance field "
-    "`plus_outer` (ContSet/Zonotope/Float/Instances.lean)",
+    "CORALean.Float.Zonotope.containsAt_plus;CORALean.Float.Zonotope.containsAt_plus_extend;"
+    "CORALean.Float.Zonotope.plus_outer;CORALean.Float.Zonotope.plus_subset_add_box;CORALean."
+    "Float.Zonotope.zero_mem_plus_error;instance field `plus_outer` (ContSet/Zonotope/Float/"
+    "Instances.lean)",
     "")
 PROOF_OP(
     "zonotope.plusBox",
     proven,
     "",
-    "CORALean.Float.Zonotope.containsAt_plus;CORALean.Float.Zonotope.plus_outer;CORALean.Float."
-    "Zonotope.plus_subset_add_box;CORALean.Float.Zonotope.zero_mem_plus_error;instance field "
-    "`plus_outer` (ContSet/Zonotope/Float/Instances.lean)",
+    "CORALean.Float.Zonotope.containsAt_plus;CORALean.Float.Zonotope.containsAt_plus_extend;"
+    "CORALean.Float.Zonotope.plus_outer;CORALean.Float.Zonotope.plus_subset_add_box;CORALean."
+    "Float.Zonotope.zero_mem_plus_error;instance field `plus_outer` (ContSet/Zonotope/Float/"
+    "Instances.lean)",
     "")
 PROOF_OP("zonotope.polyZonotope", proven, "", "CORALean.Float.Zonotope.polyZonotope_contains", "")
 PROOF_OP("zonotope.polytope", proven, "", "CORALean.Float.Zonotope.hPolytopeFacets_contains", "")
@@ -2436,13 +2445,13 @@ PROOF_OP("zonotope.zonoBundle", proven, "", "CORALean.Float.Zonotope.zonoBundle_
 PROOF_ROW(
     "contDynamics/contDynamics/linReach",
     "",
-    "nonlinearSys.linReach nonlinearSys.linReachPoly")
+    "nonlinearSys.linReach nonlinearSys.linReachAdaptivePass nonlinearSys.linReachPoly")
 PROOF_ROW(
     "contDynamics/contDynamics/priv_abstrerr_lin",
     "",
     "nonlinearSys.linReach nonlinearSys.reach")
 PROOF_ROW("contDynamics/contDynamics/priv_abstrerr_poly", "", "nonlinearSys.linReachPoly")
-PROOF_ROW("contDynamics/contDynamics/reach", "", "nonlinearSys.reach")
+PROOF_ROW("contDynamics/contDynamics/reach", "", "nonlinearSys.reach nonlinearSys.reachAdaptive")
 PROOF_ROW("contDynamics/linParamSys/priv_inputSolution", "", "linParamSys.inputSeries")
 PROOF_ROW("contDynamics/linParamSys/priv_inputTie", "", "linParamSys.inputSeries")
 PROOF_ROW("contDynamics/linearSys/canonicalForm", "", "linearSys.canonicalForm")
@@ -2457,17 +2466,22 @@ PROOF_ROW("contDynamics/linearSys/priv_expmRemainder", "", "linearSys.taylorMatr
 PROOF_ROW(
     "contDynamics/linearSys/priv_exponential_Krylov_projected_linSysInput",
     "",
-    "linearSys.reachKrylov")
-PROOF_ROW("contDynamics/linearSys/priv_initReach_Krylov", "", "linearSys.reachKrylov")
+    "linearSys.reachKrylovSound")
+PROOF_ROW("contDynamics/linearSys/priv_initReach_Krylov", "", "linearSys.reachKrylovSound")
+PROOF_ROW("contDynamics/linearSys/priv_inputSolution_Krylov", "", "linearSys.reachKrylovSound")
+PROOF_ROW("contDynamics/linearSys/priv_krylov_R_uTrans", "", "linearSys.reachKrylovSound")
 PROOF_ROW("contDynamics/linearSys/priv_reach_adaptive", "", "linearSys.reachAdaptive")
-PROOF_ROW("contDynamics/linearSys/priv_reach_krylov", "", "linearSys.reachKrylov")
+PROOF_ROW("contDynamics/linearSys/priv_reach_krylov", "", "linearSys.reachKrylovSound")
 PROOF_ROW(
     "contDynamics/linearSys/priv_reach_standard",
     "",
     "linearSys.blockStep linearSys.standardSteps")
 PROOF_ROW("contDynamics/linearSys/priv_reach_wrappingfree", "", "linearSys.wrappingFreeSteps")
 PROOF_ROW("contDynamics/linearSys/priv_subspace_Krylov_individual_Jawecki", "", "krylov.subspace")
-PROOF_ROW("contDynamics/linearSys/priv_subspace_Krylov_jaweckiBound", "", "linearSys.reachKrylov")
+PROOF_ROW(
+    "contDynamics/linearSys/priv_subspace_Krylov_jaweckiBound",
+    "",
+    "linearSys.reachKrylovSound")
 PROOF_ROW(
     "contDynamics/linearSys/priv_verifyRA_supportFunc",
     "",
@@ -2576,7 +2590,7 @@ PROOF_ROW(
 PROOF_ROW(
     "contDynamics/nonlinearSys/reach_adaptive",
     "",
-    "nonlinearSys.linReachAdaptive nonlinearSys.reachAdaptive")
+    "nonlinearSys.linReachAdaptive nonlinearSys.reach nonlinearSys.reachAdaptive")
 PROOF_ROW("contSet/affine/affine", "", "taylm.affine")
 PROOF_ROW("contSet/capsule/center", "", "capsule.center")
 PROOF_ROW("contSet/capsule/contains_", "", "capsule.contains")
@@ -4379,16 +4393,11 @@ PROOF_FILE(
     "coracpp/global/float_primitives")
 PROOF_FILE(
     "src/dynamics/linear_sys/private/priv_krylov.h",
-    "contDynamics/linearSys/priv_inputSolution_Krylov contDynamics/linearSys/priv_krylov_R_"
-    "uTrans contDynamics/linearSys/priv_reach_krylov contDynamics/linearSys/priv_subspace_"
-    "Krylov_individual_Jawecki")
+    "contDynamics/linearSys/priv_reach_krylov contDynamics/linearSys/priv_subspace_Krylov_"
+    "individual_Jawecki")
 PROOF_FILE(
     "src/dynamics/linear_sys/private/priv_krylov_float.cpp",
     "contDynamics/linearSys/priv_subspace_Krylov_individual_Jawecki")
-PROOF_FILE(
-    "src/dynamics/linear_sys/private/priv_krylov_inputs.cpp",
-    "contDynamics/linearSys/priv_inputSolution_Krylov contDynamics/linearSys/priv_krylov_R_"
-    "uTrans")
 PROOF_FILE(
     "src/dynamics/linear_sys/private/priv_krylov_lyapunov.cpp",
     "coracpp/linearSys/krylov_lyapunov")
@@ -4396,8 +4405,15 @@ PROOF_FILE(
     "src/dynamics/linear_sys/private/priv_krylov_rounding.h",
     "coracpp/global/float_primitives")
 PROOF_FILE(
+    "src/dynamics/linear_sys/private/priv_krylov_sets.cpp",
+    "contDynamics/linearSys/priv_inputSolution_Krylov contDynamics/linearSys/priv_krylov_R_"
+    "uTrans")
+PROOF_FILE(
     "src/dynamics/linear_sys/private/priv_krylov_subspace.cpp",
     "contDynamics/linearSys/priv_subspace_Krylov_individual_Jawecki")
+PROOF_FILE(
+    "src/dynamics/linear_sys/private/priv_krylov_track.cpp",
+    "contDynamics/linearSys/priv_reach_krylov")
 PROOF_FILE(
     "src/dynamics/linear_sys/private/priv_krylov_windows.cpp",
     "coracpp/linearSys/krylov_windows")
