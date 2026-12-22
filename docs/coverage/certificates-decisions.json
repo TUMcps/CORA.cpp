@@ -1919,6 +1919,17 @@
   "coracpp/global/linprog": "test_lean_linprog compares the raw solver answers (`linprogFloat`, no theorem); what is proven is the check of them, row coracpp/global/linprog_certify",
   "contSet/polytope/priv_feasiblePoint": "the feasible point is the solver's raw answer (`chebyshevCenterFloat`, no theorem)",
   "coracpp/conZonotope/factor_programs": "the point of a maximum is c + G x summed in doubles, of the solver's factors where none hold exactly; the certified bounds do not carry the row",
-  "coracpp/polytope/solver_programs": "the solver's raw answers (Chebyshev center, hull membership, extreme points): no theorem"
+  "coracpp/polytope/solver_programs": "the solver's raw answers (Chebyshev center, hull membership, extreme points): no theorem",
+  "contSet/zonotope/isFullDim": "the library answers with a numerical rank or eigenvalues against a tolerance and does not run the proven check (a wrong true is known for scaled flat sets)",
+  "contSet/polytope/isFullDim": "the library answers with a numerical rank or eigenvalues against a tolerance and does not run the proven check (a wrong true is known for scaled flat sets)",
+  "contSet/ellipsoid/isFullDim": "the library answers with a numerical rank or eigenvalues against a tolerance and does not run the proven check",
+  "contSet/ellipsoid/isBigger": "the library answers with a numerical rank or eigenvalues against a tolerance and does not run the proven check",
+  "contSet/zonotope/encloseMany": "the inverse of the frame is a general LU inverse, CORALean's a closed form; compared only for n = 2 and 3",
+  "contSet/polytope/mtimes": "a branch of the files is not what the theorem is about: the halfspace form goes through solve or svd, the theorem is about the vertex form",
+  "contSet/polytope/constraints": "a branch of the files is not what the theorem is about: the facets from vertices use svd and have no oracle operation",
+  "contSet/zonotope/polytope": "a branch of the files is not what the theorem is about: flat zonotopes and those without generators use svd",
+  "contSet/zonotope/enclosePoints": "a branch of the files is not what the theorem is about: the theorem needs an exactly orthogonal frame, which the svd does not give",
+  "contSet/ellipsoid/enclosePoints": "a branch of the files is not what the theorem is about: clouds that do not span the space are not covered",
+  "nn/layers/nnReLULayer": "a branch of the files is not what the theorem is about: constrained zonotopes with constraints use pinv and a null space"
  }
 }
