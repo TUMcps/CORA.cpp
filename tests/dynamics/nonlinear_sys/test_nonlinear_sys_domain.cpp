@@ -99,7 +99,7 @@ bool leaves(const NonlinearSys &sys, const ReachProblem<> &problem) {
 }
 
 /// A run that leaves the domain fails at the step that does; lin-adaptive halves its steps at the
-/// pole and ends before the horizon, or fails where the start set already leaves the domain.
+/// pole and fails before the horizon, or at once where the start set already leaves the domain.
 void aux_leaves() {
     // x' = -1 runs to 0, where log(x) of the second state is not defined
     const NonlinearSys drift([](const Vars &x, const Vars &) { return Vars{Expr(-1), log(x[0])}; },
@@ -110,10 +110,15 @@ void aux_leaves() {
         .t_final = 0.25};
     test::check(leaves(drift, into_log), "a fixed step runs out of the domain of log");
     const NonlinearSys pole = scalar([](const Expr &x) { return -(1 / x); });
-    const ReachSet<> run =
-        pole.reach({.initial_set = box(0.1, 0.15), .input_set = std::nullopt, .t_final = 0.25},
-                   alg::LinearizationAdaptive{});
-    test::check(run.time.back() < 0.25, "lin-adaptive ends before the pole");
+    test::check(test::raises(
+                    [&] {
+                        pole.reach({.initial_set = box(0.1, 0.15),
+                                    .input_set = std::nullopt,
+                                    .t_final = 0.25},
+                                   alg::LinearizationAdaptive{});
+                    },
+                    Error::reach_set_explosion),
+                "lin-adaptive does not pass the pole");
     test::check(
         test::throws([&] {
             scalar([](const Expr &x) { return log(x); })
