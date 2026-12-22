@@ -19,10 +19,7 @@
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
-#include "cora/nn/layer/linear/conv2d.h"
 #include "cora/nn/layer/nonlinear/max_pool2d.h"
-#include "cora/nn/layer/nonlinear/relu.h"
-#include "cora/nn/neural_network/options/nn_verify_options.h"
 #include "nn_verify_testing.h"
 #include "oracle_testing.h"
 #include "testing.h"

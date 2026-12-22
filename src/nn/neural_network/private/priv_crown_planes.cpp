@@ -16,8 +16,8 @@
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/global/tensor/tensor.h"
-#include "cora/nn/neural_network/options/nn_verify_options.h"
-#include "nn/neural_network/private/priv_verify.h"
+#include "cora/nn/layer/layer.h"
+#include "cora/nn/neural_network/verify.h"
 #include "nn/neural_network/private/priv_zono_batch.h"
 
 #include <cstddef>

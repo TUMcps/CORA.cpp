@@ -17,6 +17,7 @@
 
 #include "cora/global/tensor/tensor.h"
 #include "cora/nn/neural_network/options/nn_verify_options.h"
+#include "cora/nn/neural_network/verify.h"
 #include "global/tensor/device_memory.h"
 #include "nn/neural_network/private/priv_verify.h"
 #include "nn/neural_network/private/priv_verify_zonotack.h"

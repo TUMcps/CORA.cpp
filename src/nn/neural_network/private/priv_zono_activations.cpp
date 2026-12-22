@@ -20,10 +20,11 @@
 #include "cora/global/tensor/tensor.h"
 #include "cora/global/tensor/tolerance.h"
 #include "cora/nn/layer/layer.h"
+#include "cora/nn/neural_network/options/nn_options.h"
+#include "nn/neural_network/private/priv_layers.h"
 #include "nn/neural_network/private/priv_zono_batch.h"
 
 #include <cstddef>
-#include <cstdint>
 #include <limits>
 #include <string>
 #include <utility>

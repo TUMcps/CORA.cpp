@@ -44,7 +44,6 @@
 #include <cmath>
 #include <cstddef>
 #include <cstdint>
-#include <limits>
 #include <string>
 #include <utility>
 #include <vector>
@@ -54,8 +53,6 @@ namespace cora::nn {
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
 namespace {
-
-constexpr double kInf = std::numeric_limits<double>::infinity();
 
 
 // Slots and indices -------------------------------------------------------------------------------
