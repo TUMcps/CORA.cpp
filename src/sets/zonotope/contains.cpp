@@ -4,8 +4,13 @@
 // a linear program; only the points that a certificate does not settle (inside or outside by a
 // margin of 1e-6, priv_contains_points) go to it. For a set it searches the vertices
 // ("exact:venum") or compares support values along the facet normals of Z ("exact:polymax"), and
-// "exact" picks polymax below dimension 4. "approx" is a sufficient test [1]. A zonotope that is
-// not full-dimensional is enlarged by tol. Not for a batch.
+// "exact" picks polymax below dimension 4. A zonotope that is not full-dimensional is enlarged by
+// tol. Not for a batch.
+//
+// "approx" (for sets) is the sufficient test [1]: a linear program suggests a witness, and true
+// comes only from the check of the witness, Zonotope.containsZonotope of CORALean in directed
+// rounding (priv_contains_zonotope), without a tolerance. The check needs slack: a set that touches
+// the boundary of Z, such as Z itself, and any set in a flat Z are answered with false.
 //
 // Syntax:
 //           mask = Z.contains(p);
@@ -23,15 +28,16 @@
 //             "exact" (default)    exact
 //             "exact:venum"        exact, by the vertices of S
 //             "exact:polymax"      exact, by the support values of S along the facets of Z
-//             "approx"             sufficient: true only when certain [1]
-//             "approx:st"          sufficient, for sets [1]
+//             "approx"             sufficient: true is proved, false proves nothing [1]; for points
+//               as "exact"
+//             "approx:st"          as "approx", for sets only
 //             "approx:stDual"      Error::not_supported
 //             "sampling"           Error::not_supported
 //             "sampling:primal"    Error::not_supported
 //             "sampling:dual"      Error::not_supported
 //             "opt"                Error::not_supported
-//           tol - how far a point may lie outside, and how flat Z may be; optional, default: the
-//             repository tolerance (docs/architecture.md)
+//           tol - how far a point may lie outside, and how flat Z may be; not used by "approx" for
+//             sets; optional, default: the repository tolerance (docs/architecture.md)
 //
 // Outputs:
 //           mask - one flag per point (...), of the shape of p without its last axis
@@ -51,7 +57,7 @@
 
 // Authors:       Claude Opus 5.5
 // Written:       03-November-2026
-// Last update:   09-December-2026
+// Last update:   22-December-2026
 // Reviewed:      ---
 
 // CORA authors: Matthias Althoff, Niklas Kochdumper, Adrian Kulmburg, Ivan Brkan
@@ -70,6 +76,8 @@
 #include "sets/zonotope/private/priv.h"
 #include "sets/zonotope/private/priv_stacking.h"
 
+#include <algorithm>
+#include <cmath>
 #include <cstddef>
 #include <cstdint>
 #include <string>
@@ -81,10 +89,16 @@ namespace cora::sets {
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
 namespace {
+/// The zonotope without the generators that are zero up to tol, or up to the default tolerance if
+/// that is smaller.
+Zonotope aux_compact(const Zonotope &Z, double tol) {
+    return Z.compact("zeros", std::min(tol, default_tol(Z.center().dtype())));
+}
+
 /// The zonotope as the containment tests need it: without zero generators, and enlarged by tol if
 /// it is not full-dimensional.
 Zonotope aux_prepared(const Zonotope &Z, double tol) {
-    const Zonotope compacted = Z.compact();
+    const Zonotope compacted = aux_compact(Z, tol);
     const int64_t m = compacted.nr_generators();
     if (m > 0 && compacted.generators().matrix_rank(tol) == Z.dim()) {
         return compacted;
@@ -94,11 +108,38 @@ Zonotope aux_prepared(const Zonotope &Z, double tol) {
     return compacted.plus(Interval(r.negative(), r));
 }
 
+/// The power of two that brings the largest generator entry of the sets to the size one, where the
+/// products of a facet normal or a singular value could overflow or vanish; else 1. Sets, points
+/// and tol times this number give the same answer.
+double aux_size_factor(const Zonotope &Z, const Zonotope &S) {
+    double largest = 0;
+    for (const Zonotope *set : {&Z, &S}) {
+        for (const double g : set->generators().detach().data()) {
+            largest = std::max(largest, std::abs(g));
+        }
+    }
+    constexpr double kLarge = 0x1p64;
+    if (!(largest > 0) || !std::isfinite(largest) ||
+        (largest <= kLarge && largest >= 1.0 / kLarge)) {
+        return 1.0;
+    }
+    const double factor = std::ldexp(1.0, std::min(1023, -std::ilogb(largest)));
+    // the centers must not overflow, nor lose digits
+    for (const Zonotope *set : {&Z, &S}) {
+        for (const double c : set->center().detach().data()) {
+            if (!std::isfinite(c * factor) || (c * factor) / factor != c) {
+                return 1.0;
+            }
+        }
+    }
+    return factor;
+}
+
 /// Whether the zonotope contains each point of the matrix p (n, N), as flags; `exact` picks the
 /// program.
 std::vector<double> aux_contains_matrix(const Zonotope &Z, const Tensor &p, double tol) {
     const int64_t N = p.shape().back();
-    const Zonotope compacted = Z.compact();
+    const Zonotope compacted = aux_compact(Z, tol);
     std::vector<double> flags(N, 1.0);
     if (compacted.nr_generators() == 0) { // a point
         const std::vector<double> c = compacted.center().data(), x = p.data();
@@ -145,11 +186,21 @@ bool aux_contains_polymax(const Zonotope &Z, const Zonotope &S, double tol) {
 /// Whether the zonotope contains the zonotope S by the method.
 bool aux_contains_zonotope(const Zonotope &Z, const Zonotope &S, const std::string &method,
                            double tol) {
-    const Zonotope inner = S.compact();
+    // 1. the sufficient test: true only by the check of a witness, so no shortcut comes before it
+    if (method == "approx" || method == "approx:st") {
+        return priv_containment_sadraddini_tedrake(priv_host_zonotope(S), priv_host_zonotope(Z));
+    }
+    // 2. sets of the size one
+    const double k = aux_size_factor(Z, S);
+    if (k != 1.0) {
+        return aux_contains_zonotope(Z * k, S * k, method, tol * k);
+    }
+    const Zonotope inner = aux_compact(S, tol);
+    // 3. a point, a point Z, a box
     if (inner.nr_generators() == 0) {
         return aux_contains_matrix(Z, inner.center().expand_dims(-1), tol)[0] != 0.0;
     }
-    const Zonotope compacted = Z.compact();
+    const Zonotope compacted = aux_compact(Z, tol);
     if (compacted.nr_generators() == 0) {
         return false; // a point holds no set
     }
@@ -157,19 +208,15 @@ bool aux_contains_zonotope(const Zonotope &Z, const Zonotope &S, const std::stri
         const Interval box = compacted.interval(), around = inner.interval();
         return box.contains(around.inf(), tol).all() && box.contains(around.sup(), tol).all();
     }
+    // 4. the exact methods
     const Zonotope outer = aux_prepared(Z, tol);
     // "exact" is the vertex search from dimension 4 on
     const bool polymax = method == "exact:polymax" || (method == "exact" && Z.dim() < 4);
     if (polymax) {
         return aux_contains_polymax(outer, inner, tol);
     }
-    if (method == "exact" || method == "exact:venum") {
-        return priv_containment_vertex_enumeration(priv_host_zonotope(inner),
-                                                   priv_host_zonotope(outer), tol);
-    }
-    const double scaling =
-        priv_containment_sadraddini_tedrake(priv_host_zonotope(inner), priv_host_zonotope(outer));
-    return scaling <= 1 + tol;
+    return priv_containment_vertex_enumeration(priv_host_zonotope(inner), priv_host_zonotope(outer),
+                                               tol);
 }
 
 /// Raises if the call is refused: a batch, a method not known for the operand (points or a
@@ -282,9 +329,12 @@ Mask Zonotope::contains(const Tensor &p, const std::string &method, Tol tol_arg)
     Shape batch = p.shape();
     // 4. the point rows without their entries
     batch.pop_back();
-    // 5. flags: the points tested as columns (n, N)
-    const std::vector<double> flags =
-        aux_contains_matrix(*this, p.reshape({p.numel() / dim(), dim()}).matrix_transpose(), tol);
+    // 5. flags: the points tested as columns (n, N), in the size one if the set is of another size
+    const double k = aux_size_factor(*this, *this);
+    const Tensor columns = p.reshape({p.numel() / dim(), dim()}).matrix_transpose();
+    const std::vector<double> flags = k == 1.0
+                                          ? aux_contains_matrix(*this, columns, tol)
+                                          : aux_contains_matrix(*this * k, columns * k, tol * k);
     // 6. mask
     return Mask(Tensor::like(c_, flags, batch));
 }

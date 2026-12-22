@@ -2,8 +2,10 @@
 //
 // Girard's reduction gives a template of generators; they are scaled by the factors that enclose
 // the zonotope with the least total length of the scaled generators (a linear program, the
-// containment of Sadraddini and Tedrake). If the program has no optimum, Girard's reduction is
-// returned. The result contains the zonotope and has at most order * n generators. Not a batch.
+// containment of Sadraddini and Tedrake) and enlarged by at least 2^-40 (about 1e-12) of their
+// size, so that a check in directed rounding proves the result to contain the zonotope. Without an
+// optimum or a proof (as for a flat zonotope) Girard's reduction is returned. The result contains
+// the zonotope and has at most order * n generators. Not a batch.
 //
 // Syntax:
 //           Zred = Z.reduce_scale();
@@ -28,7 +30,7 @@
 
 // Authors:       Claude Sonnet 5.5
 // Written:       16-December-2026
-// Last update:   ---
+// Last update:   22-December-2026
 // Reviewed:      ---
 
 // CORA authors: Niklas Kochdumper
@@ -45,7 +47,7 @@
 #include <cstdint>
 #include <optional>
 #include <string>
-#include <vector>
+#include <utility>
 
 namespace cora::sets {
 
@@ -83,17 +85,10 @@ Zonotope Zonotope::reduce_scale(int order) const {
     if (nr_generators() <= order * dim()) {
         return girard;
     }
-    // 3. the scales that enclose the zonotope; the generators of both as columns on the host
-    const std::optional<ScaleResult> best =
-        priv_scale_lp(G_.detach().matrix_transpose().data(),
-                      girard.G_.detach().matrix_transpose().data(), dim(), false);
-    // 4. no optimum: the template
-    if (!best) {
-        return girard;
-    }
-    // 5. the template generators scaled
-    const Tensor scale = Tensor::like(G_, best->scale, {int64_t(best->scale.size()), 1});
-    return Zonotope(c_, girard.G_.multiply(scale));
+    // 3. the template scaled, proved to contain the zonotope; without a proof the template
+    const std::optional<std::pair<Zonotope, double>> scaled =
+        priv_scaled_template(*this, girard, false);
+    return scaled ? scaled->first : girard;
 }
 
 } // namespace cora::sets

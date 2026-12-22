@@ -2,12 +2,14 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       03-November-2026
-// Last update:   09-December-2026
+// Last update:   22-December-2026
 // Reviewed:      ---
 
 // CORA authors: Matthias Althoff, Niklas Kochdumper, Adrian Kulmburg, Ivan Brkan
 // CORA: contSet/@zonotope/contains_.m
 // PROPERTY: contSet/@zonotope/contains_.m
+// CORA: contSet/@zonotope/private/priv_zonotopeContainment_SadraddiniTedrake.m
+// PROPERTY: contSet/@zonotope/private/priv_zonotopeContainment_SadraddiniTedrake.m
 // PROPERTY: contSet/@zonotope/private/priv_zonotopeContainment_pointContainment.m
 // CORA: contSet/@zonotope/private/priv_zonotopeContainment_pointContainment.m
 
@@ -23,8 +25,10 @@
 #include "testing.h"
 
 #include <chrono>
+#include <cmath>
 #include <cstddef>
 #include <cstdint>
+#include <limits>
 #include <optional>
 #include <string>
 #include <utility>
@@ -291,6 +295,139 @@ void checks_and_their_switch() {
     check(Z.contains(0.5 * Z) == on, "contains: the same with the checks off");
 }
 
+
+// Witnesses ---------------------------------------------------------------------------------------
+
+/// The check of a witness on the square [-1, 1]^2 in [-2, 2]^2: right, slightly wrong, wrong, NaN
+/// and infinite; sets with NaN; and a set that no witness proves.
+void witnesses(const std::string &b) {
+    constexpr double kNan = std::numeric_limits<double>::quiet_NaN();
+    constexpr double kInf = std::numeric_limits<double>::infinity();
+    const HostZonotope outer{2, 2, {0.0, 0.0}, {2.0, 0.0, 0.0, 2.0}};
+    const HostZonotope inner{2, 2, {0.0, 0.0}, {1.0, 0.0, 0.0, 1.0}};
+    const HostZonotope larger{2, 2, {0.0, 0.0}, {3.0, 0.0, 0.0, 3.0}};
+    const std::vector<double> H{0.5, 0.0, 0.0, 0.5}, Gamma{0.5, 0.0, 0.0, 0.0, 0.5, 0.0};
+    check(priv_contains_zonotope(outer, inner, H) && priv_contains_witness(outer, inner, Gamma),
+          b + ": a right witness");
+    check(!priv_contains_zonotope(outer, larger, H) && !priv_contains_witness(outer, larger, Gamma),
+          b + ": no witness for a larger set");
+    // a witness of another size, or none
+    check(!priv_contains_witness(outer, inner, {}) && !priv_contains_witness(outer, inner, H),
+          b + ": a witness of another size");
+    for (std::size_t i = 0; i < H.size(); ++i) {
+        for (const double bad : {kNan, kInf, -kInf, 1e308}) {
+            std::vector<double> wrong = H;
+            wrong[i] = bad;
+            check(!priv_contains_zonotope(outer, inner, wrong), b + ": NaN or infinite in H");
+        }
+        std::vector<double> near = H;
+        near[i] += 1e-12;
+        check(priv_contains_zonotope(outer, inner, near), b + ": a slightly wrong H still proves");
+        HostZonotope broken = inner;
+        broken.G[i] = kNan;
+        check(!priv_contains_zonotope(outer, broken, H) &&
+                  !priv_containment_sadraddini_tedrake(broken, outer) &&
+                  !priv_containment_sadraddini_tedrake(inner, broken),
+              b + ": NaN in a set");
+    }
+}
+
+/// With more generators than dimensions the rows of the lifting carry the witness: a wrong one is
+/// refused, whichever entry is wrong, and never proves a false claim.
+void wrong_witnesses(const std::string &b) {
+    constexpr double kNan = std::numeric_limits<double>::quiet_NaN();
+    // the same generators scaled: Gamma is the scale times the identity
+    const HostZonotope outer{2, 3, {1.0, 2.0}, {1.0, 0.5, -0.25, 0.0, 1.0, 0.75}};
+    for (const double scale : {0.9, 1.1}) {
+        HostZonotope inner = outer;
+        for (double &g : inner.G) {
+            g *= scale;
+        }
+        std::vector<double> Gamma(12, 0.0);
+        Gamma[0] = Gamma[5] = Gamma[10] = scale;
+        check(priv_contains_witness(outer, inner, Gamma) == (scale < 1),
+              b + ": the scale as witness");
+        for (std::size_t i = 0; i < Gamma.size(); ++i) {
+            for (const double bad : {kNan, 1e300, 5.0}) {
+                std::vector<double> wrong = Gamma;
+                wrong[i] = bad;
+                const bool res = priv_contains_witness(outer, inner, wrong);
+                check(!res || (scale < 1 && bad == bad), b + ": a wrong witness proves nothing");
+            }
+        }
+    }
+}
+
+/// What the proof costs: a set that touches the boundary of Z is not proved to be in it, one that
+/// keeps a relative distance of 1e-10 is.
+void touching_sets(const std::string &b) {
+    cora::Rng rng(7);
+    for (int trial = 0; trial < 12; ++trial) {
+        const int64_t n = 2 + trial % 3;
+        const Zonotope Z = Zonotope::generate_random(rng, n, std::nullopt, 2 * n);
+        const std::string at = ", trial " + std::to_string(trial);
+        check(!Z.contains(Z, "approx"), b + ": Z in Z touches, not proved" + at);
+        check(!Z.reduce(1).contains(Z, "approx"), b + ": Z in its reduction touches" + at);
+        check(Z.contains(Zonotope(Z.center(), Z.generators() * (1 - 1e-10)), "approx"),
+              b + ": a relative distance of 1e-10 is proved" + at);
+        check(!Z.contains(Zonotope(Z.center(), Z.generators() * (1 + 1e-10)), "approx"),
+              b + ": 1e-10 outside is not" + at);
+    }
+}
+
+
+// Scales ------------------------------------------------------------------------------------------
+
+/// Stated property: a set times s is in Z times s exactly if it is in Z, for s from 1e-300 to
+/// 1e300 (at tol 0, which is absolute): 0.9 Z and a point inside, 1.1 Z, 0.01 Z moved out and a
+/// point outside.
+void every_scale(const std::string &b) {
+    cora::Rng rng(19);
+    for (const int64_t n : {2, 3, 4}) {
+        const Zonotope Z(vec(std::vector<double>(std::size_t(n), 0.0)),
+                         Zonotope::generate_random(rng, n, std::nullopt, n + 2).generators());
+        const Tensor beyond = Z.interval().sup() * 1.5;
+        for (int e = -300; e <= 300; e += 20) {
+            const double s = std::pow(10.0, e);
+            const Zonotope scaled = Z * s;
+            const std::string at = " at 1e" + std::to_string(e) + ", n = " + std::to_string(n);
+            for (const std::string method : {"exact", "exact:venum", "exact:polymax", "approx"}) {
+                check(scaled.contains(Z * (0.9 * s), method, 0.0), b + ": 0.9 Z, " + method + at);
+                check(!scaled.contains(Z * (1.1 * s), method, 0.0), b + ": 1.1 Z, " + method + at);
+                check(!scaled.contains(Zonotope(beyond * s, Z.generators() * (0.01 * s)), method,
+                                       0.0),
+                      b + ": a small set outside, " + method + at);
+            }
+            check(scaled.contains(Z.generators().slice(0, 0, 1) * (0.5 * s), "exact", 0.0).all(),
+                  b + ": a point inside" + at);
+            check(!scaled.contains(beyond * s, "exact", 0.0).any(), b + ": a point outside" + at);
+        }
+    }
+}
+
+/// The sets of the bug: generators s I and s / 10, the other set at 5 s. The solver's tolerances
+/// hid the difference below s = 1e-9. Also one coordinate of the size 1 and one of the size s, a
+/// set far from the origin for its size, and the default tolerance.
+void tiny_and_mixed_sets(const std::string &b) {
+    for (int e = -14; e <= 0; ++e) {
+        const double s = std::pow(10.0, e);
+        const Tensor G = Tensor({{1.0, 0.0}, {0.0, 1.0}, {0.1, 0.1}});
+        const Zonotope Z(vec({0.0, 0.0}), G * s), far(vec({5 * s, 5 * s}), G * (0.01 * s));
+        check(!Z.contains(far, "approx:st"), b + ": disjoint sets at 1e" + std::to_string(e));
+        // rows of the sizes 1 and s
+        const Tensor sizes = Tensor({{1.0, s}});
+        const Zonotope M(vec({0.0, 0.0}), G.multiply(sizes));
+        check(!M.contains(Zonotope(vec({0.0, 5 * s}), (G * 0.01).multiply(sizes)), "approx") &&
+                  M.contains(Zonotope(vec({0.0, 0.5 * s}), (G * 0.4).multiply(sizes)), "approx"),
+              b + ": mixed sizes at 1e" + std::to_string(e));
+        // the center 1 is far for the size s
+        const Zonotope O(vec({1.0, 1.0}), G * s);
+        check(O.contains(Zonotope(vec({1.0, 1.0}), G * (0.9 * s)), "approx") &&
+                  !O.contains(Zonotope(vec({1.0 + 5 * s, 1.0}), G * (0.01 * s)), "approx"),
+              b + ": off the origin at 1e" + std::to_string(e));
+    }
+}
+
 } // namespace
 
 
@@ -307,6 +444,11 @@ int main() {
         certificates_agree_with_the_program(b);
         flat_zonotopes_and_tolerances(b);
         batches_and_float32(b);
+        witnesses(b);
+        wrong_witnesses(b);
+        touching_sets(b);
+        every_scale(b);
+        tiny_and_mixed_sets(b);
     });
     checks_and_their_switch();
     return test::finish("zonotope contains");

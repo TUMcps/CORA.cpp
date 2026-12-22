@@ -2,7 +2,7 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       03-November-2026
-// Last update:   19-November-2026
+// Last update:   22-December-2026
 // Reviewed:      ---
 
 // CORA authors: Niklas Kochdumper
@@ -20,6 +20,7 @@
 #include "cora/sets/zonotope/zonotope.h"
 #include "testing.h"
 
+#include <cmath>
 #include <optional>
 #include <string>
 #include <vector>
@@ -114,6 +115,45 @@ void checks_and_their_switch() {
     check(Z.is_intersecting(Z), "is_intersecting: the same with the checks off");
 }
 
+/// Stated property: the answer for sets times s is that of the sets, for s from 1e-300 to 1e300 (at
+/// tol 0, which is absolute): overlapping sets, sets apart in no coordinate alone, and flat ones.
+void every_scale(const std::string &b) {
+    const Zonotope diamond(vec({0.0, 0.0}), Tensor({{0.5, 0.5}, {0.5, -0.5}}));
+    const Zonotope corner(vec({0.8, 0.8}), Tensor({{0.2, 0.0}, {0.0, 0.2}}));
+    const Zonotope reaching(vec({0.8, 0.8}), Tensor({{0.35, 0.0}, {0.0, 0.35}}));
+    const Zonotope segment(vec({0.0, 0.0}), Tensor({{1.0, 1.0}})),
+        parallel(vec({0.1, 0.0}), Tensor({{1.0, 1.0}})),
+        crossing(vec({0.1, 0.0}), Tensor({{1.0, -1.0}}));
+    for (int e = -300; e <= 300; e += 10) {
+        const double s = std::pow(10.0, e);
+        const std::string at = " at 1e" + std::to_string(e);
+        check(!(diamond * s).is_intersecting(corner * s, "exact", 0.0), b + ": apart" + at);
+        check((diamond * s).is_intersecting(reaching * s, "exact", 0.0), b + ": overlapping" + at);
+        check(!(segment * s).is_intersecting(parallel * s, "exact", 0.0), b + ": parallel" + at);
+        check((segment * s).is_intersecting(crossing * s, "exact", 0.0), b + ": crossing" + at);
+        // one coordinate of the size s, the other of the size 1
+        const Tensor sizes = Tensor({{1.0, s}});
+        const auto mixed = [&](const Zonotope &Z) {
+            return Zonotope(Z.center().multiply(sizes.squeeze(0)), Z.generators().multiply(sizes));
+        };
+        check(!mixed(diamond).is_intersecting(mixed(corner), "exact", 0.0),
+              b + ": mixed sizes, apart" + at);
+        check(mixed(diamond).is_intersecting(mixed(reaching), "exact", 0.0),
+              b + ": mixed sizes, overlapping" + at);
+    }
+}
+
+/// The sets of the bug: the solver's tolerances made sets that are 4 s apart meet below s = 1e-9.
+void tiny_sets(const std::string &b) {
+    for (int e = -12; e <= 0; ++e) {
+        const double s = std::pow(10.0, e);
+        const Tensor G = Tensor({{1.0, 0.0}, {0.0, 1.0}, {0.1, 0.1}});
+        const Zonotope Z(vec({0.0, 0.0}), G * s), far(vec({5 * s, 5 * s}), G * (0.01 * s));
+        check(!Z.is_intersecting(far) && !far.is_intersecting(Z),
+              b + ": apart at 1e" + std::to_string(e) + " at the default tol");
+    }
+}
+
 } // namespace
 
 
@@ -121,6 +161,8 @@ void checks_and_their_switch() {
 
 int main() {
     test::for_each_backend([](const std::string &b) {
+        every_scale(b);
+        tiny_sets(b);
         intersecting_known(b);
         intersecting_property(b);
     });
