@@ -446,12 +446,14 @@ nearest), so these ops are oracle debt; the requests that would close it:
 | `levelSet.intersectPolyZonotope` | `LevelSet.guardIntersectUnsolvable` (real) needs a float layer | `f` (expression tree), `pZ` (interval as a polynomial zonotope) | `pZ` |
 | `zonotope.reducePCA` | `Zonotope.pcaBasis` (`PCABasis.lean`, real) | `Z` | `Z` |
 
-`LevelSet::intersect` (CORA's `and_` with a polynomial zonotope, `intersect.cpp`) is `oracle`
-(CORA.cpp#602): `levelSet.intersect` (`LevelSet.intersectFloat`, nearest only) reproduces its
-arithmetic in its order, then CORA.cpp's constructor. Its inputs are what the level set's function
-gives: `f`, the gradient and the Hessian at the contracted box's center, the third derivatives over
-the box, and the box itself. `test_lean_level_set_intersect` computes these as intersect.cpp does
-and compares the empty and box verdicts, the center, every generator and the exponents bit for bit.
+`LevelSet::intersect` and `LevelSet::tighten_domain` are `oracle` (CORA.cpp#641): they are
+`levelSet.intersectSound` (`LevelSet.intersectSoundFloat`) and `levelSet.tightenDomain`
+(`LevelSet.tightenDomainFloat`), compared bit for bit on trees of `+ - * /`, negation, integer
+powers, `sqrt`, `exp`, `log`, `sin`, `cos`, `tan` and `atan`. Other functions have no tree in
+CORALean and no certificate. `conZonotope.rescaleIter`, `zonotope.containsWitness` and
+`polytope.isIntersecting` with a bundle (the guard test of a location) are compared too.
+`Expr::enclose` itself is not CORALean's interval extension for `sin` and `cos` (peaks against a
+midpoint form), `sqrt` and powers from 4 on (rounding), checked by `test_expr_range_property`.
 
 ## Neural networks and neural network controlled systems (PR "port/ainncs-a")
 
