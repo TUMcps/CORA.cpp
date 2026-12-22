@@ -10,7 +10,7 @@
 
 // Authors:       Claude Sonnet 5.5
 // Written:       16-December-2026
-// Last update:   ---
+// Last update:   22-December-2026
 // Reviewed:      ---
 
 // PROPERTY: coracpp/polytope/solver_programs
@@ -204,6 +204,27 @@ void hulls(Rng &rng) {
     }
 }
 
+/// Stated property: the hull programs answer the same for a cloud times s about any center: a
+/// square, its center and a point beyond an edge.
+void hulls_at_every_scale() {
+    for (int e = -300; e <= 300; e += 10) {
+        const double s = std::pow(10.0, e);
+        // about the origin, and about a point of the size 1 where s is above its rounding
+        for (const double c : {0.0, 1.0}) {
+            if (c != 0.0 && (e < -10 || e > 0)) {
+                continue;
+            }
+            const auto at = [&](double x, double y) { return Row{c + x * s, c + y * s}; };
+            const Rows square = {at(-1, -1), at(1, -1), at(-1, 1), at(1, 1), at(0.25, 0.5)};
+            const std::string where = " at 1e" + std::to_string(e);
+            check(priv_extreme_points(square) == std::vector<int64_t>{0, 1, 2, 3},
+                  "extreme points of a square" + where);
+            check(!priv_in_hull(square, at(1.5, 0.0)) && priv_in_hull(square, at(0.5, 0.5)),
+                  "in hull" + where);
+        }
+    }
+}
+
 /// The equalities as pairs of inequalities, and every method of compact, keep the points.
 void equalities_and_compaction(Rng &rng) {
     // an equality a x = c, as [A; Ae; -Ae]
@@ -288,6 +309,7 @@ int main() {
     Rng rng(30);
     programs(rng);
     hulls(rng);
+    hulls_at_every_scale();
     equalities_and_compaction(rng);
     return test::finish("polytope programs property");
 }
