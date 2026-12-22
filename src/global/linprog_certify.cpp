@@ -843,6 +843,7 @@ std::vector<LinProgCertificate> aux_offsets(const std::vector<Function> &F) {
 std::vector<Function> aux_functions(const std::vector<std::vector<double>> &directions,
                                     const std::vector<double> *G, const std::vector<double> *c) {
     std::vector<Function> F;
+    F.reserve(directions.size());
     for (const std::vector<double> &d : directions) {
         F.push_back({d, G, c});
     }

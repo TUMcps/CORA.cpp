@@ -44,7 +44,7 @@ def _register() -> None:
 if torch is not None:
 
     class TorchBackend(ArrayApiBackend):
-        """torch tensors through Python: any torch version, CPU and CUDA, autograd"""
+        """torch through Python: any torch version, CPU and CUDA; not certified (use lean)"""
 
         xp = torch_xp
         array_type = torch.Tensor
