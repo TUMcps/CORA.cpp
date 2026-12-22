@@ -32,13 +32,6 @@
    ],
    "reason": "test_lean_zono_bundle.cpp calls is_intersecting with \"approx\" and with the default \"exact\""
   },
-  "Zonotope.contains": {
-   "values": [
-    "approx",
-    "approx:st"
-   ],
-   "reason": "test_lean_zonotope_contains_approx.cpp calls contains(S) for sets with \"approx\" and \"approx:st\" and the check of the programs on, never with the default \"exact\""
-  },
   "Zonotope.enclose_points": {
    "values": [
     "stursberg"
@@ -1967,50 +1960,6 @@
      "HalfspaceRows.normalizeRowsFloat"
     ]
    }
-  ],
-  "zonotope.contains": [
-   {
-    "literal": "approx",
-    "status": "proven",
-    "limits": "for a set, not for points, where every method runs the exact test; with the check of the programs on (the default on lean)",
-    "reason": "true only if `containsZonotope` accepts a witness for the sets lifted by further coordinates (`containsZonotope_sound`), whose projections are the given sets",
-    "lean": [
-     "Float.Zonotope.containsZonotope"
-    ],
-    "theorems": [
-     "Float.Zonotope.containsZonotope_sound"
-    ]
-   },
-   {
-    "literal": "approx:st",
-    "status": "proven",
-    "limits": "for a set, not for points, where every method runs the exact test; with the check of the programs on (the default on lean)",
-    "reason": "true only if `containsZonotope` accepts a witness for the sets lifted by further coordinates (`containsZonotope_sound`), whose projections are the given sets",
-    "lean": [
-     "Float.Zonotope.containsZonotope"
-    ],
-    "theorems": [
-     "Float.Zonotope.containsZonotope_sound"
-    ]
-   },
-   {
-    "literal": "exact",
-    "status": "unproven",
-    "reason": "its \"inside\" is the solver's or a tolerance's word and is not checked: no theorem",
-    "lean": []
-   },
-   {
-    "literal": "exact:venum",
-    "status": "unproven",
-    "reason": "its \"inside\" is the solver's or a tolerance's word and is not checked: no theorem",
-    "lean": []
-   },
-   {
-    "literal": "exact:polymax",
-    "status": "unproven",
-    "reason": "its \"inside\" is the solver's or a tolerance's word and is not checked: no theorem",
-    "lean": []
-   }
   ]
  },
  "rows": {
@@ -2019,7 +1968,8 @@
   "coracpp/polytope/solver_programs": "the answers no theorem covers (Chebyshev center, hull membership, extreme points, points of maxima and supports): the solver's",
   "contSet/contSet/contains_": "of zonotopes the test calls the default \"exact\", which is not proven: its \"inside\" is not checked",
   "contSet/interval/contains_": "of zonotopes the test calls the default \"exact\", which is not proven: its \"inside\" is not checked; what the test asks of the interval itself is for points only",
-  "contSet/zonotope/contains_": "the default \"exact\" and its variants are not proven: their \"inside\" is not checked; what is proven is \"approx\" for sets, row contSet/zonotope/priv_zonotopeContainment_SadraddiniTedrake",
+  "contSet/zonotope/contains_": "no method is proven: an \"inside\" is the word of the solver or of a tolerance and is not checked",
+  "contSet/zonotope/priv_reduceScale": "what is proven is the check that the scaled template contains the zonotope, and only while the programs are checked; the scales are the solver's",
   "contSet/zonotope/isFullDim": "the library answers with a numerical rank or eigenvalues against a tolerance and does not run the proven check (a wrong true is known for scaled flat sets)",
   "contSet/polytope/isFullDim": "the library answers with a numerical rank or eigenvalues against a tolerance and does not run the proven check (a wrong true is known for scaled flat sets)",
   "contSet/ellipsoid/isFullDim": "the library answers with a numerical rank or eigenvalues against a tolerance and does not run the proven check",
