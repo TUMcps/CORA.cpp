@@ -26,9 +26,9 @@
 //
 // See also: linprog, exact_rational
 
-// Authors:       Claude Opus 5.5
+// Authors:       Claude Opus 5.5, Claude Sonnet 5.6
 // Written:       21-December-2026
-// Last update:   21-December-2026
+// Last update:   22-December-2026
 // Reviewed:      ---
 
 // CORA.cpp only: CORA trusts the solver's optimum
@@ -389,11 +389,13 @@ Q aux_cut53(const Q &q, bool up) {
     return Q(up ? s.ceil() : s.floor(), ExactInt(1)) * Q::pow2(-k);
 }
 
-/// The first of the candidates that is at most q (down) or at least q (up), none if no one is.
+/// The first of the candidates that is at most q (down) or at least q (up), none if no one is. A
+/// NaN, or the infinity of the other side, is no candidate: from_double reads it as a finite value.
 std::optional<double> aux_first(const Q &q, bool down, const std::vector<double> &candidates) {
+    constexpr double inf = std::numeric_limits<double>::infinity();
     for (const double v : candidates) {
         const Q exact = Q::from_double(v);
-        if (down ? exact <= q : q <= exact) {
+        if ((down ? v < inf : v > -inf) && (down ? exact <= q : q <= exact)) {
             return v;
         }
     }
