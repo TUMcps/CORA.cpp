@@ -41,6 +41,7 @@
 // Reviewed:      ---
 
 // CORA.cpp only: CORA's verify splits on the zonotope
+// CORA.cpp: coracpp/neuralNetwork/crown_bab
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
@@ -49,6 +50,7 @@
 #include "cora/global/tensor/tensor.h"
 #include "cora/global/tensor/tolerance.h"
 #include "cora/nn/layer/layer.h"
+#include "cora/nn/neural_network/nn_results.h"
 #include "cora/nn/neural_network/verify.h"
 #include "nn/neural_network/private/priv_verify.h"
 #include "nn/neural_network/private/priv_zono_batch.h"
@@ -394,6 +396,25 @@ Problem aux_problem_to(const Problem &P, DType dtype) {
     return S;
 }
 
+/// The tests' record of one call's nodes: their multipliers p and q, and whether float64 bounds
+/// them (`above`).
+void aux_record(const Tensor &p, const Tensor &q, const std::vector<int64_t> &above) {
+    std::vector<NnVerifyGuide> *guides = priv_guide_trace();
+    if (!guides || guides->empty()) {
+        return;
+    }
+    NnVerifyGuide &g = guides->back();
+    const std::size_t first = g.evaluated.size();
+    for (int64_t i = 0; i < p.shape()[0]; ++i) {
+        g.evaluated.push_back(false);
+        g.p.push_back(p.slice(0, i, i + 1).data());
+        g.q.push_back(q.slice(0, i, i + 1).data());
+    }
+    for (const int64_t i : above) {
+        g.evaluated[first + std::size_t(i)] = true;
+    }
+}
+
 /// aux_ascent, its steps on the copy `search` of P in another dtype (if given): the nodes whose
 /// bound there exceeds the margin are evaluated on P itself at the multipliers the steps ended
 /// at, >= 0, and only that bound is returned; the others' is -inf (open).
@@ -413,6 +434,7 @@ Tensor aux_bound(const Problem &P, const Problem *search, const Tensor &sg, Tens
     // the candidates: above the margin in the search dtype (not a number: none)
     const std::vector<int64_t> above = rough.greater(rough.full_like({1}, a.margin)).nonzero();
     std::vector<double> low(std::size_t(sg.shape()[0]), -kInf);
+    aux_record(p, q, above);
     if (!above.empty()) {
         Tensor pa = p.take(above, 0), qa = q.take(above, 0);
         const std::vector<double> sure =

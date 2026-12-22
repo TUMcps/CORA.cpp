@@ -168,6 +168,23 @@ class ZonoNet {
                                     const Tensor &splits) const;
 };
 
+/// The clamped bounds and their partial derivatives: lc = lc_l l + lc_u u, uc = uc_l l + uc_u u
+/// locally (the branch each min and max takes).
+struct ClampJacobian {
+    Tensor lc, uc, lc_l, lc_u, uc_l, uc_u;
+};
+
+/// The clamps of the layer's bounds by the remembered splits and their derivatives (splits
+/// undefined or empty: the bounds themselves).
+ClampJacobian priv_clamp_jacobian(int64_t first_id, const Tensor &l, const Tensor &u,
+                                  const Tensor &splits);
+
+/// The ids (B, k) of neuron splits that the children remember: nid with `j + first_id` where the
+/// layer splits the neuron j (inside) into two pieces and, with point_only, dr (B, n; undefined:
+/// 0) is 0 there.
+Tensor priv_remember_splits(const Tensor &nid, const Tensor &inside, const Tensor &j,
+                            const Tensor &dr, int64_t first_id, int64_t pieces, bool point_only);
+
 /// The net of a batch of q input generators as CORA's evaluateZonotopeBatch sets it up: every input
 /// generator a factor, the errors in slots and, past num_approx_err, in the radius dr.
 ZonoNet priv_batch_net(const NeuralNetwork &nn, int64_t q, const ZonotopeBatchOptions &options);
@@ -337,6 +354,7 @@ ZonoNet priv_zono_net_to(const ZonoNet &net, DType dtype, bool native = false);
 ZonoPropagation priv_record_to(const ZonoPropagation &out, DType dtype);
 ZonoBounds priv_bounds_to(const ZonoBounds &bounds, DType dtype);
 
+
 // The branch and bound on the root's affine form --------------------------------------------------
 
 /// The affine forms of the inputs of a ReLU net's crossing neurons (U of them, layer by layer)
@@ -466,6 +484,31 @@ std::pair<Tensor, Tensor> priv_box_image(const ZonoNet &net, std::size_t k, cons
 /// The line of CORA's poly_method "bounds" (aux_imgEncBatch) or CORALean's "singh" over [l, u].
 PrivLine priv_verify_line(Activation activation, const Tensor &l, const Tensor &u,
                           const std::string &poly_method);
+
+
+// CROWN's layer bounds ----------------------------------------------------------------------------
+
+/// The best lower bounds (B, R) of the rows (R, n) times layer top's input over `iterations`
+/// projected Adam steps of size `step` on the ReLU layers' lower slopes per row from CROWN's
+/// (start: per layer, (B, n)), the lines at `bounds`; none after the deadline.
+Tensor priv_crown_optimized(const ZonoPropagation &out, const ZonoNet &net,
+                            const ZonoBounds &bounds, const std::vector<Tensor> &start,
+                            std::size_t top, const Tensor &x, const Tensor &rad, const Tensor &rows,
+                            int64_t iterations, double step, double deadline, bool softmax_lse,
+                            bool products, double product_start, double steps_until);
+
+/// Whether the layers 0..k are convolutions in a chain with ReLUs between them: the input of a
+/// neuron of layer k then reads only the pixels of its receptive field (its window).
+bool priv_windowable(const ZonoNet &net, std::size_t k);
+
+/// The bounds of the neurons idx of layer k on their windows in chunks of the budget, intersected
+/// into l and u (1, n). Returns the neurons left unbounded (out of memory at one entry, or late).
+std::vector<int64_t> priv_window_bounds(const ZonoNet &net, const ZonoBounds &bounds,
+                                        const std::vector<Tensor> &start, std::size_t k,
+                                        const Tensor &x, const Tensor &rad,
+                                        const std::vector<int64_t> &idx, Tensor &l, Tensor &u,
+                                        int64_t iterations, double step, int64_t max_bytes,
+                                        double deadline, double steps_until, int64_t *backoffs);
 
 } // namespace cora::nn
 

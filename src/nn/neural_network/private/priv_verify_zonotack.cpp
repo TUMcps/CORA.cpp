@@ -75,6 +75,34 @@ ZonotackTrace *&aux_trace() {
 }
 
 
+// The tests' record of the choices ----------------------------------------------------------------
+
+/// Appends to the last batch of `record` the choices (B, k) of each of the B sets: input factors
+/// {g}, or, with the layers' widths, neurons {l, i} of the flat indices (past them: none).
+void aux_record(std::vector<std::vector<std::vector<std::vector<int64_t>>>> &record,
+                const Tensor &top, const std::vector<int64_t> &widths) {
+    const std::vector<double> at = top.data();
+    const int64_t B = top.shape()[0], k = top.shape()[1];
+    record.back().resize(std::size_t(B));
+    for (int64_t j = 0; j < B * k; ++j) {
+        std::vector<std::vector<int64_t>> &set = record.back()[std::size_t(j / k)];
+        auto i = int64_t(at[std::size_t(j)]);
+        if (widths.empty()) {
+            set.push_back({i});
+            continue;
+        }
+        // the layer of the flat index, and the neuron within it
+        for (std::size_t l = 0; l < widths.size(); ++l) {
+            if (i < widths[l]) {
+                set.push_back({int64_t(l), i});
+                break;
+            }
+            i -= widths[l];
+        }
+    }
+}
+
+
 // Indices and rows --------------------------------------------------------------------------------
 
 /// Host indices 0..n-1 not in `taken` (which is sorted).
@@ -480,6 +508,9 @@ std::string ConZonotopeBounding::branch_and_bound(NnProblem &problem, double dea
     net_->deadline = std::min(deadline, problem.deadline);
     found_ = &found;
     stats_ = &stats;
+    if (ZonotackTrace *trace = aux_trace()) {
+        trace->choices = NnVerifyChoices();
+    }
     // the memory budgets, where they are set
     if (slot_budget_ >= 0) {
         stats["slot_budget"] = slot_budget_;
@@ -589,6 +620,10 @@ ConZonotopeBounding::Step ConZonotopeBounding::aux_iteration(const Tensor &xi_, 
     const ZonoNet &net = *net_;
     Step step;
     priv_oom_site("zonotack_batch");
+    if (ZonotackTrace *trace = aux_trace()) {
+        trace->choices.splits.emplace_back();
+        trace->choices.relu_neurons.emplace_back();
+    }
     // 1. the check on the whole batch
     Tensor excluded_all, gap;
     std::vector<int64_t> open;
@@ -817,6 +852,14 @@ SplitRows ConZonotopeBounding::aux_split_constraints(const Tensor &xi, const Ten
         const Tensor top = heuristic(o_.neuron_split_heuristic).look_ahead
                                ? aux_look_ahead(xi, ri, ci, si, art, all, k)
                                : all.topk(k, 1).second;
+        if (ZonotackTrace *trace = aux_trace()) {
+            std::vector<int64_t> widths;
+            widths.reserve(art.out.layers.size());
+            for (const ZonoLayerRecord &rec : art.out.layers) {
+                widths.push_back(rec.l.shape()[1]);
+            }
+            aux_record(trace->choices.splits, top, widths);
+        }
         // the generator column, the pieces and the id of each chosen neuron, layer by layer
         Tensor R = xi.zeros_like({B, k, q}), off = xi.zeros_like({B, k, pieces - 1});
         Tensor nid = xi.zeros_like({B, k});
@@ -831,14 +874,8 @@ SplitRows ConZonotopeBounding::aux_split_constraints(const Tensor &xi, const Ten
                 aux_pieces_offsets(aux_at(rec.l, j), aux_at(rec.u, j), aux_at(rec.c_in, j), pieces,
                                    o_.neuron_split_position);
             off = Tensor::where(inside.expand_dims(-1), pieces_at, off);
-            // the bound is remembered for two pieces, at a point center only (the repair)
-            Tensor point = inside;
-            if (rec.dr_in.defined() && o_.remember_point_splits_only) {
-                point = point.multiply(aux_at(rec.dr_in, j).equal(j.zeros_like()));
-            }
-            if (pieces == 2) {
-                nid = Tensor::where(point, j + double(rec.first_id), nid);
-            }
+            nid = priv_remember_splits(nid, inside, j, rec.dr_in, rec.first_id, pieces,
+                                       o_.remember_point_splits_only);
             start += n;
         }
         rows.push_back(R);
@@ -857,6 +894,9 @@ SplitRows ConZonotopeBounding::aux_split_constraints(const Tensor &xi, const Ten
         const Tensor top = priv_compute_heuristic(o_.input_split_heuristic, in, Tensor(), 0, false)
                                .topk(nd, 1)
                                .second;
+        if (ZonotackTrace *trace = aux_trace()) {
+            aux_record(trace->choices.splits, top, {});
+        }
         // the cuts of [-1, 1] into equal pieces
         std::vector<double> cuts;
         for (int64_t i = 1; i < pieces; ++i) {
@@ -904,6 +944,14 @@ std::pair<Tensor, Tensor> ConZonotopeBounding::aux_relu_constraints(const Tensor
     const Tensor score = Tensor::concat(scores, 1);
     const int64_t k = std::min(n_relu_, score.shape()[1]);
     const Tensor top = score.topk(k, 1).second;
+    if (ZonotackTrace *trace = aux_trace()) {
+        std::vector<int64_t> widths;
+        widths.reserve(recs.size());
+        for (const ZonoLayerRecord *rec : recs) {
+            widths.push_back(rec->l.shape()[1]);
+        }
+        aux_record(trace->choices.relu_neurons, top, widths);
+    }
     Tensor A1 = top.zeros_like({B, k, q}), A2 = A1, b1 = top.zeros_like({B, k}), b2 = b1;
     // relu_constraint_faces "triangle" adds the chord above each crossing neuron
     const bool triangle = o_.relu_constraint_faces == "triangle";
@@ -1341,6 +1389,7 @@ Tensor priv_onehot(const Tensor &idx, int64_t n) {
     // 1. the indices equal to each column index
     return idx.expand_dims(-1).equal(idx.arange_like(n).reshape({1, 1, n}));
 }
+
 
 // The tests' record and the registry -------------------------------------------------------------
 

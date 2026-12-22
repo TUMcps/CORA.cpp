@@ -119,11 +119,29 @@
   "coracpp/location/guard_sets": {
    "description": "Reachable set of a location taken apart and put together, tested against a polytope guard, bases of a guard hyperplane"
   },
+  "coracpp/neuralNetwork/crown_bab": {
+   "description": "The ReLU splits of verify with CROWN's node bound (crown-bab) and on the root's affine form (affine-bab)"
+  },
   "coracpp/neuralNetwork/crown_bounds": {
    "description": "CROWN bounds of the inputs of the activation layers, for the zonotope"
   },
+  "coracpp/neuralNetwork/crown_windows": {
+   "description": "CROWN's layer bounds of a convolution chain on the windows of the receptive fields"
+  },
+  "coracpp/neuralNetwork/split_memory": {
+   "description": "The clamps of a layer's bounds by remembered neuron splits"
+  },
   "coracpp/neuralNetwork/verify_bounding": {
-   "description": "Phase 2 of the verification bounding: memory budget, CROWN, slopes, duals and relu-bab splits"
+   "description": "Phase 2 of the verification bounding: memory budget, CROWN, slopes and the root of crown-bab"
+  },
+  "coracpp/neuralNetwork/verify_dual_bound": {
+   "description": "The dual certificate of verify's check and the ReLU splits under it (relu-bab)"
+  },
+  "coracpp/neuralNetwork/verify_split_heuristics": {
+   "description": "The heuristics that choose verify's splits and the registries of its strategies"
+  },
+  "coracpp/neuralNetwork/verify_zonotope_bounding": {
+   "description": "Verify's bounding by the output zonotope of evaluate with input splits (bounding \"zonotope\")"
   },
   "coracpp/nonlinDASys/derivative_evaluation": {
    "description": "Dynamics f, constraints g and their Jacobians and Hessian enclosures of a differential-algebraic system (CORA calls the handles that derivatives.m writes)",

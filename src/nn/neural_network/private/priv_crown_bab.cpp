@@ -45,6 +45,7 @@
 // Reviewed:      ---
 
 // CORA.cpp only: CORA's verify splits on the zonotope
+// CORA.cpp: coracpp/neuralNetwork/crown_bab
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
@@ -52,6 +53,7 @@
 #include "cora/global/progress.h"
 #include "cora/global/tensor/tensor.h"
 #include "cora/nn/layer/layer.h"
+#include "cora/nn/neural_network/nn_results.h"
 #include "cora/nn/neural_network/verify.h"
 #include "global/tensor/device_memory.h"
 #include "nn/neural_network/private/priv_verify.h"
@@ -274,6 +276,8 @@ class CrownBab {
     Tensor choose(const Tensor &S, const Bounded &b) const;
     Tensor look_ahead(const Tensor &S, const Tensor &alpha, const Tensor &beta, const Bounded &b,
                       int64_t batch) const;
+    /// The tests' record of the slopes and multipliers at which the nodes of one call are bounded.
+    void record(const Bounded &b) const;
     /// look_ahead's pick, BaBSR's (choose) where it runs out of memory.
     Tensor branch(const Tensor &S, const Tensor &alpha, const Tensor &beta, const Bounded &b,
                   int64_t batch) const;
@@ -460,6 +464,7 @@ Bounded CrownBab::bound(const Tensor &S, const Tensor &alpha, const Tensor &beta
         const DType de = exact_.x.dtype();
         r.alpha = r.alpha.to(de).maximum(0.0).minimum(1.0);
         r.beta = r.beta.to(de).maximum(0.0);
+        record(r);
         // in chunks of what the record's passes hold (the search's batch may be larger)
         const int64_t N = S.shape()[0], chunk = std::max<int64_t>(1, exact_chunk_);
         const double exact_started = now_seconds();
@@ -482,6 +487,38 @@ Bounded CrownBab::bound(const Tensor &S, const Tensor &alpha, const Tensor &beta
     }
     stats_["crown_bab_bound_seconds"] += now_seconds() - started;
     return r;
+}
+
+
+// The tests' record -------------------------------------------------------------------------------
+
+void CrownBab::record(const Bounded &b) const {
+    std::vector<NnVerifyGuide> *guides = priv_guide_trace();
+    if (!guides || guides->empty()) {
+        return;
+    }
+    // per node, row and ReLU layer (empty: no crossing neuron) the numbers of the pass
+    const std::vector<Tensor> al = aux_expand(space_, b.alpha), be = aux_expand(space_, b.beta);
+    const auto row = [&](const std::vector<Tensor> &layers, int64_t i, int64_t k) {
+        std::vector<std::vector<double>> v;
+        for (std::size_t l = 0; l < layers.size(); ++l) {
+            if (net_.activations[l] == Activation::relu) {
+                v.push_back(layers[l].defined()
+                                ? layers[l].slice(0, i, i + 1).slice(1, k, k + 1).data()
+                                : std::vector<double>{});
+            }
+        }
+        return v;
+    };
+    NnVerifyGuide &g = guides->back();
+    for (int64_t i = 0; i < b.alpha.shape()[0]; ++i) {
+        g.alpha.emplace_back();
+        g.beta.emplace_back();
+        for (int64_t k = 0; k < K_; ++k) {
+            g.alpha.back().push_back(row(al, i, k));
+            g.beta.back().push_back(row(be, i, k));
+        }
+    }
 }
 
 
@@ -715,12 +752,29 @@ ZonoLayerRecord aux_record_in(const ZonoLayerRecord &rec, DType dtype) {
     return r;
 }
 
+// The tests' record of the searches --------------------------------------------------------------
+
+/// The record of priv_trace_guides, none by default.
+std::vector<NnVerifyGuide> *&aux_guides() {
+    static std::vector<NnVerifyGuide> *guides = nullptr;
+    return guides;
+}
+
 } // namespace
 
 
 // ===========================================  MAIN  =========================================== //
 
 // The entries -------------------------------------------------------------------------------------
+
+// The tests' record of the searches --------------------------------------------------------------
+
+void priv_trace_guides(std::vector<NnVerifyGuide> *guides) { aux_guides() = guides; }
+
+std::vector<NnVerifyGuide> *priv_guide_trace() { return aux_guides(); }
+
+
+// The searches ------------------------------------------------------------------------------------
 
 int priv_crown_bab(const ZonoPropagation &out, const ZonoNet &net, const ZonoBounds &bounds,
                    const Tensor &x, const Tensor &rad, const Tensor &rows, const Tensor &offsets,

@@ -54,6 +54,7 @@
 #include "cora/nn/layer/linear/conv2d.h"
 #include "global/format.h"
 #include "global/tensor/derived.h"
+#include "global/tensor/private/priv_sums_dense.h"
 #include "nn/layer/private/priv_linear_plan.h"
 
 #include <algorithm>
@@ -106,6 +107,11 @@ Tensor aux_conv(const Tensor &X, const LinearPlan &p, const Tensor &KT) {
 /// values, folded back onto the input pixels (col2im), (N, cin pixels_in).
 Tensor aux_conv_t(const Tensor &Y, const LinearPlan &p, const Tensor &K) {
     const int64_t N = Y.shape()[0], P = p.pixels_out, KK = p.offsets;
+    // the reference's order, the outputs' (channel, row, column): the dense matrix's product
+    if (priv_sums_dense(Y)) {
+        return Y.matmul(
+            aux_conv(Y.eye_like(p.cin * p.pixels_in), p, K.matrix_transpose()).matrix_transpose());
+    }
     const Tensor cols = K.matmul(Y.reshape({N, p.cout, P})).reshape({N, p.cin, KK * P});
     return aux_gather(cols, p.col2im)
         .reshape({N, p.cin, p.pixels_in, p.fold})

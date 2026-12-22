@@ -23,6 +23,7 @@
 
 // CORA authors: Lukas Koller
 // CORA: nn/@neuralNetwork/verify.m
+// CORA.cpp: coracpp/neuralNetwork/verify_zonotope_bounding
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 

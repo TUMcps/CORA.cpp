@@ -142,49 +142,6 @@ PrivLine aux_bounds_line(Activation activation, const Tensor &l, const Tensor &u
 
 // The reverse pass --------------------------------------------------------------------------------
 
-/// The neurons (B, n) of the layer from first_id that an earlier split held at least 0 (-id) and
-/// at most 0 (+id).
-std::pair<Tensor, Tensor> aux_split_masks(int64_t first_id, const Tensor &l, const Tensor &splits) {
-    const int64_t n = l.shape()[1];
-    const Tensor ids = (l.arange_like(n) + double(first_id)).reshape({1, 1, n});
-    const Tensor hit = splits.abs().expand_dims(-1).equal(ids);
-    const Tensor lower = hit.multiply(splits.less(splits.zeros_like()).expand_dims(-1)).any(1);
-    const Tensor upper = hit.multiply(splits.greater(splits.zeros_like()).expand_dims(-1)).any(1);
-    return {lower, upper};
-}
-
-/// The clamped bounds and their partial derivatives: lc = lc_l l + lc_u u, uc = uc_l l + uc_u u
-/// locally (the branch each min and max takes).
-struct ClampJacobian {
-    Tensor lc, uc, lc_l, lc_u, uc_l, uc_u;
-};
-
-ClampJacobian aux_clamp_jacobian(int64_t first_id, const Tensor &l, const Tensor &u,
-                                 const Tensor &splits) {
-    const Tensor zero = l.zeros_like(), one = l.ones_like();
-    if (!splits.defined() || splits.shape()[1] == 0) {
-        return {l, u, one, zero, zero, one};
-    }
-    const auto [lower, upper] = aux_split_masks(first_id, l, splits);
-    // lc = max(l, min(u, 0)) where held at least 0
-    const Tensor inner = u.minimum(zero);
-    const Tensor take_l = l.greater_equal(inner);
-    const Tensor lc = Tensor::where(lower, l.maximum(inner), l);
-    const Tensor lc_l = Tensor::where(lower, take_l, one);
-    const Tensor lc_u = Tensor::where(lower, (1.0 - take_l).multiply(u.less(zero)), zero);
-    // uc = min(u, max(lc, 0)) where held at most 0
-    const Tensor inner2 = lc.maximum(zero);
-    const Tensor take_u = u.less_equal(inner2);
-    const Tensor uc = Tensor::where(upper, u.minimum(inner2), u);
-    const Tensor via_lc = Tensor::where(upper, (1.0 - take_u).multiply(lc.greater(zero)), zero);
-    return {lc,
-            uc,
-            lc_l,
-            lc_u,
-            via_lc.multiply(lc_l),
-            Tensor::where(upper, take_u, one) + via_lc.multiply(lc_u)};
-}
-
 /// The partial derivatives of a line's slope m, offset o and radius r in l and u.
 struct LineJacobian {
     Tensor m_l, m_u, o_l, o_u, r_l, r_u;
@@ -561,7 +518,7 @@ Tensor aux_reverse(const ZonoPropagation &out, const ZonoNet &net, const Tensor 
                 g_reach = g_dr.defined() ? g_dr : rec.l.zeros_like();
             }
             // the line at the clamped bounds; c2 = m c1 + o, G2 = m G1, dr2 = |m| dr1 + reach
-            const ClampJacobian cl = aux_clamp_jacobian(rec.first_id, rec.l, rec.u, splits);
+            const ClampJacobian cl = priv_clamp_jacobian(rec.first_id, rec.l, rec.u, splits);
             const Activation act = net.activations[k];
             PrivLine line = aux_layer_line(net, k, c1, G1, dr1, cl.lc, cl.uc);
             LineJacobian J = aux_line_jacobian(net.activations[k], cl.lc, cl.uc, net.poly_method);
@@ -650,6 +607,7 @@ Tensor aux_reverse(const ZonoPropagation &out, const ZonoNet &net, const Tensor 
     }
     return acc[0].gen;
 }
+
 
 // A product's planes ------------------------------------------------------------------------------
 
@@ -1063,20 +1021,6 @@ ZonoInput ZonoNet::input_zonotope(const Tensor &x, const Tensor &r, const Tensor
 
     // 5. the zonotope
     return in;
-}
-
-std::pair<Tensor, Tensor> ZonoNet::clamp(int64_t first_id, const Tensor &l, const Tensor &u,
-                                         const Tensor &splits) const {
-    // 1. the neurons that the splits constrain: -id at least 0, +id at most 0
-    const auto [lower, upper] = aux_split_masks(first_id, l, splits);
-
-    // 2. the bounds clamped to the splits' side of 0
-    const Tensor zero = l.zeros_like();
-    const Tensor lc = Tensor::where(lower, l.maximum(u.minimum(zero)), l);
-    const Tensor uc = Tensor::where(upper, u.minimum(lc.maximum(zero)), u);
-
-    // 3. the clamped bounds
-    return {lc, uc};
 }
 
 

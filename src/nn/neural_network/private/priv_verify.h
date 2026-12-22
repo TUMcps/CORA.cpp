@@ -30,6 +30,7 @@
 
 #include "cora/global/tensor/tensor.h"
 #include "cora/global/tensor/tolerance.h"
+#include "cora/nn/neural_network/nn_results.h"
 #include "cora/nn/neural_network/options/nn_verify_options.h"
 #include "cora/nn/neural_network/verify.h"
 
@@ -88,6 +89,8 @@ Tensor priv_compute_heuristic(const std::string &name, const HeuristicInputs &in
 struct ZonotackTrace {
     /// The centers, radii, cases and lower bounds of each batch.
     std::vector<Tensor> x, r, cases, lower;
+    /// The heuristics' choices of the last branch and bound, batch by batch.
+    NnVerifyChoices choices;
     /// The ReLU rows of the last prepare.
     int64_t relu_rows = 0;
 };
@@ -95,6 +98,12 @@ struct ZonotackTrace {
 /// The tests' record of the batches: every batch of the bounding "conzonotope" goes into trace
 /// from here on (nullptr: none).
 void priv_trace_zonotack(ZonotackTrace *trace);
+
+/// The tests' record of the searches of crown-bab and affine-bab: the numbers at which the steps in
+/// the search dtype end go into guides from here on (nullptr: none).
+void priv_trace_guides(std::vector<NnVerifyGuide> *guides);
+/// The record of priv_trace_guides.
+std::vector<NnVerifyGuide> *priv_guide_trace();
 
 /// The polish of the attack "pgd": Adam's floor of the second moment's root, and the best loss
 /// within which it starts.

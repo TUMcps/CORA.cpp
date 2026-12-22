@@ -38,6 +38,7 @@
 #include "cora/global/oracle/zonotope.h"
 #include "cora/global/tensor/tensor.h"
 #include "cora/nn/neural_network/neural_network.h"
+#include "cora/nn/neural_network/nn_results.h"
 #include "cora/nn/neural_network/options/nn_verify_options.h"
 #include "cora/sets/zonotope/zonotope.h"
 
@@ -498,11 +499,12 @@ struct NnVerifyRun {
     std::map<std::string, double> counts;
 };
 
-/// neuralNetwork.verifyZonotack (nearest only): Float.SetBasedNet.verify, CORA.cpp's verify at
-/// "conzonotope" or "zonotope-alpha" (backward_bound, limited generators) with "zonotack", on a
-/// dense ReLU chain, binary32 intervals and finite rows, at the options CORA.cpp reads there.
+/// neuralNetwork.verifyZonotack (nearest only): Float.SetBasedNet.verify, CORA.cpp's verify on a
+/// ReLU chain with binary32 intervals. `choices`: CORA.cpp's splits and neurons with ReLU rows
+/// (none: the oracle's input splits, no ReLU rows).
 NnVerifyRun verify_zonotack(const nn::NeuralNetwork &nn, const nn::NnProperty &property,
-                            const nn::NnVerifyOptions &options);
+                            const nn::NnVerifyOptions &options,
+                            const nn::NnVerifyChoices *choices = nullptr);
 
 /// The run of neuralNetwork.verifyCrownBab: the verdict, the counterexample and its output (sat),
 /// the counts open_polytopes, nodes, verified_nodes (affine_verified, affine_nodes with
@@ -518,11 +520,12 @@ struct NnCrownBabRun {
     std::optional<double> root_margin;
 };
 
-/// neuralNetwork.verifyCrownBab (nearest only): CORALean's Float.SetBasedNet.verifyCrownBab,
-/// CORA.cpp's verify at refinement_method "crown-bab" (with affine_bab) on a dense ReLU chain,
-/// without steps in float32, CROWN's windows or the closing attack.
+/// neuralNetwork.verifyCrownBab (nearest only): Float.SetBasedNet.verifyCrownBab, CORA.cpp's
+/// "crown-bab" (with affine_bab) on a ReLU chain without CROWN's windows or the closing attack.
+/// The steps in float32 only choose numbers: the oracle bounds the nodes at `guides`.
 NnCrownBabRun verify_crown_bab(const nn::NeuralNetwork &nn, const nn::NnProperty &property,
-                               const nn::NnVerifyOptions &options);
+                               const nn::NnVerifyOptions &options,
+                               const std::vector<nn::NnVerifyGuide> *guides = nullptr);
 
 /// One descent of neuralNetwork.verifyPgd: per row its last point and best point (rows, n), its
 /// best loss and whether it has one (false: CORA.cpp's infinity, the loss then 0).

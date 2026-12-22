@@ -48,8 +48,10 @@ using cora::nn::HeuristicInputs;
 using cora::nn::Layer;
 using cora::nn::NeuralNetwork;
 using cora::nn::NnProperty;
+using cora::nn::NnVerifyGuide;
 using cora::nn::NnVerifyOptions;
 using cora::nn::NnVerifyResult;
+using cora::nn::priv_trace_guides;
 using cora::nn::priv_trace_zonotack;
 using cora::nn::ZonotackTrace;
 
@@ -87,7 +89,9 @@ NnProperty aux_property(oracle::Random &rnd, int64_t n, int64_t m, int64_t cases
     for (int64_t k = 0; k < cases; ++k) {
         p.poly_case.push_back(k);
         std::vector<double> rows(std::size_t(K * m), 0.0);
-        if (K == 1) {
+        if (m == 1) {
+            rows.assign(std::size_t(K), 1.0);
+        } else if (K == 1) {
             rows[0] = 1.0;
             rows[std::size_t(1 + k % (m - 1))] = -1.0;
         } else {
@@ -121,7 +125,7 @@ double aux_least_row(oracle::Random &rnd, const NeuralNetwork &nn, const NnPrope
 }
 
 /// CORA's verify at the bounding "conzonotope" in the oracle's scope.
-NnVerifyOptions aux_options() {
+[[maybe_unused]] NnVerifyOptions aux_options() {
     NnVerifyOptions o;
     o.bounding_method = "conzonotope";
     o.refinement_method = "zonotack";
@@ -143,15 +147,17 @@ Tensor aux_plain(const Tensor &t) { return t + 0.0; }
 
 /// The run of CORA.cpp against the oracle's: the verdict, the point, the batches, the counts.
 /// The oracle runs at `theirs_o` (default: o); `open_end`: a branch and bound that ended in an
-/// error has no count of its batches or its longest queue.
-void aux_check_run(const std::string &what, const NeuralNetwork &nn, const NnProperty &p,
-                   const NnVerifyOptions &o, const NnVerifyOptions *theirs_o = nullptr,
-                   bool open_end = false) {
+/// error has no count of its batches or its longest queue. Returns CORA.cpp's verdict.
+[[maybe_unused]] std::string aux_check_run(const std::string &what, const NeuralNetwork &nn,
+                                           const NnProperty &p, const NnVerifyOptions &o,
+                                           const NnVerifyOptions *theirs_o = nullptr,
+                                           bool open_end = false) {
     ZonotackTrace trace;
     priv_trace_zonotack(&trace);
     const NnVerifyResult mine = nn.verify(p, 1e6, o);
     priv_trace_zonotack(nullptr);
-    const lean::NnVerifyRun theirs = lean::verify_zonotack(nn, p, theirs_o ? *theirs_o : o);
+    const lean::NnVerifyRun theirs =
+        lean::verify_zonotack(nn, p, theirs_o ? *theirs_o : o, &trace.choices);
     test::check(mine.status == theirs.status,
                 what + ": the verdict " + mine.status + " is the oracle's " + theirs.status);
     if (mine.status == "sat" && theirs.status == "sat") {
@@ -200,6 +206,52 @@ void aux_check_run(const std::string &what, const NeuralNetwork &nn, const NnPro
         const double count = it == mine.stats.end() ? 0.0 : it->second;
         test::check(count == value, what + ": " + key + " " + std::to_string(count) +
                                         " is the oracle's " + std::to_string(value));
+    }
+    return mine.status;
+}
+
+/// CORA.cpp's verify at "crown-bab" against the oracle's: the verdict, the point, the counts. An
+/// oracle's "unknown" leaves the closing attack, which the oracle does not run.
+[[maybe_unused]] void aux_check_crown_run(const std::string &what, const NeuralNetwork &nn,
+                                          const NnProperty &p, const NnVerifyOptions &o,
+                                          std::map<std::string, int> &seen) {
+    // the numbers at which the steps in the search dtype end go to the oracle
+    std::vector<NnVerifyGuide> guides;
+    priv_trace_guides(&guides);
+    const NnVerifyResult mine = nn.verify(p, 1e6, o);
+    priv_trace_guides(nullptr);
+    const lean::NnCrownBabRun theirs = lean::verify_crown_bab(nn, p, o, &guides);
+    ++seen[theirs.status];
+    test::check(mine.status == theirs.status ||
+                    (theirs.status == "unknown" && mine.status == "sat"),
+                what + ": the verdict " + mine.status + " is the oracle's " + theirs.status);
+    if (mine.status == "sat" && theirs.status == "sat") {
+        const auto n = int64_t(mine.x.size()), m = int64_t(mine.y.size());
+        oracle::check(what + " x", aux_plain(Tensor::like(p.lo, mine.x, {n})), theirs.x);
+        oracle::check(what + " y", aux_plain(Tensor::like(p.lo, mine.y, {m})), theirs.y);
+    }
+    // the counts under CORA.cpp's names of the statistics
+    const auto stat = [&](const std::string &key) {
+        const auto it = mine.stats.find(key);
+        return it == mine.stats.end() ? 0.0 : it->second;
+    };
+    const std::map<std::string, std::string> names = {
+        {"open_polytopes", "crown_bab_open_polytopes"},
+        {"nodes", "crown_bab_nodes"},
+        {"verified_nodes", "crown_bab_verified_nodes"},
+        {"affine_verified", "affine_bab_verified"},
+        {"affine_nodes", "affine_bab_nodes"}};
+    for (const auto &[key, value] : theirs.counts) {
+        test::check(stat(names.at(key)) == value, what + ": " + key + " " +
+                                                      std::to_string(stat(names.at(key))) +
+                                                      " is the oracle's " + std::to_string(value));
+    }
+    // a search of CORA.cpp's where the oracle searched, to the same least root margin
+    const bool searched = mine.stats.count("crown_bab_root_margin") > 0;
+    test::check(searched == theirs.root_margin.has_value(), what + ": a search as the oracle's");
+    if (searched && theirs.root_margin) {
+        test::check(stat("crown_bab_root_margin") == *theirs.root_margin,
+                    what + ": the oracle's root margin");
     }
 }
 

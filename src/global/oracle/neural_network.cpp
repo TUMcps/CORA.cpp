@@ -197,14 +197,14 @@ std::string aux_activation_name(Activation a) {
     }
 }
 
-// A chain of dense layers as the wire's list {W, b, activation}, and the dtype of its weights.
+// A chain as the wire's list {W, b, activation}, a convolution as its matrix, and the dtype.
 Json aux_chain(const NeuralNetwork &nn, std::string &dtype) {
-    if (!nn.is_dense() || !nn.is_chain()) {
-        CORA_FAIL(Error::not_supported, "the forms and passes take a chain of dense layers");
+    if (!nn.is_chain()) {
+        CORA_FAIL(Error::not_supported, "the forms and passes take a chain of linear layers");
     }
     Json list = Json::array();
     for (std::size_t k = 0; k < nn.pairs().layers.size(); ++k) {
-        const Tensor W(nn.pairs().layers[k].W);
+        const Tensor W(nn.pairs().layers[k].dense());
         dtype = W.dtype();
         Json j = Json::object();
         j.set("W", W.to_json())
@@ -466,6 +466,7 @@ std::pair<Tensor, Tensor> softmax_sum_bounds(const cora::Tensor &W, const cora::
                                                      {"k", int64_t(30)}});
     return {r.get<Tensor>("inf"), r.get<Tensor>("sup")};
 }
+
 
 // CROWN's backward bound --------------------------------------------------------------------------
 
@@ -729,6 +730,7 @@ Interval sensitivity(const NeuralNetwork &nn, const cora::Tensor &x) {
     return ask("neuralNetwork.sensitivity", {{"layers", Wire(chain, dtype)}, {"x", aux_column(x)}})
         .get<Interval>("J");
 }
+
 
 // The zonotope batch's gradients ------------------------------------------------------------------
 
@@ -1071,9 +1073,76 @@ std::vector<RegionPoly> find_region_polys(double tol, int64_t order, double l_ma
     return out;
 }
 
+// per batch and open set the choices, each a list of numbers
+Json aux_choices(const std::vector<std::vector<std::vector<std::vector<int64_t>>>> &batches) {
+    Json out = Json::array();
+    for (const auto &batch : batches) {
+        Json b = Json::array();
+        for (const auto &set : batch) {
+            Json t = Json::array();
+            for (const auto &choice : set) {
+                Json c = Json::array();
+                for (const int64_t v : choice) {
+                    c.push(Json(double(v)));
+                }
+                t.push(c);
+            }
+            b.push(t);
+        }
+        out.push(b);
+    }
+    return out;
+}
+
+// a column per ReLU layer
+Json aux_columns_of(const std::vector<std::vector<double>> &layers) {
+    Json a = Json::array();
+    for (const auto &l : layers) {
+        a.push(aux_list(l).to_json());
+    }
+    return a;
+}
+
+// the guides of verifyCrownBab: per search its case, polytope and nodes
+Json aux_guides(const std::vector<nn::NnVerifyGuide> &guides) {
+    Json list = Json::array();
+    for (const nn::NnVerifyGuide &g : guides) {
+        Json e = Json::object();
+        e.set("case", Json(double(g.box_case)));
+        if (g.polytope >= 0) {
+            e.set("polytope", Json(double(g.polytope)));
+        }
+        // the nodes: affine-bab's multipliers, or crown-bab's slopes and multipliers per row
+        Json nodes = Json::array();
+        if (g.affine) {
+            e.set("affine", Json(true));
+            for (std::size_t i = 0; i < g.p.size(); ++i) {
+                Json node = Json::object();
+                node.set("evaluated", Json(bool(g.evaluated[i])));
+                node.set("p", aux_list(g.p[i]).to_json());
+                node.set("q", aux_list(g.q[i]).to_json());
+                nodes.push(node);
+            }
+        }
+        for (std::size_t i = 0; i < g.alpha.size(); ++i) {
+            Json node = Json::array();
+            for (std::size_t k = 0; k < g.alpha[i].size(); ++k) {
+                Json row = Json::object();
+                row.set("alpha", aux_columns_of(g.alpha[i][k]));
+                row.set("beta", aux_columns_of(g.beta[i][k]));
+                node.push(row);
+            }
+            nodes.push(node);
+        }
+        e.set("nodes", nodes);
+        list.push(e);
+    }
+    return list;
+}
+
 // the run of the loop on the property, the options by CORA.cpp's names
 NnVerifyRun verify_zonotack(const NeuralNetwork &nn, const NnProperty &property,
-                            const NnVerifyOptions &o) {
+                            const NnVerifyOptions &o, const nn::NnVerifyChoices *choices) {
     // the network, the property (A flat by polytope) and the options the loop reads
     std::string dtype;
     std::vector<Operand> args = aux_problem(nn, property, dtype);
@@ -1101,6 +1170,11 @@ NnVerifyRun verify_zonotack(const NeuralNetwork &nn, const NnProperty &property,
                                                           ? int64_t(0)
                                                           : int64_t(o.num_relu_constraints)}});
     aux_bounding_options(o, args);
+    args.push_back({"fourier_motzkin_order", o.fourier_motzkin_order});
+    if (choices) {
+        args.push_back({"split_choices", Wire(aux_choices(choices->splits), dtype)});
+        args.push_back({"relu_row_choices", Wire(aux_choices(choices->relu_neurons), dtype)});
+    }
     const Reply r = ask("neuralNetwork.verifyZonotack", args);
     // the verdict, the counterexample, the batches and the counts
     NnVerifyRun run;
@@ -1127,7 +1201,8 @@ NnVerifyRun verify_zonotack(const NeuralNetwork &nn, const NnProperty &property,
 }
 
 NnCrownBabRun verify_crown_bab(const NeuralNetwork &nn, const NnProperty &property,
-                               const NnVerifyOptions &o) {
+                               const NnVerifyOptions &o,
+                               const std::vector<nn::NnVerifyGuide> *guides) {
     // the network, the property and the options of crown-bab and of CROWN's bounds at the root
     std::string dtype;
     std::vector<Operand> args = aux_problem(nn, property, dtype);
@@ -1165,6 +1240,9 @@ NnCrownBabRun verify_crown_bab(const NeuralNetwork &nn, const NnProperty &proper
                                  {"machine_eps", machine_eps()},
                                  {"empty_side", numerics::kEmptySide},
                                  {"tiny", numerics::kTiny}});
+    }
+    if (guides) {
+        args.push_back({"guides", Wire(aux_guides(*guides), dtype)});
     }
     const Reply r = ask("neuralNetwork.verifyCrownBab", args);
     // the verdict, the counterexample and the counts

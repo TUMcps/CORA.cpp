@@ -861,7 +861,7 @@
   },
   "neuralNetwork.verifyCrownBab": {
    "status": "proven",
-   "reason": "the handler runs `Float.SetBasedNet.verifyCrownBab`; `unsat` is `SetBasedNet.verifyCrownBab_verified`, `sat` `verifyCrownBab_falsified`.",
+   "reason": "the handler runs `Float.SetBasedNet.verifyCrownBab`; `unsat` is `SetBasedNet.verifyCrownBab_verified` at any slopes, multipliers and next neurons (`guides`: CORA.cpp's steps in the search dtype), `sat` `verifyCrownBab_falsified`.",
    "lean": [
     "Float.SetBasedNet.verifyCrownBab"
    ],
@@ -872,15 +872,28 @@
    "flags": [
     "dtype:dops.guaranteed"
    ],
-   "limits": "dense ReLU chains; `crown_bab_search` false, `affine_bab_search` false, `affine_bab_steps` 0, no CROWN windows, no product planes, `crown_bab_fsb` 0; the closing attack is `verifyPgd`'s"
+   "limits": "chains of dense, convolution, batch normalization and average pooling layers with ReLU; no CROWN windows, no product planes; the closing attack is `verifyPgd`'s"
   },
   "neuralNetwork.verifyHeuristic": {
    "status": "conditional",
    "reason": "covers the input-split score inside the proven configuration of neuralNetwork.verifyZonotack; its use for neuron splits and ReLU rows is outside CORALean's verify"
   },
   "neuralNetwork.verifyZonotack": {
-   "status": "conditional",
-   "reason": "proven for dense ReLU chains at `fourier_motzkin_order` \"coralean\", `exact_backprop` false, input splits only (`num_neuron_splits` 0, `num_relu_constraints` 0): `unsat` is `SetBasedNet.verify_encloseChain_verified` (bounding conzonotope) or `verify_crownBounding_verified` (`zonotope-alpha` / `backward_bound`, either `alpha_method`, limited `num_init_gens` / `num_approx_err` with `alpha_method` \"crown\"), `sat` `verify_falsified`. Limits: the VNN-COMP presets run `fourier_motzkin_order` \"cora\" and `exact_backprop` true, which no theorem covers; neuron-split rows, ReLU rows and folded bounding are not modelled; convolutions are not tested"
+   "status": "proven",
+   "reason": "the handler runs `Float.SetBasedNet.verify` with CORA.cpp's order of Fourier-Motzkin, splits (`split_choices`) and ReLU rows (`relu_row_choices`); `unsat` is `SetBasedNet.verify_encloseChain_verified` (bounding conzonotope) or `verify_crownBounding_verified` (`zonotope-alpha` / `backward_bound`), `sat` `verify_falsified`; any split covers (`verify_children_cover`). `dops.guaranteed` refuses a negative margin only, and the probe of `step_rescale` is the test whether a box stopped moving, which only ends the refinement.",
+   "limits": "chains of dense, convolution, batch normalization and average pooling layers with ReLU; no clamp by a remembered neuron split, no dual certificate, no folded bounding; a limited `num_init_gens` needs the input_split_heuristic zono-norm-gradient and a limited `num_init_gens` or `num_approx_err` the alpha_method \"crown\"",
+   "lean": [
+    "Float.SetBasedNet.verify"
+   ],
+   "theorems": [
+    "Float.SetBasedNet.verify_encloseChain_verified",
+    "Float.SetBasedNet.verify_crownBounding_verified",
+    "Float.SetBasedNet.verify_falsified"
+   ],
+   "flags": [
+    "dtype:dops.guaranteed",
+    "probe:Float.SetBasedNet.step_rescale"
+   ]
   },
   "nnLayer.backpropZonotopeBatch": {
    "status": "proven",

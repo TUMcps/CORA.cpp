@@ -1,11 +1,11 @@
-// priv_verify_phase2 - the memory budget, CROWN and the split strategies of the bounding
+// priv_verify_phase2 - the memory budget, CROWN and crown-bab of the bounding
 //
 // What the options add to the zonotack loop (docs/nn_verification.md): the memory budget (fewer
 // error slots and input generators, the rest in the interval center), the check's CROWN rounds and
-// backward bound, zonotope-alpha's optimized slopes (and its registration), the dual certificate,
-// the look-ahead neuron split ("fsb"), the ReLU-split branch and bound on a frozen zonotope
-// (relu-bab, its root net, the lean root check) and with CROWN's node bound (crown-bab,
-// affine-bab). The zonotack loop itself is priv_verify_zonotack.cpp.
+// backward bound, zonotope-alpha's optimized slopes (and its registration), and the ReLU-split
+// branch and bound with CROWN's node bound (crown-bab, affine-bab) with its root net and the lean
+// root check. The zonotack loop itself is priv_verify_zonotack.cpp, the dual certificate and
+// relu-bab priv_verify_relu_bab.cpp, the look-ahead neuron split priv_verify_heuristics.cpp.
 //
 // See also: priv_verify_zonotack.h, priv_verify_zonotack.cpp, priv_crown_bab.cpp,
 //           priv_verify_dual.cpp
@@ -19,7 +19,7 @@
 // Last update:   03-December-2026
 // Reviewed:      ---
 
-// CORA.cpp only: Phase 2 of verify's bounding (memory budget, CROWN, slopes, duals, relu-bab)
+// CORA.cpp only: Phase 2 of verify's bounding (memory budget, CROWN, slopes, crown-bab)
 // CORA.cpp: coracpp/neuralNetwork/verify_bounding
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
@@ -28,6 +28,7 @@
 #include "cora/global/tensor/tensor.h"
 #include "cora/global/tensor/tolerance.h"
 #include "cora/nn/layer/layer.h"
+#include "cora/nn/neural_network/nn_results.h"
 #include "cora/nn/neural_network/options/nn_verify_options.h"
 #include "cora/nn/neural_network/verify.h"
 #include "global/tensor/device_memory.h"
@@ -181,31 +182,6 @@ void ConZonotopeBounding::aux_optimize(const Tensor &xi, const Tensor &ri, const
 
 
 // The dual and CROWN lower bounds -----------------------------------------------------------------
-
-Tensor ConZonotopeBounding::aux_dual_margins(const ZonoPropagation &out, const Tensor &si) const {
-    // 1. the number of sets, and the dual rows of the splits and the ReLU faces
-    const int64_t B = out.c.shape()[0];
-    const auto [C, d] = priv_dual_rows(out, *net_, si, o_.dual_relu_rows);
-
-    // 2. without dual rows the margins are the zonotope's
-    if (!C.defined()) {
-        return aux_margins(out);
-    }
-
-    // 3. the polytopes' rows a_k y - b_k at the zonotope's center
-    Tensor base = out.c.matmul(AT_) - b_.reshape({P_ * K_});
-
-    // 4. less the interval center's radius at its worst, |a_k| dr
-    if (out.dr.defined()) {
-        base = base - out.dr.matmul(abs_at_);
-    }
-
-    // 5. the rows' coefficients w on the generators, and their dual lower bound (priv_dual_lower)
-    const Tensor w = out.G.matmul(AT_).permute_dims({0, 2, 1});
-    const Tensor dual =
-        priv_dual_lower(w, C, d, o_.dual_iterations, o_.dual_step_size, problem_->options().dtype);
-    return (base + dual).reshape({B, P_, K_});
-}
 
 Tensor ConZonotopeBounding::aux_crown_alpha_excluded(const Tensor &xi, const Tensor &ri,
                                                      const Tensor &ci, const Tensor &si,
@@ -449,86 +425,6 @@ Tensor ConZonotopeBounding::aux_alpha_excluded(const Tensor &xi_, const Tensor &
 }
 
 
-// The branch and bound of ReLU splits on a frozen zonotope ----------------------------------------
-
-// sound: a split only intersects with true facts of its phase (nn_verification.md, relu-bab)
-
-// NOLINT(length): the boxes' search, which holds the verdict and the net across boxes
-std::string ConZonotopeBounding::aux_relu_bab(NnProblem &problem,
-                                              std::map<std::string, double> &stats) {
-    // 1. the boxes of the problem; the verdict is unsat unless a polytope stays open
-    const int64_t boxes = problem.outer_lo.shape()[0];
-    std::string status = "unsat";
-
-    // 2. each box: its root zonotope, the split order, then each open polytope's branch and bound
-    for (int64_t i = 0; i < boxes; ++i) {
-        const auto [xi, ri, ci] = aux_box(problem, i);
-        const Tensor si = xi.zeros_like({1, 0});
-        // 2.a a slot for every crossing neuron's error, as the root's budget allows (a new net_)
-        if (i == 0) {
-            aux_relu_bab_slots(problem, xi, ri, stats);
-        }
-        const ZonoNet &net = *net_;
-        // 2.b the root once: the zonotope, its ReLU slopes optimized ("zonotope-alpha")
-        Tensor excluded;
-        ZonoInput in;
-        ZonoPropagation out;
-        ZonoBounds bounds;
-        {
-            const StepTimer timer(&stats, "relu_bab_root_seconds", xi.device_id());
-            in = net.input_zonotope(xi, ri);
-            out = net.forward(in.c, in.dr, in.G, si, nullptr, true);
-            // CROWN's bounds of the layers' inputs at the zonotope's (nn_verification.md, relu-bab)
-            if (o_.relu_bab_crown_rounds > 0) {
-                aux_relu_bab_crown(xi, ri, si, out, bounds, stats);
-            }
-            const ZonoBounds *given = o_.relu_bab_crown_rounds > 0 ? &bounds : nullptr;
-            excluded = aux_excluded(out, ci);
-            // CROWN's backward bound of the rows the zonotope left open, as the check's
-            if (o_.backward_bound && excluded.min().item() == 0) {
-                excluded = aux_excluded_lower(
-                    aux_crown_lower(out, xi, ri, si, aux_margins(out), excluded, false), ci);
-            }
-            if (alpha_ && o_.relu_bab_alpha_iterations > 0 && excluded.min().item() == 0) {
-                std::vector<Tensor> alpha;
-                excluded = aux_alpha_excluded(xi, ri, ci, si, excluded, &alpha,
-                                              o_.relu_bab_alpha_iterations, given);
-                out = net.forward(in.c, in.dr, in.G, si, nullptr, true, &alpha, given);
-                excluded = excluded.maximum(aux_excluded(out, ci));
-            }
-        }
-        // 2.c the crossing neurons, split in the order of their lines' errors (largest first)
-        const PrivSplitTable table = priv_split_table(out, net);
-        const std::vector<double> er = table.er.data();
-        std::vector<int64_t> order(er.size());
-        for (std::size_t j = 0; j < order.size(); ++j) {
-            order[j] = int64_t(j);
-        }
-        std::stable_sort(order.begin(), order.end(), [&](int64_t a, int64_t b) {
-            return er[std::size_t(a)] > er[std::size_t(b)];
-        });
-        stats["relu_bab_crossing"] = std::max(stats["relu_bab_crossing"], double(order.size()));
-        stats["relu_bab_slotless"] = std::max(stats["relu_bab_slotless"], double(table.slotless));
-        stats["relu_bab_dual_steps"] = double(o_.relu_bab_dual_steps);
-        // 2.d every open polytope on its own frontier, the weakest first (one open: unknown)
-        const std::vector<int64_t> open = aux_open_polytopes(out, excluded);
-        stats["relu_bab_open_polytopes"] += double(open.size());
-        for (const int64_t p : open) {
-            const int res = aux_relu_bab_polytope(problem, p, out, in, table, order, ci, stats);
-            if (res == 2) {
-                return "sat";
-            }
-            if (res == 0 || aux_late()) {
-                return "unknown";
-            }
-        }
-    }
-
-    // 3. every box verified
-    return status;
-}
-
-
 // The branch and bound of ReLU splits with the CROWN node bound -----------------------------------
 
 // sound: each node's bound is weak duality over its inputs (nn_verification.md, crown-bab)
@@ -593,15 +489,28 @@ std::string ConZonotopeBounding::aux_crown_bab(NnProblem &problem,
         };
         // the steps' copy in the search dtype (the bounds that decide stay float64)
         const DType sdt = problem.options().dtype;
-        const bool searching = o_.crown_bab_search && sdt != xi.dtype();
+        // (the tests' record takes this path at any dtype: the lean backend has float64 only)
+        const bool searching =
+            o_.crown_bab_search && (sdt != xi.dtype() || priv_guide_trace() != nullptr);
         ZonoNet net_s = searching ? priv_zono_net_to(net, sdt, o_.native_conv) : ZonoNet(net);
         const ZonoPropagation out_s = searching ? priv_record_to(out, sdt) : ZonoPropagation();
         const ZonoBounds bounds_s = searching ? priv_bounds_to(bounds, sdt) : ZonoBounds();
         net_s.deadline = net.deadline;
         const CrownBabSearch store{&out_s, &net_s, &bounds_s};
         const CrownBabSearch *search = searching ? &store : nullptr;
+        // the tests' record: a search each, of polytope p (-1: the roots)
+        const auto record = [&](int64_t p, bool affine_forms) {
+            if (std::vector<NnVerifyGuide> *guides = priv_guide_trace()) {
+                NnVerifyGuide g;
+                g.box_case = int64_t(ci.item());
+                g.polytope = p;
+                g.affine = affine_forms;
+                guides->push_back(std::move(g));
+            }
+        };
         // the roots of all open polytopes' rows at once: one verified row excludes its polytope
         if (open.size() > 1) {
+            record(-1, false);
             open = aux_crown_bab_roots(out, bounds, xi, ri, open, co, search, stats);
         }
         // affine-bab: the one-row polytopes' slopes and root bounds at once, in float64 (ReLU nets)
@@ -626,7 +535,8 @@ std::string ConZonotopeBounding::aux_crown_bab(NnProblem &problem,
                     ao.bisections = o_.affine_bab_bisections;
                     ao.polyak = o_.affine_bab_polyak;
                     ao.margin = co.margin;
-                    ao.search = o_.affine_bab_search && sdt != xi.dtype();
+                    ao.search = o_.affine_bab_search &&
+                                (sdt != xi.dtype() || priv_guide_trace() != nullptr);
                     ao.search_dtype = sdt;
                     ao.max_bytes = co.max_bytes;
                     ao.frontier_bytes = co.frontier_bytes;
@@ -646,6 +556,7 @@ std::string ConZonotopeBounding::aux_crown_bab(NnProblem &problem,
                     stats["affine_bab_crossing"] = double(lines.table.U);
                     affine = lines.table.applicable;
                     if (affine) {
+                        record(p, true);
                         res = priv_affine_bab(lines.table, out, net, bounds, A, b, ao, stats);
                     }
                 } catch (const std::exception &error) {
@@ -664,6 +575,7 @@ std::string ConZonotopeBounding::aux_crown_bab(NnProblem &problem,
             }
             if (res == 0 && !aux_late()) {
                 const StepTimer timer(&stats, "crown_bab_search_seconds", xi.device_id());
+                record(p, false);
                 res = priv_crown_bab(out, net, bounds, xi, ri, A, b, co, check, stats, search);
             }
             if (res == 2) {
@@ -1290,326 +1202,6 @@ void ConZonotopeBounding::aux_relu_bab_crown(const Tensor &xi, const Tensor &ri,
 
     // 8. the statistics after the rounds
     tally(out, "after");
-}
-
-
-// The nodes of the ReLU splits --------------------------------------------------------------------
-
-// NOLINT(length): the branch and bound over one polytope, which holds its frontier across steps
-int ConZonotopeBounding::aux_relu_bab_polytope(NnProblem &problem, int64_t p,
-                                               const ZonoPropagation &out, const ZonoInput &in,
-                                               const PrivSplitTable &table,
-                                               const std::vector<int64_t> &order_, const Tensor &ci,
-                                               std::map<std::string, double> &stats) {
-    // 1. the search's dtype, the numbers of factors and splittable neurons, the input's size
-    const DType dtype = problem.options().dtype;
-    const int64_t q = net_->q, U = int64_t(order_.size()), n0 = in.c.shape()[1];
-
-    // 2. the polytope's rows a_k y - b_k as base_k + w_k beta, beta in [-1, 1]^q
-    const Tensor A = A_.slice(0, p, p + 1).squeeze(0), b = b_.slice(0, p, p + 1).squeeze(0);
-    const Tensor real = real_row_.slice(0, p, p + 1).squeeze(0);
-    const Tensor w = out.G.squeeze(0).matmul(A.matrix_transpose()).matrix_transpose(); // (K, q)
-
-    // 3. the rows' values at the zonotope's center
-    Tensor base = out.c.matmul(A.matrix_transpose()).squeeze(0) - b;
-
-    // 4. less the interval center's radius at its worst
-    if (out.dr.defined()) {
-        base = base - out.dr.matmul(A.abs().matrix_transpose()).squeeze(0);
-    }
-
-    // 5. a padding row decides nothing; the splits' order starts as the table's
-    base = Tensor::where(real, base, base.full_like({1}, -kInf)); // a padding row decides nothing
-    const Tensor zero_w = w.zeros_like({1, q});
-    std::vector<int64_t> order = order_;
-
-    // 6. order "output": the neurons with the largest |w_k| at their slot first
-    if (o_.relu_bab_order == "output") {
-        const std::vector<double> col = table.col.data(), wa = w.abs().max(0).data();
-        std::vector<double> score(col.size(), -1); // no slot: after all, as the error orders
-        for (std::size_t j = 0; j < col.size(); ++j) {
-            if (col[j] >= 0) {
-                score[j] = wa[std::size_t(col[j])];
-            }
-        }
-        std::stable_sort(order.begin(), order.end(), [&](int64_t lhs, int64_t rhs) {
-            return score[std::size_t(lhs)] > score[std::size_t(rhs)];
-        });
-    }
-
-    // 7. the root's bound: the best row's, the weakest open polytope's (below 0: open)
-    const double root = (base - w.abs().sum(-1)).max().item();
-    stats["relu_bab_root_margin"] =
-        std::min(stats.count("relu_bab_root_margin") ? stats["relu_bab_root_margin"] : kInf, root);
-
-    // 8. a node of depth d: its d splits, then the faces of the next min(relu_bab_faces, U - d)
-    const auto faces = [&](int64_t d) { return std::min<int64_t>(o_.relu_bab_faces, U - d); };
-    const auto subset = [&](int64_t n) {
-        const std::vector<int64_t> j(order.begin(), order.begin() + n);
-        // the table's rows of the first n neurons of the order
-        PrivSplitTable t;
-        t.rows = table.rows.take(j, 0);
-        t.c = table.c.take(j, 0);
-        t.dr = table.dr.take(j, 0);
-        t.rows_out = table.rows_out.take(j, 0);
-        t.c_out = table.c_out.take(j, 0);
-        t.dr_out = table.dr_out.take(j, 0);
-        t.l = table.l.take(j, 0);
-        t.u = table.u.take(j, 0);
-        return t;
-    };
-
-    // 9. the nodes' signs (0 for the faces), their dual bound (priv_dual_lower_phases)
-    const auto signs = [&](const Tensor &sg, int64_t m) {
-        return m == 0 ? sg : Tensor::concat({sg, sg.zeros_like({sg.shape()[0], m})}, 1);
-    };
-    const auto bound = [&](const PrivSplitTable &sub, const Tensor &sg, int64_t m, const Tensor &l0,
-                           Tensor *best, int64_t steps) {
-        const StepTimer timer(&stats, "relu_bab_bound_seconds");
-        return base.expand_dims(0) + priv_dual_lower_phases(w, sub, signs(sg, m), steps,
-                                                            o_.dual_step_size, dtype, l0, best);
-    };
-    Tensor L;
-
-    // 10. the root: no split, the faces only, more steps; above the margin it is decided
-    {
-        const int64_t m = faces(0);
-        Tensor lows;
-        if (m > 0) {
-            lows = bound(subset(m), w.zeros_like({1, 0}), m, w.zeros_like({1, K_, 3 * m}), &L,
-                         o_.relu_bab_root_steps);
-        } else {
-            lows = (base - w.abs().sum(-1)).expand_dims(0);
-            L = w.zeros_like({1, K_, 0}).to(dtype);
-        }
-        // decided at the root: no split
-        stats["relu_bab_root_faces_margin"] = lows.max(1).min().item();
-        if (lows.max(1).min().item() > o_.verified_margin) {
-            stats["relu_bab_polytopes_verified"] += 1;
-            return 1;
-        }
-    }
-
-    // 11. the open nodes in parts of one depth, the last part's children first
-    struct Part {
-        Tensor S, L;
-        int64_t d = 0;
-    };
-    const auto bytes = [&](const Part &x) {
-        const int64_t D = x.d + faces(x.d);
-        return x.S.shape()[0] * (8 * x.d + 4 * 3 * K_ * D);
-    };
-    const int64_t cap = o_.relu_bab_frontier_bytes > 0 ? o_.relu_bab_frontier_bytes
-                                                       : problem.batch_memory_budget / 4;
-
-    // 12. the largest part, the first part (no split, the root's multipliers) and the bytes held
-    const int64_t part_cap = std::max<int64_t>(1, cap / 16);
-    std::vector<Part> parts{{w.zeros_like({1, 0}), L, 0}};
-    int64_t held = bytes(parts.back());
-
-    // 13. the parts: split the next neuron of the last part, bound the children, keep the open ones
-    while (!parts.empty()) {
-        if (aux_late()) {
-            return 0;
-        }
-        const Part x = parts.back();
-        parts.pop_back();
-        held -= bytes(x);
-        const int64_t d = x.d;
-        if (d >= U) {
-            return 0; // every crossing neuron split, still open: the lines cannot decide
-        }
-        // the children split neuron order[d]: s = +1: inactive, z <= 0; -1: active, z >= 0
-        const int64_t m0 = faces(d), m1 = faces(d + 1), D1 = d + 1 + m1;
-        const PrivSplitTable sub = subset(D1);
-        const int64_t F = x.S.shape()[0];
-        const Tensor plus = x.S.ones_like({F, 1});
-        const Tensor S2 = Tensor::concat(
-            {Tensor::concat({x.S, plus}, 1), Tensor::concat({x.S, plus.negative()}, 1)}, 0);
-        // the parents' multipliers: the splits', 0 for the new split, the faces left, 0 for a new
-        const Tensor z1 = x.L.zeros_like({F, K_, 1});
-        const int64_t D0 = d + m0;
-        std::vector<Tensor> blocks;
-        for (int64_t k = 0; k < 3; ++k) {
-            blocks.push_back(x.L.slice(2, k * D0, k * D0 + d));
-            blocks.push_back(z1);
-            if (m0 > 1) {
-                blocks.push_back(x.L.slice(2, k * D0 + d + 1, (k + 1) * D0));
-            }
-            const int64_t fresh = m1 - std::max<int64_t>(m0 - 1, 0);
-            if (fresh > 0) {
-                blocks.push_back(x.L.zeros_like({F, K_, fresh}));
-            }
-        }
-        const Tensor L1 = Tensor::concat(blocks, 2);
-        const Tensor L2 = Tensor::concat({L1, L1}, 0);
-        // the children in chunks of a quarter of the batch's memory (the root holds the rest)
-        const int64_t per_node = 8 * (4 * K_ * q + 30 * K_ * D1 + 2 * q);
-        const int64_t chunk =
-            std::max<int64_t>(1, problem.batch_memory_budget / 4 / std::max<int64_t>(1, per_node));
-        std::vector<Tensor> keep_s, keep_l, keep_low;
-        for (int64_t at = 0; at < 2 * F; at += chunk) {
-            if (aux_late()) {
-                return 0;
-            }
-            // one chunk of the children: their bounds from their parents' multipliers
-            const int64_t to = std::min(2 * F, at + chunk);
-            const Tensor s = S2.slice(0, at, to), l0 = L2.slice(0, at, to);
-            Tensor best;
-            const Tensor low = bound(sub, s, m1, l0, &best, o_.relu_bab_dual_steps);
-            // verified: some row's float64 bound above the margin
-            const Tensor margin = low.max(1); // (N)
-            const Tensor done = margin.greater(margin.full_like({1}, o_.verified_margin));
-            std::vector<int64_t> kept = priv_where(1.0 - done);
-            stats["relu_bab_nodes"] += double(to - at);
-            stats["relu_bab_verified_nodes"] += double((to - at) - int64_t(kept.size()));
-            if (kept.empty()) {
-                continue;
-            }
-            // infeasible (Farkas over the interval) among the rest: min_beta mu^T (C beta - d) > 0
-            std::vector<int64_t> open = kept;
-            if (o_.relu_bab_farkas_steps > 0) {
-                const Tensor farkas =
-                    priv_dual_lower_phases(zero_w, sub, signs(s.take(kept, 0), m1),
-                                           o_.relu_bab_farkas_steps, o_.dual_step_size, dtype)
-                        .squeeze(1);
-                const Tensor empty = farkas.greater(farkas.full_like({1}, o_.verified_margin));
-                open = priv_where(1.0 - empty);
-                stats["relu_bab_infeasible_nodes"] += double(kept.size() - open.size());
-                for (int64_t &v : open) {
-                    v = kept[std::size_t(v)];
-                }
-            }
-            if (open.empty()) {
-                continue;
-            }
-            // the open children stay, with their multipliers and bounds
-            keep_s.push_back(s.take(open, 0));
-            keep_l.push_back(best.take(open, 0));
-            keep_low.push_back(low.take(open, 0));
-        }
-        stats["relu_bab_depth"] = std::max(stats["relu_bab_depth"], double(d + 1));
-        if (keep_s.empty()) {
-            continue;
-        }
-        const Tensor S = Tensor::concat(keep_s, 0), Lk = Tensor::concat(keep_l, 0);
-        const Tensor lows = Tensor::concat(keep_low, 0);
-        stats["relu_bab_open_margin"] = lows.max(1).min().item(); // the weakest open node's
-        // witnesses: the factors minimizing the row nearest to deciding, at the weakest nodes
-        if (o_.relu_bab_witnesses > 0) {
-            const StepTimer timer(&stats, "relu_bab_witness_seconds");
-            const int64_t M = std::min<int64_t>(o_.relu_bab_witnesses, S.shape()[0]);
-            const Tensor pick = lows.max(1).negative().topk(M, 0).second;
-            const Tensor sp = S.take(pick, 0), lp = Lk.take(pick.to(Lk.dtype()), 0);
-            // the Lagrangian's minimizer for the row k* nearest to deciding (all rows must hold)
-            const Tensor hot = priv_onehot(lows.take(pick, 0).argmax(1, true), K_).squeeze(1);
-            Tensor mins;
-            priv_dual_lower_phases(w, sub, signs(sp, m1), 0, o_.dual_step_size, dtype, lp, nullptr,
-                                   &mins);
-            const Tensor beta = mins.multiply(hot.expand_dims(-1)).sum(1); // (M, q)
-            const int64_t q0 = in.G.shape()[1];
-            const Tensor xs = in.c + beta.slice(1, 0, q0).matmul(in.G.squeeze(0));
-            if (priv_check_points(problem, xs.reshape({M, n0}), ci.broadcast_to({M}), *found_)) {
-                return 2;
-            }
-        }
-        // the children as parts of at most part_cap bytes, all the parts at most cap
-        const Part all{S, Lk, d + 1};
-        const int64_t n = S.shape()[0], part_bytes = bytes(all);
-        const int64_t pieces = std::max<int64_t>(1, (part_bytes + part_cap - 1) / part_cap);
-        const int64_t size = (n + pieces - 1) / pieces;
-        for (int64_t at = 0; at < n; at += size) {
-            const int64_t to = std::min(n, at + size);
-            parts.push_back({S.slice(0, at, to), Lk.slice(0, at, to), d + 1});
-            held += bytes(parts.back());
-        }
-        double nodes = 0;
-        for (const Part &y : parts) {
-            nodes += double(y.S.shape()[0]);
-        }
-        stats["relu_bab_frontier_peak"] = std::max(stats["relu_bab_frontier_peak"], nodes);
-        if (held > cap) {
-            stats["relu_bab_frontier_cut"] = 1;
-            return 0;
-        }
-    }
-
-    // 14. no node is left open: the polytope is verified
-    stats["relu_bab_polytopes_verified"] += 1;
-    return 1;
-}
-
-
-// The lookahead of the neuron splits -------------------------------------------------------------
-
-// NOLINT(length): the children's bounds, one statement per tensor
-Tensor ConZonotopeBounding::aux_look_ahead(const Tensor &xi, const Tensor &ri, const Tensor &ci,
-                                           const Tensor &si, const Artifacts &art,
-                                           const Tensor &score, int64_t k) const {
-    // 1. the numbers of sets, columns and candidates, and the best columns of the score
-    const int64_t B = xi.shape()[0], cols = score.shape()[1];
-    const int64_t C = std::min(std::max(k, o_.look_ahead_candidates), cols);
-    const Tensor cand = score.topk(C, 1).second;
-
-    // 2. the neuron id of every column of the score (0 for the padding columns)
-    std::vector<Tensor> id_cols;
-    id_cols.reserve(art.out.layers.size() + 1);
-
-    // 3. the ids of each activation layer's neurons
-    for (const ZonoLayerRecord &rec : art.out.layers) {
-        id_cols.push_back(rec.l.arange_like(rec.l.shape()[1]) + double(rec.first_id));
-    }
-
-    // 4. the padding columns' ids (0), and the candidates' ids
-    id_cols.push_back(xi.zeros_like({k}));
-    const Tensor all_ids = Tensor::concat(id_cols, 0).reshape({1, cols}).broadcast_to({B, cols});
-    const Tensor ids = all_ids.take_along_axis(cand, 1);
-
-    // 5. each candidate's two children: at least 0 (-id) and at most 0 (+id) (FSB)
-    const Tensor sides = Tensor::concat({ids.negative(), ids}, 1).reshape({B * 2 * C, 1});
-    std::vector<int64_t> each;
-
-    // 6. each set's rows for its 2 C children
-    for (int64_t i = 0; i < B; ++i) {
-        for (int64_t j = 0; j < 2 * C; ++j) {
-            each.push_back(i);
-        }
-    }
-
-    // 7. the children's record: only the layers' bounds, repeated per child
-    ZonoPropagation light;
-
-    // 8. each layer's bounds taken per child
-    for (const ZonoLayerRecord &rec : art.out.layers) {
-        ZonoLayerRecord r;
-        r.index = rec.index;
-        r.first_id = rec.first_id;
-        r.l = rec.l.take(each, 0);
-        r.u = rec.u.take(each, 0);
-        light.layers.push_back(r);
-    }
-
-    // 9. the children's splits, and their lower bounds by CROWN's backward pass
-    const Tensor child_splits = Tensor::concat({si.take(each, 0), sides}, 1);
-    const Tensor lower = (priv_backward_lower(light, *net_, child_splits, xi.take(each, 0),
-                                              ri.take(each, 0), AT_.matrix_transpose()) -
-                          b_.reshape({P_ * K_}))
-                             .reshape({B, 2 * C, P_, K_});
-
-    // 10. a child's objective: the worst polytope of the case, by the polytope's best row
-    const Tensor other = ci.expand_dims(1).not_equal(poly_case_.expand_dims(0)).expand_dims(1);
-    const Tensor best = Tensor::where(other, lower.full_like({1}, kInf), lower.max(3));
-    const Tensor child = best.min(2);
-
-    // 11. a pair of children is worth the smaller; padding and filtered columns never win
-    Tensor value = child.slice(1, 0, C).minimum(child.slice(1, C, 2 * C));
-    const Tensor allowed =
-        score.take_along_axis(cand, 1).isfinite().multiply(ids.not_equal(ids.zeros_like()));
-    value = Tensor::where(allowed, value, value.full_like({1}, -kInf));
-
-    // 12. the k candidates of the largest value
-    const Tensor order = value.argsort(1, true).slice(1, 0, k);
-    return cand.take_along_axis(order, 1);
 }
 
 

@@ -2,10 +2,11 @@
 //
 // ConZonotopeBounding is CORA's verify (ICLR 2026, Algorithm 1) on the batched zonotopes of
 // priv_zono_batch: priv_verify_zonotack.cpp has CORA's loop (the check, the falsification, the
-// splits, the refinement of Prop. 2), priv_verify_phase2.cpp the CORA.cpp-only parts that the
-// options switch on (zonotope-alpha's slopes, CROWN's bounds, the dual certificate, relu-bab and
-// crown-bab). The timer of a step, the children, the split rows and the artifacts of a batch are
-// the two files' shared parts.
+// splits, the refinement of Prop. 2), priv_verify_phase2.cpp, priv_verify_relu_bab.cpp and
+// priv_verify_heuristics.cpp the CORA.cpp-only parts that the options switch on (zonotope-alpha's
+// slopes, CROWN's bounds, crown-bab; the dual certificate and relu-bab; the look-ahead split). The
+// timer of a step, the children, the split rows and the artifacts of a batch are their shared
+// parts.
 //
 // See also: priv_verify_zonotack.cpp, priv_verify_phase2.cpp, priv_verify.h
 //
