@@ -12,7 +12,7 @@ tools, the programs and how to run them, and the rows that CORALean backs bit-ex
 | AINNCS | 27 | 23 of 23 in ARCH26 (24 of 25 equal CORA's; the two new rows verify what no tool did) | 21 of 23 | 19.1 / 13.8 | 39 / 25 (23 instances) |
 
 <!-- BEGIN overall -->
-Over the 85 instances, 2336 of 3361 rows (69.5%) that they execute and that can be bit-exact are bit-exact against CORALean's `nearest` oracle (the rows summed per instance, CORA's private functions included; constructors and accessors are left out, see `docs/coverage/README.md`).
+Over the 85 instances, 2304 of 3325 rows (69.3%) that they execute and that can be bit-exact are bit-exact against CORALean's `nearest` oracle (the rows summed per instance, CORA's private functions included; constructors and accessors are left out, see `docs/coverage/README.md`).
 <!-- END overall -->
 
 The speedups are over the instances where CORA.cpp's verdict is the expected one and the ARCH26 report
@@ -135,11 +135,11 @@ for both steps, 5e-5, 3e-4 and 1e-2, where both verify (closed form 4.3e-6, 9.6e
 | ISSC01_ISU02 | 0 (ARCH23) | 0 | 0.181 | 7/8 bit-exact, 1 property | - | - | - | - |
 | ISSF01_ISS01 | 1 (ARCH23) | 1 | 0.707 | 7/8 bit-exact, 1 property | - | - | - | - |
 | ISSF01_ISU01 | 0 (ARCH23) | 0 | 0.184 | 7/8 bit-exact, 1 property | - | - | - | - |
-| RAND01 | 1 (ARCH23) | 1 | 0.00271 | 15/17 bit-exact, 2 property | - | - | - | - |
-| RAND02 | 0 (ARCH23) | 0 | 0.0138 | 15/17 bit-exact, 2 property | - | - | - | - |
-| RND01 | 1 | 1 | 0.0319 | 15/17 bit-exact, 2 property | 3.88 | 5.72 | 0.18 (JuliaReach) [c] | 5.64 |
+| RAND01 | 1 (ARCH23) | 1 | 0.00271 | 7/8 bit-exact, 1 property | - | - | - | - |
+| RAND02 | 0 (ARCH23) | 0 | 0.0138 | 7/8 bit-exact, 1 property | - | - | - | - |
+| RND01 | 1 | 1 | 0.0319 | 7/8 bit-exact, 1 property | 3.88 | 5.72 | 0.18 (JuliaReach) [c] | 5.64 |
 | RND02 | 1 | 1 | 0.212 | 8/9 bit-exact, 1 property | 2882 | 0.42 | 0.42 (CORA) [c] | 1.99 |
-| RND03 | 1 | 1 | 25.6 | 15/17 bit-exact, 2 property | 37.6 | 37.34 | 37.34 (CORA) [c] | 1.46 |
+| RND03 | 1 | 1 | 25.6 | 7/8 bit-exact, 1 property | 37.6 | 37.34 | 37.34 (CORA) [c] | 1.46 |
 | RND04 | 1 | 1 | 1.42 | 8/9 bit-exact, 1 property | 6.13 | 7.77 | 7.77 (CORA) [c] | 5.46 |
 | RND05 | 1 | 1 | 8.42 | 8/9 bit-exact, 1 property | 22.99 | 45.86 | 45.86 (CORA) [c] | 5.45 |
 | RND06 | 1 | 1 | 32.9 | 9/9 bit-exact, 0 property | - | 26.70 | 26.70 (CORA) [c] | 0.813 |
@@ -919,11 +919,11 @@ of scope cannot be, and is left out of the denominator (`docs/coverage/benchmark
 | PLAD01_BND42 | 19/27 | 8 | 28 |
 | PLAN01 | 42/54 | 12 | 31 |
 | QUAD-reach | 47/69 | 22 | 41 |
-| RAND01 | 15/17 | 2 | 27 |
-| RAND02 | 15/17 | 2 | 27 |
-| RND01 | 15/17 | 2 | 27 |
+| RAND01 | 7/8 | 1 | 27 |
+| RAND02 | 7/8 | 1 | 27 |
+| RND01 | 7/8 | 1 | 27 |
 | RND02 | 8/9 | 1 | 26 |
-| RND03 | 15/17 | 2 | 27 |
+| RND03 | 7/8 | 1 | 27 |
 | RND04 | 8/9 | 1 | 26 |
 | RND05 | 8/9 | 1 | 26 |
 | RND06 | - | not measured | - |
