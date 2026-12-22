@@ -30,7 +30,7 @@
 
 // Authors:       Claude Sonnet 5.6
 // Written:       21-December-2026
-// Last update:   ---
+// Last update:   22-December-2026
 // Reviewed:      ---
 
 // CORA.cpp only: MATLAB CORA has no proofs.
@@ -494,6 +494,15 @@ std::set<std::string> aux_operations_of(const std::set<std::string> &keys) {
     return out;
 }
 
+/// Whether the oracle operation is that of another class with the name of the function's member:
+/// zonotope.contains, which the tests of an interval ask too, for Interval.contains.
+bool aux_of_another_class(const std::string &operation, const std::string &function) {
+    const std::size_t dot = operation.find('.'), split = function.rfind('.');
+    return split != std::string::npos &&
+           aux_plain(operation.substr(dot + 1)) == aux_plain(function.substr(split + 1)) &&
+           aux_plain(operation.substr(0, dot)) != aux_plain(function.substr(0, split));
+}
+
 /// The status of one value: from a decision on the arm, its own rows (priv_reducePCA), an oracle
 /// operation of its name (reducePca) or, if the certificate tests run it, the operation's rows;
 /// else none.
@@ -507,9 +516,10 @@ Variant aux_variant(const std::string &function, const Value &value,
     const auto runs = table.runs.find(function);
     const bool listed = runs != table.runs.end() &&
                         std::count(runs->second.begin(), runs->second.end(), value.name) != 0;
-    // 1. a decision on the arm
+    // 1. a decision on the arm, of this class
     for (const std::string &op : operations) {
-        if (const auto arm = table.arms.find({op, value.name}); arm != table.arms.end()) {
+        const auto arm = table.arms.find({op, value.name});
+        if (arm != table.arms.end() && !aux_of_another_class(op, function)) {
             return {arm->second.status, op + ": " + arm->second.reason, {}};
         }
     }

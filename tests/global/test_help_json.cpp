@@ -211,6 +211,25 @@ void proof_fields() {
     check(listed, "its rows and their operations");
     // a private helper without a test of its own is listed and does not weaken the status
     check(aux_any(reduce["rows"], "status", "none"), "the helper of reduce: " + reduce.dump());
+    // contains of two zonotopes: the sufficient test is proven, "exact" is not
+    const auto status_in = [](const std::string &function, const std::string &name) {
+        const Json page = help_json(function)["proof"];
+        for (const Json &v : page["variants"].items) {
+            if (v["name"].text == name) {
+                return v["status"].text;
+            }
+        }
+        return std::string("missing");
+    };
+    check(help_json("Zonotope.contains")["proof"]["status"].text == "unproven" &&
+              status_in("Zonotope.contains", "exact") == "unproven" &&
+              status_in("Zonotope.contains", "approx") == "proven" &&
+              status_in("Zonotope.contains", "approx:st") == "proven",
+          "contains of the zonotope by method");
+    // the tests of an interval ask zonotope.contains too: no decision about its own methods
+    check(status_in("Interval.contains", "exact") == "proven" &&
+              status_in("Interval.contains", "approx") == "none",
+          "the methods of another class keep their status");
     // conditional: the condition is the reason
     const Json order = help_json("NeuralNetwork.sensitivity")["proof"];
     check(order["status"].text == "conditional" &&
