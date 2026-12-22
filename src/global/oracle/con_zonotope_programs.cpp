@@ -1,5 +1,6 @@
-// con_zonotope_programs - the rows on the factors of a constrained zonotope cut by a polytope, in
-// CORALean (the client of its programs is polytope.boxPrograms, lean/polytope_programs.h)
+// con_zonotope_programs - the rows of a cut on a constrained zonotope's factors, in CORALean
+//
+// The programs of such a set are asked through polytope.boxPrograms (lean/polytope_programs.h).
 //
 // See also: lean/con_zonotope_programs.h, lean/request.h
 

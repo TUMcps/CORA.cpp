@@ -107,8 +107,7 @@ terminal::Style aux_style(const char *name) {
     }
     const bool tty = py::hasattr(stream, "isatty") && stream.attr("isatty")().cast<bool>();
     const py::object encoding = py::getattr(stream, "encoding", py::none());
-    // a stream of text without an encoding (io.StringIO) holds any character; the locale, and on
-    // Windows the console's code page, say nothing about it
+    // a stream of text without an encoding (io.StringIO) holds any character, whatever the console
     return terminal::detect(tty, encoding.is_none() ? "utf-8" : encoding.cast<std::string>());
 }
 

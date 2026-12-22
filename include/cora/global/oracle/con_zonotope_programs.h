@@ -1,11 +1,14 @@
-// con_zonotope_programs - lean::con_zonotope_cut, the rows of a cut on a constrained zonotope's factors
+// con_zonotope_programs - lean::con_zonotope_cut, the rows of a cut on the factors
 //
 // Syntax:
 //           lean::ConZonotopeCut r = lean::con_zonotope_cut(Z, A, b, Ae, be);
 //
 // Inputs:
 //           Z - the set on the host (n, m, c, G, A, b)
-//           A, b, Ae, be - the polytope {A x <= b, Ae x = be}
+//           A - the matrix of the polytope's halfspaces A x <= b
+//           b - their offsets
+//           Ae - the matrix of the polytope's equalities Ae x = be
+//           be - their offsets
 //
 // Outputs:
 //           r - the rows C x <= d on the factors

@@ -48,8 +48,8 @@ constexpr int kMaxFrames = 48;
 /// The runtime libraries under the user's program: libc, libstdc++, libgomp and the loader, on
 /// macOS libc++, the libsystem_* libraries (a thread's start) and dyld.
 constexpr std::array<std::string_view, 10> kRuntime = {
-    "libc.",    "libstdc++", "libgomp",    "libm.", "libgcc", "libpthread",
-    "ld-linux", "libc++",    "libsystem_", "dyld"};
+    "libc.",      "libstdc++", "libgomp", "libm.",      "libgcc",
+    "libpthread", "ld-linux",  "libc++",  "libsystem_", "dyld"};
 
 /// Whether the mangled `symbol` is a function of std. A template's demangled name begins with its
 /// return type ("void* std::__1::__thread_proxy<...>"), so the name alone does not tell.

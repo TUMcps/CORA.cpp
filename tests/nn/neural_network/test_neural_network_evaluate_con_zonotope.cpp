@@ -177,6 +177,7 @@ void tiny_generators(const std::string &b) {
         options.bound_approx = false;
         const ConZonotope Y = nn.evaluate_con_zonotope(
             ConZonotope(Tensor::from_data(c, {3}), Tensor::from_data(G, {5, 3})), options);
+        // the set is finite, and only then are the outputs of samples asked for
         for (const Tensor &T : {Y.c(), Y.generators(), Y.A(), Y.b()}) {
             for (const double v : T.data()) {
                 finite = finite && std::isfinite(v);

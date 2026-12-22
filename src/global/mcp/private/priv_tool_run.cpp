@@ -149,7 +149,8 @@ Tool priv_tool_run(const std::string &python) {
             priv_schema({{"code", "string", "the Python code to run"},
                          {"timeout", "number", "the seconds it may run (default 60, at most 600)"},
                          {"memory", "integer",
-                          "the megabytes of memory it may take (default 4096; 0: no limit; not on macOS)"}},
+                          "the megabytes of memory it may take (default 4096; 0: no limit; "
+                          "not on macOS)"}},
                         {"code"}),
             run};
 }

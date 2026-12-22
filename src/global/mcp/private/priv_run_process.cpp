@@ -1,10 +1,11 @@
 // priv_run_process - a program run to its end, or killed at a time limit, with a memory limit
 //
 // The program gets an empty stdin, its stdout and stderr on two pipes and the environment of the
-// server with the given variables set. It runs in a group of its own (a job object on Windows),
-// so that at the time limit the kill ends its children too. The memory limit is one of the
-// address space (RLIMIT_AS; on Windows the job's limit of the memory a process commits; macOS
-// accepts RLIMIT_AS and enforces nothing, so there is no limit there). A program without a path is looked up on PATH; one that is not found raises Error::install.
+// server with the given variables set. It runs in a group of its own (a job object on Windows), so
+// that at the time limit the kill ends its children too. The memory limit is one of the address
+// space (RLIMIT_AS; on Windows the job's limit of the memory a process commits; macOS accepts
+// RLIMIT_AS and enforces nothing, so there is no limit there). A program without a path is looked
+// up on PATH; one that is not found raises Error::install.
 //
 // Syntax:
 //           result = priv_run_process(command, environment, timeout, memory);
