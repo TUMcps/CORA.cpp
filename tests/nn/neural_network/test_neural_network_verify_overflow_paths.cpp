@@ -26,6 +26,7 @@
 #include "cora/nn/neural_network/verify.h"
 #include "testing.h"
 
+#include <cstddef>
 #include <cstdint>
 #include <memory>
 #include <string>
@@ -56,7 +57,9 @@ Layer aux_out(int64_t inputs, double scale) {
 /// A dense ReLU chain from 2 inputs.
 NeuralNetwork aux_dense(double scale) {
     const Layer hidden{aux_filled({3, 2}, 0.5), aux_filled({3}, 0.1)};
-    return {cora::nn::detail::Pairs{}, {hidden, aux_out(3, scale)}, {Activation::relu, Activation::identity}};
+    return {cora::nn::detail::Pairs{},
+            {hidden, aux_out(3, scale)},
+            {Activation::relu, Activation::identity}};
 }
 
 /// The same with a skip of the input to the output.

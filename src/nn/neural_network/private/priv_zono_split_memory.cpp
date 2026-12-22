@@ -52,8 +52,7 @@ ClampJacobian aux_clamp_jacobian(int64_t first_id, const Tensor &l, const Tensor
         return {l, u, one, zero, zero, one};
     }
     const auto [lower, upper] = aux_split_masks(first_id, l, splits);
-    // at most 0 (it wins): [l, 0] with l = -1 if l >= 0; at least 0: [0, u] with u = 1 if u <= 0
-    // a NaN bound stays NaN: the line's other end is 0 whatever it is
+    // at most 0 (wins): [l, 0], l = -1 if l >= 0; at least 0: [0, u], u = 1 if u <= 0; NaN stays
     const Tensor neg = l.greater_equal(zero), pos = u.less_equal(zero);
     const Tensor lc =
         Tensor::where(upper, Tensor::where(neg, none, l), Tensor::where(lower, zero, l));

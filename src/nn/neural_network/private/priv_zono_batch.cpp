@@ -53,8 +53,6 @@ namespace cora::nn {
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
 namespace {
-
-
 // Slots and indices -------------------------------------------------------------------------------
 
 /// The slots of a count option (inf is every one).
