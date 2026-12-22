@@ -7,7 +7,7 @@
 // Last update:   22-December-2026
 // Reviewed:      ---
 
-// CORA.cpp only: the client of CORALean oracle's levelSet operations
+// CORA.cpp only: the client of the CORALean oracle's levelSet operations
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 

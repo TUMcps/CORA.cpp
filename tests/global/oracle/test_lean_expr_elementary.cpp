@@ -1,4 +1,4 @@
-// test_lean_expr_elementary - Expr elementary functions against CORALean oracle
+// test_lean_expr_elementary - Expr elementary functions against the CORALean oracle
 //
 // sin, cos, log, asin, acos, atan, sinh, cosh, tanh, asinh and acosh of a variable, enclosed over
 // an interval: the range is the interval operation of the interval, so the bounds agree bit for bit

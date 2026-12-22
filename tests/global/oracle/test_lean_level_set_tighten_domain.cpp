@@ -1,4 +1,4 @@
-// test_lean_level_set_tighten_domain - LevelSet::tighten_domain against CORALean oracle
+// test_lean_level_set_tighten_domain - LevelSet::tighten_domain against the CORALean oracle
 //
 // The oracle's levelSet.tightenDomain (LevelSet.tightenDomainFloat at nearest), bit for bit, on the
 // trees of CORALean: random boxes for one constraint of every operation (sums, products, quotients,

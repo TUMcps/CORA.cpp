@@ -1,4 +1,4 @@
-// test_lean_level_set_intersect - LevelSet::intersect against CORALean oracle
+// test_lean_level_set_intersect - LevelSet::intersect against the CORALean oracle
 //
 // The oracle's levelSet.intersectSound (LevelSet.intersectSoundFloat at nearest), bit for bit:
 // empty, the box (a flat or coarse expansion, a derivative not certified defined) or the polynomial
