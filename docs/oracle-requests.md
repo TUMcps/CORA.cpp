@@ -124,16 +124,18 @@ compares every step, bit for bit: its cells, step size, budget, errors and both 
 12700 to 12707, random systems and degenerate ones. The error bound of each run and the Lyapunov
 weight that is tried are CORA.cpp's tuning.
 
-### The steps of `alg::Standard` (CORA.cpp#641)
+### The sound steps of `alg::Standard` (CORA.cpp#641)
 
 `linearSys.reachStandardSound` serves `LinearSys.reachStandardSoundFloat`, proven an enclosure at
-every sound dtype, and `LinearSys::reach` with `alg::Standard` (`priv_reach_standard_sound.cpp`) runs
-it at nearest for one system and one zonotope. `test_lean_linear_sys_reach_standard_sound` compares
-the output sets over every step and at its end, bit for bit, on the fixtures 12720 to 12727, random
-systems of orders 0 to 50 and degenerate ones. The sets of `reach` are those of the state space
-before the output map, with the box as generators. The Lyapunov weight that is tried is CORA.cpp's
-tuning. The locations of a hybrid automaton do not use these steps: a clock leaves the matrix without
-a weight, and the bound of the rounding errors reaches the guards.
+every sound dtype. `alg::Standard` runs it at nearest (`priv_reach_standard_sound.cpp`, the row
+`coracpp/linearSys/reach_standard_sound`) with `method = sound`, and by default for data of the lean
+backend; the certificate covers the lean backend only. On every other backend the default is CORA's
+recurrence, the row `priv_reach_standard`, which is not proven.
+`test_lean_linear_sys_reach_standard_sound` compares the output sets over every step and at its end,
+bit for bit, on random systems of orders 0 to 50 and degenerate ones. The sets of `reach` are those of
+the state space before the output map, with the box as generators. The Lyapunov weight that is tried
+is CORA.cpp's tuning. The locations of a hybrid automaton have no sound steps: a clock leaves the
+matrix without a weight, and the bound of the rounding errors reaches the guards.
 
 ## Krylov support function verify (PR "verify/krylov-port", part of #45)
 
