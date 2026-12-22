@@ -6,7 +6,7 @@
 // also with the checks off. (The windows were ignored: a run that holds was falsified outside of
 // its window.)
 
-// Authors:       ---
+// Authors:       Claude Opus 5.6
 // Written:       22-December-2026
 // Last update:   ---
 // Reviewed:      ---

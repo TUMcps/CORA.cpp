@@ -6,7 +6,7 @@
 // Checked for a constant input and an input set, on both sides of the largest output, and for a
 // stiff A whose norm times the step is far above 1.
 
-// Authors:       ---
+// Authors:       Claude Opus 5.6
 // Written:       22-December-2026
 // Last update:   ---
 // Reviewed:      ---
