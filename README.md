@@ -93,6 +93,9 @@ We use CORALean in CORA++ as an oracle for the unit tests,
 as the reachable sets computed by both versions are identical to the last bit.
 As the implementation is proven sound in CORALean,
 we view this equivalence as a certificate of the correct implementation of the algorithms in CORA++.
+The certificates come with the backend `lean` only (float64, round to nearest) and hold up to rounding errors;
+`eigen`, `torch` and registered backends run the same algorithms within a tolerance.
+For a certified result, use `lean`.
 
 ![CORA.cpp and CORALean](docs/coralean.svg)
 

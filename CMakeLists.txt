@@ -189,13 +189,14 @@ if(NOT MSVC)
   # the elimination of rescale's 'iter' rounds as CORALean's ConZonotope.ksiIterativeCora
   set_source_files_properties("${CMAKE_SOURCE_DIR}/src/sets/con_zonotope/rescale.cpp"
                               PROPERTIES COMPILE_OPTIONS -ffp-contract=off)
-  # the adaptive reachability of linear systems and its Taylor cache, inverse and norm round as
-  # CORALean's reachAdaptiveTuningFloat
-  set_source_files_properties("${CMAKE_SOURCE_DIR}/src/dynamics/linear_sys/private/priv_reach_adaptive.cpp"
+  # the sound zonotope reach of linear systems, its Taylor cache and inverse round as CORALean's
+  # verifyZonoStepFloat and reachAdaptiveSoundFloat
+  set_source_files_properties("${CMAKE_SOURCE_DIR}/src/dynamics/linear_sys/private/priv_verify_zonotope_step.cpp"
+                              "${CMAKE_SOURCE_DIR}/src/dynamics/linear_sys/private/priv_verify_zonotope_pass.cpp"
+                              "${CMAKE_SOURCE_DIR}/src/dynamics/linear_sys/private/priv_reach_adaptive_sound.cpp"
                               "${CMAKE_SOURCE_DIR}/src/dynamics/linear_sys/private/priv_taylor_lin_sys.cpp"
                               "${CMAKE_SOURCE_DIR}/src/dynamics/linear_sys/private/priv_inverse.cpp"
                               "${CMAKE_SOURCE_DIR}/src/dynamics/linear_sys/private/priv_verify_time.cpp"
-                              "${CMAKE_SOURCE_DIR}/src/dynamics/linear_sys/private/priv_lin_error_bound.cpp"
                               PROPERTIES COMPILE_OPTIONS -ffp-contract=off)
   # the dense simplex pivots and prices as CORALean's linprogFloat: every product and sum rounded
   set_source_files_properties("${CMAKE_SOURCE_DIR}/src/global/linprog.cpp" PROPERTIES COMPILE_OPTIONS -ffp-contract=off)

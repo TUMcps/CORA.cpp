@@ -73,7 +73,7 @@ set(benchmark_instances_benchmark_neur_net_contr_reach_cart_pole CartPole-reach 
 set(benchmark_slow_instances
     BRKNP01-sampled DTN04 DTN05 DTN06 SRA07 SRA08 SRU02 CVDP23 PLAA01_BND42 PLAA01_BND50 PLAN01
     HEAT04 RND03 RND05 RND06 CBC03 CBF03 CartPole-reach-report Double_Pendulum-less-robust TSPS25
-    LALO20_W005 LALO20_W01 ROBE25_1 ROBE25_2 ROBE25_3)
+    LALO20_W005 LALO20_W01 ROBE25_1 ROBE25_2 ROBE25_3 Docking-constraint-polygon)
 foreach(source IN LISTS benchmark_sources)
   get_filename_component(name "${source}" NAME_WE)
   foreach(instance IN LISTS benchmark_instances_${name})

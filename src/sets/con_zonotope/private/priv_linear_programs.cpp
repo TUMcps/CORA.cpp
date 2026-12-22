@@ -1,7 +1,7 @@
 // priv_linear_programs - the linear programs of a constrained zonotope: ranges and emptiness
 //
-// The programs are those of the factor polytope in the unit box (Polytope::LinearPrograms); here
-// only the affine map c + G x is added.
+// The programs are those of the factor polytope in the unit box (Polytope::LinearPrograms); the
+// range and the support of d'(c + G x) are checked as one affine function (linprog_certify_affine).
 //
 // Syntax:
 //           HostConZonotope H = priv_host_con_zonotope(cz);
@@ -16,11 +16,11 @@
 // Outputs:
 //           R - the range of a linear function, a support point or whether no factor vector exists
 //
-// See also: priv_blocks, Polytope::LinearPrograms
+// See also: priv_blocks, Polytope::LinearPrograms, linprog_certify_affine
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       04-November-2026
-// Last update:   18-November-2026
+// Last update:   22-December-2026
 // Reviewed:      ---
 
 // CORA.cpp only: MATLAB hands its matrices to CORAlinprog as they are
@@ -29,12 +29,14 @@
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/global/error.h"
+#include "cora/global/linprog.h"
 #include "cora/sets/con_zonotope/con_zonotope.h"
 #include "cora/sets/polytope/polytope.h"
 #include "sets/con_zonotope/private/priv.h"
 
 #include <cstddef>
 #include <cstdint>
+#include <limits>
 #include <optional>
 #include <utility>
 #include <vector>
@@ -45,24 +47,28 @@ namespace cora::sets {
 
 namespace {
 
-/// The cost G'd of the function d'(c + G x), the generator part.
-std::vector<double> aux_cost(const HostConZonotope &H, const std::vector<double> &d) {
-    std::vector<double> f(std::size_t(H.m), 0.0);
-    for (int64_t j = 0; j < H.m; ++j) {
-        for (int64_t i = 0; i < H.n; ++i) {
-            f[j] += d[i] * H.G[i * H.m + j];
-        }
-    }
-    return f;
+/// The functions d'(c + G x) of the directions over the factors, checked: G'd and d'c exact, each
+/// bound rounded once, outward.
+std::vector<LinProgCertificate> aux_certify(const HostConZonotope &H,
+                                            const std::vector<std::vector<double>> &directions) {
+    return linprog_certify_affine(H.factors.program(), H.G, H.c, directions);
 }
 
-/// The offset d'c of the function d'(c + G x).
-double aux_offset(const HostConZonotope &H, const std::vector<double> &d) {
-    double offset = 0.0;
-    for (int64_t i = 0; i < H.n; ++i) {
-        offset += d[i] * H.c[i];
+/// The direction negated: the maximum along d is the negated minimum along -d.
+std::vector<double> aux_negated(std::vector<double> d) {
+    for (double &x : d) {
+        x = -x;
     }
-    return offset;
+    return d;
+}
+
+/// The factors of the maximum: the point that holds exactly, else the solver's, else NaN.
+std::vector<double> aux_maximizer(LinProgCertificate best, int64_t m) {
+    std::vector<double> x = best.point ? std::move(*best.point) : std::move(best.solved.x);
+    if (x.size() != std::size_t(m)) {
+        x.assign(std::size_t(m), std::numeric_limits<double>::quiet_NaN());
+    }
+    return x;
 }
 
 /// The point c + G x of the set for the factors x.
@@ -103,29 +109,35 @@ HostConZonotope priv_host_con_zonotope(const ConZonotope &cz) {
 
 std::optional<std::pair<double, double>> priv_range(const HostConZonotope &H,
                                                     const std::vector<double> &d) {
-    // 1. the least and the largest value of d'G x over the factors
-    const std::optional<std::pair<double, double>> r = H.factors.range(aux_cost(H, d));
-    // 2. none if no factors exist
-    if (!r) {
+    // 1. without factors no program says whether the set is empty
+    if (H.m == 0 && H.factors.is_empty()) {
         return std::nullopt;
     }
-    // 3. the offset d'c
-    const double offset = aux_offset(H, d);
-    // 4. the range of d'(c + G x)
-    return std::pair{offset + r->first, offset + r->second};
+    // 2. the least value of d'(c + G x) and, negated, of -d'(c + G x), checked
+    const std::vector<LinProgCertificate> both = aux_certify(H, {d, aux_negated(d)});
+    // 3. a set proved empty has no range
+    if (both[0].empty) {
+        return std::nullopt;
+    }
+    // 4. the proved bounds of the two ends, +-Inf where none is proved
+    const double inf = std::numeric_limits<double>::infinity();
+    return std::pair{both[0].lower.value_or(-inf), both[1].lower ? -*both[1].lower : inf};
 }
 
 std::optional<PrivSupport> priv_support(const HostConZonotope &H, const std::vector<double> &d) {
-    // 1. the factors that maximize d'G x
-    const std::optional<Polytope::LinearPrograms::Maximum> best = H.factors.maximum(aux_cost(H, d));
-    // 2. none if no factors exist
-    if (!best) {
+    // 1. without factors no program says whether the set is empty
+    if (H.m == 0 && H.factors.is_empty()) {
         return std::nullopt;
     }
-    // 3. the point c + G x of the maximizer
-    const std::vector<double> point = aux_point(H, best->x);
-    // 4. the largest value of d'(c + G x) and its point
-    return PrivSupport{aux_offset(H, d) + best->value, point};
+    // 2. the maximum of d'(c + G x) is the negated minimum along -d, checked
+    LinProgCertificate best = aux_certify(H, {aux_negated(d)}).front();
+    // 3. a set proved empty has no maximum
+    if (best.empty) {
+        return std::nullopt;
+    }
+    // 4. the proved bound (+Inf where none is) and the point c + G x of the maximizer
+    const double value = best.lower ? -*best.lower : std::numeric_limits<double>::infinity();
+    return PrivSupport{value, aux_point(H, aux_maximizer(std::move(best), H.m))};
 }
 
 

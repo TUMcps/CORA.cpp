@@ -115,6 +115,15 @@ step and over it, bit for bit: the shapes of the fixtures 12409-12412, a non-nor
 weight is in use, a zero generator and random systems with inputs and outputs. `C R0`, the set before
 the first step, is not a step of the proven algorithm.
 
+### The adaptive steps of `alg::ReachAvoidZonotope` (CORA.cpp#641)
+
+`linearSys.reachAdaptiveSound` serves `LinearSys.reachAdaptiveSoundFloat`, proven an enclosure at
+every sound dtype (`reachAdaptiveSoundFloat_outer`), and `verify` with `alg::ReachAvoidZonotope`
+(`priv_reach_adaptive_sound.cpp`) runs it at nearest. `test_lean_linear_sys_reach_adaptive_sound`
+compares every step, bit for bit: its cells, step size, budget, errors and both sets, on the fixtures
+12700 to 12707, random systems and degenerate ones. The error bound of each run and the Lyapunov
+weight that is tried are CORA.cpp's tuning.
+
 ## Krylov support function verify (PR "verify/krylov-port", part of #45)
 
 `alg::ReachAvoidKrylov` (the verify of the random benchmarks RND02, RND04-06) follows no CORA file of

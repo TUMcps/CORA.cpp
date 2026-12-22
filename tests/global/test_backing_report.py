@@ -17,7 +17,7 @@ Exit code:
 
 # Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 # Written:       09-November-2026
-# Last update:   19-November-2026
+# Last update:   22-December-2026
 # Reviewed:      ---
 
 # -----------------------------------------  BEGIN CODE  ----------------------------------------- #
@@ -33,8 +33,10 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 
 sys.path.insert(0, str(ROOT / "scripts" / "coverage"))
+sys.path.insert(0, str(ROOT / "scripts" / "paper"))
 
 import benchmarks as bench  # noqa: E402
+import status_figure as figure  # noqa: E402
 
 
 class BackingReport(unittest.TestCase):
@@ -175,6 +177,20 @@ class BackingReport(unittest.TestCase):
         self.assertEqual(counts["excluded"], {"threads": 1})
         s = bench.summarize(measured, status, GROUPS, self.root)["A"]
         self.assertEqual(s["ledger"], {"coracpp/global/linprog": "property"})
+
+    # a suggestion leaves the count, certified and not, and has a number of its own
+    def test_the_lines_of_a_suggestion_are_counted_apart(self):
+        (self.root / "docs" / "coverage").mkdir(parents=True)
+        (self.root / "docs" / "coverage" / "coracpp-algorithms.json").write_text(json.dumps({
+            "suggestions": [{"rows": ["contSet/zonotope/center"], "files": ["src/center.cpp"]}]}), encoding="utf-8")
+        measured = {"A": {"lines": {"src/plus.cpp": [3], "src/center.cpp": [3, 4]}},
+                    "B": {"lines": {"src/center.cpp": [4, 5]}}}
+        counts = bench.line_counts(measured, STATUS, GROUPS, self.root)
+        self.assertEqual((counts["suggestions"], counts["oracle"], counts["property"]), (3, 1, 0))
+        # the same number in the table of benchmarks.md and in the data of panel (b)
+        table = {"AFF": {"instances": 2, **counts}}
+        self.assertIn("| AFF | 2 | 1 | 1 | 0 | 0 | 0 | 0 | 3 | 0 |", bench.render_lines(table))
+        self.assertEqual(figure.tally(table["AFF"])["suggestions"], 3)
 
     # panel (b): the lines per category, from the instances of each
     def test_lines_by_category(self):

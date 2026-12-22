@@ -6,7 +6,8 @@ tags of such a file name its rows; their status comes from docs/coverage/status.
 `oracle` is bit-exact on the inputs of the row's test, not on this benchmark's path.
 The README table counts rows per instance (file-level). `line_counts` counts the executed source lines of a
 set of instances (the union, keyed by file and line number) by the status of their file: certified lines
-are those of a file all of whose rows are `oracle` (the figure of the paper, panel b).
+are those of a file all of whose rows are `oracle` (the figure of the paper, panel b). The lines of the files
+listed as suggestions (coracpp-algorithms.json: other code checks their answers) are counted apart.
 
 Syntax:
           python scripts/coverage/benchmarks.py [--check [--remeasure] | --files | --render-only] [--only NAME]
@@ -31,7 +32,7 @@ Exit code:
 
 # Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 # Written:       09-November-2026
-# Last update:   02-December-2026
+# Last update:   22-December-2026
 # Reviewed:      ---
 
 # -----------------------------------------  BEGIN CODE  ----------------------------------------- #
@@ -274,11 +275,12 @@ def summarize(measured, status, groups, root, lean=None, apart=None):
 
 
 def line_counts(measured, status, groups, root, lean=None, apart=None):
-    """`{status: lines, "left_out": n, "excluded": {kind: n}, "untagged": n}`: the executed lines (a line once)
-    by the worst status of the rows that their file's tags name (`// CORA:`, `// CORA.cpp:`); files of an excluded
-    kind (`coracpp-algorithms.json`) count by kind, `left_out` files have only excluded rows, `untagged` are none."""
+    """`{status: lines, "suggestions": n, "left_out": n, "excluded": {kind: n}, "untagged": n}`: the executed lines
+    (a line once) by the worst status of the rows that their file's tags name (`// CORA:`, `// CORA.cpp:`)."""
+    # by kind: the files of an excluded kind; left_out: files with excluded rows only; untagged: files with none
     lean, apart = lean or {}, apart or {}
     _, excluded, _ = cov.algorithms_of(root)
+    suggested = cov.suggestion_files(root)
     union = {}
     for entry in measured.values():
         for name, numbers in entry.get("lines", {}).items():
@@ -286,8 +288,12 @@ def line_counts(measured, status, groups, root, lean=None, apart=None):
     implemented = implemented_rows(root, groups)
     executed = {key for name in union if name.endswith(".cpp") for key in file_rows(root, name, groups)}
     out = {s: 0 for s in cov.STATUSES}
-    out.update({"untagged": 0, "left_out": 0, "excluded": {}})
+    out.update({"suggestions": 0, "untagged": 0, "left_out": 0, "excluded": {}})
     for name, numbers in union.items():
+        # a suggestion is in neither numerator nor denominator, whatever its status
+        if name in suggested:
+            out["suggestions"] += len(numbers)
+            continue
         # a header counts a row that a .cpp file implements only if that file executed a line
         keys = file_rows(root, name, groups)
         if name.endswith(".h"):
@@ -360,13 +366,15 @@ def render_lines(table):
     """The section of docs/coverage/benchmarks.md with the executed source lines per category."""
     # the counted lines by status, then the lines of the excluded kinds
     head = ["category", "instances", "counted lines", "oracle", "property", "ported", "untested", "todo",
-            "left out"]
+            "suggestions", "left out"]
     lines = ["## Executed source lines, by status", "",
              "The lines of `src/` and `include/` that the instances of a category execute (a line once), by the "
              "worst status of the rows that their file's tags name (`// CORA:`, private functions of CORA "
              "included; `// CORA.cpp:`, the ledger of CORA.cpp's own algorithms and solvers). This is panel (b) "
-             "of the status figure of the paper. `left out`: files with only rows that are out of scope, "
-             "plumbing or not comparable with CORALean. The kinds that are not counted are listed below.", "",
+             "of the status figure of the paper. `suggestions`: files whose answers other code checks, property tested "
+             "and not counted ([coracpp-algorithms.md](coracpp-algorithms.md)). `left out`: files with only rows that "
+             "are out of scope, plumbing or not comparable with CORALean. The kinds that are not counted are listed "
+             "below.", "",
              "| " + " | ".join(head) + " |", "|" + "---|" * len(head)]
     # one line per category, then the table of the excluded kinds
     kinds = sorted({k for c in table.values() for k in c["excluded"]})
@@ -374,7 +382,7 @@ def render_lines(table):
         counted = sum(c[s] for s in cov.STATUSES)
         lines.append(f"| {name} | {c['instances']} | {counted} | " +
                      " | ".join(str(c[s]) for s in ("oracle", "property", "ported", "untested", "todo")) +
-                     f" | {c['left_out']} |")
+                     f" | {c['suggestions']} | {c['left_out']} |")
     lines += ["", "### Lines that are not counted, by kind", "",
               "| category | " + " | ".join(kinds) + " | untagged |", "|" + "---|" * (len(kinds) + 2)]
     for name, c in table.items():

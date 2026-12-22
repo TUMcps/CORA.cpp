@@ -234,6 +234,8 @@ void aux_check(const LinProg &lp, const std::vector<std::vector<double>> &costs,
 // ===========================================  MAIN  =========================================== //
 
 int main() {
+    // the answers are checked (off the lean backend they are not by default)
+    const cora::LinProgCheckScope on("on");
     Rng rng(21);
     Counts counts;
     for (int draw = 0; draw < 60; ++draw) {

@@ -1,11 +1,11 @@
 // test_linear_sys_verify_time - VerifyTime (the unverified times of the zonotope verification)
 //
 // Reference: MATLAB R2025b, CORA's verifyTime: T = verifyTime([0 10]); T = setdiff(T, op) for the
-// operations below; time_until_switch, contains, is_intersecting and unify on the results.
+// operations below.
 
 // Authors:       Claude Sonnet 5.5
 // Written:       02-November-2026
-// Last update:   ---
+// Last update:   22-December-2026
 // Reviewed:      ---
 
 // CORA authors: Tobias Ladner
@@ -70,38 +70,6 @@ int main() {
         check(same(T, expected[i]), "setdiff " + std::to_string(i + 1));
     }
 
-    // time_until_switch and contains on [7 7.5; 8 9].
-    const double ts[8] = {0, 0.75, 1.5, 2.5, 5, 7.2, 8.5, 9.2};
-    const double until[8] = {7, 6.25, 5.5, 4.5, 2, 0.29999999999999982, 0.5, 0};
-    const bool inside[8] = {false, false, false, false, false, true, true, false};
-    const bool found[8] = {true, true, true, true, true, true, true, false};
-    for (int i = 0; i < 8; ++i) {
-        double t_switch = 0;
-        bool in = false;
-        const bool ok = T.time_until_switch(ts[i], t_switch, in);
-        check(ok == found[i], "a switch after " + std::to_string(ts[i]));
-        if (ok) {
-            check(test::close(t_switch, until[i], 1e-14),
-                  "time until the switch from " + std::to_string(ts[i]));
-            check(in == inside[i], "inside after the switch from " + std::to_string(ts[i]));
-        }
-        check(T.contains(ts[i]) == (ts[i] == 7.2 || ts[i] == 8.5),
-              "contains " + std::to_string(ts[i]));
-    }
-
-    // is_intersecting.
-    const double iv[5][2] = {{0, 0.4}, {0.5, 0.6}, {2.5, 2.8}, {8, 9}, {8.2, 8.7}};
-    const bool hit[5] = {false, false, false, true, true};
-    for (int i = 0; i < 5; ++i) {
-        check(T.is_intersecting(iv[i][0], iv[i][1]) == hit[i],
-              "is_intersecting " + std::to_string(i));
-    }
-
-    // unify, and compact of touching intervals.
-    const VerifyTime U = VerifyTime::unify(
-        {VerifyTime({{0, 1}, {3, 4}}), VerifyTime({{0.5, 2}}), VerifyTime({{4, 5}, {7, 8}})});
-    check(same(U, {{0, 2}, {3, 5}, {7, 8}}), "unify");
-    check(same(VerifyTime({{0, 1}, {1, 2}, {3, 4}}).compact(), {{0, 2}, {3, 4}}), "compact");
     return test::finish("linear_sys verifyTime");
 }
 

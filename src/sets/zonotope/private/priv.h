@@ -94,6 +94,9 @@ void priv_check_strip(int64_t n, const Tensor &C, const Tensor &phi, const Tenso
 void priv_check_gain(int64_t n, const Tensor &C, const Tensor &lambda);
 void priv_check_observer(int64_t n, const Zonotope::StripObserver &aux);
 
+/// The gain "normGen" of intersect_strip: G G' C' (C G G' C' + diag(phi^2))^-1 (phi a column).
+Tensor priv_gain_norm_gen(const Zonotope &Z, const Tensor &C, const Tensor &phi);
+
 /// The n-subsets of {0, ..., total - 1} in lexicographic order, produced in blocks:
 /// next(count) returns up to `count` subsets as one flat list, empty when done.
 class Combinations {

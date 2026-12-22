@@ -1263,11 +1263,11 @@ const Tensor::Backend &backend(const std::string &backend);
 const Tensor::Backend &backend();
 
 /// The backend on which new tensors are made, for every thread without a BackendScope: initially
-/// $CORACPP_BACKEND, else Eigen in every build (libtorch only when chosen).
+/// $CORACPP_BACKEND, else Eigen (libtorch only when chosen). Certificates come with "lean" only.
 void set_default_backend(const std::string &backend);
 
 /// Makes new tensors on the backend `backend` on this thread until the scope ends; existing
-/// tensors keep their own.
+/// tensors keep their own. Certificates come with the backend "lean" only.
 class BackendScope {
   public:
     /// Selects the backend by its name for the scope.

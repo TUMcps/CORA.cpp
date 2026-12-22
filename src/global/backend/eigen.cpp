@@ -613,7 +613,8 @@ std::shared_ptr<Tensor::Backend> eigen_backend(const BackendSpec &spec) {
 }
 
 BackendDoc eigen_doc() {
-    return {"the Eigen library on the CPU, float64 and float32", {"cpu"}, {}};
+    return {
+        "the Eigen library on the CPU, float64 and float32; not certified (use lean)", {"cpu"}, {}};
 }
 
 Tensor from_eigen(const Eigen::MatrixXd &m) {

@@ -136,13 +136,15 @@ struct HostConZonotope {
 /// The values of a single (unbatched) constrained zonotope on the host.
 HostConZonotope priv_host_con_zonotope(const ConZonotope &cz);
 
-/// The least and the largest value of d'(c + G x) over the factors x with |x|_inf <= 1 and
-/// A x = b, a program each; none if there is no such x.
+/// Proved bounds of the least and the largest value of d'(c + G x) over the factors x with
+/// |x|_inf <= 1 and A x = b, a program each, rounded once, outward (+-Inf where none is proved);
+/// none if there is proved to be no such x.
 std::optional<std::pair<double, double>> priv_range(const HostConZonotope &H,
                                                     const std::vector<double> &d);
 
-/// The largest value of d'(c + G x) over the factors x with |x|_inf <= 1 and A x = b and a point
-/// c + G x that takes it; none if there is no such x.
+/// A proved bound of the largest value of d'(c + G x) over the factors x with |x|_inf <= 1 and
+/// A x = b, rounded once, outward (+Inf where none is proved), and the point c + G x of the
+/// maximizer; none if there is proved to be no such x.
 struct PrivSupport {
     double value;
     std::vector<double> point;

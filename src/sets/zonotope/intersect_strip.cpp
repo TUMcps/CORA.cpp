@@ -48,7 +48,7 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       03-November-2026
-// Last update:   17-December-2026
+// Last update:   22-December-2026
 // Reviewed:      ---
 
 // CORA authors: Matthias Althoff
@@ -89,15 +89,6 @@ Zonotope aux_from_lambda(const Zonotope &Z, const Tensor &phi, const Tensor &C, 
                         lambda.matmul(phi.diag())},
                        -1);
     return Zonotope(c_new.squeeze(-1), G_new.matrix_transpose());
-}
-
-/// The gain "normGen": G G' C' (C G G' C' + diag(phi^2))^-1.
-Tensor aux_gain_norm_gen(const Zonotope &Z, const Tensor &C, const Tensor &phi) {
-    const Tensor &G = Z.generators().matrix_transpose();
-    const Tensor GG = G.matmul(G.matrix_transpose());
-    const Tensor numerator = GG.matmul(C.matrix_transpose());
-    const Tensor den = C.matmul(numerator) + phi.square().diag();
-    return numerator.matmul(den.inv());
 }
 
 /// The gain "alamo-FRad" for one strip: G G' c1' / (c1 G G' c1' + phi1^2).
@@ -313,7 +304,7 @@ Zonotope Zonotope::intersect_strip(const Tensor &C, const Tensor &phi, const Ten
     // 2. the gains run on columns (k, 1)
     const Tensor phi_c = phi.expand_dims(-1);
     // 3. zonotope: intersected with the strip by the gain of the method
-    const Tensor lambda = method == "normGen"        ? aux_gain_norm_gen(*this, C, phi_c)
+    const Tensor lambda = method == "normGen"        ? priv_gain_norm_gen(*this, C, phi_c)
                           : method == "alamo-volume" ? aux_gain_alamo_volume(*this, C, phi_c)
                                                      : aux_gain_alamo_frad(*this, C, phi_c);
     return aux_from_lambda(*this, phi_c, C, y.expand_dims(-1), lambda);

@@ -14,7 +14,6 @@ src/dynamics/linear_sys/private/priv_verify.h
 src/dynamics/linear_sys/private/priv_verify_correction.h
 src/dynamics/linear_sys/private/priv_verify_energy.h
 src/dynamics/linear_sys/private/priv_verify_exp_ball.h
-src/dynamics/linear_sys/private/priv_verify_time.h
 src/dynamics/linear_sys_dt/private/priv.h
 src/dynamics/neur_net_contr_sys/private/priv_holds.h
 src/dynamics/nonlin_das_sys/private/priv.h

@@ -36,7 +36,7 @@
 #define PROOF_ALGORITHM(...)
 #endif
 
-PROOF_COMMIT("2c210532397c04d24ba7de4c6cec0b3cf8725611")
+PROOF_COMMIT("931c695a4890d175799eb164030150e876582269")
 
 // the oracle operations: name, status, reason, theorems, what a proven one is restricted to
 PROOF_OP(
@@ -197,10 +197,11 @@ PROOF_OP(
     "")
 PROOF_OP(
     "conZonotope.factorPrograms",
-    unproven,
-    "no theorem names the definition the handler evaluates",
+    proven,
     "",
-    "")
+    "CORALean.LinProg.certifyAffine_sound;CORALean.LinProg.certify_sound",
+    "the requests with `certify` (nearest only): emptiness, factor ranges, ranges and support "
+    "values")
 PROOF_OP(
     "conZonotope.fourierMotzkinBounds",
     proven,
@@ -588,8 +589,8 @@ PROOF_OP(
     "interval.minkDiff",
     proven,
     "",
-    "CORALean.Float.Interval.minkDiff_inner;instance field `minkDiff_inner` (ContSet/Interval/"
-    "Float/Instances.lean)",
+    "CORALean.Float.Interval.minkDiffSupport_inner;CORALean.Float.Interval.minkDiff_inner;"
+    "instance field `minkDiff_inner` (ContSet/Interval/Float/Instances.lean)",
     "")
 PROOF_OP(
     "interval.minus",
@@ -872,13 +873,6 @@ PROOF_OP(
     "CORALean.LinearSys.isCanonicalFormFloat_sound",
     "")
 PROOF_OP(
-    "linearSys.linErrorBound",
-    unproven,
-    "served at nearest only: the methods branch on rounded values (refused at guaranteed "
-    "dtypes; no theorem)",
-    "",
-    "")
-PROOF_OP(
     "linearSys.oneStepClosedForm",
     proven,
     "",
@@ -892,11 +886,25 @@ PROOF_OP(
     "CORALean.OutputEq.outputSet_outer;CORALean.OutputEq.outputSetNoise_outer",
     "")
 PROOF_OP(
-    "linearSys.reachAdaptive",
-    unproven,
-    "served at nearest only: the algorithm branches on rounded values (refused at guaranteed "
-    "dtypes; no theorem)",
+    "linearSys.reachAdaptiveSound",
+    proven,
     "",
+    "CORALean.LinearSys.IsCanonicalTrajectory.discretizeEnclosureFloat_mem_reach;CORALean."
+    "LinearSys.IsCanonicalTrajectory.discretizeEnclosure_mem_reach;CORALean.LinearSys."
+    "IsCanonicalTrajectory.discretizeMatZonotopeFloat_mem_reach;CORALean.LinearSys."
+    "IsCanonicalTrajectory.discretizeMatZonotope_mem_reach;CORALean.LinearSys."
+    "IsCanonicalTrajectory.reach_outer;CORALean.LinearSys.IsCanonicalTrajectory.reach_outer_"
+    "convexCompact;CORALean.LinearSys.IsCanonicalTrajectory.reach_outer_horizon;CORALean."
+    "LinearSys.IsCanonicalTrajectory.reach_outer_horizon_inputSolution;CORALean.LinearSys."
+    "IsCanonicalTrajectory.reach_outer_inputSolution;CORALean.LinearSys.WithInput.reach_outer;"
+    "CORALean.LinearSys.WithInputSplit.reach_outer;CORALean.LinearSys.discretizeEnclosureFloat_"
+    "reach_subset_add_errorFloat;CORALean.LinearSys.discretizeEnclosureFloat_reach_succ;"
+    "CORALean.LinearSys.holds_of_check;CORALean.LinearSys.reachAdaptiveSoundFloat_outer;"
+    "CORALean.LinearSys.reachInnerRepFloat_inner;CORALean.LinearSys.reachInnerRep_inner;"
+    "CORALean.LinearSys.reachSetExact_subset_reach;CORALean.LinearSys.reach_outer;CORALean."
+    "LinearSys.reach_subset_discretize_reachSetExact_add_error;CORALean.LinearSys."
+    "verifyZonotopePassFloat_eq_reachAdaptiveSoundFloat;CORALean.LinearSys.zero_mem_"
+    "discretizeEnclosureFloat_reach_error",
     "")
 PROOF_OP(
     "linearSys.reachInner",
@@ -944,7 +952,8 @@ PROOF_OP(
     "linearSys.verifyZonotopePass",
     proven,
     "",
-    "CORALean.LinearSys.verifyZonotopePassFloat_sound",
+    "CORALean.LinearSys.verifyZonotopePassFloat_eq_reachAdaptiveSoundFloat;CORALean.LinearSys."
+    "verifyZonotopePassFloat_sound",
     "")
 PROOF_OP(
     "linearSys.verifyZonotopeRun",
@@ -1108,9 +1117,10 @@ PROOF_OP(
     "Layer.tanh_encloses;CORALean.Layer.tanhSingh_encloses;CORALean.Layer.tanhRegression_"
     "encloses;CORALean.Layer.tanhRegressionExact_encloses;CORALean.Layer.activation_encloses;"
     "CORALean.Layer.elementwiseAffine_encloses;CORALean.Layer.avgPoolStencil_encloses;CORALean."
-    "Layer.batchNormFold_encloses;CORALean.Layer.lipConstrLinearFold_encloses",
+    "Layer.batchNormFold_encloses;CORALean.Layer.lipConstrLinearFold_encloses;CORALean.Layer."
+    "conv2d_encloses;CORALean.Layer.conv2d_encloses_convTranspose",
     "not the layer kind `poly` (conditional), batch normalisation, Lipschitz-constrained "
-    "linear and average pooling layers")
+    "linear and average pooling layers, nor strided or grouped transposed convolution")
 PROOF_OP(
     "neuralNetwork.evaluateConZonotope",
     unproven,
@@ -1288,9 +1298,10 @@ PROOF_OP(
     "Layer.tanh_encloses;CORALean.Layer.tanhSingh_encloses;CORALean.Layer.tanhRegression_"
     "encloses;CORALean.Layer.tanhRegressionExact_encloses;CORALean.Layer.activation_encloses;"
     "CORALean.Layer.elementwiseAffine_encloses;CORALean.Layer.avgPoolStencil_encloses;CORALean."
-    "Layer.batchNormFold_encloses;CORALean.Layer.lipConstrLinearFold_encloses",
+    "Layer.batchNormFold_encloses;CORALean.Layer.lipConstrLinearFold_encloses;CORALean.Layer."
+    "conv2d_encloses;CORALean.Layer.conv2d_encloses_convTranspose",
     "not the layer kind `poly` (conditional), batch normalisation, Lipschitz-constrained "
-    "linear and average pooling layers")
+    "linear and average pooling layers, nor strided or grouped transposed convolution")
 PROOF_OP(
     "nnLayer.findRegionPolys",
     unproven,
@@ -2402,15 +2413,9 @@ PROOF_OP(
     "zonotope.reduce",
     proven,
     "",
-    "CORALean.Float.Zonotope.reduceGirard_outer;CORALean.Float.Zonotope.reduceCombastel_outer;"
-    "CORALean.Float.Zonotope.reduceAdaptive_outer",
-    "methods girard, combastel (not CORA.cpp's order, `combastelCora`) and adaptive")
-PROOF_OP(
-    "zonotope.reduce:combastelCora",
-    unproven,
-    "method `combastelCora` (`Float.Zonotope.reduceCombastelCora`, CORA.cpp's order): no "
-    "theorem, refused at guaranteed dtypes (its box is not rounded up)",
-    "",
+    "CORALean.Float.Zonotope.reduceAdaptive_outer;CORALean.Float.Zonotope.reduceCombastelCora_"
+    "outer;CORALean.Float.Zonotope.reduceCombastel_outer;CORALean.Float.Zonotope.reduceGirard_"
+    "outer",
     "")
 PROOF_OP(
     "zonotope.reduceUnderApproxSum",
@@ -2480,7 +2485,7 @@ PROOF_ROW(
 PROOF_ROW("contDynamics/linearSys/priv_initReach_Krylov", "", "linearSys.reachKrylovSound")
 PROOF_ROW("contDynamics/linearSys/priv_inputSolution_Krylov", "", "linearSys.reachKrylovSound")
 PROOF_ROW("contDynamics/linearSys/priv_krylov_R_uTrans", "", "linearSys.reachKrylovSound")
-PROOF_ROW("contDynamics/linearSys/priv_reach_adaptive", "", "linearSys.reachAdaptive")
+PROOF_ROW("contDynamics/linearSys/priv_reach_adaptive", "", "linearSys.reachAdaptiveSound")
 PROOF_ROW("contDynamics/linearSys/priv_reach_krylov", "", "linearSys.reachKrylovSound")
 PROOF_ROW(
     "contDynamics/linearSys/priv_reach_standard",
@@ -3215,7 +3220,7 @@ PROOF_ROW("contSet/zonotope/plus", "", "zonotope.plus zonotope.plusBox")
 PROOF_ROW("contSet/zonotope/polyZonotope", "", "interval.polyZonotope zonotope.polyZonotope")
 PROOF_ROW("contSet/zonotope/polytope", "", "zonotope.polytope")
 PROOF_ROW("contSet/zonotope/priv_reduceAdaptive", "", "zonotope.reduce")
-PROOF_ROW("contSet/zonotope/priv_reduceCombastel", "", "zonotope.reduce:combastelCora")
+PROOF_ROW("contSet/zonotope/priv_reduceCombastel", "", "zonotope.reduce")
 PROOF_ROW("contSet/zonotope/project", "", "zonotope.project")
 PROOF_ROW("contSet/zonotope/projectHighDim_", "", "zonotope.projectHighDim")
 PROOF_ROW("contSet/zonotope/quadMap", "", "zonotope.quadMapTri")
@@ -3235,7 +3240,11 @@ PROOF_ROW("contSet/zonotope/underapproximate", "", "zonotope.underapproximate")
 PROOF_ROW("contSet/zonotope/vertices_", "", "zonotope.vertices")
 PROOF_ROW("contSet/zonotope/zonoBundle", "", "interval.zonoBundle zonotope.zonoBundle")
 PROOF_ROW("coracpp/conZonotope/cut", "", "conZonotope.cut")
-PROOF_ROW("coracpp/conZonotope/factor_programs", "", "conZonotope.factorPrograms")
+PROOF_ROW(
+    "coracpp/conZonotope/factor_programs",
+    "the point of a maximum is c + G x summed in doubles, of the solver's factors where none "
+    "hold exactly; the certified bounds do not carry the row",
+    "conZonotope.factorPrograms")
 PROOF_ROW("coracpp/conZonotope/interval_cert", "", "conZonotope.intervalCert")
 PROOF_ROW("coracpp/conZonotope/interval_tight", "", "conZonotope.intervalTight")
 PROOF_ROW("coracpp/expr/build", "", "global.expr")
@@ -3244,7 +3253,6 @@ PROOF_ROW("coracpp/expr/enclose", "", "interval.enclose")
 PROOF_ROW("coracpp/expr/eval", "", "global.expr")
 PROOF_ROW("coracpp/global/exact_time", "", "global.exactTime")
 PROOF_ROW("coracpp/global/float_primitives", "", "floatPrimitives.calls")
-PROOF_ROW("coracpp/global/lin_error_bound", "", "linearSys.linErrorBound")
 PROOF_ROW(
     "coracpp/global/linprog",
     "test_lean_linprog compares the raw solver answers (`linprogFloat`, no theorem); what is "
@@ -3252,7 +3260,6 @@ PROOF_ROW(
     "global.linprog")
 PROOF_ROW("coracpp/global/linprog_certify", "", "global.linprog")
 PROOF_ROW("coracpp/global/sparse_matrix", "", "sparseMatrix.ops")
-PROOF_ROW("coracpp/global/taylor_lin_sys", "", "linearSys.reachAdaptive")
 PROOF_ROW("coracpp/global/trajectory", "", "global.trajectory")
 PROOF_ROW("coracpp/linearSys/block_ops", "", "zonotope.cartProd")
 PROOF_ROW(
@@ -3398,18 +3405,8 @@ PROOF_ROW("nn/layers/nnActivationLayer", "", "neuralNetwork.evaluate")
 PROOF_ROW("nn/layers/nnAvgPool2DLayer", "", "neuralNetwork.evaluate")
 PROOF_ROW("nn/layers/nnBatchNormLayer", "", "neuralNetwork.evaluate")
 PROOF_ROW("nn/layers/nnCompositeLayer", "", "neuralNetwork.evaluateGraph")
-PROOF_ROW(
-    "nn/layers/nnConv2DLayer",
-    "the handler runs `Layer.linear` on a stencil it builds inline; no theorem states that it "
-    "is the convolution (`Layer.conv_encloses` is about `Layer.conv`, which the handler does "
-    "not run)",
-    "neuralNetwork.evaluate")
-PROOF_ROW(
-    "nn/layers/nnConvTranspose2DLayer",
-    "the handler runs `Layer.linear` on a stencil it builds inline; no theorem states that it "
-    "is the convolution (`Layer.conv_encloses` is about `Layer.conv`, which the handler does "
-    "not run)",
-    "neuralNetwork.evaluate")
+PROOF_ROW("nn/layers/nnConv2DLayer", "", "neuralNetwork.evaluate")
+PROOF_ROW("nn/layers/nnConvTranspose2DLayer", "", "neuralNetwork.evaluate")
 PROOF_ROW("nn/layers/nnElementwiseAffineLayer", "", "neuralNetwork.evaluate")
 PROOF_ROW("nn/layers/nnExpLayer", "", "neuralNetwork.evaluate nnLayer.evaluateZonotope")
 PROOF_ROW("nn/layers/nnGeneratorReductionLayer", "", "nnLayer.generatorReduction")
@@ -3660,12 +3657,6 @@ PROOF_VARIANT(
     conditional,
     "layer kind `poly`: `Layer.activationPowers_encloses` assumes `hP : ∀ i, (P i).Encloses σ` "
     "for the fits given in the request, which no proof discharges")
-PROOF_VARIANT(
-    "zonotope.reduce",
-    "combastelCora",
-    unproven,
-    "method `combastelCora` (`Float.Zonotope.reduceCombastelCora`, CORA.cpp's order): no "
-    "theorem, refused at guaranteed dtypes (its box is not rounded up)")
 
 // the values that the certificate tests run where not the default: operation of help, values
 PROOF_RUNS("Capsule.polytope", "outer")
@@ -4428,16 +4419,13 @@ PROOF_FILE(
     "src/dynamics/linear_sys/private/priv_krylov_windows.cpp",
     "coracpp/linearSys/krylov_windows")
 PROOF_FILE(
-    "src/dynamics/linear_sys/private/priv_lin_error_bound.cpp",
-    "coracpp/global/lin_error_bound")
-PROOF_FILE(
-    "src/dynamics/linear_sys/private/priv_lin_error_bound.h",
-    "coracpp/global/lin_error_bound")
-PROOF_FILE(
     "src/dynamics/linear_sys/private/priv_lyapunov_solve.cpp",
     "coracpp/linearSys/krylov_lyapunov")
 PROOF_FILE(
-    "src/dynamics/linear_sys/private/priv_reach_adaptive.cpp",
+    "src/dynamics/linear_sys/private/priv_reach_adaptive_sound.cpp",
+    "contDynamics/linearSys/priv_reach_adaptive")
+PROOF_FILE(
+    "src/dynamics/linear_sys/private/priv_reach_adaptive_sound.h",
     "contDynamics/linearSys/priv_reach_adaptive")
 PROOF_FILE(
     "src/dynamics/linear_sys/private/priv_reach_backward.cpp",
@@ -4508,6 +4496,12 @@ PROOF_FILE(
     "contDynamics/linearSys/priv_verifyRA_zonotope")
 PROOF_FILE(
     "src/dynamics/linear_sys/private/priv_verify_zonotope_pass.h",
+    "contDynamics/linearSys/priv_verifyRA_zonotope")
+PROOF_FILE(
+    "src/dynamics/linear_sys/private/priv_verify_zonotope_step.cpp",
+    "contDynamics/linearSys/priv_verifyRA_zonotope")
+PROOF_FILE(
+    "src/dynamics/linear_sys/private/priv_verify_zonotope_step.h",
     "contDynamics/linearSys/priv_verifyRA_zonotope")
 PROOF_FILE(
     "src/dynamics/linear_sys/private/priv_wrapping_free_steps.h",
@@ -5980,6 +5974,7 @@ PROOF_FILE(
     "src/sets/zonotope/private/priv_containment_vertex_enumeration.cpp",
     "contSet/zonotope/priv_zonotopeContainment_vertexEnumeration")
 PROOF_FILE("src/sets/zonotope/private/priv_cubic_map_problem.cpp", "contSet/zonotope/cubMap")
+PROOF_FILE("src/sets/zonotope/private/priv_gain_norm_gen.cpp", "contSet/zonotope/intersectStrip")
 PROOF_FILE(
     "src/sets/zonotope/private/priv_girard_generators.cpp",
     "contSet/zonotope/priv_reduceGirard")

@@ -41,12 +41,26 @@ what each computes), grouped by the virtual function that carries them:
 Each operation is also tagged with a gradient (`differentiable`, `piecewise`, `not_differentiable`);
 a backend without automatic differentiation ignores the tag, as eigen and lean do.
 
+**The check of linear programs.** Sets solve linear programs with CORA++'s own solver. On the backend
+`lean` every answer is also checked in exact rational arithmetic (`linprog_certify`), and a bound, a
+point, "apart" and "empty" are kept only where the check proves them, so that they are certified there.
+On every other backend the check is off by default: the answers are the solver's, within its tolerance.
+The setting is `"auto"` (that default), `"on"` or `"off"`: `with cora.linprog_check("on"):`
+(`LinProgCheckScope` in C++), `cora.set_default_linprog_check`, or `CORACPP_LINPROG_CHECK`. `"auto"`
+reads this thread's backend (`cora.backend`, `set_default_backend`), not the one of a set's tensors.
+
 **What the core must agree with.** The lean backend is the reference: it computes in the order of
 operations of the CORALean oracle, and every other backend agrees with it as the `agreement` column of
 `ops.def` says: **exact** (the same bits), **ulp k** (within k units in the last place), **sum k**
 (within k n u S for the sum of n terms) or **norm k** (for the factorizations, on well-conditioned
 operands). A backend whose arithmetic is faster but not bit-equal to lean is fine, within these bounds;
 the sets and algorithms are tested against the oracle on lean, and carry over to a backend up to them.
+
+**Certificates come with lean only.** A proven operation is tested bit for bit against CORALean's
+proven algorithm on the backend `lean` (float64, round to nearest), so the certificate holds there, up
+to rounding errors. `eigen`, `torch` and registered backends run the same algorithm, but agree with
+lean only within a tolerance, and their solvers are trusted within their own tolerance. For a certified
+result, use the lean backend.
 
 **Rules that hold for all of them.**
 

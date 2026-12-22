@@ -2,13 +2,13 @@
 //
 // The shortest generators boxed, the others kept in their order: CORA.cpp's reduce_combastel on
 // the lean backend against the oracle's zonotope.reduce with method combastelCora (CORA.cpp's
-// order at nearest, the square root at 53 bits), bit for bit. Random zonotopes of two to six
-// dimensions at orders that reduce and that do not, zero generators (dropped first) and generators
-// of one length (a tie goes to the first).
+// order, the square root at 53 bits; proven by Zonotope.reduceCombastelCora_outer), bit for bit at
+// nearest. Random zonotopes of two to six dimensions at orders that reduce and that do not, zero
+// generators (dropped first) and generators of one length (a tie goes to the first).
 
-// Authors:       Claude Opus 5.5
+// Authors:       Claude Opus 5.5, Claude Sonnet 5.6
 // Written:       17-December-2026
-// Last update:   ---
+// Last update:   22-December-2026
 // Reviewed:      ---
 
 // ORACLE: contSet/@zonotope/private/priv_reduceCombastel.m

@@ -485,7 +485,7 @@ std::shared_ptr<Tensor::Backend> torch_backend(const BackendSpec &spec) {
 
 // What the torch backend says about itself in the list of backends.
 BackendDoc torch_doc() {
-    return {"libtorch: batched, autograd, CUDA",
+    return {"libtorch: batched, autograd, CUDA; not certified (use lean)",
             {"cpu", "cuda", "cuda:<i>"},
             {"custom_backward", "tf32"}};
 }

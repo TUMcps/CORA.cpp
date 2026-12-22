@@ -80,6 +80,13 @@ class Tables(unittest.TestCase):
         self.assertTrue(table["eigen"].is_default)
         self.assertIn("lean", table.names())
 
+    def test_the_backends_say_that_lean_is_the_certified_one(self):
+        self.assertIn("certified reference", printed("cora.backend", "spec", "lean"))
+        for name in ("eigen", "torch"):
+            if name in cora.choices(cora.backend).names():
+                self.assertIn("not certified", printed("cora.backend", "spec", name))
+        self.assertIn('Certificates come with\n"lean" only', printed("cora.backend"))
+
 
 # The pages ----------------------------------------------------------------------------------------
 

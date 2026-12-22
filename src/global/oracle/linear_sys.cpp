@@ -17,7 +17,6 @@
 #include "cora/global/json.h"
 #include "cora/global/options.h"
 #include "cora/global/oracle/interval.h"
-#include "cora/global/oracle/oracle.h"
 #include "cora/global/oracle/tensor.h"
 #include "cora/global/oracle/zonotope.h"
 #include "cora/global/settings.h"
@@ -31,8 +30,9 @@
 #include <cstddef>
 #include <cstdint>
 #include <initializer_list>
-#include <limits>
 #include <optional>
+#include <stdexcept>
+#include <string>
 #include <utility>
 #include <vector>
 
@@ -96,6 +96,42 @@ void aux_weight_fields(std::vector<Operand> &fields, const std::optional<VerifyW
     fields.push_back({"P", Tensor(weight->P)});
     fields.push_back({"L", Tensor(weight->L)});
     fields.push_back({"a", weight->a});
+}
+
+
+/// An output set {c, G, r}.
+AdaptiveSoundSet aux_adaptive_set(const Reply &set) {
+    return {set.get<Tensor>("c"), set.get<Tensor>("r"), set.get<std::vector<Tensor>>("G")};
+}
+
+/// A step of the adaptive reach, its sets null where it is skipped.
+AdaptiveSoundStep aux_adaptive_step(const Reply &s) {
+    AdaptiveSoundStep step{s.get<int64_t>("start"),
+                           s.get<int64_t>("width"),
+                           s.get<double>("timeStep"),
+                           s.get<double>("budget"),
+                           s.get<double>("error"),
+                           s.get<double>("errorEnd"),
+                           std::nullopt};
+    const Reply over = s.member("timeInterval");
+    if (!over.is_null()) {
+        step.sets.emplace(aux_adaptive_set(over), aux_adaptive_set(s.member("timePoint")));
+    }
+    return step;
+}
+
+/// The oracle's reply, or none where it says that the adaptive reach has no steps; any other
+/// failure (a request it cannot read) is raised.
+std::optional<Reply> aux_ask_adaptive(const std::vector<Operand> &fields) {
+    try {
+        return ask("linearSys.reachAdaptiveSound", fields);
+    } catch (const std::runtime_error &error) {
+        const std::string text = error.what();
+        if (text.find("a step of the finest level exceeds") == std::string::npos) {
+            CORA_FAIL(Error::special_error, text);
+        }
+        return std::nullopt;
+    }
 }
 
 
@@ -463,6 +499,39 @@ std::optional<std::vector<std::optional<VerifyZonotopeStep>>> LinearSys::verify_
 }
 
 
+// The adaptive reach ------------------------------------------------------------------------------
+
+std::optional<std::vector<AdaptiveSoundStep>> LinearSys::reach_adaptive_sound(
+    const cora::Tensor &x0, const cora::Tensor &G0, const cora::Tensor &uc, const cora::Tensor &GU,
+    const AdaptiveSoundRequest &request, const std::optional<VerifyWeight> &weight) const {
+    // the system and the weight, without specifications
+    std::vector<Operand> fields = aux_zonotope_fields(A_, B_, C_, x0, G0, uc, GU, {});
+    fields.pop_back();
+    aux_weight_fields(fields, weight);
+    // the horizon, the error bound and the grid
+    std::vector<std::vector<int64_t>> skip;
+    skip.reserve(request.skip.size());
+    for (const auto &[from, to] : request.skip) {
+        skip.push_back({from, to});
+    }
+    fields.push_back({"tFinal", request.t_final});
+    fields.push_back({"error", request.error});
+    fields.push_back({"levels", request.levels});
+    fields.push_back({"skip", skip});
+    fields.push_back({"maxTrials", request.max_trials});
+    // the steps, if there are any
+    const std::optional<Reply> r = aux_ask_adaptive(fields);
+    if (!r) {
+        return std::nullopt;
+    }
+    std::vector<AdaptiveSoundStep> out;
+    for (const Reply &s : r->list("steps")) {
+        out.push_back(aux_adaptive_step(s));
+    }
+    return out;
+}
+
+
 // The zonotope verification run -------------------------------------------------------------------
 
 std::optional<bool>
@@ -594,49 +663,6 @@ LinearSys::reach_krylov_sound(const cora::Tensor &x0, const cora::Tensor &G0,
     for (const Reply &s : r.list("steps")) {
         out.push_back({s.get<Zonotope>("timePoint"), s.get<Zonotope>("timeInterval")});
     }
-    return out;
-}
-
-
-// The error bookkeeping of the adaptive algorithm -------------------------------------------------
-
-Json lin_error_bound_scalar(double x) {
-    if (std::isnan(x)) {
-        return Json();
-    }
-    if (std::isinf(x)) {
-        return Json(x > 0 ? "inf" : "-inf");
-    }
-    return Json(Tensor::encode(x));
-}
-
-double lin_error_bound_value(const Json &j) {
-    if (j.is_null()) {
-        return std::numeric_limits<double>::quiet_NaN();
-    }
-    if (j.text == "inf" || j.text == "-inf") {
-        return (j.text == "inf" ? 1.0 : -1.0) * std::numeric_limits<double>::infinity();
-    }
-    return Tensor::decode(j.text);
-}
-
-LinErrorBoundReplay lin_error_bound(double emax, double t_final, const Json &events) {
-    // 1. the constructor's arguments and the events
-    Json request = Json::object();
-    request.set("op", "linearSys.linErrorBound")
-        .set("dtype", lean::dtype())
-        .set("emax", lin_error_bound_scalar(emax))
-        .set("tFinal", lin_error_bound_scalar(t_final))
-        .set("events", events);
-    // 2. the outputs and the state
-    const Json r = call(request);
-    LinErrorBoundReplay out;
-    out.failed = r.at("failed").boolean;
-    const Json &outs = r.at("outputs");
-    for (std::size_t i = 0; i < outs.size(); ++i) {
-        out.outputs.push_back(outs[i]);
-    }
-    out.state = r.at("state");
     return out;
 }
 

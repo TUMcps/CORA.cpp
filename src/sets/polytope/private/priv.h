@@ -106,6 +106,8 @@ bool priv_compact_all(HostH &H, double tol, bool &minimal);
 
 // Linear programs ---------------------------------------------------------------------------------
 
+// "Proved" holds while the programs are checked (linprog_checked); else the solver's verdict.
+
 /// A proved bound of the optimum of a linear function over a polytope (linprog_certify): optimal,
 /// infeasible if proved empty (-+Inf), unbounded where no bound is proved (+-Inf); and a point.
 struct Support {

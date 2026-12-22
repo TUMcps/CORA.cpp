@@ -1,0 +1,124 @@
+// linprog_check - whether the answers of linprog are checked exactly: the setting and its scopes
+//
+// linprog_certify checks the solver's answers in exact rational arithmetic, or takes them as they
+// are, within the solver's tolerance. "auto" (the default) checks while this thread's backend is
+// lean: only there does a certificate hold, up to rounding (docs/backend.md). "on" and "off" say so
+// on every backend. A scope (LinProgCheckScope) overrides the process default on one thread
+// (set_default_linprog_check, or CORACPP_LINPROG_CHECK in the environment).
+//
+// Syntax:
+//           LinProgCheckScope on("on");
+//           set_default_linprog_check("off");
+//           std::string setting = current_linprog_check();
+//           bool checked = linprog_checked();
+//
+// Inputs:
+//           check - "auto", "on" or "off"
+//
+// Outputs:
+//           setting - the setting in force on this thread
+//           checked - whether the answers are checked now
+//
+// See also: linprog_certify, BackendScope, ChecksScope
+
+// Authors:       Claude Sonnet 5.6
+// Written:       22-December-2026
+// Last update:   ---
+// Reviewed:      ---
+
+// CORA.cpp only: CORA trusts the solver's optimum
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
+#include "cora/global/error.h"
+#include "cora/global/linprog.h"
+#include "cora/global/tensor/tensor.h"
+
+#include <atomic>
+#include <cstdlib>
+#include <string>
+
+namespace cora {
+
+// ----------------------------------------  AUXILIARY  ----------------------------------------- //
+
+namespace {
+
+/// The settings; none is a thread without a scope.
+enum class Check : signed char { none, automatic, on, off };
+
+/// The setting named check, none for any other name.
+Check aux_read(const std::string &check) {
+    if (check == "auto") {
+        return Check::automatic;
+    }
+    if (check == "on") {
+        return Check::on;
+    }
+    return check == "off" ? Check::off : Check::none;
+}
+
+/// The setting named check, and the refusal of any other name.
+Check aux_parse(const std::string &check) {
+    const Check parsed = aux_read(check);
+    if (parsed == Check::none) {
+        CORA_FAIL(Error::wrong_value,
+                  "linprog check must be 'auto', 'on' or 'off', got '" + check + "'");
+    }
+    return parsed;
+}
+
+/// The process default: CORACPP_LINPROG_CHECK if it names a setting, else automatic.
+std::atomic<Check> &aux_default() {
+    static std::atomic<Check> check([] {
+        const char *value = std::getenv("CORACPP_LINPROG_CHECK");
+        const Check parsed = value ? aux_read(value) : Check::none;
+        return parsed == Check::none ? Check::automatic : parsed;
+    }());
+    return check;
+}
+
+/// This thread's override.
+thread_local Check aux_override = Check::none;
+
+/// The setting in force: the innermost scope's, else the process default.
+Check aux_current() {
+    return aux_override != Check::none ? aux_override
+                                       : aux_default().load(std::memory_order_relaxed);
+}
+
+} // namespace
+
+
+// ===========================================  MAIN  =========================================== //
+
+std::string current_linprog_check() {
+    // 1. the setting in force
+    const Check check = aux_current();
+    // 2. its name
+    return check == Check::on ? "on" : (check == Check::off ? "off" : "auto");
+}
+
+bool linprog_checked() {
+    // 1. "on" and "off" say it
+    const Check check = aux_current();
+    // 2. "auto" checks on the lean backend
+    return check == Check::automatic ? backend().name() == "lean" : check == Check::on;
+}
+
+void set_default_linprog_check(const std::string &check) {
+    // 1. the default setting
+    aux_default().store(aux_parse(check), std::memory_order_relaxed);
+}
+
+LinProgCheckScope::LinProgCheckScope(const std::string &check)
+    : previous_(static_cast<signed char>(aux_override)) {
+    // 1. the setting of the scope, restored when it ends
+    aux_override = aux_parse(check);
+}
+
+LinProgCheckScope::~LinProgCheckScope() { aux_override = static_cast<Check>(previous_); }
+
+} // namespace cora
+
+// ---------------------------------------  END OF CODE  ---------------------------------------- //

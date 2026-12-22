@@ -5,13 +5,13 @@
 // rescale scales at the factor ranges of its linear programs, which are sent as the certificate
 // (ConZonotope.rescale); split cuts CORA.cpp's interval enclosure of the set at (inf + sup) / 2 and
 // intersects (ConZonotope.splitWith at that interval); intersect_strip at a given gain builds G - L
-// (C G) and L diag(phi) (ConZonotope.intersectStrip); reduce is Girard's on [G; A]
-// (ConZonotope.reduce). The programs themselves (the ranges, the interval) and the gains of the
-// methods have no oracle op.
+// (C G) and L diag(phi) (ConZonotope.intersectStrip), "normGen" too at the gain it computes; reduce
+// is Girard's on [G; A] (ConZonotope.reduce). The programs themselves (the ranges, the interval)
+// and the other gains have no oracle op.
 
 // Authors:       Claude Opus 5.5
 // Written:       25-November-2026
-// Last update:   ---
+// Last update:   22-December-2026
 // Reviewed:      ---
 
 // ORACLE: contSet/@conZonotope/rescale.m
@@ -71,6 +71,12 @@ int main() {
             const Tensor phi = rnd.point(k).abs() + 0.5, y = rnd.point(k);
             oracle::check(cz.intersect_strip(C, phi, y, L),
                           lean::ConZonotope(cz).intersect_strip(C, phi, y, L));
+            // "normGen" is the same set at the gain G G' C' (C G G' C' + diag(phi^2))^-1
+            const Tensor G = cz.generators().matrix_transpose();
+            const Tensor N = G.matmul(G.matrix_transpose()).matmul(C.matrix_transpose());
+            const Tensor S = C.matmul(N) + phi.expand_dims(-1).square().diag();
+            oracle::check(cz.intersect_strip(C, phi, y),
+                          lean::ConZonotope(cz).intersect_strip(C, phi, y, N.matmul(S.inv())));
         }
     });
     // Girard's reduction of the lifted zonotope, and the dimension

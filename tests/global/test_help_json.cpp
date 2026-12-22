@@ -5,7 +5,7 @@
 
 // Authors:       Claude Opus 5.5, Claude Sonnet 5.6
 // Written:       14-December-2026
-// Last update:   21-December-2026
+// Last update:   22-December-2026
 // Reviewed:      ---
 
 // CORA.cpp only: MATLAB's help prints the comments of the files as text.
@@ -201,7 +201,7 @@ void proof_fields() {
         return std::string("missing");
     };
     check(reduce["status"].text != "proven" && status_of("girard") == "proven" &&
-              status_of("scott") == "none" && status_of("combastel") == "unproven",
+              status_of("scott") == "none" && status_of("combastel") == "proven",
           "a partly proven operation by method: " + reduce.dump());
     bool listed = false;
     for (const Json &row : reduce["rows"].items) {

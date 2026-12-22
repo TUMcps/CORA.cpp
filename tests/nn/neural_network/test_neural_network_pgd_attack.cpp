@@ -4,22 +4,22 @@
 // fixed seeds), each with an unsafe halfspace at a low quantile of sampled outputs (unsafe inputs
 // exist) and one below every sampled output whose cell bounds prove that none exist. The attacks
 // (PGD with CORA's settings, with momentum, step sizes per restart, hops and polish, targeted per
-// polytope, and FGSM) run on the NnProblem through make_attack, a round at a time. Their
-// properties: every candidate the attack hands to the confirm check and every counterexample lies
-// in the input interval, a counterexample's float64 output lies in the unsafe set when replayed,
-// the attack finds none where the cell bounds exclude the unsafe set, the same seed repeats the
-// same candidates, counterexample and counts, and PGD finds a counterexample on most instances that
-// have one.
+// polytope, and FGSM) run on the NnProblem through make_attack, a round at a time. Every step,
+// candidate and counterexample lies in the input interval, a counterexample's output is unsafe when
+// replayed, none is found where the cell bounds exclude the unsafe set, the same seed repeats the
+// search, PGD finds a counterexample on most instances that have one, and a violation planted at a
+// corner is found. The confirm check differs from the exact value only by rounding errors.
 
 // Authors:       Claude Opus 5.5
 // Written:       30-November-2026
-// Last update:   ---
+// Last update:   22-December-2026
 // Reviewed:      ---
 
 // CORA authors: Tobias Ladner, Lukas Koller
 // CORA: nn/@neuralNetwork/computePGDAttack.m
 // CORA: nn/@neuralNetwork/computeFGSMAttack.m
 // PROPERTY: nn/@neuralNetwork/computePGDAttack.m
+// PROPERTY: nn/@neuralNetwork/computeFGSMAttack.m
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
@@ -29,6 +29,8 @@
 #include "cora/nn/neural_network/neural_network.h"
 #include "cora/nn/neural_network/options/nn_verify_options.h"
 #include "cora/nn/neural_network/verify.h"
+#include "global/exact_rational.h"
+#include "nn/neural_network/private/priv_verify.h"
 #include "testing.h"
 
 #include <algorithm>
@@ -300,12 +302,199 @@ std::vector<std::pair<std::string, std::pair<std::string, NnVerifyOptions>>> aux
     return s;
 }
 
+
+// The interval: every iterate (read by the tests' hook), on degenerate intervals too --------------
+
+/// An affine instance y = W x with the row a = 1 on the first output, on the interval [lo, hi].
+Instance aux_affine(const Vec &W, const Vec &lo, const Vec &hi) {
+    Instance in;
+    in.n = int64_t(lo.size());
+    in.m = 1;
+    in.a = {1.0};
+    in.lo = lo;
+    in.hi = hi;
+    in.sizes = {in.n, 1};
+    in.W = {W};
+    in.b = {{0.0}};
+    in.net.emplace(cora::nn::detail::Pairs{},
+                   std::vector<Layer>{{Tensor::from_data(W, {1, in.n}), Tensor::zeros({1})}},
+                   std::vector<Activation>{Activation::identity});
+    return in;
+}
+
+/// Every iterate of the attack in the interval: descents of 1, 2, ... steps end at their iterates.
+void aux_steps_inside(const Instance &in, const std::string &what) {
+    for (const auto &[name, method] : aux_attacks()) {
+        for (int64_t steps = 1; steps <= 4; ++steps) {
+            NnVerifyOptions o = method.second;
+            o.pgd_steps = steps;
+            o.pgd_hop_steps = steps;
+            o.pgd_restarts = 4;
+            PgdTrace trace;
+            priv_trace_pgd(&trace);
+            // no counterexample: the attack takes all its steps
+            const Run run = aux_run(in, -std::numeric_limits<double>::infinity(), method.first, o);
+            priv_trace_pgd(nullptr);
+            check(run.result.x.empty(), what + " " + name + ": no point below -inf");
+            bool inside = !trace.x.empty();
+            for (const std::vector<Tensor> &points : {trace.x, trace.best_x, trace.hop_start}) {
+                for (const Tensor &x : points) {
+                    const Vec v = x.data();
+                    for (std::size_t i = 0; i < v.size(); ++i) {
+                        const std::size_t d = i % std::size_t(in.n);
+                        inside = inside && v[i] >= in.lo[d] && v[i] <= in.hi[d];
+                    }
+                }
+            }
+            check(inside, what + " " + name + ": every step stays in the interval");
+        }
+    }
+}
+
+/// The steps on random instances and on degenerate intervals and networks.
+void steps_stay_inside() {
+    Rng rng(4);
+    for (int seed = 0; seed < 6; ++seed) {
+        aux_steps_inside(aux_instance(seed, rng), "random " + std::to_string(seed));
+    }
+    // float32 values, as the intervals of the search are
+    const double third = double(1.0F / 3.0F), tiny = double(std::nextafter(1.0F / 3.0F, 1.0F));
+    aux_steps_inside(aux_affine({1.0, -2.0}, {third, 0.5}, {third, 0.5}), "a point");
+    aux_steps_inside(aux_affine({1.0, -2.0}, {third, 0.5}, {tiny, 0.5}), "one float32 step wide");
+    aux_steps_inside(aux_affine({1.0, -2.0}, {-1e30F, -1e-30F}, {1e30F, 1e-30F}), "huge and tiny");
+    aux_steps_inside(aux_affine({0.0, 0.0}, {-1.0, 0.0}, {1.0, 2.0}), "a zero gradient");
+    aux_steps_inside(aux_affine({1e30F, 1e-30F}, {-1.0, 0.0}, {1.0, 2.0}), "an extreme gradient");
+}
+
+
+// A planted violation -----------------------------------------------------------------------------
+
+/// The unsafe set meets the interval near one corner only: PGD and FGSM find it.
+void planted_violations() {
+    Rng rng(4);
+    for (int draw = 0; draw < 40; ++draw) {
+        const int64_t n = 1 + draw % 6;
+        // weights away from 0, and an interval with some fixed inputs
+        Vec W, lo, hi;
+        double least = 0.0, width = 0.0;
+        for (int64_t j = 0; j < n; ++j) {
+            const double s = rng.uniform(0.0, 1.0) < 0.5 ? -1.0 : 1.0;
+            W.push_back(double(float(s * rng.uniform(0.2, 2.0))));
+            lo.push_back(double(float(rng.uniform(-2.0, 1.0))));
+            hi.push_back(j % 4 == 3 ? lo.back() : double(float(lo.back() + rng.uniform(0.1, 2.0))));
+            least += W.back() * (s > 0 ? lo.back() : hi.back());
+            width += std::abs(W.back()) * (hi.back() - lo.back());
+        }
+        const Instance in = aux_affine(W, lo, hi);
+        for (const auto &[name, method] : aux_attacks()) {
+            // the least value is attained at the corner; the set reaches 1e-5 of the range above it
+            const std::string what = "planted " + std::to_string(draw) + " " + name;
+            const double t = least + 1e-5 * width;
+            const Run a = aux_run(in, t, method.first, method.second);
+            check(aux_check(in, t, what, a), what + ": the violation is found");
+            const double below = least - 1e-5 * width;
+            const Run b = aux_run(in, below, method.first, method.second);
+            check(!aux_check(in, below, what, b), what + ": none is found below the least value");
+        }
+    }
+}
+
+
+// Violations of the size of a rounding ------------------------------------------------------------
+
+/// The exact a . y of a ReLU instance at x, and the same sum of magnitudes.
+std::pair<ExactRational, double> aux_exact_value(const Instance &in, const Vec &x) {
+    using Q = ExactRational;
+    std::vector<Q> h;
+    Vec size;
+    for (const double v : x) {
+        h.push_back(Q::from_double(v));
+        size.push_back(std::abs(v));
+    }
+    // each layer exactly, and its magnitudes
+    for (std::size_t L = 0; L < in.W.size(); ++L) {
+        const std::size_t rows = std::size_t(in.sizes[L + 1]), cols = h.size();
+        std::vector<Q> next;
+        Vec next_size;
+        for (std::size_t i = 0; i < rows; ++i) {
+            Q s = Q::from_double(in.b[L][i]);
+            double m = std::abs(in.b[L][i]);
+            for (std::size_t j = 0; j < cols; ++j) {
+                s = s + Q::from_double(in.W[L][i * cols + j]) * h[j];
+                m += std::abs(in.W[L][i * cols + j]) * size[j];
+            }
+            const bool hidden = L + 1 < in.W.size();
+            next.push_back(hidden && s < Q(0) ? Q(0) : s);
+            next_size.push_back(m);
+        }
+        h = next;
+        size = next_size;
+    }
+    // the row a
+    Q value;
+    double magnitude = 0.0;
+    for (std::size_t j = 0; j < h.size(); ++j) {
+        value = value + Q::from_double(in.a[j]) * h[j];
+        magnitude += std::abs(in.a[j]) * size[j];
+    }
+    return {value, magnitude};
+}
+
+/// The confirm check of verify at points a few roundings beside the threshold: it agrees with the
+/// exact value of the network, but for differences within the rounding error of the evaluation.
+void violations_of_rounding_size() {
+    Rng rng(4);
+    int points = 0, differ = 0;
+    for (int seed = 0; seed < 24; seed += 3) { // the ReLU instances
+        const Instance in = aux_instance(seed, rng);
+        for (int k = 0; k < 40; ++k) {
+            Vec x;
+            for (std::size_t d = 0; d < in.lo.size(); ++d) {
+                x.push_back(double(float(rng.uniform(in.lo[d], in.hi[d]))));
+            }
+            const auto [exact, size] = aux_exact_value(in, x);
+            // the thresholds: a double nearest to the exact value, and up to 3 steps beside it
+            double t = exact < ExactRational(0) ? -(-exact).rat_up() : exact.rat_up();
+            const int steps = k % 7 - 3;
+            for (int s = 0; s < std::abs(steps); ++s) {
+                t = std::nextafter(t, steps < 0 ? -1e300 : 1e300);
+            }
+            NnProblem problem(*in.net, aux_property(in, t), NnVerifyOptions(), ConfirmFn{});
+            const bool sat = problem.confirm(Tensor::from_data(x, {in.n})).has_value();
+            const bool unsafe = exact <= ExactRational::from_double(t);
+            ++points;
+            differ += sat != unsafe ? 1 : 0;
+            // the error of the sums: at most the operations of a path times the unit roundoff
+            const double ops = 4.0 * double(in.sizes.size()) * 16.0;
+            const double bound = ops * std::ldexp(1.0, -53) * size;
+            const ExactRational gap = exact - ExactRational::from_double(t);
+            check(sat == unsafe || (gap <= ExactRational::from_double(bound) &&
+                                    -gap <= ExactRational::from_double(bound)),
+                  "the confirm check is wrong only within the rounding error");
+            // beyond the rounding error it is right
+            const NnProperty far = aux_property(in, t - 2.0 * bound);
+            NnProblem below(*in.net, far, NnVerifyOptions(), ConfirmFn{});
+            check(!below.confirm(Tensor::from_data(x, {in.n})).has_value(),
+                  "no counterexample two rounding errors outside the unsafe set");
+            const NnProperty near = aux_property(in, t + 2.0 * bound);
+            NnProblem above(*in.net, near, NnVerifyOptions(), ConfirmFn{});
+            check(above.confirm(Tensor::from_data(x, {in.n})).has_value(),
+                  "a counterexample two rounding errors inside the unsafe set");
+        }
+    }
+    std::cout << "the confirm check differs from the exact value at " << differ << " of " << points
+              << " points within 3 steps of the threshold\n";
+}
+
 } // namespace
 
 
 // ===========================================  MAIN  =========================================== //
 
 int main() {
+    steps_stay_inside();
+    planted_violations();
+    violations_of_rounding_size();
     const auto attacks = aux_attacks();
     Rng rng(5000);
     int found = 0, reachable = 0;

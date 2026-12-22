@@ -3,9 +3,9 @@
 // A vertex polytope is full-dimensional if its centered vertices have rank n. A one-dimensional
 // halfspace set is if it has two vertices (one at infinity counts). A halfspace set without
 // equalities is if no pair of opposite rows is flat or empty and the largest slack of all rows is
-// positive: half the solver's slack is checked at its point in exact arithmetic. The subspace of a
-// halfspace set (a basis of the directions of the affine hull) is found by one linear program per
-// axis and step. Not a batch.
+// positive: half the solver's slack is checked at its point in exact arithmetic (linprog_checked).
+// The subspace of a halfspace set (a basis of the directions of the affine hull) is found by one
+// linear program per axis and step. Not a batch.
 //
 // Syntax:
 //           res = P.is_full_dim();
@@ -104,8 +104,8 @@ bool aux_slack_holds(const HostH &H, const Row &x, double s) {
 }
 
 /// Whether a halfspace set without equalities has an interior: the largest common slack t of
-/// A x + t <= b is positive, proved by half the solver's slack at its point x in exact arithmetic
-/// (or the solver finds no bound on t).
+/// A x + t <= b is positive, proved (linprog_checked) by half the solver's slack at its point x in
+/// exact arithmetic (or the solver finds no bound on t).
 bool aux_slack_positive(const HostH &H) {
     LinProg lp;
     lp.n = int(H.n + 1);
@@ -129,7 +129,7 @@ bool aux_slack_positive(const HostH &H) {
     // a slack beyond the tolerance, half of it kept by every row at the solver's point
     const Row x(r.x.begin(), r.x.begin() + std::ptrdiff_t(H.n));
     return !within_tol(0.0, r.fval, numerics::kPolytopeFullDim) && r.fval < 0.0 &&
-           aux_slack_holds(H, x, -0.5 * r.fval);
+           (!linprog_checked() || aux_slack_holds(H, x, -0.5 * r.fval));
 }
 
 

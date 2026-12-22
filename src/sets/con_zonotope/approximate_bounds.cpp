@@ -10,6 +10,8 @@
 // of the bounds of each of these rows with the other rows. A member proved empty has NaN bounds
 // (0 for bl and bu). Any batch shape works, the result has it too. The union rows are treated
 // differently from the MATLAB implementation (docs/cora-differences.md).
+// Without the check (linprog_checked: the default off the lean backend) "exact" returns the
+// solver's optima, within its tolerance.
 //
 // Syntax:
 //           Bounds r = ConZonotope::approximate_bounds(c, G, A, b);

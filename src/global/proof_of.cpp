@@ -662,14 +662,17 @@ const std::string &proof_definition() {
     // 1. result: the one statement of what the statuses mean
     static const std::string text =
         "proven: every CORALean definition behind the rows of the operation has a soundness "
-        "theorem, and CORA++ matches it bit for bit in the certificate tests, at rounding to "
-        "nearest, in double precision. It covers the calls those tests make (set classes, "
-        "methods, options), not every option, and it does not say that the "
+        "theorem, and CORA++ matches it bit for bit in the certificate tests, on the backend "
+        "lean, at rounding to nearest, in double precision. It covers the calls those tests make "
+        "(set classes, methods, options), not every option, and it does not say that the "
         "floating-point results of CORA++ include rounding errors. conditional: a theorem assumes "
         "a hypothesis that no proof discharges. unproven: a definition has no theorem, or none "
         "covers the path. none: no certificate (a row, a private helper of CORA apart, has no "
         "bit-exact test against CORALean), or it is not established which method a test covers. "
-        "limits: what a proven result is restricted to; outside them nothing is proven.";
+        "limits: what a proven result is restricted to; outside them nothing is proven. The "
+        "answers of "
+        "linear programs are certified only while they are checked (linprog_check: by default on "
+        "the backend lean), else they hold within the solver's tolerance.";
     return text;
 }
 

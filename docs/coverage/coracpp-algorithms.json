@@ -42,12 +42,6 @@
     "global/functions/matlab/init/gramSchmidt.m"
    ]
   },
-  "coracpp/global/lin_error_bound": {
-   "description": "The error bookkeeping of the adaptive reachability algorithm: bounds per step, accumulated errors and their check, the share of emax for the reduction error, the step size by approximation functions or bisection",
-   "cora": [
-    "global/classes/linErrorBound.m"
-   ]
-  },
   "coracpp/global/linprog": {
    "description": "Dense linear program solver (two-phase simplex) behind every linear program",
    "cora": [
@@ -178,6 +172,23 @@
    "description": "Linear programs of a zonotope bundle on the host (emptiness, ranges)"
   }
  },
+ "suggestions": [
+  {
+   "rows": [
+    "nn/neuralNetwork/computePGDAttack",
+    "nn/neuralNetwork/computeFGSMAttack"
+   ],
+   "files": [
+    "src/nn/neural_network/private/priv_verify_attacks.cpp"
+   ],
+   "reason": "The attacks center, PGD and FGSM of verify propose points; a poor point costs time, and only a point whose float64 evaluation lies in the unsafe set gives a verdict",
+   "affects": "falsified",
+   "evaluation": {
+    "file": "src/nn/neural_network/private/priv_verify_problem.cpp",
+    "function": "NnProblem::confirm"
+   }
+  }
+ ],
  "excluded": [
   {
    "kind": "bindings",

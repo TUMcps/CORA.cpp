@@ -116,9 +116,9 @@ class Polytope : public ContSet {
         Tensor be;
     };
 
-    /// The linear programs over the set in the box lb <= x <= ub, prepared on the host for
-    /// many costs; the box stays the bounds of the programs, not rows. A single polytope in
-    /// halfspace form (not a batch); lb and ub have n entries each.
+    /// The programs of one polytope in halfspace form in the box lb <= x <= ub (n entries each,
+    /// kept as bounds), prepared on the host for many costs. "Proved" below holds while they are
+    /// checked (linprog_checked: by default on lean), else the answers are the solver's.
     class LinearPrograms {
       public:
         /// The linear programs of the polytope with the lower and upper bounds lb and ub.

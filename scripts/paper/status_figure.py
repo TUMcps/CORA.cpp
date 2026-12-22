@@ -7,7 +7,8 @@ per category (a line counts once), and the same for one VNN-COMP instance per be
 Algorithmic: the files tagged to a CORA function (private ones included) or to a row of CORA.cpp's own
 algorithms (`coracpp-algorithms.json`); a line is certified if its file's rows are all bit-identical
 (`benchmarks.line_counts`). Not counted: bindings, tensor operations and backends, threads, options, errors,
-display, settings, class plumbing. The appendix has the same bars per CORA class. The numbers are those of
+display, settings, class plumbing, and the suggestions, whose answers other code checks (their lines are in the
+data and in a comment of status.tikz). The appendix has the same bars per CORA class. The numbers are those of
 docs/coverage/, never re-derived; the colours are those of the paper's `cora-macs.sty`.
 
 Syntax:
@@ -30,7 +31,7 @@ Exit code:
 
 # Authors:       Claude Opus 5.5
 # Written:       24-November-2026
-# Last update:   16-December-2026
+# Last update:   22-December-2026
 # Reviewed:      ---
 
 # -----------------------------------------  BEGIN CODE  ----------------------------------------- #
@@ -145,7 +146,8 @@ def tally(counts):
     entry = {"instances": counts["instances"], **{s: 0 for s, *_ in SEGMENTS}}
     for s in cov.STATUSES:
         entry[MERGED.get(s, s)] += counts[s]
-    entry["untagged"], entry["left_out"], entry["excluded"] = counts["untagged"], counts["left_out"], counts["excluded"]
+    for name in ("suggestions", "untagged", "left_out", "excluded"):
+        entry[name] = counts[name]
     return entry
 
 
@@ -265,6 +267,8 @@ def overview(data):
                              f"title style={{at={{(0.5,1)}}, xshift={(tail_b - lab_b) / 2:.3f}cm, yshift=0.5ex, "
                              "anchor=south, font=\\footnotesize}"],
               wb, 100, 5.5, False, legend="statuslegend", columns=2)
+    # the lines of the suggestions, a number beside the bars
+    apart = ", ".join(f"{k} {data['arch'][k]['suggestions']}" for k, *_ in rows)
     # the picture: (a), (b) and the legend under (b)
     return f"""{SOURCE}
 % (a) the public CORA functions per group by how CORA.cpp tests them, with the bit-identical share after each
@@ -275,6 +279,7 @@ def overview(data):
 % Krylov windows, linprog, ...); a line is certified if all rows of its file are bit-identical (files of
 % constructors, accessors and rows out of scope left out). Not counted: Python bindings, tensor operations
 % and backends, threads, options, errors, display, settings and class plumbing (coracpp-algorithms.json).
+% Suggestions, whose answers other code checks (property tested, in no bar), in lines: {apart}.
 % Sized in \\linewidth; no \\resizebox.
 {PREAMBLE}
 {a}

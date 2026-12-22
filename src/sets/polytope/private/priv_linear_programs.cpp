@@ -9,6 +9,8 @@
 // bounds. The hull programs (priv_in_hull, priv_extreme_points), the Chebyshev center and
 // priv_solver_bounded (the check before an enumeration) stay the solver's verdicts: weights of a
 // point in a hull rarely hold exactly in doubles, so a proof would keep nearly every point.
+// Without the check (linprog_checked: the default off the lean backend) all answers are the
+// solver's, within its tolerance.
 //
 // Syntax:
 //           Support s = priv_support(H, direction, true);

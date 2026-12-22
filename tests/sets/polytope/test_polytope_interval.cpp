@@ -7,7 +7,7 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       04-November-2026
-// Last update:   21-December-2026
+// Last update:   22-December-2026
 // Reviewed:      ---
 
 // CORA authors: Matthias Althoff, Viktor Kotsev, Mark Wetzlinger
@@ -17,6 +17,7 @@
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/global/error.h"
+#include "cora/global/linprog.h"
 #include "cora/global/rng.h"
 #include "cora/global/settings.h"
 #include "cora/global/tensor/tensor.h"
@@ -70,6 +71,8 @@ void halfspaces(const std::string &b) {
 /// The largest x of P = {3x <= 1, -x <= 0, 0 <= y <= 1} is 1/3, which no double is: the interval
 /// and the support function reach 1/3 or beyond, so the point (1/3, 0) of P is in its interval.
 void third(const std::string &b) {
+    // the proved bound: the check on, off the lean backend too
+    const LinProgCheckScope on("on");
     const Polytope P(Tensor({{3.0, 0.0}, {-1.0, 0.0}, {0.0, 1.0}, {0.0, -1.0}}),
                      vec({1.0, 0.0, 1.0, 0.0}));
     const ExactRational third(ExactInt(1), ExactInt(3));
