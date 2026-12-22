@@ -203,8 +203,7 @@ priv_float_interval_matmul(const DenseMat &Llo, const DenseMat &Lhi, const Dense
                 const double p[4] = {priv_float_mul(a, c), priv_float_mul(a, d),
                                      priv_float_mul(b, c), priv_float_mul(b, d)};
                 // a NaN entry stays: std::min and std::max would drop it
-                const bool bad =
-                    std::isnan(a) || std::isnan(b) || std::isnan(c) || std::isnan(d);
+                const bool bad = std::isnan(a) || std::isnan(b) || std::isnan(c) || std::isnan(d);
                 sum_lo = (bad ? std::numeric_limits<double>::quiet_NaN()
                               : std::min(std::min(p[0], p[1]), std::min(p[2], p[3]))) +
                          sum_lo;

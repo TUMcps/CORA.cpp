@@ -21,9 +21,9 @@
 //
 // See also: Polytope::hausdorff_distance, Polygon::contains
 
-// Authors:       Claude Sonnet 5.5
+// Authors:       Claude Sonnet 5.5, Claude Sonnet 5.6
 // Written:       17-December-2026
-// Last update:   ---
+// Last update:   22-December-2026
 // Reviewed:      ---
 
 // CORA authors: Niklas Kochdumper
@@ -61,12 +61,15 @@ double aux_distance_to_point(const Polygon &pgon, const Tensor &x) {
     return least;
 }
 
-/// The largest distance of the points (N, 2) to the polygon.
+/// The largest distance of the points (N, 2) to the polygon; a row of NaN only is no point, it
+/// separates two regions in a polygon's vertices.
 double aux_farthest(const Polygon &pgon, const Tensor &points) {
     double farthest = 0.0;
     for (int64_t i = 0; i < points.size(0); ++i) {
-        farthest =
-            std::max(farthest, aux_distance_to_point(pgon, points.slice(0, i, i + 1).reshape({2})));
+        const Tensor x = points.slice(0, i, i + 1).reshape({2});
+        if (x.isnan().min().item() == 0.0) {
+            farthest = std::max(farthest, aux_distance_to_point(pgon, x));
+        }
     }
     return farthest;
 }

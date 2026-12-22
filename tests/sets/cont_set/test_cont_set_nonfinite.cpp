@@ -2,8 +2,8 @@
 //
 // Each entry of a center, a generator, a matrix and an offset is set to NaN, +Inf and -Inf in turn:
 // every predicate, support function and enclosure of a polytope, an interval, a level set and a
-// constrained zonotope raises Error::reach_set_explosion or answers by the documented meaning (an offset
-// +Inf is no row, -Inf the empty set; an infinite end of an interval is open).
+// constrained zonotope raises Error::reach_set_explosion or answers by the documented meaning (an
+// offset +Inf is no row, -Inf the empty set; an infinite end of an interval is open).
 
 // Authors:       Claude Sonnet 5.6
 // Written:       22-December-2026
@@ -14,22 +14,24 @@
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
+#include "../level_set/level_set_testing.h"
 #include "cora/global/error.h"
 #include "cora/global/linprog.h"
 #include "cora/global/settings.h"
 #include "cora/global/tensor/tensor.h"
 #include "cora/sets/con_zonotope/con_zonotope.h"
 #include "cora/sets/cont_set/cont_set.h"
-#include "cora/sets/registry.h"
 #include "cora/sets/interval/interval.h"
 #include "cora/sets/level_set/level_set.h"
+#include "cora/sets/polygon/polygon.h"
 #include "cora/sets/polytope/polytope.h"
+#include "cora/sets/registry.h"
 #include "cora/sets/zono_bundle/zono_bundle.h"
 #include "cora/sets/zonotope/zonotope.h"
-#include "../level_set/level_set_testing.h"
 #include "testing.h"
 
 #include <cstddef>
+#include <cstdint>
 #include <functional>
 #include <limits>
 #include <string>
@@ -90,23 +92,23 @@ void refused(const Calls &calls, const std::string &what) {
 Calls polytope_calls(const Polytope &P) {
     const Zonotope Z(vec(kCenter), matrix(kGens));
     const Interval I(vec({0.0, 0.0}), vec({0.5, 0.5}));
-    return {{"contains points", [=] { P.contains(matrix({0, 0})); }},
-            {"contains set", [=] { P.contains(Z); }},
-            {"is_intersecting polytope", [=] { P.is_intersecting(square()); }},
-            {"polytope is_intersecting", [=] { square().is_intersecting(P); }},
-            {"polytope contains", [=] { square().contains(P); }},
-            {"is_intersecting zonotope", [=] { P.is_intersecting(Z); }},
-            {"is_intersecting interval", [=] { P.is_intersecting(I); }},
-            {"is_intersecting conZonotope", [=] { P.is_intersecting(ConZonotope(Z)); }},
-            {"is_intersecting zonoBundle", [=] { P.is_intersecting(ZonoBundle(std::vector<Zonotope>{Z})); }},
-            {"is_intersecting points", [=] { P.is_intersecting(matrix({0, 0})); }},
-            {"emptySet", [=] { P.representsa("emptySet"); }},
-            {"is_bounded", [=] { static_cast<const ContSet &>(P).is_bounded(); }},
-            {"support_function", [=] { P.support_function(vec({1.0, 0.0})); }},
-            {"interval", [=] { P.interval(); }},
-            {"linear_programs", [=] {
-                 P.linear_programs({-kInf, -kInf}, {kInf, kInf}).is_empty();
-             }}};
+    return {
+        {"contains points", [=] { P.contains(matrix({0, 0})); }},
+        {"contains set", [=] { P.contains(Z); }},
+        {"is_intersecting polytope", [=] { P.is_intersecting(square()); }},
+        {"polytope is_intersecting", [=] { square().is_intersecting(P); }},
+        {"polytope contains", [=] { square().contains(P); }},
+        {"is_intersecting zonotope", [=] { P.is_intersecting(Z); }},
+        {"is_intersecting interval", [=] { P.is_intersecting(I); }},
+        {"is_intersecting conZonotope", [=] { P.is_intersecting(ConZonotope(Z)); }},
+        {"is_intersecting zonoBundle",
+         [=] { P.is_intersecting(ZonoBundle(std::vector<Zonotope>{Z})); }},
+        {"is_intersecting points", [=] { P.is_intersecting(matrix({0, 0})); }},
+        {"emptySet", [=] { P.representsa("emptySet"); }},
+        {"is_bounded", [=] { static_cast<const ContSet &>(P).is_bounded(); }},
+        {"support_function", [=] { P.support_function(vec({1.0, 0.0})); }},
+        {"interval", [=] { P.interval(); }},
+        {"linear_programs", [=] { P.linear_programs({-kInf, -kInf}, {kInf, kInf}).is_empty(); }}};
 }
 
 /// The predicates of the sets that take the zonotope Z as their argument.
@@ -159,7 +161,7 @@ void infinite_offsets(const std::string &b) {
     const Zonotope Z(vec(kCenter), matrix(kGens));
     std::vector<Polytope> empty = {square_with({1, 1}, kInf), square_with({1, 1}, -kInf)};
     for (std::size_t k = 0; k < kOnes.size(); ++k) {
-        empty.push_back(Polytope(matrix(kRows), vec(with(kOnes, k, -kInf))));
+        empty.emplace_back(matrix(kRows), vec(with(kOnes, k, -kInf)));
         const Polytope open(matrix(kRows), vec(with(kOnes, k, kInf)));
         check(open.contains(Z) && open.is_intersecting(Z) && !open.representsa("emptySet") &&
                   !static_cast<const ContSet &>(open).is_bounded(),
@@ -261,6 +263,14 @@ void con_zonotope_data(const std::string &b) {
     }
 }
 
+/// The NaN row between two regions of a polygon is no data: every answer stays.
+void polygon_regions(const std::string &b) {
+    const Polygon two(
+        matrix({0, 0, 0.5, 0, 0, 0.5, kNaN, kNaN, -0.5, -0.5, -0.25, -0.5, -0.5, -0.25}));
+    check(square().contains(two), b + " polygon of two regions: contained");
+    check(two.hausdorff_distance(two) == 0.0, b + " polygon of two regions: to itself 0");
+}
+
 /// A program or a cost that is not finite proves nothing.
 void linear_programs(const std::string &b) {
     const LinProg good = [] {
@@ -315,6 +325,7 @@ int main() {
         level_set_data(b);
         con_zonotope_data(b);
         linear_programs(b);
+        polygon_regions(b);
     }
     return test::finish("cont_set nonfinite");
 }
