@@ -1612,7 +1612,13 @@ PROOF_OP(
     "CORALean.Float.HPolytope.intersection_outer;CORALean.Float.VPolytope.intersection_outer",
     "")
 PROOF_OP("polytope.box", proven, "", "CORALean.Float.VPolytope.interval_contains", "")
-PROOF_OP("polytope.boxPrograms", proven, "", "CORALean.LinProg.certify_sound", "")
+PROOF_OP(
+    "polytope.boxPrograms",
+    proven,
+    "",
+    "CORALean.LinProg.certify_sound",
+    "a maximum's point holds exactly only where CORALean finds such a point; elsewhere it is "
+    "the solver's point, within its tolerance (the bound is certified either way)")
 PROOF_OP(
     "polytope.cartProd",
     proven,

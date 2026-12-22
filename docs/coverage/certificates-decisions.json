@@ -1227,7 +1227,8 @@
    "flags": [
     "dtype:certifyField",
     "dtype:dops.guaranteed"
-   ]
+   ],
+   "limits": "a maximum's point holds exactly only where CORALean finds such a point; elsewhere it is the solver's point, within its tolerance (the bound is certified either way)"
   },
   "polytope.contains": {
    "status": "proven",
