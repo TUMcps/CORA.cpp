@@ -6,7 +6,7 @@
 
 // Authors:       Claude Sonnet 5.5
 // Written:       21-December-2026
-// Last update:   21-December-2026
+// Last update:   22-December-2026
 // Reviewed:      ---
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
@@ -83,15 +83,17 @@ void empty_matrices_and_constants() {
           "a constant of the shape of the state");
 }
 
-/// is_lean says whether a tensor is of the lean backend.
+/// is_lean says whether a tensor is of the lean backend, certifies whether its verdicts certify.
 void lean_tensors() {
     Tensor on_lean;
     {
         const BackendScope lean("lean");
         on_lean = Tensor::from_data({1.0, 2.0}, {2});
         check(is_lean(on_lean), "a tensor made under the lean backend is lean");
+        check(certifies(on_lean), "its verdicts are certificates");
     }
     check(!is_lean(Tensor::from_data({1.0, 2.0}, {2})), "a tensor of the default backend is not");
+    check(!certifies(Tensor::from_data({1.0, 2.0}, {2})), "nor do its verdicts certify");
 }
 
 /// The default of the checks is set by a function, and a scope wins over it.

@@ -510,6 +510,12 @@ step and the falsifying time; with an input `B`, `uc`, `GU`: the constant input'
 support of the varying input and its inner support for falsification). Departures from CORA, for
 soundness: the step's horizon also shrinks with an input set, and no unverified time is dropped.
 
+CORA.cpp departs from that algorithm in answering "not verified" where an overflow or the step size ends
+the run (`docs/cora-differences.md`). At `nearest` the oracle takes a partial sum that is `-Inf` for
+verified and one that is `Inf` for falsified: with `A = 0`, `C = [1 1 1 1]` and `y <= 0` it verifies
+`x0 = [1.6e308; 1.7e308; -1.5e308; -1.5e308]`, whose output is `3e307`. The outward rounding of
+`binary64` gives the right verdict. The test expects this difference (`aux_overflow`).
+
 ## Taylor matrices (PR "oracle/taylor-matrices", CORALean MR !938; PR "oracle/bitexact-3", CORALean MR !944)
 
 `linearSys/taylorMatrices` is `oracle`. The default path, which the benchmarks run, is bit-exact:

@@ -1142,7 +1142,7 @@ std::optional<Falsification> aux_falsify(VerifyZonotopePass &pass,
                     x0[i] += S.G0[std::size_t(i * S.m + c)] * b[c];
                 }
             }
-            return Falsification{Tensor::like(S.A, x0, {S.n}), t};
+            return Falsification{Tensor::like(S.A, x0, {S.n, 1}), t};
         }
     }
     return std::nullopt;

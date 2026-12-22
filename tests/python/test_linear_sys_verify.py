@@ -5,7 +5,7 @@ and Falsification (the algorithms themselves are tested in C++).
 
 # Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 # Written:       02-November-2026
-# Last update:   ---
+# Last update:   22-December-2026
 # Reviewed:      ---
 
 # CORA authors: Tobias Ladner
@@ -46,6 +46,16 @@ class Verify(unittest.TestCase):
             self.assertTrue(
                 res.falsification is None or isinstance(res.falsification, cora.dynamics.Falsification)
             )
+
+    def test_every_algorithm_gives_the_initial_state_as_a_vector(self):
+        # x <= 0.5 is violated at the start by every initial state in [0.9, 1.1]
+        specs = [
+            cora.specification.Specification.safe_set(cora.sets.Polytope(np.array([[1.0]]), np.array([0.5])))
+        ]
+        for alg in ("reach_avoid_support_function", "reach_avoid_zonotope"):
+            res = self.sys.verify(**self.problem, specs=specs, alg=alg)
+            self.assertIsNotNone(res.falsification, alg)
+            self.assertEqual(np.shape(res.falsification.x0), (1,), alg)
 
     def test_a_missing_specification_list_is_described(self):
         # verify needs the specifications

@@ -14,7 +14,7 @@
 
 // Authors:       Claude Opus 5.5
 // Written:       17-November-2026
-// Last update:   18-November-2026
+// Last update:   22-December-2026
 // Reviewed:      ---
 
 // ORACLE: contDynamics/@linearSys/verify.m
@@ -117,6 +117,27 @@ void aux_verify(const std::string &name, const Tensor &A, const std::optional<Te
         test::oracle::check(name + " falsifying time", mine.falsification->time,
                             double(*theirs.fals_step) * theirs.time_step);
     }
+}
+
+/// y = x_1 + .. + x_4 of a constant state against y <= 0, where a partial sum overflows: the oracle
+/// at nearest takes -Inf for verified and Inf for falsified, CORA.cpp gives no verdict (a
+/// departure).
+void aux_overflow(const std::string &name, const std::vector<double> &x0, bool lean_verified) {
+    const Tensor A = Tensor::zeros({4, 4}), C({{1.0, 1.0, 1.0, 1.0}});
+    const lean::VerifySupportRun theirs =
+        lean::LinearSys(A, std::nullopt, C)
+            .verify_support_func(Tensor::from_data(x0, {4, 1}), Tensor::zeros({4, 0}),
+                                 Tensor({{1.0}}), Tensor({{0.0}}), 1.0, numerics::kMinTimeStep, 1,
+                                 std::nullopt);
+    test::check(theirs.verified == lean_verified && theirs.falsified == !lean_verified,
+                name + ": the oracle's verdict at nearest");
+    const VerifyResult mine =
+        LinearSys(A, Tensor::zeros({4, 1}), C)
+            .verify({Zonotope(Tensor::from_data(x0, {4}), Tensor::zeros({0, 4})),
+                     Zonotope(Tensor::zeros({1}), Tensor::zeros({0, 1})), 1.0},
+                    {Specification::safe_set(test::halfspace(test::column({1.0}), 0.0))},
+                    alg::ReachAvoidSupportFunction{});
+    test::check(!mine.verified && !mine.falsification, name + ": no verdict here");
 }
 
 /// The heat equation on a chain of n cells: -2 on the diagonal, 1 beside it, the ends insulated.
@@ -231,6 +252,13 @@ int main() {
         // a small growth (mu > 0, so a growth bound above 1)
         aux_verify("growing", A + Tensor::eye(4) * 0.05, std::nullopt, R0, {{last, 0.26, true}},
                    4.0);
+    });
+    test::oracle::run("linearSys.verifySupportFunc", [](test::oracle::Random &) {
+        // y = 3e307 violates y <= 0, y = -3e307 satisfies it
+        aux_overflow("violated, Inf first", {-1.5e308, -1.5e308, 1.7e308, 1.6e308}, false);
+        aux_overflow("violated, -Inf first", {1.6e308, 1.7e308, -1.5e308, -1.5e308}, true);
+        aux_overflow("satisfied, -Inf first", {1.5e308, 1.5e308, -1.7e308, -1.6e308}, true);
+        aux_overflow("satisfied, Inf first", {-1.6e308, -1.7e308, 1.5e308, 1.5e308}, false);
     });
     test::oracle::run("linearSys.energyGrowth", [](test::oracle::Random &) {
         const std::vector<double> m{1.0, 2.0, 1.0, 3.0};

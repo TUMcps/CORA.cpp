@@ -4,12 +4,13 @@
 //           BackendScope scope("lean");
 //           Tensor t({{1, 2}, {3, 4}});
 //           bool b = is_lean(t);
+//           bool c = certifies(t);
 //
 // See also: tensor.h, eigen.h, lean/oracle.h
 
 // Authors:       Claude Sonnet 5.5
 // Written:       02-November-2026
-// Last update:   08-December-2026
+// Last update:   22-December-2026
 // Reviewed:      ---
 
 #pragma once
@@ -32,6 +33,10 @@ BackendDoc lean_doc();
 
 /// Whether the tensor belongs to the lean backend.
 bool is_lean(const Tensor &t);
+
+/// Whether a verdict computed from the tensor is read as a certificate, as on the lean backend: an
+/// algorithm without a theorem then does not answer.
+bool certifies(const Tensor &t);
 
 } // namespace cora
 

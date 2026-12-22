@@ -9,7 +9,7 @@
 
 // Authors:       Claude Sonnet 5.5
 // Written:       01-October-2026
-// Last update:   08-December-2026
+// Last update:   22-December-2026
 // Reviewed:      ---
 
 // CORA.cpp only: the backends of Tensor replace MATLAB's matrices.
@@ -72,6 +72,8 @@ BackendDoc lean_doc() {
 }
 
 bool is_lean(const Tensor &t) { return t.impl().backend == backend_id::lean; }
+
+bool certifies(const Tensor &t) { return is_lean(t); }
 
 } // namespace cora
 

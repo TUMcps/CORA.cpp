@@ -17,7 +17,7 @@
 
 // Authors:       Claude Sonnet 5.5
 // Written:       02-November-2026
-// Last update:   17-November-2026
+// Last update:   22-December-2026
 // Reviewed:      ---
 
 // CORA authors: Tobias Ladner
@@ -29,6 +29,7 @@
 #include "cora/dynamics/dynamics/cont_dynamics.h"
 #include "cora/dynamics/linear_sys/linear_sys.h"
 #include "cora/global/error.h"
+#include "cora/global/message.h"
 #include "cora/global/settings.h"
 #include "cora/global/tensor/tensor.h"
 #include "cora/sets/zonotope/zonotope.h"
@@ -37,6 +38,7 @@
 #include "testing.h"
 
 #include <cstdio>
+#include <limits>
 #include <string>
 #include <vector>
 
@@ -122,12 +124,92 @@ void checks_and_their_switch() {
           "verify: the same with the checks off");
 }
 
+/// verify of x' = A x, y = l'x from the point x0 against y <= d until t = 1, on a backend.
+VerifyResult aux_point(const std::string &backend, const std::vector<double> &a,
+                       const std::vector<double> &l, const std::vector<double> &x0, double d) {
+    const BackendScope scope(backend);
+    const int n = static_cast<int>(x0.size());
+    const Tensor A = mat(n, n, a);
+    const Zonotope X0(Tensor::from_data(x0, {n}), A.zeros_like({0, n}));
+    return LinearSys(A, A.zeros_like({n, 1}), mat(1, n, l))
+        .verify({X0, zono({0}, {}, 0), 1.0}, {safe({1}, d)}, alg::ReachAvoidSupportFunction{});
+}
+
+/// Neither verified nor falsified, with a warning that says why.
+void aux_undecided(const std::string &name, const std::string &backend,
+                   const std::vector<double> &a, const std::vector<double> &l,
+                   const std::vector<double> &x0, double d) {
+    int warnings = 0;
+    const WarningHandler before = set_warning_handler([&](const Message &) { ++warnings; });
+    const VerifyResult r = aux_point(backend, a, l, x0, d);
+    set_warning_handler(before);
+    check(!r.verified, name + " on " + backend + ": not verified");
+    check(!r.falsification.has_value(), name + " on " + backend + ": not falsified");
+    check(warnings > 0, name + " on " + backend + ": a warning says why");
+}
+
+/// An overflow, a NaN or a count of steps that no int holds is no verdict, and the run ends. (The
+/// examples were verified or falsified wrongly, or did not end.)
+void overflow_gives_no_verdict() {
+    const double nan = std::numeric_limits<double>::quiet_NaN();
+    const std::vector<double> zero(16, 0.0), ones(4, 1.0), up{-1.5e308, -1.5e308, 1.7e308, 1.6e308},
+        rotated{1.6e308, 1.7e308, -1.5e308, -1.5e308}, down{1.5e308, 1.5e308, -1.7e308, -1.6e308},
+        turned{-1.6e308, -1.7e308, 1.5e308, 1.5e308};
+    for (const std::string b : {"lean", "eigen"}) {
+        // y = 1e300 t violates the bound at t = 1, where the third direction is Inf and Inf * 0
+        const std::vector<double> growing{0, 1, 0, 0, 0, 0, 0, 0, 1};
+        aux_undecided("NaN at the end", b, growing, {1e300, 0, 6.65e307}, {0, 1, 0}, 0.995e300);
+        const VerifyResult hit =
+            aux_point(b, growing, {1e300, 0, 6.5e307}, {0, 1, 0}, 0.995e300); // no overflow
+        check(!hit.verified && hit.falsification.has_value(), "a finite end on " + b + ": hit");
+        // y = 3e307 > 0 and y = -3e307 < 0 for all times; a partial sum is -Inf or Inf in one order
+        const VerifyResult r1 = aux_point(b, zero, ones, up, 0),
+                           r2 = aux_point(b, zero, ones, rotated, 0);
+        check(!r1.verified && !r2.verified, "a sum that is -Inf on " + b + ": not verified");
+        const VerifyResult r3 = aux_point(b, zero, ones, down, 0),
+                           r4 = aux_point(b, zero, ones, turned, 0);
+        check(!r3.falsification && !r4.falsification, "a sum that is Inf on " + b + ": no hit");
+        // the square of A overflows at every step size: more steps than an int counts
+        aux_undecided("no convergence", b, {0, 1e160, 0, 1e-160, 0, 1e160, 0, 1e-160, 0}, {1, 0, 0},
+                      {1, 0, 0}, 100);
+        // a NaN in the data
+        aux_undecided("NaN in A", b, {0.1, nan, 0, 0.1}, {1, 0}, {1, 0}, 2);
+        aux_undecided("NaN in C", b, {0.1, 0, 0, 0.1}, {1, nan}, {1, 0}, 2);
+        aux_undecided("NaN in the initial set", b, {0.1, 0, 0, 0.1}, {1, 0}, {1, nan}, 2);
+    }
+    // no growth bound: y = 1e300 e^{t/10} violates at t = 1; a stiff system needs 1e11 steps
+    aux_undecided("NaN at the end, growing", "eigen", {0.1, 0, 0, 712}, {1e300, 1}, {1, 0},
+                  1.1045e300);
+    aux_undecided("stiff", "eigen", {-1e11, 0, 0, 1.5}, {1, 0}, {1, 0}, 2);
+}
+
+/// The reported initial state violates the specification at the reported time (closed form).
+void hits_violate_the_specification() {
+    const Tensor A = mat(2, 2, Aosc);
+    const LinearSys sys(A, mat(2, 1, {0, 0}));
+    const Zonotope X0 = zono({1, 0}, {0.1, 0, 0, 0.1}, 2);
+    for (const double d : {0.6, 0.65, 0.69, 1.05}) {
+        const bool first = d > 1; // x_1 at the start, x_2 (after a sign change) later
+        const std::vector<double> a = first ? std::vector<double>{1, 0} : std::vector<double>{0, 1};
+        const VerifyResult r =
+            sys.verify({X0, zono({0}, {}, 0), 5.0}, {safe(a, d)}, alg::ReachAvoidSupportFunction{});
+        check(r.falsification.has_value(), "falsified below the peak");
+        if (r.falsification) {
+            const Tensor x0 = r.falsification->x0.reshape({2, 1});
+            const std::vector<double> x = (A * r.falsification->time).expm().matmul(x0).data();
+            check(a[0] * x[0] + a[1] * x[1] > d, "the falsifying run violates the specification");
+        }
+    }
+}
+
 } // namespace
 
 
 // ===========================================  MAIN  =========================================== //
 
 int main() {
+    overflow_gives_no_verdict();
+    hits_violate_the_specification();
     const Zonotope R0 = zono({1, 0}, {0.1, 0, 0, 0.1}, 2);
     const Zonotope none = zono({0}, {}, 0);
     const Zonotope u05 = zono({0.05}, {0.05}, 1);
