@@ -1,14 +1,15 @@
 // backend - the backend of a name, the backend of this thread, and the process default
 //
 // A backend makes the tensors of one library from host numbers. Its string is
-// name[:device][,option]... with the name of a registered backend (register_backend): "eigen",
-// "lean", in a build with libtorch "torch", and the ones that a program registered; the error for
-// an unknown name lists the registered ones. What follows the name is the backend's own: the torch
-// device is "cpu" (default), "cuda" or "cuda:1", and its options are ",custom_backward" (the
-// hand-written backward of expm) and ",tf32" (TensorFloat-32 products on CUDA). The same string
-// returns the same backend object, made on first use. Without an argument, the backend of the
-// innermost BackendScope of this thread applies, else the process default: set_default_backend,
-// initially $CORACPP_BACKEND, else "eigen".
+// name[:device][,option]...: "eigen", "lean", with libtorch "torch", or a registered name; the
+// backend reads what follows the name (torch: "cpu", "cuda", "cuda:1"; ",custom_backward" for the
+// hand-written backward of expm, ",tf32" for TensorFloat-32 on CUDA). The same string returns the
+// same object. Without an argument, the backend of this thread's innermost BackendScope applies,
+// else set_default_backend, initially $CORACPP_BACKEND, else "eigen". Certificates come with
+// "lean" only: there a proven operation is bit for bit the algorithm proven sound (float64, round
+// to nearest), so the certificate holds up to rounding errors. The others run the same algorithm,
+// agree with "lean" only within a tolerance and trust their solvers' own tolerance: for a
+// certified result, use "lean".
 //
 // Syntax:
 //           chosen = backend(backend);
@@ -17,9 +18,9 @@
 // Inputs:
 //           backend - the backend of a registered name; an unknown name, option or device raises
 //             Error::wrong_value
-//             "eigen" (default)   the Eigen library on the CPU, no device or option
-//             "lean"              the reference backend, float64 on the CPU, in the oracle's order
-//             "torch"             libtorch on the CPU, only in a build with libtorch
+//             "eigen" (default)   the Eigen library on the CPU, no device or option (not certified)
+//             "lean"              the certified reference: float64 on the CPU, the oracle's order
+//             "torch"             libtorch on the CPU, in a build with libtorch (not certified)
 //             "torch:cuda"        libtorch on CUDA device 0; "torch:cuda:<i>" device i
 //
 // Outputs:
@@ -29,7 +30,7 @@
 
 // Authors:       Claude Sonnet 5.5
 // Written:       01-October-2026
-// Last update:   08-December-2026
+// Last update:   22-December-2026
 // Reviewed:      ---
 
 // CORA.cpp only: a member of Tensor, split from tensor.cpp

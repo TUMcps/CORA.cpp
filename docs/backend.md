@@ -48,6 +48,12 @@ operations of the CORALean oracle, and every other backend agrees with it as the
 operands). A backend whose arithmetic is faster but not bit-equal to lean is fine, within these bounds;
 the sets and algorithms are tested against the oracle on lean, and carry over to a backend up to them.
 
+**Certificates come with lean only.** A proven operation is tested bit for bit against CORALean's
+proven algorithm on the backend `lean` (float64, round to nearest), so the certificate holds there, up
+to rounding errors. `eigen`, `torch` and registered backends run the same algorithm, but agree with
+lean only within a tolerance, and their solvers are trusted within their own tolerance. For a certified
+result, use the lean backend.
+
 **Rules that hold for all of them.**
 
 - A tensor is immutable to the user. An operation returns a new `Impl`, or the same one when nothing

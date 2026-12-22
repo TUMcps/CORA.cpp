@@ -132,6 +132,23 @@
     "Float.ConZonotope.intersection_outer"
    ]
   },
+  "conZonotope.factorPrograms": {
+   "status": "proven",
+   "reason": "CORA.cpp runs linprog_certify and linprog_certify_affine, bit-exact with `LinProg.certify` and `LinProg.certifyAffine`, which the handler runs for the requests with `certify` that CORA.cpp's ORACLE test sends; the arithmetic of the checks is exact",
+   "limits": "the requests with `certify` (nearest only): emptiness, factor ranges, ranges and support values",
+   "lean": [
+    "LinProg.certifyAffine",
+    "LinProg.certify"
+   ],
+   "theorems": [
+    "LinProg.certifyAffine_sound",
+    "LinProg.certify_sound"
+   ],
+   "flags": [
+    "dtype:certifyField",
+    "dtype:requireNearestSolver"
+   ]
+  },
   "conZonotope.isIntersecting": {
    "status": "proven",
    "reason": "the handler runs `Float.ConZonotope.isDisjointLP`; `Float.ConZonotope.isDisjointLP_sound` states what a sound result is",
@@ -669,8 +686,8 @@
   },
   "neuralNetwork.evaluate": {
    "status": "proven",
-   "reason": "the layers by kind, each with its `Layer.<kind>_encloses` (the kind `poly` is the variant; `conv` builds its stencil inline and is in `rows`)",
-   "limits": "not the layer kind `poly` (conditional), batch normalisation, Lipschitz-constrained linear and average pooling layers",
+   "reason": "the layers by kind, each with its `Layer.<kind>_encloses` (the kind `poly` is the variant; `conv` is `Layer.conv2d`, a transposed convolution of stride one as that layer at the flipped geometry)",
+   "limits": "not the layer kind `poly` (conditional), batch normalisation, Lipschitz-constrained linear and average pooling layers, nor strided or grouped transposed convolution",
    "lean": [
     "Layer.linear",
     "Layer.relu",
@@ -687,7 +704,8 @@
     "Layer.elementwiseAffine",
     "Layer.avgPoolStencil",
     "Layer.batchNormFold",
-    "Layer.lipConstrLinearFold"
+    "Layer.lipConstrLinearFold",
+    "Layer.conv2d"
    ],
    "theorems": [
     "Layer.linear_encloses",
@@ -705,7 +723,9 @@
     "Layer.elementwiseAffine_encloses",
     "Layer.avgPoolStencil_encloses",
     "Layer.batchNormFold_encloses",
-    "Layer.lipConstrLinearFold_encloses"
+    "Layer.lipConstrLinearFold_encloses",
+    "Layer.conv2d_encloses",
+    "Layer.conv2d_encloses_convTranspose"
    ]
   },
   "neuralNetwork.evaluateTaylm": {
@@ -807,8 +827,8 @@
   },
   "nnLayer.evaluatePolyZonotope": {
    "status": "proven",
-   "reason": "the layers by kind, each with its `Layer.<kind>_encloses` (the kind `poly` is the variant; `conv` builds its stencil inline and is in `rows`)",
-   "limits": "not the layer kind `poly` (conditional), batch normalisation, Lipschitz-constrained linear and average pooling layers",
+   "reason": "the layers by kind, each with its `Layer.<kind>_encloses` (the kind `poly` is the variant; `conv` is `Layer.conv2d`, a transposed convolution of stride one as that layer at the flipped geometry)",
+   "limits": "not the layer kind `poly` (conditional), batch normalisation, Lipschitz-constrained linear and average pooling layers, nor strided or grouped transposed convolution",
    "lean": [
     "Layer.linear",
     "Layer.relu",
@@ -825,7 +845,8 @@
     "Layer.elementwiseAffine",
     "Layer.avgPoolStencil",
     "Layer.batchNormFold",
-    "Layer.lipConstrLinearFold"
+    "Layer.lipConstrLinearFold",
+    "Layer.conv2d"
    ],
    "theorems": [
     "Layer.linear_encloses",
@@ -843,13 +864,15 @@
     "Layer.elementwiseAffine_encloses",
     "Layer.avgPoolStencil_encloses",
     "Layer.batchNormFold_encloses",
-    "Layer.lipConstrLinearFold_encloses"
+    "Layer.lipConstrLinearFold_encloses",
+    "Layer.conv2d_encloses",
+    "Layer.conv2d_encloses_convTranspose"
    ]
   },
   "nnLayer.evaluateZonotope": {
    "status": "proven",
-   "reason": "the layers by kind, each with its `Layer.<kind>_encloses` (the kind `poly` is the variant; `conv` builds its stencil inline and is in `rows`)",
-   "limits": "not the layer kind `poly` (conditional), batch normalisation, Lipschitz-constrained linear and average pooling layers",
+   "reason": "the layers by kind, each with its `Layer.<kind>_encloses` (the kind `poly` is the variant; `conv` is `Layer.conv2d`, a transposed convolution of stride one as that layer at the flipped geometry)",
+   "limits": "not the layer kind `poly` (conditional), batch normalisation, Lipschitz-constrained linear and average pooling layers, nor strided or grouped transposed convolution",
    "lean": [
     "Layer.linear",
     "Layer.relu",
@@ -866,7 +889,8 @@
     "Layer.elementwiseAffine",
     "Layer.avgPoolStencil",
     "Layer.batchNormFold",
-    "Layer.lipConstrLinearFold"
+    "Layer.lipConstrLinearFold",
+    "Layer.conv2d"
    ],
    "theorems": [
     "Layer.linear_encloses",
@@ -884,7 +908,9 @@
     "Layer.elementwiseAffine_encloses",
     "Layer.avgPoolStencil_encloses",
     "Layer.batchNormFold_encloses",
-    "Layer.lipConstrLinearFold_encloses"
+    "Layer.lipConstrLinearFold_encloses",
+    "Layer.conv2d_encloses",
+    "Layer.conv2d_encloses_convTranspose"
    ]
   },
   "nnLayer.generatorReduction": {
@@ -1563,25 +1589,6 @@
     "Float.Zonotope.hPolytopeFacets_contains"
    ]
   },
-  "zonotope.reduce": {
-   "status": "proven",
-   "reason": "methods girard, combastel, adaptive; `combastelCora` is the variant `zonotope.reduce:combastelCora`; the handler's only dtype branch and refusal are that method's",
-   "limits": "methods girard, combastel (not CORA.cpp's order, `combastelCora`) and adaptive",
-   "lean": [
-    "Float.Zonotope.reduceGirard",
-    "Float.Zonotope.reduceCombastel",
-    "Float.Zonotope.reduceAdaptive"
-   ],
-   "theorems": [
-    "Float.Zonotope.reduceGirard_outer",
-    "Float.Zonotope.reduceCombastel_outer",
-    "Float.Zonotope.reduceAdaptive_outer"
-   ],
-   "flags": [
-    "dtype:dops.guaranteed",
-    "refusal"
-   ]
-  },
   "zonotope.supportFunc": {
    "status": "proven",
    "reason": "the handler runs `Float.Zonotope.boundDot`; `Float.Zonotope.boundDot_le` states what a sound result is",
@@ -1672,23 +1679,12 @@
      "Layer.activationPowers"
     ]
    }
-  ],
-  "zonotope.reduce": [
-   {
-    "literal": "combastelCora",
-    "status": "unproven",
-    "reason": "method `combastelCora` (`Float.Zonotope.reduceCombastelCora`, CORA.cpp's order): no theorem, refused at guaranteed dtypes (its box is not rounded up)",
-    "lean": [
-     "Float.Zonotope.reduceCombastelCora"
-    ]
-   }
   ]
  },
  "rows": {
   "coracpp/global/linprog": "test_lean_linprog compares the raw solver answers (`linprogFloat`, no theorem); what is proven is the check of them, row coracpp/global/linprog_certify",
-  "nn/layers/nnConv2DLayer": "the handler runs `Layer.linear` on a stencil it builds inline; no theorem states that it is the convolution (`Layer.conv_encloses` is about `Layer.conv`, which the handler does not run)",
-  "nn/layers/nnConvTranspose2DLayer": "the handler runs `Layer.linear` on a stencil it builds inline; no theorem states that it is the convolution (`Layer.conv_encloses` is about `Layer.conv`, which the handler does not run)",
   "contSet/polytope/priv_feasiblePoint": "the feasible point and the Chebyshev center are the solver's raw answer (`chebyshevCenterFloat`, no theorem)",
-  "coracpp/polytope/box_programs": "`LinearPrograms` also returns raw solver answers: the Chebyshev center, and a maximum's point where no point holds exactly; the certified bounds do not carry the row"
+  "coracpp/polytope/box_programs": "`LinearPrograms` also returns raw solver answers: the Chebyshev center, and a maximum's point where no point holds exactly; the certified bounds do not carry the row",
+  "coracpp/conZonotope/factor_programs": "the point of a maximum is c + G x summed in doubles, of the solver's factors where none hold exactly; the certified bounds do not carry the row"
  }
 }

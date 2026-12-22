@@ -236,7 +236,9 @@ void bind_lean(py::module_ &top) {
         .def("unite", &LI::unite, "I2"_a, "CORALean's interval.unite, run by the oracle")
         .def("convex_hull", &LI::convex_hull, "I2"_a,
              "CORALean's interval.convex_hull, run by the oracle")
-        .def("mink_diff", &LI::mink_diff, "I2"_a,
+        .def("mink_diff", py::overload_cast<const LI &>(&LI::mink_diff, py::const_), "I2"_a,
+             "CORALean's interval.mink_diff, run by the oracle")
+        .def("mink_diff", py::overload_cast<const LZ &>(&LI::mink_diff, py::const_), "Z"_a,
              "CORALean's interval.mink_diff, run by the oracle")
         .def("min", &LI::min, "I2"_a, "CORALean's interval.min, run by the oracle")
         .def("max", &LI::max, "I2"_a, "CORALean's interval.max, run by the oracle")

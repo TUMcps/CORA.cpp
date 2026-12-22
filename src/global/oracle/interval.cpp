@@ -196,6 +196,9 @@ Interval Interval::convex_hull(const Interval &I2) const {
 Interval Interval::mink_diff(const Interval &I2) const {
     return aux_pair("interval.minkDiff", *this, I2);
 }
+Interval Interval::mink_diff(const Zonotope &Z) const {
+    return aux_box("interval.minkDiff", {{"I", *this}, {"Z", Z}});
+}
 Interval Interval::min(const Interval &I2) const { return aux_pair("interval.min", *this, I2); }
 Interval Interval::max(const Interval &I2) const { return aux_pair("interval.max", *this, I2); }
 Interval Interval::intersect(const Interval &I2) const {

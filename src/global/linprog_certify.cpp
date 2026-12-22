@@ -12,12 +12,18 @@
 // A rational becomes a double by checked candidates (ratUp, its reciprocal, the rational cut to 53
 // bits), the first on the right side.
 //
+// linprog_certify_affine checks functions d'(c + G x): the check takes G'd and d'c exactly.
+//
 // Syntax:
 //           std::vector<LinProgCertificate> qs = linprog_certify(lp, costs);
+//           qs = linprog_certify_affine(lp, G, c, directions);
 //
 // Inputs:
 //           lp - the program: inequality and equality constraints and bounds (its cost is not used)
 //           costs - the costs (n entries or none) to minimize over the constraints of lp
+//           G - matrix, one row per entry of c, n columns, row-major
+//           c - offset vector
+//           directions - the directions d (one entry per row of G)
 //
 // Outputs:
 //           qs - per cost: a lower bound of the cost on the feasible set, an exactly feasible
@@ -32,7 +38,7 @@
 // Reviewed:      ---
 
 // CORA.cpp only: CORA trusts the solver's optimum
-// CORALean: Global/LinProg/Certify/Operations/Certify.lean
+// CORALean: Global/LinProg/Certify/Operations/Certify.lean, CertifyExact.lean, CertifyAffine.lean
 // CORA.cpp: coracpp/global/linprog_certify
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
@@ -571,9 +577,15 @@ bool aux_certify_empty(const LinProg &lp, const Exact &E) {
 
 // One cost ----------------------------------------------------------------------------------------
 
-/// What the solver's result r proves of the cost f, with the emptiness found before.
-LinProgCertificate aux_certify_cost(const Exact &E, const std::vector<double> &f,
-                                    const LinProgResult &r, bool empty) {
+/// An affine function o + c'x of the variables, read exactly.
+struct Affine {
+    Qs c;
+    Q o;
+};
+
+/// What the solver's result r proves of the function F, with the emptiness found before.
+LinProgCertificate aux_certify_cost(const Exact &E, const Affine &F, const LinProgResult &r,
+                                    bool empty) {
     LinProgCertificate q;
     q.empty = empty;
     q.solved = r;
@@ -581,28 +593,106 @@ LinProgCertificate aux_certify_cost(const Exact &E, const std::vector<double> &f
         return q;
     }
     // the bound from the repaired multipliers, the point if it holds exactly
-    const Qs c = aux_rationals(f, E.n);
     const Multipliers yz =
-        aux_repair(E, c, aux_rationals(r.dual_ineq, E.mi), aux_rationals(r.dual_eq, E.me));
+        aux_repair(E, F.c, aux_rationals(r.dual_ineq, E.mi), aux_rationals(r.dual_eq, E.me));
     if (const std::optional<Q> v = aux_dual_value(E, yz.r, yz.y, yz.z)) {
-        q.lower = aux_round_down_checked(*v);
+        q.lower = aux_round_down_checked(F.o + *v);
     }
     if (aux_is_feasible_point(E, r.x)) {
         q.point = r.x;
-        q.upper = aux_round_up_checked(aux_cost_at(c, r.x));
+        q.upper = aux_round_up_checked(F.o + aux_cost_at(F.c, r.x));
     }
     return q;
 }
 
-/// Every answer checked, in the order of the costs.
-std::vector<LinProgCertificate> aux_certify_costs(const Exact &E,
+/// The solver's answers to the costs (its errors are raised), each checked against the function F_k
+/// that the cost k stands for.
+std::vector<LinProgCertificate> aux_certify_costs(const LinProg &lp,
                                                   const std::vector<std::vector<double>> &costs,
-                                                  const std::vector<LinProgResult> &rs,
-                                                  bool empty) {
+                                                  const std::vector<Affine> &F) {
+    const std::vector<LinProgResult> rs = linprog_costs(lp, costs);
+    const Exact E = aux_exact(lp);
+    // a Farkas certificate, sought only where the solver found no point
+    const bool infeasible = std::any_of(rs.begin(), rs.end(), [](const LinProgResult &r) {
+        return r.status == LinProgResult::Status::infeasible;
+    });
+    const bool empty = infeasible && aux_certify_empty(lp, E);
     std::vector<LinProgCertificate> out;
     out.reserve(costs.size());
     for (std::size_t k = 0; k < costs.size(); ++k) {
-        out.push_back(aux_certify_cost(E, costs[k], rs[k], empty));
+        out.push_back(aux_certify_cost(E, F[k], rs[k], empty));
+    }
+    return out;
+}
+
+
+// Affine functions --------------------------------------------------------------------------------
+
+/// The cost G'd the solver is handed for the direction d, summed over the rows in doubles.
+std::vector<double> aux_hint_cost(const std::vector<double> &G, const std::vector<double> &d,
+                                  std::size_t rows, std::size_t n) {
+    std::vector<double> f(n, 0.0);
+    for (std::size_t j = 0; j < n; ++j) {
+        for (std::size_t i = 0; i < rows; ++i) {
+            f[j] += aux_at(d, i) * aux_at(G, i * n + j);
+        }
+    }
+    return f;
+}
+
+/// The function d'(c + G x): the cost (G'd)_j and the offset d'c, exactly.
+Affine aux_affine(const std::vector<double> &G, const std::vector<double> &c,
+                  const std::vector<double> &d, std::size_t n) {
+    Affine F{Qs(n), Q()};
+    for (std::size_t i = 0; i < c.size(); ++i) {
+        const Q di = Q::from_double(aux_at(d, i));
+        F.o = F.o + di * Q::from_double(c[i]);
+        for (std::size_t j = 0; j < n; ++j) {
+            F.c[j] = F.c[j] + di * Q::from_double(aux_at(G, i * n + j));
+        }
+    }
+    return F;
+}
+
+/// The costs the solver is handed for the directions.
+std::vector<std::vector<double>> aux_hint_costs(const std::vector<double> &G,
+                                                const std::vector<std::vector<double>> &directions,
+                                                std::size_t rows, int n) {
+    std::vector<std::vector<double>> costs;
+    costs.reserve(directions.size());
+    for (const std::vector<double> &d : directions) {
+        costs.push_back(aux_hint_cost(G, d, rows, std::size_t(n)));
+    }
+    return costs;
+}
+
+/// The functions of the directions, exactly.
+std::vector<Affine> aux_affines(const std::vector<double> &G, const std::vector<double> &c,
+                                const std::vector<std::vector<double>> &directions, int n) {
+    std::vector<Affine> F;
+    F.reserve(directions.size());
+    for (const std::vector<double> &d : directions) {
+        F.push_back(aux_affine(G, c, d, std::size_t(n)));
+    }
+    return F;
+}
+
+/// The costs as functions without offsets, exactly.
+std::vector<Affine> aux_linear(const std::vector<std::vector<double>> &costs, int n) {
+    std::vector<Affine> F;
+    F.reserve(costs.size());
+    for (const std::vector<double> &f : costs) {
+        F.push_back({aux_rationals(f, std::size_t(n)), Q()});
+    }
+    return F;
+}
+
+/// Without variables: of each function only the offset rounded down, a bound from below of every
+/// point's value; no point and no upper bound are claimed.
+std::vector<LinProgCertificate> aux_offsets(const std::vector<Affine> &F) {
+    std::vector<LinProgCertificate> out(F.size());
+    for (std::size_t k = 0; k < out.size(); ++k) {
+        out[k].lower = aux_round_down_checked(F[k].o);
     }
     return out;
 }
@@ -614,17 +704,21 @@ std::vector<LinProgCertificate> aux_certify_costs(const Exact &E,
 
 std::vector<LinProgCertificate> linprog_certify(const LinProg &lp,
                                                 const std::vector<std::vector<double>> &costs) {
-    // 1. the solver's answers (its errors are raised)
-    const std::vector<LinProgResult> rs = linprog_costs(lp, costs);
-    // 2. the program read exactly
-    const Exact E = aux_exact(lp);
-    // 3. a Farkas certificate, sought only where the solver found no point
-    const bool infeasible = std::any_of(rs.begin(), rs.end(), [](const LinProgResult &r) {
-        return r.status == LinProgResult::Status::infeasible;
-    });
-    const bool empty = infeasible && aux_certify_empty(lp, E);
-    // 4. each answer checked
-    return aux_certify_costs(E, costs, rs, empty);
+    // 1. the functions the costs are, read exactly
+    const std::vector<Affine> F = aux_linear(costs, lp.n);
+    // 2. the solver's answers, each checked
+    return aux_certify_costs(lp, costs, F);
+}
+
+std::vector<LinProgCertificate>
+linprog_certify_affine(const LinProg &lp, const std::vector<double> &G,
+                       const std::vector<double> &c,
+                       const std::vector<std::vector<double>> &directions) {
+    // 1. per direction the cost the solver is handed and the function read exactly
+    const std::vector<std::vector<double>> costs = aux_hint_costs(G, directions, c.size(), lp.n);
+    const std::vector<Affine> F = aux_affines(G, c, directions, lp.n);
+    // 2. without variables the function is d'c, else the solver's answers are checked
+    return lp.n == 0 ? aux_offsets(F) : aux_certify_costs(lp, costs, F);
 }
 
 } // namespace cora

@@ -2,7 +2,7 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       06-November-2026
-// Last update:   18-November-2026
+// Last update:   22-December-2026
 // Reviewed:      ---
 
 // CORA authors: Niklas Kochdumper, Mark Wetzlinger
@@ -65,6 +65,18 @@ void support_function_range(const std::string &b) {
           b + ": the empty set has no range");
 }
 
+/// Without factors the set is its center, or empty if a row 0 = b fails: d'c, rounded outward.
+void support_function_no_factors(const std::string &b) {
+    const Tensor c = vec({1.0, 2.0}), G = c.zeros_like({0, 2}), A = c.zeros_like({1, 0});
+    const ConZonotope point(c, G, A, vec({0.0})), none(c, G, A, vec({1.0}));
+    check(test::support(point, {1, 1}) == 3.0, b + ": no factors, the center");
+    const Interval r = point.support_function_range(vec({0.0, 1.0}));
+    check(r.inf().item() == 2.0 && r.sup().item() == 2.0, b + ": no factors, its range");
+    check(test::support(none, {1, 0}) < -1e300 &&
+              none.support_function_range(vec({1.0, 0.0})).is_empty(),
+          b + ": no factors, a row that fails");
+}
+
 /// Stated property: no sampled point is above the value, and it is reached by the farthest one.
 void support_function_property(const std::string &b) {
     Rng rng(73);
@@ -88,6 +100,7 @@ int main() {
         support_function_known(b);
         support_function_range(b);
         support_function_property(b);
+        support_function_no_factors(b);
     });
     check(test::raises([] { test::hexagon().support_function(vec({1.0})); },
                        Error::dimension_mismatch),

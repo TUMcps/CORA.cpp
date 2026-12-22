@@ -39,7 +39,7 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       04-November-2026
-// Last update:   08-December-2026
+// Last update:   22-December-2026
 // Reviewed:      ---
 
 // CORA authors: Matthias Althoff
@@ -152,13 +152,18 @@ ConZonotope ConZonotope::intersect_strip(const Tensor &C, const Tensor &phi, con
         aux_check_inputs(*this, C, phi, y, method);
     }
 
-    // 1. the zonotope around the strip
+    // 1. "normGen" is its gain in the form of a given one: G - L (C G), as CORALean computes it
+    if (method == "normGen") {
+        const Tensor L = priv_gain_norm_gen(Zonotope(c_, G_), C, phi.expand_dims(-1));
+        return intersect_strip(C, phi, y, L);
+    }
+    // 2. the zonotope around the strip
     const Zonotope Z = Zonotope(c_, G_).intersect_strip(C, phi, y, method);
-    // 2. 'bravo' returns the zonotope around the strip, without the constraints
+    // 3. 'bravo' returns the zonotope around the strip, without the constraints
     if (method == "bravo") {
         return ConZonotope(Z);
     }
-    // 3. the set with the strip constraints
+    // 4. the set with the strip constraints
     return aux_with_strips(*this, Z, C, phi, y);
 }
 

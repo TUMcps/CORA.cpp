@@ -204,6 +204,10 @@ class Interval {
     /// The Minkowski difference of the interval and another one.
     Interval mink_diff(const Interval &I2) const;
 
+    /// The inner difference of the interval and a zonotope, by its support along the axes; a bound
+    /// that crosses is not made the empty set.
+    Interval mink_diff(const Zonotope &Z) const;
+
     /// The elementwise minimum with another interval.
     Interval min(const Interval &I2) const;
 

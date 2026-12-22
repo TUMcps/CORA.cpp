@@ -202,7 +202,7 @@ The MCP server (`cora-mcp`, `cora.mcp`) serves the project docs through its tool
 - `checks_enabled`: Whether this thread checks inputs: its innermost ChecksScope, else the process default.
 - `current_tolerance`: The tolerance on this thread without an argument: its innermost ToleranceScope, else the process default; empty if both are unset.
 - `set_checks_enabled`: The process default of the checks, for threads without a ChecksScope (initially true, or false if the environment has CORACPP_CHECKS=0).
-- `set_default_backend`: The backend on which new tensors are made, for every thread without a BackendScope: initially $CORACPP_BACKEND, else Eigen in every build (libtorch only when chosen).
+- `set_default_backend`: The backend on which new tensors are made, for every thread without a BackendScope: initially $CORACPP_BACKEND, else Eigen (libtorch only when chosen).
 - `set_default_tolerance`: The process default for threads without a ToleranceScope; std::nullopt restores default_tol.
 - `set_num_threads`: Sets the width of every pool to `n`; `n < 1` goes back to the default above.
 - `version`: The version of the library, "v2027.0.0.dev1" (vYEAR.MAJOR.MINOR, .devN before the release).

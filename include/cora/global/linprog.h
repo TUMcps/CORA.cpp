@@ -7,12 +7,13 @@
 //           LinProgResult r = linprog(lp);
 //           std::vector<LinProgResult> rs = linprog_costs(lp, {f1, f2});
 //           std::vector<LinProgCertificate> qs = linprog_certify(lp, {f1, f2});
+//           std::vector<LinProgCertificate> as = linprog_certify_affine(lp, G, c, {d1, d2});
 //
 // See also: contDynamics/linear_sys/private/priv_verify_ra_zonotope.cpp
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       02-November-2026
-// Last update:   21-December-2026
+// Last update:   22-December-2026
 // Reviewed:      ---
 
 // CORA.cpp: coracpp/global/linprog
@@ -93,6 +94,14 @@ struct LinProgCertificate {
 /// only where the check proves it.
 std::vector<LinProgCertificate> linprog_certify(const LinProg &lp,
                                                 const std::vector<std::vector<double>> &costs);
+
+/// The functions d'(c + G x) of the directions over the program's points, checked: G (row-major)
+/// has a row per entry of c and lp.n columns; the check is exact, a bound rounded once, outward.
+/// Without variables only the lower bound is given.
+std::vector<LinProgCertificate>
+linprog_certify_affine(const LinProg &lp, const std::vector<double> &G,
+                       const std::vector<double> &c,
+                       const std::vector<std::vector<double>> &directions);
 
 } // namespace cora
 

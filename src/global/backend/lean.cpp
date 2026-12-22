@@ -65,7 +65,8 @@ std::shared_ptr<Tensor::Backend> lean_backend(const BackendSpec &spec) {
 }
 
 BackendDoc lean_doc() {
-    return {"the reference: float64 on the CPU, in the order of operations of the CORALean oracle",
+    return {"the certified reference: float64 on the CPU, in the order of the CORALean oracle; "
+            "certificates hold up to rounding errors",
             {"cpu"},
             {}};
 }
