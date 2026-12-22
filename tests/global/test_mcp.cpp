@@ -11,7 +11,7 @@
 
 // Authors:       Claude Opus 5.5, Claude Sonnet 5.6
 // Written:       15-December-2026
-// Last update:   21-December-2026
+// Last update:   22-December-2026
 // Reviewed:      ---
 
 // CORA.cpp only: MATLAB CORA has no server for AI assistants.
@@ -630,6 +630,8 @@ void helpers() {
           "command line: quotes escaped, backslashes before a quote doubled");
     check(mcp::priv_newlines("42\r\nx\ry\r\n\r") == "42\nx\ry\n\r",
           "line ends: CRLF as LF, a CR alone kept");
+    // Windows' text mode writes a CRLF of the program as CR CRLF
+    check(mcp::priv_newlines("a\r\r\nb") == "a\nb", "line ends: a run of CRs before an LF");
 }
 
 } // namespace

@@ -5,9 +5,9 @@ the verbose switches by function object and kind, the `with` scope, set_output a
 of an error.
 """
 
-# Authors:       Claude Opus 5.5
+# Authors:       Claude Opus 5.5, Claude Sonnet 5.6
 # Written:       13-December-2026
-# Last update:   ---
+# Last update:   22-December-2026
 # Reviewed:      ---
 
 # CORA.cpp only: the Python package has no CORA counterpart.
@@ -140,6 +140,15 @@ class _Stream(io.StringIO):
 
     def isatty(self):
         return self.tty
+
+
+class Encodings(unittest.TestCase):
+    def test_a_stream_without_an_encoding_holds_unicode(self):
+        # a StringIO, whatever the locale or the console say
+        out = io.StringIO()
+        with mock.patch.dict(os.environ, {"LC_ALL": "C"}), contextlib.redirect_stdout(out):
+            cora._cora._print_info("example", "example_a.py")
+        self.assertEqual(out.getvalue(), "CORA info (example):\n╰ example_a.py\n")
 
 
 def _sum_of_different_dimensions():
