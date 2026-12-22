@@ -23,7 +23,6 @@
 // Last update:   22-December-2026
 // Reviewed:      ---
 
-// CORA authors: Niklas Kochdumper, Matthias Althoff
 // CORA.cpp: coracpp/zonotope/flat_halfspaces
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
@@ -40,28 +39,47 @@
 namespace cora::sets {
 
 
-// ===========================================  MAIN  =========================================== //
+// ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
-std::pair<Tensor, Tensor> priv_zonotope_halfspaces_flat(const Tensor &c, const Tensor &G) {
-    const int64_t n = G.shape()[0], m = G.shape().back();
-    // the rotated frame U' x, whose last coordinates are flat
-    const Tensor padded = m < n ? Tensor::concat({G, G.zeros_like({n, n - m})}, -1) : G;
-    const auto svd = padded.svd();
-    const Tensor &U = svd[0];
-    const std::vector<double> s = svd[1].data();
-    int64_t span = 0; // the singular values come in descending order
+namespace {
+
+/// The number of singular values (in descending order) above twice the threshold of a flat
+/// direction.
+int64_t aux_span_size(const std::vector<double> &s, int64_t n) {
+    int64_t span = 0;
     while (span < n && s[span] > 2 * numerics::kDegenerateZonotope) {
         ++span;
     }
+    return span;
+}
+
+/// The box of a point: +-I x <= +-c.
+std::pair<Tensor, Tensor> aux_point(const Tensor &c) {
+    const Tensor I = c.eye_like(c.shape()[0]);
+    return {Tensor::concat({I, I.negative()}, 0), Tensor::concat({c, c.negative()}, 0)};
+}
+
+} // namespace
+
+
+// ===========================================  MAIN  =========================================== //
+
+std::pair<Tensor, Tensor> priv_zonotope_halfspaces_flat(const Tensor &c, const Tensor &G) {
+    // 1. the rotated frame U' x, whose last coordinates are flat
+    const int64_t n = G.shape()[0], m = G.shape().back();
+    const auto svd = (m < n ? Tensor::concat({G, G.zeros_like({n, n - m})}, -1) : G).svd();
+    // 2. the dimension of the span
+    const int64_t span = aux_span_size(svd[1].data(), n);
+    // 3. no span: a point
     if (span == 0) {
-        const Tensor I = c.eye_like(n);
-        return {Tensor::concat({I, I.negative()}, 0), Tensor::concat({c, c.negative()}, 0)};
+        return aux_point(c);
     }
-    const Tensor Ut = U.matrix_transpose();
-    const Tensor rows = Ut.slice(0, 0, span), flat = U.slice(1, span, n).matrix_transpose();
+    // 4. the facets of the projection onto the span
+    const Tensor rows = svd[0].matrix_transpose().slice(0, 0, span);
     const auto [Cs, ds] = priv_zonotope_halfspaces_full(
         Zonotope(rows.matmul(c).squeeze(-1), rows.matmul(G).matrix_transpose()));
-    const Tensor shift = flat.matmul(c);
+    // 5. and two halfspaces per flat direction
+    const Tensor flat = svd[0].slice(1, span, n).matrix_transpose(), shift = flat.matmul(c);
     return {Tensor::concat({Cs.matmul(rows), flat, flat.negative()}, 0),
             Tensor::concat({ds, shift, shift.negative()}, 0)};
 }

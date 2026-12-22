@@ -4,7 +4,8 @@
 // for vertices by CORALean's check, a right inverse of the bordered vertex matrix, bit for bit as
 // VPolytope.isFullDimWith (no tolerance); for halfspaces by half the slack of a linear program,
 // which every row keeps at its point in exact arithmetic (tol only refuses thin sets). False
-// refutes nothing then. Elsewhere the answer is numerical (private/priv_full_dim.cpp). Not a batch.
+// refutes nothing then. Elsewhere the answer is numerical (is_full_dim_subspace.cpp,
+// private/priv_full_dim.cpp). Not a batch.
 //
 // Syntax:
 //           res = P.is_full_dim();
@@ -47,6 +48,7 @@ namespace cora::sets {
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
 namespace {
+
 // Checks ------------------------------------------------------------------------------------------
 
 /// Raises if the inputs of Polytope::is_full_dim are wrong.

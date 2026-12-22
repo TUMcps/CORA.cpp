@@ -1,9 +1,9 @@
 // priv_zonotope_halfspaces - the halfspaces C x <= d whose intersection is the zonotope
 //
 // The exact form of the zonotope as a polytope: the facet normals of the cross products of the
-// generators with both signs and the support values as offsets (CORALean's hPolytopeFacets, which
-// holds the zonotope for any rows); a zonotope without generators is its box. A degenerate one goes
-// to priv_zonotope_halfspaces_flat.cpp.
+// generators with both signs and the support values as offsets (rows that hold the
+// zonotope whatever the normals are); a zonotope without generators is its box. A degenerate one
+// goes to priv_zonotope_halfspaces_flat.cpp.
 //
 // Syntax:
 //           auto [C, d] = priv_zonotope_halfspaces(Z);
@@ -57,8 +57,6 @@ std::pair<Tensor, Tensor> aux_point(const Tensor &c) {
 } // namespace
 
 
-// ===========================================  MAIN  =========================================== //
-
 /// The halfspaces +-C0 x <= +-C0 c + sum|C0 G| of the facet normals C0 of a full-dimensional
 /// zonotope, the normals in the reverse of the order of the facet normals.
 std::pair<Tensor, Tensor> priv_zonotope_halfspaces_full(const Zonotope &Z) {
@@ -74,6 +72,8 @@ std::pair<Tensor, Tensor> priv_zonotope_halfspaces_full(const Zonotope &Z) {
             Tensor::concat({shift + spread, shift.negative() + spread}, 0)};
 }
 
+
+// ===========================================  MAIN  =========================================== //
 
 std::pair<Tensor, Tensor> priv_zonotope_halfspaces(const Zonotope &Z_in) {
     // 1. no halfspaces of NaN: they would be those of a point

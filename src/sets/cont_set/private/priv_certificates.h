@@ -1,4 +1,4 @@
-// priv_certificates - CORALean's checks of full dimension and containment of shapes
+// priv_certificates - proofs of full dimension and of containment of shapes
 //
 // The floating-point tests that CORALean proves sound, at round-to-nearest: every operation and
 // every order of summation as the definitions Zonotope.isFullDimWith, VPolytope.isFullDimWith,

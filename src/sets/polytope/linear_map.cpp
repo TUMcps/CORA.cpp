@@ -3,7 +3,7 @@
 //                    M * P = {M x | x in P}
 //
 // The image is exact. A vertex set maps its vertices, also in a batch (a zero matrix gives the
-// origin): CORALean's VPolytope.mtimes, bit for bit on lean. The image of halfspaces is computed in
+// origin), by a product summed in a fixed order on lean. The image of halfspaces is computed in
 // private/priv_halfspace_image.cpp.
 //
 // Syntax:

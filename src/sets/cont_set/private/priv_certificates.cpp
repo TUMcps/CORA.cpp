@@ -1,4 +1,4 @@
-// priv_certificates - CORALean's checks of full dimension and containment of shapes
+// priv_certificates - proofs of full dimension and of containment of shapes
 //
 // The floating-point tests that CORALean proves sound, at round-to-nearest and in the dtype of the
 // data. A sum is nested to the right from zero (x0 + (x1 + (... + 0))), a root is the machine's.
@@ -12,7 +12,9 @@
 // Inputs:
 //           G - generators as rows (h, n)
 //           V - vertices as rows (p, n)
-//           Q, Q1, Q2 - shape matrices (n, n)
+//           Q - shape matrix (n, n)
+//           Q1 - shape matrix of the outer ellipsoid (n, n)
+//           Q2 - shape matrix of the inner ellipsoid (n, n)
 //
 // Outputs:
 //           res - true only if the statement is proved
@@ -24,6 +26,7 @@
 // Last update:   ---
 // Reviewed:      ---
 
+// CORA authors: Niklas Kochdumper, Mark Wetzlinger, Viktor Kotsev, Victor Gassmann
 // CORA: contSet/@zonotope/isFullDim.m
 // CORA: contSet/@polytope/isFullDim.m
 // CORA: contSet/@ellipsoid/isFullDim.m
@@ -35,6 +38,7 @@
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "sets/cont_set/private/priv_certificates.h"
+#include "cora/global/tensor/tolerance.h"
 
 #include <cmath>
 #include <cstddef>
@@ -153,6 +157,7 @@ template <class T>
 bool aux_ball_cert(const Dense<T> &G, T delta) {
     const std::size_t n = G.rows, h = G.cols;
     const Dense<T> H = aux_right_inverse(G);
+    // the absolute row sums of the candidate give the radius of the box
     std::vector<T> radius(h);
     for (std::size_t j = 0; j < h; ++j) {
         radius[j] = aux_sum<T>(n, [&](std::size_t i) { return std::abs(H(j, i)); });
@@ -228,6 +233,10 @@ bool aux_vertices(const Tensor &V) {
 }
 
 
+/// Whether the data is single precision: the checks then compute in float.
+bool aux_single(const Tensor &x) { return machine_eps(x.dtype()) > std::ldexp(1.0, -40); }
+
+
 // The Cholesky checks -----------------------------------------------------------------------------
 
 /// Ellipsoid.cholFactor 64 of Q: an approximate Cholesky factor of Q less a margin.
@@ -236,6 +245,7 @@ Dense<T> aux_chol_factor(const Dense<T> &Q) {
     const std::size_t n = Q.rows;
     Dense<T> L(n, n);
     std::vector<T> done(n);
+    // column by column
     for (std::size_t j = 0; j < n; ++j) {
         // the earlier columns' share of the entries (i, j)
         for (std::size_t i = 0; i < n; ++i) {
@@ -320,22 +330,22 @@ bool aux_bigger(const Tensor &Q1, const Tensor &Q2) {
 
 bool priv_zonotope_full_dim_certificate(const Tensor &G) {
     // 1. in the dtype of the generators
-    return G.dtype() == DType::float32 ? aux_zonotope<float>(G) : aux_zonotope<double>(G);
+    return aux_single(G) ? aux_zonotope<float>(G) : aux_zonotope<double>(G);
 }
 
 bool priv_vertex_full_dim_certificate(const Tensor &V) {
     // 1. in the dtype of the vertices
-    return V.dtype() == DType::float32 ? aux_vertices<float>(V) : aux_vertices<double>(V);
+    return aux_single(V) ? aux_vertices<float>(V) : aux_vertices<double>(V);
 }
 
 bool priv_ellipsoid_full_dim_certificate(const Tensor &Q) {
     // 1. in the dtype of the shape matrix
-    return Q.dtype() == DType::float32 ? aux_positive<float>(Q) : aux_positive<double>(Q);
+    return aux_single(Q) ? aux_positive<float>(Q) : aux_positive<double>(Q);
 }
 
 bool priv_ellipsoid_bigger_certificate(const Tensor &Q1, const Tensor &Q2) {
     // 1. in the dtype of the shape matrices
-    return Q1.dtype() == DType::float32 ? aux_bigger<float>(Q1, Q2) : aux_bigger<double>(Q1, Q2);
+    return aux_single(Q1) ? aux_bigger<float>(Q1, Q2) : aux_bigger<double>(Q1, Q2);
 }
 
 } // namespace cora::sets

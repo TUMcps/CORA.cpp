@@ -14,7 +14,8 @@
 // Inputs:
 //           E - ellipsoid of dimension n, possibly a batch
 //           tol - relative size below which a singular value of Q is zero
-//           E1, E2 - single nonempty ellipsoids of dimension n
+//           E1 - single nonempty ellipsoid of dimension n
+//           E2 - single nonempty ellipsoid of dimension n
 //
 // Outputs:
 //           res - true if E has an interior, or E2 - q2 lies in E1 - q1
@@ -26,7 +27,6 @@
 // Last update:   22-December-2026
 // Reviewed:      ---
 
-// CORA authors: Niklas Kochdumper, Mark Wetzlinger, Victor Gassmann
 // CORA.cpp: coracpp/ellipsoid/tolerance_predicates
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //

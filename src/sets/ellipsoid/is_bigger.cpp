@@ -1,7 +1,7 @@
 // is_bigger - whether one centered ellipsoid contains another
 //
 // Where the answers are checked (on the lean backend, or LinProgCheckScope("on")) true is
-// CORALean's proof, bit for bit as Ellipsoid.isBigger: both shape matrices are exactly symmetric
+// a proof: both shape matrices are exactly symmetric
 // and a Cholesky check shows Q1 - Q2 positive semidefinite; false refutes nothing. Elsewhere the
 // largest generalized eigenvalue of Q2 against Q1 is at most 1 up to the tolerance.
 //
@@ -35,6 +35,7 @@
 
 namespace cora::sets {
 
+
 // ===========================================  MAIN  =========================================== //
 
 bool Ellipsoid::is_bigger(const Ellipsoid &E2) const {
@@ -44,7 +45,7 @@ bool Ellipsoid::is_bigger(const Ellipsoid &E2) const {
         priv_check_pair(*this, E2);
     }
 
-    // 1. checked: true only by CORALean's Cholesky check of Q1 - Q2
+    // 1. checked: true only by the Cholesky certificate of Q1 - Q2
     if (linprog_checked()) {
         return priv_ellipsoid_bigger_certificate(Q_, E2.Q());
     }

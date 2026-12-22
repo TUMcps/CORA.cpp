@@ -363,7 +363,7 @@ class Zonotope : public ContSet {
     bool is_bounded() const;
 
     /// Whether the set has an interior. While answers are checked (linprog_checked) true is
-    /// CORALean's proof and tol plays no role; else the generators have rank n, singular values up
+    /// a proof and tol plays no role; else the generators have rank n, singular values up
     /// to tol times the largest counting as zero. Not a batch.
     bool is_full_dim(Tol tol = std::nullopt) const;
 

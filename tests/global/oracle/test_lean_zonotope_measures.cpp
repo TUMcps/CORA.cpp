@@ -149,8 +149,7 @@ int main() {
 
     oracle::run("zonotope.encloseMany", [&](oracle::Random &rnd) {
         for (const int n : {1, 2, 3, 4, 5, 6, 7, 8}) {
-            // cells of order 1 and below it, and in small dimensions above it (the oracle's time
-            // grows fast with the number of generators)
+            // few generators: the oracle's time grows fast with their number
             std::vector<int> orders{n, 1};
             if (n <= 4) {
                 orders.push_back(2 * n + 3);

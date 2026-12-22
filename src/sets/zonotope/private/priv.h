@@ -35,6 +35,9 @@ namespace cora::sets {
 Tensor priv_select_generators(const Tensor &G, const std::vector<int64_t> &columns, int axis = -2);
 
 
+/// The number of singular values of the generators (rows, (h, n)) above tol times the largest.
+int64_t priv_zonotope_relative_rank(const Tensor &G, double tol);
+
 /// Whether the generators (rows, (h, n)) span the space up to the relative tolerance tol.
 bool priv_zonotope_full_dim_tolerance(const Tensor &G, double tol);
 

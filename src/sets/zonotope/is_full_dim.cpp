@@ -1,9 +1,9 @@
 // is_full_dim - whether a zonotope has a nonempty interior
 //
 // Where the answers are checked (on the lean backend, or LinProgCheckScope("on")) true is
-// CORALean's proof: a right inverse of the generators with a small residual, bit for bit as
-// Zonotope.isFullDimWith; the tolerance plays no role, and false refutes nothing. Elsewhere the
-// generators span the space up to a tolerance relative to the largest singular value.
+// a proof: a right inverse of the generators with a small residual; the tolerance plays no role,
+// and false refutes nothing. Elsewhere the generators span the space up to a tolerance relative to
+// the largest singular value.
 //
 // Syntax:
 //           res = Z.is_full_dim();

@@ -83,6 +83,7 @@ std::pair<Tensor, int64_t> aux_rotation(const Tensor &centered) {
     return {padded.svd()[0], padded.matrix_rank()};
 }
 
+
 // Checks ------------------------------------------------------------------------------------------
 
 /// Raises if the inputs of Ellipsoid::enclose_points are wrong.

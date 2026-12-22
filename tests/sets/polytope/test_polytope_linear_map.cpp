@@ -122,6 +122,7 @@ void bad_scales_keep_the_image(const std::string &b) {
         check((Q.A().matmul(y) - Q.b().expand_dims(-1)).max().item() <= 1e-9, at + " keeps them");
         const Tensor far = D.matmul(x * 4.0);
         check((Q.A().matmul(far) - Q.b().expand_dims(-1)).max().item() > 0.5, at + " is bounded");
+        // rotated: the image holds the points, or the call is refused
         for (const Tensor &M :
              {R.matmul(D), D.matmul(R), R.matmul(D).matmul(R.matrix_transpose())}) {
             try {

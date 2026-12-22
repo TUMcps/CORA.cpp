@@ -27,7 +27,6 @@
 // Last update:   22-December-2026
 // Reviewed:      ---
 
-// CORA authors: Viktor Kotsev, Mark Wetzlinger
 // CORA.cpp: coracpp/polytope/halfspace_image
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
@@ -66,6 +65,7 @@ int64_t aux_exact_rank(const Tensor &M) {
             rows[i].push_back(ExactRational::from_double(data[i * n + j]));
         }
     }
+    // the next pivot's row is the rank so far
     std::size_t rank = 0;
     for (std::size_t j = 0; j < n && rank < m; ++j) {
         std::size_t pivot = rank;
