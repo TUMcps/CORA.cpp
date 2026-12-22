@@ -4,7 +4,7 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       11-November-2026
-// Last update:   18-November-2026
+// Last update:   22-December-2026
 // Reviewed:      ---
 
 // CORA authors: Matthias Althoff, Niklas Kochdumper, Mark Wetzlinger
@@ -130,6 +130,40 @@ void simulations_stay_in_the_enclosures(const std::string &b) {
     }
 }
 
+/// x1' = 1e-14 x1 + 1 from 0 is 1 at t = 1, on polynomial zonotopes with the default options, with
+/// alg "poly" and at tensor order 3, and on zonotopes with the linear step of CORA: the closed form
+/// with the inverse of the nearly singular A gave 0 (steps of 0.01) or 0.888 (0.1).
+void a_nearly_singular_system_keeps_its_input(const std::string &b) {
+    const NonlinearSys sys(
+        [](const std::vector<Expr> &x) {
+            return std::vector<Expr>{1e-14 * x[0] + 1.0, -2.0 * x[1]};
+        },
+        2);
+    const Zonotope X0(Tensor({0.0, 1.0}), Tensor::zeros({0, 2}));
+    const auto ends_at_one = [&](const Interval &I, const std::string &name) {
+        const double lo = I.inf().data()[0], hi = I.sup().data()[0];
+        check(lo <= 1 + 1e-9 && hi >= 1 - 1e-9 && hi - lo < 1e-3, b + ": x1(1) = 1, " + name);
+    };
+    // each way to a linear step from the origin
+    for (const double dt : {0.1, 0.01}) {
+        const ReachProblem<PolyZonotope> problem{.initial_set = PolyZonotope(X0), .t_final = 1.0};
+        const std::string step = " with steps of " + std::to_string(dt);
+        ends_at_one(sys.reach(problem, alg::PolyNonlinearReach{alg::Linearization{.time_step = dt}})
+                        .time_point.back()
+                        .interval(),
+                    "linearization" + step);
+        ends_at_one(
+            sys.reach(problem, alg::PolyNonlinearReach{options(dt)}).time_point.back().interval(),
+            "polynomialization" + step);
+        ends_at_one(
+            sys.reach({.initial_set = X0, .t_final = 1.0},
+                      alg::Linearization{.time_step = dt, .linear_step = alg::LinearStep::cora})
+                .time_point.back()
+                .interval(),
+            "the linear step of CORA" + step);
+    }
+}
+
 /// The step functions: post continues init_reach, and the order limits the generators.
 void the_steps_continue_and_reduce(const std::string &b) {
     const NonlinearSys sys = van_der_pol();
@@ -178,6 +212,7 @@ int main() {
         a_linear_system_stays_close(b);
         simulations_stay_in_the_enclosures(b);
         the_steps_continue_and_reduce(b);
+        a_nearly_singular_system_keeps_its_input(b);
     });
     by_name_is_by_type();
     // the checks: a wrong dimension and tensor order 2 are refused

@@ -35,7 +35,7 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       11-November-2026
-// Last update:   02-December-2026
+// Last update:   22-December-2026
 // Reviewed:      ---
 
 // CORA authors: Matthias Althoff, Mark Wetzlinger
@@ -49,6 +49,7 @@
 #include "cora/global/error.h"
 #include "cora/global/settings.h"
 #include "cora/global/tensor/tensor.h"
+#include "cora/global/tensor/tolerance.h"
 #include "cora/sets/zonotope/zonotope.h"
 
 #include <cstdint>
@@ -80,6 +81,16 @@ struct Elimination {
     Tensor f0_dyn, g0, F_inv, CF_inv, f0, A_lin, B_lin;
     Tensor Jg_x, Jg_u;
 };
+/// Raises if F_inv is no inverse of F = dg/dy: the pseudo-inverse drops small singular values, and
+/// the part of y that they determine would be missing in the affine system.
+void aux_check_elimination(const Tensor &F, const Tensor &F_inv) {
+    const Tensor residual = F_inv.matmul(F) - F.eye_like(F.size(-1));
+    if (!(residual.abs().sum(-1).max().item() <= numerics::kElimination)) {
+        CORA_FAIL(Error::not_supported,
+                  std::string("dg/dy is singular, or nearly so, at the expansion point: the "
+                              "constraints do not determine the algebraic variables"));
+    }
+}
 Elimination aux_eliminate(const NonlinDASys &sys, const ExpansionPoint &point,
                           const Tensor &u_star) {
     const Tensor u_col = u_star.expand_dims(-1);
@@ -89,6 +100,7 @@ Elimination aux_eliminate(const NonlinDASys &sys, const ExpansionPoint &point,
     const auto [Jf, Jg] = sys.jacobian_columns(point.x, point.y, u_col);
     // eliminating y: A_lin = A - C F^-1 D, B_lin = B - C F^-1 E, f0 = f - C F^-1 g
     const Tensor F_inv = Jg.y.pinv();
+    aux_check_elimination(Jg.y, F_inv);
     const Tensor CF_inv = Jf.y.matmul(F_inv);
     return {f0_dyn,
             g0,

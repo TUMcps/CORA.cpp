@@ -19,7 +19,7 @@
 
 // Authors:       Claude Sonnet 5.5
 // Written:       02-November-2026
-// Last update:   16-December-2026
+// Last update:   22-December-2026
 // Reviewed:      ---
 
 // CORA.cpp: coracpp/global/taylor_lin_sys
@@ -65,6 +65,10 @@ class TaylorLinSys {
 
     /// A^-1, empty if A is singular.
     std::optional<Tensor> Ainv();
+
+    /// The integral of e^{A s} over [0, dt] in closed form, A^-1 (e^{A dt} - I), where a bound of
+    /// its error proves it accurate; empty else (a singular or nearly singular A): take the series.
+    std::optional<Tensor> closed_integral(double dt);
 
     /// The correction matrix of the state (Taylor sum to floating-point precision) as an
     /// interval matrix; empty if the sum has not converged after 75 terms.

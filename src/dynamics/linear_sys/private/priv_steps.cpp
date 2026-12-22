@@ -10,7 +10,7 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       06-November-2026
-// Last update:   18-November-2026
+// Last update:   22-December-2026
 // Reviewed:      ---
 
 // CORA authors: Matthias Althoff, Mark Wetzlinger
@@ -55,13 +55,12 @@ BlockSets aux_hull_with_origin(const BlockSets &Ptp) {
     return out;
 }
 
-/// The integral of e^{A t} over the step applied to the blocks: A^-1 (e^{A dt} - I) where A is
-/// invertible, else the series of A^eta dt^(eta+1)/(eta+1)! plus the remainder.
+/// The integral of e^{A t} over the step applied to the blocks: A^-1 (e^{A dt} - I) where that is
+/// accurate (closed_integral), else the series of A^eta dt^(eta+1)/(eta+1)! plus the remainder.
 BlockSets aux_integral(const LinearSys &sys, TaylorLinSys &taylor, const Blocks &blocks,
                        const BlockSets &Ub, double time_step, int taylor_terms) {
-    if (const std::optional<Tensor> Ainv = taylor.Ainv()) {
-        const Tensor M = Ainv->matmul(taylor.e_adt(time_step) - sys.A().eye_like());
-        return priv_block_mtimes(M, blocks, Ub);
+    if (const std::optional<Tensor> M = taylor.closed_integral(time_step)) {
+        return priv_block_mtimes(*M, blocks, Ub);
     }
     const Tensor Asum = priv_series(sys, taylor, time_step, taylor_terms);
     const Interval E = priv_remainder(sys, time_step, taylor_terms);
@@ -160,7 +159,7 @@ BlockConstant priv_particular_constant(const LinearSys &sys, TaylorLinSys &taylo
     }
     // 2. the input set by blocks
     const BlockSets Ub = priv_decompose(U, blocks);
-    // 3. the solution at the end of the step: an invertible A integrates in closed form
+    // 3. the solution at the end of the step: in closed form where that is accurate
     BlockSets Ptp = aux_integral(sys, taylor, blocks, Ub, time_step, taylor_terms);
     // 4. the correction matrix of the input
     const Interval G = sys.correction_matrix_input(time_step, taylor_terms);

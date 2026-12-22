@@ -4,7 +4,7 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       06-November-2026
-// Last update:   18-November-2026
+// Last update:   22-December-2026
 // Reviewed:      ---
 
 // CORA authors: Mark Wetzlinger
@@ -21,6 +21,7 @@
 #include <cmath>
 #include <cstdlib>
 #include <string>
+#include <vector>
 
 using namespace cora;
 using namespace cora::sets;
@@ -59,6 +60,27 @@ void a_singular_a_sums_the_series(const std::string &b) {
     check(P.time_interval.contains(test::vec({0.0, 0.0})) &&
               P.time_interval.contains(P.time_point.center()),
           b + ": the enclosure");
+}
+
+/// Near a singular A the rounding of e^{A dt} - I is multiplied by A^-1: x1' = 1e-14 x1 + 1 gave 0
+/// or 0.0888 after a step of 0.01 or 0.1. The series holds the solution, dt.
+void a_nearly_singular_a_sums_the_series(const std::string &b) {
+    for (const double a : {1e-14, 1e-15, -3e-13, 1e-11, 1e-6}) {
+        for (const double dt : {0.1, 0.01, 1e-3}) {
+            const LinearSys sys(Tensor({{a, 0.0}, {0.0, 2.0}}));
+            const ConstantSolution P =
+                sys.particular_solution_constant(point({1.0, 1.0}), dt, kTerms);
+            const Interval I = P.time_point.interval();
+            const std::vector<double> lo = I.inf().data(), hi = I.sup().data();
+            const double x1 = std::expm1(a * dt) / a, x2 = std::expm1(2 * dt) / 2;
+            // up to the accuracy that the closed form is accepted with, and not much wider
+            check(lo[0] <= x1 * (1 + 1e-9) && hi[0] >= x1 * (1 - 1e-9) &&
+                      lo[1] <= x2 * (1 + 1e-9) && hi[1] >= x2 * (1 - 1e-9),
+                  b + ": the solution at A = " + std::to_string(a) +
+                      ", dt = " + std::to_string(dt));
+            check(hi[0] - lo[0] < 1e-3 * dt && hi[1] - lo[1] < 1e-3 * dt, b + ": a tight set");
+        }
+    }
 }
 
 /// The origin adds nothing; a set U is mapped as a whole.
@@ -110,6 +132,7 @@ int main() {
     test::for_each_backend([](const std::string &b) {
         an_invertible_a_integrates_in_closed_form(b);
         a_singular_a_sums_the_series(b);
+        a_nearly_singular_a_sums_the_series(b);
         the_origin_and_a_set(b);
         checks_and_their_switch(b);
     });

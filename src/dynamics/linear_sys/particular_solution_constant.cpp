@@ -2,11 +2,12 @@
 //
 //           A^-1 (e^{A dt} - I) U     (A invertible)
 //
-// If A is invertible, the set at the end of the step is this product. Otherwise it is
+// The set at the end of the step is this product where a bound of its rounding proves it accurate
+// (TaylorLinSys::closed_integral). Otherwise, for a singular or nearly singular A, it is
 // sum_{i=0}^{taylor_terms} A^i dt^(i+1)/(i+1)! U plus the box [-W, W] dt U of the remainder (see
 // expm_remainder). The curvature enlargement is G U (see correction_matrix_input), and the set over
 // the step is the hull of the origin and the set at the end, plus G U. If U is the origin, all
-// three are the origin. A single system: invertibility is decided for one matrix. Raises
+// three are the origin. A single system: the form is decided for one matrix. Raises
 // Error::dimension_mismatch if U is not of dimension n, Error::wrong_value if time_step <= 0 or
 // taylor_terms < 1, Error::not_supported if A is a batch of matrices.
 //
@@ -31,7 +32,7 @@
 
 // Authors:       Claude Sonnet 5.5
 // Written:       06-November-2026
-// Last update:   02-December-2026
+// Last update:   22-December-2026
 // Reviewed:      ---
 
 // CORA authors: Mark Wetzlinger

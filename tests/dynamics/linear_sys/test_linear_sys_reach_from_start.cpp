@@ -5,7 +5,7 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       06-November-2026
-// Last update:   18-November-2026
+// Last update:   22-December-2026
 // Reviewed:      ---
 
 // CORA authors: Mark Wetzlinger
@@ -160,6 +160,31 @@ void a_constant_input_accumulates(const std::string &b) {
     }
 }
 
+/// x1' = a x1 + 1 from 0 is (e^a - 1) / a at t = 1: the closed form with the inverse of A lost the
+/// input (x1(1) = 0, 0.888, 0.9992 and 1.00009 for the first four a with steps of 0.01).
+void a_nearly_singular_system_keeps_its_input(const std::string &b) {
+    const ReachProblem<> problem{
+        .initial_set = origin(2), .input_set = point({1.0}), .t_final = 1.0};
+    for (const double a : {1e-14, 1e-13, 1e-12, 1e-10, 1e-8, 1e-5}) {
+        const LinearSys sys(Tensor({{a, 0.0}, {0.0, 2.0}}), Tensor({{1.0}, {0.0}}));
+        const double x1 = std::expm1(a) / a;
+        for (const double dt : {0.1, 0.01}) {
+            for (const alg::LinearReach &method :
+                 {alg::LinearReach(alg::FromStart{.time_step = dt}),
+                  alg::LinearReach(
+                      alg::Decomposition{.time_step = dt, .partition = {{0, 0}, {1, 1}}}),
+                  alg::LinearReach(alg::Standard{.time_step = dt}),
+                  alg::LinearReach(alg::WrappingFree{.time_step = dt})}) {
+                // off by the accuracy that the closed form is accepted with, and tight
+                const Interval I = sys.reach(problem, method).time_point.back().interval();
+                const double lo = I.inf().data()[0], hi = I.sup().data()[0];
+                check(lo <= x1 * (1 + 2e-9) && hi >= x1 * (1 - 2e-9) && hi - lo < 1e-3,
+                      b + ": x1(1) with steps of " + std::to_string(dt));
+            }
+        }
+    }
+}
+
 /// A partition that is empty, has a gap or stops short is refused; with the checks off, the same
 /// sets.
 void checks_and_their_switch(const std::string &b) {
@@ -194,6 +219,7 @@ int main() {
         the_partition_loses_the_coupling(b);
         simulations_stay_inside(b);
         a_constant_input_accumulates(b);
+        a_nearly_singular_system_keeps_its_input(b);
         checks_and_their_switch(b);
     });
     return test::finish("linear_sys reach from_start");

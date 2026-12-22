@@ -32,7 +32,7 @@
 
 // Authors:       Claude Sonnet 5.5
 // Written:       17-December-2026
-// Last update:   ---
+// Last update:   22-December-2026
 // Reviewed:      ---
 
 // CORA authors: Mark Wetzlinger
@@ -107,12 +107,12 @@ Zonotope aux_time_varying(TaylorLinSys &taylor, const Zonotope &V, double dt) {
 }
 
 /// The solution at the end of the step of the constant input u, a vector (n): A^-1 (e^{A dt} - I) u
-/// if A is invertible, else the series summed until its terms are below the machine epsilon.
+/// where that is accurate (closed_integral), else the series summed until its terms are below the
+/// machine epsilon.
 Tensor aux_constant(TaylorLinSys &taylor, const Tensor &u, double dt) {
     const Tensor col = u.expand_dims(-1);
-    if (const std::optional<Tensor> Ainv = taylor.Ainv()) {
-        const Tensor e = taylor.e_adt(dt);
-        return Ainv->matmul(e - e.eye_like(e.shape()[0])).matmul(col).squeeze(-1);
+    if (const std::optional<Tensor> M = taylor.closed_integral(dt)) {
+        return M->matmul(col).squeeze(-1);
     }
     Tensor sum = taylor.A().eye_like(taylor.A().shape()[0]) * dt;
     for (int eta = 1; eta <= kMaxTerms; ++eta) {
