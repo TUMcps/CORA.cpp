@@ -40,7 +40,6 @@
 #include "dynamics/linear_sys/private/priv_krylov_rounding.h"
 #include "dynamics/linear_sys/private/priv_verify_correction.h"
 
-#include <algorithm>
 #include <cmath>
 #include <cstddef>
 #include <cstdint>
