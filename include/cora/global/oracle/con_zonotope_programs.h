@@ -1,20 +1,20 @@
-// con_zonotope_programs - lean::con_zonotope_programs, the programs of a constrained zonotope
+// con_zonotope_programs - lean::con_zonotope_cut, the rows of a cut on a constrained zonotope's factors
 //
 // Syntax:
-//           lean::ConZonotopePrograms r = lean::con_zonotope_programs(Z, directions);
+//           lean::ConZonotopeCut r = lean::con_zonotope_cut(Z, A, b, Ae, be);
 //
 // Inputs:
 //           Z - the set on the host (n, m, c, G, A, b)
-//           directions - the directions of the ranges and supports
+//           A, b, Ae, be - the polytope {A x <= b, Ae x = be}
 //
 // Outputs:
-//           r - the emptiness, the range of every factor, per direction the range and the support
+//           r - the rows C x <= d on the factors
 //
 // See also: lean/request.h, lean/polytope_programs.h
 
-// Authors:       Claude Sonnet 5.5
+// Authors:       Claude Sonnet 5.5, Claude Sonnet 5.6
 // Written:       17-December-2026
-// Last update:   ---
+// Last update:   22-December-2026
 // Reviewed:      ---
 
 // CORA.cpp only: the client of the CORALean oracle; CORA has no counterpart.
@@ -24,8 +24,6 @@
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include <cstdint>
-#include <optional>
-#include <utility>
 #include <vector>
 
 namespace cora::lean {
@@ -44,24 +42,6 @@ struct ConZonotopeData {
     std::vector<double> b;
 };
 
-/// The answers for one direction.
-struct ConZonotopeDirection {
-    /// The range of d'(c + G x), none if no factors exist.
-    std::optional<std::pair<double, double>> range;
-    /// The largest value of d'(c + G x) and its point, none if no factors exist.
-    std::optional<std::pair<double, std::vector<double>>> support;
-};
-
-/// The answers of `conZonotope.factorPrograms`.
-struct ConZonotopePrograms {
-    /// Whether no factor vector satisfies the constraints.
-    bool is_empty = false;
-    /// The least and the largest value of every factor.
-    std::pair<std::vector<double>, std::vector<double>> factor_ranges;
-    /// The answers per direction.
-    std::vector<ConZonotopeDirection> directions;
-};
-
 /// The rows C x <= d on the factors that `cut` of a polytope gives.
 struct ConZonotopeCut {
     /// The rows on the factors, one per halfspace, equality and negated equality.
@@ -69,10 +49,6 @@ struct ConZonotopeCut {
     /// Their offsets.
     std::vector<double> d;
 };
-
-/// The programs of the set for the directions.
-ConZonotopePrograms con_zonotope_programs(const ConZonotopeData &Z,
-                                          const std::vector<std::vector<double>> &directions);
 
 /// The cut of the set by the polytope {A x <= b, Ae x = be} (rows of n numbers), as CORALean
 /// carries its rows onto the factors.
