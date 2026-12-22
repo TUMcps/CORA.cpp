@@ -19,10 +19,13 @@
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
+#include "cora/global/json.h"
+#include "oracle_testing.h"
 #include "polytope_rows_oracle_testing.h"
 #include "sets/polytope/private/priv.h"
 #include "testing.h"
 
+#include <cstdint>
 #include <string>
 #include <tuple>
 

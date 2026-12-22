@@ -24,9 +24,11 @@
 #include "trajectory_oracle_testing.h"
 
 #include <cstddef>
+#include <cstdint>
 #include <functional>
 #include <optional>
 #include <string>
+#include <utility>
 #include <vector>
 
 using cora::Json;

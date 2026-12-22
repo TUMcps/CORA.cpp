@@ -14,10 +14,12 @@
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
+#include "oracle_testing.h"
 #include "polytope_rows_oracle_testing.h"
 #include "sets/polytope/private/priv.h"
 #include "testing.h"
 
+#include <cstdint>
 #include <string>
 
 using cora::sets::HostH;

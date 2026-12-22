@@ -36,7 +36,6 @@
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/global/linprog.h"
-#include "cora/global/tensor/tolerance.h"
 #include "sets/polytope/private/priv.h"
 
 #include <algorithm>

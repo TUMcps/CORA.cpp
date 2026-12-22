@@ -21,13 +21,11 @@
 #include "cora/dynamics/trajectory/trajectory.h"
 #include "cora/global/json.h"
 #include "cora/global/oracle/oracle.h"
-#include "cora/global/oracle/scalars.h"
 #include "cora/global/tensor/tensor.h"
 #include "oracle_testing.h"
 #include "testing.h"
 #include "trajectory_oracle_testing.h"
 
-#include <cstddef>
 #include <optional>
 #include <string>
 #include <vector>

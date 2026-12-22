@@ -52,7 +52,6 @@
 #include "cora/global/tensor/tensor.h"
 #include "cora/global/tensor/tolerance.h"
 #include "cora/sets/polytope/polytope.h"
-#include "sets/polytope/private/priv.h"
 
 #include <algorithm>
 #include <cmath>

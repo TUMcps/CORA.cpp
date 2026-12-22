@@ -17,7 +17,6 @@
 
 #include "cora/global/linprog.h"
 #include "cora/global/oracle/polytope_programs.h"
-#include "cora/global/tensor/tensor.h"
 #include "cora/sets/polytope/polytope.h"
 #include "oracle_testing.h"
 #include "polytope_programs_oracle_testing.h"
