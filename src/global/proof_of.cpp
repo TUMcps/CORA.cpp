@@ -30,7 +30,7 @@
 
 // Authors:       Claude Sonnet 5.6
 // Written:       21-December-2026
-// Last update:   22-December-2026
+// Last update:   ---
 // Reviewed:      ---
 
 // CORA.cpp only: MATLAB CORA has no proofs.
@@ -85,14 +85,12 @@ struct Row {
     std::vector<std::string> operations;
 };
 
-/// An arm of an operation that a decision names: its status, reason and limits.
+/// An arm of an operation that a decision names: its status and reason.
 struct Arm {
     /// Its status.
     Proof status = Proof::none;
     /// Why it is not proven.
     std::string reason;
-    /// What it is restricted to, else empty.
-    std::string limits;
 };
 
 /// The tables of proof_table.def.
@@ -152,7 +150,6 @@ struct ArmEntry {
     const char *value;     ///< the value that selects the arm
     Proof status;          ///< its status
     const char *reason;    ///< why it is not proven
-    const char *limits;    ///< what it is restricted to
 };
 
 #define PROOF_COMMIT(hash) constexpr const char *table_commit = hash;
@@ -173,8 +170,7 @@ constexpr TextEntry row_entries[] = {
 
 /// The arms that a decision names.
 constexpr ArmEntry arm_entries[] = {
-#define PROOF_VARIANT(operation, value, status, reason, limits)                                    \
-    {operation, value, Proof::status, reason, limits},
+#define PROOF_VARIANT(operation, value, status, reason) {operation, value, Proof::status, reason},
 #include "global/proof_table.def"
 };
 
@@ -208,7 +204,7 @@ const Table &aux_table() {
             t.rows[e.first] = {e.second, aux_pieces(e.third, ' ')};
         }
         for (const ArmEntry &e : arm_entries) {
-            t.arms[{e.operation, e.value}] = {e.status, e.reason, e.limits};
+            t.arms[{e.operation, e.value}] = {e.status, e.reason};
         }
         for (const TextEntry &e : run_entries) {
             t.runs[e.first] = aux_pieces(e.second, ' ');
@@ -498,15 +494,6 @@ std::set<std::string> aux_operations_of(const std::set<std::string> &keys) {
     return out;
 }
 
-/// Whether the oracle operation is that of another class with the name of the function's member:
-/// zonotope.contains, which the tests of an interval ask too, for Interval.contains.
-bool aux_of_another_class(const std::string &operation, const std::string &function) {
-    const std::size_t dot = operation.find('.'), split = function.rfind('.');
-    return split != std::string::npos &&
-           aux_plain(operation.substr(dot + 1)) == aux_plain(function.substr(split + 1)) &&
-           aux_plain(operation.substr(0, dot)) != aux_plain(function.substr(0, split));
-}
-
 /// The status of one value: from a decision on the arm, its own rows (priv_reducePCA), an oracle
 /// operation of its name (reducePca) or, if the certificate tests run it, the operation's rows;
 /// else none.
@@ -520,13 +507,10 @@ Variant aux_variant(const std::string &function, const Value &value,
     const auto runs = table.runs.find(function);
     const bool listed = runs != table.runs.end() &&
                         std::count(runs->second.begin(), runs->second.end(), value.name) != 0;
-    // 1. a decision on the arm, of this class
+    // 1. a decision on the arm
     for (const std::string &op : operations) {
-        const auto arm = table.arms.find({op, value.name});
-        if (arm != table.arms.end() && !aux_of_another_class(op, function)) {
-            const std::string &limits = arm->second.limits;
-            return {arm->second.status, op + ": " + arm->second.reason,
-                    limits.empty() ? std::set<std::string>{} : std::set{limits}};
+        if (const auto arm = table.arms.find({op, value.name}); arm != table.arms.end()) {
+            return {arm->second.status, op + ": " + arm->second.reason, {}};
         }
     }
     // 2. its own certified rows

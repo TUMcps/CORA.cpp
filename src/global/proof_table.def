@@ -2333,8 +2333,6 @@ PROOF_OP(
     "CORALean.Float.Zonotope.containsZonotope_sound;instance field `contains_sound` "
     "(Specification/Instances.lean)",
     "")
-PROOF_OP("zonotope.contains:approx", proven, "", "", "")
-PROOF_OP("zonotope.contains:approx:st", proven, "", "", "")
 PROOF_OP("zonotope.convHull", proven, "", "CORALean.Float.Zonotope.linComb_outer", "")
 PROOF_OP(
     "zonotope.dominantDirections",
@@ -3336,9 +3334,8 @@ PROOF_ROW("contSet/zonotope/conZonotope", "", "interval.conZonotope zonotope.con
 PROOF_ROW("contSet/zonotope/constrSat", "", "zonotope.constrSat")
 PROOF_ROW(
     "contSet/zonotope/contains_",
-    "the default \"exact\" and its variants are not proven: their \"inside\" is not checked; "
-    "what is proven is \"approx\" for sets, row contSet/zonotope/priv_zonotopeContainment_"
-    "SadraddiniTedrake",
+    "no method is proven: an \"inside\" is the word of the solver or of a tolerance and is not "
+    "checked",
     "zonotope.contains")
 PROOF_ROW("contSet/zonotope/convHull_", "", "zonotope.convHull")
 PROOF_ROW("contSet/zonotope/dominantDirections", "", "zonotope.dominantDirections")
@@ -3384,9 +3381,10 @@ PROOF_ROW(
 PROOF_ROW("contSet/zonotope/priv_reduceAdaptive", "", "zonotope.reduce")
 PROOF_ROW("contSet/zonotope/priv_reduceCombastel", "", "zonotope.reduce")
 PROOF_ROW(
-    "contSet/zonotope/priv_zonotopeContainment_SadraddiniTedrake",
-    "",
-    "zonotope.contains:approx zonotope.contains:approx:st zonotope.reduceUnderApprox")
+    "contSet/zonotope/priv_reduceScale",
+    "what is proven is the check that the scaled template contains the zonotope, and only "
+    "while the programs are checked; the scales are the solver's",
+    "zonotope.contains zonotope.reduceUnderApprox")
 PROOF_ROW("contSet/zonotope/project", "", "zonotope.project")
 PROOF_ROW("contSet/zonotope/projectHighDim_", "", "zonotope.projectHighDim")
 PROOF_ROW("contSet/zonotope/quadMap", "", "zonotope.quadMapTri")
@@ -3835,61 +3833,24 @@ PROOF_ROW(
     "reachSetAnalyzer.signals rtl.and rtl.next rtl.or rtl.rtl stl.convert2set stl.in stl."
     "polytope2stl trajectoryAnalyzer.analyze")
 
-// the arms that a decision names: operation, value, status, reason, limits
+// the arms that a decision names: operation, value, status, reason
 PROOF_VARIANT(
     "global.trajectory",
     "uniform",
     unproven,
-    "points at a time point, data points, resampling and joining have no theorem",
-    "")
+    "points at a time point, data points, resampling and joining have no theorem")
 PROOF_VARIANT(
     "neuralNetwork.evaluate",
     "poly",
     conditional,
     "layer kind `poly`: `Layer.activationPowers_encloses` assumes `hP : ∀ i, (P i).Encloses σ` "
-    "for the fits given in the request, which no proof discharges",
-    "")
+    "for the fits given in the request, which no proof discharges")
 PROOF_VARIANT(
     "nnLayer.evaluateZonotope",
     "poly",
     conditional,
     "layer kind `poly`: `Layer.activationPowers_encloses` assumes `hP : ∀ i, (P i).Encloses σ` "
-    "for the fits given in the request, which no proof discharges",
-    "")
-PROOF_VARIANT(
-    "zonotope.contains",
-    "approx",
-    proven,
-    "true only if `containsZonotope` accepts a witness for the sets lifted by further "
-    "coordinates (`containsZonotope_sound`), whose projections are the given sets",
-    "for a set, not for points, where every method runs the exact test; with the check of the "
-    "programs on (the default on lean)")
-PROOF_VARIANT(
-    "zonotope.contains",
-    "approx:st",
-    proven,
-    "true only if `containsZonotope` accepts a witness for the sets lifted by further "
-    "coordinates (`containsZonotope_sound`), whose projections are the given sets",
-    "for a set, not for points, where every method runs the exact test; with the check of the "
-    "programs on (the default on lean)")
-PROOF_VARIANT(
-    "zonotope.contains",
-    "exact",
-    unproven,
-    "its \"inside\" is the solver's or a tolerance's word and is not checked: no theorem",
-    "")
-PROOF_VARIANT(
-    "zonotope.contains",
-    "exact:venum",
-    unproven,
-    "its \"inside\" is the solver's or a tolerance's word and is not checked: no theorem",
-    "")
-PROOF_VARIANT(
-    "zonotope.contains",
-    "exact:polymax",
-    unproven,
-    "its \"inside\" is the solver's or a tolerance's word and is not checked: no theorem",
-    "")
+    "for the fits given in the request, which no proof discharges")
 
 // the values that the certificate tests run where not the default: operation of help, values
 PROOF_RUNS("Capsule.polytope", "outer")
@@ -3898,7 +3859,6 @@ PROOF_RUNS("Ellipsoid.mink_diff", "")
 PROOF_RUNS("Interval.mink_diff", "")
 PROOF_RUNS("Polytope.center", "avg")
 PROOF_RUNS("ZonoBundle.is_intersecting", "approx exact")
-PROOF_RUNS("Zonotope.contains", "approx approx:st")
 PROOF_RUNS("Zonotope.enclose_points", "stursberg")
 PROOF_RUNS("Zonotope.intersect_strip", "")
 
