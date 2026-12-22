@@ -3,8 +3,8 @@
 // The program gets an empty stdin, its stdout and stderr on two pipes and the environment of the
 // server with the given variables set. It runs in a group of its own (a job object on Windows),
 // so that at the time limit the kill ends its children too. The memory limit is one of the
-// address space (RLIMIT_AS; on Windows the job's limit of the memory a process commits). A
-// program without a path is looked up on PATH; one that is not found raises Error::install.
+// address space (RLIMIT_AS; on Windows the job's limit of the memory a process commits; macOS
+// accepts RLIMIT_AS and enforces nothing, so there is no limit there). A program without a path is looked up on PATH; one that is not found raises Error::install.
 //
 // Syntax:
 //           result = priv_run_process(command, environment, timeout, memory);
@@ -21,9 +21,9 @@
 //
 // See also: priv.h, priv_tool_run, priv_command_line, priv_newlines
 
-// Authors:       Claude Opus 5.5
+// Authors:       Claude Opus 5.5, Claude Sonnet 5.6
 // Written:       15-December-2026
-// Last update:   ---
+// Last update:   22-December-2026
 // Reviewed:      ---
 
 // CORA.cpp only: MATLAB CORA has no server for AI assistants.

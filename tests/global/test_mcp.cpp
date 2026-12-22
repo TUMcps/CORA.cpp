@@ -416,12 +416,14 @@ void run() {
 /// run: the memory limit, the records of the library's messages, a long output, the hint.
 void run_output() {
     mcp::Server server = aux_server();
+#ifndef __APPLE__ // macOS enforces no memory limit (priv_run_process)
     const Json big = aux_tool(
         server, "run",
         Json::object().set("code", "x = bytearray(4 << 30)\nprint(len(x))").set("memory", 512));
     check(big["structuredContent"]["exit_code"].integer() != 0 &&
               big["structuredContent"]["stdout"].text.empty(),
           "run: an allocation beyond the memory limit fails; got " + big.dump());
+#endif
     // the records among the lines, a line that only looks like one, a long stdout cut
     const Json records =
         aux_tool(server, "run",
