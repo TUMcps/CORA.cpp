@@ -5,7 +5,9 @@
 // added in front. The products with A are host loops over its nonzeros when it is sparse, the
 // squarings host loops while D is sparse and dense products of the backend after; both sum over
 // the inner index from the last down, as the lean backend's products do. The step's scaled norm
-// and the logarithmic norm are rounded upward.
+// and the logarithmic norm are rounded upward. After an overflow the radius is NaN, which bounds
+// nothing: zero terms are skipped only for finite factors, and the width Inf - Inf joins the
+// radius.
 //
 // Syntax:
 //           auto ball = priv_verify_exp_ball(A, s, dt);
@@ -22,7 +24,7 @@
 
 // Authors:       Claude Opus 5.5
 // Written:       17-November-2026
-// Last update:   18-November-2026
+// Last update:   22-December-2026
 // Reviewed:      ---
 
 // CORA.cpp only: the float computation of the exponential ball of the Krylov verification
@@ -35,11 +37,13 @@
 #include "cora/global/tensor/tensor.h"
 #include "cora/global/threads.h"
 #include "dynamics/linear_sys/private/priv_float_scalars.h"
+#include "dynamics/linear_sys/private/priv_krylov_rounding.h"
+#include "dynamics/linear_sys/private/priv_verify_correction.h"
 
-#include <algorithm>
 #include <cmath>
 #include <cstddef>
 #include <cstdint>
+#include <limits>
 #include <optional>
 #include <utility>
 #include <vector>
@@ -108,10 +112,11 @@ bool aux_sparse(const Rows &r, int64_t n) {
     return double(r.val.size()) < 0.1 * double(n) * double(n);
 }
 
-/// X P, as host rows of nonzeros if X is sparse, else as the backend's product.
+/// X P, as host rows of nonzeros if X is sparse and P finite (a skipped zero times Inf is NaN),
+/// else as the backend's product.
 std::vector<double> aux_times(const Tensor &like, const std::vector<double> &X, const Rows &rows,
                               const std::vector<double> &P, int64_t n) {
-    if (aux_sparse(rows, n)) {
+    if (aux_sparse(rows, n) && priv_verify_all_finite(P)) {
         return aux_rows_times(rows, P, n);
     }
     return Tensor::like(like, X, {n, n}).matmul(Tensor::like(like, P, {n, n})).data();
@@ -130,13 +135,13 @@ struct Scaling {
 
 /// The scaling, empty if no halving count or order is found.
 std::optional<Scaling> aux_scaling(double nu, double dt) {
-    // halving is `half`, x * 0.5, one at a time (as rounded as CORALean's below the normal range)
+    // halving is `half`, x * 0.5, one at a time (NaN below the normal range)
     int sigma = 0;
     double h = dt, nu_h = nu;
     while (sigma < kHalvings && !(nu_h <= kTheta)) {
         ++sigma;
-        h *= 0.5;
-        nu_h *= 0.5;
+        h = lean_half(h);
+        nu_h = lean_half(nu_h);
     }
     if (sigma == kHalvings) {
         return std::nullopt;
@@ -174,13 +179,18 @@ std::vector<double> aux_taylor_sum(const Tensor &A, const std::vector<double> &a
     return S;
 }
 
-/// The squarings: D D, and the radius (2 ||D|| + r) r each time.
+/// The balanced norm of the width of the box [M, M]: 0, or NaN (Inf - Inf) if M is not finite.
+double aux_width(const std::vector<double> &M) {
+    return priv_verify_all_finite(M) ? 0.0 : std::numeric_limits<double>::quiet_NaN();
+}
+
+/// The squarings: D D, and the radius (2 ||D|| + r) r plus the width each time.
 std::vector<double> aux_squarings(const Tensor &A, std::vector<double> S,
                                   const std::vector<double> &s, int sigma, int64_t n, double &r) {
     for (int j = 0; j < sigma; ++j) {
         const double p = priv_verify_scaled_norm_up(S, s, n);
         S = aux_times(A, S, aux_rows(S, n), S, n);
-        r = ((p + p) + r) * r;
+        r = ((p + p) + r) * r + aux_width(S);
     }
     return S;
 }
@@ -202,7 +212,7 @@ double priv_verify_scaled_norm_up(const std::vector<double> &m, const std::vecto
         for (int64_t k = n - 1; k >= 0; --k) {
             sum = (std::abs(m[std::size_t(j) * n + k]) * s[k]) / s[j] + sum;
         }
-        out = std::max(out, sum);
+        out = lean_maximum(out, sum);
     }
     // 3. the largest one
     return out;
@@ -221,7 +231,7 @@ double priv_verify_log_norm_up(const std::vector<double> &a, const std::vector<d
             }
         }
         const double row = a[std::size_t(j) * n + j] + sum;
-        out = j == 0 ? row : std::max(out, row);
+        out = j == 0 ? row : lean_maximum(out, row);
     }
     // 3. the largest one
     return out;
@@ -245,8 +255,8 @@ std::optional<VerifyExpBall> priv_verify_exp_ball(const Tensor &A, const std::ve
     }
     // 5. the Taylor sum of A h
     std::vector<double> S = aux_taylor_sum(A, a, scaling->h, scaling->order, n);
-    // 6. the radius of the sum: the remainder (its box is a point at nearest, of width 0)
-    double r = priv_float_remainder_bound(scaling->nu_h, scaling->order);
+    // 6. the radius of the sum: the remainder and the width of its box
+    double r = priv_float_remainder_bound(scaling->nu_h, scaling->order) + aux_width(S);
     // 7. the squarings of the sum, and the radius that grows with them
     S = aux_squarings(A, std::move(S), s, scaling->sigma, n, r);
     // 8. the matrix D and its radius

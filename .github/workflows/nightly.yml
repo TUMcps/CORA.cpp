@@ -135,6 +135,22 @@ jobs:
       build_labels: oracle
       oracle: true
 
+  # Oracle tests in a native build (CORACPP_NATIVE=ON, the default outside CI): no a * b + c may become one fused
+  # operation (-ffp-contract=off, scripts/cmake/dependencies.cmake). Each of these programs failed when one did.
+  oracle-native:
+    needs: changed
+    if: needs.changed.outputs.run == 'true'
+    uses: ./.github/workflows/build.yml
+    with:
+      preset: core
+      native: true
+      oracle: true
+      labels: oracle
+      tests: /test_lean_(con_zonotope_programs|level_set_intersect|linear_sys_verify_krylov|nn_reduce|polytope_compact_rows|taylm|taylm_functions)$
+      build_targets: >-
+        test_lean_con_zonotope_programs test_lean_level_set_intersect test_lean_linear_sys_verify_krylov
+        test_lean_nn_reduce test_lean_polytope_compact_rows test_lean_taylm test_lean_taylm_functions
+
   # The oracle pinned in scripts/coralean.cmake against the newest published tag: fails when the pin is behind.
   oracle-pin:
     needs: changed
@@ -160,7 +176,7 @@ jobs:
   # One issue per failed night: the open `nightly` issue gets a comment instead of a second issue.
   report:
     if: failure() && github.event_name == 'schedule'
-    needs: [changed, install, sanitizers, quality, oracle, oracle-debug, oracle-pin, line-coverage, backing-report, benchmarks]
+    needs: [changed, install, sanitizers, quality, oracle, oracle-debug, oracle-native, oracle-pin, line-coverage, backing-report, benchmarks]
     runs-on: ubuntu-24.04
     permissions:
       issues: write

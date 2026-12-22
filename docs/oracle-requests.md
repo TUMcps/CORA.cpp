@@ -89,11 +89,11 @@ CORALean's `Krylov` float definitions (MR !914) are served as `krylov.arnoldi`, 
 | `krylov.restartedBound` | bit for bit | `restartedErrorBoundFloat`, `restartedErrorOkFloat`: the bound of five windows of different lengths and local errors in the weight (`RestartedBound`, `priv_krylov_lyapunov.cpp`) |
 | `krylov.windowBound` | bit for bit | `windowErrorBoundFloat`, `windowErrorOkFloat`, `carryMinFloat` (MR !921): `windowsOk`, `bound` and `carry` of the next window after the finished ones, from the stable fixtures (every `N` up to five finished windows; the Gershgorin carry below, between and above the bound, and `0`; a NaN is no lean value, so the one case where `carry_min` differs from CORA.cpp's old choice is untested) and from the windows `KrylovWindows` forms on RND02 (all 85) and RND04 (three of 111, in the weight of a fixture: its n = 1000 takes the oracle minutes per request; an overflown carry is passed as the largest float) (`RestartedBound::window_bound`, `carry_min`, `windows_ok`; the oracle takes the Gershgorin carry as given). Needs an oracle tag that includes !921 |
 
-The sums run from the last term and no product is fused (`-ffp-contract=off` for these files and
-`SparseMatrix::matvec_down`), as `sumUp` and `dotUp` do; `p` and `q` are ignored at `nearest`, where
-`sqrtUp` and `expUp` are the machine's. `krylov.errorBound` and `krylov.subspace` reply `"ok"`, the
-order test, which is also the protocol's success flag: a reply with `"ok": false` and no `"error"` is
-a result, and the client reads it so. A request that renames the field (`accepted`) would be cleaner.
+The sums run from the last term and no product is fused (`-ffp-contract=off`, the whole library), as
+`sumUp` and `dotUp` do; `p` and `q` are ignored at `nearest`, where `sqrtUp` and `expUp` are the
+machine's. `krylov.errorBound` and `krylov.subspace` reply `"ok"`, the order test, which is also the
+protocol's success flag: a reply with `"ok": false` and no `"error"` is a result, and the client reads it
+so. A request that renames the field (`accepted`) would be cleaner.
 
 What is not formalized, and so oracle debt (the coverage rows stay below `oracle`):
 

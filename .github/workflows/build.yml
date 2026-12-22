@@ -1,7 +1,8 @@
 # build - configures, builds and tests one preset on one OS (called by ci.yml, merge.yml, nightly.yml)
 #
 # The install commands of the README (the presets) with one addition: no -march=native, because the
-# runners differ in CPU and a build must run on the one that tests it. One build, then one step per
+# runners differ in CPU and a build must run on the one that tests it (`native` builds with it, without
+# a compiler cache, and fails on a CPU without fused multiply-adds). One build, then one step per
 # ctest label (`labels`), each with its own status; a label the preset has no tests of passes empty.
 # With `shard` (i/n) the job builds and runs only its share of the tests (scripts/ci/shard_tests.py,
 # balanced by the measured times); n jobs of one preset together run every test. Linux and macOS
@@ -61,6 +62,10 @@ on:
         type: string
         default: ""
 
+      native:
+        description: CORACPP_NATIVE=ON, the default of a user's build, on a CPU with fused multiply-adds (Linux on x86)
+        type: boolean
+        default: false
       build_targets:
         description: build only these targets (and what they need), e.g. `python`; overrides build_labels
         type: string
@@ -101,6 +106,7 @@ jobs:
       # sccache on Windows: it caches MSVC's cl (CMake passes the launcher only to Ninja, not to Visual Studio)
       - uses: hendrikmuhs/ccache-action@v1.2.24
         id: ccache
+        if: ${{ !inputs.native }}  # an object for the CPU of one runner may not run on another
         continue-on-error: true
         with:
           key: ${{ inputs.preset }}-${{ inputs.os }}${{ inputs.ccache_key }}
@@ -126,9 +132,18 @@ jobs:
       - name: ninja
         if: runner.os != 'Windows'
         run: command -v ninja || { sudo apt-get update -q && sudo apt-get install -y -q ninja-build; } || brew install ninja
+      # without the instruction the compiler cannot fuse a product and a sum, and the job would test nothing
+      - name: the CPU has fused multiply-adds
+        if: inputs.native
+        run: |
+          grep -m1 'model name' /proc/cpuinfo || true
+          grep -qw fma /proc/cpuinfo || { echo "::error::no fma in /proc/cpuinfo: run the job on another CPU"; exit 1; }
+          c++ -march=native -dM -E -x c++ /dev/null | grep -w __FMA__ \
+            || { echo "::error::-march=native does not enable FMA in this compiler"; exit 1; }
       - name: configure
         env:
           GENERATOR: Ninja
+          NATIVE: ${{ inputs.native && 'ON' || 'OFF' }}
           COMPILERS: ${{ runner.os == 'Windows' && '-DCMAKE_C_COMPILER=cl -DCMAKE_CXX_COMPILER=cl' || '' }}
           CMAKE_CXX_COMPILER_LAUNCHER: ${{ steps.ccache.outcome == 'success' && (runner.os == 'Windows' && 'sccache' || 'ccache') || '' }}
           BUILD_TYPE: ${{ inputs.build_type }}
@@ -136,7 +151,7 @@ jobs:
           CXX_FLAGS_DEBUG: ${{ inputs.cxx_flags_debug }}
           ORACLE: ${{ inputs.oracle && '-DCORACPP_ORACLE=DOWNLOAD' || '' }}
           SHARED: ${{ inputs.shared && '-DCORACPP_SHARED=ON' || '' }}
-        run: cmake --preset ${{ inputs.preset }} -G $GENERATOR $COMPILERS -DCORACPP_NATIVE=OFF ${BUILD_TYPE:+-DCMAKE_BUILD_TYPE=$BUILD_TYPE} "-DCMAKE_CXX_FLAGS=$CXX_FLAGS" ${CXX_FLAGS_DEBUG:+"-DCMAKE_CXX_FLAGS_DEBUG=$CXX_FLAGS_DEBUG"} $ORACLE $SHARED
+        run: cmake --preset ${{ inputs.preset }} -G $GENERATOR $COMPILERS -DCORACPP_NATIVE=$NATIVE ${BUILD_TYPE:+-DCMAKE_BUILD_TYPE=$BUILD_TYPE} "-DCMAKE_CXX_FLAGS=$CXX_FLAGS" ${CXX_FLAGS_DEBUG:+"-DCMAKE_CXX_FLAGS_DEBUG=$CXX_FLAGS_DEBUG"} $ORACLE $SHARED
       - name: python packages
         if: inputs.python_packages != ''
         env:

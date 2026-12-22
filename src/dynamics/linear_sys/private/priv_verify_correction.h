@@ -24,7 +24,7 @@
 
 // Authors:       Claude Opus 5.5
 // Written:       17-November-2026
-// Last update:   ---
+// Last update:   22-December-2026
 // Reviewed:      ---
 
 // CORA authors: Mark Wetzlinger
@@ -60,6 +60,9 @@ class VerifyPowers {
     std::vector<double> val_;
     std::vector<std::vector<double>> powers_; // entry i - 1 is A^i / i!
 };
+
+/// Whether every value is finite: only then is a product with a zero a zero (0 * Inf is NaN).
+bool priv_verify_all_finite(const std::vector<double> &x);
 
 /// The bounds of an interval matrix, row-major (n, n), and the order its sum stopped at.
 struct VerifyCorrection {

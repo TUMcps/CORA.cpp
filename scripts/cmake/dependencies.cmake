@@ -4,7 +4,7 @@
 
 # Authors:       Claude Sonnet 5.5
 # Written:       30-September-2026
-# Last update:   ---
+# Last update:   22-December-2026
 # Reviewed:      ---
 
 # -----------------------------------------  BEGIN CODE  ----------------------------------------- #
@@ -68,6 +68,18 @@ find_package(Python3 COMPONENTS Interpreter Development.Module)
 
 add_library(cora_flags INTERFACE)
 target_link_libraries(cora_flags INTERFACE Eigen3::Eigen)
+# No fused multiply-add from a product and a sum: CORALean's float operations round both, and so do the
+# lean backend and the host code behind the proven results. Compilers contract by default where the CPU
+# has the instruction (-march=native; every arm64). The flag is an INTERFACE one, for the library and for
+# all that compiles its headers: an inline function or an Eigen template exists once per program, and the
+# linker may keep the copy of either side. Explicit instructions (Eigen's matrix products, libtorch) stay.
+if(NOT MSVC)
+  target_compile_options(cora_flags INTERFACE -ffp-contract=off)
+elseif(MSVC_VERSION LESS 1930)
+  # before Visual Studio 2022 the default /fp:precise contracts and no option turns that off alone;
+  # /fp:strict never contracts. From 2022 on /fp:precise does not contract (only with /fp:contract).
+  target_compile_options(cora_flags INTERFACE /fp:strict)
+endif()
 if(MINGW)
   # MinGW's libgomp needs libgomp-1.dll next to the module, and its static form needs dlerror.
   message(STATUS "OpenMP: not used with MinGW, the library runs on one thread")
