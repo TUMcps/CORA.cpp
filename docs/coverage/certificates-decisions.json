@@ -1972,7 +1972,8 @@
    {
     "literal": "approx",
     "status": "proven",
-    "reason": "for a set, with the check of the programs on (the default on lean): true only if `containsZonotope` accepts a witness for the sets lifted by further coordinates (`containsZonotope_sound`), whose projections are the given sets",
+    "limits": "for a set, not for points, where every method runs the exact test; with the check of the programs on (the default on lean)",
+    "reason": "true only if `containsZonotope` accepts a witness for the sets lifted by further coordinates (`containsZonotope_sound`), whose projections are the given sets",
     "lean": [
      "Float.Zonotope.containsZonotope"
     ],
@@ -1983,7 +1984,8 @@
    {
     "literal": "approx:st",
     "status": "proven",
-    "reason": "for a set, with the check of the programs on (the default on lean): true only if `containsZonotope` accepts a witness for the sets lifted by further coordinates (`containsZonotope_sound`), whose projections are the given sets",
+    "limits": "for a set, not for points, where every method runs the exact test; with the check of the programs on (the default on lean)",
+    "reason": "true only if `containsZonotope` accepts a witness for the sets lifted by further coordinates (`containsZonotope_sound`), whose projections are the given sets",
     "lean": [
      "Float.Zonotope.containsZonotope"
     ],
@@ -2015,6 +2017,8 @@
   "coracpp/global/linprog": "test_lean_linprog compares the raw solver answers (`linprogFloat`, no theorem); what is proven is the check of them, row coracpp/global/linprog_certify",
   "contSet/polytope/priv_feasiblePoint": "the feasible point is the solver's raw answer (`chebyshevCenterFloat`, no theorem)",
   "coracpp/polytope/solver_programs": "the answers no theorem covers (Chebyshev center, hull membership, extreme points, points of maxima and supports): the solver's",
+  "contSet/contSet/contains_": "of zonotopes the test calls the default \"exact\", which is not proven: its \"inside\" is not checked",
+  "contSet/interval/contains_": "of zonotopes the test calls the default \"exact\", which is not proven: its \"inside\" is not checked; what the test asks of the interval itself is for points only",
   "contSet/zonotope/contains_": "the default \"exact\" and its variants are not proven: their \"inside\" is not checked; what is proven is \"approx\" for sets, row contSet/zonotope/priv_zonotopeContainment_SadraddiniTedrake",
   "contSet/zonotope/isFullDim": "the library answers with a numerical rank or eigenvalues against a tolerance and does not run the proven check (a wrong true is known for scaled flat sets)",
   "contSet/polytope/isFullDim": "the library answers with a numerical rank or eigenvalues against a tolerance and does not run the proven check (a wrong true is known for scaled flat sets)",

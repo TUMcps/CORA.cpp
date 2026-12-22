@@ -71,8 +71,9 @@ def render(root, certificates, decisions, sources):
     lines += ["", "// the rows: key, why it is not certified whatever its operations say, its operations"]
     lines += [call("PROOF_ROW", quoted(k), quoted(excluded.get(k, "")), quoted(" ".join(sorted(rows.get(k, ())))))
               for k in used_rows]
-    lines += ["", "// the arms that a decision names: operation, value, status, reason"]
-    lines += [call("PROOF_VARIANT", quoted(op), quoted(v["literal"]), v["status"], quoted(v["reason"]))
+    lines += ["", "// the arms that a decision names: operation, value, status, reason, limits"]
+    lines += [call("PROOF_VARIANT", quoted(op), quoted(v["literal"]), v["status"], quoted(v["reason"]),
+                   quoted(v.get("limits", "")))
               for op, arms in sorted(decisions.get("variants", {}).items()) for v in arms if op in used_ops]
     lines += ["", "// the values that the certificate tests run where not the default: operation of help, values"]
     lines += [call("PROOF_RUNS", quoted(name), quoted(" ".join(entry["values"])))

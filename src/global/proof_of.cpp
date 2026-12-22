@@ -85,12 +85,14 @@ struct Row {
     std::vector<std::string> operations;
 };
 
-/// An arm of an operation that a decision names: its status and reason.
+/// An arm of an operation that a decision names: its status, reason and limits.
 struct Arm {
     /// Its status.
     Proof status = Proof::none;
     /// Why it is not proven.
     std::string reason;
+    /// What it is restricted to, else empty.
+    std::string limits;
 };
 
 /// The tables of proof_table.def.
@@ -150,6 +152,7 @@ struct ArmEntry {
     const char *value;     ///< the value that selects the arm
     Proof status;          ///< its status
     const char *reason;    ///< why it is not proven
+    const char *limits;    ///< what it is restricted to
 };
 
 #define PROOF_COMMIT(hash) constexpr const char *table_commit = hash;
@@ -170,7 +173,8 @@ constexpr TextEntry row_entries[] = {
 
 /// The arms that a decision names.
 constexpr ArmEntry arm_entries[] = {
-#define PROOF_VARIANT(operation, value, status, reason) {operation, value, Proof::status, reason},
+#define PROOF_VARIANT(operation, value, status, reason, limits)                                    \
+    {operation, value, Proof::status, reason, limits},
 #include "global/proof_table.def"
 };
 
@@ -204,7 +208,7 @@ const Table &aux_table() {
             t.rows[e.first] = {e.second, aux_pieces(e.third, ' ')};
         }
         for (const ArmEntry &e : arm_entries) {
-            t.arms[{e.operation, e.value}] = {e.status, e.reason};
+            t.arms[{e.operation, e.value}] = {e.status, e.reason, e.limits};
         }
         for (const TextEntry &e : run_entries) {
             t.runs[e.first] = aux_pieces(e.second, ' ');
@@ -520,7 +524,9 @@ Variant aux_variant(const std::string &function, const Value &value,
     for (const std::string &op : operations) {
         const auto arm = table.arms.find({op, value.name});
         if (arm != table.arms.end() && !aux_of_another_class(op, function)) {
-            return {arm->second.status, op + ": " + arm->second.reason, {}};
+            const std::string &limits = arm->second.limits;
+            return {arm->second.status, op + ": " + arm->second.reason,
+                    limits.empty() ? std::set<std::string>{} : std::set{limits}};
         }
     }
     // 2. its own certified rows
