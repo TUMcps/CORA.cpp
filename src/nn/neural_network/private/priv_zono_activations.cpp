@@ -1,7 +1,5 @@
 // priv_zono_activations - the lines of activations without a CORALean theorem
 //
-
-
 // The lines, their derivatives, a softmax's line and a product's planes for the activations other
 // than ReLU and Singh's sigmoid and tanh (priv_zono_batch.cpp): bounds by the extreme points,
 // monotone lines, McCormick's planes. No CORALean theorem covers verify's use of them.
@@ -373,13 +371,16 @@ LineJacobian priv_other_jacobian(Activation activation, const Tensor &l, const T
 }
 
 
-// A softmax's line and a product's planes ---------------------------------------------------------
+// The line of a softmax ---------------------------------------------------------------------------
 
 SoftmaxLine priv_softmax_line(const ZonoNet &net, std::size_t k, const Tensor &lc, const Tensor &uc,
                               const Tensor &ld, const Tensor &ud) {
     // 1. the line of the sums' log
     return aux_softmax_line(net, k, lc, uc, ld, ud);
 }
+
+
+// The planes of a product -------------------------------------------------------------------------
 
 ProductPlanes priv_product_planes(const Tensor &lc, const Tensor &uc, const Tensor &sl,
                                   const Tensor &bl, const Tensor &bu, const Tensor &lam,
