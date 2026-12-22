@@ -132,6 +132,27 @@ void overflow_refuses() {
     check(!r.verified, "overflow: not verified");
 }
 
+/// The solution of a constant input when an order of its series overflows: its zero terms count
+/// (0 * Inf is NaN), so the series does not stop there and there is no solution, for the center u0
+/// as for the columns of M. A finite order gives one.
+void overflow_has_no_input_solution() {
+    const std::vector<double> zero(3, 0.0), second{0, 1, 0};
+    for (const double large : {1e200, 1.0}) {
+        // A^2 / 2 has the entry large^2 / 2, on a column where the input is 0
+        const std::vector<double> a{0, large, 0, 0, 0, large, 0, 0, 0};
+        // scales with a small norm, so that the remainder does not refuse the large entries
+        const int e = large == 1.0 ? 0 : 700;
+        const std::vector<double> scales{std::ldexp(1.0, e), 1.0, std::ldexp(1.0, -e)};
+        for (const bool center : {true, false}) {
+            VerifyPowers P(a, 3);
+            const std::optional<VerifyInputSolution> b = priv_verify_input_solution(
+                P, scales, 1.0, center ? second : zero, center ? zero : second, 1);
+            const std::string name = center ? "the center: " : "the generator: ";
+            check(b.has_value() == (large == 1.0), name + "a solution of finite orders only");
+        }
+    }
+}
+
 } // namespace
 
 
@@ -155,6 +176,7 @@ int main() {
     const std::vector<double> chain{-1, 1, 0, 1, -2, 1, 0, 1, -1};
     check(!priv_verify_energy_weight(chain, 3, 1.0).has_value(), "heat: no weight");
     overflow_refuses();
+    overflow_has_no_input_solution();
     return test::finish("linear_sys verify energy");
 }
 
