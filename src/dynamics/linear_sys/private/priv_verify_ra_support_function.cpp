@@ -7,12 +7,11 @@
 // whole horizon or a trajectory of R0 and the center of U hits one. Supported as in the ARCH
 // benchmarks: x' = A x + B u, y = C x, a zonotope R0 and a constant zonotope U, no offsets.
 //
-// A homogeneous system whose growth is bounded (an accepted energy weight of a second-order system,
-// priv_verify_energy.h, or mu t_final <= 1, mu its balanced log norm) runs the sound algorithm,
-// bit for bit on the lean backend: e^{A dt} with a radius, the rows' errors carried, exact
-// times. The others have no proof (their rounding errors are in no distance): sound F and G and the
-// support |l|'v of the boxes F_r |X0|, G_r |u|. Departures from the proof, only to "not verified":
-// a distance that is not finite, a step below 1e-12 in every pass, a count of steps that is no int.
+// A system with a growth bound (an energy weight, priv_verify_energy.h, or mu t_final <= 1, mu the
+// balanced log norm) runs the sound algorithm, bit for bit on lean. The others run a loop without a
+// proof (its rounding errors are in no distance), and on lean, where a verdict needs a theorem,
+// they are not verified, falsified by the initial set only. Departures from the proof, all to "not
+// verified": that rule, a distance not finite, a step below 1e-12, a count of steps that is no int.
 //
 // Syntax:
 //           res = priv_verify_ra_support_function(sys, params, specs);
@@ -45,6 +44,7 @@
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/dynamics/linear_sys/linear_sys.h"
+#include "cora/global/backend/lean.h"
 #include "cora/global/error.h"
 #include "cora/global/tensor/tensor.h"
 #include "cora/global/tensor/tolerance.h"
@@ -98,6 +98,9 @@ constexpr double kShrinkNonconverged = 0.2; // factor when a Taylor sum does not
 
 constexpr const char *kNotConverged = "the matrices of a step do not converge above the smallest "
                                       "step size";
+constexpr const char *kNoBound =
+    "the system has no growth bound, so the proven pass does not apply, "
+    "and the lean backend answers by proven passes only";
 constexpr const char *kOverflow = "a distance to a halfspace overflowed";
 
 using Intervals = std::vector<std::array<double, 2>>;
@@ -1166,10 +1169,29 @@ SoundInput aux_sound_input(const LinearSys &sys, const Zonotope &U, int64_t n) {
 
 // The sound run -----------------------------------------------------------------------------------
 
-/// LinearSys.verifySupportFuncFloat at nearest.
+/// The first check of LinearSys.verifySupportFuncFloat, at nearest: a halfspace that the initial
+/// set violates, by a lower distance above 0; it needs no growth bound.
+std::optional<Falsification> aux_initial_hit(const SoundRun &run, const Zonotope &R0) {
+    const std::vector<double> lc = run.L.matmul(aux_center_column(R0)).data();
+    const std::vector<double> lg = run.L.matmul(aux_generator_columns(R0)).data();
+    const SupportBounds b0 = aux_support_bounds(lc, lg, R0.nr_generators(), run.E0, run.beta_x);
+    for (int q = 0; q < run.S; ++q) {
+        const double low = b0.down[q] - run.d[q];
+        if (!(0 < low && run.window[q][0] <= 0)) {
+            continue;
+        }
+        if (std::optional<Falsification> hit = aux_falsification(R0, lg, q, 0.0, low)) {
+            return hit;
+        }
+    }
+    return std::nullopt;
+}
+
+/// LinearSys.verifySupportFuncFloat at nearest; without a growth bound (bounded) its first check
+/// only.
 VerifyResult aux_verify_sound(const LinearSys &sys, const Zonotope &R0, const Zonotope &U,
                               double t_final, const SpecRows &rows, Expmat &E,
-                              std::optional<double> kappa,
+                              std::optional<double> kappa, bool bounded,
                               std::chrono::steady_clock::time_point start) {
     VerifyResult res;
     auto finish = [&]() {
@@ -1206,19 +1228,13 @@ VerifyResult aux_verify_sound(const LinearSys &sys, const Zonotope &R0, const Zo
     run.E0.assign(run.S, 0.0); // the bracket of C_s C is a point at nearest
     run.in = aux_sound_input(sys, U, n);
     // the initial set
-    {
-        const std::vector<double> lc = run.L.matmul(aux_center_column(R0)).data();
-        const std::vector<double> lg = run.L.matmul(aux_generator_columns(R0)).data();
-        const SupportBounds b0 = aux_support_bounds(lc, lg, m0, run.E0, run.beta_x);
-        for (int q = 0; q < run.S; ++q) {
-            const double low = b0.down[q] - run.d[q];
-            if (0 < low && run.window[q][0] <= 0) {
-                res.falsification = aux_falsification(R0, lg, q, 0.0, low);
-            }
-            if (res.falsification) {
-                return finish();
-            }
-        }
+    res.falsification = aux_initial_hit(run, R0);
+    if (res.falsification) {
+        return finish();
+    }
+    if (!bounded) {
+        aux_warn_undecided(kNoBound);
+        return finish();
     }
     double dt = aux_time_step(t_final / kStepsDiv, t_final);
     const ExactTime T(t_final);
@@ -1316,6 +1332,7 @@ struct SfRun {
     // the powers of A, and what the verdict is made of
     Expmat E;
     std::optional<double> kappa;
+    bool bounded = false; // whether the system has a growth bound
     std::optional<VerifyFlushDenormals> flush;
     double time_step;
     std::vector<Intervals> unsat;
@@ -1356,12 +1373,15 @@ struct SfRun {
         const int64_t n = A.shape()[0];
         const std::vector<double> a = A.data();
         kappa = priv_verify_energy_growth(a, E.scales, n, 1.0 / t_final);
-        return kappa || lean_maximum(priv_verify_log_norm_up(a, E.scales, n), 0.0) * t_final <= 1.0;
+        bounded =
+            kappa || lean_maximum(priv_verify_log_norm_up(a, E.scales, n), 0.0) * t_final <= 1.0;
+        return bounded;
     }
 
-    /// The sound algorithm for a system with a growth bound.
+    /// The sound algorithm; without a growth bound it is undecided unless the initial set is a hit.
     VerifyResult verify_sound() {
-        return aux_verify_sound(sys, R0, U, t_final, aux_spec_rows(specs, false), E, kappa, start);
+        return aux_verify_sound(sys, R0, U, t_final, aux_spec_rows(specs, false), E, kappa, bounded,
+                                start);
     }
 
     /// The other systems flush denormals.
@@ -1608,8 +1628,8 @@ VerifyResult priv_verify_ra_support_function(const LinearSys &sys, const Zonotop
                                              const std::vector<Specification> &specs) {
     // 1. the run: the canonical system, the directions of the support functions, A^i / i!
     SfRun run(sys, R0, U, t_final, specs);
-    // 2. a system with a growth bound runs the sound algorithm
-    if (run.sound_applies()) {
+    // 2. a system with a growth bound runs the sound algorithm, and on lean nothing else answers
+    if (run.sound_applies() || certifies(sys.A())) {
         return run.verify_sound();
     }
     // 3. the other systems flush denormals

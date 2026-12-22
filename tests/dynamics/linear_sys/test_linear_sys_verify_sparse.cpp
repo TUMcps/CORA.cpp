@@ -9,7 +9,7 @@
 
 // Authors:       Claude Sonnet 5.5
 // Written:       14-December-2026
-// Last update:   ---
+// Last update:   22-December-2026
 // Reviewed:      ---
 
 // CORA authors: Mark Wetzlinger
@@ -19,6 +19,8 @@
 
 #include "cora/dynamics/algorithms.h"
 #include "cora/dynamics/linear_sys/linear_sys.h"
+#include "cora/global/error.h"
+#include "cora/global/message.h"
 #include "cora/global/tensor/tensor.h"
 #include "cora/sets/zonotope/zonotope.h"
 #include "cora/specification/specification.h"
@@ -27,6 +29,7 @@
 
 #include <algorithm>
 #include <cmath>
+#include <string>
 #include <vector>
 
 using namespace cora;
@@ -103,6 +106,52 @@ void falsified_below_the_peak(const LinearSys &sys) {
     check(y > bound, "sparse: the output of the counterexample exceeds the bound at its time");
 }
 
+/// On lean no verdict without a theorem: x_1' = a x_1 + u, x_i' = 2 x_i has no growth bound, and
+/// eigen verifies x_1 <= d by the loop without a proof. The tensors decide the backend, not the
+/// scope.
+void unproven_on_lean(double a, double center, double radius) {
+    const double d = 1.01 * (a == 0 ? 1.0 : std::expm1(a) / a);
+    for (const std::string made : {"lean", "eigen"}) {
+        for (const std::string around : {"lean", "eigen"}) {
+            const BackendScope tensors(made);
+            std::vector<double> A(kN * kN, 0.0), b(kN, 0.0);
+            A[0] = a;
+            b[0] = 1;
+            for (int i = 1; i < kN; ++i) {
+                A[i * kN + i] = 2;
+            }
+            const LinearSys sys(Tensor::from_data(A, {kN, kN}), Tensor::from_data(b, {kN, 1}),
+                                Tensor::from_data(b, {1, kN}));
+            // from the origin: x_1 rises to d / 1.01 at most, the other states stay 0
+            const Zonotope X0(Tensor::zeros({kN}), Tensor::zeros({0, kN}));
+            const Zonotope U(Tensor({center}), Tensor({{radius}}));
+            const Specification above =
+                Specification::safe_set(test::halfspace(test::column({1.0}), d));
+            const Specification below =
+                Specification::safe_set(test::halfspace(test::column({1.0}), 0.5 * d));
+            const Specification start =
+                Specification::safe_set(test::halfspace(test::column({1.0}), -0.1));
+            // the three calls and their warnings
+            int warnings = 0;
+            const WarningHandler before = set_warning_handler([&](const Message &) { ++warnings; });
+            const BackendScope call(around);
+            const auto run = [&](const Specification &spec) {
+                return sys.verify({X0, U, 1.0}, {spec}, alg::ReachAvoidSupportFunction{});
+            };
+            const VerifyResult r1 = run(above), r2 = run(below), r3 = run(start);
+            set_warning_handler(before);
+            // off lean the loop answers; on lean only the hit of the initial set stays
+            const std::string w = "sparse, tensors of " + made + ", called on " + around + ": ";
+            const bool off_lean = made != "lean";
+            check(r1.verified == off_lean && !r1.falsification, w + "verified off lean only");
+            check(!r2.verified && r2.falsification.has_value() == off_lean,
+                  w + "falsified off lean");
+            check(r3.falsification && r3.falsification->time == 0, w + "the initial set is a hit");
+            check(warnings == (off_lean ? 0 : 2), w + "a warning says why");
+        }
+    }
+}
+
 } // namespace
 
 
@@ -112,6 +161,11 @@ int main() {
     const LinearSys sys = aux_system();
     verified_above_the_peak(sys);
     falsified_below_the_peak(sys);
+    for (const double a : {0.0, 1e-14}) {
+        unproven_on_lean(a, 1.0, 0.0);
+        unproven_on_lean(a, 0.0, 1.0);
+        unproven_on_lean(a, 0.5, 0.5);
+    }
     return test::finish("linear_sys verify sparse");
 }
 

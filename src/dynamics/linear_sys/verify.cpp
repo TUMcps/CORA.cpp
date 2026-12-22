@@ -31,7 +31,8 @@
 //             t_final raises Error::wrong_value
 //           alg - the algorithm:
 //             alg::ReachAvoidSupportFunction  support functions of the output set; unsafe sets of
-//                                             one halfspace
+//                                             one halfspace. Without a growth bound of the system
+//                                             the verdict is not proven, and none on lean
 //             alg::ReachAvoidZonotope         zonotopes with an error bound, refined; unsafe
 //                                             polytopes too
 //             alg::ReachAvoidKrylov           Krylov subspaces for high-dimensional systems; unsafe
