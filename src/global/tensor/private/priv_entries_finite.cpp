@@ -29,7 +29,9 @@
 #include "cora/global/tensor/tensor.h"
 
 #include <algorithm>
+#include <array>
 #include <cmath>
+#include <cstddef>
 #include <cstdint>
 #include <span>
 
@@ -39,22 +41,36 @@ namespace cora {
 
 namespace {
 
-/// Whether the n entries are finite: 0 times each is 0, else NaN, so the sum cannot overflow.
+/// Whether the n entries are finite: a finite sum has only finite entries. The sum runs in lanes,
+/// which the compiler vectorizes without changing the order within one.
 template <class T>
 bool aux_finite(const void *data, int64_t n) {
+    constexpr int64_t kLanes = 16;
     const T *x = static_cast<const T *>(data);
-    T sum = 0;
-    for (int64_t i = 0; i < n; ++i) {
-        sum += x[i] * T(0);
+    // 1. the sum of every lane, then of the lanes and the rest
+    std::array<T, kLanes> lanes{};
+    int64_t i = 0;
+    for (; i + kLanes <= n; i += kLanes) {
+        for (int64_t k = 0; k < kLanes; ++k) {
+            lanes[std::size_t(k)] += x[i + k];
+        }
     }
-    return sum == T(0);
+    T sum = 0;
+    for (const T lane : lanes) {
+        sum += lane;
+    }
+    for (; i < n; ++i) {
+        sum += x[i];
+    }
+    // 2. large finite entries can overflow in the sum: the entries decide
+    return std::isfinite(sum) || std::all_of(x, x + n, [](T v) { return std::isfinite(v); });
 }
 
 /// Whether every entry of a tensor in the memory of the CPU is finite.
 bool aux_host_finite(const Tensor &t) {
-    const HostView view = host_view(t);
-    return view.dtype == DType::float32 ? aux_finite<float>(view.data, t.numel())
-                                        : aux_finite<double>(view.data, t.numel());
+    const void *data = host_data(t);
+    return t.dtype() == DType::float32 ? aux_finite<float>(data, t.numel())
+                                       : aux_finite<double>(data, t.numel());
 }
 
 /// Whether every entry of a tensor on any device is finite, computed there.
