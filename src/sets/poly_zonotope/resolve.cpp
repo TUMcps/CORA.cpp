@@ -95,8 +95,7 @@ void aux_check_inputs(const Tensor &x, const std::vector<int64_t> &id,
                       [&](int64_t v) { return priv_find_id(id_, v) >= 0; }))) {
         CORA_FAIL(Error::wrong_value, std::string("invalid ids"));
     }
-    // checked here as get_subset's checks are off inside resolve: the substitutions after the
-    // first (the smallest identifier) are proven for values in [-1, 1] only
+    // get_subset's checks are off inside resolve: all but the smallest identifier in [-1, 1]
     const auto first = std::min_element(id.begin(), id.end());
     for (std::size_t k = 0; k < id.size(); ++k) {
         if (k != std::size_t(first - id.begin()) &&

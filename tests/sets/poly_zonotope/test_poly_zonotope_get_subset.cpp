@@ -90,6 +90,7 @@ int main() {
     check(test::raises([&] { Q.get_subset({1, 2}, Interval(vec({0.0}), vec({0.5}))); },
                        Error::wrong_value, "get_subset: val needs one interval"),
           "get_subset: too few intervals");
+    // of several values only the first may lie outside [-1, 1]
     check(test::raises([&] { Q.get_subset({1, 2}, vec({0.5, 1.5})); }, Error::wrong_value,
                        "several factors take values in [-1, 1] only"),
           "get_subset: a later value outside [-1, 1]");
