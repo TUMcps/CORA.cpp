@@ -96,8 +96,8 @@ LocationResult priv_location_reach(const Location &loc, int64_t index, const set
 
 // The guards --------------------------------------------------------------------------------------
 
-/// Whether a set (zonotope, bundle or polynomial zonotope) meets a polytope, by the approximate
-/// test.
+/// Whether a set (zonotope, bundle or polynomial zonotope) meets a polytope: false only if it lies
+/// strictly beyond a row (priv_meets_polytope.cpp).
 bool priv_meets(const sets::Polytope &P, const sets::Set &S);
 
 /// The same for an invariant or a guard that is a polytope or a level set (approximate test with
