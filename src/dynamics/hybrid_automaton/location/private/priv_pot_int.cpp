@@ -4,24 +4,20 @@
 // whose target is not a final location: a guard is certified disjoint from a set if a row lies
 // strictly beyond it, b < -h(-a) with h the support function rounded up; a bundle is disjoint if
 // one of its members is. An equality of a guard is read as its two rows (docs/cora-differences.md).
-// A timer that reaches a time-triggered hyperplane exactly at a step meets it with the time-point
-// set only: if one or two neighbouring time-interval sets meet one hyperplane, the time-point set
-// between them lies on it and they do not, that set is taken instead.
+// A hyperplane that is crossed at a step may be read at the time point there (priv_pin_crossing).
 //
 // Syntax:
 //           GuardHits hits = priv_pot_int(loc, R, final_locations);
-//           GuardHits hits = priv_pot_int(loc, R, final_locations, time_point_swap);
 //
 // Inputs:
 //           loc - the location
 //           R - its reachable sets
 //           final_locations - targets that are not followed
-//           time_point_swap - false: no switch to the time-point set; optional, default true
 //
 // Outputs:
 //           hits - per hit the transition and the set; time_point if the sets are time points
 //
-// See also: priv_guard_intersect, priv_location_reach
+// See also: priv_pin_crossing, priv_guard_intersect, priv_location_reach
 
 // Authors:       Claude Opus 5.5
 // Written:       09-November-2026
@@ -59,40 +55,6 @@ namespace cora::dynamics {
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
 namespace {
-
-/// Whether the guard holds the set exactly, up to the tolerance numerics::kGuardTimePoint.
-bool aux_on_guard(const Polytope &guard, const Set &S) {
-    return guard.contains(*S, "exact", numerics::kGuardTimePoint);
-}
-
-/// The special case that the time-point set between the hit time-interval sets lies on the
-/// hyperplane of the guard and they do not (a hyperplane crossed exactly at a step).
-bool aux_time_triggered(const Location &loc, const ReachSet<Set> &R, const GuardHits &hits) {
-    const std::size_t count = hits.transitions.size();
-    const bool one = count == 1;
-    const bool two = count == 2 && hits.transitions[0] == hits.transitions[1] &&
-                     hits.sets[1] == hits.sets[0] + 1;
-    if (R.time_interval.empty() || !(one || two)) {
-        return false;
-    }
-    // only a polytope can be a hyperplane
-    const auto *polytope =
-        std::get_if<Polytope>(&loc.transitions()[std::size_t(hits.transitions[0])].guard());
-    if (polytope == nullptr) {
-        return false;
-    }
-    const Polytope &guard = *polytope;
-    if (!priv_is_hyperplane(guard)) {
-        return false;
-    }
-    // the time point at the end of the first set, against the time-interval sets
-    if (!aux_on_guard(guard, R.time_point[std::size_t(hits.sets[0] + 1)])) {
-        return false;
-    }
-    return std::none_of(hits.sets.begin(), hits.sets.end(), [&](int64_t j) {
-        return aux_on_guard(guard, R.time_interval[std::size_t(j)]);
-    });
-}
 
 /// The rows (a, b) of A x <= b, and each equality Ae x = be as the two rows Ae x <= be and
 /// -Ae x <= -be.
@@ -167,7 +129,7 @@ bool priv_may_meet(const Polytope::Constraints &C, const Set &S) {
 
 /// The guards that the sets of R meet: per hit the transition and the set index, ordered by guard.
 GuardHits priv_pot_int(const Location &loc, const ReachSet<Set> &R,
-                       const std::vector<int64_t> &final_locations, bool time_point_swap) {
+                       const std::vector<int64_t> &final_locations) {
     // 1. the sets to test: the time-interval sets, the time-point sets if there are none
     GuardHits hits;
     const bool points = R.time_interval.empty();
@@ -178,11 +140,7 @@ GuardHits priv_pot_int(const Location &loc, const ReachSet<Set> &R,
     for (std::size_t i = 0; i < loc.transitions().size(); ++i) {
         aux_add_hits(loc.transitions()[i], int64_t(i), sets, final_locations, hits);
     }
-    // 4. a hyperplane crossed exactly at a step is met by the time-point set only
-    if (time_point_swap && aux_time_triggered(loc, R, hits)) {
-        return {{hits.transitions[0]}, {hits.sets[0] + 1}, true};
-    }
-    // 5. the hits
+    // 4. the hits
     return hits;
 }
 

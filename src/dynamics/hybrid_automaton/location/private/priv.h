@@ -107,10 +107,22 @@ bool priv_region_contains(const Region &R, const Tensor &c);
 /// two rows).
 bool priv_may_meet(const sets::Polytope::Constraints &C, const sets::Set &S);
 
-/// The guards that the sets of R meet, with the switch to the time-point set when a
-/// time-triggered hyperplane is hit exactly between two steps.
+/// The guards that the sets of R meet: every set that is not certified disjoint from a guard.
 GuardHits priv_pot_int(const Location &loc, const ReachSet<sets::Set> &R,
-                       const std::vector<int64_t> &final_locations, bool time_point_swap = true);
+                       const std::vector<int64_t> &final_locations);
+
+/// A crossing read at a time point: the one set of `R` with its time, and its hit.
+struct PinnedCrossing {
+    ReachSet<sets::Set> R;
+    GuardHits hits;
+};
+
+/// The crossing of the hits as the time-point set of the step where a hyperplane is crossed,
+/// enlarged by the way of the flow in the time that the crossing may be off; none without a proof
+/// that every run crosses there (then all sets of the hits stand for the crossing).
+std::optional<PinnedCrossing> priv_pin_crossing(const Location &loc, const ReachSet<sets::Set> &R,
+                                                const GuardHits &hits,
+                                                const sets::Zonotope &U_state);
 
 /// One crossing of a guard: the transition and the indices of its sets, without gaps.
 struct GuardGroup {

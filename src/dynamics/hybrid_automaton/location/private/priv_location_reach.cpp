@@ -30,7 +30,7 @@
 // Outputs:
 //           out - the reachable sets R, the jumps, and whether the specifications held (ok)
 //
-// See also: priv_pot_int, priv_guard_intersect, HybridAutomaton::reach
+// See also: priv_pot_int, priv_pin_crossing, priv_guard_intersect, HybridAutomaton::reach
 
 // Authors:       Claude Opus 5.5
 // Written:       09-November-2026
@@ -540,7 +540,7 @@ Zonotope aux_zero_input(const Location &loc) {
 }
 
 /// The jumps of the location: the intersection of each crossing of a guard with the sets, mapped by
-/// the reset of its transition; the times of a crossing of time-interval sets widened by `widen`.
+/// the reset of its transition; the times of a crossing widened by `widen`.
 std::vector<GuardJump> aux_jumps(const Location &loc, int64_t index, const GuardHits &hits,
                                  const ReachSet<Set> &R, const Zonotope &U_state,
                                  const std::optional<Zonotope> &U, const alg::HybridStandard &alg,
@@ -556,8 +556,7 @@ std::vector<GuardJump> aux_jumps(const Location &loc, int64_t index, const Guard
         const Transition &trans = loc.transitions()[std::size_t(g.transition)];
         const std::vector<TimeRange> &times =
             hits.time_point ? R.time_point_times : R.time_interval_times;
-        const TimeRange time{times[std::size_t(g.first)][0],
-                             times[std::size_t(g.last)][1] + (hits.time_point ? 0 : widen)};
+        const TimeRange time{times[std::size_t(g.first)][0], times[std::size_t(g.last)][1] + widen};
         // the zonotope of a guard intersection is turned back into a polynomial zonotope
         const Set before =
             polynomial && g.set.is<Zonotope>() ? Set(PolyZonotope(g.set.as<Zonotope>())) : g.set;
@@ -576,12 +575,18 @@ void aux_widen_times(ReachSet<Set> &R, double widen) {
     }
 }
 
-/// The jumps out of the location through every guard that the sets meet.
+/// The jumps out of the location through every guard that the sets meet; a hyperplane that every
+/// run crosses at a step is read at the time point there (time_point_swap).
 std::vector<GuardJump> aux_leave(const Location &loc, int64_t index, const ReachSet<Set> &R,
                                  const std::vector<int64_t> &final_locations,
                                  const Zonotope &U_state, const std::optional<Zonotope> &U,
                                  const alg::HybridStandard &alg, double widen) {
-    const GuardHits hits = priv_pot_int(loc, R, final_locations, alg.time_point_swap);
+    const GuardHits hits = priv_pot_int(loc, R, final_locations);
+    if (alg.time_point_swap) {
+        if (const auto pinned = priv_pin_crossing(loc, R, hits, U_state)) {
+            return aux_jumps(loc, index, pinned->hits, pinned->R, U_state, U, alg, widen);
+        }
+    }
     return aux_jumps(loc, index, hits, R, U_state, U, alg, widen);
 }
 

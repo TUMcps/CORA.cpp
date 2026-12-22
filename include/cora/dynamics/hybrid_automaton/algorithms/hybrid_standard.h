@@ -22,7 +22,13 @@
 //             locations, or one per location; default: []
 //           guard_intersect - how the guards are intersected; default: ZonoGirard{}
 //           check_flow - drop the sets whose flow cannot cross a guard; default: true
-//           time_point_swap - a lone hit of a hyperplane takes the next time point; default: true
+//           time_point_swap - a hyperplane guard that the time-point set of a step lies on is
+//             crossed there: the crossing is that set, enlarged by the way of the flow in the time
+//             that the crossing may be off. Only with a proof that every run crosses there: over
+//             the steps around it the flow (with its inputs and uncertain parameters) keeps one
+//             sign across the guard, and the distance of the set to the guard over the least speed
+//             is below a step (a clock); without it, or with false, all sets that meet the guard;
+//             default: true
 //           check_flow_certified - a LinearSys flow: the certified flow check (the guard normal
 //             oriented by an invariant row, a set dropped only where the flow is certified inward);
 //             default: true
@@ -63,7 +69,7 @@ struct HybridStandard {
     std::vector<FlowAlgorithm> flow = {}; ///< the algorithm of the flows: none, one, or one each
     GuardIntersect guard_intersect = ZonoGirard{}; ///< how the guards are intersected
     bool check_flow = true;           ///< drop the sets whose flow cannot cross a guard
-    bool time_point_swap = true;      ///< a lone hit of a hyperplane takes the next time point
+    bool time_point_swap = true;      ///< a guard crossed at a step is read there (if proved)
     bool check_flow_certified = true; ///< a LinearSys flow: the certified flow check (the guard
                                       ///< normal oriented by an invariant row, a set dropped only
                                       ///< where the flow is certified inward)
