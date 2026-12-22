@@ -44,6 +44,7 @@
 #include <cmath>
 #include <cstddef>
 #include <cstdint>
+#include <limits>
 #include <string>
 #include <utility>
 #include <vector>
@@ -1081,8 +1082,9 @@ std::vector<Tensor> priv_alpha_start(const ZonoPropagation &out, const ZonoNet &
 
 Tensor priv_sure_lower(const Tensor &lower) {
     // 1. below +inf (not a number: neither) it is a bound
-    return Tensor::where(lower.less(lower.full_like({1}, kInf)), lower,
-                         lower.full_like({1}, -kInf));
+    const double inf = std::numeric_limits<double>::infinity();
+    return Tensor::where(lower.less(lower.full_like({1}, inf)), lower,
+                         lower.full_like({1}, -inf));
 }
 
 // NOLINT(length): the backward pass and its reverse, which hold the coefficients across layers
