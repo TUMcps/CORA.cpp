@@ -9,6 +9,7 @@
 //           std::vector<LinProgCertificate> qs = linprog_certify(lp, {f1, f2});
 //           std::vector<LinProgCertificate> as = linprog_certify_affine(lp, G, c, {d1, d2});
 //           LinProgCheckScope on("on");
+//           LinProgResult r = linprog(linprog_scale_rows(lp));
 //
 // See also: contDynamics/linear_sys/private/priv_verify_ra_zonotope.cpp
 
@@ -108,6 +109,14 @@ class LinProgCheckScope {
   private:
     signed char previous_;
 };
+
+
+// The scaling -------------------------------------------------------------------------------------
+
+/// The same program with every constraint row whose largest coefficient is outside [1 / keep, keep]
+/// times the power of two that brings it into [1, 2), or as near as the row stays exact. The
+/// tolerances of the solver are absolute. Its multipliers belong to the scaled rows.
+LinProg linprog_scale_rows(LinProg lp, double keep = 1.0);
 
 /// What an exact check proves of the solver's answer to one cost; each part is absent (false)
 /// where the check fails. The values hold of the program in exact arithmetic, whatever the solver
