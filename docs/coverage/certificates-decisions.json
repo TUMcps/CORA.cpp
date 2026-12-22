@@ -2,7 +2,9 @@
  "about": "The reviewed decisions of scripts/coverage/certificates.py (#641): `overrides` replace the classification of an operation (status, reason, CORALean definitions and theorems; a `proven` one lists in `flags` the dtype branches, rounding probes and refusals it has checked); a `proven` override whose proof is restricted says to what in `limits` (what help shows beside proven); `trivial` and an override `trivial` are the only ways to the status trivial; `variants` split an operation by a literal its tests send (an arm by method or kind); `rows` are not certified whatever their operations say. `runs` names, by the operation of help, the values of `method` or `type` that the certificate tests run where they do not run the default: help counts these as covered and the default only if listed.",
  "runs": {
   "Capsule.polytope": {
-   "values": ["outer"],
+   "values": [
+    "outer"
+   ],
    "reason": "test_lean_capsule.cpp calls polytope(\"outer\"), never the default \"exact\""
   },
   "ConZonotope.intersect_strip": {
@@ -18,19 +20,27 @@
    "reason": "the certificate test subtracts an interval, which no method is used for"
   },
   "Polytope.center": {
-   "values": ["avg"],
+   "values": [
+    "avg"
+   ],
    "reason": "test_lean_polytope.cpp calls center(\"avg\"), never the default \"chebyshev\""
   },
   "ZonoBundle.is_intersecting": {
-   "values": ["approx"],
+   "values": [
+    "approx"
+   ],
    "reason": "test_lean_zono_bundle.cpp calls is_intersecting with \"approx\", never the default \"exact\""
   },
   "Zonotope.contains": {
-   "values": ["approx:st"],
+   "values": [
+    "approx:st"
+   ],
    "reason": "test_lean_zonotope_set_operations.cpp calls contains(S, \"approx:st\"), never the default \"exact\""
   },
   "Zonotope.enclose_points": {
-   "values": ["stursberg"],
+   "values": [
+    "stursberg"
+   ],
    "reason": "test_lean_zonotope_measures.cpp passes a basis, which runs \"stursberg\", never the default \"maiga\""
   },
   "Zonotope.intersect_strip": {
@@ -372,8 +382,14 @@
    ]
   },
   "interval.supportFuncCora": {
-   "status": "unproven",
-   "reason": "`Float.Interval.boundDotCora` (CORA's order) has no theorem"
+   "status": "proven",
+   "reason": "the handler runs `Float.Interval.boundDotCora`; `Float.Interval.boundDotMidRad_le` states that it bounds the functional on the box",
+   "lean": [
+    "Float.Interval.boundDotCora"
+   ],
+   "theorems": [
+    "Float.Interval.boundDotMidRad_le"
+   ]
   },
   "interval.vertices": {
    "status": "proven",
@@ -653,7 +669,7 @@
   },
   "neuralNetwork.evaluate": {
    "status": "proven",
-   "reason": "the layers by kind, each with its `Layer.<kind>_encloses` (the kind `poly` is the variant; the rows whose parameters the handler folds inline are in `rows`)",
+   "reason": "the layers by kind, each with its `Layer.<kind>_encloses` (the kind `poly` is the variant; `conv` builds its stencil inline and is in `rows`)",
    "limits": "not the layer kind `poly` (conditional), batch normalisation, Lipschitz-constrained linear and average pooling layers",
    "lean": [
     "Layer.linear",
@@ -669,9 +685,9 @@
     "Layer.tanhRegressionExact",
     "Layer.activation",
     "Layer.elementwiseAffine",
-    "Layer.batchNorm",
-    "Layer.conv",
-    "Layer.avgPool"
+    "Layer.avgPoolStencil",
+    "Layer.batchNormFold",
+    "Layer.lipConstrLinearFold"
    ],
    "theorems": [
     "Layer.linear_encloses",
@@ -687,9 +703,9 @@
     "Layer.tanhRegressionExact_encloses",
     "Layer.activation_encloses",
     "Layer.elementwiseAffine_encloses",
-    "Layer.batchNorm_encloses",
-    "Layer.conv_encloses",
-    "Layer.avgPool_encloses"
+    "Layer.avgPoolStencil_encloses",
+    "Layer.batchNormFold_encloses",
+    "Layer.lipConstrLinearFold_encloses"
    ]
   },
   "neuralNetwork.evaluateTaylm": {
@@ -744,13 +760,6 @@
    "reason": "metadata: generator counts from the layer shapes; no set is computed",
    "lean": []
   },
-  "neuralNetwork.propagateBounds": {
-   "status": "conditional",
-   "reason": "`Float.IntervalChain.fwd_outer` assumes `c.Encloses r`: the handler builds the chain with its private box `aux_reluBox` and `reluDerEnclosure`; no theorem gives `Encloses` for that chain",
-   "lean": [
-    "Float.IntervalChain.fwd"
-   ]
-  },
   "neuralNetwork.resetApproxOrder": {
    "status": "trivial",
    "reason": "metadata: ones per neuron; no set is computed",
@@ -783,7 +792,7 @@
   },
   "nnLayer.evaluatePolyZonotope": {
    "status": "proven",
-   "reason": "the layers by kind, each with its `Layer.<kind>_encloses` (the kind `poly` is the variant; the rows whose parameters the handler folds inline are in `rows`)",
+   "reason": "the layers by kind, each with its `Layer.<kind>_encloses` (the kind `poly` is the variant; `conv` builds its stencil inline and is in `rows`)",
    "limits": "not the layer kind `poly` (conditional), batch normalisation, Lipschitz-constrained linear and average pooling layers",
    "lean": [
     "Layer.linear",
@@ -799,9 +808,9 @@
     "Layer.tanhRegressionExact",
     "Layer.activation",
     "Layer.elementwiseAffine",
-    "Layer.batchNorm",
-    "Layer.conv",
-    "Layer.avgPool"
+    "Layer.avgPoolStencil",
+    "Layer.batchNormFold",
+    "Layer.lipConstrLinearFold"
    ],
    "theorems": [
     "Layer.linear_encloses",
@@ -817,14 +826,14 @@
     "Layer.tanhRegressionExact_encloses",
     "Layer.activation_encloses",
     "Layer.elementwiseAffine_encloses",
-    "Layer.batchNorm_encloses",
-    "Layer.conv_encloses",
-    "Layer.avgPool_encloses"
+    "Layer.avgPoolStencil_encloses",
+    "Layer.batchNormFold_encloses",
+    "Layer.lipConstrLinearFold_encloses"
    ]
   },
   "nnLayer.evaluateZonotope": {
    "status": "proven",
-   "reason": "the layers by kind, each with its `Layer.<kind>_encloses` (the kind `poly` is the variant; the rows whose parameters the handler folds inline are in `rows`)",
+   "reason": "the layers by kind, each with its `Layer.<kind>_encloses` (the kind `poly` is the variant; `conv` builds its stencil inline and is in `rows`)",
    "limits": "not the layer kind `poly` (conditional), batch normalisation, Lipschitz-constrained linear and average pooling layers",
    "lean": [
     "Layer.linear",
@@ -840,9 +849,9 @@
     "Layer.tanhRegressionExact",
     "Layer.activation",
     "Layer.elementwiseAffine",
-    "Layer.batchNorm",
-    "Layer.conv",
-    "Layer.avgPool"
+    "Layer.avgPoolStencil",
+    "Layer.batchNormFold",
+    "Layer.lipConstrLinearFold"
    ],
    "theorems": [
     "Layer.linear_encloses",
@@ -858,9 +867,9 @@
     "Layer.tanhRegressionExact_encloses",
     "Layer.activation_encloses",
     "Layer.elementwiseAffine_encloses",
-    "Layer.batchNorm_encloses",
-    "Layer.conv_encloses",
-    "Layer.avgPool_encloses"
+    "Layer.avgPoolStencil_encloses",
+    "Layer.batchNormFold_encloses",
+    "Layer.lipConstrLinearFold_encloses"
    ]
   },
   "nnLayer.generatorReduction": {
@@ -986,6 +995,18 @@
    "reason": "an accessor: the dimension of the parsed set",
    "lean": []
   },
+  "polyZonotope.getSubset": {
+   "status": "proven",
+   "reason": "the handler runs `substituteFactors`, `mergeColumns` and `dropUnused`; `substituteFactors_outer` covers the composition for every value but the first in [-1, 1], which the handler (and CORA.cpp) refuses otherwise",
+   "lean": [
+    "Float.PolyZonotope.substituteFactors",
+    "Float.PolyZonotope.mergeColumns",
+    "Float.PolyZonotope.dropUnused"
+   ],
+   "theorems": [
+    "Float.PolyZonotope.substituteFactors_outer"
+   ]
+  },
   "polyZonotope.isBounded": {
    "status": "trivial",
    "reason": "the constant `true`, nothing computed",
@@ -1016,10 +1037,15 @@
    ]
   },
   "polyZonotope.resolve": {
-   "status": "unproven",
-   "reason": "the handler composes `getSubset`, `construct`, `foldConstants`, `compactFactors` and the oracle's `nonzeroIndepGens` inline; no theorem states the composition (and none is about `nonzeroIndepGens`)",
+   "status": "proven",
+   "reason": "the handler runs `substituteFactors`, `mergeColumns` and `dropUnused`; `substituteFactors_outer` covers the composition for every value but the first in [-1, 1], which the handler (and CORA.cpp) refuses otherwise",
    "lean": [
-    "Float.PolyZonotope.getSubset"
+    "Float.PolyZonotope.substituteFactors",
+    "Float.PolyZonotope.mergeColumns",
+    "Float.PolyZonotope.dropUnused"
+   ],
+   "theorems": [
+    "Float.PolyZonotope.substituteFactors_outer"
    ]
   },
   "polyZonotope.restoreId": {
@@ -1265,13 +1291,6 @@
     "STL.Tree.assignIdentifiers"
    ]
   },
-  "stl.combineNext": {
-   "status": "unproven",
-   "reason": "undecided: `combineNextFloat` merges `next a (next b)` where `addUp a b <= addDown a b`, which always holds at `nearest`, so the nearest run merges inexact sums that the proven run (`combineNextFloat_toReal`, sound arithmetic) keeps nested",
-   "lean": [
-    "STL.Tree.combineNextFloat"
-   ]
-  },
   "stl.getClauses": {
    "status": "proven",
    "reason": "a chain: `getClauses` is `getClausesCnf`/`getClausesDnf`, which preserve satisfaction; the float tree commutes with the real one",
@@ -1472,35 +1491,13 @@
    ]
   },
   "zonoBundle.lift": {
-   "status": "unproven",
-   "reason": "no named theorem about `Float.ZonoBundle.reindex`: only the anonymous instance field about `(..).materialise` in ContSet/ZonoBundle/Float/Instances.lean",
+   "status": "proven",
+   "reason": "the handler runs `Float.ZonoBundle.reindex`; `Float.ZonoBundle.reindex_exact` states that it is exact",
    "lean": [
     "Float.ZonoBundle.reindex"
-   ]
-  },
-  "zonoBundle.mtimes": {
-   "status": "unproven",
-   "reason": "no named theorem about `Float.ZonoBundle.mtimes`: only the anonymous instance field about `(..).materialise` in ContSet/ZonoBundle/Float/Instances.lean",
-   "lean": [
-    "Float.ZonoBundle.mtimes"
-   ]
-  },
-  "zonoBundle.plus": {
-   "status": "unproven",
-   "reason": "no named theorem about `Float.ZonoBundle.plus`: only the anonymous instance field about `(..).materialise` in ContSet/ZonoBundle/Float/Instances.lean",
-   "lean": [
-    "Float.ZonoBundle.plus"
-   ]
-  },
-  "zonoBundle.project": {
-   "status": "unproven",
-   "reason": "no theorem about `Float.ZonoBundle.project` (the float instances prove plus, reduce, mtimes, reindex only)"
-  },
-  "zonoBundle.reduce": {
-   "status": "unproven",
-   "reason": "no named theorem about `Float.ZonoBundle.reduce`: only the anonymous instance field about `(..).materialise` in ContSet/ZonoBundle/Float/Instances.lean",
-   "lean": [
-    "Float.ZonoBundle.reduce"
+   ],
+   "theorems": [
+    "Float.ZonoBundle.reindex_exact"
    ]
   },
   "zonotope.box": {
@@ -1689,9 +1686,10 @@
   ]
  },
  "rows": {
-  "nn/layers/nnBatchNormLayer": "the handler folds `scale`, `var`, `mean`, `epsilon` into factor and bias inline (rounded); `Layer.batchNorm_encloses` is about the folded factor and bias",
-  "nn/layers/nnLipConstrLinearLayer": "the handler divides `W` and `b` by the Lipschitz row norms inline (rounded); `Layer.linear_encloses` is about the divided weights",
-  "nn/layers/nnAvgPool2DLayer": "the handler rounds `1/area` up inline; `Layer.avgPool_encloses` is about that weight, not about the mean",
-  "coracpp/global/linprog": "test_lean_linprog compares the raw solver answers (`linprogFloat`, no theorem); what is proven is the check of them, row coracpp/global/linprog_certify"
+  "coracpp/global/linprog": "test_lean_linprog compares the raw solver answers (`linprogFloat`, no theorem); what is proven is the check of them, row coracpp/global/linprog_certify",
+  "nn/layers/nnConv2DLayer": "the handler runs `Layer.linear` on a stencil it builds inline; no theorem states that it is the convolution (`Layer.conv_encloses` is about `Layer.conv`, which the handler does not run)",
+  "nn/layers/nnConvTranspose2DLayer": "the handler runs `Layer.linear` on a stencil it builds inline; no theorem states that it is the convolution (`Layer.conv_encloses` is about `Layer.conv`, which the handler does not run)",
+  "contSet/polytope/priv_feasiblePoint": "the feasible point and the Chebyshev center are the solver's raw answer (`chebyshevCenterFloat`, no theorem)",
+  "coracpp/polytope/box_programs": "`LinearPrograms` also returns raw solver answers: the Chebyshev center, and a maximum's point where no point holds exactly; the certified bounds do not carry the row"
  }
 }
