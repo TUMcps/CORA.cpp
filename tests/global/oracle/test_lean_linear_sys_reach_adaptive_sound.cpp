@@ -20,11 +20,13 @@
 
 #include "adaptive_sound_testing.h"
 #include "cora/global/oracle/linear_sys.h"
+#include "cora/global/oracle/tensor.h"
 #include "cora/global/sparse_matrix.h"
 #include "cora/global/tensor/tensor.h"
 #include "dynamics/linear_sys/private/priv_krylov.h"
 #include "dynamics/linear_sys/private/priv_reach_adaptive_sound.h"
 #include "dynamics/linear_sys/private/priv_verify_zonotope_pass.h"
+#include "dynamics/linear_sys/private/priv_verify_zonotope_step.h"
 #include "oracle_testing.h"
 #include "testing.h"
 

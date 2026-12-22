@@ -49,14 +49,18 @@
 #include "cora/global/error.h"
 #include "cora/global/linprog.h"
 #include "cora/global/sparse_matrix.h"
+#include "cora/global/tensor/tensor.h"
 #include "cora/global/tensor/tolerance.h"
 #include "cora/sets/zonotope/zonotope.h"
 #include "cora/specification/specification.h"
 #include "dynamics/linear_sys/private/priv_krylov.h"
 #include "dynamics/linear_sys/private/priv_reach_adaptive_sound.h"
 #include "dynamics/linear_sys/private/priv_verify.h"
+#include "dynamics/linear_sys/private/priv_verify_correction.h"
+#include "dynamics/linear_sys/private/priv_verify_exp_ball.h"
 #include "dynamics/linear_sys/private/priv_verify_time.h"
 #include "dynamics/linear_sys/private/priv_verify_zonotope_pass.h"
+#include "dynamics/linear_sys/private/priv_verify_zonotope_step.h"
 
 #include <algorithm>
 #include <chrono>

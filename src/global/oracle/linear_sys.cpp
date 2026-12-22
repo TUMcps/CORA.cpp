@@ -17,7 +17,6 @@
 #include "cora/global/json.h"
 #include "cora/global/options.h"
 #include "cora/global/oracle/interval.h"
-#include "cora/global/oracle/oracle.h"
 #include "cora/global/oracle/tensor.h"
 #include "cora/global/oracle/zonotope.h"
 #include "cora/global/settings.h"
@@ -31,7 +30,6 @@
 #include <cstddef>
 #include <cstdint>
 #include <initializer_list>
-#include <limits>
 #include <optional>
 #include <stdexcept>
 #include <string>
@@ -512,6 +510,7 @@ std::optional<std::vector<AdaptiveSoundStep>> LinearSys::reach_adaptive_sound(
     aux_weight_fields(fields, weight);
     // the horizon, the error bound and the grid
     std::vector<std::vector<int64_t>> skip;
+    skip.reserve(request.skip.size());
     for (const auto &[from, to] : request.skip) {
         skip.push_back({from, to});
     }

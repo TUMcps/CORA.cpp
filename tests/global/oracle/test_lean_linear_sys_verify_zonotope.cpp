@@ -32,6 +32,7 @@
 #include "dynamics/linear_sys/private/priv_krylov.h"
 #include "dynamics/linear_sys/private/priv_verify.h"
 #include "dynamics/linear_sys/private/priv_verify_zonotope_pass.h"
+#include "dynamics/linear_sys/private/priv_verify_zonotope_step.h"
 #include "oracle_testing.h"
 #include "spec_testing.h"
 #include "testing.h"
