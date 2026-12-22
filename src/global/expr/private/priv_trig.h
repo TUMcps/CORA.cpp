@@ -2,9 +2,9 @@
 //
 // See also: priv_trig.cpp
 
-// Authors:       Claude Sonnet 5.5, Claude Opus 5.5
+// Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Claude Sonnet 5.6
 // Written:       29-September-2026
-// Last update:   24-November-2026
+// Last update:   22-December-2026
 // Reviewed:      ---
 
 // CORA.cpp: coracpp/expr/build
@@ -19,8 +19,8 @@
 
 namespace cora::tensor {
 
-/// The range of sin, or of cos (as cos x = sin(x + pi/2)), over [lo, hi]: the values at the
-/// ends, moved to +-1 where a peak lies inside.
+/// The range of sin, or of cos, over [lo, hi] as CORALean's sinRange and cosRange: the values at
+/// the ends where the derivative keeps its sign or the box lies on one arch, +-1 past a peak.
 Range priv_trig(const Range &a, bool cosine);
 
 } // namespace cora::tensor

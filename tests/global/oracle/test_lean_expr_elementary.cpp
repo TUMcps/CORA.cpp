@@ -1,13 +1,13 @@
 // test_lean_expr_elementary - Expr elementary functions against the CORALean oracle
 //
-// log, asin, acos, atan, sinh, cosh, tanh, asinh and acosh of a variable, enclosed over an
-// interval: the range is the interval operation of the interval, so the bounds agree bit for bit
+// sin, cos, log, asin, acos, atan, sinh, cosh, tanh, asinh and acosh of a variable, enclosed over
+// an interval: the range is the interval operation of the interval, so the bounds agree bit for bit
 // with the oracle's at dtype nearest. atanh stays out as in test_lean_interval_elementary (the
 // oracle keeps the bracket of the unchecked roundings there).
 
-// Authors:       Claude Sonnet 5.5
+// Authors:       Claude Sonnet 5.5, Claude Sonnet 5.6
 // Written:       24-November-2026
-// Last update:   ---
+// Last update:   22-December-2026
 // Reviewed:      ---
 
 // ORACLE: contSet/@interval/log.m
@@ -66,6 +66,27 @@ void aux_function(const std::string &name, double low, double high, F f, G their
     });
 }
 
+/// sin and cos over intervals of the width up to `width`, which reaches past extremal points and
+/// zeros: CORALean's sinRange and cosRange.
+template <class F, class G>
+void aux_trig(const std::string &name, F f, G theirs) {
+    test::oracle::run("interval." + name, [&](test::oracle::Random &rnd) {
+        for (const double width : {0.01, 0.5, 1.5, 3.0, 8.0}) {
+            constexpr int n = 40;
+            std::vector<double> a(n), b(n);
+            for (int i = 0; i < n; ++i) {
+                a[i] = rnd.uniform(-7, 7);
+                b[i] = a[i] + rnd.uniform(0, width);
+            }
+            const Interval I(test::vec(a), test::vec(b));
+            const Range box(I.inf().reshape({n, 1}), I.sup().reshape({n, 1}));
+            const Range r = f(Expr::var(0)).enclose({box});
+            test::oracle::check(Interval(r.lo.reshape({n}), r.hi.reshape({n})),
+                                theirs(lean::Interval(I)));
+        }
+    });
+}
+
 } // namespace
 
 
@@ -95,6 +116,9 @@ int main() {
         [](L I) { return I.asinh(kTerms, kTerms); });
     aux_function(
         "acosh", 1, 30, [](E x) { return acosh(x); }, [](L I) { return I.acosh(kTerms, kTerms); });
+    // sine and cosine
+    aux_trig("sin", [](E x) { return sin(x); }, [](L I) { return I.sin(kTerms); });
+    aux_trig("cos", [](E x) { return cos(x); }, [](L I) { return I.cos(kTerms); });
     return test::finish("lean expr elementary");
 }
 

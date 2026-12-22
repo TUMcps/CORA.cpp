@@ -1,8 +1,8 @@
 // test_expr - symbolic expressions: values, derivatives, enclosures over intervals, and text
 
-// Authors:       Claude Sonnet 5.5, Claude Opus 5.5
+// Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Claude Sonnet 5.6
 // Written:       29-September-2026
-// Last update:   14-December-2026
+// Last update:   22-December-2026
 // Reviewed:      ---
 
 // CORA.cpp: coracpp/expr/build
@@ -92,7 +92,11 @@ void enclosures_contain_the_values() {
 void trigonometric_ranges_know_their_extremes() {
     const Expr x = Expr::var(0);
     const Range s = sin(x).enclose({span(0.0, 3.0)}), c = cos(x).enclose({span(-1.0, 1.0)});
-    check(close(upper(s), 1.0) && close(lower(s), 0.0), "sin over [0, 3] peaks at 1");
+    check(close(upper(s), 1.0) && close(lower(s), std::sin(1.5) - 1.5),
+          "sin over [0, 3], around the peak and near a zero: the middle less the radius");
+    const Range arch = sin(x).enclose({span(1.0, 2.0)});
+    check(close(upper(arch), 1.0) && close(lower(arch), std::sin(1.0)),
+          "sin on one arch peaks at 1");
     check(close(upper(c), 1.0) && close(lower(c), std::cos(1.0)), "cos over [-1, 1] peaks at 0");
     check(close(lower(sin(x).enclose({span(0.0, 7.0)})), -1.0), "a range of more than a period");
     // an even power
