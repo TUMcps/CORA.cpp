@@ -23,9 +23,9 @@
 //    [1] S. Sankaranarayanan et al. "Falsification of temporal properties of hybrid systems using
 //        the cross-entropy method", HSCC 2012.
 
-// Authors:       Claude Sonnet 5.5
+// Authors:       Claude Sonnet 5.5, Claude Sonnet 5.6
 // Written:       24-November-2026
-// Last update:   02-December-2026
+// Last update:   22-December-2026
 // Reviewed:      ---
 
 // CORA authors: Niklas Kochdumper
@@ -57,6 +57,14 @@ namespace cora::specification {
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
 namespace {
+
+/// std::max, and NaN if either is NaN (std::max drops a NaN in its second argument).
+double aux_max(double a, double b) { return std::isnan(b) ? b : std::max(a, b); }
+
+/// std::min, and NaN if either is NaN (std::min drops a NaN in its second argument).
+double aux_min(double a, double b) { return std::isnan(b) ? b : std::min(a, b); }
+
+
 // The regions of a predicate ----------------------------------------------------------------------
 
 constexpr double kInf = std::numeric_limits<double>::infinity();
@@ -236,7 +244,7 @@ double aux_point(const Region &R, const std::vector<std::string> &names, const d
             } else {
                 g = row.sign * (priv_eval(row.e1, names, p) - priv_eval(row.e2, names, p));
             }
-            val = std::max(val, g);
+            val = aux_max(val, g);
         }
         return val;
     }
@@ -254,7 +262,7 @@ double aux_point(const Region &R, const std::vector<std::string> &names, const d
     if (inside) {
         double val = -kInf;
         for (std::size_t k = 0; k < off.size(); ++k) {
-            val = std::max(val, off[k] / len[k]);
+            val = aux_max(val, off[k] / len[k]);
         }
         return val;
     }
@@ -271,7 +279,7 @@ double aux_point(const Region &R, const std::vector<std::string> &names, const d
     if (halfspace) {
         double val = -kInf;
         for (std::size_t k = 0; k < off.size(); ++k) {
-            val = std::max(val, off[k] / len[k]);
+            val = aux_max(val, off[k] / len[k]);
         }
         return val;
     }
@@ -369,7 +377,7 @@ Row1 aux_logic(const Stl &phi, const std::vector<Row1> &r, const std::vector<dou
     if (k == StlKind::and_ || k == StlKind::or_) {
         const Row1 r2 = aux_logic(phi.rhs(), r, time, depth);
         for (std::size_t i = 0; i < m; ++i) {
-            r1[i] = k == StlKind::and_ ? std::min(r1[i], r2[i]) : std::max(r1[i], r2[i]);
+            r1[i] = k == StlKind::and_ ? aux_min(r1[i], r2[i]) : aux_max(r1[i], r2[i]);
         }
         return r1;
     }
@@ -408,7 +416,7 @@ Row1 aux_logic(const Stl &phi, const std::vector<Row1> &r, const std::vector<dou
         if (k == StlKind::finally || k == StlKind::globally) {
             double v = k == StlKind::finally ? -kInf : kInf;
             for (const std::size_t i : index) {
-                v = k == StlKind::finally ? std::max(v, r1[i]) : std::min(v, r1[i]);
+                v = k == StlKind::finally ? aux_max(v, r1[i]) : aux_min(v, r1[i]);
             }
             res[cnt] = v;
         } else {
@@ -416,9 +424,9 @@ Row1 aux_logic(const Stl &phi, const std::vector<Row1> &r, const std::vector<dou
             for (const std::size_t i : index) {
                 double low = r2[i];
                 for (std::size_t j = cnt; j <= i; ++j) {
-                    low = std::min(low, r1[j]);
+                    low = aux_min(low, r1[j]);
                 }
-                res[cnt] = std::max(res[cnt], low);
+                res[cnt] = aux_max(res[cnt], low);
             }
         }
         for (std::size_t &i : index) {
@@ -466,7 +474,7 @@ double Stl::robustness(const Tensor &x, const std::vector<double> &t) const {
         for (std::size_t i = 0; i < tr.m; ++i) {
             double val = kInf;
             for (const Region &R : sets[j]) {
-                val = std::min(val, aux_point(R, tr.names, tr.row(i)));
+                val = aux_min(val, aux_point(R, tr.names, tr.row(i)));
             }
             r[j][i] = val;
         }
