@@ -1735,6 +1735,19 @@
     "ControlNet.enclose_tracks"
    ]
   },
+  "neurNetContrSys.reachPoly": {
+   "status": "proven",
+   "reason": "the handler runs `NeurNetContrSys.reachPolyTreesFloat` on the plant's trees and the network's layers; `NeurNetContrSys.reachPolyTreesFloat_outer` covers the sets over and at the end of every step, with no hypothesis on the trees",
+   "limits": "polynomial zonotope sets; networks of linear, relu, leaky relu (slope at most 1), sigmoid and tanh layers, poly_method singh or regression with the exact error; the sampling time is the sum of the step sizes of a period; dynamics of +, -, *, /, integer powers, sqrt, exp, log, sin, cos, tan and atan (no other real powers, inverse sine and cosine or hyperbolic functions)",
+   "lean": [
+    "NeurNetContrSys.reachPolyTreesFloat",
+    "ControlNet.enclosePoly"
+   ],
+   "theorems": [
+    "NeurNetContrSys.reachPolyTreesFloat_outer",
+    "ControlNet.enclosePoly_tracks"
+   ]
+  },
   "nonlinearSys.linReachPolyAdaptivePass": {
    "status": "proven",
    "reason": "the theorem has no hypothesis on the dynamics' trees: the run checks on every box the proof reads that each operation is defined and smooth there, and refuses otherwise",

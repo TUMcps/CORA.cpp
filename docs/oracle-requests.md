@@ -496,9 +496,10 @@ other rows certify: each reach's verdict (`priv_trace_verify` records them), eac
 point's check and the network's sensitivity per box. `test_lean_nncs_verify` compares the verdict,
 the counts and every piece's box bit for bit. The VCAS loop of the benchmark program (the discrete
 plant step, the advisory and the acceleration rule, composed of `NeuralNetwork::evaluate` and
-`PolyZonotope` affine maps) has no CORALean counterpart beyond `NeurNetContrSysDT` (whose `reach`
-is the sampled loop at a discrete-time plant, with the advisory choice an argument); it is oracle
-debt with the network ops of the first table.
+`PolyZonotope` affine maps) is CORALean's `SwitchedNetLoop.reachPolyFloat`, bit for bit
+(`neurNetContrSys.reachSwitched`, `test_lean_nncs_vcas`). The closed loop on polynomial
+zonotopes is `neurNetContrSys.reachPoly` (`test_lean_nncs_reach_poly`,
+`test_lean_nncs_reach_poly_airplane`).
 
 ### AINNCS hard instances (PR "ainncs/hard")
 

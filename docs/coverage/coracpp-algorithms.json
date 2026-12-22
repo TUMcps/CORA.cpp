@@ -129,7 +129,7 @@
    "description": "Reachable set of a location taken apart and put together, tested against a polytope guard, bases of a guard hyperplane"
   },
   "coracpp/neurNetContrSys/reach_poly": {
-   "description": "The closed loop of a neural network controlled system from a polynomial zonotope; the polyZonotope loop is not proven",
+   "description": "The closed loop of a neural network controlled system from a polynomial zonotope, as CORALean runs it: networks of linear, relu, sigmoid and tanh layers at poly_method singh or regression with the exact error, the other NnOptions at their defaults, any linear step but cora, error_bound taken as loop, the sampling time the sum of the step sizes of a period",
    "cora": [
     "contDynamics/@neurNetContrSys/reach.m"
    ]

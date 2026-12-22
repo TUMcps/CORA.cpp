@@ -2086,7 +2086,7 @@
   "coracpp/location/box_cut": "oracle",
   "coracpp/location/defect": "oracle",
   "coracpp/location/guard_sets": "property",
-  "coracpp/neurNetContrSys/reach_poly": "property",
+  "coracpp/neurNetContrSys/reach_poly": "oracle",
   "coracpp/neuralNetwork/crown_bab": "oracle",
   "coracpp/neuralNetwork/crown_bounds": "oracle",
   "coracpp/neuralNetwork/crown_product_planes": "property",

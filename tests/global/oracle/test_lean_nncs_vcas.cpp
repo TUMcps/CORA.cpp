@@ -11,8 +11,6 @@
 // Last update:   ---
 // Reviewed:      ---
 
-// ORACLE: contDynamics/neurNetContrSys/example_neuralNet_reach_07_VCAS.m
-
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/global/oracle/neur_net_contr_sys.h"
@@ -113,7 +111,7 @@ void aux_compare(const std::vector<NeuralNetwork> &nets, bool middle, double hdo
 // ===========================================  MAIN  =========================================== //
 
 int main() {
-    if (!oracle::available()) {
+    if (!test::oracle::available()) {
         return 0;
     }
     oracle::run("neurNetContrSys.reachSwitched", [&](oracle::Random &) {
