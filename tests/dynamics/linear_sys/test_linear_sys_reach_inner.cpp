@@ -5,7 +5,7 @@
 
 // Authors:       Claude Sonnet 5.5
 // Written:       17-December-2026
-// Last update:   ---
+// Last update:   22-December-2026
 // Reviewed:      ---
 
 // CORA authors: Niklas Kochdumper
@@ -134,6 +134,10 @@ void outputs_and_checks(const std::string &b) {
               [&] { sys.reach({.initial_set = X0, .t_final = 0.1}, alg::Inner{.time_step = 0.5}); },
               Error::wrong_value),
           b + ": a horizon below a step");
+    check(test::raises(
+              [&] { sys.reach({.initial_set = X0, .t_final = 1.2}, alg::Inner{.time_step = 0.5}); },
+              Error::wrong_value),
+          b + ": a horizon that is no multiple of the step");
     check(test::raises(
               [&] {
                   sys.reach({.initial_set = X0, .t_final = 1.0},

@@ -255,6 +255,18 @@ void tuning_formulas_hold(const std::string &b) {
           b + ": the step size is a power of the factor times deltat");
 }
 
+/// x' = x^2 from 1 is infinite at t = 1: the step sizes converge to 0 there, and a horizon of 2 is
+/// refused, as sets that end before it would verify nothing.
+void a_horizon_that_is_not_reached_is_an_error() {
+    const NonlinearSys sys(
+        [](const std::vector<Expr> &x) { return std::vector<Expr>{x[0] * x[0], -x[1]}; }, 2);
+    const Zonotope X0(Tensor({1.0, 0.0}), Tensor({{0.01, 0.0}}));
+    check(test::raises(
+              [&] { sys.reach({.initial_set = X0, .t_final = 2.0}, alg::LinearizationAdaptive{}); },
+              Error::reach_set_explosion),
+          "no set up to t_final");
+}
+
 /// The adaptive algorithm has no fixed steps; wrong arguments are described.
 void wrong_arguments_are_described(const std::string &b) {
     const NonlinearSys sys = van_der_pol();
@@ -301,6 +313,8 @@ int main() {
         tuning_formulas_hold(b);
         wrong_arguments_are_described(b);
     });
+    // hundreds of steps of the horizon check alone: one backend is enough
+    a_horizon_that_is_not_reached_is_an_error();
     return test::finish("nonlinear_sys reach adaptive");
 }
 

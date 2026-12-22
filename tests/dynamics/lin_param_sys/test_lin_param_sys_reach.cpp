@@ -9,7 +9,7 @@
 
 // Authors:       Claude Opus 5.5
 // Written:       09-November-2026
-// Last update:   18-November-2026
+// Last update:   22-December-2026
 // Reviewed:      ---
 
 // CORA authors: Matthias Althoff, Niklas Kochdumper, Mark Wetzlinger
@@ -113,6 +113,18 @@ void encloses(const std::string &name, const LinParamSys &sys, const Zonotope &U
     }
 }
 
+/// Steps that do not divide the horizon cover it: x' = 1 from 0 with steps of 0.3 up to 1.
+void steps_cover_the_horizon() {
+    const LinParamSys sys(Zonotope::matrix(Tensor({{0.0}}), Tensor({{0.0}}).expand_dims(0)),
+                          Tensor({{1.0}}));
+    alg::LinParamStandard a;
+    a.time_step = 0.3;
+    const Zonotope R0(vec({0.0}), Tensor::zeros({0, 1})), U(vec({1.0}), Tensor::zeros({0, 1}));
+    const ReachSet<> R = sys.reach({R0, U, 1.0}, a);
+    check(R.time_interval.size() == 4 && R.time_interval.back().contains(vec({1.0}), "exact", kTol),
+          "reach: the last step holds the state at t_final");
+}
+
 /// Wrong problems and options are refused; with the checks off reach is the same.
 void checks_and_their_switch() {
     const LinParamSys sys(aux_set(1), Tensor({{0.0}, {1.0}}));
@@ -157,6 +169,7 @@ int main() {
     encloses("two generators", LinParamSys(aux_set(2), B, c), U);
     encloses("varying", LinParamSys(aux_set(2), B, c, ParamType::varying), U);
     encloses("input away from 0", LinParamSys(aux_set(1), B, c), away);
+    steps_cover_the_horizon();
     checks_and_their_switch();
     return test::finish("lin_param_sys reach");
 }

@@ -339,6 +339,12 @@ void checks_and_their_errors(const std::string &b) {
     check(test::raises([&] { run(problem(false, false), alg::BackwardAe{.time_step = 2.0}); },
                        Error::wrong_value),
           b + ": a horizon below a step");
+    // the inputs over fewer steps than the state goes back in time
+    BackwardProblem between = problem(true, true);
+    between.t_final = 2.5 * kDt;
+    check(
+        test::raises([&] { run(between, alg::BackwardAe{.time_step = kDt}); }, Error::wrong_value),
+        b + ": a horizon that is no multiple of the step");
     check(test::raises(
               [&] {
                   run(problem(false, false), alg::BackwardAe{.time_step = kDt,

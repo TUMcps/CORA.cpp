@@ -16,6 +16,7 @@
 //
 // Options:
 //           time_step - one step size, or one per location, required; each positive and finite;
+//             the last step of a stay is shorter where it does not divide the time left;
 //             required
 //           flow - the algorithm of the flows: none (the default of each class), one for all
 //             locations, or one per location; default: []
@@ -32,7 +33,7 @@
 
 // Authors:       Claude Opus 5.5, Claude Sonnet 5.5
 // Written:       02-November-2026
-// Last update:   11-December-2026
+// Last update:   22-December-2026
 // Reviewed:      ---
 
 // CORA authors: Matthias Althoff, Niklas Kochdumper, Mark Wetzlinger

@@ -114,7 +114,7 @@ std::optional<Zonotope> aux_state_input(const LinearSys &sys, const BackwardProb
 
 // Sums over the steps -----------------------------------------------------------------------------
 
-/// The number of steps of 0:dt:t_final.
+/// The number of steps of dt in t_final, which is a multiple of dt (aux_check_horizon).
 int64_t aux_steps(const BackwardProblem &problem, double time_step) {
     return static_cast<int64_t>(std::floor(problem.t_final / time_step + numerics::kStepCount));
 }
@@ -184,11 +184,18 @@ void aux_check_sets(const LinearSys &sys, const BackwardProblem &problem) {
     }
 }
 
-/// Raises if the horizon is below a step or the system is a batch.
+/// Raises if the horizon is no multiple of the step or the system is a batch.
 void aux_check_horizon(const LinearSys &sys, const BackwardProblem &problem, double time_step) {
     if (!(problem.t_final >= time_step && problem.t_final < 1e300)) {
         CORA_FAIL(Error::wrong_value, "t_final must be finite and at least one time_step, got " +
                                           std::to_string(problem.t_final));
+    }
+    // the state goes back over t_final, the inputs over the steps: both must be the same time
+    const double steps = std::round(problem.t_final / time_step);
+    if (!(std::abs(problem.t_final / time_step - steps) <= numerics::kStepCount)) {
+        CORA_FAIL(Error::wrong_value, "t_final must be a multiple of time_step, got " +
+                                          std::to_string(problem.t_final) + " and " +
+                                          std::to_string(time_step));
     }
     if (!(sys.A().ndim() == 2)) {
         CORA_FAIL(Error::not_supported, std::string("a single system, not a batch of matrices A"));

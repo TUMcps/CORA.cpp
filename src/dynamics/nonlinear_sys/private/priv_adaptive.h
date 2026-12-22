@@ -36,6 +36,7 @@
 #include "cora/dynamics/dynamics/cont_dynamics.h"
 #include "cora/dynamics/nonlinear_sys/algorithms/linearization_adaptive.h"
 #include "cora/dynamics/nonlinear_sys/nonlinear_sys.h"
+#include "cora/global/error.h"
 #include "cora/global/expr.h"
 #include "cora/global/tensor/tensor.h"
 #include "cora/global/tensor/tolerance.h"
@@ -47,6 +48,7 @@
 #include <cstdint>
 #include <functional>
 #include <optional>
+#include <string>
 #include <vector>
 
 namespace cora::dynamics {
@@ -93,6 +95,17 @@ inline bool priv_adaptive_continues(const Vec &steps, const ExactTime &t, double
     }
     return ExactTime(numerics::kHorizonEnd) < left &&
            (steps.empty() || !(last.times(1000000000U) < left));
+}
+
+/// Raises if the main loop stopped with time left: the sets end before t_final, where they grow
+/// without bound, and a verdict on them would not cover the horizon (CORA only prints a message).
+inline void priv_check_horizon_reached(const ExactTime &t, double t_final) {
+    if (ExactTime(numerics::kHorizonEnd) < ExactTime(t_final) - t) {
+        CORA_FAIL(Error::reach_set_explosion,
+                  "the step sizes of the adaptive algorithm converge to 0 at the time " +
+                      std::to_string(t.nearest()) +
+                      ", before t_final = " + std::to_string(t_final));
+    }
 }
 
 /// One linearization at a fixed step size: the sets with the error and what the tuning reads of it.

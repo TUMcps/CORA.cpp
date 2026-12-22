@@ -1,17 +1,18 @@
 // reach - the reachable states of a discrete-time nonlinear system
 //
 // The sets enclose the states x(k) of x(k+1) = f(x(k), u(k)), x(0) in X0, u(k) in U, at the times k
-// dt, for k = 0 to the number of steps that fit into t_final. Each step is post: f is linearized at
+// dt, for k = 0 to t_final / dt, a whole number. Each step is post: f is linearized at
 // the center of the set (and of U) and the Lagrange remainder of tensor_order over the set is added
 // as the linearization error; the sets are reduced to zonotope_order. The result holds the states
 // in time_point (the first is X0) and the error added in each step in error (the first is 0); it
 // has no time_interval and no outputs (output_set computes them). The states keep the class of the
 // initial set: a polynomial zonotope stays one through every step (the error is a zonotope).
 //
-// Raises Error::wrong_value if the problem has no initial_set, t_final is not positive and finite,
-// or an option is out of range; Error::not_supported if a set is no single set of dimension n,
-// the system has no inputs but a set of them is given, or the problem sets a field the system does
-// not use; Error::dimension_mismatch if the set of the inputs has another dimension than m.
+// Raises Error::wrong_value if the problem has no initial_set, t_final is not positive, finite and
+// a multiple of dt, or an option is out of range; Error::not_supported if a set is no single set of
+// dimension n, the system has no inputs but a set of them is given, or the problem sets a field the
+// system does not use; Error::dimension_mismatch if the set of the inputs has another dimension
+// than m.
 //
 // Syntax:
 //           R = sys.reach(problem, alg);
