@@ -226,8 +226,20 @@ void proof_fields() {
               status_in("Zonotope.contains", "approx") == "proven" &&
               status_in("Zonotope.contains", "approx:st") == "proven",
           "contains of the zonotope by method");
-    // the tests of an interval ask zonotope.contains too: no decision about its own methods
-    check(status_in("Interval.contains", "exact") == "proven" &&
+    // proven for sets only: the limit is on the methods, on the operation and in the text
+    int limited = 0;
+    const Json contains = help_json("Zonotope.contains")["proof"];
+    for (const Json &v : contains["variants"].items) {
+        const bool proven = v["status"].text == "proven";
+        limited += proven ? 1 : 0;
+        check(proven ? v["limits"].items.size() == 1 &&
+                           v["limits"][0].text.find("not for points") != std::string::npos
+                     : v["limits"].items.empty(),
+              "the limit of the method " + v["name"].text + ": " + v.dump());
+    }
+    check(limited == 2 && contains["limits"].items.size() == 1, "limits: " + contains.dump());
+    // the tests of an interval ask zonotope.contains too: neither its decisions nor a proof
+    check(status_in("Interval.contains", "exact") == "unproven" &&
               status_in("Interval.contains", "approx") == "none",
           "the methods of another class keep their status");
     // conditional: the condition is the reason

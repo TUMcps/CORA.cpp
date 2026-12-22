@@ -6,7 +6,7 @@
 // zonotope.reduceUnderApprox, which takes H and answers with the candidate exactly if
 // containsZonotope accepts it. What CORALean proves, contains "approx" and "approx:st" find too.
 
-// Authors:       ---
+// Authors:       Claude Opus 5.6
 // Written:       22-December-2026
 // Last update:   ---
 // Reviewed:      ---
