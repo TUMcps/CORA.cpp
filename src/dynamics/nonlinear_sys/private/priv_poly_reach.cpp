@@ -32,7 +32,7 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       11-November-2026
-// Last update:   18-November-2026
+// Last update:   22-December-2026
 // Reviewed:      ---
 
 // CORA authors: Matthias Althoff, Niklas Kochdumper, Mark Wetzlinger
@@ -63,12 +63,12 @@ namespace cora::dynamics {
 namespace {
 
 /// The solution at the end of the step of a constant polynomial zonotope input U: A^-1 (e^{A dt} -
-/// I) U if A is invertible, else the series of A and the remainder E of the exponential, which add
-/// on factors of their own.
+/// I) U where that is accurate (closed_integral), else the series of A and the remainder E of the
+/// exponential, which add on factors of their own.
 PolyZonotope aux_constant_input(const LinearSys &sys, TaylorLinSys &taylor, const PolyZonotope &U,
                                 double dt, int eta) {
-    if (const std::optional<Tensor> Ainv = taylor.Ainv()) {
-        return U.linear_map(Ainv->matmul(taylor.e_adt(dt) - sys.A().eye_like()));
+    if (const std::optional<Tensor> M = taylor.closed_integral(dt)) {
+        return U.linear_map(*M);
     }
     const Tensor Asum = priv_series(sys, taylor, dt, eta);
     return U.linear_map(Asum).plus(U.linear_map(priv_remainder(sys, dt, eta)));

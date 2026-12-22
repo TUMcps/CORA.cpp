@@ -24,7 +24,7 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       12-November-2026
-// Last update:   08-December-2026
+// Last update:   22-December-2026
 // Reviewed:      ---
 
 // CORA authors: Mark Wetzlinger
@@ -91,8 +91,9 @@ class PolynomializationAdaptiveSteps {
 
     /// The next step with the step size that the tuning chose, none at the end of the horizon.
     std::optional<Step<PolyZonotope>> next() {
-        // 1. the analysis ends at the horizon, or where the step sizes have not converged
+        // 1. the analysis ends at the horizon; it fails where the step sizes converge to 0 before
         if (!priv_adaptive_continues(st_.steps, st_.t, t_final_)) {
+            priv_check_horizon_reached(st_.t, t_final_);
             return std::nullopt;
         }
         // 2. a set whose independent part is too large is restructured

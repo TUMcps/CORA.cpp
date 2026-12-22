@@ -222,17 +222,23 @@ void aux_adaptive(const std::string &name, const NonlinearSys &sys, const Zonoto
     }
 }
 
-/// lin-adaptive halves its steps at the pole of -1 / x and ends before the horizon, as the oracle.
+/// lin-adaptive halves its steps at the pole of -1 / x: reach fails, at the time where the oracle's
+/// run ends before the horizon.
 void aux_into_pole() {
     const Zonotope R = interval1(0x1p-4, 0x1p-5);
-    const ReachSet<> mine =
-        reciprocal().reach({.initial_set = R, .input_set = std::nullopt, .t_final = 0.25},
-                           alg::LinearizationAdaptive{});
     const lean::AdaptiveRun theirs =
         lean::NonlinearSys(reciprocal())
             .reach_adaptive(lean::Zonotope(R), std::nullopt, 0.25, alg::LinearizationAdaptive{});
-    test::check(mine.time_interval.size() == theirs.steps.size() && mine.time.back() < 0.25,
-                "a run into the pole ends at the oracle's step");
+    std::string message;
+    try {
+        reciprocal().reach({.initial_set = R, .input_set = std::nullopt, .t_final = 0.25},
+                           alg::LinearizationAdaptive{});
+    } catch (const Error &e) {
+        message = e.id() == Error::reach_set_explosion ? e.what() : "";
+    }
+    test::check(theirs.t < 0.25 &&
+                    message.find("at the time " + std::to_string(theirs.t)) != std::string::npos,
+                "a run into the pole fails at the oracle's step");
 }
 
 } // namespace

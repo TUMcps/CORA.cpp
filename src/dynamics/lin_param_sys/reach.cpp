@@ -2,7 +2,7 @@
 //
 // The center of the input set becomes the constant input u_trans and the set loses it; without an
 // input set both are the origin. init_reach computes the first step and post every further one; the
-// steps cover [0, t_final] in floor(t_final / time_step) steps (up to the step-count tolerance).
+// steps cover [0, t_final] in ceil(t_final / time_step) steps (up to the step-count tolerance).
 // Sets that explode are not detected. Raises Error::wrong_value if there is no initial set, t_final
 // is not finite or below one time_step, or an option is invalid; Error::dimension_mismatch if the
 // input set does not fit the m columns of B; Error::not_supported if the problem sets a field that

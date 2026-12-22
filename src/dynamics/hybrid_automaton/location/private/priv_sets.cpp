@@ -12,7 +12,7 @@
 
 // Authors:       Claude Opus 5.5
 // Written:       09-November-2026
-// Last update:   18-November-2026
+// Last update:   22-December-2026
 // Reviewed:      ---
 
 // CORA.cpp only: the guard and invariant tests that the sets of CORA carry themselves
@@ -179,6 +179,13 @@ Tensor priv_basis_of(const Tensor &a) {
     const std::vector<double> B = aux_columns(Q);
     // 3. the basis as a tensor like a
     return Tensor::like(a, B, {int64_t(Q.size()), int64_t(Q.size())});
+}
+
+/// Whether the guard is a hyperplane, maybe with inequalities, given by an equality.
+bool priv_is_hyperplane(const Polytope &guard) {
+    // 1. without an equality there is no normal to read, whatever the rows are up to a tolerance
+    return guard.Ae().ndim() == 2 && guard.Ae().shape()[0] > 0 &&
+           guard.representsa("conHyperplane", numerics::kGuardHyperplane);
 }
 
 /// The unit normal and offset of a hyperplane guard (its first equality).

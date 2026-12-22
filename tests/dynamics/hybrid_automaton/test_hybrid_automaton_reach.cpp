@@ -11,7 +11,7 @@
 
 // Authors:       Claude Opus 5.5
 // Written:       09-November-2026
-// Last update:   12-December-2026
+// Last update:   22-December-2026
 // Reviewed:      ---
 
 // CORA authors: Matthias Althoff, Mark Wetzlinger, Niklas Kochdumper, Stefan Liu
@@ -484,8 +484,15 @@ void flows_of_every_class() {
     alg::HybridStandard early = none;
     early.flow = {FrozenFlow{.frozen = Frozen::early}};
     const HybridReachSet R = aux_ball().reach(aux_drop(), early);
-    check(R.branches.size() == 1 && R.branches.front().time_interval.size() == 3,
-          "flows: the steps of a flow end the branch when they end");
+    check(R.branches.size() == 1 && R.branches.front().time_interval.size() == 3 &&
+              !R.branches.front().completed && R.verified,
+          "flows: the steps of a flow end the branch when they end, which is not completed");
+    // a specification that held so far is not verified for the horizon
+    const Specification high =
+        Specification::unsafe_set(test::halfspace(column({-1.0, 0.0}), -5.0));
+    check(!aux_ball().reach(aux_drop(), early, {{high, {}}}).verified &&
+              aux_ball().reach(aux_drop(), aux_alg(alg::ZonoGirard{}), {{high, {}}}).verified,
+          "flows: a flow that ends before the horizon verifies nothing");
 }
 
 /// What a location refuses of a flow: no steps for the class of the system, steps without sets

@@ -1,12 +1,12 @@
 // discrete_linearization - the algorithm "linearization" of NonlinearSysDT::reach
 //
 // The sets enclose the states x(k) of x(k+1) = f(x(k), u(k)), x(0) in X0, u(k) in U, at the times k
-// dt, for k = 0 to the number of steps that fit into t_final. Each step is post: f is linearized at
-// the center of the set (and of U) and the Lagrange remainder of tensor_order over the set is added
-// as the linearization error; the sets are reduced to zonotope_order. The result holds the states
-// in time_point (the first is X0) and the error added in each step in error (the first is 0); it
-// has no time_interval: the algorithm computes its result with run. The states keep the class of
-// X0, a zonotope or a polynomial zonotope; the errors are zonotopes.
+// dt, for k = 0 to t_final / dt, a whole number (Error::wrong_value else). Each step is post: f is
+// linearized at the center of the set (and of U) and the Lagrange remainder of tensor_order over
+// the set is added as the linearization error; the sets are reduced to zonotope_order. The result
+// holds the states in time_point (the first is X0) and the error added in each step in error (the
+// first is 0); it has no time_interval: the algorithm computes its result with run. The states keep
+// the class of X0, a zonotope or a polynomial zonotope; the errors are zonotopes.
 //
 // Syntax:
 //           ReachSet<> R = alg.run(sys, problem);
@@ -25,7 +25,7 @@
 
 // Authors:       Claude Opus 5.5, Claude Sonnet 5.5
 // Written:       30-November-2026
-// Last update:   14-December-2026
+// Last update:   22-December-2026
 // Reviewed:      ---
 
 // CORA authors: Mark Wetzlinger
@@ -37,13 +37,11 @@
 #include "cora/dynamics/dynamics/cont_dynamics.h"
 #include "cora/dynamics/nonlinear_arx/nonlinear_arx.h"
 #include "cora/dynamics/nonlinear_sys_dt/nonlinear_sys_dt.h"
-#include "cora/global/tensor/tolerance.h"
 #include "cora/sets/poly_zonotope/poly_zonotope.h"
 #include "cora/sets/zonotope/zonotope.h"
 #include "dynamics/linear_sys_dt/private/priv.h"
 #include "dynamics/nonlinear_sys_dt/private/priv.h"
 
-#include <cmath>
 #include <cstdint>
 #include <optional>
 #include <utility>
@@ -75,9 +73,8 @@ ReachSet<S> aux_initial_sets(const S &X0, double time_step, int64_t n) {
 template <class S>
 ReachSet<S> aux_run(const NonlinearSysDT &sys, const ReachProblem<S> &problem,
                     const DiscreteLinearization &alg) {
-    // 1. the number of steps: the times 0, dt, ..., as MATLAB's colon
-    const int steps =
-        static_cast<int>(std::floor(problem.t_final / sys.time_step() + numerics::kStepCount));
+    // 1. the number of steps: t_final is a multiple of the sampling time
+    const int64_t steps = priv_steps(sys.time_step(), problem.t_final);
     // 2. the input set
     const std::optional<Zonotope> U =
         priv_input_set(sys, problem.initial_set->center(), problem.input_set);
@@ -86,7 +83,7 @@ ReachSet<S> aux_run(const NonlinearSysDT &sys, const ReachProblem<S> &problem,
     // 4. the current set
     S X = *problem.initial_set;
     // 5. one linearized step after the other
-    for (int k = 0; k < steps; ++k) {
+    for (int64_t k = 0; k < steps; ++k) {
         auto [next, error] = priv_lin_reach(sys, X, U, alg);
         X = std::move(next);
         R.time_point.push_back(X);

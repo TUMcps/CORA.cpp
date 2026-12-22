@@ -1,15 +1,16 @@
 // priv_location_reach - the reachable sets of one location and its jumps
 //
-// The flow runs step by step with the algorithm of the location (alg.flow; by default "standard"
-// for a linear flow, "lin" for a nonlinear one) until a time-interval set leaves the invariant or
-// t_final is reached. A linear flow x' = A x + B u + c runs as the canonical system x' = A x + u
-// with the input set B U + c; a LinParamSys flow runs its initial and next step with the center of
-// its input set as the constant input, a NonlinearSys flow its init_reach and post with the input
-// set U; a flow of one's own takes the steps of its start. Every time-interval set is checked
-// against the specifications; a violation ends the analysis. The guards that the sets meet are
-// intersected and each intersection is mapped by its reset. A start time [t0, t1] computes from t0
-// and widens the times of the sets by t1 - t0. A set with NaN or an infinite entry is
-// Error::reach_set_explosion.
+// The flow runs step by step with the algorithm of the location (alg.flow) until a time-interval
+// set leaves the invariant or t_final is reached: the steps of dt that fit, then a shorter one from
+// the last time-point set, so that the sets cover the horizon. A linear flow x' = A x + B u + c
+// runs as x' = A x + u with the input set B U + c, a LinParamSys flow with the center of its input
+// set as the constant input. Every time-interval set is checked against the specifications whose
+// time window meets the times of the set (for a window of one instant at a step, the time-point set
+// there); a violation ends the analysis, and so does a flow of one's own that ends before t_final
+// where there is something to check (the branch is not completed). A start set at t_final, or in an
+// empty invariant, is checked itself. The guards that the sets meet are intersected and each
+// intersection is mapped by its reset. A start time [t0, t1] computes from t0 and widens the times
+// of the sets by t1 - t0. A set with NaN or an infinite entry is Error::reach_set_explosion.
 //
 // Syntax:
 //           out = priv_location_reach(loc, index, R0, t_start, t_final, U, dt, alg, specs, final);
@@ -29,7 +30,7 @@
 // Outputs:
 //           out - the reachable sets R, the jumps, and whether the specifications held (ok)
 //
-// See also: priv_pot_int, priv_guard_intersect, HybridAutomaton::reach
+// See also: priv_pot_int, priv_pin_crossing, priv_guard_intersect, HybridAutomaton::reach
 
 // Authors:       Claude Opus 5.5
 // Written:       09-November-2026
@@ -374,10 +375,41 @@ class BundleSteps {
 
 // The sets of the location ------------------------------------------------------------------------
 
-/// Whether every specification holds for the set.
-bool aux_specs_hold(const std::vector<Specification> &specs, const Set &S) {
+/// The set at the end of step k of the branch, or at its start (k = 0), if the window of the
+/// specification is the one instant of that set; else the set over the step k.
+const Set &aux_checked_set(const ReachSet<Set> &R, std::size_t k, const Specification &spec,
+                           double widen) {
+    const std::optional<TimeSpan> &window = spec.time();
+    // an uncertain start time makes the time of a time-point set uncertain too
+    if (!window || window->first < window->second || widen > 0) {
+        return R.time_interval[k];
+    }
+    for (const std::size_t j : {k, k + 1}) {
+        if (within_tol(window->first, R.time_point_times[j][0])) {
+            return R.time_point[j];
+        }
+    }
+    return R.time_interval[k];
+}
+
+/// Whether every specification holds over the last step of the branch, the times of the sets
+/// widened by `widen`; outside its time window a specification holds.
+bool aux_specs_hold(const std::vector<Specification> &specs, const ReachSet<Set> &R, double widen) {
+    const std::size_t k = R.time_interval.size() - 1;
+    const TimeRange &t = R.time_interval_times[k];
     for (const Specification &spec : specs) {
-        if (!spec.check(S)) {
+        if (!spec.check(aux_checked_set(R, k, spec, widen), TimeSpan{t[0], t[1] + widen})) {
+            return false;
+        }
+    }
+    return true;
+}
+
+/// Whether every specification holds for the start set, which stays at its times alone.
+bool aux_specs_hold_at_start(const std::vector<Specification> &specs, const Set &R0,
+                             const TimeRange &t_start) {
+    for (const Specification &spec : specs) {
+        if (!spec.check(R0, TimeSpan{t_start[0], t_start[1]})) {
             return false;
         }
     }
@@ -387,44 +419,68 @@ bool aux_specs_hold(const std::vector<Specification> &specs, const Set &S) {
 
 // The continuous part -----------------------------------------------------------------------------
 
-/// The continuous part: the sets from t0 until they leave the invariant or reach t_final; false
-/// in the second member if a specification is violated (the sets end with the violating one).
+/// The sizes of the steps of a stay: `whole` steps of dt, then a shorter one of `rest` (0: none).
+struct StayGrid {
+    int whole;
+    double rest;
+};
+
+/// The steps that cover [t0, t_final]; a rest of rounding size is none.
+StayGrid aux_grid(double t0, double t_final, double dt) {
+    const int whole = static_cast<int>(std::floor((t_final - t0) / dt + numerics::kStepCount));
+    const double rest = t_final - (t0 + static_cast<double>(whole) * dt);
+    return {whole, rest > numerics::kStepCount * dt ? rest : 0.0};
+}
+
+/// The continuous part: the sets from the start times until they leave the invariant or reach
+/// t_final; false in the second member if a specification is violated (the sets end with the
+/// violating one).
 std::pair<ReachSet<Set>, bool> aux_flow(const Location &loc, int64_t index, const Set &R0,
-                                        double t0, double t_final, const std::optional<Zonotope> &U,
-                                        const Zonotope &U_state, double dt,
-                                        const alg::HybridStandard &alg,
+                                        const TimeRange &t_start, double t_final,
+                                        const std::optional<Zonotope> &U, const Zonotope &U_state,
+                                        double dt, const alg::HybridStandard &alg,
                                         const std::vector<Specification> &specs) {
     // a set with NaN would leave the invariant and miss every guard, and end the flow unnoticed
     priv_check_finite(*R0);
+    const double t0 = t_start[0], widen = t_start[1] - t_start[0];
     ReachSet<Set> R;
     R.location = index;
     R.time_point.push_back(R0);
     R.time_point_times.push_back({t0, t0});
     // t_start = t_final or an empty invariant leave the start set alone
-    if (within_tol(t0, t_final, numerics::kTimeRound) || priv_region_empty(loc.invariant())) {
-        return {R, true};
+    const StayGrid grid = aux_grid(t0, t_final, dt);
+    if (grid.whole + (grid.rest > 0 ? 1 : 0) <= 0 || priv_region_empty(loc.invariant())) {
+        return {R, aux_specs_hold_at_start(specs, R0, t_start)};
     }
-    const int steps = static_cast<int>(std::floor((t_final - t0) / dt + numerics::kStepCount));
-    BundleSteps step(loc, R0, U, U_state, dt, aux_flow_of(loc, index, alg), t_final - t0);
+    const alg::FlowAlgorithm flow = aux_flow_of(loc, index, alg);
+    std::optional<BundleSteps> step;
     // without the time-point swap the invariant test is the row test
     const auto *inv = std::get_if<Polytope>(&loc.invariant());
     const bool rows = inv != nullptr && !alg.time_point_swap;
-    for (const std::size_t k : progress(steps, "steps")) {
-        // one step: the enclosure of [t_k, t_k+1], then the set at t_k+1; a flow may end earlier
-        std::optional<Set> next = step.next();
+    for (const std::size_t k : progress(grid.whole + (grid.rest > 0 ? 1 : 0), "steps")) {
+        // the steps of dt from the start set, the shorter last one from the last time point
+        const bool shorter = k == std::size_t(grid.whole);
+        if (shorter) {
+            step.emplace(loc, R.time_point.back(), U, U_state, grid.rest, flow, grid.rest);
+        } else if (k == 0) {
+            step.emplace(loc, R0, U, U_state, dt, flow, t_final - t0);
+        }
+        // one step: the enclosure of [t_k, t_k+1], then the set at t_k+1
+        std::optional<Set> next = step->next();
         if (!next) {
-            break;
+            // the flow ended by itself: nothing is known of the rest of the horizon
+            R.completed = false;
+            return {R, specs.empty()};
         }
         const Set ti = std::move(*next);
+        const double t_end = shorter ? t_final : t0 + static_cast<double>(k + 1) * dt;
         R.time_interval.push_back(ti);
-        R.time_interval_times.push_back(
-            {t0 + static_cast<double>(k) * dt, t0 + static_cast<double>(k + 1) * dt});
-        R.time_point.push_back(step.time_point());
-        R.time_point_times.push_back(
-            {t0 + static_cast<double>(k + 1) * dt, t0 + static_cast<double>(k + 1) * dt});
+        R.time_interval_times.push_back({t0 + static_cast<double>(k) * dt, t_end});
+        R.time_point.push_back(step->time_point());
+        R.time_point_times.push_back({t_end, t_end});
         priv_check_finite(*ti);
         priv_check_finite(*R.time_point.back());
-        if (!aux_specs_hold(specs, ti)) {
+        if (!aux_specs_hold(specs, R, widen)) {
             return {R, false};
         }
         // the set has left the invariant (a row of it lies strictly beyond the set)
@@ -484,7 +540,7 @@ Zonotope aux_zero_input(const Location &loc) {
 }
 
 /// The jumps of the location: the intersection of each crossing of a guard with the sets, mapped by
-/// the reset of its transition; the times of a crossing of time-interval sets widened by `widen`.
+/// the reset of its transition; the times of a crossing widened by `widen`.
 std::vector<GuardJump> aux_jumps(const Location &loc, int64_t index, const GuardHits &hits,
                                  const ReachSet<Set> &R, const Zonotope &U_state,
                                  const std::optional<Zonotope> &U, const alg::HybridStandard &alg,
@@ -500,8 +556,7 @@ std::vector<GuardJump> aux_jumps(const Location &loc, int64_t index, const Guard
         const Transition &trans = loc.transitions()[std::size_t(g.transition)];
         const std::vector<TimeRange> &times =
             hits.time_point ? R.time_point_times : R.time_interval_times;
-        const TimeRange time{times[std::size_t(g.first)][0],
-                             times[std::size_t(g.last)][1] + (hits.time_point ? 0 : widen)};
+        const TimeRange time{times[std::size_t(g.first)][0], times[std::size_t(g.last)][1] + widen};
         // the zonotope of a guard intersection is turned back into a polynomial zonotope
         const Set before =
             polynomial && g.set.is<Zonotope>() ? Set(PolyZonotope(g.set.as<Zonotope>())) : g.set;
@@ -518,6 +573,21 @@ void aux_widen_times(ReachSet<Set> &R, double widen) {
     for (TimeRange &t : R.time_interval_times) {
         t[1] += widen;
     }
+}
+
+/// The jumps out of the location through every guard that the sets meet; a hyperplane that every
+/// run crosses at a step is read at the time point there (time_point_swap).
+std::vector<GuardJump> aux_leave(const Location &loc, int64_t index, const ReachSet<Set> &R,
+                                 const std::vector<int64_t> &final_locations,
+                                 const Zonotope &U_state, const std::optional<Zonotope> &U,
+                                 const alg::HybridStandard &alg, double widen) {
+    const GuardHits hits = priv_pot_int(loc, R, final_locations);
+    if (alg.time_point_swap) {
+        if (const auto pinned = priv_pin_crossing(loc, R, hits, U_state)) {
+            return aux_jumps(loc, index, pinned->hits, pinned->R, U_state, U, alg, widen);
+        }
+    }
+    return aux_jumps(loc, index, hits, R, U_state, U, alg, widen);
 }
 
 } // namespace
@@ -554,7 +624,7 @@ LocationResult priv_location_reach(const Location &loc, int64_t index, const Set
     // 1. the input set in the state space
     const Zonotope U_state = priv_state_input(loc, U);
     // 2. the continuous part: the sets until they leave the invariant or reach t_final
-    auto [R, verified] = aux_flow(loc, index, R0, t_start[0], t_final, U, U_state, time_step, alg,
+    auto [R, verified] = aux_flow(loc, index, R0, t_start, t_final, U, U_state, time_step, alg,
                                   aux_active(loc, specs));
     // 3. the sets, no jumps yet, and whether the specifications held
     LocationResult out{std::move(R), {}, verified};
@@ -562,15 +632,13 @@ LocationResult priv_location_reach(const Location &loc, int64_t index, const Set
     if (!verified) {
         return out;
     }
-    // 5. the guards the sets meet
-    const GuardHits hits = priv_pot_int(loc, out.R, final_locations, alg.time_point_swap);
-    // 6. an uncertain start time widens the times of the sets
+    // 5. an uncertain start time widens the times of the sets
     const double widen = t_start[1] - t_start[0];
-    // 7. the jumps: the intersections of the guards, each mapped by its reset
-    out.jumps = aux_jumps(loc, index, hits, out.R, U_state, U, alg, widen);
-    // 8. the times of the sets widened
+    // 6. the jumps through the guards that the sets meet
+    out.jumps = aux_leave(loc, index, out.R, final_locations, U_state, U, alg, widen);
+    // 7. the times of the sets widened
     aux_widen_times(out.R, widen);
-    // 9. the sets and the jumps
+    // 8. the sets and the jumps
     return out;
 }
 

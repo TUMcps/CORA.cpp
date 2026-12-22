@@ -7,7 +7,7 @@
 
 // Authors:       Claude Sonnet 5.5
 // Written:       24-November-2026
-// Last update:   13-December-2026
+// Last update:   22-December-2026
 // Reviewed:      ---
 
 // CORA authors: Matthias Althoff, Niklas Kochdumper
@@ -173,6 +173,13 @@ void wrong_arguments_are_described(const std::string &b) {
     check(test::raises([&] { sys.reach({.t_final = 0.1}, alg::DiscreteLinearization{}); },
                        Error::wrong_value),
           b + ": no initial set");
+    check(test::raises(
+              [&] {
+                  // the system has no state at 0.25, its sampling time is 0.1
+                  sys.reach({.initial_set = X0, .t_final = 0.25}, alg::DiscreteLinearization{});
+              },
+              Error::wrong_value),
+          b + ": a horizon that is no multiple of the sampling time");
     check(test::raises(
               [&] {
                   // a start set of dimension 1 for a system of dimension 2

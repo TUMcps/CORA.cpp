@@ -10,11 +10,12 @@
 // enters (the group is dropped) or is tangential (kept), and a guard no invariant row bounds is not
 // filtered. The long tier adds the pca basis at the crossings (the oracle takes minutes for it);
 // with CORACPP_ORACLE_SLOW the rendezvous instances SRA01, SRNA01 and SRU01 run as well (minutes).
+// The oracle takes whole steps only: a shorter last step is compared as a stay of its own.
 // A child's sets start from guardIntersect (groups, checkFlow, calcBasis, the method).
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       12-November-2026
-// Last update:   09-December-2026
+// Last update:   22-December-2026
 // Reviewed:      ---
 
 // ORACLE: hybridDynamics/@hybridAutomaton/reach.m
@@ -170,6 +171,44 @@ std::pair<std::size_t, std::size_t> aux_compare(const HybridAutomaton &HA,
     return {theirs.size(), sets};
 }
 
+/// A horizon between two steps (1.0 with steps of 0.375): the oracle takes the whole steps only
+/// (Reach.stepCount) and drops the rest. The whole steps are its sets up to 0.75, and the shorter
+/// last one is its stay of one step of 0.25 from the set at 0.75. Returns the number of sets.
+std::size_t aux_compare_rest(test::oracle::Random &rnd) {
+    const double whole = 0.375, rest = 0.25;
+    const alg::Standard standard{
+        .taylor_terms = 6, .zonotope_order = 8, .linear_step = alg::LinearStep::coralean};
+    // the last location of the random automaton: no jump, no invariant
+    const auto alone = [&](const Spec &s) { return aux_build({s}); };
+    Spec s = aux_specs(rnd, whole)[2];
+    alg::HybridStandard alg{.time_step = {whole}, .flow = {standard}, .time_point_swap = false};
+    const Zonotope R0(Tensor::from_data({0.5, -0.5}, {2}), rnd.matrix(2, 2) * 0.05);
+    const HybridReachSet mine = alone(s).reach({.initial_set = R0, .t_final = 1.0}, alg);
+    const ReachSet<Set> &b = mine.branches.front();
+    test::check(b.time_interval.size() == 3 && b.time_interval_times.back()[1] == 1.0,
+                "hybridAutomaton.reach: two whole steps and a shorter one");
+    const auto same = [&](const std::string &name, const Zonotope &Z, const Zonotope &L) {
+        test::oracle::check(name + ".c", Z.center().expand_dims(-1), L.center().expand_dims(-1));
+        test::oracle::check(name + ".G", Z.generators().matrix_transpose(),
+                            L.generators().matrix_transpose());
+    };
+    // the oracle's own answer to the horizon 1.0 ends at 0.75
+    const auto grid =
+        lean::HybridAutomaton::reach(alone(s), {.initial_set = R0, .t_final = 1.0}, alg);
+    test::check(grid.front().time_interval.size() == 2, "the oracle takes the whole steps");
+    for (std::size_t k = 0; k < 2; ++k) {
+        same("whole step " + std::to_string(k), b.time_interval[k].as<Zonotope>(),
+             grid.front().time_interval[k]);
+    }
+    // the shorter step
+    s.dt = rest;
+    alg.time_step = {rest};
+    const auto last = lean::HybridAutomaton::reach(
+        alone(s), {.initial_set = b.time_point[2].as<Zonotope>(), .t_final = rest}, alg);
+    same("shorter step", b.time_interval[2].as<Zonotope>(), last.front().time_interval[0]);
+    return 3;
+}
+
 /// The automaton of the checkFlow fixtures: x' = flow, the invariant x1 >= 0 and the guard x1 = 0
 /// to a box location (`bounded`: the invariant row x1 >= 0 is -0.5 x1 <= 0, which certifies no
 /// side).
@@ -215,6 +254,8 @@ int main() {
             }
         }
         test::check(stays >= 6 && sets > 100, "hybridAutomaton.reach: the stays and their sets");
+        // a horizon that the step does not divide
+        sets += aux_compare_rest(rnd);
         // checkFlow at x1 = 0: a flow out, in, along the guard, and a guard no row certifies
         for (const auto &[flow, bounded, centre, branches] :
              {std::tuple{-1.0, false, 0.25, 2}, std::tuple{1.0, false, 0.0625, 1},

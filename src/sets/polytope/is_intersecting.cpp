@@ -6,8 +6,9 @@
 // which meets if it is below 1e-6; a bundle by the sum of the slacks. The sets are apart only where
 // an exact check of the solver's answer proves it (linprog_certify). Method "approx" says false if
 // the set lies beyond a row and can say true for disjoint sets; two polytopes are always decided
-// exactly. R^n meets every set that is not empty. A halfspace and a halfspace meet unless they face
-// each other. In one dimension the interval enclosures decide. Not a batch.
+// exactly. R^n meets every set that is not empty. A polytope of a single row (one halfspace) is
+// decided by the support function of the set along it; several rows, parallel ones too, are not one
+// halfspace. In one dimension the interval enclosures decide. Not a batch.
 // Without the check (linprog_checked: the default off the lean backend) the sets are apart where
 // the solver says so, within its tolerance.
 //
@@ -32,7 +33,7 @@
 //           method - how the sets are compared (optional):
 //             "exact" (default)   a linear program
 //             "approx"            a test along the rows of P
-//           tol - for points and halfspaces, as for contains; optional, default: the repository
+//           tol - for points and a single row, as for contains; optional, default: the repository
 //             tolerance
 //
 // Outputs:
@@ -295,13 +296,20 @@ bool aux_not_beyond(const Polytope &P, const ContSet &S, double tol) {
     return true;
 }
 
-/// Whether a halfspace meets the set: the set's lowest value along the normal is within the offset.
+/// Whether the polytope is given by exactly one inequality. Rows that are parallel up to a
+/// tolerance (representsa "halfspace") are no single row: their offsets belong to normals of other
+/// lengths and slightly other directions.
+bool aux_is_single_row(const Polytope &P) {
+    return P.is_h_rep() && P.b().numel() == 1 && P.be().numel() == 0;
+}
+
+/// Whether the halfspace a'x <= b of a single row meets the set: the lowest value of the set along
+/// a is within the offset.
 bool aux_halfspace_meets(const Polytope &P, const ContSet &S, double tol) {
     const Polytope::Constraints C = P.constraints();
     const HostH H = priv_host_h(C);
     const double bound = aux_lowest(S, H.A[0], C.A);
-    const double offset = *std::min_element(H.b.begin(), H.b.end());
-    return bound <= offset || within_tol(bound, offset, tol);
+    return bound <= H.b[0] || within_tol(bound, H.b[0], tol);
 }
 
 /// The answer for a set S that is not a polytope and not points, after the checks.
@@ -315,7 +323,7 @@ bool aux_meets_set(const Polytope &P, const ContSet &S, const std::string &metho
     if (P.dim() == 1) {
         return P.interval().is_intersecting(S.interval(), tol).all();
     }
-    if (P.representsa("halfspace", tol)) {
+    if (aux_is_single_row(P)) {
         return aux_halfspace_meets(P, S, tol);
     }
     if (method == "approx") {
@@ -438,8 +446,8 @@ bool Polytope::is_intersecting(const Polytope &S, const std::string &method, Tol
     if (dim() == 1) {
         return interval().is_intersecting(S.interval(), tol).all();
     }
-    // 5. a halfspace
-    if (representsa("halfspace", tol)) {
+    // 5. a halfspace, given by a single row
+    if (aux_is_single_row(*this)) {
         return aux_halfspace_meets(*this, S, tol);
     }
     // 6. else by the program over both

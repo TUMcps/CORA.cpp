@@ -1,18 +1,17 @@
 // reach - the reachable sets of a hybrid automaton
 //
 // A queue holds the sets that enter a location (first the initial set): each is analysed in its
-// location until its sets leave the invariant or reach t_final, its jumps join the end of the queue
-// with their uncertain times, and the location's sets are stored as one branch. The analysis stops
-// when the queue is empty or a specification is violated. An instant transition (a guard that is
-// all of R^n) fires at once (priv_reach_queue). Output maps are not supported.
+// location until its sets leave the invariant or reach t_final (the last step may be shorter), its
+// jumps join the end of the queue with their uncertain times, and its sets are one branch. The
+// analysis stops when the queue is empty or a specification is violated; a specification with a
+// time window is checked on the sets whose times meet it, and one whose window lies outside the
+// horizon is not verified. An instant transition (a guard that is all of R^n) fires at once.
 //
-// Raises Error::wrong_value if the problem has not exactly one initial set, the initial set has
-// another dimension than n, a flow alg::Polynomialization has no polynomial initial set,
-// start_location is no location, the horizon is not finite with t_final > t_start, the number of
-// input sets, step sizes or flows is neither one nor the number of locations, a flow has no steps
-// for the class of its location or a time_step of its own, a specification names no location, or
-// an option is out of range; Error::dimension_mismatch if an input set has another dimension than
-// the inputs of its flow.
+// Raises Error::wrong_value for not exactly one initial set, another dimension than n, a flow
+// alg::Polynomialization without a polynomial initial set, a wrong start_location, horizon, option
+// or location of a specification, a number of input sets, step sizes or flows that is neither one
+// nor the number of locations, or a flow that has no steps for the class of its location;
+// Error::dimension_mismatch if an input set has another dimension than the inputs of its flow.
 //
 // Syntax:
 //           R = HA.reach(problem, alg);
@@ -45,7 +44,7 @@
 
 // Authors:       Claude Opus 5.5
 // Written:       09-November-2026
-// Last update:   17-December-2026
+// Last update:   22-December-2026
 // Reviewed:      ---
 
 // CORA authors: Matthias Althoff, Niklas Kochdumper, Mark Wetzlinger

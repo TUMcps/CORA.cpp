@@ -5,8 +5,8 @@
 // zonotope_order generators per dimension. A state of X_{k+1} is the state at (k+1) dt of a
 // trajectory whose input is constant over each step, which is one of the trajectories of the
 // system; so X_k lies in the reachable set at k dt, and the reduction keeps it so. Without B the
-// input set is refused; the outputs are those of C if the system has it. The steps cover
-// [0, t_final] in floor(t_final / time_step) steps (up to the step-count tolerance).
+// input set is refused; the outputs are those of C if the system has it. The last
+// step ends at t_final, which is a multiple of time_step (Error::wrong_value else).
 //
 // Syntax:
 //           ReachSet<> R = alg.run(sys, problem);
@@ -25,7 +25,7 @@
 
 // Authors:       Claude Sonnet 5.5
 // Written:       17-December-2026
-// Last update:   ---
+// Last update:   22-December-2026
 // Reviewed:      ---
 
 // CORA authors: Niklas Kochdumper
@@ -61,7 +61,7 @@ struct StepMatrices {
     Tensor T;    ///< the integral of e^{A s} over a step
 };
 
-/// The number of steps of 0:dt:t_final.
+/// The number of steps of dt in t_final, which is a multiple of dt (check).
 int64_t aux_steps(const ReachProblem<> &problem, double time_step) {
     return static_cast<int64_t>(std::floor(problem.t_final / time_step + numerics::kStepCount));
 }
@@ -96,6 +96,14 @@ void Inner::check(const LinearSys &, const ReachProblem<> &problem) const {
     if (!(problem.t_final >= time_step)) {
         CORA_FAIL(Error::wrong_value,
                   "t_final must be at least one time_step, got " + std::to_string(problem.t_final));
+    }
+    // 2. and a whole number of them: a set at a later time says nothing about the horizon
+    const double steps = std::round(problem.t_final / time_step);
+    // 3. else refused
+    if (!(std::abs(problem.t_final / time_step - steps) <= numerics::kStepCount)) {
+        CORA_FAIL(Error::wrong_value, "t_final must be a multiple of time_step, got " +
+                                          std::to_string(problem.t_final) + " and " +
+                                          std::to_string(time_step));
     }
 }
 

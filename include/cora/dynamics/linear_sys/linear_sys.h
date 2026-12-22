@@ -29,7 +29,7 @@
 
 // Authors:       Claude Opus 5.5
 // Written:       02-November-2026
-// Last update:   14-December-2026
+// Last update:   22-December-2026
 // Reviewed:      01-December-2026 (Tobias Ladner)
 
 // CORA authors: Matthias Althoff, Niklas Kochdumper, Mark Wetzlinger
@@ -418,7 +418,7 @@ class LinearSys : public ContDynamics {
     ReachSet<> output_set(const ReachSet<> &R) const;
 
     /// The solution of one step for a constant input in U:
-    /// A^-1 (e^{A dt} - I) U if A is invertible, else the truncated series. Not a batch.
+    /// A^-1 (e^{A dt} - I) U where that is accurate, else the truncated series. Not a batch.
     ConstantSolution particular_solution_constant(const sets::Zonotope &U, double time_step,
                                                   int taylor_terms) const;
 

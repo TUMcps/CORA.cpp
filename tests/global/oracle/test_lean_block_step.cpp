@@ -2,20 +2,20 @@
 //
 // priv_one_step (CORA's priv_reach_standard) assembles the solutions of a step: the time-varying
 // input solution with the terms of the series kept apart and the remainder, the constant input's
-// solution in closed form for an invertible A and as the series otherwise, its hull with the
+// solution in closed form where that is accurate and as the series otherwise, its hull with the
 // origin and the curvature, the homogeneous solution and the sums of the step. CORALean's
 // blockStepFloat runs the same operations of its zonotope float layer in the same order. The
 // matrix exponential e^{A dt} (the exponential of the tensor backends), the inverse of A, the
 // powers of A with their weights dt^(i+1)/(i+1)! (libm's) and the remainder and correction
 // matrices (the rows of their own) are inputs of both sides; every other operation is compared bit
-// for bit at nearest, with all eight sets of the step, for an invertible and a singular A and for
-// an input set and a constant input that are the origin. Whether a set represents the origin is
-// decided with the default tolerance of representsa in CORA.cpp and exactly in CORALean; the sets
-// here are far from it, or exactly the origin.
+// for bit at nearest, with all eight sets of the step, for an invertible, a singular and a nearly
+// singular A and for an input set and a constant input that are the origin. Whether a set
+// represents the origin is decided with the default tolerance of representsa in CORA.cpp and
+// exactly in CORALean; the sets here are far from it, or exactly the origin.
 
 // Authors:       Claude Sonnet 5.5
 // Written:       17-December-2026
-// Last update:   ---
+// Last update:   22-December-2026
 // Reviewed:      ---
 
 // ORACLE: contDynamics/@linearSys/private/priv_reach_standard.m
@@ -72,7 +72,8 @@ void aux_agree(const std::string &name, const Tensor &A, const Zonotope &X, cons
     const Tensor e_adt = aux_expm(A, dt);
     taylor.insert_e_adt(dt, e_adt);
     // 2. the inputs of the oracle: the inverse, the terms, the remainder, the correction matrices
-    const std::optional<Tensor> A_inv = taylor.Ainv();
+    const std::optional<Tensor> A_inv =
+        taylor.closed_integral(dt) ? taylor.Ainv() : std::optional<Tensor>();
     std::vector<std::pair<Tensor, double>> terms;
     for (int i = 1; i <= eta; ++i) {
         terms.emplace_back(taylor.Apower(i), taylor.dtoverfac(dt, i + 1));
@@ -125,6 +126,17 @@ int main() {
             }
             const Tensor singular = Tensor::from_data(d, {n, n});
             aux_agree("singular" + size, singular, X, U, u, 0.1, 3);
+            // a nearly singular A (that column times 1e-14): an inverse that is not used
+            for (int64_t i = 0; i < n; ++i) {
+                const auto k = std::size_t(i * n + n - 1);
+                d[k] = 1e-14 * A.data()[k];
+            }
+            const Tensor nearly = Tensor::from_data(d, {n, n});
+            TaylorLinSys taylor(nearly);
+            taylor.insert_e_adt(0.1, aux_expm(nearly, 0.1));
+            test::check(taylor.Ainv().has_value() && !taylor.closed_integral(0.1).has_value(),
+                        "nearly singular" + size + ": the inverse is not used");
+            aux_agree("nearly singular" + size, nearly, X, U, u, 0.1, 3);
             // an input set and a constant input that are the origin
             const Zonotope origin = Zonotope::origin(n);
             aux_agree("origin" + size, A, X, origin, origin, 0.05, 4);

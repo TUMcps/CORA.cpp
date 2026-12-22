@@ -6,7 +6,7 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       11-November-2026
-// Last update:   18-November-2026
+// Last update:   22-December-2026
 // Reviewed:      ---
 
 // CORA authors: Matthias Althoff, Mark Wetzlinger
@@ -79,6 +79,24 @@ void the_nonlinear_constraint_enters_the_flow(const std::string &b) {
     check(test::close(lin.u_const, col(4.0), 1e-3), b + ": f0 = x^2");
 }
 
+/// Constraints that nearly do not determine a variable: with 1e-17 in the second one the
+/// pseudo-inverse of dg/dy dropped it, and A_lin lost the part of x' = y2 that comes with it.
+void a_nearly_singular_constraint_is_refused(const std::string &b) {
+    const NonlinDASys sys(
+        [](const Vars &, const Vars &y, const Vars &) { return Vars{y[0] + y[1]}; },
+        [](const Vars &x, const Vars &y, const Vars &) {
+            return Vars{y[0] - x[0], 1e-17 * (y[1] - x[0])};
+        },
+        1, 0, 2);
+    check(test::raises(
+              [&] {
+                  sys.linearize(col(1.0), test::vec({1.0, 1.0}), std::nullopt, Tensor::zeros({0}),
+                                0.1);
+              },
+              Error::not_supported),
+          b + ": dg/dy is singular to working precision");
+}
+
 /// Wrong arguments are described, and the checks can be switched off.
 void wrong_arguments_are_described(const std::string &b) {
     const NonlinDASys sys(
@@ -110,6 +128,7 @@ int main() {
     test::for_each_backend([](const std::string &b) {
         the_linear_system_is_reduced(b);
         the_nonlinear_constraint_enters_the_flow(b);
+        a_nearly_singular_constraint_is_refused(b);
         wrong_arguments_are_described(b);
     });
     return test::finish("nonlinDASys linearize");

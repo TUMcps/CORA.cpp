@@ -28,7 +28,7 @@
 
 // Authors:       Claude Opus 5.5
 // Written:       09-November-2026
-// Last update:   18-November-2026
+// Last update:   22-December-2026
 // Reviewed:      ---
 
 // CORA authors: Niklas Kochdumper
@@ -41,7 +41,6 @@
 #include "cora/dynamics/hybrid_automaton/location/location.h"
 #include "cora/global/error.h"
 #include "cora/global/tensor/tensor.h"
-#include "cora/global/tensor/tolerance.h"
 #include "cora/sets/polytope/polytope.h"
 #include "cora/sets/set.h"
 #include "cora/sets/zonotope/zonotope.h"
@@ -292,7 +291,7 @@ std::vector<Tensor> priv_calc_basis(const Location &loc, const std::vector<Set> 
                                     const Polytope &guard, const std::vector<alg::Enclose> &enclose,
                                     const Zonotope &U_state) {
     // 1. whether the guard is a hyperplane, onto which the generators and the flow are projected
-    const bool hyperplane = guard.representsa("conHyperplane", numerics::kGuardHyperplane);
+    const bool hyperplane = priv_is_hyperplane(guard);
     // 2. the bases, with room for one per method
     std::vector<Tensor> B;
     B.reserve(enclose.size());

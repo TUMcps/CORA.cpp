@@ -24,7 +24,7 @@
 
 // Authors:       Claude Opus 5.5
 // Written:       17-December-2026
-// Last update:   ---
+// Last update:   22-December-2026
 // Reviewed:      ---
 
 // CORA authors: Mark Wetzlinger
@@ -39,6 +39,7 @@
 #include "cora/dynamics/hybrid_automaton/location/location.h"
 #include "cora/dynamics/hybrid_automaton/transition/transition.h"
 #include "cora/global/progress.h"
+#include "cora/global/tensor/tolerance.h"
 #include "cora/sets/set.h"
 #include "cora/sets/zonotope/zonotope.h"
 #include "cora/specification/specification.h"
@@ -158,6 +159,16 @@ void aux_analyse_next(const LocationAt &at, const HybridReachProblem &problem,
     }
 }
 
+/// Whether the time window of every specification meets the horizon; the behavior in a window
+/// outside it is not known, so such a specification is not verified (Specification::check).
+bool aux_windows_meet(const std::vector<HybridSpecification> &specs, double t0, double t1) {
+    const double tol = resolve_tol(std::nullopt);
+    return std::all_of(specs.begin(), specs.end(), [&](const HybridSpecification &s) {
+        const std::optional<TimeSpan> &window = s.spec.time();
+        return !window || (window->first <= t1 + tol && t0 <= window->second + tol);
+    });
+}
+
 } // namespace
 
 
@@ -180,7 +191,9 @@ HybridReachSet priv_reach_queue(const LocationAt &at, const HybridReachProblem &
         aux_analyse_next(at, problem, a, specs, q);
         branches.step();
     }
-    // 4. the branches
+    // 4. a time window outside the horizon is not verified
+    q.out.verified = q.out.verified && aux_windows_meet(specs, problem.t_start, problem.t_final);
+    // 5. the branches
     return q.out;
 }
 

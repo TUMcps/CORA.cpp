@@ -10,7 +10,7 @@
 
 // Authors:       Claude Opus 5.5
 // Written:       09-November-2026
-// Last update:   09-November-2026
+// Last update:   22-December-2026
 // Reviewed:      ---
 
 // CORA.cpp only: the declarations of the private functions of location.
@@ -107,10 +107,22 @@ bool priv_region_contains(const Region &R, const Tensor &c);
 /// two rows).
 bool priv_may_meet(const sets::Polytope::Constraints &C, const sets::Set &S);
 
-/// The guards that the sets of R meet, with the switch to the time-point set when a
-/// time-triggered hyperplane is hit exactly between two steps.
+/// The guards that the sets of R meet: every set that is not certified disjoint from a guard.
 GuardHits priv_pot_int(const Location &loc, const ReachSet<sets::Set> &R,
-                       const std::vector<int64_t> &final_locations, bool time_point_swap = true);
+                       const std::vector<int64_t> &final_locations);
+
+/// A crossing read at a time point: the one set of `R` with its time, and its hit.
+struct PinnedCrossing {
+    ReachSet<sets::Set> R;
+    GuardHits hits;
+};
+
+/// The crossing of the hits as the time-point set of the step where a hyperplane is crossed,
+/// enlarged by the way of the flow in the time that the crossing may be off; none without a proof
+/// that every run crosses there (then all sets of the hits stand for the crossing).
+std::optional<PinnedCrossing> priv_pin_crossing(const Location &loc, const ReachSet<sets::Set> &R,
+                                                const GuardHits &hits,
+                                                const sets::Zonotope &U_state);
 
 /// One crossing of a guard: the transition and the indices of its sets, without gaps.
 struct GuardGroup {
@@ -207,6 +219,10 @@ sets::Set priv_bundle(std::vector<sets::Zonotope> parts);
 /// The orthonormal basis (n, n) that Gram-Schmidt makes of the column a and the axes: the first
 /// column is a / |a| (a matrix like a).
 Tensor priv_basis_of(const Tensor &a);
+
+/// Whether the guard is a hyperplane, maybe with inequalities, given by an equality; two opposite
+/// inequalities are a slab cut by its rows, as their distance is known only up to a tolerance.
+bool priv_is_hyperplane(const sets::Polytope &guard);
 
 /// The unit normal and offset of a hyperplane guard (its first equality).
 std::pair<Tensor, double> priv_hyperplane(const sets::Polytope &guard);

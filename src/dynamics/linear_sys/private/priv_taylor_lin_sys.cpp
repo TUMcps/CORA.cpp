@@ -4,10 +4,17 @@
 // priv_correctionMatrixInput for an adaptive truncation order: the series stops when a term no
 // longer changes the sums in floating-point precision and fails after 75 terms.
 //
+// closed_integral gives M = X (E - I) for the computed X = A^-1 and E = e^{A dt}. Near a singular A
+// the rounding of E - I is multiplied by |A^-1|: A = 1e-14, dt = 0.01 gives M = 0 instead of 0.01.
+// So M is accepted only if its error is proved small: with rho = |I - X A| < 1 the exact inverse
+// has the norm |X| / (1 - rho) at most, and M is off by at most that times |A M - (E - I)|, both
+// residuals with the rounding of their own evaluation and that of E (n eps |E|).
+//
 // Syntax:
 //           TaylorLinSys taylor(A);
 //           Tensor e_adt = taylor.e_adt(0.1);
 //           auto F = taylor.F(0.1);
+//           std::optional<Tensor> M = taylor.closed_integral(0.1);
 //
 // Inputs:
 //           A - system matrix (n, n)
@@ -15,12 +22,13 @@
 // Outputs:
 //           e_adt - e^{A dt}, cached per step size
 //           F - the correction matrix of the state, empty if its Taylor sum has not converged
+//           M - the integral of e^{A s} over the step, empty if the closed form is not accurate
 //
 // See also: priv_verify_ra_support_function, LinearSys::reach
 
 // Authors:       Claude Opus 5.5
 // Written:       02-November-2026
-// Last update:   16-December-2026
+// Last update:   22-December-2026
 // Reviewed:      ---
 
 // CORA authors: Mark Wetzlinger
@@ -39,6 +47,7 @@
 
 #include <algorithm>
 #include <cmath>
+#include <cstddef>
 #include <functional>
 #include <limits>
 #include <optional>
@@ -87,6 +96,63 @@ std::optional<Interval> aux_correction(TaylorLinSys &taylor, double dt, int shif
         sum_neg = sum_neg + add_pos;
     }
     return Interval::matrix(sum_neg, sum_pos);
+}
+
+
+// The closed form of the integral -----------------------------------------------------------------
+
+/// The product of two n x n matrices, row by row.
+std::vector<double> aux_product(const std::vector<double> &A, const std::vector<double> &B,
+                                std::size_t n) {
+    std::vector<double> C(n * n, 0.0);
+    for (std::size_t i = 0; i < n; ++i) {
+        for (std::size_t k = 0; k < n; ++k) {
+            for (std::size_t j = 0; j < n; ++j) {
+                C[i * n + j] += A[i * n + k] * B[k * n + j];
+            }
+        }
+    }
+    return C;
+}
+
+/// The largest row sum of the absolute entries of the n x n matrix M.
+double aux_row_norm(const std::vector<double> &M, std::size_t n) {
+    double norm = 0;
+    for (std::size_t i = 0; i < n; ++i) {
+        double sum = 0;
+        for (std::size_t j = 0; j < n; ++j) {
+            sum += std::abs(M[i * n + j]);
+        }
+        // a NaN stays
+        norm = sum <= norm ? norm : sum;
+    }
+    return norm;
+}
+
+/// Whether M = X (E - I) is the integral of e^{A s} over the step up to kIntegralError of its
+/// norm, by the bound in the docstring of the file; false for a NaN.
+bool aux_integral_accurate(const Tensor &A, const Tensor &X, const Tensor &E, const Tensor &M) {
+    const auto n = std::size_t(A.size(-1));
+    const std::vector<double> a = A.data(), x = X.data(), m = M.data();
+    std::vector<double> xa = aux_product(x, a, n), am = aux_product(a, m, n), e = E.data();
+    const double norm_a = aux_row_norm(a, n), norm_x = aux_row_norm(x, n),
+                 norm_m = aux_row_norm(m, n), norm_e = aux_row_norm(e, n);
+    // the residuals X A - I and A M - (E - I)
+    for (std::size_t i = 0; i < n; ++i) {
+        xa[i * n + i] -= 1.0;
+        e[i * n + i] -= 1.0;
+    }
+    for (std::size_t i = 0; i < n * n; ++i) {
+        am[i] -= e[i];
+    }
+    // the rounding of the products, of the differences and of the exponential
+    const double gamma = double(n + 2) * machine_eps(A.dtype());
+    const double rho = aux_row_norm(xa, n) + gamma * (norm_x * norm_a + 1.0);
+    if (!(rho < 1.0)) {
+        return false;
+    }
+    const double residual = aux_row_norm(am, n) + gamma * (norm_a * norm_m + norm_e + 1.0);
+    return norm_x / (1.0 - rho) * residual <= numerics::kIntegralError * norm_m;
 }
 
 } // namespace
@@ -225,6 +291,20 @@ std::optional<Tensor> TaylorLinSys::Ainv() {
     }
     // 2. the inverse, empty if A is singular
     return Ainv_;
+}
+
+std::optional<Tensor> TaylorLinSys::closed_integral(double dt) {
+    // 1. the inverse of A; a singular A has no closed form
+    const std::optional<Tensor> X = Ainv();
+    // 2. none for a singular A
+    if (!X) {
+        return std::nullopt;
+    }
+    // 3. the closed form
+    const Tensor E = e_adt(dt);
+    const Tensor M = X->matmul(E - A_.eye_like());
+    // 4. it is used only where the bound of its error proves it
+    return aux_integral_accurate(A_, *X, E, M) ? std::optional<Tensor>(M) : std::nullopt;
 }
 
 

@@ -2,10 +2,10 @@
 //
 // The center of the input set becomes the constant input u_trans and the set loses it; without an
 // input set both are the origin. The first step starts from the initial set, every further one
-// from the step before; the steps cover [0, t_final] in floor(t_final / time_step) steps (up to
-// the step-count tolerance). Sets that explode are not detected. With comp_time_point false the
-// sets at the end of the steps are not computed, which the steps of the library do not allow: the
-// algorithm computes its result with run.
+// from the step before; the steps cover [0, t_final] in ceil(t_final / time_step) steps (up to
+// the step-count tolerance), as those of the other systems. Sets that explode are not detected.
+// With comp_time_point false the sets at the end of the steps are not computed, which the steps of
+// the library do not allow: the algorithm computes its result with run.
 //
 // Syntax:
 //           ReachSet<> R = alg.run(sys, problem);
@@ -23,7 +23,7 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       09-November-2026
-// Last update:   08-December-2026
+// Last update:   22-December-2026
 // Reviewed:      ---
 
 // CORA authors: Matthias Althoff, Niklas Kochdumper, Mark Wetzlinger
@@ -36,11 +36,10 @@
 #include "cora/dynamics/lin_param_sys/lin_param_sys.h"
 #include "cora/global/error.h"
 #include "cora/global/tensor/tensor.h"
-#include "cora/global/tensor/tolerance.h"
 #include "cora/sets/zonotope/zonotope.h"
 #include "dynamics/lin_param_sys/private/priv.h"
+#include "dynamics/linear_sys/private/priv.h"
 
-#include <cmath>
 #include <cstdint>
 #include <optional>
 #include <string>
@@ -92,10 +91,10 @@ void aux_append_step(ReachSet<> &out, const LinParamStep &R) {
     }
 }
 
-/// The steps of 0:dt:t_final: the sets of each, the first from the initial step, then the next.
+/// The steps that cover [0, t_final]: the sets of each, the first from the initial step, then the
+/// next.
 void aux_steps(ReachSet<> &out, LinParamStep R, const LinParamStandard &options, double t_final) {
-    const int steps =
-        static_cast<int>(std::floor(t_final / options.time_step + numerics::kStepCount));
+    const int steps = priv_num_steps(t_final, options.time_step);
     for (int k = 0; k < steps; ++k) {
         if (k > 0) {
             R = priv_next_step(R, options);

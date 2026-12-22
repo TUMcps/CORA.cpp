@@ -137,6 +137,10 @@ inline constexpr double kVertexMatch = 1e-10;       ///< images of a set this cl
 inline constexpr double kHullMatch = 1e-8;      ///< a hull vertex this close to a candidate is it
 inline constexpr double kConeDistance = 1e-9;   ///< the distance to a cone that is zero
 inline constexpr double kSymmetricError = 1e-8; ///< an error interval this off-center is symmetric
+/// The closed form of the integral of e^{A s} is used only up to this relative error.
+inline constexpr double kIntegralError = 1e-9;
+/// DAE: the elimination of y needs |I - F^-1 F| of dg/dy = F below this.
+inline constexpr double kElimination = 1e-9;
 inline constexpr double kLargeInverse = 1e10;   ///< an inverse coefficient beyond this is not used
 inline constexpr double kBoxMargin = 1e-10;     ///< the absolute margin of an inflated enclosure
 inline constexpr double kContractSlope = 1e-10; ///< a contractor solves for a factor only above it

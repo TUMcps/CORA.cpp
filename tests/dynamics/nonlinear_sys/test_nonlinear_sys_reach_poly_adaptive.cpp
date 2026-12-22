@@ -8,7 +8,7 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       12-November-2026
-// Last update:   18-November-2026
+// Last update:   22-December-2026
 // Reviewed:      ---
 
 // CORA authors: Mark Wetzlinger
@@ -32,7 +32,9 @@
 #include "cora/sets/poly_zonotope/poly_zonotope.h"
 #include "cora/sets/set.h"
 #include "cora/sets/zonotope/zonotope.h"
+#include "dynamics/nonlinear_sys/private/priv_adaptive.h"
 #include "dynamics/nonlinear_sys/private/priv_poly_adaptive.h"
+#include "global/exact_time.h"
 #include "testing.h"
 
 #include <cmath>
@@ -163,6 +165,15 @@ void quadratic_system_encloses_simulations(const std::string &b) {
           b + ": " + std::to_string(outside) + " points left the sets of the quadratic system");
 }
 
+/// Where the main loop stops before t_final, as the step sizes converge to 0, the reach fails: no
+/// set covers the rest (the whole run, which takes minutes here, is in the test of "lin").
+void a_horizon_that_is_not_reached_is_an_error() {
+    check(test::raises([] { priv_check_horizon_reached(ExactTime(0.99), 2.0); },
+                       Error::reach_set_explosion),
+          "the check of the horizon fails with time left");
+    priv_check_horizon_reached(ExactTime(2.0), 2.0);
+}
+
 /// The adaptive reduction of a polynomial zonotope keeps a superset and boxes into the
 /// independent part; reduce_only_dep keeps the longest generators; restructure leaves no
 /// independent part.
@@ -218,6 +229,7 @@ int main() {
         reductions_keep_a_superset(b);
         wrong_arguments_are_described(b);
     });
+    a_horizon_that_is_not_reached_is_an_error();
     return test::finish("nonlinear_sys reach poly adaptive");
 }
 
