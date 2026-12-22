@@ -22,9 +22,9 @@ The lines of `src/` and `include/` that the instances of a category execute (a l
 
 | category | instances | counted lines | oracle | property | ported | untested | todo | left out |
 |---|---|---|---|---|---|---|---|---|
-| AFF | 47 | 6342 | 3880 | 2462 | 0 | 0 | 0 | 332 |
-| NLN | 12 | 6812 | 3800 | 3012 | 0 | 0 | 0 | 515 |
-| AINNCS | 26 | 2594 | 1436 | 1156 | 2 | 0 | 0 | 308 |
+| AFF | 47 | 6797 | 4068 | 2462 | 267 | 0 | 0 | 332 |
+| NLN | 12 | 7166 | 3932 | 3012 | 222 | 0 | 0 | 515 |
+| AINNCS | 26 | 3076 | 1635 | 1156 | 285 | 0 | 0 | 308 |
 | VNN-COMP | 24 | 2472 | 834 | 1324 | 314 | 0 | 0 | 86 |
 
 ### Lines that are not counted, by kind
@@ -336,6 +336,7 @@ The to-do list for CORALean batches: `CORALean` is what CORALean has for the row
 - `src/global/backend/host_tensor.cpp`: 85 instances
 - `src/global/backend/lean.cpp`: 5 instances
 - `src/global/error.cpp`: 4 instances
+- `src/global/exact_rational.h`: 34 instances
 - `src/global/exact_time.h`: 22 instances
 - `src/global/expr/basic.cpp`: 30 instances
 - `src/global/expr/diff.cpp`: 30 instances
@@ -363,6 +364,7 @@ The to-do list for CORALean batches: `CORALean` is what CORALean has for the row
 - `src/global/expr/times.cpp`: 30 instances
 - `src/global/expr/variable_columns.cpp`: 30 instances
 - `src/global/lazy_rank.h`: 6 instances
+- `src/global/linprog_certify.cpp`: 34 instances
 - `src/global/options_check.cpp`: 5 instances
 - `src/global/rng/private/priv_mix.cpp`: 26 instances
 - `src/global/rng/uniform.cpp`: 26 instances
@@ -490,11 +492,13 @@ No CORA function of their own (`coracpp-algorithms.json`, [coracpp-algorithms.md
 - `coracpp/expr/diff` (property): 30 instances
 - `coracpp/expr/enclose` (oracle): 30 instances
 - `coracpp/expr/eval` (property): 30 instances
+- `coracpp/global/exact_rational` (ported): 34 instances
 - `coracpp/global/exact_time` (property): 22 instances
 - `coracpp/global/float_primitives` (property): 77 instances
 - `coracpp/global/gram_schmidt` (property): 1 instance
 - `coracpp/global/lin_error_bound` (property): 4 instances
 - `coracpp/global/linprog` (property): 46 instances
+- `coracpp/global/linprog_certify` (oracle): 34 instances
 - `coracpp/global/sparse_matrix` (property): 5 instances
 - `coracpp/global/taylor_lin_sys` (property): 15 instances
 - `coracpp/global/trajectory` (property): 19 instances
