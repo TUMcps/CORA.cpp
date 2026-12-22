@@ -140,6 +140,15 @@
   "coracpp/neuralNetwork/crown_windows": {
    "description": "CROWN's layer bounds of a convolution chain on the windows of the receptive fields"
   },
+  "coracpp/neuralNetwork/crown_product_planes": {
+   "description": "The planes of product layers in crown-bab's passes"
+  },
+  "coracpp/neuralNetwork/lean_root_check": {
+   "description": "The check of the root by a zonotope of the moved inputs only"
+  },
+  "coracpp/neuralNetwork/zono_activations": {
+   "description": "The batched zonotope's lines, softmax line and product planes without a CORALean theorem"
+  },
   "coracpp/neuralNetwork/split_memory": {
    "description": "The clamps of a layer's bounds by remembered neuron splits"
   },
@@ -152,8 +161,11 @@
   "coracpp/neuralNetwork/verify_relu_bab": {
    "description": "relu-bab: the branch and bound of ReLU splits on a frozen zonotope by the dual certificate of the nodes' phases"
   },
+  "coracpp/neuralNetwork/verify_registry": {
+   "description": "The registries of verify's strategies by name and the clock of its deadlines"
+  },
   "coracpp/neuralNetwork/verify_split_heuristics": {
-   "description": "The heuristics that choose verify's splits and the registries of its strategies"
+   "description": "The heuristics that choose verify's splits"
   },
   "coracpp/neuralNetwork/verify_zonotope_bounding": {
    "description": "Verify's bounding by the output zonotope of evaluate with input splits (bounding \"zonotope\")"

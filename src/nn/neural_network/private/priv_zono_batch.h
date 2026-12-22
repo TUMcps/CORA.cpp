@@ -540,6 +540,60 @@ std::vector<int64_t> priv_window_bounds(const ZonoNet &net, const ZonoBounds &bo
                                         int64_t iterations, double step, int64_t max_bytes,
                                         double deadline, double steps_until, int64_t *backoffs);
 
+// The parts without a CORALean theorem -----------------------------------------------------------
+
+/// The partial derivatives of a line's slope m, offset o and radius r in l and u.
+struct LineJacobian {
+    Tensor m_l, m_u, o_l, o_u, r_l, r_u;
+};
+
+/// A softmax's upper line (ZonoNet::softmax layer k, nn_verification.md): p_i <= a_i - g_i
+/// sum_t A_it e0_t d_t on the exps' inputs d in [ld, ud], the chord of exp over -log s at the
+/// log-sum-exp's tangent at d0 = (ld + ud) / 2, e0 = exp(d0); ok: where it holds.
+struct SoftmaxLine {
+    Tensor ok, a, g, e0;
+};
+
+/// A product layer's plane per row: y = a b at least (Lambda >= 0) or at most (Lambda < 0)
+/// sa a + sb b + off, the set's line mixed with McCormick's planes; p1, p2, z: the planes mixed.
+struct ProductPlanes {
+    Tensor ly, mix, sa, sb, off; ///< (B, R, m): the outputs' Lambda, the mix, the plane
+    Tensor za, zb, zo, p1a, p1b, o1, p2a, p2b, o2;
+};
+
+/// The line of priv_verify_line of an activation other than the ReLU and Singh's sigmoid and tanh.
+PrivLine priv_other_line(Activation activation, const Tensor &l, const Tensor &u,
+                         const std::string &poly_method);
+
+/// The partial derivatives of priv_other_line in l and u.
+LineJacobian priv_other_jacobian(Activation activation, const Tensor &l, const Tensor &u,
+                                 const std::string &poly_method);
+
+/// A softmax's line (SoftmaxLine) of layer k's sums at their bounds [lc, uc] and the exps' inputs.
+SoftmaxLine priv_softmax_line(const ZonoNet &net, std::size_t k, const Tensor &lc, const Tensor &uc,
+                              const Tensor &ld, const Tensor &ud);
+
+/// The planes of a product layer at its bounds [lc, uc] (B, n), the set's line (slope sl, offsets
+/// bl below and bu above, (B, n)) and the rows' Lambda (B, R, n) with their mix and side.
+ProductPlanes priv_product_planes(const Tensor &lc, const Tensor &uc, const Tensor &sl,
+                                  const Tensor &bl, const Tensor &bu, const Tensor &lam,
+                                  const Tensor &mix, const Tensor &side);
+
+/// The planes (mix, side per layer) converted to dtype and handed to the pass opt (none: as is).
+void priv_set_planes(ZonoBackward &opt, std::vector<Tensor> &mix, std::vector<Tensor> &side,
+                     DType dtype, std::vector<Tensor> *gm, std::vector<Tensor> *gs);
+
+/// One root pass at the planes and slopes: the rows' bounds and, where asked, their gradients.
+using PrivPlanePass =
+    std::function<Tensor(const std::vector<Tensor> &, const std::vector<Tensor> &, const Tensor &,
+                         Tensor *, std::vector<Tensor> *, std::vector<Tensor> *)>;
+
+/// The products' planes of each of the K rows by o.product_steps steps at the root, the best kept.
+void priv_tune_planes(const ZonoNet &net, const Tensor &x, int64_t K, const Tensor &slopes,
+                      const CrownBabOptions &o, const std::function<bool()> &late,
+                      const PrivPlanePass &pass, std::vector<Tensor> &mix_out,
+                      std::vector<Tensor> &side_out, std::map<std::string, double> &stats);
+
 } // namespace cora::nn
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //
