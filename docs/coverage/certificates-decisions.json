@@ -1,5 +1,5 @@
 {
- "about": "The reviewed decisions of scripts/coverage/certificates.py (#641): `overrides` replace the classification of an operation (status, reason, CORALean definitions and theorems; a `proven` one lists in `flags` the dtype branches, rounding probes and refusals it has checked); a `proven` override whose proof is restricted says to what in `limits` (what help shows beside proven); `trivial` and an override `trivial` are the only ways to the status trivial; `variants` split an operation by a literal its tests send (an arm by method or kind); `rows` are not certified whatever their operations say. `runs` names, by the operation of help, the values of `method` or `type` that the certificate tests run where they do not run the default: help counts these as covered and the default only if listed.",
+ "about": "The reviewed decisions of scripts/coverage/certificates.py (#641): `overrides` replace the classification of an operation (status, reason, CORALean definitions and theorems; a `proven` one lists in `flags` the dtype branches, rounding probes and refusals it has checked); a `proven` override whose proof is restricted says to what in `limits` (what help shows beside proven); `trivial` and an override `trivial` are the only ways to the status trivial; `variants` split an operation by a literal its tests send (an arm by method or kind), and `defaults` names, for each of them, the variant that a call without a literal runs (null: none of them); `rows` are not certified whatever their operations say. `runs` names, by the operation of help, the values of `method` or `type` that the certificate tests run where they do not run the default: help counts these as covered and the default only if listed.",
  "runs": {
   "Capsule.polytope": {
    "values": [
@@ -1891,6 +1891,14 @@
   "zonotope.center": "an accessor or a query of the stored data: nothing computed",
   "zonotope.isBounded": "an accessor or a query of the stored data: nothing computed",
   "zonotope.origin": "an accessor or a query of the stored data: nothing computed"
+ },
+ "defaults": {
+  "global.trajectory": null,
+  "neuralNetwork.evaluate": null,
+  "nnLayer.evaluatePolyZonotope": null,
+  "nnLayer.evaluateZonotope": null,
+  "polytope.compactRows": null,
+  "zonotope.contains": "exact"
  },
  "variants": {
   "global.trajectory": [

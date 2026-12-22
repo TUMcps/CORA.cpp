@@ -8,7 +8,8 @@ Checks:
           with one ORACLE test: a definition with its theorem is proven; a planted missing theorem, a
           dtype branch in the handler and a rounding probe in the definition leave the operation
           undecided with a problem; an override must name a theorem about the definition, answer the
-          flags, raise no stale one and be needed; a decision about an untested operation fails.
+          flags, raise no stale one and be needed; a decision about an untested operation fails; a call
+          without a method runs the default variant of the decisions.
 
 Exit code:
           0 if all pass.
@@ -16,7 +17,7 @@ Exit code:
 
 # Authors:       Claude Sonnet 5.6
 # Written:       21-December-2026
-# Last update:   ---
+# Last update:   22-December-2026
 # Reviewed:      ---
 
 # -----------------------------------------  BEGIN CODE  ----------------------------------------- #
@@ -119,6 +120,27 @@ class Strict(unittest.TestCase):
         data, problems = cert.generate(self.lean, self.repo)
         test = data["tests"]["tests/global/oracle/test_lean_plus.cpp"]
         self.assertEqual((test["rows"]["contSet/zonotope/plus"]["certified"], problems), (False, []))
+
+    # the variant that a call without a method runs counts, also next to a call that names a proven one
+    def test_a_default_call_does_not_inherit_the_operation(self):
+        variants = {"zonotope.plus": [{"literal": "fast", "status": "unproven", "reason": "no theorem"},
+                                      {"literal": "safe", "status": "proven", "reason": "r"}]}
+        decisions = {"variants": variants, "defaults": {"zonotope.plus": "fast"}}
+        name = "tests/global/oracle/test_lean_plus.cpp"
+        # no method anywhere, a call without one next to a named one, then only named calls
+        for calls, certified in (("Z.plus(W);", False), ('Z.plus(W); Z.plus(W, "safe");', False),
+                                 ('Z.plus(W.scale(2), "safe");', True),
+                                 ('lean::Zonotope(Z).plus(W); Z.plus(W, "safe");', True)):
+            self.plant(decisions=decisions)
+            write(self.repo, name, ORACLE_TEST + calls + "\n")
+            data, problems = cert.generate(self.lean, self.repo)
+            row = data["tests"][name]["rows"]["contSet/zonotope/plus"]
+            self.assertEqual((row["certified"], problems), (certified, []), calls)
+        # a decision with variants names its default, one of them or null
+        self.plant(decisions={"variants": variants})
+        self.assert_problem("no `defaults` entry", cert.generate(self.lean, self.repo)[1])
+        self.plant(decisions={"variants": variants, "defaults": {"zonotope.plus": "slow"}})
+        self.assert_problem("is none of its variants", cert.generate(self.lean, self.repo)[1])
 
 
 # -----------------------------------------  AUXILIARY  ------------------------------------------ #

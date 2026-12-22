@@ -30,7 +30,7 @@ Checks:
           --check: the committed docs/coverage/certificates.json is what a regeneration writes. With and
           without it: a proven override without a named theorem about its definitions, a flagged operation
           without a decision, a decision that answers a flag the script does not raise, that is redundant,
-          contradicts the script or names no tested operation
+          contradicts the script or names no tested operation, an operation with variants without a named default
 
 Exit code:
           0 if written (or current) with no problem, else 1 with each problem.
@@ -38,7 +38,7 @@ Exit code:
 
 # Authors:       Claude Opus 5.5, Claude Sonnet 5.6
 # Written:       21-December-2026
-# Last update:   21-December-2026
+# Last update:   22-December-2026
 # Reviewed:      ---
 
 # -----------------------------------------  BEGIN CODE  ----------------------------------------- #
@@ -98,7 +98,8 @@ def generate(lean, repo):
     tests = tests_of(repo, known)
     used = sorted({op for t in tests.values() for op in t["ops"]})
     # 3. every operation classified and flagged, the decisions applied, the variants added
-    ops, problems, probes = {}, unused_decisions(decisions, used), rounding_probes(decls)
+    ops, probes = {}, rounding_probes(decls)
+    problems = unused_decisions(decisions, used) + default_problems(decisions)
     reach = Reach(decls, defs, probes)
     for op in used:
         found = handlers.find(op)
@@ -114,9 +115,7 @@ def generate(lean, repo):
     for name, t in sorted(tests.items()):
         names = []
         for op in t["ops"]:
-            hit = [f"{op}:{v['literal']}" for v in decisions.get("variants", {}).get(op, [])
-                   if f'"{v["literal"]}"' in t["text"]]
-            names += hit or [op]
+            names += variants_of(op, decisions, t["text"])
         names = sorted(names)
         rows = {k: {"ops": row_ops(k, names)} for k in rows_of.get(name, [])}
         for key, r in rows.items():
@@ -730,6 +729,49 @@ def apply_decisions(op, ops, decisions, decls, links=None, flags=(), asks=(), fo
         ops[f"{op}:{v['literal']}"] = {"handler": e["handler"], "lean": v.get("lean", []), "theorems": [],
                                        "status": v["status"], "note": v["reason"], "missing": v["reason"]}
     return problems
+
+
+def default_problems(decisions):
+    """The operations with variants whose default (the variant that a call without a method runs, or null
+    if the operation is none of them) is not named, or named wrongly."""
+    defaults, variants = decisions.get("defaults", {}), decisions.get("variants", {})
+    out = [f"{DECISIONS}: `defaults` names `{op}`, which has no variants: remove the entry"
+           for op in sorted(set(defaults) - set(variants))]
+    for op, listed in sorted(variants.items()):
+        if op not in defaults:
+            out.append(f"{DECISIONS}: {op} has variants and no `defaults` entry: name the variant that a call "
+                       "without a method runs, or null if it runs none of them")
+        elif defaults[op] is not None and defaults[op] not in [v["literal"] for v in listed]:
+            out.append(f"{DECISIONS}: the default `{defaults[op]}` of {op} is none of its variants")
+    return out
+
+
+def variants_of(op, decisions, text):
+    """What a test with the source `text` runs of `op`: the variants whose literal it sends; `op` itself if it
+    sends none, and with it the default variant, which also counts if the test calls the operation without a
+    method next to a literal (a test that cannot be read this way counts as running the default)."""
+    listed = [v["literal"] for v in decisions.get("variants", {}).get(op, [])]
+    hit = [f"{op}:{literal}" for literal in listed if f'"{literal}"' in text]
+    default = decisions.get("defaults", {}).get(op)
+    if default not in listed:
+        return hit or [op]
+    variant = f"{op}:{default}"
+    if hit and (variant in hit or not default_call(op, text)):
+        return hit
+    return hit + [op, variant]
+
+
+def default_call(op, text):
+    """Whether `text` calls the method of `op` (`x.name(...)`, `name_impl(...)`) without a string literal."""
+    name = re.sub(r"(?<=[a-z])(?=[A-Z])", "_", op.split(".", 1)[-1].rstrip("_")).lower()
+    for m in re.finditer(rf"(?:\b\w+\.{name}|\b{name}_impl)\(", text):
+        depth, end = 1, m.end()
+        while end < len(text) and depth:
+            depth += {"(": 1, ")": -1}.get(text[end], 0)
+            end += 1
+        if '"' not in text[m.end():end]:
+            return True
+    return False
 
 
 def override_problems(op, o, lean, decisions, decls, links, auto, flags, asks, found):

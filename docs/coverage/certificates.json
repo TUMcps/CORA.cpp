@@ -13791,6 +13791,27 @@
     "contSet/zonotope/priv_reduceScale"
    ]
   },
+  "zonotope.contains:exact": {
+   "handler": "src/CORALean/Examples/Oracle/Ops/ZonotopeMethods.lean: handleZonotopeOp",
+   "lean": [],
+   "theorems": [],
+   "status": "unproven",
+   "note": "its \"inside\" is the solver's or a tolerance's word and is not checked: no theorem",
+   "missing": "its \"inside\" is the solver's or a tolerance's word and is not checked: no theorem",
+   "tests": [
+    "tests/global/oracle/test_lean_cont_set.cpp",
+    "tests/global/oracle/test_lean_zonotope_set_operations.cpp"
+   ],
+   "rows": [
+    "contSet/contSet/contains_",
+    "contSet/contSet/decompose",
+    "contSet/contSet/eq",
+    "contSet/contSet/ne",
+    "contSet/contSet/times",
+    "contSet/interval/contains_",
+    "contSet/zonotope/contains_"
+   ]
+  },
   "zonotope.convHull": {
    "handler": "src/CORALean/Examples/Oracle/Ops/ZonotopeMethods.lean: handleZonotopeOp",
    "lean": [
@@ -16027,6 +16048,7 @@
     "zonotope.box",
     "zonotope.center",
     "zonotope.contains",
+    "zonotope.contains:exact",
     "zonotope.enlarge",
     "zonotope.isBounded",
     "zonotope.isFullDim",
@@ -16062,7 +16084,8 @@
      "ops": [
       "capsule.contains",
       "interval.contains",
-      "zonotope.contains"
+      "zonotope.contains",
+      "zonotope.contains:exact"
      ],
      "certified": false
     },
@@ -16112,6 +16135,7 @@
       "zonotope.box",
       "zonotope.center",
       "zonotope.contains",
+      "zonotope.contains:exact",
       "zonotope.enlarge",
       "zonotope.isBounded",
       "zonotope.isFullDim",
@@ -16181,6 +16205,7 @@
       "zonotope.box",
       "zonotope.center",
       "zonotope.contains",
+      "zonotope.contains:exact",
       "zonotope.enlarge",
       "zonotope.isBounded",
       "zonotope.isFullDim",
@@ -16303,6 +16328,7 @@
       "zonotope.box",
       "zonotope.center",
       "zonotope.contains",
+      "zonotope.contains:exact",
       "zonotope.enlarge",
       "zonotope.isBounded",
       "zonotope.isFullDim",
@@ -16409,6 +16435,7 @@
       "zonotope.box",
       "zonotope.center",
       "zonotope.contains",
+      "zonotope.contains:exact",
       "zonotope.enlarge",
       "zonotope.isBounded",
       "zonotope.isFullDim",
@@ -16441,7 +16468,8 @@
      "ops": [
       "capsule.contains",
       "interval.contains",
-      "zonotope.contains"
+      "zonotope.contains",
+      "zonotope.contains:exact"
      ],
      "certified": false
     },
@@ -23120,11 +23148,12 @@
     "zonotope.compact",
     "zonotope.constrSat",
     "zonotope.contains",
+    "zonotope.contains:exact",
     "zonotope.convHull",
     "zonotope.dominantDirections",
     "zonotope.enclose"
    ],
-   "certified": true,
+   "certified": false,
    "rows": {
     "contSet/zonotope/abs": {
      "ops": [
@@ -23158,7 +23187,8 @@
     },
     "contSet/zonotope/contains_": {
      "ops": [
-      "zonotope.contains"
+      "zonotope.contains",
+      "zonotope.contains:exact"
      ],
      "certified": false
     },
