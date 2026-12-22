@@ -75,6 +75,10 @@ Zonotope priv_union_linprog(const Zonotope &iterative,
 /// The zonotope of a point p (..., n, 1): center p and no generator.
 Zonotope priv_zonotope_of_point(const Tensor &p);
 
+/// The zonotope of the interval I (finite, not empty, no batch) with the radius rounded up: it
+/// encloses I, which Interval::zonotope() can miss by a rounding.
+Zonotope priv_zonotope_around(const Interval &I);
+
 /// Whether the generators of Z have at most one entry beyond tol each:
 /// Z is a box; of a batch, every member.
 bool priv_is_box(const Zonotope &Z, double tol);

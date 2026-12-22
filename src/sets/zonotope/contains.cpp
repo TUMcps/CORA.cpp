@@ -391,8 +391,9 @@ bool Zonotope::contains(const Interval &I, const std::string &method, Tol tol_ar
     if (!priv_all_finite(I.inf()) || !priv_all_finite(I.sup())) {
         return false;
     }
-    // 4. an interval is the zonotope of its axes
-    return aux_contains_zonotope(*this, I.zonotope(), method, tol);
+    // 4. an interval is the zonotope of its axes; checked, one that encloses it
+    const Zonotope S = linprog_checked() && !I.is_empty() ? priv_zonotope_around(I) : I.zonotope();
+    return aux_contains_zonotope(*this, S, method, tol);
 }
 
 Mask Zonotope::contains_points_impl(const Tensor &p, const std::string &method, Tol tol) const {

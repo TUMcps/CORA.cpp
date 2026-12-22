@@ -159,6 +159,14 @@ void tiny_sets(const std::string &b, const std::string &setting) {
     }
 }
 
+/// Checked, an interval whose center overflows is not proved to be apart from a point in it.
+void overflowing_center(const std::string &b) {
+    const LinProgCheckScope scope("on");
+    const Interval I(vec({1e308, 0.0}), vec({1.5e308, 1.0}));
+    const Zonotope Z(vec({1.2e308, 0.5}), Tensor({{0.0, 0.1}}));
+    check(Z.is_intersecting(I, "exact", 0.0), b + ": no proof from a center that overflows");
+}
+
 /// A NaN or an infinite entry in a center, a generator or a point has no answer, whatever the
 /// method; the infinite ends of an interval are meant, and its NaN are not.
 void not_finite(const std::string &b) {
@@ -214,6 +222,7 @@ int main() {
             tiny_sets(b, setting);
         }
         not_finite(b);
+        overflowing_center(b);
         intersecting_known(b);
         intersecting_property(b);
     });

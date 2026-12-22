@@ -274,9 +274,14 @@ bool Zonotope::is_intersecting(const Interval &I, const std::string &method, Tol
     if (I.is_empty()) {
         return false;
     }
-    // 4. exact: the sets overlap; approx: the interval enclosures overlap
-    return method == "exact" ? aux_overlap_exact(*this, aux_bounded(I, *this, tol).zonotope(), tol)
-                             : aux_boxes_overlap(*this, I, tol);
+    // 4. approx: the interval enclosures overlap
+    if (method != "exact") {
+        return aux_boxes_overlap(*this, I, tol);
+    }
+    // 5. exact: the sets overlap, the interval as a zonotope; checked, one that encloses it
+    const Interval box = aux_bounded(I, *this, tol);
+    return aux_overlap_exact(*this, linprog_checked() ? priv_zonotope_around(box) : box.zonotope(),
+                             tol);
 }
 
 Mask Zonotope::is_intersecting(const Tensor &p, const std::string &method, Tol tol_arg) const {
