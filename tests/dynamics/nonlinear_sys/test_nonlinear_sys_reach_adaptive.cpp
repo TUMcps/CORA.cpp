@@ -7,7 +7,7 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       10-November-2026
-// Last update:   18-November-2026
+// Last update:   22-December-2026
 // Reviewed:      ---
 
 // CORA authors: Mark Wetzlinger
@@ -30,11 +30,14 @@
 #include "dynamics/nonlinear_sys/private/priv_adaptive.h"
 #include "testing.h"
 
+#include <algorithm>
 #include <cmath>
 #include <cstddef>
 #include <cstdint>
+#include <limits>
 #include <optional>
 #include <string>
+#include <utility>
 #include <vector>
 
 using namespace cora;
@@ -199,6 +202,38 @@ void robertson_sums_stay_conserved(const std::string &b) {
           b + ": the trajectory leaves the sets " + std::to_string(outside) + " times");
 }
 
+/// The error loop: an error that holds is taken, one with NaN or infinity is no solution at once.
+/// The guess of 1.1 inf admitted an infinite error in the second pass.
+void an_infinite_error_is_no_solution(const std::string &b) {
+    using V = std::vector<double>;
+    const double inf = std::numeric_limits<double>::infinity();
+    const double nan = std::numeric_limits<double>::quiet_NaN();
+    // the errors of the passes, the last one for all others: what the loop returns, and its passes
+    const auto loop = [](const V &admissible, const std::vector<V> &errors) {
+        std::size_t passes = 0;
+        const std::optional<V> found = priv_error_loop_adaptive(admissible, 50, [&](const V &) {
+            return errors[std::min(passes++, errors.size() - 1)];
+        });
+        return std::make_pair(found, passes);
+    };
+    for (const V &bad : {V{inf, 0.0}, V{1.0, inf}, V{nan, 0.0}, V{1.0, nan}, V{-inf, 0.0}}) {
+        const auto [first, one] = loop({1.0, 1.0}, {bad});
+        check(!first && one == 1, b + ": an error that is not finite ends the loop");
+        const auto [later, three] = loop({1.0, 1.0}, {{4.0, 1.0}, {5.0, 1.0}, bad});
+        check(!later && three == 3, b + ": also in a later pass");
+        check(!loop({inf, inf}, {bad}).first, b + ": also within an infinite guess");
+    }
+    // finite errors: within at once, within the guess of 1.1 times the last one, diverging
+    check(loop({1.0, 1.0}, {{0.5, 1.0}}) ==
+              std::make_pair(std::optional<V>({0.5, 1.0}), std::size_t(1)),
+          b + ": an error within the first guess");
+    check(loop({1.0, 1.0}, {{2.0, 1.0}, {2.1, 1.0}}) ==
+              std::make_pair(std::optional<V>({2.1, 1.0}), std::size_t(2)),
+          b + ": an error within the second guess");
+    check(loop({1.0}, {{2.0}, {4.0}, {16.0}}) == std::make_pair(std::optional<V>(), std::size_t(3)),
+          b + ": a diverging error");
+}
+
 /// The sums go from the last entry to the first, the gains and the step size follow their
 /// equations: the gain that explains an error ratio is recovered, the step size is the horizon
 /// times a power of the factor.
@@ -262,6 +297,7 @@ int main() {
         simulations_stay_in_the_enclosures(b, {.linear_step = alg::LinearStep::coralean});
         a_weak_nonlinearity_and_a_linear_system(b);
         robertson_sums_stay_conserved(b);
+        an_infinite_error_is_no_solution(b);
         tuning_formulas_hold(b);
         wrong_arguments_are_described(b);
     });
