@@ -5,23 +5,30 @@
 // the deviation w of the input interval that holds the piece is the variable. The state is kept as
 // x = P z + c in the unknowns z = (x0, w_0, ..., w_{N-1}), the output is C x.
 //
+// The replay simulates a run (the initial state and the input pieces) on its own, without the
+// affine maps and the program that found it, and evaluates the specifications on its output.
+//
 // Syntax:
 //           FalsifyGrid grid = priv_falsify_grid(sys, problem, N, extra_times);
+//           double robustness = priv_falsify_replay(sys, problem, run, specs, grid);
 //
 // Inputs:
 //           sys - the system
 //           problem - the horizon [t_start, t_final] and the nominal input
 //           N - the number of equal input intervals
 //           extra_times - the times added to the grid of the N + 1 points
+//           run - the initial state and the input of each piece
+//           specs - the windows and halfspaces of the specifications
 //
 // Outputs:
 //           grid - the output of every time of the grid as y = P z + c
+//           robustness - the least robustness of the run at the times of the grid in the windows
 //
 // See also: priv_falsify_solve
 
 // Authors:       Claude Sonnet 5.5
 // Written:       17-December-2026
-// Last update:   ---
+// Last update:   22-December-2026
 // Reviewed:      ---
 
 // CORA authors: Niklas Kochdumper
@@ -38,6 +45,7 @@
 #include <cmath>
 #include <cstddef>
 #include <cstdint>
+#include <limits>
 #include <utility>
 #include <vector>
 
@@ -245,6 +253,82 @@ FalsifyGrid aux_outputs(const LinearSys &sys, const FalsifyProblem &p, int64_t N
     return grid;
 }
 
+
+// The replay --------------------------------------------------------------------------------------
+
+/// The state x (n) after the time dt with the constant input u (m).
+std::vector<double> aux_step(const Discrete &D, const std::vector<double> &x, const double *u) {
+    std::vector<double> next(x.size(), 0.0);
+    for (int64_t i = 0; i < D.Ad.rows; ++i) {
+        for (int64_t k = 0; k < D.Ad.cols; ++k) {
+            next[size_t(i)] += D.Ad.at(i, k) * x[size_t(k)];
+        }
+        for (int64_t k = 0; k < D.Bd.cols; ++k) {
+            next[size_t(i)] += D.Bd.at(i, k) * u[k];
+        }
+    }
+    return next;
+}
+
+/// The robustness of the output y: the largest a y - b over the rows of an unsafe set, the least
+/// b - a y over those of a safe set.
+double aux_robustness(const FalsifySpec &spec, const std::vector<double> &y) {
+    constexpr double kInf = std::numeric_limits<double>::infinity();
+    double r = spec.unsafe ? -kInf : kInf;
+    for (const FalsifyRow &row : spec.rows) {
+        double ay = 0;
+        for (size_t i = 0; i < y.size(); ++i) {
+            ay += row.a[i] * y[i];
+        }
+        r = spec.unsafe ? std::max(r, ay - row.b) : std::min(r, row.b - ay);
+    }
+    return r;
+}
+
+/// The output C x of a state.
+std::vector<double> aux_output_of(const LinearSys &sys, const std::vector<double> &x) {
+    if (!sys.C()) {
+        return x;
+    }
+    const std::vector<double> C = sys.C()->data();
+    std::vector<double> y(size_t(sys.C()->shape()[0]), 0.0);
+    for (size_t i = 0; i < y.size(); ++i) {
+        for (size_t k = 0; k < x.size(); ++k) {
+            y[i] += C[i * x.size() + k] * x[k];
+        }
+    }
+    return y;
+}
+
+/// The state of the run x at the time t, simulated to the time `end`, cut where the input changes.
+std::vector<double> aux_simulate(const LinearSys &sys, const FalsifyRun &run, std::vector<double> x,
+                                 double t, double end) {
+    const std::vector<double> tu = run.tu.data(), u = run.u.data();
+    const int64_t n = sys.dim(), m = sys.B() ? sys.B()->shape()[1] : 0;
+    size_t piece = 0;
+    while (t < end) {
+        while (piece + 1 < tu.size() && tu[piece + 1] <= t) {
+            ++piece;
+        }
+        const double next = piece + 1 < tu.size() ? std::min(tu[piece + 1], end) : end;
+        x = aux_step(aux_discretize(sys, next - t, n, m), x, u.data() + piece * size_t(m));
+        t = next;
+    }
+    return x;
+}
+
+/// The least robustness of the output y over the specifications that are active at the time t.
+double aux_least_robustness(const std::vector<FalsifySpec> &specs, double t, double eps,
+                            const std::vector<double> &y) {
+    double least = std::numeric_limits<double>::infinity();
+    for (const FalsifySpec &spec : specs) {
+        if (t >= spec.t_lo - eps && t <= spec.t_hi + eps) {
+            least = std::min(least, aux_robustness(spec, y));
+        }
+    }
+    return least;
+}
+
 } // namespace
 
 
@@ -256,6 +340,25 @@ FalsifyGrid priv_falsify_grid(const LinearSys &sys, const FalsifyProblem &proble
     const std::vector<double> t = aux_times(sys, problem, N, extra_times);
     // 2. the outputs at the times, as affine maps of the unknowns (x0, w_0, ..., w_{N-1})
     return aux_outputs(sys, problem, N, t);
+}
+
+double priv_falsify_replay(const LinearSys &sys, const FalsifyProblem &problem,
+                           const FalsifyRun &run, const std::vector<FalsifySpec> &specs,
+                           const FalsifyGrid &grid) {
+    // 1. the initial state and the start of the horizon
+    const double eps = priv_time_tol(sys, problem);
+    std::vector<double> x = run.x0.data();
+    double t = problem.t_start, least = std::numeric_limits<double>::infinity();
+    // 2. from one time of the grid to the next, with the specifications that are active there
+    for (const FalsifyOutput &o : grid.outputs) {
+        // a. the simulation to the time
+        x = aux_simulate(sys, run, x, t, o.t);
+        t = std::max(t, o.t);
+        // b. the output there
+        least = std::min(least, aux_least_robustness(specs, o.t, eps, aux_output_of(sys, x)));
+    }
+    // 3. the least robustness
+    return least;
 }
 
 } // namespace cora::dynamics
