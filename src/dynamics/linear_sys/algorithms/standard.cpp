@@ -56,10 +56,10 @@
 #include "cora/sets/poly_zonotope/poly_zonotope.h"
 #include "cora/sets/zonotope/zonotope.h"
 #include "dynamics/linear_sys/private/priv.h"
-#include "dynamics/linear_sys/private/priv_check_finite_step.h"
 #include "dynamics/linear_sys/private/priv_float_step.h"
 #include "dynamics/linear_sys/private/priv_reach_standard_sound.h"
 #include "dynamics/linear_sys/private/priv_standard_stepper.h"
+#include "sets/cont_set/private/priv_check_finite.h"
 
 #include <memory>
 #include <optional>
@@ -122,7 +122,8 @@ class FloatSteps {
         Zonotope window = run_->next();
         std::optional<Step<>> step(std::in_place, run_->time_point(), std::move(window), dt_);
         // sets with NaN or infinity enclose nothing
-        priv_check_finite_step(*step);
+        sets::priv_check_finite(step->time_point);
+        sets::priv_check_finite(*step->time_interval);
         return step;
     }
 

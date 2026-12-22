@@ -150,7 +150,7 @@ bool Tensor::products_as_eigen() const { return impl_->backend == backend_id::ei
 
 
 // ===================================  holds_host_doubles  =================================== //
-// Authors:       ---
+// Authors:       Claude Opus 5.6
 // Written:       22-December-2026
 // Last update:   ---
 // Reviewed:      ---
@@ -162,7 +162,7 @@ bool Tensor::holds_host_doubles() const {
 
 
 // ====================================  computes_as_lean  ==================================== //
-// Authors:       ---
+// Authors:       Claude Opus 5.6
 // Written:       22-December-2026
 // Last update:   ---
 // Reviewed:      ---

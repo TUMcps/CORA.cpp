@@ -36,7 +36,7 @@
 //    [1] A. Girard. "Reachability of uncertain linear systems using zonotopes", HSCC 2005, LNCS
 //        3414, pp. 291-305.
 
-// Authors:       ---
+// Authors:       Claude Opus 5.6
 // Written:       22-December-2026
 // Last update:   ---
 // Reviewed:      ---

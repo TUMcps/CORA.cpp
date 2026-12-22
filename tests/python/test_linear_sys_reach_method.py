@@ -1,6 +1,6 @@
 """test_linear_sys_reach_method - the option method of alg.Standard: "auto", "sound" and "cora" """
 
-# Authors:       ---
+# Authors:       Claude Opus 5.6
 # Written:       22-December-2026
 # Last update:   ---
 # Reviewed:      ---

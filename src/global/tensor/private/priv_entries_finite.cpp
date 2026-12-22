@@ -13,9 +13,9 @@
 // Outputs:
 //           ok - whether every entry is finite
 //
-// See also: priv_check_finite_step.h
+// See also: priv_check_finite.h
 
-// Authors:       ---
+// Authors:       Claude Opus 5.6
 // Written:       22-December-2026
 // Last update:   ---
 // Reviewed:      ---

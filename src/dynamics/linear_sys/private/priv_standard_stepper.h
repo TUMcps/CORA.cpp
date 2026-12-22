@@ -41,8 +41,8 @@
 #include "cora/sets/interval/interval.h"
 #include "cora/sets/zonotope/zonotope.h"
 #include "dynamics/linear_sys/private/priv.h"
-#include "dynamics/linear_sys/private/priv_check_finite_step.h"
 #include "dynamics/linear_sys/private/priv_step_matrices.h"
+#include "sets/cont_set/private/priv_check_finite.h"
 
 #include <optional>
 #include <utility>
@@ -92,7 +92,8 @@ class StandardStepper {
         const int k = k_++;
         std::optional<Step<S>> step = in_ ? with_input(k) : without_input();
         // 3. sets with NaN or infinity enclose nothing
-        priv_check_finite_step(*step);
+        sets::priv_check_finite(step->time_point);
+        sets::priv_check_finite(*step->time_interval);
         return step;
     }
 

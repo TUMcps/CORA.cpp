@@ -8,7 +8,7 @@
 //
 // References: none (an option of the algorithm, not a method)
 
-// Authors:       ---
+// Authors:       Claude Opus 5.6
 // Written:       22-December-2026
 // Last update:   ---
 // Reviewed:      ---

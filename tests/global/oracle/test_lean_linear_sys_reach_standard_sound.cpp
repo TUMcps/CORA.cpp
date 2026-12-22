@@ -9,7 +9,7 @@
 // zero outputs, magnitudes near the ends of the doubles); and step sizes that are zero, negative,
 // tiny or too large for an enclosure.
 
-// Authors:       ---
+// Authors:       Claude Opus 5.6
 // Written:       22-December-2026
 // Last update:   ---
 // Reviewed:      ---

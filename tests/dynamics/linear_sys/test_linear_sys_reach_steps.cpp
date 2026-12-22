@@ -26,7 +26,7 @@
 #include "cora/sets/zonotope/zonotope.h"
 #include "dynamics/linear_sys/linear_sys_testing.h"
 #include "dynamics/linear_sys/matlab_reference.h"
-#include "dynamics/linear_sys/private/priv_check_finite_step.h"
+#include "global/tensor/private/priv_entries_finite.h"
 #include "global/tensor/toy_backend.h"
 #include "testing.h"
 
@@ -142,7 +142,7 @@ void float_steps() {
 /// Whether f raises Error::reach_set_explosion with the hint to the step size.
 template <class F>
 bool explodes(const F &f) {
-    return test::raises(f, Error::reach_set_explosion, "smaller time_step");
+    return test::raises(f, Error::reach_set_explosion, "lower the time_step");
 }
 
 /// x' = a x from [0.9, 1.1] with a step of the size dt over ten steps: sets with NaN or infinity,
@@ -209,11 +209,9 @@ void only_the_entries_decide(const std::string &b) {
     const double inf = std::numeric_limits<double>::infinity();
     const double nan = std::numeric_limits<double>::quiet_NaN();
     const Tensor large({1.5e308, 1.5e308}), none = Tensor::zeros({0, 2});
-    check(!test::throws(
-              [&] { priv_check_finite_entries(std::vector<Tensor>{large, none, Tensor()}); }),
-          b + ": large entries");
+    check(priv_entries_finite(std::vector<Tensor>{large, none, Tensor()}), b + ": large entries");
     for (const Tensor &bad : {Tensor({1.0, inf}), Tensor({-inf, inf}), Tensor({nan, 1.0})}) {
-        check(explodes([&] { priv_check_finite_entries(std::vector<Tensor>{none, large, bad}); }),
+        check(!priv_entries_finite(std::vector<Tensor>{none, large, bad}),
               b + ": an entry that is not finite");
     }
 }

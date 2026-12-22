@@ -8,7 +8,7 @@
 // them on eigen too, and what they cannot serve is refused. The sound sets hold the solutions, stay
 // tight with a Lyapunov weight, and end in an error where a state gets subnormal.
 
-// Authors:       ---
+// Authors:       Claude Opus 5.6
 // Written:       22-December-2026
 // Last update:   ---
 // Reviewed:      ---
