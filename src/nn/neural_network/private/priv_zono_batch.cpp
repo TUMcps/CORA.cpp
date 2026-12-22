@@ -105,7 +105,6 @@ Tensor aux_derivative(Activation activation, const Tensor &x) {
     return priv_derivative(activation, x);
 }
 
-// The lines ---------------------------------------------------------------------------------------
 
 // The reverse pass --------------------------------------------------------------------------------
 
@@ -452,9 +451,10 @@ std::pair<Tensor, Tensor> priv_box_image(const ZonoNet &net, std::size_t k, cons
 
 PrivLine priv_verify_line(Activation activation, const Tensor &l, const Tensor &u,
                           const std::string &poly_method) {
-    // 1. a ReLU, and Singh's line of the sigmoid and tanh (CORALean's)
-    const bool smooth = activation == Activation::sigmoid || activation == Activation::tanh;
-    if (activation == Activation::relu || (smooth && poly_method == "singh")) {
+    // 1. a ReLU, and Singh's line of the sigmoid and tanh
+    if (activation == Activation::relu ||
+        ((activation == Activation::sigmoid || activation == Activation::tanh) &&
+         poly_method == "singh")) {
         return priv_line(activation, l, u, NnOptions{});
     }
 

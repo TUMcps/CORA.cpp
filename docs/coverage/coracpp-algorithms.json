@@ -254,11 +254,7 @@
     "src/nn/neural_network/private/priv_verify_heuristics.cpp"
    ],
    "reason": "The split heuristics only choose which inputs or neurons verify splits; the pieces cover the set for any choice (verify_children_cover), so a poor choice costs time",
-   "affects": "verified",
-   "evaluation": {
-    "file": "src/nn/neural_network/private/priv_verify_zonotack.cpp",
-    "function": "ConZonotopeBounding::aux_iteration"
-   }
+   "checked_by": "nn/neuralNetwork/verify"
   }
  ],
  "excluded": [

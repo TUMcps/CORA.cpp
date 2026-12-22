@@ -216,8 +216,7 @@ void aux_skips(const NeuralNetwork &nn, std::size_t k, Json &j) {
     j.set("residuals", residuals);
 }
 
-// A chain as the wire's list {W, b, activation}, a convolution as its matrix, and the dtype; where
-// the op takes a graph, each layer's source and residuals.
+// A chain as the wire's list {W, b, activation} and the dtype; a graph also names its skips.
 Json aux_chain(const NeuralNetwork &nn, std::string &dtype, bool graph = false) {
     if (!nn.is_chain() && !graph) {
         CORA_FAIL(Error::not_supported, "the forms and passes take a chain of linear layers");
@@ -238,8 +237,7 @@ Json aux_chain(const NeuralNetwork &nn, std::string &dtype, bool graph = false) 
     return list;
 }
 
-// The network and the property (A flat by polytope) as the verify ops take them; dtype as
-// aux_chain.
+// The network and the property (A flat by polytope) as the verify ops take them.
 std::vector<Operand> aux_problem(const NeuralNetwork &nn, const NnProperty &property,
                                  std::string &dtype) {
     const Json chain = aux_chain(nn, dtype, true);
@@ -251,14 +249,19 @@ std::vector<Operand> aux_problem(const NeuralNetwork &nn, const NnProperty &prop
             {"cases", property.poly_case}};
 }
 
-// relu-bab's guides on the wire, an object per search.
-Json aux_relu_guides(const std::vector<nn::NnReluBabGuide> &guides) {
+
+// Guides on the wire ------------------------------------------------------------------------------
+
+// relu-bab's guides, an object per search.
+CORA_FROM_NUMBERS Json aux_relu_guides(const std::vector<nn::NnReluBabGuide> &guides) {
     const auto column = [](const std::vector<double> &v) {
         return Tensor(cora::Tensor::from_data(v, {int64_t(v.size()), 1})).to_json();
     };
+    // each search's order of the splits, slopes and nodes
     Json list = Json::array();
     for (const nn::NnReluBabGuide &g : guides) {
         Json order = Json::array(), nodes = Json::array();
+        // the neurons {l, i} and the nodes
         for (const auto &neuron : g.order) {
             Json q = Json::array();
             q.push(Json(double(neuron[0])));

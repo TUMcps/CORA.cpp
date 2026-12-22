@@ -332,11 +332,13 @@ std::vector<int64_t> priv_farkas_open(const Tensor &zero_w, const PrivSplitTable
     // 2. a node whose bound is above the margin has no feasible factor
     const Tensor empty = farkas.greater(farkas.full_like({1}, margin));
     std::vector<int64_t> open = priv_where(1.0 - empty);
+
+    // 3. their ids among all nodes
     for (int64_t &v : open) {
         v = nodes[std::size_t(v)];
     }
 
-    // 3. the nodes that stay
+    // 4. the nodes that stay
     return open;
 }
 

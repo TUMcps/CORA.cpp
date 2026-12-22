@@ -324,6 +324,7 @@ Tensor CrownBab::evaluate(const Pass &p, const std::vector<Tensor> &signs, const
     opt.bounds = p.bounds;
     opt.row_alpha = &a_l;
     opt.g_alpha = ga;
+    // the nodes' splits, their multipliers and what is asked back
     opt.split_sign = &signs;
     opt.beta = &b_l;
     opt.g_beta = gb;
@@ -345,6 +346,7 @@ void CrownBab::tune_planes() const {
         return;
     }
     tuned_ = true;
+    // one pass at the root at the given planes and slopes, and the slopes' gradient
     const Tensor S = root_nodes(), beta = root_slopes() * 0.0;
     const std::vector<Tensor> signs = aux_expand(space_, S);
     const auto pass = [&](const std::vector<Tensor> &mix, const std::vector<Tensor> &side,

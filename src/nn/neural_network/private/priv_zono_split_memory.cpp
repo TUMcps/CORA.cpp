@@ -2,7 +2,7 @@
 //
 // A child of a neuron split may hold the split's side in later propagations: at least 0 (id -i),
 // the neuron's line is x (bounds [0, u]); at most 0 (id +i), it is 0 (bounds [l, 0]). The split's
-// rows hold with the input's error radius at worst (CORALean's ReluLayer.hold).
+// rows hold with the input's error radius at worst.
 //
 // See also: priv_zono_batch.h, priv_verify_zonotack.cpp
 //
@@ -52,8 +52,7 @@ ClampJacobian aux_clamp_jacobian(int64_t first_id, const Tensor &l, const Tensor
         return {l, u, one, zero, zero, one};
     }
     const auto [lower, upper] = aux_split_masks(first_id, l, splits);
-    // held at most 0 (which wins): [l, 0], l = -1 if l >= 0; held at least 0: [0, u], u = 1 if u <=
-    // 0
+    // at most 0 (it wins): [l, 0] with l = -1 if l >= 0; at least 0: [0, u] with u = 1 if u <= 0
     const Tensor neg = l.less(zero), pos = u.greater(zero);
     const Tensor lc =
         Tensor::where(upper, Tensor::where(neg, l, none), Tensor::where(lower, zero, l));
@@ -85,8 +84,7 @@ ClampJacobian priv_clamp_jacobian(int64_t first_id, const Tensor &l, const Tenso
 
 std::pair<Tensor, Tensor> ZonoNet::clamp(int64_t first_id, const Tensor &l, const Tensor &u,
                                          const Tensor &splits) const {
-    // 1. the clamped bounds: a neuron held at least 0 gets the identity's line, at most 0 the
-    // zero's
+    // 1. the clamped bounds: held at least 0 the identity's line, at most 0 the zero line
     const ClampJacobian held = aux_clamp_jacobian(first_id, l, u, splits);
 
     // 2. the bounds alone

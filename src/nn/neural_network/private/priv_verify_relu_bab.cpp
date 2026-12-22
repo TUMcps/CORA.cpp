@@ -1,8 +1,8 @@
 // priv_verify_relu_bab - relu-bab: the branch and bound of ReLU splits on a frozen zonotope
 //
 // The branch and bound of ReLU splits on a frozen root zonotope (refinement_method "relu-bab",
-// docs/nn_verification.md) by the Lagrangian bound of priv_verify_dual_phases.cpp. CORALean's
-// Float.SetBasedNet.verifyReluBab proves unsat at any order, slopes and multipliers.
+// docs/nn_verification.md) by the Lagrangian bound of priv_verify_dual_phases.cpp: unsat at any
+// order, slopes and multipliers.
 //
 // See also: priv_verify_zonotack.h, priv_verify_dual_phases.cpp, priv_verify_phase2.cpp
 
@@ -233,17 +233,17 @@ int ConZonotopeBounding::aux_relu_bab_polytope(NnProblem &problem, int64_t p,
         });
     }
 
-    // the search in the tests' record
+    // 7. the search in the tests' record
     if (aux_guides()) {
         aux_record_search(out, *net_, table, order, int64_t(ci.item()), p);
     }
 
-    // 7. the root's bound: the best row's, the weakest open polytope's (below 0: open)
+    // 8. the root's bound: the best row's, the weakest open polytope's (below 0: open)
     const double root = (base - w.abs().sum(-1)).max().item();
     stats["relu_bab_root_margin"] =
         std::min(stats.count("relu_bab_root_margin") ? stats["relu_bab_root_margin"] : kInf, root);
 
-    // 8. a node of depth d: its d splits, then the faces of the next min(relu_bab_faces, U - d)
+    // 9. a node of depth d: its d splits, then the faces of the next min(relu_bab_faces, U - d)
     const auto faces = [&](int64_t d) { return std::min<int64_t>(o_.relu_bab_faces, U - d); };
     const auto subset = [&](int64_t n) {
         const std::vector<int64_t> j(order.begin(), order.begin() + n);
@@ -260,7 +260,7 @@ int ConZonotopeBounding::aux_relu_bab_polytope(NnProblem &problem, int64_t p,
         return t;
     };
 
-    // 9. the nodes' signs (0 for the faces), their dual bound (priv_dual_lower_phases)
+    // 10. the nodes' signs (0 for the faces), their dual bound (priv_dual_lower_phases)
     const auto signs = [&](const Tensor &sg, int64_t m) {
         return m == 0 ? sg : Tensor::concat({sg, sg.zeros_like({sg.shape()[0], m})}, 1);
     };
@@ -278,7 +278,7 @@ int ConZonotopeBounding::aux_relu_bab_polytope(NnProblem &problem, int64_t p,
     };
     Tensor L;
 
-    // 10. the root: no split, the faces only, more steps; above the margin it is decided
+    // 11. the root: no split, the faces only, more steps; above the margin it is decided
     {
         const int64_t m = faces(0);
         Tensor lows;
@@ -300,7 +300,7 @@ int ConZonotopeBounding::aux_relu_bab_polytope(NnProblem &problem, int64_t p,
         }
     }
 
-    // 11. the open nodes in parts of one depth, the last part's children first
+    // 12. the open nodes in parts of one depth, the last part's children first
     struct Part {
         Tensor S, L;
         int64_t d = 0;
@@ -312,12 +312,12 @@ int ConZonotopeBounding::aux_relu_bab_polytope(NnProblem &problem, int64_t p,
     const int64_t cap = o_.relu_bab_frontier_bytes > 0 ? o_.relu_bab_frontier_bytes
                                                        : problem.batch_memory_budget / 4;
 
-    // 12. the largest part, the first part (no split, the root's multipliers) and the bytes held
+    // 13. the largest part, the first part (no split, the root's multipliers) and the bytes held
     const int64_t part_cap = std::max<int64_t>(1, cap / 16);
     std::vector<Part> parts{{w.zeros_like({1, 0}), L, 0}};
     int64_t held = bytes(parts.back());
 
-    // 13. the parts: split the next neuron of the last part, bound the children, keep the open ones
+    // 14. the parts: split the next neuron of the last part, bound the children, keep the open ones
     while (!parts.empty()) {
         if (aux_late()) {
             return 0;
@@ -438,7 +438,7 @@ int ConZonotopeBounding::aux_relu_bab_polytope(NnProblem &problem, int64_t p,
         }
     }
 
-    // 14. no node is left open: the polytope is verified
+    // 15. no node is left open: the polytope is verified
     stats["relu_bab_polytopes_verified"] += 1;
     return 1;
 }

@@ -1,5 +1,7 @@
 // priv_zono_activations - the lines of activations without a CORALean theorem
 //
+
+
 // The lines, their derivatives, a softmax's line and a product's planes for the activations other
 // than ReLU and Singh's sigmoid and tanh (priv_zono_batch.cpp): bounds by the extreme points,
 // monotone lines, McCormick's planes. No CORALean theorem covers verify's use of them.
@@ -163,96 +165,93 @@ LineJacobian aux_square_jacobian(const Tensor &l, const Tensor &u) {
     return {one, one, (u + mid) * -0.5, (l + mid) * -0.5, quarter.negative(), quarter};
 }
 
-} // namespace
 
+// The lines of the other activations --------------------------------------------------------------
 
-// ===========================================  MAIN  =========================================== //
-
-// The lines ---------------------------------------------------------------------------------------
-
-// NOLINT(length): one case per activation
-PrivLine priv_other_line(Activation activation, const Tensor &l, const Tensor &u,
-                         const std::string &poly_method) {
-    // 1. x^2 has one line in both methods
+/// priv_other_line.
+PrivLine aux_other_line(Activation activation, const Tensor &l, const Tensor &u,
+                        const std::string &poly_method) {
+    // x^2 has one line in both methods
     if (activation == Activation::square) {
         return priv_square_line(l, u);
     }
 
-    // 2. the sign's line
+    // the sign's line
     if (activation == Activation::sign) {
         return priv_sign_line(l, u);
     }
 
-    // 3. the floor's line
+    // the floor's line
     if (activation == Activation::floor) {
         return priv_floor_line(l, u);
     }
 
-    // 4. the exp's line
+    // the exp's line
     if (activation == Activation::exp) {
         return priv_exp_line(l, u);
     }
 
-    // 5. the reciprocal's line
+    // the reciprocal's line
     if (activation == Activation::reciprocal) {
         return priv_reciprocal_line(l, u);
     }
 
-    // 6. the cube's line
+    // the cube's line
     if (activation == Activation::cube) {
         return priv_cube_line(l, u);
     }
 
-    // 7. the inverse's line
+    // the inverse's line
     if (activation == Activation::inverse) {
         return priv_inverse_line(l, u);
     }
 
-    // 8. the sin's or cos's line
+    // the sin's or cos's line
     if (activation == Activation::sin || activation == Activation::cos) {
         return priv_trig_line(l, u, activation == Activation::cos);
     }
 
-    // 9. refused: a product's line needs its set
+    // refused: a product's line needs its set
     if (activation == Activation::product) {
         CORA_FAIL(Error::not_supported, "a product's line needs its set");
     }
-    // 10. softplus, root and inv_sqrt_root: Singh's line is the one line of both methods
+    // softplus, root and inv_sqrt_root: Singh's line is the one line of both methods
     if (activation == Activation::softplus || activation == Activation::root ||
         activation == Activation::inv_sqrt_root) {
         return priv_monotone_line(activation, l, u, false);
     }
 
-    // 11. refused: a group sort has no line
+    // refused: a group sort has no line
     if (activation == Activation::group_sort) {
         CORA_FAIL(Error::not_supported, "a group sort has no line (CORA throws too)");
     }
 
-    // 12. Singh's line, by the options' line
+    // Singh's line, by the options' line
     if (poly_method == "singh") {
         return priv_line(activation, l, u, NnOptions{});
     }
 
-    // 13. the line by the bounds
+    // the line by the bounds
     if (poly_method == "bounds") {
         return aux_bounds_line(activation, l, u);
     }
 
-    // 14. refused: no other method exists
+    // refused: no other method exists
     CORA_FAIL(Error::wrong_field_value,
               "the poly_method '" + poly_method + "' is unknown; use 'bounds' or 'singh'");
 }
 
 
-// The derivatives of the lines --------------------------------------------------------------------
+// The derivatives ---------------------------------------------------------------------------------
 
-LineJacobian priv_other_jacobian(Activation activation, const Tensor &l, const Tensor &u,
-                                 const std::string &poly_method) {
-    // 1. x^2's line
+/// priv_other_jacobian.
+LineJacobian aux_other_jacobian(Activation activation, const Tensor &l, const Tensor &u,
+                                const std::string &poly_method) {
+    // x^2's line
     if (activation == Activation::square) {
         return aux_square_jacobian(l, u);
     }
-    // 2. the lines held
+    // the lines held
     if (activation == Activation::sign || activation == Activation::floor ||
         activation == Activation::exp || activation == Activation::reciprocal ||
         activation == Activation::product || activation == Activation::cube ||
@@ -263,22 +262,24 @@ LineJacobian priv_other_jacobian(Activation activation, const Tensor &l, const T
         const Tensor zero = l.zeros_like();
         return {zero, zero, zero, zero, zero, zero};
     }
-    // 3. the lines by the bounds, and Singh's
+    // the lines by the bounds, and Singh's
     if (poly_method == "bounds") {
         return aux_bounds_jacobian(activation, l, u);
     }
     if (activation == Activation::sigmoid) {
         return aux_sigmoid_singh_jacobian(l, u);
     }
-    // 4. tanh: the sigmoid's line at the doubled range, the slope times 4, the rest times 2
+    // tanh: the sigmoid's line at the doubled range, the slope times 4, the rest times 2
     const LineJacobian s = aux_sigmoid_singh_jacobian(l + l, u + u);
     return {s.m_l * 8.0, s.m_u * 8.0, s.o_l * 4.0, s.o_u * 4.0, s.r_l * 4.0, s.r_u * 4.0};
 }
 
-// A softmax's line and a product's planes ---------------------------------------------------------
 
-SoftmaxLine priv_softmax_line(const ZonoNet &net, std::size_t k, const Tensor &lc, const Tensor &uc,
-                              const Tensor &ld, const Tensor &ud) {
+// A softmax's line --------------------------------------------------------------------------------
+
+/// priv_softmax_line.
+SoftmaxLine aux_softmax_line(const ZonoNet &net, std::size_t k, const Tensor &lc, const Tensor &uc,
+                             const Tensor &ld, const Tensor &ud) {
     const double eps = machine_eps(lc.dtype());
     const Tensor zero = lc.zeros_like(), one = lc.ones_like();
     // the sums' range, y = -log s in [ylo, yhi] (a sum at most 0: none)
@@ -308,9 +309,13 @@ SoftmaxLine priv_softmax_line(const ZonoNet &net, std::size_t k, const Tensor &l
     return {ok, Tensor::where(ok, off, zero), Tensor::where(ok, c.divide(S), zero), e0};
 }
 
-ProductPlanes priv_product_planes(const Tensor &lc, const Tensor &uc, const Tensor &sl,
-                                  const Tensor &bl, const Tensor &bu, const Tensor &lam,
-                                  const Tensor &mix, const Tensor &side) {
+
+// A product's planes ------------------------------------------------------------------------------
+
+/// priv_product_planes.
+ProductPlanes aux_product_planes(const Tensor &lc, const Tensor &uc, const Tensor &sl,
+                                 const Tensor &bl, const Tensor &bu, const Tensor &lam,
+                                 const Tensor &mix, const Tensor &side) {
     const auto e = [](const Tensor &t) { return priv_halves(t).first.expand_dims(1); };
     const auto f = [](const Tensor &t) { return priv_halves(t).second.expand_dims(1); };
     // McCormick's planes only where the four bounds are finite
@@ -345,6 +350,42 @@ ProductPlanes priv_product_planes(const Tensor &lc, const Tensor &uc, const Tens
     const Tensor off = blend(P.zo, P.o1, P.o2);
     P.off = Tensor::where(up, off + widen, off - widen);
     return P;
+}
+
+} // namespace
+
+
+// ===========================================  MAIN  =========================================== //
+
+
+// The lines ---------------------------------------------------------------------------------------
+
+PrivLine priv_other_line(Activation activation, const Tensor &l, const Tensor &u,
+                         const std::string &poly_method) {
+    // 1. the line of the activation
+    return aux_other_line(activation, l, u, poly_method);
+}
+
+LineJacobian priv_other_jacobian(Activation activation, const Tensor &l, const Tensor &u,
+                                 const std::string &poly_method) {
+    // 1. its derivatives in l and u
+    return aux_other_jacobian(activation, l, u, poly_method);
+}
+
+
+// A softmax's line and a product's planes ---------------------------------------------------------
+
+SoftmaxLine priv_softmax_line(const ZonoNet &net, std::size_t k, const Tensor &lc, const Tensor &uc,
+                              const Tensor &ld, const Tensor &ud) {
+    // 1. the line of the sums' log
+    return aux_softmax_line(net, k, lc, uc, ld, ud);
+}
+
+ProductPlanes priv_product_planes(const Tensor &lc, const Tensor &uc, const Tensor &sl,
+                                  const Tensor &bl, const Tensor &bu, const Tensor &lam,
+                                  const Tensor &mix, const Tensor &side) {
+    // 1. the planes mixed per row
+    return aux_product_planes(lc, uc, sl, bl, bu, lam, mix, side);
 }
 
 } // namespace cora::nn

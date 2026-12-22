@@ -5,8 +5,7 @@
 // the best ones; every split covers the set, so the choices only suggest and cannot change what a
 // verdict means.
 // The look-ahead split "fsb" (aux_look_ahead) scores by CROWN's bound of the children. The
-//// a registry is first read, so a program's own registration (register_attack, ...) may replace
-///one.
+// registries of the strategies are priv_verify_registry.cpp's.
 //
 // Syntax:
 //           Tensor h = priv_compute_heuristic("least-unstable", in, splits, first_id, true);
@@ -22,8 +21,7 @@
 // Last update:   22-November-2026
 // Reviewed:      ---
 
-// CORA authors: Lukas Koller
-// CORA: nn/@neuralNetwork/verify.m
+// CORA.cpp only: the split heuristics, suggestion code (from CORA's verify)
 // CORA.cpp: coracpp/neuralNetwork/verify_split_heuristics
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
@@ -57,6 +55,7 @@ namespace cora::nn {
 namespace {
 
 constexpr double kInf = std::numeric_limits<double>::infinity();
+
 
 // Heuristic parts ---------------------------------------------------------------------------------
 

@@ -483,10 +483,9 @@ Tensor priv_dual_lower_signs(const Tensor &w, const Tensor &R, const Tensor &c, 
 Tensor priv_dual_certificate(const Tensor &w, const Tensor &C, const Tensor &d,
                              const Tensor &lambda, Tensor *sum = nullptr);
 
-/// priv_dual_lower_signs with the phases: inactive (s = 1) y = 0, active (-1) y = z, unsplit (0)
-/// the triangle's faces over [l, u]; t: the d neurons' rows, start (N, K, 3d); minimizer: the
-/// factors (N, K, q) minimizing the Lagrangian of the best multipliers; multipliers: those of the
-/// three blocks (N, K, 3d) as the certificate takes them.
+/// priv_dual_lower_signs with phases: inactive (s = 1) y = 0, active (-1) y = z, unsplit (0) the
+/// faces over [l, u]; t: the d neurons' rows, start (N, K, 3d); minimizer: the Lagrangian's factors
+/// (N, K, q); multipliers: those of the three blocks (N, K, 3d) as the certificate takes them.
 Tensor priv_dual_lower_phases(const Tensor &w, const PrivSplitTable &t, const Tensor &s,
                               int64_t iterations, double step, DType dtype,
                               const Tensor &start = Tensor(), Tensor *best = nullptr,
@@ -539,6 +538,7 @@ std::vector<int64_t> priv_window_bounds(const ZonoNet &net, const ZonoBounds &bo
                                         const std::vector<int64_t> &idx, Tensor &l, Tensor &u,
                                         int64_t iterations, double step, int64_t max_bytes,
                                         double deadline, double steps_until, int64_t *backoffs);
+
 
 // The parts without a CORALean theorem -----------------------------------------------------------
 

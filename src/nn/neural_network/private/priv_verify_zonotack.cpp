@@ -855,6 +855,7 @@ SplitRows ConZonotopeBounding::aux_split_constraints(const Tensor &xi, const Ten
         const Tensor top = heuristic(o_.neuron_split_heuristic).look_ahead
                                ? aux_look_ahead(xi, ri, ci, si, art, all, k)
                                : all.topk(k, 1).second;
+        // the chosen neurons in the tests' record
         if (ZonotackTrace *trace = aux_trace()) {
             std::vector<int64_t> widths;
             widths.reserve(art.out.layers.size());
@@ -866,6 +867,7 @@ SplitRows ConZonotopeBounding::aux_split_constraints(const Tensor &xi, const Ten
         // the generator column, the pieces and the id of each chosen neuron, layer by layer
         Tensor R = xi.zeros_like({B, k, q}), off = xi.zeros_like({B, k, pieces - 1});
         Tensor nid = xi.zeros_like({B, k}), raise = nid;
+        // each layer's share of the chosen neurons
         int64_t start = 0;
         for (const ZonoLayerRecord &rec : art.out.layers) {
             const int64_t n = rec.l.shape()[1];

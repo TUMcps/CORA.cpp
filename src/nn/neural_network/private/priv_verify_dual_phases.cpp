@@ -6,8 +6,7 @@
 // every lambda >= 0, weak duality gives
 //     min { w^T beta : beta in [-1, 1]^q, C beta <= d } >= -|w + C^T lambda|_1 - lambda^T d.
 // lambda follows projected Adam steps in the search dtype; the bound of the best lambda is
-// evaluated again in the rows' dtype (float64), so it holds for any lambda the steps found
-// (CORALean's Float.SetBasedNet.verifyReluBab).
+// evaluated again in the rows' dtype (float64), so it holds for any lambda the steps found.
 //
 // Syntax:
 //           const PrivSplitTable t = priv_split_table(out, net);
@@ -47,6 +46,40 @@
 namespace cora::nn {
 
 
+// ----------------------------------------  AUXILIARY  ----------------------------------------- //
+
+namespace {
+
+/// priv_ascent_joint.
+Tensor aux_ascent_joint(Tensor lambda, const Tensor &lr, int64_t iterations,
+                        const PrivDualAscent &both) {
+    // the moments, the best lambda, and the value and supergradient at the start
+    Tensor m1 = lambda.zeros_like(), m2 = m1, best = lambda;
+    auto [best_value, g] = both(lambda, iterations > 0);
+    constexpr double kB1 = 0.9, kB2 = 0.999;
+
+    // projected Adam steps of lr per row from lambda
+    for (int64_t t = 1; t <= iterations; ++t) {
+        m1 = m1 * kB1 + g * (1.0 - kB1);
+        m2 = m2 * kB2 + g.square() * (1.0 - kB2);
+        const double c1 = 1.0 - std::pow(kB1, double(t)), c2 = 1.0 - std::pow(kB2, double(t));
+        const Tensor move = (m1 / c1).divide((m2 / c2).sqrt() + numerics::kAdamEpsilon);
+        lambda = (lambda + move.multiply(lr)).maximum(0.0);
+        // the best lambda of each row so far, and the next step's supergradient
+        const auto [v, next] = both(lambda, t < iterations);
+        const Tensor better = v.greater(best_value);
+        best_value = Tensor::where(better, v, best_value);
+        best = Tensor::where(better.expand_dims(-1), lambda, best);
+        g = next;
+    }
+
+    // the best lambda of each row
+    return best;
+}
+
+} // namespace
+
+
 // ===========================================  MAIN  =========================================== //
 
 // The dual function -------------------------------------------------------------------------------
@@ -70,28 +103,8 @@ Tensor priv_dual_value(const Tensor &w, const Tensor &C, const Tensor &d, const 
 
 Tensor priv_ascent_joint(Tensor lambda, const Tensor &lr, int64_t iterations,
                          const PrivDualAscent &both) {
-    // 1. the moments, the best lambda, and the value and supergradient at the start
-    Tensor m1 = lambda.zeros_like(), m2 = m1, best = lambda;
-    auto [best_value, g] = both(lambda, iterations > 0);
-    constexpr double kB1 = 0.9, kB2 = 0.999;
-
-    // 2. projected Adam steps of lr per row from lambda
-    for (int64_t t = 1; t <= iterations; ++t) {
-        m1 = m1 * kB1 + g * (1.0 - kB1);
-        m2 = m2 * kB2 + g.square() * (1.0 - kB2);
-        const double c1 = 1.0 - std::pow(kB1, double(t)), c2 = 1.0 - std::pow(kB2, double(t));
-        const Tensor move = (m1 / c1).divide((m2 / c2).sqrt() + numerics::kAdamEpsilon);
-        lambda = (lambda + move.multiply(lr)).maximum(0.0);
-        // the best lambda of each row so far, and the next step's supergradient
-        const auto [v, next] = both(lambda, t < iterations);
-        const Tensor better = v.greater(best_value);
-        best_value = Tensor::where(better, v, best_value);
-        best = Tensor::where(better.expand_dims(-1), lambda, best);
-        g = next;
-    }
-
-    // 3. the best lambda of each row
-    return best;
+    // 1. the best lambda of each row by projected Adam
+    return aux_ascent_joint(std::move(lambda), lr, iterations, both);
 }
 
 
@@ -360,34 +373,34 @@ Tensor priv_dual_lower_phases(const Tensor &w, const PrivSplitTable &t, const Te
     const auto l = lambdas(d64, best.to(w.dtype()).maximum(0.0));
     const auto on = [](const Tensor &m, const Tensor &v) { return v.multiply(m.expand_dims(1)); };
 
-    // the multipliers of the blocks, for the tests' record
+    // 22. the multipliers of the blocks, for the tests' record
     if (multipliers) {
         *multipliers = Tensor::concat({l[0], l[1], l[2]}, 2);
     }
 
-    // 22. each of the 7 rows' multipliers
+    // 23. each of the 7 rows' multipliers
     const Tensor lambda =
         Tensor::concat({on(in, l[0]), on(ac, l[0]), on(in, l[1]), on(in, l[2]) + on(un, l[0]),
                         on(ac, l[1]), on(ac, l[2]) + on(un, l[1]), on(un, l[2])},
                        2);
 
-    // 23. each row's offsets
+    // 24. each row's offsets
     const Tensor *o = d64.off;
     const Tensor off = Tensor::concat({in.multiply(o[0]), ac.multiply(o[0]), in.multiply(o[1]),
                                        in.multiply(o[2]) + un.multiply(o[0]), ac.multiply(o[1]),
                                        ac.multiply(o[2]) + un.multiply(o[1]), un.multiply(o[2])},
                                       1);
 
-    // 24. the certificate, and the Lagrangian's minimizer if asked for
+    // 25. the certificate, and the Lagrangian's minimizer if asked for
     Tensor tt;
     const Tensor at_best = priv_dual_certificate(w, C, off, lambda, minimizer ? &tt : nullptr);
 
-    // 25. the minimizer is the negated sign of the sum
+    // 26. the minimizer is the negated sign of the sum
     if (minimizer) {
         *minimizer = tt.sign().negative(); // (N, K, q): the Lagrangian's minimizer
     }
 
-    // 26. the certified bound
+    // 27. the certified bound
     return at_best;
 }
 

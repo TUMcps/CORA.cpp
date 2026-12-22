@@ -65,6 +65,8 @@ using cora::nn::ReLU;
 using cora::nn::vnncomp_options;
 using cora::nn::ZonotackTrace;
 
+// The networks and properties of the tests
+
 /// The dense ReLU chain of the layer sizes, the identity last.
 NeuralNetwork aux_net(oracle::Random &rnd, const std::vector<int64_t> &sizes, double scale) {
     std::vector<Layer> layers;
@@ -80,6 +82,7 @@ NeuralNetwork aux_net(oracle::Random &rnd, const std::vector<int64_t> &sizes, do
 /// A residual ReLU network from 3 inputs to 3 outputs: kind 0 an identity and a mapped skip of the
 /// input, 1 layers that read the input with several residuals (two of one output), 2 two blocks.
 [[maybe_unused]] NeuralNetwork aux_graph_net(oracle::Random &rnd, int kind) {
+    // a layer of random weights and a mapped skip of one
     const auto layer = [&](int64_t m, int64_t n, double scale) {
         return Layer{rnd.matrix(m, n) * scale, rnd.point(m) * 0.1};
     };
@@ -87,6 +90,7 @@ NeuralNetwork aux_net(oracle::Random &rnd, const std::vector<int64_t> &sizes, do
         return std::make_shared<Layer>(layer(m, n, scale));
     };
     const Activation R = Activation::relu, I = Activation::identity;
+    // by kind: the skips of one network
     if (kind % 3 == 0) {
         Layer l0 = layer(5, 3, 0.8), l1 = layer(5, 5, 0.6), l2 = layer(3, 5, 0.7);
         l1.residuals = {{0, nullptr}};
@@ -347,6 +351,7 @@ Tensor aux_plain(const Tensor &t) { return t + 0.0; }
                                             int64_t outputs) {
     Conv2dOptions strided;
     strided.stride = {2, 2};
+    // the sides of the two feature maps, then the kernels and the layers
     const int64_t half = (size - 3) / 2 + 1, last = half - 2;
     const Tensor K1 = rnd.matrix(channels, 9) * 0.3, K2 = rnd.matrix(2 * channels, 9) * 0.2;
     return NeuralNetwork({Conv2d(K1.reshape({channels, 1, 3, 3}),
@@ -367,6 +372,7 @@ Tensor aux_plain(const Tensor &t) { return t + 0.0; }
     const NnProperty base = aux_property(rnd, n, m, 1, width, 1, 0.0);
     const double least = aux_least_row(rnd, nn, base);
     std::map<std::string, int> seen;
+    // one run per offset, by the comparison of the preset's refinement
     for (const double gap : gaps) {
         NnProperty p = base;
         p.b = p.b.full_like(p.b.shape(), least + gap);

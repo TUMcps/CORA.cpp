@@ -53,11 +53,16 @@ NeuralNetwork aux_pool_net(oracle::Random &rnd, int64_t size, int64_t channels, 
          {rnd.matrix(outputs, channels * pooled * pooled) * 0.2, rnd.point(outputs) * 0.1}});
 }
 
-/// cora on a dense chain, linearizenn, cersyve, cifar100, tinyimagenet and relusplitter on
-/// residual networks.
-void aux_check_graphs(oracle::Random &rnd) {
+/// cora on a dense chain (all ReLU rows and a remembered neuron split).
+void aux_check_cora(oracle::Random &rnd) {
     const NeuralNetwork dense = aux_net(rnd, {4, 10, 10, 3}, 0.6);
     aux_check_preset(rnd, "cora_2024", dense, 4, 3, 0.3, {-0.8, -0.2, 0.01}, 5);
+}
+
+/// linearizenn, cersyve, cifar100, tinyimagenet and relusplitter on residual networks, and
+/// relusplitter on a dense chain.
+void aux_check_graphs(oracle::Random &rnd) {
+    const NeuralNetwork dense = aux_net(rnd, {4, 10, 10, 3}, 0.6);
     for (int kind = 0; kind < 3; ++kind) {
         const NeuralNetwork graph = aux_graph_net(rnd, kind);
         for (const std::string benchmark :
@@ -94,12 +99,17 @@ int main() {
     if (!oracle::available()) {
         return 0;
     }
-    oracle::run("neuralNetwork.verifyCrownBab", [&](oracle::Random &rnd) {
+    oracle::run("neuralNetwork.verifyZonotack", [&](oracle::Random &rnd) {
+        if (oracle::pass() == "lean") {
+            aux_check_cora(rnd);
+        }
+    });
+    oracle::run("neuralNetwork.verifyReluBab", [&](oracle::Random &rnd) {
         if (oracle::pass() == "lean") {
             aux_check_graphs(rnd);
         }
     });
-    oracle::run("neuralNetwork.verifyReluBab", [&](oracle::Random &rnd) {
+    oracle::run("neuralNetwork.verifyCrownBab", [&](oracle::Random &rnd) {
         if (oracle::pass() == "lean") {
             aux_check_windows(rnd);
         }
