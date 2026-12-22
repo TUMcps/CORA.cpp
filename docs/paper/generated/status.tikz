@@ -7,6 +7,7 @@
 % Krylov windows, linprog, ...); a line is certified if all rows of its file are bit-identical (files of
 % constructors, accessors and rows out of scope left out). Not counted: Python bindings, tensor operations
 % and backends, threads, options, errors, display, settings and class plumbing (coracpp-algorithms.json).
+% Suggestions, whose answers other code checks (property tested, in no bar), in lines: AFF 0, NLN 0, AINNCS 0, VNN-COMP 228.
 % Sized in \linewidth; no \resizebox.
 \begin{tikzpicture}
 \footnotesize
@@ -137,19 +138,19 @@
 \draw[black, line width=0.2pt] [rounded corners=1.5pt] ([yshift=-5.5pt]axis cs:0,2) rectangle ([yshift=5.5pt]axis cs:101.818,2);
 \node[anchor=west, font=\ttfamily\scriptsize, inner sep=3pt] at (axis cs:101.818,2) {1635/3076};
 \begin{scope}\clip[rounded corners=1.5pt] ([yshift=-5.5pt]axis cs:0,3) rectangle ([yshift=5.5pt]axis cs:100,3);
-\fill[CORAcolorReachSet] ([yshift=-5.5pt]axis cs:0,3) rectangle ([yshift=5.5pt]axis cs:33.7379,3);
-\fill[CORAcolorReachSet!50!CORAcolorReachSet2] ([yshift=-5.5pt]axis cs:33.7379,3) rectangle ([yshift=5.5pt]axis cs:87.2977,3);
-\fill[CORAcolorReachSet2] ([yshift=-5.5pt]axis cs:87.2977,3) rectangle ([yshift=5.5pt]axis cs:100,3);
+\fill[CORAcolorReachSet] ([yshift=-5.5pt]axis cs:0,3) rectangle ([yshift=5.5pt]axis cs:37.1658,3);
+\fill[CORAcolorReachSet!50!CORAcolorReachSet2] ([yshift=-5.5pt]axis cs:37.1658,3) rectangle ([yshift=5.5pt]axis cs:86.0071,3);
+\fill[CORAcolorReachSet2] ([yshift=-5.5pt]axis cs:86.0071,3) rectangle ([yshift=5.5pt]axis cs:100,3);
 \end{scope}
 \draw[black, line width=0.2pt] [rounded corners=1.5pt] ([yshift=-5.5pt]axis cs:0,3) rectangle ([yshift=5.5pt]axis cs:100,3);
-\node[anchor=west, font=\ttfamily\scriptsize, inner sep=3pt] at (axis cs:100,3) {834/2472};
+\node[anchor=west, font=\ttfamily\scriptsize, inner sep=3pt] at (axis cs:100,3) {834/2244};
 \end{axis}
 \begin{axis}[at={(arch.south west)}, anchor=south west, height=2.12cm, width=2.12cm, xmax=100, hide axis, clip=false]
 \addplot[draw=none] coordinates {(0,0) (0,3)};
 \node[font=\ttfamily\scriptsize, text=white, inner sep=0pt] at (axis cs:31.6195,0) {63.2\%};
 \node[font=\ttfamily\scriptsize, text=white, inner sep=0pt] at (axis cs:27.4351,1) {54.9\%};
 \node[font=\ttfamily\scriptsize, text=white, inner sep=0pt] at (axis cs:26.5767,2) {53.2\%};
-\node[font=\ttfamily\scriptsize, text=white, inner sep=0pt] at (axis cs:16.8689,3) {33.7\%};
+\node[font=\ttfamily\scriptsize, text=white, inner sep=0pt] at (axis cs:18.5829,3) {37.2\%};
 \end{axis}
 
 \node[anchor=north, inner sep=0pt] at ([xshift=-0.072cm, yshift=-0.4cm]arch.south)

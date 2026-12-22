@@ -18,14 +18,14 @@ Over the 85 instances, 2336 of 3361 rows (69.5%) that they execute and that can 
 
 ## Executed source lines, by status
 
-The lines of `src/` and `include/` that the instances of a category execute (a line once), by the worst status of the rows that their file's tags name (`// CORA:`, private functions of CORA included; `// CORA.cpp:`, the ledger of CORA.cpp's own algorithms and solvers). This is panel (b) of the status figure of the paper. `left out`: files with only rows that are out of scope, plumbing or not comparable with CORALean. The kinds that are not counted are listed below.
+The lines of `src/` and `include/` that the instances of a category execute (a line once), by the worst status of the rows that their file's tags name (`// CORA:`, private functions of CORA included; `// CORA.cpp:`, the ledger of CORA.cpp's own algorithms and solvers). This is panel (b) of the status figure of the paper. `suggestions`: files whose answers other code checks, property tested and not counted ([coracpp-algorithms.md](coracpp-algorithms.md)). `left out`: files with only rows that are out of scope, plumbing or not comparable with CORALean. The kinds that are not counted are listed below.
 
-| category | instances | counted lines | oracle | property | ported | untested | todo | left out |
-|---|---|---|---|---|---|---|---|---|
-| AFF | 47 | 6817 | 4311 | 2506 | 0 | 0 | 0 | 330 |
-| NLN | 12 | 7166 | 3932 | 3234 | 0 | 0 | 0 | 515 |
-| AINNCS | 26 | 3076 | 1635 | 1439 | 2 | 0 | 0 | 308 |
-| VNN-COMP | 24 | 2472 | 834 | 1324 | 314 | 0 | 0 | 86 |
+| category | instances | counted lines | oracle | property | ported | untested | todo | suggestions | left out |
+|---|---|---|---|---|---|---|---|---|---|
+| AFF | 47 | 6817 | 4311 | 2506 | 0 | 0 | 0 | 0 | 330 |
+| NLN | 12 | 7166 | 3932 | 3234 | 0 | 0 | 0 | 0 | 515 |
+| AINNCS | 26 | 3076 | 1635 | 1439 | 2 | 0 | 0 | 0 | 308 |
+| VNN-COMP | 24 | 2244 | 834 | 1096 | 314 | 0 | 0 | 228 | 86 |
 
 ### Lines that are not counted, by kind
 
