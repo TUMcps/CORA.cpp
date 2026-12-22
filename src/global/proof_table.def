@@ -36,7 +36,7 @@
 #define PROOF_ALGORITHM(...)
 #endif
 
-PROOF_COMMIT("179a31d203160d6f8edfc0f629140d3c3d3e5119")
+PROOF_COMMIT("8a4167fe8437ecbdfe90acd13b42da59559a8cbb")
 
 // the oracle operations: name, status, reason, theorems, what a proven one is restricted to
 PROOF_OP(
@@ -696,12 +696,7 @@ PROOF_OP(
     "Float.Interval.sum₂_outer;CORALean.Float.Interval.sum₂_outer_image",
     "")
 PROOF_OP("interval.supportFunc", proven, "", "CORALean.Float.Interval.boundDot_le", "")
-PROOF_OP(
-    "interval.supportFuncCora",
-    unproven,
-    "`Float.Interval.boundDotCora` (CORA's order) has no theorem",
-    "",
-    "")
+PROOF_OP("interval.supportFuncCora", proven, "", "CORALean.Float.Interval.boundDotMidRad_le", "")
 PROOF_OP("interval.supremum", proven, "", "CORALean.Float.Interval.supremum_mem_toSet", "")
 PROOF_OP(
     "interval.tan",
@@ -1111,8 +1106,8 @@ PROOF_OP(
     "Layer.sigmoidRegression_encloses;CORALean.Layer.sigmoidRegressionExact_encloses;CORALean."
     "Layer.tanh_encloses;CORALean.Layer.tanhSingh_encloses;CORALean.Layer.tanhRegression_"
     "encloses;CORALean.Layer.tanhRegressionExact_encloses;CORALean.Layer.activation_encloses;"
-    "CORALean.Layer.elementwiseAffine_encloses;CORALean.Layer.batchNorm_encloses;CORALean."
-    "Layer.conv_encloses;CORALean.Layer.avgPool_encloses",
+    "CORALean.Layer.elementwiseAffine_encloses;CORALean.Layer.avgPoolStencil_encloses;CORALean."
+    "Layer.batchNormFold_encloses;CORALean.Layer.lipConstrLinearFold_encloses",
     "not the layer kind `poly` (conditional), batch normalisation, Lipschitz-constrained "
     "linear and average pooling layers")
 PROOF_OP(
@@ -1207,11 +1202,9 @@ PROOF_OP(
     "")
 PROOF_OP(
     "neuralNetwork.propagateBounds",
-    conditional,
-    "`Float.IntervalChain.fwd_outer` assumes `c.Encloses r`: the handler builds the chain with "
-    "its private box `aux_reluBox` and `reluDerEnclosure`; no theorem gives `Encloses` for "
-    "that chain",
+    proven,
     "",
+    "CORALean.Float.IntervalChain.propagateBounds_outer",
     "")
 PROOF_OP(
     "neuralNetwork.refine",
@@ -1283,8 +1276,8 @@ PROOF_OP(
     "Layer.sigmoidRegression_encloses;CORALean.Layer.sigmoidRegressionExact_encloses;CORALean."
     "Layer.tanh_encloses;CORALean.Layer.tanhSingh_encloses;CORALean.Layer.tanhRegression_"
     "encloses;CORALean.Layer.tanhRegressionExact_encloses;CORALean.Layer.activation_encloses;"
-    "CORALean.Layer.elementwiseAffine_encloses;CORALean.Layer.batchNorm_encloses;CORALean."
-    "Layer.conv_encloses;CORALean.Layer.avgPool_encloses",
+    "CORALean.Layer.elementwiseAffine_encloses;CORALean.Layer.avgPoolStencil_encloses;CORALean."
+    "Layer.batchNormFold_encloses;CORALean.Layer.lipConstrLinearFold_encloses",
     "not the layer kind `poly` (conditional), batch normalisation, Lipschitz-constrained "
     "linear and average pooling layers")
 PROOF_OP(
@@ -1432,7 +1425,12 @@ PROOF_OP(
     "")
 PROOF_OP("polyZonotope.enclose", proven, "", "CORALean.Float.PolyZonotope.encloseShared_outer", "")
 PROOF_OP("polyZonotope.exactPlus", proven, "", "CORALean.Float.PolyZonotope.exactPlus_outer", "")
-PROOF_OP("polyZonotope.getSubset", proven, "", "CORALean.Float.PolyZonotope.getSubset_outer", "")
+PROOF_OP(
+    "polyZonotope.getSubset",
+    proven,
+    "",
+    "CORALean.Float.PolyZonotope.substituteFactors_outer",
+    "")
 PROOF_OP("polyZonotope.interval", proven, "", "CORALean.Float.PolyZonotope.interval_contains", "")
 PROOF_OP(
     "polyZonotope.isBounded",
@@ -1510,11 +1508,9 @@ PROOF_OP(
     "")
 PROOF_OP(
     "polyZonotope.resolve",
-    unproven,
-    "the handler composes `getSubset`, `construct`, `foldConstants`, `compactFactors` and the "
-    "oracle's `nonzeroIndepGens` inline; no theorem states the composition (and none is about "
-    "`nonzeroIndepGens`)",
+    proven,
     "",
+    "CORALean.Float.PolyZonotope.substituteFactors_outer",
     "")
 PROOF_OP("polyZonotope.restoreId", proven, "", "CORALean.Float.PolyZonotope.padBack_exact", "")
 PROOF_OP(
@@ -1786,14 +1782,7 @@ PROOF_OP(
     " no theorem says what the numbering satisfies",
     "",
     "")
-PROOF_OP(
-    "stl.combineNext",
-    unproven,
-    "undecided: `combineNextFloat` merges `next a (next b)` where `addUp a b <= addDown a b`, "
-    "which always holds at `nearest`, so the nearest run merges inexact sums that the proven "
-    "run (`combineNextFloat_toReal`, sound arithmetic) keeps nested",
-    "",
-    "")
+PROOF_OP("stl.combineNext", proven, "", "CORALean.STL.Tree.combineNextFloat_toReal", "")
 PROOF_OP(
     "stl.conjunctiveNormalForm",
     proven,
@@ -2226,42 +2215,30 @@ PROOF_OP(
     "")
 PROOF_OP("zonoBundle.isIntersecting", proven, "", "CORALean.Float.step_disjointBundles_sound", "")
 PROOF_OP("zonoBundle.isequal", proven, "", "CORALean.Float.ZonoBundle.isequal_sound", "")
-PROOF_OP(
-    "zonoBundle.lift",
-    unproven,
-    "no named theorem about `Float.ZonoBundle.reindex`: only the anonymous instance field "
-    "about `(..).materialise` in ContSet/ZonoBundle/Float/Instances.lean",
-    "",
-    "")
+PROOF_OP("zonoBundle.lift", proven, "", "CORALean.Float.ZonoBundle.reindex_exact", "")
 PROOF_OP(
     "zonoBundle.mtimes",
-    unproven,
-    "no named theorem about `Float.ZonoBundle.mtimes`: only the anonymous instance field about "
-    "`(..).materialise` in ContSet/ZonoBundle/Float/Instances.lean",
+    proven,
     "",
+    "CORALean.Float.ZonoBundle.mtimes_outer;instance field `mtimes_outer` (ContSet/ZonoBundle/"
+    "Float/Instances.lean)",
     "")
 PROOF_OP("zonoBundle.origin", proven, "", "CORALean.Float.ZonoBundle.origin_exact", "")
 PROOF_OP(
     "zonoBundle.plus",
-    unproven,
-    "no named theorem about `Float.ZonoBundle.plus`: only the anonymous instance field about "
-    "`(..).materialise` in ContSet/ZonoBundle/Float/Instances.lean",
+    proven,
     "",
+    "CORALean.Float.ZonoBundle.plus_outer;instance field `plus_outer` (ContSet/ZonoBundle/"
+    "Float/Instances.lean)",
     "")
-PROOF_OP(
-    "zonoBundle.project",
-    unproven,
-    "no theorem about `Float.ZonoBundle.project` (the float instances prove plus, reduce, "
-    "mtimes, reindex only)",
-    "",
-    "")
+PROOF_OP("zonoBundle.project", proven, "", "CORALean.Float.ZonoBundle.project_outer", "")
 PROOF_OP("zonoBundle.quadMapCora", proven, "", "CORALean.Float.ZonoBundle.quadMapCora_outer", "")
 PROOF_OP(
     "zonoBundle.reduce",
-    unproven,
-    "no named theorem about `Float.ZonoBundle.reduce`: only the anonymous instance field about "
-    "`(..).materialise` in ContSet/ZonoBundle/Float/Instances.lean",
+    proven,
     "",
+    "CORALean.Float.ZonoBundle.reduce_outer;instance field `reduce_outer` (ContSet/ZonoBundle/"
+    "Float/Instances.lean)",
     "")
 PROOF_OP("zonoBundle.replace", proven, "", "CORALean.Float.ZonoBundle.replace_toSet", "")
 PROOF_OP("zonoBundle.zonotope", proven, "", "CORALean.Float.ZonoBundle.zonotope_contains", "")
@@ -3100,17 +3077,12 @@ PROOF_ROW("contSet/polytope/priv_compact_zeros", "", "polytope.compactRows")
 PROOF_ROW("contSet/polytope/priv_equalityToInequality", "", "polytope.compactRows")
 PROOF_ROW(
     "contSet/polytope/priv_feasiblePoint",
-    "",
+    "the feasible point and the Chebyshev center are the solver's raw answer "
+    "(`chebyshevCenterFloat`, no theorem)",
     "polytope.boxPrograms polytope.hullPrograms polytope.programs")
 PROOF_ROW("contSet/polytope/priv_normalizeConstraints", "", "polytope.compactRows")
-PROOF_ROW(
-    "contSet/polytope/priv_representsa_emptySet",
-    "",
-    "polytope.boxPrograms polytope.hullPrograms polytope.programs")
-PROOF_ROW(
-    "contSet/polytope/priv_supportFunc",
-    "",
-    "polytope.boxPrograms polytope.hullPrograms polytope.programs")
+PROOF_ROW("contSet/polytope/priv_representsa_emptySet", "", "polytope.programs")
+PROOF_ROW("contSet/polytope/priv_supportFunc", "", "polytope.programs")
 PROOF_ROW("contSet/polytope/project", "", "polytope.project polytope.projectHighDim")
 PROOF_ROW("contSet/polytope/projectHighDim", "", "polytope.project polytope.projectHighDim")
 PROOF_ROW("contSet/polytope/representsa_", "", "polytope.representsa")
@@ -3291,7 +3263,8 @@ PROOF_ROW(
     "restructure")
 PROOF_ROW(
     "coracpp/polytope/box_programs",
-    "",
+    "`LinearPrograms` also returns raw solver answers: the Chebyshev center, and a maximum's "
+    "point where no point holds exactly; the certified bounds do not carry the row",
     "polytope.boxPrograms polytope.hullPrograms polytope.programs")
 PROOF_ROW(
     "coracpp/taylm/from_sets",
@@ -3398,19 +3371,21 @@ PROOF_ROW(
 PROOF_ROW("nn/layers/findRegionPolys", "", "nnLayer.findRegionPolys")
 PROOF_ROW("nn/layers/getMergeBuckets", "", "nnLayer.mergeBuckets")
 PROOF_ROW("nn/layers/nnActivationLayer", "", "neuralNetwork.evaluate")
-PROOF_ROW(
-    "nn/layers/nnAvgPool2DLayer",
-    "the handler rounds `1/area` up inline; `Layer.avgPool_encloses` is about that weight, not "
-    "about the mean",
-    "neuralNetwork.evaluate")
-PROOF_ROW(
-    "nn/layers/nnBatchNormLayer",
-    "the handler folds `scale`, `var`, `mean`, `epsilon` into factor and bias inline (rounded);"
-    " `Layer.batchNorm_encloses` is about the folded factor and bias",
-    "neuralNetwork.evaluate")
+PROOF_ROW("nn/layers/nnAvgPool2DLayer", "", "neuralNetwork.evaluate")
+PROOF_ROW("nn/layers/nnBatchNormLayer", "", "neuralNetwork.evaluate")
 PROOF_ROW("nn/layers/nnCompositeLayer", "", "neuralNetwork.evaluateGraph")
-PROOF_ROW("nn/layers/nnConv2DLayer", "", "neuralNetwork.evaluate")
-PROOF_ROW("nn/layers/nnConvTranspose2DLayer", "", "neuralNetwork.evaluate")
+PROOF_ROW(
+    "nn/layers/nnConv2DLayer",
+    "the handler runs `Layer.linear` on a stencil it builds inline; no theorem states that it "
+    "is the convolution (`Layer.conv_encloses` is about `Layer.conv`, which the handler does "
+    "not run)",
+    "neuralNetwork.evaluate")
+PROOF_ROW(
+    "nn/layers/nnConvTranspose2DLayer",
+    "the handler runs `Layer.linear` on a stencil it builds inline; no theorem states that it "
+    "is the convolution (`Layer.conv_encloses` is about `Layer.conv`, which the handler does "
+    "not run)",
+    "neuralNetwork.evaluate")
 PROOF_ROW("nn/layers/nnElementwiseAffineLayer", "", "neuralNetwork.evaluate")
 PROOF_ROW("nn/layers/nnExpLayer", "", "neuralNetwork.evaluate nnLayer.evaluateZonotope")
 PROOF_ROW("nn/layers/nnGeneratorReductionLayer", "", "nnLayer.generatorReduction")
@@ -3423,11 +3398,7 @@ PROOF_ROW(
     "nn/layers/nnLinearLayer",
     "",
     "neuralNetwork.backpropZonotopeBatch neuralNetwork.evaluate nnLayer.backpropZonotopeBatch")
-PROOF_ROW(
-    "nn/layers/nnLipConstrLinearLayer",
-    "the handler divides `W` and `b` by the Lipschitz row norms inline (rounded); `Layer."
-    "linear_encloses` is about the divided weights",
-    "neuralNetwork.evaluate")
+PROOF_ROW("nn/layers/nnLipConstrLinearLayer", "", "neuralNetwork.evaluate")
 PROOF_ROW("nn/layers/nnMaxPool2DLayer", "", "neuralNetwork.evaluateGraph")
 PROOF_ROW("nn/layers/nnReLULayer", "", "neuralNetwork.evaluate nnLayer.evaluateZonotope")
 PROOF_ROW("nn/layers/nnReshapeLayer", "", "neuralNetwork.evaluate")
