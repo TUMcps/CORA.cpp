@@ -8,7 +8,8 @@
 // set U; a flow of one's own takes the steps of its start. Every time-interval set is checked
 // against the specifications; a violation ends the analysis. The guards that the sets meet are
 // intersected and each intersection is mapped by its reset. A start time [t0, t1] computes from t0
-// and widens the times of the sets by t1 - t0.
+// and widens the times of the sets by t1 - t0. A set with NaN or an infinite entry is
+// Error::reach_set_explosion.
 //
 // Syntax:
 //           out = priv_location_reach(loc, index, R0, t_start, t_final, U, dt, alg, specs, final);
@@ -32,7 +33,7 @@
 
 // Authors:       Claude Opus 5.5
 // Written:       09-November-2026
-// Last update:   11-December-2026
+// Last update:   22-December-2026
 // Reviewed:      ---
 
 // CORA authors: Matthias Althoff, Niklas Kochdumper, Mark Wetzlinger
@@ -73,6 +74,7 @@
 #include "dynamics/lin_param_sys/private/priv.h"
 #include "dynamics/linear_sys/private/priv.h"
 #include "dynamics/linear_sys/private/priv_float_step.h"
+#include "sets/cont_set/private/priv_check_finite.h"
 
 #include <cmath>
 #include <cstddef>
@@ -392,6 +394,8 @@ std::pair<ReachSet<Set>, bool> aux_flow(const Location &loc, int64_t index, cons
                                         const Zonotope &U_state, double dt,
                                         const alg::HybridStandard &alg,
                                         const std::vector<Specification> &specs) {
+    // a set with NaN would leave the invariant and miss every guard, and end the flow unnoticed
+    priv_check_finite(*R0);
     ReachSet<Set> R;
     R.location = index;
     R.time_point.push_back(R0);
@@ -418,6 +422,8 @@ std::pair<ReachSet<Set>, bool> aux_flow(const Location &loc, int64_t index, cons
         R.time_point.push_back(step.time_point());
         R.time_point_times.push_back(
             {t0 + static_cast<double>(k + 1) * dt, t0 + static_cast<double>(k + 1) * dt});
+        priv_check_finite(*ti);
+        priv_check_finite(*R.time_point.back());
         if (!aux_specs_hold(specs, ti)) {
             return {R, false};
         }

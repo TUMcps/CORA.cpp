@@ -1,7 +1,8 @@
 // evaluate_point - whether an atomic proposition holds at a state
 //
 // True if the proposition can hold in loc and the dimensions dims of x lie in its set, by the set's
-// contains at the default tolerance. A dimension beyond x is Error::dimension_mismatch.
+// contains at the default tolerance. A dimension beyond x is Error::dimension_mismatch, a
+// state that is NaN or infinite in them Error::reach_set_explosion.
 //
 // Syntax:
 //           bool res = ap.evaluate_point(x);
@@ -18,7 +19,7 @@
 
 // Authors:       Claude Opus 5.5
 // Written:       15-December-2026
-// Last update:   ---
+// Last update:   22-December-2026
 // Reviewed:      ---
 
 // CORA authors: Benedikt Seidl
@@ -31,6 +32,7 @@
 #include "cora/global/settings.h"
 #include "cora/global/tensor/tensor.h"
 #include "cora/specification/atomic_proposition.h"
+#include "sets/cont_set/private/priv_check_finite.h"
 
 #include <algorithm>
 #include <cstdint>
@@ -53,6 +55,14 @@ void aux_check_inputs(const Tensor &x, const std::vector<int64_t> &dims) {
     }
 }
 
+/// Raises if the state of a trace is not finite.
+void aux_check_state(const Tensor &y) {
+    if (!sets::priv_all_finite(y)) {
+        CORA_FAIL(Error::reach_set_explosion,
+                  "the state has NaN or infinite entries, so the proposition has no answer on it");
+    }
+}
+
 } // namespace
 
 
@@ -65,8 +75,11 @@ bool AtomicProposition::evaluate_point(const Tensor &x, int64_t loc) const {
         aux_check_inputs(x, dims_);
     }
 
-    // 1. in the location, and the dimensions of x in the set
-    return contains_loc(loc) && set_->contains(x.take(dims_, 0)).all();
+    // 1. the dimensions of x, which must be finite: a NaN has no answer
+    const Tensor y = x.take(dims_, 0);
+    aux_check_state(y);
+    // 2. in the location, and the dimensions of x in the set
+    return contains_loc(loc) && set_->contains(y).all();
 }
 
 } // namespace cora::specification

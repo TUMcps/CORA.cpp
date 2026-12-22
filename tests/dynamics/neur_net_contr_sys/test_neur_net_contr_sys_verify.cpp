@@ -16,10 +16,14 @@
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/dynamics/neur_net_contr_sys/neur_net_contr_sys.h"
+#include "cora/dynamics/nonlinear_sys/nonlinear_sys.h"
 #include "cora/global/error.h"
+#include "cora/global/expr.h"
 #include "cora/global/rng.h"
 #include "cora/global/settings.h"
 #include "cora/global/tensor/tensor.h"
+#include "cora/nn/layer/nonlinear/tanh.h"
+#include "cora/nn/neural_network/neural_network.h"
 #include "cora/sets/cont_set/cont_set.h"
 #include "cora/sets/interval/interval.h"
 #include "cora/sets/polytope/polytope.h"
@@ -29,6 +33,7 @@
 
 #include <cmath>
 #include <cstddef>
+#include <optional>
 #include <string>
 #include <utility>
 #include <vector>
@@ -36,6 +41,8 @@
 using namespace cora;
 using namespace cora::sets;
 using namespace cora::dynamics;
+using namespace cora::nn;
+using namespace cora::tensor;
 using namespace cora::specification;
 using namespace fixture;
 using test::check;
@@ -160,6 +167,25 @@ void a_violating_run_does_not_verify_the_whole_set(const std::string &b) {
         sys.verify(PolyZonotope(X0()), U(), 0.5, options(), loose, 10, rng);
     check(verified.verdict == Verdict::verified && verified.pieces_verified == 1,
           b + ": verified by the reach of the whole set");
+}
+
+/// A reach from the start of a violating run that explodes (tan at its pole) confirms nothing.
+void an_explosion_does_not_falsify(const std::string &b) {
+    const NonlinearSys tangent(
+        [](const std::vector<Expr> &x, const std::vector<Expr> &u) {
+            return std::vector<Expr>{tan(x[0]) + u[0]};
+        },
+        1, 1);
+    const NeuralNetwork net({{Tensor({{0.5}}), Tensor({0.0})}, Tanh()});
+    const NeurNetContrSys sys(tangent, net, 0.1);
+    ClosedLoopOptions o;
+    o.plant = {.time_step = 0.05, .taylor_terms = 4, .zonotope_order = 20};
+    const Zonotope near_pole(Tensor({1.55}), Tensor({{0.001}}));
+    const Specification left = Specification::safe_set(Polytope(Tensor({{1.0}}), Tensor({1.5})));
+    cora::Rng rng(2);
+    const ClosedLoopVerdict v =
+        sys.verify(near_pole, std::nullopt, 0.2, o, TimedSpecification{left}, 5, rng);
+    check(v.verdict == Verdict::unknown && v.exploded, b + ": an explosion is unknown");
 }
 
 /// A specification the sets cannot show but no run violates is unknown.
@@ -334,6 +360,7 @@ int main() {
         instants_are_checked_at_the_steps(b);
         without_an_rng_the_runs_are_seeded(b);
         a_violating_run_does_not_verify_the_whole_set(b);
+        an_explosion_does_not_falsify(b);
         a_hard_specification_is_unknown(b);
         the_pieces_cover_the_initial_set(b);
         splitting_verifies(b);

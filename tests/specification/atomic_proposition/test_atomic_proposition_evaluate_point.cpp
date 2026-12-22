@@ -20,6 +20,7 @@
 #include "cora/specification/atomic_proposition.h"
 #include "testing.h"
 
+#include <cmath>
 #include <cstdint>
 #include <string>
 #include <vector>
@@ -55,6 +56,12 @@ void run(const std::string &b) {
                                std::vector<int64_t>{0, 2}, {2});
     check(aq.evaluate_point(vec({1, 100, 2}), 2) && !aq.evaluate_point(vec({1, 100, 2}), 1),
           b + ": the location");
+    // a NaN in a dimension of the proposition has no answer
+    const double nan = std::nan("");
+    check(test::raises([&] { (void)aq.evaluate_point(vec({nan, 100, 2}), 2); },
+                       Error::reach_set_explosion) &&
+              aq.evaluate_point(vec({1, nan, 2}), 2),
+          b + ": a state with NaN");
     // an invalid input is refused
     check(test::raises([&aq] { aq.evaluate_point(vec({1, 2})); }, Error::dimension_mismatch),
           b + ": too short a state");

@@ -2,7 +2,8 @@
 //
 // True if the proposition cannot hold in loc or the projection of S onto its dimensions is not
 // contained in its set, by the sets' contains at the default tolerance. A pair of classes without
-// a containment test is Error::noops.
+// a containment test is Error::noops; a set with NaN, or with an infinite center or generator, is
+// Error::reach_set_explosion.
 //
 // Syntax:
 //           bool res = ap.can_be_false(S);
@@ -19,7 +20,7 @@
 
 // Authors:       Claude Opus 5.5
 // Written:       15-December-2026
-// Last update:   ---
+// Last update:   22-December-2026
 // Reviewed:      ---
 
 // CORA authors: Benedikt Seidl
@@ -32,6 +33,7 @@
 #include "cora/sets/registry.h"
 #include "cora/sets/set.h"
 #include "cora/specification/atomic_proposition.h"
+#include "sets/cont_set/private/priv_check_finite.h"
 
 #include <cstdint>
 
@@ -44,8 +46,14 @@ bool AtomicProposition::can_be_false(const sets::Set &S, int64_t loc) const {
     // check inputs
     InputChecks checks;
 
-    // 1. outside the location, or the projection leaves the set
-    return !contains_loc(loc) || !sets::contains(*set_, *S->project(dims_));
+    // 1. outside the location it is violated
+    if (!contains_loc(loc)) {
+        return true;
+    }
+    // 2. a set with NaN has no answer
+    sets::priv_check_finite(*S);
+    // 3. the projection leaves the set
+    return !sets::contains(*set_, *S->project(dims_));
 }
 
 } // namespace cora::specification

@@ -9,6 +9,10 @@
 // by step, in the window only if there is one; a window outside the horizon is a violation. The
 // points form converts the set to a polytope (Error::noops for a class that has no conversion).
 //
+// A set or a point that is checked and has a NaN raises Error::reach_set_explosion, and so does an
+// infinite center or generator; the infinite bounds of an interval or a polytope are meant. A
+// custom predicate gets the set as it is.
+//
 // Syntax:
 //           ok = spec.check(R);
 //           ok = spec.check(R, {t0, t1});
@@ -36,7 +40,7 @@
 
 // Authors:       Claude Sonnet 5.5
 // Written:       29-September-2026
-// Last update:   08-December-2026
+// Last update:   22-December-2026
 // Reviewed:      ---
 
 // CORA authors: Niklas Kochdumper, Tobias Ladner
@@ -54,8 +58,11 @@
 #include "cora/sets/poly_zonotope/poly_zonotope.h"
 #include "cora/sets/registry.h"
 #include "cora/specification/specification.h"
+#include "sets/cont_set/private/priv_check_finite.h"
 #include "specification/private/priv_polytope_of.h"
 
+#include <algorithm>
+#include <cmath>
 #include <cstddef>
 #include <cstdint>
 #include <optional>
@@ -98,6 +105,8 @@ bool aux_check_set(const ContSet &S, const ContSet &R, SpecType type) {
     const BinaryOp op = type == SpecType::safe_set ? BinaryOp::contains : BinaryOp::is_intersecting;
     // not under the input checks: a nested entry does not check, and the operands must fit
     sets::detail::check_operands(op, S, R, std::nullopt);
+    // a NaN compares false: the set would lie in any halfspace, and meet none
+    sets::priv_check_finite(R);
     if (type == SpecType::safe_set) {
         return sets::detail::contains_impl(S, R, std::nullopt);
     }
@@ -105,10 +114,15 @@ bool aux_check_set(const ContSet &S, const ContSet &R, SpecType type) {
     return type == SpecType::invariant ? intersecting : !intersecting;
 }
 
-/// The point i of the (N, n) points, as a vector.
+/// The point i of the (N, n) points, as a vector; one that is not finite has no answer.
 Tensor aux_point(const Tensor &points, const std::vector<double> &data, std::size_t i) {
     const int64_t n = points.shape()[1];
     const std::vector<double> row(data.begin() + i * n, data.begin() + (i + 1) * n);
+    if (!std::all_of(row.begin(), row.end(), [](double x) { return std::isfinite(x); })) {
+        CORA_FAIL(Error::reach_set_explosion,
+                  "the point " + std::to_string(i) +
+                      " has NaN or infinite entries, so the specification has no answer on it");
+    }
     return Tensor::like(points, row, {n});
 }
 

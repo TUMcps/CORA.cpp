@@ -7,7 +7,7 @@
 // intersections of one reversed row of each (closed, so touching counts as unsafe), pairs that do
 // not meet dropped. The formula holds if every conjunct has a disjunct that holds [1, Thm. 1].
 // Raises Error::not_supported for a nonlinear comparison and Error::wrong_value for a formula that
-// reads past the end of R.
+// reads past the end of R; a set with NaN that the formula reads is Error::reach_set_explosion.
 //
 // Syntax:
 //           bool res = priv_model_check_rtl(phi, R);
@@ -26,7 +26,7 @@
 
 // Authors:       Claude Opus 5.5
 // Written:       15-December-2026
-// Last update:   ---
+// Last update:   22-December-2026
 // Reviewed:      ---
 
 // CORA.cpp only: CORA's reachSet/private/priv_modelCheckingRTL
@@ -46,6 +46,7 @@
 #include "cora/sets/zonotope/zonotope.h"
 #include "cora/specification/rtl.h"
 #include "cora/specification/stl.h"
+#include "sets/cont_set/private/priv_check_finite.h"
 
 #include <algorithm>
 #include <cmath>
@@ -134,6 +135,7 @@ const S &aux_set(const ReachSet<S> &R, double a) {
 template <class S>
 bool aux_disjunct(const Rtl &d, const ReachSet<S> &R) {
     const ContSet &X = aux_set(R, d.time());
+    sets::priv_check_finite(X);
     const std::optional<std::vector<Polytope>> unsafe = aux_unsafe(d.lhs().formula(), X.dim());
     if (!unsafe) {
         return false;

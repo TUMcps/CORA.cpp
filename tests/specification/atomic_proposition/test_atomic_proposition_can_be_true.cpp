@@ -19,6 +19,7 @@
 #include "cora/specification/atomic_proposition.h"
 #include "testing.h"
 
+#include <cmath>
 #include <cstdint>
 #include <optional>
 #include <string>
@@ -68,6 +69,11 @@ void run(const std::string &b) {
           b + ": an ellipsoid");
     const AtomicProposition ap5(Polytope(mat({0, 1, 0}, 1, 3), vec({3})), std::nullopt, {2});
     check(ap5.can_be_true(set1, 2) && !ap5.can_be_true(set1, 1), b + ": the location");
+    // a set with NaN has no answer in the location, and is not looked at outside it
+    const Zonotope broken(vec({std::nan(""), 0, 0}), mat({1, 0, 0}, 1, 3));
+    check(test::raises([&] { (void)ap5.can_be_true(broken, 2); }, Error::reach_set_explosion),
+          b + ": a set with NaN");
+    check(!ap5.can_be_true(broken, 1), b + ": a set with NaN outside the location");
     // an invalid input is refused
     check(test::raises([&ap4] { ap4.can_be_true(Zonotope(vec({1}), mat({1}, 1, 1))); },
                        Error::wrong_value),
