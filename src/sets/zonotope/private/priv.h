@@ -231,13 +231,10 @@ double priv_zonotope_norm(const HostZonotope &Z, const std::vector<double> &p);
 bool priv_containment_vertex_enumeration(const HostZonotope &inner, const HostZonotope &outer,
                                          double tol);
 
-/// Whether `inner` is proved to lie in `outer`: the witness of the sufficient test of Sadraddini
-/// and Tedrake (CDC 2019, Thm. 3) that a linear program suggests passes priv_contains_witness.
-bool priv_containment_sadraddini_tedrake(const HostZonotope &inner, const HostZonotope &outer);
-
-/// The scaling of the same test, unchecked: the solver finds `inner` in the scaling of `outer`
-/// about its center, so in `outer` if it is at most 1; infinity if it finds none.
-double priv_containment_scaling(const HostZonotope &inner, const HostZonotope &outer);
+/// The scaling of the sufficient test of Sadraddini and Tedrake (CDC 2019, Thm. 3): the solver
+/// finds `inner` in that scaling of `outer` about its center, so in `outer` if it is at most 1;
+/// infinity if it finds none.
+double priv_containment_sadraddini_tedrake(const HostZonotope &inner, const HostZonotope &outer);
 
 /// Whether the suggested [Gamma beta] (outer.m x (inner.m + 1), row-major), G_in = G_out Gamma and
 /// c_in - c_out = G_out beta, proves that `inner` lies in `outer`, by priv_contains_zonotope on

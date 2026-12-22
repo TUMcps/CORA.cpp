@@ -13,7 +13,7 @@
 // Outputs:
 //           Z - zonotope with the center of I and a generator per axis with a radius: I is in Z
 //
-// See also: Interval::zonotope, Zonotope::contains, Zonotope::is_intersecting
+// See also: Interval::zonotope, Zonotope::is_intersecting
 
 // Authors:       Claude Opus 5.6
 // Written:       22-December-2026

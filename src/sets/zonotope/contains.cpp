@@ -7,11 +7,9 @@
 // "exact" picks polymax below dimension 4. A zonotope that is not full-dimensional is enlarged by
 // tol. Not for a batch.
 //
-// "approx" (for sets) is the sufficient test [1], a linear program. Checked (linprog_checked: by
-// default on lean), true comes only with a proof (priv_contains_zonotope), without tol: a set
-// that touches the boundary, and any set in a flat Z, has none. Unchecked, S lies in Z scaled by at
-// most 1 + tol, tol relative to the size of the sets. A NaN, or an infinite entry other than the
-// end of an interval, is Error::reach_set_explosion.
+// "approx" (for sets) is the sufficient test [1], a linear program: true if the solver finds S in Z
+// scaled by at most 1 + tol, tol relative to the size of the sets. No answer for a set is a proof.
+// A NaN, or an infinite entry other than the end of an interval, is Error::reach_set_explosion.
 //
 // Syntax:
 //           mask = Z.contains(p);
@@ -29,16 +27,16 @@
 //             "exact" (default)    exact
 //             "exact:venum"        exact, by the vertices of S
 //             "exact:polymax"      exact, by the support values of S along the facets of Z
-//             "approx"             sufficient: true is proved if checked (above), else up to tol;
-//               false proves nothing [1]; for points as "exact"
+//             "approx"             sufficient, up to tol: false does not say that S is not in Z
+//               [1]; for points as "exact"
 //             "approx:st"          as "approx", for sets only
 //             "approx:stDual"      Error::not_supported
 //             "sampling"           Error::not_supported
 //             "sampling:primal"    Error::not_supported
 //             "sampling:dual"      Error::not_supported
 //             "opt"                Error::not_supported
-//           tol - how far a point may lie outside, and how flat Z may be; not used by a checked
-//             "approx" for sets; optional, default: the repository tolerance (docs/architecture.md)
+//           tol - how far a point or a set may lie outside, and how flat Z may be; optional,
+//             default: the repository tolerance (docs/architecture.md)
 //
 // Outputs:
 //           mask - one flag per point (...), of the shape of p without its last axis
@@ -69,7 +67,6 @@
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/global/error.h"
-#include "cora/global/linprog.h"
 #include "cora/global/settings.h"
 #include "cora/global/tensor/tolerance.h"
 #include "cora/global/within_tol.h"
@@ -190,18 +187,14 @@ bool aux_contains_polymax(const Zonotope &Z, const Zonotope &S, double tol) {
 /// Whether the zonotope contains the zonotope S by the method.
 bool aux_contains_zonotope(const Zonotope &Z, const Zonotope &S, const std::string &method,
                            double tol) {
-    // 1. checked, the sufficient test is true only by a witness: no shortcut comes before it
+    // 1. sets of the size one: for the solver always, with a tolerance relative to it
     const bool approx = method == "approx" || method == "approx:st";
-    if (approx && linprog_checked()) {
-        return priv_containment_sadraddini_tedrake(priv_host_zonotope(S), priv_host_zonotope(Z));
-    }
-    // 2. sets of the size one: for the solver always, with a tolerance relative to it
     const double k = aux_size_factor(Z, S, approx ? 1.0 : kKeepSize);
     if (k != 1.0) {
         return aux_contains_zonotope(Z * k, S * k, method, approx ? tol : tol * k);
     }
     const Zonotope inner = aux_compact(S, tol);
-    // 3. a point, a point Z, a box
+    // 2. a point, a point Z, a box
     if (inner.nr_generators() == 0) {
         return aux_contains_matrix(Z, inner.center().expand_dims(-1), tol)[0] != 0.0;
     }
@@ -213,13 +206,13 @@ bool aux_contains_zonotope(const Zonotope &Z, const Zonotope &S, const std::stri
         const Interval box = compacted.interval(), around = inner.interval();
         return box.contains(around.inf(), tol).all() && box.contains(around.sup(), tol).all();
     }
-    // 4. the sufficient test, the solver's word
+    // 3. the sufficient test
     const Zonotope outer = aux_prepared(Z, tol);
     if (approx) {
-        return priv_containment_scaling(priv_host_zonotope(inner), priv_host_zonotope(outer)) <=
-               1 + tol;
+        return priv_containment_sadraddini_tedrake(priv_host_zonotope(inner),
+                                                   priv_host_zonotope(outer)) <= 1 + tol;
     }
-    // 5. the exact methods: "exact" is the vertex search from dimension 4 on
+    // 4. the exact methods: "exact" is the vertex search from dimension 4 on
     const bool polymax = method == "exact:polymax" || (method == "exact" && Z.dim() < 4);
     if (polymax) {
         return aux_contains_polymax(outer, inner, tol);
@@ -391,9 +384,8 @@ bool Zonotope::contains(const Interval &I, const std::string &method, Tol tol_ar
     if (!priv_all_finite(I.inf()) || !priv_all_finite(I.sup())) {
         return false;
     }
-    // 4. an interval is the zonotope of its axes; checked, one that encloses it
-    const Zonotope S = linprog_checked() && !I.is_empty() ? priv_zonotope_around(I) : I.zonotope();
-    return aux_contains_zonotope(*this, S, method, tol);
+    // 4. an interval is the zonotope of its axes
+    return aux_contains_zonotope(*this, I.zonotope(), method, tol);
 }
 
 Mask Zonotope::contains_points_impl(const Tensor &p, const std::string &method, Tol tol) const {

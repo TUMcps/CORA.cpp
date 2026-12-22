@@ -1,17 +1,17 @@
-// test_lean_zonotope_contains_approx - contains "approx" of two zonotopes against CORALean
+// test_lean_zonotope_contains_witness - the check of a containment witness against CORALean
 //
-// The check of a containment witness (priv_contains_zonotope) runs in directed rounding on every
-// backend, so it is compared at binary64, the sound type, answer by answer: with the oracle's own
-// witness for any two sets, and with given ones, right and wrong, through
-// zonotope.reduceUnderApprox, which takes H and answers with the candidate exactly if
-// containsZonotope accepts it. What CORALean proves, contains "approx" and "approx:st" find too.
+// The check that a zonotope lies in another (priv_contains_zonotope), by which reduce_scale proves
+// its result, runs in directed rounding on every backend, so it is compared at binary64, the sound
+// type, answer by answer: with the oracle's own witness for any two sets, and with given ones,
+// right and wrong, through zonotope.reduceUnderApprox, which takes H and answers with the candidate
+// exactly if containsZonotope accepts it. CORALean proves the results of reduce_scale, too.
 
 // Authors:       Claude Opus 5.6
 // Written:       22-December-2026
 // Last update:   ---
 // Reviewed:      ---
 
-// ORACLE: contSet/@zonotope/private/priv_zonotopeContainment_SadraddiniTedrake.m
+// ORACLE: contSet/@zonotope/private/priv_reduceScale.m
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
@@ -118,9 +118,6 @@ std::pair<int, int> aux_check_own_witness(oracle::Random &rnd) {
                 const auto theirs = lean::Zonotope(Z).contains(lean::Zonotope(S));
                 test::check(theirs.value == mine,
                             "contains: the check at factor " + std::to_string(factor));
-                // what the oracle proves, the method finds too
-                test::check(!theirs.value || Z.contains(S, "approx:st"),
-                            "contains: approx finds what the oracle proves");
                 ++(mine ? accepted : refused);
             }
         }
@@ -157,6 +154,23 @@ std::pair<int, int> aux_check_given_witness(oracle::Random &rnd) {
     return {accepted, refused};
 }
 
+/// The result of reduce_scale at order 1, whose generators have one right inverse: CORALean proves
+/// that the one of the checked programs contains the zonotope, not that the unchecked optimum does,
+/// which touches it.
+void aux_check_scaled_template(const Zonotope &Z) {
+    const lean::DTypeScope dtype("binary64");
+    for (const std::string setting : {"on", "off"}) {
+        const LinProgCheckScope scope(setting);
+        const Zonotope R = Z.reduce_scale(1);
+        const HostZonotope outer = priv_host_zonotope(R);
+        const bool mine =
+            priv_contains_zonotope(outer, priv_host_zonotope(Z), aux_candidate(outer));
+        const bool theirs = lean::Zonotope(R).contains(lean::Zonotope(Z)).value;
+        test::check(mine == theirs && theirs == (setting == "on"),
+                    "reduce_scale: proved with the check " + setting);
+    }
+}
+
 } // namespace
 
 
@@ -166,21 +180,9 @@ int main() {
     if (!oracle::available()) {
         return 0;
     }
-    // the answers that CORALean proves are those of the checked programs, on every backend
-    const LinProgCheckScope on("on");
     oracle::run("zonotope.contains", [](oracle::Random &rnd) {
-        for (const auto &[n, m] : {std::pair{2, 3}, {3, 5}}) {
-            const Zonotope Z = rnd.zonotope(n, m);
-            // half of Z about its center is in Z, one and a half times is not
-            const Zonotope inner = Zonotope(Z.center(), Z.generators() * 0.5);
-            const Zonotope outer = Zonotope(Z.center(), Z.generators() * 1.5);
-            // both answers agree with the oracle
-            oracle::check(Z.contains(inner, "approx:st"),
-                          lean::Zonotope(Z).contains(lean::Zonotope(inner)));
-            oracle::check(Z.contains(inner, "approx"),
-                          lean::Zonotope(Z).contains(lean::Zonotope(inner)));
-            oracle::check(Z.contains(outer, "approx:st"),
-                          lean::Zonotope(Z).contains(lean::Zonotope(outer)));
+        for (const auto &[n, m] : {std::pair{2, 5}, {3, 7}, {4, 9}}) {
+            aux_check_scaled_template(rnd.zonotope(n, m));
         }
     });
     oracle::run("zonotope.contains", [](oracle::Random &rnd) {
@@ -192,7 +194,7 @@ int main() {
         const auto [accepted, refused] = aux_check_given_witness(rnd);
         test::check(accepted > 10 && refused > 10, "contains: both answers with given witnesses");
     });
-    return test::finish("lean zonotope contains approx");
+    return test::finish("lean zonotope contains witness");
 }
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

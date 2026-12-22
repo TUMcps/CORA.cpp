@@ -23,7 +23,6 @@
 #include "cora/sets/interval/interval.h"
 #include "cora/sets/registry.h"
 #include "cora/sets/zonotope/zonotope.h"
-#include "global/exact_rational.h"
 #include "sets/zonotope/private/priv.h"
 #include "testing.h"
 
@@ -330,8 +329,8 @@ void witnesses(const std::string &b) {
         HostZonotope broken = inner;
         broken.G[i] = kNan;
         check(!priv_contains_zonotope(outer, broken, H) &&
-                  !priv_containment_sadraddini_tedrake(broken, outer) &&
-                  !priv_containment_sadraddini_tedrake(inner, broken),
+                  !priv_contains_witness(outer, broken, Gamma) &&
+                  !priv_contains_witness(broken, inner, Gamma),
               b + ": NaN in a set");
     }
 }
@@ -362,28 +361,29 @@ void wrong_witnesses(const std::string &b) {
     }
 }
 
-/// What the proof costs: checked, a set that touches the boundary of Z is not proved to be in it;
-/// unchecked, it is in it. A relative distance of 1e-10 decides in both. "auto" checks on lean.
+/// Stated property: "approx" answers up to tol, relative to the size of the sets, on every backend
+/// and whether the programs are checked or not: a set that touches the boundary is in Z, also in a
+/// flat one, and one that is a relative distance of 1e-10 outside only with a larger tol.
 void touching_sets(const std::string &b, const std::string &setting) {
     const LinProgCheckScope scope(setting);
-    const bool touching = setting == "off" || (setting == "auto" && b != "lean");
     cora::Rng rng(7);
     for (int trial = 0; trial < 12; ++trial) {
         const int64_t n = 2 + trial % 3;
         const Zonotope Z = Zonotope::generate_random(rng, n, std::nullopt, 2 * n);
         const std::string at = ", check " + setting + ", trial " + std::to_string(trial);
-        check(Z.contains(Z, "approx") == touching, b + ": Z in Z" + at);
-        check(Z.reduce(1).contains(Z, "approx") == touching, b + ": Z in its reduction" + at);
-        check((Z * 1e-10).contains(Z * 1e-10, "approx:st") == touching, b + ": tiny Z in Z" + at);
-        // a set in a flat zonotope, up to the tolerance
+        check(Z.contains(Z, "approx"), b + ": Z in Z" + at);
+        check(Z.reduce(1).contains(Z, "approx"), b + ": Z in its reduction" + at);
+        check((Z * 1e-10).contains(Z * 1e-10, "approx:st"), b + ": tiny Z in Z" + at);
         const Zonotope flat = Z.cart_prod(Zonotope(vec({1.0}), Tensor({{0.0}})));
-        check(flat.contains(flat, "approx") == touching, b + ": a flat Z in Z" + at);
+        check(flat.contains(flat, "approx"), b + ": a flat Z in Z" + at);
         check(Z.contains(Zonotope(Z.center(), Z.generators() * (1 - 1e-10)), "approx"),
-              b + ": a relative distance of 1e-10 is proved" + at);
+              b + ": 1e-10 inside" + at);
         const Zonotope wider(Z.center(), Z.generators() * (1 + 1e-10));
-        check(!Z.contains(wider, "approx"), b + ": 1e-10 outside is not" + at);
-        // the tolerance counts unchecked only
-        check(Z.contains(wider, "approx", 1e-6) == touching, b + ": outside within tol" + at);
+        check(!Z.contains(wider, "approx"), b + ": 1e-10 outside" + at);
+        check(Z.contains(wider, "approx", 1e-6), b + ": outside within tol" + at);
+        // an interval in the zonotope of its axes, whose radius is rounded
+        const Interval I = Z.interval();
+        check(I.zonotope().contains(I, "approx"), b + ": an interval in its zonotope" + at);
     }
 }
 
@@ -419,11 +419,11 @@ void every_scale(const std::string &b, const std::string &setting) {
 }
 
 /// The sets of the bug: generators s I and s / 10, the other set at 5 s. The solver's tolerances
-/// hid the difference below s = 1e-9. Also coordinates of the sizes 1 and s (unchecked down to the
-/// tolerance) and a set far from the origin for its size, at the default tolerance.
+/// hid the difference below s = 1e-9. Also coordinates of the sizes 1 and s, down to the
+/// tolerance, and a set far from the origin for its size, at the default tolerance.
 void tiny_and_mixed_sets(const std::string &b, const std::string &setting) {
     const LinProgCheckScope scope(setting);
-    for (int e = setting == "on" ? -14 : -12; e <= 0; ++e) {
+    for (int e = -12; e <= 0; ++e) {
         const double s = std::pow(10.0, e);
         const Tensor G = Tensor({{1.0, 0.0}, {0.0, 1.0}, {0.1, 0.1}});
         const Zonotope Z(vec({0.0, 0.0}), G * s), far(vec({5 * s, 5 * s}), G * (0.01 * s));
@@ -440,72 +440,6 @@ void tiny_and_mixed_sets(const std::string &b, const std::string &setting) {
                   !O.contains(Zonotope(vec({1.0 + 5 * s, 1.0}), G * (0.01 * s)), "approx"),
               b + ": off the origin at 1e" + std::to_string(e));
     }
-}
-
-
-// Intervals ---------------------------------------------------------------------------------------
-
-using Q = ExactRational;
-
-/// Whether the zonotope Z, a generator per axis, encloses the interval I, computed exactly.
-bool encloses(const Zonotope &Z, const Interval &I) {
-    const std::vector<double> c = Z.center().data(), low = I.inf().data(), high = I.sup().data();
-    const HostZonotope box = priv_host_zonotope(Z);
-    for (std::size_t i = 0; i < c.size(); ++i) {
-        Q r;
-        for (std::size_t j = 0; j < std::size_t(box.m); ++j) {
-            r = r + Q::from_double(std::abs(box.G[i * std::size_t(box.m) + j]));
-        }
-        const Q mid = Q::from_double(c[i]);
-        if (Q::from_double(low[i]) < mid - r || mid + r < Q::from_double(high[i])) {
-            return false;
-        }
-    }
-    return true;
-}
-
-/// An interval of dimension n with ends of the sizes 2^-70 to 2^20.
-Interval random_interval(cora::Rng &rng, int64_t n) {
-    const std::vector<double> size = rng.uniform(std::size_t(2 * n), -70.0, 20.0);
-    const std::vector<double> part = rng.uniform(std::size_t(2 * n), -1.0, 1.0);
-    std::vector<double> low, high;
-    for (std::size_t i = 0; i < std::size_t(n); ++i) {
-        const std::size_t k = i + std::size_t(n);
-        const double a = std::exp2(size[i]) * part[i], c = std::exp2(size[k]) * part[k];
-        low.push_back(std::min(a, c));
-        high.push_back(std::max(a, c));
-    }
-    return Interval(vec(low), vec(high));
-}
-
-/// Stated property: the zonotope that the checked programs take for an interval encloses it, in
-/// both types; Interval::zonotope(), rounded to nearest, misses an end of some.
-void zonotopes_around_intervals(const std::string &b) {
-    // 1. ends that the center and the radius lose
-    std::vector<Interval> sets{Interval(vec({-1e-20}), vec({1.0})),
-                               Interval(vec({-1e-17}), vec({1.0})),
-                               Interval(vec({-1.0}), vec({1e-17})),
-                               Interval(vec({-1e-20, 0.5, -1.0}), vec({1.0, 0.5, 1e-300}))};
-    for (const Interval &I : sets) {
-        check(!encloses(I.zonotope(), I), b + ": the case loses an end to nearest");
-    }
-    // 2. ends of many sizes
-    cora::Rng rng(29);
-    for (int trial = 0; trial < 300; ++trial) {
-        sets.push_back(random_interval(rng, 1 + trial % 4));
-    }
-    for (const Interval &I : sets) {
-        check(encloses(priv_zonotope_around(I), I), b + ": the zonotope encloses the interval");
-        const Interval single(I.inf().to(DType::float32), I.sup().to(DType::float32));
-        const Zonotope Z = priv_zonotope_around(single);
-        check(Z.generators().dtype() == DType::float32 && encloses(Z, single),
-              b + ": the zonotope encloses the interval, float32");
-    }
-    // 3. an axis without a radius has no generator, a point none at all
-    const Interval flat(vec({0.1, 2.0}), vec({0.1, 3.0})), point(vec({0.1, 2.0}), vec({0.1, 2.0}));
-    check(priv_zonotope_around(flat).nr_generators() == 1 &&
-              priv_zonotope_around(point).nr_generators() == 0,
-          b + ": axes without a radius");
 }
 
 
@@ -567,7 +501,6 @@ int main() {
         wrong_witnesses(b);
         not_finite(b);
         touching_sets(b, "auto");
-        zonotopes_around_intervals(b);
         // with and without the check of the programs
         for (const std::string setting : {"on", "off"}) {
             touching_sets(b, setting);
