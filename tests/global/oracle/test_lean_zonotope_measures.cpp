@@ -148,19 +148,28 @@ int main() {
     });
 
     oracle::run("zonotope.encloseMany", [&](oracle::Random &rnd) {
-        for (const int n : {2, 3}) {
-            std::vector<Zonotope> Zs;
-            std::vector<lean::Zonotope> theirs;
-            for (int k = 0; k < 3; ++k) {
-                Zs.push_back(rnd.zonotope(n, n));
-                theirs.emplace_back(Zs.back());
+        for (const int n : {1, 2, 3, 4, 5, 6, 7, 8}) {
+            // cells of order 1 and below it, and in small dimensions above it (the oracle's time
+            // grows fast with the number of generators)
+            std::vector<int> orders{n, 1};
+            if (n <= 4) {
+                orders.push_back(2 * n + 3);
             }
-            const Tensor direction = rnd.direction(n);
-            const auto reference = lean::Zonotope::enclose_many(theirs, direction);
-            test::check(reference.has_value(), "encloseMany: the oracle found a box");
-            // the oracle reduces to order 1 with its own Girard and takes a boxed inverse
-            if (reference) {
-                oracle::check(Zonotope::enclose_many(Zs, direction).first, *reference);
+            for (const int m : orders) {
+                std::vector<Zonotope> Zs;
+                std::vector<lean::Zonotope> theirs;
+                for (int k = 0; k < 3; ++k) {
+                    Zs.push_back(rnd.zonotope(n, m));
+                    theirs.emplace_back(Zs.back());
+                }
+                // a random direction, and one whose entries tie in length
+                for (const Tensor &direction : {rnd.direction(n), Tensor::ones({n}).negative()}) {
+                    const auto reference = lean::Zonotope::enclose_many(theirs, direction);
+                    test::check(reference.has_value(), "encloseMany: the oracle found a box");
+                    if (reference) {
+                        oracle::check(Zonotope::enclose_many(Zs, direction).first, *reference);
+                    }
+                }
             }
         }
     });

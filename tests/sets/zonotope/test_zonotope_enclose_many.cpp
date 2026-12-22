@@ -50,8 +50,9 @@ void enclose_many_known(const std::string &b) {
 
     const auto [D, rot_inv] = Zonotope::enclose_many({A, B}, vec({3.0, 3.0}));
     const double a = std::sqrt(0.5);
-    // the frame [d, e_0] with d = (1, 1) / sqrt(2): its inverse is [[0, 1 / a], [1, -1]]
-    check(close(rot_inv, std::vector<double>{0, 1 / a, 1, -1}, 1e-12),
+    // the frame [d, e_1] with d = (1, 1) / sqrt(2), the first of the tied axes left out: its
+    // inverse is [[1 / a, 0], [-1, 1]]
+    check(close(rot_inv, std::vector<double>{1 / a, 0, -1, 1}, 1e-12),
           b + ": the inverse of the frame of (1, 1)");
     for (const Zonotope &S : {A, B}) {
         const Interval box = S.interval();
