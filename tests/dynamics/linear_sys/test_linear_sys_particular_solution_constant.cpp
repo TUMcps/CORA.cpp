@@ -15,6 +15,7 @@
 #include "cora/dynamics/linear_sys/linear_sys.h"
 #include "cora/global/error.h"
 #include "cora/global/settings.h"
+#include "cora/sets/interval/interval.h"
 #include "dynamics/linear_sys/linear_sys_steps_testing.h"
 #include "testing.h"
 
