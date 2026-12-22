@@ -14,7 +14,7 @@
 // Last update:   ---
 // Reviewed:      ---
 
-// ORACLE: contDynamics/@linearSys/private/priv_reach_standard.m
+// ORACLE: coracpp/linearSys/reach_standard_sound
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 

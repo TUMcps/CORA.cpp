@@ -1,8 +1,8 @@
 // standard - the steps of the algorithm "standard" of LinearSys::reach
 //
-// For one system and one zonotope in double precision on the CPU the steps are sound with their
-// rounding and map no enclosure again (priv_reach_standard_sound). For the others every step
-// propagates the time-point set X_k and encloses it again:
+// method = sound, and automatic on the lean backend: the steps of priv_reach_standard_sound, sound
+// with their rounding. method = cora, and automatic on every other backend: every step propagates
+// the time-point set X_k and encloses it again:
 //    X_{k+1} = e^{A dt} X_k;   H = linear_combination(X_k, X_{k+1});   C = F X_k;   R_k = H + C
 //
 // With inputs the affine solution Hti of the first step is propagated and
@@ -48,6 +48,7 @@
 #include "cora/dynamics/dynamics/algorithms/steps.h"
 #include "cora/dynamics/dynamics/cont_dynamics.h"
 #include "cora/dynamics/linear_sys/algorithms/linear_step.h"
+#include "cora/dynamics/linear_sys/algorithms/standard_method.h"
 #include "cora/dynamics/linear_sys/linear_sys.h"
 #include "cora/global/error.h"
 #include "cora/global/tensor/tensor.h"
@@ -168,21 +169,42 @@ class SoundSteps {
     int k_ = 0;
 };
 
+
+// The choice of the steps -------------------------------------------------------------------------
+
+/// Whether the method takes the sound steps, which `automatic` does for the data of the lean
+/// backend; raises if they are taken and cannot read the problem.
+bool aux_takes_sound(StandardMethod method, const LinearSys &sys, const ReachProblem<> &problem) {
+    const Zonotope &X0 = *problem.initial_set;
+    const bool lean = sys.A().computes_as_lean() && X0.center().computes_as_lean();
+    if (method == StandardMethod::cora || (method == StandardMethod::automatic && !lean)) {
+        return false;
+    }
+    priv_check_standard_sound(sys, X0, problem.input_set);
+    return true;
+}
+
 } // namespace
 
 
 // ===========================================  MAIN  =========================================== //
 
 Steps<> Standard::start(const LinearSys &sys, const ReachProblem<> &problem) const {
-    // 1. the steps of the verified float implementation, if chosen
+    // 1. linear_step = coralean and a method both name the steps
+    if (linear_step == LinearStep::coralean && method != StandardMethod::automatic) {
+        CORA_FAIL(Error::wrong_value,
+                  "linear_step = coralean chooses the steps itself; leave method at its default, "
+                  "or linear_step");
+    }
+    // 2. the steps of the verified float implementation, if chosen
     if (linear_step == LinearStep::coralean) {
         return Steps<>(FloatSteps(sys, problem, *this));
     }
-    // 2. the steps with sound rounding, for one system and one set of each kind on the host
-    if (priv_standard_sound_serves(sys, *problem.initial_set, problem.input_set)) {
+    // 3. the steps with sound rounding, by the method or for the lean backend
+    if (aux_takes_sound(method, sys, problem)) {
         return Steps<>(SoundSteps(sys, problem, *this));
     }
-    // 3. the matrices of the step and the input solution, once for every step
+    // 4. the matrices of the step and the input solution, once for every step
     return Steps<>(StandardStepper<Zonotope>(sys, problem, *this));
 }
 
@@ -194,7 +216,13 @@ Steps<PolyZonotope> Standard::start(const LinearSys &sys,
                   "linear_step = coralean propagates zonotopes only; use linear_step = "
                   "closed_form for a PolyZonotope, or convert it: Zonotope(X0)");
     }
-    // 2. the matrices of the step and the input solution, once for every step
+    // 2. and so do the sound steps
+    if (method == StandardMethod::sound) {
+        CORA_FAIL(Error::not_supported,
+                  "method = sound propagates zonotopes only; use method = cora for a "
+                  "PolyZonotope, or convert it: Zonotope(X0)");
+    }
+    // 3. the matrices of the step and the input solution, once for every step
     return Steps<PolyZonotope>(StandardStepper<PolyZonotope>(sys, problem, *this));
 }
 

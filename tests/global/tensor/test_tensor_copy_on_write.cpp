@@ -1,22 +1,19 @@
 // test_tensor_copy_on_write - an operation on a tensor nobody else holds reuses its memory
 //
 // A tensor passed as an rvalue (std::move(t) + 1, std::move(t).abs()) that owns its memory alone is
-// written in place; a shared one is copied first, so no other holder sees the change. The steps of
-// e^{A dt} of the standard linear reach allocate a fixed number of tensors on eigen, counted here
-// by the global operator new (Eigen's own aligned buffers are not counted; the fused kernels keep
-// none per step).
+// written in place; a shared one is copied first, so no other holder sees the change. The standard
+// linear reach allocates a fixed number of tensors per step on eigen, counted here by the global
+// operator new (Eigen's own aligned buffers are not counted; the fused kernels keep none per step).
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       03-November-2026
-// Last update:   22-December-2026
+// Last update:   ---
 // Reviewed:      ---
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/cora.h"
-#include "cora/dynamics/dynamics/algorithms/steps.h"
 #include "cora/global/backend/host.h"
-#include "dynamics/linear_sys/private/priv_standard_stepper.h"
 #include "testing.h"
 
 #include <atomic>
@@ -24,7 +21,6 @@
 #include <iostream>
 #include <new>
 #include <utility>
-#include <vector>
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
@@ -89,14 +85,8 @@ void the_standard_reach_allocates_a_fixed_number_per_step() {
     long long counts[2];
     for (int k = 0; k < 2; ++k) {
         const long long before = aux_allocations.load();
-        const ReachProblem<> problem{.initial_set = X0, .t_final = 2.0 * (k + 1)};
-        // the steps of tensors, which alg::Standard takes for a batch; the list keeps the sets
-        alg::StandardStepper<Zonotope> steps(sys, problem, {.time_step = 0.02, .taylor_terms = 4});
-        std::vector<alg::Step<>> kept;
-        kept.reserve(std::size_t(steps.step_count()));
-        while (auto step = steps.next()) {
-            kept.push_back(std::move(*step));
-        }
+        const ReachSet<> R = sys.reach({.initial_set = X0, .t_final = 2.0 * (k + 1)},
+                                       alg::Standard{.time_step = 0.02, .taylor_terms = 4});
         counts[k] = aux_allocations.load() - before;
     }
     // 100 more steps. A set is 3 allocations (two tensors; a 5-entry center inline): 2 sets a step

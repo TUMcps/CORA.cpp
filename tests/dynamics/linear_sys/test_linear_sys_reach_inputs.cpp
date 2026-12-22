@@ -4,7 +4,7 @@
 
 // Authors:       Claude Opus 5.5
 // Written:       02-November-2026
-// Last update:   22-December-2026
+// Last update:   18-November-2026
 // Reviewed:      ---
 
 // CORA authors: Mark Wetzlinger
@@ -75,14 +75,9 @@ void matches_matlab_cora(const std::string &b) {
         const Setup in(s);
         const std::string what = b + ": " + name(algorithm);
         const LinearSys sys(in.A, in.B, in.C);
-        const ReachProblem<> problem{
-            .initial_set = in.X0, .input_set = in.U, .t_final = in.t_final()};
-        // of alg::Standard the steps of e^{A dt}, which it takes for a batch
         const ReachSet<> R =
-            algorithm == "standard"
-                ? matlab_steps(sys, problem,
-                               {.time_step = s.time_step, .taylor_terms = s.taylor_terms})
-                : sys.reach(problem, test::lin::algorithm(algorithm, s.time_step, s.taylor_terms));
+            sys.reach({.initial_set = in.X0, .input_set = in.U, .t_final = in.t_final()},
+                      test::lin::algorithm(algorithm, s.time_step, s.taylor_terms));
         // the horizon is 5 steps: 5 time intervals and 6 time points (the start and every step end)
         check(R.time_interval.size() == 5 && R.time_point.size() == 6,
               what + ": the number of steps");
@@ -97,21 +92,6 @@ void matches_matlab_cora(const std::string &b) {
         check(distance(Y.time_point, s.dirs_y, 2, s.output_tp) < 1e-10,
               what + ": output time points");
     }
-}
-
-/// alg::Standard on one system bounds the varying input's solution by its first order and the
-/// magnitudes of the later ones: at the coarse step of the reference its sets are close to CORA's.
-void sound_steps_are_close(const std::string &b) {
-    const InputSystem &s = matlab_reference::standard_inputs();
-    const Setup in(s);
-    const ReachSet<> R =
-        LinearSys(in.A, in.B)
-            .reach({.initial_set = in.X0, .input_set = in.U, .t_final = in.t_final()},
-                   alg::Standard{.time_step = s.time_step});
-    const double interval = distance(R.time_interval, s.dirs_x, 3, s.state_ti);
-    const double point = distance(R.time_point, s.dirs_x, 3, s.state_tp);
-    check(interval < 0.025, b + ": sound enclosures differ by " + std::to_string(interval));
-    check(point < 0.02, b + ": sound time points differ by " + std::to_string(point));
 }
 
 /// Every trajectory of x' = A x + B u(t) with u(t) in U lies in the sets: the points at the time
@@ -217,7 +197,6 @@ void reports_errors(const std::string &b) {
 int main() {
     test::for_each_backend([](const std::string &b) {
         matches_matlab_cora(b);
-        sound_steps_are_close(b);
         simulations_stay_in_the_reachable_set(b);
         a_zero_input_changes_nothing(b);
         reports_errors(b);

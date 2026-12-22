@@ -13,6 +13,7 @@
 
 #include "cora/global/oracle/linear_sys.h"
 #include "cora/dynamics/linear_sys/algorithms/standard.h"
+#include "cora/dynamics/linear_sys/algorithms/standard_method.h"
 #include "cora/global/error.h"
 #include "cora/global/json.h"
 #include "cora/global/options.h"
@@ -159,6 +160,14 @@ void aux_check_inputs(const Zonotope &X0, const Tensor &A, double t_final, doubl
     }
 }
 
+/// Raises if the options name the sound steps, which reach_standard_sound asks for.
+void aux_check_method(const alg::Standard &alg) {
+    if (alg.method == alg::StandardMethod::sound) {
+        CORA_FAIL(Error::not_supported,
+                  "lean reach: method = sound is another operation; call reach_standard_sound");
+    }
+}
+
 /// Raises if the inputs of LinearSys::reach are wrong.
 void aux_check_inputs(const std::optional<Tensor> &B, double t_final, const alg::Standard &alg) {
     if (!(B.has_value())) {
@@ -217,6 +226,7 @@ ReachSet LinearSys::reach(const Zonotope &X0, double t_final, const alg::Standar
     InputChecks checks;
     if (checks.on()) {
         validate_options(alg);
+        aux_check_method(alg);
     }
 
     const double time_step = alg.time_step;
@@ -243,6 +253,7 @@ ReachSet LinearSys::reach(const Zonotope &X0, const Zonotope &U, double t_final,
     InputChecks checks;
     if (checks.on()) {
         validate_options(alg);
+        aux_check_method(alg);
     }
 
     if (checks.on()) {

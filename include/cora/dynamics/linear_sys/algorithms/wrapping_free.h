@@ -3,8 +3,8 @@
 // The first step is enclosed once; every later step maps it forward, so that no wrapping of the
 // sets accumulates, and the input solutions are accumulated as a box [1]. Choose it when the order
 // of the sets must not grow with the horizon and a box for the input is accurate enough; it has no
-// zonotope_order. It is faster than Standard for small systems, but its sets do not include the
-// rounding errors and have no certificate. It propagates the set in its class (a Zonotope or a
+// zonotope_order. Its sets do not include the rounding errors and have no certificate, unlike the
+// sound steps of Standard. It propagates the set in its class (a Zonotope or a
 // PolyZonotope).
 //
 // Syntax:

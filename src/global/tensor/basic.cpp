@@ -161,6 +161,16 @@ bool Tensor::holds_host_doubles() const {
 }
 
 
+// ====================================  computes_as_lean  ==================================== //
+// Authors:       ---
+// Written:       22-December-2026
+// Last update:   ---
+// Reviewed:      ---
+
+/// Whether the operations are those of the CORALean oracle (the lean backend).
+bool Tensor::computes_as_lean() const { return impl_->backend == backend_id::lean; }
+
+
 // ===========================================  to  =========================================== //
 // Authors:       Claude Sonnet 5.5
 // Written:       01-October-2026

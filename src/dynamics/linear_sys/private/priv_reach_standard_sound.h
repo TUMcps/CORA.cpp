@@ -40,8 +40,8 @@
 // Last update:   ---
 // Reviewed:      ---
 
-// CORA authors: Matthias Althoff, Mark Wetzlinger
-// CORA: contDynamics/@linearSys/private/priv_reach_standard.m
+// CORA.cpp only: CORA's steps are those of priv_reach_standard, without the rounding errors
+// CORA.cpp: coracpp/linearSys/reach_standard_sound
 // CORALean: ContDynamics/LinearSys/Operations/ReachStandardSoundFloat.lean
 
 #pragma once
@@ -71,10 +71,10 @@ std::optional<StandardSoundSets> priv_standard_sound_step(const VerifyZonotopeSt
                                                           const VerifyZonoStepCache &L,
                                                           int64_t count, VerifyZonoState &state);
 
-/// Whether the steps serve the system and its sets: one of each, in double precision on the CPU,
-/// and no gradient asked for.
-bool priv_standard_sound_serves(const LinearSys &sys, const sets::Zonotope &X0,
-                                const std::optional<sets::Zonotope> &U);
+/// Raises unless the steps can read the system and its sets: one of each, in double precision on
+/// the CPU, and no gradient asked for.
+void priv_check_standard_sound(const LinearSys &sys, const sets::Zonotope &X0,
+                               const std::optional<sets::Zonotope> &U);
 
 /// The steps one at a time, for callers that stop early.
 class StandardSoundSteps {

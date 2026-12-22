@@ -31,9 +31,10 @@
 //           poly_problem - the same with initial_set a polynomial zonotope of dimension n
 //           alg - the algorithm:
 //             alg::Standard       sets over the steps by the homogeneous and the input solution,
-//                                 the latter reduced to zonotope_order after each step; one system
-//                                 in double precision on the CPU includes the rounding errors
-//                                 (time_step, taylor_terms, zonotope_order)
+//                                 reduced to zonotope_order after each step with an input set; on
+//                                 the lean backend, or with method = sound, with every rounding
+//                                 error (time_step, taylor_terms, zonotope_order, linear_step,
+//                                 method)
 //             alg::WrappingFree   the input solutions are accumulated as a box (time_step,
 //                                 taylor_terms)
 //             alg::FromStart      each step maps the solution of the first step forward by e^{A k

@@ -25,6 +25,7 @@
 #include "cora/dynamics/dynamics/algorithms/name_of.h"
 #include "cora/dynamics/linear_sys/algorithms/linear_reach.h"
 #include "cora/dynamics/linear_sys/algorithms/standard.h"
+#include "cora/dynamics/linear_sys/algorithms/standard_method.h"
 #include "cora/dynamics/linear_sys/algorithms/wrapping_free.h"
 #include "cora/dynamics/linear_sys/linear_sys.h"
 #include "cora/global/error.h"
@@ -76,8 +77,12 @@ BlockSets aux_integral(const LinearSys &sys, TaylorLinSys &taylor, const Blocks 
 // Options -----------------------------------------------------------------------------------------
 
 StepAlgorithm priv_step_algorithm(const alg::LinearReach &alg) {
-    // 1. the algorithm standard: its own options
+    // 1. the algorithm standard: its own options; the sound steps have no single operations
     if (const auto *a = std::get_if<alg::Standard>(&alg)) {
+        if (a->method == alg::StandardMethod::sound) {
+            CORA_FAIL(Error::not_supported,
+                      "method = sound runs in LinearSys::reach only; use method = cora here");
+        }
         return {a->time_step, a->taylor_terms, a->zonotope_order, false};
     }
     // 2. the algorithm wrapping_free: the zonotope order of standard

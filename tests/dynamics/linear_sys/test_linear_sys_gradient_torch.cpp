@@ -131,6 +131,26 @@ void the_margin_to_a_wall_has_a_gradient(const torch::TensorOptions &opts,
     check(g.abs().sum().item<double>() > 0.0, where + ": the margin depends on A");
 }
 
+/// The sound steps of alg::Standard have no gradient and run on the CPU only: both are refused.
+void the_sound_steps_have_no_gradient(const torch::TensorOptions &opts, const std::string &where) {
+    const torch::Tensor A = torch::tensor({{-0.2, 1.0}, {-1.0, -0.2}}, opts);
+    const ReachProblem<> problem{
+        .initial_set = Zonotope(from_torch(torch::tensor({1.0, 0.5}, opts)),
+                                from_torch(torch::tensor({{0.1, 0.0}, {0.0, 0.2}}, opts))),
+        .t_final = 0.5};
+    const alg::Standard sound{.time_step = 0.1, .method = alg::StandardMethod::sound};
+    auto run = [&](const torch::Tensor &M) {
+        return LinearSys(from_torch(M)).reach(problem, sound);
+    };
+    check(test::raises([&] { run(A.clone().requires_grad_(true)); }, Error::not_supported),
+          where + ": a gradient through the sound steps");
+    if (A.is_cuda()) {
+        check(test::raises([&] { run(A); }, Error::not_supported), where + ": the sound steps");
+    } else {
+        check(run(A).time_interval.size() == 5, where + ": the sound steps without a gradient");
+    }
+}
+
 } // namespace
 
 
@@ -148,6 +168,7 @@ int main() {
     for (std::size_t i = 0; i < all.size(); ++i) {
         gradients(all[i], names[i]);
         the_margin_to_a_wall_has_a_gradient(all[i], names[i]);
+        the_sound_steps_have_no_gradient(all[i], names[i]);
     }
     return test::finish("linear_sys gradient");
 }

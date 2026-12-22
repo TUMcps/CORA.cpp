@@ -1,17 +1,16 @@
 // standard - the "standard" algorithm of LinearSys::reach, step by step
 //
-// Each step carries the initial set by e^{A dt}; the set over the step is made from the sets at its
-// ends, enlarged by the curvature of the solution inside the step and the remainder of the series
-// of e^{A dt}, so that it encloses the states over the whole step [1]. Choose it first: it is the
-// default and works for any linear system of moderate dimension.
+// The sets of every step enclose the states over the whole step: the sets at its ends, enlarged by
+// the curvature of the solution and the remainder of the series of e^{A dt} [1]. It is the default
+// and works for any linear system of moderate dimension; over many steps the wrapping effect
+// accumulates, FromStart avoids that.
 //
-// For one system and one zonotope in double precision on the CPU the sets include every rounding
-// error, in a box (the last n generators), and nothing wraps. The box stays small if every
-// eigenvalue of A is stable; with a clock, an integrator or an undamped oscillation it may grow
-// exponentially: over a long horizon choose FromStart. Otherwise (a batch, a PolyZonotope, a hybrid
-// location, a gradient, single precision, a GPU) each step maps the set before it, without the
-// rounding errors, and the wrapping effect accumulates. Error::reach_set_explosion refuses a step
-// that is too large, and a set that is not finite (also where a state decays to a subnormal).
+// The option method chooses the steps, the default by the backend of the data. On the lean backend
+// they are the sound ones, which are proven: every rounding error is in the sets (their last n
+// generators are its box). On all others the sets are without the rounding errors, not proven.
+// The sound sets are much wider over a long horizon if A is not stable (undamped, an integrator, a
+// clock), and Error::reach_set_explosion refuses a set that is not finite, also where a state
+// decays to a subnormal: take linear_step = coralean there, which runs on the lean backend too.
 //
 // Syntax:
 //           sys.reach(problem, alg::Standard{.time_step = 0.01, .taylor_terms = 4});
@@ -19,15 +18,18 @@
 //
 // Options:
 //           time_step - the step size, required; positive and finite; default: 0
-//           taylor_terms - the order of the Taylor series of the curvature enlargement, where the
-//             rounding errors are not included (else the series is as long as it needs); >= 1;
-//             default: 10
-//           zonotope_order - with an input set, the order that the input's solution (without the
-//             rounding errors: every set) is reduced to per step; >= 1; default: 50
+//           taylor_terms - the order of the Taylor series of the curvature enlargement; >= 1; the
+//             sound steps choose it themselves; default: 10
+//           zonotope_order - with an input set, the order the sets are reduced to per step (sound:
+//             the solution of the input); >= 1; default: 50
 //           linear_step - coralean: the steps of the verified float implementation (one system,
-//             one initial set); else those described above; default: closed_form
+//             one initial set; method stays automatic); else those of method; default: closed_form
+//           method - automatic ("auto" in Python): sound on the lean backend, cora elsewhere;
+//             sound: on any backend, for one system and one zonotope in double precision on the
+//             CPU without a gradient, else an error; cora: the steps with the matrix exponential,
+//             which the lean backend does not have; default: automatic
 //
-// See also: linear_sys.h, wrapping_free.h, from_start.h
+// See also: linear_sys.h, standard_method.h, wrapping_free.h, from_start.h
 //
 // References:
 //    [1] A. Girard. "Reachability of uncertain linear systems using zonotopes", HSCC 2005, LNCS
@@ -50,6 +52,7 @@
 #include "cora/dynamics/dynamics/algorithms/steps.h"
 #include "cora/dynamics/dynamics/cont_dynamics.h"
 #include "cora/dynamics/linear_sys/algorithms/linear_step.h"
+#include "cora/dynamics/linear_sys/algorithms/standard_method.h"
 #include "cora/global/options.h"
 #include "cora/sets/poly_zonotope/poly_zonotope.h"
 
@@ -70,9 +73,10 @@ using StandardOperations =
 /// The linear algorithm "standard": the sets of every step are enclosed and propagated.
 struct Standard {
     double time_step = 0;    ///< the step size, required
-    int taylor_terms = 10;   ///< the order of the Taylor series, where rounding is not included
-    int zonotope_order = 50; ///< with an input set, the order its solution is reduced to per step
-    LinearStep linear_step = LinearStep::closed_form; ///< coralean: the verified float steps
+    int taylor_terms = 10;   ///< the order of the Taylor series of the curvature enlargement
+    int zonotope_order = 50; ///< with an input set, the order of the sets after each step
+    LinearStep linear_step = LinearStep::closed_form;  ///< coralean: the verified float steps
+    StandardMethod method = StandardMethod::automatic; ///< which steps: automatic, sound or cora
 
     /// The name of the algorithm, "standard".
     static constexpr const char *name = "standard";
@@ -88,7 +92,7 @@ struct Standard {
             field("time_step", &Standard::time_step, options::time_step),
             field("taylor_terms", &Standard::taylor_terms, options::taylor_terms),
             field("zonotope_order", &Standard::zonotope_order, options::zonotope_order),
-            field("linear_step", &Standard::linear_step));
+            field("linear_step", &Standard::linear_step), field("method", &Standard::method));
     }
 
 
@@ -96,7 +100,7 @@ struct Standard {
     /// The steps refer to `sys` and `problem`, which must outlive them.
     Steps<> start(const LinearSys &sys, const ReachProblem<> &problem) const;
 
-    /// The same steps from a polynomial zonotope, which stays one (linear_step closed_form only).
+    /// The same steps from a polynomial zonotope, which stays one (method cora only).
     Steps<sets::PolyZonotope> start(const LinearSys &sys,
                                     const ReachProblem<sets::PolyZonotope> &problem) const;
 };

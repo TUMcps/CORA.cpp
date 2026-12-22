@@ -30,6 +30,7 @@
 #include "cora/dynamics/linear_sys/algorithms/linear_simulate.h"
 #include "cora/dynamics/linear_sys/algorithms/linear_step.h"
 #include "cora/dynamics/linear_sys/algorithms/linear_verify.h"
+#include "cora/dynamics/linear_sys/algorithms/standard_method.h"
 #include "cora/dynamics/linear_sys_dt/algorithms/linear_isconform.h"
 #include "cora/dynamics/nonlin_das_sys/algorithms/dae_reach.h"
 #include "cora/dynamics/nonlinear_sys/algorithms/error_bound.h"
@@ -66,6 +67,10 @@ py::object aux_to_python(const T &value) {
         return py::str(value == alg::LinearStep::cora          ? "cora"
                        : value == alg::LinearStep::closed_form ? "closed_form"
                                                                : "coralean");
+    } else if constexpr (std::is_same_v<T, alg::StandardMethod>) {
+        return py::str(value == alg::StandardMethod::automatic ? "auto"
+                       : value == alg::StandardMethod::sound   ? "sound"
+                                                               : "cora");
     } else if constexpr (std::is_same_v<T, alg::ErrorBound>) {
         return py::str(value == alg::ErrorBound::region ? "region" : "loop");
     } else {

@@ -5,7 +5,7 @@
 
 // Authors:       Claude Opus 5.5
 // Written:       02-November-2026
-// Last update:   22-December-2026
+// Last update:   18-November-2026
 // Reviewed:      ---
 
 #pragma once
@@ -13,12 +13,9 @@
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/dynamics/algorithms.h"
-#include "cora/dynamics/dynamics/cont_dynamics.h"
-#include "cora/dynamics/linear_sys/linear_sys.h"
 #include "cora/global/tensor/tensor.h"
 #include "cora/sets/zonotope/zonotope.h"
 #include "dynamics/linear_sys/matlab_reference.h"
-#include "dynamics/linear_sys/private/priv_standard_stepper.h"
 
 #include <cstdint>
 #include <string>
@@ -42,22 +39,6 @@ inline cora::dynamics::alg::LinearReach algorithm(const std::string &a, double t
             .time_step = time_step, .taylor_terms = taylor_terms, .zonotope_order = zonotope_order};
     }
     return cora::dynamics::alg::WrappingFree{.time_step = time_step, .taylor_terms = taylor_terms};
-}
-
-/// The sets of the steps of e^{A dt}, CORA's recurrence: alg::Standard takes them for a batch or a
-/// polynomial zonotope, and the steps with sound rounding for one system.
-inline cora::dynamics::ReachSet<> matlab_steps(const cora::dynamics::LinearSys &sys,
-                                               const cora::dynamics::ReachProblem<> &problem,
-                                               const cora::dynamics::alg::Standard &options) {
-    cora::dynamics::alg::StandardStepper<cora::sets::Zonotope> steps(sys, problem, options);
-    cora::dynamics::ReachSet<> R;
-    R.time_step = options.time_step;
-    R.time_point.push_back(steps.initial());
-    while (auto step = steps.next()) {
-        R.time_interval.push_back(*step->time_interval);
-        R.time_point.push_back(step->time_point);
-    }
-    return R;
 }
 
 /// The zonotope of MATLAB's exported center and generator columns: the one place they become rows.

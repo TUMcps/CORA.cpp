@@ -47,6 +47,7 @@
 #include "cora/dynamics/hybrid_automaton/transition/transition.h"
 #include "cora/dynamics/lin_param_sys/lin_param_sys.h"
 #include "cora/dynamics/linear_sys/algorithms/linear_step.h"
+#include "cora/dynamics/linear_sys/algorithms/standard_method.h"
 #include "cora/dynamics/nonlinear_sys/nonlinear_sys.h"
 #include "cora/global/error.h"
 #include "cora/global/expr.h"
@@ -60,7 +61,6 @@
 #include "cora/sets/set.h"
 #include "cora/sets/zonotope/zonotope.h"
 #include "cora/specification/specification.h"
-#include "dynamics/linear_sys/private/priv_standard_stepper.h"
 #include "spec_testing.h"
 #include "testing.h"
 
@@ -133,8 +133,7 @@ alg::FlowAlgorithm aux_flow(BallFlow kind) {
     return alg::Standard{.taylor_terms = 6, .zonotope_order = 20};
 }
 
-/// A flow of one's own: the steps of e^{A dt}, which a location takes for alg::Standard, through a
-/// struct the library does not know.
+/// A flow of one's own: the steps of alg::Standard, through a struct the library does not know.
 struct MyFlow {
     double time_step = 0; ///< the step size, that of the location
     int taylor_terms = 6; ///< the order of the Taylor series
@@ -150,7 +149,7 @@ struct MyFlow {
     alg::Steps<> start(const LinearSys &sys, const ReachProblem<> &problem) const {
         const alg::Standard standard{
             .time_step = time_step, .taylor_terms = taylor_terms, .zonotope_order = 20};
-        return alg::StandardStepper<Zonotope>(sys, problem, standard);
+        return standard.start(sys, problem);
     }
 };
 
@@ -535,6 +534,11 @@ void flow_refusals() {
     b.flow = {alg::Standard{.taylor_terms = 6, .linear_step = alg::LinearStep::coralean}};
     check(test::raises([&] { HA.reach(aux_drop(), b); }, Error::not_supported),
           "flow: the float steps from a bundle");
+    // the sound steps of alg::Standard, which no location takes
+    alg::HybridStandard sound = aux_alg(alg::ZonoGirard{});
+    sound.flow = {alg::Standard{.taylor_terms = 6, .method = alg::StandardMethod::sound}};
+    check(test::raises([&] { HA.reach(aux_drop(), sound); }, Error::not_supported),
+          "flow: the sound steps in a location");
     b.flow = {MyFlow{}};
     check(test::raises([&] { HA.reach(aux_drop(), b); }, Error::not_supported),
           "flow: one's own flow from a bundle");

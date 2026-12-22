@@ -29,8 +29,8 @@
 // Last update:   ---
 // Reviewed:      ---
 
-// CORA authors: Matthias Althoff, Mark Wetzlinger
-// CORA: contDynamics/@linearSys/private/priv_reach_standard.m
+// CORA.cpp only: CORA's steps are those of priv_reach_standard, without the rounding errors
+// CORA.cpp: coracpp/linearSys/reach_standard_sound
 // CORALean: ContDynamics/LinearSys/Operations/ReachStandardSoundFloat.lean
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
@@ -46,7 +46,6 @@
 #include <cmath>
 #include <cstddef>
 #include <cstdint>
-#include <initializer_list>
 #include <memory>
 #include <optional>
 #include <utility>
@@ -69,6 +68,19 @@ Zonotope aux_input(const LinearSys &sys, const std::optional<Zonotope> &U) {
     return Zonotope(sys.A().zeros_like({m}), sys.A().zeros_like({0, m}));
 }
 
+/// Every tensor that the steps read.
+std::vector<Tensor> aux_tensors(const LinearSys &sys, const Zonotope &X0,
+                                const std::optional<Zonotope> &U) {
+    std::vector<Tensor> tensors{sys.A(), X0.center(), X0.generators()};
+    if (sys.B()) {
+        tensors.push_back(*sys.B());
+    }
+    if (U) {
+        tensors.insert(tensors.end(), {U->center(), U->generators()});
+    }
+    return tensors;
+}
+
 /// Raises if a value of the set is not finite: a bound that overflowed, or a subnormal value, which
 /// the proven halving does not represent.
 void aux_check_finite(const VerifyZono &Z) {
@@ -78,8 +90,8 @@ void aux_check_finite(const VerifyZono &Z) {
     if (!finite(Z.c) || !finite(Z.r) || !std::all_of(Z.G.begin(), Z.G.end(), finite)) {
         CORA_FAIL(Error::reach_set_explosion,
                   "a set of the step is not finite: the bound of its rounding errors overflowed, "
-                  "or a state decayed below the normal doubles; shorten the horizon or choose "
-                  "alg::FromStart");
+                  "or a state decayed below the normal doubles; shorten the horizon or take "
+                  "linear_step = coralean");
     }
 }
 
@@ -133,20 +145,32 @@ std::optional<StandardSoundSets> priv_standard_sound_step(const VerifyZonotopeSt
 
 // The steps ---------------------------------------------------------------------------------------
 
-bool priv_standard_sound_serves(const LinearSys &sys, const Zonotope &X0,
-                                const std::optional<Zonotope> &U) {
-    // 1. the tensors on the host in double precision, without a gradient
-    auto host = [](std::initializer_list<const Tensor *> tensors) {
-        return std::all_of(tensors.begin(), tensors.end(), [](const Tensor *t) {
-            return t->holds_host_doubles() && !t->requires_grad();
-        });
-    };
-    // 2. one system and one set of each kind, not a batch
-    const bool single = sys.A().ndim() == 2 && X0.center().ndim() == 1 &&
-                        (!sys.B() || sys.B()->ndim() == 2) && (!U || U->center().ndim() == 1);
-    // 3. both, for the system and for each set
-    return single && host({&sys.A(), &X0.center(), &X0.generators()}) &&
-           (!sys.B() || host({&*sys.B()})) && (!U || host({&U->center(), &U->generators()}));
+void priv_check_standard_sound(const LinearSys &sys, const Zonotope &X0,
+                               const std::optional<Zonotope> &U) {
+    // 1. one system and one set of each kind
+    if (sys.A().ndim() != 2 || X0.center().ndim() != 1 || (sys.B() && sys.B()->ndim() != 2) ||
+        (U && U->center().ndim() != 1)) {
+        CORA_FAIL(Error::not_supported,
+                  "the sound steps of standard take one system and one initial set, not a batch; "
+                  "call reach for each of them");
+    }
+    // 2. every tensor of the problem
+    const std::vector<Tensor> tensors = aux_tensors(sys, X0, U);
+    // 3. no gradient passes through the steps, and they read doubles on the CPU
+    for (const Tensor &t : tensors) {
+        // a. a gradient
+        if (t.requires_grad()) {
+            CORA_FAIL(Error::not_supported,
+                      "the sound steps of standard have no gradient; detach the tensors or take "
+                      "method = cora");
+        }
+        // b. single precision or a GPU
+        if (!t.holds_host_doubles()) {
+            CORA_FAIL(Error::not_supported,
+                      "the sound steps of standard compute in double precision on the CPU; convert "
+                      "the tensors to float64 on the cpu or take method = cora");
+        }
+    }
 }
 
 StandardSoundSteps::StandardSoundSteps(const LinearSys &sys, const Zonotope &X0,
