@@ -99,22 +99,28 @@ void aux_beam_check(const std::string &name, int64_t h, double k, double alpha, 
 /// nothing.
 void overflow_refuses() {
     const std::vector<double> a{0, 1e200, 0, 0, 0, 1e200, 0, 0, 0};
-    const std::vector<double> s = priv_verify_balance_scales(a, 3), ones(3, 1.0);
+    const std::vector<double> ones(3, 1.0);
     VerifyPowers P(a, 3);
     check(std::isinf(P.power(2)[2]) && std::isnan(P.power(3)[0]), "overflow: 0 * Inf is NaN");
-    check(!priv_verify_correction_state(P, s, 1e-160).has_value(), "overflow: no F");
-    check(!priv_verify_correction_input(P, s, 1e-160).has_value(), "overflow: no G");
+    // with the zero terms skipped the sum of F stopped, with the bound -Inf
+    const std::vector<double> small{0, 1e160, 0, 0, 0, 1e160, 0, 0, 0};
+    VerifyPowers Ps(small, 3);
+    const std::vector<double> ss = priv_verify_balance_scales(small, 3);
+    check(!priv_verify_correction_state(Ps, ss, 1e-161).has_value(), "overflow: no F");
+    check(!priv_verify_correction_input(Ps, ss, 1e-161).has_value(), "overflow: no G");
     // an infinite entry: the first power is I A
     VerifyPowers Q({0, INFINITY, 0, 0}, 2);
     check(std::isnan(Q.power(1)[3]), "infinite entry: the first power has 0 * Inf");
-    // e^{A dt}: no finite radius
+    // e^{A dt} with a small balanced norm and an entry that overflows: no finite radius
     const Tensor A = Tensor::from_data(a, {3, 3});
-    const std::optional<VerifyExpBall> ball = priv_verify_exp_ball(A, s, 1.0);
-    check(!ball || !(ball->r < INFINITY), "overflow: the radius bounds nothing");
+    const std::vector<double> scales{std::ldexp(1.0, 700), 1.0, std::ldexp(1.0, -700)};
+    const std::optional<VerifyExpBall> ball = priv_verify_exp_ball(A, scales, 1.0);
+    check(ball && !std::isfinite(ball->D.data()[2]), "overflow: an entry of e^{A dt}");
+    check(ball && std::isnan(ball->r), "overflow: the radius bounds nothing");
     // a NaN in any row counts in the norms
-    const std::vector<double> nan_first{NAN, 0, 0, 1};
-    check(std::isnan(priv_verify_scaled_norm_up(nan_first, ones, 2)), "the norm keeps a NaN");
-    check(std::isnan(priv_verify_log_norm_up(nan_first, ones, 2)), "the log norm keeps a NaN");
+    const std::vector<double> nan_last{1, 0, 0, NAN};
+    check(std::isnan(priv_verify_scaled_norm_up(nan_last, ones, 2)), "the norm keeps a NaN");
+    check(std::isnan(priv_verify_log_norm_up(nan_last, ones, 2)), "the log norm keeps a NaN");
     // the whole zonotope algorithm: x_1 leaves the safe set, and it must not be verified
     const sets::Zonotope R0(Tensor::from_data({0, 0, 1}, {3}), A.zeros_like({0, 3}));
     const sets::Zonotope none(A.zeros_like({1}), A.zeros_like({0, 1}));
