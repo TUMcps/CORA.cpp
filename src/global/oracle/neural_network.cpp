@@ -241,6 +241,38 @@ NnZonoGrad aux_zono_grad(const Reply &r) {
     return out;
 }
 
+// Adam's powers beta^1 .. beta^steps as a column, by the C library's pow as CORA.cpp takes them.
+Wire aux_powers(double beta, int64_t steps) {
+    std::vector<double> powers(static_cast<std::size_t>(steps));
+    for (std::size_t s = 0; s < powers.size(); ++s) {
+        powers[s] = std::pow(beta, double(s + 1));
+    }
+    return aux_list(powers);
+}
+
+// The options of the check's bounding and of the limited generators, where CORA.cpp reads them.
+void aux_bounding_options(const NnVerifyOptions &o, std::vector<Operand> &args) {
+    if (o.bounding_method != "conzonotope" || o.backward_bound) {
+        const int64_t steps = o.bounding_method == "zonotope-alpha" ? o.alpha_iterations : 0;
+        args.insert(args.end(), {{"bounding_method", o.bounding_method},
+                                 {"backward_bound", o.backward_bound},
+                                 {"alpha_method", o.alpha_method},
+                                 {"alpha_iterations", o.alpha_iterations},
+                                 {"alpha_step_size", o.alpha_step_size},
+                                 {"alpha_patience", o.alpha_patience},
+                                 {"beta1_pow", aux_powers(0.9, steps)},
+                                 {"beta2_pow", aux_powers(0.999, steps)},
+                                 {"adam_floor", numerics::kAdamEpsilon}});
+    }
+    if (std::isfinite(o.num_init_gens)) {
+        args.push_back({"num_init_gens", int64_t(o.num_init_gens)});
+    }
+    if (std::isfinite(o.num_approx_err)) {
+        args.push_back({"num_approx_err", int64_t(o.num_approx_err)});
+        args.push_back({"approx_error_order", o.approx_error_order});
+    }
+}
+
 // A count of the wire: the integer, or "inf".
 Wire aux_count(double n) {
     if (std::isinf(n)) {
@@ -1068,6 +1100,7 @@ NnVerifyRun verify_zonotack(const NeuralNetwork &nn, const NnProperty &property,
                              {"num_relu_constraints", std::isinf(o.num_relu_constraints)
                                                           ? int64_t(0)
                                                           : int64_t(o.num_relu_constraints)}});
+    aux_bounding_options(o, args);
     const Reply r = ask("neuralNetwork.verifyZonotack", args);
     // the verdict, the counterexample, the batches and the counts
     NnVerifyRun run;
@@ -1089,6 +1122,67 @@ NnVerifyRun verify_zonotack(const NeuralNetwork &nn, const NnProperty &property,
     for (const char *key : {"iterations", "boxes", "check_verified", "empty_children",
                             "point_children", "refined_children", "queue_peak", "relu_rows"}) {
         run.counts[key] = double(r.get<int64_t>(key));
+    }
+    return run;
+}
+
+NnCrownBabRun verify_crown_bab(const NeuralNetwork &nn, const NnProperty &property,
+                               const NnVerifyOptions &o) {
+    // the network, the property and the options of crown-bab and of CROWN's bounds at the root
+    std::string dtype;
+    std::vector<Operand> args = aux_problem(nn, property, dtype);
+    const int64_t most =
+        std::max({o.relu_bab_crown_iterations, o.crown_bab_steps, o.crown_bab_root_steps});
+    args.insert(args.end(), {{"verified_margin", o.verified_margin},
+                             {"crown_bab_steps", o.crown_bab_steps},
+                             {"crown_bab_root_steps", o.crown_bab_root_steps},
+                             {"crown_bab_alpha_step", o.crown_bab_alpha_step},
+                             {"crown_bab_beta_step", o.crown_bab_beta_step},
+                             {"crown_bab_batch", o.crown_bab_batch},
+                             {"crown_bab_witnesses", o.crown_bab_witnesses},
+                             {"relu_bab_crown_rounds", o.relu_bab_crown_rounds},
+                             {"relu_bab_crown_iterations", o.relu_bab_crown_iterations},
+                             {"relu_bab_crown_step", o.relu_bab_crown_step},
+                             {"max_candidates", o.max_candidates},
+                             // the open nodes and the batches: no limit a test reaches
+                             {"frontier", int64_t(1) << 30},
+                             {"batches", int64_t(1) << 30},
+                             {"beta1_pow", aux_powers(0.9, most)},
+                             {"beta2_pow", aux_powers(0.999, most)},
+                             {"adam_floor", numerics::kAdamEpsilon}});
+    // the root's generators: verify's and relu_bab_init_gens, the larger (CORA.cpp's)
+    const double gens = std::max(o.num_init_gens, o.relu_bab_init_gens);
+    if (std::isfinite(gens)) {
+        args.push_back({"relu_bab_init_gens", int64_t(gens)});
+    }
+    if (o.affine_bab) {
+        args.insert(args.end(), {{"affine_bab", true},
+                                 {"affine_bab_slopes", o.affine_bab_slopes},
+                                 {"affine_bab_polyak", o.affine_bab_polyak},
+                                 {"affine_bab_batch", o.affine_bab_batch},
+                                 {"affine_target", o.verified_margin + numerics::kVerifiedMargin},
+                                 {"frontier_bytes", int64_t(1) << 40},
+                                 {"machine_eps", machine_eps()},
+                                 {"empty_side", numerics::kEmptySide},
+                                 {"tiny", numerics::kTiny}});
+    }
+    const Reply r = ask("neuralNetwork.verifyCrownBab", args);
+    // the verdict, the counterexample and the counts
+    NnCrownBabRun run;
+    run.status = r.get<std::string>("status");
+    if (run.status == "sat") {
+        run.x = r.get<Tensor>("x").gather().squeeze(-1);
+        run.y = r.get<Tensor>("y").gather().squeeze(-1);
+    }
+    for (const char *key : {"open_polytopes", "nodes", "verified_nodes"}) {
+        run.counts[key] = double(r.get<int64_t>(key));
+    }
+    if (o.affine_bab) {
+        run.counts["affine_verified"] = double(r.get<int64_t>("affine_verified"));
+        run.counts["affine_nodes"] = double(r.get<int64_t>("affine_nodes"));
+    }
+    if (r.has("root_margin")) {
+        run.root_margin = r.get<double>("root_margin");
     }
     return run;
 }

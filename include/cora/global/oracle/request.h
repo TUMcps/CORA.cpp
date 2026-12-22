@@ -166,6 +166,9 @@ class Reply {
     /// The member `key`, an object, as a reply on its own.
     Reply member(const char *key) const;
 
+    /// Whether the reply has the member `key` (some ops leave one out).
+    bool has(const char *key) const { return json_.find(key) != nullptr; }
+
     /// Whether the reply is JSON null (an element of a list that `list` returned, say).
     bool is_null() const { return json_.kind == Json::Kind::null; }
 

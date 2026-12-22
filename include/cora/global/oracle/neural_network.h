@@ -498,11 +498,31 @@ struct NnVerifyRun {
     std::map<std::string, double> counts;
 };
 
-/// neuralNetwork.verifyZonotack (nearest only): CORALean's Float.SetBasedNet.verify, CORA.cpp's
-/// verify at the bounding "conzonotope" with the attack "zonotack", on a dense ReLU chain, the
-/// property's intervals binary32 values and its rows finite, at the options CORA.cpp reads there.
+/// neuralNetwork.verifyZonotack (nearest only): Float.SetBasedNet.verify, CORA.cpp's verify at
+/// "conzonotope" or "zonotope-alpha" (backward_bound, limited generators) with "zonotack", on a
+/// dense ReLU chain, binary32 intervals and finite rows, at the options CORA.cpp reads there.
 NnVerifyRun verify_zonotack(const nn::NeuralNetwork &nn, const nn::NnProperty &property,
                             const nn::NnVerifyOptions &options);
+
+/// The run of neuralNetwork.verifyCrownBab: the verdict, the counterexample and its output (sat),
+/// the counts open_polytopes, nodes, verified_nodes (affine_verified, affine_nodes with
+/// affine_bab) and the least root margin of a search.
+struct NnCrownBabRun {
+    /// The verdict.
+    std::string status;
+    /// The counterexample and its output.
+    cora::Tensor x, y;
+    /// The counts.
+    std::map<std::string, double> counts;
+    /// The least root margin of a search, if there was one.
+    std::optional<double> root_margin;
+};
+
+/// neuralNetwork.verifyCrownBab (nearest only): CORALean's Float.SetBasedNet.verifyCrownBab,
+/// CORA.cpp's verify at refinement_method "crown-bab" (with affine_bab) on a dense ReLU chain,
+/// without steps in float32, CROWN's windows or the closing attack.
+NnCrownBabRun verify_crown_bab(const nn::NeuralNetwork &nn, const nn::NnProperty &property,
+                               const nn::NnVerifyOptions &options);
 
 /// One descent of neuralNetwork.verifyPgd: per row its last point and best point (rows, n), its
 /// best loss and whether it has one (false: CORA.cpp's infinity, the loss then 0).
