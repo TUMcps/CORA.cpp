@@ -7,7 +7,7 @@
 // Last update:   24-November-2026
 // Reviewed:      ---
 
-// CORA.cpp: coracpp/expr/enclose
+// CORA.cpp: coracpp/expr/range
 
 #pragma once
 

@@ -9,6 +9,7 @@
 // CORA.cpp: coracpp/expr/eval
 // CORA.cpp: coracpp/expr/diff
 // CORA.cpp: coracpp/expr/enclose
+// CORA.cpp: coracpp/expr/range
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
@@ -104,8 +105,8 @@ void trigonometric_ranges_know_their_extremes() {
     check(close(lower(pow(x, 2).enclose({span(-2.0, 1.0)})), 0.0), "an even power reaches 0");
 }
 
-/// An even power over an unbounded range is [0, Inf] (CORALean's Interval.power, Interval::power),
-/// not NaN, and an odd one keeps its signs.
+/// An even power over an unbounded range is [0, Inf] (CORALean Interval.power,
+/// Interval::power), not NaN, and an odd one keeps its signs.
 void powers_of_unbounded_ranges() {
     const Expr x = Expr::var(0);
     const double inf = std::numeric_limits<double>::infinity();
