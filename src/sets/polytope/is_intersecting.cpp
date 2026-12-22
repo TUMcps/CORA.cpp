@@ -39,9 +39,9 @@
 //
 // See also: Polytope::intersect, Polytope::contains
 
-// Authors:       Claude Sonnet 5.5, Claude Opus 5.5
+// Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Claude Sonnet 5.6
 // Written:       06-November-2026
-// Last update:   21-December-2026
+// Last update:   22-December-2026
 // Reviewed:      ---
 
 // CORA authors: Viktor Kotsev, Mark Wetzlinger, Niklas Kochdumper
@@ -93,6 +93,16 @@ void aux_add_row(std::vector<double> &flat, const Row &a, std::size_t offset, st
     flat.insert(flat.end(), row.begin(), row.end());
 }
 
+/// The factors (the variables from `first` on) in the unit box, the others free. The box goes into
+/// the bounds, not into rows: linprog_certify then pays the residual of a factor with its bound,
+/// whereas a row leaves it to be repaired to exactly 0, which fails for many generators.
+void aux_factor_box(LinProg &lp, std::size_t first) {
+    lp.lb.assign(std::size_t(lp.n), -kInf);
+    lp.ub.assign(std::size_t(lp.n), kInf);
+    std::fill(lp.lb.begin() + std::ptrdiff_t(first), lp.lb.end(), -1.0);
+    std::fill(lp.ub.begin() + std::ptrdiff_t(first), lp.ub.end(), 1.0);
+}
+
 /// The least violation t of the rows over the points of the constrained zonotope: min t with
 /// H x - t <= d, He x = de, x = c + G xi, |xi| <= 1, A xi = b.
 bool aux_meets_con_zonotope(const HostH &H, const ConZonotope &cz) {
@@ -109,15 +119,6 @@ bool aux_meets_con_zonotope(const HostH &H, const ConZonotope &cz) {
         lp.Aineq.insert(lp.Aineq.end(), row.begin(), row.end());
     }
     lp.bineq = H.b;
-    // the factors stay in the unit box
-    for (std::size_t j = 0; j < m; ++j) {
-        for (const double sign : {-1.0, 1.0}) {
-            Row row(width, 0.0);
-            row[1 + n + j] = sign;
-            lp.Aineq.insert(lp.Aineq.end(), row.begin(), row.end());
-            lp.bineq.push_back(1.0);
-        }
-    }
     for (const Row &a : H.Ae) {
         aux_add_row(lp.Aeq, a, 1, width);
     }
@@ -140,7 +141,7 @@ bool aux_meets_con_zonotope(const HostH &H, const ConZonotope &cz) {
         lp.Aeq.insert(lp.Aeq.end(), row.begin(), row.end());
         lp.beq.push_back(Z.b()[std::size_t(i)]);
     }
-    lp.lb.assign(width, -kInf);
+    aux_factor_box(lp, 1 + n);
     // apart only if proved: the set empty, or the least violation at least the threshold
     const LinProgCertificate q = linprog_certify(lp, {lp.f}).front();
     return !q.empty && !(q.lower && *q.lower >= numerics::kPolytopeMeet);
@@ -165,10 +166,6 @@ bool aux_meets_bundle(const HostH &H, const ZonoBundle &bundle) {
         row[n + i] = -1.0;
         lp.Aineq.insert(lp.Aineq.end(), row.begin(), row.end());
         lp.bineq.push_back(H.b[i]);
-        Row slack(width, 0.0);
-        slack[n + i] = -1.0;
-        lp.Aineq.insert(lp.Aineq.end(), slack.begin(), slack.end());
-        lp.bineq.push_back(0.0);
     }
     for (const Row &a : H.Ae) {
         aux_add_row(lp.Aeq, a, 0, width);
@@ -176,7 +173,7 @@ bool aux_meets_bundle(const HostH &H, const ZonoBundle &bundle) {
     lp.beq = H.be;
     std::size_t offset = n + p;
     for (const Zonotope &Z : bundle.zonotopes()) {
-        // x - G xi = c with |xi| <= 1 for every zonotope
+        // x - G xi = c for every zonotope
         const std::vector<double> G = Z.generators().matrix_transpose().data(),
                                   c = Z.center().data();
         const std::size_t m = std::size_t(Z.nr_generators());
@@ -189,18 +186,11 @@ bool aux_meets_bundle(const HostH &H, const ZonoBundle &bundle) {
             lp.Aeq.insert(lp.Aeq.end(), row.begin(), row.end());
             lp.beq.push_back(c[i]);
         }
-        // the factors of the zonotope lie in the box [-1, 1]
-        for (std::size_t j = 0; j < m; ++j) {
-            for (const double sign : {-1.0, 1.0}) {
-                Row row(width, 0.0);
-                row[offset + j] = sign;
-                lp.Aineq.insert(lp.Aineq.end(), row.begin(), row.end());
-                lp.bineq.push_back(1.0);
-            }
-        }
         offset += m;
     }
-    lp.lb.assign(width, -kInf);
+    // the slacks nonnegative, the factors in the unit box
+    aux_factor_box(lp, n + p);
+    std::fill_n(lp.lb.begin() + std::ptrdiff_t(n), p, 0.0);
     // apart only if proved: the set empty, or the least sum of the slacks positive
     const LinProgCertificate q = linprog_certify(lp, {lp.f}).front();
     return !q.empty && !(q.lower && *q.lower > 0.0 && !within_tol(*q.lower, 0.0));

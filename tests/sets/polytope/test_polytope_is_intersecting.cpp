@@ -2,9 +2,9 @@
 //
 // Property: sets that share a sampled point meet; sets separated by a hyperplane do not
 
-// Authors:       Claude Sonnet 5.5, Claude Opus 5.5
+// Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Claude Sonnet 5.6
 // Written:       06-November-2026
-// Last update:   08-December-2026
+// Last update:   22-December-2026
 // Reviewed:      ---
 
 // CORA authors: Viktor Kotsev, Mark Wetzlinger, Niklas Kochdumper
@@ -111,6 +111,17 @@ void table(const std::string &b) {
           b + ": a bundle");
 }
 
+/// A thin zonotope with a generator of size 1e-19, as the NAV benchmark reaches them, is apart from
+/// the box [1, 2]^2: the factors' box must pay their residuals, no repair can (verdicts were lost).
+void thin(const std::string &b) {
+    const Polytope box(Tensor({{1.0, 0.0}, {-1.0, 0.0}, {0.0, 1.0}, {0.0, -1.0}}),
+                       vec({2.0, -1.0, 2.0, -1.0}));
+    const Zonotope Z(vec({3.0, 0.0}), Tensor({{0.001, 0.0}, {0.0, 1e-19}}));
+    check(!box.is_intersecting(Z) && !box.is_intersecting(ConZonotope(Z)) &&
+              !box.is_intersecting(ZonoBundle({Z, Z})),
+          b + ": a thin zonotope beside the box");
+}
+
 /// Sets that share a sample meet; the translate by a large vector does not.
 void properties(const std::string &b) {
     Rng rng(4);
@@ -136,6 +147,7 @@ int main() {
         aux_sets(b);
         special(b);
         table(b);
+        thin(b);
         properties(b);
     });
     // a set of another dimension and an unknown type are refused

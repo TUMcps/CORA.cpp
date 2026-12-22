@@ -2,9 +2,9 @@
 #
 # Included by CMakeLists.txt; the variables and functions are its.
 
-# Authors:       Claude Sonnet 5.5
+# Authors:       Claude Sonnet 5.5, Claude Sonnet 5.6
 # Written:       30-September-2026
-# Last update:   ---
+# Last update:   22-December-2026
 # Reviewed:      ---
 
 # -----------------------------------------  BEGIN CODE  ----------------------------------------- #
@@ -12,8 +12,8 @@
 # ------------------------------------------ benchmarks --------------------------------------------
 # Each program reaches or verifies the instances of its family and prints the line of MATLAB CORA's
 # benchmark_*.m; its exit code counts the verdicts that differ from MATLAB CORA's. Every instance is a
-# test of the label `benchmark` (nightly only, generous timeout); one fast instance per family is
-# also an `example` test, which the pull requests run.
+# test of the label `benchmark` (nightly only, generous timeout); every instance of at most about 5 s
+# is also an `example` test, which the merge queue runs, so that no such verdict is lost unnoticed.
 
 file(GLOB benchmark_sources CONFIGURE_DEPENDS "${CMAKE_SOURCE_DIR}/examples/cpp/benchmarks/benchmark_*.cpp")
 foreach(source IN LISTS benchmark_sources)
@@ -24,7 +24,7 @@ foreach(source IN LISTS benchmark_sources)
     "CORACPP_BENCHMARK_DATA=\"${CMAKE_SOURCE_DIR}/examples/data/benchmarks\"")
 endforeach()
 
-# the instances of each program, the first a smoke test of under a second (if the family has one)
+# the instances of each program
 set(benchmark_instances_benchmark_linear_verify_arch23_rand RAND01 RAND02)
 set(benchmark_instances_benchmark_linear_verify_arch26_rnd RND01 RND02 RND03 RND04 RND05 RND06)
 # the instances of each benchmark program (the label `benchmark` has one test per instance)
@@ -69,29 +69,19 @@ set(benchmark_instances_benchmark_neur_net_contr_reach_spacecraft_docking
     Docking-constraint Docking-constraint-polygon)
 set(benchmark_instances_benchmark_neur_net_contr_reach_nav NAV-robust NAV-standard)
 set(benchmark_instances_benchmark_neur_net_contr_reach_cart_pole CartPole-reach CartPole-reach-report)
-# the families whose fastest instance takes longer than a smoke test may (about 5 s)
-# (the spacecraft: one smoke instance per change, TRAF22 is the nonlinear one; Robertson takes
-# thousands of steps)
-set(benchmark_without_smoke_test benchmark_linear_reach_arch23_heat3d
-    benchmark_hybrid_reach_arch23_spacecraft benchmark_nonlinear_reach_arch23_robertson
-    benchmark_hybrid_reach_arch23_vanderpol benchmark_nonlinear_reach_arch23_laubloomis
-    benchmark_nonlinear_das_reach_arch23_powersystem
-    benchmark_hybrid_reach_arch23_lotkavolterra
-    benchmark_neur_net_contr_reach_spacecraft_docking benchmark_neur_net_contr_reach_nav
-    benchmark_neur_net_contr_reach_cart_pole)
+# the instances that take more than about 5 s: every other one is a smoke test as well
+set(benchmark_slow_instances
+    BRKNP01-sampled DTN04 DTN05 DTN06 SRA07 SRA08 SRU02 CVDP23 PLAA01_BND42 PLAA01_BND50 PLAN01
+    HEAT04 RND03 RND05 RND06 CBC03 CBF03 CartPole-reach-report Double_Pendulum-less-robust TSPS25
+    LALO20_W005 LALO20_W01 ROBE25_1 ROBE25_2 ROBE25_3)
 foreach(source IN LISTS benchmark_sources)
   get_filename_component(name "${source}" NAME_WE)
-  set(first TRUE)
-  if(name IN_LIST benchmark_without_smoke_test)
-    set(first FALSE)
-  endif()
   foreach(instance IN LISTS benchmark_instances_${name})
     cora_add_test(benchmark/${instance} benchmark COMMAND ${name} ${instance})
     # exit 77: the instance keeps every set and needs more memory than the machine has (benchmark_run.h)
     set_tests_properties(benchmark/${instance} PROPERTIES TIMEOUT 3600 SKIP_RETURN_CODE 77)
-    if(first)
+    if(NOT instance IN_LIST benchmark_slow_instances)
       cora_add_test(examples/benchmark_${instance} example COMMAND ${name} ${instance})
-      set(first FALSE)
     endif()
   endforeach()
 endforeach()
