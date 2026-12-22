@@ -895,7 +895,21 @@
    ],
    "limits": "chains of dense, convolution, batch normalization and average pooling layers with ReLU; residual graphs and CROWN's windows among them; no product planes; the closing attack is `verifyPgd`'s"
   },
-  "neuralNetwork.verifyReluBab": {"status": "proven", "reason": "the handler runs `Float.SetBasedNet.verifyReluBab`; `unsat` is `SetBasedNet.verifyReluBab_verified` (on a graph `verifyReluBab_graph_verified`) at any order of the splits, slopes and multipliers (`guides`); it answers `unsat` or `unknown`.", "lean": ["Float.SetBasedNet.verifyReluBab"], "theorems": ["Float.SetBasedNet.verifyReluBab_verified", "Float.SetBasedNet.verifyReluBab_graph_verified"], "flags": ["dtype:dops.guaranteed"], "limits": "no Farkas steps, no slope steps at the root, no points checked on the way"},
+  "neuralNetwork.verifyReluBab": {
+   "status": "proven",
+   "reason": "the handler runs `Float.SetBasedNet.verifyReluBab`; `unsat` is `SetBasedNet.verifyReluBab_verified` (on a graph `verifyReluBab_graph_verified`) at any order of the splits, slopes and multipliers (`guides`); it answers `unsat` or `unknown`.",
+   "lean": [
+    "Float.SetBasedNet.verifyReluBab"
+   ],
+   "theorems": [
+    "Float.SetBasedNet.verifyReluBab_verified",
+    "Float.SetBasedNet.verifyReluBab_graph_verified"
+   ],
+   "flags": [
+    "dtype:dops.guaranteed"
+   ],
+   "limits": "no Farkas steps, no slope steps at the root, no points checked on the way"
+  },
   "neuralNetwork.verifyHeuristic": {
    "status": "conditional",
    "reason": "covers the input-split score inside the proven configuration of neuralNetwork.verifyZonotack; its use for neuron splits and ReLU rows is outside CORALean's verify"
@@ -1982,17 +1996,7 @@
   "contSet/interval/contains_": "of zonotopes the test calls the default \"exact\", which is not proven: its \"inside\" is not checked; what the test asks of the interval itself is for points only",
   "contSet/zonotope/contains_": "no method is proven: an \"inside\" is the word of the solver or of a tolerance and is not checked",
   "contSet/zonotope/priv_reduceScale": "what is proven is the check that the scaled template contains the zonotope, and only while the programs are checked; the scales are the solver's",
-  "contSet/zonotope/isFullDim": "the library answers with a numerical rank or eigenvalues against a tolerance and does not run the proven check (a wrong true is known for scaled flat sets)",
-  "contSet/polytope/isFullDim": "the library answers with a numerical rank or eigenvalues against a tolerance and does not run the proven check (a wrong true is known for scaled flat sets)",
-  "contSet/ellipsoid/isFullDim": "the library answers with a numerical rank or eigenvalues against a tolerance and does not run the proven check",
-  "contSet/ellipsoid/isBigger": "the library answers with a numerical rank or eigenvalues against a tolerance and does not run the proven check",
-  "contSet/zonotope/encloseMany": "the inverse of the frame is a general LU inverse, CORALean's a closed form; compared only for n = 2 and 3",
-  "contSet/polytope/mtimes": "a branch of the files is not what the theorem is about: the halfspace form goes through solve or svd, the theorem is about the vertex form",
-  "contSet/polytope/constraints": "a branch of the files is not what the theorem is about: the facets from vertices use svd and have no oracle operation",
-  "contSet/zonotope/polytope": "a branch of the files is not what the theorem is about: flat zonotopes and those without generators use svd",
-  "contSet/zonotope/enclosePoints": "a branch of the files is not what the theorem is about: the theorem needs an exactly orthogonal frame, which the svd does not give",
-  "contSet/ellipsoid/enclosePoints": "a branch of the files is not what the theorem is about: clouds that do not span the space are not covered",
-  "nn/layers/nnReLULayer": "a branch of the files is not what the theorem is about: constrained zonotopes with constraints use pinv and a null space",
+  "contSet/zonotope/enclosePoints": "the theorem needs an exactly orthogonal frame, which the svd of 'stursberg' does not give, the default 'maiga' has no theorem, and no caller in the library passes an exact frame",
   "nn/layers/nnLeakyReLULayer": "the executed file has no leaky ReLU",
   "contDynamics/contDynamics/reach": "the test runs NonlinearSys::reach, the executed files are the reach of parametric and DAE systems, without a theorem",
   "contDynamics/contDynamics/priv_abstrerr_lin": "no proven path calls it and the test does not execute it",
