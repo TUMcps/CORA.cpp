@@ -318,9 +318,8 @@ void unconfirmed_points() {
     const double nan = std::numeric_limits<double>::quiet_NaN();
     const std::vector<std::vector<double>> points{{0.5, 0.5}, {7.0, 0.5}, {nan, 0.5}, {0.5}};
     for (std::size_t k = 0; k < points.size(); ++k) {
-        register_attack("liar", [p = points[k]](const NnVerifyOptions &) {
-            return std::make_unique<Liar>(p);
-        });
+        register_attack(
+            "liar", [p = points[k]](const NnVerifyOptions &) { return std::make_unique<Liar>(p); });
         NnVerifyOptions o;
         o.falsification_method = "liar";
         const std::string at = "an unconfirmed point " + std::to_string(k);
@@ -333,8 +332,7 @@ void unconfirmed_points() {
         o.attack_time_share = 1.0;
         const NnVerifyResult r = nn.verify(unsafe, 2, o);
         if (k == 0) {
-            const std::vector<double> y =
-                nn.evaluate(Tensor::from_data(points[0], {1, 2})).data();
+            const std::vector<double> y = nn.evaluate(Tensor::from_data(points[0], {1, 2})).data();
             check(r.status == "sat" && r.x == points[0] && r.y == y,
                   at + " that is a counterexample has the output of the network");
         }

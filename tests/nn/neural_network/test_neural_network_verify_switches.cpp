@@ -265,7 +265,9 @@ void heuristic_scores() {
             sens.push_back(i % 5 == 0 ? 0.0 : rng.uniform(0.0, 1.0));
             grad.push_back(i % 7 == 0 ? 0.0 : rng.uniform(-1.0, 1.0));
         }
-        const auto rows = [&](const std::vector<double> &v) { return Tensor::from_data(v, {B, n}); };
+        const auto rows = [&](const std::vector<double> &v) {
+            return Tensor::from_data(v, {B, n});
+        };
         const HeuristicInputs in{rows(l), rows(u), rows(er), rows(sens), rows(grad)};
         // two splits before each row: neurons of this layer (ids from 10) and of another
         std::vector<double> before;
@@ -282,7 +284,8 @@ void heuristic_scores() {
             const std::vector<double> v = s.data();
             bool right = v.size() == std::size_t(B * n);
             for (std::size_t i = 0; right && i < v.size(); ++i) {
-                const bool split = -before[i / std::size_t(n) * 2] == double(10 + i % std::size_t(n));
+                const bool split =
+                    -before[i / std::size_t(n) * 2] == double(10 + i % std::size_t(n));
                 const bool candidate = l[i] < 0.0 && u[i] > 0.0 && !split;
                 right = candidate ? std::isfinite(v[i]) : v[i] == -kInf;
             }
@@ -335,6 +338,7 @@ void arbitrary_choices() {
         draws.uniform(v.data(), v.size(), -1.0, 1.0);
         return Tensor::like(in.l, v, in.l.shape());
     });
+    // a fifth each of NaN, +inf and -inf
     scores.emplace_back("random with NaN and infinite", [&](const HeuristicInputs &in) {
         std::vector<double> v(std::size_t(in.l.numel()));
         draws.uniform(v.data(), v.size(), 0.0, 1.0);
@@ -343,6 +347,7 @@ void arbitrary_choices() {
         }
         return Tensor::like(in.l, v, in.l.shape());
     });
+    // one score for every neuron, and the order of the widths reversed
     scores.emplace_back("ties", filled(1.0));
     scores.emplace_back("NaN", filled(kNaN));
     scores.emplace_back("+inf", filled(kInf));
@@ -351,9 +356,11 @@ void arbitrary_choices() {
     for (const auto &[name, score] : scores) {
         register_heuristic("test " + name, {score, false, false});
     }
+    // a random dimension of the input for the zonotope bounding
     register_input_split_heuristic(
         "test random", [&](NnProblem &, const Tensor &lo, const Tensor &, const Tensor &) {
             std::vector<int64_t> dims;
+            dims.reserve(std::size_t(lo.shape()[0]));
             for (int64_t i = 0; i < lo.shape()[0]; ++i) {
                 dims.push_back(int64_t(draws.uniform(0.0, 3.0)));
             }
@@ -364,12 +371,14 @@ void arbitrary_choices() {
     int decided = 0, total = 0;
     for (int seed = 0; seed < 3; ++seed) {
         const Instance in = aux_instance(rng);
+        // unsafe sets below the samples, just below them, and with some of them
         const auto [least, most] = std::minmax_element(in.ys.begin(), in.ys.end());
         const double lo = *least, range = *most - *least;
         for (const double t : {lo - 0.3 * range, lo - 0.02 * range, lo + 0.02 * range}) {
             const std::string at = " on " + std::to_string(seed) + ", t = " + std::to_string(t);
             int sat = 0, unsat = 0;
             const auto run = [&](const NnVerifyOptions &o, const std::string &name) {
+                // the verdict of y_1 <= t, counted and held against the samples
                 NnProperty property = in.property;
                 property.A = Tensor::from_data({1.0, 0.0}, {1, 1, 2});
                 property.b = Tensor::from_data({t}, {1, 1});

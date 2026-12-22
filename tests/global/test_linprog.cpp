@@ -382,6 +382,7 @@ Reference aux_reference(const LinProg &lp) {
         rows.push_back({a, r});
         if (both) {
             std::vector<Q> minus;
+            minus.reserve(a.size());
             for (const Q &v : a) {
                 minus.push_back(-v);
             }
@@ -501,6 +502,7 @@ void aux_compare(const LinProg &lp, const Reference &ref, const std::string &wha
     for (std::size_t i = 0; dual && i < lp.beq.size(); ++i) {
         value = value - Q::from_double(r.dual_eq[i]) * Q::from_double(lp.beq[i]);
     }
+    // the reduced cost of each variable, paid by its bound
     for (std::size_t j = 0; dual && j < n; ++j) {
         Q g = Q::from_double(lp.f[j]), terms = Q(1) + aux_abs(g);
         for (std::size_t i = 0; i < lp.bineq.size() + lp.beq.size(); ++i) {
@@ -511,8 +513,8 @@ void aux_compare(const LinProg &lp, const Reference &ref, const std::string &wha
             g = g + v;
             terms = terms + aux_abs(v);
         }
-        const double at = Q(0) <= g ? (lp.lb.empty() ? -kInf : lp.lb[j])
-                                    : (lp.ub.empty() ? kInf : lp.ub[j]);
+        const double at =
+            Q(0) <= g ? (lp.lb.empty() ? -kInf : lp.lb[j]) : (lp.ub.empty() ? kInf : lp.ub[j]);
         if (std::isfinite(at)) {
             value = value + g * Q::from_double(at);
         } else {
@@ -696,6 +698,7 @@ void extreme_coefficients() {
         const Status expected = !ref.feasible ? Status::infeasible
                                 : ref.optimum ? Status::optimal
                                               : Status::unbounded;
+        // the solver's status is counted, the certificates are checked
         ++total;
         wrong += q.solved.status != expected ? 1 : 0;
         check(!q.empty || !ref.feasible, what + ": certified empty only without a point");

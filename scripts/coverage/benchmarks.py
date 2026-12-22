@@ -276,9 +276,8 @@ def summarize(measured, status, groups, root, lean=None, apart=None):
 
 def line_counts(measured, status, groups, root, lean=None, apart=None):
     """`{status: lines, "suggestions": n, "left_out": n, "excluded": {kind: n}, "untagged": n}`: the executed lines
-    (a line once) by the worst status of the rows that their file's tags name (`// CORA:`, `// CORA.cpp:`); files of an
-    excluded kind (`coracpp-algorithms.json`) count by kind, the files listed there as `suggestions` apart, `left_out`
-    files have only excluded rows, `untagged` are none."""
+    (a line once) by the worst status of the rows that their file's tags name (`// CORA:`, `// CORA.cpp:`)."""
+    # by kind: the files of an excluded kind; left_out: files with excluded rows only; untagged: files with none
     lean, apart = lean or {}, apart or {}
     _, excluded, _ = cov.algorithms_of(root)
     suggested = cov.suggestion_files(root)

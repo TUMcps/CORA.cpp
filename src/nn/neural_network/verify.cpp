@@ -54,6 +54,7 @@
 #include "cora/global/error.h"
 #include "cora/global/progress.h"
 #include "cora/global/settings.h"
+#include "cora/global/tensor/tensor.h"
 #include "cora/nn/layer/layer.h"
 #include "cora/nn/neural_network/neural_network.h"
 #include "cora/nn/neural_network/options/nn_verify_options.h"
@@ -106,8 +107,8 @@ std::string aux_chunks(NnProblem &problem, const std::vector<std::vector<int64_t
 
 // The confirm check -------------------------------------------------------------------------------
 
-/// Whether the counterexample passed the confirm check. The built-in strategies return no other; the
-/// point of a registered one that did not check it is checked here, and dropped if it fails.
+/// Whether the counterexample passed the confirm check. The built-in strategies return no other;
+/// the point of a registered one that did not check it is checked here, and dropped if it fails.
 bool aux_confirmed(NnProblem &problem, AttackResult &found) {
     if (found.x.empty()) {
         return false;

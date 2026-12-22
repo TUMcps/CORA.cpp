@@ -4,18 +4,11 @@
 // fixed seeds), each with an unsafe halfspace at a low quantile of sampled outputs (unsafe inputs
 // exist) and one below every sampled output whose cell bounds prove that none exist. The attacks
 // (PGD with CORA's settings, with momentum, step sizes per restart, hops and polish, targeted per
-// polytope, and FGSM) run on the NnProblem through make_attack, a round at a time. Their
-// properties: every candidate the attack hands to the confirm check and every counterexample lies
-// in the input interval, a counterexample's float64 output lies in the unsafe set when replayed,
-// the attack finds none where the cell bounds exclude the unsafe set, the same seed repeats the
-// same candidates, counterexample and counts, and PGD finds a counterexample on most instances that
-// have one.
-//
-// The attacks only suggest points, the confirm check decides. So also: no step leaves the interval
-// (every iterate, read by the tests' hook), on degenerate intervals too (points, tiny and huge
-// widths, fixed inputs, zero and saturated gradients); a violation planted at one corner is found;
-// and the float64 confirm check of points whose violation has the size of a rounding is compared
-// with the network evaluated in exact rationals: the two differ only within the rounding error.
+// polytope, and FGSM) run on the NnProblem through make_attack, a round at a time. Every step,
+// candidate and counterexample lies in the input interval, a counterexample's output is unsafe when
+// replayed, none is found where the cell bounds exclude the unsafe set, the same seed repeats the
+// search, PGD finds a counterexample on most instances that have one, and a violation planted at a
+// corner is found. The confirm check differs from the exact value only by rounding errors.
 
 // Authors:       Claude Opus 5.5
 // Written:       30-November-2026
@@ -310,7 +303,7 @@ std::vector<std::pair<std::string, std::pair<std::string, NnVerifyOptions>>> aux
 }
 
 
-// The interval ------------------------------------------------------------------------------------
+// The interval: every iterate (read by the tests' hook), on degenerate intervals too --------------
 
 /// An affine instance y = W x with the row a = 1 on the first output, on the interval [lo, hi].
 Instance aux_affine(const Vec &W, const Vec &lo, const Vec &hi) {
@@ -388,8 +381,7 @@ void planted_violations() {
             const double s = rng.uniform(0.0, 1.0) < 0.5 ? -1.0 : 1.0;
             W.push_back(double(float(s * rng.uniform(0.2, 2.0))));
             lo.push_back(double(float(rng.uniform(-2.0, 1.0))));
-            hi.push_back(j % 4 == 3 ? lo.back()
-                                    : double(float(lo.back() + rng.uniform(0.1, 2.0))));
+            hi.push_back(j % 4 == 3 ? lo.back() : double(float(lo.back() + rng.uniform(0.1, 2.0))));
             least += W.back() * (s > 0 ? lo.back() : hi.back());
             width += std::abs(W.back()) * (hi.back() - lo.back());
         }
@@ -419,6 +411,7 @@ std::pair<ExactRational, double> aux_exact_value(const Instance &in, const Vec &
         h.push_back(Q::from_double(v));
         size.push_back(std::abs(v));
     }
+    // each layer exactly, and its magnitudes
     for (std::size_t L = 0; L < in.W.size(); ++L) {
         const std::size_t rows = std::size_t(in.sizes[L + 1]), cols = h.size();
         std::vector<Q> next;
