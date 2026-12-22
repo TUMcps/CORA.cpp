@@ -1,70 +1,84 @@
-// level_set - lean::level_set_intersect, CORA.cpp's intersection of a level set by CORALean
+// level_set - lean::level_set_intersect_sound, CORALean's operations of a level set
 //
 // See also: lean/request.h
 
-// Authors:       Claude Opus 5.5
+// Authors:       Claude Opus 5.5, Claude Sonnet 5.6
 // Written:       16-December-2026
-// Last update:   ---
+// Last update:   22-December-2026
 // Reviewed:      ---
 
-// CORA.cpp only: the client of the CORALean oracle's levelSet.intersect
+// CORA.cpp only: the client of the CORALean oracle's levelSet operations
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/global/oracle/level_set.h"
+#include "cora/global/json.h"
 #include "cora/global/oracle/request.h"
 #include "cora/global/oracle/tensor.h"
 #include "cora/global/tensor/tensor.h"
 
 #include <cstdint>
+#include <string>
 #include <utility>
 #include <vector>
 
 namespace cora::lean {
 
+// ----------------------------------------  AUXILIARY  ----------------------------------------- //
+
+namespace {
+
+/// The tree of f over n states as the oracle reads it.
+Json aux_tree(const cora::tensor::Expr &f, int64_t n) {
+    return Json::parse(f.to_json(int(n), [](double x) { return Tensor::encode(x); }));
+}
+
+/// The box lo, hi of a reply.
+cora::sets::Interval aux_box(const Reply &r) {
+    return {r.get<Tensor>("lo").gather().squeeze(-1), r.get<Tensor>("hi").gather().squeeze(-1)};
+}
+
+} // namespace
+
 
 // ===========================================  MAIN  =========================================== //
 
-LevelSetIntersectOut level_set_intersect(const LevelSetIntersectIn &in) {
-    // the set, the tolerance and the derivatives
-    std::vector<Operand> args{{"n", in.c0.numel()},
-                              {"point", in.point},
-                              {"c0", Tensor(in.c0)},
-                              {"gens", Tensor(in.gens)},
-                              {"g", in.g},
-                              {"tol", in.tol},
-                              {"f", in.f},
-                              {"grad", Tensor(in.grad)},
-                              {"hess", Tensor(in.hess)},
-                              {"third_lo", Tensor(in.third_lo)},
-                              {"third_hi", Tensor(in.third_hi)}};
-    // the box, if not empty
-    if (in.box) {
-        args.push_back({"lo", Tensor(in.box->first)});
-        args.push_back({"hi", Tensor(in.box->second)});
+LevelSetIntersection level_set_intersect_sound(const cora::tensor::Expr &f,
+                                               const cora::sets::PolyZonotope &S, double tol) {
+    // 1. the tree, the set and the tolerance
+    const Reply r = ask("levelSet.intersectSound", {{"n", S.dim()},
+                                                    {"f", Wire(aux_tree(f, S.dim()), "")},
+                                                    {"S", PolyZonotope(S)},
+                                                    {"tol", tol}});
+    // 2. empty, the box or the set
+    if (r.get<bool>("empty")) {
+        return std::nullopt;
     }
-    const Reply r = ask("levelSet.intersect", args);
-    // empty, the box or the set
-    LevelSetIntersectOut out;
-    out.empty = r.get<bool>("empty");
-    out.is_box = r.get<bool>("box");
-    if (out.is_box) {
-        out.lo = r.get<Tensor>("lo").gather().squeeze(-1);
-        out.hi = r.get<Tensor>("hi").gather().squeeze(-1);
-    } else if (!out.empty) {
-        out.c = r.get<Tensor>("c").gather().squeeze(-1);
-        out.G = r.get<Tensor>("G").gather();
-        out.GI = r.get<Tensor>("GI").gather();
-        for (const std::vector<int64_t> &e : r.get<std::vector<std::vector<int64_t>>>("E")) {
-            std::vector<int> row;
-            row.reserve(e.size());
-            for (const int64_t v : e) {
-                row.push_back(static_cast<int>(v));
-            }
-            out.E.push_back(std::move(row));
-        }
+    if (r.get<bool>("box")) {
+        return aux_box(r);
     }
-    return out;
+    return r.get<PolyZonotope>("Z");
+}
+
+std::optional<cora::sets::Interval>
+level_set_tighten_domain(const std::vector<cora::tensor::Expr> &constraints,
+                         const cora::sets::Interval &I) {
+    // 1. the trees and the box
+    const int64_t n = I.inf().shape()[0];
+    Json trees = Json::array();
+    for (const cora::tensor::Expr &f : constraints) {
+        trees.push(aux_tree(f, n));
+    }
+    const Reply r = ask("levelSet.tightenDomain",
+                        {{"n", n},
+                         {"constraints", Wire(trees, "")},
+                         {"lo", Tensor(I.inf().expand_dims(-1))},
+                         {"hi", Tensor(I.sup().expand_dims(-1))}});
+    // 2. empty, or the cut box
+    if (r.get<bool>("empty")) {
+        return std::nullopt;
+    }
+    return aux_box(r);
 }
 
 } // namespace cora::lean

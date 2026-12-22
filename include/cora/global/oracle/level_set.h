@@ -1,83 +1,53 @@
-// level_set - lean::level_set_intersect, the intersection of a level set and a polynomial zonotope
+// level_set - lean::level_set_intersect_sound, CORALean's operations of a level set
 //
 // Syntax:
-//           auto r = lean::level_set_intersect(in);
+//           auto r = lean::level_set_intersect_sound(f, S, tol);
+//           auto box = lean::level_set_tighten_domain(constraints, I);
 //
 // Inputs:
-//           in - the set (point, its center and generators, f there), the tolerance, the box
-//             contracted to the level set (none: empty) and f's derivatives at its center
+//           f, constraints - expressions of the states, each compared with 0 by '==', with the
+//             operations of CORALean's trees
+//           S - a polynomial zonotope of dimension n
+//           tol - the tolerance of a point
+//           I - a single interval of dimension n
 //
 // Outputs:
-//           r - none if empty, else the box or the polynomial zonotope (c, G, GI, E) that
-//             CORALean's float definition computes at nearest
+//           r - none if empty, else the box or the polynomial zonotope that holds the intersection
+//           box - the cut box, none if no point of I satisfies the constraints
 //
-// See also: lean/request.h, sets/level_set/intersect.cpp
+// See also: lean/request.h, sets/level_set/intersect.cpp, sets/level_set/tighten_domain.cpp
 
-// Authors:       Claude Opus 5.5
+// Authors:       Claude Opus 5.5, Claude Sonnet 5.6
 // Written:       16-December-2026
-// Last update:   ---
+// Last update:   22-December-2026
 // Reviewed:      ---
 
 #pragma once
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
-#include "cora/global/tensor/tensor.h"
+#include "cora/global/expr.h"
+#include "cora/global/oracle/poly_zonotope.h"
+#include "cora/sets/interval/interval.h"
+#include "cora/sets/poly_zonotope/poly_zonotope.h"
 
 #include <optional>
-#include <utility>
+#include <variant>
 #include <vector>
 
 namespace cora::lean {
 
-/// The inputs of levelSet.intersect: the values of the level set's function given.
-struct LevelSetIntersectIn {
-    /// Whether the set is a single point (all generators summed onto the center).
-    bool point = false;
-    /// The set's center (n).
-    cora::Tensor c0;
-    /// The set's dependent generators (h, n).
-    cora::Tensor gens;
-    /// f at the point, when the set is one.
-    double g = 0;
-    /// The tolerance of the comparison with zero.
-    double tol = 0;
-    /// The box contracted to the level set, none if empty.
-    std::optional<std::pair<cora::Tensor, cora::Tensor>> box;
-    /// f at the center of the box.
-    double f = 0;
-    /// The gradient of f at the center of the box (n).
-    cora::Tensor grad;
-    /// The Hessian of f at the center of the box (n, n).
-    cora::Tensor hess;
-    /// The lower bounds of the third derivatives over the box (n * n, n).
-    cora::Tensor third_lo;
-    /// The upper bounds of the third derivatives over the box (n * n, n).
-    cora::Tensor third_hi;
-};
+/// An intersection: the box, or the polynomial zonotope; none if it is empty.
+using LevelSetIntersection = std::optional<std::variant<cora::sets::Interval, PolyZonotope>>;
 
-/// The result: empty, the box, or the polynomial zonotope.
-struct LevelSetIntersectOut {
-    /// Whether the intersection is empty.
-    bool empty = false;
-    /// Whether the result is the box lo, hi.
-    bool is_box = false;
-    /// The box's lower bounds (n).
-    cora::Tensor lo;
-    /// The box's upper bounds (n).
-    cora::Tensor hi;
-    /// The polynomial zonotope's center (n).
-    cora::Tensor c;
-    /// Its dependent generators (h, n).
-    cora::Tensor G;
-    /// Its independent generators (q, n).
-    cora::Tensor GI;
-    /// Its exponent matrix, row by row.
-    std::vector<std::vector<int>> E;
-};
+/// levelSet.intersectSound: CORALean's LevelSet.intersectSoundFloat of f(x) = 0 and S.
+LevelSetIntersection level_set_intersect_sound(const cora::tensor::Expr &f,
+                                               const cora::sets::PolyZonotope &S, double tol);
 
-/// levelSet.intersect (nearest only): CORA.cpp's LevelSet::intersect from the given values.
-LevelSetIntersectOut level_set_intersect(const LevelSetIntersectIn &in);
+/// levelSet.tightenDomain: CORALean's LevelSet.tightenDomainFloat of the constraints on I.
+std::optional<cora::sets::Interval>
+level_set_tighten_domain(const std::vector<cora::tensor::Expr> &constraints,
+                         const cora::sets::Interval &I);
 
 } // namespace cora::lean
 
