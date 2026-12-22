@@ -28,7 +28,8 @@
 // Last update:   22-December-2026
 // Reviewed:      ---
 
-// CORA.cpp only: the oracle client of CORALean's neurNetContrSys.reach and verify
+// CORA.cpp only: the oracle client of CORALean's neurNetContrSys.reach, reachPoly, reachSwitched
+// and verify
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
@@ -38,11 +39,13 @@
 #include "cora/dynamics/nonlinear_sys/nonlinear_sys.h"
 #include "cora/global/expr.h"
 #include "cora/global/oracle/neural_network.h"
+#include "cora/global/oracle/poly_zonotope.h"
 #include "cora/global/oracle/request.h"
 #include "cora/global/oracle/tensor.h"
 #include "cora/global/oracle/zonotope.h"
 #include "cora/global/tensor/tensor.h"
 
+#include <cmath>
 #include <cstdint>
 #include <optional>
 #include <stdexcept>
@@ -104,6 +107,97 @@ std::optional<ClosedLoopReach> NeurNetContrSys::reach(const Zonotope &X0,
         return ClosedLoopReach{r.get<std::vector<Zonotope>>("timePoint"),
                                r.get<std::vector<Zonotope>>("timeInterval"),
                                r.get<std::vector<Zonotope>>("stepPoint")};
+    } catch (const std::runtime_error &) {
+        return std::nullopt;
+    }
+}
+
+std::optional<ClosedLoopPolyReach>
+NeurNetContrSys::reach_poly(const PolyZonotope &X0, const std::optional<Zonotope> &U,
+                            const std::vector<double> &time_steps, int periods,
+                            const alg::Linearization &alg, const std::string &poly_method,
+                            const std::string &regression_error) const {
+    // the network in wire form, then the plant, the sets and the options of the run
+    std::string dtype;
+    const Json layers = layers_json(layers_, dtype);
+    std::vector<Operand> request = {{"n", n_},
+                                    {"m", m_},
+                                    {"mExt", external_},
+                                    {"f", Wire(f_, "")},
+                                    {"p", 53},
+                                    {"layers", Wire(layers, dtype)},
+                                    {"poly_method", poly_method},
+                                    {"X0", X0}};
+    if (!regression_error.empty()) {
+        request.push_back({"regression_error", regression_error});
+    }
+    if (U) {
+        request.push_back({"U", *U});
+    }
+    const Tensor steps(cora::Tensor::from_data(time_steps, {int64_t(time_steps.size())}));
+    for (const Operand &o : std::vector<Operand>{{"timeSteps", steps},
+                                                 {"periods", periods},
+                                                 {"taylorTerms", alg.taylor_terms},
+                                                 {"zonotopeOrder", alg.zonotope_order},
+                                                 {"tensorOrder", alg.tensor_order}}) {
+        request.push_back(o);
+    }
+    // the orders of the reductions are for tensor order 3 alone
+    if (alg.tensor_order == 3) {
+        request.push_back({"errorOrder", alg.error_order});
+        request.push_back({"intermediateOrder", alg.intermediate_order});
+    }
+    // a refused run is an error of the oracle: no sets
+    try {
+        const Reply r = ask("neurNetContrSys.reachPoly", request);
+        return ClosedLoopPolyReach{r.get<std::vector<PolyZonotope>>("timeInterval"),
+                                   r.get<std::vector<PolyZonotope>>("timePoint")};
+    } catch (const std::runtime_error &) {
+        return std::nullopt;
+    }
+}
+
+std::optional<SwitchedReach> reach_switched(const SwitchedLoop &loop, const PolyZonotope &X0,
+                                            int64_t advisory, int steps,
+                                            const std::string &poly_method) {
+    // the networks, one list of layers per advisory
+    std::string dtype;
+    Json nets = Json::array();
+    for (const std::vector<NnLayer> &layers : loop.nets) {
+        nets.push(layers_json(layers, dtype));
+    }
+    // the bounds per advisory, an infinite side left out
+    Json comply = Json::array();
+    for (const std::optional<std::pair<double, double>> &bounds : loop.comply) {
+        if (!bounds) {
+            comply.push(Json());
+            continue;
+        }
+        Json j = Json::object();
+        if (std::isfinite(bounds->first)) {
+            j.set("lo", Tensor::encode(bounds->first));
+        }
+        if (std::isfinite(bounds->second)) {
+            j.set("hi", Tensor::encode(bounds->second));
+        }
+        comply.push(std::move(j));
+    }
+    // a refused run is an error of the oracle: no sets
+    try {
+        const Reply r = ask("neurNetContrSys.reachSwitched", {{"n", loop.d.numel()},
+                                                              {"nets", Wire(nets, dtype)},
+                                                              {"poly_method", poly_method},
+                                                              {"A", Tensor(loop.A)},
+                                                              {"d", Tensor(loop.d)},
+                                                              {"b", Tensor(loop.b)},
+                                                              {"act", Tensor(loop.act)},
+                                                              {"comply", Wire(comply, "")},
+                                                              {"watch", loop.watch},
+                                                              {"X0", X0},
+                                                              {"advisory", advisory},
+                                                              {"steps", steps}});
+        return SwitchedReach{r.get<std::vector<PolyZonotope>>("timePoint"),
+                             r.get<std::vector<int64_t>>("advisories")};
     } catch (const std::runtime_error &) {
         return std::nullopt;
     }

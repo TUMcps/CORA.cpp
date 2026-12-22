@@ -5,6 +5,8 @@
 // Syntax:
 //           lean::NeurNetContrSys loop(plant, layers, 1, dt);
 //           auto sets = loop.reach(X0, U, t_final, alg, "singh");
+//           auto poly = loop.reach_poly(X0_poly, U, time_steps, periods, alg);
+//           auto switched = lean::reach_switched(switched_loop, X0_poly, 0, steps);
 //           run = lean::verify_closed_loop(lo, hi, "sensitivity", depth, violates, verdicts, sens);
 //
 // Outputs:
@@ -32,6 +34,7 @@
 #include "cora/dynamics/nonlinear_sys/nonlinear_sys.h"
 #include "cora/global/json.h"
 #include "cora/global/oracle/neural_network.h"
+#include "cora/global/oracle/poly_zonotope.h"
 #include "cora/global/oracle/zonotope.h"
 
 #include <cstdint>
@@ -50,6 +53,13 @@ struct ClosedLoopReach {
     std::vector<Zonotope> step_point;    ///< at the end of each step
 };
 
+/// The sets of a closed loop on polynomial zonotopes: over and at the end of every step, in the
+/// states of the plant.
+struct ClosedLoopPolyReach {
+    std::vector<cora::lean::PolyZonotope> time_interval; ///< over each step
+    std::vector<cora::lean::PolyZonotope> time_point;    ///< at the end of each step
+};
+
 /// The closed loop of a nonlinear plant and a neural network controller, computed by CORALean.
 class NeurNetContrSys {
   public:
@@ -63,6 +73,15 @@ class NeurNetContrSys {
     std::optional<ClosedLoopReach> reach(const Zonotope &X0, const std::optional<Zonotope> &U,
                                          double t_final, const dynamics::alg::Linearization &alg,
                                          const std::string &poly_method = "singh") const;
+
+    /// The closed loop on polynomial zonotopes (neurNetContrSys.reachPoly): `periods` periods of
+    /// the steps `time_steps` each, from X0 with the external input set U, the plant by the
+    /// orders of alg; none if the oracle refuses the run.
+    std::optional<ClosedLoopPolyReach>
+    reach_poly(const PolyZonotope &X0, const std::optional<Zonotope> &U,
+               const std::vector<double> &time_steps, int periods,
+               const dynamics::alg::Linearization &alg, const std::string &poly_method = "singh",
+               const std::string &regression_error = "") const;
 
   private:
     int64_t n_, m_, external_;
@@ -93,6 +112,29 @@ struct ClosedLoopVerifyRun {
     /// The dimension each split cuts.
     std::vector<int64_t> cuts;
 };
+
+/// A discrete-time loop x+ = A x + a d + b whose network and actuation a an advisory chooses.
+struct SwitchedLoop {
+    std::vector<std::vector<NnLayer>> nets; ///< one network per advisory
+    cora::Tensor A, d, b;                   ///< the step
+    cora::Tensor act;                       ///< the actuation of each advisory
+    /// The bounds of the watched coordinate at which an advisory is complied with: none, or
+    /// (lo, hi), an infinite side left open.
+    std::vector<std::optional<std::pair<double, double>>> comply;
+    int64_t watch = 0; ///< the coordinate of the bounds
+};
+
+/// The run of a switched loop: the sets and the advisories (from 0) after every step.
+struct SwitchedReach {
+    std::vector<PolyZonotope> time_point;
+    std::vector<int64_t> advisories;
+};
+
+/// neurNetContrSys.reachSwitched: `steps` steps of the loop from X0 at the advisory `advisory`;
+/// none if no advisory has the largest score on all of a set.
+std::optional<SwitchedReach> reach_switched(const SwitchedLoop &loop, const PolyZonotope &X0,
+                                            int64_t advisory, int steps,
+                                            const std::string &poly_method = "singh");
 
 // violates: per step, specification and sample; verdicts: the reaches in order; sens: per box
 /// neurNetContrSys.verify (nearest only): CORA.cpp's verify on the box [lo, hi], by the rule
