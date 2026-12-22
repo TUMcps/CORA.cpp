@@ -17,7 +17,7 @@ Exit code:
 
 # Authors:       Claude Opus 5.5, Claude Sonnet 5.5
 # Written:       02-November-2026
-# Last update:   21-December-2026
+# Last update:   22-December-2026
 # Reviewed:      ---
 
 # -----------------------------------------  BEGIN CODE  ----------------------------------------- #
@@ -333,6 +333,75 @@ class Checker(unittest.TestCase):
         self.assertEqual((ops["a.h"]["status"], ops["a.h"]["note"]), ("trivial", "an accessor"))
         self.assertEqual(ops["a.h:poly"]["status"], "unproven")
 
+    # the suggestions: property tested, checked by a certified row, in a file of their own
+    def test_a_checked_suggestion_passes_and_is_listed(self):
+        add_suggestion(self.root)
+        self.assertEqual(cov.run(self.root, check=False), ([], []))
+        self.assertEqual(self.check(), ([], []))
+        page = (self.root / "docs/coverage/coracpp-algorithms.md").read_text()
+        self.assertIn("| `coracpp/global/linprog` | property | `linprog.cpp` | `contSet/zonotope/plus` |", page)
+
+    def test_a_suggestion_below_property_fails(self):
+        add_suggestion(self.root)
+        write(self.root, "tests/global/test_linprog.cpp",
+              "// test_linprog - x\n// CORA.cpp: coracpp/global/linprog\nint main() {}\n")
+        self.assert_fails("the suggestion `coracpp/global/linprog` is `ported`")
+
+    def test_a_suggestion_without_a_certified_check_fails(self):
+        # no check named, a row that is not oracle, an oracle row with nothing to prove, an unproven one, itself
+        add_suggestion(self.root, checked_by=None)
+        self.assert_fails("the suggestion `coracpp/global/linprog` names no `checked_by`")
+        add_suggestion(self.root, checked_by="contSet/zonotope/center")
+        self.assert_fails("is checked by `contSet/zonotope/center`, which is not certified (`todo`)")
+        add_suggestion(self.root, theorems=False)
+        self.assert_fails("is checked by `contSet/zonotope/plus`, which is not certified (`oracle`)")
+        add_suggestion(self.root)
+        certify(self.root, "unproven")
+        self.assert_fails("is checked by `contSet/zonotope/plus`, which is not certified (`ported`)")
+        # without certificates.json the row is `oracle` by its tag alone: no theorem is known
+        add_suggestion(self.root)
+        (self.root / "docs/coverage/certificates.json").unlink()
+        self.assert_fails("is checked by `contSet/zonotope/plus`, which is not certified (`oracle`)")
+        add_suggestion(self.root, checked_by="coracpp/global/linprog")
+        self.assert_fails("is checked by `coracpp/global/linprog`, a suggestion itself")
+
+    def test_a_suggestion_file_with_another_row_fails(self):
+        add_suggestion(self.root)
+        write(self.root, "src/global/linprog.cpp",
+              LINPROG.replace("// CORA.cpp:", "// CORA: contSet/@zonotope/plus.m\n// CORA.cpp:"))
+        self.assert_fails("src/global/linprog.cpp: is listed as a suggestion in docs/coverage/coracpp-algorithms.json "
+                          "and carries `contSet/zonotope/plus`, which is none")
+        # a file that carries none of the rows, and one that is gone
+        add_suggestion(self.root, files=["src/sets/zonotope/plus.cpp"])
+        self.assert_fails("src/sets/zonotope/plus.cpp: is listed as a suggestion in "
+                          "docs/coverage/coracpp-algorithms.json and carries none of its rows")
+        add_suggestion(self.root, files=["src/gone.cpp"])
+        self.assert_fails("the suggestion file src/gone.cpp does not exist")
+        # no reason
+        add_suggestion(self.root, reason="")
+        self.assert_fails("a suggestion has rows, files and a reason")
+
+    def test_a_suggestion_that_affects_falsified_only_names_its_evaluation(self):
+        write(self.root, "src/global/evaluate.cpp",
+              "// evaluate - x\n//\n// CORA.cpp only: x\n\nbool Problem::confirm(int x);\n")
+        evaluation = {"file": "src/global/evaluate.cpp", "function": "Problem::confirm"}
+        falsified = {"checked_by": None, "affects": "falsified"}
+        # no theorem is needed
+        add_suggestion(self.root, **falsified, evaluation=evaluation)
+        self.assertEqual(cov.run(self.root, check=False), ([], []))
+        page = (self.root / "docs/coverage/coracpp-algorithms.md").read_text()
+        self.assertIn("affects FALSIFIED only: `Problem::confirm` (`evaluate.cpp`)", page)
+        # the evaluation is named, exists, and is no suggestion itself; no other verdict may be affected
+        add_suggestion(self.root, **falsified)
+        self.assert_fails("affects `falsified` and names no `evaluation`")
+        add_suggestion(self.root, **falsified, evaluation={**evaluation, "function": "Problem::gone"})
+        self.assert_fails("the evaluation `Problem::gone` is not in src/global/evaluate.cpp")
+        write(self.root, "src/global/linprog.cpp", LINPROG + "bool Problem::confirm(int x);\n")
+        add_suggestion(self.root, **falsified, evaluation={**evaluation, "file": "src/global/linprog.cpp"})
+        self.assert_fails("or is a suggestion itself")
+        add_suggestion(self.root, checked_by=None, affects="verified", evaluation=evaluation)
+        self.assert_fails("`affects` is `falsified`, without `checked_by`")
+
     def test_a_missing_inventory_fails(self):
         (self.root / "docs/coverage/cora-inventory.json").unlink()
         # a missing inventory
@@ -376,6 +445,27 @@ def add_ledger(root):
         "rows": {"coracpp/global/linprog": {"description": "a solver", "cora": []}},
         "excluded": [{"kind": "threads", "reason": "no algorithm", "paths": ["src/global/threads.cpp"]}]}))
     write(root, "src/global/threads.cpp", "// threads - x\n//\n// CORA.cpp only: no CORA counterpart\n\nint z;\n")
+
+
+def add_suggestion(root, theorems=True, **fields):
+    """The ledger with its row as a suggestion that the certified row plus checks, property tested; `fields` replace
+    the entry's (None: left out)."""
+    add_ledger(root)
+    if not (root / "src/global/linprog.cpp").is_file():
+        write(root, "src/global/linprog.cpp", LINPROG)
+    write(root, "tests/global/test_linprog.cpp",
+          "// test_linprog - x\n// PROPERTY: coracpp/global/linprog\nRng rng(4);\n")
+    certify(root, "proven")
+    certificates = json.loads((root / "docs/coverage/certificates.json").read_text())
+    proofs = [{"name": "plus_outer", "states": "x"}] if theorems else []
+    certificates["operations"]["zonotope.plus"]["theorems"] = proofs
+    write(root, "docs/coverage/certificates.json", json.dumps(certificates))
+    # the entry, with the fields of the case
+    entry = {"rows": ["coracpp/global/linprog"], "files": ["src/global/linprog.cpp"], "reason": "checked",
+             "checked_by": "contSet/zonotope/plus", **fields}
+    ledger = json.loads((root / "docs/coverage/coracpp-algorithms.json").read_text())
+    ledger["suggestions"] = [{k: v for k, v in entry.items() if v is not None}]
+    write(root, "docs/coverage/coracpp-algorithms.json", json.dumps(ledger))
 
 
 def certify(root, status, test="tests/global/oracle/test_lean_plus.cpp"):

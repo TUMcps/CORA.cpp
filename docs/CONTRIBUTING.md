@@ -440,6 +440,11 @@ it, and `ctest` (`coverage`, the first test) fails when it is stale.
   (`// CORA.cpp: coracpp/<area>/<name>`), or lies in one of its excluded kinds (bindings, tensor and backends,
   threads, options, errors, display, settings, plumbing); `coverage.py --check` fails for an executed file that is
   neither. The generated `docs/coverage/coracpp-algorithms.md` lists the rows with their status.
+- Code that only suggests, and whose every answer other code checks (an attack's point), needs no proof: list its
+  rows and files under `suggestions` in the same ledger, with `checked_by` (a certified row) or
+  `"affects": "falsified"` and the `evaluation`. Its lines leave panel (b)'s count and have their own number. The
+  rows must be `property` tested, and the files must carry no other row (`coverage.py --check`). Read every caller
+  before you list a file; one that uses an answer unchecked keeps the file in the count (`docs/coverage/README.md`).
 - Status, low to high: `todo`, `untested` (a source, but not both tests), `ported` (a C++ and a Python
   test), `property` (`// PROPERTY:` a test of a stated property on random inputs with fixed seeds),
   `oracle` (`// ORACLE:` a test against CORALean, in `tests/**/oracle/` or `test_lean*`), `out-of-scope`

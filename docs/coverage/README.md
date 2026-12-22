@@ -45,6 +45,15 @@ files that are not algorithmic and not counted in panel (b) of the status figure
 operations and backends, threads, options, errors, display, settings, class plumbing); `coverage.py --check` fails
 for an executed file that is tagged to no row and is in none of these kinds.
 
+**Suggestions.** Code that only makes suggestions which other code then checks needs no proof: a wrong suggestion
+costs time or an answer, never a guarantee. The list `suggestions` of [coracpp-algorithms.json](coracpp-algorithms.json)
+names its `rows` and `files` with a `reason` and what checks it: `checked_by`, a row at `oracle` with a theorem, or
+`"affects": "falsified"` with the `evaluation` (`file`, `function`) that every counterexample passes, where no theorem
+is needed. The lines of these files leave the count of panel (b), certified and not, and have a number of their own
+([benchmarks.md](benchmarks.md)); the status of the rows does not change. `coverage.py --check` fails if such a row is
+below `property`, if what checks it is missing or not certified, or if a listed file carries a row that is no
+suggestion. A file belongs on the list only if every caller checks its answer; when in doubt it stays in the count.
+
 **Plumbing rows.** The benchmark report (`benchmarks.py`) counts the bit-exact rows of an instance
 against the rows that can be: a row with no operation to compare is left out of the denominator and
 of the numerator, as the rows that CORALean marks out of scope are. The rule is `is_plumbing` in the
