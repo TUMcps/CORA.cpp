@@ -109,6 +109,7 @@ void aux_leaves() {
         .input_set = std::nullopt,
         .t_final = 0.25};
     test::check(leaves(drift, into_log), "a fixed step runs out of the domain of log");
+    // x' = -1 / x reaches the pole at 0 before the horizon
     const NonlinearSys pole = scalar([](const Expr &x) { return -(1 / x); });
     test::check(test::raises(
                     [&] {
