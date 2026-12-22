@@ -49,6 +49,7 @@
 #include "cora/sets/zonotope/zonotope.h"
 #include "dynamics/nonlinear_sys/private/priv_adaptive.h"
 #include "dynamics/nonlinear_sys/private/priv_adaptive_step.h"
+#include "dynamics/nonlinear_sys/private/priv_domain.h"
 
 #include <cmath>
 #include <cstddef>
@@ -89,9 +90,9 @@ struct Tune {
 
 /// The expansion matrices B at (xs, us).
 Tensor aux_B(const Tune &c, const Tensor &like, const Vec &xs, const Vec &us) {
-    return c.sys
-        .jacobian(priv_column(like, xs).squeeze(-1),
-                  c.m > 0 ? std::optional<Tensor>(priv_column(like, us).squeeze(-1)) : std::nullopt)
+    return priv_jacobians(c.sys, priv_column(like, xs).squeeze(-1),
+                          c.m > 0 ? std::optional<Tensor>(priv_column(like, us).squeeze(-1))
+                                  : std::nullopt)
         .u;
 }
 
@@ -104,8 +105,12 @@ int aux_init_tensor_order(const Tune &c, const Zonotope &R) {
     }
     const Vec xs = R.center().data(), us = c.m > 0 ? c.U->center().expand_dims(-1).data() : Vec{};
     const Tensor &like = R.center().expand_dims(-1);
-    const Jacobians J = c.sys.jacobian(
-        priv_column(like, xs).squeeze(-1),
+    // the start set itself must be in the domain (every pass window holds it): a clear error
+    priv_check_domain(c.sys, like, priv_hull(priv_zonotope_box(R), xs),
+                      c.m > 0 ? std::optional<Box>(priv_hull(priv_zonotope_box(*c.U), us))
+                              : std::nullopt);
+    const Jacobians J = priv_jacobians(
+        c.sys, priv_column(like, xs).squeeze(-1),
         c.m > 0 ? std::optional<Tensor>(priv_column(like, us).squeeze(-1)) : std::nullopt);
     const Vec L2 = priv_norm_mag(
         priv_zonotope_box(priv_abstr_err_adaptive(c.sys, 2, J.x, J.u, xs, R, c.U, c.alg.zeta_z)));

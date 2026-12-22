@@ -51,6 +51,7 @@
 #include "cora/sets/poly_zonotope/poly_zonotope.h"
 #include "cora/sets/zonotope/zonotope.h"
 #include "dynamics/nonlinear_sys/private/priv_adaptive.h"
+#include "dynamics/nonlinear_sys/private/priv_domain.h"
 #include "dynamics/nonlinear_sys/private/priv_poly_adaptive.h"
 
 #include <cmath>
@@ -70,13 +71,6 @@ namespace {
 /// The point of the inputs: the center of U, none without inputs.
 Vec aux_input_point(const std::optional<Zonotope> &U, int64_t m) {
     return m > 0 ? U->center().expand_dims(-1).data() : Vec{};
-}
-
-/// The Hessian at the expansion point (xs, the center of U).
-Hessian aux_point_hessian(const NonlinearSys &sys, const Tensor &like, const Vec &xs, const Vec &us,
-                          int64_t m) {
-    return priv_hessian(sys, like, Box{xs, xs},
-                        m > 0 ? std::optional<Box>(Box{us, us}) : std::nullopt);
 }
 
 /// The input set without its center, the zero set without inputs.
@@ -109,7 +103,9 @@ Zonotope aux_difference_set(const PolyZonotope &Rdiff, const std::optional<Zonot
 Zonotope aux_hessian_rest(const NonlinearSys &sys, const Tensor &like, const Region &R,
                           const Hessian &Hp, const Vec &xs, const Vec &us, int64_t n) {
     const Hessian H = priv_hessian(sys, like, R.X, R.Ub);
-    return priv_box_zonotope(like, priv_hessian_remainder(H, Hp.lo, R.X, R.Ub, xs, us, n));
+    return priv_box_zonotope(like,
+                             priv_hessian_remainder(H, Hp.lo, R.X, R.Ub, xs, us, n,
+                                                    priv_slope(sys, like, R.X, R.Ub, xs, us)));
 }
 
 /// The generators of the products, then those of the remainder, reduced.
@@ -136,7 +132,7 @@ PolyStatic priv_precomp_stat_error_adaptive(const NonlinearSys &sys, const Vec &
     const Zonotope Rdz = Rdelta.zonotope().reduce_adaptive(rf);
     // 4. the half Hessians at the expansion point (xs, the center of U)
     const std::vector<Tensor> Q = priv_half_hessians(
-        like, aux_point_hessian(sys, like, xs, aux_input_point(U, m), m), n, n + m);
+        like, priv_point_hessian(sys, like, xs, aux_input_point(U, m)), n, n + m);
     // 5. the input set without its center
     const Zonotope Urec = aux_centered_input(like, U, n, m);
     // 6. the start set with the input
@@ -159,7 +155,7 @@ Zonotope priv_abstr_err_poly_adaptive(const NonlinearSys &sys, const Vec &xs, co
     // 3. the boxes of Rmax and of U, each joined with the expansion point
     const Region region = aux_region(Rmax, U, xs, us, m);
     // 4. the Hessian at the expansion point
-    const Hessian Hp = aux_point_hessian(sys, like, xs, us, m);
+    const Hessian Hp = priv_point_hessian(sys, like, xs, us);
     // 5. the three products with a difference of the start set
     const SecondOrder second = priv_second_order_error(Zdelta, aux_difference_set(Rdiff, U, rf, m),
                                                        priv_half_hessians(like, Hp, n, n + m));

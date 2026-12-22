@@ -74,6 +74,9 @@ class Stl;
 } // namespace cora::specification
 
 namespace cora::dynamics {
+struct ProvenModel; // the trees the steps of reach evaluate (private/priv_domain.h)
+
+
 // The dynamics and the results of its operations --------------------------------------------------
 
 /// The right-hand side of x' = f(x): the n components, given the states x[0], ..., x[n-1].
@@ -162,6 +165,7 @@ class NonlinearSys : public ContDynamics {
     std::vector<tensor::Expr> jacobian_; ///< the Jacobian, row-major over (i, j)
     std::vector<tensor::Expr> hessian_;  ///< the Hessians, row-major over (i, j, k)
     std::shared_ptr<ThirdOrder> third_;  ///< the third-order derivatives, derived on first use
+    std::shared_ptr<const ProvenModel> model_; ///< what the steps of reach evaluate
 
   public:
     // Construction --------------------------------------------------------------------------------
@@ -439,6 +443,9 @@ class NonlinearSys : public ContDynamics {
 
     /// The checks of the boxes (n, 1) and (m, 1) of the ranges.
     void validate_point(const Tensor &x, const std::optional<Tensor> &u) const;
+
+    // the steps of reach read model_
+    friend const ProvenModel &priv_model(const NonlinearSys &sys);
 };
 
 } // namespace cora::dynamics

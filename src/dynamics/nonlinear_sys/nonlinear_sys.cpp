@@ -42,6 +42,7 @@
 #include "cora/global/error.h"
 #include "cora/global/expr.h"
 #include "cora/global/settings.h"
+#include "dynamics/nonlinear_sys/private/priv_domain.h"
 #include "dynamics/nonlinear_sys/private/priv_third_order.h"
 
 #include <cstddef>
@@ -136,6 +137,8 @@ NonlinearSys::NonlinearSys(const InputVectorField &f, int64_t n, int64_t m, int6
     f_ = aux_dynamics(f, n, m, r);
     // 2. its Jacobian and Hessian
     std::tie(jacobian_, hessian_) = aux_derivatives(f_, r, n + m);
+    // 3. the trees of the steps of reach, with the operations that have a domain
+    model_ = priv_make_model(f_, jacobian_, hessian_, r, n + m);
 }
 
 } // namespace cora::dynamics

@@ -46,6 +46,7 @@
 #include "cora/sets/interval/interval.h"
 #include "cora/sets/zonotope/zonotope.h"
 #include "dynamics/nonlinear_sys/private/priv.h"
+#include "dynamics/nonlinear_sys/private/priv_domain.h"
 
 #include <cmath>
 #include <cstddef>
@@ -155,6 +156,8 @@ Range aux_range(const Interval &box, const Tensor &point) {
 AbstractionError aux_second_order(const NonlinearSys &sys, const Interval &IHx,
                                   const std::optional<Interval> &IHu, const Range &x_box,
                                   const std::optional<Range> &u_box) {
+    // the box of the states and inputs of the remainder is regular
+    priv_check_domain(sys, x_box, u_box);
     // the largest |z - z*| per coordinate
     std::vector<Tensor> dz = priv_column_entries(aux_col(aux_abs_max(IHx.inf(), IHx.sup())));
     if (IHu) {
@@ -175,6 +178,8 @@ AbstractionError aux_third_order_error(const NonlinearSys &sys, const Zonotope &
                                        const alg::Linearization &alg, const Interval &IHx,
                                        const std::optional<Interval> &IHu, const Range &x_box,
                                        const std::optional<Range> &u_box) {
+    // the box of the states and inputs of the remainder is regular
+    priv_check_domain(sys, x_box, u_box);
     const Zonotope R_red = R.reduce(alg.error_order);
     const Zonotope Z = U0 ? R_red.cart_prod(*U0) : R_red;
     const std::optional<Tensor> u_star = U0 ? std::optional<Tensor>(lin.u_star) : std::nullopt;

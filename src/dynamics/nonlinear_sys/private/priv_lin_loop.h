@@ -45,6 +45,7 @@
 #include "cora/sets/zonotope/zonotope.h"
 #include "dynamics/nonlinear_sys/private/priv.h"
 #include "dynamics/nonlinear_sys/private/priv_adaptive.h"
+#include "dynamics/nonlinear_sys/private/priv_domain.h"
 
 #include <cstddef>
 #include <cstdint>
@@ -91,8 +92,10 @@ LinLoopStep<Set> priv_lin_loop(const NonlinearSys &sys, const Tensor &like, cons
             to_zonotope(step(L.Vbase + priv_box_zonotope(like, applied)).first);
         // the Hessian remainder over Rmax joined with x*, its magnitude
         const Box Xh = priv_hull(priv_zonotope_box(Rmax), L.xs);
+        priv_check_domain(sys, like, Xh, Uh); // CORALean: the remainder's box is regular
         const sets::Zonotope Verror = priv_box_zonotope(
-            like, priv_hessian_remainder(priv_hessian(sys, like, Xh, Uh), {}, Xh, Uh, L.xs, us, n));
+            like, priv_hessian_remainder(priv_hessian(sys, like, Xh, Uh), {}, Xh, Uh, L.xs, us, n,
+                                         priv_slope(sys, like, Xh, Uh, L.xs, us)));
         const Vec true_error = priv_norm_mag(priv_zonotope_box(Verror));
         priv_check_exploded(priv_column(like, true_error));
         bool holds = true;

@@ -46,6 +46,7 @@
 #include "cora/sets/poly_zonotope/poly_zonotope.h"
 #include "cora/sets/zonotope/zonotope.h"
 #include "dynamics/nonlinear_sys/private/priv.h"
+#include "dynamics/nonlinear_sys/private/priv_domain.h"
 
 #include <optional>
 
@@ -63,6 +64,17 @@ namespace {
 Interval aux_state_box(const PolyZonotope &Rall) {
     const Tensor origin = Rall.center().zeros_like();
     return Rall.interval().enclose(Interval(origin, origin));
+}
+
+/// Raises where the boxes relative to the expansion point leave the domain of the dynamics.
+void aux_check_boxes(const NonlinearSys &sys, const Interval &IHx,
+                     const std::optional<Interval> &IHu, const Linearized &lin) {
+    const auto range = [](const Interval &I, const Tensor &point) {
+        const Tensor col = point.expand_dims(-1);
+        return tensor::Range(I.inf().expand_dims(-1) + col, I.sup().expand_dims(-1) + col);
+    };
+    priv_check_domain(sys, range(IHx, lin.x_star),
+                      IHu ? std::optional<tensor::Range>(range(*IHu, lin.u_star)) : std::nullopt);
 }
 
 /// The differences as a zonotope, reduced, with the inputs.
@@ -104,15 +116,17 @@ PolyAbstractionError priv_abstrerr_poly(const NonlinearSys &sys, const PolyZonot
     if (U0) {
         IHu = U0->interval();
     }
-    // 3. the differences as a zonotope with the inputs
+    // 3. the boxes around the expansion point are regular
+    aux_check_boxes(sys, IHx, IHu, lin);
+    // 4. the differences as a zonotope with the inputs
     const Zonotope Zdiff = aux_differences(Rdiff, U0, alg);
-    // 4. the second order
+    // 5. the second order
     const Zonotope second = aux_second_order(stat, Zdiff);
-    // 5. the third-order remainder as a box
+    // 6. the third-order remainder as a box
     const std::optional<Interval> third = priv_third_order_box(sys, IHx, IHu, lin);
-    // 6. the dynamic error, reduced
+    // 7. the dynamic error, reduced
     const Zonotope V = (third ? second + third->zonotope() : second).reduce(alg.intermediate_order);
-    // 7. the bound together with the static error, and the dynamic error
+    // 8. the bound together with the static error, and the dynamic error
     return {aux_bound(V, stat), V};
 }
 

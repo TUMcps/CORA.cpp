@@ -56,6 +56,7 @@
 #include "dynamics/linear_sys/private/priv_steps.h"
 #include "dynamics/nonlinear_sys/private/priv.h"
 #include "dynamics/nonlinear_sys/private/priv_adaptive.h"
+#include "dynamics/nonlinear_sys/private/priv_domain.h"
 #include "dynamics/nonlinear_sys/private/priv_lin_loop.h"
 #include "dynamics/nonlinear_sys/private/priv_poly_adaptive.h"
 
@@ -148,7 +149,9 @@ PolyStepPieces::PolyStepPieces(const NonlinearSys &sys, const PolyZonotope &R,
       R_ti(R_delta.enclose(R_delta.linear_map(taylor.e_adt(dt)).plus(Pu.time_point[0]))
                .plus(R_delta.linear_map(lin.sys.correction_matrix_state(dt, eta)))
                .plus(PU + Pu.input_curvature[0])) {
-    // 1. the centered input set; none for a system without inputs
+    // 1. the dynamics are defined at the expansion point
+    priv_check_domain_point(sys, lin.x_star, lin.u_star);
+    // 2. the centered input set; none for a system without inputs
     if (const int64_t m = sys.input_dim(); m > 0) {
         U0 = U ? *U - U->center()
                : Zonotope(R.center().zeros_like({m}), R.center().zeros_like({0, m}));

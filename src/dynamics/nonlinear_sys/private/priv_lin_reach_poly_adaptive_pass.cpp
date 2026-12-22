@@ -55,6 +55,7 @@
 #include "cora/sets/poly_zonotope/poly_zonotope.h"
 #include "cora/sets/zonotope/zonotope.h"
 #include "dynamics/nonlinear_sys/private/priv_adaptive.h"
+#include "dynamics/nonlinear_sys/private/priv_domain.h"
 #include "dynamics/nonlinear_sys/private/priv_poly_adaptive.h"
 
 #include <cstddef>
@@ -72,6 +73,7 @@ namespace cora::dynamics {
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
 namespace {
+// The error loop ----------------------------------------------------------------------------------
 
 /// What the error loop found: the dynamic error of its last pass and the true error that holds.
 struct PolyErrorFound {
@@ -94,12 +96,16 @@ PolyErrorFound aux_poly_error_loop(const NonlinearSys &sys, const std::optional<
         const auto window =
             priv_poly_window(series, L.Vbase + priv_box_zonotope(like, ebox), Rdelta, alg.zeta_z);
         const Zonotope Rmax = (Rdelta.zonotope() + window.second.zonotope()) + L.xs_t.squeeze(-1);
+        priv_check_window(sys, like, Rmax, U, L.xs);
         out.Verror =
             priv_abstr_err_poly_adaptive(sys, L.xs, Rmax, S.Zdelta, window.second, U, alg.zeta_z);
         return priv_norm_mag(priv_zonotope_box(*out.Verror + Vsz));
     });
     return out;
 }
+
+
+// What the tuning reads ---------------------------------------------------------------------------
 
 /// The radius of the error solutions of the dynamic and the static error, per row, at the unraised
 /// order.

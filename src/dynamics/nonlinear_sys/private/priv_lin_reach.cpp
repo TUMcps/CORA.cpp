@@ -59,6 +59,7 @@
 #include "dynamics/linear_sys/private/priv_taylor_lin_sys.h"
 #include "dynamics/nonlinear_sys/private/priv.h"
 #include "dynamics/nonlinear_sys/private/priv_adaptive.h"
+#include "dynamics/nonlinear_sys/private/priv_domain.h"
 #include "dynamics/nonlinear_sys/private/priv_lin_loop.h"
 
 #include <algorithm>
@@ -145,6 +146,7 @@ double aux_bound(const Box &b) {
 /// the bound M of f over it and U keeps M dt < delta, then two Picard iterates; none otherwise.
 std::optional<Box> aux_region(const NonlinearSys &sys, const Tensor &like, const Box &X,
                               const std::optional<Box> &Ub, double dt) {
+    priv_check_domain(sys, like, X, Ub); // a box inside Omega: it fails where Omega would
     const double M0 = aux_bound(priv_enclosure(sys, like, X, Ub));
     const double delta = ((M0 + M0) + 1.0) * dt;
     Box Omega = X;
@@ -152,11 +154,12 @@ std::optional<Box> aux_region(const NonlinearSys &sys, const Tensor &like, const
         Omega.lo[i] = X.lo[i] - delta;
         Omega.hi[i] = X.hi[i] + delta;
     }
+    priv_check_domain(sys, like, Omega, Ub);
     const double M = aux_bound(priv_enclosure(sys, like, Omega, Ub));
     if (!(M * dt < delta)) {
         return std::nullopt;
     }
-    // X + [0, dt] f(Omega, U), twice
+    // X + [0, dt] f(Omega, U), twice; the first image is checked too
     const auto picard = [&](const Box &O) {
         const Box F = priv_enclosure(sys, like, O, Ub);
         Box out = X;
@@ -166,7 +169,9 @@ std::optional<Box> aux_region(const NonlinearSys &sys, const Tensor &like, const
         }
         return out;
     };
-    return picard(picard(Omega));
+    const Box image = picard(Omega);
+    priv_check_domain(sys, like, image, Ub);
+    return picard(image);
 }
 
 /// The step of the error bound region: the region, the Hessian remainder over it, and
@@ -193,8 +198,9 @@ NonlinearStep aux_region_step(const NonlinearSys &sys, const Zonotope &R,
     // the Hessian over the region and U, both holding the expansion point
     const Box Xh = priv_hull(*Omega, L.xs);
     const std::optional<Box> Uh = Uz ? std::optional<Box>(priv_hull(*Ub, us)) : std::nullopt;
-    const Box err =
-        priv_hessian_remainder(priv_hessian(sys, like, Xh, Uh), {}, Xh, Uh, L.xs, us, n);
+    priv_check_domain(sys, like, Xh, Uh);
+    const Box err = priv_hessian_remainder(priv_hessian(sys, like, Xh, Uh), {}, Xh, Uh, L.xs, us, n,
+                                           priv_slope(sys, like, Xh, Uh, L.xs, us));
     const LeanStepper step(L.J.x, L.xs_t, R, alg);
     const FloatStep S = step(L.Vbase + priv_box_zonotope(like, err));
     return {S.first, S.second, priv_column(like, err.hi)};
@@ -217,6 +223,7 @@ NonlinearStep aux_lean_step(const NonlinearSys &sys, const Zonotope &R, const Te
     const double dt = alg.time_step;
     // the affine system; its input without the error is f(x*, u*) + B (U - u*), centered at f
     const Linearized lin = sys.linearize(R, U, dt);
+    priv_check_domain_point(sys, lin.x_star, lin.u_star);
     const Zonotope V_base = Zonotope(lin.u_const, lin.U.generators());
     const LeanStepper step(lin.sys.A(), lin.x_star.expand_dims(-1), R, alg);
     // the centered input set; without one, the input 0
@@ -347,6 +354,7 @@ NonlinearStep priv_lin_reach(const NonlinearSys &sys, const Zonotope &R, const T
     }
     // 2. the affine system
     const Linearized lin = sys.linearize(R, U, alg.time_step);
+    priv_check_domain_point(sys, lin.x_star, lin.u_star);
     // 3. its step from R - x*
     AffineStep step = priv_affine_step(lin.sys, R - lin.x_star, lin.U, lin.u_const, alg.time_step,
                                        alg.taylor_terms);
