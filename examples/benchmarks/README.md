@@ -12,7 +12,7 @@ tools, the programs and how to run them, and the rows that CORALean backs bit-ex
 | AINNCS | 27 | 23 of 23 in ARCH26 (24 of 25 equal CORA's; the two new rows verify what no tool did) | 21 of 23 | 19.1 / 13.8 | 39 / 25 (23 instances) |
 
 <!-- BEGIN overall -->
-Over the 85 instances, 2319 of 3172 rows (73.1%) that they execute and that can be bit-exact are bit-exact against CORALean's `nearest` oracle (the rows summed per instance, CORA's private functions included; constructors and accessors are left out, see `docs/coverage/README.md`).
+Over the 85 instances, 2101 of 3172 rows (66.2%) that they execute and that can be bit-exact are bit-exact against CORALean's `nearest` oracle (the rows summed per instance, CORA's private functions included; constructors and accessors are left out, see `docs/coverage/README.md`).
 <!-- END overall -->
 
 The speedups are over the instances where CORA.cpp's verdict is the expected one and the ARCH26 report
@@ -121,55 +121,55 @@ for both steps, 5e-5, 3e-4 and 1e-2, where both verify (closed form 4.3e-6, 9.6e
 
 | instance | expected (ARCH26) | CORA.cpp | CORA.cpp [s] | oracle check (rows) | CORA [s] | CORA ARCH26 [s] | best ARCH26 [s] (tool) | speedup |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| HEAT01 | 1 | 1 | 0.0365 | 6/8 bit-exact, 2 property | - | 0.13 | 0.04 (JuliaReach) | 1.10 |
-| HEAT02 | 1 | 1 | 1.93 | 6/8 bit-exact, 2 property | - | 3.04 | 2.6 (JuliaReach) | 1.35 |
+| HEAT01 | 1 | 1 | 0.0365 | 5/8 bit-exact, 2 property | - | 0.13 | 0.04 (JuliaReach) | 1.10 |
+| HEAT02 | 1 | 1 | 1.93 | 5/8 bit-exact, 2 property | - | 3.04 | 2.6 (JuliaReach) | 1.35 |
 | HEAT03 | 1 | 1 | 2.70 | 10/16 bit-exact, 6 property | - | 21.8 | 21.8 (CORA) | 8.07 |
 | HEAT04 | 1 | 1 | 549 | 17/18 bit-exact, 0 property | - | 1193 | 1193 (CORA) [d] | 2.17 |
-| CBC01 | 1 | 1 | 0.0683 | 6/8 bit-exact, 2 property | - | 0.28 | 0.05 (JuliaReach) | 0.732 |
-| CBC02 | 1 | 1 | 1.14 | 6/8 bit-exact, 2 property | - | 3.68 | 0.8 (JuliaReach) | 0.702 |
-| CBC03 | 1 | 1 | 7.13 | 6/8 bit-exact, 2 property | - | 37.27 | 3.74 (JuliaReach) | 0.524 |
-| CBF01 | 1 | 1 | 0.0634 | 6/8 bit-exact, 2 property | - | 0.4 | 0.4 (CORA) | 6.31 |
-| CBF02 | 1 | 1 | 1.19 | 6/8 bit-exact, 2 property | - | 5.38 | 5.38 (CORA) | 4.51 |
-| CBF03 | 1 | 1 | 7.20 | 6/8 bit-exact, 2 property | - | 67.79 | 67.79 (CORA) | 9.42 |
-| ISSC01_ISS02 | 1 (ARCH23) | 1 | 0.195 | 6/8 bit-exact, 2 property | - | - | - | - |
-| ISSC01_ISU02 | 0 (ARCH23) | 0 | 0.181 | 6/8 bit-exact, 2 property | - | - | - | - |
-| ISSF01_ISS01 | 1 (ARCH23) | 1 | 0.707 | 6/8 bit-exact, 2 property | - | - | - | - |
-| ISSF01_ISU01 | 0 (ARCH23) | 0 | 0.184 | 6/8 bit-exact, 2 property | - | - | - | - |
+| CBC01 | 1 | 1 | 0.0683 | 5/8 bit-exact, 2 property | - | 0.28 | 0.05 (JuliaReach) | 0.732 |
+| CBC02 | 1 | 1 | 1.14 | 5/8 bit-exact, 2 property | - | 3.68 | 0.8 (JuliaReach) | 0.702 |
+| CBC03 | 1 | 1 | 7.13 | 5/8 bit-exact, 2 property | - | 37.27 | 3.74 (JuliaReach) | 0.524 |
+| CBF01 | 1 | 1 | 0.0634 | 5/8 bit-exact, 2 property | - | 0.4 | 0.4 (CORA) | 6.31 |
+| CBF02 | 1 | 1 | 1.19 | 5/8 bit-exact, 2 property | - | 5.38 | 5.38 (CORA) | 4.51 |
+| CBF03 | 1 | 1 | 7.20 | 5/8 bit-exact, 2 property | - | 67.79 | 67.79 (CORA) | 9.42 |
+| ISSC01_ISS02 | 1 (ARCH23) | 1 | 0.195 | 5/8 bit-exact, 2 property | - | - | - | - |
+| ISSC01_ISU02 | 0 (ARCH23) | 0 | 0.181 | 5/8 bit-exact, 2 property | - | - | - | - |
+| ISSF01_ISS01 | 1 (ARCH23) | 1 | 0.707 | 5/8 bit-exact, 2 property | - | - | - | - |
+| ISSF01_ISU01 | 0 (ARCH23) | 0 | 0.184 | 5/8 bit-exact, 2 property | - | - | - | - |
 | RAND01 | 1 (ARCH23) | 1 | 0.00271 | 6/8 bit-exact, 2 property | - | - | - | - |
 | RAND02 | 0 (ARCH23) | 0 | 0.0138 | 6/8 bit-exact, 2 property | - | - | - | - |
 | RND01 | 1 | 1 | 0.0319 | 6/8 bit-exact, 2 property | 3.88 | 5.72 | 0.18 (JuliaReach) [c] | 5.64 |
-| RND02 | 1 | 1 | 0.212 | 7/9 bit-exact, 2 property | 2882 | 0.42 | 0.42 (CORA) [c] | 1.99 |
+| RND02 | 1 | 1 | 0.212 | 6/9 bit-exact, 2 property | 2882 | 0.42 | 0.42 (CORA) [c] | 1.99 |
 | RND03 | 1 | 1 | 25.6 | 6/8 bit-exact, 2 property | 37.6 | 37.34 | 37.34 (CORA) [c] | 1.46 |
-| RND04 | 1 | 1 | 1.42 | 7/9 bit-exact, 2 property | 6.13 | 7.77 | 7.77 (CORA) [c] | 5.46 |
-| RND05 | 1 | 1 | 8.42 | 7/9 bit-exact, 2 property | 22.99 | 45.86 | 45.86 (CORA) [c] | 5.45 |
+| RND04 | 1 | 1 | 1.42 | 6/9 bit-exact, 2 property | 6.13 | 7.77 | 7.77 (CORA) [c] | 5.46 |
+| RND05 | 1 | 1 | 8.42 | 6/9 bit-exact, 2 property | 22.99 | 45.86 | 45.86 (CORA) [c] | 5.45 |
 | RND06 | 1 | 1 | 32.9 | 9/9 bit-exact, 0 property | - | 26.70 | 26.70 (CORA) [c] | 0.813 |
-| SRNA01 | 1 | 1 | 0.263 | 30/45 bit-exact, 15 property | - | 51.87 | 1.09 (JuliaReach) | 4.15 |
-| SRA01 | 1 | 1 | 0.106 | 37/52 bit-exact, 15 property | - | 10.94 | 1.17 (JuliaReach) | 11.0 |
-| SRA02 | 1 | 1 | 0.111 | 40/55 bit-exact, 15 property | - | 17.49 | 1.24 (JuliaReach) | 11.2 |
-| SRA03 | 1 | 1 | 0.234 | 40/55 bit-exact, 15 property | - | 27.4 | 1.79 (JuliaReach) | 7.64 |
-| SRA04 | 1 | 1 | 0.450 | 37/52 bit-exact, 15 property | - | 39.05 | 39.05 (CORA) | 86.7 |
-| SRA05 | 1 | 1 | 0.525 | 40/55 bit-exact, 15 property | - | 67.33 | 67.33 (CORA) | 128 |
-| SRA06 | 1 | 1 | 0.484 | 40/55 bit-exact, 15 property | - | 71.46 | 71.46 (CORA) | 148 |
-| SRA07 | 1 | 1 | 1.73 | 49/66 bit-exact, 17 property | - | 120 | 120 (CORA) | 69.5 |
-| SRA08 | 1 | 1 | 4.61 | 49/66 bit-exact, 17 property | - | 239 | 239 (CORA) | 51.9 |
-| SRU01 | 0 | 0 | 0.156 | 37/53 bit-exact, 16 property | - | 25.86 | 11.79 (JuliaReach) | 75.4 |
-| SRU02 | 0 | 0 | 5.01 | 49/66 bit-exact, 17 property | - | 244 | 20 (JuliaReach) | 3.99 |
-| DTN01 | 1 | 1 | 0.484 | 28/43 bit-exact, 15 property | - | 9.69 | 9.69 (CORA) [a] | 20.0 |
-| DTN02 | 1 | 1 | 0.342 | 28/43 bit-exact, 15 property | - | 10.43 | 10.43 (CORA) [a] | 30.5 |
-| DTN03 | 1 | 1 | 0.475 | 27/42 bit-exact, 15 property | - | 10.27 | 10.27 (CORA) [a] | 21.6 |
-| DTN04 | 1 | 1 | 20.1 | 28/43 bit-exact, 15 property | - | 48.29 | 48.29 (CORA) [a] | 2.40 |
-| DTN05 | 1 | 1 | 34.0 | 28/43 bit-exact, 15 property | - | 90.76 | 90.76 (CORA) [a] | 2.67 |
-| DTN06 | 1 | 1 | 98.9 | 28/43 bit-exact, 15 property | - | 227 | 227 (CORA) [a] | 2.30 |
-| PLAA01_BND42 | 1 | 1 | 15.7 | 28/37 bit-exact, 9 property | - | 25.02 | 25.02 (CORA) | 1.60 |
-| PLAA01_BND50 | 1 | 1 | 3.02 | 28/37 bit-exact, 9 property | - | 7.77 | 7.77 (CORA) | 2.58 |
+| SRNA01 | 1 | 1 | 0.263 | 26/45 bit-exact, 18 property | - | 51.87 | 1.09 (JuliaReach) | 4.15 |
+| SRA01 | 1 | 1 | 0.106 | 33/52 bit-exact, 18 property | - | 10.94 | 1.17 (JuliaReach) | 11.0 |
+| SRA02 | 1 | 1 | 0.111 | 36/55 bit-exact, 18 property | - | 17.49 | 1.24 (JuliaReach) | 11.2 |
+| SRA03 | 1 | 1 | 0.234 | 36/55 bit-exact, 18 property | - | 27.4 | 1.79 (JuliaReach) | 7.64 |
+| SRA04 | 1 | 1 | 0.450 | 33/52 bit-exact, 18 property | - | 39.05 | 39.05 (CORA) | 86.7 |
+| SRA05 | 1 | 1 | 0.525 | 36/55 bit-exact, 18 property | - | 67.33 | 67.33 (CORA) | 128 |
+| SRA06 | 1 | 1 | 0.484 | 36/55 bit-exact, 18 property | - | 71.46 | 71.46 (CORA) | 148 |
+| SRA07 | 1 | 1 | 1.73 | 43/66 bit-exact, 22 property | - | 120 | 120 (CORA) | 69.5 |
+| SRA08 | 1 | 1 | 4.61 | 43/66 bit-exact, 22 property | - | 239 | 239 (CORA) | 51.9 |
+| SRU01 | 0 | 0 | 0.156 | 33/53 bit-exact, 19 property | - | 25.86 | 11.79 (JuliaReach) | 75.4 |
+| SRU02 | 0 | 0 | 5.01 | 43/66 bit-exact, 22 property | - | 244 | 20 (JuliaReach) | 3.99 |
+| DTN01 | 1 | 1 | 0.484 | 24/43 bit-exact, 18 property | - | 9.69 | 9.69 (CORA) [a] | 20.0 |
+| DTN02 | 1 | 1 | 0.342 | 24/43 bit-exact, 18 property | - | 10.43 | 10.43 (CORA) [a] | 30.5 |
+| DTN03 | 1 | 1 | 0.475 | 23/42 bit-exact, 18 property | - | 10.27 | 10.27 (CORA) [a] | 21.6 |
+| DTN04 | 1 | 1 | 20.1 | 24/43 bit-exact, 18 property | - | 48.29 | 48.29 (CORA) [a] | 2.40 |
+| DTN05 | 1 | 1 | 34.0 | 24/43 bit-exact, 18 property | - | 90.76 | 90.76 (CORA) [a] | 2.67 |
+| DTN06 | 1 | 1 | 98.9 | 24/43 bit-exact, 18 property | - | 227 | 227 (CORA) [a] | 2.30 |
+| PLAA01_BND42 | 1 | 1 | 15.7 | 26/37 bit-exact, 11 property | - | 25.02 | 25.02 (CORA) | 1.60 |
+| PLAA01_BND50 | 1 | 1 | 3.02 | 26/37 bit-exact, 11 property | - | 7.77 | 7.77 (CORA) | 2.58 |
 | PLAD01_BND30 | 1 | 1 | 0.144 | 19/27 bit-exact, 8 property | - | 4.03 | 4.03 (CORA) | 28.1 |
 | PLAD01_BND42 | 1 | 1 | 0.0273 | 19/27 bit-exact, 8 property | - | 3.07 | 0.05 (JuliaReach) | 1.83 |
-| PLAN01 | 1 (script: 0) | 1 | 52.2 | 40/54 bit-exact, 13 property | 173 | 162 | - | - |
-| GRBX01 | 1 | 1 | 0.0688 [b] | 39/58 bit-exact, 19 property | - | 2.28 | 2.28 (CORA) | 33.1 |
-| GRBX02 | 1 | 1 | 0.0631 [b] | 39/58 bit-exact, 19 property | - | 2.44 | 2.44 (CORA) | 38.7 |
+| PLAN01 | 1 (script: 0) | 1 | 52.2 | 38/54 bit-exact, 15 property | 173 | 162 | - | - |
+| GRBX01 | 1 | 1 | 0.0688 [b] | 33/58 bit-exact, 24 property | - | 2.28 | 2.28 (CORA) | 33.1 |
+| GRBX02 | 1 | 1 | 0.0631 [b] | 33/58 bit-exact, 24 property | - | 2.44 | 2.44 (CORA) | 38.7 |
 | BRKDC01 | 1 | 1 | 0.0391 | 11/17 bit-exact, 6 property | - | 22.66 | 0.1 (JuliaReach) | 2.56 |
-| BRKNC01 | 1 | 1 | 2.89 | 39/56 bit-exact, 17 property | - | 32.07 | 0.17 (JuliaReach) | 0.0589 |
-| BRKNP01 | 1 (script: 0) | 0 (reach_set_explosion) | 0.000605 | 32/41 bit-exact, 9 property | 438 | 52.2 | 16.99 (JuliaReach) | - |
+| BRKNC01 | 1 | 1 | 2.89 | 33/56 bit-exact, 22 property | - | 32.07 | 0.17 (JuliaReach) | 0.0589 |
+| BRKNP01 | 1 (script: 0) | 0 (reach_set_explosion) | 0.000605 | 28/41 bit-exact, 12 property | 438 | 52.2 | 16.99 (JuliaReach) | - |
 | BRKNC01-sampled | 1 | 1 | 0.0259 | - | 16.4 | 32.07 | 0.17 (JuliaReach) | 6.55 |
 | BRKNP01-sampled | 1 (script: 0) | 1 | 5.95 | - | - | 52.2 | 16.99 (JuliaReach) | 2.86 |
 
@@ -390,17 +390,17 @@ width of s, LOVO area) belong to the instances that have one; TRAF22, SPRE22 and
 
 | instance | expected (ARCH26) | CORA.cpp | CORA.cpp [s] | oracle check (rows) | CORA [s] | CORA ARCH26 [s] | best ARCH26 [s] (tool) | speedup |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| TRAF22 | 1 | 1 | 1.00 | 26/29 bit-exact, 3 property | 138 | 152 | 152 (CORA) [a] | 152 |
-| SPRE22 | 1 | 1 | 0.979 | 45/59 bit-exact, 14 property | 34.3 | 37 | 37 (CORA) | 37.8 |
-| ROBE25 (1) | 1 | 1 | 21.6 | 20/22 bit-exact, 2 property | 137.5 | 151 | 25 (JuliaReach) [b] | 1.16 |
-| ROBE25 (2) | 1 | 1 | 59.9 | 19/21 bit-exact, 2 property | 225.7 | 239 | 92 (JuliaReach) [b] | 1.54 |
-| ROBE25 (3) | 1 | 1 | 28.8 | 20/22 bit-exact, 2 property | 338.7 | 310 | 217 (JuliaReach) [b] | 7.52 |
-| CVDP23 | 1 | 1 | 2.48 | 65/79 bit-exact, 14 property | 461.7 | 571 | 0.4 (JuliaReach) [g] | 0.161 |
-| LALO20 W001 | 1 | 1 | 1.64 | 20/22 bit-exact, 2 property | 12.3 | 9.3 | 9.3 (CORA) [c] | 5.68 |
-| LALO20 W005 | 1 | 1 | 9.75 | 20/22 bit-exact, 2 property | 21.9 | 17 | 17 (CORA) [c] | 1.74 |
-| LALO20 W01 | 1 | 1 | 253 | 28/30 bit-exact, 2 property | 208 | 248 | 248 (CORA) [c] | 0.981 |
-| TSPS25 | 1 | 1 | 55.6 | 33/47 bit-exact, 14 property | 312 | 299 | 299 (CORA) | 5.38 |
-| LOVO25 | 1 | 1 [e] | 4.04 | 60/103 bit-exact, 43 property | 11.4 | 9.6 | 9.6 (CORA) [d] | 2.38 |
+| TRAF22 | 1 | 1 | 1.00 | 25/29 bit-exact, 4 property | 138 | 152 | 152 (CORA) [a] | 152 |
+| SPRE22 | 1 | 1 | 0.979 | 40/59 bit-exact, 18 property | 34.3 | 37 | 37 (CORA) | 37.8 |
+| ROBE25 (1) | 1 | 1 | 21.6 | 18/22 bit-exact, 4 property | 137.5 | 151 | 25 (JuliaReach) [b] | 1.16 |
+| ROBE25 (2) | 1 | 1 | 59.9 | 17/21 bit-exact, 4 property | 225.7 | 239 | 92 (JuliaReach) [b] | 1.54 |
+| ROBE25 (3) | 1 | 1 | 28.8 | 18/22 bit-exact, 4 property | 338.7 | 310 | 217 (JuliaReach) [b] | 7.52 |
+| CVDP23 | 1 | 1 | 2.48 | 56/79 bit-exact, 22 property | 461.7 | 571 | 0.4 (JuliaReach) [g] | 0.161 |
+| LALO20 W001 | 1 | 1 | 1.64 | 18/22 bit-exact, 4 property | 12.3 | 9.3 | 9.3 (CORA) [c] | 5.68 |
+| LALO20 W005 | 1 | 1 | 9.75 | 18/22 bit-exact, 4 property | 21.9 | 17 | 17 (CORA) [c] | 1.74 |
+| LALO20 W01 | 1 | 1 | 253 | 27/30 bit-exact, 3 property | 208 | 248 | 248 (CORA) [c] | 0.981 |
+| TSPS25 | 1 | 1 | 55.6 | 28/47 bit-exact, 19 property | 312 | 299 | 299 (CORA) | 5.38 |
+| LOVO25 | 1 | 1 [e] | 4.04 | 53/103 bit-exact, 50 property | 11.4 | 9.6 | 9.6 (CORA) [d] | 2.38 |
 
 [a] TRAF22: JuliaReach's ARCH-COMP 2026 repeatability code (32 s, `vehicle.jl`) holds the disturbances w constant (w' = 0), where the problem lets them vary arbitrarily over time, as the report states (p. 58).
 
@@ -619,33 +619,33 @@ point does not verify, `U` is UNKNOWN, `V` VERIFIED.
 
 | instance | expected (ARCH26) | CORA.cpp | CORA.cpp [s] | oracle check (rows) | CORA [s] | CORA ARCH26 [s] | best ARCH26 [s] (tool) | speedup |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| Unicycle reach | V | V | 0.380 | 32/47 bit-exact, 15 property | 8.87 | 8.015 | 7.093 (JuliaReach) | 18.7 |
-| Unicycle reach, with the report's disturbance w | V | V | 0.372 | 32/47 bit-exact, 15 property | - | 8.015 | 7.093 (JuliaReach) | 19.1 |
-| ACC safe-distance | V | V | 0.225 | 40/55 bit-exact, 15 property | 4.2 | 3.176 | 0.492 (JuliaReach) [a] | 2.19 |
-| TORA remain | V | V | 1.17 | 57/76 bit-exact, 19 property | 9.03 | 8.998 | 2.852 (CROWN-Reach) | 2.44 |
-| TORA reach-tanh | V | V | 0.136 | 40/55 bit-exact, 15 property | 2.28 | 2.356 | 0.115 (JuliaReach) [a] | 0.845 |
-| TORA reach-sigmoid | V | V | 0.256 | 57/76 bit-exact, 19 property | 5.09 | 4.73 | 0.146 (JuliaReach) [a] | 0.570 |
-| Single Pendulum reach | V | V | 0.0385 | 40/55 bit-exact, 15 property | 4.03 | 4.083 | 4.083 (CORA) [b] | 106 |
-| Double Pendulum less-robust | V (CORA: U) | V | 40.2 | 37/53 bit-exact, 16 property | - | 5.604 (U) | 67.334 (CROWN-Reach) [d] | 1.68 |
-| Double Pendulum less-robust, the script (no splitting) | U (script) | U | 0.127 | 32/47 bit-exact, 15 property | 5.06 | 5.604 | - | - |
-| Double Pendulum more-robust | F | F | 0.112 | 40/55 bit-exact, 15 property | 4.76 | 5.589 | 0.394 (JuliaReach) | 3.52 |
-| Airplane continuous | F | F | 0.517 | 40/55 bit-exact, 15 property | 6.78 | 6.809 | 1.923 (JuliaReach) | 3.72 |
-| VCAS middle-19.5 | V | V | 0.00372 | 21/23 bit-exact, 2 property | 0.88 | 0.215 | 0.215 (CORA) [e] | 57.8 |
-| VCAS middle-22.5 | V | V | 0.00289 | 21/23 bit-exact, 2 property | 0.16 | 0.129 | 0.129 (CORA) [e] | 44.6 |
-| VCAS middle-25.5 | F | F | 0.00104 | 10/11 bit-exact, 1 property | 0.048 | 0.065 | 0.030 (CROWN-Reach) [e] | 28.8 |
-| VCAS middle-28.5 | F | F | 0.000976 | 10/11 bit-exact, 1 property | 0.048 | 0.064 | 0.034 (CROWN-Reach) [e] | 34.9 |
-| VCAS worst-19.5 | V | V | 0.00283 | 21/23 bit-exact, 2 property | 0.11 | 0.118 | 0.118 (CORA) | 41.7 |
-| VCAS worst-22.5 | F | F | 0.000967 | 10/11 bit-exact, 1 property | 0.048 | 0.061 | 0.061 (CORA) | 63.1 |
-| VCAS worst-25.5 | F | F | 0.000816 | 10/11 bit-exact, 1 property | 0.047 | 0.042 | 0.030 (CROWN-Reach) | 36.8 |
-| VCAS worst-28.5 | F | F | 0.000815 | 10/11 bit-exact, 1 property | 0.047 | 0.032 | 0.032 (CORA) | 39.3 |
-| Attitude Control avoid | V | V | 0.383 | 38/52 bit-exact, 14 property | 5.71 | 5.226 | 5.226 (CORA) [c] | 13.6 |
-| QUAD reach | V | V | 1.98 | 49/65 bit-exact, 16 property | 34.7 | 33.415 | 33.415 (CORA) | 16.9 |
-| Docking constraint | U | U | 4.49 | 41/46 bit-exact, 5 property | 594 [m] | 95.038 | - [f] | - |
+| Unicycle reach | V | V | 0.380 | 30/47 bit-exact, 16 property | 8.87 | 8.015 | 7.093 (JuliaReach) | 18.7 |
+| Unicycle reach, with the report's disturbance w | V | V | 0.372 | 30/47 bit-exact, 16 property | - | 8.015 | 7.093 (JuliaReach) | 19.1 |
+| ACC safe-distance | V | V | 0.225 | 38/55 bit-exact, 16 property | 4.2 | 3.176 | 0.492 (JuliaReach) [a] | 2.19 |
+| TORA remain | V | V | 1.17 | 52/76 bit-exact, 23 property | 9.03 | 8.998 | 2.852 (CROWN-Reach) | 2.44 |
+| TORA reach-tanh | V | V | 0.136 | 38/55 bit-exact, 16 property | 2.28 | 2.356 | 0.115 (JuliaReach) [a] | 0.845 |
+| TORA reach-sigmoid | V | V | 0.256 | 52/76 bit-exact, 23 property | 5.09 | 4.73 | 0.146 (JuliaReach) [a] | 0.570 |
+| Single Pendulum reach | V | V | 0.0385 | 38/55 bit-exact, 16 property | 4.03 | 4.083 | 4.083 (CORA) [b] | 106 |
+| Double Pendulum less-robust | V (CORA: U) | V | 40.2 | 35/53 bit-exact, 17 property | - | 5.604 (U) | 67.334 (CROWN-Reach) [d] | 1.68 |
+| Double Pendulum less-robust, the script (no splitting) | U (script) | U | 0.127 | 30/47 bit-exact, 16 property | 5.06 | 5.604 | - | - |
+| Double Pendulum more-robust | F | F | 0.112 | 38/55 bit-exact, 16 property | 4.76 | 5.589 | 0.394 (JuliaReach) | 3.52 |
+| Airplane continuous | F | F | 0.517 | 38/55 bit-exact, 16 property | 6.78 | 6.809 | 1.923 (JuliaReach) | 3.72 |
+| VCAS middle-19.5 | V | V | 0.00372 | 20/23 bit-exact, 2 property | 0.88 | 0.215 | 0.215 (CORA) [e] | 57.8 |
+| VCAS middle-22.5 | V | V | 0.00289 | 20/23 bit-exact, 2 property | 0.16 | 0.129 | 0.129 (CORA) [e] | 44.6 |
+| VCAS middle-25.5 | F | F | 0.00104 | 9/11 bit-exact, 1 property | 0.048 | 0.065 | 0.030 (CROWN-Reach) [e] | 28.8 |
+| VCAS middle-28.5 | F | F | 0.000976 | 9/11 bit-exact, 1 property | 0.048 | 0.064 | 0.034 (CROWN-Reach) [e] | 34.9 |
+| VCAS worst-19.5 | V | V | 0.00283 | 20/23 bit-exact, 2 property | 0.11 | 0.118 | 0.118 (CORA) | 41.7 |
+| VCAS worst-22.5 | F | F | 0.000967 | 9/11 bit-exact, 1 property | 0.048 | 0.061 | 0.061 (CORA) | 63.1 |
+| VCAS worst-25.5 | F | F | 0.000816 | 9/11 bit-exact, 1 property | 0.047 | 0.042 | 0.030 (CROWN-Reach) | 36.8 |
+| VCAS worst-28.5 | F | F | 0.000815 | 9/11 bit-exact, 1 property | 0.047 | 0.032 | 0.032 (CORA) | 39.3 |
+| Attitude Control avoid | V | V | 0.383 | 35/52 bit-exact, 15 property | 5.71 | 5.226 | 5.226 (CORA) [c] | 13.6 |
+| QUAD reach | V | V | 1.98 | 47/65 bit-exact, 17 property | 34.7 | 33.415 | 33.415 (CORA) | 16.9 |
+| Docking constraint | U | U | 4.49 | 39/46 bit-exact, 6 property | 594 [m] | 95.038 | - [f] | - |
 | Docking constraint, polytope and splitting | U (script) | V | 145 | 27/60 bit-exact, 8 property | - | 95.038 (U) | - [f] | - |
-| NAV standard | V | V | 4.76 | 43/60 bit-exact, 17 property | 514 [m] | 411.641 | 134.850 (CROWN-Reach) | 28.3 |
-| NAV robust | V | V | 0.300 | 38/54 bit-exact, 16 property | 8.71 | 2.271 | 2.271 (CORA) | 7.57 |
-| CartPole reach, the script's set | V | V | 1.52 | 43/58 bit-exact, 15 property | 249 [m] | 227.216 | 227.216 (CORA) [g] | 150 |
-| CartPole reach, the report's set | - | V | 28.5 | 49/65 bit-exact, 16 property | - | - | - [g] | - |
+| NAV standard | V | V | 4.76 | 40/60 bit-exact, 18 property | 514 [m] | 411.641 | 134.850 (CROWN-Reach) | 28.3 |
+| NAV robust | V | V | 0.300 | 35/54 bit-exact, 17 property | 8.71 | 2.271 | 2.271 (CORA) | 7.57 |
+| CartPole reach, the script's set | V | V | 1.52 | 41/58 bit-exact, 16 property | 249 [m] | 227.216 | 227.216 (CORA) [g] | 150 |
+| CartPole reach, the report's set | - | V | 28.5 | 47/65 bit-exact, 17 property | - | - | - [g] | - |
 
 [a] ACC, TORA reach-tanh and reach-sigmoid: immrax (0.120, 0.040 and 0.043 s) analyses continuous feedback, as the report states (p. 89), instead of sample-and-hold control.
 
@@ -868,92 +868,92 @@ of scope cannot be, and is left out of the denominator (`docs/coverage/benchmark
 <!-- BEGIN bit-exact -->
 | instance | bit-exact vs CORALean | not bit-exact | out of scope (CORALean, CORA.cpp or plumbing) |
 |---|---|---|---|
-| ACC-safe-distance | 40/55 | 15 | 41 |
-| Airplane-continuous | 40/55 | 15 | 41 |
-| Attitude_Control-avoid | 38/52 | 14 | 46 |
+| ACC-safe-distance | 38/55 | 17 | 41 |
+| Airplane-continuous | 38/55 | 17 | 41 |
+| Attitude_Control-avoid | 35/52 | 17 | 46 |
 | BRKDC01 | 11/17 | 6 | 28 |
-| BRKNC01 | 39/56 | 17 | 40 |
-| BRKNP01 | 32/41 | 9 | 37 |
-| CBC01 | 6/8 | 2 | 26 |
-| CBC02 | 6/8 | 2 | 26 |
-| CBC03 | 6/8 | 2 | 26 |
-| CBF01 | 6/8 | 2 | 26 |
-| CBF02 | 6/8 | 2 | 26 |
-| CBF03 | 6/8 | 2 | 26 |
-| CVDP23 | 65/79 | 14 | 42 |
-| CartPole-reach | 43/58 | 15 | 41 |
-| CartPole-reach-report | 49/65 | 16 | 41 |
-| DTN01 | 28/43 | 15 | 34 |
-| DTN02 | 28/43 | 15 | 34 |
-| DTN03 | 27/42 | 15 | 34 |
-| DTN04 | 28/43 | 15 | 34 |
-| DTN05 | 28/43 | 15 | 34 |
-| DTN06 | 28/43 | 15 | 34 |
-| Docking-constraint | 41/46 | 5 | 37 |
+| BRKNC01 | 33/56 | 23 | 40 |
+| BRKNP01 | 28/41 | 13 | 37 |
+| CBC01 | 5/8 | 3 | 26 |
+| CBC02 | 5/8 | 3 | 26 |
+| CBC03 | 5/8 | 3 | 26 |
+| CBF01 | 5/8 | 3 | 26 |
+| CBF02 | 5/8 | 3 | 26 |
+| CBF03 | 5/8 | 3 | 26 |
+| CVDP23 | 56/79 | 23 | 42 |
+| CartPole-reach | 41/58 | 17 | 41 |
+| CartPole-reach-report | 47/65 | 18 | 41 |
+| DTN01 | 24/43 | 19 | 34 |
+| DTN02 | 24/43 | 19 | 34 |
+| DTN03 | 23/42 | 19 | 34 |
+| DTN04 | 24/43 | 19 | 34 |
+| DTN05 | 24/43 | 19 | 34 |
+| DTN06 | 24/43 | 19 | 34 |
+| Docking-constraint | 39/46 | 7 | 37 |
 | Docking-constraint-polygon | - | not measured | - |
-| Double_Pendulum-less-robust | 37/53 | 16 | 41 |
-| Double_Pendulum-less-robust-script | 32/47 | 15 | 41 |
-| Double_Pendulum-more-robust | 40/55 | 15 | 41 |
-| GRBX01 | 39/58 | 19 | 40 |
-| GRBX02 | 39/58 | 19 | 40 |
-| HEAT01 | 6/8 | 2 | 26 |
-| HEAT02 | 6/8 | 2 | 26 |
+| Double_Pendulum-less-robust | 35/53 | 18 | 41 |
+| Double_Pendulum-less-robust-script | 30/47 | 17 | 41 |
+| Double_Pendulum-more-robust | 38/55 | 17 | 41 |
+| GRBX01 | 33/58 | 25 | 40 |
+| GRBX02 | 33/58 | 25 | 40 |
+| HEAT01 | 5/8 | 3 | 26 |
+| HEAT02 | 5/8 | 3 | 26 |
 | HEAT03 | 10/16 | 6 | 25 |
 | HEAT04 | - | not measured | - |
-| ISSC01_ISS02 | 6/8 | 2 | 26 |
-| ISSC01_ISU02 | 6/8 | 2 | 26 |
-| ISSF01_ISS01 | 6/8 | 2 | 26 |
-| ISSF01_ISU01 | 6/8 | 2 | 26 |
-| LALO20_W001 | 20/22 | 2 | 30 |
-| LALO20_W005 | 20/22 | 2 | 30 |
-| LALO20_W01 | 28/30 | 2 | 30 |
-| LOVO25 | 60/103 | 43 | 50 |
-| LOVO25-script | 66/111 | 45 | 51 |
-| NAV-robust | 38/54 | 16 | 46 |
-| NAV-standard | 43/60 | 17 | 46 |
-| PLAA01_BND42 | 28/37 | 9 | 31 |
-| PLAA01_BND50 | 28/37 | 9 | 31 |
+| ISSC01_ISS02 | 5/8 | 3 | 26 |
+| ISSC01_ISU02 | 5/8 | 3 | 26 |
+| ISSF01_ISS01 | 5/8 | 3 | 26 |
+| ISSF01_ISU01 | 5/8 | 3 | 26 |
+| LALO20_W001 | 18/22 | 4 | 30 |
+| LALO20_W005 | 18/22 | 4 | 30 |
+| LALO20_W01 | 27/30 | 3 | 30 |
+| LOVO25 | 53/103 | 50 | 50 |
+| LOVO25-script | 56/111 | 55 | 51 |
+| NAV-robust | 35/54 | 19 | 46 |
+| NAV-standard | 40/60 | 20 | 46 |
+| PLAA01_BND42 | 26/37 | 11 | 31 |
+| PLAA01_BND50 | 26/37 | 11 | 31 |
 | PLAD01_BND30 | 19/27 | 8 | 28 |
 | PLAD01_BND42 | 19/27 | 8 | 28 |
-| PLAN01 | 40/54 | 14 | 31 |
-| QUAD-reach | 49/65 | 16 | 41 |
+| PLAN01 | 38/54 | 16 | 31 |
+| QUAD-reach | 47/65 | 18 | 41 |
 | RAND01 | 6/8 | 2 | 27 |
 | RAND02 | 6/8 | 2 | 27 |
 | RND01 | 6/8 | 2 | 27 |
-| RND02 | 7/9 | 2 | 26 |
+| RND02 | 6/9 | 3 | 26 |
 | RND03 | 6/8 | 2 | 27 |
-| RND04 | 7/9 | 2 | 26 |
-| RND05 | 7/9 | 2 | 26 |
+| RND04 | 6/9 | 3 | 26 |
+| RND05 | 6/9 | 3 | 26 |
 | RND06 | - | not measured | - |
-| ROBE25_1 | 20/22 | 2 | 30 |
-| ROBE25_2 | 19/21 | 2 | 30 |
-| ROBE25_3 | 20/22 | 2 | 30 |
-| SPRE22 | 45/59 | 14 | 41 |
-| SRA01 | 37/52 | 15 | 37 |
-| SRA02 | 40/55 | 15 | 40 |
-| SRA03 | 40/55 | 15 | 40 |
-| SRA04 | 37/52 | 15 | 37 |
-| SRA05 | 40/55 | 15 | 40 |
-| SRA06 | 40/55 | 15 | 40 |
-| SRA07 | 49/66 | 17 | 42 |
-| SRA08 | 49/66 | 17 | 42 |
-| SRNA01 | 30/45 | 15 | 36 |
-| SRU01 | 37/53 | 16 | 37 |
-| SRU02 | 49/66 | 17 | 42 |
-| Single_Pendulum-reach | 40/55 | 15 | 41 |
-| TORA-reach-sigmoid | 57/76 | 19 | 44 |
-| TORA-reach-tanh | 40/55 | 15 | 41 |
-| TORA-remain | 57/76 | 19 | 44 |
-| TRAF22 | 26/29 | 3 | 31 |
-| TSPS25 | 33/47 | 14 | 31 |
-| Unicycle-reach | 32/47 | 15 | 41 |
-| Unicycle-reach-disturbance | 32/47 | 15 | 41 |
-| VCAS-middle-19.5 | 21/23 | 2 | 29 |
-| VCAS-middle-22.5 | 21/23 | 2 | 29 |
-| VCAS-middle-25.5 | 10/11 | 1 | 3 |
-| VCAS-middle-28.5 | 10/11 | 1 | 3 |
-| VCAS-worst-19.5 | 21/23 | 2 | 29 |
-| VCAS-worst-22.5 | 10/11 | 1 | 3 |
-| VCAS-worst-25.5 | 10/11 | 1 | 3 |
-| VCAS-worst-28.5 | 10/11 | 1 | 3 |
+| ROBE25_1 | 18/22 | 4 | 30 |
+| ROBE25_2 | 17/21 | 4 | 30 |
+| ROBE25_3 | 18/22 | 4 | 30 |
+| SPRE22 | 40/59 | 19 | 41 |
+| SRA01 | 33/52 | 19 | 37 |
+| SRA02 | 36/55 | 19 | 40 |
+| SRA03 | 36/55 | 19 | 40 |
+| SRA04 | 33/52 | 19 | 37 |
+| SRA05 | 36/55 | 19 | 40 |
+| SRA06 | 36/55 | 19 | 40 |
+| SRA07 | 43/66 | 23 | 42 |
+| SRA08 | 43/66 | 23 | 42 |
+| SRNA01 | 26/45 | 19 | 36 |
+| SRU01 | 33/53 | 20 | 37 |
+| SRU02 | 43/66 | 23 | 42 |
+| Single_Pendulum-reach | 38/55 | 17 | 41 |
+| TORA-reach-sigmoid | 52/76 | 24 | 44 |
+| TORA-reach-tanh | 38/55 | 17 | 41 |
+| TORA-remain | 52/76 | 24 | 44 |
+| TRAF22 | 25/29 | 4 | 31 |
+| TSPS25 | 28/47 | 19 | 31 |
+| Unicycle-reach | 30/47 | 17 | 41 |
+| Unicycle-reach-disturbance | 30/47 | 17 | 41 |
+| VCAS-middle-19.5 | 20/23 | 3 | 29 |
+| VCAS-middle-22.5 | 20/23 | 3 | 29 |
+| VCAS-middle-25.5 | 9/11 | 2 | 3 |
+| VCAS-middle-28.5 | 9/11 | 2 | 3 |
+| VCAS-worst-19.5 | 20/23 | 3 | 29 |
+| VCAS-worst-22.5 | 9/11 | 2 | 3 |
+| VCAS-worst-25.5 | 9/11 | 2 | 3 |
+| VCAS-worst-28.5 | 9/11 | 2 | 3 |
 <!-- END bit-exact -->

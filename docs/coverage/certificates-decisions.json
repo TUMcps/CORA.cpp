@@ -1969,6 +1969,22 @@
   "contSet/zonotope/polytope": "a branch of the files is not what the theorem is about: flat zonotopes and those without generators use svd",
   "contSet/zonotope/enclosePoints": "a branch of the files is not what the theorem is about: the theorem needs an exactly orthogonal frame, which the svd does not give",
   "contSet/ellipsoid/enclosePoints": "a branch of the files is not what the theorem is about: clouds that do not span the space are not covered",
-  "nn/layers/nnReLULayer": "a branch of the files is not what the theorem is about: constrained zonotopes with constraints use pinv and a null space"
+  "nn/layers/nnReLULayer": "a branch of the files is not what the theorem is about: constrained zonotopes with constraints use pinv and a null space",
+  "nn/layers/nnLeakyReLULayer": "the executed file has no leaky ReLU",
+  "contDynamics/contDynamics/reach": "the test runs NonlinearSys::reach, the executed files are the reach of parametric and DAE systems, without a theorem",
+  "contDynamics/contDynamics/priv_abstrerr_lin": "no proven path calls it and the test does not execute it",
+  "contDynamics/contDynamics/priv_abstrerr_poly": "only alg::Polynomialization calls it, which has no theorem",
+  "contSet/polytope/and_": "the row names con_zonotope/intersect.cpp, the test compares polytope with polytope",
+  "contSet/conZonotope/and_": "the benchmarks intersect with a polytope, the theorem and the test cover two constrained zonotopes",
+  "contDynamics/linearSys/errorSolution_adaptive": "only a radius that the tuning reads is compared",
+  "contDynamics/nonlinDASys/initReach": "the test compares the library with itself; the step has no theorem",
+  "contDynamics/nonlinDASys/post": "the test compares the library with itself; the step has no theorem",
+  "contSet/polytope/representsa_": "proven for fullspace only, the benchmarks ask other types",
+  "others/matZonotope/representsa": "compared at tolerance 0 only, the default has another",
+  "contDynamics/nonlinearSys/linearize": "only unproven steps call it, no test compares its result",
+  "contDynamics/linearSys/canonicalForm": "the executed file priv_canonical_input.cpp is not compared with CORALean",
+  "hybridDynamics/hybridAutomaton/reach": "compared only with linear_step coralean and time_point_swap false; the benchmarks run the default options",
+  "hybridDynamics/location/reach": "compared only with linear_step coralean and time_point_swap false; the benchmarks run the default options",
+  "hybridDynamics/location/potInt": "the time-triggered branch, on by default, keeps one time point by a tolerance and is not proven"
  }
 }

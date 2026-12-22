@@ -2476,14 +2476,27 @@ PROOF_ROW(
     "nonlinearSys.linReach nonlinearSys.linReachAdaptivePass nonlinearSys.linReachPoly")
 PROOF_ROW(
     "contDynamics/contDynamics/priv_abstrerr_lin",
-    "",
+    "no proven path calls it and the test does not execute it",
     "nonlinearSys.linReach nonlinearSys.reach")
-PROOF_ROW("contDynamics/contDynamics/priv_abstrerr_poly", "", "nonlinearSys.linReachPoly")
-PROOF_ROW("contDynamics/contDynamics/reach", "", "nonlinearSys.reach nonlinearSys.reachAdaptive")
+PROOF_ROW(
+    "contDynamics/contDynamics/priv_abstrerr_poly",
+    "only alg::Polynomialization calls it, which has no theorem",
+    "nonlinearSys.linReachPoly")
+PROOF_ROW(
+    "contDynamics/contDynamics/reach",
+    "the test runs NonlinearSys::reach, the executed files are the reach of parametric and DAE "
+    "systems, without a theorem",
+    "nonlinearSys.reach nonlinearSys.reachAdaptive")
 PROOF_ROW("contDynamics/linParamSys/priv_inputSolution", "", "linParamSys.inputSeries")
 PROOF_ROW("contDynamics/linParamSys/priv_inputTie", "", "linParamSys.inputSeries")
-PROOF_ROW("contDynamics/linearSys/canonicalForm", "", "linearSys.canonicalForm")
-PROOF_ROW("contDynamics/linearSys/errorSolution_adaptive", "", "linearSys.errorSolution_adaptive")
+PROOF_ROW(
+    "contDynamics/linearSys/canonicalForm",
+    "the executed file priv_canonical_input.cpp is not compared with CORALean",
+    "linearSys.canonicalForm")
+PROOF_ROW(
+    "contDynamics/linearSys/errorSolution_adaptive",
+    "only a radius that the tuning reads is compared",
+    "linearSys.errorSolution_adaptive")
 PROOF_ROW("contDynamics/linearSys/initReach_adaptive", "", "nonlinearSys.polyWindow")
 PROOF_ROW("contDynamics/linearSys/isCanonicalForm", "", "linearSys.isCanonicalForm")
 PROOF_ROW("contDynamics/linearSys/oneStep", "", "linearSys.oneStepClosedForm")
@@ -2591,8 +2604,14 @@ PROOF_ROW(
     "linearSysDT.observeInterval linearSysDT.observePropagation linearSysDT.observeStripBased")
 PROOF_ROW("contDynamics/neurNetContrSys/reach", "", "neurNetContrSys.reach")
 PROOF_ROW("contDynamics/neurNetContrSys/verify", "", "neurNetContrSys.verify")
-PROOF_ROW("contDynamics/nonlinDASys/initReach", "", "zonotope.reduce")
-PROOF_ROW("contDynamics/nonlinDASys/post", "", "zonotope.reduce")
+PROOF_ROW(
+    "contDynamics/nonlinDASys/initReach",
+    "the test compares the library with itself; the step has no theorem",
+    "zonotope.reduce")
+PROOF_ROW(
+    "contDynamics/nonlinDASys/post",
+    "the test compares the library with itself; the step has no theorem",
+    "zonotope.reduce")
 PROOF_ROW("contDynamics/nonlinDASys/priv_linError_mixed_noInt", "", "nonlinDASys.linError")
 PROOF_ROW("contDynamics/nonlinDASys/priv_linError_mixed_noInt_comp", "", "nonlinDASys.linError")
 PROOF_ROW(
@@ -2605,7 +2624,10 @@ PROOF_ROW(
     "nonlinearSys.linReachAdaptive nonlinearSys.linReachAdaptivePass nonlinearSys."
     "linReachPolyAdaptivePass nonlinearSys.ordersAdaptive nonlinearSys.reach nonlinearSys."
     "reachAdaptive nonlinearSys.reachPolyAdaptive polyZonotope.constructor polyZonotope.dim")
-PROOF_ROW("contDynamics/nonlinearSys/linearize", "", "nonlinearSys.linReach nonlinearSys.reach")
+PROOF_ROW(
+    "contDynamics/nonlinearSys/linearize",
+    "only unproven steps call it, no test compares its result",
+    "nonlinearSys.linReach nonlinearSys.reach")
 PROOF_ROW("contDynamics/nonlinearSys/nonlinearSys", "", "nonlinearSys.linReach nonlinearSys.reach")
 PROOF_ROW(
     "contDynamics/nonlinearSys/post",
@@ -2723,7 +2745,11 @@ PROOF_ROW(
     "contSet/conPolyZono/splitLongestGen",
     "",
     "conPolyZono.split conPolyZono.splitLongestGen")
-PROOF_ROW("contSet/conZonotope/and_", "", "conZonotope.and")
+PROOF_ROW(
+    "contSet/conZonotope/and_",
+    "the benchmarks intersect with a polytope, the theorem and the test cover two constrained "
+    "zonotopes",
+    "conZonotope.and")
 PROOF_ROW("contSet/conZonotope/approximateBoundsWithGPU", "", "conZonotope.fourierMotzkinBounds")
 PROOF_ROW("contSet/conZonotope/cartProd_", "", "conZonotope.cartProd")
 PROOF_ROW("contSet/conZonotope/compact_", "", "conZonotope.compact")
@@ -3119,7 +3145,10 @@ PROOF_ROW("contSet/polygon/supportFunc_", "", "polygon.supportFunc")
 PROOF_ROW("contSet/polygon/times", "", "polygon.times")
 PROOF_ROW("contSet/polygon/vertices_", "", "polygon.vertices")
 PROOF_ROW("contSet/polytope/Inf", "", "polytope.Inf")
-PROOF_ROW("contSet/polytope/and_", "", "polytope.and")
+PROOF_ROW(
+    "contSet/polytope/and_",
+    "the row names con_zonotope/intersect.cpp, the test compares polytope with polytope",
+    "polytope.and")
 PROOF_ROW("contSet/polytope/box", "", "polytope.box")
 PROOF_ROW("contSet/polytope/cartProd_", "", "polytope.cartProd")
 PROOF_ROW("contSet/polytope/center", "", "polytope.center")
@@ -3182,7 +3211,10 @@ PROOF_ROW("contSet/polytope/priv_representsa_emptySet", "", "polytope.programs")
 PROOF_ROW("contSet/polytope/priv_supportFunc", "", "polytope.programs")
 PROOF_ROW("contSet/polytope/project", "", "polytope.project polytope.projectHighDim")
 PROOF_ROW("contSet/polytope/projectHighDim", "", "polytope.project polytope.projectHighDim")
-PROOF_ROW("contSet/polytope/representsa_", "", "polytope.representsa")
+PROOF_ROW(
+    "contSet/polytope/representsa_",
+    "proven for fullspace only, the benchmarks ask other types",
+    "polytope.representsa")
 PROOF_ROW("contSet/polytope/supportFunc_", "", "polytope.supportFunc")
 PROOF_ROW("contSet/probZonotope/abs", "", "probZonotope.abs")
 PROOF_ROW("contSet/probZonotope/mean", "", "probZonotope.mean")
@@ -3390,7 +3422,11 @@ PROOF_ROW(
     "coracpp/taylm/from_sets",
     "",
     "taylm.interval taylm.minus taylm.plus taylm.power taylm.times taylm.uminus taylm.uplus")
-PROOF_ROW("hybridDynamics/hybridAutomaton/reach", "", "hybridAutomaton.reach")
+PROOF_ROW(
+    "hybridDynamics/hybridAutomaton/reach",
+    "compared only with linear_step coralean and time_point_swap false; the benchmarks run the "
+    "default options",
+    "hybridAutomaton.reach")
 PROOF_ROW(
     "hybridDynamics/linearReset/evaluate",
     "",
@@ -3432,8 +3468,16 @@ PROOF_ROW(
     "resolve linearReset.synchronize nonlinearReset.lift nonlinearReset.resolve nonlinearReset."
     "synchronize parallelHybridAutomaton.mergeFlows parallelHybridAutomaton."
     "mergeTransitionSets transition.jump")
-PROOF_ROW("hybridDynamics/location/potInt", "", "location.potInt")
-PROOF_ROW("hybridDynamics/location/reach", "", "hybridAutomaton.reach")
+PROOF_ROW(
+    "hybridDynamics/location/potInt",
+    "the time-triggered branch, on by default, keeps one time point by a tolerance and is not "
+    "proven",
+    "location.potInt")
+PROOF_ROW(
+    "hybridDynamics/location/reach",
+    "compared only with linear_step coralean and time_point_swap false; the benchmarks run the "
+    "default options",
+    "hybridAutomaton.reach")
 PROOF_ROW("hybridDynamics/nonlinearReset/lift", "", "linearReset.lift nonlinearReset.lift")
 PROOF_ROW("hybridDynamics/nonlinearReset/resolve", "", "linearReset.resolve nonlinearReset.resolve")
 PROOF_ROW(
@@ -3503,7 +3547,10 @@ PROOF_ROW("nn/layers/nnGroupSortLayer", "", "nnLayer.groupSort")
 PROOF_ROW("nn/layers/nnIdentityLayer", "", "neuralNetwork.evaluate")
 PROOF_ROW("nn/layers/nnInvSqrtRootLayer", "", "neuralNetwork.evaluate nnLayer.evaluateZonotope")
 PROOF_ROW("nn/layers/nnLayer", "", "neuralNetwork.evaluate")
-PROOF_ROW("nn/layers/nnLeakyReLULayer", "", "neuralNetwork.evaluate nnLayer.evaluateZonotope")
+PROOF_ROW(
+    "nn/layers/nnLeakyReLULayer",
+    "the executed file has no leaky ReLU",
+    "neuralNetwork.evaluate nnLayer.evaluateZonotope")
 PROOF_ROW(
     "nn/layers/nnLinearLayer",
     "",
@@ -3601,7 +3648,10 @@ PROOF_ROW("others/matZonotope/norm", "", "matZonotope.norm")
 PROOF_ROW("others/matZonotope/plus", "", "matZonotope.plus")
 PROOF_ROW("others/matZonotope/powers", "", "matZonotope.powers")
 PROOF_ROW("others/matZonotope/reduce", "", "matZonotope.reduce")
-PROOF_ROW("others/matZonotope/representsa", "", "matZonotope.representsa")
+PROOF_ROW(
+    "others/matZonotope/representsa",
+    "compared at tolerance 0 only, the default has another",
+    "matZonotope.representsa")
 PROOF_ROW("others/matZonotope/transpose", "", "matZonotope.transpose")
 PROOF_ROW("others/matZonotope/vertices", "", "matZonotope.vertices")
 PROOF_ROW("others/matZonotope/zonotope", "", "matZonotope.zonotope")
