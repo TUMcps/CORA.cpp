@@ -1,5 +1,5 @@
 {
- "coralean_commit": "f9153c6756ee453b6fe6bc02629e445fbbb2d283",
+ "coralean_commit": "66bde0e5bf4fb9cef36b1c496d34294b72f75039",
  "rule": "A test certifies a row (status oracle) only if the oracle operations the row depends on are proven: the CORALean definition an operation evaluates has a theorem that it is sound (encloses, exact, inner, or a sound verdict) that names it and covers the path the nearest run takes, or the operation computes nothing to prove (trivial, reviewed). What the script cannot establish is not certified. #641",
  "operations": {
   "capsule.center": {
@@ -5872,6 +5872,10 @@
     {
      "name": "CORALean.LinearSys.verifyZonoStepFloat_sound",
      "states": "sound verdict"
+    },
+    {
+     "name": "aux_member (private, HybridDynamics/Theorems/LinearTubeFloatOuter.lean)",
+     "states": "encloses (membership)"
     }
    ],
    "status": "proven",
@@ -7893,9 +7897,14 @@
    "status": "proven",
    "note": "the handler runs `Float.SetBasedNet.verifyCrownBab`; `unsat` is `SetBasedNet.verifyCrownBab_verified` at any slopes, multipliers and next neurons (`guides`: CORA.cpp's steps in the search dtype), `sat` `verifyCrownBab_falsified`.",
    "tests": [
-    "tests/global/oracle/test_lean_nn_verify_crown.cpp"
+    "tests/global/oracle/test_lean_nn_verify_crown.cpp",
+    "tests/global/oracle/test_lean_nn_verify_splits.cpp"
    ],
    "rows": [
+    "coracpp/neuralNetwork/crown_bab",
+    "coracpp/neuralNetwork/crown_windows",
+    "coracpp/neuralNetwork/split_memory",
+    "coracpp/neuralNetwork/verify_relu_bab",
     "nn/neuralNetwork/verify"
    ]
   },
@@ -7931,6 +7940,34 @@
     "nn/neuralNetwork/computePGDAttack"
    ]
   },
+  "neuralNetwork.verifyReluBab": {
+   "handler": "src/CORALean/Examples/Oracle/Ops/NnOps.lean: handleNeuralNetworkOp",
+   "lean": [
+    "Float.SetBasedNet.verifyReluBab"
+   ],
+   "theorems": [
+    {
+     "name": "CORALean.Float.SetBasedNet.verifyReluBab_verified",
+     "states": "states the result"
+    },
+    {
+     "name": "CORALean.Float.SetBasedNet.verifyReluBab_graph_verified",
+     "states": "states the result"
+    }
+   ],
+   "status": "proven",
+   "note": "the handler runs `Float.SetBasedNet.verifyReluBab`; `unsat` is `SetBasedNet.verifyReluBab_verified` (on a graph `verifyReluBab_graph_verified`) at any order of the splits, slopes and multipliers (`guides`); it answers `unsat` or `unknown`.",
+   "tests": [
+    "tests/global/oracle/test_lean_nn_verify_splits.cpp"
+   ],
+   "rows": [
+    "coracpp/neuralNetwork/crown_bab",
+    "coracpp/neuralNetwork/crown_windows",
+    "coracpp/neuralNetwork/split_memory",
+    "coracpp/neuralNetwork/verify_relu_bab",
+    "nn/neuralNetwork/verify"
+   ]
+  },
   "neuralNetwork.verifyZonotack": {
    "handler": "src/CORALean/Examples/Oracle/Ops/NnOps.lean: handleNeuralNetworkOp",
    "lean": [
@@ -7955,12 +7992,16 @@
    "tests": [
     "tests/global/oracle/test_lean_nn_verify_crown.cpp",
     "tests/global/oracle/test_lean_nn_verify_presets.cpp",
+    "tests/global/oracle/test_lean_nn_verify_splits.cpp",
     "tests/global/oracle/test_lean_nn_verify_zonotack.cpp"
    ],
    "rows": [
     "coracpp/neuralNetwork/crown_bab",
     "coracpp/neuralNetwork/crown_bounds",
+    "coracpp/neuralNetwork/crown_windows",
+    "coracpp/neuralNetwork/split_memory",
     "coracpp/neuralNetwork/verify_bounding",
+    "coracpp/neuralNetwork/verify_relu_bab",
     "nn/neuralNetwork/verify"
    ]
   },
@@ -8910,6 +8951,10 @@
     {
      "name": "Real.Layer.aux_activationPoly_subset_inflate (private, NN/Layers/Theorems/Real/ActivationPolySigmoidConvergent.lean)",
      "states": "encloses (subset)"
+    },
+    {
+     "name": "aux_box_mem (private, ContDynamics/NeurNetContrSysDT/Theorems/SwitchedReachPolyFloatOuter.lean)",
+     "states": "encloses (membership)"
     }
    ],
    "status": "proven",
@@ -9097,6 +9142,10 @@
    ],
    "theorems": [
     {
+     "name": "CORALean.Float.PolyZonotope.containsAt_mtimes",
+     "states": "encloses (contains)"
+    },
+    {
      "name": "CORALean.Float.PolyZonotope.mtimes_outer",
      "states": "encloses (outer)"
     },
@@ -9224,6 +9273,10 @@
     "Float.PolyZonotope.plus"
    ],
    "theorems": [
+    {
+     "name": "CORALean.Float.PolyZonotope.containsAt_plus_ofIndep",
+     "states": "encloses (contains)"
+    },
     {
      "name": "CORALean.Float.PolyZonotope.innerStep_subset_image",
      "states": "inner approximation"
@@ -9506,6 +9559,10 @@
     {
      "name": "CORALean.Float.PolyZonotope.zonotopeFold_contains",
      "states": "encloses (contains)"
+    },
+    {
+     "name": "aux_box_mem (private, ContDynamics/NeurNetContrSysDT/Theorems/SwitchedReachPolyFloatOuter.lean)",
+     "states": "encloses (membership)"
     }
    ],
    "status": "proven",
@@ -19500,6 +19557,56 @@
     },
     "nn/neuralNetwork/verify": {
      "ops": [
+      "neuralNetwork.verifyZonotack"
+     ],
+     "certified": true
+    }
+   }
+  },
+  "tests/global/oracle/test_lean_nn_verify_splits.cpp": {
+   "ops": [
+    "neuralNetwork.verifyCrownBab",
+    "neuralNetwork.verifyReluBab",
+    "neuralNetwork.verifyZonotack"
+   ],
+   "certified": true,
+   "rows": {
+    "coracpp/neuralNetwork/crown_bab": {
+     "ops": [
+      "neuralNetwork.verifyCrownBab",
+      "neuralNetwork.verifyReluBab",
+      "neuralNetwork.verifyZonotack"
+     ],
+     "certified": true
+    },
+    "coracpp/neuralNetwork/crown_windows": {
+     "ops": [
+      "neuralNetwork.verifyCrownBab",
+      "neuralNetwork.verifyReluBab",
+      "neuralNetwork.verifyZonotack"
+     ],
+     "certified": true
+    },
+    "coracpp/neuralNetwork/split_memory": {
+     "ops": [
+      "neuralNetwork.verifyCrownBab",
+      "neuralNetwork.verifyReluBab",
+      "neuralNetwork.verifyZonotack"
+     ],
+     "certified": true
+    },
+    "coracpp/neuralNetwork/verify_relu_bab": {
+     "ops": [
+      "neuralNetwork.verifyCrownBab",
+      "neuralNetwork.verifyReluBab",
+      "neuralNetwork.verifyZonotack"
+     ],
+     "certified": true
+    },
+    "nn/neuralNetwork/verify": {
+     "ops": [
+      "neuralNetwork.verifyCrownBab",
+      "neuralNetwork.verifyReluBab",
       "neuralNetwork.verifyZonotack"
      ],
      "certified": true
