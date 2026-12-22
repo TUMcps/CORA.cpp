@@ -23,6 +23,7 @@
 #include "testing.h"
 
 #include <cstdint>
+#include <optional>
 #include <string>
 
 using namespace cora;

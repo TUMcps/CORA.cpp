@@ -359,6 +359,7 @@ std::vector<std::vector<double>> aux_unit_rows(const std::vector<int64_t> &outsi
 std::vector<std::vector<double>> aux_rows_of(const std::vector<double> &Gamma,
                                              const std::vector<int64_t> &outside, int64_t mi) {
     std::vector<std::vector<double>> rows;
+    rows.reserve(outside.size());
     for (const int64_t k : outside) {
         rows.emplace_back(Gamma.begin() + k * mi, Gamma.begin() + (k + 1) * mi);
     }
