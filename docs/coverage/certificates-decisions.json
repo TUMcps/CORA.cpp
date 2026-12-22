@@ -1,5 +1,43 @@
 {
- "about": "The reviewed decisions of scripts/coverage/certificates.py (#641): `overrides` replace the classification of an operation (status, reason, CORALean definitions and theorems; a `proven` one lists in `flags` the dtype branches, rounding probes and refusals it has checked); `trivial` and an override `trivial` are the only ways to the status trivial; `variants` split an operation by a literal its tests send (an arm by method or kind); `rows` are not certified whatever their operations say.",
+ "about": "The reviewed decisions of scripts/coverage/certificates.py (#641): `overrides` replace the classification of an operation (status, reason, CORALean definitions and theorems; a `proven` one lists in `flags` the dtype branches, rounding probes and refusals it has checked); a `proven` override whose proof is restricted says to what in `limits` (what help shows beside proven); `trivial` and an override `trivial` are the only ways to the status trivial; `variants` split an operation by a literal its tests send (an arm by method or kind); `rows` are not certified whatever their operations say. `runs` names, by the operation of help, the values of `method` or `type` that the certificate tests run where they do not run the default: help counts these as covered and the default only if listed.",
+ "runs": {
+  "Capsule.polytope": {
+   "values": ["outer"],
+   "reason": "test_lean_capsule.cpp calls polytope(\"outer\"), never the default \"exact\""
+  },
+  "ConZonotope.intersect_strip": {
+   "values": [],
+   "reason": "the certificate test passes the gain, so no method that chooses one runs"
+  },
+  "Ellipsoid.mink_diff": {
+   "values": [],
+   "reason": "the certificate test subtracts a point, which no method is used for"
+  },
+  "Interval.mink_diff": {
+   "values": [],
+   "reason": "the certificate test subtracts an interval, which no method is used for"
+  },
+  "Polytope.center": {
+   "values": ["avg"],
+   "reason": "test_lean_polytope.cpp calls center(\"avg\"), never the default \"chebyshev\""
+  },
+  "ZonoBundle.is_intersecting": {
+   "values": ["approx"],
+   "reason": "test_lean_zono_bundle.cpp calls is_intersecting with \"approx\", never the default \"exact\""
+  },
+  "Zonotope.contains": {
+   "values": ["approx:st"],
+   "reason": "test_lean_zonotope_set_operations.cpp calls contains(S, \"approx:st\"), never the default \"exact\""
+  },
+  "Zonotope.enclose_points": {
+   "values": ["stursberg"],
+   "reason": "test_lean_zonotope_measures.cpp passes a basis, which runs \"stursberg\", never the default \"maiga\""
+  },
+  "Zonotope.intersect_strip": {
+   "values": [],
+   "reason": "the certificate test passes the gain, so no method that chooses one runs"
+  }
+ },
  "overrides": {
   "capsule.center": {
    "status": "trivial",
@@ -570,6 +608,7 @@
   "neuralNetwork.backprop": {
    "status": "proven",
    "reason": "the oracle builds the chain with `IntervalChain.ofReluLayers` (CORALean !1017); `backprop_ofReluLayers_outer` leaves no Encloses hypothesis",
+   "limits": "networks of linear layers with ReLU or identity activation",
    "lean": [
     "Float.IntervalChain.ofReluLayers",
     "Float.IntervalChain.backprop"
@@ -581,6 +620,7 @@
   "neuralNetwork.backpropIntervalBatch": {
    "status": "proven",
    "reason": "the oracle builds the chain with `IntervalChain.ofReluLayers` (CORALean !1017); `backprop_ofReluLayers_outer` leaves no Encloses hypothesis",
+   "limits": "networks of linear layers with ReLU or identity activation",
    "lean": [
     "Float.IntervalChain.ofReluLayers",
     "Float.IntervalChain.backprop"
@@ -614,6 +654,7 @@
   "neuralNetwork.evaluate": {
    "status": "proven",
    "reason": "the layers by kind, each with its `Layer.<kind>_encloses` (the kind `poly` is the variant; the rows whose parameters the handler folds inline are in `rows`)",
+   "limits": "not the layer kind `poly` (conditional), batch normalisation, Lipschitz-constrained linear and average pooling layers",
    "lean": [
     "Layer.linear",
     "Layer.relu",
@@ -743,6 +784,7 @@
   "nnLayer.evaluatePolyZonotope": {
    "status": "proven",
    "reason": "the layers by kind, each with its `Layer.<kind>_encloses` (the kind `poly` is the variant; the rows whose parameters the handler folds inline are in `rows`)",
+   "limits": "not the layer kind `poly` (conditional), batch normalisation, Lipschitz-constrained linear and average pooling layers",
    "lean": [
     "Layer.linear",
     "Layer.relu",
@@ -783,6 +825,7 @@
   "nnLayer.evaluateZonotope": {
    "status": "proven",
    "reason": "the layers by kind, each with its `Layer.<kind>_encloses` (the kind `poly` is the variant; the rows whose parameters the handler folds inline are in `rows`)",
+   "limits": "not the layer kind `poly` (conditional), batch normalisation, Lipschitz-constrained linear and average pooling layers",
    "lean": [
     "Layer.linear",
     "Layer.relu",
@@ -843,6 +886,7 @@
   "nonlinearSys.linReach": {
    "status": "proven",
    "reason": "the nearest run takes the definitions the guaranteed dtypes take (`requireProvedDynModel` only refuses trees there); the theorem's model hypothesis is discharged for the proved fragment (`dynModelFloat_encloses`: no div, sqrt, log, tan, atan), which is what the certificate covers",
+   "limits": "dynamics without div, sqrt, log, tan and atan",
    "lean": [
     "NonlinearSys.FloatHessModel.linReachFloat",
     "NonlinearSys.FloatHessModel.linReachLoopFloat"
@@ -859,6 +903,7 @@
   "nonlinearSys.linReachAdaptive": {
    "status": "proven",
    "reason": "the nearest run takes the definitions the guaranteed dtypes take (`requireProvedDynModel` only refuses trees there); the theorem's model hypothesis is discharged for the proved fragment (`dynModelFloat_encloses`: no div, sqrt, log, tan, atan), which is what the certificate covers",
+   "limits": "dynamics without div, sqrt, log, tan and atan",
    "lean": [
     "NonlinearSys.FloatHessModel.linReachAdaptiveFloat"
    ],
@@ -873,6 +918,7 @@
   "nonlinearSys.linReachAdaptivePass": {
    "status": "proven",
    "reason": "the nearest run takes the definitions the guaranteed dtypes take (`requireProvedDynModel` only refuses trees there); the theorem's model hypothesis is discharged for the proved fragment (`dynModelFloat_encloses`: no div, sqrt, log, tan, atan), which is what the certificate covers",
+   "limits": "dynamics without div, sqrt, log, tan and atan",
    "lean": [
     "NonlinearSys.FloatHessModel.linReachAdaptivePassFloat"
    ],
@@ -887,6 +933,7 @@
   "nonlinearSys.linReachPoly": {
    "status": "proven",
    "reason": "the nearest run takes the definitions the guaranteed dtypes take (`requireProvedDynModel` only refuses trees there); the theorem's model hypothesis is discharged for the proved fragment (`dynModelFloat_encloses`: no div, sqrt, log, tan, atan), which is what the certificate covers",
+   "limits": "dynamics without div, sqrt, log, tan and atan",
    "lean": [
     "NonlinearSys.FloatHessModel.linReachPolyFloat"
    ],
@@ -905,6 +952,7 @@
   "nonlinearSys.reach": {
    "status": "proven",
    "reason": "the nearest run takes the definitions the guaranteed dtypes take (`requireProvedDynModel` only refuses trees there); the theorem's model hypothesis is discharged for the proved fragment (`dynModelFloat_encloses`: no div, sqrt, log, tan, atan), which is what the certificate covers",
+   "limits": "dynamics without div, sqrt, log, tan and atan",
    "lean": [
     "NonlinearSys.FloatHessModel.reachAlgFloat",
     "NonlinearSys.FloatHessModel.reachLoopFloat"
@@ -921,6 +969,7 @@
   "nonlinearSys.reachAdaptive": {
    "status": "proven",
    "reason": "the nearest run takes the definitions the guaranteed dtypes take (`requireProvedDynModel` only refuses trees there); the theorem's model hypothesis is discharged for the proved fragment (`dynModelFloat_encloses`: no div, sqrt, log, tan, atan), which is what the certificate covers",
+   "limits": "dynamics without div, sqrt, log, tan and atan",
    "lean": [
     "NonlinearSys.FloatHessModel.reachAdaptiveFloat"
    ],
@@ -1521,6 +1570,7 @@
   "zonotope.reduce": {
    "status": "proven",
    "reason": "methods girard, combastel, adaptive; `combastelCora` is the variant `zonotope.reduce:combastelCora`; the handler's only dtype branch and refusal are that method's",
+   "limits": "methods girard, combastel (not CORA.cpp's order, `combastelCora`) and adaptive",
    "lean": [
     "Float.Zonotope.reduceGirard",
     "Float.Zonotope.reduceCombastel",

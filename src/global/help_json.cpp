@@ -3,10 +3,10 @@
 // The same names, tables and entries as help (help.cpp), from the same records: the parts of a
 // function's documentation block (scripts/gen_docs.cpp writes them as JSON beside the block), its
 // overloads, the choices of its arguments read from the registries at the time of the call, the
-// guarantee of its result (the Guarantee: line of its block) and, for an operation of Tensor, its
-// gradient (ops.def). The calls are written in the language asked for. Every value has the member
-// "kind": "overview", "topic", "module", "class", "several", "function", "choices", "group" or
-// "choice"; "help" is the call of help that shows the same page.
+// guarantee of its result (the Guarantee: line of its block), its proof status (proof_of.h) and,
+// for an operation of Tensor, its gradient (ops.def). The calls are written in the language asked
+// for. Every value has the member "kind": "overview", "topic", "module", "class", "several",
+// "function", "choices", "group" or "choice"; "help" is the call of help that shows the same page.
 //
 // Syntax:
 //           j = help_json();
@@ -27,9 +27,9 @@
 //
 // See also: cora/global/help.h, help.cpp, choices.cpp, cora/global/json.h
 
-// Authors:       Claude Opus 5.5
+// Authors:       Claude Opus 5.5, Claude Sonnet 5.6
 // Written:       14-December-2026
-// Last update:   ---
+// Last update:   21-December-2026
 // Reviewed:      ---
 
 // CORA.cpp only: MATLAB's help prints the comments of the files as text.
@@ -45,6 +45,7 @@
 #include "cora/global/tensor/tensor.h"
 #include "global/doc_index.h"
 #include "global/help_text.h"
+#include "global/proof_of.h"
 
 #include <cstddef>
 #include <cstring>
@@ -102,6 +103,10 @@ Json aux_choice(const Choice &c, Language language) {
     // an entry of a group is a member; one of an argument is chosen by a call
     if (!c.function.empty() && !c.argument.empty() && c.function.find('.') != std::string::npos) {
         out.set("call", detail::choice_call(c, language));
+    }
+    // an algorithm has its own proof: one proven one does not make the others proven
+    if (c.argument == "alg") {
+        out.set("proof", detail::algorithm_proof(c.function, c.name, c.built_in));
     }
     return out;
 }
@@ -216,7 +221,10 @@ Json aux_overview() {
         .set("kind", "overview")
         .set("version", detail::version_text())
         .set("sections", sections)
-        .set("registries", listed);
+        .set("registries", listed)
+        .set("proof", Json::object()
+                          .set("definition", detail::proof_definition())
+                          .set("coralean_commit", detail::proof_commit()));
 }
 
 /// The topic "register": each registry, how to register an entry in the language.
@@ -345,6 +353,8 @@ Json aux_function(const std::string &name, Language language) {
     out.set("differentiable", dot == std::string::npos
                                   ? Json()
                                   : aux_gradient(name.substr(0, dot), name.substr(dot + 1)));
+    // whether it is proven, per row and per algorithm
+    out.set("proof", detail::proof_of(name, true));
     // the choices of its arguments, read now
     Json choices = Json::object();
     for (const auto &[registry, owner] : detail::registries_of(name)) {
