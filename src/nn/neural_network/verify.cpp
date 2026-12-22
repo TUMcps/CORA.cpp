@@ -42,7 +42,7 @@
 
 // Authors:       Claude Opus 5.5
 // Written:       21-November-2026
-// Last update:   09-December-2026
+// Last update:   22-December-2026
 // Reviewed:      ---
 
 // CORA authors: Lukas Koller, Tobias Ladner
@@ -94,12 +94,39 @@ std::string aux_chunks(NnProblem &problem, const std::vector<std::vector<int64_t
         }
         const std::string status = bounding->branch_and_bound(sub, deadline, stats, found);
         problem.confirm_calls += sub.confirm_calls;
+        problem.confirmed = sub.confirmed;
         stats["case_chunks"] += 1;
         if (status != "unsat") {
             return status;
         }
     }
     return "unsat";
+}
+
+
+// The confirm check -------------------------------------------------------------------------------
+
+/// Whether the counterexample passed the confirm check. The built-in strategies return no other; the
+/// point of a registered one that did not check it is checked here, and dropped if it fails.
+bool aux_confirmed(NnProblem &problem, AttackResult &found) {
+    if (found.x.empty()) {
+        return false;
+    }
+    if (found.x == problem.confirmed) {
+        return true;
+    }
+    // a point of another dimension is none
+    const int64_t n = problem.net().input_dim();
+    if (int64_t(found.x.size()) == n) {
+        if (const auto y = problem.confirm(Tensor::like(problem.outer_lo, found.x, {n}))) {
+            found.x = problem.confirmed;
+            found.y = *y;
+            return true;
+        }
+    }
+    found.x.clear();
+    found.y.clear();
+    return false;
 }
 
 
@@ -164,6 +191,7 @@ NnVerifyResult aux_verify(NnProblem &problem, double start, double timeout) {
         problem.deadline = until;
         try {
             found = attack->run(problem, until, rounds);
+            aux_confirmed(problem, found);
         } catch (const std::exception &error) {
             // the deadline, or out of memory: no counterexample from this step
             if (!is_deadline(error) && !priv_is_oom(error)) {
@@ -191,6 +219,9 @@ NnVerifyResult aux_verify(NnProblem &problem, double start, double timeout) {
         try {
             if (first->prepare(problem)) {
                 status = first->branch_and_bound(problem, deadline, result.stats, found);
+            }
+            if (status == "sat" && !aux_confirmed(problem, found)) {
+                status = "unknown";
             }
         } catch (const std::exception &error) {
             // the deadline, a bound beyond the float range or out of memory: the attack goes on
@@ -230,6 +261,10 @@ NnVerifyResult aux_verify(NnProblem &problem, double start, double timeout) {
                 status = bounding->branch_and_bound(problem, deadline, result.stats, found);
             } else {
                 status = aux_chunks(problem, chunks, deadline, result.stats, found);
+            }
+            // no counterexample without the check
+            if (status == "sat" && !aux_confirmed(problem, found)) {
+                status = "unknown";
             }
         } catch (const std::exception &error) {
             // the deadline, a bound beyond the float range or out of memory: the verdict stays open

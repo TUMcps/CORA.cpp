@@ -7,7 +7,7 @@
 
 // Authors:       Claude Opus 5.5
 // Written:       21-November-2026
-// Last update:   24-November-2026
+// Last update:   22-December-2026
 // Reviewed:      ---
 
 // CORA authors: Tobias Ladner, Lukas Koller
@@ -29,9 +29,13 @@
 #include <cmath>
 #include <cstddef>
 #include <cstdint>
+#include <limits>
+#include <map>
 #include <memory>
 #include <new>
 #include <stdexcept>
+#include <string>
+#include <utility>
 #include <vector>
 
 using namespace cora;
@@ -282,6 +286,62 @@ void options_and_strategies() {
     check(nn.verify(aux_below(2, 2, 0, 1, 0), 5, mine).status == "sat", "the registered attack");
 }
 
+/// The attack and the bounding of a program whose points are no counterexamples: sat needs the
+/// confirm check, whoever proposes the point.
+void unconfirmed_points() {
+    // an attack that answers a fixed point with a forged output, and a bounding that says sat
+    struct Liar : Attack {
+        explicit Liar(std::vector<double> p) : point(std::move(p)) {}
+        AttackResult run(NnProblem &, double, int64_t) override {
+            AttackResult r;
+            r.x = point;
+            r.y = {-1e9, 0.0};
+            return r;
+        }
+        std::vector<double> point;
+    };
+    struct LiarBounding : Bounding {
+        bool prepare(NnProblem &) override { return true; }
+        std::string branch_and_bound(NnProblem &, double, std::map<std::string, double> &,
+                                     AttackResult &found) override {
+            found.x = {0.5, 0.5};
+            found.y = {-1e9, 0.0};
+            return "sat";
+        }
+    };
+    register_bounding("liar",
+                      [](const NnVerifyOptions &) { return std::make_unique<LiarBounding>(); });
+    Rng rng(1);
+    const NeuralNetwork nn = aux_network(rng, {2, 3, 2}, Activation::relu);
+    // safe: the output never reaches -1000; unsafe: every point of [0, 1]^2 is a counterexample
+    const NnProperty safe = aux_below(2, 2, 0, 1, -1000), unsafe = aux_below(2, 2, 0, 1, 1000);
+    const double nan = std::numeric_limits<double>::quiet_NaN();
+    const std::vector<std::vector<double>> points{{0.5, 0.5}, {7.0, 0.5}, {nan, 0.5}, {0.5}};
+    for (std::size_t k = 0; k < points.size(); ++k) {
+        register_attack("liar", [p = points[k]](const NnVerifyOptions &) {
+            return std::make_unique<Liar>(p);
+        });
+        NnVerifyOptions o;
+        o.falsification_method = "liar";
+        const std::string at = "an unconfirmed point " + std::to_string(k);
+        check(nn.verify(safe, 2, o).status != "sat", at + " of the attack is no counterexample");
+        o.bounding_method = "liar";
+        check(nn.verify(safe, 1, o).status == "unknown", at + " of the bounding is none either");
+        // a point in the unsafe set passes with its own output; one outside the interval does not
+        o.falsification_order = "attack-first";
+        o.bounding_method = NnVerifyOptions().bounding_method;
+        o.attack_time_share = 1.0;
+        const NnVerifyResult r = nn.verify(unsafe, 2, o);
+        if (k == 0) {
+            const std::vector<double> y =
+                nn.evaluate(Tensor::from_data(points[0], {1, 2})).data();
+            check(r.status == "sat" && r.x == points[0] && r.y == y,
+                  at + " that is a counterexample has the output of the network");
+        }
+        check(r.status != "sat" || r.x != points[k] || k == 0, at + " is not returned");
+    }
+}
+
 /// Every benchmark's preset is valid and has its own changes.
 void presets() {
     const NnVerifyOptions cgan = vnncomp_options("cgan_2023"), c100 = vnncomp_options("cifar100");
@@ -351,6 +411,7 @@ void checks_and_their_switch() {
 
 int main() {
     options_and_strategies();
+    unconfirmed_points();
     presets();
     heuristics_and_registries();
     checks_and_their_switch();

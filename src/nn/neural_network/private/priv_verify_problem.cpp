@@ -20,7 +20,7 @@
 
 // Authors:       Claude Opus 5.5
 // Written:       21-November-2026
-// Last update:   03-December-2026
+// Last update:   22-December-2026
 // Reviewed:      ---
 
 // CORA authors: Lukas Koller
@@ -391,12 +391,15 @@ std::optional<std::vector<double>> NnProblem::confirm(const Tensor &x) {
     for (double &v : point) {
         v = double(float(v));
     }
-    // 4. the check of the caller, if there is one
-    if (confirm_) {
-        return confirm_(point);
+    // 4. the check of the caller, if there is one, else the default check
+    std::optional<std::vector<double>> y =
+        confirm_ ? confirm_(point) : aux_default_confirm(*net_, property_, point);
+    // 5. a point that passes is remembered: verify answers "sat" for no other
+    if (y) {
+        confirmed = std::move(point);
     }
-    // 5. the default check
-    return aux_default_confirm(*net_, property_, point);
+    // 6. the output of a point that passes
+    return y;
 }
 
 int64_t NnProblem::attack_batch() const {
