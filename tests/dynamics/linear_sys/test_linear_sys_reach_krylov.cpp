@@ -39,6 +39,7 @@
 #include <limits>
 #include <optional>
 #include <string>
+#include <tuple>
 #include <vector>
 
 using namespace cora;
@@ -323,6 +324,36 @@ void decayed_states_have_sets(const std::string &b) {
           b + ": the output of a fast and a slow state");
 }
 
+/// Over a long horizon the sets of non-normal, undamped and drifting systems stay as wide as the
+/// exact ones, whose radii are |e^{tA}| r: the errors of the iterates, which grow in the scales of
+/// the Hessenberg matrix, had widths of 0.05 to 1e24 where a window was too long.
+void long_horizons_stay_tight(const std::string &b) {
+    for (const auto &[what, A, t_final, dt] :
+         {std::tuple{"non-normal, 4", Tensor({{-1.0, 4.0}, {0.0, -1.0}}), 20.0, 0.05},
+          std::tuple{"non-normal, 8", Tensor({{-1.0, 8.0}, {0.0, -1.0}}), 20.0, 0.05},
+          std::tuple{"a rotation", Tensor({{0.0, 1.0}, {-1.0, 0.0}}), 100.0, 0.1},
+          std::tuple{"a double integrator", Tensor({{0.0, 1.0}, {0.0, 0.0}}), 100.0, 0.1}}) {
+        const ReachSet<> R = LinearSys(A).reach(
+            {.initial_set = Zonotope(Tensor({1.0, 1.0}), Tensor::eye(2) * 0.1), .t_final = t_final},
+            alg::Krylov{.time_step = dt});
+        const Interval last = R.time_point.back().interval();
+        // e^{tA} in closed form: a decaying shear, a rotation, a shear
+        const std::vector<double> entries = A.data();
+        const double t = t_final, a = -entries[0], c = entries[1];
+        const bool turns = entries[2] != 0.0;
+        const double same = turns ? std::cos(t) : std::exp(-a * t);
+        const double other = turns ? std::sin(t) : c * t * std::exp(-a * t);
+        const std::vector<double> got = (last.sup() - last.inf()).data();
+        const std::vector<double> exact{0.2 * (std::abs(same) + std::abs(other)),
+                                        0.2 * (std::abs(same) + (turns ? std::abs(other) : 0.0))};
+        for (std::size_t i = 0; i < 2; ++i) {
+            check(got[i] >= exact[i] * (1 - 1e-9) && got[i] <= exact[i] + 1e-5,
+                  b + ": " + what + ": the width " + std::to_string(got[i]) + ", exact " +
+                      std::to_string(exact[i]));
+        }
+    }
+}
+
 /// An output that overflows is refused by every way to the sets, and so is an initial set that is
 /// not finite; the message says what helps.
 void sets_that_are_not_finite_are_refused(const std::string &b) {
@@ -357,10 +388,12 @@ void sets_that_are_not_finite_are_refused(const std::string &b) {
 
 int main() {
     decayed_states_have_sets("default");
+    long_horizons_stay_tight("default");
     sets_that_are_not_finite_are_refused("default");
     {
         const BackendScope lean("lean");
         decayed_states_have_sets("lean");
+        long_horizons_stay_tight("lean");
         sets_that_are_not_finite_are_refused("lean");
     }
     flow_in_one_dimension();

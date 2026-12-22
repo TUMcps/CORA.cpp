@@ -488,14 +488,15 @@ void priv_lyapunov_propose(const SparseMatrix &A, double horizon,
     if (accept(LyapunovMethod::sign_single, 0.0)) {
         return;
     }
-    // 2. the largest real part of the eigenvalues: another method can have a weight below 0
+    // 2. the largest real part of the eigenvalues
     const double abscissa = aux_abscissa(A);
+    // 3. below 0 another method can have a weight
     if (abscissa < 0.0 && aux_accept_double(accept, 0.0)) {
         return;
     }
-    // 3. a growth above all real parts, by the inverse of the horizon: a factor e over it
+    // 4. a growth above all real parts, by the inverse of the horizon: a factor e over it
     const double growth = std::max(0.0, abscissa) + 1.0 / horizon;
-    // 4. the weights of A - growth I
+    // 5. the weights of A - growth I
     if (std::isfinite(growth) && !accept(LyapunovMethod::sign_single, growth)) {
         (void)aux_accept_double(accept, growth);
     }

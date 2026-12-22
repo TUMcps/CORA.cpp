@@ -2,7 +2,8 @@
 //
 // The bound of the error of a Krylov subspace grows with e^{t mu}, mu = max(0, mu_A, mu_T) the
 // Gershgorin bounds of the quadratic forms of A and of the Hessenberg matrix T, so the trajectory
-// is cut into windows as long as the bound at their end stays within the tolerance (tuning). In
+// is cut into windows as long as the bound at their end stays within the tolerance (tuning), and
+// the error of the iterates that the steps of the window form, too. In
 // each window the next start is nu V D e_1 from the ball (D, r) of e^{H L}, plus the start's
 // error |nu| r sum ||v_l|| and the width; the error is carried by e^{L mu_A+} (the Gershgorin
 // carry); where mu_A times the horizon exceeds 1 (RND02: 551, A stable) also in a certified
@@ -61,6 +62,7 @@
 #include "cora/global/tensor/tolerance.h"
 #include "dynamics/linear_sys/private/priv_krylov.h"
 #include "dynamics/linear_sys/private/priv_krylov_rounding.h"
+#include "dynamics/linear_sys/private/priv_verify_correction.h"
 #include "dynamics/linear_sys/private/priv_verify_exp_ball.h"
 
 #include <algorithm>
@@ -150,19 +152,64 @@ Choice aux_order(ArnoldiFloat &state, const HostMatVec &A, double dt, int64_t re
     return chosen;
 }
 
+/// Tuning: a window whose iterates can grow by less than e^x keeps its steps.
+constexpr double kIterateGrowth = 10.0;
+
+/// Tuning: the error of the iterates, in eps of the start, that no window is cut below.
+constexpr double kIterateError = 1e4;
+
+/// Tuning: the steps after which the error of the iterates y' = D y of the window, which every
+/// step carries by ||S^-1 D S|| + r of the ball (D, r) of e^{H dt}, exceeds the tolerance; all
+/// steps of the window if it does not. The scaled norm can be above 1 also where e^{tA} decays.
+int64_t aux_iterate_steps(const KrylovWindow &window, double dt, double tol) {
+    const int64_t k = window.order, m = window.steps;
+    const std::vector<double> s = priv_verify_balance_scales(window.H_host, k);
+    const double growth = priv_verify_log_norm_up(window.H_host, s, k) * double(m) * dt;
+    if (!(growth > kIterateGrowth)) {
+        return m;
+    }
+    const std::optional<VerifyExpBall> ball = priv_verify_exp_ball(window.H, s, dt);
+    if (!ball) {
+        return m;
+    }
+    const std::vector<double> D = ball->D.data();
+    const double factor = priv_verify_scaled_norm_up(D, s, k) + ball->r;
+    const double limit = std::max(tol, kIterateError * machine_eps() * window.norm);
+    const double back = window.norm * priv_krylov_norm_up(s);
+    // the recursion of the error E of the iterates from e_1, as the steps run it
+    std::vector<double> y(size_t(k), 0.0), next(size_t(k), 0.0);
+    y[0] = 1.0;
+    double E = 0.0;
+    for (int64_t i = 0; i < m; ++i) {
+        double size = 0.0;
+        for (int64_t l = 0; l < k; ++l) {
+            size = std::max(size, std::abs(y[size_t(l)]) / s[size_t(l)]);
+            next[size_t(l)] = lean_sum(k, [&](int64_t j) { return D[size_t(l * k + j)] * y[j]; });
+        }
+        E = factor * E + ball->r * size;
+        if (back * E > limit) {
+            return std::max<int64_t>(i, 1);
+        }
+        std::swap(y, next);
+    }
+    return m;
+}
+
 /// The window: V (n, k) and H (k, k) of the first k vectors and columns.
 KrylovWindow aux_window(const ArnoldiFloat &state, const Tensor &like, int64_t n,
-                        const Choice &chosen) {
+                        const Choice &chosen, double dt, double tol) {
     const int64_t k = chosen.k;
     const auto [V, H] = priv_krylov_basis(state, n, k);
-    return {Tensor::like(like, V, {n, k}),
-            Tensor::like(like, H, {k, k}),
-            state.nu,
-            k,
-            chosen.m,
-            0.0,
-            V,
-            H};
+    KrylovWindow window{Tensor::like(like, V, {n, k}),
+                        Tensor::like(like, H, {k, k}),
+                        state.nu,
+                        k,
+                        chosen.m,
+                        0.0,
+                        V,
+                        H};
+    window.steps = aux_iterate_steps(window, dt, tol);
+    return window;
 }
 
 /// The length of the window and the errors it adds.
@@ -172,9 +219,9 @@ struct Carry {
 
 /// The length m dt and its range checks (they clear `sound` if one fails), the local error and the
 /// Gershgorin carry e^{L mu_A+} C + loc.
-Carry aux_carry(const ArnoldiFloat &state, const HostMatVec &A, double dt, const Choice &chosen,
-                double error, bool &sound) {
-    const int64_t k = chosen.k, m = chosen.m;
+Carry aux_carry(const ArnoldiFloat &state, const HostMatVec &A, double dt,
+                const KrylovWindow &window, double error, bool &sound) {
+    const int64_t k = window.order, m = window.steps;
     double length = 0.0, length_down = 0.0;
     for (int64_t i = 0; i < m; ++i) {
         length = dt + length;
@@ -287,10 +334,10 @@ KrylovWindow KrylovWindows::next() {
     // 2. the order and the steps of the window, the order growing until it ends the horizon
     const Choice chosen =
         aux_order(state, A_, dt_, steps_ - done_, tol_, first_order_, step_, max_order_);
-    // 3. the window: the subspace of the first k vectors and columns
-    KrylovWindow window = aux_window(state, like_, A_.n, chosen);
+    // 3. the window of the first k vectors and columns, cut where its iterates lose the tolerance
+    KrylovWindow window = aux_window(state, like_, A_.n, chosen, dt_, tol_);
     // 4. the length m dt with its range checks, the local error and the Gershgorin carry
-    const Carry carry = aux_carry(state, A_, dt_, chosen, error_, sound_);
+    const Carry carry = aux_carry(state, A_, dt_, window, error_, sound_);
     // 5. the next start from the ball of e^{H L}, and the start's error
     NextStart start = aux_next_start(window, state, carry.length, sound_);
     // 6. the error of the window: the Gershgorin carry, or the smaller one of the weight
@@ -298,7 +345,7 @@ KrylovWindow KrylovWindows::next() {
     // 7. the Gershgorin error at the next start: of the trajectory, not of the min
     error_ = carry.gershgorin + start.added;
     // 8. the window is done, and the trajectory goes on from the next start
-    done_ += chosen.m;
+    done_ += window.steps;
     start_ = std::move(start.next);
     // 9. the window
     return window;

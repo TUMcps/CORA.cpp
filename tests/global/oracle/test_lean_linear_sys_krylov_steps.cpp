@@ -64,6 +64,7 @@ struct Problem {
     int steps = 8;
     double tol = 1e-10;
     int order = 20;
+    std::size_t windows = 1; ///< the least number of windows of the center
 };
 
 /// reach with alg::Krylov against the oracle's linearSys.reachKrylovSound on the same plans.
@@ -77,6 +78,8 @@ void aux_compare(const std::string &what, const Problem &P) {
     const auto R =
         sys.reach({.initial_set = P.R0, .input_set = P.U, .t_final = P.steps * P.dt}, alg);
     priv_trace_krylov(nullptr);
+    test::check(!trace.plans.empty() && trace.plans[0].size() >= P.windows,
+                what + ": the windows of the center");
     // 2. the oracle's run: B and the input set only with an input set
     std::optional<lean::VerifyWeight> cert;
     const int64_t n = P.A.shape()[0];
@@ -209,6 +212,26 @@ void aux_growing_systems() {
                  aux_box({1.0, 1.0}, 0.125), std::nullopt, 0.125, 16});
 }
 
+/// Long horizons from (0, 1), whose one window is cut before the error of its iterates grows: the
+/// plans that alg::Krylov chose are sent. From (0, 1) the bound of a window is not made of rounding
+/// errors, which another backend amplifies to other values.
+void aux_cut_windows() {
+    Problem P{Tensor({{-1.0, 8.0}, {0.0, -1.0}}),
+              Tensor::zeros({2, 1}),
+              std::nullopt,
+              aux_box({0.0, 1.0}, 0.125),
+              std::nullopt,
+              0.25,
+              60};
+    P.windows = 2;
+    aux_compare("cut, non-normal", P);
+    P.A = Tensor({{0.0, 1.0}, {0.0, 0.0}});
+    P.B = Tensor({{0.0}, {1.0}});
+    P.U = Zonotope(Tensor({0.0}), Tensor({{0.25}}));
+    P.dt = 1.0;
+    aux_compare("cut, integrator with an input", P);
+}
+
 /// Random stable systems of first to last states with inputs and outputs (the oracle's time
 /// grows fast with the order: about 21, 55 and 125 s for the orders 4, 5 and 6).
 void aux_random(oracle::Random &rnd, int64_t first, int64_t last) {
@@ -235,6 +258,7 @@ int main() {
         aux_fixtures();
         aux_tiny_states();
         aux_growing_systems();
+        aux_cut_windows();
         aux_random(rnd, 3, 4);
         // the long tier: a larger random system, and once the 60-state chain (6 oracle minutes)
         if (test::long_tier()) {
