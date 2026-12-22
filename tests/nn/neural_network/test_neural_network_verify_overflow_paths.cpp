@@ -9,11 +9,6 @@
 // Last update:   ---
 // Reviewed:      ---
 
-// PROPERTY: nn/@neuralNetwork/verify.m
-// PROPERTY: coracpp/neuralNetwork/verify_relu_bab
-// PROPERTY: coracpp/neuralNetwork/split_memory
-// PROPERTY: coracpp/neuralNetwork/crown_windows
-
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/global/tensor/tensor.h"
