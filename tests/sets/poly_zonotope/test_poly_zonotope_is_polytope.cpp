@@ -20,6 +20,7 @@
 #include "cora/sets/poly_zonotope/poly_zonotope.h"
 #include "testing.h"
 
+#include <cmath>
 #include <cstdint>
 #include <string>
 #include <vector>
