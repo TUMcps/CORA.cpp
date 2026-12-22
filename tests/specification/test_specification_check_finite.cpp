@@ -17,17 +17,22 @@
 #include "cora/global/error.h"
 #include "cora/global/expr.h"
 #include "cora/global/tensor/tensor.h"
+#include "cora/sets/capsule/capsule.h"
+#include "cora/sets/con_poly_zono/con_poly_zono.h"
 #include "cora/sets/con_zonotope/con_zonotope.h"
+#include "cora/sets/cont_set/cont_set.h"
 #include "cora/sets/ellipsoid/ellipsoid.h"
 #include "cora/sets/fullspace/fullspace.h"
 #include "cora/sets/interval/interval.h"
 #include "cora/sets/level_set/level_set.h"
 #include "cora/sets/poly_zonotope/poly_zonotope.h"
+#include "cora/sets/polygon/polygon.h"
 #include "cora/sets/polytope/polytope.h"
 #include "cora/sets/set.h"
 #include "cora/sets/zono_bundle/zono_bundle.h"
 #include "cora/sets/zonotope/zonotope.h"
 #include "cora/specification/specification.h"
+#include "sets/cont_set/private/priv_check_finite.h"
 #include "testing.h"
 
 #include <cstdint>
@@ -187,10 +192,42 @@ void unbounded_sets(const std::string &b) {
     check(!Specification::safe_set(below(1)).check(large), b + ": large finite entries");
 }
 
+/// Whether the check refuses the set that make() returns; a constructor may refuse it before.
+template <class Make>
+bool refused(const Make &make) {
+    try {
+        priv_check_finite(make());
+    } catch (const Error &) {
+        return true;
+    }
+    return false;
+}
+
+/// The classes a specification rarely sees: a finite set passes, one with NaN is refused.
+void other_classes(const std::string &b) {
+    const auto ball = [](double x) { return Capsule(Tensor({x, 0.0}), Tensor({1.0, 0.0}), 1.0); };
+    const auto oval = [](double x) {
+        return Ellipsoid(Tensor({x, 0.0}), Tensor({{1.0, 0.0}, {0.0, 1.0}}));
+    };
+    const auto poly = [](double x) { return ConPolyZono(zono(x, 0, 1)); };
+    const auto shape = [](double x) {
+        return Polygon(std::vector<Polytope>{Polytope(Tensor({{x, 0.0}, {1.0, 0.0}, {0.0, 1.0}}))});
+    };
+    check(!refused([&] { return ball(0); }) && refused([&] { return ball(kNaN); }),
+          b + ": capsule");
+    check(!refused([&] { return oval(0); }) && refused([&] { return oval(kNaN); }),
+          b + ": ellipsoid");
+    check(!refused([&] { return poly(0); }) && refused([&] { return poly(kNaN); }),
+          b + ": con_poly_zono");
+    check(!refused([&] { return shape(0); }) && refused([&] { return shape(kNaN); }),
+          b + ": polygon");
+}
+
 /// All tests on the active backend.
 void all(const std::string &b) {
     table(b);
     classes(b);
+    other_classes(b);
     windows_of_a_reach_set(b);
     points(b);
     unbounded_sets(b);
