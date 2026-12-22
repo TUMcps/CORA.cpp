@@ -21,7 +21,7 @@
 
 // Authors:       Claude Opus 5.5
 // Written:       21-November-2026
-// Last update:   21-December-2026
+// Last update:   22-December-2026
 // Reviewed:      ---
 
 // CORA authors: Lukas Koller
@@ -531,7 +531,7 @@ std::string ConZonotopeBounding::branch_and_bound(NnProblem &problem, double dea
     Tensor rs = (problem.outer_hi - problem.outer_lo) * 0.5;
     Tensor cases = problem.box_case;
     Tensor splits = xs.zeros_like({xs.shape()[0], 0});
-    int64_t iteration = 0, verified = 0, unresolved = 0, queue_peak = xs.shape()[0];
+    int64_t iteration = 0, verified = 0, unresolved = 0, nonfinite = 0, queue_peak = xs.shape()[0];
     stats["batch_size"] = double(batch_);
     double last = 0;
     while (xs.shape()[0] > 0) {
@@ -580,6 +580,7 @@ std::string ConZonotopeBounding::branch_and_bound(NnProblem &problem, double dea
         stats["check_verified"] += double(step.check_verified);
         stats["empty_children"] += double(step.empty_children);
         stats["point_children"] += double(step.point_children);
+        nonfinite += step.nonfinite_children;
         ++iteration;
         last = now_seconds() - started;
         if (step.found) {
@@ -604,12 +605,13 @@ std::string ConZonotopeBounding::branch_and_bound(NnProblem &problem, double dea
     }
     stats["queue_peak"] = double(queue_peak);
     stats["iterations"] = double(iteration);
-    // the verdict: no set left (nor one beyond the float range) is unsat
+    // the verdict: no set left (nor one beyond the float range, dropped unresolved) is unsat
     stats["verified_sets"] = double(verified);
     if (unresolved > 0) {
         stats["out_of_range_sets"] = double(unresolved);
     }
-    return xs.shape()[0] == 0 && unresolved == 0 ? "unsat" : "unknown";
+    stats["nonfinite_children"] = double(nonfinite);
+    return xs.shape()[0] == 0 && unresolved == 0 && nonfinite == 0 ? "unsat" : "unknown";
 }
 
 
@@ -710,13 +712,14 @@ ConZonotopeBounding::Step ConZonotopeBounding::aux_iteration(const Tensor &xi_, 
         split = aux_split_constraints(xi, ri, ci, si, art);
         relu_rows = aux_relu_constraints(si, art);
     }
-    auto [children, n_empty] =
+    auto [children, n_empty, n_nonfinite] =
         aux_refine(ci, si, art, excluded, split, relu_rows.first, relu_rows.second);
     if (timed_out_) {
         return step;
     }
     step.empty_children = n_empty;
     step.verified += n_empty;
+    step.nonfinite_children = n_nonfinite;
     // the point sets are checked and stay in the queue (a point not confirmed is not verified)
     const std::vector<int64_t> point = priv_where(children.r.equal(children.r.zeros_like()).all(1));
     if (!point.empty()) {
@@ -1004,11 +1007,10 @@ std::pair<Tensor, Tensor> ConZonotopeBounding::aux_relu_constraints(const Tensor
 
 // The refinement ----------------------------------------------------------------------------------
 
-std::pair<Children, int64_t> ConZonotopeBounding::aux_refine(const Tensor &ci, const Tensor &si,
-                                                             const Artifacts &art,
-                                                             const Tensor &excluded,
-                                                             const SplitRows &split,
-                                                             const Tensor &At, const Tensor &bt) {
+std::tuple<Children, int64_t, int64_t>
+ConZonotopeBounding::aux_refine(const Tensor &ci, const Tensor &si, const Artifacts &art,
+                                const Tensor &excluded, const SplitRows &split, const Tensor &At,
+                                const Tensor &bt) {
     const ZonoNet &net = *net_;
     const int64_t B = ci.shape()[0], ps = split.rows.shape()[1], q = net.q, q0 = net.q0;
     const int64_t pieces = split.offsets.shape()[2] + 1;
@@ -1086,7 +1088,8 @@ std::pair<Children, int64_t> ConZonotopeBounding::aux_refine(const Tensor &ci, c
     for (int64_t i = 0; i < n_ch; ++i) {
         act[std::size_t(i)] = i;
     }
-    std::vector<double> empty(static_cast<std::size_t>(n_ch), 0.0);
+    // per child: 1 empty, 2 its bounds are not a number (aux_bound_children)
+    std::vector<double> state(static_cast<std::size_t>(n_ch), 0.0);
     Tensor cx_all = cx, Gx_all = Gx;
     Tensor splits_a = splits, drx_a = drx;
     const bool has_rows = C.shape()[1] > 0;
@@ -1099,7 +1102,7 @@ std::pair<Children, int64_t> ConZonotopeBounding::aux_refine(const Tensor &ci, c
             const StepTimer timer(stats_, "fourier_motzkin_seconds");
             bounds = aux_bound_children(cy, Gy, dry, C, d, member, int64_t(act.size()));
         }
-        const auto &[bl, bu, child_empty] = bounds;
+        const auto &[bl, bu, child_state] = bounds;
         if (timed_out_) {
             return {};
         }
@@ -1118,17 +1121,18 @@ std::pair<Children, int64_t> ConZonotopeBounding::aux_refine(const Tensor &ci, c
                 C = Tensor::concat({C.slice(2, 0, q0), C.slice(2, q0, q).zeros_like()}, 2);
             }
         }
-        // the empty children are verified, whatever a later pass would give
-        const std::vector<double> gone = child_empty.data();
+        // an empty child is verified, one that is not a number stays open, whatever comes later
+        const std::vector<double> gone = child_state.data();
         for (std::size_t i = 0; i < act.size(); ++i) {
             if (gone[i] > 0) {
-                empty[std::size_t(act[i])] = 1.0;
+                state[std::size_t(act[i])] = gone[i];
             }
         }
         if (it + 1 >= o_.refinement_max_iter) {
             break;
         }
-        // done: an empty child, or one whose interval moved by at most refinement_min_move (0: not)
+        // done: an empty child, one that is not a number, or one whose interval moved by at most
+        // refinement_min_move (0: not)
         const double tol = o_.refinement_min_move;
         const std::vector<double> same =
             tol > 0
@@ -1199,21 +1203,29 @@ std::pair<Children, int64_t> ConZonotopeBounding::aux_refine(const Tensor &ci, c
         Gx_all = priv_put_rows(Gx_all, act, Gx);
     }
     (*stats_)["refined_children"] += double(n_ch);
-    // the intervals of the refined input sets; an empty or crossed one is verified
+    // the intervals of the refined input sets; an empty or crossed one is verified, one that is not
+    // finite is neither verified nor refined further: its parent's interval would give it again
     Tensor rad = Gx_all.abs().sum(1);
     if (drx.defined()) {
         rad = rad + drx;
     }
     const Tensor lo = cx_all - rad, hi = cx_all + rad;
-    const Tensor empty_t = Tensor::like(lo, empty, {n_ch})
-                               .maximum(lo.greater(hi).any(1))
-                               .maximum(lo.isnan().any(1))
-                               .maximum(hi.isnan().any(1));
-    const std::vector<int64_t> live = priv_where(1.0 - empty_t);
-    const int64_t n_empty = n_ch - int64_t(live.size());
+    const std::vector<double> crossed = lo.greater(hi).any(1).data(),
+                              finite = lo.isfinite().multiply(hi.isfinite()).all(1).data();
+    std::vector<int64_t> live;
+    int64_t n_empty = 0, n_nonfinite = 0;
+    for (std::size_t i = 0; i < state.size(); ++i) {
+        if (state[i] == 1 || crossed[i] > 0) {
+            ++n_empty;
+        } else if (state[i] > 0 || finite[i] == 0) {
+            ++n_nonfinite;
+        } else {
+            live.push_back(int64_t(i));
+        }
+    }
     Children out{((hi + lo) * 0.5).take(live, 0), ((hi - lo) * 0.5).take(live, 0),
                  cases.take(live, 0), splits.take(live, 0)};
-    return {out, n_empty};
+    return {out, n_empty, n_nonfinite};
 }
 
 std::tuple<Tensor, Tensor, Tensor>
@@ -1247,14 +1259,25 @@ ConZonotopeBounding::aux_bound_children(const Tensor &cy, const Tensor &Gy, cons
         const Tensor Am = Tensor::concat({Cu, C.take(mc, 0)}, 1);
         const Tensor bm = Tensor::concat({du, d.take(mc, 0)}, 1);
         const int64_t m = int64_t(mc.size());
+        // a row beyond the float range (the propagation overflowed) bounds nothing: the member's
+        // bounds are not a number, and so is the hull: the child does not count as empty
+        const Tensor usable = Am.abs_sum()
+                                  .squeeze(-1)
+                                  .isfinite()
+                                  .multiply(bm.greater(bm.full_like({1}, -kInf)))
+                                  .all(1, true);
         auto [bl, bu] =
             priv_fourier_motzkin(Am, bm, Am.full_like({m, q}, -1.0), Am.full_like({m, q}, 1.0),
                                  o_.polytope_bound_approx_max_iter, order, 0.0);
         const Tensor crossed = bl.greater(bu).any(1, true);
-        lows.push_back(Tensor::where(crossed, bl.full_like(bl.shape(), kInf), bl));
-        ups.push_back(Tensor::where(crossed, bu.full_like(bu.shape(), -kInf), bu));
+        const Tensor nan = bl.full_like(bl.shape(), kNaN);
+        lows.push_back(
+            Tensor::where(usable, Tensor::where(crossed, bl.full_like(bl.shape(), kInf), bl), nan));
+        ups.push_back(Tensor::where(
+            usable, Tensor::where(crossed, bu.full_like(bu.shape(), -kInf), bu), nan));
     }
-    // the hull of each child's members, an absent member as the empty interval
+    // the hull of each child's members, an absent member as the empty interval (a member that is
+    // not a number makes its child so: min and max keep NaN on every backend)
     const Tensor &like = cy;
     lows.push_back(like.full_like({1, q}, kInf));
     ups.push_back(like.full_like({1, q}, -kInf));
@@ -1266,8 +1289,10 @@ ConZonotopeBounding::aux_bound_children(const Tensor &cy, const Tensor &Gy, cons
     const Tensor bu = Tensor::concat(ups, 0).take(slot, 0).reshape({children, P_, q}).max(1);
     const Tensor empty = bl.greater(bu).any(1);
     const Tensor hit = empty.expand_dims(-1);
-    return {Tensor::where(hit, bl.zeros_like(), bl), Tensor::where(hit, bu.zeros_like(), bu),
-            empty};
+    const Tensor low = Tensor::where(hit, bl.zeros_like(), bl);
+    const Tensor up = Tensor::where(hit, bu.zeros_like(), bu);
+    // the state of each child: 1 empty, 2 not a number
+    return {low, up, empty + (low + up).isnan().any(1) * 2.0};
 }
 
 

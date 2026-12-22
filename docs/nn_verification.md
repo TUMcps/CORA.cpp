@@ -567,7 +567,8 @@ slope steps for 0.15 of the time close none of the other three (root margins -2.
   start), `queue_peak`, and `verified_sets` as the sum of `check_verified` (intervals the check
   decides) and `empty_children` (children of the refinement that are empty); `point_children`
   counts the children that are points, checked and kept in the queue (a point the check does not
-  confirm is not verified).
+  confirm is not verified). A child whose bounds left the float range (`nonfinite_children`) is
+  neither empty nor refined again: it stays unresolved, so the verdict is at most `unknown`.
 - **Deadline inside the steps:** every pass (the zonotope forward, the sensitivity, the reverse and
   backward passes, the interval gradient, the attack's gradient) checks the deadline once per layer
   (`check_deadline`), and candidate points are evaluated in chunks. A pass that reaches it raises
