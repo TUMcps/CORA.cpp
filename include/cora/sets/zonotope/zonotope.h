@@ -254,8 +254,7 @@ class Zonotope : public ContSet {
     Mask contains(const Tensor &p, const std::string &method = "exact",
                   Tol tol = std::nullopt) const;
 
-    /// Whether the zonotope contains the zonotope S, by the method. "approx": true only with a
-    /// proof if linprog_checked (none for a set that touches the boundary), else up to tol.
+    /// Whether the zonotope contains the zonotope S, by the method, up to tol.
     bool contains(const Zonotope &S, const std::string &method = "exact",
                   Tol tol = std::nullopt) const;
 

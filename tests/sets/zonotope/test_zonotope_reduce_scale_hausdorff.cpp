@@ -82,9 +82,8 @@ int main() {
             const auto [wide, wide_distance] = reduced("on");
             const auto [best, best_distance] = reduced("off");
             const double reach = best.generators().abs().sum().item();
-            const LinProgCheckScope checked("on");
             check(wide.contains(Y, "approx") && close(wide.generators(), best.generators()),
-                  b + ": checked, proved to contain the zonotope");
+                  b + ": checked, contains the zonotope");
             check(best_distance < wide_distance && wide_distance <= best_distance + 0x1p-38 * reach,
                   b + ": unchecked, the distance of the program");
         }
