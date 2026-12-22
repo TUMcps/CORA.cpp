@@ -7,10 +7,11 @@
 // value of a y - b over its rows, negative inside) or a safe set (the least b - a y over its
 // rows, negative outside) is one linear program per grid point (and row): the least value is
 // the optimum. N starts at 5 and doubles until the optimum has converged, a violation is found,
-// or max_time seconds have passed; with n_const_inp the grid is solved once. Rows are
-// normalized, so a robustness is a distance. The sets may be an Interval, Zonotope, Polytope,
-// ConZonotope or ZonoBundle (a specification's set also any other bounded set, by its vertices).
-// Raises Error::wrong_value, Error::not_supported or Error::dimension_mismatch for wrong input.
+// or max_time seconds have passed; with n_const_inp the grid is solved once. The programs only
+// suggest a run: a violation is one that its own simulation confirms, with the initial state and
+// the inputs in their sets up to the tolerance of the solver. Rows are normalized, so a
+// robustness is a distance. The sets may be an Interval, Zonotope, Polytope, ConZonotope or
+// ZonoBundle (a specification's set also any other bounded set, by its vertices).
 //
 // Syntax:
 //           FalsifyResult r = falsify(sys, problem, specs);
@@ -32,8 +33,8 @@
 //             n_const_inp - solve once with this many input intervals; optional, default: refine
 //
 // Outputs:
-//           r - whether a violation was found, the least robustness at the grid points, the
-//             intervals of the last grid, and the initial state and input that attain it
+//           r - whether a violation was found, the run (initial state and input) of the least
+//             robustness, its robustness at the grid points, and the intervals of the last grid
 //
 // See also: linear_sys.h, specification.h
 //
@@ -41,7 +42,7 @@
 
 // Authors:       Claude Sonnet 5.5
 // Written:       17-December-2026
-// Last update:   ---
+// Last update:   22-December-2026
 // Reviewed:      ---
 
 // CORA authors: Niklas Kochdumper
@@ -54,6 +55,8 @@
 #include "cora/global/error.h"
 #include "cora/global/settings.h"
 #include "cora/global/tensor/tensor.h"
+#include "cora/global/tensor/tolerance.h"
+#include "cora/sets/mask.h"
 #include "cora/specification/specification.h"
 #include "dynamics/linear_sys/falsify/private/priv_falsify.h"
 
@@ -138,16 +141,56 @@ std::vector<double> aux_extra_times(const LinearSys &sys, const FalsifyProblem &
     return extra;
 }
 
-/// One solve on the grid of N input intervals.
-FalsifySolution aux_solve_grid(const LinearSys &sys, const FalsifyProblem &p,
-                               const std::vector<FalsifySpec> &specs, int64_t N) {
-    const FalsifyGrid grid = priv_falsify_grid(sys, p, N, aux_extra_times(sys, p, specs, N));
-    return priv_falsify_solve(sys, p, grid, specs, N);
+/// The run that the programs of one grid suggest, and what its simulation shows.
+struct Candidate {
+    /// Whether a program has a solution.
+    bool found = false;
+    /// Whether the run is admissible and violates a specification.
+    bool violates = false;
+    /// The least robustness of the simulated run at the grid points.
+    double robustness = std::numeric_limits<double>::infinity();
+    /// The initial state and the input.
+    FalsifyRun run;
+};
+
+/// Whether the initial state and the deviations of the input in z lie in their sets, up to the
+/// tolerance to which the solver meets a constraint.
+CORA_FROM_NUMBERS bool aux_admissible(const LinearSys &sys, const FalsifyProblem &p,
+                                      const std::vector<double> &z, int64_t N) {
+    const int64_t n = sys.dim(), m = sys.B() ? sys.B()->shape()[1] : 0;
+    const auto part = [&](int64_t first, int64_t rows, int64_t cols) {
+        return Tensor::from_data(
+            std::vector<double>(z.begin() + first, z.begin() + first + rows * cols),
+            Shape{rows, cols});
+    };
+    const double tol = numerics::kSimplexFeasible;
+    if (!(*p.initial_set)->contains(part(0, 1, n), "exact", tol).all()) {
+        return false;
+    }
+    return m == 0 || !p.input_set || (*p.input_set)->contains(part(n, N, m), "exact", tol).all();
 }
 
-/// The solution of the finest grid and the number of its input intervals.
+/// The candidate of the grid of N input intervals: one solve, then the simulation of its run.
+Candidate aux_solve_grid(const LinearSys &sys, const FalsifyProblem &p,
+                         const std::vector<FalsifySpec> &specs, int64_t N) {
+    // 1. the programs suggest the unknowns
+    const FalsifyGrid grid = priv_falsify_grid(sys, p, N, aux_extra_times(sys, p, specs, N));
+    const FalsifySolution s = priv_falsify_solve(sys, p, grid, specs, N);
+    Candidate out;
+    if (!s.found) {
+        return out;
+    }
+    // 2. the run, simulated and evaluated without them
+    out.found = true;
+    out.run = priv_falsify_run(sys, p, s.z, N);
+    out.robustness = priv_falsify_replay(sys, p, out.run, specs, grid);
+    out.violates = out.robustness < 0 && aux_admissible(sys, p, s.z, N);
+    return out;
+}
+
+/// The candidate of the finest grid and the number of its input intervals.
 struct Refined {
-    FalsifySolution solution;
+    Candidate best;
     int64_t intervals = 0;
 };
 
@@ -155,16 +198,16 @@ struct Refined {
 /// optimum has converged, or the time is up.
 Refined aux_refine(const LinearSys &sys, const FalsifyProblem &p,
                    const std::vector<FalsifySpec> &specs, const FalsifyOptions &o) {
-    Refined out{{std::numeric_limits<double>::infinity(), {}, false}, o.n_const_inp.value_or(5)};
+    Refined out{{}, o.n_const_inp.value_or(5)};
     std::vector<double> optima;
     double spent = 0;
     while (true) {
         // 1. the optimum on this grid
         const auto start = std::chrono::steady_clock::now();
-        out.solution = aux_solve_grid(sys, p, specs, out.intervals);
-        optima.push_back(out.solution.robustness);
+        out.best = aux_solve_grid(sys, p, specs, out.intervals);
+        optima.push_back(out.best.robustness);
         // 2. a violation, no program, a single grid, or the optimum converged ends it
-        if (!out.solution.found || out.solution.robustness < 0 || o.n_const_inp ||
+        if (!out.best.found || out.best.violates || o.n_const_inp ||
             priv_check_convergence(optima)) {
             return out;
         }
@@ -205,10 +248,8 @@ FalsifyResult falsify(const LinearSys &sys, const FalsifyProblem &problem,
     const std::vector<FalsifySpec> sets = aux_specs(specs, problem);
     // 2. the grids of input intervals, refined until the optimum has converged
     const Refined found = aux_refine(sys, problem, sets, options);
-    // 3. the result: the least robustness and the run that attains it
-    const FalsifySolution &best = found.solution;
-    return {best.found && best.robustness < 0, best.robustness, found.intervals,
-            best.found ? priv_falsify_run(sys, problem, best.z, found.intervals) : FalsifyRun{}};
+    // 3. the result: the run of the last grid with what its simulation shows
+    return {found.best.violates, found.best.robustness, found.intervals, found.best.run};
 }
 
 } // namespace cora::dynamics

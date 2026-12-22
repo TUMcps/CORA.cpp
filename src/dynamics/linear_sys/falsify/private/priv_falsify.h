@@ -2,11 +2,13 @@
 //
 // The outputs of the system at the points of a time grid are affine in the initial state and the
 // values of the piecewise constant input deviation (priv_falsify_grid); the initial set, the input
-// set and the specifications give linear constraints and costs on them (priv_falsify_solve).
+// set and the specifications give linear constraints and costs on them (priv_falsify_solve). The
+// run of the solver is simulated and evaluated before it counts (priv_falsify_replay).
 //
 // Syntax:
 //           FalsifyGrid grid = priv_falsify_grid(sys, problem, N, extra_times);
 //           FalsifySolution s = priv_falsify_solve(sys, problem, grid, rows, N);
+//           double robustness = priv_falsify_replay(sys, problem, run, specs, grid);
 //
 // See also: falsify.cpp
 //
@@ -14,7 +16,7 @@
 
 // Authors:       Claude Sonnet 5.5
 // Written:       17-December-2026
-// Last update:   ---
+// Last update:   22-December-2026
 // Reviewed:      ---
 
 // CORA authors: Niklas Kochdumper
@@ -88,6 +90,12 @@ inline double priv_time_tol(const LinearSys &sys, const FalsifyProblem &p) {
 /// The outputs of the system at the N + 1 equal grid points and the extra times.
 FalsifyGrid priv_falsify_grid(const LinearSys &sys, const FalsifyProblem &problem, int64_t N,
                               const std::vector<double> &extra_times);
+
+/// The least robustness of the run at the grid times in the windows of the specifications, by a
+/// simulation of the run on its own; infinity if no time is in a window.
+double priv_falsify_replay(const LinearSys &sys, const FalsifyProblem &problem,
+                           const FalsifyRun &run, const std::vector<FalsifySpec> &specs,
+                           const FalsifyGrid &grid);
 
 /// The least robustness over the specifications at the grid times of their windows.
 FalsifySolution priv_falsify_solve(const LinearSys &sys, const FalsifyProblem &problem,
