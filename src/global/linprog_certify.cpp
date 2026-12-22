@@ -1,10 +1,10 @@
 // linprog_certify - what an exact check proves of the answers of linprog
 //
-// The solver branches on rounded values, so nothing it returns is trusted: each answer is checked
-// in exact rational arithmetic and only what the check proves is kept. A lower bound of the cost
-// over the feasible set comes from the multipliers by weak duality with the bounds of the
-// variables, c'x >= -y'bineq - z'beq + sum_j min r_j x_j, r = c + Aineq'y + Aeq'z (y clamped at 0);
-// a column whose r_j has no bound to pay it is first repaired to r_j = 0 over the rationals
+// With the check on (linprog_checked, the default on lean) nothing the solver returns is trusted:
+// each answer is checked in exact arithmetic and only what the check proves is kept. A lower bound
+// of the cost over the feasible set comes from the multipliers by weak duality with the bounds of
+// the variables, c'x >= -y'bineq - z'beq + sum_j min r_j x_j, r = c + Aineq'y + Aeq'z (y clamped at
+// 0); a column whose r_j has no bound to pay it is first repaired to r_j = 0 over the rationals
 // (Gauss-Jordan on the rows the multipliers use, else with one more row, for a degenerate basis
 // that misses a facet). The solver's point is kept if it is exactly feasible, its cost rounded up
 // is the upper bound. Emptiness is the same lower bound for the cost 0 from the multipliers of a
@@ -395,87 +395,195 @@ Q aux_cut53(const Q &q, bool up) {
     return Q(up ? s.ceil() : s.floor(), ExactInt(1)) * Q::pow2(-k);
 }
 
-/// The first of the candidates that is at most q (down) or at least q (up), none if no one is. A
-/// NaN, or the infinity of the other side, is no candidate: from_double reads it as a finite value.
-std::optional<double> aux_first(const Q &q, bool down, const std::vector<double> &candidates) {
+/// v if it is at most q (down) or at least q (up), else none. A NaN, or the infinity of the other
+/// side, is no candidate: from_double reads it as a finite value.
+std::optional<double> aux_first(const Q &q, bool down, double v) {
     constexpr double inf = std::numeric_limits<double>::infinity();
-    for (const double v : candidates) {
-        const Q exact = Q::from_double(v);
-        if ((down ? v < inf : v > -inf) && (down ? exact <= q : q <= exact)) {
-            return v;
-        }
+    const Q exact = Q::from_double(v);
+    if ((down ? v < inf : v > -inf) && (down ? exact <= q : q <= exact)) {
+        return v;
     }
     return std::nullopt;
+}
+
+/// The first of the candidates on the right side of q, each made only if those before are not.
+template <class... C>
+std::optional<double> aux_first_of(const Q &q, bool down, const C &...candidate) {
+    std::optional<double> out;
+    ((out = aux_first(q, down, candidate())) || ...);
+    return out;
 }
 
 /// A double at most q: ratUp of q, the reciprocal of ratUp of 1/q, then q cut down to 53 bits.
 std::optional<double> aux_round_down_checked(const Q &q) {
     if (q.sign() < 0) {
-        return aux_first(q, true, {-(-q).rat_up(), -aux_cut53(-q, true).rat_up()});
+        return aux_first_of(
+            q, true, [&] { return -(-q).rat_up(); }, [&] { return -aux_cut53(-q, true).rat_up(); });
     }
     if (q.is_zero()) {
         return 0.0;
     }
-    return aux_first(q, true,
-                     {q.rat_up(), 1.0 / q.inverse().rat_up(), aux_cut53(q, false).rat_up()});
+    return aux_first_of(
+        q, true, [&] { return q.rat_up(); }, [&] { return 1.0 / q.inverse().rat_up(); },
+        [&] { return aux_cut53(q, false).rat_up(); });
 }
 
 /// A double at least q: ratUp of q, then q cut up to 53 bits (negated for q < 0).
 std::optional<double> aux_round_up_checked(const Q &q) {
     if (q.sign() > 0) {
-        return aux_first(q, false, {q.rat_up(), aux_cut53(q, true).rat_up()});
+        return aux_first_of(
+            q, false, [&] { return q.rat_up(); }, [&] { return aux_cut53(q, true).rat_up(); });
     }
     if (q.is_zero()) {
         return 0.0;
     }
     const Q p = -q;
-    return aux_first(q, false,
-                     {-p.rat_up(), -(1.0 / p.inverse().rat_up()), -aux_cut53(p, false).rat_up()});
+    return aux_first_of(
+        q, false, [&] { return -p.rat_up(); }, [&] { return -(1.0 / p.inverse().rat_up()); },
+        [&] { return -aux_cut53(p, false).rat_up(); });
+}
+
+
+// The function checked ----------------------------------------------------------------------------
+
+/// A cost f'x, or with G the affine function d'(c + G x) (G row-major, a row per entry of c).
+struct Function {
+    const std::vector<double> &d;     ///< the cost, or the direction
+    const std::vector<double> *G, *c; ///< none for a cost
+};
+
+/// Adds the coefficient of x_j in F to s, exactly (n variables).
+void aux_add_cost(const Function &F, std::size_t j, std::size_t n, ExactSum &s) {
+    if (!F.G) {
+        s.add(aux_at(F.d, j));
+        return;
+    }
+    for (std::size_t i = 0; i < F.c->size(); ++i) {
+        s.add_product(aux_at(F.d, i), aux_at(*F.G, i * n + j));
+    }
+}
+
+/// Adds the offset d'c of F to s, exactly.
+void aux_add_offset(const Function &F, ExactSum &s) {
+    for (std::size_t i = 0; F.c && i < F.c->size(); ++i) {
+        s.add_product(aux_at(F.d, i), (*F.c)[i]);
+    }
+}
+
+
+// Without a repair --------------------------------------------------------------------------------
+
+/// Whether ExactRational::from_double(x) is positive.
+bool aux_positive(double x) { return !std::signbit(x) && x != 0.0; }
+
+/// The residual column r_j = c_j + sum_i max(y_i, 0) Aineq_ij + sum_k z_k Aeq_kj into s.
+void aux_column(const LinProg &lp, const Function &F, const LinProgResult &r, std::size_t j,
+                ExactSum &s) {
+    const std::size_t n = std::size_t(lp.n);
+    s.clear();
+    aux_add_cost(F, j, n, s);
+    for (std::size_t i = 0, mi = aux_rows_ineq(lp); i < mi; ++i) {
+        if (const double y = aux_at(r.dual_ineq, i); aux_positive(y)) {
+            s.add_product(y, aux_at(lp.Aineq, i * n + j));
+        }
+    }
+    for (std::size_t k = 0, me = aux_rows_eq(lp); k < me; ++k) {
+        s.add_product(aux_at(r.dual_eq, k), aux_at(lp.Aeq, k * n + j));
+    }
+}
+
+// ExactSum adds without allocation; fractions are read only for the repair and Farkas's proof.
+
+/// The lower bound of the solver's multipliers as they are, the same number aux_dual_value takes
+/// from them as fractions; none if a column has no minimum, where they need the repair.
+std::optional<Q> aux_plain_value(const LinProg &lp, const Function &F, const LinProgResult &r) {
+    ExactSum column, value;
+    aux_add_offset(F, value);
+    // the offsets of the rows the multipliers weigh
+    for (std::size_t i = 0, mi = aux_rows_ineq(lp); i < mi; ++i) {
+        if (const double y = aux_at(r.dual_ineq, i); aux_positive(y)) {
+            value.add_product(-y, lp.bineq[i]);
+        }
+    }
+    for (std::size_t k = 0, me = aux_rows_eq(lp); k < me; ++k) {
+        value.add_product(-aux_at(r.dual_eq, k), lp.beq[k]);
+    }
+    // the least r_j x_j over the bounds of every variable
+    for (std::size_t j = 0; j < std::size_t(lp.n); ++j) {
+        aux_column(lp, F, r, j, column);
+        const int sign = column.sign();
+        if (sign == 0) {
+            continue;
+        }
+        const std::optional<double> side = aux_bound(sign > 0 ? lp.lb : lp.ub, j);
+        if (!side) {
+            return std::nullopt;
+        }
+        value.add_scaled(column, *side);
+    }
+    return value.value();
 }
 
 
 // The point ---------------------------------------------------------------------------------------
 
+/// The sign of row i of M at x minus b, exactly.
+int aux_row_sign(const std::vector<double> &M, std::size_t i, const std::vector<double> &x,
+                 double b, ExactSum &s) {
+    s.clear();
+    for (std::size_t j = 0; j < x.size(); ++j) {
+        s.add_product(aux_at(M, i * x.size() + j), x[j]);
+    }
+    s.add(-b);
+    return s.sign();
+}
+
+/// The sign of a - b, both read exactly.
+int aux_difference_sign(double a, double b, ExactSum &s) {
+    s.clear();
+    s.add(a);
+    s.add(-b);
+    return s.sign();
+}
+
 /// Whether p is a point of the program, exactly: n entries, every row and every bound.
-bool aux_is_feasible_point(const Exact &E, const std::vector<double> &p) {
-    if (p.size() != E.n) {
+bool aux_is_feasible_point(const LinProg &lp, const std::vector<double> &p) {
+    if (p.size() != std::size_t(lp.n)) {
         return false;
     }
-    const Qs x = aux_rationals(p, E.n);
-    // a row's value at x
-    const auto value = [&](const Qs &M, std::size_t i) {
-        Q s;
-        for (std::size_t j = 0; j < E.n; ++j) {
-            s = s + M[i * E.n + j] * x[j];
-        }
-        return s;
-    };
-    for (std::size_t i = 0; i < E.mi; ++i) {
-        if (!(value(E.A, i) <= E.b[i])) {
+    ExactSum s;
+    for (std::size_t i = 0, mi = aux_rows_ineq(lp); i < mi; ++i) {
+        if (aux_row_sign(lp.Aineq, i, p, lp.bineq[i], s) > 0) {
             return false;
         }
     }
-    for (std::size_t k = 0; k < E.me; ++k) {
-        if (value(E.Ae, k) != E.be[k]) {
+    for (std::size_t k = 0, me = aux_rows_eq(lp); k < me; ++k) {
+        if (aux_row_sign(lp.Aeq, k, p, lp.beq[k], s) != 0) {
             return false;
         }
     }
     // the bounds
-    for (std::size_t j = 0; j < E.n; ++j) {
-        if ((E.lo[j] && x[j] < *E.lo[j]) || (E.hi[j] && *E.hi[j] < x[j])) {
+    for (std::size_t j = 0; j < p.size(); ++j) {
+        const std::optional<double> l = aux_bound(lp.lb, j), u = aux_bound(lp.ub, j);
+        if ((l && aux_difference_sign(p[j], *l, s) < 0) ||
+            (u && aux_difference_sign(p[j], *u, s) > 0)) {
             return false;
         }
     }
     return true;
 }
 
-/// The cost c at the point p, exactly.
-Q aux_cost_at(const Qs &c, const std::vector<double> &p) {
-    Q s;
-    for (std::size_t j = 0; j < c.size(); ++j) {
-        s = s + c[j] * Q::from_double(p[j]);
+/// The function F at the point p, exactly.
+Q aux_value_at(const Function &F, const std::vector<double> &p) {
+    ExactSum value, coefficient;
+    aux_add_offset(F, value);
+    for (std::size_t j = 0; j < p.size(); ++j) {
+        coefficient.clear();
+        aux_add_cost(F, j, p.size(), coefficient);
+        coefficient.sign();
+        value.add_scaled(coefficient, p[j]);
     }
-    return s;
+    return value.value();
 }
 
 
@@ -574,53 +682,121 @@ bool aux_certify_empty(const LinProg &lp, const Exact &E) {
     return v && v->sign() > 0;
 }
 
+/// Whether the solver found no point and a Farkas certificate proves it; E is read for it.
+bool aux_proved_empty(const LinProg &lp, std::optional<Exact> &E,
+                      const std::vector<LinProgResult> &rs) {
+    const bool infeasible = std::any_of(rs.begin(), rs.end(), [](const LinProgResult &r) {
+        return r.status == LinProgResult::Status::infeasible;
+    });
+    if (!infeasible) {
+        return false;
+    }
+    E = aux_exact(lp);
+    return aux_certify_empty(lp, *E);
+}
+
 
 // One cost ----------------------------------------------------------------------------------------
 
-/// An affine function o + c'x of the variables, read exactly.
-struct Affine {
-    Qs c;
-    Q o;
-};
+/// The coefficients of F as fractions (n variables), for the repair.
+Qs aux_coefficients(const Function &F, std::size_t n) {
+    Qs out;
+    ExactSum s;
+    for (std::size_t j = 0; j < n; ++j) {
+        s.clear();
+        aux_add_cost(F, j, n, s);
+        out.push_back(s.value());
+    }
+    return out;
+}
+
+/// The offset of F as a fraction.
+Q aux_offset(const Function &F) {
+    ExactSum s;
+    aux_add_offset(F, s);
+    return s.value();
+}
+
+/// The lower bound of F from the solver's multipliers, repaired where a column has no minimum;
+/// only that needs the program as fractions, read once into E for all functions.
+std::optional<Q> aux_lower(const LinProg &lp, std::optional<Exact> &E, const Function &F,
+                           const LinProgResult &r) {
+    if (std::optional<Q> v = aux_plain_value(lp, F, r)) {
+        return v;
+    }
+    if (!E) {
+        E = aux_exact(lp);
+    }
+    const Multipliers yz =
+        aux_repair(*E, aux_coefficients(F, E->n), aux_rationals(r.dual_ineq, E->mi),
+                   aux_rationals(r.dual_eq, E->me));
+    const std::optional<Q> v = aux_dual_value(*E, yz.r, yz.y, yz.z);
+    return v ? std::optional<Q>(aux_offset(F) + *v) : std::nullopt;
+}
 
 /// What the solver's result r proves of the function F, with the emptiness found before.
-LinProgCertificate aux_certify_cost(const Exact &E, const Affine &F, const LinProgResult &r,
-                                    bool empty) {
+LinProgCertificate aux_certify_cost(const LinProg &lp, std::optional<Exact> &E, const Function &F,
+                                    const LinProgResult &r, bool empty) {
     LinProgCertificate q;
     q.empty = empty;
     q.solved = r;
     if (r.status != LinProgResult::Status::optimal) {
         return q;
     }
-    // the bound from the repaired multipliers, the point if it holds exactly
-    const Multipliers yz =
-        aux_repair(E, F.c, aux_rationals(r.dual_ineq, E.mi), aux_rationals(r.dual_eq, E.me));
-    if (const std::optional<Q> v = aux_dual_value(E, yz.r, yz.y, yz.z)) {
-        q.lower = aux_round_down_checked(F.o + *v);
+    // the bound from the multipliers, the point if it holds exactly
+    if (const std::optional<Q> v = aux_lower(lp, E, F, r)) {
+        q.lower = aux_round_down_checked(*v);
     }
-    if (aux_is_feasible_point(E, r.x)) {
+    if (aux_is_feasible_point(lp, r.x)) {
         q.point = r.x;
-        q.upper = aux_round_up_checked(F.o + aux_cost_at(F.c, r.x));
+        q.upper = aux_round_up_checked(aux_value_at(F, r.x));
     }
     return q;
 }
 
-/// The solver's answers to the costs (its errors are raised), each checked against the function F_k
-/// that the cost k stands for.
+// Unchecked ---------------------------------------------------------------------------------------
+
+/// The solver's answers taken as they are: a finite optimal value (plus the offset d'c of its
+/// function, in doubles) as both bounds, its point, and its verdict of infeasibility as emptiness.
+std::vector<LinProgCertificate> aux_trusted(const std::vector<LinProgResult> &rs,
+                                            const std::vector<Function> &F) {
+    std::vector<LinProgCertificate> out;
+    out.reserve(rs.size());
+    for (std::size_t k = 0; k < rs.size(); ++k) {
+        const LinProgResult &r = rs[k];
+        double offset = 0.0;
+        for (std::size_t i = 0; F[k].c && i < F[k].c->size(); ++i) {
+            offset += aux_at(F[k].d, i) * (*F[k].c)[i];
+        }
+        LinProgCertificate q;
+        q.solved = r;
+        q.empty = r.status == LinProgResult::Status::infeasible;
+        if (r.status == LinProgResult::Status::optimal && std::isfinite(r.fval)) {
+            q.lower = offset + r.fval;
+            q.upper = offset + r.fval;
+            q.point = r.x;
+        }
+        out.push_back(std::move(q));
+    }
+    return out;
+}
+
+/// The solver's answers to the costs (its errors are raised), each checked against the function
+/// that the cost stands for.
 std::vector<LinProgCertificate> aux_certify_costs(const LinProg &lp,
                                                   const std::vector<std::vector<double>> &costs,
-                                                  const std::vector<Affine> &F) {
+                                                  const std::vector<Function> &F) {
     const std::vector<LinProgResult> rs = linprog_costs(lp, costs);
-    const Exact E = aux_exact(lp);
-    // a Farkas certificate, sought only where the solver found no point
-    const bool infeasible = std::any_of(rs.begin(), rs.end(), [](const LinProgResult &r) {
-        return r.status == LinProgResult::Status::infeasible;
-    });
-    const bool empty = infeasible && aux_certify_empty(lp, E);
+    // without the check they are taken as they are
+    if (!linprog_checked()) {
+        return aux_trusted(rs, F);
+    }
+    std::optional<Exact> E;
+    const bool empty = aux_proved_empty(lp, E, rs);
     std::vector<LinProgCertificate> out;
     out.reserve(costs.size());
     for (std::size_t k = 0; k < costs.size(); ++k) {
-        out.push_back(aux_certify_cost(E, F[k], rs[k], empty));
+        out.push_back(aux_certify_cost(lp, E, F[k], rs[k], empty));
     }
     return out;
 }
@@ -640,20 +816,6 @@ std::vector<double> aux_hint_cost(const std::vector<double> &G, const std::vecto
     return f;
 }
 
-/// The function d'(c + G x): the cost (G'd)_j and the offset d'c, exactly.
-Affine aux_affine(const std::vector<double> &G, const std::vector<double> &c,
-                  const std::vector<double> &d, std::size_t n) {
-    Affine F{Qs(n), Q()};
-    for (std::size_t i = 0; i < c.size(); ++i) {
-        const Q di = Q::from_double(aux_at(d, i));
-        F.o = F.o + di * Q::from_double(c[i]);
-        for (std::size_t j = 0; j < n; ++j) {
-            F.c[j] = F.c[j] + di * Q::from_double(aux_at(G, i * n + j));
-        }
-    }
-    return F;
-}
-
 /// The costs the solver is handed for the directions.
 std::vector<std::vector<double>> aux_hint_costs(const std::vector<double> &G,
                                                 const std::vector<std::vector<double>> &directions,
@@ -666,33 +828,12 @@ std::vector<std::vector<double>> aux_hint_costs(const std::vector<double> &G,
     return costs;
 }
 
-/// The functions of the directions, exactly.
-std::vector<Affine> aux_affines(const std::vector<double> &G, const std::vector<double> &c,
-                                const std::vector<std::vector<double>> &directions, int n) {
-    std::vector<Affine> F;
-    F.reserve(directions.size());
-    for (const std::vector<double> &d : directions) {
-        F.push_back(aux_affine(G, c, d, std::size_t(n)));
-    }
-    return F;
-}
-
-/// The costs as functions without offsets, exactly.
-std::vector<Affine> aux_linear(const std::vector<std::vector<double>> &costs, int n) {
-    std::vector<Affine> F;
-    F.reserve(costs.size());
-    for (const std::vector<double> &f : costs) {
-        F.push_back({aux_rationals(f, std::size_t(n)), Q()});
-    }
-    return F;
-}
-
 /// Without variables: of each function only the offset rounded down, a bound from below of every
 /// point's value; no point and no upper bound are claimed.
-std::vector<LinProgCertificate> aux_offsets(const std::vector<Affine> &F) {
+std::vector<LinProgCertificate> aux_offsets(const std::vector<Function> &F) {
     std::vector<LinProgCertificate> out(F.size());
     for (std::size_t k = 0; k < out.size(); ++k) {
-        out[k].lower = aux_round_down_checked(F[k].o);
+        out[k].lower = aux_round_down_checked(aux_offset(F[k]));
     }
     return out;
 }
@@ -704,8 +845,11 @@ std::vector<LinProgCertificate> aux_offsets(const std::vector<Affine> &F) {
 
 std::vector<LinProgCertificate> linprog_certify(const LinProg &lp,
                                                 const std::vector<std::vector<double>> &costs) {
-    // 1. the functions the costs are, read exactly
-    const std::vector<Affine> F = aux_linear(costs, lp.n);
+    // 1. the functions the costs are
+    std::vector<Function> F;
+    for (const std::vector<double> &f : costs) {
+        F.push_back({f, nullptr, nullptr});
+    }
     // 2. the solver's answers, each checked
     return aux_certify_costs(lp, costs, F);
 }
@@ -716,7 +860,10 @@ linprog_certify_affine(const LinProg &lp, const std::vector<double> &G,
                        const std::vector<std::vector<double>> &directions) {
     // 1. per direction the cost the solver is handed and the function read exactly
     const std::vector<std::vector<double>> costs = aux_hint_costs(G, directions, c.size(), lp.n);
-    const std::vector<Affine> F = aux_affines(G, c, directions, lp.n);
+    std::vector<Function> F;
+    for (const std::vector<double> &d : directions) {
+        F.push_back({d, &G, &c});
+    }
     // 2. without variables the function is d'c, else the solver's answers are checked
     return lp.n == 0 ? aux_offsets(F) : aux_certify_costs(lp, costs, F);
 }

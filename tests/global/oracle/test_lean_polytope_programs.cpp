@@ -11,7 +11,7 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Claude Sonnet 5.6
 // Written:       16-December-2026
-// Last update:   21-December-2026
+// Last update:   22-December-2026
 // Reviewed:      ---
 
 // ORACLE: contSet/@polytope/private/priv_supportFunc.m
@@ -19,6 +19,7 @@
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
+#include "cora/global/linprog.h"
 #include "cora/global/oracle/polytope_programs.h"
 #include "oracle_testing.h"
 #include "polytope_programs_oracle_testing.h"
@@ -106,6 +107,8 @@ int main() {
     if (!test::oracle::available()) {
         return 0;
     }
+    // the programs checked on every pass, off the lean backend too
+    const cora::LinProgCheckScope on("on");
     test::oracle::run("polytope.programs", [](Random &rnd) {
         for (const int64_t n : {1, 2, 3, 5}) {
             for (const PolytopeCase &c : polytope_cases(rnd, n)) {

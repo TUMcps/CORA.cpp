@@ -669,7 +669,10 @@ const std::string &proof_definition() {
         "a hypothesis that no proof discharges. unproven: a definition has no theorem, or none "
         "covers the path. none: no certificate (a row, a private helper of CORA apart, has no "
         "bit-exact test against CORALean), or it is not established which method a test covers. "
-        "limits: what a proven result is restricted to; outside them nothing is proven.";
+        "limits: what a proven result is restricted to; outside them nothing is proven. The "
+        "answers of "
+        "linear programs are certified only while they are checked (linprog_check: by default on "
+        "the backend lean), else they hold within the solver's tolerance.";
     return text;
 }
 

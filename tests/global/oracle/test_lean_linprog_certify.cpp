@@ -393,6 +393,8 @@ void aux_third() {
 // ===========================================  MAIN  =========================================== //
 
 int main() {
+    // the check itself on every pass, the solver's backend apart
+    const cora::LinProgCheckScope on("on");
     if (!oracle::available()) {
         return 0;
     }

@@ -398,7 +398,7 @@ class ConZonotope : public ContSet {
 
     /// The same at the dual solutions of the linear programs of interval (the solver
     /// proposes, the bound checks): outer whatever the solver says, the empty interval if the set
-    /// is proved empty (a Farkas certificate). Not a batch.
+    /// is proved empty (a Farkas certificate; unchecked, the solver's verdict). Not a batch.
     Interval interval_cert() const;
 
     /// An interval that holds the set and keeps the constraints, from `passes` Fourier-Motzkin

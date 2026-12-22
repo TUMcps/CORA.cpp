@@ -11,6 +11,7 @@
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
+#include "cora/global/linprog.h"
 #include "cora/global/settings.h"
 #include "cora/global/tensor/tensor.h"
 #include "cora/global/tensor/tolerance.h"
@@ -85,6 +86,23 @@ void bind_settings(py::module_ &m) {
         py::arg("enabled"), "with cora.checks(False): turns the input checks off in the block");
     m.def("set_checks_enabled", &set_checks_enabled, py::arg("enabled"), docs::set_checks_enabled);
     m.def("checks_enabled", &checks_enabled, docs::checks_enabled);
+
+
+    // Linear program check ------------------------------------------------------------------------
+
+    using Check = PyScope<LinProgCheckScope, std::string>;
+    bind_scope<LinProgCheckScope, std::string>(
+        m, "_LinProgCheckScope", "The exact check of linear programs in a with block");
+    m.def(
+        "linprog_check", [](const std::string &check) { return new Check{check, std::nullopt}; },
+        py::arg("check"),
+        "with cora.linprog_check('on'): whether the answers of the linear programs in the block "
+        "are "
+        "checked exactly ('auto', 'on' or 'off'; 'auto' checks on the lean backend)");
+    m.def("set_default_linprog_check", &set_default_linprog_check, py::arg("check"),
+          docs::set_default_linprog_check);
+    m.def("current_linprog_check", &current_linprog_check, docs::current_linprog_check);
+    m.def("linprog_checked", &linprog_checked, docs::linprog_checked);
 
 
     // Tolerance -----------------------------------------------------------------------------------

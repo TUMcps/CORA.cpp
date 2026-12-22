@@ -6,6 +6,8 @@
 // with a point that holds exactly (the solver's point where none does), emptiness needs a Farkas
 // certificate. Without variables the programs read 0 <= b and 0 = be and are decided up to the
 // simplex tolerance. The programs of different costs share the first phase of the simplex method.
+// Without the check (linprog_checked: the default off the lean backend) all of these are the
+// solver's answers, within its tolerance.
 //
 // Syntax:
 //           lp = P.linear_programs(lb, ub);

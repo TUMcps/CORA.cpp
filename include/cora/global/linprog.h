@@ -8,10 +8,11 @@
 //           std::vector<LinProgResult> rs = linprog_costs(lp, {f1, f2});
 //           std::vector<LinProgCertificate> qs = linprog_certify(lp, {f1, f2});
 //           std::vector<LinProgCertificate> as = linprog_certify_affine(lp, G, c, {d1, d2});
+//           LinProgCheckScope on("on");
 //
 // See also: contDynamics/linear_sys/private/priv_verify_ra_zonotope.cpp
 
-// Authors:       Claude Sonnet 5.5, Claude Opus 5.5
+// Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Claude Sonnet 5.6
 // Written:       02-November-2026
 // Last update:   22-December-2026
 // Reviewed:      ---
@@ -24,6 +25,7 @@
 
 #include <limits>
 #include <optional>
+#include <string>
 #include <vector>
 
 namespace cora {
@@ -73,9 +75,43 @@ LinProgResult linprog(const LinProg &lp);
 std::vector<LinProgResult> linprog_costs(const LinProg &lp,
                                          const std::vector<std::vector<double>> &costs);
 
+
+// The exact check ---------------------------------------------------------------------------------
+
+/// Whether the solver's answers are checked exactly now: "on" and "off" say it, "auto" (the
+/// default) checks while this thread's backend (not that of a set's tensors) is lean.
+bool linprog_checked();
+
+/// The setting in force on this thread, "auto", "on" or "off": its innermost LinProgCheckScope,
+/// else the process default.
+std::string current_linprog_check();
+
+/// The process default, for threads without a LinProgCheckScope: "auto", "on" or "off" (initially
+/// $CORACPP_LINPROG_CHECK, else "auto"). Raises Error::wrong_value for any other string.
+void set_default_linprog_check(const std::string &check);
+
+/// Sets on this thread whether the solver's answers are checked exactly, until the scope ends.
+class LinProgCheckScope {
+  public:
+    /// "auto", "on" or "off"; raises Error::wrong_value for any other string.
+    explicit LinProgCheckScope(const std::string &check);
+
+    /// Restores the setting that was in force before.
+    ~LinProgCheckScope();
+
+    /// A scope cannot be copied.
+    LinProgCheckScope(const LinProgCheckScope &) = delete;
+
+    /// A scope cannot be assigned.
+    LinProgCheckScope &operator=(const LinProgCheckScope &) = delete;
+
+  private:
+    signed char previous_;
+};
+
 /// What an exact check proves of the solver's answer to one cost; each part is absent (false)
 /// where the check fails. The values hold of the program in exact arithmetic, whatever the solver
-/// answered.
+/// answered. Unchecked (linprog_checked), they are the solver's answer within its tolerance.
 struct LinProgCertificate {
     /// At most the cost of every feasible point.
     std::optional<double> lower;
@@ -89,9 +125,9 @@ struct LinProgCertificate {
     LinProgResult solved;
 };
 
-/// linprog_costs(lp, costs) with each answer checked in exact arithmetic: per cost a lower bound
-/// of the cost, an exactly feasible point with an upper bound of its cost, and emptiness, each kept
-/// only where the check proves it.
+/// linprog_costs(lp, costs) checked exactly: per cost a lower bound, a feasible point with an upper
+/// bound, and emptiness, each kept only where proved. Unchecked (linprog_checked), both bounds are
+/// the finite optimal value, the point the solver's and empty its verdict.
 std::vector<LinProgCertificate> linprog_certify(const LinProg &lp,
                                                 const std::vector<std::vector<double>> &costs);
 

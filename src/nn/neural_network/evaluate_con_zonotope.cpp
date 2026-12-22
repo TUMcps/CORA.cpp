@@ -3,12 +3,12 @@
 // The set becomes a star set c + G x with C x <= d and l <= x <= u: a particular solution of A x =
 // b plus the null space of A. A linear or elementwise affine layer maps c and G. A ReLU is taken
 // neuron by neuron on [lo, up], the bounds of the neuron by the box of the factors
-// (options.bound_approx) or two linear programs (the bounds linprog_certify proves, the factor
-// ranges too; where a program proves none, the box): a neuron that is never positive is zeroed, an
-// unstable one becomes a new factor y in [0, up] with the triangle's constraints y >= 0, y >= g x +
-// c, y <= up / (up - lo) (g x + c - lo). The star set returns to a constrained zonotope: rows that
-// bound one factor become its box, the others equalities with a slack factor each
-// (docs/cora-differences.md). A set proved infeasible is the empty set. Raises
+// (options.bound_approx) or two linear programs (proved by linprog_certify, unchecked the
+// solver's optima, the factor ranges too; where a program gives none, the box): a neuron that is
+// never positive is zeroed, an unstable one becomes a new factor y in [0, up] with the triangle's
+// constraints y >= 0, y >= g x + c, y <= up / (up - lo) (g x + c - lo). The star set returns to a
+// constrained zonotope: rows that bound one factor become its box, the others equalities with a
+// slack factor each (docs/cora-differences.md). A set proved infeasible is the empty set. Raises
 // Error::dimension_mismatch for a wrong input dimension and Error::not_supported for a batch of
 // sets, a graph of layers or an activation other than the identity and the ReLU.
 //

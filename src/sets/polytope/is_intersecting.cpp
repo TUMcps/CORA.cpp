@@ -8,6 +8,8 @@
 // the set lies beyond a row and can say true for disjoint sets; two polytopes are always decided
 // exactly. R^n meets every set that is not empty. A halfspace and a halfspace meet unless they face
 // each other. In one dimension the interval enclosures decide. Not a batch.
+// Without the check (linprog_checked: the default off the lean backend) the sets are apart where
+// the solver says so, within its tolerance.
 //
 // Syntax:
 //           res = P.is_intersecting(S);

@@ -62,6 +62,7 @@
 #include "cora/dynamics/neur_net_contr_sys/neur_net_contr_sys.h"
 #include "cora/dynamics/trajectory/trajectory.h"
 #include "cora/global/error.h"
+#include "cora/global/linprog.h"
 #include "cora/global/progress.h"
 #include "cora/global/rng.h"
 #include "cora/global/settings.h"
@@ -211,7 +212,10 @@ void aux_run_tree(const NeurNetContrSys &sys, const S &X0, const std::optional<Z
                   const TimedSpecifications &specs, const VerifySplit &split, Tree &tree) {
     // the pieces reached, counted by every thread; the reach of a piece shows under them
     Progress pieces(std::nullopt, "pieces");
+    // the workers check the linear programs as this thread does (its scopes are its own)
+    const std::string check = linprog_checked() ? "on" : "off";
     const auto work = [&] {
+        const LinProgCheckScope checked(check);
         for (;;) {
             Tree::Piece piece{aux_box(X0), 0};
             {

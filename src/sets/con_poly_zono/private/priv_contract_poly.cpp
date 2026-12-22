@@ -8,6 +8,8 @@
 // functions of each factor [2]) and "all" (these four in turn). A term with the coefficient 0 is
 // left out of the expressions of the forward-backward contractor. Raises Error::wrong_value for an
 // unknown method.
+// Without the check of the programs (linprog_checked: the default off the lean backend)
+// "linearize" cuts by the solver's optima, within its tolerance.
 //
 // Syntax:
 //           std::optional<Interval> dom = priv_contract_poly(A, b, EC, p, method);

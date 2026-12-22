@@ -106,10 +106,11 @@ std::vector<std::string> aux_classes(const std::string &module, const std::strin
 }
 
 /// The settings: the free functions that the package binds from the headers of the settings,
-/// threads, tolerances, version and backends (tensor.h; not its table of operations).
+/// threads, tolerances, version, backends (tensor.h; not its table of operations) and the linear
+/// program check (linprog.h).
 std::vector<std::string> aux_settings() {
-    static const std::set<std::string> headers = {"settings", "threads", "tolerance", "version",
-                                                  "tensor"};
+    static const std::set<std::string> headers = {"settings", "threads", "tolerance",
+                                                  "version",  "tensor",  "linprog"};
     std::vector<std::string> out;
     for (std::size_t k = 0; k < detail::doc_record_count; ++k) {
         const detail::DocRecord &r = detail::doc_records[k];

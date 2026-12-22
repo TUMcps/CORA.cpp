@@ -18,6 +18,7 @@
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
+#include "cora/global/linprog.h"
 #include "cora/global/oracle/con_zonotope_programs.h"
 #include "cora/global/tensor/tensor.h"
 #include "cora/sets/con_zonotope/con_zonotope.h"
@@ -129,6 +130,8 @@ int main() {
     if (!test::oracle::available()) {
         return 0;
     }
+    // the programs checked on every pass, off the lean backend too
+    const cora::LinProgCheckScope on("on");
     test::oracle::run("conZonotope.factorPrograms", [](Random &rnd) {
         // 1. random sets with constraints, without constraints
         for (const int64_t n : {1, 2, 3}) {

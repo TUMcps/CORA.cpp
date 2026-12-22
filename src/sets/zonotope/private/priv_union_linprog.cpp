@@ -3,6 +3,8 @@
 // A linear program scales and moves them to the least that still covers every set along the facet
 // normals of the enclosure. Its solution is kept only if it meets every row exactly
 // (linprog_certify); else the enclosure is the union.
+// Without the check (linprog_checked: the default off the lean backend) the solver's point is
+// taken, within its tolerance.
 //
 // Syntax:
 //           Zonotope Zu = priv_union_linprog(enclosure, support);

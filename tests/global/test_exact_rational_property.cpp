@@ -1,6 +1,7 @@
 // test_exact_rational_property - the exact rationals against independent exact references
 //
-// The arithmetic of linprog_certify's checks. Seeded random small fractions are compared with
+// The arithmetic of linprog_certify's checks. ExactSum and nearest_bits are compared with the
+// fractions and the bit by bit sum. Seeded random small fractions are compared with
 // 128-bit integer arithmetic (not on MSVC, which lacks it); fractions of doubles of every kind,
 // far longer than the eight limbs kept in place, with values that Python's fractions computed
 // (exact_rational_cases.h, written by scripts/gen_exact_rational_cases.py); and the algebraic laws
@@ -10,7 +11,7 @@
 
 // Authors:       Claude Sonnet 5.6
 // Written:       22-December-2026
-// Last update:   ---
+// Last update:   22-December-2026
 // Reviewed:      ---
 
 // PROPERTY: coracpp/global/exact_rational
@@ -289,12 +290,96 @@ void overflowing_bounds() {
     check(!r[0].lower && !r[1].upper, "2^1200 has no finite lower, -2^1200 no finite upper bound");
 }
 
+/// A double of any magnitude and sign, among them 0, subnormals and the largest.
+double aux_any_double(Rng &rng) {
+    const double kind = rng.uniform(0.0, 1.0);
+    if (kind < 0.08) {
+        return 0.0;
+    }
+    const double m = 2.0 * rng.uniform(0.0, 1.0) - 1.0;
+    if (kind < 0.16) {
+        return m * std::numeric_limits<double>::max();
+    }
+    if (kind < 0.24) {
+        return std::ldexp(m, -1060);
+    }
+    return std::ldexp(m, kind < 0.6 ? int(60 * m) : int(2000 * (rng.uniform(0.0, 1.0) - 0.5)));
+}
+
+/// ExactSum of doubles and of products against the fractions: the sign and the value of a sum,
+/// and of sums scaled and added up, cancellation included.
+void exact_sums() {
+    Rng rng(11);
+    int bad = 0;
+    cora::ExactSum sum, total;
+    for (int run = 0; run < 3000; ++run) {
+        Q exact_total;
+        total.clear();
+        for (int part = 0; part < 4; ++part) {
+            Q exact;
+            sum.clear();
+            const int terms = 1 + int(12 * rng.uniform(0.0, 1.0));
+            for (int k = 0; k < terms; ++k) {
+                const double a = aux_any_double(rng), b = aux_any_double(rng);
+                if (rng.uniform(0.0, 1.0) < 0.5) {
+                    sum.add(a);
+                    exact = exact + Q::from_double(a);
+                } else {
+                    sum.add_product(a, b);
+                    exact = exact + Q::from_double(a) * Q::from_double(b);
+                }
+                // the same term taken back, to cancel
+                if (rng.uniform(0.0, 1.0) < 0.2) {
+                    sum.add(-a);
+                    exact = exact - Q::from_double(a);
+                }
+            }
+            bad += sum.sign() == exact.sign() && sum.value() == exact ? 0 : 1;
+            const double s = aux_any_double(rng);
+            total.add_scaled(sum, s);
+            exact_total = exact_total + exact * Q::from_double(s);
+        }
+        bad += total.value() == exact_total ? 0 : 1;
+    }
+    check(bad == 0, "ExactSum is the fraction: " + std::to_string(bad) + " are not");
+}
+
+/// The magnitude in a double, bit by bit: v = 2 v + bit, rounded each step.
+double aux_bit_by_bit(const ExactInt &x) {
+    double v = 0.0;
+    for (std::int64_t i = x.bit_length() - 1; i >= 0; --i) {
+        v = v + v;
+        if (x.bit(i)) {
+            v = v + 1.0;
+        }
+    }
+    return v;
+}
+
+/// nearest_bits, taken at once, is the bit by bit value: all lengths, ties and overflow.
+void bits_in_a_double() {
+    Rng rng(13);
+    int bad = 0;
+    for (int run = 0; run < 4000; ++run) {
+        const int length = 1 + int((run % 40 == 0 ? 1100 : 140) * rng.uniform(0.0, 1.0));
+        // runs of ones and zeros, so that ties and carries occur
+        const double ones = run % 3 == 0 ? 0.95 : (run % 3 == 1 ? 0.05 : 0.5);
+        ExactInt x(1);
+        for (int i = 1; i < length; ++i) {
+            x = x.shl(1) + ExactInt(rng.uniform(0.0, 1.0) < ones ? 1 : 0);
+        }
+        bad += x.nearest_bits() == aux_bit_by_bit(x) ? 0 : 1;
+    }
+    check(bad == 0, "nearest_bits is bit by bit: " + std::to_string(bad) + " are not");
+}
+
 } // namespace
 
 
 // ===========================================  MAIN  =========================================== //
 
 int main() {
+    const cora::LinProgCheckScope on("on");
     small_fractions();
     arithmetic_cases();
     division_cases();
@@ -302,6 +387,8 @@ int main() {
     limb_boundary();
     rounded_bounds();
     overflowing_bounds();
+    exact_sums();
+    bits_in_a_double();
     return test::finish("exact rational property");
 }
 

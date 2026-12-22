@@ -6,6 +6,9 @@
 // rat_up rounds a fraction to a double: the numerator and the denominator built bit by bit from
 // their highest bit in doubles (v = 2 v + bit), then divided. Division is Knuth's algorithm D, the
 // greatest common divisor the binary one; a dyadic fraction is reduced by its factors 2 alone.
+// ExactSum adds doubles and their products exactly without an allocation: a fixed-point number over
+// the range of products of three doubles, 32-bit digits in 64-bit words, the carries taken when
+// read. At most 2^20 terms before a read, so that the carry left for a negative sum is its sign.
 //
 // Syntax:
 //           ExactRational q = ExactRational::from_double(x);
@@ -13,12 +16,15 @@
 //           bool below = q < r;
 //           double v = q.rat_up();
 //           ExactInt f = q.floor();
+//           ExactSum s;
+//           s.add_product(a, b);
+//           q = s.value();
 //
 // See also: linprog_certify, exact_time
 
-// Authors:       Claude Opus 5.5
+// Authors:       Claude Opus 5.5, Claude Sonnet 5.6
 // Written:       21-December-2026
-// Last update:   ---
+// Last update:   22-December-2026
 // Reviewed:      ---
 
 // CORA.cpp only: CORALean's ℚ and ToRat, for the checks of linprog_certify
@@ -32,6 +38,7 @@
 #include <algorithm>
 #include <array>
 #include <bit>
+#include <cmath>
 #include <cstddef>
 #include <cstdint>
 #include <cstring>
@@ -250,20 +257,37 @@ class ExactInt {
     bool operator==(const ExactInt &b) const { return neg_ == b.neg_ && mag_ == b.mag_; }
 
     /// The magnitude in a double built from its highest bit: v = 2 v + bit, rounded each step.
+    /// Only the 54th bit rounds (to even; the later ones are below half a step), so it is taken at
+    /// once: the top 53 bits, then that one.
     double nearest_bits() const {
-        double v = 0.0;
-        for (std::int64_t i = bit_length() - 1; i >= 0; --i) {
-            v = v + v;
-            if (bit(i)) {
-                v = v + 1.0;
-            }
+        const std::int64_t length = bit_length();
+        if (length <= 53) {
+            return double(aux_bits(0, length));
         }
-        return v;
+        std::uint64_t top = aux_bits(length - 53, 53);
+        const std::uint64_t next = aux_bits(length - 54, 1);
+        // 2 top + 1 lies halfway: to the even one of top and top + 1
+        const std::uint64_t doubled = (next != 0 && (top & 1U) != 0) ? 2 * top + 2 : 2 * top;
+        const std::int64_t rest = std::min<std::int64_t>(length - 54, 2048);
+        return std::ldexp(double(doubled), int(rest));
     }
 
   private:
     Mag mag_;          ///< the magnitude, no leading zero limb
     bool neg_ = false; ///< the sign, false for 0
+
+    /// The count <= 64 bits of the magnitude from bit first on.
+    std::uint64_t aux_bits(std::int64_t first, std::int64_t count) const {
+        std::uint64_t v = 0;
+        for (std::int64_t done = 0; done < count;) {
+            const std::size_t limb = std::size_t((first + done) / 32);
+            const int shift = int((first + done) % 32);
+            const std::uint64_t part = limb < mag_.size() ? mag_[limb] >> shift : 0U;
+            v |= part << done;
+            done += 32 - shift;
+        }
+        return count >= 64 ? v : v & ((std::uint64_t(1) << count) - 1);
+    }
 
     /// No leading zero limb, and 0 is not negative.
     void trim() {
@@ -643,6 +667,163 @@ class ExactRational {
             num_ = num_.divided_by(g);
             den_ = den_.divided_by(g);
         }
+    }
+};
+
+
+// Exact sums --------------------------------------------------------------------------------------
+
+/// An exact sum of doubles and of products of them, without an allocation.
+class ExactSum {
+  public:
+    /// The sum 0 again.
+    void clear() {
+        lo_ = kWords;
+        hi_ = 0;
+        negative_ = false;
+    }
+
+    /// Adds x.
+    void add(double x) {
+        const Parts p = aux_parts(x);
+        aux_add(p.negative, {p.mantissa, 0}, p.exponent);
+    }
+
+    /// Adds a b.
+    void add_product(double a, double b) {
+        const Parts p = aux_parts(a), q = aux_parts(b);
+        aux_add(p.negative != q.negative, aux_multiply(p.mantissa, q.mantissa),
+                p.exponent + q.exponent);
+    }
+
+    /// Adds s b, where s is read (sign) and b is any double.
+    void add_scaled(const ExactSum &s, double b) {
+        const Parts p = aux_parts(b);
+        for (int i = s.lo_; i < s.hi_; ++i) {
+            aux_add(s.negative_ != p.negative,
+                    aux_multiply(std::uint64_t(s.word_[std::size_t(i)]), p.mantissa),
+                    32 * i - kBias + p.exponent);
+        }
+    }
+
+    /// -1, 0 or 1: the sign of the sum. The carries are taken: add_scaled and value read the sum
+    /// after it, and only clear() may follow before the next term.
+    int sign() {
+        // the carries: digits in [0, 2^32), a carry of -1 left for a negative sum
+        std::int64_t carry = aux_carry();
+        if (carry < 0) {
+            negative_ = !negative_;
+            for (int i = lo_; i < hi_; ++i) {
+                word_[std::size_t(i)] = -word_[std::size_t(i)];
+            }
+            carry = aux_carry();
+        }
+        // the zero digits at both ends dropped
+        while (lo_ < hi_ && word_[std::size_t(hi_ - 1)] == 0) {
+            --hi_;
+        }
+        while (lo_ < hi_ && word_[std::size_t(lo_)] == 0) {
+            ++lo_;
+        }
+        return lo_ >= hi_ ? 0 : (negative_ ? -1 : 1);
+    }
+
+    /// The sum as a fraction in lowest terms.
+    ExactRational value() {
+        const int s = sign();
+        if (s == 0) {
+            return {};
+        }
+        ExactInt::Mag m;
+        for (int i = lo_; i < hi_; ++i) {
+            m.push_back(std::uint32_t(word_[std::size_t(i)]));
+        }
+        const ExactInt n(s < 0, std::move(m));
+        const std::int64_t e = 32 * std::int64_t(lo_) - kBias;
+        return e >= 0 ? ExactRational(n.shl(e), ExactInt(1)) : ExactRational(n, ExactInt::pow2(-e));
+    }
+
+  private:
+    /// The weight of bit 0 of word 0 is 2^-kBias: below the least product of three doubles, read
+    /// from the words of a product of two (add_scaled).
+    static constexpr int kBias = 3264;
+    static constexpr int kWords = 208;
+    std::array<std::int64_t, kWords> word_; ///< the digits, only [lo_, hi_) set
+    int lo_ = kWords, hi_ = 0;              ///< the words in use
+    bool negative_ = false;                 ///< after sign(): the words are the magnitude
+
+    /// A double as a sign, a mantissa below 2^53 and an exponent.
+    struct Parts {
+        bool negative;
+        std::uint64_t mantissa;
+        int exponent;
+    };
+
+    /// An unsigned number of 128 bits.
+    struct Wide {
+        std::uint64_t lo, hi;
+    };
+
+    static Parts aux_parts(double x) {
+        std::uint64_t bits = 0;
+        std::memcpy(&bits, &x, sizeof bits);
+        const int field = int((bits >> 52) & 0x7ffU);
+        const std::uint64_t sig = bits & ((std::uint64_t(1) << 52) - 1);
+        return {(bits >> 63) != 0, field == 0 ? sig : sig + (std::uint64_t(1) << 52),
+                field == 0 ? -1074 : field - 1075};
+    }
+
+    /// a b for a, b below 2^53.
+    static Wide aux_multiply(std::uint64_t a, std::uint64_t b) {
+        const std::uint64_t a0 = a & 0xffffffffU, a1 = a >> 32, b0 = b & 0xffffffffU, b1 = b >> 32;
+        const std::uint64_t low = a0 * b0, mid = a1 * b0 + a0 * b1;
+        const std::uint64_t lo = low + (mid << 32);
+        return {lo, a1 * b1 + (mid >> 32) + (lo < low ? 1U : 0U)};
+    }
+
+    /// Adds (-1)^negative v 2^exponent.
+    void aux_add(bool negative, Wide v, int exponent) {
+        if ((v.lo | v.hi) == 0) {
+            return;
+        }
+        const int position = exponent + kBias, w = position / 32, shift = position % 32;
+        aux_cover(w, w + 5);
+        const std::int64_t sign = negative ? -1 : 1;
+        const std::array<std::uint64_t, 4> digit{v.lo & 0xffffffffU, v.lo >> 32, v.hi & 0xffffffffU,
+                                                 v.hi >> 32};
+        // each digit shifted across two words
+        for (std::size_t k = 0; k < 4; ++k) {
+            const std::uint64_t moved = digit[k] << shift;
+            word_[std::size_t(w) + k] += sign * std::int64_t(moved & 0xffffffffU);
+            word_[std::size_t(w) + k + 1] += sign * std::int64_t(moved >> 32);
+        }
+    }
+
+    /// The words [from, to) in use, the new ones 0.
+    void aux_cover(int from, int to) {
+        if (lo_ >= hi_) {
+            lo_ = from;
+            hi_ = from;
+        }
+        for (; lo_ > from; --lo_) {
+            word_[std::size_t(lo_ - 1)] = 0;
+        }
+        for (; hi_ < to; ++hi_) {
+            word_[std::size_t(hi_)] = 0;
+        }
+    }
+
+    /// Takes the carries upward, into new words while one is left; -1 for a negative sum, else 0.
+    std::int64_t aux_carry() {
+        std::int64_t carry = 0;
+        for (int i = lo_; i < hi_ || (carry != 0 && carry != -1); ++i) {
+            aux_cover(lo_ < hi_ ? lo_ : i, i + 1);
+            const std::int64_t v = word_[std::size_t(i)] + carry;
+            const std::int64_t digit = v & std::int64_t(0xffffffff);
+            word_[std::size_t(i)] = digit;
+            carry = (v - digit) / (std::int64_t(1) << 32);
+        }
+        return carry;
     }
 };
 

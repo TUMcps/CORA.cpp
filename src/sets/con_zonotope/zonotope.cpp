@@ -5,6 +5,8 @@
 // bound, and the zonotope is the image of that box. Method "reduce" reduces the set to about n
 // + 1 generators per dimension (Girard) and drops the constraints. A set without constraints is its
 // zonotope. An empty set is Error::empty_set, there is no empty zonotope. Not a batch.
+// Without the check of the programs (linprog_checked: the default off the lean backend) the box
+// is the solver's, within its tolerance.
 //
 // Syntax:
 //           Z = cz.zonotope();

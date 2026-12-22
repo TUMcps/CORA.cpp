@@ -9,6 +9,8 @@
 // takes the multipliers from the dual solutions of the linear programs of every coordinate (the
 // programs only propose; zero where a program has none), and the interval is empty if the set is
 // proved empty (a Farkas certificate, linprog_certify). Not a batch.
+// Without the check (linprog_checked: the default off the lean backend) the solver's verdict of
+// infeasibility empties it; the bound at the multipliers is outer either way.
 //
 // Syntax:
 //           Interval I = cut.interval_cert();
