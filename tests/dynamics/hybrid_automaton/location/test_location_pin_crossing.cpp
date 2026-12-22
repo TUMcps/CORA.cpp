@@ -34,6 +34,7 @@
 #include "cora/sets/polytope/polytope.h"
 #include "cora/sets/registry.h"
 #include "cora/sets/set.h"
+#include "cora/sets/zono_bundle/zono_bundle.h"
 #include "cora/sets/zonotope/zonotope.h"
 #include "cora/specification/specification.h"
 #include "testing.h"
@@ -196,16 +197,24 @@ void an_uncertain_start_widens_the_time() {
           {Transition(aux_plane({0, 1}, 0.5), LinearReset(Tensor::eye(2)), 2)}, flow,
           vec({0.0, 1.0})),
         c("c", Polytope::inf(2), {}, flow, vec({0.0, 0.0}));
-    const HybridReachSet R =
-        HybridAutomaton("three", {a, b, c})
-            .reach({.initial_set = Zonotope(vec({0.0, 0.0}), Tensor({{0.1, 0.0}})), .t_final = 2.0},
-                   aux_alg(0.25));
-    bool found = false;
-    for (const ReachSet<Set> &branch : R.branches) {
-        const TimeRange t = branch.time_point_times.front();
-        found = found || (branch.location == 2 && t[0] <= 0.9 && t[1] >= 1.1);
+    const HybridAutomaton HA("three", {a, b, c});
+    // one enclosure of the first crossing, and a bundle of two
+    for (const std::vector<alg::Enclose> &enclose :
+         {std::vector{alg::Enclose::box}, {alg::Enclose::box, alg::Enclose::pca}}) {
+        alg::HybridStandard options = aux_alg(0.25);
+        options.guard_intersect = alg::ZonoGirard{enclose};
+        const HybridReachSet R = HA.reach(
+            {.initial_set = Zonotope(vec({0.0, 0.0}), Tensor({{0.1, 0.0}})), .t_final = 2.0},
+            options);
+        bool found = false, bundles = false;
+        for (const ReachSet<Set> &branch : R.branches) {
+            const TimeRange t = branch.time_point_times.front();
+            found = found || (branch.location == 2 && t[0] <= 0.9 && t[1] >= 1.1);
+            bundles = bundles || branch.time_point.front().is<ZonoBundle>();
+        }
+        check(found, "an uncertain start: the jump between 0.9 and 1.1");
+        check(bundles == (enclose.size() > 1), "an uncertain start: bundles of two enclosures");
     }
-    check(found, "an uncertain start: the jump between 0.9 and 1.1");
 }
 
 
