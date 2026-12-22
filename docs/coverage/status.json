@@ -653,7 +653,7 @@
   "contSet/polytope/conPolyZono": "todo",
   "contSet/polytope/conZonotope": "property",
   "contSet/polytope/constraints": "property",
-  "contSet/polytope/contains_": "oracle",
+  "contSet/polytope/contains_": "property",
   "contSet/polytope/convHull_": "oracle",
   "contSet/polytope/copy": "todo",
   "contSet/polytope/dim": "ported",

@@ -3238,7 +3238,11 @@ PROOF_ROW(
     "a branch of the files is not what the theorem is about: the facets from vertices use svd "
     "and have no oracle operation",
     "interval.polytope polytope.and")
-PROOF_ROW("contSet/polytope/contains_", "", "polytope.contains")
+PROOF_ROW(
+    "contSet/polytope/contains_",
+    "\"inside\" is accepted up to a tolerance, the default of the test, and `Float.step_"
+    "containsRows` takes none; the benchmarks test points, which no operation covers",
+    "polytope.contains")
 PROOF_ROW("contSet/polytope/convHull_", "", "polytope.convHull")
 PROOF_ROW("contSet/polytope/empty", "", "polytope.empty")
 PROOF_ROW("contSet/polytope/enclosePoints", "", "polytope.enclosePoints")
