@@ -14,7 +14,7 @@
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
-#include "benchmark_run.h"
+#include "benchmark_run.h" // IWYU pragma: keep (CMake gives its reader the data)
 #include "nncs_reach_poly_testing.h"
 #include "oracle_testing.h"
 #include "testing.h"

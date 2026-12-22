@@ -17,14 +17,16 @@
 #include "cora/global/oracle/neural_network.h"
 #include "cora/global/oracle/poly_zonotope.h"
 #include "cora/global/tensor/tensor.h"
+#include "cora/nn/layer/layer.h"
 #include "cora/nn/neural_network/neural_network.h"
 #include "cora/sets/poly_zonotope/poly_zonotope.h"
 #include "oracle_testing.h"
 #include "testing.h"
 
 #include "benchmark_neur_net_vcas.h"
-#include "benchmark_run.h"
+#include "benchmark_run.h" // IWYU pragma: keep (CMake gives its reader the data)
 
+#include <algorithm>
 #include <cstddef>
 #include <cstdint>
 #include <optional>
