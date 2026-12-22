@@ -33,7 +33,7 @@
 //
 // See also: ConZonotope, linprog
 
-// Authors:       Claude Sonnet 5.5, Claude Opus 5.5
+// Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Claude Sonnet 5.6
 // Written:       04-November-2026
 // Last update:   22-December-2026
 // Reviewed:      ---
@@ -49,6 +49,7 @@
 #include "cora/global/settings.h"
 #include "cora/global/tensor/tensor.h"
 #include "cora/sets/polytope/polytope.h"
+#include "sets/cont_set/private/priv_check_data.h"
 #include "sets/polytope/private/priv.h"
 
 #include <cmath>
@@ -83,6 +84,13 @@ std::vector<double> aux_host_rows(const Tensor &T) {
 /// The certificates of the program with each of the costs (they share phase 1).
 std::vector<LinProgCertificate> aux_solve(const LinProg &lp,
                                           const std::vector<std::vector<double>> &costs) {
+    // an offset without a point: empty, and linprog_certify takes finite data only
+    if (priv_infeasible_offset(lp.bineq, lp.beq)) {
+        LinProgCertificate none;
+        none.empty = true;
+        none.solved.status = LinProgResult::Status::infeasible;
+        return std::vector<LinProgCertificate>(costs.size(), none);
+    }
     if (lp.n > 0) {
         return linprog_certify(lp, costs);
     }
@@ -197,7 +205,9 @@ Polytope::LinearPrograms Polytope::linear_programs(std::vector<double> lb,
         aux_check_inputs(*this, lb, ub);
     }
 
-    // 1. the programs
+    // 1. data that is not finite proves nothing
+    priv_check_data(*this);
+    // 2. the programs
     return {*this, std::move(lb), std::move(ub)};
 }
 

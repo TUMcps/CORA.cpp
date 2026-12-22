@@ -3,6 +3,7 @@
 // Two intervals meet if in every coordinate the bounds overlap, up to the tolerance (within_tol).
 // An empty member meets nothing. A point meets an interval if it is inside. Every entry of an
 // interval matrix counts. Both methods decide exactly.
+// Data that is not finite is refused (Error::reach_set_explosion, priv_check_data).
 //
 // Syntax:
 //           mask = I.is_intersecting(I2);
@@ -27,9 +28,9 @@
 //
 // See also: contains, intersect
 
-// Authors:       Claude Opus 5.5
+// Authors:       Claude Opus 5.5, Claude Sonnet 5.6
 // Written:       03-November-2026
-// Last update:   02-December-2026
+// Last update:   22-December-2026
 // Reviewed:      ---
 
 // CORA authors: Matthias Althoff, Niklas Kochdumper
@@ -45,6 +46,7 @@
 #include "cora/sets/interval/interval.h"
 #include "cora/sets/mask.h"
 #include "global/format.h"
+#include "sets/cont_set/private/priv_check_data.h"
 #include "sets/interval/private/priv_present.h"
 
 #include <string>
@@ -97,8 +99,8 @@ Mask Interval::is_intersecting(const Interval &I2, Tol tol_arg) const {
         aux_check_inputs(*this, tol_arg, inf_, I2);
     }
 
-    // 1. tolerance
-    const double tol = resolve_tol(tol_arg, inf_.dtype());
+    // 1. the tolerance, of finite data only
+    const double tol = priv_finite_tol(tol_arg, inf_.dtype(), *this, I2);
 
     // 2. the lower bound of the interval that starts first lies below the upper bound of the other
     const Tensor first = aux_below(inf_, I2.inf(), tol);
@@ -117,8 +119,8 @@ Mask Interval::is_intersecting(const Tensor &p, Tol tol_arg) const {
         aux_check_inputs(*this, tol_arg, inf_, elem_rank_, p);
     }
 
-    // 1. tolerance
-    const double tol = resolve_tol(tol_arg, inf_.dtype());
+    // 1. the tolerance, of finite data only
+    const double tol = priv_finite_tol(tol_arg, inf_.dtype(), *this, p);
 
     // 2. a point meets if contained
     return contains(p, tol);

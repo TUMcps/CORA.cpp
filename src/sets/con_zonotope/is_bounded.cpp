@@ -1,5 +1,7 @@
 // is_bounded - whether a constrained zonotope is bounded
 //
+// Data that is not finite is refused (Error::reach_set_explosion, priv_check_data).
+//
 // Syntax:
 //           res = cz.is_bounded();
 //
@@ -11,9 +13,9 @@
 //
 // See also: is_full_dim, Zonotope::is_bounded
 
-// Authors:       Claude Sonnet 5.5
+// Authors:       Claude Sonnet 5.5, Claude Sonnet 5.6
 // Written:       04-November-2026
-// Last update:   02-December-2026
+// Last update:   22-December-2026
 // Reviewed:      ---
 
 // CORA authors: Mark Wetzlinger
@@ -23,6 +25,7 @@
 
 #include "cora/global/settings.h"
 #include "cora/sets/con_zonotope/con_zonotope.h"
+#include "sets/cont_set/private/priv_check_data.h"
 
 namespace cora::sets {
 
@@ -33,7 +36,9 @@ bool ConZonotope::is_bounded() const {
     // check inputs
     InputChecks checks;
 
-    // 1. bounded
+    // 1. data that is not finite proves nothing
+    priv_check_data(*this);
+    // 2. bounded
     return true;
 }
 

@@ -36,6 +36,7 @@
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/global/linprog.h"
+#include "sets/cont_set/private/priv_check_data.h"
 #include "sets/polytope/private/priv.h"
 
 #include <algorithm>
@@ -77,6 +78,13 @@ LinProg aux_program(const HostH &H) {
 
 /// The certificates of the costs over the polytope H.
 std::vector<LinProgCertificate> aux_certify(const HostH &H, const std::vector<Row> &costs) {
+    // an offset without a point: empty, and linprog_certify takes finite data only
+    if (priv_infeasible_offset(H.b, H.be)) {
+        LinProgCertificate none;
+        none.empty = true;
+        none.solved.status = LinProgResult::Status::infeasible;
+        return std::vector<LinProgCertificate>(costs.size(), none);
+    }
     return linprog_certify(aux_program(H), costs);
 }
 
@@ -230,7 +238,7 @@ bool priv_is_empty(const HostH &H) {
         return false;
     }
     // 3. a row 0 <= b with b < 0 or 0 = b with b != 0 has no solution
-    if (aux_infeasible_zero_row(H)) {
+    if (priv_infeasible_offset(H.b, H.be) || aux_infeasible_zero_row(H)) {
         return true;
     }
     // 4. without coordinates the rows are trivial

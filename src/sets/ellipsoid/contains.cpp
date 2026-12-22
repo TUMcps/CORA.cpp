@@ -9,6 +9,7 @@
 // greatest squared scaling of it against this one, a convex quadratic over a ball solved by its
 // secular equation, is at most 1 + tol; it is not contained if it reaches out of the affine hull
 // of a degenerate ellipsoid. Not a batch.
+// Data that is not finite is refused (Error::reach_set_explosion, priv_check_data).
 //
 // Syntax:
 //           m = E.contains(p);
@@ -42,9 +43,9 @@
 //    [2] A. Kulmburg, L. Schaefer, M. Althoff. "Approximability of the containment problem for
 //        zonotopes and ellipsotopes", IEEE TAC, 2025.
 
-// Authors:       Claude Sonnet 5.5, Claude Opus 5.5
+// Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Claude Sonnet 5.6
 // Written:       04-November-2026
-// Last update:   17-December-2026
+// Last update:   22-December-2026
 // Reviewed:      ---
 
 // CORA authors: Victor Gassmann, Niklas Kochdumper, Adrian Kulmburg, Mark Wetzlinger
@@ -63,6 +64,7 @@
 #include "cora/sets/interval/interval.h"
 #include "cora/sets/mask.h"
 #include "cora/sets/zonotope/zonotope.h"
+#include "sets/cont_set/private/priv_check_data.h"
 #include "sets/ellipsoid/private/priv.h"
 
 #include <algorithm>
@@ -258,8 +260,8 @@ Mask Ellipsoid::contains(const Tensor &p, const std::string &method, Tol tol_arg
         aux_check_inputs(*this, tol_arg, Q_, p, method);
     }
 
-    // 1. tolerance
-    const double tol = resolve_tol(tol_arg, Q_.dtype());
+    // 1. the tolerance, of finite data only
+    const double tol = priv_finite_tol(tol_arg, Q_.dtype(), *this, p);
 
     // 2. one flag per point
     const Tensor flags = aux_point_flags(*this, p, tol);
@@ -274,8 +276,8 @@ bool Ellipsoid::contains(const Zonotope &S, const std::string &method, Tol tol_a
         aux_check_inputs(*this, tol_arg, Q_, S, method);
     }
 
-    // 1. tolerance
-    const double tol = resolve_tol(tol_arg, Q_.dtype());
+    // 1. the tolerance, of finite data only
+    const double tol = priv_finite_tol(tol_arg, Q_.dtype(), *this, S);
 
     // 2. a zonotope that is a point is decided as a point
     const Tensor &c = S.center().expand_dims(-1);
@@ -300,15 +302,18 @@ bool Ellipsoid::contains(const Interval &S, const std::string &method, Tol tol_a
         aux_check_inputs(*this, tol_arg, Q_, S, method);
     }
 
-    // 1. an empty interval is contained anywhere, an unbounded one nowhere (E is bounded)
+    // 1. data that is not finite proves nothing
+    priv_check_data(*this);
+    priv_check_data(S);
+    // 2. an empty interval is contained anywhere, an unbounded one nowhere (E is bounded)
     if (S.is_empty()) {
         return true;
     }
-    // 2. unbounded: not contained
+    // 3. unbounded: not contained
     if (!S.is_bounded().all()) {
         return false;
     }
-    // 3. via the zonotope
+    // 4. via the zonotope
     return contains(S.zonotope(), method, tol_arg);
 }
 
@@ -319,8 +324,8 @@ bool Ellipsoid::contains(const Ellipsoid &S, const std::string &method, Tol tol_
         aux_check_inputs(*this, tol_arg, Q_, S, method);
     }
 
-    // 1. tolerance
-    const double tol = resolve_tol(tol_arg, Q_.dtype());
+    // 1. the tolerance, of finite data only
+    const double tol = priv_finite_tol(tol_arg, Q_.dtype(), *this, S);
 
     // 2. a point
     const bool s_point = priv_is_point(S);

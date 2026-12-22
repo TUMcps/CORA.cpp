@@ -1,6 +1,7 @@
 // representsa - whether a constrained zonotope is also a set of another type
 //
 // The answer is exact. The converted set is not returned. Not a batch.
+// Data that is not finite is refused (Error::reach_set_explosion, priv_check_data).
 //
 // Syntax:
 //           res = cz.representsa(type);
@@ -38,9 +39,9 @@
 //
 // See also: is_full_dim, Zonotope::representsa
 
-// Authors:       Claude Sonnet 5.5, Claude Opus 5.5
+// Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Claude Sonnet 5.6
 // Written:       04-November-2026
-// Last update:   02-December-2026
+// Last update:   22-December-2026
 // Reviewed:      ---
 
 // CORA authors: Mark Wetzlinger, Niklas Kochdumper
@@ -54,6 +55,7 @@
 #include "cora/global/tensor/tolerance.h"
 #include "cora/sets/con_zonotope/con_zonotope.h"
 #include "sets/con_zonotope/private/priv.h"
+#include "sets/cont_set/private/priv_check_data.h"
 #include "sets/cont_set/private/priv_set_type.h"
 #include <optional>
 #include <string>
@@ -121,8 +123,8 @@ bool ConZonotope::representsa(const std::string &type, Tol tol_arg) const {
         aux_check_inputs(type, tol_arg, c_);
     }
 
-    // 1. tolerance
-    const double tol = resolve_tol(tol_arg, c_.dtype());
+    // 1. the tolerance, of finite data only
+    const double tol = priv_finite_tol(tol_arg, c_.dtype(), *this);
     // 2. the types that no set represents
     const std::optional<bool> never = aux_never(type);
     // 3. the answer, if there is one

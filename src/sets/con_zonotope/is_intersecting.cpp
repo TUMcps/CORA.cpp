@@ -4,6 +4,7 @@
 // interval enclosures overlap, which can say true for disjoint sets. The sets are compared without
 // tolerance. A point intersects if it lies in the set (a flag per point). An interval without
 // points intersects nothing. Not a batch.
+// Data that is not finite is refused (Error::reach_set_explosion, priv_check_data).
 //
 // Syntax:
 //           res = cz.is_intersecting(S);
@@ -31,9 +32,9 @@
 //
 // See also: intersect, contains
 
-// Authors:       Claude Sonnet 5.5, Claude Opus 5.5
+// Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Claude Sonnet 5.6
 // Written:       04-November-2026
-// Last update:   08-December-2026
+// Last update:   22-December-2026
 // Reviewed:      ---
 
 // CORA authors: Niklas Kochdumper
@@ -50,6 +51,7 @@
 #include "cora/sets/zonotope/zonotope.h"
 #include "global/format.h"
 #include "sets/con_zonotope/private/priv.h"
+#include "sets/cont_set/private/priv_check_data.h"
 #include "sets/zonotope/private/priv.h"
 
 #include <string>
@@ -137,10 +139,13 @@ bool ConZonotope::is_intersecting(const ConZonotope &S, const std::string &metho
         aux_check_inputs(*this, tol, c_, S, method);
     }
 
-    // 1. CORA compares the sets without a tolerance; it is only checked
+    // 1. data that is not finite proves nothing
+    priv_check_data(*this);
+    priv_check_data(S);
+    // 2. CORA compares the sets without a tolerance; it is only checked
     static_cast<void>(resolve_tol(tol, c_.dtype()));
 
-    // 2. whether they meet
+    // 3. whether they meet
     return aux_meets(*this, S, method);
 }
 
@@ -152,9 +157,12 @@ bool ConZonotope::is_intersecting(const Zonotope &Z, const std::string &method, 
         aux_check_inputs(*this, tol, c_, Z, method);
     }
 
-    // 1. a zonotope is a set without constraints
+    // 1. data that is not finite proves nothing
+    priv_check_data(*this);
+    priv_check_data(Z);
+    // 2. a zonotope is a set without constraints
     const ConZonotope S(Z);
-    // 2. whether they meet
+    // 3. whether they meet
     return aux_meets(*this, S, method);
 }
 
@@ -166,13 +174,16 @@ bool ConZonotope::is_intersecting(const Interval &I, const std::string &method, 
         aux_check_inputs(*this, tol, c_, I, method);
     }
 
-    // 1. an empty interval meets nothing
+    // 1. data that is not finite proves nothing
+    priv_check_data(*this);
+    priv_check_data(I);
+    // 2. an empty interval meets nothing
     if (I.is_empty()) {
         return false;
     }
-    // 2. an interval is a set without constraints
+    // 3. an interval is a set without constraints
     const ConZonotope S(I);
-    // 3. whether they meet
+    // 4. whether they meet
     return aux_meets(*this, S, method);
 }
 
@@ -183,8 +194,8 @@ Mask ConZonotope::is_intersecting(const Tensor &p, const std::string &method, To
         aux_check_inputs(tol_arg, c_, method, p);
     }
 
-    // 1. tolerance
-    const double tol = resolve_tol(tol_arg, c_.dtype());
+    // 1. the tolerance, of finite data only
+    const double tol = priv_finite_tol(tol_arg, c_.dtype(), *this, p);
 
     // 2. a point meets if contained
     return contains(p, "exact", tol);

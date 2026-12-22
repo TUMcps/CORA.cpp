@@ -1,6 +1,7 @@
 // support_function - the support function of a polytope
 //
 //                    rho = max_{x in P} d'x
+// Data that is not finite is refused (Error::reach_set_explosion, priv_check_data).
 //
 // A vertex polytope takes the largest dot product with its vertices (-Inf without vertices). A
 // halfspace polytope solves a linear program (-Inf if empty, Inf if unbounded in the direction);
@@ -19,9 +20,9 @@
 //
 // See also: Polytope::interval, Polytope::contains
 
-// Authors:       Claude Sonnet 5.5, Claude Opus 5.5
+// Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Claude Sonnet 5.6
 // Written:       06-November-2026
-// Last update:   02-December-2026
+// Last update:   22-December-2026
 // Reviewed:      ---
 
 // CORA authors: Viktor Kotsev, Mark Wetzlinger
@@ -33,6 +34,7 @@
 #include "cora/global/error.h"
 #include "cora/global/tensor/tensor.h"
 #include "cora/sets/polytope/polytope.h"
+#include "sets/cont_set/private/priv_check_data.h"
 #include "sets/polytope/private/priv.h"
 
 #include <limits>
@@ -79,15 +81,18 @@ Tensor aux_program(const Polytope &P, const Tensor &d) {
 // ===========================================  MAIN  =========================================== //
 
 Tensor Polytope::support_function_impl(const Tensor &d) const {
-    // 1. R^n answers without a program, the vertices by their dot products
+    // 1. data that is not finite proves nothing
+    priv_check_data(*this);
+    priv_check_direction(d);
+    // 2. R^n answers without a program, the vertices by their dot products
     if (priv_is_fullspace(*this) && !is_v_rep()) {
         return aux_fullspace(d);
     }
-    // 2. vertices
+    // 3. vertices
     if (is_v_rep()) {
         return aux_vertices(V_, d);
     }
-    // 3. the program
+    // 4. the program
     return aux_program(*this, d).reshape(Shape{});
 }
 

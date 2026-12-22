@@ -5,6 +5,7 @@
 // combinations of its generators) do, which limits the generators to at most 12. An empty set
 // contains no point. tol also decides whether a set that is a single point holds a point. Not a
 // batch. Only the verdict is returned, no certificate and no scaling.
+// Data that is not finite is refused (Error::reach_set_explosion, priv_check_data).
 //
 // Syntax:
 //           mask = cz.contains(p);
@@ -40,9 +41,9 @@
 //    [3] A. Kulmburg, I. Brkan, M. Althoff. "Search-based and stochastic solutions to the zonotope
 //        and ellipsotope containment problems", ECC 2024.
 
-// Authors:       Claude Sonnet 5.5, Claude Opus 5.5
+// Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Claude Sonnet 5.6
 // Written:       04-November-2026
-// Last update:   02-December-2026
+// Last update:   22-December-2026
 // Reviewed:      ---
 
 // CORA authors: Niklas Kochdumper, Mark Wetzlinger, Matthias Althoff, Adrian Kulmburg, Ivan Brkan
@@ -62,6 +63,7 @@
 #include "global/blocks.h"
 #include "global/format.h"
 #include "sets/con_zonotope/private/priv.h"
+#include "sets/cont_set/private/priv_check_data.h"
 
 #include <cstdint>
 #include <string>
@@ -201,8 +203,8 @@ Mask ConZonotope::contains(const Tensor &p, const std::string &method, Tol tol_a
         aux_check_inputs(*this, tol_arg, c_, p, method);
     }
 
-    // 1. tolerance
-    const double tol = resolve_tol(tol_arg, c_.dtype());
+    // 1. the tolerance, of finite data only
+    const double tol = priv_finite_tol(tol_arg, c_.dtype(), *this, p);
 
     // 2. the shape of the flags: that of the points
     Shape batch = p.shape();
@@ -224,8 +226,8 @@ bool ConZonotope::contains(const Zonotope &S, const std::string &method, Tol tol
         aux_check_inputs(*this, tol_arg, c_, S, method);
     }
 
-    // 1. tolerance
-    const double tol = resolve_tol(tol_arg, c_.dtype());
+    // 1. the tolerance, of finite data only
+    const double tol = priv_finite_tol(tol_arg, c_.dtype(), *this, S);
 
     // 2. a convex set holds a zonotope exactly if it holds its corners
     return aux_contains_points(*this, S.compact().corners().matrix_transpose(), tol);
@@ -238,8 +240,8 @@ bool ConZonotope::contains(const Interval &I, const std::string &method, Tol tol
         aux_check_inputs(*this, tol_arg, c_, I, method);
     }
 
-    // 1. tolerance
-    const double tol = resolve_tol(tol_arg, c_.dtype());
+    // 1. the tolerance, of finite data only
+    const double tol = priv_finite_tol(tol_arg, c_.dtype(), *this, I);
     // 2. an interval is the zonotope of its axes
     const Zonotope Z = I.zonotope();
     // 3. it holds the corners of the interval

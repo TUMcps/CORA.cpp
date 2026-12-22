@@ -2,6 +2,7 @@
 //
 // A point is contained if every coordinate lies between the bounds, enlarged by the tolerance:
 // inf - tol <= p <= sup + tol. An empty member contains no point. Both methods decide exactly.
+// Data that is not finite is refused (Error::reach_set_explosion, priv_check_data).
 //
 // Syntax:
 //           mask = I.contains(p);
@@ -24,9 +25,9 @@
 //
 // See also: is_intersecting, Specification::check
 
-// Authors:       Claude Opus 5.5
+// Authors:       Claude Opus 5.5, Claude Sonnet 5.6
 // Written:       02-November-2026
-// Last update:   02-December-2026
+// Last update:   22-December-2026
 // Reviewed:      ---
 
 // CORA authors: Niklas Kochdumper, Mark Wetzlinger, Adrian Kulmburg
@@ -43,6 +44,7 @@
 #include "cora/sets/interval/interval.h"
 #include "cora/sets/mask.h"
 #include "global/format.h"
+#include "sets/cont_set/private/priv_check_data.h"
 #include "sets/interval/private/priv_broadcastable.h"
 #include "sets/interval/private/priv_present.h"
 
@@ -107,8 +109,8 @@ Mask Interval::contains(const Tensor &p, Tol tol_arg) const {
         aux_check_inputs(*this, tol_arg, inf_, p);
     }
 
-    // 1. tolerance
-    const double tol = resolve_tol(tol_arg, inf_.dtype());
+    // 1. the tolerance, of finite data only
+    const double tol = priv_finite_tol(tol_arg, inf_.dtype(), *this, p);
 
     // 2. the bounds and the points broadcast to one shape (a batch of intervals, or of points)
     const Tensor zero = p.zeros_like() + inf_.zeros_like();

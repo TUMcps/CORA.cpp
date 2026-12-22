@@ -37,9 +37,9 @@
 //
 // See also: cora/sets/registry.h, plus, contains
 
-// Authors:       Claude Sonnet 5.5
+// Authors:       Claude Sonnet 5.5, Claude Sonnet 5.6
 // Written:       06-November-2026
-// Last update:   16-December-2026
+// Last update:   22-December-2026
 // Reviewed:      ---
 
 // CORA authors: Mark Wetzlinger
@@ -67,6 +67,7 @@
 #include "cora/sets/set.h"
 #include "cora/sets/zono_bundle/zono_bundle.h"
 #include "cora/sets/zonotope/zonotope.h"
+#include "sets/cont_set/private/priv_check_data.h"
 
 #include <array>
 #include <map>
@@ -165,10 +166,12 @@ constexpr Table aux_build() {
         t, [](const LevelSet &L, const Interval &I, Tol tol) { return L.contains(I, tol); });
     aux_add_predicate<BinaryOp::contains, LevelSet, Zonotope>(
         t, [](const LevelSet &L, const Zonotope &Z, Tol tol) {
+            priv_check_data(Z); // its interval would hide an infinity
             return L.contains(Z.interval(), tol);
         });
     aux_add_predicate<BinaryOp::contains, LevelSet, PolyZonotope>(
         t, [](const LevelSet &L, const PolyZonotope &P, Tol tol) {
+            priv_check_data(P); // its interval would hide an infinity
             return L.contains(P.interval(), tol);
         });
     // a box lies in a box exactly when its two corners do; the empty box lies in every box

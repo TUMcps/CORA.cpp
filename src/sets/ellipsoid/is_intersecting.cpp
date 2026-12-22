@@ -4,6 +4,7 @@
 // one meets nothing, and if one is a point (up to tol) the other must contain it. Two proper
 // ellipsoids meet if the distance of the one to the other is at most the tolerance of E. Not a
 // batch.
+// Data that is not finite is refused (Error::reach_set_explosion, priv_check_data).
 //
 // A zonotope, an interval, a constrained zonotope, a zonotope bundle or a polynomial zonotope S has
 // no exact test (Error::no_exact_alg for "exact"). "approx" bounds the quadratic form
@@ -47,9 +48,9 @@
 //
 // See also: contains, distance, quad_map
 
-// Authors:       Claude Sonnet 5.5, Claude Opus 5.5
+// Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Claude Sonnet 5.6
 // Written:       06-November-2026
-// Last update:   17-December-2026
+// Last update:   22-December-2026
 // Reviewed:      ---
 
 // CORA authors: Victor Gassmann, Mark Wetzlinger
@@ -71,6 +72,7 @@
 #include "cora/sets/zono_bundle/zono_bundle.h"
 #include "cora/sets/zonotope/zonotope.h"
 #include "global/format.h"
+#include "sets/cont_set/private/priv_check_data.h"
 #include "sets/ellipsoid/private/priv.h"
 
 #include <array>
@@ -227,8 +229,8 @@ Mask Ellipsoid::is_intersecting(const Tensor &p, Tol tol_arg) const {
         aux_check_inputs(*this, tol_arg, Q_, p);
     }
 
-    // 1. tolerance
-    const double tol = resolve_tol(tol_arg, Q_.dtype());
+    // 1. the tolerance, of finite data only
+    const double tol = priv_finite_tol(tol_arg, Q_.dtype(), *this, p);
 
     // 2. a point meets the ellipsoid if it lies in it
     return contains(p, "exact", tol);
@@ -241,8 +243,8 @@ bool Ellipsoid::is_intersecting(const Ellipsoid &S, Tol tol_arg) const {
         aux_check_inputs(*this, S, tol_arg, Q_);
     }
 
-    // 1. tolerance
-    const double tol = resolve_tol(tol_arg, Q_.dtype());
+    // 1. the tolerance, of finite data only
+    const double tol = priv_finite_tol(tol_arg, Q_.dtype(), *this, S);
     // 2. empty: no
     if (priv_is_empty(*this) || priv_is_empty(S)) {
         return false;
@@ -258,7 +260,10 @@ bool Ellipsoid::is_intersecting(const Zonotope &S, const std::string &method, To
         aux_check_inputs(*this, S.dim(), tol_arg, Q_);
     }
 
-    // 1. the test of the zonotope kind
+    // 1. data that is not finite proves nothing
+    priv_check_data(*this);
+    priv_check_data(S);
+    // 2. the test of the zonotope kind
     return aux_intersects_set(*this, S, method, tol_arg);
 }
 
@@ -269,7 +274,10 @@ bool Ellipsoid::is_intersecting(const Interval &I, const std::string &method, To
         aux_check_inputs(*this, I.dim(), tol_arg, Q_);
     }
 
-    // 1. the test of the zonotope kind
+    // 1. data that is not finite proves nothing
+    priv_check_data(*this);
+    priv_check_data(I);
+    // 2. the test of the zonotope kind
     return aux_intersects_set(*this, I, method, tol_arg);
 }
 
@@ -281,7 +289,10 @@ bool Ellipsoid::is_intersecting(const ConZonotope &S, const std::string &method,
         aux_check_inputs(*this, S.dim(), tol_arg, Q_);
     }
 
-    // 1. the test of the zonotope kind
+    // 1. data that is not finite proves nothing
+    priv_check_data(*this);
+    priv_check_data(S);
+    // 2. the test of the zonotope kind
     return aux_intersects_set(*this, S, method, tol_arg);
 }
 
@@ -292,7 +303,10 @@ bool Ellipsoid::is_intersecting(const ZonoBundle &S, const std::string &method, 
         aux_check_inputs(*this, S.dim(), tol_arg, Q_);
     }
 
-    // 1. the test of the zonotope kind
+    // 1. data that is not finite proves nothing
+    priv_check_data(*this);
+    priv_check_data(S);
+    // 2. the test of the zonotope kind
     return aux_intersects_set(*this, S, method, tol_arg);
 }
 
@@ -304,7 +318,10 @@ bool Ellipsoid::is_intersecting(const PolyZonotope &S, const std::string &method
         aux_check_inputs(*this, S.dim(), tol_arg, Q_);
     }
 
-    // 1. the test of the zonotope kind
+    // 1. data that is not finite proves nothing
+    priv_check_data(*this);
+    priv_check_data(S);
+    // 2. the test of the zonotope kind
     return aux_intersects_set(*this, S, method, tol_arg);
 }
 

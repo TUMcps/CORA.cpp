@@ -5,6 +5,7 @@
 // '==' needs the lower bound below 0 and the upper bound above 0, each up to tol
 // (docs/cora-differences.md). False is certain, true says nothing (the enclosure can be larger than
 // the set). An empty set meets nothing. Raises Error::dimension_mismatch if the dimensions differ.
+// Data that is not finite is refused (Error::reach_set_explosion, priv_check_data).
 //
 // Syntax:
 //           b = L.is_intersecting(S);
@@ -30,9 +31,9 @@
 //    [1] N. Kochdumper, M. Althoff. "Reachability analysis for hybrid systems with nonlinear guard
 //        sets", HSCC 2020.
 
-// Authors:       Claude Sonnet 5.5
+// Authors:       Claude Sonnet 5.5, Claude Sonnet 5.6
 // Written:       11-November-2026
-// Last update:   02-December-2026
+// Last update:   22-December-2026
 // Reviewed:      ---
 
 // CORA authors: Niklas Kochdumper, Mark Wetzlinger
@@ -46,6 +47,7 @@
 #include "cora/global/within_tol.h"
 #include "cora/sets/cont_set/cont_set.h"
 #include "cora/sets/level_set/level_set.h"
+#include "sets/cont_set/private/priv_check_data.h"
 
 #include <cstddef>
 #include <string>
@@ -69,6 +71,14 @@ bool aux_row_may_hold(CompOp op, double lo, double hi, double tol) {
         return (hi > 0 || within_tol(hi, 0.0, tol)) && (lo < 0 || within_tol(lo, 0.0, tol));
     }
     CORA_FAIL(Error::report_to_dev, "an unknown comparison");
+}
+
+
+/// The values of the constraints over I, refused where they are NaN.
+Interval aux_finite_values(const LevelSet &L, const Interval &I) {
+    const Interval F = L.fun_han(I);
+    priv_check_data(F);
+    return F;
 }
 
 
@@ -96,8 +106,8 @@ bool LevelSet::is_intersecting(const ContSet &S, Tol tol_arg) const {
         aux_check_inputs(*this, tol_arg, S);
     }
 
-    // 1. tolerance
-    const double tol = resolve_tol(tol_arg, S.interval().inf().dtype());
+    // 1. the tolerance, of finite data only
+    const double tol = priv_finite_tol(tol_arg, S.interval().inf().dtype(), S);
 
     // 2. the interval enclosure of the set
     const Interval I = S.interval();
@@ -106,7 +116,7 @@ bool LevelSet::is_intersecting(const ContSet &S, Tol tol_arg) const {
         return false;
     }
     // 4. the constraints over the interval
-    const Interval F = fun_han(I);
+    const Interval F = aux_finite_values(*this, I);
     // 5. their bounds
     const std::vector<double> lo = F.inf().data(), hi = F.sup().data();
     // 6. every constraint
