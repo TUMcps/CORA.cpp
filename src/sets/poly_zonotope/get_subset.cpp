@@ -1,12 +1,13 @@
 // get_subset - a polynomial zonotope with factors fixed to values or restricted to intervals
 //
 // A factor given a value v is substituted: each generator that uses it is scaled by the power v^e
-// of its exponent e. A factor given an interval [c - r, c + r] of [-1, 1] is replaced by c + r a, a
-// in [-1, 1]: each generator of exponent e in it becomes e + 1 generators with the terms of (c + r
-// a)^e, and an interval that is [-1, 1] changes nothing. The factors are treated one after the
-// other. Afterwards equal exponents add up, the generators without exponents move to the center and
-// the factors that no generator uses go. A set that is left without generators is a point, returned
-// as a polynomial zonotope.
+// of its exponent e. Of several values only the first may lie outside [-1, 1] (Error::wrong_value
+// otherwise): a later substitution of a larger value is not proven. A factor given an interval [c -
+// r, c + r] of [-1, 1] is replaced by c + r a, a in [-1, 1]: each generator of exponent e in it
+// becomes e + 1 generators with the terms of (c + r a)^e, and an interval that is [-1, 1] changes
+// nothing. The factors are treated one after the other. Afterwards equal exponents add up, the
+// generators without exponents move to the center and the factors that no generator uses go. A set
+// that is left without generators is a point, returned as a polynomial zonotope.
 //
 // Syntax:
 //           S = pZ.get_subset(ids, val);
@@ -16,7 +17,8 @@
 //           pZ - a polynomial zonotope of dimension n
 //           ids - the identifiers of the factors that change; Error::wrong_value if the set lacks
 //             one
-//           val - the value of each factor (k), one per identifier, k at least the number of ids
+//           val - the value of each factor (k), one per identifier, k at least the number of ids;
+//             all but the first in [-1, 1]
 //           I - the interval of each factor, one per identifier, not empty; the factor i is
 //             replaced by center(I)_i + radius(I)_i a
 //
@@ -25,9 +27,9 @@
 //
 // See also: resolve, rm_id
 
-// Authors:       Claude Sonnet 5.5
+// Authors:       Claude Sonnet 5.5, Claude Sonnet 5.6
 // Written:       23-November-2026
-// Last update:   02-December-2026
+// Last update:   21-December-2026
 // Reviewed:      ---
 
 // CORA authors: Niklas Kochdumper
@@ -43,6 +45,7 @@
 #include "sets/poly_zonotope/private/priv.h"
 
 #include <algorithm>
+#include <cmath>
 #include <cstddef>
 #include <cstdint>
 #include <string>
@@ -169,6 +172,13 @@ PolyZonotope aux_finish(const PolyZonotope &set, State &s) {
 void aux_check_inputs(const Tensor &val, const std::vector<int64_t> &ids) {
     if (!(val.ndim() == 1 && val.shape()[0] >= int64_t(ids.size()))) {
         CORA_FAIL(Error::wrong_value, std::string("val needs one value per identifier"));
+    }
+    // the substitutions after the first are proven for values in [-1, 1] only
+    for (std::size_t i = 1; i < ids.size(); ++i) {
+        if (!(std::abs(val.slice(-1, int64_t(i), int64_t(i) + 1).item()) <= 1.0)) {
+            CORA_FAIL(Error::wrong_value, std::string("several factors take values in [-1, 1] "
+                                                      "only; the first may lie outside"));
+        }
     }
 }
 

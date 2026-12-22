@@ -10,9 +10,9 @@
 // sets and compares up to order. The test restricts to the sets where the two agree: a set with
 // itself (the same order) and with sets that differ in the center or in the columns.
 
-// Authors:       Claude Sonnet 5.5
+// Authors:       Claude Sonnet 5.5, Claude Sonnet 5.6
 // Written:       23-November-2026
-// Last update:   09-December-2026
+// Last update:   21-December-2026
 // Reviewed:      ---
 
 // ORACLE: contSet/@polyZonotope/replaceId.m
@@ -171,6 +171,11 @@ int main() {
             const std::vector<int64_t> &id = P.ids();
             const Tensor all = aux_values(rnd, id.size());
             oracle::check("all", P.resolve(all), L.resolve(all));
+            // the first value (the smallest identifier) may leave [-1, 1]
+            std::vector<double> wide = all.data();
+            wide[0] = 3.0;
+            const Tensor w = Tensor::from_data(wide, {int64_t(wide.size())});
+            oracle::check("first outside", P.resolve(w), L.resolve(w));
             // some of the factors, not in ascending order
             const std::vector<int64_t> some = {id[1], id[0]};
             const Tensor x = aux_values(rnd, 2);

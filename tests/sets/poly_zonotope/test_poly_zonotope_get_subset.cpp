@@ -4,9 +4,9 @@
 // An interval [c - r, c + r]: the factor is c + r a for the new a. [-1, 1] changes nothing. Equal
 // exponents are merged, constants join the center, unused factors go.
 
-// Authors:       Claude Sonnet 5.5
+// Authors:       Claude Sonnet 5.5, Claude Sonnet 5.6
 // Written:       23-November-2026
-// Last update:   09-December-2026
+// Last update:   22-December-2026
 // Reviewed:      ---
 
 // CORA authors: Niklas Kochdumper
@@ -90,6 +90,10 @@ int main() {
     check(test::raises([&] { Q.get_subset({1, 2}, Interval(vec({0.0}), vec({0.5}))); },
                        Error::wrong_value, "get_subset: val needs one interval"),
           "get_subset: too few intervals");
+    // of several values only the first may lie outside [-1, 1]
+    check(test::raises([&] { Q.get_subset({1, 2}, vec({0.5, 1.5})); }, Error::wrong_value,
+                       "several factors take values in [-1, 1] only"),
+          "get_subset: a later value outside [-1, 1]");
     ChecksScope off(false);
     check(Q.get_subset({1}, vec({0.5})).dim() == 2, "get_subset: valid with the checks off");
     return test::finish("poly_zonotope get_subset");

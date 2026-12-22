@@ -12,7 +12,8 @@
 //
 // Inputs:
 //           pZ - a polynomial zonotope of dimension n
-//           x - the value of each factor in ids (k), in the order of ids
+//           x - the value of each factor in ids (k), in the order of ids; only the value of the
+//             smallest identifier may lie outside [-1, 1] (Error::wrong_value)
 //           ids - distinct identifiers of the set, as many as entries of x (Error::wrong_value
 //             otherwise); optional, default: all of them, in the order of the set
 //
@@ -21,9 +22,9 @@
 //
 // See also: get_subset, subs
 
-// Authors:       Claude Sonnet 5.5
+// Authors:       Claude Sonnet 5.5, Claude Sonnet 5.6
 // Written:       23-November-2026
-// Last update:   02-December-2026
+// Last update:   21-December-2026
 // Reviewed:      ---
 
 // CORA authors: Niklas Kochdumper
@@ -38,6 +39,7 @@
 #include "sets/poly_zonotope/private/priv.h"
 
 #include <algorithm>
+#include <cmath>
 #include <cstddef>
 #include <cstdint>
 #include <optional>
@@ -92,6 +94,15 @@ void aux_check_inputs(const Tensor &x, const std::vector<int64_t> &id,
           std::all_of(id.begin(), id.end(),
                       [&](int64_t v) { return priv_find_id(id_, v) >= 0; }))) {
         CORA_FAIL(Error::wrong_value, std::string("invalid ids"));
+    }
+    // get_subset's checks are off inside resolve: all but the smallest identifier in [-1, 1]
+    const auto first = std::min_element(id.begin(), id.end());
+    for (std::size_t k = 0; k < id.size(); ++k) {
+        if (k != std::size_t(first - id.begin()) &&
+            !(std::abs(x.slice(-1, int64_t(k), int64_t(k) + 1).item()) <= 1.0)) {
+            CORA_FAIL(Error::wrong_value, std::string("several factors take values in [-1, 1] "
+                                                      "only; the first may lie outside"));
+        }
     }
 }
 

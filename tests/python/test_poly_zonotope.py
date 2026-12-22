@@ -1,9 +1,9 @@
 """test_poly_zonotope - the PolyZonotope class in Python: constructors, queries and set operations.
 """
 
-# Authors:       Claude Sonnet 5.5
+# Authors:       Claude Sonnet 5.5, Claude Sonnet 5.6
 # Written:       11-November-2026
-# Last update:   ---
+# Last update:   21-December-2026
 # Reviewed:      ---
 
 # CORA authors: Niklas Kochdumper, Tobias Ladner
@@ -244,6 +244,12 @@ class Substitution(unittest.TestCase):
         # a wrong number of values
         with self.assertRaises(cora.errors.WrongValue):
             P.resolve(np.array([0.5, 0.5, 0.5]))
+        # of several values only the first may lie outside [-1, 1]
+        with self.assertRaises(cora.errors.WrongValue):
+            P.resolve(np.array([0.5, 1.5]))
+        with self.assertRaises(cora.errors.WrongValue):
+            P.get_subset([1, 2], np.array([0.5, -1.5]))
+        self.assertEqual(len(list(P.get_subset([1, 2], np.array([1.5, 0.5])).id)), 0)
 
     def test_sum_and_stack(self):
         # the sum, the stack, the restructure and the type test

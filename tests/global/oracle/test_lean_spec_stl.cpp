@@ -7,9 +7,9 @@
 // getTimes on the numbered formula. A formula is compared as its wire form (lean/stl.h), so the
 // structure and every number must be the same; the identifiers are not part of it.
 
-// Authors:       Claude Opus 5.5
+// Authors:       Claude Opus 5.5, Claude Sonnet 5.6
 // Written:       25-November-2026
-// Last update:   ---
+// Last update:   21-December-2026
 // Reviewed:      ---
 
 // ORACLE: specification/@stl/and.m
@@ -291,6 +291,17 @@ int main() {
                 "disjunctiveNormalForm(nnf)",
                 lean::stl_json(nnf.disjunctive_normal_form(StlNnf::given)),
                 lean::ask_stl("stl.disjunctiveNormalForm", nnf, {given}).get<cora::Json>("phi"));
+        }
+    });
+    // nested next with exact and inexact sums: merged only where the sum is exact
+    oracle::run("stl.combineNext", [&](oracle::Random &) {
+        const Stl p = x[0] < 5.0;
+        for (const double a : {0.0, 0.1, 0.2, 0.25, 0.5, 1.0, 0x1p-60, 3.0}) {
+            for (const double b : {0.0, 0.1, 0.2, 0.25, 0.5, 1.0, 0x1p-60, 3.0}) {
+                const Stl phi = p.next(b).next(a);
+                aux_same("combineNext nested", lean::stl_json(phi.combine_next()),
+                         lean::ask_stl("stl.combineNext", phi).get<cora::Json>("phi"));
+            }
         }
     });
     // the parts of a formula and its times
