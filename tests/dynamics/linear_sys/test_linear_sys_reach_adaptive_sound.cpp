@@ -18,6 +18,7 @@
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
+#include "adaptive_sound_testing.h"
 #include "cora/global/json.h"
 #include "cora/global/tensor/tensor.h"
 #include "dynamics/linear_sys/private/priv_reach_adaptive_sound.h"
@@ -28,8 +29,6 @@
 #include <cmath>
 #include <cstddef>
 #include <cstdint>
-#include <filesystem>
-#include <fstream>
 #include <iostream>
 #include <limits>
 #include <optional>
@@ -47,73 +46,6 @@ namespace {
 using Steps = std::optional<std::vector<AdaptiveSoundStep>>;
 
 
-// The fixtures ------------------------------------------------------------------------------------
-
-/// A scalar as the fixtures write it, "m*2^e".
-double aux_value(const std::string &text) {
-    const std::size_t star = text.find("*2^");
-    return std::ldexp(std::stod(text.substr(0, star)), std::stoi(text.substr(star + 3)));
-}
-
-/// The entries of the matrix `name`, row-major, and its number of columns (0 if absent).
-std::vector<double> aux_matrix(const Json &j, const std::string &name, int64_t &cols) {
-    std::vector<double> out;
-    cols = 0;
-    if (const Json *M = j.find(name)) {
-        cols = M->at("cols").integer();
-        for (const Json &x : M->at("data").items) {
-            out.push_back(aux_value(x.text));
-        }
-    }
-    return out;
-}
-
-/// The system of a request; no input and the identity as output matrix where it has none.
-VerifyZonoSystem aux_system(const Json &req) {
-    VerifyZonoSystem S;
-    int64_t one = 0;
-    const std::vector<double> A = aux_matrix(req, "A", S.n);
-    S.A = Tensor::from_data(A, {S.n, S.n});
-    S.x0 = aux_matrix(req, "x0", one);
-    S.G0 = aux_matrix(req, "G0", S.m);
-    S.B = aux_matrix(req, "B", S.k);
-    S.uc = aux_matrix(req, "uc", one);
-    S.GU = aux_matrix(req, "GU", S.p);
-    int64_t n = 0;
-    S.C = aux_matrix(req, "C", n);
-    S.q = int64_t(S.C.size()) / S.n;
-    if (S.C.empty()) {
-        S.C = Tensor::eye(S.n).data();
-        S.q = S.n;
-    }
-    return S;
-}
-
-/// The options of a request.
-AdaptiveSoundOptions aux_options(const Json &req) {
-    AdaptiveSoundOptions opt;
-    opt.t_final = aux_value(req["tFinal"].text);
-    opt.error = aux_value(req["error"].text);
-    opt.levels = int(req["levels"].integer());
-    opt.max_trials = req["maxTrials"].integer();
-    if (const Json *skip = req.find("skip")) {
-        for (const Json &s : skip->items) {
-            opt.skip.push_back({s[0].integer(), s[1].integer()});
-        }
-    }
-    return opt;
-}
-
-/// The Lyapunov weight of a request, if it has one.
-void aux_set_weight(VerifyZonotopeStepper &stepper, const Json &req) {
-    if (req.find("P")) {
-        int64_t n = 0;
-        std::vector<double> P = aux_matrix(req, "P", n), L = aux_matrix(req, "L", n);
-        stepper.set_weight(std::move(P), std::move(L), aux_value(req["a"].text));
-    }
-}
-
-
 // The comparison ----------------------------------------------------------------------------------
 
 /// Counts the values compared, and those that differ.
@@ -121,7 +53,7 @@ struct Count {
     int64_t values = 0, wrong = 0;
     void operator()(double mine, const Json &theirs) {
         ++values;
-        wrong += mine == aux_value(theirs.text) ? 0 : 1;
+        wrong += mine == test::wire_value(theirs.text) ? 0 : 1;
     }
     void operator()(const std::vector<double> &mine, const Json &theirs) {
         const std::vector<Json> &data = theirs["data"].items;
@@ -195,27 +127,18 @@ void aux_pass_agrees(const std::string &name, VerifyZonotopePass &pass, const St
 
 /// Every fixture: the steps against the expected ones and the pass on their grid.
 void fixtures_agree() {
-    const std::filesystem::path file =
-        std::filesystem::path(__FILE__).parent_path() / "fixtures" / "reach_adaptive_sound.jsonl";
-    std::ifstream in(file);
-    std::string line;
-    int fixtures = 0;
     Count total;
-    while (std::getline(in, line)) {
-        const Json j = Json::parse(line);
-        const Json &req = j["request"];
-        const std::string name = "fixture " + req["id"].text;
-        VerifyZonotopePass pass(aux_system(req));
-        aux_set_weight(pass, req);
-        const Steps steps = priv_reach_adaptive_sound(pass, aux_options(req));
-        aux_compare(name, steps, j["expected"], total);
+    const std::vector<test::AdaptiveCase> fixtures = test::adaptive_fixtures();
+    for (const test::AdaptiveCase &c : fixtures) {
+        VerifyZonotopePass pass = test::adaptive_pass(c);
+        const Steps steps = priv_reach_adaptive_sound(pass, c.options);
+        aux_compare(c.name, steps, c.expected, total);
         if (steps) {
-            aux_pass_agrees(name, pass, steps);
+            aux_pass_agrees(c.name, pass, steps);
         }
-        ++fixtures;
     }
-    check(fixtures == 8 && total.values > 0, "eight fixtures were read from " + file.string());
-    std::cout << fixtures << " fixtures, " << total.values << " values equal\n";
+    check(fixtures.size() == 8 && total.values > 0, "eight fixtures were read");
+    std::cout << fixtures.size() << " fixtures, " << total.values << " values equal\n";
 }
 
 /// A damped rotation of two states with a varying input.

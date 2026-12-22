@@ -33,6 +33,8 @@
 #include <initializer_list>
 #include <limits>
 #include <optional>
+#include <stdexcept>
+#include <string>
 #include <utility>
 #include <vector>
 
@@ -96,6 +98,42 @@ void aux_weight_fields(std::vector<Operand> &fields, const std::optional<VerifyW
     fields.push_back({"P", Tensor(weight->P)});
     fields.push_back({"L", Tensor(weight->L)});
     fields.push_back({"a", weight->a});
+}
+
+
+/// An output set {c, G, r}.
+AdaptiveSoundSet aux_adaptive_set(const Reply &set) {
+    return {set.get<Tensor>("c"), set.get<Tensor>("r"), set.get<std::vector<Tensor>>("G")};
+}
+
+/// A step of the adaptive reach, its sets null where it is skipped.
+AdaptiveSoundStep aux_adaptive_step(const Reply &s) {
+    AdaptiveSoundStep step{s.get<int64_t>("start"),
+                           s.get<int64_t>("width"),
+                           s.get<double>("timeStep"),
+                           s.get<double>("budget"),
+                           s.get<double>("error"),
+                           s.get<double>("errorEnd"),
+                           std::nullopt};
+    const Reply over = s.member("timeInterval");
+    if (!over.is_null()) {
+        step.sets.emplace(aux_adaptive_set(over), aux_adaptive_set(s.member("timePoint")));
+    }
+    return step;
+}
+
+/// The oracle's reply, or none where it says that the adaptive reach has no steps; any other
+/// failure (a request it cannot read) is raised.
+std::optional<Reply> aux_ask_adaptive(const std::vector<Operand> &fields) {
+    try {
+        return ask("linearSys.reachAdaptiveSound", fields);
+    } catch (const std::runtime_error &error) {
+        const std::string text = error.what();
+        if (text.find("a step of the finest level exceeds") == std::string::npos) {
+            throw;
+        }
+        return std::nullopt;
+    }
 }
 
 
@@ -458,6 +496,38 @@ std::optional<std::vector<std::optional<VerifyZonotopeStep>>> LinearSys::verify_
         out.emplace_back(VerifyZonotopeStep{set.get<Tensor>("c"), set.get<Tensor>("r"),
                                             set.get<std::vector<Tensor>>("G"),
                                             s.get<std::vector<bool>>("flags")});
+    }
+    return out;
+}
+
+
+// The adaptive reach ------------------------------------------------------------------------------
+
+std::optional<std::vector<AdaptiveSoundStep>> LinearSys::reach_adaptive_sound(
+    const cora::Tensor &x0, const cora::Tensor &G0, const cora::Tensor &uc, const cora::Tensor &GU,
+    const AdaptiveSoundRequest &request, const std::optional<VerifyWeight> &weight) const {
+    // the system and the weight, without specifications
+    std::vector<Operand> fields = aux_zonotope_fields(A_, B_, C_, x0, G0, uc, GU, {});
+    fields.pop_back();
+    aux_weight_fields(fields, weight);
+    // the horizon, the error bound and the grid
+    std::vector<std::vector<int64_t>> skip;
+    for (const auto &[from, to] : request.skip) {
+        skip.push_back({from, to});
+    }
+    fields.push_back({"tFinal", request.t_final});
+    fields.push_back({"error", request.error});
+    fields.push_back({"levels", request.levels});
+    fields.push_back({"skip", skip});
+    fields.push_back({"maxTrials", request.max_trials});
+    // the steps, if there are any
+    const std::optional<Reply> r = aux_ask_adaptive(fields);
+    if (!r) {
+        return std::nullopt;
+    }
+    std::vector<AdaptiveSoundStep> out;
+    for (const Reply &s : r->list("steps")) {
+        out.push_back(aux_adaptive_step(s));
     }
     return out;
 }

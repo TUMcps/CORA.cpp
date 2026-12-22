@@ -117,15 +117,12 @@ the first step, is not a step of the proven algorithm.
 
 ### The adaptive steps of `alg::ReachAvoidZonotope` (CORA.cpp#641)
 
-| op (proposed) | CORALean definition | request fields | reply |
-|---|---|---|---|
-| `linearSys.reachAdaptiveSound` | `LinearSys.reachAdaptiveSoundFloat` (`ReachAdaptiveSoundFloat.lean`) | `A`, `x0`, `G0`, `B`, `uc`, `GU`, `C`, the weight `P`, `L`, `a`, `tFinal`, `error`, `levels`, `skip` (stretches of cells), `maxTrials` | `steps`: `start`, `width`, `timeStep`, `budget`, `error`, `errorEnd`, `timeInterval`, `timePoint`, or no steps |
-
-`test_linear_sys_reach_adaptive_sound` compares `priv_reach_adaptive_sound` with CORALean's fixtures
-12700 to 12707 of this op, bit for bit. Its sets over the steps are those of
-`linearSys.verifyZonotopePass` on the grid of the steps, which the oracle serves
-(`test_lean_linear_sys_verify_zonotope`); the choice of the steps, their errors and the sets at their
-ends are not compared with the oracle yet.
+`linearSys.reachAdaptiveSound` serves `LinearSys.reachAdaptiveSoundFloat`, proven an enclosure at
+every sound dtype (`reachAdaptiveSoundFloat_outer`), and `verify` with `alg::ReachAvoidZonotope`
+(`priv_reach_adaptive_sound.cpp`) runs it at nearest. `test_lean_linear_sys_reach_adaptive_sound`
+compares every step, bit for bit: its cells, step size, budget, errors and both sets, on the fixtures
+12700 to 12707, random systems and degenerate ones. The error bound of each run and the Lyapunov
+weight that is tried are CORA.cpp's tuning.
 
 ## Krylov support function verify (PR "verify/krylov-port", part of #45)
 
