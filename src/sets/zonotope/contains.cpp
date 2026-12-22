@@ -7,12 +7,11 @@
 // "exact" picks polymax below dimension 4. A zonotope that is not full-dimensional is enlarged by
 // tol. Not for a batch.
 //
-// "approx" (for sets) is the sufficient test [1], a linear program. While its answers are checked
-// (linprog_checked: by default on the lean backend), the program suggests a witness, and true comes
-// only from Zonotope.containsZonotope of CORALean in directed rounding (priv_contains_zonotope),
-// without a tolerance. That needs slack: a set that touches the boundary of Z, such as Z itself,
-// and any set in a flat Z are answered with false. Unchecked, the answer is the solver's: S lies in
-// Z scaled by at most 1 + tol, tol relative to the size of the sets.
+// "approx" (for sets) is the sufficient test [1], a linear program. Checked (linprog_checked: by
+// default on lean), true comes only with a proof (priv_contains_zonotope), without tol: a set
+// that touches the boundary, and any set in a flat Z, has none. Unchecked, S lies in Z scaled by at
+// most 1 + tol, tol relative to the size of the sets. A NaN, or an infinite entry other than the
+// end of an interval, is Error::reach_set_explosion.
 //
 // Syntax:
 //           mask = Z.contains(p);
@@ -76,6 +75,7 @@
 #include "cora/global/within_tol.h"
 #include "cora/sets/zonotope/zonotope.h"
 #include "global/format.h"
+#include "sets/cont_set/private/priv_check_finite.h"
 #include "sets/zonotope/private/priv.h"
 #include "sets/zonotope/private/priv_stacking.h"
 
@@ -219,8 +219,7 @@ bool aux_contains_zonotope(const Zonotope &Z, const Zonotope &S, const std::stri
         return priv_containment_scaling(priv_host_zonotope(inner), priv_host_zonotope(outer)) <=
                1 + tol;
     }
-    // 5. the exact methods
-    // "exact" is the vertex search from dimension 4 on
+    // 5. the exact methods: "exact" is the vertex search from dimension 4 on
     const bool polymax = method == "exact:polymax" || (method == "exact" && Z.dim() < 4);
     if (polymax) {
         return aux_contains_polymax(outer, inner, tol);
@@ -266,6 +265,15 @@ Mask aux_contains_matrices(const Zonotope &Z, const Tensor &M, const std::string
 
 
 // Checks ------------------------------------------------------------------------------------------
+
+/// Raises if the zonotope or a point is not finite: a comparison with NaN would answer something.
+void aux_check_finite(const Zonotope &Z, const Tensor &p) {
+    priv_check_finite(Z);
+    if (!priv_all_finite(p)) {
+        CORA_FAIL(Error::reach_set_explosion,
+                  "the points have NaN or infinite entries, so no test on them has an answer");
+    }
+}
 
 /// Raises if the inputs of Zonotope::contains are wrong.
 void aux_check_inputs(const Zonotope &self, const Tol &tol_arg, const Tensor &c, const Zonotope &S,
@@ -329,23 +337,25 @@ Mask Zonotope::contains(const Tensor &p, const std::string &method, Tol tol_arg)
         aux_check_points(*this, p, method, tol_arg);
     }
 
-    // 1. tolerance
+    // 1. a NaN or an infinite entry has no answer
+    aux_check_finite(*this, p);
+    // 2. tolerance
     const double tol = resolve_tol(tol_arg, c_.dtype());
-    // 2. matrices in a matrix zonotope: one set, matrices of its shape
+    // 3. matrices in a matrix zonotope: one set, matrices of its shape
     if (elem_rank_ == 2) {
         return aux_contains_matrices(*this, p, method, tol);
     }
-    // 3. points of a vector zonotope: rows (..., n), the batch shape of the flags
+    // 4. points of a vector zonotope: rows (..., n), the batch shape of the flags
     Shape batch = p.shape();
-    // 4. the point rows without their entries
+    // 5. the point rows without their entries
     batch.pop_back();
-    // 5. flags: the points tested as columns (n, N), in the size one if the set is of another size
+    // 6. flags: the points tested as columns (n, N), in the size one if the set is of another size
     const double k = aux_size_factor(*this, *this);
     const Tensor columns = p.reshape({p.numel() / dim(), dim()}).matrix_transpose();
     const std::vector<double> flags = k == 1.0
                                           ? aux_contains_matrix(*this, columns, tol)
                                           : aux_contains_matrix(*this * k, columns * k, tol * k);
-    // 6. mask
+    // 7. mask
     return Mask(Tensor::like(c_, flags, batch));
 }
 
@@ -356,9 +366,12 @@ bool Zonotope::contains(const Zonotope &S, const std::string &method, Tol tol_ar
         aux_check_inputs(*this, tol_arg, c_, S, method);
     }
 
-    // 1. tolerance
+    // 1. a NaN or an infinite entry has no answer
+    priv_check_finite(*this);
+    priv_check_finite(S);
+    // 2. tolerance
     const double tol = resolve_tol(tol_arg, c_.dtype());
-    // 2. containment
+    // 3. containment
     return aux_contains_zonotope(*this, S, method, tol);
 }
 
@@ -369,9 +382,16 @@ bool Zonotope::contains(const Interval &I, const std::string &method, Tol tol_ar
         aux_check_inputs(*this, tol_arg, c_, I, method);
     }
 
-    // 1. tolerance
+    // 1. a NaN or an infinite entry has no answer
+    priv_check_finite(*this);
+    priv_check_finite(I);
+    // 2. tolerance
     const double tol = resolve_tol(tol_arg, c_.dtype());
-    // 2. an interval is the zonotope of its axes
+    // 3. a zonotope is bounded, an interval with an infinite end is not
+    if (!priv_all_finite(I.inf()) || !priv_all_finite(I.sup())) {
+        return false;
+    }
+    // 4. an interval is the zonotope of its axes
     return aux_contains_zonotope(*this, I.zonotope(), method, tol);
 }
 

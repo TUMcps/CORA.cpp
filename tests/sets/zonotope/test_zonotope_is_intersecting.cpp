@@ -22,6 +22,7 @@
 #include "testing.h"
 
 #include <cmath>
+#include <limits>
 #include <optional>
 #include <string>
 #include <vector>
@@ -158,6 +159,49 @@ void tiny_sets(const std::string &b, const std::string &setting) {
     }
 }
 
+/// A NaN or an infinite entry in a center, a generator or a point has no answer, whatever the
+/// method; the infinite ends of an interval are meant, and its NaN are not.
+void not_finite(const std::string &b) {
+    constexpr double kNan = std::numeric_limits<double>::quiet_NaN();
+    constexpr double kInf = std::numeric_limits<double>::infinity();
+    const Zonotope Z(vec({0.0, 0.0}), Tensor({{1.0, 0.0}, {0.0, 1.0}, {0.5, 0.5}}));
+    const Interval box(vec({0.0, 0.0}), vec({0.1, 0.1}));
+    const auto refused = [&](const auto &call, const std::string &what) {
+        check(test::raises(call, Error::reach_set_explosion), b + ": refused: " + what);
+    };
+    for (const std::string method : {"exact", "approx"}) {
+        for (const double bad : {kNan, kInf, -kInf}) {
+            const std::string at = ", " + method + ", " + std::to_string(bad);
+            const Zonotope center(vec({bad, 0.0}), Z.generators());
+            const Zonotope generator(Z.center(), Tensor({{1.0, 0.0}, {bad, 1.0}}));
+            // either set, whatever the other operand is
+            for (const Zonotope &S : {center, generator}) {
+                refused([&] { return Z.is_intersecting(S, method); }, "the second set" + at);
+                refused([&] { return S.is_intersecting(Z, method); }, "the first set" + at);
+                refused([&] { return S.is_intersecting(box, method); }, "with an interval" + at);
+                refused([&] { return S.is_intersecting(vec({0.0, 0.0}), method).all(); },
+                        "with a point" + at);
+            }
+            refused([&] { return Z.is_intersecting(vec({0.0, bad}), method).all(); },
+                    "a point" + at);
+        }
+        refused([&] { return Z.is_intersecting(Interval(vec({kNan, 0.0}), box.sup()), method); },
+                "a NaN in an interval, " + method);
+    }
+    // half spaces, a strip and the plane
+    for (const std::string method : {"exact", "approx"}) {
+        const auto meets = [&](double a, double b1, double c, double d) {
+            return Z.is_intersecting(Interval(vec({a, b1}), vec({c, d})), method);
+        };
+        check(meets(1.0, -kInf, kInf, kInf) && meets(-kInf, -kInf, -1.0, kInf) &&
+                  meets(-kInf, -kInf, kInf, kInf) && meets(-kInf, 1.4, kInf, 1.6),
+              b + ": an unbounded interval meets the zonotope, " + method);
+        check(!meets(1.6, -kInf, kInf, kInf) && !meets(-kInf, -kInf, -3.0, kInf) &&
+                  !meets(-kInf, 1.6, kInf, 1.7) && !meets(1e6, -kInf, kInf, kInf),
+              b + ": an unbounded interval apart from it, " + method);
+    }
+}
+
 } // namespace
 
 
@@ -169,6 +213,7 @@ int main() {
             every_scale(b, setting);
             tiny_sets(b, setting);
         }
+        not_finite(b);
         intersecting_known(b);
         intersecting_property(b);
     });
