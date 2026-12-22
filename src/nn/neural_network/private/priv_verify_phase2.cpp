@@ -16,7 +16,7 @@
 
 // Authors:       Claude Opus 5.5
 // Written:       21-November-2026
-// Last update:   03-December-2026
+// Last update:   22-December-2026
 // Reviewed:      ---
 
 // CORA.cpp only: Phase 2 of verify's bounding (memory budget, CROWN, slopes, crown-bab)
@@ -1060,7 +1060,7 @@ bool ConZonotopeBounding::aux_lean_root(const NnProblem &problem,
             // every polytope of the interval's case excluded by the zonotope's margins
             const Tensor lower = aux_margins(out);
             stats["lean_root_margin"] = lower.max(2).min().item();
-            if (aux_excluded_lower(lower, ci).min().item() <= 0) {
+            if (!(aux_excluded_lower(lower, ci).min().item() > 0)) {
                 return false;
             }
         }

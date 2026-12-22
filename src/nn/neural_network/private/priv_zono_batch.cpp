@@ -17,7 +17,7 @@
 
 // Authors:       Claude Opus 5.5
 // Written:       21-November-2026
-// Last update:   01-December-2026
+// Last update:   22-December-2026
 // Reviewed:      ---
 
 // CORA authors: Lukas Koller, Tobias Ladner
@@ -1147,6 +1147,9 @@ ZonoPropagation ZonoNet::forward(const Tensor &c_, const Tensor &dr_, const Tens
             l = l - dr;
             u = u + dr;
         }
+        // no bound beyond the float range: a NaN is on no side of 0 and would pass as stable
+        l = priv_sure_lower(l);
+        u = priv_sure_lower(u.negative()).negative();
         if (aux_reads_range(*this, k)) {
             // also in the image of the source's interval (sums of exps >= 1, cubes of ReLUs >= 0)
             const auto &range = ranges[std::size_t(sources[k])];
@@ -1369,6 +1372,12 @@ std::vector<Tensor> priv_alpha_start(const ZonoPropagation &out, const ZonoNet &
 
 
 // The backward pass -------------------------------------------------------------------------------
+
+Tensor priv_sure_lower(const Tensor &lower) {
+    // 1. below +inf (not a number: neither) it is a bound
+    return Tensor::where(lower.less(lower.full_like({1}, kInf)), lower,
+                         lower.full_like({1}, -kInf));
+}
 
 // NOLINT(length): the backward pass and its reverse, which hold the coefficients across layers
 Tensor priv_backward_lower(const ZonoPropagation &out, const ZonoNet &net, const Tensor &splits,
@@ -1612,7 +1621,7 @@ Tensor priv_backward_lower(const ZonoPropagation &out, const ZonoNet &net, const
 
     // 15. the bound itself, if no gradient follows
     if (!reverse) {
-        return value;
+        return priv_sure_lower(value);
     }
 
     // 16. storage for the gradient in the slopes: one entry per layer
@@ -1698,7 +1707,7 @@ Tensor priv_backward_lower(const ZonoPropagation &out, const ZonoNet &net, const
     }
 
     // 22. the bound
-    return value;
+    return priv_sure_lower(value);
 }
 
 
@@ -1790,8 +1799,8 @@ Tensor priv_backward_alpha(const ZonoPropagation &out, const ZonoNet &net, const
         }
         // the bound over the input interval
         const Tensor &lam = acc[0];
-        const Tensor value =
-            lam.matmul(xe).squeeze(-1) - lam.abs().matmul(re).squeeze(-1) + constant;
+        const Tensor value = priv_sure_lower(lam.matmul(xe).squeeze(-1) -
+                                             lam.abs().matmul(re).squeeze(-1) + constant);
         best = best.defined() ? best.maximum(value) : value;
         // (every step's bound holds: the best so far at the deadline)
         if (t == iterations || now_seconds() >= std::min(deadline, net.deadline)) {

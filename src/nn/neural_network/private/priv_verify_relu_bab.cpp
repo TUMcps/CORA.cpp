@@ -73,7 +73,7 @@ Tensor ConZonotopeBounding::aux_dual_margins(const ZonoPropagation &out, const T
     const Tensor w = out.G.matmul(AT_).permute_dims({0, 2, 1});
     const Tensor dual =
         priv_dual_lower(w, C, d, o_.dual_iterations, o_.dual_step_size, problem_->options().dtype);
-    return (base + dual).reshape({B, P_, K_});
+    return priv_sure_lower(base + dual).reshape({B, P_, K_});
 }
 
 
@@ -182,8 +182,8 @@ int ConZonotopeBounding::aux_relu_bab_polytope(NnProblem &problem, int64_t p,
         base = base - out.dr.matmul(A.abs().matrix_transpose()).squeeze(0);
     }
 
-    // 5. a padding row decides nothing; the splits' order starts as the table's
-    base = Tensor::where(real, base, base.full_like({1}, -kInf)); // a padding row decides nothing
+    // 5. a row of padding or beyond the float range decides nothing; the order is the table's
+    base = priv_sure_lower(Tensor::where(real, base, base.full_like({1}, -kInf)));
     const Tensor zero_w = w.zeros_like({1, q});
     std::vector<int64_t> order = order_;
 

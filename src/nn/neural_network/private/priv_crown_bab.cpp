@@ -41,7 +41,7 @@
 
 // Authors:       Claude Opus 5.5
 // Written:       24-November-2026
-// Last update:   25-November-2026
+// Last update:   22-December-2026
 // Reviewed:      ---
 
 // CORA.cpp only: CORA's verify splits on the zonotope
@@ -702,7 +702,9 @@ int CrownBab::run(const std::function<bool(const Tensor &)> &check) {
         // a parent's bound holds on its children's inputs too (a subset of its own)
         b.best = b.best.maximum(Tensor::concat({p.best, p.best}, 0));
         const Tensor low = b.best.max(1);
-        const std::vector<int64_t> open = (low.less_equal(low.full_like({1}, o_.margin))).nonzero();
+        // open unless its bound is above the margin (not a number: open)
+        const std::vector<int64_t> open =
+            (1.0 - low.greater(low.full_like({1}, o_.margin))).nonzero();
         regions.step(2 * M);
         stats_["crown_bab_nodes"] += double(2 * M);
         stats_["crown_bab_verified_nodes"] += double(2 * M - int64_t(open.size()));

@@ -18,7 +18,7 @@
 
 // Authors:       Claude Opus 5.5
 // Written:       21-November-2026
-// Last update:   22-November-2026
+// Last update:   22-December-2026
 // Reviewed:      ---
 
 // CORA authors: Lukas Koller
@@ -34,6 +34,7 @@
 #include "cora/nn/neural_network/verify.h"
 #include "cora/sets/zonotope/zonotope.h"
 #include "nn/neural_network/private/priv_verify.h"
+#include "nn/neural_network/private/priv_zono_batch.h"
 
 #include <algorithm>
 #include <cstddef>
@@ -132,7 +133,7 @@ class ZonotopeBounding : public Bounding {
         const Tensor AT = A.reshape({P * K, A.shape()[2]}).matrix_transpose();
         const Tensor Ac = Y.center().matmul(AT);
         const Tensor AG = Y.generators().matmul(AT).abs().sum(-2).reshape({B, P * K});
-        return (Ac - AG - b.reshape({P * K})).reshape({B, P, K});
+        return priv_sure_lower(Ac - AG - b.reshape({P * K})).reshape({B, P, K});
     }
 
     std::string branch_and_bound(NnProblem &problem, double deadline,

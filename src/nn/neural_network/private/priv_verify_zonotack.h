@@ -16,7 +16,7 @@
 
 // Authors:       Claude Opus 5.5
 // Written:       03-December-2026
-// Last update:   ---
+// Last update:   22-December-2026
 // Reviewed:      ---
 
 // CORA authors: Lukas Koller
@@ -133,10 +133,11 @@ class ConZonotopeBounding : public Bounding {
     struct Step {
         bool found = false;
         Children children;
-        int64_t verified = 0;       ///< the sum of the next three
-        int64_t check_verified = 0; ///< intervals of the batch the check decides
-        int64_t empty_children = 0; ///< children the refinement leaves empty
-        int64_t point_children = 0; ///< point children, checked and dropped
+        int64_t verified = 0;           ///< the sum of the next three
+        int64_t check_verified = 0;     ///< intervals of the batch the check decides
+        int64_t empty_children = 0;     ///< children the refinement leaves empty
+        int64_t point_children = 0;     ///< point children, checked and dropped
+        int64_t nonfinite_children = 0; ///< children beyond the float range, dropped unresolved
     };
 
     // the steps of one batch
@@ -222,10 +223,12 @@ class ConZonotopeBounding : public Bounding {
     Tensor aux_look_ahead(const Tensor &xi, const Tensor &ri, const Tensor &ci, const Tensor &si,
                           const Artifacts &art, const Tensor &score, int64_t k) const;
     std::pair<Tensor, Tensor> aux_relu_constraints(const Tensor &si, const Artifacts &art) const;
-    std::pair<Children, int64_t> aux_refine(const Tensor &ci, const Tensor &si,
-                                            const Artifacts &art, const Tensor &excluded,
-                                            const SplitRows &split, const Tensor &At,
-                                            const Tensor &bt);
+    /// The refined children, and how many were empty and how many beyond the float range.
+    std::tuple<Children, int64_t, int64_t> aux_refine(const Tensor &ci, const Tensor &si,
+                                                      const Artifacts &art, const Tensor &excluded,
+                                                      const SplitRows &split, const Tensor &At,
+                                                      const Tensor &bt);
+    /// The bounds of the factors of each child, and its state: 1 empty, 2 not a number, else 0.
     std::tuple<Tensor, Tensor, Tensor>
     aux_bound_children(const Tensor &cy, const Tensor &Gy, const Tensor &dry, const Tensor &C,
                        const Tensor &d, const std::vector<int64_t> &member, int64_t children);
