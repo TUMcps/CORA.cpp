@@ -1,12 +1,13 @@
-// priv_derivative - the derivatives of dynamics with partial operations
+// priv_derivative - the derivatives of dynamics with partial operations or divisions
 //
 // The steps of reach are those of CORALean only if the trees it evaluates are: the derivative of
 // a / b is (a' - (a / b) b') / b, log, atan and sqrt divide the derivative of the argument, a zero
 // summand, factor or numerator, a factor 1 and a^0, a^1 are dropped. For every f, the Jacobians at
 // a point are the midpoints of their enclosures (a division is a multiplication by the
-// reciprocal). The rules of Expr::diff, which a total f keeps, give the same numbers. A zero or
-// one that a rule wrote is the constant 0 or 1, which Expr's operators drop; constants that they
-// fold give the same number to the last bit.
+// reciprocal). The rules of Expr::diff, which a total f without a division keeps, give the same
+// numbers; its derivative of a / c, (a' c) / (c c), does not. A zero or one that a rule wrote is
+// the constant 0 or 1, which Expr's operators drop; constants that they fold give the same number
+// to the last bit.
 //
 // See also: priv_domain.h
 
