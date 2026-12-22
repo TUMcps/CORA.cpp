@@ -4568,7 +4568,7 @@ PROOF_FILE(
     "coracpp/linearSys/krylov_windows")
 PROOF_FILE(
     "src/dynamics/linear_sys/private/priv_lyapunov_solve.cpp",
-    "coracpp/linearSys/krylov_lyapunov")
+    "coracpp/linearSys/lyapunov_weight")
 PROOF_FILE(
     "src/dynamics/linear_sys/private/priv_reach_adaptive_sound.cpp",
     "contDynamics/linearSys/priv_reach_adaptive")
@@ -4732,10 +4732,16 @@ PROOF_FILE("src/dynamics/linear_sys_dt/simulate.cpp", "contDynamics/linearSysDT/
 PROOF_FILE(
     "src/dynamics/linear_sys_dt/simulate_constrained.cpp",
     "contDynamics/linearSysDT/simulateConstrained")
+PROOF_FILE(
+    "src/dynamics/neur_net_contr_sys/algorithms/neur_net_contr_sys_reach_poly.cpp",
+    "coracpp/neurNetContrSys/reach_poly")
 PROOF_FILE("src/dynamics/neur_net_contr_sys/display.cpp", "contDynamics/neurNetContrSys/display")
 PROOF_FILE(
     "src/dynamics/neur_net_contr_sys/neur_net_contr_sys.cpp",
     "contDynamics/neurNetContrSys/neurNetContrSys")
+PROOF_FILE(
+    "src/dynamics/neur_net_contr_sys/private/priv_closed_loop.h",
+    "contDynamics/neurNetContrSys/reach coracpp/neurNetContrSys/reach_poly")
 PROOF_FILE(
     "src/dynamics/neur_net_contr_sys/private/priv_holds.h",
     "specification/specification/check")

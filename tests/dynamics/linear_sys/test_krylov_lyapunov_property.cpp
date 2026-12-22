@@ -10,12 +10,13 @@
 // RestartedBound after each window (the bound grows with the local errors), and carry_min is the
 // smaller of its two arguments.
 
-// Authors:       Claude Sonnet 5.5
+// Authors:       Claude Sonnet 5.5, Claude Sonnet 5.6
 // Written:       21-December-2026
-// Last update:   ---
+// Last update:   22-December-2026
 // Reviewed:      ---
 
 // PROPERTY: coracpp/linearSys/krylov_lyapunov
+// PROPERTY: coracpp/linearSys/lyapunov_weight
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 

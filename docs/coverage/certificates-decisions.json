@@ -149,6 +149,19 @@
     "dtype:requireNearestSolver"
    ]
   },
+  "conZonotope.fourierMotzkinBounds": {
+   "status": "proven",
+   "reason": "the handler runs `Float.ConZonotope.fourierMotzkinPass` (one pass from a box) or `fourierMotzkinPasses` (from the unit box) with the cut of a row's sums in either order, `Float.Interval.contractHalfspace` or `contractHalfspaceRowSum`; the pass theorems hold for every cut that keeps the halfspace, and both cuts do",
+   "lean": [
+    "Float.ConZonotope.fourierMotzkinPass",
+    "Float.ConZonotope.fourierMotzkinPasses"
+   ],
+   "theorems": [
+    "Float.ConZonotope.fourierMotzkinPass_outer",
+    "Float.ConZonotope.fourierMotzkinPasses_outer",
+    "Float.Interval.contractHalfspaceRowSum_outer"
+   ]
+  },
   "conZonotope.isIntersecting": {
    "status": "proven",
    "reason": "the handler runs `Float.ConZonotope.isDisjointLP`; `Float.ConZonotope.isDisjointLP_sound` states what a sound result is",

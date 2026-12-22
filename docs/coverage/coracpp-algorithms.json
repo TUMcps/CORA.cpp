@@ -93,10 +93,13 @@
    "description": "Taylor series of the interval matrix exponential from a given start, with its factorials"
   },
   "coracpp/linearSys/krylov_lyapunov": {
-   "description": "Checked Lyapunov weight P of a stable matrix (A'P + PA = -I, Bartels-Stewart) and the error of Krylov windows in its norm"
+   "description": "The certificate of a Lyapunov weight P of a matrix (proposed by lyapunov_weight) and the error of Krylov windows in its norm; rests on the certificate (lyapunovCertificateFloat_sound), not on the Arnoldi relation"
   },
   "coracpp/linearSys/krylov_windows": {
    "description": "A Krylov trajectory in restart windows, each with a certified error bound (CORA runs one subspace to the final time)"
+  },
+  "coracpp/linearSys/lyapunov_weight": {
+   "description": "Proposal of a Lyapunov weight P of a stable matrix with a factor of P - aI (Bartels-Stewart, sign function iteration); the certificate checks it"
   },
   "coracpp/linearSys/verify_energy": {
    "description": "Checked growth bound kappa e^{rt} of e^{tA} from an energy weight, all roundings at nearest (the sound ARCH verification)"
@@ -118,6 +121,12 @@
   },
   "coracpp/location/guard_sets": {
    "description": "Reachable set of a location taken apart and put together, tested against a polytope guard, bases of a guard hyperplane"
+  },
+  "coracpp/neurNetContrSys/reach_poly": {
+   "description": "The closed loop of a neural network controlled system from a polynomial zonotope; the polyZonotope loop is not proven",
+   "cora": [
+    "contDynamics/@neurNetContrSys/reach.m"
+   ]
   },
   "coracpp/neuralNetwork/crown_bab": {
    "description": "The ReLU splits of verify with CROWN's node bound (crown-bab) and on the root's affine form (affine-bab)"
@@ -174,11 +183,11 @@
   "coracpp/polytope/box_programs": {
    "description": "Linear programs over a polytope cut by a box, prepared for many costs"
   },
-  "coracpp/polytope/solver_programs": {
-   "description": "The programs' answers without a certificate: Chebyshev center, hull membership, extreme points, the points of maxima and supports, the boundedness check before an enumeration, programs without variables"
-  },
   "coracpp/polytope/factor_rows": {
    "description": "Polytope in the coordinates of an interval: rescale, scale, select and stack columns and rows"
+  },
+  "coracpp/polytope/solver_programs": {
+   "description": "The programs' answers without a certificate: Chebyshev center, hull membership, extreme points, the points of maxima and supports, the boundedness check before an enumeration, programs without variables"
   },
   "coracpp/taylm/embedded": {
    "description": "A Taylor model over more variables (exponent 0 for the new ones)"
@@ -194,6 +203,16 @@
   }
  },
  "suggestions": [
+  {
+   "rows": [
+    "coracpp/linearSys/lyapunov_weight"
+   ],
+   "files": [
+    "src/dynamics/linear_sys/private/priv_lyapunov_solve.cpp"
+   ],
+   "reason": "The solve only proposes P and its factor: krylov.lyapunovCertificate accepts or refuses them, and a poor P costs time or the certificate",
+   "checked_by": "coracpp/linearSys/krylov_lyapunov"
+  },
   {
    "rows": [
     "nn/neuralNetwork/computePGDAttack",
