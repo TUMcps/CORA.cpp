@@ -37,7 +37,7 @@
 
 // Authors:       Claude Fable 5.2
 // Written:       25-November-2026
-// Last update:   ---
+// Last update:   22-December-2026
 // Reviewed:      ---
 
 // CORA.cpp only: CORA's verify splits on the zonotope
@@ -569,9 +569,14 @@ AffineTable priv_affine_table(const ZonoPropagation &out, const ZonoNet &net,
     t.u = Tensor::concat(us, 0);
     // 12. every crossing neuron's input as an affine form of the input box
     aux_input_forms(t, out, net, bounds, x, max_bytes);
-    // 13. the chords' slopes and half offsets
+    // 13. not applicable where a center overflowed: a side of its neuron would look empty
+    if (t.c.isfinite().min().item() < 1) {
+        t.applicable = false;
+        return t;
+    }
+    // 14. the chords' slopes and half offsets
     aux_chords(t, out, net, bounds, x);
-    // 14. the table
+    // 15. the table
     return t;
 }
 

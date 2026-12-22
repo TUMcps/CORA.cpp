@@ -450,7 +450,7 @@ Tensor ConZonotopeBounding::aux_margins(const ZonoPropagation &out) const {
     if (out.dr.defined()) {
         lower = lower - out.dr.matmul(abs_at_);
     }
-    return lower.reshape({B, P_, K_});
+    return priv_sure_lower(lower).reshape({B, P_, K_});
 }
 
 Tensor ConZonotopeBounding::aux_excluded(const ZonoPropagation &out, const Tensor &cases) const {
@@ -1131,8 +1131,7 @@ ConZonotopeBounding::aux_refine(const Tensor &ci, const Tensor &si, const Artifa
         if (it + 1 >= o_.refinement_max_iter) {
             break;
         }
-        // done: an empty child, one that is not a number, or one whose interval moved by at most
-        // refinement_min_move (0: not)
+        // done: a child with a state, or one moved by at most refinement_min_move (0: not)
         const double tol = o_.refinement_min_move;
         const std::vector<double> same =
             tol > 0
@@ -1203,8 +1202,7 @@ ConZonotopeBounding::aux_refine(const Tensor &ci, const Tensor &si, const Artifa
         Gx_all = priv_put_rows(Gx_all, act, Gx);
     }
     (*stats_)["refined_children"] += double(n_ch);
-    // the intervals of the refined input sets; an empty or crossed one is verified, one that is not
-    // finite is neither verified nor refined further: its parent's interval would give it again
+    // the intervals of the refined input sets
     Tensor rad = Gx_all.abs().sum(1);
     if (drx.defined()) {
         rad = rad + drx;
@@ -1212,6 +1210,7 @@ ConZonotopeBounding::aux_refine(const Tensor &ci, const Tensor &si, const Artifa
     const Tensor lo = cx_all - rad, hi = cx_all + rad;
     const std::vector<double> crossed = lo.greater(hi).any(1).data(),
                               finite = lo.isfinite().multiply(hi.isfinite()).all(1).data();
+    // empty or crossed: verified; not finite: open, and dropped, its parent would give it again
     std::vector<int64_t> live;
     int64_t n_empty = 0, n_nonfinite = 0;
     for (std::size_t i = 0; i < state.size(); ++i) {
@@ -1259,8 +1258,7 @@ ConZonotopeBounding::aux_bound_children(const Tensor &cy, const Tensor &Gy, cons
         const Tensor Am = Tensor::concat({Cu, C.take(mc, 0)}, 1);
         const Tensor bm = Tensor::concat({du, d.take(mc, 0)}, 1);
         const int64_t m = int64_t(mc.size());
-        // a row beyond the float range (the propagation overflowed) bounds nothing: the member's
-        // bounds are not a number, and so is the hull: the child does not count as empty
+        // a row beyond the float range bounds nothing: NaN, also the hull, so never empty
         const Tensor usable = Am.abs_sum()
                                   .squeeze(-1)
                                   .isfinite()
@@ -1276,8 +1274,7 @@ ConZonotopeBounding::aux_bound_children(const Tensor &cy, const Tensor &Gy, cons
         ups.push_back(Tensor::where(
             usable, Tensor::where(crossed, bu.full_like(bu.shape(), -kInf), bu), nan));
     }
-    // the hull of each child's members, an absent member as the empty interval (a member that is
-    // not a number makes its child so: min and max keep NaN on every backend)
+    // the hull of each child's members (min and max keep NaN), an absent one the empty interval
     const Tensor &like = cy;
     lows.push_back(like.full_like({1, q}, kInf));
     ups.push_back(like.full_like({1, q}, -kInf));

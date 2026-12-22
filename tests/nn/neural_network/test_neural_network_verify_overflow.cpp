@@ -6,7 +6,7 @@
 // instead of taking them as empty, and it ends. The same networks with small weights, and an
 // unsafe set out of reach, are still verified.
 
-// Authors:       ---
+// Authors:       Claude Opus 5.6
 // Written:       22-December-2026
 // Last update:   ---
 // Reviewed:      ---
@@ -20,6 +20,7 @@
 #include "cora/nn/neural_network/neural_network.h"
 #include "cora/nn/neural_network/options/nn_verify_options.h"
 #include "cora/nn/neural_network/verify.h"
+#include "nn/neural_network/private/priv_zono_batch.h"
 #include "testing.h"
 
 #include <cstddef>
@@ -38,7 +39,8 @@ namespace {
 
 using Vec = std::vector<double>;
 
-constexpr double kTimeout = 2; // seconds per verify: an open verdict ends by its iterations
+// seconds per verify: an open search ends by its iterations, the attack takes the rest
+constexpr double kOpen = 0.2, kDecided = 20;
 constexpr int64_t kIterations = 20;
 
 /// One affine map with zero bias, and what follows it.
@@ -56,6 +58,7 @@ struct Case {
 };
 
 NeuralNetwork aux_network(const Case &c) {
+    // the maps as layers with zero bias
     std::vector<Layer> layers;
     std::vector<Activation> acts;
     for (const Map &m : c.maps) {
@@ -68,6 +71,7 @@ NeuralNetwork aux_network(const Case &c) {
 
 NnProperty aux_property(const Case &c) {
     const auto n = int64_t(c.lo.size()), K = int64_t(c.b.size());
+    // one case, one polytope
     NnProperty p;
     p.lo = Tensor::from_data(c.lo, {1, n});
     p.hi = Tensor::from_data(c.hi, {1, n});
@@ -122,6 +126,19 @@ std::vector<Case> aux_cases() {
          {4},
          row,
          between},
+        // the center overflows on the way to 3e307 + x_1, also in front of a ReLU
+        {"center",
+         {{{1, 1e308, 1e308, -1.7e308}, 1, 4, id}},
+         {0, 1, 1, 1},
+         {1, 1, 1, 1},
+         {1},
+         {5e307}},
+        {"center before a ReLU",
+         {{{1, 1e308, 1e308, -1.7e308, 1, 0, 0, 0}, 2, 4, relu}, {{1, 1}, 1, 2, id}},
+         {0, 1, 1, 1},
+         {1, 1, 1, 1},
+         {1},
+         {5e307}},
     };
 }
 
@@ -130,7 +147,7 @@ void overflowing_cases() {
     for (const Case &c : aux_cases()) {
         const NeuralNetwork net = aux_network(c);
         for (const auto &[name, o] : aux_strategies()) {
-            const NnVerifyResult r = net.verify(aux_property(c), kTimeout, o);
+            const NnVerifyResult r = net.verify(aux_property(c), kOpen, o);
             check(r.status != "unsat", c.name + ", " + name + ": reached, so not unsat");
         }
     }
@@ -143,7 +160,7 @@ void nonfinite_children() {
         NnVerifyOptions o = cora_vnncomp_options("overflow");
         o.fourier_motzkin_order = order;
         o.max_verif_iter = kIterations;
-        const NnVerifyResult r = aux_network(c).verify(aux_property(c), kTimeout, o);
+        const NnVerifyResult r = aux_network(c).verify(aux_property(c), 1.0, o);
         const auto count = [&](const std::string &key) {
             const auto at = r.stats.find(key);
             return at == r.stats.end() ? 0.0 : at->second;
@@ -151,6 +168,27 @@ void nonfinite_children() {
         check(count("nonfinite_children") > 0, order + ": the children are counted");
         check(count("empty_children") == 0, order + ": none of them is empty");
         check(count("iterations") < double(kIterations), order + ": none is refined again");
+    }
+}
+
+/// The affine forms of the crossing neurons: not applicable where a center overflows.
+void affine_table() {
+    for (const double big : {1.0, 1e308}) {
+        // the ReLU's input x_1 + big (x_2 + x_3 + x_4), the last three inputs fixed
+        const Case c{
+            "affine",
+            {{{1, big, big, big}, 1, 4, Activation::relu}, {{1}, 1, 1, Activation::identity}},
+            {},
+            {},
+            {},
+            {}};
+        const ZonoNet net(aux_network(c), 4, 1, "bounds", "length");
+        const Tensor x = Tensor({{-3.0, 1.0, 1.0, 1.0}}), r = Tensor({{1.0, 0.0, 0.0, 0.0}});
+        const ZonoInput in = net.input_zonotope(x, r);
+        const ZonoPropagation out =
+            net.forward(in.c, in.dr, in.G, x.zeros_like({1, 0}), nullptr, true);
+        const AffineTable t = priv_affine_table(out, net, ZonoBounds{}, x, r, {}, 1 << 30);
+        check(t.applicable == (big == 1.0), "affine forms: applicable within the float range only");
     }
 }
 
@@ -162,9 +200,9 @@ void finite_cases() {
                 w = w > 0 ? 1 : (w < 0 ? -1 : 0);
             }
         }
-        c.b = {-100, 200};
+        c.b.assign(c.b.size(), -100);
         for (const auto &[name, o] : aux_strategies()) {
-            const NnVerifyResult r = aux_network(c).verify(aux_property(c), kTimeout, o);
+            const NnVerifyResult r = aux_network(c).verify(aux_property(c), kDecided, o);
             check(r.status == "unsat", c.name + ", " + name + ": out of reach, so unsat");
         }
     }
@@ -172,12 +210,14 @@ void finite_cases() {
 
 } // namespace
 
+
 // ===========================================  MAIN  =========================================== //
 
 int main() {
     test::for_each_backend([](const std::string &) {
         overflowing_cases();
         nonfinite_children();
+        affine_table();
         finite_cases();
     });
     return test::finish("neuralNetwork verify beyond the float range");

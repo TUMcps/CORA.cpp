@@ -28,7 +28,7 @@
 
 // Authors:       Claude Opus 5.5
 // Written:       21-November-2026
-// Last update:   01-December-2026
+// Last update:   22-December-2026
 // Reviewed:      ---
 
 // CORA authors: Lukas Koller
@@ -269,6 +269,10 @@ struct ZonoBackward {
     const std::vector<Tensor> *product_mix = nullptr, *product_side = nullptr;
     std::vector<Tensor> *g_product_mix = nullptr, *g_product_side = nullptr;
 };
+
+/// Lower bounds as given, but -inf (no bound) where they left the float range: a center that
+/// overflows to +inf, or NaN, says nothing about a set, and no set may be verified by it.
+Tensor priv_sure_lower(const Tensor &lower);
 
 /// CROWN's lower bounds (B, R) of rows (R, m) times the output over the input intervals (x, rad),
 /// each activation's linear bounds at the record's clamped bounds: a ReLU's slope alpha (else
