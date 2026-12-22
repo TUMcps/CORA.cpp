@@ -145,14 +145,17 @@
   },
   "conZonotope.fourierMotzkinBounds": {
    "status": "proven",
-   "reason": "the handler runs `Float.ConZonotope.fourierMotzkinPass` (one pass from a box) or `fourierMotzkinPasses` (from the unit box) with the cut of a row's sums in either order, `Float.Interval.contractHalfspace` or `contractHalfspaceRowSum`; the pass theorems hold for every cut that keeps the halfspace, and both cuts do",
+   "reason": "the handler runs `fourierMotzkinPass` or `fourierMotzkinPasses` with the row cut `contractHalfspace` or `contractHalfspaceRowSum` (field `order`): the passes keep every feasible factor vector for a cut that keeps its halfspace, which both cuts' theorems state",
    "lean": [
     "Float.ConZonotope.fourierMotzkinPass",
-    "Float.ConZonotope.fourierMotzkinPasses"
+    "Float.ConZonotope.fourierMotzkinPasses",
+    "Float.Interval.contractHalfspace",
+    "Float.Interval.contractHalfspaceRowSum"
    ],
    "theorems": [
     "Float.ConZonotope.fourierMotzkinPass_outer",
     "Float.ConZonotope.fourierMotzkinPasses_outer",
+    "Float.Interval.contractHalfspace_outer",
     "Float.Interval.contractHalfspaceRowSum_outer"
    ]
   },
@@ -1836,22 +1839,6 @@
    "flags": [
     "dtype:dops.guaranteed",
     "refusal"
-   ]
-  },
-  "conZonotope.fourierMotzkinBounds": {
-   "status": "proven",
-   "reason": "the handler runs `fourierMotzkinPass` or `fourierMotzkinPasses` with the row cut `contractHalfspace` or `contractHalfspaceRowSum` (field `order`): the passes keep every feasible factor vector for a cut that keeps its halfspace, which both cuts' theorems state",
-   "lean": [
-    "Float.ConZonotope.fourierMotzkinPass",
-    "Float.ConZonotope.fourierMotzkinPasses",
-    "Float.Interval.contractHalfspace",
-    "Float.Interval.contractHalfspaceRowSum"
-   ],
-   "theorems": [
-    "Float.ConZonotope.fourierMotzkinPass_outer",
-    "Float.ConZonotope.fourierMotzkinPasses_outer",
-    "Float.Interval.contractHalfspace_outer",
-    "Float.Interval.contractHalfspaceRowSum_outer"
    ]
   }
  },

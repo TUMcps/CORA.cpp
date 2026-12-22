@@ -51,7 +51,7 @@ std::vector<Polytope> aux_pieces(const Polytope::Constraints &C1, const Polytope
         const Tensor beyond_A = -C2.A.slice(-2, i, i + 1), beyond_b = -C2.b.slice(-1, i, i + 1);
         const Polytope piece(Tensor::concat({beyond_A, C2.A.slice(-2, 0, i), C1.A}, -2),
                              Tensor::concat({beyond_b, C2.b.slice(-1, 0, i), C1.b}, -1));
-        if (piece.is_full_dim()) {
+        if (priv_polytope_full_dim_tolerance(piece)) {
             pieces.push_back(piece);
         }
     }
@@ -76,7 +76,7 @@ void aux_check_inputs(const Polytope &self, const Polytope &S, const Tensor &A, 
 /// Fails unless both operands are full-dimensional (the lower-dimensional cases are not
 /// ported).
 void aux_require_full_dim(const Polytope &P1, const Polytope &P2) {
-    if (!(P1.is_full_dim() && P2.is_full_dim())) {
+    if (!(priv_polytope_full_dim_tolerance(P1) && priv_polytope_full_dim_tolerance(P2))) {
         CORA_FAIL(Error::not_supported,
                   std::string("only full-dimensional operands are supported (CORA's "
                               "lower-dimensional branches are not ported)"));

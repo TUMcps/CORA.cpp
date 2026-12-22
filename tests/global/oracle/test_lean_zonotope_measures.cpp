@@ -19,6 +19,7 @@
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
+#include "cora/global/linprog.h"
 #include "cora/global/oracle/zonotope.h"
 #include "cora/sets/zonotope/zonotope.h"
 #include "oracle_testing.h"
@@ -92,15 +93,27 @@ int main() {
     });
 
     oracle::run("zonotope.isFullDim", [&](oracle::Random &rnd) {
-        for (const auto &[n, m] : {std::pair{2, 3}, {5, 30}, {4, 2}}) {
-            const Zonotope Z = rnd.zonotope(n, m);
-            // the oracle proves full dimension or says nothing: a proof is never contradicted
-            if (lean::Zonotope(Z).is_full_dim()) {
-                test::check(Z.is_full_dim(), "isFullDim: proved, so true");
+        // checked: CORALean's answer bit for bit, over sizes, scales and flat sets
+        const LinProgCheckScope checked("on");
+        for (const auto &[n, m] : {std::pair{1, 1}, {2, 3}, {3, 3}, {5, 11}, {4, 2}, {6, 8}}) {
+            const Tensor G = rnd.zonotope(n, m).generators();
+            const Tensor c = rnd.vector(n).squeeze(-1);
+            // the last coordinate flat, and close to flat
+            Tensor D = Tensor::ones({n});
+            for (const double last : {1.0, 1e-9, 0.0}) {
+                D = Tensor::concat({Tensor::ones({n - 1}), Tensor::ones({1}) * last}, 0);
+                for (const int exponent : {-40, 0, 15, 40}) {
+                    const Zonotope Z(c, G.multiply(D) * std::ldexp(1.0, exponent));
+                    oracle::check(Z.is_full_dim(), lean::Zonotope(Z).is_full_dim());
+                }
             }
-            if (m < n) {
-                test::check(!Z.is_full_dim(), "isFullDim: fewer generators than dimensions");
-            }
+        }
+        // parallel generators, scaled
+        const Tensor P({{1.0 / 3.0, 2.0 / 3.0}, {2.0 / 3.0, 4.0 / 3.0}, {0.1, 0.2}});
+        for (int k = 0; k <= 60; k += 5) {
+            const Zonotope Z(Tensor::zeros({2}), P * std::ldexp(1.0, k));
+            oracle::check(Z.is_full_dim(), lean::Zonotope(Z).is_full_dim());
+            test::check(!Z.is_full_dim(), "isFullDim: parallel generators are flat");
         }
     });
 

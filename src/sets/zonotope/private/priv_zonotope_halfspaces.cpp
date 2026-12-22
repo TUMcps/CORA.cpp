@@ -114,7 +114,7 @@ std::pair<Tensor, Tensor> priv_zonotope_halfspaces(const Zonotope &Z_in) {
         return aux_point(c);
     }
     // 6. a full-dimensional zonotope has the facets of its cross products
-    if (Z.is_full_dim(numerics::kDegenerateZonotope)) {
+    if (G.matrix_rank(numerics::kDegenerateZonotope) == n) {
         return aux_full_dim(Z);
     }
     // 7. a degenerate one: the facets of its projection, and two halfspaces per flat direction

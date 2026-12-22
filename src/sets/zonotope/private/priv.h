@@ -35,6 +35,10 @@ namespace cora::sets {
 Tensor priv_select_generators(const Tensor &G, const std::vector<int64_t> &columns, int axis = -2);
 
 
+/// Whether the generators (rows, (h, n)) span the space up to the relative tolerance tol.
+bool priv_zonotope_full_dim_tolerance(const Tensor &G, double tol);
+
+
 // Checks ------------------------------------------------------------------------------------------
 
 /// Raises where is_intersecting refuses a call: a method other than "exact" and "approx", or a

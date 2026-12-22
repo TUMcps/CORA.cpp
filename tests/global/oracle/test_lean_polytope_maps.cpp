@@ -30,6 +30,7 @@
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
+#include "cora/global/linprog.h"
 #include "cora/global/oracle/polytope.h"
 #include "cora/global/tensor/tensor.h"
 #include "cora/sets/interval/interval.h"
@@ -132,13 +133,25 @@ int main() {
         test::check(P.is_bounded() == lean::Polytope(P).is_bounded(), "isBounded: the Boolean");
     });
     oracle::run("polytope.isFullDim", [](oracle::Random &rnd) {
-        const Polytope full(aux_sphere(rnd, 3, 8));
-        test::check(full.is_full_dim() == lean::Polytope(full).is_full_dim(), "isFullDim: a ball");
-        // a flat set: the points of a plane
-        const Tensor flat = Tensor::concat({aux_sphere(rnd, 2, 6), Tensor::zeros({6, 1})}, -1);
-        const Polytope plane(flat);
-        test::check(plane.is_full_dim() == lean::Polytope(plane).is_full_dim(),
-                    "isFullDim: a plane");
+        // checked: CORALean's answer on vertices bit for bit, over scales and flat sets
+        const LinProgCheckScope checked("on");
+        for (const int exponent : {-30, 0, 20, 40}) {
+            const double s = std::ldexp(1.0, exponent);
+            const Polytope full(aux_sphere(rnd, 3, 8) * s);
+            oracle::check(full.is_full_dim(), lean::Polytope(full).is_full_dim());
+            // a flat set: the points of a plane, and close to it
+            const Tensor plane = aux_sphere(rnd, 2, 6);
+            for (const double height : {0.0, 1e-9}) {
+                const Tensor last = plane.slice(1, 0, 1) * height;
+                const Polytope flat(Tensor::concat({plane, last}, -1) * s);
+                oracle::check(flat.is_full_dim(), lean::Polytope(flat).is_full_dim());
+            }
+            // two opposite points
+            const Tensor b = Tensor({{1.0 / 3.0, 2.0 / 3.0}}) * s;
+            const Polytope segment(Tensor::concat({b, b.negative()}, 0));
+            oracle::check(segment.is_full_dim(), lean::Polytope(segment).is_full_dim());
+            test::check(!segment.is_full_dim(), "isFullDim: a segment is flat");
+        }
     });
     oracle::run("polytope.isequal", [](oracle::Random &rnd) {
         const Polytope a = aux_halfspaces(rnd, 3, 2), b = aux_halfspaces(rnd, 3, 2);

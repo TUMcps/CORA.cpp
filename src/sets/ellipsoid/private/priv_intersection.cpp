@@ -425,7 +425,7 @@ Ellipsoid priv_and_ellipsoid_oa(const Ellipsoid &E1, const Ellipsoid &E2) {
     // 1. one of them is full-dimensional
     priv_require_full_dim(E1, E2);
     // 2. the first is that one (swapped), the second may be flat
-    if (!E1.is_full_dim()) {
+    if (!priv_is_full_dim_tolerance(E1, E1.tol())) {
         return priv_and_ellipsoid_oa(E2, E1);
     }
     // 3. the first cut by the hyperplanes of the null directions of the second

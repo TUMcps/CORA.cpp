@@ -91,7 +91,7 @@ namespace {
 /// largest singular value (so that it can be inverted).
 Tensor aux_invertible_shape(const Ellipsoid &E) {
     // 1. a full-rank shape matrix stays
-    if (E.is_full_dim()) {
+    if (priv_is_full_dim_tolerance(E, E.tol())) {
         return E.Q();
     }
     // 2. the decomposition and the rank

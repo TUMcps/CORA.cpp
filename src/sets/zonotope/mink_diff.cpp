@@ -249,8 +249,10 @@ Zonotope aux_mink_diff(const Zonotope &minuend, const Zonotope &subtrahend,
     if (subtrahend.nr_generators() == 0) {
         return minuend - subtrahend.center();
     }
-    if (!minuend.is_full_dim()) {
-        if (subtrahend.is_full_dim()) {
+    if (!priv_zonotope_full_dim_tolerance(minuend.generators(),
+                                          resolve_tol(std::nullopt, minuend.center().dtype()))) {
+        if (priv_zonotope_full_dim_tolerance(
+                subtrahend.generators(), resolve_tol(std::nullopt, subtrahend.center().dtype()))) {
             aux_empty("the difference of a flat set and a full-dimensional one is empty");
         }
         CORA_FAIL(Error::not_supported, "a minuend that is not full-dimensional is not supported");

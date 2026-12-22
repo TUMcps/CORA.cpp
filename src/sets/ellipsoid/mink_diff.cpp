@@ -296,7 +296,7 @@ Ellipsoid Ellipsoid::mink_diff(const Ellipsoid &S2, const std::string &method,
         return {q_ - S2.q_, Q_, tol_};
     }
     // 5. not bigger: empty
-    if (!is_bigger(S2)) {
+    if (!priv_is_bigger_tolerance(*this, S2)) {
         return Ellipsoid::empty(dim());
     }
     // 6. equal shapes, or the directions

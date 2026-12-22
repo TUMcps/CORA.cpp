@@ -52,7 +52,7 @@ void aux_check_inputs(const Ellipsoid &self) {
         CORA_FAIL(Error::empty_set, std::string("the ellipsoid is empty"));
     }
     priv_check_unbatched(self);
-    if (!self.is_full_dim()) {
+    if (!priv_is_full_dim_tolerance(self, self.tol())) {
         CORA_FAIL(Error::degenerate_set,
                   std::string("the level set needs the inverse of the shape matrix"));
     }

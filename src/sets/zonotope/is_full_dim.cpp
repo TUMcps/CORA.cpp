@@ -1,26 +1,27 @@
-// is_full_dim - whether a zonotope has a nonempty interior, and the subspace it spans
+// is_full_dim - whether a zonotope has a nonempty interior
 //
-// The subspace is spanned by the leading left singular vectors of the generators.
+// Where the answers are checked (on the lean backend, or LinProgCheckScope("on")) true is
+// CORALean's proof: a right inverse of the generators with a small residual, bit for bit as
+// Zonotope.isFullDimWith; the tolerance plays no role, and false refutes nothing. Elsewhere the
+// generators span the space up to a tolerance relative to the largest singular value.
 //
 // Syntax:
 //           res = Z.is_full_dim();
 //           res = Z.is_full_dim(tol);
-//           [res, subspace] = Z.is_full_dim_subspace(tol);
 //
 // Inputs:
 //           Z - a zonotope of dimension n
-//           tol - singular values up to tol count as zero; optional, default: the repository
-//             tolerance (docs/architecture.md)
+//           tol - unchecked only: singular values up to tol times the largest count as zero;
+//             optional, default: the repository tolerance (docs/architecture.md)
 //
 // Outputs:
-//           res - true if the generators span the space
-//           subspace - the identity if so, else an orthonormal basis of their span (n, r)
+//           res - true if the set has an interior
 //
-// See also: is_bounded, compact
+// See also: Zonotope::is_full_dim_subspace, is_bounded, compact
 
-// Authors:       Claude Opus 5.5
+// Authors:       Claude Opus 5.5, Claude Sonnet 5.6
 // Written:       03-November-2026
-// Last update:   02-December-2026
+// Last update:   22-December-2026
 // Reviewed:      ---
 
 // CORA authors: Niklas Kochdumper, Mark Wetzlinger, Adrian Kulmburg
@@ -29,14 +30,15 @@
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/global/error.h"
+#include "cora/global/linprog.h"
 #include "cora/global/settings.h"
 #include "cora/global/tensor/tensor.h"
 #include "cora/global/tensor/tolerance.h"
 #include "cora/sets/zonotope/zonotope.h"
+#include "sets/cont_set/private/priv_certificates.h"
+#include "sets/zonotope/private/priv.h"
 
-#include <cstdint>
 #include <string>
-#include <utility>
 
 namespace cora::sets {
 
@@ -73,35 +75,12 @@ bool Zonotope::is_full_dim(Tol tol_arg) const {
         aux_check_inputs(tol_arg, G_);
     }
 
-    // 1. tolerance
-    const double tol = resolve_tol(tol_arg, G_.dtype());
-    // 2. full-dimensional: the generators span the space
-    return nr_generators() > 0 && G_.matrix_rank(tol) == dim();
-}
-
-std::pair<bool, Tensor> Zonotope::is_full_dim_subspace(Tol tol_arg) const {
-    // check inputs
-    InputChecks checks;
-    if (checks.on()) {
-        aux_check_inputs(tol_arg, G_);
+    // 1. checked: true only by CORALean's right inverse
+    if (linprog_checked()) {
+        return priv_zonotope_full_dim_certificate(G_);
     }
-
-    // 1. tolerance
-    const double tol = resolve_tol(tol_arg, G_.dtype());
-    // 2. dimension
-    const int64_t n = dim();
-    // 3. no generators: a point
-    if (nr_generators() == 0) {
-        return {n == 0, G_.zeros_like({n, 0})};
-    }
-    // 4. rank of the generators
-    const int64_t rank = G_.matrix_rank(tol);
-    // 5. full rank: the whole space
-    if (rank == n) {
-        return {true, G_.eye_like(n)};
-    }
-    // 6. the basis (n, r): the left singular vectors of the generators as columns
-    return {false, G_.matrix_transpose().svd()[0].slice(-1, 0, rank)};
+    // 2. else the rank of the generators up to a relative tolerance
+    return priv_zonotope_full_dim_tolerance(G_, resolve_tol(tol_arg, G_.dtype()));
 }
 
 bool Zonotope::is_full_dim_impl(Tol tol) const { return is_full_dim(tol); }

@@ -12,6 +12,9 @@
   "coracpp/conZonotope/interval_tight": {
    "description": "Interval of a constrained zonotope that keeps the constraints, by Fourier-Motzkin passes in floating point"
   },
+  "coracpp/ellipsoid/tolerance_predicates": {
+   "description": "Full dimension and containment of ellipsoids up to a tolerance (not proven)"
+  },
   "coracpp/expr/build": {
    "description": "Symbolic expressions of the state: constructors, operators and elementary functions"
   },
@@ -213,6 +216,9 @@
   "coracpp/polytope/factor_rows": {
    "description": "Polytope in the coordinates of an interval: rescale, scale, select and stack columns and rows"
   },
+  "coracpp/polytope/full_dim_tolerance": {
+   "description": "Full dimension and affine span of a polytope up to a tolerance, and the check of halfspaces at a point of a linear program"
+  },
   "coracpp/polytope/solver_programs": {
    "description": "The programs' answers without a certificate: Chebyshev center, hull membership, extreme points, the points of maxima and supports, the boundedness check before an enumeration, programs without variables"
   },
@@ -227,6 +233,9 @@
   },
   "coracpp/zonoBundle/linear_programs": {
    "description": "Linear programs of a zonotope bundle on the host (emptiness, ranges)"
+  },
+  "coracpp/zonotope/full_dim_tolerance": {
+   "description": "Full dimension and span of a zonotope up to a relative tolerance"
   }
  },
  "suggestions": [
