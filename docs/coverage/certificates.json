@@ -13597,6 +13597,38 @@
     "contSet/zonotope/contains_"
    ]
   },
+  "zonotope.contains:approx": {
+   "handler": "src/CORALean/Examples/Oracle/Ops/ZonotopeMethods.lean: handleZonotopeOp",
+   "lean": [
+    "Float.Zonotope.containsZonotope"
+   ],
+   "theorems": [],
+   "status": "proven",
+   "note": "for a set, with the check of the programs on (the default on lean): true only if `containsZonotope` accepts a witness for the sets lifted by further coordinates (`containsZonotope_sound`), whose projections are the given sets",
+   "missing": "for a set, with the check of the programs on (the default on lean): true only if `containsZonotope` accepts a witness for the sets lifted by further coordinates (`containsZonotope_sound`), whose projections are the given sets",
+   "tests": [
+    "tests/global/oracle/test_lean_zonotope_contains_approx.cpp"
+   ],
+   "rows": [
+    "contSet/zonotope/priv_zonotopeContainment_SadraddiniTedrake"
+   ]
+  },
+  "zonotope.contains:approx:st": {
+   "handler": "src/CORALean/Examples/Oracle/Ops/ZonotopeMethods.lean: handleZonotopeOp",
+   "lean": [
+    "Float.Zonotope.containsZonotope"
+   ],
+   "theorems": [],
+   "status": "proven",
+   "note": "for a set, with the check of the programs on (the default on lean): true only if `containsZonotope` accepts a witness for the sets lifted by further coordinates (`containsZonotope_sound`), whose projections are the given sets",
+   "missing": "for a set, with the check of the programs on (the default on lean): true only if `containsZonotope` accepts a witness for the sets lifted by further coordinates (`containsZonotope_sound`), whose projections are the given sets",
+   "tests": [
+    "tests/global/oracle/test_lean_zonotope_contains_approx.cpp"
+   ],
+   "rows": [
+    "contSet/zonotope/priv_zonotopeContainment_SadraddiniTedrake"
+   ]
+  },
   "zonotope.convHull": {
    "handler": "src/CORALean/Examples/Oracle/Ops/ZonotopeMethods.lean: handleZonotopeOp",
    "lean": [
@@ -14687,6 +14719,25 @@
     "contSet/zonotope/priv_reduceAdaptive",
     "contSet/zonotope/priv_reduceCombastel",
     "contSet/zonotope/reduce"
+   ]
+  },
+  "zonotope.reduceUnderApprox": {
+   "handler": "src/CORALean/Examples/Oracle/Ops/ZonotopeMethods.lean: handleZonotopeOp",
+   "lean": [
+    "Float.Zonotope.reduceUnderApprox"
+   ],
+   "theorems": [
+    {
+     "name": "CORALean.Float.Zonotope.reduceUnderApprox_inner",
+     "states": "inner approximation"
+    }
+   ],
+   "status": "proven",
+   "tests": [
+    "tests/global/oracle/test_lean_zonotope_contains_approx.cpp"
+   ],
+   "rows": [
+    "contSet/zonotope/priv_zonotopeContainment_SadraddiniTedrake"
    ]
   },
   "zonotope.reduceUnderApproxSum": {
@@ -22348,6 +22399,24 @@
     }
    }
   },
+  "tests/global/oracle/test_lean_zonotope_contains_approx.cpp": {
+   "ops": [
+    "zonotope.contains:approx",
+    "zonotope.contains:approx:st",
+    "zonotope.reduceUnderApprox"
+   ],
+   "certified": true,
+   "rows": {
+    "contSet/zonotope/priv_zonotopeContainment_SadraddiniTedrake": {
+     "ops": [
+      "zonotope.contains:approx",
+      "zonotope.contains:approx:st",
+      "zonotope.reduceUnderApprox"
+     ],
+     "certified": true
+    }
+   }
+  },
   "tests/global/oracle/test_lean_zonotope_filter_out.cpp": {
    "ops": [
     "zonotope.filterOut"
@@ -22673,7 +22742,7 @@
      "ops": [
       "zonotope.contains"
      ],
-     "certified": true
+     "certified": false
     },
     "contSet/zonotope/convHull_": {
      "ops": [

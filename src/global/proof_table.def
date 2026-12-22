@@ -2333,6 +2333,8 @@ PROOF_OP(
     "CORALean.Float.Zonotope.containsZonotope_sound;instance field `contains_sound` "
     "(Specification/Instances.lean)",
     "")
+PROOF_OP("zonotope.contains:approx", proven, "", "", "")
+PROOF_OP("zonotope.contains:approx:st", proven, "", "", "")
 PROOF_OP("zonotope.convHull", proven, "", "CORALean.Float.Zonotope.linComb_outer", "")
 PROOF_OP(
     "zonotope.dominantDirections",
@@ -2451,6 +2453,12 @@ PROOF_OP(
     "CORALean.Float.Zonotope.reduceAdaptive_outer;CORALean.Float.Zonotope.reduceCombastelCora_"
     "outer;CORALean.Float.Zonotope.reduceCombastel_outer;CORALean.Float.Zonotope.reduceGirard_"
     "outer",
+    "")
+PROOF_OP(
+    "zonotope.reduceUnderApprox",
+    proven,
+    "",
+    "CORALean.Float.Zonotope.reduceUnderApprox_inner",
     "")
 PROOF_OP(
     "zonotope.reduceUnderApproxSum",
@@ -3318,7 +3326,12 @@ PROOF_ROW(
     "conPolyZono.reduce")
 PROOF_ROW("contSet/zonotope/conZonotope", "", "interval.conZonotope zonotope.conZonotope")
 PROOF_ROW("contSet/zonotope/constrSat", "", "zonotope.constrSat")
-PROOF_ROW("contSet/zonotope/contains_", "", "zonotope.contains")
+PROOF_ROW(
+    "contSet/zonotope/contains_",
+    "the default \"exact\" and its variants are not proven: their \"inside\" is not checked; "
+    "what is proven is \"approx\" for sets, row contSet/zonotope/priv_zonotopeContainment_"
+    "SadraddiniTedrake",
+    "zonotope.contains")
 PROOF_ROW("contSet/zonotope/convHull_", "", "zonotope.convHull")
 PROOF_ROW("contSet/zonotope/dominantDirections", "", "zonotope.dominantDirections")
 PROOF_ROW("contSet/zonotope/enclose", "", "zonotope.enclose")
@@ -3362,6 +3375,10 @@ PROOF_ROW(
     "zonotope.polytope")
 PROOF_ROW("contSet/zonotope/priv_reduceAdaptive", "", "zonotope.reduce")
 PROOF_ROW("contSet/zonotope/priv_reduceCombastel", "", "zonotope.reduce")
+PROOF_ROW(
+    "contSet/zonotope/priv_zonotopeContainment_SadraddiniTedrake",
+    "",
+    "zonotope.contains:approx zonotope.contains:approx:st zonotope.reduceUnderApprox")
 PROOF_ROW("contSet/zonotope/project", "", "zonotope.project")
 PROOF_ROW("contSet/zonotope/projectHighDim_", "", "zonotope.projectHighDim")
 PROOF_ROW("contSet/zonotope/quadMap", "", "zonotope.quadMapTri")
@@ -3828,6 +3845,35 @@ PROOF_VARIANT(
     conditional,
     "layer kind `poly`: `Layer.activationPowers_encloses` assumes `hP : ∀ i, (P i).Encloses σ` "
     "for the fits given in the request, which no proof discharges")
+PROOF_VARIANT(
+    "zonotope.contains",
+    "approx",
+    proven,
+    "for a set, with the check of the programs on (the default on lean): true only if "
+    "`containsZonotope` accepts a witness for the sets lifted by further coordinates "
+    "(`containsZonotope_sound`), whose projections are the given sets")
+PROOF_VARIANT(
+    "zonotope.contains",
+    "approx:st",
+    proven,
+    "for a set, with the check of the programs on (the default on lean): true only if "
+    "`containsZonotope` accepts a witness for the sets lifted by further coordinates "
+    "(`containsZonotope_sound`), whose projections are the given sets")
+PROOF_VARIANT(
+    "zonotope.contains",
+    "exact",
+    unproven,
+    "its \"inside\" is the solver's or a tolerance's word and is not checked: no theorem")
+PROOF_VARIANT(
+    "zonotope.contains",
+    "exact:venum",
+    unproven,
+    "its \"inside\" is the solver's or a tolerance's word and is not checked: no theorem")
+PROOF_VARIANT(
+    "zonotope.contains",
+    "exact:polymax",
+    unproven,
+    "its \"inside\" is the solver's or a tolerance's word and is not checked: no theorem")
 
 // the values that the certificate tests run where not the default: operation of help, values
 PROOF_RUNS("Capsule.polytope", "outer")
@@ -3836,7 +3882,7 @@ PROOF_RUNS("Ellipsoid.mink_diff", "")
 PROOF_RUNS("Interval.mink_diff", "")
 PROOF_RUNS("Polytope.center", "avg")
 PROOF_RUNS("ZonoBundle.is_intersecting", "approx exact")
-PROOF_RUNS("Zonotope.contains", "approx:st")
+PROOF_RUNS("Zonotope.contains", "approx approx:st")
 PROOF_RUNS("Zonotope.enclose_points", "stursberg")
 PROOF_RUNS("Zonotope.intersect_strip", "")
 
