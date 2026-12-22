@@ -59,6 +59,7 @@
 #include "dynamics/linear_sys/private/priv_steps.h"
 #include "dynamics/linear_sys/private/priv_taylor_lin_sys.h"
 #include "dynamics/nonlinear_sys/private/priv_adaptive.h"
+#include "dynamics/nonlinear_sys/private/priv_domain.h"
 
 #include <algorithm>
 #include <cmath>
@@ -183,6 +184,7 @@ ErrorFound aux_error_loop(const NonlinearSys &sys, int kappa, const std::optiona
                 return Vec(adm.size(), 0.0);
             }
             out.Rmax = window->first;
+            priv_check_window(sys, like, *out.Rmax, U, L.xs);
             out.Verror =
                 priv_abstr_err_adaptive(sys, kappa, L.J.x, L.J.u, L.xs, *out.Rmax, U, alg.zeta_z);
             return priv_norm_mag(priv_zonotope_box(*out.Verror));

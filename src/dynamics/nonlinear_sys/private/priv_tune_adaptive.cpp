@@ -43,6 +43,7 @@
 #include "cora/global/tensor/tolerance.h"
 #include "cora/sets/zonotope/zonotope.h"
 #include "dynamics/nonlinear_sys/private/priv_adaptive.h"
+#include "dynamics/nonlinear_sys/private/priv_domain.h"
 
 #include <algorithm>
 #include <cmath>
@@ -363,9 +364,9 @@ void priv_update_orders(const NonlinearSys &sys, const std::optional<Zonotope> &
     // 3. the Hessian at the linearization point gives the orders of the error terms
     const int64_t n = sys.dim(), m = sys.input_dim();
     const Vec us = m > 0 ? U->center().expand_dims(-1).data() : Vec{};
-    const auto H = sys.hessian_enclosure(Range(priv_column(like, xs)),
-                                         m > 0 ? std::optional<Range>(Range(priv_column(like, us)))
-                                               : std::nullopt);
+    const auto H = priv_hessian_enclosure(sys, Range(priv_column(like, xs)),
+                                          m > 0 ? std::optional<Range>(Range(priv_column(like, us)))
+                                                : std::nullopt);
     // 4. the dimensions and their orders
     st.zero_width = zw;
     st.orders = priv_adaptive_orders(A, zw, gzero, H, n, m, 100, shift);

@@ -53,7 +53,9 @@
 #include <algorithm>
 #include <cmath>
 #include <cstddef>
+#include <exception>
 #include <optional>
+#include <string>
 #include <utility>
 #include <vector>
 
@@ -178,6 +180,34 @@ StepLoop<State, Pass> priv_finish_run(const Tune &c, const StepLoop<State, Pass>
 }
 
 
+// The failures ------------------------------------------------------------------------------------
+
+/// The pass, or none where a box of it leaves the domain of the dynamics: then `domain` says why
+/// (CORALean repeats such a pass at half the step size, as one that does not converge).
+template <class Pass, class Run>
+std::optional<Pass> priv_run_in_domain(const Run &run, std::string &domain) {
+    try {
+        return run();
+    } catch (const Error &e) {
+        if (e.id() != Error::out_of_domain) {
+            std::rethrow_exception(std::current_exception());
+        }
+        domain = e.record().text;
+        return std::nullopt;
+    }
+}
+
+/// The failure of a step that found no pass: the domain that was left, if one was.
+[[noreturn]] inline void priv_fail_step(const std::string &domain) {
+    if (!domain.empty()) {
+        CORA_FAIL(Error::out_of_domain,
+                  "no step size keeps the adaptive algorithm in the domain: " + domain +
+                      " (or the start set already leaves it)");
+    }
+    CORA_FAIL(Error::not_converged, "the step of the adaptive algorithm did not converge");
+}
+
+
 // One step ----------------------------------------------------------------------------------------
 
 template <class State, class Pass, class Tune>
@@ -205,8 +235,10 @@ State priv_adaptive_step(const Tune &c, const State &st) {
     StepLoop<State, Pass> L{st0,   h0,  h0,  st.err_adm_horizon, 1, last, first,
                             false, 0.0, 0.0, std::nullopt};
     std::optional<Pass> final_pass;
+    std::string domain; // why the last pass that left the domain of the dynamics did
     for (int fuel = 0; fuel < c.fuel && !final_pass; ++fuel) {
-        const auto P = c.run_pass(L.st, L.time_step, L.err_adm);
+        const std::optional<Pass> P = priv_run_in_domain<Pass>(
+            [&] { return c.run_pass(L.st, L.time_step, L.err_adm); }, domain);
         if (!P) {
             // ~Lconverged: halve
             L.finitehorizon = 0.5 * L.time_step;
@@ -235,7 +267,7 @@ State priv_adaptive_step(const Tune &c, const State &st) {
     }
     // a loop that ran out of fuel is no step
     if (!final_pass) {
-        CORA_FAIL(Error::not_converged, "the step of the adaptive algorithm did not converge");
+        priv_fail_step(domain);
     }
 
     // the sets of the step: those of the horizon where the step size equals it

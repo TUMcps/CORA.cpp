@@ -167,12 +167,15 @@ set_source_files_properties(${rng_sources} PROPERTIES COMPILE_OPTIONS "${fast_ma
 # as CORALean does: no fused multiply-add.
 if(NOT MSVC)
   set_source_files_properties("${CMAKE_SOURCE_DIR}/src/global/backend/host_tensor.cpp" PROPERTIES COMPILE_OPTIONS -ffp-contract=off)
-  # The float Krylov iteration of CORALean (Arnoldi, residuals, error bound) rounds every product
-  # and sum too, in its host loops and in the sparse products they call.
+  # The float Krylov iteration of CORALean (Arnoldi, residuals, error bound) and its sound reach
+  # round every product and sum too, in their host loops and in the sparse products they call.
   file(GLOB_RECURSE sparse_sources CONFIGURE_DEPENDS "${CMAKE_SOURCE_DIR}/src/global/sparse_matrix/*.cpp")
   set_source_files_properties(${sparse_sources}
                               "${CMAKE_SOURCE_DIR}/src/dynamics/linear_sys/private/priv_krylov_float.cpp"
                               "${CMAKE_SOURCE_DIR}/src/dynamics/linear_sys/private/priv_krylov_lyapunov.cpp"
+                              "${CMAKE_SOURCE_DIR}/src/dynamics/linear_sys/private/priv_krylov_sets.cpp"
+                              "${CMAKE_SOURCE_DIR}/src/dynamics/linear_sys/private/priv_krylov_track.cpp"
+                              "${CMAKE_SOURCE_DIR}/src/dynamics/linear_sys/algorithms/krylov.cpp"
                               "${CMAKE_SOURCE_DIR}/src/dynamics/linear_sys/private/priv_verify_correction.cpp"
                               "${CMAKE_SOURCE_DIR}/src/dynamics/linear_sys/private/priv_verify_energy.cpp"
                               "${CMAKE_SOURCE_DIR}/src/dynamics/linear_sys/private/priv_verify_exp_ball.cpp"

@@ -113,7 +113,7 @@ The MCP server (`cora-mcp`, `cora.mcp`) serves the project docs through its tool
 - `InnerMinkdiff`: The algorithm "inner_minkdiff": each step is the Minkowski difference of the solution of the linearized system and that of the linearization error, so that its states stay reachable.
 - `IsconformBruteForce`: The conformance check by the reachable output sets of every test case.
 - `IsconformDyn`: The conformance check by the closed-form output sets.
-- `Krylov`: The linear algorithm "krylov": the center and each generator of the initial set are propagated in their own Krylov subspace, restarted in windows; a window ends where the error bound of the subspace would exceed krylov_error.
+- `Krylov`: The linear algorithm "krylov": every vector of the initial set and every column of B in its own Krylov subspace, restarted in windows where the error bound would exceed krylov_error; every step of reachKrylovSoundFloat of CORALean, rounded to nearest.
 - `LinParamStandard`: The reach of a linear parametric system: the exponential of the matrix set to intermediate_terms as a matrix zonotope and to taylor_terms as interval matrices, then step by step.
 - `Linearization`: The algorithm "lin": each step linearizes at the center of the set (moved half a step along the flow) and bounds the linearization error by the Lagrange remainder of the Taylor expansion of order tensor_order over the reachable set of the step, enlarged until it holds.
 - `LinearizationAdaptive`: The algorithm "lin-adaptive" [Wetzlinger et al., NAHS 2022]: step size, tensor order (2 or 3) and horizon are tuned from the abstraction error.

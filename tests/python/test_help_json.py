@@ -94,7 +94,7 @@ class Pages(unittest.TestCase):
         self.assertIn("krylov", [a["name"] for a in reach["variants"]])
         # what a proven result is restricted to
         nonlinear = cora.help_json("NonlinearSys.reach")["proof"]
-        self.assertTrue(any("without div" in limit for limit in nonlinear["limits"]), nonlinear)
+        self.assertTrue(any("no other real powers" in limit for limit in nonlinear["limits"]), nonlinear)
         with self.assertRaises(cora.CORAError):
             cora.proofs("maybe")
 

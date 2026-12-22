@@ -46,6 +46,7 @@
 #include "cora/global/tensor/tensor.h"
 #include "cora/sets/zonotope/zonotope.h"
 #include "dynamics/nonlinear_sys/private/priv_adaptive.h"
+#include "dynamics/nonlinear_sys/private/priv_domain.h"
 
 #include <algorithm>
 #include <cmath>
@@ -182,15 +183,23 @@ Zonotope aux_order_three(const NonlinearSys &sys, const Tensor &like, const Zono
                          const std::optional<Zonotope> &U, const Hessian &H, const Region &R,
                          const Vec &xs, const Vec &us, double red_factor) {
     const int64_t n = sys.dim(), m = sys.input_dim();
-    const Hessian Hp = priv_hessian(sys, like, Box{xs, xs}, aux_point_box(us, m));
+    const Hessian Hp = priv_point_hessian(sys, like, xs, us);
     const Zonotope Rred =
         (Rmax - priv_column(like, xs).squeeze(-1)).reduce_adaptive(std::sqrt(red_factor));
     const Zonotope Z = m > 0 ? Rred.cart_prod(*U - U->center()) : Rred;
     const std::vector<Tensor> Q = priv_half_hessians(like, Hp, n, n + m);
     const Zonotope second = Z.quad_map(Q);
     const Zonotope rest =
-        priv_box_zonotope(like, priv_hessian_remainder(H, Hp.lo, R.X, R.Ub, xs, us, n));
+        priv_box_zonotope(like, priv_hessian_remainder(H, Hp.lo, R.X, R.Ub, xs, us, n,
+                                                       priv_slope(sys, like, R.X, R.Ub, xs, us)));
     return (second + rest).reduce_adaptive(10 * red_factor);
+}
+
+/// Both bounds set to the midpoint.
+void aux_to_midpoints(Hessian &H) {
+    for (std::size_t k = 0; k < H.lo.size(); ++k) {
+        H.lo[k] = H.hi[k] = (H.lo[k] + H.hi[k]) * 0.5;
+    }
 }
 
 } // namespace
@@ -221,8 +230,8 @@ Hessian priv_hessian(const NonlinearSys &sys, const Tensor &like, const Box &x,
         return Range(priv_column(like, b.lo), priv_column(like, b.hi));
     };
     // 2. the Hessian over the boxes
-    const auto H =
-        sys.hessian_enclosure(range(x), u ? std::optional<Range>(range(*u)) : std::nullopt);
+    const Hessians H =
+        priv_hessian_enclosure(sys, range(x), u ? std::optional<Range>(range(*u)) : std::nullopt);
     // 3. the bounds of its entries, 0 where there is no entry
     Hessian out{Vec(H.size(), 0.0), Vec(H.size(), 0.0)};
     // 4. the entries that exist
@@ -236,10 +245,22 @@ Hessian priv_hessian(const NonlinearSys &sys, const Tensor &like, const Box &x,
     return out;
 }
 
+/// The Hessian at the point as matrices: the midpoints of its enclosures.
+Hessian priv_point_hessian(const NonlinearSys &sys, const Tensor &like, const Vec &x,
+                           const Vec &u) {
+    // 1. the enclosure over the point
+    Hessian H = priv_hessian(sys, like, Box{x, x}, aux_point_box(u, sys.input_dim()));
+    // 2. its midpoints, one matrix per component
+    aux_to_midpoints(H);
+    // 3. the matrices
+    return H;
+}
+
 /// The box [-l, l] with l_i = 1/2 dz' max(|H_i - Hp|) dz, dz the largest deviation of X and U
 /// from the expansion point (Hp the Hessian to subtract, 0 for none).
 Box priv_hessian_remainder(const Hessian &H, const Vec &Hp, const Box &X,
-                           const std::optional<Box> &U, const Vec &xs, const Vec &us, int64_t n) {
+                           const std::optional<Box> &U, const Vec &xs, const Vec &us, int64_t n,
+                           const Box &slope) {
     // 1. the number of coordinates of z
     const int64_t d = n + int64_t(us.size());
     // 2. the largest deviation of X and U from the expansion point
@@ -249,8 +270,10 @@ Box priv_hessian_remainder(const Hessian &H, const Vec &Hp, const Box &X,
     // 4. the remainder of every component
     for (int64_t i = 0; i < n; ++i) {
         const double l = aux_row_remainder(H, Hp, dz, i, d);
-        L.lo[std::size_t(i)] = -l;
-        L.hi[std::size_t(i)] = l;
+        // the term of the slope, where there is one, then the Lagrange remainder
+        const bool sloped = !slope.lo.empty();
+        L.lo[std::size_t(i)] = sloped ? slope.lo[std::size_t(i)] + -l : -l;
+        L.hi[std::size_t(i)] = sloped ? slope.hi[std::size_t(i)] + l : l;
     }
     // 5. the box of the remainders
     return L;
@@ -296,8 +319,8 @@ Zonotope priv_box_zonotope(const Tensor &like, const Box &b) {
 Box priv_enclosure(const NonlinearSys &sys, const Tensor &like, const Box &x,
                    const std::optional<Box> &u) {
     // 1. the enclosure over the boxes as ranges
-    const Range r = sys.enclosure(
-        Range(priv_column(like, x.lo), priv_column(like, x.hi)),
+    const Range r = priv_field_enclosure(
+        sys, Range(priv_column(like, x.lo), priv_column(like, x.hi)),
         u ? std::optional<Range>(Range(priv_column(like, u->lo), priv_column(like, u->hi)))
           : std::nullopt);
     // 2. its bounds
@@ -357,13 +380,15 @@ AdaptiveLinearization priv_linearize_adaptive(const NonlinearSys &sys,
     // 1. the center, and the point of the inputs: the center of U
     const Vec center = like.data(), us = aux_input_point(U, sys.input_dim());
     // 2. x* = center + dt/2 f(center, u*)
+    priv_check_domain(sys, like, Box{center, center}, aux_point_box(us, sys.input_dim()));
     const Vec xs = aux_expansion_point(sys, like, center, us, dt);
+    priv_check_domain(sys, like, Box{xs, xs}, aux_point_box(us, sys.input_dim()));
     // 3. the Jacobians there
     Tensor xs_t = priv_column(like, xs);
-    Jacobians J =
-        sys.jacobian(xs_t.squeeze(-1),
-                     sys.input_dim() > 0 ? std::optional<Tensor>(priv_column(like, us).squeeze(-1))
-                                         : std::nullopt);
+    Jacobians J = priv_jacobians(sys, xs_t.squeeze(-1),
+                                 sys.input_dim() > 0
+                                     ? std::optional<Tensor>(priv_column(like, us).squeeze(-1))
+                                     : std::nullopt);
     // 4. the input of the linear system without the error
     Zonotope Vbase = aux_base_input(sys, like, xs, us, U, J);
     // 5. the linearization
@@ -418,8 +443,9 @@ Zonotope priv_abstr_err_adaptive(const NonlinearSys &sys, int kappa, const Tenso
     const Hessian H = priv_hessian(sys, like, region.X, region.Ub);
     // 5. the order 2: the box of the remainder
     if (kappa != 3) {
-        return priv_box_zonotope(like,
-                                 priv_hessian_remainder(H, {}, region.X, region.Ub, xs, us, n));
+        return priv_box_zonotope(
+            like, priv_hessian_remainder(H, {}, region.X, region.Ub, xs, us, n,
+                                         priv_slope(sys, like, region.X, region.Ub, xs, us)));
     }
     // 6. the order 3: the quadratic form with the Hessian at the point, and the rest
     return aux_order_three(sys, like, Rmax, U, H, region, xs, us, red_factor);

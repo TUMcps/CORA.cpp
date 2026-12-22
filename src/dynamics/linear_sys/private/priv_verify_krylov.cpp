@@ -21,7 +21,7 @@
 
 // Authors:       Claude Opus 5.5
 // Written:       19-November-2026
-// Last update:   ---
+// Last update:   21-December-2026
 // Reviewed:      ---
 
 // CORA.cpp only: the float computation of the sound Krylov support bounds
@@ -104,34 +104,25 @@ Vec aux_row_bounds(const Vec &F_lo, const Vec &F_hi, const Vec &s, int64_t k) {
     return g;
 }
 
-/// The constants of a window (step_verifyKrylovSetupFloat): the scales of H, positive, the ball of
-/// e^{H dt} and [F]; empty if the scales are not positive or an enclosure is not computed.
-std::optional<VerifyKrylovSetup> aux_setup(const KrylovWindow &W, double dt) {
-    const int64_t k = W.order;
-    VerifyKrylovSetup out;
-    out.s = priv_verify_balance_scales(W.H_host, k);
-    for (double x : out.s) {
-        if (!(0.0 < x)) {
-            return std::nullopt;
-        }
-    }
-    const std::optional<VerifyExpBall> ball = priv_verify_exp_ball(W.H, out.s, dt);
-    VerifyPowers powers(W.H_host, k);
-    const std::optional<VerifyCorrection> F = priv_verify_correction_state(powers, out.s, dt);
-    if (!ball || !F) {
-        return std::nullopt;
-    }
-    out.D = ball->D.data();
-    out.r_d = ball->r;
-    // ||S^-1 D S|| and g_l >= sum_m |F_lm| s_m
+/// Whether every scale is positive (NaN is not).
+bool aux_positive(const Vec &s) {
+    return std::all_of(s.begin(), s.end(), [](double x) { return 0.0 < x; });
+}
+
+/// The window's constants from the ball (D, r) and [F]: D, r, ||S^-1 D S||, [F] and its row
+/// bounds g against the scales out.s.
+VerifyKrylovSetup aux_constants(const VerifyExpBall &ball, const VerifyCorrection &F, int64_t k,
+                                VerifyKrylovSetup out) {
+    out.D = ball.D.data();
+    out.r_d = ball.r;
     out.n_d =
         lean_maximum(0.0, lean_max_over(k, [&](int64_t l) {
                          return lean_sum(k, [&](int64_t j) {
                              return (lean_absolute(out.D[size_t(l * k + j)]) * out.s[j]) / out.s[l];
                          });
                      }));
-    out.F_lo = F->inf;
-    out.F_hi = F->sup;
+    out.F_lo = F.inf;
+    out.F_hi = F.sup;
     out.g = aux_row_bounds(out.F_lo, out.F_hi, out.s, k);
     return out;
 }
@@ -261,6 +252,29 @@ VerifyKrylovVectors priv_verify_krylov_vectors(Vec c, std::vector<Vec> G, Vec uc
 }
 
 
+// The constants of a window -----------------------------------------------------------------------
+
+std::optional<VerifyKrylovSetup> priv_verify_krylov_setup(const KrylovWindow &W, double dt) {
+    // 1. the scales of H
+    VerifyKrylovSetup out;
+    out.s = priv_verify_balance_scales(W.H_host, W.order);
+    // 2. all positive, else no enclosure
+    if (!aux_positive(out.s)) {
+        return std::nullopt;
+    }
+    // 3. the ball of e^{H dt} and [F]
+    const std::optional<VerifyExpBall> ball = priv_verify_exp_ball(W.H, out.s, dt);
+    VerifyPowers powers(W.H_host, W.order);
+    const std::optional<VerifyCorrection> F = priv_verify_correction_state(powers, out.s, dt);
+    // 4. without either, no enclosure
+    if (!ball || !F) {
+        return std::nullopt;
+    }
+    // 5. the constants: D, r, ||S^-1 D S||, [F] and g_l >= sum_m |F_lm| s_m
+    return aux_constants(*ball, *F, W.order, std::move(out));
+}
+
+
 // The stepper -------------------------------------------------------------------------------------
 
 VerifyKrylovStepper::VerifyKrylovStepper(const VerifyKrylovVectors &vectors,
@@ -273,7 +287,7 @@ bool VerifyKrylovStepper::start_window() {
     const KrylovWindow &W = wins_[window_];
     k_ = W.order;
     // 2. the scales of H, the ball of e^{H dt} and [F], and what follows from them
-    std::optional<VerifyKrylovSetup> setup = aux_setup(W, dt_);
+    std::optional<VerifyKrylovSetup> setup = priv_verify_krylov_setup(W, dt_);
     // 3. without an enclosure there is no window
     if (!setup) {
         return false;

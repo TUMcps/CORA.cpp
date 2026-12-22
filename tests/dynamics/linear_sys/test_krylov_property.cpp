@@ -1,18 +1,18 @@
-// test_krylov_property - the Krylov subspaces, the inputs and the first step against the exact flow
+// test_krylov_property - the Krylov subspaces and the sound Krylov reach against the exact flow
 //
 // On seeded random stable matrices (dense and sparse): the basis of a subspace is orthonormal and
 // its error bound holds the 2-norm distance of |v| V e^{tH} e_1 to e^{tA} v at every time up to
-// the horizon; a constant input in its subspace has the state rows of the flow of [A u; 0 0] up to
-// the bound; the input solution of a zonotope of inputs holds the exact solution at the end of the
-// step of every sampled input; and the sets of reach with alg::Krylov, from a zonotope with a set
-// of inputs that change at every step, hold the exact states at the time points and inside the
-// steps; so do those of fast rotations driven by a constant input (the curvature, #605).
+// the horizon; the sets of reach with alg::Krylov (CORALean's reachKrylovSoundFloat), from a
+// zonotope with a set of inputs that change at every step, hold the exact states at the time
+// points and inside the steps, also through an output matrix and a sparse A; so do those of fast
+// rotations driven by a constant input (the curvature, #605).
 
 // Authors:       Claude Sonnet 5.5
 // Written:       16-December-2026
-// Last update:   ---
+// Last update:   21-December-2026
 // Reviewed:      ---
 
+// PROPERTY: contDynamics/@linearSys/private/priv_reach_krylov.m
 // PROPERTY: contDynamics/@linearSys/private/priv_initReach_Krylov.m
 // PROPERTY: contDynamics/@linearSys/private/priv_subspace_Krylov_jaweckiBound.m
 // PROPERTY: contDynamics/@linearSys/private/priv_exponential_Krylov_projected_linSysInput.m
@@ -24,9 +24,11 @@
 #include "cora/dynamics/algorithms.h"
 #include "cora/dynamics/dynamics/cont_dynamics.h"
 #include "cora/dynamics/linear_sys/linear_sys.h"
+#include "cora/global/error.h"
 #include "cora/global/rng.h"
 #include "cora/global/sparse_matrix.h"
 #include "cora/global/tensor/tensor.h"
+#include "cora/global/tensor/tolerance.h"
 #include "cora/sets/zonotope/zonotope.h"
 #include "dynamics/linear_sys/private/priv_krylov.h"
 #include "testing.h"
@@ -95,93 +97,37 @@ void subspace_bound(Rng &rng) {
         const HostMatVec M = priv_state_matvec(sys);
         const std::vector<double> v = rng.normal(size_t(n), 1.0);
         const double t_final = 1.0;
-        int64_t order = 1;
-        const KrylovSubspace S = priv_krylov_subspace(M, v, order, 1e-8, 5, t_final, A);
-        check(S.ok && S.order >= 1 && S.order <= n, "subspace: the order is found");
-        check(test::close(S.V.matrix_transpose().matmul(S.V), Tensor::eye(S.order), 1e-6),
+        // the order search, then the basis of the order found
+        const KrylovSearch found =
+            priv_krylov_search(M, v, 1, 5, t_final, 1e-8, n, kKrylovSquarings, machine_eps());
+        const int64_t k = found.order;
+        const auto [Vh, Hh] = priv_krylov_basis(found.state, n, k);
+        const Tensor V = Tensor::from_data(Vh, {n, k}), H = Tensor::from_data(Hh, {k, k});
+        check(found.ok && k >= 1 && k <= n, "subspace: the order is found");
+        check(test::close(V.matrix_transpose().matmul(V), Tensor::eye(k), 1e-6),
               "subspace: the basis is orthonormal (Arnoldi, to 1e-6 at full order)");
+        // the norm of the start vector
         double start = 0;
         for (const double x : v) {
             start += x * x;
         }
-        check(std::abs(S.norm - std::sqrt(start)) < 1e-12,
+        check(std::abs(found.state.nu - std::sqrt(start)) < 1e-12,
               "subspace: the norm of the start vector");
         // the exact flow against the approximation at every time
-        const Tensor e1 = Tensor::eye(S.order).slice(-1, 0, 1);
+        const Tensor e1 = Tensor::eye(k).slice(-1, 0, 1);
         const Tensor vec = Tensor::from_data(v, {n});
         bool within = true;
         double worst = 0;
         for (int s = 0; s <= 10; ++s) {
             const double t = t_final * s / 10.0;
             const Tensor exact = (A * t).expm().matmul(vec.reshape({n, 1})).reshape({n});
-            const Tensor approx = (S.V.matmul((S.H * t).expm().matmul(e1)) * S.norm).reshape({n});
+            const Tensor approx =
+                (V.matmul((H * t).expm().matmul(e1)) * found.state.nu).reshape({n});
             worst = std::max(worst, norm2(exact - approx));
-            within = within && norm2(exact - approx) <= S.bound + 1e-12;
+            within = within && norm2(exact - approx) <= found.bound + 1e-12;
         }
-        check(within, "subspace: the exact flow is within the bound " + std::to_string(S.bound) +
-                          ", off by " + std::to_string(worst));
-    }
-}
-
-/// The constant input in its subspace and its curvature.
-void constant_input(Rng &rng) {
-    for (int rep = 0; rep < 4; ++rep) {
-        // a random stable system and a constant input
-        const int64_t n = 8 + 4 * rep;
-        const Tensor A = stable_matrix(rng, n);
-        const LinearSys sys(A, Tensor::zeros({n, 1}));
-        const HostMatVec M = priv_state_matvec(sys);
-        const std::vector<double> u = rng.uniform(size_t(n), -1.0, 1.0);
-        const double dt = 0.1, t_final = 1.0;
-        const alg::Krylov krylov{.time_step = dt, .krylov_error = 1e-8, .krylov_step = 5};
-        const Tensor C = Tensor::eye(n);
-        const KrylovConstantInput R = priv_krylov_constant_input(M, u, C, krylov, t_final);
-        // the subspace holds the flow of [A u; 0 0] at every step time
-        const Tensor ut = Tensor::from_data(u, {n});
-        const Tensor e1 = Tensor::eye(R.H.shape()[0]).slice(-1, 0, 1);
-        bool within = true;
-        for (int k = 1; k <= 10; ++k) {
-            const Tensor exact = flow_of_input(A, ut, k * dt);
-            const Tensor approx = R.proj.matmul((R.H * (k * dt)).expm().matmul(e1)).reshape({n});
-            within = within && norm2(exact - approx) <= R.bound + 1e-12;
-        }
-        check(within, "constant input: the subspace holds the flow of [A u; 0 0] within the bound");
-        check(priv_krylov_input_curvature(R, C, 0.0).dim() == n && R.proj.shape()[0] == n,
-              "constant input: the curvature and the subspace are state sized");
-    }
-}
-
-/// The input solution holds the solution at the end of the step of every sampled input.
-void input_solution(Rng &rng) {
-    for (int rep = 0; rep < 4; ++rep) {
-        const int64_t n = 8 + 4 * rep, m = 3;
-        const Tensor A = stable_matrix(rng, n);
-        const LinearSys sys(A, Tensor::zeros({n, 1}));
-        const HostMatVec M = priv_state_matvec(sys);
-        // a centered set of inputs
-        const Zonotope V(Tensor::zeros({n}),
-                         Tensor::from_data(rng.uniform(size_t(m * n), -0.5, 0.5), {m, n}));
-        const double dt = 0.1;
-        const alg::Krylov krylov{.time_step = dt, .krylov_error = 1e-8, .krylov_step = 5};
-        const Zonotope RV = priv_krylov_input_solution(M, V, krylov, 1.0);
-        check(RV.dim() == n, "input solution: the dimension of the state");
-        // a sampled input of the set, its solution at the end of the step
-        const std::vector<double> G = V.generators().data();
-        bool holds = true;
-        for (int s = 0; s < 12; ++s) {
-            const std::vector<double> beta = rng.uniform(size_t(m), -1.0, 1.0);
-            std::vector<double> u(size_t(n), 0.0);
-            for (int64_t g = 0; g < m; ++g) {
-                for (int64_t i = 0; i < n; ++i) {
-                    u[size_t(i)] += beta[size_t(g)] * G[size_t(g * n + i)];
-                }
-            }
-            const Tensor x = flow_of_input(A, Tensor::from_data(u, {n}), dt);
-            const std::vector<double> d = rng.normal(size_t(n), 1.0);
-            holds = holds && along(d, x) <= support(RV, d) + 1e-9;
-        }
-        check(holds,
-              "input solution: every sampled input's solution at the end of the step is in it");
+        check(within, "subspace: the exact flow is within the bound " +
+                          std::to_string(found.bound) + ", off by " + std::to_string(worst));
     }
 }
 
@@ -236,6 +182,66 @@ void reach_holds_the_exact_states(Rng &rng) {
             }
         }
         check(worst >= -1e-8, "reach: an exact state left the sets by " + std::to_string(-worst));
+    }
+}
+
+/// reach with alg::Krylov through an output matrix and an input matrix, A sparse: the outputs C x
+/// of inputs B u that change at every step are in the sets at the time points and inside the steps.
+void reach_through_outputs(Rng &rng) {
+    for (int rep = 0; rep < 3; ++rep) {
+        const int64_t n = 10 + 5 * rep, m = 2, p = 3;
+        const Tensor A = stable_matrix(rng, n);
+        const Tensor B = Tensor::from_data(rng.uniform(size_t(n * m), -1.0, 1.0), {n, m});
+        const Tensor C = Tensor::from_data(rng.uniform(size_t(p * n), -1.0, 1.0), {p, n});
+        const LinearSys sys(SparseMatrix::from_dense(A), B, C);
+        const Zonotope X0(Tensor::from_data(rng.uniform(size_t(n), -1.0, 1.0), {n}),
+                          Tensor::from_data(rng.uniform(size_t(2 * n), -0.2, 0.2), {2, n}));
+        const Zonotope U(Tensor::from_data(rng.uniform(size_t(m), -0.5, 0.5), {m}),
+                         Tensor::from_data(rng.uniform(size_t(m * m), -0.3, 0.3), {m, m}));
+        // the sets of reach through the output and the input matrix
+        const double dt = 0.05;
+        const int steps = 12;
+        const ReachSet<> R =
+            sys.reach({.initial_set = X0, .input_set = U, .t_final = steps * dt},
+                      alg::Krylov{.time_step = dt, .krylov_error = 1e-9, .krylov_step = 4});
+        check(R.time_point[1].dim() == p && R.time_interval[0].dim() == p,
+              "outputs: the sets are the outputs'");
+        const std::vector<double> c0 = X0.center().data(), g0 = X0.generators().data(),
+                                  cu = U.center().data(), gu = U.generators().data();
+        const Tensor Edt = (A * dt).expm(), Emid = (A * (dt / 2)).expm();
+        double worst = 1e9;
+        for (int s = 0; s < 6; ++s) {
+            // a start point of X0, then at every step another constant input of U
+            std::vector<double> x = c0;
+            const std::vector<double> b0 = rng.uniform(2, -1.0, 1.0);
+            for (int g = 0; g < 2; ++g) {
+                for (int64_t i = 0; i < n; ++i) {
+                    x[size_t(i)] += b0[size_t(g)] * g0[size_t(g * n + i)];
+                }
+            }
+            Tensor state = Tensor::from_data(x, {n});
+            const std::vector<double> d = rng.normal(size_t(p), 1.0);
+            for (int k = 0; k < steps; ++k) {
+                // another input of U, the state in the middle and at the end of the step
+                std::vector<double> u = cu;
+                const std::vector<double> bu = rng.uniform(size_t(m), -1.0, 1.0);
+                for (int64_t g = 0; g < m; ++g) {
+                    for (int64_t i = 0; i < m; ++i) {
+                        u[size_t(i)] += bu[size_t(g)] * gu[size_t(g * m + i)];
+                    }
+                }
+                const Tensor Bu = B.matmul(Tensor::from_data(u, {m, 1})).reshape({n});
+                const Tensor mid =
+                    Emid.matmul(state.reshape({n, 1})).reshape({n}) + flow_of_input(A, Bu, dt / 2);
+                state = Edt.matmul(state.reshape({n, 1})).reshape({n}) + flow_of_input(A, Bu, dt);
+                const Tensor y = C.matmul(state.reshape({n, 1})).reshape({p});
+                const Tensor ym = C.matmul(mid.reshape({n, 1})).reshape({p});
+                worst = std::min({worst, support(R.time_point[size_t(k) + 1], d) - along(d, y),
+                                  support(R.time_interval[size_t(k)], d) - along(d, ym)});
+            }
+        }
+        check(worst >= -1e-8,
+              "outputs: an exact output left the sets by " + std::to_string(-worst));
     }
 }
 
@@ -325,6 +331,17 @@ void reach_of_fast_rotations(Rng &rng) {
     }
 }
 
+/// A step too large for the correction series (a rotation by 50 rad) raises: no set without proof.
+void no_result_raises() {
+    const LinearSys sys(Tensor({{0.0, 50.0}, {-50.0, 0.0}}), Tensor::zeros({2, 1}));
+    const Zonotope X0(Tensor::from_data({1.0, 0.0}, {2}), Tensor::zeros({0, 2}));
+    check(
+        test::raises(
+            [&] { sys.reach({.initial_set = X0, .t_final = 1.0}, alg::Krylov{.time_step = 1.0}); },
+            Error::not_converged, "has no result"),
+        "reach: a step the proven algorithm has no result for raises");
+}
+
 } // namespace
 
 
@@ -333,10 +350,10 @@ void reach_of_fast_rotations(Rng &rng) {
 int main() {
     Rng rng(34);
     subspace_bound(rng);
-    constant_input(rng);
-    input_solution(rng);
+    reach_through_outputs(rng);
     reach_holds_the_exact_states(rng);
     reach_of_fast_rotations(rng);
+    no_result_raises();
     return test::finish("krylov property");
 }
 

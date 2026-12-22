@@ -894,64 +894,53 @@
   },
   "nonlinearSys.linReach": {
    "status": "proven",
-   "reason": "the nearest run takes the definitions the guaranteed dtypes take (`requireProvedDynModel` only refuses trees there); the theorem's model hypothesis is discharged for the proved fragment (`dynModelFloat_encloses`: no div, sqrt, log, tan, atan), which is what the certificate covers",
-   "limits": "dynamics without div, sqrt, log, tan and atan",
+   "reason": "the theorem has no hypothesis on the dynamics' trees: the run checks on every box the proof reads that each operation is defined and smooth there, and refuses otherwise",
+   "limits": "dynamics of +, -, *, /, integer powers, sqrt, exp, log, sin, cos, tan and atan (no other real powers, inverse sine and cosine or hyperbolic functions)",
    "lean": [
     "NonlinearSys.FloatHessModel.linReachFloat",
     "NonlinearSys.FloatHessModel.linReachLoopFloat"
    ],
    "theorems": [
+    "NonlinearSys.dynModelFloat_linReachFloat_outer",
+    "NonlinearSys.dynModelFloat_linReachLoopFloat_outer",
     "NonlinearSys.FloatHessModel.Encloses.linReachFloat_outer",
     "NonlinearSys.FloatHessModel.Encloses.linReachLoopFloat_outer"
-   ],
-   "flags": [
-    "dtype:dops.guaranteed",
-    "dtype:requireProvedDynModel"
    ]
   },
   "nonlinearSys.linReachAdaptive": {
    "status": "proven",
-   "reason": "the nearest run takes the definitions the guaranteed dtypes take (`requireProvedDynModel` only refuses trees there); the theorem's model hypothesis is discharged for the proved fragment (`dynModelFloat_encloses`: no div, sqrt, log, tan, atan), which is what the certificate covers",
-   "limits": "dynamics without div, sqrt, log, tan and atan",
+   "reason": "the theorem has no hypothesis on the dynamics' trees: the run checks on every box the proof reads that each operation is defined and smooth there, and refuses otherwise",
+   "limits": "dynamics of +, -, *, /, integer powers, sqrt, exp, log, sin, cos, tan and atan (no other real powers, inverse sine and cosine or hyperbolic functions)",
    "lean": [
     "NonlinearSys.FloatHessModel.linReachAdaptiveFloat"
    ],
    "theorems": [
+    "NonlinearSys.dynModelFloat_linReachAdaptiveFloat_outer",
     "NonlinearSys.FloatHessModel.Encloses.linReachAdaptiveFloat_outer"
-   ],
-   "flags": [
-    "dtype:dops.guaranteed",
-    "dtype:requireProvedDynModel"
    ]
   },
   "nonlinearSys.linReachAdaptivePass": {
    "status": "proven",
-   "reason": "the nearest run takes the definitions the guaranteed dtypes take (`requireProvedDynModel` only refuses trees there); the theorem's model hypothesis is discharged for the proved fragment (`dynModelFloat_encloses`: no div, sqrt, log, tan, atan), which is what the certificate covers",
-   "limits": "dynamics without div, sqrt, log, tan and atan",
+   "reason": "the theorem has no hypothesis on the dynamics' trees: the run checks on every box the proof reads that each operation is defined and smooth there, and refuses otherwise",
+   "limits": "dynamics of +, -, *, /, integer powers, sqrt, exp, log, sin, cos, tan and atan (no other real powers, inverse sine and cosine or hyperbolic functions)",
    "lean": [
     "NonlinearSys.FloatHessModel.linReachAdaptivePassFloat"
    ],
    "theorems": [
+    "NonlinearSys.dynModelFloat_linReachAdaptivePassFloat_outer",
     "NonlinearSys.FloatHessModel.Encloses.linReachAdaptivePassFloat_outer"
-   ],
-   "flags": [
-    "dtype:dops.guaranteed",
-    "dtype:requireProvedDynModel"
    ]
   },
   "nonlinearSys.linReachPoly": {
    "status": "proven",
-   "reason": "the nearest run takes the definitions the guaranteed dtypes take (`requireProvedDynModel` only refuses trees there); the theorem's model hypothesis is discharged for the proved fragment (`dynModelFloat_encloses`: no div, sqrt, log, tan, atan), which is what the certificate covers",
-   "limits": "dynamics without div, sqrt, log, tan and atan",
+   "reason": "the theorem has no hypothesis on the dynamics' trees: the run checks on every box the proof reads that each operation is defined and smooth there, and refuses otherwise",
+   "limits": "dynamics of +, -, *, /, integer powers, sqrt, exp, log, sin, cos, tan and atan (no other real powers, inverse sine and cosine or hyperbolic functions)",
    "lean": [
     "NonlinearSys.FloatHessModel.linReachPolyFloat"
    ],
    "theorems": [
+    "NonlinearSys.dynModelFloat_linReachPolyFloat_outer",
     "NonlinearSys.FloatHessModel.Encloses.linReachPolyFloat_outer"
-   ],
-   "flags": [
-    "dtype:dops.guaranteed",
-    "dtype:requireProvedDynModel"
    ]
   },
   "nonlinearSys.ordersAdaptive": {
@@ -960,34 +949,29 @@
   },
   "nonlinearSys.reach": {
    "status": "proven",
-   "reason": "the nearest run takes the definitions the guaranteed dtypes take (`requireProvedDynModel` only refuses trees there); the theorem's model hypothesis is discharged for the proved fragment (`dynModelFloat_encloses`: no div, sqrt, log, tan, atan), which is what the certificate covers",
-   "limits": "dynamics without div, sqrt, log, tan and atan",
+   "reason": "the theorem has no hypothesis on the dynamics' trees: the run checks on every box the proof reads that each operation is defined and smooth there, and refuses otherwise",
+   "limits": "dynamics of +, -, *, /, integer powers, sqrt, exp, log, sin, cos, tan and atan (no other real powers, inverse sine and cosine or hyperbolic functions)",
    "lean": [
     "NonlinearSys.FloatHessModel.reachAlgFloat",
     "NonlinearSys.FloatHessModel.reachLoopFloat"
    ],
    "theorems": [
+    "NonlinearSys.dynModelFloat_reachAlgFloat_outer",
+    "NonlinearSys.dynModelFloat_reachLoopFloat_outer",
     "NonlinearSys.FloatHessModel.Encloses.reachAlgFloat_outer",
     "NonlinearSys.FloatHessModel.Encloses.reachLoopFloat_outer"
-   ],
-   "flags": [
-    "dtype:dops.guaranteed",
-    "dtype:requireProvedDynModel"
    ]
   },
   "nonlinearSys.reachAdaptive": {
    "status": "proven",
-   "reason": "the nearest run takes the definitions the guaranteed dtypes take (`requireProvedDynModel` only refuses trees there); the theorem's model hypothesis is discharged for the proved fragment (`dynModelFloat_encloses`: no div, sqrt, log, tan, atan), which is what the certificate covers",
-   "limits": "dynamics without div, sqrt, log, tan and atan",
+   "reason": "the theorem has no hypothesis on the dynamics' trees: the run checks on every box the proof reads that each operation is defined and smooth there, and refuses otherwise",
+   "limits": "dynamics of +, -, *, /, integer powers, sqrt, exp, log, sin, cos, tan and atan (no other real powers, inverse sine and cosine or hyperbolic functions)",
    "lean": [
     "NonlinearSys.FloatHessModel.reachAdaptiveFloat"
    ],
    "theorems": [
+    "NonlinearSys.dynModelFloat_reachAdaptiveFloat_outer",
     "NonlinearSys.FloatHessModel.Encloses.reachAdaptiveFloat_outer"
-   ],
-   "flags": [
-    "dtype:dops.guaranteed",
-    "dtype:requireProvedDynModel"
    ]
   },
   "polyZonotope.dim": {

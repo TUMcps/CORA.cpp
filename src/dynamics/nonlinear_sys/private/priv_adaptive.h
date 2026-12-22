@@ -142,10 +142,15 @@ struct Hessian {
 Hessian priv_hessian(const NonlinearSys &sys, const Tensor &like, const Box &x,
                      const std::optional<Box> &u);
 
+/// The Hessian at the point (x, u) as matrices: lo = hi = the midpoints of its enclosures.
+Hessian priv_point_hessian(const NonlinearSys &sys, const Tensor &like, const Vec &x, const Vec &u);
+
 /// The box [-l, l] with l_i = 1/2 dz' max(|H_i - Hp|) dz, dz the largest deviation of X and U from
-/// the expansion point (hessRemainder; Hp the Hessian to subtract, empty for none).
+/// the expansion point (hessRemainder; Hp the Hessian to subtract, empty for none), plus the box
+/// `slope` of priv_slope (empty for none).
 Box priv_hessian_remainder(const Hessian &H, const Vec &Hp, const Box &X,
-                           const std::optional<Box> &U, const Vec &xs, const Vec &us, int64_t n);
+                           const std::optional<Box> &U, const Vec &xs, const Vec &us, int64_t n,
+                           const Box &slope = {});
 
 
 // The linearization -------------------------------------------------------------------------------

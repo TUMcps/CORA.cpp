@@ -344,6 +344,16 @@ class LinearSys {
                                         int64_t groups, double dt0, int64_t halvings, int64_t steps,
                                         double eps, const std::optional<VerifyWeight> &cert) const;
 
+    /// CORALean's LinearSys.reachKrylovSoundFloat of x' = A x + B u, y = C x from <x0, G0>, u in
+    /// <uc, GU> (none without B): per vector (center, generators, columns of B) the plan of its
+    /// windows, the weight of A if any; per step the output set at its end and over it.
+    std::vector<Step>
+    reach_krylov_sound(const cora::Tensor &x0, const cora::Tensor &G0, const cora::Tensor &uc,
+                       const cora::Tensor &GU,
+                       const std::vector<std::vector<std::pair<int64_t, int64_t>>> &plans,
+                       const std::optional<VerifyWeight> &cert, double eps, double time_step,
+                       int64_t steps, int64_t order) const;
+
     /// [e^{A dt}] X at the end of the step, and the enclosure of the step.
     Step post(const Zonotope &X, double time_step, int taylor_terms) const;
 

@@ -1,15 +1,16 @@
-// priv_krylov - the Krylov subspaces of linear_sys.reach with alg::Krylov
+// priv_krylov - the Krylov subspaces and restart windows of linear_sys reach and verify
 //
 // A subspace of the vector v under A is the Arnoldi basis V and the Hessenberg matrix H with
-// e^{A t} v ~ |v| V e^{H t} e_1; its order grows by krylov_step until the error bound of CORALean's
-// Krylov.errorBoundFloat at t_final is at most krylov_error (it holds for every A, where CORA's
-// Jawecki test is valid for a nonexpansive A only). Arnoldi runs on the host, through the products
-// A x only.
+// e^{A t} v ~ |v| V e^{H t} e_1; its order grows by krylov_step until the error bound
+// Krylov.errorBoundFloat is at most krylov_error (it holds for every A, where CORA's Jawecki test
+// is valid for a nonexpansive A only). Restart windows cut a trajectory where the bound would
+// exceed it. Arnoldi runs on the host, through the products A x only.
 //
 // Syntax:
-//           KrylovSubspace S = priv_krylov_subspace(A, v, order, error, step, t_final, like);
+//           KrylovSearch s = priv_krylov_search(A, c, k0, step, tf, tol, fuel, q, breakdown);
+//           KrylovWindows windows(A, v, dt, steps, tol, krylov_step, 15, like);
 //
-// See also: alg::Krylov::Steps, LinearSys::reach
+// See also: alg::Krylov, priv_krylov_reach.h, LinearSys::reach, LinearSys::verify
 //
 // References:
 //    [1] T. Jawecki, W. Auzinger, O. Koch. "Computable upper error bounds for Krylov
@@ -20,28 +21,22 @@
 
 // Authors:       Claude Opus 5.5
 // Written:       09-November-2026
-// Last update:   16-December-2026
+// Last update:   21-December-2026
 // Reviewed:      ---
 
 // CORA authors: Matthias Althoff
 // CORA: contDynamics/@linearSys/private/priv_subspace_Krylov_individual_Jawecki.m
-// CORA: contDynamics/@linearSys/private/priv_krylov_R_uTrans.m
-// CORA: contDynamics/@linearSys/private/priv_inputSolution_Krylov.m
 // CORA: contDynamics/@linearSys/private/priv_reach_krylov.m
 
 #pragma once
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
-#include "cora/dynamics/linear_sys/algorithms/krylov.h"
 #include "cora/dynamics/linear_sys/linear_sys.h"
 #include "cora/global/sparse_matrix.h"
 #include "cora/global/tensor/tensor.h"
-#include "cora/sets/interval/interval.h"
-#include "cora/sets/zonotope/zonotope.h"
 
 #include <cstdint>
-#include <functional>
 #include <memory>
 #include <optional>
 #include <utility>
@@ -92,14 +87,16 @@ struct HostMatVec {
 /// The products of the state matrix of the system: the sparse A, or the dense one on the host.
 HostMatVec priv_state_matvec(const LinearSys &sys);
 
-/// The products of the integrator system [A u; 0 0] of dimension n + 1 (CORA's A_int).
-HostMatVec priv_integrator_matvec(const HostMatVec &A, const std::vector<double> &u);
-
 /// The squarings of the exponential in the bound of the order test (CORALean's default).
 inline constexpr int kKrylovSquarings = 10;
 
 /// The most passes of Arnoldi that one restart window of a trajectory may take.
 inline constexpr int64_t kKrylovMaxOrder = 400;
+
+/// The most passes of a window of the sound reach (tuning): entry (l, 1) of the Hessenberg matrix's
+/// powers is 0 up to the power l - 2, so the correction series, whose stop looks at every entry,
+/// does not stop before its last order for much larger windows (HEAT03: none at order 155).
+inline constexpr int64_t kKrylovReachMaxOrder = 60;
 
 
 // The float Arnoldi iteration and its error bound -------------------------------------------------
@@ -169,28 +166,9 @@ KrylovSearch priv_krylov_search(const HostMatVec &A, const std::vector<double> &
                                 int64_t step, double tf, double tol, int64_t fuel, int q,
                                 double breakdown);
 
-/// A Krylov subspace of v: V (n, k), H (k, k) like `like`, |v|, the order and the bound of its
-/// error over [0, t_final]; `ok` is whether the bound meets the tolerance (no certificate if not).
-struct KrylovSubspace {
-    Tensor V, H;
-    double norm = 0;
-    int64_t order = 0;
-    bool ok = true;
-    double bound = 0;
-};
-
 /// The first k vectors V (n, k) and columns H (k, k) of the iteration, row-major on the host.
 std::pair<std::vector<double>, std::vector<double>> priv_krylov_basis(const ArnoldiFloat &s,
                                                                       int64_t n, int64_t k);
-
-/// The subspace of v (Krylov.subspaceFloat): the order starts at `order`, grows by krylov_step
-/// until the bound at t_final is at most krylov_error; `order` returns the one found.
-KrylovSubspace priv_krylov_subspace(const HostMatVec &A, const std::vector<double> &v,
-                                    int64_t &order, double krylov_error, int krylov_step,
-                                    double t_final, const Tensor &like);
-
-/// Fails with not_converged if the subspace does not meet the tolerance.
-void priv_krylov_require_ok(const KrylovSubspace &S, double krylov_error);
 
 
 // The Lyapunov weight of the carried error --------------------------------------------------------
@@ -264,7 +242,8 @@ struct KrylovCarry {
 class KrylovWindows {
   public:
     KrylovWindows(HostMatVec A, std::vector<double> v, double time_step, int64_t steps, double tol,
-                  int krylov_step, int64_t first_order, const Tensor &like);
+                  int krylov_step, int64_t first_order, const Tensor &like,
+                  int64_t max_order = kKrylovMaxOrder);
     bool done() const { return done_ >= steps_; }
     /// The next window; fails with not_converged if not even one step meets the tolerance.
     KrylovWindow next();
@@ -288,65 +267,15 @@ class KrylovWindows {
     bool sound_ = true;
     int64_t steps_, done_ = 0, first_order_;
     int step_;
+    int64_t max_order_;
     Tensor like_;
 };
 
 
-// The inputs and the sets -------------------------------------------------------------------------
+// The exponential ---------------------------------------------------------------------------------
 
-/// The constant input u in its subspace (CORA's priv_krylov_R_uTrans): the state rows V of the
-/// basis, the same mapped by C, H, the correction matrix G(H) of the input and the bound of the
-/// error of the subspace.
-struct KrylovConstantInput {
-    Tensor proj, H, V_state;
-    sets::Interval G;
-    double bound = 0;
-    bool active = true; ///< u is not zero (else the curvature is zero and not computed)
-};
-KrylovConstantInput priv_krylov_constant_input(const HostMatVec &A, const std::vector<double> &u,
-                                               const Tensor &C, const alg::Krylov &alg,
-                                               double t_final);
-
-/// The curvature of the constant input over the step that starts at t_start, a zonotope of the
-/// outputs: C V G(H) H e^{H t_start} e_1 (the flow over the step is e^{A t_start} times that of the
-/// first step, and V H^i e_1 = A^(i-1) u).
-sets::Zonotope priv_krylov_input_curvature(const KrylovConstantInput &u, const Tensor &C,
-                                           double t_start);
-
-/// The input solution of the first step of V = B U (CORA's priv_inputSolution_Krylov): the Taylor
-/// terms of each generator in its subspace plus the box of their remainders and subspace errors.
-sets::Zonotope priv_krylov_input_solution(const HostMatVec &A, const sets::Zonotope &V,
-                                          const alg::Krylov &alg, double t_final);
-
-
-// The tests' hooks --------------------------------------------------------------------------------
-
-/// e^M of the Krylov steps: Tensor::expm, or the function a test set (the lean backend has none).
+/// e^M of the projected Krylov exponentials (krylov_subspace): Tensor::expm.
 Tensor priv_krylov_expm(const Tensor &M);
-void priv_krylov_set_expm(std::function<Tensor(const Tensor &)> expm);
-
-/// What alg::Krylov takes from the other Krylov files, for the oracle test: per vector of R0 its
-/// windows (V, H, |v|, F, error, steps), the subspaces of the input solution RV (V, H, |v|, bound)
-/// and RV itself, the constant input, and the input split through B (V, u_trans).
-struct KrylovTrace {
-    struct Window {
-        Tensor V, H;
-        double norm = 0;
-        sets::Interval F;
-        double error = 0;
-        int64_t steps = 0;
-    };
-    struct Space {
-        Tensor V, H;
-        double norm = 0, bound = 0;
-    };
-    std::vector<std::optional<std::vector<Window>>> vectors;
-    std::vector<std::optional<Space>> input_spaces;
-    std::optional<sets::Zonotope> RV, V;
-    std::vector<double> u_trans;
-    std::optional<KrylovConstantInput> constant;
-};
-void priv_trace_krylov(KrylovTrace *trace);
 
 } // namespace cora::dynamics
 

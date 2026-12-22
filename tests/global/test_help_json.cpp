@@ -227,25 +227,31 @@ void proof_fields() {
     check(reach["proof"]["status"].text != "proven" &&
               aux_any(reach["proof"]["variants"], "name", "standard"),
           "reach is not proven as a whole: " + reach["proof"].dump());
-    const Json entry = help_json("LinearSys.reach", "alg", "krylov");
+    const Json entry = help_json("LinearSys.reach", "alg", "inner");
     check(entry["proof"]["status"].text == "unproven" && !entry["proof"]["rows"].items.empty(),
-          "the proof of one algorithm: " + entry["proof"].dump());
+          "an unproven algorithm: " + entry["proof"].dump());
+    const Json krylov = help_json("LinearSys.reach", "alg", "krylov")["proof"];
+    check(krylov["status"].text == "proven" &&
+              krylov.dump().find("reachKrylovSoundFloat_outer") != std::string::npos,
+          "a proven algorithm: " + krylov.dump());
     // the overview says what the statuses mean; the text of help has one line
     check(help_json()["proof"]["definition"].text.find("bit for bit") != std::string::npos,
           "the definition of proven");
     check(help_text("Zonotope.plus").find("\nProof: proven") != std::string::npos,
           "the line of the text of a function");
     check(help_text("LinearSys.reach", "alg").find("Proof: ") != std::string::npos &&
-              help_text("LinearSys.reach", "alg", "krylov").find("Proof: unproven") !=
+              help_text("LinearSys.reach", "alg", "inner").find("Proof: unproven") !=
+                  std::string::npos &&
+              help_text("LinearSys.reach", "alg", "krylov").find("Proof: proven") !=
                   std::string::npos,
           "the lines of the algorithms");
     check(help_text().find("Proofs (CORALean ") != std::string::npos, "the overview's paragraph");
 }
 
-/// Whether one of the limits of a proof or of a variant names the elementary functions left out.
+/// Whether one of the limits of a proof or of a variant names the operations left out.
 bool aux_restricted(const Json &proof) {
     for (const Json &limit : proof["limits"].items) {
-        if (limit.text.find("without div, sqrt, log, tan and atan") != std::string::npos) {
+        if (limit.text.find("no other real powers") != std::string::npos) {
             return true;
         }
     }

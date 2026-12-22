@@ -164,7 +164,6 @@ bool aux_heat03(const std::string &name) {
     const ReachProblem<> problem{.initial_set = Zonotope(C.squeeze(-2), Tensor::zeros({0, n})),
                                  .t_final = t_final};
     const alg::Krylov krylov{.time_step = mesh ? 0.001 : 0.005,
-                             .taylor_terms = 10,
                              .zonotope_order = 2,
                              .krylov_error = 1e-9,
                              .krylov_step = 20};
