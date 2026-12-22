@@ -125,9 +125,9 @@ struct LinProgCertificate {
     LinProgResult solved;
 };
 
-/// linprog_costs(lp, costs) checked exactly: per cost a lower bound, a feasible point with an upper
-/// bound, and emptiness, each kept only where proved. Unchecked (linprog_checked), both bounds are
-/// the finite optimal value, the point the solver's and empty its verdict.
+/// linprog_costs(lp, costs) checked exactly: per cost a lower bound, a feasible point with its
+/// upper bound and emptiness, each only where proved; unchecked (linprog_checked), the solver's
+/// answer. Nothing is claimed of a program or cost that is not finite (infinite bounds may be).
 std::vector<LinProgCertificate> linprog_certify(const LinProg &lp,
                                                 const std::vector<std::vector<double>> &costs);
 

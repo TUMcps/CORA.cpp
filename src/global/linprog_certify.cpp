@@ -12,7 +12,7 @@
 // A rational becomes a double by checked candidates (ratUp, its reciprocal, the rational cut to 53
 // bits), the first on the right side.
 //
-// linprog_certify_affine checks functions d'(c + G x): the check takes G'd and d'c exactly.
+// linprog_certify_affine: d'(c + G x), G'd and d'c exact. Data that is not finite proves nothing.
 //
 // Syntax:
 //           std::vector<LinProgCertificate> qs = linprog_certify(lp, costs);
@@ -803,6 +803,34 @@ std::vector<LinProgCertificate> aux_certify_costs(const LinProg &lp,
 }
 
 
+// Data that is not finite -------------------------------------------------------------------------
+
+/// Whether every entry is finite.
+bool aux_all_finite(const std::vector<double> &v) {
+    return std::all_of(v.begin(), v.end(), [](double x) { return std::isfinite(x); });
+}
+
+/// Whether no entry is NaN (an infinite bound of a variable is no bound).
+bool aux_no_nan(const std::vector<double> &v) {
+    return std::none_of(v.begin(), v.end(), [](double x) { return std::isnan(x); });
+}
+
+/// Whether rows and costs are finite and no bound is NaN: read bit for bit, a NaN or an infinity
+/// is another number, so a certificate on it would be exact for other data.
+bool aux_finite_data(const LinProg &lp, const std::vector<std::vector<double>> &costs) {
+    return aux_all_finite(lp.Aineq) && aux_all_finite(lp.bineq) && aux_all_finite(lp.Aeq) &&
+           aux_all_finite(lp.beq) && aux_no_nan(lp.lb) && aux_no_nan(lp.ub) &&
+           std::all_of(costs.begin(), costs.end(), aux_all_finite);
+}
+
+/// Per cost a certificate that claims nothing: no bound, no point, no emptiness.
+std::vector<LinProgCertificate> aux_nothing(std::size_t count) {
+    LinProgCertificate q;
+    q.solved.status = LinProgResult::Status::unbounded;
+    return std::vector<LinProgCertificate>(count, q);
+}
+
+
 // Affine functions --------------------------------------------------------------------------------
 
 /// The cost G'd the solver is handed for the direction d, summed over the rows in doubles.
@@ -859,8 +887,8 @@ std::vector<LinProgCertificate> linprog_certify(const LinProg &lp,
                                                 const std::vector<std::vector<double>> &costs) {
     // 1. the functions the costs are
     const std::vector<Function> F = aux_functions(costs, nullptr, nullptr);
-    // 2. the solver's answers, each checked
-    return aux_certify_costs(lp, costs, F);
+    // 2. the solver's answers, each checked; data that is not finite proves nothing
+    return aux_finite_data(lp, costs) ? aux_certify_costs(lp, costs, F) : aux_nothing(costs.size());
 }
 
 std::vector<LinProgCertificate>
@@ -870,7 +898,11 @@ linprog_certify_affine(const LinProg &lp, const std::vector<double> &G,
     // 1. per direction the cost the solver is handed and the function read exactly
     const std::vector<std::vector<double>> costs = aux_hint_costs(G, directions, c.size(), lp.n);
     const std::vector<Function> F = aux_functions(directions, &G, &c);
-    // 2. without variables the function is d'c, else the solver's answers are checked
+    // 2. data that is not finite proves nothing
+    if (!aux_finite_data(lp, directions) || !aux_all_finite(G) || !aux_all_finite(c)) {
+        return aux_nothing(directions.size());
+    }
+    // 3. without variables the function is d'c, else the solver's answers are checked
     return lp.n == 0 ? aux_offsets(F) : aux_certify_costs(lp, costs, F);
 }
 
