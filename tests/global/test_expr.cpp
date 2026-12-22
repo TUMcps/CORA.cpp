@@ -77,6 +77,7 @@ void enclosures_contain_the_values() {
     const Expr x = Expr::var(0), y = Expr::var(1);
     const std::vector<Expr> fs = {vdp(), sin(x) * cos(y), pow(x, 2) - pow(y, 3), exp(x) / (y + 5)};
     const std::vector<Range> box = {span(-1.2, 2.0), span(-3.0, 1.5)};
+    // every point of a grid over the box
     for (const Expr &f : fs) {
         const Range r = f.enclose(box);
         for (int i = 0; i <= 20; ++i) {

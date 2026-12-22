@@ -382,8 +382,7 @@ Hessians priv_hessian_enclosure(const NonlinearSys &sys, const Range &x,
 }
 
 Jacobians priv_jacobians(const NonlinearSys &sys, const Tensor &x, const std::optional<Tensor> &u) {
-    // 1. the enclosures of the derivatives over the point: the midpoint of a / b, which the
-    //    enclosure computes as a * (1 / b), is not the value
+    // 1. the enclosures over the point: a / b is a * (1 / b) there, not the value of the quotient
     const std::optional<Range> u_point = aux_point(u);
     const std::vector<Range> J = priv_enclose(
         priv_model(sys).jacobian, priv_range_variables(Range(x.expand_dims(-1)), u_point));

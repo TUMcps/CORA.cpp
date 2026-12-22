@@ -98,7 +98,7 @@ std::vector<tensor::Range> priv_range_variables(const tensor::Range &x,
                                                 const std::optional<tensor::Range> &u);
 
 /// The Jacobians at the point x (n) and u (m): the midpoints of the enclosures of the derivatives
-/// over the point, as CORALean takes them.
+/// over the point.
 Jacobians priv_jacobians(const NonlinearSys &sys, const Tensor &x, const std::optional<Tensor> &u);
 
 /// The term ([J(z*)] - A)(X - x*) + ([J(z*)] - B)(U - u*) of the remainder, A and B the midpoints

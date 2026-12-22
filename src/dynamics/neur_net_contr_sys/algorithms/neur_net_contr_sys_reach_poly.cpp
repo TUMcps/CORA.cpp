@@ -2,6 +2,10 @@
 //
 // The loop of reach from a polynomial zonotope: the sets keep the dependencies on the initial set
 // through the network and the steps. Errors, specifications and the outputs are those of reach.
+// error_bound region is taken as loop and the step sizes of a period come from dt alone. The sets
+// have a soundness proof for networks of linear, ReLU, sigmoid and tanh layers at poly_method
+// singh or regression with the extremum error, the other NnOptions at their defaults, and every
+// linear_step but cora.
 //
 // Syntax:
 //           R = sys.reach(X0_poly, U, t_final, options);
@@ -20,11 +24,6 @@
 // Outputs:
 //           R - the sets of the plant's states over the steps and at their ends
 //
-// The sets are those of CORALean's reachPolyTreesFloat, bit for bit at nearest: error_bound region
-// is taken as loop, the step sizes of a period come from dt alone. CORALean proves the loop for
-// networks of linear, relu, sigmoid and tanh layers at poly_method singh or regression with the
-// extremum error, the other NnOptions at their defaults, and every linear_step but cora.
-//
 // See also: reach.cpp, simulate, verify
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Claude Sonnet 5.6
@@ -32,8 +31,8 @@
 // Last update:   22-December-2026
 // Reviewed:      ---
 
-// CORA.cpp only: the polynomial zonotope loop of CORA's reach as CORALean proves it
-// (NeurNetContrSys.reachPolyTreesFloat_outer), in a file of its own
+// CORA.cpp only: the polynomial zonotope loop of CORA's reach, in a file of its own
+// CORALean: NeurNetContrSys.reachPolyTreesFloat_outer
 // CORA.cpp: coracpp/neurNetContrSys/reach_poly
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //

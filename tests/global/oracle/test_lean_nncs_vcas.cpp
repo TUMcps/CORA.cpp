@@ -88,6 +88,7 @@ void aux_compare(const std::vector<NeuralNetwork> &nets, bool middle, double hdo
             advisories.push_back(adv - 1);
         }
     }
+    // the oracle's run over as many steps, and one more where CORA.cpp stops early
     const lean::SwitchedLoop loop = aux_loop(nets, middle);
     const lean::PolyZonotope X0(bench::vcas_start(hdot0));
     const int steps = int(sets.size());

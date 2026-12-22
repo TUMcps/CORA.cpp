@@ -19,8 +19,8 @@
 
 namespace cora::tensor {
 
-/// The range of sin, or of cos, over [lo, hi] as CORALean's sinRange and cosRange: the values at
-/// the ends where the derivative keeps its sign or the box lies on one arch, +-1 past a peak.
+/// The range of sin, or of cos, over [lo, hi]: the values at the ends where the derivative keeps
+/// its sign or the box lies on one arch, +-1 past a peak.
 Range priv_trig(const Range &a, bool cosine);
 
 } // namespace cora::tensor

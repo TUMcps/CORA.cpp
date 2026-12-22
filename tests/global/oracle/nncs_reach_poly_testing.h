@@ -15,7 +15,8 @@
 // Inputs:
 //           instance - the loop, its start box and options, and how far it is compared
 //
-// See also: test_lean_nncs_reach_poly.cpp, test_lean_nncs_reach_poly_airplane.cpp
+// See also: test_lean_nncs_reach_poly.cpp, test_lean_nncs_reach_poly_large.cpp,
+//           test_lean_nncs_reach_poly_airplane.cpp
 
 // Authors:       Claude Sonnet 5.6
 // Written:       22-December-2026
@@ -53,19 +54,25 @@
 
 namespace test::nncs {
 
-using namespace cora;
-using namespace cora::sets;
-using namespace cora::dynamics;
-using namespace cora::nn;
-using namespace cora::tensor;
+using cora::dynamics::ClosedLoopOptions;
+using cora::dynamics::NeurNetContrSys;
+using cora::dynamics::NonlinearSys;
+using cora::dynamics::ReachSet;
+using cora::nn::Activation;
+using cora::nn::NeuralNetwork;
+using cora::nn::PolyMethod;
+using cora::sets::PolyZonotope;
+using cora::tensor::Expr;
 
+namespace lean = cora::lean;
 namespace oracle = test::oracle;
 
 using Vars = std::vector<Expr>;
 
-// The plants of the benchmark programs that keep them for themselves
-// -------------------------------
 
+// The plants that the benchmark programs keep for themselves --------------------------------------
+
+/// Both cars with the air drag on the velocity.
 inline NonlinearSys acc() {
     constexpr double u_f = 0.0001, a_lead = -2;
     return {[=](const Vars &x, const Vars &u) {
@@ -83,29 +90,36 @@ inline Vars matvec(const std::vector<Vars> &A, const Vars &v) {
     return out;
 }
 
+/// The rigid body of the airplane, 12 states and 6 inputs.
 inline NonlinearSys airplane() {
     constexpr double m = 1, g = 1, Ix = 1, Iy = 1, Iz = 1, Ixz = 0;
+    // the positions (f1), velocities (f2), angles (f3) and rotation rates (f4)
     return {[=](const Vars &x, const Vars &u) {
                 const Expr c9 = cos(x[8]), s9 = sin(x[8]), c8 = cos(x[7]), s8 = sin(x[7]),
                            c7 = cos(x[6]), s7 = sin(x[6]);
                 const Expr zero(0.0), one(1.0);
+                // the positions: the rotation of the body velocities
                 const Vars f1 =
                     matvec({{c9, -1.0 * s9, zero}, {s9, c9, zero}, {zero, zero, one}},
                            matvec({{c8, zero, s8}, {zero, one, zero}, {-1.0 * s8, zero, c8}},
                                   matvec({{one, zero, zero}, {zero, c7, -1.0 * s7}, {zero, s7, c7}},
                                          {x[3], x[4], x[5]})));
+                // the velocities
                 const Vars f2{-g * sin(x[7]) + u[0] / m - x[11] * x[5] + x[9] * x[4],
                               g * cos(x[7]) * sin(x[6]) + u[1] / m - x[9] * x[3] + x[10] * x[5],
                               g * cos(x[7]) * cos(x[6]) + u[2] / m - x[10] * x[4] + x[11] * x[3]};
+                // the angles and the rotation rates
                 const Vars f3 = matvec({{one, tan(x[7]) * sin(x[6]), tan(x[7]) * cos(x[6])},
                                         {zero, c7, -1.0 * s7},
                                         {zero, s7 / c8, c7 / c8}},
                                        {x[10], x[11], x[9]});
+                // the rotation rates, with M = [Ixz/a -Ix/a 0; -Iz/a Ixz/a 0; 0 0 Iy], a = -1
                 constexpr double a = 1 / (Ixz * Ixz - Ix * Iz);
                 const Vars v{u[3] - (Iz - Iy) * x[11] * x[9] - Ixz * x[10] * x[11],
                              u[5] - (Iy - Ix) * x[11] * x[10] - Ixz * x[9] * x[11],
                              u[4] - Ixz * (pow(x[9], 2) - pow(x[10], 2)) -
                                  (Ix - Iz) * x[10] * x[9]};
+                // f4 = M v, then the four parts in a row
                 const Vars f4 = matvec({{Expr(Ixz / a) * one, Expr(-Ix / a) * one, zero},
                                         {Expr(-Iz / a) * one, Expr(Ixz / a) * one, zero},
                                         {zero, zero, Expr(Iy) * one}},
@@ -119,6 +133,7 @@ inline NonlinearSys airplane() {
             12, 6};
 }
 
+/// The attitude of a rigid body, 6 states and 3 torques.
 inline NonlinearSys attitude() {
     return {[](const Vars &x, const Vars &u) {
                 const Expr &w1 = x[0], &w2 = x[1], &w3 = x[2], &p1 = x[3], &p2 = x[4], &p3 = x[5];
@@ -133,6 +148,7 @@ inline NonlinearSys attitude() {
             6, 3};
 }
 
+/// The cart pole, the force the input.
 inline NonlinearSys cart_pole() {
     return {[](const Vars &x, const Vars &u) {
                 return Vars{
@@ -143,29 +159,31 @@ inline NonlinearSys cart_pole() {
             4, 1};
 }
 
+/// The quadrotor, 12 states and 3 inputs (the report's equations).
 inline NonlinearSys quad() {
-    return {[](const Vars &x, const Vars &u) {
-                constexpr double g = 9.81, m = 1.4, Jx = 0.054, Jy = 0.054, Jz = 0.104;
-                const Expr s7 = sin(x[6]), c7 = cos(x[6]), s8 = sin(x[7]), c8 = cos(x[7]),
-                           s9 = sin(x[8]), c9 = cos(x[8]);
-                return Vars{c8 * c9 * x[3] + (s7 * s8 * c9 - c7 * s9) * x[4] +
-                                (c7 * s8 * c9 + s7 * s9) * x[5],
-                            c8 * s9 * x[3] + (s7 * s8 * s9 + c7 * c9) * x[4] +
-                                (c7 * s8 * s9 - s7 * c9) * x[5],
-                            s8 * x[3] - s7 * c8 * x[4] - c7 * c8 * x[5],
-                            x[11] * x[4] - x[10] * x[5] - g * s8,
-                            x[9] * x[5] - x[11] * x[3] + g * c8 * s7,
-                            x[10] * x[3] - x[9] * x[4] + g * c8 * c7 - g - u[0] / m,
-                            x[9] + s7 * tan(x[7]) * x[10] + c7 * tan(x[7]) * x[11],
-                            c7 * x[10] - s7 * x[11],
-                            s7 / c8 * x[10] - c7 / c8 * x[11],
-                            (Jy - Jz) / Jx * x[10] * x[11] + u[1] / Jx,
-                            (Jz - Jx) / Jy * x[9] * x[11] + u[2] / Jy,
-                            (Jx - Jy) / Jz * x[9] * x[10] + 0.0 / Jz};
-            },
-            12, 3};
+    // the positions, velocities, angles and rates
+    return {
+        [](const Vars &x, const Vars &u) {
+            constexpr double g = 9.81, m = 1.4, Jx = 0.054, Jy = 0.054, Jz = 0.104;
+            const Expr s7 = sin(x[6]), c7 = cos(x[6]), s8 = sin(x[7]), c8 = cos(x[7]),
+                       s9 = sin(x[8]), c9 = cos(x[8]);
+            // the state derivative
+            return Vars{
+                c8 * c9 * x[3] + (s7 * s8 * c9 - c7 * s9) * x[4] + (c7 * s8 * c9 + s7 * s9) * x[5],
+                c8 * s9 * x[3] + (s7 * s8 * s9 + c7 * c9) * x[4] + (c7 * s8 * s9 - s7 * c9) * x[5],
+                s8 * x[3] - s7 * c8 * x[4] - c7 * c8 * x[5], x[11] * x[4] - x[10] * x[5] - g * s8,
+                x[9] * x[5] - x[11] * x[3] + g * c8 * s7,
+                x[10] * x[3] - x[9] * x[4] + g * c8 * c7 - g - u[0] / m,
+                // the angles, then the rates
+                x[9] + s7 * tan(x[7]) * x[10] + c7 * tan(x[7]) * x[11], c7 * x[10] - s7 * x[11],
+                s7 / c8 * x[10] - c7 / c8 * x[11], (Jy - Jz) / Jx * x[10] * x[11] + u[1] / Jx,
+                (Jz - Jx) / Jy * x[9] * x[11] + u[2] / Jy,
+                (Jx - Jy) / Jz * x[9] * x[10] + 0.0 / Jz};
+        },
+        12, 3};
 }
 
+/// The single pendulum, the torque the input.
 inline NonlinearSys single_pendulum() {
     constexpr double m = 0.5, L = 0.5, c = 0, g = 1;
     return {[=](const Vars &x, const Vars &u) {
@@ -174,6 +192,7 @@ inline NonlinearSys single_pendulum() {
             2, 1};
 }
 
+/// The Clohessy-Wiltshire equations of the docking.
 inline NonlinearSys docking() {
     return {[](const Vars &x, const Vars &u) {
                 constexpr double m = 12, n = 0.001027;
@@ -244,6 +263,7 @@ inline void aux_compare(const Instance &in) {
     for (double &size : sizes) {
         size = std::abs(size - h) <= 1e-10 * h ? h : size;
     }
+    // the horizon: whole periods, or the first steps of one
     double t_final = in.periods * in.dt;
     if (in.steps > 0 && std::size_t(in.steps) < sizes.size()) {
         sizes.resize(std::size_t(in.steps));
@@ -257,6 +277,7 @@ inline void aux_compare(const Instance &in) {
                         in.options.nn.poly_method == PolyMethod::regression ? "regression"
                                                                             : "singh",
                         in.options.nn.poly_method == PolyMethod::regression ? "extremum" : "");
+    // both ran, over the same steps
     test::check(theirs.has_value(), in.name + ": the oracle's run");
     if (!theirs) {
         return;

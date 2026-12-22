@@ -28,8 +28,7 @@
 // Last update:   22-December-2026
 // Reviewed:      ---
 
-// CORA.cpp only: the oracle client of CORALean's neurNetContrSys.reach, reachPoly, reachSwitched
-// and verify
+// CORA.cpp only: the oracle client of the closed loops of CORALean (neurNetContrSys.*)
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
@@ -57,6 +56,16 @@ using namespace cora::dynamics;
 using namespace cora::tensor;
 
 namespace cora::lean {
+
+
+// ----------------------------------------  AUXILIARY  ----------------------------------------- //
+
+namespace {
+/// The numbers as a vector of the wire.
+CORA_FROM_NUMBERS Tensor aux_column(const std::vector<double> &v) {
+    return Tensor(cora::Tensor::from_data(v, {int64_t(v.size())}));
+}
+} // namespace
 
 
 // ===========================================  MAIN  =========================================== //
@@ -112,6 +121,9 @@ std::optional<ClosedLoopReach> NeurNetContrSys::reach(const Zonotope &X0,
     }
 }
 
+
+// The loop on polynomial zonotopes ----------------------------------------------------------------
+
 std::optional<ClosedLoopPolyReach>
 NeurNetContrSys::reach_poly(const PolyZonotope &X0, const std::optional<Zonotope> &U,
                             const std::vector<double> &time_steps, int periods,
@@ -134,7 +146,8 @@ NeurNetContrSys::reach_poly(const PolyZonotope &X0, const std::optional<Zonotope
     if (U) {
         request.push_back({"U", *U});
     }
-    const Tensor steps(cora::Tensor::from_data(time_steps, {int64_t(time_steps.size())}));
+    // the step sizes of a period, their number and the options of the plant's steps
+    const Tensor steps = aux_column(time_steps);
     for (const Operand &o : std::vector<Operand>{{"timeSteps", steps},
                                                  {"periods", periods},
                                                  {"taylorTerms", alg.taylor_terms},
@@ -156,6 +169,9 @@ NeurNetContrSys::reach_poly(const PolyZonotope &X0, const std::optional<Zonotope
         return std::nullopt;
     }
 }
+
+
+// The switched loop -------------------------------------------------------------------------------
 
 std::optional<SwitchedReach> reach_switched(const SwitchedLoop &loop, const PolyZonotope &X0,
                                             int64_t advisory, int steps,
@@ -202,6 +218,9 @@ std::optional<SwitchedReach> reach_switched(const SwitchedLoop &loop, const Poly
         return std::nullopt;
     }
 }
+
+
+// Verify ------------------------------------------------------------------------------------------
 
 ClosedLoopVerifyRun verify_closed_loop(const cora::Tensor &lo, const cora::Tensor &hi,
                                        const std::string &rule, int64_t depth,
