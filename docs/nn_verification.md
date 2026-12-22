@@ -464,6 +464,7 @@ vnnlib file ─> cora.nn.vnnlib.Property: cases = input interval + union of poly
 The option names follow CORA's `options.nn` (`nn/+nnHelper/validateNNoptions.m`,
 `nn/@neuralNetwork/verify.m`). Each strategy kind has a registry; a program registers its own under a
 name (`register_attack`, `register_bounding`, `register_heuristic`, `register_input_split_heuristic`).
+The `unsat` of a registered bounding is not checked and carries no certificate: it is trusted.
 
 | Option (`NnVerifyOptions`) | Interface | Built-ins |
 | --- | --- | --- |
