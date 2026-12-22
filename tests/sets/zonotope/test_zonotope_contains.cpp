@@ -417,9 +417,8 @@ void every_scale(const std::string &b, const std::string &setting) {
 }
 
 /// The sets of the bug: generators s I and s / 10, the other set at 5 s. The solver's tolerances
-/// hid the difference below s = 1e-9. Also one coordinate of the size 1 and one of the size s
-/// (unchecked down to the tolerance, which is relative to the set), a set far from the origin for
-/// its size, and the default tolerance.
+/// hid the difference below s = 1e-9. Also coordinates of the sizes 1 and s (unchecked down to the
+/// tolerance) and a set far from the origin for its size, at the default tolerance.
 void tiny_and_mixed_sets(const std::string &b, const std::string &setting) {
     const LinProgCheckScope scope(setting);
     for (int e = setting == "on" ? -14 : -12; e <= 0; ++e) {
@@ -442,6 +441,44 @@ void tiny_and_mixed_sets(const std::string &b, const std::string &setting) {
 }
 
 
+// Not finite --------------------------------------------------------------------------------------
+
+/// A NaN or an infinite entry in a center, a generator or a point has no answer, whatever the
+/// method; the infinite end of an interval has one.
+void not_finite(const std::string &b) {
+    constexpr double kNan = std::numeric_limits<double>::quiet_NaN();
+    constexpr double kInf = std::numeric_limits<double>::infinity();
+    const Zonotope Z(vec({0.0, 0.0}), Tensor({{1.0, 0.0}, {0.0, 1.0}, {0.5, 0.5}}));
+    const auto refused = [&](const auto &call, const std::string &what) {
+        check(test::raises(call, Error::reach_set_explosion), b + ": refused: " + what);
+    };
+    for (const double bad : {kNan, kInf, -kInf}) {
+        const std::string value = std::to_string(bad);
+        const Zonotope center(vec({0.0, bad}), Z.generators());
+        const Zonotope generator(Z.center(), Tensor({{1.0, 0.0}, {0.0, bad}, {0.5, 0.5}}));
+        for (const std::string method : {"exact", "exact:venum", "exact:polymax", "approx"}) {
+            // either set, whatever the other operand is
+            for (const Zonotope &S : {center, generator}) {
+                refused([&] { return Z.contains(S, method); }, "the inner set, " + value);
+                refused([&] { return S.contains(Z, method); }, "the outer set, " + value);
+                refused([&] { return S.contains(vec({0.0, 0.0}), method).all(); },
+                        "points in the set, " + value);
+                refused([&] { return S.contains(Interval(vec({0.0, 0.0}), vec({0.1, 0.1}))); },
+                        "an interval in the set, " + value);
+            }
+            refused([&] { return Z.contains(Tensor({{0.0, 0.0}, {bad, 0.0}}), method).all(); },
+                    "a point, " + value);
+        }
+    }
+    // an interval: a NaN has no answer; an infinite end is meant, and no zonotope reaches it
+    refused([&] { return Z.contains(Interval(vec({kNan, 0.0}), vec({kNan, 0.1}))); }, "interval");
+    for (const std::string method : {"exact", "exact:venum", "exact:polymax", "approx"}) {
+        check(!Z.contains(Interval(vec({0.0, 0.0}), vec({0.1, kInf})), method) &&
+                  !Z.contains(Interval(vec({-kInf, 0.0}), vec({kInf, 0.1})), method),
+              b + ": no interval with an infinite end is in it, " + method);
+    }
+}
+
 } // namespace
 
 
@@ -460,7 +497,9 @@ int main() {
         batches_and_float32(b);
         witnesses(b);
         wrong_witnesses(b);
+        not_finite(b);
         touching_sets(b, "auto");
+        // with and without the check of the programs
         for (const std::string setting : {"on", "off"}) {
             touching_sets(b, setting);
             every_scale(b, setting);

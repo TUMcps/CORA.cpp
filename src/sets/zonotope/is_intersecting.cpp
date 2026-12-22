@@ -9,6 +9,9 @@
 // checks. Without one the answer is true: sets that are closer than the solver's tolerances can be
 // called intersecting. Unchecked, both answers are the solver's within its tolerance.
 //
+// NaN or an infinite entry in a center, a generator or a point is Error::reach_set_explosion, a NaN
+// in an interval too. The infinite ends of an interval are meant.
+//
 // Syntax:
 //           res = Z.is_intersecting(S);
 //           res = Z.is_intersecting(S, method);
@@ -52,6 +55,7 @@
 #include "cora/sets/mask.h"
 #include "cora/sets/zonotope/zonotope.h"
 #include "global/scalar_interval.h"
+#include "sets/cont_set/private/priv_check_finite.h"
 #include "sets/zonotope/private/priv.h"
 
 #include <algorithm>
@@ -75,6 +79,9 @@ bool aux_boxes_overlap(const Zonotope &Z, const Interval &S, double tol) {
     const Tensor apart = box.inf().subtract(S.sup() + tol).maximum(S.inf() - tol - box.sup());
     return apart.max().item() <= 0;
 }
+
+
+// A separating direction --------------------------------------------------------------------------
 
 /// Whether y proves that c1 + G beta = c2, |beta| <= 1, has no solution: y'(c2 - c1) > |G'y|_1,
 /// the left side rounded down and the right side up.
@@ -181,6 +188,23 @@ bool aux_overlap_exact(const Zonotope &Z, const Zonotope &S, double tol) {
     return !aux_separates(norm.normal, sum, c2) && !aux_separates(aux_widest_gap(sum, p), sum, c2);
 }
 
+/// The interval I with finite ends for the program: an infinite end is moved beyond the zonotope
+/// and tol, or to the other end if that is farther out, which cuts off no point near Z.
+Interval aux_bounded(const Interval &I, const Zonotope &Z, double tol) {
+    if (priv_all_finite(I.inf()) && priv_all_finite(I.sup())) {
+        return I;
+    }
+    const Interval box = Z.interval();
+    // farther out than the box by its largest entry and tol, so that no rounding matters
+    const double margin =
+        box.inf().abs().max().item() + box.sup().abs().max().item() + 1.0 + 2.0 * tol;
+    const Tensor low =
+        Tensor::where(I.inf().isfinite(), I.inf(), (box.inf() - margin).minimum(I.sup()));
+    const Tensor high =
+        Tensor::where(I.sup().isfinite(), I.sup(), (box.sup() + margin).maximum(low));
+    return Interval(low, high);
+}
+
 
 // Checks ------------------------------------------------------------------------------------------
 
@@ -224,9 +248,12 @@ bool Zonotope::is_intersecting(const Zonotope &S, const std::string &method, Tol
         aux_check_inputs(*this, tol_arg, c_, S, method);
     }
 
-    // 1. tolerance
+    // 1. a NaN or an infinite entry has no answer
+    priv_check_finite(*this);
+    priv_check_finite(S);
+    // 2. tolerance
     const double tol = resolve_tol(tol_arg, c_.dtype());
-    // 2. exact: the sets overlap; approx: the interval enclosures overlap
+    // 3. exact: the sets overlap; approx: the interval enclosures overlap
     return method == "exact" ? aux_overlap_exact(*this, S, tol)
                              : aux_boxes_overlap(*this, S.interval(), tol);
 }
@@ -238,14 +265,17 @@ bool Zonotope::is_intersecting(const Interval &I, const std::string &method, Tol
         aux_check_inputs(*this, I, tol_arg, c_, method);
     }
 
-    // 1. tolerance
+    // 1. a NaN or an infinite entry has no answer
+    priv_check_finite(*this);
+    priv_check_finite(I);
+    // 2. tolerance
     const double tol = resolve_tol(tol_arg, c_.dtype());
-    // 2. the empty interval intersects nothing
+    // 3. the empty interval intersects nothing
     if (I.is_empty()) {
         return false;
     }
-    // 3. exact: the sets overlap; approx: the interval enclosures overlap
-    return method == "exact" ? aux_overlap_exact(*this, I.zonotope(), tol)
+    // 4. exact: the sets overlap; approx: the interval enclosures overlap
+    return method == "exact" ? aux_overlap_exact(*this, aux_bounded(I, *this, tol).zonotope(), tol)
                              : aux_boxes_overlap(*this, I, tol);
 }
 
