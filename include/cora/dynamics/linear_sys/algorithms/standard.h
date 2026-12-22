@@ -9,8 +9,9 @@
 // they are the sound ones, which are proven: every rounding error is in the sets (their last n
 // generators are its box). On all others the sets are without the rounding errors, not proven.
 // The sound sets are much wider over a long horizon if A is not stable (undamped, an integrator, a
-// clock), and Error::reach_set_explosion refuses a set that is not finite, also where a state
-// decays to a subnormal: take linear_step = coralean there, which runs on the lean backend too.
+// clock), and refused where a state decays to a subnormal: linear_step = coralean has no such
+// limit. A set that is not finite is Error::reach_set_explosion: take a smaller time_step where
+// ||A|| dt is large (coralean: at most 1), a smaller t_final where the state overflows.
 //
 // Syntax:
 //           sys.reach(problem, alg::Standard{.time_step = 0.01, .taylor_terms = 4});

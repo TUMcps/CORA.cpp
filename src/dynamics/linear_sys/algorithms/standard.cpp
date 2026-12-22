@@ -56,6 +56,7 @@
 #include "cora/sets/poly_zonotope/poly_zonotope.h"
 #include "cora/sets/zonotope/zonotope.h"
 #include "dynamics/linear_sys/private/priv.h"
+#include "dynamics/linear_sys/private/priv_check_finite_step.h"
 #include "dynamics/linear_sys/private/priv_float_step.h"
 #include "dynamics/linear_sys/private/priv_reach_standard_sound.h"
 #include "dynamics/linear_sys/private/priv_standard_stepper.h"
@@ -83,7 +84,8 @@ Zonotope aux_state_input(const LinearSys &sys, const ReachProblem<> &problem) {
 }
 
 /// The steps of the verified float implementation (linear_step = coralean): the matrices of the
-/// step once, then the windows and the sets at the ends of the steps.
+/// step once, then the windows and the sets at the ends of the steps. One departure from
+/// CORALean, which returns them: sets that are not finite are refused.
 class FloatSteps {
   public:
     FloatSteps(const LinearSys &sys, const ReachProblem<> &problem, const Standard &options)
@@ -118,7 +120,10 @@ class FloatSteps {
         }
         ++k_;
         Zonotope window = run_->next();
-        return std::optional<Step<>>(std::in_place, run_->time_point(), std::move(window), dt_);
+        std::optional<Step<>> step(std::in_place, run_->time_point(), std::move(window), dt_);
+        // sets with NaN or infinity enclose nothing
+        priv_check_finite_step(*step);
+        return step;
     }
 
   private:

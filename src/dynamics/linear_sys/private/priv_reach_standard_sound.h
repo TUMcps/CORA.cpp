@@ -5,7 +5,8 @@
 // its image under e^{A t_k} and is never mapped again, so no set wraps. After a step the varying
 // input's generators are reduced: all but the (zonotope_order - 1) n of largest metric join the
 // box, which counts for the last n of the order; the sets of the step still hold the generators
-// that it added. Bit for bit at nearest on the lean backend.
+// that it added. Bit for bit at nearest on the lean backend, but for one departure: a set that is
+// not finite is Error::reach_set_explosion, where CORALean returns it.
 //
 // Syntax:
 //           StandardSoundSteps steps(sys, X0, U, time_step, t_final, zonotope_order);

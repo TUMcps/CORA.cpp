@@ -24,7 +24,7 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       17-December-2026
-// Last update:   ---
+// Last update:   22-December-2026
 // Reviewed:      ---
 
 // CORA authors: Matthias Althoff, Mark Wetzlinger
@@ -41,6 +41,7 @@
 #include "cora/sets/interval/interval.h"
 #include "cora/sets/zonotope/zonotope.h"
 #include "dynamics/linear_sys/private/priv.h"
+#include "dynamics/linear_sys/private/priv_check_finite_step.h"
 #include "dynamics/linear_sys/private/priv_step_matrices.h"
 
 #include <optional>
@@ -81,7 +82,7 @@ class StandardStepper {
     /// The number of steps.
     int step_count() const { return steps_; }
 
-    /// The next step, none after the last.
+    /// The next step, none after the last; raises if a set of it is not finite.
     std::optional<Step<S>> next() {
         // 1. the horizon is reached: no step
         if (k_ >= steps_) {
@@ -89,7 +90,10 @@ class StandardStepper {
         }
         // 2. the step, with the input solution if there is an input set, and then the next one
         const int k = k_++;
-        return in_ ? with_input(k) : without_input();
+        std::optional<Step<S>> step = in_ ? with_input(k) : without_input();
+        // 3. sets with NaN or infinity enclose nothing
+        priv_check_finite_step(*step);
+        return step;
     }
 
   private:
