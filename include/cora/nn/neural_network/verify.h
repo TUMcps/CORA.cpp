@@ -47,7 +47,7 @@
 
 // Authors:       Claude Opus 5.5
 // Written:       21-November-2026
-// Last update:   23-November-2026
+// Last update:   22-December-2026
 // Reviewed:      ---
 
 // CORA authors: Lukas Koller, Tobias Ladner
@@ -273,7 +273,8 @@ using BoundingFactory = std::function<std::unique_ptr<Bounding>(const NnVerifyOp
 /// Registers a strategy under its option name (a name registered again is replaced).
 void register_attack(const std::string &name, AttackFactory factory);
 
-/// Registers a bounding by its name.
+/// Registers a bounding by its name. Its "unsat" is not checked and carries no certificate: a
+/// registered bounding is the caller's own code and is trusted.
 void register_bounding(const std::string &name, BoundingFactory factory);
 
 /// Registers a heuristic by its name.
