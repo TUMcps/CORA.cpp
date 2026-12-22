@@ -76,6 +76,7 @@ jobs:
       ccache_key: -sanitizers
       free_disk: true
       build_type: Release  # no debug info: with it the sanitizer build filled the runner's disk
+      shared: true  # and one instrumented libcora, not a copy in each of the 400 programs, which filled it again
       # GCC 13 at -O2/-O3 with ASan reports -Wstringop-overread on vector = {x} (a known false positive of
       # the instrumented memmove; the uninstrumented core build of the same compiler is clean), so only
       # this build turns that one warning off
