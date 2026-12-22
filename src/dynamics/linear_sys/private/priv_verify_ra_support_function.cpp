@@ -11,8 +11,9 @@
 // priv_verify_energy.h, or mu t_final <= 1, mu its balanced log norm) runs the sound algorithm,
 // bit for bit on the lean backend: e^{A dt} with a radius, the rows' errors carried, exact
 // times. The others propagate with the sound F and G and the support |l|'v of the boxes F_r |X0|,
-// G_r |u|. Statistics: the iterations, the last step size and count, computation_time, the
-// falsifying initial state and time.
+// G_r |u|. Beyond the proven algorithm, only "not verified" is answered after an overflow (a step
+// is verified and a hit counts by finite distances alone; a distance that is not finite ends the
+// run), for a step size below 1e-12 in every pass, and for a count of steps that is no int.
 //
 // Syntax:
 //           res = priv_verify_ra_support_function(sys, params, specs);
@@ -24,7 +25,8 @@
 //
 // Outputs:
 //           res - whether the specifications are verified (false if undecided at a step below
-//                 1e-12), and the run's statistics
+//                 1e-12 or after an overflow), the iterations, the last step size and count, the
+//                 time spent, the falsifying initial state and time
 //
 // See also: LinearSys::verify
 //
@@ -34,7 +36,7 @@
 
 // Authors:       Claude Opus 5.5
 // Written:       02-November-2026
-// Last update:   18-November-2026
+// Last update:   22-December-2026
 // Reviewed:      ---
 
 // CORA authors: Mark Wetzlinger
@@ -50,6 +52,7 @@
 #include "cora/global/threads.h"
 #include "cora/sets/zonotope/zonotope.h"
 #include "cora/specification/specification.h"
+#include "dynamics/linear_sys/private/priv_krylov_rounding.h"
 #include "dynamics/linear_sys/private/priv_verify.h"
 #include "dynamics/linear_sys/private/priv_verify_correction.h"
 #include "dynamics/linear_sys/private/priv_verify_energy.h" // IWYU pragma: keep
@@ -65,6 +68,7 @@
 #include <cstdint>
 #include <limits>
 #include <optional>
+#include <string>
 #include <utility>
 #include <vector>
 #ifdef _OPENMP
@@ -92,6 +96,10 @@ constexpr int kMaxEta = 75;          // Taylor terms before a step size counts a
 constexpr int kStepsStart = 100;     // steps of the first pass
 constexpr double kShrinkFixed = 0.2; // step size factor of a pass that does not decide
 constexpr double kShrinkNonconverged = 0.2; // factor when a Taylor sum does not converge
+
+constexpr const char *kNotConverged = "the matrices of a step do not converge above the smallest "
+                                      "step size";
+constexpr const char *kOverflow = "a distance to a halfspace overflowed";
 
 using Intervals = std::vector<std::array<double, 2>>;
 
@@ -139,11 +147,16 @@ struct Pass {
 
 // Linear algebra ----------------------------------------------------------------------------------
 
-/// The largest entry of t.
+/// Whether every value is finite.
+bool aux_all_finite(const std::vector<double> &x) {
+    return std::all_of(x.begin(), x.end(), [](double v) { return std::isfinite(v); });
+}
+
+/// The largest entry of t, NaN if there is one.
 double aux_max_all(const Tensor &t) {
     double m = -std::numeric_limits<double>::infinity();
-    for (double v : t.max(-1, true).data()) {
-        m = std::max(m, v);
+    for (double v : t.data()) {
+        m = lean_maximum(m, v);
     }
     return m;
 }
@@ -299,7 +312,8 @@ Tensor aux_expm(const Tensor &A, const Expmat &E, double time_step) {
         col_sum[E.a.col_idx[q]] += std::abs(E.a.val[q]);
     }
     const double norm1 = *std::max_element(col_sum.begin(), col_sum.end()) * time_step;
-    const int s = norm1 > theta ? static_cast<int>(std::ceil(std::log2(norm1 / theta))) : 0;
+    const bool scaled = norm1 > theta && std::isfinite(norm1);
+    const int s = scaled ? static_cast<int>(std::ceil(std::log2(norm1 / theta))) : 0;
     const double h = std::ldexp(time_step, -s);
     // The Taylor series of e^{A h}: term_k = term_{k-1} (A h) / k, summed until it is negligible.
     Csr X = E.a;
@@ -314,7 +328,7 @@ Tensor aux_expm(const Tensor &A, const Expmat &E, double time_step) {
         term = aux_mul_csr(term, X, n, k);
         double max_term = 0, max_sum = 0;
         for (std::size_t i = 0; i < sum.size(); ++i) {
-            sum[i] += term[i];
+            sum[i] += term[i]; // a NaN stays in the sum, so the stop may overlook it
             max_term = std::max(max_term, std::abs(term[i]));
             max_sum = std::max(max_sum, std::abs(sum[i]));
         }
@@ -389,7 +403,7 @@ std::optional<Tensor> aux_particular(const Tensor &A, const Tensor &X, Expmat &E
     for (int eta = 2;; ++eta) {
         const Tensor add_term = aux_power_tensor(E, A, eta - 1) * (std::pow(time_step, eta) / eta);
         // Too large a step size diverges; an unbounded loop would never end.
-        if (std::isinf(aux_max_all(add_term.abs())) || eta > 1000) {
+        if (!std::isfinite(aux_max_all(add_term.abs())) || eta > 1000) {
             return std::nullopt;
         }
         if (aux_all_le(add_term.abs(), Asum.abs() * machine_eps())) {
@@ -466,6 +480,28 @@ SpecRows aux_spec_rows(const std::vector<Specification> &specs, bool normalize =
     return rows;
 }
 
+/// Tells why a run ends without a verdict: neither verified nor falsified.
+void aux_warn_undecided(const std::string &reason) {
+    warn(Warning::unreliable, "the specification is reported as not verified, though it was not "
+                              "decided: " +
+                                  reason);
+}
+
+/// The step size after a pass that does not decide; false if it is below the smallest one.
+bool aux_shrink(double &time_step, double factor) {
+    time_step *= factor;
+    return !(time_step < numerics::kMinTimeStep);
+}
+
+/// The count of steps as an int with room for one more (the time points); empty if it has none.
+std::optional<int> aux_step_count(double steps) {
+    if (!(steps >= 0 && steps < double(std::numeric_limits<int>::max()))) {
+        aux_warn_undecided("the time horizon needs more steps than an int counts");
+        return std::nullopt;
+    }
+    return static_cast<int>(steps);
+}
+
 /// The largest step size <= time_step0 that hits t_final with a whole number of steps.
 double aux_time_step(double time_step0, double t_final) {
     return t_final / std::ceil(t_final / time_step0);
@@ -488,6 +524,17 @@ Tensor aux_extreme_x0(const Zonotope &R0, const std::vector<double> &ltg, std::s
     }
     return aux_center_column(R0) +
            aux_generator_columns(R0).matmul(Tensor::like(aux_center_column(R0), sgn, {m0, 1}));
+}
+
+
+/// The hit of row `row` at time t; empty if its distance or the initial state is not finite.
+std::optional<Falsification> aux_falsification(const Zonotope &R0, const std::vector<double> &ltg,
+                                               std::size_t row, double t, double distance) {
+    const Tensor x0 = aux_extreme_x0(R0, ltg, row);
+    if (!std::isfinite(distance) || !aux_all_finite(x0.data())) {
+        return std::nullopt;
+    }
+    return Falsification{x0, t};
 }
 
 
@@ -715,9 +762,13 @@ double aux_exp_up(double a) {
     return u;
 }
 
-/// The smallest N with N dt >= tf, exactly.
-int64_t aux_steps_to(const ExactTime &tf, double dt) {
-    auto N = static_cast<int64_t>(std::ceil(tf.nearest() / dt));
+/// The smallest N with N dt >= tf, exactly; empty if an int does not hold it.
+std::optional<int> aux_steps_to(const ExactTime &tf, double dt) {
+    const std::optional<int> estimate = aux_step_count(std::ceil(tf.nearest() / dt));
+    if (!estimate) {
+        return std::nullopt;
+    }
+    int N = *estimate;
     const ExactTime step(dt);
     while (step.times(static_cast<std::uint32_t>(N)) < tf) {
         ++N;
@@ -734,7 +785,7 @@ int64_t aux_steps_to(const ExactTime &tf, double dt) {
 double aux_scaled_max(const std::vector<double> &x, const std::vector<double> &s) {
     double beta = 0;
     for (std::size_t l = 0; l < x.size(); ++l) {
-        beta = std::max(beta, x[l] / s[l]);
+        beta = lean_maximum(beta, x[l] / s[l]);
     }
     return beta;
 }
@@ -770,20 +821,20 @@ std::optional<SoundInputBoxes> aux_input_boxes(Expmat &E, const SoundRun &run, i
     if (in.has_u) {
         const std::optional<VerifyCorrection> G =
             priv_verify_correction_input(*E.powers, E.scales, dt);
-        if (!G) {
+        if (!G || !aux_all_finite(G->inf) || !aux_all_finite(G->sup)) {
             return std::nullopt;
         }
         for (int64_t l = 0; l < n; ++l) {
             double lo = 0, hi = 0;
             for (int64_t j = n - 1; j >= 0; --j) {
                 const double u = in.u0[j];
-                if (u == 0) {
+                if (u == 0) { // G is finite
                     continue;
                 }
                 const double p = G->inf[std::size_t(l) * n + j] * u;
                 const double q = G->sup[std::size_t(l) * n + j] * u;
-                lo = std::min(p, q) + lo;
-                hi = std::max(p, q) + hi;
+                lo = lean_minimum(p, q) + lo;
+                hi = lean_maximum(p, q) + hi;
             }
             b.g_lo[l] = lo;
             b.g_hi[l] = hi;
@@ -792,8 +843,8 @@ std::optional<SoundInputBoxes> aux_input_boxes(Expmat &E, const SoundRun &run, i
     // the bounds of the scaled row sums of w, G u0, and the orders with the remainder
     std::vector<double> mw(n), mg(n), mu(n);
     for (int64_t l = 0; l < n; ++l) {
-        mw[l] = std::max(std::abs(b.w_lo[l]), std::abs(b.w_hi[l])) + 0.0;
-        mg[l] = std::max(std::abs(b.g_lo[l]), std::abs(b.g_hi[l])) + 0.0;
+        mw[l] = lean_maximum(std::abs(b.w_lo[l]), std::abs(b.w_hi[l])) + 0.0;
+        mg[l] = lean_maximum(std::abs(b.g_lo[l]), std::abs(b.g_hi[l])) + 0.0;
         double acc = 0;
         for (const std::vector<double> &Vi : b.V) {
             double rs = 0;
@@ -817,8 +868,8 @@ std::array<double, 2> aux_box_dot(const double *x, const std::vector<double> &lo
     double up = 0, dn = 0;
     for (int64_t l = n - 1; l >= 0; --l) {
         const double a = x[l] * lo[l], b = x[l] * hi[l];
-        up = std::max(a, b) + up;
-        dn = std::min(a, b) + dn;
+        up = lean_maximum(a, b) + up;
+        dn = lean_minimum(a, b) + dn;
     }
     return {up, dn};
 }
@@ -828,27 +879,26 @@ std::array<double, 2> aux_box_dot(const double *x, const std::vector<double> &lo
 
 /// The outcome of a sound pass.
 struct SoundPass {
-    enum class Kind { not_converged, no_bound, falsified, decided } kind = Kind::decided;
-    int64_t k = 0;                       // the falsifying time point
-    int q = 0;                           // and halfspace
+    enum class Kind { not_converged, no_bound, overflow, falsified, decided } kind = Kind::decided;
+    std::optional<Falsification> hit;    // the falsifying initial state and time
     std::vector<std::vector<char>> flag; // flag[q][k]: step k verified for halfspace q
-    std::vector<double> ltg;             // the rows of LT G, for the falsifying initial state
 };
 
-/// LinearSys.verifySupportPassFloat: N steps of dt; falsification at k dt <= T only.
+/// LinearSys.verifySupportPassFloat: N steps of dt; falsification at k dt <= T only. An overflow
+/// in the matrices of the step counts as not converged, one in the distances ends the run.
 SoundPass aux_sound_pass(const Tensor &A, Expmat &E, const SoundRun &run, const Zonotope &R0,
-                         double dt, int64_t N, const ExactTime &T, bool host_rows) {
+                         double dt, int N, const ExactTime &T, bool host_rows) {
     SoundPass out;
     const int64_t n = A.shape()[0];
     const int S = run.S;
     // the correction matrix F and the exponential with its radius, at dt
     const std::optional<VerifyCorrection> F = priv_verify_correction_state(*E.powers, E.scales, dt);
-    if (!F) {
+    if (!F || !aux_all_finite(F->inf) || !aux_all_finite(F->sup)) {
         out.kind = SoundPass::Kind::not_converged;
         return out;
     }
     const std::optional<VerifyExpBall> ball = priv_verify_exp_ball(A, E.scales, dt);
-    if (!ball) {
+    if (!ball || !std::isfinite(ball->r) || !aux_all_finite(ball->D.data())) {
         out.kind = SoundPass::Kind::not_converged;
         return out;
     }
@@ -863,7 +913,7 @@ SoundPass aux_sound_pass(const Tensor &A, Expmat &E, const SoundRun &run, const 
     std::vector<double> Fc(nn), Fr(nn), Fm(nn);
     for (std::size_t e = 0; e < nn; ++e) {
         Fc[e] = F->inf[e] + (F->sup[e] - F->inf[e]) * 0.5;
-        Fr[e] = std::max(F->sup[e] - Fc[e], Fc[e] - F->inf[e]);
+        Fr[e] = lean_maximum(F->sup[e] - Fc[e], Fc[e] - F->inf[e]);
         Fm[e] = std::abs(Fc[e]) + Fr[e];
     }
     // the boxes F_c c, F_c G and F_r v, and beta_f >= |F| v / s
@@ -874,10 +924,10 @@ SoundPass aux_sound_pass(const Tensor &A, Expmat &E, const SoundRun &run, const 
     const std::vector<double> fv = Tensor::like(A, Fm, {n, n}).matmul(vt).data();
     double beta_f = 0;
     for (int64_t i = 0; i < n; ++i) {
-        beta_f = std::max(beta_f, fv[i] / run.s[i]);
+        beta_f = lean_maximum(beta_f, fv[i] / run.s[i]);
     }
     // the growth bound over N dt
-    const double a = std::max(run.mu, 0.0) * (double(N) * dt);
+    const double a = lean_maximum(run.mu, 0.0) * (double(N) * dt);
     if (!(a <= kBoundLimit)) {
         out.kind = SoundPass::Kind::no_bound;
         return out;
@@ -893,8 +943,7 @@ SoundPass aux_sound_pass(const Tensor &A, Expmat &E, const SoundRun &run, const 
     Tensor LT;
     if (!Db.val.empty() && (threads_for(nd, static_cast<long long>(Db.val.size())) > 1 ||
                             double(Db.val.size()) < 0.6 * double(nd) * double(nd))) {
-        LT = Tensor::like(run.L, aux_propagate(run.L.data(), Db, static_cast<int>(N), false),
-                          {N + 1, n});
+        LT = Tensor::like(run.L, aux_propagate(run.L.data(), Db, N, false), {N + 1, n});
     } else {
         std::vector<Tensor> rows{run.L};
         for (int64_t k = 0; k < N; ++k) {
@@ -950,7 +999,7 @@ SoundPass aux_sound_pass(const Tensor &A, Expmat &E, const SoundRun &run, const 
         return out_cols;
     };
     const std::vector<double> ltc = columns(lp, wp, 0, 1);
-    out.ltg = columns(lp, wp, 1, m0);
+    const std::vector<double> ltg = columns(lp, wp, 1, m0);
     const std::vector<double> lw = columns(lp, wp, 1 + m0, 1);
     const std::vector<double> lg1 = columns(lp, wp, 2 + m0, mw);
     const std::vector<double> lv = columns(lp, wp, 2 + m0 + mw, k_in > 0 ? nv * k_in : 0);
@@ -970,7 +1019,7 @@ SoundPass aux_sound_pass(const Tensor &A, Expmat &E, const SoundRun &run, const 
             }
         }
     }
-    const SupportBounds sb = aux_support_bounds(ltc, out.ltg, m0, err, run.beta_x);
+    const SupportBounds sb = aux_support_bounds(ltc, ltg, m0, err, run.beta_x);
     // the input along every row l_k, k < N: l'w, l'(G u0), the outer and inner support, summed
     const std::size_t steps = std::size_t(N) * S;
     std::vector<double> w_up(steps, 0.0), w_down(steps, 0.0), g_up(steps, 0.0), outer(steps, 0.0),
@@ -1025,16 +1074,22 @@ SoundPass aux_sound_pass(const Tensor &A, Expmat &E, const SoundRun &run, const 
     for (int64_t k = 1; k <= N; ++k) {
         for (int q = 0; q < S; ++q) {
             const std::size_t r = std::size_t(k) * S + q;
-            if (0 < ((sb.down[r] + cwd[r]) + cin[r]) - run.d[q] &&
-                step.times(static_cast<std::uint32_t>(k)) <= T) {
+            const double low = ((sb.down[r] + cwd[r]) + cin[r]) - run.d[q];
+            if (!(0 < low)) {
+                continue;
+            }
+            const ExactTime t = step.times(static_cast<std::uint32_t>(k));
+            if (t <= T) {
+                out.hit = aux_falsification(R0, ltg, r, t.nearest(), low);
+            }
+            if (out.hit) {
                 out.kind = SoundPass::Kind::falsified;
-                out.k = k;
-                out.q = q;
                 return out;
             }
         }
     }
-    // the steps: the larger end plus the curvature terms and the outer input below 0
+    // the steps: the larger end plus the curvature terms and the outer input below 0, all finite (a
+    // sum that overflows to -Inf is below 0 as well)
     out.flag.assign(S, std::vector<char>(N, 0));
     for (int64_t k = 0; k < N; ++k) {
         for (int q = 0; q < S; ++q) {
@@ -1043,7 +1098,12 @@ SoundPass aux_sound_pass(const Tensor &A, Expmat &E, const SoundRun &run, const 
             const double cb = ((lw[r] + t2) + lr[r]) + err[r] * beta_f;
             const double a0 = (sb.up[r] + cw[r]) - run.d[q];
             const double a1 = (sb.up[next] + cw[next]) - run.d[q];
-            out.flag[q][k] = (((std::max(a0, a1) + cb) + g_up[r]) + cov[next]) < 0;
+            const double above = ((lean_maximum(a0, a1) + cb) + g_up[r]) + cov[next];
+            if (!(std::isfinite(a0) && std::isfinite(a1) && std::isfinite(above))) {
+                out.kind = SoundPass::Kind::overflow;
+                return out;
+            }
+            out.flag[q][k] = above < 0;
         }
     }
     return out;
@@ -1104,6 +1164,12 @@ VerifyResult aux_verify_sound(const LinearSys &sys, const Zonotope &R0, const Zo
     run.kappa = kappa.value_or(1.0);
     run.mu = kappa ? 1.0 / t_final : priv_verify_log_norm_up(A.data(), run.s, n);
     run.d = rows.ds;
+    // the scales divide, so none may be 0 or Inf
+    if (!std::all_of(run.s.begin(), run.s.end(),
+                     [](double s) { return 0 < s && std::isfinite(s); })) {
+        aux_warn_undecided("the scales of the system matrix overflowed");
+        return finish();
+    }
     // |c| + sum_j |g_j| and its largest scaled entry
     const std::vector<double> c = R0.center().data(), G = R0.generators().data();
     const int64_t m0 = R0.nr_generators();
@@ -1111,7 +1177,7 @@ VerifyResult aux_verify_sound(const LinearSys &sys, const Zonotope &R0, const Zo
     for (int64_t i = 0; i < n; ++i) {
         run.v[i] =
             std::abs(c[i]) + aux_sum_up(m0, [&](int64_t j) { return std::abs(G[j * n + i]); });
-        run.beta_x = std::max(run.beta_x, run.v[i] / run.s[i]);
+        run.beta_x = lean_maximum(run.beta_x, run.v[i] / run.s[i]);
     }
     const Tensor Cs = Tensor::like(A, rows.Cs, {run.S, int64_t(rows.Cs.size()) / run.S});
     run.L = sys.C() ? Cs.matmul(*sys.C()) : Cs;
@@ -1123,8 +1189,11 @@ VerifyResult aux_verify_sound(const LinearSys &sys, const Zonotope &R0, const Zo
         const std::vector<double> lg = run.L.matmul(aux_generator_columns(R0)).data();
         const SupportBounds b0 = aux_support_bounds(lc, lg, m0, run.E0, run.beta_x);
         for (int q = 0; q < run.S; ++q) {
-            if (0 < b0.down[q] - run.d[q]) {
-                res.falsification = Falsification{aux_extreme_x0(R0, lg, q), 0.0};
+            const double low = b0.down[q] - run.d[q];
+            if (0 < low) {
+                res.falsification = aux_falsification(R0, lg, q, 0.0, low);
+            }
+            if (res.falsification) {
                 return finish();
             }
         }
@@ -1135,22 +1204,31 @@ VerifyResult aux_verify_sound(const LinearSys &sys, const Zonotope &R0, const Zo
     std::vector<ExactIntervals> unsat(run.S, ExactIntervals{{ExactTime(), T}});
     while (true) {
         // a pass of dt to tf: falsified, undecided, or its verified steps removed
+        const std::optional<int> count = aux_steps_to(tf, dt);
+        if (!count) {
+            return finish();
+        }
+        const int N = *count;
         ++res.iterations;
-        const int64_t N = aux_steps_to(tf, dt);
         res.time_step = dt;
-        res.num_steps = static_cast<int>(N);
+        res.num_steps = N;
         const SoundPass pass = aux_sound_pass(A, E, run, R0, dt, N, T, E.sparse_a);
         if (pass.kind == SoundPass::Kind::not_converged) {
-            dt *= kShrinkNonconverged;
+            if (!aux_shrink(dt, kShrinkNonconverged)) {
+                aux_warn_undecided(kNotConverged);
+                return finish();
+            }
             continue;
+        }
+        if (pass.kind == SoundPass::Kind::overflow) {
+            aux_warn_undecided(kOverflow);
+            return finish();
         }
         if (pass.kind == SoundPass::Kind::no_bound) {
             return finish();
         }
         if (pass.kind == SoundPass::Kind::falsified) {
-            const ExactTime t = ExactTime(dt).times(static_cast<std::uint32_t>(pass.k));
-            res.falsification = Falsification{
-                aux_extreme_x0(R0, pass.ltg, std::size_t(pass.k) * run.S + pass.q), t.nearest()};
+            res.falsification = pass.hit;
             return finish();
         }
         // the verified steps leave the unverified times
@@ -1178,8 +1256,7 @@ VerifyResult aux_verify_sound(const LinearSys &sys, const Zonotope &R0, const Zo
             break;
         }
         tf = last;
-        dt *= kShrinkFixed;
-        if (dt < numerics::kMinTimeStep) {
+        if (!aux_shrink(dt, kShrinkFixed)) {
             return finish();
         }
     }
@@ -1255,7 +1332,7 @@ struct SfRun {
         const int64_t n = A.shape()[0];
         const std::vector<double> a = A.data();
         kappa = priv_verify_energy_growth(a, E.scales, n, 1.0 / t_final);
-        return kappa || std::max(priv_verify_log_norm_up(a, E.scales, n), 0.0) * t_final <= 1.0;
+        return kappa || lean_maximum(priv_verify_log_norm_up(a, E.scales, n), 0.0) * t_final <= 1.0;
     }
 
     /// The sound algorithm for a system with a growth bound.
@@ -1281,27 +1358,54 @@ struct SfRun {
             for (int64_t j = 0; j < m0; ++j) {
                 sum_abs += std::abs(lg[s * m0 + j]);
             }
-            if (-ds[s] + lc[s] + sum_abs > 0) {
-                res.falsification = Falsification{aux_extreme_x0(R0, lg, s), 0.0};
-                finish();
+            const double distance = -ds[s] + lc[s] + sum_abs;
+            if (distance > 0 && falsified(lg, std::size_t(s), 0.0, distance)) {
                 return;
             }
         }
     }
 
-    /// Counts the pass: the number of steps of the step size time_step.
-    void begin_pass() {
+    /// Ends the run with the hit of row `row` of ltg at time t, if its numbers are finite.
+    bool falsified(const std::vector<double> &ltg, std::size_t row, double t, double distance) {
+        res.falsification = aux_falsification(R0, ltg, row, t, distance);
+        if (res.falsification) {
+            finish();
+        }
+        return res.falsification.has_value();
+    }
+
+    /// Ends the run without a verdict.
+    void undecided(const char *reason) {
+        aux_warn_undecided(reason);
+        finish();
+    }
+
+    /// Shrinks the step of a sum that does not converge, down to the smallest step size.
+    void shrink_nonconverged() {
+        if (!aux_shrink(time_step, kShrinkNonconverged)) {
+            undecided(kNotConverged);
+        }
+    }
+
+    /// Counts the pass: the number of steps of the step size time_step; false if no int holds it.
+    bool begin_pass() {
+        const std::optional<int> count = aux_step_count(std::round(t_final / time_step));
+        if (!count) {
+            finish();
+            return false;
+        }
         ++res.iterations;
-        N = static_cast<int>(std::round(t_final / time_step));
+        N = *count;
         res.time_step = time_step;
         res.num_steps = N;
+        return true;
     }
 
     /// The interval matrices first, so a step they reject never pays for e^{A dt}; false if the
     /// step shrank.
     bool interval_matrices() {
         if (!aux_intmat(A, isu, E, time_step, F, G)) {
-            time_step *= kShrinkNonconverged;
+            shrink_nonconverged();
             return false;
         }
         Delta = aux_expm(A, E, time_step);
@@ -1314,7 +1418,7 @@ struct SfRun {
         if (isu) {
             const std::optional<Tensor> P = aux_particular(A, u, E, Delta, time_step);
             if (!P) {
-                time_step *= kShrinkNonconverged;
+                shrink_nonconverged();
                 return false;
             }
             Pu = *P;
@@ -1341,8 +1445,7 @@ struct SfRun {
     /// Verified for every halfspace, else the step shrinks (the horizon too, without input).
     void conclude() {
         if (!all_verified()) {
-            time_step *= kShrinkFixed;
-            if (time_step < numerics::kMinTimeStep) {
+            if (!aux_shrink(time_step, kShrinkFixed)) {
                 finish();
             }
             return;
@@ -1355,10 +1458,9 @@ struct SfRun {
     bool affine_hit() {
         for (int k = 1; k <= N; ++k) {
             for (int s = 0; s < S; ++s) {
-                if (pass.affine_tp[std::size_t(k) * S + s] > 0) {
-                    res.falsification = Falsification{
-                        aux_extreme_x0(R0, pass.ltg, std::size_t(k) * S + s), time_step * k};
-                    finish();
+                const std::size_t r = std::size_t(k) * S + s;
+                const double distance = pass.affine_tp[r];
+                if (distance > 0 && falsified(pass.ltg, r, time_step * k, distance)) {
                     return true;
                 }
             }
@@ -1372,12 +1474,12 @@ struct SfRun {
     bool input_solution() {
         const std::optional<Tensor> under_g = aux_particular(A, GU, E, Delta, time_step);
         if (!under_g) {
-            time_step *= kShrinkNonconverged;
+            shrink_nonconverged();
             return false;
         }
         const std::optional<Tensor> over_g = aux_over_pu(A, GU, E, time_step);
         if (!over_g) {
-            time_step *= kShrinkNonconverged;
+            shrink_nonconverged();
             return false;
         }
         // Both sums accumulate over the steps; index k is the solution at t_k.
@@ -1395,10 +1497,8 @@ struct SfRun {
         for (int k = 0; k <= N; ++k) {
             for (int s = 0; s < S; ++s) {
                 const std::size_t r = std::size_t(k) * S + s;
-                if (pass.affine_tp[r] + under_pu[r] > 0) {
-                    res.falsification =
-                        Falsification{aux_extreme_x0(R0, pass.ltg, r), time_step * k};
-                    finish();
+                const double distance = pass.affine_tp[r] + under_pu[r];
+                if (distance > 0 && falsified(pass.ltg, r, time_step * k, distance)) {
                     return false;
                 }
             }
@@ -1406,7 +1506,8 @@ struct SfRun {
         return true;
     }
 
-    /// Removes the steps whose outer distance is below 0 from the unverified times.
+    /// Removes the steps whose outer distance is below 0 from the unverified times; an overflow in
+    /// one of them ends the run.
     void remove_verified() {
         std::vector<std::vector<double>> worst(S, std::vector<double>(N));
         bool all_neg = true;
@@ -1415,7 +1516,11 @@ struct SfRun {
                 const std::size_t r = std::size_t(k) * S + s, next = r + S;
                 const double a = pass.affine_tp[r] + pass.Cbloat[r];
                 const double b = pass.affine_tp[next] + pass.Cbloat[r];
-                worst[s][k] = std::max(a, b) + over_pu[next];
+                worst[s][k] = lean_maximum(a, b) + over_pu[next];
+                if (!(std::isfinite(a) && std::isfinite(b) && std::isfinite(worst[s][k]))) {
+                    undecided(kOverflow);
+                    return;
+                }
                 all_neg = all_neg && worst[s][k] < 0;
             }
         }
@@ -1483,7 +1588,9 @@ VerifyResult priv_verify_ra_support_function(const LinearSys &sys, const Zonotop
     // 5. the step size shrinks until every halfspace holds for the whole horizon or one is hit
     while (!run.decided) {
         // a. the number of steps of the step size
-        run.begin_pass();
+        if (!run.begin_pass()) {
+            continue;
+        }
         // b. the interval matrices first, so a rejected step never pays for e^{A dt}
         if (!run.interval_matrices()) {
             continue;
@@ -1504,6 +1611,9 @@ VerifyResult priv_verify_ra_support_function(const LinearSys &sys, const Zonotop
         }
         // g. time intervals whose outer distance is below 0 for every halfspace are verified
         run.verify_intervals();
+        if (run.decided) { // by an overflow
+            continue;
+        }
         // h. verified for every halfspace, else the step shrinks (the horizon too, without input)
         run.conclude();
     }
