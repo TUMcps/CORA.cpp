@@ -24,7 +24,11 @@
 //               without B
 //             t_final - the time horizon, positive and finite
 //           specs - the specifications over the outputs, safe sets and unsafe sets (at least one);
-//             custom specifications, logic and invariants raise Error::not_supported
+//             custom specifications, logic and invariants raise Error::not_supported. One with a
+//             time window (Specification::with_time) is required at the times of the window up to
+//             t_final: reach_avoid_support_function takes a window of at least 1e-6 t_final, the
+//             others only one that covers the horizon (else Error::not_supported); a window after
+//             t_final raises Error::wrong_value
 //           alg - the algorithm:
 //             alg::ReachAvoidSupportFunction  support functions of the output set; unsafe sets of
 //                                             one halfspace
@@ -54,7 +58,7 @@
 
 // Authors:       Claude Opus 5.5
 // Written:       02-November-2026
-// Last update:   09-December-2026
+// Last update:   22-December-2026
 // Reviewed:      ---
 
 // CORA authors: Tobias Ladner, Mark Wetzlinger, Niklas Kochdumper
@@ -174,6 +178,43 @@ void aux_check_problem(const LinearSys &self, const ReachProblem<> &problem,
     }
 }
 
+/// The specifications with the windows that the algorithm takes, the part of each in the horizon:
+/// one that covers the horizon is none. Raises for the others (also with the checks off: a window
+/// that is ignored gives a wrong verdict).
+std::vector<Specification> aux_windows(const std::vector<Specification> &specs, double t_final,
+                                       const alg::LinearVerify &alg) {
+    constexpr double kNarrow = 1e-6; // a hit needs a time point inside the window
+    std::vector<Specification> out;
+    for (const Specification &spec : specs) {
+        out.push_back(spec);
+        if (!spec.time()) {
+            continue;
+        }
+        const double t0 = std::max(spec.time()->first, 0.0),
+                     t1 = std::min(spec.time()->second, t_final);
+        const std::string window = "the window [" + std::to_string(spec.time()->first) + ", " +
+                                   std::to_string(spec.time()->second) + "] of a specification ";
+        if (t0 > t1) {
+            CORA_FAIL(Error::wrong_value,
+                      window + "has no time of the horizon [0, " + std::to_string(t_final) + "]");
+        }
+        if (t0 > 0 || t1 < t_final) {
+            if (!std::holds_alternative<alg::ReachAvoidSupportFunction>(alg)) {
+                CORA_FAIL(Error::not_supported,
+                          window + "does not cover the horizon, which this algorithm needs; use "
+                                   "reach_avoid_support_function");
+            }
+            if (!(t1 - t0 >= kNarrow * t_final)) {
+                CORA_FAIL(Error::not_supported,
+                          window +
+                              "is shorter than 1e-6 of the horizon within it; give a wider one");
+            }
+        }
+        out.back() = spec.with_time(t0, t1);
+    }
+    return out;
+}
+
 /// Raises if the inputs of LinearSys::verify are wrong.
 void aux_check_inputs(const LinearSys &self, const ReachProblem<> &problem,
                       const std::vector<Specification> &specs, const alg::LinearVerify &alg) {
@@ -214,18 +255,19 @@ VerifyResult LinearSys::verify(const ReachProblem<> &problem,
     if (checks.on()) {
         aux_check_inputs(*this, problem, specs, alg);
     }
-    // 1. the initial and the input set
+    // 1. the initial and the input set, the specifications with their time windows
     const Zonotope &R0 = *problem.initial_set, &U = *problem.input_set;
+    const std::vector<Specification> timed = aux_windows(specs, problem.t_final, alg);
     // 2. the Krylov algorithm
     if (const auto *krylov = std::get_if<alg::ReachAvoidKrylov>(&alg)) {
-        return priv_verify_ra_krylov(*this, R0, U, problem.t_final, specs, *krylov);
+        return priv_verify_ra_krylov(*this, R0, U, problem.t_final, timed, *krylov);
     }
     // 3. the support function algorithm
     if (std::holds_alternative<alg::ReachAvoidSupportFunction>(alg)) {
-        return priv_verify_ra_support_function(*this, R0, U, problem.t_final, specs);
+        return priv_verify_ra_support_function(*this, R0, U, problem.t_final, timed);
     }
     // 4. the zonotope algorithm
-    return priv_verify_ra_zonotope(*this, R0, U, problem.t_final, specs);
+    return priv_verify_ra_zonotope(*this, R0, U, problem.t_final, timed);
 }
 
 

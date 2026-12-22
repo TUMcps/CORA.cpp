@@ -15,6 +15,9 @@
 // is verified and a hit counts by finite distances alone; a distance that is not finite ends the
 // run), for a step size below 1e-12 in every pass, and for a count of steps that is no int.
 //
+// A specification with a time window is required at the times of the window only: they are the
+// unverified times at the start, and a hit counts at a time point of the window.
+//
 // Syntax:
 //           res = priv_verify_ra_support_function(sys, params, specs);
 //
@@ -130,9 +133,11 @@ struct IntMat {
     Tensor center, rad;
 };
 
-/// The halfspaces Cs y <= ds, row-major (nr, p), after every specification is a safe set.
+/// The halfspaces Cs y <= ds, row-major (nr, p), after every specification is a safe set, each with
+/// the times [t0, t1] at which it is required (without a window, all).
 struct SpecRows {
     std::vector<double> Cs, ds;
+    Intervals window;
     int nr = 0;
 };
 
@@ -448,7 +453,7 @@ std::optional<Tensor> aux_over_pu(const Tensor &A, const Tensor &GU, Expmat &E, 
 SpecRows aux_spec_rows(const std::vector<Specification> &specs, bool normalize = true) {
     SpecRows rows;
     // a halfspace with a unit normal: scaling does not change which points satisfy it
-    auto add = [&](const SpecRow &h, double sign) {
+    auto add = [&](const SpecRow &h, double sign, const TimeSpan &window) {
         const std::vector<double> &a = h.a; // a nonzero row of p entries (checked by verify)
         double norm = 0;
         for (double v : a) {
@@ -459,25 +464,43 @@ SpecRows aux_spec_rows(const std::vector<Specification> &specs, bool normalize =
             rows.Cs.push_back(sign * v / norm);
         }
         rows.ds.push_back(sign * h.b / norm);
+        rows.window.push_back({window.first, window.second});
         ++rows.nr;
     };
     for (const Specification &spec : specs) {
         const std::vector<SpecRow> halfspaces = priv_spec_rows(spec);
+        const TimeSpan window =
+            spec.time().value_or(TimeSpan{0.0, std::numeric_limits<double>::infinity()});
         // Each halfspace of a safe set is a row of its own: the set holds if all of them do.
         switch (spec.type()) {
         case SpecType::safe_set:
             for (const SpecRow &h : halfspaces) {
-                add(h, 1.0);
+                add(h, 1.0, window);
             }
             break;
         case SpecType::unsafe_set:
-            add(halfspaces[0], -1.0); // one halfspace (checked by verify)
+            add(halfspaces[0], -1.0, window); // one halfspace (checked by verify)
             break;
         default:
             CORA_FAIL(Error::wrong_value, "unknown specification type");
         }
     }
     return rows;
+}
+
+/// The unverified times at the start: per halfspace, its window up to t_final.
+template <class Time>
+auto aux_open_times(const SpecRows &rows, double t_final) {
+    std::vector<std::vector<std::array<Time, 2>>> open;
+    for (const std::array<double, 2> &w : rows.window) {
+        open.push_back({{Time(w[0]), Time(std::min(w[1], t_final))}});
+    }
+    return open;
+}
+
+/// Whether a halfspace with the window w is required at the exact time t.
+bool aux_required(const std::array<double, 2> &w, const ExactTime &t) {
+    return ExactTime(w[0]) <= t && (std::isinf(w[1]) || t <= ExactTime(w[1]));
 }
 
 /// Tells why a run ends without a verdict: neither verified nor falsified.
@@ -713,6 +736,7 @@ struct SoundInput {
 /// bounds, the rows C_s C and their errors (0 at nearest), the input.
 struct SoundRun {
     std::vector<double> s, v, d, E0;
+    Intervals window; // the times at which each row is required
     double kappa = 1, mu = 0, beta_x = 0;
     Tensor L; // (S, n)
     int S = 0;
@@ -1079,7 +1103,7 @@ SoundPass aux_sound_pass(const Tensor &A, Expmat &E, const SoundRun &run, const 
                 continue;
             }
             const ExactTime t = step.times(static_cast<std::uint32_t>(k));
-            if (t <= T) {
+            if (t <= T && aux_required(run.window[q], t)) {
                 out.hit = aux_falsification(R0, ltg, r, t.nearest(), low);
             }
             if (out.hit) {
@@ -1164,6 +1188,7 @@ VerifyResult aux_verify_sound(const LinearSys &sys, const Zonotope &R0, const Zo
     run.kappa = kappa.value_or(1.0);
     run.mu = kappa ? 1.0 / t_final : priv_verify_log_norm_up(A.data(), run.s, n);
     run.d = rows.ds;
+    run.window = rows.window;
     // the scales divide, so none may be 0 or Inf
     if (!std::all_of(run.s.begin(), run.s.end(),
                      [](double s) { return 0 < s && std::isfinite(s); })) {
@@ -1190,7 +1215,7 @@ VerifyResult aux_verify_sound(const LinearSys &sys, const Zonotope &R0, const Zo
         const SupportBounds b0 = aux_support_bounds(lc, lg, m0, run.E0, run.beta_x);
         for (int q = 0; q < run.S; ++q) {
             const double low = b0.down[q] - run.d[q];
-            if (0 < low) {
+            if (0 < low && run.window[q][0] <= 0) {
                 res.falsification = aux_falsification(R0, lg, q, 0.0, low);
             }
             if (res.falsification) {
@@ -1201,7 +1226,7 @@ VerifyResult aux_verify_sound(const LinearSys &sys, const Zonotope &R0, const Zo
     double dt = aux_time_step(t_final / kStepsDiv, t_final);
     const ExactTime T(t_final);
     ExactTime tf = T;
-    std::vector<ExactIntervals> unsat(run.S, ExactIntervals{{ExactTime(), T}});
+    std::vector<ExactIntervals> unsat = aux_open_times<ExactTime>(rows, t_final);
     while (true) {
         // a pass of dt to tf: falsified, undecided, or its verified steps removed
         const std::optional<int> count = aux_steps_to(tf, dt);
@@ -1274,7 +1299,8 @@ struct SfRun {
     const LinearSys &sys;
     const Zonotope &R0;
     const Zonotope &U;
-    double t_final;
+    double t_final;       // the horizon, or the last unverified time without an uncertain input
+    const double horizon; // the horizon
     const std::vector<Specification> &specs;
     std::chrono::steady_clock::time_point start;
     VerifyResult res;
@@ -1308,14 +1334,14 @@ struct SfRun {
     /// halfspace, A^i / i!.
     SfRun(const LinearSys &sys_, const Zonotope &R0_, const Zonotope &U_, double t_final_,
           const std::vector<Specification> &specs_)
-        : sys(sys_), R0(R0_), U(U_), t_final(t_final_), specs(specs_),
+        : sys(sys_), R0(R0_), U(U_), t_final(t_final_), horizon(t_final_), specs(specs_),
           start(std::chrono::steady_clock::now()), A(sys_.A()),
           input(priv_canonical_input(sys_, U_)), p(input.p), u(input.u_trans), GU(input.GU),
           is_u(GU.shape()[1] > 0), isu(u.abs().sum().item() != 0), rows(aux_spec_rows(specs_)),
           S(rows.nr), CsT(Tensor::like(A, rows.Cs, {S, p})),
           l_t(sys_.C() ? CsT.matmul(*sys_.C()) : CsT), // (S, n)
           ds(rows.ds), time_step(aux_time_step(t_final_ / kStepsStart, t_final_)),
-          unsat(S, Intervals{{0.0, t_final_}}) {
+          unsat(aux_open_times<double>(rows, t_final_)) {
         E.powers.emplace(A.data(), A.shape()[0]);
         E.scales = priv_verify_balance_scales(A.data(), A.shape()[0]);
         aux_init_sparse(E, A);
@@ -1354,10 +1380,17 @@ struct SfRun {
                 sum_abs += std::abs(lg[s * m0 + j]);
             }
             const double distance = -ds[s] + lc[s] + sum_abs;
-            if (distance > 0 && falsified(lg, std::size_t(s), 0.0, distance)) {
+            if (distance > 0 && rows.window[s][0] <= 0 &&
+                falsified(lg, std::size_t(s), 0.0, distance)) {
                 return;
             }
         }
+    }
+
+    /// Whether the halfspace s is required at the time point t (the last one may round past the
+    /// horizon).
+    bool required(int s, double t) const {
+        return rows.window[s][0] <= t && std::min(t, horizon) <= rows.window[s][1];
     }
 
     /// Ends the run with the hit of row `row` of ltg at time t, if its numbers are finite.
@@ -1455,7 +1488,8 @@ struct SfRun {
             for (int s = 0; s < S; ++s) {
                 const std::size_t r = std::size_t(k) * S + s;
                 const double distance = pass.affine_tp[r];
-                if (distance > 0 && falsified(pass.ltg, r, time_step * k, distance)) {
+                if (distance > 0 && required(s, time_step * k) &&
+                    falsified(pass.ltg, r, time_step * k, distance)) {
                     return true;
                 }
             }
@@ -1493,7 +1527,8 @@ struct SfRun {
             for (int s = 0; s < S; ++s) {
                 const std::size_t r = std::size_t(k) * S + s;
                 const double distance = pass.affine_tp[r] + under_pu[r];
-                if (distance > 0 && falsified(pass.ltg, r, time_step * k, distance)) {
+                if (distance > 0 && required(s, time_step * k) &&
+                    falsified(pass.ltg, r, time_step * k, distance)) {
                     return false;
                 }
             }
@@ -1555,7 +1590,10 @@ struct SfRun {
             return true;
         }
         if (!is_u) {
-            t_final = last_unsat;
+            // the end of a window is no time point: the step that holds it belongs to the horizon
+            const bool on_grid = std::all_of(rows.window.begin(), rows.window.end(),
+                                             [&](const auto &w) { return w[1] >= horizon; });
+            t_final = on_grid ? last_unsat : time_step * std::ceil(last_unsat / time_step);
         }
         return false;
     }
