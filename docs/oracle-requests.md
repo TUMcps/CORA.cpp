@@ -1433,3 +1433,12 @@ The rows are open requests: CORALean has no definition of these sets in the form
 | op (proposed) | CORALean definition | request fields | reply |
 |---|---|---|---|
 | `contSet.polygon` (the conversion `Polygon(S)` of any set of the plane) | `ContSet.polygon`, `ContSet.toSet_polygon` (the class-specific `Zonotope.polygon`, `Ellipsoid.polygon`, ... exist; no op serves the generic conversion) | `S` (a set of the plane, its class and fields) | the vertices of the polygon, in order |
+
+## One range of the sine and the cosine (PR "cert/follow-clpoly", #641)
+
+CORALean has two. The plant dynamics (`DynExpr`, so `linReachPolyLoopFloat` and the closed loop) take
+`Interval.sin`/`cos` (`sinRange`, `cosRange`), and so does `Expr::enclose` now. `ExprData.encloseFloat`
+(the ops of `expr` and of the derivatives of a system) and `Taylm.step_rangeTrig` still take the end
+values with +-1 past a peak (CORA.cpp's earlier range; the Taylor models keep it, `trig_over_peaks`).
+The two differ only on a box around an extremal point and near a zero. Request: `ExprData.encloseFloat`
+takes `sinRange` and `cosRange`, so that the `expr` ops agree with `Expr::enclose` there too.

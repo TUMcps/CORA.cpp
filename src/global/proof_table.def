@@ -5206,6 +5206,8 @@ PROOF_FILE("src/global/sparse_matrix/matvec_down.cpp", "coracpp/global/sparse_ma
 PROOF_FILE("src/global/sparse_matrix/quad_bound_up.cpp", "coracpp/global/sparse_matrix")
 PROOF_FILE("src/global/sparse_matrix/sparse_matrix.cpp", "coracpp/global/sparse_matrix")
 PROOF_FILE("src/global/sparse_matrix/transpose.cpp", "coracpp/global/sparse_matrix")
+PROOF_FILE("src/global/trig_peaks.cpp", "coracpp/expr/build")
+PROOF_FILE("src/global/trig_peaks.h", "coracpp/expr/build")
 PROOF_FILE("src/global/within_tol.cpp", "coracpp/global/within_tol")
 PROOF_FILE("src/nn/layer/layer.cpp", "nn/layers/nnLayer")
 PROOF_FILE("src/nn/layer/linear/avg_pool2d.cpp", "nn/layers/nnAvgPool2DLayer")

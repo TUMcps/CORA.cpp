@@ -45,6 +45,7 @@
 #include "cora/global/expr.h"
 #include "cora/global/tensor/tensor.h"
 #include "global/scalar_interval.h"
+#include "global/trig_peaks.h"
 #include "sets/taylm/private/priv_compose.h"
 
 #include <cmath>
@@ -102,6 +103,29 @@ std::vector<Bounds> aux_closed(const Bounds &X, int n, const Derivative &g) {
     return a;
 }
 
+
+// Sine and cosine ---------------------------------------------------------------------------------
+
+/// The range of sin, or of cos, of the argument g of the variable 0 over X.
+CORA_FROM_NUMBERS Bounds aux_peaks(const Expr &g, const Bounds &X, bool cosine) {
+    const Bounds a = aux_range(g, X);
+    const Range r = cora::detail::trig_over_peaks(
+        Range(Tensor::from_data({a.lo}, {1, 1}), Tensor::from_data({a.hi}, {1, 1})), cosine);
+    return {r.lo.data()[0], r.hi.data()[0]};
+}
+
+/// The coefficients of sin or cos: the function of x + k pi/2 over k!.
+std::vector<Bounds> aux_sin_cos(const Bounds &X, int n, bool cosine) {
+    std::vector<Bounds> a;
+    double factorial = 1.0;
+    for (int k = 0; k <= n; ++k) {
+        factorial *= k > 0 ? double(k) : 1.0;
+        const Expr shifted = Expr::var(0) + double(k) * std::numbers::pi / 2;
+        a.push_back(aux_scale(aux_peaks(shifted, X, cosine), 1.0 / factorial));
+    }
+    return a;
+}
+
 /// The coefficients of tan (sign 1) or tanh (sign -1): k t_k = v_(k-1), v = 1 + sign t^2.
 std::vector<Bounds> aux_tan(const Bounds &X, int n, double sign) {
     std::vector<Bounds> t = {aux_range(sign > 0 ? tan(Expr::var(0)) : tanh(Expr::var(0)), X)};
@@ -150,17 +174,11 @@ std::vector<Bounds> aux_atan(const Bounds &X, int n) {
     const Bounds t = aux_range(atan(Expr::var(0)), X);
     std::vector<Bounds> a = {t};
     for (int k = 1; k <= n; ++k) {
-        const Bounds c = aux_range(pow(cos(Expr::var(0)), k), t);
-        const Bounds s = aux_range(sin(double(k) * (Expr::var(0) + std::numbers::pi / 2)), t);
+        const Bounds c = aux_range(pow(Expr::var(0), k), aux_peaks(Expr::var(0), t, true));
+        const Bounds s = aux_peaks(double(k) * (Expr::var(0) + std::numbers::pi / 2), t, false);
         a.push_back(aux_scale(aux_mul(c, s), 1.0 / double(k)));
     }
     return a;
-}
-
-/// The k-th derivative of sin (sign 1) or cos: sin(x + k pi/2), cos(x + k pi/2).
-Expr aux_trig(const Expr &x, int k, bool sine) {
-    const Expr shifted = x + double(k) * std::numbers::pi / 2;
-    return sine ? sin(shifted) : cos(shifted);
 }
 
 /// The k-th derivative of x^p for an integer p: p (p - 1) ... (p - k + 1) x^(p - k), x may be
@@ -218,10 +236,6 @@ std::vector<Bounds> aux_acos(const Bounds &X, int n) {
 /// The k-th derivative of f(x) as an expression, where it has a closed form.
 std::optional<Derivative> aux_derivative(TaylorFunction f) {
     switch (f) {
-    case TaylorFunction::sin:
-        return [](const Expr &x, int k) { return aux_trig(x, k, true); };
-    case TaylorFunction::cos:
-        return [](const Expr &x, int k) { return aux_trig(x, k, false); };
     case TaylorFunction::exp:
         return [](const Expr &x, int) { return exp(x); };
     case TaylorFunction::sinh:
@@ -237,9 +251,13 @@ std::optional<Derivative> aux_derivative(TaylorFunction f) {
     }
 }
 
-/// The coefficients of the functions without a closed form of their derivatives.
+/// The coefficients of sin, cos and the functions without a closed form of their derivatives.
 std::vector<Bounds> aux_recurrence(TaylorFunction f, const Bounds &X, int n) {
     switch (f) {
+    case TaylorFunction::sin:
+        return aux_sin_cos(X, n, false);
+    case TaylorFunction::cos:
+        return aux_sin_cos(X, n, true);
     case TaylorFunction::tan:
         return aux_tan(X, n, 1.0);
     case TaylorFunction::tanh:
