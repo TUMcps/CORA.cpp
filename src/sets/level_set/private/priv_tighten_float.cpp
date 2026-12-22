@@ -1,4 +1,4 @@
-// priv_tighten_float - one constraint of CORALean's LevelSet.tightenDomainFloat, at nearest
+// priv_tighten_float - one constraint of CORALean LevelSet.tightenDomainFloat, at nearest
 //
 // See also: priv_tighten_float.h
 
@@ -7,7 +7,7 @@
 // Last update:   ---
 // Reviewed:      ---
 
-// CORA.cpp only: a helper of the C++ class, shared by its files
+// CORA authors: Matthias Althoff, Niklas Kochdumper
 // CORA: specification/syntaxTree.m
 // CORA: specification/syntaxTree.m:backpropagation
 // CORA: specification/syntaxTree.m:plus
@@ -34,13 +34,13 @@
 #include <cmath>
 #include <cstddef>
 
+using cora::Iv;
+using cora::priv_max;
+using cora::priv_meet;
+using cora::priv_min;
 using cora::tensor::DynExpr;
 using cora::tensor::DynNode;
 using cora::tensor::DynRanges;
-using cora::tensor::Iv;
-using cora::tensor::priv_max;
-using cora::tensor::priv_meet;
-using cora::tensor::priv_min;
 
 namespace cora::sets {
 
@@ -48,22 +48,23 @@ namespace cora::sets {
 
 namespace {
 
-/// The Newton (here bisection) steps of the roots, CORALean's default.
+/// The Newton (here bisection) steps of the roots, CORALean default.
 constexpr int kSteps = 60;
 /// exp and log are inverted below 2^p / 2 with p = 20.
 constexpr double kSmall = 524288.0;
-/// pi as CORALean's piFloat at nearest: 2 acos(0), both ends.
+/// pi at nearest, both ends 2 acos(0) (piFloat).
 double aux_pi() { return std::acos(0.0) + std::acos(0.0); }
 
 
 // The roots ---------------------------------------------------------------------------------------
 
-/// A lower (upper = false) or upper bound of the k-th root of x >= 0 by bisection of [0, max(1, x)].
+/// A lower (upper = false) or upper bound of the k-th root of x >= 0 by bisection of [0, max(1,
+/// x)].
 double aux_root_bound(double x, int k, bool upper) {
     double lo = 0, hi = priv_max(1.0, x);
     for (int i = 0; i < kSteps; ++i) {
         const double mid = priv_max(0.0, 0.5 * (lo + hi));
-        const double power = tensor::priv_repeated(mid, k);
+        const double power = priv_repeated(mid, k);
         if (upper ? x <= power : !(power <= x)) {
             hi = mid;
         } else {
@@ -91,7 +92,7 @@ Iv aux_nthroot(double x, int k) {
 /// R shifted by m periods of 2 pi.
 Iv aux_shift(const Iv &R, double m) {
     const double two_pi = aux_pi() + aux_pi();
-    return tensor::priv_plus(R, tensor::priv_times({m, m}, {two_pi, two_pi}));
+    return priv_plus(R, priv_times({m, m}, {two_pi, two_pi}));
 }
 
 /// The number of periods (b - end) / (2 pi), rounded up or down in exact rationals.
@@ -154,7 +155,7 @@ std::optional<Iv> aux_inverse_sqrt(const Iv &t, const Iv &prev) {
     if (t.hi < 0) {
         return std::nullopt;
     }
-    return priv_meet(prev, tensor::priv_int_power({priv_max(t.lo, 0.0), t.hi}, 2));
+    return priv_meet(prev, priv_int_power({priv_max(t.lo, 0.0), t.hi}, 2));
 }
 
 /// log(t) within prev, the bound of prev where the logarithm is not certified.
@@ -163,8 +164,7 @@ std::optional<Iv> aux_inverse_exp(const Iv &t, const Iv &prev) {
     if (t.hi < 0) {
         return std::nullopt;
     }
-    return priv_meet(prev,
-                     {1 <= lo ? std::log(lo) : prev.lo, 0 < t.hi ? std::log(t.hi) : prev.hi});
+    return priv_meet(prev, {1 <= lo ? std::log(lo) : prev.lo, 0 < t.hi ? std::log(t.hi) : prev.hi});
 }
 
 /// The inverse of atan: tan of t where t is inside (-pi/2, pi/2), within prev.
@@ -191,7 +191,7 @@ Iv aux_inverse_periodic(DynNode::Op op, const Iv &t, const Iv &prev) {
         return aux_periodic(r1, {pi - r1.hi, pi - r1.lo}, prev);
     }
     const Iv r1 = {std::acos(cut.hi), std::acos(cut.lo)};
-    return aux_periodic(r1, tensor::priv_neg(r1), prev);
+    return aux_periodic(r1, priv_neg(r1), prev);
 }
 
 
@@ -232,9 +232,9 @@ struct Backward {
             return binary(e, t, cut);
         // the numerator only
         case DynNode::Op::div:
-            return (*this)(e->a, priv_meet(range(e->a), tensor::priv_times(t, range(e->b))), cut);
+            return (*this)(e->a, priv_meet(range(e->a), priv_times(t, range(e->b))), cut);
         case DynNode::Op::neg:
-            return (*this)(e->a, priv_meet(range(e->a), tensor::priv_neg(t)), cut);
+            return (*this)(e->a, priv_meet(range(e->a), priv_neg(t)), cut);
         case DynNode::Op::zero:
         case DynNode::Op::one:
         case DynNode::Op::constant:
@@ -249,18 +249,18 @@ struct Backward {
         const Iv a = range(e->a), b = range(e->b);
         Iv left = a, right = b;
         if (e->op == DynNode::Op::add) {
-            left = priv_meet(a, tensor::priv_minus(t, b));
-            right = priv_meet(b, tensor::priv_minus(t, a));
+            left = priv_meet(a, priv_minus(t, b));
+            right = priv_meet(b, priv_minus(t, a));
         } else if (e->op == DynNode::Op::sub) {
-            left = priv_meet(a, tensor::priv_plus(t, b));
-            right = priv_meet(b, tensor::priv_minus(a, t));
+            left = priv_meet(a, priv_plus(t, b));
+            right = priv_meet(b, priv_minus(a, t));
         } else {
             // a quotient only where the other factor is certified to exclude 0
             if (0 < b.lo || b.hi < 0) {
-                left = priv_meet(a, tensor::priv_rdivide(t, b));
+                left = priv_meet(a, priv_rdivide(t, b));
             }
             if (0 < a.lo || a.hi < 0) {
-                right = priv_meet(b, tensor::priv_rdivide(t, a));
+                right = priv_meet(b, priv_rdivide(t, a));
             }
         }
         const Cut first = (*this)(e->a, left, cut);
@@ -283,6 +283,7 @@ struct Backward {
             return range(e).hi <= kSmall
                        ? (*this)(e->a, priv_meet(a, {std::exp(t.lo), std::exp(t.hi)}), cut)
                        : Cut(cut);
+        // the periodic functions, tan within one period only
         case DynNode::Op::sin:
         case DynNode::Op::cos:
             return (*this)(e->a, aux_inverse_periodic(e->op, t, a), cut);
@@ -304,13 +305,14 @@ struct Backward {
 // ===========================================  MAIN  =========================================== //
 
 std::optional<std::vector<Iv>> priv_tighten_float(const DynExpr &f, const std::vector<Iv> &box) {
-    // 1. a tree that is not certified defined on the box cuts nothing
+    // 1. the ranges of the check, shared with the pass
     DynRanges checked;
+    // 2. a tree that is not certified defined on the box cuts nothing
     if (!tensor::priv_dyn_regular(f, box, checked)) {
         return box;
     }
-    // 2. 0 pushed back from the root
-    return Backward{box, std::move(checked)}(f, tensor::priv_point(0), box);
+    // 3. 0 pushed back from the root
+    return Backward{box, std::move(checked)}(f, priv_point(0), box);
 }
 
 } // namespace cora::sets

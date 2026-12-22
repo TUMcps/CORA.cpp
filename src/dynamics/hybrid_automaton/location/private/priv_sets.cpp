@@ -117,6 +117,7 @@ Set priv_bundle(std::vector<Zonotope> parts) {
     return ZonoBundle(std::move(parts));
 }
 
+
 // The regions ----------------------------------------------------------------------------------
 
 /// The same for an invariant or a guard that is a polytope or a level set: the level set evaluates

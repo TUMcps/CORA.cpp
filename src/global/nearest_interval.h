@@ -1,15 +1,17 @@
-// nearest_interval - CORALean's interval operations of one coordinate, rounded to nearest
+// nearest_interval - CORALean interval operations of one coordinate, rounded to nearest
 //
-// The interval [lo, hi] of doubles with the operations that the ports of CORALean's proven steps
+// The interval [lo, hi] of doubles with the operations that the ports of CORALean proven steps
 // run at nearest: a minimum and a maximum that keep a NaN, the sum, difference, product, quotient
-// by the reciprocal, negation, intersection and integer power, each in CORALean's order of
+// by the reciprocal, negation, intersection and integer power, each in CORALean order of
 // operations (Range and ScalarInterval round or order otherwise).
 //
 // Syntax:
 //           Iv c = priv_times(a, priv_rdivide(b, d));
 //
 // Inputs:
-//           a, b, d - intervals
+//           a - the dividend
+//           b - the minuend
+//           d - the subtrahend
 //
 // Outputs:
 //           c - an interval
@@ -21,7 +23,7 @@
 // Last update:   ---
 // Reviewed:      ---
 
-// CORA.cpp only: CORALean's Interval of dimension 1 at nearest
+// CORA.cpp only: CORALean Interval of dimension 1 at nearest
 // CORALean: ContSet/Interval/Float/Operations/Basic.lean
 // CORA.cpp: coracpp/expr/enclose
 
@@ -29,9 +31,9 @@
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
-namespace cora::tensor {
+namespace cora {
 
-/// The interval [lo, hi] of one coordinate, as CORALean's Interval of dimension 1.
+/// The interval [lo, hi] of one coordinate, as a CORALean Interval of dimension 1.
 struct Iv {
     double lo = 0, hi = 0;
 };
@@ -39,9 +41,9 @@ struct Iv {
 /// The point interval [v, v].
 inline Iv priv_point(double v) { return {v, v}; }
 
-/// CORALean's maximum: the sum, so a NaN, where the two do not compare.
+/// CORALean maximum: the sum, so a NaN, where the two do not compare.
 double priv_max(double a, double b);
-/// CORALean's minimum: the sum, so a NaN, where the two do not compare.
+/// CORALean minimum: the sum, so a NaN, where the two do not compare.
 double priv_min(double a, double b);
 
 /// The sum [a.lo + b.lo, a.hi + b.hi].
@@ -61,6 +63,6 @@ Iv priv_int_power(const Iv &a, int k);
 /// x^k by repeated multiplication from one.
 double priv_repeated(double x, int k);
 
-} // namespace cora::tensor
+} // namespace cora
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

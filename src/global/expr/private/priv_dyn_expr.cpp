@@ -1,4 +1,4 @@
-// priv_dyn_expr - CORALean's trees (DynExpr) at nearest: derivatives, ranges, domain check
+// priv_dyn_expr - CORALean trees (DynExpr) at nearest: derivatives, ranges, domain check
 //
 // See also: priv_dyn_expr.h
 
@@ -7,7 +7,7 @@
 // Last update:   ---
 // Reviewed:      ---
 
-// CORA.cpp only: CORALean's trees of the dynamics and of the level sets
+// CORA.cpp only: CORALean trees of the dynamics and of the level sets
 // CORA.cpp: coracpp/expr/enclose
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
@@ -28,6 +28,7 @@ namespace {
 // Numbers -----------------------------------------------------------------------------------------
 
 constexpr double kNaN = std::numeric_limits<double>::quiet_NaN();
+
 
 // The elementary functions ------------------------------------------------------------------------
 
@@ -57,7 +58,8 @@ Iv aux_sin(const Iv &a) {
     return {priv_max(-1.0, std::sin(m) - r), priv_min(1.0, std::sin(m) + r)};
 }
 
-/// tan of the bounds where certified free of poles (narrower than 3.125, cos of one sign), else NaN.
+/// tan of the bounds where certified free of poles (narrower than 3.125, cos of one sign), else
+/// NaN.
 Iv aux_tan(const Iv &a) {
     const double cl = std::cos(a.lo), ch = std::cos(a.hi);
     if (a.hi - a.lo < 3.125 && ((0 < cl && 0 < ch) || (cl < 0 && ch < 0))) {
@@ -78,8 +80,7 @@ Iv aux_sqrt(const Iv &a) {
 /// A new node.
 DynExpr aux_node(DynNode::Op op, DynExpr a = nullptr, DynExpr b = nullptr, double value = 0,
                  int index = 0) {
-    return std::make_shared<const DynNode>(
-        DynNode{op, value, index, std::move(a), std::move(b)});
+    return std::make_shared<const DynNode>(DynNode{op, value, index, std::move(a), std::move(b)});
 }
 
 /// The operation of an ExprOp, none where the trees lack it.
@@ -125,6 +126,7 @@ struct Converter {
         if (const auto it = done.find(e.id()); it != done.end()) {
             return it->second;
         }
+        // a constant or a state is a leaf, an operation a node over its converted operands
         const ExprView v = e.view();
         DynExpr out;
         if (v.op == ExprOp::constant) {
@@ -136,8 +138,8 @@ struct Converter {
             if (!op) {
                 return std::nullopt;
             }
-            const bool binary = v.op == ExprOp::add || v.op == ExprOp::sub ||
-                                v.op == ExprOp::mul || v.op == ExprOp::div;
+            const bool binary = v.op == ExprOp::add || v.op == ExprOp::sub || v.op == ExprOp::mul ||
+                                v.op == ExprOp::div;
             const std::optional<DynExpr> a = (*this)(v.a);
             const std::optional<DynExpr> b = binary ? (*this)(v.b) : DynExpr();
             if (!a || !b) {
@@ -164,9 +166,7 @@ DynExpr aux_add(const DynExpr &a, const DynExpr &b) {
 }
 
 /// -a, the negation of zero a zero.
-DynExpr aux_negate(const DynExpr &a) {
-    return aux_is_zero(a) ? a : aux_node(DynNode::Op::neg, a);
-}
+DynExpr aux_negate(const DynExpr &a) { return aux_is_zero(a) ? a : aux_node(DynNode::Op::neg, a); }
 
 /// a - b, a zero operand dropped.
 DynExpr aux_subtract(const DynExpr &a, const DynExpr &b) {
@@ -230,6 +230,7 @@ struct Differ {
         // (a' - (a / b) b') / b
         case Op::div:
             return aux_divide(aux_subtract((*this)(a), aux_multiply(e, (*this)(b))), b);
+        // the chain rule of the functions of one operand
         case Op::neg:
             return aux_negate((*this)(a));
         case Op::sin:
@@ -239,10 +240,12 @@ struct Differ {
         case Op::exp:
             return aux_multiply(aux_node(Op::exp, a), (*this)(a));
         case Op::sqrt:
-            return aux_divide((*this)(a), aux_node(Op::mul, aux_node(Op::constant, nullptr, nullptr, 2),
-                                                   aux_node(Op::sqrt, a)));
+            return aux_divide((*this)(a),
+                              aux_node(Op::mul, aux_node(Op::constant, nullptr, nullptr, 2),
+                                       aux_node(Op::sqrt, a)));
         case Op::log:
             return aux_divide((*this)(a), a);
+        // tan and pow build the inner power first
         case Op::tan: {
             const DynExpr square = aux_node(Op::pow, aux_node(Op::tan, a), nullptr, 0, 2);
             return aux_multiply(aux_node(Op::add, aux_node(Op::one), square), (*this)(a));
@@ -276,6 +279,7 @@ Iv aux_range(const DynNode &n, const std::vector<Iv> &box, DynRanges &ranges) {
     using Op = DynNode::Op;
     const auto of = [&](const DynExpr &e) { return priv_dyn_range(e, box, ranges); };
     switch (n.op) {
+    // leaves and the arithmetic operations
     case Op::zero:
         return priv_point(0);
     case Op::one:
@@ -301,6 +305,7 @@ Iv aux_range(const DynNode &n, const std::vector<Iv> &box, DynRanges &ranges) {
         return aux_cos(of(n.a));
     case Op::tan:
         return aux_tan(of(n.a));
+    // the monotone functions: the values at the two ends
     case Op::atan: {
         const Iv a = of(n.a);
         return {std::atan(a.lo), std::atan(a.hi)};
@@ -338,12 +343,14 @@ bool aux_regular(const DynExpr &e, const std::vector<Iv> &box, DynRanges &ranges
     }
     bool ok = e->op != Op::x || std::size_t(e->index) < box.size();
     ok = ok && aux_regular(e->a, box, ranges, seen) && aux_regular(e->b, box, ranges, seen);
+    // the operation itself: its operand in the domain over the box
     if (ok) {
         const auto of = [&](const DynExpr &c) { return priv_dyn_range(c, box, ranges); };
         switch (e->op) {
         case Op::div:
             ok = aux_excludes_zero(of(e->b));
             break;
+        // sqrt and log need a positive operand, tan no pole
         case Op::sqrt:
         case Op::log:
             ok = 0 < of(e->a).lo;
@@ -374,15 +381,18 @@ std::optional<DynExpr> priv_dyn_expr(const Expr &f) { return Converter{}(f); }
 DynExpr priv_dyn_diff(const DynExpr &e, int i) { return Differ{i, {}}(e); }
 
 Iv priv_dyn_range(const DynExpr &e, const std::vector<Iv> &box, DynRanges &ranges) {
+    // 1. a node seen before keeps its range
     if (const auto it = ranges.find(e.get()); it != ranges.end()) {
         return it->second;
     }
+    // 2. else its range from those of its operands, remembered
     const Iv r = aux_range(*e, box, ranges);
     ranges.emplace(e.get(), r);
     return r;
 }
 
 bool priv_dyn_regular(const DynExpr &e, const std::vector<Iv> &box, DynRanges &ranges) {
+    // 1. each node of the tree once
     std::unordered_map<const DynNode *, bool> seen;
     return aux_regular(e, box, ranges, seen);
 }

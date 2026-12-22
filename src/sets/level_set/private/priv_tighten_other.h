@@ -1,4 +1,4 @@
-// priv_tighten_other - the contractor of the constraints that CORALean's trees do not cover
+// priv_tighten_other - the contractor of the constraints that CORALean trees do not cover
 //
 // See also: priv_tighten_other.cpp
 
@@ -24,8 +24,8 @@ namespace cora::sets {
 
 /// The box cut to the points where f can be 0, none where there is no such point; in doubles,
 /// with no theorem.
-std::optional<std::vector<tensor::Iv>> priv_tighten_other(const tensor::Expr &f,
-                                                          const std::vector<tensor::Iv> &box);
+std::optional<std::vector<Iv>> priv_tighten_other(const tensor::Expr &f,
+                                                  const std::vector<Iv> &box);
 
 } // namespace cora::sets
 

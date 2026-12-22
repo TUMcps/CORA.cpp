@@ -1,6 +1,10 @@
-// priv_rescale_iter - CORALean's ranges of the factors of a constrained zonotope ("iter")
+// priv_rescale_iter - CORALean ranges of the factors of a constrained zonotope ("iter")
 //
 // See also: priv_rescale_iter.h
+//
+// References:
+//    [1] J. K. Scott, D. M. Raimondo, G. R. Marseglia, R. D. Braatz. "Constrained zonotopes: a new
+//        tool for set-based estimation and fault detection", Automatica 69, 2016, pp. 126-136.
 
 // Authors:       Claude Sonnet 5.6
 // Written:       22-December-2026
@@ -22,10 +26,10 @@
 #include <cstddef>
 #include <utility>
 
-using cora::tensor::Iv;
-using cora::tensor::priv_max;
-using cora::tensor::priv_min;
-using cora::tensor::priv_point;
+using cora::Iv;
+using cora::priv_max;
+using cora::priv_min;
+using cora::priv_point;
 
 namespace cora::sets {
 
@@ -129,11 +133,10 @@ Row aux_combination(const std::vector<double> &A, const std::vector<double> &b, 
     Row row{std::vector<Iv>(m, priv_point(0)), priv_point(0)};
     for (std::size_t r = 0; r < b.size(); ++r) {
         for (std::size_t k = 0; k < m; ++k) {
-            row.alpha[k] = tensor::priv_plus(
-                row.alpha[k], tensor::priv_times(priv_point(y[r]), priv_point(A[r * m + k])));
+            row.alpha[k] =
+                priv_plus(row.alpha[k], priv_times(priv_point(y[r]), priv_point(A[r * m + k])));
         }
-        row.beta = tensor::priv_plus(row.beta,
-                                     tensor::priv_times(priv_point(y[r]), priv_point(b[r])));
+        row.beta = priv_plus(row.beta, priv_times(priv_point(y[r]), priv_point(b[r])));
     }
     return row;
 }
@@ -146,11 +149,10 @@ bool aux_narrow(const Row &row, FactorRanges &x, std::size_t j) {
     Iv sum = priv_point(0);
     for (std::size_t k = 0; k < row.alpha.size(); ++k) {
         if (k != j) {
-            sum = tensor::priv_plus(sum,
-                                    tensor::priv_times(row.alpha[k], Iv{x.lo[k], x.hi[k]}));
+            sum = priv_plus(sum, priv_times(row.alpha[k], Iv{x.lo[k], x.hi[k]}));
         }
     }
-    const Iv q = tensor::priv_rdivide(tensor::priv_minus(row.beta, sum), row.alpha[j]);
+    const Iv q = priv_rdivide(priv_minus(row.beta, sum), row.alpha[j]);
     const double lo = priv_max(x.lo[j], q.lo), hi = priv_min(x.hi[j], q.hi);
     if (hi < lo) {
         return false;
@@ -166,11 +168,11 @@ bool aux_narrow(const Row &row, FactorRanges &x, std::size_t j) {
 // ===========================================  MAIN  =========================================== //
 
 std::optional<FactorRanges> priv_rescale_iter(const std::vector<double> &A,
-                                              const std::vector<double> &b, int64_t m,
-                                              double eps) {
+                                              const std::vector<double> &b, int64_t m, double eps) {
+    // 1. every factor starts in [-1, 1]
     const auto h = std::size_t(m);
     FactorRanges x{std::vector<double>(h, -1.0), std::vector<double>(h, 1.0)};
-    // one pass over the combined rows, the factors in order
+    // 2. one pass over the combined rows, the factors in order
     for (const std::vector<double> &y : aux_multipliers(A, b, h, eps)) {
         const Row row = aux_combination(A, b, h, y);
         for (std::size_t j = 0; j < h; ++j) {
@@ -179,6 +181,7 @@ std::optional<FactorRanges> priv_rescale_iter(const std::vector<double> &A,
             }
         }
     }
+    // 3. the narrowed ranges
     return x;
 }
 

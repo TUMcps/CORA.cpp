@@ -1,19 +1,14 @@
 // intersect - the intersection of a level set f(x) = 0 with a polynomial zonotope
 //
-// CORALean's LevelSet.intersectSoundFloat, step by step at nearest. The box of the polynomial
-// zonotope (its point where it has no extent) is contracted to the level set (tighten_domain).
-// About its midpoint m, f is expanded to second order with the third-order Lagrange remainder of the
-// symbolic derivatives over the box, and solved for the state var with the largest partial
-// derivative: x_var = m_var - (f(m) + E) / f_var. The coefficient of a factor alpha_i in [-1, 1],
-// x_i = m_i + r_i alpha_i, is the lower end of its interval; the widths, the rounding of f, its
-// gradient and Hessian at m and the remainder go into the independent generator of row var. The
-// contracted box is returned where a derivative tree is not certified defined on it, f_var is not
-// certified nonzero, the expansion is coarser than the box (2 rad(remainder + 1/2 d' H d) > 2 r_var)
-// or a coefficient overflows. A box that is a point is dropped only where f is certified nonzero
-// there and beyond the repository tolerance. A function with an operation that CORALean's trees lack
-// (tighten_domain) gets the contracted box, without a theorem; a set whose box is not finite is
-// returned as it is. Raises Error::not_supported unless the level set has one constraint with '==';
-// Error::dimension_mismatch if the dimensions differ.
+// The steps of CORALean LevelSet.intersectSoundFloat at nearest. The box of the set is contracted
+// to the level set (tighten_domain), and f is expanded to second order about its midpoint with the
+// third-order remainder and solved for the state with the largest partial derivative. The lower
+// end of each coefficient goes into the factor of its monomial, the widths, roundings and the
+// remainder into one independent generator. The contracted box is returned where a derivative is
+// not certified defined or nonzero, the expansion is coarser than the box or a coefficient
+// overflows, and for a function with an operation that the trees lack (without a theorem); a set
+// with an infinite box is returned as it is. Raises Error::not_supported unless the level set has
+// one constraint with '=='; Error::dimension_mismatch if the dimensions differ.
 //
 // Syntax:
 //           R = L.intersect(S);
@@ -116,9 +111,8 @@ bool aux_finite(const std::vector<double> &v) {
 
 /// Whether every bound of the box is finite.
 bool aux_finite(const Box &box) {
-    return std::all_of(box.begin(), box.end(), [](const Iv &b) {
-        return std::isfinite(b.lo) && std::isfinite(b.hi);
-    });
+    return std::all_of(box.begin(), box.end(),
+                       [](const Iv &b) { return std::isfinite(b.lo) && std::isfinite(b.hi); });
 }
 
 /// The box as a polynomial zonotope, on the backend of `like`.
@@ -332,15 +326,16 @@ Columns aux_columns(const Expansion &X) {
         for (std::size_t j = i; j < n; ++j) {
             const Iv h = i == j ? priv_point(X.h[i * n + i])
                                 : priv_plus(priv_point(X.h[i * n + j]), priv_point(X.h[j * n + i]));
-            const Iv a = priv_times(priv_point(-0.5),
-                                    priv_times(priv_times(priv_point(X.r[i]), priv_point(X.r[j])),
-                                               h));
+            const Iv a =
+                priv_times(priv_point(-0.5),
+                           priv_times(priv_times(priv_point(X.r[i]), priv_point(X.r[j])), h));
             std::vector<int> e(n, 0);
             ++e[i];
             ++e[j];
             C.push(std::move(e), var, priv_rdivide(a, g));
         }
     }
+    // the columns of the other factors, their widths on the generators of their own state
     for (std::size_t o = 0; o < n; ++o) {
         if (o == var) {
             continue;
@@ -404,6 +399,36 @@ PolyZonotope aux_expand(const DynExpr &f, const Box &B, const Tensor &like) {
 }
 
 
+/// A point box as a set; none where f is certified nonzero there and beyond the tolerance.
+std::optional<PolyZonotope> aux_point_set(const DynExpr &f, const Box &box, const Tensor &like) {
+    if (aux_point_excluded(f, box, resolve_tol(std::nullopt, like.dtype()))) {
+        return std::nullopt;
+    }
+    return aux_box_set(box, like);
+}
+
+/// The intersection for a tree: a point box stays or goes, else the box is contracted and f
+/// expanded.
+std::optional<PolyZonotope> aux_intersect_tree(const DynExpr &f, const Box &box,
+                                               const Tensor &like) {
+    // a box without extent has nothing to expand
+    if (std::all_of(box.begin(), box.end(), [](const Iv &b) { return b.hi <= b.lo; })) {
+        return aux_point_set(f, box, like);
+    }
+    const std::optional<Box> B = aux_contracted(f, box);
+    if (!B) {
+        return std::nullopt;
+    }
+    return aux_expand(f, *B, like);
+}
+
+/// The interval of S contracted to the level set, for an f without a tree; none if empty.
+std::optional<PolyZonotope> aux_box_only(const LevelSet &ls, const PolyZonotope &S) {
+    const std::optional<Interval> cut = ls.tighten_domain(S.interval());
+    return cut ? std::optional<PolyZonotope>(PolyZonotope(*cut)) : std::nullopt;
+}
+
+
 // Checks ------------------------------------------------------------------------------------------
 
 /// Raises if the inputs of LevelSet::intersect are wrong.
@@ -430,36 +455,20 @@ std::optional<PolyZonotope> LevelSet::intersect(const PolyZonotope &S) const {
         aux_check_inputs(*this, ops_, S);
     }
 
-    // 1. the box of the set; an unbounded one stays the set
+    // 1. the box of the set
     const Box box = aux_set_box(S);
+    // 2. an unbounded set stays as it is
     if (!aux_finite(box)) {
         return S;
     }
-    const Tensor like = S.center();
-
-    // 2. without a tree of CORALean: the contracted box
+    // 3. the tree of f, none for an operation that the trees lack
     const std::optional<DynExpr> f = priv_dyn_expr(eq_.front());
+    // 4. without a tree: the contracted box
     if (!f) {
-        const std::optional<Interval> cut = tighten_domain(S.interval());
-        return cut ? std::optional<PolyZonotope>(PolyZonotope(*cut)) : std::nullopt;
+        return aux_box_only(*this, S);
     }
-
-    // 3. a point box is dropped only where f is certified nonzero and beyond the tolerance
-    if (std::all_of(box.begin(), box.end(), [](const Iv &b) { return b.hi <= b.lo; })) {
-        if (aux_point_excluded(*f, box, resolve_tol(std::nullopt, like.dtype()))) {
-            return std::nullopt;
-        }
-        return aux_box_set(box, like);
-    }
-
-    // 4. the box contracted to the level set, nothing where it is empty
-    const std::optional<Box> B = aux_contracted(*f, box);
-    if (!B) {
-        return std::nullopt;
-    }
-
-    // 5. f expanded about the midpoint and solved for one state
-    return aux_expand(*f, *B, like);
+    // 5. with it: the contracted box, or f solved for one state over it
+    return aux_intersect_tree(*f, box, S.center());
 }
 
 } // namespace cora::sets

@@ -1,4 +1,4 @@
-// test_lean_level_set_tighten_domain - LevelSet::tighten_domain against the CORALean oracle
+// test_lean_level_set_tighten_domain - LevelSet::tighten_domain against CORALean oracle
 //
 // The oracle's levelSet.tightenDomain (LevelSet.tightenDomainFloat at nearest), bit for bit, on the
 // trees of CORALean: random boxes for one constraint of every operation (sums, products, quotients,
@@ -26,6 +26,7 @@
 // ORACLE: specification/syntaxTree.m:tan
 // ORACLE: specification/syntaxTree.m:atan
 // ORACLE: specification/syntaxTree.m:uminus
+// ORACLE: coracpp/expr/enclose
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
@@ -100,6 +101,7 @@ void aux_operations(oracle::Random &rnd) {
         {"tan", tan(x * 0.2) - y},
         {"atan", atan(x) - y},
     };
+    // six small and six wide boxes per operation
     for (const auto &[name, f] : all) {
         for (int k = 0; k < 12; ++k) {
             const double cx = rnd.uniform(-2, 2), cy = rnd.uniform(-2, 2);

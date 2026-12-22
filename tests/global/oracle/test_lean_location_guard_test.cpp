@@ -1,5 +1,4 @@
-// test_lean_location_guard_test - the guard test of the hybrid automaton against the CORALean
-// oracle
+// test_lean_location_guard_test - the guard test of a location against the oracle
 //
 // priv_meets of a polytope with a zonotope, a zonotope bundle and a polynomial zonotope is the
 // negation of the oracle's polytope.isIntersecting (CORALean's IsDisjoint at nearest) with the
@@ -11,8 +10,7 @@
 // Last update:   ---
 // Reviewed:      ---
 
-// ORACLE: contSet/@polytope/isIntersecting_.m
-// ORACLE: contSet/@zonoBundle/isIntersecting_.m
+// ORACLE: coracpp/location/guard_test
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 

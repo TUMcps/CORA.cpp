@@ -1,12 +1,12 @@
-// priv_tighten_other - the contractor of the constraints that CORALean's trees do not cover
+// priv_tighten_other - the contractor of the constraints that CORALean trees do not cover
 //
 // The forward-backward pass over one constraint in doubles, for a constraint with an operation
-// without a tree of CORALean (asin, acos, the hyperbolic functions, their inverses, a real power other
-// than the square root) or a box with an infinite bound: an inverse per operation, a root or a
-// logarithm widened by one ulp. No theorem of CORALean covers it.
+// without a tree of CORALean (asin, acos, the hyperbolic functions, their inverses, a real power
+// other than the square root) or a box with an infinite bound: an inverse per operation, a root or
+// a logarithm widened by one ulp. No theorem of CORALean covers it.
 //
 // Syntax:
-//           std::optional<std::vector<tensor::Iv>> cut = priv_tighten_other(f, box);
+//           std::optional<std::vector<cora::Iv>> cut = priv_tighten_other(f, box);
 //
 // Inputs:
 //           f - the constraint f(x) = 0
@@ -22,7 +22,6 @@
 // Last update:   22-December-2026
 // Reviewed:      ---
 
-// CORA.cpp only: a helper of the C++ class, shared by its files
 // CORA authors: Niklas Kochdumper, Mark Wetzlinger, Zhuoling Li
 // CORA: specification/syntaxTree.m:asin
 // CORA: specification/syntaxTree.m:acos
@@ -122,9 +121,11 @@ Iv aux_periodic(const Iv &R1, const Iv &R2, const Iv &prev) {
 CORA_FROM_NUMBERS std::vector<Range> aux_ranges(const std::vector<Iv> &box) {
     std::vector<Range> out;
     out.reserve(box.size());
+    // 6. copied back
     for (const Iv &b : box) {
         out.emplace_back(Tensor::from_data({b.lo}, {1, 1}), Tensor::from_data({b.hi}, {1, 1}));
     }
+    // 7. the result
     return out;
 }
 
@@ -237,7 +238,7 @@ class Contractor {
 
     /// f(a) = t for a function f with the monotone inverse `inverse` on the values `image`: the
     /// operand lies in the inverse of t cut to the image. Where the cut reaches an open end of
-    /// the image (the poles of tan, the asymptotes of tanh) the operand is unbounded there.
+    /// The image (the poles of tan, the asymptotes of tanh) the operand is unbounded there.
     template <class Inverse>
     bool backward_branch(const ExprView &v, const Iv &t, const Iv &image, Inverse inverse) {
         const Iv cut = cora::detail::meet(t, image);
@@ -330,25 +331,29 @@ class Contractor {
 
 // ===========================================  MAIN  =========================================== //
 
-std::optional<std::vector<tensor::Iv>> priv_tighten_other(const Expr &f,
-                                                          const std::vector<tensor::Iv> &box) {
+std::optional<std::vector<cora::Iv>> priv_tighten_other(const Expr &f,
+                                                        const std::vector<cora::Iv> &box) {
     // 1. the box as the intervals of the pass
     std::vector<Iv> in;
     in.reserve(box.size());
-    for (const tensor::Iv &b : box) {
+    // 2. copied over
+    for (const cora::Iv &b : box) {
         in.push_back({b.lo, b.hi});
     }
-    // 2. 0 pushed back from the root
+    // 3. 0 pushed back from the root
     Contractor c(f, in);
+    // 4. no solution in the box
     if (!c.run()) {
         return std::nullopt;
     }
-    // 3. the cut box
-    std::vector<tensor::Iv> out;
+    // 5. the cut box
+    std::vector<cora::Iv> out;
     out.reserve(box.size());
+    // 6. copied back
     for (const Iv &b : c.box()) {
         out.push_back({b.lo, b.hi});
     }
+    // 7. the result
     return out;
 }
 

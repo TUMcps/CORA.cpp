@@ -32,8 +32,8 @@
 #include "cora/sets/con_zonotope/con_zonotope.h"
 
 #include <cstdint>
-#include <string>
 #include <optional>
+#include <string>
 #include <utility>
 #include <vector>
 

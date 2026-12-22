@@ -1,12 +1,12 @@
-// priv_dyn_expr - CORALean's trees (DynExpr) at nearest: derivatives, ranges, domain check
+// priv_dyn_expr - CORALean trees (DynExpr) at nearest: derivatives, ranges, domain check
 //
 // The part of the expressions that CORALean proves sound, on host doubles and rounded to nearest as
 // the oracle's nearest run: the tree of an Expr that uses + - * /, negation, integer powers, the
 // square root, sin, cos, tan, atan, exp and log (asin, acos, the hyperbolic functions, their
-// inverses and other real powers have no tree); its derivative by CORALean's simplification rules;
-// its interval extension over a box; and the check that every operation is defined on the box. The
-// interval operations are CORALean's, not Range's: sin and cos by the midpoint form, a minimum and a
-// maximum that keep a NaN.
+// inverses and other real powers have no tree); its derivative by CORALean simplification
+// rules; its interval extension over a box; and the check that every operation is defined on the
+// box. The interval operations are the CORALean, not Range's: sin and cos by the midpoint form, a
+// minimum and a maximum that keep a NaN.
 //
 // Syntax:
 //           std::optional<DynExpr> t = priv_dyn_expr(f);
@@ -21,7 +21,7 @@
 //           ranges - the ranges already computed over this box, filled by the calls
 //
 // Outputs:
-//           t - the tree; none where f has an operation that CORALean's trees lack
+//           t - the tree; none where f has an operation that CORALean trees lack
 //           d - the derivative
 //           r - an interval that holds the values of the tree over the box
 //           ok - whether every operation of the tree is certified defined on the box
@@ -33,7 +33,7 @@
 // Last update:   ---
 // Reviewed:      ---
 
-// CORA.cpp only: CORALean's trees of the dynamics and of the level sets
+// CORA.cpp only: CORALean trees of the dynamics and of the level sets
 // CORALean: ContDynamics/NonlinearSys/Operations/DynExprDiff.lean
 // CORALean: ContDynamics/NonlinearSys/Operations/DynExprEncloseFloat.lean
 // CORALean: ContDynamics/NonlinearSys/Operations/DynExprIsRegularCheck.lean
@@ -55,11 +55,28 @@ namespace cora::tensor {
 
 /// One node of a tree; zero and one are the constants the derivative drops.
 struct DynNode {
-    enum class Op { zero, one, constant, x, add, sub, mul, div, neg, sin, cos, tan, atan, exp, log,
-                    sqrt, pow };
+    enum class Op {
+        zero,
+        one,
+        constant,
+        x,
+        add,
+        sub,
+        mul,
+        div,
+        neg,
+        sin,
+        cos,
+        tan,
+        atan,
+        exp,
+        log,
+        sqrt,
+        pow
+    };
     Op op = Op::zero;
-    double value = 0;   ///< the constant
-    int index = 0;      ///< the state of x, the exponent of pow
+    double value = 0;                    ///< the constant
+    int index = 0;                       ///< the state of x, the exponent of pow
     std::shared_ptr<const DynNode> a, b; ///< the operands
 };
 

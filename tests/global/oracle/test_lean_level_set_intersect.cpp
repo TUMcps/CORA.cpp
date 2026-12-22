@@ -1,4 +1,4 @@
-// test_lean_level_set_intersect - LevelSet::intersect against the CORALean oracle
+// test_lean_level_set_intersect - LevelSet::intersect against CORALean oracle
 //
 // The oracle's levelSet.intersectSound (LevelSet.intersectSoundFloat at nearest), bit for bit:
 // empty, the box (a flat or coarse expansion, a derivative not certified defined) or the polynomial
@@ -14,6 +14,7 @@
 // Reviewed:      ---
 
 // ORACLE: contSet/@levelSet/and_.m
+// ORACLE: coracpp/expr/enclose
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
@@ -103,6 +104,7 @@ void aux_guards(oracle::Random &rnd) {
         {"product", x * y - 0.3},
         {"difference", -(x - y) * (x + y) - 0.2},
     };
+    // three small and three wide boxes per guard
     for (const auto &[name, f] : guards) {
         for (int k = 0; k < 6; ++k) {
             const double cx = rnd.uniform(-1.5, 1.5), cy = rnd.uniform(-1.5, 1.5);
@@ -146,8 +148,8 @@ int main() {
         aux_compare("cubic", cubic, {-0.5, -0.25, -1}, {0.5, 0.75, 1});
         aux_compare("cubic, wide", cubic, {-2, -2, -2}, {2, 1, 3});
         // a set with dependent and independent generators
-        const PolyZonotope pz(test::vec({0.5, 0.25}), Tensor::from_data({0.25, 0.1, 0.05, 0.3},
-                                                                        {2, 2}),
+        const PolyZonotope pz(test::vec({0.5, 0.25}),
+                              Tensor::from_data({0.25, 0.1, 0.05, 0.3}, {2, 2}),
                               Tensor::from_data({0.05, 0.02}, {1, 2}), {{1, 0}, {1, 1}}, {1, 2});
         aux_compare("circle, factors", test::circle(0, 0, 0.6), pz);
         // a flat equation, a circle that misses the box, a square root outside its domain

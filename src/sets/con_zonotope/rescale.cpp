@@ -2,7 +2,7 @@
 //
 // The result has the center c + G m, the generators G diag(r) and the constraints A diag(r) x = b -
 // A m for the middle m and the radius r of the ranges of the factors. Method "exact" finds the
-// range of each factor by two linear programs; "iter" is CORALean's
+// range of each factor by two linear programs; "iter" is the CORALean
 // ConZonotope.rescaleIterFloat: one pass of interval arithmetic over combinations of the
 // constraints (private/priv_rescale_iter.cpp). The generators and the constraints keep their order.
 // Ranges that overflow leave the set as it is. A set without constraints is Error::special_error
@@ -92,12 +92,11 @@ Rescaling aux_exact_ranges(const ConZonotope &self, const HostConZonotope &H) {
     return s;
 }
 
-/// The ranges by CORALean's pass of interval arithmetic over combinations of the constraints.
+/// The ranges by CORALean pass of interval arithmetic over combinations of the constraints.
 Rescaling aux_iterated_ranges(const ConZonotope &self) {
     const std::vector<double> A = self.A().data(), b = self.b().data();
     const int64_t m = self.generators().shape()[0];
-    std::optional<FactorRanges> r =
-        priv_rescale_iter(A, b, m, machine_eps(self.c().dtype()));
+    std::optional<FactorRanges> r = priv_rescale_iter(A, b, m, machine_eps(self.c().dtype()));
     if (!r) {
         CORA_FAIL(Error::empty_set, std::string("the constrained zonotope is empty"));
     }
@@ -142,10 +141,9 @@ ConZonotope ConZonotope::rescale(const std::string &method) const {
         aux_check_inputs(method, *this);
     }
 
-    // 1. the ranges of the factors: "exact" by linear programs, "iter" by CORALean's pass
-    const Rescaling s = method == "exact"
-                            ? aux_exact_ranges(*this, aux_nonempty_host(*this))
-                            : aux_iterated_ranges(*this);
+    // 1. the ranges of the factors: "exact" by linear programs, "iter" by CORALean pass
+    const Rescaling s = method == "exact" ? aux_exact_ranges(*this, aux_nonempty_host(*this))
+                                          : aux_iterated_ranges(*this);
     // 2. ranges that overflowed bound nothing: the set stays
     if (!aux_finite(s)) {
         return *this;

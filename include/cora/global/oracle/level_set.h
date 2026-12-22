@@ -5,7 +5,9 @@
 //           auto box = lean::level_set_tighten_domain(constraints, I);
 //
 // Inputs:
-//           f, constraints - expressions of the states, each compared with 0 by '==', with the
+//           f - the constraint f(x) == 0, an expression of the states with the operations of the
+//             trees
+//           constraints - expressions of the states, each compared with 0 by '==', with the
 //             operations of CORALean's trees
 //           S - a polynomial zonotope of dimension n
 //           tol - the tolerance of a point

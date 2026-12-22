@@ -7,7 +7,7 @@
 // Last update:   22-December-2026
 // Reviewed:      ---
 
-// CORA.cpp only: the client of the CORALean oracle's levelSet operations
+// CORA.cpp only: the client of CORALean oracle's levelSet operations
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
@@ -33,7 +33,7 @@ Json aux_tree(const cora::tensor::Expr &f, int64_t n) {
     return Json::parse(f.to_json(int(n), [](double x) { return Tensor::encode(x); }));
 }
 
-/// The box lo, hi of a reply.
+/// The interval lo, hi of a reply.
 cora::sets::Interval aux_box(const Reply &r) {
     return {r.get<Tensor>("lo").gather().squeeze(-1), r.get<Tensor>("hi").gather().squeeze(-1)};
 }
@@ -69,11 +69,10 @@ level_set_tighten_domain(const std::vector<cora::tensor::Expr> &constraints,
     for (const cora::tensor::Expr &f : constraints) {
         trees.push(aux_tree(f, n));
     }
-    const Reply r = ask("levelSet.tightenDomain",
-                        {{"n", n},
-                         {"constraints", Wire(trees, "")},
-                         {"lo", Tensor(I.inf().expand_dims(-1))},
-                         {"hi", Tensor(I.sup().expand_dims(-1))}});
+    const Reply r = ask("levelSet.tightenDomain", {{"n", n},
+                                                   {"constraints", Wire(trees, "")},
+                                                   {"lo", Tensor(I.inf().expand_dims(-1))},
+                                                   {"hi", Tensor(I.sup().expand_dims(-1))}});
     // 2. empty, or the cut box
     if (r.get<bool>("empty")) {
         return std::nullopt;

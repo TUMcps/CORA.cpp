@@ -1,9 +1,9 @@
-// priv_meets_polytope - CORALean's test of a set of a location against a polytope
+// priv_meets_polytope - CORALean test of a set of a location against a polytope
 //
 // A set is apart from a polytope if one row of the polytope has the whole set strictly beyond it:
 // an inequality a'x <= b with b below the lowest value of a'x over the zonotope c + G xi, which is
 // a'c - sum_j |a'g_j|, or an equality with be outside the range of a'x. A bundle is apart if one of
-// its zonotopes is (CORALean's IsDisjoint of a polytope with a zonotope and with a bundle, at
+// its zonotopes is (CORALean IsDisjoint of a polytope with a zonotope and with a bundle, at
 // nearest, without a tolerance); a polynomial zonotope is tested by its enclosing zonotope. The set
 // meets the polytope unless it is apart, so a NaN or an overflow keeps it.
 //
@@ -121,6 +121,7 @@ bool priv_meets(const Polytope &P, const Set &S) {
             return false;
         }
     }
+    // 4. no member is apart: the bundle meets the polytope
     return true;
 }
 

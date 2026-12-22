@@ -1,14 +1,14 @@
 // tighten_domain - an interval cut to the points that can solve f = 0
 //
 // The forward-backward contractor. The value 0 of each constraint is pushed back through every
-// operation, each cut on the box the ones before left. For the operations + - * /, negation, integer
-// powers, sqrt, exp, log, sin, cos, tan and atan and a finite box this is CORALean's
-// LevelSet.tightenDomainFloat, step by step at nearest: the ranges are read over the box, a quotient
-// narrows its numerator only, roots are bisected, tan is inverted on (-pi/2, pi/2) only, exp and log
-// only below 2^19, a negative power and a tree not certified defined on the box cut nothing, and a
-// step that overflows to NaN cuts nothing. A constraint with another function, or an infinite box,
-// is cut by a pass in doubles without a theorem (private/priv_tighten_other.cpp). Raises
-// Error::wrong_value for an unknown type, Error::not_supported for a type other than
+// operation, each cut on the box the ones before left. For the operations + - * /, negation,
+// integer powers, sqrt, exp, log, sin, cos, tan and atan and a finite box this is the CORALean
+// LevelSet.tightenDomainFloat, step by step at nearest: the ranges are read over the box, a
+// quotient narrows its numerator only, roots are bisected, tan is inverted on (-pi/2, pi/2) only,
+// exp and log only below 2^19, a negative power and a tree not certified defined on the box cut
+// nothing, and a step that overflows to NaN cuts nothing. A constraint with another function, or an
+// infinite box, is cut by a pass in doubles without a theorem (private/priv_tighten_other.cpp).
+// Raises Error::wrong_value for an unknown type, Error::not_supported for a type other than
 // "forwardBackward", Error::noops if a constraint is not '==' and Error::dimension_mismatch if the
 // interval is not a single nonempty interval of dimension n.
 //
@@ -87,19 +87,17 @@ std::vector<Iv> aux_host_box(const Interval &I) {
 
 /// Whether every bound of the box is finite.
 bool aux_finite(const std::vector<Iv> &box) {
-    return std::all_of(box.begin(), box.end(), [](const Iv &b) {
-        return std::isfinite(b.lo) && std::isfinite(b.hi);
-    });
+    return std::all_of(box.begin(), box.end(),
+                       [](const Iv &b) { return std::isfinite(b.lo) && std::isfinite(b.hi); });
 }
 
 /// Whether a bound of the box is NaN.
 bool aux_has_nan(const std::vector<Iv> &box) {
-    return std::any_of(box.begin(), box.end(), [](const Iv &b) {
-        return std::isnan(b.lo) || std::isnan(b.hi);
-    });
+    return std::any_of(box.begin(), box.end(),
+                       [](const Iv &b) { return std::isnan(b.lo) || std::isnan(b.hi); });
 }
 
-/// One constraint: CORALean's step where f has a tree and the box is finite, else the pass in
+/// One constraint: CORALean step where f has a tree and the box is finite, else the pass in
 /// doubles. A step that overflows to a NaN cuts nothing.
 std::optional<std::vector<Iv>> aux_step(const Expr &f, const std::vector<Iv> &box) {
     const std::optional<DynExpr> tree = priv_dyn_expr(f);
@@ -119,8 +117,8 @@ std::optional<std::vector<Iv>> aux_contract(const std::vector<Expr> &constraints
                                             std::vector<Iv> box) {
     for (const Expr &f : constraints) {
         std::optional<std::vector<Iv>> cut = aux_step(f, box);
-        if (!cut || std::any_of(cut->begin(), cut->end(),
-                                [](const Iv &b) { return b.lo > b.hi; })) {
+        if (!cut ||
+            std::any_of(cut->begin(), cut->end(), [](const Iv &b) { return b.lo > b.hi; })) {
             return std::nullopt;
         }
         box = std::move(*cut);
