@@ -26,7 +26,6 @@
 #include "sets/zonotope/private/priv.h"
 #include "testing.h"
 
-#include <algorithm>
 #include <chrono>
 #include <cmath>
 #include <cstddef>
