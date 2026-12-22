@@ -10,7 +10,7 @@
 
 // Authors:       Claude Opus 5.5
 // Written:       09-November-2026
-// Last update:   09-November-2026
+// Last update:   22-December-2026
 // Reviewed:      ---
 
 // CORA.cpp only: the declarations of the private functions of location.
@@ -207,6 +207,10 @@ sets::Set priv_bundle(std::vector<sets::Zonotope> parts);
 /// The orthonormal basis (n, n) that Gram-Schmidt makes of the column a and the axes: the first
 /// column is a / |a| (a matrix like a).
 Tensor priv_basis_of(const Tensor &a);
+
+/// Whether the guard is a hyperplane, maybe with inequalities, given by an equality; two opposite
+/// inequalities are a slab cut by its rows, as their distance is known only up to a tolerance.
+bool priv_is_hyperplane(const sets::Polytope &guard);
 
 /// The unit normal and offset of a hyperplane guard (its first equality).
 std::pair<Tensor, double> priv_hyperplane(const sets::Polytope &guard);

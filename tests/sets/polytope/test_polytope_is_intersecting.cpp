@@ -1,6 +1,7 @@
 // test_polytope_is_intersecting - Polytope::is_intersecting: whether the set meets another
 //
-// Property: sets that share a sampled point meet; sets separated by a hyperplane do not
+// Property: sets that share a sampled point meet; sets separated by a hyperplane do not;
+// a halfspace written with several parallel rows decides as its tightest row
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Claude Sonnet 5.6
 // Written:       06-November-2026
@@ -23,7 +24,10 @@
 #include "polytope_testing.h"
 #include "testing.h"
 
+#include <cmath>
+#include <cstddef>
 #include <string>
+#include <vector>
 
 using namespace cora;
 using namespace cora::sets;
@@ -122,6 +126,61 @@ void thin(const std::string &b) {
           b + ": a thin zonotope beside the box");
 }
 
+/// Rows that are parallel, exactly or nearly, are not one halfspace: the offset of one row says
+/// nothing along the normal of another (a wrong "apart" was a proof of safety).
+void parallel_rows(const std::string &b) {
+    // x1 <= 2 and x1 <= 5, written with normals of different lengths, in both orders of the rows
+    for (const Polytope &P : {Polytope(Tensor({{10.0, 0.0}, {1.0, 0.0}}), vec({20.0, 5.0})),
+                              Polytope(Tensor({{1.0, 0.0}, {10.0, 0.0}}), vec({5.0, 20.0}))}) {
+        const Zonotope in(vec({1.25, 0.0}), Tensor({{0.25, 0.0}, {0.0, 0.1}})),
+            out(vec({3.0, 0.0}), Tensor({{0.25, 0.0}, {0.0, 0.1}}));
+        check(P.is_intersecting(in) && P.is_intersecting(in, "approx") &&
+                  P.is_intersecting(in.interval()) && P.is_intersecting(in.polytope()) &&
+                  P.is_intersecting(ConZonotope(in)) && P.is_intersecting(ZonoBundle({in, in})),
+              b + ": parallel rows, a set inside");
+        check(!P.is_intersecting(out) && !P.is_intersecting(out, "approx") &&
+                  !P.is_intersecting(out.interval()) && !P.is_intersecting(out.polytope()) &&
+                  !P.is_intersecting(ConZonotope(out)) &&
+                  !P.is_intersecting(ZonoBundle({out, out})),
+              b + ": parallel rows, a set beyond the nearer one");
+    }
+    // x1 <= 0 and x1 + 2e-7 x2 <= -1, an angle of 2e-7: a set far down the second row
+    const Polytope near(Tensor({{1.0, 0.0}, {1.0, 2e-7}}), vec({0.0, -1.0}));
+    const Zonotope far_down(vec({-0.5, -1e7}), Tensor({{0.1, 0.0}}));
+    check(near.contains(far_down) && near.is_intersecting(far_down) &&
+              near.is_intersecting(far_down, "approx") && near.is_intersecting(far_down.interval()),
+          b + ": nearly parallel rows, a set inside");
+}
+
+/// The halfspace x1 <= 1 given by 2 to 4 rows of random lengths decides as the single row does.
+void parallel_rows_property(const std::string &b) {
+    Rng rng(11);
+    bool same = true;
+    for (int trial = 0; trial < 40; ++trial) {
+        const std::vector<double> u = rng.uniform(5, 0.0, 1.0);
+        const int rows = 2 + trial % 3;
+        const int tight = trial % rows;
+        std::vector<double> A, offsets;
+        for (int i = 0; i < rows; ++i) {
+            // a normal of length 0.1 to 10.1; the row `tight` has the bound 1, the others above
+            const double length = 0.1 + 10.0 * u[std::size_t(i)];
+            A.insert(A.end(), {length, 0.0});
+            offsets.push_back(length * (i == tight ? 1.0 : 1.5 + u[std::size_t(i)]));
+        }
+        const Polytope P(Tensor::from_data(A, {rows, 2}), Tensor::from_data(offsets, {rows}));
+        // the lowest value of x1 from 0 to 2, not within 1e-3 of the bound
+        const double lowest = 2.0 * u[4];
+        if (std::abs(lowest - 1.0) < 1e-3) {
+            continue;
+        }
+        const Zonotope Z(vec({lowest + 0.2, 0.0}), Tensor({{0.2, 0.0}, {0.0, 1.0}}));
+        same = same && P.is_intersecting(Z) == (lowest <= 1.0) &&
+               P.is_intersecting(Z, "approx") == (lowest <= 1.0) &&
+               P.is_intersecting(Z.polytope()) == (lowest <= 1.0);
+    }
+    check(same, b + ": several parallel rows decide as the tightest one");
+}
+
 /// Sets that share a sample meet; the translate by a large vector does not.
 void properties(const std::string &b) {
     Rng rng(4);
@@ -148,6 +207,8 @@ int main() {
         special(b);
         table(b);
         thin(b);
+        parallel_rows(b);
+        parallel_rows_property(b);
         properties(b);
     });
     // a set of another dimension and an unknown type are refused

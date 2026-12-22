@@ -4,22 +4,31 @@
 // putting it together returns its zonotopes, the meeting test never misses a sampled point of the
 // set that lies in the region (and a "no" means no sampled point does), the region's point test is
 // the host evaluation of its constraints, an empty region holds no sampled point, and the basis and
-// the hyperplane of a guard are orthonormal and hold the points of the hyperplane.
+// the hyperplane of a guard are orthonormal and hold the points of the hyperplane. Regions and
+// guards of several parallel rows are read row by row.
 
 // Authors:       Claude Sonnet 5.5
 // Written:       16-December-2026
-// Last update:   ---
+// Last update:   22-December-2026
 // Reviewed:      ---
 
 // PROPERTY: coracpp/location/guard_sets
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
+#include "cora/dynamics/algorithms.h"
+#include "cora/dynamics/hybrid_automaton/hybrid_automaton.h"
+#include "cora/dynamics/hybrid_automaton/linear_reset/linear_reset.h"
+#include "cora/dynamics/hybrid_automaton/location/location.h"
 #include "cora/dynamics/hybrid_automaton/region.h"
+#include "cora/dynamics/hybrid_automaton/transition/transition.h"
+#include "cora/dynamics/linear_sys/linear_sys.h"
+#include "cora/global/error.h"
 #include "cora/global/expr.h"
 #include "cora/global/rng.h"
 #include "cora/global/tensor/tensor.h"
 #include "cora/sets/level_set/level_set.h"
+#include "cora/sets/poly_zonotope/poly_zonotope.h"
 #include "cora/sets/polytope/polytope.h"
 #include "cora/sets/set.h"
 #include "cora/sets/zono_bundle/zono_bundle.h"
@@ -191,12 +200,51 @@ void bases_and_hyperplanes(Rng &rng) {
     }
 }
 
+/// A region x1 <= 2 written with a second, looser row of another length is met by the sets inside:
+/// an invariant like it ended the reach at the first step.
+void parallel_rows() {
+    const Polytope region(Tensor({{10.0, 0.0}, {1.0, 0.0}}), Tensor({20.0, 5.0}));
+    const Zonotope in(Tensor({1.25, 0.0}), Tensor({{0.25, 0.0}, {0.0, 0.1}}));
+    check(priv_meets(region, Set(in)) && priv_meets(region, Set(ZonoBundle({in, in}))) &&
+              priv_meets(region, Set(PolyZonotope(in))),
+          "a region of parallel rows meets the sets inside");
+    check(!priv_meets(region, Set(in + Tensor({2.0, 0.0}))),
+          "a region of parallel rows misses a set beyond the nearer one");
+}
+
+/// A guard given by two opposite inequalities has no equality to read a normal from (that crashed):
+/// a slab that the constrained zonotopes cut, refused by the method that needs a hyperplane.
+void opposite_rows() {
+    const LinearSys clock(Tensor::zeros({2, 2}), Tensor::zeros({2, 1}));
+    const Tensor c({1.0, 0.0});
+    for (const double width : {0.0, 1e-12, 0.05}) {
+        const Polytope guard(Tensor({{1.0, 0.0}, {-1.0, 0.0}}), Tensor({0.5 + width, -0.5}));
+        const HybridAutomaton HA(
+            "slab", {Location("a", Polytope(Tensor({{1.0, 0.0}}), Tensor({0.5 + width})),
+                              {Transition(guard, LinearReset(Tensor::eye(2)), 1)}, clock, c),
+                     Location("b", Polytope(Tensor({{1.0, 0.0}}), Tensor({1e9})), {}, clock, c)});
+        const HybridReachProblem problem{
+            .initial_set = Zonotope(Tensor({0.0, 0.0}), Tensor({{0.01, 0.0}, {0.0, 0.1}})),
+            .t_final = 1.0};
+        alg::HybridStandard a{.time_step = {0.1}};
+        for (const alg::Enclose e : {alg::Enclose::box, alg::Enclose::pca, alg::Enclose::flow}) {
+            a.guard_intersect = alg::NondetGuard{{e}};
+            check(HA.reach(problem, a).branches.size() >= 2, "a slab guard is crossed");
+        }
+        a.guard_intersect = alg::ZonoGirard{};
+        check(test::raises([&] { HA.reach(problem, a); }, Error::wrong_value),
+              "ZonoGirard refuses a guard without an equality");
+    }
+}
+
 } // namespace
 
 
 // ===========================================  MAIN  =========================================== //
 
 int main() {
+    parallel_rows();
+    opposite_rows();
     Rng rng(29);
     apart_and_together(rng);
     meeting_and_points(rng);

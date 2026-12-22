@@ -49,7 +49,7 @@
 
 // Authors:       Claude Opus 5.5
 // Written:       09-November-2026
-// Last update:   16-November-2026
+// Last update:   22-December-2026
 // Reviewed:      ---
 
 // CORA authors: Matthias Althoff, Niklas Kochdumper
@@ -65,7 +65,6 @@
 #include "cora/dynamics/hybrid_automaton/region.h"
 #include "cora/global/error.h"
 #include "cora/global/tensor/tensor.h"
-#include "cora/global/tensor/tolerance.h"
 #include "cora/sets/level_set/level_set.h"
 #include "cora/sets/polytope/polytope.h"
 #include "cora/sets/set.h"
@@ -192,7 +191,7 @@ std::optional<Set> aux_enclose_crossing(const Location &loc, const GuardGroup &g
     }
     const Polytope &guard = std::get<Polytope>(region);
     // a hyperplane is crossed only where the flow points into it
-    if (check_flow && guard.representsa("conHyperplane", numerics::kGuardHyperplane)) {
+    if (check_flow && priv_is_hyperplane(guard)) {
         P = aux_check_flow(loc, guard, std::move(P), U_state, certified);
         if (P.empty()) {
             return std::nullopt;

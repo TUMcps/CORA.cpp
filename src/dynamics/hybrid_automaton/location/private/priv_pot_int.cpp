@@ -25,7 +25,7 @@
 
 // Authors:       Claude Opus 5.5
 // Written:       09-November-2026
-// Last update:   ---
+// Last update:   22-December-2026
 // Reviewed:      ---
 
 // CORA authors: Matthias Althoff, Niklas Kochdumper, Mark Wetzlinger
@@ -82,7 +82,7 @@ bool aux_time_triggered(const Location &loc, const ReachSet<Set> &R, const Guard
         return false;
     }
     const Polytope &guard = *polytope;
-    if (!guard.representsa("conHyperplane", numerics::kGuardHyperplane)) {
+    if (!priv_is_hyperplane(guard)) {
         return false;
     }
     // the time point at the end of the first set, against the time-interval sets
