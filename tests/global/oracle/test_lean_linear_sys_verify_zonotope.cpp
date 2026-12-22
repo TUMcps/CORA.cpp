@@ -1,8 +1,9 @@
 // test_lean_linear_sys_verify_zonotope - verify's sound zonotope algorithm against CORALean
 //
-// The zonotope algorithm runs CORA's tuning (priv_reach_adaptive) for the grids and CORALean's
-// LinearSys.verifyZonotopePassFloat on each: e^{A dt} as a ball, the carried zonotope and e^{A t}
-// with scaled errors, the input's orders reduced by CORA's budget, a full step's output set
+// The sets of the zonotope algorithm's adaptive reach (priv_reach_adaptive_sound) are those of
+// CORALean's LinearSys.verifyZonotopePassFloat on the grid of its steps (Lean's theorem
+// verifyZonotopePassFloat_eq_reachAdaptiveSoundFloat): e^{A dt} as a ball, the carried zonotope,
+// e^{A t} with scaled errors, the input's orders reduced by CORA's budget, a full step's output set
 // checked by Farkas certificates; a violation is a witness trajectory. Here against the oracle,
 // bit for bit at nearest: the passes on fixed grids (every step's output set and flags; steps
 // propagated only; budgets that keep and that box the input's generators; a step too long for
@@ -13,7 +14,7 @@
 
 // Authors:       Claude Opus 5.5
 // Written:       19-November-2026
-// Last update:   ---
+// Last update:   22-December-2026
 // Reviewed:      ---
 
 // ORACLE: contDynamics/@linearSys/verify.m
@@ -31,6 +32,7 @@
 #include "dynamics/linear_sys/private/priv_krylov.h"
 #include "dynamics/linear_sys/private/priv_verify.h"
 #include "dynamics/linear_sys/private/priv_verify_zonotope_pass.h"
+#include "dynamics/linear_sys/private/priv_verify_zonotope_step.h"
 #include "oracle_testing.h"
 #include "spec_testing.h"
 #include "testing.h"
@@ -190,10 +192,10 @@ Specification aux_spec(const VerifySpecSet &S) {
 /// witnesses it used, and each of its passes step by step.
 void aux_verify(const std::string &name, const Problem &P, double t_final) {
     VerifyZonotopeTrace trace;
-    // CORA's tuning takes expm, which lean has not: the run on eigen, its passes compared below
+    // the first error bound takes expm, which lean has not: the run on eigen, its passes below
     VerifyResult mine;
     {
-        const BackendScope tuning("eigen");
+        const BackendScope eigen("eigen");
         auto copy = [](const Tensor &x) { return Tensor::from_data(x.data(), x.shape()); };
         const LinearSys sys(copy(P.A), copy(P.B), copy(P.C));
         const Zonotope R0(copy(P.R0.center()), copy(P.R0.generators()));

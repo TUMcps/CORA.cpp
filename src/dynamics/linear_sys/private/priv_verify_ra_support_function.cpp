@@ -1162,7 +1162,7 @@ VerifyResult aux_verify_sound(const LinearSys &sys, const Zonotope &R0, const Zo
             for (int64_t k = 0; k < N; ++k) {
                 const ExactTime t1 = t0 + step;
                 if (pass.flag[q][k]) {
-                    priv_verify_setdiff_exact(unsat[q], t0, t1);
+                    priv_verify_setdiff(unsat[q], t0, t1);
                 }
                 t0 = t1;
             }

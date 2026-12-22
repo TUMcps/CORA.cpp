@@ -174,6 +174,48 @@ struct VerifyWeight {
     double a = 0;
 };
 
+/// What reach_adaptive_sound is asked for.
+struct AdaptiveSoundRequest {
+    /// The horizon.
+    double t_final = 0;
+    /// The bound of the error of every set.
+    double error = 0;
+    /// The finest level N of the grid of 2^N cells.
+    int64_t levels = 0;
+    /// The stretches of cells where no sets are needed.
+    std::vector<std::pair<int64_t, int64_t>> skip;
+    /// The largest number of trials.
+    int64_t max_trials = 0;
+};
+
+/// An output set of reach_adaptive_sound: the zonotope <c, G> plus the box of radius r.
+struct AdaptiveSoundSet {
+    /// The center c of the zonotope.
+    Tensor c;
+    /// The radius r of the box.
+    Tensor r;
+    /// The generators G of the zonotope.
+    std::vector<Tensor> G;
+};
+
+/// A step of reach_adaptive_sound over the cells [start, start + width].
+struct AdaptiveSoundStep {
+    /// The first cell.
+    int64_t start = 0;
+    /// The number of cells.
+    int64_t width = 0;
+    /// The step size.
+    double time_step = 0;
+    /// The budget of the reduction of the input's generators.
+    double budget = 0;
+    /// The error of the set over the step.
+    double error = 0;
+    /// The error of the set at its end.
+    double error_end = 0;
+    /// The sets over the step and at its end; none where the step is skipped.
+    std::optional<std::pair<AdaptiveSoundSet, AdaptiveSoundSet>> sets;
+};
+
 /// A witness of verify_zonotope_run: the specification, the time, the coefficients b (m, 1) of the
 /// initial point and beta (p, 1) of the constant input.
 struct VerifyZonotopeWitness {
@@ -326,6 +368,14 @@ class LinearSys {
                          const std::vector<VerifyZonotopeGridStep> &grid,
                          const std::optional<VerifyWeight> &weight = std::nullopt) const;
 
+    /// CORALean's LinearSys.reachAdaptiveSoundFloat of x' = A x + B u, y = C x from <x0, G0>, u in
+    /// <uc, GU> (none without B), errors also in an accepted weight: the steps in order; none if a
+    /// step of the finest level fails or the trials run out.
+    std::optional<std::vector<AdaptiveSoundStep>>
+    reach_adaptive_sound(const cora::Tensor &x0, const cora::Tensor &G0, const cora::Tensor &uc,
+                         const cora::Tensor &GU, const AdaptiveSoundRequest &request,
+                         const std::optional<VerifyWeight> &weight = std::nullopt) const;
+
     /// CORALean's LinearSys.verifyZonotopeRunFloat on the passes' grids and the witnesses: true
     /// (verified), false (a witness holds) or none (undecided).
     std::optional<bool>
@@ -372,29 +422,6 @@ class LinearSys {
     Tensor A_;
     std::optional<Tensor> B_, C_;
 };
-
-
-// The error bookkeeping of the adaptive algorithm -------------------------------------------------
-
-/// The replay of `linearSys.linErrorBound`, in the op's wire form.
-struct LinErrorBoundReplay {
-    /// Whether the replay ended in CORA's error.
-    bool failed = false;
-    /// Each event's output, null for none.
-    std::vector<Json> outputs;
-    /// The state after the last event.
-    Json state;
-};
-
-/// CORALean's LinearSys.linErrorBoundFloat on the events, from LinearSys.linErrorBoundInitFloat of
-/// emax and t_final; the events and scalars are the op's JSON (lin_error_bound_scalar).
-LinErrorBoundReplay lin_error_bound(double emax, double t_final, const Json &events);
-
-/// A scalar of `linearSys.linErrorBound`: null for NaN, "inf" or "-inf", else exact.
-Json lin_error_bound_scalar(double x);
-
-/// The double of a scalar of `linearSys.linErrorBound`.
-double lin_error_bound_value(const Json &j);
 
 } // namespace cora::lean
 

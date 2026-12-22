@@ -1,13 +1,12 @@
 // test_linear_sys_reach_adaptive_property - the adaptive reach sets enclose the exact outputs
 //
-// The adaptive algorithm [1] returns, per step, output sets over the step and at its start whose
-// distance to the exact ones stays below the error margin. On seeded random stable systems with
-// an initial set, an uncertain input set and a constant offset, with and without an output
-// matrix: the steps tile [0, t_final] with positive lengths; every step error is below the
-// margin (the bookkeeping is consistent); and the exact output y = C x(t), of sampled start
-// points under constant inputs of the set, held by matrix exponential, lies in the set of the
-// step at its start, at its end and in between (the time-interval set). A smaller margin does
-// not make the steps fewer.
+// The adaptive algorithm of [1] on sound steps (priv_reach_adaptive_sound) returns, per step,
+// output sets over the step and at its end whose distance to the exact ones is bounded by its
+// error. On seeded random stable systems with an initial set, an uncertain input set and a constant
+// offset, with and without an output matrix: the steps tile the cells of the horizon with sizes T /
+// 2^i, aligned to their size; every error is within the bound; and the exact output y = C x(t), of
+// sampled start points under constant inputs of the set, held by matrix exponential, lies in the
+// set at the end of the step and in the one over it. A smaller bound does not make the steps fewer.
 //
 // References:
 //    [1] M. Wetzlinger et al. "Fully automated verification of linear systems using inner- and
@@ -15,21 +14,21 @@
 
 // Authors:       Claude Sonnet 5.5
 // Written:       21-December-2026
-// Last update:   ---
+// Last update:   22-December-2026
 // Reviewed:      ---
 
 // PROPERTY: contDynamics/@linearSys/private/priv_reach_adaptive.m
-// PROPERTY: coracpp/global/lin_error_bound
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/dynamics/linear_sys/linear_sys.h"
 #include "cora/global/rng.h"
+#include "cora/global/sparse_matrix.h"
 #include "cora/global/tensor/tensor.h"
 #include "cora/sets/zonotope/zonotope.h"
-#include "dynamics/linear_sys/private/priv_reach_adaptive.h"
-#include "dynamics/linear_sys/private/priv_taylor_lin_sys.h"
-#include "dynamics/linear_sys/private/priv_verify_time.h"
+#include "dynamics/linear_sys/private/priv_krylov.h"
+#include "dynamics/linear_sys/private/priv_reach_adaptive_sound.h"
+#include "dynamics/linear_sys/private/priv_verify_zonotope_step.h"
 #include "testing.h"
 
 #include <cmath>
@@ -58,10 +57,15 @@ Tensor exact_state(const Tensor &A, const Tensor &x0, const Tensor &w, double t)
     return (M * t).expm().matmul(start).slice(-2, 0, n);
 }
 
-/// A random stable system with the sets of the adaptive algorithm.
+constexpr double kFinal = 1.0; ///< the horizon
+constexpr int kLevels = 20;    ///< the finest level of the grid
+
+/// A random stable system with its initial set and input set in the state space.
 struct Case {
     Tensor A;
-    AdaptiveParams params;
+    Zonotope R0;
+    Tensor GU, u_trans;
+    std::optional<Tensor> C;
 };
 
 Case random_case(Rng &rng, int64_t n, bool with_output) {
@@ -73,20 +77,56 @@ Case random_case(Rng &rng, int64_t n, bool with_output) {
     if (with_output) {
         C = Tensor::from_data(rng.uniform(size_t(2 * n), -1.0, 1.0), {2, n});
     }
-    return {sys.A(), {Zonotope(R0.center(), R0.generators() * 0.4), GU, u_trans, C, 1.0}};
+    return {sys.A(), Zonotope(R0.center(), R0.generators() * 0.4), GU, u_trans, C};
 }
 
 /// The output (p) of the column x.
 Tensor output(const Case &c, const Tensor &x) {
-    return c.params.C ? c.params.C->matmul(x).squeeze(-1) : x.squeeze(-1);
+    return c.C ? c.C->matmul(x).squeeze(-1) : x.squeeze(-1);
 }
 
-/// The result of the algorithm for the margin.
-AdaptiveResult reach(const Case &c, double margin) {
-    TaylorLinSys taylor(c.A);
-    AdaptiveSaveData save;
-    return priv_reach_adaptive(taylor, c.params, {VerifyTime({{0, c.params.t_final}})}, margin,
-                               false, save);
+/// The steps of the algorithm for the bound.
+std::vector<AdaptiveSoundStep> reach(const Case &c, double bound) {
+    VerifyZonoSystem S;
+    S.A = c.A;
+    S.n = S.k = c.A.shape()[0];
+    S.x0 = c.R0.center().data();
+    S.m = c.R0.nr_generators();
+    S.G0 = c.R0.generators().matrix_transpose().data();
+    // the input is one of the state space, the output the state without C
+    S.B = Tensor::eye(S.n).data();
+    S.uc = c.u_trans.data();
+    S.p = c.GU.shape()[1];
+    S.GU = c.GU.data();
+    S.q = c.C ? c.C->shape()[0] : S.n;
+    S.C = c.C ? c.C->data() : S.B;
+    VerifyZonotopeStepper stepper(S);
+    // a non-normal A grows the scaled rounding errors: a Lyapunov weight, as verify has
+    const SparseMatrix A = SparseMatrix::from_dense(c.A);
+    const LyapunovWeight w = priv_lyapunov_solve(A, LyapunovMethod::schur);
+    if (!w.P.empty() && priv_lyapunov_certificate(A, w.P, w.L, w.a).ok) {
+        stepper.set_weight(w.P, w.L, w.a);
+    }
+    AdaptiveSoundOptions options;
+    options.t_final = kFinal;
+    options.error = bound;
+    options.levels = kLevels;
+    return priv_reach_adaptive_sound(stepper, options).value_or(std::vector<AdaptiveSoundStep>());
+}
+
+/// An output set as a zonotope: its generators and the box of its radii.
+Zonotope as_zonotope(const VerifyZono &Z) {
+    const auto q = int64_t(Z.c.size());
+    std::vector<double> rows;
+    for (const std::vector<double> &g : Z.G) {
+        rows.insert(rows.end(), g.begin(), g.end());
+    }
+    for (int64_t i = 0; i < q; ++i) {
+        std::vector<double> e(size_t(q), 0.0);
+        e[size_t(i)] = Z.r[size_t(i)];
+        rows.insert(rows.end(), e.begin(), e.end());
+    }
+    return {Tensor::from_data(Z.c, {q}), Tensor::from_data(rows, {int64_t(rows.size()) / q, q})};
 }
 
 } // namespace
@@ -99,47 +139,46 @@ int main() {
     for (int rep = 0; rep < 8; ++rep) {
         const int64_t n = 2 + rep % 3;
         const Case c = random_case(rng, n, rep % 2 == 1);
-        const double margin = 0.3 * (1 + double(rep % 3));
-        const AdaptiveResult R = reach(c, margin);
+        const double bound = 0.3 * (1 + double(rep % 3));
+        const std::vector<AdaptiveSoundStep> R = reach(c, bound);
         const std::string w = "system " + std::to_string(rep) + ": ";
-        // 1. the steps tile the horizon, the errors are below the margin
-        const size_t K = R.time_interval.size();
-        check(K > 0 && R.time.size() == K + 1 && R.time.front() == 0.0 &&
-                  std::abs(R.time.back() - c.params.t_final) < 1e-9,
-              w + "the steps tile the horizon");
-        bool increasing = true, errors = R.internal_checks_ok;
-        for (size_t k = 0; k < K; ++k) {
-            increasing = increasing && R.time[k + 1] > R.time[k];
-            errors = errors && R.time_interval_error[k] <= margin * (1 + 1e-9) &&
-                     R.time_interval_error[k] >= 0;
+        // 1. the steps tile the horizon on aligned cells, the errors are within the bound
+        int64_t at = 0;
+        bool tiled = !R.empty(), errors = true;
+        for (const AdaptiveSoundStep &s : R) {
+            tiled = tiled && s.start == at && s.width > 0 && s.start % s.width == 0 && s.sets &&
+                    s.dt == std::ldexp(kFinal * double(s.width), -kLevels);
+            errors = errors && s.error >= 0 && s.error <= bound && s.error_end <= bound;
+            at += s.width;
         }
-        check(increasing, w + "the step sizes are positive");
-        check(errors, w + "every error is below the margin and the bookkeeping is consistent");
+        check(tiled && at == int64_t(1) << kLevels, w + "the steps tile the horizon");
+        check(errors, w + "every error is within the bound");
         // 2. the exact outputs of sampled start points and constant inputs lie in the sets
         const int N = 6;
-        const Tensor X0 = c.params.R0.rand_point(N, "standard", rng).matrix_transpose();
-        bool at_start = true, inside = true;
+        const Tensor X0 = c.R0.rand_point(N, "standard", rng).matrix_transpose();
+        bool at_end = true, inside = true;
         for (int j = 0; j < N; ++j) {
             const Tensor x0 = X0.slice(-1, j, j + 1);
             const Tensor beta = Tensor::from_data(rng.uniform(2, -1.0, 1.0), {2, 1});
-            const Tensor input = c.params.u_trans + c.params.GU.matmul(beta);
-            for (size_t k = 0; k < K && R.time_interval[k] && R.time_point[k]; ++k) {
-                const double t0 = R.time[k], t1 = R.time[k + 1];
-                at_start = at_start &&
-                           R.time_point[k]
-                               ->contains(output(c, exact_state(c.A, x0, input, t0)), "exact", 1e-7)
-                               .all();
-                for (const double s : {0.0, 0.3, 0.7, 1.0}) {
-                    const Tensor y = output(c, exact_state(c.A, x0, input, t0 + s * (t1 - t0)));
-                    inside = inside && R.time_interval[k]->contains(y, "exact", 1e-7).all();
+            const Tensor input = c.u_trans + c.GU.matmul(beta);
+            for (const AdaptiveSoundStep &s : R) {
+                if (!s.sets) {
+                    continue;
+                }
+                const Zonotope over = as_zonotope(s.sets->first), end = as_zonotope(s.sets->second);
+                const double t0 = std::ldexp(kFinal * double(s.start), -kLevels);
+                for (const double f : {0.0, 0.3, 0.7, 1.0}) {
+                    const Tensor y = output(c, exact_state(c.A, x0, input, t0 + f * s.dt));
+                    inside = inside && over.contains(y, "exact", 1e-7).all();
+                    at_end = at_end && (f < 1.0 || end.contains(y, "exact", 1e-7).all());
                 }
             }
         }
-        check(at_start, w + "the exact outputs at the start of every step are in its point set");
-        check(inside, w + "the exact outputs over every step are in its interval set");
-        // 3. a smaller margin does not make the steps fewer
-        check(reach(c, margin / 4).time_interval.size() >= K,
-              w + "a smaller margin does not make the steps fewer");
+        check(at_end, w + "the exact outputs at the end of every step are in its set there");
+        check(inside, w + "the exact outputs over every step are in its set over the step");
+        // 3. a smaller bound does not make the steps fewer
+        check(reach(c, bound / 4).size() >= R.size(),
+              w + "a smaller bound does not make the steps fewer");
     }
     return test::finish("linear_sys reach_adaptive property");
 }
