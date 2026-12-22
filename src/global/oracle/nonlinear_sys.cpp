@@ -2,9 +2,9 @@
 //
 // See also: lean/linear_sys.h
 
-// Authors:       Claude Sonnet 5.5, Claude Opus 5.5
+// Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Claude Sonnet 5.6
 // Written:       10-November-2026
-// Last update:   19-November-2026
+// Last update:   22-December-2026
 // Reviewed:      ---
 
 // CORA.cpp only: the client of the CORALean oracle; CORA has no counterpart.
@@ -25,13 +25,13 @@
 #include "cora/global/oracle/tensor.h"
 #include "cora/global/oracle/zonotope.h"
 #include "cora/global/tensor/tensor.h"
-#include "cora/sets/interval/interval.h"
 #include "global/exact_time.h"
 
 #include <cstdint>
 #include <optional>
 #include <stdexcept>
 #include <string>
+#include <utility>
 #include <vector>
 
 using namespace cora::dynamics;
@@ -83,15 +83,6 @@ std::vector<Operand> aux_poly_options(const alg::PolynomializationAdaptive &alg,
             {"fuel", alg.fuel}};
 }
 
-// a reply's polynomial zonotope's interval enclosure: both blocks' row sums plus the error interval
-cora::sets::Interval aux_poly_box(const Reply &set) {
-    const cora::Tensor c = set.get<Tensor>("c").gather(), G = set.get<Tensor>("G").gather();
-    const cora::Tensor GI = set.get<Tensor>("GI").gather();
-    const auto [inf, sup] = set.get<lean::Interval>("E").gather();
-    const cora::Tensor radius = G.abs().sum(-1, true) + GI.abs().sum(-1, true);
-    return cora::sets::Interval(((c - radius) + inf).squeeze(-1), ((c + radius) + sup).squeeze(-1));
-}
-
 // the linear step of the oracle's linearStep option; CORA's own is left to the oracle's default
 void aux_linear_step(std::vector<Operand> &request, alg::LinearStep step) {
     if (step == alg::LinearStep::closed_form) {
@@ -109,6 +100,17 @@ void aux_error_bound(std::vector<Operand> &request, const alg::Linearization &al
     }
     request.push_back({"errorBound", "loop"});
     request.push_back({"enlarge", 1.1});
+}
+
+// a pass's reply: the sets named by the caller, then what the tuning reads
+template <class Pass, class... Sets>
+Pass aux_pass(const Reply &r, Sets... sets) {
+    return Pass{std::move(sets)...,
+                r.get<Tensor>("A").gather(),
+                r.get<Tensor>("xs").gather(),
+                r.get<Tensor>("trueError").gather(),
+                r.get<Tensor>("abstrerr").gather(),
+                r.get<std::vector<bool>>("Gzero")};
 }
 
 } // namespace
@@ -320,7 +322,7 @@ std::optional<std::vector<Zonotope>> NonlinearSys::reach(const Zonotope &X0,
     }
 }
 
-PolyAdaptiveRun NonlinearSys::reach_poly_adaptive(const Zonotope &R0,
+PolyAdaptiveRun NonlinearSys::reach_poly_adaptive(const PolyZonotope &R0,
                                                   const std::optional<Zonotope> &U, double t_final,
                                                   int max_steps,
                                                   const alg::PolynomializationAdaptive &alg,
@@ -339,18 +341,12 @@ PolyAdaptiveRun NonlinearSys::reach_poly_adaptive(const Zonotope &R0,
         request.push_back(o);
     }
     const Reply r = ask("nonlinearSys.reachPolyAdaptive", request);
-    PolyAdaptiveRun run{r.get<std::vector<double>>("steps"),
-                        r.get<double>("t"),
-                        aux_poly_box(r.member("timePoint")),
-                        {}};
-    for (const Reply &set : r.list("timeInterval")) {
-        run.time_interval.push_back(aux_poly_box(set));
-    }
-    return run;
+    return {r.get<std::vector<double>>("steps"), r.get<double>("t"),
+            r.get<PolyZonotope>("timePoint"), r.get<std::vector<PolyZonotope>>("timeInterval")};
 }
 
 std::optional<PolyAdaptivePassResult>
-NonlinearSys::lin_reach_poly_adaptive_pass(const std::optional<Zonotope> &U, const Zonotope &R,
+NonlinearSys::lin_reach_poly_adaptive_pass(const std::optional<Zonotope> &U, const PolyZonotope &R,
                                            double time_step, const cora::Tensor &error_adm,
                                            const alg::PolynomializationAdaptive &alg,
                                            bool third_order_empty) const {
@@ -371,13 +367,8 @@ NonlinearSys::lin_reach_poly_adaptive_pass(const std::optional<Zonotope> &U, con
     }
     try {
         const Reply r = ask("nonlinearSys.linReachPolyAdaptivePass", request);
-        return PolyAdaptivePassResult{aux_poly_box(r.member("timeInterval")),
-                                      aux_poly_box(r.member("timePoint")),
-                                      r.get<Tensor>("A").gather(),
-                                      r.get<Tensor>("xs").gather(),
-                                      r.get<Tensor>("trueError").gather(),
-                                      r.get<Tensor>("abstrerr").gather(),
-                                      r.get<std::vector<bool>>("Gzero")};
+        return aux_pass<PolyAdaptivePassResult>(r, r.get<PolyZonotope>("timeInterval"),
+                                                r.get<PolyZonotope>("timePoint"));
     } catch (const std::runtime_error &) {
         return std::nullopt;
     }
@@ -405,14 +396,8 @@ std::optional<AdaptivePassResult> NonlinearSys::lin_reach_adaptive_pass(
     // the loop's failure is an error of the oracle: no pass
     try {
         const Reply r = ask("nonlinearSys.linReachAdaptivePass", request);
-        return AdaptivePassResult{r.get<Zonotope>("timeInterval"),
-                                  r.get<Zonotope>("timePoint"),
-                                  r.get<Zonotope>("Rmax"),
-                                  r.get<Tensor>("A").gather(),
-                                  r.get<Tensor>("xs").gather(),
-                                  r.get<Tensor>("trueError").gather(),
-                                  r.get<Tensor>("abstrerr").gather(),
-                                  r.get<std::vector<bool>>("Gzero")};
+        return aux_pass<AdaptivePassResult>(r, r.get<Zonotope>("timeInterval"),
+                                            r.get<Zonotope>("timePoint"), r.get<Zonotope>("Rmax"));
     } catch (const std::runtime_error &) {
         return std::nullopt;
     }

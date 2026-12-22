@@ -429,7 +429,7 @@ are shown by simulated trajectories (x1 = 1.2891 and 1.288). The CORA time colum
 | ROBE25 (3) | width of s 5.12e-6 (CORA 8.3e-6, JuliaReach 6.5e-10) |
 | LALO20 W001 | width of x4 0.00380 (CORA 0.004, JuliaReach 0.003) |
 | LALO20 W005 | width of x4 0.0395 (CORA 0.042, JuliaReach 0.019) |
-| LALO20 W01 | width of x4 0.0582 (CORA 0.060, JuliaReach 0.031) |
+| LALO20 W01 | width of x4 0.0575 (CORA 0.060, JuliaReach 0.031) |
 | LOVO25 | area 2.24e-3 (CORA 8.9e-3, JuliaReach 9e-5; the flow alone from the whole box 3.04e-5) |
 
 **TRAF22** reads the controls from `examples/data/benchmarks/BEL_Putte-4_2_T-1_controls.csv` (copied from CORA): 33
@@ -514,16 +514,15 @@ x0 = (1.2, 1.05, 1.5, 2.4, 1, 0.1, 0.45) with intervals of the half-width 0.01, 
 horizon. W001 and W005 run the script's alg "lin-adaptive" (`alg::LinearizationAdaptive`, defaults,
 CORALean's repair) and W01 its alg "poly-adaptive" (`alg::PolynomializationAdaptive`, the constants
 of the script, CORALean's repair of `reachPolyAdaptiveFloat`, !912 and !915): 1130 steps (CORA
-1193), the largest x4 is 4.995 (the limit is 5, the verdict 1 as CORA's script says), and the width
-of x4 at t = 20 is 0.0582 (CORA 0.0600). The time of 261 s (machine load 6 to 8) is 1.3 times MATLAB
+1193), the largest x4 is 4.998 (the limit is 5, the verdict 1 as CORA's script says), and the
+width of x4 at t = 20 is 0.0575 (CORA 0.0600). The time of 261 s (machine load 6 to 8) is 1.3 times MATLAB
 CORA's 208 s. The earlier row (224 s, width 0.0571, verdict 1) was an unsound step: it applied the
 summed series matrix to the time-varying input and to the segment (docs/cora-differences.md). The
 sound step keeps the terms apart; with the varying input boxed to n generators before the series
 (CORALean's !918) it was 2.5 % wider than CORA's at t = 3 and gave verdict 0, without the box
-(CORALean's !926) it is within 0.1 %. The abstraction error is CORALean's operation for operation
-(the true error and the radius of the error solutions of a pass are bit for bit its,
-`test_lean_nonlinear_sys_poly_adaptive`); the sets differ by the center shift of `zonotopeEven`,
-which CORALean keeps in an error interval (docs/oracle-requests.md). Profile (gprof, horizon 4):
+(CORALean's !926) it is within 0.1 %. The run is CORALean's proven one, operation for operation:
+the sets of a pass and of whole runs are bit for bit its
+(`test_lean_nonlinear_sys_poly_adaptive`). Profile (gprof, horizon 4):
 `PolyZonotope::compact_gens` 53 % (the exponent columns are dense over all factors), the `std::map`
 of exponent columns 16 %, `priv_reduce_adaptive_poly` 9 %, `priv_poly_quad_map` 8 %,
 `priv_poly_exact_plus` 8 %. The coverage build (several times slower than 3000 s) measured W01 with
@@ -907,7 +906,7 @@ of scope cannot be, and is left out of the denominator (`docs/coverage/benchmark
 | ISSF01_ISU01 | 7/8 | 1 | 26 |
 | LALO20_W001 | 20/22 | 2 | 30 |
 | LALO20_W005 | 20/22 | 2 | 30 |
-| LALO20_W01 | 24/30 | 6 | 30 |
+| LALO20_W01 | 27/30 | 3 | 30 |
 | LOVO25 | 60/103 | 43 | 50 |
 | LOVO25-script | 66/111 | 45 | 51 |
 | NAV-robust | 38/58 | 20 | 46 |

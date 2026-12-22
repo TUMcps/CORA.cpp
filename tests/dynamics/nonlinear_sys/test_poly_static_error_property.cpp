@@ -2,16 +2,16 @@
 //
 // For a system with quadratic dynamics f in the states and the inputs (its third derivatives
 // vanish), the static error Vstat of a step is the half quadratic form of the Hessian at the
-// expansion point (xs, the center of U) over the start set Rdelta and the centered input set. On
-// seeded random polynomial zonotopes and input sets, with a reduction factor of 1e-4 and 1e-1, the
-// terms 1/2 z' H_i z of sampled points z = (r, du) of the start set and the inputs lie in the box
-// of Vstat for every state i; the value is the independent reference (f(p + z) + f(p - z)) / 2 -
-// f(p) of the system itself, exact for a quadratic. The zonotope Zdelta of the step holds the
-// sampled points z too.
+// expansion point (xs, the center of U) over the start set Rdelta alone: the products with the
+// input are part of the dynamic error. On seeded random polynomial zonotopes and input sets, with a
+// reduction factor of 1e-4 and 1e-1, the terms 1/2 r' H_i r of sampled points r of the start set
+// lie in the box of Vstat for every state i; the value is the independent reference
+// (f(p + z) + f(p - z)) / 2 - f(p), z = (r, 0), of the system itself, exact for a quadratic. The
+// zonotope Zdelta of the step holds the points z = (r, 0) too.
 
-// Authors:       Claude Sonnet 5.5
+// Authors:       Claude Sonnet 5.5, Claude Sonnet 5.6
 // Written:       16-December-2026
-// Last update:   ---
+// Last update:   22-December-2026
 // Reviewed:      ---
 
 // PROPERTY: contDynamics/@nonlinearSys/private/priv_precompStatError_adaptive.m
@@ -120,15 +120,13 @@ void static_error_holds_the_quadratic_terms() {
             const std::vector<double> lo = box.inf().data(), hi = box.sup().data();
             bool holds = true, zonotope_holds = true;
             double worst = 0;
-            // sampled points of the start set and of the centered inputs
+            // sampled points of the start set, the input at the center of U
             for (int s = 0; s < 60; ++s) {
                 const std::vector<double> alpha = rng.uniform(3, -1.0, 1.0),
                                           beta = rng.uniform(
                                               size_t(Rdelta.independent_generators().shape()[0]),
                                               -1.0, 1.0);
                 const std::vector<double> r = point_of(Rdelta, alpha, beta);
-                const double gamma = rng.uniform(-1.0, 1.0);
-                const double du = gamma * U.generators().item();
                 // f(p + z) + f(p - z) over two, less f(p): the half quadratic form
                 std::vector<double> plus(static_cast<size_t>(n)), minus(static_cast<size_t>(n));
                 // the points p + z and p - z of the expansion point p = (xs, uc)
@@ -136,12 +134,9 @@ void static_error_holds_the_quadratic_terms() {
                     plus[size_t(i)] = xs[size_t(i)] + r[size_t(i)];
                     minus[size_t(i)] = xs[size_t(i)] - r[size_t(i)];
                 }
-                const double u0 = uc.item();
-                const std::vector<double> fp = sys.dynamics(Tensor::from_data(plus, {n}),
-                                                            Tensor::from_data({u0 + du}, {1}))
-                                                   .data(),
-                                          fm = sys.dynamics(Tensor::from_data(minus, {n}),
-                                                            Tensor::from_data({u0 - du}, {1}))
+                const std::vector<double> fp =
+                                              sys.dynamics(Tensor::from_data(plus, {n}), uc).data(),
+                                          fm = sys.dynamics(Tensor::from_data(minus, {n}), uc)
                                                    .data(),
                                           f0 = sys.dynamics(Tensor::from_data(xs, {n}), uc).data();
                 // the half quadratic form of every state against the box of Vstat
@@ -151,7 +146,7 @@ void static_error_holds_the_quadratic_terms() {
                     holds = holds && q >= lo[size_t(i)] - 1e-9 && q <= hi[size_t(i)] + 1e-9;
                 }
                 std::vector<double> z = r;
-                z.push_back(du);
+                z.push_back(0.0);
                 zonotope_holds =
                     zonotope_holds &&
                     S.Zdelta.contains(Tensor::from_data(z, {n + 1}), "exact", 1e-9).all();

@@ -28,9 +28,9 @@
 //
 // See also: priv_lin_reach_poly_adaptive_pass.cpp, priv_poly_ops.cpp
 
-// Authors:       Claude Sonnet 5.5, Claude Opus 5.5
+// Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Claude Sonnet 5.6
 // Written:       12-November-2026
-// Last update:   19-November-2026
+// Last update:   22-December-2026
 // Reviewed:      ---
 
 // CORA authors: Mark Wetzlinger
@@ -77,9 +77,9 @@ std::optional<int> aux_order(const Mat &A, std::size_t n, double dt, int taylor_
     return std::nullopt;
 }
 
-/// The first number s < 128 of halvings with ||dt A / 2^s|| <= 1/2.
+/// The first number s < 128 of halvings with ||dt A / 2^s|| <= 1/2; none for dt not above 0.
 std::optional<int> aux_halvings(const Mat &A, std::size_t n, double dt) {
-    for (int s = 0; s < 128; ++s) {
+    for (int s = 0; dt > 0 && s < 128; ++s) {
         if (priv_float_dense_norm(priv_float_dense_scale(priv_float_halved(dt, s), A), n) <= 0.5) {
             return s;
         }

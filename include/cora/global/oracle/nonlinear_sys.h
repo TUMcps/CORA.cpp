@@ -15,9 +15,9 @@
 //
 // See also: lean/linear_sys.h, contDynamics/nonlinear_sys/nonlinear_sys.h
 
-// Authors:       Claude Sonnet 5.5
+// Authors:       Claude Sonnet 5.5, Claude Sonnet 5.6
 // Written:       10-November-2026
-// Last update:   ---
+// Last update:   22-December-2026
 // Reviewed:      ---
 
 #pragma once
@@ -160,27 +160,25 @@ struct AbstrErrResult {
     cora::Tensor true_error;
 };
 
-/// The run of reach_poly_adaptive: the step sizes, the time reached, the interval enclosure of the
-/// set at the end and of the set over every step (the interval enclosures of the polynomial
-/// zonotopes, free in every generator).
+/// The run of reach_poly_adaptive: the step sizes, the time reached, the set at the end and the
+/// set over every step.
 struct PolyAdaptiveRun {
     /// The step sizes.
     std::vector<double> steps;
     /// The time reached.
     double t;
-    /// The interval at the end of the last step.
-    cora::sets::Interval time_point;
-    /// The intervals over the steps.
-    std::vector<cora::sets::Interval> time_interval;
+    /// The set at the end of the last step.
+    PolyZonotope time_point;
+    /// The sets over the steps.
+    std::vector<PolyZonotope> time_interval;
 };
 
-/// One pass of poly-adaptive: the interval enclosures of its sets and what the tuning reads of
-/// them.
+/// One pass of poly-adaptive: its sets and what the tuning reads of them.
 struct PolyAdaptivePassResult {
-    /// The interval over the step.
-    cora::sets::Interval time_interval;
-    /// The interval at the end of the step.
-    cora::sets::Interval time_point;
+    /// The set over the step.
+    PolyZonotope time_interval;
+    /// The set at the end of the step.
+    PolyZonotope time_point;
     /// The matrix A of the linearization.
     cora::Tensor A;
     /// The linearization point xs.
@@ -192,6 +190,7 @@ struct PolyAdaptivePassResult {
     /// The dimensions where g is zero.
     std::vector<bool> g_zero;
 };
+
 
 /// The linear step of poly-adaptive from a polynomial zonotope: the window, the differences to its
 /// start and, with a static error, the set at the end.
@@ -254,16 +253,15 @@ class NonlinearSys {
                             int tensor_order, const cora::Tensor &error_adm,
                             const dynamics::alg::LinearizationAdaptive &alg) const;
 
-    /// CORA's poly-adaptive from the zonotope R0 (as a polynomial zonotope with E = I) to t_final,
-    /// at most max_steps steps.
-    PolyAdaptiveRun reach_poly_adaptive(const Zonotope &R0, const std::optional<Zonotope> &U,
+    /// CORA's poly-adaptive from the polynomial zonotope R0 to t_final, at most max_steps steps.
+    PolyAdaptiveRun reach_poly_adaptive(const PolyZonotope &R0, const std::optional<Zonotope> &U,
                                         double t_final, int max_steps,
                                         const dynamics::alg::PolynomializationAdaptive &alg,
                                         bool third_order_empty = false) const;
 
-    /// One pass of poly-adaptive at time_step from the zonotope R (as a polynomial zonotope).
+    /// One pass of poly-adaptive at time_step from the polynomial zonotope R.
     std::optional<PolyAdaptivePassResult>
-    lin_reach_poly_adaptive_pass(const std::optional<Zonotope> &U, const Zonotope &R,
+    lin_reach_poly_adaptive_pass(const std::optional<Zonotope> &U, const PolyZonotope &R,
                                  double time_step, const cora::Tensor &error_adm,
                                  const dynamics::alg::PolynomializationAdaptive &alg,
                                  bool third_order_empty = false) const;

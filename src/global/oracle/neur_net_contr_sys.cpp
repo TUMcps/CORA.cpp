@@ -23,9 +23,9 @@
 //
 // See also: lean/nonlinear_sys.cpp, lean/neural_network.cpp
 
-// Authors:       Claude Sonnet 5.5
+// Authors:       Claude Sonnet 5.5, Claude Sonnet 5.6
 // Written:       13-November-2026
-// Last update:   ---
+// Last update:   22-December-2026
 // Reviewed:      ---
 
 // CORA.cpp only: the oracle client of CORALean's neurNetContrSys.reach and verify
@@ -68,9 +68,10 @@ NeurNetContrSys::NeurNetContrSys(const cora::dynamics::NonlinearSys &plant,
     }
 }
 
-std::optional<std::vector<Zonotope>>
-NeurNetContrSys::reach(const Zonotope &X0, const std::optional<Zonotope> &U, double t_final,
-                       const alg::Linearization &alg, const std::string &poly_method) const {
+std::optional<ClosedLoopReach> NeurNetContrSys::reach(const Zonotope &X0,
+                                                      const std::optional<Zonotope> &U,
+                                                      double t_final, const alg::Linearization &alg,
+                                                      const std::string &poly_method) const {
     // the network in wire form, then the plant, the sets and the options of the run
     std::string dtype;
     const Json layers = layers_json(layers_, dtype);
@@ -85,11 +86,13 @@ NeurNetContrSys::reach(const Zonotope &X0, const std::optional<Zonotope> &U, dou
     if (U) {
         request.push_back({"U", *U});
     }
+    // the period, the horizon and the options of the plant's steps, with every step's sets
     for (const Operand &o : std::vector<Operand>{{"dt", dt_},
                                                  {"tFinal", t_final},
                                                  {"timeStep", alg.time_step},
                                                  {"taylorTerms", alg.taylor_terms},
-                                                 {"zonotopeOrder", alg.zonotope_order}}) {
+                                                 {"zonotopeOrder", alg.zonotope_order},
+                                                 {"sets", true}}) {
         request.push_back(o);
     }
     if (alg.linear_step == alg::LinearStep::closed_form) {
@@ -97,7 +100,10 @@ NeurNetContrSys::reach(const Zonotope &X0, const std::optional<Zonotope> &U, dou
     }
     // a refused run is an error of the oracle: no sets
     try {
-        return ask("neurNetContrSys.reach", request).get<std::vector<Zonotope>>("timePoint");
+        const Reply r = ask("neurNetContrSys.reach", request);
+        return ClosedLoopReach{r.get<std::vector<Zonotope>>("timePoint"),
+                               r.get<std::vector<Zonotope>>("timeInterval"),
+                               r.get<std::vector<Zonotope>>("stepPoint")};
     } catch (const std::runtime_error &) {
         return std::nullopt;
     }

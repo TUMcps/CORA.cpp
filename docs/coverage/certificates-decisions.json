@@ -134,21 +134,8 @@
    ]
   },
   "conZonotope.factorPrograms": {
-   "status": "proven",
-   "reason": "CORA.cpp runs linprog_certify and linprog_certify_affine, bit-exact with `LinProg.certify` and `LinProg.certifyAffine`, which the handler runs for the requests with `certify` that CORA.cpp's ORACLE test sends; the arithmetic of the checks is exact",
-   "limits": "the requests with `certify` (nearest only): emptiness, factor ranges, ranges and support values",
-   "lean": [
-    "LinProg.certifyAffine",
-    "LinProg.certify"
-   ],
-   "theorems": [
-    "LinProg.certifyAffine_sound",
-    "LinProg.certify_sound"
-   ],
-   "flags": [
-    "dtype:certifyField",
-    "dtype:requireNearestSolver"
-   ]
+   "status": "unproven",
+   "reason": "not reviewed: the test calls the checked arm (`LinProg.certify`, `certifyAffine`) and the handler also has an unchecked one"
   },
   "conZonotope.isIntersecting": {
    "status": "proven",
@@ -1691,9 +1678,54 @@
     "Float.ZonoBundle.disjointExact_intersection"
    ]
   },
-  "conZonotope.factorPrograms": {
-   "status": "unproven",
-   "reason": "not reviewed: the test calls the checked arm (`LinProg.certify`, `certifyAffine`) and the handler also has an unchecked one"
+  "neurNetContrSys.reach": {
+   "status": "proven",
+   "reason": "the handler runs `NeurNetContrSys.reachTreesFloat` on the plant's trees and the network's layers; `NeurNetContrSys.reachTreesFloat_outer` covers the sets over and at the end of every step, with no hypothesis on the trees",
+   "limits": "zonotope sets; networks of linear, relu, leaky relu (slope at most 1), sigmoid and tanh layers; dynamics of +, -, *, /, integer powers, sqrt, exp, log, sin, cos, tan and atan (no other real powers, inverse sine and cosine or hyperbolic functions)",
+   "lean": [
+    "NeurNetContrSys.reachTreesFloat",
+    "ControlNet.enclose"
+   ],
+   "theorems": [
+    "NeurNetContrSys.reachTreesFloat_outer",
+    "ControlNet.enclose_tracks"
+   ]
+  },
+  "nonlinearSys.linReachPolyAdaptivePass": {
+   "status": "proven",
+   "reason": "the theorem has no hypothesis on the dynamics' trees: the run checks on every box the proof reads that each operation is defined and smooth there, and refuses otherwise",
+   "limits": "dynamics of +, -, *, /, integer powers, sqrt, exp, log, sin, cos, tan and atan (no other real powers, inverse sine and cosine or hyperbolic functions)",
+   "lean": [
+    "NonlinearSys.FloatHessModel.linReachPolyAdaptivePassFloat"
+   ],
+   "theorems": [
+    "NonlinearSys.dynModelFloat_linReachPolyAdaptivePassFloat_outer",
+    "NonlinearSys.FloatHessModel.Encloses.linReachPolyAdaptivePassFloat_outer"
+   ]
+  },
+  "nonlinearSys.polyWindow": {
+   "status": "proven",
+   "reason": "the handler runs `LinearSys.polyWindowFloat` and `LinearSys.polyPointFloat` on the canonical system of the request's matrix, refusing a time step not above 0; `polyWindowFloat_outer` and `polyPointFloat_outer` hold every solution, with no hypothesis on a model",
+   "lean": [
+    "LinearSys.polyWindowFloat",
+    "LinearSys.polyPointFloat"
+   ],
+   "theorems": [
+    "LinearSys.IsCanonicalTrajectory.polyWindowFloat_outer",
+    "LinearSys.IsCanonicalTrajectory.polyPointFloat_outer"
+   ]
+  },
+  "nonlinearSys.reachPolyAdaptive": {
+   "status": "proven",
+   "reason": "the theorem has no hypothesis on the dynamics' trees: the run checks on every box the proof reads that each operation is defined and smooth there, and refuses otherwise",
+   "limits": "dynamics of +, -, *, /, integer powers, sqrt, exp, log, sin, cos, tan and atan (no other real powers, inverse sine and cosine or hyperbolic functions)",
+   "lean": [
+    "NonlinearSys.FloatHessModel.reachPolyAdaptiveFloat"
+   ],
+   "theorems": [
+    "NonlinearSys.dynModelFloat_reachPolyAdaptiveFloat_outer",
+    "NonlinearSys.FloatHessModel.Encloses.reachPolyAdaptiveFloat_outer"
+   ]
   }
  },
  "trivial": {

@@ -2,18 +2,18 @@
 //
 // The oracle's neurNetContrSys.reach, bit for bit: per control period the network's image appended
 // to the state set (aux_appendU2X), the steps of alg lin with its error loop on the plant extended
-// by the network's output (initReach, then post, the error handed on inside the period), each end
-// set reduced, and the projection to the plant's states. Hand-made loops with the networks of
-// sigmoid, tanh and relu at poly_method singh and regression (CORALean's bracket error), with an
-// external input, with two steps per period and on NAV's plant, two periods each (a prefix of the
-// horizon: the error hand-over between periods is what the second one checks). The instances'
-// networks are not run: the oracle needs minutes for one. The oracle takes the horizon and the
-// period as exact ratios of the doubles. The oracle's joint set drops the zero generators of the
-// state set as CORA.cpp's evaluate_with_input does.
+// by the network's output (initReach, then post, the error handed on inside the period), every set
+// reduced, and the projection to the plant's states, compared at every step. Hand-made loops with
+// the networks of sigmoid, tanh and relu at poly_method singh and regression (CORALean's bracket
+// error), with an external input, with two steps per period and on NAV's plant, two periods each (a
+// prefix of the horizon: the error hand-over between periods is what the second one checks). The
+// instances' networks are not run: the oracle needs minutes for one. The oracle takes the horizon
+// and the period as exact ratios of the doubles. The oracle's joint set drops the zero generators
+// of the state set as CORA.cpp's evaluate_with_input does.
 
-// Authors:       Claude Sonnet 5.5, Claude Opus 5.5
+// Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Claude Sonnet 5.6
 // Written:       13-November-2026
-// Last update:   18-November-2026
+// Last update:   22-December-2026
 // Reviewed:      ---
 
 // ORACLE: contDynamics/@neurNetContrSys/reach.m
@@ -121,36 +121,44 @@ Zonotope pendulum_X0() {
     return Zonotope(Tensor({1.0, 0.5}), Tensor({{0.125, 0.0}, {0.0625, 0.0625}, {0.0, 0.125}}));
 }
 
-/// The state sets at the ends of the control periods, CORA.cpp's and the oracle's.
+/// The state sets of every step and period, CORA.cpp's and the oracle's.
 void aux_compare(const std::string &name, const NonlinearSys &plant, const Net &net,
                  int64_t controls, const Zonotope &X0, const std::optional<Zonotope> &U, double dt,
                  double time_step, double t_final, bool regression = false, int taylor_terms = 4,
-                 int order = 10) {
+                 int order = 10, alg::LinearStep linear = alg::LinearStep::coralean) {
     ClosedLoopOptions options;
     options.plant = {.time_step = time_step,
                      .taylor_terms = taylor_terms,
                      .zonotope_order = order,
                      .tensor_order = 2,
-                     .linear_step = alg::LinearStep::coralean,
+                     .linear_step = linear,
                      .error_bound = alg::ErrorBound::loop};
     options.nn.poly_method = regression ? PolyMethod::regression : PolyMethod::singh;
     options.nn.regression_error = RegressionError::bracket;
     // both implementations on the same problem
     const NeurNetContrSys sys(plant, net.network(), dt);
     const ReachSet<Zonotope> mine = sys.reach(X0, U, t_final, options);
-    const std::optional<std::vector<lean::Zonotope>> theirs =
+    const std::optional<lean::ClosedLoopReach> theirs =
         lean::NeurNetContrSys(plant, net.lean_layers, controls, dt)
             .reach(X0, U, t_final, options.plant, regression ? "regression" : "singh");
     test::check(theirs.has_value() && mine.completed, name + ": the run");
     if (!theirs || !mine.completed) {
         return;
     }
-    // the sets at the ends of the periods are every (dt / time_step)-th of the steps
+    // every step, then the sets at the ends of the periods, every (dt / time_step)-th step
     const std::size_t steps = std::size_t(std::llround(dt / time_step));
-    test::check(theirs->size() * steps + 1 == mine.time_point.size(), name + ": the periods");
-    for (std::size_t p = 0; p < theirs->size(); ++p) {
+    test::check(theirs->time_point.size() * steps + 1 == mine.time_point.size() &&
+                    theirs->time_interval.size() == mine.time_interval.size() &&
+                    theirs->step_point.size() == mine.time_interval.size(),
+                name + ": the periods and steps");
+    for (std::size_t k = 0; k < theirs->time_interval.size(); ++k) {
+        const std::string step = name + " step " + std::to_string(k + 1);
+        oracle::check(step + " over the step", mine.time_interval[k], theirs->time_interval[k]);
+        oracle::check(step + " at its end", mine.time_point[k + 1], theirs->step_point[k]);
+    }
+    for (std::size_t p = 0; p < theirs->time_point.size(); ++p) {
         oracle::check(name + " period " + std::to_string(p + 1), mine.time_point[(p + 1) * steps],
-                      (*theirs)[p]);
+                      theirs->time_point[p]);
     }
 }
 
@@ -189,6 +197,12 @@ int main() {
                     std::nullopt, 0.125, 0.125, 0.25);
         aux_compare("pendulum, relu", pendulum(false), pendulum_net(Activation::relu), 1, X2,
                     std::nullopt, 0.125, 0.125, 0.25);
+        // the linear step of the benchmarks' settings, the default of alg lin
+        aux_compare("decay, closed form", decay, net1, 1, X1, std::nullopt, 0.125, 0.125, 0.25,
+                    false, 4, 10, alg::LinearStep::closed_form);
+        // NAV's networks are ReLU at poly_method regression
+        aux_compare("pendulum, relu, regression", pendulum(false), pendulum_net(Activation::relu),
+                    1, X2, std::nullopt, 0.125, 0.125, 0.25, true);
         aux_compare("pendulum, two steps per period", pendulum(false),
                     pendulum_net(Activation::sigmoid), 1, X2, std::nullopt, 0.25, 0.125, 0.5);
         // the plant of NAV (cos and sin of a state) with a hand-made network of two controls
