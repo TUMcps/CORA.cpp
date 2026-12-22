@@ -155,68 +155,17 @@ include(scripts/cmake/library.cmake)
 set_source_files_properties("${CMAKE_SOURCE_DIR}/src/global/version.cpp" PROPERTIES
                             COMPILE_DEFINITIONS "CORACPP_VERSION=\"${CORACPP_VERSION}\"")
 # the files of src/global/rng are the ones compiled with fast math, so the logarithm and the sine of Box-Muller
-# vectorize; everything that results depend on keeps strict IEEE arithmetic.
-if(MSVC)
+# vectorize; everything that results depend on keeps strict IEEE arithmetic, without fused multiply-adds
+# (scripts/cmake/dependencies.cmake).
+if(MSVC AND MSVC_VERSION LESS 1930)
+  set(fast_math "")  # /fp:strict there, which does not go with /fp:fast
+elseif(MSVC)
   set(fast_math /fp:fast)
 else()
   set(fast_math -ffast-math)
 endif()
 file(GLOB_RECURSE rng_sources CONFIGURE_DEPENDS "${CMAKE_SOURCE_DIR}/src/global/rng/*.cpp")
 set_source_files_properties(${rng_sources} PROPERTIES COMPILE_OPTIONS "${fast_math}")
-# The lean backend (the reference operations of host_tensor.cpp) rounds every product and every sum,
-# as CORALean does: no fused multiply-add.
-if(NOT MSVC)
-  set_source_files_properties("${CMAKE_SOURCE_DIR}/src/global/backend/host_tensor.cpp" PROPERTIES COMPILE_OPTIONS -ffp-contract=off)
-  # The float Krylov iteration of CORALean (Arnoldi, residuals, error bound) and its sound reach
-  # round every product and sum too, in their host loops and in the sparse products they call.
-  file(GLOB_RECURSE sparse_sources CONFIGURE_DEPENDS "${CMAKE_SOURCE_DIR}/src/global/sparse_matrix/*.cpp")
-  set_source_files_properties(${sparse_sources}
-                              "${CMAKE_SOURCE_DIR}/src/dynamics/linear_sys/private/priv_krylov_float.cpp"
-                              "${CMAKE_SOURCE_DIR}/src/dynamics/linear_sys/private/priv_krylov_lyapunov.cpp"
-                              "${CMAKE_SOURCE_DIR}/src/dynamics/linear_sys/private/priv_krylov_sets.cpp"
-                              "${CMAKE_SOURCE_DIR}/src/dynamics/linear_sys/private/priv_krylov_track.cpp"
-                              "${CMAKE_SOURCE_DIR}/src/dynamics/linear_sys/algorithms/krylov.cpp"
-                              "${CMAKE_SOURCE_DIR}/src/dynamics/linear_sys/private/priv_verify_correction.cpp"
-                              "${CMAKE_SOURCE_DIR}/src/dynamics/linear_sys/private/priv_verify_energy.cpp"
-                              "${CMAKE_SOURCE_DIR}/src/dynamics/linear_sys/private/priv_verify_exp_ball.cpp"
-                              "${CMAKE_SOURCE_DIR}/src/dynamics/linear_sys/private/priv_verify_ra_support_function.cpp"
-                              "${CMAKE_SOURCE_DIR}/src/dynamics/nonlinear_sys/private/priv_tune_adaptive.cpp"
-                              "${CMAKE_SOURCE_DIR}/src/sets/zonotope/reduce_adaptive.cpp"
-                              "${CMAKE_SOURCE_DIR}/src/dynamics/hybrid_automaton/location/private/priv_calc_basis.cpp"
-                              "${CMAKE_SOURCE_DIR}/src/dynamics/hybrid_automaton/location/private/priv_defect.cpp"
-                              "${CMAKE_SOURCE_DIR}/src/dynamics/hybrid_automaton/location/private/priv_guard_intersect_zono_girard.cpp"
-                              PROPERTIES COMPILE_OPTIONS -ffp-contract=off)
-  # the elimination of rescale's 'iter' rounds as CORALean's ConZonotope.ksiIterativeCora
-  set_source_files_properties("${CMAKE_SOURCE_DIR}/src/sets/con_zonotope/rescale.cpp"
-                              PROPERTIES COMPILE_OPTIONS -ffp-contract=off)
-  # the sound zonotope reach of linear systems, its Taylor cache and inverse round as CORALean's
-  # verifyZonoStepFloat and reachAdaptiveSoundFloat
-  set_source_files_properties("${CMAKE_SOURCE_DIR}/src/dynamics/linear_sys/private/priv_verify_zonotope_step.cpp"
-                              "${CMAKE_SOURCE_DIR}/src/dynamics/linear_sys/private/priv_verify_zonotope_pass.cpp"
-                              "${CMAKE_SOURCE_DIR}/src/dynamics/linear_sys/private/priv_reach_adaptive_sound.cpp"
-                              "${CMAKE_SOURCE_DIR}/src/dynamics/linear_sys/private/priv_taylor_lin_sys.cpp"
-                              "${CMAKE_SOURCE_DIR}/src/dynamics/linear_sys/private/priv_inverse.cpp"
-                              "${CMAKE_SOURCE_DIR}/src/dynamics/linear_sys/private/priv_verify_time.cpp"
-                              PROPERTIES COMPILE_OPTIONS -ffp-contract=off)
-  # the dense simplex pivots and prices as CORALean's linprogFloat: every product and sum rounded
-  set_source_files_properties("${CMAKE_SOURCE_DIR}/src/global/linprog.cpp" PROPERTIES COMPILE_OPTIONS -ffp-contract=off)
-  # the tests of polygon pieces round every product as CORALean's Polygon float definitions
-  set_source_files_properties("${CMAKE_SOURCE_DIR}/src/sets/polygon/private/priv_host_pieces.cpp" PROPERTIES COMPILE_OPTIONS -ffp-contract=off)
-  # the facet normals of a zonotope (determinants and lengths) are CORALean's roundings too
-  set_source_files_properties("${CMAKE_SOURCE_DIR}/src/sets/zonotope/private/priv_zonotope_facet_normals.cpp" PROPERTIES COMPILE_OPTIONS -ffp-contract=off)
-  # the Chebyshev program of a polytope sums the squares of a row as CORALean's chebyshevCenterFloat
-  set_source_files_properties("${CMAKE_SOURCE_DIR}/src/sets/polytope/private/priv_linear_programs.cpp" PROPERTIES COMPILE_OPTIONS -ffp-contract=off)
-  # the cost and the offset of a constrained zonotope's programs round as CORALean's factor programs
-  set_source_files_properties("${CMAKE_SOURCE_DIR}/src/sets/con_zonotope/private/priv_linear_programs.cpp" PROPERTIES COMPILE_OPTIONS -ffp-contract=off)
-  # the rows of a cut are carried onto the factors as CORALean's cutFloat
-  set_source_files_properties("${CMAKE_SOURCE_DIR}/src/sets/con_zonotope/cut.cpp" PROPERTIES COMPILE_OPTIONS -ffp-contract=off)
-  # the host loops of the constrained polynomial zonotope round as CORALean's ConPolyZono
-  set_source_files_properties("${CMAKE_SOURCE_DIR}/src/sets/poly_zonotope/private/priv_get_subset.cpp"
-                              "${CMAKE_SOURCE_DIR}/src/sets/con_poly_zono/reduce.cpp"
-                              "${CMAKE_SOURCE_DIR}/src/sets/con_poly_zono/split.cpp"
-                              "${CMAKE_SOURCE_DIR}/src/sets/con_poly_zono/split_longest_gen.cpp"
-                              PROPERTIES COMPILE_OPTIONS -ffp-contract=off)
-endif()
 
 # ------------------------------------------- tests ------------------------------------------------
 # tests/ mirrors src/; a test ending in _torch needs libtorch. test_codingConventions.py checks the
