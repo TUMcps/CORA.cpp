@@ -60,11 +60,7 @@ PolyZonotope start() {
 }
 
 alg::Polynomialization options(double dt) {
-    return {.time_step = dt,
-            .taylor_terms = 4,
-            .zonotope_order = 20,
-            .error_order = 5,
-            .intermediate_order = 10};
+    return {.time_step = dt, .taylor_terms = 4, .zonotope_order = 20};
 }
 
 /// How often a trajectory point lies outside the interval enclosure of the set over its step.
@@ -99,8 +95,7 @@ void a_linear_system_stays_close(const std::string &b) {
     const Zonotope X0(Tensor({1.0, 0.0}), Tensor({{0.1, 0.0}, {0.0, 0.1}}));
     const ReachSet<PolyZonotope> R = sys.reach(
         {.initial_set = PolyZonotope(X0), .t_final = 1.0},
-        alg::PolyNonlinearReach{alg::Polynomialization{
-            .time_step = 0.05, .taylor_terms = 8, .error_order = 5, .intermediate_order = 10}});
+        alg::PolyNonlinearReach{alg::Polynomialization{.time_step = 0.05, .taylor_terms = 8}});
     const ReachSet<> lin = LinearSys(Tensor({{-0.1, 1.0}, {-1.0, -0.1}}))
                                .reach({.initial_set = X0, .t_final = 1.0},
                                       alg::Standard{.time_step = 0.05, .taylor_terms = 8});
@@ -186,12 +181,9 @@ void by_name_is_by_type() {
     const NonlinearSys sys = van_der_pol();
     const ReachProblem<PolyZonotope> problem{.initial_set = start(), .t_final = 0.1};
     const ReachSet<PolyZonotope> a = sys.reach(problem, options(0.01));
-    const ReachSet<PolyZonotope> b = sys.reach(problem, "polynomialization",
-                                               {{"time_step", 0.01},
-                                                {"taylor_terms", 4},
-                                                {"zonotope_order", 20},
-                                                {"error_order", 5},
-                                                {"intermediate_order", 10}});
+    const ReachSet<PolyZonotope> b =
+        sys.reach(problem, "polynomialization",
+                  {{"time_step", 0.01}, {"taylor_terms", 4}, {"zonotope_order", 20}});
     check(a.time_point.size() == b.time_point.size() && a.time_point.size() == 11,
           "by name: the same steps");
     for (std::size_t k = 0; k < a.time_point.size() && k < b.time_point.size(); ++k) {
@@ -216,7 +208,7 @@ int main() {
         a_nearly_singular_system_keeps_its_input(b);
     });
     by_name_is_by_type();
-    // the checks: a wrong dimension and tensor order 2 are refused
+    // the checks: a wrong dimension and a missing set are refused
     const NonlinearSys sys = van_der_pol();
     check(test::raises(
               [&] {
@@ -225,14 +217,6 @@ int main() {
               },
               Error::dimension_mismatch),
           "init_reach: the dimension");
-    // tensor order 2 has no static error and is refused
-    check(test::raises(
-              [&] {
-                  sys.init_reach(start(), std::nullopt,
-                                 alg::Polynomialization{.time_step = 0.01, .tensor_order = 2});
-              },
-              Error::not_supported),
-          "init_reach: tensor order 2");
     check(test::raises(
               [&] {
                   sys.reach(ReachProblem<PolyZonotope>{.t_final = 1.0},

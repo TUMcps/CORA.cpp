@@ -14,6 +14,7 @@
 #include "cora/dynamics/nonlin_das_sys/nonlin_das_sys.h"
 #include "cora/global/expr.h"
 
+#include <memory>
 #include <mutex>
 #include <vector>
 
@@ -24,6 +25,8 @@ namespace cora::dynamics {
 struct NonlinDASys::Second {
     std::once_flag once;
     std::vector<tensor::Expr> H;
+    std::once_flag once_stacked;
+    std::shared_ptr<const NonlinearSys> stacked; ///< (f, g) over (x, y) and u
 };
 
 } // namespace cora::dynamics

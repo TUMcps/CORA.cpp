@@ -556,7 +556,6 @@ void aux_reach() {
     alg::Standard standard = *alg.flow.front().get<alg::Standard>();
     standard.linear_step = alg::LinearStep::coralean;
     alg.flow = {standard};
-    alg.check_flow_certified = true;
     alg.time_point_swap = false;
     // the branches, their locations and every set bit for bit
     const HybridReachSet mine =

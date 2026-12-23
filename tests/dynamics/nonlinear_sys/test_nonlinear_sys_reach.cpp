@@ -330,7 +330,14 @@ void post_refuses_a_set_that_is_not_finite(const std::string &b) {
     const alg::Linearization lin = third_order(0.1, alg::LinearStep::cora);
     overflows("lin", X0, lin);
     overflows("lin on a polynomial zonotope", PolyZonotope(X0), lin);
-    overflows("poly", PolyZonotope(X0), alg::Polynomialization{.time_step = 0.1});
+    // the Taylor series of "poly" does not converge at A dt = 80: refused at the first step
+    check(test::raises(
+              [&] {
+                  (void)sys.init_reach(PolyZonotope(X0), std::nullopt,
+                                       alg::Polynomialization{.time_step = 0.1});
+              },
+              Error::reach_set_explosion),
+          b + ": poly at a step without a convergent series");
 }
 
 /// An error that is NaN ends the loop of the error at once: at tensor order 2 it was repeated 10000

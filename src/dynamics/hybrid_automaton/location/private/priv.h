@@ -43,6 +43,10 @@
 #include <vector>
 
 namespace cora::dynamics {
+
+class NonlinearSys;
+
+
 // The reach of a location -------------------------------------------------------------------------
 
 /// A jump out of a location: the set after the reset, the target, and the time of the jump.
@@ -150,10 +154,11 @@ struct GuardIntersection {
     int64_t transition, first, last;
     sets::Set set;
 };
-std::vector<GuardIntersection>
-priv_guard_intersect(const Location &loc, const GuardHits &hits, const ReachSet<sets::Set> &R,
-                     const sets::Zonotope &U_state, const alg::GuardIntersect &method,
-                     bool check_flow = true, bool dense = false, bool certified = true);
+std::vector<GuardIntersection> priv_guard_intersect(const Location &loc, const GuardHits &hits,
+                                                    const ReachSet<sets::Set> &R,
+                                                    const sets::Zonotope &U_state,
+                                                    const alg::GuardIntersect &method,
+                                                    bool check_flow = true, bool dense = false);
 
 /// The orthogonal bases of the enclosure, one per method of `enclose`.
 std::vector<Tensor> priv_calc_basis(const Location &loc, const std::vector<sets::Set> &R,
@@ -166,25 +171,29 @@ std::vector<Tensor> priv_calc_basis(const Location &loc, const std::vector<sets:
 std::vector<double> priv_pca_basis(std::vector<std::vector<double>> generators,
                                    const std::vector<double> &normal, int64_t n);
 
-/// The sets whose flow may point into the hyperplane guard. With `certified`, a linear flow orients
-/// The normal by an invariant row (none: no set is dropped) and drops a set only where the flow is
-/// certified inward.
+/// The sets whose flow may point into the hyperplane guard: of a linear flow the normal is turned
+/// by an invariant row (none: no set is left out) and a set is left out if its flow is certified
+/// strictly inward; of a nonlinear flow a set is left out if priv_flow_inward.
 std::vector<sets::Set> priv_check_flow(const Location &loc, const sets::Polytope &guard,
                                        const std::vector<sets::Set> &R,
-                                       const sets::Zonotope &U_state, bool certified = true);
+                                       const sets::Zonotope &U_state);
 
-/// The same for a level set guard: the sets whose flow along the outward gradient may be positive,
-/// by the flow at the center, else by Taylor models over the PCA box of the set. The orientation
-/// of the guard is decided by the center of the first set.
+/// The same for a level set guard.
 std::vector<sets::Set> priv_check_flow(const Location &loc, const sets::LevelSet &guard,
                                        const std::vector<sets::Set> &R,
                                        const sets::Zonotope &U_state);
 
-/// The same for the hyperplane a'x = d with the outward normal a (the caller's choice); `strict`
-/// drops a linear flow's set only at a flow certified below 0, else at at most 0.
+/// The same for the linear flow and the hyperplane a'x = d with the outward normal a.
 std::vector<sets::Set> priv_check_flow_outward(const Location &loc, const Tensor &a, double d,
                                                const std::vector<sets::Set> &R,
-                                               const sets::Zonotope &U_state, bool strict = false);
+                                               const sets::Zonotope &U_state);
+
+/// Whether the flow certainly points into the invariant wherever the set with the zonotope Z meets
+/// the guard: for a function at most 0 on the invariant and at least 0 on the guard, its growth
+/// along the flow over the box of Z, cut to where it is 0, is certified below 0.
+bool priv_flow_inward(const Region &invariant, const NonlinearSys &sys,
+                      const std::optional<sets::Zonotope> &U, const Region &guard,
+                      const sets::Zonotope &Z);
 
 /// The enclosures of the guard intersection of the sets R per basis, by the zonotope/hyperplane
 /// cut, the uncertain guard and the constrained zonotope methods; none if it is empty.

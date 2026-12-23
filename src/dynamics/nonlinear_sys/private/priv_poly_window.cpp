@@ -30,7 +30,7 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Claude Sonnet 5.6
 // Written:       12-November-2026
-// Last update:   22-December-2026
+// Last update:   23-December-2026
 // Reviewed:      ---
 
 // CORA authors: Mark Wetzlinger
@@ -44,6 +44,7 @@
 #include "cora/sets/zonotope/zonotope.h"
 #include "dynamics/linear_sys/private/priv_closed_form_step.h"
 #include "dynamics/linear_sys/private/priv_float_scalars.h"
+#include "dynamics/nonlinear_sys/private/priv.h"
 #include "dynamics/nonlinear_sys/private/priv_adaptive.h"
 #include "dynamics/nonlinear_sys/private/priv_poly_adaptive.h"
 
@@ -333,9 +334,9 @@ std::pair<PolyZonotope, PolyZonotope> priv_poly_window(const PolySeries &series,
     const PolyZonotope FX = priv_poly_interval_map(series.F(), X0);
     // 4. [e^{A dt}] X0
     const PolyZonotope e_adt_x = priv_poly_interval_map(series.e_adt(), X0);
-    // 5. the hull of X0 and [e^{A dt}] X0, plus [F] X0, reduced
-    const PolyZonotope hom =
-        priv_reduce_adaptive_poly(priv_poly_plus(priv_poly_lin_comb(X0, e_adt_x), FX), zeta_z);
+    // 5. the segments between X0 and [e^{A dt}] X0 at the same factors, plus [F] X0, reduced
+    const PolyZonotope hom = priv_reduce_adaptive_poly(
+        priv_poly_plus(priv_poly_enclose_columns(X0, e_adt_x), FX), zeta_z);
     // 6. the hull of {0} and ([e^{A dt}] - I) X0, plus [F] X0, reduced
     const PolyZonotope dhom = aux_difference_hull(series, X0, FX, zero, n, zeta_z);
     // 7. the window, and the differences to its start

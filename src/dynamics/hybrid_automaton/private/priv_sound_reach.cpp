@@ -146,9 +146,7 @@ std::string aux_refused(const HybridReachProblem &problem, const alg::HybridStan
     if (std::count(enclose.begin(), enclose.end(), alg::Enclose::flow) > 0) {
         return "enclose has the basis flow";
     }
-    return a.time_point_swap && a.check_flow_certified
-               ? ""
-               : "time_point_swap or check_flow_certified is off";
+    return a.time_point_swap ? "" : "time_point_swap is off";
 }
 
 /// Why a location, its transitions or its steps are not covered; empty if they are.
@@ -274,14 +272,6 @@ const Set &aux_checked_set(const ReachSet<Set> &R, const Specification &spec) {
     return R.time_interval[k];
 }
 
-/// Whether every specification holds in the last window at its times.
-bool aux_specs_hold(const std::vector<Specification> &specs, const ReachSet<Set> &R) {
-    const TimeRange &t = R.time_interval_times.back();
-    return std::all_of(specs.begin(), specs.end(), [&](const Specification &spec) {
-        return spec.check(aux_checked_set(R, spec), TimeSpan{t[0], t[1]});
-    });
-}
-
 
 // The run -----------------------------------------------------------------------------------------
 
@@ -324,7 +314,7 @@ std::vector<FloatWindow> aux_windows(SoundFlow &flow, const SoundLocation &loc,
         R.time_point_times.push_back({end, late});
         windows.push_back(std::move(w));
         // on while the specifications hold and the set may be in the invariant
-        out.verified = aux_specs_hold(specs, R);
+        out.verified = priv_sound_specs_hold(specs, R);
         return out.verified && !priv_float_misses(windows.back().set, loc.invariant);
     };
     priv_sound_stay(flow, X0, loc.time_step, t_final - time[0], add);
@@ -358,6 +348,17 @@ LocationResult aux_start(int64_t location, const FloatBundle &X0, const TimeRang
 
 
 // ===========================================  MAIN  =========================================== //
+
+// The specifications ------------------------------------------------------------------------------
+
+bool priv_sound_specs_hold(const std::vector<Specification> &specs, const ReachSet<Set> &R) {
+    // 1. every specification on the last set over time
+    const TimeRange &t = R.time_interval_times.back();
+    return std::all_of(specs.begin(), specs.end(), [&](const Specification &spec) {
+        return spec.check(aux_checked_set(R, spec), TimeSpan{t[0], t[1]});
+    });
+}
+
 
 // What the theorems cover -------------------------------------------------------------------------
 

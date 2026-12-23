@@ -45,20 +45,25 @@
 #include "cora/dynamics/hybrid_automaton/hybrid_automaton.h"
 #include "cora/dynamics/hybrid_automaton/linear_reset/linear_reset.h"
 #include "cora/dynamics/hybrid_automaton/location/location.h"
+#include "cora/dynamics/hybrid_automaton/region.h"
 #include "cora/dynamics/hybrid_automaton/transition/transition.h"
 #include "cora/dynamics/linear_sys/algorithms/standard.h"
 #include "cora/dynamics/linear_sys/linear_sys.h"
 #include "cora/dynamics/nonlinear_sys/algorithms/linearization.h"
+#include "cora/dynamics/nonlinear_sys/algorithms/polynomialization.h"
 #include "cora/dynamics/nonlinear_sys/nonlinear_sys.h"
 #include "cora/global/error.h"
 #include "cora/global/expr.h"
 #include "cora/global/json.h"
+#include "cora/global/oracle/poly_zonotope.h"
 #include "cora/global/oracle/polytope.h"
 #include "cora/global/oracle/request.h"
 #include "cora/global/oracle/tensor.h"
 #include "cora/global/oracle/zono_bundle.h"
 #include "cora/global/oracle/zonotope.h"
 #include "cora/global/tensor/tensor.h"
+#include "cora/sets/level_set/level_set.h"
+#include "cora/sets/poly_zonotope/poly_zonotope.h"
 #include "cora/sets/polytope/polytope.h"
 #include "cora/sets/zonotope/zonotope.h"
 
@@ -220,6 +225,7 @@ Wire aux_expr_location(const cora::dynamics::NonlinearSys &sys, const HybridLoca
     }
     const Wire invariant = Polytope(loc.invariant);
     json.set("f", std::move(f)).set("m", Json(sys.input_dim()));
+    // the input set of the location, then its transitions
     if (loc.flow.U) {
         json.set("U", Wire(Zonotope(*loc.flow.U)).json);
     }
@@ -227,6 +233,85 @@ Wire aux_expr_location(const cora::dynamics::NonlinearSys &sys, const HybridLoca
         .set("timeStep", Wire(loc.time_step).json)
         .set("transitions", aux_transitions(loc));
     return {std::move(json), invariant.dtype};
+}
+
+/// A guard or an invariant: a polytope, or the constraints of a level set.
+Json aux_region(const cora::dynamics::Region &region, int64_t n, std::string &dtype) {
+    if (const auto *P = std::get_if<cora::sets::Polytope>(&region)) {
+        const Wire w = Polytope(*P);
+        dtype = w.dtype;
+        return w.json;
+    }
+    const auto &G = std::get<cora::sets::LevelSet>(region);
+    Json constraints = Json::array();
+    for (std::size_t i = 0; i < G.equations().size(); ++i) {
+        Json c = Json::object();
+        c.set("f", Json::parse(G.equations()[i].to_json(
+                       int(n), [](double x) { return Tensor::encode(x); })))
+            .set("op", Json(G.comp_ops()[i] == cora::sets::CompOp::eq ? "eq" : "le"));
+        constraints.push(std::move(c));
+    }
+    Json out = Json::object();
+    out.set("constraints", std::move(constraints));
+    return out;
+}
+
+
+// A location of the reach over polynomial zonotopes -----------------------------------------------
+
+/// A location of the reach over polynomial zonotopes.
+Json aux_region_location(const cora::dynamics::Location &loc,
+                         const cora::dynamics::HybridReachProblem &problem, std::size_t i,
+                         double time_step, std::string &dtype) {
+    const auto &sys = std::get<cora::dynamics::NonlinearSys>(loc.flow());
+    Json json = Json::object(), f = Json::array(), transitions = Json::array();
+    for (const cora::tensor::Expr &e : sys.expressions()) {
+        f.push(Json::parse(e.to_json(int(sys.dim()), [](double x) { return Tensor::encode(x); })));
+    }
+    json.set("f", std::move(f)).set("m", Json(sys.input_dim()));
+    // the input set of the location, then its transitions
+    if (!problem.input_set.empty()) {
+        json.set("U",
+                 Wire(Zonotope(problem.input_set[problem.input_set.size() == 1 ? 0 : i])).json);
+    }
+    for (const cora::dynamics::Transition &t : loc.transitions()) {
+        const auto *reset = std::get_if<cora::dynamics::LinearReset>(&t.reset());
+        aux_require(reset && !reset->B() && !t.is_instant(), "lean reach: resets x -> W x + w");
+        const cora::Tensor w = reset->c() ? *reset->c() : reset->A().zeros_like({sys.dim()});
+        Json tr = Json::object();
+        tr.set("guard", aux_region(t.guard(), sys.dim(), dtype))
+            .set("W", Wire(Tensor::from(reset->A())).json)
+            .set("w", Wire(Tensor::from(w.expand_dims(-1))).json)
+            .set("target", Json(t.target()));
+        transitions.push(std::move(tr));
+    }
+    json.set("invariant", aux_region(loc.invariant(), sys.dim(), dtype))
+        .set("timeStep", Wire(time_step).json)
+        .set("transitions", std::move(transitions));
+    return json;
+}
+
+/// The fields of the one step of all flows.
+void aux_step_fields(const cora::dynamics::alg::HybridStandard &alg, std::vector<Operand> &fields) {
+    aux_require(alg.flow.size() == 1, "lean reach: one algorithm for every flow");
+    if (const auto *poly = alg.flow.front().get<cora::dynamics::alg::Polynomialization>()) {
+        fields.insert(fields.end(), {{"alg", "poly"},
+                                     {"redFactor", poly->red_factor},
+                                     {"rounds", poly->fuel},
+                                     {"taylorTerms", poly->taylor_terms},
+                                     {"zonotopeOrder", poly->zonotope_order}});
+        return;
+    }
+    const auto *lin = alg.flow.front().get<cora::dynamics::alg::Linearization>();
+    aux_require(lin != nullptr, "lean reach: alg::Linearization or alg::Polynomialization");
+    fields.insert(fields.end(), {{"alg", "lin"},
+                                 {"taylorTerms", lin->taylor_terms},
+                                 {"zonotopeOrder", lin->zonotope_order},
+                                 {"tensorOrder", lin->tensor_order}});
+    if (lin->tensor_order == 3) {
+        fields.insert(fields.end(), {{"errorOrder", lin->error_order},
+                                     {"intermediateOrder", lin->intermediate_order}});
+    }
 }
 
 /// A member with its error interval, where it is not zero, as generators.
@@ -436,6 +521,51 @@ std::vector<HybridSoundBranch> HybridAutomaton::reach_sound(
     // the branches of the operation of the class of the flows
     return nonlinear ? aux_branches(ask("hybridAutomaton.reachSoundNonlinear", fields))
                      : aux_branches(ask("hybridAutomaton.reachSound", fields));
+}
+
+std::vector<HybridPolyBranch>
+HybridAutomaton::reach_sound_poly(const cora::dynamics::HybridAutomaton &HA,
+                                  const cora::dynamics::HybridReachProblem &problem,
+                                  const cora::dynamics::alg::HybridStandard &alg, int64_t fuel) {
+    // the locations, each with its step size
+    Json list = Json::array();
+    std::string dtype;
+    for (std::size_t i = 0; i < HA.locations().size(); ++i) {
+        list.push(aux_region_location(HA.locations()[i], problem, i,
+                                      alg.time_step[alg.time_step.size() == 1 ? 0 : i], dtype));
+    }
+    // the problem, the steps and the guards; the precision of the roots is that of a double
+    const cora::sets::PolyZonotope R0 = problem.initial_poly_set
+                                            ? *problem.initial_poly_set
+                                            : cora::sets::PolyZonotope(*problem.initial_set);
+    std::vector<Operand> fields = {{"n", HA.dim()},
+                                   {"locations", Wire(std::move(list), dtype)},
+                                   {"startLoc", problem.start_location},
+                                   {"R0", PolyZonotope(R0)},
+                                   {"tStart", problem.t_start},
+                                   {"tFinal", problem.t_final},
+                                   {"p", 53},
+                                   {"checkFlow", alg.check_flow},
+                                   {"fuel", fuel}};
+    if (!problem.final_locations.empty()) {
+        fields.push_back({"finalLoc", problem.final_locations.front()});
+    }
+    aux_guard_fields(alg.guard_intersect, fields);
+    aux_step_fields(alg, fields);
+    // the branches
+    std::vector<HybridPolyBranch> branches;
+    for (const Reply &b : ask("hybridAutomaton.reachSoundPoly", fields).list("branches")) {
+        HybridPolyBranch out{b.get<int64_t>("loc"),
+                             b.get<std::optional<int64_t>>("parent"),
+                             b.get<std::vector<PolyZonotope>>("sets"),
+                             {}};
+        for (const std::vector<std::string> &t :
+             b.get<std::vector<std::vector<std::string>>>("times")) {
+            out.times.push_back({aux_time(t.at(0)), aux_time(t.at(1))});
+        }
+        branches.push_back(std::move(out));
+    }
+    return branches;
 }
 
 } // namespace cora::lean
