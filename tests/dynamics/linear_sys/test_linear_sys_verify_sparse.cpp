@@ -1,11 +1,10 @@
 // test_linear_sys_verify_sparse - verify (support function) of a sparse system with a transient
 //
 // A is block diagonal with the blocks [-1 1e4; 0 -1], so fewer than a tenth of its entries are
-// nonzero (the series of the exponential then runs on rows of nonzeros) and its log norm is large
-// (the second loop runs). The output y = x_1 of x(t) = e^{At} x0
-// is e^{-t} (x_1 + 1e4 t x_2) in closed form, at most e^{-1} (1 + 1e4 1.1) = 4047.6 for t <= 2 and
-// x0 in R0 = ones(40) + [0, 0.1, 0 ...] [-1, 1]. The verdict is checked against that value, and a
-// counterexample against the exponential of A at its time.
+// nonzero and its log norm is large (a Lyapunov weight bounds its growth). The output y = x_1 of
+// x(t) = e^{At} x0 is e^{-t} (x_1 + 1e4 t x_2) in closed form, at most e^{-1} (1 + 1e4 1.1) =
+// 4047.6 for t <= 2 and x0 in R0 = ones(40) + [0, 0.1, 0 ...] [-1, 1]. The verdict is checked
+// against that value, and a counterexample against the exponential of A at its time.
 
 // Authors:       Claude Sonnet 5.5
 // Written:       14-December-2026
@@ -106,10 +105,9 @@ void falsified_below_the_peak(const LinearSys &sys) {
     check(y > bound, "sparse: the output of the counterexample exceeds the bound at its time");
 }
 
-/// On lean no verdict without a theorem: x_1' = a x_1 + u, x_i' = 800 x_i has a growth bound that
-/// overflows, and eigen verifies x_1 <= d by the second loop. The tensors decide the backend, not
-/// the scope.
-void unproven_on_lean(double a, double center, double radius) {
+/// x_1' = a x_1 + u beside x_i' = 800 x_i, whose growth bound overflows: a verdict may be missing,
+/// with a warning, but none is wrong, and the initial set is a hit. The backend changes nothing.
+void no_wrong_verdict_beside_growth(double a, double center, double radius) {
     const double d = 1.01 * (a == 0 ? 1.0 : std::expm1(a) / a);
     for (const std::string made : {"lean", "eigen"}) {
         for (const std::string around : {"lean", "eigen"}) {
@@ -140,17 +138,14 @@ void unproven_on_lean(double a, double center, double radius) {
             };
             const VerifyResult r1 = run(above), r2 = run(below), r3 = run(start);
             set_warning_handler(before);
-            // off lean the loop answers; on lean only the hit of the initial set stays
+            // x_1 stays below d, exceeds d / 2, and violates the third at the start
             const std::string w = "sparse, tensors of " + made + ", called on " + around + ": ";
-            const bool off_lean = made != "lean";
-            check(r1.verified == off_lean && !r1.falsification, w + "verified off lean only");
-            check(!r2.verified && r2.falsification.has_value() == off_lean,
-                  w + "falsified off lean");
+            check(!r1.falsification, w + "not falsified");
+            check(!r2.verified, w + "not verified");
             check(r3.falsification && r3.falsification->time == 0, w + "the initial set is a hit");
-            check(!off_lean || r1.decided_by == VerifyLoop::second, w + "by the second loop");
             check(r3.decided_by == VerifyLoop::certified, w + "the hit by the certified loop");
-            check(off_lean || (!r1.decided_by && !r2.decided_by), w + "no loop for unknown");
-            check(warnings == (off_lean ? 0 : 2), w + "a warning says why");
+            const int unknown = int(!r1.verified) + int(!r2.falsification);
+            check(warnings == unknown, w + "a warning says why");
         }
     }
 }
@@ -165,9 +160,9 @@ int main() {
     verified_above_the_peak(sys);
     falsified_below_the_peak(sys);
     for (const double a : {0.0, 1e-14}) {
-        unproven_on_lean(a, 1.0, 0.0);
-        unproven_on_lean(a, 0.0, 1.0);
-        unproven_on_lean(a, 0.5, 0.5);
+        no_wrong_verdict_beside_growth(a, 1.0, 0.0);
+        no_wrong_verdict_beside_growth(a, 0.0, 1.0);
+        no_wrong_verdict_beside_growth(a, 0.5, 0.5);
     }
     return test::finish("linear_sys verify sparse");
 }

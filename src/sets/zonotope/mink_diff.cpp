@@ -5,7 +5,8 @@
 // both are aligned); "outer" contains the difference. There is no least squares method on the
 // facets: its result is not inner (docs/cora-differences.md). An interval is enclosed by a
 // zonotope. A difference that is empty raises Error::empty_set, and so does a minuend that is not
-// full-dimensional. Not a batch.
+// full-dimensional. The linear programs have no gradient: Error::not_supported where one is asked
+// for. Not a batch.
 //
 // Syntax:
 //           Zres = Z.mink_diff(S);
@@ -128,6 +129,12 @@ std::optional<std::vector<double>> aux_solve(const std::vector<double> &f, const
 /// first half d of a set of offsets is d - C c + C c2.
 Tensor aux_scalings(const std::string &method, const Zonotope &minuend, const Zonotope &subtrahend,
                     const Tensor &C, const Tensor &K_new) {
+    // constants in its place would leave the factors out of the gradient without a message
+    if (C.requires_grad() || K_new.requires_grad()) {
+        CORA_FAIL(Error::not_supported,
+                  "the linear program of this method has no gradient; detach the sets, or take "
+                  "sets with aligned generators and the method 'exact'");
+    }
     const Tensor &Gm = minuend.generators().matrix_transpose();
     const int64_t k = C.shape()[0], m = Gm.shape().back(), n = C.shape()[1];
     const Tensor A_abs = C.matmul(Gm).abs();

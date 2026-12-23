@@ -35,9 +35,11 @@
 #include "cora/global/tensor/tensor.h"
 #include "cora/sets/interval/interval.h"
 #include "cora/sets/level_set/level_set.h"
+#include "cora/sets/poly_zonotope/poly_zonotope.h"
 #include "cora/sets/set.h"
 #include "cora/sets/zonotope/zonotope.h"
 #include "dynamics/hybrid_automaton/location/private/priv.h"
+#include "dynamics/hybrid_automaton/location/private/priv_sound_region.h"
 #include "testing.h"
 
 #include <cmath>
@@ -221,6 +223,15 @@ void an_inequality_guard_is_refused_by_the_intersection(const std::string &b) {
           b + ": the intersection refuses an inequality, not the tightening");
 }
 
+/// A segment that passes a disk which its box reaches: the split zonotope misses it.
+void the_split_zonotope_misses_the_disk() {
+    const Expr disk = pow(Expr::var(0), 2) + pow(Expr::var(1), 2) - 0.81;
+    const Region G = LevelSet(disk, 2, CompOp::le);
+    const PolyZonotope S(Zonotope(vec({1.0, 1.0}), Tensor({{0.5, -0.5}})));
+    check(!priv_region_misses(G, S), "split: the box of the segment reaches the disk");
+    check(priv_region_misses(G, S, 1), "split: its halves do not");
+}
+
 /// The constructors take level sets and check their dimension.
 void construction() {
     const LinearReset id(Tensor::eye(2));
@@ -239,6 +250,7 @@ void construction() {
 // ===========================================  MAIN  =========================================== //
 
 int main() {
+    the_split_zonotope_misses_the_disk();
     test::for_each_backend([](const std::string &b) {
         the_invariant_ends_the_reach(b);
         the_circle_is_hit_by_the_crossing_sets(b);

@@ -2,8 +2,9 @@
 //
 // The steps of "poly", of "lin" at tensor order 3 on a polynomial zonotope and of the DAE
 // linearization take e^{A dt} on the lean backend as on every other, and the reach-avoid
-// verification with zonotopes takes its witnesses from an exponential that only tunes. Properties:
-// trajectories stay in the sets, which agree with eigen's; the verdicts are eigen's.
+// verification with zonotopes takes its witnesses, there as on every backend, from an exponential
+// that only tunes. Properties: trajectories stay in the sets, which agree with eigen's; the
+// verdicts are eigen's.
 
 // Authors:       Claude Sonnet 5.6
 // Written:       23-December-2026
@@ -197,18 +198,21 @@ void suggested_exponential() {
 }
 
 /// A wrong exponential changes what is tried, never a verdict: with zeros, huge values and NaN
-/// the violated bound is never verified, and the bound that holds is never falsified.
-void a_wrong_exponential() {
+/// the violated bound is never verified, and the bound that holds is never falsified. Every backend
+/// asks for it: only the arithmetic of the passes changes.
+void a_wrong_exponential(const std::string &backend) {
     const double nan = std::numeric_limits<double>::quiet_NaN();
     for (const double value : {0.0, 1.0, -1e3, 1e30, nan}) {
-        priv_suggest_expm_set([value](const std::vector<double> &, int64_t n) {
+        int calls = 0;
+        priv_suggest_expm_set([value, &calls](const std::vector<double> &, int64_t n) {
+            ++calls;
             return std::vector<double>(std::size_t(n * n), value);
         });
         for (const double bound : {2.0, 0.05}) {
             const std::string name =
-                "e^M = " + std::to_string(value) + ", y2 <= " + std::to_string(bound);
+                backend + ", e^M = " + std::to_string(value) + ", y2 <= " + std::to_string(bound);
             try {
-                const VerifyResult res = verify("lean", bound);
+                const VerifyResult res = verify(backend, bound);
                 check(bound > 1.0 ? !res.falsification.has_value() : !res.verified,
                       name + ": no wrong verdict");
             } catch (const Error &e) {
@@ -217,6 +221,7 @@ void a_wrong_exponential() {
                       name + ": refused for the error bound");
             }
         }
+        check(calls > 0, backend + ": the suggestion is asked for");
     }
     priv_suggest_expm_set({});
 }
@@ -231,7 +236,8 @@ int main() {
     dae_steps();
     zonotope_verification();
     suggested_exponential();
-    a_wrong_exponential();
+    a_wrong_exponential("lean");
+    a_wrong_exponential("eigen");
     return test::finish("reach on the lean backend");
 }
 

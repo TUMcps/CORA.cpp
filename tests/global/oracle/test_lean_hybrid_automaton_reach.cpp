@@ -246,10 +246,10 @@ int main() {
             const auto [n, m] = aux_compare(HA, {.initial_set = R0, .t_final = 6.0}, alg);
             stays += n;
             sets += m;
-            // and with the pca basis of each crossing (long: the oracle takes minutes for it)
+            // long: the pca basis of each crossing, on a prefix of the horizon (under 5 minutes)
             if (test::long_tier()) {
                 alg.guard_intersect = alg::ZonoGirard{{alg::Enclose::pca}};
-                sets += aux_compare(HA, {.initial_set = R0, .t_final = 6.0}, alg).second;
+                sets += aux_compare(HA, {.initial_set = R0, .t_final = 3.0}, alg).second;
             }
         }
         test::check(stays >= 6 && sets > 100, "hybridAutomaton.reach: the stays and their sets");

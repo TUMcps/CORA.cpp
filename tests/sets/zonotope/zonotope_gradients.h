@@ -98,7 +98,7 @@ inline void gradcheck(const std::string &name, const Function &f,
 
 /// A center (n, 1) and generators (n, m) with entries of magnitude in [0.3, 2], away from zero.
 inline std::vector<torch::Tensor> random_zonotope(int64_t n, int64_t m) {
-    const auto away = [](std::vector<int64_t> shape) {
+    const auto away = [](const std::vector<int64_t> &shape) {
         const torch::Tensor sign = torch::randint(0, 2, shape, torch::kDouble) * 2 - 1;
         return sign * (0.3 + 1.7 * torch::rand(shape, torch::kDouble));
     };

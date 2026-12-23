@@ -419,7 +419,9 @@ VerifyEnergyGrowth LinearSys::energy_growth(double t_final) const {
 VerifySupportRun LinearSys::verify_support_func(const cora::Tensor &x0, const cora::Tensor &G0,
                                                 const cora::Tensor &Cs, const cora::Tensor &d,
                                                 double t_final, double min_step, int fuel,
-                                                const std::optional<Zonotope> &U) const {
+                                                const std::optional<Zonotope> &U,
+                                                const std::vector<VerifyGrowthCandidate> &growth,
+                                                const std::optional<VerifyStepGrid> &grid) const {
     // the output matrix, the identity without one
     const int64_t n = A_.rows();
     std::vector<double> eye(std::size_t(n) * n, 0.0);
@@ -436,6 +438,23 @@ VerifySupportRun LinearSys::verify_support_func(const cora::Tensor &x0, const co
         fields.push_back({"B", *B_});
         fields.push_back({"uc", Tensor(U->center())});
         fields.push_back({"GU", Tensor(U->generators())});
+    }
+    // the candidates of the growth bound, no field without one
+    if (!growth.empty()) {
+        Json candidates = Json::array();
+        for (const VerifyGrowthCandidate &c : growth) {
+            Json entry = Json::object().set("rate", Wire(c.rate).json);
+            if (c.P) {
+                entry.set("P", Tensor(*c.P).to_json());
+            }
+            candidates.push(entry);
+        }
+        fields.push_back({"growth", Wire(candidates, "")});
+    }
+    // the steps, no fields for CORALean's defaults
+    if (grid) {
+        fields.push_back({"steps", grid->steps});
+        fields.push_back({"shrink", grid->shrink});
     }
     const Reply r = ask("linearSys.verifySupportFunc", fields);
     // the reply's fields in VerifySupportRun's order

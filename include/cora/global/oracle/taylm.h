@@ -26,6 +26,7 @@
 #include "cora/global/oracle/request.h"
 #include "cora/sets/poly_zonotope/poly_zonotope.h"
 #include "cora/sets/taylm/taylm.h"
+#include "cora/sets/zonotope/zonotope.h"
 
 #include <array>
 #include <cstdint>
@@ -122,6 +123,11 @@ class Taylm {
     /// Taylm::from_poly_zonotope at nearest): the factors, then one variable per independent
     /// generator.
     static std::vector<Taylm> from_poly_zonotope(const cora::sets::PolyZonotope &P, int max_order);
+
+    /// The models of the coordinates of a zonotope, one variable per generator
+    /// (Taylm::from_zonotope; `taylm.fromZonotope`, Zonotope.taylm). Terms of coefficient zero
+    /// stay in them.
+    static std::vector<Taylm> from_zonotope(const cora::sets::Zonotope &Z, int max_order);
 
     /// The polynomial zonotope of the models (`taylm.polyZonotope`, CORA.cpp's poly_zonotope at
     /// nearest), on the identifiers 1..k.

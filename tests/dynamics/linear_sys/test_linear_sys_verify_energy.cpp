@@ -4,12 +4,14 @@
 // its growth, but the energy does not grow. The weight P of priv_verify_energy_weight must have the
 // form blockdiag(sym(DK), D, beta I) (positive on the diagonal of the velocities), the factor of
 // priv_verify_energy_growth must be at least 1 (e^{0 A} = I), and a matrix off the form has no
-// weight. The values against CORALean's float definitions are checked in the oracle test
-// test_lean_linear_sys_verify_support.
+// weight. A Lyapunov weight of priv_verify_growth bounds the largest row sum of S^-1 e^{tA} S by
+// kappa e^{rt}, e^{tA} from the closed form or expm, and the check refuses weights that prove
+// nothing: not symmetric, not positive, of a rate below the growth, not finite. The values against
+// CORALean's float definitions are checked in the oracle test test_lean_linear_sys_verify_support.
 
 // Authors:       Claude Opus 5.5
 // Written:       19-November-2026
-// Last update:   22-December-2026
+// Last update:   23-December-2026
 // Reviewed:      ---
 
 // CORA.cpp only: no CORA counterpart.
@@ -19,12 +21,14 @@
 
 #include "cora/dynamics/algorithms.h"
 #include "cora/dynamics/linear_sys/linear_sys.h"
+#include "cora/global/rng.h"
 #include "cora/global/tensor/tensor.h"
 #include "cora/sets/zonotope/zonotope.h"
 #include "cora/specification/specification.h"
 #include "dynamics/linear_sys/private/priv_verify_correction.h"
 #include "dynamics/linear_sys/private/priv_verify_energy.h"
 #include "dynamics/linear_sys/private/priv_verify_exp_ball.h"
+#include "dynamics/linear_sys/private/priv_verify_growth.h"
 #include "spec_testing.h"
 #include "testing.h"
 
@@ -153,6 +157,74 @@ void overflow_has_no_input_solution() {
     }
 }
 
+
+// A Lyapunov weight -------------------------------------------------------------------------------
+
+/// The largest row sum of |S^-1 e^{tA} S|.
+double aux_scaled_norm(const std::vector<double> &a, const std::vector<double> &s, int64_t n,
+                       double t) {
+    const std::vector<double> E = (Tensor::from_data(a, {n, n}) * t).expm().data();
+    double norm = 0;
+    for (int64_t i = 0; i < n; ++i) {
+        double sum = 0;
+        for (int64_t j = 0; j < n; ++j) {
+            sum += std::abs(E[std::size_t(i * n + j)]) * s[std::size_t(j)] / s[std::size_t(i)];
+        }
+        norm = std::max(norm, sum);
+    }
+    return norm;
+}
+
+/// The bound holds at 40 times up to the horizon, for a double integrator, shears, turning systems
+/// and random ones, and overstates by a factor that does not depend on the horizon's length.
+void weights_bound_the_growth() {
+    std::vector<std::vector<double>> systems{{0, 1, 0, 0},  {-1, 8, 0, -1},     {8, 50, 0, -1},
+                                             {0, 1, -1, 0}, {0, 1000, -0.1, 0}, {-0.1, 0, 0, -900}};
+    Rng rng(7);
+    for (int i = 0; i < 20; ++i) {
+        systems.push_back(rng.uniform(i % 2 == 0 ? 9 : 16, -3.0, 3.0));
+    }
+    for (std::size_t k = 0; k < systems.size(); ++k) {
+        const std::vector<double> &a = systems[k];
+        const auto n = static_cast<int64_t>(std::lround(std::sqrt(double(a.size()))));
+        const std::vector<double> s = priv_verify_balance_scales(a, n);
+        for (const double t_final : {0.5, 30.0}) {
+            const std::string name =
+                "system " + std::to_string(k) + ", T " + std::to_string(t_final) + ": ";
+            const std::optional<VerifyGrowth> g = priv_verify_growth(a, s, n, t_final);
+            check(g && g->rate >= 1.0 / t_final && g->P.size() == a.size(), name + "a weight");
+            for (int i = 0; g && i <= 40; ++i) {
+                const double t = t_final * i / 40, norm = aux_scaled_norm(a, s, n, t);
+                check(norm <= g->kappa * std::exp(g->rate * t) * (1 + 1e-9), name + "the bound");
+            }
+        }
+    }
+}
+
+/// Weights that prove nothing are refused; the one they are made from is accepted.
+void wrong_weights_are_refused() {
+    const std::vector<double> a{0, 1, -1, 0}, s{1, 1};
+    const auto growth = [&](double p, double off, double low, double q, double rate) {
+        const EnergyWeight w{2, {{{0, p}, {1, off}}, {{0, low}, {1, q}}}};
+        return priv_verify_growth_of_weight(a, s, 2, rate, w);
+    };
+    check(growth(1, 0.1, 0.1, 1, 0.5).has_value(), "a good weight is accepted");
+    check(!growth(1, 0.1, 0.1, 1, 0.05), "a rate below the growth in the weight");
+    check(!growth(1, 0.1, 0.2, 1, 0.5), "not symmetric");
+    check(!growth(-1, 0, 0, -1, 0.5), "not positive");
+    check(!growth(1, 2, 2, 1, 0.5), "indefinite");
+    for (const double bad : {double(NAN), double(INFINITY)}) {
+        check(!growth(1, bad, bad, 1, 0.5), "an entry that is not finite");
+        check(!growth(bad, 0, 0, 1, 0.5), "a diagonal that is not finite");
+        check(!priv_verify_growth({0, bad, 0, 0}, s, 2, 1.0), "a system that is not finite");
+        check(!priv_verify_growth(a, {1, bad}, 2, 1.0), "a scale that is not finite");
+    }
+    check(!priv_verify_growth({800, 0, 0, -1}, s, 2, 1.0), "a growth that overflows");
+    // an entry that overflows in the scales of the weight
+    const EnergyWeight steep{2, {{{0, 1.0}}, {{1, 1e-30}}}};
+    check(!priv_verify_growth_of_weight({0, 1e300, 0, 0}, s, 2, 1.0, steep), "an overflow");
+}
+
 } // namespace
 
 
@@ -177,6 +249,8 @@ int main() {
     check(!priv_verify_energy_weight(chain, 3, 1.0).has_value(), "heat: no weight");
     overflow_refuses();
     overflow_has_no_input_solution();
+    weights_bound_the_growth();
+    wrong_weights_are_refused();
     return test::finish("linear_sys verify energy");
 }
 

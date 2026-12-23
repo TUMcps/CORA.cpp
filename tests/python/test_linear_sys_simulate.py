@@ -3,7 +3,7 @@
 
 # Authors:       Claude Sonnet 5.5
 # Written:       02-November-2026
-# Last update:   10-December-2026
+# Last update:   23-December-2026
 # Reviewed:      ---
 
 # CORA authors: Matthias Althoff, Mark Wetzlinger
@@ -188,10 +188,10 @@ class SimulateRandom(unittest.TestCase):
         A, c, G = system()
         # simulation on the GPU
         x0 = cora.sets.Zonotope(c.cuda(), G.cuda()).rand_point(5, rng=cora.Rng(1))
-        x = cora.dynamics.LinearSys(A.cuda()).simulate(x0, time_step=0.1, t_final=1.0)
+        x = cora.dynamics.LinearSys(A.cuda()).simulate(x0, time_step=0.1, t_final=1.0).x
         self.assertEqual(x.device.type, "cuda")
         torch.testing.assert_close(
-            x.cpu(), cora.dynamics.LinearSys(A).simulate(x0.cpu(), time_step=0.1, t_final=1.0)
+            x.cpu(), cora.dynamics.LinearSys(A).simulate(x0.cpu(), time_step=0.1, t_final=1.0).x
         )
 
 

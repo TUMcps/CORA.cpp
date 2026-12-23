@@ -3,13 +3,17 @@
 // The oracle's nonlinDASys.reach (reachLoopFloat) is priv_dae_step at nearest, bit for bit: with
 // the points and matrices that CORA.cpp proposed for its steps, the relation of the first one and
 // the same start set, it computes the sets over and at the end of every step, the algebraic
-// variables of both, the boxes and the two bounds.
+// variables of both, the boxes and the two bounds. NonlinDASys::init_reach, post and reach are
+// those steps bit for bit.
 
 // Authors:       Claude Sonnet 5.6
 // Written:       23-December-2026
 // Last update:   ---
 // Reviewed:      ---
 
+// ORACLE: contDynamics/@contDynamics/reach.m
+// ORACLE: contDynamics/@nonlinDASys/initReach.m
+// ORACLE: contDynamics/@nonlinDASys/post.m
 // ORACLE: coracpp/nonlinDASys/reach
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
@@ -108,6 +112,33 @@ std::pair<Vars, Vars> aux_rows(const System &s) {
     return s.rows(x, y, u);
 }
 
+/// Whether two sets have the same numbers.
+bool aux_same(const Zonotope &A, const Zonotope &B) {
+    return A.center().data() == B.center().data() && A.generators().data() == B.generators().data();
+}
+
+/// NonlinDASys::init_reach, post and reach against the steps that the oracle agrees with.
+void aux_compare_public(const std::string &what, const NonlinDASys &sys,
+                        const ReachProblem<> &problem, const Tensor &u_trans,
+                        const std::vector<DaeStep> &mine, const alg::DaeLinearization &alg) {
+    DaeStep step = sys.init_reach(problem, alg);
+    const ReachSet<> R = sys.reach(problem, alg);
+    test::check(R.time_interval.size() == mine.size(), what + ": reach has the same steps");
+    for (std::size_t k = 0; k < mine.size(); ++k) {
+        const std::string at = what + " step " + std::to_string(k + 1);
+        if (k > 0) {
+            step = sys.post(step, problem, u_trans, alg);
+        }
+        test::check(aux_same(step.time_interval, mine[k].time_interval) &&
+                        aux_same(step.time_point, mine[k].time_point),
+                    at + ": init_reach and post");
+        test::check(k < R.time_interval.size() &&
+                        aux_same(R.time_interval[k], mine[k].time_interval) &&
+                        aux_same(R.time_point[k + 1], mine[k].time_point),
+                    at + ": reach");
+    }
+}
+
 /// CORA.cpp's steps and the oracle's over `steps` steps of dt from R0, U and the constant input.
 void aux_compare(const std::string &what, const System &s, const Zonotope &R0,
                  const Tensor &y_guess, const std::optional<Zonotope> &U, const Tensor &u_trans,
@@ -137,6 +168,16 @@ void aux_compare(const std::string &what, const System &s, const Zonotope &R0,
         ey = mine.back().error_y;
         y0 = mine.back().algebraic.center().expand_dims(-1);
     }
+    // the public calls, the constant input among the data of the problem
+    ReachProblem<> problem;
+    problem.initial_set = R0;
+    problem.y0_guess = y_guess;
+    problem.input_set = U;
+    if (m > 0) {
+        problem.input = u_trans;
+    }
+    problem.t_final = steps * alg.time_step;
+    aux_compare_public(what, sys, problem, u_trans, mine, alg);
     // the request
     const auto [f, g] = aux_rows(s);
     const Zonotope Uz = U ? *U + u_trans : Zonotope(u_trans, u_trans.zeros_like({0, m}));

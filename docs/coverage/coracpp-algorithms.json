@@ -78,9 +78,6 @@
     "global/classes/verifyTime.m"
    ]
   },
-  "coracpp/global/verify_time_slivers": {
-   "description": "The removal of verified times in doubles that drops remainders of the size of rounding errors (the verification loop without a proof)"
-  },
   "coracpp/global/within_tol": {
    "description": "Whether the entries of two tensors agree up to a tolerance, absolutely or relatively",
    "cora": [
@@ -260,6 +257,9 @@
   },
   "coracpp/polytope/factor_rows": {
    "description": "Polytope in the coordinates of an interval: rescale, scale, select and stack columns and rows"
+  },
+  "coracpp/polytope/select_cols": {
+   "description": "The selection of columns of the factor rows of a polytope"
   },
   "coracpp/polytope/select_rows": {
    "description": "The rows of a polytope at the given positions: any choice is a superset (CORALean's selectRows)"

@@ -31,10 +31,10 @@
 //             t_final raises Error::wrong_value
 //           alg - the algorithm:
 //             alg::ReachAvoidSupportFunction  support functions of the output set; unsafe sets of
-//                                             one halfspace. If the system grows too much over
-//                                             the horizon, a second loop without a proof decides,
-//                                             and none on lean. A pass above 8 GiB of memory
-//                                             ends the run without a verdict
+//                                             one halfspace. No verdict, with a warning, if the
+//                                             system grows so much over the horizon that the
+//                                             rounding errors hide it, or if a pass needs more
+//                                             than 8 GiB of memory
 //             alg::ReachAvoidZonotope         zonotopes with an error bound, refined; unsafe
 //                                             polytopes too
 //             alg::ReachAvoidKrylov           Krylov subspaces for high-dimensional systems; unsafe
@@ -46,10 +46,9 @@
 //           res.verified - whether every specification holds for all outputs up to t_final
 //           res.falsification - an initial state and the time at which the specification is hit, if
 //             found
-//           res.decided_by - the loop that decided, none if unknown: certified (proven by CORALean,
-//             a certificate on the lean backend only) or second (no proof); "falsified" rests on
-//             its counterexample
-//           res.iterations - the passes of the adaptive loop, of both loops if the second ran
+//           res.decided_by - certified if CORALean proves the algorithm (a certificate on the
+//             lean backend only), else none; "falsified" rests on its counterexample
+//           res.iterations - the passes of the adaptive loop
 //           res.time_step - the step size of the last pass
 //           res.num_steps - the number of steps of the last pass
 //           res.computation_time - the seconds spent
@@ -271,8 +270,8 @@ VerifyResult LinearSys::verify(const ReachProblem<> &problem,
         return priv_verify_ra_krylov(*this, R0, U, problem.t_final, timed, *krylov);
     }
     // 3. the support function algorithm
-    if (std::holds_alternative<alg::ReachAvoidSupportFunction>(alg)) {
-        return priv_verify_ra_support_function(*this, R0, U, problem.t_final, timed);
+    if (const auto *supports = std::get_if<alg::ReachAvoidSupportFunction>(&alg)) {
+        return priv_verify_ra_support_function(*this, R0, U, problem.t_final, timed, *supports);
     }
     // 4. the zonotope algorithm
     return priv_verify_ra_zonotope(*this, R0, U, problem.t_final, timed);
