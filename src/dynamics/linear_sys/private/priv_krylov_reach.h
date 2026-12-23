@@ -22,7 +22,7 @@
 
 // Authors:       Claude Opus 5.5
 // Written:       21-December-2026
-// Last update:   ---
+// Last update:   23-December-2026
 // Reviewed:      ---
 
 // CORA.cpp only: the sound Krylov reach of CORALean, where CORA's is not an enclosure in floats
@@ -57,6 +57,9 @@ struct KrylovOutputs {
 
 /// The output map of the system: C, or the identity of dimension n without one.
 KrylovOutputs priv_krylov_outputs(const std::optional<Tensor> &C, int64_t n);
+
+/// The norms of the rows of C from above, for its field `rows`.
+std::vector<double> priv_krylov_row_norms(const KrylovOutputs &C);
 
 
 // A vector's steps --------------------------------------------------------------------------------
@@ -142,8 +145,10 @@ class KrylovSets {
 // The tests' hooks --------------------------------------------------------------------------------
 
 /// What alg::Krylov ran, for the oracle test: per vector (the center, the generators, the columns
-/// of B) the plan of its windows, and the Lyapunov weight P, L, a, growth of A if one was tried.
+/// of B) the plan of its windows, the Lyapunov weight P, L, a, growth of A if one was tried, and
+/// the exponents of S if it ran in the states S^-1 x (plans and weight are those of S^-1 A S).
 struct KrylovReachTrace {
+    std::vector<int> scales;
     std::vector<std::vector<std::pair<int64_t, int64_t>>> plans;
     std::vector<double> P, L;
     double a = 0, growth = 0;

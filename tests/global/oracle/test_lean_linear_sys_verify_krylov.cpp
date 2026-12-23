@@ -12,7 +12,7 @@
 
 // Authors:       Claude Opus 5.5
 // Written:       19-November-2026
-// Last update:   09-December-2026
+// Last update:   23-December-2026
 // Reviewed:      ---
 
 // ORACLE: contDynamics/@linearSys/verify.m
@@ -36,6 +36,7 @@
 #include "spec_testing.h"
 #include "testing.h"
 
+#include <cmath>
 #include <cstddef>
 #include <cstdint>
 #include <optional>
@@ -57,6 +58,7 @@ struct Problem {
     Zonotope R0, U;
     std::vector<Specification> specs;
     double t_final = 1.0, time_step = 0.01, krylov_error = numerics::kKrylovError;
+    bool scaled = false; ///< whether the run is expected in the states S^-1 x
 };
 
 /// A box about c of radius r in every coordinate.
@@ -86,8 +88,16 @@ void aux_verify(const std::string &name, const Problem &P) {
     const VerifyResult mine =
         priv_verify_ra_krylov(sys, P.R0, P.U, P.t_final, P.specs, alg, &trace);
     test::check(mine.verified == trace.verified, name + ": the trace is of the last pass");
-    // the oracle's pass on the same directions, plans and weight
+    test::check(trace.scales.empty() != P.scaled, name + ": the states S^-1 x");
+    // the scales 2^e of the states that ran, all 1 where they are the given ones
     const int64_t n = P.A.shape()[0];
+    std::vector<double> s(std::size_t(n), 1.0), inverse(s);
+    for (std::size_t i = 0; i < trace.scales.size(); ++i) {
+        s[i] = std::scalbn(1.0, trace.scales[i]);
+        inverse[i] = std::scalbn(1.0, -trace.scales[i]);
+    }
+    const Tensor row = Tensor::from_data(s, {1, n}), column = Tensor::from_data(inverse, {n, 1});
+    // the oracle's pass on the same directions, plans and weight
     const CanonicalInput input = priv_canonical_input(sys, P.U);
     std::vector<lean::VerifyKrylovDirection> dirs;
     dirs.reserve(trace.dirs.size());
@@ -99,10 +109,12 @@ void aux_verify(const std::string &name, const Problem &P) {
         cert = lean::VerifyWeight{Tensor::from_data(trace.P, {n, n}),
                                   Tensor::from_data(trace.L, {n, n}), trace.a, trace.growth};
     }
-    const lean::LinearSys oracle(P.A);
+    const lean::LinearSys oracle(P.A.multiply(column).multiply(row));
     const lean::VerifyKrylovPass theirs = oracle.verify_krylov_pass(
-        P.R0.center().expand_dims(-1), P.R0.generators().matrix_transpose(), input.u_trans,
-        input.GU, dirs, trace.groups, trace.dt0, trace.halvings, trace.steps, machine_eps(), cert);
+        P.R0.center().expand_dims(-1).multiply(column),
+        P.R0.generators().matrix_transpose().multiply(column), input.u_trans.multiply(column),
+        input.GU.multiply(column), dirs, trace.groups, trace.dt0, trace.halvings, trace.steps,
+        machine_eps(), cert);
     test::oracle::check(name + " verified", trace.verified, theirs.verified);
     test::check(theirs.dirs.size() == trace.dirs.size(), name + ": the same directions");
     // each direction: its windows, then its bounds, bit for bit
@@ -178,6 +190,17 @@ int main() {
                                   {aux_half({1.0}, 50.0, true)},
                                   2.0,
                                   0.04});
+        // unbalanced units: a damped x'' = -1e4 x with an input, in the states S^-1 x
+        aux_verify("units", {Tensor({{0.0, 1.0}, {-1e4, -2.0}}),
+                             Tensor({{0.0}, {1.0}}),
+                             Tensor::eye(2),
+                             aux_box({1.0, 0.0}, 0.1),
+                             U1,
+                             {aux_half({1.0, 0.0}, 1.2, true), aux_half({0.0, 1.0}, -120.0, false)},
+                             0.25,
+                             0.005,
+                             numerics::kKrylovError,
+                             true});
         // six states, two inputs, two outputs, random stable dynamics
         const Tensor A6 = rnd.matrix(6, 6) - Tensor::eye(6) * 3.0;
         const Zonotope U2(Tensor::from_data({0.1, -0.1}, {2}), Tensor::eye(2) * 0.05);

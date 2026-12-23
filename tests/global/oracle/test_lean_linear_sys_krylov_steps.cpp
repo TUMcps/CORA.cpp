@@ -6,13 +6,13 @@
 // tuning (the plan of every vector's windows, the Lyapunov weight it tried) and forms the windows,
 // the brackets, the iterates and the sets itself. The shapes of the oracle's fixtures (a damped
 // oscillator with a set of inputs, a constant input with an output row, a 6-state heat chain),
-// a non-normal block whose weight is in use, a zero generator, states whose squares underflow, and
-// random systems with inputs and outputs; the long tier adds a larger random system and the
-// 60-state chain.
+// a non-normal block whose weight is in use, a zero generator, states whose squares underflow,
+// systems with unbalanced units (the oracle gets the scaled system that CORA.cpp ran), and random
+// systems with inputs and outputs; the long tier adds a larger one and the 60-state chain.
 
 // Authors:       Claude Opus 5.5
 // Written:       16-December-2026
-// Last update:   22-December-2026
+// Last update:   23-December-2026
 // Reviewed:      ---
 
 // ORACLE: contDynamics/@linearSys/private/priv_reach_krylov.m
@@ -65,19 +65,42 @@ struct Problem {
     double tol = 1e-10;
     int order = 20;
     std::size_t windows = 1; ///< the least number of windows of the center
+    bool scaled = false;     ///< whether the run is expected in the states S^-1 x
 };
 
+/// The problem in the states S^-1 x with S = diag(2^e): S^-1 A S, S^-1 B, C S and S^-1 R0.
+Problem aux_scaled(Problem P, const std::vector<int> &e) {
+    const int64_t n = P.A.shape()[0];
+    std::vector<double> s, inverse;
+    for (const int k : e) {
+        s.push_back(std::scalbn(1.0, k));
+        inverse.push_back(std::scalbn(1.0, -k));
+    }
+    const Tensor row = Tensor::from_data(s, {1, n}), column = Tensor::from_data(inverse, {n, 1});
+    P.A = P.A.multiply(column).multiply(row);
+    P.B = P.B.multiply(column);
+    P.C = (P.C ? *P.C : Tensor::eye(n)).multiply(row);
+    P.R0 = Zonotope(P.R0.center().multiply(column.squeeze(-1)),
+                    P.R0.generators().multiply(column.squeeze(-1)));
+    return P;
+}
+
 /// reach with alg::Krylov against the oracle's linearSys.reachKrylovSound on the same plans.
-void aux_compare(const std::string &what, const Problem &P) {
+void aux_compare(const std::string &what, const Problem &given) {
     // 1. CORA.cpp's run, its plans and weight traced
-    const LinearSys sys(P.A, P.B, P.C);
+    const LinearSys sys(given.A, given.B, given.C);
     KrylovReachTrace trace;
     priv_trace_krylov(&trace);
-    const alg::Krylov alg{
-        .time_step = P.dt, .zonotope_order = P.order, .krylov_error = P.tol, .krylov_step = 2};
-    const auto R =
-        sys.reach({.initial_set = P.R0, .input_set = P.U, .t_final = P.steps * P.dt}, alg);
+    const alg::Krylov alg{.time_step = given.dt,
+                          .zonotope_order = given.order,
+                          .krylov_error = given.tol,
+                          .krylov_step = 2};
+    const auto R = sys.reach(
+        {.initial_set = given.R0, .input_set = given.U, .t_final = given.steps * given.dt}, alg);
     priv_trace_krylov(nullptr);
+    test::check(trace.scales.empty() != given.scaled, what + ": the states S^-1 x");
+    // the system that ran
+    const Problem P = trace.scales.empty() ? given : aux_scaled(given, trace.scales);
     test::check(!trace.plans.empty() && trace.plans[0].size() >= P.windows,
                 what + ": the windows of the center");
     // 2. the oracle's run: B and the input set only with an input set
@@ -205,8 +228,8 @@ void aux_growing_systems() {
                 {Tensor({{0.0, 1.0}, {0.0, 0.0}}), Tensor({{0.0}, {1.0}}), std::nullopt,
                  aux_box({1.0, 1.0}, 0.125), Zonotope(Tensor({0.0}), Tensor({{0.25}})), 0.25, 16});
     aux_compare("growth, oscillator",
-                {Tensor({{0.0, 1.0}, {-100.0, 0.0}}), Tensor::zeros({2, 1}), std::nullopt,
-                 aux_box({1.0, 0.0}, 0.125), std::nullopt, 0.0625, 8});
+                {Tensor({{0.0, 1.0}, {-9.0, 0.0}}), Tensor::zeros({2, 1}), std::nullopt,
+                 aux_box({1.0, 0.0}, 0.125), std::nullopt, 0.0625, 16});
     aux_compare("growth, unstable",
                 {Tensor({{0.25, 4.0}, {0.0, -2.0}}), Tensor::zeros({2, 1}), std::nullopt,
                  aux_box({1.0, 1.0}, 0.125), std::nullopt, 0.125, 16});
@@ -230,6 +253,38 @@ void aux_cut_windows() {
     P.U = Zonotope(Tensor({0.0}), Tensor({{0.25}}));
     P.dt = 1.0;
     aux_compare("cut, integrator with an input", P);
+}
+
+/// Oscillators x'' = -w^2 x, which run in the states S^-1 x: the state as the output, then an input
+/// and output rows; and a random system of four states with units from 2^-9 to 2^6.
+void aux_unbalanced_units(oracle::Random &rnd) {
+    Problem P{Tensor({{0.0, 1.0}, {-100.0, 0.0}}),
+              Tensor({{0.0}, {1.0}}),
+              std::nullopt,
+              aux_box({1.0, 0.0}, 0.125),
+              std::nullopt,
+              0.0625,
+              8};
+    P.scaled = true;
+    aux_compare("units, oscillator", P);
+    // a damped one with an input and three output rows, one of them zero
+    P.A = Tensor({{0.0, 1.0}, {-1e4, -2.0}});
+    P.C = Tensor({{1.0, 0.0}, {0.5, 0.25}, {0.0, 0.0}});
+    P.U = Zonotope(Tensor({1.0}), Tensor({{0.25}}));
+    P.dt = 0.0078125;
+    P.steps = 12;
+    aux_compare("units, damped with an input", P);
+    // four random states, moved to other units
+    P = {rnd.matrix(4, 4) - Tensor::eye(4) * 3.0,
+         rnd.matrix(4, 1),
+         rnd.matrix(2, 4),
+         Zonotope(rnd.matrix(4, 1).squeeze(-1), rnd.matrix(2, 4) * 0.1),
+         Zonotope(Tensor({0.5}), Tensor({{0.25}})),
+         0.03125,
+         8};
+    P = aux_scaled(P, {-9, 0, 6, -3});
+    P.scaled = true;
+    aux_compare("units, random", P);
 }
 
 /// Random stable systems of first to last states with inputs and outputs (the oracle's time
@@ -259,6 +314,7 @@ int main() {
         aux_tiny_states();
         aux_growing_systems();
         aux_cut_windows();
+        aux_unbalanced_units(rnd);
         aux_random(rnd, 3, 4);
         // the long tier: a larger random system, and once the 60-state chain (6 oracle minutes)
         if (test::long_tier()) {

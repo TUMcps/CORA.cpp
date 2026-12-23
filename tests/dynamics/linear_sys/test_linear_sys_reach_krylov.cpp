@@ -20,6 +20,7 @@
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/dynamics/algorithms.h"
+#include "cora/dynamics/dynamics/algorithms/steps.h"
 #include "cora/dynamics/dynamics/cont_dynamics.h"
 #include "cora/dynamics/linear_sys/linear_sys.h"
 #include "cora/global/error.h"
@@ -30,6 +31,7 @@
 #include "cora/sets/interval/interval.h"
 #include "cora/sets/zonotope/zonotope.h"
 #include "dynamics/linear_sys/linear_sys_testing.h"
+#include "dynamics/linear_sys/private/priv_krylov_reach.h"
 #include "testing.h"
 
 #include <algorithm>
@@ -40,6 +42,7 @@
 #include <optional>
 #include <string>
 #include <tuple>
+#include <utility>
 #include <vector>
 
 using namespace cora;
@@ -354,6 +357,146 @@ void long_horizons_stay_tight(const std::string &b) {
     }
 }
 
+/// 200 steps of x'' = -w^2 x + u, 0.1 / w each, from x1 in (1 + [-0.1, 0.1]) / w and x2 in
+/// 1 + [-0.1, 0.1] with u = w or without an input: in the time w t and the outputs w x1 and x2 it
+/// is the same problem for every w. Without rows C the output is the state.
+ReachSet<> oscillate(double w, bool input, bool rows) {
+    const Tensor A({{0.0, 1.0}, {-w * w, 0.0}}), B({{0.0}, {1.0}});
+    const LinearSys sys =
+        rows ? LinearSys(A, B, Tensor({{w, 0.0}, {0.0, 1.0}, {w, 1.0}})) : LinearSys(A, B);
+    ReachProblem<> problem{
+        .initial_set = Zonotope(Tensor({1.0 / w, 1.0}), Tensor({{0.1 / w, 0.0}, {0.0, 0.1}})),
+        .t_final = 20.0 / w};
+    if (input) {
+        problem.input_set = Zonotope(Tensor({w}), Tensor::zeros({0, 1}));
+    }
+    return sys.reach(problem, alg::Krylov{.time_step = 0.1 / w});
+}
+
+/// Whether the set, output i in units of unit[i], holds the states at the time w t: exactly the box
+/// of the rotated initial set; and the largest excess of its width.
+std::pair<bool, double> holds_rotation(const Zonotope &set, const std::vector<double> &unit,
+                                       double time, bool input) {
+    const Interval box = set.interval();
+    const std::vector<double> lo = box.inf().data(), hi = box.sup().data();
+    const double c = std::cos(time), s = std::sin(time), u = input ? 1.0 : 0.0;
+    // the rows (w x1, x2, w x1 + x2) of the rotation, and the input's part of them
+    const std::vector<std::vector<double>> row{{c, s}, {-s, c}, {c - s, c + s}};
+    const std::vector<double> shift{u * (1.0 - c), u * s, u * (1.0 - c + s)};
+    bool held = true;
+    double excess = 0;
+    for (std::size_t i = 0; i < unit.size(); ++i) {
+        const double center = row[i][0] + row[i][1] + shift[i];
+        const double radius = 0.1 * (std::abs(row[i][0]) + std::abs(row[i][1]));
+        held = held && lo[i] / unit[i] <= center - radius + 1e-9 &&
+               hi[i] / unit[i] >= center + radius - 1e-9;
+        excess = std::max(excess, (hi[i] - lo[i]) / unit[i] - 2 * radius);
+    }
+    return {held, excess};
+}
+
+/// The states of an oscillator have units w apart: its sets hold the exact ones, and they are as
+/// tight as those of the rotation w = 1. For w = 100 and 1000 there was no result.
+void unbalanced_units_stay_tight(const std::string &b) {
+    const std::vector<double> ones{1.0, 1.0, 1.0};
+    for (const double w : {10.0, 30.0, 100.0, 1000.0}) {
+        for (const bool input : {false, true}) {
+            const std::string what =
+                b + ": w = " + std::to_string(int(w)) + (input ? ", an input" : "");
+            const ReachSet<> R = oscillate(w, input, true), R1 = oscillate(1.0, input, true),
+                             X = oscillate(w, input, false);
+            bool held = R.time_interval.size() == 200;
+            double excess = 0, off = 0;
+            for (std::size_t k = 0; held && k <= 200; ++k) {
+                const double time = 0.1 * double(k);
+                const auto [in, wide] = holds_rotation(R.time_point[k], ones, time, input);
+                const auto [state, same] =
+                    holds_rotation(X.time_point[k], {1.0 / w, 1.0}, time, input);
+                held = in && state;
+                excess = std::max({excess, wide, same});
+                const Interval mine = R.time_point[k].interval(), its = R1.time_point[k].interval();
+                off = std::max({off, (mine.inf() - its.inf()).abs().max().item(),
+                                (mine.sup() - its.sup()).abs().max().item()});
+            }
+            // the states within the steps
+            for (std::size_t k = 0; held && k < 200; ++k) {
+                for (std::size_t j = 0; held && j <= 8; ++j) {
+                    const double time = 0.1 * (double(k) + double(j) / 8);
+                    held = holds_rotation(R.time_interval[k], ones, time, input).first;
+                }
+            }
+            check(held, what + ": the sets hold the states");
+            // an input adds the box of its integrand per step, in every unit
+            check(input || excess < 1e-5, what + ": the excess width " + std::to_string(excess));
+            check(off < 1e-5, what + ": off the sets of w = 1 by " + std::to_string(off));
+        }
+    }
+}
+
+/// S refuses nothing: with a krylov_error near eps the states S^-1 x of x'' = -100 x are too large
+/// for it, and the steps go on with S = I, where they have a result.
+void tight_tolerances_fall_back(const std::string &b) {
+    const LinearSys sys(Tensor({{0.0, 1.0}, {-100.0, 0.0}}));
+    const ReachProblem<> problem{.initial_set = Zonotope(Tensor({1.0, 1.0}), Tensor::eye(2) * 0.1),
+                                 .t_final = 2.0};
+    const ReachSet<> R = sys.reach(problem, alg::Krylov{.time_step = 0.01, .krylov_error = 1e-15});
+    bool held = R.time_point.size() == 201;
+    for (std::size_t k = 0; held && k < R.time_point.size(); ++k) {
+        const Interval box = R.time_point[k].interval();
+        const std::vector<double> lo = box.inf().data(), hi = box.sup().data();
+        const double c = std::cos(0.1 * double(k)), s = std::sin(0.1 * double(k));
+        const std::vector<std::vector<double>> row{{c, s / 10}, {-10 * s, c}};
+        for (std::size_t i = 0; i < 2; ++i) {
+            const double center = row[i][0] + row[i][1];
+            const double radius = 0.1 * (std::abs(row[i][0]) + std::abs(row[i][1]));
+            held = held && lo[i] <= center - radius + 1e-9 && lo[i] >= center - radius - 1e-4 &&
+                   hi[i] >= center + radius - 1e-9 && hi[i] <= center + radius + 1e-4;
+        }
+    }
+    check(held, b + ": krylov_error = 1e-15: the sets of S = I");
+}
+
+/// The same where the refusal comes later: x = (z1 / 32, z2) with z' = [2 1; 1 -1] z grows in the
+/// state of the small unit, so that a later window has no result in the states S^-1 x.
+void later_refusals_fall_back(const std::string &b) {
+    const LinearSys sys(Tensor({{2.0, 0.03125}, {32.0, -1.0}}));
+    const ReachProblem<> problem{
+        .initial_set = Zonotope(Tensor({0.03125, 1.0}), Tensor({{0.003125, 0.0}, {0.0, 0.1}})),
+        .t_final = 4.0};
+    // step by step: the set at the end, and whether the step ran in the states S^-1 x
+    KrylovReachTrace trace;
+    priv_trace_krylov(&trace);
+    std::vector<bool> scaled;
+    std::vector<Zonotope> points;
+    const alg::Krylov krylov{.time_step = 0.02, .krylov_error = 1e-14};
+    alg::Steps<> steps = krylov.start(sys, problem);
+    while (std::optional<alg::Step<>> step = steps.next()) {
+        scaled.push_back(!trace.scales.empty());
+        points.push_back(step->time_point);
+    }
+    priv_trace_krylov(nullptr);
+    check(points.size() == 200 && scaled.front() && !scaled.back(),
+          b + ": a later refusal: S = I from some step on");
+    // e^{Mt} = p M + q I with the eigenvalues (1 +- sqrt(13)) / 2 of M = [2 1; 1 -1]
+    const double root = std::sqrt(13.0), l1 = (1 + root) / 2, l2 = (1 - root) / 2;
+    bool held = points.size() == 200;
+    for (std::size_t k = 0; held && k < points.size(); ++k) {
+        const double t = 0.02 * double(k + 1);
+        const double p = (std::exp(l1 * t) - std::exp(l2 * t)) / root;
+        const double q = std::exp(l1 * t) - p * l1;
+        const Interval box = points[k].interval();
+        const std::vector<double> lo = box.inf().data(), hi = box.sup().data();
+        // every entry of e^{Mt} is positive, so the bounds of z are 0.9 and 1.1 times e^{Mt} 1
+        const std::vector<double> x{(3 * p + q) / 32, q};
+        for (std::size_t i = 0; i < 2; ++i) {
+            const double off = 1e-9 * x[i];
+            held = held && lo[i] <= 0.9 * x[i] + off && lo[i] >= 0.9 * x[i] - 1e-5 * x[i] &&
+                   hi[i] >= 1.1 * x[i] - off && hi[i] <= 1.1 * x[i] + 1e-5 * x[i];
+        }
+    }
+    check(held, b + ": a later refusal: the sets hold the states and are tight");
+}
+
 /// An output that overflows is refused by every way to the sets, and so is an initial set that is
 /// not finite; the message says what helps.
 void sets_that_are_not_finite_are_refused(const std::string &b) {
@@ -387,15 +530,24 @@ void sets_that_are_not_finite_are_refused(const std::string &b) {
 // ===========================================  MAIN  =========================================== //
 
 int main() {
+    // the sets of long, unbalanced and hard problems on the default backend
     decayed_states_have_sets("default");
     long_horizons_stay_tight("default");
+    unbalanced_units_stay_tight("default");
+    tight_tolerances_fall_back("default");
+    later_refusals_fall_back("default");
     sets_that_are_not_finite_are_refused("default");
+    // the same on the lean backend
     {
         const BackendScope lean("lean");
         decayed_states_have_sets("lean");
         long_horizons_stay_tight("lean");
+        unbalanced_units_stay_tight("lean");
+        tight_tolerances_fall_back("lean");
+        later_refusals_fall_back("lean");
         sets_that_are_not_finite_are_refused("lean");
     }
+    // single systems, the callback and the checks
     flow_in_one_dimension();
     callback_receives_the_time_intervals();
     agrees_with_standard();

@@ -5,7 +5,9 @@
 // their own restart windows on A (KrylovTrack), and the sets of a step are formed from the boxes of
 // the vectors' outputs at both ends, their curvature, the windows' errors and the input's
 // integrand boxed per step (KrylovSets). Every step runs at nearest; its error terms are 0 there.
-// The set before the first step, C R0, is not a step of the proven algorithm.
+// The set before the first step, C R0, is not a step of the proven algorithm. Where the states have
+// unbalanced units, the vectors run in the states S^-1 x with the outputs C S (priv_krylov_scale),
+// or with S = I from the step on that has no result there.
 //
 // Two departures from the Lean algorithm, which returns such sets: a step whose sets have NaN or
 // infinite entries (an overflow) is Error::reach_set_explosion, and so is an initial set with such
@@ -35,7 +37,7 @@
 
 // Authors:       Claude Opus 5.5
 // Written:       09-November-2026
-// Last update:   22-December-2026
+// Last update:   23-December-2026
 // Reviewed:      ---
 
 // CORA authors: Matthias Althoff
@@ -44,6 +46,7 @@
 // CORA: contDynamics/@linearSys/private/priv_subspace_Krylov_jaweckiBound.m
 // CORA: contDynamics/@linearSys/private/priv_exponential_Krylov_projected_linSysInput.m
 // CORALean: ContDynamics/LinearSys/Operations/ReachKrylovSoundFloat.lean
+// CORALean: ContDynamics/LinearSys/Theorems/IsTrajectoryDiagScaling.lean
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
@@ -58,10 +61,12 @@
 #include "dynamics/linear_sys/private/priv_krylov.h"
 #include "dynamics/linear_sys/private/priv_krylov_reach.h"
 #include "dynamics/linear_sys/private/priv_krylov_rounding.h"
+#include "dynamics/linear_sys/private/priv_krylov_scaling.h"
 
 #include <cmath>
 #include <cstddef>
 #include <cstdint>
+#include <exception>
 #include <memory>
 #include <optional>
 #include <string>
@@ -163,24 +168,14 @@ void aux_check_finite(const Zonotope &Z, const std::string &name) {
 class KrylovSteps {
   public:
     KrylovSteps(const LinearSys &sys, const ReachProblem<> &problem, const alg::Krylov &options)
-        : options_(options), A_(priv_state_matvec(sys)),
-          outputs_(std::make_shared<const KrylovOutputs>(priv_krylov_outputs(sys.C(), sys.dim()))),
+        : sys_(sys), problem_(problem), options_(options),
           initial_(sys.C() ? problem.initial_set->linear_map(*sys.C()) : *problem.initial_set),
           steps_(priv_num_steps(problem.t_final, options.time_step)),
-          h_(problem.initial_set->nr_generators()),
-          sets_(outputs_->o,
-                problem.input_set ? problem.input_set->center().data() : std::vector<double>(),
-                aux_input_radius(problem), options.time_step, options.zonotope_order,
-                problem.initial_set->center()) {
+          h_(problem.initial_set->nr_generators()) {
         // 1. the set before the first step
         aux_check_finite(initial_, "the initial set");
-        // 2. a track per vector: the center, the generators, the columns of B
-        tracks_.reserve(size_t(1 + h_));
-        for (auto &v : aux_vectors(sys, problem)) {
-            tracks_.emplace_back(A_, std::move(v), outputs_, options.time_step, steps_,
-                                 options.krylov_error, options.krylov_step,
-                                 problem.initial_set->center());
-        }
+        // 2. the tracks and the sets, in the states S^-1 x where that is a gain
+        start(true);
     }
 
     /// The output set of the initial set (C R0: not a step of the proven algorithm).
@@ -196,29 +191,78 @@ class KrylovSteps {
             return std::nullopt;
         }
         ++k_;
-        // 2. the step of every vector: the center, the generators, the columns of B
-        const KrylovTrackStep &rc = tracks_[0].next();
-        std::vector<const KrylovTrackStep *> rg, rb;
-        for (size_t i = 1; i < tracks_.size(); ++i) {
-            (int64_t(i) <= h_ ? rg : rb).push_back(&tracks_[i].next());
-        }
-        // 3. the sets at the end of the step and over it
-        auto [time_point, time_interval] = sets_.next(rc, rg, rb);
-        // 4. sets with NaN are no enclosure, and a test on them could answer "safe"
+        // 2. the sets at the end of the step and over it
+        auto [time_point, time_interval] = advance();
+        // 3. sets with NaN are no enclosure, and a test on them could answer "safe"
         const std::string step = "step " + std::to_string(k_);
         aux_check_finite(time_point, "the set at the end of " + step);
         aux_check_finite(time_interval, "the set over " + step);
-        // 5. what the tracks ran, for a test
+        // 4. what the tracks ran, for a test
         record();
         return alg::Step<>{std::move(time_point), std::move(time_interval), options_.time_step};
     }
 
   private:
+    /// The tracks and the sets before the first step; with `scaled` in the states S^-1 x where that
+    /// is a gain, else with S = I.
+    void start(bool scaled) {
+        A_ = priv_state_matvec(sys_);
+        std::vector<std::vector<double>> vectors = aux_vectors(sys_, problem_);
+        KrylovOutputs C = priv_krylov_outputs(sys_.C(), sys_.dim());
+        const double dt = options_.time_step;
+        scales_ =
+            scaled ? priv_krylov_scale(A_, vectors, C, dt * double(steps_)) : std::vector<int>();
+        const Zonotope *U = problem_.input_set ? &*problem_.input_set : nullptr;
+        const Tensor &like = problem_.initial_set->center();
+        sets_.emplace(C.o, U ? U->center().data() : std::vector<double>(),
+                      aux_input_radius(problem_), dt, options_.zonotope_order, like);
+        // a track per vector: the center, the generators, the columns of B
+        const auto outputs = std::make_shared<const KrylovOutputs>(std::move(C));
+        tracks_.clear();
+        tracks_.reserve(vectors.size());
+        for (auto &v : vectors) {
+            tracks_.emplace_back(A_, std::move(v), outputs, dt, steps_, options_.krylov_error,
+                                 options_.krylov_step, like);
+        }
+    }
+
+    /// The step of every vector (the center, the generators, the columns of B) and the sets at its
+    /// end and over it.
+    std::pair<Zonotope, Zonotope> step() {
+        const KrylovTrackStep &rc = tracks_[0].next();
+        std::vector<const KrylovTrackStep *> rg, rb;
+        for (size_t i = 1; i < tracks_.size(); ++i) {
+            (int64_t(i) <= h_ ? rg : rb).push_back(&tracks_[i].next());
+        }
+        return sets_->next(rc, rg, rb);
+    }
+
+    /// The step k_. S is a free choice and must refuse nothing: where the scaled run has no result
+    /// the steps go on with S = I, run from the start (the sets so far stay: they are enclosures).
+    std::pair<Zonotope, Zonotope> advance() {
+        if (scales_.empty()) {
+            return step();
+        }
+        try {
+            return step();
+        } catch (const Error &error) {
+            if (error.id() != Error::not_converged) {
+                std::rethrow_exception(std::current_exception());
+            }
+        }
+        start(false);
+        for (int64_t k = 1; k < k_; ++k) {
+            step();
+        }
+        return step();
+    }
+
     /// The plans of the windows so far and the Lyapunov weight that was tried, into the trace.
     void record() const {
         if (!g_trace) {
             return;
         }
+        g_trace->scales = scales_;
         g_trace->plans.clear();
         g_trace->weighted = false;
         for (const KrylovTrack &t : tracks_) {
@@ -233,12 +277,14 @@ class KrylovSteps {
         }
     }
 
+    LinearSys sys_; ///< these two share their data with the caller's
+    ReachProblem<> problem_;
     alg::Krylov options_;
     HostMatVec A_;
-    std::shared_ptr<const KrylovOutputs> outputs_;
+    std::vector<int> scales_; ///< the exponents of S, empty for S = I
     Zonotope initial_;
     int64_t steps_, h_, k_ = 0;
-    KrylovSets sets_;
+    std::optional<KrylovSets> sets_;
     std::vector<KrylovTrack> tracks_;
 };
 

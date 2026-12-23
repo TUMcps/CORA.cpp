@@ -10,7 +10,7 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       11-November-2026
-// Last update:   22-December-2026
+// Last update:   23-December-2026
 // Reviewed:      ---
 
 // CORA.cpp only: no counterpart in CORA v2026.1.0 (see priv_verify_ra_krylov.cpp)
@@ -25,6 +25,8 @@
 #include "cora/sets/polytope/polytope.h"
 #include "cora/sets/zonotope/zonotope.h"
 #include "cora/specification/specification.h"
+#include "dynamics/linear_sys/private/priv_verify.h"
+#include "dynamics/linear_sys/private/priv_verify_krylov.h"
 #include "spec_testing.h"
 #include "testing.h"
 
@@ -115,6 +117,24 @@ void an_overflow_verifies_nothing(const std::string &b) {
     }
 }
 
+/// x'' = -100 x from (1, 0): y = 0.7 x1 + x2 = 0.7 cos 10t - 10 sin 10t is at most 10.03. The run
+/// is in the states S^-1 x where krylov_error allows it, with S = I at 1e-15, and has the verdicts.
+void tight_tolerance_falls_back() {
+    const LinearSys sys(mat(2, 2, {0, 1, -100, 0}), mat(2, 1, {0, 0}));
+    const Zonotope start = zono({1, 0}, {}, 0), none = zono({0}, {}, 0);
+    for (const double error : {1e-10, 1e-15}) {
+        const alg::ReachAvoidKrylov options{
+            .time_step = 0.01, .min_time_step = 0.01, .krylov_error = error};
+        for (const double limit : {12.0, 10.0}) {
+            VerifyKrylovTrace trace;
+            const VerifyResult res = priv_verify_ra_krylov(
+                sys, start, none, 2, {safe({0.7, 1}, limit)}, options, &trace);
+            check(trace.scales.empty() == (error < 1e-14), "krylov_error near eps: S = I");
+            check(res.verified == (limit > 11), "krylov_error near eps: the verdict");
+        }
+    }
+}
+
 } // namespace
 
 
@@ -155,6 +175,18 @@ int main() {
                   osc1.verify({R0, u05, 5}, {spec}, alg::ReachAvoidSupportFunction{}).verified,
               "the same verdict as the support function algorithm");
     }
+    // Unbalanced units: a damped x'' = -w^2 x is at most 1.1; steps of 0.1 / w were refused.
+    for (const double w : {100.0, 1000.0}) {
+        const LinearSys stiff(mat(2, 2, {0, 1, -w * w, -0.02 * w}), mat(2, 1, {0, 1}));
+        const alg::ReachAvoidKrylov once{.min_time_step = 0.1 / w};
+        const auto holds = [&](double limit) {
+            return stiff.verify({R0, u05, 100 / w}, {safe({1, 0}, limit)}, once).verified;
+        };
+        check(holds(1.15), "unbalanced units: safe y1 <= 1.15 holds");
+        check(!holds(1.09), "unbalanced units: safe y1 <= 1.09 is hit by R0");
+    }
+    // A krylov_error near eps, which only the given states meet: the windows are those of S = I.
+    tight_tolerance_falls_back();
     // A sparse state matrix gives the same verdict, and the step is the first of t_final / 1000.
     const LinearSys sparse(SparseMatrix(2, 2, {0, 0, 1, 1}, {0, 1, 0, 1}, {-0.1, 1, -1, -0.1}),
                            mat(2, 1, {0, 1}));

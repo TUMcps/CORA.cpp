@@ -39,7 +39,7 @@
 
 // Authors:       Claude Opus 5.5
 // Written:       21-December-2026
-// Last update:   ---
+// Last update:   23-December-2026
 // Reviewed:      ---
 
 // CORA authors: Maximilian Perschl, Matthias Althoff, Mark Wetzlinger
@@ -105,17 +105,14 @@ KrylovOutputs aux_sparse_rows(const std::optional<Tensor> &C, int64_t n) {
     return out;
 }
 
-/// normUp of each row: the root of the squares of its entries summed from the last.
-Vec aux_row_norms(const KrylovOutputs &C) {
-    Vec out(static_cast<size_t>(C.o));
-    for (int64_t r = 0; r < C.o; ++r) {
-        const int64_t first = C.row_ptr[size_t(r)];
-        out[size_t(r)] = std::sqrt(lean_sum(C.row_ptr[size_t(r + 1)] - first, [&](int64_t e) {
-            const double m = lean_absolute(C.val[size_t(first + e)]);
-            return m * m;
-        }));
-    }
-    return out;
+
+/// normUp of row r: the root of the squares of its entries summed from the last.
+double aux_row_norm(const KrylovOutputs &C, int64_t r) {
+    const int64_t first = C.row_ptr[size_t(r)];
+    return std::sqrt(lean_sum(C.row_ptr[size_t(r + 1)] - first, [&](int64_t e) {
+        const double m = lean_absolute(C.val[size_t(first + e)]);
+        return m * m;
+    }));
 }
 
 
@@ -293,8 +290,19 @@ KrylovOutputs priv_krylov_outputs(const std::optional<Tensor> &C, int64_t n) {
     // 1. the nonzero entries of the rows of C, or of the identity (a zero adds +0 to a sum from +0)
     KrylovOutputs out = aux_sparse_rows(C, n);
     // 2. normUp of each row
-    out.rows = aux_row_norms(out);
+    out.rows = priv_krylov_row_norms(out);
     // 3. the map
+    return out;
+}
+
+Vec priv_krylov_row_norms(const KrylovOutputs &C) {
+    // 1. a norm per row
+    Vec out(static_cast<size_t>(C.o));
+    // 2. the root of the squares of the entries of row r, summed from its last
+    for (int64_t r = 0; r < C.o; ++r) {
+        out[size_t(r)] = aux_row_norm(C, r);
+    }
+    // 3. the norms
     return out;
 }
 

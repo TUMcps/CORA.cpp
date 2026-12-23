@@ -25,7 +25,7 @@
 
 // Authors:       Claude Opus 5.5
 // Written:       19-November-2026
-// Last update:   ---
+// Last update:   23-December-2026
 // Reviewed:      ---
 
 // CORA.cpp: coracpp/linearSys/verify_krylov
@@ -139,6 +139,7 @@ struct VerifyKrylovTraceDirection {
 
 /// What priv_verify_ra_krylov passed to its last pass, for the oracle tests.
 struct VerifyKrylovTrace {
+    std::vector<int> scales; ///< the exponents of S if all of it is in the states S^-1 x
     std::vector<VerifyKrylovTraceDirection> dirs;
     int64_t groups = 0, halvings = 0, steps = 0;
     double dt0 = 0;
