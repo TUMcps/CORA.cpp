@@ -32,13 +32,13 @@ class ReachWithInputs(unittest.TestCase):
         self.enterContext(cora.backend("eigen"))
 
     def test_matches_matlab_cora(self):
-        # CORA adds the curvature of the constant input unmapped in every step: from the second
-        # interval on its sets differ; standard is the proven computation, close to CORA's
+        # from the second interval on CORA's curvature of the constant input is not mapped (its error)
         sys = cora.dynamics.LinearSys(A, B, C)
         for lin_alg, ref in REFERENCE.items():
             R = sys.reach(X0, time_step=0.2, t_final=1.0, taylor_terms=6, alg=lin_alg, input_set=U)
             self.assertEqual((len(R.time_interval), len(R.time_point)), (5, 6))
             Y = sys.output_set(R)
+            # standard is the proven computation, close to CORA's
             same = 1e-10 if lin_alg == "wrapping_free" else 2e-2
             for sets, dirs, name in ((R, DIRS_X, "state"), (Y, DIRS_Y, "output")):
                 points, intervals = supports(sets.time_point, dirs), supports(sets.time_interval, dirs)
