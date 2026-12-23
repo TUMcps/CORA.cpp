@@ -102,6 +102,15 @@ int main() {
             aux_compare(aux_zonotope(Z.center(), flat), aux_zonotope(Z.center(), flat), n == 1,
                         proved, total);
         }
+        // sets about the boundary in space, whose normals have entries of both signs
+        for (const int n : {3, 4}) {
+            const Zonotope Z = aux_zonotope(aux_eighths(rnd, 1, n), aux_eighths(rnd, n + 2, n));
+            for (int trial = 0; trial < 8; ++trial) {
+                const Tensor c = Z.center() + aux_eighths(rnd, 1, n).squeeze(0);
+                aux_compare(Z, aux_zonotope(c, aux_eighths(rnd, 2, n) * 0.25), false, proved,
+                            total);
+            }
+        }
         test::check(proved > 0 && proved < total, "the oracle proves some cases and not others");
     });
     oracle::run("zonotope.containsBox", [](oracle::Random &rnd) {

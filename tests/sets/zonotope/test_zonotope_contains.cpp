@@ -122,6 +122,26 @@ void scaled_copies(const std::string &b) {
     }
 }
 
+/// Stated property: with normals of both signs (n >= 3: rationals) the facets hold a scaled copy
+/// of Z and refuse one that leaves it by a thousandth.
+void facets_in_space(const std::string &b) {
+    cora::Rng rng(31);
+    for (int trial = 0; trial < 12; ++trial) {
+        const int64_t n = 3 + trial % 2;
+        const Zonotope Z = Zonotope::generate_random(rng, n, std::nullopt, n + 2);
+        const Tensor d = vec(test::random_direction(rng, static_cast<int>(n)));
+        const Tensor x = Z.boundary_point(d) - Z.center();
+        for (const double s : {0.999, 1.001}) {
+            const Tensor p = Z.center() + x * s;
+            check(Z.contains(p, "exact:polymax").all() == (s < 1),
+                  b + ": a point by the facets, trial " + std::to_string(trial));
+            const Zonotope S(Z.center(), Z.generators() * s);
+            check(Z.contains(S, "exact:polymax") == (s < 1),
+                  b + ": a set by the facets, trial " + std::to_string(trial));
+        }
+    }
+}
+
 /// Polymax ("exact" below dimension 4) agrees with the vertex search on random zonotopes in two
 /// and three dimensions, scaled and shifted, and holds a flat zonotope's own segment.
 void polymax_agrees_with_venum(const std::string &b) {
@@ -498,6 +518,7 @@ int main() {
         special_zonotopes(b);
         sets_in_the_diamond(b);
         scaled_copies(b);
+        facets_in_space(b);
         polymax_agrees_with_venum(b);
         large_zonogon(b);
         certificates_agree_with_the_program(b);

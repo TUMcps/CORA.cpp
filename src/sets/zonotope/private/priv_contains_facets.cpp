@@ -79,7 +79,7 @@ bool aux_row_in_box(const HostZonotope &outer, const HostZonotope &inner, int64_
 
 // Normals -----------------------------------------------------------------------------------------
 
-/// A facet normal: its entries in doubles, within one unit in the last place, and for n >= 3 the
+/// A facet normal: its entries in doubles, within a few units in the last place, and for n >= 3 the
 /// exact ones (below, the doubles are the normal itself).
 struct Normal {
     std::vector<double> a;
@@ -132,7 +132,9 @@ Normal aux_normal(const HostZonotope &Z, const std::vector<int64_t> &chosen) {
         }
         const ExactRational det = aux_det(minor);
         out.exact.push_back(i % 2 == 0 ? det : -det);
-        out.a.push_back(out.exact.back().rat_up());
+        // (rat_up takes a negative numerator as 0: the magnitude, then the sign)
+        const ExactRational &x = out.exact.back();
+        out.a.push_back(x.sign() < 0 ? -(-x).rat_up() : x.rat_up());
     }
     return out;
 }
@@ -225,7 +227,7 @@ int aux_sign_exact(const Normal &N, const HostZonotope &outer, const HostZonotop
 /// Whether the inner zonotope lies within the two facets of the normal N, as in exact arithmetic.
 bool aux_within(const Normal &N, const HostZonotope &outer, const HostZonotope &inner) {
     const auto [value, size] = aux_rounded(N, outer, inner);
-    // the sum of K rounded terms is off by at most K units of the magnitudes, the normal by one
+    // the sum of K rounded terms is off by at most K units of the magnitudes, the normal by three
     const double K = double((outer.m + inner.m + 2) * 2 * outer.n + 8);
     const double bound = K * 0x1p-52 * size + 0x1p-1000;
     // (a tiny entry of a rounded normal may have lost its digits)
