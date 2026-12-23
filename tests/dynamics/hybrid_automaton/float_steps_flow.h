@@ -73,6 +73,7 @@ struct FloatStepsFlow {
 
         double time_step() const { return dt_; }
 
+        // one window of the run and the point at its end per call
         std::optional<cora::dynamics::alg::Step<>> next() {
             cora::sets::Zonotope window = run_->next();
             return std::optional<cora::dynamics::alg::Step<>>(std::in_place, run_->time_point(),

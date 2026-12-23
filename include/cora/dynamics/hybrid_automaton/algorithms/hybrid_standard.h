@@ -7,14 +7,11 @@
 // alg::Linearization with taylor_terms 10 for a LinParamSys and a NonlinearSys. guard_intersect
 // chooses how the guards are intersected.
 //
-// The reach is proven, at nearest rounding and on every backend, wherever its theorems cover the
-// problem: polytope regions, resets x -> W x + w, alg::Standard for linear or alg::Linearization
-// for nonlinear flows (tensor_order 2, error_bound loop, linear_step closed_form), time_point_swap
-// on, and one zonotope in float64 without a gradient. Every other automaton runs the guard
-// intersections of guard_intersect. The result says which of the two ran (proven).
-//
-// Level sets, alg::Polynomialization or a polynomial start set of nonlinear flows take, on every
-// backend, a proven reach over polynomial zonotopes (Linearization: error loop, closed form).
+// The reach is proven, at nearest rounding and on every backend, where the theorems cover the
+// problem: polytope regions, resets x -> W x + w, alg::Standard or alg::Linearization flows
+// (tensor_order 2, error_bound loop, linear_step closed_form), time_point_swap on, one zonotope
+// in float64 without a gradient; with level sets, alg::Polynomialization or a polynomial start
+// set, over polynomial zonotopes. Other automata run guard_intersect (see proven in the result).
 //
 // Syntax:
 //           sys.reach(problem, alg::HybridStandard{.time_step = {0.01}});

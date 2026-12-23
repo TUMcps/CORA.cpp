@@ -3597,8 +3597,8 @@ PROOF_ROW(
 PROOF_ROW("coracpp/zonotope/separates", "", "zonotope.separates")
 PROOF_ROW(
     "hybridDynamics/hybridAutomaton/reach",
-    "compared only with linear_step coralean and time_point_swap false; the benchmarks run the "
-    "default options",
+    "compared only with CORALean's float steps as the flow and time_point_swap false; the "
+    "benchmarks run the default options",
     "hybridAutomaton.reach")
 PROOF_ROW(
     "hybridDynamics/linearReset/evaluate",
@@ -3648,8 +3648,8 @@ PROOF_ROW(
     "location.potInt")
 PROOF_ROW(
     "hybridDynamics/location/reach",
-    "compared only with linear_step coralean and time_point_swap false; the benchmarks run the "
-    "default options",
+    "compared only with CORALean's float steps as the flow and time_point_swap false; the "
+    "benchmarks run the default options",
     "hybridAutomaton.reach")
 PROOF_ROW("hybridDynamics/nonlinearReset/lift", "", "linearReset.lift nonlinearReset.lift")
 PROOF_ROW("hybridDynamics/nonlinearReset/resolve", "", "linearReset.resolve nonlinearReset.resolve")
