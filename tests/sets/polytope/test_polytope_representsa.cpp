@@ -1,12 +1,13 @@
 // test_polytope_representsa - Polytope::representsa: whether the set is also a set of another type
 
-// Authors:       Claude Sonnet 5.5, Claude Opus 5.5
+// Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Claude Sonnet 5.6
 // Written:       06-November-2026
-// Last update:   19-November-2026
+// Last update:   23-December-2026
 // Reviewed:      ---
 
 // CORA authors: Viktor Kotsev, Mark Wetzlinger, Adrian Kulmburg
 // CORA: contSet/@polytope/representsa_.m
+// PROPERTY: contSet/@polytope/representsa_.m
 // CORA: contSet/@polytope/isemptyobject.m
 // CORA: contSet/@contSet/representsa_emptyObject.m
 // CORA: contSet/@polytope/private/priv_representsa_emptySet.m
@@ -14,11 +15,13 @@
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/global/error.h"
+#include "cora/global/rng.h"
 #include "cora/global/settings.h"
 #include "cora/global/tensor/tensor.h"
 #include "polytope_testing.h"
 #include "testing.h"
 
+#include <cmath>
 #include <string>
 
 using namespace cora;
@@ -88,6 +91,40 @@ void empty_object(const std::string &b) {
           b + ": R^n: never");
 }
 
+/// Random boxes, rotated boxes, halfspaces, points and empty sets: each answers for the type it was
+/// built as.
+void types_of_random_sets(const std::string &b) {
+    Rng rng(19);
+    bool box = true, rotated = true, halfspace = true, point = true, empty = true;
+    for (int trial = 0; trial < 20; ++trial) {
+        const double x = rng.uniform(-5.0, 5.0), y = rng.uniform(-5.0, 5.0),
+                     w = rng.uniform(0.5, 2.0), h = rng.uniform(0.5, 2.0),
+                     s = rng.uniform(0.5, 4.0);
+        const Polytope axes(Tensor({{1.0, 0.0}, {-1.0, 0.0}, {0.0, s}, {0.0, -s}}),
+                            vec({x + w, w - x, s * (y + h), s * (h - y)}));
+        box = box && axes.representsa("interval") && !axes.representsa("halfspace") &&
+              !axes.representsa("emptySet") && !axes.representsa("fullspace");
+        // the same box turned by an angle away from the axes
+        const double t = rng.uniform(0.2, 1.3), c = std::cos(t), d = std::sin(t);
+        const Polytope turned(Tensor({{c, d}, {-c, -d}, {-d, c}, {d, -c}}), vec({w, w, h, h}));
+        rotated = rotated && !turned.representsa("interval") && turned.representsa("zonoBundle");
+        // one row, then a positive multiple of it with a looser offset
+        const Polytope half(Tensor({{c, d}, {s * c, s * d}}), vec({x, s * x + h}));
+        halfspace = halfspace && half.representsa("halfspace") && !half.representsa("interval") &&
+                    !half.representsa("conZonotope");
+        point =
+            point && Polytope(Tensor({{x, y}})).representsa("point") && !axes.representsa("point");
+        // a box whose bounds cross
+        const Polytope none(Tensor({{1.0, 0.0}, {-1.0, 0.0}, {0.0, 1.0}}), vec({x, -x - w, y}));
+        empty = empty && none.representsa("emptySet");
+    }
+    check(box, b + ": random boxes are intervals");
+    check(rotated, b + ": turned boxes are bounded and no intervals");
+    check(halfspace, b + ": parallel rows are one halfspace");
+    check(point, b + ": one vertex is a point");
+    check(empty, b + ": crossing bounds are empty");
+}
+
 } // namespace
 
 
@@ -96,6 +133,7 @@ void empty_object(const std::string &b) {
 int main() {
     test::for_each_backend([](const std::string &b) {
         points_and_extremes(b);
+        types_of_random_sets(b);
         shapes(b);
         empty_object(b);
     });
