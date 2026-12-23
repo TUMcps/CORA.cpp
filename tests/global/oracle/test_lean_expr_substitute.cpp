@@ -19,8 +19,6 @@
 #include "cora/global/expr.h"
 #include "cora/global/json.h"
 #include "cora/global/oracle/oracle.h"
-#include "cora/global/oracle/scalars.h"
-#include "cora/global/tensor/tensor.h"
 #include "expr_program.h"
 #include "oracle_testing.h"
 #include "testing.h"
