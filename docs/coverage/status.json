@@ -2147,6 +2147,7 @@
   "coracpp/polytope/full_dim_tolerance": "property",
   "coracpp/polytope/halfspace_image": "property",
   "coracpp/polytope/hull": "oracle",
+  "coracpp/polytope/row_bounds": "oracle",
   "coracpp/polytope/select_cols": "property",
   "coracpp/polytope/select_rows": "oracle",
   "coracpp/polytope/solver_programs": "property",

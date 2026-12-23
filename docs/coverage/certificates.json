@@ -11882,9 +11882,11 @@
    ],
    "status": "proven",
    "tests": [
+    "tests/global/oracle/test_lean_polytope_row_bounds.cpp",
     "tests/global/oracle/test_lean_specification_check.cpp"
    ],
    "rows": [
+    "coracpp/polytope/row_bounds",
     "specification/specification/check",
     "specification/specification/specification"
    ]
@@ -22355,6 +22357,20 @@
     "contSet/polytope/priv_supportFunc": {
      "ops": [
       "polytope.programs"
+     ],
+     "certified": true
+    }
+   }
+  },
+  "tests/global/oracle/test_lean_polytope_row_bounds.cpp": {
+   "ops": [
+    "specification.check"
+   ],
+   "certified": true,
+   "rows": {
+    "coracpp/polytope/row_bounds": {
+     "ops": [
+      "specification.check"
      ],
      "certified": true
     }

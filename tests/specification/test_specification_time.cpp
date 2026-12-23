@@ -65,12 +65,12 @@ void timed(const std::string &b) {
           b + ": a negative location");
 }
 
-/// An invariant must intersect the set.
+/// An invariant must contain the set.
 void invariant(const std::string &b) {
     const Specification spec = Specification::invariant(box(0, 1, 0, 1));
     check(spec.type() == SpecType::invariant, b + ": the type");
-    check(spec.check(around(0.5, 0.5, 0.1)), b + ": inside intersects");
-    check(spec.check(around(1.05, 0.5, 0.1)), b + ": overlapping intersects");
+    check(spec.check(around(0.5, 0.5, 0.1)), b + ": inside");
+    check(!spec.check(around(1.05, 0.5, 0.1)), b + ": overlapping violates");
     check(!spec.check(around(3.0, 3.0, 0.1)), b + ": disjoint violates");
 }
 

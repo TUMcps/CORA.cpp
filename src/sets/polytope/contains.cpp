@@ -1,14 +1,14 @@
 // contains - whether a polytope contains points or a set
 //
 // A halfspace polytope holds a point if every row is violated by at most tol (absolute); at tol 0
-// that is decided in exact arithmetic (priv_contains_exact), so both answers are proofs. It holds a
-// set if the support function of the set along every row (an equality both ways) is at most the
-// offset up to tol (within_tol). A polytope with vertices counts as its points: it holds a point if
-// it is a vertex up to tol or a convex combination of the vertices (a linear program), and a set is
-// tested on the halfspaces of P. R^n holds everything and is held only by itself; the empty set
-// holds nothing but the empty set. In one dimension a set is its two bounds. Points are decided one
-// by one, a flag each. Only the verdict is returned, no certificate and no scaling. Not a batch.
-// Data that is not finite is refused (Error::reach_set_explosion, priv_check_data).
+// that is decided exactly (priv_contains_exact). It holds a set, without a tolerance unless the
+// caller passes one ("within tol"), if the set's bound along every row (an equality both ways) is
+// at most the offset: rounded up for a zonotope or interval (priv_rows_hold, a proof). A polytope
+// with vertices counts as its points: a point is a vertex up to tol or a convex combination of
+// them, a set is tested on the halfspaces of P. R^n holds everything and is held only by itself;
+// the empty set holds only the empty set. In one dimension a set is its two bounds. Points are
+// decided one by one; only the verdict is returned. Not a batch. Data that is not finite is
+// refused.
 //
 // Syntax:
 //           mask = P.contains(p);
@@ -28,7 +28,7 @@
 //             "approx"            as "exact" for an interval or a zonotope, else
 //                                 Error::not_supported
 //           tol - how far a point or a set may lie outside, absolute; optional, default: the
-//             repository tolerance
+//             repository tolerance for points, 0 for a set
 //
 // Outputs:
 //           mask - one flag per point (..., N), or one flag (...) for a point (n)
@@ -171,6 +171,8 @@ Tensor aux_flags_in_polytope(const Polytope &P, const Tensor &p, double tol) {
 double aux_support(const ContSet &S, const Tensor &like, const Row &direction) {
     if (S.class_id() == ClassId::polytope) {
         const Polytope &Q = static_cast<const Polytope &>(S);
+        // a proven bound, whatever the backend: the verdict rests on it
+        const LinProgCheckScope checked("on");
         return priv_support(priv_host_h(Q.constraints()), direction, true).value;
     }
     const Tensor value = S.support_function(priv_vector_tensor(like, direction));
@@ -363,8 +365,9 @@ bool Polytope::contains(const ContSet &S, const std::string &method, Tol tol_arg
         aux_check_inputs(*this, tol_arg, aux_like(*this), method, S);
     }
 
-    // 1. the tolerance, of finite data only
-    const double tol = priv_finite_tol(tol_arg, aux_like(*this).dtype(), *this, S);
+    // 1. the tolerance, of finite data only; a set is held exactly unless the caller says else
+    const double tol =
+        priv_finite_tol(tol_arg ? tol_arg : Tol(0.0), aux_like(*this).dtype(), *this, S);
     // 2. a single polytope
     aux_require_single(aux_like(*this));
     // 3. the clear cases
@@ -373,11 +376,15 @@ bool Polytope::contains(const ContSet &S, const std::string &method, Tol tol_arg
     if (trivial) {
         return *trivial;
     }
-    // 5. in 1D a set is its two bounds
+    // 5. at tolerance 0 the rows are proven by the directed bounds of the set
+    if (tol == 0 && is_h_rep() && method != "exact:venum" && priv_takes_row_bounds(S)) {
+        return priv_rows_hold(priv_host_h(constraints()), S);
+    }
+    // 6. in 1D a set is its two bounds
     if (dim() == 1) {
         return aux_contains_hull(*this, S, tol);
     }
-    // 6. by the form of the polytope
+    // 7. by the form of the polytope
     return aux_contains_by_form(*this, S, method, tol);
 }
 
