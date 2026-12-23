@@ -862,8 +862,8 @@ slope steps for 0.15 of the time close none of the other three (root margins -2.
 | input and neuron splits | yes (the pieces cover the factor box) | `SetBasedNet.verify_sound` for any covering split | as CORA |
 | ReLU rows `ReLU(x) >= 0`, `>= x` | yes (the true factors satisfy them) | not formalized | as CORA |
 | split and ReLU rows in later refinement iterations | **no** | the rows hold the error factors of the first propagation; the next propagations put new error factors under the same indices | repaired (always): after every iteration the rows keep the input factors, the error factors' share moves into the offsets |
-| dummy splits counted as verified (`isDummySplit`) | **no** | a set without an unstable neuron is not verified by having none; the flags are also tiled (`repmat`) over children ordered by `repelem` | repaired (`drop_dummy_duplicates`): the duplicate child is dropped, the other is refined |
-| a neuron split's bound under an interval center | **no** | the split hyperplane is at the interval's middle, so `x >= 0` does not follow on the child | repaired: the split's rows are raised by the input's error radius (CORALean); `remember_point_splits_only` remembers a bound at a point center only |
+| dummy splits counted as verified (`isDummySplit`) | **no** | a set without an unstable neuron is not verified by having none; the flags are also tiled (`repmat`) over children ordered by `repelem` | repaired (always): the duplicate child is dropped, the other is refined |
+| a neuron split's bound under an interval center | **no** | the split hyperplane is at the interval's middle, so `x >= 0` does not follow on the child | CORA remembers the side as it is. Here, by default (`remember_point_splits_only`), a side is remembered at a point center only; without the option also under an interval center, the split's rows raised by the neuron's error radius. Both are sound: CORALean's `ReluLayer.hold_chainReal`, for whichever splits are remembered. Not recognised: a later child whose box lies wholly beyond a side it holds contains no input of its own, but is not dropped as empty, its bound (of the network with the side held) may stay below the margin at any radius, and a safe instance can stay `unknown`, with both values |
 | single precision on the GPU | **no** (no rounding control) | CORA's `verify.m` casts to `single` | float64 bounds and `verified_margin`; the float64 re-check of the leaves is Phase 2 |
 
 Beyond CORA (Phase 2), every step sound for any choice it optimizes:
@@ -877,9 +877,9 @@ Beyond CORA (Phase 2), every step sound for any choice it optimizes:
 | dual certificate (`dual_certificate`) | yes, for any `lambda >= 0` | weak duality: `w^T beta >= w^T beta + lambda^T (C beta - d)` on the feasible factors, whose least value over the box is `-\|w + C^T lambda\|_1 - lambda^T d`; the rows hold the true factors (splits on the clamped bounds, the ReLU faces with `dr` at its worst); not formalized | the bound of the best `lambda`, evaluated again in float64, and never below the zonotope's (`lambda = 0`) |
 | FSB look-ahead (`fsb`) | no claim (it only picks the neuron) | the children are as for any neuron split | the backward bound of both children, the other bounds held |
 
-The repairs are options, on by default. `tests/nn/neural_network/test_neural_network_verify_witness.cpp`
-runs 60 random 2-input ReLU networks whose properties have unsafe inputs: with the repairs no verdict
-is `unsat`; with `drop_dummy_duplicates` off some are.
+`tests/nn/neural_network/test_neural_network_verify_witness.cpp` runs 60 random 2-input ReLU networks
+whose properties have unsafe inputs: no verdict is `unsat`, on every backend and with both values of
+`remember_point_splits_only`.
 
 ## Counterexamples and their check
 

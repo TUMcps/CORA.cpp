@@ -260,9 +260,9 @@ struct NnVerifyOptions {
     bool fold_one_group = false;     ///< a property folded in one group is folded as well
     bool parts_second_round = false; ///< the parts left open by their share: once more
     bool folded_rounding = false;    ///< folded_margin plus the bounds' float64 rounding bound
-    // the repairs of unsound steps (docs/nn_verification.md), on by default
-    bool drop_dummy_duplicates = true;      ///< a dummy split drops its duplicate child only
-    bool remember_point_splits_only = true; ///< a split bound is remembered at a point center only
+    /// A child of a split neuron remembers its side of zero at a point center only; false: under an
+    /// interval center too, its rows raised by the neuron's error radius. Both are sound.
+    bool remember_point_splits_only = true;
 
     /// Fails with wrong_field_value for an unknown name of a strategy or an option.
     void validate() const;

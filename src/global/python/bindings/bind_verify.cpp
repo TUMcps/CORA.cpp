@@ -221,8 +221,9 @@ void bind_verify(py::module_ &m) {
         optimize_gap,
         "zonotope-alpha and dual_certificate: the largest gap of a set they optimize");
     CORA_VERIFY_FIELD(alpha_step_size, "zonotope-alpha: Adam's step on the slopes");
-    CORA_VERIFY_FIELD(drop_dummy_duplicates, "Repair: a dummy split drops its duplicate only");
-    CORA_VERIFY_FIELD(remember_point_splits_only, "Repair: split bounds at a point center only");
+    CORA_VERIFY_FIELD(remember_point_splits_only,
+                      "A split's side is remembered at a point center only; False: under an "
+                      "interval center too, its rows raised by the error radius (both sound)");
 // CORA's presets and the registered names
 #undef CORA_VERIFY_FIELD
     // the preset of the competition, and CORA's own
