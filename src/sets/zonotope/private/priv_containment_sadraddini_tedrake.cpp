@@ -2,7 +2,8 @@
 //
 // The inner zonotope (c_in, G_in) lies in the outer one if G_in = G_out Gamma and
 // c_in - c_out = G_out beta with |[Gamma beta]|_inf (the largest absolute row sum) at most 1
-// (Sadraddini and Tedrake, CDC 2019, Thm. 3). The program minimizes that row sum.
+// (Sadraddini and Tedrake, CDC 2019, Thm. 3). The program minimizes that row sum; its rows are
+// scaled by powers of two for the absolute tolerances of the solver.
 //
 // Syntax:
 //           double scaling = priv_containment_sadraddini_tedrake(inner, outer);
@@ -12,7 +13,7 @@
 //           outer - a zonotope
 //
 // Outputs:
-//           scaling - the least row sum; at most 1 proves that inner is in outer
+//           scaling - the least row sum; up to 1 the solver finds inner in outer, infinity if none
 //
 // See also: priv_containment_vertex_enumeration
 //
@@ -24,7 +25,7 @@
 
 // Authors:       Claude Opus 5.5
 // Written:       03-November-2026
-// Last update:   ---
+// Last update:   22-December-2026
 // Reviewed:      ---
 
 // CORA authors: Adrian Kulmburg
@@ -130,8 +131,8 @@ double priv_containment_sadraddini_tedrake(const HostZonotope &inner, const Host
     aux_add_absolute_values(lp, block);
     // 6. the row sums of Lambda are at most tau
     aux_add_row_sums(lp, block, mc, mi);
-    // 7. the program's solution
-    const LinProgResult r = linprog(lp);
+    // 7. the solution of the program with scaled rows
+    const LinProgResult r = linprog(linprog_scale_rows(lp));
     // 8. the least row sum, or infinity without a solution
     return r.status == LinProgResult::Status::optimal ? r.fval
                                                       : std::numeric_limits<double>::infinity();

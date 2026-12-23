@@ -38,7 +38,7 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       06-November-2026
-// Last update:   02-December-2026
+// Last update:   22-December-2026
 // Reviewed:      ---
 
 // CORA authors: Mark Wetzlinger, Matthias Althoff
@@ -133,8 +133,9 @@ ReachStep LinearSys::post(const ReachState &state, const alg::LinearReach &alg) 
     const auto [hom, hom_tp, par] = o.wrapping_free
                                         ? aux_wrapping_free(state, e_at, aux)
                                         : aux_standard(state, e_at, aux, o.zonotope_order);
-    // 6. the sets of the step and the state for the next
-    return {hom.plus(par), hom_tp.plus(par), {hom, hom_tp, aux, par, state.trans}};
+    // 6. the sets of the step, which must be finite, and the state for the next
+    return priv_finite_step(
+        {hom.plus(par), hom_tp.plus(par), {hom, hom_tp, aux, par, state.trans}});
 }
 
 } // namespace cora::dynamics

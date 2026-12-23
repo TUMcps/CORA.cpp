@@ -22,6 +22,8 @@
 // CORA: nn/@neuralNetwork/computeFGSMAttack.m
 // PROPERTY: nn/@neuralNetwork/evaluateZonotopeBatch_.m
 // PROPERTY: coracpp/neuralNetwork/crown_windows
+// PROPERTY: coracpp/neuralNetwork/crown_product_planes
+// PROPERTY: coracpp/neuralNetwork/lean_root_check
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
@@ -1507,7 +1509,7 @@ void softmax_lse(const std::string &b) {
                 std::size_t next = 0;
                 std::vector<Tensor> outs{h};
                 for (std::size_t k = 0; k < net.W.size(); ++k) {
-                    const Tensor z = net.linear(k, outs) + net.b[k];
+                    const Tensor z = net.linear(k, outs);
                     outs.push_back(priv_apply(net.activations[k], z));
                     if (net.activations[k] == Activation::identity) {
                         continue;

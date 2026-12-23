@@ -20,7 +20,7 @@
 
 // Authors:       Claude Opus 5.5
 // Written:       03-November-2026
-// Last update:   02-December-2026
+// Last update:   22-December-2026
 // Reviewed:      ---
 
 // CORA authors: Mark Wetzlinger
@@ -69,7 +69,7 @@ double aux_exit_step(const HostZonotope &Z, const std::vector<double> &dir,
     lp.ub.assign(lp.n, 1.0);
     lp.lb[0] = 0.0;
     lp.ub[0] = std::numeric_limits<double>::infinity();
-    const LinProgResult r = linprog(lp);
+    const LinProgResult r = linprog(linprog_scale_rows(lp));
     if (r.status != LinProgResult::Status::optimal) {
         CORA_FAIL(Error::solver_issue, "the linear program has no solution");
     }

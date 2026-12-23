@@ -7962,9 +7962,14 @@
    "status": "proven",
    "note": "the handler runs `Float.SetBasedNet.verifyCrownBab`; `unsat` is `SetBasedNet.verifyCrownBab_verified` at any slopes, multipliers and next neurons (`guides`: CORA.cpp's steps in the search dtype), `sat` `verifyCrownBab_falsified`.",
    "tests": [
-    "tests/global/oracle/test_lean_nn_verify_crown.cpp"
+    "tests/global/oracle/test_lean_nn_verify_crown.cpp",
+    "tests/global/oracle/test_lean_nn_verify_splits.cpp"
    ],
    "rows": [
+    "coracpp/neuralNetwork/crown_bab",
+    "coracpp/neuralNetwork/crown_windows",
+    "coracpp/neuralNetwork/split_memory",
+    "coracpp/neuralNetwork/verify_relu_bab",
     "nn/neuralNetwork/verify"
    ]
   },
@@ -8000,6 +8005,34 @@
     "nn/neuralNetwork/computePGDAttack"
    ]
   },
+  "neuralNetwork.verifyReluBab": {
+   "handler": "src/CORALean/Examples/Oracle/Ops/NnOps.lean: handleNeuralNetworkOp",
+   "lean": [
+    "Float.SetBasedNet.verifyReluBab"
+   ],
+   "theorems": [
+    {
+     "name": "CORALean.Float.SetBasedNet.verifyReluBab_verified",
+     "states": "states the result"
+    },
+    {
+     "name": "CORALean.Float.SetBasedNet.verifyReluBab_graph_verified",
+     "states": "states the result"
+    }
+   ],
+   "status": "proven",
+   "note": "the handler runs `Float.SetBasedNet.verifyReluBab`; `unsat` is `SetBasedNet.verifyReluBab_verified` (on a graph `verifyReluBab_graph_verified`) at any order of the splits, slopes and multipliers (`guides`); it answers `unsat` or `unknown`.",
+   "tests": [
+    "tests/global/oracle/test_lean_nn_verify_splits.cpp"
+   ],
+   "rows": [
+    "coracpp/neuralNetwork/crown_bab",
+    "coracpp/neuralNetwork/crown_windows",
+    "coracpp/neuralNetwork/split_memory",
+    "coracpp/neuralNetwork/verify_relu_bab",
+    "nn/neuralNetwork/verify"
+   ]
+  },
   "neuralNetwork.verifyZonotack": {
    "handler": "src/CORALean/Examples/Oracle/Ops/NnOps.lean: handleNeuralNetworkOp",
    "lean": [
@@ -8024,12 +8057,16 @@
    "tests": [
     "tests/global/oracle/test_lean_nn_verify_crown.cpp",
     "tests/global/oracle/test_lean_nn_verify_presets.cpp",
+    "tests/global/oracle/test_lean_nn_verify_splits.cpp",
     "tests/global/oracle/test_lean_nn_verify_zonotack.cpp"
    ],
    "rows": [
     "coracpp/neuralNetwork/crown_bab",
     "coracpp/neuralNetwork/crown_bounds",
+    "coracpp/neuralNetwork/crown_windows",
+    "coracpp/neuralNetwork/split_memory",
     "coracpp/neuralNetwork/verify_bounding",
+    "coracpp/neuralNetwork/verify_relu_bab",
     "nn/neuralNetwork/verify"
    ]
   },
@@ -13670,6 +13707,7 @@
    "status": "proven",
    "tests": [
     "tests/global/oracle/test_lean_cont_set.cpp",
+    "tests/global/oracle/test_lean_zonotope_contains_witness.cpp",
     "tests/global/oracle/test_lean_zonotope_set_operations.cpp"
    ],
    "rows": [
@@ -13679,7 +13717,8 @@
     "contSet/contSet/ne",
     "contSet/contSet/times",
     "contSet/interval/contains_",
-    "contSet/zonotope/contains_"
+    "contSet/zonotope/contains_",
+    "contSet/zonotope/priv_reduceScale"
    ]
   },
   "zonotope.convHull": {
@@ -14772,6 +14811,25 @@
     "contSet/zonotope/priv_reduceAdaptive",
     "contSet/zonotope/priv_reduceCombastel",
     "contSet/zonotope/reduce"
+   ]
+  },
+  "zonotope.reduceUnderApprox": {
+   "handler": "src/CORALean/Examples/Oracle/Ops/ZonotopeMethods.lean: handleZonotopeOp",
+   "lean": [
+    "Float.Zonotope.reduceUnderApprox"
+   ],
+   "theorems": [
+    {
+     "name": "CORALean.Float.Zonotope.reduceUnderApprox_inner",
+     "states": "inner approximation"
+    }
+   ],
+   "status": "proven",
+   "tests": [
+    "tests/global/oracle/test_lean_zonotope_contains_witness.cpp"
+   ],
+   "rows": [
+    "contSet/zonotope/priv_reduceScale"
    ]
   },
   "zonotope.reduceUnderApproxSum": {
@@ -15930,7 +15988,7 @@
       "interval.contains",
       "zonotope.contains"
      ],
-     "certified": true
+     "certified": false
     },
     "contSet/contSet/decompose": {
      "ops": [
@@ -16309,7 +16367,7 @@
       "interval.contains",
       "zonotope.contains"
      ],
-     "certified": true
+     "certified": false
     },
     "contSet/zonotope/center": {
      "ops": [
@@ -19607,6 +19665,56 @@
     }
    }
   },
+  "tests/global/oracle/test_lean_nn_verify_splits.cpp": {
+   "ops": [
+    "neuralNetwork.verifyCrownBab",
+    "neuralNetwork.verifyReluBab",
+    "neuralNetwork.verifyZonotack"
+   ],
+   "certified": true,
+   "rows": {
+    "coracpp/neuralNetwork/crown_bab": {
+     "ops": [
+      "neuralNetwork.verifyCrownBab",
+      "neuralNetwork.verifyReluBab",
+      "neuralNetwork.verifyZonotack"
+     ],
+     "certified": true
+    },
+    "coracpp/neuralNetwork/crown_windows": {
+     "ops": [
+      "neuralNetwork.verifyCrownBab",
+      "neuralNetwork.verifyReluBab",
+      "neuralNetwork.verifyZonotack"
+     ],
+     "certified": true
+    },
+    "coracpp/neuralNetwork/split_memory": {
+     "ops": [
+      "neuralNetwork.verifyCrownBab",
+      "neuralNetwork.verifyReluBab",
+      "neuralNetwork.verifyZonotack"
+     ],
+     "certified": true
+    },
+    "coracpp/neuralNetwork/verify_relu_bab": {
+     "ops": [
+      "neuralNetwork.verifyCrownBab",
+      "neuralNetwork.verifyReluBab",
+      "neuralNetwork.verifyZonotack"
+     ],
+     "certified": true
+    },
+    "nn/neuralNetwork/verify": {
+     "ops": [
+      "neuralNetwork.verifyCrownBab",
+      "neuralNetwork.verifyReluBab",
+      "neuralNetwork.verifyZonotack"
+     ],
+     "certified": true
+    }
+   }
+  },
   "tests/global/oracle/test_lean_nn_verify_zonotack.cpp": {
    "ops": [
     "neuralNetwork.verifyZonotack"
@@ -22449,6 +22557,22 @@
     }
    }
   },
+  "tests/global/oracle/test_lean_zonotope_contains_witness.cpp": {
+   "ops": [
+    "zonotope.contains",
+    "zonotope.reduceUnderApprox"
+   ],
+   "certified": true,
+   "rows": {
+    "contSet/zonotope/priv_reduceScale": {
+     "ops": [
+      "zonotope.contains",
+      "zonotope.reduceUnderApprox"
+     ],
+     "certified": false
+    }
+   }
+  },
   "tests/global/oracle/test_lean_zonotope_filter_out.cpp": {
    "ops": [
     "zonotope.filterOut"
@@ -22774,7 +22898,7 @@
      "ops": [
       "zonotope.contains"
      ],
-     "certified": true
+     "certified": false
     },
     "contSet/zonotope/convHull_": {
      "ops": [

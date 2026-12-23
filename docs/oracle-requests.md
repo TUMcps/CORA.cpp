@@ -543,6 +543,9 @@ system and its growth factor) and `linearSys.verifySupportFunc` (the verdict, th
 step and the falsifying time; with an input `B`, `uc`, `GU`: the constant input's solution, the outer
 support of the varying input and its inner support for falsification). Departures from CORA, for
 soundness: the step's horizon also shrinks with an input set, and no unverified time is dropped.
+Every system runs it first. Off the lean backend, and only beyond `mu tFinal = 1`, the step size is
+moved by a rounding error so that a step ends at the horizon: CORALean's pass is proven for any step
+size (`verifySupportPassFloat_sound`), its run has no such choice.
 
 CORA.cpp departs from that algorithm in answering "not verified" where an overflow or the step size ends
 the run (`docs/cora-differences.md`). At `nearest` the oracle takes a partial sum that is `-Inf` for

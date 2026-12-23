@@ -66,9 +66,10 @@ struct Children {
 };
 
 /// The constraints of the splits: rows (B, ps, q), offsets (B, ps, pieces - 1), the signed-to-be
-/// neuron ids (B, ps; 0 for none) and the dummy flags (B, ps).
+/// neuron ids (B, ps; 0 for none), the dummy flags (B, ps) and the input's error radius at a
+/// split neuron (B, ps), which raises the rows of a remembered split.
 struct SplitRows {
-    Tensor rows, offsets, ids, dummy;
+    Tensor rows, offsets, ids, dummy, raise;
 };
 
 /// What one batch needs: the sensitivity, the input zonotope, the recorded propagation.
@@ -167,6 +168,9 @@ class ConZonotopeBounding : public Bounding {
                               std::vector<Tensor> *slopes = nullptr, int64_t steps = -1,
                               const ZonoBounds *bounds = nullptr) const;
     // the ReLU-split branch and bound on a frozen zonotope (refinement_method "relu-bab")
+    void aux_relu_bab_alpha(const Tensor &xi, const Tensor &ri, const Tensor &ci, const Tensor &si,
+                            const ZonoInput &in, const ZonoBounds *given, Tensor &excluded,
+                            ZonoPropagation &out);
     std::string aux_relu_bab(NnProblem &problem, std::map<std::string, double> &stats);
     // the ReLU-split branch and bound with CROWN's node bound (refinement_method "crown-bab")
     std::string aux_crown_bab(NnProblem &problem, std::map<std::string, double> &stats);

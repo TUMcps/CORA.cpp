@@ -29,6 +29,7 @@
 
 #include "cora/global/tensor/tensor.h"
 
+#include <array>
 #include <cstdint>
 #include <vector>
 
@@ -69,6 +70,30 @@ struct NnVerifyChoices {
     std::vector<std::vector<std::vector<std::vector<int64_t>>>> splits;
     /// The neurons {l, i} with ReLU rows.
     std::vector<std::vector<std::vector<std::vector<int64_t>>>> relu_neurons;
+};
+
+/// One search of relu-bab on a frozen zonotope, which the oracle bounds again
+/// (lean::verify_relu_bab): the order of the splits, the chords' slopes and each node's
+/// multipliers.
+struct NnReluBabGuide {
+    /// A bounded node: a side per split (true: at least zero), per row of the polytope its
+    /// multipliers (three per neuron of the node, neuron by neuron) and the best row's bound.
+    struct Node {
+        /// The side of each split on the way to the node (true: at least zero).
+        std::vector<bool> path;
+        /// The multipliers of each row of the polytope.
+        std::vector<std::vector<double>> rows;
+        /// The bound of the best row.
+        double bound = 0;
+    };
+    /// The case of the searched interval and the searched polytope.
+    int64_t box_case = 0, polytope = 0;
+    /// The crossing neurons {l, i} in the order of the splits.
+    std::vector<std::array<int64_t, 2>> order;
+    /// The slope of each one's chord.
+    std::vector<double> slopes;
+    /// The bounded nodes.
+    std::vector<Node> nodes;
 };
 
 /// The numbers at which the steps in the search dtype of crown-bab or affine-bab ended, one search

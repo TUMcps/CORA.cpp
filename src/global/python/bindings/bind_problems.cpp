@@ -115,6 +115,27 @@ void bind_reach_problem(py::module_ &m, const char *name, const char *doc) {
         .def_readonly("t_final", &ReachProblem<S>::t_final, "The final time");
 }
 
+/// The result of verify and the loop that decided it.
+void aux_bind_verify_result(py::module_ &m) {
+    py::enum_<VerifyLoop>(m, "VerifyLoop", docs::VerifyLoop)
+        .value("certified", VerifyLoop::certified, docs::VerifyLoop_certified)
+        .value("second", VerifyLoop::second, docs::VerifyLoop_second)
+        .def_property_readonly(
+            "value", [](VerifyLoop loop) { return static_cast<int>(loop); },
+            "The code of the loop.");
+    py::class_<VerifyResult> cls(m, "VerifyResult", docs::VerifyResult);
+    cls.def_readonly("verified", &VerifyResult::verified, docs::VerifyResult_verified)
+        .def_readonly("computation_time", &VerifyResult::computation_time,
+                      docs::VerifyResult_computation_time)
+        .def_readonly("iterations", &VerifyResult::iterations, docs::VerifyResult_iterations)
+        .def_readonly("time_step", &VerifyResult::time_step, docs::VerifyResult_time_step)
+        .def_readonly("num_steps", &VerifyResult::num_steps, docs::VerifyResult_num_steps)
+        .def_readonly("falsification", &VerifyResult::falsification,
+                      docs::VerifyResult_falsification)
+        .def_readonly("decided_by", &VerifyResult::decided_by, docs::VerifyResult_decided_by);
+    def_display(cls);
+}
+
 } // namespace
 
 
@@ -149,18 +170,7 @@ void bind_problems(py::module_ &m) {
             docs::Falsification_x0)
         .def_readonly("time", &Falsification::time, docs::Falsification_time);
 
-
-    // VerifyResult --------------------------------------------------------------------------------
-
-    py::class_<VerifyResult>(m, "VerifyResult", docs::VerifyResult)
-        .def_readonly("verified", &VerifyResult::verified, docs::VerifyResult_verified)
-        .def_readonly("computation_time", &VerifyResult::computation_time,
-                      docs::VerifyResult_computation_time)
-        .def_readonly("iterations", &VerifyResult::iterations, docs::VerifyResult_iterations)
-        .def_readonly("time_step", &VerifyResult::time_step, docs::VerifyResult_time_step)
-        .def_readonly("num_steps", &VerifyResult::num_steps, docs::VerifyResult_num_steps)
-        .def_readonly("falsification", &VerifyResult::falsification,
-                      docs::VerifyResult_falsification);
+    aux_bind_verify_result(m);
 }
 
 // NOLINTEND(backend,clones)

@@ -14,6 +14,7 @@ and Falsification (the algorithms themselves are tested in C++).
 # -----------------------------------------  BEGIN CODE  ----------------------------------------- #
 
 import unittest
+import warnings
 
 import cora
 import numpy as np
@@ -56,6 +57,27 @@ class Verify(unittest.TestCase):
             res = self.sys.verify(**self.problem, specs=specs, alg=alg)
             self.assertIsNotNone(res.falsification, alg)
             self.assertEqual(np.shape(res.falsification.x0), (1,), alg)
+
+    def test_the_result_names_the_loop_that_decided(self):
+        loops = cora.dynamics.VerifyLoop
+        res = self.sys.verify(**self.problem, specs=self.specs)
+        self.assertEqual(res.decided_by, loops.certified)
+        # the certificate is of the lean backend only
+        self.assertIn("a certificate on the lean backend only", str(res))
+        self.assertEqual(repr(res), "<VerifyResult (verified)>")
+        # y' = -y, y <= 5, beside z' = 800 z from 0: the growth bound overflows, and lean has no other loop
+        for backend, loop in (("eigen", loops.second), ("lean", None)):
+            with cora.backend(backend), warnings.catch_warnings():
+                warnings.simplefilter("ignore")
+                none = cora.sets.Zonotope(np.array([0.0]), np.zeros((0, 1)))
+                start = cora.sets.Zonotope(np.array([1.0, 0.0]), np.zeros((0, 2)))
+                below = cora.sets.Polytope(np.array([[1.0]]), np.array([5.0]))
+                sys = cora.dynamics.LinearSys(np.diag([-1.0, 800.0]), np.zeros((2, 1)),
+                                              np.array([[1.0, 0.0]]))
+                res = sys.verify(initial_set=start, input_set=none, t_final=1.0,
+                                 specs=[cora.specification.Specification.safe_set(below)])
+                self.assertEqual(res.decided_by, loop, backend)
+                self.assertEqual(res.verified, loop is not None, backend)
 
     def test_a_missing_specification_list_is_described(self):
         # verify needs the specifications

@@ -34,7 +34,7 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       06-November-2026
-// Last update:   02-December-2026
+// Last update:   22-December-2026
 // Reviewed:      ---
 
 // CORA authors: Mark Wetzlinger, Matthias Althoff
@@ -199,8 +199,9 @@ ReachStep LinearSys::init_reach(const Zonotope &R_init, const std::optional<Zono
     const auto [Rhom, Rhom_tp] = aux_homogeneous(*this, taylor, R_init, R_trans, trans_point, F, o);
     // 9. the wrapping-free algorithm accumulates the input solutions as a box
     const Zonotope Rpar = o.wrapping_free ? in.RV.interval().zonotope() : in.RV;
-    // 10. the sets of the step and the state for the next
-    return {Rhom.plus(in.RV), Rhom_tp.plus(in.RV), {Rhom, Rhom_tp, in.RV, Rpar, R_trans}};
+    // 10. the sets of the step, which must be finite, and the state for the next
+    return priv_finite_step(
+        {Rhom.plus(in.RV), Rhom_tp.plus(in.RV), {Rhom, Rhom_tp, in.RV, Rpar, R_trans}});
 }
 
 } // namespace cora::dynamics

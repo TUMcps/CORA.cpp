@@ -31,7 +31,7 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       06-November-2026
-// Last update:   08-December-2026
+// Last update:   22-December-2026
 // Reviewed:      ---
 
 // CORA authors: Mark Wetzlinger
@@ -50,6 +50,7 @@
 #include "dynamics/linear_sys/private/priv_block.h"
 #include "dynamics/linear_sys/private/priv_steps.h"
 #include "dynamics/linear_sys/private/priv_taylor_lin_sys.h"
+#include "sets/cont_set/private/priv_check_finite.h"
 
 #include <optional>
 #include <string>
@@ -106,7 +107,7 @@ class DecompositionSteps {
     /// The step size.
     double time_step() const { return options_.time_step; }
 
-    /// The next step, none after the last.
+    /// The next step, none after the last; raises if a set of it is not finite.
     std::optional<Step<>> next() {
         // 1. the horizon is reached: no step
         if (k_ >= steps_) {
@@ -114,7 +115,10 @@ class DecompositionSteps {
         }
         // 2. the first step is solved, a later one maps it forward
         Step<> step = k_ == 0 ? first() : later();
-        // 3. the next call gives the following step
+        // 3. sets with NaN or infinity enclose nothing
+        priv_check_finite(step.time_point);
+        priv_check_finite(*step.time_interval);
+        // 4. the next call gives the following step
         ++k_;
         return step;
     }

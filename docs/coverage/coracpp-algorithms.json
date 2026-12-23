@@ -143,6 +143,15 @@
   "coracpp/neuralNetwork/crown_windows": {
    "description": "CROWN's layer bounds of a convolution chain on the windows of the receptive fields"
   },
+  "coracpp/neuralNetwork/crown_product_planes": {
+   "description": "The planes of product layers in crown-bab's passes"
+  },
+  "coracpp/neuralNetwork/lean_root_check": {
+   "description": "The check of the root by a zonotope of the moved inputs only"
+  },
+  "coracpp/neuralNetwork/zono_activations": {
+   "description": "The batched zonotope's lines, softmax line and product planes without a CORALean theorem"
+  },
   "coracpp/neuralNetwork/split_memory": {
    "description": "The clamps of a layer's bounds by remembered neuron splits"
   },
@@ -150,10 +159,16 @@
    "description": "Phase 2 of the verification bounding: memory budget, CROWN, slopes and the root of crown-bab"
   },
   "coracpp/neuralNetwork/verify_dual_bound": {
-   "description": "The dual certificate of verify's check and the ReLU splits under it (relu-bab)"
+   "description": "The dual certificate of verify's check, a bound under factor rows"
+  },
+  "coracpp/neuralNetwork/verify_relu_bab": {
+   "description": "relu-bab: the branch and bound of ReLU splits on a frozen zonotope by the dual certificate of the nodes' phases"
+  },
+  "coracpp/neuralNetwork/verify_registry": {
+   "description": "The registries of verify's strategies by name and the clock of its deadlines"
   },
   "coracpp/neuralNetwork/verify_split_heuristics": {
-   "description": "The heuristics that choose verify's splits and the registries of its strategies"
+   "description": "The heuristics that choose verify's splits"
   },
   "coracpp/neuralNetwork/verify_zonotope_bounding": {
    "description": "Verify's bounding by the output zonotope of evaluate with input splits (bounding \"zonotope\")"
@@ -233,6 +248,16 @@
     "file": "src/nn/neural_network/private/priv_verify_problem.cpp",
     "function": "NnProblem::confirm"
    }
+  },
+  {
+   "rows": [
+    "coracpp/neuralNetwork/verify_split_heuristics"
+   ],
+   "files": [
+    "src/nn/neural_network/private/priv_verify_heuristics.cpp"
+   ],
+   "reason": "The split heuristics only choose which inputs or neurons verify splits; the pieces cover the set for any choice (verify_children_cover), so a poor choice costs time",
+   "checked_by": "nn/neuralNetwork/verify"
   }
  ],
  "excluded": [

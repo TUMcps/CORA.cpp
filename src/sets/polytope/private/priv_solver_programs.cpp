@@ -72,6 +72,9 @@ namespace cora::sets {
 namespace {
 
 constexpr double kInf = std::numeric_limits<double>::infinity();
+/// Rows of the size one up to this factor go to the solver as they are; others are scaled for its
+/// absolute tolerances.
+constexpr double kKeepRows = 0x1p10;
 
 /// The rows row-major.
 std::vector<double> aux_flatten(const Rows &rows) {
@@ -105,7 +108,8 @@ bool aux_solver_finite_along_axes(const HostH &H) {
         }
         costs.push_back(f);
     }
-    const std::vector<LinProgResult> rs = linprog_costs(aux_program_of(H), costs);
+    const std::vector<LinProgResult> rs =
+        linprog_costs(linprog_scale_rows(aux_program_of(H), kKeepRows), costs);
     return std::none_of(rs.begin(), rs.end(), [](const LinProgResult &r) {
         return r.status == LinProgResult::Status::unbounded;
     });
@@ -139,17 +143,23 @@ LinProg aux_chebyshev_program(const HostH &H) {
     return lp;
 }
 
-/// The feasibility program of the hull: sum_k lambda_k v_k = x, sum_k lambda_k = 1, lambda >= 0.
+/// The feasibility program of the hull: sum_k lambda_k v_k = x, sum_k lambda_k = 1, lambda >= 0. In
+/// a coordinate in which all points are near x (closer than 2^-10 of its size), the point x is
+/// taken off, which does not round there: the points would be equal for the solver.
 LinProg aux_hull_program(const Rows &points, const Row &x) {
     const std::size_t n = x.size(), p = points.size();
     LinProg lp;
     lp.n = int(p);
     lp.f.assign(p, 0.0);
     for (std::size_t i = 0; i < n; ++i) {
+        const bool near = std::all_of(points.begin(), points.end(), [&](const Row &v) {
+            return std::abs(v[i] - x[i]) < 0x1p-10 * std::abs(x[i]);
+        });
+        const double origin = near ? x[i] : 0.0;
         for (std::size_t k = 0; k < p; ++k) {
-            lp.Aeq.push_back(points[k][i]);
+            lp.Aeq.push_back(points[k][i] - origin);
         }
-        lp.beq.push_back(x[i]);
+        lp.beq.push_back(x[i] - origin);
     }
     for (std::size_t k = 0; k < p; ++k) {
         lp.Aeq.push_back(1.0);
@@ -312,7 +322,7 @@ std::optional<Row> priv_chebyshev_center(const HostH &H) {
     // 1. the program in the variables (x, r) that maximizes the radius r
     const LinProg lp = aux_chebyshev_program(H);
     // 2. its solution
-    const LinProgResult r = linprog(lp);
+    const LinProgResult r = linprog(linprog_scale_rows(lp, kKeepRows));
     // 3. no solution: empty
     if (r.status == LinProgResult::Status::infeasible) {
         return std::nullopt;
@@ -346,7 +356,7 @@ bool priv_in_hull(const Rows &points, const Row &x) {
     // 2. the program: weights lambda >= 0 that sum to 1 and combine the points to x
     const LinProg lp = aux_hull_program(points, x);
     // 3. the point is in the hull if the program has a solution
-    return linprog(lp).status == LinProgResult::Status::optimal;
+    return linprog(linprog_scale_rows(lp, kKeepRows)).status == LinProgResult::Status::optimal;
 }
 
 std::vector<int64_t> priv_extreme_points(const Rows &points) {

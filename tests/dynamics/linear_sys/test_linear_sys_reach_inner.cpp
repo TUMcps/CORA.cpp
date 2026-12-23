@@ -147,6 +147,29 @@ void outputs_and_checks(const std::string &b) {
           b + ": a technique that is not offered");
 }
 
+/// A state that overflows is refused, also with an input set: reach returned such sets as
+/// completed. A smaller horizon gives every set, and a large decay in one step is no reason to
+/// refuse.
+void sets_that_are_not_finite_are_refused(const std::string &b) {
+    const LinearSys sys(Tensor({{800.0, 0.0}, {0.0, 800.0}}), Tensor::eye(2));
+    const Zonotope X0(Tensor({1.0, 1.0}), Tensor::eye(2) * 0.1);
+    const alg::Inner alg{.time_step = 0.1};
+    ReachProblem<> problem{.initial_set = X0, .t_final = 1.0};
+    const auto refused = [&] {
+        return test::raises([&] { (void)sys.reach(problem, alg); }, Error::reach_set_explosion,
+                            "lower the time_step or t_final");
+    };
+    check(refused(), b + ": a state that overflows");
+    problem.input_set = X0;
+    check(refused(), b + ": a state that overflows, with an input set");
+    problem.t_final = 0.5;
+    check(sys.reach(problem, alg).time_point.size() == 6, b + ": a smaller horizon");
+    const LinearSys decays(Tensor::eye(2) * -800.0);
+    const ReachSet<> R =
+        decays.reach({.initial_set = X0, .t_final = 5.0}, alg::Inner{.time_step = 1});
+    check(R.time_point.size() == 6, b + ": a large decay in a step");
+}
+
 } // namespace
 
 
@@ -159,6 +182,7 @@ int main() {
         the_inner_set_lies_in_the_outer_one(b);
         the_input_is_added_in_every_step(b);
         outputs_and_checks(b);
+        sets_that_are_not_finite_are_refused(b);
     });
     return test::finish("linear_sys reach inner");
 }

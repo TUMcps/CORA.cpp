@@ -716,6 +716,49 @@ void extreme_coefficients() {
               << " answers of the solver have another status than the reference\n";
 }
 
+/// The rows scaled by powers of two: the same program, and a solution of a program with rows of the
+/// sizes 1e-300 to 1e300, where the absolute tolerances of the solver fail.
+void scaled_rows() {
+    // max x + y with x + 2 y <= 4, 3 x + y <= 6 and x - y = 0.5, every row times its own size
+    for (const double size : {1.0, 1e-12, 1e12, 1e-300, 1e300}) {
+        LinProg lp;
+        lp.n = 2;
+        lp.f = {-1.0, -1.0};
+        lp.Aineq = {1.0 * size, 2.0 * size, 3.0, 1.0};
+        lp.bineq = {4.0 * size, 6.0};
+        lp.Aeq = {1.0 * size, -1.0 * size};
+        lp.beq = {0.5 * size};
+        const LinProg scaled = linprog_scale_rows(lp);
+        // one power of two for the coefficients and the right-hand side of a row, exactly
+        const double k = scaled.Aineq[0] / lp.Aineq[0];
+        int exponent = 0;
+        check(std::frexp(k, &exponent) == 0.5 && scaled.Aineq[1] == k * lp.Aineq[1] &&
+                  scaled.bineq[0] / k == lp.bineq[0],
+              "scaled rows: a power of two");
+        check(scaled.Aineq[1] >= 1.0 && scaled.Aineq[1] < 2.0, "scaled rows: of the size one");
+        const LinProgResult r = linprog(scaled);
+        check(r.status == Status::optimal && std::abs(r.x[0] - 1.625) < 1e-9 &&
+                  std::abs(r.x[1] - 1.125) < 1e-9,
+              "scaled rows: the optimum at the size " + std::to_string(std::log10(size)));
+    }
+    // a row whose values do not fit at the size one stays exact: scaled as far as it can be
+    LinProg mixed;
+    mixed.n = 2;
+    mixed.f = {1.0, 1.0};
+    mixed.Aeq = {1e-300, 0.0, 1e300, 1e-300, 0.0, 0.0};
+    mixed.beq = {1e300, 1.0, 0.0};
+    const LinProg out = linprog_scale_rows(mixed);
+    bool exact = true;
+    for (std::size_t i = 0; i < 2; ++i) {
+        const double k = out.beq[i] / mixed.beq[i];
+        exact = exact && std::isfinite(out.beq[i]) && out.beq[i] / k == mixed.beq[i];
+        for (std::size_t j = 2 * i; j < 2 * i + 2; ++j) {
+            exact = exact && out.Aeq[j] / k == mixed.Aeq[j];
+        }
+    }
+    check(exact && out.Aeq[4] == 0.0 && out.beq[2] == 0.0, "scaled rows: exact at the limits");
+}
+
 } // namespace
 
 
@@ -731,6 +774,7 @@ int main() {
     empty_and_one_variable_programs();
     hard_paths();
     extreme_coefficients();
+    scaled_rows();
     return test::finish("linprog");
 }
 
