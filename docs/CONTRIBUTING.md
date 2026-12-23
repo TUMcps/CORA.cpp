@@ -44,6 +44,8 @@ Any system, any algorithm, any set representation, without changing the code aro
 - **`Tensor` operations and set classes**, not loops over `std::vector<double>`: batches, gradients and the GPU then need no
   code of their own. New tensors are made `like` an input. Layout is `(..., rows, cols)`.
 - **Sets are composed from sets**, and each operation is written once.
+- **As simple as possible:** reuse before you write, no option, class or layer without a second real use, dependencies one
+  way (dynamics use sets, sets use `Tensor`), and delete what a change makes unnecessary.
 - **One result and one problem type:** every `reach` returns `ReachSet<S>`, every `simulate` a `Trajectory`; `ReachProblem` and
   `SimulationProblem` serve every system. What is special to one is an extra field. Two plain results are a `std::pair`.
 - **No silent conversion of a set:** a `PolyZonotope` stays one. A missing operation is an error that names it.

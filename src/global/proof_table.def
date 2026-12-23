@@ -2783,7 +2783,10 @@ PROOF_ROW(
     "",
     "neurNetContrSys.verify neurNetContrSys.verifyReach neurNetContrSys.verifyReachPoly")
 PROOF_ROW("contDynamics/nonlinDASys/initReach", "", "nonlinDASys.reach")
+PROOF_ROW("contDynamics/nonlinDASys/linReach", "", "nonlinDASys.reach")
 PROOF_ROW("contDynamics/nonlinDASys/post", "", "nonlinDASys.reach")
+PROOF_ROW("contDynamics/nonlinDASys/priv_linError_mixed_noInt", "", "nonlinDASys.reach")
+PROOF_ROW("contDynamics/nonlinDASys/priv_linError_mixed_noInt_comp", "", "nonlinDASys.reach")
 PROOF_ROW(
     "contDynamics/nonlinearSys/initReach",
     "",

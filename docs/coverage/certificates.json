@@ -8793,7 +8793,10 @@
    "rows": [
     "contDynamics/contDynamics/reach",
     "contDynamics/nonlinDASys/initReach",
+    "contDynamics/nonlinDASys/linReach",
     "contDynamics/nonlinDASys/post",
+    "contDynamics/nonlinDASys/priv_linError_mixed_noInt",
+    "contDynamics/nonlinDASys/priv_linError_mixed_noInt_comp",
     "coracpp/nonlinDASys/reach"
    ]
   },
@@ -21082,7 +21085,25 @@
      ],
      "certified": true
     },
+    "contDynamics/nonlinDASys/linReach": {
+     "ops": [
+      "nonlinDASys.reach"
+     ],
+     "certified": true
+    },
     "contDynamics/nonlinDASys/post": {
+     "ops": [
+      "nonlinDASys.reach"
+     ],
+     "certified": true
+    },
+    "contDynamics/nonlinDASys/priv_linError_mixed_noInt": {
+     "ops": [
+      "nonlinDASys.reach"
+     ],
+     "certified": true
+    },
+    "contDynamics/nonlinDASys/priv_linError_mixed_noInt_comp": {
      "ops": [
       "nonlinDASys.reach"
      ],
