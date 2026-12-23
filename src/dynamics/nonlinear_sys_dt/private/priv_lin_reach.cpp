@@ -5,7 +5,8 @@
 // box of the step: tensor order 2 keeps the center of the Hessians as a quadratic map of the set
 // and the radius as a box; tensor order 3 maps the Hessian at p and bounds the third derivatives.
 // The result is reduced to zonotope_order. The states keep their class (a zonotope or a polynomial
-// zonotope); the error is a zonotope, computed on the zonotope enclosure of the states.
+// zonotope); the error is a zonotope, computed on the zonotope enclosure of the states. States with
+// NaN or infinite entries are refused (Error::reach_set_explosion).
 //
 // Syntax:
 //           auto [X, error] = priv_lin_reach(sys, R, U, alg);
@@ -31,7 +32,7 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       24-November-2026
-// Last update:   14-December-2026
+// Last update:   23-December-2026
 // Reviewed:      ---
 
 // CORA authors: Matthias Althoff, Niklas Kochdumper
@@ -52,6 +53,7 @@
 #include "cora/sets/zonotope/zonotope.h"
 #include "dynamics/nonlinear_sys/private/priv.h"
 #include "dynamics/nonlinear_sys_dt/private/priv.h"
+#include "sets/cont_set/private/priv_check_finite.h"
 
 #include <cstddef>
 #include <cstdint>
@@ -180,6 +182,13 @@ Zonotope aux_error(const NonlinearSys &f, const S &Rdelta, const std::optional<Z
     }
 }
 
+/// The states X of a step, refused if they have NaN or infinite entries.
+template <class S>
+S aux_finite(S X) {
+    priv_check_finite_discrete(X);
+    return X;
+}
+
 } // namespace
 
 
@@ -246,8 +255,8 @@ std::pair<S, Zonotope> priv_lin_reach(const NonlinearSysDT &sys, const S &R,
     const S Rtp = Rdelta.linear_map(J.x) + (Udelta + f0);
     // 5. the error of the step, on the zonotope enclosure of the states (a zonotope is its own)
     const Zonotope error = aux_error(f, Rdelta, U0, p_x, pt.p_u, alg);
-    // 6. the states at step k + 1, reduced, and the error that was added
-    return {(Rtp + error).reduce(alg.zonotope_order), error};
+    // 6. the states at step k + 1, reduced and finite, and the error that was added
+    return {aux_finite((Rtp + error).reduce(alg.zonotope_order)), error};
 }
 
 template std::pair<Zonotope, Zonotope> priv_lin_reach<Zonotope>(const NonlinearSysDT &,

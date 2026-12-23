@@ -178,7 +178,7 @@ void sets_that_are_not_finite_are_refused(const std::string &b) {
         return sys.reach(problem, alg::DiscreteStandard{}).time_point.size();
     };
     check(last(X0, 3) == 4, b + ": a smaller horizon");
-    check(test::raises([&] { (void)last(X0, 4); }, Error::reach_set_explosion, "t_final"),
+    check(test::raises([&] { (void)last(X0, 4); }, Error::reach_set_explosion, "discrete-time"),
           b + ": a state that overflows");
     check(test::raises([&] { (void)last(PolyZonotope(X0), 4); }, Error::reach_set_explosion),
           b + ": a state that overflows, a polynomial zonotope");

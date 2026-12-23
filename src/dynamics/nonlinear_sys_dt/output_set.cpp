@@ -9,7 +9,8 @@
 // computed on the zonotope enclosure of the states.
 //
 // Raises Error::wrong_value if R has no time points; Error::not_supported or
-// Error::dimension_mismatch if X or U is no single zonotope of the right dimension.
+// Error::dimension_mismatch if X or U is no single zonotope of the right dimension;
+// Error::reach_set_explosion if the outputs have NaN or infinite entries.
 //
 // Syntax:
 //           Y = sys.output_set(R, problem, alg);
@@ -39,7 +40,7 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       24-November-2026
-// Last update:   14-December-2026
+// Last update:   23-December-2026
 // Reviewed:      ---
 
 // CORA authors: Mark Wetzlinger, Laura Luetzow
@@ -61,6 +62,7 @@
 #include "cora/sets/zonotope/zonotope.h"
 #include "dynamics/nonlinear_sys/private/priv.h"
 #include "dynamics/nonlinear_sys_dt/private/priv.h"
+#include "sets/cont_set/private/priv_check_finite.h"
 
 #include <cstdint>
 #include <optional>
@@ -219,8 +221,11 @@ std::pair<S, Zonotope> aux_output_set(const NonlinearSysDT &sys, const Nonlinear
             return aux_error(g, P, Zonotope(R), alg, sys.output_dim());
         }
     }();
-    // 3. the output set: the linear part around the value at the point, plus the error
-    return {(first + P.y0) + error, error};
+    // 3. the output set: the linear part around the value at the point, plus the error; finite
+    S Y = (first + P.y0) + error;
+    priv_check_finite_discrete(Y);
+    // 4. the output set and its error
+    return {std::move(Y), error};
 }
 
 } // namespace

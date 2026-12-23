@@ -25,7 +25,7 @@
 
 // Authors:       Claude Sonnet 5.5
 // Written:       08-December-2026
-// Last update:   ---
+// Last update:   23-December-2026
 // Reviewed:      ---
 
 // CORA authors: Matthias Althoff
@@ -41,6 +41,7 @@
 #include "cora/sets/zonotope/zonotope.h"
 #include "dynamics/linear_sys/private/priv.h"
 #include "dynamics/nonlin_das_sys/private/priv.h"
+#include "sets/cont_set/private/priv_check_finite.h"
 
 #include <optional>
 #include <utility>
@@ -111,6 +112,9 @@ class DaeLinearizationSteps {
             before.error_y, problem_.input_set, u_trans, decomposition_, options_);
         after.time_point = after.time_point.reduce(options_.zonotope_order);
         after.time_interval = after.time_interval.reduce(options_.zonotope_order);
+        // the sums of the reduction may overflow
+        priv_check_finite(after.time_point);
+        priv_check_finite(after.time_interval);
         last_ = std::move(after);
     }
 

@@ -10,7 +10,7 @@
 
 // Authors:       Claude Opus 5.5, Claude Sonnet 5.6
 // Written:       09-November-2026
-// Last update:   22-December-2026
+// Last update:   23-December-2026
 // Reviewed:      ---
 
 // CORA.cpp only: the declarations of the private functions of nonlinear_sys.
@@ -31,6 +31,7 @@
 #include "dynamics/linear_sys/private/priv_block.h"
 #include "dynamics/linear_sys/private/priv_steps.h"
 #include "dynamics/linear_sys/private/priv_taylor_lin_sys.h"
+#include "sets/cont_set/private/priv_check_finite.h"
 
 #include <cstdint>
 #include <functional>
@@ -73,8 +74,18 @@ void priv_affine_step_set_expm(std::function<Tensor(const Tensor &)> expm);
 std::optional<sets::Zonotope> priv_centered_inputs(const Tensor &like, int64_t m,
                                                    const std::optional<sets::Zonotope> &U);
 
-/// The failure of a linearization error beyond 1e100: the reachable set explodes.
+/// The failure of a linearization error that is NaN or beyond 1e100: the reachable set explodes.
 void priv_check_exploded(const Tensor &error);
+
+
+/// The step whose sets are returned: refused if one has NaN or infinite entries. The error of a
+/// linear f is 0, so that only its sets show a step that is too large.
+template <class Step>
+Step priv_finite_step(Step step) {
+    sets::priv_check_finite(step.time_interval);
+    sets::priv_check_finite(step.time_point);
+    return step;
+}
 
 
 // The errors and the steps ------------------------------------------------------------------------

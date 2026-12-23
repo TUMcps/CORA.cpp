@@ -25,7 +25,7 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Sonnet 5.6
 // Written:       08-December-2026
-// Last update:   22-December-2026
+// Last update:   23-December-2026
 // Reviewed:      ---
 
 // CORA authors: Matthias Althoff, Niklas Kochdumper, Mark Wetzlinger
@@ -46,6 +46,7 @@
 #include "dynamics/nonlinear_sys/private/priv_poly_steps.h"
 
 #include <optional>
+#include <utility>
 
 using namespace cora::sets;
 
@@ -85,7 +86,8 @@ class LinearizationStepper {
             step_->time_point = step_->time_point.reduce(options_.zonotope_order);
             step_->time_interval = step_->time_interval.reduce(options_.zonotope_order);
         }
-        // 3. the step
+        // 3. the step, which must be finite
+        step_ = priv_finite_step(std::move(*step_));
         return Step<>{step_->time_point, step_->time_interval, options_.time_step};
     }
 

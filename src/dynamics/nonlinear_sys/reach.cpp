@@ -66,7 +66,7 @@
 
 // Authors:       Claude Opus 5.5, Claude Sonnet 5.6
 // Written:       02-November-2026
-// Last update:   22-December-2026
+// Last update:   23-December-2026
 // Reviewed:      ---
 
 // CORA authors: Matthias Althoff, Niklas Kochdumper, Mark Wetzlinger
@@ -100,6 +100,7 @@
 #include <cstdint>
 #include <optional>
 #include <string>
+#include <utility>
 #include <variant>
 #include <vector>
 
@@ -263,7 +264,8 @@ NonlinearStep NonlinearSys::init_reach(const Zonotope &R0, const std::optional<Z
     // 1. the algorithm and its options
     const alg::Linearization &options = aux_fixed(alg);
     // 2. the first step from the error 0
-    return priv_lin_reach(*this, R0, R0.center().expand_dims(-1).zeros_like(), U, options);
+    return priv_finite_step(
+        priv_lin_reach(*this, R0, R0.center().expand_dims(-1).zeros_like(), U, options));
 }
 
 // post reduces the sets that init_reach returns, and keeps the error.
@@ -283,8 +285,8 @@ NonlinearStep NonlinearSys::post(const NonlinearStep &step, const std::optional<
     next.time_point = next.time_point.reduce(options.zonotope_order);
     // 4. the set over the step, reduced
     next.time_interval = next.time_interval.reduce(options.zonotope_order);
-    // 5. the step
-    return next;
+    // 5. the step, which must be finite
+    return priv_finite_step(std::move(next));
 }
 
 
@@ -340,7 +342,8 @@ PolyNonlinearStep NonlinearSys::init_reach(const PolyZonotope &R0, const std::op
     }
 
     // 1. CORA starts from the error 0
-    return aux_poly_step(*this, R0, R0.center().expand_dims(-1).zeros_like(), U, alg);
+    return priv_finite_step(
+        aux_poly_step(*this, R0, R0.center().expand_dims(-1).zeros_like(), U, alg));
 }
 // The first step of "lin" from a polynomial zonotope, also with the error 0.
 PolyNonlinearStep NonlinearSys::init_reach(const PolyZonotope &R0, const std::optional<Zonotope> &U,
@@ -352,7 +355,8 @@ PolyNonlinearStep NonlinearSys::init_reach(const PolyZonotope &R0, const std::op
     }
 
     // 1. the first step from the error 0
-    return aux_poly_step(*this, R0, R0.center().expand_dims(-1).zeros_like(), U, alg);
+    return priv_finite_step(
+        aux_poly_step(*this, R0, R0.center().expand_dims(-1).zeros_like(), U, alg));
 }
 
 // post reduces the sets that init_reach returns, and keeps the error.
@@ -368,8 +372,9 @@ PolyNonlinearStep NonlinearSys::post(const PolyNonlinearStep &step,
     // 1. the step from the end of the one before
     const PolyNonlinearStep next = aux_poly_step(*this, step.time_point, step.error, U, alg);
     // 2. both sets reduced
-    return {next.time_interval.reduce(alg.zonotope_order),
-            next.time_point.reduce(alg.zonotope_order), next.error};
+    return priv_finite_step(PolyNonlinearStep{next.time_interval.reduce(alg.zonotope_order),
+                                              next.time_point.reduce(alg.zonotope_order),
+                                              next.error});
 }
 
 PolyNonlinearStep NonlinearSys::post(const PolyNonlinearStep &step,
@@ -385,12 +390,14 @@ PolyNonlinearStep NonlinearSys::post(const PolyNonlinearStep &step,
     const PolyNonlinearStep next = aux_poly_step(*this, step.time_point, step.error, U, alg);
     // 2. the reduction of the step that keeps zero independent generators, where that applies
     if (priv_is_proven_poly_step(alg)) {
-        return {priv_poly_reduce_cora(next.time_interval, alg.zonotope_order),
-                priv_poly_reduce_cora(next.time_point, alg.zonotope_order), next.error};
+        return priv_finite_step(PolyNonlinearStep{
+            priv_poly_reduce_cora(next.time_interval, alg.zonotope_order),
+            priv_poly_reduce_cora(next.time_point, alg.zonotope_order), next.error});
     }
     // 3. else both sets reduced
-    return {next.time_interval.reduce(alg.zonotope_order),
-            next.time_point.reduce(alg.zonotope_order), next.error};
+    return priv_finite_step(PolyNonlinearStep{next.time_interval.reduce(alg.zonotope_order),
+                                              next.time_point.reduce(alg.zonotope_order),
+                                              next.error});
 }
 
 ReachSet<PolyZonotope>
