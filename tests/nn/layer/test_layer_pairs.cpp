@@ -7,16 +7,18 @@
 // the list as given (each entry named by its class, a network of pairs listing its maps and
 // activations, the cast keeping the list); the refusals.
 
-// Authors:       Claude Opus 5.5
+// Authors:       Claude Opus 5.5, Claude Sonnet 5.6
 // Written:       14-December-2026
-// Last update:   14-December-2026
+// Last update:   23-December-2026
 // Reviewed:      ---
 
 // CORA.cpp only: CORA evaluates the layers as written; this port evaluates their pairs (#484)
+// PROPERTY: coracpp/neuralNetwork/layer_pairs
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/global/error.h"
+#include "cora/global/rng.h"
 #include "cora/global/settings.h"
 #include "cora/global/tensor/tensor.h"
 #include "cora/nn/layer/layer.h"
@@ -146,6 +148,37 @@ void the_list_as_given(const std::string &b) {
           b + ": the cast keeps the list");
 }
 
+/// Random lists of linear layers and activations: the pairs evaluate as the list, layer by layer.
+void random_lists(const std::string &b) {
+    Rng rng(31);
+    bool same = true;
+    for (int trial = 0; trial < 30; ++trial) {
+        // a list of five entries, and the values it should give
+        std::vector<AnyLayer> list;
+        const Tensor x = Tensor::from_data(rng.uniform(6, -1.0, 1.0), {3, 2});
+        Tensor expected = x;
+        // a linear layer, or one of three activations
+        for (int k = 0; k < 5; ++k) {
+            const int kind = int(rng.uniform(0.0, 3.999));
+            if (kind == 0) {
+                const Tensor W = Tensor::from_data(rng.uniform(4, -1.0, 1.0), {2, 2}),
+                             c = Tensor::from_data(rng.uniform(2, -1.0, 1.0), {2});
+                list.push_back(Linear(W, c));
+                expected = expected.matmul(W.matrix_transpose()) + c;
+            } else {
+                list.push_back(kind == 1   ? AnyLayer(ReLU(2))
+                               : kind == 2 ? AnyLayer(Sigmoid(2))
+                                           : AnyLayer(Tanh(2)));
+                expected = kind == 1   ? expected.maximum(0.0)
+                           : kind == 2 ? expected.sigmoid()
+                                       : expected.tanh();
+            }
+        }
+        same = same && test::close(NeuralNetwork(list).evaluate(x), expected, 1e-12);
+    }
+    check(same, b + ": the pairs evaluate as the list");
+}
+
 void wrong_lists_are_refused(const std::string &b) {
     const Linear A(Tensor({{1.0, -1.0}, {0.5, 2.0}}), Tensor({0.25, -0.5}));
     // an empty list, and sizes that are missing or do not fit
@@ -181,6 +214,7 @@ int main() {
         the_same_networks_as_the_pairs(b);
         the_list_as_given(b);
         wrong_lists_are_refused(b);
+        random_lists(b);
     });
     return test::finish("AnyLayer::pairs layer");
 }

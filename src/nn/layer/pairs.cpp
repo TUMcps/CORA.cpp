@@ -27,10 +27,11 @@
 
 // Authors:       Claude Opus 5.5
 // Written:       14-December-2026
-// Last update:   ---
+// Last update:   23-December-2026
 // Reviewed:      ---
 
 // CORA.cpp only: CORA stores the layers as written; this port stores the pairs (#484)
+// CORA.cpp: coracpp/neuralNetwork/layer_pairs
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 

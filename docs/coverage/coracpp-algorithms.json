@@ -284,6 +284,21 @@
   },
   "coracpp/neuralNetwork/trig_lines": {
    "description": "The range and the line of sin and cos over a range (sine activations)"
+  },
+  "coracpp/neuralNetwork/layer_pairs": {
+   "description": "A network's list of layers as the pairs of a linear map and an activation"
+  },
+  "coracpp/neuralNetwork/conv_windows": {
+   "description": "A convolution or a gather on windows side by side, for verify's input splitting"
+  },
+  "coracpp/neuralNetwork/product_layer": {
+   "description": "The product of the two halves of the inputs as a layer, and its line on a zonotope"
+  },
+  "coracpp/neuralNetwork/reciprocal_layer": {
+   "description": "The reciprocal 1 / max(x, 1) as a layer, and its line"
+  },
+  "coracpp/neuralNetwork/sign_layer": {
+   "description": "The sign as a layer, and its line"
   }
  },
  "suggestions": [

@@ -325,6 +325,7 @@ void refusals() {
          "NeuralNetwork.evaluate"},
         {"approx_errors of three dimensions", [&] { relu.approx_errors(three); }, size,
          "NeuralNetwork.approx_errors"},
+        // what the paths for constrained zonotopes, verify and the methods refuse
         {"a batch of constrained zonotopes", [&] { relu.evaluate_con_zonotope(batch); },
          Error::not_supported, "NeuralNetwork.evaluate_con_zonotope"},
         {"a dual step of 0",
@@ -334,7 +335,7 @@ void refusals() {
              relu.verify(property, 1.0, o);
          },
          Error::wrong_field_value, "NeuralNetwork.verify"},
-        // ridge regression for a zonotope, and the cases below it
+        // a method that only polynomial zonotopes take
         {"ridge regression for a zonotope",
          [&] {
              sigmoid.evaluate(Zonotope(Tensor::zeros({2}), Tensor::eye(2)),
@@ -353,6 +354,7 @@ void bounds_that_are_not_finite(const std::string &b) {
         return Y.center().isfinite().min().item() != 0 &&
                Y.generators().isfinite().min().item() != 0;
     };
+    // one neuron of each kind, the identity map before it
     for (const Activation a :
          {Activation::identity, Activation::relu, Activation::sigmoid, Activation::tanh,
           Activation::square, Activation::sign, Activation::floor, Activation::reciprocal}) {
@@ -361,6 +363,7 @@ void bounds_that_are_not_finite(const std::string &b) {
         for (const PolyMethod method : {PolyMethod::singh, PolyMethod::regression}) {
             NnOptions options;
             options.poly_method = method;
+            // NaN or Inf in the center or a generator: refused, or a set that is not finite
             bool none = true;
             for (const auto &[c, g] : std::vector<std::pair<double, double>>{
                      {inf, 1.0}, {-inf, 1.0}, {nan, 1.0}, {1.0, inf}, {1.0, nan}}) {

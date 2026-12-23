@@ -21,10 +21,11 @@
 
 // Authors:       Claude Opus 5.5
 // Written:       14-December-2026
-// Last update:   ---
+// Last update:   23-December-2026
 // Reviewed:      ---
 
 // CORA.cpp only: the floor of VNN-COMP's networks has no CORA layer
+// CORA.cpp: coracpp/neuralNetwork/floor_line
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
