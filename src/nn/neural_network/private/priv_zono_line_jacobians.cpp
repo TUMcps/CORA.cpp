@@ -2,7 +2,7 @@
 //
 // The partial derivatives of a line's slope, offset and radius in l and u for the reverse pass: the
 // square's and Singh's sigmoid and tanh; the other lines are held (derivative 0). Those of the line
-// by the extreme points are in priv_bounds_line.cpp.
+// by the secant are in priv_bounds_line.cpp.
 //
 // See also: priv_zono_batch.h, priv_zono_lines.cpp, priv_bounds_line.cpp
 

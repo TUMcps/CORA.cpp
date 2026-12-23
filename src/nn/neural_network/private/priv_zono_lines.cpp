@@ -2,7 +2,7 @@
 //
 // Picks the line of an activation other than ReLU and Singh's sigmoid and tanh: the chord-tangent
 // band of the square, the steps' ranges, the chords of exp and the reciprocals, the cube, sin and
-// cos, the monotone lines and the line by the extreme points (priv_bounds_line.cpp). No formula is
+// cos, the monotone lines and the line by the secant (priv_bounds_line.cpp). No formula is
 // here.
 //
 // See also: priv_zono_batch.h, priv_bounds_line.cpp, evaluate.cpp
