@@ -99,6 +99,13 @@ void aux_weight_fields(std::vector<Operand> &fields, const std::optional<VerifyW
     fields.push_back({"a", weight->a});
 }
 
+/// The field of the curvature from the speed (matrix: no field, the default).
+void aux_curvature_field(std::vector<Operand> &fields, bool speed) {
+    if (speed) {
+        fields.push_back({"curvature", Wire(Json("speed"), "")});
+    }
+}
+
 
 /// An output set {c, G, r}.
 SoundOutputSet aux_output_set(const Reply &set) {
@@ -485,10 +492,11 @@ Zonotope LinearSys::error_solution_adaptive(const Zonotope &Vdyn,
 std::optional<std::vector<std::optional<VerifyZonotopeStep>>> LinearSys::verify_zonotope_pass(
     const cora::Tensor &x0, const cora::Tensor &G0, const cora::Tensor &uc, const cora::Tensor &GU,
     const std::vector<VerifyZonotopeSpec> &specs, const std::vector<VerifyZonotopeGridStep> &grid,
-    const std::optional<VerifyWeight> &weight) const {
+    const std::optional<VerifyWeight> &weight, bool speed) const {
     std::vector<Operand> fields = aux_zonotope_fields(A_, B_, C_, x0, G0, uc, GU, specs);
     fields.push_back({"grid", Wire(aux_grid_json(grid), "")});
     aux_weight_fields(fields, weight);
+    aux_curvature_field(fields, speed);
     const Reply r = ask("linearSys.verifyZonotopePass", fields);
     // null steps: a step's enclosures are not computed (an empty grid has no steps either way)
     const std::vector<Reply> steps = r.list("steps");
@@ -531,6 +539,7 @@ std::optional<std::vector<AdaptiveSoundStep>> LinearSys::reach_adaptive_sound(
     fields.push_back({"levels", request.levels});
     fields.push_back({"skip", skip});
     fields.push_back({"maxTrials", request.max_trials});
+    aux_curvature_field(fields, request.speed);
     // the steps, if there are any
     const std::optional<Reply> r =
         aux_ask_steps("linearSys.reachAdaptiveSound", fields, "a step of the finest level exceeds");
@@ -554,6 +563,7 @@ std::optional<std::vector<StandardSoundStep>> LinearSys::reach_standard_sound(
     fields.push_back({"timeStep", request.time_step});
     fields.push_back({"steps", request.steps});
     fields.push_back({"zonotopeOrder", request.zonotope_order});
+    aux_curvature_field(fields, request.speed);
     const std::optional<Reply> r =
         aux_ask_steps("linearSys.reachStandardSound", fields, "a step has no enclosure");
     if (!r) {
@@ -577,7 +587,7 @@ LinearSys::verify_zonotope_run(const cora::Tensor &x0, const cora::Tensor &G0,
                                const std::vector<VerifyZonotopeSpec> &specs,
                                const std::vector<std::vector<VerifyZonotopeGridStep>> &passes,
                                const std::vector<VerifyZonotopeWitness> &witnesses, double t_final,
-                               const std::optional<VerifyWeight> &weight) const {
+                               const std::optional<VerifyWeight> &weight, bool speed) const {
     std::vector<Operand> fields = aux_zonotope_fields(A_, B_, C_, x0, G0, uc, GU, specs);
     // the passes' grids and the witnesses
     Json jp = Json::array();
@@ -596,6 +606,7 @@ LinearSys::verify_zonotope_run(const cora::Tensor &x0, const cora::Tensor &G0,
     fields.push_back({"witnesses", Wire(jw, "")});
     fields.push_back({"tFinal", t_final});
     aux_weight_fields(fields, weight);
+    aux_curvature_field(fields, speed);
     // true, false, or null for undecided
     const Reply r = ask("linearSys.verifyZonotopeRun", fields);
     const Reply v = r.member("verdict");

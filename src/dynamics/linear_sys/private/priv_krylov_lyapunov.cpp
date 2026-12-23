@@ -70,7 +70,7 @@ double aux_quad_bound(const std::vector<double> &M, int64_t n) {
                        ? 0.0
                        : lean_absolute(M[size_t(i * n + j)]) + lean_absolute(M[size_t(j * n + i)]);
         });
-        rows[size_t(i)] = M[size_t(i * n + i)] + lean_half(other);
+        rows[size_t(i)] = M[size_t(i * n + i)] + lean_half_rounded(other);
     }
     double bound = 0.0;
     for (int64_t i = n; i-- > 0;) {
@@ -121,10 +121,10 @@ std::vector<double> aux_error_bounds(const std::vector<double> &P, const std::ve
     return C;
 }
 
-/// C_W = |PA + (PA)' + I| entrywise, PA by the rows of the sparse A (a zero entry of A adds a
-/// zero).
-std::vector<double> aux_flow_bounds(const std::vector<double> &P, const SparseMatrix &A,
-                                    int64_t n) {
+/// C_W = |PA + (PA)' + I - 2 growth P| entrywise, PA by the rows of the sparse A (a zero entry of
+/// A adds a zero).
+std::vector<double> aux_flow_bounds(const std::vector<double> &P, const SparseMatrix &A, int64_t n,
+                                    double growth) {
     const std::vector<int64_t> &start = A.row_start(), &cols = A.columns();
     const std::vector<double> &vals = A.values();
     std::vector<double> PA(size_t(n * n), 0.0);
@@ -149,8 +149,9 @@ std::vector<double> aux_flow_bounds(const std::vector<double> &P, const SparseMa
         for (int64_t j = i; j < n; ++j) {
             const double sum = PA[size_t(i * n + j)] + PA[size_t(j * n + i)];
             const double w = sum + (i == j ? 1.0 : 0.0);
-            PA[size_t(i * n + j)] = PA[size_t(j * n + i)] =
-                lean_maximum(lean_absolute(w), lean_absolute(w));
+            const double up = growth * P[size_t(i * n + j)], lo = growth * P[size_t(j * n + i)];
+            PA[size_t(i * n + j)] = lean_absolute((w - up) - up);
+            PA[size_t(j * n + i)] = lean_absolute((w - lo) - lo);
         }
     }
     return PA;
@@ -201,7 +202,8 @@ bool aux_try_method(LyapunovSlot &slot, const SparseMatrix &M, LyapunovMethod me
 // The certificate ---------------------------------------------------------------------------------
 
 LyapunovCertificate priv_lyapunov_certificate(const SparseMatrix &A, const std::vector<double> &P,
-                                              const std::vector<double> &L, double a) {
+                                              const std::vector<double> &L, double a,
+                                              double growth) {
     // 1. the number of rows
     const int64_t n = A.rows();
     // 2. E = |P - aI - L'L| and its Gershgorin bound
@@ -210,10 +212,10 @@ LyapunovCertificate priv_lyapunov_certificate(const SparseMatrix &A, const std::
     LyapunovCertificate c;
     c.lower = a - rho_E;
     c.upper = aux_quad_bound(P, n);
-    // 4. W = |PA + (PA)' + I| and gap = 1 - rho_W
-    const double gap = 1.0 - aux_quad_bound(aux_flow_bounds(P, A, n), n);
-    // 5. rate = -(gap / (upper + upper))
-    c.rate = -(gap / (c.upper + c.upper));
+    // 4. W = |PA + (PA)' + I - 2 growth P| and gap = 1 - rho_W
+    const double gap = 1.0 - aux_quad_bound(aux_flow_bounds(P, A, n, growth), n);
+    // 5. rate = growth - gap / (upper + upper)
+    c.rate = growth + -(gap / (c.upper + c.upper));
     // 6. P is accepted if exactly symmetric, and lower, gap and upper are positive
     c.ok = aux_symmetric(P, n) && 0.0 < c.lower && 0.0 < gap && 0.0 < c.upper;
     // 7. the certificate

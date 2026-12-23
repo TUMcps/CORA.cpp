@@ -152,6 +152,11 @@ void aux_fixtures() {
                  Tensor({{1.0}, {0.0}, {0.5}}), Tensor({{1.0, 1.0, 0.0}}),
                  Zonotope(Tensor::from_data({1.0, -1.0, 0.5}, {3}), Tensor::zeros({0, 3})),
                  Zonotope(Tensor::from_data({1.0}, {1}), Tensor::zeros({0, 1})), 0.125, 10});
+    // start vectors whose squares underflow, and one of zeros
+    aux_compare("tiny start",
+                {Tensor({{-0.5, 1.0}, {-1.0, -0.5}}), Tensor({{0.0}, {1.0}}), std::nullopt,
+                 Zonotope(Tensor({0x1p-700, 0x1p-701}), Tensor({{0x1p-703, 0.0}, {0.0, 0.0}})),
+                 std::nullopt});
     // a heat chain of six states (fixture 12411 has sixty: the long tier), no input
     aux_compare("heat chain", aux_heat_chain(6));
     // a stable non-normal block: the carried error grows, the Lyapunov weight is tried

@@ -8,8 +8,8 @@
 // The set before the first step, C R0, is not a step of the proven algorithm.
 //
 // Two departures from the Lean algorithm, which returns such sets: a step whose sets have NaN or
-// infinite entries (an overflow, or the halving of a sum that has decayed below 1e-307) is
-// Error::reach_set_explosion, and so is an initial set with such entries.
+// infinite entries (an overflow) is Error::reach_set_explosion, and so is an initial set with such
+// entries.
 //
 // Syntax:
 //           alg::Steps<> steps = alg.start(sys, problem);
@@ -149,10 +149,9 @@ void aux_check_finite(const Zonotope &Z, const std::string &name) {
             if (!std::isfinite(x)) {
                 CORA_FAIL(Error::reach_set_explosion,
                           name +
-                              " has NaN or infinite entries: the state overflows (lower t_final), "
-                              "or it decays below 1e-307, where halving has no exact result "
-                              "(lower t_final, or use alg::Standard with linear_step = coralean "
-                              "and time_step <= 1 / ||A||)");
+                              " has NaN or infinite entries: the state overflows; lower t_final, "
+                              "or use alg::Standard with linear_step = coralean and time_step <= "
+                              "1 / ||A||");
             }
         }
     }

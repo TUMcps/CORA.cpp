@@ -27,6 +27,7 @@
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
+#include "cora/dynamics/linear_sys/algorithms/curvature.h"
 #include "cora/dynamics/linear_sys/algorithms/linear_step.h"
 #include "cora/dynamics/linear_sys/algorithms/standard_method.h"
 #include "cora/dynamics/nonlinear_sys/algorithms/error_bound.h"
@@ -441,6 +442,20 @@ T value_of(const py::handle &o, const char *name) {
         }
         CORA_FAIL(Error::wrong_value,
                   std::string(name) + " must be 'auto', 'sound' or 'cora', got '" + text + "'");
+    } else if constexpr (std::is_same_v<T, dynamics::alg::Curvature>) {
+        // "auto", "matrix" or "speed"
+        const std::string text = py::cast<std::string>(o);
+        if (text == "auto") {
+            return dynamics::alg::Curvature::automatic;
+        }
+        if (text == "matrix") {
+            return dynamics::alg::Curvature::matrix;
+        }
+        if (text == "speed") {
+            return dynamics::alg::Curvature::speed;
+        }
+        CORA_FAIL(Error::wrong_value,
+                  std::string(name) + " must be 'auto', 'matrix' or 'speed', got '" + text + "'");
     } else if constexpr (std::is_same_v<T, dynamics::alg::ErrorBound>) {
         // "region" or "loop"
         const std::string text = py::cast<std::string>(o);

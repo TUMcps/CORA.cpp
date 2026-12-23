@@ -22,6 +22,7 @@
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
+#include "cora/dynamics/linear_sys/algorithms/curvature.h"
 #include "cora/dynamics/linear_sys/linear_sys.h"
 #include "cora/global/oracle/linear_sys.h"
 #include "cora/global/sparse_matrix.h"
@@ -122,18 +123,21 @@ std::optional<lean::VerifyWeight> aux_weight(const LyapunovWeight &w, int64_t n)
     return lean::VerifyWeight{Tensor::from_data(w.P, {n, n}), Tensor::from_data(w.L, {n, n}), w.a};
 }
 
-/// The pass on the grid, CORA.cpp's against the oracle's, step by step (in the weight if given).
-void aux_pass(const std::string &name, const Problem &P, const std::vector<VerifyGridStep> &grid,
-              const LyapunovWeight &weight = {}) {
-    VerifyZonotopePass pass(aux_system(P));
+/// The pass on the grid with one curvature, CORA.cpp's against the oracle's, step by step (in the
+/// weight if given).
+void aux_pass_with(const std::string &name, const Problem &P,
+                   const std::vector<VerifyGridStep> &grid, const LyapunovWeight &weight,
+                   bool speed) {
+    VerifyZonotopePass pass(aux_system(P), speed ? alg::Curvature::speed : alg::Curvature::matrix);
     if (!weight.P.empty()) {
         pass.set_weight(weight.P, weight.L, weight.a);
     }
     const auto mine = pass.run(P.specs, grid);
     // the oracle on the same grid
     const Lean L = aux_lean(P);
-    const auto theirs = L.sys.verify_zonotope_pass(
-        L.x0, L.G0, L.uc, L.GU, L.specs, aux_lean_grid(grid), aux_weight(weight, P.A.shape()[0]));
+    const auto theirs =
+        L.sys.verify_zonotope_pass(L.x0, L.G0, L.uc, L.GU, L.specs, aux_lean_grid(grid),
+                                   aux_weight(weight, P.A.shape()[0]), speed);
     test::check(mine.has_value() == theirs.has_value(), name + ": computed by both or neither");
     if (!mine || !theirs) {
         return;
@@ -161,6 +165,14 @@ void aux_pass(const std::string &name, const Problem &P, const std::vector<Verif
                                 bool(b->flags[s]));
         }
     }
+}
+
+/// The pass on the grid, the curvatures by turns: a pass takes seconds in the oracle.
+void aux_pass(const std::string &name, const Problem &P, const std::vector<VerifyGridStep> &grid,
+              const LyapunovWeight &weight = {}) {
+    static bool speed = false;
+    speed = !speed;
+    aux_pass_with(name + (speed ? " (speed)" : ""), P, grid, weight, speed);
 }
 
 /// A witness, CORA.cpp's check against the oracle's (a run without passes falsifies iff it holds).
@@ -222,7 +234,7 @@ void aux_verify(const std::string &name, const Problem &P, double t_final) {
     }
     const std::optional<bool> theirs =
         L.sys.verify_zonotope_run(L.x0, L.G0, L.uc, L.GU, L.specs, passes, witnesses, t_final,
-                                  aux_weight(trace.weight, P.A.shape()[0]));
+                                  aux_weight(trace.weight, P.A.shape()[0]), trace.speed);
     test::oracle::check(name + " verified", mine.verified, theirs.value_or(false));
     test::oracle::check(name + " falsified", mine.falsification.has_value(),
                         theirs.has_value() && !*theirs);

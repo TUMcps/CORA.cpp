@@ -1129,6 +1129,7 @@ struct RaRun {
         priv_verify_attach_weight(pass, t_final);
         if (trace) {
             trace->weight = pass.weight();
+            trace->speed = pass.speed();
         }
         // the estimate alone flushes denormal numbers: the sound steps run as they are proven
         [[maybe_unused]] const VerifyFlushDenormals flush; // a no-op off x86

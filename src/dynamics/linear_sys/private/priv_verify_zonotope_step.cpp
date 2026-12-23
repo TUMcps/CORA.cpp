@@ -46,6 +46,7 @@
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "dynamics/linear_sys/private/priv_verify_zonotope_step.h"
+#include "cora/dynamics/linear_sys/algorithms/curvature.h"
 #include "cora/dynamics/linear_sys/linear_sys.h"
 #include "cora/global/sparse_matrix.h"
 #include "cora/global/threads.h"
@@ -113,7 +114,7 @@ Vec aux_matmul(const Vec &L, const Vec &R, int64_t a, int64_t n, int64_t b) {
 
 /// The midpoint of [lo, hi] and the half-width about it (step_verifyMidFloat).
 std::pair<double, double> aux_mid(double lo, double hi) {
-    const double mid = lo + lean_half(hi - lo);
+    const double mid = lo + lean_half_rounded(hi - lo);
     return {mid, lean_maximum(hi - mid, mid - lo)};
 }
 
@@ -140,13 +141,15 @@ struct LocalErrors {
     double zono = 0, phi = 0;
 };
 
+/// The number of generators of the carried zonotope.
+int64_t aux_generators(const State &st) { return int64_t(st.G.size() / st.c.size()); }
+
 /// step_verifyZonoMagFloat: |c| + sum_j |g_j|.
-Vec aux_mag(const State &st, int64_t n, int64_t m) {
+Vec aux_mag(const Vec &c, const Vec &G, int64_t n, int64_t m) {
     Vec out(n);
     for (int64_t l = 0; l < n; ++l) {
-        out[l] = lean_absolute(st.c[l]) + lean_sum(m, [&](int64_t j) {
-                     return lean_absolute(st.G[std::size_t(l * m + j)]);
-                 });
+        out[l] = lean_absolute(c[l]) +
+                 lean_sum(m, [&](int64_t j) { return lean_absolute(G[std::size_t(l * m + j)]); });
     }
     return out;
 }
@@ -181,7 +184,7 @@ std::pair<State, LocalErrors> aux_carry(const Vec &s, const Vec &D, double r, co
                  wh;
     }
     // the zonotope's error at t_{k+1}: the carried one, the ball's and the gap (its local error)
-    const double local_z = r * aux_scaled_vec(s, aux_mag(st, n, m));
+    const double local_z = r * aux_scaled_vec(s, aux_mag(st.c, st.G, n, m));
     const double gap_z = aux_scaled_vec(s, gap);
     out.h = ((norm_e * st.h) + local_z) + gap_z;
     local.zono = local_z + gap_z;
@@ -414,19 +417,79 @@ std::vector<char> aux_stay(std::size_t size, const std::vector<std::size_t> &ord
 
 // The time-interval set ---------------------------------------------------------------------------
 
-/// step_verifyZonoIntervalFloat: the time-interval set over [t_k, t_{k+1}] from st and st' (the
-/// states at its ends): the linear combination, F <c, G> and G u0 as boxes, the scaled error as a
-/// box.
-VerifyZono aux_interval(const Vec &s, const VerifyCorrection &F, const Vec &gu_lo, const Vec &gu_hi,
-                        const State &st, const State &st2, int64_t n, int64_t m) {
-    const std::size_t nn = std::size_t(n * n);
-    Vec Fc(nn), Fr(nn), abs_f(nn);
-    for (std::size_t e = 0; e < nn; ++e) {
-        std::tie(Fc[e], Fr[e]) = aux_mid(F.inf[e], F.sup[e]);
-        abs_f[e] = lean_absolute(Fc[e]) + Fr[e];
+/// The center of an interval matrix (n, n) and its radius about it (step_verifyMatMidFloat).
+struct MatMid {
+    Vec c, r;
+};
+
+MatMid aux_mat_mid(const VerifyCorrection &F) {
+    MatMid M{Vec(F.inf.size()), Vec(F.inf.size())};
+    for (std::size_t e = 0; e < F.inf.size(); ++e) {
+        std::tie(M.c[e], M.r[e]) = aux_mid(F.inf[e], F.sup[e]);
     }
-    const Vec wc = aux_matmul(Fc, st.c, n, n, 1), WG = aux_matmul(Fc, st.G, n, n, m);
-    const Vec mag = aux_mag(st, n, m);
+    return M;
+}
+
+/// What the flow over a step adds to the linear combination of its ends
+/// (LinearSys.VerifyZonoCurvature): the center wc + gu, the generators WG and the radius wr.
+struct Curvature {
+    Vec wc, WG, wr;
+    Vec gu_lo, gu_hi;
+};
+
+/// step_verifyCurvatureFloat: M <c, G> as the center and the generators under the center of M, the
+/// radius of M times the magnitude of <c, G>.
+Curvature aux_curvature(const MatMid &M, const Vec &c, const Vec &G, int64_t n, int64_t m) {
+    Curvature K;
+    K.wc = aux_matmul(M.c, c, n, n, 1);
+    K.WG = aux_matmul(M.c, G, n, n, m);
+    const Vec mag = aux_mag(c, G, n, m);
+    K.wr.resize(n);
+    for (int64_t l = 0; l < n; ++l) {
+        K.wr[l] = lean_sum(n, [&](int64_t k) { return M.r[std::size_t(l * n + k)] * mag[k]; });
+    }
+    return K;
+}
+
+/// step_verifySpeedCurvatureFloat: the same curvature as [G] (A <c, G> + u0), the speed under G, so
+/// that A c and u0 cancel near an equilibrium.
+Curvature aux_speed_curvature(const VerifyCorrection &G, const Vec &A, const Vec &u0,
+                              const State &st, int64_t n, int64_t m) {
+    // the speed <v, V> and the bound of its rounding (0 at nearest, NaN on overflow)
+    const Vec Ac = aux_matmul(A, st.c, n, n, 1), V = aux_matmul(A, st.G, n, n, m);
+    Vec v(n), dev(n);
+    for (int64_t l = 0; l < n; ++l) {
+        double half = 0;
+        std::tie(v[l], half) = aux_mid(Ac[l] + u0[l], Ac[l] + u0[l]);
+        dev[l] = half + lean_sum(m, [&](int64_t j) {
+                     const double x = V[std::size_t(l * m + j)];
+                     return x - x;
+                 });
+    }
+    // the speed under G; the center holds the input's share already
+    const MatMid M = aux_mat_mid(G);
+    Curvature K = aux_curvature(M, v, V, n, m);
+    K.gu_lo.assign(n, 0.0);
+    K.gu_hi.assign(n, 0.0);
+    // the rounding of the speed under |G|
+    for (int64_t l = 0; l < n; ++l) {
+        K.wr[l] = K.wr[l] + lean_sum(n, [&](int64_t k) {
+                      const std::size_t e = std::size_t(l * n + k);
+                      return (lean_absolute(M.c[e]) + M.r[e]) * dev[k];
+                  });
+    }
+    return K;
+}
+
+/// step_verifyZonoIntervalFloat: the time-interval set over [t_k, t_{k+1}] from st and st' (the
+/// states at its ends): the linear combination, the curvature K as boxes, the scaled error as a
+/// box; F is the center and the radius of the state's correction matrix.
+VerifyZono aux_interval(const Vec &s, const MatMid &F, const Curvature &K, const State &st,
+                        const State &st2, int64_t n, int64_t m) {
+    Vec abs_f(F.c.size());
+    for (std::size_t e = 0; e < abs_f.size(); ++e) {
+        abs_f[e] = lean_absolute(F.c[e]) + F.r[e];
+    }
     const double gamma = 1.0 + aux_scaled_norm(s, abs_f); // >= ||(1 - lambda) I + F_tau||
     const double e = (st2.h + gamma * st.h) + st2.rho;
     Vec cen_lo(n), cen_hi(n), rad(n);
@@ -437,22 +500,20 @@ VerifyZono aux_interval(const Vec &s, const VerifyCorrection &F, const Vec &gu_l
     }
     // per row: the box of centers, the generators of linComb, the radius
     for (int64_t l = 0; l < n; ++l) {
-        const double hc = lean_half(st.c[l] + st2.c[l]);
-        cen_lo[l] = (hc + wc[l]) + gu_lo[l];
-        cen_hi[l] = (hc + wc[l]) + gu_hi[l];
+        const double hc = lean_half_rounded(st.c[l] + st2.c[l]);
+        cen_lo[l] = (hc + K.wc[l]) + K.gu_lo[l];
+        cen_hi[l] = (hc + K.wc[l]) + K.gu_hi[l];
         for (int64_t j = 0; j < m; ++j) {
             const double g = st.G[std::size_t(l * m + j)], g2 = st2.G[std::size_t(l * m + j)];
-            lo[j][l] = hi[j][l] = lean_half(g + g2);
-            lo[m + j][l] = hi[m + j][l] = lean_half(g - g2);
+            lo[j][l] = hi[j][l] = lean_half_rounded(g + g2);
+            lo[m + j][l] = hi[m + j][l] = lean_half_rounded(g - g2);
         }
-        lo[2 * m][l] = hi[2 * m][l] = lean_half(st.c[l] - st2.c[l]);
-        const double wr =
-            lean_sum(n, [&](int64_t k) { return Fr[std::size_t(l * n + k)] * mag[k]; });
+        lo[2 * m][l] = hi[2 * m][l] = lean_half_rounded(st.c[l] - st2.c[l]);
         const double wg = lean_sum(m, [&](int64_t j) {
-            const double x = WG[std::size_t(l * m + j)];
+            const double x = K.WG[std::size_t(l * m + j)];
             return lean_maximum(lean_absolute(x), lean_absolute(x));
         });
-        rad[l] = ((st2.b[l] + wg) + wr) + s[l] * e;
+        rad[l] = ((st2.b[l] + wg) + K.wr[l]) + s[l] * e;
     }
     return aux_of_boxes(cen_lo, cen_hi, lo, hi, st2.P, rad);
 }
@@ -742,7 +803,7 @@ void priv_verify_attach_weight(VerifyZonotopeStepper &stepper, double t_final) {
     }
 }
 
-VerifyZonotopeStepper::VerifyZonotopeStepper(VerifyZonoSystem sys)
+VerifyZonotopeStepper::VerifyZonotopeStepper(VerifyZonoSystem sys, alg::Curvature curvature)
     : sys_(std::move(sys)), powers_(sys_.A.data(), sys_.n) {
     // 1. the scales of A, positive or no step is sound
     s_ = priv_verify_balance_scales(powers_.A(), sys_.n);
@@ -752,11 +813,15 @@ VerifyZonotopeStepper::VerifyZonotopeStepper(VerifyZonoSystem sys)
     // 3. which input parts are nonzero
     has_u_ = has_u_ || aux_nonzero(u0_);
     has_m_ = has_m_ || aux_nonzero(MU_);
+    // 4. the curvature from the speed, by default where a constant input can cancel A x
+    speed_ =
+        curvature == alg::Curvature::speed || (curvature == alg::Curvature::automatic && has_u_);
 }
 
-void VerifyZonotopeStepper::set_weight(std::vector<double> P, std::vector<double> L, double a) {
+void VerifyZonotopeStepper::set_weight(std::vector<double> P, std::vector<double> L, double a,
+                                       double growth) {
     // 1. the certificate of the weight
-    cert_ = priv_lyapunov_certificate(SparseMatrix::from_dense(sys_.A), P, L, a);
+    cert_ = priv_lyapunov_certificate(SparseMatrix::from_dense(sys_.A), P, L, a, growth);
     // 2. the weight is kept
     weight_ = {std::move(P), std::move(L), a};
 }
@@ -769,20 +834,26 @@ const VerifyZonoStepCache *VerifyZonotopeStepper::level(double dt, bool full) {
     if (!(0 < dt)) {
         return nullptr;
     }
-    // 2. the enclosures of the step size: the ball of e^{A dt}, the input's solution and G u0
+    // 2. the enclosures of the step size
     VerifyZonoStepCache &L = levels_[dt];
-    // 3. computed where the step size is new
+    // 3. computed where it is new
     if (L.dt != dt) {
         L.dt = dt;
         build_level(L);
     }
-    // 4. F, for a full step only
+    // 4. those of the curvature, for a full step only
     if (full && !L.F_done) {
-        L.F = priv_verify_correction_state(powers_, s_, dt);
-        L.F_done = true;
+        build_curvature(L);
     }
     // 5. none if one of them is not computed
-    return !L.ball || !L.input || !L.gu_ok || (full && !L.F) ? nullptr : &L;
+    return !L.ball || !L.input || !L.gu_ok || (full && (!L.F || (speed_ && !L.G))) ? nullptr : &L;
+}
+
+void VerifyZonotopeStepper::build_curvature(VerifyZonoStepCache &L) {
+    // 1. F for the states, and G for the curvature from the speed
+    L.F = priv_verify_correction_state(powers_, s_, L.dt);
+    L.G = speed_ && L.F ? priv_verify_correction_input(powers_, s_, L.dt) : std::nullopt;
+    L.F_done = true;
 }
 
 void VerifyZonotopeStepper::build_level(VerifyZonoStepCache &L) {
@@ -806,10 +877,15 @@ void VerifyZonotopeStepper::build_level(VerifyZonoStepCache &L) {
 // The steps ---------------------------------------------------------------------------------------
 
 VerifyZonoState VerifyZonotopeStepper::initial_state() const {
-    // 1. the initial set, no errors
+    // 1. the state of the initial set of the system
+    return state_of(sys_.x0, sys_.G0);
+}
+
+VerifyZonoState VerifyZonotopeStepper::state_of(Vec c, Vec G) const {
+    // 1. the zonotope, no errors
     VerifyZonoState st;
-    st.c = sys_.x0;
-    st.G = sys_.G0;
+    st.c = std::move(c);
+    st.G = std::move(G);
     // 2. Phi = I
     st.Phi = aux_identity(sys_.n);
     // 3. no input yet
@@ -833,7 +909,7 @@ std::optional<VerifyZonoStepResult> VerifyZonotopeStepper::advance(const VerifyZ
     StepBox boxes = aux_step_box(st, *L.input, L.vs, orders, sys_.n);
     // 2. the zonotope, Phi and their errors at t_{k+1}
     auto [next, local] =
-        aux_carry(s_, L.D, L.ball->r, L.input->w_lo, L.input->w_hi, st, sys_.n, sys_.m);
+        aux_carry(s_, L.D, L.ball->r, L.input->w_lo, L.input->w_hi, st, sys_.n, aux_generators(st));
     // 3. the input's generators reduced within the budget, its box and error
     next.P = priv_verify_girard_reduce(std::move(P), orders.added, boxes.box, budget);
     next.b = std::move(boxes.box);
@@ -843,7 +919,7 @@ std::optional<VerifyZonoStepResult> VerifyZonotopeStepper::advance(const VerifyZ
         return std::nullopt;
     }
     // 5. the state, the input's share of the step and the set at its end
-    VerifyZono stop = aux_stop(s_, next, sys_.n, sys_.m);
+    VerifyZono stop = aux_stop(s_, next, sys_.n, aux_generators(st));
     return VerifyZonoStepResult{std::move(next), std::move(orders.added), std::move(boxes.share),
                                 std::move(stop)};
 }
@@ -851,8 +927,18 @@ std::optional<VerifyZonoStepResult> VerifyZonotopeStepper::advance(const VerifyZ
 VerifyZono VerifyZonotopeStepper::interval_set(const VerifyZonoStepCache &L,
                                                const VerifyZonoState &st,
                                                const VerifyZonoStepResult &r) const {
-    // 1. the linear combination, the curvatures and the errors from the states at both ends
-    return aux_interval(s_, *L.F, L.gu_lo, L.gu_hi, st, r.state, sys_.n, sys_.m);
+    // 1. the curvature from the speed, or by the state and the input one by one
+    const int64_t m = aux_generators(st);
+    const MatMid F = aux_mat_mid(*L.F);
+    Curvature K = speed_ ? aux_speed_curvature(*L.G, powers_.A(), u0_, st, sys_.n, m)
+                         : aux_curvature(F, st.c, st.G, sys_.n, m);
+    // 2. there the input's share is a box of its own
+    if (!speed_) {
+        K.gu_lo = L.gu_lo;
+        K.gu_hi = L.gu_hi;
+    }
+    // 3. with the linear combination and the errors from the states at both ends
+    return aux_interval(s_, F, K, st, r.state, sys_.n, m);
 }
 
 VerifyZono VerifyZonotopeStepper::output(const VerifyZono &Z) const {

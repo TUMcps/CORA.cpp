@@ -1,4 +1,4 @@
-"""test_linear_sys_reach_method - the option method of alg.Standard: "auto", "sound" and "cora" """
+"""test_linear_sys_reach_method - the options method and curvature of alg.Standard"""
 
 # Authors:       Claude Opus 5.6
 # Written:       22-December-2026
@@ -34,6 +34,15 @@ class Method(unittest.TestCase):
         self.assertIn("method='sound'", repr(alg.Standard(time_step=0.1, method="sound")))
         with self.assertRaisesRegex(WrongValue, "method must be 'auto', 'sound' or 'cora', got 'fast'"):
             reach("eigen", method="fast")
+
+    def test_the_curvature_of_the_sound_steps(self):
+        # without an input the default bounds the curvature from the state
+        sets = {c: reach("lean", curvature=c) for c in ("auto", "matrix", "speed")}
+        self.assertTrue(same(sets["auto"], sets["matrix"]))
+        self.assertFalse(same(sets["speed"], sets["matrix"]))
+        self.assertIn("curvature='speed'", repr(alg.Standard(time_step=0.1, curvature="speed")))
+        with self.assertRaisesRegex(WrongValue, "curvature must be 'auto', 'matrix' or 'speed'"):
+            reach("lean", curvature="tight")
 
     def test_what_the_steps_cannot_serve_is_refused(self):
         with self.assertRaisesRegex(cora.errors.CORAError, "the lean backend has no expm"):

@@ -5,7 +5,7 @@
 
 // Authors:       Claude Opus 5.5
 // Written:       09-November-2026
-// Last update:   18-November-2026
+// Last update:   23-December-2026
 // Reviewed:      ---
 
 // CORA authors: Matthias Althoff
@@ -276,18 +276,37 @@ bool explodes(const F &f) {
     return test::raises(f, Error::reach_set_explosion, "alg::Standard with linear_step = coralean");
 }
 
-/// A state that decays below 1e-307: the halving in the sets over the steps gave NaN there, which
-/// a specification took for contained. Every way to the sets refuses it, the algorithm that the
-/// message names has finite sets, and a horizon before the decay keeps its sets.
-void decayed_states_are_refused(const std::string &b) {
+/// Whether all sets of the steps are finite and those at the ends hold x(0) = (1, 1) as it decays.
+bool holds_the_decay(const ReachSet<> &R, bool output) {
+    for (std::size_t k = 0; k < R.time_interval.size(); ++k) {
+        const Interval over = R.time_interval[k].interval(), end = R.time_point[k + 1].interval();
+        const double t = 0.02 * double(k + 1), x1 = std::exp(-t), x2 = std::exp(-100 * t);
+        const std::vector<double> lo = end.inf().data(), hi = end.sup().data();
+        const double first = output ? x1 + x2 : x1, last = output ? first : x2;
+        if (!std::isfinite(over.sup().sum().item()) || !(lo.front() <= first + 1e-12) ||
+            !(hi.front() >= first - 1e-12) || !(lo.back() <= last + 1e-12) ||
+            !(hi.back() >= last - 1e-12)) {
+            return false;
+        }
+    }
+    return true;
+}
+
+/// A state that decays below the normal doubles keeps finite sets, by reach and step by step; one
+/// whose output overflows is refused by every way to the sets.
+void decayed_states_have_sets(const std::string &b) {
+    const alg::Krylov krylov{.time_step = 0.02};
+    const Zonotope R0(Tensor({1.0, 1.0}), Tensor({{0.1, 0.0}, {0.0, 0.1}}));
     for (const bool output : {false, true}) {
         const Tensor A({{-1.0, 0.0}, {0.0, -100.0}}), B = Tensor::zeros({2, 1});
-        const LinearSys sys = output ? LinearSys(A, B, Tensor({{1.0, 1.0}})) : LinearSys(A, B);
-        const Zonotope R0(Tensor({1.0, 1.0}), Tensor({{0.1, 0.0}, {0.0, 0.1}}));
-        const alg::Krylov krylov{.time_step = 0.02};
+        const LinearSys decay = output ? LinearSys(A, B, Tensor({{1.0, 1.0}})) : LinearSys(A, B);
         ReachProblem<> problem{.initial_set = R0, .t_final = 20};
         const std::string name = b + (output ? ": the output set" : ": the state");
-        // all sets, a callback, step by step
+        const ReachSet<> R = decay.reach(problem, krylov);
+        check(R.time_interval.size() == 1000 && holds_the_decay(R, output), name + ", decayed");
+        // an output map whose squares overflow: all sets, a callback, step by step
+        const Tensor C = output ? Tensor({{1e300, 0.0}}) : Tensor({{1e300, 0.0}, {0.0, 1.0}});
+        const LinearSys sys(Tensor({{1.0, 0.0}, {0.0, 0.5}}), B, C);
         check(explodes([&] { (void)sys.reach(problem, krylov); }), name + ", reach");
         check(explodes([&] { (void)sys.reach(problem, krylov, [](const Zonotope &) {}); }),
               name + ", callback");
@@ -297,14 +316,6 @@ void decayed_states_are_refused(const std::string &b) {
                   }
               }),
               name + ", step by step");
-        // the algorithm that the message names
-        const ReachSet<> standard = sys.reach(
-            problem, alg::Standard{.time_step = 0.02, .linear_step = alg::LinearStep::coralean});
-        check(std::isfinite(standard.time_interval.back().interval().sup().sum().item()),
-              name + ", alg::Standard is finite");
-        // before the decay
-        problem.t_final = 5;
-        check(sys.reach(problem, krylov).time_interval.size() == 250, name + ", until t = 5");
     }
     // an initial set that is not finite
     const LinearSys sys(Tensor({{-1.0}}), Tensor({{0.0}}));
@@ -321,10 +332,10 @@ void decayed_states_are_refused(const std::string &b) {
 // ===========================================  MAIN  =========================================== //
 
 int main() {
-    decayed_states_are_refused("default");
+    decayed_states_have_sets("default");
     {
         const BackendScope lean("lean");
-        decayed_states_are_refused("lean");
+        decayed_states_have_sets("lean");
     }
     flow_in_one_dimension();
     callback_receives_the_time_intervals();

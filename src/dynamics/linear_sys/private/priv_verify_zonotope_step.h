@@ -45,6 +45,7 @@
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
+#include "cora/dynamics/linear_sys/algorithms/curvature.h"
 #include "cora/dynamics/linear_sys/linear_sys.h"
 #include "cora/global/tensor/tensor.h"
 #include "cora/sets/zonotope/zonotope.h"
@@ -80,14 +81,15 @@ struct VerifyZono {
 // A step size, a state and a step -----------------------------------------------------------------
 
 /// What a step of size dt needs besides the state (LinearSys.VerifyZonoLevel): the ball of
-/// e^{A dt}, the input's solution, G u0, and F for a full step.
+/// e^{A dt}, the input's solution, G u0, and F for a full step (and G for the curvature from the
+/// speed).
 struct VerifyZonoStepCache {
     double dt = 0;
     std::optional<VerifyExpBall> ball;
     bool gu_ok = false;
     std::optional<VerifyInputSolution> input;
     std::vector<double> gu_lo, gu_hi;
-    std::optional<VerifyCorrection> F;
+    std::optional<VerifyCorrection> F, G;
     bool F_done = false;
     std::vector<double> D, vs; ///< the ball's center on the host; sum_i of V_i's row magnitudes
 };
@@ -138,9 +140,13 @@ std::vector<std::vector<double>> priv_verify_order_reduce(std::vector<std::vecto
 /// needs, computed once.
 class VerifyZonotopeStepper {
   public:
-    explicit VerifyZonotopeStepper(VerifyZonoSystem sys);
+    /// The curvature `automatic` is `speed` where the system has a constant input, else `matrix`.
+    explicit VerifyZonotopeStepper(VerifyZonoSystem sys,
+                                   alg::Curvature curvature = alg::Curvature::automatic);
 
     const VerifyZonoSystem &system() const { return sys_; }
+    /// Whether the curvature of a step is bounded from the speed A x + u0.
+    bool speed() const { return speed_; }
     /// The scales of A.
     const std::vector<double> &scales() const { return s_; }
     /// Whether every scale is positive; no step is sound otherwise.
@@ -149,8 +155,9 @@ class VerifyZonotopeStepper {
     const std::vector<double> &input_generators() const { return MU_; }
 
     /// The Lyapunov weight P of A (row-major), its factor L of P - aI and a: checked by
-    /// the certificate check; if accepted, the errors are also carried in it.
-    void set_weight(std::vector<double> P, std::vector<double> L, double a);
+    /// the certificate check; if accepted, the errors are also carried in it. A weight of
+    /// A - growth I holds for a system that grows by at most e^{growth t}.
+    void set_weight(std::vector<double> P, std::vector<double> L, double a, double growth = 0);
     /// The weight given (P empty if none), for the oracle tests.
     const LyapunovWeight &weight() const { return weight_; }
 
@@ -160,6 +167,9 @@ class VerifyZonotopeStepper {
 
     /// The state at t = 0: <x0, G0>, Phi = I, no errors, no input.
     VerifyZonoState initial_state() const;
+
+    /// The state at t = 0 of another start set <c, G> of the same system, G (n, any) row-major.
+    VerifyZonoState state_of(std::vector<double> c, std::vector<double> G) const;
 
     /// One step from the state st, the input's generators reduced within the budget; none if it
     /// leaves the range of the weight.
@@ -189,10 +199,11 @@ class VerifyZonotopeStepper {
   private:
     /// The enclosures of a step size for the first time: the ball, the input and G u0.
     void build_level(VerifyZonoStepCache &L);
+    void build_curvature(VerifyZonoStepCache &L);
 
     VerifyZonoSystem sys_;
     std::vector<double> s_, u0_, MU_; // the scales, [B uc] and [B GU] (n, p)
-    bool scales_ok_ = true, has_u_ = false, has_m_ = false;
+    bool scales_ok_ = true, has_u_ = false, has_m_ = false, speed_ = false;
     VerifyPowers powers_;
     std::map<double, VerifyZonoStepCache> levels_;
     LyapunovWeight weight_;

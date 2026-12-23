@@ -174,6 +174,9 @@ struct VerifyWeight {
     double a = 0;
 };
 
+
+// The proven reach --------------------------------------------------------------------------------
+
 /// What reach_adaptive_sound is asked for.
 struct AdaptiveSoundRequest {
     /// The horizon.
@@ -186,6 +189,8 @@ struct AdaptiveSoundRequest {
     std::vector<std::pair<int64_t, int64_t>> skip;
     /// The largest number of trials.
     int64_t max_trials = 0;
+    /// Whether the curvature is bounded from the speed A x + u.
+    bool speed = false;
 };
 
 /// An output set of the sound reaches: the zonotope <c, G> plus the box of radius r.
@@ -224,6 +229,8 @@ struct StandardSoundRequest {
     int64_t steps = 0;
     /// The order of the varying input's solution.
     int64_t zonotope_order = 0;
+    /// Whether the curvature is bounded from the speed A x + u.
+    bool speed = false;
 };
 
 /// A step of reach_standard_sound: the output sets over it and at its end.
@@ -384,7 +391,8 @@ class LinearSys {
     verify_zonotope_pass(const cora::Tensor &x0, const cora::Tensor &G0, const cora::Tensor &uc,
                          const cora::Tensor &GU, const std::vector<VerifyZonotopeSpec> &specs,
                          const std::vector<VerifyZonotopeGridStep> &grid,
-                         const std::optional<VerifyWeight> &weight = std::nullopt) const;
+                         const std::optional<VerifyWeight> &weight = std::nullopt,
+                         bool speed = false) const;
 
     /// CORALean's LinearSys.reachAdaptiveSoundFloat of x' = A x + B u, y = C x from <x0, G0>, u in
     /// <uc, GU> (none without B), errors also in an accepted weight: the steps in order; none if a
@@ -408,7 +416,8 @@ class LinearSys {
                         const cora::Tensor &GU, const std::vector<VerifyZonotopeSpec> &specs,
                         const std::vector<std::vector<VerifyZonotopeGridStep>> &passes,
                         const std::vector<VerifyZonotopeWitness> &witnesses, double t_final,
-                        const std::optional<VerifyWeight> &weight = std::nullopt) const;
+                        const std::optional<VerifyWeight> &weight = std::nullopt,
+                        bool speed = false) const;
 
     /// CORALean's LinearSys.verifyKrylovPassFloat of x' = A x + u, u in <uc, GU> (state space) from
     /// <x0, G0>: the directions' windows on steps of dt0, their bounds on `steps` steps of dt0 /
