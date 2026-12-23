@@ -48,6 +48,7 @@
 #include "cora/sets/set.h"
 #include "dynamics/linear_sys/private/priv.h"
 #include "dynamics/nonlinear_sys/private/priv_inner.h"
+#include "global/horizon_step.h"
 
 #include <optional>
 #include <string>
@@ -110,13 +111,15 @@ void InnerMinkdiff::check(const NonlinearSys &sys, const ReachProblem<Polytope> 
 
 ReachSet<Set> InnerMinkdiff::run(const NonlinearSys &sys,
                                  const ReachProblem<Polytope> &problem) const {
-    // 1. the start set is the first set at a step time
+    // 1. the step whose steps reach t_final
+    const InnerMinkdiff alg = on_horizon(*this, problem.t_final);
+    // 2. the start set is the first set at a step time
     ReachSet<Set> R;
-    R.time_step = time_step;
+    R.time_step = alg.time_step;
     R.time_point.emplace_back(*problem.initial_set);
-    // 2. the steps
-    aux_steps(R, sys, problem, *this);
-    // 3. the sets
+    // 3. the steps
+    aux_steps(R, sys, problem, alg);
+    // 4. the sets
     return R;
 }
 

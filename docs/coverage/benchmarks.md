@@ -14,7 +14,7 @@ The rows are CORA's public functions and its private ones (`private/priv_*.m`, r
 algorithms of CORA.cpp without a CORA function are rows of their own (`coracpp-algorithms.md`) and are
 counted in the lines, not in these row numbers.
 
-Over the 85 instances, 2153 of 3080 rows (69.9%) that they execute and that can be bit-exact are bit-exact against CORALean's `nearest` oracle (the rows summed per instance, CORA's private functions included; constructors and accessors are left out, see `docs/coverage/README.md`).
+Over the 85 instances, 2141 of 3068 rows (69.8%) that they execute and that can be bit-exact are bit-exact against CORALean's `nearest` oracle (the rows summed per instance, CORA's private functions included; constructors and accessors are left out, see `docs/coverage/README.md`).
 
 ## Executed source lines, by status
 
@@ -22,7 +22,7 @@ The lines of `src/` and `include/` that the instances of a category execute (a l
 
 | category | instances | counted lines | oracle | property | ported | untested | todo | suggestions | left out |
 |---|---|---|---|---|---|---|---|---|---|
-| AFF | 47 | 6211 | 5265 | 946 | 0 | 0 | 0 | 459 | 380 |
+| AFF | 47 | 6971 | 6010 | 961 | 0 | 0 | 0 | 551 | 386 |
 | NLN | 12 | 6998 | 5178 | 1820 | 0 | 0 | 0 | 190 | 515 |
 | AINNCS | 26 | 2921 | 2461 | 460 | 0 | 0 | 0 | 170 | 308 |
 | VNN-COMP | 24 | 2141 | 2132 | 9 | 0 | 0 | 0 | 331 | 86 |
@@ -31,7 +31,7 @@ The lines of `src/` and `include/` that the instances of a category execute (a l
 
 | category | bindings | display | errors | options | output | plumbing | registries | settings | tensor-backends | threads | untagged |
 |---|---|---|---|---|---|---|---|---|---|---|---|
-| AFF | 0 | 1 | 37 | 162 | 447 | 119 | 72 | 43 | 1357 | 100 | 0 |
+| AFF | 0 | 1 | 37 | 163 | 456 | 119 | 72 | 43 | 1408 | 100 | 0 |
 | NLN | 0 | 0 | 31 | 174 | 0 | 156 | 50 | 45 | 1670 | 99 | 0 |
 | AINNCS | 0 | 0 | 7 | 22 | 0 | 42 | 0 | 20 | 985 | 61 | 0 |
 | VNN-COMP | 2822 | 0 | 31 | 254 | 0 | 0 | 0 | 22 | 1074 | 42 | 0 |
@@ -60,12 +60,12 @@ The kinds, with their reasons (`coracpp-algorithms.json`, "excluded"):
 | BRKDC01 | 45 | 11 | 24 | 9 | 1 | 0 | 0 | 23 | 5 | 11/17 |
 | BRKNC01 | 96 | 36 | 40 | 19 | 1 | 0 | 0 | 28 | 12 | 34/56 |
 | BRKNP01 | 78 | 30 | 31 | 16 | 1 | 0 | 0 | 26 | 11 | 28/41 |
-| CBC01 | 34 | 9 | 18 | 7 | 0 | 0 | 0 | 20 | 6 | 7/8 |
-| CBC02 | 34 | 9 | 18 | 7 | 0 | 0 | 0 | 20 | 6 | 7/8 |
-| CBC03 | 34 | 9 | 18 | 7 | 0 | 0 | 0 | 20 | 6 | 7/8 |
-| CBF01 | 34 | 9 | 18 | 7 | 0 | 0 | 0 | 20 | 6 | 7/8 |
-| CBF02 | 34 | 9 | 18 | 7 | 0 | 0 | 0 | 20 | 6 | 7/8 |
-| CBF03 | 34 | 9 | 18 | 7 | 0 | 0 | 0 | 20 | 6 | 7/8 |
+| CBC01 | 34 | 8 | 18 | 7 | 1 | 0 | 0 | 21 | 6 | 6/7 |
+| CBC02 | 34 | 8 | 18 | 7 | 1 | 0 | 0 | 21 | 6 | 6/7 |
+| CBC03 | 34 | 8 | 18 | 7 | 1 | 0 | 0 | 21 | 6 | 6/7 |
+| CBF01 | 34 | 8 | 18 | 7 | 1 | 0 | 0 | 21 | 6 | 6/7 |
+| CBF02 | 34 | 8 | 18 | 7 | 1 | 0 | 0 | 21 | 6 | 6/7 |
+| CBF03 | 34 | 8 | 18 | 7 | 1 | 0 | 0 | 21 | 6 | 6/7 |
 | CVDP23 | 121 | 61 | 41 | 17 | 2 | 0 | 0 | 29 | 13 | 56/79 |
 | CartPole-reach | 97 | 49 | 33 | 14 | 1 | 0 | 0 | 31 | 10 | 41/56 |
 | CartPole-reach-report | 104 | 55 | 34 | 14 | 1 | 0 | 0 | 31 | 10 | 47/63 |
@@ -82,14 +82,14 @@ The kinds, with their reasons (`coracpp-algorithms.json`, "excluded"):
 | Double_Pendulum-more-robust | 94 | 46 | 33 | 14 | 1 | 0 | 0 | 31 | 10 | 38/53 |
 | GRBX01 | 97 | 36 | 41 | 19 | 1 | 0 | 0 | 28 | 12 | 34/57 |
 | GRBX02 | 97 | 36 | 41 | 19 | 1 | 0 | 0 | 28 | 12 | 34/57 |
-| HEAT01 | 34 | 9 | 18 | 7 | 0 | 0 | 0 | 20 | 6 | 7/8 |
-| HEAT02 | 34 | 9 | 18 | 7 | 0 | 0 | 0 | 20 | 6 | 7/8 |
+| HEAT01 | 34 | 8 | 18 | 7 | 1 | 0 | 0 | 21 | 6 | 6/7 |
+| HEAT02 | 34 | 8 | 18 | 7 | 1 | 0 | 0 | 21 | 6 | 6/7 |
 | HEAT03 | 41 | 10 | 23 | 7 | 1 | 0 | 0 | 21 | 4 | 10/16 |
 | HEAT04 | not measured: failed or over 3600 s | | | | | | | | | |
-| ISSC01_ISS02 | 34 | 9 | 18 | 7 | 0 | 0 | 0 | 20 | 6 | 7/8 |
-| ISSC01_ISU02 | 34 | 9 | 18 | 7 | 0 | 0 | 0 | 20 | 6 | 7/8 |
-| ISSF01_ISS01 | 34 | 9 | 18 | 7 | 0 | 0 | 0 | 20 | 6 | 7/8 |
-| ISSF01_ISU01 | 34 | 9 | 18 | 7 | 0 | 0 | 0 | 20 | 6 | 7/8 |
+| ISSC01_ISS02 | 34 | 8 | 18 | 7 | 1 | 0 | 0 | 21 | 6 | 6/7 |
+| ISSC01_ISU02 | 34 | 8 | 18 | 7 | 1 | 0 | 0 | 21 | 6 | 6/7 |
+| ISSF01_ISS01 | 34 | 8 | 18 | 7 | 1 | 0 | 0 | 21 | 6 | 6/7 |
+| ISSF01_ISU01 | 34 | 8 | 18 | 7 | 1 | 0 | 0 | 21 | 6 | 6/7 |
 | LALO20_W001 | 52 | 19 | 22 | 10 | 1 | 0 | 0 | 24 | 6 | 18/22 |
 | LALO20_W005 | 52 | 19 | 22 | 10 | 1 | 0 | 0 | 24 | 6 | 18/22 |
 | LALO20_W01 | 60 | 30 | 21 | 8 | 1 | 0 | 0 | 24 | 6 | 27/30 |
@@ -255,16 +255,16 @@ The to-do list for CORALean batches: `CORALean` is what CORALean has for the row
 - `include/cora/dynamics/dynamics/algorithms/algorithm.h`: 5 instances
 - `include/cora/dynamics/dynamics/algorithms/steps.h`: 5 instances
 - `include/cora/dynamics/hybrid_automaton/region.h`: 25 instances
-- `include/cora/global/json.h`: 5 instances
-- `include/cora/global/options.h`: 9 instances
-- `include/cora/global/progress.h`: 5 instances
-- `include/cora/global/registry.h`: 5 instances
+- `include/cora/global/json.h`: 17 instances
+- `include/cora/global/options.h`: 21 instances
+- `include/cora/global/progress.h`: 17 instances
+- `include/cora/global/registry.h`: 17 instances
 - `include/cora/global/tensor/tolerance.h`: 49 instances
 - `include/cora/sets/dimension_set.h`: 2 instances
 - `include/cora/sets/empty_mask.h`: 80 instances
 - `include/cora/sets/mask.h`: 16 instances
 - `include/cora/sets/set.h`: 76 instances
-- `src/dynamics/dynamics/algorithms/common_options.cpp`: 5 instances
+- `src/dynamics/dynamics/algorithms/common_options.cpp`: 17 instances
 - `src/dynamics/hybrid_automaton/location/b.cpp`: 7 instances
 - `src/dynamics/hybrid_automaton/location/basic.cpp`: 11 instances
 - `src/dynamics/hybrid_automaton/location/private/priv.h`: 24 instances
@@ -277,7 +277,7 @@ The to-do list for CORALean batches: `CORALean` is what CORALean has for the row
 - `src/dynamics/linear_sys/private/priv_float_scalars.h`: 77 instances
 - `src/dynamics/linear_sys/private/priv_inverse.cpp`: 6 instances
 - `src/dynamics/linear_sys/private/priv_krylov_lyapunov.cpp`: 4 instances
-- `src/dynamics/linear_sys/private/priv_krylov_rounding.h`: 8 instances
+- `src/dynamics/linear_sys/private/priv_krylov_rounding.h`: 20 instances
 - `src/dynamics/linear_sys/private/priv_krylov_windows.cpp`: 4 instances
 - `src/dynamics/linear_sys/private/priv_lyapunov_solve.cpp`: 4 instances
 - `src/dynamics/linear_sys/private/priv_verify_energy.cpp`: 12 instances
@@ -285,6 +285,7 @@ The to-do list for CORALean batches: `CORALean` is what CORALean has for the row
 - `src/dynamics/linear_sys/private/priv_verify_exp_ball.cpp`: 20 instances
 - `src/dynamics/linear_sys/private/priv_verify_exp_ball.h`: 20 instances
 - `src/dynamics/linear_sys/private/priv_verify_krylov.cpp`: 4 instances
+- `src/dynamics/linear_sys/private/priv_verify_pass_memory.cpp`: 12 instances
 - `src/dynamics/linear_sys/private/priv_verify_ra_krylov.cpp`: 3 instances
 - `src/dynamics/linear_sys/validate.cpp`: 4 instances
 - `src/dynamics/neur_net_contr_sys/algorithms/neur_net_contr_sys_reach_poly.cpp`: 12 instances
@@ -311,7 +312,7 @@ The to-do list for CORALean batches: `CORALean` is what CORALean has for the row
 - `src/dynamics/trajectory/points_at.cpp`: 19 instances
 - `src/global/backend/eigen.cpp`: 85 instances
 - `src/global/backend/host_tensor.cpp`: 85 instances
-- `src/global/backend/lean.cpp`: 9 instances
+- `src/global/backend/lean.cpp`: 21 instances
 - `src/global/error.cpp`: 4 instances
 - `src/global/exact_rational.h`: 34 instances
 - `src/global/exact_time.h`: 18 instances
@@ -340,16 +341,16 @@ The to-do list for CORALean batches: `CORALean` is what CORALean has for the row
 - `src/global/expr/rdivide.cpp`: 11 instances
 - `src/global/expr/times.cpp`: 30 instances
 - `src/global/expr/variable_columns.cpp`: 30 instances
-- `src/global/json/basic.cpp`: 5 instances
-- `src/global/json/json.cpp`: 5 instances
-- `src/global/json/operators.cpp`: 5 instances
-- `src/global/json/parse.cpp`: 5 instances
+- `src/global/json/basic.cpp`: 17 instances
+- `src/global/json/json.cpp`: 17 instances
+- `src/global/json/operators.cpp`: 17 instances
+- `src/global/json/parse.cpp`: 17 instances
 - `src/global/lazy_rank.h`: 6 instances
-- `src/global/operators.cpp`: 5 instances
-- `src/global/options_check.cpp`: 5 instances
+- `src/global/operators.cpp`: 17 instances
+- `src/global/options_check.cpp`: 17 instances
 - `src/global/priv_linprog_certify.cpp`: 34 instances
-- `src/global/progress.cpp`: 5 instances
-- `src/global/registry.cpp`: 5 instances
+- `src/global/progress.cpp`: 17 instances
+- `src/global/registry.cpp`: 17 instances
 - `src/global/rng/private/priv_mix.cpp`: 26 instances
 - `src/global/rng/uniform.cpp`: 26 instances
 - `src/global/scalar_interval.h`: 2 instances
@@ -371,7 +372,7 @@ The to-do list for CORALean batches: `CORALean` is what CORALean has for the row
 - `src/global/tensor/diagonal.cpp`: 12 instances
 - `src/global/tensor/eye_like.cpp`: 41 instances
 - `src/global/tensor/fused.cpp`: 61 instances
-- `src/global/tensor/item.cpp`: 70 instances
+- `src/global/tensor/item.cpp`: 58 instances
 - `src/global/tensor/matmul.cpp`: 83 instances
 - `src/global/tensor/matrix_rank.cpp`: 1 instance
 - `src/global/tensor/matrix_transpose.cpp`: 84 instances
@@ -379,14 +380,14 @@ The to-do list for CORALean batches: `CORALean` is what CORALean has for the row
 - `src/global/tensor/operators.cpp`: 7 instances
 - `src/global/tensor/ops.cpp`: 58 instances
 - `src/global/tensor/pinv.cpp`: 1 instance
-- `src/global/tensor/private/priv_backend_registry.cpp`: 9 instances
+- `src/global/tensor/private/priv_backend_registry.cpp`: 21 instances
 - `src/global/tensor/private/priv_batch_with.cpp`: 12 instances
 - `src/global/tensor/private/priv_default.cpp`: 85 instances
 - `src/global/tensor/private/priv_fix_columns.cpp`: 5 instances
 - `src/global/tensor/private/priv_flip_signs.cpp`: 5 instances
 - `src/global/tensor/private/priv_require_matrix.cpp`: 84 instances
 - `src/global/tensor/private/priv_text.cpp`: 7 instances
-- `src/global/tensor/reduce.cpp`: 74 instances
+- `src/global/tensor/reduce.cpp`: 62 instances
 - `src/global/tensor/scalar_op.cpp`: 59 instances
 - `src/global/tensor/sigmoid.cpp`: 3 instances
 - `src/global/tensor/slice.cpp`: 60 instances
@@ -400,9 +401,9 @@ The to-do list for CORALean batches: `CORALean` is what CORALean has for the row
 - `src/global/tensor/tolerance.cpp`: 52 instances
 - `src/global/tensor/unary.cpp`: 47 instances
 - `src/global/tensor/vector_norm.cpp`: 16 instances
-- `src/global/terminal.cpp`: 2 instances
+- `src/global/terminal.cpp`: 13 instances
 - `src/global/threads.cpp`: 42 instances
-- `src/global/verbose.cpp`: 5 instances
+- `src/global/verbose.cpp`: 17 instances
 - `src/global/within_tol.cpp`: 21 instances
 - `src/sets/con_zonotope/cut.cpp`: 10 instances
 - `src/sets/con_zonotope/factor_polytope_of.cpp`: 16 instances
@@ -490,7 +491,7 @@ No CORA function of their own (`coracpp-algorithms.json`, [coracpp-algorithms.md
 - `coracpp/global/taylor_lin_sys` (property): 11 instances
 - `coracpp/global/trajectory` (oracle): 19 instances
 - `coracpp/global/trajectory_data` (property): 19 instances
-- `coracpp/global/verify_time` (property): 15 instances
+- `coracpp/global/verify_time` (property): 14 instances
 - `coracpp/global/within_tol` (property): 39 instances
 - `coracpp/levelSet/functions` (property): 2 instances
 - `coracpp/linearSys/block_ops` (oracle): 6 instances
@@ -498,9 +499,11 @@ No CORA function of their own (`coracpp-algorithms.json`, [coracpp-algorithms.md
 - `coracpp/linearSys/krylov_lyapunov` (oracle): 4 instances
 - `coracpp/linearSys/krylov_windows` (oracle): 4 instances
 - `coracpp/linearSys/lyapunov_weight` (property): 4 instances
+- `coracpp/linearSys/suggest_expm` (property): 2 instances
 - `coracpp/linearSys/verify_energy` (oracle): 12 instances
 - `coracpp/linearSys/verify_exp_ball` (oracle): 20 instances
 - `coracpp/linearSys/verify_krylov` (oracle): 4 instances
+- `coracpp/linearSys/verify_pass_memory` (property): 12 instances
 - `coracpp/linearSys/verify_ra_krylov` (oracle): 3 instances
 - `coracpp/location/box_cut` (oracle): 9 instances
 - `coracpp/location/defect` (oracle): 22 instances
@@ -558,39 +561,39 @@ No CORA function of their own (`coracpp-algorithms.json`, [coracpp-algorithms.md
 
 </details>
 
-<details><summary>CBC01: 7/8</summary>
+<details><summary>CBC01: 6/7</summary>
 
-`contDynamics/linearSys/linearSys` (ported), `contSet/contSet/Inf` (property), `contSet/contSet/capsule` (property), `contSet/contSet/conPolyZono` (property), `contSet/contSet/conZonotope` (property), `contSet/contSet/contSet` (ported), `contSet/contSet/cubMap` (property), `contSet/contSet/dim` (ported), `contSet/contSet/ellipsoid` (property), `contSet/contSet/empty` (property), `contSet/contSet/enclosePoints` (property), `contSet/contSet/origin` (property), `contSet/contSet/polyZonotope` (property), `contSet/contSet/polygon` (property), `contSet/contSet/polytope` (property), `contSet/contSet/quadMap` (property), `contSet/contSet/randPoint_` (property), `contSet/contSet/vertices_` (property), `contSet/contSet/zonoBundle` (property), `contSet/contSet/zonotope` (property), `contSet/zonotope/dim` (ported), `contSet/zonotope/generators` (ported), `contSet/zonotope/zonotope` (ported), `others/matZonotope/matZonotope` (property), `others/matZonotope/numgens` (ported)
-
-</details>
-
-<details><summary>CBC02: 7/8</summary>
-
-`contDynamics/linearSys/linearSys` (ported), `contSet/contSet/Inf` (property), `contSet/contSet/capsule` (property), `contSet/contSet/conPolyZono` (property), `contSet/contSet/conZonotope` (property), `contSet/contSet/contSet` (ported), `contSet/contSet/cubMap` (property), `contSet/contSet/dim` (ported), `contSet/contSet/ellipsoid` (property), `contSet/contSet/empty` (property), `contSet/contSet/enclosePoints` (property), `contSet/contSet/origin` (property), `contSet/contSet/polyZonotope` (property), `contSet/contSet/polygon` (property), `contSet/contSet/polytope` (property), `contSet/contSet/quadMap` (property), `contSet/contSet/randPoint_` (property), `contSet/contSet/vertices_` (property), `contSet/contSet/zonoBundle` (property), `contSet/contSet/zonotope` (property), `contSet/zonotope/dim` (ported), `contSet/zonotope/generators` (ported), `contSet/zonotope/zonotope` (ported), `others/matZonotope/matZonotope` (property), `others/matZonotope/numgens` (ported)
+`contDynamics/contDynamics/contDynamics` (untested), `contDynamics/linearSys/linearSys` (ported), `contSet/contSet/Inf` (property), `contSet/contSet/capsule` (property), `contSet/contSet/conPolyZono` (property), `contSet/contSet/conZonotope` (property), `contSet/contSet/contSet` (ported), `contSet/contSet/cubMap` (property), `contSet/contSet/dim` (ported), `contSet/contSet/ellipsoid` (property), `contSet/contSet/empty` (property), `contSet/contSet/enclosePoints` (property), `contSet/contSet/origin` (property), `contSet/contSet/polyZonotope` (property), `contSet/contSet/polygon` (property), `contSet/contSet/polytope` (property), `contSet/contSet/quadMap` (property), `contSet/contSet/randPoint_` (property), `contSet/contSet/vertices_` (property), `contSet/contSet/zonoBundle` (property), `contSet/contSet/zonotope` (property), `contSet/zonotope/dim` (ported), `contSet/zonotope/generators` (ported), `contSet/zonotope/zonotope` (ported), `others/matZonotope/matZonotope` (property), `others/matZonotope/numgens` (ported)
 
 </details>
 
-<details><summary>CBC03: 7/8</summary>
+<details><summary>CBC02: 6/7</summary>
 
-`contDynamics/linearSys/linearSys` (ported), `contSet/contSet/Inf` (property), `contSet/contSet/capsule` (property), `contSet/contSet/conPolyZono` (property), `contSet/contSet/conZonotope` (property), `contSet/contSet/contSet` (ported), `contSet/contSet/cubMap` (property), `contSet/contSet/dim` (ported), `contSet/contSet/ellipsoid` (property), `contSet/contSet/empty` (property), `contSet/contSet/enclosePoints` (property), `contSet/contSet/origin` (property), `contSet/contSet/polyZonotope` (property), `contSet/contSet/polygon` (property), `contSet/contSet/polytope` (property), `contSet/contSet/quadMap` (property), `contSet/contSet/randPoint_` (property), `contSet/contSet/vertices_` (property), `contSet/contSet/zonoBundle` (property), `contSet/contSet/zonotope` (property), `contSet/zonotope/dim` (ported), `contSet/zonotope/generators` (ported), `contSet/zonotope/zonotope` (ported), `others/matZonotope/matZonotope` (property), `others/matZonotope/numgens` (ported)
-
-</details>
-
-<details><summary>CBF01: 7/8</summary>
-
-`contDynamics/linearSys/linearSys` (ported), `contSet/contSet/Inf` (property), `contSet/contSet/capsule` (property), `contSet/contSet/conPolyZono` (property), `contSet/contSet/conZonotope` (property), `contSet/contSet/contSet` (ported), `contSet/contSet/cubMap` (property), `contSet/contSet/dim` (ported), `contSet/contSet/ellipsoid` (property), `contSet/contSet/empty` (property), `contSet/contSet/enclosePoints` (property), `contSet/contSet/origin` (property), `contSet/contSet/polyZonotope` (property), `contSet/contSet/polygon` (property), `contSet/contSet/polytope` (property), `contSet/contSet/quadMap` (property), `contSet/contSet/randPoint_` (property), `contSet/contSet/vertices_` (property), `contSet/contSet/zonoBundle` (property), `contSet/contSet/zonotope` (property), `contSet/zonotope/dim` (ported), `contSet/zonotope/generators` (ported), `contSet/zonotope/zonotope` (ported), `others/matZonotope/matZonotope` (property), `others/matZonotope/numgens` (ported)
+`contDynamics/contDynamics/contDynamics` (untested), `contDynamics/linearSys/linearSys` (ported), `contSet/contSet/Inf` (property), `contSet/contSet/capsule` (property), `contSet/contSet/conPolyZono` (property), `contSet/contSet/conZonotope` (property), `contSet/contSet/contSet` (ported), `contSet/contSet/cubMap` (property), `contSet/contSet/dim` (ported), `contSet/contSet/ellipsoid` (property), `contSet/contSet/empty` (property), `contSet/contSet/enclosePoints` (property), `contSet/contSet/origin` (property), `contSet/contSet/polyZonotope` (property), `contSet/contSet/polygon` (property), `contSet/contSet/polytope` (property), `contSet/contSet/quadMap` (property), `contSet/contSet/randPoint_` (property), `contSet/contSet/vertices_` (property), `contSet/contSet/zonoBundle` (property), `contSet/contSet/zonotope` (property), `contSet/zonotope/dim` (ported), `contSet/zonotope/generators` (ported), `contSet/zonotope/zonotope` (ported), `others/matZonotope/matZonotope` (property), `others/matZonotope/numgens` (ported)
 
 </details>
 
-<details><summary>CBF02: 7/8</summary>
+<details><summary>CBC03: 6/7</summary>
 
-`contDynamics/linearSys/linearSys` (ported), `contSet/contSet/Inf` (property), `contSet/contSet/capsule` (property), `contSet/contSet/conPolyZono` (property), `contSet/contSet/conZonotope` (property), `contSet/contSet/contSet` (ported), `contSet/contSet/cubMap` (property), `contSet/contSet/dim` (ported), `contSet/contSet/ellipsoid` (property), `contSet/contSet/empty` (property), `contSet/contSet/enclosePoints` (property), `contSet/contSet/origin` (property), `contSet/contSet/polyZonotope` (property), `contSet/contSet/polygon` (property), `contSet/contSet/polytope` (property), `contSet/contSet/quadMap` (property), `contSet/contSet/randPoint_` (property), `contSet/contSet/vertices_` (property), `contSet/contSet/zonoBundle` (property), `contSet/contSet/zonotope` (property), `contSet/zonotope/dim` (ported), `contSet/zonotope/generators` (ported), `contSet/zonotope/zonotope` (ported), `others/matZonotope/matZonotope` (property), `others/matZonotope/numgens` (ported)
+`contDynamics/contDynamics/contDynamics` (untested), `contDynamics/linearSys/linearSys` (ported), `contSet/contSet/Inf` (property), `contSet/contSet/capsule` (property), `contSet/contSet/conPolyZono` (property), `contSet/contSet/conZonotope` (property), `contSet/contSet/contSet` (ported), `contSet/contSet/cubMap` (property), `contSet/contSet/dim` (ported), `contSet/contSet/ellipsoid` (property), `contSet/contSet/empty` (property), `contSet/contSet/enclosePoints` (property), `contSet/contSet/origin` (property), `contSet/contSet/polyZonotope` (property), `contSet/contSet/polygon` (property), `contSet/contSet/polytope` (property), `contSet/contSet/quadMap` (property), `contSet/contSet/randPoint_` (property), `contSet/contSet/vertices_` (property), `contSet/contSet/zonoBundle` (property), `contSet/contSet/zonotope` (property), `contSet/zonotope/dim` (ported), `contSet/zonotope/generators` (ported), `contSet/zonotope/zonotope` (ported), `others/matZonotope/matZonotope` (property), `others/matZonotope/numgens` (ported)
 
 </details>
 
-<details><summary>CBF03: 7/8</summary>
+<details><summary>CBF01: 6/7</summary>
 
-`contDynamics/linearSys/linearSys` (ported), `contSet/contSet/Inf` (property), `contSet/contSet/capsule` (property), `contSet/contSet/conPolyZono` (property), `contSet/contSet/conZonotope` (property), `contSet/contSet/contSet` (ported), `contSet/contSet/cubMap` (property), `contSet/contSet/dim` (ported), `contSet/contSet/ellipsoid` (property), `contSet/contSet/empty` (property), `contSet/contSet/enclosePoints` (property), `contSet/contSet/origin` (property), `contSet/contSet/polyZonotope` (property), `contSet/contSet/polygon` (property), `contSet/contSet/polytope` (property), `contSet/contSet/quadMap` (property), `contSet/contSet/randPoint_` (property), `contSet/contSet/vertices_` (property), `contSet/contSet/zonoBundle` (property), `contSet/contSet/zonotope` (property), `contSet/zonotope/dim` (ported), `contSet/zonotope/generators` (ported), `contSet/zonotope/zonotope` (ported), `others/matZonotope/matZonotope` (property), `others/matZonotope/numgens` (ported)
+`contDynamics/contDynamics/contDynamics` (untested), `contDynamics/linearSys/linearSys` (ported), `contSet/contSet/Inf` (property), `contSet/contSet/capsule` (property), `contSet/contSet/conPolyZono` (property), `contSet/contSet/conZonotope` (property), `contSet/contSet/contSet` (ported), `contSet/contSet/cubMap` (property), `contSet/contSet/dim` (ported), `contSet/contSet/ellipsoid` (property), `contSet/contSet/empty` (property), `contSet/contSet/enclosePoints` (property), `contSet/contSet/origin` (property), `contSet/contSet/polyZonotope` (property), `contSet/contSet/polygon` (property), `contSet/contSet/polytope` (property), `contSet/contSet/quadMap` (property), `contSet/contSet/randPoint_` (property), `contSet/contSet/vertices_` (property), `contSet/contSet/zonoBundle` (property), `contSet/contSet/zonotope` (property), `contSet/zonotope/dim` (ported), `contSet/zonotope/generators` (ported), `contSet/zonotope/zonotope` (ported), `others/matZonotope/matZonotope` (property), `others/matZonotope/numgens` (ported)
+
+</details>
+
+<details><summary>CBF02: 6/7</summary>
+
+`contDynamics/contDynamics/contDynamics` (untested), `contDynamics/linearSys/linearSys` (ported), `contSet/contSet/Inf` (property), `contSet/contSet/capsule` (property), `contSet/contSet/conPolyZono` (property), `contSet/contSet/conZonotope` (property), `contSet/contSet/contSet` (ported), `contSet/contSet/cubMap` (property), `contSet/contSet/dim` (ported), `contSet/contSet/ellipsoid` (property), `contSet/contSet/empty` (property), `contSet/contSet/enclosePoints` (property), `contSet/contSet/origin` (property), `contSet/contSet/polyZonotope` (property), `contSet/contSet/polygon` (property), `contSet/contSet/polytope` (property), `contSet/contSet/quadMap` (property), `contSet/contSet/randPoint_` (property), `contSet/contSet/vertices_` (property), `contSet/contSet/zonoBundle` (property), `contSet/contSet/zonotope` (property), `contSet/zonotope/dim` (ported), `contSet/zonotope/generators` (ported), `contSet/zonotope/zonotope` (ported), `others/matZonotope/matZonotope` (property), `others/matZonotope/numgens` (ported)
+
+</details>
+
+<details><summary>CBF03: 6/7</summary>
+
+`contDynamics/contDynamics/contDynamics` (untested), `contDynamics/linearSys/linearSys` (ported), `contSet/contSet/Inf` (property), `contSet/contSet/capsule` (property), `contSet/contSet/conPolyZono` (property), `contSet/contSet/conZonotope` (property), `contSet/contSet/contSet` (ported), `contSet/contSet/cubMap` (property), `contSet/contSet/dim` (ported), `contSet/contSet/ellipsoid` (property), `contSet/contSet/empty` (property), `contSet/contSet/enclosePoints` (property), `contSet/contSet/origin` (property), `contSet/contSet/polyZonotope` (property), `contSet/contSet/polygon` (property), `contSet/contSet/polytope` (property), `contSet/contSet/quadMap` (property), `contSet/contSet/randPoint_` (property), `contSet/contSet/vertices_` (property), `contSet/contSet/zonoBundle` (property), `contSet/contSet/zonotope` (property), `contSet/zonotope/dim` (ported), `contSet/zonotope/generators` (ported), `contSet/zonotope/zonotope` (ported), `others/matZonotope/matZonotope` (property), `others/matZonotope/numgens` (ported)
 
 </details>
 
@@ -684,15 +687,15 @@ No CORA function of their own (`coracpp-algorithms.json`, [coracpp-algorithms.md
 
 </details>
 
-<details><summary>HEAT01: 7/8</summary>
+<details><summary>HEAT01: 6/7</summary>
 
-`contDynamics/linearSys/linearSys` (ported), `contSet/contSet/Inf` (property), `contSet/contSet/capsule` (property), `contSet/contSet/conPolyZono` (property), `contSet/contSet/conZonotope` (property), `contSet/contSet/contSet` (ported), `contSet/contSet/cubMap` (property), `contSet/contSet/dim` (ported), `contSet/contSet/ellipsoid` (property), `contSet/contSet/empty` (property), `contSet/contSet/enclosePoints` (property), `contSet/contSet/origin` (property), `contSet/contSet/polyZonotope` (property), `contSet/contSet/polygon` (property), `contSet/contSet/polytope` (property), `contSet/contSet/quadMap` (property), `contSet/contSet/randPoint_` (property), `contSet/contSet/vertices_` (property), `contSet/contSet/zonoBundle` (property), `contSet/contSet/zonotope` (property), `contSet/zonotope/dim` (ported), `contSet/zonotope/generators` (ported), `contSet/zonotope/zonotope` (ported), `others/matZonotope/matZonotope` (property), `others/matZonotope/numgens` (ported)
+`contDynamics/contDynamics/contDynamics` (untested), `contDynamics/linearSys/linearSys` (ported), `contSet/contSet/Inf` (property), `contSet/contSet/capsule` (property), `contSet/contSet/conPolyZono` (property), `contSet/contSet/conZonotope` (property), `contSet/contSet/contSet` (ported), `contSet/contSet/cubMap` (property), `contSet/contSet/dim` (ported), `contSet/contSet/ellipsoid` (property), `contSet/contSet/empty` (property), `contSet/contSet/enclosePoints` (property), `contSet/contSet/origin` (property), `contSet/contSet/polyZonotope` (property), `contSet/contSet/polygon` (property), `contSet/contSet/polytope` (property), `contSet/contSet/quadMap` (property), `contSet/contSet/randPoint_` (property), `contSet/contSet/vertices_` (property), `contSet/contSet/zonoBundle` (property), `contSet/contSet/zonotope` (property), `contSet/zonotope/dim` (ported), `contSet/zonotope/generators` (ported), `contSet/zonotope/zonotope` (ported), `others/matZonotope/matZonotope` (property), `others/matZonotope/numgens` (ported)
 
 </details>
 
-<details><summary>HEAT02: 7/8</summary>
+<details><summary>HEAT02: 6/7</summary>
 
-`contDynamics/linearSys/linearSys` (ported), `contSet/contSet/Inf` (property), `contSet/contSet/capsule` (property), `contSet/contSet/conPolyZono` (property), `contSet/contSet/conZonotope` (property), `contSet/contSet/contSet` (ported), `contSet/contSet/cubMap` (property), `contSet/contSet/dim` (ported), `contSet/contSet/ellipsoid` (property), `contSet/contSet/empty` (property), `contSet/contSet/enclosePoints` (property), `contSet/contSet/origin` (property), `contSet/contSet/polyZonotope` (property), `contSet/contSet/polygon` (property), `contSet/contSet/polytope` (property), `contSet/contSet/quadMap` (property), `contSet/contSet/randPoint_` (property), `contSet/contSet/vertices_` (property), `contSet/contSet/zonoBundle` (property), `contSet/contSet/zonotope` (property), `contSet/zonotope/dim` (ported), `contSet/zonotope/generators` (ported), `contSet/zonotope/zonotope` (ported), `others/matZonotope/matZonotope` (property), `others/matZonotope/numgens` (ported)
+`contDynamics/contDynamics/contDynamics` (untested), `contDynamics/linearSys/linearSys` (ported), `contSet/contSet/Inf` (property), `contSet/contSet/capsule` (property), `contSet/contSet/conPolyZono` (property), `contSet/contSet/conZonotope` (property), `contSet/contSet/contSet` (ported), `contSet/contSet/cubMap` (property), `contSet/contSet/dim` (ported), `contSet/contSet/ellipsoid` (property), `contSet/contSet/empty` (property), `contSet/contSet/enclosePoints` (property), `contSet/contSet/origin` (property), `contSet/contSet/polyZonotope` (property), `contSet/contSet/polygon` (property), `contSet/contSet/polytope` (property), `contSet/contSet/quadMap` (property), `contSet/contSet/randPoint_` (property), `contSet/contSet/vertices_` (property), `contSet/contSet/zonoBundle` (property), `contSet/contSet/zonotope` (property), `contSet/zonotope/dim` (ported), `contSet/zonotope/generators` (ported), `contSet/zonotope/zonotope` (ported), `others/matZonotope/matZonotope` (property), `others/matZonotope/numgens` (ported)
 
 </details>
 
@@ -702,27 +705,27 @@ No CORA function of their own (`coracpp-algorithms.json`, [coracpp-algorithms.md
 
 </details>
 
-<details><summary>ISSC01_ISS02: 7/8</summary>
+<details><summary>ISSC01_ISS02: 6/7</summary>
 
-`contDynamics/linearSys/linearSys` (ported), `contSet/contSet/Inf` (property), `contSet/contSet/capsule` (property), `contSet/contSet/conPolyZono` (property), `contSet/contSet/conZonotope` (property), `contSet/contSet/contSet` (ported), `contSet/contSet/cubMap` (property), `contSet/contSet/dim` (ported), `contSet/contSet/ellipsoid` (property), `contSet/contSet/empty` (property), `contSet/contSet/enclosePoints` (property), `contSet/contSet/origin` (property), `contSet/contSet/polyZonotope` (property), `contSet/contSet/polygon` (property), `contSet/contSet/polytope` (property), `contSet/contSet/quadMap` (property), `contSet/contSet/randPoint_` (property), `contSet/contSet/vertices_` (property), `contSet/contSet/zonoBundle` (property), `contSet/contSet/zonotope` (property), `contSet/zonotope/dim` (ported), `contSet/zonotope/generators` (ported), `contSet/zonotope/zonotope` (ported), `others/matZonotope/matZonotope` (property), `others/matZonotope/numgens` (ported)
-
-</details>
-
-<details><summary>ISSC01_ISU02: 7/8</summary>
-
-`contDynamics/linearSys/linearSys` (ported), `contSet/contSet/Inf` (property), `contSet/contSet/capsule` (property), `contSet/contSet/conPolyZono` (property), `contSet/contSet/conZonotope` (property), `contSet/contSet/contSet` (ported), `contSet/contSet/cubMap` (property), `contSet/contSet/dim` (ported), `contSet/contSet/ellipsoid` (property), `contSet/contSet/empty` (property), `contSet/contSet/enclosePoints` (property), `contSet/contSet/origin` (property), `contSet/contSet/polyZonotope` (property), `contSet/contSet/polygon` (property), `contSet/contSet/polytope` (property), `contSet/contSet/quadMap` (property), `contSet/contSet/randPoint_` (property), `contSet/contSet/vertices_` (property), `contSet/contSet/zonoBundle` (property), `contSet/contSet/zonotope` (property), `contSet/zonotope/dim` (ported), `contSet/zonotope/generators` (ported), `contSet/zonotope/zonotope` (ported), `others/matZonotope/matZonotope` (property), `others/matZonotope/numgens` (ported)
+`contDynamics/contDynamics/contDynamics` (untested), `contDynamics/linearSys/linearSys` (ported), `contSet/contSet/Inf` (property), `contSet/contSet/capsule` (property), `contSet/contSet/conPolyZono` (property), `contSet/contSet/conZonotope` (property), `contSet/contSet/contSet` (ported), `contSet/contSet/cubMap` (property), `contSet/contSet/dim` (ported), `contSet/contSet/ellipsoid` (property), `contSet/contSet/empty` (property), `contSet/contSet/enclosePoints` (property), `contSet/contSet/origin` (property), `contSet/contSet/polyZonotope` (property), `contSet/contSet/polygon` (property), `contSet/contSet/polytope` (property), `contSet/contSet/quadMap` (property), `contSet/contSet/randPoint_` (property), `contSet/contSet/vertices_` (property), `contSet/contSet/zonoBundle` (property), `contSet/contSet/zonotope` (property), `contSet/zonotope/dim` (ported), `contSet/zonotope/generators` (ported), `contSet/zonotope/zonotope` (ported), `others/matZonotope/matZonotope` (property), `others/matZonotope/numgens` (ported)
 
 </details>
 
-<details><summary>ISSF01_ISS01: 7/8</summary>
+<details><summary>ISSC01_ISU02: 6/7</summary>
 
-`contDynamics/linearSys/linearSys` (ported), `contSet/contSet/Inf` (property), `contSet/contSet/capsule` (property), `contSet/contSet/conPolyZono` (property), `contSet/contSet/conZonotope` (property), `contSet/contSet/contSet` (ported), `contSet/contSet/cubMap` (property), `contSet/contSet/dim` (ported), `contSet/contSet/ellipsoid` (property), `contSet/contSet/empty` (property), `contSet/contSet/enclosePoints` (property), `contSet/contSet/origin` (property), `contSet/contSet/polyZonotope` (property), `contSet/contSet/polygon` (property), `contSet/contSet/polytope` (property), `contSet/contSet/quadMap` (property), `contSet/contSet/randPoint_` (property), `contSet/contSet/vertices_` (property), `contSet/contSet/zonoBundle` (property), `contSet/contSet/zonotope` (property), `contSet/zonotope/dim` (ported), `contSet/zonotope/generators` (ported), `contSet/zonotope/zonotope` (ported), `others/matZonotope/matZonotope` (property), `others/matZonotope/numgens` (ported)
+`contDynamics/contDynamics/contDynamics` (untested), `contDynamics/linearSys/linearSys` (ported), `contSet/contSet/Inf` (property), `contSet/contSet/capsule` (property), `contSet/contSet/conPolyZono` (property), `contSet/contSet/conZonotope` (property), `contSet/contSet/contSet` (ported), `contSet/contSet/cubMap` (property), `contSet/contSet/dim` (ported), `contSet/contSet/ellipsoid` (property), `contSet/contSet/empty` (property), `contSet/contSet/enclosePoints` (property), `contSet/contSet/origin` (property), `contSet/contSet/polyZonotope` (property), `contSet/contSet/polygon` (property), `contSet/contSet/polytope` (property), `contSet/contSet/quadMap` (property), `contSet/contSet/randPoint_` (property), `contSet/contSet/vertices_` (property), `contSet/contSet/zonoBundle` (property), `contSet/contSet/zonotope` (property), `contSet/zonotope/dim` (ported), `contSet/zonotope/generators` (ported), `contSet/zonotope/zonotope` (ported), `others/matZonotope/matZonotope` (property), `others/matZonotope/numgens` (ported)
 
 </details>
 
-<details><summary>ISSF01_ISU01: 7/8</summary>
+<details><summary>ISSF01_ISS01: 6/7</summary>
 
-`contDynamics/linearSys/linearSys` (ported), `contSet/contSet/Inf` (property), `contSet/contSet/capsule` (property), `contSet/contSet/conPolyZono` (property), `contSet/contSet/conZonotope` (property), `contSet/contSet/contSet` (ported), `contSet/contSet/cubMap` (property), `contSet/contSet/dim` (ported), `contSet/contSet/ellipsoid` (property), `contSet/contSet/empty` (property), `contSet/contSet/enclosePoints` (property), `contSet/contSet/origin` (property), `contSet/contSet/polyZonotope` (property), `contSet/contSet/polygon` (property), `contSet/contSet/polytope` (property), `contSet/contSet/quadMap` (property), `contSet/contSet/randPoint_` (property), `contSet/contSet/vertices_` (property), `contSet/contSet/zonoBundle` (property), `contSet/contSet/zonotope` (property), `contSet/zonotope/dim` (ported), `contSet/zonotope/generators` (ported), `contSet/zonotope/zonotope` (ported), `others/matZonotope/matZonotope` (property), `others/matZonotope/numgens` (ported)
+`contDynamics/contDynamics/contDynamics` (untested), `contDynamics/linearSys/linearSys` (ported), `contSet/contSet/Inf` (property), `contSet/contSet/capsule` (property), `contSet/contSet/conPolyZono` (property), `contSet/contSet/conZonotope` (property), `contSet/contSet/contSet` (ported), `contSet/contSet/cubMap` (property), `contSet/contSet/dim` (ported), `contSet/contSet/ellipsoid` (property), `contSet/contSet/empty` (property), `contSet/contSet/enclosePoints` (property), `contSet/contSet/origin` (property), `contSet/contSet/polyZonotope` (property), `contSet/contSet/polygon` (property), `contSet/contSet/polytope` (property), `contSet/contSet/quadMap` (property), `contSet/contSet/randPoint_` (property), `contSet/contSet/vertices_` (property), `contSet/contSet/zonoBundle` (property), `contSet/contSet/zonotope` (property), `contSet/zonotope/dim` (ported), `contSet/zonotope/generators` (ported), `contSet/zonotope/zonotope` (ported), `others/matZonotope/matZonotope` (property), `others/matZonotope/numgens` (ported)
+
+</details>
+
+<details><summary>ISSF01_ISU01: 6/7</summary>
+
+`contDynamics/contDynamics/contDynamics` (untested), `contDynamics/linearSys/linearSys` (ported), `contSet/contSet/Inf` (property), `contSet/contSet/capsule` (property), `contSet/contSet/conPolyZono` (property), `contSet/contSet/conZonotope` (property), `contSet/contSet/contSet` (ported), `contSet/contSet/cubMap` (property), `contSet/contSet/dim` (ported), `contSet/contSet/ellipsoid` (property), `contSet/contSet/empty` (property), `contSet/contSet/enclosePoints` (property), `contSet/contSet/origin` (property), `contSet/contSet/polyZonotope` (property), `contSet/contSet/polygon` (property), `contSet/contSet/polytope` (property), `contSet/contSet/quadMap` (property), `contSet/contSet/randPoint_` (property), `contSet/contSet/vertices_` (property), `contSet/contSet/zonoBundle` (property), `contSet/contSet/zonotope` (property), `contSet/zonotope/dim` (ported), `contSet/zonotope/generators` (ported), `contSet/zonotope/zonotope` (ported), `others/matZonotope/matZonotope` (property), `others/matZonotope/numgens` (ported)
 
 </details>
 

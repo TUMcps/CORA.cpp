@@ -21,11 +21,11 @@
 
 #include "adaptive_sound_testing.h"
 #include "cora/dynamics/dynamics/cont_dynamics.h"
-#include "cora/dynamics/linear_sys/algorithms/linear_step.h"
 #include "cora/dynamics/linear_sys/algorithms/standard.h"
 #include "cora/dynamics/linear_sys/linear_sys.h"
 #include "cora/global/error.h"
 #include "cora/global/json.h"
+#include "cora/global/message.h"
 #include "cora/global/tensor/tensor.h"
 #include "cora/sets/interval/interval.h"
 #include "cora/sets/poly_zonotope/poly_zonotope.h"
@@ -180,6 +180,33 @@ void recurrence_for_single_precision(const std::string &b) {
     check(!R.proven && aux_equal(R, S), b + ": single precision takes the recurrence");
 }
 
+/// The recurrence in place of the proven steps warns, once per obstacle in a process.
+void the_recurrence_warns_once() {
+    std::vector<std::string> told;
+    const WarningHandler previous =
+        set_warning_handler([&](const Message &m) { told.push_back(m.text); });
+    // without an input, which a batch does not take
+    const LinearSys sys(aux_system().A()), single_sys(sys.A().to(DType::float32));
+    const alg::Standard options{.time_step = 0.05};
+    ReachProblem<> one = aux_problem();
+    one.input_set = std::nullopt;
+    ReachProblem<> batch = one, single = one;
+    const Zonotope X0 = *one.initial_set;
+    batch.initial_set = Zonotope(X0.center().expand_dims(0), X0.generators().expand_dims(0));
+    single.initial_set =
+        Zonotope(X0.center().to(DType::float32), X0.generators().to(DType::float32));
+    // the proven steps first, then twice each of the others
+    check(sys.reach(one, options).proven && told.empty(), "the proven steps do not warn");
+    for (int i = 0; i < 2; ++i) {
+        check(!sys.reach(batch, options).proven, "a batch is not proven");
+        check(!single_sys.reach(single, options).proven, "single precision is not proven");
+    }
+    set_warning_handler(previous);
+    check(told.size() == 2 && told[0].find("do not take a batch") != std::string::npos &&
+              told[1].find("do not take single precision") != std::string::npos,
+          "one warning for each obstacle");
+}
+
 /// x(t) of the rotation from x0 for a constant input u, in closed form.
 Tensor aux_solution(const LinearSys &sys, const Tensor &x0, const Tensor &u, double t) {
     const Tensor E = (sys.A() * t).expm();
@@ -217,16 +244,13 @@ void aux_refuses(const std::vector<test::Refusal> &calls) {
     }
 }
 
-/// A polynomial zonotope takes CORA's recurrence, and linear_step = coralean refuses it.
+/// A polynomial zonotope takes CORA's recurrence.
 void polynomial_zonotopes(const std::string &b) {
     const LinearSys sys = aux_system();
     const ReachProblem<PolyZonotope> poly{.initial_set = PolyZonotope(*aux_problem().initial_set),
                                           .t_final = 1.0};
-    alg::Standard options{.time_step = 0.05};
+    const alg::Standard options{.time_step = 0.05};
     check(sys.reach(poly, options).time_interval.size() == 20, b + ": a polynomial zonotope");
-    options.linear_step = alg::LinearStep::coralean;
-    aux_refuses({{b + ": linear_step = coralean", [&] { sys.reach(poly, options); },
-                  Error::not_supported, "zonotopes only"}});
 }
 
 /// On the lean backend a step size without an enclosure and a state that overflows are refused.
@@ -247,9 +271,9 @@ void refuses_on_lean() {
     aux_refuses({
         {"a step size without an enclosure",
          [&] { fast.reach(one, alg::Standard{.time_step = 1.0}); }, Error::reach_set_explosion,
-         "time step"},
+         "time_step"},
         {"a state that overflows", [&] { grows.reach(late, step); }, Error::reach_set_explosion,
-         "coralean"},
+         "t_final"},
     });
 }
 
@@ -322,6 +346,7 @@ int main() {
         const BackendScope lean("lean");
         fixtures_agree();
     }
+    the_recurrence_warns_once();
     sets_hold_the_solutions();
     test::for_each_backend([](const std::string &b) {
         proven_steps_on_every_backend(b);

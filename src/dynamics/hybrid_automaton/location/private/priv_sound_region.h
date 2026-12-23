@@ -39,7 +39,9 @@
 #include "cora/dynamics/hybrid_automaton/algorithms/guard_intersect.h"
 #include "cora/dynamics/hybrid_automaton/transition/transition.h"
 #include "cora/sets/poly_zonotope/poly_zonotope.h"
+#include "cora/sets/zonotope/zonotope.h"
 
+#include <functional>
 #include <optional>
 #include <string>
 #include <vector>
@@ -50,8 +52,14 @@ namespace cora::dynamics {
 /// no equality or inequality); empty if it is.
 std::string priv_region_refused(const Region &region);
 
-/// Whether the set is certainly outside of the region.
-bool priv_region_misses(const Region &region, const sets::PolyZonotope &S);
+/// Whether test holds for Z or, up to the depth, for both halves of Z along its longest generator:
+/// for a test of the box that proves a property of all points.
+bool priv_all_pieces(const sets::Zonotope &Z, int depth,
+                     const std::function<bool(const sets::Zonotope &)> &test);
+
+/// Whether the set is certainly outside of the region; for a level set, its zonotope is split up
+/// to the depth.
+bool priv_region_misses(const Region &region, const sets::PolyZonotope &S, int depth = 0);
 
 /// The part of the union of the sets (at least one) in the region, none if certainly empty.
 std::optional<sets::PolyZonotope> priv_region_cut(const Region &region,

@@ -73,10 +73,10 @@ std::optional<StandardSoundSets> priv_standard_sound_step(const VerifyZonotopeSt
                                                           const VerifyZonoStepCache &L,
                                                           int64_t count, VerifyZonoState &state);
 
-/// Whether the steps can read the system and its sets: one of each, in double precision on the CPU,
-/// and no gradient asked for.
-bool priv_standard_sound_applies(const LinearSys &sys, const sets::Zonotope &X0,
-                                 const std::optional<sets::Zonotope> &U);
+/// What keeps the steps from reading the system and its sets, for a message: a batch, a gradient,
+/// single precision or a GPU; nullptr if nothing does.
+const char *priv_standard_sound_obstacle(const LinearSys &sys, const sets::Zonotope &X0,
+                                         const std::optional<sets::Zonotope> &U);
 
 /// The steps one at a time, for callers that stop early.
 class StandardSoundSteps {

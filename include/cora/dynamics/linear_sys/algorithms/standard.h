@@ -9,7 +9,8 @@
 // on every backend: every rounding error is in the sets (their last n generators are its box). For
 // a batch, a gradient, single precision, a GPU or a polynomial zonotope every step maps the sets
 // of the step before by e^{A dt}, with the curvature of the constant input mapped from step to
-// step: the rounding errors are not in the sets and there is no proof. A set that is not finite is
+// step: the rounding errors are not in the sets and there is no proof. The first run of each such
+// kind warns (Warning::unsound), and `proven` of the result is false. A set that is not finite is
 // Error::reach_set_explosion: take a smaller time_step where ||A|| dt is large, a smaller t_final
 // where the state overflows.
 //
@@ -23,8 +24,6 @@
 //             proven steps choose it themselves; default: 10
 //           zonotope_order - with an input set, the order the sets are reduced to per step (proven
 //             steps: the solution of the input); >= 1; default: 50
-//           linear_step - coralean: the steps of the verified float implementation (one system,
-//             one initial set); default: closed_form
 //           curvature - the proven steps only: speed bounds the curvature of a step from A x + u,
 //             tighter near an equilibrium; matrix by the state and the input one by one; automatic
 //             ("auto" in Python): speed with a constant input, else matrix; default: automatic
@@ -35,7 +34,7 @@
 //    [1] A. Girard. "Reachability of uncertain linear systems using zonotopes", HSCC 2005, LNCS
 //        3414, pp. 291-305.
 
-// Authors:       Claude Opus 5.5, Claude Sonnet 5.5, Claude Sonnet 5.6
+// Authors:       Claude Opus 5.5, Claude Sonnet 5.5, Claude Sonnet 5.6, Claude Opus 5.6
 // Written:       02-November-2026
 // Last update:   23-December-2026
 // Reviewed:      ---
@@ -52,7 +51,6 @@
 #include "cora/dynamics/dynamics/algorithms/steps.h"
 #include "cora/dynamics/dynamics/cont_dynamics.h"
 #include "cora/dynamics/linear_sys/algorithms/curvature.h"
-#include "cora/dynamics/linear_sys/algorithms/linear_step.h"
 #include "cora/global/options.h"
 #include "cora/sets/poly_zonotope/poly_zonotope.h"
 
@@ -75,8 +73,7 @@ struct Standard {
     double time_step = 0;    ///< the step size, required
     int taylor_terms = 10;   ///< the order of the Taylor series of the curvature enlargement
     int zonotope_order = 50; ///< with an input set, the order of the sets after each step
-    LinearStep linear_step = LinearStep::closed_form; ///< coralean: the verified float steps
-    Curvature curvature = Curvature::automatic;       ///< the proven steps: from A x + u or not
+    Curvature curvature = Curvature::automatic; ///< the proven steps: from A x + u or not
 
     /// The name of the algorithm, "standard".
     static constexpr const char *name = "standard";
@@ -92,7 +89,7 @@ struct Standard {
             field("time_step", &Standard::time_step, options::time_step),
             field("taylor_terms", &Standard::taylor_terms, options::taylor_terms),
             field("zonotope_order", &Standard::zonotope_order, options::zonotope_order),
-            field("linear_step", &Standard::linear_step), field("curvature", &Standard::curvature));
+            field("curvature", &Standard::curvature));
     }
 
 

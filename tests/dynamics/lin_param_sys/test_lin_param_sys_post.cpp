@@ -25,6 +25,7 @@
 #include <cstddef>
 #include <optional>
 #include <string>
+#include <tuple>
 
 using namespace cora;
 using namespace cora::sets;
@@ -88,22 +89,27 @@ void checks_and_their_switch() {
 }
 
 /// x' = a x with a in 800 +- 1e-3 overflows: reach and post returned sets with NaN or infinity,
-/// with the sets at the ends of the steps or without them. Both kinds of step: of one constant
-/// parameter (dt 0.01, the order raised to 14) and with the mappings (varying, dt 0.1, order 100).
+/// with the sets at the ends of the steps or without them. Both kinds of step: the proven one, of
+/// varying parameters and of one constant one (the order raised to 6), and the one with
+/// the mappings (two constant parameters, order 8), all at dt 0.005.
 void sets_that_are_not_finite_are_refused() {
     const Zonotope A = Zonotope::matrix(Tensor({{800.0}}), Tensor({{1e-3}}).expand_dims(0));
     const Zonotope R0(vec({1.0}), Tensor({{0.1}})), zero(vec({0.0}), Tensor::zeros({0, 1}));
-    for (const ParamType type : {ParamType::constant, ParamType::varying}) {
-        const bool one = type == ParamType::constant;
-        const LinParamSys sys(A, std::nullopt, std::nullopt, type);
+    const Zonotope two =
+        Zonotope::matrix(Tensor({{800.0}}), Tensor({{5e-4}, {5e-4}}).expand_dims(-1));
+    const LinParamSys varying(A, std::nullopt, std::nullopt, ParamType::varying);
+    for (const auto &[sys, one, kind] :
+         {std::tuple{LinParamSys(A), true, "one constant "}, std::tuple{varying, true, "varying "},
+          std::tuple{LinParamSys(two), false, "two constant "}}) {
         for (const bool points : {true, false}) {
             alg::LinParamStandard a;
-            a.time_step = one ? 0.01 : 0.1;
-            a.taylor_terms = one ? 4 : 100;
+            a.time_step = 0.005;
+            a.taylor_terms = one ? 4 : 8;
+            a.zonotope_order = 2;
             a.comp_time_point = points;
-            const int steps = one ? 80 : 8;
-            const std::string name = std::string(one ? "constant " : "varying ") +
-                                     (points ? "with time points" : "without time points");
+            const int steps = 160;
+            const std::string name =
+                std::string(kind) + (points ? "with time points" : "without time points");
             // finite up to t = 0.8, refused beyond, by reach and by post
             check(sys.reach({R0, std::nullopt, 0.8}, a).time_interval.size() == std::size_t(steps),
                   "finite: " + name);

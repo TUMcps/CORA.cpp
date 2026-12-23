@@ -41,6 +41,7 @@
 #include "cora/global/tensor/tolerance.h"
 #include "cora/sets/zonotope/zonotope.h"
 #include "dynamics/linear_sys/private/priv.h"
+#include "global/horizon_step.h"
 
 #include <cmath>
 #include <cstdint>
@@ -108,15 +109,16 @@ void Inner::check(const LinearSys &, const ReachProblem<> &problem) const {
 }
 
 ReachSet<> Inner::run(const LinearSys &sys, const ReachProblem<> &problem) const {
-    // 1. the matrices of one step
-    const StepMatrices M = aux_step_matrices(sys.A(), time_step);
+    // 1. the matrices of one step, its size such that the steps reach t_final
+    const Inner alg = on_horizon(*this, problem.t_final);
+    const StepMatrices M = aux_step_matrices(sys.A(), alg.time_step);
     // 2. the input of each step, T B U (none without an input set)
     const std::optional<Zonotope> TBU =
         problem.input_set
             ? std::optional<Zonotope>(problem.input_set->linear_map(M.T.matmul(*sys.B())))
             : std::nullopt;
     // 3. the sets at the step times
-    const ReachSet<> R = aux_time_points(problem, *this, M, TBU);
+    const ReachSet<> R = aux_time_points(problem, alg, M, TBU);
     // 4. the outputs
     return sys.output_set(R);
 }

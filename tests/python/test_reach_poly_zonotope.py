@@ -95,13 +95,6 @@ class ReachPolyZonotope(unittest.TestCase):
             self.lin.reach(initial_set=Ellipsoid(box), t_final=0.2, time_step=0.05)
         with self.assertRaisesRegex(NotSupported, "'from_start' propagates zonotopes only"):
             self.lin.reach(initial_set=aux_start(), t_final=0.2, alg="from_start", time_step=0.05)
-        with self.assertRaisesRegex(NotSupported, "linear_step = coralean propagates zonotopes"):
-            self.lin.reach(
-                initial_set=aux_start(),
-                t_final=0.2,
-                time_step=0.05,
-                linear_step="coralean",
-            )
 
 
 if __name__ == "__main__":

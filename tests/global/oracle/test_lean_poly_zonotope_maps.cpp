@@ -112,9 +112,8 @@ int main() {
         }
     });
 
-    // up to dimension 2: from 3 on CORALean's operation still follows CORA (oracle-requests.md)
     oracle::run("polyZonotope.convHull", [](oracle::Random &rnd) {
-        for (const PolyDims &s : {PolyDims{2, 3, 2, 0}, {2, 6, 3, 2}, {1, 4, 2, 1}}) {
+        for (const PolyDims &s : kDims) {
             const PolyZonotope P = oracle::poly_of(oracle::poly_columns(rnd, s));
             const lean::PolyZonotope L(P);
             const PolyZonotope Q =

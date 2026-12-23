@@ -32,9 +32,9 @@
 //
 // See also: priv_pot_int, priv_pin_crossing, priv_guard_intersect, HybridAutomaton::reach
 
-// Authors:       Claude Opus 5.5
+// Authors:       Claude Opus 5.5, Claude Sonnet 5.6
 // Written:       09-November-2026
-// Last update:   22-December-2026
+// Last update:   23-December-2026
 // Reviewed:      ---
 
 // CORA authors: Matthias Althoff, Niklas Kochdumper, Mark Wetzlinger
@@ -52,7 +52,6 @@
 #include "cora/dynamics/hybrid_automaton/transition/transition.h"
 #include "cora/dynamics/lin_param_sys/algorithms/lin_param_standard.h"
 #include "cora/dynamics/lin_param_sys/lin_param_sys.h"
-#include "cora/dynamics/linear_sys/algorithms/linear_step.h"
 #include "cora/dynamics/linear_sys/algorithms/standard.h"
 #include "cora/dynamics/linear_sys/linear_sys.h"
 #include "cora/dynamics/nonlinear_sys/algorithms/linearization.h"
@@ -74,7 +73,7 @@
 #include "dynamics/hybrid_automaton/location/private/priv.h"
 #include "dynamics/lin_param_sys/private/priv.h"
 #include "dynamics/linear_sys/private/priv.h"
-#include "dynamics/linear_sys/private/priv_float_step.h"
+#include "dynamics/linear_sys/private/priv_reach_standard_sound.h"
 #include "sets/cont_set/private/priv_check_finite.h"
 
 #include <algorithm>
@@ -155,9 +154,6 @@ class BundleSteps {
                 step_ ? f.sys->post(*step_, f.U, f.alg) : f.sys->init_reach(start_[0], f.U, f.alg);
             return step_->time_interval;
         }
-        if (float_run_) {
-            return float_run_->next();
-        }
         if (own_) {
             return next_own();
         }
@@ -165,6 +161,9 @@ class BundleSteps {
         std::vector<Zonotope> parts;
         parts.reserve(start_.size());
         if (!mappings_) {
+            for (StandardSoundSteps &s : sound_) {
+                parts.push_back(s.next());
+            }
             for (StandardSteps &s : steps_) {
                 parts.push_back(s.next());
             }
@@ -197,9 +196,6 @@ class BundleSteps {
         if (nonlinear_) {
             return step_ ? step_->time_point : start_[0];
         }
-        if (float_run_) {
-            return float_run_->time_point();
-        }
         if (own_) {
             return own_step_ ? own_step_->time_point : own_->initial();
         }
@@ -207,6 +203,9 @@ class BundleSteps {
         std::vector<Zonotope> parts;
         parts.reserve(start_.size());
         if (!mappings_) {
+            for (const StandardSoundSteps &s : sound_) {
+                parts.push_back(s.time_point());
+            }
             for (const StandardSteps &s : steps_) {
                 parts.push_back(s.time_point());
             }
@@ -264,39 +263,31 @@ class BundleSteps {
         nonlinear_->alg.time_step = dt_;
     }
 
-    /// A linear flow: alg::Standard by the float steps (linear_step = coralean) on a single
-    /// zonotope, else by e^{A dt} on every zonotope; else the flow's own start.
+    /// A linear flow: the steps of alg::Standard on every zonotope, the proven ones where they can
+    /// read it; else the flow's own start.
     void init_linear(const LinearSys &sys, const Zonotope &U_state, const alg::FlowAlgorithm &flow,
                      double horizon) {
         const auto *standard = flow.get<alg::Standard>();
+        // x' = A x + u with u in B U + c
+        canonical_.emplace(sys.A(), sys.A().eye_like());
         if (standard == nullptr) {
-            // x' = A x + u with u in B U + c
-            canonical_.emplace(sys.A(), sys.A().eye_like());
             init_own(*canonical_, U_state, flow, horizon);
             return;
         }
-        // the float step with an input set on a single zonotope, window by window
-        if (standard->linear_step == alg::LinearStep::coralean) {
-            if (start_.size() != 1) {
-                CORA_FAIL(Error::not_supported,
-                          "linear_step = coralean starts from one zonotope, not a "
-                          "bundle");
-            }
-            float_stepper_ = std::make_unique<FloatStepper>(sys.A(), dt_, standard->taylor_terms);
-            if (!float_stepper_->admissible()) {
-                CORA_FAIL(Error::wrong_value,
-                          "no Taylor order admits the step; shorten the time step");
-            }
-            float_run_.emplace(float_stepper_->run(U_state, start_[0], standard->zonotope_order));
-            return;
-        }
-        // x' = A x + u with u in B U + c
-        const LinearSys canonical(sys.A(), sys.A().eye_like());
-        const Tensor e_adt = (canonical.A() * dt_).expm();
-        const Interval F = canonical.correction_matrix_state(dt_, standard->taylor_terms);
-        const InputSolution in = canonical.input_solution(U_state, dt_, standard->taylor_terms);
+        // the proven steps of each zonotope where they can read it, else the recurrence
+        std::optional<InputSolution> in;
         for (const Zonotope &Z : start_) {
-            steps_.emplace_back(Z, e_adt, F, in, standard->zonotope_order);
+            if (priv_standard_sound_obstacle(*canonical_, Z, U_state) == nullptr) {
+                sound_.emplace_back(*canonical_, Z, U_state, dt_, horizon, standard->zonotope_order,
+                                    standard->curvature);
+                continue;
+            }
+            if (!in) {
+                in = canonical_->input_solution(U_state, dt_, standard->taylor_terms);
+            }
+            steps_.emplace_back(Z, (canonical_->A() * dt_).expm(),
+                                canonical_->correction_matrix_state(dt_, standard->taylor_terms),
+                                *in, standard->zonotope_order);
         }
     }
 
@@ -345,9 +336,8 @@ class BundleSteps {
     std::optional<PolyNonlinearStep> poly_step_;
     std::optional<Nonlinear> nonlinear_;
     std::optional<NonlinearStep> step_;
+    std::vector<StandardSoundSteps> sound_; // one per zonotope of a bundle that they can read
     std::vector<StandardSteps> steps_;
-    std::unique_ptr<FloatStepper> float_stepper_;
-    std::optional<FloatStepper::Run> float_run_;
     std::optional<alg::LinParamStandard> param_alg_;
     std::optional<LinParamMappings> mappings_;
     std::vector<LinParamStep> param_;

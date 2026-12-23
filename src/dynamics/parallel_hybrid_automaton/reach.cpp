@@ -50,6 +50,7 @@
 #include "cora/global/settings.h"
 #include "dynamics/hybrid_automaton/private/priv.h"
 #include "dynamics/parallel_hybrid_automaton/private/priv.h"
+#include "global/horizon_step.h"
 
 #include <cmath>
 #include <cstdint>
@@ -143,9 +144,10 @@ HybridReachSet ParallelHybridAutomaton::reach(const ParallelReachProblem &proble
     const HybridReachProblem p = aux_problem(*this, problem);
     // 2. the products, built when the queue first reaches them
     ProductCache cache;
-    // 3. the queue of HybridAutomaton::reach on them
-    return priv_reach_queue(priv_location_at(*this, cache), p, std::get<alg::HybridStandard>(alg),
-                            specs);
+    // 3. the queue of HybridAutomaton::reach on them, its steps reaching t_final
+    const alg::HybridStandard a =
+        on_horizon(std::get<alg::HybridStandard>(alg), p.t_final, p.t_start);
+    return priv_reach_queue(priv_location_at(*this, cache), p, a, specs);
 }
 
 } // namespace cora::dynamics

@@ -20,7 +20,7 @@
 
 // Authors:       Claude Opus 5.5
 // Written:       16-November-2026
-// Last update:   ---
+// Last update:   23-December-2026
 // Reviewed:      ---
 
 // CORA.cpp only: MATLAB adds the step sizes in doubles.
@@ -30,6 +30,8 @@
 #pragma once
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
+#include "cora/global/error.h"
 
 #include <array>
 #include <cmath>
@@ -140,6 +142,11 @@ class ExactTime {
         int zeros = 0;
         while (zeros < kFraction && bit(zeros) == 0) {
             ++zeros; // the factors 2 of the numerator
+        }
+        // at least the time only where the denominator is a double (CORALean's ratUpHolds)
+        if (kFraction - zeros > 1023) {
+            CORA_FAIL(Error::wrong_value,
+                      "a time with bits below 2^-1023 has no rat_up: take larger time steps");
         }
         double numerator = 0;
         for (int i = top; i >= zeros; --i) {

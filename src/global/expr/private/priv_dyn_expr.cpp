@@ -265,11 +265,11 @@ struct Differ {
 
 // The ranges --------------------------------------------------------------------------------------
 
-/// The range of a node from the box.
+/// The range of a node from the box, `of` giving the range of an operand.
 // NOLINT(length): one case per operation
-Iv aux_range(const DynNode &n, const std::vector<Iv> &box, DynRanges &ranges) {
+template <class Of>
+Iv aux_range(const DynNode &n, const std::vector<Iv> &box, const Of &of) {
     using Op = DynNode::Op;
-    const auto of = [&](const DynExpr &e) { return priv_dyn_range(e, box, ranges); };
     switch (n.op) {
     // leaves and the arithmetic operations
     case Op::zero:
@@ -323,44 +323,58 @@ Iv aux_range(const DynNode &n, const std::vector<Iv> &box, DynRanges &ranges) {
 /// Whether the interval is certified to exclude 0.
 bool aux_excludes_zero(const Iv &a) { return 0 < a.lo || a.hi < 0; }
 
+/// Whether the operation of the node is certified defined: its operand in the domain.
+template <class Of>
+bool aux_defined(const DynNode &n, std::size_t states, const Of &of) {
+    using Op = DynNode::Op;
+    switch (n.op) {
+    case Op::x:
+        return std::size_t(n.index) < states;
+    case Op::div:
+        return aux_excludes_zero(of(n.b));
+    // sqrt and log need a positive operand, tan no pole
+    case Op::sqrt:
+    case Op::log:
+        return 0 < of(n.a).lo;
+    case Op::tan:
+        return !std::isnan(aux_tan(of(n.a)).lo);
+    case Op::pow:
+        return n.index >= 0 || aux_excludes_zero(priv_int_power(of(n.a), -n.index));
+    default:
+        return true;
+    }
+}
+
 /// The check of the nodes, each once.
 bool aux_regular(const DynExpr &e, const std::vector<Iv> &box, DynRanges &ranges,
                  std::unordered_map<const DynNode *, bool> &seen) {
-    using Op = DynNode::Op;
     if (!e) {
         return true;
     }
     if (const auto it = seen.find(e.get()); it != seen.end()) {
         return it->second;
     }
-    bool ok = e->op != Op::x || std::size_t(e->index) < box.size();
-    ok = ok && aux_regular(e->a, box, ranges, seen) && aux_regular(e->b, box, ranges, seen);
-    // the operation itself: its operand in the domain over the box
-    if (ok) {
-        const auto of = [&](const DynExpr &c) { return priv_dyn_range(c, box, ranges); };
-        switch (e->op) {
-        case Op::div:
-            ok = aux_excludes_zero(of(e->b));
-            break;
-        // sqrt and log need a positive operand, tan no pole
-        case Op::sqrt:
-        case Op::log:
-            ok = 0 < of(e->a).lo;
-            break;
-        case Op::tan: {
-            const Iv t = aux_tan(of(e->a));
-            ok = !std::isnan(t.lo);
-            break;
-        }
-        case Op::pow:
-            ok = e->index >= 0 || aux_excludes_zero(priv_int_power(of(e->a), -e->index));
-            break;
-        default:
-            break;
-        }
-    }
+    // the operands, then the operation itself over the box
+    const auto of = [&](const DynExpr &c) { return priv_dyn_range(c, box, ranges); };
+    const bool ok = aux_regular(e->a, box, ranges, seen) && aux_regular(e->b, box, ranges, seen) &&
+                    aux_defined(*e, box.size(), of);
     seen.emplace(e.get(), ok);
     return ok;
+}
+
+
+// Many boxes --------------------------------------------------------------------------------------
+
+/// The nodes of the tree, the operands before their node, and the place of each in the list.
+void aux_order(const DynExpr &e, std::vector<const DynNode *> &nodes,
+               std::unordered_map<const DynNode *, std::size_t> &place) {
+    if (!e || place.count(e.get()) > 0) {
+        return;
+    }
+    aux_order(e->a, nodes, place);
+    aux_order(e->b, nodes, place);
+    place.emplace(e.get(), nodes.size());
+    nodes.push_back(e.get());
 }
 
 } // namespace
@@ -378,7 +392,8 @@ Iv priv_dyn_range(const DynExpr &e, const std::vector<Iv> &box, DynRanges &range
         return it->second;
     }
     // 2. else its range from those of its operands, remembered
-    const Iv r = aux_range(*e, box, ranges);
+    const auto of = [&](const DynExpr &c) { return priv_dyn_range(c, box, ranges); };
+    const Iv r = aux_range(*e, box, of);
     ranges.emplace(e.get(), r);
     return r;
 }
@@ -387,6 +402,41 @@ bool priv_dyn_regular(const DynExpr &e, const std::vector<Iv> &box, DynRanges &r
     // 1. each node of the tree once
     std::unordered_map<const DynNode *, bool> seen;
     return aux_regular(e, box, ranges, seen);
+}
+
+std::vector<Iv> priv_dyn_point_ranges(const DynExpr &e, const std::vector<double> &points,
+                                      std::size_t n) {
+    // 1. the nodes once, the operands before their node
+    std::vector<const DynNode *> nodes;
+    std::unordered_map<const DynNode *, std::size_t> place;
+    aux_order(e, nodes, place);
+    // 2. the places of the operands
+    std::vector<std::size_t> a(nodes.size()), b(nodes.size());
+    for (std::size_t k = 0; k < nodes.size(); ++k) {
+        a[k] = nodes[k]->a ? place.at(nodes[k]->a.get()) : 0;
+        b[k] = nodes[k]->b ? place.at(nodes[k]->b.get()) : 0;
+    }
+    // 3. per point, one pass over the nodes
+    const std::size_t count = n == 0 ? 0 : points.size() / n;
+    std::vector<Iv> result(count), value(nodes.size()), box(n);
+    for (std::size_t j = 0; j < count; ++j) {
+        for (std::size_t i = 0; i < n; ++i) {
+            box[i] = {points[j * n + i], points[j * n + i]};
+        }
+        bool defined = true;
+        for (std::size_t k = 0; k < nodes.size() && defined; ++k) {
+            const DynNode &node = *nodes[k];
+            const auto of = [&](const DynExpr &c) { return value[c == node.a ? a[k] : b[k]]; };
+            defined = aux_defined(node, n, of);
+            if (defined) {
+                value[k] = aux_range(node, box, of);
+            }
+        }
+        constexpr double inf = std::numeric_limits<double>::infinity();
+        // 4. the root is the last node
+        result[j] = defined ? value.back() : Iv{-inf, inf};
+    }
+    return result;
 }
 
 } // namespace cora::tensor

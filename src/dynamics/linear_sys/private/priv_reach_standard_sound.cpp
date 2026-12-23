@@ -82,6 +82,17 @@ std::vector<Tensor> aux_tensors(const LinearSys &sys, const Zonotope &X0,
     return tensors;
 }
 
+/// What keeps the steps from reading a tensor; nullptr if nothing does.
+const char *aux_obstacle(const Tensor &t) {
+    if (t.requires_grad()) {
+        return "a gradient";
+    }
+    if (t.device() != "cpu") {
+        return "a GPU";
+    }
+    return t.holds_host_doubles() ? nullptr : "single precision";
+}
+
 /// Raises if a value of the set is not finite: the state or a bound of its error overflowed.
 void aux_check_finite(const VerifyZono &Z) {
     auto finite = [](const std::vector<double> &v) {
@@ -90,7 +101,7 @@ void aux_check_finite(const VerifyZono &Z) {
     if (!finite(Z.c) || !finite(Z.r) || !std::all_of(Z.G.begin(), Z.G.end(), finite)) {
         CORA_FAIL(Error::reach_set_explosion,
                   "a set of the step is not finite: the state or the bound of its rounding errors "
-                  "overflowed; shorten the horizon or take linear_step = coralean");
+                  "overflowed; take a smaller t_final");
     }
 }
 
@@ -144,18 +155,19 @@ std::optional<StandardSoundSets> priv_standard_sound_step(const VerifyZonotopeSt
 
 // The steps ---------------------------------------------------------------------------------------
 
-bool priv_standard_sound_applies(const LinearSys &sys, const Zonotope &X0,
-                                 const std::optional<Zonotope> &U) {
+const char *priv_standard_sound_obstacle(const LinearSys &sys, const Zonotope &X0,
+                                         const std::optional<Zonotope> &U) {
     // 1. one system and one set of each kind
     if (sys.A().ndim() != 2 || X0.center().ndim() != 1 || (sys.B() && sys.B()->ndim() != 2) ||
         (U && U->center().ndim() != 1)) {
-        return false;
+        return "a batch";
     }
-    // 2. every tensor in double precision on the CPU, without a gradient
+    // 2. every tensor in double precision on the CPU, without a gradient: the first that is not
     const std::vector<Tensor> tensors = aux_tensors(sys, X0, U);
-    return std::all_of(tensors.begin(), tensors.end(), [](const Tensor &t) {
-        return !t.requires_grad() && t.holds_host_doubles();
-    });
+    const auto at = std::find_if(tensors.begin(), tensors.end(),
+                                 [](const Tensor &t) { return aux_obstacle(t) != nullptr; });
+    // 3. what keeps the steps from reading it, if any
+    return at == tensors.end() ? nullptr : aux_obstacle(*at);
 }
 
 StandardSoundSteps::StandardSoundSteps(const LinearSys &sys, const Zonotope &X0,
@@ -170,7 +182,8 @@ StandardSoundSteps::StandardSoundSteps(const LinearSys &sys, const Zonotope &X0,
     // 2. none: the step is too large for the series of e^{A dt}
     if (level_ == nullptr) {
         CORA_FAIL(Error::reach_set_explosion,
-                  "e^{A dt} has no enclosure for this step size; shorten the time step");
+                  "e^{A dt} has no enclosure for this step size: take a smaller time_step "
+                  "(||A|| time_step is too large for the series)");
     }
     // 3. a Lyapunov weight of A where the errors could grow over the horizon
     priv_verify_attach_weight(*stepper_, t_final);

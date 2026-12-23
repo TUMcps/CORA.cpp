@@ -14,7 +14,7 @@ import unittest
 import cora
 import numpy as np
 from cora.dynamics import LinearSys, alg
-from cora.errors import NotSupported, WrongValue
+from cora.errors import WrongValue
 from cora.sets import PolyZonotope, Zonotope
 
 
@@ -36,9 +36,8 @@ class Method(unittest.TestCase):
             sys = LinearSys(A)
             batch = Zonotope(np.zeros((2, 2)), np.ones((2, 1, 2)))
             self.assertEqual(len(sys.reach(batch, t_final=0.2, time_step=0.1).time_interval), 2)
-            with self.assertRaisesRegex(NotSupported, "propagates zonotopes only"):
-                sys.reach(initial_set=PolyZonotope(start()), t_final=0.2, time_step=0.1,
-                          linear_step="coralean")
+            poly = sys.reach(initial_set=PolyZonotope(start()), t_final=0.2, time_step=0.1)
+            self.assertFalse(poly.proven)
 
 
 # -----------------------------------------  AUXILIARY  ------------------------------------------ #

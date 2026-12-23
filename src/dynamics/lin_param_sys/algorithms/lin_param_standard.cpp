@@ -2,8 +2,8 @@
 //
 // The center of the input set becomes the constant input u_trans and the set loses it; without an
 // input set both are the origin. The first step starts from the initial set, every further one
-// from the step before; the steps cover [0, t_final] in ceil(t_final / time_step) steps (up to
-// the step-count tolerance), as those of the other systems. Sets that explode are not detected.
+// from the step before; the steps cover [0, t_final] in ceil(t_final / time_step - 1e-9) steps of
+// horizon_step, as those of the other systems. Sets that explode are not detected.
 // With comp_time_point false the sets at the end of the steps are not computed, which the steps of
 // the library do not allow: the algorithm computes its result with run.
 //
@@ -41,6 +41,7 @@
 #include "dynamics/lin_param_sys/private/priv.h"
 #include "dynamics/lin_param_sys/private/priv_one_param.h"
 #include "dynamics/linear_sys/private/priv.h"
+#include "global/horizon_step.h"
 
 #include <cstdint>
 #include <optional>
@@ -127,12 +128,13 @@ ReachSet<> LinParamStandard::run(const LinParamSys &sys, const ReachProblem<> &p
     // 1. the input set without its center, which is the constant input
     const auto [U, u_trans] =
         aux_input_split(*problem.initial_set, problem.input_set, sys.B() ? sys.input_dim() : 1);
-    // 2. the reach set, starting with the initial set
-    ReachSet<> out = aux_initial_sets(*problem.initial_set, *this);
+    // 2. the reach set, starting with the initial set; the steps reach t_final
+    const LinParamStandard alg = on_horizon(*this, problem.t_final);
+    ReachSet<> out = aux_initial_sets(*problem.initial_set, alg);
     // 3. the first step
-    LinParamStep R = sys.init_reach(*problem.initial_set, U, u_trans, *this);
+    LinParamStep R = sys.init_reach(*problem.initial_set, U, u_trans, alg);
     // 4. the sets of each step
-    aux_steps(out, R, *this, problem.t_final);
+    aux_steps(out, R, alg, problem.t_final);
     // 5. the reach set
     return out;
 }

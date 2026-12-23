@@ -73,7 +73,10 @@
     "rootLineRelaxation",
     "invSqrtRootLineRelaxation",
     "trigRelaxation",
-    "reluRelaxation"
+    "reluRelaxation",
+    "floorRelaxation",
+    "sigmoidSecantRelaxation",
+    "tanhSecantRelaxation"
    ],
    "theorems": [
     "signRelaxation_encloses",
@@ -86,7 +89,30 @@
     "rootLineRelaxation_enclosesWhere",
     "invSqrtRootLineRelaxation_enclosesWhere",
     "trigRelaxation_encloses",
-    "reluRelaxation_encloses"
+    "reluRelaxation_encloses",
+    "floorRelaxation_encloses",
+    "sigmoidSecantRelaxation_encloses",
+    "tanhSecantRelaxation_encloses"
+   ]
+  },
+  "nnLayer.productPlanes": {
+   "status": "proven",
+   "reason": "the handler runs `productSetPlane` per pair; `productSetPlane_holds` states that the plane is above (below) the product for every mix and side, for operands of the zonotope within the bounds `l`, `u` of the request",
+   "lean": [
+    "productSetPlane"
+   ],
+   "theorems": [
+    "productSetPlane_holds"
+   ]
+  },
+  "neuralNetwork.rootCheck": {
+   "status": "proven",
+   "reason": "the handler runs `Float.GraphNet.rootSafe` on the graph of the request; `Float.GraphNet.rootSafe_sound`: where it is true, every input of the box has a row of the polytope above the margin",
+   "lean": [
+    "Float.GraphNet.rootSafe"
+   ],
+   "theorems": [
+    "Float.GraphNet.rootSafe_sound"
    ]
   },
   "capsule.center": {
@@ -2073,7 +2099,6 @@
  "rows": {
   "contSet/zonotope/isIntersecting_": "\"apart\" of the checked exact method is proved by priv_separates (row coracpp/zonotope/separates); the approx box test has no theorem, and \"intersecting\" is the solver's answer",
   "contSet/polytope/contains_": "points at a positive tolerance, and sets at a tolerance the caller passes, are inside if violated by at most it, and sets of classes without directed bounds are held by a support function at its rounding: no theorem takes either (points at tolerance 0 are the row coracpp/polytope/contains_exact, zonotopes and intervals at tolerance 0 the row coracpp/polytope/row_bounds)",
-  "coracpp/neuralNetwork/lean_root_check": "the output set is `GraphNet.evaluateGraph`'s, but no theorem states yet that a positive margin of A y - b over it proves the property",
   "coracpp/global/linprog_simplex": "the solver only suggests: test_lean_linprog compares its answers (`linprogFloat`, no theorem); what is proven is linprog's check of them",
   "contSet/polytope/priv_feasiblePoint": "the feasible point is the solver's raw answer (`chebyshevCenterFloat`, no theorem)",
   "coracpp/polytope/solver_programs": "the answers no theorem covers (Chebyshev center, points of maxima and supports): the solver's",
@@ -2090,8 +2115,7 @@
   "contSet/polytope/representsa_": "proven for fullspace only, the benchmarks ask other types",
   "others/matZonotope/representsa": "compared at tolerance 0 only, the default has another",
   "contDynamics/nonlinearSys/linearize": "only unproven steps call it, no test compares its result",
-  "hybridDynamics/hybridAutomaton/reach": "compared only with linear_step coralean and time_point_swap false; the benchmarks run the default options",
-  "hybridDynamics/location/reach": "compared only with linear_step coralean and time_point_swap false; the benchmarks run the default options",
+  "hybridDynamics/location/reach": "compared only with CORALean's float steps as the flow and time_point_swap false; the benchmarks run the default options",
   "hybridDynamics/location/potInt": "the time-triggered branch, on by default, keeps one time point by a tolerance and is not proven"
  }
 }

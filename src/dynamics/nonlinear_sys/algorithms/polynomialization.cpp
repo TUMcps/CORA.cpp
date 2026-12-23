@@ -41,6 +41,7 @@
 #include "cora/sets/zonotope/zonotope.h"
 #include "dynamics/nonlinear_sys/private/priv.h"
 #include "dynamics/nonlinear_sys/private/priv_poly_steps.h"
+#include "global/horizon_step.h"
 
 #include <optional>
 
@@ -53,15 +54,16 @@ namespace cora::dynamics::alg {
 
 Steps<PolyZonotope> Polynomialization::start(const NonlinearSys &sys,
                                              const ReachProblem<PolyZonotope> &problem) const {
-    // 1. the steps of a fixed size: a step from the set and the error, both sets reduced
-    const auto step = [this](const NonlinearSys &s, const PolyZonotope &X, const Tensor &error,
-                             const std::optional<Zonotope> &U) {
-        return priv_poly_reach(s, X, error, U, *this);
+    // 1. the steps of a fixed size that reach t_final, both sets of each reduced
+    const Polynomialization alg = on_horizon(*this, problem.t_final);
+    const auto step = [alg](const NonlinearSys &s, const PolyZonotope &X, const Tensor &error,
+                            const std::optional<Zonotope> &U) {
+        return priv_poly_reach(s, X, error, U, alg);
     };
     // every step is reduced by the pass
     const auto reduce = [](const PolyNonlinearStep &next) { return next; };
     // 2. the first step is computed at the first call of next
-    return Steps<PolyZonotope>(PolyFixedSteps(sys, problem, *this, step, reduce));
+    return Steps<PolyZonotope>(PolyFixedSteps(sys, problem, alg, step, reduce));
 }
 
 } // namespace cora::dynamics::alg

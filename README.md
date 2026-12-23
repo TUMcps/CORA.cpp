@@ -89,13 +89,10 @@ Advanced users can also define their own [algorithms](docs/adding_an_algorithm.m
 ## Connection to CORALean
 
 [CORALean](https://github.com/TUMcps/CORALean) is a Lean 4 formalization of CORA, which proves CORA down to the floating-point level.
-We use CORALean in CORA++ as an oracle for the unit tests,
-as the reachable sets computed by both versions are identical to the last bit.
-As the implementation is proven sound in CORALean,
-we view this equivalence as a certificate of the correct implementation of the algorithms in CORA++.
-The certificates come with the backend `lean` only (float64, round to nearest) and hold up to rounding errors;
+CORA++ implements its algorithms, and the tests compare the two bit for bit on the backend `lean` (float64, round to nearest).
+Where CORALean proves an algorithm sound, we view this equality as a certificate of its correct implementation, up to rounding errors.
 `eigen`, `torch` and registered backends run the same algorithms within a tolerance.
-For a certified result, use `lean`.
+Which functions have a certificate is listed in [docs/coverage](docs/coverage/README.md); `cora.help` shows it for each function.
 
 ![CORA.cpp and CORALean](docs/coralean.svg)
 
