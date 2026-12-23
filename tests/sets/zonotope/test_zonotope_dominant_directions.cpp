@@ -83,6 +83,19 @@ void checks_and_their_switch() {
     const Zonotope thin(vec({0.0, 0.0}), Tensor({{1.0, 1.0}, {0.0, 0.0}}));
     check(test::raises([&] { thin.dominant_directions(); }, Error::degenerate_set),
           "dominant_directions: one nonzero generator in the plane");
+    // 7 long generators along e1, a short one along e2: the default shortlist is singular
+    const Zonotope along(vec({0.0, 0.0}), Tensor({{8.0, 0.0},
+                                                  {7.0, 0.0},
+                                                  {6.0, 0.0},
+                                                  {5.0, 0.0},
+                                                  {4.0, 0.0},
+                                                  {3.0, 0.0},
+                                                  {2.0, 0.0},
+                                                  {0.0, 1.0}}));
+    check(test::raises([&] { along.dominant_directions(); }, Error::degenerate_set),
+          "dominant_directions: a singular shortlist raises");
+    check(along.dominant_directions(8, 28).matrix_rank() == 2,
+          "dominant_directions: longer filters find a basis");
     const Tensor on = Z.dominant_directions();
     ChecksScope off(false);
     check(test::close(Z.dominant_directions(), on, 0), "dominant_directions: same with checks off");
