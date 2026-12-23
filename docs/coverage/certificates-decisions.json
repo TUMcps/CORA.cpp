@@ -1634,16 +1634,6 @@
     "Float.Zonotope.interval_contains"
    ]
   },
-  "zonotope.containsWitness": {
-   "status": "proven",
-   "reason": "the handler runs `Float.Zonotope.containsZonotopeWitness`; `Float.Zonotope.containsZonotopeWitness_sound` states what a sound result is",
-   "lean": [
-    "Float.Zonotope.containsZonotopeWitness"
-   ],
-   "theorems": [
-    "Float.Zonotope.containsZonotopeWitness_sound"
-   ]
-  },
   "zonotope.convHull": {
    "status": "proven",
    "reason": "the handler runs `Float.Zonotope.linComb`; `Float.Zonotope.linComb_outer` states what a sound result is",

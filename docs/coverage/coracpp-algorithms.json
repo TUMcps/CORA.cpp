@@ -227,9 +227,6 @@
   },
   "coracpp/zonoBundle/linear_programs": {
    "description": "Linear programs of a zonotope bundle on the host (emptiness, ranges)"
-  },
-  "coracpp/zonotope/contains_witness": {
-   "description": "Containment of a zonotope in another one proven from a caller's witness, in exact rationals"
   }
  },
  "suggestions": [

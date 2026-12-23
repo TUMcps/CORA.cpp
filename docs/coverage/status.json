@@ -2113,7 +2113,6 @@
   "coracpp/taylm/embedded": "property",
   "coracpp/taylm/evaluate": "property",
   "coracpp/taylm/from_sets": "oracle",
-  "coracpp/zonoBundle/linear_programs": "property",
-  "coracpp/zonotope/contains_witness": "oracle"
+  "coracpp/zonoBundle/linear_programs": "property"
  }
 }

@@ -2372,12 +2372,6 @@ PROOF_OP(
     "CORALean.Float.Zonotope.containsZonotope_sound;instance field `contains_sound` "
     "(Specification/Instances.lean)",
     "")
-PROOF_OP(
-    "zonotope.containsWitness",
-    proven,
-    "",
-    "CORALean.Float.Zonotope.containsZonotopeWitness_sound",
-    "")
 PROOF_OP("zonotope.convHull", proven, "", "CORALean.Float.Zonotope.linComb_outer", "")
 PROOF_OP(
     "zonotope.dominantDirections",
@@ -3543,7 +3537,6 @@ PROOF_ROW(
     "coracpp/taylm/from_sets",
     "",
     "taylm.interval taylm.minus taylm.plus taylm.power taylm.times taylm.uminus taylm.uplus")
-PROOF_ROW("coracpp/zonotope/contains_witness", "", "zonotope.containsWitness")
 PROOF_ROW(
     "hybridDynamics/hybridAutomaton/reach",
     "compared only with linear_step coralean and time_point_swap false; the benchmarks run the "
@@ -6374,10 +6367,6 @@ PROOF_FILE(
 PROOF_FILE(
     "src/sets/zonotope/private/priv_containment_vertex_enumeration.cpp",
     "contSet/zonotope/priv_zonotopeContainment_vertexEnumeration")
-PROOF_FILE(
-    "src/sets/zonotope/private/priv_contains_witness.cpp",
-    "coracpp/zonotope/contains_witness")
-PROOF_FILE("src/sets/zonotope/private/priv_contains_witness.h", "coracpp/zonotope/contains_witness")
 PROOF_FILE("src/sets/zonotope/private/priv_cubic_map_problem.cpp", "contSet/zonotope/cubMap")
 PROOF_FILE("src/sets/zonotope/private/priv_gain_norm_gen.cpp", "contSet/zonotope/intersectStrip")
 PROOF_FILE(
