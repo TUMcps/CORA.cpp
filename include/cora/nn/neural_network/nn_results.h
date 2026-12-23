@@ -79,8 +79,11 @@ struct NnReluBabGuide {
     /// A bounded node: a side per split (true: at least zero), per row of the polytope its
     /// multipliers (three per neuron of the node, neuron by neuron) and the best row's bound.
     struct Node {
+        /// The side of each split on the way to the node (true: at least zero).
         std::vector<bool> path;
+        /// The multipliers of each row of the polytope.
         std::vector<std::vector<double>> rows;
+        /// The bound of the best row.
         double bound = 0;
     };
     /// The case of the searched interval and the searched polytope.

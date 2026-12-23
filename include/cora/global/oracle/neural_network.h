@@ -523,8 +523,11 @@ struct NnCrownBabRun {
 /// The run of neuralNetwork.verifyReluBab: the verdict, the counts of open polytopes and nodes and
 /// the bound of every node (a node before its children, the child at most zero first).
 struct NnReluBabRun {
+    /// The verdict.
     std::string status;
+    /// The number of polytopes left open and of bounded nodes.
     double open_polytopes = 0, nodes = 0;
+    /// The bound of each node.
     std::vector<double> bounds;
 };
 /// neuralNetwork.verifyReluBab (nearest only): CORALean's Float.SetBasedNet.verifyReluBab,
