@@ -66,6 +66,7 @@ def main():
             found = check_source(path)
         if found:
             issues_by_file[rel(path)] = found
+    check_backend_rule(issues_by_file)
     check_tests_exist(issues_by_file)
     check_test_files(issues_by_file)
     # shell, CMake and .def files
@@ -688,13 +689,32 @@ def check_solver_calls(path, code_lines, issues):
                           "for a candidate)")
 
 
+# A question for the backend or the dtype; printing the backend's name is none.
+BACKEND_QUESTION = re.compile(r"\bis_(torch|eigen|lean|host)\s*\(|\.backend_name\s*\(|\bDType::"
+                              r"|\bbackend\s*\(\s*\)\s*\.\s*name\s*\(\s*\)\s*[!=]="
+                              r"|[!=]=\s*backend\s*\(\s*\)\s*\.\s*name\s*\(\s*\)")
+
+
+def check_backend_rule(issues_by_file):
+    """The rule of check_one_code_path on samples: a comparison of the backend's name is a branch
+    on the backend, its printing is not."""
+    found, allowed = [], []
+    check_one_code_path("src/sample.cpp", ['return backend().name() == "lean";',
+                                           'if ("eigen" != backend().name()) {'], found)
+    check_one_code_path("src/sample.cpp", ['text += " backend " + backend().name();',
+                                           'return backend().name();'], allowed)
+    if len(found) != 2 or allowed:
+        issues_by_file["tests/global/test_coding_conventions.py"] = [
+            "the rule on branches on the backend misses its samples"]
+
+
 def check_one_code_path(path, code_lines, issues):
     r = rel(path)
     if BACKEND_FOLDER.search(r):
         return
     for i, code in enumerate(code_lines):
         if re.search(r"#\s*if(def|ndef)?\s.*CORACPP_(TORCH|PYTHON_TORCH)\b", code) or \
-                re.search(r"\bis_(torch|eigen|lean|host)\s*\(|\.backend_name\s*\(|\bDType::", code):
+                BACKEND_QUESTION.search(code):
             # a branch on the backend
             issues.append(f"line {i + 1}: a branch on the backend or dtype; the data decides "
                           "(only global/backend and global/tensor ask)")

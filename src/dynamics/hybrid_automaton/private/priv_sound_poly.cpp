@@ -396,10 +396,11 @@ bool priv_takes_sound_poly(const std::vector<Location> &locations,
     const std::string why = aux_readable(locations, problem)
                                 ? priv_sound_poly_refusal(locations, a)
                                 : "data other than float64 on the CPU without a gradient";
+    // 3. the warning
     if (!why.empty()) {
         aux_warn_unproven(why);
     }
-    // 3. proven or not
+    // 4. proven or not
     return why.empty();
 }
 

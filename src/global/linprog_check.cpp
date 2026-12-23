@@ -3,8 +3,10 @@
 // linprog checks the solver's answers in exact rational arithmetic, or takes them as they
 // are, within the solver's tolerance. "auto" (the default) checks while this thread's backend is
 // lean: only there does a certificate hold, up to rounding (docs/backend.md). "on" and "off" say so
-// on every backend. A scope (LinProgCheckScope) overrides the process default on one thread
-// (set_default_linprog_check, or CORACPP_LINPROG_CHECK in the environment).
+// on every backend. This is the one exception to "a backend changes only the arithmetic": nothing
+// else asks for the backend's name, and with the check off the same steps run without it. A scope
+// (LinProgCheckScope) overrides the process default on one thread (set_default_linprog_check, or
+// CORACPP_LINPROG_CHECK in the environment).
 //
 // Syntax:
 //           LinProgCheckScope on("on");
@@ -23,7 +25,7 @@
 
 // Authors:       Claude Sonnet 5.6
 // Written:       22-December-2026
-// Last update:   ---
+// Last update:   23-December-2026
 // Reviewed:      ---
 
 // CORA.cpp only: CORA trusts the solver's optimum
@@ -102,7 +104,7 @@ std::string current_linprog_check() {
 bool linprog_checked() {
     // 1. "on" and "off" say it
     const Check check = aux_current();
-    // 2. "auto" checks on the lean backend
+    // 2. "auto": on lean, NOLINTNEXTLINE(backend): certificates come from lean
     return check == Check::automatic ? backend().name() == "lean" : check == Check::on;
 }
 

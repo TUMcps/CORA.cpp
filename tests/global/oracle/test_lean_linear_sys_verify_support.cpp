@@ -469,18 +469,17 @@ int main() {
     });
     test::oracle::run("linearSys.verifySupportFunc", [](test::oracle::Random &) {
         // long: a beam grows in no log norm; its energy weight bounds the growth
-        if (!test::long_tier()) {
-            return;
+        if (test::long_tier()) {
+            const Tensor A = aux_beam(3, 100.0, {1.0, 2.0, 1.0}, 0.1, 0.01, 1);
+            std::vector<double> c(7, 0.0);
+            c[6] = 1.0;
+            std::vector<double> G(7, 0.0);
+            G[0] = 0.01;
+            const Zonotope R0(Tensor::from_data(c, {7}), Tensor::from_data(G, {1, 7}));
+            const std::vector<double> mid{0, 0, 1, 0, 0, 0, 0};
+            aux_verify("beam falsified", A, std::nullopt, R0, {{mid, 0.005, true}}, 1.0);
+            aux_verify("beam verified", A, std::nullopt, R0, {{mid, 0.2, true}}, 1.0);
         }
-        const Tensor A = aux_beam(3, 100.0, {1.0, 2.0, 1.0}, 0.1, 0.01, 1);
-        std::vector<double> c(7, 0.0);
-        c[6] = 1.0;
-        std::vector<double> G(7, 0.0);
-        G[0] = 0.01;
-        const Zonotope R0(Tensor::from_data(c, {7}), Tensor::from_data(G, {1, 7}));
-        const std::vector<double> mid{0, 0, 1, 0, 0, 0, 0};
-        aux_verify("beam falsified", A, std::nullopt, R0, {{mid, 0.005, true}}, 1.0);
-        aux_verify("beam verified", A, std::nullopt, R0, {{mid, 0.2, true}}, 1.0);
     });
     test::oracle::run("linearSys.verifySupportFunc", [](test::oracle::Random &) {
         // two masses pushed by a constant and a varying force on the last velocity (CBF's form)
@@ -507,25 +506,24 @@ int main() {
         const Tensor C({{0.0, 1.0, 0.0, 0.0}});
         aux_verify("band verified", A, C, X0, {{{1}, 0.2, true}, {{-1}, 0.2, true}}, 1.0, B, U2);
         aux_verify("band falsified", A, C, X0, {{{1}, 0.05, true}, {{-1}, 0.05, true}}, 1.0, B, U2);
-        // long: the peak at the horizon (falsified in the fourth pass), three passes of the band
-        // and a beam of three masses
-        if (!test::long_tier()) {
-            return;
+        // long: the peak at the horizon (falsified in the fourth pass), the band and a beam
+        if (test::long_tier()) {
+            aux_verify("forced four passes", A, std::nullopt, R0, {{first, 0.028, true}}, 1.0, I,
+                       U);
+            aux_verify("band three passes", A, C, X0, {{{1}, 0.0515, true}, {{-1}, 0.0515, true}},
+                       1.0, B, U2);
+            // a beam of three masses with its force through B
+            const Tensor Ab = aux_beam(3, 100.0, {1.0, 2.0, 1.0}, 0.1, 0.01, 0);
+            std::vector<double> b(6, 0.0);
+            b[5] = 1.0;
+            const Zonotope Ub(Tensor::from_data({0.4}, {1}), Tensor::from_data({0.2}, {1, 1}));
+            const Zonotope Rb(A.zeros_like({6}), A.zeros_like({0, 6}));
+            const std::vector<double> mid{0, 1, 0, 0, 0, 0};
+            aux_verify("beam forced verified", Ab, std::nullopt, Rb, {{mid, 0.02, true}}, 1.0,
+                       Tensor::from_data(b, {6, 1}), Ub);
+            aux_verify("beam forced falsified", Ab, std::nullopt, Rb, {{mid, 0.001, true}}, 1.0,
+                       Tensor::from_data(b, {6, 1}), Ub);
         }
-        aux_verify("forced four passes", A, std::nullopt, R0, {{first, 0.028, true}}, 1.0, I, U);
-        aux_verify("band three passes", A, C, X0, {{{1}, 0.0515, true}, {{-1}, 0.0515, true}}, 1.0,
-                   B, U2);
-        // a beam of three masses with its force through B
-        const Tensor Ab = aux_beam(3, 100.0, {1.0, 2.0, 1.0}, 0.1, 0.01, 0);
-        std::vector<double> b(6, 0.0);
-        b[5] = 1.0;
-        const Zonotope Ub(Tensor::from_data({0.4}, {1}), Tensor::from_data({0.2}, {1, 1}));
-        const Zonotope Rb(A.zeros_like({6}), A.zeros_like({0, 6}));
-        const std::vector<double> mid{0, 1, 0, 0, 0, 0};
-        aux_verify("beam forced verified", Ab, std::nullopt, Rb, {{mid, 0.02, true}}, 1.0,
-                   Tensor::from_data(b, {6, 1}), Ub);
-        aux_verify("beam forced falsified", Ab, std::nullopt, Rb, {{mid, 0.001, true}}, 1.0,
-                   Tensor::from_data(b, {6, 1}), Ub);
     });
     test::oracle::run("linearSys.verifySupportFunc", [](test::oracle::Random &) {
         // one case of each kind of state that the row sees or not; the long tier takes all sizes

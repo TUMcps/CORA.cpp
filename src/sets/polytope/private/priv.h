@@ -160,10 +160,7 @@ bool priv_is_bounded(const HostH &H);
 /// checks before an enumeration; a proof only while the programs are checked.
 bool priv_solver_bounded(const HostH &H);
 
-/// Whether a one-dimensional set is empty or has no infinite vertex, by its vertices (the
-/// unchecked answers), and whether every coordinate of a set is restricted by some row.
-bool priv_empty_1d(const HostH &H);
-bool priv_bounded_1d(const HostH &H);
+/// Whether every coordinate of a set is restricted by some row.
 bool priv_all_restricted(const HostH &H);
 
 /// The point of a maximum: the certificate's that holds exactly, else the solver's, else NaN (n
