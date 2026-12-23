@@ -20,6 +20,9 @@
 // ORACLE: matrixSet/@matZonotope/representsa.m
 // ORACLE: matrixSet/@matZonotope/transpose.m
 // ORACLE: matrixSet/@matZonotope/zonotope.m
+// ORACLE: contSet/@contSet/representsa.m
+// ORACLE: contSet/@contSet/representsa_.m
+// ORACLE: contSet/@contSet/zonotope.m
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 

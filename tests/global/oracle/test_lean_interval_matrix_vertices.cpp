@@ -10,6 +10,8 @@
 // Reviewed:      ---
 
 // ORACLE: matrixSet/@intervalMatrix/vertices.m
+// ORACLE: contSet/@contSet/vertices.m
+// ORACLE: contSet/@contSet/vertices_.m
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 

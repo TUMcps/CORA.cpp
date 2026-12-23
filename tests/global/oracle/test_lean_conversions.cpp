@@ -14,6 +14,8 @@
 // ORACLE: contSet/@zonotope/matZonotope.m
 // ORACLE: contSet/@emptySet/polytope.m
 // ORACLE: contSet/@fullspace/polytope.m
+// ORACLE: contSet/@contSet/polytope.m
+// ORACLE: contSet/@contSet/zonoBundle.m
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 

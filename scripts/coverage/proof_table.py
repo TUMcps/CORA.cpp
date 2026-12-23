@@ -14,7 +14,7 @@ Syntax:
 Inputs:
           root - the repository
           certificates - the dict of docs/coverage/certificates.json
-          decisions - the dict of docs/coverage/certificates-decisions.json: its rows, variants, runs and limits
+          decisions - certificates-decisions.json: its rows, row_limits, variants, runs and limits
           sources - {source or header file, relative: [row]}, the rows that its tags name
 
 Outputs:
@@ -68,9 +68,11 @@ def render(root, certificates, decisions, sources):
         limits = decisions.get("overrides", {}).get(name, {}).get("limits", "") if status == "proven" else ""
         lines.append(call("PROOF_OP", quoted(name), status, quoted(reason), quoted(theorems), quoted(limits)))
     # the rows, the variants, the files and the algorithms, each under a comment on their fields
-    lines += ["", "// the rows: key, why it is not certified whatever its operations say, its operations"]
-    lines += [call("PROOF_ROW", quoted(k), quoted(excluded.get(k, "")), quoted(" ".join(sorted(rows.get(k, ())))))
-              for k in used_rows]
+    limited = decisions.get("row_limits", {})
+    lines += ["", "// the rows: key, why it is not certified whatever its operations say, its operations, what a",
+              "// certified one is restricted to"]
+    lines += [call("PROOF_ROW", quoted(k), quoted(excluded.get(k, "")), quoted(" ".join(sorted(rows.get(k, ())))),
+                   quoted(limited.get(k, ""))) for k in used_rows]
     lines += ["", "// the arms that a decision names: operation, value, status, reason"]
     lines += [call("PROOF_VARIANT", quoted(op), quoted(v["literal"]), v["status"], quoted(v["reason"]))
               for op, arms in sorted(decisions.get("variants", {}).items()) for v in arms if op in used_ops]

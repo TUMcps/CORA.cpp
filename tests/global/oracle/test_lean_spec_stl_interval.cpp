@@ -29,6 +29,7 @@
 // ORACLE: specification/@stlInterval/supremum.m
 // ORACLE: specification/@stlInterval/toLeft.m
 // ORACLE: specification/@stlInterval/toRight.m
+// ORACLE: contSet/@interval/stlInterval.m
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
@@ -136,6 +137,16 @@ int main() {
             aux_same("stlInterval", lean::stl_json(StlInterval(lb, ub, lc, rc)),
                      lean::ask("stlInterval.stlInterval",
                                {{"lb", lb}, {"ub", ub}, {"lc", lc}, {"rc", rc}})
+                         .get<cora::Json>("I"));
+        }
+        // a one-dimensional interval as a time interval: closed at both ends
+        for (int trial = 0; trial < kTrials; ++trial) {
+            const double lb = rnd.uniform(0.0, 2.0);
+            const double ub = trial % 4 == 0 ? lb : lb + rnd.uniform(0.0, 2.0);
+            const Interval J(Tensor::from_data({lb}, {1}), Tensor::from_data({ub}, {1}));
+            aux_same("interval.stlInterval", lean::stl_json(StlInterval(J)),
+                     lean::ask("stlInterval.stlInterval",
+                               {{"lb", lb}, {"ub", ub}, {"lc", true}, {"rc", true}})
                          .get<cora::Json>("I"));
         }
         // the empty interval of dimension 1

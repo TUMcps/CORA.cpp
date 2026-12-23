@@ -1,5 +1,5 @@
 {
- "about": "The reviewed decisions of scripts/coverage/certificates.py (#641): `overrides` replace the classification of an operation (status, reason, CORALean definitions and theorems; a `proven` one lists in `flags` the dtype branches, rounding probes and refusals it has checked); a `proven` override whose proof is restricted says to what in `limits` (what help shows beside proven); `trivial` and an override `trivial` are the only ways to the status trivial; `variants` split an operation by a literal its tests send (an arm by method or kind), and `defaults` names, for each of them, the variant that a call without a literal runs (null: none of them); `rows` are not certified whatever their operations say. `runs` names, by the operation of help, the values of `method` or `type` that the certificate tests run where they do not run the default: help counts these as covered and the default only if listed.",
+ "about": "The reviewed decisions of scripts/coverage/certificates.py (#641): `overrides` replace the classification of an operation (status, reason, CORALean definitions and theorems; a `proven` one lists in `flags` the dtype branches, rounding probes and refusals it has checked); a `proven` override whose proof is restricted says to what in `limits` (what help shows beside proven); `trivial` and an override `trivial` are the only ways to the status trivial; `variants` split an operation by a literal its tests send (an arm by method or kind), and `defaults` names, for each of them, the variant that a call without a literal runs (null: none of them); `rows` are not certified whatever their operations say; `row_limits` says for a certified row what it is restricted to (the classes of a generic operation that its tests cover). `runs` names, by the operation of help, the values of `method` or `type` that the certificate tests run where they do not run the default: help counts these as covered and the default only if listed.",
  "runs": {
   "Capsule.polytope": {
    "values": [
@@ -2185,6 +2185,16 @@
    ],
    "flags": [],
    "limits": "at tolerance 0"
+  },
+  "zonoBundle.polytope": {
+   "status": "proven",
+   "reason": "the handler runs `Float.ZonoBundle.hPolytopeAll`; `Float.ZonoBundle.hPolytopeAll_contains` states what a sound result is",
+   "lean": [
+    "Float.ZonoBundle.hPolytopeAll"
+   ],
+   "theorems": [
+    "Float.ZonoBundle.hPolytopeAll_contains"
+   ]
   }
  },
  "trivial": {
@@ -2330,6 +2340,33 @@
     ]
    }
   ]
+ },
+ "row_limits": {
+  "contSet/contSet/cartProd": "two sets of one class: ConPolyZono, ConZonotope, Ellipsoid, Interval, Polytope, PolyZonotope, ZonoBundle and Zonotope",
+  "contSet/contSet/cartProd_": "two sets of one class: ConPolyZono, ConZonotope, Ellipsoid, Interval, Polytope, PolyZonotope, ZonoBundle and Zonotope",
+  "contSet/contSet/compact": "sets of ConPolyZono, ConZonotope, PolyZonotope and Zonotope",
+  "contSet/contSet/compact_": "sets of ConPolyZono, ConZonotope, PolyZonotope and Zonotope",
+  "contSet/contSet/conPolyZono": "sets of PolyZonotope (the operation conPolyZono.ofPolyZonotope)",
+  "contSet/contSet/conZonotope": "sets of Interval, ZonoBundle and Zonotope",
+  "contSet/contSet/convHull": "two sets of one class: Capsule, ConPolyZono, EmptySet, Fullspace, Interval, Polygon, Polytope, PolyZonotope and Zonotope",
+  "contSet/contSet/convHull_": "two sets of one class: Capsule, ConPolyZono, EmptySet, Fullspace, Interval, Polygon, Polytope, PolyZonotope and Zonotope",
+  "contSet/contSet/cubMap": "sets of PolyZonotope",
+  "contSet/contSet/empty": "sets of Capsule, ConZonotope, EmptySet, Polygon, Polytope and ZonoBundle",
+  "contSet/contSet/enclose": "sets of Capsule, Interval, PolyZonotope and Zonotope",
+  "contSet/contSet/isequal": "sets of Capsule, ConPolyZono, ConZonotope, Ellipsoid, EmptySet, Fullspace, Interval, Polygon, PolyZonotope, ZonoBundle and Zonotope; polytopes are compared without a theorem",
+  "contSet/contSet/norm": "the two-norm bound of Interval and Zonotope; the norms 1, inf and fro of interval matrices and matrix zonotopes",
+  "contSet/contSet/norm_": "the two-norm bound of Interval and Zonotope; the norms 1, inf and fro of interval matrices and matrix zonotopes",
+  "contSet/contSet/or": "two sets of one class: Interval, Polygon and Polytope",
+  "contSet/contSet/origin": "sets of Capsule, ConZonotope, Ellipsoid, Interval, Polytope, ZonoBundle and Zonotope",
+  "contSet/contSet/polyZonotope": "sets of Interval and Zonotope",
+  "contSet/contSet/polytope": "sets of Capsule, EmptySet, Fullspace, Interval, Polygon and Zonotope",
+  "contSet/contSet/quadMap": "sets of ConPolyZono and PolyZonotope",
+  "contSet/contSet/representsa": "sets of Capsule, ConZonotope, EmptySet, Fullspace, Interval, Interval (matrices), Polygon, Polytope, PolyZonotope, ProbZonotope, Zonotope and Zonotope (matrices), each for the types its test asks (of emptySet, point, origin, interval, fullspace); polytopes for fullspace only",
+  "contSet/contSet/representsa_": "sets of Capsule, ConZonotope, EmptySet, Fullspace, Interval, Interval (matrices), Polygon, Polytope, PolyZonotope, ProbZonotope, Zonotope and Zonotope (matrices), each for the types its test asks (of emptySet, point, origin, interval, fullspace); polytopes for fullspace only",
+  "contSet/contSet/vertices": "sets of EmptySet, Interval, Interval (matrices), Polygon, Zonotope and Zonotope (matrices)",
+  "contSet/contSet/vertices_": "sets of EmptySet, Interval, Interval (matrices), Polygon, Zonotope and Zonotope (matrices)",
+  "contSet/contSet/zonoBundle": "sets of Interval and Zonotope",
+  "contSet/contSet/zonotope": "sets of Capsule, Interval, PolyZonotope, ZonoBundle and Zonotope (matrices)"
  },
  "rows": {
   "coracpp/global/linprog_simplex": "the solver only suggests: test_lean_linprog compares its answers (`linprogFloat`, no theorem); what is proven is linprog's check of them",

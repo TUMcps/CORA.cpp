@@ -16,6 +16,9 @@
 // ORACLE: contSet/@zonotope/enclosePoints.m
 // ORACLE: contSet/@zonotope/encloseMany.m
 // ORACLE: contSet/@zonotope/lift_.m
+// ORACLE: contSet/@contSet/isequal.m
+// ORACLE: contSet/@contSet/norm.m
+// ORACLE: contSet/@contSet/norm_.m
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 

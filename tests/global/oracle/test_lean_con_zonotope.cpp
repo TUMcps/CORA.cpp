@@ -16,6 +16,13 @@
 // ORACLE: contSet/@conZonotope/isBounded.m
 // ORACLE: contSet/@zonotope/conZonotope.m
 // ORACLE: contSet/@interval/conZonotope.m
+// ORACLE: contSet/@contSet/cartProd.m
+// ORACLE: contSet/@contSet/cartProd_.m
+// ORACLE: contSet/@contSet/compact.m
+// ORACLE: contSet/@contSet/compact_.m
+// ORACLE: contSet/@contSet/conZonotope.m
+// ORACLE: contSet/@contSet/empty.m
+// ORACLE: contSet/@conZonotope/empty.m
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 

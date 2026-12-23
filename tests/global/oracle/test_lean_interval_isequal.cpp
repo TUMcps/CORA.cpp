@@ -6,6 +6,7 @@
 // Reviewed:      ---
 
 // ORACLE: contSet/@interval/isequal.m
+// ORACLE: contSet/@contSet/isequal.m
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 

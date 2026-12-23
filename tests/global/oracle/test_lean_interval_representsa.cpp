@@ -13,6 +13,8 @@
 // Reviewed:      ---
 
 // ORACLE: contSet/@interval/representsa_.m
+// ORACLE: contSet/@contSet/representsa.m
+// ORACLE: contSet/@contSet/representsa_.m
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 

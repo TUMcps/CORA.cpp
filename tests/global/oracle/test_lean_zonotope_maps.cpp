@@ -17,6 +17,10 @@
 // ORACLE: contSet/@zonotope/split.m
 // ORACLE: contSet/@zonotope/splitFirstGen.m
 // ORACLE: contSet/@zonotope/splitLongestGen.m
+// ORACLE: contSet/@contSet/origin.m
+// ORACLE: contSet/@contSet/projectHighDim.m
+// ORACLE: contSet/@contSet/representsa.m
+// ORACLE: contSet/@contSet/representsa_.m
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
@@ -27,6 +31,7 @@
 #include "testing.h"
 
 #include <cmath>
+#include <cstddef>
 #include <cstdint>
 #include <utility>
 #include <vector>

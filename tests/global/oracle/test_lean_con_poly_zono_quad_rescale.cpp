@@ -18,6 +18,7 @@
 
 // ORACLE: contSet/@conPolyZono/quadMap.m
 // ORACLE: contSet/@conPolyZono/rescale.m
+// ORACLE: contSet/@contSet/quadMap.m
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 

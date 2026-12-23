@@ -37,6 +37,14 @@
 // ORACLE: contSet/@zonotope/conPolyZono.m
 // ORACLE: contSet/@conZonotope/conPolyZono.m
 // ORACLE: contSet/@interval/conPolyZono.m
+// ORACLE: contSet/@contSet/cartProd.m
+// ORACLE: contSet/@contSet/cartProd_.m
+// ORACLE: contSet/@contSet/compact.m
+// ORACLE: contSet/@contSet/compact_.m
+// ORACLE: contSet/@contSet/convHull.m
+// ORACLE: contSet/@contSet/convHull_.m
+// ORACLE: contSet/@contSet/isequal.m
+// ORACLE: contSet/@contSet/project.m
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 

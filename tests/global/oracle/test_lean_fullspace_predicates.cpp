@@ -13,6 +13,9 @@
 // ORACLE: contSet/@fullspace/isequal.m
 // ORACLE: contSet/@fullspace/representsa_.m
 // ORACLE: contSet/@fullspace/vertices_.m
+// ORACLE: contSet/@contSet/isequal.m
+// ORACLE: contSet/@contSet/representsa.m
+// ORACLE: contSet/@contSet/representsa_.m
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 

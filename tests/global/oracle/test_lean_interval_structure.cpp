@@ -19,6 +19,7 @@
 // ORACLE: contSet/@interval/volume_.m
 // ORACLE: contSet/@interval/split.m
 // ORACLE: contSet/@interval/zonotope.m
+// ORACLE: contSet/@contSet/zonotope.m
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 

@@ -33,6 +33,15 @@
 // ORACLE: contSet/@polygon/isBounded.m
 // ORACLE: contSet/@polygon/representsa_.m
 // ORACLE: contSet/@polygon/empty.m
+// ORACLE: contSet/@contSet/convHull.m
+// ORACLE: contSet/@contSet/convHull_.m
+// ORACLE: contSet/@contSet/empty.m
+// ORACLE: contSet/@contSet/isequal.m
+// ORACLE: contSet/@contSet/or.m
+// ORACLE: contSet/@contSet/polytope.m
+// ORACLE: contSet/@contSet/project.m
+// ORACLE: contSet/@contSet/representsa.m
+// ORACLE: contSet/@contSet/representsa_.m
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 

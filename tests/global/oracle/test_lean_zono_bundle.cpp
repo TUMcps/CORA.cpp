@@ -27,13 +27,23 @@
 // ORACLE: contSet/@zonoBundle/isequal.m
 // ORACLE: contSet/@zonoBundle/lift_.m
 // ORACLE: coracpp/zonoBundle/common_point
+// ORACLE: contSet/@contSet/cartProd.m
+// ORACLE: contSet/@contSet/cartProd_.m
+// ORACLE: contSet/@contSet/conZonotope.m
+// ORACLE: contSet/@contSet/empty.m
+// ORACLE: contSet/@contSet/isequal.m
+// ORACLE: contSet/@zonoBundle/polytope.m
+// ORACLE: contSet/@contSet/polytope.m
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/global/oracle/con_zonotope.h"
+#include "cora/global/oracle/polytope.h"
+#include "cora/global/oracle/request.h"
 #include "cora/global/oracle/zono_bundle.h"
 #include "cora/global/tensor/tensor.h"
 #include "cora/sets/interval/interval.h"
+#include "cora/sets/polytope/polytope.h"
 #include "cora/sets/zono_bundle/zono_bundle.h"
 #include "cora/sets/zonotope/zonotope.h"
 #include "oracle_testing.h"
@@ -104,6 +114,13 @@ int main() {
     });
     oracle::run("zonoBundle.empty", [](oracle::Random &) {
         oracle::check(ZonoBundle::empty(3), lean::ZonoBundle::empty(3));
+    });
+    // the facets of the members, one after the other
+    oracle::run("zonoBundle.polytope", [](oracle::Random &rnd) {
+        const ZonoBundle a = rnd.zono_bundle(2, 3, 4);
+        oracle::check(a.polytope(),
+                      lean::ask("zonoBundle.polytope", {{"zB", lean::ZonoBundle(a)}, {"p", 1}})
+                          .get<lean::Polytope>("P"));
     });
     oracle::run("zonoBundle.enlarge", [](oracle::Random &rnd) {
         const ZonoBundle a = rnd.zono_bundle(3, 3, 4);

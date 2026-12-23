@@ -22,6 +22,10 @@
 // ORACLE: contSet/@probZonotope/mean.m
 // ORACLE: contSet/@probZonotope/sigma.m
 // ORACLE: contSet/@probZonotope/representsa_.m
+// ORACLE: contSet/@contSet/project.m
+// ORACLE: contSet/@contSet/representsa.m
+// ORACLE: contSet/@contSet/representsa_.m
+// ORACLE: contSet/@probZonotope/center.m
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
@@ -128,6 +132,8 @@ int main() {
     oracle::run("probZonotope.mean", [](oracle::Random &rnd) {
         const ProbZonotope P = aux_set(rnd, 3, 4, 5);
         oracle::check(P.mean(), lean::ProbZonotope(P).read_mean());
+        // the center of the means, which is the field itself
+        oracle::check(P.center(), lean::ProbZonotope(P).read_mean().center_value());
     });
     oracle::run("probZonotope.sigma", [](oracle::Random &rnd) {
         const ProbZonotope P = aux_set(rnd, 3, 4, 5);

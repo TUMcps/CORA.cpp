@@ -47,6 +47,9 @@ generate_random, lift, norm, enclose and the unchecked and_, contains_ and isInt
 # CORA: contSet/@contSet/norm.m
 # CORA: contSet/@contSet/norm_.m
 # CORA: contSet/@contSet/enclose.m
+# CORA: contSet/@contSet/cartProd.m
+# CORA: contSet/@contSet/convHull.m
+# CORA: contSet/@contSet/or.m
 
 # -----------------------------------------  BEGIN CODE  ----------------------------------------- #
 
@@ -287,6 +290,18 @@ class Generic(unittest.TestCase):
                 call()
         with cora.checks(False):
             self.assertIsInstance(self.I.enclose(J), cora.sets.Interval)
+
+    def test_pairs_of_two_sets(self):
+        # the product, the convex hull and the union of two boxes, computed by hand
+        J = box([2.0], [3.0])
+        P = cora.sets.cart_prod(self.I, J)
+        self.assertEqual((P.inf.tolist(), P.sup.tolist()), ([-1.0, 0.0, 2.0], [1.0, 2.0, 3.0]))
+        K = box([2.0, -1.0], [3.0, 0.0])
+        for operation in (cora.sets.convex_hull, cora.sets.unite):
+            H = operation(self.I, K)
+            self.assertEqual((H.inf.tolist(), H.sup.tolist()), ([-1.0, -1.0], [3.0, 2.0]))
+        with self.assertRaises(cora.errors.DimensionMismatch):
+            cora.sets.convex_hull(self.I, J)
 
     def test_a_pair_without_an_entry_is_noops(self):
         for operation in (cora.sets.cart_prod, cora.sets.convex_hull):

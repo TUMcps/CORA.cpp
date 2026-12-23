@@ -23,6 +23,11 @@
 // ORACLE: contSet/@fullspace/radius.m
 // ORACLE: contSet/@fullspace/supportFunc_.m
 // ORACLE: contSet/@fullspace/volume_.m
+// ORACLE: contSet/@contSet/Inf.m
+// ORACLE: contSet/@contSet/convHull.m
+// ORACLE: contSet/@contSet/convHull_.m
+// ORACLE: contSet/@contSet/project.m
+// ORACLE: contSet/@contSet/projectHighDim.m
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
