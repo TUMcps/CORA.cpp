@@ -2184,8 +2184,6 @@
   "contSet/zonotope/enclosePoints": "the theorem needs an exactly orthogonal frame, which the svd of 'stursberg' does not give, the default 'maiga' has no theorem, and no caller in the library passes an exact frame",
   "nn/layers/nnLeakyReLULayer": "no C++ layer is a leaky ReLU: the ONNX loader rewrites it into a ReLU and a linear map, priv_activation_poly.cpp holds the order-k fit of the ReLU only",
   "contDynamics/contDynamics/priv_abstrerr_lin": "no proven path calls it and the test does not execute it",
-  "contSet/polytope/and_": "the row names con_zonotope/intersect.cpp, the test compares polytope with polytope",
-  "contSet/conZonotope/and_": "the benchmarks intersect with a polytope, the theorem and the test cover two constrained zonotopes",
   "contDynamics/linearSys/errorSolution_adaptive": "only a radius that the tuning reads is compared",
   "contDynamics/nonlinearSys/linearize": "only unproven steps call it, no test compares its result",
   "hybridDynamics/location/reach": "compared only with CORALean's float steps as the flow and time_point_swap false; the benchmarks run the default options",
