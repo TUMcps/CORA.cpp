@@ -548,11 +548,8 @@ HybridAutomaton::reach_sound_poly(const cora::dynamics::HybridAutomaton &HA,
                                    {"tStart", problem.t_start},
                                    {"tFinal", problem.t_final},
                                    {"p", 53},
+                                   {"checkFlow", alg.check_flow},
                                    {"fuel", fuel}};
-    // sent only where set: an oracle without the test refuses the field
-    if (alg.check_flow) {
-        fields.push_back({"checkFlow", alg.check_flow});
-    }
     if (!problem.final_locations.empty()) {
         fields.push_back({"finalLoc", problem.final_locations.front()});
     }

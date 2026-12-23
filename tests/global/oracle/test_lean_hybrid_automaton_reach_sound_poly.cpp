@@ -55,9 +55,7 @@ namespace {
 
 /// The reach of the automaton against the oracle's, branch by branch; returns the branches.
 std::size_t aux_compare(const std::string &name, const HybridAutomaton &HA,
-                        const HybridReachProblem &problem, alg::HybridStandard alg) {
-    // the pinned oracle has no inwardness test of the flow at a guard yet
-    alg.check_flow = false;
+                        const HybridReachProblem &problem, const alg::HybridStandard &alg) {
     const HybridReachSet mine = HA.reach(problem, alg);
     const std::vector<lean::HybridPolyBranch> theirs =
         lean::HybridAutomaton::reach_sound_poly(HA, problem, alg);
@@ -230,7 +228,12 @@ void coupled() {
                                 .flow = {alg::Polynomialization{
                                     .taylor_terms = 3, .zonotope_order = 20, .red_factor = 0.0005}},
                                 .guard_intersect = alg::ZonoGirard{{alg::Enclose::pca}}};
-    test::check(aux_compare("coupled", HA, problem, a) == 3, "coupled: both crossings");
+    // the second location is entered on its own guard: check_flow drops the jump back at once
+    test::check(aux_compare("coupled", HA, problem, a) == 2, "coupled: one crossing");
+    alg::HybridStandard unchecked = a;
+    unchecked.check_flow = false;
+    test::check(aux_compare("coupled, unchecked", HA, problem, unchecked) == 3,
+                "coupled: the jump at once");
 }
 
 } // namespace
