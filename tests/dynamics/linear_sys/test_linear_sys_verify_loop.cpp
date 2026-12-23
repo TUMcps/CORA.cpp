@@ -1,10 +1,12 @@
 // test_linear_sys_verify_loop - which loop of verify decides, and that it changes no verdict
 //
-// The certified loop comes first for every system; the second one, without a proof, runs where the
-// growth bound e^{mu T} of the balanced log norm mu allows no answer, and never on lean. Checked on
-// x' = [0 w; -w 0] x, whose norm stays while mu = w: w T up to 1 needed no second loop before, 10
-// did, 300 does. The verdicts of undamped, unstable, damped and coupled systems are compared with
-// closed forms on both sides of the largest output, on eigen and on lean.
+// The certified loop comes first for every system, with the growth bound e^{mu T} of the balanced
+// log norm mu and, where that allows no answer, with a Lyapunov weight. The second loop, without a
+// proof, runs where the weight allows none either, and never on lean. Checked on
+// x' = [0 w; -w 0] x, whose norm stays while mu = w: from w T = 300 on the weight decides, and on
+// x' = -x beside a state whose e^{800 t} overflows, which the second loop decides. The verdicts
+// of undamped, unstable, damped and coupled systems are compared with closed forms on both sides of
+// the largest output, on eigen and on lean.
 
 // Authors:       Claude Opus 5.6
 // Written:       22-December-2026
@@ -67,33 +69,36 @@ VerifyResult aux_rotation(double w, double d, const alg::LinearVerify &alg = kSu
 }
 
 
+/// x = e^{-t} up to t = 1 against x <= d, beside a state 0 whose growth e^{800 t} overflows.
+VerifyResult aux_beside_growth(double d) { return aux_verify({-1, 0, 0, 800}, {1, 0}, 1.0, d); }
+
+
 // The field ---------------------------------------------------------------------------------------
 
-/// Each loop decides a system, verified and falsified: 1 by the certified loop before as well, 10
-/// changes to it, 300 stays with the second one, which lean does not have.
+/// Each loop decides a system, verified and falsified: turning ones the certified loop, 1 and 10 by
+/// the log norm, 300 and 2000 (its e^{mu T} overflows) by a weight; the second one the rest.
 void each_loop_decides() {
-    for (const double w : {1.0, 10.0, 300.0}) {
-        const VerifyLoop loop = w < 100 ? VerifyLoop::certified : VerifyLoop::second;
+    for (const double w : {1.0, 10.0, 300.0, 2000.0}) {
         const std::string at = "w = " + std::to_string(int(w)) + ": ";
         const VerifyResult above = aux_rotation(w, 1.01), below = aux_rotation(w, 0.9);
-        check(above.verified && above.decided_by == loop, at + "verified by its loop");
-        check(below.falsification && below.decided_by == loop, at + "falsified by its loop");
+        check(above.verified && above.decided_by == VerifyLoop::certified, at + "verified");
+        check(below.falsification && below.decided_by == VerifyLoop::certified, at + "falsified");
     }
+    const VerifyResult above = aux_beside_growth(1.01);
+    check(above.verified && above.decided_by == VerifyLoop::second, "verified by the second loop");
 }
 
 /// On lean the certified loop decides as elsewhere, the hit of the initial set too; beyond it the
 /// result is unknown and names no loop.
 void lean_has_one_loop() {
     const BackendScope lean("lean");
-    for (const double w : {1.0, 10.0}) {
+    for (const double w : {1.0, 10.0, 300.0, 2000.0}) {
         check(aux_rotation(w, 1.01).decided_by == VerifyLoop::certified, "lean: verified");
         check(aux_rotation(w, 0.9).decided_by == VerifyLoop::certified, "lean: falsified");
     }
-    for (const double d : {1.01, 0.9}) {
-        const VerifyResult r = aux_rotation(300, d);
-        check(!r.verified && !r.falsification && !r.decided_by, "lean: unknown, by no loop");
-    }
-    const VerifyResult start = aux_rotation(300, 0.5);
+    const VerifyResult r = aux_beside_growth(1.01);
+    check(!r.verified && !r.falsification && !r.decided_by, "lean: unknown, by no loop");
+    const VerifyResult start = aux_beside_growth(0.5);
     check(start.falsification && start.falsification->time == 0 &&
               start.decided_by == VerifyLoop::certified,
           "lean: a hit of the initial set");
@@ -147,10 +152,9 @@ void the_display() {
     };
     has(aux_rotation(10, 1.01), "VerifyResult (verified)");
     has(aux_rotation(10, 1.01), "certified loop (a certificate on the lean backend only)");
-    has(aux_rotation(300, 1.01), "second loop (no certificate)");
+    has(aux_beside_growth(1.01), "second loop (no certificate)");
     has(aux_rotation(10, 0.9), "certified loop (falsified by the counterexample)");
     has(aux_rotation(10, 0.9), "violation_time");
-    has(aux_rotation(300, 0.9), "second loop (falsified by the counterexample)");
     check(text(VerifyResult{}).find("loop") == std::string::npos, "display: unknown, no loop");
 }
 

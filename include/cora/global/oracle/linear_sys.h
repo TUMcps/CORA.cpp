@@ -130,6 +130,15 @@ struct VerifySupportRun {
     std::optional<int64_t> fals_spec;
 };
 
+/// A candidate for the growth bound of verify_support_func: a rate, and the weight that is checked
+/// at it (none: the energy weight of a system in second-order form).
+struct VerifyGrowthCandidate {
+    /// The rate r of the bound kappa e^{r t}.
+    double rate = 0;
+    /// The symmetric weight P (n, n).
+    std::optional<cora::Tensor> P;
+};
+
 /// A specification of the zonotope verification: the rows A y <= b (A (r, q), b (r, 1)) of a safe
 /// or an unsafe set.
 struct VerifyZonotopeSpec {
@@ -379,13 +388,14 @@ class LinearSys {
     /// CORALean's energy weight of A and its growth factor (`linearSys.energyGrowth`).
     VerifyEnergyGrowth energy_growth(double t_final) const;
 
-    /// CORALean's LinearSys.verifySupportFuncFloat of x' = A x + B u, u in U (no input without B
-    /// or U), from <x0, G0> against the halfspaces (Cs C x)_q <= d_q over [0, t_final] (C = I
-    /// without one), at most `fuel` passes.
-    VerifySupportRun verify_support_func(const cora::Tensor &x0, const cora::Tensor &G0,
-                                         const cora::Tensor &Cs, const cora::Tensor &d,
-                                         double t_final, double min_step, int fuel,
-                                         const std::optional<Zonotope> &U = std::nullopt) const;
+    /// CORALean's LinearSys.verifySupportFuncFloat, u in U (none without B), from <x0, G0>: (Cs C
+    /// x)_q <= d_q over [0, t_final], at most `fuel` passes, by the growth of the first accepted
+    /// candidate (none given: the rate 1 / t_final), else of the log norm.
+    VerifySupportRun
+    verify_support_func(const cora::Tensor &x0, const cora::Tensor &G0, const cora::Tensor &Cs,
+                        const cora::Tensor &d, double t_final, double min_step, int fuel,
+                        const std::optional<Zonotope> &U = std::nullopt,
+                        const std::vector<VerifyGrowthCandidate> &growth = {}) const;
 
     /// CORALean's LinearSys.verifyZonotopePassFloat of x' = A x + B u, y = C x from <x0, G0>, u in
     /// <uc, GU> (none without B) on the grid, errors also in an accepted weight: per step none

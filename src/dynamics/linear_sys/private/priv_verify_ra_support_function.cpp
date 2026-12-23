@@ -4,9 +4,10 @@
 // directions l_k = (e^{A dt}')^k (C_s C)'. The step shrinks until every halfspace holds for the
 // whole horizon or a trajectory of R0 and the center of U hits one.
 //
-// Every system runs the certified loop first; its errors carry a growth bound of e^{A t}. Where it
-// allows no answer the second loop runs, without a proof, never on lean: e^{mu t_final} (mu the log
-// norm) or a distance overflows, or the error alone hides a distance at an unverified time, where
+// Every system runs the certified loop first; its errors carry a growth bound of e^{A t}, by the
+// log norm mu. Where that allows no answer it runs again with a Lyapunov weight
+// (priv_verify_growth), then the second loop, without a proof, never on lean: the growth over
+// t_final or a distance overflows, or the error alone hides a distance at an unverified time, where
 // smaller steps would help only at absurd counts. This rule is tuning, no part of the proof; a pass
 // that fails by its curvature only shrinks its step. Departures from the proof, all to "not
 // verified": the end of that loop, a distance not finite, a step below 1e-12, a count of steps that
@@ -55,6 +56,7 @@
 #include "dynamics/linear_sys/private/priv_verify_correction.h"
 #include "dynamics/linear_sys/private/priv_verify_energy.h" // IWYU pragma: keep
 #include "dynamics/linear_sys/private/priv_verify_exp_ball.h"
+#include "dynamics/linear_sys/private/priv_verify_growth.h"
 #include "dynamics/linear_sys/private/priv_verify_pass_memory.h"
 #include "dynamics/linear_sys/private/priv_verify_time.h"
 #include "global/exact_time.h"
@@ -1229,6 +1231,15 @@ struct GrowthBound {
     double kappa = 1, mu = 0;
 };
 
+/// The bound kappa e^{mu t} with mu t_final above 1: out of reach if it overflows, else tried until
+/// the errors hide a distance.
+GrowthBound aux_large_bound(double kappa, double mu, double t_final) {
+    using Reach = GrowthBound::Reach;
+    const double exponent = lean_maximum(mu, 0.0) * t_final;
+    const bool finite = exponent <= kBoundLimit && std::isfinite(kappa * aux_exp_up(exponent));
+    return {finite ? Reach::unless_hidden : Reach::never, kappa, mu};
+}
+
 /// The energy weight's bound, else the one of the balanced log norm; up to mu t_final = 1 the
 /// errors stay of the size of the rounding.
 GrowthBound aux_growth_bound(const std::vector<double> &a, const std::vector<double> &s, int64_t n,
@@ -1238,12 +1249,10 @@ GrowthBound aux_growth_bound(const std::vector<double> &a, const std::vector<dou
         return {Reach::always, *kappa, 1.0 / t_final};
     }
     const double mu = priv_verify_log_norm_up(a, s, n);
-    const double exponent = lean_maximum(mu, 0.0) * t_final;
-    if (exponent <= 1.0) {
+    if (lean_maximum(mu, 0.0) * t_final <= 1.0) {
         return {Reach::always, 1.0, mu};
     }
-    const bool finite = exponent <= kBoundLimit && std::isfinite(aux_exp_up(exponent));
-    return {finite ? Reach::unless_hidden : Reach::never, 1.0, mu};
+    return aux_large_bound(1.0, mu, t_final);
 }
 
 /// Whether the error hides the distance at a time point that is still unverified.
@@ -1271,10 +1280,12 @@ struct SoundVerdict {
     bool out_of_reach = false;
 };
 
-/// LinearSys.verifySupportFuncFloat at nearest; it stops where its growth bound is out of reach.
+/// LinearSys.verifySupportFuncFloat at nearest, with the accepted candidate `weight` or without
+/// candidates; it stops where its growth bound is out of reach.
 SoundVerdict aux_verify_sound(const LinearSys &sys, const Zonotope &R0, const Zonotope &U,
                               double t_final, const SpecRows &rows, Expmat &E,
-                              std::chrono::steady_clock::time_point start) {
+                              std::chrono::steady_clock::time_point start,
+                              const std::optional<VerifyGrowth> &weight = std::nullopt) {
     using Reach = GrowthBound::Reach;
     VerifyResult res;
     auto finish = [&](bool out_of_reach = false) {
@@ -1290,7 +1301,8 @@ SoundVerdict aux_verify_sound(const LinearSys &sys, const Zonotope &R0, const Zo
     SoundRun run;
     run.S = rows.nr;
     run.s = E.scales;
-    const GrowthBound bound = aux_growth_bound(A.data(), run.s, n, t_final);
+    const GrowthBound bound = weight ? aux_large_bound(weight->kappa, weight->rate, t_final)
+                                     : aux_growth_bound(A.data(), run.s, n, t_final);
     run.kappa = bound.kappa;
     run.mu = bound.mu;
     run.d = rows.ds;
@@ -1465,11 +1477,19 @@ struct SfRun {
         decided = true;
     }
 
-    /// The proven algorithm; true if it ends the run. If its growth bound is out of reach, the loop
-    /// without a proof goes on, and on lean, where a verdict needs a theorem, nothing does.
+    /// The proven algorithm, where its growth bound is out of reach again with a Lyapunov weight;
+    /// true if it ends the run. Else the loop without a proof goes on, but not on lean, where a
+    /// verdict needs a theorem.
     bool proven_run() {
-        SoundVerdict proven =
-            aux_verify_sound(sys, R0, U, t_final, aux_spec_rows(specs, false), E, start);
+        const SpecRows exact = aux_spec_rows(specs, false);
+        SoundVerdict proven = aux_verify_sound(sys, R0, U, t_final, exact, E, start);
+        if (proven.out_of_reach) {
+            const std::optional<VerifyGrowth> weight =
+                priv_verify_growth(A.data(), E.scales, A.shape()[0], t_final);
+            if (weight) {
+                proven = aux_verify_sound(sys, R0, U, t_final, exact, E, start, weight);
+            }
+        }
         res = std::move(proven.res);
         if (proven.out_of_reach && certifies(A)) {
             aux_warn_undecided(kNoBound);
