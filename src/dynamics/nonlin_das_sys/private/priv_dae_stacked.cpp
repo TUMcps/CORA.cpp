@@ -27,7 +27,8 @@
 #include "cora/dynamics/nonlinear_sys/nonlinear_sys.h"
 #include "cora/global/expr.h"
 #include "dynamics/nonlin_das_sys/private/priv.h"
-#include "dynamics/nonlin_das_sys/private/priv_second.h" // NOLINT(misc-include-cleaner)
+// NOLINTNEXTLINE(misc-include-cleaner): Second is complete only here
+#include "dynamics/nonlin_das_sys/private/priv_second.h"
 
 #include <memory>
 #include <mutex>
