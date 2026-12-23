@@ -38,30 +38,41 @@ using test::vec;
 
 namespace {
 
-/// The generators of a set with one constraint a1^2... = 1: [G] rows, exponents the unit matrix.
-ConPolyZono aux_set(const Tensor &G, double rhs) {
-    return {vec({1.0, 3.0}), G,        {{1, 0}, {0, 1}},      Tensor::from_data({1.0}, {1, 1}),
-            vec({rhs}),      {{1, 0}}, Tensor::zeros({0, 2}), {1, 2}};
+/// A set with the constraint a1 = rhs, the dependent generators G and the independent ones GI.
+ConPolyZono aux_set(const Tensor &G, const Tensor &GI, double rhs) {
+    return {vec({1.0, 3.0}),
+            G,
+            {{1, 0}, {0, 1}},
+            Tensor::from_data({1.0}, {1, 1}),
+            vec({rhs}),
+            {{1, 0}},
+            GI,
+            {1, 2}};
 }
 
-/// Spanning generators, parallel ones, an empty set, boundedness.
+/// Proven only by the independent generators at alpha = 0.
 void cases(const std::string &b) {
-    check(aux_set(Tensor::from_data({1, 2, 1, -2}, {2, 2}), 0.5).is_full_dim(),
-          b + ": generators that span");
-    check(!aux_set(Tensor::from_data({1, 2, 1, 2}, {2, 2}), 0.5).is_full_dim(),
-          b + ": parallel generators");
-    check(known().is_full_dim() && known().is_bounded(), b + ": the known set");
-    // a random square generator matrix spans the plane
+    const Tensor G = Tensor::from_data({1, 2, 1, -2}, {2, 2});
+    const Tensor span = Tensor::from_data({1, 0, 0, 1}, {2, 2});
+    check(aux_set(G, span, 0.0).is_full_dim(), b + ": independent generators that span");
+    check(!aux_set(G, Tensor::from_data({1, 2, 1, 2}, {2, 2}), 0.0).is_full_dim(),
+          b + ": parallel independent generators");
+    check(!aux_set(G, span, 0.5).is_full_dim(), b + ": alpha = 0 off the constraints: not proven");
+    check(!aux_set(G, Tensor::zeros({0, 2}), 0.0).is_full_dim(),
+          b + ": dependent generators alone: not proven");
+    // CORALean ConPolyZono.isFullDim_cora_counterexample: the arc (a, a^2), G = I, no constraints
+    const ConPolyZono arc{
+        vec({0.0, 0.0}),       span, {{1}, {2}}, Tensor::zeros({0, 0}), Tensor::zeros({0}), {},
+        Tensor::zeros({0, 2}), {1}};
+    check(!arc.is_full_dim(), b + ": the arc has no interior");
+    check(known().is_bounded(), b + ": the known set is bounded");
+    // random square independent generators span the plane
     Rng rng(4);
     for (int k = 0; k < 5; ++k) {
-        const Tensor G = Tensor::from_data(
-            [&] {
-                std::vector<double> g(4);
-                rng.normal(g.data(), g.size(), 1.0);
-                return g;
-            }(),
-            {2, 2});
-        check(aux_set(G, 0.5).is_full_dim(), b + ": random generators span the plane");
+        std::vector<double> g(4);
+        rng.normal(g.data(), g.size(), 1.0);
+        check(aux_set(G, Tensor::from_data(g, {2, 2}), 0.0).is_full_dim(),
+              b + ": random independent generators span the plane");
     }
 }
 
@@ -76,7 +87,7 @@ int main() {
           "is_full_dim: a negative tolerance");
     {
         ChecksScope off(false);
-        check(known().is_full_dim(), "is_full_dim: the same with the checks off");
+        check(!known().is_full_dim(), "is_full_dim: the same with the checks off");
     }
     return test::finish("con_poly_zono is_full_dim");
 }

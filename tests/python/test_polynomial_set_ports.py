@@ -110,10 +110,10 @@ class Others(unittest.TestCase):
         self.assertIn('"type":"Interval"', I.to_json())
 
     def test_con_poly_zono_dimension_and_boundedness(self):
-        # the conversion of a box is bounded and full-dimensional
+        # a converted box is bounded; without independent generators is_full_dim proves nothing
         S = cora.sets.ZonoBundle([cora.sets.Zonotope(np.zeros(2), np.eye(2))]).con_poly_zono()
         self.assertTrue(S.is_bounded())
-        self.assertTrue(S.is_full_dim())
+        self.assertFalse(S.is_full_dim())
 
     def test_con_poly_zono_enclose_and_generate_random(self):
         # the enclosure adds a factor; random sets have the requested counts
