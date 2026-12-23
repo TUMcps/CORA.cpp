@@ -5,7 +5,7 @@
 // exponential of expm_one_param inside it, bit for bit at nearest. CORALean keeps the interval part
 // of the first window apart; CORA.cpp turns it into one generator per coordinate (absorbError), the
 // same here on the oracle's set; the later windows have none. The sets at the ends of the steps are
-// not in CORALean and not compared. The last case is a prefix (4 steps, order 20) of the platoon of
+// the reply's timePoint (the same theorem). The last case is a prefix (4 steps, order 20) of the platoon of
 // PLAA01, as the oracle takes seconds per step at the benchmark's order 400.
 
 // Authors:       Claude Sonnet 5.6
@@ -17,6 +17,7 @@
 // ORACLE: contDynamics/@linParamSys/initReach.m
 // ORACLE: contDynamics/@linParamSys/post.m
 // ORACLE: matrixSet/@matZonotope/expmOneParam.m
+// ORACLE: coracpp/linParamSys/time_points
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
@@ -71,7 +72,7 @@ void aux_agree(const std::string &name, const Zonotope &A, const Tensor &B, cons
     a.time_step = dt;
     a.taylor_terms = terms;
     a.zonotope_order = order;
-    a.comp_time_point = false;
+    a.comp_time_point = true;
     const ReachSet<> mine = LinParamSys(A, B, c).reach({X0, U, steps * dt}, a);
     // 2. the oracle
     const auto text = [](double v) { return lean::Wire(Json(lean::Tensor::encode(v)), ""); };
@@ -93,7 +94,15 @@ void aux_agree(const std::string &name, const Zonotope &A, const Tensor &B, cons
         check(at + " center", mine.time_interval[k].center(), expected.center());
         check(at + " generators", mine.time_interval[k].generators(), expected.generators());
     }
-}
+    // 3. the sets at the step times, from the initial set on
+    const std::vector<lean::Zonotope> ends = r.get<std::vector<lean::Zonotope>>("timePoint");
+    test::check(mine.time_point.size() == ends.size() + 1, name + ": the number of step times");
+    for (std::size_t k = 0; k < ends.size() && k + 1 < mine.time_point.size(); ++k) {
+        const Zonotope expected = aux_absorbed(ends[k]);
+        const std::string at = name + ", step time " + std::to_string(k + 1);
+        check(at + " center", mine.time_point[k + 1].center(), expected.center());
+        check(at + " generators", mine.time_point[k + 1].generators(), expected.generators());
+    }}
 
 /// Random systems, a point and a zonotope as the initial set, with and without an offset.
 void aux_random(Random &rnd) {
