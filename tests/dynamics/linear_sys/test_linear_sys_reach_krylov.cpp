@@ -463,6 +463,7 @@ void later_refusals_fall_back(const std::string &b) {
     const ReachProblem<> problem{
         .initial_set = Zonotope(Tensor({0.03125, 1.0}), Tensor({{0.003125, 0.0}, {0.0, 0.1}})),
         .t_final = 4.0};
+    // step by step: the set at the end, and whether the step ran in the states S^-1 x
     KrylovReachTrace trace;
     priv_trace_krylov(&trace);
     std::vector<bool> scaled;
@@ -529,12 +530,14 @@ void sets_that_are_not_finite_are_refused(const std::string &b) {
 // ===========================================  MAIN  =========================================== //
 
 int main() {
+    // the sets of long, unbalanced and hard problems on the default backend
     decayed_states_have_sets("default");
     long_horizons_stay_tight("default");
     unbalanced_units_stay_tight("default");
     tight_tolerances_fall_back("default");
     later_refusals_fall_back("default");
     sets_that_are_not_finite_are_refused("default");
+    // the same on the lean backend
     {
         const BackendScope lean("lean");
         decayed_states_have_sets("lean");
@@ -544,6 +547,7 @@ int main() {
         later_refusals_fall_back("lean");
         sets_that_are_not_finite_are_refused("lean");
     }
+    // single systems, the callback and the checks
     flow_in_one_dimension();
     callback_receives_the_time_intervals();
     agrees_with_standard();

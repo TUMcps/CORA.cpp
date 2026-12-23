@@ -66,6 +66,7 @@
 #include <cmath>
 #include <cstddef>
 #include <cstdint>
+#include <exception>
 #include <memory>
 #include <optional>
 #include <string>
@@ -246,7 +247,7 @@ class KrylovSteps {
             return step();
         } catch (const Error &error) {
             if (error.id() != Error::not_converged) {
-                throw;
+                std::rethrow_exception(std::current_exception());
             }
         }
         start(false);

@@ -9,9 +9,8 @@
 // until the pass holds, no finer step can help, or it is below min_time_step (tuning, like the
 // plan); a pass that does not hold is undecided.
 //
-// Where the states have unbalanced units all of it runs in the states S^-1 x (priv_krylov_scale):
-// the halfspaces are of the outputs and stay as they are. Where a direction has no windows there,
-// they are those of S = I.
+// Where the states have unbalanced units the run is in the states S^-1 x (priv_krylov_scale); the
+// halfspaces are of the outputs and stay. Where a direction has no windows there, S = I.
 //
 // The scheme is that of the reach-avoid verification by support functions of the ARCH-COMP
 // copy of the toolbox, on the Krylov machinery of reach with a support function bound per step.
@@ -72,6 +71,7 @@
 #include <cmath>
 #include <cstddef>
 #include <cstdint>
+#include <exception>
 #include <limits>
 #include <optional>
 #include <utility>
@@ -367,7 +367,7 @@ std::pair<Data, Directions> aux_plan(const Problem &P, const WindowPlan &plan) {
             }
         } catch (const Error &error) {
             if (error.id() != Error::not_converged) {
-                throw;
+                std::rethrow_exception(std::current_exception());
             }
         }
         run = aux_data(P, false);
