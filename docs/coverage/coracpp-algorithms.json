@@ -258,6 +258,9 @@
   "coracpp/polytope/factor_rows": {
    "description": "Polytope in the coordinates of an interval: rescale, scale, select and stack columns and rows"
   },
+  "coracpp/polytope/select_cols": {
+   "description": "The selection of columns of the factor rows of a polytope"
+  },
   "coracpp/polytope/select_rows": {
    "description": "The rows of a polytope at the given positions: any choice is a superset (CORALean's selectRows)"
   },

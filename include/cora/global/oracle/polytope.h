@@ -123,6 +123,13 @@ class Polytope {
     /// The origin of R^n (`origin`).
     static Polytope origin(int64_t n);
 
+    /// The rows of both (Polytope::stack_rows; `polytope.stackRows`, HPolytope.stackRows).
+    Polytope stack_rows(const Polytope &P2) const;
+
+    /// The rows read at c + diag(r) d (Polytope::rescale_cols; `polytope.rescaleCols`,
+    /// HPolytope.rescaleCols).
+    Polytope rescale_cols(const cora::Tensor &c, const cora::Tensor &r) const;
+
     /// The rows `rows` and the equality rows `eq_rows` of the halfspaces (`selectRows`).
     Polytope select_rows(const std::vector<int64_t> &rows,
                          const std::vector<int64_t> &eq_rows) const;
