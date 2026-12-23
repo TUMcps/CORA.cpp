@@ -18,6 +18,8 @@
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
+#include "cora/global/oracle/capsule.h"
+#include "cora/global/oracle/con_poly_zono.h"
 #include "cora/global/oracle/interval.h"
 #include "cora/global/oracle/oracle.h"
 #include "cora/global/oracle/specification.h"
@@ -26,6 +28,7 @@
 #include "cora/global/tensor/tensor.h"
 #include "cora/sets/capsule/capsule.h"
 #include "cora/sets/con_poly_zono/con_poly_zono.h"
+#include "cora/sets/cont_set/cont_set.h"
 #include "cora/sets/interval/interval.h"
 #include "cora/sets/poly_level_set/poly_level_set.h"
 #include "cora/sets/poly_zonotope/poly_zonotope.h"
@@ -116,6 +119,7 @@ void aux_compare_class(const ContSet &S, const Tensor &A, const std::vector<doub
 void aux_compare_even(oracle::Random &rnd, int n, int &proved, int &total) {
     const auto dyadic = [&rnd](int64_t rows, int64_t cols) {
         std::vector<double> x;
+        x.reserve(std::size_t(rows * cols));
         for (int64_t i = 0; i < rows * cols; ++i) {
             x.push_back(std::round(rnd.uniform(-8.0, 8.0)) / 8.0);
         }
@@ -155,7 +159,7 @@ int main() {
                     const Interval I = rnd.box(n);
                     const Zonotope Z = rnd.zonotope(n, n + 2);
                     // the same generators, two of them dependent on factors of odd exponents
-                    const Tensor G = Z.generators();
+                    const Tensor &G = Z.generators();
                     const PolyZonotope pz(Z.center(), G.slice(0, 0, 2), G.slice(0, 2, n + 2),
                                           Exponents{{1, 0}, {0, 1}}, {1, 2});
                     const Tensor A = rnd.matrix(p, n);

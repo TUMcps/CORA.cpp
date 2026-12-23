@@ -38,8 +38,12 @@
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "dynamics/linear_sys/private/priv_reach_standard_recurrence.h"
+#include "cora/dynamics/dynamics/algorithms/steps.h"
+#include "cora/dynamics/dynamics/cont_dynamics.h"
+#include "cora/dynamics/linear_sys/algorithms/standard.h"
 #include "cora/global/error.h"
 #include "cora/sets/interval/interval.h"
+#include "cora/sets/poly_zonotope/poly_zonotope.h"
 #include "dynamics/linear_sys/private/priv_standard_stepper.h"
 
 #include <mutex>

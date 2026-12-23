@@ -17,6 +17,8 @@
 #include "cora/global/oracle/tensor.h"
 #include "cora/global/oracle/zonotope.h"
 
+#include "cora/global/oracle/capsule.h"
+#include "cora/global/oracle/con_poly_zono.h"
 #include "cora/global/oracle/request.h"
 
 namespace cora::lean {

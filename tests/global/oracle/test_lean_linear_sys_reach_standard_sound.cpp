@@ -20,6 +20,9 @@
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "adaptive_sound_testing.h"
+#include "cora/dynamics/dynamics/cont_dynamics.h"
+#include "cora/dynamics/linear_sys/algorithms/curvature.h"
+#include "cora/dynamics/linear_sys/algorithms/standard.h"
 #include "cora/dynamics/linear_sys/linear_sys.h"
 #include "cora/global/json.h"
 #include "cora/global/oracle/linear_sys.h"
