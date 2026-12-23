@@ -272,6 +272,18 @@
   },
   "coracpp/zonotope/full_dim_tolerance": {
    "description": "Full dimension and span of a zonotope up to a relative tolerance"
+  },
+  "coracpp/neuralNetwork/evaluate_points": {
+   "description": "The outputs of a network at points and the derivatives of the activations, in plain floating point"
+  },
+  "coracpp/neuralNetwork/evaluate_factors": {
+   "description": "A network on a polynomial zonotope with the errors as new factors, or with layers of order above 1"
+  },
+  "coracpp/neuralNetwork/floor_line": {
+   "description": "The line of floor over a range, for which CORALean has no layer"
+  },
+  "coracpp/neuralNetwork/trig_lines": {
+   "description": "The range and the line of sin and cos over a range (sine activations)"
   }
  },
  "suggestions": [

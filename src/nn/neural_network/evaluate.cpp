@@ -1,16 +1,14 @@
-// evaluate - the outputs of a network at points, and an enclosure of them over a set
+// evaluate - an enclosure of the outputs of a network over a set
 //
-// Points go through the layers, each a linear map followed by its activation. A set goes through
-// the same layers: the linear maps act exactly on the center and the generators, and an
-// activation y = a(x) over the range [l, u] of a neuron is enclosed by one line and an error,
-// y in slope x + offset +- radius (poly_method "singh" or "regression", order 1). Singh is the
-// tightest parallelogram [4, Thm. 3.1 and 3.2]; regression is the least-squares line through 20
-// equidistant points of [l, u], shifted by the middle of its difference to the activation. The
-// bounds of that difference are those of the ends and of the points where f'(x) = slope
-// (RegressionError::extremum, the default) or those of the derivative's bracket
-// (RegressionError::bracket). The radius is a new independent generator per neuron, or a new
-// factor. A polynomial zonotope returns the output rows of evaluate_with_input, whose factors and
-// exponents are those of the input; a layer of order above 1 goes neuron by neuron.
+// A set goes through the layers, each a linear map followed by its activation: the linear maps act
+// exactly on the center and the generators, and an activation over the range [l, u] of a neuron is
+// enclosed by one line and an error, y in slope x + offset +- radius (poly_method "singh" or
+// "regression", order 1). Singh is the tightest parallelogram [4, Thm. 3.1 and 3.2]; regression is
+// the least-squares line through 20 equidistant points of [l, u], shifted by the middle of its
+// difference to the activation, whose bounds are those of the ends and of the points where
+// f'(x) = slope (RegressionError::extremum, the default) or of the derivative's bracket
+// (RegressionError::bracket). The radius is a new independent generator per neuron. Points, errors
+// as new factors and layers of order above 1 are in files of private/: no proof covers them.
 //
 // Syntax:
 //           y = nn.evaluate(x);
@@ -50,16 +48,15 @@
 //    [6] L. Koller, T. Ladner, M. Althoff. "Out of the shadows: exploring a latent space for
 //        neural network verification", ICLR 2026 (arXiv:2505.17854).
 
-// Authors:       Claude Sonnet 5.5, Claude Opus 5.5
+// Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Claude Sonnet 5.6
 // Written:       02-November-2026
-// Last update:   02-December-2026
+// Last update:   23-December-2026
 // Reviewed:      ---
 
 // CORA authors: Tobias Ladner, Sebastian Sigl, Lukas Koller
 // CORA: nn/@neuralNetwork/evaluate.m
 // CORA: nn/@neuralNetwork/evaluate_.m
 // CORA: nn/layers/nonlinear/nnReLULayer.m
-// CORA: nn/layers/nonlinear/nnLeakyReLULayer.m
 // CORA: nn/layers/nonlinear/nnSigmoidLayer.m
 // CORA: nn/layers/nonlinear/nnTanhLayer.m
 // CORA: nn/layers/nonlinear/nnSShapeLayer.m
@@ -89,7 +86,6 @@
 #include <cstddef>
 #include <cstdint>
 #include <exception>
-#include <numbers>
 #include <string>
 #include <tuple>
 #include <utility>
@@ -105,68 +101,6 @@ namespace {
 // The line of an activation -----------------------------------------------------------------------
 
 using Line = PrivLine;
-
-/// A product layer's halves along the axis.
-std::pair<Tensor, Tensor> aux_halves(const Tensor &x, int axis) {
-    const int a = axis < 0 ? int(x.ndim()) + axis : axis;
-    const int64_t n = x.shape()[std::size_t(a)];
-    if (n % 2 != 0) {
-        CORA_FAIL(Error::dimension_mismatch,
-                  "a product layer needs an even number of outputs, got " + std::to_string(n));
-    }
-    return {x.slice(a, 0, n / 2), x.slice(a, n / 2, n)};
-}
-
-/// The values of the activation at the points, the neurons along the axis.
-Tensor aux_apply(Activation activation, const Tensor &x, int axis = -1) {
-    switch (activation) {
-    case Activation::product: {
-        // [a o b; 0]
-        const auto [a, b] = aux_halves(x, axis);
-        const Tensor ab = a.multiply(b);
-        return Tensor::concat({ab, ab.zeros_like()}, axis);
-    }
-    case Activation::identity:
-        return x;
-    case Activation::relu:
-        return x.maximum(0.0);
-    case Activation::sigmoid:
-        return x.sigmoid();
-    case Activation::tanh:
-        return x.tanh();
-    case Activation::square:
-        return x.square();
-    case Activation::sign:
-        return x.sign();
-    case Activation::floor:
-        return x.floor();
-    // nn4sys' x^3 / sum x^3: x^3 and 1 / x
-    case Activation::cube:
-        return x.square().multiply(x);
-    case Activation::inverse:
-        return x.ones_like().divide(x);
-    case Activation::sin:
-        return x.sin();
-    case Activation::cos:
-        return x.cos();
-    // a softmax's parts
-    case Activation::exp:
-        return x.exp();
-    case Activation::reciprocal:
-        return x.ones_like().divide(x.maximum(1.0));
-    // the softplus (sharpness 1), root and inverse square root layers
-    case Activation::softplus:
-        return (x.ones_like() + x.exp()).log();
-    case Activation::root:
-        return x.sqrt();
-    case Activation::inv_sqrt_root:
-        return x.pow(-0.5);
-    case Activation::group_sort:
-        break;
-    }
-    CORA_FAIL(Error::not_supported, "group_sort sorts the neurons of a layer; only "
-                                    "NeuralNetwork::evaluate at points takes it (its group size)");
-}
 
 /// The sigmoid's value from below, 1 - 1 / (1 + exp x), and from above, 1 / (1 + exp(-x)): the
 /// enclosure of the oracle's sigmoidEnclosure (at nearest both are the machine's results).
@@ -388,6 +322,7 @@ using Rows = PrivRows;
 /// center, then the reach of G, then that of GI, each rounded on its own (a column of only even
 /// exponents contributes half its reach, shifted by half the column).
 std::pair<Tensor, Tensor> aux_bounds(const Rows &r) {
+    // an all-even column narrows the range here, which CORALean's layer does not: not compared
     const Tensor odd = r.even.ones_like() - r.even;
     const Tensor shift = r.G.multiply(r.even).sum(-1, true) * 0.5;
     const Tensor reach_G =
@@ -414,23 +349,6 @@ Tensor aux_error_columns(const Tensor &radius, bool keep_zero) {
 }
 
 // The layers of order k, tracked rows -------------------------------------------------------------
-
-/// The tracked exponents and identifiers after count new factors, whose generators were appended.
-void aux_track_factors(Rows &r, int64_t count) {
-    const std::size_t p = r.ids.size(), c = std::size_t(count);
-    for (std::vector<int> &column : r.E) {
-        column.resize(p + c, 0);
-    }
-    if (!r.ids.empty()) {
-        r.last_id = std::max(r.last_id, *std::max_element(r.ids.begin(), r.ids.end()));
-    }
-    for (std::size_t j = 0; j < c; ++j) {
-        std::vector<int> column(p + c, 0);
-        column[p + j] = 1;
-        r.E.push_back(column);
-        r.ids.push_back(++r.last_id);
-    }
-}
 
 /// The orders of the neurons of layer k: none given is 1, one value is that of
 /// every neuron, one per neuron is taken as it is, any other count takes the largest.
@@ -521,82 +439,12 @@ Rows aux_layers(const std::vector<Layer> &layers, const std::vector<Activation> 
                 r.gi_src.insert(r.gi_src.end(), std::size_t(count), -1);
             }
         } else {
-            r.G = Tensor::concat({r.G, D}, -1);
-            r.even = Tensor::concat({r.even, D.slice(-2, 0, 1).zeros_like()}, -1);
-            r.new_factors += count;
-            if (r.track) {
-                aux_track_factors(r, count);
-            }
+            priv_new_factors(r, D);
         }
     }
     return r;
 }
 
-/// The rows of a column set with the dependent generators G (exponents E) and the independent GI.
-Rows aux_rows(const Tensor &c, const Tensor &G, const Tensor &GI, const Exponents &E) {
-    Rows r;
-    r.c = c;
-    r.G = G;
-    r.GI = GI;
-    r.even = priv_even_mask(c, E);
-    return r;
-}
-
-/// The columns of a polynomial zonotope, which the layers map row by row (one row per neuron):
-/// the center (n, 1), the generators (n, h) and (n, q).
-struct CoraColumns {
-    explicit CoraColumns(const PolyZonotope &X)
-        : c(X.center().expand_dims(-1)), G(X.generators().matrix_transpose()),
-          GI(X.independent_generators().matrix_transpose()) {}
-    Tensor c, G, GI;
-};
-
-/// The polynomial zonotope of the columns c (n, 1), G (n, h) and GI (n, q).
-PolyZonotope aux_of_columns(const Tensor &c, const Tensor &G, const Tensor &GI, Exponents E,
-                            std::vector<int64_t> ids) {
-    return {c.squeeze(-1), G.matrix_transpose(), GI.matrix_transpose(), std::move(E),
-            std::move(ids)};
-}
-
-/// The rows of a polynomial zonotope that track their exponents and factors, for the layers of
-/// order k.
-Rows aux_tracked_rows(const PolyZonotope &X) {
-    const CoraColumns x(X);
-    Rows r = aux_rows(x.c, x.G, x.GI, X.exponents());
-    r.track = true;
-    r.E = X.exponents();
-    r.ids = X.ids();
-    r.last_id = X.ids().empty() ? 0 : *std::max_element(X.ids().begin(), X.ids().end());
-    for (int64_t j = 0; j < x.GI.shape()[1]; ++j) {
-        r.gi_src.push_back(j);
-    }
-    return r;
-}
-
-/// The set with its independent generators made dependent, each with a factor of its own.
-PolyZonotope aux_restructured(const PolyZonotope &X) {
-    const int64_t q = X.independent_generators().shape()[0];
-    if (q == 0) {
-        return X;
-    }
-    // the factors of the independent generators follow the old ones
-    std::vector<int64_t> ids = X.ids();
-    const int64_t first = ids.empty() ? 1 : *std::max_element(ids.begin(), ids.end()) + 1;
-    for (int64_t j = 0; j < q; ++j) {
-        ids.push_back(first + j);
-    }
-    Exponents E = X.exponents();
-    for (std::vector<int> &column : E) {
-        column.resize(ids.size(), 0);
-    }
-    for (int64_t j = 0; j < q; ++j) {
-        std::vector<int> column(ids.size(), 0);
-        column[X.ids().size() + std::size_t(j)] = 1;
-        E.push_back(column);
-    }
-    return {X.center(), Tensor::concat({X.generators(), X.independent_generators()}, -2),
-            X.independent_generators().slice(-2, 0, 0), E, ids};
-}
 
 /// Whether any layer needs the rows tracked (an order above 1, a limit on the generators, or a
 /// poly_method of another kind than a line).
@@ -611,59 +459,6 @@ bool aux_needs_tracking(const std::vector<Layer> &layers,
     return false;
 }
 
-
-// The pairs ---------------------------------------------------------------------------------------
-
-/// The rows of the pairs: the input rows of X beside the output rows of the layers, which depend
-/// on the same factors; the generators with the same exponents are one column.
-PolyZonotope aux_joint(const PolyZonotope &X, const Rows &r) {
-    // the factors of X, then those that only the layers added
-    std::vector<int64_t> ids = X.ids();
-    for (const int64_t id : r.ids) {
-        if (std::find(ids.begin(), ids.end(), id) == ids.end()) {
-            ids.push_back(id);
-        }
-    }
-    const auto widen = [&](const Exponents &E, const std::vector<int64_t> &own) {
-        Exponents out;
-        for (const std::vector<int> &column : E) {
-            std::vector<int> wide(ids.size(), 0);
-            for (std::size_t i = 0; i < own.size(); ++i) {
-                wide[std::size_t(std::find(ids.begin(), ids.end(), own[i]) - ids.begin())] =
-                    column[i];
-            }
-            out.push_back(wide);
-        }
-        return out;
-    };
-    Exponents E = widen(X.exponents(), X.ids());
-    const Exponents Er = widen(r.E, r.ids);
-    E.insert(E.end(), Er.begin(), Er.end());
-    // the dependent generators side by side, each block zero in the rows of the other
-    const CoraColumns x(X);
-    const int64_t n = X.dim(), m = r.c.shape()[0], hx = X.num_dependent(), hr = r.G.shape()[1];
-    const Tensor zero_x = x.c.zeros_like({n, hr}), zero_r = r.c.zeros_like({m, hx});
-    const Tensor G =
-        Tensor::concat({Tensor::concat({x.G, zero_x}, 1), Tensor::concat({zero_r, r.G}, 1)}, 0);
-    // the independent generators: those of X with the image of each, then the ones of the layers
-    const int64_t q = x.GI.shape()[1], qr = r.GI.shape()[1];
-    std::vector<int64_t> extra;
-    std::vector<Tensor> images(std::size_t(q), r.c.zeros_like({m, 1}));
-    for (int64_t j = 0; j < qr; ++j) {
-        if (r.gi_src[std::size_t(j)] >= 0) {
-            images[std::size_t(r.gi_src[std::size_t(j)])] = r.GI.slice(-1, j, j + 1);
-        } else {
-            extra.push_back(j);
-        }
-    }
-    Tensor GI = Tensor::concat({x.GI, r.c.zeros_like({n, int64_t(extra.size())})}, 1);
-    Tensor below = q > 0 ? Tensor::concat(images, 1) : r.c.zeros_like({m, 0});
-    if (!extra.empty()) {
-        below = Tensor::concat({below, r.GI.take(extra, -1)}, 1);
-    }
-    GI = Tensor::concat({GI, below}, 0);
-    return aux_of_columns(Tensor::concat({x.c, r.c}, 0), G, GI, E, ids);
-}
 
 /// The options of a set evaluation: an order is at least 1.
 void aux_check_options(const NnOptions &options) {
@@ -688,68 +483,27 @@ PolyZonotope aux_evaluate(const std::vector<Layer> &layers,
     // the rows that track their factors, if a layer is of order k
     if (aux_needs_tracking(layers, activations, options)) {
         const bool remove_gi = options.remove_gi.value_or(!options.add_approx_error_to_gi);
-        const PolyZonotope Xs = remove_gi ? aux_restructured(X) : X;
-        const Rows r = aux_layers(layers, activations, aux_tracked_rows(Xs),
+        const PolyZonotope Xs = remove_gi ? priv_restructured(X) : X;
+        const Rows r = aux_layers(layers, activations, priv_tracked_rows(Xs),
                                   options.add_approx_error_to_gi, false, options, errors);
-        return aux_joint(Xs, r);
+        return priv_joint(Xs, r);
     }
-    const CoraColumns x(X);
-    const Rows r = aux_layers(layers, activations, aux_rows(x.c, x.G, x.GI, X.exponents()),
+    const PrivColumns x(X);
+    const Rows r = aux_layers(layers, activations, priv_rows(x.c, x.G, x.GI, X.exponents()),
                               options.add_approx_error_to_gi, false, options, errors);
     // the input rows keep their generators, and are zero in the generators the errors added
     const int64_t n = X.dim(), h = X.num_dependent(), q = x.GI.shape()[1];
     const Tensor zeros_G = x.c.zeros_like({n, r.G.shape()[1] - h});
     const Tensor zeros_GI = x.c.zeros_like({n, r.GI.shape()[1] - q});
-    // the new factors follow the old ones, with identifiers beyond all of them
+    // the errors as new factors, which follow the old ones
     std::vector<int64_t> ids = X.ids();
-    const int64_t first = ids.empty() ? 1 : *std::max_element(ids.begin(), ids.end()) + 1;
-    for (int64_t j = 0; j < r.new_factors; ++j) {
-        ids.push_back(first + j);
-    }
     Exponents E = X.exponents();
-    for (std::vector<int> &column : E) {
-        column.resize(ids.size(), 0);
+    if (r.new_factors > 0) {
+        priv_append_factors(E, ids, r.new_factors);
     }
-    for (int64_t j = 0; j < r.new_factors; ++j) {
-        std::vector<int> column(ids.size(), 0);
-        column[X.ids().size() + std::size_t(j)] = 1;
-        E.push_back(column);
-    }
-    return aux_of_columns(Tensor::concat({x.c, r.c}, 0),
-                          Tensor::concat({Tensor::concat({x.G, zeros_G}, 1), r.G}, 0),
-                          Tensor::concat({Tensor::concat({x.GI, zeros_GI}, 1), r.GI}, 0), E, ids);
-}
-
-
-/// A layer's map on the columns h (a convolution's on the rows).
-Tensor aux_map_columns(const Layer &L, const Tensor &h) {
-    return L.plan ? L.rows(h.matrix_transpose()).matrix_transpose() : L.W.matmul(h);
-}
-
-/// The output (columns) of layer k at the columns h of its input, a graph's input standing at
-/// outs[source + 1]: the map, the residuals', the bias, then the activation. A graph records the
-/// output in outs[k + 1].
-Tensor aux_layer_forward(const std::vector<Layer> &layers,
-                         const std::vector<Activation> &activations, std::size_t k, const Tensor &h,
-                         std::vector<Tensor> &outs) {
-    const Layer &L = layers[k];
-    // the bias before the residuals, as CORALean
-    Tensor z = aux_map_columns(L, outs.empty() ? h : outs[std::size_t(L.source + 1)]) +
-               L.b.expand_dims(-1);
-    for (const Residual &r : L.residuals) {
-        const Tensor &hr = outs[std::size_t(r.source + 1)];
-        z = z + (r.map ? aux_map_columns(*r.map, hr) : hr);
-    }
-    const Tensor pre = z;
-    // a group sort permutes the neurons within groups of its layer
-    const Tensor out =
-        activations[k] == Activation::group_sort
-            ? priv_group_sort(pre.matrix_transpose(), L.group_size).matrix_transpose()
-            : aux_apply(activations[k], pre, 0);
-    if (!outs.empty()) {
-        outs[k + 1] = out;
-    }
-    return out;
+    return priv_of_columns(Tensor::concat({x.c, r.c}, 0),
+                           Tensor::concat({Tensor::concat({x.G, zeros_G}, 1), r.G}, 0),
+                           Tensor::concat({Tensor::concat({x.GI, zeros_GI}, 1), r.GI}, 0), E, ids);
 }
 
 
@@ -799,104 +553,36 @@ void aux_check_approx_errors(const NeuralNetwork &self, const PolyZonotope &X) {
 } // namespace
 
 
-// The layers of order k ---------------------------------------------------------------------------
+// The rows ----------------------------------------------------------------------------------------
 
 std::pair<Tensor, Tensor> priv_bounds(const PrivRows &r) { return aux_bounds(r); }
 
-Tensor priv_apply(Activation activation, const Tensor &x, int axis) {
-    return aux_apply(activation, x, axis);
+// the columns of a polynomial zonotope and the rows of a set
+PrivColumns::PrivColumns(const PolyZonotope &X)
+    : c(X.center().expand_dims(-1)), G(X.generators().matrix_transpose()),
+      GI(X.independent_generators().matrix_transpose()) {}
+
+PolyZonotope priv_of_columns(const Tensor &c, const Tensor &G, const Tensor &GI, Exponents E,
+                             std::vector<int64_t> ids) {
+    return {c.squeeze(-1), G.matrix_transpose(), GI.matrix_transpose(), std::move(E),
+            std::move(ids)};
 }
 
-
-// The product of the halves -----------------------------------------------------------------------
-
-std::pair<Tensor, Tensor> priv_halves(const Tensor &x, int axis) {
-    // [a; b] along the axis
-    return aux_halves(x, axis);
-}
-
-Tensor priv_slope_times(Activation activation, const Tensor &m, const Tensor &x) {
-    // neuron by neuron: the slope times x
-    if (activation != Activation::product) {
-        return m.multiply(x);
-    }
-    // [m_a a + m_b b; 0]
-    const auto [ma, mb] = aux_halves(m, -1);
-    const auto [a, b] = aux_halves(x, -1);
-    const Tensor y = ma.multiply(a) + mb.multiply(b);
-    return Tensor::concat({y, y.zeros_like()}, -1);
-}
-
-Tensor priv_slope_times_t(Activation activation, const Tensor &m, const Tensor &g) {
-    // neuron by neuron: the slope times g
-    if (activation != Activation::product) {
-        return m.multiply(g);
-    }
-    // [m_a g_a; m_b g_a]: the second half's outputs are 0
-    const auto [ma, mb] = aux_halves(m, -1);
-    const Tensor ga = aux_halves(g, -1).first;
-    return Tensor::concat({ma.multiply(ga), mb.multiply(ga)}, -1);
-}
-
-Tensor priv_derivative(Activation activation, const Tensor &x) {
-    // f'(x) neuron by neuron; a product's two partial derivatives
-    switch (activation) {
-    case Activation::identity:
-        return x.ones_like();
-    case Activation::relu:
-        return x.greater(x.zeros_like());
-    case Activation::sigmoid: {
-        const Tensor s = x.sigmoid();
-        return s.multiply(1.0 - s);
-    }
-    case Activation::tanh:
-        return 1.0 - x.tanh().square();
-    case Activation::square:
-        return x + x;
-    case Activation::sign:
-    case Activation::floor:
-        return x.zeros_like();
-    // 3 x^2 and -1 / x^2
-    case Activation::cube:
-        return x.square() * 3.0;
-    case Activation::inverse:
-        return x.ones_like().divide(x).square().negative();
-    case Activation::sin:
-        return x.cos();
-    case Activation::cos:
-        return x.sin().negative();
-    case Activation::exp:
-        return x.exp();
-    case Activation::reciprocal: {
-        // -1 / x^2 above 1, else 0
-        const Tensor y = x.ones_like().divide(x.maximum(1.0));
-        return Tensor::where(x.greater(x.ones_like()), y.square().negative(), x.zeros_like());
-    }
-    // sigmoid, 1 / (2 sqrt x), -1 / (2 x^(3/2))
-    case Activation::softplus:
-        return x.sigmoid();
-    case Activation::root:
-        return x.ones_like().divide(x.sqrt()) * 0.5;
-    case Activation::inv_sqrt_root:
-        return x.ones_like().divide(x.square().multiply(x).sqrt()).negative() * 0.5;
-    case Activation::group_sort:
-        CORA_FAIL(Error::not_supported, "group_sort permutes the neurons of its group; "
-                                        "only backprop at points takes it");
-    case Activation::product: {
-        // d(a b) / da = b, d(a b) / db = a
-        const auto [a, b] = aux_halves(x, -1);
-        return Tensor::concat({b, a}, -1);
-    }
-    }
-    CORA_FAIL(Error::wrong_value, "an unknown activation");
+PrivRows priv_rows(const Tensor &c, const Tensor &G, const Tensor &GI, const Exponents &E) {
+    PrivRows r;
+    r.c = c;
+    r.G = G;
+    r.GI = GI;
+    r.even = priv_even_mask(c, E);
+    return r;
 }
 
 PrivLine priv_product_line(const Tensor &c, const Tensor &G, const Tensor &dr) {
-    const auto [ca, cb] = aux_halves(c, -1);
-    const auto [Ga, Gb] = aux_halves(G, -1);
+    const auto [ca, cb] = priv_halves(c, -1);
+    const auto [Ga, Gb] = priv_halves(G, -1);
     Tensor ra, rb;
     if (dr.defined()) {
-        std::tie(ra, rb) = aux_halves(dr, -1);
+        std::tie(ra, rb) = priv_halves(dr, -1);
     }
     // the L1 radii of the rests x = G_a beta and y = G_b beta (the interval center's own factors)
     const auto plus = [&](const Tensor &t, const Tensor &r) { return r.defined() ? t + r : t; };
@@ -1011,12 +697,6 @@ PrivLine priv_sign_line(const Tensor &l, const Tensor &u) {
     return {l.zeros_like(), (lo + hi) * 0.5, (hi - lo) * 0.5};
 }
 
-PrivLine priv_floor_line(const Tensor &l, const Tensor &u) {
-    // slope 0 between floor(l) and floor(u) (exact: integers and their halves)
-    const Tensor lo = l.floor(), hi = u.floor();
-    return {l.zeros_like(), (lo + hi) * 0.5, (hi - lo) * 0.5};
-}
-
 PrivLine priv_square_line(const Tensor &l, const Tensor &u) {
     // x^2 - (l + u) x is (l - x)(u - x) - l u: -l u at the ends, -m^2 at the middle m
     const Tensor slope = l + u, m = slope * 0.5, lu = l.multiply(u), m2 = m.square();
@@ -1044,47 +724,6 @@ PrivLine priv_cube_line(const Tensor &l, const Tensor &u) {
 }
 
 
-// The lines of sin and cos -----------------------------------------------------------------------
-
-std::pair<Tensor, Tensor> priv_trig_box(const Tensor &l, const Tensor &u, bool cosine) {
-    priv_check_finite(l, u);
-
-    const double eps = machine_eps(l.dtype()), two_pi = 2.0 * std::numbers::pi;
-    const auto f = [&](const Tensor &x) { return cosine ? x.cos() : x.sin(); };
-    // the larger and smaller end, widened by 16 ulps of 1
-    const Tensor fl = f(l), fu = f(u), w = l.ones_like() * (16.0 * eps);
-    Tensor lo = fl.minimum(fu) - w, hi = fl.maximum(fu) + w;
-    // an extremum a + 2 pi k in [l, u] iff ceil((l - a) / 2 pi) <= floor((u - a) / 2 pi), widened
-    const auto inside = [&](double a) {
-        const Tensor tl = (l - a) * (1.0 / two_pi), tu = (u - a) * (1.0 / two_pi);
-        const Tensor sl = tl - (tl.abs() + 1.0) * (16.0 * eps),
-                     su = tu + (tu.abs() + 1.0) * (16.0 * eps);
-        return sl.ceil().less_equal(su.floor());
-    };
-    const double top = cosine ? 0.0 : std::numbers::pi / 2;
-    hi = Tensor::where(inside(top), hi.ones_like(), hi.minimum(1.0));
-    lo = Tensor::where(inside(top + std::numbers::pi), lo.full_like(lo.shape(), -1.0),
-                       lo.maximum(-1.0));
-    return {lo, hi};
-}
-
-PrivLine priv_trig_line(const Tensor &l, const Tensor &u, bool cosine) {
-    const double eps = machine_eps(l.dtype());
-    // slope 0 over the range's interval
-    const auto [lo, hi] = priv_trig_box(l, u, cosine);
-    const Tensor offset0 = (lo + hi) * 0.5, radius0 = (hi - lo) * 0.5 + (hi.abs() + lo.abs()) * eps;
-    // the tangent at the middle c: |f(x) - f(c) - f'(c)(x - c)| <= (x - c)^2 / 2 (|f''| <= 1)
-    const Tensor c = l * 0.5 + u * 0.5;
-    const Tensor d = (u - c).maximum(c - l) * (1.0 + 4.0 * eps);
-    const Tensor m = cosine ? c.sin().negative() : c.cos();
-    const Tensor fc = cosine ? c.cos() : c.sin();
-    const Tensor big = l.ones_like() + m.abs().multiply(l.abs().maximum(u.abs())) + d;
-    const Tensor radius_t = d.square() * 0.5 + big * (16.0 * eps);
-    const Tensor use = radius_t.less(radius0);
-    return {Tensor::where(use, m, m.zeros_like()), Tensor::where(use, fc - m.multiply(c), offset0),
-            Tensor::where(use, radius_t, radius0)};
-}
-
 Tensor priv_even_mask(const Tensor &like, const Exponents &E) {
     std::vector<double> even;
     for (const std::vector<int> &column : E) {
@@ -1107,24 +746,8 @@ Tensor NeuralNetwork::evaluate(const Tensor &x) const {
         aux_check_inputs(*this, x);
     }
 
-    // 1. the outputs of a graph's layers (outs[j + 1] is layer j's, outs[0] the input)
-    std::vector<Tensor> outs;
-    // 2. a chain keeps only the last
-    if (!is_chain()) {
-        outs.resize(pairs_.layers.size() + 1);
-    }
-    // 3. the points as columns
-    Tensor h = x.matrix_transpose();
-    // 4. the input of the graph
-    if (!outs.empty()) {
-        outs[0] = h;
-    }
-    // 5. the layers in turn: the map, then the activation
-    for (std::size_t k = 0; k < pairs_.layers.size(); ++k) {
-        h = aux_layer_forward(pairs_.layers, pairs_.activations, k, h, outs);
-    }
-    // 6. the outputs as rows
-    return h.matrix_transpose();
+    // 1. the points through the layers, in plain floating point
+    return priv_evaluate_points(pairs_.layers, pairs_.activations, is_chain(), x);
 }
 
 
@@ -1142,7 +765,7 @@ Zonotope NeuralNetwork::evaluate(const Zonotope &X, const NnOptions &options) co
     // 2. the layers on the set; a zero generator stays for an exact neuron
     const Rows r = aux_layers(
         pairs_.layers, pairs_.activations,
-        aux_rows(X.center().expand_dims(-1), none, X.generators().matrix_transpose(), {}), true,
+        priv_rows(X.center().expand_dims(-1), none, X.generators().matrix_transpose(), {}), true,
         true, options);
     // 3. the output set
     return Zonotope(r.c.squeeze(-1), r.GI.matrix_transpose());

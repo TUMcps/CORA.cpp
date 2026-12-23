@@ -17,11 +17,12 @@
 //           rows - after the activation
 //           errors - the radius of each neuron's error
 //
-// See also: evaluate.cpp, priv_poly_power.h, priv_activation_poly.h
+// See also: evaluate.cpp, priv_evaluate_points.cpp, priv_evaluate_factors.cpp, priv_poly_power.h,
+//           priv_activation_poly.h
 
-// Authors:       Claude Sonnet 5.5
+// Authors:       Claude Sonnet 5.5, Claude Sonnet 5.6
 // Written:       13-November-2026
-// Last update:   23-November-2026
+// Last update:   23-December-2026
 // Reviewed:      ---
 
 // CORA authors: Tobias Ladner, Lukas Koller
@@ -75,6 +76,45 @@ struct PrivRows {
 
 /// The bounds of every row, summed as CORALean's PolyZonotope.interval.
 std::pair<Tensor, Tensor> priv_bounds(const PrivRows &r);
+
+/// The columns of a polynomial zonotope, which the layers map row by row (one row per neuron):
+/// the center (n, 1), the generators (n, h) and (n, q).
+struct PrivColumns {
+    explicit PrivColumns(const sets::PolyZonotope &X);
+    Tensor c, G, GI;
+};
+
+/// The polynomial zonotope of the columns c (n, 1), G (n, h) and GI (n, q).
+sets::PolyZonotope priv_of_columns(const Tensor &c, const Tensor &G, const Tensor &GI,
+                                   sets::Exponents E, std::vector<int64_t> ids);
+
+/// The rows of a column set with the dependent generators G (exponents E) and the independent GI.
+PrivRows priv_rows(const Tensor &c, const Tensor &G, const Tensor &GI, const sets::Exponents &E);
+
+
+// The layers that add or track factors ------------------------------------------------------------
+
+/// Appends the error generators D (one column each) as new dependent factors.
+void priv_new_factors(PrivRows &r, const Tensor &D);
+
+/// Adds count factors with identifiers beyond all of ids, each with its column of the exponents E.
+void priv_append_factors(sets::Exponents &E, std::vector<int64_t> &ids, int64_t count);
+
+/// The rows of a polynomial zonotope that track their exponents and factors, for the layers of
+/// order k.
+PrivRows priv_tracked_rows(const sets::PolyZonotope &X);
+
+/// The set with its independent generators made dependent, each with a factor of its own.
+sets::PolyZonotope priv_restructured(const sets::PolyZonotope &X);
+
+/// The set of the pairs: the input rows of X beside the tracked output rows r, which depend on the
+/// same factors.
+sets::PolyZonotope priv_joint(const sets::PolyZonotope &X, const PrivRows &r);
+
+/// The outputs of the layers at the points x (N, in), one per row, in plain floating point.
+Tensor priv_evaluate_points(const std::vector<Layer> &layers,
+                            const std::vector<Activation> &activations, bool chain,
+                            const Tensor &x);
 
 /// The values of the activation at the points, the neurons along axis (a product pairs neuron i
 /// with neuron i + n / 2 of that axis).
