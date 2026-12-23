@@ -64,7 +64,7 @@ bool aux_is_line(const std::string &kind) {
 // The depths of the line of `kind` (nnLayer.relaxation's k and p, unused at nearest).
 void aux_depths(const std::string &kind, std::vector<Operand> &args) {
     if (kind == "exp" || kind == "softplus" || kind == "invSqrt" || kind == "sin" ||
-        kind == "cos") {
+        kind == "cos" || kind == "sigmoid" || kind == "tanh") {
         args.push_back({"k", int64_t(30)});
     }
     if (aux_is_line(kind)) {
@@ -178,6 +178,16 @@ Json aux_graph_layer(const NnGraphLayer &layer, std::string &dtype) {
         j.set("p", int64_t(60));
     }
     return j;
+}
+
+// The layers of a graph network on the wire.
+Wire aux_graph(const std::vector<NnGraphLayer> &layers) {
+    std::string dtype;
+    Json list = Json::array();
+    for (const NnGraphLayer &layer : layers) {
+        list.push(aux_graph_layer(layer, dtype));
+    }
+    return {list, dtype};
 }
 
 // The name of an activation on the wire of the forms and passes.
@@ -518,6 +528,36 @@ NnLine product_line(const cora::Tensor &c, const cora::Tensor &G, const cora::Te
     return {r.get<Tensor>("slope"), r.get<Tensor>("offset"), r.get<Tensor>("error")};
 }
 
+NnPlanes product_planes(const cora::Tensor &c, const cora::Tensor &G, const cora::Tensor &dr,
+                        const cora::Tensor &l, const cora::Tensor &u, const cora::Tensor &mix,
+                        const cora::Tensor &side, bool up) {
+    // the zonotope and the root's steps as product_line
+    std::vector<Operand> args{
+        {"Z", Zonotope(c, G)}, {"p", int64_t(60)},     {"l", Tensor(l)}, {"u", Tensor(u)},
+        {"mix", Tensor(mix)},  {"side", Tensor(side)}, {"up", up}};
+    if (dr.defined()) {
+        args.push_back({"dr", Tensor(dr)});
+    }
+    const Reply r = ask("nnLayer.productPlanes", args);
+    return {r.get<Tensor>("slopeA"), r.get<Tensor>("slopeB"), r.get<Tensor>("offset")};
+}
+
+NnSoftmaxLine softmax_upper_line(const cora::Tensor &W, const cora::Tensor &b,
+                                 const cora::Tensor &l, const cora::Tensor &u,
+                                 const cora::Tensor &ld, const cora::Tensor &ud) {
+    // the depths of exp and log are unused at nearest
+    const Reply r = ask("nnLayer.softmaxUpperLine", {{"W", Tensor(W)},
+                                                     {"b", Tensor(b)},
+                                                     {"l", Tensor(l)},
+                                                     {"u", Tensor(u)},
+                                                     {"ld", Tensor(ld)},
+                                                     {"ud", Tensor(ud)},
+                                                     {"k", int64_t(30)},
+                                                     {"p", int64_t(60)}});
+    return {r.get<std::vector<bool>>("exists"), r.get<Tensor>("offset"), r.get<Tensor>("scale"),
+            r.get<Tensor>("e")};
+}
+
 std::pair<Tensor, Tensor> softmax_sum_bounds(const cora::Tensor &W, const cora::Tensor &b,
                                              const cora::Tensor &l, const cora::Tensor &u) {
     const Reply r = ask("nnLayer.softmaxSumBounds", {{"W", Tensor(W)},
@@ -677,13 +717,22 @@ std::vector<Taylm> nn_evaluate_taylm(const std::vector<NnLayer> &layers,
 
 // the graph network on the zonotope, the last output with its error interval
 Zonotope evaluate_graph(const std::vector<NnGraphLayer> &layers, const Zonotope &Z) {
-    std::string dtype;
-    Json list = Json::array();
-    for (const NnGraphLayer &layer : layers) {
-        list.push(aux_graph_layer(layer, dtype));
-    }
-    return ask("neuralNetwork.evaluateGraph", {{"layers", Wire(list, dtype)}, {"Z", Z}})
+    return ask("neuralNetwork.evaluateGraph", {{"layers", aux_graph(layers)}, {"Z", Z}})
         .get<Zonotope>("Z");
+}
+
+// the box checked by one zonotope of its moved inputs
+bool root_check(const std::vector<NnGraphLayer> &layers, const cora::Tensor &lo,
+                const cora::Tensor &hi, const cora::Tensor &A, const cora::Tensor &b, int64_t K,
+                double margin) {
+    return ask("neuralNetwork.rootCheck", {{"layers", aux_graph(layers)},
+                                           {"lo", Tensor(lo)},
+                                           {"hi", Tensor(hi)},
+                                           {"A", Tensor(A)},
+                                           {"b", Tensor(b)},
+                                           {"K", K},
+                                           {"verified_margin", margin}})
+        .get<bool>("verified");
 }
 
 

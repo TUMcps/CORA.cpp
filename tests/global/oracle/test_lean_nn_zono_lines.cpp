@@ -1,9 +1,10 @@
 // test_lean_nn_zono_lines - the lines that priv_other_line picks against CORALean
 //
 // Bit for bit on lean against nnLayer.relaxation, by the name of the activation and with both
-// methods: sign, the square, exp, 1 / max(x, 1), x^3, 1 / x, sin and cos over intervals (narrow
-// ones and intervals of many periods), and the monotone lines of softplus, root and inv_sqrt_root
-// on intervals of every scale. Another backend compares the values at the interval's ends.
+// methods: sign, floor, the square, exp, 1 / max(x, 1), x^3, 1 / x, sin and cos over intervals
+// (narrow ones and intervals of many periods), the sigmoid's and tanh's line of "bounds" (points,
+// a few ulps, far tails too), and the monotone lines of softplus, root and inv_sqrt_root on
+// intervals of every scale. Another backend compares the values at the interval's ends.
 
 // Authors:       Claude Opus 5.5, Claude Opus 5.6
 // Written:       23-December-2026
@@ -13,6 +14,8 @@
 // CORA.cpp only: tests the choice of verify's lines (CORA has no zonotope line of these)
 // CORA.cpp: coracpp/neuralNetwork/zono_lines
 // ORACLE: coracpp/neuralNetwork/zono_lines
+// ORACLE: coracpp/neuralNetwork/floor_line
+// ORACLE: coracpp/neuralNetwork/zono_bounds_line
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
@@ -70,6 +73,22 @@ std::pair<Tensor, Tensor> aux_exp_boxes(oracle::Random &rnd, int64_t n) {
     return {Tensor::from_data(l, {m, 1}), Tensor::from_data(u, {m, 1})};
 }
 
+/// Intervals for the sigmoid and tanh: widths from 1e-15 to 100 around centers up to 40, points,
+/// widths of 1 and 3 ulps, intervals that end at zero, far tails.
+std::pair<Tensor, Tensor> aux_smooth_boxes(oracle::Random &rnd, int64_t n) {
+    std::vector<double> l, u;
+    for (int64_t i = 0; i < n; ++i) {
+        const double a = rnd.uniform(-40.0, 40.0), w = std::pow(10.0, rnd.uniform(-15.0, 2.0));
+        l.push_back(a);
+        u.push_back(a + w);
+    }
+    const double next = std::nextafter(0.7, 1.0);
+    l.insert(l.end(), {0.7, 0.7, 0.7, -2.0, 0.0, -1e-20, -50.0, 30.0});
+    u.insert(u.end(), {0.7, next, next + 2.0 * (next - 0.7), 0.0, 3.0, 1e-20, -45.0, 50.0});
+    const auto m = int64_t(l.size());
+    return {Tensor::from_data(l, {m, 1}), Tensor::from_data(u, {m, 1})};
+}
+
 /// The line of the activation, picked by its name with both methods, against the oracle's kind.
 void aux_kind(const std::string &kind, Activation a, const Tensor &l, const Tensor &u,
               const std::string &slope = "") {
@@ -109,6 +128,17 @@ int main() {
             // exp without an overflow
             const auto [el, eu] = aux_exp_boxes(rnd, n);
             aux_kind("exp", Activation::exp, el, eu);
+        }
+        // the floor, and the sigmoid's and tanh's line of "bounds" on intervals of a few ulps too
+        for (const int64_t n : {1, 6, 40}) {
+            const auto [l, u] = lines::boxes(rnd, n);
+            aux_kind("floor", Activation::floor, l, u);
+            const auto [sl, su] = aux_smooth_boxes(rnd, n);
+            for (const auto &[kind, a] : std::vector<std::pair<std::string, Activation>>{
+                     {"sigmoid", Activation::sigmoid}, {"tanh", Activation::tanh}}) {
+                lines::check(kind + " with bounds", priv_other_line(a, sl, su, "bounds"),
+                             lean::relaxation(kind, sl, su, Tensor(), "bounds"), sl, su);
+            }
         }
         // the monotone lines: Singh's in both methods, on intervals of every scale
         for (const int64_t n : {1, 6, 60}) {

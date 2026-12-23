@@ -46,19 +46,16 @@ using test::oracle::Random;
 namespace {
 
 /// The steps of CORA.cpp and of the oracle from a random set, matrix and input solution.
-/// The curvature of the constant input is zero: the oracle's op is CORA's recurrence, which adds it
-/// unmapped in every step, where CORA.cpp maps it (test_linear_sys_reach_constant_input).
 void aux_agree(Random &rnd, int64_t n, int64_t m, bool with_input, int steps) {
     // 1. the inputs of both sides: a contraction-like e^{A dt}, a small F, the input solution
     const Tensor e_adt = rnd.matrix(n, n) * 0.25 + 0.75 * Tensor::eye(n);
     const Tensor lo = rnd.matrix(n, n).abs() * -0.01, hi = rnd.matrix(n, n).abs() * 0.01;
     const Interval F = Interval::matrix(lo, hi);
     const Zonotope X0 = rnd.zonotope(n, m);
-    const Zonotope none(Tensor::zeros({n}), Tensor::zeros({0, n}));
     std::optional<InputSolution> in;
     std::optional<lean::StepInput> lean_in;
     if (with_input) {
-        in = InputSolution{0.1 * rnd.zonotope(n, m), rnd.point(n) * 0.1, none};
+        in = InputSolution{0.1 * rnd.zonotope(n, m), rnd.point(n) * 0.1, 0.01 * rnd.zonotope(n, 2)};
         lean_in = lean::StepInput{in->PU, in->Pu, in->Cinput};
     }
     // 2. the steps of CORA.cpp and of the oracle

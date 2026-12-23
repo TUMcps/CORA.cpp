@@ -50,6 +50,7 @@
 #include <cmath>
 #include <cstddef>
 #include <cstdint>
+#include <functional>
 #include <limits>
 #include <optional>
 #include <string>
@@ -88,8 +89,8 @@ void aux_check_inputs(const LevelSet &self, const Interval &I) {
 // The ranges ------------------------------------------------------------------------------------
 
 /// The range of the tree over the box: unbounded where an operation is not certainly defined.
-Iv aux_certified_range(const DynExpr &tree, const std::vector<Iv> &box, const Interval &I) {
-    if (I.inf().requires_grad() || I.sup().requires_grad()) {
+Iv aux_certified_range(const DynExpr &tree, const std::vector<Iv> &box, bool differentiated) {
+    if (differentiated) {
         CORA_FAIL(Error::not_supported, "the certified range of a level set computes on host "
                                         "numbers and is not differentiable");
     }
@@ -113,11 +114,23 @@ Iv aux_other_range(const Expr &f, const Interval &I) {
     return {r.lo.item(), r.hi.item()};
 }
 
-/// The lower and upper bounds of the functions over the box I; the certified evaluation takes
-/// finite boxes.
-std::pair<std::vector<double>, std::vector<double>> aux_bounds(const std::vector<Expr> &eq,
-                                                               const Interval &I) {
-    const std::vector<double> lower = I.inf().data(), upper = I.sup().data();
+/// The tree of every function that has one, built once for all boxes.
+std::vector<std::optional<DynExpr>> aux_trees(const std::vector<Expr> &eq) {
+    std::vector<std::optional<DynExpr>> trees;
+    trees.reserve(eq.size());
+    for (const Expr &f : eq) {
+        trees.push_back(priv_dyn_expr(f));
+    }
+    return trees;
+}
+
+/// The lower and upper bounds of the functions over the box [lower, upper], appended to lo and hi;
+/// the certified evaluation takes finite boxes. `like` gives the box as an interval where a
+/// function has no tree.
+void aux_bounds(const std::vector<Expr> &eq, const std::vector<std::optional<DynExpr>> &trees,
+                const std::vector<double> &lower, const std::vector<double> &upper,
+                const std::function<Interval()> &like, bool differentiated, std::vector<double> &lo,
+                std::vector<double> &hi) {
     std::vector<Iv> box;
     box.reserve(lower.size());
     bool finite = true;
@@ -125,16 +138,12 @@ std::pair<std::vector<double>, std::vector<double>> aux_bounds(const std::vector
         box.push_back({lower[j], upper[j]});
         finite = finite && std::isfinite(lower[j]) && std::isfinite(upper[j]);
     }
-    std::vector<double> lo, hi;
-    lo.reserve(eq.size());
-    hi.reserve(eq.size());
-    for (const Expr &f : eq) {
-        const std::optional<DynExpr> tree = finite ? priv_dyn_expr(f) : std::nullopt;
-        const Iv r = tree ? aux_certified_range(*tree, box, I) : aux_other_range(f, I);
+    for (std::size_t i = 0; i < eq.size(); ++i) {
+        const Iv r = finite && trees[i] ? aux_certified_range(*trees[i], box, differentiated)
+                                        : aux_other_range(eq[i], like());
         lo.push_back(r.lo);
         hi.push_back(r.hi);
     }
-    return {std::move(lo), std::move(hi)};
 }
 
 } // namespace
@@ -164,14 +173,59 @@ Tensor LevelSet::fun_han(const Tensor &x) const {
 std::pair<std::vector<double>, std::vector<double>> priv_level_bounds(const std::vector<Expr> &eq,
                                                                       const Interval &I) {
     // 1. per function, on its tree where it has one and the box is finite
-    return aux_bounds(eq, I);
+    std::vector<double> lo, hi;
+    aux_bounds(
+        eq, aux_trees(eq), I.inf().data(), I.sup().data(), [&] { return I; },
+        I.inf().requires_grad() || I.sup().requires_grad(), lo, hi);
+    return {std::move(lo), std::move(hi)};
+}
+
+std::pair<std::vector<double>, std::vector<double>>
+priv_point_level_bounds(const std::vector<Expr> &eq, const Tensor &points, int64_t n) {
+    // 1. the points on the host
+    const std::vector<double> p = points.data();
+    const std::size_t dim = std::size_t(n), count = p.size() / dim, m = eq.size();
+    bool finite = true;
+    for (const double v : p) {
+        finite = finite && std::isfinite(v);
+    }
+    // 2. per function, all points at once on its tree, else one box per point
+    const std::vector<std::optional<DynExpr>> trees = aux_trees(eq);
+    std::vector<double> lo(count * m), hi(count * m);
+    for (std::size_t i = 0; i < m; ++i) {
+        std::vector<Iv> ranges;
+        if (finite && trees[i] && !points.requires_grad()) {
+            ranges = priv_dyn_point_ranges(*trees[i], p, dim);
+        }
+        for (std::size_t j = 0; j < count; ++j) {
+            Iv r;
+            if (ranges.empty()) {
+                const std::vector<double> x(p.begin() + std::ptrdiff_t(j * dim),
+                                            p.begin() + std::ptrdiff_t((j + 1) * dim));
+                const Tensor at = Tensor::like(points, x, {n});
+                std::vector<double> l, h;
+                aux_bounds(
+                    {eq[i]}, {trees[i]}, x, x, [&] { return Interval(at, at); },
+                    points.requires_grad(), l, h);
+                r = {l.front(), h.front()};
+            } else {
+                r = ranges[j];
+            }
+            lo[j * m + i] = r.lo;
+            hi[j * m + i] = r.hi;
+        }
+    }
+    // 3. none of them is NaN
+    priv_check_points(Tensor::like(points, lo, {int64_t(lo.size())}));
+    priv_check_points(Tensor::like(points, hi, {int64_t(hi.size())}));
+    return {std::move(lo), std::move(hi)};
 }
 
 
 std::pair<std::vector<double>, std::vector<double>>
 priv_finite_level_bounds(const std::vector<Expr> &eq, const Interval &I) {
     // 1. the bounds
-    auto [lo, hi] = aux_bounds(eq, I);
+    auto [lo, hi] = priv_level_bounds(eq, I);
     // 2. none of them is NaN
     priv_check_points(Tensor::like(I.inf(), lo, {int64_t(lo.size())}));
     priv_check_points(Tensor::like(I.inf(), hi, {int64_t(hi.size())}));

@@ -98,6 +98,11 @@ Iv priv_dyn_range(const DynExpr &e, const std::vector<Iv> &box, DynRanges &range
 /// Whether every operation of the tree is certified defined on the box.
 bool priv_dyn_regular(const DynExpr &e, const std::vector<Iv> &box, DynRanges &ranges);
 
+/// The range of the tree at every point of `points` (count * n entries), as the box with equal
+/// ends; unbounded where an operation is not certainly defined. One pass over the nodes per point.
+std::vector<Iv> priv_dyn_point_ranges(const DynExpr &e, const std::vector<double> &points,
+                                      std::size_t n);
+
 } // namespace cora::tensor
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

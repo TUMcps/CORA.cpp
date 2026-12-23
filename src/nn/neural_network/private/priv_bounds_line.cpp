@@ -1,8 +1,10 @@
-// priv_bounds_line - the line of the sigmoid and tanh by the extreme points
+// priv_bounds_line - the line of the sigmoid and tanh by the secant and the extremum
 //
-// The poly_method "bounds": the slope is the secant's on [l, u] (the derivative on a point), and
-// f(x) - m x is extreme at the ends or where f'(x) = m; offset and radius are the middle and half
-// of its range over those points. With the derivatives of the line in l and u for the reverse pass.
+// The poly_method "bounds" of the sigmoid s: the slope m is the secant's on [l, u], clamped into
+// s(l) s(-u) <= s'(x) <= s(u) s(-l) (on a point the lower end); s(x) - m x is extreme at the ends
+// or where s'(x) = m, offset and radius are the middle and half of its range, and the radius grows
+// by (1 + |m| max(|l|, |u|)) 16 eps for the rounding. tanh x = 2 s(2 x) - 1 takes the sigmoid's
+// line on [2 l, 2 u]. With the derivatives of the line in l and u for the reverse pass.
 //
 // Syntax:
 //           PrivLine line = priv_bounds_line(activation, l, u);
@@ -35,7 +37,6 @@
 #include "nn/neural_network/private/priv_layers.h"
 #include "nn/neural_network/private/priv_zono_batch.h"
 
-#include <limits>
 #include <utility>
 
 namespace cora::nn {
@@ -45,99 +46,128 @@ namespace cora::nn {
 
 namespace {
 
-constexpr double kInf = std::numeric_limits<double>::infinity();
+/// What the radius grows by, relative to the line's terms: 16 eps (2^-48 in float64).
+double aux_rounding(const Tensor &x) { return 16.0 * machine_eps(x.dtype()); }
 
-/// The activation at the points (evaluate.cpp's).
-Tensor aux_apply(Activation activation, const Tensor &x) { return priv_apply(activation, x); }
 
-/// The derivative of the activation at the points as a slope (priv_derivative).
-Tensor aux_derivative(Activation activation, const Tensor &x) {
-    return priv_derivative(activation, x);
-}
+// The slope ---------------------------------------------------------------------------------------
 
-/// The points where f'(x) = m: +-2 atanh sqrt(1 - 4 m) for the
-/// sigmoid, +-atanh sqrt(1 - m) for tanh, the slope clamped into the range of f'.
-Tensor aux_extreme_point(Activation activation, const Tensor &m) {
-    const double eps = machine_eps(m.dtype());
-    if (activation == Activation::sigmoid) {
-        return (1.0 - m.minimum(0.25) * 4.0).maximum(0.0).sqrt().atanh() * 2.0;
-    }
-    return (1.0 - m.maximum(eps).minimum(1.0)).maximum(0.0).sqrt().atanh();
+/// The slope of the sigmoid's line, where it is the secant's or an end of the bracket, and the
+/// sigmoid at the ends.
+struct Slope {
+    Tensor m;
+    Tensor secant, upper;                  ///< masks: the secant's, the bracket's upper end
+    Tensor width;                          ///< u - l, 1 on a point
+    Tensor at_l, at_u, mirror_l, mirror_u; ///< s(l), s(u), s(-l), s(-u)
+};
+
+/// The secant of the sigmoid on [l, u] clamped into [s(l) s(-u), s(u) s(-l)], which holds the
+/// derivative there; on a point the lower end.
+Slope aux_slope(const Tensor &l, const Tensor &u) {
+    // s(-x) from above is 1 / (1 + exp x), and s(x) from below 1 less that: two exps in all
+    const Tensor mirror_l = priv_sigmoid_upper(l.negative()), at_u = priv_sigmoid_upper(u);
+    const Tensor at_l = 1.0 - mirror_l, mirror_u = 1.0 - at_u;
+    const Tensor low = at_l.maximum(0.0).multiply(mirror_u.maximum(0.0));
+    const Tensor high = at_u.multiply(mirror_l);
+    // max(low, min(high, secant)) where l < u
+    const Tensor open = l.less(u), width = Tensor::where(open, u - l, l.ones_like());
+    const Tensor secant = (at_u - at_l).divide(width);
+    const Tensor above = open.multiply(secant.greater(high)).multiply(low.less(high));
+    const Tensor inside = open.multiply(secant.greater_equal(low)).multiply(1.0 - above);
+    const Tensor m = Tensor::where(open, low.maximum(high.minimum(secant)), low);
+    return {m, inside, above, width, at_l, at_u, mirror_l, mirror_u};
 }
 
 
 // The line ----------------------------------------------------------------------------------------
 
-/// The poly_method "bounds": the secant slope and the least and largest
-/// f(x) - m x over the extreme points inside [l, u] and the ends; that range's middle and radius.
-PrivLine aux_bounds_line(Activation activation, const Tensor &l, const Tensor &u) {
-    const auto f = [&](const Tensor &x) { return aux_apply(activation, x); };
-    const Tensor width = u - l, center = (u + l) * 0.5;
-    const double eps = machine_eps(l.dtype());
-    const Tensor equal = width.less_equal(center.abs().maximum(1.0) * eps);
-    const Tensor one = l.ones_like();
-    const Tensor m = Tensor::where(equal, aux_derivative(activation, center),
-                                   (f(u) - f(l)).divide(Tensor::where(equal, one, width)));
-    // f(x) - m x is stationary in xu: its root stays out of autograd
-    const Tensor xu = aux_extreme_point(activation, m).detach();
-    // the least and the largest f(x) - m x over the candidates inside [l, u], the four at once
-    const Tensor X = Tensor::stack({xu.negative(), xu, l, u}, 0);
-    const Tensor D = f(X) - m.multiply(X);
-    const Tensor inside = X.greater_equal(l).multiply(X.less_equal(u));
-    const Tensor lo = Tensor::where(inside, D, D.full_like(D.shape(), kInf)).min(0);
-    const Tensor hi = Tensor::where(inside, D, D.full_like(D.shape(), -kInf)).max(0);
-    return {m, (hi + lo) * 0.5, (hi - lo) * 0.5};
+/// The sigmoid's line at the slope: the extremum's offset and radius, the rounding's share.
+PrivLine aux_sigmoid_line(const Slope &s, const Tensor &l, const Tensor &u) {
+    const PrivLine line = priv_sigmoid_line(s.m, l, u);
+    const Tensor share = (1.0 + s.m.abs().multiply(l.abs().maximum(u.abs()))) * aux_rounding(l);
+    return {s.m, line.offset, line.radius + share};
+}
+
+/// tanh's line of the sigmoid's at the doubled range: the slope times 4, offset and radius times 2.
+PrivLine aux_tanh_line(const PrivLine &s) {
+    const Tensor two = s.slope + s.slope;
+    return {two + two, (s.offset + s.offset) + (-1.0), s.radius + s.radius};
 }
 
 
 // Its derivatives ---------------------------------------------------------------------------------
 
-/// The "bounds" line: m the secant (f'(c) on a point), lo and hi the least and largest f(x) - m
-/// x over the candidates; at an extreme point d/dm = -x (f'(x) = m), at an end also f'(x) - m.
-LineJacobian aux_bounds_jacobian(Activation activation, const Tensor &l, const Tensor &u) {
-    const auto f = [&](const Tensor &x) { return aux_apply(activation, x); };
-    const Tensor width = u - l, center = (u + l) * 0.5, zero = l.zeros_like(), one = l.ones_like();
-    const double eps = machine_eps(l.dtype());
-    const Tensor equal = width.less_equal(center.abs().maximum(1.0) * eps);
-    const Tensor w = Tensor::where(equal, one, width);
-    // the slope and its derivatives in l and u
-    const Tensor dl = priv_derivatives(activation, l).first;
-    const Tensor du = priv_derivatives(activation, u).first;
-    const Tensor half_dd = priv_derivatives(activation, center).second * 0.5;
-    const Tensor m =
-        Tensor::where(equal, priv_derivatives(activation, center).first, (f(u) - f(l)).divide(w));
-    const Tensor m_l = Tensor::where(equal, half_dd, (m - dl).divide(w));
-    const Tensor m_u = Tensor::where(equal, half_dd, (du - m).divide(w));
-    const Tensor xu = aux_extreme_point(activation, m);
-    // the least and the largest candidate, with its x and its direct derivatives
-    Tensor lo = l.full_like(l.shape(), kInf), hi = l.full_like(l.shape(), -kInf);
-    Tensor lo_x = zero, hi_x = zero, lo_dl = zero, lo_du = zero, hi_dl = zero, hi_du = zero;
-    const Tensor cands[] = {xu.negative(), xu, l, u};
-    for (int i = 0; i < 4; ++i) {
-        // f(x) - m x at the candidate, kept where it is inside [l, u] and the least or largest
-        const Tensor &x = cands[i];
-        const Tensor d = f(x) - m.multiply(x);
-        const Tensor inside = x.greater_equal(l).multiply(x.less_equal(u));
-        const Tensor dir_l = i == 2 ? dl - m : zero, dir_u = i == 3 ? du - m : zero;
-        const Tensor below = inside.multiply(d.less(lo)), above = inside.multiply(d.greater(hi));
-        lo = Tensor::where(below, d, lo);
-        lo_x = Tensor::where(below, x, lo_x);
-        lo_dl = Tensor::where(below, dir_l, lo_dl);
-        lo_du = Tensor::where(below, dir_u, lo_du);
-        hi = Tensor::where(above, d, hi);
-        hi_x = Tensor::where(above, x, hi_x);
-        hi_dl = Tensor::where(above, dir_l, hi_dl);
-        hi_du = Tensor::where(above, dir_u, hi_du);
-    }
-    // the chain through m, then the offset and radius are the middle and half of [lo, hi]
-    const Tensor lo_l = lo_dl - lo_x.multiply(m_l), lo_u = lo_du - lo_x.multiply(m_u);
-    const Tensor hi_l = hi_dl - hi_x.multiply(m_l), hi_u = hi_du - hi_x.multiply(m_u);
+/// The derivatives of the slope in l and u: the secant's, or those of the bracket's end; dl and du
+/// the sigmoid's at the ends.
+std::pair<Tensor, Tensor> aux_slope_jacobian(const Slope &s, const Tensor &dl, const Tensor &du) {
+    const auto pick = [&](const Tensor &secant, const Tensor &high, const Tensor &low) {
+        return Tensor::where(s.secant, secant, Tensor::where(s.upper, high, low));
+    };
+    return {
+        pick((s.m - dl).divide(s.width), s.at_u.multiply(dl).negative(), s.mirror_u.multiply(dl)),
+        pick((du - s.m).divide(s.width), s.mirror_l.multiply(du), s.at_l.multiply(du).negative())};
+}
+
+/// The derivatives of the sigmoid's line. s(x) - m x grows on [-xu, xu] and falls outside: largest
+/// at l or at xu clipped to [l, u], least at u or at the clipped -xu. In m its derivative is -x at
+/// such a point x, and where x is an end, s'(x) - m in that end.
+LineJacobian aux_sigmoid_jacobian(const Slope &s, const Tensor &l, const Tensor &u) {
+    const Tensor &m = s.m, zero = l.zeros_like();
+    const Tensor dl = s.at_l.multiply(1.0 - s.at_l), du = s.at_u.multiply(s.mirror_u);
+    const auto [m_l, m_u] = aux_slope_jacobian(s, dl, du);
+    // the stationary points +-2 atanh sqrt(1 - 4 m), clipped, and the values there and at the ends
+    const Tensor xu = (1.0 - m.minimum(0.25) * 4.0).maximum(0.0).sqrt().atanh() * 2.0;
+    const Tensor xt = xu.maximum(l).minimum(u), xb = xu.negative().maximum(l).minimum(u);
+    const Tensor vt = xt.sigmoid() - m.multiply(xt), vb = xb.sigmoid() - m.multiply(xb);
+    const Tensor vl = s.at_l - m.multiply(l), vu = s.at_u - m.multiply(u);
+    const Tensor top = Tensor::where(vt.greater(vl), xt, l);
+    const Tensor low = Tensor::where(vb.less(vu), xb, u);
+    // the largest and the least value in l and u: the chain through m, and through x at an end
+    const Tensor slope_l = dl - m, slope_u = du - m;
+    const auto chain = [&](const Tensor &x) {
+        const Tensor at_l = x.equal(l), at_u = (1.0 - at_l).multiply(x.equal(u));
+        return std::pair{Tensor::where(at_l, slope_l, zero) - x.multiply(m_l),
+                         Tensor::where(at_u, slope_u, zero) - x.multiply(m_u)};
+    };
+    const auto [hi_l, hi_u] = chain(top);
+    const auto [lo_l, lo_u] = chain(low);
+    // the rounding's share (1 + m max(|l|, |u|)) 16 eps, m >= 0
+    const Tensor size_l = l.abs(), size_u = u.abs(), reach = size_l.maximum(size_u);
+    const Tensor l_larger = size_l.greater_equal(size_u);
+    const Tensor share_l =
+        m_l.multiply(reach) + Tensor::where(l_larger, m.multiply(l.sign()), zero);
+    const Tensor share_u =
+        m_u.multiply(reach) + Tensor::where(l_larger, zero, m.multiply(u.sign()));
     return {m_l,
             m_u,
             (hi_l + lo_l) * 0.5,
             (hi_u + lo_u) * 0.5,
-            (hi_l - lo_l) * 0.5,
-            (hi_u - lo_u) * 0.5};
+            (hi_l - lo_l) * 0.5 + share_l * aux_rounding(l),
+            (hi_u - lo_u) * 0.5 + share_u * aux_rounding(l)};
+}
+
+/// tanh's derivatives by the chain through the doubled range.
+LineJacobian aux_tanh_jacobian(const LineJacobian &s) {
+    return {s.m_l * 8.0, s.m_u * 8.0, s.o_l * 4.0, s.o_u * 4.0, s.r_l * 4.0, s.r_u * 4.0};
+}
+
+/// The derivatives of the line at the slope of [l, u] (tanh: of the doubled range).
+LineJacobian aux_jacobian(bool tanh, const Slope &s, const Tensor &l, const Tensor &u) {
+    const LineJacobian J = aux_sigmoid_jacobian(s, l, u);
+    return tanh ? aux_tanh_jacobian(J) : J;
+}
+
+/// The line with its derivatives in l and u for autograd; a second derivative is refused
+/// (Error::not_supported), as the derivatives by hand carry no graph.
+PrivLine aux_attach(const PrivLine &line, const LineJacobian &J, const Tensor &l, const Tensor &u) {
+    // zeros that carry the derivative in l and u
+    const Tensor zl = l.once_differentiable() - l.detach();
+    const Tensor zu = u.once_differentiable() - u.detach();
+    const auto at = [&](const Tensor &value, const Tensor &in_l, const Tensor &in_u) {
+        return value + (in_l.multiply(zl) + in_u.multiply(zu));
+    };
+    return {at(line.slope, J.m_l, J.m_u), at(line.offset, J.o_l, J.o_u),
+            at(line.radius, J.r_l, J.r_u)};
 }
 
 } // namespace
@@ -158,13 +188,31 @@ std::pair<Tensor, Tensor> priv_derivatives(Activation activation, const Tensor &
 }
 
 PrivLine priv_bounds_line(Activation activation, const Tensor &l, const Tensor &u) {
-    // 1. the secant's line, by the extreme points
-    return aux_bounds_line(activation, l, u);
+    // 1. the range of the sigmoid: doubled for tanh; outside autograd's graph
+    const bool tanh = activation == Activation::tanh;
+    const Tensor l0 = l.detach(), u0 = u.detach();
+    const Tensor a = tanh ? l0 + l0 : l0, b = tanh ? u0 + u0 : u0;
+
+    // 2. the sigmoid's line at the clamped secant
+    const Slope s = aux_slope(a, b);
+    const PrivLine sigmoid = aux_sigmoid_line(s, a, b);
+
+    // 3. tanh's from it
+    const PrivLine line = tanh ? aux_tanh_line(sigmoid) : sigmoid;
+
+    // 4. for autograd the derivatives by hand: finite, and a graph of few nodes
+    return l.requires_grad() || u.requires_grad()
+               ? aux_attach(line, aux_jacobian(tanh, s, a, b), l, u)
+               : line;
 }
 
 LineJacobian priv_bounds_jacobian(Activation activation, const Tensor &l, const Tensor &u) {
-    // 1. its derivatives in l and u
-    return aux_bounds_jacobian(activation, l, u);
+    // 1. the range of the sigmoid: doubled for tanh
+    const bool tanh = activation == Activation::tanh;
+    const Tensor a = tanh ? l + l : l, b = tanh ? u + u : u;
+
+    // 2. the derivatives at its slope
+    return aux_jacobian(tanh, aux_slope(a, b), a, b);
 }
 
 } // namespace cora::nn

@@ -33,6 +33,7 @@
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/global/expr.h"
+#include "cora/global/tensor/tensor.h"
 #include "cora/sets/interval/interval.h"
 
 #include <utility>
@@ -47,6 +48,11 @@ priv_level_bounds(const std::vector<tensor::Expr> &eq, const Interval &I);
 /// priv_level_bounds, a NaN bound refused (Error::reach_set_explosion).
 std::pair<std::vector<double>, std::vector<double>>
 priv_finite_level_bounds(const std::vector<tensor::Expr> &eq, const Interval &I);
+
+/// priv_finite_level_bounds of every point (..., n) as the box with equal ends: count * eq.size()
+/// values each, the functions of a point together.
+std::pair<std::vector<double>, std::vector<double>>
+priv_point_level_bounds(const std::vector<tensor::Expr> &eq, const Tensor &points, int64_t n);
 
 } // namespace cora::sets
 

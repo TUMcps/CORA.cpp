@@ -75,9 +75,9 @@ detached), as CORA's `validateRLoptions` does; the values are the same.
 diameter, `log(2 r)` (Wendl et al.), unbounded below. The exact gradient through the enclosure (the default, on)
 shrinks it by saturating tanh, and training collapses (the analysis below); with the lines held it trains. The
 default stays exact because it is the best gradient for supervised set-based training with the bounded F-radius
-size (docs/nn_training.md). Autograd is finite where a set has collapsed to a point: the extreme point of
-the "bounds" line is stationary for f(x) - m x, so it stays out of the graph, and the gradient is -x through the
-slope (test_neural_network_evaluate_degenerate_torch).
+size (docs/nn_training.md). Autograd is finite where a set has collapsed to a point: the
+"bounds" line of tanh and sigmoid has its derivatives by hand (test_bounds_line_torch,
+test_neural_network_evaluate_degenerate_torch).
 
 ## Environments
 
@@ -153,8 +153,8 @@ synchronization in an update; the losses stay on the device. What changed:
   intra-op parallelism cost more than it gained: at torch's default of 16 threads an update was 3.4 times slower than at
   one. `update` and `train` set it for their duration and restore it. A width of 128 is arithmetic-bound (about 75 ms) and
   gains nothing from either setting.
-- The four candidates of the "bounds" line of tanh and sigmoid are stacked into one tensor (7 % fewer operations,
-  4 % faster, forward values identical; the lean oracle tests are unchanged).
+- The "bounds" line of tanh and sigmoid carries its derivatives by hand into autograd, and held lines
+  (`exact_backprop = false`) are computed outside the graph.
 
 On a GPU the same update is about 3700 kernel launches, about 20 to 30 ms at a launch cost of 5 to 8 us: not faster than
 the CPU at this size (an expectation, not a measurement). A GPU pays off with wider networks or batches, where the

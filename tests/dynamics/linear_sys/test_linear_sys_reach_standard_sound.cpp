@@ -21,7 +21,6 @@
 
 #include "adaptive_sound_testing.h"
 #include "cora/dynamics/dynamics/cont_dynamics.h"
-#include "cora/dynamics/linear_sys/algorithms/linear_step.h"
 #include "cora/dynamics/linear_sys/algorithms/standard.h"
 #include "cora/dynamics/linear_sys/linear_sys.h"
 #include "cora/global/error.h"
@@ -245,16 +244,13 @@ void aux_refuses(const std::vector<test::Refusal> &calls) {
     }
 }
 
-/// A polynomial zonotope takes CORA's recurrence, and linear_step = coralean refuses it.
+/// A polynomial zonotope takes CORA's recurrence.
 void polynomial_zonotopes(const std::string &b) {
     const LinearSys sys = aux_system();
     const ReachProblem<PolyZonotope> poly{.initial_set = PolyZonotope(*aux_problem().initial_set),
                                           .t_final = 1.0};
-    alg::Standard options{.time_step = 0.05};
+    const alg::Standard options{.time_step = 0.05};
     check(sys.reach(poly, options).time_interval.size() == 20, b + ": a polynomial zonotope");
-    options.linear_step = alg::LinearStep::coralean;
-    aux_refuses({{b + ": linear_step = coralean", [&] { sys.reach(poly, options); },
-                  Error::not_supported, "zonotopes only"}});
 }
 
 /// On the lean backend a step size without an enclosure and a state that overflows are refused.
@@ -275,9 +271,9 @@ void refuses_on_lean() {
     aux_refuses({
         {"a step size without an enclosure",
          [&] { fast.reach(one, alg::Standard{.time_step = 1.0}); }, Error::reach_set_explosion,
-         "time step"},
+         "time_step"},
         {"a state that overflows", [&] { grows.reach(late, step); }, Error::reach_set_explosion,
-         "coralean"},
+         "t_final"},
     });
 }
 

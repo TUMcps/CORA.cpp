@@ -62,6 +62,12 @@ std::pair<Tensor, Tensor> priv_activation_box(Activation a, const Tensor &l, con
 /// The activation at z and its derivative (CORA's getDf(1)); a group sort or a product has none.
 PrivDerivative priv_activation_derivative(Activation activation, const Tensor &z);
 
+/// The sigmoid at x from above, 1 / (1 + exp(-x)).
+Tensor priv_sigmoid_upper(const Tensor &x);
+
+/// The sigmoid's line at the slope m over [l, u], offset and radius by the extremum of f(x) - m x.
+PrivLine priv_sigmoid_line(const Tensor &m, const Tensor &l, const Tensor &u);
+
 /// The rows of a set that goes through the layers: the center, the dependent generators, the mask
 /// of those with only even exponents (1, h), the independent generators. Tracked rows also hold
 /// the exponents, the factors' identifiers, and the input column of each independent generator.

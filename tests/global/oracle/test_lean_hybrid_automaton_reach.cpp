@@ -1,6 +1,6 @@
 // test_lean_hybrid_automaton_reach - hybrid reach against the CORALean oracle
 //
-// With time_point_swap off and linear_step coralean (check_flow on or
+// With time_point_swap off and the float steps as the flow (check_flow on or
 // off), HybridAutomaton::reach is the oracle's `hybridAutomaton.reach`: the same branches in the
 // same order, the same time-interval sets bit for bit, the same start times. The automata are small
 // random ones in two states: a drift towards hyperplane guards, halfspace invariants that end each
@@ -35,6 +35,7 @@
 #include "cora/sets/polytope/polytope.h"
 #include "cora/sets/set.h"
 #include "cora/sets/zonotope/zonotope.h"
+#include "dynamics/hybrid_automaton/float_steps_flow.h"
 #include "oracle_testing.h"
 #include "testing.h"
 
@@ -132,14 +133,10 @@ std::vector<Spec> aux_specs(test::oracle::Random &rnd, double dt) {
 std::pair<std::size_t, std::size_t> aux_compare(const HybridAutomaton &HA,
                                                 const HybridReachProblem &problem,
                                                 alg::HybridStandard alg, bool check_flow = false) {
-    // the flow's alg::Standard (none: the defaults) with the verified float steps
-    alg::Standard standard =
-        alg.flow.empty() ? alg::Standard{} : *alg.flow.front().get<alg::Standard>();
-    standard.linear_step = alg::LinearStep::coralean;
-    alg.flow = {standard};
     alg.check_flow = check_flow;
     alg.time_point_swap = false;
-    const HybridReachSet mine = HA.reach(problem, alg);
+    // CORA.cpp takes the float steps, with the options of the alg::Standard the oracle reads
+    const HybridReachSet mine = HA.reach(problem, test::float_steps(alg));
     const std::vector<lean::HybridBranch> theirs = lean::HybridAutomaton::reach(HA, problem, alg);
     test::oracle::check("branches", int64_t(mine.branches.size()), int64_t(theirs.size()));
     std::size_t sets = 0;
@@ -175,14 +172,14 @@ std::pair<std::size_t, std::size_t> aux_compare(const HybridAutomaton &HA,
 /// last one is its stay of one step of 0.25 from the set at 0.75. Returns the number of sets.
 std::size_t aux_compare_rest(test::oracle::Random &rnd) {
     const double whole = 0.375, rest = 0.25;
-    const alg::Standard standard{
-        .taylor_terms = 6, .zonotope_order = 8, .linear_step = alg::LinearStep::coralean};
+    const alg::Standard standard{.taylor_terms = 6, .zonotope_order = 8};
     // the last location of the random automaton: no jump, no invariant
     const auto alone = [&](const Spec &s) { return aux_build({s}); };
     Spec s = aux_specs(rnd, whole)[2];
     alg::HybridStandard alg{.time_step = {whole}, .flow = {standard}, .time_point_swap = false};
     const Zonotope R0(Tensor::from_data({0.5, -0.5}, {2}), rnd.matrix(2, 2) * 0.05);
-    const HybridReachSet mine = alone(s).reach({.initial_set = R0, .t_final = 1.0}, alg);
+    const HybridReachSet mine =
+        alone(s).reach({.initial_set = R0, .t_final = 1.0}, test::float_steps(alg));
     const ReachSet<Set> &b = mine.branches.front();
     test::check(b.time_interval.size() == 3 && b.time_interval_times.back()[1] == 1.0,
                 "hybridAutomaton.reach: two whole steps and a shorter one");

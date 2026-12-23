@@ -1,7 +1,7 @@
 // test_hybrid_automaton_reach_sound - the hybrid reach with proven steps and jumps
 //
-// For the data of the lean backend HybridAutomaton::reach takes CORALean's proven algorithm, for a
-// linear and for a nonlinear flow, wherever its theorems cover the problem. The
+// HybridAutomaton::reach takes CORALean's proven algorithm on every backend, for a linear and for a
+// nonlinear flow, wherever its theorems cover the problem. The
 // states of the exact runs of the bouncing ball (all guard intersections and boxes of a cut, both
 // flows) and of simulated runs of the room heating with inputs lie in the sets of their times. The
 // specifications are checked at an instant and over a step; a final location is not entered; a
@@ -270,6 +270,7 @@ void degenerate_cut_keeps_the_crossing() {
                 (1.0 - pow(x[2], 2)) * x[3] - x[4] * (x[2] - x[0]) - x[2], Expr(0.0)};
         },
         5);
+    // the planes, one after the other
     const std::vector<double> n{0.9808, 0.7286, 0.9808, 0.7286, 0.0};
     const std::vector<double> m{-0.9808, -0.7286, -0.9808, -0.7286, 0.0};
     const LinearReset I(Tensor::eye(5));
@@ -339,13 +340,19 @@ void level_sets_are_covered() {
         const Zonotope single(X0.center().to(DType::float32), X0.generators().to(DType::float32));
         const LinearReset J(Tensor::eye(2).to(DType::float32));
         const HybridAutomaton coarse(
-            "ring32",
-            {Location("outside", LevelSet(-ring, 2, CompOp::le),
-                      {Transition(LevelSet(-ring, 2, CompOp::eq), J, 1)}, sys),
-             Location("inside", LevelSet(ring, 2, CompOp::le), {}, sys)});
+            "ring32", {Location("outside", LevelSet(-ring, 2, CompOp::le),
+                                {Transition(LevelSet(-ring, 2, CompOp::eq), J, 1)}, sys),
+                       Location("inside", LevelSet(ring, 2, CompOp::le), {}, sys)});
+        std::vector<std::string> told;
+        const WarningHandler previous =
+            set_warning_handler([&](const Message &m) { told.push_back(m.text); });
         const HybridReachSet other =
             coarse.reach({.initial_poly_set = PolyZonotope(single), .t_final = 0.04}, a);
+        set_warning_handler(previous);
         check(!other.branches.empty(), "ring: float32 data runs without the proven steps");
+        check(R.proven && !other.proven, "ring: only the float64 run is proven");
+        // once per process: the first of the two flows
+        check(&flow != &steps.front() || !told.empty(), "ring: the fallback warns");
         // the solutions of the flow from the ends and the middle of the start set, RK4 at 1e-4
         int missed = 0;
         for (const double x0 : {1.045, 1.05, 1.055}) {
@@ -471,8 +478,6 @@ void refusals() {
     b.time_point_swap = false;
     aux_refused("time_point_swap", HA, p, b);
     b = a;
-    b.flow = {alg::Standard{.linear_step = alg::LinearStep::coralean}};
-    aux_refused("linear_step coralean", HA, p, b);
     b.flow = {alg::Linearization{.taylor_terms = 4, .zonotope_order = 10}};
     aux_refused("error_bound loop", aux_nonlinear_ball(), aux_drop(), b);
     // the automaton: its regions, resets and flows
@@ -494,24 +499,24 @@ void refusals() {
                 HybridAutomaton("two", {on, aux_nonlinear_ball().locations().front()}), p, a);
 }
 
-/// The proven reach runs for the data of the lean backend wherever the theorems cover the problem,
-/// else CORA's guard intersections; the result says which.
+/// The proven reach runs on every backend wherever the theorems cover the problem, else CORA's
+/// steps and guard intersections; the result says which.
 void the_choice() {
     alg::HybridStandard a = aux_options();
     const HybridAutomaton HA = aux_clock();
-    check(!priv_takes_sound(HA.locations(), aux_clock_start(), a), "choice: not for eigen data");
+    check(priv_takes_sound(HA.locations(), aux_clock_start(), a), "choice: by default");
     const HybridReachSet R = HA.reach(aux_clock_start(), a);
-    check(!R.proven && aux_covered(R, 1.2, vec({std::exp(-1.2), 1.2})),
-          "choice: CORA's guard intersections on the default backend");
+    check(R.proven && R.branches.size() == 2 && aux_covered(R, 1.2, vec({std::exp(-1.2), 1.2})),
+          "choice: the proven steps on the default backend");
+    a.time_point_swap = false;
+    check(!HA.reach(aux_clock_start(), a).proven, "choice: CORA's for what is not covered");
     // on lean
     const BackendScope lean("lean");
     alg::HybridStandard b = aux_options();
-    check(aux_clock().reach(aux_clock_start(), b).proven, "choice: the proven reach on lean");
     b.time_point_swap = false;
     check(!aux_clock().reach(aux_clock_start(), b).proven, "choice: not covered on lean");
-    b.flow = {alg::Standard{.taylor_terms = 6, .linear_step = alg::LinearStep::coralean}};
     check(aux_clock().reach(aux_clock_start(), b).branches.size() == 2,
-          "choice: linear_step = coralean on lean");
+          "choice: the guard intersections on lean");
     // the option of the curvature: the automatic choice is the speed with a constant input
     using alg::Curvature;
     for (const auto &[option, speed] :

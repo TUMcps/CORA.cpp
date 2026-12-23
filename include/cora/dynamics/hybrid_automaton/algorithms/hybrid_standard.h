@@ -7,15 +7,11 @@
 // alg::Linearization with taylor_terms 10 for a LinParamSys and a NonlinearSys. guard_intersect
 // chooses how the guards are intersected.
 //
-// For the data of the lean backend the reach is the proven one, at nearest rounding, wherever its
-// theorems cover the problem: polytope regions, resets x -> W x + w, alg::Standard for linear or
-// alg::Linearization for nonlinear flows (tensor_order 2, error_bound loop, linear_step
-// closed_form), time_point_swap on, and one zonotope in float64 without a
-// gradient. Every other automaton and backend runs the guard intersections of guard_intersect,
-// with the steps of alg::Standard. The result says which of the two ran (proven).
-//
-// Level sets, alg::Polynomialization or a polynomial start set of nonlinear flows take, on every
-// backend, a proven reach over polynomial zonotopes (Linearization: error loop, closed form).
+// The reach is proven, at nearest rounding and on every backend, where the theorems cover the
+// problem: polytope regions, resets x -> W x + w, alg::Standard or alg::Linearization flows
+// (tensor_order 2, error_bound loop, linear_step closed_form), time_point_swap on, one zonotope
+// in float64 without a gradient; with level sets, alg::Polynomialization or a polynomial start
+// set, over polynomial zonotopes. Other automata run guard_intersect (see proven in the result).
 //
 // Syntax:
 //           sys.reach(problem, alg::HybridStandard{.time_step = {0.01}});
@@ -39,7 +35,9 @@
 //             default: true
 //           guard_split - for the reach over polynomial zonotopes (level sets, polynomial steps):
 //             a set that a level set guard or the flow there is not decided for is halved along its
-//             longest generator, up to this depth, and every piece is tested; >= 0; default: 0
+//             longest generator, up to this depth, and every piece is tested (a guard missed by
+//             every piece is missed); 0: the whole set only; 5 decides the guards of the ARCH
+//             benchmarks that the whole set leaves open; >= 0; default: 5
 //
 // See also: hybrid_automaton.h, flow.h, standard.h, linearization.h
 //
@@ -78,7 +76,7 @@ struct HybridStandard {
     GuardIntersect guard_intersect = ZonoGirard{}; ///< how the guards are intersected
     bool check_flow = true;      ///< drop the sets whose flow cannot cross a guard
     bool time_point_swap = true; ///< a guard crossed at a step is read there (if proved)
-    int guard_split = 0; ///< the depth of the splitting of a set in the level set guard tests
+    int guard_split = 5; ///< the depth of the splitting of a set in the level set guard tests
 
     // the fields as Python sees them, and their checks
     static constexpr const char *name = "standard";
