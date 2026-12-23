@@ -12,8 +12,9 @@
 //
 // Options:
 //           time_step - the step size, required; positive and finite; default: 0
-//           taylor_terms - the order of the Taylor series of the linearized system; >= 1; default:
-//             4
+//           taylor_terms - at least this order of the Taylor series of the linearized system,
+//           raised
+//             until the remainder is small; >= 1; default: 4
 //           zonotope_order - the sets are reduced to zonotope_order * n generators; >= 1; default:
 //             50
 //           tensor_order - 2 only: the remainder by the Hessian over the reachable set; 2 only;
@@ -62,7 +63,7 @@ namespace cora::dynamics::alg {
 /// Krawczyk's operator, as an input. The sets hold every solution of the branch of y0_guess.
 struct DaeLinearization {
     double time_step = 0;    ///< the step size, required
-    int taylor_terms = 4;    ///< the order of the Taylor series of the linearized system
+    int taylor_terms = 4;    ///< at least this order; raised until the remainder is small
     int zonotope_order = 50; ///< the sets are reduced to zonotope_order * n generators
     int tensor_order = 2;    ///< 2 only: the remainder by the Hessian over the reachable set
     std::vector<double> max_error_x{}; ///< the largest error per state (maxError_x); empty: Inf

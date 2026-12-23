@@ -49,9 +49,10 @@ namespace {
 /// One step of the system A from X under U and u, CORA.cpp's against the oracle's.
 void aux_compare(const std::string &name, const Tensor &A, const Zonotope &X, const Zonotope &U,
                  const Tensor &u, double dt, int eta) {
-    const std::optional<lean::Step> theirs =
-        lean::LinearSys(A).one_step_closed_form(lean::Zonotope(X), lean::Zonotope(U), u, dt, eta);
     const ClosedFormStepper stepper(A, dt, eta);
+    // the oracle takes the order that the stepper chose, its options' eta
+    const std::optional<lean::Step> theirs = lean::LinearSys(A).one_step_closed_form(
+        lean::Zonotope(X), lean::Zonotope(U), u, dt, stepper.admissible() ? stepper.order() : eta);
     test::check(stepper.admissible() == theirs.has_value(), name + ": the same admissibility");
     if (!stepper.admissible() || !theirs) {
         return;
@@ -61,12 +62,25 @@ void aux_compare(const std::string &name, const Tensor &A, const Zonotope &X, co
     test::oracle::check(name + " window", mine.time_interval, theirs->time_interval);
 }
 
+/// The order of the series: taylor_terms where its tail is small there, else raised past the
+/// admissible order until it is.
+void aux_order() {
+    const auto order = [](double a, double dt, int eta) {
+        return ClosedFormStepper(Tensor::from_data({a}, {1, 1}), dt, eta).order();
+    };
+    test::check(order(-1, 0.01, 4) == 4, "order: a small tail keeps taylor_terms");
+    // |A| dt = 7.24 is admissible from order 13, its tail is at most 1e-2 from about 21 on
+    const int raised = order(-362, 0.02, 4);
+    test::check(raised >= 20 && raised <= 24, "order: raised until the tail is small");
+}
+
 } // namespace
 
 
 // ===========================================  MAIN  =========================================== //
 
 int main() {
+    aux_order();
     if (!test::oracle::available()) {
         return 0;
     }
