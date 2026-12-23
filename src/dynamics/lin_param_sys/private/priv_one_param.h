@@ -58,6 +58,8 @@ struct LinParamOneMaps {
     Tensor c, G, lo, hi;
     /// The input solution of a step, reduced; its box is zero.
     LinParamBoxed input;
+    /// The Taylor order of the step.
+    int order = 0;
 };
 
 /// The time-interval set of a window whose box is not zero, as the next step maps it.

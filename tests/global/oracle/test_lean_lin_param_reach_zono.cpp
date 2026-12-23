@@ -32,6 +32,7 @@
 #include "cora/global/tensor/tensor.h"
 #include "cora/sets/interval/interval.h"
 #include "cora/sets/zonotope/zonotope.h"
+#include "dynamics/lin_param_sys/private/priv_one_param.h"
 #include "oracle_testing.h"
 #include "testing.h"
 
@@ -79,7 +80,11 @@ void aux_agree(const std::string &name, const Zonotope &A, const Tensor &B, cons
     a.taylor_terms = terms;
     a.zonotope_order = order;
     a.comp_time_point = true;
-    const ReachSet<> mine = LinParamSys(A, B, c, type).reach({X0, U, steps * dt}, a);
+    const LinParamSys sys(A, B, c, type);
+    const ReachSet<> mine = sys.reach({X0, U, steps * dt}, a);
+    // the order of the step, which parameters that vary raise: the oracle is asked at it
+    const LinParamStep first = sys.init_reach(X0, U - U.center(), U.center(), a);
+    const int used = first.mappings.one_param->order;
     // 2. the oracle
     const auto text = [](double v) { return lean::Wire(Json(lean::Tensor::encode(v)), ""); };
     const lean::Reply r = lean::ask("linParamSys.reachZono", {{"A", lean::MatZonotope(A)},
@@ -89,7 +94,7 @@ void aux_agree(const std::string &name, const Zonotope &A, const Tensor &B, cons
                                                               {"U", lean::Zonotope(U)},
                                                               {"tFinal", text(steps * dt)},
                                                               {"timeStep", text(dt)},
-                                                              {"taylorTerms", terms},
+                                                              {"taylorTerms", used},
                                                               {"zonotopeOrder", order},
                                                               {"type", varying(type)}});
     const std::vector<lean::Zonotope> theirs = r.get<std::vector<lean::Zonotope>>("timeInterval");

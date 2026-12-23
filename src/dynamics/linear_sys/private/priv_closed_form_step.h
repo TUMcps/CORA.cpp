@@ -63,6 +63,10 @@ struct ClosedFormStep {
 /// normUpperBound, at most (order + 2) / 2; none if there is none.
 std::optional<int> priv_closed_form_order(const Tensor &A, double time_step, int taylor_terms);
 
+/// The first order from the admissible order `eta` whose tail of the series of e^x, x the norm of
+/// |A| dt, bounded by x^{eta+1} / (eta+1)! * (eta+2) / (eta+2-x), is at most 1e-2 min(x, 1).
+int priv_small_tail_order(double x, int eta);
+
 /// The order of the closed-form step: priv_closed_form_order raised until the tail of the series
 /// of e^{||dt |A|||} is at most 1e-2 min(||dt |A|||, 1); any admissible order is proven.
 std::optional<int> priv_closed_form_step_order(const Tensor &A, double time_step, int taylor_terms);
