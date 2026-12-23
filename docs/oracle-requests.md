@@ -548,7 +548,9 @@ ISS) runs CORALean's sound `LinearSys.verifySupportFuncFloat`, bit-exact on the 
 (`e^{AΔt}` and its balanced radius), `linearSys.energyGrowth` (the energy weight of a second-order
 system and its growth factor) and `linearSys.verifySupportFunc` (the verdict, the passes, the last
 step and the falsifying time; with an input `B`, `uc`, `GU`: the constant input's solution, the outer
-support of the varying input and its inner support for falsification). Departures from CORA, for
+support of the varying input and its inner support for falsification). Since
+`oracle-20261223-b2e241b6b` that op runs `LinearSys.verifySupportReducedFloat`: the same on the states
+that the halfspaces see (`LinearSys.outputStates`). Departures from CORA, for
 soundness: the step's horizon also shrinks with an input set, and no unverified time is dropped.
 Every system runs it first. Off the lean backend, and only beyond `mu tFinal = 1`, the step size is
 moved by a rounding error so that a step ends at the horizon: CORALean's pass is proven for any step
