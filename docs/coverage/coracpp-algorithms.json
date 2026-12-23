@@ -288,6 +288,9 @@
   "coracpp/taylm/evaluate": {
    "description": "An expression evaluated on Taylor models"
   },
+  "coracpp/taylm/evaluate_range": {
+   "description": "The operations of an expression that Taylm::evaluate takes on the ranges of the models (functions, real and negative powers, a division by a model)"
+  },
   "coracpp/taylm/from_sets": {
    "description": "Taylor models of the coordinates of an interval, a zonotope, or a zonotope and an input box"
   },
