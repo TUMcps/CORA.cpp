@@ -1,8 +1,8 @@
 // test_neural_network_evaluate - a network on points, and its zonotope enclosure of the outputs
 
-// Authors:       Claude Opus 5.5
+// Authors:       Claude Opus 5.5, Claude Sonnet 5.6
 // Written:       02-November-2026
-// Last update:   13-December-2026
+// Last update:   23-December-2026
 // Reviewed:      ---
 
 // CORA authors: Tobias Ladner, Lukas Koller, Sebastian Sigl
@@ -39,6 +39,7 @@
 #include <cmath>
 #include <cstddef>
 #include <cstdint>
+#include <limits>
 #include <optional>
 #include <string>
 #include <utility>
@@ -343,6 +344,59 @@ void refusals() {
     });
 }
 
+/// NaN and infinite inputs give no finite set. A range that leaves the float range (a finite set
+/// whose radius overflows) gives a finite set for the bounded activations only, and it holds the
+/// whole range of the activation; exp, cube and softplus refuse it.
+void bounds_that_are_not_finite(const std::string &b) {
+    const double inf = std::numeric_limits<double>::infinity(), nan = std::nan("");
+    const auto finite = [](const Zonotope &Y) {
+        return Y.center().isfinite().min().item() != 0 &&
+               Y.generators().isfinite().min().item() != 0;
+    };
+    for (const Activation a :
+         {Activation::identity, Activation::relu, Activation::sigmoid, Activation::tanh,
+          Activation::square, Activation::sign, Activation::floor, Activation::reciprocal}) {
+        const NeuralNetwork nn(cora::nn::detail::Pairs{}, {{Tensor::eye(1), Tensor::zeros({1})}},
+                               {a});
+        for (const PolyMethod method : {PolyMethod::singh, PolyMethod::regression}) {
+            NnOptions options;
+            options.poly_method = method;
+            bool none = true;
+            for (const auto &[c, g] : std::vector<std::pair<double, double>>{
+                     {inf, 1.0}, {-inf, 1.0}, {nan, 1.0}, {1.0, inf}, {1.0, nan}}) {
+                const Zonotope Z(Tensor::from_data({c}, {1}), Tensor::from_data({g}, {1, 1}));
+                try {
+                    none = none && !finite(nn.evaluate(Z, options));
+                } catch (const Error &e) {
+                    none = none && e.id() == Error::out_of_float_range;
+                }
+            }
+            check(none,
+                  b + ": no finite set from NaN or Inf, activation " + std::to_string(int(a)));
+            // a finite set whose radius overflows: refused, not finite, or the whole range
+            const Zonotope wide(Tensor::from_data({1.0}, {1}),
+                                Tensor::from_data({1e308, 1e308}, {2, 1}));
+            // the identity needs no range: it maps the set exactly
+            if (a == Activation::identity) {
+                continue;
+            }
+            bool sound = false;
+            try {
+                const Zonotope Y = nn.evaluate(wide, options);
+                const double low = a == Activation::sigmoid ? 0.0 : -1.0;
+                const bool bounded =
+                    a == Activation::sigmoid || a == Activation::tanh || a == Activation::sign;
+                sound = !finite(Y) ||
+                        (bounded && Y.center().item() - Y.generators().abs().sum().item() <= low &&
+                         Y.center().item() + Y.generators().abs().sum().item() >= 1.0);
+            } catch (const Error &e) {
+                sound = e.id() == Error::out_of_float_range;
+            }
+            check(sound, b + ": an overflowed range, activation " + std::to_string(int(a)));
+        }
+    }
+}
+
 } // namespace
 
 
@@ -350,6 +404,7 @@ void refusals() {
 
 int main() {
     test::for_each_backend([](const std::string &b) {
+        bounds_that_are_not_finite(b);
         points_follow_the_layers(b);
         an_affine_network_maps_the_set_exactly(b);
         stable_neurons_are_exact(b);
