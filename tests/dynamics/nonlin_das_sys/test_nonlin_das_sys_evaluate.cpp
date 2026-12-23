@@ -11,6 +11,7 @@
 // CORA authors: Matthias Althoff, Mark Wetzlinger
 // CORA: contDynamics/@nonlinDASys/nonlinDASys.m
 // CORA.cpp: coracpp/nonlinDASys/derivative_evaluation
+// CORA.cpp: coracpp/nonlinDASys/hessian_enclosure
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 

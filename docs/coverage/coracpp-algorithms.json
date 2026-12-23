@@ -221,6 +221,12 @@
     "contDynamics/@contDynamics/derivatives.m"
    ]
   },
+  "coracpp/nonlinDASys/hessian_enclosure": {
+   "description": "Ranges of the second derivatives of f and g of a differential-algebraic system over a box, and the columns of its variables: the interval extension of CORALean's trees (DynExpr.encloseFloat_mem_of_isInDomain)",
+   "cora": [
+    "contDynamics/@contDynamics/derivatives.m"
+   ]
+  },
   "coracpp/nonlinDASys/newton_algebraic": {
    "description": "Newton's method for the algebraic variables at columns, unchecked (the loop of CORA's consistentInitialState)",
    "cora": [
