@@ -9,11 +9,10 @@
 // Last update:   ---
 // Reviewed:      ---
 
-// CORA.cpp: coracpp/global/horizon_step
-
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/dynamics/algorithms.h"
+#include "cora/dynamics/dynamics/cont_dynamics.h"
 #include "cora/dynamics/linear_sys/linear_sys.h"
 #include "cora/dynamics/nonlinear_sys/nonlinear_sys.h"
 #include "cora/global/tensor/tensor.h"

@@ -27,9 +27,6 @@
 // Last update:   ---
 // Reviewed:      ---
 
-// CORA.cpp only: MATLAB keeps the step, whose K steps may end an ulp before t_final.
-// CORA.cpp: coracpp/global/horizon_step
-
 #pragma once
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
