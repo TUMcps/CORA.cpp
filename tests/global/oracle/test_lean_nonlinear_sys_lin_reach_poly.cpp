@@ -8,11 +8,12 @@
 // step starts from are the oracle's, bit for bit at nearest, in CORA's order of the merged columns,
 // on van der Pol with a cubic start set, an autonomous pendulum, TORA, ACC and a three-state system
 // with products, over one to four steps in a row; post reduces as CORA's reduce (the oracle's
-// reduce flag), also past rho * n generators.
+// reduce flag), also past rho * n generators. At tensor order 3 the step is the same at the default
+// error_bound, region.
 
-// Authors:       Claude Sonnet 5.5, Claude Opus 5.5
+// Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Claude Sonnet 5.6
 // Written:       13-November-2026
-// Last update:   18-November-2026
+// Last update:   23-December-2026
 // Reviewed:      ---
 
 // ORACLE: contDynamics/@contDynamics/linReach.m
@@ -119,8 +120,16 @@ alg::Linearization aux_alg(double dt, int eta, int rho) {
 /// Steps in a row from R: init_reach, then post (rho large, so that post reduces nothing), each
 /// against the oracle's step from the same set and error.
 void aux_chain(const std::string &name, const NonlinearSys &sys, const PolyZonotope &R,
-               const std::optional<Zonotope> &U, double dt, int eta, int steps, int rho = 100000) {
-    const alg::Linearization alg = aux_alg(dt, eta, rho);
+               const std::optional<Zonotope> &U, double dt, int eta, int steps, int rho = 100000,
+               int tensor_order = 2) {
+    alg::Linearization alg = aux_alg(dt, eta, rho);
+    // tensor order 3 at the default error_bound, region, which is CORALean's loop all the same
+    if (tensor_order == 3) {
+        alg.tensor_order = 3;
+        alg.error_order = 5;
+        alg.intermediate_order = 20;
+        alg.error_bound = alg::ErrorBound::region;
+    }
     std::optional<lean::Zonotope> lean_U;
     if (U) {
         lean_U = lean::Zonotope(*U);
@@ -186,6 +195,11 @@ int main() {
                   2);
         aux_chain("ACC rho 2", acc(), ac, Zonotope(Tensor({1.0}), Tensor({{0.25}})), 0x1p-4, 4, 3,
                   2);
+        // tensor order 3 at the default error_bound
+        aux_chain("van der Pol order 3", van_der_pol(), vdp, vdp_U, s5, 4, 3, 100000, 3);
+        aux_chain("pendulum order 3", pendulum(), pend, std::nullopt, s5, 4, 2, 100000, 3);
+        aux_chain("TORA order 3", tora(), tor, Zonotope(Tensor({0.0}), Tensor({{0.125}})), s5, 4, 3,
+                  2, 3);
     });
     return test::finish("lean nonlinearSys lin reach poly");
 }

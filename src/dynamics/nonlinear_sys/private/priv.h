@@ -151,8 +151,8 @@ struct PolyStepPieces {
         U0; ///< the centered input set (CORA's params.U), none without inputs
 };
 
-/// Whether the step of "lin" from a polynomial zonotope is CORALean's linReachPolyLoopFloat: at
-/// error_bound = loop with a linear step other than cora, at both tensor orders.
+/// Whether the step of "lin" from a polynomial zonotope is CORALean's linReachPolyLoopFloat: a
+/// linear step other than cora, at tensor order 3 or with error_bound = loop.
 bool priv_is_proven_poly_step(const alg::Linearization &alg);
 
 /// One step of "lin" from a polynomial zonotope (CORA's linReach with alg 'lin' and a
