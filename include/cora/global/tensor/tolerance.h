@@ -133,7 +133,6 @@ inline constexpr double kKrylovMinTimeStep = 1e-10; ///< Krylov verify: below th
 /// Krylov verify: no halving to a pass of more steps (the ARCH instances need up to 1 024 000).
 inline constexpr double kKrylovMaxSteps = 2e7;
 inline constexpr double kKrylovError = 1e-10;     ///< Krylov: default tolerance of the bound
-inline constexpr double kTaylorStepMatch = 1e-10; ///< step sizes this close share a cache entry
 inline constexpr double kBatchNormEpsilon = 1e-5; ///< nnBatchNormLayer: the variance's offset
 inline constexpr double kVertexMatch = 1e-10;     ///< images of a set this close are one vertex
 inline constexpr double kHullMatch = 1e-8;        ///< a hull vertex this close to a candidate is it

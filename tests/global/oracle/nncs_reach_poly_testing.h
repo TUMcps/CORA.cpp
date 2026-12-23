@@ -255,25 +255,13 @@ inline void aux_compare(const Instance &in) {
     const NeuralNetwork net = cora::bench::load_network(in.net);
     const NeurNetContrSys sys(in.plant, net, in.dt);
     const double h = in.options.plant.time_step;
-    // the step sizes of a period as the closed loop takes them, cut to the compared steps
-    std::vector<double> sizes;
-    for (double t = 0; in.dt - t > 1e-10; t += h) {
-        sizes.push_back(in.dt - t > h * (1 + 1e-10) ? h : in.dt - t);
-    }
-    for (double &size : sizes) {
-        size = std::abs(size - h) <= 1e-10 * h ? h : size;
-    }
     // the horizon: whole periods, or the first steps of one
-    double t_final = in.periods * in.dt;
-    if (in.steps > 0 && std::size_t(in.steps) < sizes.size()) {
-        sizes.resize(std::size_t(in.steps));
-        t_final = in.steps * h;
-    }
+    const double t_final = in.steps > 0 && in.steps * h < in.dt ? in.steps * h : in.periods * in.dt;
     const PolyZonotope X0 = cora::bench::box_poly(in.lo, in.hi);
     const ReachSet<PolyZonotope> mine = sys.reach(X0, std::nullopt, t_final, in.options);
     const std::optional<lean::ClosedLoopPolyReach> theirs =
         lean::NeurNetContrSys(in.plant, aux_layers(net), in.plant.input_dim(), in.dt)
-            .reach_poly(lean::PolyZonotope(X0), std::nullopt, sizes, in.periods, in.options.plant,
+            .reach_poly(lean::PolyZonotope(X0), std::nullopt, t_final, in.options.plant,
                         in.options.nn.poly_method == PolyMethod::regression ? "regression"
                                                                             : "singh",
                         in.options.nn.poly_method == PolyMethod::regression ? "extremum" : "");

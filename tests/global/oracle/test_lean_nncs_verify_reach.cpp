@@ -153,8 +153,8 @@ Verdict aux_compare(const std::string &what, const Set &X0, const std::vector<Bo
     if constexpr (std::is_same_v<Set, Zonotope>) {
         theirs = loop.verify(X0, fixture::U(), kHorizon, options.plant, wire, depth, trace.cuts);
     } else {
-        theirs = loop.verify_poly(X0, fixture::U(), std::vector<double>(4, kStep), 4, options.plant,
-                                  wire, depth, trace.cuts);
+        theirs =
+            loop.verify_poly(X0, fixture::U(), kHorizon, options.plant, wire, depth, trace.cuts);
     }
     aux_same(what, mine, *theirs);
     return mine.verdict;

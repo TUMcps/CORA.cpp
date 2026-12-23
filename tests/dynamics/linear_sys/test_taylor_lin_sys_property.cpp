@@ -130,8 +130,9 @@ void exponential(Rng &rng) {
     check(gap(E.matmul(taylor.e_adt(-dt)), Tensor::eye(3)) < 1e-10, "e^{A dt} e^{-A dt} = I");
     check(gap(A.matmul(E), E.matmul(A)) < 1e-12, "A commutes with e^{A dt}");
     check(gap(taylor.e_adt(2 * dt), E.matmul(E)) < 1e-10, "e^{2 A dt} = (e^{A dt})^2");
-    // a step size within 1e-10 of a cached one is the same entry; a value inserted is read back
-    check(taylor.read_e_adt(dt * (1 + 1e-12)).has_value(), "the step size is matched up to 1e-10");
+    // only the step size itself is the same entry; a value inserted is read back
+    check(taylor.read_e_adt(dt).has_value() && !taylor.read_e_adt(dt * (1 + 1e-12)).has_value(),
+          "the step size is matched exactly");
     check(!taylor.read_e_adt(2.5 * dt).has_value(), "a new step size is not cached");
     taylor.insert_e_adt(2.5 * dt, E);
     check(gap(*taylor.read_e_adt(2.5 * dt), E) == 0.0, "an inserted value is read back");

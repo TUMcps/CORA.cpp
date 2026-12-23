@@ -42,7 +42,6 @@
 #include "cora/global/error.h"
 #include "cora/global/tensor/tensor.h"
 #include "cora/global/tensor/tolerance.h"
-#include "cora/global/within_tol.h" // IWYU pragma: keep
 #include "cora/sets/interval/interval.h"
 #include "dynamics/linear_sys/private/priv_closed_form_step.h"
 #include "dynamics/linear_sys/private/priv_verify.h"
@@ -170,9 +169,9 @@ TaylorLinSys::TaylorLinSys(Tensor A) : A_(std::move(A)) {
 }
 
 const TaylorLinSys::PerStep *TaylorLinSys::find(double dt) const {
-    // 1. the entry of a step size that matches dt
+    // 1. the entry of the step size dt, compared exactly: no matrix of another step is returned
     for (const PerStep &s : steps_) {
-        if (within_tol(s.dt, dt, numerics::kTaylorStepMatch)) {
+        if (s.dt == dt) {
             return &s;
         }
     }
@@ -181,9 +180,9 @@ const TaylorLinSys::PerStep *TaylorLinSys::find(double dt) const {
 }
 
 TaylorLinSys::PerStep &TaylorLinSys::entry(double dt) {
-    // 1. the entry of a step size that matches dt
+    // 1. the entry of the step size dt, compared exactly
     for (PerStep &s : steps_) {
-        if (within_tol(s.dt, dt, numerics::kTaylorStepMatch)) {
+        if (s.dt == dt) {
             return s;
         }
     }
