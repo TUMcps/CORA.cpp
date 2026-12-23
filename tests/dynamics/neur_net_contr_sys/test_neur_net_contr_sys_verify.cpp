@@ -7,7 +7,7 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       11-November-2026
-// Last update:   10-December-2026
+// Last update:   23-December-2026
 // Reviewed:      ---
 
 // CORA authors: Tobias Ladner
@@ -188,6 +188,44 @@ void an_explosion_does_not_falsify(const std::string &b) {
     check(v.verdict == Verdict::unknown && v.exploded, b + ": an explosion is unknown");
 }
 
+/// x1' = -x1 + u/10, x2' = -1000 x2 at tensor order 3: steps of 1 overflow, steps of 0.002 do not.
+/// The run violates x1 <= 0.1 at t = 1. The reach from its start that overflowed made verify raise:
+/// it confirms nothing (unknown), and one that is finite still falsifies.
+void a_confirming_reach_that_overflows_is_unknown(const std::string &b) {
+    const NonlinearSys fast(
+        [](const std::vector<Expr> &x, const std::vector<Expr> &u) {
+            return std::vector<Expr>{-1 * x[0] + 0.1 * u[0], -1000 * x[1]};
+        },
+        2, 1);
+    const NeuralNetwork net({{Tensor({{-1.0, 0.0}}), Tensor({0.0})}, Tanh()});
+    const NeurNetContrSys sys(fast, net, 1.0);
+    const Zonotope start(Tensor({1.0, 1.0}), Tensor({{0.1, 0.0}, {0.0, 0.1}}));
+    const Specification low =
+        Specification::safe_set(Polytope(Tensor({{1.0, 0.0}}), Tensor({0.1})));
+    const TimedSpecification at_end{low, std::pair<double, double>{1.0, 1.0}};
+    ClosedLoopOptions o;
+    o.plant = {.tensor_order = 3, .error_order = 10, .intermediate_order = 50};
+    // the same runs with either step size, from a zonotope and from a polynomial zonotope
+    for (const double dt : {1.0, 0.002}) {
+        o.plant.time_step = dt;
+        cora::Rng r1(1), r2(1);
+        const ClosedLoopVerdict from_zonotope =
+            sys.verify(start, std::nullopt, 1.0, o, at_end, 5, r1);
+        const ClosedLoopVerdict from_poly =
+            sys.verify(PolyZonotope(start), std::nullopt, 1.0, o, at_end, 5, r2);
+        for (const ClosedLoopVerdict &v : {from_zonotope, from_poly}) {
+            const bool ok = dt == 1.0
+                                ? v.verdict == Verdict::unknown && v.exploded && !v.violating_start
+                                : v.verdict == Verdict::falsified && v.violating_start.has_value();
+            check(ok, b + ": a violating run, steps of " + std::to_string(dt));
+        }
+    }
+    // reach without a specification reports the explosion and keeps no set of it
+    o.plant.time_step = 1.0;
+    const ReachSet<> R = sys.reach(start, std::nullopt, 3.0, o);
+    check(R.exploded && !R.completed && R.time_interval.empty(), b + ": reach has exploded");
+}
+
 /// A specification the sets cannot show but no run violates is unknown.
 void a_hard_specification_is_unknown(const std::string &b) {
     const NeurNetContrSys sys(plant(), network(), 0.05);
@@ -361,6 +399,7 @@ int main() {
         without_an_rng_the_runs_are_seeded(b);
         a_violating_run_does_not_verify_the_whole_set(b);
         an_explosion_does_not_falsify(b);
+        a_confirming_reach_that_overflows_is_unknown(b);
         a_hard_specification_is_unknown(b);
         the_pieces_cover_the_initial_set(b);
         splitting_verifies(b);
