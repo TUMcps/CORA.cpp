@@ -167,7 +167,7 @@ for both steps, 5e-5, 3e-4 and 1e-2, where both verify (closed form 4.3e-6, 9.6e
 | PLAN01 | 1 (script: 0) | 1 | 52.2 | 38/54 bit-exact, 16 property | 173 | 162 | - | - |
 | GRBX01 | 1 | 1 | 0.0688 [b] | 34/57 bit-exact, 23 property | - | 2.28 | 2.28 (CORA) | 33.1 |
 | GRBX02 | 1 | 1 | 0.0631 [b] | 34/57 bit-exact, 23 property | - | 2.44 | 2.44 (CORA) | 38.7 |
-| BRKDC01 | 1 | 1 | 0.0391 | 11/17 bit-exact, 6 property | - | 22.66 | 0.1 (JuliaReach) | 2.56 |
+| BRKDC01 | 1 | 1 | 0.290 | 11/17 bit-exact, 6 property | - | 22.66 | 0.1 (JuliaReach) | 0.345 |
 | BRKNC01 | 1 | 1 | 2.89 | 34/56 bit-exact, 22 property | - | 32.07 | 0.17 (JuliaReach) | 0.0589 |
 | BRKNP01 | 1 (script: 0) | 0 (reach_set_explosion) | 0.000605 | 28/41 bit-exact, 13 property | 438 | 52.2 | 16.99 (JuliaReach) | - |
 | BRKNC01-sampled | 1 | 1 | 0.0259 | - | 16.4 | 32.07 | 0.17 (JuliaReach) | 6.55 |

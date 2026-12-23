@@ -20,7 +20,7 @@
 
 // Authors:       Claude Opus 5.5
 // Written:       09-November-2026
-// Last update:   10-December-2026
+// Last update:   23-December-2026
 // Reviewed:      ---
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
@@ -99,7 +99,9 @@ bool aux_brkdc01() {
     for (int k = 0; k < 1000; ++k) {
         const ReachSet<> Rk = sys.reach(problem, a);
         sets.insert(sets.end(), Rk.time_interval.begin(), Rk.time_interval.end());
-        problem.initial_set = Rk.time_point.back().linear_map(resetA) + resetc;
+        // reduced: the rounding generators of 1000 periods pile up otherwise
+        problem.initial_set =
+            (Rk.time_point.back().linear_map(resetA) + resetc).reduce("girard", 10);
     }
     return aux_below(sets);
 }
