@@ -33,13 +33,17 @@
 #include <algorithm>
 #include <atomic>
 #include <cmath>
+#include <cstddef>
 #include <cstdlib>
+#include <exception>
 #include <filesystem>
 #include <fstream>
+#include <functional>
 #include <set>
 #include <sstream>
 #include <string>
 #include <thread>
+#include <vector>
 
 #ifdef __linux__
 #include <sched.h>
@@ -214,6 +218,44 @@ int max_threads() {
     configure_threads();
     // 2. the count in force
     return configured;
+}
+
+
+// Threads of one's own ----------------------------------------------------------------------------
+
+// An exception that leaves a thread ends the program: each is caught and rethrown by the caller.
+void run_threads(std::size_t n, const std::function<void(std::size_t)> &f) {
+    // 1. one slot for the failure of each call
+    std::vector<std::exception_ptr> failures(n);
+    const auto call = [&](std::size_t i) {
+        try {
+            f(i);
+        } catch (...) {
+            failures[i] = std::current_exception();
+        }
+    };
+    // 2. the threads are the parallelism: the pools inside an operation stay at one thread
+    const int previous = max_threads();
+    set_num_threads(1);
+    // 3. one thread per call, joined when the vector leaves the scope (also if one cannot start)
+    try {
+        std::vector<std::jthread> pool;
+        pool.reserve(n);
+        for (std::size_t i = 0; i < n; ++i) {
+            pool.emplace_back(call, i);
+        }
+    } catch (...) {
+        set_num_threads(previous);
+        throw;
+    }
+    // 4. the width of before
+    set_num_threads(previous);
+    // 5. the first failure, to the caller
+    for (const std::exception_ptr &failure : failures) {
+        if (failure) {
+            std::rethrow_exception(failure);
+        }
+    }
 }
 
 
