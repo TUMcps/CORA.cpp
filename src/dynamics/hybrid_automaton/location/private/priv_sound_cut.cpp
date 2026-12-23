@@ -86,7 +86,11 @@ HostVec aux_basis(alg::Enclose method, const Cut &cut, const std::optional<HostP
             generators.insert(generators.end(), Z.G.begin(), Z.G.end());
         }
     }
-    return priv_pca_basis(std::move(generators), plane ? plane->normal : HostVec{}, int64_t(n));
+    // the generators on the guard's equality, also where it has inequality rows as well
+    const HostVec normal = !cut.guard.Ae.empty() ? cut.guard.Ae.front()
+                           : plane               ? plane->normal
+                                                 : HostVec{};
+    return priv_pca_basis(std::move(generators), normal, int64_t(n));
 }
 
 /// The box whose ends cross by no more than 2^-40 of its largest entry with these ends swapped: at
