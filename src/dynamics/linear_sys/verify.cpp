@@ -31,8 +31,9 @@
 //             t_final raises Error::wrong_value
 //           alg - the algorithm:
 //             alg::ReachAvoidSupportFunction  support functions of the output set; unsafe sets of
-//                                             one halfspace. Without a growth bound of the system
-//                                             the verdict is not proven, and none on lean
+//                                             one halfspace. If the system grows too much over
+//                                             the horizon, a second loop without a proof decides,
+//                                             and none on lean
 //             alg::ReachAvoidZonotope         zonotopes with an error bound, refined; unsafe
 //                                             polytopes too
 //             alg::ReachAvoidKrylov           Krylov subspaces for high-dimensional systems; unsafe
@@ -44,7 +45,10 @@
 //           res.verified - whether every specification holds for all outputs up to t_final
 //           res.falsification - an initial state and the time at which the specification is hit, if
 //             found
-//           res.iterations - the passes of the adaptive loop
+//           res.decided_by - the loop that decided, none if unknown: certified (proven by CORALean,
+//             a certificate on the lean backend only) or second (no proof); "falsified" rests on
+//             its counterexample
+//           res.iterations - the passes of the adaptive loop, of both loops if the second ran
 //           res.time_step - the step size of the last pass
 //           res.num_steps - the number of steps of the last pass
 //           res.computation_time - the seconds spent

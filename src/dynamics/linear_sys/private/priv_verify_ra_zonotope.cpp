@@ -1142,6 +1142,9 @@ struct RaRun {
     /// The verdict is reached: the computation time is stored.
     void finish() {
         res.computation_time = priv_seconds_since(start);
+        if (res.verified || res.falsification) {
+            res.decided_by = VerifyLoop::certified; // by the sound pass or its witness
+        }
         decided = true;
     }
 

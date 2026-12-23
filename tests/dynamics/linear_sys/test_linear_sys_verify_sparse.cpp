@@ -2,7 +2,7 @@
 //
 // A is block diagonal with the blocks [-1 1e4; 0 -1], so fewer than a tenth of its entries are
 // nonzero (the series of the exponential then runs on rows of nonzeros) and its log norm is large
-// (the algorithm for systems without a growth bound runs). The output y = x_1 of x(t) = e^{At} x0
+// (the second loop runs). The output y = x_1 of x(t) = e^{At} x0
 // is e^{-t} (x_1 + 1e4 t x_2) in closed form, at most e^{-1} (1 + 1e4 1.1) = 4047.6 for t <= 2 and
 // x0 in R0 = ones(40) + [0, 0.1, 0 ...] [-1, 1]. The verdict is checked against that value, and a
 // counterexample against the exponential of A at its time.
@@ -106,9 +106,9 @@ void falsified_below_the_peak(const LinearSys &sys) {
     check(y > bound, "sparse: the output of the counterexample exceeds the bound at its time");
 }
 
-/// On lean no verdict without a theorem: x_1' = a x_1 + u, x_i' = 2 x_i has no growth bound, and
-/// eigen verifies x_1 <= d by the loop without a proof. The tensors decide the backend, not the
-/// scope.
+/// On lean no verdict without a theorem: x_1' = a x_1 + u, x_i' = 800 x_i has a growth bound that
+/// overflows, and eigen verifies x_1 <= d by the second loop. The tensors decide the backend, not
+/// the scope.
 void unproven_on_lean(double a, double center, double radius) {
     const double d = 1.01 * (a == 0 ? 1.0 : std::expm1(a) / a);
     for (const std::string made : {"lean", "eigen"}) {
@@ -118,7 +118,7 @@ void unproven_on_lean(double a, double center, double radius) {
             A[0] = a;
             b[0] = 1;
             for (int i = 1; i < kN; ++i) {
-                A[i * kN + i] = 2;
+                A[i * kN + i] = 800;
             }
             const LinearSys sys(Tensor::from_data(A, {kN, kN}), Tensor::from_data(b, {kN, 1}),
                                 Tensor::from_data(b, {1, kN}));
@@ -147,6 +147,9 @@ void unproven_on_lean(double a, double center, double radius) {
             check(!r2.verified && r2.falsification.has_value() == off_lean,
                   w + "falsified off lean");
             check(r3.falsification && r3.falsification->time == 0, w + "the initial set is a hit");
+            check(!off_lean || r1.decided_by == VerifyLoop::second, w + "by the second loop");
+            check(r3.decided_by == VerifyLoop::certified, w + "the hit by the certified loop");
+            check(off_lean || (!r1.decided_by && !r2.decided_by), w + "no loop for unknown");
             check(warnings == (off_lean ? 0 : 2), w + "a warning says why");
         }
     }
