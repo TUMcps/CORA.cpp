@@ -54,6 +54,7 @@
 #include "cora/specification/specification.h"
 #include "dynamics/linear_sys/private/priv_krylov.h"
 #include "dynamics/linear_sys/private/priv_reach_adaptive_sound.h"
+#include "dynamics/linear_sys/private/priv_suggest_expm.h"
 #include "dynamics/linear_sys/private/priv_verify.h"
 #include "dynamics/linear_sys/private/priv_verify_time.h"
 #include "dynamics/linear_sys/private/priv_verify_zonotope_pass.h"
@@ -81,6 +82,19 @@ namespace {
 
 constexpr double kInf = std::numeric_limits<double>::infinity();
 constexpr double kNaN = std::numeric_limits<double>::quiet_NaN();
+
+
+// Tuning ------------------------------------------------------------------------------------------
+
+/// e^M of the row-major (N, N) matrix M, for the witnesses and the distances only, which tune: a
+/// witness counts only where the proven pass checks it, and the distances choose error bounds.
+/// On the lean backend, which has no expm, the suggestion priv_suggest_expm.
+std::vector<double> aux_tuning_expm(const Tensor &like, const std::vector<double> &M, int64_t N) {
+    if (like.computes_as_lean()) {
+        return priv_suggest_expm(M, N);
+    }
+    return Tensor::like(like, M, {N, N}).expm().data();
+}
 
 
 // Sets on the host --------------------------------------------------------------------------------
@@ -787,7 +801,6 @@ double aux_init_error(const Tensor &A, const std::optional<Tensor> &C, const Ten
         }
         Aaug[i * N + n] = bd[i];
     }
-    const Tensor Maug = Tensor::like(A, Aaug, {N, N});
     auto to_output = [&](const std::vector<double> &x) {
         if (!C) {
             return x;
@@ -804,7 +817,11 @@ double aux_init_error(const Tensor &A, const std::optional<Tensor> &C, const Ten
     };
     // The exact trajectory through x0, at time t, as an output.
     auto output_at = [&](const std::vector<double> &x0, double t) {
-        const std::vector<double> E = (Maug * t).expm().data();
+        std::vector<double> Mt(Aaug);
+        for (double &v : Mt) {
+            v *= t;
+        }
+        const std::vector<double> E = aux_tuning_expm(A, Mt, N);
         std::vector<double> x(n);
         for (int i = 0; i < n; ++i) {
             x[i] = E[i * N + n];
@@ -981,7 +998,7 @@ aux_witness_candidates(const VerifyZonoSystem &S, const VerifySpecSet &spec, dou
             aug[std::size_t(i * N + n + j)] = S.B[std::size_t(i * k + j)] * t;
         }
     }
-    const std::vector<double> E = Tensor::like(S.A, aug, {N, N}).expm().data();
+    const std::vector<double> E = aux_tuning_expm(S.A, aug, N);
     // y0 = C (Phi x0 + Gamma uc), Mb = C Phi G0, Mu = C Gamma GU
     std::vector<double> x(n, 0.0), Xb(std::size_t(n * m), 0.0), Xu(std::size_t(n * p), 0.0);
     for (int64_t i = 0; i < n; ++i) {

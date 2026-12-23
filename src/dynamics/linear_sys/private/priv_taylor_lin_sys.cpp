@@ -39,10 +39,12 @@
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "dynamics/linear_sys/private/priv_taylor_lin_sys.h"
+#include "cora/global/error.h"
 #include "cora/global/tensor/tensor.h"
 #include "cora/global/tensor/tolerance.h"
 #include "cora/global/within_tol.h" // IWYU pragma: keep
 #include "cora/sets/interval/interval.h"
+#include "dynamics/linear_sys/private/priv_closed_form_step.h"
 #include "dynamics/linear_sys/private/priv_verify.h"
 
 #include <algorithm>
@@ -186,7 +188,7 @@ TaylorLinSys::PerStep &TaylorLinSys::entry(double dt) {
         }
     }
     // 2. a new step size gets an empty entry
-    steps_.push_back({dt, {}, std::nullopt, std::nullopt, std::nullopt});
+    steps_.push_back({dt, {}, std::nullopt, std::nullopt, std::nullopt, std::nullopt});
     // 3. the entry
     return steps_.back();
 }
@@ -264,6 +266,32 @@ Tensor TaylorLinSys::expm(double dt) const {
     return expm_ ? expm_(dt) : (A_ * dt).expm();
 }
 
+bool TaylorLinSys::encloses() const {
+    // 1. the lean backend without an exponential of its own
+    return !expm_ && A_.ndim() == 2 && A_.computes_as_lean();
+}
+
+Interval TaylorLinSys::e_adt_enclosure(double dt) {
+    // 1. the enclosure of a step size computed before
+    if (const PerStep *s = find(dt); s && s->e_box) {
+        return *s->e_box;
+    }
+    // 2. the halvings of A dt
+    const std::optional<int> halvings = priv_closed_form_halvings(A_, dt);
+    // 3. without them there is no enclosure
+    if (!halvings) {
+        CORA_FAIL(Error::not_converged,
+                  "no enclosure of e^{A dt}: the time_step is too large for A");
+    }
+    // 4. the enclosure on the host
+    const auto [lo, hi] = priv_exp_squaring(A_.data(), std::size_t(A_.size(-1)), dt, *halvings);
+    // 5. as an interval matrix, kept for the step size
+    const Shape shape{A_.size(-1), A_.size(-1)};
+    entry(dt).e_box = Interval::matrix(Tensor::like(A_, lo, shape), Tensor::like(A_, hi, shape));
+    // 6. the enclosure
+    return *entry(dt).e_box;
+}
+
 void TaylorLinSys::set_expm(const std::function<Tensor(double)> &expm) {
     // 1. the exponential of every new step size from now on
     expm_ = expm;
@@ -296,8 +324,8 @@ std::optional<Tensor> TaylorLinSys::Ainv() {
 std::optional<Tensor> TaylorLinSys::closed_integral(double dt) {
     // 1. the inverse of A; a singular A has no closed form
     const std::optional<Tensor> X = Ainv();
-    // 2. none for a singular A
-    if (!X) {
+    // 2. none for a singular A, and none where e^{A dt} is only enclosed: the series
+    if (!X || encloses()) {
         return std::nullopt;
     }
     // 3. the closed form

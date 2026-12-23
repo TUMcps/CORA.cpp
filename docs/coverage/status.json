@@ -2080,6 +2080,7 @@
   "coracpp/linearSys/krylov_windows": "oracle",
   "coracpp/linearSys/lyapunov_weight": "property",
   "coracpp/linearSys/reach_standard_sound": "oracle",
+  "coracpp/linearSys/suggest_expm": "property",
   "coracpp/linearSys/verify_energy": "oracle",
   "coracpp/linearSys/verify_exp_ball": "oracle",
   "coracpp/linearSys/verify_krylov": "oracle",
