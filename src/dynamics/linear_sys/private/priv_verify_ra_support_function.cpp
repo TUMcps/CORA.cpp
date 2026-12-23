@@ -57,6 +57,7 @@
 #include "dynamics/linear_sys/private/priv_verify_energy.h" // IWYU pragma: keep
 #include "dynamics/linear_sys/private/priv_verify_exp_ball.h"
 #include "dynamics/linear_sys/private/priv_verify_growth.h"
+#include "dynamics/linear_sys/private/priv_verify_over_input.h"
 #include "dynamics/linear_sys/private/priv_verify_pass_memory.h"
 #include "dynamics/linear_sys/private/priv_verify_time.h"
 #include "global/exact_time.h"
@@ -349,12 +350,6 @@ Tensor aux_expm(const Tensor &A, const Expmat &E, double time_step) {
     return result;
 }
 
-/// A^i / i! as a tensor.
-Tensor aux_power_tensor(Expmat &E, const Tensor &A, int i) {
-    const int64_t n = A.shape()[0];
-    return Tensor::like(A, E.powers->power(i), {n, n});
-}
-
 
 // The solutions of a step ------------------------------------------------------------------------
 
@@ -424,31 +419,6 @@ std::optional<Tensor> aux_particular(const Tensor &A, const Tensor &X, const Exp
         }
     }
     return aux_all_finite(P.data()) ? std::optional<Tensor>(P) : std::nullopt;
-}
-
-/// The generators of the outer approximation of the particular solution of U over one step,
-/// [dt G, A dt^2/2 G, ...]; empty if the series needs kMaxEta terms.
-std::optional<Tensor> aux_over_pu(const Tensor &A, const Tensor &GU, Expmat &E, double time_step) {
-    std::vector<Tensor> parts{GU * time_step};
-    std::vector<double> diag = parts[0].abs_sum().data();
-    for (int eta = 1;;) {
-        const Tensor add =
-            aux_power_tensor(E, A, eta).matmul(GU) * (std::pow(time_step, eta + 1) / (eta + 1));
-        const std::vector<double> add_diag = add.abs().sum(-1, true).data();
-        bool stop = true;
-        for (std::size_t i = 0; i < diag.size(); ++i) {
-            stop = stop && add_diag[i] <= machine_eps() * diag[i];
-            diag[i] += add_diag[i];
-        }
-        parts.push_back(add);
-        if (stop) {
-            break;
-        }
-        if (++eta == kMaxEta) {
-            return std::nullopt;
-        }
-    }
-    return Tensor::concat(parts, -1);
 }
 
 
@@ -1651,7 +1621,7 @@ struct SfRun {
             shrink_nonconverged();
             return false;
         }
-        const std::optional<Tensor> over_g = aux_over_pu(A, GU, E, time_step);
+        const std::optional<Tensor> over_g = priv_verify_over_input(A, GU, E.scales, time_step);
         if (!over_g) {
             shrink_nonconverged();
             return false;

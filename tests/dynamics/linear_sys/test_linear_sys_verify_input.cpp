@@ -8,7 +8,7 @@
 
 // Authors:       Claude Opus 5.6
 // Written:       22-December-2026
-// Last update:   ---
+// Last update:   23-December-2026
 // Reviewed:      ---
 
 // CORA authors: Tobias Ladner
@@ -21,10 +21,13 @@
 #include "cora/global/tensor/tensor.h"
 #include "cora/sets/zonotope/zonotope.h"
 #include "cora/specification/specification.h"
+#include "dynamics/linear_sys/private/priv_verify_correction.h"
+#include "dynamics/linear_sys/private/priv_verify_over_input.h"
 #include "spec_testing.h"
 #include "testing.h"
 
 #include <cmath>
+#include <optional>
 #include <sstream>
 #include <string>
 #include <vector>
@@ -67,6 +70,34 @@ void aux_both_sides(double rate, double a, double c, double r) {
     }
 }
 
+/// x1' = 15 x1 - 15 x2 + 4e-16 x3 + u, x2' = u, x3' = u, |u| <= 1: A (1, 1, 1)' cancels to 4e-16,
+/// as small as the rounding, but x1(1) = 1 + 4e-16 (e^15 - 16) / 15^2 for u = 1. The sum of the
+/// outer solution stopped there without a remainder and held 1 + 2e-16 only.
+void the_terms_after_a_small_one() {
+    const double a = 15, d = 4e-16;
+    const Tensor A({{a, -a, d}, {0.0, 0.0, 0.0}, {0.0, 0.0, 0.0}});
+    const std::vector<double> s = priv_verify_balance_scales(A.data(), 3);
+    const std::optional<Tensor> P =
+        priv_verify_over_input(A, Tensor({{1.0}, {1.0}, {1.0}}), s, 1.0);
+    check(P.has_value(), "the outer solution");
+    const std::vector<double> reach = P ? P->abs().sum(-1, true).data() : std::vector<double>(3);
+    const double x1 = 1 + d * (std::exp(a) - 1 - a) / (a * a);
+    check(x1 - 1 > 5e-12 && reach[0] >= x1, "it holds the solution for u = 1");
+    check(reach[0] <= 1 + 1e-10 && reach[1] >= 1 && reach[1] <= 1 + 1e-10, "and little more");
+}
+
+/// The box of the later terms alone: a decaying state, whose sum ends early.
+void the_outer_solution_is_tight() {
+    for (const double rate : {-1.0, 0.0, 3.0}) {
+        const Tensor A = Tensor::from_data(std::vector<double>{rate}, {1, 1});
+        const std::optional<Tensor> P = priv_verify_over_input(A, Tensor({{0.5}}), {1.0}, 0.25);
+        const double reach = P ? P->abs().sum().item() : 0;
+        const double r = std::abs(rate), exact = r == 0 ? 0.125 : 0.5 * std::expm1(r * 0.25) / r;
+        check(std::abs(reach - exact) < 1e-15, "the sum of |A|, rate " + std::to_string(rate));
+    }
+    check(!priv_verify_over_input(Tensor({{1e3}}), Tensor({{1.0}}), {1.0}, 1.0), "no convergence");
+}
+
 } // namespace
 
 
@@ -88,6 +119,8 @@ int main() {
         aux_both_sides(rate, -6000.0, 1.0, 0.0);
         aux_both_sides(rate, -6000.0, 0.5, 0.5);
     }
+    the_terms_after_a_small_one();
+    the_outer_solution_is_tight();
     return test::finish("linear_sys verify input");
 }
 
