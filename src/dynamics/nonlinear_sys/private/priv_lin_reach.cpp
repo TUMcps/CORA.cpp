@@ -37,7 +37,7 @@
 
 // Authors:       Claude Opus 5.5
 // Written:       09-November-2026
-// Last update:   18-November-2026
+// Last update:   23-December-2026
 // Reviewed:      ---
 
 // CORA authors: Matthias Althoff, Niklas Kochdumper, Mark Wetzlinger
@@ -302,9 +302,9 @@ double priv_ratio_max(const Tensor &true_error, const Tensor &applied) {
 }
 
 bool priv_exploded(const Tensor &error) {
-    // 1. an entry above 1e100 is an explosion
+    // 1. an entry above 1e100 is an explosion, and so is NaN, which the comparison refuses
     for (const double v : error.data()) {
-        if (v > 1e100) {
+        if (!(v <= 1e100)) {
             return true;
         }
     }
