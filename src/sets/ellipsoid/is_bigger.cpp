@@ -1,9 +1,9 @@
 // is_bigger - whether one centered ellipsoid contains another
 //
-// Where the answers are checked (on the lean backend, or LinProgCheckScope("on")) true is
-// a proof: both shape matrices are exactly symmetric
-// and a Cholesky check shows Q1 - Q2 positive semidefinite; false refutes nothing. Elsewhere the
-// largest generalized eigenvalue of Q2 against Q1 is at most 1 up to the tolerance.
+// The largest generalized eigenvalue of Q2 against Q1 is at most 1 up to the tolerance. While the
+// answers are checked (linprog_checked: by default on the lean backend) a true must in addition be
+// proved: both shape matrices are exactly symmetric and a Cholesky check shows Q1 - Q2 positive
+// semidefinite; a false then refutes nothing.
 //
 // Syntax:
 //           res = E1.is_bigger(E2);
@@ -19,7 +19,7 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Claude Sonnet 5.6
 // Written:       04-November-2026
-// Last update:   22-December-2026
+// Last update:   23-December-2026
 // Reviewed:      ---
 
 // CORA authors: Victor Gassmann
@@ -45,12 +45,10 @@ bool Ellipsoid::is_bigger(const Ellipsoid &E2) const {
         priv_check_pair(*this, E2);
     }
 
-    // 1. checked: true only by the Cholesky certificate of Q1 - Q2
-    if (linprog_checked()) {
-        return priv_ellipsoid_bigger_certificate(Q_, E2.Q());
-    }
-    // 2. else the generalized eigenvalues up to the tolerance
-    return priv_is_bigger_tolerance(*this, E2);
+    // 1. the generalized eigenvalues up to the tolerance
+    const bool bigger = priv_is_bigger_tolerance(*this, E2);
+    // 2. checked: a true only with the Cholesky certificate of Q1 - Q2
+    return bigger && (!linprog_checked() || priv_ellipsoid_bigger_certificate(Q_, E2.Q()));
 }
 
 } // namespace cora::sets
