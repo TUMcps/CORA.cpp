@@ -739,8 +739,8 @@ slope steps for 0.15 of the time close none of the other three (root margins -2.
     half the batch budget; halved on out of memory). The open nodes' bytes are at most `relu_bab_frontier_bytes` (0: a quarter of
     the batch budget), else unknown; a node with every crossing neuron split still open: unknown.
   - **Search dtype (`crown_bab_search`):** the steps run on a copy of the net, the record's layer
-    inputs and bounds in the search `dtype` (float32); each batch's best slopes and multipliers per
-    row (clamped to `[0, 1]` and `>= 0`) are evaluated once more in float64 on the record itself,
+    inputs and bounds in the search `dtype` (float32), without the option in float64; either way
+    each batch's best slopes and multipliers per row (clamped to `[0, 1]` and `>= 0`) are evaluated once more in float64 on the record itself,
     and only that float64 bound decides, is kept and is compared with a parent's. The slopes of
     affine-bab's forms keep their float64 steps (one small pass per step; float32 slopes left one
     held-out tinyimagenet row open that the float64 ones close). The steps only
@@ -804,7 +804,7 @@ slope steps for 0.15 of the time close none of the other three (root margins -2.
     line-search step 180 000, with the same number of nodes. A side that no factor of the box
     reaches (`sigma_j c_j > |A_j|_1 + 1e-6`) is empty. Not a number counts as open.
   - **Search dtype (`affine_bab_search`, default on):** the steps run on a copy of the rows in
-    the search `dtype` (float32); only the nodes whose bound there exceeds the margin are
+    the search `dtype` (float32), without the option in float64; either way only the nodes whose bound there exceeds the margin are
     evaluated again in float64 at the multipliers the steps ended at (clamped to `>= 0`), and
     only that float64 bound verifies a node. The others stay open. The steps only choose
     multipliers, which any values `>= 0` make sound.

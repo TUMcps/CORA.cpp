@@ -51,6 +51,7 @@
 #include <functional>
 #include <limits>
 #include <map>
+#include <optional>
 #include <string>
 #include <utility>
 #include <vector>
@@ -326,7 +327,7 @@ struct CrownBabOptions {
 };
 
 /// The copy of priv_crown_bab's search in another dtype (priv_zono_net_to, priv_record_to,
-/// priv_bounds_to): the steps run on it, the record's dtype decides.
+/// priv_bounds_to): the steps run on it (none: on the record), the record's dtype decides.
 struct CrownBabSearch {
     const ZonoPropagation *out = nullptr;
     const ZonoNet *net = nullptr;
@@ -342,11 +343,12 @@ int priv_crown_bab(const ZonoPropagation &out, const ZonoNet &net, const ZonoBou
 
 /// priv_affine_table's slopes per row of rows (R, m) minus offsets (R), per ReLU layer (R, n):
 /// the root's optimized lower slope where the row's Lambda is not below 0, else -1 (the chord).
-std::vector<Tensor>
-priv_crown_bab_slopes(const ZonoPropagation &out, const ZonoNet &net, const ZonoBounds &bounds,
-                      const Tensor &x, const Tensor &rad, const Tensor &rows, const Tensor &offsets,
-                      const CrownBabOptions &o, std::map<std::string, double> &stats,
-                      const CrownBabSearch *search = nullptr, Tensor *root = nullptr);
+std::vector<Tensor> priv_crown_bab_slopes(const ZonoPropagation &out, const ZonoNet &net,
+                                          const ZonoBounds &bounds, const Tensor &x,
+                                          const Tensor &rad, const Tensor &rows,
+                                          const Tensor &offsets, const CrownBabOptions &o,
+                                          std::map<std::string, double> &stats,
+                                          Tensor *root = nullptr);
 
 /// The root's bounds (R) of rows (R, m) minus offsets (R) as priv_crown_bab's root: no split,
 /// o.root_steps steps on the per-row slopes, each row's best (in the record's dtype).
@@ -386,8 +388,7 @@ struct AffineBabOptions {
     int64_t bisections = 8; ///< of a step's line search
     int64_t polyak = 2;     ///< steps of Polyak's size toward the margin, from the parent's
     double margin = 0;      ///< a node is verified when its bound exceeds it
-    bool search = false;    ///< the steps in search_dtype, the bound in the table's dtype
-    DType search_dtype{};   ///< the steps' dtype with `search`
+    std::optional<DType> search_dtype; ///< the steps' dtype (not set: the table's, which decides)
     int64_t max_bytes = int64_t(1) << 30;      ///< the bytes of one batch's bound, about
     int64_t frontier_bytes = int64_t(1) << 30; ///< the open nodes' bytes at most (else open)
     double deadline = std::numeric_limits<double>::infinity();

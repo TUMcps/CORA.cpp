@@ -767,9 +767,10 @@ void affine_bab_verdicts(const std::string &b) {
             AffineBabOptions o;
             o.batch = net_i % 2 == 0 ? 6 : 4096; // a few nodes at once: the parts' slicing
             o.steps = net_i % 3;
-            o.polyak = net_i % 2 == 0 ? 2 : 0;        // Polyak's steps, the line search, or none
-            o.search = b != "lean" && net_i % 2 == 1; // the steps in float32 where there is
-            o.search_dtype = DType::float32;
+            o.polyak = net_i % 2 == 0 ? 2 : 0; // Polyak's steps, the line search, or none
+            if (b != "lean" && net_i % 2 == 1) {
+                o.search_dtype = DType::float32; // the steps in float32 where there is
+            }
             o.deadline = now_seconds() + 5;
             const int res = priv_affine_bab(t, out, net, ZonoBounds{}, row, offset, o, stats);
             decided += res;

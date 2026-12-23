@@ -188,8 +188,8 @@ class ConZonotopeBounding : public Bounding {
     /// activation, no such polytope, out of memory).
     bool aux_affine_slopes(const ZonoPropagation &out, const ZonoBounds &bounds, const Tensor &xi,
                            const Tensor &ri, const std::vector<int64_t> &open,
-                           const CrownBabOptions &co, const CrownBabSearch *search,
-                           std::map<std::string, double> &stats, AffineSlopes &lines) const;
+                           const CrownBabOptions &co, std::map<std::string, double> &stats,
+                           AffineSlopes &lines) const;
     std::vector<int64_t> aux_open_polytopes(const ZonoPropagation &out,
                                             const Tensor &excluded) const;
     std::vector<int64_t> aux_crown_bab_roots(const ZonoPropagation &out, const ZonoBounds &bounds,
