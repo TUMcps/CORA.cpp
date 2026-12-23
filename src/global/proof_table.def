@@ -1107,6 +1107,16 @@ PROOF_OP(
     "layers; dynamics of +, -, *, /, integer powers, sqrt, exp, log, sin, cos, tan and atan "
     "(no other real powers, inverse sine and cosine or hyperbolic functions)")
 PROOF_OP(
+    "neurNetContrSys.reachPoly",
+    proven,
+    "",
+    "CORALean.NeurNetContrSys.reachPolyTreesFloat_outer;CORALean.ControlNet.enclosePoly_tracks",
+    "polynomial zonotope sets; networks of linear, relu, leaky relu (slope at most 1), sigmoid "
+    "and tanh layers, poly_method singh or regression with the exact error; the sampling time "
+    "is the sum of the step sizes of a period; dynamics of +, -, *, /, integer powers, sqrt, "
+    "exp, log, sin, cos, tan and atan (no other real powers, inverse sine and cosine or "
+    "hyperbolic functions)")
+PROOF_OP(
     "neurNetContrSys.verify",
     unproven,
     "no theorem about `NeurNetContrSys.verifyFloat`; served at nearest only "
@@ -2655,7 +2665,10 @@ PROOF_ROW(
     "contDynamics/linearSysDT/priv_observe_volMinB",
     "",
     "linearSysDT.observeInterval linearSysDT.observePropagation linearSysDT.observeStripBased")
-PROOF_ROW("contDynamics/neurNetContrSys/reach", "", "neurNetContrSys.reach")
+PROOF_ROW(
+    "contDynamics/neurNetContrSys/reach",
+    "",
+    "neurNetContrSys.reach neurNetContrSys.reachPoly")
 PROOF_ROW("contDynamics/neurNetContrSys/verify", "", "neurNetContrSys.verify")
 PROOF_ROW(
     "contDynamics/nonlinDASys/initReach",
@@ -2670,7 +2683,8 @@ PROOF_ROW("contDynamics/nonlinDASys/priv_linError_mixed_noInt_comp", "", "nonlin
 PROOF_ROW(
     "contDynamics/nonlinearSys/initReach",
     "",
-    "neurNetContrSys.reach nonlinearSys.linReach nonlinearSys.linReachPoly nonlinearSys.reach")
+    "neurNetContrSys.reach neurNetContrSys.reachPoly nonlinearSys.linReach nonlinearSys."
+    "linReachPoly nonlinearSys.reach")
 PROOF_ROW(
     "contDynamics/nonlinearSys/linReach_adaptive",
     "",
@@ -2685,7 +2699,8 @@ PROOF_ROW("contDynamics/nonlinearSys/nonlinearSys", "", "nonlinearSys.linReach n
 PROOF_ROW(
     "contDynamics/nonlinearSys/post",
     "",
-    "neurNetContrSys.reach nonlinearSys.linReach nonlinearSys.linReachPoly nonlinearSys.reach")
+    "neurNetContrSys.reach neurNetContrSys.reachPoly nonlinearSys.linReach nonlinearSys."
+    "linReachPoly nonlinearSys.reach")
 PROOF_ROW(
     "contDynamics/nonlinearSys/priv_abstractionError_adaptive",
     "",
@@ -3474,6 +3489,7 @@ PROOF_ROW(
     "",
     "location.guardIntersect_conZonotope location.guardIntersect_nondetGuard")
 PROOF_ROW("coracpp/location/defect", "", "location.guardIntersect_zonoGirard")
+PROOF_ROW("coracpp/neurNetContrSys/reach_poly", "", "neurNetContrSys.reachPoly")
 PROOF_ROW(
     "coracpp/neuralNetwork/crown_bab",
     "",

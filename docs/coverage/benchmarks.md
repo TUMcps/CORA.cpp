@@ -24,7 +24,7 @@ The lines of `src/` and `include/` that the instances of a category execute (a l
 |---|---|---|---|---|---|---|---|---|---|
 | AFF | 47 | 6456 | 5067 | 1255 | 134 | 0 | 0 | 185 | 380 |
 | NLN | 12 | 7166 | 4660 | 2443 | 63 | 0 | 0 | 0 | 515 |
-| AINNCS | 26 | 3070 | 1900 | 922 | 248 | 0 | 0 | 0 | 308 |
+| AINNCS | 26 | 3070 | 1961 | 861 | 248 | 0 | 0 | 0 | 308 |
 | VNN-COMP | 24 | 2141 | 1964 | 9 | 168 | 0 | 0 | 331 | 86 |
 
 ### Lines that are not counted, by kind
@@ -537,7 +537,7 @@ No CORA function of their own (`coracpp-algorithms.json`, [coracpp-algorithms.md
 - `coracpp/location/box_cut` (oracle): 9 instances
 - `coracpp/location/defect` (oracle): 22 instances
 - `coracpp/location/guard_sets` (property): 25 instances
-- `coracpp/neurNetContrSys/reach_poly` (property): 18 instances
+- `coracpp/neurNetContrSys/reach_poly` (oracle): 18 instances
 - `coracpp/nonlinDASys/derivative_evaluation` (property): 1 instance
 - `coracpp/nonlinDASys/newton_algebraic` (property): 1 instance
 - `coracpp/nonlinearSys/derivative_evaluation` (property): 29 instances

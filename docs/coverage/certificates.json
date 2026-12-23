@@ -7350,6 +7350,36 @@
     "contDynamics/nonlinearSys/post"
    ]
   },
+  "neurNetContrSys.reachPoly": {
+   "handler": "src/CORALean/Examples/Oracle/Ops/NeurNetContrSysOps.lean: handleNeurNetContrSysOp",
+   "lean": [
+    "NeurNetContrSys.reachPolyTreesFloat",
+    "ControlNet.enclosePoly"
+   ],
+   "theorems": [
+    {
+     "name": "CORALean.NeurNetContrSys.reachPolyTreesFloat_outer",
+     "states": "encloses (outer)"
+    },
+    {
+     "name": "CORALean.ControlNet.enclosePoly_tracks",
+     "states": "states the result"
+    }
+   ],
+   "status": "proven",
+   "note": "the handler runs `NeurNetContrSys.reachPolyTreesFloat` on the plant's trees and the network's layers; `NeurNetContrSys.reachPolyTreesFloat_outer` covers the sets over and at the end of every step, with no hypothesis on the trees",
+   "tests": [
+    "tests/global/oracle/test_lean_nncs_reach_poly.cpp",
+    "tests/global/oracle/test_lean_nncs_reach_poly_airplane.cpp",
+    "tests/global/oracle/test_lean_nncs_reach_poly_large.cpp"
+   ],
+   "rows": [
+    "contDynamics/neurNetContrSys/reach",
+    "contDynamics/nonlinearSys/initReach",
+    "contDynamics/nonlinearSys/post",
+    "coracpp/neurNetContrSys/reach_poly"
+   ]
+  },
   "neurNetContrSys.verify": {
    "handler": "src/CORALean/Examples/Oracle/Ops/NeurNetContrSysOps.lean: handleNeurNetContrSysOp",
    "lean": [
@@ -19792,6 +19822,66 @@
     "contDynamics/nonlinearSys/post": {
      "ops": [
       "neurNetContrSys.reach"
+     ],
+     "certified": true
+    }
+   }
+  },
+  "tests/global/oracle/test_lean_nncs_reach_poly.cpp": {
+   "ops": [
+    "neurNetContrSys.reachPoly"
+   ],
+   "certified": true,
+   "rows": {
+    "contDynamics/neurNetContrSys/reach": {
+     "ops": [
+      "neurNetContrSys.reachPoly"
+     ],
+     "certified": true
+    },
+    "contDynamics/nonlinearSys/initReach": {
+     "ops": [
+      "neurNetContrSys.reachPoly"
+     ],
+     "certified": true
+    },
+    "contDynamics/nonlinearSys/post": {
+     "ops": [
+      "neurNetContrSys.reachPoly"
+     ],
+     "certified": true
+    },
+    "coracpp/neurNetContrSys/reach_poly": {
+     "ops": [
+      "neurNetContrSys.reachPoly"
+     ],
+     "certified": true
+    }
+   }
+  },
+  "tests/global/oracle/test_lean_nncs_reach_poly_airplane.cpp": {
+   "ops": [
+    "neurNetContrSys.reachPoly"
+   ],
+   "certified": true,
+   "rows": {
+    "contDynamics/neurNetContrSys/reach": {
+     "ops": [
+      "neurNetContrSys.reachPoly"
+     ],
+     "certified": true
+    }
+   }
+  },
+  "tests/global/oracle/test_lean_nncs_reach_poly_large.cpp": {
+   "ops": [
+    "neurNetContrSys.reachPoly"
+   ],
+   "certified": true,
+   "rows": {
+    "contDynamics/neurNetContrSys/reach": {
+     "ops": [
+      "neurNetContrSys.reachPoly"
      ],
      "certified": true
     }
