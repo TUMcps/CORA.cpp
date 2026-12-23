@@ -3,7 +3,7 @@
 // autograd and with the hand-written backward pass of the matrix exponential, against central
 // differences.
 
-// Authors:       Claude Sonnet 5.5, Claude Sonnet 5.6
+// Authors:       Claude Sonnet 5.5, Claude Sonnet 5.6, Claude Opus 5.6
 // Written:       02-November-2026
 // Last update:   23-December-2026
 // Reviewed:      ---
@@ -17,7 +17,6 @@
 #include "cora/dynamics/dynamics/cont_dynamics.h"
 #include "cora/dynamics/linear_sys/linear_sys.h"
 #include "cora/global/backend/torch.h"
-#include "cora/global/error.h"
 #include "cora/global/tensor/tensor.h"
 #include "cora/sets/zonotope/zonotope.h"
 #include "dynamics/linear_sys/linear_sys_testing.h"
@@ -92,6 +91,10 @@ void gradients(const torch::TensorOptions &opts, const std::string &where) {
                     torch::NoGradGuard no_grad;
                     torch::Tensor in[3] = {A0.clone(), c0.clone(), G0.clone()};
                     in[which].view({-1})[at] += shift;
+                    // as in the run of the gradient: alg::Standard takes the recurrence with one
+                    for (torch::Tensor &x : in) {
+                        x.requires_grad_(true);
+                    }
                     return loss(in[0], in[1], in[2], algorithm, false, d).item<double>();
                 };
                 const double want = (value(h) - value(-h)) / (2 * h);
@@ -126,6 +129,9 @@ void the_margin_to_a_wall_has_a_gradient(const torch::TensorOptions &opts,
     torch::Tensor up = A0.clone(), down = A0.clone();
     up[0][1] += h;
     down[0][1] -= h;
+    // the recurrence, as in the run of the gradient
+    up.requires_grad_(true);
+    down.requires_grad_(true);
     torch::NoGradGuard no_grad;
     const double want = (margin(up).item<double>() - margin(down).item<double>()) / (2 * h);
     check(std::abs(g[0][1].item<double>() - want) < 1e-6, where + ": d margin / dA01");

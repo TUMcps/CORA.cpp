@@ -3,9 +3,9 @@
 or numpy, with gradients and the options checked.
 """
 
-# Authors:       Claude Sonnet 5.5, Claude Opus 5.5
+# Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Claude Opus 5.6
 # Written:       02-November-2026
-# Last update:   03-November-2026
+# Last update:   23-December-2026
 # Reviewed:      ---
 
 # CORA authors: Matthias Althoff, Niklas Kochdumper, Mark Wetzlinger
@@ -14,7 +14,9 @@ or numpy, with gradients and the options checked.
 
 # -----------------------------------------  BEGIN CODE  ----------------------------------------- #
 
+import subprocess
 import unittest
+from sys import executable
 
 import numpy as np
 
@@ -39,7 +41,7 @@ class ReachSet(unittest.TestCase):
         self.assertIsInstance(R.time_interval[0], cora.sets.Zonotope)
         self.assertEqual(tuple(R.time_interval[0].center.shape), (3,))
         self.assertEqual(R.time_interval[0].generators.shape[-2],
-                         3 * 4 + 3 + 1)  # 2m+1 from linear_combination, m+n from F
+                         2 * 4 + 1 + 3)  # both ends of the step with 2m+1, the box of the errors with n
 
     def test_numpy_runs_on_eigen_and_agrees_with_torch(self):
         A, c, G = system()
@@ -56,19 +58,20 @@ class ReachSet(unittest.TestCase):
                 np.testing.assert_allclose(zt.generators.numpy(), zn.generators, atol=1e-10)
 
     def test_a_batch_of_sets_equals_a_loop(self):
-        # The batch is in the object: the call is the one of a single set.
+        # The loop runs batches of one: a set without a batch takes the proven steps of "standard".
         A, _, _ = system()
         c, G = torch.randn(5, 3, **F64), torch.randn(5, 4, 3, **F64)
         sys = cora.dynamics.LinearSys(A)
         for lin_alg in ALGORITHMS:
             both = sys.reach(cora.sets.Zonotope(c, G), time_step=0.1, t_final=1.0, alg=lin_alg)
-            # every set of the batch gives the run of that set alone
+            # every set of the batch gives the run of the batch of that set alone
             for b in range(5):
-                one = sys.reach(cora.sets.Zonotope(c[b], G[b]), time_step=0.1, t_final=1.0, alg=lin_alg)
+                one = sys.reach(cora.sets.Zonotope(c[b:b + 1], G[b:b + 1]), time_step=0.1, t_final=1.0,
+                                alg=lin_alg)
                 for zb, z1 in zip(both.time_interval + both.time_point, one.time_interval + one.time_point,
                                   strict=True):
-                    torch.testing.assert_close(zb.center[b], z1.center)
-                    torch.testing.assert_close(zb.generators[b], z1.generators)
+                    torch.testing.assert_close(zb.center[b], z1.center[0])
+                    torch.testing.assert_close(zb.generators[b], z1.generators[0])
 
     def test_a_batch_of_systems_and_of_sets_together(self):
         As = torch.stack([system(seed=s)[0] for s in range(3)])
@@ -79,16 +82,43 @@ class ReachSet(unittest.TestCase):
             cora.sets.Zonotope(c[0], G[0]), time_step=0.1, t_final=0.5
         )
         for b in range(3):
-            one = cora.dynamics.LinearSys(As[b]).reach(
-                cora.sets.Zonotope(c[b], G[b]), time_step=0.1, t_final=0.5
+            one = cora.dynamics.LinearSys(As[b:b + 1]).reach(
+                cora.sets.Zonotope(c[b:b + 1], G[b:b + 1]), time_step=0.1, t_final=0.5
             )
-            torch.testing.assert_close(both.time_interval[-1].generators[b], one.time_interval[-1].generators)
-            single = cora.dynamics.LinearSys(As[b]).reach(
+            torch.testing.assert_close(both.time_interval[-1].generators[b],
+                                       one.time_interval[-1].generators[0])
+            single = cora.dynamics.LinearSys(As[b:b + 1]).reach(
                 cora.sets.Zonotope(c[0], G[0]), time_step=0.1, t_final=0.5
             )
-            # the batch equals the single runs
+            # the batch equals the batches of one
             torch.testing.assert_close(systems.time_interval[-1].generators[b],
-                                       single.time_interval[-1].generators)
+                                       single.time_interval[-1].generators[0])
+
+    def test_a_batch_is_not_proven_and_says_so(self):
+        # one set takes the proven steps, a batch the recurrence: other sets, the same trajectories
+        A, c, G = system()
+        sys = cora.dynamics.LinearSys(A)
+        one = sys.reach(cora.sets.Zonotope(c, G), time_step=0.1, t_final=1.0)
+        batch = sys.reach(cora.sets.Zonotope(c[None], G[None]), time_step=0.1, t_final=1.0)
+        self.assertEqual((one.proven, batch.proven), (True, False))
+        self.assertNotEqual(one.time_interval[0].generators.shape,
+                            batch.time_interval[0].generators.shape[1:])
+        corners = c + torch.cartesian_prod(*[torch.tensor([-1.0, 1.0], **F64)] * len(G)) @ G
+        for k, (Z1, Zb) in enumerate(zip(one.time_interval, batch.time_interval, strict=True)):
+            for t in torch.linspace(0.1 * k, 0.1 * (k + 1), 5, **F64):
+                x = corners @ torch.linalg.matrix_exp(A * t).T
+                for d in torch.cat([torch.eye(3, **F64), -torch.eye(3, **F64)]):
+                    top = float((x @ d).max()) - 1e-12
+                    self.assertGreaterEqual(float(Z1.support_function(d)), top)
+                    self.assertGreaterEqual(float(Zb.support_function(d).reshape(())), top)
+        # a process of its own: the warning comes once in each
+        code = ("import torch, cora;"
+                "X = cora.sets.Zonotope(torch.zeros(1, 2).double(), torch.eye(2)[None].double());"
+                "s = cora.dynamics.LinearSys(-torch.eye(2).double());"
+                "import warnings; warnings.simplefilter('always');"
+                "[s.reach(X, time_step=0.1, t_final=0.2) for _ in range(3)]")
+        run = subprocess.run([executable, "-c", code], capture_output=True, text=True, check=True)
+        self.assertEqual(run.stderr.count("the proven steps do not take a batch"), 1, run.stderr)
 
     def test_the_algorithms_share_their_time_points(self):
         A, c, G = system()
@@ -96,7 +126,10 @@ class ReachSet(unittest.TestCase):
         s = cora.dynamics.LinearSys(A).reach(Z, time_step=0.1, t_final=1.0, alg="standard")
         w = cora.dynamics.LinearSys(A).reach(Z, time_step=0.1, t_final=1.0, alg="wrapping_free")
         for a, b in zip(s.time_point, w.time_point, strict=True):
-            torch.testing.assert_close(a.generators, b.generators, atol=1e-9, rtol=1e-9)
+            # the proven steps of "standard" add the box of the rounding errors behind the generators
+            m = len(b.generators)
+            torch.testing.assert_close(a.generators[:m], b.generators, atol=1e-9, rtol=1e-9)
+            self.assertLess(float(a.generators[m:].abs().sum()), 1e-9)
 
     def test_the_first_enclosure_matches_matlab_cora(self):
         # Reference: MATLAB CORA R2024b, x' = [-0.2 1; -1 -0.2] x, zonotope([1; 0.5], [0.1 0; 0 0.2]).
@@ -105,11 +138,12 @@ class ReachSet(unittest.TestCase):
             torch.tensor([1.0, 0.5], **F64), torch.tensor([[0.1, 0.0], [0.0, 0.2]], **F64)
         )
         R = sys.reach(X0, time_step=0.1, t_final=0.5, taylor_terms=8)
-        # the support function in three directions, as CORA computes it
+        # the support function in three directions: the proven steps give CORA's values or 1e-3 more
         for d, want in ((torch.tensor([1.0, 0.0], **F64), 1.14551093304521),
                         (torch.tensor([0.0, 1.0], **F64), 0.710682871515058),
                         (torch.tensor([1.0, -2.0], **F64), 0.765085217909499)):
-            self.assertAlmostEqual(float(R.time_interval[0].support_function(d)), want, places=12)
+            value = float(R.time_interval[0].support_function(d))
+            self.assertTrue(want - 1e-12 <= value <= want + 1e-3, (value, want))
 
     def test_an_unknown_lin_alg_is_described(self):
         A, c, G = system()

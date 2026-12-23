@@ -1,10 +1,11 @@
 // standard - the steps of the algorithm "standard" of LinearSys::reach
 //
 // For one system and one zonotope in float64 on the CPU without a gradient: the proven steps of
-// priv_reach_standard_sound. Else, without a proof, the recurrence of StandardStepper: every step
-// encloses the time-point set X_k and e^{A dt} X_k again and adds F X_k; with inputs the affine
-// solution of the first step, with the curvature of the constant input, is propagated by e^{A dt}
-// and the input solutions accumulate. linear_step = coralean: the float steps of FloatStepper::Run.
+// priv_reach_standard_sound. Else, without a proof and with a warning, the recurrence of
+// StandardStepper: every step encloses the time-point set X_k and e^{A dt} X_k again and adds F
+// X_k; with inputs the affine solution of the first step, with the curvature of the constant input,
+// is propagated by e^{A dt} and the input solutions accumulate. linear_step = coralean: the float
+// steps of FloatStepper::Run.
 //
 // The sets keep the class of the initial set: a polynomial zonotope stays one (enclose is then
 // PolyZonotope::enclose, and the input solutions, zonotopes, are added).
@@ -28,7 +29,7 @@
 //    [1] A. Girard. "Reachability of uncertain linear systems using zonotopes", HSCC 2005, LNCS
 //        3414, pp. 291-305.
 
-// Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Claude Sonnet 5.6
+// Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Claude Sonnet 5.6, Claude Opus 5.6
 // Written:       08-December-2026
 // Last update:   23-December-2026
 // Reviewed:      ---
@@ -55,7 +56,10 @@
 #include "sets/cont_set/private/priv_check_finite.h"
 
 #include <memory>
+#include <mutex>
 #include <optional>
+#include <set>
+#include <string>
 #include <utility>
 
 using namespace cora::sets;
@@ -172,6 +176,25 @@ class SoundSteps {
 };
 
 
+// The recurrence ----------------------------------------------------------------------------------
+
+/// Tells once per obstacle and process that the recurrence runs in place of the proven steps.
+void aux_warn_unproven(const char *obstacle) {
+    static std::mutex mutex;
+    static std::set<std::string> told;
+    {
+        const std::scoped_lock lock(mutex);
+        if (!told.insert(obstacle).second) {
+            return;
+        }
+    }
+    warn(Warning::unsound,
+         std::string("the proven steps do not take ") + obstacle +
+             " yet; the recurrence runs instead: its sets are not proven (proven is false), leave "
+             "out the rounding errors and can differ from those of one system and one zonotope in "
+             "float64 on the CPU without a gradient");
+}
+
 } // namespace
 
 
@@ -182,11 +205,15 @@ Steps<> Standard::start(const LinearSys &sys, const ReachProblem<> &problem) con
     if (linear_step == LinearStep::coralean) {
         return Steps<>(FloatSteps(sys, problem, *this));
     }
-    // 2. the proven steps wherever they can read the problem
-    if (priv_standard_sound_applies(sys, *problem.initial_set, problem.input_set)) {
+    // 2. what keeps the proven steps from reading the problem
+    const char *obstacle =
+        priv_standard_sound_obstacle(sys, *problem.initial_set, problem.input_set);
+    // 3. nothing: the proven steps
+    if (obstacle == nullptr) {
         return Steps<>(SoundSteps(sys, problem, *this));
     }
-    // 3. else CORA's recurrence: the matrices of the step and the input solution, once
+    // 4. else, with a warning, the recurrence: the matrices of the step and the inputs, once
+    aux_warn_unproven(obstacle);
     return Steps<>(StandardStepper<Zonotope>(sys, problem, *this));
 }
 
@@ -198,7 +225,8 @@ Steps<PolyZonotope> Standard::start(const LinearSys &sys,
                   "linear_step = coralean propagates zonotopes only; use linear_step = "
                   "closed_form for a PolyZonotope, or convert it: Zonotope(X0)");
     }
-    // 2. the proven steps take zonotopes only: CORA's recurrence
+    // 2. the proven steps take zonotopes only: the recurrence, with a warning
+    aux_warn_unproven("a polynomial zonotope");
     return Steps<PolyZonotope>(StandardStepper<PolyZonotope>(sys, problem, *this));
 }
 
