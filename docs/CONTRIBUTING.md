@@ -12,7 +12,9 @@ Read first: [Algorithms and certificates](#algorithms-and-certificates), [Design
   operations. Never port a formula of CORA that CORALean refutes: take the repaired form, name it in
   `docs/cora-differences.md`, and make the counterexample a test.
 - **One name, one algorithm, on every backend.** The backend changes the arithmetic only; no branch on the backend, the
-  device or the dtype chooses an algorithm, and no option `automatic` hides one.
+  device or the dtype chooses an algorithm, and no option `automatic` hides one. Only the
+  extra check that a certificate needs may run on `lean` alone (the exact check of `linprog`; optional elsewhere): it
+  confirms the answer of the same steps.
 - **No second version of the same algorithm.** The proven one replaces the other under the same name if it is as good.
   Different algorithms (`standard`, `wrapping_free`, `krylov`, ...) all stay, proven or not.
 - **An unproven algorithm says so** (`ReachSet::proven`, the `proof` of a help page). It needs a clear advantage and no known
@@ -42,6 +44,8 @@ Any system, any algorithm, any set representation, without changing the code aro
 - **`Tensor` operations and set classes**, not loops over `std::vector<double>`: batches, gradients and the GPU then need no
   code of their own. New tensors are made `like` an input. Layout is `(..., rows, cols)`.
 - **Sets are composed from sets**, and each operation is written once.
+- **As simple as possible:** reuse before you write, no option, class or layer without a second real use, dependencies one
+  way (dynamics use sets, sets use `Tensor`), and delete what a change makes unnecessary.
 - **One result and one problem type:** every `reach` returns `ReachSet<S>`, every `simulate` a `Trajectory`; `ReachProblem` and
   `SimulationProblem` serve every system. What is special to one is an extra field. Two plain results are a `std::pair`.
 - **No silent conversion of a set:** a `PolyZonotope` stays one. A missing operation is an error that names it.

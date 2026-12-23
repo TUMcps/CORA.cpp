@@ -21,6 +21,7 @@
 
 // CORA authors: Mark Wetzlinger
 // CORA: contSet/@zonotope/representsa_.m
+// CORALean: ContSet/Zonotope/Float/Operations/RepresentsaInterval
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 

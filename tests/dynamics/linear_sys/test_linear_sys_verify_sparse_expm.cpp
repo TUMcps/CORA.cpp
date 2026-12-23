@@ -17,6 +17,7 @@
 #include "cora/dynamics/algorithms.h"
 #include "cora/dynamics/linear_sys/linear_sys.h"
 #include "cora/global/tensor/tensor.h"
+#include "cora/global/tensor/tolerance.h"
 #include "cora/sets/zonotope/zonotope.h"
 #include "cora/specification/specification.h"
 #include "spec_testing.h"
@@ -92,7 +93,9 @@ void check_system(const std::string &name, const std::vector<double> &A) {
         check(r.verified == (factor > 1), w + "the verdict of the exponentials");
         if (!r.verified && r.falsification) {
             const Tensor x0 = r.falsification->x0;
-            check(aux_initial_set().contains(x0.reshape({1, kN})).all(),
+            check(aux_initial_set()
+                      .contains(x0.reshape({1, kN}), "exact", default_tol(DType::float64))
+                      .all(),
                   w + "the counterexample starts in R0");
             const double y =
                 (sys.A() * r.falsification->time).expm().matmul(x0.reshape({kN, 1})).data()[0];

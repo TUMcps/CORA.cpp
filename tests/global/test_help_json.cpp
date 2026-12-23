@@ -210,7 +210,15 @@ void proof_fields() {
     }
     check(listed, "its rows and their operations");
     // a private helper without a test of its own is listed and does not weaken the status
-    check(aux_any(reduce["rows"], "status", "none"), "the helper of reduce: " + reduce.dump());
+    bool helper = false;
+    for (const std::string &name : help_names()) {
+        const Json page = help_json(name);
+        const Json *proof = page.find("proof");
+        helper = helper ||
+                 (proof != nullptr && (*proof)["status"].text == "proven" &&
+                  proof->find("rows") != nullptr && aux_any((*proof)["rows"], "status", "none"));
+    }
+    check(helper, "a proven operation lists its helper without a test");
     // contains of the zonotope: tested, no method is proven
     const Json contains = help_json("Zonotope.contains")["proof"];
     check(contains["status"].text != "proven" && !aux_any(contains["variants"], "status", "proven"),

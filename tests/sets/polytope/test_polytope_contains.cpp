@@ -11,12 +11,14 @@
 // CORA authors: Niklas Kochdumper, Viktor Kotsev, Adrian Kulmburg, Mark Wetzlinger, Tobias Ladner
 // CORA: contSet/@polytope/contains_.m
 // PROPERTY: contSet/@polytope/contains_.m
+// PROPERTY: coracpp/polytope/contains_solver
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/global/error.h"
 #include "cora/global/settings.h"
 #include "cora/global/tensor/tensor.h"
+#include "cora/global/tensor/tolerance.h"
 #include "cora/sets/capsule/capsule.h"
 #include "cora/sets/con_poly_zono/con_poly_zono.h"
 #include "cora/sets/con_zonotope/con_zonotope.h"
@@ -55,7 +57,9 @@ void points(const std::string &b) {
         check(!P.contains(vec({-0.1, 0.5})), b + ": outside, left");
     }
     // the tolerance
-    check(H.contains(vec({1.0 + 1e-15, 0.5})), b + ": within the default tolerance");
+    check(!H.contains(vec({1.0 + 1e-15, 0.5})), b + ": exact by default");
+    check(H.contains(vec({1.0 + 1e-15, 0.5}), "exact", default_tol(DType::float64)),
+          b + ": within a tolerance");
     check(!H.contains(vec({1.0 + 1e-6, 0.5})), b + ": beyond the default tolerance");
     check(H.contains(vec({1.0 + 1e-6, 0.5}), "exact", 1e-5), b + ": a given tolerance");
     // a cloud of three points: inside, outside, a vertex

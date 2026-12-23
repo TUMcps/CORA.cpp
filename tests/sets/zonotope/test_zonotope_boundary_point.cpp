@@ -15,6 +15,7 @@
 #include "cora/global/rng.h"
 #include "cora/global/settings.h"
 #include "cora/global/tensor/tensor.h"
+#include "cora/global/tensor/tolerance.h"
 #include "cora/sets/zonotope/zonotope.h"
 #include "testing.h"
 
@@ -64,7 +65,8 @@ void the_point_is_on_the_boundary(const std::string &b) {
         for (const Tensor &s : {c, start}) {
             const Tensor x = Z.boundary_point(d, s);
             check(Z.contains(x, "exact", 1e-6), b + ": the boundary point is in the set");
-            check(!Z.contains(s + (x - s) * 1.001), b + ": a little further out it is not");
+            check(!Z.contains(s + (x - s) * 1.001, "exact", default_tol(DType::float64)),
+                  b + ": a little further out it is not");
             const Tensor along = x - s;
             const std::vector<double> a = along.data();
             const double t = a[0] / dir[0];
@@ -88,11 +90,13 @@ void a_large_zonotope(const std::string &b) {
         const Tensor x = Z.boundary_point(d);
         check(close(Z.zonotope_norm(x), std::vector<double>{1.0}, 1e-6),
               b + ": 50 x 100, from the center: norm 1");
-        check(Z.contains(x, "exact", 1e-6) && !Z.contains(x * 1.001),
+        check(Z.contains(x, "exact", 1e-6) &&
+                  !Z.contains(x * 1.001, "exact", default_tol(DType::float64)),
               b + ": 50 x 100, from the center: on the boundary");
         const Tensor start = Z.rand_point(1, rng).squeeze(0) * 0.5;
         const Tensor y = Z.boundary_point(d, start);
-        check(Z.contains(y, "exact", 1e-6) && !Z.contains(start + (y - start) * 1.001),
+        check(Z.contains(y, "exact", 1e-6) &&
+                  !Z.contains(start + (y - start) * 1.001, "exact", default_tol(DType::float64)),
               b + ": 50 x 100, from an interior start: on the boundary");
     }
 }
