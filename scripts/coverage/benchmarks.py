@@ -296,6 +296,11 @@ def line_counts(measured, status, groups, root, lean=None, apart=None):
         if name in suggested:
             out["suggestions"] += len(numbers)
             continue
+        # a kind that is not counted whatever its tags (bindings, registries)
+        kind = cov.excluded_whatever_tags(name, excluded)
+        if kind:
+            out["excluded"][kind] = out["excluded"].get(kind, 0) + len(numbers)
+            continue
         # a header counts a row that a .cpp file implements only if that file executed a line
         keys = file_rows(root, name, groups)
         if name.endswith(".h"):

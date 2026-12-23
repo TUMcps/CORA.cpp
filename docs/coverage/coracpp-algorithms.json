@@ -372,9 +372,19 @@
  "excluded": [
   {
    "kind": "bindings",
+   "whatever_tags": true,
    "reason": "the Python bindings of the C++ API: they call the algorithms, they are none",
    "paths": [
     "src/global/python/*"
+   ]
+  },
+  {
+   "kind": "registries",
+   "whatever_tags": true,
+   "reason": "names looked up in tables of registered strategies, and the clock of a deadline: no line computes what a verdict rests on",
+   "paths": [
+    "src/*_registry.cpp",
+    "include/*_registry.h"
    ]
   },
   {

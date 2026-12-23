@@ -50,7 +50,8 @@ of [coracpp-algorithms.json](coracpp-algorithms.json); [coracpp-algorithms.md](c
 them with their status and files. A source names its row with `// CORA.cpp: <key>`, a test with the same
 line, `// PROPERTY:` or `// ORACLE:`; the status is computed as for a CORA row. The same file lists the kinds of
 files that are not algorithmic and not counted in panel (b) of the status figure (Python bindings, tensor
-operations and backends, threads, options, errors, display, settings, class plumbing); `coverage.py --check` fails
+operations and backends, threads, options, errors, display, settings, class plumbing); the bindings and the
+registries of names are left out whatever tags their files carry. `coverage.py --check` fails
 for an executed file that is tagged to no row and is in none of these kinds.
 
 **Suggestions.** Code that only makes suggestions which other code then checks needs no proof: a wrong suggestion

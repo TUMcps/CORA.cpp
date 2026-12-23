@@ -134,7 +134,7 @@ class Checker(unittest.TestCase):
         add_ledger(self.root)
         self.assert_fails("`coracpp/global/linprog` is tagged by no source")
 
-    # every executed file is tagged to a row or in an excluded kind
+    # every executed file is tagged to a row or in an excluded kind, unless the kind takes tagged files
     def test_an_executed_file_must_be_tagged_or_excluded(self):
         add_ledger(self.root)
         write(self.root, "src/global/linprog.cpp", LINPROG)
@@ -157,6 +157,19 @@ class Checker(unittest.TestCase):
         write(self.root, "docs/coverage/benchmarks.json",
               json.dumps({"instances": {"A": {"lines": {"src/global/linprog.cpp": [5]}}}}))
         self.assert_fails("is in the excluded kind `threads` of docs/coverage/coracpp-algorithms.json and tagged")
+
+    # a kind with whatever_tags: the tags of its files are no problem
+    def test_a_kind_may_leave_its_files_out_whatever_their_tags(self):
+        add_ledger(self.root)
+        write(self.root, "src/global/linprog.cpp", LINPROG)
+        ledger = json.loads((self.root / "docs/coverage/coracpp-algorithms.json").read_text())
+        ledger["excluded"][0].update(whatever_tags=True)
+        ledger["excluded"][0]["paths"].append("src/global/linprog.cpp")
+        write(self.root, "docs/coverage/coracpp-algorithms.json", json.dumps(ledger))
+        write(self.root, "docs/coverage/benchmarks.json",
+              json.dumps({"instances": {"A": {"lines": {"src/global/linprog.cpp": [5]}}}}))
+        problems, _ = cov.run(self.root, check=False)
+        self.assertEqual([p for p in problems if "excluded kind" in p], [])
 
     def test_a_pattern_that_matches_no_file_fails(self):
         add_ledger(self.root)
