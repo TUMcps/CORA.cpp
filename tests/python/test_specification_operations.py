@@ -46,11 +46,11 @@ class Windows(unittest.TestCase):
         self.assertFalse(spec.check_points(P, [1.5, 0.0]))
 
     # an invariant and a reach set
-    def test_an_invariant_must_intersect(self):
+    def test_an_invariant_must_contain(self):
         spec = cora.specification.Specification.invariant(box(0, 1, 0, 1))
         self.assertEqual(spec.type, "invariant")
         self.assertTrue(spec.check(cora.sets.Zonotope(np.array([0.5, 0.5]), 0.1 * np.eye(2))))
-        self.assertFalse(spec.check(cora.sets.Zonotope(np.array([3.0, 3.0]), 0.1 * np.eye(2))))
+        self.assertFalse(spec.check(cora.sets.Zonotope(np.array([1.05, 0.5]), 0.1 * np.eye(2))))
 
     def test_a_reach_set_is_checked_against_the_window(self):
         # the sets of three steps and the points at their borders

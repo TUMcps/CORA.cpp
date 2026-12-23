@@ -2072,7 +2072,7 @@
  },
  "rows": {
   "contSet/zonotope/isIntersecting_": "\"apart\" of the checked exact method is proved by priv_separates (row coracpp/zonotope/separates); the approx box test has no theorem, and \"intersecting\" is the solver's answer",
-  "contSet/polytope/contains_": "a set is inside, and a point at a positive tolerance, if it is violated by at most the tolerance, which no theorem takes; the verdicts of the hybrid and neural-network benchmarks rest on it (points at tolerance 0 are the row coracpp/polytope/contains_exact)",
+  "contSet/polytope/contains_": "points at a positive tolerance, and sets at a tolerance the caller passes, are inside if violated by at most it, and sets of classes without directed bounds are held by a support function at its rounding: no theorem takes either (points at tolerance 0 are the row coracpp/polytope/contains_exact, zonotopes and intervals at tolerance 0 the row coracpp/polytope/row_bounds)",
   "coracpp/neuralNetwork/lean_root_check": "the output set is `GraphNet.evaluateGraph`'s, but no theorem states yet that a positive margin of A y - b over it proves the property",
   "coracpp/global/linprog_simplex": "the solver only suggests: test_lean_linprog compares its answers (`linprogFloat`, no theorem); what is proven is linprog's check of them",
   "contSet/polytope/priv_feasiblePoint": "the feasible point is the solver's raw answer (`chebyshevCenterFloat`, no theorem)",
