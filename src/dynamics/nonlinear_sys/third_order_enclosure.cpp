@@ -5,7 +5,12 @@
 // and l, so each set of three indices is derived once, on the first call. An entry that is
 // identically 0 is skipped (none).
 //
-// Raises Error::dimension_mismatch if x or u is no column of the system's dimension.
+// The derivatives and their ranges are CORALean's (DynExpr.diff, DynExpr.encloseFloat: the
+// theorem thirdEncloseFloat), so an entry has its range only where f and its derivatives are
+// defined on the whole box.
+//
+// Raises Error::dimension_mismatch if x or u is no column of the system's dimension, and
+// Error::out_of_domain if the box leaves the domain of f.
 //
 // Syntax:
 //           T = sys.third_order_enclosure(x);
@@ -21,13 +26,13 @@
 //
 // See also: hessian_enclosure
 
-// Authors:       Claude Opus 5.5
+// Authors:       Claude Opus 5.5, Claude Sonnet 5.6
 // Written:       02-November-2026
-// Last update:   02-December-2026
+// Last update:   23-December-2026
 // Reviewed:      ---
 
 // CORA.cpp only: a member of NonlinearSys, split from nonlinear_sys.cpp
-// CORA.cpp: coracpp/nonlinearSys/derivative_evaluation
+// CORA.cpp: coracpp/nonlinearSys/third_order_enclosure
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
@@ -35,6 +40,7 @@
 #include "cora/global/expr.h"
 #include "cora/global/settings.h"
 #include "cora/global/tensor/tensor.h"
+#include "dynamics/nonlinear_sys/private/priv_domain.h"
 #include "dynamics/nonlinear_sys/private/priv_third_order.h" // IWYU pragma: keep
 
 #include <array>
@@ -53,19 +59,23 @@ namespace cora::dynamics {
 namespace {
 // Steps -------------------------------------------------------------------------------------------
 
-/// The third derivatives T (i, j, k, l) of the outputs by the variables, from the Hessian: the six
-/// orders of (j, k, l) share one expression.
-void aux_third_derivatives(std::vector<Expr> &T, const std::vector<Expr> &hessian, int64_t r,
-                           int64_t d) {
+/// The third derivatives T (i, j, k, l) of the components f by the d variables, by the rules of
+/// the proven derivatives: f_i by z_j, z_k and z_l for j <= k <= l, at the six orders of
+/// (j, k, l) one tree.
+void aux_third_derivatives(std::vector<Expr> &T, const std::vector<Expr> &f, int64_t d) {
+    const int64_t r = int64_t(f.size());
     T.assign(std::size_t(r * d * d * d), Expr(0.0));
+    // the position of the entry i, (j, k, l)
     auto at = [d](int64_t i, const std::array<int64_t, 3> &p) {
         return std::size_t(((i * d + p[0]) * d + p[1]) * d + p[2]);
     };
     for (int64_t i = 0; i < r; ++i) {
         for (int64_t j = 0; j < d; ++j) {
+            const Expr first = priv_diff(f[std::size_t(i)], int(j));
             for (int64_t k = j; k < d; ++k) {
+                const Expr second = priv_diff(first, int(k));
                 for (int64_t l = k; l < d; ++l) {
-                    const Expr t = hessian[std::size_t((i * d + j) * d + k)].diff(int(l));
+                    const Expr t = priv_diff(second, int(l));
                     for (const std::array<int64_t, 3> &p :
                          {std::array<int64_t, 3>{j, k, l}, std::array<int64_t, 3>{j, l, k},
                           std::array<int64_t, 3>{k, j, l}, std::array<int64_t, 3>{k, l, j},
@@ -76,6 +86,26 @@ void aux_third_derivatives(std::vector<Expr> &T, const std::vector<Expr> &hessia
             }
         }
     }
+}
+
+/// The ranges of the entries of T that are not identically 0 over the variables z, by the proven
+/// enclosure (DynExpr.encloseFloat); none for the others.
+std::vector<std::optional<Range>> aux_enclose(const std::vector<Expr> &T,
+                                              const std::vector<Range> &z) {
+    std::vector<Expr> nonzero;
+    for (const Expr &e : T) {
+        if (!e.is_zero()) {
+            nonzero.push_back(e);
+        }
+    }
+    const std::vector<Range> ranges = priv_enclose(nonzero, z);
+    std::vector<std::optional<Range>> out;
+    out.reserve(T.size());
+    std::size_t next = 0;
+    for (const Expr &e : T) {
+        out.push_back(e.is_zero() ? std::nullopt : std::optional<Range>(ranges[next++]));
+    }
+    return out;
 }
 
 } // namespace
@@ -92,12 +122,14 @@ NonlinearSys::third_order_enclosure(const Range &x, const std::optional<Range> &
         validate_point(x.lo, u ? std::optional<Tensor>(u->lo) : std::nullopt);
     }
 
-    // 1. the number of variables: states and inputs
+    // 1. the box lies in the domain of f and of its derivatives
+    priv_check_domain(*this, x, u);
+    // 2. the number of variables: states and inputs
     const int64_t d = n_ + m_;
-    // 2. the third derivatives, once
-    std::call_once(third_->once, [&] { aux_third_derivatives(third_->T, hessian_, r_, d); });
-    // 3. the enclosure of the nonzero ones
-    return Expr::enclose_nonzero(third_->T, variables(x, u));
+    // 3. the third derivatives, once
+    std::call_once(third_->once, [&] { aux_third_derivatives(third_->T, f_, d); });
+    // 4. the enclosure of the nonzero ones
+    return aux_enclose(third_->T, priv_range_variables(x, u));
 }
 
 } // namespace cora::dynamics
