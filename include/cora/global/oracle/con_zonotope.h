@@ -30,6 +30,7 @@
 #include "cora/global/oracle/zonotope.h"
 #include "cora/global/tensor/tensor.h"
 #include "cora/sets/con_zonotope/con_zonotope.h"
+#include "cora/sets/polytope/polytope.h"
 
 #include <cstdint>
 #include <optional>
@@ -96,6 +97,8 @@ class ConZonotope {
 
     /// The intersection with another constrained zonotope.
     ConZonotope intersect(const ConZonotope &cz2) const;
+    /// `conZonotope.intersectHPolytopeFactors`: a factor per inequality of P, none if empty.
+    std::optional<ConZonotope> intersect_factors(const cora::sets::Polytope &P) const;
 
     /// The convex hull of the constrained zonotope and another one.
     ConZonotope convex_hull(const ConZonotope &cz2) const;

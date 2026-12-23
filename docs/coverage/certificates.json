@@ -1043,7 +1043,8 @@
     "tests/global/oracle/test_lean_con_zonotope.cpp"
    ],
    "rows": [
-    "contSet/conZonotope/and_"
+    "contSet/conZonotope/and_",
+    "contSet/polytope/and_"
    ]
   },
   "conZonotope.b": {
@@ -1239,6 +1240,23 @@
    "rows": [
     "contSet/conZonotope/approximateBoundsWithGPU"
    ]
+  },
+  "conZonotope.intersectHPolytopeFactors": {
+   "handler": "src/CORALean/Examples/Oracle/Ops/ConZonotopeOps.lean: handleConZonotopeOp",
+   "lean": [
+    "Float.ConZonotope.intersectHPolytopeFactors"
+   ],
+   "theorems": [
+    {
+     "name": "CORALean.Float.ConZonotope.intersectHPolytopeFactors_outer",
+     "states": "encloses (outer)"
+    }
+   ],
+   "status": "proven",
+   "tests": [
+    "tests/global/oracle/test_lean_con_zonotope.cpp"
+   ],
+   "rows": []
   },
   "conZonotope.intersectStrip": {
    "handler": "src/CORALean/Examples/Oracle/Ops/ConZonotopeOps.lean: handleConZonotopeOp",
@@ -16474,6 +16492,7 @@
     "conZonotope.compact",
     "conZonotope.conIntersect",
     "conZonotope.empty",
+    "conZonotope.intersectHPolytopeFactors",
     "conZonotope.isBounded",
     "interval.conZonotope",
     "zonotope.conZonotope"
@@ -16484,7 +16503,7 @@
      "ops": [
       "conZonotope.and"
      ],
-     "certified": false
+     "certified": true
     },
     "contSet/conZonotope/cartProd_": {
      "ops": [
@@ -16514,6 +16533,12 @@
      "ops": [
       "interval.conZonotope",
       "zonotope.conZonotope"
+     ],
+     "certified": true
+    },
+    "contSet/polytope/and_": {
+     "ops": [
+      "conZonotope.and"
      ],
      "certified": true
     },
@@ -22241,7 +22266,7 @@
      "ops": [
       "polytope.and"
      ],
-     "certified": false
+     "certified": true
     },
     "contSet/polytope/box": {
      "ops": [
