@@ -5,10 +5,11 @@
 // solves the equation to the precision of the method, and P - aI is the product L'L of its
 // factor; the certificate that accepts it gives |e^{tA} x| <= sqrt(upper / lower) e^{rate t} |x|
 // at sampled times and unit vectors x, with rate < 0; the check refuses the identity as the
-// weight of an unstable matrix. The 2-norm of the error that windows of local errors eps_j carry,
-// E_{j+1} = e^{A dt_j} E_j + e_j for random e_j of norm eps_j, is at most the bound of
-// RestartedBound after each window (the bound grows with the local errors), and carry_min is the
-// smaller of its two arguments.
+// weight of an unstable matrix, and every wrong weight (NaN, Inf, zero, negated, not symmetric,
+// wrong factor or shift) is refused or its bound holds. The 2-norm of the error that windows of
+// local errors eps_j carry, E_{j+1} = e^{A dt_j} E_j + e_j for random e_j of norm eps_j, is at most
+// the bound of RestartedBound after each window (the bound grows with the local errors), and
+// carry_min is the smaller of its two arguments.
 
 // Authors:       Claude Sonnet 5.5, Claude Sonnet 5.6
 // Written:       21-December-2026
@@ -31,6 +32,7 @@
 #include <cmath>
 #include <cstddef>
 #include <cstdint>
+#include <limits>
 #include <string>
 #include <vector>
 
@@ -99,6 +101,51 @@ void the_weight_solves_the_equation(const Tensor &A, LyapunovMethod method, cons
     check(method != LyapunovMethod::schur || c.ok, w + ": the Schur weight is accepted");
 }
 
+/// A wrong proposal of a weight is refused, or its bound holds: of an unstable matrix every one is
+/// refused.
+void wrong_weights(const Tensor &A, const std::string &w, Rng &rng) {
+    const int64_t n = A.shape()[0];
+    const LyapunovWeight good =
+        priv_lyapunov_solve(SparseMatrix::from_dense(A), LyapunovMethod::schur);
+    const Tensor unstable = A + Tensor::eye(n) * 20.0;
+    const auto filled = [&](double v) { return std::vector<double>(std::size_t(n * n), v); };
+    std::vector<double> negated = good.P, asymmetric = good.P, half = good.L;
+    for (double &v : negated) {
+        v = -v;
+    }
+    asymmetric[1] += 1.0;
+    for (double &v : half) {
+        v *= 0.5;
+    }
+    const double nan = std::numeric_limits<double>::quiet_NaN();
+    const double inf = std::numeric_limits<double>::infinity();
+    const std::vector<std::vector<double>> Ps = {filled(nan), filled(inf), filled(-inf),
+                                                 filled(0.0), negated,     asymmetric,
+                                                 good.P},
+                                           Ls = {filled(nan), filled(inf), filled(0.0), half,
+                                                 good.L};
+    // every pair of P and L with every shift a
+    for (const std::vector<double> &P : Ps) {
+        for (const std::vector<double> &L : Ls) {
+            for (const double a : {nan, inf, -inf, -1.0, 0.0, good.a, 1e300}) {
+                const LyapunovCertificate bad =
+                    priv_lyapunov_certificate(SparseMatrix::from_dense(unstable), P, L, a);
+                check(!bad.ok, w + ": no weight of an unstable matrix is accepted");
+                const LyapunovCertificate c =
+                    priv_lyapunov_certificate(SparseMatrix::from_dense(A), P, L, a);
+                if (!c.ok) {
+                    continue;
+                }
+                const Tensor E = A.expm();
+                const Tensor x = Tensor::from_data(rng.uniform(size_t(n), -1.0, 1.0), {n, 1});
+                const double bound = std::sqrt(c.upper / c.lower) * std::exp(c.rate);
+                check(norm2(E.matmul(x).data()) <= bound * norm2(x.data()) * (1 + 1e-9) + 1e-12,
+                      w + ": an accepted weight bounds the flow");
+            }
+        }
+    }
+}
+
 } // namespace
 
 
@@ -131,6 +178,7 @@ int main() {
             }
         }
         check(flow, w + ": |e^{tA} x| <= sqrt(upper / lower) e^{rate t} |x|");
+        wrong_weights(A, w, rng);
         // 3. the weight I of an unstable matrix is refused
         const Tensor unstable = A + Tensor::eye(n) * 20.0;
         const LyapunovCertificate bad =

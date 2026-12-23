@@ -41,10 +41,12 @@
 #include "cora/global/error.h"
 #include "cora/global/settings.h"
 #include "cora/global/tensor/tolerance.h"
+#include "global/priv_linprog.h"
 
 #include <algorithm>
 #include <cmath>
 #include <cstddef>
+#include <functional>
 #include <limits>
 #include <utility>
 #include <vector>
@@ -56,6 +58,9 @@ namespace cora {
 namespace {
 
 constexpr double kInf = std::numeric_limits<double>::infinity();
+
+/// The change of the answers that a test sets (priv_tamper_linprog), usually none.
+std::function<void(const LinProg &, LinProgResult &)> aux_tamper;
 constexpr int kMaxPivots = 200000;
 
 /// How one original variable is written with nonnegative ones: x = offset + s1 y[c1] + s2 y[c2].
@@ -485,9 +490,17 @@ std::vector<LinProgResult> linprog_costs(const LinProg &lp,
     // 5. each cost is solved on the prepared constraints
     for (const std::vector<double> &f : costs) {
         out.push_back(P.feasible ? aux_optimize(lp, P, f) : LinProgResult{});
+        if (aux_tamper) {
+            aux_tamper(lp, out.back());
+        }
     }
     // 6. result
     return out;
+}
+
+void detail::priv_tamper_linprog(std::function<void(const LinProg &, LinProgResult &)> tamper) {
+    // 1. the change of the answers, none to end it
+    aux_tamper = std::move(tamper);
 }
 
 LinProg linprog_scale_rows(LinProg lp, double keep) {
