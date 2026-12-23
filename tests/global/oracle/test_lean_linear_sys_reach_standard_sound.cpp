@@ -283,6 +283,7 @@ void step_sizes(Seen &seen) {
     });
 }
 
+
 // The public call ---------------------------------------------------------------------------------
 
 /// The state-space set of a zonotope of sys.reach: its last n generators are the box.

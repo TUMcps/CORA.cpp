@@ -51,6 +51,8 @@
 namespace cora::lean {
 
 class ConPolyZono;
+
+
 // The operands ------------------------------------------------------------------------------------
 
 /// A request operand in wire form, built implicitly from the types an op takes.

@@ -61,7 +61,7 @@ namespace cora::sets {
 
 namespace {
 
-/// The Newton steps of the root in the norm of a row, as CORALean's bound of a capsule takes them.
+/// The Newton steps of the root in the norm of a row of a capsule's bound.
 constexpr int kRootSteps = 20;
 
 /// A set as the bounds read it: a center, generators as rows and a box of shifts, a box, or a
@@ -210,6 +210,9 @@ double aux_box_bound(const Row &a, const Row &lo, const Row &hi) {
     }
     return sum;
 }
+
+
+// The root and the capsule -----------------------------------------------------------------------
 
 /// The root of x from above by Newton's iteration from (x + 1) / 2, a step never growing.
 double aux_sqrt_up(double x) {

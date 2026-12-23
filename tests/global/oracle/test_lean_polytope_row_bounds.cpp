@@ -179,6 +179,7 @@ int main() {
         for (const int n : {1, 2, 3, 6}) {
             for (const int p : {1, 3}) {
                 for (int shift = 0; shift < 7; ++shift) {
+                    // a capsule, and dependent factors bound by alpha1 = alpha2
                     const Tensor A = rnd.matrix(p, n), G = rnd.matrix(2, n);
                     const Capsule C(rnd.matrix(1, n).reshape(Shape{n}), G.slice(0, 0, 1).squeeze(0),
                                     rnd.uniform(0.0, 0.5));
