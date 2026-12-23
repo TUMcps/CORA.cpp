@@ -22,9 +22,9 @@
 //    [1] M. Althoff, O. Stursberg, M. Buss. "Computing reachable sets of hybrid systems using a
 //        combination of zonotopes and polytopes", Nonlinear Analysis: Hybrid Systems 4(2), 2010.
 
-// Authors:       Claude Sonnet 5.5, Claude Opus 5.5
+// Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Claude Sonnet 5.6
 // Written:       03-November-2026
-// Last update:   18-November-2026
+// Last update:   22-December-2026
 // Reviewed:      ---
 
 // CORA authors: Niklas Kochdumper, Matthias Althoff
@@ -35,6 +35,7 @@
 #include "cora/global/tensor/tensor.h"
 #include "cora/global/tensor/tolerance.h"
 #include "cora/sets/zonotope/zonotope.h"
+#include "sets/cont_set/private/priv_check_finite.h"
 #include "sets/zonotope/private/priv.h"
 
 #include <cstddef>
@@ -100,21 +101,23 @@ std::pair<Tensor, Tensor> aux_degenerate(const Tensor &c, const Tensor &G, int64
 // ===========================================  MAIN  =========================================== //
 
 std::pair<Tensor, Tensor> priv_zonotope_halfspaces(const Zonotope &Z_in) {
-    // 1. the zonotope without zero generators
-    const Zonotope Z = Z_in.compact("zeros", machine_eps(Z_in.center().dtype()));
-    // 2. the center as a column and the generators as columns
+    // 1. no halfspaces of NaN: they would be those of a point
+    priv_check_finite(Z_in);
+    // 2. the zonotope without zero generators
+    const Zonotope Z = Z_in.compact("zeros", 0.0);
+    // 3. the center as a column and the generators as columns
     const Tensor &c = Z.center().expand_dims(-1), &G = Z.generators().matrix_transpose();
-    // 3. the dimension and the number of generators
+    // 4. the dimension and the number of generators
     const int64_t n = Z.dim(), m = G.shape().back();
-    // 4. without generators the zonotope is a point
+    // 5. without generators the zonotope is a point
     if (m == 0) {
         return aux_point(c);
     }
-    // 5. a full-dimensional zonotope has the facets of its cross products
+    // 6. a full-dimensional zonotope has the facets of its cross products
     if (Z.is_full_dim(numerics::kDegenerateZonotope)) {
         return aux_full_dim(Z);
     }
-    // 6. a degenerate one: the facets of its projection, and two halfspaces per flat direction
+    // 7. a degenerate one: the facets of its projection, and two halfspaces per flat direction
     return aux_degenerate(c, G, n, m);
 }
 

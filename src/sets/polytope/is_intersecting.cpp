@@ -11,6 +11,7 @@
 // halfspace. In one dimension the interval enclosures decide. Not a batch.
 // Without the check (linprog_checked: the default off the lean backend) the sets are apart where
 // the solver says so, within its tolerance.
+// Data that is not finite is refused (Error::reach_set_explosion, priv_check_data).
 //
 // Syntax:
 //           res = P.is_intersecting(S);
@@ -65,6 +66,7 @@
 #include "cora/sets/zonotope/zonotope.h"
 #include "global/format.h"
 #include "sets/con_zonotope/private/priv.h"
+#include "sets/cont_set/private/priv_check_data.h"
 #include "sets/polytope/private/priv.h"
 #include "sets/zonotope/private/priv.h"
 
@@ -109,6 +111,10 @@ void aux_factor_box(LinProg &lp, std::size_t first) {
 /// The least violation t of the rows over the points of the constrained zonotope: min t with
 /// H x - t <= d, He x = de, x = c + G xi, |xi| <= 1, A xi = b.
 bool aux_meets_con_zonotope(const HostH &H, const ConZonotope &cz) {
+    // an offset without a point: empty, and linprog_certify takes finite data only
+    if (priv_infeasible_offset(H.b, H.be)) {
+        return false;
+    }
     const HostConZonotope Z = priv_host_con_zonotope(cz);
     const std::size_t n = std::size_t(Z.n), m = std::size_t(Z.m), width = 1 + n + m;
     LinProg lp;
@@ -153,6 +159,10 @@ bool aux_meets_con_zonotope(const HostH &H, const ConZonotope &cz) {
 /// Whether the polytope meets every zonotope of a bundle: x in P and in each one, with the slacks
 /// s >= 0 of the rows summing to zero (the equalities of P count too).
 bool aux_meets_bundle(const HostH &H, const ZonoBundle &bundle) {
+    // an offset without a point: empty, and linprog_certify takes finite data only
+    if (priv_infeasible_offset(H.b, H.be)) {
+        return false;
+    }
     const std::size_t n = std::size_t(H.n), p = H.A.size();
     std::size_t width = n + p;
     for (const Zonotope &Z : bundle.zonotopes()) {
@@ -202,6 +212,10 @@ bool aux_meets_bundle(const HostH &H, const ZonoBundle &bundle) {
 /// Whether a point in the convex hull of the vertices V (n, p) satisfies the rows of H: the
 /// weights are nonnegative and sum to one.
 bool aux_meets_vertices(const HostH &H, const Rows &V) {
+    // an offset without a point: empty, and linprog_certify takes finite data only
+    if (priv_infeasible_offset(H.b, H.be)) {
+        return false;
+    }
     const std::size_t n = std::size_t(H.n), p = V.size();
     LinProg lp;
     lp.n = int(n + p);
@@ -248,7 +262,9 @@ double aux_lowest(const ContSet &S, const Row &a, const Tensor &like) {
     for (double &x : negated) {
         x = -x;
     }
-    return -S.support_function(priv_vector_tensor(like, negated)).item();
+    const Tensor value = S.support_function(priv_vector_tensor(like, negated));
+    priv_check_points(value);
+    return -value.item();
 }
 
 /// Whether two polytopes meet, by the forms they hold.
@@ -288,7 +304,7 @@ bool aux_not_beyond(const Polytope &P, const ContSet &S, double tol) {
     for (std::size_t i = 0; i < H.Ae.size(); ++i) {
         const double low = aux_lowest(S, H.Ae[i], C.A);
         const double high = S.support_function(priv_vector_tensor(C.A, H.Ae[i])).item();
-        if (!(low <= H.be[i] && H.be[i] <= high) && !within_tol(H.be[i], low, tol) &&
+        if ((H.be[i] < low || H.be[i] > high) && !within_tol(H.be[i], low, tol) &&
             !within_tol(H.be[i], high, tol)) {
             return false;
         }
@@ -431,8 +447,8 @@ bool Polytope::is_intersecting(const Polytope &S, const std::string &method, Tol
         aux_check_inputs(*this, tol_arg, A_, V_, S, method);
     }
 
-    // 1. tolerance
-    const double tol = resolve_tol(tol_arg, (is_h_rep() ? A_ : V_).dtype());
+    // 1. the tolerance, of finite data only
+    const double tol = priv_finite_tol(tol_arg, (is_h_rep() ? A_ : V_).dtype(), *this, S);
 
     // 2. the whole space meets every set that is not empty
     if (priv_is_fullspace(*this)) {
@@ -463,14 +479,17 @@ bool Polytope::is_intersecting(const ConZonotope &S, const std::string &method, 
         aux_check_inputs(*this, tol_arg, A_, V_, S, method);
     }
 
-    // 1. the tolerance is checked; the exact test needs none
+    // 1. data that is not finite proves nothing
+    priv_check_data(*this);
+    priv_check_data(S);
+    // 2. the tolerance is checked; the exact test needs none
     static_cast<void>(resolve_tol(tol_arg, (is_h_rep() ? A_ : V_).dtype()));
 
-    // 2. R^n meets every set that is not empty; else the program over both
+    // 3. R^n meets every set that is not empty; else the program over both
     if (priv_is_fullspace(*this)) {
         return !S.interval().is_empty();
     }
-    // 3. the program over both
+    // 4. the program over both
     return aux_meets_con_zonotope(priv_host_h(constraints()), S);
 }
 
@@ -481,8 +500,8 @@ bool Polytope::is_intersecting(const Zonotope &Z, const std::string &method, Tol
         aux_check_inputs(*this, tol_arg, A_, V_, Z, method);
     }
 
-    // 1. tolerance
-    const double tol = resolve_tol(tol_arg, (is_h_rep() ? A_ : V_).dtype());
+    // 1. the tolerance, of finite data only
+    const double tol = priv_finite_tol(tol_arg, (is_h_rep() ? A_ : V_).dtype(), *this, Z);
 
     // 2. whether they meet
     return aux_meets_set(*this, Z, method, tol,
@@ -496,8 +515,8 @@ bool Polytope::is_intersecting(const Interval &I, const std::string &method, Tol
         aux_check_inputs(*this, tol_arg, A_, V_, I, method);
     }
 
-    // 1. tolerance
-    const double tol = resolve_tol(tol_arg, (is_h_rep() ? A_ : V_).dtype());
+    // 1. the tolerance, of finite data only
+    const double tol = priv_finite_tol(tol_arg, (is_h_rep() ? A_ : V_).dtype(), *this, I);
     // 2. an empty interval meets nothing
     if (I.is_empty()) {
         return false;
@@ -514,8 +533,8 @@ bool Polytope::is_intersecting(const ZonoBundle &S, const std::string &method, T
         aux_check_inputs(*this, tol_arg, A_, V_, S, method);
     }
 
-    // 1. tolerance
-    const double tol = resolve_tol(tol_arg, (is_h_rep() ? A_ : V_).dtype());
+    // 1. the tolerance, of finite data only
+    const double tol = priv_finite_tol(tol_arg, (is_h_rep() ? A_ : V_).dtype(), *this, S);
 
     // 2. whether they meet
     return aux_meets_set(*this, S, method, tol,
@@ -532,8 +551,8 @@ Mask Polytope::is_intersecting(const Tensor &p, const std::string &method, Tol t
         aux_check_inputs(*this, tol_arg, is_h_rep() ? A_ : V_, method, p);
     }
 
-    // 1. tolerance
-    const double tol = resolve_tol(tol_arg, (is_h_rep() ? A_ : V_).dtype());
+    // 1. the tolerance, of finite data only
+    const double tol = priv_finite_tol(tol_arg, (is_h_rep() ? A_ : V_).dtype(), *this, p);
     // 2. a point meets the set if it lies in it
     return contains(p, method, tol);
 }

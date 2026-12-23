@@ -32,9 +32,9 @@
 //    [1] K. Makino, M. Berz. "Taylor models and other validated functional inclusion methods",
 //        International Journal of Pure and Applied Mathematics, 2003.
 
-// Authors:       Claude Opus 5.5
+// Authors:       Claude Opus 5.5, Claude Sonnet 5.6
 // Written:       15-December-2026
-// Last update:   ---
+// Last update:   22-December-2026
 // Reviewed:      ---
 
 // CORA.cpp only: CORA writes the derivatives out in each function (sin.m, exp.m, log.m, ...)
@@ -75,6 +75,9 @@ Bounds aux_mul(const Bounds &a, const Bounds &b) { return cora::detail::times_ze
 
 /// The quotient of two intervals, the divisor without 0.
 Bounds aux_div(const Bounds &a, const Bounds &b) {
+    if (cora::detail::has_nan(a, b)) {
+        return cora::detail::nan_interval();
+    }
     return cora::detail::hull_of_corners({a.lo / b.lo, a.lo / b.hi, a.hi / b.lo, a.hi / b.hi});
 }
 

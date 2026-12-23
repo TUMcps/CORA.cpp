@@ -3,6 +3,7 @@
 // The set is tested, not converted: the converted set is not returned. A polytope without
 // constraints (R^n) or without vertices answers by a table for an empty object (it is a "polytope",
 // a "hyperplane" and an "interval", no "origin", "point" or "parallelotope"). Not a batch.
+// Data that is not finite is refused (Error::reach_set_explosion, priv_check_data).
 //
 // Syntax:
 //           res = P.representsa(type);
@@ -35,9 +36,9 @@
 //
 // See also: Polytope::is_bounded, Polytope::is_full_dim, Polytope::contains
 
-// Authors:       Claude Sonnet 5.5, Claude Opus 5.5
+// Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Claude Sonnet 5.6
 // Written:       06-November-2026
-// Last update:   02-December-2026
+// Last update:   22-December-2026
 // Reviewed:      ---
 
 // CORA authors: Viktor Kotsev, Mark Wetzlinger, Adrian Kulmburg
@@ -54,6 +55,7 @@
 #include "cora/sets/interval/interval.h"
 #include "cora/sets/polytope/polytope.h"
 #include "global/blocks.h"
+#include "sets/cont_set/private/priv_check_data.h"
 #include "sets/cont_set/private/priv_set_type.h"
 #include "sets/polytope/private/priv.h"
 
@@ -311,8 +313,8 @@ bool Polytope::representsa(const std::string &type, Tol tol_arg) const {
         aux_check_inputs(*this, type, tol_arg, A_, V_);
     }
 
-    // 1. tolerance
-    const double tol = resolve_tol(tol_arg, (is_h_rep() ? A_ : V_).dtype());
+    // 1. the tolerance, of finite data only
+    const double tol = priv_finite_tol(tol_arg, (is_h_rep() ? A_ : V_).dtype(), *this);
     // 2. an empty object: the table of CORA
     if (aux_empty_object(*this)) {
         return aux_empty_object_answer(*this, type);

@@ -1,6 +1,7 @@
 // compact - fewer generators for the same set
 //
 // A batch drops what every member drops.
+// A generator with a NaN entry stays: it is never dropped into a finite result.
 //
 // Syntax:
 //           Zres = Z.compact();
@@ -21,9 +22,9 @@
 //
 // See also: reduce, box
 
-// Authors:       Claude Sonnet 5.5, Claude Opus 5.5
+// Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Claude Sonnet 5.6
 // Written:       03-November-2026
-// Last update:   02-December-2026
+// Last update:   22-December-2026
 // Reviewed:      ---
 
 // CORA authors: Mark Wetzlinger, Matthias Althoff
@@ -53,13 +54,16 @@ namespace cora::sets {
 namespace {
 // Zero generators ---------------------------------------------------------------------------------
 
-/// The generators of norm > tol (and not all zero); of a batch, those that
-/// some member keeps.
+/// The generators that are not all zero and, for tol > 0, of a norm not <= tol (a NaN norm
+/// stays); of a batch, those that some member keeps.
 Tensor aux_nonzero_filter(const Tensor &G, double tol) {
     const Tensor values = G.detach(); // the choice carries no gradient
-    const Tensor entries = values.not_equal(values.zeros_like());
-    const Tensor norm = values.vector_norm(Tensor::Norm::two, -1);
-    Tensor keep = entries.any(-1).multiply(norm.greater(norm.full_like(norm.shape(), tol)));
+    Tensor keep = values.not_equal(values.zeros_like()).any(-1);
+    if (tol > 0) {
+        const Tensor norm = values.vector_norm(Tensor::Norm::two, -1);
+        const Tensor small = norm.less_equal(norm.full_like(norm.shape(), tol));
+        keep = keep.multiply(small.ones_like() - small);
+    }
     while (keep.ndim() > 1) {
         keep = keep.any(0);
     }

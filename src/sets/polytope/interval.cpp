@@ -3,6 +3,7 @@
 // A vertex polytope takes the least and the largest value of its vertices (also for a batch); a
 // halfspace polytope solves two linear programs per dimension (not a batch). The empty set gives
 // the empty interval.
+// Data that is not finite is refused (Error::reach_set_explosion, priv_check_data).
 //
 // Syntax:
 //           I = P.interval();
@@ -15,9 +16,9 @@
 //
 // See also: box, Polytope::center
 
-// Authors:       Claude Sonnet 5.5, Claude Opus 5.5
+// Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Claude Sonnet 5.6
 // Written:       04-November-2026
-// Last update:   02-December-2026
+// Last update:   22-December-2026
 // Reviewed:      ---
 
 // CORA authors: Matthias Althoff, Viktor Kotsev, Mark Wetzlinger
@@ -27,6 +28,7 @@
 
 #include "cora/sets/interval/interval.h"
 #include "cora/sets/polytope/polytope.h"
+#include "sets/cont_set/private/priv_check_data.h"
 #include "sets/polytope/private/priv.h"
 
 #include <cstdint>
@@ -37,22 +39,24 @@ namespace cora::sets {
 // ===========================================  MAIN  =========================================== //
 
 Interval Polytope::interval_impl() const {
-    // 1. dimension
+    // 1. data that is not finite proves nothing
+    priv_check_data(*this);
+    // 2. dimension
     const int64_t n = dim();
-    // 2. the vertices
+    // 3. the vertices
     if (is_v_rep()) {
         if (V_.size(-2) == 0) {
             return Interval::empty(n);
         }
         return {V_.min(-2), V_.max(-2)};
     }
-    // 3. the bounds of the halfspaces
+    // 4. the bounds of the halfspaces
     const auto bounds = priv_box_bounds(priv_host_h(constraints()));
-    // 4. no point: empty
+    // 5. no point: empty
     if (!bounds) {
         return Interval::empty(n);
     }
-    // 5. the interval
+    // 6. the interval
     return {priv_vector_tensor(A_, bounds->first), priv_vector_tensor(A_, bounds->second)};
 }
 

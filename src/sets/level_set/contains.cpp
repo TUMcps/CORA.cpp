@@ -7,6 +7,7 @@
 // tol, '==' needs both bounds within tol of 0 (docs/cora-differences.md). The empty interval is
 // contained. Each point has a flag of its own. Raises Error::dimension_mismatch if the last
 // dimension of the points is not n, or if the interval is not a single interval of dimension n.
+// Data that is not finite is refused (Error::reach_set_explosion, priv_check_data).
 //
 // Syntax:
 //           mask = L.contains(points);
@@ -32,9 +33,9 @@
 //
 // See also: is_intersecting, fun_han
 
-// Authors:       Claude Sonnet 5.5, Claude Opus 5.5
+// Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Claude Sonnet 5.6
 // Written:       11-November-2026
-// Last update:   02-December-2026
+// Last update:   22-December-2026
 // Reviewed:      ---
 
 // CORA authors: Niklas Kochdumper, Mark Wetzlinger
@@ -51,6 +52,7 @@
 #include "cora/sets/level_set/level_set.h"
 #include "cora/sets/mask.h"
 #include "global/format.h"
+#include "sets/cont_set/private/priv_check_data.h"
 
 #include <cmath>
 #include <cstddef>
@@ -96,7 +98,9 @@ bool aux_box_holds(CompOp op, double lo, double hi, double tol) {
 /// holds at it.
 std::vector<double> aux_point_flags(const LevelSet &L, const Tensor &points, double tol) {
     // the values per point (rows) and constraint (columns), row-major
-    const std::vector<double> v = L.fun_han(points).data();
+    const Tensor values = L.fun_han(points);
+    priv_check_points(values);
+    const std::vector<double> v = values.data();
     // number of points and of constraints
     const std::size_t m = L.comp_ops().size(), count = std::size_t(points.numel() / L.dim());
     std::vector<double> flags(count, 1.0);
@@ -109,6 +113,14 @@ std::vector<double> aux_point_flags(const LevelSet &L, const Tensor &points, dou
         }
     }
     return flags;
+}
+
+
+/// The values of the constraints over I, refused where they are NaN.
+Interval aux_finite_values(const LevelSet &L, const Interval &I) {
+    const Interval F = L.fun_han(I);
+    priv_check_data(F);
+    return F;
 }
 
 
@@ -145,8 +157,8 @@ Mask LevelSet::contains(const Tensor &points, Tol tol_arg) const {
         aux_check_inputs(*this, tol_arg, points);
     }
 
-    // 1. tolerance
-    const double tol = resolve_tol(tol_arg, points.dtype());
+    // 1. the tolerance, of finite data only
+    const double tol = priv_finite_tol(tol_arg, points.dtype(), points);
     // 2. the shape of the flags: that of the points
     Shape batch = points.shape();
     // 3. without the entries of a point
@@ -164,15 +176,15 @@ bool LevelSet::contains(const Interval &I, Tol tol_arg) const {
         aux_check_inputs(*this, tol_arg, I);
     }
 
-    // 1. tolerance
-    const double tol = resolve_tol(tol_arg, I.inf().dtype());
+    // 1. the tolerance, of finite data only
+    const double tol = priv_finite_tol(tol_arg, I.inf().dtype(), I);
 
     // 2. empty: contained
     if (I.is_empty()) {
         return true;
     }
     // 3. the values of the constraints over the interval, per row
-    const Interval F = fun_han(I);
+    const Interval F = aux_finite_values(*this, I);
     // 4. the bounds of the constraints
     const std::vector<double> lo = F.inf().data(), hi = F.sup().data();
     // 5. every constraint

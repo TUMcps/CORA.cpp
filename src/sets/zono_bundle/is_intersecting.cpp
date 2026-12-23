@@ -4,6 +4,7 @@
 // the other set share no point (a linear program with a checked certificate); "approx" tests the
 // interval enclosures of the two sets, so it can say true for disjoint sets. Points are tested by
 // contains, whatever the method, a flag per point. The empty interval meets nothing. Not a batch.
+// Data that is not finite is refused (Error::reach_set_explosion, priv_check_data).
 //
 // Syntax:
 //           res = bundle.is_intersecting(S);
@@ -32,7 +33,7 @@
 //
 // See also: contains, intersect, Interval::is_intersecting
 
-// Authors:       Claude Sonnet 5.5, Claude Opus 5.5
+// Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Claude Sonnet 5.6
 // Written:       04-November-2026
 // Last update:   22-December-2026
 // Reviewed:      ---
@@ -49,6 +50,7 @@
 #include "cora/sets/interval/interval.h"
 #include "cora/sets/zono_bundle/zono_bundle.h"
 #include "cora/sets/zonotope/zonotope.h"
+#include "sets/cont_set/private/priv_check_data.h"
 #include "sets/zono_bundle/private/priv.h"
 
 #include <string>
@@ -59,6 +61,7 @@ namespace cora::sets {
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
 namespace {
+// Methods -----------------------------------------------------------------------------------------
 
 /// Why the method is refused, if it is, or the call is for a batch (this bundle or the other set,
 /// whose tensors are like `other`).
@@ -113,8 +116,8 @@ bool ZonoBundle::is_intersecting(const ZonoBundle &S, const std::string &method,
         aux_check_inputs(*this, tol_arg, Z_, S, method);
     }
 
-    // 1. the tolerance
-    const double tol = resolve_tol(tol_arg, Z_.front().center().dtype());
+    // 1. the tolerance, of finite data only
+    const double tol = priv_finite_tol(tol_arg, Z_.front().center().dtype(), *this, S);
 
     // 2. the interval enclosures
     if (method == "approx") {
@@ -131,8 +134,8 @@ bool ZonoBundle::is_intersecting(const Zonotope &Z, const std::string &method, T
         aux_check_inputs(*this, tol_arg, Z_, Z, method);
     }
 
-    // 1. the tolerance
-    const double tol = resolve_tol(tol_arg, Z_.front().center().dtype());
+    // 1. the tolerance, of finite data only
+    const double tol = priv_finite_tol(tol_arg, Z_.front().center().dtype(), *this, Z);
 
     // 2. the interval enclosures, or the emptiness of the bundle of both
     if (method == "approx") {
@@ -149,8 +152,8 @@ bool ZonoBundle::is_intersecting(const Interval &I, const std::string &method, T
         aux_check_inputs(*this, tol_arg, Z_, I, method);
     }
 
-    // 1. the tolerance
-    const double tol = resolve_tol(tol_arg, Z_.front().center().dtype());
+    // 1. the tolerance, of finite data only
+    const double tol = priv_finite_tol(tol_arg, Z_.front().center().dtype(), *this, I);
 
     // 2. the interval enclosure and the interval
     if (method == "approx") {
@@ -167,7 +170,10 @@ Mask ZonoBundle::is_intersecting(const Tensor &p, const std::string &method, Tol
         aux_check_inputs(*this, Z_.front().center().expand_dims(-1), method);
     }
 
-    // 1. the points are tested with contains, whatever the method
+    // 1. data that is not finite proves nothing
+    priv_check_data(*this);
+    priv_check_points(p);
+    // 2. the points are tested with contains, whatever the method
     return contains(p, "exact", tol_arg);
 }
 

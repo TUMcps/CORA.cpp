@@ -26,9 +26,9 @@
 //
 // See also: Specification::check_points
 
-// Authors:       Claude Sonnet 5.5
+// Authors:       Claude Sonnet 5.5, Claude Sonnet 5.6
 // Written:       24-November-2026
-// Last update:   02-December-2026
+// Last update:   22-December-2026
 // Reviewed:      ---
 
 // CORA authors: Niklas Kochdumper, Mark Wetzlinger
@@ -60,6 +60,11 @@ namespace cora::specification {
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
 namespace {
+
+/// std::min, and NaN if either is NaN (std::min drops a NaN in its second argument).
+double aux_min(double a, double b) { return std::isnan(b) ? b : std::min(a, b); }
+
+
 // The halfspaces and the distance to them ---------------------------------------------------------
 
 /// The halfspaces C x <= d of the set with unit rows; an equality is two of them.
@@ -211,7 +216,7 @@ double aux_point(const Specification &spec, const Polytope &P, const Halfspaces 
             for (std::size_t j = 0; j < x.size(); ++j) {
                 v += H.C[i * x.size() + j] * x[j];
             }
-            nearest = std::min(nearest, std::abs(v));
+            nearest = aux_min(nearest, std::abs(v));
         }
     } else {
         nearest = aux_distance(H, x);
@@ -306,7 +311,7 @@ std::vector<double> aux_least_values(const std::vector<Specification> &specs, co
             CORA_FAIL(Error::special_error, "the specifications are active for different points");
         }
         for (std::size_t i = 0; i < v.size(); ++i) {
-            val[i] = std::min(val[i], v[i]);
+            val[i] = aux_min(val[i], v[i]);
         }
     }
     return val;
@@ -362,7 +367,7 @@ double robustness(const Specification &spec, const Tensor &points,
     double val = std::numeric_limits<double>::infinity();
     // 3. the least value over the points in the window
     for (const double v : aux_values(spec, points, times, tol)) {
-        val = std::min(val, v);
+        val = aux_min(val, v);
     }
     // 4. the robustness of the trajectory
     return val;
@@ -395,7 +400,7 @@ double robustness(const std::vector<Specification> &specs, const Tensor &points,
     // 3. the least value over the specifications and the points in their windows
     for (const Specification &spec : specs) {
         for (const double v : aux_values(spec, points, times, tol)) {
-            val = std::min(val, v);
+            val = aux_min(val, v);
         }
     }
     // 4. the robustness of the trajectory

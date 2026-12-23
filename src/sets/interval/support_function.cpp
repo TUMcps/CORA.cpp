@@ -5,6 +5,7 @@
 // and d_i * inf_i for d_i < 0, the coordinates with d_i = 0 do not count (so [0, inf] has the value
 // inf in direction 1, 0 in direction -1 and 0 in direction 0). A bounded interval keeps the formula
 // above.
+// Data that is not finite is refused (Error::reach_set_explosion, priv_check_data).
 //
 // Syntax:
 //           rho = I.support_function(d);
@@ -18,9 +19,9 @@
 //
 // See also: Zonotope::support_function
 
-// Authors:       Claude Opus 5.5
+// Authors:       Claude Opus 5.5, Claude Sonnet 5.6
 // Written:       02-November-2026
-// Last update:   02-December-2026
+// Last update:   22-December-2026
 // Reviewed:      ---
 
 // CORA authors: Niklas Kochdumper, Mark Wetzlinger
@@ -30,6 +31,7 @@
 
 #include "cora/global/tensor/tensor.h"
 #include "cora/sets/interval/interval.h"
+#include "sets/cont_set/private/priv_check_data.h"
 
 namespace cora::sets {
 
@@ -51,20 +53,23 @@ Tensor aux_bound_sum(const Tensor &inf, const Tensor &sup, const Tensor &d) {
 // ===========================================  MAIN  =========================================== //
 
 Tensor Interval::support_function_impl(const Tensor &d) const {
-    // 1. the direction and the interval as columns (..., n, 1)
+    // 1. data that is not finite proves nothing
+    priv_check_data(*this);
+    priv_check_points(d);
+    // 2. the direction and the interval as columns (..., n, 1)
     const Tensor column = d.expand_dims(-1);
-    // 2. center and radius as columns
+    // 3. center and radius as columns
     const Tensor c = center().expand_dims(-1), r = half_width().expand_dims(-1);
-    // 3. the support function of an interval with center
+    // 4. the support function of an interval with center
     const Tensor rho =
         (column.matrix_transpose().matmul(c) + column.abs().matrix_transpose().matmul(r))
             .squeeze(-1)
             .squeeze(-1);
-    // 4. a bounded batch is done
+    // 5. a bounded batch is done
     if (is_bounded_impl()) {
         return rho;
     }
-    // 5. the members with an infinite bound sum their bounds, the others keep the center formula
+    // 6. the members with an infinite bound sum their bounds, the others keep the center formula
     const Tensor finite = inf_.isfinite().multiply(sup_.isfinite()).all(-1);
     return Tensor::where(finite, rho, aux_bound_sum(inf_, sup_, d));
 }

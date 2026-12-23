@@ -4,6 +4,7 @@
 // if both ends of its segment, each with its radius, are. A zonotope or an interval is inside
 // exactly if its corners are. The empty capsule contains only the empty set, and every capsule
 // contains the empty one. Of a batch of capsules, every member must contain.
+// Data that is not finite is refused (Error::reach_set_explosion, priv_check_data).
 //
 // Syntax:
 //           mask = C.contains(p);
@@ -32,9 +33,9 @@
 //
 // See also: is_intersecting, Zonotope::contains
 
-// Authors:       Claude Sonnet 5.5, Claude Opus 5.5
+// Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Claude Sonnet 5.6
 // Written:       06-November-2026
-// Last update:   02-December-2026
+// Last update:   22-December-2026
 // Reviewed:      ---
 
 // CORA authors: Niklas Kochdumper, Mark Wetzlinger
@@ -51,6 +52,7 @@
 #include "cora/sets/zonotope/zonotope.h"
 #include "global/format.h"
 #include "sets/capsule/private/priv.h"
+#include "sets/cont_set/private/priv_check_data.h"
 
 #include <string>
 
@@ -135,8 +137,8 @@ Mask Capsule::contains(const Tensor &p, Tol tol_arg) const {
         aux_check_inputs(*this, tol_arg, cc(), p);
     }
 
-    // 1. tolerance
-    const double tol = resolve_tol(tol_arg, cc().dtype());
+    // 1. the tolerance, of finite data only
+    const double tol = priv_finite_tol(tol_arg, cc().dtype(), *this, p);
     // 2. a flag per point: one point, or N points (..., N, n) per member, as columns
     const Tensor flags =
         aux_points_inside(*this, p.ndim() == 1 ? p.expand_dims(-1) : p.matrix_transpose(), tol)
@@ -152,8 +154,8 @@ bool Capsule::contains(const Capsule &S, Tol tol_arg) const {
         aux_check_inputs(*this, tol_arg, cc(), S);
     }
 
-    // 1. tolerance
-    const double tol = resolve_tol(tol_arg, cc().dtype());
+    // 1. the tolerance, of finite data only
+    const double tol = priv_finite_tol(tol_arg, cc().dtype(), *this, S);
     // 2. the ends of the axis of S, each with the radius of S
     const Tensor ends = Tensor::concat({S.cc().add(S.gc()), S.cc().subtract(S.gc())}, -1);
     // 3. how far the ends reach from the axis of this capsule
@@ -173,8 +175,8 @@ bool Capsule::contains(const Zonotope &Z, Tol tol_arg) const {
         aux_check_inputs(*this, tol_arg, cc(), Z);
     }
 
-    // 1. tolerance
-    const double tol = resolve_tol(tol_arg, cc().dtype());
+    // 1. the tolerance, of finite data only
+    const double tol = priv_finite_tol(tol_arg, cc().dtype(), *this, Z);
     // 2. a convex set holds a zonotope exactly if it holds its corners
     return priv_all(aux_points_inside(*this, Z.compact().corners().matrix_transpose(), tol));
 }
@@ -186,8 +188,8 @@ bool Capsule::contains(const Interval &I, Tol tol_arg) const {
         aux_check_inputs(*this, tol_arg, cc(), I);
     }
 
-    // 1. tolerance
-    const double tol = resolve_tol(tol_arg, cc().dtype());
+    // 1. the tolerance, of finite data only
+    const double tol = priv_finite_tol(tol_arg, cc().dtype(), *this, I);
     // 2. the empty interval is contained in every set
     if (I.is_empty()) {
         return true;

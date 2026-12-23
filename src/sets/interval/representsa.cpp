@@ -6,6 +6,7 @@
 // interval matrix is decided as the interval of its entries stacked into a column. The converted
 // set is not returned: use the conversions. For "capsule" and "ellipsoid" CORA differs:
 // docs/cora-differences.md.
+// Data that is not finite is refused (Error::reach_set_explosion, priv_check_data).
 //
 // Syntax:
 //           res = I.representsa(type);
@@ -37,9 +38,9 @@
 //
 // See also: is_full_dim, is_bounded
 
-// Authors:       Claude Sonnet 5.5, Claude Opus 5.5
+// Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Claude Sonnet 5.6
 // Written:       03-November-2026
-// Last update:   02-December-2026
+// Last update:   22-December-2026
 // Reviewed:      ---
 
 // CORA authors: Mark Wetzlinger
@@ -57,6 +58,7 @@
 #include "cora/global/within_tol.h"
 #include "cora/sets/interval/interval.h"
 
+#include "sets/cont_set/private/priv_check_data.h"
 #include "sets/cont_set/private/priv_set_type.h"
 #include "sets/interval/private/priv_vec.h"
 
@@ -149,8 +151,8 @@ bool Interval::representsa(const std::string &type, Tol tol_arg) const {
         aux_check_inputs(type, tol_arg, inf_);
     }
 
-    // 1. tolerance
-    const double tol = resolve_tol(tol_arg, inf_.dtype());
+    // 1. the tolerance, of finite data only
+    const double tol = priv_finite_tol(tol_arg, inf_.dtype(), *this);
 
     // 2. an empty interval represents the types that every empty set does
     if (is_empty()) {

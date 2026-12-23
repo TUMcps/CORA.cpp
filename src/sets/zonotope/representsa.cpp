@@ -3,6 +3,7 @@
 // The zonotope is judged without its zero generators, whose norm is up to the machine epsilon. The
 // converted set is not returned: use the conversions. A matrix zonotope is judged as the zonotope
 // of its stacked matrices. Not a batch.
+// Data that is not finite is refused (Error::reach_set_explosion, priv_check_data).
 //
 // Syntax:
 //           res = Z.representsa(type);
@@ -40,9 +41,9 @@
 //
 // See also: is_full_dim, rank, compact
 
-// Authors:       Claude Sonnet 5.5, Claude Opus 5.5
+// Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Claude Sonnet 5.6
 // Written:       03-November-2026
-// Last update:   02-December-2026
+// Last update:   22-December-2026
 // Reviewed:      ---
 
 // CORA authors: Mark Wetzlinger
@@ -58,6 +59,7 @@
 #include "cora/global/tensor/tolerance.h"
 #include "cora/global/within_tol.h"
 #include "cora/sets/zonotope/zonotope.h"
+#include "sets/cont_set/private/priv_check_data.h"
 #include "sets/zonotope/private/priv.h"
 
 #include <algorithm>
@@ -157,8 +159,8 @@ bool Zonotope::representsa(const std::string &type, Tol tol_arg) const {
         aux_check_inputs(type, tol_arg, c_, elem_rank_);
     }
 
-    // 1. tolerance
-    const double tol = resolve_tol(tol_arg, c_.dtype());
+    // 1. the tolerance, of finite data only
+    const double tol = priv_finite_tol(tol_arg, c_.dtype(), *this);
     // 2. a matrix zonotope as the zonotope of its stacked matrices
     if (elem_rank_ == 2) {
         return stacked().representsa(type, tol);

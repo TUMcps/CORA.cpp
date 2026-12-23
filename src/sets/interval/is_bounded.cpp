@@ -1,6 +1,7 @@
 // is_bounded - whether an interval has no infinite bound
 //
-// A NaN bound is not infinite. An empty member is bounded.
+// A NaN bound is refused. An empty member is bounded.
+// Data that is not finite is refused (Error::reach_set_explosion, priv_check_data).
 //
 // Syntax:
 //           mask = I.is_bounded();
@@ -13,9 +14,9 @@
 //
 // See also: unbounded
 
-// Authors:       Claude Sonnet 5.5, Claude Opus 5.5
+// Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Claude Sonnet 5.6
 // Written:       03-November-2026
-// Last update:   02-December-2026
+// Last update:   22-December-2026
 // Reviewed:      ---
 
 // CORA authors: Mark Wetzlinger, Tobias Ladner
@@ -27,6 +28,7 @@
 #include "cora/global/tensor/tensor.h"
 #include "cora/sets/interval/interval.h"
 #include "cora/sets/mask.h"
+#include "sets/cont_set/private/priv_check_data.h"
 #include "sets/interval/private/priv_present.h"
 
 namespace cora::sets {
@@ -38,13 +40,15 @@ Mask Interval::is_bounded() const {
     // check inputs
     InputChecks checks;
 
-    // 1. infinite bounds
+    // 1. data that is not finite proves nothing
+    priv_check_data(*this);
+    // 2. infinite bounds
     const Tensor infinite = inf_.isinf().maximum(sup_.isinf());
-    // 2. no infinite bound, and an empty member is bounded
+    // 3. no infinite bound, and an empty member is bounded
     const Tensor finite = priv_all_entries(infinite.ones_like() - infinite, *this);
-    // 3. the present members
+    // 4. the present members
     const Tensor present = priv_present(*this);
-    // 4. the mask
+    // 5. the mask
     return Mask(finite.maximum(present.ones_like() - present));
 }
 

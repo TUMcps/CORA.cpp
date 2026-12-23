@@ -4,6 +4,7 @@
 // epsilon of the data type still meet, and the bounds are ordered. Otherwise the intersection is
 // the empty interval; so it is if an operand is empty. In a batch every member must meet or none
 // (Error::not_supported).
+// A NaN bound stays in the result: it is never read as apart or turned into a number.
 //
 // Syntax:
 //           R = I.intersect(I2);
@@ -18,9 +19,9 @@
 //
 // See also: unite, contains, is_intersecting
 
-// Authors:       Claude Opus 5.5
+// Authors:       Claude Opus 5.5, Claude Sonnet 5.6
 // Written:       03-November-2026
-// Last update:   02-December-2026
+// Last update:   22-December-2026
 // Reviewed:      ---
 
 // CORA authors: Matthias Althoff
@@ -34,6 +35,7 @@
 #include "cora/global/tensor/tolerance.h"
 #include "cora/sets/interval/interval.h"
 #include "sets/interval/private/priv_empty.h"
+#include "sets/interval/private/priv_times.h"
 
 #include <optional>
 #include <string>
@@ -59,10 +61,15 @@ void aux_check_inputs(const Interval &self, const Interval &I2) {
 /// The bounds of the meet of two nonempty intervals, or nothing if they are apart (by more than
 /// eps); a batch whose members partly meet fails, checks or not, as the algorithm cannot go on.
 std::optional<std::pair<Tensor, Tensor>> aux_meet_bounds(const Interval &I1, const Interval &I2) {
-    const Tensor lb = I1.inf().maximum(I2.inf()), ub = I1.sup().minimum(I2.sup());
+    // a NaN bound stays in the result: it is never read as apart or turned into a number
+    const Tensor lb = priv_keep_nan(I1.inf(), I2.inf(), I1.inf(), I2.inf(),
+                                    I1.inf().maximum(I2.inf())),
+                 ub = priv_keep_nan(I1.sup(), I2.sup(), I1.sup(), I2.sup(),
+                                    I1.sup().minimum(I2.sup()));
     const double kEps = machine_eps(I1.inf().dtype());
     // 1 where a member's intervals meet, 0 where they are apart by more than eps
-    const Tensor close = (lb - ub).less_equal(lb.full_like(lb.shape(), kEps));
+    const Tensor apart = (lb - ub).greater(lb.full_like(lb.shape(), kEps));
+    const Tensor close = apart.ones_like() - apart;
     const Tensor meet = I1.elem_rank() == 1 ? close.all(-1) : close.all(-1).all(-1);
     if (meet.max().item() == 0) {
         return std::nullopt;
@@ -97,8 +104,9 @@ Interval Interval::intersect(const Interval &I2) const {
         return priv_empty(*this);
     }
     // 4. the intersection
-    return {bounds->first.minimum(bounds->second), bounds->first.maximum(bounds->second),
-            elem_rank_, empty_.either(I2.empty_)};
+    const auto &[lb, ub] = *bounds;
+    return {priv_keep_nan(lb, ub, lb, ub, lb.minimum(ub)),
+            priv_keep_nan(lb, ub, lb, ub, lb.maximum(ub)), elem_rank_, empty_.either(I2.empty_)};
 }
 
 } // namespace cora::sets

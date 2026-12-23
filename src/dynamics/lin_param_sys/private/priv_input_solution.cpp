@@ -103,7 +103,8 @@ Interval aux_input_tie(const LinParamSys &sys, const LinParamSeries &series, dou
     }
     const double phi = std::pow(norm_A, taylor_terms + 1) * std::pow(r, taylor_terms + 1) /
                        (priv_factorial(taylor_terms + 1) * (1 - epsilon));
-    return sum + aux_all(sum.center(), n, phi / norm_A);
+    // without dynamics the remainder is 0, not 0 / 0
+    return sum + aux_all(sum.center(), n, norm_A == 0 ? 0.0 : phi / norm_A);
 }
 
 /// The input set and the integral of the series.
@@ -159,7 +160,7 @@ Zonotope aux_curvature(const LinParamSys &sys, const LinParamSeries &series, con
 /// The integral applied to the constant input, without zero generators.
 Zonotope aux_constant_part(const Interval &integral, const Tensor &v_trans) {
     const Tensor v = v_trans.squeeze(-1);
-    return (integral * Interval(v, v).zonotope()).compact("zeros", machine_eps());
+    return (integral * Interval(v, v).zonotope()).compact("zeros", 0.0);
 }
 
 } // namespace
@@ -185,7 +186,7 @@ LinParamInput priv_input_solution(const LinParamSys &sys, const LinParamSeries &
     aux_remainder(series, V, r, sets);
     // 6. the constant part of the input solution, and the input set without zero generators
     const Zonotope trans = aux_constant_part(sets.integral, v_trans);
-    const Zonotope input_set = sets.input_set.compact("zeros", machine_eps());
+    const Zonotope input_set = sets.input_set.compact("zeros", 0.0);
     // 7. the input solution, its constant part and the curvature if the inputs miss the origin
     return {(input_set + trans).reduce(zonotope_order), trans,
             aux_curvature(sys, series, V, v_trans, r, taylor_terms)};

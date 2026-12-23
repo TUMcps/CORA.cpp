@@ -7,6 +7,7 @@
 // tested on the halfspaces of P. R^n holds everything and is held only by itself; the empty set
 // holds nothing but the empty set. In one dimension a set is its two bounds. Points are decided one
 // by one, a flag each. Only the verdict is returned, no certificate and no scaling. Not a batch.
+// Data that is not finite is refused (Error::reach_set_explosion, priv_check_data).
 //
 // Syntax:
 //           mask = P.contains(p);
@@ -34,9 +35,9 @@
 //
 // See also: Polytope::intersect, ConZonotope::contains
 
-// Authors:       Claude Sonnet 5.5, Claude Opus 5.5
+// Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Claude Sonnet 5.6
 // Written:       04-November-2026
-// Last update:   21-December-2026
+// Last update:   22-December-2026
 // Reviewed:      ---
 
 // CORA authors: Niklas Kochdumper, Viktor Kotsev, Adrian Kulmburg, Mark Wetzlinger, Tobias Ladner
@@ -54,6 +55,7 @@
 #include "cora/sets/mask.h"
 #include "cora/sets/polytope/polytope.h"
 #include "global/format.h"
+#include "sets/cont_set/private/priv_check_data.h"
 #include "sets/polytope/private/priv.h"
 
 #include <cstddef>
@@ -170,6 +172,7 @@ double aux_support(const ContSet &S, const Tensor &like, const Row &direction) {
     if (value.numel() != 1) {
         CORA_FAIL(Error::not_supported, "the set must be a single set, not a batch");
     }
+    priv_check_points(value);
     return value.item();
 }
 
@@ -186,7 +189,8 @@ bool aux_set_in_halfspaces(const Polytope::Constraints &C, const ContSet &S, dou
     const auto [rows, offsets] = priv_equality_to_inequality(H);
     for (std::size_t i = 0; i < rows.size(); ++i) {
         const double bound = aux_support(S, C.A, rows[i]);
-        if (bound > offsets[i] && !within_tol(offsets[i], bound, tol)) {
+        // (written so that a NaN bound is not inside)
+        if (!(bound <= offsets[i]) && !within_tol(offsets[i], bound, tol)) {
             return false;
         }
     }
@@ -317,8 +321,8 @@ Mask Polytope::contains(const Tensor &p, const std::string &method, Tol tol_arg)
         aux_check_inputs(*this, tol_arg, A_, V_, method, p);
     }
 
-    // 1. tolerance
-    const double tol = resolve_tol(tol_arg, aux_like(*this).dtype());
+    // 1. the tolerance, of finite data only
+    const double tol = priv_finite_tol(tol_arg, aux_like(*this).dtype(), *this, p);
     // 2. the shape of the flags: that of the points without their last axis
     const Shape batch = aux_batch(p);
     // 3. R^n holds every point
@@ -354,8 +358,8 @@ bool Polytope::contains(const ContSet &S, const std::string &method, Tol tol_arg
         aux_check_inputs(*this, tol_arg, aux_like(*this), method, S);
     }
 
-    // 1. tolerance
-    const double tol = resolve_tol(tol_arg, aux_like(*this).dtype());
+    // 1. the tolerance, of finite data only
+    const double tol = priv_finite_tol(tol_arg, aux_like(*this).dtype(), *this, S);
     // 2. a single polytope
     aux_require_single(aux_like(*this));
     // 3. the clear cases
