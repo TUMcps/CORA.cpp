@@ -2071,6 +2071,9 @@
   ]
  },
  "rows": {
+  "coracpp/expr/substitute": "the pinned oracle does not serve the op of its test yet (CORALean certificate-gaps-11, its test skips): remove this entry with the pin",
+  "coracpp/polytope/select_cols": "the pinned oracle does not serve the op of its test yet (CORALean certificate-gaps-11, its test skips): remove this entry with the pin",
+  "coracpp/nonlinearSys/third_order_enclosure": "the pinned oracle does not serve the op of its test yet (CORALean certificate-gaps-11, its test skips): remove this entry with the pin",
   "contSet/zonotope/isIntersecting_": "\"apart\" of the checked exact method is proved by priv_separates (row coracpp/zonotope/separates); the approx box test has no theorem, and \"intersecting\" is the solver's answer",
   "contSet/polytope/contains_": "a set is inside, and a point at a positive tolerance, if it is violated by at most the tolerance, which no theorem takes; the verdicts of the hybrid and neural-network benchmarks rest on it (points at tolerance 0 are the row coracpp/polytope/contains_exact)",
   "coracpp/neuralNetwork/lean_root_check": "the output set is `GraphNet.evaluateGraph`'s, but no theorem states yet that a positive margin of A y - b over it proves the property",

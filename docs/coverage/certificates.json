@@ -3709,9 +3709,12 @@
    ],
    "status": "proven",
    "tests": [
-    "tests/global/oracle/test_lean_interval_elementary.cpp"
+    "tests/global/oracle/test_lean_interval_elementary.cpp",
+    "tests/global/oracle/test_lean_nonlinear_sys_third_order.cpp"
    ],
-   "rows": []
+   "rows": [
+    "coracpp/nonlinearSys/third_order_enclosure"
+   ]
   },
   "interval.cosh": {
    "handler": "src/CORALean/Examples/Oracle/Ops/IntervalOps.lean: handleIntervalOp",
@@ -3731,10 +3734,12 @@
    "status": "proven",
    "tests": [
     "tests/global/oracle/test_lean_expr_elementary.cpp",
-    "tests/global/oracle/test_lean_interval_elementary.cpp"
+    "tests/global/oracle/test_lean_interval_elementary.cpp",
+    "tests/global/oracle/test_lean_nonlinear_sys_third_order.cpp"
    ],
    "rows": [
-    "contSet/interval/cosh"
+    "contSet/interval/cosh",
+    "coracpp/nonlinearSys/third_order_enclosure"
    ]
   },
   "interval.ctranspose": {
@@ -3908,10 +3913,12 @@
    ],
    "status": "proven",
    "tests": [
-    "tests/global/oracle/test_lean_interval_elementary.cpp"
+    "tests/global/oracle/test_lean_interval_elementary.cpp",
+    "tests/global/oracle/test_lean_nonlinear_sys_third_order.cpp"
    ],
    "rows": [
-    "contSet/interval/exp"
+    "contSet/interval/exp",
+    "coracpp/nonlinearSys/third_order_enclosure"
    ]
   },
   "interval.horzcat": {
@@ -4170,10 +4177,12 @@
    "status": "proven",
    "tests": [
     "tests/global/oracle/test_lean_expr_elementary.cpp",
-    "tests/global/oracle/test_lean_interval_elementary.cpp"
+    "tests/global/oracle/test_lean_interval_elementary.cpp",
+    "tests/global/oracle/test_lean_nonlinear_sys_third_order.cpp"
    ],
    "rows": [
-    "contSet/interval/log"
+    "contSet/interval/log",
+    "coracpp/nonlinearSys/third_order_enclosure"
    ]
   },
   "interval.lt": {
@@ -5041,9 +5050,12 @@
    ],
    "status": "proven",
    "tests": [
-    "tests/global/oracle/test_lean_interval_elementary.cpp"
+    "tests/global/oracle/test_lean_interval_elementary.cpp",
+    "tests/global/oracle/test_lean_nonlinear_sys_third_order.cpp"
    ],
-   "rows": []
+   "rows": [
+    "coracpp/nonlinearSys/third_order_enclosure"
+   ]
   },
   "interval.sinh": {
    "handler": "src/CORALean/Examples/Oracle/Ops/IntervalOps.lean: handleIntervalOp",
@@ -5063,10 +5075,12 @@
    "status": "proven",
    "tests": [
     "tests/global/oracle/test_lean_expr_elementary.cpp",
-    "tests/global/oracle/test_lean_interval_elementary.cpp"
+    "tests/global/oracle/test_lean_interval_elementary.cpp",
+    "tests/global/oracle/test_lean_nonlinear_sys_third_order.cpp"
    ],
    "rows": [
-    "contSet/interval/sinh"
+    "contSet/interval/sinh",
+    "coracpp/nonlinearSys/third_order_enclosure"
    ]
   },
   "interval.split": {
@@ -5256,10 +5270,12 @@
    ],
    "status": "proven",
    "tests": [
-    "tests/global/oracle/test_lean_interval_elementary.cpp"
+    "tests/global/oracle/test_lean_interval_elementary.cpp",
+    "tests/global/oracle/test_lean_nonlinear_sys_third_order.cpp"
    ],
    "rows": [
-    "contSet/interval/tan"
+    "contSet/interval/tan",
+    "coracpp/nonlinearSys/third_order_enclosure"
    ]
   },
   "interval.tanh": {
@@ -5280,10 +5296,12 @@
    "status": "proven",
    "tests": [
     "tests/global/oracle/test_lean_expr_elementary.cpp",
-    "tests/global/oracle/test_lean_interval_elementary.cpp"
+    "tests/global/oracle/test_lean_interval_elementary.cpp",
+    "tests/global/oracle/test_lean_nonlinear_sys_third_order.cpp"
    ],
    "rows": [
-    "contSet/interval/tanh"
+    "contSet/interval/tanh",
+    "coracpp/nonlinearSys/third_order_enclosure"
    ]
   },
   "interval.times": {
@@ -5304,12 +5322,14 @@
    "status": "proven",
    "tests": [
     "tests/global/oracle/test_lean_interval_times.cpp",
+    "tests/global/oracle/test_lean_nonlin_das_sys_box.cpp",
     "tests/global/oracle/test_lean_nonlinear_sys_box.cpp",
     "tests/global/oracle/test_lean_spec_analyzers.cpp",
     "tests/global/oracle/test_lean_tensor_ops.cpp"
    ],
    "rows": [
     "contSet/interval/times",
+    "coracpp/nonlinDASys/hessian_enclosure",
     "coracpp/nonlinearSys/enclosure",
     "specification/onlineReachSetAnalyzer/forcePropagation",
     "specification/onlineReachSetAnalyzer/getVerdict",
@@ -13446,6 +13466,7 @@
    "status": "proven",
    "tests": [
     "tests/global/oracle/test_lean_taylm.cpp",
+    "tests/global/oracle/test_lean_taylm_evaluate.cpp",
     "tests/global/oracle/test_lean_taylm_functions.cpp",
     "tests/global/oracle/test_lean_taylm_poly_zonotope.cpp"
    ],
@@ -13455,6 +13476,7 @@
     "contSet/taylm/mtimes",
     "contSet/taylm/times",
     "contSet/zonotope/taylm",
+    "coracpp/taylm/evaluate",
     "coracpp/taylm/from_sets"
    ]
   },
@@ -14521,7 +14543,8 @@
    "status": "proven",
    "note": "through the interface instance, whose verdict is `Float.step_disjointBox`; `Float.step_disjointBox_sound` states what a sound result is",
    "tests": [
-    "tests/global/oracle/test_lean_cont_set.cpp"
+    "tests/global/oracle/test_lean_cont_set.cpp",
+    "tests/global/oracle/test_lean_zonotope_is_intersecting.cpp"
    ],
    "rows": [
     "contSet/contSet/decompose",
@@ -14529,7 +14552,8 @@
     "contSet/contSet/isIntersecting",
     "contSet/contSet/isIntersecting_",
     "contSet/contSet/ne",
-    "contSet/contSet/times"
+    "contSet/contSet/times",
+    "contSet/zonotope/isIntersecting_"
    ]
   },
   "zonotope.isIntersectingApprox": {
@@ -15578,7 +15602,8 @@
     "tests/global/oracle/test_lean_zonotope_vertices.cpp"
    ],
    "rows": [
-    "contSet/zonotope/vertices_"
+    "contSet/zonotope/vertices_",
+    "coracpp/contSet/vertex_tensor"
    ]
   },
   "zonotope.zonoBundle": {
@@ -17449,6 +17474,16 @@
       "interval.enclose"
      ],
      "certified": true
+    }
+   }
+  },
+  "tests/global/oracle/test_lean_expr_substitute.cpp": {
+   "ops": [],
+   "certified": true,
+   "rows": {
+    "coracpp/expr/substitute": {
+     "ops": [],
+     "certified": false
     }
    }
   },
@@ -20774,6 +20809,20 @@
     }
    }
   },
+  "tests/global/oracle/test_lean_nonlin_das_sys_box.cpp": {
+   "ops": [
+    "interval.times"
+   ],
+   "certified": true,
+   "rows": {
+    "coracpp/nonlinDASys/hessian_enclosure": {
+     "ops": [
+      "interval.times"
+     ],
+     "certified": true
+    }
+   }
+  },
   "tests/global/oracle/test_lean_nonlin_das_sys_reach.cpp": {
    "ops": [
     "nonlinDASys.reach"
@@ -21118,6 +21167,34 @@
       "nonlinearSys.reachAdaptive"
      ],
      "certified": true
+    }
+   }
+  },
+  "tests/global/oracle/test_lean_nonlinear_sys_third_order.cpp": {
+   "ops": [
+    "interval.cos",
+    "interval.cosh",
+    "interval.exp",
+    "interval.log",
+    "interval.sin",
+    "interval.sinh",
+    "interval.tan",
+    "interval.tanh"
+   ],
+   "certified": true,
+   "rows": {
+    "coracpp/nonlinearSys/third_order_enclosure": {
+     "ops": [
+      "interval.cos",
+      "interval.cosh",
+      "interval.exp",
+      "interval.log",
+      "interval.sin",
+      "interval.sinh",
+      "interval.tan",
+      "interval.tanh"
+     ],
+     "certified": false
     }
    }
   },
@@ -22220,6 +22297,16 @@
     }
    }
   },
+  "tests/global/oracle/test_lean_polytope_select_cols.cpp": {
+   "ops": [],
+   "certified": true,
+   "rows": {
+    "coracpp/polytope/select_cols": {
+     "ops": [],
+     "certified": false
+    }
+   }
+  },
   "tests/global/oracle/test_lean_polytope_select_rows.cpp": {
    "ops": [
     "polytope.selectRows"
@@ -23210,6 +23297,20 @@
     }
    }
   },
+  "tests/global/oracle/test_lean_taylm_evaluate.cpp": {
+   "ops": [
+    "taylm.times"
+   ],
+   "certified": true,
+   "rows": {
+    "coracpp/taylm/evaluate": {
+     "ops": [
+      "taylm.times"
+     ],
+     "certified": true
+    }
+   }
+  },
   "tests/global/oracle/test_lean_taylm_functions.cpp": {
    "ops": [
     "taylm.acos",
@@ -23771,6 +23872,20 @@
     }
    }
   },
+  "tests/global/oracle/test_lean_zonotope_is_intersecting.cpp": {
+   "ops": [
+    "zonotope.isIntersecting"
+   ],
+   "certified": true,
+   "rows": {
+    "contSet/zonotope/isIntersecting_": {
+     "ops": [
+      "zonotope.isIntersecting"
+     ],
+     "certified": false
+    }
+   }
+  },
   "tests/global/oracle/test_lean_zonotope_maps.cpp": {
    "ops": [
     "zonotope.origin",
@@ -24127,6 +24242,12 @@
    "certified": true,
    "rows": {
     "contSet/zonotope/vertices_": {
+     "ops": [
+      "zonotope.vertices"
+     ],
+     "certified": true
+    },
+    "coracpp/contSet/vertex_tensor": {
      "ops": [
       "zonotope.vertices"
      ],

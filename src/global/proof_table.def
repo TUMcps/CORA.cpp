@@ -572,6 +572,7 @@ PROOF_OP(
 PROOF_OP("interval.conZonotope", proven, "", "CORALean.Float.Interval.conZonotope_contains", "")
 PROOF_OP("interval.contains", proven, "", "CORALean.Float.step_containsBox_sound", "")
 PROOF_OP("interval.convHull", proven, "", "CORALean.Float.Interval.convHull_outer", "")
+PROOF_OP("interval.cos", proven, "", "CORALean.Float.Interval.cos_outer", "")
 PROOF_OP("interval.cosh", proven, "", "CORALean.Float.Interval.cosh_outer", "")
 PROOF_OP("interval.ctranspose", proven, "", "CORALean.Float.Interval.ctranspose_exact", "")
 PROOF_OP(
@@ -717,6 +718,7 @@ PROOF_OP(
     "CORALean.Float.Interval.signCora_outer;CORALean.Float.Interval.sign_outer",
     "")
 PROOF_OP("interval.signCora", proven, "", "CORALean.Float.Interval.signCora_outer", "")
+PROOF_OP("interval.sin", proven, "", "CORALean.Float.Interval.sin_outer", "")
 PROOF_OP("interval.sinh", proven, "", "CORALean.Float.Interval.sinh_outer", "")
 PROOF_OP("interval.split", proven, "", "CORALean.Float.Interval.splitAt_cover", "")
 PROOF_OP(
@@ -3447,7 +3449,7 @@ PROOF_ROW(
     "\"apart\" of the checked exact method is proved by priv_separates (row coracpp/zonotope/"
     "separates); the approx box test has no theorem, and \"intersecting\" is the solver's "
     "answer",
-    "zonotope.isIntersectingApprox")
+    "zonotope.isIntersecting zonotope.isIntersectingApprox")
 PROOF_ROW("contSet/zonotope/isequal", "", "zonotope.isequal")
 PROOF_ROW("contSet/zonotope/lift_", "", "zonotope.lift")
 PROOF_ROW("contSet/zonotope/matZonotope", "", "zonotope.matZonotope")
@@ -3498,6 +3500,7 @@ PROOF_ROW("coracpp/conZonotope/cut", "", "conZonotope.cut")
 PROOF_ROW("coracpp/conZonotope/factor_programs", "", "conZonotope.factorPrograms")
 PROOF_ROW("coracpp/conZonotope/interval_cert", "", "conZonotope.intervalCert")
 PROOF_ROW("coracpp/conZonotope/interval_tight", "", "conZonotope.intervalTight")
+PROOF_ROW("coracpp/contSet/vertex_tensor", "", "zonotope.vertices")
 PROOF_ROW("coracpp/expr/build", "", "global.expr nonlinearSys.linReach")
 PROOF_ROW(
     "coracpp/expr/diff",
@@ -3511,6 +3514,11 @@ PROOF_ROW(
     "nonlinearSys.linReachAdaptivePass nonlinearSys.linReachPoly nonlinearSys.reach "
     "nonlinearSys.reachAdaptive")
 PROOF_ROW("coracpp/expr/evalPoint", "", "global.expr")
+PROOF_ROW(
+    "coracpp/expr/substitute",
+    "the pinned oracle does not serve the op of its test yet (CORALean certificate-gaps-11, "
+    "its test skips): remove this entry with the pin",
+    "")
 PROOF_ROW("coracpp/global/exact_time", "", "global.exactTime")
 PROOF_ROW("coracpp/global/float_primitives", "", "floatPrimitives.calls")
 PROOF_ROW("coracpp/global/linprog", "", "global.linprog")
@@ -3591,6 +3599,7 @@ PROOF_ROW(
 PROOF_ROW("coracpp/neuralNetwork/verify_split_heuristics", "", "neuralNetwork.verifyHeuristic")
 PROOF_ROW("coracpp/neuralNetwork/zono_lines", "", "nnLayer.relaxation")
 PROOF_ROW("coracpp/nonlinDASys/derivative_evaluation", "", "global.expr")
+PROOF_ROW("coracpp/nonlinDASys/hessian_enclosure", "", "interval.times")
 PROOF_ROW("coracpp/nonlinDASys/reach", "", "nonlinDASys.reach")
 PROOF_ROW("coracpp/nonlinearSys/derivative_evaluation", "", "global.expr")
 PROOF_ROW(
@@ -3598,6 +3607,12 @@ PROOF_ROW(
     "",
     "interval.times nonlinearSys.linReach nonlinearSys.linReachAdaptivePass nonlinearSys."
     "linReachPoly nonlinearSys.reach nonlinearSys.reachAdaptive")
+PROOF_ROW(
+    "coracpp/nonlinearSys/third_order_enclosure",
+    "the pinned oracle does not serve the op of its test yet (CORALean certificate-gaps-11, "
+    "its test skips): remove this entry with the pin",
+    "interval.cos interval.cosh interval.exp interval.log interval.sin interval.sinh interval."
+    "tan interval.tanh")
 PROOF_ROW("coracpp/polyZonotope/compact_gens", "", "polyZonotope.compact")
 PROOF_ROW(
     "coracpp/polyZonotope/exponents",
@@ -3609,12 +3624,18 @@ PROOF_ROW("coracpp/polytope/box_programs", "", "polytope.boxPrograms")
 PROOF_ROW("coracpp/polytope/contains_exact", "", "polytope.containsPoint")
 PROOF_ROW("coracpp/polytope/factor_rows", "", "")
 PROOF_ROW("coracpp/polytope/hull", "", "polytope.hullPrograms polytope.hullWeights")
+PROOF_ROW(
+    "coracpp/polytope/select_cols",
+    "the pinned oracle does not serve the op of its test yet (CORALean certificate-gaps-11, "
+    "its test skips): remove this entry with the pin",
+    "")
 PROOF_ROW("coracpp/polytope/select_rows", "", "polytope.selectRows")
 PROOF_ROW(
     "coracpp/polytope/solver_programs",
     "the answers no theorem covers (Chebyshev center, points of maxima and supports): the "
     "solver's",
     "conZonotope.factorPrograms polytope.boxPrograms polytope.programs")
+PROOF_ROW("coracpp/taylm/evaluate", "", "taylm.times")
 PROOF_ROW(
     "coracpp/taylm/from_sets",
     "",
@@ -5095,7 +5116,7 @@ PROOF_FILE(
     "coracpp/nonlinDASys/derivative_evaluation")
 PROOF_FILE(
     "src/dynamics/nonlin_das_sys/hessian_enclosure.cpp",
-    "coracpp/nonlinDASys/derivative_evaluation")
+    "coracpp/nonlinDASys/hessian_enclosure")
 PROOF_FILE(
     "src/dynamics/nonlin_das_sys/jacobian_columns.cpp",
     "coracpp/nonlinDASys/derivative_evaluation")
@@ -5116,7 +5137,7 @@ PROOF_FILE(
     "nonlinDASys/post")
 PROOF_FILE("src/dynamics/nonlin_das_sys/simulate.cpp", "contDynamics/nonlinDASys/simulate")
 PROOF_FILE("src/dynamics/nonlin_das_sys/steady_state.cpp", "contDynamics/nonlinDASys/steadyState")
-PROOF_FILE("src/dynamics/nonlin_das_sys/variables.cpp", "coracpp/nonlinDASys/derivative_evaluation")
+PROOF_FILE("src/dynamics/nonlin_das_sys/variables.cpp", "coracpp/nonlinDASys/hessian_enclosure")
 PROOF_FILE("src/dynamics/nonlinear_arx/conform.cpp", "contDynamics/contDynamics/conform")
 PROOF_FILE(
     "src/dynamics/nonlinear_arx/display.cpp",
@@ -5249,7 +5270,7 @@ PROOF_FILE(
     "contDynamics/contDynamics/simulateRandom")
 PROOF_FILE(
     "src/dynamics/nonlinear_sys/third_order_enclosure.cpp",
-    "coracpp/nonlinearSys/derivative_evaluation")
+    "coracpp/nonlinearSys/third_order_enclosure")
 PROOF_FILE("src/dynamics/nonlinear_sys/variables.cpp", "coracpp/nonlinearSys/enclosure")
 PROOF_FILE("src/dynamics/nonlinear_sys/verify.cpp", "contDynamics/contDynamics/verify")
 PROOF_FILE(
@@ -5320,7 +5341,7 @@ PROOF_FILE("src/dynamics/trajectory/display.cpp", "coracpp/global/trajectory_dat
 PROOF_FILE("src/dynamics/trajectory/from_points.cpp", "coracpp/global/trajectory")
 PROOF_FILE("src/dynamics/trajectory/initial_state.cpp", "coracpp/global/trajectory_data")
 PROOF_FILE("src/dynamics/trajectory/operators.cpp", "coracpp/global/trajectory_data")
-PROOF_FILE("src/dynamics/trajectory/points_at.cpp", "coracpp/global/trajectory_data")
+PROOF_FILE("src/dynamics/trajectory/points_at.cpp", "coracpp/global/trajectory")
 PROOF_FILE("src/dynamics/trajectory/private/priv_sampling.cpp", "coracpp/global/trajectory_data")
 PROOF_FILE("src/dynamics/trajectory/trajectory.cpp", "coracpp/global/trajectory")
 PROOF_FILE("src/dynamics/trajectory/uniform_time_step.cpp", "coracpp/global/trajectory_data")
@@ -6425,6 +6446,7 @@ PROOF_FILE(
     "contSet/taylm/minus contSet/taylm/plus contSet/taylm/uminus contSet/taylm/uplus")
 PROOF_FILE("src/sets/taylm/poly_zonotope.cpp", "contSet/taylm/polyZonotope")
 PROOF_FILE("src/sets/taylm/power.cpp", "contSet/taylm/mpower contSet/taylm/power")
+PROOF_FILE("src/sets/taylm/private/priv_evaluate_range.cpp", "coracpp/taylm/evaluate_range")
 PROOF_FILE("src/sets/taylm/private/priv_opt_bernstein.cpp", "contSet/taylm/optBernstein")
 PROOF_FILE("src/sets/taylm/private/priv_opt_bnb.cpp", "contSet/taylm/optBnb")
 PROOF_FILE("src/sets/taylm/private/priv_opt_bnb_adv.cpp", "contSet/taylm/optBnbAdv")
