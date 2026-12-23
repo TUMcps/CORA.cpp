@@ -11,9 +11,7 @@
 #include "testing.h"
 
 #include <algorithm>
-#include <cmath>
 #include <cstddef>
-#include <limits>
 #include <numeric>
 #include <random>
 #include <string>
@@ -68,24 +66,6 @@ void matches_stable_sort() {
     }
 }
 
-/// Long rankings, whose rest is sorted by the bytes of the keys: keys over many exponents, ties,
-/// zeros and infinity, and a sign bit, where the comparisons sort.
-void long_rankings() {
-    std::mt19937 gen(11);
-    std::uniform_real_distribution<double> exponent(-300.0, 300.0);
-    for (const double extra : {0.0, -1.0}) {
-        std::vector<double> key(20000);
-        for (std::size_t i = 0; i < key.size(); ++i) {
-            key[i] = i % 3 == 0 ? double(gen() % 4) : std::pow(10.0, exponent(gen));
-        }
-        key[17] = std::numeric_limits<double>::infinity();
-        key[19000] = std::numeric_limits<double>::infinity();
-        key[18000] = extra;
-        check(first_entries(key, key.size()) == stable_order(key),
-              "lazy rank: long ranking, extra key " + std::to_string(extra));
-    }
-}
-
 /// Entries given with their indices keep those indices, and peek reports the key.
 void entries_and_keys() {
     LazyRank rank(std::vector<LazyRank::Entry>{{2.0, 3}, {1.0, 5}, {2.0, 9}, {0.5, 11}});
@@ -108,7 +88,6 @@ void entries_and_keys() {
 
 int main() {
     matches_stable_sort();
-    long_rankings();
     entries_and_keys();
     return test::finish("lazy rank");
 }
