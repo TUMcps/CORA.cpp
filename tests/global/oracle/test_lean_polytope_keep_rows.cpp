@@ -16,7 +16,6 @@
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/global/oracle/polytope_programs.h"
-#include "cora/global/tensor/tensor.h"
 #include "oracle_testing.h"
 #include "sets/polytope/private/priv.h"
 #include "testing.h"

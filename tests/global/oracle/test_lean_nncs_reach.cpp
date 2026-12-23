@@ -46,6 +46,7 @@
 #define CORACPP_BENCHMARK_DATA "."
 #include "../../../examples/cpp/benchmarks/benchmark_neur_net.h"
 
+#include <algorithm>
 #include <cmath>
 #include <cstddef>
 #include <cstdint>
