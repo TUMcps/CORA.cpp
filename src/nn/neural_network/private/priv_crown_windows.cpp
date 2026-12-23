@@ -9,7 +9,7 @@
 
 // Authors:       Claude Opus 5.5
 // Written:       23-November-2026
-// Last update:   22-December-2026
+// Last update:   23-December-2026
 // Reviewed:      ---
 
 // CORA.cpp only: CORA's verify takes the zonotope's own bounds
@@ -31,6 +31,8 @@
 #include <cstddef>
 #include <cstdint>
 #include <exception>
+#include <map>
+#include <string>
 #include <utility>
 #include <vector>
 
@@ -166,7 +168,8 @@ std::vector<int64_t> aux_windows(const ZonoNet &net, const ZonoBounds &bounds,
                                  const std::vector<Tensor> &start, std::size_t k, const Tensor &x,
                                  const Tensor &rad, const std::vector<int64_t> &idx, Tensor &l,
                                  Tensor &u, int64_t iterations, double step, int64_t max_bytes,
-                                 double deadline, double steps_until, int64_t *backoffs) {
+                                 double deadline, double steps_until,
+                                 std::map<std::string, double> *stats) {
     constexpr int64_t kGroup = 32; // the channels of one pixel bounded together
     const int64_t P = net.maps[k].conv_pixels(true);
     // the entries: each pixel's neurons, kGroup channels at most
@@ -216,8 +219,8 @@ std::vector<int64_t> aux_windows(const ZonoNet &net, const ZonoBounds &bounds,
                 std::rethrow_exception(std::current_exception());
             }
             free_device_cache(x.device_id());
-            if (backoffs) {
-                ++*backoffs;
+            if (stats) {
+                (*stats)["relu_bab_crown_oom"] += 1;
             }
             if (chunk > 1) {
                 chunk /= 2;
@@ -268,10 +271,11 @@ std::vector<int64_t> priv_window_bounds(const ZonoNet &net, const ZonoBounds &bo
                                         const Tensor &x, const Tensor &rad,
                                         const std::vector<int64_t> &idx, Tensor &l, Tensor &u,
                                         int64_t iterations, double step, int64_t max_bytes,
-                                        double deadline, double steps_until, int64_t *backoffs) {
+                                        double deadline, double steps_until,
+                                        std::map<std::string, double> *stats) {
     // 1. the neurons' windows in chunks of the budget
     return aux_windows(net, bounds, start, k, x, rad, idx, l, u, iterations, step, max_bytes,
-                       deadline, steps_until, backoffs);
+                       deadline, steps_until, stats);
 }
 
 } // namespace cora::nn

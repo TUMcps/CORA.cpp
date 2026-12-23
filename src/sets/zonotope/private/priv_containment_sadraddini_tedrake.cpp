@@ -132,7 +132,7 @@ double priv_containment_sadraddini_tedrake(const HostZonotope &inner, const Host
     // 6. the row sums of Lambda are at most tau
     aux_add_row_sums(lp, block, mc, mi);
     // 7. the solution of the program with scaled rows
-    const LinProgResult r = linprog(linprog_scale_rows(lp));
+    const LinProgResult r = linprog(linprog_scale_rows(lp), false);
     // 8. the least row sum, or infinity without a solution
     return r.status == LinProgResult::Status::optimal ? r.fval
                                                       : std::numeric_limits<double>::infinity();

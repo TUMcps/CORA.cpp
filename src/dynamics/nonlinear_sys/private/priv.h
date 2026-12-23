@@ -128,11 +128,6 @@ priv_error_loop(const Linearized &lin, TaylorLinSys &taylor, const Tensor &error
                 int eta,
                 const std::function<AbstractionError(const sets::Zonotope &R_guess)> &error_over);
 
-/// e^{A dt} Z, or (e^{A dt} - I) Z if `change`: by the enclosure of e^{A dt} on the lean backend
-/// (TaylorLinSys::encloses), by e_adt else.
-sets::PolyZonotope priv_poly_exp_map(TaylorLinSys &taylor, double dt, const sets::PolyZonotope &Z,
-                                     bool change = false);
-
 /// What the steps "lin" and "poly" from a polynomial zonotope share (CORA's linReach before the
 /// error): the affine system at the center, R - x*, and its solution at the end of the step
 /// (R_tp) and over it (R_ti), without the error.
@@ -151,8 +146,8 @@ struct PolyStepPieces {
         U0; ///< the centered input set (CORA's params.U), none without inputs
 };
 
-/// Whether the step of "lin" from a polynomial zonotope is CORALean's linReachPolyLoopFloat: at
-/// error_bound = loop with a linear step other than cora, at both tensor orders.
+/// Whether the step of "lin" from a polynomial zonotope is CORALean's linReachPolyLoopFloat: a
+/// linear step other than cora, at tensor order 3 or with error_bound = loop.
 bool priv_is_proven_poly_step(const alg::Linearization &alg);
 
 /// One step of "lin" from a polynomial zonotope (CORA's linReach with alg 'lin' and a

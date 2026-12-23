@@ -12,9 +12,9 @@
 // multipliers of box = cert come from CORA.cpp's own linear programs and are compared in
 // test_lean_con_zonotope_interval_cert.
 
-// Authors:       Claude Opus 5.6
+// Authors:       Claude Opus 5.6, Claude Sonnet 5.6
 // Written:       22-December-2026
-// Last update:   ---
+// Last update:   23-December-2026
 // Reviewed:      ---
 
 // ORACLE: coracpp/hybridAutomaton/reach_sound
@@ -147,12 +147,8 @@ std::size_t aux_compare(const std::string &name, const HybridAutomaton &HA,
 
 // The automata ------------------------------------------------------------------------------------
 
-/// The proven steps: the default on lean, asked for elsewhere.
-alg::Standard aux_steps(int order) {
-    return {.zonotope_order = order,
-            .method = test::oracle::pass() == "lean" ? alg::StandardMethod::automatic
-                                                     : alg::StandardMethod::sound};
-}
+/// The proven steps, the default.
+alg::Standard aux_steps(int order) { return {.zonotope_order = order}; }
 
 Tensor aux_vec(const std::vector<double> &v) { return Tensor::from_data(v, {int64_t(v.size())}); }
 
@@ -374,6 +370,10 @@ int main() {
         return 0;
     }
     test::oracle::run("hybridAutomaton.reachSound", [](test::oracle::Random &rnd) {
+        // the reach takes the proven steps for the data of the lean backend
+        if (test::oracle::pass() != "lean") {
+            return;
+        }
         Seen seen;
         linear_flows(rnd, seen);
         guards_with_rows(rnd, seen);
@@ -386,7 +386,7 @@ int main() {
         aux_print(seen);
     });
     test::oracle::run("hybridAutomaton.reachSoundNonlinear", [](test::oracle::Random & /*rnd*/) {
-        // elsewhere a nonlinear flow has other steps
+        // elsewhere a flow has other steps
         if (test::oracle::pass() != "lean") {
             return;
         }

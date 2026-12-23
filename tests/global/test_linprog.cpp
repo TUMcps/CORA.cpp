@@ -1,6 +1,6 @@
 // test_linprog - the simplex linear program solver: known optima, statuses, random programs
 //
-// The solver only suggests: linprog_certify checks its answers. Its properties are tested against a
+// The solver only suggests: linprog checks its answers. Its properties are tested against a
 // reference in exact rationals, Fourier-Motzkin elimination of every variable but the cost: the
 // status (optimal, infeasible, unbounded), the optimum, the feasibility of x, the signs of the
 // multipliers and the duality gap, on small programs with integer data (degenerate vertices,
@@ -15,6 +15,7 @@
 // Reviewed:      ---
 
 // PROPERTY: coracpp/global/linprog
+// PROPERTY: coracpp/global/linprog_simplex
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
@@ -239,7 +240,7 @@ void multipliers() {
     }
 }
 
-/// linprog_costs gives, for each cost, the very result of linprog with that cost (bit for bit,
+/// The costs form gives, for each cost, the very result of linprog with that cost (bit for bit,
 /// the multipliers too), on programs with inequalities, equalities and bounds.
 void shared_phase_one() {
     Rng rng(7);
@@ -270,7 +271,7 @@ void shared_phase_one() {
             }
         }
         // together and one by one
-        const std::vector<LinProgResult> together = linprog_costs(lp, costs);
+        const std::vector<LinProgResult> together = linprog(lp, costs);
         bool same = together.size() == costs.size();
         for (std::size_t k = 0; same && k < costs.size(); ++k) {
             lp.f = costs[k];
@@ -289,7 +290,7 @@ void shared_phase_one() {
     none.beq = {5.0};
     none.lb = {0.0};
     none.ub = {1.0};
-    for (const LinProgResult &r : linprog_costs(none, {{1.0}, {-1.0}})) {
+    for (const LinProgResult &r : linprog(none, {{1.0}, {-1.0}})) {
         check(r.status == Status::infeasible, "infeasible for every cost");
     }
 }
@@ -298,7 +299,7 @@ void shared_phase_one() {
 void no_variables() {
     check(test::refuses([] { linprog(LinProg{}); }, Error::wrong_value, "linprog"),
           "a program without variables");
-    check(test::refuses([] { linprog_costs(LinProg{}, {}); }, Error::wrong_value, "linprog_costs"),
+    check(test::refuses([] { linprog(LinProg{}, {{}}); }, Error::wrong_value, "linprog"),
           "a program without variables, with costs");
 }
 
@@ -643,7 +644,7 @@ void empty_and_one_variable_programs() {
     // no costs, no results
     LinProg lp;
     lp.n = 1;
-    check(linprog_costs(lp, {}).empty(), "no cost, no result");
+    check(linprog(lp, std::vector<std::vector<double>>{}).empty(), "no cost, no result");
 }
 
 /// Beale's and Klee-Minty's programs: cycling and long paths of the simplex method.
@@ -690,9 +691,9 @@ void extreme_coefficients() {
         const Reference ref = aux_reference(lp);
         const std::string what = "extreme program " + std::to_string(draw);
         // the solver ends, with an answer or the error of its pivot limit
-        LinProgCertificate q;
+        LinProgResult q;
         try {
-            q = linprog_certify(lp, {lp.f}).front();
+            q = linprog(lp);
         } catch (const Error &) {
             ++wrong;
             continue;
@@ -702,14 +703,14 @@ void extreme_coefficients() {
                                               : Status::unbounded;
         // the solver's status is counted, the certificates are checked
         ++total;
-        wrong += q.solved.status != expected ? 1 : 0;
+        wrong += q.status != expected ? 1 : 0;
         check(!q.empty || !ref.feasible, what + ": certified empty only without a point");
-        check(!q.lower || !ref.feasible ||
-                  (ref.optimum && Q::from_double(*q.lower) <= *ref.optimum),
+        check(q.lower == -kInf || !ref.feasible ||
+                  (ref.optimum && Q::from_double(q.lower) <= *ref.optimum),
               what + ": the certified lower bound holds");
-        check(!q.point || ref.feasible, what + ": a certified point only of a feasible program");
-        check(!q.upper || !std::isfinite(*q.upper) ||
-                  (ref.feasible && (!ref.optimum || *ref.optimum <= Q::from_double(*q.upper))),
+        check(!q.feasible || ref.feasible, what + ": a certified point only of a feasible program");
+        check(!std::isfinite(q.upper) ||
+                  (ref.feasible && (!ref.optimum || *ref.optimum <= Q::from_double(q.upper))),
               what + ": the certified upper bound holds");
     }
     std::cout << "extreme coefficients: " << wrong << " of " << total

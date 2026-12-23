@@ -43,6 +43,14 @@ void hand_cases(const std::string &b) {
           b + ": the shift by 1");
     const Tensor points = Tensor::from_data({0.5, 0.5, 2.0, 0.5}, {2, 2});
     check(close(square.hausdorff_distance(points), 1.0), b + ": the point 1 beyond the edge");
+    // CORALean Polygon.hausdorffDist_counterexample: the square is sqrt(1/2) from its center
+    check(close(square.hausdorff_distance(Tensor({{0.5, 0.5}})), std::sqrt(0.5)),
+          b + ": the center of the square");
+    // the corners and the center: the farthest point is at the middle of an edge
+    check(close(square.hausdorff_distance(
+                    Tensor({{0.0, 0.0}, {1.0, 0.0}, {1.0, 1.0}, {0.0, 1.0}, {0.5, 0.5}})),
+                0.5),
+          b + ": the corners and the center");
     const Polygon none = Polygon::empty();
     check(none.hausdorff_distance(none) == 0.0 && std::isinf(none.hausdorff_distance(square)),
           b + ": the empty polygon");

@@ -17,7 +17,7 @@
 
 // Authors:       Claude Opus 5.5
 // Written:       23-November-2026
-// Last update:   25-November-2026
+// Last update:   23-December-2026
 // Reviewed:      ---
 
 // CORA.cpp only: CORA's verify takes the zonotope's own bounds
@@ -39,6 +39,7 @@
 #include <cstdint>
 #include <exception>
 #include <map>
+#include <string>
 #include <utility>
 #include <vector>
 
@@ -226,7 +227,8 @@ void priv_adam_slopes(std::vector<Tensor> &alpha, std::vector<Tensor> &m1, std::
 // NOLINT(length): one walk over the layers; its bounds, slopes and budgets feed the next layer
 ZonoBounds priv_crown_bounds(const ZonoPropagation &out, const ZonoNet &net, const Tensor &x,
                              const Tensor &rad, int64_t iterations, double step, int64_t max_bytes,
-                             double deadline, bool softmax_lse, int64_t *backoffs, bool products,
+                             double deadline, bool softmax_lse,
+                             std::map<std::string, double> *stats, bool products,
                              double product_start, double steps_until, bool windows) {
     // 1. the number of layers, the steps left and the batch size
     const std::size_t L = net.W.size();
@@ -247,6 +249,11 @@ ZonoBounds priv_crown_bounds(const ZonoPropagation &out, const ZonoNet &net, con
     // 6. the walk's state: whether an activation came before, and the next record
     bool earlier = false; // an activation before: the first one's input is exact on the interval
     std::size_t next = 0;
+    const auto count = [&](const char *what, std::size_t n) {
+        if (stats && n > 0) {
+            (*stats)[what] += double(n);
+        }
+    };
     // 7. the layers' bounds, one activation layer after the other
     for (std::size_t k = 0; k < L; ++k) {
         if (net.activations[k] == Activation::identity) {
@@ -277,7 +284,8 @@ ZonoBounds priv_crown_bounds(const ZonoPropagation &out, const ZonoNet &net, con
         if (windows && B == 1 && !idx.empty() && priv_windowable(net, k)) {
             idx =
                 priv_window_bounds(net, bounds, start, k, x, rad, idx, l, u, steps, step, max_bytes,
-                                   deadline, steps_until, backoffs); // left: by the whole layers
+                                   deadline, steps_until, stats); // left: by the whole layers
+            count("fallback_windows", idx.size());
         }
         // the rows in chunks: Lambda (B, 2 c, widest); with steps the reverse's and the slopes'
         int64_t stepped = 0;
@@ -323,16 +331,16 @@ ZonoBounds priv_crown_bounds(const ZonoPropagation &out, const ZonoNet &net, con
                     std::rethrow_exception(std::current_exception());
                 }
                 free_device_cache(x.device_id());
-                if (backoffs) {
-                    ++*backoffs;
-                }
+                count("relu_bab_crown_oom", 1);
                 halved *= 2;
                 if (chunk > 1) {
                     chunk /= 2;
                 } else if (steps > 0) {
                     steps = 0;
+                    count("fallback_slope_steps", 1);
                 } else {
                     at = to; // these neurons keep the record's bounds (they hold)
+                    count("fallback_neuron_bounds", part.size());
                 }
                 continue;
             }

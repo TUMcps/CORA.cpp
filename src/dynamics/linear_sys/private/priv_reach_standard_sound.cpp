@@ -24,9 +24,9 @@
 //    [1] A. Girard. "Reachability of uncertain linear systems using zonotopes", HSCC 2005, LNCS
 //        3414, pp. 291-305.
 
-// Authors:       Claude Opus 5.6
+// Authors:       Claude Opus 5.6, Claude Sonnet 5.6
 // Written:       22-December-2026
-// Last update:   ---
+// Last update:   23-December-2026
 // Reviewed:      ---
 
 // CORA.cpp only: CORA's steps are those of priv_reach_standard, without the rounding errors
@@ -80,6 +80,17 @@ std::vector<Tensor> aux_tensors(const LinearSys &sys, const Zonotope &X0,
         tensors.insert(tensors.end(), {U->center(), U->generators()});
     }
     return tensors;
+}
+
+/// What keeps the steps from reading a tensor; nullptr if nothing does.
+const char *aux_obstacle(const Tensor &t) {
+    if (t.requires_grad()) {
+        return "a gradient";
+    }
+    if (t.device() != "cpu") {
+        return "a GPU";
+    }
+    return t.holds_host_doubles() ? nullptr : "single precision";
 }
 
 /// Raises if a value of the set is not finite: the state or a bound of its error overflowed.
@@ -144,32 +155,19 @@ std::optional<StandardSoundSets> priv_standard_sound_step(const VerifyZonotopeSt
 
 // The steps ---------------------------------------------------------------------------------------
 
-void priv_check_standard_sound(const LinearSys &sys, const Zonotope &X0,
-                               const std::optional<Zonotope> &U) {
+const char *priv_standard_sound_obstacle(const LinearSys &sys, const Zonotope &X0,
+                                         const std::optional<Zonotope> &U) {
     // 1. one system and one set of each kind
     if (sys.A().ndim() != 2 || X0.center().ndim() != 1 || (sys.B() && sys.B()->ndim() != 2) ||
         (U && U->center().ndim() != 1)) {
-        CORA_FAIL(Error::not_supported,
-                  "the sound steps of standard take one system and one initial set, not a batch; "
-                  "call reach for each of them");
+        return "a batch";
     }
-    // 2. every tensor of the problem
+    // 2. every tensor in double precision on the CPU, without a gradient: the first that is not
     const std::vector<Tensor> tensors = aux_tensors(sys, X0, U);
-    // 3. no gradient passes through the steps, and they read doubles on the CPU
-    for (const Tensor &t : tensors) {
-        // a. a gradient
-        if (t.requires_grad()) {
-            CORA_FAIL(Error::not_supported,
-                      "the sound steps of standard have no gradient; detach the tensors or take "
-                      "method = cora");
-        }
-        // b. single precision or a GPU
-        if (!t.holds_host_doubles()) {
-            CORA_FAIL(Error::not_supported,
-                      "the sound steps of standard compute in double precision on the CPU; convert "
-                      "the tensors to float64 on the cpu or take method = cora");
-        }
-    }
+    const auto at = std::find_if(tensors.begin(), tensors.end(),
+                                 [](const Tensor &t) { return aux_obstacle(t) != nullptr; });
+    // 3. what keeps the steps from reading it, if any
+    return at == tensors.end() ? nullptr : aux_obstacle(*at);
 }
 
 StandardSoundSteps::StandardSoundSteps(const LinearSys &sys, const Zonotope &X0,

@@ -68,30 +68,21 @@ double distance(const std::vector<Zonotope> &sets, const std::vector<double> &di
     return worst;
 }
 
+/// The time points of wrapping_free against MATLAB CORA. Its sets over the steps add the curvature
+/// of the constant input unmapped, which is unsound; the proven steps of standard are not CORA's.
 void matches_matlab_cora(const std::string &b) {
-    for (const std::string &algorithm : kAlgorithms) {
-        const InputSystem &s = algorithm == "standard" ? matlab_reference::standard_inputs()
-                                                       : matlab_reference::wrapping_free_inputs();
-        const Setup in(s);
-        const std::string what = b + ": " + name(algorithm);
-        const LinearSys sys(in.A, in.B, in.C);
-        const ReachSet<> R =
-            sys.reach({.initial_set = in.X0, .input_set = in.U, .t_final = in.t_final()},
-                      test::lin::algorithm(algorithm, s.time_step, s.taylor_terms));
-        // the horizon is 5 steps: 5 time intervals and 6 time points (the start and every step end)
-        check(R.time_interval.size() == 5 && R.time_point.size() == 6,
-              what + ": the number of steps");
-
-        check(distance(R.time_interval, s.dirs_x, 3, s.state_ti) < 1e-10,
-              what + ": state enclosures");
-        check(distance(R.time_point, s.dirs_x, 3, s.state_tp) < 1e-10,
-              what + ": state time points");
-        const ReachSet<> Y = sys.output_set(R);
-        check(distance(Y.time_interval, s.dirs_y, 2, s.output_ti) < 1e-10,
-              what + ": output enclosures");
-        check(distance(Y.time_point, s.dirs_y, 2, s.output_tp) < 1e-10,
-              what + ": output time points");
-    }
+    const InputSystem &s = matlab_reference::wrapping_free_inputs();
+    const Setup in(s);
+    const std::string what = b + ": wrapping_free";
+    const LinearSys sys(in.A, in.B, in.C);
+    const ReachSet<> R =
+        sys.reach({.initial_set = in.X0, .input_set = in.U, .t_final = in.t_final()},
+                  alg::WrappingFree{.time_step = s.time_step, .taylor_terms = s.taylor_terms});
+    // the horizon is 5 steps: 5 time intervals and 6 time points (the start and every step end)
+    check(R.time_interval.size() == 5 && R.time_point.size() == 6, what + ": the number of steps");
+    check(distance(R.time_point, s.dirs_x, 3, s.state_tp) < 1e-10, what + ": state time points");
+    check(distance(sys.output_set(R).time_point, s.dirs_y, 2, s.output_tp) < 1e-10,
+          what + ": output time points");
 }
 
 /// Every trajectory of x' = A x + B u(t) with u(t) in U lies in the sets: the points at the time

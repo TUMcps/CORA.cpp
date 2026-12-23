@@ -1,11 +1,11 @@
 // test_exact_rational_property - the exact rationals against independent exact references
 //
-// The arithmetic of linprog_certify's checks. ExactSum and nearest_bits are compared with the
+// The arithmetic of linprog's checks. ExactSum and nearest_bits are compared with the
 // fractions and the bit by bit sum. Seeded random small fractions are compared with
 // 128-bit integer arithmetic (not on MSVC, which lacks it); fractions of doubles of every kind,
 // far longer than the eight limbs kept in place, with values that Python's fractions computed
 // (exact_rational_cases.h, written by scripts/gen_exact_rational_cases.py); and the algebraic laws
-// hold on random ones. The bounds that linprog_certify rounds from the fractions bracket the exact
+// hold on random ones. The bounds that linprog rounds from the fractions bracket the exact
 // cost; where its numerator and denominator fit a double they are within three units of the last
 // place and exact where the cost is a double. Else they may be loose (0 for a tiny cost) or absent.
 
@@ -245,26 +245,26 @@ void rounded_bounds() {
         lp.lb.assign(c.point, c.point + c.n);
         lp.ub = lp.lb;
         const std::vector<double> cost(c.cost, c.cost + c.n);
-        const cora::LinProgCertificate q = cora::linprog_certify(lp, {cost}).front();
+        const cora::LinProgResult q = cora::linprog(lp, {cost}, true).front();
         // a bound that is proved is a number on the right side, an infinite one only its own side
-        if (q.lower) {
-            bad += *q.lower <= c.down ? 0 : 1;
+        if (q.lower != -kInf) {
+            bad += q.lower <= c.down ? 0 : 1;
             ++proved;
-            if (c.near && std::isfinite(*q.lower)) {
-                worst = std::max(worst, aux_ulps(*q.lower, c.down));
-                bad += c.down != c.up || *q.lower == c.down ? 0 : 1;
+            if (c.near && std::isfinite(q.lower)) {
+                worst = std::max(worst, aux_ulps(q.lower, c.down));
+                bad += c.down != c.up || q.lower == c.down ? 0 : 1;
             }
         }
-        if (q.upper) {
-            bad += c.up <= *q.upper ? 0 : 1;
+        if (q.upper != kInf) {
+            bad += c.up <= q.upper ? 0 : 1;
             ++proved;
-            if (c.near && std::isfinite(*q.upper)) {
-                worst = std::max(worst, aux_ulps(c.up, *q.upper));
-                bad += c.down != c.up || *q.upper == c.up ? 0 : 1;
+            if (c.near && std::isfinite(q.upper)) {
+                worst = std::max(worst, aux_ulps(c.up, q.upper));
+                bad += c.down != c.up || q.upper == c.up ? 0 : 1;
             }
         }
-        bad += q.lower && *q.lower == kInf ? 1 : 0;
-        bad += q.upper && *q.upper == -kInf ? 1 : 0;
+        bad += q.lower == kInf ? 1 : 0;
+        bad += q.upper == -kInf ? 1 : 0;
     }
     check(bad == 0, "the rounded bounds bracket the cost: " + std::to_string(bad) + " do not");
     check(proved > 60, "most bounds are proved: " + std::to_string(proved));
@@ -279,15 +279,16 @@ void overflowing_bounds() {
     lp.n = 2;
     lp.lb = {1.0, std::numeric_limits<double>::denorm_min()};
     lp.ub = lp.lb;
-    const auto q = cora::linprog_certify(lp, {{1.0, 1.0}, {-1.0, -1.0}});
+    const auto q = cora::linprog(lp, {{1.0, 1.0}, {-1.0, -1.0}}, true);
     check(q[0].lower == 1.0 && q[0].upper == std::nextafter(1.0, 2.0), "1 + 2^-1074");
     check(q[1].lower == -std::nextafter(1.0, 2.0) && q[1].upper == -1.0, "-(1 + 2^-1074)");
     cora::LinProg big;
     big.n = 1;
     big.lb = {0x1p600};
     big.ub = big.lb;
-    const auto r = cora::linprog_certify(big, {{0x1p600}, {-0x1p600}});
-    check(!r[0].lower && !r[1].upper, "2^1200 has no finite lower, -2^1200 no finite upper bound");
+    const auto r = cora::linprog(big, {{0x1p600}, {-0x1p600}}, true);
+    check(std::isinf(r[0].lower) && std::isinf(r[1].upper),
+          "2^1200 has no finite lower, -2^1200 no finite upper bound");
 }
 
 /// A double of any magnitude and sign, among them 0, subnormals and the largest.

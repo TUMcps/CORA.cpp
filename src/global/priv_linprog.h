@@ -1,23 +1,30 @@
-// priv_linprog - a test hook that changes the answers of linprog
+// priv_linprog - the solver and the check behind linprog, and a test hook on the solver's answers
 //
-// linprog only proposes: whoever turns its answer into a set, a bound or a verdict checks it. The
-// property tests replace the answers by wrong ones and require a sound result or an error.
+// The solver only suggests: linprog checks its answer. The property tests replace the answers by
+// wrong ones and require a sound result or an error.
 //
 // Syntax:
+//           std::vector<LinProgResult> rs = detail::priv_linprog_simplex(lp, costs)
+//           detail::priv_linprog_certify(lp, directions, G, c, rs)
 //           detail::priv_tamper_linprog(tamper)
 //           detail::priv_tamper_linprog({})
 //
 // Inputs:
-//           tamper - a change of every result of linprog_costs; none: the results as solved
+//           lp - the program
+//           costs - the costs to minimize over its constraints
+//           directions - per answer its cost, or with G the direction d
+//           G - null, or the matrix of d'(c + G x)
+//           c - null, or its offset vector
+//           tamper - a change of every answer of the solver; none: the answers as solved
 //
 // Outputs:
-//           -
+//           rs - one answer per cost
 //
 // See also: linprog
 
 // Authors:       Claude Sonnet 5.6
 // Written:       22-December-2026
-// Last update:   ---
+// Last update:   23-December-2026
 // Reviewed:      ---
 
 // CORA.cpp only: CORA has no such tests
@@ -29,10 +36,20 @@
 #include "cora/global/linprog.h"
 
 #include <functional>
+#include <vector>
 
 namespace cora::detail {
 
-/// Sets the change of every result of linprog_costs, for all threads; not while programs run.
+/// The solver: per cost its status, point, value and multipliers over the constraints of lp.
+std::vector<LinProgResult> priv_linprog_simplex(const LinProg &lp,
+                                                const std::vector<std::vector<double>> &costs);
+
+/// Sets lower, upper, feasible and empty of the answers where an exact check proves them.
+void priv_linprog_certify(const LinProg &lp, const std::vector<std::vector<double>> &directions,
+                          const std::vector<double> *G, const std::vector<double> *c,
+                          std::vector<LinProgResult> &rs);
+
+/// Sets the change of every answer of the solver, for all threads; not while programs run.
 void priv_tamper_linprog(std::function<void(const LinProg &, LinProgResult &)> tamper);
 
 } // namespace cora::detail

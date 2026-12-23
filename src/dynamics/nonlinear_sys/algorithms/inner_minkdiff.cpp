@@ -2,8 +2,9 @@
 //
 // Each step is the Minkowski difference of the solution of the linearized system and that of the
 // linearization error (priv_lin_reach_inner), so every state of the set stays reachable whatever
-// the error does [1]. The initial set is a polytope; the sets at the step times are polytopes, the
-// sets over the steps constrained zonotopes. The steps cover [0, t_final] in
+// the error does [1]. The initial set is a polytope; the sets at the step times are polytopes.
+// There are no sets over the steps: convex hulls of two differences are not inner
+// (priv_lin_reach_inner). The steps cover [0, t_final] in
 // floor(t_final / time_step) steps. If the set becomes empty the run stops (completed is false)
 // and the sets until then are returned.
 //
@@ -16,7 +17,7 @@
 //
 // Outputs:
 //           R.time_point - the inner approximation at 0, dt, 2 dt, ... (polytopes)
-//           R.time_interval - the inner approximation over the steps (constrained zonotopes)
+//           R.time_interval - empty
 //           R.time_step - the step size dt
 //
 // Guarantee: inner
@@ -29,7 +30,7 @@
 
 // Authors:       Claude Sonnet 5.5
 // Written:       17-December-2026
-// Last update:   ---
+// Last update:   23-December-2026
 // Reviewed:      ---
 
 // CORA authors: Mark Wetzlinger
@@ -43,7 +44,6 @@
 #include "cora/dynamics/nonlinear_sys/nonlinear_sys.h"
 #include "cora/global/error.h"
 #include "cora/global/tensor/tensor.h"
-#include "cora/sets/con_zonotope/con_zonotope.h"
 #include "cora/sets/polytope/polytope.h"
 #include "cora/sets/set.h"
 #include "dynamics/linear_sys/private/priv.h"
@@ -78,8 +78,6 @@ void aux_steps(ReachSet<Set> &R, const NonlinearSys &sys, const ReachProblem<Pol
         }
         X = step->time_point;
         error = step->error;
-        R.time_interval.emplace_back(step->time_interval ? Set(*step->time_interval)
-                                                         : Set(ConZonotope::empty(sys.dim())));
         R.time_point.emplace_back(X);
     }
 }

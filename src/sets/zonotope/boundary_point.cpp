@@ -69,7 +69,7 @@ double aux_exit_step(const HostZonotope &Z, const std::vector<double> &dir,
     lp.ub.assign(lp.n, 1.0);
     lp.lb[0] = 0.0;
     lp.ub[0] = std::numeric_limits<double>::infinity();
-    const LinProgResult r = linprog(linprog_scale_rows(lp));
+    const LinProgResult r = linprog(linprog_scale_rows(lp), false);
     if (r.status != LinProgResult::Status::optimal) {
         CORA_FAIL(Error::solver_issue, "the linear program has no solution");
     }

@@ -142,7 +142,7 @@ bool priv_bundle_proved_disjoint(const ZonoBundle &bundle) {
     }
     // 3. the program of a common point proved empty in exact arithmetic (a Farkas certificate)
     const LinProg lp = aux_common_point(members->first, members->second);
-    return linprog_certify(lp, {std::vector<double>(std::size_t(lp.n), 0.0)}).front().empty;
+    return linprog(lp, {std::vector<double>(std::size_t(lp.n), 0.0)}).front().empty;
 }
 
 bool priv_con_zonotope_in_zonotope(const ConZonotope &A, const Zonotope &B, double tol) {

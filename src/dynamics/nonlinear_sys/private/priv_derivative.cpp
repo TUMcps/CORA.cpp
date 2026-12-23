@@ -307,6 +307,21 @@ Tensor aux_midpoints(const std::vector<Range> &J, int64_t d, int64_t first, int6
 
 // ===========================================  MAIN  =========================================== //
 
+/// The entries of a column (n, 1) as n tensors of shape (1, 1).
+std::vector<Tensor> priv_column_entries(const Tensor &column) {
+    // 1. the entries are the slices of the transposed row
+    const Tensor row = column.matrix_transpose();
+    // 2. the entries
+    std::vector<Tensor> out;
+    out.reserve(std::size_t(column.shape()[0]));
+    // 3. one slice per entry
+    for (int64_t i = 0; i < column.shape()[0]; ++i) {
+        out.push_back(row.slice(-1, i, i + 1));
+    }
+    // 4. the entries
+    return out;
+}
+
 Expr priv_diff(const Expr &e, int i) {
     // 1. the node
     const ExprView v = e.view();

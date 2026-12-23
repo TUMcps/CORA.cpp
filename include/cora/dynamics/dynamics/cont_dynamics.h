@@ -79,6 +79,9 @@ struct ReachSet {
     std::vector<sets::Zonotope> error = {};
     /// The algebraic variables over each step (differential-algebraic systems), as time_interval.
     std::vector<sets::Zonotope> algebraic = {};
+    /// Whether the sets are proven to hold every state with their rounding errors; false for an
+    /// algorithm without a proof, or for data that its proven steps cannot read.
+    bool proven = false;
     /// Whether the run reached the horizon (a run of a network's closed loop may stop early).
     bool completed = true;
     /// Whether a set over a step violated the specification and stopped the run.

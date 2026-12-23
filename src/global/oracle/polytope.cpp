@@ -135,6 +135,10 @@ bool Polytope::contains(const Zonotope &Z, double tol) const {
         .get<bool>("contains");
 }
 
+bool Polytope::contains_point(const Tensor &x) const {
+    return ask("polytope.containsPoint", {{"P", *this}, {"point", x}}).get<bool>("contains");
+}
+
 Interval Polytope::interval() const {
     return ask("polytope.interval", {{"P", *this}}).get<Interval>("I");
 }

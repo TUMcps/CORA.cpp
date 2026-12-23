@@ -342,8 +342,8 @@ class PolyZonotope : public ContSet {
         return is_intersecting(P, tol);
     }
 
-    /// Whether the dependent part is a polytope: no exponent above one, and every vertex of the
-    /// corners of the factor box sees the others in its normal cone (a linear program each).
+    /// Whether the set is proven to be a polytope: one dimension, or no factor in two dependent
+    /// generators (then it is a zonotope); false otherwise.
     bool is_polytope() const;
 
     /// Whether the set has the data of S up to tol: both compacted, the identifiers aligned, the

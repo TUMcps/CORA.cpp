@@ -5,11 +5,14 @@
 // and works for any linear system of moderate dimension; over many steps the wrapping effect
 // accumulates, FromStart avoids that.
 //
-// The option method chooses the steps, the default by the backend of the data. On the lean backend
-// they are the sound ones, which are proven: every rounding error is in the sets (their last n
-// generators are its box). On all others the sets are without the rounding errors, not proven.
-// A set that is not finite is Error::reach_set_explosion: take a smaller time_step where ||A|| dt
-// is large (coralean: at most 1), a smaller t_final where the state overflows.
+// For one system and one zonotope in float64 on the CPU without a gradient the steps are proven,
+// on every backend: every rounding error is in the sets (their last n generators are its box). For
+// a batch, a gradient, single precision, a GPU or a polynomial zonotope every step maps the sets
+// of the step before by e^{A dt}, with the curvature of the constant input mapped from step to
+// step: the rounding errors are not in the sets and there is no proof. The first run of each such
+// kind warns (Warning::unsound), and `proven` of the result is false. A set that is not finite is
+// Error::reach_set_explosion: take a smaller time_step where ||A|| dt is large, a smaller t_final
+// where the state overflows.
 //
 // Syntax:
 //           sys.reach(problem, alg::Standard{.time_step = 0.01, .taylor_terms = 4});
@@ -18,28 +21,24 @@
 // Options:
 //           time_step - the step size, required; positive and finite; default: 0
 //           taylor_terms - the order of the Taylor series of the curvature enlargement; >= 1; the
-//             sound steps choose it themselves; default: 10
-//           zonotope_order - with an input set, the order the sets are reduced to per step (sound:
-//             the solution of the input); >= 1; default: 50
+//             proven steps choose it themselves; default: 10
+//           zonotope_order - with an input set, the order the sets are reduced to per step (proven
+//             steps: the solution of the input); >= 1; default: 50
 //           linear_step - coralean: the steps of the verified float implementation (one system,
-//             one initial set; method stays automatic); else those of method; default: closed_form
-//           method - automatic ("auto" in Python): sound on the lean backend, cora elsewhere;
-//             sound: on any backend, for one system and one zonotope in double precision on the
-//             CPU without a gradient, else an error; cora: the steps with the matrix exponential,
-//             which the lean backend does not have; default: automatic
-//           curvature - the sound steps only: speed bounds the curvature of a step from A x + u,
+//             one initial set); default: closed_form
+//           curvature - the proven steps only: speed bounds the curvature of a step from A x + u,
 //             tighter near an equilibrium; matrix by the state and the input one by one; automatic
 //             ("auto" in Python): speed with a constant input, else matrix; default: automatic
 //
-// See also: linear_sys.h, standard_method.h, curvature.h, wrapping_free.h, from_start.h
+// See also: linear_sys.h, curvature.h, wrapping_free.h, from_start.h
 //
 // References:
 //    [1] A. Girard. "Reachability of uncertain linear systems using zonotopes", HSCC 2005, LNCS
 //        3414, pp. 291-305.
 
-// Authors:       Claude Opus 5.5, Claude Sonnet 5.5
+// Authors:       Claude Opus 5.5, Claude Sonnet 5.5, Claude Sonnet 5.6, Claude Opus 5.6
 // Written:       02-November-2026
-// Last update:   22-December-2026
+// Last update:   23-December-2026
 // Reviewed:      ---
 
 // CORA authors: Mark Wetzlinger, Matthias Althoff
@@ -55,7 +54,6 @@
 #include "cora/dynamics/dynamics/cont_dynamics.h"
 #include "cora/dynamics/linear_sys/algorithms/curvature.h"
 #include "cora/dynamics/linear_sys/algorithms/linear_step.h"
-#include "cora/dynamics/linear_sys/algorithms/standard_method.h"
 #include "cora/global/options.h"
 #include "cora/sets/poly_zonotope/poly_zonotope.h"
 
@@ -78,9 +76,8 @@ struct Standard {
     double time_step = 0;    ///< the step size, required
     int taylor_terms = 10;   ///< the order of the Taylor series of the curvature enlargement
     int zonotope_order = 50; ///< with an input set, the order of the sets after each step
-    LinearStep linear_step = LinearStep::closed_form;  ///< coralean: the verified float steps
-    StandardMethod method = StandardMethod::automatic; ///< which steps: automatic, sound or cora
-    Curvature curvature = Curvature::automatic;        ///< the sound steps: from A x + u or not
+    LinearStep linear_step = LinearStep::closed_form; ///< coralean: the verified float steps
+    Curvature curvature = Curvature::automatic;       ///< the proven steps: from A x + u or not
 
     /// The name of the algorithm, "standard".
     static constexpr const char *name = "standard";
@@ -96,8 +93,7 @@ struct Standard {
             field("time_step", &Standard::time_step, options::time_step),
             field("taylor_terms", &Standard::taylor_terms, options::taylor_terms),
             field("zonotope_order", &Standard::zonotope_order, options::zonotope_order),
-            field("linear_step", &Standard::linear_step), field("method", &Standard::method),
-            field("curvature", &Standard::curvature));
+            field("linear_step", &Standard::linear_step), field("curvature", &Standard::curvature));
     }
 
 
@@ -105,7 +101,7 @@ struct Standard {
     /// The steps refer to `sys` and `problem`, which must outlive them.
     Steps<> start(const LinearSys &sys, const ReachProblem<> &problem) const;
 
-    /// The same steps from a polynomial zonotope, which stays one (method cora only).
+    /// The same steps from a polynomial zonotope, which stays one (not proven).
     Steps<sets::PolyZonotope> start(const LinearSys &sys,
                                     const ReachProblem<sets::PolyZonotope> &problem) const;
 };

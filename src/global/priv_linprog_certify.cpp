@@ -1,40 +1,34 @@
-// linprog_certify - what an exact check proves of the answers of linprog
+// priv_linprog_certify - what an exact check proves of the solver's answers
 //
-// With the check on (linprog_checked, the default on lean) nothing the solver returns is trusted:
-// each answer is checked in exact arithmetic and only what the check proves is kept. A lower bound
-// of the cost over the feasible set comes from the multipliers by weak duality with the bounds of
-// the variables, c'x >= -y'bineq - z'beq + sum_j min r_j x_j, r = c + Aineq'y + Aeq'z (y clamped at
-// 0); a column whose r_j has no bound to pay it is first repaired to r_j = 0 over the rationals
-// (Gauss-Jordan on the rows the multipliers use, else with one more row, for a degenerate basis
-// that misses a facet). The solver's point is kept if it is exactly feasible, its cost rounded up
-// is the upper bound. Emptiness is the same lower bound for the cost 0 from the multipliers of a
-// phase-1 program (a Farkas certificate), if positive, sought only where the solver found no point.
-// A rational becomes a double by checked candidates (ratUp, its reciprocal, the rational cut to 53
-// bits), the first on the right side.
-//
-// linprog_certify_affine: d'(c + G x), G'd and d'c exact. Data that is not finite proves nothing.
+// Nothing the solver returned is trusted: each answer is checked in exact arithmetic and only what
+// the check proves is set. A lower bound of the cost over the feasible set comes from the
+// multipliers by weak duality with the bounds of the variables, c'x >= -y'bineq - z'beq +
+// sum_j min r_j x_j, r = c + Aineq'y + Aeq'z (y clamped at 0); a column whose r_j has no bound to
+// pay it is first repaired to r_j = 0 over the rationals (Gauss-Jordan on the rows the multipliers
+// use, else with one more row, for a degenerate basis that misses a facet). The solver's point is
+// kept if it is exactly feasible, its cost rounded up is the upper bound. Emptiness is the same
+// lower bound for the cost 0 from the multipliers of a phase-1 program (a Farkas certificate), if
+// positive, sought only where the solver found no point. A rational becomes a double by checked
+// candidates (ratUp, its reciprocal, the rational cut to 53 bits), the first on the right side.
 //
 // Syntax:
-//           std::vector<LinProgCertificate> qs = linprog_certify(lp, costs);
-//           qs = linprog_certify_affine(lp, G, c, directions);
+//           detail::priv_linprog_certify(lp, directions, G, c, rs);
 //
 // Inputs:
 //           lp - the program: inequality and equality constraints and bounds (its cost is not used)
-//           costs - the costs (n entries or none) to minimize over the constraints of lp
-//           G - matrix, one row per entry of c, n columns, row-major
-//           c - offset vector
-//           directions - the directions d (one entry per row of G)
+//           directions - per result its cost (n entries or none), or with G the direction d
+//           G - null, or the matrix of d'(c + G x), a row per entry of c, n columns, row-major
+//           c - null, or its offset vector
+//           rs - the solver's answers to the costs
 //
 // Outputs:
-//           qs - per cost: a lower bound of the cost on the feasible set, an exactly feasible
-//             point and an upper bound of its cost, whether the set is proved empty, and the
-//             solver's answer that was checked; a bound or the point is absent where unproved
+//           rs - lower, upper, feasible and empty set where proved
 //
 // See also: linprog, exact_rational
 
 // Authors:       Claude Opus 5.5, Claude Sonnet 5.6
 // Written:       21-December-2026
-// Last update:   22-December-2026
+// Last update:   23-December-2026
 // Reviewed:      ---
 
 // CORA.cpp only: CORA trusts the solver's optimum
@@ -45,6 +39,7 @@
 
 #include "cora/global/linprog.h"
 #include "global/exact_rational.h"
+#include "global/priv_linprog.h"
 
 #include <algorithm>
 #include <cmath>
@@ -618,7 +613,7 @@ bool aux_certify_empty(const LinProg &lp, const Exact &E) {
     std::vector<LinProgResult> rs;
     // the solver's failure proves nothing
     try {
-        rs = linprog_costs(F, {F.f});
+        rs = linprog(F, {F.f}, false);
     } catch (const std::exception &) {
         return false;
     }
@@ -684,148 +679,21 @@ std::optional<Q> aux_lower(const LinProg &lp, std::optional<Exact> &E, const Fun
     return v ? std::optional<Q>(aux_offset(F) + *v) : std::nullopt;
 }
 
-/// What the solver's result r proves of the function F, with the emptiness found before.
-LinProgCertificate aux_certify_cost(const LinProg &lp, std::optional<Exact> &E, const Function &F,
-                                    const LinProgResult &r, bool empty) {
-    LinProgCertificate q;
-    q.empty = empty;
-    q.solved = r;
+/// Sets on the solver's result r what it proves of the function F, with the emptiness found before.
+void aux_certify_cost(const LinProg &lp, std::optional<Exact> &E, const Function &F,
+                      LinProgResult &r, bool empty) {
+    r.empty = empty;
     if (r.status != LinProgResult::Status::optimal) {
-        return q;
+        return;
     }
     // the bound from the multipliers, the point if it holds exactly
     if (const std::optional<Q> v = aux_lower(lp, E, F, r)) {
-        q.lower = aux_round_down_checked(*v);
+        r.lower = aux_round_down_checked(*v).value_or(r.lower);
     }
     if (aux_is_feasible_point(lp, r.x)) {
-        q.point = r.x;
-        q.upper = aux_round_up_checked(aux_value_at(F, r.x));
+        r.feasible = true;
+        r.upper = aux_round_up_checked(aux_value_at(F, r.x)).value_or(r.upper);
     }
-    return q;
-}
-
-
-// Unchecked ---------------------------------------------------------------------------------------
-
-/// The solver's answers taken as they are: a finite optimal value (plus the offset d'c of its
-/// function, in doubles) as both bounds, its point, and its verdict of infeasibility as emptiness.
-std::vector<LinProgCertificate> aux_trusted(const std::vector<LinProgResult> &rs,
-                                            const std::vector<Function> &F) {
-    std::vector<LinProgCertificate> out;
-    out.reserve(rs.size());
-    for (std::size_t k = 0; k < rs.size(); ++k) {
-        const LinProgResult &r = rs[k];
-        double offset = 0.0;
-        for (std::size_t i = 0; F[k].c && i < F[k].c->size(); ++i) {
-            offset += aux_at(F[k].d, i) * (*F[k].c)[i];
-        }
-        LinProgCertificate q;
-        q.solved = r;
-        q.empty = r.status == LinProgResult::Status::infeasible;
-        if (r.status == LinProgResult::Status::optimal && std::isfinite(r.fval)) {
-            q.lower = offset + r.fval;
-            q.upper = offset + r.fval;
-            q.point = r.x;
-        }
-        out.push_back(std::move(q));
-    }
-    return out;
-}
-
-/// The solver's answers to the costs (its errors are raised), each checked against the function
-/// that the cost stands for.
-std::vector<LinProgCertificate> aux_certify_costs(const LinProg &lp,
-                                                  const std::vector<std::vector<double>> &costs,
-                                                  const std::vector<Function> &F) {
-    const std::vector<LinProgResult> rs = linprog_costs(lp, costs);
-    // without the check they are taken as they are
-    if (!linprog_checked()) {
-        return aux_trusted(rs, F);
-    }
-    std::optional<Exact> E;
-    const bool empty = aux_proved_empty(lp, E, rs);
-    std::vector<LinProgCertificate> out;
-    out.reserve(costs.size());
-    for (std::size_t k = 0; k < costs.size(); ++k) {
-        out.push_back(aux_certify_cost(lp, E, F[k], rs[k], empty));
-    }
-    return out;
-}
-
-
-// Data that is not finite -------------------------------------------------------------------------
-
-/// Whether every entry is finite.
-bool aux_all_finite(const std::vector<double> &v) {
-    return std::all_of(v.begin(), v.end(), [](double x) { return std::isfinite(x); });
-}
-
-/// Whether no entry is NaN (an infinite bound of a variable is no bound).
-bool aux_no_nan(const std::vector<double> &v) {
-    return std::none_of(v.begin(), v.end(), [](double x) { return std::isnan(x); });
-}
-
-/// Whether rows and costs are finite and no bound is NaN: read bit for bit, a NaN or an infinity
-/// is another number, so a certificate on it would be exact for other data.
-bool aux_finite_data(const LinProg &lp, const std::vector<std::vector<double>> &costs) {
-    return aux_all_finite(lp.Aineq) && aux_all_finite(lp.bineq) && aux_all_finite(lp.Aeq) &&
-           aux_all_finite(lp.beq) && aux_no_nan(lp.lb) && aux_no_nan(lp.ub) &&
-           std::all_of(costs.begin(), costs.end(), aux_all_finite);
-}
-
-/// Per cost a certificate that claims nothing: no bound, no point, no emptiness.
-std::vector<LinProgCertificate> aux_nothing(std::size_t count) {
-    LinProgCertificate q;
-    q.solved.status = LinProgResult::Status::unbounded;
-    return std::vector<LinProgCertificate>(count, q);
-}
-
-
-// Affine functions --------------------------------------------------------------------------------
-
-/// The cost G'd the solver is handed for the direction d, summed over the rows in doubles.
-std::vector<double> aux_hint_cost(const std::vector<double> &G, const std::vector<double> &d,
-                                  std::size_t rows, std::size_t n) {
-    std::vector<double> f(n, 0.0);
-    for (std::size_t j = 0; j < n; ++j) {
-        for (std::size_t i = 0; i < rows; ++i) {
-            f[j] += aux_at(d, i) * aux_at(G, i * n + j);
-        }
-    }
-    return f;
-}
-
-/// The costs the solver is handed for the directions.
-std::vector<std::vector<double>> aux_hint_costs(const std::vector<double> &G,
-                                                const std::vector<std::vector<double>> &directions,
-                                                std::size_t rows, int n) {
-    std::vector<std::vector<double>> costs;
-    costs.reserve(directions.size());
-    for (const std::vector<double> &d : directions) {
-        costs.push_back(aux_hint_cost(G, d, rows, std::size_t(n)));
-    }
-    return costs;
-}
-
-/// Without variables: of each function only the offset rounded down, a bound from below of every
-/// point's value; no point and no upper bound are claimed.
-std::vector<LinProgCertificate> aux_offsets(const std::vector<Function> &F) {
-    std::vector<LinProgCertificate> out(F.size());
-    for (std::size_t k = 0; k < out.size(); ++k) {
-        out[k].lower = aux_round_down_checked(aux_offset(F[k]));
-    }
-    return out;
-}
-
-/// The functions d'(G x + c) of the directions d, or d'x without G and c.
-std::vector<Function> aux_functions(const std::vector<std::vector<double>> &directions,
-                                    const std::vector<double> *G, const std::vector<double> *c) {
-    std::vector<Function> F;
-    F.reserve(directions.size());
-    for (const std::vector<double> &d : directions) {
-        F.push_back({d, G, c});
-    }
-    return F;
 }
 
 } // namespace
@@ -833,28 +701,29 @@ std::vector<Function> aux_functions(const std::vector<std::vector<double>> &dire
 
 // ===========================================  MAIN  =========================================== //
 
-std::vector<LinProgCertificate> linprog_certify(const LinProg &lp,
-                                                const std::vector<std::vector<double>> &costs) {
-    // 1. the functions the costs are
-    const std::vector<Function> F = aux_functions(costs, nullptr, nullptr);
-    // 2. the solver's answers, each checked; data that is not finite proves nothing
-    return aux_finite_data(lp, costs) ? aux_certify_costs(lp, costs, F) : aux_nothing(costs.size());
+namespace detail {
+
+void priv_linprog_certify(const LinProg &lp, const std::vector<std::vector<double>> &directions,
+                          const std::vector<double> *G, const std::vector<double> *c,
+                          std::vector<LinProgResult> &rs) {
+    // 1. without variables only the offset d'c rounded down, a bound from below
+    if (lp.n == 0) {
+        for (std::size_t k = 0; k < rs.size(); ++k) {
+            rs[k].lower =
+                aux_round_down_checked(aux_offset({directions[k], G, c})).value_or(rs[k].lower);
+        }
+        return;
+    }
+    // 2. emptiness, sought once for all functions
+    std::optional<Exact> E;
+    const bool empty = aux_proved_empty(lp, E, rs);
+    // 3. each answer checked against the function that its cost stands for
+    for (std::size_t k = 0; k < rs.size(); ++k) {
+        aux_certify_cost(lp, E, {directions[k], G, c}, rs[k], empty);
+    }
 }
 
-std::vector<LinProgCertificate>
-linprog_certify_affine(const LinProg &lp, const std::vector<double> &G,
-                       const std::vector<double> &c,
-                       const std::vector<std::vector<double>> &directions) {
-    // 1. per direction the cost the solver is handed and the function read exactly
-    const std::vector<std::vector<double>> costs = aux_hint_costs(G, directions, c.size(), lp.n);
-    const std::vector<Function> F = aux_functions(directions, &G, &c);
-    // 2. data that is not finite proves nothing
-    if (!aux_finite_data(lp, directions) || !aux_all_finite(G) || !aux_all_finite(c)) {
-        return aux_nothing(directions.size());
-    }
-    // 3. without variables the function is d'c, else the solver's answers are checked
-    return lp.n == 0 ? aux_offsets(F) : aux_certify_costs(lp, costs, F);
-}
+} // namespace detail
 
 } // namespace cora
 

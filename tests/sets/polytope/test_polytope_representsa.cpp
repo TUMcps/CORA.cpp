@@ -54,6 +54,11 @@ void points_and_extremes(const std::string &b) {
 void shapes(const std::string &b) {
     check(test::square_h().representsa("interval") && !test::triangle_h().representsa("interval"),
           b + ": interval");
+    // CORALean representsa_interval_cora_counterexample: x + y <= 0 leaves the point {0}
+    const Tensor A({{1.0, 0.0}, {0.0, 1.0}, {-1.0, 0.0}, {0.0, -1.0}, {1.0, 1.0}});
+    check(Polytope(A, vec({2.0, 2.0, 0.0, 0.0, 0.0})).representsa("interval") &&
+              !Polytope(A, vec({2.0, 2.0, 0.0, 0.0, 1.0})).representsa("interval"),
+          b + ": interval: a row that cuts the box of the other rows");
     const Polytope halfspace(Tensor({{1.0, 1.0}}), vec({1.0}));
     const Polytope parallel(Tensor({{1.0, 0.0}, {2.0, 0.0}}), vec({1.0, 3.0}));
     check(halfspace.representsa("halfspace") && parallel.representsa("halfspace") &&
@@ -85,9 +90,12 @@ void shapes(const std::string &b) {
 /// The tables for a set without constraints (CORA's empty object).
 void empty_object(const std::string &b) {
     const Polytope R = Polytope::inf(2);
-    check(R.representsa("polytope") && R.representsa("hyperplane") && R.representsa("interval"),
+    check(R.representsa("polytope") && R.representsa("convexSet") && R.representsa("levelSet") &&
+              R.representsa("interval"),
           b + ": R^n: always");
-    check(!R.representsa("origin") && !R.representsa("point") && !R.representsa("zonoBundle"),
+    // CORALean HPolytope.representsa_hyperplane_cora_counterexample: CORA calls R^n a hyperplane
+    check(!R.representsa("origin") && !R.representsa("point") && !R.representsa("zonoBundle") &&
+              !R.representsa("hyperplane"),
           b + ": R^n: never");
 }
 

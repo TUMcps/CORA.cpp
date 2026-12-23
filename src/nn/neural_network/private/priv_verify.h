@@ -18,7 +18,7 @@
 
 // Authors:       Claude Opus 5.5
 // Written:       21-November-2026
-// Last update:   16-December-2026
+// Last update:   23-December-2026
 // Reviewed:      ---
 
 // CORA authors: Lukas Koller, Tobias Ladner
@@ -37,6 +37,7 @@
 #include <cstdint>
 #include <exception>
 #include <functional>
+#include <map>
 #include <memory>
 #include <string>
 #include <vector>
@@ -48,6 +49,9 @@ void priv_register_attacks();
 void priv_register_heuristics();
 void priv_register_zonotack();
 void priv_register_naive();
+
+/// The methods of the options that others replaced, by the counts of a run's statistics.
+std::vector<NnFallback> priv_fallbacks(const std::map<std::string, double> &stats);
 
 /// The bounding of a name and the input split heuristic of a name (wrong_field_value if unknown).
 std::unique_ptr<Bounding> priv_make_bounding(const std::string &name,

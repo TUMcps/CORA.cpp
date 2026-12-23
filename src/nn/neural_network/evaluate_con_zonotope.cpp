@@ -3,7 +3,7 @@
 // The set becomes a star set c + G x with C x <= d and l <= x <= u: a particular solution of A x =
 // b plus the null space of A. A linear or elementwise affine layer maps c and G. A ReLU is taken
 // neuron by neuron on [lo, up], the bounds of the neuron by the box of the factors
-// (options.bound_approx) or two linear programs (proved by linprog_certify, unchecked the
+// (options.bound_approx) or two linear programs (proved by linprog, unchecked the
 // solver's optima, the factor ranges too; where a program gives none, the box): a neuron that is
 // never positive is zeroed, an unstable one becomes a new factor y in [0, up] with the triangle's
 // constraints y >= 0, y >= g x + c, y <= up / (up - lo) (g x + c - lo). The star set returns to a
@@ -89,7 +89,7 @@ bool aux_unit_row(const Star &S, std::size_t a, double sign, std::size_t &col) {
 }
 
 /// The program over C x <= d with every row +-x_i <= d as a bound of x_i: the same set, of which
-/// linprog_certify pays the residual with the bound where it would repair a row's to exactly 0
+/// linprog pays the residual with the bound where it would repair a row's to exactly 0
 /// (which fails for tiny generators).
 LinProg aux_bounds_program(const Star &S) {
     const double inf = std::numeric_limits<double>::infinity();
@@ -112,7 +112,7 @@ LinProg aux_bounds_program(const Star &S) {
     return lp;
 }
 
-/// A proved lower bound of f'x over C x <= d (x free; linprog_certify): NaN if the set is proved
+/// A proved lower bound of f'x over C x <= d (x free; linprog): NaN if the set is proved
 /// empty, -Inf where no bound is proved.
 double aux_minimum(const std::vector<double> &f, const Star &S) {
     if (S.k == 0) {
@@ -122,15 +122,15 @@ double aux_minimum(const std::vector<double> &f, const Star &S) {
     lp.n = int(S.k);
     lp.Aineq = S.C;
     lp.bineq = S.d;
-    LinProgCertificate q = linprog_certify(lp, {f}).front();
+    LinProgResult q = linprog(lp, {f}).front();
     // nothing proved from the rows: once more with the unit rows as bounds
-    if (!q.empty && !q.lower) {
-        q = linprog_certify(aux_bounds_program(S), {f}).front();
+    if (!q.empty && q.lower == -std::numeric_limits<double>::infinity()) {
+        q = linprog(aux_bounds_program(S), {f}).front();
     }
     if (q.empty) {
         return std::numeric_limits<double>::quiet_NaN();
     }
-    return q.lower.value_or(-std::numeric_limits<double>::infinity());
+    return q.lower;
 }
 
 /// The star set of a constrained zonotope; false if its factors have no point (empty set).

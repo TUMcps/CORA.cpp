@@ -16,7 +16,7 @@
 
 // Authors:       Claude Opus 5.5
 // Written:       21-November-2026
-// Last update:   22-December-2026
+// Last update:   23-December-2026
 // Reviewed:      ---
 
 // CORA.cpp only: Phase 2 of verify's bounding (memory budget, CROWN, slopes, crown-bab)
@@ -469,12 +469,14 @@ std::string ConZonotopeBounding::aux_crown_bab(NnProblem &problem,
                 free_device_cache(xi.device_id());
                 stats["crown_bab_root_oom"] += 1;
                 if (aux_shrink_root()) {
+                    stats["fallback_root_oom"] += 1;
                     continue;
                 }
                 if (!crown) {
                     return "unknown";
                 }
                 crown = false;
+                stats["fallback_layer_bounds"] += 1;
             }
         }
         const ZonoNet &net = *net_;
@@ -517,6 +519,7 @@ std::string ConZonotopeBounding::aux_crown_bab(NnProblem &problem,
         if (affine) {
             affine = aux_affine_slopes(out, bounds, xi, ri, open, co, stats, lines);
         }
+        bool skipped = stats.count("affine_bab_oom") > 0; // affine-bab ran out of memory
         for (const int64_t p : open) {
             // the polytope's real rows a_k y - b_k
             const std::vector<int64_t> real = real_row_.slice(0, p, p + 1).squeeze(0).nonzero();
@@ -564,12 +567,20 @@ std::string ConZonotopeBounding::aux_crown_bab(NnProblem &problem,
                     free_device_cache(xi.device_id());
                     stats["affine_bab_oom"] += 1;
                     affine = false;
+                    skipped = true;
                 }
                 if (res == 1) {
                     stats["affine_bab_verified"] += 1;
                 }
             }
             if (res == 0 && !aux_late()) {
+                // affine-bab was asked for: why this polytope goes to crown-bab
+                if (o_.affine_bab) {
+                    const bool tried = affine && lines.index.count(p) > 0;
+                    stats[tried     ? "fallback_affine_open"
+                          : skipped ? "fallback_affine_oom"
+                                    : "fallback_affine_inapplicable"] += 1;
+                }
                 const StepTimer timer(&stats, "crown_bab_search_seconds", xi.device_id());
                 record(p, false);
                 res = priv_crown_bab(out, net, bounds, xi, ri, A, b, co, check, stats, search);
@@ -918,7 +929,10 @@ void ConZonotopeBounding::aux_relu_bab_slots(NnProblem &problem, const Tensor &x
     double gens = std::max(o_.relu_bab_init_gens, double(net_->q0));
     auto net = make(gens, per);
 
-    // 10. fewer slots per layer (halved) until a pass fits
+    // 10. whether no budget takes slots or generators
+    bool whole = passes(*net);
+
+    // 11. fewer slots per layer (halved) until a pass fits
     while (!passes(*net) && net->q > net->q0) {
         for (int64_t &v : per) {
             v /= 2;
@@ -926,13 +940,13 @@ void ConZonotopeBounding::aux_relu_bab_slots(NnProblem &problem, const Tensor &x
         net = make(gens, per);
     }
 
-    // 11. then fewer input generators until a pass fits
+    // 12. then fewer input generators until a pass fits
     while (!passes(*net) && net->q0 > net_->q0) {
         gens = std::max(double(net_->q0), std::floor(double(net->q0) / 2));
         net = make(gens, per);
     }
 
-    // 12. the crossing neurons of that net (out of memory: half its generators, then its slots)
+    // 13. the crossing neurons of that net (out of memory: half its generators, then its slots)
     for (;;) {
         try {
             per = crossing(*net);
@@ -943,6 +957,7 @@ void ConZonotopeBounding::aux_relu_bab_slots(NnProblem &problem, const Tensor &x
             }
             free_device_cache(A_.device_id());
             stats["relu_bab_root_oom"] += 1;
+            stats["fallback_root_oom"] += 1;
             if (net->q0 > net_->q0) {
                 gens = std::max(double(net_->q0), std::floor(double(net->q0) / 2));
             } else if (net->q > net->q0) {
@@ -956,11 +971,12 @@ void ConZonotopeBounding::aux_relu_bab_slots(NnProblem &problem, const Tensor &x
         }
     }
 
-    // 13. the root's net from them
+    // 14. the root's net from them
     net = make(gens, per);
+    whole = whole && fits(*net);
     double slots = 0;
 
-    // 14. fewer slots per layer (halved) until the root set fits
+    // 15. fewer slots per layer (halved) until the root set fits
     while (!fits(*net) && net->q > net->q0) {
         for (int64_t &v : per) {
             v /= 2;
@@ -968,23 +984,28 @@ void ConZonotopeBounding::aux_relu_bab_slots(NnProblem &problem, const Tensor &x
         net = make(gens, per);
     }
 
-    // 15. then fewer input generators until it fits
+    // 16. then fewer input generators until it fits
     while (!fits(*net) && net->q0 > net_->q0) {
         gens = std::max(double(net_->q0), std::floor(double(net->q0) / 2));
         net = make(gens, per);
     }
 
-    // 16. the slots of the root's net, summed
+    // 17. the slots of the root's net, summed
     for (const int64_t v : per) {
         slots += double(v);
     }
 
-    // 17. the statistics of the root's net
+    // 18. the statistics of the root's net
     stats["relu_bab_slots"] = slots;
     stats["relu_bab_init_gens"] = double(net->q0);
     stats["relu_bab_root_budget_mib"] = double(budget) / kMiB;
 
-    // 18. the root's net is kept if it fits or has more slots than the batch's
+    // 19. less than asked for: what the budgets left
+    if (!whole) {
+        stats["fallback_root_budget"] += 1;
+    }
+
+    // 20. the root's net is kept if it fits or has more slots than the batch's
     if (fits(*net) || net->q > net_->q) {
         // the root's net, and what aux_shrink_root halves
         root_floor_ = 1; // out of memory any fewer (the rest goes in the interval center)
@@ -993,7 +1014,7 @@ void ConZonotopeBounding::aux_relu_bab_slots(NnProblem &problem, const Tensor &x
         net_ = std::move(net);
     }
 
-    // 19. the deadline of the net
+    // 21. the deadline of the net
     net_->deadline = std::min(deadline_, problem.deadline);
 }
 
@@ -1096,10 +1117,9 @@ void ConZonotopeBounding::aux_relu_bab_crown(const Tensor &xi, const Tensor &ri,
     };
     tally(out, "before");
 
-    // 3. the zonotope of the intervals, the rows per pass the budget holds, the back-offs
+    // 3. the zonotope of the intervals, the rows per pass the budget holds
     const ZonoInput in = net.input_zonotope(xi, ri);
     const int64_t chunk = problem_->batch_memory_budget / 8;
-    int64_t backoffs = 0;
 
     // 4. the slope steps get a share of the time left, after it the rows' plain passes
     const double began = now_seconds();
@@ -1111,16 +1131,15 @@ void ConZonotopeBounding::aux_relu_bab_crown(const Tensor &xi, const Tensor &ri,
         const double round = now_seconds();
         bounds = priv_crown_bounds(out, net, xi, ri, o_.relu_bab_crown_iterations,
                                    o_.relu_bab_crown_step, chunk, deadline_, o_.crown_softmax_lse,
-                                   &backoffs, false, 0.0, steps_until, o_.relu_bab_crown_windows);
+                                   &stats, false, 0.0, steps_until, o_.relu_bab_crown_windows);
         // the products' planes where a round is cheap: their operands' bounds and stepped planes
         const double took = now_seconds() - round;
         if (o_.crown_product_steps > 0 &&
             took <= o_.crown_product_max_share * (deadline_ - round)) {
             planes_ = true;
-            bounds =
-                priv_crown_bounds(out, net, xi, ri, o_.crown_product_iterations,
-                                  o_.relu_bab_crown_step, chunk, deadline_, o_.crown_softmax_lse,
-                                  &backoffs, true, o_.crown_product_start, steps_until);
+            bounds = priv_crown_bounds(
+                out, net, xi, ri, o_.crown_product_iterations, o_.relu_bab_crown_step, chunk,
+                deadline_, o_.crown_softmax_lse, &stats, true, o_.crown_product_start, steps_until);
         }
         out = ZonoPropagation(); // the old record freed before the new one (one at a time)
         out = net.forward(in.c, in.dr, in.G, si, nullptr, true, nullptr, &bounds);
@@ -1129,12 +1148,16 @@ void ConZonotopeBounding::aux_relu_bab_crown(const Tensor &xi, const Tensor &ri,
     // 6. whether the products' planes were used
     stats["crown_product_planes"] = planes_ ? 1.0 : 0.0;
 
-    // 7. the memory back-offs
-    if (backoffs > 0) {
-        stats["relu_bab_crown_oom"] += double(backoffs);
+    // 7. whether the net has products
+    const bool products =
+        std::count(net.activations.begin(), net.activations.end(), Activation::product) > 0;
+
+    // 8. their planes, where the time of a round ruled them out
+    if (products && o_.crown_product_steps > 0 && o_.relu_bab_crown_rounds > 0 && !planes_) {
+        stats["fallback_product_planes"] += 1;
     }
 
-    // 8. the statistics after the rounds
+    // 9. the statistics after the rounds
     tally(out, "after");
 }
 

@@ -84,7 +84,7 @@ CORALean's `Krylov` float definitions (MR !914) are served as `krylov.arnoldi`, 
 | `krylov.arnoldi` | bit for bit | `arnoldiFloat`: `nu`, `V`, `H` (random, non-normal with entries 30 above the diagonal, a breakdown, a chain of 30 states, 180 passes on 6 states) |
 | `krylov.errorBound` | bit for bit | `errorBoundFloat`, `orderOkFloat`: the residuals, `muA`, `muT`, `bound`, `ok` (the decay product at order 180, where CORA's `k!` is `Inf`) |
 | `krylov.subspace` | bit for bit | `subspaceFloat`: order, `ok`, `bound`, `nu`, `V`, `H` |
-| `krylov.windows` | time points to 1e-7, time intervals inside | `windowsFloat` is `reachFloat` of `y' = T y`: the lean backend has no `expm`, and CORALean's curvature bounds the Taylor remainder by a norm, so CORA.cpp's standard reach of `T` is not bit for bit |
+| `krylov.windows` | time points to 1e-7, time intervals inside | `windowsFloat` is `reachFloat` of `y' = T y`: CORALean's `expm` is an interval series and its curvature bounds the Taylor remainder by a norm, so CORA.cpp's standard reach of `T` is not bit for bit |
 | `krylov.lyapunovCertificate` | bit for bit | `lyapunovCertificateFloat` (MR !916): `ok`, `lower`, `upper`, `rate` of the weight `P` that CORA.cpp solves (`priv_lyapunov_solve`, Bartels-Stewart on the real Schur form, Cholesky factor of `P - aI`) on a random, a non-normal and a complex-eigenvalue matrix; also a weight that is not symmetric and one the equation fails for |
 | `krylov.restartedBound` | bit for bit | `restartedErrorBoundFloat`, `restartedErrorOkFloat`: the bound of five windows of different lengths and local errors in the weight (`RestartedBound`, `priv_krylov_lyapunov.cpp`) |
 | `krylov.windowBound` | bit for bit | `windowErrorBoundFloat`, `windowErrorOkFloat`, `carryMinFloat` (MR !921): `windowsOk`, `bound` and `carry` of the next window after the finished ones, from the stable fixtures (every `N` up to five finished windows; the Gershgorin carry below, between and above the bound, and `0`; a NaN is no lean value, so the one case where `carry_min` differs from CORA.cpp's old choice is untested) and from the windows `KrylovWindows` forms on RND02 (all 85) and RND04 (three of 111, in the weight of a fixture: its n = 1000 takes the oracle minutes per request; an overflown carry is passed as the largest float) (`RestartedBound::window_bound`, `carry_min`, `windows_ok`; the oracle takes the Gershgorin carry as given). Needs an oracle tag that includes !921 |
@@ -131,9 +131,9 @@ weight that is tried are CORA.cpp's tuning.
 
 `linearSys.reachStandardSound` serves `LinearSys.reachStandardSoundFloat`, proven an enclosure at
 every sound dtype. `alg::Standard` runs it at nearest (`priv_reach_standard_sound.cpp`, the row
-`coracpp/linearSys/reach_standard_sound`) with `method = sound`, and by default for data of the lean
-backend; the certificate covers the lean backend only. On every other backend the default is CORA's
-recurrence, the row `priv_reach_standard`, which is not proven.
+`coracpp/linearSys/reach_standard_sound`) on every backend for one system and one zonotope in
+float64 on the CPU without a gradient; elsewhere the repaired recurrence of CORA runs (the row
+`priv_reach_standard`), which is not proven.
 `test_lean_linear_sys_reach_standard_sound` compares the output sets over every step and at its end,
 bit for bit, on random systems of orders 0 to 50 and degenerate ones. The sets of `reach` are those of
 the state space before the output map, with the box as generators. The Lyapunov weight that is tried
@@ -145,9 +145,9 @@ from the derivative `A x + u` instead of `x` (`alg::Standard::curvature`, also o
 
 `hybridAutomaton.reachSound` serves `HybridAutomaton.reachSoundFloat` (linear flows) and
 `hybridAutomaton.reachSoundNonlinear` serves `ExprAutomaton.reachSoundFloat` (nonlinear flows), both
-proven to hold every run up to `tFinal`. `HybridAutomaton::reach` runs them at nearest on the lean
-backend (`priv_sound_reach.cpp`, the row `coracpp/hybridAutomaton/reach_sound`), and with
-`method = sound` on another one; the certificate covers the lean backend only.
+proven to hold every run up to `tFinal`. `HybridAutomaton::reach` runs them at nearest on the lean backend wherever the theorems cover the
+problem (`priv_sound_reach.cpp`, the row `coracpp/hybridAutomaton/reach_sound`), and says so in
+`HybridReachSet::proven`.
 `test_lean_hybrid_automaton_reach_sound` compares every branch, its parent, the members of its sets
 and both ends of its times, bit for bit.
 
@@ -791,7 +791,7 @@ The rows below keep the original proposals; read `id` as `ids` and `pZ` as `P`.
 | `polyZonotope.cubMap` | `PolyZonotope.cubMap`, `cubMapDep`, `cubMapGDown`, `Zonotope.cubContractDown` (`Float/Operations/CubMap*.lean`) | `pZ`, `T` | after `absorbRounding`, the generator of the triple `(a, b, c)` is `sum_k a_k (b' T[i][k] c)` with the sums nested to the right; center 0 |
 | `polyZonotope.partZonotope` | `PolyZonotope.partZonotope`, `partPatterns` (`Float/Operations/PartZonotope.lean`) | `pZ`, `id` | the groups in the order of `List.dedup` (the last occurrence of each pattern, not the first as the docstring says); the halved block, then its copy |
 | `polyZonotope.polyMap` | `PolyZonotope.evalPoly` models the univariate case only | `pZ`, `coeff`, `E` | the general polynomial map has no float definition; the request is for the multivariate term product with `mul` after `absorbRounding` |
-| `polyZonotope.convHull` | `PolyZonotope.convHull` (`Float/Operations/ConvHull.lean`) | `pZ1`, `pZ2` | `linComb(linComb(pZ1', pZ1'), linComb(pZ2', pZ2'))` of the sets without independent generators, the independent block `pairSum` then `pairDiff` then one zero column |
+| `polyZonotope.convHull` | `PolyZonotope.convHull` (`Float/Operations/ConvHull.lean`) | `pZ1`, `pZ2` | `linComb(linComb(pZ1', pZ1'), linComb(pZ2', pZ2'))` of the sets without independent generators, the independent block `pairSum` then `pairDiff` then one zero column From dimension 3 on this is not the hull (`PolyZonotope.convHull_cora_counterexample`); CORA.cpp takes the segments again and is compared up to dimension 2 |
 | `polyZonotope.jacobian` | `PolyZonotope.jacobian` (`Float/Operations/Jacobian.lean`) | `pZ`, `k` | every column kept, `E k i` copies added from the right, the exponent of `k` lowered (not below 0), center 0 |
 | `polyZonotope.outerApprox` | `PolyZonotope.outerApprox`, `boxOut` (`Float/Operations/OuterApprox.lean`, `BoxOut.lean`) | `pZ`, `tol`, `id` | the dependent generators left, then the independent ones with the diagonal of the box appended; the box radius the removed magnitudes plus the taken ones, each sum added up |
 
@@ -1027,7 +1027,7 @@ would need the definition first; the oracle then serves them over a polytope `{"
 
 | op (proposed) | CORALean definition | request fields | reply |
 |---|---|---|---|
-| `specification.robustness` | none (`Specification.distancePolyPointCora` models `aux_distancePolyPoint` only) | `kind`, `A`, `b`, `Ae`, `be`, `p` | the signed distance; the three branches (one hyperplane, the vertex of `n` rows, the 1-norm program) and the equalities as two rows each |
+| `specification.robustness` | none (`Specification.distancePolyPointCora` models `aux_distancePolyPoint` only) | `kind`, `A`, `b`, `Ae`, `be`, `p` | the signed distance; outside the set the Euclidean distance to it (CORA's three branches are no metric), the equalities as two rows each |
 | `specification.inverse` | none | `kind`, the polytopes | the unsafe polytopes covering the complement of the intersection, in CORA's order (`safeSet2unsafeSet`) |
 
 ## STL on traces (PR "port/spec4")

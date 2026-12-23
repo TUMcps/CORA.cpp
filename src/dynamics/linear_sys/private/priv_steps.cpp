@@ -8,7 +8,7 @@
 //    [2] A. Girard, C. Le Guernic, O. Maler. "Efficient computation of reachable sets of linear
 //        time-invariant systems with inputs", HSCC 2006, LNCS 3927, pp. 257-271.
 
-// Authors:       Claude Sonnet 5.5, Claude Opus 5.5
+// Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Claude Sonnet 5.6
 // Written:       06-November-2026
 // Last update:   23-December-2026
 // Reviewed:      ---
@@ -25,7 +25,6 @@
 #include "cora/dynamics/dynamics/algorithms/name_of.h"
 #include "cora/dynamics/linear_sys/algorithms/linear_reach.h"
 #include "cora/dynamics/linear_sys/algorithms/standard.h"
-#include "cora/dynamics/linear_sys/algorithms/standard_method.h"
 #include "cora/dynamics/linear_sys/algorithms/wrapping_free.h"
 #include "cora/dynamics/linear_sys/linear_sys.h"
 #include "cora/global/error.h"
@@ -77,12 +76,8 @@ BlockSets aux_integral(const LinearSys &sys, TaylorLinSys &taylor, const Blocks 
 // Options -----------------------------------------------------------------------------------------
 
 StepAlgorithm priv_step_algorithm(const alg::LinearReach &alg) {
-    // 1. the algorithm standard: its own options; the sound steps have no single operations
+    // 1. the algorithm standard: its own options; single operations are CORA's, without a proof
     if (const auto *a = std::get_if<alg::Standard>(&alg)) {
-        if (a->method == alg::StandardMethod::sound) {
-            CORA_FAIL(Error::not_supported,
-                      "method = sound runs in LinearSys::reach only; use method = cora here");
-        }
         return {a->time_step, a->taylor_terms, a->zonotope_order, false};
     }
     // 2. the algorithm wrapping_free: the zonotope order of standard
@@ -127,12 +122,9 @@ BlockHomogeneous priv_homogeneous(const LinearSys &sys, TaylorLinSys &taylor, co
                                   const BlockSets &Xb, double time_step, int taylor_terms) {
     // 1. the correction matrix of the state
     const Interval F = sys.correction_matrix_state(time_step, taylor_terms);
-    // 2. the time-point solution e^{A dt} X, by the enclosure of e^{A dt} on the lean backend
-    BlockSets Htp = taylor.encloses()
-                        ? priv_block_mtimes(taylor.e_adt_enclosure(time_step), blocks, Xb)
-                        : priv_block_mtimes(taylor.e_adt(time_step), blocks, Xb);
-    // 3. and the curvature F X
-    return {std::move(Htp), priv_block_mtimes(F, blocks, Xb)};
+    // 2. the time-point solution e^{A dt} X and the curvature F X
+    return {priv_block_mtimes(taylor.e_adt(time_step), blocks, Xb),
+            priv_block_mtimes(F, blocks, Xb)};
 }
 
 BlockSets priv_homogeneous_interval(const BlockSets &Xb, const BlockSets &Htp,

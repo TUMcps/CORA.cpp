@@ -3,9 +3,9 @@
 // autograd and with the hand-written backward pass of the matrix exponential, against central
 // differences.
 
-// Authors:       Claude Sonnet 5.5
+// Authors:       Claude Sonnet 5.5, Claude Sonnet 5.6, Claude Opus 5.6
 // Written:       02-November-2026
-// Last update:   ---
+// Last update:   23-December-2026
 // Reviewed:      ---
 
 // CORA authors: Mark Wetzlinger
@@ -17,7 +17,6 @@
 #include "cora/dynamics/dynamics/cont_dynamics.h"
 #include "cora/dynamics/linear_sys/linear_sys.h"
 #include "cora/global/backend/torch.h"
-#include "cora/global/error.h"
 #include "cora/global/tensor/tensor.h"
 #include "cora/sets/zonotope/zonotope.h"
 #include "dynamics/linear_sys/linear_sys_testing.h"
@@ -92,6 +91,10 @@ void gradients(const torch::TensorOptions &opts, const std::string &where) {
                     torch::NoGradGuard no_grad;
                     torch::Tensor in[3] = {A0.clone(), c0.clone(), G0.clone()};
                     in[which].view({-1})[at] += shift;
+                    // as in the run of the gradient: alg::Standard takes the recurrence with one
+                    for (torch::Tensor &x : in) {
+                        x.requires_grad_(true);
+                    }
                     return loss(in[0], in[1], in[2], algorithm, false, d).item<double>();
                 };
                 const double want = (value(h) - value(-h)) / (2 * h);
@@ -126,30 +129,29 @@ void the_margin_to_a_wall_has_a_gradient(const torch::TensorOptions &opts,
     torch::Tensor up = A0.clone(), down = A0.clone();
     up[0][1] += h;
     down[0][1] -= h;
+    // the recurrence, as in the run of the gradient
+    up.requires_grad_(true);
+    down.requires_grad_(true);
     torch::NoGradGuard no_grad;
     const double want = (margin(up).item<double>() - margin(down).item<double>()) / (2 * h);
     check(std::abs(g[0][1].item<double>() - want) < 1e-6, where + ": d margin / dA01");
     check(g.abs().sum().item<double>() > 0.0, where + ": the margin depends on A");
 }
 
-/// The sound steps of alg::Standard have no gradient and run on the CPU only: both are refused.
-void the_sound_steps_have_no_gradient(const torch::TensorOptions &opts, const std::string &where) {
+/// The proven steps of alg::Standard have no gradient and run on the CPU only: with a gradient or
+/// on a GPU the recurrence runs.
+void a_gradient_takes_the_recurrence(const torch::TensorOptions &opts, const std::string &where) {
     const torch::Tensor A = torch::tensor({{-0.2, 1.0}, {-1.0, -0.2}}, opts);
     const ReachProblem<> problem{
         .initial_set = Zonotope(from_torch(torch::tensor({1.0, 0.5}, opts)),
                                 from_torch(torch::tensor({{0.1, 0.0}, {0.0, 0.2}}, opts))),
         .t_final = 0.5};
-    const alg::Standard sound{.time_step = 0.1, .method = alg::StandardMethod::sound};
-    auto run = [&](const torch::Tensor &M) {
-        return LinearSys(from_torch(M)).reach(problem, sound);
+    const auto run = [&](const torch::Tensor &M) {
+        return LinearSys(from_torch(M)).reach(problem, alg::Standard{.time_step = 0.1});
     };
-    check(test::raises([&] { run(A.clone().requires_grad_(true)); }, Error::not_supported),
-          where + ": a gradient through the sound steps");
-    if (A.is_cuda()) {
-        check(test::raises([&] { run(A); }, Error::not_supported), where + ": the sound steps");
-    } else {
-        check(run(A).time_interval.size() == 5, where + ": the sound steps without a gradient");
-    }
+    const auto R = run(A.clone().requires_grad_(true));
+    check(R.time_interval.size() == 5 && R.time_interval[4].center().requires_grad(),
+          where + ": a gradient through the recurrence");
 }
 
 } // namespace
@@ -169,7 +171,7 @@ int main() {
     for (std::size_t i = 0; i < all.size(); ++i) {
         gradients(all[i], names[i]);
         the_margin_to_a_wall_has_a_gradient(all[i], names[i]);
-        the_sound_steps_have_no_gradient(all[i], names[i]);
+        a_gradient_takes_the_recurrence(all[i], names[i]);
     }
     return test::finish("linear_sys gradient");
 }

@@ -1,7 +1,7 @@
 // priv_linear_programs - the linear programs of a constrained zonotope: ranges and emptiness
 //
 // The programs are those of the factor polytope in the unit box (Polytope::LinearPrograms); the
-// range and the support of d'(c + G x) are checked as one affine function (linprog_certify_affine);
+// range and the support of d'(c + G x) are checked as one affine function (linprog);
 // the point of a support is in priv_solver_programs.cpp.
 //
 // Syntax:
@@ -17,7 +17,7 @@
 // Outputs:
 //           R - the range of a linear function, a support point or whether no factor vector exists
 //
-// See also: priv_blocks, Polytope::LinearPrograms, linprog_certify_affine
+// See also: priv_blocks, Polytope::LinearPrograms, linprog
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       04-November-2026
@@ -35,7 +35,6 @@
 #include "cora/sets/polytope/polytope.h"
 #include "sets/con_zonotope/private/priv.h"
 
-#include <limits>
 #include <optional>
 #include <utility>
 #include <vector>
@@ -48,9 +47,9 @@ namespace {
 
 /// The functions d'(c + G x) of the directions over the factors, checked: G'd and d'c exact, each
 /// bound rounded once, outward.
-std::vector<LinProgCertificate> aux_certify(const HostConZonotope &H,
-                                            const std::vector<std::vector<double>> &directions) {
-    return linprog_certify_affine(H.factors.program(), H.G, H.c, directions);
+std::vector<LinProgResult> aux_certify(const HostConZonotope &H,
+                                       const std::vector<std::vector<double>> &directions) {
+    return linprog(H.factors.program(), H.G, H.c, directions);
 }
 
 /// The direction negated: the maximum along d is the negated minimum along -d.
@@ -93,14 +92,13 @@ std::optional<std::pair<double, double>> priv_range(const HostConZonotope &H,
         return std::nullopt;
     }
     // 2. the least value of d'(c + G x) and, negated, of -d'(c + G x), checked
-    const std::vector<LinProgCertificate> both = aux_certify(H, {d, aux_negated(d)});
+    const std::vector<LinProgResult> both = aux_certify(H, {d, aux_negated(d)});
     // 3. a set proved empty has no range
     if (both[0].empty) {
         return std::nullopt;
     }
     // 4. the proved bounds of the two ends, +-Inf where none is proved
-    const double inf = std::numeric_limits<double>::infinity();
-    return std::pair{both[0].lower.value_or(-inf), both[1].lower ? -*both[1].lower : inf};
+    return std::pair{both[0].lower, -both[1].lower};
 }
 
 std::optional<PrivSupport> priv_support(const HostConZonotope &H, const std::vector<double> &d) {
@@ -109,13 +107,13 @@ std::optional<PrivSupport> priv_support(const HostConZonotope &H, const std::vec
         return std::nullopt;
     }
     // 2. the maximum of d'(c + G x) is the negated minimum along -d, checked
-    LinProgCertificate best = aux_certify(H, {aux_negated(d)}).front();
+    LinProgResult best = aux_certify(H, {aux_negated(d)}).front();
     // 3. a set proved empty has no maximum
     if (best.empty) {
         return std::nullopt;
     }
     // 4. the proved bound, +Inf where none is
-    const double value = best.lower ? -*best.lower : std::numeric_limits<double>::infinity();
+    const double value = -best.lower;
     // 5. with it the point c + G x of the maximizer (priv_solver_programs: not certified)
     return PrivSupport{value, priv_maximizer_point(H, std::move(best))};
 }

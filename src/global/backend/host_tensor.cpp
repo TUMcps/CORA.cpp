@@ -7,9 +7,9 @@
 //
 // See also: host_tensor.h, eigen.cpp, lean.cpp
 
-// Authors:       Claude Opus 5.5
+// Authors:       Claude Opus 5.5, Claude Sonnet 5.6
 // Written:       03-November-2026
-// Last update:   23-November-2026
+// Last update:   23-December-2026
 // Reviewed:      ---
 
 // CORA.cpp only: the backends of Tensor replace MATLAB's matrices.
@@ -1156,15 +1156,13 @@ Tensor::Ptr HostTensor<T>::diag() const {
 
 // Derived and Fused ------------------------------------------------------------------------------
 
-// CORALean's exponential is an interval Taylor series, which no point function reproduces.
+// lean: the library's scaling and squaring; CORALean's exponential is an interval series.
 template <class T>
 Tensor::Ptr HostTensor<T>::expm() const {
     if (backend == backend_id::eigen) {
         return eigen::expm(*this);
     }
-    CORA_FAIL(Error::special_error,
-              "the lean backend has no expm; CORALean's exponential is an interval "
-              "Taylor series (1/i! as bounds), which no point function reproduces");
+    return Tensor::Impl::expm();
 }
 
 template <class T>

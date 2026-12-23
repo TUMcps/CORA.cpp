@@ -180,8 +180,9 @@ LinProg aux_program(const std::vector<double> &Gx, const std::vector<double> &Gy
 /// The scales and the distance of the optimal solution of the program, none if there is none.
 std::optional<ScaleResult> aux_solve(const std::vector<double> &Gx, const std::vector<double> &Gy,
                                      const Layout &L) {
-    const LinProgResult r = linprog(linprog_scale_rows(aux_program(Gx, Gy, L)));
-    if (r.status != LinProgResult::Status::optimal) {
+    const LinProg lp = aux_program(Gx, Gy, L);
+    const LinProgResult r = linprog(linprog_scale_rows(lp), false);
+    if (r.status != LinProgResult::Status::optimal || r.x.size() != std::size_t(lp.n)) {
         return std::nullopt;
     }
     ScaleResult out;

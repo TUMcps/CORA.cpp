@@ -29,7 +29,6 @@
 
 #include "cora/dynamics/linear_sys/algorithms/curvature.h"
 #include "cora/dynamics/linear_sys/algorithms/linear_step.h"
-#include "cora/dynamics/linear_sys/algorithms/standard_method.h"
 #include "cora/dynamics/nonlinear_sys/algorithms/error_bound.h"
 #include "cora/global/backend/host.h"
 #include "cora/global/error.h"
@@ -428,20 +427,6 @@ T value_of(const py::handle &o, const char *name) {
         CORA_FAIL(Error::wrong_value, std::string(name) +
                                           " must be 'cora', 'closed_form' or 'coralean', got '" +
                                           text + "'");
-    } else if constexpr (std::is_same_v<T, dynamics::alg::StandardMethod>) {
-        // "auto", "sound" or "cora"
-        const std::string text = py::cast<std::string>(o);
-        if (text == "auto") {
-            return dynamics::alg::StandardMethod::automatic;
-        }
-        if (text == "sound") {
-            return dynamics::alg::StandardMethod::sound;
-        }
-        if (text == "cora") {
-            return dynamics::alg::StandardMethod::cora;
-        }
-        CORA_FAIL(Error::wrong_value,
-                  std::string(name) + " must be 'auto', 'sound' or 'cora', got '" + text + "'");
     } else if constexpr (std::is_same_v<T, dynamics::alg::Curvature>) {
         // "auto", "matrix" or "speed"
         const std::string text = py::cast<std::string>(o);

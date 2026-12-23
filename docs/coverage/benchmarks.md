@@ -22,9 +22,9 @@ The lines of `src/` and `include/` that the instances of a category execute (a l
 
 | category | instances | counted lines | oracle | property | ported | untested | todo | suggestions | left out |
 |---|---|---|---|---|---|---|---|---|---|
-| AFF | 47 | 6456 | 5222 | 1234 | 0 | 0 | 0 | 185 | 380 |
-| NLN | 12 | 7166 | 5154 | 2012 | 0 | 0 | 0 | 0 | 515 |
-| AINNCS | 26 | 3070 | 2438 | 632 | 0 | 0 | 0 | 0 | 308 |
+| AFF | 47 | 6211 | 5265 | 946 | 0 | 0 | 0 | 459 | 380 |
+| NLN | 12 | 6998 | 5178 | 1820 | 0 | 0 | 0 | 190 | 515 |
+| AINNCS | 26 | 2921 | 2461 | 460 | 0 | 0 | 0 | 170 | 308 |
 | VNN-COMP | 24 | 2141 | 2132 | 9 | 0 | 0 | 0 | 331 | 86 |
 
 ### Lines that are not counted, by kind
@@ -345,9 +345,9 @@ The to-do list for CORALean batches: `CORALean` is what CORALean has for the row
 - `src/global/json/operators.cpp`: 5 instances
 - `src/global/json/parse.cpp`: 5 instances
 - `src/global/lazy_rank.h`: 6 instances
-- `src/global/linprog_certify.cpp`: 34 instances
 - `src/global/operators.cpp`: 5 instances
 - `src/global/options_check.cpp`: 5 instances
+- `src/global/priv_linprog_certify.cpp`: 34 instances
 - `src/global/progress.cpp`: 5 instances
 - `src/global/registry.cpp`: 5 instances
 - `src/global/rng/private/priv_mix.cpp`: 26 instances
@@ -483,8 +483,9 @@ No CORA function of their own (`coracpp-algorithms.json`, [coracpp-algorithms.md
 - `coracpp/global/exact_time` (property): 18 instances
 - `coracpp/global/float_primitives` (oracle): 77 instances
 - `coracpp/global/gram_schmidt` (property): 1 instance
-- `coracpp/global/linprog` (property): 46 instances
+- `coracpp/global/linprog` (oracle): 46 instances
 - `coracpp/global/linprog_certify` (oracle): 34 instances
+- `coracpp/global/linprog_simplex` (property): 46 instances
 - `coracpp/global/sparse_matrix` (oracle): 5 instances
 - `coracpp/global/taylor_lin_sys` (property): 11 instances
 - `coracpp/global/trajectory` (oracle): 19 instances

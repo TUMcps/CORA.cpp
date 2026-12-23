@@ -1,6 +1,6 @@
 // test_lean_linprog - the dense linear program solver against CORALean
 //
-// linprog_costs against CORALean's linprogFloat (op global.linprog), bit for bit at nearest: the
+// linprog against CORALean's linprogFloat (op global.linprog), bit for bit at nearest: the
 // status, the minimizer, the value and the multipliers of every cost. The programs are those the
 // benchmarks solve: support functions of polytopes (free variables, inequalities and equalities,
 // a direction and its negation), the bounds of constrained zonotopes (factors in [-1, 1] under
@@ -13,7 +13,7 @@
 // Last update:   ---
 // Reviewed:      ---
 
-// ORACLE: coracpp/global/linprog
+// ORACLE: coracpp/global/linprog_simplex
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
@@ -102,14 +102,14 @@ std::string aux_status(LinProgResult::Status s) {
     }
 }
 
-/// linprog_costs(lp, costs) against the oracle: both raise, or every result is the same.
+/// linprog(lp, costs) against the oracle: both raise, or every result is the same.
 void aux_compare(const std::string &what, const LinProg &lp,
                  const std::vector<std::vector<double>> &costs) {
     // CORA.cpp's results, or its error
     std::vector<LinProgResult> rs;
     bool raised = false;
     try {
-        rs = cora::linprog_costs(lp, costs);
+        rs = cora::linprog(lp, costs, false);
     } catch (const std::exception &) {
         raised = true;
     }

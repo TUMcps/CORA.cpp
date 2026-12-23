@@ -21,7 +21,7 @@
 
 // Authors:       Claude Opus 5.5
 // Written:       21-November-2026
-// Last update:   22-December-2026
+// Last update:   23-December-2026
 // Reviewed:      ---
 
 // CORA authors: Lukas Koller
@@ -489,6 +489,9 @@ bool ConZonotopeBounding::aux_back_off() {
     // CORA's answer to running out of memory: fewer ReLU rows, then half the batch
     if (n_relu_ > 0) {
         n_relu_ = n_relu_ > 100 ? 100 : n_relu_ / 10;
+        if (stats_) {
+            (*stats_)["fallback_relu_rows"] += 1;
+        }
         return true;
     }
     if (batch_ > 1) {
@@ -580,6 +583,7 @@ std::string ConZonotopeBounding::branch_and_bound(NnProblem &problem, double dea
         stats["check_verified"] += double(step.check_verified);
         stats["empty_children"] += double(step.empty_children);
         stats["point_children"] += double(step.point_children);
+        stats["beyond_side_sets"] += double(step.beyond_side);
         nonfinite += step.nonfinite_children;
         ++iteration;
         last = now_seconds() - started;
@@ -686,6 +690,8 @@ ConZonotopeBounding::Step ConZonotopeBounding::aux_iteration(const Tensor &xi_, 
     {
         const StepTimer timer(stats_, "artifacts_seconds");
         art = aux_artifacts(xi, ri, si);
+        // a count only: the open sets beyond a side they hold, which nothing drops
+        step.beyond_side = priv_beyond_side(art.out.layers, si);
     }
     // 2. falsification at the candidates of the sets
     bool falsified = false;

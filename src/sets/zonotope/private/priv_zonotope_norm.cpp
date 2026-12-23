@@ -162,9 +162,9 @@ ZonotopeNorm priv_zonotope_norm_minimizer(const HostZonotope &Z, const std::vect
     std::vector<double> point = p;
     aux_scale(scaled, point, e);
     // 4. the program min s such that G beta = p and |beta|_inf <= s, solved
-    const LinProgResult r = linprog(aux_program(scaled, point));
-    // 5. no solution: p is not in the span of the generators
-    if (r.status != LinProgResult::Status::optimal) {
+    const LinProgResult r = linprog(aux_program(scaled, point), false);
+    // 5. no solution (or none with its point): p is not in the span of the generators
+    if (r.status != LinProgResult::Status::optimal || r.x.size() != std::size_t(Z.m) + 1) {
         return {kInf, {}, {}};
     }
     // 6. the norm s, the coefficients beta and the normal in the given coordinates

@@ -107,12 +107,12 @@ bool aux_slack_positive(const HostH &H, double limit = kInf) {
     LinProg lp = aux_slack_program(H);
     lp.ub.assign(std::size_t(lp.n), kInf);
     lp.ub[std::size_t(H.n)] = limit;
-    const LinProgResult r = linprog(lp);
+    const LinProgResult r = linprog(lp, false);
     // no bound on the slack: a point with the slack 1 shows it
     if (r.status == LinProgResult::Status::unbounded) {
         return limit == kInf && aux_slack_positive(H, 1.0);
     }
-    if (r.status != LinProgResult::Status::optimal) {
+    if (r.status != LinProgResult::Status::optimal || r.x.size() != std::size_t(lp.n)) {
         return false;
     }
     // a slack beyond the tolerance, half of it kept by every row at the solver's point
@@ -142,9 +142,13 @@ bool priv_polytope_full_dim_tolerance(const Polytope &P) {
 }
 
 bool priv_polytope_full_dim_halfspaces(const Polytope &P, double tol) {
-    // 1. the halfspaces
-    const HostH H = priv_host_h(P.constraints());
-    // 2. equalities leave no interior; else opposite rows must not touch and some slack must remain
+    // 1. the halfspaces; an exactly zero row 0 <= b would cap the slack of the program at b
+    HostH H = priv_host_h(P.constraints());
+    // 2. such rows go; one that no point satisfies leaves no set
+    if (priv_compact_zeros(H, 0.0)) {
+        return false;
+    }
+    // 3. equalities leave no interior; else opposite rows must not touch and some slack must remain
     return H.Ae.empty() && !aux_flat_pair(H, tol) && aux_slack_positive(H);
 }
 

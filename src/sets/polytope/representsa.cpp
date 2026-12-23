@@ -1,8 +1,9 @@
 // representsa - whether a polytope is also a set of another type
 //
 // The set is tested, not converted: the converted set is not returned. A polytope without
-// constraints (R^n) or without vertices answers by a table for an empty object (it is a "polytope",
-// a "hyperplane" and an "interval", no "origin", "point" or "parallelotope"). Not a batch.
+// constraints (R^n) or without vertices answers by a table for an empty object (it is a "polytope"
+// and an "interval", no "origin", "point" or "parallelotope"; only the one without vertices is a
+// "hyperplane", only R^n a "convexSet" and a "levelSet"). Not a batch.
 // Data that is not finite is refused (Error::reach_set_explosion, priv_check_data).
 //
 // Syntax:
@@ -23,7 +24,7 @@
 //             "halfspace"      one halfspace
 //             "hyperplane"     one equality and no inequality
 //             "conHyperplane"  a hyperplane cut by inequalities
-//             "interval"       the rows with one nonzero entry are the bounds of an interval
+//             "interval"       the set is its own box
 //             "ellipsoid"      a bounded one-dimensional set, or a point
 //             "capsule"        a bounded one-dimensional set
 //             "zonotope"       Error::not_supported
@@ -88,6 +89,10 @@ bool aux_empty_object(const Polytope &P) {
 
 /// The answer for an empty object, by the table of the empty object.
 bool aux_empty_object_answer(const Polytope &P, const std::string &type) {
+    // without rows the set is R^n: a polytope, convex set and level set, and no hyperplane
+    if (P.is_h_rep() && (type == "hyperplane" || type == "convexSet" || type == "levelSet")) {
+        return type != "hyperplane";
+    }
     if (type == "polytope" || type == "hyperplane" || type == "interval") {
         return true;
     }
@@ -114,6 +119,28 @@ double aux_box_support(const Tensor &like, const Row &lb, const Row &ub, const R
     }
     const double value = box.support_function(priv_vector_tensor(like, direction)).item();
     return upper ? value : -value;
+}
+
+/// Whether the tight box of the polytope satisfies the rows marked in check: the polytope is then
+/// that box. The empty set is an interval.
+bool aux_holds_its_box(const Polytope &P, const Rows &rows, const Row &offsets,
+                       const std::vector<bool> &check, double tol) {
+    if (priv_polytope_is_empty(P)) {
+        return true;
+    }
+    const Interval box = P.interval();
+    const Row lb = box.inf().data(), ub = box.sup().data();
+    const Tensor &like = P.is_h_rep() ? P.A() : P.V();
+    for (std::size_t c = 0; c < rows.size(); ++c) {
+        if (!check[c]) {
+            continue;
+        }
+        const double reach = aux_box_support(like, lb, ub, rows[c], true);
+        if (reach > offsets[c] && !within_tol(reach, offsets[c], tol)) {
+            return false;
+        }
+    }
+    return true;
 }
 
 /// Whether the rows with one nonzero entry bound the set to an interval and the others add nothing
@@ -149,17 +176,12 @@ bool aux_is_interval(const Polytope &P, double tol) {
     }
     // a row with several entries must not cut the interval
     const Tensor &like = P.is_h_rep() ? P.A() : P.V();
+    bool cut = false;
     for (std::size_t c = 0; c < rows.size(); ++c) {
-        if (!check[c] || aux_box_support(like, lb, ub, rows[c], true) <= offsets[c]) {
-            continue;
-        }
-        // the interval is empty if it is beyond the row, else the row decides about emptiness
-        if (aux_box_support(like, lb, ub, rows[c], false) > offsets[c]) {
-            return true;
-        }
-        return P.representsa("emptySet", tol);
+        cut = cut || (check[c] && aux_box_support(like, lb, ub, rows[c], true) > offsets[c]);
     }
-    return true;
+    // a row that cuts this box may cut off nothing of the polytope (CORA answers false then)
+    return !cut || aux_holds_its_box(P, rows, offsets, check, tol);
 }
 
 /// Whether the equalities and inequalities together hold a single hyperplane: after normalization

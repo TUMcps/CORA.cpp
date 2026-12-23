@@ -80,7 +80,8 @@ PolyZonotope aux_constant_input(const LinearSys &sys, TaylorLinSys &taylor, cons
 PolyZonotope aux_delta_reach(const LinearSys &sys, TaylorLinSys &taylor, const PolyZonotope &R,
                              const Zonotope &PU, const Zonotope &Pu, const Zonotope &C_input,
                              double dt, int eta, int order) {
-    const PolyZonotope end = priv_poly_exp_map(taylor, dt, R, true).plus(Pu);
+    const Tensor e_at = taylor.e_adt(dt);
+    const PolyZonotope end = R.linear_map(e_at - e_at.eye_like()).plus(Pu);
     // 0 * end: the same factors, no generators
     const Tensor zero = R.center().zeros_like();
     const PolyZonotope origin(zero, zero.zeros_like({0, R.dim()}), zero.zeros_like({0, R.dim()}),

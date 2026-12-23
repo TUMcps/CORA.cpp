@@ -272,14 +272,14 @@ class MinkDiff(unittest.TestCase):
         np.testing.assert_allclose(D.center, [1, 0.5])
         np.testing.assert_allclose(D.generators, np.eye(2))
         segment = zonotope([0, 0], [[0.5, 0.5]])
-        for method in ("approx", "inner", "outer", "outer:coarse", "exact"):
+        for method in ("inner", "outer", "outer:coarse", "exact"):  # no "approx": not inner
             D = square(1).mink_diff(segment, method)
             np.testing.assert_allclose(D.generators, 0.5 * np.eye(2), atol=1e-9)
         np.testing.assert_allclose(square(1).mink_diff(np.array([0.25, 0.0])).center, [-0.25, 0])
 
     def test_three_dimensions(self):
         cube, small = zonotope(np.zeros(3), 2 * np.eye(3)), zonotope(np.zeros(3), 0.5 * np.eye(3))
-        for method in ("approx", "inner", "outer", "outer:coarse", "exact"):
+        for method in ("inner", "outer", "outer:coarse", "exact"):  # no "approx": not inner
             np.testing.assert_allclose(cube.mink_diff(small, method).generators, 1.5 * np.eye(3), atol=1e-9)
         segment = zonotope(np.zeros(3), [[0.5, 0, 0]])
         np.testing.assert_allclose(cube.mink_diff(segment).generators, np.diag([1.5, 2, 2]), atol=1e-9)

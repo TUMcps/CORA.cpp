@@ -70,6 +70,13 @@ void strip_known(const std::string &b) {
     check(close(W.center(), std::vector<double>{0.125, 0}, 1e-14), b + ": wang-FRad: center");
     check(close(W.generators(), std::vector<double>{0.5, 0, 0, 1, 0.25, 0}, 1e-14),
           b + ": wang-FRad: generators");
+    // CORALean intersectStrip_wangFRadCora_counterexample: gain 1/2 for <0, 1>, CORA 4/5
+    const Zonotope P(vec({0.0}), Tensor({{1.0}}));
+    const Zonotope::StripObserver wang{Tensor::zeros({1, 1}), column({1.0}), Tensor({{2.0}}),
+                                       Tensor({{1.0}})};
+    const Zonotope Q = P.intersect_strip(Tensor({{1.0}}), vec({1.0}), vec({0.0}), wang);
+    check(close(Q.generators(), std::vector<double>{0.5, 0.5}, 1e-14),
+          b + ": wang-FRad: the gain of a predicted set");
 }
 
 /// Stated property: for every gain the points of Z inside the strips are in the result.

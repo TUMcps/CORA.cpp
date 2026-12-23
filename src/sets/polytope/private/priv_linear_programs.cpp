@@ -5,7 +5,7 @@
 // priv_solver_programs.cpp.
 //
 // The support values, the box, emptiness and boundedness are what an exact check of the solver's
-// answers proves (linprog_certify): a support value is a bound (+-Inf where none is proved), the
+// answers proves (linprog): a support value is a bound (+-Inf where none is proved), the
 // set is empty only by a Farkas certificate and bounded only where every coordinate has both
 // bounds. Without the check (linprog_checked: the default off the lean backend) all answers are the
 // solver's, within its tolerance.
@@ -77,15 +77,15 @@ LinProg aux_program(const HostH &H) {
 }
 
 /// The certificates of the costs over the polytope H.
-std::vector<LinProgCertificate> aux_certify(const HostH &H, const std::vector<Row> &costs) {
-    // an offset without a point: empty, and linprog_certify takes finite data only
+std::vector<LinProgResult> aux_certify(const HostH &H, const std::vector<Row> &costs) {
+    // an offset without a point: empty, and the check takes finite data only
     if (priv_infeasible_offset(H.b, H.be)) {
-        LinProgCertificate none;
+        LinProgResult none;
         none.empty = true;
-        none.solved.status = LinProgResult::Status::infeasible;
-        return std::vector<LinProgCertificate>(costs.size(), none);
+        none.status = LinProgResult::Status::infeasible;
+        return std::vector<LinProgResult>(costs.size(), none);
     }
-    return linprog_certify(aux_program(H), costs);
+    return linprog(aux_program(H), costs);
 }
 
 /// The unit costs of both ends of every coordinate: e_j, then -e_j.
@@ -142,11 +142,11 @@ Row aux_objective(const Row &direction, bool upper) {
 /// The support value from the certificate of the program min f'x: the proved lower bound (negated
 /// for the maximum), +-Inf for a set proved empty or where no bound is proved; and the point of
 /// priv_solver_point, which no theorem covers.
-Support aux_support_of(const LinProgCertificate &q, const Row &f, bool upper) {
+Support aux_support_of(const LinProgResult &q, const Row &f, bool upper) {
     Support s;
-    if (q.lower) {
+    if (q.lower > -kInf) {
         s.status = Support::Status::optimal;
-        s.value = upper ? -*q.lower : *q.lower;
+        s.value = upper ? -q.lower : q.lower;
         s.x = priv_solver_point(q, f, true);
     } else if (q.empty) {
         s.status = Support::Status::infeasible;
@@ -164,22 +164,18 @@ Support aux_support_of(const LinProgCertificate &q, const Row &f, bool upper) {
 
 /// Whether every coordinate has a proved bound at both ends; a set proved empty is bounded.
 bool aux_bounds_proved(const HostH &H) {
-    const std::vector<LinProgCertificate> qs = aux_certify(H, aux_unit_costs(H.n));
+    const std::vector<LinProgResult> qs = aux_certify(H, aux_unit_costs(H.n));
     return std::all_of(qs.begin(), qs.end(),
-                       [](const LinProgCertificate &q) { return q.lower.has_value() || q.empty; });
+                       [](const LinProgResult &q) { return q.lower > -kInf || q.empty; });
 }
 
 /// The bounds of every coordinate from the certificates of e_j and -e_j: the lower bound of e_j'x
 /// and the negated one of -e_j'x, +-Inf where none is proved.
-std::pair<Row, Row> aux_box_of(const std::vector<LinProgCertificate> &qs, int64_t n) {
+std::pair<Row, Row> aux_box_of(const std::vector<LinProgResult> &qs, int64_t n) {
     Row lower(std::size_t(n), -kInf), upper(std::size_t(n), kInf);
     for (std::size_t j = 0; j < std::size_t(n); ++j) {
-        if (qs[2 * j].lower) {
-            lower[j] = *qs[2 * j].lower;
-        }
-        if (qs[2 * j + 1].lower) {
-            upper[j] = -*qs[2 * j + 1].lower;
-        }
+        lower[j] = qs[2 * j].lower;
+        upper[j] = -qs[2 * j + 1].lower;
     }
     return {lower, upper};
 }
@@ -220,7 +216,7 @@ Support priv_support(const HostH &H, const Row &direction, bool upper) {
     // 2. the objective of the program: the direction, negated for the maximum
     const Row f = aux_objective(direction, upper);
     // 3. the program min f'x over the polytope, its answer checked
-    const LinProgCertificate q = aux_certify(H, {f}).front();
+    const LinProgResult q = aux_certify(H, {f}).front();
     // 4. the bound proved, or the infinity of an empty set or of no bound
     return aux_support_of(q, f, upper);
 }
@@ -264,9 +260,9 @@ bool priv_is_bounded(const HostH &H) {
 
 std::optional<std::pair<Row, Row>> priv_box_bounds(const HostH &H) {
     // 1. the programs of both ends of every coordinate, checked (they share phase 1)
-    const std::vector<LinProgCertificate> qs = aux_certify(H, aux_unit_costs(H.n));
+    const std::vector<LinProgResult> qs = aux_certify(H, aux_unit_costs(H.n));
     // 2. a set proved empty has no box
-    if (std::any_of(qs.begin(), qs.end(), [](const LinProgCertificate &q) { return q.empty; })) {
+    if (std::any_of(qs.begin(), qs.end(), [](const LinProgResult &q) { return q.empty; })) {
         return std::nullopt;
     }
     // 3. the proved bounds, +-Inf where none is proved

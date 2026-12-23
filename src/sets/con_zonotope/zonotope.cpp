@@ -49,7 +49,6 @@
 #include <cmath>
 #include <cstddef>
 #include <cstdint>
-#include <limits>
 #include <string>
 #include <utility>
 #include <vector>
@@ -88,13 +87,11 @@ std::pair<std::vector<double>, std::vector<double>> aux_ranges(const Tensor &T, 
         f[std::size_t(j)] = -1.0;
         costs.push_back(f);
     }
-    const std::vector<LinProgCertificate> qs =
-        k > 0 ? linprog_certify(lp, costs) : std::vector<LinProgCertificate>{};
-    const double inf = std::numeric_limits<double>::infinity();
+    const std::vector<LinProgResult> qs = k > 0 ? linprog(lp, costs) : std::vector<LinProgResult>{};
     std::vector<double> lb(static_cast<std::size_t>(k)), ub(static_cast<std::size_t>(k));
     for (std::size_t j = 0; j < std::size_t(k); ++j) {
-        lb[j] = qs[2 * j].lower.value_or(-inf);
-        ub[j] = qs[2 * j + 1].lower ? -*qs[2 * j + 1].lower : inf;
+        lb[j] = qs[2 * j].lower;
+        ub[j] = -qs[2 * j + 1].lower;
     }
     return {lb, ub};
 }

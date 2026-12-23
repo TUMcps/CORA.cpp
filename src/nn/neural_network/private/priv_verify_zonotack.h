@@ -16,7 +16,7 @@
 
 // Authors:       Claude Opus 5.5
 // Written:       03-December-2026
-// Last update:   22-December-2026
+// Last update:   23-December-2026
 // Reviewed:      ---
 
 // CORA authors: Lukas Koller
@@ -138,6 +138,7 @@ class ConZonotopeBounding : public Bounding {
         int64_t check_verified = 0;     ///< intervals of the batch the check decides
         int64_t empty_children = 0;     ///< children the refinement leaves empty
         int64_t point_children = 0;     ///< point children, checked and dropped
+        int64_t beyond_side = 0;        ///< open sets beyond a side they hold (priv_beyond_side)
         int64_t nonfinite_children = 0; ///< children beyond the float range, dropped unresolved
     };
 

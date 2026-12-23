@@ -41,7 +41,7 @@
 
 // Authors:       Claude Opus 5.5
 // Written:       24-November-2026
-// Last update:   22-December-2026
+// Last update:   23-December-2026
 // Reviewed:      ---
 
 // CORA.cpp only: CORA's verify splits on the zonotope
@@ -550,6 +550,7 @@ Tensor CrownBab::branch(const Tensor &S, const Tensor &alpha, const Tensor &beta
             std::rethrow_exception(std::current_exception());
         }
         aux_out_of_memory(x_, stats_);
+        stats_["fallback_look_ahead"] += 1;
         return choose(S, b);
     }
 }

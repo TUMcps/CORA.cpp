@@ -10,7 +10,7 @@
 
 // Authors:       Claude Opus 5.5
 // Written:       17-December-2026
-// Last update:   ---
+// Last update:   23-December-2026
 // Reviewed:      ---
 
 // CORA authors: Matthias Althoff
@@ -297,8 +297,9 @@ void cora_two_dim() {
          {-0.1148743303581211, -0.3792153944480451, 0.1411256696418790, 0.2127846055519550}},
         {alg::FRadA{},
          {-0.1252836718233518, -0.3590605415736482, 0.1755077905850537, 0.3031460898598283}},
+        // the optimal gain, as FRad-A's; CORA applies A twice (CORALean intersectStrip_wangFRad)
         {alg::FRadB{},
-         {-0.1366939546269597, -0.3957333713260606, 0.1887846470750793, 0.3380097363827392}},
+         {-0.1252836718233518, -0.3590605415736482, 0.1755077905850537, 0.3031460898598283}},
         // the observer without intersection, and the constrained zonotopes
         {alg::FRadC{},
          {-0.2942866270722150, -0.4084412460702273, 0.2767909177420897, 0.4113280380282030}},

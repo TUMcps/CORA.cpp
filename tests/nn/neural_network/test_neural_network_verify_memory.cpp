@@ -129,6 +129,31 @@ class CoraOomBounding : public OomBounding {
     bool prepare(NnProblem &) override { CORA_FAIL(Error::out_of_memory, "no room left"); }
 };
 
+/// Whether the result says that another method replaced `what`, by what and why.
+bool aux_tells(const NnVerifyResult &r, const std::string &what) {
+    return std::any_of(r.fallbacks.begin(), r.fallbacks.end(), [&](const NnFallback &f) {
+        return f.replaced == what && !f.by.empty() && !f.why.empty() && f.count > 0;
+    });
+}
+
+/// zonotack out of memory: its ReLU rows go first, told by the result; none of it: no fallback.
+void relu_rows_dropped(const std::string &b) {
+    Rng rng(53);
+    const NeuralNetwork nn = aux_network(rng, {2, 6, 6, 2});
+    NnVerifyOptions o = aux_options(b);
+    o.refinement_method = "zonotack";
+    o.num_relu_constraints = 200;
+    o.max_verif_iter = 4;
+    const NnProperty p = aux_below(2, -1.0, 1.0, -1000.0);
+    const NnVerifyResult plain = nn.verify(p, kTimeout, o);
+    check(plain.status == "unsat" && plain.fallbacks.empty(), b + ": nothing replaced, none told");
+    priv_inject_oom("zonotack_batch", 0, 1);
+    const NnVerifyResult less = nn.verify(p, kTimeout, o);
+    priv_inject_oom("zonotack_batch", 0, 0);
+    check(less.status == "unsat" && aux_tells(less, "the ReLU rows of the refinement"),
+          b + ": the ReLU rows that memory took are told");
+}
+
 /// Each allocation of crown-bab out of memory once (or always): an answer, sound, and counted.
 void injected(const std::string &b) {
     if (b == "lean") {
@@ -137,25 +162,34 @@ void injected(const std::string &b) {
     struct Site {
         const char *name;
         int64_t skip, count;
-        const char *stat; ///< the back-off's count
+        const char *stat;               ///< the back-off's count
+        const char *fallback = nullptr; ///< what another method replaced (none: smaller chunks)
     };
     const std::vector<Site> sites = {
-        {"relu_bab_crossing", 1, 1, "relu_bab_root_oom"},   // the root net's pass: fewer gens
-        {"crown_bab_root", 0, 1, "crown_bab_root_oom"},     // the root: a smaller net
-        {"crown_bab_root", 0, 1000, "crown_bab_root_oom"},  // always: open
-        {"crown_bounds", 0, 1, "relu_bab_crown_oom"},       // CROWN's rows: half the chunk
-        {"crown_bounds", 0, 1000, "relu_bab_crown_oom"},    // always: the zonotope's bounds
-        {"crown_bab_roots", 0, 1000, "crown_bab_oom"},      // the roots: none verified at once
-        {"crown_bab_bound", 0, 1, "crown_bab_oom"},         // a node's bound (the root's first)
-        {"crown_bab_bound", 2, 1000, "crown_bab_oom"},      // the batches: half, then open
-        {"crown_bab_look_ahead", 0, 1000, "crown_bab_oom"}, // the look-ahead: BaBSR's pick
-        {"affine_bab_slopes", 0, 1000, "affine_bab_oom"},   // the forms' slopes: the search alone
-        {"affine_bab_table", 0, 1000, "affine_bab_oom"},    // the forms' rows: the search alone
-        {"affine_bab", 0, 1000, "affine_bab_oom"},          // the forms' nodes: the search alone
+        {"relu_bab_crossing", 1, 1, "relu_bab_root_oom",
+         "the root's zonotope"}, // the root net's pass: fewer gens
+        {"crown_bab_root", 0, 1, "crown_bab_root_oom",
+         "the root's zonotope"}, // the root: a smaller net
+        {"crown_bab_root", 0, 1000, "crown_bab_root_oom", "CROWN's layer bounds"}, // always: open
+        {"crown_bounds", 0, 1, "relu_bab_crown_oom"}, // CROWN's rows: half the chunk
+        {"crown_bounds", 0, 1000, "relu_bab_crown_oom",
+         "CROWN's bounds of some neurons"},            // always: the zonotope's bounds
+        {"crown_bab_roots", 0, 1000, "crown_bab_oom"}, // the roots: none verified at once
+        {"crown_bab_bound", 0, 1, "crown_bab_oom"},    // a node's bound (the root's first)
+        {"crown_bab_bound", 2, 1000, "crown_bab_oom"}, // the batches: half, then open
+        {"crown_bab_look_ahead", 0, 1000, "crown_bab_oom",
+         "the look-ahead's split"}, // the look-ahead: BaBSR's pick
+        {"affine_bab_slopes", 0, 1000, "affine_bab_oom",
+         "affine-bab"}, // the forms' slopes: the search alone
+        {"affine_bab_table", 0, 1000, "affine_bab_oom",
+         "affine-bab"}, // the forms' rows: the search alone
+        {"affine_bab", 0, 1000, "affine_bab_oom",
+         "affine-bab"}, // the forms' nodes: the search alone
     };
     Rng rng(41);
     int wrong = 0, answered = 0, proved = 0;
     std::vector<int> counted(sites.size(), 0); // per site: the runs that backed off there
+    std::vector<int> told = counted;           // and those whose result names what was replaced
     for (int net_i = 0; net_i < 1; ++net_i) {
         const NeuralNetwork nn = aux_network(rng, {2, 12, 12, 2});
         std::vector<double> xs(std::size_t(20000 * 2));
@@ -186,6 +220,7 @@ void injected(const std::string &b) {
                 priv_inject_oom(site.name, 0, 0);
                 answered += !threw && (r.status == "unsat" || r.status == "unknown") ? 1 : 0;
                 counted[si] += !threw && r.stats.count(site.stat) ? 1 : 0;
+                told[si] += !site.fallback || aux_tells(r, site.fallback) ? 1 : 0;
                 proved += !threw && r.status == "unsat" ? 1 : 0;
                 if (!threw && r.status == "unsat") {
                     for (std::size_t i = 0; i < 20000; ++i) {
@@ -198,10 +233,12 @@ void injected(const std::string &b) {
     // every run answered, every site backed off, every unsat sound
     const int runs = 2 * int(sites.size());
     check(answered == runs, b + ": out of memory anywhere in crown-bab, verify still answers");
-    int sites_hit = 0;
-    for (const int c : counted) {
-        sites_hit += c > 0 ? 1 : 0;
+    int sites_hit = 0, sites_told = 0;
+    for (std::size_t i = 0; i < sites.size(); ++i) {
+        sites_hit += counted[i] > 0 ? 1 : 0;
+        sites_told += told[i] > 0 ? 1 : 0;
     }
+    check(sites_told == int(sites.size()), b + ": the result names each method replaced");
     check(sites_hit == int(sites.size()), b + ": each site's out of memory backs off, counted");
     check(wrong == 0, b + ": no unsat out of memory where a sample violates the property");
     check(proved > 0, b + ": a back-off that completes still proves");
@@ -237,6 +274,13 @@ void lean_root_out_of_memory(const std::string &b) {
     check(r.stats.count("lean_root_oom") > 0 && wrong == 0 &&
               (r.status == "unsat" || r.status == "unknown"),
           b + ": the lean root check out of memory leaves the usual search");
+    check(aux_tells(r, "the lean root check"), b + ": and the result tells");
+    // a budget too small for its generators: skipped, the result tells
+    o.batch_memory_budget = 1;
+    const NnVerifyResult s = nn.verify(aux_below(2, -1.0, 1.0, least - 0.3), kTimeout, o);
+    check(s.stats.count("lean_root_oom") == 0 && s.stats.count("lean_root_verified") == 0 &&
+              s.stats.count("fallback_lean_root") > 0 && aux_tells(s, "the lean root check"),
+          b + ": the lean root check beyond the memory budget is skipped, and the result tells");
 }
 
 /// Budgets of one byte: the smallest root net, row chunks and batches of one, a sound answer.
@@ -268,6 +312,9 @@ void tiny_budgets(const std::string &b) {
         }
     }
     check(answered == 3 && wrong == 0, b + ": budgets of one byte give a sound answer");
+    check(aux_tells(nn.verify(aux_below(2, -1.0, 1.0, least - 0.02), kTimeout, o),
+                    "the input generators of the options"),
+          b + ": the generators that the budget took are told");
 }
 
 /// A bounding or an attack out of memory: verify's last resort leaves the verdict open.
@@ -285,10 +332,12 @@ void last_resort(const std::string &b) {
     const NnVerifyResult bab = nn.verify(aux_below(2, -1.0, 1.0, -1000.0), 1, o);
     check(bab.status == "unknown" && bab.stats.count("bab_oom") && bab.stats.count("attack_oom"),
           b + ": a bounding and an attack out of memory leave the verdict open");
+    check(aux_tells(bab, "the branch and bound"), b + ": the attack alone is told");
     o.bounding_method = "oom-prepare";
     const NnVerifyResult prep = nn.verify(aux_below(2, -1.0, 1.0, -1000.0), 1, o);
     check(prep.status == "unknown" && prep.stats.count("prepare_oom"),
           b + ": a prepare out of memory leaves the attack alone, the verdict open");
+    check(aux_tells(prep, "the bounding"), b + ": the attack without a bounding is told");
     // the note of a CORA error is its text with the names of the call, without the identifier
     register_bounding("oom-cora",
                       [](const NnVerifyOptions &) { return std::make_unique<CoraOomBounding>(); });
@@ -332,6 +381,7 @@ void last_resort(const std::string &b) {
 int main() {
     test::for_each_backend([](const std::string &b) {
         injected(b);
+        relu_rows_dropped(b);
         tiny_budgets(b);
         lean_root_out_of_memory(b);
         last_resort(b);
