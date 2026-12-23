@@ -276,7 +276,7 @@ std::vector<std::string> aux_symbols(std::string_view word) {
 /// The outermost active call of the thread that is no helper; nullptr if none.
 const Call *aux_outermost_call() {
     const Call *outermost = nullptr;
-    for (const Call *call = calls.innermost; call != nullptr; call = call->caller) {
+    for (const Call *call = calls().innermost; call != nullptr; call = call->caller) {
         const CallName n = aux_name(*call);
         outermost = n.helper || n.name.empty() ? outermost : call;
     }
@@ -340,9 +340,9 @@ CallNames call_names(const std::source_location &where) {
     const CallName here = call_name(where.function_name(), where.file_name());
     // 2. if a helper or a check, the public function it works for: the innermost active one
     const std::string hint =
-        here.helper || aux_checks(here.name) ? aux_active(false, calls.innermost) : here.name;
+        here.helper || aux_checks(here.name) ? aux_active(false, calls().innermost) : here.name;
     // 3. the function the user called: the outermost active one, else the one that raises
-    const std::string outermost = aux_active(true, calls.innermost);
+    const std::string outermost = aux_active(true, calls().innermost);
     const std::string first =
         !outermost.empty() ? outermost : (hint.empty() && !here.helper ? here.name : hint);
     // 4. result: the user's call, and the one that raises as a hint
@@ -351,7 +351,7 @@ CallNames call_names(const std::source_location &where) {
 
 CallNames active_call_names() {
     // 1. result: the names from the innermost call of this thread
-    return call_names_from(calls.innermost);
+    return call_names_from(calls().innermost);
 }
 
 CallNames call_names_from(const Call *innermost) {

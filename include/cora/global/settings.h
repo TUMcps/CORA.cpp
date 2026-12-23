@@ -21,7 +21,7 @@
 
 // Authors:       Claude Opus 5.5
 // Written:       02-November-2026
-// Last update:   13-December-2026
+// Last update:   23-December-2026
 // Reviewed:      ---
 
 #pragma once
@@ -79,20 +79,28 @@ struct Calls {
     const Call *innermost = nullptr; ///< the one entered last
 };
 
-/// The calls of this thread; a worker thread starts with none.
-inline thread_local Calls calls;
+/// The calls of this thread; a worker thread starts with none. The library defines them once: an
+/// inline variable would be a second record in a module with hidden symbols (the Python module).
+#if CORACPP_SHARED
+Calls &calls() noexcept;
+#else
+// two forms: a DLL cannot export a thread_local, and in one module the call costs time for nothing
+extern constinit thread_local Calls thread_calls;
+inline Calls &calls() noexcept { return thread_calls; }
+#endif
 
 /// Names the call of a Python binding that has no C++ function of the same name, for the messages
 /// raised while it runs ("LinearSys.reach"); `name` must outlive the scope. Library-internal.
 class NamedCall {
   public:
     /// Enters the call `name`.
-    explicit NamedCall(const char *name) noexcept : call_{{}, name, calls.innermost} {
-        calls.innermost = &call_;
+    explicit NamedCall(const char *name) noexcept
+        : calls_(calls()), call_{{}, name, calls_.innermost} {
+        calls_.innermost = &call_;
     }
 
     /// Leaves it.
-    ~NamedCall() { calls.innermost = call_.caller; }
+    ~NamedCall() { calls_.innermost = call_.caller; }
 
     /// A call cannot be copied.
     NamedCall(const NamedCall &) = delete;
@@ -101,6 +109,7 @@ class NamedCall {
     NamedCall &operator=(const NamedCall &) = delete;
 
   private:
+    Calls &calls_; // of the thread that entered, looked up once
     Call call_;
 };
 
@@ -117,21 +126,19 @@ class InputChecks {
     /// Enters a public function (`where` is the place of `checks` in it), with the checks of the
     /// current setting.
     explicit InputChecks(std::source_location where = std::source_location::current()) noexcept
-        : call_{where, nullptr, detail::calls.innermost} {
-        detail::Calls &calls = detail::calls;
-        calls.innermost = &call_;
+        : calls_(detail::calls()), call_{where, nullptr, calls_.innermost} {
+        calls_.innermost = &call_;
         if constexpr (detail::checks_compiled) {
-            active_ = ++calls.entry_depth == 1 && checks_enabled();
+            active_ = ++calls_.entry_depth == 1 && checks_enabled();
         }
     }
 
     /// Leaves the public function.
     ~InputChecks() {
-        detail::Calls &calls = detail::calls;
-        calls.innermost = call_.caller;
+        calls_.innermost = call_.caller;
         if constexpr (detail::checks_compiled) {
             if (!released_) {
-                --calls.entry_depth;
+                --calls_.entry_depth;
             }
         }
     }
@@ -153,13 +160,14 @@ class InputChecks {
             if (released_) {
                 return;
             }
-            --detail::calls.entry_depth;
+            --calls_.entry_depth;
             released_ = true;
             active_ = false;
         }
     }
 
   private:
+    detail::Calls &calls_; // of the thread that entered, looked up once
     detail::Call call_;
     bool active_ = false;
     [[maybe_unused]] bool released_ = false;
@@ -171,12 +179,12 @@ class Validation {
   public:
     /// Enters a check (`where` is the place of `checks` in it), for the messages.
     explicit Validation(std::source_location where = std::source_location::current()) noexcept
-        : call_{where, nullptr, detail::calls.innermost} {
-        detail::calls.innermost = &call_;
+        : calls_(detail::calls()), call_{where, nullptr, calls_.innermost} {
+        calls_.innermost = &call_;
     }
 
     /// Leaves it.
-    ~Validation() { detail::calls.innermost = call_.caller; }
+    ~Validation() { calls_.innermost = call_.caller; }
 
     /// A guard cannot be copied.
     Validation(const Validation &) = delete;
@@ -188,6 +196,7 @@ class Validation {
     bool on() const noexcept { return detail::checks_compiled && checks_enabled(); }
 
   private:
+    detail::Calls &calls_; // of the thread that entered, looked up once
     detail::Call call_;
 };
 

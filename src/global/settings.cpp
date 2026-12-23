@@ -1,15 +1,16 @@
-// settings - the process default of the input checks and the scopes that override it per thread
+// settings - the default of the input checks, the scopes that override it, the calls of a thread
 //
 // Syntax:
 //           set_checks_enabled(false);
 //           ChecksScope off(false);
 //           checks_enabled();
+//           detail::calls().innermost;
 //
 // See also: cora/global/settings.h
 
 // Authors:       Claude Sonnet 5.5
 // Written:       02-November-2026
-// Last update:   02-December-2026
+// Last update:   23-December-2026
 // Reviewed:      ---
 
 // CORA.cpp only: CORA switches its checks by options; here by scopes.
@@ -72,6 +73,19 @@ ChecksScope::ChecksScope(bool enabled) noexcept : previous_(aux_override) {
 
 ChecksScope::~ChecksScope() { aux_override = previous_; }
 
+namespace detail {
+
+#if CORACPP_SHARED
+Calls &calls() noexcept {
+    // 1. the record of this thread, for every module of the process
+    static constinit thread_local Calls thread_calls;
+    return thread_calls;
+}
+#else
+constinit thread_local Calls thread_calls;
+#endif
+
+} // namespace detail
 } // namespace cora
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

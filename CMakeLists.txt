@@ -132,6 +132,12 @@ if(CORACPP_CHECKS)
 else()
   set(CORACPP_CHECKS_VALUE 0)
 endif()
+# the kind of the library that is built, for config.h and library.cmake: static with MSVC always
+if(CORACPP_SHARED AND NOT MSVC)
+  set(CORACPP_SHARED_VALUE 1)
+else()
+  set(CORACPP_SHARED_VALUE 0)
+endif()
 configure_file("${CMAKE_SOURCE_DIR}/include/cora/config.h.in" "${CMAKE_BINARY_DIR}/include/cora/config.h" @ONLY)
 
 file(GLOB_RECURSE lib_sources CONFIGURE_DEPENDS "${CMAKE_SOURCE_DIR}/src/*.cpp")
@@ -269,6 +275,10 @@ foreach(source IN LISTS test_sources)
   # the two tests that every backend must pass also hold the sources of the backends under test
   if(name STREQUAL "test_tensor_equivalence" OR name STREQUAL "test_tensor_overrides")
     target_sources(${name} PRIVATE ${CORACPP_TEST_BACKEND_SOURCES})
+  endif()
+  # this test stands for a module with hidden symbols, as the Python module is one
+  if(name STREQUAL "test_calls_across_modules")
+    set_target_properties(${name} PROPERTIES CXX_VISIBILITY_PRESET hidden VISIBILITY_INLINES_HIDDEN ON)
   endif()
   # a test on the data of the benchmarks reads it as the benchmark programs do
   file(READ "${source}" benchmark_text)
