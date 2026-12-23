@@ -569,7 +569,7 @@ class Zonotope : public ContSet {
     Zonotope reduce_valero(int order = 1) const;
 
     /// Whether the zonotope is also a set of the class ("origin", "point", "interval",
-    /// "capsule", ...), judged after dropping the zero generators. Not a batch.
+    /// "capsule", ...), judged after dropping the zero generators; tol default 0. Not a batch.
     bool representsa(const std::string &type, Tol tol = std::nullopt) const;
 
     /// The rotation by angle (radians) in the plane of the two states dims (0-based, different):
