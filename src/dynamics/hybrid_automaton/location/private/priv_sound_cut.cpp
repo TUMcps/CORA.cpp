@@ -48,6 +48,7 @@
 #include "dynamics/hybrid_automaton/location/private/priv_sound_crossing.h"
 #include "dynamics/linear_sys/private/priv_krylov_rounding.h"
 
+#include <array>
 #include <cstddef>
 #include <cstdint>
 #include <functional>
@@ -158,6 +159,36 @@ FloatZono aux_member(const HostVec &B, const Cut &cut, const Box &box) {
 }
 
 
+// The support of a set in the plane ---------------------------------------------------------------
+
+/// A set of two rows with the rows of each generator side by side: Girard's cut asks for its
+/// support once per generator, so the generators are read from one block.
+struct PlaneZono {
+    const FloatZono &S;
+    std::vector<std::array<double, 2>> G;
+
+    explicit PlaneZono(const FloatZono &Z) : S(Z) {
+        G.reserve(S.G.size());
+        for (const HostVec &g : S.G) {
+            G.push_back({g[0], g[1]});
+        }
+    }
+
+    /// priv_float_support(S, {m, 1}), the same operations in the same order.
+    double support(double m) const {
+        double spread = 0.0;
+        for (std::size_t j = G.size(); j-- > 0;) {
+            const double x = m * G[j][0] + (1.0 * G[j][1] + 0.0);
+            spread = lean_maximum(x, -x) + spread;
+        }
+        const double center = m * S.c[0] + (1.0 * S.c[1] + 0.0);
+        double error = lean_maximum(1.0 * S.e.second[1], 1.0 * S.e.first[1]) + 0.0;
+        error = lean_maximum(m * S.e.second[0], m * S.e.first[0]) + error;
+        return center + spread + error;
+    }
+};
+
+
 // Girard's cut ------------------------------------------------------------------------------------
 
 /// An upper bound of l'x over the states x of Z on the plane (Location.zonoGirardUpperFloat): the
@@ -166,9 +197,8 @@ double aux_upper(const FloatZono &Z, const HostPlane &plane, const HostVec &l) {
     HostVec M = plane.normal;
     M.insert(M.end(), l.begin(), l.end());
     const FloatZono S = priv_float_map(M, Z);
-    const auto dual = [&](double mu) {
-        return priv_float_support(S, {-mu, 1.0}) + mu * plane.offset;
-    };
+    const PlaneZono P(S);
+    const auto dual = [&](double mu) { return P.support(-mu) + mu * plane.offset; };
     double least = dual(0.0);
     for (const HostVec &g : S.G) {
         const double a = g[1], b = g[0];
