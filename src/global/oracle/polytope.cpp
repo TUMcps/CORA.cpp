@@ -175,6 +175,14 @@ Polytope Polytope::rescale_cols(const cora::Tensor &c, const cora::Tensor &r) co
     return aux_set(ask("polytope.rescaleCols", {{"P", *this}, {"c", Tensor(c)}, {"r", Tensor(r)}}));
 }
 
+Polytope Polytope::select_cols(const std::vector<int64_t> &cols) const {
+    Json c = Json::array();
+    for (const int64_t j : cols) {
+        c.push(j);
+    }
+    return aux_set(ask("polytope.selectCols", {{"P", *this}, {"cols", Wire(c, "")}}));
+}
+
 Polytope Polytope::select_rows(const std::vector<int64_t> &rows,
                                const std::vector<int64_t> &eq_rows) const {
     // the positions as lists of numbers
