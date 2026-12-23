@@ -64,6 +64,7 @@
 #include "cora/global/options.h"
 #include "cora/global/settings.h"
 #include "dynamics/hybrid_automaton/private/priv.h"
+#include "dynamics/hybrid_automaton/private/priv_sound_poly.h"
 #include "dynamics/hybrid_automaton/private/priv_sound_reach.h"
 
 #include <algorithm>
@@ -246,15 +247,20 @@ HybridReachSet HybridAutomaton::reach(const HybridReachProblem &problem,
 
     // 1. the algorithm of the standard form
     const auto &a = std::get<alg::HybridStandard>(alg);
-    // 2. the proven visits, by default for the data of the lean backend
+    // 2. the proven visits: over polynomial zonotopes for level sets and poly steps, else over
+    // zonotopes, by default for the data of the lean backend
+    const std::unique_ptr<SoundPolyReach> poly =
+        priv_takes_sound_poly(locations_, problem, a)
+            ? std::make_unique<SoundPolyReach>(locations_, problem, a)
+            : nullptr;
     const std::unique_ptr<SoundHybridReach> sound =
-        priv_takes_sound(locations_, problem, a)
+        !poly && priv_takes_sound(locations_, problem, a)
             ? std::make_unique<SoundHybridReach>(locations_, problem, a)
             : nullptr;
     // 3. the queue of the sets that enter a location, analysed one after the other
     return priv_reach_queue(
         [this](int64_t i) -> const Location & { return locations_[std::size_t(i)]; }, problem, a,
-        specs, sound.get());
+        specs, sound.get(), poly.get());
 }
 
 

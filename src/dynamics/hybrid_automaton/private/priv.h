@@ -36,6 +36,7 @@
 
 namespace cora::dynamics {
 class SoundHybridReach;
+class SoundPolyReach;
 
 
 // The Flow and the Regions ------------------------------------------------------------------------
@@ -62,7 +63,7 @@ using LocationAt = std::function<const Location &(int64_t)>;
 HybridReachSet priv_reach_queue(const LocationAt &at, const HybridReachProblem &problem,
                                 const alg::HybridStandard &a,
                                 const std::vector<HybridSpecification> &specs,
-                                SoundHybridReach *sound = nullptr);
+                                SoundHybridReach *sound = nullptr, SoundPolyReach *poly = nullptr);
 
 /// The runs of simulate from the start states X0 (M, n) in the locations starts, as a trajectory
 /// with the location of every point; the problem is checked.

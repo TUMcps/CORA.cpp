@@ -263,14 +263,6 @@ const Set &aux_checked_set(const ReachSet<Set> &R, const Specification &spec) {
     return R.time_interval[k];
 }
 
-/// Whether every specification holds in the last window at its times.
-bool aux_specs_hold(const std::vector<Specification> &specs, const ReachSet<Set> &R) {
-    const TimeRange &t = R.time_interval_times.back();
-    return std::all_of(specs.begin(), specs.end(), [&](const Specification &spec) {
-        return spec.check(aux_checked_set(R, spec), TimeSpan{t[0], t[1]});
-    });
-}
-
 /// Raises for a problem that is not covered, by the reason `why` (empty: it is), if the proven
 /// steps were asked for or the lean backend has no other ones.
 void aux_refuse(const std::string &why, bool asked, bool needs_expm) {
@@ -327,7 +319,7 @@ std::vector<FloatWindow> aux_windows(SoundFlow &flow, const SoundLocation &loc,
         R.time_point_times.push_back({end, late});
         windows.push_back(std::move(w));
         // on while the specifications hold and the set may be in the invariant
-        out.verified = aux_specs_hold(specs, R);
+        out.verified = priv_sound_specs_hold(specs, R);
         return out.verified && !priv_float_misses(windows.back().set, loc.invariant);
     };
     priv_sound_stay(flow, X0, loc.time_step, t_final - time[0], add);
@@ -361,6 +353,16 @@ LocationResult aux_start(int64_t location, const FloatBundle &X0, const TimeRang
 
 
 // ===========================================  MAIN  =========================================== //
+
+// The specifications ------------------------------------------------------------------------------
+
+bool priv_sound_specs_hold(const std::vector<Specification> &specs, const ReachSet<Set> &R) {
+    const TimeRange &t = R.time_interval_times.back();
+    return std::all_of(specs.begin(), specs.end(), [&](const Specification &spec) {
+        return spec.check(aux_checked_set(R, spec), TimeSpan{t[0], t[1]});
+    });
+}
+
 
 // What the theorems cover -------------------------------------------------------------------------
 

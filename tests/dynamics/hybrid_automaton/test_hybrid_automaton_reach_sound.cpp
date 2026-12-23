@@ -289,6 +289,74 @@ void degenerate_cut_keeps_the_crossing() {
 }
 
 
+// Level sets and polynomial steps -----------------------------------------------------------------
+
+/// Whether the zonotope of a set of some branch at the time t holds the point.
+bool aux_poly_covered(const HybridReachSet &R, double t, const Tensor &p) {
+    for (const ReachSet<Set> &b : R.branches) {
+        for (std::size_t k = 0; k < b.time_interval.size(); ++k) {
+            const TimeRange &range = b.time_interval_times[k];
+            if (range[0] <= t && t <= range[1] &&
+                aux_inside(Set(b.time_interval[k].as<PolyZonotope>().zonotope()), p)) {
+                return true;
+            }
+        }
+    }
+    return false;
+}
+
+/// The Lotka-Volterra system outside and inside of a ring (level sets, the same flow and the
+/// identity reset): the solutions of the flow are in the sets of their time, with both steps.
+void level_sets_are_covered() {
+    const NonlinearSys sys(
+        [](const std::vector<Expr> &x) {
+            return std::vector<Expr>{3.0 * x[0] - 3.0 * x[0] * x[1], x[0] * x[1] - x[1]};
+        },
+        2);
+    const Expr ring = pow(Expr::var(0) - 1.0, 2) + pow(Expr::var(1) - 1.0, 2) - 0.025921;
+    const LinearReset I(Tensor::eye(2));
+    const HybridAutomaton HA("ring",
+                             {Location("outside", LevelSet(-ring, 2, CompOp::le),
+                                       {Transition(LevelSet(-ring, 2, CompOp::eq), I, 1)}, sys),
+                              Location("inside", LevelSet(ring, 2, CompOp::le), {}, sys)});
+    const std::vector<alg::FlowAlgorithm> steps{
+        alg::Linearization{.taylor_terms = 3,
+                           .zonotope_order = 20,
+                           .tensor_order = 3,
+                           .error_order = 5,
+                           .intermediate_order = 20},
+        alg::Polynomialization{.taylor_terms = 3, .zonotope_order = 20}};
+    for (const alg::FlowAlgorithm &flow : steps) {
+        const alg::HybridStandard a{.time_step = {0.02}, .flow = {flow}};
+        const Zonotope X0(vec({1.05, 1.155}), Tensor({{0.005, 0.0}}));
+        const HybridReachSet R =
+            HA.reach({.initial_poly_set = PolyZonotope(X0), .t_final = 0.1}, a);
+        check(R.branches.size() == 2, "ring: a jump");
+        // the solutions of the flow from the ends and the middle of the start set, RK4 at 1e-4
+        int missed = 0;
+        for (const double x0 : {1.045, 1.05, 1.055}) {
+            double x = x0, y = 1.155;
+            const auto f = [](double u, double v) {
+                return std::pair{3.0 * u - 3.0 * u * v, u * v - v};
+            };
+            for (int k = 1; k <= 1000; ++k) {
+                const double h = 1e-4;
+                const auto [a1, b1] = f(x, y);
+                const auto [a2, b2] = f(x + 0.5 * h * a1, y + 0.5 * h * b1);
+                const auto [a3, b3] = f(x + 0.5 * h * a2, y + 0.5 * h * b2);
+                const auto [a4, b4] = f(x + h * a3, y + h * b3);
+                x += h / 6 * (a1 + 2 * a2 + 2 * a3 + a4);
+                y += h / 6 * (b1 + 2 * b2 + 2 * b3 + b4);
+                if (k % 50 == 0) {
+                    missed += aux_poly_covered(R, double(k) * h, vec({x, y})) ? 0 : 1;
+                }
+            }
+        }
+        check(missed == 0, "ring: " + std::to_string(missed) + " simulated states missed");
+    }
+}
+
+
 // The clock ---------------------------------------------------------------------------------------
 
 /// The clock jumps at its step; a last step is shorter; a final location is not entered; a jump at
@@ -495,6 +563,7 @@ int main() {
     balls_are_covered();
     rooms_are_covered();
     degenerate_cut_keeps_the_crossing();
+    level_sets_are_covered();
     clock_jumps_at_its_step();
     no_jump_back_through_the_same_guard();
     specifications();

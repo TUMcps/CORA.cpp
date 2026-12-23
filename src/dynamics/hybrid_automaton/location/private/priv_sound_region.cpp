@@ -1,0 +1,183 @@
+// priv_sound_region - a guard or an invariant of the proven hybrid reach over polynomial zonotopes
+//
+// A region is a polytope or a level set. A set certainly misses a polytope where a row lies beyond
+// its zonotope, and a level set where the range of a constraint over the box of that zonotope
+// excludes it, or no point of the box satisfies an equality. The part of a crossing in a polytope
+// is the cut of priv_sound_cut in the first basis; in a level set it is the box of the sets, cut to
+// the equalities, then the first equality solved on it.
+//
+// Syntax:
+//           bool away = priv_region_misses(region, S);
+//           std::optional<PolyZonotope> R = priv_region_cut(region, sets, method);
+//
+// Inputs:
+//           region - the guard or the invariant
+//           S - a set
+//           sets - the sets of a crossing
+//           method - the guard intersection with its options
+//
+// Outputs:
+//           away - whether no state of S is in the region
+//           R - the enclosure of the states of the sets in the region, none if there is none
+//
+// See also: priv_sound_cut, priv_sound_poly
+
+// Authors:       Claude Sonnet 5.6
+// Written:       23-December-2026
+// Last update:   ---
+// Reviewed:      ---
+
+// CORA.cpp only: CORA's steps and guard intersections have no bound of the rounding errors
+// CORA.cpp: coracpp/hybridAutomaton/reach_sound
+// CORALean: HybridDynamics/Operations/GuardRegionMissFloat.lean
+// CORALean: HybridDynamics/Operations/GuardRegionCutFloat.lean
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
+#include "dynamics/hybrid_automaton/location/private/priv_sound_region.h"
+#include "cora/dynamics/hybrid_automaton/algorithms/guard_intersect.h"
+#include "cora/global/expr.h"
+#include "cora/global/tensor/tensor.h"
+#include "cora/sets/interval/interval.h"
+#include "cora/sets/level_set/level_set.h"
+#include "cora/sets/poly_zonotope/poly_zonotope.h"
+#include "cora/sets/polytope/polytope.h"
+#include "cora/sets/zonotope/zonotope.h"
+#include "dynamics/hybrid_automaton/location/private/priv_float_con_zonotope.h"
+#include "dynamics/hybrid_automaton/location/private/priv_float_zonotope.h"
+#include "dynamics/hybrid_automaton/location/private/priv_sound_crossing.h"
+#include "global/expr/private/priv_dyn_expr.h"
+#include "global/nearest_interval.h"
+
+#include <algorithm>
+#include <cstddef>
+#include <cstdint>
+#include <optional>
+#include <string>
+#include <utility>
+#include <variant>
+#include <vector>
+
+using namespace cora::sets;
+
+namespace cora::dynamics {
+
+// ----------------------------------------  AUXILIARY  ----------------------------------------- //
+
+namespace {
+
+/// The box of the zonotope of the set.
+Interval aux_box(const PolyZonotope &S) { return S.zonotope().interval(); }
+
+/// Whether no point of the box satisfies the constraint f = 0 (equality) or f <= 0.
+bool aux_missed(const tensor::Expr &f, bool equality, int64_t n, const Interval &B) {
+    const std::optional<tensor::DynExpr> tree = tensor::priv_dyn_expr(f);
+    const std::vector<double> lo = B.inf().data(), hi = B.sup().data();
+    std::vector<Iv> box;
+    box.reserve(lo.size());
+    for (std::size_t i = 0; i < lo.size(); ++i) {
+        box.push_back({lo[i], hi[i]});
+    }
+    tensor::DynRanges ranges;
+    if (tensor::priv_dyn_regular(*tree, box, ranges)) {
+        const Iv r = tensor::priv_dyn_range(*tree, box, ranges);
+        if (0.0 < r.lo || (equality && r.hi < 0.0)) {
+            return true;
+        }
+    }
+    return equality && !LevelSet(f, n, CompOp::eq).tighten_domain(B);
+}
+
+/// The cut by a polytope: the first member of priv_sound_cut over the zonotopes of the sets.
+std::optional<PolyZonotope> aux_cut(const Polytope &P, const std::vector<PolyZonotope> &sets,
+                                    const alg::GuardIntersect &method) {
+    const HostRows rows = priv_float_rows(P);
+    std::vector<FloatBundle> bundles;
+    bundles.reserve(sets.size());
+    for (const PolyZonotope &S : sets) {
+        bundles.push_back({priv_float_from(S.zonotope())});
+    }
+    // the plane of a guard that is a hyperplane alone
+    const bool hyperplane = rows.A.empty() && rows.Ae.size() == 1;
+    const std::optional<HostPlane> plane =
+        hyperplane ? std::optional(HostPlane{rows.Ae.front(), rows.be.front()}) : std::nullopt;
+    const std::optional<FloatBundle> cut = priv_sound_cut(bundles, rows, plane, method);
+    if (!cut) {
+        return std::nullopt;
+    }
+    const Set Z = priv_float_set({cut->front()}, sets.front().center());
+    return PolyZonotope(Z.as<Zonotope>());
+}
+
+/// The cut by a level set: the box of the sets cut to the equalities, the first one solved on it.
+std::optional<PolyZonotope> aux_cut(const LevelSet &G, const std::vector<PolyZonotope> &sets) {
+    Interval B = aux_box(sets.front());
+    for (std::size_t i = 1; i < sets.size(); ++i) {
+        B = B.unite(aux_box(sets[i]));
+    }
+    std::vector<tensor::Expr> eqs;
+    for (std::size_t i = 0; i < G.equations().size(); ++i) {
+        if (G.comp_ops()[i] == CompOp::eq) {
+            eqs.push_back(G.equations()[i]);
+        }
+    }
+    // the inequalities only decide misses
+    if (eqs.empty()) {
+        return PolyZonotope(B);
+    }
+    const std::optional<Interval> tight =
+        LevelSet(eqs, G.dim(), std::vector<CompOp>(eqs.size(), CompOp::eq)).tighten_domain(B);
+    if (!tight) {
+        return std::nullopt;
+    }
+    return LevelSet(eqs.front(), G.dim(), CompOp::eq).intersect(PolyZonotope(*tight));
+}
+
+} // namespace
+
+
+// ===========================================  MAIN  =========================================== //
+
+std::string priv_region_refused(const Region &region) {
+    // 1. a polytope is covered
+    const auto *G = std::get_if<LevelSet>(&region);
+    if (G == nullptr) {
+        return "";
+    }
+    // 2. a level set whose constraints are trees
+    const bool trees =
+        std::all_of(G->equations().begin(), G->equations().end(),
+                    [](const tensor::Expr &f) { return tensor::priv_dyn_expr(f).has_value(); });
+    return trees ? "" : "a level set has an operation that the expression trees lack";
+}
+
+bool priv_region_misses(const Region &region, const PolyZonotope &S) {
+    // 1. a polytope: a row beyond the zonotope of the set
+    if (const auto *P = std::get_if<Polytope>(&region)) {
+        return priv_float_misses({priv_float_from(S.zonotope())}, priv_float_rows(*P));
+    }
+    // 2. a level set: a constraint that no point of the box satisfies
+    const auto &G = std::get<LevelSet>(region);
+    const Interval B = aux_box(S);
+    for (std::size_t i = 0; i < G.equations().size(); ++i) {
+        if (aux_missed(G.equations()[i], G.comp_ops()[i] == CompOp::eq, G.dim(), B)) {
+            return true;
+        }
+    }
+    // 3. every constraint may hold
+    return false;
+}
+
+std::optional<PolyZonotope> priv_region_cut(const Region &region,
+                                            const std::vector<PolyZonotope> &sets,
+                                            const alg::GuardIntersect &method) {
+    // 1. a polytope guard by the zonotopes, a level set guard by the boxes
+    if (const auto *P = std::get_if<Polytope>(&region)) {
+        return aux_cut(*P, sets, method);
+    }
+    return aux_cut(std::get<LevelSet>(region), sets);
+}
+
+} // namespace cora::dynamics
+
+// ---------------------------------------  END OF CODE  ---------------------------------------- //

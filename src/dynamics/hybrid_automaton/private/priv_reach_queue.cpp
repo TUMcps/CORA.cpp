@@ -49,6 +49,7 @@
 #include "dynamics/hybrid_automaton/location/private/priv.h"
 #include "dynamics/hybrid_automaton/location/private/priv_float_zonotope.h"
 #include "dynamics/hybrid_automaton/private/priv.h"
+#include "dynamics/hybrid_automaton/private/priv_sound_poly.h"
 #include "dynamics/hybrid_automaton/private/priv_sound_reach.h"
 
 #include <algorithm>
@@ -129,7 +130,7 @@ struct Queue {
 /// until it leaves the invariant or reaches t_final; its jumps join the end of the queue.
 void aux_analyse_next(const LocationAt &at, const HybridReachProblem &problem,
                       const alg::HybridStandard &a, const std::vector<HybridSpecification> &specs,
-                      SoundHybridReach *sound, Queue &q) {
+                      SoundHybridReach *sound, SoundPolyReach *poly, Queue &q) {
     Pending next = std::move(q.pending.front());
     q.pending.pop_front();
     const Location &loc = at(next.location);
@@ -153,7 +154,7 @@ void aux_analyse_next(const LocationAt &at, const HybridReachProblem &problem,
         return;
     }
     // an instant transition: the reset at once, unless the jump comes back (a livelock)
-    if (const Transition *t = aux_instant(loc)) {
+    if (const Transition *t = poly == nullptr ? aux_instant(loc) : nullptr) {
         q.livelock = std::find(next.instant.begin(), next.instant.end(), next.location) !=
                      next.instant.end();
         q.out.branches.push_back(aux_instant_branch(next, q.livelock));
@@ -169,8 +170,10 @@ void aux_analyse_next(const LocationAt &at, const HybridReachProblem &problem,
     // else the sets in the location, then its jumps at the end of the queue
     const double dt = a.time_step[a.time_step.size() == 1 ? 0 : std::size_t(next.location)];
     LocationResult res =
-        priv_location_reach(loc, next.location, next.set, next.time, problem.t_final, U, dt, a,
-                            aux_specs_of(specs, next.location), problem.final_locations);
+        poly != nullptr
+            ? poly->visit(next.location, next.set, next.time, aux_specs_of(specs, next.location))
+            : priv_location_reach(loc, next.location, next.set, next.time, problem.t_final, U, dt,
+                                  a, aux_specs_of(specs, next.location), problem.final_locations);
     res.R.parent = next.parent;
     q.out.branches.push_back(std::move(res.R));
     q.out.verified = res.verified;
@@ -197,7 +200,7 @@ bool aux_windows_meet(const std::vector<HybridSpecification> &specs, double t0, 
 HybridReachSet priv_reach_queue(const LocationAt &at, const HybridReachProblem &problem,
                                 const alg::HybridStandard &a,
                                 const std::vector<HybridSpecification> &specs,
-                                SoundHybridReach *sound) {
+                                SoundHybridReach *sound, SoundPolyReach *poly) {
     // 1. the queue starts with the initial set in its location
     Queue q;
     q.pending.push_back(
@@ -211,7 +214,7 @@ HybridReachSet priv_reach_queue(const LocationAt &at, const HybridReachProblem &
     Progress branches(std::nullopt, "branches");
     // 3. one location at a time until the queue is empty, a violation or a livelock
     while (!q.pending.empty() && q.out.verified && !q.livelock) {
-        aux_analyse_next(at, problem, a, specs, sound, q);
+        aux_analyse_next(at, problem, a, specs, sound, poly, q);
         branches.step();
     }
     // 4. a time window outside the horizon is not verified
