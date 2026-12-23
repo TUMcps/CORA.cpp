@@ -5,7 +5,8 @@
 // for bit at nearest: CORALean proves that an accepted trajectory keeps the arrays and time points,
 // nonnegative and nondecreasing, and that from_points moves entries only. What is rounded or
 // compared with a tolerance (the sampling time, the constant flag, times from a sampling time) is
-// compared by test_lean_trajectory_data. The trajectories are its trajectories.
+// compared by test_lean_trajectory_data. points_at of an accepted trajectory reads the arrays the
+// oracle keeps. The trajectories are its trajectories.
 
 // Authors:       Claude Opus 5.5, Claude Sonnet 5.6
 // Written:       17-December-2026
@@ -19,11 +20,14 @@
 #include "cora/dynamics/trajectory/trajectory.h"
 #include "cora/global/json.h"
 #include "cora/global/oracle/oracle.h"
+#include "cora/global/oracle/scalars.h"
 #include "cora/global/tensor/tensor.h"
 #include "oracle_testing.h"
 #include "testing.h"
 #include "trajectory_oracle_testing.h"
 
+#include <cstddef>
+#include <cstdint>
 #include <optional>
 #include <string>
 #include <vector>
@@ -38,6 +42,30 @@ using namespace test::trajectory;
 
 namespace {
 
+/// points_at against the oracle's arrays: the states (and outputs) of the first sample of every
+/// trajectory at each time point.
+void aux_check_points(const std::string &what, const Trajectory &T, const Json &theirs) {
+    for (const bool outputs : {false, true}) {
+        if (!(outputs ? T.y() : T.x())) {
+            continue;
+        }
+        // the oracle's array in row-major order, the shape of CORA.cpp's (M, S, K, n)
+        std::vector<double> all;
+        aux_flatten(theirs.at(outputs ? "y" : "x"), all);
+        const std::vector<int64_t> shape = (outputs ? *T.y() : *T.x()).shape();
+        const int64_t S = shape[1], K = shape[2], n = shape[3];
+        for (int64_t k = 0; k < K; ++k) {
+            std::vector<double> at;
+            for (int64_t m = 0; m < T.num_trajectories(); ++m) {
+                const auto first = all.begin() + std::ptrdiff_t((m * S * K + k) * n);
+                at.insert(at.end(), first, first + std::ptrdiff_t(n));
+            }
+            aux_check(what + " " + std::to_string(k), T.points_at(k, outputs),
+                      cora::lean::wire_scalars(at));
+        }
+    }
+}
+
 /// The constructor against the oracle's: both raise, or both make the same trajectory.
 void aux_compare(const std::string &what, const Spec &s) {
     Json request = Json::object();
@@ -48,6 +76,7 @@ void aux_compare(const std::string &what, const Spec &s) {
     test::check(T.has_value() == (reply.find("raised") == nullptr), what + ": raises alike");
     if (T) {
         aux_check_arrays(what, *T, reply.at("T"));
+        aux_check_points(what + " points_at", *T, reply.at("T"));
         // given times are kept; times from a sampling time are rounded (test_lean_trajectory_data)
         if (!s.t.empty()) {
             aux_check_times(what + " t", T->t(), reply.at("T").at("t"));

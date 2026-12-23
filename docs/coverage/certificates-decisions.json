@@ -2097,6 +2097,9 @@
   ]
  },
  "rows": {
+  "coracpp/expr/substitute": "the pinned oracle does not serve the op of its test yet (CORALean certificate-gaps-11, its test skips): remove this entry with the pin",
+  "coracpp/polytope/select_cols": "the pinned oracle does not serve the op of its test yet (CORALean certificate-gaps-11, its test skips): remove this entry with the pin",
+  "coracpp/nonlinearSys/third_order_enclosure": "the pinned oracle does not serve the op of its test yet (CORALean certificate-gaps-11, its test skips): remove this entry with the pin",
   "contSet/zonotope/isIntersecting_": "\"apart\" of the checked exact method is proved by priv_separates (row coracpp/zonotope/separates); the approx box test has no theorem, and \"intersecting\" is the solver's answer",
   "contSet/polytope/contains_": "points at a positive tolerance, and sets at a tolerance the caller passes, are inside if violated by at most it, and sets of classes without directed bounds are held by a support function at its rounding: no theorem takes either (points at tolerance 0 are the row coracpp/polytope/contains_exact, zonotopes and intervals at tolerance 0 the row coracpp/polytope/row_bounds)",
   "coracpp/global/linprog_simplex": "the solver only suggests: test_lean_linprog compares its answers (`linprogFloat`, no theorem); what is proven is linprog's check of them",

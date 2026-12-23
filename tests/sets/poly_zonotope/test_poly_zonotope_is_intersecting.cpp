@@ -13,6 +13,7 @@
 #include "cora/global/error.h"
 #include "cora/global/settings.h"
 #include "cora/global/tensor/tensor.h"
+#include "cora/global/tensor/tolerance.h"
 #include "cora/sets/polytope/polytope.h"
 #include "cora/sets/registry.h"
 #include "poly_zonotope_testing.h" // IWYU pragma: keep
@@ -53,6 +54,13 @@ int main() {
         const Polytope plane(Tensor::zeros({0, 2}), Tensor::zeros({0}),
                              Tensor::from_data({1.0, 0.0}, {1, 2}), vec({5.0}));
         check(!P.is_intersecting(plane), b + ": a hyperplane outside the range");
+        // no default tolerance: a hyperplane 1e-15 beyond is missed unless tol relaxes
+        const Polytope near_plane(Tensor::zeros({0, 2}), Tensor::zeros({0}),
+                                  Tensor::from_data({1.0, 0.0}, {1, 2}), vec({2.0 + 1e-15}));
+        check(!P.is_intersecting(near_plane), b + ": no default tolerance");
+        check(P.is_intersecting(near_plane, 1e-12), b + ": an explicit tolerance");
+        ToleranceScope loose(1e-12);
+        check(P.is_intersecting(near_plane), b + ": the tolerance of the scope");
         check(is_intersecting(P, miss) == false, b + ": through the registry");
     });
     check(test::raises([] { known().is_intersecting(Polytope(Tensor::zeros({1, 3}), vec({0.0}))); },
