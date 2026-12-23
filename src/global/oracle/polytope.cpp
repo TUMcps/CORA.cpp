@@ -163,6 +163,20 @@ Polytope Polytope::enclose_points(const Tensor &points) {
 
 Polytope Polytope::origin(int64_t n) { return aux_set(ask("polytope.origin", {{"n", n}})); }
 
+Polytope Polytope::select_rows(const std::vector<int64_t> &rows,
+                               const std::vector<int64_t> &eq_rows) const {
+    // the positions as lists of numbers
+    Json r = Json::array(), e = Json::array();
+    for (const int64_t i : rows) {
+        r.push(i);
+    }
+    for (const int64_t i : eq_rows) {
+        e.push(i);
+    }
+    return aux_set(
+        ask("polytope.selectRows", {{"P", *this}, {"rows", Wire(r, "")}, {"eqRows", Wire(e, "")}}));
+}
+
 bool Polytope::is_bounded() const {
     return ask("polytope.isBounded", {{"P", *this}}).get<bool>("value");
 }
