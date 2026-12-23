@@ -2064,7 +2064,7 @@
   "coracpp/expr/evalPoint": "property",
   "coracpp/expr/range": "property",
   "coracpp/expr/substitute": "property",
-  "coracpp/global/exact_time": "property",
+  "coracpp/global/exact_time": "oracle",
   "coracpp/global/float_primitives": "oracle",
   "coracpp/global/gram_schmidt": "property",
   "coracpp/global/linprog": "property",

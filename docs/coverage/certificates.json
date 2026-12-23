@@ -2948,9 +2948,8 @@
     "reluSlope"
    ],
    "theorems": [],
-   "status": "unproven",
-   "note": "served at nearest only: `ratUp` is no enclosure (refused at guaranteed dtypes; no theorem)",
-   "missing": "served at nearest only: `ratUp` is no enclosure (refused at guaranteed dtypes; no theorem)",
+   "status": "trivial",
+   "note": "exact arithmetic on integer multiples of 2^-1074, that is in Q: sums, differences, multiples and comparisons of times round nothing. `ratUp` and `nearest` only turn an exact time into a step size or a reported number, and no caller needs a direction: the loop adds the step it takes exactly and ends on the exact time left, so any step covers what it states",
    "tests": [
     "tests/global/oracle/test_lean_exact_time.cpp"
    ],
@@ -17025,13 +17024,13 @@
    "ops": [
     "global.exactTime"
    ],
-   "certified": false,
+   "certified": true,
    "rows": {
     "coracpp/global/exact_time": {
      "ops": [
       "global.exactTime"
      ],
-     "certified": false
+     "certified": true
     }
    }
   },

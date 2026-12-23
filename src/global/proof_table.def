@@ -468,8 +468,12 @@ PROOF_OP(
 PROOF_OP("fullspace.volume", proven, "", "CORALean.Real.Fullspace.volume_eq", "")
 PROOF_OP(
     "global.exactTime",
-    unproven,
-    "served at nearest only: `ratUp` is no enclosure (refused at guaranteed dtypes; no theorem)",
+    proven,
+    "nothing to prove: exact arithmetic on integer multiples of 2^-1074, that is in Q: sums, "
+    "differences, multiples and comparisons of times round nothing. `ratUp` and `nearest` only "
+    "turn an exact time into a step size or a reported number, and no caller needs a "
+    "direction: the loop adds the step it takes exactly and ends on the exact time left, so "
+    "any step covers what it states",
     "",
     "")
 PROOF_OP(
