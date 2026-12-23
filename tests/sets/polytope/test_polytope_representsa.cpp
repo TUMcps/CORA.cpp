@@ -8,6 +8,7 @@
 // CORA authors: Viktor Kotsev, Mark Wetzlinger, Adrian Kulmburg
 // CORA: contSet/@polytope/representsa_.m
 // PROPERTY: contSet/@polytope/representsa_.m
+// PROPERTY: coracpp/polytope/representsa_by_test
 // CORA: contSet/@polytope/isemptyobject.m
 // CORA: contSet/@contSet/representsa_emptyObject.m
 // CORA: contSet/@polytope/private/priv_representsa_emptySet.m

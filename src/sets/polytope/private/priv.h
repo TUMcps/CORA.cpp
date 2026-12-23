@@ -194,6 +194,22 @@ bool priv_rows_hold(const HostH &H, const ContSet &S);
 /// Whether one row of H proves S disjoint from H: S lies strictly beyond it.
 bool priv_row_separates(const HostH &H, const ContSet &S);
 
+/// The flags of the points (N, n), one per row, against the halfspaces up to tol: 1 where held, at
+/// tol 0 decided in exact arithmetic.
+Tensor priv_flags_in_halfspaces(const Polytope::Constraints &C, const Tensor &points, double tol);
+
+/// Whether x (n) is a vertex up to tol or a convex combination of the vertices (by a program).
+bool priv_point_in_vertices(const Rows &vertices, int64_t n, const Row &x, double tol);
+
+/// Whether P contains S on the routes without a proof: vertices, support functions, 1D bounds.
+bool priv_contains_by_form(const Polytope &P, const ContSet &S, const std::string &method,
+                           double tol);
+
+/// The structural tests of representsa, without a proof: "interval", "conHyperplane", ... up to
+/// tol.
+bool priv_representsa_by_test(const Polytope &P, const std::string &type, double tol,
+                              const Tol &tol_arg);
+
 /// Per point 1 if the halfspaces H hold it, decided in exact arithmetic, else 0.
 std::vector<double> priv_contains_exact(const HostH &H, const Rows &points);
 
