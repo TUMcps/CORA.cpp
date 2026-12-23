@@ -8,10 +8,11 @@
 
 // Authors:       Claude Sonnet 5.5
 // Written:       16-December-2026
-// Last update:   ---
+// Last update:   23-December-2026
 // Reviewed:      ---
 
 // PROPERTY: contDynamics/@neurNetContrSys/verify.m
+// PROPERTY: coracpp/neurNetContrSys/falsify_runs
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 

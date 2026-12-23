@@ -25,7 +25,7 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Sonnet 5.6
 // Written:       13-November-2026
-// Last update:   22-December-2026
+// Last update:   23-December-2026
 // Reviewed:      ---
 
 // CORA.cpp only: the oracle client of the closed loops of CORALean (neurNetContrSys.*)
@@ -65,6 +65,37 @@ namespace {
 CORA_FROM_NUMBERS Tensor aux_column(const std::vector<double> &v) {
     return Tensor(cora::Tensor::from_data(v, {int64_t(v.size())}));
 }
+/// The specifications in the wire form, and the dtype of their values.
+Wire aux_specs(const std::vector<ClosedLoopSpec> &specs) {
+    Json list = Json::array();
+    std::string dtype;
+    for (const ClosedLoopSpec &s : specs) {
+        const Tensor A(s.A), b(s.b);
+        dtype = A.dtype();
+        Json set = Json::object();
+        set.set("A", A.to_json()).set("b", b.to_json());
+        Json item = Json::object();
+        item.set("set", std::move(set)).set("kind", s.kind);
+        if (s.window) {
+            Json window = Json::object();
+            window.set("lo", Tensor::encode(s.window->first))
+                .set("hi", Tensor::encode(s.window->second));
+            item.set("window", std::move(window));
+        }
+        list.push(std::move(item));
+    }
+    return Wire(std::move(list), dtype);
+}
+
+/// The reply of verifyReach and verifyReachPoly.
+ClosedLoopReachVerdict aux_verdict(const Reply &r) {
+    ClosedLoopReachVerdict out{r.get<bool>("verified"), r.get<int64_t>("reached"), {}};
+    for (const Reply &box : r.list("leaves")) {
+        out.leaves.emplace_back(box.get<Tensor>("lo").gather(), box.get<Tensor>("hi").gather());
+    }
+    return out;
+}
+
 } // namespace
 
 
@@ -168,6 +199,91 @@ NeurNetContrSys::reach_poly(const PolyZonotope &X0, const std::optional<Zonotope
     } catch (const std::runtime_error &) {
         return std::nullopt;
     }
+}
+
+
+// Verify by the reach -----------------------------------------------------------------------------
+
+std::vector<Operand>
+NeurNetContrSys::verify_request(const std::optional<Zonotope> &U,
+                                const std::vector<ClosedLoopSpec> &specs, int64_t depth,
+                                const std::vector<int64_t> &cuts, const std::string &poly_method,
+                                const Json &layers, const std::string &dtype) const {
+    // the cuts as a list of numbers
+    Json cut_list = Json::array();
+    for (const int64_t d : cuts) {
+        cut_list.push(d);
+    }
+    // the plant, the network, the specifications and the splits
+    std::vector<Operand> request = {{"n", n_},
+                                    {"m", m_},
+                                    {"mExt", external_},
+                                    {"f", Wire(f_, "")},
+                                    {"p", 53},
+                                    {"layers", Wire(layers, dtype)},
+                                    {"poly_method", poly_method},
+                                    {"specs", aux_specs(specs)},
+                                    {"depth", depth},
+                                    {"cuts", Wire(cut_list, "")}};
+    if (U) {
+        request.push_back({"U", *U});
+    }
+    return request;
+}
+
+ClosedLoopReachVerdict NeurNetContrSys::verify(const Zonotope &X0, const std::optional<Zonotope> &U,
+                                               double t_final, const alg::Linearization &alg,
+                                               const std::vector<ClosedLoopSpec> &specs,
+                                               int64_t depth, const std::vector<int64_t> &cuts,
+                                               const std::string &poly_method) const {
+    // the network in wire form, then the common operands
+    std::string dtype;
+    const Json layers = layers_json(layers_, dtype);
+    std::vector<Operand> request =
+        verify_request(U, specs, depth, cuts, poly_method, layers, dtype);
+    // the initial set and the options of the run
+    for (const Operand &o : std::vector<Operand>{{"X0", X0},
+                                                 {"dt", dt_},
+                                                 {"tFinal", t_final},
+                                                 {"timeStep", alg.time_step},
+                                                 {"taylorTerms", alg.taylor_terms},
+                                                 {"zonotopeOrder", alg.zonotope_order}}) {
+        request.push_back(o);
+    }
+    if (alg.linear_step == alg::LinearStep::closed_form) {
+        request.push_back({"linearStep", "closedForm"});
+    }
+    return aux_verdict(ask("neurNetContrSys.verifyReach", request));
+}
+
+ClosedLoopReachVerdict NeurNetContrSys::verify_poly(
+    const PolyZonotope &X0, const std::optional<Zonotope> &U, const std::vector<double> &time_steps,
+    int periods, const alg::Linearization &alg, const std::vector<ClosedLoopSpec> &specs,
+    int64_t depth, const std::vector<int64_t> &cuts, const std::string &poly_method,
+    const std::string &regression_error) const {
+    // the network in wire form, then the common operands
+    std::string dtype;
+    const Json layers = layers_json(layers_, dtype);
+    std::vector<Operand> request =
+        verify_request(U, specs, depth, cuts, poly_method, layers, dtype);
+    if (!regression_error.empty()) {
+        request.push_back({"regression_error", regression_error});
+    }
+    // the initial set, the steps and the orders of the run
+    const Tensor steps = aux_column(time_steps);
+    for (const Operand &o : std::vector<Operand>{{"X0", X0},
+                                                 {"timeSteps", steps},
+                                                 {"periods", periods},
+                                                 {"taylorTerms", alg.taylor_terms},
+                                                 {"zonotopeOrder", alg.zonotope_order},
+                                                 {"tensorOrder", alg.tensor_order}}) {
+        request.push_back(o);
+    }
+    if (alg.tensor_order == 3) {
+        request.push_back({"errorOrder", alg.error_order});
+        request.push_back({"intermediateOrder", alg.intermediate_order});
+    }
+    return aux_verdict(ask("neurNetContrSys.verifyReachPoly", request));
 }
 
 

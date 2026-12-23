@@ -25,6 +25,7 @@
 
 #include "cora/sets/interval/interval.h"
 
+#include <cstdint>
 #include <vector>
 
 namespace cora::dynamics {
@@ -35,6 +36,8 @@ struct VerifyTrace {
     std::vector<bool> verdicts;
     /// The boxes of the pieces of the split.
     std::vector<sets::Interval> pieces;
+    /// The dimension each split cuts, in the order they are taken.
+    std::vector<int64_t> cuts;
 };
 
 /// The tests' hook of verify: from here on into trace (nullptr: none).
