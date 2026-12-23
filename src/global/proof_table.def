@@ -4691,6 +4691,9 @@ PROOF_FILE(
     "contDynamics/linearSys/priv_curvatureInput contDynamics/linearSys/priv_curvatureState "
     "contDynamics/linearSys/priv_reach_standard contDynamics/linearSys/priv_reach_wrappingfree")
 PROOF_FILE(
+    "src/dynamics/linear_sys/private/priv_suggest_expm.cpp",
+    "coracpp/linearSys/suggest_expm")
+PROOF_FILE(
     "src/dynamics/linear_sys/private/priv_taylor_lin_sys.cpp",
     "coracpp/global/taylor_lin_sys")
 PROOF_FILE("src/dynamics/linear_sys/private/priv_taylor_lin_sys.h", "coracpp/global/taylor_lin_sys")

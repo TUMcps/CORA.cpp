@@ -101,6 +101,9 @@
   "coracpp/linearSys/krylov_windows": {
    "description": "A Krylov trajectory in restart windows, each with a certified error bound (CORA runs one subspace to the final time)"
   },
+  "coracpp/linearSys/suggest_expm": {
+    "description": "An approximate matrix exponential on the host (scaled Taylor series): proposes the witnesses and distances of the zonotope verification on the lean backend"
+  },
   "coracpp/linearSys/lyapunov_weight": {
    "description": "Proposal of a Lyapunov weight P of a stable matrix with a factor of P - aI (Bartels-Stewart, sign function iteration); the certificate checks it"
   },
@@ -209,6 +212,12 @@
   }
  },
  "suggestions": [
+    {
+      "rows": ["coracpp/linearSys/suggest_expm"],
+      "files": ["src/dynamics/linear_sys/private/priv_suggest_expm.cpp"],
+      "reason": "The exponential only proposes witnesses and chooses error bounds of the zonotope verification: the proven pass encloses the sets and checks every witness",
+      "checked_by": "contDynamics/linearSys/priv_verifyRA_zonotope"
+    },
   {
    "rows": [
     "coracpp/linearSys/lyapunov_weight"
