@@ -209,7 +209,7 @@ Tensor ConZonotopeBounding::aux_dual_margins(const ZonoPropagation &out, const T
     // 5. the rows' coefficients w on the generators, and their dual lower bound (priv_dual_lower)
     const Tensor w = out.G.matmul(AT_).permute_dims({0, 2, 1});
     const Tensor dual =
-        priv_dual_lower(w, C, d, o_.dual_iterations, o_.dual_step_size, problem_->options().dtype);
+        priv_dual_lower(w, C, d, o_.dual_iterations, o_.dual_step_size, problem_->search_dtype());
     return priv_sure_lower(base + dual).reshape({B, P_, K_});
 }
 

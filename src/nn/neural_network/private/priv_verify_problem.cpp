@@ -59,6 +59,15 @@ constexpr int64_t kBudget = int64_t{1} << 30; // 1 GiB per batch, unless the opt
 
 // The network and the intervals -------------------------------------------------------------------
 
+/// The search dtype of the options, by default float32 and float64 for a net on the lean backend.
+DType aux_search_dtype(const NnVerifyOptions &options, const NeuralNetwork &net) {
+    if (options.dtype) {
+        return *options.dtype;
+    }
+    // NOLINTNEXTLINE(backend): lean has no float32
+    return net.pairs().layers[0].b.computes_as_lean() ? DType::float64 : DType::float32;
+}
+
 /// The network with its weights in the dtype, on the device (empty: where they are).
 std::shared_ptr<const NeuralNetwork> aux_network(const NeuralNetwork &net, DType dtype,
                                                  const std::string &device, bool native) {
@@ -229,8 +238,10 @@ NnProblem::NnProblem(const NeuralNetwork &net, const NnProperty &property,
     // 1. the network for the bounds, in float64
     const DType exact = DType::float64; // NOLINT(backend): the bounds
     net_ = aux_network(net, exact, options.device, false);
-    // 2. the network for the search, in the dtype of the options
-    net32_ = aux_network(net, options.dtype, options.device, options.native_conv);
+    // 2. the network for the search, in the search dtype, which the options keep from here on
+    const DType search = aux_search_dtype(options, *net_);
+    options_.dtype = search;
+    net32_ = aux_network(net, search, options.device, options.native_conv);
     // 3. the memory budgets: the options', else the default and the memory budget
     memory_budget = options.memory_budget > 0 ? options.memory_budget : kBudget;
     batch_memory_budget =
@@ -276,9 +287,9 @@ void NnProblem::aux_set_property(const NnProperty &property) {
     // 9. the cases as a tensor in float64
     poly_case = Tensor::like(like64, cases, {int64_t(cases.size())});
     // 10. the polytopes and their cases in the search dtype
-    A32_ = A.to(options_.dtype);
-    b32_ = b.to(options_.dtype);
-    poly_case32_ = poly_case.to(options_.dtype);
+    A32_ = A.to(search_dtype());
+    b32_ = b.to(search_dtype());
+    poly_case32_ = poly_case.to(search_dtype());
     // 11. the polytopes of each case
     case_polys_.assign(std::size_t(box[0]), {});
     max_polys_ = 0;
@@ -414,7 +425,7 @@ int64_t NnProblem::attack_batch() const {
     // 3. twice the largest work
     elements += 2 * work;
     // 4. the rows the memory holds, four copies of the elements each
-    const int64_t itemsize = options_.dtype == DType::float32 ? 4 : 8; // NOLINT(backend): bytes
+    const int64_t itemsize = search_dtype() == DType::float32 ? 4 : 8; // NOLINT(backend): bytes
     return std::max<int64_t>(1, batch_memory_budget / (4 * elements * itemsize));
 }
 

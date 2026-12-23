@@ -2413,6 +2413,40 @@ NnProperty aux_many_cases(const NeuralNetwork &nn, int64_t C, double w, double d
     return p;
 }
 
+/// The search dtype: float32, on lean float64; a set one is taken as it is, or refused.
+void search_dtypes(const std::string &b) {
+    Rng rng(41);
+    const NeuralNetwork nn = aux_network(rng, {2, 5, 5, 2}, Activation::relu);
+    const NnProperty p = aux_below(2, 2, -0.2, 0.2, aux_least_output(nn, rng, 2, -0.2, 0.2) - 1.0);
+    const DType usual = b == "lean" ? DType::float64 : DType::float32;
+    NnVerifyOptions o;
+    check(!o.dtype && NnProblem(nn, p, o, nullptr).search_dtype() == usual,
+          b + ": the search dtype that is not set");
+    o.dtype = DType::float64;
+    check(NnProblem(nn, p, o, nullptr).search_dtype() == DType::float64, b + ": float64 is taken");
+    // float32, which lean does not have
+    o.dtype = DType::float32;
+    if (b == "lean") {
+        check(test::raises([&] { nn.verify(p, 20, o); }, Error::not_supported, "float64 only"),
+              "lean refuses float32");
+    } else {
+        check(NnProblem(nn, p, o, nullptr).search_dtype() == DType::float32,
+              b + ": float32 is taken");
+    }
+    // the presets of every refinement leave it open and run on every backend
+    for (const std::string name :
+         {"acasxu_2023", "sat_relu", "safenlp_2024", "relusplitter_2026", "vit_2023", "yolo_2023",
+          "cifar100_2024", "nn4sys", "vggnet16_2022", "lsnc_relu"}) {
+        NnVerifyOptions preset = vnncomp_options(name);
+        check(!preset.dtype, name + ": the preset sets no search dtype");
+        preset.memory_budget = 0;
+        preset.falsification_order = "bound-first";
+        check(nn.verify(p, 60, preset).status == "unsat", b + ": the preset of " + name + " runs");
+    }
+    check(nn.verify(p, 20, cora_vnncomp_options("test")).status == "unsat",
+          b + ": CORA's preset runs");
+}
+
 /// Many cases of few polytopes (300, 600 rows): the attack's margins per case and the branch and
 /// bound in chunks of cases decide as with all polytopes at once, within the memory budget.
 void many_cases(const std::string &b) {
@@ -2464,6 +2498,7 @@ int main() {
         switches(b);
         deadlines(b);
         many_cases(b);
+        search_dtypes(b);
         targeted_attacks(b);
         sign_windows(b);
         pgd_momentum_steps(b);

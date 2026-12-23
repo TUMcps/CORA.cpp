@@ -488,7 +488,7 @@ std::string ConZonotopeBounding::aux_crown_bab(NnProblem &problem,
                                      *found_);
         };
         // the steps' copy in the search dtype (the bounds that decide stay float64)
-        const DType sdt = problem.options().dtype;
+        const DType sdt = problem.search_dtype();
         // (the tests' record takes this path at any dtype: the lean backend has float64 only)
         const bool searching =
             o_.crown_bab_search && (sdt != xi.dtype() || priv_guide_trace() != nullptr);

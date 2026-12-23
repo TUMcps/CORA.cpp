@@ -53,25 +53,29 @@ NnVerifyOptions verify_options_of(const NnVerifyOptions &o, const py::kwargs &kw
 
 void bind_verify(py::module_ &m) {
     // the options of verify, CORA's names, as attributes and keywords
-    py::class_<NnVerifyOptions> options(m, "NnVerifyOptions",
-                                        "The options of NeuralNetwork.verify, named after CORA's "
-                                        "options.nn (docs/nn_verification.md)");
-    options
-        .def(py::init([](const py::kwargs &kwargs) {
-                 return verify_options_of(NnVerifyOptions{}, kwargs);
-             }),
-             "The defaults, with any field given as a keyword")
+    py::class_<NnVerifyOptions> cls(m, "NnVerifyOptions", docs::NnVerifyOptions);
+    cls.def(py::init([](const py::kwargs &kwargs) {
+                return verify_options_of(NnVerifyOptions{}, kwargs);
+            }),
+            "The defaults, with any field given as a keyword")
         .def("validate", &NnVerifyOptions::validate, docs::validate_MethodOptions)
         .def_property(
-            "dtype", [](const NnVerifyOptions &o) { return std::string(dtype_name(o.dtype)); },
-            [](NnVerifyOptions &o, const std::string &name) {
-                if (name != "float32" && name != "float64") {
-                    CORA_FAIL(Error::wrong_field_value, "dtype must be 'float32' or 'float64'");
-                }
-                o.dtype = name == "float32" ? DType::float32 : DType::float64;
+            "dtype",
+            [](const NnVerifyOptions &o) {
+                return o.dtype ? std::optional<std::string>(dtype_name(*o.dtype)) : std::nullopt;
             },
-            docs::dtype);
-#define CORA_VERIFY_FIELD(name, doc) options.def_readwrite(#name, &NnVerifyOptions::name, doc)
+            [](NnVerifyOptions &o, const std::optional<std::string> &name) {
+                if (name && *name != "float32" && *name != "float64") {
+                    CORA_FAIL(Error::wrong_field_value,
+                              "dtype must be 'float32', 'float64' or None (not set)");
+                }
+                o.dtype.reset();
+                if (name) {
+                    o.dtype = *name == "float32" ? DType::float32 : DType::float64;
+                }
+            },
+            docs::NnVerifyOptions_dtype);
+#define CORA_VERIFY_FIELD(name, doc) cls.def_readwrite(#name, &NnVerifyOptions::name, doc)
     // the attacks and their order
     CORA_VERIFY_FIELD(falsification_method, "The attack: 'pgd', 'fgsm', 'center', 'zonotack'");
     CORA_VERIFY_FIELD(falsification_order, "'attack-first' or 'bound-first'");

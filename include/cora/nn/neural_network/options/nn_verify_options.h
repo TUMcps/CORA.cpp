@@ -130,9 +130,9 @@ struct NnVerifyOptions {
     int64_t memory_budget = 0;                          ///< bytes per set; 0: 1 GiB
     int64_t batch_memory_budget = 0; ///< bytes per batch of sets; 0: memory_budget
     std::string device;              ///< where the network goes ("cpu", "cuda"); empty: its own
-    /// The search dtype, an option of verify.
-    // NOLINTNEXTLINE(backend): the search dtype is an option of verify
-    DType dtype = DType::float32;
+    /// The search dtype, taken as it is or refused. Not set: float32, on the lean backend float64
+    /// (it has no float32).
+    std::optional<DType> dtype;
     // the bounding "conzonotope" and its names
     std::string refinement_method = "zonotack";        ///< or "naive"
     std::string bab_falsification_method = "zonotack"; ///< or "center", "fgsm"

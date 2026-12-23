@@ -57,7 +57,12 @@ class Verify(unittest.TestCase):
         self.assertEqual(o.num_neuron_splits, 1)
         self.assertTrue(math.isinf(o.num_relu_constraints))
         self.assertEqual(o.num_approx_err, 7)
+        # the search dtype is not set, then set and not set again
+        self.assertIsNone(o.dtype)
+        o.dtype = "float32"
         self.assertEqual(o.dtype, "float32")
+        o.dtype = None
+        self.assertIsNone(o.dtype)
         # vit: the memory for all the input generators, no slope steps
         v = cora.nn.vnncomp_options("vit_2023")
         self.assertEqual(v.memory_budget, 32 << 30)

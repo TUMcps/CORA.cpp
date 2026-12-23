@@ -212,8 +212,10 @@ def verify(instance, timeout, options=None):
         changes["mini_batch_size"] = max(options.mini_batch_size, FOLDED_PARTS["mini_batch_size"])
         margin = min(options.verified_margin, options.folded_margin)
         if margin < options.verified_margin:
-            # a thinner margin than the float32 search's buffer: the search in float64
-            changes["verified_margin"], changes["dtype"] = margin, "float64"
+            # a thinner margin than the float32 search's buffer: the search in float64, unless the
+            # options set its dtype
+            changes["verified_margin"] = margin
+            changes["dtype"] = options.dtype or "float64"
         if options.folded_bounding:
             changes.update(FOLDED_BOUNDING)
     before = {name: getattr(options, name) for name in changes}

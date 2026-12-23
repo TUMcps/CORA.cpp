@@ -19,7 +19,8 @@ NeuralNetwork (dense layers) + NnProperty (intervals, unsafe polytopes A y <= b)
 - **Order:** `falsification_order` `attack-first` runs the attack for `attack_time_share` of the
   timeout (at most `attack_first_rounds` rounds), then the branch and bound, then the attack until the
   deadline; `bound-first` skips the first attack.
-- **Intervals:** the search runs in `dtype` (float32) inside the float32 interval of each case (the
+- **Intervals:** the search runs in `dtype` (not set: float32, on the lean backend, which has no
+  float32, float64; a set dtype is taken or refused) inside the float32 interval of each case (the
   smallest float32 at or above `lo`, the largest at or below `hi`); the bounds cover the float64
   interval that also holds `lo` and `hi` rounded to the nearest float32, since the scoring compares
   a float32 input with the bound rounded to float32.
@@ -346,7 +347,7 @@ vnnlib file ─> cora.nn.vnnlib.Property: cases = input interval + union of poly
   mscn_2048d_dual's within 1.04e-5 to 5e-5 (its min over the interval is at `X = 0.9999`, where both
   copies nearly agree), below the default `verified_margin` of 1e-4 and at the old folded 1e-5, so
   no interval there could ever verify. A folded property takes `verified_margin` at most
-  `folded_margin` (default 1e-5, nn4sys' preset 1e-6), and with it the search in float64 (`dtype`):
+  `folded_margin` (default 1e-5, nn4sys' preset 1e-6), and with it the search in float64 (`dtype`, unless it is set):
   the bounds are over the float64 network and the outer float64 intervals (`NnProblem::net`),
   rounded to nearest. With `folded_rounding` (nn4sys' preset) each part's margin is `folded_margin`
   plus `ROUNDING_CHAINS` (8) times a bound of the float64 rounding of one pass through its folded
