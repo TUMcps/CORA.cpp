@@ -59,6 +59,9 @@ struct ScalarInterval {
     }
 };
 
+
+// Operations --------------------------------------------------------------------------------------
+
 inline ScalarInterval operator+(const ScalarInterval &a, const ScalarInterval &b) {
     return {a.lo + b.lo, a.hi + b.hi};
 }
