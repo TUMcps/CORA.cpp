@@ -2091,6 +2091,80 @@
    ],
    "flags": [],
    "limits": "at tolerance 0"
+  },
+  "finiteSignal.not": {
+   "status": "proven",
+   "reason": "the handler runs `FiniteSignal.combine?`; `combine?_spec` states that the result is valid, lasts the shorter duration and has the value of the operation on the values",
+   "lean": [
+    "FiniteSignal.combine?"
+   ],
+   "theorems": [
+    "FiniteSignal.combine?_spec",
+    "FiniteSignal.combine?_mapTime"
+   ],
+   "flags": []
+  },
+  "finiteSignal.and": {
+   "status": "proven",
+   "reason": "the handler runs `FiniteSignal.combine?`; `combine?_spec` states that the result is valid, lasts the shorter duration and has the value of the operation on the values",
+   "lean": [
+    "FiniteSignal.combine?"
+   ],
+   "theorems": [
+    "FiniteSignal.combine?_spec",
+    "FiniteSignal.combine?_mapTime"
+   ],
+   "flags": []
+  },
+  "finiteSignal.or": {
+   "status": "proven",
+   "reason": "the handler runs `FiniteSignal.combine?`; `combine?_spec` states that the result is valid, lasts the shorter duration and has the value of the operation on the values",
+   "lean": [
+    "FiniteSignal.combine?"
+   ],
+   "theorems": [
+    "FiniteSignal.combine?_spec",
+    "FiniteSignal.combine?_mapTime"
+   ],
+   "flags": []
+  },
+  "finiteSignal.set": {
+   "status": "proven",
+   "reason": "the handler runs `FiniteSignal.set?`; `set?_spec` states the value on the interval and elsewhere, on the reals the floats are read as (`set?_mapTime`)",
+   "lean": [
+    "FiniteSignal.set?"
+   ],
+   "theorems": [
+    "FiniteSignal.set?_spec",
+    "FiniteSignal.set?_mapTime"
+   ],
+   "flags": [],
+   "limits": "signals whose first time is positive"
+  },
+  "fourValuedSignal.or": {
+   "status": "proven",
+   "reason": "the handler runs `FourValuedSignal.or_`; `at_or` states that it returns a valid signal with the four-valued disjunction at every time, on the reals the floats are read as (`or_mapTime`)",
+   "lean": [
+    "FourValuedSignal.or_"
+   ],
+   "theorems": [
+    "FourValuedSignal.at_or",
+    "FourValuedSignal.or_mapTime"
+   ],
+   "flags": []
+  },
+  "fourValuedSignal.isequal": {
+   "status": "proven",
+   "reason": "the handler runs `FourValuedSignal.eq`, `PointSegmentSignal.eq` of the three Boolean parts; `eq_iff` states that each holds exactly for equal parts, and the parts of a signal of the request are determined by its values",
+   "lean": [
+    "FourValuedSignal.eq"
+   ],
+   "theorems": [
+    "FourValuedSignal.eq_mapTime",
+    "PointSegmentSignal.eq_iff"
+   ],
+   "flags": [],
+   "limits": "at tolerance 0"
   }
  },
  "trivial": {
@@ -2104,6 +2178,8 @@
   "ellipsoid.dim": "an accessor or a query of the stored data: nothing computed",
   "ellipsoid.isBounded": "an accessor or a query of the stored data: nothing computed",
   "ellipsoid.isnan": "an accessor or a query of the stored data: nothing computed",
+  "finiteSignal.finiteSignal": "the constructor stores the times and values: nothing computed",
+  "fourValuedSignal.fourValuedSignal": "the constructor stores the time points and values: nothing computed",
   "interval.isBounded": "an accessor or a query of the stored data: nothing computed",
   "interval.origin": "an accessor or a query of the stored data: nothing computed",
   "kleeneSignal.kleeneSignal": "the constructor stores the time points and values: nothing computed",

@@ -2421,6 +2421,275 @@
     "contSet/emptySet/volume_"
    ]
   },
+  "finiteSignal.and": {
+   "handler": "src/CORALean/Examples/Oracle/Ops/FiniteSignalOps.lean: handleFiniteSignalOp",
+   "lean": [
+    "FiniteSignal.combine?"
+   ],
+   "theorems": [
+    {
+     "name": "CORALean.FiniteSignal.combine?_spec",
+     "states": "meets its spec"
+    },
+    {
+     "name": "CORALean.FiniteSignal.combine?_mapTime",
+     "states": "states the result"
+    }
+   ],
+   "status": "proven",
+   "note": "the handler runs `FiniteSignal.combine?`; `combine?_spec` states that the result is valid, lasts the shorter duration and has the value of the operation on the values",
+   "tests": [
+    "tests/global/oracle/test_lean_finite_signal.cpp"
+   ],
+   "rows": []
+  },
+  "finiteSignal.at": {
+   "handler": "src/CORALean/Examples/Oracle/Ops/FiniteSignalOps.lean: handleFiniteSignalOp",
+   "lean": [
+    "FiniteSignal.at?"
+   ],
+   "theorems": [
+    {
+     "name": "CORALean.FiniteKleeneSignalBuilder.or_indicator_spec",
+     "states": "meets its spec"
+    },
+    {
+     "name": "CORALean.FiniteSignal.at?_eq_valueAt",
+     "states": "equals a proven definition"
+    },
+    {
+     "name": "CORALean.FiniteSignal.at?_spec",
+     "states": "meets its spec"
+    },
+    {
+     "name": "CORALean.FiniteSignal.combine?_spec",
+     "states": "meets its spec"
+    },
+    {
+     "name": "CORALean.FiniteSignal.cutoff?_spec",
+     "states": "meets its spec"
+    },
+    {
+     "name": "CORALean.FiniteSignal.indicator?_spec",
+     "states": "meets its spec"
+    },
+    {
+     "name": "CORALean.FiniteSignal.mk?_singleton_spec",
+     "states": "meets its spec"
+    },
+    {
+     "name": "CORALean.FiniteSignal.set?_spec",
+     "states": "meets its spec"
+    },
+    {
+     "name": "CORALean.FiniteSignal.until?_spec",
+     "states": "meets its spec"
+    },
+    {
+     "name": "CORALean.FiniteSignal.untilFloat?_inner",
+     "states": "inner approximation"
+    }
+   ],
+   "status": "proven",
+   "tests": [
+    "tests/global/oracle/test_lean_finite_signal.cpp"
+   ],
+   "rows": [
+    "specification/finiteSignal/at"
+   ]
+  },
+  "finiteSignal.combine": {
+   "handler": "src/CORALean/Examples/Oracle/Ops/FiniteSignalOps.lean: handleFiniteSignalOp",
+   "lean": [
+    "FiniteSignal.combine?"
+   ],
+   "theorems": [
+    {
+     "name": "CORALean.FiniteKleeneSignalBuilder.or_indicator_spec",
+     "states": "meets its spec"
+    },
+    {
+     "name": "CORALean.FiniteSignal.combine?_spec",
+     "states": "meets its spec"
+    }
+   ],
+   "status": "proven",
+   "tests": [
+    "tests/global/oracle/test_lean_finite_signal.cpp"
+   ],
+   "rows": [
+    "specification/finiteSignal/combine"
+   ]
+  },
+  "finiteSignal.cutoff": {
+   "handler": "src/CORALean/Examples/Oracle/Ops/FiniteSignalOps.lean: handleFiniteSignalOp",
+   "lean": [
+    "FiniteSignal.cutoff?"
+   ],
+   "theorems": [
+    {
+     "name": "CORALean.FiniteSignal.cutoff?_spec",
+     "states": "meets its spec"
+    }
+   ],
+   "status": "proven",
+   "tests": [
+    "tests/global/oracle/test_lean_finite_signal.cpp"
+   ],
+   "rows": [
+    "specification/finiteSignal/cutoff"
+   ]
+  },
+  "finiteSignal.findIntervals": {
+   "handler": "src/CORALean/Examples/Oracle/Ops/FiniteSignalOps.lean: handleFiniteSignalOp",
+   "lean": [
+    "FiniteSignal.findIntervals"
+   ],
+   "theorems": [
+    {
+     "name": "CORALean.FiniteSignal.findIntervals_spec",
+     "states": "meets its spec"
+    },
+    {
+     "name": "CORALean.FiniteSignal.until?_spec",
+     "states": "meets its spec"
+    }
+   ],
+   "status": "proven",
+   "tests": [
+    "tests/global/oracle/test_lean_finite_signal.cpp"
+   ],
+   "rows": [
+    "specification/finiteSignal/findIntervals"
+   ]
+  },
+  "finiteSignal.finiteSignal": {
+   "handler": "src/CORALean/Examples/Oracle/Ops/FiniteSignalOps.lean: handleFiniteSignalOp",
+   "lean": [],
+   "theorems": [],
+   "status": "trivial",
+   "note": "the constructor stores the times and values: nothing computed",
+   "tests": [
+    "tests/global/oracle/test_lean_finite_signal.cpp"
+   ],
+   "rows": [
+    "specification/finiteSignal/finiteSignal"
+   ]
+  },
+  "finiteSignal.indicator": {
+   "handler": "src/CORALean/Examples/Oracle/Ops/FiniteSignalOps.lean: handleFiniteSignalOp",
+   "lean": [
+    "FiniteSignal.indicator?"
+   ],
+   "theorems": [
+    {
+     "name": "CORALean.FiniteKleeneSignalBuilder.or_indicator_spec",
+     "states": "meets its spec"
+    },
+    {
+     "name": "CORALean.FiniteSignal.indicator?_spec",
+     "states": "meets its spec"
+    }
+   ],
+   "status": "proven",
+   "tests": [
+    "tests/global/oracle/test_lean_finite_signal.cpp"
+   ],
+   "rows": [
+    "specification/finiteSignal/indicator"
+   ]
+  },
+  "finiteSignal.max": {
+   "handler": "src/CORALean/Examples/Oracle/Ops/FiniteSignalOps.lean: handleFiniteSignalOp",
+   "lean": [
+    "FiniteSignal.max"
+   ],
+   "theorems": [
+    {
+     "name": "CORALean.FiniteSignal.max_spec",
+     "states": "meets its spec"
+    },
+    {
+     "name": "CORALean.FiniteSignal.set?_spec",
+     "states": "meets its spec"
+    }
+   ],
+   "status": "proven",
+   "tests": [
+    "tests/global/oracle/test_lean_finite_signal.cpp"
+   ],
+   "rows": [
+    "specification/finiteSignal/max"
+   ]
+  },
+  "finiteSignal.not": {
+   "handler": "src/CORALean/Examples/Oracle/Ops/FiniteSignalOps.lean: handleFiniteSignalOp",
+   "lean": [
+    "FiniteSignal.combine?"
+   ],
+   "theorems": [
+    {
+     "name": "CORALean.FiniteSignal.combine?_spec",
+     "states": "meets its spec"
+    },
+    {
+     "name": "CORALean.FiniteSignal.combine?_mapTime",
+     "states": "states the result"
+    }
+   ],
+   "status": "proven",
+   "note": "the handler runs `FiniteSignal.combine?`; `combine?_spec` states that the result is valid, lasts the shorter duration and has the value of the operation on the values",
+   "tests": [
+    "tests/global/oracle/test_lean_finite_signal.cpp"
+   ],
+   "rows": []
+  },
+  "finiteSignal.or": {
+   "handler": "src/CORALean/Examples/Oracle/Ops/FiniteSignalOps.lean: handleFiniteSignalOp",
+   "lean": [
+    "FiniteSignal.combine?"
+   ],
+   "theorems": [
+    {
+     "name": "CORALean.FiniteSignal.combine?_spec",
+     "states": "meets its spec"
+    },
+    {
+     "name": "CORALean.FiniteSignal.combine?_mapTime",
+     "states": "states the result"
+    }
+   ],
+   "status": "proven",
+   "note": "the handler runs `FiniteSignal.combine?`; `combine?_spec` states that the result is valid, lasts the shorter duration and has the value of the operation on the values",
+   "tests": [
+    "tests/global/oracle/test_lean_finite_signal.cpp"
+   ],
+   "rows": []
+  },
+  "finiteSignal.set": {
+   "handler": "src/CORALean/Examples/Oracle/Ops/FiniteSignalOps.lean: handleFiniteSignalOp",
+   "lean": [
+    "FiniteSignal.set?"
+   ],
+   "theorems": [
+    {
+     "name": "CORALean.FiniteSignal.set?_spec",
+     "states": "meets its spec"
+    },
+    {
+     "name": "CORALean.FiniteSignal.set?_mapTime",
+     "states": "states the result"
+    }
+   ],
+   "status": "proven",
+   "note": "the handler runs `FiniteSignal.set?`; `set?_spec` states the value on the interval and elsewhere, on the reals the floats are read as (`set?_mapTime`)",
+   "tests": [
+    "tests/global/oracle/test_lean_finite_signal.cpp"
+   ],
+   "rows": [
+    "specification/finiteSignal/set"
+   ]
+  },
   "floatPrimitives.calls": {
    "handler": "src/CORALean/Examples/Oracle/Ops/FloatPrimitivesOps.lean: handleFloatPrimitivesOp",
    "lean": [
@@ -2677,6 +2946,519 @@
    "rows": [
     "specification/fourValued/or",
     "specification/kleene/or"
+   ]
+  },
+  "fourValuedSignal.and": {
+   "handler": "src/CORALean/Examples/Oracle/Ops/SignalOps.lean: handleFourValuedSignalOp",
+   "lean": [
+    "FourValuedSignal.and_"
+   ],
+   "theorems": [
+    {
+     "name": "CORALean.FourValuedSignal.and_isRefinedBy",
+     "states": "states the result"
+    }
+   ],
+   "status": "proven",
+   "tests": [
+    "tests/global/oracle/test_lean_signals.cpp"
+   ],
+   "rows": [
+    "specification/fourValuedSignal/and_",
+    "specification/fourValuedSignal/eq",
+    "specification/kleeneSignal/and_",
+    "specification/kleeneSignal/eq",
+    "specification/logicSignal/and"
+   ]
+  },
+  "fourValuedSignal.at": {
+   "handler": "src/CORALean/Examples/Oracle/Ops/SignalOps.lean: handleFourValuedSignalOp",
+   "lean": [
+    "FourValuedSignal.at"
+   ],
+   "theorems": [
+    {
+     "name": "CORALean.FourValuedSTL.verdict",
+     "states": "states the result"
+    },
+    {
+     "name": "CORALean.FourValuedSTL.verdict_system",
+     "states": "states the result"
+    },
+    {
+     "name": "CORALean.FourValuedSignal.at_eq_ii_iff",
+     "states": "characterizes the result"
+    },
+    {
+     "name": "CORALean.FourValuedSignal.at_eq_join",
+     "states": "equals a proven definition"
+    },
+    {
+     "name": "CORALean.FourValuedSignal.at_eq_of_eq",
+     "states": "equals a proven definition"
+    },
+    {
+     "name": "CORALean.FourValuedSignal.combine_spec",
+     "states": "meets its spec"
+    },
+    {
+     "name": "CORALean.FourValuedSignal.conclusiveInterval_spec",
+     "states": "meets its spec"
+    },
+    {
+     "name": "CORALean.FourValuedSignal.eq_not_complete",
+     "states": "equals a proven definition"
+    },
+    {
+     "name": "CORALean.FourValuedSignal.findIntervals_spec",
+     "states": "meets its spec"
+    },
+    {
+     "name": "CORALean.FourValuedSignal.fromKleeneSignal_spec",
+     "states": "meets its spec"
+    },
+    {
+     "name": "CORALean.FourValuedSignal.indicator_spec",
+     "states": "meets its spec"
+    },
+    {
+     "name": "CORALean.FourValuedSignal.isRefinedBy_iff",
+     "states": "characterizes the result"
+    },
+    {
+     "name": "CORALean.FourValuedSignal.merge_spec",
+     "states": "meets its spec"
+    },
+    {
+     "name": "CORALean.FourValuedSignal.minMax_spec",
+     "states": "meets its spec"
+    },
+    {
+     "name": "CORALean.FourValuedSignal.set_spec",
+     "states": "meets its spec"
+    },
+    {
+     "name": "CORALean.FourValuedSignal.toKleeneSignal?_eq_none_iff",
+     "states": "characterizes the result"
+    },
+    {
+     "name": "CORALean.FourValuedSignal.toKleeneSignal_at_iff",
+     "states": "characterizes the result"
+    },
+    {
+     "name": "CORALean.FourValuedSignal.toKleeneSignal_spec",
+     "states": "meets its spec"
+    },
+    {
+     "name": "CORALean.FourValuedSignal.uniformSignal_spec",
+     "states": "meets its spec"
+    },
+    {
+     "name": "CORALean.FourValuedSignal.untilFloat_sound",
+     "states": "sound verdict"
+    },
+    {
+     "name": "CORALean.FourValuedSignal.until_refines",
+     "states": "states the result"
+    },
+    {
+     "name": "CORALean.FourValuedSignal.until_spec",
+     "states": "meets its spec"
+    },
+    {
+     "name": "aux_combine_spec (private, Specification/OnlineReachSetAnalyzer/Theorems/ObserveSetCorrect.lean)",
+     "states": "meets its spec"
+    },
+    {
+     "name": "aux_until_at_eq_join (private, Specification/OnlineReachSetAnalyzer/Theorems/ObserveSetFloatSound.lean)",
+     "states": "equals a proven definition"
+    }
+   ],
+   "status": "proven",
+   "tests": [
+    "tests/global/oracle/test_lean_signals.cpp"
+   ],
+   "rows": [
+    "specification/fourValuedSignal/at",
+    "specification/fourValuedSignal/eq",
+    "specification/kleeneSignal/at",
+    "specification/kleeneSignal/eq"
+   ]
+  },
+  "fourValuedSignal.combine": {
+   "handler": "src/CORALean/Examples/Oracle/Ops/SignalOps.lean: handleFourValuedSignalOp",
+   "lean": [
+    "FourValuedSignal.combine"
+   ],
+   "theorems": [
+    {
+     "name": "CORALean.FourValuedSignal.combine_spec",
+     "states": "meets its spec"
+    },
+    {
+     "name": "aux_combine_spec (private, Specification/OnlineReachSetAnalyzer/Theorems/ObserveSetCorrect.lean)",
+     "states": "meets its spec"
+    }
+   ],
+   "status": "proven",
+   "tests": [
+    "tests/global/oracle/test_lean_signals.cpp"
+   ],
+   "rows": [
+    "specification/fourValuedSignal/combine",
+    "specification/fourValuedSignal/eq",
+    "specification/kleeneSignal/combine",
+    "specification/kleeneSignal/eq",
+    "specification/pointSegmentSignal/combine"
+   ]
+  },
+  "fourValuedSignal.conclusiveInterval": {
+   "handler": "src/CORALean/Examples/Oracle/Ops/SignalOps.lean: handleFourValuedSignalOp",
+   "lean": [
+    "FourValuedSignal.conclusiveInterval"
+   ],
+   "theorems": [
+    {
+     "name": "CORALean.FourValuedSignal.conclusiveInterval_spec",
+     "states": "meets its spec"
+    },
+    {
+     "name": "CORALean.FourValuedSignal.conclusiveInterval_toRealInterval",
+     "states": "states the result"
+    },
+    {
+     "name": "aux_conclusiveInterval_isPrefix (private, Specification/OnlineReachSetAnalyzer/Theorems/ObserveSetCorrect.lean)",
+     "states": "states the result"
+    }
+   ],
+   "status": "proven",
+   "tests": [
+    "tests/global/oracle/test_lean_signals.cpp"
+   ],
+   "rows": [
+    "specification/fourValuedSignal/conclusiveInterval",
+    "specification/fourValuedSignal/eq",
+    "specification/kleeneSignal/eq"
+   ]
+  },
+  "fourValuedSignal.findIntervals": {
+   "handler": "src/CORALean/Examples/Oracle/Ops/SignalOps.lean: handleFourValuedSignalOp",
+   "lean": [
+    "FourValuedSignal.findIntervals"
+   ],
+   "theorems": [
+    {
+     "name": "CORALean.FourValuedSignal.findIntervals_spec",
+     "states": "meets its spec"
+    }
+   ],
+   "status": "proven",
+   "tests": [
+    "tests/global/oracle/test_lean_signals.cpp"
+   ],
+   "rows": [
+    "specification/fourValuedSignal/eq",
+    "specification/fourValuedSignal/findIntervals",
+    "specification/kleeneSignal/eq",
+    "specification/kleeneSignal/findIntervals",
+    "specification/pointSegmentSignal/findIntervals"
+   ]
+  },
+  "fourValuedSignal.fourValuedSignal": {
+   "handler": "src/CORALean/Examples/Oracle/Ops/SignalOps.lean: handleFourValuedSignalOp",
+   "lean": [],
+   "theorems": [],
+   "status": "trivial",
+   "note": "the constructor stores the time points and values: nothing computed",
+   "tests": [
+    "tests/global/oracle/test_lean_signals.cpp"
+   ],
+   "rows": [
+    "specification/fourValuedSignal/eq",
+    "specification/fourValuedSignal/fourValuedSignal",
+    "specification/kleeneSignal/eq"
+   ]
+  },
+  "fourValuedSignal.fromKleeneSignal": {
+   "handler": "src/CORALean/Examples/Oracle/Ops/SignalOps.lean: handleFourValuedSignalOp",
+   "lean": [
+    "FourValuedSignal.fromKleeneSignal"
+   ],
+   "theorems": [
+    {
+     "name": "CORALean.FourValuedSignal.fromKleeneSignal_spec",
+     "states": "meets its spec"
+    }
+   ],
+   "status": "proven",
+   "tests": [
+    "tests/global/oracle/test_lean_signals.cpp"
+   ],
+   "rows": [
+    "specification/fourValuedSignal/eq",
+    "specification/fourValuedSignal/fromKleeneSignal",
+    "specification/kleeneSignal/eq"
+   ]
+  },
+  "fourValuedSignal.indicator": {
+   "handler": "src/CORALean/Examples/Oracle/Ops/SignalOps.lean: handleFourValuedSignalOp",
+   "lean": [
+    "FourValuedSignal.indicator"
+   ],
+   "theorems": [
+    {
+     "name": "CORALean.FourValuedSignal.indicator_spec",
+     "states": "meets its spec"
+    }
+   ],
+   "status": "proven",
+   "tests": [
+    "tests/global/oracle/test_lean_signals.cpp"
+   ],
+   "rows": [
+    "specification/fourValuedSignal/eq",
+    "specification/fourValuedSignal/indicator",
+    "specification/kleeneSignal/eq",
+    "specification/kleeneSignal/indicator",
+    "specification/pointSegmentSignal/indicator"
+   ]
+  },
+  "fourValuedSignal.isequal": {
+   "handler": "src/CORALean/Examples/Oracle/Ops/SignalOps.lean: handleFourValuedSignalOp",
+   "lean": [
+    "FourValuedSignal.eq"
+   ],
+   "theorems": [
+    {
+     "name": "CORALean.FourValuedSignal.eq_mapTime",
+     "states": "equals a proven definition"
+    },
+    {
+     "name": "CORALean.PointSegmentSignal.eq_iff",
+     "states": "characterizes the result"
+    }
+   ],
+   "status": "proven",
+   "note": "the handler runs `FourValuedSignal.eq`, `PointSegmentSignal.eq` of the three Boolean parts; `eq_iff` states that each holds exactly for equal parts, and the parts of a signal of the request are determined by its values",
+   "tests": [
+    "tests/global/oracle/test_lean_signals.cpp"
+   ],
+   "rows": [
+    "specification/fourValuedSignal/eq",
+    "specification/kleeneSignal/eq"
+   ]
+  },
+  "fourValuedSignal.merge": {
+   "handler": "src/CORALean/Examples/Oracle/Ops/SignalOps.lean: handleFourValuedSignalOp",
+   "lean": [
+    "FourValuedSignal.merge"
+   ],
+   "theorems": [
+    {
+     "name": "CORALean.FourValuedSignal.merge_spec",
+     "states": "meets its spec"
+    },
+    {
+     "name": "aux_merge_refines (private, Specification/OnlineReachSetAnalyzer/Theorems/ObserveSetCorrect.lean)",
+     "states": "states the result"
+    },
+    {
+     "name": "aux_step_inner (private, Specification/OnlineReachSetAnalyzer/Theorems/ObserveSetCorrect.lean)",
+     "states": "inner approximation"
+    }
+   ],
+   "status": "proven",
+   "tests": [
+    "tests/global/oracle/test_lean_signals.cpp"
+   ],
+   "rows": [
+    "specification/fourValuedSignal/eq",
+    "specification/fourValuedSignal/merge",
+    "specification/kleeneSignal/eq"
+   ]
+  },
+  "fourValuedSignal.not": {
+   "handler": "src/CORALean/Examples/Oracle/Ops/SignalOps.lean: handleFourValuedSignalOp",
+   "lean": [
+    "FourValuedSignal.not"
+   ],
+   "theorems": [
+    {
+     "name": "CORALean.FourValuedSignal.not_isRefinedBy",
+     "states": "states the result"
+    },
+    {
+     "name": "CORALean.FourValuedSignal.not_isValid",
+     "states": "states the result"
+    },
+    {
+     "name": "aux_verdict (private, Specification/OnlineReachSetAnalyzer/Theorems/ObserveSetErasedKeepsVerdict.lean)",
+     "states": "states the result"
+    }
+   ],
+   "status": "proven",
+   "tests": [
+    "tests/global/oracle/test_lean_signals.cpp"
+   ],
+   "rows": [
+    "specification/fourValuedSignal/eq",
+    "specification/fourValuedSignal/not",
+    "specification/kleeneSignal/eq",
+    "specification/kleeneSignal/not"
+   ]
+  },
+  "fourValuedSignal.or": {
+   "handler": "src/CORALean/Examples/Oracle/Ops/SignalOps.lean: handleFourValuedSignalOp",
+   "lean": [
+    "FourValuedSignal.or_"
+   ],
+   "theorems": [
+    {
+     "name": "CORALean.FourValuedSignal.at_or",
+     "states": "states the result"
+    },
+    {
+     "name": "CORALean.FourValuedSignal.or_mapTime",
+     "states": "states the result"
+    }
+   ],
+   "status": "proven",
+   "note": "the handler runs `FourValuedSignal.or_`; `at_or` states that it returns a valid signal with the four-valued disjunction at every time, on the reals the floats are read as (`or_mapTime`)",
+   "tests": [
+    "tests/global/oracle/test_lean_signals.cpp"
+   ],
+   "rows": [
+    "specification/fourValuedSignal/eq",
+    "specification/fourValuedSignal/or_",
+    "specification/kleeneSignal/eq",
+    "specification/kleeneSignal/or_",
+    "specification/logicSignal/or"
+   ]
+  },
+  "fourValuedSignal.set": {
+   "handler": "src/CORALean/Examples/Oracle/Ops/SignalOps.lean: handleFourValuedSignalOp",
+   "lean": [
+    "FourValuedSignal.set"
+   ],
+   "theorems": [
+    {
+     "name": "CORALean.FourValuedSignal.conclusiveInterval_spec",
+     "states": "meets its spec"
+    },
+    {
+     "name": "CORALean.FourValuedSignal.indicator_spec",
+     "states": "meets its spec"
+    },
+    {
+     "name": "CORALean.FourValuedSignal.set_spec",
+     "states": "meets its spec"
+    },
+    {
+     "name": "CORALean.FourValuedSignal.until_spec",
+     "states": "meets its spec"
+    },
+    {
+     "name": "CORALean.OnlineReachSetAnalyzer.observeAtoms_spec",
+     "states": "meets its spec"
+    },
+    {
+     "name": "aux_observeAtoms_refines (private, Specification/OnlineReachSetAnalyzer/Theorems/ObserveSetVerdictFinal.lean)",
+     "states": "states the result"
+    }
+   ],
+   "status": "proven",
+   "tests": [
+    "tests/global/oracle/test_lean_signals.cpp"
+   ],
+   "rows": [
+    "specification/fourValuedSignal/eq",
+    "specification/fourValuedSignal/set",
+    "specification/kleeneSignal/eq",
+    "specification/kleeneSignal/set",
+    "specification/pointSegmentSignal/set"
+   ]
+  },
+  "fourValuedSignal.toKleeneSignal": {
+   "handler": "src/CORALean/Examples/Oracle/Ops/SignalOps.lean: handleFourValuedSignalOp",
+   "lean": [
+    "FourValuedSignal.toKleeneSignal",
+    "FourValuedSignal.toKleeneSignal?"
+   ],
+   "theorems": [
+    {
+     "name": "CORALean.FourValuedSignal.at_eq_join",
+     "states": "equals a proven definition"
+    },
+    {
+     "name": "CORALean.FourValuedSignal.isRefinedBy_iff",
+     "states": "characterizes the result"
+    },
+    {
+     "name": "CORALean.FourValuedSignal.toKleeneSignal?_eq_none_iff",
+     "states": "characterizes the result"
+    },
+    {
+     "name": "CORALean.FourValuedSignal.toKleeneSignal_at_iff",
+     "states": "characterizes the result"
+    },
+    {
+     "name": "CORALean.FourValuedSignal.toKleeneSignal_isRefinedBy",
+     "states": "states the result"
+    },
+    {
+     "name": "CORALean.FourValuedSignal.toKleeneSignal_spec",
+     "states": "meets its spec"
+    },
+    {
+     "name": "CORALean.FourValuedSignal.until_spec",
+     "states": "meets its spec"
+    },
+    {
+     "name": "aux_until_at_eq_join (private, Specification/OnlineReachSetAnalyzer/Theorems/ObserveSetFloatSound.lean)",
+     "states": "equals a proven definition"
+    }
+   ],
+   "status": "proven",
+   "tests": [
+    "tests/global/oracle/test_lean_signals.cpp"
+   ],
+   "rows": [
+    "specification/fourValuedSignal/eq",
+    "specification/fourValuedSignal/toKleeneSignal",
+    "specification/kleeneSignal/eq"
+   ]
+  },
+  "fourValuedSignal.uniformSignal": {
+   "handler": "src/CORALean/Examples/Oracle/Ops/SignalOps.lean: handleFourValuedSignalOp",
+   "lean": [
+    "FourValuedSignal.uniformSignal"
+   ],
+   "theorems": [
+    {
+     "name": "CORALean.FourValuedSignal.uniformSignal_spec",
+     "states": "meets its spec"
+    },
+    {
+     "name": "CORALean.OnlineReachSetAnalyzer.observeSet_correct",
+     "states": "states the set of the result"
+    },
+    {
+     "name": "CORALean.OnlineReachSetAnalyzer.observeSet_erased_keeps_verdict",
+     "states": "states the set of the result"
+    },
+    {
+     "name": "aux_verdict (private, Specification/OnlineReachSetAnalyzer/Theorems/ObserveSetErasedKeepsVerdict.lean)",
+     "states": "states the result"
+    }
+   ],
+   "status": "proven",
+   "tests": [
+    "tests/global/oracle/test_lean_signals.cpp"
+   ],
+   "rows": [
+    "specification/fourValuedSignal/eq",
+    "specification/fourValuedSignal/uniformSignal",
+    "specification/kleeneSignal/eq"
    ]
   },
   "fullspace.Inf": {
@@ -6236,6 +7018,8 @@
     "tests/global/oracle/test_lean_signals.cpp"
    ],
    "rows": [
+    "specification/fourValuedSignal/and_",
+    "specification/fourValuedSignal/eq",
     "specification/kleeneSignal/and_",
     "specification/kleeneSignal/eq",
     "specification/logicSignal/and"
@@ -6337,6 +7121,8 @@
     "tests/global/oracle/test_lean_signals.cpp"
    ],
    "rows": [
+    "specification/fourValuedSignal/at",
+    "specification/fourValuedSignal/eq",
     "specification/kleeneSignal/at",
     "specification/kleeneSignal/eq"
    ]
@@ -6361,6 +7147,8 @@
     "tests/global/oracle/test_lean_signals.cpp"
    ],
    "rows": [
+    "specification/fourValuedSignal/combine",
+    "specification/fourValuedSignal/eq",
     "specification/kleeneSignal/combine",
     "specification/kleeneSignal/eq",
     "specification/pointSegmentSignal/combine"
@@ -6382,6 +7170,8 @@
     "tests/global/oracle/test_lean_signals.cpp"
    ],
    "rows": [
+    "specification/fourValuedSignal/eq",
+    "specification/fourValuedSignal/findIntervals",
     "specification/kleeneSignal/eq",
     "specification/kleeneSignal/findIntervals",
     "specification/pointSegmentSignal/findIntervals"
@@ -6403,6 +7193,7 @@
     "tests/global/oracle/test_lean_signals.cpp"
    ],
    "rows": [
+    "specification/fourValuedSignal/eq",
     "specification/kleeneSignal/eq",
     "specification/kleeneSignal/fromBoolSignal"
    ]
@@ -6423,6 +7214,8 @@
     "tests/global/oracle/test_lean_signals.cpp"
    ],
    "rows": [
+    "specification/fourValuedSignal/eq",
+    "specification/fourValuedSignal/indicator",
     "specification/kleeneSignal/eq",
     "specification/kleeneSignal/indicator",
     "specification/pointSegmentSignal/indicator"
@@ -6449,6 +7242,7 @@
     "tests/global/oracle/test_lean_signals.cpp"
    ],
    "rows": [
+    "specification/fourValuedSignal/eq",
     "specification/kleeneSignal/eq"
    ]
   },
@@ -6462,6 +7256,7 @@
     "tests/global/oracle/test_lean_signals.cpp"
    ],
    "rows": [
+    "specification/fourValuedSignal/eq",
     "specification/kleeneSignal/eq",
     "specification/kleeneSignal/kleeneSignal"
    ]
@@ -6482,6 +7277,8 @@
     "tests/global/oracle/test_lean_signals.cpp"
    ],
    "rows": [
+    "specification/fourValuedSignal/eq",
+    "specification/fourValuedSignal/not",
     "specification/kleeneSignal/eq",
     "specification/kleeneSignal/not"
    ]
@@ -6507,6 +7304,8 @@
     "tests/global/oracle/test_lean_signals.cpp"
    ],
    "rows": [
+    "specification/fourValuedSignal/eq",
+    "specification/fourValuedSignal/or_",
     "specification/kleeneSignal/eq",
     "specification/kleeneSignal/or_",
     "specification/logicSignal/or"
@@ -6536,6 +7335,8 @@
     "tests/global/oracle/test_lean_signals.cpp"
    ],
    "rows": [
+    "specification/fourValuedSignal/eq",
+    "specification/fourValuedSignal/set",
     "specification/kleeneSignal/eq",
     "specification/kleeneSignal/set",
     "specification/pointSegmentSignal/set"
@@ -6594,6 +7395,7 @@
     "tests/global/oracle/test_lean_signals.cpp"
    ],
    "rows": [
+    "specification/fourValuedSignal/eq",
     "specification/kleeneSignal/eq",
     "specification/kleeneSignal/toBoolSignal"
    ]
@@ -9894,6 +10696,7 @@
     "tests/global/oracle/test_lean_signals.cpp"
    ],
    "rows": [
+    "specification/fourValuedSignal/eq",
     "specification/kleeneSignal/eq",
     "specification/pointSegmentSignal/allTrue"
    ]
@@ -9915,6 +10718,8 @@
     "tests/global/oracle/test_lean_signals.cpp"
    ],
    "rows": [
+    "specification/fourValuedSignal/and_",
+    "specification/fourValuedSignal/eq",
     "specification/kleeneSignal/and_",
     "specification/kleeneSignal/eq",
     "specification/logicSignal/and"
@@ -9944,6 +10749,7 @@
     "tests/global/oracle/test_lean_signals.cpp"
    ],
    "rows": [
+    "specification/fourValuedSignal/eq",
     "specification/kleeneSignal/eq",
     "specification/pointSegmentSignal/anyTrue"
    ]
@@ -10080,6 +10886,8 @@
     "tests/global/oracle/test_lean_signals.cpp"
    ],
    "rows": [
+    "specification/fourValuedSignal/at",
+    "specification/fourValuedSignal/eq",
     "specification/kleeneSignal/at",
     "specification/kleeneSignal/eq"
    ]
@@ -10104,6 +10912,8 @@
     "tests/global/oracle/test_lean_signals.cpp"
    ],
    "rows": [
+    "specification/fourValuedSignal/combine",
+    "specification/fourValuedSignal/eq",
     "specification/kleeneSignal/combine",
     "specification/kleeneSignal/eq",
     "specification/pointSegmentSignal/combine"
@@ -10125,6 +10935,7 @@
     "tests/global/oracle/test_lean_signals.cpp"
    ],
    "rows": [
+    "specification/fourValuedSignal/eq",
     "specification/kleeneSignal/eq",
     "specification/pointSegmentSignal/cutAtFirstFallingEdge"
    ]
@@ -10145,6 +10956,8 @@
     "tests/global/oracle/test_lean_signals.cpp"
    ],
    "rows": [
+    "specification/fourValuedSignal/eq",
+    "specification/fourValuedSignal/findIntervals",
     "specification/kleeneSignal/eq",
     "specification/kleeneSignal/findIntervals",
     "specification/pointSegmentSignal/findIntervals"
@@ -10166,6 +10979,7 @@
     "tests/global/oracle/test_lean_signals.cpp"
    ],
    "rows": [
+    "specification/fourValuedSignal/eq",
     "specification/kleeneSignal/eq",
     "specification/pointSegmentSignal/findLast"
    ]
@@ -10186,6 +11000,8 @@
     "tests/global/oracle/test_lean_signals.cpp"
    ],
    "rows": [
+    "specification/fourValuedSignal/eq",
+    "specification/fourValuedSignal/indicator",
     "specification/kleeneSignal/eq",
     "specification/kleeneSignal/indicator",
     "specification/pointSegmentSignal/indicator"
@@ -10212,6 +11028,7 @@
     "tests/global/oracle/test_lean_signals.cpp"
    ],
    "rows": [
+    "specification/fourValuedSignal/eq",
     "specification/kleeneSignal/eq"
    ]
   },
@@ -10236,6 +11053,8 @@
     "tests/global/oracle/test_lean_signals.cpp"
    ],
    "rows": [
+    "specification/fourValuedSignal/eq",
+    "specification/fourValuedSignal/not",
     "specification/kleeneSignal/eq",
     "specification/kleeneSignal/not"
    ]
@@ -10257,6 +11076,8 @@
     "tests/global/oracle/test_lean_signals.cpp"
    ],
    "rows": [
+    "specification/fourValuedSignal/eq",
+    "specification/fourValuedSignal/or_",
     "specification/kleeneSignal/eq",
     "specification/kleeneSignal/or_",
     "specification/logicSignal/or"
@@ -10272,6 +11093,7 @@
     "tests/global/oracle/test_lean_signals.cpp"
    ],
    "rows": [
+    "specification/fourValuedSignal/eq",
     "specification/kleeneSignal/eq",
     "specification/pointSegmentSignal/pointSegmentSignal"
    ]
@@ -10344,6 +11166,8 @@
     "tests/global/oracle/test_lean_signals.cpp"
    ],
    "rows": [
+    "specification/fourValuedSignal/eq",
+    "specification/fourValuedSignal/set",
     "specification/kleeneSignal/eq",
     "specification/kleeneSignal/set",
     "specification/pointSegmentSignal/set"
@@ -14849,6 +15673,7 @@
     "tests/global/oracle/test_lean_signals.cpp"
    ],
    "rows": [
+    "specification/fourValuedSignal/eq",
     "specification/kleeneSignal/eq",
     "specification/tentativeKleeneSignal/emptySignal"
    ]
@@ -14873,6 +15698,7 @@
     "tests/global/oracle/test_lean_signals.cpp"
    ],
    "rows": [
+    "specification/fourValuedSignal/eq",
     "specification/kleeneSignal/eq",
     "specification/tentativeKleeneSignal/getInterval"
    ]
@@ -14893,6 +15719,7 @@
     "tests/global/oracle/test_lean_signals.cpp"
    ],
    "rows": [
+    "specification/fourValuedSignal/eq",
     "specification/kleeneSignal/eq",
     "specification/tentativeKleeneSignal/observe"
    ]
@@ -14917,6 +15744,7 @@
     "tests/global/oracle/test_lean_signals.cpp"
    ],
    "rows": [
+    "specification/fourValuedSignal/eq",
     "specification/kleeneSignal/eq",
     "specification/tentativeKleeneSignal/setInvalid"
    ]
@@ -14931,6 +15759,7 @@
     "tests/global/oracle/test_lean_signals.cpp"
    ],
    "rows": [
+    "specification/fourValuedSignal/eq",
     "specification/kleeneSignal/eq",
     "specification/tentativeKleeneSignal/tentativeKleeneSignal"
    ]
@@ -14951,6 +15780,7 @@
     "tests/global/oracle/test_lean_signals.cpp"
    ],
    "rows": [
+    "specification/fourValuedSignal/eq",
     "specification/kleeneSignal/eq"
    ]
   },
@@ -18933,6 +19763,72 @@
     "coracpp/expr/substitute": {
      "ops": [
       "global.exprSubstitute"
+     ],
+     "certified": true
+    }
+   }
+  },
+  "tests/global/oracle/test_lean_finite_signal.cpp": {
+   "ops": [
+    "finiteSignal.and",
+    "finiteSignal.at",
+    "finiteSignal.combine",
+    "finiteSignal.cutoff",
+    "finiteSignal.findIntervals",
+    "finiteSignal.finiteSignal",
+    "finiteSignal.indicator",
+    "finiteSignal.max",
+    "finiteSignal.not",
+    "finiteSignal.or",
+    "finiteSignal.set"
+   ],
+   "certified": true,
+   "rows": {
+    "specification/finiteSignal/at": {
+     "ops": [
+      "finiteSignal.at"
+     ],
+     "certified": true
+    },
+    "specification/finiteSignal/combine": {
+     "ops": [
+      "finiteSignal.combine"
+     ],
+     "certified": true
+    },
+    "specification/finiteSignal/cutoff": {
+     "ops": [
+      "finiteSignal.cutoff"
+     ],
+     "certified": true
+    },
+    "specification/finiteSignal/findIntervals": {
+     "ops": [
+      "finiteSignal.findIntervals"
+     ],
+     "certified": true
+    },
+    "specification/finiteSignal/finiteSignal": {
+     "ops": [
+      "finiteSignal.finiteSignal"
+     ],
+     "certified": true
+    },
+    "specification/finiteSignal/indicator": {
+     "ops": [
+      "finiteSignal.indicator"
+     ],
+     "certified": true
+    },
+    "specification/finiteSignal/max": {
+     "ops": [
+      "finiteSignal.max"
+     ],
+     "certified": true
+    },
+    "specification/finiteSignal/set": {
+     "ops": [
+      "finiteSignal.set"
      ],
      "certified": true
     }
@@ -24022,6 +24918,21 @@
   },
   "tests/global/oracle/test_lean_signals.cpp": {
    "ops": [
+    "fourValuedSignal.and",
+    "fourValuedSignal.at",
+    "fourValuedSignal.combine",
+    "fourValuedSignal.conclusiveInterval",
+    "fourValuedSignal.findIntervals",
+    "fourValuedSignal.fourValuedSignal",
+    "fourValuedSignal.fromKleeneSignal",
+    "fourValuedSignal.indicator",
+    "fourValuedSignal.isequal",
+    "fourValuedSignal.merge",
+    "fourValuedSignal.not",
+    "fourValuedSignal.or",
+    "fourValuedSignal.set",
+    "fourValuedSignal.toKleeneSignal",
+    "fourValuedSignal.uniformSignal",
     "kleeneSignal.and",
     "kleeneSignal.at",
     "kleeneSignal.combine",
@@ -24057,8 +24968,161 @@
    ],
    "certified": true,
    "rows": {
+    "specification/fourValuedSignal/and_": {
+     "ops": [
+      "fourValuedSignal.and",
+      "kleeneSignal.and",
+      "pointSegmentSignal.and"
+     ],
+     "certified": true
+    },
+    "specification/fourValuedSignal/at": {
+     "ops": [
+      "fourValuedSignal.at",
+      "kleeneSignal.at",
+      "pointSegmentSignal.at"
+     ],
+     "certified": true
+    },
+    "specification/fourValuedSignal/combine": {
+     "ops": [
+      "fourValuedSignal.combine",
+      "kleeneSignal.combine",
+      "pointSegmentSignal.combine"
+     ],
+     "certified": true
+    },
+    "specification/fourValuedSignal/conclusiveInterval": {
+     "ops": [
+      "fourValuedSignal.conclusiveInterval"
+     ],
+     "certified": true
+    },
+    "specification/fourValuedSignal/eq": {
+     "ops": [
+      "fourValuedSignal.and",
+      "fourValuedSignal.at",
+      "fourValuedSignal.combine",
+      "fourValuedSignal.conclusiveInterval",
+      "fourValuedSignal.findIntervals",
+      "fourValuedSignal.fourValuedSignal",
+      "fourValuedSignal.fromKleeneSignal",
+      "fourValuedSignal.indicator",
+      "fourValuedSignal.isequal",
+      "fourValuedSignal.merge",
+      "fourValuedSignal.not",
+      "fourValuedSignal.or",
+      "fourValuedSignal.set",
+      "fourValuedSignal.toKleeneSignal",
+      "fourValuedSignal.uniformSignal",
+      "kleeneSignal.and",
+      "kleeneSignal.at",
+      "kleeneSignal.combine",
+      "kleeneSignal.findIntervals",
+      "kleeneSignal.fromBoolSignal",
+      "kleeneSignal.indicator",
+      "kleeneSignal.isequal",
+      "kleeneSignal.kleeneSignal",
+      "kleeneSignal.not",
+      "kleeneSignal.or",
+      "kleeneSignal.set",
+      "kleeneSignal.toBoolSignal",
+      "pointSegmentSignal.allTrue",
+      "pointSegmentSignal.and",
+      "pointSegmentSignal.anyTrue",
+      "pointSegmentSignal.at",
+      "pointSegmentSignal.combine",
+      "pointSegmentSignal.cutAtFirstFallingEdge",
+      "pointSegmentSignal.findIntervals",
+      "pointSegmentSignal.findLast",
+      "pointSegmentSignal.indicator",
+      "pointSegmentSignal.isequal",
+      "pointSegmentSignal.not",
+      "pointSegmentSignal.or",
+      "pointSegmentSignal.pointSegmentSignal",
+      "pointSegmentSignal.set",
+      "tentativeKleeneSignal.emptySignal",
+      "tentativeKleeneSignal.getInterval",
+      "tentativeKleeneSignal.observe",
+      "tentativeKleeneSignal.setInvalid",
+      "tentativeKleeneSignal.tentativeKleeneSignal",
+      "tentativeKleeneSignal.toFourValued"
+     ],
+     "certified": true
+    },
+    "specification/fourValuedSignal/findIntervals": {
+     "ops": [
+      "fourValuedSignal.findIntervals",
+      "kleeneSignal.findIntervals",
+      "pointSegmentSignal.findIntervals"
+     ],
+     "certified": true
+    },
+    "specification/fourValuedSignal/fourValuedSignal": {
+     "ops": [
+      "fourValuedSignal.fourValuedSignal"
+     ],
+     "certified": true
+    },
+    "specification/fourValuedSignal/fromKleeneSignal": {
+     "ops": [
+      "fourValuedSignal.fromKleeneSignal"
+     ],
+     "certified": true
+    },
+    "specification/fourValuedSignal/indicator": {
+     "ops": [
+      "fourValuedSignal.indicator",
+      "kleeneSignal.indicator",
+      "pointSegmentSignal.indicator"
+     ],
+     "certified": true
+    },
+    "specification/fourValuedSignal/merge": {
+     "ops": [
+      "fourValuedSignal.merge"
+     ],
+     "certified": true
+    },
+    "specification/fourValuedSignal/not": {
+     "ops": [
+      "fourValuedSignal.not",
+      "kleeneSignal.not",
+      "pointSegmentSignal.not"
+     ],
+     "certified": true
+    },
+    "specification/fourValuedSignal/or_": {
+     "ops": [
+      "fourValuedSignal.or",
+      "kleeneSignal.or",
+      "pointSegmentSignal.or"
+     ],
+     "certified": true
+    },
+    "specification/fourValuedSignal/set": {
+     "ops": [
+      "fourValuedSignal.set",
+      "kleeneSignal.set",
+      "pointSegmentSignal.set"
+     ],
+     "certified": true
+    },
+    "specification/fourValuedSignal/toKleeneSignal": {
+     "ops": [
+      "fourValuedSignal.toKleeneSignal"
+     ],
+     "certified": true
+    },
+    "specification/fourValuedSignal/uniformSignal": {
+     "ops": [
+      "fourValuedSignal.uniformSignal"
+     ],
+     "certified": true
+    },
     "specification/kleeneSignal/and_": {
      "ops": [
+      "fourValuedSignal.and",
       "kleeneSignal.and",
       "pointSegmentSignal.and"
      ],
@@ -24066,6 +25130,7 @@
     },
     "specification/kleeneSignal/at": {
      "ops": [
+      "fourValuedSignal.at",
       "kleeneSignal.at",
       "pointSegmentSignal.at"
      ],
@@ -24073,6 +25138,7 @@
     },
     "specification/kleeneSignal/combine": {
      "ops": [
+      "fourValuedSignal.combine",
       "kleeneSignal.combine",
       "pointSegmentSignal.combine"
      ],
@@ -24080,6 +25146,21 @@
     },
     "specification/kleeneSignal/eq": {
      "ops": [
+      "fourValuedSignal.and",
+      "fourValuedSignal.at",
+      "fourValuedSignal.combine",
+      "fourValuedSignal.conclusiveInterval",
+      "fourValuedSignal.findIntervals",
+      "fourValuedSignal.fourValuedSignal",
+      "fourValuedSignal.fromKleeneSignal",
+      "fourValuedSignal.indicator",
+      "fourValuedSignal.isequal",
+      "fourValuedSignal.merge",
+      "fourValuedSignal.not",
+      "fourValuedSignal.or",
+      "fourValuedSignal.set",
+      "fourValuedSignal.toKleeneSignal",
+      "fourValuedSignal.uniformSignal",
       "kleeneSignal.and",
       "kleeneSignal.at",
       "kleeneSignal.combine",
@@ -24117,6 +25198,7 @@
     },
     "specification/kleeneSignal/findIntervals": {
      "ops": [
+      "fourValuedSignal.findIntervals",
       "kleeneSignal.findIntervals",
       "pointSegmentSignal.findIntervals"
      ],
@@ -24130,6 +25212,7 @@
     },
     "specification/kleeneSignal/indicator": {
      "ops": [
+      "fourValuedSignal.indicator",
       "kleeneSignal.indicator",
       "pointSegmentSignal.indicator"
      ],
@@ -24143,6 +25226,7 @@
     },
     "specification/kleeneSignal/not": {
      "ops": [
+      "fourValuedSignal.not",
       "kleeneSignal.not",
       "pointSegmentSignal.not"
      ],
@@ -24150,6 +25234,7 @@
     },
     "specification/kleeneSignal/or_": {
      "ops": [
+      "fourValuedSignal.or",
       "kleeneSignal.or",
       "pointSegmentSignal.or"
      ],
@@ -24157,6 +25242,7 @@
     },
     "specification/kleeneSignal/set": {
      "ops": [
+      "fourValuedSignal.set",
       "kleeneSignal.set",
       "pointSegmentSignal.set"
      ],
@@ -24170,6 +25256,7 @@
     },
     "specification/logicSignal/and": {
      "ops": [
+      "fourValuedSignal.and",
       "kleeneSignal.and",
       "pointSegmentSignal.and"
      ],
@@ -24177,6 +25264,7 @@
     },
     "specification/logicSignal/or": {
      "ops": [
+      "fourValuedSignal.or",
       "kleeneSignal.or",
       "pointSegmentSignal.or"
      ],
@@ -24196,6 +25284,7 @@
     },
     "specification/pointSegmentSignal/combine": {
      "ops": [
+      "fourValuedSignal.combine",
       "kleeneSignal.combine",
       "pointSegmentSignal.combine"
      ],
@@ -24209,6 +25298,7 @@
     },
     "specification/pointSegmentSignal/findIntervals": {
      "ops": [
+      "fourValuedSignal.findIntervals",
       "kleeneSignal.findIntervals",
       "pointSegmentSignal.findIntervals"
      ],
@@ -24222,6 +25312,7 @@
     },
     "specification/pointSegmentSignal/indicator": {
      "ops": [
+      "fourValuedSignal.indicator",
       "kleeneSignal.indicator",
       "pointSegmentSignal.indicator"
      ],
@@ -24235,6 +25326,7 @@
     },
     "specification/pointSegmentSignal/set": {
      "ops": [
+      "fourValuedSignal.set",
       "kleeneSignal.set",
       "pointSegmentSignal.set"
      ],

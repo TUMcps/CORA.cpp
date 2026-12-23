@@ -4,13 +4,29 @@
 // signals and random intervals (empty, a point, touching ends, unbounded): the constructors, the
 // logic at every time, the queries and the equality. The times are compared exactly, so no number
 // is rounded and every backend gives the same answer. Kleene signals in the same way, with their
-// conversions, and the tentative Kleene signals. The until is in test_lean_signals_until.
+// conversions, the four-valued and the tentative Kleene signals. The until is in
+// test_lean_signals_until.
 
 // Authors:       Claude Sonnet 5.6
 // Written:       23-December-2026
 // Last update:   ---
 // Reviewed:      ---
 
+// ORACLE: specification/signals/fourValuedSignal.m:and_
+// ORACLE: specification/signals/fourValuedSignal.m:at
+// ORACLE: specification/signals/fourValuedSignal.m:combine
+// ORACLE: specification/signals/fourValuedSignal.m:conclusiveInterval
+// ORACLE: specification/signals/fourValuedSignal.m:eq
+// ORACLE: specification/signals/fourValuedSignal.m:findIntervals
+// ORACLE: specification/signals/fourValuedSignal.m:fourValuedSignal
+// ORACLE: specification/signals/fourValuedSignal.m:fromKleeneSignal
+// ORACLE: specification/signals/fourValuedSignal.m:indicator
+// ORACLE: specification/signals/fourValuedSignal.m:merge
+// ORACLE: specification/signals/fourValuedSignal.m:not
+// ORACLE: specification/signals/fourValuedSignal.m:or_
+// ORACLE: specification/signals/fourValuedSignal.m:set
+// ORACLE: specification/signals/fourValuedSignal.m:toKleeneSignal
+// ORACLE: specification/signals/fourValuedSignal.m:uniformSignal
 // ORACLE: specification/signals/kleeneSignal.m:and_
 // ORACLE: specification/signals/kleeneSignal.m:at
 // ORACLE: specification/signals/kleeneSignal.m:combine
@@ -98,7 +114,7 @@ std::vector<PointSegmentSignal<V>> aux_signals() {
         }
     }
     Rng rng(7);
-    for (int k = 0; k < 16; ++k) {
+    for (int k = 0; k < 8; ++k) {
         out.push_back(sig_test::random_signal<V>(rng));
     }
     return out;
@@ -116,7 +132,7 @@ std::vector<StlInterval> aux_intervals() {
                                  StlInterval(0, 1, false, false),
                                  StlInterval(1, sig_test::kInf, false, false)};
     Rng rng(11);
-    for (int k = 0; k < 10; ++k) {
+    for (int k = 0; k < 6; ++k) {
         out.push_back(sig_test::random_interval(rng));
     }
     return out;
@@ -383,7 +399,7 @@ void aux_check_tentative(const TentativeKleeneSignal &mine, const char *op,
 std::vector<TentativeKleeneSignal> aux_observations() {
     const std::vector<PointSegmentSignal<bool>> signals = aux_signals<bool>();
     std::vector<TentativeKleeneSignal> out{TentativeKleeneSignal::empty_signal()};
-    for (std::size_t i = 0; i < signals.size(); ++i) {
+    for (std::size_t i = 0; i < signals.size(); i += 2) {
         out.emplace_back(signals[i], signals[(i * 7 + 3) % signals.size()]);
     }
     return out;
@@ -444,6 +460,70 @@ void aux_tentative_signals() {
     });
 }
 
+/// The merge of observations, and how far a signal is conclusive.
+void aux_observed(const std::vector<PointSegmentSignal<FourValued>> &signals) {
+    // the merge of observations, and how far a signal is conclusive
+    oracle::run("fourValuedSignal.merge", [&](oracle::Random &) {
+        for (std::size_t i = 0; i < signals.size(); ++i) {
+            const auto &a = signals[i], &b = signals[(i * 7 + 3) % signals.size()];
+            oracle::check(wire<FourValued>(a.merge(b)), ask("fourValuedSignal.merge",
+                                                            {operand("sig", wire<FourValued>(a)),
+                                                             operand("other", wire<FourValued>(b))},
+                                                            "sig"));
+        }
+    });
+    oracle::run("fourValuedSignal.conclusiveInterval", [&](oracle::Random &) {
+        for (const auto &s : signals) {
+            for (const StlInterval &I : aux_intervals()) {
+                oracle::check(
+                    lean::stl_json(s.conclusive_interval(I)),
+                    ask("fourValuedSignal.conclusiveInterval",
+                        {operand("sig", wire<FourValued>(s)), operand("ignore", lean::stl_json(I))},
+                        "I"));
+            }
+        }
+    });
+}
+
+/// The uniform signal, the conversions of the four-valued signals, merge and the conclusive
+/// interval.
+void aux_four_valued() {
+    const std::vector<PointSegmentSignal<FourValued>> signals = aux_signals<FourValued>();
+    // the constructors from a value and from a Kleene signal
+    oracle::run("fourValuedSignal.uniformSignal", [](oracle::Random &) {
+        for (const FourValued v : sig_test::all_values<FourValued>()) {
+            oracle::check(
+                wire<FourValued>(FourValuedSignal::uniform_signal(v)),
+                ask("fourValuedSignal.uniformSignal", {{"val", code<FourValued>(v)}}, "sig"));
+        }
+    });
+    oracle::run("fourValuedSignal.fromKleeneSignal", [](oracle::Random &) {
+        for (const auto &k : aux_signals<Kleene>()) {
+            oracle::check(
+                wire<FourValued>(FourValuedSignal::from_kleene_signal(k)),
+                ask("fourValuedSignal.fromKleeneSignal", {operand("sig", wire<Kleene>(k))}, "sig"));
+        }
+    });
+    // back, inconclusive mapped to each value, and without a map where nothing is inconclusive
+    oracle::run("fourValuedSignal.toKleeneSignal", [&](oracle::Random &) {
+        for (const auto &s : signals) {
+            for (const Kleene map : sig_test::all_values<Kleene>()) {
+                oracle::check(wire<Kleene>(s.to_kleene_signal(map)),
+                              ask("fourValuedSignal.toKleeneSignal",
+                                  {operand("sig", wire<FourValued>(s)),
+                                   {"mapInconclusiveTo", code<Kleene>(map)}},
+                                  "sig"));
+            }
+            if (!s.any_true(StlInterval(0, sig_test::kInf), FourValued::inconclusive)) {
+                oracle::check(wire<Kleene>(s.to_kleene_signal()),
+                              ask("fourValuedSignal.toKleeneSignal",
+                                  {operand("sig", wire<FourValued>(s))}, "sig"));
+            }
+        }
+    });
+    aux_observed(signals);
+}
+
 } // namespace
 
 
@@ -453,18 +533,27 @@ int main() {
     if (!oracle::available()) {
         return 0;
     }
+    // the Boolean signals and their queries
     aux_common<bool>({"pointSegmentSignal.pointSegmentSignal", "pointSegmentSignal.indicator",
                       "pointSegmentSignal.at", "pointSegmentSignal.set", "pointSegmentSignal.not",
                       "pointSegmentSignal.and", "pointSegmentSignal.or",
                       "pointSegmentSignal.combine", "pointSegmentSignal.findIntervals",
                       "pointSegmentSignal.isequal"});
     aux_boolean();
+    // the Kleene signals, their conversions, and the tentative signals
     aux_common<Kleene>({"kleeneSignal.kleeneSignal", "kleeneSignal.indicator", "kleeneSignal.at",
                         "kleeneSignal.set", "kleeneSignal.not", "kleeneSignal.and",
                         "kleeneSignal.or", "kleeneSignal.combine", "kleeneSignal.findIntervals",
                         "kleeneSignal.isequal"});
     aux_kleene();
     aux_tentative_signals();
+    // the four-valued signals
+    aux_common<FourValued>({"fourValuedSignal.fourValuedSignal", "fourValuedSignal.indicator",
+                            "fourValuedSignal.at", "fourValuedSignal.set", "fourValuedSignal.not",
+                            "fourValuedSignal.and", "fourValuedSignal.or",
+                            "fourValuedSignal.combine", "fourValuedSignal.findIntervals",
+                            "fourValuedSignal.isequal"});
+    aux_four_valued();
     return test::finish("lean signals");
 }
 

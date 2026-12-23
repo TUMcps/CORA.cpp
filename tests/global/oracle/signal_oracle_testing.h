@@ -24,6 +24,7 @@
 #include "cora/global/oracle/request.h"
 #include "cora/global/oracle/stl.h"
 #include "cora/global/oracle/tensor.h"
+#include "cora/specification/finite_signal.h"
 #include "cora/specification/point_segment_signal.h"
 #include "cora/specification/stl_interval.h"
 #include "cora/specification/truth_value.h"
@@ -65,6 +66,14 @@ cora::Json wire(const cora::specification::PointSegmentSignal<V> &s) {
     cora::Json out = cora::Json::object();
     out.set("timePoints", wire_times(s.time_points()));
     return out.set("values", wire<V>(s.values()));
+}
+
+/// A finite signal: {"time", "value"}.
+template <cora::specification::TruthValue V>
+cora::Json wire(const cora::specification::FiniteSignal<V> &s) {
+    cora::Json out = cora::Json::object();
+    out.set("time", wire_times(s.time()));
+    return out.set("value", wire<V>(s.value()));
 }
 
 /// A list of intervals.
