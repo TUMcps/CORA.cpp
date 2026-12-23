@@ -69,7 +69,7 @@ using test::vec;
 namespace {
 
 /// The class of the flow of the clock and the algorithm that runs it.
-enum class Clock { closed_form, coralean, parametric, nonlinear, polynomial, own };
+enum class Clock { closed_form, parametric, nonlinear, polynomial, own };
 
 /// A flow of one's own that takes the steps of alg::Standard.
 struct OwnFlow {
@@ -116,9 +116,7 @@ alg::HybridStandard aux_alg(Clock kind, const std::vector<double> &dt) {
     alg::HybridStandard a;
     a.time_step = dt;
     a.guard_intersect = alg::ZonoGirard{};
-    if (kind == Clock::coralean) {
-        a.flow = {alg::Standard{.linear_step = alg::LinearStep::coralean}};
-    } else if (kind == Clock::polynomial) {
+    if (kind == Clock::polynomial) {
         a.flow = {alg::Polynomialization{.taylor_terms = 6, .zonotope_order = 20}};
     } else if (kind == Clock::own) {
         a.flow = {OwnFlow{}};
@@ -147,10 +145,11 @@ HybridAutomaton aux_clock(Clock kind) {
     return HybridAutomaton("clock", {aux_location(kind, aux_half({1.0, 0.0}, 1e9), {})});
 }
 
-constexpr std::pair<Clock, const char *> kClocks[] = {
-    {Clock::closed_form, "closed form"}, {Clock::coralean, "coralean"},
-    {Clock::parametric, "parametric"},   {Clock::nonlinear, "nonlinear"},
-    {Clock::polynomial, "polynomial"},   {Clock::own, "own flow"}};
+constexpr std::pair<Clock, const char *> kClocks[] = {{Clock::closed_form, "closed form"},
+                                                      {Clock::parametric, "parametric"},
+                                                      {Clock::nonlinear, "nonlinear"},
+                                                      {Clock::polynomial, "polynomial"},
+                                                      {Clock::own, "own flow"}};
 
 
 // The horizon -------------------------------------------------------------------------------------
@@ -250,8 +249,14 @@ void a_jump_at_the_horizon_is_checked() {
     p.t_final = 1.0;
     const Specification high = Specification::unsafe_set(aux_half({0.0, -1.0}, -5.0));
     const HybridReachSet R = HA.reach(p, aux_alg(Clock::closed_form, {0.25}), {{high}});
-    check(R.branches.size() == 2 && R.branches[1].time_interval.empty() && !R.verified,
-          "a jump at t_final: the set after it is checked");
+    // the proven reach gives the next location one window of length 0, CORA's none
+    bool window = R.branches.size() == 2 &&
+                  R.branches[1].time_interval.size() == std::size_t(R.proven ? 1 : 0);
+    if (window && R.proven) {
+        const TimeRange &t = R.branches[1].time_interval_times[0];
+        window = t[0] == 1.0 && t[1] == 1.0;
+    }
+    check(window && !R.verified, "a jump at t_final: the set after it is checked");
 }
 
 /// A parallel automaton runs the same stays: its last step ends at t_final too.

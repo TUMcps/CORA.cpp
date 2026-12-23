@@ -2115,8 +2115,7 @@
   "contSet/polytope/representsa_": "proven for fullspace only, the benchmarks ask other types",
   "others/matZonotope/representsa": "compared at tolerance 0 only, the default has another",
   "contDynamics/nonlinearSys/linearize": "only unproven steps call it, no test compares its result",
-  "hybridDynamics/hybridAutomaton/reach": "compared only with linear_step coralean and time_point_swap false; the benchmarks run the default options",
-  "hybridDynamics/location/reach": "compared only with linear_step coralean and time_point_swap false; the benchmarks run the default options",
+  "hybridDynamics/location/reach": "compared only with CORALean's float steps as the flow and time_point_swap false; the benchmarks run the default options",
   "hybridDynamics/location/potInt": "the time-triggered branch, on by default, keeps one time point by a tolerance and is not proven"
  }
 }

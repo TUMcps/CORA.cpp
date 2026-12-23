@@ -1342,7 +1342,7 @@
   "hybridDynamics/hybridAutomaton/priv_identify_decisionTree2automaton": "ported",
   "hybridDynamics/hybridAutomaton/priv_identify_decisionTreeLearning": "todo",
   "hybridDynamics/hybridAutomaton/priv_isFinalLocation": "out-of-scope",
-  "hybridDynamics/hybridAutomaton/reach": "property",
+  "hybridDynamics/hybridAutomaton/reach": "oracle",
   "hybridDynamics/hybridAutomaton/simulate": "property",
   "hybridDynamics/hybridAutomaton/simulateRandom": "property",
   "hybridDynamics/hybridAutomaton/viewGraph": "out-of-scope",

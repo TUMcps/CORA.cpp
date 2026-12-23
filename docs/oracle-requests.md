@@ -145,7 +145,7 @@ from the derivative `A x + u` instead of `x` (`alg::Standard::curvature`, also o
 
 `hybridAutomaton.reachSound` serves `HybridAutomaton.reachSoundFloat` (linear flows) and
 `hybridAutomaton.reachSoundNonlinear` serves `ExprAutomaton.reachSoundFloat` (nonlinear flows), both
-proven to hold every run up to `tFinal`. `HybridAutomaton::reach` runs them at nearest on the lean backend wherever the theorems cover the
+proven to hold every run up to `tFinal`. `HybridAutomaton::reach` runs them at nearest on every backend wherever the theorems cover the
 problem (`priv_sound_reach.cpp`, the row `coracpp/hybridAutomaton/reach_sound`), and says so in
 `HybridReachSet::proven`.
 `test_lean_hybrid_automaton_reach_sound` compares every branch, its parent, the members of its sets
