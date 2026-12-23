@@ -5,9 +5,10 @@
 // error until it holds.
 //
 // Syntax:
-//           DaeStep s = priv_dae_lin_reach(sys, R, y0, error_x, error_y, U, u_trans, dec, alg);
+//           DaeStep s = priv_dae_reach_step(sys, R, y0, relation, error_x, error_y, U, u_trans,
+//           alg);
 //
-// See also: nonlin_das_sys.h, reach.cpp, linearize.cpp
+// See also: priv_dae_reach.cpp
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       11-November-2026
@@ -30,44 +31,44 @@
 #include <cstdint>
 #include <optional>
 #include <string>
+#include <vector>
 
 namespace cora::dynamics {
 
-/// The linearization error of a step (CORA's [Verror, error, error_x, error_y, Rti_y] of
-/// priv_linError_mixed_noInt): the set of the error of the states' flow, its bound per state, the
-/// bounds of the error of f and of g alone, and the algebraic variables over the step.
-struct DaeError {
-    sets::Zonotope set;
-    Tensor bound, bound_x, bound_y;
-    sets::Zonotope algebraic;
+/// The point and the matrices a step linearizes with, plain doubles that need no certificate:
+/// x*, y*, M ~ C F^-1 (n, p), N ~ F^-1 (p, p), S ~ F^-1 D (p, n), row by row, and u*.
+struct DaePoint {
+    std::vector<double> xs, ys, M, N, S, us;
 };
 
-/// The linearization error over R, the set of the step relative to lin.x_star, with the algebraic
-/// error assumed in V_y and the centered input set U0 (CORA's priv_linError_mixed_noInt, or its
-/// _comp with a decomposition).
-DaeError priv_dae_lin_error(const NonlinDASys &sys, const DaeLinearized &lin,
-                            const sets::Zonotope &R, const sets::Zonotope &V_y,
-                            const std::optional<sets::Zonotope> &U0,
-                            const DaeDecomposition *decomposition,
-                            const alg::DaeLinearization &alg);
+/// The point of the step from R, y0 the guess of y at the center of R: that of
+/// NonlinDASys::linearize.
+DaePoint priv_dae_point(const NonlinDASys &sys, const sets::Zonotope &R, const Tensor &y0,
+                        const std::optional<sets::Zonotope> &U, const Tensor &u_trans,
+                        double time_step);
 
-/// A call of hessian_enclosure in priv_dae_lin_error, as a test reads it: the box (x, y, u) and the
-/// second derivatives of f and g over it.
-struct DaeHessianCall {
-    tensor::Range x, y, u;
-    Hessians f, g;
-};
+/// The relation of y at the start, about the point: the box of w that Krawczyk's operator maps
+/// strictly into itself over the box of R, which holds one y for every x in R.
+DaeRelation priv_dae_start(const NonlinDASys &sys, const DaePoint &P, const sets::Zonotope &R,
+                           const std::optional<sets::Zonotope> &U, const Tensor &u_trans);
 
-/// Records every call of hessian_enclosure in priv_dae_lin_error into `trace` (none: stops).
-void priv_trace_dae_hessians(std::vector<DaeHessianCall> *trace);
+/// One step from R with the relation of y at the start and the bounds of the step before
+/// (CORALean's linReachLoopFloat of NonlinDASys), both sets reduced to the zonotope order.
+DaeStep priv_dae_step(const NonlinDASys &sys, const DaePoint &P, const sets::Zonotope &R,
+                      const DaeRelation &rel, const Tensor &error_x, const Tensor &error_y,
+                      const std::optional<sets::Zonotope> &U, const Tensor &u_trans,
+                      const alg::DaeLinearization &alg);
 
-/// One step from R with the errors of the step before (CORA's linReach of nonlinDASys): the sets
-/// over the step and at its end, the algebraic variables, and the errors of this step. y0 is the
-/// guess of y at the center of R.
-DaeStep priv_dae_lin_reach(const NonlinDASys &sys, const sets::Zonotope &R, const Tensor &y0,
-                           const Tensor &error_x, const Tensor &error_y,
-                           const std::optional<sets::Zonotope> &U, const Tensor &u_trans,
-                           const DaeDecomposition *decomposition, const alg::DaeLinearization &alg);
+/// y* - S (R - x*) + W, the algebraic variables of the states in R under the relation.
+sets::Zonotope priv_dae_algebraic(const DaeRelation &rel, const sets::Zonotope &R);
+
+/// The step from R: its point, the relation (that of the step before, or priv_dae_start) and
+/// priv_dae_step. An error beyond max_error_x or max_error_y and sets with NaN or infinite
+/// entries raise.
+DaeStep priv_dae_reach_step(const NonlinDASys &sys, const sets::Zonotope &R, const Tensor &y0,
+                            const DaeRelation *relation, const Tensor &error_x,
+                            const Tensor &error_y, const std::optional<sets::Zonotope> &U,
+                            const Tensor &u_trans, const alg::DaeLinearization &alg);
 
 /// The constant input of step k (0-based): none, the one given, or the row of step k (the last
 /// row if one row serves all steps).

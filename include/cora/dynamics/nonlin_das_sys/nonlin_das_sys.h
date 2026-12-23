@@ -49,6 +49,7 @@
 #include "cora/global/expr.h"
 #include "cora/global/options_by_name.h"
 #include "cora/global/tensor/tensor.h"
+#include "cora/sets/interval/interval.h"
 #include "cora/sets/zonotope/zonotope.h"
 
 #include <cstdint>
@@ -60,6 +61,8 @@
 #include <vector>
 
 namespace cora::dynamics {
+
+class NonlinearSys;
 // The dynamics and the results of its operations --------------------------------------------------
 
 /// The right-hand side of f or g, given the symbolic x[0..n-1], y[0..p-1] and u[0..m-1].
@@ -75,8 +78,17 @@ struct DaeLinearized : Linearized {
     Tensor D, E, F_inv, CF_inv; ///< dg/dx, dg/du, pinv(dg/dy) and df/dy * pinv(dg/dy)
 };
 
+/// The algebraic variables near an affine function of the state: y in y - S (x' - x) + w for the
+/// states x'.
+struct DaeRelation {
+    Tensor x;         ///< the point of the states (n)
+    Tensor y;         ///< the point of the algebraic variables (p)
+    Tensor S;         ///< the slope (p, n)
+    sets::Interval w; ///< the box about the affine function (p)
+};
+
 /// One step of reach: the sets over the step and at its end, the algebraic variables over the
-/// step, and the linearization error the next step starts from.
+/// step, and the bounds the next step starts from.
 struct DaeStep {
     /// The reachable set over the step.
     sets::Zonotope time_interval;
@@ -86,8 +98,10 @@ struct DaeStep {
     sets::Zonotope algebraic;
     /// The linearization error of the states.
     Tensor error_x;
-    /// The linearization error of the algebraic variables.
+    /// The radius of the box of the algebraic variables about their linearization.
     Tensor error_y;
+    /// The relation of the algebraic variables that holds over the step.
+    DaeRelation relation;
 };
 
 struct DaeDecomposition; // after the class: it holds a decomposition into systems
@@ -205,6 +219,9 @@ class NonlinDASys : public ContDynamics {
 
     /// The check of a state x (n) and a guess y (p) of the operation `op`.
     void validate_state(const Tensor &x, const Tensor &y) const;
+
+    /// (f, g) as one system over (x, y) and u, derived on the first call.
+    const NonlinearSys &stacked() const;
 
   protected:
     // Implementation of ContDynamics --------------------------------------------------------------

@@ -259,11 +259,11 @@ DaeStep NonlinDASys::init_reach(const ReachProblem<> &problem, const alg::DaeRea
     const Tensor y0 =
         consistent_initial_state(R0.center(), *problem.y0_guess, u_star).expand_dims(-1);
     // 6. the step from the start with the errors 0
-    return priv_dae_lin_reach(*this, R0, y0, R0.center().expand_dims(-1).zeros_like(),
-                              y0.zeros_like(), problem.input_set, u_trans, decomposition, options);
+    return priv_dae_reach_step(*this, R0, y0, nullptr, R0.center().expand_dims(-1).zeros_like(),
+                               y0.zeros_like(), problem.input_set, u_trans, options);
 }
 
-// post reduces the sets that init_reach returns, and keeps the errors.
+// The step from the end of the one before, with its y, relation and bounds.
 DaeStep NonlinDASys::post(const DaeStep &step, const ReachProblem<> &problem, const Tensor &u_trans,
                           const alg::DaeReach &alg, const DaeDecomposition *decomposition) const {
     // check inputs
@@ -275,18 +275,9 @@ DaeStep NonlinDASys::post(const DaeStep &step, const ReachProblem<> &problem, co
     // 1. the options of the algorithm
     const alg::DaeLinearization &options = std::get<alg::DaeLinearization>(alg);
     // 2. the step from the end of the one before
-    DaeStep next = priv_dae_lin_reach(
-        *this, step.time_point, step.algebraic.center().expand_dims(-1), step.error_x, step.error_y,
-        problem.input_set, u_trans, decomposition, options);
-    // 3. the set at the end of the step, reduced
-    next.time_point = next.time_point.reduce(options.zonotope_order);
-    // 4. the set over the step, reduced
-    next.time_interval = next.time_interval.reduce(options.zonotope_order);
-    // 5. the sums of the reduction may overflow
-    priv_check_finite(next.time_point);
-    priv_check_finite(next.time_interval);
-    // 6. the step
-    return next;
+    return priv_dae_reach_step(*this, step.time_point, step.algebraic.center().expand_dims(-1),
+                               &step.relation, step.error_x, step.error_y, problem.input_set,
+                               u_trans, options);
 }
 
 
