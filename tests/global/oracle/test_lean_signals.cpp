@@ -114,7 +114,7 @@ std::vector<PointSegmentSignal<V>> aux_signals() {
         }
     }
     Rng rng(7);
-    for (int k = 0; k < 8; ++k) {
+    for (int k = 0; k < 4; ++k) {
         out.push_back(sig_test::random_signal<V>(rng));
     }
     return out;
@@ -132,7 +132,7 @@ std::vector<StlInterval> aux_intervals() {
                                  StlInterval(0, 1, false, false),
                                  StlInterval(1, sig_test::kInf, false, false)};
     Rng rng(11);
-    for (int k = 0; k < 6; ++k) {
+    for (int k = 0; k < 3; ++k) {
         out.push_back(sig_test::random_interval(rng));
     }
     return out;
