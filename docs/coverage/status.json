@@ -2074,6 +2074,7 @@
   "coracpp/global/trajectory": "oracle",
   "coracpp/global/trajectory_data": "property",
   "coracpp/global/verify_time": "property",
+  "coracpp/global/verify_time_slivers": "property",
   "coracpp/global/within_tol": "property",
   "coracpp/hybridAutomaton/reach_sound": "oracle",
   "coracpp/hybridAutomaton/regions": "property",
@@ -2148,6 +2149,7 @@
   "coracpp/taylm/embedded": "property",
   "coracpp/taylm/evaluate": "property",
   "coracpp/taylm/from_sets": "oracle",
+  "coracpp/zonoBundle/common_point": "property",
   "coracpp/zonoBundle/linear_programs": "property",
   "coracpp/zonotope/flat_halfspaces": "property",
   "coracpp/zonotope/full_dim_tolerance": "property"

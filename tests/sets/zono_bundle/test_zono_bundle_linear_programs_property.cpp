@@ -12,6 +12,7 @@
 // Reviewed:      ---
 
 // PROPERTY: coracpp/zonoBundle/linear_programs
+// PROPERTY: coracpp/zonoBundle/common_point
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 

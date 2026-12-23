@@ -75,6 +75,9 @@
     "global/classes/verifyTime.m"
    ]
   },
+  "coracpp/global/verify_time_slivers": {
+   "description": "The removal of verified times in doubles that drops remainders of the size of rounding errors (the verification loop without a proof)"
+  },
   "coracpp/global/within_tol": {
    "description": "Whether the entries of two tensors agree up to a tolerance, absolutely or relatively",
    "cora": [
@@ -266,6 +269,9 @@
   },
   "coracpp/taylm/from_sets": {
    "description": "Taylor models of the coordinates of an interval, a zonotope, or a zonotope and an input box"
+  },
+  "coracpp/zonoBundle/common_point": {
+   "description": "The program of a common point of the members of a zonotope bundle, its emptiness certified"
   },
   "coracpp/zonoBundle/linear_programs": {
    "description": "Linear programs of a zonotope bundle on the host (emptiness, ranges)"

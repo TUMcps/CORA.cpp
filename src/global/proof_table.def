@@ -4874,7 +4874,9 @@ PROOF_FILE(
 PROOF_FILE(
     "src/dynamics/linear_sys/private/priv_verify_ra_zonotope.cpp",
     "contDynamics/linearSys/priv_verifyRA_zonotope")
-PROOF_FILE("src/dynamics/linear_sys/private/priv_verify_time.cpp", "coracpp/global/verify_time")
+PROOF_FILE(
+    "src/dynamics/linear_sys/private/priv_verify_time.cpp",
+    "coracpp/global/verify_time_slivers")
 PROOF_FILE("src/dynamics/linear_sys/private/priv_verify_time.h", "coracpp/global/verify_time")
 PROOF_FILE(
     "src/dynamics/linear_sys/private/priv_verify_zonotope_pass.cpp",
@@ -6403,6 +6405,7 @@ PROOF_FILE("src/sets/zono_bundle/linear_map.cpp", "contSet/zonoBundle/mtimes")
 PROOF_FILE("src/sets/zono_bundle/origin.cpp", "contSet/zonoBundle/origin")
 PROOF_FILE("src/sets/zono_bundle/plus.cpp", "contSet/zonoBundle/plus")
 PROOF_FILE("src/sets/zono_bundle/polytope.cpp", "contSet/zonoBundle/polytope")
+PROOF_FILE("src/sets/zono_bundle/private/priv_common_point.cpp", "coracpp/zonoBundle/common_point")
 PROOF_FILE(
     "src/sets/zono_bundle/private/priv_linear_programs.cpp",
     "coracpp/zonoBundle/linear_programs")

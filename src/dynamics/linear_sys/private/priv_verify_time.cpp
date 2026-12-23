@@ -27,7 +27,7 @@
 
 // CORA authors: Mark Wetzlinger
 // CORA: global/classes/verifyTime.m
-// CORA.cpp: coracpp/global/verify_time
+// CORA.cpp: coracpp/global/verify_time_slivers
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
