@@ -124,12 +124,13 @@ Zonotope Zonotope::reduce_pca() const {
     const Tensor G = G_.take(keep, -2);
     // 4. the axes: the covariance of the points [G, -G] has them; its scale does not matter
     const Tensor U = G.matrix_transpose().matmul(G).svd()[0];
-    // 5. the half-widths along the axes; axes that are not orthogonal enough leave the set as is
+    // 5. the half-widths along the axes
     const std::optional<Tensor> widths = aux_half_widths(G, U);
+    // 6. axes that are not orthogonal enough leave the set as is
     if (!widths) {
         return *this;
     }
-    // 6. zonotope: the generators U diag(box) as rows diag(box) U'
+    // 7. zonotope: the generators U diag(box) as rows diag(box) U'
     return {c_, widths->diag().matmul(U.matrix_transpose())};
 }
 

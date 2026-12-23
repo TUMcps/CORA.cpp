@@ -141,6 +141,7 @@ void a_stiff_system_runs_in_balanced_states() {
                     .matmul(Tensor::eye(4).slice(0, 0, 1))
                     .expand_dims(0) *
                 3.0;
+    // the first step is that of one constant parameter, its sets hold e^{A t} x0
     const LinParamSys sys(Zonotope::matrix(A, G));
     const Zonotope R0(vec({0.0, 0.0, 0.05, 0.0}), Tensor::eye(4) * 1e-8);
     alg::LinParamStandard a;

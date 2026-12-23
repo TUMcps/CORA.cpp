@@ -20,6 +20,8 @@
 //           L - the enclosures of dt, empty if there is no k <= 16 or a part is refused
 //
 // See also: priv_verify_zonotope_step.h
+//
+// References: none (the composition from substeps is not from a paper)
 
 // Authors:       Claude Sonnet 5.6
 // Written:       23-December-2026
