@@ -12,8 +12,6 @@
 // Last update:   ---
 // Reviewed:      ---
 
-// PROPERTY: contDynamics/linearSys/priv_reach_standard.m
-
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/dynamics/algorithms.h"

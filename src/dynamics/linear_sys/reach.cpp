@@ -31,10 +31,10 @@
 //           poly_problem - the same with initial_set a polynomial zonotope of dimension n
 //           alg - the algorithm:
 //             alg::Standard       sets over the steps by the homogeneous and the input solution,
-//                                 reduced to zonotope_order after each step with an input set; on
-//                                 the lean backend, or with method = sound, with every rounding
-//                                 error (time_step, taylor_terms, zonotope_order, linear_step,
-//                                 method)
+//                                 reduced to zonotope_order after each step with an input set;
+//                                 proven, with every rounding error, for one system and one
+//                                 zonotope in float64 without a gradient (time_step, taylor_terms,
+//                                 zonotope_order, curvature)
 //             alg::WrappingFree   the input solutions are accumulated as a box (time_step,
 //                                 taylor_terms)
 //             alg::FromStart      each step maps the solution of the first step forward by e^{A k
@@ -76,9 +76,9 @@
 //    [4] M. Althoff. "Reachability analysis of large linear systems with uncertain inputs in the
 //        Krylov subspace", IEEE TAC 65(2), 2020, pp. 477-492.
 
-// Authors:       Claude Opus 5.5
+// Authors:       Claude Opus 5.5, Claude Sonnet 5.6
 // Written:       02-November-2026
-// Last update:   22-December-2026
+// Last update:   23-December-2026
 // Reviewed:      ---
 
 // CORA authors: Mark Wetzlinger, Matthias Althoff

@@ -65,7 +65,6 @@
 #include "cora/dynamics/linear_sys/algorithms/reach_avoid_support_function.h"
 #include "cora/dynamics/linear_sys/algorithms/reach_avoid_zonotope.h"
 #include "cora/dynamics/linear_sys/algorithms/standard.h"
-#include "cora/dynamics/linear_sys/algorithms/standard_method.h"
 #include "cora/dynamics/linear_sys/algorithms/wrapping_free.h"
 #include "cora/dynamics/linear_sys_dt/algorithms/discrete_standard.h"
 #include "cora/dynamics/linear_sys_dt/algorithms/linear_discrete_reach.h"

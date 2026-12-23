@@ -7,13 +7,13 @@
 // product per step. automatic (default) takes speed for a system with a constant input and matrix
 // without one. Both hold every run; the sets at the ends of the steps do not depend on it.
 //
-// See also: standard.h, standard_method.h
+// See also: standard.h
 //
 // References: none (an option of the algorithm, not a method)
 
-// Authors:       Claude Opus 5.6
+// Authors:       Claude Opus 5.6, Claude Sonnet 5.6
 // Written:       22-December-2026
-// Last update:   ---
+// Last update:   23-December-2026
 // Reviewed:      ---
 
 // CORA.cpp only: the choices of an option of reach that CORA does not have

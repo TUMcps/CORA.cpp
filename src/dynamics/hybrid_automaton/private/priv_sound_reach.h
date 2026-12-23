@@ -52,8 +52,8 @@ struct SoundVisit {
     std::vector<FloatBundle> sets;
 };
 
-/// Whether the reach takes the proven steps: by the method of a linear flow, else for the data of
-/// the lean backend; raises where it should and priv_sound_refusal names a reason.
+/// Whether the reach takes the proven steps: for the data of the lean backend, wherever the
+/// theorems cover the problem and the steps can read it.
 bool priv_takes_sound(const std::vector<Location> &locations, const HybridReachProblem &problem,
                       const alg::HybridStandard &a);
 

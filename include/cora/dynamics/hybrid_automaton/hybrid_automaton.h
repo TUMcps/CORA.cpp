@@ -98,6 +98,9 @@ struct HybridReachSet {
     std::vector<ReachSet<sets::Set>> branches;
     /// Whether the specification holds on every branch.
     bool verified = true;
+    /// Whether the proven reach ran, whose sets, times and jumps hold every run with their
+    /// rounding errors; false: the guard intersections of guard_intersect, not proven.
+    bool proven = false;
 };
 
 

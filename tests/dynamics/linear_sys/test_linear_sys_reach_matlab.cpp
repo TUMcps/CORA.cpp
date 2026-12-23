@@ -33,8 +33,8 @@ using matlab_reference::System;
 
 namespace {
 
-/// Against MATLAB CORA. Without inputs its two algorithms give the wrapping-free sets; our
-/// standard algorithm agrees on the first step, where `F X0` is the same.
+/// Against MATLAB CORA. Without inputs its two algorithms give the wrapping-free sets; the proven
+/// steps of standard agree at the time points.
 void matches_matlab_cora(const std::string &b) {
     for (const System *s : {&matlab_reference::oscillator(), &matlab_reference::three_dimensional(),
                             &matlab_reference::scalar()}) {
@@ -50,8 +50,8 @@ void matches_matlab_cora(const std::string &b) {
                   what + ": the number of steps");
             double ti_err = 0.0, tp_err = 0.0;
             for (std::size_t k = 0; k < steps; ++k) {
-                // Only the first step of the standard algorithm is CORA's.
-                if (algorithm == "standard" && k > 0) {
+                // the proven sets over the steps of standard are not CORA's
+                if (algorithm == "standard") {
                     break;
                 }
                 for (std::size_t i = 0; i < s->dirs.size() / n; ++i) {

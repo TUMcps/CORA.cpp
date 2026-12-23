@@ -1156,8 +1156,7 @@ Tensor::Ptr HostTensor<T>::diag() const {
 
 // Derived and Fused ------------------------------------------------------------------------------
 
-// The lean backend takes the library's own scaling and squaring, deterministic on the host:
-// CORALean's exponential is an interval Taylor series, which no point function reproduces.
+// lean: the library's scaling and squaring; CORALean's exponential is an interval series.
 template <class T>
 Tensor::Ptr HostTensor<T>::expm() const {
     if (backend == backend_id::eigen) {
