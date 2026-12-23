@@ -928,8 +928,10 @@ ZonoPropagation ZonoNet::forward(const Tensor &c_, const Tensor &dr_, const Tens
                 // the neurons with an error in their order: the sums are those of all slots
                 const std::vector<int64_t> with =
                     reach.squeeze(0).greater(reach.zeros_like({1})).nonzero();
-                neurons =
-                    Tensor::like(reach, std::vector<double>(with.begin(), with.end()), {1, dn});
+                std::vector<double> index(with.size());
+                std::transform(with.begin(), with.end(), index.begin(),
+                               [](int64_t i) { return double(i); });
+                neurons = Tensor::like(reach, index, {1, dn});
             } else if (approx_error_order == "length" ||
                        approx_error_order == "sensitivity*length") {
                 const bool sens = approx_error_order == "sensitivity*length" && layer_sens &&
