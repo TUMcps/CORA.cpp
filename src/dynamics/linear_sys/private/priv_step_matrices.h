@@ -18,10 +18,11 @@
 
 // Authors:       Claude Sonnet 5.5
 // Written:       17-December-2026
-// Last update:   ---
+// Last update:   23-December-2026
 // Reviewed:      ---
 
 // CORA.cpp only: the matrices the two steppers share; CORA computes them inline
+// CORA.cpp: coracpp/linearSys/step_matrices
 
 #pragma once
 

@@ -9,12 +9,14 @@
 
 // Authors:       Claude Sonnet 5.6
 // Written:       22-December-2026
-// Last update:   ---
+// Last update:   23-December-2026
 // Reviewed:      ---
 
 // ORACLE: contDynamics/@contDynamics/linReach.m
 // ORACLE: contDynamics/@contDynamics/reach.m
 // ORACLE: contDynamics/@nonlinearSys/reach_adaptive.m
+// ORACLE: coracpp/expr/enclose
+// ORACLE: coracpp/expr/diff
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 

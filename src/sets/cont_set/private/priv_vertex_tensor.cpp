@@ -18,10 +18,11 @@
 
 // Authors:       Claude Opus 5.5
 // Written:       09-December-2026
-// Last update:   ---
+// Last update:   23-December-2026
 // Reviewed:      ---
 
 // CORA.cpp only: CORA's vertices are a matrix of one set; a batch needs a common count
+// CORA.cpp: coracpp/contSet/vertex_tensor
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 

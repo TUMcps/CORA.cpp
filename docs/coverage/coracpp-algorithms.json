@@ -299,6 +299,30 @@
   },
   "coracpp/neuralNetwork/sign_layer": {
    "description": "The sign as a layer, and its line"
+  },
+  "coracpp/nonlinearSys/poly_steps": {
+   "description": "The loop of the steps of a fixed step size on polynomial zonotopes"
+  },
+  "coracpp/location/pin_crossing": {
+   "description": "A hyperplane crossed at a step, read at the time point there, with its bound on the time"
+  },
+  "coracpp/hybridAutomaton/regions": {
+   "description": "The lift and the intersection of invariants and guards"
+  },
+  "coracpp/contSet/vertex_tensor": {
+   "description": "The vertices of the members of a batch as one tensor, padded by the last vertex"
+  },
+  "coracpp/polyZonotope/ids": {
+   "description": "The identifiers of the factors of polynomial zonotopes: consecutive, new and reserved"
+  },
+  "coracpp/linearSys/step_matrices": {
+   "description": "The matrices and the input solution that the steps of a linear system share"
+  },
+  "coracpp/linearSys/verify_pass_memory": {
+   "description": "The memory that a pass of verify over N steps takes"
+  },
+  "coracpp/neurNetContrSys/time_grid": {
+   "description": "The times of the control periods of a simulation"
   }
  },
  "suggestions": [
@@ -388,6 +412,21 @@
    ]
   },
   {
+   "kind": "messages",
+   "whatever_tags": true,
+   "reason": "the names of functions, the choices of arguments, the pages of help, the records of messages, the frames of an uncaught error and the version: text for the user, no set or verdict",
+   "paths": [
+    "src/global/call_name.*",
+    "src/global/choices.*",
+    "src/global/help_text.*",
+    "src/global/message.cpp",
+    "include/cora/global/message.h",
+    "src/global/stack_frames.*",
+    "src/global/version.cpp",
+    "include/cora/global/version.h"
+   ]
+  },
+  {
    "kind": "tensor-backends",
    "reason": "tensor operations and backends (Eigen, host), the random generator and the host helpers that do what MATLAB's built-ins do (indexing, blkdiag, inv, sort, rand)",
    "paths": [
@@ -418,6 +457,9 @@
    "kind": "options",
    "reason": "options: the field lists of the option structs, their checks and presets, and the algorithm types that carry them",
    "paths": [
+    "include/cora/nn/neural_network/options/nn_options.h",
+    "include/cora/dynamics/linear_sys/algorithms/reach_avoid_krylov.h",
+    "include/cora/dynamics/dynamics/algorithms/flow.h",
     "include/cora/global/options.h",
     "src/global/options_check.cpp",
     "src/nn/neural_network/private/priv_verify_options.cpp",
@@ -431,6 +473,10 @@
    "kind": "errors",
    "reason": "errors, warnings and the checks of inputs and data that raise them",
    "paths": [
+    "src/sets/zonotope/private/priv_check_box.cpp",
+    "src/sets/zonotope/private/priv_check_zonotopes.cpp",
+    "src/sets/cont_set/private/priv_check_data.cpp",
+    "src/sets/cont_set/private/priv_check_finite.cpp",
     "include/cora/global/error.h",
     "src/global/error.cpp",
     "src/dynamics/linear_sys/validate.cpp",
@@ -471,6 +517,7 @@
    "kind": "settings",
    "reason": "the switches of the input checks, per process and per thread",
    "paths": [
+    "src/global/linprog_check.cpp",
     "include/cora/global/settings.h",
     "src/global/settings.cpp"
    ]
@@ -479,6 +526,7 @@
    "kind": "plumbing",
    "reason": "class plumbing: accessors and shape queries, forwarding operators, batch masks, the wrapper of a set of unknown class, the declarations of the private helpers",
    "paths": [
+    "src/dynamics/dynamics/dynamics.cpp",
     "src/dynamics/*/basic.cpp",
     "src/sets/*/basic.cpp",
     "src/sets/*/operators.cpp",

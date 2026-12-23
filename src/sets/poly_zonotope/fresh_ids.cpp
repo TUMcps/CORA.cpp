@@ -22,10 +22,11 @@
 
 // Authors:       Claude Sonnet 5.5
 // Written:       09-December-2026
-// Last update:   ---
+// Last update:   23-December-2026
 // Reviewed:      ---
 
 // CORA.cpp only: CORA numbers the factors of every set from 1 (a known problem, #436)
+// CORA.cpp: coracpp/polyZonotope/ids
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 

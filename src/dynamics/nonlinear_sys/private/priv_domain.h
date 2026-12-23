@@ -32,10 +32,11 @@
 
 // Authors:       Claude Sonnet 5.6
 // Written:       22-December-2026
-// Last update:   22-December-2026
+// Last update:   23-December-2026
 // Reviewed:      ---
 
 // CORA.cpp only: the declarations of the domain check of the dynamics.
+// CORA.cpp: coracpp/expr/enclose
 
 #pragma once
 

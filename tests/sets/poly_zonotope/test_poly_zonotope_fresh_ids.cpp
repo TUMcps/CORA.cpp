@@ -7,14 +7,16 @@
 
 // Authors:       Claude Sonnet 5.5
 // Written:       09-December-2026
-// Last update:   ---
+// Last update:   23-December-2026
 // Reviewed:      ---
 
 // CORA.cpp only: CORA numbers the factors of every set from 1 (#436)
+// PROPERTY: coracpp/polyZonotope/ids
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/global/error.h"
+#include "cora/global/rng.h"
 #include "cora/global/settings.h"
 #include "cora/global/tensor/tensor.h"
 #include "cora/sets/interval/interval.h"
@@ -49,6 +51,19 @@ bool aux_disjoint(const std::vector<int64_t> &a, const std::vector<int64_t> &b) 
                         [&](int64_t i) { return std::find(b.begin(), b.end(), i) != b.end(); });
 }
 
+/// Sets with random identifiers: fresh ones are always above them.
+void fresh_ids_are_above_the_given_ones(const std::string &b) {
+    Rng rng(59);
+    bool above = true;
+    for (int trial = 0; trial < 20; ++trial) {
+        const auto id = static_cast<int64_t>(rng.uniform(1.0, 1e6));
+        const PolyZonotope given(vec({0.0}), Tensor::from_data({1.0}, {1, 1}),
+                                 Tensor::zeros({0, 1}), {{1}}, {id});
+        above = above && PolyZonotope::fresh_ids(1)[0] > given.ids()[0];
+    }
+    check(above, b + ": fresh identifiers are above the given ones");
+}
+
 } // namespace
 
 
@@ -56,6 +71,7 @@ bool aux_disjoint(const std::vector<int64_t> &a, const std::vector<int64_t> &b) 
 
 int main() {
     test::for_each_backend([](const std::string &b) {
+        fresh_ids_are_above_the_given_ones(b);
         // the identifiers are new, consecutive, and none comes twice
         const std::vector<int64_t> first = PolyZonotope::fresh_ids(3),
                                    second = PolyZonotope::fresh_ids(2);

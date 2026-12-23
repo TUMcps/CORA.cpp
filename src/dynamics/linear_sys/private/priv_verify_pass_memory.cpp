@@ -22,10 +22,11 @@
 
 // Authors:       Claude Opus 5.6
 // Written:       23-December-2026
-// Last update:   ---
+// Last update:   23-December-2026
 // Reviewed:      ---
 
 // CORA.cpp only: MATLAB CORA has no limit
+// CORA.cpp: coracpp/linearSys/verify_pass_memory
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 

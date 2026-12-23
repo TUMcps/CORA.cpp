@@ -9,10 +9,11 @@
 
 // Authors:       Claude Opus 5.6
 // Written:       23-December-2026
-// Last update:   ---
+// Last update:   23-December-2026
 // Reviewed:      ---
 
 // CORA.cpp only: MATLAB CORA has no limit
+// PROPERTY: coracpp/linearSys/verify_pass_memory
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
@@ -21,6 +22,7 @@
 #include "cora/dynamics/linear_sys/linear_sys.h"
 #include "cora/global/error.h"
 #include "cora/global/message.h"
+#include "cora/global/rng.h"
 #include "cora/global/tensor/tensor.h"
 #include "cora/sets/polytope/polytope.h"
 #include "cora/sets/zonotope/zonotope.h"
@@ -65,6 +67,21 @@ void the_estimate() {
     const std::uint64_t top = std::numeric_limits<std::uint64_t>::max();
     check(priv_verify_pass_bytes(2147483647, 1 << 20, 1 << 20, 1) == top, "a product above 2^64");
     check(priv_verify_pass_bytes(1, 1, most, most) == top, "a sum above 2^64");
+}
+
+/// Random sizes: the estimate is the formula of the hand-computed cases, and grows with the steps.
+void the_estimate_of_random_sizes() {
+    Rng rng(61);
+    bool good = true;
+    for (int trial = 0; trial < 100; ++trial) {
+        const auto draw = [&] { return static_cast<std::int64_t>(rng.uniform(1.0, 1000.0)); };
+        const std::int64_t N = draw(), S = draw(), n = draw(), columns = draw();
+        const auto expected = std::uint64_t(8) * std::uint64_t(N + 1) *
+                              std::uint64_t(S * (3 * n + 2 * columns + 24) + 32);
+        good = good && priv_verify_pass_bytes(N, S, n, columns) == expected &&
+               priv_verify_pass_bytes(N + 1, S, n, columns) > expected;
+    }
+    check(good, "the estimate of random sizes");
 }
 
 /// The result of a run, its warnings and the time it took.
@@ -149,6 +166,7 @@ void a_long_pass_below_the_limit() {
 
 int main() {
     the_estimate();
+    the_estimate_of_random_sizes();
     a_pass_above_the_limit("eigen");
     a_pass_above_the_limit("lean");
     a_long_pass_below_the_limit();
