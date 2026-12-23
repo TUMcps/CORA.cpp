@@ -40,7 +40,7 @@
 
 // Authors:       Claude Sonnet 5.5
 // Written:       12-November-2026
-// Last update:   ---
+// Last update:   22-December-2026
 // Reviewed:      ---
 
 // CORA authors: Matthias Althoff
@@ -48,6 +48,7 @@
 // CORA: contDynamics/@linearSys/private/priv_subspace_Krylov_individual_Jawecki.m
 // CORALean: ContDynamics/LinearSys/Krylov/Operations/ArnoldiFloat.lean
 // CORALean: ContDynamics/LinearSys/Krylov/Operations/ErrorBoundFloat.lean
+// CORALean: ContDynamics/LinearSys/Krylov/Operations/StartNormFloat.lean
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
@@ -143,23 +144,17 @@ ArnoldiPass aux_pass(const ArnoldiFloat &s, const HostMatVec &A, double breakdow
     return pass;
 }
 
-
-// The start ---------------------------------------------------------------------------------------
-
-/// The scale of a start vector (Krylov.startNormFloat): its norm, or m |c / m| with the largest
-/// magnitude m where the squares underflow, or 1 for the vector of zeros.
-double aux_start_norm(const std::vector<double> &c) {
-    const double nu = priv_krylov_norm_up(c);
-    if (!(nu <= 0.0)) {
-        return nu;
-    }
+/// m |x / m| for the largest magnitude m of x, 1 for the vector 0.
+double aux_scaled_norm(const std::vector<double> &x) {
     const double m =
-        lean_max_over(int64_t(c.size()), [&](int64_t i) { return lean_absolute(c[size_t(i)]); });
+        lean_max_over(int64_t(x.size()), [&](int64_t i) { return lean_absolute(x[size_t(i)]); });
     if (m <= 0.0) {
         return 1.0;
     }
-    std::vector<double> scaled(c.size());
-    std::transform(c.begin(), c.end(), scaled.begin(), [&](double x) { return x / m; });
+    std::vector<double> scaled(x);
+    for (double &v : scaled) {
+        v = v / m;
+    }
     return m * priv_krylov_norm_up(scaled);
 }
 
@@ -168,7 +163,7 @@ double aux_start_norm(const std::vector<double> &c) {
 
 // ===========================================  MAIN  =========================================== //
 
-// The iteration -----------------------------------------------------------------------------------
+// The norm ----------------------------------------------------------------------------------------
 
 double priv_krylov_norm_up(const std::vector<double> &x) {
     // 1. sqrtUp of the squares of the magnitudes, summed from the last entry
@@ -178,14 +173,24 @@ double priv_krylov_norm_up(const std::vector<double> &x) {
     }));
 }
 
+double priv_krylov_start_norm(const std::vector<double> &x) {
+    // 1. the norm; a NaN stays one
+    const double nu = priv_krylov_norm_up(x);
+    // 2. where it is zero the norm without the squares of small entries, 1 for the vector 0
+    return nu <= 0.0 ? aux_scaled_norm(x) : nu;
+}
+
+
+// The iteration -----------------------------------------------------------------------------------
+
 ArnoldiFloat priv_arnoldi_start(const std::vector<double> &c) {
-    // 1. the data of the start vector and its norm
+    // 1. the data of the start vector and its scale
     ArnoldiFloat s;
     s.c = c;
-    s.nu = aux_start_norm(c);
+    s.nu = priv_krylov_start_norm(c);
     // 2. the vector v(1)
     std::vector<double> v(c.size());
-    // 3. v(1) <- c / |c|
+    // 3. v(1) <- c / nu
     for (size_t r = 0; r < c.size(); ++r) {
         v[r] = c[r] / s.nu;
     }

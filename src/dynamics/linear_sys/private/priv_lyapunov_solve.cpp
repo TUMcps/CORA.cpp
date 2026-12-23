@@ -14,10 +14,14 @@
 //
 // Syntax:
 //           LyapunovWeight w = priv_lyapunov_solve(A, LyapunovMethod::schur);
+//           priv_lyapunov_propose(A, horizon, accept);
 //
 // Inputs:
-//           A - the sparse square matrix (stable: all eigenvalues in the open left half-plane)
+//           A - the sparse square matrix (A - growth I stable: its eigenvalues have negative real
+//               parts)
 //           method - the sign function iteration (single or double precision) or the Schur form
+//           growth - optional; the growth that is taken off A; default: 0, for a stable A
+//           accept - called with a method and a growth until it returns true
 //
 // Outputs:
 //           w - P and L (row-major, n x n; L'L = P - aI) and a; empty if there is none
@@ -44,6 +48,8 @@
 #include <Eigen/Sparse>
 #include <cstddef>
 #include <cstdint>
+#include <functional>
+#include <limits>
 #include <optional>
 #include <utility>
 
@@ -230,10 +236,10 @@ Dense<S> aux_inverse(const Dense<S> &A) {
     return product * lu.permutationP();
 }
 
-/// The Gershgorin bound 1 - max_i sum_j |W_ij| of W = PA + (PA)' + I for P = R / 2, A sparse: the
+/// The Gershgorin bound 1 - max_i sum_j |W_ij| of W = PA + (PA)' - 2 growth P + I, P = R / 2: the
 /// gap the certificate sees (the weight passes with a gap above 0, and a rate proportional to it).
 template <class S>
-double aux_gap(const Dense<S> &R, const SparseMatrix &A) {
+double aux_gap(const Dense<S> &R, const SparseMatrix &A, double growth) {
     const int64_t n = R.rows();
     const std::vector<int64_t> &start = A.row_start(), &cols = A.columns();
     const std::vector<double> &vals = A.values();
@@ -257,8 +263,8 @@ double aux_gap(const Dense<S> &R, const SparseMatrix &A) {
         for (int64_t jb = 0; jb < n; jb += tile) {
             for (int64_t i = ib; i < std::min(ib + tile, n); ++i) {
                 for (int64_t j = jb; j < std::min(jb + tile, n); ++j) {
-                    const double w = 0.5 * (double(RA[size_t(i * n + j)]) + RA[size_t(j * n + i)]) +
-                                     (i == j ? 1.0 : 0.0);
+                    const double w = 0.5 * (double(RA[size_t(i * n + j)]) + RA[size_t(j * n + i)]) -
+                                     growth * double(R(i, j)) + (i == j ? 1.0 : 0.0);
                     sums[size_t(i)] += std::abs(w);
                 }
             }
@@ -274,7 +280,7 @@ constexpr double kStopGap = 0.5;
 /// P with A'P + PA = -I by the sign function iteration in the arithmetic S, as soon as its gap
 /// (aux_gap) is at least kStopGap or the iteration converged; empty-sized if it does neither.
 template <class S>
-Matrix aux_solve_sign(const SparseMatrix &A, const Matrix &D) {
+Matrix aux_solve_sign(const SparseMatrix &A, const Matrix &D, double growth) {
     const int64_t n = D.rows();
     Dense<S> Ak = D.cast<S>(), R = Dense<S>::Identity(n, n), Y(n, n), Z(n, n);
     // converged: a relative step below the cube root of the double epsilon, single reaches it too
@@ -294,7 +300,7 @@ Matrix aux_solve_sign(const SparseMatrix &A, const Matrix &D) {
         if (!std::isfinite(change)) {
             return Matrix();
         }
-        if (aux_gap<S>(R, A) >= kStopGap || change <= converged) {
+        if (aux_gap<S>(R, A, growth) >= kStopGap || change <= converged) {
             return 0.5 * R.template cast<double>();
         }
     }
@@ -342,6 +348,13 @@ Matrix aux_dense(const SparseMatrix &A) {
     return D;
 }
 
+/// The largest real part of the eigenvalues of A, infinite if they cannot be computed.
+double aux_abscissa(const SparseMatrix &A) {
+    const Eigen::EigenSolver<Matrix> solver(aux_dense(A), false);
+    return solver.info() == Eigen::Success ? solver.eigenvalues().real().maxCoeff()
+                                           : std::numeric_limits<double>::infinity();
+}
+
 /// P by the Schur form of D = U T U': the equation for T, then P = U Y U'; none if Schur fails.
 std::optional<Matrix> aux_schur_weight(Matrix D) {
     const Eigen::RealSchur<Matrix> schur(D);
@@ -354,14 +367,19 @@ std::optional<Matrix> aux_schur_weight(Matrix D) {
 }
 
 /// P by the sign function iteration, in double or single precision; none if it ends without one.
-std::optional<Matrix> aux_sign_weight(const SparseMatrix &A, const Matrix &D,
-                                      LyapunovMethod method) {
-    Matrix P =
-        method == LyapunovMethod::sign ? aux_solve_sign<double>(A, D) : aux_solve_sign<float>(A, D);
+std::optional<Matrix> aux_sign_weight(const SparseMatrix &A, const Matrix &D, LyapunovMethod method,
+                                      double growth) {
+    Matrix P = method == LyapunovMethod::sign ? aux_solve_sign<double>(A, D, growth)
+                                              : aux_solve_sign<float>(A, D, growth);
     if (P.rows() != A.rows()) {
         return std::nullopt;
     }
     return P;
+}
+
+/// Whether one of the proposals of the methods in double precision is accepted.
+bool aux_accept_double(const std::function<bool(LyapunovMethod, double)> &accept, double growth) {
+    return accept(LyapunovMethod::sign, growth) || accept(LyapunovMethod::schur, growth);
 }
 
 /// P with the same bits above and below the diagonal: its symmetric part.
@@ -374,11 +392,13 @@ void aux_symmetrize(Matrix &P) {
     }
 }
 
-/// The solution P of A'P + PA = -I by the method, symmetric; none if the method fails.
-std::optional<Matrix> aux_weight(const SparseMatrix &A, LyapunovMethod method) {
+/// The solution P of A'P + PA = -I by the method for A - growth I, symmetric; none if it fails.
+std::optional<Matrix> aux_weight(const SparseMatrix &A, LyapunovMethod method, double growth) {
     Matrix D = aux_dense(A);
-    std::optional<Matrix> P = method == LyapunovMethod::schur ? aux_schur_weight(std::move(D))
-                                                              : aux_sign_weight(A, D, method);
+    D.diagonal().array() -= growth;
+    std::optional<Matrix> P = method == LyapunovMethod::schur
+                                  ? aux_schur_weight(std::move(D))
+                                  : aux_sign_weight(A, D, method, growth);
     if (P) {
         aux_symmetrize(*P);
     }
@@ -437,11 +457,11 @@ LyapunovWeight aux_pack(const Matrix &P, const Shifted &shifted, int64_t n) {
 
 // The weight --------------------------------------------------------------------------------------
 
-LyapunovWeight priv_lyapunov_solve(const SparseMatrix &A, LyapunovMethod method) {
+LyapunovWeight priv_lyapunov_solve(const SparseMatrix &A, LyapunovMethod method, double growth) {
     // 1. Eigen's pool, as the cgroup's CPUs
     configure_threads();
-    // 2. the symmetric solution P of A'P + PA = -I by the method
-    const std::optional<Matrix> P = aux_weight(A, method);
+    // 2. the symmetric solution P of A'P + PA = -I by the method, for A - growth I
+    const std::optional<Matrix> P = aux_weight(A, method, growth);
     // 3. no weight if the method fails
     if (!P) {
         return LyapunovWeight();
@@ -453,7 +473,33 @@ LyapunovWeight priv_lyapunov_solve(const SparseMatrix &A, LyapunovMethod method)
         return LyapunovWeight();
     }
     // 6. P, the upper factor L with L'L = P - aI, and the shift
-    return aux_pack(*P, *shifted, A.rows());
+    LyapunovWeight weight = aux_pack(*P, *shifted, A.rows());
+    weight.growth = growth;
+    // 7. the weight
+    return weight;
+}
+
+
+// The proposals -----------------------------------------------------------------------------------
+
+void priv_lyapunov_propose(const SparseMatrix &A, double horizon,
+                           const std::function<bool(LyapunovMethod, double)> &accept) {
+    // 1. a stable A: single precision first, it is the fastest
+    if (accept(LyapunovMethod::sign_single, 0.0)) {
+        return;
+    }
+    // 2. the largest real part of the eigenvalues
+    const double abscissa = aux_abscissa(A);
+    // 3. below 0 another method can have a weight
+    if (abscissa < 0.0 && aux_accept_double(accept, 0.0)) {
+        return;
+    }
+    // 4. a growth above all real parts, by the inverse of the horizon: a factor e over it
+    const double growth = std::max(0.0, abscissa) + 1.0 / horizon;
+    // 5. the weights of A - growth I
+    if (std::isfinite(growth) && !accept(LyapunovMethod::sign_single, growth)) {
+        (void)aux_accept_double(accept, growth);
+    }
 }
 
 } // namespace cora::dynamics

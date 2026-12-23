@@ -37,6 +37,7 @@
 #include "cora/global/tensor/tensor.h"
 
 #include <cstdint>
+#include <functional>
 #include <memory>
 #include <optional>
 #include <utility>
@@ -46,7 +47,7 @@ namespace cora::dynamics {
 // The products with the matrix --------------------------------------------------------------------
 
 /// What Krylov.lyapunovCertificateFloat accepts of a weight P of A: with `ok`, |e^{tA}| is at most
-/// sqrt(upper / lower) e^{rate t}, rate < 0 for a weight without growth.
+/// sqrt(upper / lower) e^{rate t}; the rate is negative for a weight without growth.
 struct LyapunovCertificate {
     bool ok = false;
     double lower = 0, upper = 0, rate = 0;
@@ -58,7 +59,7 @@ struct LyapunovSlot {
     bool formed = false;
     LyapunovCertificate certificate;
     std::vector<double> P, L; ///< the weight that was checked (empty if none), its factor
-    double a = 0;             ///< and the shift
+    double a = 0, growth = 0; ///< the shift and the growth
     double solve_seconds = 0, check_seconds = 0;
     const char *method =
         "none"; ///< the weight that was accepted ("sign_single", "sign" or "schur")
@@ -80,8 +81,9 @@ struct HostMatVec {
         return *quad_;
     }
     /// A certified Lyapunov weight of the matrix, solved and checked on the first call (see
-    /// priv_krylov_lyapunov.cpp); `ok` is false if the check fails.
-    const LyapunovCertificate &lyapunov() const;
+    /// priv_krylov_lyapunov.cpp); `ok` is false if the check fails. Where e^{tA} does not decay
+    /// the growth of the weight is for the horizon of the first call.
+    const LyapunovCertificate &lyapunov(double horizon) const;
 };
 
 /// The products of the state matrix of the system: the sparse A, or the dense one on the host.
@@ -110,7 +112,8 @@ struct ArnoldiFloat {
     int64_t passes() const { return int64_t(H.size()); }
 };
 
-/// The state before the first pass: nu = |c| and v(1) = c / nu (Krylov.step_arnoldiStart).
+/// The state before the first pass: nu = priv_krylov_start_norm(c) and v(1) = c / nu
+/// (Krylov.step_arnoldiStart); the error bound holds for every nu.
 ArnoldiFloat priv_arnoldi_start(const std::vector<double> &c);
 
 /// Runs the passes until `passes` are made (Krylov.step_arnoldiPass), the residual of each column
@@ -120,6 +123,10 @@ void priv_arnoldi_extend(ArnoldiFloat &state, const HostMatVec &A, int64_t passe
 
 /// The Euclidean norm from above: the machine's root of the sum of squares (Float.normUp).
 double priv_krylov_norm_up(const std::vector<double> &x);
+
+/// The scale of a start vector (Krylov.startNormFloat): |x|, or m |x / m| with the largest
+/// magnitude m where the squares underflow to 0, or 1 for x = 0.
+double priv_krylov_start_norm(const std::vector<double> &x);
 
 /// Krylov.quadBoundUp of the leading k x k block of the Hessenberg matrix of the state.
 double priv_hessenberg_quad_bound(const ArnoldiFloat &state, int64_t k);
@@ -173,17 +180,17 @@ std::pair<std::vector<double>, std::vector<double>> priv_krylov_basis(const Arno
 
 // The Lyapunov weight of the carried error --------------------------------------------------------
 
-/// Krylov.lyapunovCertificateFloat of the square sparse A with the weight P and the factor L of
-/// P - aI (row-major n x n, any origin: the weight is checked, not trusted), at nearest; with a
-/// growth, of the matrix A - growth I, and the rate is then that of A.
+/// Krylov.lyapunovCertificateFloat of the square sparse A with the weight P of A - growth I and
+/// the factor L of P - aI (row-major n x n, any origin: checked, not trusted), at nearest.
 LyapunovCertificate priv_lyapunov_certificate(const SparseMatrix &A, const std::vector<double> &P,
                                               const std::vector<double> &L, double a,
                                               double growth = 0);
 
-/// What the solve of the weight produced: P (row-major, symmetric), a factor L of P - aI, a.
+/// What the solve of the weight produced: P (row-major, symmetric), a factor L of P - aI, a, and
+/// the growth of the matrix A - growth I that P belongs to.
 struct LyapunovWeight {
     std::vector<double> P, L;
-    double a = 0;
+    double a = 0, growth = 0;
 };
 
 /// How the weight A'P + PA = -I is solved: by the matrix sign function iteration (matrix products,
@@ -191,9 +198,14 @@ struct LyapunovWeight {
 /// thread, slower, more robust).
 enum class LyapunovMethod { sign_single, sign, schur };
 
-/// The weight of the stable A by the method: for the Schur form P is symmetrized and P - aI
-/// factored by Cholesky with a just below the smallest eigenvalue (empty if there is none).
-LyapunovWeight priv_lyapunov_solve(const SparseMatrix &A, LyapunovMethod method);
+/// The weight of the stable A - growth I by the method: for the Schur form P is symmetrized and
+/// P - aI factored by Cholesky with a just below the smallest eigenvalue (empty if there is none).
+LyapunovWeight priv_lyapunov_solve(const SparseMatrix &A, LyapunovMethod method, double growth = 0);
+
+/// Calls accept(method, growth) with the proposals for a weight of A until one is accepted:
+/// growth 0, and where that has none max(0, spectral abscissa) + 1 / horizon.
+void priv_lyapunov_propose(const SparseMatrix &A, double horizon,
+                           const std::function<bool(LyapunovMethod, double)> &accept);
 
 /// Krylov.restartedErrorBoundFloat step by step: the 2-norm error of restarted windows in the
 /// weight of an accepted certificate, beta_{j+1} = e^{rate dt_j} beta_j + sqrt(upper) eps_j, at
@@ -201,22 +213,26 @@ LyapunovWeight priv_lyapunov_solve(const SparseMatrix &A, LyapunovMethod method)
 class RestartedBound {
   public:
     explicit RestartedBound(const LyapunovCertificate &c);
-    /// Krylov.windowErrorOkFloat: the weight is accepted and its rate is not positive (the decay
-    /// of beta within a window is not counted); window_bound is a certificate only then.
-    bool windows_ok() const { return c_.ok && c_.rate <= 0.0; }
+    /// Whether the weight is accepted.
+    bool accepted() const { return c_.ok; }
+    /// Krylov.windowErrorOkFloat for the next window: the weight is accepted, and the lengths of
+    /// the windows so far and of this one are in the range of the exponential; window_bound is a
+    /// certificate only then.
+    bool windows_ok(double length) const;
     /// beta after the window of length dt with the local 2-norm error eps.
     void step(double dt, double eps);
     /// The bound after the windows so far: beta / sqrt(lower), rounded up.
     double bound() const;
-    /// The bound at every time of the next window of local error eps (rate <= 0): the decay of
-    /// beta within it is not counted.
-    double window_bound(double eps) const;
+    /// The bound at every time of the next window of the length and the local error eps: the
+    /// growth of beta within it counts, a decay does not.
+    double window_bound(double length, double eps) const;
     /// Krylov.carryMinFloat: min(g, bound), both bound the same error (NaN: g + bound).
     static double carry_min(double g, double bound);
 
   private:
     LyapunovCertificate c_;
     double root_ = 0, scale_ = 0, beta_ = 0;
+    bool ranges_ = true; ///< the windows so far are in the range of the exponential
 };
 
 

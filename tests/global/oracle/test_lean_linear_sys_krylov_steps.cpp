@@ -6,12 +6,13 @@
 // tuning (the plan of every vector's windows, the Lyapunov weight it tried) and forms the windows,
 // the brackets, the iterates and the sets itself. The shapes of the oracle's fixtures (a damped
 // oscillator with a set of inputs, a constant input with an output row, a 6-state heat chain),
-// a non-normal block whose weight is in use, a zero generator, and random systems with inputs and
-// outputs; the long tier adds a larger random system and the 60-state chain.
+// a non-normal block whose weight is in use, a zero generator, states whose squares underflow, and
+// random systems with inputs and outputs; the long tier adds a larger random system and the
+// 60-state chain.
 
 // Authors:       Claude Opus 5.5
 // Written:       16-December-2026
-// Last update:   21-December-2026
+// Last update:   22-December-2026
 // Reviewed:      ---
 
 // ORACLE: contDynamics/@linearSys/private/priv_reach_krylov.m
@@ -35,6 +36,7 @@
 #include "testing.h"
 
 #include <algorithm>
+#include <cmath>
 #include <cstddef>
 #include <cstdint>
 #include <optional>
@@ -62,6 +64,7 @@ struct Problem {
     int steps = 8;
     double tol = 1e-10;
     int order = 20;
+    std::size_t windows = 1; ///< the least number of windows of the center
 };
 
 /// reach with alg::Krylov against the oracle's linearSys.reachKrylovSound on the same plans.
@@ -75,12 +78,14 @@ void aux_compare(const std::string &what, const Problem &P) {
     const auto R =
         sys.reach({.initial_set = P.R0, .input_set = P.U, .t_final = P.steps * P.dt}, alg);
     priv_trace_krylov(nullptr);
+    test::check(!trace.plans.empty() && trace.plans[0].size() >= P.windows,
+                what + ": the windows of the center");
     // 2. the oracle's run: B and the input set only with an input set
     std::optional<lean::VerifyWeight> cert;
     const int64_t n = P.A.shape()[0];
     if (trace.weighted && !trace.P.empty()) {
         cert = lean::VerifyWeight{Tensor::from_data(trace.P, {n, n}),
-                                  Tensor::from_data(trace.L, {n, n}), trace.a};
+                                  Tensor::from_data(trace.L, {n, n}), trace.a, trace.growth};
     }
     const lean::LinearSys theirs(P.A, P.U ? std::optional<Tensor>(P.B) : std::nullopt, P.C);
     const Zonotope U = P.U ? *P.U : Zonotope(Tensor::zeros({0}), Tensor::zeros({0, 0}));
@@ -172,6 +177,61 @@ void aux_fixtures() {
                  std::nullopt, 0.05, 6});
 }
 
+/// States whose halves are subnormal and whose squares underflow in the norm of a window's start:
+/// one fast state, a fast one beside a slow one, a rotation with an input (fixtures 14005 to
+/// 14007).
+void aux_tiny_states() {
+    const double tiny = std::ldexp(1.0, -1016), box = std::ldexp(1.0, -1019);
+    aux_compare("tiny, one state", {Tensor({{-10.0}}), Tensor::zeros({1, 1}), std::nullopt,
+                                    aux_box({tiny}, box), std::nullopt, 0.25});
+    aux_compare("tiny, a slow state",
+                {Tensor({{-1.0, 0.0}, {0.0, -100.0}}), Tensor::zeros({2, 1}), std::nullopt,
+                 Zonotope(Tensor({1.0, tiny}), Tensor({{0.125, 0.0}, {0.0, box}})), std::nullopt,
+                 0.0625, 4});
+    aux_compare("tiny, an input",
+                {Tensor({{-20.0, 8.0}, {-8.0, -20.0}}), Tensor({{0.0}, {tiny}}), std::nullopt,
+                 Zonotope(Tensor({tiny, -tiny}), Tensor({{box, 0.0}, {0.0, 2.0 * box}})),
+                 Zonotope(Tensor({1.0}), Tensor({{0.5}})), 0.125, 6});
+    // decays through the smallest numbers to 0
+    aux_compare("tiny, to zero", {Tensor({{-10.0}}), Tensor::zeros({1, 1}), std::nullopt,
+                                  aux_box({1e-300}, 1e-301), std::nullopt, 1.0, 8});
+}
+
+/// Matrices whose e^{tA} does not decay, over horizons where the weight with a growth is tried: a
+/// double integrator with a set of inputs, an oscillator, an unstable state (as the fixtures 14035
+/// and 14036).
+void aux_growing_systems() {
+    aux_compare("growth, integrator",
+                {Tensor({{0.0, 1.0}, {0.0, 0.0}}), Tensor({{0.0}, {1.0}}), std::nullopt,
+                 aux_box({1.0, 1.0}, 0.125), Zonotope(Tensor({0.0}), Tensor({{0.25}})), 0.25, 16});
+    aux_compare("growth, oscillator",
+                {Tensor({{0.0, 1.0}, {-100.0, 0.0}}), Tensor::zeros({2, 1}), std::nullopt,
+                 aux_box({1.0, 0.0}, 0.125), std::nullopt, 0.0625, 8});
+    aux_compare("growth, unstable",
+                {Tensor({{0.25, 4.0}, {0.0, -2.0}}), Tensor::zeros({2, 1}), std::nullopt,
+                 aux_box({1.0, 1.0}, 0.125), std::nullopt, 0.125, 16});
+}
+
+/// Long horizons from (0, 1), whose one window is cut before the error of its iterates grows: the
+/// plans that alg::Krylov chose are sent. From (0, 1) the bound of a window is not made of rounding
+/// errors, which another backend amplifies to other values.
+void aux_cut_windows() {
+    Problem P{Tensor({{-1.0, 8.0}, {0.0, -1.0}}),
+              Tensor::zeros({2, 1}),
+              std::nullopt,
+              aux_box({0.0, 1.0}, 0.125),
+              std::nullopt,
+              0.25,
+              60};
+    P.windows = 2;
+    aux_compare("cut, non-normal", P);
+    P.A = Tensor({{0.0, 1.0}, {0.0, 0.0}});
+    P.B = Tensor({{0.0}, {1.0}});
+    P.U = Zonotope(Tensor({0.0}), Tensor({{0.25}}));
+    P.dt = 1.0;
+    aux_compare("cut, integrator with an input", P);
+}
+
 /// Random stable systems of first to last states with inputs and outputs (the oracle's time
 /// grows fast with the order: about 21, 55 and 125 s for the orders 4, 5 and 6).
 void aux_random(oracle::Random &rnd, int64_t first, int64_t last) {
@@ -196,6 +256,9 @@ int main() {
     oracle::run("linearSys.reachKrylovSound", [](oracle::Random &rnd) {
         // the fixtures' shapes and random systems
         aux_fixtures();
+        aux_tiny_states();
+        aux_growing_systems();
+        aux_cut_windows();
         aux_random(rnd, 3, 4);
         // the long tier: a larger random system, and once the 60-state chain (6 oracle minutes)
         if (test::long_tier()) {

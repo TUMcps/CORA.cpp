@@ -148,10 +148,8 @@ void aux_check_finite(const Zonotope &Z, const std::string &name) {
         for (const double x : entries.data()) {
             if (!std::isfinite(x)) {
                 CORA_FAIL(Error::reach_set_explosion,
-                          name +
-                              " has NaN or infinite entries: the state overflows; lower t_final, "
-                              "or use alg::Standard with linear_step = coralean and time_step <= "
-                              "1 / ||A||");
+                          name + " has NaN or infinite entries: the state or a bound of its error "
+                                 "overflows (lower t_final)");
             }
         }
     }
@@ -231,6 +229,7 @@ class KrylovSteps {
             g_trace->P = A_.lyapunov_slot->P;
             g_trace->L = A_.lyapunov_slot->L;
             g_trace->a = A_.lyapunov_slot->a;
+            g_trace->growth = A_.lyapunov_slot->growth;
         }
     }
 

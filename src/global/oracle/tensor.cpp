@@ -4,7 +4,7 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       01-October-2026
-// Last update:   19-November-2026
+// Last update:   22-December-2026
 // Reviewed:      ---
 
 // CORA.cpp only: the client of the CORALean oracle; CORA has no counterpart.
@@ -128,8 +128,9 @@ double aux_decode(const std::string &s) {
         CORA_FAIL(Error::out_of_domain, "not a double (needs over 53 bits): " + s);
     }
     const double x = std::ldexp(static_cast<double>(m), static_cast<int>(binary));
-    if (!std::isfinite(x) || (m != 0 && std::abs(x) < 0x1p-1022)) {
-        CORA_FAIL(Error::out_of_domain, "not a normal double (out of range): " + s);
+    // a subnormal value is a double where no bit of the mantissa is lost
+    if (!std::isfinite(x) || std::ldexp(x, -static_cast<int>(binary)) != static_cast<double>(m)) {
+        CORA_FAIL(Error::out_of_domain, "not a double (out of range): " + s);
     }
     return negative ? -x : x;
 }

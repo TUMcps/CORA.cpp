@@ -154,10 +154,9 @@ class VerifyZonotopeStepper {
     /// [B GU] (n, p), row-major.
     const std::vector<double> &input_generators() const { return MU_; }
 
-    /// The Lyapunov weight P of A (row-major), its factor L of P - aI and a: checked by
-    /// the certificate check; if accepted, the errors are also carried in it. A weight of
-    /// A - growth I holds for a system that grows by at most e^{growth t}.
-    void set_weight(std::vector<double> P, std::vector<double> L, double a, double growth = 0);
+    /// The Lyapunov weight of A (P and L row-major): checked by the certificate check; if
+    /// accepted, the errors are also carried in it.
+    void set_weight(LyapunovWeight weight);
     /// The weight given (P empty if none), for the oracle tests.
     const LyapunovWeight &weight() const { return weight_; }
 
@@ -219,8 +218,12 @@ VerifyZonoSystem priv_verify_zono_system(const LinearSys &sys, const sets::Zonot
                                          const sets::Zonotope &U);
 
 /// Gives the stepper a Lyapunov weight of A where the scaled errors could grow by more than e^20
-/// over the horizon: the first one that the certificate check accepts, none if it accepts none.
+/// over the horizon.
 void priv_verify_attach_weight(VerifyZonotopeStepper &stepper, double t_final);
+
+/// Gives the stepper the first Lyapunov weight of priv_lyapunov_propose that the certificate check
+/// accepts, none if it accepts none.
+void priv_verify_find_weight(VerifyZonotopeStepper &stepper, double horizon);
 
 } // namespace cora::dynamics
 

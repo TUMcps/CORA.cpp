@@ -5,7 +5,7 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       01-October-2026
-// Last update:   18-November-2026
+// Last update:   22-December-2026
 // Reviewed:      ---
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
@@ -53,6 +53,12 @@ int main() {
         const lean::Tensor wide =
             lean::Tensor::from_json("dyadic:60", matrix(1, 1, {"9007199254740993*2^0"}));
         test::check(throws([&] { wide.gather(); }), "a 54-bit value throws");
+        // subnormal values cross exactly, one that would lose a bit is refused
+        const Tensor tiny({{0x1p-1022}, {-0x1.8p-1070}, {0x1p-1074}});
+        test::check(test::close(lean::Tensor::from(tiny).gather(), tiny, 0), "subnormal values");
+        test::check(throws([] { lean::Tensor::decode("3*2^-1075"); }), "a lost bit throws");
+        test::check(throws([] { lean::Tensor::decode("1*2^-1080"); }), "an underflow throws");
+        test::check(throws([] { lean::Tensor::decode("1*2^1024"); }), "an overflow throws");
         const lean::Tensor fine = lean::Tensor::from_json("dyadic:8", matrix(1, 1, {"3*2^-2"}));
         test::check(test::close(fine.gather(), std::vector<double>{0.75}, 0),
                     "an exact dyadic gathers");

@@ -4712,12 +4712,6 @@ PROOF_FILE(
     "src/dynamics/linear_sys/private/priv_float_scalars.h",
     "coracpp/global/float_primitives")
 PROOF_FILE(
-    "src/dynamics/linear_sys/private/priv_growth_weight.cpp",
-    "coracpp/linearSys/lyapunov_weight")
-PROOF_FILE(
-    "src/dynamics/linear_sys/private/priv_growth_weight.h",
-    "coracpp/linearSys/lyapunov_weight")
-PROOF_FILE(
     "src/dynamics/linear_sys/private/priv_krylov.h",
     "contDynamics/linearSys/priv_reach_krylov contDynamics/linearSys/priv_subspace_Krylov_"
     "individual_Jawecki")

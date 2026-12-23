@@ -82,15 +82,15 @@ std::vector<Tensor> aux_tensors(const LinearSys &sys, const Zonotope &X0,
     return tensors;
 }
 
-/// Raises if a value of the set is not finite: a bound that overflowed.
+/// Raises if a value of the set is not finite: the state or a bound of its error overflowed.
 void aux_check_finite(const VerifyZono &Z) {
     auto finite = [](const std::vector<double> &v) {
         return std::all_of(v.begin(), v.end(), [](double x) { return std::isfinite(x); });
     };
     if (!finite(Z.c) || !finite(Z.r) || !std::all_of(Z.G.begin(), Z.G.end(), finite)) {
         CORA_FAIL(Error::reach_set_explosion,
-                  "a set of the step is not finite: the bound of its rounding errors overflowed; "
-                  "shorten the horizon or take linear_step = coralean");
+                  "a set of the step is not finite: the state or the bound of its rounding errors "
+                  "overflowed; shorten the horizon or take linear_step = coralean");
     }
 }
 

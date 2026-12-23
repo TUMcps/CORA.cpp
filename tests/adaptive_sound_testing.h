@@ -1,7 +1,8 @@
 // adaptive_sound_testing - CORALean's fixtures of the sound reaches for the tests
 //
-// The requests 12700 to 12707 of LinearSys.reachAdaptiveSoundFloat and 12720 to 12727 of
-// LinearSys.reachStandardSoundFloat at nearest and their expected values, one JSON object
+// The requests 12700 to 12707, 14404 to 14406, 14003, 14004, 14033 and 14034 of
+// LinearSys.reachAdaptiveSoundFloat and 12720 to 12727, 14400 to 14403, 14000 to 14002 and 14030 to
+// 14032 of LinearSys.reachStandardSoundFloat at nearest and their expected values, one JSON object
 // {request, expected} per line of reach_adaptive_sound.jsonl and reach_standard_sound.jsonl in
 // dynamics/linear_sys/fixtures; and the output sets of the standard sound reach.
 //
@@ -140,6 +141,9 @@ inline cora::dynamics::LyapunovWeight wire_weight(const cora::Json &req) {
         w.P = wire_matrix(req, "P", n);
         w.L = wire_matrix(req, "L", n);
         w.a = wire_value(req["a"].text);
+        if (const cora::Json *growth = req.find("growth")) {
+            w.growth = wire_value(growth->text);
+        }
     }
     return w;
 }
@@ -181,7 +185,7 @@ inline std::vector<AdaptiveCase> adaptive_fixtures() {
 inline cora::dynamics::VerifyZonotopePass adaptive_pass(const AdaptiveCase &c) {
     cora::dynamics::VerifyZonotopePass pass(c.system, curvature(c.speed));
     if (!c.weight.P.empty()) {
-        pass.set_weight(c.weight.P, c.weight.L, c.weight.a);
+        pass.set_weight(c.weight);
     }
     return pass;
 }
@@ -199,7 +203,6 @@ struct StandardCase {
     int64_t steps = 0;
     int order = 0;
     bool speed = false; ///< the curvature from the speed A x + u
-    double growth = 0;  ///< of the weight, which is one of A - growth I
 };
 
 /// The output sets over the steps and at their ends, the images of the sets of alg::Standard under
@@ -208,7 +211,7 @@ inline std::optional<std::vector<cora::dynamics::StandardSoundSets>>
 standard_outputs(const StandardCase &c) {
     cora::dynamics::VerifyZonotopeStepper stepper(c.system, curvature(c.speed));
     if (!c.weight.P.empty()) {
-        stepper.set_weight(c.weight.P, c.weight.L, c.weight.a, c.growth);
+        stepper.set_weight(c.weight);
     }
     const cora::dynamics::VerifyZonoStepCache *L =
         stepper.scales_ok() ? stepper.level(c.time_step, true) : nullptr;
