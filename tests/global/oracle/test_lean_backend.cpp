@@ -23,6 +23,7 @@
 #include "oracle_testing.h"
 #include "testing.h"
 
+#include <cmath>
 #include <string>
 #include <utility>
 
@@ -40,7 +41,7 @@ int main() {
     const Tensor A({{1.0, 1e16, -1e16}});
     const Tensor x({{1.0}, {1.0}, {1.0}});
     test::check(A.matmul(x).data()[0] == 1.0, "1 + (1e16 + (-1e16 + 0)) keeps the one");
-    test::check(throws([] { Tensor({{1.0}}).expm(); }), "expm is not available");
+    test::check(test::close(Tensor({{1.0}}).expm(), Tensor({{std::exp(1.0)}}), 1e-12), "e^1");
     test::check(throws([] { const BackendScope s("lean:cuda"); }), "no devices");
 
     if (test::oracle::available()) {
