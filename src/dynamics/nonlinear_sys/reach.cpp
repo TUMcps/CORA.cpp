@@ -80,8 +80,6 @@
 #include "cora/dynamics/dynamics/algorithms/algorithm.h"
 #include "cora/dynamics/dynamics/algorithms/name_of.h"
 #include "cora/dynamics/dynamics/cont_dynamics.h"
-#include "cora/dynamics/linear_sys/algorithms/linear_step.h"
-#include "cora/dynamics/nonlinear_sys/algorithms/error_bound.h"
 #include "cora/dynamics/nonlinear_sys/algorithms/inner_minkdiff.h"
 #include "cora/dynamics/nonlinear_sys/algorithms/linearization.h"
 #include "cora/dynamics/nonlinear_sys/algorithms/linearization_adaptive.h"

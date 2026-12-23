@@ -38,8 +38,6 @@
 #include "cora/dynamics/nonlinear_sys/algorithms/linearization.h"
 #include "cora/dynamics/dynamics/algorithms/steps.h"
 #include "cora/dynamics/dynamics/cont_dynamics.h"
-#include "cora/dynamics/linear_sys/algorithms/linear_step.h"
-#include "cora/dynamics/nonlinear_sys/algorithms/error_bound.h"
 #include "cora/dynamics/nonlinear_sys/nonlinear_sys.h"
 #include "cora/sets/poly_zonotope/poly_zonotope.h"
 #include "cora/sets/zonotope/zonotope.h"

@@ -36,11 +36,11 @@
 #include "cora/cora.h"
 
 #include <algorithm>
+#include <array>
 #include <cstdio>
 #include <cstdlib>
 #include <cstring>
 #include <iostream>
-#include <string>
 #include <vector>
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //

@@ -114,6 +114,7 @@ bool priv_closed_loop_period(const NeurNetContrSys &sys, const S &X,
     const std::vector<double> steps =
         priv_period_grid(period[0], period[1], sys.dt(), options.plant.time_step);
     std::vector<double> inner;
+    inner.reserve(steps.size());
     for (const double t : steps) {
         inner.push_back(period[0] + t);
     }
