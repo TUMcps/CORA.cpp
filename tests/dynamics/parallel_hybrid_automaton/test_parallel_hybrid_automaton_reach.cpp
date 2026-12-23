@@ -59,11 +59,14 @@ namespace {
 void sets_equal_flat() {
     const Zonotope R0(vec({1.5, 2.0}), Tensor::from_data({0.05, 0.0, 0.0, 0.05}, {2, 2}));
     const Zonotope U(vec({0.2}), Tensor::from_data({0.05}, {1, 1}));
+    // the proven reach covers no parallel automaton: the flat one takes the same steps without
+    // the swap of the time points
+    auto options = test::hybrid_alg();
+    options.time_point_swap = false;
     const HybridReachSet Rp = test::thermostats().reach(
-        {.initial_set = R0, .start_locations = {0, 0}, .t_final = 2.0, .input_set = U},
-        test::hybrid_alg());
-    const HybridReachSet Rf = test::flat().reach(
-        {.initial_set = R0, .t_final = 2.0, .input_set = {U}}, test::hybrid_alg());
+        {.initial_set = R0, .start_locations = {0, 0}, .t_final = 2.0, .input_set = U}, options);
+    const HybridReachSet Rf =
+        test::flat().reach({.initial_set = R0, .t_final = 2.0, .input_set = {U}}, options);
     bool same = Rp.branches.size() == Rf.branches.size();
     // branch by branch: the location and the last time-interval set
     for (std::size_t b = 0; same && b < Rp.branches.size(); ++b) {

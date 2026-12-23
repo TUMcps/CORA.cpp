@@ -1,7 +1,7 @@
 // test_hybrid_automaton_reach_sound - the hybrid reach with proven steps and jumps
 //
-// For the data of the lean backend HybridAutomaton::reach takes CORALean's proven algorithm, for a
-// linear and for a nonlinear flow, wherever its theorems cover the problem. The
+// HybridAutomaton::reach takes CORALean's proven algorithm on every backend, for a linear and for a
+// nonlinear flow, wherever its theorems cover the problem. The
 // states of the exact runs of the bouncing ball (all guard intersections and boxes of a cut, both
 // flows) and of simulated runs of the room heating with inputs lie in the sets of their times. The
 // specifications are checked at an instant and over a step; a final location is not entered; a
@@ -483,19 +483,20 @@ void refusals() {
                 HybridAutomaton("two", {on, aux_nonlinear_ball().locations().front()}), p, a);
 }
 
-/// The proven reach runs for the data of the lean backend wherever the theorems cover the problem,
-/// else CORA's guard intersections; the result says which.
+/// The proven reach runs on every backend wherever the theorems cover the problem, else CORA's
+/// steps and guard intersections; the result says which.
 void the_choice() {
     alg::HybridStandard a = aux_options();
     const HybridAutomaton HA = aux_clock();
-    check(!priv_takes_sound(HA.locations(), aux_clock_start(), a), "choice: not for eigen data");
+    check(priv_takes_sound(HA.locations(), aux_clock_start(), a), "choice: by default");
     const HybridReachSet R = HA.reach(aux_clock_start(), a);
-    check(!R.proven && aux_covered(R, 1.2, vec({std::exp(-1.2), 1.2})),
-          "choice: CORA's guard intersections on the default backend");
+    check(R.proven && R.branches.size() == 2 && aux_covered(R, 1.2, vec({std::exp(-1.2), 1.2})),
+          "choice: the proven steps on the default backend");
+    a.time_point_swap = false;
+    check(!HA.reach(aux_clock_start(), a).proven, "choice: CORA's for what is not covered");
     // on lean
     const BackendScope lean("lean");
     alg::HybridStandard b = aux_options();
-    check(aux_clock().reach(aux_clock_start(), b).proven, "choice: the proven reach on lean");
     b.time_point_swap = false;
     check(!aux_clock().reach(aux_clock_start(), b).proven, "choice: not covered on lean");
     b.flow = {alg::Standard{.taylor_terms = 6, .linear_step = alg::LinearStep::coralean}};

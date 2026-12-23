@@ -166,17 +166,6 @@ std::string aux_refused(const std::vector<Location> &locations, std::size_t i,
     return why;
 }
 
-/// Whether all data of the problem is on the lean backend.
-bool aux_on_lean(const std::vector<Location> &locations, const HybridReachProblem &problem) {
-    if (!problem.initial_set || !problem.initial_set->center().computes_as_lean()) {
-        return false;
-    }
-    return std::all_of(locations.begin(), locations.end(), [](const Location &loc) {
-        const auto *sys = std::get_if<LinearSys>(&loc.flow());
-        return loc.c().computes_as_lean() && (sys == nullptr || sys->A().computes_as_lean());
-    });
-}
-
 /// Whether the sound steps can read a tensor: float64 on the CPU, no gradient asked for.
 bool aux_readable(const Tensor &t) { return !t.requires_grad() && t.holds_host_doubles(); }
 
@@ -376,9 +365,8 @@ std::string priv_sound_refusal(const std::vector<Location> &locations,
 
 bool priv_takes_sound(const std::vector<Location> &locations, const HybridReachProblem &problem,
                       const alg::HybridStandard &a) {
-    // 1. the data of the lean backend that it reads, and the problems its theorems cover
-    return aux_on_lean(locations, problem) && aux_readable(locations, problem) &&
-           priv_sound_refusal(locations, problem, a).empty();
+    // 1. the proven reach for the data it reads and the problems its theorems cover
+    return aux_readable(locations, problem) && priv_sound_refusal(locations, problem, a).empty();
 }
 
 

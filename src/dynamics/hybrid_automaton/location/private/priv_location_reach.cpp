@@ -32,9 +32,9 @@
 //
 // See also: priv_pot_int, priv_pin_crossing, priv_guard_intersect, HybridAutomaton::reach
 
-// Authors:       Claude Opus 5.5
+// Authors:       Claude Opus 5.5, Claude Sonnet 5.6
 // Written:       09-November-2026
-// Last update:   22-December-2026
+// Last update:   23-December-2026
 // Reviewed:      ---
 
 // CORA authors: Matthias Althoff, Niklas Kochdumper, Mark Wetzlinger
@@ -75,6 +75,7 @@
 #include "dynamics/lin_param_sys/private/priv.h"
 #include "dynamics/linear_sys/private/priv.h"
 #include "dynamics/linear_sys/private/priv_float_step.h"
+#include "dynamics/linear_sys/private/priv_reach_standard_sound.h"
 #include "sets/cont_set/private/priv_check_finite.h"
 
 #include <algorithm>
@@ -165,6 +166,9 @@ class BundleSteps {
         std::vector<Zonotope> parts;
         parts.reserve(start_.size());
         if (!mappings_) {
+            for (StandardSoundSteps &s : sound_) {
+                parts.push_back(s.next());
+            }
             for (StandardSteps &s : steps_) {
                 parts.push_back(s.next());
             }
@@ -207,6 +211,9 @@ class BundleSteps {
         std::vector<Zonotope> parts;
         parts.reserve(start_.size());
         if (!mappings_) {
+            for (const StandardSoundSteps &s : sound_) {
+                parts.push_back(s.time_point());
+            }
             for (const StandardSteps &s : steps_) {
                 parts.push_back(s.time_point());
             }
@@ -265,13 +272,13 @@ class BundleSteps {
     }
 
     /// A linear flow: alg::Standard by the float steps (linear_step = coralean) on a single
-    /// zonotope, else by e^{A dt} on every zonotope; else the flow's own start.
+    /// zonotope, else its proven steps on every zonotope they can read; else the flow's own start.
     void init_linear(const LinearSys &sys, const Zonotope &U_state, const alg::FlowAlgorithm &flow,
                      double horizon) {
         const auto *standard = flow.get<alg::Standard>();
+        // x' = A x + u with u in B U + c
+        canonical_.emplace(sys.A(), sys.A().eye_like());
         if (standard == nullptr) {
-            // x' = A x + u with u in B U + c
-            canonical_.emplace(sys.A(), sys.A().eye_like());
             init_own(*canonical_, U_state, flow, horizon);
             return;
         }
@@ -290,13 +297,19 @@ class BundleSteps {
             float_run_.emplace(float_stepper_->run(U_state, start_[0], standard->zonotope_order));
             return;
         }
-        // x' = A x + u with u in B U + c
-        const LinearSys canonical(sys.A(), sys.A().eye_like());
-        const Tensor e_adt = (canonical.A() * dt_).expm();
-        const Interval F = canonical.correction_matrix_state(dt_, standard->taylor_terms);
-        const InputSolution in = canonical.input_solution(U_state, dt_, standard->taylor_terms);
+        std::optional<InputSolution> in;
         for (const Zonotope &Z : start_) {
-            steps_.emplace_back(Z, e_adt, F, in, standard->zonotope_order);
+            if (priv_standard_sound_applies(*canonical_, Z, U_state)) {
+                sound_.emplace_back(*canonical_, Z, U_state, dt_, horizon, standard->zonotope_order,
+                                    standard->curvature);
+                continue;
+            }
+            if (!in) {
+                in = canonical_->input_solution(U_state, dt_, standard->taylor_terms);
+            }
+            steps_.emplace_back(Z, (canonical_->A() * dt_).expm(),
+                                canonical_->correction_matrix_state(dt_, standard->taylor_terms),
+                                *in, standard->zonotope_order);
         }
     }
 
@@ -345,13 +358,14 @@ class BundleSteps {
     std::optional<PolyNonlinearStep> poly_step_;
     std::optional<Nonlinear> nonlinear_;
     std::optional<NonlinearStep> step_;
+    std::vector<StandardSoundSteps> sound_; // one per zonotope of a bundle that they can read
     std::vector<StandardSteps> steps_;
-    std::unique_ptr<FloatStepper> float_stepper_;
-    std::optional<FloatStepper::Run> float_run_;
     std::optional<alg::LinParamStandard> param_alg_;
     std::optional<LinParamMappings> mappings_;
     std::vector<LinParamStep> param_;
     // a flow of one's own: the canonical system and the problem its steps refer to, and its steps
+    std::unique_ptr<FloatStepper> float_stepper_;
+    std::optional<FloatStepper::Run> float_run_;
     std::optional<LinearSys> canonical_;
     std::unique_ptr<ReachProblem<>> own_problem_;
     std::optional<alg::Steps<>> own_;

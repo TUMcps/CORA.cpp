@@ -60,7 +60,6 @@
 #include "cora/sets/set.h"
 #include "cora/sets/zonotope/zonotope.h"
 #include "cora/specification/specification.h"
-#include "dynamics/linear_sys/private/priv_standard_stepper.h"
 #include "spec_testing.h"
 #include "testing.h"
 
@@ -134,8 +133,7 @@ alg::FlowAlgorithm aux_flow(BallFlow kind) {
     return alg::Standard{.taylor_terms = 6, .zonotope_order = 20};
 }
 
-/// A flow of one's own: CORA's steps of alg::Standard, which the location takes outside the proven
-/// reach, through a struct the library does not know.
+/// A flow of one's own: the steps of alg::Standard, through a struct the library does not know.
 struct MyFlow {
     double time_step = 0; ///< the step size, that of the location
     int taylor_terms = 6; ///< the order of the Taylor series
@@ -151,7 +149,7 @@ struct MyFlow {
     alg::Steps<> start(const LinearSys &sys, const ReachProblem<> &problem) const {
         const alg::Standard standard{
             .time_step = time_step, .taylor_terms = taylor_terms, .zonotope_order = 20};
-        return alg::Steps<>(alg::StandardStepper<Zonotope>(sys, problem, standard));
+        return standard.start(sys, problem);
     }
 };
 

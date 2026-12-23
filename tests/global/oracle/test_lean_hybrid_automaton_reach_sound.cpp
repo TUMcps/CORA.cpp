@@ -370,10 +370,6 @@ int main() {
         return 0;
     }
     test::oracle::run("hybridAutomaton.reachSound", [](test::oracle::Random &rnd) {
-        // the reach takes the proven steps for the data of the lean backend
-        if (test::oracle::pass() != "lean") {
-            return;
-        }
         Seen seen;
         linear_flows(rnd, seen);
         guards_with_rows(rnd, seen);
@@ -386,7 +382,7 @@ int main() {
         aux_print(seen);
     });
     test::oracle::run("hybridAutomaton.reachSoundNonlinear", [](test::oracle::Random & /*rnd*/) {
-        // elsewhere a flow has other steps
+        // elsewhere a nonlinear flow has other steps
         if (test::oracle::pass() != "lean") {
             return;
         }
