@@ -2,9 +2,9 @@
 //
 // The set is a polynomial zonotope, and the static linearization error (the Hessian at the
 // expansion point) stays a polynomial in the factors of the start set; only the dynamic error is
-// enclosed [1], in one pass of the adaptive algorithm per step. It is CORALean's proven step, not
-// CORA's with third derivatives. Choose it when the linearization error of Linearization is too
-// large and the polynomial zonotopes pay off.
+// enclosed [1], in one pass of the adaptive algorithm per step, without third derivatives. Choose
+// it when the linearization error of Linearization is too large and the polynomial zonotopes pay
+// off.
 //
 // Syntax:
 //           sys.reach(problem, alg::Polynomialization{.time_step = 0.01});
@@ -54,13 +54,13 @@ class NonlinearSys;
 namespace cora::dynamics::alg {
 /// The algorithm "poly" [Althoff, HSCC 2013] on polynomial zonotopes: the static linearization
 /// error (the Hessian at the expansion point) stays a polynomial in the factors of the start set,
-/// the dynamic error is enclosed. A step is CORALean's proven pass of the adaptive algorithm.
+/// the dynamic error is enclosed. A step is one pass of the adaptive algorithm at the step size.
 struct Polynomialization {
-    double time_step = 0;     ///< the step size, required
-    int taylor_terms = 4;     ///< the order of the Taylor series of the linearized system
-    int zonotope_order = 50;  ///< the sets are reduced to zonotope_order * n generators
-    double red_factor = 1e-4; ///< the share of the width a reduction of the step may add
-    int fuel = 100;           ///< the rounds of the error loop of a step
+    double time_step = 0;       ///< the step size, required
+    int taylor_terms = 4;       ///< the order of the Taylor series of the linearized system
+    int zonotope_order = 50;    ///< the sets are reduced to zonotope_order * n generators
+    double red_factor = 0.0001; ///< the share of the width a reduction of the step may add
+    int fuel = 100;             ///< the rounds of the error loop of a step
 
     // the name and the fields, for the algorithm tables of Python and the checks
     static constexpr const char *name = "polynomialization";

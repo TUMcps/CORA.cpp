@@ -61,8 +61,6 @@
 #include <vector>
 
 namespace cora::dynamics {
-
-class NonlinearSys;
 // The dynamics and the results of its operations --------------------------------------------------
 
 /// The right-hand side of f or g, given the symbolic x[0..n-1], y[0..p-1] and u[0..m-1].
@@ -220,8 +218,6 @@ class NonlinDASys : public ContDynamics {
     /// The check of a state x (n) and a guess y (p) of the operation `op`.
     void validate_state(const Tensor &x, const Tensor &y) const;
 
-    /// (f, g) as one system over (x, y) and u, derived on the first call.
-    const NonlinearSys &stacked() const;
 
   protected:
     // Implementation of ContDynamics --------------------------------------------------------------
@@ -235,6 +231,9 @@ class NonlinDASys : public ContDynamics {
     Tensor dynamics_impl(const Tensor &x, const std::optional<Tensor> &u) const override;
 
   private:
+    // (f, g) as one system over (x, y) and u, derived on the first call
+    friend const NonlinearSys &priv_dae_stacked(const NonlinDASys &sys);
+
     /// The variables of the expressions: the entries of x, then y, then u.
     std::vector<Tensor> variables(const Tensor &x, const Tensor &y, const Tensor &u) const;
     std::vector<tensor::Range> variables(const tensor::Range &x, const tensor::Range &y,

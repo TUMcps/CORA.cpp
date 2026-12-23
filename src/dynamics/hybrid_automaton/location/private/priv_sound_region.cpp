@@ -139,12 +139,13 @@ std::optional<PolyZonotope> aux_cut(const LevelSet &G, const std::vector<PolyZon
 // ===========================================  MAIN  =========================================== //
 
 std::string priv_region_refused(const Region &region) {
-    // 1. a polytope is covered
+    // 1. the level set of the region, none for a polytope
     const auto *G = std::get_if<LevelSet>(&region);
+    // 2. a polytope is covered
     if (G == nullptr) {
         return "";
     }
-    // 2. a level set whose constraints are trees
+    // 3. a level set whose constraints are trees
     const bool trees =
         std::all_of(G->equations().begin(), G->equations().end(),
                     [](const tensor::Expr &f) { return tensor::priv_dyn_expr(f).has_value(); });
@@ -156,15 +157,16 @@ bool priv_region_misses(const Region &region, const PolyZonotope &S) {
     if (const auto *P = std::get_if<Polytope>(&region)) {
         return priv_float_misses({priv_float_from(S.zonotope())}, priv_float_rows(*P));
     }
-    // 2. a level set: a constraint that no point of the box satisfies
+    // 2. a level set and the box of the set
     const auto &G = std::get<LevelSet>(region);
     const Interval B = aux_box(S);
+    // 3. a constraint that no point of the box satisfies
     for (std::size_t i = 0; i < G.equations().size(); ++i) {
         if (aux_missed(G.equations()[i], G.comp_ops()[i] == CompOp::eq, G.dim(), B)) {
             return true;
         }
     }
-    // 3. every constraint may hold
+    // 4. every constraint may hold
     return false;
 }
 
@@ -175,6 +177,7 @@ std::optional<PolyZonotope> priv_region_cut(const Region &region,
     if (const auto *P = std::get_if<Polytope>(&region)) {
         return aux_cut(*P, sets, method);
     }
+    // 2. a level set guard
     return aux_cut(std::get<LevelSet>(region), sets);
 }
 

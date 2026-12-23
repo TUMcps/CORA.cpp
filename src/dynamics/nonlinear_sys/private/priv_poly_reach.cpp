@@ -36,6 +36,8 @@
 
 // CORA authors: Matthias Althoff, Niklas Kochdumper, Mark Wetzlinger
 // CORA: contDynamics/@contDynamics/linReach.m
+// CORA: contDynamics/@contDynamics/private/priv_abstrerr_poly.m
+// CORA: contDynamics/@contDynamics/private/priv_precompStatError.m
 // CORALean: ContDynamics/NonlinearSys/Operations/LinReachPolyAdaptivePassFloat.lean
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
@@ -59,41 +61,55 @@ using namespace cora::sets;
 
 namespace cora::dynamics {
 
-// ===========================================  MAIN  =========================================== //
+// ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
-PolyNonlinearStep priv_poly_reach(const NonlinearSys &sys, const PolyZonotope &R,
-                                  const Tensor &error, const std::optional<Zonotope> &U,
-                                  const alg::Polynomialization &alg) {
-    // 1. the input set; the input 0 for a system with inputs and no input set
-    std::optional<Zonotope> V = U;
-    if (const int64_t m = sys.input_dim(); m > 0 && !V) {
-        V = Zonotope(R.center().zeros_like({m}), R.center().zeros_like({0, m}));
-    }
-    // 2. the guess of the error: 1.1 times the true error of the step before
+namespace {
+
+/// One pass of the adaptive algorithm at the step size, its reductions at red_factor, the error
+/// guessed as 1.1 times that of the step before. Raises if the error loop finds no enclosure.
+PolyAdaptivePass aux_pass(const NonlinearSys &sys, const PolyZonotope &R, const Tensor &error,
+                          const std::optional<Zonotope> &U, const alg::Polynomialization &alg) {
     Vec guess = error.data();
     for (double &e : guess) {
         e = 1.1 * e;
     }
-    // 3. one pass at the step size, its reductions at red_factor
     alg::PolynomializationAdaptive pass;
     pass.zeta_z = alg.red_factor;
     pass.taylor_terms = alg.taylor_terms;
     pass.fuel = alg.fuel;
-    const std::optional<PolyAdaptivePass> out =
-        priv_lin_reach_poly_adaptive_pass(sys, V, pass, alg.time_step, R, guess);
+    std::optional<PolyAdaptivePass> out =
+        priv_lin_reach_poly_adaptive_pass(sys, U, pass, alg.time_step, R, guess);
     if (!out) {
         CORA_FAIL(Error::reach_set_explosion,
                   "the error loop of the polynomialization found no enclosure; shorten the time "
                   "step");
     }
-    // 4. the zero independent generators of the point x*, which the sums of the pass drop and
-    // which count towards the order (CORALean keeps them)
-    const auto n = static_cast<int64_t>(out->true_error.size());
+    return std::move(*out);
+}
+
+} // namespace
+
+
+// ===========================================  MAIN  =========================================== //
+
+PolyNonlinearStep priv_poly_reach(const NonlinearSys &sys, const PolyZonotope &R,
+                                  const Tensor &error, const std::optional<Zonotope> &U,
+                                  const alg::Polynomialization &alg) {
+    // 1. the input set
+    std::optional<Zonotope> V = U;
+    // 2. the input 0 without an input set
+    if (const int64_t m = sys.input_dim(); m > 0 && !V) {
+        V = Zonotope(R.center().zeros_like({m}), R.center().zeros_like({0, m}));
+    }
+    // 3. one pass at the step size
+    const PolyAdaptivePass out = aux_pass(sys, R, error, V, alg);
+    // 4. the zero independent generators of the point x*, which the sums of the pass drop
+    const auto n = static_cast<int64_t>(out.true_error.size());
     const Zonotope zeros(R.center().zeros_like({n}), R.center().zeros_like({n, n}));
-    // 5. both sets reduced to the order, with the true error
-    return {priv_poly_reduce_cora(priv_poly_plus(out->Rti, zeros), alg.zonotope_order),
-            priv_poly_reduce_cora(priv_poly_plus(out->Rtp, zeros), alg.zonotope_order),
-            Tensor::like(error, out->true_error, {n, 1})};
+    // 5. both sets reduced to the order (the zeros count towards it), with the true error
+    return {priv_poly_reduce_cora(priv_poly_plus(out.Rti, zeros), alg.zonotope_order),
+            priv_poly_reduce_cora(priv_poly_plus(out.Rtp, zeros), alg.zonotope_order),
+            Tensor::like(error, out.true_error, {n, 1})};
 }
 
 } // namespace cora::dynamics

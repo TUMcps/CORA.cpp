@@ -6,9 +6,9 @@
 // operator w = w - N g(x, y, u), the box [-a, a] of w being guessed and accepted once that bound
 // over the states found lies strictly inside it. The points x*, y* and the matrices M ~ C F^-1,
 // N ~ F^-1, S ~ F^-1 D (F = dg/dy, C = df/dy, D = dg/dx) are plain doubles that need no
-// certificate. Every operation is CORALean's linReachLoopFloat of NonlinDASys at nearest, bit for
-// bit, so the sums run from the last index and the products are those of its intervals; that is
-// why the model is on the host and not in Tensor operations.
+// certificate. The order of every operation is fixed (the sums run from the last index, the
+// products are those of the interval corners), which is why the model is on the host and not in
+// Tensor operations.
 //
 // Syntax:
 //           DaePoint P = priv_dae_point(sys, R, y0, U, u_trans, dt);
@@ -42,7 +42,11 @@
 // Last update:   ---
 // Reviewed:      ---
 
-// CORA.cpp only: CORA's step has no bound of the rounding errors and no proof
+// CORA authors: Matthias Althoff
+// CORA: contDynamics/@nonlinDASys/linReach.m
+// CORA: contDynamics/@nonlinDASys/private/priv_linError_mixed_noInt.m
+// CORA: contDynamics/@nonlinDASys/private/priv_linError_mixed_noInt_comp.m
+// CORA.cpp: coracpp/nonlinDASys/reach
 // CORALean: ContDynamics/NonlinDASys/Operations/LinReachLoopFloat.lean
 // CORALean: ContDynamics/NonlinDASys/Operations/AlgBoundFloat.lean
 
@@ -153,7 +157,7 @@ Vec aux_concat(const Vec &a, const Vec &b) {
 // The pulled model --------------------------------------------------------------------------------
 
 /// The model of (f - M g, -N g) over z = (x, w) and u, y = y* - S (x - x*) + w, the model of (f, g)
-/// over (x, y) in new coordinates (CORALean's affinePullback).
+/// over (x, y) in new coordinates.
 struct Pulled {
     const NonlinearSys *sys; ///< (f, g) over (x, y) and u
     Tensor like;             ///< the backend
@@ -263,12 +267,16 @@ struct Pulled {
     }
 };
 
-/// The pulled model of the point, and the box of the inputs U.
+
+// The model of a step -----------------------------------------------------------------------------
+
+/// The pulled model of the point.
 Pulled aux_model(const NonlinDASys &sys, const DaePoint &P, const Tensor &like) {
     const auto n = static_cast<std::size_t>(sys.dim()),
                p = static_cast<std::size_t>(sys.constraint_dim()),
                m = static_cast<std::size_t>(sys.input_dim());
     Mat L = aux_zero(n + p, n + p), T = aux_zero(n + p, n + p);
+    // the unit rows of x with -M, then the rows -N of w and -S of y
     for (std::size_t i = 0; i < n; ++i) {
         L.at(i, i) = 1.0;
         T.at(i, i) = 1.0;
@@ -285,7 +293,8 @@ Pulled aux_model(const NonlinDASys &sys, const DaePoint &P, const Tensor &like) 
         }
         T.at(n + i, n + i) = 1.0;
     }
-    return {&sys.stacked(),
+    // the system with the points (x*, y*) and (x*, 0)
+    return {&priv_dae_stacked(sys),
             like,
             n,
             p,
@@ -324,8 +333,10 @@ Box aux_slope(const Mat &Jx, const Mat &Ju, const Mat &A, const Mat &B, const Bo
     return us.empty() ? x : aux_plus(x, part(Ju, B, U, us));
 }
 
-/// Krawczyk's box of w over X x W x U, each joined with the expansion point (CORALean's
-/// algBoundFloat).
+
+// Krawczyk's operator -----------------------------------------------------------------------------
+
+/// Krawczyk's box of w over X x W x U, each joined with the expansion point.
 Box aux_alg_bound(const Pulled &f, const Box &X, const Box &W, const std::optional<Box> &U) {
     const std::size_t d = f.n + f.p;
     const Box V = aux_join(Box{aux_concat(X.lo, W.lo), aux_concat(X.hi, W.hi)}, f.vs);
@@ -370,6 +381,9 @@ bool aux_below(const Vec &a, const Vec &b) {
     return true;
 }
 
+
+// The bounds and the inputs -----------------------------------------------------------------------
+
 /// The input set in the state space of the model: U moved by u_trans, or u_trans alone; none
 /// without inputs.
 std::optional<Zonotope> aux_inputs(const NonlinDASys &sys, const std::optional<Zonotope> &U,
@@ -383,15 +397,14 @@ std::optional<Zonotope> aux_inputs(const NonlinDASys &sys, const std::optional<Z
 }
 
 
-/// Raises for a bound beyond the largest allowed (CORA splits the set there; not ported).
+/// Raises for a bound beyond the largest allowed (the set would have to be split there).
 void aux_check_limit(const Tensor &bound, const std::vector<double> &limit) {
     const Vec b = bound.data();
     for (std::size_t i = 0; i < limit.size() && i < b.size(); ++i) {
         if (limit[i] < b[i]) {
             CORA_FAIL(Error::not_supported,
-                      "the linearization error exceeds max_error_x or max_error_y, where CORA "
-                      "splits the set; its split reads an undefined variable and aborts, and is "
-                      "not ported");
+                      "the linearization error exceeds max_error_x or max_error_y; splitting "
+                      "the set there is not supported");
         }
     }
 }
@@ -399,8 +412,7 @@ void aux_check_limit(const Tensor &bound, const std::vector<double> &limit) {
 
 // The step ----------------------------------------------------------------------------------------
 
-/// The step of the states with w in the input box [-a, a] (linReachLoopAtFloat of the model of the
-/// states alone): the sets and the accepted bound of the abstraction error.
+/// The sets of the step of the states alone and the accepted bound of their abstraction error.
 struct StateStep {
     Zonotope Rti, Rtp;
     Vec error;
@@ -494,6 +506,130 @@ StateStep aux_states(const Pulled &f, const Vec &a, const std::optional<Zonotope
     CORA_FAIL(Error::not_converged, "the error loop of the step did not converge");
 }
 
+
+// The algebraic variables -------------------------------------------------------------------------
+
+/// A box of the algebraic variables about their linearization as the relation of the point.
+DaeRelation aux_relation(const Tensor &like, const DaePoint &P, const Box &w) {
+    const auto n = static_cast<int64_t>(P.xs.size()), p = static_cast<int64_t>(P.ys.size());
+    return {priv_column(like, P.xs).squeeze(-1), priv_column(like, P.ys).squeeze(-1),
+            Tensor::like(like, P.S, {p, n}),
+            Interval(priv_column(like, w.lo).squeeze(-1), priv_column(like, w.hi).squeeze(-1))};
+}
+
+/// The box [-a, a] of w, enlarged until Krawczyk's bound over X lies strictly inside it: then
+/// every x in X has one y in the relation. Raises if none is found or the bound is not finite.
+Vec aux_start_radius(const Pulled &f, const Box &X, const std::optional<Box> &U) {
+    Vec e(f.p, 0.0);
+    for (int pass = 0; pass < 100; ++pass) {
+        const Vec a = aux_applied(e);
+        const Vec k = aux_magnitude(aux_alg_bound(f, X, Box{aux_negated(a), a}, U));
+        for (const double v : k) {
+            if (!std::isfinite(v)) {
+                CORA_FAIL(Error::reach_set_explosion,
+                          "the algebraic variables over the start set are not finite; reduce "
+                          "the initial set or lower the time_step");
+            }
+        }
+        if (aux_below(k, a)) {
+            return a;
+        }
+        e = k;
+    }
+    CORA_FAIL(Error::not_converged,
+              "no box of the algebraic variables about their linearization holds the start set; "
+              "reduce the initial set or give a closer y0_guess");
+}
+
+/// The box of w at the start of a step about the point P, from the relation (x', y', S', W) of the
+/// step before: W + (y' - y*) + S (x' - x*) + (S - S') (X - x').
+Box aux_start_box(const DaePoint &P, const DaeRelation &rel, const Box &X) {
+    const std::size_t n = P.xs.size(), p = P.ys.size();
+    const Vec xr = rel.x.data(), yr = rel.y.data(), old = rel.S.data();
+    const Mat S{p, n, P.S};
+    Mat change = aux_zero(p, n);
+    for (std::size_t k = 0; k < p * n; ++k) {
+        change.a[k] = P.S[k] + -old[k];
+    }
+    // the two points and the two slopes moved
+    const Box dy = aux_plus(aux_point(yr), aux_point(aux_negated(P.ys)));
+    const Box dx = aux_plus(aux_point(xr), aux_point(aux_negated(P.xs)));
+    const Box moved = aux_plus(X, aux_point(aux_negated(xr)));
+    const Box W = {rel.w.inf().data(), rel.w.sup().data()};
+    return aux_plus(aux_plus(W, dy),
+                    aux_plus(aux_box_of(aux_mul(aux_point_matrix(S), aux_column_of(dx))),
+                             aux_box_of(aux_mul(aux_point_matrix(change), aux_column_of(moved)))));
+}
+
+/// The accepted pass of a step: the sets of the states and the box of w over them.
+struct Accepted {
+    StateStep step;
+    Box K;
+    Vec k;
+};
+
+/// The passes of a step: the step of the states with w in [-a, a], then the bound of w over them,
+/// accepted once the bounds at the start and over the step lie strictly inside.
+Accepted aux_passes(const Pulled &f, const Vec &s, const Vec &last,
+                    const std::optional<Zonotope> &U, const Zonotope &R, const Vec &error,
+                    const alg::DaeLinearization &alg) {
+    const std::optional<Box> Ub = U ? std::optional<Box>(priv_zonotope_box(*U)) : std::nullopt;
+    Vec e(f.p);
+    for (std::size_t i = 0; i < f.p; ++i) {
+        e[i] = lean_maximum(last[i], s[i]);
+    }
+    for (int pass = 0; pass < 100; ++pass) {
+        const Vec a = aux_applied(e);
+        StateStep step = aux_states(f, a, U, R, error, alg);
+        Box K = aux_alg_bound(f, priv_zonotope_box(step.Rti), Box{aux_negated(a), a}, Ub);
+        const Vec k = aux_magnitude(K);
+        if (aux_below(s, a) && aux_below(k, a)) {
+            return {std::move(step), std::move(K), k};
+        }
+        for (std::size_t i = 0; i < f.p; ++i) {
+            e[i] = lean_maximum(k[i], s[i]);
+        }
+    }
+    CORA_FAIL(Error::not_converged, "no bound of the algebraic variables was confirmed over the "
+                                    "step; shorten the time step");
+}
+
+
+// The parts of the step ---------------------------------------------------------------------------
+
+/// The box of the set, none without one.
+std::optional<Box> aux_box_of_set(const std::optional<Zonotope> &Z) {
+    return Z ? std::optional<Box>(priv_zonotope_box(*Z)) : std::nullopt;
+}
+
+/// The bound of |w| at the start of a step: that of the box from the relation of the step before,
+/// tightened by Krawczyk's operator if it did not shrink below the last bound.
+Vec aux_start_bound(const Pulled &f, const DaePoint &P, const DaeRelation &rel, const Box &X,
+                    const std::optional<Zonotope> &U, const Vec &last) {
+    const Box W0 = aux_start_box(P, rel, X);
+    Vec s = aux_magnitude(W0);
+    if (!aux_below(s, aux_applied(last))) {
+        s = aux_magnitude(aux_alg_bound(f, X, W0, aux_box_of_set(U)));
+    }
+    return s;
+}
+
+/// The step of the accepted pass: both sets reduced to the order, the relation of y over the step,
+/// y itself and the two bounds the next step starts from.
+DaeStep aux_result(const Tensor &like, const DaePoint &P, const Accepted &found,
+                   const alg::DaeLinearization &alg) {
+    Zonotope Rti = found.step.Rti.reduce(alg.zonotope_order);
+    Zonotope Rtp = found.step.Rtp.reduce(alg.zonotope_order);
+    DaeRelation next = aux_relation(like, P, found.K);
+    Zonotope Y = priv_dae_algebraic(next, Rti);
+    return {std::move(Rti),
+            std::move(Rtp),
+            std::move(Y),
+            priv_column(like, found.step.error),
+            priv_column(like, found.k),
+            std::move(next)};
+}
+
 } // namespace
 
 
@@ -512,100 +648,35 @@ DaePoint priv_dae_point(const NonlinDASys &sys, const Zonotope &R, const Tensor 
 
 DaeRelation priv_dae_start(const NonlinDASys &sys, const DaePoint &P, const Zonotope &R,
                            const std::optional<Zonotope> &U, const Tensor &u_trans) {
-    // 1. the model of the point and the boxes of the states and inputs
+    // 1. the model of the point
     const Tensor like = R.center().expand_dims(-1);
     const Pulled f = aux_model(sys, P, like);
+    // 2. the boxes of the states and the inputs
     const Box X = priv_zonotope_box(R);
-    const std::optional<Zonotope> V = aux_inputs(sys, U, u_trans);
-    const std::optional<Box> Ub = V ? std::optional<Box>(priv_zonotope_box(*V)) : std::nullopt;
-    // 2. the box [-a, a] of w, enlarged until Krawczyk's bound over X lies strictly inside it: then
-    // every x in X has one y in the relation
-    Vec e(f.p, 0.0);
-    for (int pass = 0; pass < 100; ++pass) {
-        const Vec a = aux_applied(e);
-        const Vec k = aux_magnitude(aux_alg_bound(f, X, Box{aux_negated(a), a}, Ub));
-        for (const double v : k) {
-            if (!std::isfinite(v)) {
-                CORA_FAIL(Error::reach_set_explosion,
-                          "the algebraic variables over the start set are not finite; reduce "
-                          "the initial set or lower the time_step");
-            }
-        }
-        if (aux_below(k, a)) {
-            const auto n = static_cast<int64_t>(f.n), p = static_cast<int64_t>(f.p);
-            return {priv_column(like, P.xs).squeeze(-1), priv_column(like, P.ys).squeeze(-1),
-                    Tensor::like(like, P.S, {p, n}),
-                    Interval(priv_column(like, aux_negated(a)).squeeze(-1),
-                             priv_column(like, a).squeeze(-1))};
-        }
-        e = k;
-    }
-    CORA_FAIL(Error::not_converged,
-              "no box of the algebraic variables about their linearization holds the start set; "
-              "reduce the initial set or give a closer y0_guess");
+    const std::optional<Box> Ub = aux_box_of_set(aux_inputs(sys, U, u_trans));
+    // 3. a box [-a, a] of w that holds one y for every x in the box of R
+    const Vec a = aux_start_radius(f, X, Ub);
+    // 4. the relation
+    return aux_relation(like, P, Box{aux_negated(a), a});
 }
 
 DaeStep priv_dae_step(const NonlinDASys &sys, const DaePoint &P, const Zonotope &R,
                       const DaeRelation &rel, const Tensor &error_x, const Tensor &error_y,
                       const std::optional<Zonotope> &U, const Tensor &u_trans,
                       const alg::DaeLinearization &alg) {
-    // 1. the model of the point, the boxes of the states and the input set
+    // 1. the model of the point
     const Tensor like = R.center().expand_dims(-1);
     const Pulled f = aux_model(sys, P, like);
-    const std::size_t n = f.n, p = f.p;
+    // 2. the box of the states and the input set
     const Box X = priv_zonotope_box(R);
     const std::optional<Zonotope> V = aux_inputs(sys, U, u_trans);
-    const std::optional<Box> Ub = V ? std::optional<Box>(priv_zonotope_box(*V)) : std::nullopt;
-    // 2. the box of w at the start: W + (y' - y*) + S (x' - x*) + (S - S') (X - x') for the
-    // relation (x', y', S', W) of the step before
-    const Vec xr = rel.x.data(), yr = rel.y.data(), Sr = rel.S.data();
-    Mat dS = aux_zero(p, n), S{p, n, P.S};
-    for (std::size_t k = 0; k < p * n; ++k) {
-        dS.a[k] = P.S[k] + -Sr[k];
-    }
-    const Box dy = aux_plus(aux_point(yr), aux_point(aux_negated(P.ys)));
-    const Box dx = aux_plus(aux_point(xr), aux_point(aux_negated(P.xs)));
-    const Box W = {rel.w.inf().data(), rel.w.sup().data()};
-    const Box W0 = aux_plus(
-        aux_plus(W, dy),
-        aux_plus(aux_box_of(aux_mul(aux_point_matrix(S), aux_column_of(dx))),
-                 aux_box_of(aux_mul(aux_point_matrix(dS),
-                                    aux_column_of(aux_plus(X, aux_point(aux_negated(xr))))))));
-    // 3. the bound of |w| there
-    const Vec errY = error_y.data();
-    Vec s = aux_magnitude(W0);
-    if (!aux_below(s, aux_applied(errY))) {
-        s = aux_magnitude(aux_alg_bound(f, X, W0, Ub));
-    }
-    // 4. the passes: the step of the states with w in [-a, a], then the bound of w over them
-    Vec e(p);
-    for (std::size_t i = 0; i < p; ++i) {
-        e[i] = lean_maximum(errY[i], s[i]);
-    }
-    for (int pass = 0; pass < 100; ++pass) {
-        const Vec a = aux_applied(e);
-        StateStep step = aux_states(f, a, V, R, error_x.data(), alg);
-        const Box K = aux_alg_bound(f, priv_zonotope_box(step.Rti), Box{aux_negated(a), a}, Ub);
-        const Vec k = aux_magnitude(K);
-        if (aux_below(s, a) && aux_below(k, a)) {
-            // 5. the sets reduced to the order, y over the step and the relation
-            Zonotope Rti = step.Rti.reduce(alg.zonotope_order);
-            Zonotope Rtp = step.Rtp.reduce(alg.zonotope_order);
-            DaeRelation next{
-                priv_column(like, P.xs).squeeze(-1), priv_column(like, P.ys).squeeze(-1),
-                Tensor::like(like, P.S, {int64_t(p), int64_t(n)}),
-                Interval(priv_column(like, K.lo).squeeze(-1), priv_column(like, K.hi).squeeze(-1))};
-            Zonotope Y = priv_dae_algebraic(next, Rti);
-            return {std::move(Rti),       std::move(Rtp),
-                    std::move(Y),         priv_column(like, step.error),
-                    priv_column(like, k), std::move(next)};
-        }
-        for (std::size_t i = 0; i < p; ++i) {
-            e[i] = lean_maximum(k[i], s[i]);
-        }
-    }
-    CORA_FAIL(Error::not_converged, "no bound of the algebraic variables was confirmed over the "
-                                    "step; shorten the time step");
+    // 3. the bound of |w| at the start, from the relation of the step before
+    const Vec last = error_y.data();
+    const Vec s = aux_start_bound(f, P, rel, X, V, last);
+    // 4. the passes until the bound of w holds over the step
+    const Accepted found = aux_passes(f, s, last, V, R, error_x.data(), alg);
+    // 5. the sets reduced to the order, y over the step and the bounds
+    return aux_result(like, P, found, alg);
 }
 
 DaeStep priv_dae_reach_step(const NonlinDASys &sys, const Zonotope &R, const Tensor &y0,
@@ -629,13 +700,14 @@ DaeStep priv_dae_reach_step(const NonlinDASys &sys, const Zonotope &R, const Ten
 }
 
 Zonotope priv_dae_algebraic(const DaeRelation &rel, const Zonotope &R) {
-    // 1. y* - S (R - x*) + W, every point and box with one generator per axis, the zero ones too,
-    // as CORALean's sum has them: they count toward the order of a later reduction
+    // 1. every point as a zonotope with one zero generator per axis: they count toward the order
     const Tensor x0 = rel.x * -1.0, y0 = rel.y;
     const Zonotope Rrel = R + Zonotope(x0, x0.zeros_like({x0.size(0), x0.size(0)}));
     const Zonotope Y(y0, y0.zeros_like({y0.size(0), y0.size(0)}));
+    // 2. the box of w with one generator per axis
     const Tensor c = rel.w.center();
     const Tensor r = (rel.w.sup() - c).maximum(c - rel.w.inf());
+    // 3. y* - S (R - x*) + W
     return (Y + Rrel.linear_map(rel.S * -1.0)) + Zonotope(c, r.expand_dims(-1).diag());
 }
 

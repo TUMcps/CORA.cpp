@@ -35,6 +35,9 @@
 
 namespace cora::dynamics {
 
+/// (f, g) as one system over (x, y) and u, derived on the first call.
+const NonlinearSys &priv_dae_stacked(const NonlinDASys &sys);
+
 /// The point and the matrices a step linearizes with, plain doubles that need no certificate:
 /// x*, y*, M ~ C F^-1 (n, p), N ~ F^-1 (p, p), S ~ F^-1 D (p, n), row by row, and u*.
 struct DaePoint {

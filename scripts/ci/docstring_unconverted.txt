@@ -17,7 +17,6 @@ src/dynamics/linear_sys/private/priv_verify_exp_ball.h
 src/dynamics/linear_sys_dt/private/priv.h
 src/dynamics/neur_net_contr_sys/private/priv_holds.h
 src/dynamics/nonlin_das_sys/private/priv.h
-src/dynamics/nonlin_das_sys/private/priv_dae_lin_reach.cpp
 src/dynamics/nonlin_das_sys/private/priv_on_columns.h
 src/dynamics/nonlinear_sys/private/priv.h
 src/dynamics/nonlinear_sys/private/priv_adaptive.h
@@ -27,7 +26,6 @@ src/dynamics/nonlinear_sys/private/priv_lin_reach.cpp
 src/dynamics/nonlinear_sys/private/priv_lin_reach_adaptive_pass.cpp
 src/dynamics/nonlinear_sys/private/priv_lin_reach_poly.cpp
 src/dynamics/nonlinear_sys/private/priv_poly_adaptive.h
-src/dynamics/nonlinear_sys/private/priv_poly_reach.cpp
 src/dynamics/nonlinear_sys/private/priv_tune_adaptive.cpp
 src/dynamics/nonlinear_sys_dt/private/priv.h
 src/dynamics/nonlinear_sys_dt/private/priv_identify.cpp

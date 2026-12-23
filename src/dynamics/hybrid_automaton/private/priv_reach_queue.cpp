@@ -11,6 +11,7 @@
 // Syntax:
 //           R = priv_reach_queue(at, problem, alg, specs);
 //           R = priv_reach_queue(at, problem, alg, specs, sound);
+//           R = priv_reach_queue(at, problem, alg, specs, sound, poly);
 //
 // Inputs:
 //           at - the location of an index
@@ -19,6 +20,8 @@
 //           specs - the specifications with their locations
 //           sound - the proven visits, taken if given (HybridAutomaton only); optional, default:
 //             none
+//           poly - the proven visits over polynomial zonotopes, taken if given; optional,
+//             default: none
 //
 // Outputs:
 //           R - the branches, and whether every specification held

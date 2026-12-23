@@ -410,7 +410,7 @@ follows CORA's `initReach`.
 | `NonlinDASys.FloatModel.steadyStateFloat` (`SteadyStateFloat.lean`) | the same loop on the stacked state `(x, y)` with `M = [A C; D F]` | yes, `steadyState.m`, with the same certificate |
 | `NonlinDASys.OutputFloatModel.outputSetLinearFloat` (`OutputSetLinearFloat.lean`) | the output set for a linear output | CORA.cpp ports no `outputSet` (the default output is the state) |
 | `NonlinDASys.reachFloat` (`ReachFloat.lean`) | the reduced ordinary system `x' = f(x, h(x, u), u)` run as `NonlinearSys.reachFloat`, `y` eliminated by a supplied `ReducedModel` | own: no `initReach`, no linearization of `g` |
-| `NonlinDASys.linReach`, `linError`, `initReach` (real layer, `Operations/`) | CORA's step with the sign and the coupling of the error corrected; the split decision an argument | CORA.cpp's `priv_dae_lin_reach` and `priv_dae_lin_error` follow these; `priv_dae_lin_error` has its float layer `NonlinDASys.linErrorFloat` (below) |
+| `NonlinDASys.linReach`, `linError`, `initReach` (real layer, `Operations/`) | CORA's step with the sign and the coupling of the error corrected; the split decision an argument | CORA.cpp's steps of `reach` are `NonlinDASys.reachLoopFloat` (below) |
 
 | op (proposed) | request fields | reply |
 |---|---|---|
@@ -418,24 +418,17 @@ follows CORA's `initReach`.
 | `nonlinDASys.steadyState` | `f`, `g`, `x0`, `y0`, `u0`, `tol` | `x`, `y` (vectors) or `null` |
 
 The coverage rows `consistentInitialState` and `steadyState` are oracle debt until then; `initReach`,
-`linReach` and `post` have no float layer and stay `property`.
+`linReach` and `post` are the steps of `reach` (below).
 
-### The linearization error of a step (CORA.cpp#602)
+### The steps of a differential-algebraic system
 
-`nonlinDASys.linError` serves `NonlinDASys.linErrorFloat`, the steps of `priv_dae_lin_error` at
-nearest, for the whole system and for a decomposition. Its inputs are the linearization (`x*`,
-`y*`, `u*`, `g*`, `D`, `E`, `F^-1`, `C F^-1`), the sets `R`, `V_y` and `U0`, the decomposition, the
-orders, and the second derivatives that `hessian_enclosure` returned. Those come from the system's
-symbolic derivatives, another file's work; `test_lean_nonlin_das_sys_lin_error` records them with
-`priv_trace_dae_hessians`. The oracle forms the boxes they are asked for (compared with the recorded
-ones), the set of `(x, y, u)` and its reduction, the midpoints and radii, the quadratic map, the
-combination by `C F^-1`, the subsystems' sums, and the algebraic variables. Every set and bound
-agrees bit for bit on the lean backend. `linReach` (`priv_dae_lin_reach`) stays `property`: its
-affine step is `priv_affine_step`'s, which has no bit-exact mirror. `initReach` and `post`
-(`reach.cpp`) take that step as an input: `test_lean_nonlin_das_sys_steps` checks what they pass it
-(the first input row, `u* = c_U + u_trans` against the oracle, the consistent `y`, the errors) and
-post's reductions against the oracle's Girard reduction, with eigen's exponential through
-`priv_affine_step_set_expm`.
+`nonlinDASys.reach` serves `NonlinDASys.reachLoopFloat`, the steps of `priv_dae_step` at nearest:
+`x' = f - M g` with `y` about its linearization, bounded by Krawczyk's operator, as an input of the
+step of the ordinary system. The request carries the trees of `f` and `g` over `(x, y)` and `u`, the
+start set and relation, the input set, and the points and matrices of every step (plain doubles
+that CORA.cpp proposes). `test_lean_nonlin_das_sys_reach` agrees bit for bit on the lean backend:
+the sets over and at the end of every step, the algebraic variables, their boxes and both bounds.
+
 ## Level set guards (PR "nln-levelset-c")
 
 CORALean states the unsolvable-case enclosure of a level set and a polynomial zonotope as a real

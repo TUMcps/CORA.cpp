@@ -40,7 +40,6 @@
 
 #include "cora/dynamics/nonlin_das_sys/nonlin_das_sys.h"
 #include "cora/dynamics/dynamics/dynamics.h"
-#include "cora/dynamics/nonlinear_sys/nonlinear_sys.h"
 #include "cora/global/error.h"
 #include "cora/global/expr.h"
 #include "cora/global/settings.h"
@@ -129,19 +128,6 @@ NonlinDASys::NonlinDASys(const DaeDynamics &f, const DaeDynamics &g, int64_t n, 
     }
     // 7. the Jacobian of (f, g) over z, row-major
     jacobian_ = aux_jacobian(f_, g_, n + p + m);
-}
-
-const NonlinearSys &NonlinDASys::stacked() const {
-    // 1. the rows of f then g over the variables (x, y, u) as they stand
-    std::call_once(second_->once_stacked, [&] {
-        std::vector<Expr> rows = f_;
-        rows.insert(rows.end(), g_.begin(), g_.end());
-        second_->stacked = std::make_shared<const NonlinearSys>(
-            [rows](const std::vector<Expr> &, const std::vector<Expr> &) { return rows; }, n_ + p_,
-            m_);
-    });
-    // 2. the system
-    return *second_->stacked;
 }
 
 } // namespace cora::dynamics

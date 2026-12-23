@@ -101,6 +101,7 @@ AbstractionError priv_abstrerr_lin(const NonlinearSys &sys, const sets::Zonotope
                                    const Linearized &lin, const std::optional<sets::Zonotope> &U0,
                                    const alg::Linearization &alg);
 
+
 // The steps ---------------------------------------------------------------------------------------
 
 /// The loop of CORA's linReach that every algorithm shares: the error is guessed as 1.1 times

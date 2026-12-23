@@ -9,10 +9,9 @@
 // is pinned to a time point.
 //
 // Syntax:
-//           if (priv_takes_sound_poly(locations, problem, a)) {
-//               SoundPolyReach run(locations, problem, a);
-//               LocationResult visit = run.visit(location, set, time, specs);
-//           }
+//           bool takes = priv_takes_sound_poly(locations, problem, a);
+//           std::string why = priv_sound_poly_refusal(locations, a);
+//           LocationResult visit = run.visit(location, set, time, specs);
 //
 // Inputs:
 //           locations - the locations of the automaton

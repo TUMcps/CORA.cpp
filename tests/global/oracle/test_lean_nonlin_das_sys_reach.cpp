@@ -1,5 +1,4 @@
-// test_lean_nonlin_das_sys_reach - the steps of a differential-algebraic system against the
-// CORALean oracle
+// test_lean_nonlin_das_sys_reach - the steps of a differential-algebraic system against the oracle
 //
 // The oracle's nonlinDASys.reach (reachLoopFloat) is priv_dae_step at nearest, bit for bit: with
 // the points and matrices that CORA.cpp proposed for its steps, the relation of the first one and
@@ -150,6 +149,7 @@ void aux_compare(const std::string &what, const System &s, const Zonotope &R0,
                        .set("g", aux_trees(g, n + p))
                        .set("tuning", int64_t(53))
                        .set("X0", aux_wire(R0))
+                       // the relation of the first step, then the point of every step
                        .set("relation", Json::object()
                                             .set("xStar", aux_wire(first->x.expand_dims(-1)))
                                             .set("yStar", aux_wire(first->y.expand_dims(-1)))
@@ -163,6 +163,7 @@ void aux_compare(const std::string &what, const System &s, const Zonotope &R0,
     if (m > 0) {
         request.set("U", aux_wire(Uz));
     }
+    // the sets of every step, bit for bit
     const cora::lean::Reply reply{cora::lean::dtype(), cora::lean::call(request)};
     const std::vector<cora::lean::Reply> theirs = reply.list("steps");
     test::check(theirs.size() == mine.size(), what + ": the same steps");
@@ -183,6 +184,7 @@ void aux_compare(const std::string &what, const System &s, const Zonotope &R0,
         test::check(oracle::agree(at + ": algebraic", mine[k].algebraic,
                                   cora::lean::Zonotope(zono("algebraicInterval"))),
                     at + ": y over the step");
+        // y at the end of the step, the box of w and the two bounds
         const Zonotope end = priv_dae_algebraic(mine[k].relation, mine[k].time_point);
         test::check(oracle::agree(at + ": algebraic at the end", end,
                                   cora::lean::Zonotope(zono("algebraicPoint"))),
@@ -249,6 +251,7 @@ int main() {
                     Tensor::from_data({0.2, 0.1}, {2}),
                     Zonotope(Tensor::from_data({0.1}, {1}), Tensor::from_data({0.02}, {1, 1})),
                     Tensor::from_data({0.25}, {1}), 4, {.time_step = 0.02, .zonotope_order = 3});
+        // the branch of the guess, and trigonometric equations
         aux_compare("circle, lower branch", circle_system(),
                     Zonotope(Tensor::from_data({0.6}, {1}), Tensor::from_data({0.01}, {1, 1})),
                     Tensor::from_data({-0.8}, {1}), std::nullopt, Tensor::zeros({0}), 3,

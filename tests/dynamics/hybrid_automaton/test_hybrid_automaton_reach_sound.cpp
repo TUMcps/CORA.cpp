@@ -277,6 +277,7 @@ void degenerate_cut_keeps_the_crossing() {
         {Location("first", below(m, -0.9811), {Transition(plane(m, -0.9811), I, 1)}, two),
          Location("second", below(n, 0.9811), {Transition(plane(n, 0.9811), I, 2)}, two),
          Location("third", below({1.0, 0.0, 0.0, 0.0, 0.0}, 1000.0), {}, two)});
+    // the start box of the fixture
     Tensor G = vec({0.010000000000000009, 0.010000000000000009, 0.010000000000000009,
                     0.010000000000000009, 0.050000000000000044})
                    .expand_dims(-1)
@@ -319,6 +320,7 @@ void level_sets_are_covered() {
                              {Location("outside", LevelSet(-ring, 2, CompOp::le),
                                        {Transition(LevelSet(-ring, 2, CompOp::eq), I, 1)}, sys),
                               Location("inside", LevelSet(ring, 2, CompOp::le), {}, sys)});
+    // the two steps
     const std::vector<alg::FlowAlgorithm> steps{
         alg::Linearization{.taylor_terms = 3,
                            .zonotope_order = 20,
