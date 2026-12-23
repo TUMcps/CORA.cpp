@@ -1,5 +1,5 @@
 {
- "coralean_commit": "0bd29e913718c0bd8bc04a9ead1086f8ef64513d",
+ "coralean_commit": "54f1f6ef649e0c556a8fabd6f41c2c179dbbc705",
  "rule": "A test certifies a row (status oracle) only if the oracle operations the row depends on are proven: the CORALean definition an operation evaluates has a theorem that it is sound (encloses, exact, inner, or a sound verdict) that names it and covers the path the nearest run takes, or the operation computes nothing to prove (trivial, reviewed). What the script cannot establish is not certified. #641",
  "operations": {
   "capsule.center": {
@@ -11354,6 +11354,10 @@
     {
      "name": "CORALean.Specification.check_sound",
      "states": "sound verdict"
+    },
+    {
+     "name": "aux_holds_of_check (private, ContDynamics/NeurNetContrSys/Theorems/CheckReachFloatSound.lean)",
+     "states": "the verdict implies the property"
     }
    ],
    "status": "proven",
