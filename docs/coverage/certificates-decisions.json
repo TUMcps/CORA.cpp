@@ -32,12 +32,6 @@
    ],
    "reason": "test_lean_zono_bundle.cpp calls is_intersecting with \"approx\" and with the default \"exact\""
   },
-  "Zonotope.contains": {
-   "values": [
-    "approx:st"
-   ],
-   "reason": "test_lean_zonotope_set_operations.cpp calls contains(S, \"approx:st\"), never the default \"exact\""
-  },
   "Zonotope.enclose_points": {
    "values": [
     "stursberg"
@@ -348,6 +342,17 @@
    "flags": [
     "dtype:certifyField",
     "dtype:dops.guaranteed"
+   ]
+  },
+  "hybridAutomaton.reachSoundNonlinear": {
+   "status": "proven",
+   "reason": "the handler runs `ExprAutomaton.reachSoundFloat`; `ExprAutomaton.reachSoundFloat_outer` holds for every run up to `tFinal`, with no hypothesis on the automaton or the options",
+   "limits": "runs that do not enter a final location, reach at error_bound loop, tensor order 2 and linear_step closed_form",
+   "lean": [
+    "ExprAutomaton.reachSoundFloat"
+   ],
+   "theorems": [
+    "ExprAutomaton.reachSoundFloat_outer"
    ]
   },
   "interval.and": {
@@ -885,8 +890,9 @@
    "flags": [
     "dtype:dops.guaranteed"
    ],
-   "limits": "chains of dense, convolution, batch normalization and average pooling layers with ReLU; no CROWN windows, no product planes; the closing attack is `verifyPgd`'s"
+   "limits": "chains of dense, convolution, batch normalization and average pooling layers with ReLU; residual graphs and CROWN's windows among them; no product planes; the closing attack is `verifyPgd`'s"
   },
+  "neuralNetwork.verifyReluBab": {"status": "proven", "reason": "the handler runs `Float.SetBasedNet.verifyReluBab`; `unsat` is `SetBasedNet.verifyReluBab_verified` (on a graph `verifyReluBab_graph_verified`) at any order of the splits, slopes and multipliers (`guides`); it answers `unsat` or `unknown`.", "lean": ["Float.SetBasedNet.verifyReluBab"], "theorems": ["Float.SetBasedNet.verifyReluBab_verified", "Float.SetBasedNet.verifyReluBab_graph_verified"], "flags": ["dtype:dops.guaranteed"], "limits": "no Farkas steps, no slope steps at the root, no points checked on the way"},
   "neuralNetwork.verifyHeuristic": {
    "status": "conditional",
    "reason": "covers the input-split score inside the proven configuration of neuralNetwork.verifyZonotack; its use for neuron splits and ReLU rows is outside CORALean's verify"
@@ -894,7 +900,7 @@
   "neuralNetwork.verifyZonotack": {
    "status": "proven",
    "reason": "the handler runs `Float.SetBasedNet.verify` with CORA.cpp's order of Fourier-Motzkin, splits (`split_choices`) and ReLU rows (`relu_row_choices`); `unsat` is `SetBasedNet.verify_encloseChain_verified` (bounding conzonotope) or `verify_crownBounding_verified` (`zonotope-alpha` / `backward_bound`), `sat` `verify_falsified`; any split covers (`verify_children_cover`). `dops.guaranteed` refuses a negative margin only, and the probe of `step_rescale` is the test whether a box stopped moving, which only ends the refinement.",
-   "limits": "chains of dense, convolution, batch normalization and average pooling layers with ReLU; no clamp by a remembered neuron split, no dual certificate, no folded bounding; a limited `num_init_gens` needs the input_split_heuristic zono-norm-gradient and a limited `num_init_gens` or `num_approx_err` the alpha_method \"crown\"",
+   "limits": "chains and residual graphs (max pooling among them) of dense, convolution, batch normalization and average pooling layers with ReLU; no dual certificate, no folded bounding; a limited `num_init_gens` needs the input_split_heuristic zono-norm-gradient and a limited `num_init_gens` or `num_approx_err` the alpha_method \"crown\"",
    "lean": [
     "Float.SetBasedNet.verify"
    ],
@@ -1972,6 +1978,10 @@
   "coracpp/global/linprog": "test_lean_linprog compares the raw solver answers (`linprogFloat`, no theorem); what is proven is the check of them, row coracpp/global/linprog_certify",
   "contSet/polytope/priv_feasiblePoint": "the feasible point is the solver's raw answer (`chebyshevCenterFloat`, no theorem)",
   "coracpp/polytope/solver_programs": "the answers no theorem covers (Chebyshev center, hull membership, extreme points, points of maxima and supports): the solver's",
+  "contSet/contSet/contains_": "of zonotopes the test calls the default \"exact\", which is not proven: its \"inside\" is not checked",
+  "contSet/interval/contains_": "of zonotopes the test calls the default \"exact\", which is not proven: its \"inside\" is not checked; what the test asks of the interval itself is for points only",
+  "contSet/zonotope/contains_": "no method is proven: an \"inside\" is the word of the solver or of a tolerance and is not checked",
+  "contSet/zonotope/priv_reduceScale": "what is proven is the check that the scaled template contains the zonotope, and only while the programs are checked; the scales are the solver's",
   "contSet/zonotope/isFullDim": "the library answers with a numerical rank or eigenvalues against a tolerance and does not run the proven check (a wrong true is known for scaled flat sets)",
   "contSet/polytope/isFullDim": "the library answers with a numerical rank or eigenvalues against a tolerance and does not run the proven check (a wrong true is known for scaled flat sets)",
   "contSet/ellipsoid/isFullDim": "the library answers with a numerical rank or eigenvalues against a tolerance and does not run the proven check",

@@ -223,7 +223,7 @@ Tensor aux_interval_gradient(const ZonoNet &net, const Tensor &x, const Tensor &
         check_deadline(net.deadline);
         mids.push_back((lo.back() + hi.back()) * 0.5);
         rads.push_back((hi.back() - lo.back()) * 0.5);
-        const Tensor mid = net.linear(k, mids) + net.b[k];
+        const Tensor mid = net.linear(k, mids);
         const Tensor rad = net.linear(k, rads, true);
         plo.push_back(mid - rad);
         phi.push_back(mid + rad);
@@ -838,7 +838,7 @@ SplitRows ConZonotopeBounding::aux_split_constraints(const Tensor &xi, const Ten
                                                      const Artifacts &art) const {
     const ZonoNet &net = *net_;
     const int64_t B = xi.shape()[0], q = net.q, pieces = o_.num_splits;
-    std::vector<Tensor> rows, offsets, ids, dummy;
+    std::vector<Tensor> rows, offsets, ids, dummy, raises;
     // the neuron splits: the best k neurons of all layers by the heuristic
     if (o_.num_neuron_splits > 0 && pieces > 1) {
         const int64_t k = o_.num_neuron_splits;
@@ -855,6 +855,7 @@ SplitRows ConZonotopeBounding::aux_split_constraints(const Tensor &xi, const Ten
         const Tensor top = heuristic(o_.neuron_split_heuristic).look_ahead
                                ? aux_look_ahead(xi, ri, ci, si, art, all, k)
                                : all.topk(k, 1).second;
+        // the chosen neurons in the tests' record
         if (ZonotackTrace *trace = aux_trace()) {
             std::vector<int64_t> widths;
             widths.reserve(art.out.layers.size());
@@ -865,7 +866,8 @@ SplitRows ConZonotopeBounding::aux_split_constraints(const Tensor &xi, const Ten
         }
         // the generator column, the pieces and the id of each chosen neuron, layer by layer
         Tensor R = xi.zeros_like({B, k, q}), off = xi.zeros_like({B, k, pieces - 1});
-        Tensor nid = xi.zeros_like({B, k});
+        Tensor nid = xi.zeros_like({B, k}), raise = nid;
+        // each layer's share of the chosen neurons
         int64_t start = 0;
         for (const ZonoLayerRecord &rec : art.out.layers) {
             const int64_t n = rec.l.shape()[1];
@@ -877,13 +879,15 @@ SplitRows ConZonotopeBounding::aux_split_constraints(const Tensor &xi, const Ten
                 aux_pieces_offsets(aux_at(rec.l, j), aux_at(rec.u, j), aux_at(rec.c_in, j), pieces,
                                    o_.neuron_split_position);
             off = Tensor::where(inside.expand_dims(-1), pieces_at, off);
-            nid = priv_remember_splits(nid, inside, j, rec.dr_in, rec.first_id, pieces,
-                                       o_.remember_point_splits_only);
+            std::tie(nid, raise) =
+                priv_remember_splits(nid, raise, inside, j, rec.dr_in, rec.first_id, pieces,
+                                     o_.remember_point_splits_only);
             start += n;
         }
         rows.push_back(R);
         offsets.push_back(off);
         ids.push_back(nid);
+        raises.push_back(raise);
         dummy.push_back(top.greater_equal(top.full_like({1}, double(start))));
     }
     // the input splits: the best input generators, cut at equal distances in [-1, 1]
@@ -909,15 +913,16 @@ SplitRows ConZonotopeBounding::aux_split_constraints(const Tensor &xi, const Ten
         offsets.push_back(
             Tensor::like(xi, cuts, {1, 1, pieces - 1}).broadcast_to({B, nd, pieces - 1}));
         ids.push_back(xi.zeros_like({B, nd}));
+        raises.push_back(xi.zeros_like({B, nd}));
         dummy.push_back(xi.zeros_like({B, nd}));
     }
     // no split: no rows
     if (rows.empty()) {
         return {xi.zeros_like({B, 0, q}), xi.zeros_like({B, 0, std::max<int64_t>(pieces - 1, 1)}),
-                xi.zeros_like({B, 0}), xi.zeros_like({B, 0})};
+                xi.zeros_like({B, 0}), xi.zeros_like({B, 0}), xi.zeros_like({B, 0})};
     }
     return {Tensor::concat(rows, 1), Tensor::concat(offsets, 1), Tensor::concat(ids, 1),
-            Tensor::concat(dummy, 1)};
+            Tensor::concat(dummy, 1), Tensor::concat(raises, 1)};
 }
 
 
@@ -1032,16 +1037,20 @@ ConZonotopeBounding::aux_refine(const Tensor &ci, const Tensor &si, const Artifa
             side[std::size_t(s)] = t[std::size_t(s)] == 0 ? 1.0 : -1.0;
         }
         // the bounds of the piece: x >= lower and x <= upper (NaN: none)
-        const Tensor lower = padded.take_along_axis(Tensor::like(padded, t, {1, ps, 1}), 2);
-        const Tensor upper = padded.take_along_axis(Tensor::like(padded, t1, {1, ps, 1}), 2);
+        const Tensor lo = padded.take_along_axis(Tensor::like(padded, t, {1, ps, 1}), 2);
+        const Tensor hi = padded.take_along_axis(Tensor::like(padded, t1, {1, ps, 1}), 2);
+        // a row whose raise overflowed (or is NaN) bounds nothing
+        const Tensor up = split.raise.expand_dims(-1);
+        const Tensor lower = Tensor::where(up.isfinite(), lo, nan);
+        const Tensor upper = Tensor::where(up.isfinite(), hi, nan);
         const Tensor zero = split.rows.zeros_like();
         const Tensor lo_row = Tensor::where(lower.isnan(), zero, split.rows.negative());
         const Tensor up_row = Tensor::where(upper.isnan(), zero, split.rows);
         Cs.push_back(Tensor::stack({lo_row, up_row}, 2).reshape({B, 2 * ps, q}));
         const Tensor none = lower.zeros_like();
         ds.push_back(
-            Tensor::stack({Tensor::where(lower.isnan(), none, lower.negative()).squeeze(-1),
-                           Tensor::where(upper.isnan(), none, upper).squeeze(-1)},
+            Tensor::stack({Tensor::where(lower.isnan(), none, lower.negative() + up).squeeze(-1),
+                           Tensor::where(upper.isnan(), none, upper + up).squeeze(-1)},
                           2)
                 .reshape({B, 2 * ps}));
         // the signed ids of the two-piece splits, and the duplicates of dummy ones

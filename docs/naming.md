@@ -276,6 +276,7 @@ changed, and the reasons are listed below.
 | `options.zonotopeOrder` | `zonotope_order` | `zonotope_order` |
 | `options.linAlg = 'standard'` | `alg::Standard{...}` | `alg="standard"` |
 | CORA.cpp only: the steps of `standard` | `alg::Standard::method`: `StandardMethod::automatic` (sound on the lean backend, else CORA's), `sound`, `cora` | `method="auto"`, `"sound"`, `"cora"` |
+| CORA.cpp only: the curvature of the sound steps | `alg::Standard::curvature`: `Curvature::automatic` (`speed` with a constant input, else `matrix`), `matrix` (from `x`), `speed` (from `A x + u`, tighter at a rest point) | `curvature="auto"`, `"matrix"`, `"speed"` |
 | `options.linAlg = 'wrapping-free'` | `alg::WrappingFree{...}` | `alg="wrapping_free"` |
 | `options.linAlg = 'fromStart'` | `alg::FromStart{...}` | `alg="from_start"` |
 | `options.linAlg = 'decomp'`, `options.partition` | `alg::Decomposition{...}`, `partition` (0-based blocks) | `alg="decomposition"`, `partition=[[0, 1], [2, 2]]` |
@@ -291,7 +292,7 @@ changed, and the reasons are listed below.
 | `reachSet` | `ReachSet<S>` (`ReachSet<>` for zonotopes) | `cora.dynamics.ReachSet` |
 | `R.timeInterval.set` | `R.time_interval` | `R.time_interval` |
 | `R.timePoint.set` | `R.time_point` | `R.time_point` |
-| `[res, fals, savedata]` of verify | `VerifyResult{verified, falsification, ...}` | `cora.dynamics.VerifyResult` |
+| `[res, fals, savedata]` of verify | `VerifyResult{verified, falsification, decided_by, ...}` | `cora.dynamics.VerifyResult` |
 | `savedata.tComp` | `computation_time` | `computation_time` |
 | `nrSteps` | `num_steps` | `num_steps` |
 | `specification(S, 'safeSet')` | `Specification::safe_set(S)` | `cora.specification.Specification.safe_set(S)` |

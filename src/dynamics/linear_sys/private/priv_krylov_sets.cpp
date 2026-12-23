@@ -258,7 +258,7 @@ std::pair<Box, Box> aux_boxes(const std::pair<Vec, Vec> &J, const Vec &I_lo, con
     const size_t o = I_lo.size();
     std::pair<Box, Box> out{{Vec(o), Vec(o)}, {Vec(o), Vec(o)}};
     const auto box = [](double lo, double hi, Box &b, size_t r) {
-        b.c[r] = lean_half(lo + hi);
+        b.c[r] = lean_half_rounded(lo + hi);
         b.radius[r] = lean_maximum(hi - b.c[r], b.c[r] - lo);
     };
     for (size_t r = 0; r < o; ++r) {
@@ -309,10 +309,10 @@ std::vector<Column> aux_lin_comb(const End &Zs, const End &Ze, const Box &ti,
     store.assign(2 * h + 1, Vec(o));
     for (size_t r = 0; r < o; ++r) {
         for (size_t i = 0; i < h; ++i) {
-            store[i][r] = lean_half((*Zs.G[i])[r] + (*Ze.G[i])[r]);
-            store[h + i][r] = lean_half((*Zs.G[i])[r] - (*Ze.G[i])[r]);
+            store[i][r] = lean_half_rounded((*Zs.G[i])[r] + (*Ze.G[i])[r]);
+            store[h + i][r] = lean_half_rounded((*Zs.G[i])[r] - (*Ze.G[i])[r]);
         }
-        store[2 * h][r] = lean_half(Zs.c[r] - Ze.c[r]);
+        store[2 * h][r] = lean_half_rounded(Zs.c[r] - Ze.c[r]);
     }
     std::vector<Column> gens;
     gens.reserve(store.size() + o);
@@ -331,7 +331,7 @@ Zonotope aux_time_interval(const End &Zs, const End &Ze, const Box &ti, int orde
     const size_t o = Zs.c.size();
     Vec c(o);
     for (size_t r = 0; r < o; ++r) {
-        c[r] = lean_half(Zs.c[r] + Ze.c[r]) + ti.c[r];
+        c[r] = lean_half_rounded(Zs.c[r] + Ze.c[r]) + ti.c[r];
     }
     std::vector<Vec> store;
     const std::vector<Column> gens = aux_lin_comb(Zs, Ze, ti, store);

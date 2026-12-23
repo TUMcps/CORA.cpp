@@ -57,17 +57,10 @@ using Vec = std::vector<double>;
 
 // Floats and rows ---------------------------------------------------------------------------------
 
-/// The rows a x <= r on the h factors, row-major.
-struct Rows {
-    int64_t h = 0;
-    Vec a, r;
-    std::size_t count() const { return r.size(); }
-};
-
 /// The rows that absorbRounding makes of the constraints: C x <= d, then A x <= b and -A x <= -b.
 /// The right-hand side is d + 0 (the slack and the error interval of a float set are zero).
-Rows aux_rows(const ConZonotope::Cut &cut) {
-    Rows rows;
+FactorRows aux_rows(const ConZonotope::Cut &cut) {
+    FactorRows rows;
     rows.h = cut.G.shape()[0];
     const Vec C = priv_host_rows(cut.C), d = priv_host_rows(cut.d), A = priv_host_rows(cut.A),
               b = priv_host_rows(cut.b);
@@ -103,7 +96,7 @@ double aux_rest(const double *a, const Vec &lo, const Vec &hi, int64_t h, int64_
 }
 
 /// One pass: the box [lo, hi] contracted by each row alone, the contractions intersected.
-void aux_pass(const Rows &rows, Vec &lo, Vec &hi) {
+void aux_pass(const FactorRows &rows, Vec &lo, Vec &hi) {
     const Vec from_lo = lo, from_hi = hi;
     const int64_t h = rows.h;
     for (std::size_t i = 0; i < rows.count(); ++i) {
@@ -132,24 +125,6 @@ bool aux_same(const Vec &a, const Vec &b) {
 
 
 // Steps -------------------------------------------------------------------------------------------
-
-/// The ranges [lo, hi] of the factors.
-struct FactorBox {
-    Vec lo, hi;
-};
-
-/// The passes from the unit box of h factors; a pass that changes nothing is the last.
-FactorBox aux_contract(const Rows &rows, int passes) {
-    FactorBox box{Vec(std::size_t(rows.h), -1.0), Vec(std::size_t(rows.h), 1.0)};
-    for (int k = 0; k < passes; ++k) {
-        const Vec before_lo = box.lo, before_hi = box.hi;
-        aux_pass(rows, box.lo, box.hi);
-        if (aux_same(box.lo, before_lo) && aux_same(box.hi, before_hi)) {
-            break;
-        }
-    }
-    return box;
-}
 
 /// Whether a factor has no value: the constraints have no point.
 bool aux_has_empty_range(const FactorBox &box) {
@@ -201,14 +176,30 @@ void aux_check_inputs(const Tensor &c, int passes) {
 
 // ===========================================  MAIN  =========================================== //
 
+/// The passes from the unit box of the factors; a pass that changes nothing is the last.
+FactorBox priv_contract_factors(const FactorRows &rows, int passes) {
+    // 1. the unit box
+    FactorBox box{Vec(std::size_t(rows.h), -1.0), Vec(std::size_t(rows.h), 1.0)};
+    // 2. pass by pass, until one changes nothing
+    for (int k = 0; k < passes; ++k) {
+        const FactorBox before = box;
+        aux_pass(rows, box.lo, box.hi);
+        if (aux_same(box.lo, before.lo) && aux_same(box.hi, before.hi)) {
+            break;
+        }
+    }
+    // 3. the ranges
+    return box;
+}
+
 Interval ConZonotope::Cut::interval_tight(int passes) const {
     // check inputs
     InputChecks checks;
 
     // 1. the constraints as rows
-    const Rows rows = aux_rows(*this);
+    const FactorRows rows = aux_rows(*this);
     // 2. the factor ranges contracted pass by pass
-    const FactorBox box = aux_contract(rows, passes);
+    const FactorBox box = priv_contract_factors(rows, passes);
     // 3. a factor without a value: the constraints have no point
     if (aux_has_empty_range(box)) {
         return Interval::empty(c.shape()[0]);

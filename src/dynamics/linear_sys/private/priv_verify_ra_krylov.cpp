@@ -331,8 +331,9 @@ VerifyResult priv_verify_ra_krylov(const LinearSys &sys, const Zonotope &R0, con
         // b. one pass on this step size
         const Pass pass =
             aux_pass(dirs.list, dirs.groups, vectors, last.dt, last.ratio, last.steps);
-        // c. every direction holds on it
+        // c. every direction holds on it: verified by a certified pass
         res.verified = pass == Pass::holds;
+        res.decided_by = res.verified ? std::optional(VerifyLoop::certified) : std::nullopt;
         // d. a pass that holds or cannot hold on a finer step decides
         if (pass != Pass::fails) {
             break;

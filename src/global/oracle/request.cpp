@@ -209,6 +209,19 @@ struct Decode<std::vector<std::string>> {
         return texts;
     }
 };
+
+/// Lists of lists of text.
+template <>
+struct Decode<std::vector<std::vector<std::string>>> {
+    static std::vector<std::vector<std::string>> of(const std::string &dtype, const Json &j) {
+        std::vector<std::vector<std::string>> lists;
+        lists.reserve(j.items.size());
+        for (const Json &x : j.items) {
+            lists.push_back(Decode<std::vector<std::string>>::of(dtype, x));
+        }
+        return lists;
+    }
+};
 // A list of booleans.
 template <>
 struct Decode<std::vector<bool>> {
@@ -412,6 +425,8 @@ template std::vector<int64_t> Reply::get<std::vector<int64_t>>(const char *) con
 template std::vector<double> Reply::get<std::vector<double>>(const char *) const;
 template std::vector<bool> Reply::get<std::vector<bool>>(const char *) const;
 template std::vector<std::string> Reply::get<std::vector<std::string>>(const char *) const;
+template std::vector<std::vector<std::string>>
+Reply::get<std::vector<std::vector<std::string>>>(const char *) const;
 template std::vector<std::optional<int64_t>>
 Reply::get<std::vector<std::optional<int64_t>>>(const char *) const;
 template std::vector<std::vector<int64_t>>

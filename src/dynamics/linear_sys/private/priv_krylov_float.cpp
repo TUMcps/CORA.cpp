@@ -143,6 +143,26 @@ ArnoldiPass aux_pass(const ArnoldiFloat &s, const HostMatVec &A, double breakdow
     return pass;
 }
 
+
+// The start ---------------------------------------------------------------------------------------
+
+/// The scale of a start vector (Krylov.startNormFloat): its norm, or m |c / m| with the largest
+/// magnitude m where the squares underflow, or 1 for the vector of zeros.
+double aux_start_norm(const std::vector<double> &c) {
+    const double nu = priv_krylov_norm_up(c);
+    if (!(nu <= 0.0)) {
+        return nu;
+    }
+    const double m =
+        lean_max_over(int64_t(c.size()), [&](int64_t i) { return lean_absolute(c[size_t(i)]); });
+    if (m <= 0.0) {
+        return 1.0;
+    }
+    std::vector<double> scaled(c.size());
+    std::transform(c.begin(), c.end(), scaled.begin(), [&](double x) { return x / m; });
+    return m * priv_krylov_norm_up(scaled);
+}
+
 } // namespace
 
 
@@ -162,7 +182,7 @@ ArnoldiFloat priv_arnoldi_start(const std::vector<double> &c) {
     // 1. the data of the start vector and its norm
     ArnoldiFloat s;
     s.c = c;
-    s.nu = priv_krylov_norm_up(c);
+    s.nu = aux_start_norm(c);
     // 2. the vector v(1)
     std::vector<double> v(c.size());
     // 3. v(1) <- c / |c|
@@ -204,7 +224,7 @@ double priv_hessenberg_quad_bound(const ArnoldiFloat &s, int64_t k) {
         const double other = lean_sum(k, [&](int64_t j) {
             return j == i ? 0.0 : lean_absolute(aux_h(s, i, j)) + lean_absolute(aux_h(s, j, i));
         });
-        const double row = aux_h(s, i, i) + lean_half(other);
+        const double row = aux_h(s, i, i) + lean_half_rounded(other);
         bound = i == k - 1 ? row : lean_maximum(row, bound);
     }
     // 4. the bound

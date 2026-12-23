@@ -50,6 +50,7 @@
 #include "cora/dynamics/lin_param_sys/algorithms/lin_param_standard.h"
 #include "cora/dynamics/linear_sys/algorithms/backward_ae.h"
 #include "cora/dynamics/linear_sys/algorithms/backward_ea.h"
+#include "cora/dynamics/linear_sys/algorithms/curvature.h"
 #include "cora/dynamics/linear_sys/algorithms/decomposition.h"
 #include "cora/dynamics/linear_sys/algorithms/exact.h"
 #include "cora/dynamics/linear_sys/algorithms/from_start.h"

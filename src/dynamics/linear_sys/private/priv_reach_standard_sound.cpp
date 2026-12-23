@@ -36,6 +36,7 @@
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "dynamics/linear_sys/private/priv_reach_standard_sound.h"
+#include "cora/dynamics/linear_sys/algorithms/curvature.h"
 #include "cora/dynamics/linear_sys/linear_sys.h"
 #include "cora/global/error.h"
 #include "cora/global/tensor/tensor.h"
@@ -81,17 +82,15 @@ std::vector<Tensor> aux_tensors(const LinearSys &sys, const Zonotope &X0,
     return tensors;
 }
 
-/// Raises if a value of the set is not finite: a bound that overflowed, or a subnormal value, which
-/// the proven halving does not represent.
+/// Raises if a value of the set is not finite: a bound that overflowed.
 void aux_check_finite(const VerifyZono &Z) {
     auto finite = [](const std::vector<double> &v) {
         return std::all_of(v.begin(), v.end(), [](double x) { return std::isfinite(x); });
     };
     if (!finite(Z.c) || !finite(Z.r) || !std::all_of(Z.G.begin(), Z.G.end(), finite)) {
         CORA_FAIL(Error::reach_set_explosion,
-                  "a set of the step is not finite: the bound of its rounding errors overflowed, "
-                  "or a state decayed below the normal doubles; shorten the horizon or take "
-                  "linear_step = coralean");
+                  "a set of the step is not finite: the bound of its rounding errors overflowed; "
+                  "shorten the horizon or take linear_step = coralean");
     }
 }
 
@@ -175,9 +174,9 @@ void priv_check_standard_sound(const LinearSys &sys, const Zonotope &X0,
 
 StandardSoundSteps::StandardSoundSteps(const LinearSys &sys, const Zonotope &X0,
                                        const std::optional<Zonotope> &U, double time_step,
-                                       double t_final, int zonotope_order)
+                                       double t_final, int zonotope_order, alg::Curvature curvature)
     : stepper_(std::make_unique<VerifyZonotopeStepper>(
-          priv_verify_zono_system(sys, X0, aux_input(sys, U)))),
+          priv_verify_zono_system(sys, X0, aux_input(sys, U)), curvature)),
       count_(priv_standard_sound_count(zonotope_order, sys.dim())),
       state_(stepper_->initial_state()), time_point_(X0) {
     // 1. the enclosures of the step size, once

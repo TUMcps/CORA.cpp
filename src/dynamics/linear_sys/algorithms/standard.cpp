@@ -144,7 +144,7 @@ class SoundSteps {
   public:
     SoundSteps(const LinearSys &sys, const ReachProblem<> &problem, const Standard &options)
         : run_(sys, *problem.initial_set, problem.input_set, options.time_step, problem.t_final,
-               options.zonotope_order),
+               options.zonotope_order, options.curvature),
           steps_(priv_num_steps(problem.t_final, options.time_step)), dt_(options.time_step),
           start_(*problem.initial_set) {}
 

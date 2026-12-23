@@ -113,6 +113,7 @@ struct VerifyZonotopeTrace {
     std::vector<std::vector<VerifyGridStep>> passes;
     std::vector<VerifyZonoWitness> witnesses;
     LyapunovWeight weight;
+    bool speed = false; ///< whether the curvature was bounded from the speed
 };
 
 } // namespace cora::dynamics

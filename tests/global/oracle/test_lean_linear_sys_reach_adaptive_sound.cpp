@@ -62,8 +62,8 @@ std::optional<std::vector<lean::AdaptiveSoundStep>> aux_theirs(const AdaptiveCas
     }
     const lean::LinearSys sys(S.A, B, Tensor::from_data(S.C, {S.q, S.n}));
     // the options and the weight
-    lean::AdaptiveSoundRequest request{
-        c.options.t_final, c.options.error, c.options.levels, {}, c.options.max_trials};
+    lean::AdaptiveSoundRequest request{c.options.t_final,    c.options.error, c.options.levels, {},
+                                       c.options.max_trials, c.speed};
     for (const CellStretch &s : c.options.skip) {
         request.skip.emplace_back(s[0], s[1]);
     }
@@ -91,8 +91,8 @@ void aux_check_set(const std::string &at, const VerifyZono &mine,
     seen.values += q * int64_t(2 + mine.G.size());
 }
 
-/// The run of the case against the oracle's, step by step.
-void aux_check_case(const AdaptiveCase &c, Seen &seen) {
+/// The run of the case with one curvature against the oracle's, step by step.
+void aux_check_run(const AdaptiveCase &c, Seen &seen) {
     VerifyZonotopePass stepper = test::adaptive_pass(c);
     const auto mine = priv_reach_adaptive_sound(stepper, c.options);
     const auto theirs = aux_theirs(c);
@@ -125,6 +125,15 @@ void aux_check_case(const AdaptiveCase &c, Seen &seen) {
         seen.halved += j > 0 && a.width < (*mine)[j - 1].width ? 1 : 0;
         seen.doubled += j > 0 && a.width > (*mine)[j - 1].width ? 1 : 0;
     }
+}
+
+/// The run of the case with both curvatures.
+void aux_check_case(AdaptiveCase c, Seen &seen) {
+    c.speed = false;
+    aux_check_run(c, seen);
+    c.speed = true;
+    c.name += " (speed)";
+    aux_check_run(c, seen);
 }
 
 

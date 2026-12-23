@@ -35,6 +35,9 @@
 #include <vector>
 
 namespace cora::dynamics {
+class SoundHybridReach;
+
+
 // The Flow and the Regions ------------------------------------------------------------------------
 
 /// The state after the time tau of the flow of loc from x (n) under the constant input u (m): exact
@@ -54,10 +57,12 @@ bool priv_region_contains(const Region &R, const Tensor &x, double tol);
 using LocationAt = std::function<const Location &(int64_t)>;
 
 /// The reachable sets from the initial set of the problem: a queue of the sets that enter a
-/// location, each analysed in it (or jumped on at once by an instant transition).
+/// location, each analysed in it (or jumped on at once by an instant transition); by the proven
+/// visits of `sound`, if given.
 HybridReachSet priv_reach_queue(const LocationAt &at, const HybridReachProblem &problem,
                                 const alg::HybridStandard &a,
-                                const std::vector<HybridSpecification> &specs);
+                                const std::vector<HybridSpecification> &specs,
+                                SoundHybridReach *sound = nullptr);
 
 /// The runs of simulate from the start states X0 (M, n) in the locations starts, as a trajectory
 /// with the location of every point; the problem is checked.

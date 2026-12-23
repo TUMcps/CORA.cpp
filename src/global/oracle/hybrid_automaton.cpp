@@ -2,10 +2,12 @@
 //
 // Sends `hybridAutomaton.reach` with the locations as a list of objects (the flow's fields at the
 // top level of each, as the linear-system ops, then invariant, timeStep and transitions) and
-// reads the branches (README, "hybridAutomaton.").
+// reads the branches (README, "hybridAutomaton."). The proven reach is `reachSound` for linear and
+// `reachSoundNonlinear` for nonlinear flows, the start set and the answer are bundles.
 //
 // Syntax:
 //           auto branches = lean::HybridAutomaton::reach(locations, 0, R0, 0, t_final, 10, 50);
+//           auto sound = lean::HybridAutomaton::reach_sound(HA, problem, alg, weights, speed);
 //
 // Inputs:
 //           locations - the flow, invariant, transitions and time step of every location
@@ -22,9 +24,9 @@
 //
 // See also: request.h
 
-// Authors:       Claude Sonnet 5.5
+// Authors:       Claude Sonnet 5.5, Claude Opus 5.6
 // Written:       12-November-2026
-// Last update:   ---
+// Last update:   22-December-2026
 // Reviewed:      ---
 
 // CORA.cpp only: the wrapper of the oracle, CORA has no such class
@@ -33,8 +35,12 @@
 
 #include "cora/global/oracle/hybrid_automaton.h"
 #include "cora/dynamics/dynamics/algorithms/flow.h"
+#include "cora/dynamics/hybrid_automaton/algorithms/con_zonotope_guard.h"
+#include "cora/dynamics/hybrid_automaton/algorithms/cut_box.h"
 #include "cora/dynamics/hybrid_automaton/algorithms/enclose.h"
+#include "cora/dynamics/hybrid_automaton/algorithms/guard_intersect.h"
 #include "cora/dynamics/hybrid_automaton/algorithms/hybrid_standard.h"
+#include "cora/dynamics/hybrid_automaton/algorithms/nondet_guard.h"
 #include "cora/dynamics/hybrid_automaton/algorithms/zono_girard.h"
 #include "cora/dynamics/hybrid_automaton/hybrid_automaton.h"
 #include "cora/dynamics/hybrid_automaton/linear_reset/linear_reset.h"
@@ -43,15 +49,21 @@
 #include "cora/dynamics/linear_sys/algorithms/standard.h"
 #include "cora/dynamics/linear_sys/algorithms/standard_method.h"
 #include "cora/dynamics/linear_sys/linear_sys.h"
+#include "cora/dynamics/nonlinear_sys/algorithms/linearization.h"
+#include "cora/dynamics/nonlinear_sys/nonlinear_sys.h"
 #include "cora/global/error.h"
+#include "cora/global/expr.h"
 #include "cora/global/json.h"
 #include "cora/global/oracle/polytope.h"
 #include "cora/global/oracle/request.h"
 #include "cora/global/oracle/tensor.h"
+#include "cora/global/oracle/zono_bundle.h"
 #include "cora/global/oracle/zonotope.h"
+#include "cora/global/tensor/tensor.h"
 #include "cora/sets/polytope/polytope.h"
 #include "cora/sets/zonotope/zonotope.h"
 
+#include <algorithm>
 #include <cmath>
 #include <cstddef>
 #include <cstdint>
@@ -66,6 +78,20 @@ namespace cora::lean {
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
 namespace {
+
+/// The transitions as a list of objects.
+Json aux_transitions(const HybridLocation &loc) {
+    Json transitions = Json::array();
+    for (const HybridTransition &t : loc.transitions) {
+        Json tr = Json::object();
+        tr.set("guard", Wire(Polytope(t.guard)).json)
+            .set("W", Wire(Tensor::from(t.W)).json)
+            .set("w", Wire(Tensor::from(t.w)).json)
+            .set("target", Json(t.target));
+        transitions.push(std::move(tr));
+    }
+    return transitions;
+}
 
 /// A location as the oracle reads it; its dtype is that of its first lean member.
 Wire aux_location(const HybridLocation &loc) {
@@ -90,16 +116,7 @@ Wire aux_location(const HybridLocation &loc) {
     put("invariant", Polytope(loc.invariant));
     put("timeStep", Wire(loc.time_step));
     // the transitions: guard, reset x -> W x + w and target
-    Json transitions = Json::array();
-    for (const HybridTransition &t : loc.transitions) {
-        Json tr = Json::object();
-        tr.set("guard", Wire(Polytope(t.guard)).json)
-            .set("W", Wire(Tensor::from(t.W)).json)
-            .set("w", Wire(Tensor::from(t.w)).json)
-            .set("target", Json(t.target));
-        transitions.push(std::move(tr));
-    }
-    json.set("transitions", std::move(transitions));
+    json.set("transitions", aux_transitions(loc));
     return {std::move(json), dtype};
 }
 
@@ -120,6 +137,119 @@ cora::dynamics::alg::Standard aux_standard_flow(const cora::dynamics::alg::FlowA
     return *standard;
 }
 
+/// The locations of the automaton with the input set and the step size of each; the regions are
+/// polytopes and the resets have no input. A nonlinear flow has no matrices here.
+std::vector<HybridLocation> aux_locations(const cora::dynamics::HybridAutomaton &HA,
+                                          const cora::dynamics::HybridReachProblem &problem,
+                                          const cora::dynamics::alg::HybridStandard &alg) {
+    const auto &given = HA.locations();
+    aux_require(problem.initial_set && problem.final_locations.size() <= 1 &&
+                    (problem.input_set.empty() || problem.input_set.size() == 1 ||
+                     problem.input_set.size() == given.size()),
+                "lean reach: a zonotope start set, at most one final location and one input "
+                "set per location are served");
+    std::vector<HybridLocation> locations;
+    for (std::size_t i = 0; i < given.size(); ++i) {
+        const cora::dynamics::Location &loc = given[i];
+        const auto *flow = std::get_if<cora::dynamics::LinearSys>(&loc.flow());
+        const auto *invariant = std::get_if<cora::sets::Polytope>(&loc.invariant());
+        aux_require(invariant != nullptr, "lean reach: polytope invariants");
+        // c and w go to the oracle as CORA's columns
+        HybridLocation out{{flow != nullptr ? flow->A() : loc.c().zeros_like({0, 0}), loc.B(),
+                            loc.c().expand_dims(-1), std::nullopt},
+                           *invariant,
+                           {},
+                           0};
+        if (!problem.input_set.empty()) {
+            out.flow.U = problem.input_set[problem.input_set.size() == 1 ? 0 : i];
+        }
+        out.time_step = alg.time_step[alg.time_step.size() == 1 ? 0 : i];
+        // its transitions
+        for (const cora::dynamics::Transition &t : loc.transitions()) {
+            const auto *guard = std::get_if<cora::sets::Polytope>(&t.guard());
+            const auto *reset = std::get_if<cora::dynamics::LinearReset>(&t.reset());
+            aux_require(guard && reset && !reset->B() && !t.is_instant(),
+                        "lean reach: polytope guards, resets x -> W x + w");
+            const cora::Tensor w =
+                (reset->c() ? *reset->c() : loc.c().zeros_like()).expand_dims(-1);
+            out.transitions.push_back({*guard, reset->A(), w, t.target()});
+        }
+        locations.push_back(std::move(out));
+    }
+    return locations;
+}
+
+
+// The proven reach --------------------------------------------------------------------------------
+
+/// The guard intersection and its bases as the fields of the proven reach.
+void aux_guard_fields(const cora::dynamics::alg::GuardIntersect &method,
+                      std::vector<Operand> &fields) {
+    namespace alg = cora::dynamics::alg;
+    const auto boxed = [&](alg::CutBox box, int passes) {
+        fields.push_back({"box", box == alg::CutBox::fm     ? "fm"
+                                 : box == alg::CutBox::cert ? "cert"
+                                                            : "both"});
+        fields.push_back({"fmPasses", passes});
+    };
+    const char *name = "zonoGirard";
+    if (const auto *nondet = std::get_if<alg::NondetGuard>(&method)) {
+        name = "nondetGuard";
+        boxed(nondet->box, nondet->fm_passes);
+    } else if (const auto *cut = std::get_if<alg::ConZonotopeGuard>(&method)) {
+        name = "conZonotope";
+        fields.push_back({"guardOrder", cut->guard_order});
+        boxed(cut->box, cut->fm_passes);
+    }
+    fields.push_back({"guardIntersect", name});
+    // the bases, one name each
+    Json enclose = Json::array();
+    std::visit(
+        [&](const auto &m) {
+            for (const alg::Enclose e : m.enclose) {
+                aux_require(e != alg::Enclose::flow, "lean reach: the bases box and pca");
+                enclose.push(Json(e == alg::Enclose::box ? "box" : "pca"));
+            }
+        },
+        method);
+    fields.push_back({"enclose", Wire(std::move(enclose), "")});
+}
+
+/// The location of a nonlinear flow: its trees, its input set, the regions and the step size.
+Wire aux_expr_location(const cora::dynamics::NonlinearSys &sys, const HybridLocation &loc) {
+    Json json = Json::object(), f = Json::array();
+    for (const cora::tensor::Expr &e : sys.expressions()) {
+        f.push(Json::parse(e.to_json(int(sys.dim()), [](double x) { return Tensor::encode(x); })));
+    }
+    const Wire invariant = Polytope(loc.invariant);
+    json.set("f", std::move(f)).set("m", Json(sys.input_dim()));
+    if (loc.flow.U) {
+        json.set("U", Wire(Zonotope(*loc.flow.U)).json);
+    }
+    json.set("invariant", invariant.json)
+        .set("timeStep", Wire(loc.time_step).json)
+        .set("transitions", aux_transitions(loc));
+    return {std::move(json), invariant.dtype};
+}
+
+/// A member with its error interval, where it is not zero, as generators.
+CORA_FROM_NUMBERS cora::sets::Zonotope aux_with_error(const Zonotope &Z) {
+    const auto [nominal, error] = Z.gather();
+    const std::vector<double> lo = error.inf().data(), hi = error.sup().data();
+    std::vector<double> r(lo.size());
+    bool zero = true;
+    for (std::size_t i = 0; i < r.size(); ++i) {
+        r[i] = std::max(std::abs(lo[i]), std::abs(hi[i]));
+        zero = zero && r[i] == 0.0;
+    }
+    if (zero) {
+        return nominal;
+    }
+    const cora::Tensor box = cora::Tensor::from_data(r, {int64_t(r.size())}).diag();
+    return cora::sets::Zonotope(nominal.center(),
+                                cora::Tensor::concat({nominal.generators(), box}, -2));
+}
+
 /// The time m*2^e of the oracle, rounded to the nearest double: a time k dt of a step size that is
 /// not a power of two is exact there and has more than 53 bits.
 double aux_time(const std::string &text) {
@@ -129,6 +259,30 @@ double aux_time(const std::string &text) {
     }
     return static_cast<double>(
         std::ldexp(std::stold(text.substr(0, star)), std::stoi(text.substr(star + 3))));
+}
+
+/// The branches of a reply of the proven reach.
+std::vector<HybridSoundBranch> aux_branches(const Reply &reply) {
+    std::vector<HybridSoundBranch> branches;
+    for (const Reply &b : reply.list("branches")) {
+        HybridSoundBranch out{
+            b.get<int64_t>("loc"), b.get<std::optional<int64_t>>("parent"), {}, {}};
+        // the members of the set over each step
+        for (const Reply &set : b.list("sets")) {
+            std::vector<cora::sets::Zonotope> members;
+            for (const Zonotope &Z : set.get<std::vector<Zonotope>>("Zs")) {
+                members.push_back(aux_with_error(Z));
+            }
+            out.sets.push_back(std::move(members));
+        }
+        // the two ends of its time
+        for (const std::vector<std::string> &t :
+             b.get<std::vector<std::vector<std::string>>>("times")) {
+            out.times.push_back({aux_time(t.at(0)), aux_time(t.at(1))});
+        }
+        branches.push_back(std::move(out));
+    }
+    return branches;
 }
 
 } // namespace
@@ -196,39 +350,12 @@ std::vector<HybridBranch> HybridAutomaton::reach(const std::vector<HybridLocatio
 std::vector<HybridBranch> HybridAutomaton::reach(const cora::dynamics::HybridAutomaton &HA,
                                                  const cora::dynamics::HybridReachProblem &problem,
                                                  const cora::dynamics::alg::HybridStandard &alg) {
-    // the problem must be one the op serves
-    const auto &given = HA.locations();
-    aux_require(problem.initial_set && problem.final_locations.size() <= 1 &&
-                    (problem.input_set.empty() || problem.input_set.size() == 1 ||
-                     problem.input_set.size() == given.size()),
-                "lean reach: a zonotope start set, at most one final location and one input "
-                "set per location are served");
-    // the locations with the input set and the step size of each
-    std::vector<HybridLocation> locations;
-    for (std::size_t i = 0; i < given.size(); ++i) {
-        const cora::dynamics::Location &loc = given[i];
-        const auto *flow = std::get_if<cora::dynamics::LinearSys>(&loc.flow());
-        const auto *invariant = std::get_if<cora::sets::Polytope>(&loc.invariant());
-        aux_require(flow && invariant, "lean reach: linear flows and polytope invariants");
-        // c and w go to the oracle as CORA's columns
-        HybridLocation out{
-            {flow->A(), loc.B(), loc.c().expand_dims(-1), std::nullopt}, *invariant, {}, 0};
-        if (!problem.input_set.empty()) {
-            out.flow.U = problem.input_set[problem.input_set.size() == 1 ? 0 : i];
-        }
-        out.time_step = alg.time_step[alg.time_step.size() == 1 ? 0 : i];
-        // its transitions
-        for (const cora::dynamics::Transition &t : loc.transitions()) {
-            const auto *guard = std::get_if<cora::sets::Polytope>(&t.guard());
-            const auto *reset = std::get_if<cora::dynamics::LinearReset>(&t.reset());
-            aux_require(guard && reset && !reset->B() && !t.is_instant(),
-                        "lean reach: polytope guards, resets x -> W x + w");
-            const cora::Tensor w =
-                (reset->c() ? *reset->c() : loc.c().zeros_like()).expand_dims(-1);
-            out.transitions.push_back({*guard, reset->A(), w, t.target()});
-        }
-        locations.push_back(std::move(out));
+    // the locations with linear flows, the only ones that the op serves
+    for (const cora::dynamics::Location &loc : HA.locations()) {
+        aux_require(std::holds_alternative<cora::dynamics::LinearSys>(loc.flow()),
+                    "lean reach: linear flows");
     }
+    const std::vector<HybridLocation> locations = aux_locations(HA, problem, alg);
     // the bases of zonoGirard, one name each
     const auto *girard = std::get_if<cora::dynamics::alg::ZonoGirard>(&alg.guard_intersect);
     aux_require(girard && girard->enclose.size() == 1 &&
@@ -248,6 +375,70 @@ std::vector<HybridBranch> HybridAutomaton::reach(const cora::dynamics::HybridAut
     return reach(locations, problem.start_location, *problem.initial_set, problem.t_start,
                  problem.t_final, standard.taylor_terms, standard.zonotope_order, final_loc,
                  alg.check_flow, names);
+}
+
+
+// The proven reach --------------------------------------------------------------------------------
+
+std::vector<HybridSoundBranch> HybridAutomaton::reach_sound(
+    const cora::dynamics::HybridAutomaton &HA, const cora::dynamics::HybridReachProblem &problem,
+    const cora::dynamics::alg::HybridStandard &alg,
+    const std::vector<std::optional<HybridWeight>> &weights, bool speed, int64_t fuel) {
+    // the locations, all with linear or all with nonlinear flows
+    const std::vector<HybridLocation> locations = aux_locations(HA, problem, alg);
+    const bool nonlinear =
+        std::holds_alternative<cora::dynamics::NonlinearSys>(HA.locations().front().flow());
+    Json list = Json::array();
+    std::string dtype;
+    for (std::size_t i = 0; i < locations.size(); ++i) {
+        Wire w = nonlinear ? aux_expr_location(
+                                 std::get<cora::dynamics::NonlinearSys>(HA.locations()[i].flow()),
+                                 locations[i])
+                           : aux_location(locations[i]);
+        if (i < weights.size() && weights[i]) {
+            w.json.set("P", Wire(Tensor::from(weights[i]->P)).json)
+                .set("L", Wire(Tensor::from(weights[i]->L)).json)
+                .set("a", Wire(weights[i]->a).json)
+                .set("growth", Wire(weights[i]->growth).json);
+        }
+        dtype = w.dtype;
+        list.push(std::move(w.json));
+    }
+    // the problem and the guards
+    std::vector<Operand> fields = {
+        {"locations", Wire(std::move(list), dtype)},
+        {"startLoc", problem.start_location},
+        {"R0", ZonoBundle(std::vector<Zonotope>{Zonotope(*problem.initial_set)})},
+        {"tStart", problem.t_start},
+        {"tFinal", problem.t_final},
+        {"fuel", fuel}};
+    if (!problem.final_locations.empty()) {
+        fields.push_back({"finalLoc", problem.final_locations.front()});
+    }
+    aux_guard_fields(alg.guard_intersect, fields);
+    // the steps: of the linearization, or of alg::Standard
+    if (nonlinear) {
+        const auto *lin =
+            alg.flow.empty() ? nullptr : alg.flow.front().get<cora::dynamics::alg::Linearization>();
+        aux_require(lin != nullptr && alg.flow.size() == 1,
+                    "lean reach: one alg::Linearization for every flow");
+        fields.push_back({"n", HA.dim()});
+        fields.push_back({"p", 53});
+        fields.push_back({"taylorTerms", lin->taylor_terms});
+        fields.push_back({"zonotopeOrder", lin->zonotope_order});
+        fields.push_back({"enlarge", 1.1});
+    } else {
+        const auto *standard =
+            alg.flow.empty() ? nullptr : alg.flow.front().get<cora::dynamics::alg::Standard>();
+        aux_require(standard != nullptr && alg.flow.size() == 1,
+                    "lean reach: one alg::Standard for every flow");
+        fields.push_back({"zonotopeOrder", standard->zonotope_order});
+        fields.push_back({"checkFlow", alg.check_flow});
+        fields.push_back({"curvature", speed ? "speed" : "matrix"});
+    }
+    // the branches of the operation of the class of the flows
+    return nonlinear ? aux_branches(ask("hybridAutomaton.reachSoundNonlinear", fields))
+                     : aux_branches(ask("hybridAutomaton.reachSound", fields));
 }
 
 } // namespace cora::lean

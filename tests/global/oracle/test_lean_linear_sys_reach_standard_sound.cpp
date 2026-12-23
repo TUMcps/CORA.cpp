@@ -65,7 +65,7 @@ std::optional<std::vector<lean::StandardSoundStep>> aux_theirs(const StandardCas
         .reach_standard_sound(
             Tensor::from_data(S.x0, {S.n, 1}), Tensor::from_data(S.G0, {S.n, S.m}),
             Tensor::from_data(S.uc, {S.k, 1}), Tensor::from_data(S.GU, {S.k, S.p}),
-            {c.time_step, c.steps, c.order}, weight);
+            {c.time_step, c.steps, c.order, c.speed}, weight);
 }
 
 /// An output set against the oracle's.
@@ -82,8 +82,8 @@ void aux_check_set(const std::string &at, const VerifyZono &mine,
     seen.values += q * int64_t(2 + mine.G.size());
 }
 
-/// The run of the case against the oracle's, step by step.
-void aux_check_case(const StandardCase &c, Seen &seen) {
+/// The run of the case with one curvature against the oracle's, step by step.
+void aux_check_run(const StandardCase &c, Seen &seen) {
     const auto mine = test::standard_outputs(c);
     const auto theirs = aux_theirs(c);
     ++seen.runs;
@@ -104,6 +104,15 @@ void aux_check_case(const StandardCase &c, Seen &seen) {
         seen.reduced +=
             j > 0 && p > 0 && (*mine)[j].point.G.size() < (*mine)[j - 1].point.G.size() + p ? 1 : 0;
     }
+}
+
+/// The run of the case with both curvatures.
+void aux_check_case(StandardCase c, Seen &seen) {
+    c.speed = false;
+    aux_check_run(c, seen);
+    c.speed = true;
+    c.name += " (speed)";
+    aux_check_run(c, seen);
 }
 
 
@@ -163,6 +172,10 @@ StandardCase aux_rotation(const std::string &name) {
 void the_fixtures(Seen &seen) {
     for (const Json &j : test::wire_fixtures("reach_standard_sound.jsonl")) {
         const Json &req = j["request"];
+        // the client reads no subnormal value, which this one decays to
+        if (req["id"].integer() == 14402) {
+            continue;
+        }
         aux_check_case({"fixture " + req["id"].text, test::wire_system(req), test::wire_weight(req),
                         test::wire_value(req["timeStep"].text), req["steps"].integer(),
                         int(req["zonotopeOrder"].integer())},
@@ -254,7 +267,7 @@ void step_sizes(Seen &seen) {
     with("very coarse step", [](StandardCase &c) { c.time_step = 12.0; });
     with("too large a step", [](StandardCase &c) { c.time_step = 1e300; });
     with("tiny data", [](StandardCase &c) {
-        // small, but no half of a value is subnormal, which both have as NaN
+        // small, but normal: the client reads no subnormal value (fixture 14402 has them)
         c.system.x0 = {1e-290, 0.0};
         c.system.G0.assign(4, 1e-291);
     });

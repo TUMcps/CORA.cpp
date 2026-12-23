@@ -2,13 +2,15 @@
 //
 // In each location the algorithm of its flow runs step by step until the sets leave the invariant,
 // then every hit guard is intersected and the jump taken. flow chooses that algorithm like any
-// other, .flow = {alg::Linearization{.tensor_order = 3}}: one for all locations or one per
-// location, built-in or one's own, as long as it goes step by step (flow.h); without one, each
-// location runs the default of its class, alg::Standard for a LinearSys, alg::LinParamStandard
-// and alg::Linearization with taylor_terms 10 for a LinParamSys and a NonlinearSys. The flow
-// takes the step size of its location, time_step; its own field time_step stays unset or equal.
-// guard_intersect chooses how the guards are intersected. Choose it for every hybrid automaton:
-// it is the one algorithm.
+// other: one for all locations or one per location, built-in or one's own, as long as it goes step
+// by step (flow.h); without one, alg::Standard for a LinearSys, alg::LinParamStandard and
+// alg::Linearization with taylor_terms 10 for a LinParamSys and a NonlinearSys. guard_intersect
+// chooses how the guards are intersected.
+//
+// On the lean backend, or with method = sound of alg::Standard, the sets, times and jumps include
+// every rounding error, with a proof: for polytope regions, resets x -> W x + w, and alg::Standard
+// for linear or alg::Linearization for nonlinear flows (tensor_order 2, error_bound loop,
+// linear_step closed_form).
 //
 // Syntax:
 //           sys.reach(problem, alg::HybridStandard{.time_step = {0.01}});
@@ -19,7 +21,8 @@
 //             the last step of a stay is shorter where it does not divide the time left;
 //             required
 //           flow - the algorithm of the flows: none (the default of each class), one for all
-//             locations, or one per location; default: []
+//             locations, or one per location; each takes the step size of its location, its own
+//             time_step stays unset or equal; default: []
 //           guard_intersect - how the guards are intersected; default: ZonoGirard{}
 //           check_flow - drop the sets whose flow cannot cross a guard; default: true
 //           time_point_swap - a hyperplane guard that the time-point set of a step lies on is

@@ -3,10 +3,13 @@
 // The oracle's op `hybridAutomaton.reach`: CORA's loop of hybridAutomaton/reach with its queue,
 // at linear flows, halfspace invariants and bare hyperplane guards, the guard intersection
 // zonoGirard in the basis 'box'. Not modelled, so different from CORA: checkFlow, the swap of a
-// lone hyperplane hit for the time-point set, and the specifications.
+// lone hyperplane hit for the time-point set, and the specifications. The ops
+// `hybridAutomaton.reachSound` and `reachSoundNonlinear`: the proven reach over zonotope bundles
+// with every rounding error, at linear and at nonlinear flows.
 //
 // Syntax:
 //           auto branches = lean::HybridAutomaton::reach(locations, 0, R0, 0, t_final, 10, 50);
+//           auto sound = lean::HybridAutomaton::reach_sound(HA, problem, alg, weights, speed);
 //
 // Outputs:
 //           branches - one branch per stay: its location, the branch that produced it and its
@@ -14,9 +17,9 @@
 //
 // See also: lean/location.h, dynamics/hybrid_automaton/hybrid_automaton.h
 
-// Authors:       Claude Sonnet 5.5
+// Authors:       Claude Sonnet 5.5, Claude Opus 5.6
 // Written:       12-November-2026
-// Last update:   ---
+// Last update:   22-December-2026
 // Reviewed:      ---
 
 // CORA.cpp only: the wrapper of the oracle, CORA has no such class
@@ -77,6 +80,31 @@ struct HybridBranch {
     std::array<double, 2> t_start;
 };
 
+/// A Lyapunov weight P of A - growth I, the factor L of P - a I and a, of the flow of a location.
+struct HybridWeight {
+    /// The matrix P of the quadratic form (n, n).
+    cora::Tensor P;
+    /// The factor L of P - a I (n, n).
+    cora::Tensor L;
+    /// The scalar a.
+    double a = 0;
+    /// The growth rate.
+    double growth = 0;
+};
+
+/// A stay of the proven reach: its location, the branch that produced it (none for the first), and
+/// the bundles over its steps with the lower and the upper end of their times.
+struct HybridSoundBranch {
+    /// The index of the location that was visited.
+    int64_t location;
+    /// The index of the visit that this one follows.
+    std::optional<int64_t> parent;
+    /// The members of the set over each step; an error interval that is not zero as generators.
+    std::vector<std::vector<cora::sets::Zonotope>> sets;
+    /// The times of the sets.
+    std::vector<std::array<double, 2>> times;
+};
+
 /// The reach loop of a hybrid automaton of CORALean.
 struct HybridAutomaton {
     /// The branches in the order of analysis, from R0 in start_loc at t_start up to t_final; the
@@ -94,6 +122,16 @@ struct HybridAutomaton {
     static std::vector<HybridBranch> reach(const cora::dynamics::HybridAutomaton &HA,
                                            const cora::dynamics::HybridReachProblem &problem,
                                            const cora::dynamics::alg::HybridStandard &alg);
+
+    /// CORALean's reachSoundFloat for the automaton, the problem and the algorithm: of
+    /// HybridAutomaton for linear flows, each with its weight if there is one and the curvature
+    /// from the speed or not, or of ExprAutomaton for nonlinear flows; at most `fuel` branches.
+    static std::vector<HybridSoundBranch>
+    reach_sound(const cora::dynamics::HybridAutomaton &HA,
+                const cora::dynamics::HybridReachProblem &problem,
+                const cora::dynamics::alg::HybridStandard &alg,
+                const std::vector<std::optional<HybridWeight>> &weights = {}, bool speed = false,
+                int64_t fuel = 1000);
 };
 
 } // namespace cora::lean

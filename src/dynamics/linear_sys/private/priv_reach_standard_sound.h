@@ -49,6 +49,7 @@
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
+#include "cora/dynamics/linear_sys/algorithms/curvature.h"
 #include "cora/dynamics/linear_sys/linear_sys.h"
 #include "cora/sets/zonotope/zonotope.h"
 #include "dynamics/linear_sys/private/priv_verify_zonotope_step.h"
@@ -83,7 +84,7 @@ class StandardSoundSteps {
     /// The enclosures of the step size; raises if one of them is not computed.
     StandardSoundSteps(const LinearSys &sys, const sets::Zonotope &X0,
                        const std::optional<sets::Zonotope> &U, double time_step, double t_final,
-                       int zonotope_order);
+                       int zonotope_order, alg::Curvature curvature = alg::Curvature::automatic);
 
     /// The set at the start of the next step (X0 before the first).
     const sets::Zonotope &time_point() const noexcept { return time_point_; }

@@ -9,9 +9,9 @@
 // they are the sound ones, which are proven: every rounding error is in the sets (their last n
 // generators are its box). On all others the sets are without the rounding errors, not proven.
 // The sound sets are much wider over a long horizon if A is not stable (undamped, an integrator, a
-// clock), and refused where a state decays to a subnormal: linear_step = coralean has no such
-// limit. A set that is not finite is Error::reach_set_explosion: take a smaller time_step where
-// ||A|| dt is large (coralean: at most 1), a smaller t_final where the state overflows.
+// clock): linear_step = coralean has no such limit. A set that is not finite is
+// Error::reach_set_explosion: take a smaller time_step where ||A|| dt is large (coralean: at most
+// 1), a smaller t_final where the state overflows.
 //
 // Syntax:
 //           sys.reach(problem, alg::Standard{.time_step = 0.01, .taylor_terms = 4});
@@ -29,8 +29,11 @@
 //             sound: on any backend, for one system and one zonotope in double precision on the
 //             CPU without a gradient, else an error; cora: the steps with the matrix exponential,
 //             which the lean backend does not have; default: automatic
+//           curvature - the sound steps only: speed bounds the curvature of a step from A x + u,
+//             tighter near an equilibrium; matrix by the state and the input one by one; automatic
+//             ("auto" in Python): speed with a constant input, else matrix; default: automatic
 //
-// See also: linear_sys.h, standard_method.h, wrapping_free.h, from_start.h
+// See also: linear_sys.h, standard_method.h, curvature.h, wrapping_free.h, from_start.h
 //
 // References:
 //    [1] A. Girard. "Reachability of uncertain linear systems using zonotopes", HSCC 2005, LNCS
@@ -52,6 +55,7 @@
 #include "cora/dynamics/dynamics/algorithms/set_operations.h"
 #include "cora/dynamics/dynamics/algorithms/steps.h"
 #include "cora/dynamics/dynamics/cont_dynamics.h"
+#include "cora/dynamics/linear_sys/algorithms/curvature.h"
 #include "cora/dynamics/linear_sys/algorithms/linear_step.h"
 #include "cora/dynamics/linear_sys/algorithms/standard_method.h"
 #include "cora/global/options.h"
@@ -78,6 +82,7 @@ struct Standard {
     int zonotope_order = 50; ///< with an input set, the order of the sets after each step
     LinearStep linear_step = LinearStep::closed_form;  ///< coralean: the verified float steps
     StandardMethod method = StandardMethod::automatic; ///< which steps: automatic, sound or cora
+    Curvature curvature = Curvature::automatic;        ///< the sound steps: from A x + u or not
 
     /// The name of the algorithm, "standard".
     static constexpr const char *name = "standard";
@@ -93,7 +98,8 @@ struct Standard {
             field("time_step", &Standard::time_step, options::time_step),
             field("taylor_terms", &Standard::taylor_terms, options::taylor_terms),
             field("zonotope_order", &Standard::zonotope_order, options::zonotope_order),
-            field("linear_step", &Standard::linear_step), field("method", &Standard::method));
+            field("linear_step", &Standard::linear_step), field("method", &Standard::method),
+            field("curvature", &Standard::curvature));
     }
 
 

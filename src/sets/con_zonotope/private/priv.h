@@ -162,6 +162,25 @@ bool priv_is_empty(const HostConZonotope &H);
 std::pair<std::vector<double>, std::vector<double>> priv_factor_ranges(const HostConZonotope &H);
 
 
+// The passes of Fourier and Motzkin ---------------------------------------------------------------
+
+/// The rows a x <= r on the h factors, row-major.
+struct FactorRows {
+    int64_t h = 0;
+    std::vector<double> a, r;
+    std::size_t count() const { return r.size(); }
+};
+
+/// The ranges [lo, hi] of the factors.
+struct FactorBox {
+    std::vector<double> lo, hi;
+};
+
+/// The ranges in [-1, 1] that the rows leave each factor after `passes` passes; a factor with
+/// lo > hi proves that no point satisfies the rows.
+FactorBox priv_contract_factors(const FactorRows &rows, int passes);
+
+
 // Checks ------------------------------------------------------------------------------------------
 
 /// Raises Error::dimension_mismatch unless the polytope P has the dimension of Z, and

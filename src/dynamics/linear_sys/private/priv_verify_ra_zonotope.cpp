@@ -1129,6 +1129,7 @@ struct RaRun {
         priv_verify_attach_weight(pass, t_final);
         if (trace) {
             trace->weight = pass.weight();
+            trace->speed = pass.speed();
         }
         // the estimate alone flushes denormal numbers: the sound steps run as they are proven
         [[maybe_unused]] const VerifyFlushDenormals flush; // a no-op off x86
@@ -1142,6 +1143,9 @@ struct RaRun {
     /// The verdict is reached: the computation time is stored.
     void finish() {
         res.computation_time = priv_seconds_since(start);
+        if (res.verified || res.falsification) {
+            res.decided_by = VerifyLoop::certified; // by the sound pass or its witness
+        }
         decided = true;
     }
 

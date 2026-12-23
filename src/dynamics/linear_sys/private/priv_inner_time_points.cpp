@@ -23,7 +23,7 @@
 
 // Authors:       Claude Opus 5.5
 // Written:       17-December-2026
-// Last update:   ---
+// Last update:   22-December-2026
 // Reviewed:      ---
 
 // CORA.cpp only: alg::Inner's loop, apart for the oracle test (the lean backend has no expm).
@@ -33,6 +33,7 @@
 #include "cora/global/tensor/tensor.h"
 #include "cora/sets/zonotope/zonotope.h"
 #include "dynamics/linear_sys/private/priv.h"
+#include "sets/cont_set/private/priv_check_finite.h"
 
 #include <cstdint>
 #include <optional>
@@ -51,13 +52,14 @@ std::vector<sets::Zonotope> priv_inner_time_points(const sets::Zonotope &X0, con
     // 1. the initial set first
     std::vector<sets::Zonotope> out{X0};
     sets::Zonotope X = X0;
-    // 2. each step: mapped, the input added, reduced from inside
+    // 2. each step: mapped, the input added, reduced from inside; it must be finite
     for (int64_t k = 0; k < steps; ++k) {
         X = X.linear_map(e_at);
         if (TBU) {
             X = X.plus(*TBU);
         }
         X = X.reduce_under_approx(technique, order);
+        sets::priv_check_finite(X);
         out.push_back(X);
     }
     // 3. the sets at the step times

@@ -6,11 +6,10 @@
 // below with the input's terms, and the exact unverified times. Here against the oracle, bit for
 // bit at nearest: e^{A dt} and its radius on random stable systems and a stiff one; the verdict,
 // the passes, the last step size and count and the falsifying time of verify on heat-like chains
-// (one to four passes, falsified, safe and unsafe rows, an output matrix, a small growth); the
-// energy weight of beams (an undamped one the check rejects, matrices off the form); verify on a
-// beam, and with inputs: a constant and a varying force, each alone, two inputs through a dense B
-// with a band of an output (falsified in the third pass), a forced beam. HEAT01 and the ARCH
-// beams are left out: the oracle takes over half an hour for HEAT01's 125 states.
+// (one to four passes, falsified, unsafe rows, an output matrix); the energy weight of beams;
+// verify on a beam, on systems that grow (mu T > 1; the other backends move the step size there, so
+// that a step ends at the horizon), and with inputs. HEAT01 and the ARCH beams are left out: the
+// oracle takes over half an hour for HEAT01's 125 states.
 
 // Authors:       Claude Opus 5.5
 // Written:       17-November-2026
@@ -81,13 +80,15 @@ struct Row {
 };
 
 /// verify of x' = A x + B u, u in U (y = C x) from R0 against the rows, CORA.cpp's against the
-/// oracle's; no input without B.
+/// oracle's; no input without B. With steps_to_end the other backends may save the step past the
+/// horizon.
 void aux_verify(const std::string &name, const Tensor &A, const std::optional<Tensor> &C,
                 const Zonotope &R0, const std::vector<Row> &rows, double t_final,
                 const std::optional<Tensor> &B = std::nullopt,
-                const std::optional<Zonotope> &U = std::nullopt) {
+                const std::optional<Zonotope> &U = std::nullopt, bool steps_to_end = false) {
     const int64_t n = A.shape()[0];
     const int64_t p = C ? C->shape()[0] : n;
+    // the rows as specifications, and as C_s y <= d_s
     std::vector<Specification> specs;
     std::vector<double> Cs, d;
     for (const Row &r : rows) {
@@ -108,10 +109,16 @@ void aux_verify(const std::string &name, const Tensor &A, const std::optional<Te
         R0.center().expand_dims(-1), R0.generators().matrix_transpose(),
         Tensor::from_data(Cs, {S, p}), Tensor::from_data(d, {S, 1}), t_final,
         numerics::kMinTimeStep, kFuel, U);
+    // the verdict and the passes
     test::oracle::check(name + " verified", mine.verified, theirs.verified);
     test::oracle::check(name + " falsified", mine.falsification.has_value(), theirs.falsified);
     test::oracle::check(name + " iterations", int64_t(mine.iterations), theirs.iterations);
-    test::oracle::check(name + " steps", int64_t(mine.num_steps), theirs.num_steps);
+    if (steps_to_end && test::oracle::pass() != "lean") {
+        test::check(std::abs(int64_t(mine.num_steps) - theirs.num_steps) <= 1,
+                    name + " steps: one less without the step past the horizon");
+    } else {
+        test::oracle::check(name + " steps", int64_t(mine.num_steps), theirs.num_steps);
+    }
     test::oracle::check(name + " step size", mine.time_step, theirs.time_step);
     if (mine.falsification && theirs.fals_step) {
         test::oracle::check(name + " falsifying time", mine.falsification->time,
@@ -252,6 +259,33 @@ int main() {
         // a small growth (mu > 0, so a growth bound above 1)
         aux_verify("growing", A + Tensor::eye(4) * 0.05, std::nullopt, R0, {{last, 0.26, true}},
                    4.0);
+    });
+    test::oracle::run("linearSys.verifySupportFunc", [](test::oracle::Random &) {
+        // mu T > 1: the undamped oscillator (its norm stays), an unstable one, a saddle; x_1 <= d
+        const Zonotope R0 = aux_box({0.6, 0.8}, 0.01);
+        const auto run = [&](const std::string &name, const Tensor &A, double d, double t_final,
+                             const std::optional<Tensor> &B = std::nullopt,
+                             const std::optional<Zonotope> &U = std::nullopt) {
+            aux_verify(name, A, std::nullopt, R0, {{{1, 0}, d, true}}, t_final, B, U, true);
+        };
+        const Tensor turn({{0.0, 1.0}, {-1.0, 0.0}}), turn5({{0.0, 1.0}, {-25.0, 0.0}});
+        for (const double t_final : {2.0, 3.7, 12.0, 25.0}) {
+            const std::string at = " T" + std::to_string(int(t_final));
+            run("undamped" + at, turn, 1.03, t_final);
+            run("undamped close" + at, turn, 1.0145, t_final);
+            run("undamped hit" + at, turn, 1.0, t_final);
+            run("stiff hit" + at, turn5, 0.61, t_final);
+        }
+        const Tensor spiral = turn + Tensor::eye(2) * 0.1, saddle({{0.0, 1.0}, {1.0, 0.0}});
+        run("unstable", spiral, 5.0, 12.0);
+        run("unstable hit", spiral, 2.0, 12.0);
+        run("saddle", saddle, 80.0, 4.5);
+        run("saddle hit", saddle, 60.0, 4.5);
+        // with an input
+        const Zonotope U(Tensor({0.1}), Tensor({{0.05}}));
+        const Tensor B({{0.0}, {1.0}});
+        run("undamped input", turn, 1.8, 12.0, B, U);
+        run("undamped input hit", turn, 1.0, 12.0, B, U);
     });
     test::oracle::run("linearSys.verifySupportFunc", [](test::oracle::Random &) {
         // y = 3e307 violates y <= 0, y = -3e307 satisfies it

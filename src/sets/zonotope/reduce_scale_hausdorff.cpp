@@ -2,9 +2,11 @@
 //
 // Girard's reduction gives a template of generators; they are scaled by the factors that enclose
 // the zonotope and minimize an upper bound on the Hausdorff distance in the infinity norm
-// (a linear program, Equation (42) of Sadraddini and Tedrake). If the program has no optimum,
-// Girard's reduction and the largest radius of its box are returned. The result contains the
-// zonotope and has at most order * n generators. Not a batch.
+// (a linear program, Equation (42) of Sadraddini and Tedrake), within the solver's tolerance.
+// While the programs are checked (linprog_checked: by default on the lean backend) they are also
+// enlarged by at least 2^-40 of their size, so that a check proves that the result contains Z.
+// Without an optimum or a proof, Girard's reduction and the largest radius of its box are returned.
+// The result contains the zonotope and has at most order * n generators. Not a batch.
 //
 // Syntax:
 //           [Zred, dH] = Z.reduce_scale_hausdorff();
@@ -30,7 +32,7 @@
 
 // Authors:       Claude Sonnet 5.5
 // Written:       16-December-2026
-// Last update:   ---
+// Last update:   22-December-2026
 // Reviewed:      ---
 
 // CORA authors: Niklas Kochdumper
@@ -44,11 +46,9 @@
 #include "cora/sets/zonotope/zonotope.h"
 #include "sets/zonotope/private/priv.h"
 
-#include <cstdint>
 #include <optional>
 #include <string>
 #include <utility>
-#include <vector>
 
 namespace cora::sets {
 
@@ -86,17 +86,11 @@ std::pair<Zonotope, double> Zonotope::reduce_scale_hausdorff(int order) const {
     if (nr_generators() <= order * dim()) {
         return {girard, 0.0};
     }
-    // 3. the scales that enclose the zonotope; the generators of both as columns on the host
-    const std::optional<ScaleResult> best =
-        priv_scale_lp(G_.detach().matrix_transpose().data(),
-                      girard.G_.detach().matrix_transpose().data(), dim(), true);
-    // 4. no optimum: the template
-    if (!best) {
-        return {girard, girard.G_.detach().abs().sum(-2).max().item()};
-    }
-    // 5. the template generators scaled
-    const Tensor scale = Tensor::like(G_, best->scale, {int64_t(best->scale.size()), 1});
-    return {Zonotope(c_, girard.G_.multiply(scale)), best->distance};
+    // 3. the template scaled (checked: proved to contain the zonotope), and the distance
+    const std::optional<std::pair<Zonotope, double>> scaled =
+        priv_scaled_template(*this, girard, true);
+    // 4. without a solution or a proof: the template
+    return scaled ? *scaled : std::pair{girard, girard.G_.detach().abs().sum(-2).max().item()};
 }
 
 } // namespace cora::sets

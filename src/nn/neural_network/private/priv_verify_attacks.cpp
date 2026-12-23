@@ -109,12 +109,12 @@ Forward aux_forward(const NeuralNetwork &net, const Tensor &x, double deadline) 
     for (std::size_t k = 0; k < layers.size(); ++k) {
         check_deadline(deadline);
         // the map of the source's output, plus the residuals
-        Tensor z = layers[k].rows(fw.outs[std::size_t(net.source(k) + 1)]);
+        Tensor z = layers[k].rows(fw.outs[std::size_t(net.source(k) + 1)]) + layers[k].b;
         for (const Residual &r : layers[k].residuals) {
             const Tensor &hr = fw.outs[std::size_t(r.source + 1)];
             z = z + (r.map ? r.map->rows(hr) : hr);
         }
-        fw.pre.push_back(z + layers[k].b);
+        fw.pre.push_back(z);
         fw.outs.push_back(aux_activation_value(net.pairs().activations[k], fw.pre.back()));
     }
     return fw;

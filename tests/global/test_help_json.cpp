@@ -211,6 +211,10 @@ void proof_fields() {
     check(listed, "its rows and their operations");
     // a private helper without a test of its own is listed and does not weaken the status
     check(aux_any(reduce["rows"], "status", "none"), "the helper of reduce: " + reduce.dump());
+    // contains of the zonotope: tested, no method is proven
+    const Json contains = help_json("Zonotope.contains")["proof"];
+    check(contains["status"].text != "proven" && !aux_any(contains["variants"], "status", "proven"),
+          "contains of the zonotope: " + contains.dump());
     // conditional: the condition is the reason
     const Json order = help_json("NeuralNetwork.sensitivity")["proof"];
     check(order["status"].text == "conditional" &&

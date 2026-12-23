@@ -5,7 +5,7 @@
 
 // Authors:       Claude Sonnet 5.5
 // Written:       16-December-2026
-// Last update:   ---
+// Last update:   22-December-2026
 // Reviewed:      ---
 
 // CORA authors: Niklas Kochdumper
@@ -15,6 +15,7 @@
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/global/error.h"
+#include "cora/global/linprog.h"
 #include "cora/global/rng.h"
 #include "cora/global/settings.h"
 #include "cora/global/tensor/tensor.h"
@@ -73,6 +74,18 @@ int main() {
                                        Y.support_function(dir).item() + distance + 1e-7;
             }
             check(within, b + ": the distance bound");
+            // checked, the template and the distance are wider by about 2^-40 of its size
+            const auto reduced = [&](const std::string &setting) {
+                const LinProgCheckScope scope(setting);
+                return Y.reduce_scale_hausdorff(1);
+            };
+            const auto [wide, wide_distance] = reduced("on");
+            const auto [best, best_distance] = reduced("off");
+            const double reach = best.generators().abs().sum().item();
+            check(wide.contains(Y, "approx") && close(wide.generators(), best.generators()),
+                  b + ": checked, contains the zonotope");
+            check(best_distance < wide_distance && wide_distance <= best_distance + 0x1p-38 * reach,
+                  b + ": unchecked, the distance of the program");
         }
     });
     ChecksScope off(false);

@@ -24,6 +24,7 @@
 #include "cora/dynamics/dynamics/algorithms/steps.h"
 #include "cora/dynamics/dynamics/cont_dynamics.h"
 #include "cora/dynamics/lin_param_sys/algorithms/lin_param_reach.h"
+#include "cora/dynamics/linear_sys/algorithms/curvature.h"
 #include "cora/dynamics/linear_sys/algorithms/inner.h"
 #include "cora/dynamics/linear_sys/algorithms/linear_backward.h"
 #include "cora/dynamics/linear_sys/algorithms/linear_reach.h"
@@ -71,6 +72,10 @@ py::object aux_to_python(const T &value) {
         return py::str(value == alg::StandardMethod::automatic ? "auto"
                        : value == alg::StandardMethod::sound   ? "sound"
                                                                : "cora");
+    } else if constexpr (std::is_same_v<T, alg::Curvature>) {
+        return py::str(value == alg::Curvature::automatic ? "auto"
+                       : value == alg::Curvature::matrix  ? "matrix"
+                                                          : "speed");
     } else if constexpr (std::is_same_v<T, alg::ErrorBound>) {
         return py::str(value == alg::ErrorBound::region ? "region" : "loop");
     } else {

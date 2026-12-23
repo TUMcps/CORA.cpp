@@ -20,6 +20,8 @@
 // CORA: nn/@neuralNetwork/verify.m
 // PROPERTY: nn/@neuralNetwork/verify.m
 // PROPERTY: coracpp/neuralNetwork/split_memory
+// PROPERTY: coracpp/neuralNetwork/verify_split_heuristics
+// PROPERTY: coracpp/neuralNetwork/verify_registry
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 

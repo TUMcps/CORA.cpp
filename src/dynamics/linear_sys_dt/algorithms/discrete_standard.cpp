@@ -29,7 +29,7 @@
 
 // Authors:       Claude Opus 5.5, Claude Sonnet 5.5
 // Written:       30-November-2026
-// Last update:   14-December-2026
+// Last update:   22-December-2026
 // Reviewed:      ---
 
 // CORA authors: Matthias Althoff
@@ -44,6 +44,7 @@
 #include "cora/sets/poly_zonotope/poly_zonotope.h"
 #include "cora/sets/zonotope/zonotope.h"
 #include "dynamics/linear_sys_dt/private/priv.h"
+#include "sets/cont_set/private/priv_check_finite.h"
 
 #include <cstdint>
 #include <optional>
@@ -107,10 +108,11 @@ ReachSet<S> aux_run(const LinearSysDT &sys, const ReachProblem<S> &problem, int 
     R.time_step = sys.time_step();
     // 3. the current set
     S X = *problem.initial_set;
-    // 4. the set of each step, then the one mapped to the next
+    // 4. the set of each step, then the one mapped to the next, which must be finite
     for (int64_t k = 0; k < steps; ++k) {
         R.time_point.push_back(X);
         X = aux_next_set(sys, X, problem, k, order);
+        priv_check_finite(X);
     }
     // 5. the set after the last step
     R.time_point.push_back(X);

@@ -74,6 +74,9 @@ inline double lean_half(double a) {
     return r;
 }
 
+/// CORALean's `halfUp` and `halfDown` at nearest: `half`, or the rounded product where that is NaN.
+inline double lean_half_rounded(double a) { return a * 0.5; }
+
 /// `sumUp f` of n terms: nested to the right, so summed from the last term, from zero.
 template <class F>
 double lean_sum(int64_t n, F f) {

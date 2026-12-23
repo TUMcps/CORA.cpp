@@ -10,7 +10,7 @@
 
 // Authors:       Claude Sonnet 5.5
 // Written:       17-December-2026
-// Last update:   ---
+// Last update:   22-December-2026
 // Reviewed:      ---
 
 // CORA authors: Niklas Kochdumper
@@ -34,6 +34,7 @@
 #include "cora/sets/zono_bundle/zono_bundle.h"
 #include "cora/sets/zonotope/zonotope.h"
 #include "cora/specification/specification.h"
+#include "dynamics/linear_sys/falsify/private/priv_falsify.h"
 #include "testing.h"
 
 #include <algorithm>
@@ -280,6 +281,39 @@ void nominal_pieces(const std::string &b) {
           b + ": no time to refine");
 }
 
+/// The simulation of a run decides: it gives the robustness that the simulation of this test gives,
+/// for right and for wrong runs, whatever a program said about them.
+void replay(const std::string &b) {
+    const LinearSys sys = rotation();
+    FalsifyProblem p = problem();
+    p.input = Tensor({{-0.5, -0.5}, {0.0, 0.0}});
+    const std::vector<double> lo{-3.0, -3.0}, hi{2.0, 2.0};
+    // an unsafe box at the end, a safe one at the half
+    const Set box(Interval(test::vec(lo), test::vec(hi)));
+    const FalsifySpec end =
+        priv_falsify_spec(Specification::unsafe_set(box).with_time(1.0, 1.0), p.t_start, p.t_final);
+    const FalsifySpec half =
+        priv_falsify_spec(Specification::safe_set(box).with_time(0.5, 0.5), p.t_start, p.t_final);
+    // random runs: nothing of them comes from a program
+    const FalsifyGrid grid = priv_falsify_grid(sys, p, 4, {});
+    Rng rng(8);
+    for (int trial = 0; trial < 5; ++trial) {
+        const FalsifyRun run = random_run(rng, 4);
+        check(std::abs(priv_falsify_replay(sys, p, run, {end}, grid) -
+                       box_robustness(flow(sys, run, 1.0), lo, hi)) < 1e-9,
+              b + ": the replay of an unsafe set");
+        check(std::abs(priv_falsify_replay(sys, p, run, {half}, grid) +
+                       box_robustness(flow(sys, run, 0.5), lo, hi)) < 1e-9,
+              b + ": the replay of a safe set");
+        check(priv_falsify_replay(sys, p, run, {end, half}, grid) ==
+                  std::min(priv_falsify_replay(sys, p, run, {end}, grid),
+                           priv_falsify_replay(sys, p, run, {half}, grid)),
+              b + ": the least of both");
+    }
+    check(std::isinf(priv_falsify_replay(sys, p, random_run(rng, 4), {}, grid)),
+          b + ": no specification, no robustness");
+}
+
 /// Wrong calls are refused.
 void refusals(const std::string &b) {
     // a system, a problem and an unsafe box
@@ -343,6 +377,7 @@ int main() {
         output_matrix(b);
         set_classes(b);
         nominal_pieces(b);
+        replay(b);
         refusals(b);
     });
     return test::finish("linear_sys falsify");

@@ -77,6 +77,29 @@ void checks_and_their_switch(const std::string &b) {
           b + ": the same with the checks off");
 }
 
+/// Steps of x' = 800 x until the state overflows: the sets before it are finite, init_reach and
+/// post returned sets with NaN or infinity after it. Steps of 1 overflow at once.
+void sets_that_are_not_finite_are_refused(const std::string &b) {
+    const LinearSys sys(Tensor::eye(2) * 800.0, Tensor::eye(2));
+    const auto start = [&](const alg::LinearReach &a) {
+        return sys.init_reach(initial_set(), std::nullopt, std::nullopt, a);
+    };
+    for (const alg::LinearReach &a :
+         {alg::LinearReach(alg::Standard{.time_step = 0.1, .taylor_terms = 100}),
+          alg::LinearReach(alg::WrappingFree{.time_step = 0.1, .taylor_terms = 100})}) {
+        ReachStep s = start(a);
+        for (int k = 1; k < 8; ++k) {
+            s = sys.post(s.state, a);
+        }
+        check(test::raises([&] { (void)sys.post(s.state, a); }, Error::reach_set_explosion,
+                           "lower the time_step"),
+              b + ": post, a state that overflows");
+    }
+    const alg::Standard large{.time_step = 1, .taylor_terms = 1000};
+    check(test::raises([&] { (void)start(large); }, Error::reach_set_explosion),
+          b + ": init_reach, a state that overflows");
+}
+
 } // namespace
 
 
@@ -85,6 +108,7 @@ void checks_and_their_switch(const std::string &b) {
 int main() {
     test::for_each_backend([](const std::string &b) {
         the_steps_enclose_the_trajectories(b);
+        sets_that_are_not_finite_are_refused(b);
         checks_and_their_switch(b);
     });
     return test::finish("linear_sys post");

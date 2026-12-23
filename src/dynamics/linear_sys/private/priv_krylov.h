@@ -46,7 +46,7 @@ namespace cora::dynamics {
 // The products with the matrix --------------------------------------------------------------------
 
 /// What Krylov.lyapunovCertificateFloat accepts of a weight P of A: with `ok`, |e^{tA}| is at most
-/// sqrt(upper / lower) e^{rate t}, rate < 0.
+/// sqrt(upper / lower) e^{rate t}, rate < 0 for a weight without growth.
 struct LyapunovCertificate {
     bool ok = false;
     double lower = 0, upper = 0, rate = 0;
@@ -174,9 +174,11 @@ std::pair<std::vector<double>, std::vector<double>> priv_krylov_basis(const Arno
 // The Lyapunov weight of the carried error --------------------------------------------------------
 
 /// Krylov.lyapunovCertificateFloat of the square sparse A with the weight P and the factor L of
-/// P - aI (row-major n x n, any origin: the weight is checked, not trusted), at nearest.
+/// P - aI (row-major n x n, any origin: the weight is checked, not trusted), at nearest; with a
+/// growth, of the matrix A - growth I, and the rate is then that of A.
 LyapunovCertificate priv_lyapunov_certificate(const SparseMatrix &A, const std::vector<double> &P,
-                                              const std::vector<double> &L, double a);
+                                              const std::vector<double> &L, double a,
+                                              double growth = 0);
 
 /// What the solve of the weight produced: P (row-major, symmetric), a factor L of P - aI, a.
 struct LyapunovWeight {

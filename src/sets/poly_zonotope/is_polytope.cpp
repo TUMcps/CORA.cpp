@@ -4,7 +4,8 @@
 // the points at the corners of the factor box, all other vertices lie in the cone spanned by the
 // gradients of the vertex (the normal cone). The cone test is a linear program per pair of
 // vertices: the least distance of the other vertex to the cone must vanish. The independent
-// generators are not considered.
+// generators are not considered. The answer is the solver's up to a distance, not proved; a set
+// that is very small or large is tested at the size one, about the origin.
 //
 // Syntax:
 //           res = pZ.is_polytope();
@@ -20,7 +21,7 @@
 
 // Authors:       Claude Sonnet 5.5
 // Written:       18-December-2026
-// Last update:   ---
+// Last update:   22-December-2026
 // Reviewed:      ---
 
 // CORA authors: Niklas Kochdumper
@@ -212,6 +213,24 @@ bool aux_has_curved_exponent(const Exponents &E) {
     });
 }
 
+/// The center and the generators of the set to test: the given ones, or, if the largest entry of
+/// the generators is outside [2^-10, 2^10], the generators times a power of two about the origin,
+/// which is a polytope exactly if the set is.
+void aux_to_size_one(std::vector<double> &c, std::vector<double> &G) {
+    double largest = 0;
+    for (const double g : G) {
+        largest = std::max(largest, std::abs(g));
+    }
+    if (!(largest > 0) || !std::isfinite(largest) || (largest >= 0x1p-10 && largest <= 0x1p10)) {
+        return;
+    }
+    const int e = -std::ilogb(largest);
+    for (double &g : G) {
+        g = std::ldexp(g, e);
+    }
+    std::fill(c.begin(), c.end(), 0.0);
+}
+
 /// Whether every vertex sees all others in its normal cone.
 bool aux_all_in_cones(const std::vector<Vertex> &V, const std::vector<double> &G,
                       const Exponents &E, std::size_t n) {
@@ -243,10 +262,12 @@ CORA_FROM_NUMBERS bool PolyZonotope::is_polytope() const {
     if (aux_has_curved_exponent(E_)) {
         return false;
     }
-    // 2. the vertices: the images of the corners of the factor box that are extreme points
-    const std::vector<double> c = c_.data(), G = G_.data();
+    // 2. the set brought to the size one
+    std::vector<double> c = c_.data(), G = G_.data();
+    aux_to_size_one(c, G);
+    // 3. the vertices: the images of the corners of the factor box that are extreme points
     const std::vector<Vertex> V = aux_extreme(aux_candidates(c, G, E_, id_.size()), c_);
-    // 3. every other vertex is in the normal cone of each vertex
+    // 4. every other vertex is in the normal cone of each vertex
     return aux_all_in_cones(V, G, E_, std::size_t(dim()));
 }
 
