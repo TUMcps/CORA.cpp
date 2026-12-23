@@ -2157,7 +2157,7 @@
   "coracpp/taylm/evaluate": "oracle",
   "coracpp/taylm/evaluate_range": "property",
   "coracpp/taylm/from_sets": "oracle",
-  "coracpp/zonoBundle/common_point": "property",
+  "coracpp/zonoBundle/common_point": "oracle",
   "coracpp/zonoBundle/linear_programs": "property",
   "coracpp/zonotope/flat_halfspaces": "property",
   "coracpp/zonotope/full_dim_tolerance": "property",

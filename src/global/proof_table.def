@@ -167,7 +167,31 @@ PROOF_OP(
     "",
     "CORALean.Float.ConPolyZono.splitLongestGen_outer",
     "")
+PROOF_OP(
+    "conZonotope.A",
+    proven,
+    "nothing to prove: an accessor or a query of the stored data: nothing computed",
+    "",
+    "")
+PROOF_OP(
+    "conZonotope.G",
+    proven,
+    "nothing to prove: an accessor or a query of the stored data: nothing computed",
+    "",
+    "")
 PROOF_OP("conZonotope.and", proven, "", "CORALean.Float.ConZonotope.intersection_outer", "")
+PROOF_OP(
+    "conZonotope.b",
+    proven,
+    "nothing to prove: an accessor or a query of the stored data: nothing computed",
+    "",
+    "")
+PROOF_OP(
+    "conZonotope.c",
+    proven,
+    "nothing to prove: an accessor or a query of the stored data: nothing computed",
+    "",
+    "")
 PROOF_OP("conZonotope.cartProd", proven, "", "CORALean.Float.ConZonotope.cartProd_exact", "")
 PROOF_OP("conZonotope.compact", proven, "", "CORALean.Float.ConZonotope.compact_exact", "")
 PROOF_OP(
@@ -3675,6 +3699,13 @@ PROOF_ROW(
     "coracpp/taylm/from_sets",
     "",
     "taylm.interval taylm.minus taylm.plus taylm.power taylm.times taylm.uminus taylm.uplus")
+PROOF_ROW(
+    "coracpp/zonoBundle/common_point",
+    "",
+    "conZonotope.A conZonotope.G conZonotope.b conZonotope.c zonoBundle.and zonoBundle."
+    "cartProd zonoBundle.conZonotope zonoBundle.empty zonoBundle.enlarge zonoBundle.interval "
+    "zonoBundle.isBounded zonoBundle.isIntersecting zonoBundle.isIntersectingExact zonoBundle."
+    "isequal zonoBundle.lift")
 PROOF_ROW("coracpp/zonotope/separates", "", "zonotope.separates")
 PROOF_ROW(
     "hybridDynamics/hybridAutomaton/reach",
