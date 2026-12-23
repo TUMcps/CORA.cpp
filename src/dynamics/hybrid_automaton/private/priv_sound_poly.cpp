@@ -290,7 +290,7 @@ std::vector<Window> aux_windows(const Stay &s, const PolyZonotope &X0, const Tim
 
 /// The pairs of a followed transition and a window that may meet.
 GuardHits aux_hits(const Stay &s, const std::vector<Window> &windows,
-                   const std::vector<int64_t> &final_locations, bool check_flow) {
+                   const std::vector<int64_t> &final_locations, bool check_flow, int split) {
     const Location &loc = *s.loc;
     GuardHits hits;
     for (std::size_t g = 0; g < loc.transitions().size(); ++g) {
@@ -301,8 +301,8 @@ GuardHits aux_hits(const Stay &s, const std::vector<Window> &windows,
             // certainly no jump: outside of the guard, or the flow points into the invariant
             const PolyZonotope &S = windows[j].set;
             const bool inward = check_flow && priv_flow_inward(loc.invariant(), *s.sys, s.U,
-                                                               t.guard(), S.zonotope());
-            if (!inward && !priv_region_misses(t.guard(), S)) {
+                                                               t.guard(), S.zonotope(), split);
+            if (!inward && !priv_region_misses(t.guard(), S, split)) {
                 hits.transitions.push_back(int64_t(g));
                 hits.sets.push_back(int64_t(j));
             }
@@ -322,8 +322,8 @@ PolyZonotope aux_image(const Transition &t, const PolyZonotope &S) {
 /// of its first window to the latest end.
 void aux_jumps(const Stay &s, const std::vector<Window> &windows, const TimeRange &time,
                const std::vector<int64_t> &final_locations, const alg::GuardIntersect &method,
-               bool check_flow, LocationResult &out) {
-    const GuardHits hits = aux_hits(s, windows, final_locations, check_flow);
+               bool check_flow, int split, LocationResult &out) {
+    const GuardHits hits = aux_hits(s, windows, final_locations, check_flow, split);
     for (const GuardGroup &group : priv_guard_groups(hits)) {
         const Transition &t = s.loc->transitions()[std::size_t(group.transition)];
         const Window &first = windows[std::size_t(group.sets.front())];
@@ -395,7 +395,7 @@ LocationResult SoundPolyReach::visit(int64_t location, const Set &X0, const Time
     // 4. the jumps, none after a violation
     if (out.verified) {
         aux_jumps(s, windows, time, problem_->final_locations, alg_->guard_intersect,
-                  alg_->check_flow, out);
+                  alg_->check_flow, alg_->guard_split, out);
     }
     // 5. the stay
     return out;
