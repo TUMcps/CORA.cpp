@@ -143,7 +143,8 @@ void aux_check_clock(const std::string &name, const Flow &flow, const Tensor &c,
     const Interval I = R.branches[1].time_point[0]->interval();
     const std::vector<double> lo = I.inf().data(), hi = I.sup().data();
     check(t[0] <= T && t[1] >= T && t[1] - t[0] < 1e-9, name + ": at t = T up to rounding");
-    check(lo[0] <= 0.9 * std::exp(-T) && hi[0] >= 1.1 * std::exp(-T) &&
+    // the steps on eigen have no bound of their rounding errors
+    check(lo[0] <= 0.9 * std::exp(-T) + 1e-14 && hi[0] >= 1.1 * std::exp(-T) - 1e-14 &&
               lo[0] > 0.9 * std::exp(-T) - 1e-3 && hi[0] < 1.1 * std::exp(-T) + 1e-3,
           name + ": the time-point set stands for the crossing");
     // without the option the crossing is that of the steps

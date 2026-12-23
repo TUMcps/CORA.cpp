@@ -1,17 +1,18 @@
 // reach - the reachable sets of a hybrid automaton
 //
 // A queue holds the sets that enter a location (first the initial set): each is analysed in its
-// location until its sets leave the invariant or reach t_final (the last step may be shorter), its
-// jumps join the end of the queue with their uncertain times, and its sets are one branch. The
-// analysis stops when the queue is empty or a specification is violated; a specification with a
-// time window is checked on the sets whose times meet it, and one whose window lies outside the
-// horizon is not verified. An instant transition (a guard that is all of R^n) fires at once.
+// location until its sets leave the invariant or reach t_final, its jumps join the end of the queue
+// with their uncertain times, and its sets are one branch. The analysis stops when the queue is
+// empty or a specification is violated; a specification with a time window is checked on the sets
+// whose times meet it, and one outside the horizon is not verified. An instant transition fires at
+// once.
 //
 // Raises Error::wrong_value for not exactly one initial set, another dimension than n, a flow
 // alg::Polynomialization without a polynomial initial set, a wrong start_location, horizon, option
 // or location of a specification, a number of input sets, step sizes or flows that is neither one
-// nor the number of locations, or a flow that has no steps for the class of its location;
-// Error::dimension_mismatch if an input set has another dimension than the inputs of its flow.
+// nor the number of locations, or a flow without steps for its location; Error::dimension_mismatch
+// if an input set has another dimension than the inputs of its flow; Error::not_supported where the
+// proven steps are asked for and do not cover the automaton.
 //
 // Syntax:
 //           R = HA.reach(problem, alg);
@@ -63,11 +64,13 @@
 #include "cora/global/options.h"
 #include "cora/global/settings.h"
 #include "dynamics/hybrid_automaton/private/priv.h"
+#include "dynamics/hybrid_automaton/private/priv_sound_reach.h"
 
 #include <algorithm>
 #include <cmath>
 #include <cstddef>
 #include <cstdint>
+#include <memory>
 #include <optional>
 #include <string>
 #include <variant>
@@ -243,10 +246,15 @@ HybridReachSet HybridAutomaton::reach(const HybridReachProblem &problem,
 
     // 1. the algorithm of the standard form
     const auto &a = std::get<alg::HybridStandard>(alg);
-    // 2. the queue of the sets that enter a location, analysed one after the other
+    // 2. the proven visits, by default for the data of the lean backend
+    const std::unique_ptr<SoundHybridReach> sound =
+        priv_takes_sound(locations_, problem, a)
+            ? std::make_unique<SoundHybridReach>(locations_, problem, a)
+            : nullptr;
+    // 3. the queue of the sets that enter a location, analysed one after the other
     return priv_reach_queue(
         [this](int64_t i) -> const Location & { return locations_[std::size_t(i)]; }, problem, a,
-        specs);
+        specs, sound.get());
 }
 
 

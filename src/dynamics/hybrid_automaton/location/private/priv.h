@@ -20,6 +20,7 @@
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 
+#include "cora/dynamics/dynamics/algorithms/flow.h"
 #include "cora/dynamics/dynamics/cont_dynamics.h"
 #include "cora/dynamics/hybrid_automaton/algorithms/cut_box.h"
 #include "cora/dynamics/hybrid_automaton/algorithms/enclose.h"
@@ -75,6 +76,14 @@ sets::Zonotope priv_state_input(const Location &loc, const std::optional<sets::Z
 /// A LinParamSys flow fails with Error::not_supported, naming `what`.
 Tensor priv_flow_at(const Location &loc, const Tensor &x, const sets::Zonotope &U_state);
 
+/// The flow algorithm of the location `index`: the one given for it (one for all, or one per
+/// location), else the default of the class of its flow, with taylor_terms 10.
+alg::FlowAlgorithm priv_flow_of(const Location &loc, int64_t index, const alg::HybridStandard &alg);
+
+/// The specifications that apply in the location: an unsafe set only if it meets the invariant.
+std::vector<specification::Specification>
+priv_active_specs(const Location &loc, const std::vector<specification::Specification> &specs);
+
 /// The reach of one location from R0 at the times t_start up to t_final with the input set U (of
 /// the flow's B), the specifications `specs` that hold there, and no jumps into final_locations.
 LocationResult priv_location_reach(const Location &loc, int64_t index, const sets::Set &R0,
@@ -122,7 +131,8 @@ struct PinnedCrossing {
 /// that every run crosses there (then all sets of the hits stand for the crossing).
 std::optional<PinnedCrossing> priv_pin_crossing(const Location &loc, const ReachSet<sets::Set> &R,
                                                 const GuardHits &hits,
-                                                const sets::Zonotope &U_state);
+                                                const sets::Zonotope &U_state,
+                                                bool check_flow = true);
 
 /// One crossing of a guard: the transition and the indices of its sets, without gaps.
 struct GuardGroup {
@@ -150,6 +160,11 @@ std::vector<Tensor> priv_calc_basis(const Location &loc, const std::vector<sets:
                                     const sets::Polytope &guard,
                                     const std::vector<alg::Enclose> &enclose,
                                     const sets::Zonotope &U_state);
+
+/// The principal axes of the generators, projected on the hyperplane with the normal (empty: not),
+/// by decreasing length: an orthogonal matrix (n, n) row by row.
+std::vector<double> priv_pca_basis(std::vector<std::vector<double>> generators,
+                                   const std::vector<double> &normal, int64_t n);
 
 /// The sets whose flow may point into the hyperplane guard. With `certified`, a linear flow orients
 /// the normal by an invariant row (none: no set is dropped) and drops a set only where the flow is
@@ -191,6 +206,9 @@ std::optional<sets::Set> priv_guard_intersect_con_zonotope(const std::vector<set
 /// The enclosure of a level set guard crossing; none if empty.
 std::optional<sets::Set> priv_guard_intersect_level_set(const std::vector<sets::Set> &R,
                                                         const sets::LevelSet &guard);
+
+
+// Boxes and bundles -------------------------------------------------------------------------------
 
 /// The interval of a cut of a set by a polytope guard by the method (see alg::CutBox); empty if the
 /// cut has no point.

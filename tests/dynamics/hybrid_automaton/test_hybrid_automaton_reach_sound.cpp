@@ -1,0 +1,436 @@
+// test_hybrid_automaton_reach_sound - the hybrid reach with proven steps and jumps
+//
+// On the lean backend HybridAutomaton::reach takes CORALean's proven algorithm by default, for a
+// linear and for a nonlinear flow; alg::Standard with method = sound takes it on every backend. The
+// states of the exact runs of the bouncing ball (all guard intersections and boxes of a cut, both
+// flows) and of simulated runs of the room heating with inputs lie in the sets of their times. The
+// specifications are checked at an instant and over a step; a final location is not entered; a
+// clock jumps at its step. What the theorems do not cover is refused or takes the other steps, and
+// sets that are not finite end in an error.
+
+// Authors:       Claude Opus 5.6
+// Written:       22-December-2026
+// Last update:   ---
+// Reviewed:      ---
+
+// PROPERTY: coracpp/hybridAutomaton/reach_sound
+// PROPERTY: coracpp/linearSys/lyapunov_weight
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
+#include "cora/dynamics/algorithms.h"
+#include "cora/dynamics/dynamics/cont_dynamics.h"
+#include "cora/dynamics/hybrid_automaton/hybrid_automaton.h"
+#include "cora/dynamics/hybrid_automaton/linear_reset/linear_reset.h"
+#include "cora/dynamics/hybrid_automaton/location/location.h"
+#include "cora/dynamics/hybrid_automaton/transition/transition.h"
+#include "cora/dynamics/nonlinear_sys/nonlinear_sys.h"
+#include "cora/dynamics/trajectory/trajectory.h"
+#include "cora/global/error.h"
+#include "cora/global/expr.h"
+#include "cora/global/rng.h"
+#include "cora/global/tensor/tensor.h"
+#include "cora/sets/interval/interval.h"
+#include "cora/sets/level_set/level_set.h"
+#include "cora/sets/poly_zonotope/poly_zonotope.h"
+#include "cora/sets/polytope/polytope.h"
+#include "cora/sets/registry.h"
+#include "cora/sets/set.h"
+#include "cora/sets/zono_bundle/zono_bundle.h"
+#include "cora/sets/zonotope/zonotope.h"
+#include "cora/specification/specification.h"
+#include "dynamics/hybrid_automaton/private/priv_sound_reach.h"
+#include "hybrid_testing.h"
+#include "testing.h"
+
+#include <cmath>
+#include <cstddef>
+#include <cstdint>
+#include <optional>
+#include <string>
+#include <utility>
+#include <vector>
+
+using namespace cora;
+using namespace cora::sets;
+using namespace cora::dynamics;
+using namespace cora::specification;
+using cora::tensor::Expr;
+using test::check;
+using test::vec;
+
+// ----------------------------------------  AUXILIARY  ----------------------------------------- //
+
+namespace {
+// The models --------------------------------------------------------------------------------------
+
+/// The ball of hybrid_testing.h as a nonlinear flow.
+HybridAutomaton aux_nonlinear_ball() {
+    const HybridAutomaton HA = test::hybrid::ball();
+    const Location &loc = HA.locations().front();
+    const NonlinearSys sys(
+        [](const std::vector<Expr> &x) { return std::vector<Expr>{x[1], Expr(-test::hybrid::kG)}; },
+        2);
+    return HybridAutomaton("ball", {Location("fall", loc.invariant(), loc.transitions(), sys)});
+}
+
+/// The ball from the heights [1, 1.2] at rest.
+HybridReachProblem aux_drop(double t_final = 1.5) {
+    return {.initial_set = Zonotope(vec({1.1, 0.0}), Tensor({{0.1, 0.0}})), .t_final = t_final};
+}
+
+/// The options of the ball: both flows, a step of 0.05.
+alg::HybridStandard aux_options(alg::GuardIntersect method = alg::ZonoGirard{},
+                                bool nonlinear = false) {
+    alg::HybridStandard a;
+    a.time_step = {0.05};
+    a.flow = {alg::Standard{.zonotope_order = 20}};
+    if (nonlinear) {
+        a.flow = {alg::Linearization{.taylor_terms = 6,
+                                     .zonotope_order = 20,
+                                     .tensor_order = 2,
+                                     .linear_step = alg::LinearStep::closed_form,
+                                     .error_bound = alg::ErrorBound::loop}};
+    }
+    a.guard_intersect = std::move(method);
+    return a;
+}
+
+/// A clock x2 with a decaying x1 that is left at x2 = 1.
+HybridAutomaton aux_clock(int64_t target = 1) {
+    const LinearSys flow(Tensor({{-1.0, 0.0}, {0.0, 0.0}}), Tensor::zeros({2, 1}));
+    const Polytope at_one(Tensor::zeros({0, 2}), Tensor::zeros({0}), Tensor({{0.0, 1.0}}),
+                          vec({1.0}));
+    const Transition ring(at_one, LinearReset(Tensor::eye(2)), target);
+    return HybridAutomaton("clock", {Location("run", Polytope(Tensor({{0.0, 1.0}}), vec({1.0})),
+                                              {ring}, flow, vec({0.0, 1.0})),
+                                     Location("on", Polytope::inf(2), {}, flow, vec({0.0, 1.0}))});
+}
+
+/// The initial set of the clock: x1 in [0.9, 1.1].
+HybridReachProblem aux_clock_start(double t_final = 1.5) {
+    return {.initial_set = Zonotope(vec({1.0, 0.0}), Tensor({{0.1, 0.0}})), .t_final = t_final};
+}
+
+
+// The runs in the sets ----------------------------------------------------------------------------
+
+/// Whether the point lies in every member of the set, up to 1e-9 of the check.
+bool aux_inside(const Set &S, const Tensor &p) {
+    const std::vector<Zonotope> members = S.is<ZonoBundle>()
+                                              ? S.as<ZonoBundle>().zonotopes()
+                                              : std::vector<Zonotope>{S.as<Zonotope>()};
+    bool inside = true;
+    for (const Zonotope &Z : members) {
+        // the check runs on the backend of the point
+        const Zonotope here(Tensor::like(p, Z.center().data(), Z.center().shape()),
+                            Tensor::like(p, Z.generators().data(), Z.generators().shape()));
+        inside = inside && contains(here, Zonotope(p, p.zeros_like({0, p.numel()})), 1e-9);
+    }
+    return inside;
+}
+
+/// Whether a set of the location (-1: any) at the time holds the point.
+bool aux_covered(const HybridReachSet &R, double t, const Tensor &p, int64_t location = -1) {
+    for (const ReachSet<Set> &b : R.branches) {
+        for (std::size_t k = 0; k < b.time_interval.size(); ++k) {
+            const TimeRange &range = b.time_interval_times[k];
+            if ((location < 0 || b.location == location) && range[0] <= t && t <= range[1] &&
+                aux_inside(b.time_interval[k], p)) {
+                return true;
+            }
+        }
+    }
+    return false;
+}
+
+/// The exact runs of the ball from random heights are in the sets of the reach on lean.
+void ball(const std::string &name, const alg::GuardIntersect &method, bool nonlinear) {
+    HybridReachSet R;
+    {
+        const BackendScope lean("lean");
+        const HybridAutomaton HA = nonlinear ? aux_nonlinear_ball() : test::hybrid::ball();
+        const alg::HybridStandard a = aux_options(method, nonlinear);
+        check(priv_takes_sound(HA.locations(), aux_drop(), a), name + ": the proven steps");
+        R = HA.reach(aux_drop(), a);
+    }
+    check(R.branches.size() >= 3 && R.branches[0].time_interval.front().is<Zonotope>(),
+          name + ": two bounces");
+    Rng rng(5);
+    const double dt = 0.03;
+    const int64_t K = 50;
+    int missed = 0;
+    for (const double h : rng.uniform(8, 1.0, 1.2)) {
+        const std::vector<double> x = test::hybrid::ball_run(h, 0.0, dt, K);
+        for (int64_t k = 0; k < K; ++k) {
+            const Tensor p = vec({x[std::size_t(2 * k)], x[std::size_t(2 * k + 1)]});
+            missed += aux_covered(R, double(k) * dt, p) ? 0 : 1;
+        }
+    }
+    check(missed == 0, name + ": " + std::to_string(missed) + " exact states missed");
+}
+
+/// The ball with every guard intersection, bundles and boxes of the cut, then as a nonlinear flow.
+void balls_are_covered() {
+    using alg::Enclose;
+    const std::vector<Enclose> two{Enclose::box, Enclose::pca};
+    ball("zonoGirard", alg::ZonoGirard{{Enclose::box}}, false);
+    ball("zonoGirard, two bases", alg::ZonoGirard{two}, false);
+    ball("nondetGuard", alg::NondetGuard{two, alg::CutBox::fm, 3}, false);
+    ball("conZonotope", alg::ConZonotopeGuard{two, 5, alg::CutBox::cert, 3}, false);
+    ball("conZonotope, both", alg::ConZonotopeGuard{two, 5, alg::CutBox::both, 3}, false);
+    ball("nonlinear", alg::ZonoGirard{{Enclose::pca}}, true);
+    ball("nonlinear, a bundle", alg::NondetGuard{two, alg::CutBox::both, 3}, true);
+}
+
+/// The heated rooms with an uncertain outside temperature: simulated runs with switches, each in
+/// the sets of its time and location.
+void rooms_are_covered() {
+    const auto problem = [] {
+        HybridReachProblem p{.initial_set = Zonotope(vec({20.5, 20.5}), Tensor::eye(2) * 0.05),
+                             .t_final = 1.0};
+        p.input_set = {Zonotope(vec({4.0}), Tensor({{0.05}}))};
+        return p;
+    };
+    // the flow check of an automaton off once
+    for (const bool check_flow : {true, false}) {
+        HybridReachSet R;
+        {
+            const BackendScope lean("lean");
+            alg::HybridStandard a = aux_options(alg::ZonoGirard{{alg::Enclose::pca}});
+            a.time_step = {0.02};
+            a.check_flow = check_flow;
+            R = test::hybrid::room_heating().reach(problem(), a);
+        }
+        Rng rng(8);
+        const Trajectory s = test::hybrid::room_heating().simulate_random(problem(), 12, rng, 0.03);
+        const std::vector<double> x = s.x()->data(), loc = s.locations()->data();
+        const std::size_t K = s.t().size();
+        int missed = 0, switched = 0;
+        for (std::size_t i = 0; i < loc.size(); ++i) {
+            const Tensor p = vec({x[2 * i], x[2 * i + 1]});
+            missed += loc[i] >= 0 && !aux_covered(R, s.t()[i % K], p, int64_t(loc[i])) ? 1 : 0;
+            switched += loc[i] > 0 ? 1 : 0;
+        }
+        check(switched > 0 && missed == 0, "rooms: " + std::to_string(missed) + " of " +
+                                               std::to_string(loc.size()) +
+                                               " simulated states missed");
+    }
+}
+
+
+// The clock ---------------------------------------------------------------------------------------
+
+/// The clock jumps at its step; a last step is shorter; a final location is not entered; a jump at
+/// the horizon leaves the start set alone.
+void clock_jumps_at_its_step() {
+    const BackendScope lean("lean");
+    const HybridReachSet R = aux_clock().reach(aux_clock_start(1.45), aux_options());
+    check(R.branches.size() == 2, "clock: one jump");
+    const TimeRange t = R.branches.at(1).time_point_times.front();
+    check(t[0] <= 1.0 && 1.0 <= t[1] && t[1] - t[0] < 1e-9, "clock: at its step");
+    const std::vector<double> hi = R.branches[1].time_point.front()->interval().sup().data();
+    check(hi[0] >= 1.1 * std::exp(-1.0) && hi[0] < 1.1 * std::exp(-1.0) + 1e-6,
+          "clock: the set at the time point");
+    check(R.branches[1].time_interval_times.back()[1] >= 1.45, "clock: up to the horizon");
+    // the target is final
+    HybridReachProblem p = aux_clock_start();
+    p.final_locations = {1};
+    check(aux_clock().reach(p, aux_options()).branches.size() == 1, "clock: a final location");
+    // an uncertain start later than the horizon: no window after it
+    const HybridAutomaton HA = aux_clock();
+    const HybridReachProblem now = aux_clock_start(1.0);
+    const alg::HybridStandard a = aux_options();
+    SoundHybridReach run(HA.locations(), now, a);
+    check(run.visit(1, run.initial_set(), {1.0, 1.1}, {}).result.R.time_interval.size() == 1 &&
+              run.visit(1, run.initial_set(), {1.1, 1.2}, {}).result.R.time_interval.empty(),
+          "clock: a stay from the horizon on");
+}
+
+/// A stay that starts on the guard it came through, with the flow inward, does not go back: a state
+/// from x1 = 0 up to x1 = 1 and on, with the guards x1 = 0 and x1 = 1 of the location between.
+void no_jump_back_through_the_same_guard() {
+    const BackendScope lean("lean");
+    const LinearSys flow(Tensor::zeros({2, 2}), Tensor::zeros({2, 1}));
+    const auto plane = [](double d) {
+        return Polytope(Tensor::zeros({0, 2}), Tensor::zeros({0}), Tensor({{1.0, 0.0}}), vec({d}));
+    };
+    const LinearReset I(Tensor::eye(2));
+    const Tensor c = vec({1.0, 0.0});
+    const HybridAutomaton HA(
+        "three", {Location("low", Polytope(Tensor({{1.0, 0.0}}), vec({0.0})),
+                           {Transition(plane(0), I, 1)}, flow, c),
+                  Location("mid", Polytope(Tensor({{1.0, 0.0}, {-1.0, 0.0}}), vec({1.0, 0.0})),
+                           {Transition(plane(0), I, 0), Transition(plane(1), I, 2)}, flow, c),
+                  Location("high", Polytope(Tensor({{-1.0, 0.0}}), vec({-1.0})),
+                           {Transition(plane(1), I, 1)}, flow, c)});
+    // an interval of start states, which the time of a crossing is not pinned for, and a point
+    for (const double r : {0.1, 0.0}) {
+        const HybridReachSet R = HA.reach(
+            {.initial_set = Zonotope(vec({-0.5, 0.0}), Tensor({{r, 0.0}})), .t_final = 2.0},
+            aux_options());
+        check(R.branches.size() == 3 && R.branches[2].location == 2, "one way: two jumps");
+    }
+}
+
+/// A specification for an instant is checked on the set at the time point, one over time on the
+/// sets over the steps; the analysis ends at a violation, without the jumps.
+void specifications() {
+    const BackendScope lean("lean");
+    const auto below = [](double b, const std::optional<TimeSpan> &time) {
+        const Specification s = Specification::safe_set(Polytope(Tensor({{0.0, 1.0}}), vec({b})));
+        return time ? s.with_time(time->first, time->second) : s;
+    };
+    const auto holds = [&](const Specification &s) {
+        return aux_clock(0).reach(aux_clock_start(0.95), aux_options(), {{s, {}}});
+    };
+    // the clock is 0.5 at t = 0.5 and up to 0.55 in the step after it
+    check(holds(below(0.51, TimeSpan{0.5, 0.5})).verified, "spec: at the instant");
+    check(!holds(below(0.49, TimeSpan{0.5, 0.5})).verified, "spec: violated at the instant");
+    check(!holds(below(0.51, TimeSpan{0.5, 0.52})).verified, "spec: over a time");
+    const HybridReachSet R = holds(below(0.51, std::nullopt));
+    check(!R.verified && R.branches.size() == 1 && R.branches[0].time_interval.size() == 11,
+          "spec: the analysis ends at the violation");
+}
+
+
+// The choice --------------------------------------------------------------------------------------
+
+/// The refusal of the problem and the options contains the text.
+void aux_refused(const std::string &text, const HybridAutomaton &HA, const HybridReachProblem &p,
+                 const alg::HybridStandard &a) {
+    const std::string why = priv_sound_refusal(HA.locations(), p, a);
+    check(why.find(text) != std::string::npos, "refusal '" + text + "', got '" + why + "'");
+}
+
+/// What the theorems do not cover, one reason each.
+void refusals() {
+    const HybridAutomaton HA = aux_clock();
+    const HybridReachProblem p = aux_clock_start();
+    const alg::HybridStandard a = aux_options();
+    check(priv_sound_refusal(HA.locations(), p, a).empty(), "refusal: none for the clock");
+    // the problem and the options
+    HybridReachProblem poly = p;
+    poly.initial_set.reset();
+    poly.initial_poly_set = PolyZonotope(*p.initial_set);
+    aux_refused("polynomial zonotope", HA, poly, a);
+    aux_refused("basis flow", HA, p, aux_options(alg::ZonoGirard{{alg::Enclose::flow}}));
+    alg::HybridStandard b = a;
+    b.time_point_swap = false;
+    aux_refused("time_point_swap", HA, p, b);
+    b = a;
+    b.flow = {alg::Standard{.method = alg::StandardMethod::cora}};
+    aux_refused("sound steps of alg::Standard", HA, p, b);
+    b.flow = {alg::Linearization{.taylor_terms = 4, .zonotope_order = 10}};
+    aux_refused("error_bound loop", aux_nonlinear_ball(), aux_drop(), b);
+    // the automaton: its regions, resets and flows
+    const Location &on = HA.locations()[1];
+    const LevelSet ring(Expr::var(0) - 1.0, 2, CompOp::eq);
+    const auto one = [&](const Region &invariant, const std::vector<Transition> &trans) {
+        return HybridAutomaton(
+            "one", {Location("a", invariant, trans, std::get<LinearSys>(on.flow()), on.c())});
+    };
+    const LinearReset I(Tensor::eye(2));
+    const Polytope all = Polytope::inf(2);
+    aux_refused("an invariant is a level set", one(ring, {}), p, a);
+    aux_refused("a guard is a level set", one(all, {Transition(ring, I, 0)}), p, a);
+    aux_refused("instant", one(all, {Transition(all, I, 0)}), p, a);
+    const Polytope half(Tensor({{0.0, 1.0}}), vec({1.0}));
+    aux_refused("a reset is not",
+                one(all, {Transition(half, LinearReset(Tensor::eye(2), Tensor::eye(2)), 0)}), p, a);
+    aux_refused("different classes",
+                HybridAutomaton("two", {on, aux_nonlinear_ball().locations().front()}), p, a);
+}
+
+/// The default takes the proven steps on lean alone, method = sound on every backend; what is not
+/// covered is an error where they are asked for or lean has no other steps.
+void the_choice() {
+    alg::HybridStandard a = aux_options();
+    const HybridAutomaton HA = aux_clock();
+    check(!priv_takes_sound(HA.locations(), aux_clock_start(), a), "choice: not by default");
+    a.flow = {alg::Standard{.method = alg::StandardMethod::sound}};
+    check(priv_takes_sound(HA.locations(), aux_clock_start(), a), "choice: method = sound");
+    const HybridReachSet R = HA.reach(aux_clock_start(), a);
+    check(R.branches.size() == 2 && aux_covered(R, 1.2, vec({std::exp(-1.2), 1.2})),
+          "choice: the proven steps on the default backend");
+    a.time_point_swap = false;
+    check(test::raises([&] { HA.reach(aux_clock_start(), a); }, Error::not_supported),
+          "choice: method = sound for what is not covered");
+    // on lean
+    const BackendScope lean("lean");
+    alg::HybridStandard b = aux_options();
+    b.time_point_swap = false;
+    check(test::raises([&] { aux_clock().reach(aux_clock_start(), b); }, Error::not_supported),
+          "choice: no other closed form on lean");
+    b.flow = {alg::Standard{.taylor_terms = 6, .linear_step = alg::LinearStep::coralean}};
+    check(aux_clock().reach(aux_clock_start(), b).branches.size() == 2,
+          "choice: linear_step = coralean on lean");
+    // the option of the curvature: the automatic choice is the speed with a constant input
+    using alg::Curvature;
+    for (const auto &[option, speed] :
+         {std::pair{Curvature::automatic, true}, {Curvature::matrix, false}}) {
+        const HybridAutomaton clock = aux_clock();
+        const HybridReachProblem p = aux_clock_start();
+        const alg::HybridStandard c = [&] {
+            alg::HybridStandard x = aux_options();
+            x.flow = {alg::Standard{.curvature = option}};
+            return x;
+        }();
+        check(SoundHybridReach(clock.locations(), p, c).speed() == speed, "choice: the curvature");
+    }
+}
+
+
+// Errors ------------------------------------------------------------------------------------------
+
+/// A state that overflows, a step size without an enclosure and a guard without
+/// a plane for ZonoGirard are errors, never sets.
+void errors() {
+    const BackendScope lean("lean");
+    const auto alone = [](double a, double x0, double dt, double t_final) {
+        const HybridAutomaton HA(
+            "alone", {Location("a", Polytope::inf(1), {},
+                               LinearSys(Tensor({{a}}), Tensor::zeros({1, 1})), vec({0.0}))});
+        alg::HybridStandard options = aux_options();
+        options.time_step = {dt};
+        return HA.reach(
+            {.initial_set = Zonotope(vec({x0}), Tensor({{0.1 * x0}})), .t_final = t_final},
+            options);
+    };
+    check(test::raises([&] { alone(100.0, 1e300, 0.01, 1.0); }, Error::reach_set_explosion),
+          "errors: an overflow");
+    // a state that decays below the normal doubles does not end the run
+    check(alone(-100.0, 1e-300, 0.01, 1.0).branches[0].time_interval.size() >= 100,
+          "errors: none for a subnormal state");
+    check(test::raises([&] { alone(1.0, 1.0, 1e9, 1e9); }, Error::reach_set_explosion),
+          "errors: a step without an enclosure");
+    // a slab has no plane
+    const HybridAutomaton HA = aux_clock();
+    const Polytope slab(Tensor({{0.0, 1.0}, {0.0, -1.0}}), vec({0.6, -0.5}));
+    const HybridAutomaton other(
+        "slab", {Location("run", HA.locations()[0].invariant(),
+                          {Transition(slab, LinearReset(Tensor::eye(2)), 0)},
+                          std::get<LinearSys>(HA.locations()[0].flow()), HA.locations()[0].c())});
+    check(
+        test::raises([&] { other.reach(aux_clock_start(0.8), aux_options()); }, Error::wrong_value),
+        "errors: ZonoGirard without a plane");
+}
+
+} // namespace
+
+
+// ===========================================  MAIN  =========================================== //
+
+int main() {
+    balls_are_covered();
+    rooms_are_covered();
+    clock_jumps_at_its_step();
+    no_jump_back_through_the_same_guard();
+    specifications();
+    refusals();
+    the_choice();
+    errors();
+    return test::finish("hybrid automaton reach sound");
+}
+
+// ---------------------------------------  END OF CODE  ---------------------------------------- //

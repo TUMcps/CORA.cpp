@@ -11,16 +11,20 @@
 // For a clock (n'f = 1) rho is its rounding. No crossing is returned, and all sets that meet the
 // guard are kept, if the hits are not one or two neighbouring sets of one hyperplane, if R(t_k) is
 // not on it or the sets around are, if n'f has no sign, or if rho exceeds the step. The input set
-// and an uncertain matrix belong to f; the bounds hold with their rounding.
+// and an uncertain matrix belong to f; the bounds hold with their rounding. A linear flow takes the
+// proven pin (priv_sound_pin) instead, at the nearer end of the first step of the hits.
 //
 // Syntax:
 //           std::optional<PinnedCrossing> p = priv_pin_crossing(loc, R, hits, U_state);
+//           std::optional<PinnedCrossing> p = priv_pin_crossing(loc, R, hits, U_state, check_flow);
 //
 // Inputs:
 //           loc - the location
 //           R - its reachable sets
 //           hits - the hits of its guards (priv_pot_int)
 //           U_state - the input set of the flow (priv_state_input)
+//           check_flow - a linear flow that is inward over all sets has no crossing; optional,
+//             default: true
 //
 // Outputs:
 //           p - the crossing as a time-point set with its time, and its hit; none if not certified
@@ -33,6 +37,7 @@
 // Reviewed:      ---
 
 // CORA.cpp only: the proof; CORA's potInt takes the time-point set without one
+// CORALean: HybridDynamics/Operations/PinCrossingFloat.lean
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
@@ -49,6 +54,9 @@
 #include "cora/sets/set.h"
 #include "cora/sets/zonotope/zonotope.h"
 #include "dynamics/hybrid_automaton/location/private/priv.h"
+#include "dynamics/hybrid_automaton/location/private/priv_float_zonotope.h"
+#include "dynamics/hybrid_automaton/location/private/priv_sound_crossing.h"
+#include "dynamics/hybrid_automaton/location/private/priv_sound_flow.h"
 
 #include <algorithm>
 #include <cmath>
@@ -151,16 +159,11 @@ struct AffineFlow {
     Vec v, V;       ///< the center (n) and the generators (m, n) of the input
 };
 
-/// The affine flow of a LinearSys or a LinParamSys with the input set in the state space.
+/// The affine flow of a LinParamSys with the input set in the state space.
 AffineFlow aux_affine(const Location &loc, const Zonotope &U_state) {
     AffineFlow f{{}, {}, U_state.center().data(), {}};
     if (U_state.nr_generators() > 0) {
         f.V = U_state.generators().data();
-    }
-    if (const auto *sys = std::get_if<LinearSys>(&loc.flow())) {
-        f.A0 = sys->A().data();
-        f.spread.assign(f.A0.size(), 0.0);
-        return f;
     }
     // the matrix zonotope of a LinParamSys, enclosed by its center and the sum of |generators|
     const Zonotope &A = std::get<LinParamSys>(loc.flow()).A();
@@ -322,6 +325,15 @@ std::optional<Pin> aux_certify(const Location &loc, const ReachSet<Set> &R, std:
     return Pin{rho, std::move(speed)};
 }
 
+/// The members of a set on the host.
+FloatBundle aux_host(const Set &S) {
+    FloatBundle out;
+    for (const Zonotope &Z : priv_zonotopes(S)) {
+        out.push_back(priv_float_from(Z));
+    }
+    return out;
+}
+
 /// The set enlarged by the box [-radius, radius], as a zonotope or a bundle.
 Set aux_enlarge(const Set &S, const Vec &radius) {
     std::vector<Zonotope> parts;
@@ -344,6 +356,57 @@ PinnedCrossing aux_pinned(const ReachSet<Set> &R, std::size_t j, const Pin &pin,
     return out;
 }
 
+
+// A linear flow -----------------------------------------------------------------------------------
+
+/// The crossing of neighbouring sets of one hyperplane by the linear flow x' = A x + v, v in
+/// U_state (priv_sound_pin), at the time point at the start or the end of the first; none for other
+/// hits, for an inward flow (with check_flow) or without the proof.
+std::optional<PinnedCrossing> aux_linear(const Location &loc, const Tensor &A,
+                                         const ReachSet<Set> &R, const GuardHits &hits,
+                                         const Zonotope &U_state, bool check_flow) {
+    const std::vector<GuardGroup> groups = priv_guard_groups(hits);
+    if (hits.time_point || groups.size() != 1) {
+        return std::nullopt;
+    }
+    const auto *guard =
+        std::get_if<Polytope>(&loc.transitions()[std::size_t(groups[0].transition)].guard());
+    if (guard == nullptr || guard->A().shape()[0] != 0 || guard->Ae().shape()[0] != 1) {
+        return std::nullopt;
+    }
+    // no crossing where the flow is inward over all sets
+    std::vector<Set> sets;
+    for (const int64_t set : groups[0].sets) {
+        sets.push_back(R.time_interval[std::size_t(set)]);
+    }
+    if (check_flow && priv_check_flow(loc, *guard, sets, U_state).empty()) {
+        return std::nullopt;
+    }
+    // the sets of the crossing on the host
+    const auto first = std::size_t(groups[0].sets.front());
+    std::vector<FloatWindow> windows;
+    for (const int64_t set : groups[0].sets) {
+        const auto j = std::size_t(set);
+        const TimeRange &t = R.time_interval_times[j];
+        windows.push_back(
+            {aux_host(R.time_interval[j]), aux_host(R.time_point[j + 1]), t[0], t[1]});
+    }
+    const HostPlane plane{guard->Ae().data(), guard->be().data()[0]};
+    const double dt = windows.front().stop_time - windows.front().start_time;
+    const std::optional<SoundPin> pin =
+        priv_sound_pin(A.data(), priv_float_from(U_state), plane, dt, aux_host(R.time_point[first]),
+                       &windows.front(), &windows.back());
+    if (!pin) {
+        return std::nullopt;
+    }
+    PinnedCrossing out;
+    out.R.time_point.push_back(
+        aux_enlarge(R.time_point[first + (pin->at_end ? 1 : 0)], pin->radius));
+    out.R.time_point_times.push_back({pin->start_time, pin->stop_time});
+    out.hits = {{groups[0].transition}, {0}, true};
+    return out;
+}
+
 } // namespace
 
 
@@ -352,25 +415,24 @@ PinnedCrossing aux_pinned(const ReachSet<Set> &R, std::size_t j, const Pin &pin,
 /// The crossing of the hits read at a time point, with the proof that every run crosses there;
 /// none without it.
 std::optional<PinnedCrossing> priv_pin_crossing(const Location &loc, const ReachSet<Set> &R,
-                                                const GuardHits &hits, const Zonotope &U_state) {
-    // 1. the hits are those of one hyperplane that the time-point set between them lies on
+                                                const GuardHits &hits, const Zonotope &U_state,
+                                                bool check_flow) {
+    // 1. a linear flow by the proven pin
+    if (const auto *sys = std::get_if<LinearSys>(&loc.flow())) {
+        return aux_linear(loc, sys->A(), R, hits, U_state, check_flow);
+    }
+    // 2. the hits are those of one hyperplane that the time-point set between them lies on
     const Polytope *guard = aux_candidate(loc, R, hits);
-    // 1.a none for other hits
+    // 3. none for other hits
     if (guard == nullptr) {
         return std::nullopt;
     }
-    // 2. the hyperplane n'x = gamma
+    // 4. the plane, and the step that ends at the time point
     const Hyperplane plane{guard->Ae().slice(-2, 0, 1).data(), guard->be().data()[0]};
-    // 3. the step that ends at the time point
     const auto j = std::size_t(hits.sets[0]);
-    // 4. the certificate from the flow over the steps around it
+    // 5. the certificate from the flow over the steps around it, and the crossing there
     const std::optional<Pin> pin = aux_certify(loc, R, j, U_state, plane);
-    // 4.a none without it
-    if (!pin) {
-        return std::nullopt;
-    }
-    // 5. the crossing at the time point
-    return aux_pinned(R, j + 1, *pin, hits.transitions[0]);
+    return pin ? std::optional(aux_pinned(R, j + 1, *pin, hits.transitions[0])) : std::nullopt;
 }
 
 } // namespace cora::dynamics

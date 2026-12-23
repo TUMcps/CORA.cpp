@@ -54,7 +54,6 @@
 #include "cora/dynamics/lin_param_sys/lin_param_sys.h"
 #include "cora/dynamics/linear_sys/algorithms/linear_step.h"
 #include "cora/dynamics/linear_sys/algorithms/standard.h"
-#include "cora/dynamics/linear_sys/algorithms/standard_method.h"
 #include "cora/dynamics/linear_sys/linear_sys.h"
 #include "cora/dynamics/nonlinear_sys/algorithms/linearization.h"
 #include "cora/dynamics/nonlinear_sys/algorithms/poly_nonlinear_reach.h"
@@ -78,9 +77,11 @@
 #include "dynamics/linear_sys/private/priv_float_step.h"
 #include "sets/cont_set/private/priv_check_finite.h"
 
+#include <algorithm>
 #include <cmath>
 #include <cstddef>
 #include <cstdint>
+#include <iterator>
 #include <memory>
 #include <optional>
 #include <string>
@@ -97,21 +98,6 @@ namespace cora::dynamics {
 
 namespace {
 // The flow ----------------------------------------------------------------------------------------
-
-/// The flow algorithm of the location `index`: the one given for it (one for all, or one per
-/// location), else the default of the class of its flow, with today's taylor_terms of 10.
-alg::FlowAlgorithm aux_flow_of(const Location &loc, int64_t index, const alg::HybridStandard &alg) {
-    if (!alg.flow.empty()) {
-        return alg.flow[alg.flow.size() == 1 ? 0 : std::size_t(index)];
-    }
-    if (std::holds_alternative<NonlinearSys>(loc.flow())) {
-        return alg::Linearization{.taylor_terms = 10};
-    }
-    if (std::holds_alternative<LinParamSys>(loc.flow())) {
-        return alg::LinParamStandard{.taylor_terms = 10};
-    }
-    return alg::Standard{};
-}
 
 /// The steps of the location by its flow algorithm: one stepper per zonotope of a bundle for the
 /// built-in linear ones, a single zonotope for the others; a flow of one's own runs its start
@@ -289,12 +275,6 @@ class BundleSteps {
             init_own(*canonical_, U_state, flow, horizon);
             return;
         }
-        // the sound steps are not made for a location: their error bound reaches the guards
-        if (standard->method == alg::StandardMethod::sound) {
-            CORA_FAIL(Error::not_supported,
-                      "method = sound of alg::Standard does not run in a location of a hybrid "
-                      "automaton; use method = cora");
-        }
         // the float step with an input set on a single zonotope, window by window
         if (standard->linear_step == alg::LinearStep::coralean) {
             if (start_.size() != 1) {
@@ -459,7 +439,7 @@ std::pair<ReachSet<Set>, bool> aux_flow(const Location &loc, int64_t index, cons
     if (grid.whole + (grid.rest > 0 ? 1 : 0) <= 0 || priv_region_empty(loc.invariant())) {
         return {R, aux_specs_hold_at_start(specs, R0, t_start)};
     }
-    const alg::FlowAlgorithm flow = aux_flow_of(loc, index, alg);
+    const alg::FlowAlgorithm flow = priv_flow_of(loc, index, alg);
     std::optional<BundleSteps> step;
     // without the time-point swap the invariant test is the row test
     const auto *inv = std::get_if<Polytope>(&loc.invariant());
@@ -527,19 +507,6 @@ bool aux_meets_invariant(const Location &loc, const Set &S) {
     return std::get<LevelSet>(loc.invariant()).is_intersecting(*S);
 }
 
-/// The specifications that apply: an unsafe set only if it meets the invariant.
-std::vector<Specification> aux_active(const Location &loc,
-                                      const std::vector<Specification> &specs) {
-    std::vector<Specification> out;
-    for (const Specification &spec : specs) {
-        if (spec.type() == SpecType::unsafe_set && !aux_meets_invariant(loc, spec.set())) {
-            continue;
-        }
-        out.push_back(spec);
-    }
-    return out;
-}
-
 /// The input 0 of a location: a point zonotope of the input dimension.
 Zonotope aux_zero_input(const Location &loc) {
     const int64_t m = loc.input_dim();
@@ -554,7 +521,7 @@ std::vector<GuardJump> aux_jumps(const Location &loc, int64_t index, const Guard
                                  double widen) {
     std::vector<GuardJump> jumps;
     // the sets of alg::Polynomialization are polynomial zonotopes
-    const bool polynomial = aux_flow_of(loc, index, alg).get<alg::Polynomialization>() != nullptr;
+    const bool polynomial = priv_flow_of(loc, index, alg).get<alg::Polynomialization>() != nullptr;
     // without the time-point swap the intervals of the enclosures are dense
     const bool dense = !alg.time_point_swap;
     for (const GuardIntersection &g :
@@ -590,11 +557,22 @@ std::vector<GuardJump> aux_leave(const Location &loc, int64_t index, const Reach
                                  const alg::HybridStandard &alg, double widen) {
     const GuardHits hits = priv_pot_int(loc, R, final_locations);
     if (alg.time_point_swap) {
-        if (const auto pinned = priv_pin_crossing(loc, R, hits, U_state)) {
+        if (const auto pinned = priv_pin_crossing(loc, R, hits, U_state, alg.check_flow)) {
             return aux_jumps(loc, index, pinned->hits, pinned->R, U_state, U, alg, widen);
         }
     }
     return aux_jumps(loc, index, hits, R, U_state, U, alg, widen);
+}
+
+/// The default algorithm of a nonlinear, a linear parametric or a linear flow.
+alg::FlowAlgorithm aux_default_flow(const Location &loc) {
+    if (std::holds_alternative<NonlinearSys>(loc.flow())) {
+        return alg::Linearization{.taylor_terms = 10};
+    }
+    if (std::holds_alternative<LinParamSys>(loc.flow())) {
+        return alg::LinParamStandard{.taylor_terms = 10};
+    }
+    return alg::Standard{};
 }
 
 } // namespace
@@ -618,6 +596,25 @@ Zonotope priv_state_input(const Location &loc, const std::optional<Zonotope> &U)
 }
 
 
+alg::FlowAlgorithm priv_flow_of(const Location &loc, int64_t index,
+                                const alg::HybridStandard &alg) {
+    // 1. an algorithm that was given, else the default of the class
+    return alg.flow.empty() ? aux_default_flow(loc)
+                            : alg.flow[alg.flow.size() == 1 ? 0 : std::size_t(index)];
+}
+
+std::vector<Specification> priv_active_specs(const Location &loc,
+                                             const std::vector<Specification> &specs) {
+    // 1. all but the unsafe sets that miss the invariant
+    std::vector<Specification> out;
+    std::copy_if(specs.begin(), specs.end(), std::back_inserter(out), [&](const Specification &s) {
+        return s.type() != SpecType::unsafe_set || aux_meets_invariant(loc, s.set());
+    });
+    // 2. the specifications that apply
+    return out;
+}
+
+
 // The reach ---------------------------------------------------------------------------------------
 
 /// The reach of one location from R0 at the times t_start up to t_final with the input set U (of
@@ -632,7 +629,7 @@ LocationResult priv_location_reach(const Location &loc, int64_t index, const Set
     const Zonotope U_state = priv_state_input(loc, U);
     // 2. the continuous part: the sets until they leave the invariant or reach t_final
     auto [R, verified] = aux_flow(loc, index, R0, t_start, t_final, U, U_state, time_step, alg,
-                                  aux_active(loc, specs));
+                                  priv_active_specs(loc, specs));
     // 3. the sets, no jumps yet, and whether the specifications held
     LocationResult out{std::move(R), {}, verified};
     // 4. the analysis ends at a violation

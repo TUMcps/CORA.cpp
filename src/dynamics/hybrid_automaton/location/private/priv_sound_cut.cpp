@@ -1,0 +1,274 @@
+// priv_sound_cut - the part of a union of bundles in a guard, for the proven hybrid reach
+//
+// The part of the sets in a polytope guard is enclosed by one member per basis B (the axes, or the
+// principal axes of all generators): its box in the basis, mapped back by B, plus the box of
+// (I - B B') x over the states, as B is orthogonal only up to rounding. The three methods differ in
+// the box: Girard's bounds of the cut of each set by the plane [1] (then cut by the other rows of
+// the guard), the box of the sets cut as one constrained zonotope (for an uncertain guard), or each
+// set, reduced first, cut as a constrained zonotope of its own.
+//
+// Syntax:
+//           std::optional<FloatBundle> R = priv_sound_cut(sets, guard, plane, method);
+//
+// Inputs:
+//           sets - the bundles that may meet the guard
+//           guard - the rows of the guard
+//           plane - the plane of a guard that is a hyperplane alone
+//           method - the guard intersection with its options
+//
+// Outputs:
+//           R - the enclosure, none if it is certainly empty
+//
+// See also: priv_sound_crossing, priv_guard_intersect
+//
+// References:
+//    [1] A. Girard, C. Le Guernic. "Zonotope/hyperplane intersection for hybrid systems
+//        reachability analysis", HSCC 2008.
+
+// Authors:       Claude Opus 5.6
+// Written:       22-December-2026
+// Last update:   ---
+// Reviewed:      ---
+
+// CORA.cpp only: CORA's steps and guard intersections have no bound of the rounding errors
+// CORA.cpp: coracpp/hybridAutomaton/reach_sound
+// CORALean: HybridDynamics/Operations/GuardCutFloat.lean
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
+#include "cora/dynamics/hybrid_automaton/algorithms/con_zonotope_guard.h"
+#include "cora/dynamics/hybrid_automaton/algorithms/enclose.h"
+#include "cora/dynamics/hybrid_automaton/algorithms/guard_intersect.h"
+#include "cora/dynamics/hybrid_automaton/algorithms/nondet_guard.h"
+#include "cora/dynamics/hybrid_automaton/algorithms/zono_girard.h"
+#include "cora/global/error.h"
+#include "dynamics/hybrid_automaton/location/private/priv.h"
+#include "dynamics/hybrid_automaton/location/private/priv_float_con_zonotope.h"
+#include "dynamics/hybrid_automaton/location/private/priv_float_zonotope.h"
+#include "dynamics/hybrid_automaton/location/private/priv_sound_crossing.h"
+#include "dynamics/linear_sys/private/priv_krylov_rounding.h"
+
+#include <cstddef>
+#include <cstdint>
+#include <functional>
+#include <optional>
+#include <utility>
+#include <variant>
+#include <vector>
+
+namespace cora::dynamics {
+
+// ----------------------------------------  AUXILIARY  ----------------------------------------- //
+
+namespace {
+
+/// What every member of the enclosure needs.
+struct Cut {
+    const std::vector<FloatBundle> &sets;
+    const HostRows &guard;
+    Box hull; ///< the box of all sets
+};
+
+/// The basis of the method (n, n): the identity, or the principal axes of all generators.
+HostVec aux_basis(alg::Enclose method, const Cut &cut, const std::optional<HostPlane> &plane) {
+    const std::size_t n = cut.hull.first.size();
+    if (method == alg::Enclose::box) {
+        HostVec I(n * n, 0.0);
+        for (std::size_t i = 0; i < n; ++i) {
+            I[i * n + i] = 1.0;
+        }
+        return I;
+    }
+    std::vector<HostVec> generators;
+    for (const FloatBundle &B : cut.sets) {
+        for (const FloatZono &Z : B) {
+            generators.insert(generators.end(), Z.G.begin(), Z.G.end());
+        }
+    }
+    return priv_pca_basis(std::move(generators), plane ? plane->normal : HostVec{}, int64_t(n));
+}
+
+/// The boxes of the sets joined, those that are certainly empty left out; none if all are.
+std::optional<Box> aux_joined(const std::vector<FloatBundle> &sets,
+                              const std::function<Box(const FloatBundle &)> &box) {
+    std::optional<Box> out;
+    for (const FloatBundle &B : sets) {
+        const Box I = box(B);
+        if (priv_float_empty(I)) {
+            continue;
+        }
+        if (out) {
+            priv_float_join(*out, I);
+        } else {
+            out = I;
+        }
+    }
+    return out;
+}
+
+
+// The member of a basis ---------------------------------------------------------------------------
+
+/// The radius of the box of (I - B B') x over the box X; none where B B' = I.
+std::optional<HostVec> aux_defect(const HostVec &B, const Box &X) {
+    const std::size_t n = X.first.size();
+    std::vector<HostVec> rows;
+    rows.reserve(n);
+    for (std::size_t i = 0; i < n; ++i) {
+        rows.emplace_back(B.begin() + std::ptrdiff_t(i * n), B.begin() + std::ptrdiff_t(i * n + n));
+    }
+    HostVec r(n, 0.0);
+    bool zero = true;
+    for (std::size_t i = 0; i < n; ++i) {
+        for (std::size_t j = n; j-- > 0;) {
+            const double e = (i == j ? 1.0 : 0.0) - priv_float_dot(rows[i], rows[j]);
+            zero = zero && e <= 0.0 && 0.0 <= e;
+            const double term = lean_absolute(e) *
+                                lean_maximum(lean_absolute(X.first[j]), lean_absolute(X.second[j]));
+            r[i] = term + r[i];
+        }
+    }
+    return zero ? std::nullopt : std::optional(r);
+}
+
+/// The box in the basis B mapped back, plus the defect of the basis over the sets.
+FloatZono aux_member(const HostVec &B, const Cut &cut, const Box &box) {
+    FloatZono Z = priv_float_map(B, priv_float_of_box(box));
+    if (const std::optional<HostVec> r = aux_defect(B, cut.hull)) {
+        Z = priv_float_plus(Z, priv_float_of_box({priv_float_negated(*r), *r}));
+    }
+    return Z;
+}
+
+
+// Girard's cut ------------------------------------------------------------------------------------
+
+/// An upper bound of l'x over the states x of Z on the plane (Location.zonoGirardUpperFloat): the
+/// least dual bound at the slopes of the generators in the plane of n'x and l'x.
+double aux_upper(const FloatZono &Z, const HostPlane &plane, const HostVec &l) {
+    HostVec M = plane.normal;
+    M.insert(M.end(), l.begin(), l.end());
+    const FloatZono S = priv_float_map(M, Z);
+    const auto dual = [&](double mu) {
+        return priv_float_support(S, {-mu, 1.0}) + mu * plane.offset;
+    };
+    double least = dual(0.0);
+    for (const HostVec &g : S.G) {
+        const double a = g[1], b = g[0];
+        const double slope = 0.0 <= b ? (b <= 0.0 ? 0.0 : a / b) : -a / -b;
+        least = lean_minimum(least, dual(slope));
+    }
+    return least;
+}
+
+/// The box in the basis of the cut of Z by the plane, Bt the rows of B'.
+Box aux_girard_box(const FloatZono &Z, const HostPlane &plane, const HostVec &Bt) {
+    const std::size_t n = plane.normal.size();
+    Box I{HostVec(n), HostVec(n)};
+    for (std::size_t k = 0; k < n; ++k) {
+        const HostVec l(Bt.begin() + std::ptrdiff_t(k * n), Bt.begin() + std::ptrdiff_t(k * n + n));
+        I.first[k] = -aux_upper(Z, plane, priv_float_negated(l));
+        I.second[k] = aux_upper(Z, plane, l);
+    }
+    return I;
+}
+
+
+// The member of a method --------------------------------------------------------------------------
+
+/// Girard's method: the cuts by the plane of the first equality, then by the other rows.
+std::optional<FloatZono> aux_part(const alg::ZonoGirard & /*method*/, const Cut &cut,
+                                  const HostVec &B) {
+    const HostRows &guard = cut.guard;
+    if (guard.Ae.empty()) {
+        CORA_FAIL(Error::wrong_value, "the guard intersection ZonoGirard needs a guard with a "
+                                      "hyperplane (an equality constraint)");
+    }
+    const HostPlane plane{guard.Ae.front(), guard.be.front()};
+    const HostVec Bt = priv_float_transposed(B, plane.normal.size());
+    const std::optional<Box> box = aux_joined(cut.sets, [&](const FloatBundle &R) {
+        return priv_float_meet(R, [&](const FloatZono &Z) { return aux_girard_box(Z, plane, Bt); });
+    });
+    if (!box) {
+        return std::nullopt;
+    }
+    const FloatZono Z = aux_member(B, cut, *box);
+    return guard.A.empty() && guard.Ae.size() == 1 ? std::optional(Z)
+                                                   : priv_float_tighten(Z, guard);
+}
+
+/// The uncertain guard: the box of the sets in the basis, cut as one constrained zonotope.
+std::optional<FloatZono> aux_part(const alg::NondetGuard &method, const Cut &cut,
+                                  const HostVec &B) {
+    const HostVec Bt = priv_float_transposed(B, cut.hull.first.size());
+    const std::optional<Box> box = aux_joined(cut.sets, [&](const FloatBundle &R) {
+        return priv_float_meet(
+            R, [&](const FloatZono &Z) { return priv_float_box(priv_float_map(Bt, Z)); });
+    });
+    if (!box) {
+        return std::nullopt;
+    }
+    const FloatConZono K = priv_float_cut(priv_float_all({aux_member(B, cut, *box)}), cut.guard);
+    const Box I = priv_float_box(priv_float_map(Bt, K), method.box, method.fm_passes);
+    return priv_float_empty(I) ? std::nullopt : std::optional(aux_member(B, cut, I));
+}
+
+/// The constrained zonotopes: each set reduced and cut on its own.
+std::optional<FloatZono> aux_part(const alg::ConZonotopeGuard &method, const Cut &cut,
+                                  const HostVec &B) {
+    const HostVec Bt = priv_float_transposed(B, cut.hull.first.size());
+    const std::optional<Box> box = aux_joined(cut.sets, [&](const FloatBundle &R) {
+        FloatBundle reduced;
+        for (const FloatZono &Z : R) {
+            reduced.push_back(priv_float_reduce(Z, method.guard_order));
+        }
+        const FloatConZono K = priv_float_cut(priv_float_all(reduced), cut.guard);
+        return priv_float_box(priv_float_map(Bt, K), method.box, method.fm_passes);
+    });
+    return box ? std::optional(aux_member(B, cut, *box)) : std::nullopt;
+}
+
+/// The box of all sets.
+Box aux_hull(const std::vector<FloatBundle> &sets) {
+    Box hull = priv_float_bundle_box(sets.front());
+    for (std::size_t i = 1; i < sets.size(); ++i) {
+        priv_float_join(hull, priv_float_bundle_box(sets[i]));
+    }
+    return hull;
+}
+
+} // namespace
+
+
+// ===========================================  MAIN  =========================================== //
+
+const std::vector<alg::Enclose> &priv_enclose_of(const alg::GuardIntersect &method) {
+    // 1. the option of the method
+    return std::visit([](const auto &m) -> const std::vector<alg::Enclose> & { return m.enclose; },
+                      method);
+}
+
+std::optional<FloatBundle> priv_sound_cut(const std::vector<FloatBundle> &sets,
+                                          const HostRows &guard,
+                                          const std::optional<HostPlane> &plane,
+                                          const alg::GuardIntersect &method) {
+    // 1. the sets with their box, for the defect of the bases
+    const Cut cut{sets, guard, aux_hull(sets)};
+    FloatBundle out;
+    // 2. one member per basis; one that is certainly empty: no state of the sets is in the guard
+    for (const alg::Enclose enclose : priv_enclose_of(method)) {
+        const HostVec B = aux_basis(enclose, cut, plane);
+        std::optional<FloatZono> part =
+            std::visit([&](const auto &m) { return aux_part(m, cut, B); }, method);
+        if (!part) {
+            return std::nullopt;
+        }
+        out.push_back(std::move(*part));
+    }
+    // 3. the bundle of the members
+    return out;
+}
+
+} // namespace cora::dynamics
+
+// ---------------------------------------  END OF CODE  ---------------------------------------- //

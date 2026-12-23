@@ -10,12 +10,15 @@
 //
 // Syntax:
 //           R = priv_reach_queue(at, problem, alg, specs);
+//           R = priv_reach_queue(at, problem, alg, specs, sound);
 //
 // Inputs:
 //           at - the location of an index
 //           problem - the problem of HybridAutomaton::reach
 //           alg - the algorithm
 //           specs - the specifications with their locations
+//           sound - the proven visits, taken if given (HybridAutomaton only); optional, default:
+//             none
 //
 // Outputs:
 //           R - the branches, and whether every specification held
@@ -44,7 +47,9 @@
 #include "cora/sets/zonotope/zonotope.h"
 #include "cora/specification/specification.h"
 #include "dynamics/hybrid_automaton/location/private/priv.h"
+#include "dynamics/hybrid_automaton/location/private/priv_float_zonotope.h"
 #include "dynamics/hybrid_automaton/private/priv.h"
+#include "dynamics/hybrid_automaton/private/priv_sound_reach.h"
 
 #include <algorithm>
 #include <cstddef>
@@ -72,6 +77,7 @@ struct Pending {
     TimeRange time;
     int64_t parent;
     std::vector<int64_t> instant = {};
+    FloatBundle host = {}; ///< the set with its error boxes, for the proven visits
 };
 
 /// The specifications that are active in the location (no list: everywhere).
@@ -123,7 +129,7 @@ struct Queue {
 /// until it leaves the invariant or reaches t_final; its jumps join the end of the queue.
 void aux_analyse_next(const LocationAt &at, const HybridReachProblem &problem,
                       const alg::HybridStandard &a, const std::vector<HybridSpecification> &specs,
-                      Queue &q) {
+                      SoundHybridReach *sound, Queue &q) {
     Pending next = std::move(q.pending.front());
     q.pending.pop_front();
     const Location &loc = at(next.location);
@@ -132,6 +138,20 @@ void aux_analyse_next(const LocationAt &at, const HybridReachProblem &problem,
         U = problem.input_set[problem.input_set.size() == 1 ? 0 : std::size_t(next.location)];
     }
     const auto branch = int64_t(q.out.branches.size());
+    // the proven visit of the location
+    if (sound != nullptr) {
+        SoundVisit v =
+            sound->visit(next.location, next.host, next.time, aux_specs_of(specs, next.location));
+        v.result.R.parent = next.parent;
+        q.out.branches.push_back(std::move(v.result.R));
+        q.out.verified = v.result.verified;
+        for (std::size_t i = 0; i < v.sets.size(); ++i) {
+            GuardJump &jump = v.result.jumps[i];
+            q.pending.push_back(
+                {std::move(jump.set), jump.target, jump.time, branch, {}, std::move(v.sets[i])});
+        }
+        return;
+    }
     // an instant transition: the reset at once, unless the jump comes back (a livelock)
     if (const Transition *t = aux_instant(loc)) {
         q.livelock = std::find(next.instant.begin(), next.instant.end(), next.location) !=
@@ -176,19 +196,22 @@ bool aux_windows_meet(const std::vector<HybridSpecification> &specs, double t0, 
 
 HybridReachSet priv_reach_queue(const LocationAt &at, const HybridReachProblem &problem,
                                 const alg::HybridStandard &a,
-                                const std::vector<HybridSpecification> &specs) {
+                                const std::vector<HybridSpecification> &specs,
+                                SoundHybridReach *sound) {
     // 1. the queue starts with the initial set in its location
     Queue q;
     q.pending.push_back(
         {problem.initial_poly_set ? Set(*problem.initial_poly_set) : Set(*problem.initial_set),
          problem.start_location,
          {problem.t_start, problem.t_start},
-         -1});
+         -1,
+         {},
+         sound != nullptr ? sound->initial_set() : FloatBundle{}});
     // 2. the branches done, counted by the progress line
     Progress branches(std::nullopt, "branches");
     // 3. one location at a time until the queue is empty, a violation or a livelock
     while (!q.pending.empty() && q.out.verified && !q.livelock) {
-        aux_analyse_next(at, problem, a, specs, q);
+        aux_analyse_next(at, problem, a, specs, sound, q);
         branches.step();
     }
     // 4. a time window outside the horizon is not verified

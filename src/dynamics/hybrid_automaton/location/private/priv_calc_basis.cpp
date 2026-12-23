@@ -89,9 +89,8 @@ double aux_dot(const Column &a, const Column &b) {
     return aux_sum_right(f);
 }
 
-/// The generators of all sets, as columns; projected on the hyperplane with the unit normal c by
-/// g - c (c'g), and at most the 500 longest (by the squared length, a stable sort).
-std::vector<Column> aux_generators(const std::vector<Set> &R, const Column &nv, bool hyperplane) {
+/// The generators of all sets, as columns.
+std::vector<Column> aux_generators(const std::vector<Set> &R) {
     std::vector<Column> cols;
     for (const Set &S : R) {
         for (const Zonotope &Z : priv_zonotopes(S)) {
@@ -107,7 +106,13 @@ std::vector<Column> aux_generators(const std::vector<Set> &R, const Column &nv, 
             }
         }
     }
-    if (hyperplane) {
+    return cols;
+}
+
+/// The generators projected on the hyperplane with the unit normal c of nv by g - c (c'g) (nv
+/// empty: as they are), and at most the 500 longest (by the squared length, a stable sort).
+std::vector<Column> aux_projected(std::vector<Column> cols, const Column &nv) {
+    if (!nv.empty()) {
         // the unit normal, and the projection of each generator
         const Column &v = nv;
         const double len = std::sqrt(aux_dot(v, v));
@@ -200,7 +205,7 @@ void aux_rotate(std::size_t p, std::size_t q, Columns &W, Columns &V) {
 
 /// The singular vectors of the generators by decreasing length: ten cyclic one-sided Jacobi
 /// sweeps in plain double arithmetic.
-Tensor aux_pca(const std::vector<Column> &G, int64_t n, const Tensor &like) {
+std::vector<double> aux_pca(const std::vector<Column> &G, int64_t n) {
     const std::size_t m = static_cast<std::size_t>(n);
     Columns W(m, std::vector<double>(G.size())), V(m, std::vector<double>(m, 0.0));
     for (std::size_t i = 0; i < m; ++i) {
@@ -233,7 +238,7 @@ Tensor aux_pca(const std::vector<Column> &G, int64_t n, const Tensor &like) {
             data[r * m + k] = V[order[k]][r];
         }
     }
-    return Tensor::like(like, data, {n, n});
+    return data;
 }
 
 
@@ -271,9 +276,11 @@ Tensor aux_basis(alg::Enclose method, const Location &loc, const std::vector<Set
     case alg::Enclose::box:
         return loc.c().eye_like(loc.dim());
     case alg::Enclose::pca:
-        return aux_pca(aux_generators(R, hyperplane ? guard.Ae().slice(-2, 0, 1).data() : Column{},
-                                      hyperplane),
-                       loc.dim(), loc.c());
+        return Tensor::like(
+            loc.c(),
+            priv_pca_basis(aux_generators(R),
+                           hyperplane ? guard.Ae().slice(-2, 0, 1).data() : Column{}, loc.dim()),
+            {loc.dim(), loc.dim()});
     case alg::Enclose::flow:
         return aux_flow_basis(loc, R, guard, hyperplane, U_state);
     default:
@@ -285,6 +292,14 @@ Tensor aux_basis(alg::Enclose method, const Location &loc, const std::vector<Set
 
 
 // ===========================================  MAIN  =========================================== //
+
+std::vector<double> priv_pca_basis(std::vector<std::vector<double>> generators,
+                                   const std::vector<double> &normal, int64_t n) {
+    // 1. the generators on the hyperplane, the longest ones
+    const std::vector<Column> G = aux_projected(std::move(generators), normal);
+    // 2. their principal axes
+    return aux_pca(G, n);
+}
 
 /// The orthogonal bases (n, n) of the enclosures of the guard intersection, one per method.
 std::vector<Tensor> priv_calc_basis(const Location &loc, const std::vector<Set> &R,
