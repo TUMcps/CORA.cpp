@@ -58,6 +58,16 @@ class Verify(unittest.TestCase):
             self.assertIsNotNone(res.falsification, alg)
             self.assertEqual(np.shape(res.falsification.x0), (1,), alg)
 
+    def test_the_options_choose_the_steps(self):
+        res = self.sys.verify(**self.problem, specs=self.specs, alg="reach_avoid_support_function")
+        self.assertEqual(res.num_steps, 128)
+        res = self.sys.verify(
+            **self.problem, specs=self.specs, alg="reach_avoid_support_function", steps=16, shrink=0.5
+        )
+        self.assertEqual(res.num_steps, 16)
+        with self.assertRaisesRegex(ValueError, "shrink"):
+            self.sys.verify(**self.problem, specs=self.specs, alg="reach_avoid_support_function", shrink=1.0)
+
     def test_the_result_names_the_loop_that_decided(self):
         loops = cora.dynamics.VerifyLoop
         res = self.sys.verify(**self.problem, specs=self.specs)

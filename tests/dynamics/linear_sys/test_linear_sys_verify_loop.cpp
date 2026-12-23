@@ -208,12 +208,10 @@ double aux_peak(const Known &sys, double t_final) {
     return peak;
 }
 
-/// The verdict by the closed form, 1e-2 and 1e-4 of the peak above and below it, over horizons on
-/// both sides of the change of the loop; lean never decides wrongly and only by the certified loop.
+/// The verdict by the closed form, 1e-2 and 1e-4 of the peak above and below it, over horizons up
+/// to a growth of e^60: right, and by the certified loop on every backend.
 void verdicts_of_known_systems(const std::string &backend) {
     const BackendScope scope(backend);
-    const bool lean = backend == "lean";
-    int certified = 0, second = 0, unknown = 0;
     for (const Known &sys : known_systems()) {
         for (const double t_final : {0.7, 12.0, 41.0, 60.0}) {
             const double peak = aux_peak(sys, t_final);
@@ -223,22 +221,12 @@ void verdicts_of_known_systems(const std::string &backend) {
                 const std::string at = backend + ", " + sys.name +
                                        ", T = " + std::to_string(t_final) + ", margin " +
                                        std::to_string(margin) + ": ";
-                // the closed form decides; off lean every system has a verdict
-                check(!(r.verified && margin < 0) && !(r.falsification && margin > 0),
-                      at + "no wrong verdict");
-                check(lean || r.verified || r.falsification, at + "decided");
-                check(r.decided_by.has_value() == (r.verified || r.falsification.has_value()),
-                      at + "a loop for every verdict");
+                check(margin < 0 ? r.falsification.has_value() : r.verified, at + "the verdict");
+                check(r.decided_by == VerifyLoop::certified, at + "by the certified loop");
                 check(r.iterations <= 16, at + "few passes");
-                certified += r.decided_by == VerifyLoop::certified;
-                second += r.decided_by == VerifyLoop::second;
-                unknown += !r.decided_by;
             }
         }
     }
-    check(certified > 60 && (lean ? second == 0 && unknown > 0 : second > 0 && unknown == 0),
-          backend + ": certified " + std::to_string(certified) + ", second " +
-              std::to_string(second) + ", unknown " + std::to_string(unknown));
 }
 
 
@@ -300,6 +288,29 @@ void a_short_horizon() {
     check(!r.verified, "x_2 = sin(w t) reaches 1: not verified");
 }
 
+/// The bound just below or above the end value, only the last instants violate it: the time points
+/// n dt hit the horizon exactly, as the number of steps is a power of two, so one pass decides. Of
+/// 100 steps the last point can round past it: up to 9 passes, 39 million steps and no verdict.
+void a_bound_close_to_the_end_value() {
+    constexpr int kFirstSteps = 128;
+    for (int k = 1; k <= 40; ++k) {
+        const double t_final = 2.0 + 0.185 * k, end = std::exp(t_final);
+        for (const double d : {end * (1 - 1e-6), end * (1 + 1e-4)}) {
+            for (const char *backend : {"eigen", "lean"}) {
+                const BackendScope scope(backend);
+                const VerifyResult r = aux_verify({1, 0, 0, 0}, {1, 0}, t_final, d);
+                const std::string at = std::string(backend) + ", T = " + std::to_string(t_final) +
+                                       (d < end ? ", d below the end: " : ", d above the end: ");
+                check(d < end ? r.falsification.has_value() : r.verified, at + "the verdict");
+                check(r.decided_by == VerifyLoop::certified, at + "by the certified loop");
+                check(r.iterations == 1, at + "passes " + std::to_string(r.iterations));
+                check(r.num_steps <= kFirstSteps, at + "steps " + std::to_string(r.num_steps));
+                check(!r.falsification || r.falsification->time <= t_final, at + "within T");
+            }
+        }
+    }
+}
+
 } // namespace
 
 
@@ -315,6 +326,7 @@ int main() {
     large_growth_bounds_end();
     the_end_of_the_horizon();
     a_short_horizon();
+    a_bound_close_to_the_end_value();
     return test::finish("linear_sys verify loop");
 }
 

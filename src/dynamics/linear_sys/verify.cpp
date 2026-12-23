@@ -271,8 +271,8 @@ VerifyResult LinearSys::verify(const ReachProblem<> &problem,
         return priv_verify_ra_krylov(*this, R0, U, problem.t_final, timed, *krylov);
     }
     // 3. the support function algorithm
-    if (std::holds_alternative<alg::ReachAvoidSupportFunction>(alg)) {
-        return priv_verify_ra_support_function(*this, R0, U, problem.t_final, timed);
+    if (const auto *supports = std::get_if<alg::ReachAvoidSupportFunction>(&alg)) {
+        return priv_verify_ra_support_function(*this, R0, U, problem.t_final, timed, *supports);
     }
     // 4. the zonotope algorithm
     return priv_verify_ra_zonotope(*this, R0, U, problem.t_final, timed);

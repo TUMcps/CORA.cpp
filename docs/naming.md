@@ -280,7 +280,7 @@ changed, and the reasons are listed below.
 | `options.linAlg = 'wrapping-free'` | `alg::WrappingFree{...}` | `alg="wrapping_free"` |
 | `options.linAlg = 'fromStart'` | `alg::FromStart{...}` | `alg="from_start"` |
 | `options.linAlg = 'decomp'`, `options.partition` | `alg::Decomposition{...}`, `partition` (0-based blocks) | `alg="decomposition"`, `partition=[[0, 1], [2, 2]]` |
-| `options.verifyAlg = 'reachavoid:supportFunc'` | `alg::ReachAvoidSupportFunction{}` | `alg="reach_avoid_support_function"` |
+| `options.verifyAlg = 'reachavoid:supportFunc'` | `alg::ReachAvoidSupportFunction{}`: `steps`, `shrink` (CORA's 100 and 0.2 are fixed) | `alg="reach_avoid_support_function"`, the same names |
 | `options.verifyAlg = 'reachavoid:zonotope'` | `alg::ReachAvoidZonotope{}` | `alg="reach_avoid_zonotope"` |
 | `options.verifyAlg = 'reachavoid:krylovSuppFunc'` (the ARCH26 competition's copy of CORA; its scripts call `reachSuppFuncsKrylov`) | `alg::ReachAvoidKrylov{...}`: `time_step` (`options.timeStep`, 0: `t_final / 1000`), `min_time_step`, `taylor_terms`, `krylov_error` (`krylovError`), `krylov_step` (`krylovStep`) | `alg="reach_avoid_krylov"`, the same names |
 | `options.alg = 'lin'` (nonlinearSys) | `alg::Linearization{...}` | `alg="linearization"` |

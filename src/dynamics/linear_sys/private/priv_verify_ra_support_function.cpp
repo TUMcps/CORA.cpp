@@ -6,20 +6,21 @@
 //
 // Every system runs the certified loop first; its errors carry a growth bound of e^{A t}, by the
 // log norm mu. Where that allows no answer it runs again with a Lyapunov weight
-// (priv_verify_growth), then the second loop, without a proof, never on lean: the growth over
-// t_final or a distance overflows, or the error alone hides a distance at an unverified time, where
-// smaller steps would help only at absurd counts. This rule is tuning, no part of the proof; a pass
-// that fails by its curvature only shrinks its step. Departures from the proof, all to "not
-// verified": the end of that loop, a distance not finite, a step below 1e-12, a count of steps that
-// is no int, a pass above the memory limit kPassBytes (this one in the second loop too).
+// (priv_verify_growth), then the second loop, without a proof, never on lean: a distance overflows,
+// or the error alone hides a distance at an unverified time, where smaller steps would help only at
+// absurd counts. This rule is tuning, no part of the proof; a pass that fails by its curvature only
+// shrinks its step. Departures from the proof, all to "not verified": the end of that loop, a
+// distance not finite, a step below 1e-12, a count of steps that is no int, a pass above the memory
+// limit kPassBytes (this one in the second loop too).
 //
 // Syntax:
-//           res = priv_verify_ra_support_function(sys, params, specs);
+//           res = priv_verify_ra_support_function(sys, params, specs, options);
 //
 // Inputs:
 //           sys - linear system
 //           params - the options with R0, U and t_final
 //           specs - safe and unsafe halfspaces
+//           options - the steps of the first pass and the factor of the step size
 //
 // Outputs:
 //           res - whether the specifications are verified (false if undecided at a step below
@@ -43,6 +44,7 @@
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
+#include "cora/dynamics/linear_sys/algorithms/reach_avoid_support_function.h"
 #include "cora/dynamics/linear_sys/linear_sys.h"
 #include "cora/global/backend/lean.h"
 #include "cora/global/error.h"
@@ -95,14 +97,14 @@ Tensor aux_generator_columns(const Zonotope &Z) { return Z.generators().matrix_t
 // Constants and types -----------------------------------------------------------------------------
 
 constexpr int kMaxEta = 75;          // Taylor terms before a step size counts as not converged
-constexpr int kStepsStart = 100;     // steps of the first pass
+constexpr int kStepsStart = 100;     // steps of the first pass of the second loop
 constexpr double kShrinkFixed = 0.2; // step size factor of a pass that does not decide
 constexpr double kShrinkNonconverged = 0.2; // factor when a Taylor sum does not converge
 
 constexpr const char *kNotConverged = "the matrices of a step do not converge above the smallest "
                                       "step size";
 constexpr const char *kNoBound =
-    "the growth bound of the system over the time horizon is too large for the certified loop, "
+    "the growth of the system over the time horizon is too large for the certified loop, "
     "and the lean backend has no other";
 constexpr const char *kTooLarge =
     "a pass over the steps it needs would take more than 8 GiB of memory; a shorter time horizon "
@@ -677,7 +679,6 @@ Pass aux_pass(const Zonotope &R0, const Tensor &l_t, const std::vector<double> &
 
 // Sound in the nearest model, as the oracle's `nearest`: no rounding terms, so FTZ is no loss.
 
-constexpr int kStepsDiv = 100; // the first step size is t_final / ceil(t_final / (t_final/100))
 constexpr double kBoundLimit = 536870912.0; // 2^29: the largest exponent of the growth bound
 
 /// sum_{j = n-1 .. 0} f(j), each term added in front of the sum of the later ones.
@@ -941,15 +942,15 @@ SoundPass aux_sound_pass(const Tensor &A, Expmat &E, const SoundRun &run, const 
     for (int64_t i = 0; i < n; ++i) {
         beta_f = lean_maximum(beta_f, fv[i] / run.s[i]);
     }
-    // the growth bound over N dt
-    const double a = lean_maximum(run.mu, 0.0) * (double(N) * dt);
+    // the growth bound over one step
+    const double a = lean_maximum(run.mu, 0.0) * dt;
     if (!(a <= kBoundLimit)) {
         out.kind = SoundPass::Kind::no_bound;
         return out;
     }
-    // Y = max(1, kappa e^{mu+ N dt}), with CORALean's maximum
-    const double ky = run.kappa * aux_exp_up(a);
-    const double Y = 1.0 <= ky ? ky : (ky < 1.0 ? 1.0 : 1.0 + ky);
+    // the growth f >= e^{mu+ dt} of an error over one step, and Y = max(1, kappa)
+    const double f = run.mu <= 0.0 ? 1.0 : aux_exp_up(a);
+    const double Y = lean_maximum(1.0, run.kappa);
     // the rows l_k (k * S + q), propagated by D
     const Tensor &D = ball->D;
     const int64_t nd = D.shape()[0];
@@ -1017,7 +1018,7 @@ SoundPass aux_sound_pass(const Tensor &A, Expmat &E, const SoundRun &run, const 
     const std::vector<double> lr = columns(la, wa, 0, 1);
     const std::vector<double> wn = columns(la, wa, 1, 1);
     const std::vector<double> lrho = has_input ? columns(la, wa, 2, 1) : std::vector<double>{};
-    // the error sums acc_k = E0 + sum_{j<k} ||l_j||_s r and the errors Y acc_k
+    // the errors Y acc_k, acc_0 = E0 and acc_{k+1} = f acc_k + ||l_k||_s r
     std::vector<double> err(rows);
     {
         std::vector<double> acc = run.E0;
@@ -1025,7 +1026,7 @@ SoundPass aux_sound_pass(const Tensor &A, Expmat &E, const SoundRun &run, const 
             for (int q = 0; q < S; ++q) {
                 const std::size_t r = std::size_t(k) * S + q;
                 err[r] = Y * acc[q];
-                acc[q] = acc[q] + wn[r] * ball->r;
+                acc[q] = f * acc[q] + wn[r] * ball->r;
             }
         }
     }
@@ -1196,17 +1197,16 @@ std::optional<Falsification> aux_initial_hit(const SoundRun &run, const Zonotope
 /// The growth bound kappa e^{mu t} of a system up to t_final, of an energy weight or a log norm.
 struct GrowthBound {
     /// Whether the bound lets the certified loop answer: always, unless the errors that it scales
-    /// hide a distance, or never (it overflows).
+    /// hide a distance, or never (it is not finite).
     enum class Reach { always, unless_hidden, never } reach = Reach::never;
     double kappa = 1, mu = 0;
 };
 
-/// The bound kappa e^{mu t} with mu t_final above 1: out of reach if it overflows, else tried until
-/// the errors hide a distance.
-GrowthBound aux_large_bound(double kappa, double mu, double t_final) {
+/// The bound kappa e^{mu t} with mu t_final above 1: tried until the errors hide a distance or
+/// overflow, out of reach if it is not finite itself.
+GrowthBound aux_large_bound(double kappa, double mu) {
     using Reach = GrowthBound::Reach;
-    const double exponent = lean_maximum(mu, 0.0) * t_final;
-    const bool finite = exponent <= kBoundLimit && std::isfinite(kappa * aux_exp_up(exponent));
+    const bool finite = std::isfinite(kappa) && std::isfinite(mu);
     return {finite ? Reach::unless_hidden : Reach::never, kappa, mu};
 }
 
@@ -1222,7 +1222,7 @@ GrowthBound aux_growth_bound(const std::vector<double> &a, const std::vector<dou
     if (lean_maximum(mu, 0.0) * t_final <= 1.0) {
         return {Reach::always, 1.0, mu};
     }
-    return aux_large_bound(1.0, mu, t_final);
+    return aux_large_bound(1.0, mu);
 }
 
 /// Whether the error hides the distance at a time point that is still unverified.
@@ -1253,7 +1253,8 @@ struct SoundVerdict {
 /// LinearSys.verifySupportFuncFloat at nearest, with the accepted candidate `weight` or without
 /// candidates; it stops where its growth bound is out of reach.
 SoundVerdict aux_verify_sound(const LinearSys &sys, const Zonotope &R0, const Zonotope &U,
-                              double t_final, const SpecRows &rows, Expmat &E,
+                              double t_final, const SpecRows &rows,
+                              const alg::ReachAvoidSupportFunction &options, Expmat &E,
                               std::chrono::steady_clock::time_point start,
                               const std::optional<VerifyGrowth> &weight = std::nullopt) {
     using Reach = GrowthBound::Reach;
@@ -1271,7 +1272,7 @@ SoundVerdict aux_verify_sound(const LinearSys &sys, const Zonotope &R0, const Zo
     SoundRun run;
     run.S = rows.nr;
     run.s = E.scales;
-    const GrowthBound bound = weight ? aux_large_bound(weight->kappa, weight->rate, t_final)
+    const GrowthBound bound = weight ? aux_large_bound(weight->kappa, weight->rate)
                                      : aux_growth_bound(A.data(), run.s, n, t_final);
     run.kappa = bound.kappa;
     run.mu = bound.mu;
@@ -1303,7 +1304,7 @@ SoundVerdict aux_verify_sound(const LinearSys &sys, const Zonotope &R0, const Zo
     if (bound.reach == Reach::never) {
         return finish(true);
     }
-    double dt = aux_time_step(t_final / kStepsDiv, t_final);
+    double dt = t_final / options.steps;
     const ExactTime T(t_final);
     ExactTime tf = T;
     std::vector<ExactIntervals> unsat = aux_open_times(rows, t_final);
@@ -1319,7 +1320,7 @@ SoundVerdict aux_verify_sound(const LinearSys &sys, const Zonotope &R0, const Zo
         res.num_steps = N;
         const SoundPass pass = aux_sound_pass(A, E, run, R0, dt, N, T, E.sparse_a);
         if (pass.kind == SoundPass::Kind::not_converged) {
-            if (!aux_shrink(dt, kShrinkNonconverged)) {
+            if (!aux_shrink(dt, options.shrink)) {
                 aux_warn_undecided(kNotConverged);
                 return finish();
             }
@@ -1338,7 +1339,7 @@ SoundVerdict aux_verify_sound(const LinearSys &sys, const Zonotope &R0, const Zo
             return finish();
         }
         if (pass.kind == SoundPass::Kind::no_bound) {
-            return finish();
+            return finish(true);
         }
         if (pass.kind == SoundPass::Kind::falsified) {
             res.falsification = pass.hit;
@@ -1373,7 +1374,7 @@ SoundVerdict aux_verify_sound(const LinearSys &sys, const Zonotope &R0, const Zo
             return finish(true);
         }
         tf = last;
-        if (!aux_shrink(dt, kShrinkFixed)) {
+        if (!aux_shrink(dt, options.shrink)) {
             return finish();
         }
     }
@@ -1451,14 +1452,14 @@ struct SfRun {
     /// The proven algorithm, where its growth bound is out of reach again with a Lyapunov weight;
     /// true if it ends the run. Else the loop without a proof goes on, but not on lean, where a
     /// verdict needs a theorem.
-    bool proven_run() {
+    bool proven_run(const alg::ReachAvoidSupportFunction &options) {
         const SpecRows exact = aux_spec_rows(specs, false);
-        SoundVerdict proven = aux_verify_sound(sys, R0, U, t_final, exact, E, start);
+        SoundVerdict proven = aux_verify_sound(sys, R0, U, t_final, exact, options, E, start);
         if (proven.out_of_reach) {
             const std::optional<VerifyGrowth> weight =
                 priv_verify_growth(A.data(), E.scales, A.shape()[0], t_final);
             if (weight) {
-                proven = aux_verify_sound(sys, R0, U, t_final, exact, E, start, weight);
+                proven = aux_verify_sound(sys, R0, U, t_final, exact, options, E, start, weight);
             }
         }
         res = std::move(proven.res);
@@ -1724,11 +1725,12 @@ struct SfRun {
 // NOLINT(length): one call per step of a pass
 VerifyResult priv_verify_ra_support_function(const LinearSys &sys, const Zonotope &R0,
                                              const Zonotope &U, double t_final,
-                                             const std::vector<Specification> &specs) {
+                                             const std::vector<Specification> &specs,
+                                             const alg::ReachAvoidSupportFunction &options) {
     // 1. the run: the canonical system, the directions of the support functions, A^i / i!
     SfRun run(sys, R0, U, t_final, specs);
     // 2. the proven algorithm first, for every system
-    if (run.proven_run()) {
+    if (run.proven_run(options)) {
         return run.res;
     }
     // 3. the loop without a proof, where the growth bound is out of reach; it flushes denormals
