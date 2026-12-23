@@ -1,5 +1,5 @@
 {
- "coralean_commit": "ca82589345912f993196fb4bbdaa5eca53f332ec",
+ "coralean_commit": "54f1f6ef649e0c556a8fabd6f41c2c179dbbc705",
  "rule": "A test certifies a row (status oracle) only if the oracle operations the row depends on are proven: the CORALean definition an operation evaluates has a theorem that it is sound (encloses, exact, inner, or a sound verdict) that names it and covers the path the nearest run takes, or the operation computes nothing to prove (trivial, reviewed). What the script cannot establish is not certified. #641",
  "operations": {
   "capsule.center": {
@@ -8510,12 +8510,14 @@
     }
    ],
    "status": "proven",
-   "note": "the handler runs one relaxation per `kind` at each neuron's box, each with its theorem; those of exp and softplus hold where `u` is at most 2^k / 2, which this op does not check (no ORACLE test asks it for them; `trigRelaxation_encloses` holds on every box)",
+   "note": "the handler runs one relaxation per `kind` at each neuron's box, each with its theorem; those of exp and softplus hold where `u` is at most 2^k / 2, which this op does not check: CORA.cpp's test asks them with k = 30 at `u` far below 2^29, above every `u` whose exponential is finite (`trigRelaxation_encloses` holds on every box)",
    "tests": [
-    "tests/global/oracle/test_lean_nn_trig_lines.cpp"
+    "tests/global/oracle/test_lean_nn_trig_lines.cpp",
+    "tests/global/oracle/test_lean_nn_zono_lines.cpp"
    ],
    "rows": [
-    "coracpp/neuralNetwork/trig_lines"
+    "coracpp/neuralNetwork/trig_lines",
+    "coracpp/neuralNetwork/zono_lines"
    ]
   },
   "nonlinDASys.linError": {
@@ -20191,6 +20193,20 @@
     "nn/neuralNetwork/resetApproxOrder": {
      "ops": [
       "neuralNetwork.resetApproxOrder"
+     ],
+     "certified": true
+    }
+   }
+  },
+  "tests/global/oracle/test_lean_nn_zono_lines.cpp": {
+   "ops": [
+    "nnLayer.relaxation"
+   ],
+   "certified": true,
+   "rows": {
+    "coracpp/neuralNetwork/zono_lines": {
+     "ops": [
+      "nnLayer.relaxation"
      ],
      "certified": true
     }

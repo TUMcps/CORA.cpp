@@ -12,6 +12,7 @@
 // Reviewed:      ---
 
 // PROPERTY: coracpp/neuralNetwork/crown_bounds
+// PROPERTY: coracpp/neuralNetwork/zono_bounds_line
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 

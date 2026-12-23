@@ -36,7 +36,7 @@
 #define PROOF_ALGORITHM(...)
 #endif
 
-PROOF_COMMIT("ca82589345912f993196fb4bbdaa5eca53f332ec")
+PROOF_COMMIT("54f1f6ef649e0c556a8fabd6f41c2c179dbbc705")
 
 // the oracle operations: name, status, reason, theorems, what a proven one is restricted to
 PROOF_OP(
@@ -3533,6 +3533,7 @@ PROOF_ROW(
     "",
     "neuralNetwork.verifyCrownBab neuralNetwork.verifyReluBab neuralNetwork.verifyZonotack")
 PROOF_ROW("coracpp/neuralNetwork/verify_split_heuristics", "", "neuralNetwork.verifyHeuristic")
+PROOF_ROW("coracpp/neuralNetwork/zono_lines", "", "nnLayer.relaxation")
 PROOF_ROW("coracpp/nonlinDASys/derivative_evaluation", "", "global.expr")
 PROOF_ROW("coracpp/nonlinearSys/derivative_evaluation", "", "global.expr")
 PROOF_ROW(
@@ -5389,6 +5390,9 @@ PROOF_FILE(
     "src/nn/neural_network/private/priv_activation_poly.h",
     "nn/layers/computeApproxPoly nn/layers/nnActivationLayer")
 PROOF_FILE("src/nn/neural_network/private/priv_affine_bab.cpp", "coracpp/neuralNetwork/crown_bab")
+PROOF_FILE(
+    "src/nn/neural_network/private/priv_bounds_line.cpp",
+    "coracpp/neuralNetwork/zono_bounds_line")
 PROOF_FILE("src/nn/neural_network/private/priv_crown_bab.cpp", "coracpp/neuralNetwork/crown_bab")
 PROOF_FILE(
     "src/nn/neural_network/private/priv_crown_planes.cpp",
@@ -5417,6 +5421,12 @@ PROOF_FILE(
 PROOF_FILE(
     "src/nn/neural_network/private/priv_poly_power.h",
     "nn/layers/evaluatePolyZonotopeNeuron")
+PROOF_FILE(
+    "src/nn/neural_network/private/priv_product_planes.cpp",
+    "coracpp/neuralNetwork/product_planes")
+PROOF_FILE(
+    "src/nn/neural_network/private/priv_softmax_line.cpp",
+    "coracpp/neuralNetwork/softmax_upper_line")
 PROOF_FILE("src/nn/neural_network/private/priv_trig_lines.cpp", "coracpp/neuralNetwork/trig_lines")
 PROOF_FILE("src/nn/neural_network/private/priv_verify.h", "nn/neuralNetwork/verify")
 PROOF_FILE(
@@ -5450,9 +5460,6 @@ PROOF_FILE(
 PROOF_FILE("src/nn/neural_network/private/priv_verify_zonotack.cpp", "nn/neuralNetwork/verify")
 PROOF_FILE("src/nn/neural_network/private/priv_verify_zonotack.h", "nn/neuralNetwork/verify")
 PROOF_FILE(
-    "src/nn/neural_network/private/priv_zono_activations.cpp",
-    "coracpp/neuralNetwork/zono_activations")
-PROOF_FILE(
     "src/nn/neural_network/private/priv_zono_batch.cpp",
     "nn/layers/computeApproxPoly nn/layers/evaluateZonotopeBatch nn/neuralNetwork/"
     "evaluateZonotopeBatch_ nn/neuralNetwork/prepareForZonoBatchEval")
@@ -5463,6 +5470,10 @@ PROOF_FILE(
 PROOF_FILE(
     "src/nn/neural_network/private/priv_zono_bounds.cpp",
     "coracpp/neuralNetwork/crown_bounds")
+PROOF_FILE(
+    "src/nn/neural_network/private/priv_zono_line_jacobians.cpp",
+    "coracpp/neuralNetwork/zono_line_jacobians")
+PROOF_FILE("src/nn/neural_network/private/priv_zono_lines.cpp", "coracpp/neuralNetwork/zono_lines")
 PROOF_FILE(
     "src/nn/neural_network/private/priv_zono_split_memory.cpp",
     "coracpp/neuralNetwork/split_memory nn/neuralNetwork/verify")

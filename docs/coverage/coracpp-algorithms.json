@@ -167,8 +167,20 @@
   "coracpp/neuralNetwork/lean_root_check": {
    "description": "The check of the root by a zonotope of the moved inputs only"
   },
-  "coracpp/neuralNetwork/zono_activations": {
-   "description": "The batched zonotope's lines, softmax line and product planes without a CORALean theorem"
+  "coracpp/neuralNetwork/zono_lines": {
+   "description": "The line of an activation in the batched zonotope, picked by its name"
+  },
+  "coracpp/neuralNetwork/zono_line_jacobians": {
+   "description": "The derivatives of the activations' lines in their bounds, for the reverse pass"
+  },
+  "coracpp/neuralNetwork/zono_bounds_line": {
+   "description": "The line of the sigmoid and tanh by the secant and the extreme points, with its derivatives"
+  },
+  "coracpp/neuralNetwork/softmax_upper_line": {
+   "description": "The upper line of a softmax on the inputs of its exponentials (the backward pass)"
+  },
+  "coracpp/neuralNetwork/product_planes": {
+   "description": "The planes of a product per row: the set's line mixed with McCormick's (the backward pass)"
   },
   "coracpp/neuralNetwork/split_memory": {
    "description": "The clamps of a layer's bounds by remembered neuron splits"

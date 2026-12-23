@@ -23,6 +23,9 @@
 // PROPERTY: nn/@neuralNetwork/evaluateZonotopeBatch_.m
 // PROPERTY: coracpp/neuralNetwork/crown_windows
 // PROPERTY: coracpp/neuralNetwork/crown_product_planes
+// PROPERTY: coracpp/neuralNetwork/product_planes
+// PROPERTY: coracpp/neuralNetwork/softmax_upper_line
+// PROPERTY: coracpp/neuralNetwork/zono_line_jacobians
 // PROPERTY: coracpp/neuralNetwork/lean_root_check
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //

@@ -569,6 +569,15 @@ PrivLine priv_other_line(Activation activation, const Tensor &l, const Tensor &u
 LineJacobian priv_other_jacobian(Activation activation, const Tensor &l, const Tensor &u,
                                  const std::string &poly_method);
 
+/// The first and second derivative of the sigmoid or tanh at the points.
+std::pair<Tensor, Tensor> priv_derivatives(Activation activation, const Tensor &x);
+
+/// The line of the sigmoid or tanh by the extreme points (poly_method "bounds").
+PrivLine priv_bounds_line(Activation activation, const Tensor &l, const Tensor &u);
+
+/// The partial derivatives of priv_bounds_line in l and u.
+LineJacobian priv_bounds_jacobian(Activation activation, const Tensor &l, const Tensor &u);
+
 /// A softmax's line (SoftmaxLine) of layer k's sums at their bounds [lc, uc] and the exps' inputs.
 SoftmaxLine priv_softmax_line(const ZonoNet &net, std::size_t k, const Tensor &lc, const Tensor &uc,
                               const Tensor &ld, const Tensor &ud);

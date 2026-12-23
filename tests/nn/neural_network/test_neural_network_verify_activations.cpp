@@ -11,7 +11,7 @@
 // CORA authors: Tobias Ladner, Lukas Koller
 // CORA: nn/@neuralNetwork/verify.m
 // PROPERTY: nn/@neuralNetwork/verify.m
-// PROPERTY: coracpp/neuralNetwork/zono_activations
+// PROPERTY: coracpp/neuralNetwork/zono_lines
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 

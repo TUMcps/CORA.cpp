@@ -1,10 +1,9 @@
 // test_lean_nn_relaxation - the lines and bounds of NeuralNetwork::verify against CORALean
 //
 // Bit for bit against the oracle, every rounding cost of CORALean's definitions zero at nearest:
-// the lines of sign, the square, exp, 1 / max(x, 1), x^3, 1 / x, sin and cos over intervals (narrow
-// ones and intervals of many periods; nnLayer.relaxation), the ReLU line at optimized slopes alpha,
-// the monotone lines of softplus, root and inv_sqrt_root at both slopes on intervals of every
-// scale, the product line on a zonotope (nnLayer.productLine), the interval enclosure of a
+// the ReLU line at optimized slopes alpha (nnLayer.relaxation; the other activations' lines:
+// test_lean_nn_zono_lines), the monotone lines of softplus, root and inv_sqrt_root at both slopes on
+// intervals of every scale, the product line on a zonotope (nnLayer.productLine), the interval enclosure of a
 // softmax's sums (nnLayer.softmaxSumBounds), the dual certificate (conZonotope.dualBound), a
 // convolution's map (the layer conv of nnLayer.evaluateZonotope) and CROWN's backward bound
 // (neuralNetwork.backwardBound). Another backend compares a line by its values at the interval's
@@ -12,7 +11,7 @@
 
 // Authors:       Claude Opus 5.5
 // Written:       23-November-2026
-// Last update:   24-November-2026
+// Last update:   23-December-2026
 // Reviewed:      ---
 
 // CORA.cpp only: tests verify's lines (CORA has no zonotope line of these activations)
@@ -23,7 +22,6 @@
 #include "cora/global/oracle/neural_network.h"
 #include "cora/global/oracle/zonotope.h"
 #include "cora/global/tensor/tensor.h"
-#include "cora/global/tensor/tolerance.h"
 #include "cora/nn/layer/layer.h"
 #include "cora/nn/layer/linear/conv2d.h"
 #include "cora/nn/layer/nonlinear/exp.h"
@@ -34,12 +32,11 @@
 #include "cora/sets/zonotope/zonotope.h"
 #include "nn/neural_network/private/priv_layers.h"
 #include "nn/neural_network/private/priv_zono_batch.h"
+#include "nn_line_testing.h"
 #include "oracle_testing.h"
 #include "testing.h"
 
-#include <algorithm>
 #include <cmath>
-#include <cstddef>
 #include <cstdint>
 #include <limits>
 #include <string>
@@ -52,120 +49,13 @@ using namespace cora::sets;
 using namespace cora::nn;
 
 namespace oracle = test::oracle;
+namespace lines = test::nn_lines;
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
 namespace {
 
 constexpr double kInf = std::numeric_limits<double>::infinity();
-
-/// Intervals [l, u] as columns (n, 1): random ones of every scale, plus points and intervals at
-/// zero.
-std::pair<Tensor, Tensor> aux_boxes(oracle::Random &rnd, int64_t n) {
-    std::vector<double> l, u;
-    for (int64_t i = 0; i < n; ++i) {
-        const double scale = std::pow(10.0, double(i % 7) - 3.0);
-        const double a = rnd.scalar() * scale, b = rnd.scalar() * scale;
-        l.push_back(std::min(a, b));
-        u.push_back(std::max(a, b));
-    }
-    // a point, an interval ending at zero, one starting at zero
-    l.insert(l.end(), {0.75, -2.0, 0.0});
-    u.insert(u.end(), {0.75, 0.0, 3.0});
-    const auto m = int64_t(l.size());
-    return {Tensor::from_data(l, {m, 1}), Tensor::from_data(u, {m, 1})};
-}
-
-/// Intervals for sin and cos: ends up to 1000, widths from 1e-9 to many periods, and around pi / 2.
-std::pair<Tensor, Tensor> aux_trig_boxes(oracle::Random &rnd, int64_t n) {
-    std::vector<double> l, u;
-    for (int64_t i = 0; i < n; ++i) {
-        const double a = rnd.uniform(-1000.0, 1000.0), w = std::pow(10.0, rnd.uniform(-9.0, 2.5));
-        l.push_back(a);
-        u.push_back(a + w);
-    }
-    // an interval of 50 periods, one at the maximum of sin, one ending a hair past it
-    l.insert(l.end(), {-157.0, 1.5707963267948966, 1.0});
-    u.insert(u.end(), {157.0, 1.5707963267948966, 1.5707963267948968});
-    const auto m = int64_t(l.size());
-    return {Tensor::from_data(l, {m, 1}), Tensor::from_data(u, {m, 1})};
-}
-
-/// Intervals for exp: u at most 40 (no overflow), widths from 0 to 30, and two subnormal widths.
-std::pair<Tensor, Tensor> aux_exp_boxes(oracle::Random &rnd, int64_t n) {
-    std::vector<double> l, u;
-    for (int64_t i = 0; i < n; ++i) {
-        const double a = rnd.uniform(-30.0, 30.0), w = std::pow(10.0, rnd.uniform(-9.0, 1.4));
-        l.push_back(a);
-        u.push_back(std::min(a + w, 40.0));
-    }
-    l.insert(l.end(), {0.5, 1e-310, -700.0});
-    u.insert(u.end(), {0.5, 2e-310, -690.0});
-    const auto m = int64_t(l.size());
-    return {Tensor::from_data(l, {m, 1}), Tensor::from_data(u, {m, 1})};
-}
-
-/// Intervals for the monotone lines: softplus anywhere up to 40, root at x >= 0 and inv_sqrt_root
-/// at x > 0 from 1e-6 to 1e4; widths from 1e-9 (1e-8 off lean, where an ulp of torch's sqrt moves
-/// the line fitted to a narrower interval beyond tol) to 100 times the scale, plus points, edges.
-std::pair<Tensor, Tensor> aux_monotone_boxes(oracle::Random &rnd, int64_t n, Activation a) {
-    const double narrowest = oracle::pass() == "lean" ? -9.0 : -8.0;
-    std::vector<double> l, u;
-    for (int64_t i = 0; i < n; ++i) {
-        if (a == Activation::softplus) {
-            const double x = rnd.uniform(-40.0, 30.0);
-            l.push_back(x);
-            u.push_back(std::min(x + std::pow(10.0, rnd.uniform(narrowest, 1.5)), 40.0));
-        } else {
-            const double x = std::pow(10.0, rnd.uniform(-6.0, 4.0));
-            l.push_back(x);
-            u.push_back(x + x * std::pow(10.0, rnd.uniform(narrowest, 2.0)));
-        }
-    }
-    // a point, then the intervals at the edges of each domain
-    if (a == Activation::softplus) {
-        l.insert(l.end(), {0.75, -2.0, 0.0, -700.0, -1e-300});
-        u.insert(u.end(), {0.75, 0.0, 3.0, -690.0, 1e-300});
-    } else if (a == Activation::root) {
-        l.insert(l.end(), {4.0, 0.0, 0.0, 0.0});
-        u.insert(u.end(), {4.0, 0.0, 3.0, 1e-300});
-    } else {
-        l.insert(l.end(), {4.0, 1e-6, 0.5});
-        u.insert(u.end(), {4.0, 1e-6 * (1.0 + std::pow(10.0, narrowest)), 1e4});
-    }
-    const auto m = int64_t(l.size());
-    return {Tensor::from_data(l, {m, 1}), Tensor::from_data(u, {m, 1})};
-}
-
-/// The line against the oracle's over the intervals [l, u]: bit for bit on lean; on another backend
-/// by its values at both ends and its radius within the pass's tolerance of the line's scale (an
-/// ulp of exp makes a narrow interval's slope ill-conditioned, not its values).
-void aux_check(const std::string &kind, const PrivLine &line, const lean::NnLine &lean,
-               const Tensor &l, const Tensor &u) {
-    if (oracle::pass() == "lean") {
-        // + 0.0: the wire prints -0 as 0 (a ReLU off below has the zero line -0)
-        oracle::check(kind + " slope", line.slope + 0.0, lean.slope);
-        oracle::check(kind + " offset", line.offset + 0.0, lean.offset);
-        oracle::check(kind + " radius", line.radius + 0.0, lean.error);
-        return;
-    }
-    // the values at the ends and the radius, per interval
-    const std::vector<double> lv = l.data(), uv = u.data(), m = line.slope.data(),
-                              o = line.offset.data(), r = line.radius.data();
-    const std::vector<double> m2 = lean.slope.gather().data(), o2 = lean.offset.gather().data(),
-                              r2 = lean.error.gather().data();
-    const double tol = resolve_tol(oracle::tolerance());
-    bool ok = m.size() == m2.size() && o.size() == o2.size() && r.size() == r2.size();
-    for (std::size_t i = 0; ok && i < m.size(); ++i) {
-        const double scale = std::max(
-            {1.0, std::abs(m[i] * lv[i]), std::abs(m[i] * uv[i]), std::abs(o[i]), std::abs(r[i])});
-        const auto near = [&](double a, double b) { return std::abs(a - b) <= tol * scale; };
-        ok = near(m[i] * lv[i] + o[i], m2[i] * lv[i] + o2[i]) &&
-             near(m[i] * uv[i] + o[i], m2[i] * uv[i] + o2[i]) && near(r[i], r2[i]);
-    }
-    test::check(ok, oracle::op_name() + ": " + kind + ", the oracle's line within tol on " +
-                        oracle::pass());
-}
 
 } // namespace
 
@@ -178,31 +68,12 @@ int main() {
     }
     oracle::run("nnLayer.relaxation", [&](oracle::Random &rnd) {
         for (const int64_t n : {1, 6, 40}) {
-            const auto [l, u] = aux_boxes(rnd, n);
-            aux_check("sign", priv_sign_line(l, u), lean::relaxation("sign", l, u), l, u);
-            aux_check("square", priv_square_line(l, u), lean::relaxation("square", l, u), l, u);
-            aux_check("reciprocal", priv_reciprocal_line(l, u),
-                      lean::relaxation("reciprocal", l, u), l, u);
-            // x^3, and 1 / x on intervals above zero
-            aux_check("cube", priv_cube_line(l, u), lean::relaxation("cube", l, u), l, u);
-            const Tensor pl = l.abs() + 1e-3, pu = pl + (u - l);
-            aux_check("inverse", priv_inverse_line(pl, pu), lean::relaxation("inverse", pl, pu), pl,
-                      pu);
-            // sin and cos on the same intervals, and on intervals of up to many periods
-            const auto [tl, tu] = aux_trig_boxes(rnd, n);
-            for (const auto &[bl, bu] : {std::pair{l, u}, std::pair{tl, tu}}) {
-                aux_check("sin", priv_trig_line(bl, bu, false), lean::relaxation("sin", bl, bu), bl,
-                          bu);
-                aux_check("cos", priv_trig_line(bl, bu, true), lean::relaxation("cos", bl, bu), bl,
-                          bu);
-            }
-            const auto [el, eu] = aux_exp_boxes(rnd, n);
-            aux_check("exp", priv_exp_line(el, eu), lean::relaxation("exp", el, eu), el, eu);
+            const auto [l, u] = lines::boxes(rnd, n);
             // the ReLU at slopes alpha in [0, 1] (CORALean's line where a neuron does not cross)
             const Tensor a = (rnd.vector(l.shape()[0]) * 0.5 + 0.5).clip(0.0, 1.0);
             const PrivLine base = priv_verify_line(Activation::relu, l, u, "singh");
-            aux_check("alpha", priv_alpha_line(base, l, u, a), lean::relaxation("relu", l, u, a), l,
-                      u);
+            lines::check("alpha", priv_alpha_line(base, l, u, a), lean::relaxation("relu", l, u, a),
+                         l, u);
         }
     });
 
@@ -213,13 +84,13 @@ int main() {
                      {"softplus", Activation::softplus},
                      {"root", Activation::root},
                      {"invSqrt", Activation::inv_sqrt_root}}) {
-                const auto [l, u] = aux_monotone_boxes(rnd, n, a);
-                aux_check(kind + " singh", priv_monotone_line(a, l, u, false),
-                          lean::relaxation(kind, l, u, Tensor(), "singh"), l, u);
+                const auto [l, u] = lines::monotone_boxes(rnd, n, a);
+                lines::check(kind + " singh", priv_monotone_line(a, l, u, false),
+                             lean::relaxation(kind, l, u, Tensor(), "singh"), l, u);
                 const PrivLine line = priv_monotone_line(a, l, u, true);
-                aux_check(kind + " regression", line,
-                          lean::relaxation(kind, l, u, Tensor(), "regression"), l, u);
-                aux_check(kind + " default", line, lean::relaxation(kind, l, u), l, u);
+                lines::check(kind + " regression", line,
+                             lean::relaxation(kind, l, u, Tensor(), "regression"), l, u);
+                lines::check(kind + " default", line, lean::relaxation(kind, l, u), l, u);
             }
         }
     });
