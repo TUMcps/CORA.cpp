@@ -1,7 +1,8 @@
 // test_linprog_tamper - wrong answers of linprog, injected, give a sound result or an error
 //
 // Property: with every answer of linprog replaced by a wrong one (NaN, Inf, a point outside, a
-//           wrong optimum, wrong signs, "infeasible", no multipliers) and the programs checked, the
+//           wrong optimum, wrong signs, "infeasible", no multipliers, "optimal" without a point)
+//           and the programs checked, the
 //           bounds of linprog_certify, of a polytope and of a constrained zonotope still hold, a
 //           set is not called empty or bounded, no hull loses a vertex, sets that meet are not
 //           called disjoint, and a violated specification is not verified
@@ -10,11 +11,12 @@
 
 // Authors:       Claude Sonnet 5.6
 // Written:       22-December-2026
-// Last update:   ---
+// Last update:   23-December-2026
 // Reviewed:      ---
 
 // PROPERTY: coracpp/global/linprog
 // PROPERTY: coracpp/polytope/solver_programs
+// PROPERTY: coracpp/polytope/hull
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
@@ -113,6 +115,12 @@ std::vector<Wrong> aux_wrong() {
          [](const LinProg &, LinProgResult &r) {
              r.dual_ineq.clear();
              r.dual_eq.clear();
+         }},
+        // "optimal" without a point, a value or multipliers
+        {"an empty point",
+         [](const LinProg &, LinProgResult &r) {
+             r = LinProgResult{};
+             r.status = LinProgResult::Status::optimal;
          }},
         {"large multipliers",
          [](const LinProg &, LinProgResult &r) {

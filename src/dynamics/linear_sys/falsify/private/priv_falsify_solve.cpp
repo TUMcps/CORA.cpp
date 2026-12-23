@@ -283,8 +283,9 @@ std::vector<double> aux_along(const FalsifyOutput &o, const std::vector<double> 
 /// Solves one program; the robustness and the unknowns if it has an optimum.
 bool aux_solve(const Program &P, const std::vector<double> &cost, double &value,
                std::vector<double> &z) {
-    const LinProgResult r = linprog(P.lp(cost));
-    if (r.status != LinProgResult::Status::optimal) {
+    const LinProg lp = P.lp(cost);
+    const LinProgResult r = linprog(lp);
+    if (r.status != LinProgResult::Status::optimal || r.x.size() != std::size_t(lp.n)) {
         return false;
     }
     value = r.fval;
