@@ -25,6 +25,8 @@
 #include "cora/global/rng.h"
 #include "cora/global/settings.h"
 #include "cora/global/tensor/tensor.h"
+#include "cora/sets/poly_zonotope/poly_zonotope.h"
+#include "cora/sets/zonotope/zonotope.h"
 #include "testing.h"
 
 #include <cstddef>
@@ -33,6 +35,7 @@
 #include <limits>
 #include <optional>
 #include <string>
+#include <type_traits>
 
 using namespace cora;
 using namespace cora::sets;
@@ -165,6 +168,22 @@ void refusals() {
     check(T.u() && T.u()->shape()[0] == 2, "simulate: a constant input per run");
 }
 
+/// x+ = 1e100 x overflows in the fourth step: reach returned the set with infinity, or NaN after
+/// it, as completed; a smaller horizon gives every set.
+void sets_that_are_not_finite_are_refused(const std::string &b) {
+    const LinearSysDT sys(Tensor({{1e100}}), 1.0);
+    const Zonotope X0(test::vec({1.0}), Tensor({{0.1}}));
+    const auto last = [&](const auto &X, double t_final) {
+        ReachProblem<std::decay_t<decltype(X)>> problem{.initial_set = X, .t_final = t_final};
+        return sys.reach(problem, alg::DiscreteStandard{}).time_point.size();
+    };
+    check(last(X0, 3) == 4, b + ": a smaller horizon");
+    check(test::raises([&] { (void)last(X0, 4); }, Error::reach_set_explosion, "t_final"),
+          b + ": a state that overflows");
+    check(test::raises([&] { (void)last(PolyZonotope(X0), 4); }, Error::reach_set_explosion),
+          b + ": a state that overflows, a polynomial zonotope");
+}
+
 } // namespace
 
 
@@ -174,6 +193,7 @@ int main() {
     test::for_each_backend([](const std::string &b) {
         runs_lie_in_the_sets(b);
         wrong_sets_are_refused(b);
+        sets_that_are_not_finite_are_refused(b);
     });
     refusals();
     return test::finish("linearSysDT reach");
