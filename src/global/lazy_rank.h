@@ -71,14 +71,13 @@ class LazyRank {
     }
 
     /// Sorts the next block: at least 256 entries, four times as many as are sorted already; the
-    /// last block takes whatever remains once it is less than twice as long. A consumer that reads
-    /// past the first block of a long ranking usually reads most of it, so the rest is then sorted
-    /// at once by the bytes of the keys.
+    /// last block takes whatever remains once it is less than twice as long.
     void extend() {
         std::size_t end = std::max<std::size_t>(256, 4 * sorted_);
         if (2 * end >= entries_.size()) {
             end = entries_.size();
         }
+        // past the first block of a long ranking most of it is usually read: the rest at once
         if (sorted_ > 0 && entries_.size() - sorted_ >= kBytes && sort_by_bytes(sorted_)) {
             sorted_ = entries_.size();
             return;
