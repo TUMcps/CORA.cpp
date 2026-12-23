@@ -2138,7 +2138,7 @@
   "coracpp/nonlinearSys/derivative_evaluation": "property",
   "coracpp/nonlinearSys/enclosure": "oracle",
   "coracpp/nonlinearSys/poly_steps": "property",
-  "coracpp/nonlinearSys/third_order_enclosure": "ported",
+  "coracpp/nonlinearSys/third_order_enclosure": "property",
   "coracpp/polyZonotope/compact_gens": "oracle",
   "coracpp/polyZonotope/exponents": "oracle",
   "coracpp/polyZonotope/ids": "property",
