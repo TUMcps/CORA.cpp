@@ -90,6 +90,7 @@ class HybridAutomaton(unittest.TestCase):
         # it holds the ball dropped from (1.1, 0), the fall and the first bounce
         impact = np.sqrt(2 * 1.1 / G)
         boxes = [S.interval() for b in own.branches for S in b.time_interval]
+        # each point of the exact trajectory lies in the box of one of the sets
         for t in np.linspace(0.0, 0.9, 19):
             if t <= impact:
                 state = np.array([1.1 - G * t**2 / 2, -G * t])
