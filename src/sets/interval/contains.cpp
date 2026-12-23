@@ -1,7 +1,7 @@
 // contains - whether points lie in an interval
 //
-// A point is contained if every coordinate lies between the bounds, enlarged by the tolerance:
-// inf - tol <= p <= sup + tol. An empty member contains no point. Both methods decide exactly.
+// A point is contained if every coordinate lies between the bounds: inf <= p <= sup, decided
+// exactly. A given tol relaxes to inf - tol <= p <= sup + tol. An empty member holds no point.
 // Data that is not finite is refused (Error::reach_set_explosion, priv_check_data).
 //
 // Syntax:
@@ -17,8 +17,7 @@
 //           method - how containment is decided; any other string is Error::wrong_value:
 //             "exact" (default)   decided exactly
 //             "approx"            the same as "exact": the interval has one algorithm
-//           tol - how far a point may lie outside in each coordinate; optional, default: the
-//             repository tolerance (docs/architecture.md)
+//           tol - how far a point may lie outside in each coordinate; optional, default 0
 //
 // Outputs:
 //           mask - one flag per member of the batch of intervals and points (batch...)
@@ -109,8 +108,9 @@ Mask Interval::contains(const Tensor &p, Tol tol_arg) const {
         aux_check_inputs(*this, tol_arg, inf_, p);
     }
 
-    // 1. the tolerance, of finite data only
-    const double tol = priv_finite_tol(tol_arg, inf_.dtype(), *this, p);
+    // 1. the tolerance, of finite data only; a point is held exactly unless the caller says else
+    const Tol given = tol_arg || current_tolerance() ? tol_arg : Tol(0.0);
+    const double tol = priv_finite_tol(given, inf_.dtype(), *this, p);
 
     // 2. the bounds and the points broadcast to one shape (a batch of intervals, or of points)
     const Tensor zero = p.zeros_like() + inf_.zeros_like();
@@ -130,7 +130,7 @@ Mask Interval::contains(const Tensor &p, const std::string &method, Tol tol) con
     }
 
     // 1. via the tolerance
-    return contains(p, resolve_tol(tol, inf_.dtype()));
+    return contains(p, tol);
 }
 
 Mask Interval::contains_points_impl(const Tensor &p, const std::string &method, Tol tol) const {

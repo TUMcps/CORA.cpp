@@ -303,6 +303,35 @@ std::vector<int64_t> priv_zonotope_subsets(int64_t m, int64_t k);
 /// points p (n, N) as columns, as 0/1 flags: certificates first, the linear program for the rest.
 std::vector<double> priv_contains_points(const Zonotope &Z, const Tensor &p, double tol);
 
+/// The flags of the inner zonotopes in Z by an exact test at tolerance 0 (the box, or the facets
+/// for `method`); nothing where the method has none for Z.
+std::optional<std::vector<double>> priv_contains_exactly(const Zonotope &Z,
+                                                         const std::vector<HostZonotope> &inners,
+                                                         const std::string &method);
+
+/// Raises if contains is refused: a batch, or a method not known for points or sets.
+void priv_check_contains(bool batch, const std::string &method, bool points);
+
+/// The flags of the points (n, N) by the rounded routes: certificates and the linear program.
+std::vector<double> priv_contains_points_rounded(const Zonotope &Z, const Tensor &p, double tol);
+
+/// Whether Z holds the zonotope S by the rounded routes of `method`, up to tol; no proof.
+bool priv_contains_set_rounded(const Zonotope &Z, const Zonotope &S, const std::string &method,
+                               double tol);
+
+/// Whether every generator of Z has at most one nonzero entry, decided exactly.
+bool priv_is_axis_box(const HostZonotope &Z);
+
+/// Per inner zonotope 1 if the box `outer` holds it, decided exactly (CORALean's
+/// containsZonotopeBox).
+std::vector<double> priv_contains_in_box(const HostZonotope &outer,
+                                         const std::vector<HostZonotope> &inners);
+
+/// Per inner zonotope 1 if `outer` holds it by its facet normals, decided exactly (CORALean's
+/// containsZonotopeFacets): 0 also where the generators of outer do not span the space.
+std::vector<double> priv_contains_in_facets(const HostZonotope &outer,
+                                            const std::vector<HostZonotope> &inners);
+
 /// The switch of the tests of priv_contains_points on this thread: false sends every point to the
 /// linear program. True by default.
 bool &priv_contains_certificates();

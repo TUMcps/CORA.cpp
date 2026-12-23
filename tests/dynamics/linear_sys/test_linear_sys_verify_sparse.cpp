@@ -21,6 +21,7 @@
 #include "cora/global/error.h"
 #include "cora/global/message.h"
 #include "cora/global/tensor/tensor.h"
+#include "cora/global/tensor/tolerance.h"
 #include "cora/sets/zonotope/zonotope.h"
 #include "cora/specification/specification.h"
 #include "spec_testing.h"
@@ -98,8 +99,9 @@ void falsified_below_the_peak(const LinearSys &sys) {
         return;
     }
     const Tensor x0 = r.falsification->x0;
-    check(aux_initial_set().contains(x0.reshape({1, kN})).all(),
-          "sparse: the counterexample starts in R0");
+    check(
+        aux_initial_set().contains(x0.reshape({1, kN}), "exact", default_tol(DType::float64)).all(),
+        "sparse: the counterexample starts in R0");
     const Tensor A = sys.A() * r.falsification->time;
     const double y = A.expm().matmul(x0.reshape({kN, 1})).data()[0];
     check(y > bound, "sparse: the output of the counterexample exceeds the bound at its time");

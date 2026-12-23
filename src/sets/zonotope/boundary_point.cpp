@@ -32,6 +32,7 @@
 #include "cora/global/linprog.h"
 #include "cora/global/settings.h"
 #include "cora/global/tensor/tensor.h"
+#include "cora/global/tensor/tolerance.h"
 #include "cora/global/within_tol.h"
 #include "cora/sets/zonotope/zonotope.h"
 #include "global/format.h"
@@ -120,7 +121,8 @@ void aux_check_inputs(const Zonotope &self, const Tensor &c, const Tensor &dir,
     if (!(!zero)) {
         CORA_FAIL(Error::wrong_value, std::string("dir has to be a nonzero vector"));
     }
-    if (!(self.contains(start, "exact"))) {
+    // within the tolerance: a start on the boundary is computed with rounding
+    if (!(self.contains(start, "exact", resolve_tol(std::nullopt, start.dtype())))) {
         CORA_FAIL(Error::wrong_value, std::string("start has to be a point of the zonotope"));
     }
 }

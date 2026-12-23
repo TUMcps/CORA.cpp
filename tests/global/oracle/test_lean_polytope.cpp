@@ -149,6 +149,15 @@ int main() {
         // hulls
         oracle::check(P.contains(far), lean::Polytope(P).contains(far));
     });
+    // points of the halfspace form, on a face of the box and one double to either side: exact
+    oracle::run("polytope.containsPoint", [](oracle::Random &rnd) {
+        const Polytope P = aux_halfspaces(rnd, 3, 2);
+        for (const double x : {0.0, 2.0, std::nextafter(2.0, 3.0), std::nextafter(2.0, 1.0), 5.0}) {
+            const Tensor point = test::vec({x, 0.0, 0.0});
+            oracle::check(P.contains(point).all(),
+                          lean::Polytope(P).contains_point(point.expand_dims(-1)));
+        }
+    });
     oracle::run("polytope.convHull", [](oracle::Random &rnd) {
         const Polytope a(aux_sphere(rnd, 3, 5)), b(aux_sphere(rnd, 3, 5, 0.5, 1.0));
         const Polytope theirs = lean::Polytope(a).convex_hull(b).gather();

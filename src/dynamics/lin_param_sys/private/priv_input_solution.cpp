@@ -61,10 +61,12 @@ namespace {
 bool aux_origin_contained(const Zonotope &V, const Tensor &v_trans) {
     const Zonotope full = V + v_trans.squeeze(-1);
     const Tensor origin = full.center().zeros_like();
+    // within the tolerance, as the center V + v_trans is computed with rounding
+    const double tol = resolve_tol(std::nullopt, origin.dtype());
     if (full.representsa("interval", machine_eps())) {
-        return full.interval().contains(origin).all();
+        return full.interval().contains(origin, tol).all();
     }
-    return full.contains(origin).all();
+    return full.contains(origin, "exact", tol).all();
 }
 
 /// The interval matrix whose every entry is [-v, v].

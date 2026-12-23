@@ -23,6 +23,7 @@
 #include "cora/global/rng.h"
 #include "cora/global/settings.h"
 #include "cora/global/tensor/tensor.h"
+#include "cora/global/tensor/tolerance.h"
 #include "cora/sets/set.h"
 #include "cora/sets/zonotope/zonotope.h"
 #include "dynamics/linear_sys/linear_sys_steps_testing.h"
@@ -155,7 +156,9 @@ void a_constant_input_accumulates(const std::string &b) {
           alg::LinearReach(
               alg::Decomposition{.time_step = 0.5, .taylor_terms = 8, .partition = {{0, 0}}})}) {
         const ReachSet<> R = sys.reach(problem, a);
-        check(R.time_point.back().contains(test::vec({1.0 - std::exp(-5.0)})).all(),
+        check(R.time_point.back()
+                  .contains(test::vec({1.0 - std::exp(-5.0)}), "exact", default_tol(DType::float64))
+                  .all(),
               b + ": the state at 5 is 1 - e^-5");
     }
 }

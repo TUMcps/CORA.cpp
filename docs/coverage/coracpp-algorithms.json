@@ -276,11 +276,23 @@
   "coracpp/polytope/select_rows": {
    "description": "The rows of a polytope at the given positions: any choice is a superset (CORALean's selectRows)"
   },
+  "coracpp/zonotope/contains_points": {
+   "description": "Points and matrices in a zonotope, at the repository tolerance: certificates and the linear program of the zonotope norm"
+  },
+  "coracpp/zonotope/contains_rounded": {
+   "description": "Zonotope containment on the routes without a theorem: the linear program of the norm, the vertex search, rounded facets, the Sadraddini-Tedrake test"
+  },
   "coracpp/zonotope/separates": {
    "description": "Whether a direction proves two zonotopes apart (CORALean's Zonotope.separates): what lets the checked exact is_intersecting answer false"
   },
   "coracpp/polytope/contains_exact": {
    "description": "Which points a polytope in halfspace form holds at the tolerance 0, decided in exact arithmetic (CORALean's HPolytope.containsPoint)"
+  },
+  "coracpp/polytope/contains_solver": {
+   "description": "Containment in a polytope on the routes without a theorem: points in vertices, sets by their support functions, 1D bounds"
+  },
+  "coracpp/polytope/representsa_by_test": {
+   "description": "The structural tests of representsa on a polytope, up to a tolerance: interval, conHyperplane, halfspace, point, origin, ..."
   },
   "coracpp/polytope/hull": {
    "description": "Membership in a hull of points and its extreme points, CORALean's on every backend; while the programs are checked (linprog_checked), proved by exact weights (inHullCertified, extremePointsCertified)"

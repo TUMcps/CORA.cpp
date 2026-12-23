@@ -148,6 +148,9 @@ int main() {
     oracle::run("capsule.interval", [](oracle::Random &rnd) {
         const Capsule C = rnd.capsule(3);
         oracle::check(C.interval(), lean::Capsule(C).interval());
+        // the generic entry too
+        const ContSet &S = C;
+        oracle::check(S.interval(), lean::Capsule(C).interval());
     });
     oracle::run("capsule.isBounded", [](oracle::Random &rnd) {
         const Capsule C = rnd.capsule(3);
