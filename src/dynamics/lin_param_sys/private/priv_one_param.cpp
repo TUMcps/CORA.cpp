@@ -66,6 +66,7 @@
 #include <cstddef>
 #include <cstdint>
 #include <memory>
+#include <mutex>
 #include <optional>
 #include <string>
 #include <utility>
@@ -284,12 +285,18 @@ LinParamBoxed aux_state_inputs(const LinParamSys &sys, const Zonotope &U, const 
     return aux_boxed(center + c, U.generators().matmul(B.matrix_transpose()));
 }
 
+/// The powers of the matrix zonotope have 2^eta - 1 generators.
+constexpr int kMaxOrder = 20;
+
+/// The norm that the order must admit: max(||A dt||, ||[A] dt||).
+double aux_order_norm(const Interval &Ar_hull, const Interval &A_hull, double dt) {
+    return std::max(priv_float_norm_upper_bound(Ar_hull),
+                    priv_float_norm_upper_bound(priv_float_smul(A_hull, dt, dt)));
+}
+
 /// The Taylor order from max(taylor_terms, 2) with max(||A dt||, ||[A] dt||) <= (eta + 2) / 2.
 int aux_order(const Interval &Ar_hull, const Interval &A_hull, double dt, int taylor_terms) {
-    const double nrm = std::max(priv_float_norm_upper_bound(Ar_hull),
-                                priv_float_norm_upper_bound(priv_float_smul(A_hull, dt, dt)));
-    // the powers of the matrix zonotope have 2^eta - 1 generators
-    constexpr int kMaxOrder = 20;
+    const double nrm = aux_order_norm(Ar_hull, A_hull, dt);
     int eta = std::max(taylor_terms, 2);
     while (eta <= kMaxOrder && !(nrm <= (eta + 2) * 0.5)) {
         ++eta;
@@ -431,14 +438,49 @@ LinParamStep aux_varying_first(const Start &s, const Zonotope &R_init, const Lin
     return aux_step(R, tp, aux_mappings(s, maps, input));
 }
 
+
+// The refusal -------------------------------------------------------------------------------------
+
+/// Whether some order up to the largest admits the step, as aux_order demands.
+bool aux_admits(const Zonotope &A, double dt) {
+    const Tensor zero = A.center().zeros_like();
+    const Interval hull = aux_matrix_hull({A.center(), A.generators(), zero, zero});
+    const double nrm = aux_order_norm(priv_float_smul(hull, dt, dt), hull, dt);
+    return nrm <= (kMaxOrder + 2) * 0.5;
+}
+
+/// Warns, once in the process, that the general path runs for one constant parameter.
+void aux_warn_refused() {
+    static std::once_flag told;
+    std::call_once(told, [] {
+        warn(Warning::unsound,
+             "the proven step for one constant parameter refuses norm(A) dt above " +
+                 std::to_string((kMaxOrder + 2) / 2) +
+                 "; the general path runs instead: its sets are not proven (proven is false) and "
+                 "leave out the rounding errors");
+    });
+}
+
 } // namespace
 
 
 // ===========================================  MAIN  =========================================== //
 
-bool priv_one_param_applies(const LinParamSys &sys) {
-    // 1. parameters that vary in time, or one generator constant in time
-    return sys.type() == ParamType::varying || sys.A().nr_generators() == 1;
+bool priv_one_param_applies(const LinParamSys &sys, const alg::LinParamStandard &alg) {
+    // 1. parameters that vary in time
+    if (sys.type() == ParamType::varying) {
+        return true;
+    }
+    // 2. or one generator constant in time
+    if (sys.A().nr_generators() != 1) {
+        return false;
+    }
+    // 3. whose step the proven one takes; else the general path, with a warning
+    const bool takes = aux_admits(sys.A(), alg.time_step);
+    if (!takes) {
+        aux_warn_refused();
+    }
+    return takes;
 }
 
 Zonotope priv_one_param_map(const LinParamOneMaps &m, const LinParamBoxed &X, int order) {

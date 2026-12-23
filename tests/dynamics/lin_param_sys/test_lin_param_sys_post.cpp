@@ -129,10 +129,12 @@ void sets_that_are_not_finite_are_refused() {
     }
 }
 
-/// One constant parameter: the order is raised until admissible, up to 20; beyond that the step is
-/// too long.
+/// Parameters that vary in time: the order is raised until admissible, up to 20; beyond that the
+/// step is too long. (One constant parameter takes the general path there:
+/// test_lin_param_sys_reach.)
 void steps_too_long_are_refused() {
-    const LinParamSys sys = aux_sys();
+    const LinParamSys one = aux_sys();
+    const LinParamSys sys(one.A(), one.B(), one.c(), ParamType::varying);
     const Zonotope R0(vec({1.0, 0.5}), Tensor({{0.05, 0.0}}));
     alg::LinParamStandard a;
     a.time_step = 10.0;

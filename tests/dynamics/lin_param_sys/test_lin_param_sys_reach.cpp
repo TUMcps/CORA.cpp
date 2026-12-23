@@ -127,6 +127,43 @@ void steps_cover_the_horizon() {
           "reach: the last step holds the state at t_final");
 }
 
+/// Where the proven step of one constant parameter refuses norm(A) dt (1101, the sampled brake),
+/// the general path runs: one warning in the process, proven is false, the states are enclosed.
+void a_refused_step_takes_the_general_path() {
+    const Tensor A({{-504.0, 0.0, 1e7, 1e6},
+                    {0.0018, 0.0, 0.0, 0.0},
+                    {0.0, 0.0, 0.0, 0.0},
+                    {0.0, 0.0, 0.0, 0.0}});
+    Tensor G = Tensor::zeros({1, 4, 4});
+    G = G + Tensor::eye(4)
+                    .slice(0, 0, 1)
+                    .matrix_transpose()
+                    .matmul(Tensor::eye(4).slice(0, 0, 1))
+                    .expand_dims(0) *
+                3.0;
+    const LinParamSys sys(Zonotope::matrix(A, G));
+    const Zonotope R0(vec({0.0, 0.0, 0.05, 0.0}), Tensor::eye(4) * 1e-8);
+    alg::LinParamStandard a;
+    a.time_step = 1e-4;
+    a.taylor_terms = 15;
+    a.zonotope_order = 2;
+    a.intermediate_terms = 3;
+    int warned = 0;
+    WarningHandler previous = set_warning_handler(
+        [&warned](const Message &w) { warned += std::string(w.id) == "unsound" ? 1 : 0; });
+    const ReachSet<> R = sys.reach({R0, std::nullopt, 3e-4}, a);
+    const LinParamStep first =
+        sys.init_reach(R0, Zonotope(vec({0.0, 0.0, 0.0, 0.0}), Tensor::zeros({0, 4})),
+                       vec({0.0, 0.0, 0.0, 0.0}), a);
+    set_warning_handler(std::move(previous));
+    check(warned == 1 && !R.proven, "refused: one warning, and the sets are not proven");
+    check(first.mappings.one_param == nullptr, "refused: the general path");
+    const Tensor x0 = column({0.0, 0.0, 0.05, 0.0});
+    const Tensor x1 = (A * 3e-4).expm().matmul(x0).squeeze(-1);
+    check(R.time_point.back().interval().contains(x1, "exact", 1e-6),
+          "refused: the state at t_final");
+}
+
 /// Wrong problems and options are refused; with the checks off reach is the same.
 void checks_and_their_switch() {
     const LinParamSys sys(aux_set(1), Tensor({{0.0}, {1.0}}));
@@ -172,6 +209,7 @@ int main() {
     encloses("varying", LinParamSys(aux_set(2), B, c, ParamType::varying), U);
     encloses("input away from 0", LinParamSys(aux_set(1), B, c), away);
     steps_cover_the_horizon();
+    a_refused_step_takes_the_general_path(); // first: the warning is raised once
     checks_and_their_switch();
     return test::finish("lin_param_sys reach");
 }
