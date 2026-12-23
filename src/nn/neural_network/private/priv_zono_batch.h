@@ -579,7 +579,7 @@ LineJacobian priv_other_jacobian(Activation activation, const Tensor &l, const T
 /// The first and second derivative of the sigmoid or tanh at the points.
 std::pair<Tensor, Tensor> priv_derivatives(Activation activation, const Tensor &x);
 
-/// The line of the sigmoid or tanh by the extreme points (poly_method "bounds").
+/// The line of the sigmoid or tanh by the secant (poly_method "bounds").
 PrivLine priv_bounds_line(Activation activation, const Tensor &l, const Tensor &u);
 
 /// The partial derivatives of priv_bounds_line in l and u.

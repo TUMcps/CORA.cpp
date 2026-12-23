@@ -17,7 +17,7 @@
 
 // Authors:       Claude Opus 5.5
 // Written:       21-November-2026
-// Last update:   22-December-2026
+// Last update:   23-December-2026
 // Reviewed:      ---
 
 // CORA authors: Lukas Koller, Tobias Ladner
@@ -874,15 +874,15 @@ ZonoPropagation ZonoNet::forward(const Tensor &c_, const Tensor &dr_, const Tens
         if (range_read[k]) {
             ranges[k] = aux_range(activations[k], lc, uc);
         }
-        PrivLine line = aux_layer_line(*this, k, c, G, dr, lc, uc);
+        // held lines: constants for autograd (CORA's exact_backprop false), the same values
+        const auto held = [&](const Tensor &t) {
+            return hold_lines && t.defined() ? t.detach() : t;
+        };
+        PrivLine line = aux_layer_line(*this, k, held(c), held(G), held(dr), held(lc), held(uc));
         if (const Tensor *a = aux_alpha_of(*this, alpha, k)) {
             line = aux_alpha_line(line, lc, uc, *a);
         }
-        // held lines: constants for autograd (CORA's exact_backprop false), the same values
-        if (hold_lines) {
-            const auto held = [](const Tensor &t) { return t.defined() ? t.detach() : t; };
-            line = {held(line.slope), held(line.offset), held(line.radius)};
-        }
+        line = {held(line.slope), held(line.offset), held(line.radius)};
         // CORALean's Layer.activation: the slope map, the interval of the offset and the error
         const Tensor lo = line.offset - line.radius, hi = line.offset + line.radius;
         const Tensor middle = (lo + hi) * 0.5, reach = (hi - middle).maximum(middle - lo);

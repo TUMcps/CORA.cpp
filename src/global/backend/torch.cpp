@@ -6,7 +6,7 @@
 
 // Authors:       Claude Sonnet 5.5
 // Written:       01-October-2026
-// Last update:   08-December-2026
+// Last update:   23-December-2026
 // Reviewed:      ---
 
 // CORA.cpp only: the backends of Tensor replace MATLAB's matrices.
@@ -67,6 +67,41 @@ struct ExpmFunction : torch::autograd::Function<ExpmFunction> {
         const torch::Tensor bottom = torch::cat({torch::zeros_like(at), at}, -1);
         const torch::Tensor big = torch::matrix_exp(torch::cat({top, bottom}, -2));
         return {big.narrow(-2, 0, n).narrow(-1, n, n)};
+    }
+};
+
+
+// One Derivative Only -----------------------------------------------------------------------------
+
+/// The gradient g of a function of x as it is, whose own backward pass (a second derivative, in g
+/// or in x) is refused.
+struct RefuseFunction : torch::autograd::Function<RefuseFunction> {
+    static torch::Tensor forward(torch::autograd::AutogradContext *, const torch::Tensor &g,
+                                 const torch::Tensor &) {
+        return g.clone();
+    }
+
+    static torch::autograd::tensor_list backward(torch::autograd::AutogradContext *,
+                                                 const torch::autograd::tensor_list &) {
+        CORA_FAIL(Error::not_supported, "a second derivative through a derivative by hand, which "
+                                        "is differentiable once");
+    }
+};
+
+/// The identity, whose gradient a second derivative (create_graph) must not pass.
+struct OnceFunction : torch::autograd::Function<OnceFunction> {
+    static torch::Tensor forward(torch::autograd::AutogradContext *ctx, const torch::Tensor &x) {
+        ctx->save_for_backward({x});
+        return x.clone();
+    }
+
+    static torch::autograd::tensor_list backward(torch::autograd::AutogradContext *ctx,
+                                                 const torch::autograd::tensor_list &grad) {
+        // without create_graph the gradient has no graph
+        if (!grad[0].defined() || !torch::GradMode::is_enabled()) {
+            return grad;
+        }
+        return {RefuseFunction::apply(grad[0], ctx->get_saved_variables()[0])};
     }
 };
 
@@ -155,6 +190,9 @@ struct TorchTensor : Tensor::Impl {
     // the gradient flag is the one of the tensor
     bool requires_grad() const override { return t.requires_grad(); }
     Ptr detach() const override { return t.requires_grad() ? wrap(t.detach()) : self(); }
+    Ptr once_differentiable() const override {
+        return t.requires_grad() ? wrap(OnceFunction::apply(t)) : self();
+    }
 
     // Elementwise
     static torch::Tensor apply(Binary op, const torch::Tensor &a, const torch::Tensor &b) {

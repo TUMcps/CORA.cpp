@@ -1047,8 +1047,8 @@ raised by the input's error radius; on lean a transposed convolution sums like i
 by output channel, row and column. Without a theorem: the check's dual certificate and relu-bab's
 Farkas and root slope steps (`priv_verify_dual.cpp`), the lean root check
 (`priv_verify_lean_root.cpp`), the planes of product layers (`priv_product_planes.cpp`, their mixes
-`priv_crown_planes.cpp`), a softmax's upper line (`priv_softmax_line.cpp`), the floor's line, and the
-sigmoid's and tanh's line of `poly_method` "bounds" (`priv_bounds_line.cpp`). The other activations'
-lines are compared bit for bit through `priv_other_line` (`test_lean_nn_zono_lines`).
+`priv_crown_planes.cpp`), a softmax's upper line (`priv_softmax_line.cpp`) and the floor's line. The
+sigmoid's and tanh's line of `poly_method` "bounds" (`priv_bounds_line.cpp`) is CORALean's
+`sigmoidSecantRelaxation` and `tanhSecantRelaxation`. The other activations' lines are compared bit for bit through `priv_other_line` (`test_lean_nn_zono_lines`).
 
 The gaps are in `docs/oracle-requests.md` ("Latent-space verify").

@@ -50,7 +50,7 @@
 
 // Authors:       Claude Opus 5.5
 // Written:       02-November-2026
-// Last update:   08-December-2026
+// Last update:   23-December-2026
 // Reviewed:      08-December-2026 (Tobias Ladner)
 
 #pragma once
@@ -453,8 +453,8 @@ class Tensor {
         using Ptr = Tensor::Ptr;
 
         /// The implementation of the given shape, type, device and backend.
-        Impl(const Shape &shape, DType dtype, Device device, uint8_t backend)
-            : shape(shape), dtype(dtype), device(device), backend(backend) {}
+        Impl(const Shape &shape_, DType dtype_, Device device_, uint8_t backend_)
+            : shape(shape_), dtype(dtype_), device(device_), backend(backend_) {}
 
         /// Deletes an implementation through a pointer to the base.
         virtual ~Impl() = default;
@@ -493,6 +493,9 @@ class Tensor {
 
         /// The tensor without its gradient history.
         virtual Ptr detach() const { return self(); }
+
+        /// The tensor whose gradient cannot be differentiated again (an error).
+        virtual Ptr once_differentiable() const { return self(); }
 
         // Core: elementwise, broadcast as in numpy
         virtual Ptr binary(Binary op, const Impl &o) const = 0;
@@ -769,11 +772,21 @@ class Tensor {
     /// The entry of a tensor of one entry.
     double item() const;
 
+
+    // Gradients -----------------------------------------------------------------------------------
+
     /// Whether the tensor takes part in a gradient computation.
     bool requires_grad() const { return impl_->requires_grad(); }
 
     /// The tensor without its gradient history.
     Tensor detach() const { return Tensor(impl_->detach()); }
+
+    /// The same values; a second derivative through them is Error::not_supported, for a derivative
+    /// by hand that autograd takes as a constant.
+    Tensor once_differentiable() const { return Tensor(impl_->once_differentiable()); }
+
+
+    // Device and dtype ----------------------------------------------------------------------------
 
     /// The same values on `device` ("cpu", "gpu", "cuda:1"), or in another dtype.
     Tensor to(const std::string &device) const;
