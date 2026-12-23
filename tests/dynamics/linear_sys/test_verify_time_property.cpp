@@ -11,6 +11,7 @@
 // Reviewed:      ---
 
 // PROPERTY: coracpp/global/verify_time
+// PROPERTY: coracpp/global/verify_time_slivers
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 

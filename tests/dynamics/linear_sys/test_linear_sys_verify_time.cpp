@@ -11,6 +11,7 @@
 // CORA authors: Tobias Ladner
 // CORA: contDynamics/@linearSys/verify.m
 // CORA.cpp: coracpp/global/verify_time
+// CORA.cpp: coracpp/global/verify_time_slivers
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 

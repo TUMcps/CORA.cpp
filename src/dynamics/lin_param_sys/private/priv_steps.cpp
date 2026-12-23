@@ -1,5 +1,8 @@
 // priv_steps - the mappings and the steps of a linear parametric system
 //
+// The steps of varying parameters and of more than one generator, and those of a location of a
+// hybrid automaton, which have no theorem; one constant parameter takes priv_one_param.
+//
 // The first step maps R by M1 = eZ + mid(eI) and M2 = eI - mid(eI), encloses R and its image
 // shifted by Rtrans, adds F R, inputCorr and -Rtrans and the input solution, and reduces. A later
 // step maps the set over the previous step by M1 and M2 and adds the input solution; the set at
@@ -30,9 +33,7 @@
 // Last update:   22-December-2026
 // Reviewed:      ---
 
-// CORA authors: Matthias Althoff
-// CORA: contDynamics/@linParamSys/initReach.m
-// CORA: contDynamics/@linParamSys/post.m
+// CORA.cpp: coracpp/linParamSys/mapping_steps
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 

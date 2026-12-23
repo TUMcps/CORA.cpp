@@ -50,6 +50,7 @@
 #include "cora/sets/zonotope/zonotope.h"
 
 #include <cstdint>
+#include <memory>
 #include <optional>
 #include <string_view>
 
@@ -64,6 +65,10 @@ enum class ParamType {
     varying,
 };
 
+/// The maps of the steps of one constant parameter, and a window whose box is apart (private).
+struct LinParamOneMaps;
+struct LinParamOneWindow;
+
 /// What one step size makes of the system and its input: the series of e^{A dt} in two parts,
 /// the curvature, the input solution, the constant part and the curvature of the constant input.
 struct LinParamMappings {
@@ -73,6 +78,8 @@ struct LinParamMappings {
     sets::Zonotope input;            ///< the input solution of one step
     sets::Zonotope translation;      ///< the part of the constant input
     sets::Zonotope input_correction; ///< the curvature of the constant input
+    /// The maps of one constant parameter (one generator), else none.
+    std::shared_ptr<const LinParamOneMaps> one_param = nullptr;
 };
 
 /// One step of reach: the set over the step, the set at its end if it is
@@ -84,6 +91,8 @@ struct LinParamStep {
     std::optional<sets::Zonotope> time_point;
     /// The mappings of the system's parameter sets.
     LinParamMappings mappings;
+    /// The window with its box apart, for post, if time_interval holds a box; else none.
+    std::shared_ptr<const LinParamOneWindow> window = nullptr;
 };
 
 /// The linear system x' = A x + B u + c with A in a matrix set.

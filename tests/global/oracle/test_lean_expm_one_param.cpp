@@ -1,19 +1,20 @@
-// test_lean_expm_one_param - the series of a matrix zonotope with one generator against CORALean
+// test_lean_expm_one_param - the powers and input terms of expm_one_param against CORALean
 //
-// expm_one_param (CORA's expmOneParam) sums r^k / k! M(b)^k over the orders with the leading term
-// of each power of b, halving the even ones into the center, and returns the powers (rM)^k, the
-// input terms for u(b) = c + b g and the remainder box of the interval matrix around A r.
-// CORALean's expmOneParamSeriesFloat runs the same operations of its matrix-zonotope float layer in
+// expm_one_param (CORA's expmOneParam) returns the enclosure and the remainder of CORALean's
+// MatExp.expmOneParam, compared through reach (test_lean_lin_param_reach_zono), and beside them the
+// powers (rM)^k and the input terms for u(b) = c + b g, which no theorem covers. CORALean's
+// expmOneParamSeriesFloat runs the same operations for those in its matrix-zonotope float layer, in
 // the same order. The step's powers r^k and weights r^k / k! (libm's std::pow) are inputs of both
 // sides; every other operation is compared bit for bit at nearest, with and without an input, for
 // the orders 1 to 6.
 
-// Authors:       Claude Sonnet 5.5
+// Authors:       Claude Sonnet 5.5, Claude Sonnet 5.6
 // Written:       17-December-2026
-// Last update:   ---
+// Last update:   23-December-2026
 // Reviewed:      ---
 
 // ORACLE: matrixSet/@matZonotope/expmOneParam.m
+// ORACLE: coracpp/matZonotope/expm_one_param_terms
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
@@ -84,8 +85,7 @@ void aux_agree(const std::string &name, const Tensor &C, const Tensor &G, double
     const lean::ExpmOneParamSeries theirs = lean::expm_one_param_series(
         {C, G, r, N, rp, fk,
          with_input ? std::optional<std::pair<Tensor, Tensor>>({c, g}) : std::nullopt});
-    // 3. the enclosure, the powers, the input terms and the remainder
-    aux_same(name + " enclosure", mine.enclosure, theirs.enclosure);
+    // 3. the powers and the input terms
     test::check(mine.powers.size() == theirs.powers.size(), name + ": the number of powers");
     for (std::size_t k = 0; k < mine.powers.size() && k < theirs.powers.size(); ++k) {
         aux_same(name + " power " + std::to_string(k + 1), mine.powers[k], theirs.powers[k]);
@@ -94,14 +94,6 @@ void aux_agree(const std::string &name, const Tensor &C, const Tensor &G, double
                 name + ": the input terms");
     if (mine.constant_input && theirs.input) {
         aux_same(name + " input", *mine.constant_input, *theirs.input);
-    }
-    test::check(theirs.remainder.has_value(), name + ": a remainder");
-    if (theirs.remainder) {
-        const auto [inf, sup] = theirs.remainder->gather();
-        check(name + " remainder inf", without_negative_zero(mine.remainder.inf().data()),
-              without_negative_zero(inf.data()));
-        check(name + " remainder sup", without_negative_zero(mine.remainder.sup().data()),
-              without_negative_zero(sup.data()));
     }
 }
 
