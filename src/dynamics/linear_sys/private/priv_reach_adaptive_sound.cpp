@@ -231,7 +231,7 @@ bool aux_full(const std::vector<CellStretch> &skip, int64_t j, int64_t w) {
 std::optional<Trial> aux_trial(VerifyZonotopeStepper &stepper, const AdaptiveSoundOptions &opt,
                                const Bounds &bounds, const Position &at) {
     const VerifyZonoSystem &sys = stepper.system();
-    const VerifyZonoStepCache *L = stepper.level(aux_half_pow(at.level, opt.t_final), true);
+    const VerifyZonoStepCache *L = stepper.level(aux_half_pow(at.level, opt.t_final), true, false);
     if (!L) {
         return std::nullopt;
     }

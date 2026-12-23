@@ -350,6 +350,13 @@ bool Zonotope::separates(const Zonotope &Z2, const Tensor &y, double tol) const 
         .get<bool>("disjoint");
 }
 
+bool Zonotope::is_intersecting_exact(const Zonotope &Z2, double tol, double norm, const Tensor &y1,
+                                     const Tensor &y2) const {
+    return ask("zonotope.isIntersectingExact",
+               {{"Z", *this}, {"Z2", Z2}, {"tol", tol}, {"norm", norm}, {"y1", y1}, {"y2", y2}})
+        .get<bool>("value");
+}
+
 // the test of the interval enclosures in the approx mode, against a zonotope or an interval
 bool Zonotope::is_intersecting_approx(const Zonotope &Z2, double tol) const {
     return ask("zonotope.isIntersectingApprox", {{"Z", *this}, {"Z2", Z2}, {"tol", tol}})

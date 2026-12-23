@@ -27,8 +27,9 @@
 //           method - how the intersection is decided (optional):
 //             "exact" (default)   a linear program
 //             "approx"            the interval enclosures only
-//           tol - how far S is enlarged in every coordinate; optional, default: the repository
-//             tolerance (docs/architecture.md)
+//           tol - how far S is enlarged in every coordinate; optional, default: 0, or the tolerance
+//             of an enclosing ToleranceScope. A positive tol relaxes: sets that close count as
+//             intersecting. Points are tested by contains, with its default
 //
 // Outputs:
 //           res - whether the sets intersect
@@ -125,33 +126,46 @@ std::vector<double> aux_widest_gap(const HostZonotope &Z, const std::vector<doub
 
 // The program -------------------------------------------------------------------------------------
 
+/// The linear program of the exact test: c2 - c1 in <0, [G1 G2 tol I]>.
+struct Difference {
+    HostZonotope sum;      ///< the set <c1, [G1 G2 tol I]>
+    std::vector<double> p; ///< the point c2
+};
+
+/// The program of Z and S, S enlarged by tol in every coordinate.
+Difference aux_difference(const Zonotope &Z, const Zonotope &S, double tol) {
+    const Tensor slack = Z.center().expand_dims(-1).eye_like(Z.dim()) * tol;
+    Difference D{priv_host_zonotope(Zonotope(
+                     Z.center(), (Tensor::concat({Z.generators().matrix_transpose(),
+                                                  S.generators().matrix_transpose(), slack},
+                                                 -1))
+                                     .matrix_transpose())),
+                 priv_host_zonotope(S).c};
+    for (std::size_t i = 0; i < D.p.size(); ++i) {
+        D.p[i] -= D.sum.c[i];
+    }
+    return D;
+}
+
 /// Whether c1 + G1 a = c2 + G2 b + e, |a|, |b| <= 1, |e| <= tol has a solution: the point c2 - c1
 /// is in the zonotope with the generators [G1 G2 tol I], a linear program. False is proved
 /// while its answers are checked.
 bool aux_overlap_exact(const Zonotope &Z, const Zonotope &S, double tol) {
-    // 1. the sum of the sets about c1, and the point c2
-    const Tensor slack = Z.center().expand_dims(-1).eye_like(Z.dim()) * tol;
-    const HostZonotope sum = priv_host_zonotope(Zonotope(
-        Z.center(),
-        (Tensor::concat(
-             {Z.generators().matrix_transpose(), S.generators().matrix_transpose(), slack}, -1))
-            .matrix_transpose()));
+    // 1. the sum of the sets about c1, and the point c2 - c1
+    const Difference D = aux_difference(Z, S, tol);
     const HostZonotope Z1 = priv_host_zonotope(Z), Z2 = priv_host_zonotope(S);
-    std::vector<double> p = Z2.c;
-    for (std::size_t i = 0; i < p.size(); ++i) {
-        p[i] -= sum.c[i];
-    }
     // 2. the solver's norm of the point: at most 1, the sets meet
-    const ZonotopeNorm norm = priv_zonotope_norm_minimizer(sum, p);
-    if (norm.value <= 1 || within_tol(norm.value, 1, default_tol(Z.center().dtype()))) {
+    const ZonotopeNorm norm = priv_zonotope_norm_minimizer(D.sum, D.p);
+    if (norm.value <= 1) {
         return true;
     }
     if (!linprog_checked()) {
-        return false;
+        // the solver's word, within an explicit tol of 1 (it drops coefficients as small as tol)
+        return within_tol(norm.value, 1, tol);
     }
     // 3. checked, apart only with a direction that separates them: the program's, or the widest gap
     return !priv_separates(Z1, Z2, tol, norm.normal) &&
-           !priv_separates(Z1, Z2, tol, aux_widest_gap(sum, p));
+           !priv_separates(Z1, Z2, tol, aux_widest_gap(D.sum, D.p));
 }
 
 /// The interval I with finite ends for the program: an infinite end is moved beyond the zonotope
@@ -207,6 +221,20 @@ void aux_check_inputs(const Tol &tol_arg, const Tensor &c, const std::string &me
 
 // ===========================================  MAIN  =========================================== //
 
+// The certificate ---------------------------------------------------------------------------------
+
+PrivOverlap priv_overlap_certificate(const Zonotope &Z, const Zonotope &S, double tol) {
+    // check inputs
+    InputChecks checks;
+
+    // 1. the program of the difference of the sets
+    const Difference D = aux_difference(Z, S, tol);
+    // 2. its norm and normal
+    const ZonotopeNorm norm = priv_zonotope_norm_minimizer(D.sum, D.p);
+    // 3. with the direction of the widest gap
+    return {norm.value, norm.normal, aux_widest_gap(D.sum, D.p)};
+}
+
 bool Zonotope::is_intersecting(const Zonotope &S, const std::string &method, Tol tol_arg) const {
     // check inputs
     InputChecks checks;
@@ -217,8 +245,8 @@ bool Zonotope::is_intersecting(const Zonotope &S, const std::string &method, Tol
     // 1. a NaN or an infinite entry has no answer
     priv_check_finite(*this);
     priv_check_finite(S);
-    // 2. tolerance
-    const double tol = resolve_tol(tol_arg, c_.dtype());
+    // 2. no tolerance unless given here or by a ToleranceScope
+    const double tol = tol_arg || current_tolerance() ? resolve_tol(tol_arg, c_.dtype()) : 0.0;
     // 3. exact: the sets overlap; approx: the interval enclosures overlap
     return method == "exact" ? aux_overlap_exact(*this, S, tol)
                              : aux_boxes_overlap(*this, S.interval(), tol);
@@ -234,8 +262,8 @@ bool Zonotope::is_intersecting(const Interval &I, const std::string &method, Tol
     // 1. a NaN or an infinite entry has no answer
     priv_check_finite(*this);
     priv_check_finite(I);
-    // 2. tolerance
-    const double tol = resolve_tol(tol_arg, c_.dtype());
+    // 2. no tolerance unless given here or by a ToleranceScope
+    const double tol = tol_arg || current_tolerance() ? resolve_tol(tol_arg, c_.dtype()) : 0.0;
     // 3. the empty interval intersects nothing
     if (I.is_empty()) {
         return false;

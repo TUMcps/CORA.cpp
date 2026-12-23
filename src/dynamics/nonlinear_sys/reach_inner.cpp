@@ -35,9 +35,10 @@
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
+#include "cora/dynamics/dynamics/algorithms/algorithm.h"
+#include "cora/dynamics/dynamics/cont_dynamics.h"
 #include "cora/dynamics/nonlinear_sys/algorithms/inner_minkdiff.h"
 #include "cora/dynamics/nonlinear_sys/nonlinear_sys.h"
-#include "cora/global/options.h"
 #include "cora/global/settings.h"
 #include "cora/sets/polytope/polytope.h"
 #include "cora/sets/set.h"

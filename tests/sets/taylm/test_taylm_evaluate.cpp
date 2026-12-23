@@ -8,6 +8,7 @@
 // CORA.cpp only: CORA applies the function handle of the dynamics to the taylm objects directly
 // PROPERTY: contSet/@taylm/times.m
 // PROPERTY: coracpp/taylm/evaluate
+// PROPERTY: coracpp/taylm/evaluate_range
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
