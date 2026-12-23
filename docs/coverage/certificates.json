@@ -7153,6 +7153,7 @@
     "tests/global/oracle/test_lean_expm_one_param.cpp"
    ],
    "rows": [
+    "coracpp/matZonotope/expm_one_param_terms",
     "others/matZonotope/expmOneParam"
    ]
   },
@@ -17047,6 +17048,12 @@
    ],
    "certified": false,
    "rows": {
+    "coracpp/matZonotope/expm_one_param_terms": {
+     "ops": [
+      "matZonotope.expmOneParamSeries"
+     ],
+     "certified": false
+    },
     "others/matZonotope/expmOneParam": {
      "ops": [
       "matZonotope.expmOneParamSeries"

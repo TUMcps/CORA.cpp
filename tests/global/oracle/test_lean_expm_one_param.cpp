@@ -14,7 +14,7 @@
 // Reviewed:      ---
 
 // ORACLE: matrixSet/@matZonotope/expmOneParam.m
-// CORA.cpp: coracpp/matZonotope/expm_one_param_terms
+// ORACLE: coracpp/matZonotope/expm_one_param_terms
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 

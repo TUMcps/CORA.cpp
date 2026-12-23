@@ -3508,6 +3508,7 @@ PROOF_ROW(
     "location.guardIntersect_conZonotope location.guardIntersect_nondetGuard")
 PROOF_ROW("coracpp/location/defect", "", "location.guardIntersect_zonoGirard")
 PROOF_ROW("coracpp/location/guard_test", "", "polytope.isIntersecting")
+PROOF_ROW("coracpp/matZonotope/expm_one_param_terms", "", "matZonotope.expmOneParamSeries")
 PROOF_ROW("coracpp/neurNetContrSys/reach_poly", "", "neurNetContrSys.reachPoly")
 PROOF_ROW(
     "coracpp/neuralNetwork/crown_bab",
