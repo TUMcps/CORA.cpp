@@ -310,6 +310,33 @@ void clocks(Seen &seen) {
     }
 }
 
+/// A point clock that reaches the guard at t_final: the state after the jump has its own window.
+void jump_at_the_horizon(Seen &seen) {
+    const HybridReachProblem problem{
+        .initial_set = Zonotope(aux_vec({0.0, 1.0}), Tensor::from_data({0.0, 0.1}, {1, 2})),
+        .t_final = 1.0};
+    // the location left at x1 = 1 = t_final, and the one that the jump enters
+    const HybridAutomaton HA("end",
+                             {Location("a", aux_region({1, 0}, {1.0}),
+                                       {Transition(aux_region({}, {}, {1, 0}, {1.0}),
+                                                   aux_reset(Tensor::eye(2), {0.0, 10.0}), 1)},
+                                       LinearSys(Tensor::from_data({0.0, 0.0, 0.0, -1.0}, {2, 2}),
+                                                 Tensor::zeros({2, 1})),
+                                       aux_vec({1.0, 0.0})),
+                              Location("b", aux_region({1, 0}, {1e9}), {},
+                                       LinearSys(Tensor::from_data({0.0, 0.0, 0.0, -1.0}, {2, 2}),
+                                                 Tensor::zeros({2, 1})),
+                                       aux_vec({1.0, 0.0}))});
+    const std::size_t n = aux_compare("jump at t_final", HA, problem,
+                                      {.time_step = {0.25}, .flow = {aux_steps(6)}}, seen);
+    const alg::HybridStandard options{.time_step = {0.25}, .flow = {aux_steps(6)}};
+    const HybridReachSet R = HA.reach(problem, options);
+    test::check(n == 2 && R.branches[1].time_interval_times.size() == 1 &&
+                    R.branches[1].time_interval_times[0][0] == 1.0 &&
+                    R.branches[1].time_interval_times[0][1] == 1.0,
+                "jump at t_final: a window of length 0 in the next location");
+}
+
 /// The gap from an interval and from a point: two jumps, none back.
 void one_way(Seen &seen) {
     for (const double radius : {0.1, 0.0}) {
@@ -374,6 +401,7 @@ int main() {
         linear_flows(rnd, seen);
         guards_with_rows(rnd, seen);
         clocks(seen);
+        jump_at_the_horizon(seen);
         one_way(seen);
         rendezvous_docking(seen);
         // what the runs contained

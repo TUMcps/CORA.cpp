@@ -59,8 +59,7 @@ namespace {
 void sets_equal_flat() {
     const Zonotope R0(vec({1.5, 2.0}), Tensor::from_data({0.05, 0.0, 0.0, 0.05}, {2, 2}));
     const Zonotope U(vec({0.2}), Tensor::from_data({0.05}, {1, 1}));
-    // the proven reach covers no parallel automaton: the flat one takes the same steps without
-    // the swap of the time points
+    // no proven reach for a parallel automaton: without the swap the flat one takes the same steps
     auto options = test::hybrid_alg();
     options.time_point_swap = false;
     const HybridReachSet Rp = test::thermostats().reach(

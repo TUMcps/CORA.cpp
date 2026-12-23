@@ -250,8 +250,14 @@ void a_jump_at_the_horizon_is_checked() {
     p.t_final = 1.0;
     const Specification high = Specification::unsafe_set(aux_half({0.0, -1.0}, -5.0));
     const HybridReachSet R = HA.reach(p, aux_alg(Clock::closed_form, {0.25}), {{high}});
-    check(R.branches.size() == 2 && R.branches[1].time_interval.empty() && !R.verified,
-          "a jump at t_final: the set after it is checked");
+    // the proven reach gives the next location one window of length 0, CORA's none
+    bool window = R.branches.size() == 2 &&
+                  R.branches[1].time_interval.size() == std::size_t(R.proven ? 1 : 0);
+    if (window && R.proven) {
+        const TimeRange &t = R.branches[1].time_interval_times[0];
+        window = t[0] == 1.0 && t[1] == 1.0;
+    }
+    check(window && !R.verified, "a jump at t_final: the set after it is checked");
 }
 
 /// A parallel automaton runs the same stays: its last step ends at t_final too.

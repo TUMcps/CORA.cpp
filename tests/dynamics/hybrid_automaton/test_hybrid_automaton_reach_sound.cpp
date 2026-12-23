@@ -270,6 +270,7 @@ void degenerate_cut_keeps_the_crossing() {
                 (1.0 - pow(x[2], 2)) * x[3] - x[4] * (x[2] - x[0]) - x[2], Expr(0.0)};
         },
         5);
+    // the planes, one after the other
     const std::vector<double> n{0.9808, 0.7286, 0.9808, 0.7286, 0.0};
     const std::vector<double> m{-0.9808, -0.7286, -0.9808, -0.7286, 0.0};
     const LinearReset I(Tensor::eye(5));

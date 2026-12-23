@@ -297,6 +297,7 @@ class BundleSteps {
             float_run_.emplace(float_stepper_->run(U_state, start_[0], standard->zonotope_order));
             return;
         }
+        // the proven steps of each zonotope where they can read it, else the recurrence
         std::optional<InputSolution> in;
         for (const Zonotope &Z : start_) {
             if (priv_standard_sound_applies(*canonical_, Z, U_state)) {
