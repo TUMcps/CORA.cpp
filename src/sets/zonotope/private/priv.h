@@ -9,7 +9,7 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       03-November-2026
-// Last update:   18-November-2026
+// Last update:   22-December-2026
 // Reviewed:      ---
 
 #pragma once
@@ -75,6 +75,10 @@ Zonotope priv_union_linprog(const Zonotope &iterative,
 /// The zonotope of a point p (..., n, 1): center p and no generator.
 Zonotope priv_zonotope_of_point(const Tensor &p);
 
+/// The zonotope of the interval I (finite, not empty, no batch) with the radius rounded up: it
+/// encloses I, which Interval::zonotope() can miss by a rounding.
+Zonotope priv_zonotope_around(const Interval &I);
+
 /// Whether the generators of Z have at most one entry beyond tol each:
 /// Z is a box; of a batch, every member.
 bool priv_is_box(const Zonotope &Z, double tol);
@@ -128,10 +132,12 @@ Tensor priv_nonzero_generators(const Tensor &G);
 /// n * order of them.
 std::pair<Tensor, Tensor> priv_picked_generators(const Tensor &G, int order);
 
-/// The result of priv_scale_lp: the scale of every template generator and the distance.
+/// The result of priv_scale_lp: the scale of every template generator, the distance and the matrix
+/// T (ny x nx, row-major) with Gx = Gy T and row sums of |T| at most the scales. The solver's word.
 struct ScaleResult {
     std::vector<double> scale;
     double distance = 0.0;
+    std::vector<double> T;
 };
 
 /// The scales s of the n x ny template Gy (host, row-major) so that the zonotope with the n x nx
@@ -139,6 +145,12 @@ struct ScaleResult {
 /// distance (true, also the distance); none if the program has no optimal solution.
 std::optional<ScaleResult> priv_scale_lp(const std::vector<double> &Gx,
                                          const std::vector<double> &Gy, int64_t n, bool hausdorff);
+
+/// The zonotope with the generators of `girard`, a reduction of Z, scaled by priv_scale_lp, and the
+/// distance. Checked (linprog_checked), also by 1 + 2^-40 (or 2^-32, 2^-24), the first that
+/// priv_contains_witness proves to contain Z. None without a solution or a proof.
+std::optional<std::pair<Zonotope, double>>
+priv_scaled_template(const Zonotope &Z, const Zonotope &girard, bool hausdorff);
 
 /// The point c + G'u of a zonotope (center c (n), generators G (m, n)) of largest Euclidean norm,
 /// by the vertices (at most 24 generators).
@@ -202,8 +214,9 @@ HostZonotope priv_host_zonotope(const Zonotope &Z);
 
 /// The norm of a point w.r.t. the generators of a zonotope and the coefficients that reach it.
 struct ZonotopeNorm {
-    double value;                  ///< s, or infinity if there is no beta
+    double value = 0;              ///< s, or infinity if there is no beta
     std::vector<double> minimizer; ///< beta (m values); empty if the value is infinite
+    std::vector<double> normal;    ///< y (n values) with y'p = s |G'y|_1, suggested; or empty
 };
 
 /// The norm of the point p (n values) w.r.t. the generators of Z (its center is ignored):
@@ -218,9 +231,22 @@ double priv_zonotope_norm(const HostZonotope &Z, const std::vector<double> &p);
 bool priv_containment_vertex_enumeration(const HostZonotope &inner, const HostZonotope &outer,
                                          double tol);
 
-/// The scaling of the sufficient test of Sadraddini and Tedrake (CDC 2019, Thm. 3): `inner` lies
-/// in the scaling of `outer` about its center if that is at most 1; by a linear program.
+/// The scaling of the sufficient test of Sadraddini and Tedrake (CDC 2019, Thm. 3): the solver
+/// finds `inner` in that scaling of `outer` about its center, so in `outer` if it is at most 1;
+/// infinity if it finds none.
 double priv_containment_sadraddini_tedrake(const HostZonotope &inner, const HostZonotope &outer);
+
+/// Whether the suggested [Gamma beta] (outer.m x (inner.m + 1), row-major), G_in = G_out Gamma and
+/// c_in - c_out = G_out beta, proves that `inner` lies in `outer`, by priv_contains_zonotope on
+/// lifted sets; false for any other matrix.
+bool priv_contains_witness(const HostZonotope &outer, const HostZonotope &inner,
+                           const std::vector<double> &Gamma);
+
+/// The check of containment in directed rounding: a true proves that `inner` lies in `outer`
+/// whatever the suggested right inverse H (outer.m x n, row-major) of its generators is; a false
+/// proves nothing, NaN and overflow give false.
+bool priv_contains_zonotope(const HostZonotope &outer, const HostZonotope &inner,
+                            const std::vector<double> &H);
 
 /// The two halves of Z along generator j (centers c -+ g_j/2, that generator halved): lower first.
 /// A batch splits member by member.

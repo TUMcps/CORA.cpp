@@ -13670,6 +13670,7 @@
    "status": "proven",
    "tests": [
     "tests/global/oracle/test_lean_cont_set.cpp",
+    "tests/global/oracle/test_lean_zonotope_contains_witness.cpp",
     "tests/global/oracle/test_lean_zonotope_set_operations.cpp"
    ],
    "rows": [
@@ -13679,7 +13680,8 @@
     "contSet/contSet/ne",
     "contSet/contSet/times",
     "contSet/interval/contains_",
-    "contSet/zonotope/contains_"
+    "contSet/zonotope/contains_",
+    "contSet/zonotope/priv_reduceScale"
    ]
   },
   "zonotope.convHull": {
@@ -14772,6 +14774,25 @@
     "contSet/zonotope/priv_reduceAdaptive",
     "contSet/zonotope/priv_reduceCombastel",
     "contSet/zonotope/reduce"
+   ]
+  },
+  "zonotope.reduceUnderApprox": {
+   "handler": "src/CORALean/Examples/Oracle/Ops/ZonotopeMethods.lean: handleZonotopeOp",
+   "lean": [
+    "Float.Zonotope.reduceUnderApprox"
+   ],
+   "theorems": [
+    {
+     "name": "CORALean.Float.Zonotope.reduceUnderApprox_inner",
+     "states": "inner approximation"
+    }
+   ],
+   "status": "proven",
+   "tests": [
+    "tests/global/oracle/test_lean_zonotope_contains_witness.cpp"
+   ],
+   "rows": [
+    "contSet/zonotope/priv_reduceScale"
    ]
   },
   "zonotope.reduceUnderApproxSum": {
@@ -15930,7 +15951,7 @@
       "interval.contains",
       "zonotope.contains"
      ],
-     "certified": true
+     "certified": false
     },
     "contSet/contSet/decompose": {
      "ops": [
@@ -16309,7 +16330,7 @@
       "interval.contains",
       "zonotope.contains"
      ],
-     "certified": true
+     "certified": false
     },
     "contSet/zonotope/center": {
      "ops": [
@@ -22449,6 +22470,22 @@
     }
    }
   },
+  "tests/global/oracle/test_lean_zonotope_contains_witness.cpp": {
+   "ops": [
+    "zonotope.contains",
+    "zonotope.reduceUnderApprox"
+   ],
+   "certified": true,
+   "rows": {
+    "contSet/zonotope/priv_reduceScale": {
+     "ops": [
+      "zonotope.contains",
+      "zonotope.reduceUnderApprox"
+     ],
+     "certified": false
+    }
+   }
+  },
   "tests/global/oracle/test_lean_zonotope_filter_out.cpp": {
    "ops": [
     "zonotope.filterOut"
@@ -22774,7 +22811,7 @@
      "ops": [
       "zonotope.contains"
      ],
-     "certified": true
+     "certified": false
     },
     "contSet/zonotope/convHull_": {
      "ops": [

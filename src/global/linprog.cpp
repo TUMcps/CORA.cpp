@@ -9,22 +9,26 @@
 // Syntax:
 //           LinProgResult r = linprog(lp);
 //           std::vector<LinProgResult> rs = linprog_costs(lp, {f1, f2});
+//           LinProg scaled = linprog_scale_rows(lp);
+//           LinProg scaled = linprog_scale_rows(lp, keep);
 //
 // Inputs:
 //           lp - the program: cost, inequality and equality constraints, bounds
 //           costs - the costs (n) to minimize over the constraints of lp, one vector per result
+//           keep - rows with the largest coefficient in [1 / keep, keep] stay; default: 1
 //
 // Outputs:
 //           r - status (optimal, infeasible, unbounded), the minimizer x (n), the value fval and
 //             the multipliers dual_ineq and dual_eq of the constraints; x, fval and the multipliers
 //             are only set if the status is optimal
 //           rs - one such result per cost
+//           scaled - the program with every row of the constraints multiplied by a power of two
 //
 // See also: contDynamics/linear_sys/private/priv_verify_ra_zonotope.cpp
 
 // Authors:       Claude Sonnet 5.5
 // Written:       30-September-2026
-// Last update:   13-December-2026
+// Last update:   22-December-2026
 // Reviewed:      ---
 
 // CORA authors: Mark Wetzlinger
@@ -420,6 +424,38 @@ LinProgResult aux_optimize(const LinProg &lp, const Prepared &P, const std::vect
     return result;
 }
 
+
+// Scaling of the rows -----------------------------------------------------------------------------
+
+/// The rows of A x <= b (A row-major with n columns) whose largest coefficient is outside
+/// [1 / keep, keep], multiplied by powers of two, exactly.
+void aux_scale_rows(std::vector<double> &A, std::vector<double> &b, std::size_t n, double keep) {
+    for (std::size_t i = 0; i < b.size(); ++i) {
+        double coefficient = 0, largest = std::abs(b[i]), smallest = kInf;
+        const auto count = [&](double x) {
+            largest = std::max(largest, std::abs(x));
+            smallest = x != 0 ? std::min(smallest, std::abs(x)) : smallest;
+        };
+        count(b[i]);
+        for (std::size_t j = 0; j < n; ++j) {
+            coefficient = std::max(coefficient, std::abs(A[i * n + j]));
+            count(A[i * n + j]);
+        }
+        if (!(coefficient > 0) || !std::isfinite(largest) ||
+            (coefficient >= 1.0 / keep && coefficient <= keep)) {
+            continue;
+        }
+        // up: the largest value stays finite; down: the smallest one stays a normal number
+        const int wanted = -std::ilogb(coefficient);
+        const int e = wanted > 0 ? std::min(wanted, 1023 - std::ilogb(largest))
+                                 : std::max(wanted, std::min(0, -1022 - std::ilogb(smallest)));
+        b[i] = std::ldexp(b[i], e);
+        for (std::size_t j = 0; j < n; ++j) {
+            A[i * n + j] = std::ldexp(A[i * n + j], e);
+        }
+    }
+}
+
 } // namespace
 
 
@@ -452,6 +488,17 @@ std::vector<LinProgResult> linprog_costs(const LinProg &lp,
     }
     // 6. result
     return out;
+}
+
+LinProg linprog_scale_rows(LinProg lp, double keep) {
+    // 1. the number of columns
+    const std::size_t n = std::size_t(lp.n);
+    // 2. the inequalities: a positive factor keeps their direction
+    aux_scale_rows(lp.Aineq, lp.bineq, n, keep);
+    // 3. the equalities
+    aux_scale_rows(lp.Aeq, lp.beq, n, keep);
+    // 4. the program with the same cost and bounds
+    return lp;
 }
 
 } // namespace cora

@@ -48,7 +48,7 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       02-November-2026
-// Last update:   20-November-2026
+// Last update:   22-December-2026
 // Reviewed:      ---
 
 // CORA authors: Matthias Althoff, Niklas Kochdumper, Tobias Ladner
@@ -254,7 +254,7 @@ class Zonotope : public ContSet {
     Mask contains(const Tensor &p, const std::string &method = "exact",
                   Tol tol = std::nullopt) const;
 
-    /// Whether the zonotope contains the zonotope S, by the method.
+    /// Whether the zonotope contains the zonotope S, by the method, up to tol.
     bool contains(const Zonotope &S, const std::string &method = "exact",
                   Tol tol = std::nullopt) const;
 
@@ -370,9 +370,9 @@ class Zonotope : public ContSet {
     /// Whether the zonotope lies in a lower-dimensional subspace, and a basis of the span if so.
     std::pair<bool, Tensor> is_full_dim_subspace(Tol tol = std::nullopt) const;
 
-    /// Whether the zonotope and a zonotope, an interval or points (..., n) (a mask, one flag per
-    /// point) intersect, with S enlarged by tol (default: the repository tolerance). method "exact"
-    /// decides by a linear program, "approx" tests the interval enclosures. Not a batch.
+    /// Whether the zonotope and a zonotope, an interval or points (..., n) (one flag per point)
+    /// intersect, S enlarged by tol (default: the repository tolerance). "exact": a linear program,
+    /// if linprog_checked false only with a proof; "approx": the boxes. Not a batch.
     bool is_intersecting(const Zonotope &S, const std::string &method = "exact",
                          Tol tol = std::nullopt) const;
 
@@ -548,7 +548,7 @@ class Zonotope : public ContSet {
     Zonotope reduce_redistribute(int order = 1) const;
 
     /// Girard's template scaled by the factors of least total length that still enclose the
-    /// zonotope (a linear program). Not a batch.
+    /// zonotope (a linear program), enlarged by about 1e-12 if linprog_checked. Not a batch.
     Zonotope reduce_scale(int order = 1) const;
 
     /// Girard's template scaled by the factors of least Hausdorff distance that still enclose the

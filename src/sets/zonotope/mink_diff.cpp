@@ -38,7 +38,7 @@
 
 // Authors:       Claude Opus 5.5
 // Written:       03-November-2026
-// Last update:   13-December-2026
+// Last update:   22-December-2026
 // Reviewed:      ---
 
 // CORA authors: Matthias Althoff, Niklas Kochdumper, Tobias Ladner
@@ -112,7 +112,7 @@ std::optional<std::vector<double>> aux_solve(const std::vector<double> &f, const
     lp.f = f;
     lp.Aineq = A.data;
     lp.bineq = b;
-    const LinProgResult r = linprog(lp);
+    const LinProgResult r = linprog(linprog_scale_rows(lp));
     if (r.status != LinProgResult::Status::optimal) {
         return std::nullopt;
     }
