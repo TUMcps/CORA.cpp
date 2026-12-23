@@ -20,6 +20,7 @@
 #include "cora/global/rng.h"
 #include "cora/global/settings.h"
 #include "cora/global/tensor/tensor.h"
+#include "cora/global/tensor/tolerance.h"
 #include "polytope_testing.h"
 #include "testing.h"
 
@@ -68,8 +69,11 @@ void decomposed(const std::string &b) {
           b + ": wide: the shadow of the triangle");
     // a tall matrix embeds the plane in space: the equality z = x + y holds
     const Polytope lifted = Tensor({{1.0, 0.0}, {0.0, 1.0}, {1.0, 1.0}}) * test::square_h();
-    check(lifted.dim() == 3 && lifted.contains(vec({1.0, 1.0, 2.0})) &&
-              !lifted.contains(vec({1.0, 1.0, 3.0})) && !lifted.contains(vec({1.0, 1.1, 2.1})),
+    // the computed equality is rounded: a point of the plane is held within a tolerance
+    const double tol = default_tol(DType::float64);
+    check(lifted.dim() == 3 && lifted.contains(vec({1.0, 1.0, 2.0}), "exact", tol) &&
+              !lifted.contains(vec({1.0, 1.0, 3.0}), "exact", tol) &&
+              !lifted.contains(vec({1.0, 1.1, 2.1}), "exact", tol),
           b + ": tall: the plane z = x + y");
     // a singular matrix, x -> (x + y, x + y), maps the square onto the diagonal segment [0, 2]
     const Polytope segment = Tensor({{1.0, 1.0}, {1.0, 1.0}}) * test::square_h();

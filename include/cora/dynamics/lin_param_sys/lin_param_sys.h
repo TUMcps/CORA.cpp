@@ -68,6 +68,7 @@ enum class ParamType {
 /// The maps of the steps of one constant parameter, and a window whose box is apart (private).
 struct LinParamOneMaps;
 struct LinParamOneWindow;
+struct LinParamOneCache;
 
 /// What one step size makes of the system and its input: the series of e^{A dt} in two parts,
 /// the curvature, the input solution, the constant part and the curvature of the constant input.
@@ -104,6 +105,7 @@ class LinParamSys : public ContDynamics {
     std::optional<Tensor> B_; ///< the input matrix (n, m); none without inputs
     Tensor c_;                ///< the constant offset (n)
     ParamType type_; ///< whether a matrix of the set is constant over time or changes arbitrarily
+    std::shared_ptr<LinParamOneCache> one_param_cache_; ///< the series per step size
 
   public:
     // Construction --------------------------------------------------------------------------------
@@ -165,6 +167,11 @@ class LinParamSys : public ContDynamics {
     Tensor dynamics_impl(const Tensor &x, const std::optional<Tensor> &u) const override;
     Tensor flow_impl(const Tensor &x, const std::optional<Tensor> &u, double tau,
                      const Tensor &offset) const override;
+
+  private:
+    // Private -------------------------------------------------------------------------------------
+
+    friend const std::shared_ptr<LinParamOneCache> &priv_one_param_cache(const LinParamSys &sys);
 };
 
 } // namespace cora::dynamics

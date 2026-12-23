@@ -3,10 +3,12 @@
 // The largest value of a'x over a zonotope or interval is bounded from above with every product and
 // sum rounded up, the sums nested from the last index. A polynomial zonotope counts as its
 // enclosing zonotope: a generator of even exponents halved and its other half moved to the center,
-// a constant one moved whole, that shift kept as a box. All rows bounded by
-// their offsets prove the set inside (an equality from both sides); one row that the set lies
-// strictly beyond proves it apart from the polytope. No tolerance: a set outside a row by less than
-// the rounding error of its bound is not called inside. A NaN or an overflow proves nothing.
+// a constant one moved whole, that shift kept as a box; a constrained one as that of its part
+// without the constraints. A capsule adds its radius times the norm of a, the root from above by
+// Newton's iteration. All rows bounded by their offsets prove the set inside (an equality from both
+// sides); one row that the set lies strictly beyond proves it apart from the polytope. No
+// tolerance: a set outside a row by less than the rounding error of its bound is not called inside.
+// A NaN or an overflow proves nothing.
 //
 // Syntax:
 //           bool takes = priv_takes_row_bounds(S);
@@ -15,7 +17,8 @@
 //
 // Inputs:
 //           H - a single polytope in halfspace form, on the host
-//           S - a single zonotope, polynomial zonotope or interval of the dimension of H
+//           S - a single zonotope, interval, capsule or (constrained) polynomial zonotope of the
+//             dimension of H
 //
 // Outputs:
 //           takes - whether S is of a class bounded here
@@ -26,18 +29,22 @@
 
 // Authors:       Claude Sonnet 5.6
 // Written:       23-December-2026
-// Last update:   ---
+// Last update:   23-December-2026
 // Reviewed:      ---
 
 // CORA.cpp only: CORA compares its support functions up to a tolerance
 // CORALean: Specification/Instances.lean step_containsRows, step_disjointRows, with
 // CORALean: Zonotope.boundDot and Interval.boundDot, bit for bit at binary64, and
-// CORALean: PolyZonotope.zonotopeEven (ContSet/Conversion/Float)
+// CORALean: PolyZonotope.zonotopeEven (ContSet/Conversion/Float) and Capsule.boundDotUp
 // CORA.cpp: coracpp/polytope/row_bounds
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/global/error.h"
+#include "cora/global/tensor/tensor.h"
+#include "cora/sets/capsule/capsule.h"
+#include "cora/sets/con_poly_zono/con_poly_zono.h"
+#include "cora/sets/cont_set/cont_set.h"
 #include "cora/sets/interval/interval.h"
 #include "cora/sets/poly_zonotope/poly_zonotope.h"
 #include "cora/sets/zonotope/zonotope.h"
@@ -56,9 +63,14 @@ namespace cora::sets {
 
 namespace {
 
-/// A set as the bounds read it: a center, generators as rows and a box of shifts, or a box.
+/// The Newton steps of the root in the norm of a row of a capsule's bound.
+constexpr int kRootSteps = 20;
+
+/// A set as the bounds read it: a center, generators as rows and a box of shifts, a box, or a
+/// capsule (center, segment and radius).
 struct Bounded {
-    bool box = false;
+    bool box = false, capsule = false, empty = false;
+    double r = 0;  // the radius of a capsule
     Row c, lo, hi; // lo, hi: the corners of the box, or of the shifts of a center (or empty)
     Rows G;
 };
@@ -76,6 +88,22 @@ void aux_append(Rows &G, const Tensor &M, std::size_t n) {
         G.emplace_back(data.begin() + std::ptrdiff_t(j), data.begin() + std::ptrdiff_t(j + n));
     }
 }
+
+/// The numbers of a capsule into out: its segment as the one generator, and its radius.
+void aux_capsule(Bounded &out, const Capsule &C, std::size_t n) {
+    out.capsule = true;
+    out.empty = C.is_empty();
+    if (out.empty) {
+        return;
+    }
+    out.c = C.c().data();
+    aux_append(out.G, C.generator().expand_dims(0), n);
+    out.r = C.r().item();
+    if (out.c.size() != n || out.G.size() != 1) {
+        CORA_FAIL(Error::not_supported, "the set must be a single set, not a batch");
+    }
+}
+
 
 /// The sum of the rows, each coordinate rounded down into out.lo and up into out.hi.
 void aux_sum(Bounded &out, const Rows &rows, std::size_t n) {
@@ -131,10 +159,17 @@ Bounded aux_bounded(const ContSet &S) {
         }
         return out;
     }
+    if (S.class_id() == ClassId::capsule) {
+        aux_capsule(out, static_cast<const Capsule &>(S), n);
+        return out;
+    }
     if (S.class_id() == ClassId::zonotope) {
         const Zonotope &Z = static_cast<const Zonotope &>(S);
         out.c = Z.center().data();
         aux_append(out.G, Z.generators(), n);
+    } else if (S.class_id() == ClassId::con_poly_zono) {
+        // the constraints are left out
+        aux_even(out, static_cast<const ConPolyZono &>(S).poly_part(), n);
     } else {
         aux_even(out, static_cast<const PolyZonotope &>(S), n);
     }
@@ -178,8 +213,39 @@ double aux_box_bound(const Row &a, const Row &lo, const Row &hi) {
     return sum;
 }
 
+
+// The root and the capsule -----------------------------------------------------------------------
+
+/// The root of x from above by Newton's iteration from (x + 1) / 2, a step never growing.
+double aux_sqrt_up(double x) {
+    const double a = x > 0 ? x : 0.0;
+    double s = 0.5 * cora::detail::add_up(a, 1.0);
+    for (int k = 0; k < kRootSteps && s > 0; ++k) {
+        const double next = 0.5 * cora::detail::add_up(s, -cora::detail::div_down(-a, s));
+        s = next < s ? next : s;
+    }
+    return s;
+}
+
+/// An upper bound of a'x over the capsule: of the center, the segment and the radius times |a|.
+double aux_capsule_bound(const Bounded &S, const Row &a) {
+    if (S.empty) {
+        return -std::numeric_limits<double>::infinity();
+    }
+    const double segment = aux_larger(aux_dot(a, S.G[0], true), -aux_dot(a, S.G[0], false));
+    double squares = 0;
+    for (std::size_t i = a.size(); i-- > 0;) {
+        squares = cora::detail::add_up(cora::detail::mul_up(a[i], a[i]), squares);
+    }
+    const double ends = cora::detail::add_up(aux_dot(a, S.c, true), segment);
+    return cora::detail::add_up(ends, cora::detail::mul_up(S.r, aux_sqrt_up(squares)));
+}
+
 /// An upper bound of a'x over the set.
 double aux_bound(const Bounded &S, const Row &a) {
+    if (S.capsule) {
+        return aux_capsule_bound(S, a);
+    }
     if (S.box) {
         return aux_box_bound(a, S.lo, S.hi);
     }
@@ -208,7 +274,8 @@ Row aux_negated(Row a) {
 bool priv_takes_row_bounds(const ContSet &S) {
     // 1. the classes with a directed bound
     return S.class_id() == ClassId::zonotope || S.class_id() == ClassId::interval ||
-           S.class_id() == ClassId::poly_zonotope;
+           S.class_id() == ClassId::poly_zonotope || S.class_id() == ClassId::con_poly_zono ||
+           S.class_id() == ClassId::capsule;
 }
 
 bool priv_rows_hold(const HostH &H, const ContSet &S) {

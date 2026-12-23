@@ -81,6 +81,30 @@ std::pair<Tensor, Tensor> aux_taylor_terms(const std::vector<std::vector<Tensor>
 
 // ===========================================  MAIN  =========================================== //
 
+// NOLINT(length): the two nested loops of the recurrence
+std::vector<std::vector<Tensor>> priv_expm_one_param_coefficients(const Tensor &C, const Tensor &G,
+                                                                  int64_t N) {
+    // 1. the power 0 is the identity
+    std::vector<std::vector<Tensor>> T(N + 1);
+    T[0] = {C.eye_like(C.size(-1)) + C.zeros_like()};
+    // 2. each power from the one before: one more b by G, else C
+    for (int64_t k = 1; k <= N; ++k) {
+        for (int64_t i = 0; i <= k; ++i) {
+            Tensor term;
+            if (i >= 1) {
+                term = T[k - 1][i - 1].matmul(G);
+            }
+            if (i <= k - 1) {
+                const Tensor with_center = T[k - 1][i].matmul(C);
+                term = term.defined() ? term + with_center : with_center;
+            }
+            T[k].push_back(term);
+        }
+    }
+    // 3. the coefficients
+    return T;
+}
+
 std::vector<Zonotope>
 priv_expm_one_param_powers(const Zonotope &A, const std::vector<std::vector<Tensor>> &T, double r) {
     // 1. r M

@@ -291,7 +291,7 @@ class Polytope : public ContSet {
     Constraints constraints() const;
 
     /// Whether the set contains each point of p (..., N, n), or the one point (n): a mask (..., N);
-    /// method "exact" (default), "exact:venum" or "exact:polymax", up to tol. Not a batch.
+    /// method "exact" (default), "exact:venum" or "exact:polymax"; tol default 0. Not a batch.
     Mask contains(const Tensor &p, const std::string &method = "exact",
                   Tol tol = std::nullopt) const;
 

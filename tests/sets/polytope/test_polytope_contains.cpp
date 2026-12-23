@@ -11,15 +11,20 @@
 // CORA authors: Niklas Kochdumper, Viktor Kotsev, Adrian Kulmburg, Mark Wetzlinger, Tobias Ladner
 // CORA: contSet/@polytope/contains_.m
 // PROPERTY: contSet/@polytope/contains_.m
+// PROPERTY: coracpp/polytope/contains_solver
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/global/error.h"
 #include "cora/global/settings.h"
 #include "cora/global/tensor/tensor.h"
+#include "cora/global/tensor/tolerance.h"
 #include "cora/sets/capsule/capsule.h"
+#include "cora/sets/con_poly_zono/con_poly_zono.h"
 #include "cora/sets/con_zonotope/con_zonotope.h"
 #include "cora/sets/interval/interval.h"
+#include "cora/sets/poly_level_set/poly_level_set.h"
+#include "cora/sets/poly_zonotope/poly_zonotope.h"
 #include "cora/sets/registry.h"
 #include "cora/sets/zono_bundle/zono_bundle.h"
 #include "cora/sets/zonotope/zonotope.h"
@@ -52,7 +57,9 @@ void points(const std::string &b) {
         check(!P.contains(vec({-0.1, 0.5})), b + ": outside, left");
     }
     // the tolerance
-    check(H.contains(vec({1.0 + 1e-15, 0.5})), b + ": within the default tolerance");
+    check(!H.contains(vec({1.0 + 1e-15, 0.5})), b + ": exact by default");
+    check(H.contains(vec({1.0 + 1e-15, 0.5}), "exact", default_tol(DType::float64)),
+          b + ": within a tolerance");
     check(!H.contains(vec({1.0 + 1e-6, 0.5})), b + ": beyond the default tolerance");
     check(H.contains(vec({1.0 + 1e-6, 0.5}), "exact", 1e-5), b + ": a given tolerance");
     // a cloud of three points: inside, outside, a vertex
@@ -138,6 +145,30 @@ void table(const std::string &b) {
           b + ": a capsule");
 }
 
+/// Capsules and constrained polynomial zonotopes by bounds rounded up: touching a face is held,
+/// beyond it by one bit not; the constraints are left out, which can only refuse.
+void directed_bounds(const std::string &b) {
+    const Polytope H = Polytope(Tensor({{1.0, 0.0}, {0.0, 1.0}, {-1.0, 0.0}, {0.0, -1.0}}),
+                                vec({1.0, 1.0, 0.0, 0.0}));
+    check(H.contains(Capsule(vec({0.5, 0.5}), vec({0.5, 0.0}), 0.0)), b + ": a capsule touching");
+    check(!H.contains(Capsule(vec({0.5, 0.5}), vec({0.5, 0.0}), 0x1p-53)),
+          b + ": a capsule beyond a face by less than a rounding");
+    check(H.contains(Capsule::empty(2)), b + ": the empty capsule");
+    const Polytope line(Tensor({{1.0}, {-1.0}}), vec({1.0, 0.0}));
+    check(line.contains(Capsule(vec({0.5}), vec({0.25}), 0.25)) &&
+              !line.contains(Capsule(vec({0.5}), vec({0.25}), 0.5)),
+          b + ": a capsule in one dimension");
+    // two factors with alpha1 = alpha2: over the constraints x2 = x1 - 0.5 stays, the box is not
+    const PolyLevelSet equal(Tensor({{1.0, -1.0}}), vec({0.0}), Exponents{{1, 0}, {0, 1}}, 2);
+    const auto at = [&equal](double r) {
+        return ConPolyZono(PolyZonotope(vec({0.5, 0.5}), Tensor({{r, 0.0}, {0.0, r}}),
+                                        Tensor::zeros({0, 2}), Exponents{{1, 0}, {0, 1}}, {1, 2}),
+                           equal);
+    };
+    check(H.contains(at(0.5)), b + ": a constrained polynomial zonotope touching");
+    check(!H.contains(at(0.75)), b + ": a constrained polynomial zonotope beyond");
+}
+
 /// What is refused: the method, shapes, 'approx' for other sets; checks off.
 void refusals() {
     const Polytope H = Polytope(Tensor({{1.0, 0.0}, {0.0, 1.0}, {-1.0, 0.0}, {0.0, -1.0}}),
@@ -197,6 +228,7 @@ void properties(const std::string &b) {
 int main() {
     test::for_each_backend([](const std::string &b) {
         properties(b);
+        directed_bounds(b);
         points(b);
         aux_sets(b);
         table(b);

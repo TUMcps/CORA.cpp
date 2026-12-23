@@ -89,7 +89,8 @@ void aux_check_inputs(const Interval &self, int elem_rank, const Tensor &dir,
                                                  " of the interval, got the shape " +
                                                  shape_text(start.shape()));
     }
-    if (!(self.contains(start))) {
+    // within the tolerance: a start on the boundary is computed with rounding
+    if (!(self.contains(start, resolve_tol(std::nullopt, start.dtype())))) {
         CORA_FAIL(Error::wrong_value,
                   std::string("the start point must be contained in the interval"));
     }

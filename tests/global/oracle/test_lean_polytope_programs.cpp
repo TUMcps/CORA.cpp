@@ -14,6 +14,7 @@
 // Last update:   22-December-2026
 // Reviewed:      ---
 
+// ORACLE: contSet/@polytope/representsa_.m
 // ORACLE: contSet/@polytope/private/priv_supportFunc.m
 // ORACLE: contSet/@polytope/private/priv_representsa_emptySet.m
 
@@ -71,6 +72,19 @@ void aux_support(const Support &mine, const std::optional<double> &theirs, bool 
     aux_bound(mine.value, theirs, upper, "a support");
 }
 
+/// The polytope of the rows of a case.
+Polytope aux_polytope(const HostH &H) {
+    const auto matrix = [&H](const Rows &rows) {
+        std::vector<double> x;
+        for (const Row &row : rows) {
+            x.insert(x.end(), row.begin(), row.end());
+        }
+        return Tensor::from_data(x, {int64_t(rows.size()), int64_t(H.n)});
+    };
+    return {matrix(H.A), Tensor::from_data(H.b, {int64_t(H.b.size())}), matrix(H.Ae),
+            Tensor::from_data(H.be, {int64_t(H.be.size())})};
+}
+
 /// The programs of `priv_linear_programs.cpp` on a polytope against the oracle's.
 void aux_programs(Random &rnd, const PolytopeCase &c) {
     // the directions: random, an axis, zero, the diagonal
@@ -84,6 +98,10 @@ void aux_programs(Random &rnd, const PolytopeCase &c) {
                     theirs);
     }
     check(priv_is_empty(c.H), theirs.is_empty == true);
+    // the public question; a set without rows is R^n
+    if (!(c.H.A.empty() && c.H.Ae.empty())) {
+        check(aux_polytope(c.H).representsa("emptySet"), theirs.is_empty == true);
+    }
     // bounded where the oracle proves every bound; CORA.cpp also where it proves emptiness
     const bool bounded = priv_is_bounded(c.H);
     test::check(bounded == (theirs.is_bounded || (bounded && theirs.is_empty == true)),

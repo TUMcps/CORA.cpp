@@ -8,6 +8,8 @@
 // CORA authors: Matthias Althoff, Niklas Kochdumper, Adrian Kulmburg, Ivan Brkan
 // CORA: contSet/@zonotope/contains_.m
 // PROPERTY: contSet/@zonotope/contains_.m
+// PROPERTY: coracpp/zonotope/contains_points
+// PROPERTY: coracpp/zonotope/contains_rounded
 // CORA: contSet/@zonotope/private/priv_zonotopeContainment_SadraddiniTedrake.m
 // PROPERTY: contSet/@zonotope/private/priv_zonotopeContainment_SadraddiniTedrake.m
 // PROPERTY: contSet/@zonotope/private/priv_zonotopeContainment_pointContainment.m
@@ -20,6 +22,7 @@
 #include "cora/global/rng.h"
 #include "cora/global/settings.h"
 #include "cora/global/tensor/tensor.h"
+#include "cora/global/tensor/tolerance.h"
 #include "cora/sets/interval/interval.h"
 #include "cora/sets/registry.h"
 #include "cora/sets/zonotope/zonotope.h"
@@ -79,7 +82,9 @@ void special_zonotopes(const std::string &b) {
     check(!box.contains(Interval(vec({-0.5, -0.5}), vec({0.5, 1.5}))),
           b + ": a box, not a larger interval");
     const Zonotope segment(vec({0.0, 0.0}), Tensor({{1.0, 1.0}}));
-    check(segment.contains(vec({0.5, 0.5})).all(), b + ": a segment holds its points");
+    // a segment has no exact test: within the tolerance
+    check(segment.contains(vec({0.5, 0.5}), "exact", default_tol(DType::float64)).all(),
+          b + ": a segment holds its points");
     check(!segment.contains(vec({0.5, 0.6})).all(), b + ": and no other");
 }
 
@@ -115,7 +120,30 @@ void scaled_copies(const std::string &b) {
             check(!Z.contains(outside, method), b + ": 1.1 Z not in Z, " + method);
         }
         check(Z.contains(Z.rand_point(20, rng)).all(), b + ": sampled points are in");
-        check(Z.contains(Z.rand_point(20, "extreme", rng)).all(), b + ": extreme points are in");
+        // a point of the boundary, computed with rounding
+        check(Z.contains(Z.rand_point(20, "extreme", rng), "exact", default_tol(DType::float64))
+                  .all(),
+              b + ": extreme points are in");
+    }
+}
+
+/// Stated property: with normals of both signs (n >= 3: rationals) the facets hold a scaled copy
+/// of Z and refuse one that leaves it by a thousandth.
+void facets_in_space(const std::string &b) {
+    cora::Rng rng(31);
+    for (int trial = 0; trial < 12; ++trial) {
+        const int64_t n = 3 + trial % 2;
+        const Zonotope Z = Zonotope::generate_random(rng, n, std::nullopt, n + 2);
+        const Tensor d = vec(test::random_direction(rng, static_cast<int>(n)));
+        const Tensor x = Z.boundary_point(d) - Z.center();
+        for (const double s : {0.999, 1.001}) {
+            const Tensor p = Z.center() + x * s;
+            check(Z.contains(p, "exact:polymax").all() == (s < 1),
+                  b + ": a point by the facets, trial " + std::to_string(trial));
+            const Zonotope S(Z.center(), Z.generators() * s);
+            check(Z.contains(S, "exact:polymax") == (s < 1),
+                  b + ": a set by the facets, trial " + std::to_string(trial));
+        }
     }
 }
 
@@ -135,7 +163,9 @@ void polymax_agrees_with_venum(const std::string &b) {
     }
     const Zonotope segment(vec({0.0, 0.0}), Tensor({{1.0, 1.0}}));
     const Zonotope half(vec({0.0, 0.0}), Tensor({{0.5, 0.5}}));
-    check(segment.contains(half, "exact:polymax"), b + ": a flat zonotope holds half of itself");
+    // a flat zonotope that is no box has no exact test: only within a tolerance
+    check(segment.contains(half, "exact:polymax", default_tol(DType::float64)),
+          b + ": a flat zonotope holds half of itself");
     check(!segment.contains(half + vec({0.0, 0.1}), "exact:polymax"), b + ": not off its line");
 }
 
@@ -366,23 +396,25 @@ void wrong_witnesses(const std::string &b) {
 void touching_sets(const std::string &b, const std::string &setting) {
     const LinProgCheckScope scope(setting);
     cora::Rng rng(7);
+    // "approx" compares rounded numbers of the solver: a set that touches needs a tolerance
+    const double tol = default_tol(DType::float64);
     for (int trial = 0; trial < 12; ++trial) {
         const int64_t n = 2 + trial % 3;
         const Zonotope Z = Zonotope::generate_random(rng, n, std::nullopt, 2 * n);
         const std::string at = ", check " + setting + ", trial " + std::to_string(trial);
-        check(Z.contains(Z, "approx"), b + ": Z in Z" + at);
-        check(Z.reduce(1).contains(Z, "approx"), b + ": Z in its reduction" + at);
-        check((Z * 1e-10).contains(Z * 1e-10, "approx:st"), b + ": tiny Z in Z" + at);
+        check(Z.contains(Z, "approx", tol), b + ": Z in Z" + at);
+        check(Z.reduce(1).contains(Z, "approx", tol), b + ": Z in its reduction" + at);
+        check((Z * 1e-10).contains(Z * 1e-10, "approx:st", tol), b + ": tiny Z in Z" + at);
         const Zonotope flat = Z.cart_prod(Zonotope(vec({1.0}), Tensor({{0.0}})));
-        check(flat.contains(flat, "approx"), b + ": a flat Z in Z" + at);
-        check(Z.contains(Zonotope(Z.center(), Z.generators() * (1 - 1e-10)), "approx"),
+        check(flat.contains(flat, "approx", tol), b + ": a flat Z in Z" + at);
+        check(Z.contains(Zonotope(Z.center(), Z.generators() * (1 - 1e-10)), "approx", tol),
               b + ": 1e-10 inside" + at);
         const Zonotope wider(Z.center(), Z.generators() * (1 + 1e-10));
-        check(!Z.contains(wider, "approx"), b + ": 1e-10 outside" + at);
+        check(!Z.contains(wider, "approx", tol), b + ": 1e-10 outside" + at);
         check(Z.contains(wider, "approx", 1e-6), b + ": outside within tol" + at);
         // an interval in the zonotope of its axes, whose radius is rounded
         const Interval I = Z.interval();
-        check(I.zonotope().contains(I, "approx"), b + ": an interval in its zonotope" + at);
+        check(I.zonotope().contains(I, "approx", tol), b + ": an interval in its zonotope" + at);
     }
 }
 
@@ -491,6 +523,7 @@ int main() {
         special_zonotopes(b);
         sets_in_the_diamond(b);
         scaled_copies(b);
+        facets_in_space(b);
         polymax_agrees_with_venum(b);
         large_zonogon(b);
         certificates_agree_with_the_program(b);

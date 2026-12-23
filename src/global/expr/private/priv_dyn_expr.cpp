@@ -365,7 +365,13 @@ bool aux_regular(const DynExpr &e, const std::vector<Iv> &box, DynRanges &ranges
 
 // Many boxes --------------------------------------------------------------------------------------
 
-/// The nodes of the tree, the operands before their node, and the place of each in the list.
+/// The nodes of a tree, the operands before their node, and the places of the operands of each.
+struct Flat {
+    std::vector<const DynNode *> nodes;
+    std::vector<std::size_t> a, b;
+};
+
+/// Appends the nodes of the tree that have no place yet, and notes the place of each.
 void aux_order(const DynExpr &e, std::vector<const DynNode *> &nodes,
                std::unordered_map<const DynNode *, std::size_t> &place) {
     if (!e || place.count(e.get()) > 0) {
@@ -375,6 +381,37 @@ void aux_order(const DynExpr &e, std::vector<const DynNode *> &nodes,
     aux_order(e->b, nodes, place);
     place.emplace(e.get(), nodes.size());
     nodes.push_back(e.get());
+}
+
+/// The flat form of the tree.
+Flat aux_flatten(const DynExpr &e) {
+    Flat flat;
+    std::unordered_map<const DynNode *, std::size_t> place;
+    aux_order(e, flat.nodes, place);
+    flat.a.resize(flat.nodes.size());
+    flat.b.resize(flat.nodes.size());
+    for (std::size_t k = 0; k < flat.nodes.size(); ++k) {
+        flat.a[k] = flat.nodes[k]->a ? place.at(flat.nodes[k]->a.get()) : 0;
+        flat.b[k] = flat.nodes[k]->b ? place.at(flat.nodes[k]->b.get()) : 0;
+    }
+    return flat;
+}
+
+/// The range of the tree over one box, its last node the root; unbounded where an operation is not
+/// certainly defined. `value` holds a range per node.
+Iv aux_pass(const Flat &flat, const std::vector<Iv> &box, std::vector<Iv> &value) {
+    for (std::size_t k = 0; k < flat.nodes.size(); ++k) {
+        const DynNode &node = *flat.nodes[k];
+        const auto of = [&](const DynExpr &c) {
+            return value[c == node.a ? flat.a[k] : flat.b[k]];
+        };
+        if (!aux_defined(node, box.size(), of)) {
+            constexpr double inf = std::numeric_limits<double>::infinity();
+            return {-inf, inf};
+        }
+        value[k] = aux_range(node, box, of);
+    }
+    return value.back();
 }
 
 } // namespace
@@ -394,6 +431,7 @@ Iv priv_dyn_range(const DynExpr &e, const std::vector<Iv> &box, DynRanges &range
     // 2. else its range from those of its operands, remembered
     const auto of = [&](const DynExpr &c) { return priv_dyn_range(c, box, ranges); };
     const Iv r = aux_range(*e, box, of);
+    // 3. kept for the next visit
     ranges.emplace(e.get(), r);
     return r;
 }
@@ -407,35 +445,18 @@ bool priv_dyn_regular(const DynExpr &e, const std::vector<Iv> &box, DynRanges &r
 std::vector<Iv> priv_dyn_point_ranges(const DynExpr &e, const std::vector<double> &points,
                                       std::size_t n) {
     // 1. the nodes once, the operands before their node
-    std::vector<const DynNode *> nodes;
-    std::unordered_map<const DynNode *, std::size_t> place;
-    aux_order(e, nodes, place);
-    // 2. the places of the operands
-    std::vector<std::size_t> a(nodes.size()), b(nodes.size());
-    for (std::size_t k = 0; k < nodes.size(); ++k) {
-        a[k] = nodes[k]->a ? place.at(nodes[k]->a.get()) : 0;
-        b[k] = nodes[k]->b ? place.at(nodes[k]->b.get()) : 0;
-    }
-    // 3. per point, one pass over the nodes
+    const Flat flat = aux_flatten(e);
+    // 2. one range per point
     const std::size_t count = n == 0 ? 0 : points.size() / n;
-    std::vector<Iv> result(count), value(nodes.size()), box(n);
+    std::vector<Iv> result(count), value(flat.nodes.size()), box(n);
+    // 3. per point, one pass over the nodes
     for (std::size_t j = 0; j < count; ++j) {
         for (std::size_t i = 0; i < n; ++i) {
             box[i] = {points[j * n + i], points[j * n + i]};
         }
-        bool defined = true;
-        for (std::size_t k = 0; k < nodes.size() && defined; ++k) {
-            const DynNode &node = *nodes[k];
-            const auto of = [&](const DynExpr &c) { return value[c == node.a ? a[k] : b[k]]; };
-            defined = aux_defined(node, n, of);
-            if (defined) {
-                value[k] = aux_range(node, box, of);
-            }
-        }
-        constexpr double inf = std::numeric_limits<double>::infinity();
-        // 4. the root is the last node
-        result[j] = defined ? value.back() : Iv{-inf, inf};
+        result[j] = aux_pass(flat, box, value);
     }
+    // 4. the ranges
     return result;
 }
 

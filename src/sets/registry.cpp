@@ -177,8 +177,9 @@ constexpr Table aux_build() {
     // a box lies in a box exactly when its two corners do; the empty box lies in every box
     aux_add_predicate<BinaryOp::contains, Interval, Interval>(
         t, [](const Interval &I1, const Interval &I2, Tol tol) {
+            const Tol given = tol || current_tolerance() ? tol : Tol(0.0);
             return I2.is_empty() ||
-                   (I1.contains(I2.inf(), tol).all() && I1.contains(I2.sup(), tol).all());
+                   (I1.contains(I2.inf(), given).all() && I1.contains(I2.sup(), given).all());
         });
     // the zonotope pairs: intersection, convex hull, union, containment and Cartesian product
     aux_add_set<BinaryOp::intersect, Zonotope, Zonotope>(

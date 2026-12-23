@@ -13,6 +13,7 @@
 
 #include "cora/global/settings.h"
 #include "cora/global/tensor/tensor.h"
+#include "cora/global/tensor/tolerance.h"
 #include "cora/sets/con_zonotope/con_zonotope.h"
 #include "cora/sets/interval/interval.h"
 #include "testing.h"
@@ -63,7 +64,7 @@ void same_points(const std::string &b) {
     const ZonoBundle bundle = test::random_zono_bundle(rng, 3, 3, 4, &common);
     const ConZonotope cz = bundle.con_zonotope();
     const Tensor inside = test::bundle_points(bundle, rng, 12, common);
-    check(cz.contains(inside).all(),
+    check(cz.contains(inside, "exact", default_tol(DType::float64)).all(),
           b + ": every point of the bundle is in the constrained zonotope");
     // a point of the first member only: the others cut it off
     const Tensor far = (bundle.zonotopes()[0]).center() +

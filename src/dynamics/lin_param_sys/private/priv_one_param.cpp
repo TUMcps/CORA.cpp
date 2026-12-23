@@ -45,6 +45,8 @@
 // CORA: contDynamics/@linParamSys/initReach.m
 // CORA: contDynamics/@linParamSys/post.m
 // CORALean: ContDynamics/LinParamSys/Operations/ReachZonoFloat.lean
+// CORALean: ContDynamics/LinParamSys/Operations/ReachZonoStateFloat.lean
+// CORALean: ContDynamics/LinParamSys/Operations/ReachZonoBalancedFloat.lean
 // CORALean: ContDynamics/LinParamSys/Operations/ReachZonoVaryingFloat.lean
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
@@ -56,7 +58,9 @@
 #include "cora/global/error.h"
 #include "cora/global/tensor/tensor.h"
 #include "cora/sets/interval/interval.h"
+#include "dynamics/linear_sys/mat_exp/private/priv_expm_one_param_terms.h"
 #include "dynamics/linear_sys/private/priv_float_scalars.h"
+#include "dynamics/linear_sys/private/priv_verify_correction.h"
 #include "sets/cont_set/private/priv_check_finite.h"
 #include "sets/interval/private/priv_matmul.h"
 
@@ -64,7 +68,6 @@
 #include <cstddef>
 #include <cstdint>
 #include <memory>
-#include <mutex>
 #include <optional>
 #include <string>
 #include <utility>
@@ -112,7 +115,7 @@ Interval aux_box_product(const Tensor &lo, const Tensor &hi, const Interval &x) 
     return priv_matmul(Interval::matrix(lo, hi), x);
 }
 
-/// M X for a matrix zonotope M and a boxed set X: the generators [G_l c, c g_j, G_l g_j], and the
+/// M X for a matrix zonotope M and a boxed set X: the generators [C g_j, G_l c, G_l g_j], and the
 /// box of the nominal matrix on X's box plus M's box on X's hull.
 LinParamBoxed aux_mat_times(const MatBoxed &M, const LinParamBoxed &X) {
     const int64_t n = M.c.size(-1), h = M.G.size(-3);
@@ -127,7 +130,7 @@ LinParamBoxed aux_mat_times(const MatBoxed &M, const LinParamBoxed &X) {
     const Interval a =
         aux_box_product(M.c - M.G.abs().sum(-3), M.c + M.G.abs().sum(-3), Interval(X.lo, X.hi));
     const Interval b = aux_box_product(M.lo, M.hi, aux_hull(X));
-    return {M.c.matmul(X.c.expand_dims(-1)).squeeze(-1), Tensor::concat({Mc, cg, gg}, -2),
+    return {M.c.matmul(X.c.expand_dims(-1)).squeeze(-1), Tensor::concat({cg, Mc, gg}, -2),
             a.inf() + b.inf(), a.sup() + b.sup()};
 }
 
@@ -156,6 +159,29 @@ LinParamBoxed aux_reduce(const LinParamBoxed &X, int order) {
 
 /// Whether the box of the set is zero.
 bool aux_box_free(const LinParamBoxed &X) { return (X.lo.abs() + X.hi.abs()).max().item() == 0; }
+
+
+// Balanced states ---------------------------------------------------------------------------------
+
+/// S^-1 Z for S = diag d, powers of two, which round nothing; Z itself for undefined d.
+Zonotope aux_balanced(const Zonotope &Z, const Tensor &d) {
+    return d.defined() ? Zonotope(Z.center().divide(d), Z.generators().divide(d)) : Z;
+}
+
+/// S Z, back in the given states; Z itself for undefined d.
+Zonotope aux_given(const Zonotope &Z, const Tensor &d) {
+    return d.defined() ? Zonotope(Z.center().multiply(d), Z.generators().multiply(d)) : Z;
+}
+
+/// S^-1 M S of matrices (..., n, n).
+Tensor aux_balanced_matrix(const Tensor &M, const Tensor &d) {
+    return M.multiply(d).divide(d.expand_dims(-1));
+}
+
+/// S M S^-1 of matrices (..., n, n).
+Tensor aux_conjugate(const Tensor &M, const Tensor &d) {
+    return M.multiply(d.expand_dims(-1)).divide(d);
+}
 
 
 // The series --------------------------------------------------------------------------------------
@@ -210,19 +236,47 @@ MatBoxed aux_first_exp(const MatBoxed &Ar, int eta) {
     return {S.c, S.G, S.lo - b, S.hi + b};
 }
 
-/// F: [sum min(T_i, 0) - E, sum max(T_i, 0) + E] with T_i = [kappa_i dt^i / i!, 0] A^i and E the
-/// remainder bound, both sums nested to the right.
-Interval aux_correction(const MatBoxed &A, const Interval &A_dt_hull, double dt, int eta) {
-    const std::vector<MatBoxed> P = aux_powers(A, eta);
+/// F: [sum min(T_i, 0) - E, sum max(T_i, 0) + E] with T_i = [kappa_i dt^i / i!, 0] P_i and E the
+/// remainder bound, both sums nested to the right; P_i the box of A^i.
+Interval aux_correction(const std::vector<Interval> &P, const Interval &A_dt_hull, double dt) {
+    const int eta = int(P.size()) - 1;
     const double E = priv_float_remainder_bound(priv_float_norm_upper_bound(A_dt_hull), eta);
-    Tensor lo = A.c.zeros_like(), hi = A.c.zeros_like();
+    Tensor lo = A_dt_hull.inf().zeros_like(), hi = lo;
     for (int i = eta; i >= 2; --i) {
         const double kappa = priv_float_corr_coeff_low_tight(i) * aux_weight(dt, i);
-        const Interval T = priv_float_smul(aux_matrix_hull(P[std::size_t(i)]), kappa, 0.0);
+        const Interval T = priv_float_smul(P[std::size_t(i)], kappa, 0.0);
         lo = T.inf().minimum(0.0) + lo;
         hi = T.sup().maximum(0.0) + hi;
     }
     return Interval::matrix(lo - E, hi + E);
+}
+
+/// The boxes of the powers of a matrix zonotope as of independent factors (varying parameters).
+std::vector<Interval> aux_power_boxes(const MatBoxed &A, int eta) {
+    std::vector<Interval> boxes;
+    for (const MatBoxed &P : aux_powers(A, eta)) {
+        boxes.push_back(aux_matrix_hull(P));
+    }
+    return boxes;
+}
+
+/// The boxes of (C + b G)^i over b in [-1, 1]: the powers
+/// by the powers of b, an even one of which ranges over [0, 1] only.
+std::vector<Interval> aux_one_param_boxes(const MatBoxed &A, int eta) {
+    const Tensor G = A.G.slice(-3, 0, 1).squeeze(-3);
+    std::vector<Interval> boxes;
+    for (const std::vector<Tensor> &P : priv_expm_one_param_coefficients(A.c, G, eta)) {
+        Tensor halves = P[0].zeros_like(), radius = halves;
+        for (std::size_t l = 1; l < P.size(); ++l) {
+            const bool even = l % 2 == 0;
+            const Tensor v = even ? P[l] * 0.5 : P[l];
+            halves = even ? halves + v : halves;
+            radius = radius + v.abs();
+        }
+        const Tensor c = P[0] + halves;
+        boxes.push_back(Interval::matrix(c - radius, c + radius));
+    }
+    return boxes;
 }
 
 /// e^{A dt}, the matrix zonotope of expm_one_param with its remainder box.
@@ -248,28 +302,29 @@ Interval aux_input_remainder(const Interval &A, double r, int eta) {
 }
 
 /// What the constant input uc adds at any time of [0, r] over every member of [A]: the input
-/// solution of the segment [0, uc].
-LinParamBoxed aux_constant_input(const std::vector<Interval> &P, const Interval &A,
-                                 const Tensor &uc, double r, int eta) {
+/// solution of the segment [0, uc], by the interval matrices of the orders and the remainder.
+LinParamBoxed aux_constant_input(const std::vector<Interval> &terms, const Interval &rest,
+                                 const Tensor &uc) {
     const LinParamBoxed seg = aux_boxed(uc * 0.5, ((uc.zeros_like() - uc) * 0.5).expand_dims(-2));
-    LinParamBoxed S = aux_interval_times(aux_input_term(P, r, 0), seg);
-    for (int i = 1; i <= eta; ++i) {
-        S = aux_plus(S, aux_interval_times(aux_input_term(P, r, i), seg));
+    LinParamBoxed S = aux_interval_times(terms[0], seg);
+    for (std::size_t i = 1; i < terms.size(); ++i) {
+        S = aux_plus(S, aux_interval_times(terms[i], seg));
     }
-    return aux_plus(S, aux_interval_times(aux_input_remainder(A, r, eta), seg));
+    return aux_plus(S, aux_interval_times(rest, seg));
 }
 
-/// What the inputs of V add over one step: orders 0 and 1 by the matrix zonotope, orders 2 to eta
-/// and the remainder by its interval matrix.
-LinParamBoxed aux_input_solution(const std::vector<MatBoxed> &Z, const std::vector<Interval> &P,
-                                 const Interval &A, const LinParamBoxed &V, double r, int eta) {
-    const LinParamBoxed low = aux_plus(aux_mat_times(aux_mat_scale(Z[0], aux_weight(r, 1)), V),
-                                       aux_mat_times(aux_mat_scale(Z[1], aux_weight(r, 2)), V));
-    LinParamBoxed tail = aux_interval_times(aux_input_term(P, r, 2), V);
-    for (int i = 3; i <= eta; ++i) {
-        tail = aux_plus(tail, aux_interval_times(aux_input_term(P, r, i), V));
+/// What the inputs of V add over one step: orders 0 and 1 by the matrix zonotope (low: A^0 r and
+/// A r^2 / 2), orders 2 to eta and the remainder by their interval matrices.
+LinParamBoxed aux_input_solution(const std::vector<MatBoxed> &low_orders,
+                                 const std::vector<Interval> &terms, const Interval &rest,
+                                 const LinParamBoxed &V) {
+    const LinParamBoxed low =
+        aux_plus(aux_mat_times(low_orders[0], V), aux_mat_times(low_orders[1], V));
+    LinParamBoxed tail = aux_interval_times(terms[2], V);
+    for (std::size_t i = 3; i < terms.size(); ++i) {
+        tail = aux_plus(tail, aux_interval_times(terms[i], V));
     }
-    return aux_plus(aux_plus(low, tail), aux_interval_times(aux_input_remainder(A, r, eta), V));
+    return aux_plus(aux_plus(low, tail), aux_interval_times(rest, V));
 }
 
 /// V = B (U + u_trans) + c, the inputs in the state space.
@@ -286,9 +341,8 @@ LinParamBoxed aux_state_inputs(const LinParamSys &sys, const Zonotope &U, const 
 /// The powers of the matrix zonotope have 2^eta - 1 generators.
 constexpr int kMaxOrder = 20;
 
-/// The same for one constant parameter, whose general path does the step where it needs more than
-/// 2^10 - 1 generators (until equal powers of the parameter are merged, then kMaxOrder again).
-constexpr int kMaxConstantOrder = 10;
+/// The orders tried for one constant parameter, whose powers need O(order^2) products.
+constexpr int kMaxConstantOrder = 4096;
 
 /// The norm that the order must admit: max(||A dt||, ||[A] dt||).
 double aux_order_norm(const Interval &Ar_hull, const Interval &A_hull, double dt) {
@@ -297,16 +351,17 @@ double aux_order_norm(const Interval &Ar_hull, const Interval &A_hull, double dt
 }
 
 /// The Taylor order from max(taylor_terms, 2) with max(||A dt||, ||[A] dt||) <= (eta + 2) / 2.
-int aux_order(const Interval &Ar_hull, const Interval &A_hull, double dt, int taylor_terms) {
+int aux_order(const Interval &Ar_hull, const Interval &A_hull, double dt, int taylor_terms,
+              int max_order) {
     const double nrm = aux_order_norm(Ar_hull, A_hull, dt);
     int eta = std::max(taylor_terms, 2);
-    while (eta <= kMaxOrder && !(nrm <= (eta + 2) * 0.5)) {
+    while (eta <= max_order && !(nrm <= (eta + 2) * 0.5)) {
         ++eta;
     }
-    if (eta > kMaxOrder) {
+    if (eta > max_order) {
         CORA_FAIL(Error::reach_set_explosion,
                   "lower the time_step or the taylor_terms: the Taylor order must be at most " +
-                      std::to_string(kMaxOrder) + " and norm(A) dt at most (order + 2) / 2, the " +
+                      std::to_string(max_order) + " and norm(A) dt at most (order + 2) / 2, the " +
                       "norm times the step is " + std::to_string(nrm));
     }
     return eta;
@@ -319,13 +374,17 @@ int aux_order(const Interval &Ar_hull, const Interval &A_hull, double dt, int ta
 /// apart for the next step.
 LinParamStep aux_step(const LinParamBoxed &X, std::optional<Zonotope> tp,
                       LinParamMappings mappings) {
+    const Tensor d = mappings.one_param->scales;
     const bool box_free = aux_box_free(X);
     const LinParamBoxed out = box_free ? X : aux_absorb(X);
     std::shared_ptr<const LinParamOneWindow> window;
     if (!box_free) {
         window = std::make_shared<const LinParamOneWindow>(LinParamOneWindow{X});
     }
-    LinParamStep step{Zonotope(out.c, out.G), std::move(tp), std::move(mappings),
+    if (tp) {
+        tp = aux_given(*tp, d);
+    }
+    LinParamStep step{aux_given(Zonotope(out.c, out.G), d), std::move(tp), std::move(mappings),
                       std::move(window)};
     priv_check_finite(step.time_interval);
     if (step.time_point) {
@@ -334,12 +393,13 @@ LinParamStep aux_step(const LinParamBoxed &X, std::optional<Zonotope> tp,
     return step;
 }
 
-/// The set over the step R with its box apart, if it has one.
+/// The set over the step R with its box apart, if it has one, in the states of the maps.
 LinParamBoxed aux_unabsorbed(const LinParamStep &R) {
     if (R.window) {
         return R.window->set;
     }
-    return aux_boxed(R.time_interval.center(), R.time_interval.generators());
+    const Zonotope Z = aux_balanced(R.time_interval, R.mappings.one_param->scales);
+    return aux_boxed(Z.center(), Z.generators());
 }
 
 /// The set at the end of the step after R, if R has one and it is computed.
@@ -348,7 +408,7 @@ std::optional<Zonotope> aux_next_point(const LinParamOneMaps &m, const LinParamS
     if (!alg.comp_time_point || !R.time_point) {
         return std::nullopt;
     }
-    return priv_one_param_point(m, *R.time_point, alg.zonotope_order);
+    return priv_one_param_point(m, aux_balanced(*R.time_point, m.scales), alg.zonotope_order);
 }
 
 /// The set at the end of the first step, if it is computed.
@@ -369,122 +429,163 @@ struct Start {
     int eta;
     MatBoxed A, A_dt;
     Interval hull;
-    std::vector<MatBoxed> Z;
-    std::vector<Interval> P;
+    std::vector<MatBoxed> low;   ///< A^0 dt and A dt^2 / 2
+    std::vector<Interval> terms; ///< dt^{i+1}/(i+1)! [A]^i for i = 0 to eta
+    Interval rest;               ///< the remainder of the input series
 };
 
+} // namespace
+
+/// What one constant parameter makes of one step size, independent of the sets.
+struct LinParamOneSeries {
+    Tensor scales; ///< of the balanced states, undefined if none
+    Start s;
+    MatBoxed E; ///< e^{A dt}
+    Interval F; ///< the curvature matrix
+};
+
+namespace {
+
 /// The step size, the matrix zonotope, the order admissible for both remainders and the powers.
-Start aux_start(const Zonotope &A, const alg::LinParamStandard &alg) {
+Start aux_start(const Zonotope &A, const alg::LinParamStandard &alg, int max_order) {
     const double dt = alg.time_step;
     const Tensor zero = A.center().zeros_like();
     const MatBoxed M{A.center(), A.generators(), zero, zero};
     const Interval hull = aux_matrix_hull(M);
     const MatBoxed A_dt = aux_mat_scale(M, dt);
-    const int eta = aux_order(aux_matrix_hull(A_dt), hull, dt, alg.taylor_terms);
-    return {dt, eta, M, A_dt, hull, aux_powers(M, 1), aux_interval_powers(hull, eta)};
+    const int eta = aux_order(aux_matrix_hull(A_dt), hull, dt, alg.taylor_terms, max_order);
+    const std::vector<MatBoxed> Z = aux_powers(M, 1);
+    const std::vector<Interval> P = aux_interval_powers(hull, eta);
+    std::vector<Interval> terms;
+    for (int i = 0; i <= eta; ++i) {
+        terms.push_back(aux_input_term(P, dt, i));
+    }
+    return {dt,
+            eta,
+            M,
+            A_dt,
+            hull,
+            {aux_mat_scale(Z[0], aux_weight(dt, 1)), aux_mat_scale(Z[1], aux_weight(dt, 2))},
+            std::move(terms),
+            aux_input_remainder(hull, dt, eta)};
 }
 
-/// The homogeneous part of the first window, linComb(X0, e^{A dt} X0) + F X0.
-LinParamBoxed aux_homogeneous(const Start &s, const Zonotope &R_init) {
+/// The homogeneous part of the first window, linComb(X0, E X0) + F X0.
+LinParamBoxed aux_homogeneous(const MatBoxed &E, const Interval &F, const Zonotope &R_init) {
     // 1. the initial set and its image after one step
     const LinParamBoxed X0 = aux_boxed(R_init.center(), R_init.generators());
-    const LinParamBoxed mapped = aux_mat_times(aux_first_exp(s.A_dt, s.eta), X0);
+    const LinParamBoxed mapped = aux_mat_times(E, X0);
     // 2. the segments between matching points of both, the hull of their boxes
     const Zonotope comb = priv_lin_comb(Zonotope(X0.c, X0.G), Zonotope(mapped.c, mapped.G));
     const LinParamBoxed hom{comb.center(), comb.generators(), X0.lo.minimum(mapped.lo),
                             X0.hi.maximum(mapped.hi)};
     // 3. plus the curvature F X0
-    const Interval F = aux_correction(s.A, priv_float_smul(s.hull, s.dt, s.dt), s.dt, s.eta);
     return aux_plus(hom, aux_interval_times(F, X0));
 }
 
 /// The maps of a step with the transition E: E and the input solution of V, reduced.
 std::shared_ptr<const LinParamOneMaps> aux_maps(const Start &s, const MatBoxed &E,
-                                                const LinParamBoxed &V, int order) {
-    const LinParamBoxed P = aux_reduce(aux_input_solution(s.Z, s.P, s.hull, V, s.dt, s.eta), order);
-    return std::make_shared<const LinParamOneMaps>(LinParamOneMaps{E.c, E.G, E.lo, E.hi, P});
+                                                const LinParamBoxed &V, int order,
+                                                const Tensor &scales) {
+    const LinParamBoxed P = aux_reduce(aux_input_solution(s.low, s.terms, s.rest, V), order);
+    return std::make_shared<const LinParamOneMaps>(
+        LinParamOneMaps{E.c, E.G, E.lo, E.hi, P, scales});
 }
 
-/// The mappings a step hands on: the maps, with the curvature matrix and the constant input.
-LinParamMappings aux_mappings(const Start &s, const std::shared_ptr<const LinParamOneMaps> &maps,
+/// The mappings a step hands on: the maps, with the curvature matrix F and the constant input, all
+/// in the given states.
+LinParamMappings aux_mappings(const std::shared_ptr<const LinParamOneMaps> &maps, const Interval &F,
                               const LinParamBoxed &constant) {
-    const Interval F = aux_correction(s.A, priv_float_smul(s.hull, s.dt, s.dt), s.dt, s.eta);
+    const Tensor &d = maps->scales;
+    const auto matrix = [&d](const Tensor &M) { return d.defined() ? aux_conjugate(M, d) : M; };
+    const Zonotope translation = aux_given(Zonotope(constant.c, constant.G), d);
     const Tensor &c = constant.c;
     const Zonotope none(c.zeros_like(), c.zeros_like({0, c.size(-1)}));
-    return {Zonotope::matrix(maps->c, maps->G),
-            Interval::matrix(maps->lo, maps->hi),
-            F,
-            Zonotope(maps->input.c, maps->input.G),
-            Zonotope(constant.c, constant.G),
+    return {Zonotope::matrix(matrix(maps->c), matrix(maps->G)),
+            Interval::matrix(matrix(maps->lo), matrix(maps->hi)),
+            Interval::matrix(matrix(F.inf()), matrix(F.sup())),
+            aux_given(Zonotope(maps->input.c, maps->input.G), d),
+            translation,
             none,
             maps};
+}
+
+/// The scales d that balance |A|: defined if
+/// S^-1 A S admits the step at a Taylor order, from max(taylor_terms, 2) on, at which A does not.
+Tensor aux_balancing_scales(const Zonotope &A, const alg::LinParamStandard &alg) {
+    // the scales of the magnitudes of A
+    const double dt = alg.time_step;
+    const Tensor zero = A.center().zeros_like();
+    const MatBoxed M{A.center(), A.generators(), zero, zero};
+    const Interval hull = aux_matrix_hull(M);
+    const int64_t n = A.center().size(-1);
+    const std::vector<double> magnitude = hull.inf().abs().maximum(hull.sup().abs()).data();
+    const Tensor d = Tensor::like(A.center(), priv_verify_balance_scales(magnitude, n), {n});
+    // the order in the balanced states
+    const MatBoxed B{aux_balanced_matrix(M.c, d), aux_balanced_matrix(M.G, d), zero, zero};
+    const Interval balanced = aux_matrix_hull(B);
+    const double nrm = aux_order_norm(priv_float_smul(balanced, dt, dt), balanced, dt);
+    int eta = std::max(alg.taylor_terms, 2);
+    while (eta <= kMaxConstantOrder && !(nrm <= (eta + 2) * 0.5)) {
+        ++eta;
+    }
+    // defined if the given states do not admit that order
+    const double given = aux_order_norm(priv_float_smul(hull, dt, dt), hull, dt);
+    return eta <= kMaxConstantOrder && !(given <= (eta + 2) * 0.5) ? d : Tensor();
 }
 
 /// The first window of varying parameters: the free motion of R_init plus the input solution of
 /// the hull of 0 and V, the transition the Taylor series whose orders vary on their own.
 LinParamStep aux_varying_first(const Start &s, const Zonotope &R_init, const LinParamBoxed &V,
                                const alg::LinParamStandard &alg) {
-    const auto maps = aux_maps(s, aux_first_exp(s.A_dt, s.eta), V, alg.zonotope_order);
+    const MatBoxed E = aux_first_exp(s.A_dt, s.eta);
+    const Interval A_dt_hull = priv_float_smul(s.hull, s.dt, s.dt);
+    const Interval F = aux_correction(aux_power_boxes(s.A, s.eta), A_dt_hull, s.dt);
+    const auto maps = aux_maps(s, E, V, alg.zonotope_order, Tensor());
     const Zonotope origin(V.c.zeros_like(), V.c.zeros_like({0, V.c.size(-1)}));
     const Zonotope hull = priv_lin_comb(origin, Zonotope(V.c, V.G));
     const LinParamBoxed V0 = aux_boxed(hull.center(), hull.generators());
-    const LinParamBoxed input = aux_input_solution(s.Z, s.P, s.hull, V0, s.dt, s.eta);
+    const LinParamBoxed input = aux_input_solution(s.low, s.terms, s.rest, V0);
     const LinParamBoxed R =
-        aux_reduce(aux_plus(aux_homogeneous(s, R_init), input), alg.zonotope_order);
+        aux_reduce(aux_plus(aux_homogeneous(E, F, R_init), input), alg.zonotope_order);
     const std::optional<Zonotope> tp = aux_first_point(*maps, R_init, alg);
-    return aux_step(R, tp, aux_mappings(s, maps, input));
+    return aux_step(R, tp, aux_mappings(maps, F, input));
 }
 
 
-// The refusal -------------------------------------------------------------------------------------
-
-/// Why the proven step of one constant parameter does not take the step, none if it does: the
-/// order it would use, from max(taylor_terms, 2) on, is above kMaxConstantOrder.
-std::optional<std::string> aux_refusal(const Zonotope &A, const alg::LinParamStandard &alg) {
-    // the norm that the order must admit
-    const double dt = alg.time_step;
-    const Tensor zero = A.center().zeros_like();
-    const Interval hull = aux_matrix_hull({A.center(), A.generators(), zero, zero});
-    const double nrm = aux_order_norm(priv_float_smul(hull, dt, dt), hull, dt);
-    // the order that would be used
-    int eta = std::max(alg.taylor_terms, 2);
-    while (eta <= kMaxConstantOrder && !(nrm <= (eta + 2) * 0.5)) {
-        ++eta;
-    }
-    if (eta <= kMaxConstantOrder) {
-        return std::nullopt;
-    }
-    return "too many generators at Taylor order " + std::to_string(eta) + " (2^order - 1, up to " +
-           std::to_string(kMaxConstantOrder) + "; norm(A) dt = " + std::to_string(nrm) + ")";
-}
-
-/// Warns, once in the process, that the general path runs for one constant parameter.
-void aux_warn_refused(const std::string &why) {
-    static std::once_flag told;
-    std::call_once(told, [&why] {
-        warn(Warning::unsound,
-             "the proven step for one constant parameter does not take this step: " + why +
-                 "; the general path runs instead: its sets are not proven (proven is false) and "
-                 "leave out the rounding errors");
-    });
-}
-
-/// The first window of one constant parameter: e^{A dt} of the matrix zonotope, the free motion of
-/// R_init, the constant input ũ = center(V) and V - ũ.
-LinParamStep aux_constant_first(const Start &s, const Zonotope &A, const Zonotope &R_init,
+/// The first window of one constant parameter: the
+/// free motion of R_init by E = e^{A dt}, the constant input ũ = center(V) and V - ũ; all in the
+/// states of the series.
+LinParamStep aux_constant_first(const LinParamOneSeries &series, const Zonotope &R_init,
                                 const LinParamBoxed &V, const alg::LinParamStandard &alg) {
-    // e^{A dt} and the input solution of a step
-    const auto maps = aux_maps(s, aux_exp(A, s.dt, s.eta), V, alg.zonotope_order);
+    const Start &s = series.s;
+    const auto maps = aux_maps(s, series.E, V, alg.zonotope_order, series.scales);
     // the free motion of R_init, plus the constant input ũ = center(V) and V - ũ
-    const LinParamBoxed constant = aux_constant_input(s.P, s.hull, V.c, s.dt, s.eta);
+    const LinParamBoxed constant = aux_constant_input(s.terms, s.rest, V.c);
     const LinParamBoxed centered = aux_boxed(V.c.zeros_like(), V.G);
     const LinParamBoxed first =
-        aux_plus(aux_plus(aux_homogeneous(s, R_init), constant),
-                 aux_input_solution(s.Z, s.P, s.hull, centered, s.dt, s.eta));
+        aux_plus(aux_plus(aux_homogeneous(series.E, series.F, R_init), constant),
+                 aux_input_solution(s.low, s.terms, s.rest, centered));
     // the first window, reduced, and the set at the end of the step, if it is computed
     const LinParamBoxed R = aux_reduce(first, alg.zonotope_order);
     const std::optional<Zonotope> tp = aux_first_point(*maps, R_init, alg);
-    return aux_step(R, tp, aux_mappings(s, maps, constant));
+    return aux_step(R, tp, aux_mappings(maps, series.F, constant));
+}
+
+/// The series of one step size: in the balanced states where those admit a lower order, E by the
+/// powers of the parameter and F from the boxes of those powers.
+std::shared_ptr<const LinParamOneSeries> aux_series(const Zonotope &A,
+                                                    const alg::LinParamStandard &alg) {
+    const Tensor d = aux_balancing_scales(A, alg);
+    const Zonotope Ay = d.defined() ? Zonotope::matrix(aux_balanced_matrix(A.center(), d),
+                                                       aux_balanced_matrix(A.generators(), d))
+                                    : A;
+    Start s = aux_start(Ay, alg, kMaxConstantOrder);
+    MatBoxed E = aux_exp(Ay, s.dt, s.eta);
+    const Interval A_dt_hull = priv_float_smul(s.hull, s.dt, s.dt);
+    Interval F = aux_correction(aux_one_param_boxes(s.A, s.eta), A_dt_hull, s.dt);
+    return std::make_shared<const LinParamOneSeries>(
+        LinParamOneSeries{d, std::move(s), std::move(E), std::move(F)});
 }
 
 } // namespace
@@ -492,21 +593,14 @@ LinParamStep aux_constant_first(const Start &s, const Zonotope &A, const Zonotop
 
 // ===========================================  MAIN  =========================================== //
 
-bool priv_one_param_applies(const LinParamSys &sys, const alg::LinParamStandard &alg) {
-    // 1. parameters that vary in time
-    if (sys.type() == ParamType::varying) {
-        return true;
-    }
-    // 2. or one generator constant in time
-    if (sys.A().nr_generators() != 1) {
-        return false;
-    }
-    // 3. whose step the proven one takes; else the general path, with a warning
-    const std::optional<std::string> why = aux_refusal(sys.A(), alg);
-    if (why) {
-        aux_warn_refused(*why);
-    }
-    return !why;
+const std::shared_ptr<LinParamOneCache> &priv_one_param_cache(const LinParamSys &sys) {
+    // 1. the system's own
+    return sys.one_param_cache_;
+}
+
+bool priv_one_param_applies(const LinParamSys &sys) {
+    // 1. parameters that vary in time, or one generator constant in time
+    return sys.type() == ParamType::varying || sys.A().nr_generators() == 1;
 }
 
 Zonotope priv_one_param_map(const LinParamOneMaps &m, const LinParamBoxed &X, int order) {
@@ -520,16 +614,21 @@ Zonotope priv_one_param_map(const LinParamOneMaps &m, const LinParamBoxed &X, in
 
 LinParamStep priv_one_param_first(const LinParamSys &sys, const Zonotope &R_init, const Zonotope &U,
                                   const Tensor &u_trans, const alg::LinParamStandard &alg) {
-    // 1. the step size, the order and the powers of the matrix
-    const Start s = aux_start(sys.A(), alg);
-    // 2. the inputs in the state space
+    // 1. the inputs in the state space
     const LinParamBoxed V = aux_state_inputs(sys, U, u_trans);
-    // 3. varying parameters have a first window and a transition of their own
+    // 2. varying parameters have a first window and a transition of their own
     if (sys.type() == ParamType::varying) {
-        return aux_varying_first(s, R_init, V, alg);
+        return aux_varying_first(aux_start(sys.A(), alg, kMaxOrder), R_init, V, alg);
     }
-    // 4. else those of one constant parameter
-    return aux_constant_first(s, sys.A(), R_init, V, alg);
+    // 3. else the series of one constant parameter for this step size, computed once per system
+    const std::shared_ptr<const LinParamOneSeries> series = priv_one_param_cache(sys)->get(
+        alg.time_step, alg.taylor_terms, [&] { return aux_series(sys.A(), alg); });
+    // 4. the initial set and the inputs in its states
+    const Tensor &d = series->scales;
+    const LinParamBoxed Vy =
+        d.defined() ? LinParamBoxed{V.c.divide(d), V.G.divide(d), V.lo.divide(d), V.hi.divide(d)}
+                    : V;
+    return aux_constant_first(*series, aux_balanced(R_init, d), Vy, alg);
 }
 
 LinParamStep priv_one_param_next(const LinParamStep &R, const alg::LinParamStandard &alg) {

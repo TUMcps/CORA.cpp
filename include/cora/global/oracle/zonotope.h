@@ -261,6 +261,13 @@ class Zonotope {
     /// Whether the zonotope contains another zonotope, with a certificate.
     Certified contains(const Zonotope &Z2, double tol = 0) const;
 
+    /// Whether this box holds Z2, decided exactly (containsZonotopeBox).
+    bool contains_box(const Zonotope &Z2) const;
+
+    /// Whether this zonotope holds Z2 by its facet normals, decided exactly
+    /// (containsZonotopeFacets).
+    bool contains_facets(const Zonotope &Z2) const;
+
     /// Whether the zonotope intersects another set.
     Certified is_intersecting(const Zonotope &Z2, double tol = 0) const;
 

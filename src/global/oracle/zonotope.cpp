@@ -340,6 +340,12 @@ bool Zonotope::representsa(const std::string &type, double tol) const {
 Certified Zonotope::contains(const Zonotope &Z2, double tol) const {
     return aux_contains("zonotope.contains", {{"Z", *this}, {"Z2", Z2}, {"tol", number(tol)}});
 }
+bool Zonotope::contains_box(const Zonotope &Z2) const {
+    return ask("zonotope.containsBox", {{"Z", *this}, {"Z2", Z2}}).get<bool>("contains");
+}
+bool Zonotope::contains_facets(const Zonotope &Z2) const {
+    return ask("zonotope.containsFacets", {{"Z", *this}, {"Z2", Z2}}).get<bool>("contains");
+}
 Certified Zonotope::is_intersecting(const Zonotope &Z2, double tol) const {
     return aux_disjoint("zonotope.isIntersecting",
                         {{"Z", *this}, {"Z2", Z2}, {"tol", number(tol)}});

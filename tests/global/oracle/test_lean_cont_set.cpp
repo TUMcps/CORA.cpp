@@ -38,12 +38,12 @@
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
-#include "cora/global/oracle/capsule.h"
 #include "cora/global/oracle/interval.h"
+#include "cora/global/oracle/polytope.h"
 #include "cora/global/oracle/zonotope.h"
-#include "cora/sets/capsule/capsule.h"
 #include "cora/sets/cont_set/cont_set.h"
 #include "cora/sets/interval/interval.h"
+#include "cora/sets/polytope/polytope.h"
 #include "cora/sets/registry.h"
 #include "cora/sets/zonotope/zonotope.h"
 #include "oracle_testing.h"
@@ -320,15 +320,24 @@ int main() {
         }
     });
 
-    oracle::run("zonotope.contains", [](oracle::Random &rnd) {
-        for (const auto &[n, m] : {std::pair{2, 3}, {3, 5}}) {
-            // a scaled copy about the center lies inside (0.1) or outside (3) a random zonotope
-            const Zonotope Z = rnd.zonotope(n, m);
-            const Zonotope inner(Z.center(), Z.generators() * 0.1),
-                outer(Z.center(), Z.generators() * 3.0);
-            for (const Zonotope *S : {&inner, &outer}) {
-                oracle::check(cora::sets::detail::contains_impl(Z, *S, 0.0),
-                              lean::Zonotope(Z).contains(lean::Zonotope(*S), 0.0));
+    // the generic entry dispatches to the proven tests: halfspaces around a zonotope or a box, and
+    // a box around a box, at the boundary and beyond it
+    oracle::run("contains", [](oracle::Random &rnd) {
+        for (const int n : {2, 3, 5}) {
+            const Tensor eye = Tensor::eye(n), negative = eye * 0.0 - eye;
+            const Polytope P(Tensor::concat({eye, negative}, 0), Tensor::ones({2 * n}) * 4.0);
+            const Interval I = rnd.box(n);
+            const Zonotope Z = rnd.zonotope(n, n + 2);
+            for (const double k : {0.125, 1.0, 16.0}) {
+                const Interval J(I.inf() * k, I.sup() * k);
+                oracle::check(cora::sets::contains(P, J), lean::Polytope(P).contains(J));
+                const Zonotope S = Z * k;
+                oracle::check(cora::sets::contains(P, S), lean::Polytope(P).contains(S));
+            }
+            const Tensor beyond = I.sup() + I.sup().abs() * 0x1p-52 + 0x1p-1000;
+            for (const Interval &J : {I, Interval(I.inf(), beyond), Interval(I.inf(), I.inf())}) {
+                oracle::check(cora::sets::contains(I, J),
+                              lean::Interval(I).contains(lean::Interval(J), 0.0).value);
             }
         }
     });
@@ -339,15 +348,20 @@ int main() {
             const Interval I = rnd.box(n);
             const Tensor inside = I.center(), outside = rnd.vector(n).squeeze(-1) * 3.0;
             const Tensor &corner = I.inf();
+            // a double beyond the upper corner: without a tolerance the point is outside
+            const Tensor beyond = I.sup() + I.sup().abs() * 0x1p-52 + 0x1p-1000;
             std::vector<bool> theirs;
-            for (const Tensor &p : {inside, corner, outside}) {
-                oracle::check(I.contains(p, 0.0),
-                              lean::Interval(I).contains(lean::Interval(Interval(p, p)), 0.0));
-                theirs.push_back(
-                    lean::Interval(I).contains(lean::Interval(Interval(p, p)), 0.0).value);
+            for (const Tensor &p : {inside, corner, outside, beyond}) {
+                const bool answer =
+                    lean::Interval(I).contains(lean::Interval(Interval(p, p)), 0.0).value;
+                test::check(I.contains(p, 0.0).all() == answer, "interval.contains: a point");
+                test::check(I.contains(p, "exact", 0.0).all() == answer,
+                            "interval.contains: exact");
+                theirs.push_back(answer);
             }
             // the same points together: a flag each, as the oracle answers for each alone
-            oracle::check(I.contains(Tensor::stack({inside, corner, outside}, 0), 0.0), theirs);
+            oracle::check(I.contains(Tensor::stack({inside, corner, outside, beyond}, 0), 0.0),
+                          theirs);
         }
     });
 
@@ -361,7 +375,7 @@ int main() {
         }
     });
 
-    // the generic entry: the interval enclosure of an interval, a zonotope and a capsule
+    // the generic entry: the interval enclosure of an interval and a zonotope
     oracle::run("interval", [&](oracle::Random &rnd) {
         for (const auto &[n, m] : sizes) {
             const Interval I = rnd.box(n);
@@ -369,9 +383,6 @@ int main() {
             const Zonotope Z = rnd.zonotope(n, m);
             oracle::check(aux_set(Z).interval(), lean::Zonotope(Z).interval());
         }
-        const Capsule C = rnd.capsule(3);
-        const ContSet &S = C;
-        oracle::check(S.interval(), lean::Capsule(C).interval());
     });
 
     // the generic entry, with its checks: two intervals

@@ -49,8 +49,11 @@ class ToleranceTest(unittest.TestCase):
 
     def test_float32_has_its_own_default(self):
         I = box([0.0], [1.0], "float32")
-        self.assertTrue(np.all(I.contains(np.array([[1.0 + 1e-6]], dtype="float32"))))
-        self.assertFalse(box([0.0], [1.0]).contains(np.array([[1.0 + 1e-6]])))
+        q = np.array([[1.0 + 1e-6]], dtype="float32")
+        self.assertFalse(np.all(I.contains(q)))  # exact by default
+        self.assertTrue(np.all(I.contains(q, tol=cora.default_tol("float32"))))
+        q64 = np.array([[1.0 + 1e-6]])
+        self.assertFalse(box([0.0], [1.0]).contains(q64, tol=cora.default_tol()))
 
     def test_functions_and_methods_take_it(self):
         I, J = box([0.0, 0.0], [1.0, 1.0]), box([1.0 + 1e-10, 0.0], [2.0, 1.0])

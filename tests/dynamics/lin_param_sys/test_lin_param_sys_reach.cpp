@@ -127,9 +127,9 @@ void steps_cover_the_horizon() {
           "reach: the last step holds the state at t_final");
 }
 
-/// Where the step of one constant parameter needs an order above 10 (the sampled brake, order 15),
-/// the general path runs: one warning in the process, proven is false, the states are enclosed.
-void a_refused_step_takes_the_general_path() {
+/// A stiff system of one constant parameter (the sampled brake, ||A dt|| = 1000): the proven steps
+/// run in balanced states and enclose the nominal solution in the given ones.
+void a_stiff_system_runs_in_balanced_states() {
     const Tensor A({{-504.0, 0.0, 1e7, 1e6},
                     {0.0018, 0.0, 0.0, 0.0},
                     {0.0, 0.0, 0.0, 0.0},
@@ -141,6 +141,7 @@ void a_refused_step_takes_the_general_path() {
                     .matmul(Tensor::eye(4).slice(0, 0, 1))
                     .expand_dims(0) *
                 3.0;
+    // the first step is that of one constant parameter, its sets hold e^{A t} x0
     const LinParamSys sys(Zonotope::matrix(A, G));
     const Zonotope R0(vec({0.0, 0.0, 0.05, 0.0}), Tensor::eye(4) * 1e-8);
     alg::LinParamStandard a;
@@ -148,28 +149,14 @@ void a_refused_step_takes_the_general_path() {
     a.taylor_terms = 15;
     a.zonotope_order = 2;
     a.intermediate_terms = 3;
-    // both calls under one handler that counts
-    int warned = 0;
-    WarningHandler previous = set_warning_handler(
-        [&warned](const Message &w) { warned += std::string(w.id) == "unsound" ? 1 : 0; });
+    const Tensor zero = vec({0.0, 0.0, 0.0, 0.0});
+    const LinParamStep first = sys.init_reach(R0, Zonotope(zero, Tensor::zeros({0, 4})), zero, a);
+    check(first.mappings.one_param != nullptr, "stiff: the steps of one constant parameter");
     const ReachSet<> R = sys.reach({R0, std::nullopt, 3e-4}, a);
-    const LinParamStep first =
-        sys.init_reach(R0, Zonotope(vec({0.0, 0.0, 0.0, 0.0}), Tensor::zeros({0, 4})),
-                       vec({0.0, 0.0, 0.0, 0.0}), a);
-    set_warning_handler(std::move(previous));
-    check(warned == 1 && !R.proven, "refused: one warning, and the sets are not proven");
-    check(first.mappings.one_param == nullptr, "refused: the general path");
-    // the same system at order 10 is the proven step
-    a.time_step = 1e-7;
-    a.taylor_terms = 10;
-    check(sys.init_reach(R0, Zonotope(vec({0.0, 0.0, 0.0, 0.0}), Tensor::zeros({0, 4})),
-                         vec({0.0, 0.0, 0.0, 0.0}), a)
-                  .mappings.one_param != nullptr,
-          "order 10: the proven step");
     const Tensor x0 = column({0.0, 0.0, 0.05, 0.0});
     const Tensor x1 = (A * 3e-4).expm().matmul(x0).squeeze(-1);
     check(R.time_point.back().interval().contains(x1, "exact", 1e-6),
-          "refused: the state at t_final");
+          "stiff: the state at t_final");
 }
 
 /// Wrong problems and options are refused; with the checks off reach is the same.
@@ -190,13 +177,12 @@ void checks_and_their_switch() {
     bad.intermediate_terms = 5;
     check(test::raises([&] { sys.reach({R0, std::nullopt, 1.0}, bad); }, Error::wrong_value),
           "reach: intermediate_terms above taylor_terms");
-    // an input set without the origin at a step where the series of its curvature diverges
+    // a step past every order of the one-parameter series
     alg::LinParamStandard stiff = a;
-    stiff.time_step = 5.0;
-    stiff.taylor_terms = 6;
+    stiff.time_step = 1e5;
     const Zonotope away(vec({0.75}), Tensor({{0.25}}));
-    check(test::raises([&] { sys.reach({R0, away, 5.0}, stiff); }, Error::reach_set_explosion),
-          "reach: the curvature of a constant input needs norm(A) r < taylor_terms + 2");
+    check(test::raises([&] { sys.reach({R0, away, 1e5}, stiff); }, Error::reach_set_explosion),
+          "reach: norm(A) r above (4096 + 2) / 2");
     const Tensor on = (sys.reach({R0, std::nullopt, 0.2}, a).time_interval.back()).center();
     ChecksScope off(false);
     check(close((sys.reach({R0, std::nullopt, 0.2}, a).time_interval.back()).center(), on, 0),
@@ -217,7 +203,7 @@ int main() {
     encloses("varying", LinParamSys(aux_set(2), B, c, ParamType::varying), U);
     encloses("input away from 0", LinParamSys(aux_set(1), B, c), away);
     steps_cover_the_horizon();
-    a_refused_step_takes_the_general_path(); // first: the warning is raised once
+    a_stiff_system_runs_in_balanced_states();
     checks_and_their_switch();
     return test::finish("lin_param_sys reach");
 }

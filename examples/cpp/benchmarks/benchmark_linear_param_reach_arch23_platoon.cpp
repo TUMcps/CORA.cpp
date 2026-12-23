@@ -10,8 +10,8 @@
 // set of each of its four reach calls (length(R(i)) is 1). PLAN01 reaches with zonotope order 500
 // and 4 Taylor terms where the script has 400 and 3: the 50 s stay above -48.06, proven (CORALean's
 // reachZonoVaryingFloat). The invariant stage for all later times is not proven: it tests the
-// containment of projections (aux_in_via_proj), which proves none of the set. It reads -61.5 at
-// present (verdict 0, its first window is wide, see docs/cora-differences.md).
+// containment of projections (aux_in_via_proj), which proves none of the set. It reads -48.6
+// (verdict 1).
 //
 // Syntax:
 //           build/core/benchmarks/benchmark_linear_param_reach_arch23_platoon [instance ...]
@@ -208,7 +208,7 @@ bool aux_plan() {
 int main(int argc, char **argv) {
     const std::vector<std::string> family = {"PLAA01_BND42", "PLAA01_BND50", "PLAD01_BND30",
                                              "PLAD01_BND42", "PLAN01"};
-    // each instance by its function; all but PLAN01 verify (nor does MATLAB CORA's PLAN01 script)
+    // each instance by its function; all verify (MATLAB CORA's PLAN01 script does not: order 400)
     return cora::bench::run_family(argc, argv, family, [](const std::string &name) {
         const auto start = std::chrono::steady_clock::now();
         bool verified = false;

@@ -21,6 +21,7 @@
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/global/oracle/zonotope.h"
+#include "cora/sets/registry.h"
 #include "cora/sets/zonotope/zonotope.h"
 #include "oracle_testing.h"
 #include "testing.h"
@@ -136,6 +137,18 @@ int main() {
             const Zonotope Z = rnd.zonotope(n, m), Z2 = rnd.zonotope(n, m);
             aux_check_same_generators(Z.convex_hull(Z2),
                                       lean::Zonotope(Z).convex_hull(lean::Zonotope(Z2)));
+        }
+    });
+    oracle::run("zonotope.contains", [](oracle::Random &rnd) {
+        for (const auto &[n, m] : {std::pair{2, 3}, {3, 5}}) {
+            // a scaled copy about the center lies inside (0.1) or outside (3) a random zonotope
+            const Zonotope Z = rnd.zonotope(n, m);
+            const Zonotope inner(Z.center(), Z.generators() * 0.1),
+                outer(Z.center(), Z.generators() * 3.0);
+            for (const Zonotope *S : {&inner, &outer}) {
+                oracle::check(cora::sets::detail::contains_impl(Z, *S, 0.0),
+                              lean::Zonotope(Z).contains(lean::Zonotope(*S), 0.0));
+            }
         }
     });
     oracle::run("zonotope.contains", [&](oracle::Random &rnd) {

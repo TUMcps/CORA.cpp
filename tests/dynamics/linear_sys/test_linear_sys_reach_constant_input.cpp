@@ -18,6 +18,7 @@
 #include "cora/dynamics/dynamics/cont_dynamics.h"
 #include "cora/dynamics/linear_sys/linear_sys.h"
 #include "cora/global/tensor/tensor.h"
+#include "cora/global/tensor/tolerance.h"
 #include "cora/sets/zonotope/zonotope.h"
 #include "testing.h"
 
@@ -41,10 +42,14 @@ void states_inside(const ReachSet<> &R, double dt, const std::string &what) {
     for (std::size_t k = 0; k < R.time_interval.size(); ++k) {
         for (int j = 0; j <= 20; ++j) {
             const double t = dt * (double(k) + double(j) / 20.0);
-            inside = inside && R.time_interval[k].interval().contains(state(t)).all();
+            inside =
+                inside &&
+                R.time_interval[k].interval().contains(state(t), default_tol(DType::float64)).all();
         }
         const double end = dt * double(k + 1);
-        inside = inside && R.time_point[k + 1].interval().contains(state(end)).all();
+        inside =
+            inside &&
+            R.time_point[k + 1].interval().contains(state(end), default_tol(DType::float64)).all();
     }
     check(inside, what);
 }

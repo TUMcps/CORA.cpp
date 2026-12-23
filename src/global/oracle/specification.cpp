@@ -17,6 +17,8 @@
 #include "cora/global/oracle/tensor.h"
 #include "cora/global/oracle/zonotope.h"
 
+#include "cora/global/oracle/capsule.h"
+#include "cora/global/oracle/con_poly_zono.h"
 #include "cora/global/oracle/request.h"
 
 namespace cora::lean {
@@ -46,6 +48,18 @@ bool check_specification(const std::string &kind, const Tensor &A, const Tensor 
 bool check_specification(const std::string &kind, const Tensor &A, const Tensor &b,
                          const Zonotope &Z) {
     return ask("specification.check", {{"set", aux_polytope(A, b)}, {"kind", kind}, {"Z", Z}})
+        .get<bool>("value");
+}
+
+bool check_specification(const std::string &kind, const Tensor &A, const Tensor &b,
+                         const Capsule &C) {
+    return ask("specification.check", {{"set", aux_polytope(A, b)}, {"kind", kind}, {"C", C}})
+        .get<bool>("value");
+}
+
+bool check_specification(const std::string &kind, const Tensor &A, const Tensor &b,
+                         const ConPolyZono &S) {
+    return ask("specification.check", {{"set", aux_polytope(A, b)}, {"kind", kind}, {"cPZ", S}})
         .get<bool>("value");
 }
 
