@@ -1,10 +1,11 @@
-// priv_one_param - the steps of a linear parametric system with one constant parameter
+// priv_one_param - the proven steps of a linear parametric system
 //
 // A matrix zonotope with one generator and constant parameters: e^{A dt} is one matrix zonotope in
 // the same parameter (Althoff and Dolan, ACC 2012), so the entries of A stay dependent. The first
 // window is linComb(X0, e^{A dt} X0) + F X0 plus the input solution, every later one is e^{A dt}
 // applied to the one before plus the input solution of a step, reduced to zonotope_order. A step of
-// this kind carries the sets and their interval part apart.
+// this kind carries the sets and their interval part apart. Parameters that vary in time, of any
+// number of generators, take the same steps with a transition of their own.
 //
 // Syntax:
 //           bool one = priv_one_param_applies(sys);
@@ -26,6 +27,7 @@
 // CORA: contDynamics/@linParamSys/initReach.m
 // CORA: contDynamics/@linParamSys/post.m
 // CORALean: ContDynamics/LinParamSys/Operations/ReachZonoFloat.lean
+// CORALean: ContDynamics/LinParamSys/Operations/ReachZonoVaryingFloat.lean
 
 #pragma once
 

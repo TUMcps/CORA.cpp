@@ -5,8 +5,8 @@
 // exponential of expm_one_param inside it, bit for bit at nearest. CORALean keeps the interval part
 // of the first window apart; CORA.cpp turns it into one generator per coordinate (absorbError), the
 // same here on the oracle's set; the later windows have none. The sets at the ends of the steps are
-// the reply's timePoint (the same theorem). The last case is a prefix (4 steps, order 20) of the platoon of
-// PLAA01, as the oracle takes seconds per step at the benchmark's order 400.
+// the reply's timePoint (the same theorem). The last case is a prefix (4 steps, order 20) of the
+// platoon of PLAA01, as the oracle takes seconds per step at the benchmark's order 400.
 
 // Authors:       Claude Sonnet 5.6
 // Written:       23-December-2026
@@ -64,16 +64,22 @@ Zonotope aux_absorbed(const lean::Zonotope &theirs) {
                     Tensor::concat({Z.generators(), radius.expand_dims(-1).diag()}, -2));
 }
 
+/// The kind of the parameters on the wire.
+lean::Wire varying(ParamType type) {
+    return lean::Wire(Json(type == ParamType::varying ? "varying" : "constant"), "");
+}
+
 /// Reach of CORA.cpp and of the oracle over `steps` steps, bit for bit.
 void aux_agree(const std::string &name, const Zonotope &A, const Tensor &B, const Tensor &c,
-               const Zonotope &X0, const Zonotope &U, double dt, int steps, int terms, int order) {
+               const Zonotope &X0, const Zonotope &U, double dt, int steps, int terms, int order,
+               ParamType type = ParamType::constant) {
     // 1. CORA.cpp
     alg::LinParamStandard a;
     a.time_step = dt;
     a.taylor_terms = terms;
     a.zonotope_order = order;
     a.comp_time_point = true;
-    const ReachSet<> mine = LinParamSys(A, B, c).reach({X0, U, steps * dt}, a);
+    const ReachSet<> mine = LinParamSys(A, B, c, type).reach({X0, U, steps * dt}, a);
     // 2. the oracle
     const auto text = [](double v) { return lean::Wire(Json(lean::Tensor::encode(v)), ""); };
     const lean::Reply r = lean::ask("linParamSys.reachZono", {{"A", lean::MatZonotope(A)},
@@ -84,7 +90,8 @@ void aux_agree(const std::string &name, const Zonotope &A, const Tensor &B, cons
                                                               {"tFinal", text(steps * dt)},
                                                               {"timeStep", text(dt)},
                                                               {"taylorTerms", terms},
-                                                              {"zonotopeOrder", order}});
+                                                              {"zonotopeOrder", order},
+                                                              {"type", varying(type)}});
     const std::vector<lean::Zonotope> theirs = r.get<std::vector<lean::Zonotope>>("timeInterval");
     test::check(mine.time_interval.size() == theirs.size() && theirs.size() == std::size_t(steps),
                 name + ": the number of steps");
@@ -102,7 +109,8 @@ void aux_agree(const std::string &name, const Zonotope &A, const Tensor &B, cons
         const std::string at = name + ", step time " + std::to_string(k + 1);
         check(at + " center", mine.time_point[k + 1].center(), expected.center());
         check(at + " generators", mine.time_point[k + 1].generators(), expected.generators());
-    }}
+    }
+}
 
 /// Random systems, a point and a zonotope as the initial set, with and without an offset.
 void aux_random(Random &rnd) {
@@ -118,6 +126,24 @@ void aux_random(Random &rnd) {
                   4, 4, 2);
         // a step that raises the order above taylor_terms
         aux_agree(size + ", raised order", A, B, c, rnd.zonotope(n, 2), U, 1.0, 2, 2, 2);
+    }
+}
+
+/// Parameters that vary, of one and of two generators, among them a step that raises the order.
+void aux_varying(Random &rnd) {
+    for (const auto &[n, h] : {std::pair<int64_t, int64_t>{2, 1}, {3, 1}, {3, 2}}) {
+        const std::string size = "varying n=" + std::to_string(n) + ", h=" + std::to_string(h);
+        const Tensor center = rnd.matrix(n, n) * 0.5;
+        std::vector<Tensor> parts;
+        for (int64_t l = 0; l < h; ++l) {
+            parts.push_back((rnd.matrix(n, n) * 0.25).expand_dims(0));
+        }
+        const Zonotope A = Zonotope::matrix(center, Tensor::concat(parts, 0));
+        const Tensor B = rnd.matrix(n, 2), c = rnd.point(n);
+        const Zonotope U = rnd.zonotope(2, 2);
+        aux_agree(size, A, B, c, rnd.zonotope(n, 2), U, 0.03125, 4, 4, 3, ParamType::varying);
+        aux_agree(size + ", raised order", A, B, c, rnd.zonotope(n, 2), U, 0.5, 2, 2, 2,
+                  ParamType::varying);
     }
 }
 
@@ -161,6 +187,7 @@ int main() {
     }
     test::oracle::run("linParamSys.reachZono", [](Random &rnd) {
         aux_random(rnd);
+        aux_varying(rnd);
         aux_platoon();
     });
     return test::finish("lean lin param reach zono");

@@ -1,4 +1,4 @@
-// priv_one_param - the steps of a linear parametric system with one constant parameter
+// priv_one_param - the proven steps of a linear parametric system
 //
 // The steps of the theorem LinParamSys.reachZonoFloat_outer, operation by operation in its order:
 // the Taylor order is raised from max(taylor_terms, 2) until both remainders of the first window
@@ -8,12 +8,17 @@
 // V - ũ; every later window is reduce(absorb(e R + P)). The box of a set is kept apart and is
 // turned into one generator per coordinate (absorb) before the next step.
 //
+// Parameters that vary in time (theorem LinParamSys.reachZonoVaryingFloat_outer, any number of
+// generators): e^{A dt} is the Taylor series whose orders vary on their own, the first window is
+// linComb(X0, e X0) + F X0 plus the input solution of the hull of 0 and V; every later window is
+// the same reduce(absorb(e R + P)).
+//
 // Syntax:
 //           LinParamStep R = priv_one_param_first(sys, R0, U, u_trans, alg);
 //           LinParamStep R = priv_one_param_next(R, alg);
 //
 // Inputs:
-//           sys - a system whose matrix zonotope has one generator, constant parameters
+//           sys - a system whose parameters vary, or whose matrix zonotope has one generator
 //           R0 - initial set
 //           U - input set without its center
 //           u_trans - the constant input (m)
@@ -40,6 +45,7 @@
 // CORA: contDynamics/@linParamSys/initReach.m
 // CORA: contDynamics/@linParamSys/post.m
 // CORALean: ContDynamics/LinParamSys/Operations/ReachZonoFloat.lean
+// CORALean: ContDynamics/LinParamSys/Operations/ReachZonoVaryingFloat.lean
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
@@ -381,10 +387,9 @@ LinParamBoxed aux_homogeneous(const Start &s, const Zonotope &R_init) {
     return aux_plus(hom, aux_interval_times(F, X0));
 }
 
-/// The maps of a step: e^{A dt} and the input solution of V, reduced.
-std::shared_ptr<const LinParamOneMaps> aux_maps(const Start &s, const Zonotope &A,
+/// The maps of a step with the transition E: E and the input solution of V, reduced.
+std::shared_ptr<const LinParamOneMaps> aux_maps(const Start &s, const MatBoxed &E,
                                                 const LinParamBoxed &V, int order) {
-    const MatBoxed E = aux_exp(A, s.dt, s.eta);
     const LinParamBoxed P = aux_reduce(aux_input_solution(s.Z, s.P, s.hull, V, s.dt, s.eta), order);
     return std::make_shared<const LinParamOneMaps>(LinParamOneMaps{E.c, E.G, E.lo, E.hi, P});
 }
@@ -404,14 +409,29 @@ LinParamMappings aux_mappings(const Start &s, const std::shared_ptr<const LinPar
             maps};
 }
 
+/// The first window of varying parameters: the free motion of R_init plus the input solution of
+/// the hull of 0 and V, the transition the Taylor series whose orders vary on their own.
+LinParamStep aux_varying_first(const Start &s, const Zonotope &R_init, const LinParamBoxed &V,
+                               const alg::LinParamStandard &alg) {
+    const auto maps = aux_maps(s, aux_first_exp(s.A_dt, s.eta), V, alg.zonotope_order);
+    const Zonotope origin(V.c.zeros_like(), V.c.zeros_like({0, V.c.size(-1)}));
+    const Zonotope hull = priv_lin_comb(origin, Zonotope(V.c, V.G));
+    const LinParamBoxed V0 = aux_boxed(hull.center(), hull.generators());
+    const LinParamBoxed input = aux_input_solution(s.Z, s.P, s.hull, V0, s.dt, s.eta);
+    const LinParamBoxed R =
+        aux_reduce(aux_plus(aux_homogeneous(s, R_init), input), alg.zonotope_order);
+    const std::optional<Zonotope> tp = aux_first_point(*maps, R_init, alg);
+    return aux_step(R, tp, aux_mappings(s, maps, input));
+}
+
 } // namespace
 
 
 // ===========================================  MAIN  =========================================== //
 
 bool priv_one_param_applies(const LinParamSys &sys) {
-    // 1. one generator, constant in time
-    return sys.type() == ParamType::constant && sys.A().nr_generators() == 1;
+    // 1. parameters that vary in time, or one generator constant in time
+    return sys.type() == ParamType::varying || sys.A().nr_generators() == 1;
 }
 
 Zonotope priv_one_param_map(const LinParamOneMaps &m, const LinParamBoxed &X, int order) {
@@ -429,19 +449,23 @@ LinParamStep priv_one_param_first(const LinParamSys &sys, const Zonotope &R_init
     const Start s = aux_start(sys.A(), alg);
     // 2. the inputs in the state space
     const LinParamBoxed V = aux_state_inputs(sys, U, u_trans);
-    // 3. e^{A dt} and the input solution of a step
-    const auto maps = aux_maps(s, sys.A(), V, alg.zonotope_order);
-    // 4. the free motion of R_init, plus the constant input ũ = center(V) and V - ũ
+    // 3. varying parameters have a first window and a transition of their own
+    if (sys.type() == ParamType::varying) {
+        return aux_varying_first(s, R_init, V, alg);
+    }
+    // 4. e^{A dt} and the input solution of a step
+    const auto maps = aux_maps(s, aux_exp(sys.A(), s.dt, s.eta), V, alg.zonotope_order);
+    // 5. the free motion of R_init, plus the constant input ũ = center(V) and V - ũ
     const LinParamBoxed constant = aux_constant_input(s.P, s.hull, V.c, s.dt, s.eta);
     const LinParamBoxed centered = aux_boxed(V.c.zeros_like(), V.G);
     const LinParamBoxed first =
         aux_plus(aux_plus(aux_homogeneous(s, R_init), constant),
                  aux_input_solution(s.Z, s.P, s.hull, centered, s.dt, s.eta));
-    // 5. the first window, reduced
+    // 6. the first window, reduced
     const LinParamBoxed R = aux_reduce(first, alg.zonotope_order);
-    // 6. the set at the end of the step, if it is computed
+    // 7. the set at the end of the step, if it is computed
     const std::optional<Zonotope> tp = aux_first_point(*maps, R_init, alg);
-    // 7. the step
+    // 8. the step
     return aux_step(R, tp, aux_mappings(s, maps, constant));
 }
 
