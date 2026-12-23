@@ -3,9 +3,11 @@
 // The set is replaced by its interval enclosure and the constraints are evaluated over it; every
 // constraint must pass: '<' needs the lower bound of f below 0, '<=' needs it at most tol, '=='
 // needs the lower bound at most tol and the upper bound at least -tol (docs/cora-differences.md).
-// False is certain, true says nothing (the enclosure can be larger than the set). An empty set
-// meets nothing. Raises Error::dimension_mismatch if the dimensions differ. Data that is not finite
-// is refused (Error::reach_set_explosion, priv_check_data).
+// Without a tol of the caller it is 0: the proven test (CORALean's decideBox), where false is
+// certain and true says nothing (the enclosure can be larger than the set). A tol of the caller
+// relaxes the comparisons; the proof does not cover that. An empty set meets nothing. Raises
+// Error::dimension_mismatch if the dimensions differ. Data that is not finite is refused
+// (Error::reach_set_explosion, priv_check_data).
 //
 // Syntax:
 //           b = L.is_intersecting(S);
@@ -19,8 +21,7 @@
 //           method - how the test is decided:
 //             "exact" (default)   by the interval enclosure of S
 //             "approx"            the same as "exact": the level set has one algorithm
-//           tol - the tolerance of the comparisons with 0; optional, default: the repository
-//             tolerance (docs/architecture.md)
+//           tol - the relaxation of the comparisons with 0; optional, default: 0, the proven test
 //
 // Outputs:
 //           b - false if the interval enclosure of S and the level set are disjoint by this test
@@ -98,8 +99,9 @@ bool LevelSet::is_intersecting(const ContSet &S, Tol tol_arg) const {
         aux_check_inputs(*this, tol_arg, S);
     }
 
-    // 1. the tolerance, of finite data only
-    const double tol = priv_finite_tol(tol_arg, S.interval().inf().dtype(), S);
+    // 1. finite data only; without a tolerance of the caller the test is the proven one
+    priv_finite_tol(tol_arg, S.interval().inf().dtype(), S);
+    const double tol = tol_arg.value_or(0.0);
 
     // 2. the interval enclosure of the set
     const Interval I = S.interval();
