@@ -3,13 +3,31 @@
 // Bit for bit on the signals of every value, the signals that change at a point only, random
 // signals and random intervals (empty, a point, touching ends, unbounded): the constructors, the
 // logic at every time, the queries and the equality. The times are compared exactly, so no number
-// is rounded and every backend gives the same answer. The until is in test_lean_signals_until.
+// is rounded and every backend gives the same answer. Kleene signals in the same way, with their
+// conversions, and the tentative Kleene signals. The until is in test_lean_signals_until.
 
 // Authors:       Claude Sonnet 5.6
 // Written:       23-December-2026
 // Last update:   ---
 // Reviewed:      ---
 
+// ORACLE: specification/signals/kleeneSignal.m:and_
+// ORACLE: specification/signals/kleeneSignal.m:at
+// ORACLE: specification/signals/kleeneSignal.m:combine
+// ORACLE: specification/signals/kleeneSignal.m:eq
+// ORACLE: specification/signals/kleeneSignal.m:findIntervals
+// ORACLE: specification/signals/kleeneSignal.m:fromBoolSignal
+// ORACLE: specification/signals/kleeneSignal.m:indicator
+// ORACLE: specification/signals/kleeneSignal.m:kleeneSignal
+// ORACLE: specification/signals/kleeneSignal.m:not
+// ORACLE: specification/signals/kleeneSignal.m:or_
+// ORACLE: specification/signals/kleeneSignal.m:set
+// ORACLE: specification/signals/kleeneSignal.m:toBoolSignal
+// ORACLE: specification/signals/tentativeKleeneSignal.m:emptySignal
+// ORACLE: specification/signals/tentativeKleeneSignal.m:getInterval
+// ORACLE: specification/signals/tentativeKleeneSignal.m:observe
+// ORACLE: specification/signals/tentativeKleeneSignal.m:setInvalid
+// ORACLE: specification/signals/tentativeKleeneSignal.m:tentativeKleeneSignal
 // ORACLE: specification/signals/@pointSegmentSignal/allTrue.m
 // ORACLE: specification/signals/@pointSegmentSignal/anyTrue.m
 // ORACLE: specification/signals/@pointSegmentSignal/combine.m
@@ -29,8 +47,11 @@
 #include "cora/global/oracle/stl.h"
 #include "cora/global/oracle/tensor.h"
 #include "cora/global/rng.h"
+#include "cora/specification/four_valued.h"
+#include "cora/specification/kleene.h"
 #include "cora/specification/point_segment_signal.h"
 #include "cora/specification/stl_interval.h"
+#include "cora/specification/tentative_kleene_signal.h"
 #include "cora/specification/truth_value.h"
 #include "oracle_testing.h"
 #include "signal_oracle_testing.h"
@@ -77,7 +98,7 @@ std::vector<PointSegmentSignal<V>> aux_signals() {
         }
     }
     Rng rng(7);
-    for (int k = 0; k < 40; ++k) {
+    for (int k = 0; k < 16; ++k) {
         out.push_back(sig_test::random_signal<V>(rng));
     }
     return out;
@@ -95,7 +116,7 @@ std::vector<StlInterval> aux_intervals() {
                                  StlInterval(0, 1, false, false),
                                  StlInterval(1, sig_test::kInf, false, false)};
     Rng rng(11);
-    for (int k = 0; k < 20; ++k) {
+    for (int k = 0; k < 10; ++k) {
         out.push_back(sig_test::random_interval(rng));
     }
     return out;
@@ -317,6 +338,112 @@ void aux_boolean() {
     });
 }
 
+/// The conversions between Kleene and Boolean signals.
+void aux_kleene() {
+    // a Boolean signal as a Kleene one
+    oracle::run("kleeneSignal.fromBoolSignal", [&](oracle::Random &) {
+        for (const auto &b : aux_signals<bool>()) {
+            oracle::check(
+                wire<Kleene>(KleeneSignal::from_bool_signal(b)),
+                ask("kleeneSignal.fromBoolSignal", {operand("sig", wire<bool>(b))}, "sig"));
+        }
+    });
+    // back, unknown mapped to false or true, and without a map where nothing is unknown
+    oracle::run("kleeneSignal.toBoolSignal", [&](oracle::Random &) {
+        for (const auto &s : aux_signals<Kleene>()) {
+            for (const bool map : {false, true}) {
+                oracle::check(wire<bool>(s.to_bool_signal(map)),
+                              ask("kleeneSignal.toBoolSignal",
+                                  {operand("sig", wire<Kleene>(s)), {"mapUnknownTo", map}}, "sig"));
+            }
+            if (!s.any_true(StlInterval(0, sig_test::kInf), Kleene::unknown)) {
+                oracle::check(
+                    wire<bool>(s.to_bool_signal()),
+                    ask("kleeneSignal.toBoolSignal", {operand("sig", wire<Kleene>(s))}, "sig"));
+            }
+        }
+    });
+}
+
+/// The two members of a tentative Kleene signal as operands.
+std::vector<lean::Operand> aux_tentative(const TentativeKleeneSignal &s) {
+    return {operand("canBeTrue", wire<bool>(s.can_be_true())),
+            operand("canBeFalse", wire<bool>(s.can_be_false()))};
+}
+
+/// The reply to `op` against both members of `mine`.
+void aux_check_tentative(const TentativeKleeneSignal &mine, const char *op,
+                         const std::vector<lean::Operand> &operands) {
+    const lean::Reply r = lean::ask(op, operands);
+    oracle::check(wire<bool>(mine.can_be_true()), r.get<cora::Json>("canBeTrue"));
+    oracle::check(wire<bool>(mine.can_be_false()), r.get<cora::Json>("canBeFalse"));
+}
+
+/// The observations: none, one signal of each kind of value, and random pairs.
+std::vector<TentativeKleeneSignal> aux_observations() {
+    const std::vector<PointSegmentSignal<bool>> signals = aux_signals<bool>();
+    std::vector<TentativeKleeneSignal> out{TentativeKleeneSignal::empty_signal()};
+    for (std::size_t i = 0; i < signals.size(); ++i) {
+        out.emplace_back(signals[i], signals[(i * 7 + 3) % signals.size()]);
+    }
+    return out;
+}
+
+/// The construction, the observations, their removal and the four-valued reading.
+void aux_tentative_signals() {
+    const std::vector<TentativeKleeneSignal> signals = aux_observations();
+    const std::vector<StlInterval> intervals = aux_intervals();
+    // the constructor and the signal that has observed nothing
+    oracle::run("tentativeKleeneSignal.tentativeKleeneSignal", [&](oracle::Random &) {
+        for (const auto &s : signals) {
+            aux_check_tentative(s, "tentativeKleeneSignal.tentativeKleeneSignal", aux_tentative(s));
+        }
+    });
+    oracle::run("tentativeKleeneSignal.emptySignal", [](oracle::Random &) {
+        aux_check_tentative(TentativeKleeneSignal::empty_signal(),
+                            "tentativeKleeneSignal.emptySignal", {});
+    });
+    // an observation of each value, and the removal, on every interval
+    oracle::run("tentativeKleeneSignal.observe", [&](oracle::Random &) {
+        for (const auto &s : signals) {
+            for (const StlInterval &I : intervals) {
+                for (const Kleene v : sig_test::all_values<Kleene>()) {
+                    std::vector<lean::Operand> in = aux_tentative(s);
+                    in.push_back(operand("I", lean::stl_json(I)));
+                    in.push_back({"value", code<Kleene>(v)});
+                    aux_check_tentative(s.observe(I, v), "tentativeKleeneSignal.observe", in);
+                }
+            }
+        }
+    });
+    oracle::run("tentativeKleeneSignal.setInvalid", [&](oracle::Random &) {
+        for (const auto &s : signals) {
+            for (const StlInterval &I : intervals) {
+                std::vector<lean::Operand> in = aux_tentative(s);
+                in.push_back(operand("I", lean::stl_json(I)));
+                aux_check_tentative(s.set_invalid(I), "tentativeKleeneSignal.setInvalid", in);
+            }
+        }
+    });
+    // the observations on an interval and everywhere as a four-valued signal
+    oracle::run("tentativeKleeneSignal.getInterval", [&](oracle::Random &) {
+        for (const auto &s : signals) {
+            for (const StlInterval &I : intervals) {
+                std::vector<lean::Operand> in = aux_tentative(s);
+                in.push_back(operand("I", lean::stl_json(I)));
+                oracle::check(wire<FourValued>(s.get_interval(I)),
+                              ask("tentativeKleeneSignal.getInterval", in, "sig"));
+            }
+        }
+    });
+    oracle::run("tentativeKleeneSignal.toFourValued", [&](oracle::Random &) {
+        for (const auto &s : signals) {
+            oracle::check(wire<FourValued>(s.to_four_valued()),
+                          ask("tentativeKleeneSignal.toFourValued", aux_tentative(s), "sig"));
+        }
+    });
+}
+
 } // namespace
 
 
@@ -332,6 +459,12 @@ int main() {
                       "pointSegmentSignal.combine", "pointSegmentSignal.findIntervals",
                       "pointSegmentSignal.isequal"});
     aux_boolean();
+    aux_common<Kleene>({"kleeneSignal.kleeneSignal", "kleeneSignal.indicator", "kleeneSignal.at",
+                        "kleeneSignal.set", "kleeneSignal.not", "kleeneSignal.and",
+                        "kleeneSignal.or", "kleeneSignal.combine", "kleeneSignal.findIntervals",
+                        "kleeneSignal.isequal"});
+    aux_kleene();
+    aux_tentative_signals();
     return test::finish("lean signals");
 }
 

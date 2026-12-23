@@ -853,6 +853,54 @@ PROOF_OP(
     "")
 PROOF_OP("kleene.not", proven, "", "CORALean.Kleene.not_eq_join", "")
 PROOF_OP("kleene.or", proven, "", "CORALean.Kleene.or_eq_join", "")
+PROOF_OP("kleeneSignal.and", proven, "", "CORALean.FourValuedSignal.and_isRefinedBy", "")
+PROOF_OP(
+    "kleeneSignal.at",
+    proven,
+    "",
+    "CORALean.KleeneSignal.at_eq_join;CORALean.KleeneSignal.at_eq_of_eq;CORALean.KleeneSignal."
+    "at_eq_uu_iff;CORALean.KleeneSignal.combine_spec;CORALean.KleeneSignal.eq_not_complete;"
+    "CORALean.KleeneSignal.findIntervals_spec;CORALean.KleeneSignal.fromBoolSignal_spec;"
+    "CORALean.KleeneSignal.indicator_spec;CORALean.KleeneSignal.isRefinedBy_iff;CORALean."
+    "KleeneSignal.minMax_spec;CORALean.KleeneSignal.set_spec;CORALean.KleeneSignal."
+    "toBoolSignal?_eq_none_iff;CORALean.KleeneSignal.toBoolSignal_at_iff;CORALean.KleeneSignal."
+    "toBoolSignal_spec;CORALean.KleeneSignal.untilFloat_sound;CORALean.KleeneSignal.until_"
+    "between_refinements;CORALean.KleeneSignal.until_spec",
+    "")
+PROOF_OP("kleeneSignal.combine", proven, "", "CORALean.KleeneSignal.combine_spec", "")
+PROOF_OP("kleeneSignal.findIntervals", proven, "", "CORALean.KleeneSignal.findIntervals_spec", "")
+PROOF_OP("kleeneSignal.fromBoolSignal", proven, "", "CORALean.KleeneSignal.fromBoolSignal_spec", "")
+PROOF_OP("kleeneSignal.indicator", proven, "", "CORALean.KleeneSignal.indicator_spec", "")
+PROOF_OP("kleeneSignal.isequal", proven, "", "CORALean.KleeneSignal.eq_mapTime", "at tolerance 0")
+PROOF_OP(
+    "kleeneSignal.kleeneSignal",
+    proven,
+    "nothing to prove: the constructor stores the time points and values: nothing computed",
+    "",
+    "")
+PROOF_OP("kleeneSignal.not", proven, "", "CORALean.KleeneSignal.not_isValid", "")
+PROOF_OP(
+    "kleeneSignal.or",
+    proven,
+    "",
+    "CORALean.KleeneSignal.at_or;CORALean.KleeneSignal.or_mapTime",
+    "")
+PROOF_OP(
+    "kleeneSignal.set",
+    proven,
+    "",
+    "CORALean.KleeneSignal.indicator_spec;CORALean.KleeneSignal.set_spec;CORALean.KleeneSignal."
+    "until_spec",
+    "")
+PROOF_OP(
+    "kleeneSignal.toBoolSignal",
+    proven,
+    "",
+    "CORALean.KleeneSignal.at_eq_join;CORALean.KleeneSignal.isRefinedBy_iff;CORALean."
+    "KleeneSignal.toBoolSignal?_eq_none_iff;CORALean.KleeneSignal.toBoolSignal_at_iff;CORALean."
+    "KleeneSignal.toBoolSignal_isRefinedBy;CORALean.KleeneSignal.toBoolSignal_spec;CORALean."
+    "KleeneSignal.until_between_refinements",
+    "")
 PROOF_OP(
     "krylov.arnoldi",
     proven,
@@ -1624,6 +1672,23 @@ PROOF_OP(
     "CORALean.PointSegmentSignal.anyTrue_eq_false_of_at;CORALean.PointSegmentSignal.anyTrue_"
     "mapTime;CORALean.PointSegmentSignal.anyTrue_spec",
     "")
+PROOF_OP(
+    "pointSegmentSignal.at",
+    proven,
+    "",
+    "CORALean.PointSegmentSignal.allTrue_spec;CORALean.PointSegmentSignal.anyTrue_eq_false_of_"
+    "at;CORALean.PointSegmentSignal.anyTrue_spec;CORALean.PointSegmentSignal.at_append_ge;"
+    "CORALean.PointSegmentSignal.at_eq_cell;CORALean.PointSegmentSignal.at_snoc_eq;CORALean."
+    "PointSegmentSignal.combine_spec;CORALean.PointSegmentSignal.cutAtFirstFallingEdge_spec;"
+    "CORALean.PointSegmentSignal.exists_minimal_unitary_decomposition;CORALean."
+    "PointSegmentSignal.findIntervalsBounds_spec;CORALean.PointSegmentSignal.findIntervals_"
+    "spec;CORALean.PointSegmentSignal.findLast_spec;CORALean.PointSegmentSignal.indicator_spec;"
+    "CORALean.PointSegmentSignal.intervalUntilFloat_inner;CORALean.PointSegmentSignal."
+    "intervalUntilFloat_outer;CORALean.PointSegmentSignal.intervalUntilFloat_spec;CORALean."
+    "PointSegmentSignal.intervalUntil_spec;CORALean.PointSegmentSignal.setPoint_spec;CORALean."
+    "PointSegmentSignal.set_spec;CORALean.PointSegmentSignal.untilFloat_inner;CORALean."
+    "PointSegmentSignal.untilFloat_outer;CORALean.PointSegmentSignal.until_spec",
+    "")
 PROOF_OP("pointSegmentSignal.combine", proven, "", "CORALean.PointSegmentSignal.combine_spec", "")
 PROOF_OP(
     "pointSegmentSignal.cutAtFirstFallingEdge",
@@ -1643,6 +1708,18 @@ PROOF_OP(
     proven,
     "",
     "CORALean.PointSegmentSignal.indicator_spec",
+    "")
+PROOF_OP(
+    "pointSegmentSignal.isequal",
+    proven,
+    "",
+    "CORALean.PointSegmentSignal.eq_iff;CORALean.PointSegmentSignal.eq_mapTime",
+    "at tolerance 0")
+PROOF_OP(
+    "pointSegmentSignal.not",
+    proven,
+    "",
+    "CORALean.PointSegmentSignal.not_at;CORALean.PointSegmentSignal.not_isValid",
     "")
 PROOF_OP("pointSegmentSignal.or", proven, "", "CORALean.PointSegmentSignal.combine_spec", "")
 PROOF_OP(
@@ -2464,6 +2541,44 @@ PROOF_OP("taylm.times", proven, "", "CORALean.Float.Taylm.timesMerged_outer", ""
 PROOF_OP("taylm.trace", proven, "", "CORALean.Float.Taylm.traceMerged_outer", "")
 PROOF_OP("taylm.uminus", proven, "", "CORALean.Float.Taylm.uminus_outer", "")
 PROOF_OP("taylm.uplus", proven, "", "CORALean.Float.Taylm.uplus_outer", "")
+PROOF_OP(
+    "tentativeKleeneSignal.emptySignal",
+    proven,
+    "",
+    "CORALean.TentativeKleeneSignal.emptySignal_spec",
+    "")
+PROOF_OP(
+    "tentativeKleeneSignal.getInterval",
+    proven,
+    "",
+    "CORALean.TentativeKleeneSignal.getInterval_mapTime;CORALean.TentativeKleeneSignal."
+    "getInterval_spec",
+    "")
+PROOF_OP(
+    "tentativeKleeneSignal.observe",
+    proven,
+    "",
+    "CORALean.TentativeKleeneSignal.observe_spec",
+    "")
+PROOF_OP(
+    "tentativeKleeneSignal.setInvalid",
+    proven,
+    "",
+    "CORALean.TentativeKleeneSignal.setInvalid_mapTime;CORALean.TentativeKleeneSignal."
+    "setInvalid_spec",
+    "")
+PROOF_OP(
+    "tentativeKleeneSignal.tentativeKleeneSignal",
+    proven,
+    "nothing to prove: the constructor stores the two signals: nothing computed",
+    "",
+    "")
+PROOF_OP(
+    "tentativeKleeneSignal.toFourValued",
+    proven,
+    "",
+    "CORALean.TentativeKleeneSignal.toFourValued_spec",
+    "")
 PROOF_OP(
     "trajectoryAnalyzer.analyze",
     proven,
@@ -4019,8 +4134,42 @@ PROOF_ROW("specification/kleene/and", "", "fourValued.and kleene.and")
 PROOF_ROW("specification/kleene/fromBool", "", "fourValued.fromBool kleene.fromBool")
 PROOF_ROW("specification/kleene/not", "", "fourValued.not kleene.not")
 PROOF_ROW("specification/kleene/or", "", "fourValued.or kleene.or")
-PROOF_ROW("specification/logicSignal/and", "", "pointSegmentSignal.and")
-PROOF_ROW("specification/logicSignal/or", "", "pointSegmentSignal.or")
+PROOF_ROW("specification/kleeneSignal/and_", "", "kleeneSignal.and pointSegmentSignal.and")
+PROOF_ROW("specification/kleeneSignal/at", "", "kleeneSignal.at pointSegmentSignal.at")
+PROOF_ROW(
+    "specification/kleeneSignal/combine",
+    "",
+    "kleeneSignal.combine pointSegmentSignal.combine")
+PROOF_ROW(
+    "specification/kleeneSignal/eq",
+    "",
+    "kleeneSignal.and kleeneSignal.at kleeneSignal.combine kleeneSignal.findIntervals "
+    "kleeneSignal.fromBoolSignal kleeneSignal.indicator kleeneSignal.isequal kleeneSignal."
+    "kleeneSignal kleeneSignal.not kleeneSignal.or kleeneSignal.set kleeneSignal.toBoolSignal "
+    "pointSegmentSignal.allTrue pointSegmentSignal.and pointSegmentSignal.anyTrue "
+    "pointSegmentSignal.at pointSegmentSignal.combine pointSegmentSignal.cutAtFirstFallingEdge "
+    "pointSegmentSignal.findIntervals pointSegmentSignal.findLast pointSegmentSignal.indicator "
+    "pointSegmentSignal.isequal pointSegmentSignal.not pointSegmentSignal.or "
+    "pointSegmentSignal.pointSegmentSignal pointSegmentSignal.set tentativeKleeneSignal."
+    "emptySignal tentativeKleeneSignal.getInterval tentativeKleeneSignal.observe "
+    "tentativeKleeneSignal.setInvalid tentativeKleeneSignal.tentativeKleeneSignal "
+    "tentativeKleeneSignal.toFourValued")
+PROOF_ROW(
+    "specification/kleeneSignal/findIntervals",
+    "",
+    "kleeneSignal.findIntervals pointSegmentSignal.findIntervals")
+PROOF_ROW("specification/kleeneSignal/fromBoolSignal", "", "kleeneSignal.fromBoolSignal")
+PROOF_ROW(
+    "specification/kleeneSignal/indicator",
+    "",
+    "kleeneSignal.indicator pointSegmentSignal.indicator")
+PROOF_ROW("specification/kleeneSignal/kleeneSignal", "", "kleeneSignal.kleeneSignal")
+PROOF_ROW("specification/kleeneSignal/not", "", "kleeneSignal.not pointSegmentSignal.not")
+PROOF_ROW("specification/kleeneSignal/or_", "", "kleeneSignal.or pointSegmentSignal.or")
+PROOF_ROW("specification/kleeneSignal/set", "", "kleeneSignal.set pointSegmentSignal.set")
+PROOF_ROW("specification/kleeneSignal/toBoolSignal", "", "kleeneSignal.toBoolSignal")
+PROOF_ROW("specification/logicSignal/and", "", "kleeneSignal.and pointSegmentSignal.and")
+PROOF_ROW("specification/logicSignal/or", "", "kleeneSignal.or pointSegmentSignal.or")
 PROOF_ROW(
     "specification/onlineReachSetAnalyzer/forcePropagation",
     "",
@@ -4055,19 +4204,28 @@ PROOF_ROW(
     "polytope2stl trajectoryAnalyzer.analyze")
 PROOF_ROW("specification/pointSegmentSignal/allTrue", "", "pointSegmentSignal.allTrue")
 PROOF_ROW("specification/pointSegmentSignal/anyTrue", "", "pointSegmentSignal.anyTrue")
-PROOF_ROW("specification/pointSegmentSignal/combine", "", "pointSegmentSignal.combine")
+PROOF_ROW(
+    "specification/pointSegmentSignal/combine",
+    "",
+    "kleeneSignal.combine pointSegmentSignal.combine")
 PROOF_ROW(
     "specification/pointSegmentSignal/cutAtFirstFallingEdge",
     "",
     "pointSegmentSignal.cutAtFirstFallingEdge")
-PROOF_ROW("specification/pointSegmentSignal/findIntervals", "", "pointSegmentSignal.findIntervals")
+PROOF_ROW(
+    "specification/pointSegmentSignal/findIntervals",
+    "",
+    "kleeneSignal.findIntervals pointSegmentSignal.findIntervals")
 PROOF_ROW("specification/pointSegmentSignal/findLast", "", "pointSegmentSignal.findLast")
-PROOF_ROW("specification/pointSegmentSignal/indicator", "", "pointSegmentSignal.indicator")
+PROOF_ROW(
+    "specification/pointSegmentSignal/indicator",
+    "",
+    "kleeneSignal.indicator pointSegmentSignal.indicator")
 PROOF_ROW(
     "specification/pointSegmentSignal/pointSegmentSignal",
     "",
     "pointSegmentSignal.pointSegmentSignal")
-PROOF_ROW("specification/pointSegmentSignal/set", "", "pointSegmentSignal.set")
+PROOF_ROW("specification/pointSegmentSignal/set", "", "kleeneSignal.set pointSegmentSignal.set")
 PROOF_ROW("specification/pointSegmentSignal/until", "", "pointSegmentSignal.until")
 PROOF_ROW(
     "specification/reachSetAnalyzer/analyze",
@@ -4169,6 +4327,20 @@ PROOF_ROW("specification/syntaxTree/syntaxTree", "", "levelSet.tightenDomain")
 PROOF_ROW("specification/syntaxTree/tan", "", "levelSet.tightenDomain")
 PROOF_ROW("specification/syntaxTree/times", "", "levelSet.tightenDomain")
 PROOF_ROW("specification/syntaxTree/uminus", "", "levelSet.tightenDomain")
+PROOF_ROW(
+    "specification/tentativeKleeneSignal/emptySignal",
+    "",
+    "tentativeKleeneSignal.emptySignal")
+PROOF_ROW(
+    "specification/tentativeKleeneSignal/getInterval",
+    "",
+    "tentativeKleeneSignal.getInterval")
+PROOF_ROW("specification/tentativeKleeneSignal/observe", "", "tentativeKleeneSignal.observe")
+PROOF_ROW("specification/tentativeKleeneSignal/setInvalid", "", "tentativeKleeneSignal.setInvalid")
+PROOF_ROW(
+    "specification/tentativeKleeneSignal/tentativeKleeneSignal",
+    "",
+    "tentativeKleeneSignal.tentativeKleeneSignal")
 PROOF_ROW(
     "specification/trajectoryAnalyzer/analyze",
     "",

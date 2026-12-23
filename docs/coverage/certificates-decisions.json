@@ -2066,6 +2066,31 @@
   "pointSegmentSignal.until": {
    "status": "unproven",
    "reason": "at nearest the handler runs `untilFloat` with the rounded `STLInterval.minus`, in CORA.cpp's order; `untilFloat_inner` and `untilFloat_outer` ask of the shift that it is inside, or covers, the exact difference, which the rounded one does not; the proven inner form (`minusInward`) runs at a sound dtype only"
+  },
+  "kleeneSignal.or": {
+   "status": "proven",
+   "reason": "the handler runs `KleeneSignal.or_`; `at_or` states that the signal is valid, true where some operand is true and false where all are false, on the reals the floats are read as (`or_mapTime`)",
+   "lean": [
+    "KleeneSignal.or_"
+   ],
+   "theorems": [
+    "KleeneSignal.at_or",
+    "KleeneSignal.or_mapTime"
+   ],
+   "flags": []
+  },
+  "kleeneSignal.isequal": {
+   "status": "proven",
+   "reason": "the handler runs `KleeneSignal.eq`, `PointSegmentSignal.eq` of the true and of the unknown part; `eq_iff` states that each holds exactly for equal parts, and the parts of a signal of the request are determined by its values",
+   "lean": [
+    "KleeneSignal.eq"
+   ],
+   "theorems": [
+    "KleeneSignal.eq_mapTime",
+    "PointSegmentSignal.eq_iff"
+   ],
+   "flags": [],
+   "limits": "at tolerance 0"
   }
  },
  "trivial": {
@@ -2081,6 +2106,7 @@
   "ellipsoid.isnan": "an accessor or a query of the stored data: nothing computed",
   "interval.isBounded": "an accessor or a query of the stored data: nothing computed",
   "interval.origin": "an accessor or a query of the stored data: nothing computed",
+  "kleeneSignal.kleeneSignal": "the constructor stores the time points and values: nothing computed",
   "matZonotope.center": "an accessor or a query of the stored data: nothing computed",
   "pointSegmentSignal.pointSegmentSignal": "the constructor stores the time points and values: nothing computed",
   "rtl.rtl": "a formula constructor: builds the syntax tree, nothing computed",
@@ -2101,6 +2127,7 @@
   "stl.stl": "a formula constructor: builds the syntax tree, nothing computed",
   "stl.until": "a formula constructor: builds the syntax tree, nothing computed",
   "stlInterval.empty": "an accessor or a query of the stored data: nothing computed",
+  "tentativeKleeneSignal.tentativeKleeneSignal": "the constructor stores the two signals: nothing computed",
   "zonoBundle.isBounded": "an accessor or a query of the stored data: nothing computed",
   "zonotope.center": "an accessor or a query of the stored data: nothing computed",
   "zonotope.isBounded": "an accessor or a query of the stored data: nothing computed",

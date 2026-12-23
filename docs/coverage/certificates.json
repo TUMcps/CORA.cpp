@@ -6220,6 +6220,384 @@
     "specification/kleene/or"
    ]
   },
+  "kleeneSignal.and": {
+   "handler": "src/CORALean/Examples/Oracle/Ops/SignalOps.lean: handleKleeneSignalOp",
+   "lean": [
+    "KleeneSignal.and_"
+   ],
+   "theorems": [
+    {
+     "name": "CORALean.FourValuedSignal.and_isRefinedBy",
+     "states": "states the result"
+    }
+   ],
+   "status": "proven",
+   "tests": [
+    "tests/global/oracle/test_lean_signals.cpp"
+   ],
+   "rows": [
+    "specification/kleeneSignal/and_",
+    "specification/kleeneSignal/eq",
+    "specification/logicSignal/and"
+   ]
+  },
+  "kleeneSignal.at": {
+   "handler": "src/CORALean/Examples/Oracle/Ops/SignalOps.lean: handleKleeneSignalOp",
+   "lean": [
+    "KleeneSignal.at"
+   ],
+   "theorems": [
+    {
+     "name": "CORALean.FourValuedSTL.verdict",
+     "states": "states the result"
+    },
+    {
+     "name": "CORALean.FourValuedSTL.verdict_system",
+     "states": "states the result"
+    },
+    {
+     "name": "CORALean.KleeneSignal.at_eq_join",
+     "states": "equals a proven definition"
+    },
+    {
+     "name": "CORALean.KleeneSignal.at_eq_of_eq",
+     "states": "equals a proven definition"
+    },
+    {
+     "name": "CORALean.KleeneSignal.at_eq_uu_iff",
+     "states": "characterizes the result"
+    },
+    {
+     "name": "KleeneSignal.aux_toBoolSignal?_eq_some (private, Specification/FourValuedSignal/Theorems/MinMaxSpec.lean)",
+     "states": "equals a proven definition"
+    },
+    {
+     "name": "KleeneSignal.aux_toBoolSignal_le (private, Specification/KleeneSignal/Theorems/UntilFloatSound.lean)",
+     "states": "bound holds"
+    },
+    {
+     "name": "CORALean.KleeneSignal.combine_spec",
+     "states": "meets its spec"
+    },
+    {
+     "name": "CORALean.KleeneSignal.eq_not_complete",
+     "states": "equals a proven definition"
+    },
+    {
+     "name": "CORALean.KleeneSignal.findIntervals_spec",
+     "states": "meets its spec"
+    },
+    {
+     "name": "CORALean.KleeneSignal.fromBoolSignal_spec",
+     "states": "meets its spec"
+    },
+    {
+     "name": "CORALean.KleeneSignal.indicator_spec",
+     "states": "meets its spec"
+    },
+    {
+     "name": "CORALean.KleeneSignal.isRefinedBy_iff",
+     "states": "characterizes the result"
+    },
+    {
+     "name": "CORALean.KleeneSignal.minMax_spec",
+     "states": "meets its spec"
+    },
+    {
+     "name": "CORALean.KleeneSignal.set_spec",
+     "states": "meets its spec"
+    },
+    {
+     "name": "CORALean.KleeneSignal.toBoolSignal?_eq_none_iff",
+     "states": "characterizes the result"
+    },
+    {
+     "name": "CORALean.KleeneSignal.toBoolSignal_at_iff",
+     "states": "characterizes the result"
+    },
+    {
+     "name": "CORALean.KleeneSignal.toBoolSignal_spec",
+     "states": "meets its spec"
+    },
+    {
+     "name": "CORALean.KleeneSignal.untilFloat_sound",
+     "states": "sound verdict"
+    },
+    {
+     "name": "CORALean.KleeneSignal.until_between_refinements",
+     "states": "states the result"
+    },
+    {
+     "name": "CORALean.KleeneSignal.until_spec",
+     "states": "meets its spec"
+    }
+   ],
+   "status": "proven",
+   "tests": [
+    "tests/global/oracle/test_lean_signals.cpp"
+   ],
+   "rows": [
+    "specification/kleeneSignal/at",
+    "specification/kleeneSignal/eq"
+   ]
+  },
+  "kleeneSignal.combine": {
+   "handler": "src/CORALean/Examples/Oracle/Ops/SignalOps.lean: handleKleeneSignalOp",
+   "lean": [
+    "KleeneSignal.combine"
+   ],
+   "theorems": [
+    {
+     "name": "CORALean.FourValuedSignal.minMax_spec",
+     "states": "meets its spec"
+    },
+    {
+     "name": "CORALean.KleeneSignal.combine_spec",
+     "states": "meets its spec"
+    }
+   ],
+   "status": "proven",
+   "tests": [
+    "tests/global/oracle/test_lean_signals.cpp"
+   ],
+   "rows": [
+    "specification/kleeneSignal/combine",
+    "specification/kleeneSignal/eq",
+    "specification/pointSegmentSignal/combine"
+   ]
+  },
+  "kleeneSignal.findIntervals": {
+   "handler": "src/CORALean/Examples/Oracle/Ops/SignalOps.lean: handleKleeneSignalOp",
+   "lean": [
+    "KleeneSignal.findIntervals"
+   ],
+   "theorems": [
+    {
+     "name": "CORALean.KleeneSignal.findIntervals_spec",
+     "states": "meets its spec"
+    }
+   ],
+   "status": "proven",
+   "tests": [
+    "tests/global/oracle/test_lean_signals.cpp"
+   ],
+   "rows": [
+    "specification/kleeneSignal/eq",
+    "specification/kleeneSignal/findIntervals",
+    "specification/pointSegmentSignal/findIntervals"
+   ]
+  },
+  "kleeneSignal.fromBoolSignal": {
+   "handler": "src/CORALean/Examples/Oracle/Ops/SignalOps.lean: handleKleeneSignalOp",
+   "lean": [
+    "KleeneSignal.fromBoolSignal"
+   ],
+   "theorems": [
+    {
+     "name": "CORALean.KleeneSignal.fromBoolSignal_spec",
+     "states": "meets its spec"
+    }
+   ],
+   "status": "proven",
+   "tests": [
+    "tests/global/oracle/test_lean_signals.cpp"
+   ],
+   "rows": [
+    "specification/kleeneSignal/eq",
+    "specification/kleeneSignal/fromBoolSignal"
+   ]
+  },
+  "kleeneSignal.indicator": {
+   "handler": "src/CORALean/Examples/Oracle/Ops/SignalOps.lean: handleKleeneSignalOp",
+   "lean": [
+    "KleeneSignal.indicator"
+   ],
+   "theorems": [
+    {
+     "name": "CORALean.KleeneSignal.indicator_spec",
+     "states": "meets its spec"
+    }
+   ],
+   "status": "proven",
+   "tests": [
+    "tests/global/oracle/test_lean_signals.cpp"
+   ],
+   "rows": [
+    "specification/kleeneSignal/eq",
+    "specification/kleeneSignal/indicator",
+    "specification/pointSegmentSignal/indicator"
+   ]
+  },
+  "kleeneSignal.isequal": {
+   "handler": "src/CORALean/Examples/Oracle/Ops/SignalOps.lean: handleKleeneSignalOp",
+   "lean": [
+    "KleeneSignal.eq"
+   ],
+   "theorems": [
+    {
+     "name": "CORALean.KleeneSignal.eq_mapTime",
+     "states": "equals a proven definition"
+    },
+    {
+     "name": "CORALean.PointSegmentSignal.eq_iff",
+     "states": "characterizes the result"
+    }
+   ],
+   "status": "proven",
+   "note": "the handler runs `KleeneSignal.eq`, `PointSegmentSignal.eq` of the true and of the unknown part; `eq_iff` states that each holds exactly for equal parts, and the parts of a signal of the request are determined by its values",
+   "tests": [
+    "tests/global/oracle/test_lean_signals.cpp"
+   ],
+   "rows": [
+    "specification/kleeneSignal/eq"
+   ]
+  },
+  "kleeneSignal.kleeneSignal": {
+   "handler": "src/CORALean/Examples/Oracle/Ops/SignalOps.lean: handleKleeneSignalOp",
+   "lean": [],
+   "theorems": [],
+   "status": "trivial",
+   "note": "the constructor stores the time points and values: nothing computed",
+   "tests": [
+    "tests/global/oracle/test_lean_signals.cpp"
+   ],
+   "rows": [
+    "specification/kleeneSignal/eq",
+    "specification/kleeneSignal/kleeneSignal"
+   ]
+  },
+  "kleeneSignal.not": {
+   "handler": "src/CORALean/Examples/Oracle/Ops/SignalOps.lean: handleKleeneSignalOp",
+   "lean": [
+    "KleeneSignal.not"
+   ],
+   "theorems": [
+    {
+     "name": "CORALean.KleeneSignal.not_isValid",
+     "states": "states the result"
+    }
+   ],
+   "status": "proven",
+   "tests": [
+    "tests/global/oracle/test_lean_signals.cpp"
+   ],
+   "rows": [
+    "specification/kleeneSignal/eq",
+    "specification/kleeneSignal/not"
+   ]
+  },
+  "kleeneSignal.or": {
+   "handler": "src/CORALean/Examples/Oracle/Ops/SignalOps.lean: handleKleeneSignalOp",
+   "lean": [
+    "KleeneSignal.or_"
+   ],
+   "theorems": [
+    {
+     "name": "CORALean.KleeneSignal.at_or",
+     "states": "states the result"
+    },
+    {
+     "name": "CORALean.KleeneSignal.or_mapTime",
+     "states": "states the result"
+    }
+   ],
+   "status": "proven",
+   "note": "the handler runs `KleeneSignal.or_`; `at_or` states that the signal is valid, true where some operand is true and false where all are false, on the reals the floats are read as (`or_mapTime`)",
+   "tests": [
+    "tests/global/oracle/test_lean_signals.cpp"
+   ],
+   "rows": [
+    "specification/kleeneSignal/eq",
+    "specification/kleeneSignal/or_",
+    "specification/logicSignal/or"
+   ]
+  },
+  "kleeneSignal.set": {
+   "handler": "src/CORALean/Examples/Oracle/Ops/SignalOps.lean: handleKleeneSignalOp",
+   "lean": [
+    "KleeneSignal.set"
+   ],
+   "theorems": [
+    {
+     "name": "CORALean.KleeneSignal.indicator_spec",
+     "states": "meets its spec"
+    },
+    {
+     "name": "CORALean.KleeneSignal.set_spec",
+     "states": "meets its spec"
+    },
+    {
+     "name": "CORALean.KleeneSignal.until_spec",
+     "states": "meets its spec"
+    }
+   ],
+   "status": "proven",
+   "tests": [
+    "tests/global/oracle/test_lean_signals.cpp"
+   ],
+   "rows": [
+    "specification/kleeneSignal/eq",
+    "specification/kleeneSignal/set",
+    "specification/pointSegmentSignal/set"
+   ]
+  },
+  "kleeneSignal.toBoolSignal": {
+   "handler": "src/CORALean/Examples/Oracle/Ops/SignalOps.lean: handleKleeneSignalOp",
+   "lean": [
+    "KleeneSignal.toBoolSignal",
+    "KleeneSignal.toBoolSignal?"
+   ],
+   "theorems": [
+    {
+     "name": "CORALean.FourValuedSignal.minMax_spec",
+     "states": "meets its spec"
+    },
+    {
+     "name": "CORALean.KleeneSignal.at_eq_join",
+     "states": "equals a proven definition"
+    },
+    {
+     "name": "KleeneSignal.aux_toBoolSignal?_eq_some (private, Specification/FourValuedSignal/Theorems/MinMaxSpec.lean)",
+     "states": "equals a proven definition"
+    },
+    {
+     "name": "KleeneSignal.aux_toBoolSignal_le (private, Specification/KleeneSignal/Theorems/UntilFloatSound.lean)",
+     "states": "bound holds"
+    },
+    {
+     "name": "CORALean.KleeneSignal.isRefinedBy_iff",
+     "states": "characterizes the result"
+    },
+    {
+     "name": "CORALean.KleeneSignal.toBoolSignal?_eq_none_iff",
+     "states": "characterizes the result"
+    },
+    {
+     "name": "CORALean.KleeneSignal.toBoolSignal_at_iff",
+     "states": "characterizes the result"
+    },
+    {
+     "name": "CORALean.KleeneSignal.toBoolSignal_isRefinedBy",
+     "states": "states the result"
+    },
+    {
+     "name": "CORALean.KleeneSignal.toBoolSignal_spec",
+     "states": "meets its spec"
+    },
+    {
+     "name": "CORALean.KleeneSignal.until_between_refinements",
+     "states": "states the result"
+    }
+   ],
+   "status": "proven",
+   "tests": [
+    "tests/global/oracle/test_lean_signals.cpp"
+   ],
+   "rows": [
+    "specification/kleeneSignal/eq",
+    "specification/kleeneSignal/toBoolSignal"
+   ]
+  },
   "krylov.arnoldi": {
    "handler": "src/CORALean/Examples/Oracle/Ops/KrylovOps.lean: handleKrylovOp",
    "lean": [
@@ -9516,6 +9894,7 @@
     "tests/global/oracle/test_lean_signals.cpp"
    ],
    "rows": [
+    "specification/kleeneSignal/eq",
     "specification/pointSegmentSignal/allTrue"
    ]
   },
@@ -9536,6 +9915,8 @@
     "tests/global/oracle/test_lean_signals.cpp"
    ],
    "rows": [
+    "specification/kleeneSignal/and_",
+    "specification/kleeneSignal/eq",
     "specification/logicSignal/and"
    ]
   },
@@ -9563,6 +9944,7 @@
     "tests/global/oracle/test_lean_signals.cpp"
    ],
    "rows": [
+    "specification/kleeneSignal/eq",
     "specification/pointSegmentSignal/anyTrue"
    ]
   },
@@ -9697,7 +10079,10 @@
    "tests": [
     "tests/global/oracle/test_lean_signals.cpp"
    ],
-   "rows": []
+   "rows": [
+    "specification/kleeneSignal/at",
+    "specification/kleeneSignal/eq"
+   ]
   },
   "pointSegmentSignal.combine": {
    "handler": "src/CORALean/Examples/Oracle/Ops/SignalOps.lean: handlePointSegmentSignalOp",
@@ -9719,6 +10104,8 @@
     "tests/global/oracle/test_lean_signals.cpp"
    ],
    "rows": [
+    "specification/kleeneSignal/combine",
+    "specification/kleeneSignal/eq",
     "specification/pointSegmentSignal/combine"
    ]
   },
@@ -9738,6 +10125,7 @@
     "tests/global/oracle/test_lean_signals.cpp"
    ],
    "rows": [
+    "specification/kleeneSignal/eq",
     "specification/pointSegmentSignal/cutAtFirstFallingEdge"
    ]
   },
@@ -9757,6 +10145,8 @@
     "tests/global/oracle/test_lean_signals.cpp"
    ],
    "rows": [
+    "specification/kleeneSignal/eq",
+    "specification/kleeneSignal/findIntervals",
     "specification/pointSegmentSignal/findIntervals"
    ]
   },
@@ -9776,6 +10166,7 @@
     "tests/global/oracle/test_lean_signals.cpp"
    ],
    "rows": [
+    "specification/kleeneSignal/eq",
     "specification/pointSegmentSignal/findLast"
    ]
   },
@@ -9795,6 +10186,8 @@
     "tests/global/oracle/test_lean_signals.cpp"
    ],
    "rows": [
+    "specification/kleeneSignal/eq",
+    "specification/kleeneSignal/indicator",
     "specification/pointSegmentSignal/indicator"
    ]
   },
@@ -9818,7 +10211,9 @@
    "tests": [
     "tests/global/oracle/test_lean_signals.cpp"
    ],
-   "rows": []
+   "rows": [
+    "specification/kleeneSignal/eq"
+   ]
   },
   "pointSegmentSignal.not": {
    "handler": "src/CORALean/Examples/Oracle/Ops/SignalOps.lean: handlePointSegmentSignalOp",
@@ -9840,7 +10235,10 @@
    "tests": [
     "tests/global/oracle/test_lean_signals.cpp"
    ],
-   "rows": []
+   "rows": [
+    "specification/kleeneSignal/eq",
+    "specification/kleeneSignal/not"
+   ]
   },
   "pointSegmentSignal.or": {
    "handler": "src/CORALean/Examples/Oracle/Ops/SignalOps.lean: handlePointSegmentSignalOp",
@@ -9859,6 +10257,8 @@
     "tests/global/oracle/test_lean_signals.cpp"
    ],
    "rows": [
+    "specification/kleeneSignal/eq",
+    "specification/kleeneSignal/or_",
     "specification/logicSignal/or"
    ]
   },
@@ -9872,6 +10272,7 @@
     "tests/global/oracle/test_lean_signals.cpp"
    ],
    "rows": [
+    "specification/kleeneSignal/eq",
     "specification/pointSegmentSignal/pointSegmentSignal"
    ]
   },
@@ -9943,6 +10344,8 @@
     "tests/global/oracle/test_lean_signals.cpp"
    ],
    "rows": [
+    "specification/kleeneSignal/eq",
+    "specification/kleeneSignal/set",
     "specification/pointSegmentSignal/set"
    ]
   },
@@ -14424,6 +14827,131 @@
     "contSet/taylm/mtimes",
     "contSet/taylm/uplus",
     "coracpp/taylm/from_sets"
+   ]
+  },
+  "tentativeKleeneSignal.emptySignal": {
+   "handler": "src/CORALean/Examples/Oracle/Ops/SignalOps.lean: handleTentativeKleeneSignalOp",
+   "lean": [
+    "TentativeKleeneSignal.emptySignal"
+   ],
+   "theorems": [
+    {
+     "name": "CORALean.TentativeKleeneSignal.emptySignal_spec",
+     "states": "meets its spec"
+    },
+    {
+     "name": "aux_getVerdict_single_ap (private, Specification/OnlineReachSetAnalyzer/Theorems/GetVerdictAp.lean)",
+     "states": "states the result"
+    }
+   ],
+   "status": "proven",
+   "tests": [
+    "tests/global/oracle/test_lean_signals.cpp"
+   ],
+   "rows": [
+    "specification/kleeneSignal/eq",
+    "specification/tentativeKleeneSignal/emptySignal"
+   ]
+  },
+  "tentativeKleeneSignal.getInterval": {
+   "handler": "src/CORALean/Examples/Oracle/Ops/SignalOps.lean: handleTentativeKleeneSignalOp",
+   "lean": [
+    "TentativeKleeneSignal.getInterval"
+   ],
+   "theorems": [
+    {
+     "name": "CORALean.TentativeKleeneSignal.getInterval_mapTime",
+     "states": "states the result"
+    },
+    {
+     "name": "CORALean.TentativeKleeneSignal.getInterval_spec",
+     "states": "meets its spec"
+    }
+   ],
+   "status": "proven",
+   "tests": [
+    "tests/global/oracle/test_lean_signals.cpp"
+   ],
+   "rows": [
+    "specification/kleeneSignal/eq",
+    "specification/tentativeKleeneSignal/getInterval"
+   ]
+  },
+  "tentativeKleeneSignal.observe": {
+   "handler": "src/CORALean/Examples/Oracle/Ops/SignalOps.lean: handleTentativeKleeneSignalOp",
+   "lean": [
+    "TentativeKleeneSignal.observe"
+   ],
+   "theorems": [
+    {
+     "name": "CORALean.TentativeKleeneSignal.observe_spec",
+     "states": "meets its spec"
+    }
+   ],
+   "status": "proven",
+   "tests": [
+    "tests/global/oracle/test_lean_signals.cpp"
+   ],
+   "rows": [
+    "specification/kleeneSignal/eq",
+    "specification/tentativeKleeneSignal/observe"
+   ]
+  },
+  "tentativeKleeneSignal.setInvalid": {
+   "handler": "src/CORALean/Examples/Oracle/Ops/SignalOps.lean: handleTentativeKleeneSignalOp",
+   "lean": [
+    "TentativeKleeneSignal.setInvalid"
+   ],
+   "theorems": [
+    {
+     "name": "CORALean.TentativeKleeneSignal.setInvalid_mapTime",
+     "states": "states the result"
+    },
+    {
+     "name": "CORALean.TentativeKleeneSignal.setInvalid_spec",
+     "states": "meets its spec"
+    }
+   ],
+   "status": "proven",
+   "tests": [
+    "tests/global/oracle/test_lean_signals.cpp"
+   ],
+   "rows": [
+    "specification/kleeneSignal/eq",
+    "specification/tentativeKleeneSignal/setInvalid"
+   ]
+  },
+  "tentativeKleeneSignal.tentativeKleeneSignal": {
+   "handler": "src/CORALean/Examples/Oracle/Ops/SignalOps.lean: handleTentativeKleeneSignalOp",
+   "lean": [],
+   "theorems": [],
+   "status": "trivial",
+   "note": "the constructor stores the two signals: nothing computed",
+   "tests": [
+    "tests/global/oracle/test_lean_signals.cpp"
+   ],
+   "rows": [
+    "specification/kleeneSignal/eq",
+    "specification/tentativeKleeneSignal/tentativeKleeneSignal"
+   ]
+  },
+  "tentativeKleeneSignal.toFourValued": {
+   "handler": "src/CORALean/Examples/Oracle/Ops/SignalOps.lean: handleTentativeKleeneSignalOp",
+   "lean": [
+    "TentativeKleeneSignal.toFourValued"
+   ],
+   "theorems": [
+    {
+     "name": "CORALean.TentativeKleeneSignal.toFourValued_spec",
+     "states": "meets its spec"
+    }
+   ],
+   "status": "proven",
+   "tests": [
+    "tests/global/oracle/test_lean_signals.cpp"
+   ],
+   "rows": [
+    "specification/kleeneSignal/eq"
    ]
   },
   "trajectoryAnalyzer.analyze": {
@@ -23494,6 +24022,18 @@
   },
   "tests/global/oracle/test_lean_signals.cpp": {
    "ops": [
+    "kleeneSignal.and",
+    "kleeneSignal.at",
+    "kleeneSignal.combine",
+    "kleeneSignal.findIntervals",
+    "kleeneSignal.fromBoolSignal",
+    "kleeneSignal.indicator",
+    "kleeneSignal.isequal",
+    "kleeneSignal.kleeneSignal",
+    "kleeneSignal.not",
+    "kleeneSignal.or",
+    "kleeneSignal.set",
+    "kleeneSignal.toBoolSignal",
     "pointSegmentSignal.allTrue",
     "pointSegmentSignal.and",
     "pointSegmentSignal.anyTrue",
@@ -23507,18 +24047,137 @@
     "pointSegmentSignal.not",
     "pointSegmentSignal.or",
     "pointSegmentSignal.pointSegmentSignal",
-    "pointSegmentSignal.set"
+    "pointSegmentSignal.set",
+    "tentativeKleeneSignal.emptySignal",
+    "tentativeKleeneSignal.getInterval",
+    "tentativeKleeneSignal.observe",
+    "tentativeKleeneSignal.setInvalid",
+    "tentativeKleeneSignal.tentativeKleeneSignal",
+    "tentativeKleeneSignal.toFourValued"
    ],
    "certified": true,
    "rows": {
+    "specification/kleeneSignal/and_": {
+     "ops": [
+      "kleeneSignal.and",
+      "pointSegmentSignal.and"
+     ],
+     "certified": true
+    },
+    "specification/kleeneSignal/at": {
+     "ops": [
+      "kleeneSignal.at",
+      "pointSegmentSignal.at"
+     ],
+     "certified": true
+    },
+    "specification/kleeneSignal/combine": {
+     "ops": [
+      "kleeneSignal.combine",
+      "pointSegmentSignal.combine"
+     ],
+     "certified": true
+    },
+    "specification/kleeneSignal/eq": {
+     "ops": [
+      "kleeneSignal.and",
+      "kleeneSignal.at",
+      "kleeneSignal.combine",
+      "kleeneSignal.findIntervals",
+      "kleeneSignal.fromBoolSignal",
+      "kleeneSignal.indicator",
+      "kleeneSignal.isequal",
+      "kleeneSignal.kleeneSignal",
+      "kleeneSignal.not",
+      "kleeneSignal.or",
+      "kleeneSignal.set",
+      "kleeneSignal.toBoolSignal",
+      "pointSegmentSignal.allTrue",
+      "pointSegmentSignal.and",
+      "pointSegmentSignal.anyTrue",
+      "pointSegmentSignal.at",
+      "pointSegmentSignal.combine",
+      "pointSegmentSignal.cutAtFirstFallingEdge",
+      "pointSegmentSignal.findIntervals",
+      "pointSegmentSignal.findLast",
+      "pointSegmentSignal.indicator",
+      "pointSegmentSignal.isequal",
+      "pointSegmentSignal.not",
+      "pointSegmentSignal.or",
+      "pointSegmentSignal.pointSegmentSignal",
+      "pointSegmentSignal.set",
+      "tentativeKleeneSignal.emptySignal",
+      "tentativeKleeneSignal.getInterval",
+      "tentativeKleeneSignal.observe",
+      "tentativeKleeneSignal.setInvalid",
+      "tentativeKleeneSignal.tentativeKleeneSignal",
+      "tentativeKleeneSignal.toFourValued"
+     ],
+     "certified": true
+    },
+    "specification/kleeneSignal/findIntervals": {
+     "ops": [
+      "kleeneSignal.findIntervals",
+      "pointSegmentSignal.findIntervals"
+     ],
+     "certified": true
+    },
+    "specification/kleeneSignal/fromBoolSignal": {
+     "ops": [
+      "kleeneSignal.fromBoolSignal"
+     ],
+     "certified": true
+    },
+    "specification/kleeneSignal/indicator": {
+     "ops": [
+      "kleeneSignal.indicator",
+      "pointSegmentSignal.indicator"
+     ],
+     "certified": true
+    },
+    "specification/kleeneSignal/kleeneSignal": {
+     "ops": [
+      "kleeneSignal.kleeneSignal"
+     ],
+     "certified": true
+    },
+    "specification/kleeneSignal/not": {
+     "ops": [
+      "kleeneSignal.not",
+      "pointSegmentSignal.not"
+     ],
+     "certified": true
+    },
+    "specification/kleeneSignal/or_": {
+     "ops": [
+      "kleeneSignal.or",
+      "pointSegmentSignal.or"
+     ],
+     "certified": true
+    },
+    "specification/kleeneSignal/set": {
+     "ops": [
+      "kleeneSignal.set",
+      "pointSegmentSignal.set"
+     ],
+     "certified": true
+    },
+    "specification/kleeneSignal/toBoolSignal": {
+     "ops": [
+      "kleeneSignal.toBoolSignal"
+     ],
+     "certified": true
+    },
     "specification/logicSignal/and": {
      "ops": [
+      "kleeneSignal.and",
       "pointSegmentSignal.and"
      ],
      "certified": true
     },
     "specification/logicSignal/or": {
      "ops": [
+      "kleeneSignal.or",
       "pointSegmentSignal.or"
      ],
      "certified": true
@@ -23537,6 +24196,7 @@
     },
     "specification/pointSegmentSignal/combine": {
      "ops": [
+      "kleeneSignal.combine",
       "pointSegmentSignal.combine"
      ],
      "certified": true
@@ -23549,6 +24209,7 @@
     },
     "specification/pointSegmentSignal/findIntervals": {
      "ops": [
+      "kleeneSignal.findIntervals",
       "pointSegmentSignal.findIntervals"
      ],
      "certified": true
@@ -23561,6 +24222,7 @@
     },
     "specification/pointSegmentSignal/indicator": {
      "ops": [
+      "kleeneSignal.indicator",
       "pointSegmentSignal.indicator"
      ],
      "certified": true
@@ -23573,7 +24235,38 @@
     },
     "specification/pointSegmentSignal/set": {
      "ops": [
+      "kleeneSignal.set",
       "pointSegmentSignal.set"
+     ],
+     "certified": true
+    },
+    "specification/tentativeKleeneSignal/emptySignal": {
+     "ops": [
+      "tentativeKleeneSignal.emptySignal"
+     ],
+     "certified": true
+    },
+    "specification/tentativeKleeneSignal/getInterval": {
+     "ops": [
+      "tentativeKleeneSignal.getInterval"
+     ],
+     "certified": true
+    },
+    "specification/tentativeKleeneSignal/observe": {
+     "ops": [
+      "tentativeKleeneSignal.observe"
+     ],
+     "certified": true
+    },
+    "specification/tentativeKleeneSignal/setInvalid": {
+     "ops": [
+      "tentativeKleeneSignal.setInvalid"
+     ],
+     "certified": true
+    },
+    "specification/tentativeKleeneSignal/tentativeKleeneSignal": {
+     "ops": [
+      "tentativeKleeneSignal.tentativeKleeneSignal"
      ],
      "certified": true
     }
