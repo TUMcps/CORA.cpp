@@ -1,4 +1,4 @@
-// priv_full_dim - whether a polytope has an interior: numerically, or by the slack of its halfspaces
+// priv_full_dim - whether a polytope has an interior: numerically, or by the slack of halfspaces
 //
 // Numerical: vertices and one-dimensional sets by their span (is_full_dim_subspace); a halfspace
 // set without equalities if no pair of opposite rows is flat or empty and the largest slack of all
