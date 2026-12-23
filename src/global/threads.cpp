@@ -151,6 +151,38 @@ void aux_apply(int n) {
     detail::set_backend_threads(n);
 }
 
+/// The pools of every operation at one thread for a scope, then the width of before.
+class OneThreadEach {
+  public:
+    OneThreadEach() : previous_(max_threads()) { set_num_threads(1); }
+    ~OneThreadEach() { set_num_threads(previous_); }
+    OneThreadEach(const OneThreadEach &) = delete;
+    OneThreadEach &operator=(const OneThreadEach &) = delete;
+
+  private:
+    int previous_;
+};
+
+/// Runs f(0), ..., f(n - 1) on a thread each and returns what each threw (null: nothing); the
+/// threads are joined when their vector leaves the scope, also if one cannot start.
+std::vector<std::exception_ptr> aux_run(std::size_t n, const std::function<void(std::size_t)> &f) {
+    std::vector<std::exception_ptr> failures(n);
+    {
+        std::vector<std::jthread> pool;
+        pool.reserve(n);
+        for (std::size_t i = 0; i < n; ++i) {
+            pool.emplace_back([&failures, &f, i] {
+                try {
+                    f(i);
+                } catch (...) {
+                    failures[i] = std::current_exception();
+                }
+            });
+        }
+    }
+    return failures;
+}
+
 } // namespace
 
 
@@ -225,32 +257,11 @@ int max_threads() {
 
 // An exception that leaves a thread ends the program: each is caught and rethrown by the caller.
 void run_threads(std::size_t n, const std::function<void(std::size_t)> &f) {
-    // 1. one slot for the failure of each call
-    std::vector<std::exception_ptr> failures(n);
-    const auto call = [&](std::size_t i) {
-        try {
-            f(i);
-        } catch (...) {
-            failures[i] = std::current_exception();
-        }
-    };
-    // 2. the threads are the parallelism: the pools inside an operation stay at one thread
-    const int previous = max_threads();
-    set_num_threads(1);
-    // 3. one thread per call, joined when the vector leaves the scope (also if one cannot start)
-    try {
-        std::vector<std::jthread> pool;
-        pool.reserve(n);
-        for (std::size_t i = 0; i < n; ++i) {
-            pool.emplace_back(call, i);
-        }
-    } catch (...) {
-        set_num_threads(previous);
-        throw;
-    }
-    // 4. the width of before
-    set_num_threads(previous);
-    // 5. the first failure, to the caller
+    // 1. the threads are the parallelism: the pools inside an operation stay at one thread
+    const OneThreadEach narrow;
+    // 2. one thread per call, each failure kept
+    const std::vector<std::exception_ptr> failures = aux_run(n, f);
+    // 3. the first failure, to the caller
     for (const std::exception_ptr &failure : failures) {
         if (failure) {
             std::rethrow_exception(failure);
