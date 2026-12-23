@@ -281,6 +281,7 @@ KrylovOutputs aux_rows_of(const VerifyKrylovVectors &v, int64_t n) {
 /// The vectors c, G, uc, GU from their rows, h of them in G.
 VerifyKrylovVectors aux_vectors_of(const KrylovOutputs &rows, size_t h) {
     std::vector<std::vector<double>> v;
+    v.reserve(size_t(rows.o));
     for (int64_t r = 0; r < rows.o; ++r) {
         v.emplace_back(rows.val.begin() + std::ptrdiff_t(rows.row_ptr[size_t(r)]),
                        rows.val.begin() + std::ptrdiff_t(rows.row_ptr[size_t(r + 1)]));
@@ -293,6 +294,7 @@ VerifyKrylovVectors aux_vectors_of(const KrylovOutputs &rows, size_t h) {
 /// priv_krylov_scale with S^-1: S A' S^-1, the start vectors S C' l and the rows (S^-1 v)'.
 void aux_scale(Data &data, Directions &dirs, double horizon) {
     std::vector<std::vector<double>> w;
+    w.reserve(dirs.list.size());
     for (const Direction &dir : dirs.list) {
         w.push_back(dir.w);
     }
