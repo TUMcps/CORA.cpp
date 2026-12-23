@@ -914,7 +914,6 @@ struct SoundPass {
     std::vector<std::vector<char>> flag; // flag[q][k]: step k verified for halfspace q
     // hidden[q][k]: the error alone keeps the time point k from an answer for halfspace q
     std::vector<std::vector<char>> hidden;
-    bool hit_after_end = false; // the last time point, rounded past the horizon, would be a hit
 };
 
 /// LinearSys.verifySupportPassFloat: N steps of dt; falsification at k dt <= T only. An overflow
@@ -1125,8 +1124,6 @@ SoundPass aux_sound_pass(const Tensor &A, Expmat &E, const SoundRun &run, const 
                 continue;
             }
             const ExactTime t = step.times(static_cast<std::uint32_t>(k));
-            out.hit_after_end =
-                out.hit_after_end || (T < t && k == N && aux_required(run.window[q], T));
             if (t <= T && aux_required(run.window[q], t)) {
                 out.hit = aux_falsification(R0, ltg, r, t.nearest(), low);
             }
@@ -1268,33 +1265,6 @@ bool aux_hides_open_time(const SoundPass &pass, const std::vector<ExactIntervals
     return false;
 }
 
-/// The step size next to dt (closer than 1e-12, relative) with a whole number of steps to the time
-/// `to` that end at it or, by rounding only, just after it; dt if there is none.
-double aux_step_onto(const ExactTime &to, double dt) {
-    const double end = to.nearest(), count = std::round(end / dt);
-    if (!(count >= 1 && count < double(std::numeric_limits<int>::max())) ||
-        std::abs(count * dt - end) > numerics::kAtMaxStep * end) {
-        return dt;
-    }
-    const auto k = static_cast<std::uint32_t>(count);
-    double step = end / count;
-    while (ExactTime(step).times(k) < to) {
-        step = std::nextafter(step, std::numeric_limits<double>::infinity());
-    }
-    return step;
-}
-
-/// The hit at the horizon that N steps of dt miss because they end just after it: the pass with the
-/// largest step size below dt whose N steps do not.
-std::optional<Falsification> aux_hit_at_end(const Tensor &A, Expmat &E, const SoundRun &run,
-                                            const Zonotope &R0, double dt, int N,
-                                            const ExactTime &T) {
-    while (T < ExactTime(dt).times(static_cast<std::uint32_t>(N))) {
-        dt = std::nextafter(dt, 0.0);
-    }
-    return aux_sound_pass(A, E, run, R0, dt, N, T, E.sparse_a).hit;
-}
-
 /// The proven run: its result, or that no step size lets it answer (then without a verdict).
 struct SoundVerdict {
     VerifyResult res;
@@ -1355,12 +1325,7 @@ SoundVerdict aux_verify_sound(const LinearSys &sys, const Zonotope &R0, const Zo
     const ExactTime T(t_final);
     ExactTime tf = T;
     std::vector<ExactIntervals> unsat = aux_open_times<ExactTime>(rows, t_final);
-    // the steps end at the horizon; not on lean, whose run is the proven one
-    const bool onto_end = bound.reach == Reach::unless_hidden && !certifies(A);
     while (true) {
-        if (onto_end) {
-            dt = aux_step_onto(tf, dt);
-        }
         // a pass of dt to tf: falsified, undecided, or its verified steps removed
         const std::optional<int> count = aux_steps_to(tf, dt);
         if (!count) {
@@ -1396,12 +1361,6 @@ SoundVerdict aux_verify_sound(const LinearSys &sys, const Zonotope &R0, const Zo
         if (pass.kind == SoundPass::Kind::falsified) {
             res.falsification = pass.hit;
             return finish();
-        }
-        if (onto_end && pass.hit_after_end) {
-            res.falsification = aux_hit_at_end(A, E, run, R0, dt, N, T);
-            if (res.falsification) {
-                return finish();
-            }
         }
         // the verified steps leave the unverified times
         bool all_verified = true;

@@ -126,7 +126,6 @@ inline constexpr double kTimeStepMatch = 1e-9; ///< adaptive reach: step sizes t
 inline constexpr double kTimeRound = 1e-14;    ///< times this close are the same instant
 /// STL: a window bound this near a multiple of the step is that multiple.
 inline constexpr double kStepMultiple = 1e-10;
-inline constexpr double kAtMaxStep = 1e-12;   ///< a step this close to the maximum is the maximum
 inline constexpr double kMinTimeStep = 1e-12; ///< below this step size an adaptive pass gives up
 inline constexpr double kMinWindow = 1e-6;    ///< verify: the shortest time window over the horizon
 inline constexpr double kKrylovMinTimeStep = 1e-10; ///< Krylov verify: below this step it gives up

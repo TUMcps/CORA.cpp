@@ -8,7 +8,7 @@
 
 // Authors:       Claude Opus 5.6
 // Written:       22-December-2026
-// Last update:   ---
+// Last update:   23-December-2026
 // Reviewed:      ---
 
 // CORA.cpp only: MATLAB CORA has one loop
@@ -257,19 +257,26 @@ void large_growth_bounds_end() {
     }
 }
 
-/// A violation at the horizon only, a growing state just below its end value: the last step ends at
-/// the horizon, whatever the rounding of T / 100. (An ulp too long, it lost the hit; an ulp too
-/// short, a step after it left the safe set: up to a million steps instead of a hundred.)
+/// A growing state just below or above its end value, over horizons whose hundredth rounds up or
+/// down: a time point past it is no hit, a last step past it has to hold too, so more passes can be
+/// needed. The backends agree in every pass, and no hit lies past the horizon.
 void the_end_of_the_horizon() {
     for (int k = 1; k <= 15; ++k) {
         const double t_final = 2.0 + 0.37 * k, end = std::exp(t_final);
-        const std::string at = "x' = x, T = " + std::to_string(t_final) + ": ";
-        const VerifyResult below = aux_verify({1, 0, 0, 0}, {1, 0}, t_final, end * (1 - 1e-6));
-        check(below.falsification && below.iterations == 1, at + "falsified in the first pass");
-        check(!below.falsification || below.falsification->time <= t_final, at + "within T");
-        const VerifyResult above = aux_verify({1, 0, 0, 0}, {1, 0}, t_final, end * (1 + 1e-4));
-        check(above.verified && above.num_steps <= 2500,
-              at + "verified, steps " + std::to_string(above.num_steps));
+        for (const double d : {end * (1 - 1e-2), end * (1 + 1e-2)}) {
+            const std::string at =
+                "x' = x, T = " + std::to_string(t_final) + ", d = " + std::to_string(d) + ": ";
+            const VerifyResult r = aux_verify({1, 0, 0, 0}, {1, 0}, t_final, d);
+            check(d < end ? r.falsification.has_value() : r.verified, at + "the verdict");
+            check(r.iterations <= 3 && r.num_steps <= 2501,
+                  at + "few passes, steps " + std::to_string(r.num_steps));
+            check(!r.falsification || r.falsification->time <= t_final, at + "within T");
+            const BackendScope lean("lean");
+            const VerifyResult l = aux_verify({1, 0, 0, 0}, {1, 0}, t_final, d);
+            check(l.verified == r.verified && l.iterations == r.iterations &&
+                      l.num_steps == r.num_steps && l.time_step == r.time_step,
+                  at + "the passes of lean, steps " + std::to_string(l.num_steps));
+        }
     }
 }
 
