@@ -17,6 +17,7 @@
 // ORACLE: contDynamics/@nonlinearSys/reach_adaptive.m
 // ORACLE: coracpp/expr/enclose
 // ORACLE: coracpp/expr/diff
+// ORACLE: coracpp/nonlinearSys/enclosure
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 

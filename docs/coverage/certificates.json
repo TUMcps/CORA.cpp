@@ -7709,12 +7709,16 @@
    "status": "proven",
    "note": "the layers by kind, each with its `Layer.<kind>_encloses` (the kind `poly` is the variant; `conv` is `Layer.conv2d`, a transposed convolution of stride one as that layer at the flipped geometry)",
    "tests": [
+    "tests/global/oracle/test_lean_nn_activation_layers.cpp",
     "tests/global/oracle/test_lean_nn_batch.cpp",
     "tests/global/oracle/test_lean_nn_evaluate.cpp",
     "tests/global/oracle/test_lean_nn_layers.cpp",
     "tests/global/oracle/test_lean_nn_verify.cpp"
    ],
    "rows": [
+    "coracpp/neuralNetwork/product_layer",
+    "coracpp/neuralNetwork/reciprocal_layer",
+    "coracpp/neuralNetwork/sign_layer",
     "nn/layers/computeApproxPoly",
     "nn/layers/evaluatePolyZonotope",
     "nn/layers/evaluateZonotopeBatch",
@@ -8423,6 +8427,97 @@
     "nn/layers/getMergeBuckets"
    ]
   },
+  "nnLayer.productLine": {
+   "handler": "src/CORALean/Examples/Oracle/Ops/NnOps.lean: handleNnLayerOp",
+   "lean": [
+    "productLine"
+   ],
+   "theorems": [
+    {
+     "name": "CORALean.productLine_encloses",
+     "states": "encloses"
+    }
+   ],
+   "status": "proven",
+   "tests": [
+    "tests/global/oracle/test_lean_nn_activation_layers.cpp"
+   ],
+   "rows": [
+    "coracpp/neuralNetwork/product_layer",
+    "coracpp/neuralNetwork/reciprocal_layer",
+    "coracpp/neuralNetwork/sign_layer"
+   ]
+  },
+  "nnLayer.relaxation": {
+   "handler": "src/CORALean/Examples/Oracle/Ops/NnOps.lean: handleNnLayerOp",
+   "lean": [
+    "signRelaxation",
+    "squareChordTangentRelaxation",
+    "expChordRelaxation",
+    "reciprocalRelaxation",
+    "cubeRelaxation",
+    "inverseRelaxation",
+    "softplusLineRelaxation",
+    "rootLineRelaxation",
+    "invSqrtRootLineRelaxation",
+    "trigRelaxation",
+    "reluRelaxation"
+   ],
+   "theorems": [
+    {
+     "name": "CORALean.signRelaxation_encloses",
+     "states": "encloses"
+    },
+    {
+     "name": "CORALean.squareChordTangentRelaxation_encloses",
+     "states": "encloses"
+    },
+    {
+     "name": "CORALean.expChordRelaxation_enclosesWhere",
+     "states": "encloses"
+    },
+    {
+     "name": "CORALean.reciprocalRelaxation_encloses",
+     "states": "encloses"
+    },
+    {
+     "name": "CORALean.cubeRelaxation_encloses",
+     "states": "encloses"
+    },
+    {
+     "name": "CORALean.inverseRelaxation_encloses",
+     "states": "encloses"
+    },
+    {
+     "name": "CORALean.softplusLineRelaxation_enclosesWhere",
+     "states": "encloses"
+    },
+    {
+     "name": "CORALean.rootLineRelaxation_enclosesWhere",
+     "states": "encloses"
+    },
+    {
+     "name": "CORALean.invSqrtRootLineRelaxation_enclosesWhere",
+     "states": "encloses"
+    },
+    {
+     "name": "CORALean.trigRelaxation_encloses",
+     "states": "encloses"
+    },
+    {
+     "name": "CORALean.reluRelaxation_encloses",
+     "states": "encloses"
+    }
+   ],
+   "status": "proven",
+   "note": "the handler runs one relaxation per `kind` at each neuron's box, each with its theorem; those of exp and softplus hold where `u` is at most 2^k / 2, which this op does not check (no ORACLE test asks it for them; `trigRelaxation_encloses` holds on every box)",
+   "tests": [
+    "tests/global/oracle/test_lean_nn_trig_lines.cpp"
+   ],
+   "rows": [
+    "coracpp/neuralNetwork/trig_lines"
+   ]
+  },
   "nonlinDASys.linError": {
    "handler": "src/CORALean/Examples/Oracle/Ops/NonlinDASysOps.lean: handleNonlinDASysOp",
    "lean": [
@@ -8544,7 +8639,9 @@
     "contDynamics/nonlinearSys/nonlinearSys",
     "contDynamics/nonlinearSys/post",
     "coracpp/expr/build",
-    "coracpp/expr/diff"
+    "coracpp/expr/diff",
+    "coracpp/expr/enclose",
+    "coracpp/nonlinearSys/enclosure"
    ]
   },
   "nonlinearSys.linReachAdaptive": {
@@ -8596,7 +8693,10 @@
    "rows": [
     "contDynamics/contDynamics/linReach",
     "contDynamics/nonlinearSys/linReach_adaptive",
-    "contDynamics/nonlinearSys/priv_abstractionError_adaptive"
+    "contDynamics/nonlinearSys/priv_abstractionError_adaptive",
+    "coracpp/expr/diff",
+    "coracpp/expr/enclose",
+    "coracpp/nonlinearSys/enclosure"
    ]
   },
   "nonlinearSys.linReachPoly": {
@@ -8626,7 +8726,10 @@
     "contDynamics/nonlinearSys/initReach",
     "contDynamics/nonlinearSys/post",
     "contSet/polyZonotope/enclose",
-    "contSet/polyZonotope/zonotope"
+    "contSet/polyZonotope/zonotope",
+    "coracpp/expr/diff",
+    "coracpp/expr/enclose",
+    "coracpp/nonlinearSys/enclosure"
    ]
   },
   "nonlinearSys.linReachPolyAdaptivePass": {
@@ -8740,7 +8843,10 @@
     "contDynamics/nonlinearSys/priv_abstractionError_adaptive",
     "contDynamics/nonlinearSys/priv_precompStatError_adaptive",
     "contDynamics/nonlinearSys/reach_adaptive",
-    "contSet/polyZonotope/priv_reduceAdaptive"
+    "contSet/polyZonotope/priv_reduceAdaptive",
+    "coracpp/expr/diff",
+    "coracpp/expr/enclose",
+    "coracpp/nonlinearSys/enclosure"
    ]
   },
   "nonlinearSys.reachAdaptive": {
@@ -8767,7 +8873,10 @@
    "rows": [
     "contDynamics/contDynamics/reach",
     "contDynamics/nonlinearSys/linReach_adaptive",
-    "contDynamics/nonlinearSys/reach_adaptive"
+    "contDynamics/nonlinearSys/reach_adaptive",
+    "coracpp/expr/diff",
+    "coracpp/expr/enclose",
+    "coracpp/nonlinearSys/enclosure"
    ]
   },
   "nonlinearSys.reachPolyAdaptive": {
@@ -18651,7 +18760,7 @@
      "ops": [
       "linearSys.canonicalForm"
      ],
-     "certified": false
+     "certified": true
     },
     "contDynamics/linearSys/isCanonicalForm": {
      "ops": [
@@ -19327,6 +19436,36 @@
     }
    }
   },
+  "tests/global/oracle/test_lean_nn_activation_layers.cpp": {
+   "ops": [
+    "neuralNetwork.evaluate",
+    "nnLayer.productLine"
+   ],
+   "certified": true,
+   "rows": {
+    "coracpp/neuralNetwork/product_layer": {
+     "ops": [
+      "neuralNetwork.evaluate",
+      "nnLayer.productLine"
+     ],
+     "certified": true
+    },
+    "coracpp/neuralNetwork/reciprocal_layer": {
+     "ops": [
+      "neuralNetwork.evaluate",
+      "nnLayer.productLine"
+     ],
+     "certified": true
+    },
+    "coracpp/neuralNetwork/sign_layer": {
+     "ops": [
+      "neuralNetwork.evaluate",
+      "nnLayer.productLine"
+     ],
+     "certified": true
+    }
+   }
+  },
   "tests/global/oracle/test_lean_nn_backprop_zonotope.cpp": {
    "ops": [
     "neuralNetwork.backpropZonotopeBatch",
@@ -19840,6 +19979,20 @@
     }
    }
   },
+  "tests/global/oracle/test_lean_nn_trig_lines.cpp": {
+   "ops": [
+    "nnLayer.relaxation"
+   ],
+   "certified": true,
+   "rows": {
+    "coracpp/neuralNetwork/trig_lines": {
+     "ops": [
+      "nnLayer.relaxation"
+     ],
+     "certified": true
+    }
+   }
+  },
   "tests/global/oracle/test_lean_nn_verify.cpp": {
    "ops": [
     "conZonotope.fourierMotzkinBounds",
@@ -20291,6 +20444,36 @@
     "contDynamics/nonlinearSys/reach_adaptive": {
      "ops": [
       "nonlinearSys.reach"
+     ],
+     "certified": true
+    },
+    "coracpp/expr/diff": {
+     "ops": [
+      "nonlinearSys.linReach",
+      "nonlinearSys.linReachAdaptivePass",
+      "nonlinearSys.linReachPoly",
+      "nonlinearSys.reach",
+      "nonlinearSys.reachAdaptive"
+     ],
+     "certified": true
+    },
+    "coracpp/expr/enclose": {
+     "ops": [
+      "nonlinearSys.linReach",
+      "nonlinearSys.linReachAdaptivePass",
+      "nonlinearSys.linReachPoly",
+      "nonlinearSys.reach",
+      "nonlinearSys.reachAdaptive"
+     ],
+     "certified": true
+    },
+    "coracpp/nonlinearSys/enclosure": {
+     "ops": [
+      "nonlinearSys.linReach",
+      "nonlinearSys.linReachAdaptivePass",
+      "nonlinearSys.linReachPoly",
+      "nonlinearSys.reach",
+      "nonlinearSys.reachAdaptive"
      ],
      "certified": true
     }
