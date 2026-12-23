@@ -163,7 +163,7 @@ void random_lists(const std::string &b) {
             if (kind == 0) {
                 const Tensor W = Tensor::from_data(rng.uniform(4, -1.0, 1.0), {2, 2}),
                              c = Tensor::from_data(rng.uniform(2, -1.0, 1.0), {2});
-                list.push_back(Linear(W, c));
+                list.emplace_back(Linear(W, c));
                 expected = expected.matmul(W.matrix_transpose()) + c;
             } else {
                 list.push_back(kind == 1   ? AnyLayer(ReLU(2))

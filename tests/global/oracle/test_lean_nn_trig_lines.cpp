@@ -18,11 +18,8 @@
 #include "oracle_testing.h"
 #include "testing.h"
 
-#include <cstddef>
 #include <cstdint>
 #include <string>
-#include <utility>
-#include <vector>
 
 using namespace cora;
 using namespace cora::nn;

@@ -19,7 +19,6 @@
 #include "nn/layer/private/priv_windows.h"
 #include "testing.h"
 
-#include <algorithm>
 #include <cmath>
 #include <cstddef>
 #include <cstdint>
@@ -92,6 +91,7 @@ void gathers_pick_the_inputs(const std::string &b) {
     bool same = true;
     for (int trial = 0; trial < 20; ++trial) {
         std::vector<int64_t> index;
+        index.reserve(3 * 4);
         for (int e = 0; e < 3 * 4; ++e) {
             index.push_back(int64_t(std::floor(rng.uniform(-1.0, 5.0 - 1e-9))));
         }

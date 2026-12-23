@@ -32,7 +32,6 @@
 using namespace cora;
 using namespace cora::nn;
 using test::check;
-using test::close;
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 

@@ -28,6 +28,7 @@
 #include "oracle_testing.h"
 #include "testing.h"
 
+#include <cstddef>
 #include <cstdint>
 #include <string>
 #include <vector>
@@ -52,6 +53,7 @@ void aux_check(const std::string &label, const NeuralNetwork &nn, const lean::Nn
     // the input's generators, then those of the activation
     const int64_t h = Z.nr_generators(), m = b.shape()[0];
     std::vector<int64_t> keep;
+    keep.reserve(std::size_t(h + m));
     for (int64_t j = 0; j < h; ++j) {
         keep.push_back(j);
     }
