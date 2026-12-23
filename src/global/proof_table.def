@@ -118,6 +118,7 @@ PROOF_OP(
     "nothing to prove: an accessor: the dimension of the parsed set",
     "",
     "")
+PROOF_OP("conPolyZono.empty", proven, "", "CORALean.Float.ConPolyZono.empty_exact", "")
 PROOF_OP("conPolyZono.exactPlus", proven, "", "CORALean.Float.ConPolyZono.exactPlus_outer", "")
 PROOF_OP(
     "conPolyZono.getSubset",
@@ -144,6 +145,13 @@ PROOF_OP(
     "")
 PROOF_OP("conPolyZono.ofZonotope", proven, "", "CORALean.Float.Zonotope.conPolyZono_contains", "")
 PROOF_OP("conPolyZono.plus", proven, "", "CORALean.Float.ConPolyZono.plus_outer", "")
+PROOF_OP(
+    "conPolyZono.polyZonotope",
+    proven,
+    "",
+    "CORALean.Float.ConPolyZono.ellipsoid_contains;CORALean.Float.ConPolyZono.polyZonotope_"
+    "contains",
+    "")
 PROOF_OP("conPolyZono.project", proven, "", "CORALean.Float.ConPolyZono.project_outer", "")
 PROOF_OP("conPolyZono.quadMap", proven, "", "CORALean.Float.ConPolyZono.quadMapCora_outer", "")
 PROOF_OP("conPolyZono.reduce", proven, "", "CORALean.Float.ConPolyZono.reduce_outer", "")
@@ -3236,7 +3244,10 @@ PROOF_ROW("contSet/polyZonotope/sum", "", "polyZonotope.sum")
 PROOF_ROW(
     "contSet/polyZonotope/taylm",
     "",
-    "taylm.conPolyZono taylm.fromPolyZonotope taylm.polyZonotope")
+    "conPolyZono.empty conPolyZono.mtimes conPolyZono.ofPolyZonotope conPolyZono.ofZonotope "
+    "conPolyZono.plus conPolyZono.polyZonotope interval.polyZonotope polyZonotope.constructor "
+    "polyZonotope.dim polyZonotope.plus taylm.conPolyZono taylm.fromPolyZonotope taylm.minus "
+    "taylm.plus taylm.polyZonotope taylm.power taylm.times zonotope.polyZonotope")
 PROOF_ROW("contSet/polyZonotope/zonotope", "", "nonlinearSys.linReachPoly polyZonotope.zonotope")
 PROOF_ROW("contSet/polygon/contains_", "", "polygon.contains")
 PROOF_ROW("contSet/polygon/convHull_", "", "polygon.convHull")
@@ -3356,7 +3367,10 @@ PROOF_ROW(
     "",
     "taylm.interval taylm.minus taylm.plus taylm.power taylm.times taylm.uminus taylm.uplus")
 PROOF_ROW("contSet/taylm/plus", "", "taylm.plus")
-PROOF_ROW("contSet/taylm/polyZonotope", "", "taylm.polyZonotope")
+PROOF_ROW(
+    "contSet/taylm/polyZonotope",
+    "",
+    "conPolyZono.polyZonotope interval.polyZonotope taylm.polyZonotope zonotope.polyZonotope")
 PROOF_ROW("contSet/taylm/power", "", "taylm.power")
 PROOF_ROW("contSet/taylm/prod", "", "taylm.prod")
 PROOF_ROW("contSet/taylm/rdivide", "", "taylm.rdivide")
@@ -3449,6 +3463,7 @@ PROOF_ROW("contSet/zonotope/polytope", "", "zonotope.polytope")
 PROOF_ROW("contSet/zonotope/priv_reduceAdaptive", "", "zonotope.reduce")
 PROOF_ROW("contSet/zonotope/priv_reduceCombastel", "", "zonotope.reduce")
 PROOF_ROW("contSet/zonotope/priv_reduceGirard", "", "zonotope.reduce")
+PROOF_ROW("contSet/zonotope/priv_reducePCA", "", "zonotope.abs zonotope.and")
 PROOF_ROW(
     "contSet/zonotope/priv_reduceScale",
     "what is proven is the check that the scaled template contains the zonotope, and only "
@@ -3469,6 +3484,13 @@ PROOF_ROW(
 PROOF_ROW("contSet/zonotope/splitFirstGen", "", "zonotope.split zonotope.splitFirstGen")
 PROOF_ROW("contSet/zonotope/splitLongestGen", "", "zonotope.split zonotope.splitLongestGen")
 PROOF_ROW("contSet/zonotope/supportFunc_", "", "zonotope.supportFunc")
+PROOF_ROW(
+    "contSet/zonotope/taylm",
+    "",
+    "conPolyZono.empty conPolyZono.mtimes conPolyZono.ofPolyZonotope conPolyZono.ofZonotope "
+    "conPolyZono.plus conPolyZono.polyZonotope interval.polyZonotope polyZonotope.constructor "
+    "polyZonotope.dim polyZonotope.plus taylm.conPolyZono taylm.fromPolyZonotope taylm.minus "
+    "taylm.plus taylm.polyZonotope taylm.power taylm.times zonotope.polyZonotope")
 PROOF_ROW("contSet/zonotope/underapproximate", "", "zonotope.underapproximate")
 PROOF_ROW("contSet/zonotope/vertices_", "", "zonotope.vertices")
 PROOF_ROW("contSet/zonotope/zonoBundle", "", "interval.zonoBundle zonotope.zonoBundle")
@@ -3501,12 +3523,14 @@ PROOF_ROW(
 PROOF_ROW("coracpp/global/sparse_matrix", "", "sparseMatrix.ops")
 PROOF_ROW("coracpp/global/trajectory", "", "global.trajectory")
 PROOF_ROW("coracpp/global/trajectory_data", "", "global.trajectory:uniform")
+PROOF_ROW("coracpp/global/verify_time", "", "")
 PROOF_ROW(
     "coracpp/hybridAutomaton/reach_sound",
     "",
     "hybridAutomaton.reachSound hybridAutomaton.reachSoundNonlinear hybridAutomaton."
     "reachSoundPoly")
 PROOF_ROW("coracpp/levelSet/functions", "", "levelSet.decideBox levelSet.tightenDomain")
+PROOF_ROW("coracpp/linParamSys/time_points", "", "linParamSys.reachZono")
 PROOF_ROW("coracpp/linearSys/block_ops", "", "zonotope.cartProd")
 PROOF_ROW(
     "coracpp/linearSys/krylov_lyapunov",
@@ -3583,6 +3607,7 @@ PROOF_ROW(
     "restructure")
 PROOF_ROW("coracpp/polytope/box_programs", "", "polytope.boxPrograms")
 PROOF_ROW("coracpp/polytope/contains_exact", "", "polytope.containsPoint")
+PROOF_ROW("coracpp/polytope/factor_rows", "", "")
 PROOF_ROW("coracpp/polytope/hull", "", "polytope.hullPrograms polytope.hullWeights")
 PROOF_ROW("coracpp/polytope/select_rows", "", "polytope.selectRows")
 PROOF_ROW(
@@ -6342,7 +6367,7 @@ PROOF_FILE(
     "representsa_")
 PROOF_FILE("src/sets/polytope/rescale_cols.cpp", "coracpp/polytope/factor_rows")
 PROOF_FILE("src/sets/polytope/scale_cols.cpp", "coracpp/polytope/factor_rows")
-PROOF_FILE("src/sets/polytope/select_cols.cpp", "coracpp/polytope/factor_rows")
+PROOF_FILE("src/sets/polytope/select_cols.cpp", "coracpp/polytope/select_cols")
 PROOF_FILE("src/sets/polytope/select_rows.cpp", "coracpp/polytope/select_rows")
 PROOF_FILE("src/sets/polytope/set_difference.cpp", "contSet/polytope/mldivide")
 PROOF_FILE("src/sets/polytope/stack_rows.cpp", "coracpp/polytope/factor_rows")
