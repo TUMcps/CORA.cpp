@@ -67,30 +67,6 @@ namespace cora::dynamics {
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
 namespace {
-// The coefficients of the powers ------------------------------------------------------------------
-
-/// T[k][i] for k = 0 to N and i = 0 to k: the coefficient of b^i in (C + b G)^k.
-std::vector<std::vector<Tensor>> aux_coefficients(const Tensor &C, const Tensor &G, int64_t N) {
-    std::vector<std::vector<Tensor>> T(N + 1);
-    T[0] = {C.eye_like(C.size(-1)) + C.zeros_like()};
-    for (int64_t k = 1; k <= N; ++k) {
-        for (int64_t i = 0; i <= k; ++i) {
-            // the power one lower, times G (one more b) or times C
-            Tensor term;
-            if (i >= 1) {
-                term = T[k - 1][i - 1].matmul(G);
-            }
-            if (i <= k - 1) {
-                const Tensor with_center = T[k - 1][i].matmul(C);
-                term = term.defined() ? term + with_center : with_center;
-            }
-            T[k].push_back(term);
-        }
-    }
-    return T;
-}
-
-
 // The series of the theorem ----------------------------------------------------------------------
 
 /// The sum over k = l to N of r^k / k! times the coefficient of b^l in M(b)^k, from 0 upwards.
@@ -123,7 +99,7 @@ std::pair<Tensor, Tensor> aux_enclosure(const std::vector<std::vector<Tensor>> &
 mat_exp::ExpmOneParamResult aux_expm(const Zonotope &A, double r, int64_t N, const Zonotope *u) {
     const Tensor &C = A.center();
     const Tensor G = A.generators().slice(-3, 0, 1).squeeze(-3);
-    const auto T = aux_coefficients(C, G, N);
+    const auto T = priv_expm_one_param_coefficients(C, G, N);
     const auto [center, generators] = aux_enclosure(T, r, N);
     // the remainder of the interval matrix r [C - |G|, C + |G|]
     const Tensor radius = G.abs();
