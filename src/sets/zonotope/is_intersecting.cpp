@@ -113,7 +113,7 @@ std::vector<double> aux_widest_gap(const HostZonotope &Z, const std::vector<doub
         lp.beq.push_back(std::ldexp(p[i], exponent[i]));
     }
     // 3. the multipliers of the rows
-    const LinProgResult r = linprog(lp);
+    const LinProgResult r = linprog(lp, false);
     std::vector<double> y;
     y.reserve(r.dual_eq.size());
     for (std::size_t i = 0; i < r.dual_eq.size(); ++i) {

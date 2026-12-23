@@ -181,7 +181,7 @@ LinProg aux_program(const std::vector<double> &Gx, const std::vector<double> &Gy
 std::optional<ScaleResult> aux_solve(const std::vector<double> &Gx, const std::vector<double> &Gy,
                                      const Layout &L) {
     const LinProg lp = aux_program(Gx, Gy, L);
-    const LinProgResult r = linprog(linprog_scale_rows(lp));
+    const LinProgResult r = linprog(linprog_scale_rows(lp), false);
     if (r.status != LinProgResult::Status::optimal || r.x.size() != std::size_t(lp.n)) {
         return std::nullopt;
     }

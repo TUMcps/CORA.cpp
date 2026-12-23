@@ -113,7 +113,7 @@ std::optional<std::vector<double>> aux_solve(const std::vector<double> &f, const
     lp.f = f;
     lp.Aineq = A.data;
     lp.bineq = b;
-    const LinProgResult r = linprog(linprog_scale_rows(lp));
+    const LinProgResult r = linprog(linprog_scale_rows(lp), false);
     if (r.status != LinProgResult::Status::optimal) {
         return std::nullopt;
     }

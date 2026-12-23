@@ -23,7 +23,7 @@
 // Outputs:
 //           empty - whether an offset alone leaves no point (b = -Inf, be = +-Inf)
 //
-// See also: priv_check_finite, linprog_certify
+// See also: priv_check_finite, linprog
 
 // Authors:       Claude Sonnet 5.6
 // Written:       22-December-2026

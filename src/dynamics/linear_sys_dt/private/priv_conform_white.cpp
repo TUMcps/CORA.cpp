@@ -557,7 +557,7 @@ LinProgResult aux_linprog(const LinProg &lp) {
     }
     const std::size_t batch = 4 * n + 20;
     if (!bounded || mi <= 2 * batch) {
-        return linprog(lp);
+        return linprog(lp, false);
     }
     std::vector<char> in(mi, 0);
     LinProg sub = lp;
@@ -570,13 +570,13 @@ LinProgResult aux_linprog(const LinProg &lp) {
                              lp.Aineq.begin() + long((r + 1) * n));
             sub.bineq.push_back(lp.bineq[r]);
         }
-        LinProgResult res = linprog(sub);
+        LinProgResult res = linprog(sub, false);
         if (res.status != LinProgResult::Status::optimal) {
             // infeasible already on the working set; anything else: the whole program
             if (res.status == LinProgResult::Status::infeasible) {
                 return res;
             }
-            return linprog(lp);
+            return linprog(lp, false);
         }
         // the violated rows, most violated first
         std::vector<std::pair<double, std::size_t>> violated;
@@ -608,7 +608,7 @@ LinProgResult aux_linprog(const LinProg &lp) {
             rows.push_back(violated[i].second);
         }
     }
-    return linprog(lp);
+    return linprog(lp, false);
 }
 
 

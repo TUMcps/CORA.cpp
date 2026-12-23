@@ -1,6 +1,6 @@
 // test_lean_linprog_certify - the exact check of the solver's answers against CORALean
 //
-// linprog_certify against CORALean's LinProg.certify (op global.linprog with certify, proved by
+// linprog against CORALean's LinProg.certify (op global.linprog with certify, proved by
 // LinProg.certify_sound), bit for bit at nearest: per cost the lower bound, the point, the upper
 // bound of its cost and the emptiness, each absent where unproved. The programs are those of
 // test_lean_linprog: support functions of polytopes (free variables, the residual repaired over the
@@ -16,6 +16,7 @@
 // Reviewed:      ---
 
 // ORACLE: coracpp/global/linprog_certify
+// ORACLE: coracpp/global/linprog
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
@@ -38,7 +39,7 @@
 
 using cora::Json;
 using cora::LinProg;
-using cora::LinProgCertificate;
+using cora::LinProgResult;
 namespace oracle = test::oracle;
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
@@ -92,14 +93,19 @@ bool aux_same(const Json &j, const std::optional<std::vector<double>> &p) {
     return true;
 }
 
-/// linprog_certify(lp, costs) against the oracle: both raise, or every certificate is the same.
+/// The bound, none where it is not proved.
+std::optional<double> aux_proved(double bound) {
+    return std::isfinite(bound) ? std::optional(bound) : std::nullopt;
+}
+
+/// linprog(lp, costs) against the oracle: both raise, or every certificate is the same.
 void aux_compare(const std::string &what, const LinProg &lp,
                  const std::vector<std::vector<double>> &costs) {
     // CORA.cpp's certificates, or its error
-    std::vector<LinProgCertificate> qs;
+    std::vector<LinProgResult> qs;
     bool raised = false;
     try {
-        qs = cora::linprog_certify(lp, costs);
+        qs = cora::linprog(lp, costs);
     } catch (const std::exception &) {
         raised = true;
     }
@@ -132,9 +138,11 @@ void aux_compare(const std::string &what, const LinProg &lp,
     for (std::size_t k = 0; k < qs.size() && k < results.size(); ++k) {
         const Json &r = results[k];
         const std::string at = what + ", cost " + std::to_string(k);
-        test::check(aux_same(r.at("lower"), qs[k].lower), at + ": lower bound");
-        test::check(aux_same(r.at("upper"), qs[k].upper), at + ": upper bound");
-        test::check(aux_same(r.at("x"), qs[k].point), at + ": point");
+        test::check(aux_same(r.at("lower"), aux_proved(qs[k].lower)), at + ": lower bound");
+        test::check(aux_same(r.at("upper"), aux_proved(qs[k].upper)), at + ": upper bound");
+        const std::optional<std::vector<double>> point =
+            qs[k].feasible ? std::optional(qs[k].x) : std::nullopt;
+        test::check(aux_same(r.at("x"), point), at + ": point");
         test::check(r.at("empty").boolean == qs[k].empty, at + ": emptiness");
     }
 }
@@ -370,8 +378,8 @@ void aux_tilted() {
             }
         }
         aux_compare("a tilted polytope of " + std::to_string(lp->n) + " coordinates", *lp, costs);
-        const std::vector<LinProgCertificate> qs = cora::linprog_certify(*lp, costs);
-        test::check(std::all_of(qs.begin(), qs.end(), [](const auto &q) { return q.lower; }),
+        const std::vector<LinProgResult> qs = cora::linprog(*lp, costs);
+        test::check(std::all_of(qs.begin(), qs.end(), [](const auto &q) { return std::isfinite(q.lower); }),
                     "a tilted polytope: every bound proved");
     }
 }

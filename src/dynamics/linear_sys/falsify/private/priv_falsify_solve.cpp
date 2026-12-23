@@ -284,7 +284,7 @@ std::vector<double> aux_along(const FalsifyOutput &o, const std::vector<double> 
 bool aux_solve(const Program &P, const std::vector<double> &cost, double &value,
                std::vector<double> &z) {
     const LinProg lp = P.lp(cost);
-    const LinProgResult r = linprog(lp);
+    const LinProgResult r = linprog(lp, false);
     if (r.status != LinProgResult::Status::optimal || r.x.size() != std::size_t(lp.n)) {
         return false;
     }

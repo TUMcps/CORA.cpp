@@ -1,11 +1,11 @@
 // priv_solver_programs - the programs' answers that no theorem covers
 //
 // The Chebyshev center, the points of a support or a maximum, the verdicts of one dimension by
-// vertices (unchecked) and the programs without variables are what the simplex method answers
-// within its tolerance. While the programs are checked (linprog_checked), two answers that change a
-// set are proved first: a set is bounded before an enumeration only with proved bounds, and empty
-// (no Chebyshev center) only with a Farkas certificate. CORALean certifies none of these; the hulls
-// of points are in priv_hull.cpp, the checked programs in priv_linear_programs.cpp and
+// vertices (unchecked) and the programs without variables are the solver's answers within its
+// tolerance. While the programs are checked (linprog_checked), what changes a set is proved: a set is
+// bounded before an enumeration only with proved bounds along the axes and the diagonal, and empty
+// (no Chebyshev center) only with a Farkas certificate. CORALean certifies neither center nor points;
+// the hulls of points are in priv_hull.cpp, the other programs in priv_linear_programs.cpp and
 // linear_programs.cpp.
 //
 // Syntax:
@@ -105,10 +105,9 @@ bool aux_solver_finite_along_axes(const HostH &H) {
         costs.push_back(f);
     }
     const std::vector<LinProgResult> rs =
-        linprog_costs(linprog_scale_rows(aux_program_of(H), kKeepRows), costs);
-    return std::none_of(rs.begin(), rs.end(), [](const LinProgResult &r) {
-        return r.status == LinProgResult::Status::unbounded;
-    });
+        linprog(linprog_scale_rows(aux_program_of(H), kKeepRows), costs);
+    return std::all_of(rs.begin(), rs.end(),
+                       [](const LinProgResult &r) { return r.empty || r.lower > -kInf; });
 }
 
 /// The program of the Chebyshev center: variables (x, r), maximize the radius r, a_i x + |a_i| r <=
@@ -191,9 +190,9 @@ bool aux_rows_without_variables_hold(const LinProg &lp) {
 
 // The answers that no theorem covers --------------------------------------------------------------
 
-std::vector<double> priv_maximizer(LinProgCertificate best, std::size_t n) {
-    // 1. the point that holds exactly, else the solver's
-    std::vector<double> x = best.point ? std::move(*best.point) : std::move(best.solved.x);
+std::vector<double> priv_maximizer(LinProgResult best, std::size_t n) {
+    // 1. the solver's point
+    std::vector<double> x = std::move(best.x);
     // 2. without either, NaN
     if (x.size() != n) {
         x.assign(n, std::numeric_limits<double>::quiet_NaN());
@@ -202,9 +201,9 @@ std::vector<double> priv_maximizer(LinProgCertificate best, std::size_t n) {
     return x;
 }
 
-Row priv_solver_point(const LinProgCertificate &q, const Row &f, bool proved) {
+Row priv_solver_point(const LinProgResult &q, const Row &f, bool proved) {
     // 1. the solver's point
-    Row x = q.solved.x;
+    Row x = q.x;
     // 2. without one, where no bound is proved: the point at infinity along the improving direction
     if (x.empty() && !proved) {
         x.resize(f.size());
@@ -216,17 +215,18 @@ Row priv_solver_point(const LinProgCertificate &q, const Row &f, bool proved) {
     return x;
 }
 
-LinProgCertificate priv_no_variables(const LinProg &lp) {
+LinProgResult priv_no_variables(const LinProg &lp) {
     // 1. the rows read 0 <= b and 0 = be: exact while checked, else up to the simplex tolerance
     const bool feasible = aux_rows_without_variables_hold(lp);
     // 2. every cost is 0 at the point of no coordinates
-    LinProgCertificate none;
+    LinProgResult none;
     none.empty = !feasible;
     // 3. a set of one point has the bounds 0 and that point
     if (feasible) {
+        none.status = LinProgResult::Status::optimal;
         none.lower = 0.0;
         none.upper = 0.0;
-        none.point = std::vector<double>{};
+        none.feasible = true;
     }
     // 4. the certificate
     return none;
@@ -254,19 +254,15 @@ bool priv_bounded_1d(const HostH &H) {
 // Boundedness, as the solver finds it -------------------------------------------------------------
 
 bool priv_solver_bounded(const HostH &H) {
-    // 1. checked, only proved bounds count: a vertex enumeration of an unbounded set would lose it
-    if (linprog_checked()) {
-        return priv_is_bounded(H);
-    }
-    // 2. in 1D no vertex is infinite
-    if (H.n == 1) {
+    // 1. unchecked in 1D no vertex is infinite
+    if (H.n == 1 && !linprog_checked()) {
         return priv_bounded_1d(H);
     }
-    // 3. a coordinate that no row restricts is free
+    // 2. a coordinate that no row restricts is free
     if (!priv_all_restricted(H)) {
         return false;
     }
-    // 4. the solver finds no direction of the axes and the diagonal unbounded
+    // 3. a bound along every axis and the diagonal, proved while checked: a bounded set
     return aux_solver_finite_along_axes(H);
 }
 
@@ -279,7 +275,7 @@ std::optional<Row> priv_chebyshev_center(const HostH &H) {
     // 2. its solution
     const LinProgResult r = linprog(linprog_scale_rows(lp, kKeepRows));
     // 3. no solution: empty, checked only with a certificate
-    if (r.status == LinProgResult::Status::infeasible && (!linprog_checked() || priv_is_empty(H))) {
+    if (r.empty) {
         return std::nullopt;
     }
     // 4. a radius without bound, or a "no solution" without its proof: the center is not defined

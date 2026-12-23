@@ -173,7 +173,7 @@ bool priv_in_hull(const Rows &points, const Row &x) {
         return false;
     }
     // 2. the program: weights lambda >= 0 that sum to 1 and combine the points to x, solved
-    const LinProgResult r = linprog(linprog_scale_rows(aux_hull_program(points, x), kKeepRows));
+    const LinProgResult r = linprog(linprog_scale_rows(aux_hull_program(points, x), kKeepRows), false);
     // 3. without weights the point is not in the hull
     if (r.status != LinProgResult::Status::optimal) {
         return false;

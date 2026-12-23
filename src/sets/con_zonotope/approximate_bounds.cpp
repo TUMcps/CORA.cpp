@@ -5,7 +5,7 @@
 // The sets of the batch are given by their parts; q >= m, the factors without generators are
 // padded. Method "fourier-motzkin" tightens the bounds of the factors row by row, at most max_iter
 // times, and the interval follows from them; "exact" solves a linear program per bound on the host
-// and keeps what an exact check proves of it (linprog_certify; +-Inf where no bound is proved).
+// and keeps what an exact check proves of it (linprog; +-Inf where no bound is proved).
 // The first num_union_const rows of A x <= b are a union: the bounds are the least and the largest
 // of the bounds of each of these rows with the other rows. A member proved empty has NaN bounds
 // (0 for bl and bu). Any batch shape works, the result has it too. The union rows are treated
@@ -145,11 +145,11 @@ std::vector<std::vector<double>> aux_member_costs(const std::vector<double> &hos
 
 /// The proved least value of the cost k (-Inf where none is proved) and the proved largest value
 /// of the cost k + 1 negated (+Inf where none is).
-std::pair<double, double> aux_ends(const std::vector<LinProgCertificate> &qs, std::size_t k) {
-    return {qs[k].lower.value_or(-kInf), qs[k + 1].lower ? -*qs[k + 1].lower : kInf};
+std::pair<double, double> aux_ends(const std::vector<LinProgResult> &qs, std::size_t k) {
+    return {qs[k].lower, -qs[k + 1].lower};
 }
 
-/// The bounds by a linear program per bound, each checked (linprog_certify), for every member of
+/// The bounds by a linear program per bound, each checked (linprog), for every member of
 /// the batch; NaN for a member proved empty.
 Bounds aux_exact(const Tensor &c, const Tensor &G, const Tensor &A, const Tensor &b,
                  const Tensor &dr) {
@@ -160,9 +160,9 @@ Bounds aux_exact(const Tensor &c, const Tensor &G, const Tensor &A, const Tensor
     for (int64_t i = 0; i < B; ++i) {
         // the programs of the coordinates, then of the factors, sharing phase 1
         const std::vector<std::vector<double>> costs = aux_member_costs(host_G, i, n, q);
-        const std::vector<LinProgCertificate> qs =
-            costs.empty() ? std::vector<LinProgCertificate>{}
-                          : linprog_certify(aux_member_program(A, b, i), costs);
+        const std::vector<LinProgResult> qs =
+            costs.empty() ? std::vector<LinProgResult>{}
+                          : linprog(aux_member_program(A, b, i), costs);
         if (qs.empty() || qs.front().empty) {
             continue;
         }

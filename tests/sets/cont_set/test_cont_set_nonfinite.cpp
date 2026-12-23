@@ -284,28 +284,29 @@ void linear_programs(const std::string &b) {
         lp.ub = {kInf};
         return lp;
     }();
-    const auto nothing = [&](const std::vector<LinProgCertificate> &q, const std::string &what) {
-        check(q.size() == 1 && !q[0].lower && !q[0].upper && !q[0].point && !q[0].empty,
-              b + " linprog_certify: " + what);
+    const auto nothing = [&](const std::vector<LinProgResult> &q, const std::string &what) {
+        check(q.size() == 1 && q[0].lower == -kInf && q[0].upper == kInf && !q[0].feasible &&
+                  !q[0].empty,
+              b + " linprog: " + what);
     };
     // finite data is certified, and each datum that is not finite leaves nothing
-    const LinProgCertificate fine = linprog_certify(good, {{1.0}}).front();
-    check(fine.lower && fine.point && !fine.empty, b + " linprog_certify: finite data");
+    const LinProgResult fine = linprog(good, {{1.0}}, true).front();
+    check(std::isfinite(fine.lower) && fine.feasible && !fine.empty, b + " linprog: finite data");
     for (const double v : kBad) {
         for (auto row : {&LinProg::Aineq, &LinProg::bineq, &LinProg::Aeq, &LinProg::beq}) {
             LinProg lp = good;
             (lp.*row)[0] = v;
-            nothing(linprog_certify(lp, {{1.0}}), "a row");
-            nothing(linprog_certify_affine(lp, {1.0}, {0.0}, {{1.0}}), "a row, affine");
+            nothing(linprog(lp, {{1.0}}, true), "a row");
+            nothing(linprog(lp, {1.0}, {0.0}, {{1.0}}, true), "a row, affine");
         }
-        nothing(linprog_certify(good, {{v}}), "a cost");
-        nothing(linprog_certify_affine(good, {v}, {0.0}, {{1.0}}), "G");
-        nothing(linprog_certify_affine(good, {1.0}, {v}, {{1.0}}), "c");
-        nothing(linprog_certify_affine(good, {1.0}, {0.0}, {{v}}), "a direction");
+        nothing(linprog(good, {{v}}, true), "a cost");
+        nothing(linprog(good, {v}, {0.0}, {{1.0}}, true), "G");
+        nothing(linprog(good, {1.0}, {v}, {{1.0}}, true), "c");
+        nothing(linprog(good, {1.0}, {0.0}, {{v}}, true), "a direction");
     }
     LinProg lp = good;
     lp.lb = {kNaN};
-    nothing(linprog_certify(lp, {{1.0}}), "a NaN bound");
+    nothing(linprog(lp, {{1.0}}, true), "a NaN bound");
 }
 
 } // namespace

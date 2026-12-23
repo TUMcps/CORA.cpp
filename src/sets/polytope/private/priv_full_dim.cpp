@@ -107,7 +107,7 @@ bool aux_slack_positive(const HostH &H, double limit = kInf) {
     LinProg lp = aux_slack_program(H);
     lp.ub.assign(std::size_t(lp.n), kInf);
     lp.ub[std::size_t(H.n)] = limit;
-    const LinProgResult r = linprog(lp);
+    const LinProgResult r = linprog(lp, false);
     // no bound on the slack: a point with the slack 1 shows it
     if (r.status == LinProgResult::Status::unbounded) {
         return limit == kInf && aux_slack_positive(H, 1.0);

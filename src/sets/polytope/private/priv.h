@@ -134,7 +134,7 @@ bool priv_compact_all(HostH &H, double tol, bool &minimal);
 
 // "Proved" holds while the programs are checked (linprog_checked); else the solver's verdict.
 
-/// A proved bound of the optimum of a linear function over a polytope (linprog_certify): optimal,
+/// A proved bound of the optimum of a linear function over a polytope (linprog): optimal,
 /// infeasible if proved empty (-+Inf), unbounded where no bound is proved (+-Inf); and a point.
 struct Support {
     enum class Status { optimal, infeasible, unbounded } status = Status::infeasible;
@@ -154,7 +154,7 @@ bool priv_is_empty(const HostH &H);
 bool priv_is_bounded(const HostH &H);
 
 /// Whether the solver finds the polytope bounded (no axis and not the diagonal unbounded), for the
-/// checks before an enumeration; not a proof (priv_is_bounded is).
+/// checks before an enumeration; a proof only while the programs are checked.
 bool priv_solver_bounded(const HostH &H);
 
 /// Whether a one-dimensional set is empty or has no infinite vertex, by its vertices (the
@@ -165,14 +165,14 @@ bool priv_all_restricted(const HostH &H);
 
 /// The point of a maximum: the certificate's that holds exactly, else the solver's, else NaN (n
 /// values); not certified.
-std::vector<double> priv_maximizer(LinProgCertificate best, std::size_t n);
+std::vector<double> priv_maximizer(LinProgResult best, std::size_t n);
 
 /// The solver's point of a support; where no bound is proved and it has none, the point at infinity
 /// along the direction that improves min f'x.
-Row priv_solver_point(const LinProgCertificate &q, const Row &f, bool proved);
+Row priv_solver_point(const LinProgResult &q, const Row &f, bool proved);
 
 /// The certificate of a program without variables: exact while checked (linprog_checked).
-LinProgCertificate priv_no_variables(const LinProg &lp);
+LinProgResult priv_no_variables(const LinProg &lp);
 
 /// The center of the largest ball (the Chebyshev center): the point, or none if the set is
 /// empty, or the point of NaNs if the radius is unbounded.

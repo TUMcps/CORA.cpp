@@ -3,7 +3,7 @@
 // Property: with every answer of linprog replaced by a wrong one (NaN, Inf, a point outside, a
 //           wrong optimum, wrong signs, "infeasible", no multipliers, "optimal" without a point)
 //           and the programs checked, the
-//           bounds of linprog_certify, of a polytope and of a constrained zonotope still hold, a
+//           bounds of linprog, of a polytope and of a constrained zonotope still hold, a
 //           set is not called empty or bounded, no hull loses a vertex, sets that meet are not
 //           called disjoint, and a violated specification is not verified
 // Regression: a point outside a hull by less than the solver's tolerance stays a vertex of it, and
@@ -15,6 +15,7 @@
 // Reviewed:      ---
 
 // PROPERTY: coracpp/global/linprog
+// PROPERTY: coracpp/global/linprog_simplex
 // PROPERTY: coracpp/polytope/solver_programs
 // PROPERTY: coracpp/polytope/hull
 
@@ -156,7 +157,7 @@ Polytope aux_square() {
             Tensor::from_data({1.0, 0.0, 3.0, -2.0}, {4})};
 }
 
-/// The bounds that linprog_certify proves over {0 <= x <= 1, x + y = 1, 0 <= y <= 1}.
+/// The bounds that linprog proves over {0 <= x <= 1, x + y = 1, 0 <= y <= 1}.
 void certificates() {
     LinProg lp;
     lp.n = 2;
@@ -166,9 +167,9 @@ void certificates() {
     lp.ub = {1.0, 1.0};
     aux_under_every([&](const std::string &w) {
         // the minimum of x - y is -1
-        const LinProgCertificate q = linprog_certify(lp, {{1.0, -1.0}}).front();
-        check(!q.lower || *q.lower <= -1.0, w + ": the lower bound holds");
-        check(!q.upper || *q.upper >= -1.0, w + ": the upper bound holds");
+        const LinProgResult q = linprog(lp, {{1.0, -1.0}}).front();
+        check(q.lower <= -1.0, w + ": the lower bound holds");
+        check(q.upper >= -1.0, w + ": the upper bound holds");
         check(!q.empty, w + ": the program is not empty");
     });
 }

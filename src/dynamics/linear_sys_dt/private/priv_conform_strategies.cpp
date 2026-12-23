@@ -245,7 +245,7 @@ std::vector<std::vector<double>> aux_points(const std::vector<double> &A,
         }
         costs.push_back(r);
     }
-    for (const LinProgResult &res : linprog_costs(lp, costs)) {
+    for (const LinProgResult &res : linprog(lp, costs, false)) {
         points.push_back(res.status == LinProgResult::Status::optimal ? res.x : p);
     }
     return points;

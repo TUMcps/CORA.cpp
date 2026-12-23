@@ -2,7 +2,7 @@
 //
 // A linear program scales and moves them to the least that still covers every set along the facet
 // normals of the enclosure. Its solution is kept only if it meets every row exactly
-// (linprog_certify); else the enclosure is the union.
+// (linprog); else the enclosure is the union.
 // Without the check (linprog_checked: the default off the lean backend) the solver's point is
 // taken, within its tolerance.
 //
@@ -119,13 +119,13 @@ Zonotope priv_union_linprog(const Zonotope &iterative,
     // 6. the program: the center c and the scaling scal that cover d along every normal, least scal
     const LinProg lp = aux_program(A, G, d, n);
     // 7. its solution, checked
-    const LinProgCertificate q = linprog_certify(lp, {lp.f}).front();
+    const LinProgResult q = linprog(lp);
     // 8. a union without a solution is an error
-    if (q.solved.status != LinProgResult::Status::optimal) {
+    if (q.status != LinProgResult::Status::optimal) {
         CORA_FAIL(Error::solver_issue, "the linear program of 'linprog' has no solution");
     }
     // 9. the scaled unit generators around the center if they meet every row, else the enclosure
-    return q.point ? aux_solution_zonotope(G, *q.point, n) : iterative;
+    return q.feasible ? aux_solution_zonotope(G, q.x, n) : iterative;
 }
 
 } // namespace cora::sets

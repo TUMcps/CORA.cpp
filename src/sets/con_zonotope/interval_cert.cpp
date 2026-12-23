@@ -8,7 +8,7 @@
 // never makes it unsound; all zero is the interval enclosure of the zonotope. The form without w
 // takes the multipliers from the dual solutions of the linear programs of every coordinate (the
 // programs only propose; zero where a program has none), and the interval is empty if the set is
-// proved empty (a Farkas certificate, linprog_certify). Not a batch.
+// proved empty (a Farkas certificate, linprog). Not a batch.
 // Without the check (linprog_checked: the default off the lean backend) the solver's verdict of
 // infeasibility empties it; the bound at the multipliers is outer either way.
 //
@@ -269,12 +269,12 @@ std::vector<LinProgResult> aux_solve_ends(const ConZonotope::Cut &K, const Host 
         costs.push_back(aux_cost(H, i, 1.0));
         costs.push_back(aux_cost(H, i, -1.0));
     }
-    return linprog_costs(aux_program(K, H), costs);
+    return linprog(aux_program(K, H), costs, false);
 }
 
 /// Whether the set is proved empty: a Farkas certificate of its factor program.
 bool aux_proved_empty(const ConZonotope::Cut &K, const Host &H) {
-    return H.h > 0 && linprog_certify(aux_program(K, H), {{}}).front().empty;
+    return H.h > 0 && linprog(aux_program(K, H), {{}}).front().empty;
 }
 
 /// The multipliers of each end, in the order of the costs, zero where a program has no solution;

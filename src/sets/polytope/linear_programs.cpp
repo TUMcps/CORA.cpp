@@ -2,7 +2,7 @@
 //
 // The box stays the bounds lb <= x <= ub of every program; the rows are the halfspaces of the
 // polytope. The ranges, the bounds, the value of a maximum and emptiness are what an exact check of
-// the solver's answers proves (linprog_certify): the ranges and bounds hold the true ones (+-Inf
+// the solver's answers proves (linprog): the ranges and bounds hold the true ones (+-Inf
 // where no bound is proved), emptiness needs a Farkas certificate. The programs of different costs
 // share the first phase of the simplex method. A maximum's point, the Chebyshev center and the
 // programs without variables are in priv_solver_programs.cpp. Without the check (linprog_checked:
@@ -82,19 +82,19 @@ std::vector<double> aux_host_rows(const Tensor &T) {
 }
 
 /// The certificates of the program with each of the costs (they share phase 1).
-std::vector<LinProgCertificate> aux_solve(const LinProg &lp,
+std::vector<LinProgResult> aux_solve(const LinProg &lp,
                                           const std::vector<std::vector<double>> &costs) {
-    // an offset without a point: empty, and linprog_certify takes finite data only
+    // an offset without a point: empty, and the check takes finite data only
     if (priv_infeasible_offset(lp.bineq, lp.beq)) {
-        LinProgCertificate none;
+        LinProgResult none;
         none.empty = true;
-        none.solved.status = LinProgResult::Status::infeasible;
-        return std::vector<LinProgCertificate>(costs.size(), none);
+        none.status = LinProgResult::Status::infeasible;
+        return std::vector<LinProgResult>(costs.size(), none);
     }
     if (lp.n > 0) {
-        return linprog_certify(lp, costs);
+        return linprog(lp, costs);
     }
-    return std::vector<LinProgCertificate>(costs.size(), priv_no_variables(lp));
+    return std::vector<LinProgResult>(costs.size(), priv_no_variables(lp));
 }
 
 /// The cost negated: the maximum of f'x is the negated minimum of -f'x.
@@ -138,14 +138,13 @@ std::vector<std::vector<double>> aux_unit_costs(std::size_t n) {
 /// The proved bounds of every coordinate from the certificates of the unit costs, +-Inf where none
 /// is proved, NaN for a set proved empty.
 std::pair<std::vector<double>, std::vector<double>>
-aux_ends(const std::vector<LinProgCertificate> &solved, std::size_t n) {
+aux_ends(const std::vector<LinProgResult> &solved, std::size_t n) {
     const double nan = std::numeric_limits<double>::quiet_NaN();
-    const double inf = std::numeric_limits<double>::infinity();
     std::vector<double> lo(n), hi(n);
     for (std::size_t j = 0; j < n; ++j) {
-        const LinProgCertificate &low = solved[2 * j], &high = solved[2 * j + 1];
-        lo[j] = low.empty ? nan : low.lower.value_or(-inf);
-        hi[j] = high.empty ? nan : (high.lower ? -*high.lower : inf);
+        const LinProgResult &low = solved[2 * j], &high = solved[2 * j + 1];
+        lo[j] = low.empty ? nan : low.lower;
+        hi[j] = high.empty ? nan : -high.lower;
     }
     return {lo, hi};
 }
@@ -235,15 +234,13 @@ Polytope::LinearPrograms::range(const std::vector<double> &f) const {
     InputChecks checks;
 
     // 1. both ends from the programs of f and -f, checked
-    const std::vector<LinProgCertificate> both = aux_solve(lp_, {f, aux_negated(f)});
+    const std::vector<LinProgResult> both = aux_solve(lp_, {f, aux_negated(f)});
     // 2. a set proved empty has no range
     if (both[0].empty) {
         return std::nullopt;
     }
     // 3. the proved bounds of the two ends, +-Inf where none is proved
-    const double inf = std::numeric_limits<double>::infinity();
-    // 4. the range
-    return std::pair{both[0].lower.value_or(-inf), both[1].lower ? -*both[1].lower : inf};
+    return std::pair{both[0].lower, -both[1].lower};
 }
 
 std::optional<Polytope::LinearPrograms::Maximum>
@@ -252,13 +249,13 @@ Polytope::LinearPrograms::maximum(const std::vector<double> &f) const {
     InputChecks checks;
 
     // 1. the maximum of f is the negated minimum of -f: the program, checked
-    LinProgCertificate best = aux_solve(lp_, {aux_negated(f)}).front();
+    LinProgResult best = aux_solve(lp_, {aux_negated(f)}).front();
     // 2. a set proved empty has no maximum
     if (best.empty) {
         return std::nullopt;
     }
     // 3. the proved bound, +Inf where none is
-    const double value = best.lower ? -*best.lower : std::numeric_limits<double>::infinity();
+    const double value = -best.lower;
     // 4. with it a point near the maximizer (priv_solver_programs: not certified)
     return Maximum{value, priv_maximizer(std::move(best), std::size_t(lp_.n))};
 }
@@ -270,7 +267,7 @@ std::pair<std::vector<double>, std::vector<double>> Polytope::LinearPrograms::bo
     // 1. the unit costs of both ends of every coordinate
     const std::vector<std::vector<double>> costs = aux_unit_costs(std::size_t(lp_.n));
     // 2. solved together, checked
-    const std::vector<LinProgCertificate> solved = aux_solve(lp_, costs);
+    const std::vector<LinProgResult> solved = aux_solve(lp_, costs);
     // 3. the bounds of every coordinate
     return aux_ends(solved, std::size_t(lp_.n));
 }

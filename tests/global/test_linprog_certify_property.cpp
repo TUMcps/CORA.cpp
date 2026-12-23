@@ -29,7 +29,7 @@
 
 using cora::ExactRational;
 using cora::LinProg;
-using cora::LinProgCertificate;
+using cora::LinProgResult;
 using cora::Rng;
 using test::check;
 
@@ -194,11 +194,11 @@ struct Counts {
 /// The certificates of one program against its exact optimum.
 void aux_check(const LinProg &lp, const std::vector<std::vector<double>> &costs, Counts &counts,
                const std::string &what) {
-    const std::vector<LinProgCertificate> qs = cora::linprog_certify(lp, costs);
+    const std::vector<LinProgResult> qs = cora::linprog(lp, costs);
     const std::vector<Qs> vertices = aux_vertices(lp);
     const auto [ineq, eq] = aux_constraints(lp);
     for (std::size_t k = 0; k < costs.size(); ++k) {
-        const LinProgCertificate &q = qs[k];
+        const LinProgResult &q = qs[k];
         const Qs c = aux_exact(costs[k]);
         // the exact optimum over the vertices
         std::optional<Q> opt;
@@ -209,20 +209,20 @@ void aux_check(const LinProg &lp, const std::vector<std::vector<double>> &costs,
         check(!q.empty || vertices.empty(), what + ": empty only without a point");
         counts.empty += vertices.empty() ? 1 : 0;
         counts.proved_empty += q.empty ? 1 : 0;
-        if (q.point) {
-            const Qs x = aux_exact(*q.point);
+        if (q.feasible) {
+            const Qs x = aux_exact(q.x);
             check(aux_feasible(ineq, eq, x), what + ": the point meets every constraint exactly");
-            check(q.upper && aux_dot(c, x) <= Q::from_double(*q.upper),
+            check(std::isfinite(q.upper) && aux_dot(c, x) <= Q::from_double(q.upper),
                   what + ": the upper bound is at least the cost of the point");
         }
         if (!opt) {
             continue;
         }
         ++counts.nonempty;
-        if (q.lower) {
-            check(Q::from_double(*q.lower) <= *opt,
+        if (std::isfinite(q.lower)) {
+            check(Q::from_double(q.lower) <= *opt,
                   what + ": the lower bound is at most the optimum");
-            const Q gap = *opt - Q::from_double(*q.lower);
+            const Q gap = *opt - Q::from_double(q.lower);
             counts.tight += gap <= Q::from_double(1e-9) ? 1 : 0;
         }
     }

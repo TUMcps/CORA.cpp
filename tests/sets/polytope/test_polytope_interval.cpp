@@ -3,7 +3,7 @@
 // Property: the interval enclosure of vertices is their coordinate-wise extremes; of halfspaces it
 //           is the 2n linear programs, whose bounds are met by points of the set
 // Regression: P = {3x <= 1, -x <= 0, 0 <= y <= 1} holds (1/3, 0); the solver's optimum of x is
-//           1/3 - 2^-54/3, below it, and the proved bound (linprog_certify) is not
+//           1/3 - 2^-54/3, below it, and the proved bound (linprog) is not
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       04-November-2026

@@ -60,6 +60,7 @@ def main():
             waiving("backend", check_factories, path, lines, code_lines, found)
             waiving("tolerance", check_tolerance_literals, path, lines, lines, found)
             check_bindings(path, lines, found)
+            check_solver_calls(path, code_lines, found)
         else:
             found = check_source(path)
         if found:
@@ -669,6 +670,21 @@ def check_options(path, lines, issues):
         message = m.group(1) or m.group(2)
         if len(message) < 20:
             issues.append(f"the error message '{message}' is not descriptive")
+
+
+# The files that may name the solver behind linprog: the wrapper, its declaration and the solver.
+SOLVER_FILES = ("src/global/linprog.cpp", "src/global/priv_linprog.h",
+                "src/global/priv_linprog_simplex.cpp")
+
+
+def check_solver_calls(path, code_lines, issues):
+    """The solver of the linear programs is suggestion code: only linprog calls it."""
+    if rel(path) in SOLVER_FILES:
+        return
+    for i, code in enumerate(code_lines):
+        if re.search(r"\bpriv_linprog_simplex\b", code):
+            issues.append(f"line {i + 1}: only linprog calls the solver; call linprog (check = false "
+                          "for a candidate)")
 
 
 def check_one_code_path(path, code_lines, issues):
