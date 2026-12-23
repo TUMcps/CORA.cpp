@@ -31,9 +31,9 @@
 //    [1] A. Girard. "Reachability of uncertain linear systems using zonotopes", HSCC 2005, LNCS
 //        3414, pp. 291-305.
 
-// Authors:       Claude Sonnet 5.5
+// Authors:       Claude Sonnet 5.5, Claude Sonnet 5.6
 // Written:       02-November-2026
-// Last update:   09-November-2026
+// Last update:   23-December-2026
 // Reviewed:      ---
 
 // CORA authors: Matthias Althoff, Mark Wetzlinger
@@ -63,10 +63,11 @@ StandardSteps::StandardSteps(const Zonotope &X0, const Tensor &e_adt, const Inte
 Zonotope StandardSteps::next() {
     // 1. the affine solutions of the time point and of the interval, advanced by one step
     if (k_++ == 0) {
-        // First step: the affine solution of the time point and of the interval, without C_input.
+        // First step: the affine solution of the time point and of the interval, the latter with
+        // the curvature of the constant input, which the later steps map with it.
         const Zonotope &X = time_point_;
         Htp_ = X.linear_map(e_adt_) + in_.Pu;
-        Hti_ = X.linear_combination(Htp_).plus(X.linear_map(F_));
+        Hti_ = X.linear_combination(Htp_).plus(X.linear_map(F_)).plus(in_.Cinput);
     } else {
         // later steps map both affine solutions and add the time-varying input of one more step
         Htp_ = (Htp_.linear_map(e_adt_) + in_.Pu).reduce(zonotope_order_);
@@ -76,8 +77,8 @@ Zonotope StandardSteps::next() {
     }
     // 2. the set at the end of the step: the time point plus the time-varying input
     time_point_ = Htp_.plus(PU_);
-    // 3. the set over the step: the interval solution, the input, and the input curvature
-    return Hti_.plus(PU_).plus(in_.Cinput);
+    // 3. the set over the step: the interval solution and the input
+    return Hti_.plus(PU_);
 }
 
 } // namespace cora::dynamics

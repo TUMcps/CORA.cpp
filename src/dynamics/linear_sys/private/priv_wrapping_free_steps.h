@@ -22,9 +22,9 @@
 //    [1] A. Girard, C. Le Guernic, O. Maler. "Efficient computation of reachable sets of linear
 //        time-invariant systems with inputs", HSCC 2006, LNCS 3927, pp. 257-271.
 
-// Authors:       Claude Sonnet 5.5, Claude Opus 5.5
+// Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Claude Sonnet 5.6
 // Written:       17-December-2026
-// Last update:   22-December-2026
+// Last update:   23-December-2026
 // Reviewed:      ---
 
 // CORA authors: Matthias Althoff, Mark Wetzlinger
@@ -111,15 +111,16 @@ class WrappingFreeSteps {
     Step<S> with_input() {
         if (k_ == 0) {
             Htp_ = X_.linear_map(e_adt_) + in_->Pu;
-            Hti_ = priv_enclose(X_, Htp_).plus(X_.linear_map(F_));
-            return {Htp_.plus(in_->PU), Hti_.plus(in_->PU).plus(in_->Cinput), options_.time_step};
+            // the curvature of the constant input belongs to the set that the later steps map
+            Hti_ = priv_enclose(X_, Htp_).plus(X_.linear_map(F_)).plus(in_->Cinput);
+            return {Htp_.plus(in_->PU), Hti_.plus(in_->PU), options_.time_step};
         }
         Hti_ = Hti_.linear_map(e_adt_) + in_->Pu;
         Htp_ = Htp_.linear_map(e_adt_) + in_->Pu;
         PUnext_ = PUnext_->linear_map(e_adt_);
         PUrad_ = PUrad_ + PUnext_->interval().half_width();
         const sets::Zonotope PU = priv_box(PUrad_.expand_dims(-1));
-        return {Htp_.plus(PU), Hti_.plus(PU).plus(in_->Cinput), options_.time_step};
+        return {Htp_.plus(PU), Hti_.plus(PU), options_.time_step};
     }
 
     WrappingFree options_;

@@ -29,9 +29,9 @@
 //        computations with low-dimensional sets and high-dimensional matrices", Information and
 //        Computation 289, 2022.
 
-// Authors:       Claude Sonnet 5.5, Claude Opus 5.5
+// Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Claude Sonnet 5.6
 // Written:       06-November-2026
-// Last update:   22-December-2026
+// Last update:   23-December-2026
 // Reviewed:      ---
 
 // CORA authors: Mark Wetzlinger
@@ -145,14 +145,18 @@ class DecompositionSteps {
     /// A later step: the first one mapped by Q = e^{A dt}^(k-1), the input solution accumulated.
     Step<> later() {
         const Blocks &blocks = options_.partition;
-        BlockSets Hti = priv_block_mtimes(Q_, blocks, first_->homogeneous_time_interval);
+        // with inputs, the first step's curvature of the constant input is mapped with it
+        BlockSets Hti = priv_block_mtimes(
+            Q_, blocks,
+            has_input_ ? priv_block_plus(first_->homogeneous_time_interval, first_->input_curvature)
+                       : first_->homogeneous_time_interval);
         BlockSets Htp = priv_block_mtimes(Q_, blocks, first_->homogeneous_time_point);
         if (has_input_) {
             // the time-varying part of the new step and the constant input of the one before
             PU_ = priv_block_plus(PU_, priv_block_mtimes(Q_, blocks, first_->time_varying));
             PU_ = priv_block_plus(PU_, priv_block_mtimes(P_, blocks, first_->constant));
             PU_ = aux_reduce(PU_, blocks, options_.zonotope_order);
-            Hti = priv_block_plus(Hti, priv_block_plus(PU_, first_->input_curvature));
+            Hti = priv_block_plus(Hti, PU_);
             Htp = priv_block_plus(Htp, PU_);
         }
         P_ = Q_;
