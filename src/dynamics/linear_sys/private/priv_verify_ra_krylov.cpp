@@ -6,8 +6,8 @@
 // restart windows of Krylov subspaces of A' (KrylovWindows: their plan is tuning, each window with
 // a sound error bound). On each step every group needs a direction whose sound bound
 // (priv_verify_krylov.h) stays below its limit. The step starts at t_final / 1000 and is halved
-// until the pass holds, no finer step can help, or it is below min_time_step (tuning, like the
-// plan); a pass that does not hold is undecided.
+// until the pass holds, no finer step can help, it is below min_time_step, or a halving would take
+// more than kKrylovMaxSteps steps (a warning; tuning, like the plan): then it is undecided.
 //
 // Where the states have unbalanced units the run is in the states S^-1 x (priv_krylov_scale); the
 // halfspaces are of the outputs and stay. Where a direction has no windows there, S = I.
@@ -29,7 +29,8 @@
 //           trace - optional: receives the bounds and decisions of every pass, for tests
 //
 // Outputs:
-//           res - verified (false if undecided at min_time_step), the passes, last step size, steps
+//           res - verified (false if undecided at min_time_step or at the limit of the steps), the
+//                 passes, the last step size, its steps
 //
 // See also: LinearSys::verify, priv_reach_krylov
 //
@@ -57,6 +58,7 @@
 #include "cora/global/error.h"
 #include "cora/global/progress.h"
 #include "cora/global/tensor/tensor.h"
+#include "cora/global/tensor/tolerance.h"
 #include "cora/sets/interval/interval.h"
 #include "cora/specification/specification.h"
 #include "dynamics/linear_sys/private/priv_krylov.h"
@@ -74,6 +76,8 @@
 #include <exception>
 #include <limits>
 #include <optional>
+#include <sstream>
+#include <string>
 #include <utility>
 #include <vector>
 
@@ -376,6 +380,13 @@ std::pair<Data, Directions> aux_plan(const Problem &P, const WindowPlan &plan) {
     return run;
 }
 
+/// A number as the warning prints it: 1e-10, not 0.000000.
+std::string aux_number(double value) {
+    std::ostringstream out;
+    out << value;
+    return out.str();
+}
+
 /// Records the pass on the step size of `last`: counted, with its number of steps.
 void aux_record_pass(VerifyResult &res, LastPass &last, double t_final) {
     ++res.iterations;
@@ -384,11 +395,27 @@ void aux_record_pass(VerifyResult &res, LastPass &last, double t_final) {
     res.num_steps = int(std::min<int64_t>(last.steps, std::numeric_limits<int>::max()));
 }
 
-/// The step size halves: the ratio to the first one doubles.
-void aux_halve(LastPass &last) {
-    last.dt = lean_half(last.dt);
+/// The step size halves: the ratio to the first one doubles. False, with a warning and the step
+/// size as it is, if the next pass would take more than kKrylovMaxSteps steps.
+bool aux_halve(LastPass &last, double t_final, double min_time_step) {
+    // 1. the next step size: one below min_time_step ends the loop without a pass
+    const double dt = lean_half(last.dt);
+    // 2. too many steps: undecided
+    if (dt >= min_time_step && std::ceil(t_final / dt) > numerics::kKrylovMaxSteps) {
+        warn(Warning::unreliable,
+             "the specification is reported as not verified, though it was not decided: steps of " +
+                 aux_number(dt) + " are above min_time_step = " + aux_number(min_time_step) +
+                 ", but the horizon takes more of them than the limit of " +
+                 std::to_string(int64_t(numerics::kKrylovMaxSteps)) +
+                 " steps per pass; a shorter horizon takes fewer, and a first time_step runs "
+                 "whatever its number of steps");
+        return false;
+    }
+    // 3. the halving
+    last.dt = dt;
     last.ratio *= 2;
     ++last.halvings;
+    return true;
 }
 
 /// The last pass for the oracle: its directions, windows, bounds and the weight.
@@ -441,7 +468,7 @@ VerifyResult priv_verify_ra_krylov(const LinearSys &sys, const Zonotope &R0, con
     // 4. the first pass: the step size dt0, no halvings
     VerifyResult res;
     LastPass last{dt0, 1, 0, int64_t(std::ceil(t_final / dt0))};
-    // 5. the step is halved until every direction holds, a pass cannot hold, or dt < min_time_step
+    // 5. the step is halved until a pass decides, dt < min_time_step or the steps are too many
     while (dirs.sound && last.dt >= alg.min_time_step) {
         // a. the pass is counted, with its step size and number of steps
         aux_record_pass(res, last, t_final);
@@ -451,12 +478,10 @@ VerifyResult priv_verify_ra_krylov(const LinearSys &sys, const Zonotope &R0, con
         // c. every direction holds on it: verified by a certified pass
         res.verified = pass == Pass::holds;
         res.decided_by = res.verified ? std::optional(VerifyLoop::certified) : std::nullopt;
-        // d. a pass that holds or cannot hold on a finer step decides
-        if (pass != Pass::fails) {
+        // d. a pass that fails halves the step size, up to the limit of the steps; others decide
+        if (pass != Pass::fails || !aux_halve(last, t_final, alg.min_time_step)) {
             break;
         }
-        // e. a pass that fails halves the step size
-        aux_halve(last);
     }
     // 6. the measured computation time
     res.computation_time = priv_seconds_since(start);

@@ -167,7 +167,7 @@ and both ends of its times, bit for bit.
 v2026.1.0: the competition's copy of CORA has `reachSuppFuncsKrylov`, which is not in the release. Its
 decision is CORALean's `LinearSys.verifyKrylovPassFloat`, served as `linearSys.verifyKrylovPass`; the
 plan of each direction's windows (order, steps), the halving of the step and the stop when no finer
-step can help are CORA.cpp's tuning and are not checked.
+step can help or a pass would take too many steps are CORA.cpp's tuning and are not checked.
 
 | op | test | compared |
 |---|---|---|
