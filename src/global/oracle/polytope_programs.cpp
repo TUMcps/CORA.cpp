@@ -219,6 +219,18 @@ CertifiedBoxPrograms box_programs_certified(const HalfspaceData &P, const std::v
     return out;
 }
 
+bool polytope_keep_rows(const HalfspaceData &P, const std::vector<int64_t> &keep) {
+    // 1. the positions as a list of numbers
+    Json positions = Json::array();
+    for (const int64_t i : keep) {
+        positions.push(i);
+    }
+    // 2. whether the rows left out are proved to follow
+    const Reply r =
+        ask("polytope.keepRows", {{"P", Wire(aux_polytope(P), "")}, {"keep", Wire(positions, "")}});
+    return r.get<bool>("proved");
+}
+
 } // namespace cora::lean
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

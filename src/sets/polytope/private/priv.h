@@ -129,6 +129,9 @@ bool priv_compact_2d(HostH &H, double tol);
 bool priv_compact_nd(HostH &H, double tol);
 bool priv_compact_all(HostH &H, double tol, bool &minimal);
 
+/// Whether a'x <= b is proved to follow from the rows and equalities of H, without a tolerance.
+bool priv_row_follows(const HostH &H, const Row &a, double b);
+
 
 // Linear programs ---------------------------------------------------------------------------------
 

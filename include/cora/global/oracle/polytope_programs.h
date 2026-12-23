@@ -174,6 +174,10 @@ CertifiedBoxPrograms box_programs_certified(const HalfspaceData &P, const std::v
                                             const std::vector<double> &ub,
                                             const std::vector<std::vector<double>> &costs);
 
+/// polytope.keepRows: whether the inequality rows of P at the positions `keep`, with all its
+/// equalities, are proved the set of P (CORALean's LinProg.keepRowsCertified).
+bool polytope_keep_rows(const HalfspaceData &P, const std::vector<int64_t> &keep);
+
 } // namespace cora::lean
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //
