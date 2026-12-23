@@ -20,12 +20,12 @@
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/dynamics/neur_net_contr_sys/neur_net_contr_sys.h"
+#include "cora/dynamics/nonlinear_sys/algorithms/error_bound.h"
 #include "cora/global/oracle/neur_net_contr_sys.h"
 #include "cora/global/oracle/neural_network.h"
-#include "cora/global/oracle/poly_zonotope.h"
-#include "cora/global/oracle/zonotope.h"
 #include "cora/global/rng.h"
 #include "cora/global/tensor/tensor.h"
+#include "cora/nn/neural_network/neural_network.h"
 #include "cora/sets/interval/interval.h"
 #include "cora/sets/poly_zonotope/poly_zonotope.h"
 #include "cora/sets/polytope/polytope.h"

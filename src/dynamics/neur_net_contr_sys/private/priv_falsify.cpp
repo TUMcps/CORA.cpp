@@ -37,12 +37,20 @@
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "dynamics/neur_net_contr_sys/private/priv_falsify.h"
+#include "cora/dynamics/neur_net_contr_sys/neur_net_contr_sys.h"
+#include "cora/dynamics/trajectory/trajectory.h"
+#include "cora/global/tensor/tensor.h"
 
 #include "cora/dynamics/dynamics/cont_dynamics.h"
 #include "cora/global/tensor/tolerance.h"
 #include "cora/sets/poly_zonotope/poly_zonotope.h"
 #include "dynamics/neur_net_contr_sys/private/priv_verified.h"
 #include "sets/cont_set/private/priv_check_finite.h"
+
+#include <cstddef>
+#include <cstdint>
+#include <optional>
+#include <utility>
 
 using namespace cora::sets;
 
