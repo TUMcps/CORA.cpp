@@ -89,6 +89,7 @@ void aux_compare(const std::string &name, const NonlinearSys &sys, oracle::Rando
         .set("X", box(0, n))
         .set("U", box(n, m));
     const Json reply = cora::lean::call(request);
+    // every entry j <= k <= l of every component, against CORA.cpp's at the same indices
     for (int64_t i = 0; i < int64_t(sys.expressions().size()); ++i) {
         const Json &T = reply.at("T")[std::size_t(i)];
         std::size_t entry = 0;

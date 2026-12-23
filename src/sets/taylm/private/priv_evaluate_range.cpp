@@ -79,7 +79,7 @@ Range aux_range(const ExprView &v, const std::vector<Range> &box) {
 }
 
 /// The bounds of T as a range (1, 1).
-Range aux_bounds(const Taylm &T) {
+CORA_FROM_NUMBERS Range aux_bounds(const Taylm &T) {
     const auto r = T.bounds();
     return Range(Tensor::from_data({r[0]}, {1, 1}), Tensor::from_data({r[1]}, {1, 1}));
 }
@@ -89,7 +89,7 @@ Range aux_bounds(const Taylm &T) {
 
 // ===========================================  MAIN  =========================================== //
 
-CORA_FROM_NUMBERS Taylm priv_evaluate_range(const ExprView &v, const Taylm &a, const Taylm *b) {
+Taylm priv_evaluate_range(const ExprView &v, const Taylm &a, const Taylm *b) {
     // 1. the ranges of the operands, a unary operation repeats the first
     const std::vector<Range> box = {aux_bounds(a), aux_bounds(b ? *b : a)};
     // 2. the range of the operation over them
