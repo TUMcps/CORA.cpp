@@ -154,7 +154,7 @@ void proven_steps_on_every_backend(const std::string &b) {
         const std::string what = b + ", order " + std::to_string(order);
         const ReachSet<> R =
             sys.reach(p, alg::Standard{.time_step = 0.05, .zonotope_order = order});
-        check(aux_sound_sets(R, sys, p, order), what + ": the proven sets");
+        check(R.proven && aux_sound_sets(R, sys, p, order), what + ": the proven sets");
     }
 }
 
@@ -176,7 +176,8 @@ void recurrence_for_single_precision(const std::string &b) {
         S.time_interval.push_back(*step->time_interval);
         S.time_point.push_back(step->time_point);
     }
-    check(aux_equal(single.reach(p, options), S), b + ": single precision takes the recurrence");
+    const ReachSet<> R = single.reach(p, options);
+    check(!R.proven && aux_equal(R, S), b + ": single precision takes the recurrence");
 }
 
 /// x(t) of the rotation from x0 for a constant input u, in closed form.

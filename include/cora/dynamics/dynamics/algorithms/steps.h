@@ -153,6 +153,9 @@ class Steps {
     /// How the run ended, if the algorithm ended by itself.
     Ending ending() const { return model_->ending(); }
 
+    /// Whether the sets are proven to hold every state with their rounding errors.
+    bool proven() const { return model_->proven(); }
+
   private:
     /// What the object of the algorithm does, without its type.
     class Concept {
@@ -169,6 +172,8 @@ class Steps {
         virtual std::size_t step_count() const = 0;
         /// How the run ended.
         virtual Ending ending() const = 0;
+        /// Whether the sets are proven.
+        virtual bool proven() const = 0;
     };
 
     /// The object `T` of the algorithm behind the interface.
@@ -214,6 +219,15 @@ class Steps {
                 return source_.ending();
             } else {
                 return Ending::completed;
+            }
+        }
+
+        /// Whether the sets of the algorithm are proven; not without a member that says so.
+        bool proven() const override {
+            if constexpr (requires { source_.proven(); }) {
+                return source_.proven();
+            } else {
+                return false;
             }
         }
 
@@ -280,7 +294,10 @@ auto collect(T steps) {
         }
         reach_set.time_point.push_back(std::move(step->time_point));
     }
-    // 4. how the algorithm ended, if it says
+    // 4. whether the sets are proven, and how the algorithm ended, if it says
+    if constexpr (requires { steps.proven(); }) {
+        reach_set.proven = steps.proven();
+    }
     if constexpr (requires { steps.ending(); }) {
         reach_set.exploded = steps.ending() == Ending::exploded;
         reach_set.completed = steps.ending() == Ending::completed;

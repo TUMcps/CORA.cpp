@@ -150,6 +150,9 @@ class SoundSteps {
     /// The number of steps.
     int step_count() const { return steps_; }
 
+    /// The sets hold every state with their rounding errors.
+    bool proven() const { return true; }
+
     /// The next step, none after the last.
     std::optional<Step<>> next() {
         if (k_ >= steps_) {
