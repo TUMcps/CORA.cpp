@@ -127,7 +127,7 @@ void steps_cover_the_horizon() {
           "reach: the last step holds the state at t_final");
 }
 
-/// Where the proven step of one constant parameter refuses norm(A) dt (1101, the sampled brake),
+/// Where the step of one constant parameter needs an order above 10 (the sampled brake, order 15),
 /// the general path runs: one warning in the process, proven is false, the states are enclosed.
 void a_refused_step_takes_the_general_path() {
     const Tensor A({{-504.0, 0.0, 1e7, 1e6},
@@ -148,6 +148,7 @@ void a_refused_step_takes_the_general_path() {
     a.taylor_terms = 15;
     a.zonotope_order = 2;
     a.intermediate_terms = 3;
+    // both calls under one handler that counts
     int warned = 0;
     WarningHandler previous = set_warning_handler(
         [&warned](const Message &w) { warned += std::string(w.id) == "unsound" ? 1 : 0; });
@@ -158,6 +159,13 @@ void a_refused_step_takes_the_general_path() {
     set_warning_handler(std::move(previous));
     check(warned == 1 && !R.proven, "refused: one warning, and the sets are not proven");
     check(first.mappings.one_param == nullptr, "refused: the general path");
+    // the same system at order 10 is the proven step
+    a.time_step = 1e-7;
+    a.taylor_terms = 10;
+    check(sys.init_reach(R0, Zonotope(vec({0.0, 0.0, 0.0, 0.0}), Tensor::zeros({0, 4})),
+                         vec({0.0, 0.0, 0.0, 0.0}), a)
+                  .mappings.one_param != nullptr,
+          "order 10: the proven step");
     const Tensor x0 = column({0.0, 0.0, 0.05, 0.0});
     const Tensor x1 = (A * 3e-4).expm().matmul(x0).squeeze(-1);
     check(R.time_point.back().interval().contains(x1, "exact", 1e-6),

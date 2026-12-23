@@ -88,10 +88,9 @@ void checks_and_their_switch() {
           "post: the same with the checks off");
 }
 
-/// x' = a x with a in 800 +- 1e-3 overflows: reach and post returned sets with NaN or infinity,
-/// with the sets at the ends of the steps or without them. Both kinds of step: the proven one, of
-/// varying parameters and of one constant one (the order raised to 6), and the one with
-/// the mappings (two constant parameters, order 8), all at dt 0.005.
+/// x' = a x with a in 800 +- 1e-3 overflows: reach and post refuse sets with NaN or infinity, on
+/// the proven steps (varying, one constant parameter, order 6) and the mappings (two constant ones,
+/// order 8), all at dt 0.005.
 void sets_that_are_not_finite_are_refused() {
     const Zonotope A = Zonotope::matrix(Tensor({{800.0}}), Tensor({{1e-3}}).expand_dims(0));
     const Zonotope R0(vec({1.0}), Tensor({{0.1}})), zero(vec({0.0}), Tensor::zeros({0, 1}));

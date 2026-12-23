@@ -286,6 +286,10 @@ LinParamBoxed aux_state_inputs(const LinParamSys &sys, const Zonotope &U, const 
 /// The powers of the matrix zonotope have 2^eta - 1 generators.
 constexpr int kMaxOrder = 20;
 
+/// The same for one constant parameter, whose general path does the step where it needs more than
+/// 2^10 - 1 generators (until equal powers of the parameter are merged, then kMaxOrder again).
+constexpr int kMaxConstantOrder = 10;
+
 /// The norm that the order must admit: max(||A dt||, ||[A] dt||).
 double aux_order_norm(const Interval &Ar_hull, const Interval &A_hull, double dt) {
     return std::max(priv_float_norm_upper_bound(Ar_hull),
@@ -434,24 +438,53 @@ LinParamStep aux_varying_first(const Start &s, const Zonotope &R_init, const Lin
 
 // The refusal -------------------------------------------------------------------------------------
 
-/// Whether some order up to the largest admits the step, as aux_order demands.
-bool aux_admits(const Zonotope &A, double dt) {
+/// Why the proven step of one constant parameter does not take the step, none if it does: the
+/// order it would use, from max(taylor_terms, 2) on, is above kMaxConstantOrder.
+std::optional<std::string> aux_refusal(const Zonotope &A, const alg::LinParamStandard &alg) {
+    // the norm that the order must admit
+    const double dt = alg.time_step;
     const Tensor zero = A.center().zeros_like();
     const Interval hull = aux_matrix_hull({A.center(), A.generators(), zero, zero});
     const double nrm = aux_order_norm(priv_float_smul(hull, dt, dt), hull, dt);
-    return nrm <= (kMaxOrder + 2) * 0.5;
+    // the order that would be used
+    int eta = std::max(alg.taylor_terms, 2);
+    while (eta <= kMaxConstantOrder && !(nrm <= (eta + 2) * 0.5)) {
+        ++eta;
+    }
+    if (eta <= kMaxConstantOrder) {
+        return std::nullopt;
+    }
+    return "too many generators at Taylor order " + std::to_string(eta) + " (2^order - 1, up to " +
+           std::to_string(kMaxConstantOrder) + "; norm(A) dt = " + std::to_string(nrm) + ")";
 }
 
 /// Warns, once in the process, that the general path runs for one constant parameter.
-void aux_warn_refused() {
+void aux_warn_refused(const std::string &why) {
     static std::once_flag told;
-    std::call_once(told, [] {
+    std::call_once(told, [&why] {
         warn(Warning::unsound,
-             "the proven step for one constant parameter refuses norm(A) dt above " +
-                 std::to_string((kMaxOrder + 2) / 2) +
+             "the proven step for one constant parameter does not take this step: " + why +
                  "; the general path runs instead: its sets are not proven (proven is false) and "
                  "leave out the rounding errors");
     });
+}
+
+/// The first window of one constant parameter: e^{A dt} of the matrix zonotope, the free motion of
+/// R_init, the constant input ũ = center(V) and V - ũ.
+LinParamStep aux_constant_first(const Start &s, const Zonotope &A, const Zonotope &R_init,
+                                const LinParamBoxed &V, const alg::LinParamStandard &alg) {
+    // e^{A dt} and the input solution of a step
+    const auto maps = aux_maps(s, aux_exp(A, s.dt, s.eta), V, alg.zonotope_order);
+    // the free motion of R_init, plus the constant input ũ = center(V) and V - ũ
+    const LinParamBoxed constant = aux_constant_input(s.P, s.hull, V.c, s.dt, s.eta);
+    const LinParamBoxed centered = aux_boxed(V.c.zeros_like(), V.G);
+    const LinParamBoxed first =
+        aux_plus(aux_plus(aux_homogeneous(s, R_init), constant),
+                 aux_input_solution(s.Z, s.P, s.hull, centered, s.dt, s.eta));
+    // the first window, reduced, and the set at the end of the step, if it is computed
+    const LinParamBoxed R = aux_reduce(first, alg.zonotope_order);
+    const std::optional<Zonotope> tp = aux_first_point(*maps, R_init, alg);
+    return aux_step(R, tp, aux_mappings(s, maps, constant));
 }
 
 } // namespace
@@ -469,11 +502,11 @@ bool priv_one_param_applies(const LinParamSys &sys, const alg::LinParamStandard 
         return false;
     }
     // 3. whose step the proven one takes; else the general path, with a warning
-    const bool takes = aux_admits(sys.A(), alg.time_step);
-    if (!takes) {
-        aux_warn_refused();
+    const std::optional<std::string> why = aux_refusal(sys.A(), alg);
+    if (why) {
+        aux_warn_refused(*why);
     }
-    return takes;
+    return !why;
 }
 
 Zonotope priv_one_param_map(const LinParamOneMaps &m, const LinParamBoxed &X, int order) {
@@ -495,20 +528,8 @@ LinParamStep priv_one_param_first(const LinParamSys &sys, const Zonotope &R_init
     if (sys.type() == ParamType::varying) {
         return aux_varying_first(s, R_init, V, alg);
     }
-    // 4. e^{A dt} and the input solution of a step
-    const auto maps = aux_maps(s, aux_exp(sys.A(), s.dt, s.eta), V, alg.zonotope_order);
-    // 5. the free motion of R_init, plus the constant input ũ = center(V) and V - ũ
-    const LinParamBoxed constant = aux_constant_input(s.P, s.hull, V.c, s.dt, s.eta);
-    const LinParamBoxed centered = aux_boxed(V.c.zeros_like(), V.G);
-    const LinParamBoxed first =
-        aux_plus(aux_plus(aux_homogeneous(s, R_init), constant),
-                 aux_input_solution(s.Z, s.P, s.hull, centered, s.dt, s.eta));
-    // 6. the first window, reduced
-    const LinParamBoxed R = aux_reduce(first, alg.zonotope_order);
-    // 7. the set at the end of the step, if it is computed
-    const std::optional<Zonotope> tp = aux_first_point(*maps, R_init, alg);
-    // 8. the step
-    return aux_step(R, tp, aux_mappings(s, maps, constant));
+    // 4. else those of one constant parameter
+    return aux_constant_first(s, sys.A(), R_init, V, alg);
 }
 
 LinParamStep priv_one_param_next(const LinParamStep &R, const alg::LinParamStandard &alg) {

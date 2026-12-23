@@ -67,7 +67,7 @@ struct LinParamOneWindow {
 };
 
 /// Whether the steps of the system are those of one constant parameter (or of varying ones): not
-/// for one constant parameter whose step size the proven step refuses, which is warned about.
+/// for one constant parameter whose Taylor order is above 10, which is warned about.
 bool priv_one_param_applies(const LinParamSys &sys, const alg::LinParamStandard &alg);
 
 /// The first step from R_init for the inputs U plus the constant u_trans.
