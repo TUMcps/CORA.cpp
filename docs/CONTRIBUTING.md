@@ -12,7 +12,9 @@ Read first: [Algorithms and certificates](#algorithms-and-certificates), [Design
   operations. Never port a formula of CORA that CORALean refutes: take the repaired form, name it in
   `docs/cora-differences.md`, and make the counterexample a test.
 - **One name, one algorithm, on every backend.** The backend changes the arithmetic only; no branch on the backend, the
-  device or the dtype chooses an algorithm, and no option `automatic` hides one.
+  device or the dtype chooses an algorithm, and no option `automatic` hides one. Only the
+  extra check that a certificate needs may run on `lean` alone (the exact check of `linprog`; optional elsewhere): it
+  confirms the answer of the same steps.
 - **No second version of the same algorithm.** The proven one replaces the other under the same name if it is as good.
   Different algorithms (`standard`, `wrapping_free`, `krylov`, ...) all stay, proven or not.
 - **An unproven algorithm says so** (`ReachSet::proven`, the `proof` of a help page). It needs a clear advantage and no known
