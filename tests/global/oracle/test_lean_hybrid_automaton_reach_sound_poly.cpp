@@ -25,7 +25,6 @@
 #include "cora/dynamics/hybrid_automaton/location/location.h"
 #include "cora/dynamics/hybrid_automaton/transition/transition.h"
 #include "cora/dynamics/nonlinear_sys/nonlinear_sys.h"
-#include "cora/global/error.h"
 #include "cora/global/expr.h"
 #include "cora/global/oracle/hybrid_automaton.h"
 #include "cora/global/tensor/tensor.h"
