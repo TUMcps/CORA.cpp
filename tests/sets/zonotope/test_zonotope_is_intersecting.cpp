@@ -105,6 +105,18 @@ void intersecting_property(const std::string &b) {
     }
 }
 
+/// Without a tolerance sets that are 1e-15 apart do not meet, by either method; tol relaxes.
+void no_default_tolerance(const std::string &b) {
+    const Zonotope Z(test::vec({0.0}), test::column({1.0}));
+    const Zonotope S(test::vec({2.0 + 1e-15}), test::column({1.0}));
+    for (const std::string method : {"exact", "approx"}) {
+        test::check(!Z.is_intersecting(S, method), b + " " + method + ": apart without tol");
+        test::check(Z.is_intersecting(S, method, 1e-12), b + " " + method + ": an explicit tol");
+        ToleranceScope loose(1e-12);
+        test::check(Z.is_intersecting(S, method), b + " " + method + ": the scope's tol");
+    }
+}
+
 /// The refusals, and the call with the checks off.
 void checks_and_their_switch() {
     const Zonotope Z(vec({0.0, 0.0}), Tensor({{1.0, 0.0}})), Z1(vec({0.0}), Tensor({{1.0}}));
@@ -316,6 +328,7 @@ int main() {
         zonotopes_around_intervals(b);
         intersecting_known(b);
         intersecting_property(b);
+        no_default_tolerance(b);
     });
     checks_and_their_switch();
     directions();

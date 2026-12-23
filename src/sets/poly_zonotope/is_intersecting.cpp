@@ -18,8 +18,8 @@
 //           method - how the intersection is decided:
 //             "exact" (default)   the test above
 //             "approx"            the same as "exact": the set has one algorithm
-//           tol - how far the range of an equality is widened; optional, default: the repository
-//             tolerance (docs/architecture.md)
+//           tol - how far the range of an equality is widened; optional, default: 0, or the
+//             tolerance of an enclosing ToleranceScope. A positive tol relaxes
 //
 // Outputs:
 //           res - false only if the sets do not intersect; Error::dimension_mismatch if the
@@ -121,7 +121,8 @@ bool PolyZonotope::is_intersecting(const Polytope &P, Tol tol_arg) const {
     }
 
     // 1. tolerance
-    const double tol = resolve_tol(tol_arg, c_.dtype());
+    // without a tolerance, given here or by a ToleranceScope, the test takes none
+    const double tol = tol_arg || current_tolerance() ? resolve_tol(tol_arg, c_.dtype()) : 0.0;
     // 2. the enclosing zonotope
     const Zonotope Z = zonotope();
     // 3. the inequalities
