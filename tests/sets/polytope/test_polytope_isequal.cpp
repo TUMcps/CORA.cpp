@@ -35,6 +35,16 @@ using test::vec;
 
 namespace {
 
+/// A row listed twice is redundant by its copy and must still count (CORALean
+/// HPolytope.isequalNondeg_duplicate_counterexample; CORA calls the unit square equal to a strip).
+void doubled_row(const std::string &b) {
+    const Polytope square(Tensor({{1.0, 0.0}, {1.0, 0.0}, {-1.0, 0.0}, {0.0, 1.0}, {0.0, -1.0}}),
+                          vec({1.0, 1.0, 0.0, 1.0, 0.0}));
+    const Polytope strip(Tensor({{-1.0, 0.0}, {0.0, 1.0}, {0.0, -1.0}}), vec({0.0, 1.0, 0.0}));
+    check(!square.isequal(strip) && !strip.isequal(square) && square.isequal(test::square_h()),
+          b + ": a doubled row");
+}
+
 /// Polytopes in the two forms, with redundant or scaled rows, and different sets.
 void polytopes(const std::string &b) {
     const Polytope sq = test::square_h();
@@ -98,6 +108,7 @@ void properties(const std::string &b) {
 int main() {
     test::for_each_backend([](const std::string &b) {
         polytopes(b);
+        doubled_row(b);
         others(b);
         properties(b);
     });

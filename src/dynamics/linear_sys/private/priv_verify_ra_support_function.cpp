@@ -534,13 +534,6 @@ double aux_time_step(double time_step0, double t_final) {
     return t_final / std::ceil(t_final / time_step0);
 }
 
-/// Removes the times [t0, t1] from the unverified intervals, dropping slivers (VerifyTime).
-void aux_remove_from_unsat(Intervals &unsat, double t0, double t1) {
-    VerifyTime times(std::move(unsat));
-    times.setdiff(t0, t1);
-    unsat = std::move(times.bounds);
-}
-
 /// The initial state c + G sign(l'G) of R0 that reaches the support value of row `row` of ltg.
 Tensor aux_extreme_x0(const Zonotope &R0, const std::vector<double> &ltg, std::size_t row) {
     const int64_t m0 = R0.nr_generators();
@@ -1477,7 +1470,7 @@ struct SfRun {
     Expmat E;
     std::optional<VerifyFlushDenormals> flush;
     double time_step;
-    std::vector<Intervals> unsat;
+    std::vector<ExactIntervals> unsat;
     bool decided = false;
     // the pass with the current step size
     int N = 0;
@@ -1498,7 +1491,7 @@ struct SfRun {
           S(rows.nr), CsT(Tensor::like(A, rows.Cs, {S, p})),
           l_t(sys_.C() ? CsT.matmul(*sys_.C()) : CsT), // (S, n)
           ds(rows.ds), time_step(aux_time_step(t_final_ / kStepsStart, t_final_)),
-          unsat(aux_open_times<double>(rows, t_final_)) {
+          unsat(aux_open_times<ExactTime>(rows, t_final_)) {
         E.powers.emplace(A.data(), A.shape()[0]);
         E.scales = priv_verify_balance_scales(A.data(), A.shape()[0]);
         aux_init_sparse(E, A);
@@ -1738,14 +1731,26 @@ struct SfRun {
                 unsat[s].clear();
                 continue;
             }
-            double t0 = 0, t1 = time_step;
-            for (int k = 0; k < N; ++k) {
-                if (worst[s][k] < 0) {
-                    aux_remove_from_unsat(unsat[s], t0, t1);
-                }
-                t0 += time_step;
-                t1 += time_step;
+            remove_steps(unsat[s], worst[s]);
+        }
+    }
+
+    /// Removes the steps with a negative distance from the unverified times: exact times, nothing
+    /// dropped, so that no part of a short horizon counts as verified without a step for it.
+    void remove_steps(ExactIntervals &open, const std::vector<double> &worst) const {
+        const ExactTime step(time_step), end(t_final);
+        // the last step reaches t_final where N dt misses it by rounding errors
+        const double slack = 8 * machine_eps() * t_final;
+        ExactTime t0;
+        for (int k = 0; k < N; ++k) {
+            ExactTime t1 = t0 + step;
+            if (k + 1 == N && t1 < end && t_final - t1.nearest() <= slack) {
+                t1 = end;
             }
+            if (worst[k] < 0) {
+                priv_verify_setdiff(open, t0, t1);
+            }
+            t0 = t1;
         }
     }
 
@@ -1753,11 +1758,13 @@ struct SfRun {
     /// horizon shrinks to the last unverified time.
     bool all_verified() {
         bool all = true;
-        double last_unsat = 0;
-        for (const Intervals &iv : unsat) {
+        ExactTime last;
+        for (const ExactIntervals &iv : unsat) {
             if (!iv.empty()) {
                 all = false;
-                last_unsat = std::max(last_unsat, iv.back()[1]);
+                if (last < iv.back()[1]) {
+                    last = iv.back()[1];
+                }
             }
         }
         if (all) {
@@ -1767,7 +1774,13 @@ struct SfRun {
             // the end of a window is no time point: the step that holds it belongs to the horizon
             const bool on_grid = std::all_of(rows.window.begin(), rows.window.end(),
                                              [&](const auto &w) { return w[1] >= horizon; });
-            t_final = on_grid ? last_unsat : time_step * std::ceil(last_unsat / time_step);
+            // rounded up: the horizon holds every unverified time
+            double last_unsat = last.nearest();
+            if (ExactTime(last_unsat) < last) {
+                last_unsat = std::nextafter(last_unsat, std::numeric_limits<double>::infinity());
+            }
+            t_final = on_grid ? last_unsat
+                              : std::max(last_unsat, time_step * std::ceil(last_unsat / time_step));
         }
         return false;
     }

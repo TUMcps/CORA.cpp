@@ -91,28 +91,18 @@ void the_sets_match_matlab_cora(const std::string &b) {
     const alg::InnerMinkdiff alg{.time_step = 0.01};
     // after 10 steps
     const ReachSet<Set> R1 = sys.reach(jet_problem(0.1), alg);
-    check(R1.time_point.size() == 11 && R1.time_interval.size() == 10 && R1.completed,
-          b + ": 10 steps");
+    check(R1.time_point.size() == 11 && R1.time_interval.empty() && R1.completed, b + ": 10 steps");
     check(box_is(R1.time_point[1], Tensor({0.8694602647426922, 0.9175074413323299}),
                  Tensor({1.0618806992391885, 1.1212602199488517}), 1e-9),
           b + ": the first set");
-    check(box_is(R1.time_interval[0], Tensor({0.8695177798415858, 0.9001862089911902}),
-                 Tensor({1.0993315967134645, 1.1212251809534586}), 1e-9),
-          b + ": the first set over the step");
     check(box_is(R1.time_point.back(), Tensor({0.6290960185776145, 1.0337394490549632}),
                  Tensor({0.7770002593635851, 1.2563177882289032}), 1e-9),
           b + ": the set at 0.1");
-    check(box_is(R1.time_interval.back(), Tensor({0.6291316038937276, 1.0244877788553686}),
-                 Tensor({0.8043170057498167, 1.2562588310323235}), 1e-9),
-          b + ": the set over the last step");
     // after 50 steps
     const ReachSet<Set> R5 = sys.reach(jet_problem(0.5), alg);
     check(box_is(R5.time_point.back(), Tensor({-0.10524330207646121, 0.9431658254099973}),
                  Tensor({-0.0021571427579909707, 1.1231151092122236}), 1e-9),
           b + ": the set at 0.5");
-    check(box_is(R5.time_interval.back(), Tensor({-0.10521516066782081, 0.9432468098664843}),
-                 Tensor({0.013274851680708397, 1.1357869931724456}), 1e-9),
-          b + ": the set over the last step");
 }
 
 /// Whether the support functions of S in six directions are the stored values, to tol.
@@ -138,11 +128,6 @@ void orders_and_inputs_match_matlab_cora(const std::string &b) {
                       -0.29979087980932106, 1.7934063007792276, -0.52164016825878035},
                      1e-9),
           b + ": tensor order 3, the set at 0.1");
-    check(support_is(R3.time_interval.back(),
-                     {0.80685748969450843, 1.2571506064542615, 2.0385476817112447,
-                      -0.25945557806855796, 1.7933457404585349, -0.50436190052579388},
-                     1e-9),
-          b + ": tensor order 3, the set over the last step");
     // the forced van der Pol oscillator with an input set
     const NonlinearSys forced(
         [](const std::vector<Expr> &x, const std::vector<Expr> &u) {
@@ -159,11 +144,6 @@ void orders_and_inputs_match_matlab_cora(const std::string &b) {
                       1.4861744993754966, -0.67435431743114504, 0.24211220123865551},
                      1e-9),
           b + ": the forced system, the set at 0.4");
-    check(support_is(RU.time_interval.back(),
-                     {2.010901298016575, 0.67515269432316338, 2.6198192709663193,
-                      1.4861284931300469, -0.59436118799682935, 0.24207504708747346},
-                     1e-9),
-          b + ": the forced system, the set over the last step");
 }
 
 /// A state of the inner set at t is reached from the initial set: run backward in time, a vertex
@@ -184,7 +164,7 @@ void points_run_backward_into_the_initial_set(const std::string &b) {
     }
 }
 
-/// The inner sets lie in the outer sets of the same times, also over the steps (by their boxes).
+/// The inner sets lie in the outer sets of the same times.
 void the_inner_sets_lie_in_the_outer_ones(const std::string &b) {
     const NonlinearSys sys = jet_engine();
     const ReachSet<Set> in = sys.reach(jet_problem(0.5), alg::InnerMinkdiff{.time_step = 0.01});
@@ -194,11 +174,6 @@ void the_inner_sets_lie_in_the_outer_ones(const std::string &b) {
     for (std::size_t k = 0; k < in.time_point.size(); k += 5) {
         check(out.time_point[k].contains(in.time_point[k]->vertices(), "exact", 1e-9).all(),
               b + ": the inner set at step " + std::to_string(k) + " is in the outer set");
-    }
-    for (std::size_t k = 0; k < in.time_interval.size(); k += 5) {
-        const Interval I = in.time_interval[k]->interval(), O = out.time_interval[k].interval();
-        check(O.contains(I.inf(), "exact", 1e-9).all() && O.contains(I.sup(), "exact", 1e-9).all(),
-              b + ": the inner box over step " + std::to_string(k) + " is in the outer box");
     }
 }
 
@@ -259,7 +234,7 @@ void an_empty_set_stops_the_run(const std::string &b) {
     const ReachSet<Set> R = jet_engine().reach({.initial_set = thin, .t_final = 3.0},
                                                alg::InnerMinkdiff{.time_step = 0.1});
     check(!R.completed && R.time_point.size() < 31, b + ": the run stopped early");
-    check(R.time_interval.size() + 1 == R.time_point.size(), b + ": one set over a step less");
+    check(R.time_interval.empty(), b + ": no sets over the steps");
 }
 
 /// By name, and the refused arguments.
@@ -330,6 +305,21 @@ void the_algorithm_checks_its_problem(const std::string &b) {
     alg.check(sys, jet_problem(0.05));
 }
 
+/// x' = (x2, 0): CORA's hull over the step holds (-0.6, 0), which is not reachable, as x2 = 0
+/// keeps x1 in [-0.1, 0.1]; no set of the result holds it.
+void no_set_holds_an_unreachable_state(const std::string &b) {
+    const NonlinearSys sys(
+        [](const std::vector<Expr> &x) { return std::vector<Expr>{x[1], 0.0 * x[0]}; }, 2);
+    const ReachSet<Set> R =
+        sys.reach({.initial_set = Polytope(Interval(Tensor({-0.1, -1.0}), Tensor({0.1, 1.0}))),
+                   .t_final = 1.0},
+                  alg::InnerMinkdiff{.time_step = 1.0});
+    check(R.time_interval.empty() && R.time_point.size() == 2, b + ": two time points");
+    for (const Set &S : R.time_point) {
+        check(!S->contains(Tensor({-0.6, 0.0}), "exact", 1e-9).all(), b + ": not (-0.6, 0)");
+    }
+}
+
 /// A linearization with a singular matrix (x1' = x2, x2' = 0.1 x2^2): the constant input solution
 /// is a series; the states of the inner set run backward into the start set.
 void a_singular_linearization_runs_backward(const std::string &b) {
@@ -371,6 +361,7 @@ int main() {
         names_and_checks(b);
         the_algorithm_checks_its_problem(b);
         a_singular_linearization_runs_backward(b);
+        no_set_holds_an_unreachable_state(b);
     });
     return test::finish("nonlinear_sys reach inner_minkdiff");
 }

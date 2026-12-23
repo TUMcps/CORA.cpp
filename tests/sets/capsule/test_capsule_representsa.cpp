@@ -55,7 +55,11 @@ void representsa_known(const std::string &b) {
     check(Capsule(vec({1.0}), vec({2.0}), 1.0).representsa("zonotope") &&
               full.representsa("hyperplane") == false,
           b + ": 1D");
-    check(Capsule(vec({1.0}), vec({2.0}), 1.0).representsa("hyperplane"), b + ": hyperplane in 1D");
+    // in 1D only a point (CORALean Capsule.representsa_hyperplane_cora_counterexample)
+    check(Capsule(vec({1.0})).representsa("hyperplane") &&
+              !Capsule(vec({0.0}), vec({1.0}), 0.5).representsa("hyperplane") &&
+              !Capsule(vec({0.0}), vec({1.0}), 0.0).representsa("hyperplane"),
+          b + ": hyperplane in 1D");
     check(Capsule::empty(2).representsa("capsule") && !Capsule::empty(2).representsa("point"),
           b + ": the empty capsule");
     check(point.representsa("origin", 0.0) &&

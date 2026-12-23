@@ -1,12 +1,13 @@
 // convex_hull - a polynomial zonotope that contains the convex hull of one or two sets
 //
-// Without a second set the result is the set of the points (1 - t)/2 x + (1 + t)/2 y, x and y in
-// the set, t in [-1, 1]: the segments between two points of the set, which is no convex hull of a
-// nonconvex set (docs/cora-differences.md). With a second set the dependent parts of both are
-// combined as such chords of themselves and then with each other (linear_combination). The
-// independent generators are the pairings (half sums, half differences) of the two independent
-// blocks and one zero generator. A zonotope or an interval is converted to a polynomial zonotope
-// first.
+// The hull is exact for sets without independent generators: it is the segments between two points,
+// taken again and again until they hold every combination of dim + 1 points of one set
+// (Caratheodory), or of dim points of each of two sets and then between these. CORA takes the
+// segments once, which is not convex for a curve in three dimensions (CORALean
+// PolyZonotope.convHull_cora_counterexample). Each round multiplies the number of generators by
+// about four, so the result grows with the dimension. Independent generators are enclosed: with a
+// second set the pairings (half sums, half differences) of the two independent blocks and one zero
+// generator. A zonotope or an interval is converted to a polynomial zonotope first.
 //
 // Syntax:
 //           hull = pZ.convex_hull();
@@ -46,6 +47,8 @@
 #include "cora/sets/zonotope/zonotope.h"
 #include "sets/poly_zonotope/private/priv.h"
 
+#include <algorithm>
+#include <cstdint>
 #include <string>
 
 namespace cora::sets {
@@ -64,6 +67,15 @@ void aux_check_inputs(const PolyZonotope &self, const PolyZonotope &S) {
     }
 }
 
+/// The segments between two points, taken until the result holds every convex combination of
+/// `points` points of S: one round holds 2 of them, each further round twice as many.
+PolyZonotope aux_combinations(PolyZonotope S, int64_t points) {
+    for (int64_t held = 1; held < points; held *= 2) {
+        S = S.linear_combination(S);
+    }
+    return S;
+}
+
 } // namespace
 
 
@@ -73,8 +85,8 @@ PolyZonotope PolyZonotope::convex_hull() const {
     // check inputs
     InputChecks checks;
 
-    // 1. via the linear combination
-    return linear_combination(*this);
+    // 1. a point of the hull is a combination of dim + 1 points of the set (Caratheodory)
+    return aux_combinations(*this, dim() + 1);
 }
 
 PolyZonotope PolyZonotope::convex_hull(const PolyZonotope &S) const {
@@ -84,11 +96,10 @@ PolyZonotope PolyZonotope::convex_hull(const PolyZonotope &S) const {
         aux_check_inputs(*this, S);
     }
 
-    // 1. the chords of the dependent parts with themselves, then with each other
+    // 1. segments between combinations of at most dim dependent points of each set
     const PolyZonotope hull =
-        no_indep()
-            .linear_combination(no_indep())
-            .linear_combination(S.no_indep().linear_combination(S.no_indep()));
+        aux_combinations(no_indep(), std::max<int64_t>(dim(), 2))
+            .linear_combination(aux_combinations(S.no_indep(), std::max<int64_t>(dim(), 2)));
     // 2. the independent generators: the pairing of the two blocks and the (zero) center column
     const Tensor pairs = priv_pair_independent(GI_, S.GI_);
     // 3. independent generators

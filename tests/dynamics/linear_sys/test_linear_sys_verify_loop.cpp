@@ -273,6 +273,22 @@ void the_end_of_the_horizon() {
     }
 }
 
+/// A horizon of 1e-13 holds three half periods of a rotation with w = pi / 35e-15, and a third
+/// state grows out of the reach of the certified loop: CORA drops the unverified times shorter than
+/// 1e-14 and calls x_2 <= 0.999 verified (CORALean LinearSys.verifyTimeDropCora_counterexample).
+void a_short_horizon() {
+    const WarningHandler before = set_warning_handler([](const Message &) {});
+    const double w = 3.14159265358979323846 / 35e-15;
+    const LinearSys sys(Tensor({{0.0, -w, 0.0}, {w, 0.0, 0.0}, {0.0, 0.0, 1e15}}),
+                        Tensor::zeros({3, 1}));
+    const VerifyResult r = sys.verify(
+        {Zonotope(Tensor({1.0, 0.0, 0.0}), Tensor::zeros({0, 3})),
+         Zonotope(Tensor({0.0}), Tensor::zeros({0, 1})), 1e-13},
+        {Specification::safe_set(test::halfspace(test::column({0.0, 1.0, 0.0}), 0.999))}, kSupport);
+    set_warning_handler(before);
+    check(!r.verified, "x_2 = sin(w t) reaches 1: not verified");
+}
+
 } // namespace
 
 
@@ -287,6 +303,7 @@ int main() {
     verdicts_of_known_systems("lean");
     large_growth_bounds_end();
     the_end_of_the_horizon();
+    a_short_horizon();
     return test::finish("linear_sys verify loop");
 }
 

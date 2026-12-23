@@ -316,7 +316,8 @@ class Zonotope : public ContSet {
     /// sums of points with the same coefficients on them), a subset of the plus; k defaults to all.
     Zonotope exact_plus(const Zonotope &Z2, std::optional<int64_t> k = std::nullopt) const;
 
-    /// The indices (0-based) of the zonotopes of a list that no other one contains.
+    /// The indices (0-based) of the zonotopes of a list without those that another kept one
+    /// contains.
     static std::vector<int64_t> filter_out(const std::vector<Zonotope> &Zs);
 
     /// The matrix zonotope of an interval matrix A (an Interval of matrix bounds): the center
@@ -422,18 +423,18 @@ class Zonotope : public ContSet {
     Zonotope matmul(const Zonotope &B) const;
 
     /// The Minkowski difference with a zonotope, an interval or a point, by scaling the generators:
-    /// method "approx" (default), "inner", "exact" (two dimensions, or aligned generators),
-    /// "outer", "outer:coarse"; an empty result is an error (no empty set yet). Not a batch.
+    /// method "inner" (default), "exact" (two dimensions, or aligned generators), "outer",
+    /// "outer:coarse"; an empty result is an error (no empty set yet). Not a batch.
     using ContSet::mink_diff;
 
     /// The Minkowski difference with a zonotope, by the method.
-    Zonotope mink_diff(const Zonotope &subtrahend, const std::string &method = "approx") const;
+    Zonotope mink_diff(const Zonotope &subtrahend, const std::string &method = "inner") const;
 
     /// The Minkowski difference with an interval, by the method.
-    Zonotope mink_diff(const Interval &subtrahend, const std::string &method = "approx") const;
+    Zonotope mink_diff(const Interval &subtrahend, const std::string &method = "inner") const;
 
     /// The Minkowski difference with a point, by the method.
-    Zonotope mink_diff(const Tensor &p, const std::string &method = "approx") const;
+    Zonotope mink_diff(const Tensor &p, const std::string &method = "inner") const;
 
     /// The distance from the center to the boundary () (the largest ball about the center in
     /// the set; 0 if the set is flat) and the nearest point of the boundary (n). Not a batch.

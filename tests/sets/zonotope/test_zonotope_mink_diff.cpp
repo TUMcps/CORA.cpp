@@ -50,7 +50,7 @@ void mink_diff_known_2d(const std::string &b) {
     const Zonotope half = square(1.0).mink_diff(segment);
     check(close(half.generators(), std::vector<double>{0.5, 0, 0, 0.5}, 1e-9),
           b + ": a segment out of a square");
-    for (const char *method : {"approx", "inner", "outer", "outer:coarse", "exact"}) {
+    for (const char *method : {"inner", "outer", "outer:coarse", "exact"}) {
         check(close(square(1.0).mink_diff(segment, method).generators(), half.generators(), 1e-9),
               std::string(b + ": in two dimensions the method ") + method + " is the exact one");
     }
@@ -66,16 +66,16 @@ void mink_diff_known_2d(const std::string &b) {
 void mink_diff_known_3d(const std::string &b) {
     const Zonotope cube(vec({0.0, 0.0, 0.0}), Tensor::eye(3) * 2.0);
     const Zonotope small(vec({0.0, 0.0, 0.0}), Tensor::eye(3) * 0.5);
-    for (const char *method : {"approx", "inner", "outer", "outer:coarse", "exact"}) {
+    for (const char *method : {"inner", "outer", "outer:coarse", "exact"}) {
         const Zonotope D = cube.mink_diff(small, method);
         check(D.generators().shape() == std::vector<int64_t>({3, 3}) &&
                   close(D.generators(), (Tensor::eye(3) * 1.5), 1e-9),
               std::string(b + ": the cube less a cube, ") + method);
     }
     const Zonotope segment(vec({0.0, 0.0, 0.0}), Tensor({{0.5, 0.0, 0.0}}));
-    check(close(cube.mink_diff(segment, "approx").generators(),
+    check(close(cube.mink_diff(segment).generators(),
                 std::vector<double>{1.5, 0, 0, 0, 2, 0, 0, 0, 2}, 1e-9),
-          b + ": a segment along an axis shortens that generator (approx)");
+          b + ": a segment along an axis shortens that generator (the default)");
     check(test::raises([&] { cube.mink_diff(segment, "exact"); }, Error::wrong_value),
           b + ": exact needs two dimensions or aligned generators");
 }
@@ -97,6 +97,30 @@ void mink_diff_property(const std::string &b) {
     }
 }
 
+/// CORALean Zonotope.minkDiffApprox_not_inner: CORA's default "approx" holds a point p with
+/// p + s outside the minuend; the default is inner. Zonotope.minkDiffAligned_not_inner: a larger
+/// aligned subtrahend leaves nothing, where CORA returns the reversed generators.
+void mink_diff_counterexamples(const std::string &b) {
+    const Zonotope M(
+        vec({0.0, 0.0, 0.0}),
+        Tensor({{0.0, 1.0, -1.0}, {0.0, 1.0, 1.0}, {2.0, 0.0, -1.0}, {2.0, 0.0, 1.0}}));
+    const Zonotope S(vec({0.0, 0.0, 0.0}), Tensor({{0.0, 0.0, 0.5}}));
+    const Zonotope D = M.mink_diff(S);
+    // the difference plus the subtrahend stays in the minuend in every direction
+    cora::Rng rng(7);
+    for (int j = 0; j < 200; ++j) {
+        const std::vector<double> d = test::random_direction(rng, 3);
+        check(test::support(D, d) + test::support(S, d) <= test::support(M, d) + 1e-8,
+              b + ": D + S leaves the minuend");
+    }
+    check(test::support(D, {1.0, 2.0, 2.0}) + 1.0 <= 8.0 + 1e-8, b + ": the facet of CORA's point");
+    // an aligned subtrahend that is larger than the minuend leaves nothing
+    check(test::raises([&] { square(1.0).mink_diff(square(2.0)); }, Error::empty_set),
+          b + ": a larger aligned subtrahend: empty");
+    check(test::raises([&] { M.mink_diff(M * 2.0, "exact"); }, Error::empty_set),
+          b + ": a larger aligned subtrahend: empty (3D)");
+}
+
 /// The refusals of CORA's unsupported options and the empty results, and the call with the checks
 /// off.
 void mink_diff_refuses() {
@@ -106,6 +130,9 @@ void mink_diff_refuses() {
         check(test::raises([&] { cube.mink_diff(small, method); }, Error::not_supported),
               std::string("mink_diff: ") + method);
     }
+    // no least squares method, and no method of another name
+    check(test::raises([&] { cube.mink_diff(small, "approx"); }, Error::wrong_value),
+          "mink_diff: CORA's approx is not inner and not ported");
     check(test::raises([&] { cube.mink_diff(small, "other"); }, Error::wrong_value),
           "mink_diff: unknown method");
     check(test::raises([&] { cube.mink_diff(square(1.0)); }, Error::dimension_mismatch),
@@ -149,6 +176,7 @@ int main() {
     test::for_each_backend([](const std::string &b) {
         mink_diff_known_2d(b);
         mink_diff_known_3d(b);
+        mink_diff_counterexamples(b);
         mink_diff_property(b);
         mink_diff_of_a_box(b);
     });

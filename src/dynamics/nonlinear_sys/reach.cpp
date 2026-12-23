@@ -51,8 +51,8 @@
 //           R - time_interval[k] encloses the states over [k dt, (k+1) dt], time_point[k] those at
 //             k dt, with dt = time_step, for the number of steps that cover t_final; for the
 //             adaptive algorithms time_step is 0 and time holds the step times; for a polytope
-//             the sets are inside the reachable set (polytopes at the step times, constrained
-//             zonotopes over the steps), and the run stops early (completed false) if one is empty
+//             the sets are inside the reachable set (polytopes at the step times, none over the
+//             steps), and the run stops early (completed false) if one is empty
 //
 // See also: linearize, simulate, LinearSys::reach
 //

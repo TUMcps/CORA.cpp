@@ -91,6 +91,16 @@ void equalities(const std::string &b) {
     check(clash.compact("Ae").V().size(-2) == 0, b + ": Ae: contradicting equalities: empty");
     check(clash.compact("all").V().size(-2) == 0, b + ": all: contradicting equalities: empty");
     check(rows(twice.compact("all")) == 1, b + ": all: one equality");
+    // CORALean HPolytope.compact1DEqCora_counterexample: a zero equality row beside x1 = 1
+    for (const char *method : {"Ae", "aligned"}) {
+        for (const double at : {0.0, 1.0}) {
+            const Polytope C = Polytope(Tensor::zeros({0, 2}), Tensor::zeros({0}),
+                                        Tensor({{0.0, 0.0}, {1.0, 0.0}}), vec({0.0, at}))
+                                   .compact(method);
+            check(rows(C) == 1 && C.contains(vec({at, 7.0})) && !C.contains(vec({at + 1, 7.0})),
+                  b + ": " + method + ": a zero equality row goes");
+        }
+    }
 }
 
 /// The dimensions and the special sets: 1D, 2D, nD, R^n, empty, vertices.

@@ -2,7 +2,7 @@
 //
 // Both filter lengths are cut to the number of nonzero generators. A singular P scores infinity and
 // the first subset wins a tie; the columns come in the order of the length filter. Not for a batch;
-// fewer than n nonzero generators raise degenerate_set.
+// fewer than n nonzero generators, or a singular choice (short filters), raise degenerate_set.
 //
 // Syntax:
 //           S = Z.dominant_directions();
@@ -69,6 +69,17 @@ Tensor aux_spanning_generators(const Tensor &G_rows, int64_t n) {
     return G;
 }
 
+/// The chosen generators (n, n); raises if they do not span: every shortlisted subset was
+/// singular.
+Tensor aux_basis(const Tensor &G, const Tensor &chosen, int64_t n) {
+    Tensor basis = G.take(chosen, -1);
+    if (basis.detach().matrix_rank() < n) {
+        CORA_FAIL(Error::degenerate_set, "every shortlisted subset of generators is singular; "
+                                         "longer filters keep more subsets");
+    }
+    return basis;
+}
+
 
 // Checks ------------------------------------------------------------------------------------------
 
@@ -120,8 +131,8 @@ Tensor Zonotope::dominant_directions(std::optional<int> length1, std::optional<i
     // 9. the one of least volume
     const Tensor chosen =
         priv_least_volume(members, candidates, best, Gd, 1).reshape({members.shape()[1]});
-    // 10. directions: its generators
-    return G.take(chosen, -1);
+    // 10. directions: its generators, which must span
+    return aux_basis(G, chosen, dim());
 }
 
 } // namespace cora::sets

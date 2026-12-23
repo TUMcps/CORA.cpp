@@ -1,4 +1,4 @@
-// test_zonotope_filter_out - Zonotope::filter_out: the zonotopes of a list that no other contains
+// test_zonotope_filter_out - Zonotope::filter_out: the list without the contained cells
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       06-November-2026
@@ -37,8 +37,9 @@ int main() {
         check(kept == std::vector<int64_t>{1, 2}, b + ": the cell inside another is dropped");
         check(Zonotope::filter_out({big, away}) == std::vector<int64_t>{0, 1},
               b + ": disjoint cells stay");
-        check(Zonotope::filter_out({big, big}).empty(),
-              b + ": equal cells drop each other, as in CORA");
+        // CORALean Zonotope.filterOut_pair: CORA's criterion drops both of two equal cells
+        check(Zonotope::filter_out({big, big}) == std::vector<int64_t>{0},
+              b + ": of two equal cells one stays");
         check(Zonotope::filter_out({small}) == std::vector<int64_t>{0}, b + ": one cell stays");
     });
     const Zonotope Z(vec({0.0}), Tensor({{1.0}}));

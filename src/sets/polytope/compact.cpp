@@ -68,7 +68,11 @@ bool aux_apply(const std::string &method, HostH &H, double tol) {
     if (method == "zeros") {
         return priv_compact_zeros(H, tol);
     }
+    // a zero row counts as aligned with every row, so the aligned methods remove it first
     if (method == "aligned") {
+        if (priv_compact_zeros(H, tol)) {
+            return true;
+        }
         priv_compact_aligned_inequalities(H, tol);
         return priv_compact_aligned_equalities(H);
     }
@@ -91,7 +95,7 @@ bool aux_apply(const std::string &method, HostH &H, double tol) {
         return empty;
     }
     if (method == "Ae") {
-        return priv_compact_aligned_equalities(H);
+        return priv_compact_zeros(H, tol) || priv_compact_aligned_equalities(H);
     }
     if (method == "all") {
         bool minimal = false;

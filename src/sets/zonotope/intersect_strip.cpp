@@ -2,8 +2,8 @@
 //
 // The result contains the intersection for every gain lambda; the method chooses it. "normGen"
 // weighs the generators against the strip widths; "alamo-FRad" and "bravo" use the first strip
-// only. The gain of "wang-FRad" is built from G G' of the zonotope itself, so it is not the optimal
-// gain of [4], but every gain gives an enclosure.
+// only. The gain of "wang-FRad" is the optimal one of [4] for a predicted set Z, built from its
+// G G' and the matrices F and C of the observer; A and E are not read, as Z holds them already.
 //
 // Syntax:
 //           Zres = Z.intersect_strip(C, phi, y);
@@ -100,12 +100,12 @@ Tensor aux_gain_alamo_frad(const Zonotope &Z, const Tensor &C, const Tensor &phi
     return numerator.divide(c1.matmul(numerator) + phi.slice(-2, 0, 1).square());
 }
 
-/// The gain "wang-FRad": R C' (C R C' + F F')^-1 with R = A G G' A' + E E'.
+/// The gain "wang-FRad" [4]: R C' (C R C' + F F')^-1 with R = G G'. Z is the predicted set, whose
+/// generators hold A and E already; CORA applies them a second time (CORALean
+/// Zonotope.intersectStrip_wangFRadCora_counterexample).
 Tensor aux_gain_wang_frad(const Zonotope &Z, const Tensor &C, const Zonotope::StripObserver &aux) {
     const Tensor &G = Z.generators().matrix_transpose();
-    const Tensor P = G.matmul(G.matrix_transpose());
-    const Tensor Rbar =
-        aux.A.matmul(P).matmul(aux.A.matrix_transpose()) + aux.E.matmul(aux.E.matrix_transpose());
+    const Tensor Rbar = G.matmul(G.matrix_transpose());
     const Tensor S = aux.C.matmul(Rbar).matmul(aux.C.matrix_transpose()) +
                      aux.F.matmul(aux.F.matrix_transpose());
     const Tensor gain = Rbar.matmul(aux.C.matrix_transpose()).matmul(S.inv());

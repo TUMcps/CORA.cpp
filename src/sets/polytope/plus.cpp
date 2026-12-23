@@ -83,16 +83,17 @@ Polytope aux_halfspace_sum(const Polytope &P, const Polytope &S) {
     return {C.A, C.b, C.Ae, C.be};
 }
 
-/// The sum of two single polytopes, after the cases of the whole space, the empty set and the
+/// The sum of two single polytopes, after the cases of the empty set, the whole space and the
 /// origin.
 Polytope aux_single_sum(const Polytope &P, const Polytope &S) {
     const double tol = numerics::kPolytopeSum;
     const int64_t n = P.dim();
-    if (priv_is_fullspace(P, tol) || priv_is_fullspace(S, tol)) {
-        return Polytope::inf(n);
-    }
+    // the empty set first: the sum with no point is empty, also with R^n (CORA gives R^n)
     if (P.representsa("emptySet", tol) || S.representsa("emptySet", tol)) {
         return Polytope::empty(n);
+    }
+    if (priv_is_fullspace(P, tol) || priv_is_fullspace(S, tol)) {
+        return Polytope::inf(n);
     }
     // the origin changes nothing
     if (P.representsa("origin", tol)) {

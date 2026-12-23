@@ -170,13 +170,12 @@ Zonotope aux_cut_zonotope(const Case &c, const Data &d, const ReachSet<Set> &R, 
     return prev.linear_map(c.sys.A()).plus(d.drift[k - 1]).plus(d.W);
 }
 
-/// FRad-B's gain R C' (C R C' + F F')^-1 with R = A G G' A' + E E' of the zonotope Z [CORA.cpp].
+/// FRad-B's gain R C' (C R C' + F F')^-1 with R = G G' of the predicted zonotope Z [CORA.cpp].
 Tensor aux_wang_gain(const Case &c, const Data &d, const Zonotope &Z) {
-    const Tensor &A = c.sys.A(), &C = *c.sys.C();
-    const Tensor G = Z.generators().matrix_transpose(), E = d.W.generators().matrix_transpose();
+    const Tensor &C = *c.sys.C();
+    const Tensor G = Z.generators().matrix_transpose();
     const Tensor F = d.V.generators().matrix_transpose();
-    const Tensor Rbar = A.matmul(G.matmul(G.matrix_transpose())).matmul(A.matrix_transpose()) +
-                        E.matmul(E.matrix_transpose());
+    const Tensor Rbar = G.matmul(G.matrix_transpose());
     const Tensor S = C.matmul(Rbar).matmul(C.matrix_transpose()) + F.matmul(F.matrix_transpose());
     return Rbar.matmul(C.matrix_transpose()).matmul(S.inv());
 }

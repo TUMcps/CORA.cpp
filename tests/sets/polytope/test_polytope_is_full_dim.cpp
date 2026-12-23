@@ -38,6 +38,11 @@ void interiors(const std::string &b) {
     check(test::square_h().is_full_dim() && test::square_v().is_full_dim(), b + ": the square");
     check(test::triangle_h().is_full_dim() && Polytope::inf(2).is_full_dim(),
           b + ": triangle, R^n");
+    // CORALean HPolytope.isFullDim_cora_counterexample: a row 0 x <= 0 leaves the square as it is
+    check(Polytope(Tensor({{1.0, 0.0}, {0.0, 1.0}, {-1.0, 0.0}, {0.0, -1.0}, {0.0, 0.0}}),
+                   vec({1.0, 1.0, 1.0, 1.0, 0.0}))
+              .is_full_dim(),
+          b + ": the square with a zero row");
     // a segment, a point and the empty set have none
     const Polytope segment(Tensor({{0.0, 0.0}, {1.0, 1.0}}));
     check(!segment.is_full_dim() && !Polytope(Tensor({{1.0, 2.0}})).is_full_dim(),

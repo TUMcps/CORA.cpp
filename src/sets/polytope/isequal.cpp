@@ -154,6 +154,25 @@ bool aux_nonredundant(const Rows &rows, std::size_t j, double tol) {
     return reach > rows[j].back() && !within_tol(reach, rows[j].back(), tol);
 }
 
+/// The rows without the repeats of an earlier row: a copy would make each of the two redundant.
+Rows aux_without_repeats(const Rows &rows, double tol) {
+    Rows out;
+    for (const Row &row : rows) {
+        const bool seen = std::any_of(out.begin(), out.end(), [&](const Row &r) {
+            for (std::size_t k = 0; k < r.size(); ++k) {
+                if (!within_tol(r[k], row[k], tol)) {
+                    return false;
+                }
+            }
+            return true;
+        });
+        if (!seen) {
+            out.push_back(row);
+        }
+    }
+    return out;
+}
+
 /// Whether every row of `rows` that no row of `other` repeats is redundant in `rows`.
 bool aux_rows_covered(const Rows &rows, const Rows &other, double tol) {
     for (std::size_t j = 0; j < rows.size(); ++j) {
@@ -174,8 +193,8 @@ bool aux_rows_covered(const Rows &rows, const Rows &other, double tol) {
 
 /// Equality of two full-dimensional sets by their non-redundant rows.
 bool aux_equal_rows(const Polytope &P, const Polytope &S, double tol) {
-    const Rows rows_P = aux_unit_rows(priv_host_h(P.constraints()));
-    const Rows rows_S = aux_unit_rows(priv_host_h(S.constraints()));
+    const Rows rows_P = aux_without_repeats(aux_unit_rows(priv_host_h(P.constraints())), tol);
+    const Rows rows_S = aux_without_repeats(aux_unit_rows(priv_host_h(S.constraints())), tol);
     return aux_rows_covered(rows_P, rows_S, tol) && aux_rows_covered(rows_S, rows_P, tol);
 }
 

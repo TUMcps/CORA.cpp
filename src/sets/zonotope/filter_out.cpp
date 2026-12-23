@@ -1,8 +1,8 @@
-// filter_out - the zonotopes of a list that no other contains
+// filter_out - the zonotopes of a list without those that another one contains
 //
-// A cell is dropped when another single cell contains it, so two equal cells drop each other. A
-// union of several cells that covers a cell is not detected, so the cells kept are a superset of
-// those that no union covers. The indices come in order.
+// A cell is dropped when another single cell, not dropped itself, contains it; of two equal cells
+// the first stays, so every cell lies in a kept one. A union of several cells that covers a
+// cell is not detected. The indices come in order.
 //
 // Syntax:
 //           std::vector<int64_t> kept = Zonotope::filter_out(Zs);
@@ -11,7 +11,7 @@
 //           Zs - a nonempty list of zonotopes of one dimension n, no batch
 //
 // Outputs:
-//           kept - the indices (0-based) of the cells that no other cell contains
+//           kept - the indices (0-based) of the cells that stay
 //
 // See also: Zonotope::contains
 
@@ -40,6 +40,19 @@ namespace cora::sets {
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
 namespace {
+/// The cells that another one contains which stays: from the last cell on, so that of two equal
+/// cells the first stays and every cell lies in a kept one.
+std::vector<bool> aux_covered(const std::vector<Zonotope> &Zs) {
+    std::vector<bool> removed(Zs.size(), false);
+    for (std::size_t i = Zs.size(); i-- > 0;) {
+        for (std::size_t j = 0; j < Zs.size() && !removed[i]; ++j) {
+            removed[i] = j != i && !removed[j] && Zs[j].contains(Zs[i]);
+        }
+    }
+    return removed;
+}
+
+
 // Checks ------------------------------------------------------------------------------------------
 
 /// Raises if the inputs of Zonotope::filter_out are wrong.
@@ -68,19 +81,17 @@ std::vector<int64_t> Zonotope::filter_out(const std::vector<Zonotope> &Zs) {
         aux_check_inputs(Zs);
     }
 
-    // 1. indices of the cells that stay
+    // 1. the cells that go
+    const std::vector<bool> removed = aux_covered(Zs);
+    // 2. the others, in order
     std::vector<int64_t> kept;
-    // 2. a cell stays unless another one contains it
+    // 3. their indices
     for (std::size_t i = 0; i < Zs.size(); ++i) {
-        bool covered = false;
-        for (std::size_t j = 0; j < Zs.size() && !covered; ++j) {
-            covered = j != i && Zs[j].contains(Zs[i]);
-        }
-        if (!covered) {
+        if (!removed[i]) {
             kept.push_back(int64_t(i));
         }
     }
-    // 3. indices
+    // 4. the cells that stay
     return kept;
 }
 

@@ -39,7 +39,8 @@ class ZonotopeConversions(unittest.TestCase):
         small = zonotope([0.5, 0.0], np.eye(2))
         away = zonotope([10.0, 0.0], np.eye(2))
         self.assertEqual(cora.sets.Zonotope.filter_out([small, big, away]), [1, 2])
-        self.assertEqual(cora.sets.Zonotope.filter_out([big, big]), [])
+        # of two equal cells one stays (CORALean Zonotope.filterOut_pair: CORA's criterion drops both)
+        self.assertEqual(cora.sets.Zonotope.filter_out([big, big]), [0])
         with self.assertRaises(cora.errors.WrongValue):
             cora.sets.Zonotope.filter_out([])
 

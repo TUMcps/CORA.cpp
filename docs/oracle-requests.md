@@ -1027,7 +1027,7 @@ would need the definition first; the oracle then serves them over a polytope `{"
 
 | op (proposed) | CORALean definition | request fields | reply |
 |---|---|---|---|
-| `specification.robustness` | none (`Specification.distancePolyPointCora` models `aux_distancePolyPoint` only) | `kind`, `A`, `b`, `Ae`, `be`, `p` | the signed distance; the three branches (one hyperplane, the vertex of `n` rows, the 1-norm program) and the equalities as two rows each |
+| `specification.robustness` | none (`Specification.distancePolyPointCora` models `aux_distancePolyPoint` only) | `kind`, `A`, `b`, `Ae`, `be`, `p` | the signed distance; outside the set the Euclidean distance to it (CORA's three branches are no metric), the equalities as two rows each |
 | `specification.inverse` | none | `kind`, the polytopes | the unsafe polytopes covering the complement of the intersection, in CORA's order (`safeSet2unsafeSet`) |
 
 ## STL on traces (PR "port/spec4")

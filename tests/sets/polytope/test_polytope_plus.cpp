@@ -65,6 +65,10 @@ void special(const std::string &b) {
               Polytope::inf(2).plus(sq).representsa("fullspace"),
           b + ": R^n");
     check(sq.plus(Polytope::empty(2)).representsa("emptySet"), b + ": the empty set");
+    // CORALean HPolytope.plusFullspace_cora_counterexample: CORA gives R^n
+    check(Polytope::inf(2).plus(Polytope::empty(2)).representsa("emptySet") &&
+              Polytope::empty(2).plus(Polytope::inf(2)).representsa("emptySet"),
+          b + ": R^n + the empty set is empty");
     check(sq.plus(Polytope::origin(2)).isequal(sq), b + ": the origin");
 }
 

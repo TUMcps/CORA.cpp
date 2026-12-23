@@ -34,16 +34,10 @@ DIRS = np.array([[1, 0], [0, 1], [1, 1], [1, -1], [-1, 2], [0.3, -0.7]], float)
 # the support function of the sets in DIRS, MATLAB CORA R2024b
 JET_TP = [-0.0021571427579909707, 1.1231151092122236, 1.067779203314112, -0.99523036434633794,
           2.3015661243225587, -0.67583543946790026]  # fmt: skip
-JET_TI = [0.013274851680708397, 1.1357869931724456, 1.0967735485199088, -0.99163351357218665,
-          2.3105874309974279, -0.67589454178571073]  # fmt: skip
 JET3_TP = [0.77946638098063892, 1.2572100038618674, 2.0206627215516066, -0.29979087980932106,
            1.7934063007792276, -0.52164016825878035]  # fmt: skip
-JET3_TI = [0.80685748969450843, 1.2571506064542615, 2.0385476817112447, -0.25945557806855796,
-           1.7933457404585349, -0.50436190052579388]  # fmt: skip
 FVDP_TP = [2.0109656197830894, 0.6384329731175703, 2.5896532367838558, 1.4861744993754966,
            -0.67435431743114504, 0.24211220123865551]  # fmt: skip
-FVDP_TI = [2.010901298016575, 0.67515269432316338, 2.6198192709663193, 1.4861284931300469,
-           -0.59436118799682935, 0.24207504708747346]  # fmt: skip
 
 
 def aux_support(S):
@@ -74,9 +68,8 @@ class ReachInnerMinkdiff(unittest.TestCase):
         # keywords, tolerance 1e-9 on the support functions
         R = aux_jet().reach(initial_set=aux_start(), t_final=0.5, alg="inner_minkdiff", time_step=0.01)
         self.assertEqual(len(R.time_point), 51)
-        self.assertEqual(len(R.time_interval), 50)
+        self.assertEqual(len(R.time_interval), 0)  # CORA's hulls are not inner
         np.testing.assert_allclose(aux_support(R.time_point[-1]), JET_TP, atol=1e-9)
-        np.testing.assert_allclose(aux_support(R.time_interval[-1]), JET_TI, atol=1e-9)
 
     def test_tensor_order_3_matches_matlab_cora(self):
         # CORA fixes error_order = 1 and intermediate_order = 100 for the method
@@ -90,7 +83,6 @@ class ReachInnerMinkdiff(unittest.TestCase):
             intermediate_order=100,
         )
         np.testing.assert_allclose(aux_support(R.time_point[-1]), JET3_TP, atol=1e-9)
-        np.testing.assert_allclose(aux_support(R.time_interval[-1]), JET3_TI, atol=1e-9)
 
     def test_a_forced_system_matches_matlab_cora(self):
         sys = NonlinearSys(lambda x, u: [x[1], (1 - x[0] ** 2) * x[1] - x[0] + u[0]], 2, 1)
@@ -98,7 +90,6 @@ class ReachInnerMinkdiff(unittest.TestCase):
         U = Zonotope(np.array([0.1]), np.array([[0.02]]))
         R = sys.reach(initial_set=X0, input_set=U, t_final=0.4, time_step=0.01)
         np.testing.assert_allclose(aux_support(R.time_point[-1]), FVDP_TP, atol=1e-9)
-        np.testing.assert_allclose(aux_support(R.time_interval[-1]), FVDP_TI, atol=1e-9)
 
     def test_the_inner_sets_are_in_the_outer_sets_and_run_backward_into_x0(self):
         # the problem class and the algorithm class; the default algorithm of a polytope

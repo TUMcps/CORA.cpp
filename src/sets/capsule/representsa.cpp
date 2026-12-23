@@ -20,7 +20,7 @@
 //             "polytope"       dimension 1, or r = 0
 //             "zonoBundle"     dimension 1, or r = 0
 //             "zonotope"       dimension 1, or r = 0
-//             "hyperplane"     dimension 1
+//             "hyperplane"     dimension 1, g = 0 and r = 0 (a point)
 //             "capsule"        always
 //             "convexSet"      always
 //             "conPolyZono", "levelSet", "polyZonotope", "parallelotope": refused
@@ -99,8 +99,9 @@ bool aux_decided_by_shape(const std::string &type, bool one_dim, bool ball, bool
                      {"conHyperplane", "conZonotope", "polytope", "zonoBundle", "zonotope"})) {
         return one_dim || segment;
     }
+    // in 1D a hyperplane is a point (CORA answers true for every capsule of R^1)
     if (type == "hyperplane") {
-        return one_dim;
+        return one_dim && ball && segment;
     }
     // the sets that every capsule is, and the ones that none is
     return type == "capsule" || type == "convexSet";
