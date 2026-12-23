@@ -43,10 +43,13 @@
    ]
   },
   "coracpp/global/linprog": {
-   "description": "Dense linear program solver (two-phase simplex) behind every linear program",
+   "description": "Every linear program: the solver called, and while linprog_checked its answer checked (lower and upper bound, an exactly feasible point, emptiness)",
    "cora": [
     "global/functions/matlab/converter/CORAlinprog.m"
    ]
+  },
+  "coracpp/global/linprog_simplex": {
+   "description": "Dense linear program solver (two-phase simplex) behind linprog"
   },
   "coracpp/global/linprog_certify": {
    "description": "The exact check of the solver's answers (CORALean's LinProg.certify): proved bounds by weak duality, exactly feasible points and Farkas certificates of emptiness; with its helper header of exact integers and rationals (exact_rational.h), on which every value it returns depends"
@@ -349,12 +352,12 @@
  "suggestions": [
   {
    "rows": [
-    "coracpp/global/linprog"
+    "coracpp/global/linprog_simplex"
    ],
    "files": [
-    "src/global/linprog.cpp"
+    "src/global/priv_linprog_simplex.cpp"
    ],
-   "reason": "While linprog_checked() (by default on the lean backend only) every caller that a benchmark reaches keeps of the answer only what a check of its own proves: LinProg.certify, exact weights of a hull, a separating direction, a containment witness or a simulation. Otherwise, on the other backends, the answers are relied on within the solver's tolerances",
+   "reason": "The solver is called by linprog only, which while linprog_checked() (by default on the lean backend only) sets of the answer only what LinProg.certify proves. A caller that takes a candidate passes check = false and relies on a check of its own or claims nothing; on the other backends the answers are relied on within the solver's tolerances",
    "checked_by": "coracpp/global/linprog_certify",
    "while": "`linprog_checked()`"
   },
