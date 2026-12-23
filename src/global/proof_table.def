@@ -2966,23 +2966,11 @@ PROOF_ROW("contSet/ellipsoid/cartProd_", "", "ellipsoid.cartProd")
 PROOF_ROW("contSet/ellipsoid/center", "", "ellipsoid.center")
 PROOF_ROW("contSet/ellipsoid/conPolyZono", "", "ellipsoid.conPolyZono")
 PROOF_ROW("contSet/ellipsoid/dim", "", "ellipsoid.dim")
-PROOF_ROW(
-    "contSet/ellipsoid/enclosePoints",
-    "a branch of the files is not what the theorem is about: clouds that do not span the space "
-    "are not covered",
-    "ellipsoid.enclosePoints")
+PROOF_ROW("contSet/ellipsoid/enclosePoints", "", "ellipsoid.enclosePoints")
 PROOF_ROW("contSet/ellipsoid/interval", "", "ellipsoid.interval")
-PROOF_ROW(
-    "contSet/ellipsoid/isBigger",
-    "the library answers with a numerical rank or eigenvalues against a tolerance and does not "
-    "run the proven check",
-    "ellipsoid.isBigger")
+PROOF_ROW("contSet/ellipsoid/isBigger", "", "ellipsoid.isBigger")
 PROOF_ROW("contSet/ellipsoid/isBounded", "", "ellipsoid.isBounded")
-PROOF_ROW(
-    "contSet/ellipsoid/isFullDim",
-    "the library answers with a numerical rank or eigenvalues against a tolerance and does not "
-    "run the proven check",
-    "ellipsoid.isFullDim")
+PROOF_ROW("contSet/ellipsoid/isFullDim", "", "ellipsoid.isFullDim")
 PROOF_ROW("contSet/ellipsoid/isequal", "", "ellipsoid.isequal")
 PROOF_ROW("contSet/ellipsoid/isnan", "", "ellipsoid.isnan")
 PROOF_ROW("contSet/ellipsoid/lift_", "", "ellipsoid.lift")
@@ -3233,11 +3221,7 @@ PROOF_ROW(
 PROOF_ROW("contSet/polytope/box", "", "polytope.box")
 PROOF_ROW("contSet/polytope/cartProd_", "", "polytope.cartProd")
 PROOF_ROW("contSet/polytope/center", "", "polytope.center")
-PROOF_ROW(
-    "contSet/polytope/constraints",
-    "a branch of the files is not what the theorem is about: the facets from vertices use svd "
-    "and have no oracle operation",
-    "interval.polytope polytope.and")
+PROOF_ROW("contSet/polytope/constraints", "", "interval.polytope polytope.and")
 PROOF_ROW(
     "contSet/polytope/contains_",
     "\"inside\" is accepted up to a tolerance, the default of the test, and `Float.step_"
@@ -3248,21 +3232,13 @@ PROOF_ROW("contSet/polytope/empty", "", "polytope.empty")
 PROOF_ROW("contSet/polytope/enclosePoints", "", "polytope.enclosePoints")
 PROOF_ROW("contSet/polytope/interval", "", "polytope.interval")
 PROOF_ROW("contSet/polytope/isBounded", "", "polytope.isBounded")
-PROOF_ROW(
-    "contSet/polytope/isFullDim",
-    "the library answers with a numerical rank or eigenvalues against a tolerance and does not "
-    "run the proven check (a wrong true is known for scaled flat sets)",
-    "polytope.isFullDim")
+PROOF_ROW("contSet/polytope/isFullDim", "", "polytope.isFullDim")
 PROOF_ROW("contSet/polytope/isIntersecting_", "", "polytope.isIntersecting")
 PROOF_ROW("contSet/polytope/isequal", "", "polytope.isequal")
 PROOF_ROW("contSet/polytope/lift_", "", "polytope.lift")
 PROOF_ROW("contSet/polytope/minkDiff", "", "polytope.minkDiffCora")
 PROOF_ROW("contSet/polytope/minus", "", "polytope.minus")
-PROOF_ROW(
-    "contSet/polytope/mtimes",
-    "a branch of the files is not what the theorem is about: the halfspace form goes through "
-    "solve or svd, the theorem is about the vertex form",
-    "polytope.mtimes")
+PROOF_ROW("contSet/polytope/mtimes", "", "polytope.mtimes")
 PROOF_ROW("contSet/polytope/normalizeConstraints", "", "polytope.normalizeConstraints")
 PROOF_ROW("contSet/polytope/not", "", "polytope.not")
 PROOF_ROW("contSet/polytope/or", "", "polytope.or")
@@ -3389,15 +3365,12 @@ PROOF_ROW(
 PROOF_ROW("contSet/zonotope/convHull_", "", "zonotope.convHull")
 PROOF_ROW("contSet/zonotope/dominantDirections", "", "zonotope.dominantDirections")
 PROOF_ROW("contSet/zonotope/enclose", "", "zonotope.enclose")
-PROOF_ROW(
-    "contSet/zonotope/encloseMany",
-    "the inverse of the frame is a general LU inverse, CORALean's a closed form; compared only "
-    "for n = 2 and 3",
-    "zonotope.encloseMany")
+PROOF_ROW("contSet/zonotope/encloseMany", "", "zonotope.encloseMany")
 PROOF_ROW(
     "contSet/zonotope/enclosePoints",
-    "a branch of the files is not what the theorem is about: the theorem needs an exactly "
-    "orthogonal frame, which the svd does not give",
+    "the theorem needs an exactly orthogonal frame, which the svd of 'stursberg' does not "
+    "give, the default 'maiga' has no theorem, and no caller in the library passes an exact "
+    "frame",
     "zonotope.enclosePoints")
 PROOF_ROW("contSet/zonotope/exactPlus", "", "zonotope.exactPlus")
 PROOF_ROW("contSet/zonotope/filterOut", "", "zonotope.filterOut")
@@ -3405,11 +3378,7 @@ PROOF_ROW("contSet/zonotope/generatorLength", "", "zonotope.generatorLength")
 PROOF_ROW("contSet/zonotope/intersectStrip", "", "zonotope.intersectStripCora")
 PROOF_ROW("contSet/zonotope/interval", "", "zonotope.box")
 PROOF_ROW("contSet/zonotope/isBounded", "", "zonotope.isBounded")
-PROOF_ROW(
-    "contSet/zonotope/isFullDim",
-    "the library answers with a numerical rank or eigenvalues against a tolerance and does not "
-    "run the proven check (a wrong true is known for scaled flat sets)",
-    "zonotope.isFullDim")
+PROOF_ROW("contSet/zonotope/isFullDim", "", "zonotope.isFullDim")
 PROOF_ROW("contSet/zonotope/isIntersecting_", "", "zonotope.isIntersectingApprox")
 PROOF_ROW("contSet/zonotope/isequal", "", "zonotope.isequal")
 PROOF_ROW("contSet/zonotope/lift_", "", "zonotope.lift")
@@ -3422,11 +3391,7 @@ PROOF_ROW("contSet/zonotope/norm_", "", "zonotope.norm")
 PROOF_ROW("contSet/zonotope/origin", "", "zonotope.origin")
 PROOF_ROW("contSet/zonotope/plus", "", "zonotope.plus zonotope.plusBox")
 PROOF_ROW("contSet/zonotope/polyZonotope", "", "interval.polyZonotope zonotope.polyZonotope")
-PROOF_ROW(
-    "contSet/zonotope/polytope",
-    "a branch of the files is not what the theorem is about: flat zonotopes and those without "
-    "generators use svd",
-    "zonotope.polytope")
+PROOF_ROW("contSet/zonotope/polytope", "", "zonotope.polytope")
 PROOF_ROW("contSet/zonotope/priv_reduceAdaptive", "", "zonotope.reduce")
 PROOF_ROW("contSet/zonotope/priv_reduceCombastel", "", "zonotope.reduce")
 PROOF_ROW(
@@ -3676,11 +3641,7 @@ PROOF_ROW(
     "neuralNetwork.backpropZonotopeBatch neuralNetwork.evaluate nnLayer.backpropZonotopeBatch")
 PROOF_ROW("nn/layers/nnLipConstrLinearLayer", "", "neuralNetwork.evaluate")
 PROOF_ROW("nn/layers/nnMaxPool2DLayer", "", "neuralNetwork.evaluateGraph")
-PROOF_ROW(
-    "nn/layers/nnReLULayer",
-    "a branch of the files is not what the theorem is about: constrained zonotopes with "
-    "constraints use pinv and a null space",
-    "neuralNetwork.evaluate nnLayer.evaluateZonotope")
+PROOF_ROW("nn/layers/nnReLULayer", "", "neuralNetwork.evaluate nnLayer.evaluateZonotope")
 PROOF_ROW("nn/layers/nnReshapeLayer", "", "neuralNetwork.evaluate")
 PROOF_ROW("nn/layers/nnRootLayer", "", "neuralNetwork.evaluate nnLayer.evaluateZonotope")
 PROOF_ROW("nn/layers/nnSShapeLayer", "", "neuralNetwork.evaluate nnLayer.evaluateZonotope")
@@ -5306,7 +5267,7 @@ PROOF_FILE(
 PROOF_FILE("src/nn/neural_network/evaluate_batch.cpp", "nn/neuralNetwork/evaluateZonotopeBatch")
 PROOF_FILE(
     "src/nn/neural_network/evaluate_con_zonotope.cpp",
-    "nn/layers/evaluateConZonotope nn/layers/nnReLULayer")
+    "coracpp/nn/con_zonotope_star nn/layers/evaluateConZonotope")
 PROOF_FILE("src/nn/neural_network/evaluate_taylm.cpp", "nn/layers/evaluateTaylm")
 PROOF_FILE(
     "src/nn/neural_network/explain.cpp",
@@ -5661,6 +5622,10 @@ PROOF_FILE("src/sets/cont_set/minus.cpp", "contSet/contSet/minus")
 PROOF_FILE("src/sets/cont_set/ne.cpp", "contSet/contSet/ne")
 PROOF_FILE("src/sets/cont_set/norm.cpp", "contSet/contSet/norm contSet/contSet/norm_")
 PROOF_FILE("src/sets/cont_set/plus.cpp", "contSet/contSet/plus")
+PROOF_FILE(
+    "src/sets/cont_set/private/priv_certificates.cpp",
+    "contSet/ellipsoid/isBigger contSet/ellipsoid/isFullDim contSet/polytope/isFullDim contSet/"
+    "zonotope/isFullDim")
 PROOF_FILE("src/sets/cont_set/project.cpp", "contSet/contSet/project")
 PROOF_FILE(
     "src/sets/cont_set/project_high_dim.cpp",
@@ -5737,6 +5702,7 @@ PROOF_FILE(
     "contSet/ellipsoid/priv_containsEllipsoid contSet/ellipsoid/priv_distanceEllipsoid contSet/"
     "ellipsoid/priv_distanceHyperplane contSet/ellipsoid/priv_distancePolytope")
 PROOF_FILE("src/sets/ellipsoid/private/priv_ellipsoid_norm.cpp", "contSet/ellipsoid/ellipsoidNorm")
+PROOF_FILE("src/sets/ellipsoid/private/priv_flat_enclosure.cpp", "coracpp/ellipsoid/flat_enclosure")
 PROOF_FILE(
     "src/sets/ellipsoid/private/priv_intersection.cpp",
     "contSet/ellipsoid/priv_andEllipsoidOA contSet/ellipsoid/priv_andHyperplane contSet/"
@@ -5745,6 +5711,9 @@ PROOF_FILE(
 PROOF_FILE("src/sets/ellipsoid/private/priv_predicates.cpp", "contSet/ellipsoid/representsa_")
 PROOF_FILE("src/sets/ellipsoid/private/priv_range_factor.cpp", "contSet/ellipsoid/zonotope")
 PROOF_FILE("src/sets/ellipsoid/private/priv_rank.cpp", "contSet/ellipsoid/rank")
+PROOF_FILE(
+    "src/sets/ellipsoid/private/priv_tolerance_predicates.cpp",
+    "coracpp/ellipsoid/tolerance_predicates")
 PROOF_FILE("src/sets/ellipsoid/project.cpp", "contSet/ellipsoid/project")
 PROOF_FILE("src/sets/ellipsoid/rand_point.cpp", "contSet/ellipsoid/randPoint_")
 PROOF_FILE("src/sets/ellipsoid/reduce.cpp", "contSet/ellipsoid/reduce")
@@ -6128,6 +6097,7 @@ PROOF_FILE("src/sets/polytope/is_bounded.cpp", "contSet/polytope/isBounded")
 PROOF_FILE(
     "src/sets/polytope/is_full_dim.cpp",
     "contSet/polytope/isFullDim contSet/polytope/priv_isFullDim_V")
+PROOF_FILE("src/sets/polytope/is_full_dim_subspace.cpp", "coracpp/polytope/full_dim_tolerance")
 PROOF_FILE("src/sets/polytope/is_intersecting.cpp", "contSet/polytope/isIntersecting_")
 PROOF_FILE("src/sets/polytope/isequal.cpp", "contSet/polytope/isequal")
 PROOF_FILE("src/sets/polytope/less_equal.cpp", "contSet/polytope/le")
@@ -6156,6 +6126,8 @@ PROOF_FILE(
     "contSet/polytope/priv_compact_toEquality contSet/polytope/priv_compact_zeros contSet/"
     "polytope/priv_equalityToInequality")
 PROOF_FILE("src/sets/polytope/private/priv_distance.cpp", "contSet/polytope/hausdorffDist")
+PROOF_FILE("src/sets/polytope/private/priv_full_dim.cpp", "coracpp/polytope/full_dim_tolerance")
+PROOF_FILE("src/sets/polytope/private/priv_halfspace_image.cpp", "coracpp/polytope/halfspace_image")
 PROOF_FILE(
     "src/sets/polytope/private/priv_linear_programs.cpp",
     "contSet/polytope/priv_representsa_emptySet contSet/polytope/priv_supportFunc")
@@ -6167,7 +6139,8 @@ PROOF_FILE(
     "contSet/polytope/priv_feasiblePoint coracpp/polytope/solver_programs")
 PROOF_FILE(
     "src/sets/polytope/private/priv_vertices.cpp",
-    "contSet/polytope/constraints contSet/polytope/priv_vertices_1D contSet/polytope/vertices_")
+    "contSet/polytope/priv_vertices_1D contSet/polytope/vertices_ coracpp/polytope/facets_of_"
+    "vertices")
 PROOF_FILE("src/sets/polytope/project.cpp", "contSet/polytope/project")
 PROOF_FILE("src/sets/polytope/project_high_dim.cpp", "contSet/polytope/projectHighDim")
 PROOF_FILE("src/sets/polytope/rand_point.cpp", "contSet/polytope/randPoint_")
@@ -6340,6 +6313,7 @@ PROOF_FILE(
     "contSet/zonotope/interval others/matZonotope/intervalMatrix")
 PROOF_FILE("src/sets/zonotope/is_bounded.cpp", "contSet/zonotope/isBounded")
 PROOF_FILE("src/sets/zonotope/is_full_dim.cpp", "contSet/zonotope/isFullDim")
+PROOF_FILE("src/sets/zonotope/is_full_dim_subspace.cpp", "coracpp/zonotope/full_dim_tolerance")
 PROOF_FILE("src/sets/zonotope/is_intersecting.cpp", "contSet/zonotope/isIntersecting_")
 PROOF_FILE("src/sets/zonotope/isequal.cpp", "contSet/zonotope/isequal")
 PROOF_FILE("src/sets/zonotope/lift.cpp", "contSet/contSet/lift contSet/zonotope/lift_")
@@ -6369,6 +6343,7 @@ PROOF_FILE(
     "src/sets/zonotope/private/priv_containment_vertex_enumeration.cpp",
     "contSet/zonotope/priv_zonotopeContainment_vertexEnumeration")
 PROOF_FILE("src/sets/zonotope/private/priv_cubic_map_problem.cpp", "contSet/zonotope/cubMap")
+PROOF_FILE("src/sets/zonotope/private/priv_full_dim.cpp", "coracpp/zonotope/full_dim_tolerance")
 PROOF_FILE("src/sets/zonotope/private/priv_gain_norm_gen.cpp", "contSet/zonotope/intersectStrip")
 PROOF_FILE(
     "src/sets/zonotope/private/priv_girard_generators.cpp",
@@ -6392,6 +6367,9 @@ PROOF_FILE(
     "zonotope/priv_volumeFilter")
 PROOF_FILE("src/sets/zonotope/private/priv_zonotope_facet_normals.cpp", "contSet/zonotope/polytope")
 PROOF_FILE("src/sets/zonotope/private/priv_zonotope_halfspaces.cpp", "contSet/zonotope/polytope")
+PROOF_FILE(
+    "src/sets/zonotope/private/priv_zonotope_halfspaces_flat.cpp",
+    "coracpp/zonotope/flat_halfspaces")
 PROOF_FILE("src/sets/zonotope/private/priv_zonotope_norm.cpp", "contSet/zonotope/zonotopeNorm")
 PROOF_FILE("src/sets/zonotope/private/priv_zonotope_of_point.cpp", "contSet/zonotope/zonotope")
 PROOF_FILE("src/sets/zonotope/project.cpp", "contSet/zonotope/project")

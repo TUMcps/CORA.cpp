@@ -1,10 +1,9 @@
 // priv_zonotope_halfspaces - the halfspaces C x <= d whose intersection is the zonotope
 //
 // The exact form of the zonotope as a polytope: the facet normals of the cross products of the
-// generators with both signs and the support values as offsets; a zonotope without generators is
-// its box; a degenerate one (singular values up to twice numerics::kDegenerateZonotope) is the
-// facets of its projection onto the span of the generators, in the rotated frame of the singular
-// vectors, plus two halfspaces per flat direction.
+// generators with both signs and the support values as offsets (rows that hold the
+// zonotope whatever the normals are); a zonotope without generators is its box. A degenerate one
+// goes to priv_zonotope_halfspaces_flat.cpp.
 //
 // Syntax:
 //           auto [C, d] = priv_zonotope_halfspaces(Z);
@@ -49,9 +48,18 @@ namespace cora::sets {
 
 namespace {
 
+/// The box of a point: +-I x <= +-c.
+std::pair<Tensor, Tensor> aux_point(const Tensor &c) {
+    const Tensor I = c.eye_like(c.shape()[0]);
+    return {Tensor::concat({I, I.negative()}, 0), Tensor::concat({c, c.negative()}, 0)};
+}
+
+} // namespace
+
+
 /// The halfspaces +-C0 x <= +-C0 c + sum|C0 G| of the facet normals C0 of a full-dimensional
 /// zonotope, the normals in the reverse of the order of the facet normals.
-std::pair<Tensor, Tensor> aux_full_dim(const Zonotope &Z) {
+std::pair<Tensor, Tensor> priv_zonotope_halfspaces_full(const Zonotope &Z) {
     const Tensor &c = Z.center().expand_dims(-1), &G = Z.generators().matrix_transpose();
     const Tensor facets = priv_zonotope_facet_normals(Z);
     std::vector<int64_t> reversed(std::size_t(facets.shape()[0]));
@@ -63,39 +71,6 @@ std::pair<Tensor, Tensor> aux_full_dim(const Zonotope &Z) {
     return {Tensor::concat({C0, C0.negative()}, 0),
             Tensor::concat({shift + spread, shift.negative() + spread}, 0)};
 }
-
-/// The box of a point: +-I x <= +-c.
-std::pair<Tensor, Tensor> aux_point(const Tensor &c) {
-    const Tensor I = c.eye_like(c.shape()[0]);
-    return {Tensor::concat({I, I.negative()}, 0), Tensor::concat({c, c.negative()}, 0)};
-}
-
-/// The halfspaces of a degenerate zonotope (center c (n, 1), generators G (n, m), neither without
-/// generators nor full-dimensional): the facets of its projection onto the span of the generators,
-/// in the rotated frame of the singular vectors, plus two halfspaces per flat direction.
-std::pair<Tensor, Tensor> aux_degenerate(const Tensor &c, const Tensor &G, int64_t n, int64_t m) {
-    // the rotated frame U' x, whose last coordinates are flat
-    const Tensor padded = m < n ? Tensor::concat({G, G.zeros_like({n, n - m})}, -1) : G;
-    const auto svd = padded.svd();
-    const Tensor &U = svd[0];
-    const std::vector<double> s = svd[1].data();
-    int64_t span = 0; // the singular values come in descending order
-    while (span < n && s[span] > 2 * numerics::kDegenerateZonotope) {
-        ++span;
-    }
-    if (span == 0) {
-        return aux_point(c);
-    }
-    const Tensor Ut = U.matrix_transpose();
-    const Tensor rows = Ut.slice(0, 0, span), flat = U.slice(1, span, n).matrix_transpose();
-    const auto [Cs, ds] =
-        aux_full_dim(Zonotope(rows.matmul(c).squeeze(-1), rows.matmul(G).matrix_transpose()));
-    const Tensor shift = flat.matmul(c);
-    return {Tensor::concat({Cs.matmul(rows), flat, flat.negative()}, 0),
-            Tensor::concat({ds, shift, shift.negative()}, 0)};
-}
-
-} // namespace
 
 
 // ===========================================  MAIN  =========================================== //
@@ -114,11 +89,11 @@ std::pair<Tensor, Tensor> priv_zonotope_halfspaces(const Zonotope &Z_in) {
         return aux_point(c);
     }
     // 6. a full-dimensional zonotope has the facets of its cross products
-    if (Z.is_full_dim(numerics::kDegenerateZonotope)) {
-        return aux_full_dim(Z);
+    if (G.matrix_rank(numerics::kDegenerateZonotope) == n) {
+        return priv_zonotope_halfspaces_full(Z);
     }
     // 7. a degenerate one: the facets of its projection, and two halfspaces per flat direction
-    return aux_degenerate(c, G, n, m);
+    return priv_zonotope_halfspaces_flat(c, G);
 }
 
 } // namespace cora::sets

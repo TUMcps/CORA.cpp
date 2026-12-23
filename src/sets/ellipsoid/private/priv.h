@@ -49,6 +49,18 @@ void priv_check_unbatched(const Ellipsoid &E);
 /// above tol times the largest; as a count (..., 1, 1).
 Tensor priv_rank(const Tensor &Q, double tol);
 
+/// The enclosing ellipsoid of a cloud (centered (n, p), mean c (n, 1)) of the given rank >= 1 that
+/// is not a spanning cloud of method "cov" in dimension 2 and more; T its rotation.
+Ellipsoid priv_ellipsoid_enclose_flat(const Tensor &c, const Tensor &centered, const Tensor &T,
+                                      int64_t rank, const std::string &method);
+
+/// Whether the ellipsoid (every member of a batch) is nonempty and Q has rank n up to the
+/// relative tolerance tol.
+bool priv_is_full_dim_tolerance(const Ellipsoid &E, double tol);
+
+/// Whether E2 - q2 lies in E1 - q1 up to the tolerances of the two.
+bool priv_is_bigger_tolerance(const Ellipsoid &E1, const Ellipsoid &E2);
+
 /// The simultaneous diagonalization of two symmetric matrices, the first positive definite:
 /// T with T M1 T' = I and D = T M2 T' diagonal. Error::special_error unless the
 /// matrices are symmetric up to tol, M1 has eigenvalues at least tol and M2 at least -tol.

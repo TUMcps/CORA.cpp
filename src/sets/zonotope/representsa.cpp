@@ -65,6 +65,7 @@
 #include <algorithm>
 #include <cstdint>
 #include <iterator>
+#include <optional>
 #include <string>
 
 namespace cora::sets {
@@ -141,7 +142,9 @@ bool aux_decided_by_generators(const Zonotope &Z, const std::string &type, doubl
         return priv_is_box(Z, tol);
     }
     if (type == "parallelotope") {
-        return n == 1 || (gens == n && Z.is_full_dim());
+        return n == 1 ||
+               (gens == n && priv_zonotope_full_dim_tolerance(
+                                 Z.generators(), resolve_tol(std::nullopt, Z.center().dtype())));
     }
     return type != "halfspace" && type != "probZonotope" && type != "hyperplane" &&
            type != "emptySet" && type != "fullspace";

@@ -12,6 +12,8 @@
 // CORA authors: Viktor Kotsev
 // CORA: contSet/@polytope/constraints.m
 // PROPERTY: contSet/@polytope/constraints.m
+// CORA.cpp: coracpp/polytope/facets_of_vertices
+// PROPERTY: coracpp/polytope/facets_of_vertices
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 

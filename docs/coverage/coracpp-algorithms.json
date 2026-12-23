@@ -230,6 +230,30 @@
   },
   "coracpp/zonoBundle/linear_programs": {
    "description": "Linear programs of a zonotope bundle on the host (emptiness, ranges)"
+  },
+  "coracpp/ellipsoid/flat_enclosure": {
+   "description": "Enclosing ellipsoid of a point cloud that does not span the space, or in one dimension"
+  },
+  "coracpp/ellipsoid/tolerance_predicates": {
+   "description": "Full dimension and containment of ellipsoids up to a tolerance (not proven)"
+  },
+  "coracpp/nn/con_zonotope_star": {
+   "description": "The network on constrained zonotopes as star sets (pseudo-inverse and null space of the constraints)"
+  },
+  "coracpp/polytope/facets_of_vertices": {
+   "description": "Halfspaces of a vertex set by the affine hull and the facets of the hull"
+  },
+  "coracpp/polytope/full_dim_tolerance": {
+   "description": "Full dimension and affine span of a polytope up to a tolerance, and the check of halfspaces at a point of a linear program"
+  },
+  "coracpp/polytope/halfspace_image": {
+   "description": "Image of a polytope in halfspace form under a matrix (division of rows or singular value decomposition)"
+  },
+  "coracpp/zonotope/flat_halfspaces": {
+   "description": "Halfspaces of a degenerate zonotope in the frame of its singular vectors"
+  },
+  "coracpp/zonotope/full_dim_tolerance": {
+   "description": "Full dimension and span of a zonotope up to a relative tolerance"
   }
  },
  "suggestions": [
