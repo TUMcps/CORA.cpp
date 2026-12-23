@@ -25,9 +25,9 @@
 //
 // See also: HybridAutomaton::reach, ParallelHybridAutomaton::reach, priv_location_reach
 
-// Authors:       Claude Opus 5.5
+// Authors:       Claude Opus 5.5, Claude Sonnet 5.6
 // Written:       17-December-2026
-// Last update:   22-December-2026
+// Last update:   23-December-2026
 // Reviewed:      ---
 
 // CORA authors: Mark Wetzlinger
@@ -198,8 +198,9 @@ HybridReachSet priv_reach_queue(const LocationAt &at, const HybridReachProblem &
                                 const alg::HybridStandard &a,
                                 const std::vector<HybridSpecification> &specs,
                                 SoundHybridReach *sound) {
-    // 1. the queue starts with the initial set in its location
+    // 1. the queue starts with the initial set in its location; the result says which reach ran
     Queue q;
+    q.out.proven = sound != nullptr;
     q.pending.push_back(
         {problem.initial_poly_set ? Set(*problem.initial_poly_set) : Set(*problem.initial_set),
          problem.start_location,

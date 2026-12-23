@@ -4,15 +4,15 @@
 // to 12727, 14400 to 14403 (the curvature from the speed), 14000 to 14002 and 14030 to 14032 of
 // LinearSys.reachStandardSoundFloat at nearest (one to ten states, with and without input, an
 // output matrix, a Lyapunov weight, the orders 0 to 50, one step, a step size of zero, states below
-// the normal doubles): every set equal as a number. Then the option method of alg::Standard:
-// automatic takes the sound steps for the data of the lean backend and the bits of CORA's
-// recurrence elsewhere, sound takes them on eigen too, and what they cannot serve is refused. The
-// sound sets hold the solutions, stay tight with a Lyapunov weight, go on where a state gets
-// subnormal, and end in an error where a bound overflows.
+// the normal doubles): every set equal as a number. Then alg::Standard:
+// these steps on every backend for one system and one zonotope in float64 without a gradient,
+// CORA's recurrence for a batch, single precision and a polynomial zonotope. The proven sets hold
+// the solutions, stay tight with a Lyapunov weight, go on where a state gets subnormal, and end in
+// an error where a bound overflows.
 
-// Authors:       Claude Opus 5.6
+// Authors:       Claude Opus 5.6, Claude Sonnet 5.6
 // Written:       22-December-2026
-// Last update:   ---
+// Last update:   23-December-2026
 // Reviewed:      ---
 
 // CORA.cpp: coracpp/linearSys/reach_standard_sound
@@ -23,7 +23,6 @@
 #include "cora/dynamics/dynamics/cont_dynamics.h"
 #include "cora/dynamics/linear_sys/algorithms/linear_step.h"
 #include "cora/dynamics/linear_sys/algorithms/standard.h"
-#include "cora/dynamics/linear_sys/algorithms/standard_method.h"
 #include "cora/dynamics/linear_sys/linear_sys.h"
 #include "cora/global/error.h"
 #include "cora/global/json.h"
@@ -147,53 +146,38 @@ bool aux_sound_sets(const ReachSet<> &R, const LinearSys &sys, const ReachProble
     return same;
 }
 
-/// The data of the lean backend get the sound steps by default, also while another backend is the
-/// current one; method = sound gives the same sets on eigen.
-void sound_steps_by_the_data_or_the_method() {
-    std::optional<LinearSys> sys;
-    ReachProblem<> p;
-    {
-        const BackendScope lean("lean");
-        sys = aux_system();
-        p = aux_problem();
-    }
+/// Every backend takes the proven steps, also for the data of another backend than the current one.
+void proven_steps_on_every_backend(const std::string &b) {
+    const LinearSys sys = aux_system();
+    const ReachProblem<> p = aux_problem();
     for (const int order : {1, 3, 50}) {
-        const std::string what = ", order " + std::to_string(order);
+        const std::string what = b + ", order " + std::to_string(order);
         const ReachSet<> R =
-            sys->reach(p, alg::Standard{.time_step = 0.05, .zonotope_order = order});
-        check(aux_sound_sets(R, *sys, p, order), "automatic on lean: the sound sets" + what);
-        check(R.time_interval[0].center().computes_as_lean(), "the sets stay on lean" + what);
-        const ReachSet<> E =
-            aux_system().reach(aux_problem(), alg::Standard{.time_step = 0.05,
-                                                            .zonotope_order = order,
-                                                            .method = alg::StandardMethod::sound});
-        check(!E.time_interval[0].center().computes_as_lean() && aux_equal(R, E),
-              "sound on eigen: the same sets" + what);
+            sys.reach(p, alg::Standard{.time_step = 0.05, .zonotope_order = order});
+        check(R.proven && aux_sound_sets(R, sys, p, order), what + ": the proven sets");
     }
 }
 
-/// On the other backends the default is CORA's recurrence, bit for bit the steps of its stepper,
-/// and so is method = cora; the lean backend has no matrix exponential for it.
-void steps_of_cora_elsewhere(const std::string &b) {
+/// What the proven steps cannot read takes CORA's recurrence, bit for bit the steps of its stepper.
+void recurrence_for_single_precision(const std::string &b) {
     const LinearSys sys = aux_system();
+    const LinearSys single(sys.A().to(DType::float32), sys.B()->to(DType::float32));
     ReachProblem<> p = aux_problem();
-    for (const bool with_input : {true, false}) {
-        if (!with_input) {
-            p.input_set.reset();
-        }
-        const alg::Standard options{.time_step = 0.05, .zonotope_order = 3};
-        alg::StandardStepper<Zonotope> steps(sys, p, options);
-        ReachSet<> S;
-        S.time_point.push_back(steps.initial());
-        while (auto step = steps.next()) {
-            S.time_interval.push_back(*step->time_interval);
-            S.time_point.push_back(step->time_point);
-        }
-        alg::Standard chosen = options;
-        chosen.method = alg::StandardMethod::cora;
-        check(aux_equal(sys.reach(p, options), S), b + ": automatic takes the steps of CORA");
-        check(aux_equal(sys.reach(p, chosen), S), b + ": cora takes the steps of CORA");
+    auto to_single = [](const Zonotope &Z) {
+        return Zonotope(Z.center().to(DType::float32), Z.generators().to(DType::float32));
+    };
+    p.initial_set = to_single(*p.initial_set);
+    p.input_set = to_single(*p.input_set);
+    const alg::Standard options{.time_step = 0.05, .zonotope_order = 3};
+    alg::StandardStepper<Zonotope> steps(single, p, options);
+    ReachSet<> S;
+    S.time_point.push_back(steps.initial());
+    while (auto step = steps.next()) {
+        S.time_interval.push_back(*step->time_interval);
+        S.time_point.push_back(step->time_point);
     }
+    const ReachSet<> R = single.reach(p, options);
+    check(!R.proven && aux_equal(R, S), b + ": single precision takes the recurrence");
 }
 
 /// x(t) of the rotation from x0 for a constant input u, in closed form.
@@ -208,9 +192,7 @@ Tensor aux_solution(const LinearSys &sys, const Tensor &x0, const Tensor &u, dou
 void sets_hold_the_solutions() {
     const LinearSys sys = aux_system();
     const ReachProblem<> p = aux_problem();
-    const ReachSet<> R = sys.reach(p, alg::Standard{.time_step = 0.05,
-                                                    .zonotope_order = 2,
-                                                    .method = alg::StandardMethod::sound});
+    const ReachSet<> R = sys.reach(p, alg::Standard{.time_step = 0.05, .zonotope_order = 2});
     for (int corner = 0; corner < 16; ++corner) {
         auto sign = [&](int bit) { return (corner >> bit) % 2 == 0 ? 1.0 : -1.0; };
         const Tensor x0({1.0 + 0.1 * sign(0), 0.1 * sign(1)});
@@ -235,46 +217,23 @@ void aux_refuses(const std::vector<test::Refusal> &calls) {
     }
 }
 
-/// What the sound steps cannot serve is refused with the reason, never run by the other steps.
-void refuses_what_is_not_served(const std::string &b) {
-    const alg::Standard sound{.time_step = 0.05, .method = alg::StandardMethod::sound};
+/// A polynomial zonotope takes CORA's recurrence, and linear_step = coralean refuses it.
+void polynomial_zonotopes(const std::string &b) {
     const LinearSys sys = aux_system();
-    const ReachProblem<> p = aux_problem();
-    // a batch, single precision and a polynomial zonotope
-    ReachProblem<> batch, single;
-    batch.initial_set = Zonotope(Tensor({{1.0, 0.0}, {0.0, 1.0}}), Tensor::zeros({2, 1, 2}));
-    single.initial_set = Zonotope(p.initial_set->center().to(DType::float32),
-                                  p.initial_set->generators().to(DType::float32));
-    batch.t_final = single.t_final = 1.0;
-    const LinearSys single_sys(sys.A().to(DType::float32));
-    const ReachProblem<PolyZonotope> poly{.initial_set = PolyZonotope(*p.initial_set),
+    const ReachProblem<PolyZonotope> poly{.initial_set = PolyZonotope(*aux_problem().initial_set),
                                           .t_final = 1.0};
-    // both options name the steps
-    alg::Standard twice = sound;
-    twice.linear_step = alg::LinearStep::coralean;
-    aux_refuses({
-        {b + ": a batch", [&] { sys.reach(batch, sound); }, Error::not_supported, "batch"},
-        {b + ": single precision", [&] { single_sys.reach(single, sound); }, Error::not_supported,
-         "double precision"},
-        {b + ": a polynomial zonotope", [&] { sys.reach(poly, sound); }, Error::not_supported,
-         "zonotopes only"},
-        {b + ": linear_step = coralean", [&] { sys.reach(p, twice); }, Error::wrong_value,
-         "linear_step"},
-        {b + ": init_reach",
-         [&] { sys.init_reach(*p.initial_set, std::nullopt, std::nullopt, sound); },
-         Error::not_supported, "method = cora"},
-    });
+    alg::Standard options{.time_step = 0.05};
+    check(sys.reach(poly, options).time_interval.size() == 20, b + ": a polynomial zonotope");
+    options.linear_step = alg::LinearStep::coralean;
+    aux_refuses({{b + ": linear_step = coralean", [&] { sys.reach(poly, options); },
+                  Error::not_supported, "zonotopes only"}});
 }
 
-/// On the lean backend: a batch has neither steps, method = cora has no matrix exponential, a step
-/// size without an enclosure and a state that overflows are refused.
+/// On the lean backend a step size without an enclosure and a state that overflows are refused.
 void refuses_on_lean() {
     const BackendScope lean("lean");
     const LinearSys sys = aux_system();
     const ReachProblem<> p = aux_problem();
-    ReachProblem<> batch;
-    batch.initial_set = Zonotope(Tensor({{1.0, 0.0}, {0.0, 1.0}}), Tensor::zeros({2, 1, 2}));
-    batch.t_final = 1.0;
     const LinearSys fast(sys.A() * 1e300);
     ReachProblem<> one;
     one.initial_set = p.initial_set;
@@ -286,12 +245,6 @@ void refuses_on_lean() {
     late.t_final = 100.0;
     const alg::Standard step{.time_step = 0.1};
     aux_refuses({
-        {"a batch on lean", [&] { sys.reach(batch, step); }, Error::not_supported, "batch"},
-        {"cora on lean",
-         [&] {
-             sys.reach(p, alg::Standard{.time_step = 0.1, .method = alg::StandardMethod::cora});
-         },
-         Error::special_error, "no expm"},
         {"a step size without an enclosure",
          [&] { fast.reach(one, alg::Standard{.time_step = 1.0}); }, Error::reach_set_explosion,
          "time step"},
@@ -334,8 +287,7 @@ void undamped_systems_stay_tight() {
           std::tuple{"a double integrator", Tensor({{0.0, 1.0}, {0.0, 0.0}}), 100.0, 0.1},
           std::tuple{"an oscillator", Tensor({{0.0, 1.0}, {-100.0, 0.0}}), 10.0, 0.01}}) {
         p.t_final = t_final;
-        const ReachSet<> R = LinearSys(A).reach(
-            p, alg::Standard{.time_step = dt, .method = alg::StandardMethod::sound});
+        const ReachSet<> R = LinearSys(A).reach(p, alg::Standard{.time_step = dt});
         const Interval last = R.time_point.back().interval();
         const Tensor E = (A * t_final).expm();
         const std::vector<double> got = (last.sup() - last.inf()).data();
@@ -370,11 +322,11 @@ int main() {
         const BackendScope lean("lean");
         fixtures_agree();
     }
-    sound_steps_by_the_data_or_the_method();
     sets_hold_the_solutions();
     test::for_each_backend([](const std::string &b) {
-        steps_of_cora_elsewhere(b);
-        refuses_what_is_not_served(b);
+        proven_steps_on_every_backend(b);
+        recurrence_for_single_precision(b);
+        polynomial_zonotopes(b);
     });
     refuses_on_lean();
     decayed_states_have_sets();

@@ -2,9 +2,9 @@
 //
 // See also: bindings/bindings.h, bindings.cpp
 
-// Authors:       Claude Sonnet 5.5, Claude Opus 5.5
+// Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Claude Sonnet 5.6
 // Written:       01-October-2026
-// Last update:   11-December-2026
+// Last update:   23-December-2026
 // Reviewed:      ---
 
 // CORA.cpp only: the Python package has no CORA counterpart.
@@ -636,7 +636,8 @@ void bind_hybrid(py::module_ &m) {
 
     py::class_<HybridReachSet>(m, "HybridReachSet", docs::HybridReachSet)
         .def_readonly("branches", &HybridReachSet::branches, docs::HybridReachSet_branches)
-        .def_readonly("verified", &HybridReachSet::verified, docs::HybridReachSet_verified);
+        .def_readonly("verified", &HybridReachSet::verified, docs::HybridReachSet_verified)
+        .def_readonly("proven", &HybridReachSet::proven, docs::HybridReachSet_proven);
 
 
     // HybridAutomaton -----------------------------------------------------------------------------

@@ -47,7 +47,6 @@
 #include "cora/dynamics/hybrid_automaton/location/location.h"
 #include "cora/dynamics/hybrid_automaton/transition/transition.h"
 #include "cora/dynamics/linear_sys/algorithms/standard.h"
-#include "cora/dynamics/linear_sys/algorithms/standard_method.h"
 #include "cora/dynamics/linear_sys/linear_sys.h"
 #include "cora/dynamics/nonlinear_sys/algorithms/linearization.h"
 #include "cora/dynamics/nonlinear_sys/nonlinear_sys.h"
@@ -132,8 +131,6 @@ cora::dynamics::alg::Standard aux_standard_flow(const cora::dynamics::alg::FlowA
                                                 std::size_t count) {
     const auto *standard = flow.get<cora::dynamics::alg::Standard>();
     aux_require(standard != nullptr && count == 1, "lean reach: one alg::Standard for every flow");
-    aux_require(standard->method != cora::dynamics::alg::StandardMethod::sound,
-                "lean reach: the locations have no sound steps; leave method at its default");
     return *standard;
 }
 

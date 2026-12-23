@@ -131,9 +131,9 @@ weight that is tried are CORA.cpp's tuning.
 
 `linearSys.reachStandardSound` serves `LinearSys.reachStandardSoundFloat`, proven an enclosure at
 every sound dtype. `alg::Standard` runs it at nearest (`priv_reach_standard_sound.cpp`, the row
-`coracpp/linearSys/reach_standard_sound`) with `method = sound`, and by default for data of the lean
-backend; the certificate covers the lean backend only. On every other backend the default is CORA's
-recurrence, the row `priv_reach_standard`, which is not proven.
+`coracpp/linearSys/reach_standard_sound`) on every backend for one system and one zonotope in
+float64 on the CPU without a gradient; elsewhere the repaired recurrence of CORA runs (the row
+`priv_reach_standard`), which is not proven.
 `test_lean_linear_sys_reach_standard_sound` compares the output sets over every step and at its end,
 bit for bit, on random systems of orders 0 to 50 and degenerate ones. The sets of `reach` are those of
 the state space before the output map, with the box as generators. The Lyapunov weight that is tried
@@ -145,9 +145,9 @@ from the derivative `A x + u` instead of `x` (`alg::Standard::curvature`, also o
 
 `hybridAutomaton.reachSound` serves `HybridAutomaton.reachSoundFloat` (linear flows) and
 `hybridAutomaton.reachSoundNonlinear` serves `ExprAutomaton.reachSoundFloat` (nonlinear flows), both
-proven to hold every run up to `tFinal`. `HybridAutomaton::reach` runs them at nearest on the lean
-backend (`priv_sound_reach.cpp`, the row `coracpp/hybridAutomaton/reach_sound`), and with
-`method = sound` on another one; the certificate covers the lean backend only.
+proven to hold every run up to `tFinal`. `HybridAutomaton::reach` runs them at nearest on the lean backend wherever the theorems cover the
+problem (`priv_sound_reach.cpp`, the row `coracpp/hybridAutomaton/reach_sound`), and says so in
+`HybridReachSet::proven`.
 `test_lean_hybrid_automaton_reach_sound` compares every branch, its parent, the members of its sets
 and both ends of its times, bit for bit.
 

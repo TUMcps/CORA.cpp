@@ -1,16 +1,16 @@
 // test_hybrid_automaton_reach_sound - the hybrid reach with proven steps and jumps
 //
-// On the lean backend HybridAutomaton::reach takes CORALean's proven algorithm by default, for a
-// linear and for a nonlinear flow; alg::Standard with method = sound takes it on every backend. The
+// For the data of the lean backend HybridAutomaton::reach takes CORALean's proven algorithm, for a
+// linear and for a nonlinear flow, wherever its theorems cover the problem. The
 // states of the exact runs of the bouncing ball (all guard intersections and boxes of a cut, both
 // flows) and of simulated runs of the room heating with inputs lie in the sets of their times. The
 // specifications are checked at an instant and over a step; a final location is not entered; a
 // clock jumps at its step. What the theorems do not cover is refused or takes the other steps, and
 // sets that are not finite end in an error.
 
-// Authors:       Claude Opus 5.6
+// Authors:       Claude Opus 5.6, Claude Sonnet 5.6
 // Written:       22-December-2026
-// Last update:   ---
+// Last update:   23-December-2026
 // Reviewed:      ---
 
 // PROPERTY: coracpp/hybridAutomaton/reach_sound
@@ -319,8 +319,8 @@ void refusals() {
     b.time_point_swap = false;
     aux_refused("time_point_swap", HA, p, b);
     b = a;
-    b.flow = {alg::Standard{.method = alg::StandardMethod::cora}};
-    aux_refused("sound steps of alg::Standard", HA, p, b);
+    b.flow = {alg::Standard{.linear_step = alg::LinearStep::coralean}};
+    aux_refused("linear_step coralean", HA, p, b);
     b.flow = {alg::Linearization{.taylor_terms = 4, .zonotope_order = 10}};
     aux_refused("error_bound loop", aux_nonlinear_ball(), aux_drop(), b);
     // the automaton: its regions, resets and flows
@@ -342,26 +342,21 @@ void refusals() {
                 HybridAutomaton("two", {on, aux_nonlinear_ball().locations().front()}), p, a);
 }
 
-/// The default takes the proven steps on lean alone, method = sound on every backend; what is not
-/// covered is an error where they are asked for or lean has no other steps.
+/// The proven reach runs for the data of the lean backend wherever the theorems cover the problem,
+/// else CORA's guard intersections; the result says which.
 void the_choice() {
     alg::HybridStandard a = aux_options();
     const HybridAutomaton HA = aux_clock();
-    check(!priv_takes_sound(HA.locations(), aux_clock_start(), a), "choice: not by default");
-    a.flow = {alg::Standard{.method = alg::StandardMethod::sound}};
-    check(priv_takes_sound(HA.locations(), aux_clock_start(), a), "choice: method = sound");
+    check(!priv_takes_sound(HA.locations(), aux_clock_start(), a), "choice: not for eigen data");
     const HybridReachSet R = HA.reach(aux_clock_start(), a);
-    check(R.branches.size() == 2 && aux_covered(R, 1.2, vec({std::exp(-1.2), 1.2})),
-          "choice: the proven steps on the default backend");
-    a.time_point_swap = false;
-    check(test::raises([&] { HA.reach(aux_clock_start(), a); }, Error::not_supported),
-          "choice: method = sound for what is not covered");
+    check(!R.proven && aux_covered(R, 1.2, vec({std::exp(-1.2), 1.2})),
+          "choice: CORA's guard intersections on the default backend");
     // on lean
     const BackendScope lean("lean");
     alg::HybridStandard b = aux_options();
+    check(aux_clock().reach(aux_clock_start(), b).proven, "choice: the proven reach on lean");
     b.time_point_swap = false;
-    check(test::raises([&] { aux_clock().reach(aux_clock_start(), b); }, Error::not_supported),
-          "choice: no other closed form on lean");
+    check(!aux_clock().reach(aux_clock_start(), b).proven, "choice: not covered on lean");
     b.flow = {alg::Standard{.taylor_terms = 6, .linear_step = alg::LinearStep::coralean}};
     check(aux_clock().reach(aux_clock_start(), b).branches.size() == 2,
           "choice: linear_step = coralean on lean");

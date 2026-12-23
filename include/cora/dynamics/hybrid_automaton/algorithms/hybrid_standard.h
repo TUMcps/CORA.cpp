@@ -7,10 +7,12 @@
 // alg::Linearization with taylor_terms 10 for a LinParamSys and a NonlinearSys. guard_intersect
 // chooses how the guards are intersected.
 //
-// On the lean backend, or with method = sound of alg::Standard, the sets, times and jumps include
-// every rounding error, with a proof: for polytope regions, resets x -> W x + w, and alg::Standard
-// for linear or alg::Linearization for nonlinear flows (tensor_order 2, error_bound loop,
-// linear_step closed_form).
+// For the data of the lean backend the reach is the proven one, at nearest rounding, wherever its
+// theorems cover the problem: polytope regions, resets x -> W x + w, alg::Standard for linear or
+// alg::Linearization for nonlinear flows (tensor_order 2, error_bound loop, linear_step
+// closed_form), time_point_swap and check_flow_certified on, and one zonotope in float64 without a
+// gradient. Every other automaton and backend runs the guard intersections of guard_intersect,
+// with the steps of alg::Standard. The result says which of the two ran (proven).
 //
 // Syntax:
 //           sys.reach(problem, alg::HybridStandard{.time_step = {0.01}});
@@ -40,9 +42,9 @@
 //
 // References: none (the guard intersections cite their papers)
 
-// Authors:       Claude Opus 5.5, Claude Sonnet 5.5
+// Authors:       Claude Opus 5.5, Claude Sonnet 5.5, Claude Sonnet 5.6
 // Written:       02-November-2026
-// Last update:   22-December-2026
+// Last update:   23-December-2026
 // Reviewed:      ---
 
 // CORA authors: Matthias Althoff, Niklas Kochdumper, Mark Wetzlinger

@@ -27,9 +27,9 @@
 //
 // See also: priv_reach_queue, priv_sound_flow, priv_sound_crossing
 
-// Authors:       Claude Opus 5.6
+// Authors:       Claude Opus 5.6, Claude Sonnet 5.6
 // Written:       22-December-2026
-// Last update:   ---
+// Last update:   23-December-2026
 // Reviewed:      ---
 
 // CORA.cpp only: CORA's steps and guard intersections have no bound of the rounding errors
@@ -52,7 +52,6 @@
 #include "cora/dynamics/linear_sys/algorithms/curvature.h"
 #include "cora/dynamics/linear_sys/algorithms/linear_step.h"
 #include "cora/dynamics/linear_sys/algorithms/standard.h"
-#include "cora/dynamics/linear_sys/algorithms/standard_method.h"
 #include "cora/dynamics/linear_sys/linear_sys.h"
 #include "cora/dynamics/nonlinear_sys/algorithms/error_bound.h"
 #include "cora/dynamics/nonlinear_sys/algorithms/linearization.h"
@@ -125,10 +124,9 @@ std::string aux_refused(const Transition &t, int64_t n) {
 std::string aux_refused(const Location &loc, const alg::FlowAlgorithm &flow) {
     if (std::holds_alternative<LinearSys>(loc.flow())) {
         const auto *a = flow.get<alg::Standard>();
-        return a != nullptr && a->linear_step != alg::LinearStep::coralean &&
-                       a->method != alg::StandardMethod::cora
+        return a != nullptr && a->linear_step != alg::LinearStep::coralean
                    ? ""
-                   : "a linear flow does not take the sound steps of alg::Standard";
+                   : "a linear flow is not stepped by alg::Standard without linear_step coralean";
     }
     const auto *a = flow.get<alg::Linearization>();
     const bool steps = std::holds_alternative<NonlinearSys>(loc.flow()) && a != nullptr &&
@@ -170,27 +168,6 @@ std::string aux_refused(const std::vector<Location> &locations, std::size_t i,
     return why;
 }
 
-/// Whether the automaton asks for the sound steps by the method of a linear flow.
-bool aux_asked(const alg::HybridStandard &a) {
-    return std::any_of(a.flow.begin(), a.flow.end(), [](const alg::FlowAlgorithm &f) {
-        const auto *standard = f.get<alg::Standard>();
-        return standard != nullptr && standard->method == alg::StandardMethod::sound;
-    });
-}
-
-/// Whether a linear flow takes alg::Standard with e^{A dt} where the sound steps are not taken.
-bool aux_needs_expm(const std::vector<Location> &locations, const alg::HybridStandard &a) {
-    for (std::size_t i = 0; i < locations.size(); ++i) {
-        const alg::FlowAlgorithm flow = priv_flow_of(locations[i], int64_t(i), a);
-        const auto *standard = flow.get<alg::Standard>();
-        if (standard != nullptr && standard->linear_step != alg::LinearStep::coralean &&
-            standard->method == alg::StandardMethod::automatic) {
-            return true;
-        }
-    }
-    return false;
-}
-
 /// Whether all data of the problem is on the lean backend.
 bool aux_on_lean(const std::vector<Location> &locations, const HybridReachProblem &problem) {
     if (!problem.initial_set || !problem.initial_set->center().computes_as_lean()) {
@@ -200,6 +177,40 @@ bool aux_on_lean(const std::vector<Location> &locations, const HybridReachProble
         const auto *sys = std::get_if<LinearSys>(&loc.flow());
         return loc.c().computes_as_lean() && (sys == nullptr || sys->A().computes_as_lean());
     });
+}
+
+/// Whether the sound steps can read a tensor: float64 on the CPU, no gradient asked for.
+bool aux_readable(const Tensor &t) { return !t.requires_grad() && t.holds_host_doubles(); }
+
+/// Whether they can read a tensor that may be absent.
+bool aux_readable(const std::optional<Tensor> &t) { return !t || aux_readable(*t); }
+
+/// Whether they can read one zonotope.
+bool aux_readable(const Zonotope &Z) {
+    return Z.center().ndim() == 1 && aux_readable(Z.center()) && aux_readable(Z.generators());
+}
+
+/// Whether they can read a location: its flow, its offset and its resets.
+bool aux_readable(const Location &loc) {
+    const auto *sys = std::get_if<LinearSys>(&loc.flow());
+    if (!aux_readable(loc.c()) || !aux_readable(loc.B()) ||
+        (sys != nullptr && !(sys->A().ndim() == 2 && aux_readable(sys->A())))) {
+        return false;
+    }
+    return std::all_of(loc.transitions().begin(), loc.transitions().end(), [](const Transition &t) {
+        const auto *reset = std::get_if<LinearReset>(&t.reset());
+        return reset == nullptr ||
+               (aux_readable(reset->A()) && aux_readable(reset->B()) && aux_readable(reset->c()));
+    });
+}
+
+/// Whether the sound steps can read all data of the problem.
+bool aux_readable(const std::vector<Location> &locations, const HybridReachProblem &problem) {
+    return problem.initial_set && aux_readable(*problem.initial_set) &&
+           std::all_of(problem.input_set.begin(), problem.input_set.end(),
+                       [](const Zonotope &U) { return aux_readable(U); }) &&
+           std::all_of(locations.begin(), locations.end(),
+                       [](const Location &loc) { return aux_readable(loc); });
 }
 
 
@@ -269,20 +280,6 @@ bool aux_specs_hold(const std::vector<Specification> &specs, const ReachSet<Set>
     return std::all_of(specs.begin(), specs.end(), [&](const Specification &spec) {
         return spec.check(aux_checked_set(R, spec), TimeSpan{t[0], t[1]});
     });
-}
-
-/// Raises for a problem that is not covered, by the reason `why` (empty: it is), if the proven
-/// steps were asked for or the lean backend has no other ones.
-void aux_refuse(const std::string &why, bool asked, bool needs_expm) {
-    if (!why.empty() && asked) {
-        CORA_FAIL(Error::not_supported,
-                  "method = sound of alg::Standard in a hybrid automaton: " + why);
-    }
-    if (!why.empty() && needs_expm) {
-        CORA_FAIL(Error::not_supported,
-                  "the lean backend has the proven steps only for this hybrid automaton: " + why +
-                      "; take linear_step = coralean of alg::Standard or another backend");
-    }
 }
 
 
@@ -378,17 +375,9 @@ std::string priv_sound_refusal(const std::vector<Location> &locations,
 
 bool priv_takes_sound(const std::vector<Location> &locations, const HybridReachProblem &problem,
                       const alg::HybridStandard &a) {
-    // 1. asked for by an option, or the default of the lean backend
-    const bool asked = aux_asked(a);
-    // 2. else not taken
-    if (!asked && !aux_on_lean(locations, problem)) {
-        return false;
-    }
-    // 3. what is not covered is refused where nothing else can run
-    const std::string why = priv_sound_refusal(locations, problem, a);
-    aux_refuse(why, asked, aux_needs_expm(locations, a));
-    // 4. the other steps for the rest
-    return why.empty();
+    // 1. the data of the lean backend that it reads, and the problems its theorems cover
+    return aux_on_lean(locations, problem) && aux_readable(locations, problem) &&
+           priv_sound_refusal(locations, problem, a).empty();
 }
 
 

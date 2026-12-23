@@ -1,19 +1,13 @@
 // standard - the steps of the algorithm "standard" of LinearSys::reach
 //
-// method = sound, and automatic on the lean backend: the steps of priv_reach_standard_sound, sound
-// with their rounding. method = cora, and automatic on every other backend: every step propagates
-// the time-point set X_k and encloses it again:
-//    X_{k+1} = e^{A dt} X_k;   H = linear_combination(X_k, X_{k+1});   C = F X_k;   R_k = H + C
+// For one system and one zonotope in float64 on the CPU without a gradient: the proven steps of
+// priv_reach_standard_sound. Else, without a proof, the recurrence of StandardStepper: every step
+// encloses the time-point set X_k and e^{A dt} X_k again and adds F X_k; with inputs the affine
+// solution of the first step, with the curvature of the constant input, is propagated by e^{A dt}
+// and the input solutions accumulate. linear_step = coralean: the float steps of FloatStepper::Run.
 //
-// With inputs the affine solution Hti of the first step is propagated and
-// the time-varying input solution PU accumulates as a zonotope, both reduced to zonotope_order:
-//    Htp <- e^{A dt} Htp + Pu;  Hti <- e^{A dt} Hti + Pu;  PU <- PU + e^{A dt k} PU_1
-//    R_k = Hti + PU + C_input;  timePoint_k = Htp + PU
-//
-// With linear_step = coralean the steps are those of the verified float implementation of x' = A x
-// + u with u in B U (FloatStepper::Run), for one system and one initial set. The sets keep the
-// class of the initial set: a polynomial zonotope stays one (enclose is then PolyZonotope::enclose,
-// and the input solutions, zonotopes, are added); linear_step = coralean takes zonotopes only.
+// The sets keep the class of the initial set: a polynomial zonotope stays one (enclose is then
+// PolyZonotope::enclose, and the input solutions, zonotopes, are added).
 //
 // Syntax:
 //           alg::Steps<> steps = alg.start(sys, problem);
@@ -34,9 +28,9 @@
 //    [1] A. Girard. "Reachability of uncertain linear systems using zonotopes", HSCC 2005, LNCS
 //        3414, pp. 291-305.
 
-// Authors:       Claude Sonnet 5.5, Claude Opus 5.5
+// Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Claude Sonnet 5.6
 // Written:       08-December-2026
-// Last update:   22-December-2026
+// Last update:   23-December-2026
 // Reviewed:      ---
 
 // CORA authors: Matthias Althoff, Mark Wetzlinger
@@ -48,7 +42,6 @@
 #include "cora/dynamics/dynamics/algorithms/steps.h"
 #include "cora/dynamics/dynamics/cont_dynamics.h"
 #include "cora/dynamics/linear_sys/algorithms/linear_step.h"
-#include "cora/dynamics/linear_sys/algorithms/standard_method.h"
 #include "cora/dynamics/linear_sys/linear_sys.h"
 #include "cora/global/error.h"
 #include "cora/global/tensor/tensor.h"
@@ -137,7 +130,7 @@ class FloatSteps {
 };
 
 
-// The steps with sound rounding -------------------------------------------------------------------
+// The proven steps ------------------------------------------------------------------------
 
 /// The steps of one system from one zonotope, sound with their rounding.
 class SoundSteps {
@@ -156,6 +149,9 @@ class SoundSteps {
 
     /// The number of steps.
     int step_count() const { return steps_; }
+
+    /// The sets hold every state with their rounding errors.
+    bool proven() const { return true; }
 
     /// The next step, none after the last.
     std::optional<Step<>> next() {
@@ -176,41 +172,21 @@ class SoundSteps {
 };
 
 
-// The choice of the steps -------------------------------------------------------------------------
-
-/// Whether the method takes the sound steps, which `automatic` does for the data of the lean
-/// backend; raises if they are taken and cannot read the problem.
-bool aux_takes_sound(StandardMethod method, const LinearSys &sys, const ReachProblem<> &problem) {
-    const Zonotope &X0 = *problem.initial_set;
-    const bool lean = sys.A().computes_as_lean() && X0.center().computes_as_lean();
-    if (method == StandardMethod::cora || (method == StandardMethod::automatic && !lean)) {
-        return false;
-    }
-    priv_check_standard_sound(sys, X0, problem.input_set);
-    return true;
-}
-
 } // namespace
 
 
 // ===========================================  MAIN  =========================================== //
 
 Steps<> Standard::start(const LinearSys &sys, const ReachProblem<> &problem) const {
-    // 1. linear_step = coralean and a method both name the steps
-    if (linear_step == LinearStep::coralean && method != StandardMethod::automatic) {
-        CORA_FAIL(Error::wrong_value,
-                  "linear_step = coralean chooses the steps itself; leave method at its default, "
-                  "or linear_step");
-    }
-    // 2. the steps of the verified float implementation, if chosen
+    // 1. the steps of the verified float implementation, if asked for
     if (linear_step == LinearStep::coralean) {
         return Steps<>(FloatSteps(sys, problem, *this));
     }
-    // 3. the steps with sound rounding, by the method or for the lean backend
-    if (aux_takes_sound(method, sys, problem)) {
+    // 2. the proven steps wherever they can read the problem
+    if (priv_standard_sound_applies(sys, *problem.initial_set, problem.input_set)) {
         return Steps<>(SoundSteps(sys, problem, *this));
     }
-    // 4. the matrices of the step and the input solution, once for every step
+    // 3. else CORA's recurrence: the matrices of the step and the input solution, once
     return Steps<>(StandardStepper<Zonotope>(sys, problem, *this));
 }
 
@@ -222,13 +198,7 @@ Steps<PolyZonotope> Standard::start(const LinearSys &sys,
                   "linear_step = coralean propagates zonotopes only; use linear_step = "
                   "closed_form for a PolyZonotope, or convert it: Zonotope(X0)");
     }
-    // 2. and so do the sound steps
-    if (method == StandardMethod::sound) {
-        CORA_FAIL(Error::not_supported,
-                  "method = sound propagates zonotopes only; use method = cora for a "
-                  "PolyZonotope, or convert it: Zonotope(X0)");
-    }
-    // 3. the matrices of the step and the input solution, once for every step
+    // 2. the proven steps take zonotopes only: CORA's recurrence
     return Steps<PolyZonotope>(StandardStepper<PolyZonotope>(sys, problem, *this));
 }
 

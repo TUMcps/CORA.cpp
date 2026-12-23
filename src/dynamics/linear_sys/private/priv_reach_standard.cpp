@@ -63,8 +63,7 @@ StandardSteps::StandardSteps(const Zonotope &X0, const Tensor &e_adt, const Inte
 Zonotope StandardSteps::next() {
     // 1. the affine solutions of the time point and of the interval, advanced by one step
     if (k_++ == 0) {
-        // First step: the affine solution of the time point and of the interval, the latter with
-        // the curvature of the constant input, which the later steps map with it.
+        // First step: the affine solutions, that of the interval with the input's curvature.
         const Zonotope &X = time_point_;
         Htp_ = X.linear_map(e_adt_) + in_.Pu;
         Hti_ = X.linear_combination(Htp_).plus(X.linear_map(F_)).plus(in_.Cinput);
