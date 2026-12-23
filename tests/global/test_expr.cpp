@@ -6,7 +6,7 @@
 // Reviewed:      ---
 
 // CORA.cpp: coracpp/expr/build
-// CORA.cpp: coracpp/expr/eval
+// CORA.cpp: coracpp/expr/evalPoint
 // CORA.cpp: coracpp/expr/diff
 // CORA.cpp: coracpp/expr/enclose
 // CORA.cpp: coracpp/expr/range

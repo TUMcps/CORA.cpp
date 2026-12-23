@@ -22,7 +22,7 @@
 // Reviewed:      ---
 
 // CORA.cpp only: a member of Expr, split from expr.cpp
-// CORA.cpp: coracpp/expr/eval
+// CORA.cpp: coracpp/expr/evalPoint
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 

@@ -20,7 +20,7 @@
 
 // ORACLE: coracpp/expr/build
 // ORACLE: coracpp/expr/diff
-// ORACLE: coracpp/expr/eval
+// ORACLE: coracpp/expr/evalPoint
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 

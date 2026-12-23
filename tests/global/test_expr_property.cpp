@@ -14,7 +14,7 @@
 // Reviewed:      ---
 
 // PROPERTY: coracpp/expr/build
-// PROPERTY: coracpp/expr/eval
+// PROPERTY: coracpp/expr/evalPoint
 // PROPERTY: coracpp/expr/diff
 // PROPERTY: coracpp/expr/substitute
 

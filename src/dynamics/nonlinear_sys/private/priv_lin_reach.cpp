@@ -8,11 +8,9 @@
 // sets. A maximum that skips NaN keeps an error of 0 over a guess of 0 out of the count, and
 // all-NaN ends the loop.
 //
-// With another linear step at tensor order 2 the step is bit for bit at nearest. error_bound =
-// loop: 1.1 times the last error is the input [-g, g] of one linear step, the Hessian over its set
-// (with the expansion point) is the error, accepted when it is at most g entry by entry, else the
-// new guess; the sets are one step with it as input. error_bound = region: a region checked once
-// replaces the guess and the loop.
+// With another linear step the step is bit for bit at nearest: error_bound = loop guesses the
+// error as input of one linear step (tensor order 3 without third derivatives), region checks one
+// region once.
 //
 // Syntax:
 //           NonlinearStep s = priv_lin_reach(sys, R, error, U, alg);
@@ -216,41 +214,6 @@ NonlinearStep aux_loop_step(const NonlinearSys &sys, const Zonotope &R, const Te
     return {std::move(out.time_interval), std::move(out.time_point), std::move(out.error)};
 }
 
-/// The step with a linear step of alg.linear_step: the guess of the error enters the
-/// input of the step, and the accepted error is part of the input of the step that is returned.
-NonlinearStep aux_lean_step(const NonlinearSys &sys, const Zonotope &R, const Tensor &error,
-                            const std::optional<Zonotope> &U, const alg::Linearization &alg) {
-    const double dt = alg.time_step;
-    // the affine system; its input without the error is f(x*, u*) + B (U - u*), centered at f
-    const Linearized lin = sys.linearize(R, U, dt);
-    priv_check_domain_point(sys, lin.x_star, lin.u_star);
-    const Zonotope V_base = Zonotope(lin.u_const, lin.U.generators());
-    const LeanStepper step(lin.sys.A(), lin.x_star.expand_dims(-1), R, alg);
-    // the centered input set; without one, the input 0
-    const std::optional<Zonotope> U0 =
-        priv_centered_inputs(R.center().expand_dims(-1), sys.input_dim(), U);
-
-    // the error: guessed, checked over the window it allows, and enlarged until it holds
-    Tensor bound = error;
-    std::optional<AbstractionError> err;
-    double perf = std::numeric_limits<double>::infinity();
-    while (perf > 1) {
-        const Tensor applied = bound * 1.1;
-        const Zonotope V_guess = Zonotope(applied.zeros_like().squeeze(-1), applied.diag());
-        const Zonotope window = step(V_base + V_guess).first;
-        // the error is computed relative to the point of linearization
-        const Zonotope relative = Zonotope(window.center() - lin.x_star, window.generators());
-        err = priv_abstrerr_lin(sys, relative, lin, U0, alg);
-        perf = priv_ratio_max(err->bound, applied);
-        bound = err->bound;
-        priv_check_exploded(bound);
-    }
-    // the error is part of the input of the step that returns the sets
-    const FloatStep S = step(V_base + err->set);
-    return {S.first, S.second, bound};
-}
-
-
 /// The gradient would silently miss terms of the steps that compute on host numbers: refused.
 void aux_check_differentiable(const Zonotope &R, const std::optional<Zonotope> &U) {
     if (R.center().expand_dims(-1).requires_grad() ||
@@ -264,18 +227,15 @@ void aux_check_differentiable(const Zonotope &R, const std::optional<Zonotope> &
     }
 }
 
-/// The step with another linear step than cora: the region at tensor order 2, else the loop with
-/// that step.
+/// The step with another linear step than cora: the region at tensor order 2 and error_bound =
+/// region, else the loop with that step.
 NonlinearStep aux_other_step(const NonlinearSys &sys, const Zonotope &R, const Tensor &error,
                              const std::optional<Zonotope> &U, const alg::Linearization &alg) {
     aux_check_differentiable(R, U);
     if (alg.error_bound == alg::ErrorBound::region && alg.tensor_order == 2) {
         return aux_region_step(sys, R, U, alg);
     }
-    if (alg.tensor_order == 2) {
-        return aux_loop_step(sys, R, error, U, alg);
-    }
-    return aux_lean_step(sys, R, error, U, alg);
+    return aux_loop_step(sys, R, error, U, alg);
 }
 
 } // namespace
