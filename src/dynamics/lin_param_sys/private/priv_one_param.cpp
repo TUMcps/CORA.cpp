@@ -9,10 +9,9 @@
 // turned into one generator per coordinate (absorb) before the next step.
 //
 // Parameters that vary in time (theorem LinParamSys.reachZonoVaryingFloat_outer, any number of
-// generators, at every order; the order is raised until the tail of the series is small): e^{A dt}
-// is the Taylor series whose orders vary on their own, the first window is linComb(X0, e X0) + F X0
-// plus the input solution of the hull of 0 and V; every later window is the same reduce(absorb(e R
-// + P)).
+// generators): e^{A dt} is the Taylor series whose orders vary on their own, the first window is
+// linComb(X0, e X0) + F X0 plus the input solution of the hull of 0 and V; every later window is
+// the same reduce(absorb(e R + P)).
 //
 // Syntax:
 //           LinParamStep R = priv_one_param_first(sys, R0, U, u_trans, alg);
@@ -57,7 +56,6 @@
 #include "cora/global/error.h"
 #include "cora/global/tensor/tensor.h"
 #include "cora/sets/interval/interval.h"
-#include "dynamics/linear_sys/private/priv_closed_form_step.h"
 #include "dynamics/linear_sys/private/priv_float_scalars.h"
 #include "sets/cont_set/private/priv_check_finite.h"
 #include "sets/interval/private/priv_matmul.h"
@@ -364,19 +362,14 @@ struct Start {
     std::vector<Interval> P;
 };
 
-/// The step size, the matrix zonotope, the order admissible for both remainders and the powers. For
-/// parameters that vary the order is raised on until the tail of the series is small, the rule of
-/// the closed-form step.
-Start aux_start(const Zonotope &A, const alg::LinParamStandard &alg, bool varying) {
+/// The step size, the matrix zonotope, the order admissible for both remainders and the powers.
+Start aux_start(const Zonotope &A, const alg::LinParamStandard &alg) {
     const double dt = alg.time_step;
     const Tensor zero = A.center().zeros_like();
     const MatBoxed M{A.center(), A.generators(), zero, zero};
     const Interval hull = aux_matrix_hull(M);
     const MatBoxed A_dt = aux_mat_scale(M, dt);
-    int eta = aux_order(aux_matrix_hull(A_dt), hull, dt, alg.taylor_terms);
-    if (varying) {
-        eta = priv_small_tail_order(priv_float_norm_upper_bound(aux_matrix_hull(A_dt)), eta);
-    }
+    const int eta = aux_order(aux_matrix_hull(A_dt), hull, dt, alg.taylor_terms);
     return {dt, eta, M, A_dt, hull, aux_powers(M, 1), aux_interval_powers(hull, eta)};
 }
 
@@ -398,7 +391,7 @@ LinParamBoxed aux_homogeneous(const Start &s, const Zonotope &R_init) {
 std::shared_ptr<const LinParamOneMaps> aux_maps(const Start &s, const MatBoxed &E,
                                                 const LinParamBoxed &V, int order) {
     const LinParamBoxed P = aux_reduce(aux_input_solution(s.Z, s.P, s.hull, V, s.dt, s.eta), order);
-    return std::make_shared<const LinParamOneMaps>(LinParamOneMaps{E.c, E.G, E.lo, E.hi, P, s.eta});
+    return std::make_shared<const LinParamOneMaps>(LinParamOneMaps{E.c, E.G, E.lo, E.hi, P});
 }
 
 /// The mappings a step hands on: the maps, with the curvature matrix and the constant input.
@@ -453,7 +446,7 @@ Zonotope priv_one_param_map(const LinParamOneMaps &m, const LinParamBoxed &X, in
 LinParamStep priv_one_param_first(const LinParamSys &sys, const Zonotope &R_init, const Zonotope &U,
                                   const Tensor &u_trans, const alg::LinParamStandard &alg) {
     // 1. the step size, the order and the powers of the matrix
-    const Start s = aux_start(sys.A(), alg, sys.type() == ParamType::varying);
+    const Start s = aux_start(sys.A(), alg);
     // 2. the inputs in the state space
     const LinParamBoxed V = aux_state_inputs(sys, U, u_trans);
     // 3. varying parameters have a first window and a transition of their own
