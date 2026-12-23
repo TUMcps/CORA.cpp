@@ -2615,6 +2615,7 @@ PROOF_ROW(
     "no proven path calls it and the test does not execute it",
     "nonlinearSys.linReach nonlinearSys.reach")
 PROOF_ROW("contDynamics/contDynamics/priv_abstrerr_poly", "", "nonlinearSys.linReachPoly")
+PROOF_ROW("contDynamics/contDynamics/priv_precompStatError", "", "neurNetContrSys.reachPoly")
 PROOF_ROW(
     "contDynamics/contDynamics/reach",
     "",
@@ -3285,9 +3286,11 @@ PROOF_ROW("contSet/polytope/center", "", "polytope.center")
 PROOF_ROW("contSet/polytope/constraints", "", "interval.polytope polytope.and")
 PROOF_ROW(
     "contSet/polytope/contains_",
-    "a set is inside, and a point at a positive tolerance, if it is violated by at most the "
-    "tolerance, which no theorem takes; the verdicts of the hybrid and neural-network "
-    "benchmarks rest on it (points at tolerance 0 are the row coracpp/polytope/contains_exact)",
+    "points at a positive tolerance, and sets at a tolerance the caller passes, are inside if "
+    "violated by at most it, and sets of classes without directed bounds are held by a support "
+    "function at its rounding: no theorem takes either (points at tolerance 0 are the row "
+    "coracpp/polytope/contains_exact, zonotopes and intervals at tolerance 0 the row coracpp/"
+    "polytope/row_bounds)",
     "polytope.contains")
 PROOF_ROW("contSet/polytope/convHull_", "", "polytope.convHull")
 PROOF_ROW("contSet/polytope/empty", "", "polytope.empty")
@@ -3525,6 +3528,10 @@ PROOF_ROW(
     "theorem); what is proven is linprog's check of them",
     "global.linprog")
 PROOF_ROW("coracpp/global/sparse_matrix", "", "sparseMatrix.ops")
+PROOF_ROW(
+    "coracpp/global/taylor_lin_sys",
+    "",
+    "nonlinearSys.linReachAdaptive nonlinearSys.reachAdaptive")
 PROOF_ROW("coracpp/global/trajectory", "", "global.trajectory")
 PROOF_ROW("coracpp/global/trajectory_data", "", "global.trajectory:uniform")
 PROOF_ROW("coracpp/global/verify_time", "", "")
@@ -3622,6 +3629,7 @@ PROOF_ROW("coracpp/polytope/box_programs", "", "polytope.boxPrograms")
 PROOF_ROW("coracpp/polytope/contains_exact", "", "polytope.containsPoint")
 PROOF_ROW("coracpp/polytope/factor_rows", "", "")
 PROOF_ROW("coracpp/polytope/hull", "", "polytope.hullPrograms polytope.hullWeights")
+PROOF_ROW("coracpp/polytope/row_bounds", "", "specification.check")
 PROOF_ROW("coracpp/polytope/select_rows", "", "polytope.selectRows")
 PROOF_ROW(
     "coracpp/polytope/solver_programs",
@@ -5254,7 +5262,8 @@ PROOF_FILE(
 PROOF_FILE(
     "src/dynamics/nonlinear_sys/reach.cpp",
     "contDynamics/contDynamics/reach contDynamics/nonlinearSys/initReach contDynamics/"
-    "nonlinearSys/post contDynamics/nonlinearSys/reachInner")
+    "nonlinearSys/post")
+PROOF_FILE("src/dynamics/nonlinear_sys/reach_inner.cpp", "contDynamics/nonlinearSys/reachInner")
 PROOF_FILE("src/dynamics/nonlinear_sys/simulate.cpp", "contDynamics/nonlinearSys/simulate")
 PROOF_FILE(
     "src/dynamics/nonlinear_sys/simulate_random.cpp",
@@ -6361,6 +6370,7 @@ PROOF_FILE(
 PROOF_FILE(
     "src/sets/polytope/private/priv_project.cpp",
     "contSet/polytope/plus contSet/polytope/project")
+PROOF_FILE("src/sets/polytope/private/priv_row_bounds.cpp", "coracpp/polytope/row_bounds")
 PROOF_FILE(
     "src/sets/polytope/private/priv_solver_programs.cpp",
     "contSet/polytope/priv_feasiblePoint coracpp/polytope/solver_programs")

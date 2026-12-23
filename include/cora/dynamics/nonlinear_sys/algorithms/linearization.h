@@ -11,8 +11,7 @@
 // Options:
 //           time_step - the step size, required; positive and finite; default: 0
 //           taylor_terms - the order of the Taylor series of the linearized system; >= 1; default:
-//             4. With linear_step closed_form at least this order: raised until the remainder is
-//             small
+//             4
 //           zonotope_order - the sets are reduced to zonotope_order * n generators; >= 1; default:
 //             50
 //           tensor_order - 2: the remainder by the Hessian; 3: by the third derivatives; 2 or 3;
@@ -64,7 +63,7 @@ namespace cora::dynamics::alg {
 /// order tensor_order over the reachable set of the step, enlarged until it holds.
 struct Linearization {
     double time_step = 0;       ///< the step size, required
-    int taylor_terms = 4;       ///< at least this order; raised until the remainder is small
+    int taylor_terms = 4;       ///< the order of the Taylor series of the linearized system
     int zonotope_order = 50;    ///< the sets are reduced to zonotope_order * n generators
     int tensor_order = 2;       ///< 2: the remainder by the Hessian; 3: by the third derivatives
     int error_order = 0;        ///< tensor_order 3: the order of the set the Hessian maps

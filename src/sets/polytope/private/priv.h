@@ -185,6 +185,15 @@ std::optional<Row> priv_chebyshev_center(const HostH &H);
 /// points.
 bool priv_hull_weights(const Rows &points, const Row &x, const std::vector<std::size_t> &support);
 
+/// Whether S is a zonotope, polynomial zonotope or interval: a set with directed row bounds.
+bool priv_takes_row_bounds(const ContSet &S);
+
+/// Whether the rows of H prove the set S inside: its bound, rounded up, along every row.
+bool priv_rows_hold(const HostH &H, const ContSet &S);
+
+/// Whether one row of H proves S disjoint from H: S lies strictly beyond it.
+bool priv_row_separates(const HostH &H, const ContSet &S);
+
 /// Per point 1 if the halfspaces H hold it, decided in exact arithmetic, else 0.
 std::vector<double> priv_contains_exact(const HostH &H, const Rows &points);
 

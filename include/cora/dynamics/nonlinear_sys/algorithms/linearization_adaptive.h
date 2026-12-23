@@ -17,7 +17,7 @@
 //           zeta_k - below this gain of the tensor order, the lower order is kept; in (0, 1);
 //             default: 0.9
 //           taylor_terms - the least order of the Taylor series of the linear step; >= 1; default:
-//             10. With linear_step closed_form raised until the remainder is small
+//             10
 //           zonotope_order - the order of Girard's reduction inside the linear step; >= 1; default:
 //             1000
 //           fuel - the bound of every loop that has no other end; >= 1; default: 10000
@@ -63,7 +63,7 @@ struct LinearizationAdaptive {
     double decr_factor = 0.9; ///< the factor by which a step size is scaled down while tuning
     std::vector<double> zeta_phi{0.85, 0.76, 0.68}; ///< the step size gain per order (0, 1, 2)
     double zeta_k = 0.9;       ///< below this gain of the tensor order, the lower order is kept
-    int taylor_terms = 10;     ///< at least this order; raised until the remainder is small
+    int taylor_terms = 10;     ///< the least order of the Taylor series of the linear step
     int zonotope_order = 1000; ///< the order of Girard's reduction inside the linear step
     int fuel = 10000;          ///< the bound of every loop that has no other end
     LinearStep linear_step = LinearStep::closed_form; ///< the linear step of the linearized system

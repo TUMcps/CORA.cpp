@@ -455,7 +455,9 @@ StateStep aux_states(const Pulled &f, const Vec &a, const std::optional<Zonotope
     const Tensor B_t = Tensor::like(like, B.a, {int64_t(n), int64_t(p + f.m)});
     const Zonotope Vbase = priv_box_zonotope(like, f0) + (V - V.center()).linear_map(B_t);
     // the closed-form step from R - x* with the input V of the linear system
-    const ClosedFormStepper stepper(A_t, alg.time_step, std::max(2, alg.taylor_terms));
+    const int terms = std::max(2, alg.taylor_terms);
+    const ClosedFormStepper stepper(A_t, alg.time_step,
+                                    priv_dae_step_order(A_t, alg.time_step, terms).value_or(terms));
     if (!stepper.admissible()) {
         CORA_FAIL(Error::not_converged, "no admissible Taylor order for the linearized system (the "
                                         "time_step may be too large)");

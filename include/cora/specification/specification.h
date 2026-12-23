@@ -1,13 +1,13 @@
 // specification - a requirement on reachable sets: a set, a predicate or a formula
 //
-// A safe set S must contain the reachable sets (S contains R); an unsafe set S must not touch them
-// (S and R do not intersect); an invariant must intersect them. S is a set of any class, typically
-// a Polytope {x | A x <= b}; the check asks the set's own operations (cora::sets::contains and
-// cora::sets::is_intersecting), so a pair of classes without one is Error::noops. A custom
-// specification is a predicate on the set; a logic one holds a formula of signal temporal logic
-// (Stl) and is checked on traces. It may be active in a time window and in some locations
-// (0-based); outside its window it holds. A list of specifications (a std::vector) holds when each
-// one does. A batch of sets is not supported.
+// A safe set S and an invariant S must contain the reachable sets (S contains R); an unsafe set S
+// must not touch them (S and R do not intersect). Both are decided without a tolerance. S is a set
+// of any class, typically a Polytope {x | A x <= b}; the check asks the set's own operations
+// (cora::sets::contains and cora::sets::is_intersecting), so a pair of classes without one is
+// Error::noops. A custom specification is a predicate on the set; a logic one holds a formula of
+// signal temporal logic (Stl) and is checked on traces. It may be active in a time window and in
+// some locations (0-based); outside its window it holds. A list of specifications (a std::vector)
+// holds when each one does. A batch of sets is not supported.
 //
 // Syntax:
 //           Specification spec = Specification::safe_set(S);
@@ -120,7 +120,7 @@ class Specification {
     /// The reachable sets must not touch the set S.
     static Specification unsafe_set(const sets::Set &S);
 
-    /// The reachable sets must intersect the set S.
+    /// The reachable sets must stay in the set S.
     static Specification invariant(const sets::Set &S);
 
     /// A predicate on the set: it holds where `holds` returns true. It has no set.

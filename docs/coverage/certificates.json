@@ -7577,6 +7577,7 @@
     "tests/global/oracle/test_lean_nncs_reach_poly_large.cpp"
    ],
    "rows": [
+    "contDynamics/contDynamics/priv_precompStatError",
     "contDynamics/neurNetContrSys/reach",
     "contDynamics/nonlinearSys/initReach",
     "contDynamics/nonlinearSys/post",
@@ -8929,7 +8930,8 @@
    ],
    "rows": [
     "contDynamics/nonlinearSys/linReach_adaptive",
-    "contDynamics/nonlinearSys/reach_adaptive"
+    "contDynamics/nonlinearSys/reach_adaptive",
+    "coracpp/global/taylor_lin_sys"
    ]
   },
   "nonlinearSys.linReachAdaptivePass": {
@@ -9139,6 +9141,7 @@
     "contDynamics/nonlinearSys/reach_adaptive",
     "coracpp/expr/diff",
     "coracpp/expr/enclose",
+    "coracpp/global/taylor_lin_sys",
     "coracpp/nonlinearSys/enclosure"
    ]
   },
@@ -11879,9 +11882,11 @@
    ],
    "status": "proven",
    "tests": [
+    "tests/global/oracle/test_lean_polytope_row_bounds.cpp",
     "tests/global/oracle/test_lean_specification_check.cpp"
    ],
    "rows": [
+    "coracpp/polytope/row_bounds",
     "specification/specification/check",
     "specification/specification/specification"
    ]
@@ -20807,6 +20812,12 @@
    ],
    "certified": true,
    "rows": {
+    "contDynamics/contDynamics/priv_precompStatError": {
+     "ops": [
+      "neurNetContrSys.reachPoly"
+     ],
+     "certified": true
+    },
     "contDynamics/neurNetContrSys/reach": {
      "ops": [
       "neurNetContrSys.reachPoly"
@@ -21237,6 +21248,13 @@
      "certified": true
     },
     "contDynamics/nonlinearSys/reach_adaptive": {
+     "ops": [
+      "nonlinearSys.linReachAdaptive",
+      "nonlinearSys.reachAdaptive"
+     ],
+     "certified": true
+    },
+    "coracpp/global/taylor_lin_sys": {
      "ops": [
       "nonlinearSys.linReachAdaptive",
       "nonlinearSys.reachAdaptive"
@@ -22339,6 +22357,20 @@
     "contSet/polytope/priv_supportFunc": {
      "ops": [
       "polytope.programs"
+     ],
+     "certified": true
+    }
+   }
+  },
+  "tests/global/oracle/test_lean_polytope_row_bounds.cpp": {
+   "ops": [
+    "specification.check"
+   ],
+   "certified": true,
+   "rows": {
+    "coracpp/polytope/row_bounds": {
+     "ops": [
+      "specification.check"
      ],
      "certified": true
     }
