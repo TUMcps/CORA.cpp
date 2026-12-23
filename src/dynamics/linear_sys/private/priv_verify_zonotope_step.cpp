@@ -706,6 +706,17 @@ bool aux_weighted_carry(const std::optional<LyapunovCertificate> &cert, const Ve
 /// Tuning: the growth e^x of the scaled errors over the horizon above which a weight is tried.
 constexpr double kWeightGrowth = 20.0;
 
+/// Gives the stepper the weight of A - growth I by the method if the certificate check accepts it.
+bool aux_try_weight(VerifyZonotopeStepper &stepper, const SparseMatrix &A, LyapunovMethod method,
+                    double growth) {
+    LyapunovWeight w = priv_lyapunov_solve(A, method, growth);
+    if (w.P.empty() || !priv_lyapunov_certificate(A, w.P, w.L, w.a, w.growth).ok) {
+        return false;
+    }
+    stepper.set_weight(std::move(w));
+    return true;
+}
+
 /// The identity (n, n), row-major.
 Vec aux_identity(int64_t n) {
     Vec I(std::size_t(n * n), 0.0);
@@ -787,20 +798,17 @@ void priv_verify_attach_weight(VerifyZonotopeStepper &stepper, double t_final) {
     if (!(growth > kWeightGrowth)) {
         return;
     }
-    // 3. the matrix of the certificate check
-    const SparseMatrix A = SparseMatrix::from_dense(S.A);
-    // 4. the methods that solve for a weight, the fastest first
-    for (const LyapunovMethod method :
-         {LyapunovMethod::sign_single, LyapunovMethod::sign, LyapunovMethod::schur}) {
-        // a. the weight, none if the certificate check refuses it
-        LyapunovWeight w = priv_lyapunov_solve(A, method);
-        if (w.P.empty() || !priv_lyapunov_certificate(A, w.P, w.L, w.a).ok) {
-            continue;
-        }
-        // b. the first accepted one is kept
-        stepper.set_weight(std::move(w.P), std::move(w.L), w.a);
-        return;
-    }
+    // 3. the weight
+    priv_verify_find_weight(stepper, t_final);
+}
+
+void priv_verify_find_weight(VerifyZonotopeStepper &stepper, double horizon) {
+    // 1. the matrix of the certificate check
+    const SparseMatrix A = SparseMatrix::from_dense(stepper.system().A);
+    // 2. the first proposal that the certificate check accepts is kept
+    priv_lyapunov_propose(A, horizon, [&](LyapunovMethod method, double sigma) {
+        return aux_try_weight(stepper, A, method, sigma);
+    });
 }
 
 VerifyZonotopeStepper::VerifyZonotopeStepper(VerifyZonoSystem sys, alg::Curvature curvature)
@@ -818,12 +826,12 @@ VerifyZonotopeStepper::VerifyZonotopeStepper(VerifyZonoSystem sys, alg::Curvatur
         curvature == alg::Curvature::speed || (curvature == alg::Curvature::automatic && has_u_);
 }
 
-void VerifyZonotopeStepper::set_weight(std::vector<double> P, std::vector<double> L, double a,
-                                       double growth) {
-    // 1. the certificate of the weight
-    cert_ = priv_lyapunov_certificate(SparseMatrix::from_dense(sys_.A), P, L, a, growth);
-    // 2. the weight is kept
-    weight_ = {std::move(P), std::move(L), a};
+void VerifyZonotopeStepper::set_weight(LyapunovWeight weight) {
+    // 1. the weight is kept
+    weight_ = std::move(weight);
+    // 2. its certificate
+    cert_ = priv_lyapunov_certificate(SparseMatrix::from_dense(sys_.A), weight_.P, weight_.L,
+                                      weight_.a, weight_.growth);
 }
 
 

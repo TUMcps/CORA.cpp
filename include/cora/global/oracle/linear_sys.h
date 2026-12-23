@@ -164,7 +164,8 @@ struct VerifyZonotopeStep {
     std::vector<bool> flags;
 };
 
-/// A Lyapunov weight P of A, the factor L of P - a I and a (Krylov.lyapunovCertificateFloat).
+/// A Lyapunov weight P of A - growth I, the factor L of P - a I and a
+/// (Krylov.lyapunovCertificateFloat).
 struct VerifyWeight {
     /// The matrix P of the quadratic form.
     cora::Tensor P;
@@ -172,6 +173,8 @@ struct VerifyWeight {
     cora::Tensor L;
     /// The scalar a of the quadratic form.
     double a = 0;
+    /// The growth of e^{tA} in the weight, 0 for a stable A.
+    double growth = 0;
 };
 
 

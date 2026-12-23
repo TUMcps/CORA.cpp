@@ -35,7 +35,6 @@
 #include "cora/global/tensor/tensor.h"
 #include "cora/sets/zonotope/zonotope.h"
 #include "dynamics/hybrid_automaton/location/private/priv_float_zonotope.h"
-#include "dynamics/linear_sys/private/priv_growth_weight.h"
 #include "dynamics/linear_sys/private/priv_krylov.h"
 #include "dynamics/linear_sys/private/priv_reach_standard_sound.h"
 #include "dynamics/linear_sys/private/priv_verify_zonotope_step.h"
@@ -104,13 +103,10 @@ FloatZono aux_zonotope(VerifyZono Z) {
 class LinearFlow : public SoundFlow {
   public:
     LinearFlow(const Tensor &A, const FloatZono &V, int order, alg::Curvature curvature,
-               std::optional<GrowthWeight> weight)
-        : stepper_(aux_system(A, V), curvature), weight_(std::move(weight)),
+               double horizon)
+        : stepper_(aux_system(A, V), curvature),
           count_(priv_standard_sound_count(order, A.shape()[0])) {
-        if (weight_) {
-            const LyapunovWeight &w = weight_->weight;
-            stepper_.set_weight(w.P, w.L, w.a, weight_->growth);
-        }
+        priv_verify_find_weight(stepper_, horizon);
     }
 
     void start(const FloatBundle &X0) override {
@@ -140,11 +136,10 @@ class LinearFlow : public SoundFlow {
         return w;
     }
 
-    const std::optional<GrowthWeight> &weight() const override { return weight_; }
+    const LyapunovWeight &weight() const override { return stepper_.weight(); }
 
   private:
     VerifyZonotopeStepper stepper_;
-    std::optional<GrowthWeight> weight_;
     int64_t count_;
     std::vector<VerifyZonoState> states_;
 };
@@ -180,7 +175,7 @@ class NonlinearFlow : public SoundFlow {
         return w;
     }
 
-    const std::optional<GrowthWeight> &weight() const override { return weight_; }
+    const LyapunovWeight &weight() const override { return weight_; }
 
   private:
     struct State {
@@ -207,7 +202,7 @@ class NonlinearFlow : public SoundFlow {
     std::optional<Zonotope> U_;
     alg::Linearization alg_;
     Tensor like_;
-    std::optional<GrowthWeight> weight_; // none
+    LyapunovWeight weight_; // none
     std::vector<State> states_;
 };
 
@@ -233,10 +228,9 @@ FloatWindow aux_window(SoundFlow &flow, double a, double b, double dt, double H)
 // The flows ---------------------------------------------------------------------------------------
 
 std::unique_ptr<SoundFlow> priv_sound_linear_flow(const Tensor &A, const FloatZono &V, int order,
-                                                  alg::Curvature curvature,
-                                                  std::optional<GrowthWeight> weight) {
+                                                  alg::Curvature curvature, double horizon) {
     // 1. the steps of the system with the input set in the state space
-    return std::make_unique<LinearFlow>(A, V, order, curvature, std::move(weight));
+    return std::make_unique<LinearFlow>(A, V, order, curvature, horizon);
 }
 
 std::unique_ptr<SoundFlow> priv_sound_nonlinear_flow(const NonlinearSys &sys,

@@ -37,6 +37,7 @@
 #include <cmath>
 #include <cstddef>
 #include <cstdint>
+#include <limits>
 #include <string>
 #include <vector>
 
@@ -84,6 +85,27 @@ double along(const std::vector<double> &d, const Tensor &x) {
         s += d[i] * v[i];
     }
     return s;
+}
+
+/// The scale of a start vector is its norm bit for bit, also where the squares underflow (up to
+/// the rounding), 1 for the vector 0 and NaN for a vector with NaN; v(1) then has the length 1.
+void start_norm(Rng &rng) {
+    for (const double size : {1.0, 1e-150, 1e-170, 1e-300}) {
+        std::vector<double> x(6);
+        rng.uniform(x.data(), 6, -1.0, 1.0);
+        std::vector<double> small = x;
+        for (double &v : small) {
+            v *= size;
+        }
+        const double nu = priv_krylov_start_norm(small), norm = priv_krylov_norm_up(small);
+        check(size < 1e-162 ? norm == 0.0 : nu == norm, "start norm: the norm where it is not 0");
+        check(std::abs(nu / size / priv_krylov_norm_up(x) - 1.0) < 1e-14, "start norm: scaled");
+        const std::vector<double> v = priv_arnoldi_start(small).V[0];
+        check(std::abs(priv_krylov_norm_up(v) - 1.0) < 1e-14, "start norm: a unit vector");
+    }
+    check(priv_krylov_start_norm({0.0, 0.0}) == 1.0, "start norm: the vector 0");
+    check(std::isnan(priv_krylov_start_norm({1.0, std::numeric_limits<double>::quiet_NaN()})),
+          "start norm: a vector with NaN");
 }
 
 /// The basis is orthonormal and the bound holds the distance to the exact flow, dense and sparse.
@@ -350,6 +372,7 @@ void no_result_raises() {
 int main() {
     Rng rng(34);
     subspace_bound(rng);
+    start_norm(rng);
     reach_through_outputs(rng);
     reach_holds_the_exact_states(rng);
     reach_of_fast_rotations(rng);

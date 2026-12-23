@@ -120,7 +120,8 @@ std::optional<lean::VerifyWeight> aux_weight(const LyapunovWeight &w, int64_t n)
     if (w.P.empty()) {
         return std::nullopt;
     }
-    return lean::VerifyWeight{Tensor::from_data(w.P, {n, n}), Tensor::from_data(w.L, {n, n}), w.a};
+    return lean::VerifyWeight{Tensor::from_data(w.P, {n, n}), Tensor::from_data(w.L, {n, n}), w.a,
+                              w.growth};
 }
 
 /// The pass on the grid with one curvature, CORA.cpp's against the oracle's, step by step (in the
@@ -130,7 +131,7 @@ void aux_pass_with(const std::string &name, const Problem &P,
                    bool speed) {
     VerifyZonotopePass pass(aux_system(P), speed ? alg::Curvature::speed : alg::Curvature::matrix);
     if (!weight.P.empty()) {
-        pass.set_weight(weight.P, weight.L, weight.a);
+        pass.set_weight(weight);
     }
     const auto mine = pass.run(P.specs, grid);
     // the oracle on the same grid
@@ -333,6 +334,13 @@ int main() {
                     "weighted: the weight is accepted");
         aux_pass("weighted", N, long_grid, wn);
         aux_pass("unweighted", N, long_grid);
+        // no decay: the weight of a double integrator allows a growth, over a long horizon
+        N.A = Tensor({{0.0, 1.0}, {0.0, 0.0}});
+        const SparseMatrix D = SparseMatrix::from_dense(N.A);
+        const LyapunovWeight wd = priv_lyapunov_solve(D, LyapunovMethod::schur, 0.0625);
+        test::check(priv_lyapunov_certificate(D, wd.P, wd.L, wd.a, wd.growth).ok,
+                    "growth: the weight is accepted");
+        aux_pass("weighted, with a growth", N, long_grid, wd);
     });
     test::oracle::run("linearSys.verifyZonotopeRun", [](test::oracle::Random &) {
         const VerifySpecSet entered = aux_unsafe_box({0.0, -0.85}, {0.35, -0.6});

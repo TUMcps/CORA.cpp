@@ -46,7 +46,7 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       12-November-2026
-// Last update:   21-December-2026
+// Last update:   22-December-2026
 // Reviewed:      ---
 
 // CORA.cpp only: the restart windows, where CORA runs one subspace to the final time.
@@ -243,8 +243,10 @@ double aux_carried_error(std::optional<RestartedBound> &weighted, std::vector<Kr
         return carry.gershgorin;
     }
     const double transition = carry.local + start.added;
-    const double inside = weighted->window_bound(carry.local);
-    const double carried = RestartedBound::carry_min(carry.gershgorin, inside);
+    const double inside = weighted->window_bound(carry.length, carry.local);
+    const double carried = weighted->windows_ok(carry.length)
+                               ? RestartedBound::carry_min(carry.gershgorin, inside)
+                               : carry.gershgorin;
     carries.push_back({carry.length, carry.local, carry.gershgorin, inside, carried, transition});
     weighted->step(carry.length, transition);
     return carried;
@@ -266,11 +268,11 @@ KrylovWindows::KrylovWindows(HostMatVec A, std::vector<double> v, double time_st
     // 1. the weight, if the Gershgorin carry would grow by more than e over the horizon
     if (mu_A_ * time_step * double(steps) > 1.0) {
         // 1.a the certificate of the weight that A holds
-        const LyapunovCertificate &c = A_.lyapunov();
+        const LyapunovCertificate &c = A_.lyapunov(time_step * double(steps));
         certificate_ = c;
-        // 1.b a weight with a rate of 0 or more is not accepted, so none is carried then
+        // 1.b no weight is carried where the check accepts none
         const RestartedBound candidate(c);
-        if (candidate.windows_ok()) {
+        if (candidate.accepted()) {
             weighted_.emplace(candidate);
         }
     }
@@ -280,7 +282,7 @@ KrylovWindows::KrylovWindows(HostMatVec A, std::vector<double> v, double time_st
 // The restart ------------------------------------------------------------------------------------
 
 KrylovWindow KrylovWindows::next() {
-    // 1. Arnoldi starts at v(1) = start / |start|
+    // 1. Arnoldi starts at v(1) = start / nu with nu = |start|, also where its squares underflow
     ArnoldiFloat state = priv_arnoldi_start(start_);
     // 2. the order and the steps of the window, the order growing until it ends the horizon
     const Choice chosen =

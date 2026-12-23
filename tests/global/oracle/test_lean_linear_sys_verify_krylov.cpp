@@ -97,7 +97,7 @@ void aux_verify(const std::string &name, const Problem &P) {
     std::optional<lean::VerifyWeight> cert;
     if (!trace.P.empty()) {
         cert = lean::VerifyWeight{Tensor::from_data(trace.P, {n, n}),
-                                  Tensor::from_data(trace.L, {n, n}), trace.a};
+                                  Tensor::from_data(trace.L, {n, n}), trace.a, trace.growth};
     }
     const lean::LinearSys oracle(P.A);
     const lean::VerifyKrylovPass theirs = oracle.verify_krylov_pass(

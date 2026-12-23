@@ -286,6 +286,7 @@ VerifyKrylovTrace aux_trace(const Directions &dirs, const VerifyKrylovVectors &v
         trace.P = At.lyapunov_slot->P;
         trace.L = At.lyapunov_slot->L;
         trace.a = At.lyapunov_slot->a;
+        trace.growth = At.lyapunov_slot->growth;
     }
     // per direction: its plan, its windows and its bounds on the last pass
     for (const Direction &dir : dirs.list) {

@@ -141,24 +141,27 @@ KrylovWindows Krylov::windows(const cora::Tensor &A, const cora::Tensor &c, int 
 // The Lyapunov weight -----------------------------------------------------------------------------
 
 KrylovCertificate Krylov::lyapunov_certificate(const cora::Tensor &A, const cora::Tensor &P,
-                                               const cora::Tensor &L, double a) {
-    // the matrix, the weight, its factor and the shift
-    const Reply r =
-        ask("krylov.lyapunovCertificate",
-            {{"A", Tensor::from(A)}, {"P", Tensor::from(P)}, {"L", Tensor::from(L)}, {"a", a}});
+                                               const cora::Tensor &L, double a, double growth) {
+    // the matrix, the weight, its factor, the shift and the growth
+    const Reply r = ask("krylov.lyapunovCertificate", {{"A", Tensor::from(A)},
+                                                       {"P", Tensor::from(P)},
+                                                       {"L", Tensor::from(L)},
+                                                       {"a", a},
+                                                       {"growth", growth}});
     return aux_certificate(r);
 }
 
 KrylovRestarted Krylov::restarted_bound(const cora::Tensor &A, const cora::Tensor &P,
                                         const cora::Tensor &L, double a, const cora::Tensor &dt,
-                                        const cora::Tensor &eps) {
+                                        const cora::Tensor &eps, double growth) {
     // as the certificate, with the lengths and local errors of the windows
     const Reply r = ask("krylov.restartedBound", {{"A", Tensor::from(A)},
                                                   {"P", Tensor::from(P)},
                                                   {"L", Tensor::from(L)},
                                                   {"a", a},
                                                   {"dt", Tensor::from(dt)},
-                                                  {"eps", Tensor::from(eps)}});
+                                                  {"eps", Tensor::from(eps)},
+                                                  {"growth", growth}});
     KrylovRestarted out;
     static_cast<KrylovCertificate &>(out) = aux_certificate(r);
     out.windows_ok = r.get<bool>("windowsOk");
@@ -168,7 +171,8 @@ KrylovRestarted Krylov::restarted_bound(const cora::Tensor &A, const cora::Tenso
 
 KrylovWindowBound Krylov::window_bound(const cora::Tensor &A, const cora::Tensor &P,
                                        const cora::Tensor &L, double a, const cora::Tensor &dt,
-                                       const cora::Tensor &eps, double g) {
+                                       const cora::Tensor &eps, double g, double length,
+                                       double growth) {
     // as the restarted bound, with the next window's error and the Gershgorin carry
     const Reply r = ask("krylov.windowBound", {{"A", Tensor::from(A)},
                                                {"P", Tensor::from(P)},
@@ -176,7 +180,9 @@ KrylovWindowBound Krylov::window_bound(const cora::Tensor &A, const cora::Tensor
                                                {"a", a},
                                                {"dt", Tensor::from(dt)},
                                                {"eps", Tensor::from(eps)},
-                                               {"g", g}});
+                                               {"g", g},
+                                               {"length", length},
+                                               {"growth", growth}});
     KrylovWindowBound out;
     static_cast<KrylovCertificate &>(out) = aux_certificate(r);
     out.windows_ok = r.get<bool>("windowsOk");

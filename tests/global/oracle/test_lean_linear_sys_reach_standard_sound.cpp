@@ -59,7 +59,8 @@ std::optional<std::vector<lean::StandardSoundStep>> aux_theirs(const StandardCas
     std::optional<lean::VerifyWeight> weight;
     if (!c.weight.P.empty()) {
         weight = lean::VerifyWeight{Tensor::from_data(c.weight.P, {S.n, S.n}),
-                                    Tensor::from_data(c.weight.L, {S.n, S.n}), c.weight.a};
+                                    Tensor::from_data(c.weight.L, {S.n, S.n}), c.weight.a,
+                                    c.weight.growth};
     }
     return lean::LinearSys(S.A, B, Tensor::from_data(S.C, {S.q, S.n}))
         .reach_standard_sound(
@@ -150,12 +151,12 @@ void aux_output(StandardCase &c, const Tensor &C) {
     c.system.C = C.data();
 }
 
-/// Adds a Lyapunov weight of A, which must be accepted.
-void aux_weigh(StandardCase &c) {
+/// Adds a Lyapunov weight of A - growth I, which must be accepted.
+void aux_weigh(StandardCase &c, double growth = 0) {
     const SparseMatrix A = SparseMatrix::from_dense(c.system.A);
-    c.weight = priv_lyapunov_solve(A, LyapunovMethod::schur);
+    c.weight = priv_lyapunov_solve(A, LyapunovMethod::schur, growth);
     test::check(!c.weight.P.empty() &&
-                    priv_lyapunov_certificate(A, c.weight.P, c.weight.L, c.weight.a).ok,
+                    priv_lyapunov_certificate(A, c.weight.P, c.weight.L, c.weight.a, growth).ok,
                 c.name + ": the weight is accepted");
 }
 
@@ -172,10 +173,6 @@ StandardCase aux_rotation(const std::string &name) {
 void the_fixtures(Seen &seen) {
     for (const Json &j : test::wire_fixtures("reach_standard_sound.jsonl")) {
         const Json &req = j["request"];
-        // the client reads no subnormal value, which this one decays to
-        if (req["id"].integer() == 14402) {
-            continue;
-        }
         aux_check_case({"fixture " + req["id"].text, test::wire_system(req), test::wire_weight(req),
                         test::wire_value(req["timeStep"].text), req["steps"].integer(),
                         int(req["zonotopeOrder"].integer())},
@@ -239,6 +236,13 @@ void degenerate_systems(Seen &seen) {
     c = aux_case("integrator", Tensor({{0.0, 1.0}, {0.0, 0.0}}), x0, G0, 0.1, 6, 2);
     aux_input(c, Tensor({{0.0}, {1.0}}), Tensor({{0.0}}), Tensor({{0.1}}));
     aux_check_case(c, seen);
+    c.name = "integrator, weighted";
+    c.steps = 60;
+    aux_weigh(c, 0.125);
+    aux_check_case(c, seen);
+    c = aux_case("undamped", Tensor({{0.0, 1.0}, {-100.0, 0.0}}), x0, G0, 0.05, 60, 4);
+    aux_weigh(c, 0.5);
+    aux_check_case(c, seen);
     // sets and outputs that are points, no steps
     c = aux_rotation("a point");
     c.system.x0 = {0.0, 0.0};
@@ -267,9 +271,12 @@ void step_sizes(Seen &seen) {
     with("very coarse step", [](StandardCase &c) { c.time_step = 12.0; });
     with("too large a step", [](StandardCase &c) { c.time_step = 1e300; });
     with("tiny data", [](StandardCase &c) {
-        // small, but normal: the client reads no subnormal value (fixture 14402 has them)
         c.system.x0 = {1e-290, 0.0};
         c.system.G0.assign(4, 1e-291);
+    });
+    with("subnormal data", [](StandardCase &c) {
+        c.system.x0 = {1e-306, -3e-310};
+        c.system.G0.assign(4, 1e-308);
     });
 }
 

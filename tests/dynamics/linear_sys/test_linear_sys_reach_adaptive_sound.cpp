@@ -1,12 +1,13 @@
 // test_linear_sys_reach_adaptive_sound - the adaptive sound reach against CORALean's fixtures
 //
 // priv_reach_adaptive_sound on the lean backend against the expected values of CORALean's
-// regression fixtures 12700 to 12707 and 14404 to 14406 (the curvature from the speed) of
-// LinearSys.reachAdaptiveSoundFloat at nearest (two to ten states, with and without a varying
-// input, an output matrix, a Lyapunov weight and skipped cells, and one whose finest level exceeds
-// the bound): the same steps, with every step size, budget, error and set equal as a number. Then
-// what the fixtures do not hold: a bound that is NaN, too few trials, a scale or a step size
-// without an enclosure, and the pass on the grid of the steps, which gives the same sets.
+// regression fixtures 12700 to 12707, 14404 to 14406 (the curvature from the speed), 14003, 14004,
+// 14033 and 14034 of LinearSys.reachAdaptiveSoundFloat at nearest (one to ten states, with and
+// without a varying input, an output matrix, a Lyapunov weight and skipped cells, a finest level
+// that exceeds the bound, states below the normal doubles): the same steps, with every step size,
+// budget, error and set equal as a number. Then what the fixtures do not hold: a bound that is NaN,
+// too few trials, a scale or a step size without an enclosure, and the pass on the grid of the
+// steps, which gives the same sets.
 
 // Authors:       Claude Opus 5.6
 // Written:       22-December-2026
@@ -113,7 +114,7 @@ void fixtures_agree() {
             aux_pass_agrees(c.name, pass, steps);
         }
     }
-    check(fixtures.size() == 11 && total.values > 0, "eleven fixtures were read");
+    check(fixtures.size() == 15 && total.values > 0, "fifteen fixtures were read");
     std::cout << fixtures.size() << " fixtures, " << total.values << " values equal\n";
 }
 
