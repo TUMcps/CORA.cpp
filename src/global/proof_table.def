@@ -5006,6 +5006,9 @@ PROOF_FILE(
 PROOF_FILE(
     "src/dynamics/linear_sys/private/priv_verify_ra_zonotope.cpp",
     "contDynamics/linearSys/priv_verifyRA_zonotope")
+PROOF_FILE(
+    "src/dynamics/linear_sys/private/priv_verify_substeps.cpp",
+    "contDynamics/linearSys/priv_verifyRA_zonotope")
 PROOF_FILE("src/dynamics/linear_sys/private/priv_verify_time.h", "coracpp/global/verify_time")
 PROOF_FILE(
     "src/dynamics/linear_sys/private/priv_verify_zonotope_pass.cpp",

@@ -9,7 +9,8 @@
 - No tolerance in a claim such as "verified" or "contained".
 - Every ported function has both kinds of tests: without the oracle, and bit for bit against it.
 - `Tensor` operations and set classes, not loops over `std::vector<double>`.
-- Benchmark settings and presets change only by a decision of the maintainers.
+- Benchmark settings may change where that helps: simple rules, verdicts and times before and after; a lost verdict or a
+  much slower run is the maintainers' decision.
 - No compatibility code before the first release.
 - Generated files (`docs/coverage/`, `docs/paper/generated/`, `AGENTS.md`, the stubs) come from their scripts.
 

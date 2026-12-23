@@ -250,180 +250,9 @@ Zonotope aux_box(const std::vector<double> &c, double r) {
     return {Tensor::from_data(c, {n}), Tensor::from_data(G, {n, n})};
 }
 
-} // namespace
-
-
-// ===========================================  MAIN  =========================================== //
-
-int main() {
-    if (!test::oracle::available()) {
-        return 0;
-    }
-    test::oracle::run("linearSys.expBall", [](test::oracle::Random &rnd) {
-        for (const int64_t n : {2, 3, 5}) {
-            for (const double dt : {0.01, 0.25, 2.0}) {
-                aux_ball("n" + std::to_string(n) + " dt" + std::to_string(dt),
-                         rnd.matrix(n, n) - Tensor::eye(n) * 2.0, dt);
-            }
-        }
-        aux_ball("chain", aux_chain(6, 3.0), 0.4);
-        aux_ball("stiff", Tensor({{-1000.0, 1.0}, {0.0, -0.5}}), 0.125);
-    });
-    test::oracle::run("linearSys.verifySupportFunc", [](test::oracle::Random &) {
-        const Tensor A = aux_chain(4, 1.0);
-        const Zonotope R0 = aux_box({1.0, 0.5, 0.0, 0.0}, 0.05);
-        const std::vector<double> last{0, 0, 0, 1};
-        // the last cell peaks at 0.22034 near t = 2.8: the closer the bound, the more passes
-        aux_verify("one pass", A, std::nullopt, R0, {{last, 0.221, true}}, 4.0);
-        aux_verify("two passes", A, std::nullopt, R0, {{last, 0.2205, true}}, 4.0);
-        aux_verify("three passes", A, std::nullopt, R0, {{last, 0.220345, true}}, 4.0);
-        aux_verify("four passes", A, std::nullopt, R0, {{last, 0.220336, true}}, 4.0);
-        aux_verify("falsified", A, std::nullopt, R0, {{last, 0.2203, true}}, 4.0);
-        // the touching start never verifies; the step shrinks below 1e-12
-        aux_verify("touching", A, std::nullopt, R0, {{{1, 0, 0, 0}, 1.05, true}}, 2.0);
-        aux_verify("unsafe at the start", A, std::nullopt, R0, {{{-1, 0, 0, 0}, -0.3, false}}, 3.0);
-        aux_verify("unsafe later", A, std::nullopt, R0, {{{-1, 0, 0, 0}, -0.4, false}}, 3.0);
-        aux_verify("two rows", A, std::nullopt, R0,
-                   {{{1, 0, 0, 0}, 1.2, true}, {last, 0.2205, true}}, 4.0);
-        aux_verify("output", A, Tensor({{0.5, 0.5, 0.0, 0.0}}), R0, {{{1}, 0.85, true}}, 3.0);
-        // a small growth (mu > 0, so a growth bound above 1)
-        aux_verify("growing", A + Tensor::eye(4) * 0.05, std::nullopt, R0, {{last, 0.26, true}},
-                   4.0);
-    });
-    test::oracle::run("linearSys.verifySupportFunc", [](test::oracle::Random &) {
-        // other steps than the default, from exact ones to CORA's 100 and 0.2
-        const Tensor A = aux_chain(4, 1.0) + Tensor::eye(4) * 0.05, turn({{0.0, 1.0}, {-1.0, 0.0}});
-        for (const lean::VerifyStepGrid &grid : std::vector<lean::VerifyStepGrid>{
-                 {1, 0.5}, {7, 0.75}, {64, 0.125}, {100, 0.375}, {100, 0.2}}) {
-            const std::string at = " steps " + std::to_string(grid.steps);
-            const auto run = [&](const std::string &name, const Tensor &M, const Zonotope &R0,
-                                 const std::vector<double> &a, double d, double t_final) {
-                aux_verify(name + at, M, std::nullopt, R0, {{a, d, true}}, t_final, std::nullopt,
-                           std::nullopt, false, grid);
-            };
-            const Zonotope X0 = aux_box({1.0, 0.5, 0.0, 0.0}, 0.05), Y0 = aux_box({0.6, 0.8}, 0.01);
-            run("chain", A, X0, {0, 0, 0, 1}, 0.26, 4.0);
-            run("undamped close", turn, Y0, {1, 0}, 1.0145, 3.7);
-            run("undamped hit", turn, Y0, {1, 0}, 1.0, 3.7);
-        }
-    });
-    test::oracle::run("linearSys.verifySupportFunc", [](test::oracle::Random &) {
-        // mu T > 1: the undamped oscillator (its norm stays), an unstable one, a saddle; x_1 <= d
-        const Zonotope R0 = aux_box({0.6, 0.8}, 0.01);
-        const auto run = [&](const std::string &name, const Tensor &A, double d, double t_final,
-                             const std::optional<Tensor> &B = std::nullopt,
-                             const std::optional<Zonotope> &U = std::nullopt) {
-            aux_verify(name, A, std::nullopt, R0, {{{1, 0}, d, true}}, t_final, B, U);
-        };
-        const Tensor turn({{0.0, 1.0}, {-1.0, 0.0}}), turn5({{0.0, 1.0}, {-25.0, 0.0}});
-        for (const double t_final : {2.0, 3.7, 12.0, 25.0}) {
-            const std::string at = " T" + std::to_string(int(t_final));
-            run("undamped" + at, turn, 1.03, t_final);
-            run("undamped close" + at, turn, 1.0145, t_final);
-            run("undamped hit" + at, turn, 1.0, t_final);
-            run("stiff hit" + at, turn5, 0.61, t_final);
-        }
-        const Tensor spiral = turn + Tensor::eye(2) * 0.1, saddle({{0.0, 1.0}, {1.0, 0.0}});
-        run("unstable", spiral, 5.0, 12.0);
-        run("unstable hit", spiral, 2.0, 12.0);
-        run("saddle", saddle, 80.0, 4.5);
-        run("saddle hit", saddle, 60.0, 4.5);
-        // with an input
-        const Zonotope U(Tensor({0.1}), Tensor({{0.05}}));
-        const Tensor B({{0.0}, {1.0}});
-        run("undamped input", turn, 1.8, 12.0, B, U);
-        run("undamped input hit", turn, 1.0, 12.0, B, U);
-    });
-    test::oracle::run("linearSys.verifySupportFunc", [](test::oracle::Random &) {
-        // the log norm leaves these undecided; x_1 <= d on both sides of the largest value
-        const Zonotope R0 = aux_box({1.0, 1.0}, 0.0625);
-        const auto run = [&](const std::string &name, const Tensor &A, double peak, double t_final,
-                             const std::optional<Tensor> &B = std::nullopt,
-                             const std::optional<Zonotope> &U = std::nullopt) {
-            aux_verify(name + " holds", A, std::nullopt, R0, {{{1, 0}, 1.05 * peak, true}}, t_final,
-                       B, U, true);
-            aux_verify(name + " violated", A, std::nullopt, R0, {{{1, 0}, 0.95 * peak, true}},
-                       t_final, B, U, true);
-        };
-        run("integrator", Tensor({{0.0, 1.0}, {0.0, 0.0}}), 107.3125, 100.0);
-        run("shear", Tensor({{-1.0, 8.0}, {0.0, -1.0}}), 3.55, 20.0);
-        run("growing shear", Tensor({{8.0, 50.0}, {0.0, -1.0}}), 6.19e7, 2.0);
-        run("turn with an input", Tensor({{0.0, 1.0}, {-1.0, 0.0}}), 7.0, 40.0,
-            Tensor({{0.0}, {1.0}}), Zonotope(Tensor({0.1}), Tensor({{0.05}})));
-    });
-    test::oracle::run("linearSys.verifySupportFunc", [](test::oracle::Random &) {
-        // y = 3e307 violates y <= 0, y = -3e307 satisfies it
-        aux_overflow("violated, Inf first", {-1.5e308, -1.5e308, 1.7e308, 1.6e308}, false);
-        aux_overflow("violated, -Inf first", {1.6e308, 1.7e308, -1.5e308, -1.5e308}, true);
-        aux_overflow("satisfied, -Inf first", {1.5e308, 1.5e308, -1.7e308, -1.6e308}, true);
-        aux_overflow("satisfied, Inf first", {-1.6e308, -1.7e308, 1.5e308, 1.5e308}, false);
-    });
-    test::oracle::run("linearSys.energyGrowth", [](test::oracle::Random &) {
-        const std::vector<double> m{1.0, 2.0, 1.0, 3.0};
-        aux_energy("beam 3", aux_beam(3, 100.0, m, 0.1, 0.01, 1), 1.0);
-        aux_energy("beam 4 no input", aux_beam(4, 50.0, m, 0.05, 0.02, 0), 2.0);
-        aux_energy("beam 2 two inputs", aux_beam(2, 1e4, {1.0}, 1.0, 1e-3, 2), 0.01);
-        aux_energy("undamped", aux_beam(3, 10.0, m, 0.0, 0.0, 1), 1.0); // rate check fails
-        // one ulp off the form, and no positions at all: no weight
-        Tensor off = aux_beam(3, 100.0, m, 0.1, 0.01, 1);
-        std::vector<double> a = off.data();
-        a[3] = std::nextafter(1.0, 2.0);
-        aux_energy("one ulp off", Tensor::from_data(a, {7, 7}), 1.0);
-        aux_energy("heat", aux_chain(4, 1.0), 1.0);
-    });
-    test::oracle::run("linearSys.verifySupportFunc", [](test::oracle::Random &) {
-        // a beam grows in no log norm; its energy weight bounds the growth
-        const Tensor A = aux_beam(3, 100.0, {1.0, 2.0, 1.0}, 0.1, 0.01, 1);
-        std::vector<double> c(7, 0.0);
-        c[6] = 1.0;
-        std::vector<double> G(7, 0.0);
-        G[0] = 0.01;
-        const Zonotope R0(Tensor::from_data(c, {7}), Tensor::from_data(G, {1, 7}));
-        const std::vector<double> mid{0, 0, 1, 0, 0, 0, 0};
-        aux_verify("beam verified", A, std::nullopt, R0, {{mid, 0.2, true}}, 1.0);
-        aux_verify("beam falsified", A, std::nullopt, R0, {{mid, 0.005, true}}, 1.0);
-    });
-    test::oracle::run("linearSys.verifySupportFunc", [](test::oracle::Random &) {
-        // two masses pushed by a constant and a varying force on the last velocity (CBF's form)
-        const Tensor A({{0.0, 0.0, 1.0, 0.0},
-                        {0.0, 0.0, 0.0, 1.0},
-                        {-2.0, 1.0, -0.1, 0.0},
-                        {1.0, -2.0, 0.0, -0.1}});
-        const Tensor I = Tensor::eye(4);
-        const Zonotope R0(Tensor::from_data({0, 0, 0, 0}, {4}), A.zeros_like({0, 4}));
-        const Zonotope U(Tensor::from_data({0, 0, 0, 0.5}, {4}),
-                         Tensor::from_data({0, 0, 0, 0.3}, {1, 4}));
-        const std::vector<double> first{1, 0, 0, 0};
-        aux_verify("forced verified", A, std::nullopt, R0, {{first, 0.05, true}}, 1.0, I, U);
-        aux_verify("forced falsified", A, std::nullopt, R0, {{first, 0.01, true}}, 1.0, I, U);
-        // the peak lies at the horizon: falsified in the fourth pass
-        aux_verify("forced four passes", A, std::nullopt, R0, {{first, 0.028, true}}, 1.0, I, U);
-        // a constant force only, a varying one only
-        const Zonotope Uc(U.center(), A.zeros_like({0, 4}));
-        aux_verify("constant force", A, std::nullopt, R0, {{first, 0.05, true}}, 1.0, I, Uc);
-        const Zonotope Uv(A.zeros_like({4}), U.generators());
-        aux_verify("varying force", A, std::nullopt, R0, {{first, 0.05, true}}, 1.0, I, Uv);
-        // two inputs through a dense B, an initial box, a safe band of an output (ISS's form)
-        const Tensor B({{0.0, 0.0}, {0.0, 0.0}, {0.5, -0.25}, {0.125, 0.75}});
-        const Zonotope U2(Tensor::from_data({0.1, -0.1}, {2}), Tensor({{0.05, 0.0}, {0.0, 0.05}}));
-        const Zonotope X0 = aux_box({0.01, 0, 0, 0}, 0.01);
-        const Tensor C({{0.0, 1.0, 0.0, 0.0}});
-        aux_verify("band verified", A, C, X0, {{{1}, 0.2, true}, {{-1}, 0.2, true}}, 1.0, B, U2);
-        aux_verify("band three passes", A, C, X0, {{{1}, 0.0515, true}, {{-1}, 0.0515, true}}, 1.0,
-                   B, U2);
-        aux_verify("band falsified", A, C, X0, {{{1}, 0.05, true}, {{-1}, 0.05, true}}, 1.0, B, U2);
-        // a beam of three masses with its force through B
-        const Tensor Ab = aux_beam(3, 100.0, {1.0, 2.0, 1.0}, 0.1, 0.01, 0);
-        std::vector<double> b(6, 0.0);
-        b[5] = 1.0;
-        const Zonotope Ub(Tensor::from_data({0.4}, {1}), Tensor::from_data({0.2}, {1, 1}));
-        const Zonotope Rb(A.zeros_like({6}), A.zeros_like({0, 6}));
-        const std::vector<double> mid{0, 1, 0, 0, 0, 0};
-        aux_verify("beam forced verified", Ab, std::nullopt, Rb, {{mid, 0.02, true}}, 1.0,
-                   Tensor::from_data(b, {6, 1}), Ub);
-        aux_verify("beam forced falsified", Ab, std::nullopt, Rb, {{mid, 0.001, true}}, 1.0,
-                   Tensor::from_data(b, {6, 1}), Ub);
-    });
+/// The states that no halfspace sees, over all sizes: growths, chains, rows apart, a weight,
+/// nothing visible and random systems.
+void all_visible_sizes() {
     test::oracle::run("linearSys.verifySupportFunc", [](test::oracle::Random &) {
         // a growing state beside a decaying one that no output sees, before and after it
         const Zonotope X0(Tensor({1.0, 0.0}), Tensor::zeros({0, 2}));
@@ -503,6 +332,219 @@ int main() {
             }
         }
     });
+}
+
+} // namespace
+
+
+// ===========================================  MAIN  =========================================== //
+
+int main() {
+    if (!test::oracle::available()) {
+        return 0;
+    }
+    test::oracle::run("linearSys.expBall", [](test::oracle::Random &rnd) {
+        for (const int64_t n : {2, 3, 5}) {
+            for (const double dt : {0.01, 0.25, 2.0}) {
+                aux_ball("n" + std::to_string(n) + " dt" + std::to_string(dt),
+                         rnd.matrix(n, n) - Tensor::eye(n) * 2.0, dt);
+            }
+        }
+        aux_ball("chain", aux_chain(6, 3.0), 0.4);
+        aux_ball("stiff", Tensor({{-1000.0, 1.0}, {0.0, -0.5}}), 0.125);
+    });
+    test::oracle::run("linearSys.verifySupportFunc", [](test::oracle::Random &) {
+        const Tensor A = aux_chain(4, 1.0);
+        const Zonotope R0 = aux_box({1.0, 0.5, 0.0, 0.0}, 0.05);
+        const std::vector<double> last{0, 0, 0, 1};
+        // the last cell peaks at 0.22034 near t = 2.8: the closer the bound, the more passes
+        aux_verify("one pass", A, std::nullopt, R0, {{last, 0.221, true}}, 4.0);
+        aux_verify("two passes", A, std::nullopt, R0, {{last, 0.2205, true}}, 4.0);
+        // long: the deeper passes
+        if (test::long_tier()) {
+            aux_verify("three passes", A, std::nullopt, R0, {{last, 0.220345, true}}, 4.0);
+            aux_verify("four passes", A, std::nullopt, R0, {{last, 0.220336, true}}, 4.0);
+        }
+        aux_verify("falsified", A, std::nullopt, R0, {{last, 0.2203, true}}, 4.0);
+        // the touching start never verifies; the step shrinks below 1e-12
+        aux_verify("touching", A, std::nullopt, R0, {{{1, 0, 0, 0}, 1.05, true}}, 2.0);
+        aux_verify("unsafe at the start", A, std::nullopt, R0, {{{-1, 0, 0, 0}, -0.3, false}}, 3.0);
+        aux_verify("unsafe later", A, std::nullopt, R0, {{{-1, 0, 0, 0}, -0.4, false}}, 3.0);
+        if (test::long_tier()) {
+            aux_verify("two rows", A, std::nullopt, R0,
+                       {{{1, 0, 0, 0}, 1.2, true}, {last, 0.2205, true}}, 4.0);
+        }
+        aux_verify("output", A, Tensor({{0.5, 0.5, 0.0, 0.0}}), R0, {{{1}, 0.85, true}}, 3.0);
+        // a small growth (mu > 0, so a growth bound above 1)
+        aux_verify("growing", A + Tensor::eye(4) * 0.05, std::nullopt, R0, {{last, 0.26, true}},
+                   4.0);
+    });
+    test::oracle::run("linearSys.verifySupportFunc", [](test::oracle::Random &) {
+        // other steps than the default, from exact ones to CORA's 100 and 0.2
+        const Tensor A = aux_chain(4, 1.0) + Tensor::eye(4) * 0.05, turn({{0.0, 1.0}, {-1.0, 0.0}});
+        // long: all the grids
+        std::vector<lean::VerifyStepGrid> grids{{7, 0.75}};
+        if (test::long_tier()) {
+            grids = {{1, 0.5}, {7, 0.75}, {64, 0.125}, {100, 0.375}, {100, 0.2}};
+        }
+        for (const lean::VerifyStepGrid &grid : grids) {
+            const std::string at = " steps " + std::to_string(grid.steps);
+            const auto run = [&](const std::string &name, const Tensor &M, const Zonotope &R0,
+                                 const std::vector<double> &a, double d, double t_final) {
+                aux_verify(name + at, M, std::nullopt, R0, {{a, d, true}}, t_final, std::nullopt,
+                           std::nullopt, false, grid);
+            };
+            const Zonotope X0 = aux_box({1.0, 0.5, 0.0, 0.0}, 0.05), Y0 = aux_box({0.6, 0.8}, 0.01);
+            // long: the chain takes the most time of these
+            if (test::long_tier()) {
+                run("chain", A, X0, {0, 0, 0, 1}, 0.26, 4.0);
+            }
+            run("undamped close", turn, Y0, {1, 0}, 1.0145, 3.7);
+            run("undamped hit", turn, Y0, {1, 0}, 1.0, 3.7);
+        }
+    });
+    test::oracle::run("linearSys.verifySupportFunc", [](test::oracle::Random &) {
+        // mu T > 1: the undamped oscillator (its norm stays), an unstable one, a saddle; x_1 <= d
+        const Zonotope R0 = aux_box({0.6, 0.8}, 0.01);
+        const auto run = [&](const std::string &name, const Tensor &A, double d, double t_final,
+                             const std::optional<Tensor> &B = std::nullopt,
+                             const std::optional<Zonotope> &U = std::nullopt) {
+            aux_verify(name, A, std::nullopt, R0, {{{1, 0}, d, true}}, t_final, B, U);
+        };
+        const Tensor turn({{0.0, 1.0}, {-1.0, 0.0}}), turn5({{0.0, 1.0}, {-25.0, 0.0}});
+        for (const double t_final : {2.0, 3.7, 12.0, 25.0}) {
+            const std::string at = " T" + std::to_string(int(t_final));
+            run("undamped" + at, turn, 1.03, t_final);
+            run("undamped close" + at, turn, 1.0145, t_final);
+            run("undamped hit" + at, turn, 1.0, t_final);
+            run("stiff hit" + at, turn5, 0.61, t_final);
+        }
+        const Tensor spiral = turn + Tensor::eye(2) * 0.1, saddle({{0.0, 1.0}, {1.0, 0.0}});
+        run("unstable", spiral, 5.0, 12.0);
+        run("unstable hit", spiral, 2.0, 12.0);
+        run("saddle", saddle, 80.0, 4.5);
+        run("saddle hit", saddle, 60.0, 4.5);
+        // with an input
+        const Zonotope U(Tensor({0.1}), Tensor({{0.05}}));
+        const Tensor B({{0.0}, {1.0}});
+        run("undamped input", turn, 1.8, 12.0, B, U);
+        run("undamped input hit", turn, 1.0, 12.0, B, U);
+    });
+    test::oracle::run("linearSys.verifySupportFunc", [](test::oracle::Random &) {
+        // the log norm leaves these undecided; x_1 <= d on both sides of the largest value
+        const Zonotope R0 = aux_box({1.0, 1.0}, 0.0625);
+        const auto run = [&](const std::string &name, const Tensor &A, double peak, double t_final,
+                             const std::optional<Tensor> &B = std::nullopt,
+                             const std::optional<Zonotope> &U = std::nullopt) {
+            aux_verify(name + " holds", A, std::nullopt, R0, {{{1, 0}, 1.05 * peak, true}}, t_final,
+                       B, U, true);
+            aux_verify(name + " violated", A, std::nullopt, R0, {{{1, 0}, 0.95 * peak, true}},
+                       t_final, B, U, true);
+        };
+        run("integrator", Tensor({{0.0, 1.0}, {0.0, 0.0}}), 107.3125, 100.0);
+        run("shear", Tensor({{-1.0, 8.0}, {0.0, -1.0}}), 3.55, 20.0);
+        run("growing shear", Tensor({{8.0, 50.0}, {0.0, -1.0}}), 6.19e7, 2.0);
+        run("turn with an input", Tensor({{0.0, 1.0}, {-1.0, 0.0}}), 7.0, 40.0,
+            Tensor({{0.0}, {1.0}}), Zonotope(Tensor({0.1}), Tensor({{0.05}})));
+    });
+    test::oracle::run("linearSys.verifySupportFunc", [](test::oracle::Random &) {
+        // y = 3e307 violates y <= 0, y = -3e307 satisfies it
+        aux_overflow("violated, Inf first", {-1.5e308, -1.5e308, 1.7e308, 1.6e308}, false);
+        aux_overflow("violated, -Inf first", {1.6e308, 1.7e308, -1.5e308, -1.5e308}, true);
+        aux_overflow("satisfied, -Inf first", {1.5e308, 1.5e308, -1.7e308, -1.6e308}, true);
+        aux_overflow("satisfied, Inf first", {-1.6e308, -1.7e308, 1.5e308, 1.5e308}, false);
+    });
+    test::oracle::run("linearSys.energyGrowth", [](test::oracle::Random &) {
+        const std::vector<double> m{1.0, 2.0, 1.0, 3.0};
+        aux_energy("beam 3", aux_beam(3, 100.0, m, 0.1, 0.01, 1), 1.0);
+        aux_energy("beam 4 no input", aux_beam(4, 50.0, m, 0.05, 0.02, 0), 2.0);
+        aux_energy("beam 2 two inputs", aux_beam(2, 1e4, {1.0}, 1.0, 1e-3, 2), 0.01);
+        aux_energy("undamped", aux_beam(3, 10.0, m, 0.0, 0.0, 1), 1.0); // rate check fails
+        // one ulp off the form, and no positions at all: no weight
+        Tensor off = aux_beam(3, 100.0, m, 0.1, 0.01, 1);
+        std::vector<double> a = off.data();
+        a[3] = std::nextafter(1.0, 2.0);
+        aux_energy("one ulp off", Tensor::from_data(a, {7, 7}), 1.0);
+        aux_energy("heat", aux_chain(4, 1.0), 1.0);
+    });
+    test::oracle::run("linearSys.verifySupportFunc", [](test::oracle::Random &) {
+        // long: a beam grows in no log norm; its energy weight bounds the growth
+        if (!test::long_tier()) {
+            return;
+        }
+        const Tensor A = aux_beam(3, 100.0, {1.0, 2.0, 1.0}, 0.1, 0.01, 1);
+        std::vector<double> c(7, 0.0);
+        c[6] = 1.0;
+        std::vector<double> G(7, 0.0);
+        G[0] = 0.01;
+        const Zonotope R0(Tensor::from_data(c, {7}), Tensor::from_data(G, {1, 7}));
+        const std::vector<double> mid{0, 0, 1, 0, 0, 0, 0};
+        aux_verify("beam falsified", A, std::nullopt, R0, {{mid, 0.005, true}}, 1.0);
+        aux_verify("beam verified", A, std::nullopt, R0, {{mid, 0.2, true}}, 1.0);
+    });
+    test::oracle::run("linearSys.verifySupportFunc", [](test::oracle::Random &) {
+        // two masses pushed by a constant and a varying force on the last velocity (CBF's form)
+        const Tensor A({{0.0, 0.0, 1.0, 0.0},
+                        {0.0, 0.0, 0.0, 1.0},
+                        {-2.0, 1.0, -0.1, 0.0},
+                        {1.0, -2.0, 0.0, -0.1}});
+        const Tensor I = Tensor::eye(4);
+        const Zonotope R0(Tensor::from_data({0, 0, 0, 0}, {4}), A.zeros_like({0, 4}));
+        const Zonotope U(Tensor::from_data({0, 0, 0, 0.5}, {4}),
+                         Tensor::from_data({0, 0, 0, 0.3}, {1, 4}));
+        const std::vector<double> first{1, 0, 0, 0};
+        aux_verify("forced verified", A, std::nullopt, R0, {{first, 0.05, true}}, 1.0, I, U);
+        aux_verify("forced falsified", A, std::nullopt, R0, {{first, 0.01, true}}, 1.0, I, U);
+        // a constant force only, a varying one only
+        const Zonotope Uc(U.center(), A.zeros_like({0, 4}));
+        aux_verify("constant force", A, std::nullopt, R0, {{first, 0.05, true}}, 1.0, I, Uc);
+        const Zonotope Uv(A.zeros_like({4}), U.generators());
+        aux_verify("varying force", A, std::nullopt, R0, {{first, 0.05, true}}, 1.0, I, Uv);
+        // two inputs through a dense B, an initial box, a safe band of an output (ISS's form)
+        const Tensor B({{0.0, 0.0}, {0.0, 0.0}, {0.5, -0.25}, {0.125, 0.75}});
+        const Zonotope U2(Tensor::from_data({0.1, -0.1}, {2}), Tensor({{0.05, 0.0}, {0.0, 0.05}}));
+        const Zonotope X0 = aux_box({0.01, 0, 0, 0}, 0.01);
+        const Tensor C({{0.0, 1.0, 0.0, 0.0}});
+        aux_verify("band verified", A, C, X0, {{{1}, 0.2, true}, {{-1}, 0.2, true}}, 1.0, B, U2);
+        aux_verify("band falsified", A, C, X0, {{{1}, 0.05, true}, {{-1}, 0.05, true}}, 1.0, B, U2);
+        // long: the peak at the horizon (falsified in the fourth pass), three passes of the band
+        // and a beam of three masses
+        if (!test::long_tier()) {
+            return;
+        }
+        aux_verify("forced four passes", A, std::nullopt, R0, {{first, 0.028, true}}, 1.0, I, U);
+        aux_verify("band three passes", A, C, X0, {{{1}, 0.0515, true}, {{-1}, 0.0515, true}}, 1.0,
+                   B, U2);
+        // a beam of three masses with its force through B
+        const Tensor Ab = aux_beam(3, 100.0, {1.0, 2.0, 1.0}, 0.1, 0.01, 0);
+        std::vector<double> b(6, 0.0);
+        b[5] = 1.0;
+        const Zonotope Ub(Tensor::from_data({0.4}, {1}), Tensor::from_data({0.2}, {1, 1}));
+        const Zonotope Rb(A.zeros_like({6}), A.zeros_like({0, 6}));
+        const std::vector<double> mid{0, 1, 0, 0, 0, 0};
+        aux_verify("beam forced verified", Ab, std::nullopt, Rb, {{mid, 0.02, true}}, 1.0,
+                   Tensor::from_data(b, {6, 1}), Ub);
+        aux_verify("beam forced falsified", Ab, std::nullopt, Rb, {{mid, 0.001, true}}, 1.0,
+                   Tensor::from_data(b, {6, 1}), Ub);
+    });
+    test::oracle::run("linearSys.verifySupportFunc", [](test::oracle::Random &) {
+        // one case of each kind of state that the row sees or not; the long tier takes all sizes
+        const Zonotope X0(Tensor({1.0, 0.0}), Tensor::zeros({0, 2}));
+        const Tensor A({{-1.0, 0.0}, {0.0, 58.0}}), far({{-1.0, 0.0}, {0.0, 800.0}});
+        // a growing state that the row does not see; at 800 its e^{tA} overflows to NaN
+        aux_verify("beside growth 58", A, std::nullopt, X0, {{{1, 0}, 1.01, true}}, 1.0);
+        aux_verify("beside growth 800", far, std::nullopt, X0, {{{1, 0}, 1.01, true}}, 1.0);
+        // read by the output, but not by the halfspace
+        aux_verify("seen through C", A, Tensor({{0.5, 0.0}, {1.0, 1.0}}), X0,
+                   {{{1, 0}, 0.51, true}}, 1.0);
+        // x_1 reads x_2: seen through the derivative, a third state not at all
+        const Tensor chain({{-1.0, 1.0, 0.0}, {0.0, -1.0, 0.0}, {1.0, 0.0, 58.0}});
+        aux_verify("seen through a derivative", chain, std::nullopt,
+                   aux_box({0.0, 1.0, 0.0}, 0.0625), {{{1, 0, 0}, 0.4, true}}, 2.0);
+    });
+    if (test::long_tier()) {
+        all_visible_sizes();
+    }
     return test::finish("lean linearSys verify support");
 }
 

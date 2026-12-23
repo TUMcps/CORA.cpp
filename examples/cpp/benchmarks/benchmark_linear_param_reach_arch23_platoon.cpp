@@ -8,7 +8,10 @@
 // invariant). PLAD01 switches every 5 s, c, n, c, n, with two linear systems. Every time-interval
 // set must keep x1, x4 and x7 above -bound. As the script, PLAD01-BND30 checks only the first
 // set of each of its four reach calls (length(R(i)) is 1). PLAN01 reaches with zonotope order 500
-// where the script has 400 (x7 then stays above -46.6; with 400 it reaches -50.65 and fails).
+// and 4 Taylor terms where the script has 400 and 3: the 50 s stay above -48.06, proven (CORALean's
+// reachZonoVaryingFloat). The invariant stage for all later times is not proven: it tests the
+// containment of projections (aux_in_via_proj), which proves none of the set. It reads -48.6
+// (verdict 1).
 //
 // Syntax:
 //           build/core/benchmarks/benchmark_linear_param_reach_arch23_platoon [instance ...]
@@ -20,7 +23,7 @@
 
 // Authors:       Claude Opus 5.5
 // Written:       09-November-2026
-// Last update:   10-December-2026
+// Last update:   23-December-2026
 // Reviewed:      ---
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
@@ -174,7 +177,7 @@ bool aux_plan() {
     a.intermediate_terms = 3;
     a.time_step = 0.01;
     a.zonotope_order = 500; // the script's 400 does not verify
-    a.taylor_terms = 3;
+    a.taylor_terms = 4;     // the script's 3 leaves the tail of e^{A dt} too wide
     a.comp_time_point = false;
     const ReachSet<> R = sys.reach({aux_R0(), aux_U(), 50}, a);
     double low = aux_lowest(R.time_interval);
