@@ -26,6 +26,8 @@
 // Last update:   ---
 // Reviewed:      ---
 
+// CORA authors: Niklas Kochdumper, Mark Wetzlinger
+// CORA: contDynamics/@linearSys/private/priv_verifyRA_zonotope.m
 // CORALean: ContDynamics/LinearSys/Operations/VerifyZonoLevelSubstepsFloat.lean
 // CORALean: ContDynamics/LinearSys/Operations/SubstepNodesFloat.lean
 
