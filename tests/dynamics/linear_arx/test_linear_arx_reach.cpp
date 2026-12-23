@@ -8,7 +8,7 @@
 
 // Authors:       Claude Opus 5.5
 // Written:       30-November-2026
-// Last update:   13-December-2026
+// Last update:   23-December-2026
 // Reviewed:      ---
 
 // CORA authors: Laura Luetzow
@@ -26,6 +26,7 @@
 #include "dynamics/linear_arx/matlab_reference_arx.h"
 #include "testing.h"
 
+#include <cmath>
 #include <cstddef>
 #include <cstdint>
 #include <string>
@@ -121,6 +122,27 @@ void wrong_problems_are_refused(const std::string &b) {
           b + ": the checks off");
 }
 
+/// y(k) = a y(k-1) + u(k): outputs that overflow, which were returned with NaN and infinite
+/// entries, are refused; those before are the powers of a, bit for bit.
+void outputs_that_overflow_are_refused(const std::string &b) {
+    for (const double a : {std::ldexp(1.0, 500), -std::ldexp(1.0, 500)}) {
+        const LinearARX sys(Tensor::from_data({a, 0.0}, {2, 1, 1}),
+                            Tensor::from_data({1.0, 0.0, 0.0}, {3, 1, 1}), 0.1);
+        const auto reach = [&](double t_final) {
+            return sys.reach({.initial_set = Zonotope(test::vec({1, 1}), Tensor::eye(2) * 0.125),
+                              .input_set = Zonotope(test::vec({0}), Tensor({{0.125}})),
+                              .t_final = t_final});
+        };
+        const std::string name = b + (a > 0 ? ": a = 2^500" : ": a = -2^500");
+        const ReachSet<> R = reach(0.3);
+        check(R.time_point.size() == 4 && test::close(R.time_point[2].center(), {a}, 0) &&
+                  test::close(R.time_point[3].center(), {a * a}, 0),
+              name + ": finite");
+        check(test::raises([&] { (void)reach(0.4); }, Error::reach_set_explosion, "lower t_final"),
+              name + ": refused");
+    }
+}
+
 /// Reach refuses sets of other dimensions and a horizon shorter than the window; each message
 /// names reach.
 void refusals() {
@@ -148,6 +170,7 @@ void refusals() {
 
 int main() {
     test::for_each_backend([](const std::string &b) {
+        outputs_that_overflow_are_refused(b);
         matches_matlab_cora(b);
         encloses_runs(b);
         wrong_problems_are_refused(b);

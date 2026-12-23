@@ -8,6 +8,7 @@
 // bound and the loop repeats; then the solution of the error is added to both sets. A maximum that
 // skips NaN keeps an error of 0 over a guess of 0 out of the count. An error beyond the largest
 // one allowed would split the set; the split is not ported and the step fails with not_supported.
+// A step whose sets, also that of y, have NaN or infinite entries fails with reach_set_explosion.
 //
 // Syntax:
 //           DaeStep s = priv_dae_lin_reach(sys, R, y0, error_x, error_y, U, u_trans, dec, alg);
@@ -30,7 +31,7 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       11-November-2026
-// Last update:   18-November-2026
+// Last update:   23-December-2026
 // Reviewed:      ---
 
 // CORA authors: Matthias Althoff, Mark Wetzlinger
@@ -46,6 +47,7 @@
 #include "dynamics/linear_sys/private/priv_steps.h"
 #include "dynamics/nonlin_das_sys/private/priv.h"
 #include "dynamics/nonlinear_sys/private/priv.h"
+#include "sets/cont_set/private/priv_check_finite.h"
 
 #include <algorithm>
 #include <cmath>
@@ -179,8 +181,14 @@ DaeStep priv_dae_lin_reach(const NonlinDASys &sys, const Zonotope &R, const Tens
     const Zonotope R_error = priv_particular_time_varying(
         lin.sys, step.taylor, step.blocks, g.err->set, alg.time_step, alg.taylor_terms)[0];
     // 10. the sets return to the coordinates of the state
-    return {(step.time_interval + lin.x_star) + R_error, (step.time_point + lin.x_star) + R_error,
-            g.err->algebraic, g.bound_x, g.bound_y};
+    DaeStep out{(step.time_interval + lin.x_star) + R_error,
+                (step.time_point + lin.x_star) + R_error, g.err->algebraic, g.bound_x, g.bound_y};
+    // 11. the sets of x and of y must be finite
+    priv_check_finite(out.time_interval);
+    priv_check_finite(out.time_point);
+    priv_check_finite(out.algebraic);
+    // 12. the step
+    return out;
 }
 
 } // namespace cora::dynamics

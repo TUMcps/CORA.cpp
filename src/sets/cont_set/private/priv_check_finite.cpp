@@ -5,10 +5,12 @@
 // Error::reach_set_explosion, and so is an infinite entry of a set of centers and generators. The
 // infinite bounds of an interval and the infinite offsets of a polytope are meant, and pass. A
 // class without numbers of its own (EmptySet, Fullspace, LevelSet) and a class defined outside
-// the library pass as well.
+// the library pass as well. The set of a step of a discrete-time system has its own message: its
+// time step is part of the system.
 //
 // Syntax:
 //           priv_check_finite(S);
+//           priv_check_finite_discrete(S);
 //           bool ok = priv_all_finite(t);
 //
 // Inputs:
@@ -22,7 +24,7 @@
 
 // Authors:       Claude Opus 5.6
 // Written:       22-December-2026
-// Last update:   ---
+// Last update:   23-December-2026
 // Reviewed:      ---
 
 // CORA.cpp only: CORA's checks answer on a set with NaN
@@ -141,6 +143,16 @@ void priv_check_finite(const ContSet &S) {
                   "the " + S.class_name() +
                       " has NaN or infinite entries, so no test on it has an answer; if it is a "
                       "reachable set, lower the time_step or t_final, or use another algorithm");
+    }
+}
+
+void priv_check_finite_discrete(const ContSet &S) {
+    // 1. the numbers of the set overflowed: it encloses nothing
+    if (!aux_comparable(S)) {
+        CORA_FAIL(Error::reach_set_explosion,
+                  "the " + S.class_name() +
+                      " of a step has NaN or infinite entries: the reachable set of the "
+                      "discrete-time system overflows; lower t_final or start from a smaller set");
     }
 }
 

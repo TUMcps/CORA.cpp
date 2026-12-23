@@ -7,7 +7,7 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       11-November-2026
-// Last update:   18-November-2026
+// Last update:   23-December-2026
 // Reviewed:      ---
 
 // CORA authors: Matthias Althoff, Mark Wetzlinger
@@ -38,6 +38,7 @@
 #include "cora/sets/zonotope/zonotope.h"
 #include "testing.h"
 
+#include <cmath>
 #include <cstddef>
 #include <cstdint>
 #include <string>
@@ -200,6 +201,51 @@ void the_steps_are_those_of_reach(const std::string &b) {
           b + ": the constant input of the second step");
 }
 
+/// x' = k x, 0 = c y - d x.
+NonlinDASys scaled_system(double k, double c, double d) {
+    return NonlinDASys(
+        [k](const Vars &x, const Vars &, const Vars &) { return Vars{k * x[0]}; },
+        [c, d](const Vars &x, const Vars &y, const Vars &) { return Vars{c * y[0] - d * x[0]}; }, 1,
+        0, 1);
+}
+
+/// Steps whose sets overflow, which were returned with NaN or infinite entries, are refused; also
+/// where only the set of y is not finite, and where the sum of the reduction overflows.
+void sets_that_are_not_finite_are_refused(const std::string &b) {
+    const auto problem = [](double x, double t_final) {
+        return ReachProblem<>{.initial_set = Zonotope(test::vec({x}), Tensor({{0.1}})),
+                              .t_final = t_final,
+                              .y0_guess = test::vec({x})};
+    };
+    const auto refused = [&](const std::string &name, const NonlinDASys &sys, double x) {
+        const ReachProblem<> p = problem(x, 1);
+        const alg::DaeLinearization a{.time_step = 1};
+        check(test::raises([&] { (void)sys.reach(p, a); }, Error::reach_set_explosion,
+                           "lower the time_step") &&
+                  test::raises([&] { (void)sys.init_reach(p, a); }, Error::reach_set_explosion),
+              b + ": " + name);
+    };
+    refused("x' = 800 x", scaled_system(800, 1, 1), 1);
+    refused("x' = -1000 x", scaled_system(-1000, 1, 1), 1);
+    // x stays in [-0.1, 0.1], y = 1e400 x overflows
+    refused("only y", scaled_system(-1, 1e-200, 1e200), 0);
+    // a smaller step of the same system: e^{-1} at t = 1/1000
+    const ReachSet<> R = scaled_system(-1000, 1, 1)
+                             .reach(problem(1, 1e-3), alg::DaeLinearization{.time_step = 1e-4});
+    check(R.time_point.size() == 11 &&
+              test::close(R.time_point.back().center(), {std::exp(-1.0)}, 1e-6),
+          b + ": finite with a smaller step");
+    // two generators of a sum below the largest double, above it after the step
+    const NonlinDASys slow = scaled_system(1, 1, 1);
+    const alg::DaeLinearization a{.time_step = 0.01, .zonotope_order = 1};
+    const ReachProblem<> p{.initial_set =
+                               Zonotope(test::vec({0.0}), Tensor({{0.88e308}, {0.88e308}})),
+                           .t_final = 0.1,
+                           .y0_guess = test::vec({0.0})};
+    check(test::raises([&] { (void)slow.reach(p, a); }, Error::reach_set_explosion),
+          b + ": sums that overflow");
+}
+
 /// Wrong arguments are described, and the checks can be switched off.
 void wrong_arguments_are_described(const std::string &b) {
     // the problem needs its sets, a step size, the order 2 and an input only for a system with one
@@ -322,6 +368,7 @@ void wrong_arguments_are_described(const std::string &b) {
 
 int main() {
     test::for_each_backend([](const std::string &b) {
+        sets_that_are_not_finite_are_refused(b);
         a_linear_system_gives_the_linear_result(b);
         trajectories_stay_in_the_sets(b);
         a_decomposition_encloses_the_coupling(b);

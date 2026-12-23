@@ -42,6 +42,9 @@ bool priv_all_finite(const Tensor &t);
 /// Raises Error::reach_set_explosion if a test on the set S would have no answer.
 void priv_check_finite(const ContSet &S);
 
+/// The same for the set of a step of a discrete-time system, whose time step cannot be lowered.
+void priv_check_finite_discrete(const ContSet &S);
+
 } // namespace cora::sets
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //
