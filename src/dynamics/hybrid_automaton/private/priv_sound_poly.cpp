@@ -75,7 +75,9 @@
 #include <cmath>
 #include <cstddef>
 #include <cstdint>
+#include <mutex>
 #include <optional>
+#include <set>
 #include <string>
 #include <utility>
 #include <variant>
@@ -188,6 +190,22 @@ bool aux_readable(const std::vector<Location> &locations, const HybridReachProbl
 template <class T>
 const T &aux_of(const std::vector<T> &values, int64_t location) {
     return values[values.size() == 1 ? 0 : std::size_t(location)];
+}
+
+/// Tells once per reason and process that the unproven guard intersections run in place of the
+/// proven reach.
+void aux_warn_unproven(const std::string &why) {
+    static std::mutex mutex;
+    static std::set<std::string> told;
+    {
+        const std::scoped_lock lock(mutex);
+        if (!told.insert(why).second) {
+            return;
+        }
+    }
+    warn(Warning::unsound, "the proven hybrid reach does not take this problem (" + why +
+                               "); the other guard intersections run instead: their sets are not "
+                               "proven (proven is false)");
 }
 
 /// One step of length h of the location from R with the error of the step before; both sets reduced
@@ -370,9 +388,19 @@ std::string priv_sound_poly_refusal(const std::vector<Location> &locations,
 
 bool priv_takes_sound_poly(const std::vector<Location> &locations,
                            const HybridReachProblem &problem, const alg::HybridStandard &a) {
-    // 1. a problem that asks for these steps, whose data they read and whose theorems cover it
-    return aux_needed(locations, problem, a) && aux_readable(locations, problem) &&
-           priv_sound_poly_refusal(locations, a).empty();
+    // 1. only a problem that asks for these steps
+    if (!aux_needed(locations, problem, a)) {
+        return false;
+    }
+    // 2. whose data they read and whose theorems cover it, else with a warning
+    const std::string why = aux_readable(locations, problem)
+                                ? priv_sound_poly_refusal(locations, a)
+                                : "data other than float64 on the CPU without a gradient";
+    if (!why.empty()) {
+        aux_warn_unproven(why);
+    }
+    // 3. proven or not
+    return why.empty();
 }
 
 

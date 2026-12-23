@@ -343,9 +343,16 @@ void level_sets_are_covered() {
             "ring32", {Location("outside", LevelSet(-ring, 2, CompOp::le),
                                 {Transition(LevelSet(-ring, 2, CompOp::eq), J, 1)}, sys),
                        Location("inside", LevelSet(ring, 2, CompOp::le), {}, sys)});
+        std::vector<std::string> told;
+        const WarningHandler previous =
+            set_warning_handler([&](const Message &m) { told.push_back(m.text); });
         const HybridReachSet other =
             coarse.reach({.initial_poly_set = PolyZonotope(single), .t_final = 0.04}, a);
+        set_warning_handler(previous);
         check(!other.branches.empty(), "ring: float32 data runs without the proven steps");
+        check(R.proven && !other.proven, "ring: only the float64 run is proven");
+        // once per process: the first of the two flows
+        check(&flow != &steps.front() || !told.empty(), "ring: the fallback warns");
         // the solutions of the flow from the ends and the middle of the start set, RK4 at 1e-4
         int missed = 0;
         for (const double x0 : {1.045, 1.05, 1.055}) {

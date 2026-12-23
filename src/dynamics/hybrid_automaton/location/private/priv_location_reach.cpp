@@ -277,7 +277,7 @@ class BundleSteps {
         // the proven steps of each zonotope where they can read it, else the recurrence
         std::optional<InputSolution> in;
         for (const Zonotope &Z : start_) {
-            if (priv_standard_sound_applies(*canonical_, Z, U_state)) {
+            if (priv_standard_sound_obstacle(*canonical_, Z, U_state) == nullptr) {
                 sound_.emplace_back(*canonical_, Z, U_state, dt_, horizon, standard->zonotope_order,
                                     standard->curvature);
                 continue;
