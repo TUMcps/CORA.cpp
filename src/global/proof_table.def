@@ -36,7 +36,7 @@
 #define PROOF_ALGORITHM(...)
 #endif
 
-PROOF_COMMIT("38045e00d40cb785cf422c37967cd4e28add3187")
+PROOF_COMMIT("c45627fb703810888366f5b9486ec0a1a1b7436d")
 
 // the oracle operations: name, status, reason, theorems, what a proven one is restricted to
 PROOF_OP(
@@ -118,7 +118,6 @@ PROOF_OP(
     "nothing to prove: an accessor: the dimension of the parsed set",
     "",
     "")
-PROOF_OP("conPolyZono.empty", proven, "", "CORALean.Float.ConPolyZono.empty_exact", "")
 PROOF_OP("conPolyZono.exactPlus", proven, "", "CORALean.Float.ConPolyZono.exactPlus_outer", "")
 PROOF_OP(
     "conPolyZono.getSubset",
@@ -145,13 +144,6 @@ PROOF_OP(
     "")
 PROOF_OP("conPolyZono.ofZonotope", proven, "", "CORALean.Float.Zonotope.conPolyZono_contains", "")
 PROOF_OP("conPolyZono.plus", proven, "", "CORALean.Float.ConPolyZono.plus_outer", "")
-PROOF_OP(
-    "conPolyZono.polyZonotope",
-    proven,
-    "",
-    "CORALean.Float.ConPolyZono.ellipsoid_contains;CORALean.Float.ConPolyZono.polyZonotope_"
-    "contains",
-    "")
 PROOF_OP("conPolyZono.project", proven, "", "CORALean.Float.ConPolyZono.project_outer", "")
 PROOF_OP("conPolyZono.quadMap", proven, "", "CORALean.Float.ConPolyZono.quadMapCora_outer", "")
 PROOF_OP("conPolyZono.reduce", proven, "", "CORALean.Float.ConPolyZono.reduce_outer", "")
@@ -491,7 +483,19 @@ PROOF_OP(
     "`thirdDerivativesFloat` have no theorem",
     "",
     "")
+PROOF_OP(
+    "global.exprSubstitute",
+    proven,
+    "",
+    "CORALean.ExprData.eval_substituteFloat",
+    "where no fold of two constants rounds")
 PROOF_OP("global.linprog", proven, "", "CORALean.LinProg.certify_sound", "")
+PROOF_OP(
+    "global.timeSetdiff",
+    proven,
+    "",
+    "CORALean.LinearSys.mem_Icc_of_not_mem_verifyTimeSetdiff",
+    "")
 PROOF_OP(
     "global.trajectory",
     proven,
@@ -876,7 +880,13 @@ PROOF_OP(
     "(requireUnguaranteed)",
     "",
     "")
-PROOF_OP("linParamSys.reachZono", proven, "", "CORALean.LinParamSys.reachZonoFloat_outer", "")
+PROOF_OP(
+    "linParamSys.reachZono",
+    proven,
+    "",
+    "CORALean.LinParamSys.reachFloatChecked_eq_some;CORALean.LinParamSys.reachFloat_outer;"
+    "CORALean.LinParamSys.reachZonoUnboundedFloat_outer",
+    "")
 PROOF_OP("linearReset.lift", unproven, "no theorem about `LinearReset.liftInput`", "", "")
 PROOF_OP(
     "linearReset.nonlinearReset",
@@ -995,9 +1005,10 @@ PROOF_OP(
     "LinearSys.reachFloat_outer;CORALean.LinearSys.reachFloat_timePoint_outer;CORALean."
     "LinearSys.reachInnerRepFloat_inner;CORALean.LinearSys.reachInnerRep_inner;CORALean."
     "LinearSys.reachSetExact_subset_reach;CORALean.LinearSys.reachStandardSoundFloat_outer;"
-    "CORALean.LinearSys.reach_outer;CORALean.LinearSys.reach_subset_discretize_reachSetExact_"
-    "add_error;CORALean.LinearSys.timePoint_subset_reachFloat;CORALean.LinearSys.zero_mem_"
-    "discretizeEnclosureFloat_reach_error",
+    "CORALean.LinearSys.reachStandardSoundFloat_outer_at;CORALean.LinearSys.reach_outer;"
+    "CORALean.LinearSys.reach_subset_discretize_reachSetExact_add_error;CORALean.LinearSys."
+    "timePoint_subset_reachFloat;CORALean.LinearSys.zero_mem_discretizeEnclosureFloat_reach_"
+    "error",
     "")
 PROOF_OP(
     "linearSys.standardSteps",
@@ -1024,7 +1035,7 @@ PROOF_OP(
     "linearSys.verifySupportFunc",
     proven,
     "",
-    "CORALean.LinearSys.verifySupportFuncFloat_sound",
+    "CORALean.LinearSys.verifySupportReducedFloat_sound",
     "")
 PROOF_OP(
     "linearSys.verifyZonotopePass",
@@ -1544,6 +1555,7 @@ PROOF_OP(
     "CORALean.NonlinearSys.FloatHessModel.Encloses.reachPolyAdaptiveFloat_outer",
     "dynamics of +, -, *, /, integer powers, sqrt, exp, log, sin, cos, tan and atan (no other "
     "real powers, inverse sine and cosine or hyperbolic functions)")
+PROOF_OP("nonlinearSys.thirdOrder", proven, "", "CORALean.DynExpr.thirdEncloseFloat_mem", "")
 PROOF_OP(
     "parallelHybridAutomaton.mergeFlows",
     unproven,
@@ -1567,7 +1579,12 @@ PROOF_OP(
     "outer",
     "")
 PROOF_OP("polyZonotope.constructor", proven, "", "CORALean.Float.PolyZonotope.construct_outer", "")
-PROOF_OP("polyZonotope.convHull", proven, "", "CORALean.Float.PolyZonotope.convHull_outer", "")
+PROOF_OP(
+    "polyZonotope.convHull",
+    proven,
+    "",
+    "CORALean.Float.PolyZonotope.convHullSelf_outer;CORALean.Float.PolyZonotope.convHull_outer",
+    "")
 PROOF_OP("polyZonotope.cubMap", proven, "", "CORALean.Float.PolyZonotope.cubMap_outer", "")
 PROOF_OP(
     "polyZonotope.dim",
@@ -1593,9 +1610,9 @@ PROOF_OP(
 PROOF_OP("polyZonotope.isFullDim", proven, "", "CORALean.Float.PolyZonotope.isFullDim_sound", "")
 PROOF_OP(
     "polyZonotope.isIntersecting",
-    unproven,
-    "the row-box test is written inline in the oracle handler; no theorem states its verdict",
+    proven,
     "",
+    "CORALean.Float.PolyZonotope.isIntersectingHPolytope_sound",
     "")
 PROOF_OP("polyZonotope.isequal", proven, "", "CORALean.Float.PolyZonotope.isequal_sound", "")
 PROOF_OP("polyZonotope.jacobian", proven, "", "CORALean.Float.PolyZonotope.jacobian_outer", "")
@@ -1851,7 +1868,21 @@ PROOF_OP(
     "",
     "CORALean.Float.HPolytope.representsaFullspace_sound",
     "")
+PROOF_OP("polytope.rescaleCols", proven, "", "CORALean.Float.HPolytope.mem_rescaleCols_nominal", "")
+PROOF_OP(
+    "polytope.selectCols",
+    proven,
+    "",
+    "CORALean.Float.HPolytope.mem_selectCols_nominal_iff",
+    "")
 PROOF_OP("polytope.selectRows", proven, "", "CORALean.Float.HPolytope.selectRows_outer", "")
+PROOF_OP(
+    "polytope.stackRows",
+    proven,
+    "",
+    "CORALean.Float.HPolytope.mem_stackRows_iff;CORALean.Float.HPolytope.mem_stackRows_nominal_"
+    "iff;CORALean.Float.HPolytope.mem_stackRows_toSet_iff",
+    "")
 PROOF_OP("polytope.supportFunc", proven, "", "CORALean.Float.VPolytope.boundDot_le", "")
 PROOF_OP("probZonotope.abs", proven, "", "CORALean.Float.ProbZonotope.abs_laws_outer", "")
 PROOF_OP("probZonotope.mean", proven, "", "CORALean.Float.ProbZonotope.mean_outer", "")
@@ -2253,6 +2284,7 @@ PROOF_OP(
     "",
     "")
 PROOF_OP("taylm.fromRange", proven, "", "CORALean.Float.Taylm.fromRange_outer", "")
+PROOF_OP("taylm.fromZonotope", proven, "", "CORALean.Float.Zonotope.taylm_exact", "")
 PROOF_OP("taylm.interval", proven, "", "CORALean.Float.Taylm.interval_contains", "")
 PROOF_OP(
     "taylm.log",
@@ -2418,8 +2450,8 @@ PROOF_OP(
     "",
     "CORALean.Float.Zonotope.abs_corner_mem_nominalSet;CORALean.Float.Zonotope.abs_corner_mem_"
     "toSet;CORALean.Float.Zonotope.abs_le_absBoundError;CORALean.Float.Zonotope.abs_le_"
-    "absBound_of_mem_nominalSet;CORALean.Float.Zonotope.abs_residual_le;CORALean.Float."
-    "Zonotope.abs_sub_mid_le_errorRadius",
+    "absBound_of_mem_nominalSet;CORALean.Float.Zonotope.abs_mulVec_le_coordReach;CORALean."
+    "Float.Zonotope.abs_residual_le;CORALean.Float.Zonotope.abs_sub_mid_le_errorRadius",
     "")
 PROOF_OP("zonotope.and", proven, "", "CORALean.Float.Zonotope.and_outer", "")
 PROOF_OP("zonotope.box", proven, "", "CORALean.Float.Zonotope.interval_contains", "")
@@ -2462,7 +2494,8 @@ PROOF_OP(
     "zonotope.filterOut",
     proven,
     "",
-    "CORALean.Float.Zonotope.filterOut_covered;CORALean.Float.Zonotope.filterOut_keeps",
+    "CORALean.Float.Zonotope.filterOut_covered;CORALean.Float.Zonotope.filterOut_keeps;"
+    "CORALean.Float.Zonotope.filterOut_union",
     "")
 PROOF_OP("zonotope.generatorLength", proven, "", "CORALean.Float.Zonotope.generatorLength_le", "")
 PROOF_OP(
@@ -2481,10 +2514,15 @@ PROOF_OP("zonotope.isFullDim", proven, "", "CORALean.Float.Zonotope.isFullDim_so
 PROOF_OP("zonotope.isIntersecting", proven, "", "CORALean.Float.step_disjointBox_sound", "")
 PROOF_OP(
     "zonotope.isIntersectingApprox",
-    unproven,
-    "the box test is written inline in the oracle handler (its docstring cites `Zonotope."
-    "interval_contains`); no theorem states the handler's verdict",
+    proven,
     "",
+    "CORALean.Float.Zonotope.isIntersectingBox_sound",
+    "")
+PROOF_OP(
+    "zonotope.isIntersectingExact",
+    proven,
+    "",
+    "CORALean.Float.Zonotope.isIntersectingExact_sound",
     "")
 PROOF_OP("zonotope.isequal", proven, "", "CORALean.Float.Zonotope.isequal_sound", "")
 PROOF_OP("zonotope.lift", proven, "", "CORALean.Float.Zonotope.reindex_exact", "")
@@ -2559,6 +2597,7 @@ PROOF_OP(
     "outer;CORALean.Float.Zonotope.reduceCombastel_outer;CORALean.Float.Zonotope.reduceGirard_"
     "outer",
     "")
+PROOF_OP("zonotope.reducePCA", proven, "", "CORALean.Float.Zonotope.reducePCA_outer", "")
 PROOF_OP(
     "zonotope.reduceUnderApprox",
     proven,
@@ -2615,6 +2654,7 @@ PROOF_ROW(
     "no proven path calls it and the test does not execute it",
     "nonlinearSys.linReach nonlinearSys.reach")
 PROOF_ROW("contDynamics/contDynamics/priv_abstrerr_poly", "", "nonlinearSys.linReachPoly")
+PROOF_ROW("contDynamics/contDynamics/priv_precompStatError", "", "neurNetContrSys.reachPoly")
 PROOF_ROW(
     "contDynamics/contDynamics/reach",
     "",
@@ -3248,10 +3288,7 @@ PROOF_ROW("contSet/polyZonotope/sum", "", "polyZonotope.sum")
 PROOF_ROW(
     "contSet/polyZonotope/taylm",
     "",
-    "conPolyZono.empty conPolyZono.mtimes conPolyZono.ofPolyZonotope conPolyZono.ofZonotope "
-    "conPolyZono.plus conPolyZono.polyZonotope interval.polyZonotope polyZonotope.constructor "
-    "polyZonotope.dim polyZonotope.plus taylm.conPolyZono taylm.fromPolyZonotope taylm.minus "
-    "taylm.plus taylm.polyZonotope taylm.power taylm.times zonotope.polyZonotope")
+    "taylm.conPolyZono taylm.fromPolyZonotope taylm.fromZonotope taylm.polyZonotope")
 PROOF_ROW("contSet/polyZonotope/zonotope", "", "nonlinearSys.linReachPoly polyZonotope.zonotope")
 PROOF_ROW("contSet/polygon/contains_", "", "polygon.contains")
 PROOF_ROW("contSet/polygon/convHull_", "", "polygon.convHull")
@@ -3285,9 +3322,11 @@ PROOF_ROW("contSet/polytope/center", "", "polytope.center")
 PROOF_ROW("contSet/polytope/constraints", "", "interval.polytope polytope.and")
 PROOF_ROW(
     "contSet/polytope/contains_",
-    "a set is inside, and a point at a positive tolerance, if it is violated by at most the "
-    "tolerance, which no theorem takes; the verdicts of the hybrid and neural-network "
-    "benchmarks rest on it (points at tolerance 0 are the row coracpp/polytope/contains_exact)",
+    "points at a positive tolerance, and sets at a tolerance the caller passes, are inside if "
+    "violated by at most it, and sets of classes without directed bounds are held by a support "
+    "function at its rounding: no theorem takes either (points at tolerance 0 are the row "
+    "coracpp/polytope/contains_exact, zonotopes and intervals at tolerance 0 the row coracpp/"
+    "polytope/row_bounds)",
     "polytope.contains")
 PROOF_ROW("contSet/polytope/convHull_", "", "polytope.convHull")
 PROOF_ROW("contSet/polytope/empty", "", "polytope.empty")
@@ -3371,10 +3410,7 @@ PROOF_ROW(
     "",
     "taylm.interval taylm.minus taylm.plus taylm.power taylm.times taylm.uminus taylm.uplus")
 PROOF_ROW("contSet/taylm/plus", "", "taylm.plus")
-PROOF_ROW(
-    "contSet/taylm/polyZonotope",
-    "",
-    "conPolyZono.polyZonotope interval.polyZonotope taylm.polyZonotope zonotope.polyZonotope")
+PROOF_ROW("contSet/taylm/polyZonotope", "", "taylm.polyZonotope")
 PROOF_ROW("contSet/taylm/power", "", "taylm.power")
 PROOF_ROW("contSet/taylm/prod", "", "taylm.prod")
 PROOF_ROW("contSet/taylm/rdivide", "", "taylm.rdivide")
@@ -3448,10 +3484,8 @@ PROOF_ROW("contSet/zonotope/isBounded", "", "zonotope.isBounded")
 PROOF_ROW("contSet/zonotope/isFullDim", "", "zonotope.isFullDim")
 PROOF_ROW(
     "contSet/zonotope/isIntersecting_",
-    "\"apart\" of the checked exact method is proved by priv_separates (row coracpp/zonotope/"
-    "separates); the approx box test has no theorem, and \"intersecting\" is the solver's "
-    "answer",
-    "zonotope.isIntersectingApprox")
+    "",
+    "zonotope.isIntersectingApprox zonotope.isIntersectingExact")
 PROOF_ROW("contSet/zonotope/isequal", "", "zonotope.isequal")
 PROOF_ROW("contSet/zonotope/lift_", "", "zonotope.lift")
 PROOF_ROW("contSet/zonotope/matZonotope", "", "zonotope.matZonotope")
@@ -3467,7 +3501,7 @@ PROOF_ROW("contSet/zonotope/polytope", "", "zonotope.polytope")
 PROOF_ROW("contSet/zonotope/priv_reduceAdaptive", "", "zonotope.reduce")
 PROOF_ROW("contSet/zonotope/priv_reduceCombastel", "", "zonotope.reduce")
 PROOF_ROW("contSet/zonotope/priv_reduceGirard", "", "zonotope.reduce")
-PROOF_ROW("contSet/zonotope/priv_reducePCA", "", "zonotope.abs zonotope.and")
+PROOF_ROW("contSet/zonotope/priv_reducePCA", "", "zonotope.reducePCA")
 PROOF_ROW(
     "contSet/zonotope/priv_reduceScale",
     "what is proven is the check that the scaled template contains the zonotope, and only "
@@ -3491,10 +3525,7 @@ PROOF_ROW("contSet/zonotope/supportFunc_", "", "zonotope.supportFunc")
 PROOF_ROW(
     "contSet/zonotope/taylm",
     "",
-    "conPolyZono.empty conPolyZono.mtimes conPolyZono.ofPolyZonotope conPolyZono.ofZonotope "
-    "conPolyZono.plus conPolyZono.polyZonotope interval.polyZonotope polyZonotope.constructor "
-    "polyZonotope.dim polyZonotope.plus taylm.conPolyZono taylm.fromPolyZonotope taylm.minus "
-    "taylm.plus taylm.polyZonotope taylm.power taylm.times zonotope.polyZonotope")
+    "taylm.conPolyZono taylm.fromPolyZonotope taylm.fromZonotope taylm.polyZonotope")
 PROOF_ROW("contSet/zonotope/underapproximate", "", "zonotope.underapproximate")
 PROOF_ROW("contSet/zonotope/vertices_", "", "zonotope.vertices")
 PROOF_ROW("contSet/zonotope/zonoBundle", "", "interval.zonoBundle zonotope.zonoBundle")
@@ -3502,6 +3533,7 @@ PROOF_ROW("coracpp/conZonotope/cut", "", "conZonotope.cut")
 PROOF_ROW("coracpp/conZonotope/factor_programs", "", "conZonotope.factorPrograms")
 PROOF_ROW("coracpp/conZonotope/interval_cert", "", "conZonotope.intervalCert")
 PROOF_ROW("coracpp/conZonotope/interval_tight", "", "conZonotope.intervalTight")
+PROOF_ROW("coracpp/contSet/vertex_tensor", "", "zonotope.vertices")
 PROOF_ROW("coracpp/expr/build", "", "global.expr nonlinearSys.linReach")
 PROOF_ROW(
     "coracpp/expr/diff",
@@ -3515,6 +3547,7 @@ PROOF_ROW(
     "nonlinearSys.linReachAdaptivePass nonlinearSys.linReachPoly nonlinearSys.reach "
     "nonlinearSys.reachAdaptive")
 PROOF_ROW("coracpp/expr/evalPoint", "", "global.expr")
+PROOF_ROW("coracpp/expr/substitute", "", "global.exprSubstitute")
 PROOF_ROW("coracpp/global/exact_time", "", "global.exactTime")
 PROOF_ROW("coracpp/global/float_primitives", "", "floatPrimitives.calls")
 PROOF_ROW("coracpp/global/linprog", "", "global.linprog")
@@ -3525,9 +3558,13 @@ PROOF_ROW(
     "theorem); what is proven is linprog's check of them",
     "global.linprog")
 PROOF_ROW("coracpp/global/sparse_matrix", "", "sparseMatrix.ops")
+PROOF_ROW(
+    "coracpp/global/taylor_lin_sys",
+    "",
+    "nonlinearSys.linReachAdaptive nonlinearSys.reachAdaptive")
 PROOF_ROW("coracpp/global/trajectory", "", "global.trajectory")
 PROOF_ROW("coracpp/global/trajectory_data", "", "global.trajectory:uniform")
-PROOF_ROW("coracpp/global/verify_time", "", "")
+PROOF_ROW("coracpp/global/verify_time", "", "global.timeSetdiff")
 PROOF_ROW(
     "coracpp/hybridAutomaton/reach_sound",
     "",
@@ -3604,6 +3641,7 @@ PROOF_ROW("coracpp/neuralNetwork/verify_split_heuristics", "", "neuralNetwork.ve
 PROOF_ROW("coracpp/neuralNetwork/zono_bounds_line", "", "nnLayer.relaxation")
 PROOF_ROW("coracpp/neuralNetwork/zono_lines", "", "nnLayer.relaxation")
 PROOF_ROW("coracpp/nonlinDASys/derivative_evaluation", "", "global.expr")
+PROOF_ROW("coracpp/nonlinDASys/hessian_enclosure", "", "interval.times")
 PROOF_ROW("coracpp/nonlinDASys/reach", "", "nonlinDASys.reach")
 PROOF_ROW("coracpp/nonlinearSys/derivative_evaluation", "", "global.expr")
 PROOF_ROW(
@@ -3611,6 +3649,7 @@ PROOF_ROW(
     "",
     "interval.times nonlinearSys.linReach nonlinearSys.linReachAdaptivePass nonlinearSys."
     "linReachPoly nonlinearSys.reach nonlinearSys.reachAdaptive")
+PROOF_ROW("coracpp/nonlinearSys/third_order_enclosure", "", "nonlinearSys.thirdOrder")
 PROOF_ROW("coracpp/polyZonotope/compact_gens", "", "polyZonotope.compact")
 PROOF_ROW(
     "coracpp/polyZonotope/exponents",
@@ -3620,14 +3659,17 @@ PROOF_ROW(
     "restructure")
 PROOF_ROW("coracpp/polytope/box_programs", "", "polytope.boxPrograms")
 PROOF_ROW("coracpp/polytope/contains_exact", "", "polytope.containsPoint")
-PROOF_ROW("coracpp/polytope/factor_rows", "", "")
+PROOF_ROW("coracpp/polytope/factor_rows", "", "polytope.rescaleCols polytope.stackRows")
 PROOF_ROW("coracpp/polytope/hull", "", "polytope.hullPrograms polytope.hullWeights")
+PROOF_ROW("coracpp/polytope/row_bounds", "", "specification.check")
+PROOF_ROW("coracpp/polytope/select_cols", "", "polytope.selectCols")
 PROOF_ROW("coracpp/polytope/select_rows", "", "polytope.selectRows")
 PROOF_ROW(
     "coracpp/polytope/solver_programs",
     "the answers no theorem covers (Chebyshev center, points of maxima and supports): the "
     "solver's",
     "conZonotope.factorPrograms polytope.boxPrograms polytope.programs")
+PROOF_ROW("coracpp/taylm/evaluate", "", "taylm.times")
 PROOF_ROW(
     "coracpp/taylm/from_sets",
     "",
@@ -5107,7 +5149,7 @@ PROOF_FILE(
     "coracpp/nonlinDASys/derivative_evaluation")
 PROOF_FILE(
     "src/dynamics/nonlin_das_sys/hessian_enclosure.cpp",
-    "coracpp/nonlinDASys/derivative_evaluation")
+    "coracpp/nonlinDASys/hessian_enclosure")
 PROOF_FILE(
     "src/dynamics/nonlin_das_sys/jacobian_columns.cpp",
     "coracpp/nonlinDASys/derivative_evaluation")
@@ -5128,7 +5170,7 @@ PROOF_FILE(
     "nonlinDASys/post")
 PROOF_FILE("src/dynamics/nonlin_das_sys/simulate.cpp", "contDynamics/nonlinDASys/simulate")
 PROOF_FILE("src/dynamics/nonlin_das_sys/steady_state.cpp", "contDynamics/nonlinDASys/steadyState")
-PROOF_FILE("src/dynamics/nonlin_das_sys/variables.cpp", "coracpp/nonlinDASys/derivative_evaluation")
+PROOF_FILE("src/dynamics/nonlin_das_sys/variables.cpp", "coracpp/nonlinDASys/hessian_enclosure")
 PROOF_FILE("src/dynamics/nonlinear_arx/conform.cpp", "contDynamics/contDynamics/conform")
 PROOF_FILE(
     "src/dynamics/nonlinear_arx/display.cpp",
@@ -5262,7 +5304,7 @@ PROOF_FILE(
     "contDynamics/contDynamics/simulateRandom")
 PROOF_FILE(
     "src/dynamics/nonlinear_sys/third_order_enclosure.cpp",
-    "coracpp/nonlinearSys/derivative_evaluation")
+    "coracpp/nonlinearSys/third_order_enclosure")
 PROOF_FILE("src/dynamics/nonlinear_sys/variables.cpp", "coracpp/nonlinearSys/enclosure")
 PROOF_FILE("src/dynamics/nonlinear_sys/verify.cpp", "contDynamics/contDynamics/verify")
 PROOF_FILE(
@@ -5333,7 +5375,7 @@ PROOF_FILE("src/dynamics/trajectory/display.cpp", "coracpp/global/trajectory_dat
 PROOF_FILE("src/dynamics/trajectory/from_points.cpp", "coracpp/global/trajectory")
 PROOF_FILE("src/dynamics/trajectory/initial_state.cpp", "coracpp/global/trajectory_data")
 PROOF_FILE("src/dynamics/trajectory/operators.cpp", "coracpp/global/trajectory_data")
-PROOF_FILE("src/dynamics/trajectory/points_at.cpp", "coracpp/global/trajectory_data")
+PROOF_FILE("src/dynamics/trajectory/points_at.cpp", "coracpp/global/trajectory")
 PROOF_FILE("src/dynamics/trajectory/private/priv_sampling.cpp", "coracpp/global/trajectory_data")
 PROOF_FILE("src/dynamics/trajectory/trajectory.cpp", "coracpp/global/trajectory")
 PROOF_FILE("src/dynamics/trajectory/uniform_time_step.cpp", "coracpp/global/trajectory_data")
@@ -6362,6 +6404,7 @@ PROOF_FILE(
 PROOF_FILE(
     "src/sets/polytope/private/priv_project.cpp",
     "contSet/polytope/plus contSet/polytope/project")
+PROOF_FILE("src/sets/polytope/private/priv_row_bounds.cpp", "coracpp/polytope/row_bounds")
 PROOF_FILE(
     "src/sets/polytope/private/priv_solver_programs.cpp",
     "contSet/polytope/priv_feasiblePoint coracpp/polytope/solver_programs")
@@ -6438,6 +6481,7 @@ PROOF_FILE(
     "contSet/taylm/minus contSet/taylm/plus contSet/taylm/uminus contSet/taylm/uplus")
 PROOF_FILE("src/sets/taylm/poly_zonotope.cpp", "contSet/taylm/polyZonotope")
 PROOF_FILE("src/sets/taylm/power.cpp", "contSet/taylm/mpower contSet/taylm/power")
+PROOF_FILE("src/sets/taylm/private/priv_evaluate_range.cpp", "coracpp/taylm/evaluate_range")
 PROOF_FILE("src/sets/taylm/private/priv_opt_bernstein.cpp", "contSet/taylm/optBernstein")
 PROOF_FILE("src/sets/taylm/private/priv_opt_bnb.cpp", "contSet/taylm/optBnb")
 PROOF_FILE("src/sets/taylm/private/priv_opt_bnb_adv.cpp", "contSet/taylm/optBnbAdv")

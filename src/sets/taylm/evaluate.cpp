@@ -5,7 +5,8 @@
 // (a function such as sin or log, a real power, a negative power, a division by a model) is
 // evaluated on the range of its operand: the result is a constant model with that range as its
 // remainder, an enclosure that has forgotten the dependency. A subtree that occurs more than once
-// is evaluated once.
+// is evaluated once. The range of the other operations is priv_evaluate_range's; the certificate of
+// this walk covers what the models do themselves (coracpp/taylm/evaluate).
 //
 // Syntax:
 //           T = Taylm::evaluate(f, x);
@@ -33,9 +34,8 @@
 #include "cora/global/error.h"
 #include "cora/global/expr.h"
 #include "cora/global/settings.h"
-#include "cora/global/tensor/tensor.h"
 #include "cora/sets/taylm/taylm.h"
-#include "global/trig_peaks.h"
+#include "sets/taylm/private/priv_evaluate_range.h"
 
 #include <cstddef>
 #include <cstdint>
@@ -53,60 +53,6 @@ namespace {
 // The walk over the tree --------------------------------------------------------------------------
 
 using Memo = std::unordered_map<const void *, Taylm>;
-
-/// The range-based fallback: the operation applied to the ranges of its operands, as a model.
-CORA_FROM_NUMBERS Taylm aux_range_op(const ExprView &v, const Taylm &a, const Taylm *b) {
-    // the operation on fresh variables 0 and 1, enclosed over the operand ranges
-    Expr x = Expr::var(0), y = Expr::var(1), e = x;
-    switch (v.op) {
-    case ExprOp::div:
-        e = x / y;
-        break;
-    // a real power keeps its exponent
-    case ExprOp::rpow:
-        e = pow(x, v.value);
-        break;
-    // the functions of one operand are the same function of the first operand
-    case ExprOp::sin:
-    case ExprOp::cos:
-    case ExprOp::tan:
-    case ExprOp::exp:
-    // the logarithm, the inverse and the hyperbolic functions
-    case ExprOp::log:
-    case ExprOp::asin:
-    case ExprOp::acos:
-    case ExprOp::atan:
-    case ExprOp::sinh:
-    case ExprOp::cosh:
-    case ExprOp::tanh:
-    case ExprOp::asinh:
-    case ExprOp::acosh:
-    case ExprOp::atanh:
-        e = Expr::function(v.op, x);
-        break;
-    case ExprOp::pow:
-        e = pow(x, v.index);
-        break;
-    default:
-        CORA_FAIL(Error::report_to_dev, "an operation without a range rule");
-    }
-    // the ranges of the operands, a unary operation repeats the first
-    const auto ra = a.bounds();
-    const auto rb = b ? b->bounds() : ra;
-    std::vector<Range> box = {
-        Range(Tensor::from_data({ra[0]}, {1, 1}), Tensor::from_data({ra[1]}, {1, 1})),
-        Range(Tensor::from_data({rb[0]}, {1, 1}), Tensor::from_data({rb[1]}, {1, 1}))};
-    // powers and square roots by the rules of the Taylor models, not those of Expr::enclose
-    Range r = box[0];
-    if (v.op == ExprOp::pow) {
-        r = cora::detail::power_by_squares(box[0], v.index);
-    } else if (v.op == ExprOp::rpow && v.value == 0.5) {
-        r = cora::detail::root_of_ends(box[0]);
-    } else {
-        r = e.enclose(box);
-    }
-    return Taylm::from_range(r.lo.data()[0], r.hi.data()[0], a.num_vars(), a.max_order());
-}
 
 /// The model of the subtree e at the models x of the variables.
 Taylm aux_eval(const Expr &e, const std::vector<Taylm> &x, Memo &memo) {
@@ -142,7 +88,7 @@ Taylm aux_eval(const Expr &e, const std::vector<Taylm> &x, Memo &memo) {
     case ExprOp::pow: {
         // a negative power is a division: only the range of the base is used
         const Taylm base = aux_eval(v.a, x, memo);
-        out = v.index >= 0 ? base.power(v.index) : aux_range_op(v, base, nullptr);
+        out = v.index >= 0 ? base.power(v.index) : priv_evaluate_range(v, base, nullptr);
         break;
     }
     case ExprOp::div: {
@@ -152,12 +98,12 @@ Taylm aux_eval(const Expr &e, const std::vector<Taylm> &x, Memo &memo) {
         if (den.get_coef().size() <= 1 && r[0] == r[1] && r[0] != 0.0) {
             out = aux_eval(v.a, x, memo).times(1.0 / r[0]);
         } else {
-            out = aux_range_op(v, aux_eval(v.a, x, memo), &den);
+            out = priv_evaluate_range(v, aux_eval(v.a, x, memo), &den);
         }
         break;
     }
     default:
-        out = aux_range_op(v, aux_eval(v.a, x, memo), nullptr);
+        out = priv_evaluate_range(v, aux_eval(v.a, x, memo), nullptr);
         break;
     }
     memo.emplace(e.id(), out);

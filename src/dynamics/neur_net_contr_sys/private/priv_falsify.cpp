@@ -56,6 +56,21 @@ using namespace cora::sets;
 
 namespace cora::dynamics {
 
+// ----------------------------------------  AUXILIARY  ----------------------------------------- //
+
+namespace {
+
+/// Whether the state violates the specification: of a set specification up to the tolerance of its
+/// points, so that a run within rounding of a set is no witness.
+bool aux_violates(const specification::Specification &spec, const Tensor &state) {
+    if (spec.type() != specification::SpecType::custom) {
+        return !spec.check_points(state.reshape(Shape{1, state.shape()[0]}));
+    }
+    return !spec.check(Zonotope(state, state.zeros_like({0, state.shape()[0]})));
+}
+
+} // namespace
+
 
 // ===========================================  MAIN  =========================================== //
 
@@ -77,8 +92,7 @@ std::pair<int64_t, std::size_t> priv_violating_run(const TimedSpecifications &sp
             for (int64_t j = 0; j < x.shape()[0]; ++j) {
                 const Tensor state = x.slice(0, j, j + 1).squeeze(0);
                 // a run that diverged to NaN or infinity is no witness there
-                if (priv_all_finite(state) &&
-                    !spec.spec.check(Zonotope(state, x.zeros_like({0, x.shape()[1]})))) {
+                if (priv_all_finite(state) && aux_violates(spec.spec, state)) {
                     return {j, k};
                 }
             }

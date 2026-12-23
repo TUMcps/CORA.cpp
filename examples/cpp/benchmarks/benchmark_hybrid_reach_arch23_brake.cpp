@@ -48,7 +48,6 @@
 #include <cstdlib>
 #include <iostream>
 #include <optional>
-#include <thread>
 #include <utility>
 #include <vector>
 
@@ -157,18 +156,9 @@ bool aux_brknp01_sampled(int depth) {
     };
     // the levels of the split: the pieces that fail are halved
     std::vector<std::array<double, 2>> pieces{{0.0, 1.0}};
-    const int previous = max_threads();
-    set_num_threads(1);
     for (int level = 0; !pieces.empty(); ++level) {
         std::vector<char> ok(pieces.size(), 0);
-        std::vector<std::thread> pool;
-        pool.reserve(pieces.size());
-        for (std::size_t i = 0; i < pieces.size(); ++i) {
-            pool.emplace_back([&, i] { ok[i] = run(pieces[i][0], pieces[i][1]); });
-        }
-        for (std::thread &t : pool) {
-            t.join();
-        }
+        run_threads(pieces.size(), [&](std::size_t i) { ok[i] = run(pieces[i][0], pieces[i][1]); });
         // the pieces that failed: halved, or the verdict is false at the depth
         std::vector<std::array<double, 2>> next;
         for (std::size_t i = 0; i < pieces.size(); ++i) {
@@ -176,7 +166,6 @@ bool aux_brknp01_sampled(int depth) {
                 continue;
             }
             if (level == depth) {
-                set_num_threads(previous);
                 return false;
             }
             const double c = pieces[i][0], r = pieces[i][1] / 2;
@@ -187,7 +176,6 @@ bool aux_brknp01_sampled(int depth) {
                   << " halved\n";
         pieces = std::move(next);
     }
-    set_num_threads(previous);
     return true;
 }
 

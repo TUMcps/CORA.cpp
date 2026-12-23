@@ -331,8 +331,8 @@ class PolyZonotope : public ContSet {
     /// tol (default: the repository tolerance) is checked and unused.
     bool is_full_dim(Tol tol = std::nullopt) const;
 
-    /// Whether the set may meet a polytope: false is certain, true says nothing. tol (default: the
-    /// repository tolerance) widens the equalities.
+    /// Whether the set may meet a polytope: false is certain, true says nothing. tol (default: 0)
+    /// widens the equalities.
     bool is_intersecting(const Polytope &P, Tol tol = std::nullopt) const;
 
     /// Whether the set may meet the polytope P; both methods give the same answer.

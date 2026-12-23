@@ -58,7 +58,10 @@
     "Float.LevelSet.isIntersectingBoxFloat_outer"
    ]
   },
-  "global.exactTime": {"status": "trivial", "reason": "exact arithmetic on integer multiples of 2^-1074, that is in Q: sums, differences, multiples and comparisons of times round nothing. `ratUp` and `nearest` only turn an exact time into a step size or a reported number, and no caller needs a direction: the loop adds the step it takes exactly and ends on the exact time left, so any step covers what it states"},
+  "global.exactTime": {
+   "status": "trivial",
+   "reason": "exact arithmetic on integer multiples of 2^-1074, that is in Q: sums, differences, multiples and comparisons of times round nothing. `ratUp` and `nearest` only turn an exact time into a step size or a reported number, and no caller needs a direction: the loop adds the step it takes exactly and ends on the exact time left, so any step covers what it states"
+  },
   "nnLayer.relaxation": {
    "status": "proven",
    "reason": "the handler runs one relaxation per `kind` at each neuron's box, each with its theorem; those of exp and softplus hold where `u` is at most 2^k / 2, which this op does not check: CORA.cpp's test asks them with k = 30 at `u` far below 2^29, above every `u` whose exponential is finite (`trigRelaxation_encloses` holds on every box)",
@@ -1234,10 +1237,6 @@
     "Float.PolyZonotope.isFullDim_sound"
    ]
   },
-  "polyZonotope.isIntersecting": {
-   "status": "unproven",
-   "reason": "the row-box test is written inline in the oracle handler; no theorem states its verdict"
-  },
   "polyZonotope.lift": {
    "status": "proven",
    "reason": "the handler runs `Float.PolyZonotope.reindex`; `Float.PolyZonotope.reindex_exact` states what a sound result is",
@@ -1761,8 +1760,14 @@
    ]
   },
   "zonotope.isIntersectingApprox": {
-   "status": "unproven",
-   "reason": "the box test is written inline in the oracle handler (its docstring cites `Zonotope.interval_contains`); no theorem states the handler's verdict"
+   "status": "proven",
+   "reason": "the box test: disjoint is certain",
+   "lean": [
+    "Float.Zonotope.isIntersectingBox"
+   ],
+   "theorems": [
+    "Float.Zonotope.isIntersectingBox_sound"
+   ]
   },
   "zonotope.lift": {
    "status": "proven",
@@ -1955,6 +1960,61 @@
     "dtype:dops.guaranteed",
     "refusal"
    ]
+  },
+  "global.exprSubstitute": {
+   "status": "proven",
+   "reason": "substituteFloat folds constants at nearest; the substituted tree evaluates as the original at the substituted states where no fold of two constants rounds",
+   "lean": [
+    "ExprData.substituteFloat",
+    "ExprData.substituteExact"
+   ],
+   "theorems": [
+    "ExprData.eval_substituteFloat"
+   ],
+   "flags": [
+    "dtype:dops.guaranteed"
+   ],
+   "limits": "where no fold of two constants rounds"
+  },
+  "nonlinearSys.thirdOrder": {
+   "status": "proven",
+   "reason": "the enclosures of the third derivative trees hold their values",
+   "lean": [
+    "DynExpr.thirdEncloseFloat"
+   ],
+   "theorems": [
+    "DynExpr.thirdEncloseFloat_mem"
+   ]
+  },
+  "global.timeSetdiff": {
+   "status": "proven",
+   "reason": "the handler runs `verifyTimeSetdiff` on the doubles as rationals: a time of U that no part of the result holds lies in [t0, t1]",
+   "lean": [
+    "LinearSys.verifyTimeSetdiff"
+   ],
+   "theorems": [
+    "LinearSys.mem_Icc_of_not_mem_verifyTimeSetdiff"
+   ]
+  },
+  "taylm.fromZonotope": {
+   "status": "proven",
+   "reason": "the handler runs `Zonotope.taylm`: the set of the models is the set of the zonotope",
+   "lean": [
+    "Float.Zonotope.taylm"
+   ],
+   "theorems": [
+    "Float.Zonotope.taylm_exact"
+   ]
+  },
+  "linearSys.verifySupportFunc": {
+   "status": "proven",
+   "reason": "the handler runs `verifySupportReducedFloat` (tFinal >= 0, which CORA.cpp checks): \"verified\" holds every run, \"falsified\" names one that leaves",
+   "lean": [
+    "LinearSys.verifySupportReducedFloat"
+   ],
+   "theorems": [
+    "LinearSys.verifySupportReducedFloat_sound"
+   ]
   }
  },
  "trivial": {
@@ -2097,8 +2157,7 @@
   ]
  },
  "rows": {
-  "contSet/zonotope/isIntersecting_": "\"apart\" of the checked exact method is proved by priv_separates (row coracpp/zonotope/separates); the approx box test has no theorem, and \"intersecting\" is the solver's answer",
-  "contSet/polytope/contains_": "a set is inside, and a point at a positive tolerance, if it is violated by at most the tolerance, which no theorem takes; the verdicts of the hybrid and neural-network benchmarks rest on it (points at tolerance 0 are the row coracpp/polytope/contains_exact)",
+  "contSet/polytope/contains_": "points at a positive tolerance, and sets at a tolerance the caller passes, are inside if violated by at most it, and sets of classes without directed bounds are held by a support function at its rounding: no theorem takes either (points at tolerance 0 are the row coracpp/polytope/contains_exact, zonotopes and intervals at tolerance 0 the row coracpp/polytope/row_bounds)",
   "coracpp/global/linprog_simplex": "the solver only suggests: test_lean_linprog compares its answers (`linprogFloat`, no theorem); what is proven is linprog's check of them",
   "contSet/polytope/priv_feasiblePoint": "the feasible point is the solver's raw answer (`chebyshevCenterFloat`, no theorem)",
   "coracpp/polytope/solver_programs": "the answers no theorem covers (Chebyshev center, points of maxima and supports): the solver's",
