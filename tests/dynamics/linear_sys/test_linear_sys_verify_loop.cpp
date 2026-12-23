@@ -1,12 +1,12 @@
-// test_linear_sys_verify_loop - which loop of verify decides, and that it changes no verdict
+// test_linear_sys_verify_loop - verify (support function) of systems that grow over the horizon
 //
-// The certified loop comes first for every system, with the growth bound e^{mu T} of the balanced
-// log norm mu and, where that allows no answer, with a Lyapunov weight. The second loop, without a
-// proof, runs where the weight allows none either, and never on lean. Checked on
-// x' = [0 w; -w 0] x, whose norm stays while mu = w: from w T = 300 on the weight decides, and on
-// x' = -x beside a state whose e^{800 t} overflows, which the second loop decides. The verdicts
-// of undamped, unstable, damped and coupled systems are compared with closed forms on both sides of
-// the largest output, on eigen and on lean.
+// The certified loop decides every system, with the growth bound e^{mu T} of the balanced log norm
+// mu and, where that allows no answer, with a Lyapunov weight. Checked on x' = [0 w; -w 0] x, whose
+// norm stays while mu = w (from w T = 300 on the weight decides), and on undamped, unstable, damped
+// and coupled systems against closed forms on both sides of the largest output, on eigen and on
+// lean. Where the growth of the rounding errors hides the distance, a saddle started on its
+// decaying direction and a state that is not observed, a verdict may be missing but never wrong.
+// (A second loop without a proof decided there, and falsified the saddle.)
 
 // Authors:       Claude Opus 5.6
 // Written:       22-December-2026
@@ -50,15 +50,16 @@ namespace {
 
 const alg::LinearVerify kSupport = alg::ReachAvoidSupportFunction{};
 
-/// verify of x' = A x from the point x0 up to t_final against x_1 <= d, without warnings.
+/// verify of x' = A x from the point x0 up to t_final against l'x <= d, without warnings.
 VerifyResult aux_verify(const std::array<double, 4> &A, const std::array<double, 2> &x0,
-                        double t_final, double d, const alg::LinearVerify &alg = kSupport) {
+                        double t_final, double d, const alg::LinearVerify &alg = kSupport,
+                        const std::array<double, 2> &l = {1, 0}) {
     const WarningHandler before = set_warning_handler([](const Message &) {});
     const LinearSys sys(Tensor({{A[0], A[1]}, {A[2], A[3]}}), Tensor({{0.0}, {0.0}}));
     const VerifyResult r =
         sys.verify({Zonotope(Tensor({x0[0], x0[1]}), Tensor::zeros({0, 2})),
                     Zonotope(Tensor({0.0}), Tensor::zeros({0, 1})), t_final},
-                   {Specification::safe_set(test::halfspace(test::column({1.0, 0.0}), d))}, alg);
+                   {Specification::safe_set(test::halfspace(test::column({l[0], l[1]}), d))}, alg);
     set_warning_handler(before);
     return r;
 }
@@ -69,39 +70,55 @@ VerifyResult aux_rotation(double w, double d, const alg::LinearVerify &alg = kSu
 }
 
 
-/// x = e^{-t} up to t = 1 against x <= d, beside a state 0 whose growth e^{800 t} overflows.
-VerifyResult aux_beside_growth(double d) { return aux_verify({-1, 0, 0, 800}, {1, 0}, 1.0, d); }
+/// x = e^{-t} up to t = 1 against x <= d, beside a state 0 that grows by e^g if it is disturbed.
+VerifyResult aux_beside_growth(double g, double d) {
+    return aux_verify({-1, 0, 0, g}, {1, 0}, 1.0, d);
+}
 
 
 // The field ---------------------------------------------------------------------------------------
 
-/// Each loop decides a system, verified and falsified: turning ones the certified loop, 1 and 10 by
-/// the log norm, 300 and 2000 (its e^{mu T} overflows) by a weight; the second one the rest.
-void each_loop_decides() {
+/// Turning systems, verified and falsified: 1 and 10 by the log norm, 300 and 2000 (its e^{mu T}
+/// overflows) by a weight.
+void turning_systems_are_decided(const std::string &backend) {
+    const BackendScope scope(backend);
     for (const double w : {1.0, 10.0, 300.0, 2000.0}) {
-        const std::string at = "w = " + std::to_string(int(w)) + ": ";
+        const std::string at = backend + ", w = " + std::to_string(int(w)) + ": ";
         const VerifyResult above = aux_rotation(w, 1.01), below = aux_rotation(w, 0.9);
         check(above.verified && above.decided_by == VerifyLoop::certified, at + "verified");
         check(below.falsification && below.decided_by == VerifyLoop::certified, at + "falsified");
     }
-    const VerifyResult above = aux_beside_growth(1.01);
-    check(above.verified && above.decided_by == VerifyLoop::second, "verified by the second loop");
 }
 
-/// On lean the certified loop decides as elsewhere, the hit of the initial set too; beyond it the
-/// result is unknown and names no loop.
-void lean_has_one_loop() {
-    const BackendScope lean("lean");
-    for (const double w : {1.0, 10.0, 300.0, 2000.0}) {
-        check(aux_rotation(w, 1.01).decided_by == VerifyLoop::certified, "lean: verified");
-        check(aux_rotation(w, 0.9).decided_by == VerifyLoop::certified, "lean: falsified");
+/// A state that is not observed and stays 0: verified while its growth is moderate. Beyond, the
+/// error bound may hide the distance: verified or unknown, never falsified, and then by no loop.
+void a_state_that_is_not_observed(const std::string &backend) {
+    const BackendScope scope(backend);
+    const VerifyResult small = aux_beside_growth(50, 1.01);
+    check(small.verified && small.decided_by == VerifyLoop::certified, backend + ", e^50");
+    for (const double g : {58.0, 300.0, 800.0}) {
+        const std::string at = backend + ", e^" + std::to_string(int(g)) + ": ";
+        const VerifyResult r = aux_beside_growth(g, 1.01);
+        check(!r.falsification, at + "not falsified");
+        check(r.decided_by.has_value() == r.verified, at + "a loop for a verdict only");
+        // a violation is found at the start, and never verified later
+        const VerifyResult start = aux_beside_growth(g, 0.5);
+        check(start.falsification && start.falsification->time == 0, at + "the initial set");
+        const VerifyResult later = aux_verify({-1, 0, 0, g}, {1, 0}, 1.0, -0.5, kSupport, {-1, 0});
+        check(!later.verified, at + "a later violation");
     }
-    const VerifyResult r = aux_beside_growth(1.01);
-    check(!r.verified && !r.falsification && !r.decided_by, "lean: unknown, by no loop");
-    const VerifyResult start = aux_beside_growth(0.5);
-    check(start.falsification && start.falsification->time == 0 &&
-              start.decided_by == VerifyLoop::certified,
-          "lean: a hit of the initial set");
+}
+
+/// x_1 - x_2 = 2 e^{-t} on the decaying direction of a saddle, whose other direction grows by e^T:
+/// it stays below 2.1, whatever the rounding errors do. (Falsified from T = 500 on.)
+void a_saddle_is_not_falsified(const std::string &backend) {
+    const BackendScope scope(backend);
+    for (const double t_final : {20.0, 60.0, 500.0, 1000.0, 5000.0}) {
+        const VerifyResult r = aux_verify({0, 1, 1, 0}, {1, -1}, t_final, 2.1, kSupport, {1, -1});
+        const std::string at = backend + ", saddle, T = " + std::to_string(int(t_final)) + ": ";
+        check(!r.falsification, at + "not falsified");
+        check(r.verified || t_final > 20, at + "verified");
+    }
 }
 
 /// An algorithm of one's own that decides nothing about the loop.
@@ -116,7 +133,7 @@ struct Verified {
     }
 };
 
-/// The other algorithms have certified passes only; undecided and one's own algorithm: none.
+/// The other algorithms name their certified passes; undecided and one's own algorithm: none.
 void the_other_algorithms() {
     for (const alg::LinearVerify &alg : {alg::LinearVerify(alg::ReachAvoidZonotope{}),
                                          alg::LinearVerify(alg::ReachAvoidKrylov{})}) {
@@ -152,7 +169,6 @@ void the_display() {
     };
     has(aux_rotation(10, 1.01), "VerifyResult (verified)");
     has(aux_rotation(10, 1.01), "certified loop (a certificate on the lean backend only)");
-    has(aux_beside_growth(1.01), "second loop (no certificate)");
     has(aux_rotation(10, 0.9), "certified loop (falsified by the counterexample)");
     has(aux_rotation(10, 0.9), "violation_time");
     check(text(VerifyResult{}).find("loop") == std::string::npos, "display: unknown, no loop");
@@ -233,7 +249,7 @@ void verdicts_of_known_systems(const std::string &backend) {
 // The end of a run --------------------------------------------------------------------------------
 
 /// Every run ends after a few passes: a growth bound far above every distance, just below its
-/// overflow (e^{709.7}) and above it. (Without the rule for the second loop the steps shrank to
+/// overflow (e^{709.7}) and above it. (Without the rule for hidden distances the steps shrank to
 /// 1e-9 of the horizon, for minutes.)
 void large_growth_bounds_end() {
     for (const std::string backend : {"eigen", "lean"}) {
@@ -317,12 +333,14 @@ void a_bound_close_to_the_end_value() {
 // ===========================================  MAIN  =========================================== //
 
 int main() {
-    each_loop_decides();
-    lean_has_one_loop();
+    for (const std::string backend : {"eigen", "lean"}) {
+        turning_systems_are_decided(backend);
+        a_state_that_is_not_observed(backend);
+        a_saddle_is_not_falsified(backend);
+        verdicts_of_known_systems(backend);
+    }
     the_other_algorithms();
     the_display();
-    verdicts_of_known_systems("eigen");
-    verdicts_of_known_systems("lean");
     large_growth_bounds_end();
     the_end_of_the_horizon();
     a_short_horizon();

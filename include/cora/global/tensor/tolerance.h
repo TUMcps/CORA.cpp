@@ -159,7 +159,6 @@ inline constexpr double kHorizonEnd = 1e-12; ///< nonlinear adaptive: the time l
 
 // Series and iterations ---------------------------------------------------------------------------
 
-inline constexpr double kExpmTermRatio = 1e-18; ///< a term below this part of the sum ends a series
 inline constexpr double kJacobiOffDiagonal = 1e-30; ///< squared off-diagonal part that ends Jacobi
 inline constexpr double kPowerIteration = 1e-15;    ///< relative change that ends a power iteration
 inline constexpr double kTiny = 1e-300;             ///< keeps a denominator or a range off zero

@@ -80,14 +80,14 @@ void a_short_time_stays() {
     check(U.size() == 1 && U[0][0].nearest() == a && U[0][1].nearest() == b, "a short remainder");
 }
 
-/// x = v t up to T = 1e-9, required to stay below d until 5e-15 after T / 2, beside a state 0 whose
-/// growth over T overflows, so that the second loop decides: x = d + 0.5 at the end of the window,
-/// between two time points. Dropping times shorter than 1e-14 verified x <= d.
+/// x = v t up to T = 1e-9, required to stay below d until 5e-15 after T / 2:
+/// x = d + 0.5 at the end of the window, between two time points. Dropping times shorter than 1e-14
+/// would verify x <= d.
 void a_short_violation() {
     const double t_final = 1e-9, end = t_final / 2 + 5e-15, v = 2e14;
-    const LinearSys sys(Tensor({{0.0, 1e9, 0.0}, {0.0, 0.0, 0.0}, {0.0, 0.0, 800 / t_final}}),
-                        Tensor({{0.0}, {0.0}, {0.0}}), Tensor({{1.0, 0.0, 0.0}}));
-    const Zonotope R0(Tensor({0.0, v / 1e9, 0.0}), Tensor::zeros({0, 3}));
+    const LinearSys sys(Tensor({{0.0, 1e9}, {0.0, 0.0}}), Tensor({{0.0}, {0.0}}),
+                        Tensor({{1.0, 0.0}}));
+    const Zonotope R0(Tensor({0.0, v / 1e9}), Tensor::zeros({0, 2}));
     const WarningHandler before = set_warning_handler([](const Message &) {});
     for (const bool holds : {false, true}) {
         const double d = holds ? 2 * v * end : v * end - 0.5;

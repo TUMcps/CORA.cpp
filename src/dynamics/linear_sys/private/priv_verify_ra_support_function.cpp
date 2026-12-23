@@ -4,14 +4,13 @@
 // directions l_k = (e^{A dt}')^k (C_s C)'. The step shrinks until every halfspace holds for the
 // whole horizon or a trajectory of R0 and the center of U hits one.
 //
-// Every system runs the certified loop first; its errors carry a growth bound of e^{A t}, by the
-// log norm mu. Where that allows no answer it runs again with a Lyapunov weight
-// (priv_verify_growth), then the second loop, without a proof, never on lean: a distance overflows,
-// or the error alone hides a distance at an unverified time, where smaller steps would help only at
-// absurd counts. This rule is tuning, no part of the proof; a pass that fails by its curvature only
-// shrinks its step. Departures from the proof, all to "not verified": the end of that loop, a
-// distance not finite, a step below 1e-12, a count of steps that is no int, a pass above the memory
-// limit kPassBytes (this one in the second loop too).
+// The errors carry a growth bound of e^{A t}, by an energy weight or the log norm mu. Where the
+// error alone hides a distance at an unverified time or a distance overflows, the algorithm runs
+// again with a Lyapunov weight (priv_verify_growth); smaller steps would help only at absurd
+// counts. This rule is tuning, no part of the proof; a pass that fails by its curvature only
+// shrinks its step. Departures from the proof, all to "not verified" with a warning: errors that
+// hide a distance with both bounds, a distance not finite, a step below 1e-12, a count of steps
+// that is no int, a pass above the memory limit kPassBytes.
 //
 // Syntax:
 //           res = priv_verify_ra_support_function(sys, params, specs, options);
@@ -46,7 +45,6 @@
 
 #include "cora/dynamics/linear_sys/algorithms/reach_avoid_support_function.h"
 #include "cora/dynamics/linear_sys/linear_sys.h"
-#include "cora/global/backend/lean.h"
 #include "cora/global/error.h"
 #include "cora/global/tensor/tensor.h"
 #include "cora/global/tensor/tolerance.h"
@@ -59,7 +57,6 @@
 #include "dynamics/linear_sys/private/priv_verify_energy.h" // IWYU pragma: keep
 #include "dynamics/linear_sys/private/priv_verify_exp_ball.h"
 #include "dynamics/linear_sys/private/priv_verify_growth.h"
-#include "dynamics/linear_sys/private/priv_verify_over_input.h"
 #include "dynamics/linear_sys/private/priv_verify_pass_memory.h"
 #include "dynamics/linear_sys/private/priv_verify_time.h"
 #include "global/exact_time.h"
@@ -96,16 +93,11 @@ Tensor aux_generator_columns(const Zonotope &Z) { return Z.generators().matrix_t
 
 // Constants and types -----------------------------------------------------------------------------
 
-constexpr int kMaxEta = 75;          // Taylor terms before a step size counts as not converged
-constexpr int kStepsStart = 100;     // steps of the first pass of the second loop
-constexpr double kShrinkFixed = 0.2; // step size factor of a pass that does not decide
-constexpr double kShrinkNonconverged = 0.2; // factor when a Taylor sum does not converge
-
 constexpr const char *kNotConverged = "the matrices of a step do not converge above the smallest "
                                       "step size";
 constexpr const char *kNoBound =
-    "the growth of the system over the time horizon is too large for the certified loop, "
-    "and the lean backend has no other";
+    "no growth bound of the system over the time horizon keeps the rounding errors below the "
+    "distance to a halfspace; a shorter time horizon may help";
 constexpr const char *kTooLarge =
     "a pass over the steps it needs would take more than 8 GiB of memory; a shorter time horizon "
     "or fewer specifications at once take less";
@@ -114,31 +106,30 @@ constexpr const char *kOverflow = "a distance to a halfspace overflowed";
 /// The windows of the rows, [start, end].
 using Windows = std::vector<std::array<double, 2>>;
 
-/// A matrix by rows of nonzeros.
-struct Csr {
-    std::vector<int64_t> row_ptr, col_idx;
-    std::vector<double> val;
-};
-
 /// A^i / i!, kept over the passes.
 struct Expmat {
     std::optional<VerifyPowers> powers;
     std::vector<double> scales; // balanceScalesFloat of A, for the remainders of F and G
-    // A by rows (CSR) when it is sparse: the powers then cost n nnz(A) instead of n^3.
-    bool sparse_a = false;
-    Csr a;
+    bool sparse_a = false;      // fewer than a tenth of the entries of A are nonzero
 };
+
+/// A^i / i! and the scales of A, and whether A is sparse.
+Expmat aux_expmat(const Tensor &A) {
+    const std::vector<double> a = A.data();
+    const int64_t n = A.shape()[0];
+    Expmat E;
+    E.powers.emplace(a, n);
+    E.scales = priv_verify_balance_scales(a, n);
+    const auto nonzeros = std::count_if(a.begin(), a.end(), [](double v) { return v != 0; });
+    E.sparse_a = double(nonzeros) < 0.1 * double(n) * double(n);
+    return E;
+}
 
 /// A matrix by rows, each stored from its first to its last nonzero column.
 struct Banded {
     int64_t n = 0;
     std::vector<int64_t> lo, hi, offset; // the columns [lo, hi) of row k start at val[offset[k]]
     std::vector<double> val;
-};
-
-/// An interval matrix as its center and radius.
-struct IntMat {
-    Tensor center, rad;
 };
 
 /// The halfspaces Cs y <= ds, row-major (nr, p), after every specification is a safe set, each with
@@ -149,91 +140,12 @@ struct SpecRows {
     int nr = 0;
 };
 
-/// What a pass propagates: the directions l_k as rows (k * nr + s), their products with R0's
-/// generators, and the distances of the affine solution and the curvature enlargement.
-struct Pass {
-    Tensor LT;
-    std::vector<double> ltg, affine_tp, Cbloat;
-};
-
 
 // Linear algebra ----------------------------------------------------------------------------------
 
 /// Whether every value is finite.
 bool aux_all_finite(const std::vector<double> &x) {
     return std::all_of(x.begin(), x.end(), [](double v) { return std::isfinite(v); });
-}
-
-
-// Sparse products ---------------------------------------------------------------------------------
-
-/// The nonzeros of the row-major (n, n) matrix m by rows.
-Csr aux_csr(const std::vector<double> &m, int64_t n) {
-    Csr c;
-    c.row_ptr.assign(1, 0);
-    for (int64_t i = 0; i < n; ++i) {
-        for (int64_t j = 0; j < n; ++j) {
-            if (m[i * n + j] != 0) {
-                c.col_idx.push_back(j);
-                c.val.push_back(m[i * n + j]);
-            }
-        }
-        c.row_ptr.push_back(static_cast<int64_t>(c.val.size()));
-    }
-    return c;
-}
-
-/// Keeps A in rows of nonzeros if fewer than a tenth of its entries are nonzero.
-void aux_init_sparse(Expmat &E, const Tensor &A) {
-    const int64_t n = A.shape()[0];
-    Csr c = aux_csr(A.data(), n);
-    if (c.val.size() < 0.1 * double(n) * double(n)) {
-        E.sparse_a = true;
-        E.a = std::move(c);
-    }
-}
-
-/// x B / d for a dense x (n, n); `empty(k)` says row k of B has no entries and `add(k, xik, row)`
-/// adds x_ik times it to a row of the result. Each entry adds its products in the order of k, but
-/// a block of 8 rows reads a row of B once, from the cache, and the blocks run in parallel.
-template <class Empty, class Add>
-std::vector<double> aux_mul_rows(const std::vector<double> &x, int64_t n, double d,
-                                 const Empty &empty, const Add &add) {
-    constexpr int64_t kRows = 8;
-    std::vector<double> out(n * n, 0.0);
-    const int64_t blocks = (n + kRows - 1) / kRows;
-    [[maybe_unused]] const int threads = threads_for(blocks, n * n);
-#pragma omp parallel for num_threads(threads) schedule(dynamic) if (threads > 1)
-    for (int64_t blk = 0; blk < blocks; ++blk) {
-        [[maybe_unused]] const VerifyFlushDenormals flush; // the flag is per thread
-        const int64_t i0 = blk * kRows, i1 = std::min(n, i0 + kRows);
-        for (int64_t k = 0; k < n; ++k) {
-            if (empty(k)) {
-                continue;
-            }
-            for (int64_t i = i0; i < i1; ++i) {
-                const double xik = x[i * n + k];
-                if (xik != 0) {
-                    add(k, xik, &out[i * n]);
-                }
-            }
-        }
-        for (int64_t e = i0 * n; e < i1 * n; ++e) {
-            out[e] /= d;
-        }
-    }
-    return out;
-}
-
-/// x B / d for a dense x (n, n) and a sparse B; B's rows skip the zero entries of x.
-std::vector<double> aux_mul_csr(const std::vector<double> &x, const Csr &B, int64_t n, double d) {
-    return aux_mul_rows(
-        x, n, d, [&](int64_t k) { return B.row_ptr[k] == B.row_ptr[k + 1]; },
-        [&](int64_t k, double xik, double *row) {
-            for (int64_t q = B.row_ptr[k]; q < B.row_ptr[k + 1]; ++q) {
-                row[B.col_idx[q]] += xik * B.val[q];
-            }
-        });
 }
 
 /// The rows of the (n, n) matrix m by band; the stored share of the entries is the density.
@@ -263,186 +175,18 @@ Banded aux_banded(const std::vector<double> &m, int64_t n) {
     return b;
 }
 
-/// x B / d for a dense x (n, n) and B by band: contiguous rows, which the compiler vectorizes;
-/// the zeros inside a band add zeros to the entries.
-std::vector<double> aux_mul_band(const std::vector<double> &x, const Banded &B, int64_t n,
-                                 double d) {
-    return aux_mul_rows(
-        x, n, d, [&](int64_t k) { return B.lo[k] == B.hi[k]; },
-        [&](int64_t k, double xik, double *row) {
-            const double *v = &B.val[B.offset[k]] - B.lo[k];
-            for (int64_t j = B.lo[k]; j < B.hi[k]; ++j) {
-                row[j] += xik * v[j];
-            }
-        });
-}
-
-/// The multiplications that square m are cheaper as sparse rows than as a dense product.
-bool aux_sparse_square_wins(const std::vector<double> &m, int64_t n) {
-    std::vector<double> row_count(n, 0.0), col_count(n, 0.0);
-    for (int64_t i = 0; i < n; ++i) {
-        for (int64_t j = 0; j < n; ++j) {
-            if (m[i * n + j] != 0) {
-                row_count[i] += 1;
-                col_count[j] += 1;
-            }
-        }
-    }
-    double flops = 0;
-    for (int64_t k = 0; k < n; ++k) {
-        flops += col_count[k] * row_count[k];
-    }
-    return flops < 0.1 * double(n) * double(n) * double(n);
-}
-
-
-// The exponential and the Taylor sums -------------------------------------------------------------
-
-/// e^{A time_step} by scaling and squaring with a Taylor series of the scaled A, whose terms are
-/// products with sparse A; the first squarings stay sparse too. A dense A uses the backend.
-Tensor aux_expm(const Tensor &A, const Expmat &E, double time_step) {
-    if (!E.sparse_a) {
-        return (A * time_step).expm();
-    }
-    const int64_t n = A.shape()[0];
-    // The scaled norm the series takes: 2^k / k! is below 1e-18 at k = 27.
-    const double theta = 2.0;
-    std::vector<double> col_sum(n, 0.0);
-    for (std::size_t q = 0; q < E.a.val.size(); ++q) {
-        col_sum[E.a.col_idx[q]] += std::abs(E.a.val[q]);
-    }
-    const double norm1 = *std::max_element(col_sum.begin(), col_sum.end()) * time_step;
-    const bool scaled = norm1 > theta && std::isfinite(norm1);
-    const int s = scaled ? static_cast<int>(std::ceil(std::log2(norm1 / theta))) : 0;
-    const double h = std::ldexp(time_step, -s);
-    // The Taylor series of e^{A h}: term_k = term_{k-1} (A h) / k, summed until it is negligible.
-    Csr X = E.a;
-    for (double &v : X.val) {
-        v *= h;
-    }
-    std::vector<double> sum(n * n, 0.0), term(n * n, 0.0);
-    for (int64_t i = 0; i < n; ++i) {
-        sum[i * n + i] = term[i * n + i] = 1.0;
-    }
-    for (int k = 1; k <= 60; ++k) {
-        term = aux_mul_csr(term, X, n, k);
-        double max_term = 0, max_sum = 0;
-        for (std::size_t i = 0; i < sum.size(); ++i) {
-            sum[i] += term[i]; // a NaN stays in the sum, so the stop may overlook it
-            max_term = std::max(max_term, std::abs(term[i]));
-            max_sum = std::max(max_sum, std::abs(sum[i]));
-        }
-        if (max_term <= numerics::kExpmTermRatio * max_sum) {
-            break;
-        }
-    }
-    // Square back up to e^{A time_step}; sparse products while they are cheaper than a dense one.
-    int squared = 0;
-    while (squared < s && aux_sparse_square_wins(sum, n)) {
-        const Csr c = aux_csr(sum, n);
-        const Banded b = aux_banded(sum, n);
-        sum = b.val.size() < 3 * c.val.size() ? aux_mul_band(sum, b, n, 1.0)
-                                              : aux_mul_csr(sum, c, n, 1.0);
-        ++squared;
-    }
-    Tensor result = Tensor::like(A, sum, {n, n});
-    for (; squared < s; ++squared) {
-        result = result.matmul(result);
-    }
-    return result;
-}
-
-
-// The solutions of a step ------------------------------------------------------------------------
-
-/// An interval matrix of lower and upper bounds as its center and radius.
-IntMat aux_center_radius(const Tensor &A, const VerifyCorrection &M) {
-    const int64_t n = A.shape()[0];
-    std::vector<double> rad(M.inf.size()), cen(M.inf.size());
-    for (std::size_t i = 0; i < rad.size(); ++i) {
-        rad[i] = 0.5 * (M.sup[i] - M.inf[i]);
-        cen[i] = M.inf[i] + rad[i];
-    }
-    return {Tensor::like(A, cen, {n, n}), Tensor::like(A, rad, {n, n})};
-}
-
-/// The interval matrices F (state) and G (input, if isu) of the curvature enlargement: Taylor sums
-/// with their stop and a remainder; false if a sum needs more than kMaxEta - 1 terms or its
-/// remainder fails.
-bool aux_intmat(const Tensor &A, bool isu, Expmat &E, double time_step, IntMat &F, IntMat &G) {
-    const std::optional<VerifyCorrection> f =
-        priv_verify_correction_state(*E.powers, E.scales, time_step);
-    if (!f) {
-        return false;
-    }
-    F = aux_center_radius(A, *f);
-    if (!isu) {
-        G = IntMat{A.zeros_like(), A.zeros_like()};
-        return true;
-    }
-    const std::optional<VerifyCorrection> g =
-        priv_verify_correction_input(*E.powers, E.scales, time_step);
-    if (!g) {
-        return false;
-    }
-    G = aux_center_radius(A, *g);
-    return true;
-}
-
-/// The particular solution int_0^dt e^{A s} ds X without A^-1 (wrong for a nearly singular A): the
-/// series for h = dt / 2^k with |A h| <= 1/2, doubled by P(2h) = P(h) + e^{Ah} P(h); empty if not
-/// finite. Its rounding error, of the order eps max(1, |A| dt) |P|, is in no distance.
-std::optional<Tensor> aux_particular(const Tensor &A, const Tensor &X, const Expmat &E,
-                                     double time_step) {
-    constexpr double kNorm = 0.5;
-    constexpr int kTerms = 20; // the next term is below 1e-26 |X| h
-    const std::vector<double> rows = A.abs().sum(-1, true).data();
-    double norm = 0;
-    for (double r : rows) {
-        norm = lean_maximum(norm, r * time_step);
-    }
-    if (!std::isfinite(norm)) {
-        return std::nullopt;
-    }
-    const int doublings = norm > kNorm ? static_cast<int>(std::ceil(std::log2(norm / kNorm))) : 0;
-    const double h = std::ldexp(time_step, -doublings);
-    // the series of the small step
-    Tensor term = X * h, P = term;
-    for (int k = 2; k <= kTerms; ++k) {
-        term = A.matmul(term) * (h / k);
-        P = P + term;
-    }
-    // the doublings
-    if (doublings > 0) {
-        Tensor D = aux_expm(A, E, h);
-        for (int k = 0; k < doublings; ++k) {
-            P = P + D.matmul(P);
-            D = D.matmul(D);
-        }
-    }
-    return aux_all_finite(P.data()) ? std::optional<Tensor>(P) : std::nullopt;
-}
-
 
 // Specifications ----------------------------------------------------------------------------------
 
-/// The halfspaces of the specifications as safe sets C y <= d, with unit normals if normalize (the
-/// sound algorithm keeps the rows, so the halfspace is exactly the specification's): an unsafe
+/// The halfspaces of the specifications as safe sets C y <= d, with their own normals: an unsafe
 /// set a'y <= b is the safe set -a'y <= -b.
-SpecRows aux_spec_rows(const std::vector<Specification> &specs, bool normalize = true) {
+SpecRows aux_spec_rows(const std::vector<Specification> &specs) {
     SpecRows rows;
-    // a halfspace with a unit normal: scaling does not change which points satisfy it
     auto add = [&](const SpecRow &h, double sign, const TimeSpan &window) {
-        const std::vector<double> &a = h.a; // a nonzero row of p entries (checked by verify)
-        double norm = 0;
-        for (double v : a) {
-            norm += v * v;
+        for (double v : h.a) { // a nonzero row of p entries (checked by verify)
+            rows.Cs.push_back(sign * v);
         }
-        norm = normalize ? std::sqrt(norm) : 1.0;
-        for (double v : a) {
-            rows.Cs.push_back(sign * v / norm);
-        }
-        rows.ds.push_back(sign * h.b / norm);
+        rows.ds.push_back(sign * h.b);
         rows.window.push_back({window.first, window.second});
         ++rows.nr;
     };
@@ -503,11 +247,6 @@ std::optional<int> aux_step_count(double steps) {
     return static_cast<int>(steps);
 }
 
-/// The largest step size <= time_step0 that hits t_final with a whole number of steps.
-double aux_time_step(double time_step0, double t_final) {
-    return t_final / std::ceil(t_final / time_step0);
-}
-
 /// The initial state c + G sign(l'G) of R0 that reaches the support value of row `row` of ltg.
 Tensor aux_extreme_x0(const Zonotope &R0, const std::vector<double> &ltg, std::size_t row) {
     const int64_t m0 = R0.nr_generators();
@@ -519,7 +258,6 @@ Tensor aux_extreme_x0(const Zonotope &R0, const std::vector<double> &ltg, std::s
     return aux_center_column(R0) +
            aux_generator_columns(R0).matmul(Tensor::like(aux_center_column(R0), sgn, {m0, 1}));
 }
-
 
 /// The hit of row `row` at time t; empty if its distance or the initial state is not finite.
 std::optional<Falsification> aux_falsification(const Zonotope &R0, const std::vector<double> &ltg,
@@ -537,8 +275,7 @@ std::optional<Falsification> aux_falsification(const Zonotope &R0, const std::ve
 /// The rows l_0 = l0, l_{k+1} = l_k D for k < N of one direction, row-major (N + 1, n), each
 /// entry summed as the backend's dense product (1, n) x (n, n) sums it: blocks of rows of D,
 /// the terms of a block in order from zero, the blocks added in order; zero terms are skipped.
-std::vector<double> aux_propagate(const std::vector<double> &l0, const Banded &D, int N,
-                                  bool flush = true) {
+std::vector<double> aux_propagate(const std::vector<double> &l0, const Banded &D, int N) {
     const int64_t n = D.n;
     const int64_t block = n < 128 ? n : (n * 8 < 32000 ? 16 : 4);
     std::vector<double> lt(std::size_t(N + 1) * n, 0.0);
@@ -546,10 +283,6 @@ std::vector<double> aux_propagate(const std::vector<double> &l0, const Banded &D
     [[maybe_unused]] const int threads = threads_for(n, static_cast<long long>(D.val.size()));
 #pragma omp parallel num_threads(threads) if (threads > 1)
     {
-        std::optional<VerifyFlushDenormals> flushing; // the flag is per thread
-        if (flush) {
-            flushing.emplace();
-        }
 #ifdef _OPENMP
         const int64_t t = omp_get_thread_num(), nt = omp_get_num_threads();
 #else
@@ -584,94 +317,6 @@ std::vector<double> aux_propagate(const std::vector<double> &l0, const Banded &D
         }
     }
     return lt;
-}
-
-
-// Propagation -------------------------------------------------------------------------------------
-
-/// Propagates the directions for N steps and gathers the distances of the affine solution
-/// (time points) and of the curvature enlargement (time intervals) to every halfspace.
-Pass aux_pass(const Zonotope &R0, const Tensor &l_t, const std::vector<double> &ds, bool isu,
-              const Tensor &Delta, const Tensor &Pu, const Tensor &u, const IntMat &F,
-              const IntMat &G, int N, bool host_rows) {
-    const int S = static_cast<int>(ds.size());
-    const int64_t m0 = R0.nr_generators();
-    Pass pass;
-    const int64_t n = Delta.shape()[0];
-    // one direction of a sparse system on Eigen: the banded rows of Delta on the host, in threads
-    const bool host = host_rows && Delta.products_as_eigen();
-    const Banded D = (S == 1 && n >= 128 && host) ? aux_banded(Delta.data(), n) : Banded{};
-    const bool wide = !D.val.empty() && threads_for(n, static_cast<long long>(D.val.size())) > 1;
-    if (!D.val.empty() && (wide || double(D.val.size()) < 0.6 * double(n) * double(n))) {
-        pass.LT = Tensor::like(l_t, aux_propagate(l_t.data(), D, N), {N + 1, n});
-    } else {
-        std::vector<Tensor> rows{l_t};
-        for (int k = 0; k < N; ++k) {
-            rows.push_back(rows.back().matmul(Delta));
-        }
-        pass.LT = Tensor::concat(rows, -2);
-    }
-    const std::vector<double> ltc = pass.LT.matmul(aux_center_column(R0)).data();
-    pass.ltg = pass.LT.matmul(aux_generator_columns(R0)).data();
-
-    // The accumulated particular solution of the constant input, projected on l.
-    std::vector<double> PuProj;
-    if (isu && N > 0) {
-        std::vector<Tensor> cols;
-        Tensor P = Pu.zeros_like();
-        cols.reserve(N);
-        for (int k = 0; k < N; ++k) {
-            cols.push_back(P = Delta.matmul(P) + Pu);
-        }
-        PuProj = l_t.matmul(Tensor::concat(cols, -1)).data();
-    }
-    pass.affine_tp.assign(std::size_t(N + 1) * S, 0.0);
-    for (int k = 0; k <= N; ++k) {
-        for (int s = 0; s < S; ++s) {
-            const std::size_t r = std::size_t(k) * S + s;
-            double sum_abs = 0;
-            for (int64_t j = 0; j < m0; ++j) {
-                sum_abs += std::abs(pass.ltg[r * m0 + j]);
-            }
-            const double Pus = (isu && k > 0) ? PuProj[std::size_t(s) * N + (k - 1)] : 0.0;
-            pass.affine_tp[r] = -ds[s] + ltc[r] + sum_abs + Pus;
-        }
-    }
-
-    // The curvature term F R0 + G u, evaluated along l_k for k < N.
-    const Tensor cx = F.center.matmul(aux_center_column(R0)),
-                 G1x = F.center.matmul(aux_generator_columns(R0));
-    const Tensor G2x = F.rad.matmul(
-        Tensor::concat({aux_center_column(R0), aux_generator_columns(R0)}, -1).abs().sum(-1, true));
-    std::vector<Tensor> W{cx, G2x};
-    if (isu) {
-        W.push_back(G.center.matmul(u));
-        W.push_back(G.rad.matmul(u.abs()));
-    }
-    // the boxes F_r |X0| and G_r |u| about the origin have the support |l|' v, not |l' v| (CORA)
-    std::vector<Tensor> Wc{cx}, Wr{G2x};
-    if (isu) {
-        Wc.push_back(W[2]);
-        Wr.push_back(W[3]);
-    }
-    const int64_t nw = static_cast<int64_t>(Wc.size());
-    const std::vector<double> lw = pass.LT.matmul(Tensor::concat(Wc, -1)).data();
-    const std::vector<double> lr = pass.LT.abs().matmul(Tensor::concat(Wr, -1)).data();
-    const std::vector<double> lg1 = pass.LT.matmul(G1x).data();
-    pass.Cbloat.assign(std::size_t(N) * S, 0.0);
-    for (std::size_t r = 0; r < pass.Cbloat.size(); ++r) {
-        double sum_abs = 0;
-        for (int64_t j = 0; j < m0; ++j) {
-            sum_abs += std::abs(lg1[r * m0 + j]);
-        }
-        double c = lw[r * nw] + sum_abs + lr[r * nw];
-        if (isu) {
-            c = (c + lw[r * nw + 1]) + lr[r * nw + 1];
-        }
-        pass.Cbloat[r] = c;
-    }
-    // per row the bound is the center term, the absolute generator sums and the particular terms
-    return pass;
 }
 
 
@@ -959,7 +604,7 @@ SoundPass aux_sound_pass(const Tensor &A, Expmat &E, const SoundRun &run, const 
     Tensor LT;
     if (!Db.val.empty() && (threads_for(nd, static_cast<long long>(Db.val.size())) > 1 ||
                             double(Db.val.size()) < 0.6 * double(nd) * double(nd))) {
-        LT = Tensor::like(run.L, aux_propagate(run.L.data(), Db, N, false), {N + 1, n});
+        LT = Tensor::like(run.L, aux_propagate(run.L.data(), Db, N), {N + 1, n});
     } else {
         std::vector<Tensor> rows{run.L};
         for (int64_t k = 0; k < N; ++k) {
@@ -1383,394 +1028,44 @@ SoundVerdict aux_verify_sound(const LinearSys &sys, const Zonotope &R0, const Zo
 }
 
 
-// The run -----------------------------------------------------------------------------------------
-
-/// One run of the verification by supports: the step size is tried, the distances are checked, and
-/// the step shrinks until every halfspace holds or one is hit.
-struct SfRun {
-    // the problem and what it is run with
-    const LinearSys &sys;
-    const Zonotope &R0;
-    const Zonotope &U;
-    const double t_final;
-    const ExactTime horizon; // t_final
-    ExactTime tf;            // it, or the last unverified time without an uncertain input
-    const std::vector<Specification> &specs;
-    std::chrono::steady_clock::time_point start;
-    VerifyResult res;
-    // the system and its input in canonical form
-    const Tensor &A;
-    CanonicalInput input;
-    int64_t p;
-    const Tensor &u, &GU;
-    bool is_u, isu;
-    // the halfspaces and the directions of the support function evaluations
-    SpecRows rows;
-    int S;
-    Tensor CsT, l_t;
-    const std::vector<double> &ds;
-    // the powers of A, and what the verdict is made of
-    Expmat E;
-    std::optional<VerifyFlushDenormals> flush;
-    double time_step;
-    std::vector<ExactIntervals> unsat;
-    bool decided = false;
-    // the pass with the current step size
-    int N = 0;
-    IntMat F, G;
-    Tensor Delta, Pu;
-    Pass pass;
-    std::vector<double> over_pu;
-
-    /// The run for the system: x' = A x + u, u in B U (u_trans = B center(U), GU = B
-    /// generators(U)), the directions l = (Cs C)' of the support function evaluations per
-    /// halfspace, A^i / i!.
-    SfRun(const LinearSys &sys_, const Zonotope &R0_, const Zonotope &U_, double t_final_,
-          const std::vector<Specification> &specs_)
-        : sys(sys_), R0(R0_), U(U_), t_final(t_final_), horizon(t_final_), tf(t_final_),
-          specs(specs_), start(std::chrono::steady_clock::now()), A(sys_.A()),
-          input(priv_canonical_input(sys_, U_)), p(input.p), u(input.u_trans), GU(input.GU),
-          is_u(GU.shape()[1] > 0), isu(u.abs().sum().item() != 0), rows(aux_spec_rows(specs_)),
-          S(rows.nr), CsT(Tensor::like(A, rows.Cs, {S, p})),
-          l_t(sys_.C() ? CsT.matmul(*sys_.C()) : CsT), // (S, n)
-          ds(rows.ds), time_step(aux_time_step(t_final_ / kStepsStart, t_final_)),
-          unsat(aux_open_times(rows, t_final_)) {
-        E.powers.emplace(A.data(), A.shape()[0]);
-        E.scales = priv_verify_balance_scales(A.data(), A.shape()[0]);
-        aux_init_sparse(E, A);
+/// `first`, or where its bound is out of reach the run with a Lyapunov weight of
+/// priv_verify_growth; if that has none or is out of reach too, a warning says why.
+VerifyResult aux_weighted_run(const LinearSys &sys, const Zonotope &R0, const Zonotope &U,
+                              double t_final, const SpecRows &rows,
+                              const alg::ReachAvoidSupportFunction &options, Expmat &E,
+                              std::chrono::steady_clock::time_point start, SoundVerdict first) {
+    if (!first.out_of_reach) {
+        return first.res;
     }
-
-    /// The loop without a proof ends: the computation time is stored.
-    void finish() {
-        res.computation_time = priv_seconds_since(start);
-        if (res.verified || res.falsification) {
-            res.decided_by = VerifyLoop::second;
-        }
-        decided = true;
+    const Tensor &A = sys.A();
+    const std::optional<VerifyGrowth> weight =
+        priv_verify_growth(A.data(), E.scales, A.shape()[0], t_final);
+    if (weight) {
+        first = aux_verify_sound(sys, R0, U, t_final, rows, options, E, start, weight);
     }
-
-    /// The proven algorithm, where its growth bound is out of reach again with a Lyapunov weight;
-    /// true if it ends the run. Else the loop without a proof goes on, but not on lean, where a
-    /// verdict needs a theorem.
-    bool proven_run(const alg::ReachAvoidSupportFunction &options) {
-        const SpecRows exact = aux_spec_rows(specs, false);
-        SoundVerdict proven = aux_verify_sound(sys, R0, U, t_final, exact, options, E, start);
-        if (proven.out_of_reach) {
-            const std::optional<VerifyGrowth> weight =
-                priv_verify_growth(A.data(), E.scales, A.shape()[0], t_final);
-            if (weight) {
-                proven = aux_verify_sound(sys, R0, U, t_final, exact, options, E, start, weight);
-            }
-        }
-        res = std::move(proven.res);
-        if (proven.out_of_reach && certifies(A)) {
-            aux_warn_undecided(kNoBound);
-        }
-        return !proven.out_of_reach || certifies(A);
+    if (first.out_of_reach) {
+        aux_warn_undecided(kNoBound);
     }
-
-    /// The loop without a proof flushes denormals.
-    void start_loop() { flush.emplace(); }
-
-    /// The distance of the initial output set to each halfspace: > 0 means it is already violated.
-    void check_initial_set() {
-        const std::vector<double> lc = l_t.matmul(aux_center_column(R0)).data();
-        const std::vector<double> lg = l_t.matmul(aux_generator_columns(R0)).data();
-        const int64_t m0 = R0.nr_generators();
-        for (int s = 0; s < S; ++s) {
-            double sum_abs = 0;
-            for (int64_t j = 0; j < m0; ++j) {
-                sum_abs += std::abs(lg[s * m0 + j]);
-            }
-            const double distance = -ds[s] + lc[s] + sum_abs;
-            if (distance > 0 && rows.window[s][0] <= 0 &&
-                falsified(lg, std::size_t(s), 0.0, distance)) {
-                return;
-            }
-        }
-    }
-
-    /// Whether the halfspace s is required at the time point k (the last one may lie past the
-    /// horizon).
-    bool required(int s, int k) const {
-        const ExactTime t = ExactTime(time_step).times(static_cast<std::uint32_t>(k));
-        return t <= horizon && aux_required(rows.window[s], t);
-    }
-
-    /// Ends the run with the hit of row `row` of ltg at time t, if its numbers are finite.
-    bool falsified(const std::vector<double> &ltg, std::size_t row, double t, double distance) {
-        res.falsification = aux_falsification(R0, ltg, row, t, distance);
-        if (res.falsification) {
-            finish();
-        }
-        return res.falsification.has_value();
-    }
-
-    /// Ends the run without a verdict.
-    void undecided(const char *reason) {
-        aux_warn_undecided(reason);
-        finish();
-    }
-
-    /// Shrinks the step of a sum that does not converge, down to the smallest step size.
-    void shrink_nonconverged() {
-        if (!aux_shrink(time_step, kShrinkNonconverged)) {
-            undecided(kNotConverged);
-        }
-    }
-
-    /// Whether the pass with this many products per row stays below the memory limit; if not, the
-    /// run ends without a verdict.
-    bool fits(int64_t columns) {
-        if (priv_verify_pass_bytes(N, S, A.shape()[0], columns) <= kPassBytes) {
-            return true;
-        }
-        undecided(kTooLarge);
-        return false;
-    }
-
-    /// Counts the pass: the number of steps of the step size time_step; false if no int holds it or
-    /// the memory limit does not.
-    bool begin_pass() {
-        const std::optional<int> count = aux_steps_to(tf, time_step);
-        if (!count) {
-            finish();
-            return false;
-        }
-        ++res.iterations;
-        N = *count;
-        res.time_step = time_step;
-        res.num_steps = N;
-        // along every row: the center and the generators, themselves and in F, the boxes, the input
-        return fits(2 * (1 + R0.nr_generators()) + 3 + 2 * GU.shape()[1]);
-    }
-
-    /// The interval matrices first, so a step they reject never pays for e^{A dt}; false if the
-    /// step shrank.
-    bool interval_matrices() {
-        if (!aux_intmat(A, isu, E, time_step, F, G)) {
-            shrink_nonconverged();
-            return false;
-        }
-        Delta = aux_expm(A, E, time_step);
-        return true;
-    }
-
-    /// The constant input solution; false if a slow sum shrank the step.
-    bool constant_input() {
-        Pu = u.zeros_like();
-        if (isu) {
-            const std::optional<Tensor> P = aux_particular(A, u, E, time_step);
-            if (!P) {
-                shrink_nonconverged();
-                return false;
-            }
-            Pu = *P;
-        }
-        return true;
-    }
-
-    /// The affine solution at the time points.
-    void affine_solution() { pass = aux_pass(R0, l_t, ds, isu, Delta, Pu, u, F, G, N, E.sparse_a); }
-
-    /// Whether the affine solution hits a halfspace.
-    bool hit() { return affine_hit(); }
-
-    /// The outer distance per step: the larger end point plus curvature and the solution of the
-    /// input; false if the input decides the pass.
-    bool outer_distances() {
-        over_pu.assign(std::size_t(N + 1) * S, 0.0);
-        return !is_u || input_solution();
-    }
-
-    /// Time intervals whose outer distance is below 0 for every halfspace are verified.
-    void verify_intervals() { remove_verified(); }
-
-    /// Verified for every halfspace, else the step shrinks (the horizon too, without input).
-    void conclude() {
-        if (!all_verified()) {
-            if (!aux_shrink(time_step, kShrinkFixed)) {
-                finish();
-            }
-            return;
-        }
-        res.verified = true;
-        finish();
-    }
-
-    /// A positive distance of the affine solution at a time point is a hit.
-    bool affine_hit() {
-        for (int k = 1; k <= N; ++k) {
-            for (int s = 0; s < S; ++s) {
-                const std::size_t r = std::size_t(k) * S + s;
-                const double distance = pass.affine_tp[r];
-                if (distance > 0 && required(s, k) &&
-                    falsified(pass.ltg, r, time_step * k, distance)) {
-                    return true;
-                }
-            }
-        }
-        return false;
-    }
-
-    /// The particular solutions of the input set: the inner approximation reaching a halfspace is a
-    /// hit; the outer one is returned in over_pu. False if the pass stops: a sum is slow (the step
-    /// shrinks) or a hit is found.
-    bool input_solution() {
-        const std::optional<Tensor> under_g = aux_particular(A, GU, E, time_step);
-        if (!under_g) {
-            shrink_nonconverged();
-            return false;
-        }
-        const std::optional<Tensor> over_g = priv_verify_over_input(A, GU, E.scales, time_step);
-        if (!over_g) {
-            shrink_nonconverged();
-            return false;
-        }
-        if (!fits(2 * (1 + R0.nr_generators()) + 3 + GU.shape()[1] + over_g->shape()[1])) {
-            return false;
-        }
-        // Both sums accumulate over the steps; index k is the solution at t_k.
-        std::vector<double> under_pu(std::size_t(N + 1) * S, 0.0);
-        const std::vector<double> d_under = pass.LT.matmul(*under_g).abs().sum(-1, true).data();
-        const std::vector<double> d_over = pass.LT.matmul(*over_g).abs().sum(-1, true).data();
-        for (int k = 1; k <= N; ++k) {
-            for (int s = 0; s < S; ++s) {
-                const std::size_t r = std::size_t(k) * S + s, prev = r - S;
-                under_pu[r] = under_pu[prev] + d_under[prev];
-                over_pu[r] = over_pu[prev] + d_over[prev];
-            }
-        }
-        // The inner approximation of the solution at the time points reaches a halfspace.
-        for (int k = 0; k <= N; ++k) {
-            for (int s = 0; s < S; ++s) {
-                const std::size_t r = std::size_t(k) * S + s;
-                const double distance = pass.affine_tp[r] + under_pu[r];
-                if (distance > 0 && required(s, k) &&
-                    falsified(pass.ltg, r, time_step * k, distance)) {
-                    return false;
-                }
-            }
-        }
-        return true;
-    }
-
-    /// Removes the steps whose outer distance is below 0 from the unverified times; an overflow in
-    /// one of them ends the run.
-    void remove_verified() {
-        std::vector<std::vector<double>> worst(S, std::vector<double>(N));
-        bool all_neg = true;
-        for (int s = 0; s < S; ++s) {
-            for (int k = 0; k < N; ++k) {
-                const std::size_t r = std::size_t(k) * S + s, next = r + S;
-                const double a = pass.affine_tp[r] + pass.Cbloat[r];
-                const double b = pass.affine_tp[next] + pass.Cbloat[r];
-                worst[s][k] = lean_maximum(a, b) + over_pu[next];
-                if (!(std::isfinite(a) && std::isfinite(b) && std::isfinite(worst[s][k]))) {
-                    undecided(kOverflow);
-                    return;
-                }
-                all_neg = all_neg && worst[s][k] < 0;
-            }
-        }
-        for (int s = 0; s < S; ++s) {
-            bool spec_neg = true;
-            for (double w : worst[s]) {
-                spec_neg = spec_neg && w < 0;
-            }
-            // Without an uncertain input the verified set is cleared only if all are verified.
-            if (is_u ? spec_neg : all_neg) {
-                unsat[s].clear();
-                continue;
-            }
-            // the times are exact: rounded ones would leave slivers, or lose them
-            const ExactTime step(time_step);
-            ExactTime t0;
-            for (int k = 0; k < N; ++k) {
-                const ExactTime t1 = t0 + step;
-                if (worst[s][k] < 0) {
-                    priv_verify_setdiff(unsat[s], t0, t1);
-                }
-                t0 = t1;
-            }
-        }
-    }
-
-    /// Whether no specification has an unverified time left; without an uncertain input the
-    /// horizon shrinks to the last unverified time.
-    bool all_verified() {
-        bool all = true;
-        ExactTime last;
-        for (const ExactIntervals &iv : unsat) {
-            if (!iv.empty()) {
-                all = false;
-                last = last < iv.back()[1] ? iv.back()[1] : last;
-            }
-        }
-        if (all) {
-            return true;
-        }
-        if (!is_u) {
-            tf = last;
-        }
-        return false;
-    }
-};
+    return first.res;
+}
 
 } // namespace
 
 
 // ===========================================  MAIN  =========================================== //
 
-// NOLINT(length): one call per step of a pass
 VerifyResult priv_verify_ra_support_function(const LinearSys &sys, const Zonotope &R0,
                                              const Zonotope &U, double t_final,
                                              const std::vector<Specification> &specs,
                                              const alg::ReachAvoidSupportFunction &options) {
-    // 1. the run: the canonical system, the directions of the support functions, A^i / i!
-    SfRun run(sys, R0, U, t_final, specs);
-    // 2. the proven algorithm first, for every system
-    if (run.proven_run(options)) {
-        return run.res;
-    }
-    // 3. the loop without a proof, where the growth bound is out of reach; it flushes denormals
-    run.start_loop();
-    // 4. the initial set may violate a halfspace already
-    run.check_initial_set();
-    // 5. the step size shrinks until every halfspace holds for the whole horizon or one is hit
-    while (!run.decided) {
-        // a. the number of steps of the step size
-        if (!run.begin_pass()) {
-            continue;
-        }
-        // b. the interval matrices first, so a rejected step never pays for e^{A dt}
-        if (!run.interval_matrices()) {
-            continue;
-        }
-        // c. the constant input solution; a slow sum shrinks the step
-        if (!run.constant_input()) {
-            continue;
-        }
-        // d. the affine solution at the time points
-        run.affine_solution();
-        // e. a positive distance is a hit
-        if (run.hit()) {
-            continue;
-        }
-        // f. the outer distance per step: the larger end point plus curvature and the solution
-        if (!run.outer_distances()) {
-            continue;
-        }
-        // g. time intervals whose outer distance is below 0 for every halfspace are verified
-        run.verify_intervals();
-        if (run.decided) { // by an overflow
-            continue;
-        }
-        // h. verified for every halfspace, else the step shrinks (the horizon too, without input)
-        run.conclude();
-    }
-    // 6. the verdict, with its statistics
-    return run.res;
+    // 1. the halfspaces as rows, A^i / i! and the scales
+    const auto start = std::chrono::steady_clock::now();
+    const SpecRows rows = aux_spec_rows(specs);
+    Expmat E = aux_expmat(sys.A());
+    // 2. the run with the energy weight or the log norm of the system
+    const SoundVerdict run = aux_verify_sound(sys, R0, U, t_final, rows, options, E, start);
+    // 3. its verdict; where the errors outgrow a distance, that of the run with a Lyapunov weight
+    return aux_weighted_run(sys, R0, U, t_final, rows, options, E, start, run);
 }
 
 } // namespace cora::dynamics

@@ -4,7 +4,7 @@
 // machine has. The estimate is checked on hand-computed sizes, up to those that no 64-bit integer
 // holds. Then verify on 50 undamped oscillators (100 states) against 50000 halfspaces: the first
 // pass of 128 steps would take more than the limit, so the run ends at once as unknown, with a
-// warning, by both loops, on eigen and on lean. With 20 of the halfspaces it is verified, and a
+// warning, on eigen and on lean. With 20 of the halfspaces it is verified, and a
 // tight case of two states is falsified by a pass of 16384 steps.
 
 // Authors:       Claude Opus 5.6
@@ -91,15 +91,14 @@ struct Outcome {
     double seconds = 0;
 };
 
-/// x_i' = x_{i+1}, x_{i+1}' = -x_i for every pair from the point (1, 0, 0, ...), whose last state
-/// grows by `rate` instead, against `rows` halfspaces x_j <= 1.01 until t = 10.
-Outcome aux_oscillators(std::int64_t n, std::int64_t rows, double rate) {
+/// x_i' = x_{i+1}, x_{i+1}' = -x_i for every pair from the point (1, 0, 0, ...), against `rows`
+/// halfspaces x_j <= 1.01 until t = 10.
+Outcome aux_oscillators(std::int64_t n, std::int64_t rows) {
     std::vector<double> a(std::size_t(n * n), 0.0), x0(std::size_t(n), 0.0);
     for (std::int64_t i = 0; i + 1 < n; i += 2) {
         a[std::size_t(i * n + i + 1)] = 1;
         a[std::size_t((i + 1) * n + i)] = -1;
     }
-    a[std::size_t(n * n - 1)] = rate;
     x0[0] = 1;
     // the halfspaces, one safe set
     std::vector<double> h(std::size_t(rows * n), 0.0);
@@ -126,24 +125,15 @@ Outcome aux_oscillators(std::int64_t n, std::int64_t rows, double rate) {
 /// system has its verdict.
 void a_pass_above_the_limit(const std::string &backend) {
     const BackendScope scope(backend);
-    // both by the certified loop; the small case at rate 800 by the second one, not on lean
-    for (const double rate : {0.0, 800.0}) {
-        if (rate > 0 && backend == "lean") {
-            continue;
-        }
-        const std::string at = backend + ", rate " + std::to_string(int(rate)) + ": ";
-        const Outcome big = aux_oscillators(100, 50000, rate);
-        check(!big.result.verified && !big.result.falsification && !big.result.decided_by,
-              at + "unknown above the limit");
-        check(big.warnings.find("8 GiB of memory") != std::string::npos &&
-                  big.warnings.find("a shorter time horizon") != std::string::npos,
-              at + "the warning: " + big.warnings);
-        // at rate 800 the series of the first step size, 10 / 128, does not converge
-        check(big.result.iterations == (rate > 0 ? 2 : 1) && big.seconds < 60,
-              at + "it ends in the first pass that has its matrices");
-        const Outcome small = aux_oscillators(100, 20, rate);
-        check(small.result.verified && small.warnings.empty(), at + "verified below the limit");
-    }
+    const Outcome big = aux_oscillators(100, 50000);
+    check(!big.result.verified && !big.result.falsification && !big.result.decided_by,
+          backend + ": unknown above the limit");
+    check(big.warnings.find("8 GiB of memory") != std::string::npos &&
+              big.warnings.find("a shorter time horizon") != std::string::npos,
+          backend + ": the warning: " + big.warnings);
+    check(big.result.iterations == 1 && big.seconds < 60, backend + ": it ends in the first pass");
+    const Outcome small = aux_oscillators(100, 20);
+    check(small.result.verified && small.warnings.empty(), backend + ": verified below the limit");
 }
 
 /// A long pass below the limit runs: x' = x + y, y' = x + y grows to e^{2 T}, above the bound at

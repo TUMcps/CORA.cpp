@@ -49,7 +49,7 @@ Specification aux_spec(double d, bool as_unsafe) {
 }
 
 /// verify of x' = a x from 1 up to t_final; a second state z' = rate z from 0, no output, whose
-/// rate decides the loop.
+/// rate scales the bound of the rounding errors.
 VerifyResult aux_verify(double a, double t_final, const std::vector<Specification> &specs,
                         const alg::LinearVerify &alg = kSupport, double rate = 0) {
     return LinearSys(Tensor({{a, 0.0}, {0.0, rate}}), Tensor({{0.0}, {0.0}}), Tensor({{1.0, 0.0}}))
@@ -67,8 +67,7 @@ void aux_check(const std::string &name, double a, double t_final, double d, doub
         const std::string w = name + (as_unsafe ? " (unsafe): " : " (safe): ");
         check(r.verified == holds, w + "verified");
         check(r.falsification.has_value() == !holds, w + "falsified");
-        check(r.decided_by == (rate > 0 ? VerifyLoop::second : VerifyLoop::certified),
-              w + "the loop that decides");
+        check(r.decided_by == VerifyLoop::certified, w + "by the certified loop");
         if (r.falsification) {
             const double t = r.falsification->time;
             check(t0 <= t && t <= t1, w + "the time of the hit is in the window");
@@ -89,8 +88,7 @@ void windows_decide() {
     aux_check("decay, past the horizon, violated", -1, 3, 0.04, 2.5, 7, false);
 }
 
-/// The windows on a growing state: by the certified loop, and with the rate 300, whose bound
-/// e^{900} overflows, by the second one.
+/// The windows on a growing state, alone and beside one that grows more.
 void windows_decide_on_growth(double rate) {
     aux_check("growth, holds until 1", 1, 3, 5, 0, 1, true, rate);
     aux_check("growth, violated in [0, 2]", 1, 3, 5, 0, 2, false, rate);
@@ -148,7 +146,7 @@ int main() {
         other_windows_are_refused();
     }
     const BackendScope eigen("eigen");
-    windows_decide_on_growth(300);
+    windows_decide_on_growth(12);
     check(aux_verify(-1, 3, {aux_spec(1.1, false).with_time(0, 3)}, alg::ReachAvoidZonotope{})
               .verified,
           "a window that covers the horizon, zonotopes");
