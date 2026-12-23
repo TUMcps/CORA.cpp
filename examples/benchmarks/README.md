@@ -77,7 +77,7 @@ The expected verdict is that of the ARCH-COMP26 AFF report (Althoff, Carraro, Fo
 Schilling, "ARCH-COMP26 Category Report: Continuous and Hybrid Systems with Linear Continuous Dynamics",
 EPiC Series in Computing 110, pp. 28-51), whose CORA and JuliaReach times were run on the same machine as
 CORA.cpp's. The verdict of CORA.cpp is CORA's `res`; every one equals MATLAB CORA's on the script
-(ARCH23: the ISU instances, RAND02, SRU01 and SRU02, PLAN01 and BRKNP01 are not verified; PLAN01 and BRKNP01: below; BRKNP01 is verified here).
+(ARCH23: the ISU instances, RAND02, SRU01 and SRU02, PLAN01 and BRKNP01 are not verified; PLAN01 and BRKNP01: below, both verified here).
 ARCH26 has no ISS, uses the new RND01-06 instead of RAND01/02 (RND[c], the competition's instances) and adds HEAT04 (heat50, 125 000
 states, Krylov), which runs here (its `A` is built from the mesh, not stored). The other instances
 here stay those of the ARCH23 scripts.
@@ -164,7 +164,7 @@ for both steps, 5e-5, 3e-4 and 1e-2, where both verify (closed form 4.3e-6, 9.6e
 | PLAA01_BND50 | 1 | 1 | 3.02 | 25/37 bit-exact, 12 property | - | 7.77 | 7.77 (CORA) | 2.58 |
 | PLAD01_BND30 | 1 | 1 | 0.144 | 19/27 bit-exact, 8 property | - | 4.03 | 4.03 (CORA) | 28.1 |
 | PLAD01_BND42 | 1 | 1 | 0.0273 | 19/27 bit-exact, 8 property | - | 3.07 | 0.05 (JuliaReach) | 1.83 |
-| PLAN01 | 1 (script: 0) | 0 | - | 38/54 bit-exact, 16 property | 173 | 162 | - | - |
+| PLAN01 | 1 (script: 0) | 1 | - | 38/54 bit-exact, 16 property | 173 | 162 | - | - |
 | GRBX01 | 1 | 1 | 0.0688 [b] | 34/57 bit-exact, 23 property | - | 2.28 | 2.28 (CORA) | 33.1 |
 | GRBX02 | 1 | 1 | 0.0631 [b] | 34/57 bit-exact, 23 property | - | 2.44 | 2.44 (CORA) | 38.7 |
 | BRKDC01 | 1 | 1 | 0.290 | 11/17 bit-exact, 6 property | - | 22.66 | 0.1 (JuliaReach) | 0.345 |
@@ -186,13 +186,11 @@ not at `nearest`, which is rounding noise, not a property of the instance.
 
 [e] RAND01, RAND02, RND01: the sound zonotope verify (CORALean's `verifyZonotopePassFloat` on CORA's grid, Farkas/SAT certificates, checked witnesses) adds about 0.5-7 ms to CORA's algorithm on these instances.
 
-**PLAN01** is at present not verified by CORA.cpp either (verdict 0). Only its 50 s part is proven: the
-invariant step for all later times tests the containment of projections, as the script does, which proves
-none of the set. With the proven steps for varying
-parameters and `taylor_terms = 4` (the script's 3 gives -262.9) its 50 s reach stays above -48.06, but the
-invariant stage reads -61.5: its first window pairs the generators of the set with others' images, which
-CORALean's next release changes (then -48.6, verdict 1). The measurements below are of the unproven steps
-before.
+**PLAN01** verifies (verdict 1) with the proven steps for varying parameters and `taylor_terms = 4`
+(the script's 3 gives -262.9): the 50 s reach stays above -48.06 and the invariant stage reads -48.6.
+Only the 50 s part is proven: the invariant step for all later times tests the containment of
+projections, as the script does, which proves none of the set. The measurements below are of the
+unproven steps before.
 
 **PLAN01** is not verified by CORA's ARCH23 script, MATLAB R2024b, CORA v2026.1.0 on this machine
 (verdict 0, the CORA column), and CORA.cpp with the script's options agrees: its 50 s reach with

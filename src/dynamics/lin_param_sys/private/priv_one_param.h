@@ -38,6 +38,11 @@
 #include "cora/global/tensor/tensor.h"
 #include "cora/sets/zonotope/zonotope.h"
 
+#include <map>
+#include <memory>
+#include <mutex>
+#include <utility>
+
 namespace cora::dynamics {
 
 /// A zonotope c (n), G (h, n) with the box [lo, hi] (n) that it holds apart from its generators.
@@ -58,6 +63,8 @@ struct LinParamOneMaps {
     Tensor c, G, lo, hi;
     /// The input solution of a step, reduced; its box is zero.
     LinParamBoxed input;
+    /// The scales s (n) of the balanced states y = x / s the steps run in, else undefined.
+    Tensor scales;
 };
 
 /// The time-interval set of a window whose box is not zero, as the next step maps it.
@@ -66,9 +73,34 @@ struct LinParamOneWindow {
     LinParamBoxed set;
 };
 
-/// Whether the steps of the system are those of one constant parameter (or of varying ones): not
-/// for one constant parameter whose Taylor order is above 10, which is warned about.
-bool priv_one_param_applies(const LinParamSys &sys, const alg::LinParamStandard &alg);
+/// The series of one constant parameter for one step size (priv_one_param.cpp).
+struct LinParamOneSeries;
+
+/// The series of a system per time_step and taylor_terms, computed once: a reach that starts many
+/// times with the same step sizes, as a sampled controller does, shares them.
+struct LinParamOneCache {
+    std::mutex mutex;
+    std::map<std::pair<double, int>, std::shared_ptr<const LinParamOneSeries>> series;
+
+    /// The series of (time_step, taylor_terms), made by `make` on first use.
+    template <class Make>
+    std::shared_ptr<const LinParamOneSeries> get(double time_step, int taylor_terms,
+                                                 const Make &make) {
+        const std::lock_guard<std::mutex> lock(mutex);
+        std::shared_ptr<const LinParamOneSeries> &s = series[{time_step, taylor_terms}];
+        if (!s) {
+            s = make();
+        }
+        return s;
+    }
+};
+
+/// The cache of the system.
+const std::shared_ptr<LinParamOneCache> &priv_one_param_cache(const LinParamSys &sys);
+
+/// Whether the steps of the system are those of one constant parameter (one generator) or of
+/// varying ones.
+bool priv_one_param_applies(const LinParamSys &sys);
 
 /// The first step from R_init for the inputs U plus the constant u_trans.
 LinParamStep priv_one_param_first(const LinParamSys &sys, const sets::Zonotope &R_init,

@@ -102,7 +102,7 @@ LinParamStep LinParamSys::init_reach(const Zonotope &R_init, const Zonotope &U,
     // 1. the algorithm of the standard form
     const auto &a = std::get<alg::LinParamStandard>(alg);
     // 2. one constant parameter: the steps that keep the entries of A dependent
-    if (priv_one_param_applies(*this, a)) {
+    if (priv_one_param_applies(*this)) {
         return priv_one_param_first(*this, R_init, U, u_trans, a);
     }
     // 3. else the mappings of the step
