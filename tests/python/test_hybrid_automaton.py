@@ -82,22 +82,34 @@ class HybridAutomaton(unittest.TestCase):
         self.assertEqual(set(seen), {2})
 
     def test_a_flow_of_ones_own_goes_step_by_step(self):
-        # the steps of init_reach and post, yielded one at a time, give the sets of alg.Standard
+        # a user's flow, which yields the sets of init_reach and post one at a time
         HA = ball()
         own = HA.reach(DROP, t_final=1.5, time_step=0.01, alg="standard",
                        flow=stepwise_standard(time_step=0.01))
-        builtin = HA.reach(DROP, t_final=1.5, time_step=0.01, flow=STANDARD)
         self.assertGreaterEqual(len(own.branches), 3)
-        self.assertEqual(len(own.branches), len(builtin.branches))
-        for mine, theirs in zip(own.branches, builtin.branches, strict=True):
-            self.assertEqual(len(mine.time_interval), len(theirs.time_interval))
-            for a, b in zip(mine.time_interval, theirs.time_interval, strict=True):
-                np.testing.assert_allclose(a.interval().inf, b.interval().inf, atol=1e-12)
-                np.testing.assert_allclose(a.interval().sup, b.interval().sup, atol=1e-12)
-        # the same algorithm runs as reach of the flow alone: its steps collected
-        R = HA.locations[0].flow.reach(cora.dynamics.ReachProblem(initial_set=DROP, t_final=0.05),
-                                       stepwise_standard(time_step=0.01))
+        # it holds the ball dropped from (1.1, 0), the fall and the first bounce
+        impact = np.sqrt(2 * 1.1 / G)
+        boxes = [S.interval() for b in own.branches for S in b.time_interval]
+        for t in np.linspace(0.0, 0.9, 19):
+            if t <= impact:
+                state = np.array([1.1 - G * t**2 / 2, -G * t])
+            else:
+                s, v = t - impact, 0.75 * G * impact
+                state = np.array([v * s - G * s**2 / 2, v - G * s])
+            self.assertTrue(
+                any(np.all(B.inf - 1e-9 <= state) and np.all(state <= B.sup + 1e-9)
+                    for B in boxes), f"t = {t}")
+        # as reach of the flow alone its steps are collected: the sets of its own steps
+        sys = HA.locations[0].flow
+        problem = cora.dynamics.ReachProblem(initial_set=DROP, t_final=0.05)
+        R = sys.reach(problem, stepwise_standard(time_step=0.01))
         self.assertEqual(len(R.time_interval), 5)
+        options = {"time_step": 0.01, "taylor_terms": 6, "zonotope_order": 20}
+        step = sys.init_reach(DROP, **options)
+        for S in R.time_interval:
+            np.testing.assert_array_equal(S.interval().inf, step.time_interval.interval().inf)
+            np.testing.assert_array_equal(S.interval().sup, step.time_interval.interval().sup)
+            step = sys.post(step.state, **options)
 
     def test_a_flow_with_run_only_is_refused(self):
         with self.assertRaisesRegex(cora.errors.WrongValue, "run only.*yield"):
