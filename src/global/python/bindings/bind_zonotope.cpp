@@ -244,8 +244,8 @@ auto aux_linear_map(const Zonotope &Z, const py::object &M) {
 /// Zonotope `mink_diff` for Python.
 auto aux_mink_diff(const Zonotope &Z, const py::object &S2,
                    const std::optional<std::string> &method) {
-    // no method: CORA's default "approx"
-    const std::string mode = method.value_or("approx");
+    // no method: "inner" (CORA's default "approx" is not inner)
+    const std::string mode = method.value_or("inner");
     if (py::isinstance<Zonotope>(S2)) {
         return Z.mink_diff(py::cast<Zonotope>(S2), mode);
     }

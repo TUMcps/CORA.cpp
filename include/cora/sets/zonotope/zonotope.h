@@ -423,18 +423,18 @@ class Zonotope : public ContSet {
     Zonotope matmul(const Zonotope &B) const;
 
     /// The Minkowski difference with a zonotope, an interval or a point, by scaling the generators:
-    /// method "approx" (default), "inner", "exact" (two dimensions, or aligned generators),
-    /// "outer", "outer:coarse"; an empty result is an error (no empty set yet). Not a batch.
+    /// method "inner" (default), "exact" (two dimensions, or aligned generators), "outer",
+    /// "outer:coarse"; an empty result is an error (no empty set yet). Not a batch.
     using ContSet::mink_diff;
 
     /// The Minkowski difference with a zonotope, by the method.
-    Zonotope mink_diff(const Zonotope &subtrahend, const std::string &method = "approx") const;
+    Zonotope mink_diff(const Zonotope &subtrahend, const std::string &method = "inner") const;
 
     /// The Minkowski difference with an interval, by the method.
-    Zonotope mink_diff(const Interval &subtrahend, const std::string &method = "approx") const;
+    Zonotope mink_diff(const Interval &subtrahend, const std::string &method = "inner") const;
 
     /// The Minkowski difference with a point, by the method.
-    Zonotope mink_diff(const Tensor &p, const std::string &method = "approx") const;
+    Zonotope mink_diff(const Tensor &p, const std::string &method = "inner") const;
 
     /// The distance from the center to the boundary () (the largest ball about the center in
     /// the set; 0 if the set is flat) and the nearest point of the boundary (n). Not a batch.

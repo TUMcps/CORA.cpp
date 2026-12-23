@@ -1,9 +1,11 @@
 // mink_diff - the Minkowski difference of a zonotope and a zonotope, an interval or a point
 //
-// "approx" is the least squares on the facets; "inner" and "exact" (linear programs; exact for two
-// dimensions or when the generators of both are aligned) give Zres + S in Z; "outer" contains the
-// difference. An interval is enclosed by a zonotope. A difference that is empty raises
-// Error::empty_set, and so does a minuend that is not full-dimensional. Not a batch.
+// "inner" (the default) and "exact" solve linear programs for factors of the minuend's
+// generators such that Zres + S lies in Z (exact for two dimensions or when the generators of
+// both are aligned); "outer" contains the difference. There is no least squares method on the
+// facets: its result is not inner (docs/cora-differences.md). An interval is enclosed by a
+// zonotope. A difference that is empty raises Error::empty_set, and so does a minuend that is not
+// full-dimensional. Not a batch.
 //
 // Syntax:
 //           Zres = Z.mink_diff(S);
@@ -17,8 +19,7 @@
 //           I - the subtrahend: an interval of dimension n, with a warning
 //           p - the subtrahend: a point (n)
 //           method - how the difference is computed (optional):
-//             "approx" (default)         the least squares on the facets
-//             "inner"                    a linear program: Zres + S lies in Z
+//             "inner" (default)          a linear program: Zres + S lies in Z
 //             "exact"                    the same linear program
 //             "outer"                    a zonotope that contains the difference
 //             "outer:coarse"             a coarser outer enclosure
@@ -38,7 +39,7 @@
 
 // Authors:       Claude Opus 5.5
 // Written:       03-November-2026
-// Last update:   22-December-2026
+// Last update:   23-December-2026
 // Reviewed:      ---
 
 // CORA authors: Matthias Althoff, Niklas Kochdumper, Tobias Ladner
@@ -135,9 +136,6 @@ Tensor aux_scalings(const std::string &method, const Zonotope &minuend, const Zo
         return d.slice(0, 0, k) - C.matmul(minuend.center().expand_dims(-1)) +
                C.matmul(subtrahend.center().expand_dims(-1));
     };
-    if (method == "approx") {
-        return A_abs.pinv().matmul(slack(K_new)).matrix_transpose();
-    }
     const auto row = [&](const std::vector<double> &alpha) {
         return Tensor::like(Gm, alpha, {1, m});
     };
@@ -231,7 +229,7 @@ Zonotope aux_mink_diff_zono(const Zonotope &minuend, const Zonotope &subtrahend,
 
 /// Raises if the method is refused: a method that is not in the list.
 void aux_check_inputs(const std::string &method) {
-    for (const char *known : {"exact", "inner", "outer", "outer:coarse", "outer:scaling", "approx",
+    for (const char *known : {"exact", "inner", "outer", "outer:coarse", "outer:scaling",
                               "inner:conZonotope", "inner:RaghuramanKoeln"}) {
         if (method == known) {
             return;
@@ -239,7 +237,7 @@ void aux_check_inputs(const std::string &method) {
     }
     CORA_FAIL(Error::wrong_value,
               ("the method must be one of exact, inner, outer, outer:coarse, "
-               "outer:scaling, approx, inner:conZonotope, inner:RaghuramanKoeln, got '" +
+               "outer:scaling, inner:conZonotope, inner:RaghuramanKoeln, got '" +
                method + "'"));
 }
 
@@ -270,6 +268,14 @@ Zonotope aux_mink_diff(const Zonotope &minuend, const Zonotope &subtrahend,
     }
     if (aux_are_aligned(minuend.generators().matrix_transpose(),
                         subtrahend.generators().matrix_transpose())) {
+        // the subtraction needs a factor of at most 1 (CORALean minkDiffAligned_not_inner)
+        const double norm_min =
+                         minuend.generators().vector_norm(Tensor::Norm::two, -1).max().item(),
+                     norm_sub =
+                         subtrahend.generators().vector_norm(Tensor::Norm::two, -1).max().item();
+        if (norm_sub > norm_min && !within_tol(norm_sub, norm_min)) {
+            aux_empty("the difference is empty");
+        }
         return Zonotope(
             minuend.center() - subtrahend.center(),
             (minuend.generators().matrix_transpose() - subtrahend.generators().matrix_transpose())
@@ -379,8 +385,8 @@ Zonotope Zonotope::mink_diff(const Tensor &p, const std::string &method) const {
 }
 
 Set Zonotope::mink_diff_impl(const ContSet &S2, const std::optional<std::string> &type) const {
-    // 1. method: given, or approx
-    const std::string method = type.value_or("approx");
+    // 1. method: given, or inner
+    const std::string method = type.value_or("inner");
     // 2. zonotope
     if (S2.class_id() == ClassId::zonotope) {
         return mink_diff(static_cast<const Zonotope &>(S2), method);
