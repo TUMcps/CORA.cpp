@@ -82,7 +82,7 @@
    ]
   },
   "coracpp/hybridAutomaton/reach_sound": {
-   "description": "The hybrid reach with every rounding error included: linear flows by the sound steps of alg::Standard, nonlinear ones by alg::Linearization with the error loop, polytope guards and invariants (method = sound; automatic on the lean backend)"
+   "description": "The hybrid reach with every rounding error included: linear flows by the sound steps of alg::Standard and nonlinear ones by alg::Linearization with the error loop, with polytope guards and invariants (method = sound; automatic on the lean backend); automata with level sets, polynomial steps or a polynomial start set over polynomial zonotopes on every backend"
   },
   "coracpp/levelSet/functions": {
    "description": "Values of the constraints of a level set at points or over an interval, and their partial derivatives"
@@ -214,6 +214,9 @@
    "cora": [
     "contDynamics/@nonlinDASys/consistentInitialState.m"
    ]
+  },
+  "coracpp/nonlinDASys/reach": {
+   "description": "The steps of a differential-algebraic system that hold every given solution: the constraint added to the flow and what is left of y, bounded by Krawczyk's operator, an input of the proven step"
   },
   "coracpp/nonlinearSys/derivative_evaluation": {
    "description": "Values of f, its Jacobian and its Hessian at points of a nonlinear system, and the third derivatives and their ranges, which have no CORALean theorem (CORA calls the handles that derivatives.m writes)",
