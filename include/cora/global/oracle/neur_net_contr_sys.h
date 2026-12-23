@@ -126,8 +126,8 @@ struct SwitchedLoop {
 
 /// The run of a switched loop: the sets and the advisories (from 0) after every step.
 struct SwitchedReach {
-    std::vector<PolyZonotope> time_point;
-    std::vector<int64_t> advisories;
+    std::vector<PolyZonotope> time_point; ///< the set after every step
+    std::vector<int64_t> advisories;      ///< the advisory taken at every step
 };
 
 /// neurNetContrSys.reachSwitched: `steps` steps of the loop from X0 at the advisory `advisory`;
