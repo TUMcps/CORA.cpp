@@ -13,12 +13,17 @@
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "global/expr/private/priv_dyn_expr.h"
+#include "cora/global/expr.h"
+#include "global/nearest_interval.h"
 
 #include <cmath>
 #include <cstddef>
 #include <limits>
-#include <map>
+#include <memory>
+#include <optional>
+#include <unordered_map>
 #include <utility>
+#include <vector>
 
 namespace cora::tensor {
 

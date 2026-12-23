@@ -24,12 +24,12 @@
 #include <algorithm>
 #include <cmath>
 #include <cstddef>
+#include <cstdint>
+#include <optional>
 #include <utility>
+#include <vector>
 
 using cora::Iv;
-using cora::priv_max;
-using cora::priv_min;
-using cora::priv_point;
 
 namespace cora::sets {
 

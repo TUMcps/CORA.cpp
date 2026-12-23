@@ -38,7 +38,6 @@
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/global/error.h"
-#include "cora/global/expr.h"
 #include "cora/global/settings.h"
 #include "cora/global/tensor/tensor.h"
 #include "cora/global/tensor/tolerance.h"
@@ -46,6 +45,7 @@
 #include "cora/sets/level_set/level_set.h"
 #include "cora/sets/poly_zonotope/poly_zonotope.h"
 #include "global/expr/private/priv_dyn_expr.h"
+#include "global/nearest_interval.h"
 #include "sets/level_set/private/priv_tighten_float.h"
 
 #include <algorithm>
@@ -238,12 +238,12 @@ Iv aux_remainder(const Trees &T, const Box &B, const std::vector<Iv> &d) {
 
 /// The midpoint, the radius and the deviations of the box.
 void aux_center(Expansion &X, const Box &B) {
-    for (std::size_t i = 0; i < B.size(); ++i) {
-        const double mid = 0.5 * (B[i].lo + B[i].hi);
-        const double m = priv_max(B[i].lo, priv_min(B[i].hi, mid));
+    for (const Iv &b : B) {
+        const double mid = 0.5 * (b.lo + b.hi);
+        const double m = priv_max(b.lo, priv_min(b.hi, mid));
         X.m.push_back(m);
-        X.r.push_back(priv_max(m - B[i].lo, B[i].hi - m));
-        X.d.push_back({B[i].lo - m, B[i].hi - m});
+        X.r.push_back(priv_max(m - b.lo, b.hi - m));
+        X.d.push_back({b.lo - m, b.hi - m});
     }
 }
 
@@ -251,6 +251,7 @@ void aux_center(Expansion &X, const Box &B) {
 Expansion aux_expansion(const Trees &T, const Box &B, Expansion X) {
     const std::size_t n = B.size();
     Box at;
+    at.reserve(n);
     for (const double m : X.m) {
         at.push_back(priv_point(m));
     }
@@ -287,6 +288,7 @@ Expansion aux_expansion(const Trees &T, const Box &B, Expansion X) {
 /// 2 rad(rem + 1/2 d' H d) within twice the radius.
 bool aux_usable(const Expansion &X) {
     std::vector<Iv> H;
+    H.reserve(X.h.size());
     for (const double h : X.h) {
         H.push_back(priv_point(h));
     }

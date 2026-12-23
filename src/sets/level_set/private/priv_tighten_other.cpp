@@ -41,6 +41,7 @@
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "sets/level_set/private/priv_tighten_other.h"
+#include "global/nearest_interval.h"
 
 #include "cora/global/expr.h"
 #include "cora/global/tensor/tensor.h"
@@ -49,7 +50,6 @@
 #include <algorithm>
 #include <cmath>
 #include <cstddef>
-#include <cstdint>
 #include <limits>
 #include <math.h>
 #include <optional>

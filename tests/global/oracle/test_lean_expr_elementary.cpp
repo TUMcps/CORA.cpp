@@ -28,8 +28,8 @@
 #include "oracle_testing.h"
 #include "testing.h"
 
-#include <algorithm>
 #include <string>
+#include <utility>
 #include <vector>
 
 using namespace cora;

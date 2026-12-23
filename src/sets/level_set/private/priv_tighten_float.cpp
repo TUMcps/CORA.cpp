@@ -28,16 +28,18 @@
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "sets/level_set/private/priv_tighten_float.h"
+#include "global/expr/private/priv_dyn_expr.h"
+#include "global/nearest_interval.h"
 
 #include "global/exact_rational.h"
 
 #include <cmath>
 #include <cstddef>
+#include <optional>
+#include <utility>
+#include <vector>
 
 using cora::Iv;
-using cora::priv_max;
-using cora::priv_meet;
-using cora::priv_min;
 using cora::tensor::DynExpr;
 using cora::tensor::DynNode;
 using cora::tensor::DynRanges;

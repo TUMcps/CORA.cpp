@@ -20,10 +20,10 @@
 #include "cora/global/rng.h"
 #include "cora/global/tensor/tensor.h"
 #include "global/expr/private/priv_dyn_expr.h"
+#include "global/nearest_interval.h"
 #include "testing.h"
 
 #include <cmath>
-#include <cstddef>
 #include <string>
 #include <utility>
 #include <vector>
@@ -63,6 +63,7 @@ void aux_boxes(const std::string &name, const Expr &f, Relation how, Rng &rng) {
         const std::vector<Iv> box = {{mid[0] - rad[0], mid[0] + rad[0]},
                                      {mid[1] - rad[1], mid[1] + rad[1]}};
         std::vector<Range> z;
+        z.reserve(box.size());
         for (const Iv &b : box) {
             z.emplace_back(Tensor::from_data({b.lo}, {1, 1}), Tensor::from_data({b.hi}, {1, 1}));
         }

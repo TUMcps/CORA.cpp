@@ -53,6 +53,7 @@
 #include "cora/sets/interval/interval.h"
 #include "cora/sets/level_set/level_set.h"
 #include "global/expr/private/priv_dyn_expr.h"
+#include "global/nearest_interval.h"
 #include "sets/level_set/private/priv_tighten_float.h"
 #include "sets/level_set/private/priv_tighten_other.h"
 
