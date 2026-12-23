@@ -2049,6 +2049,7 @@
  },
  "rows": {
   "contSet/polytope/contains_": "\"inside\" is accepted up to a tolerance, the default of the test, and `Float.step_containsRows` takes none; the benchmarks test points, which no operation covers",
+  "coracpp/neuralNetwork/lean_root_check": "the output set is `GraphNet.evaluateGraph`'s, but no theorem states yet that a positive margin of A y - b over it proves the property",
   "coracpp/global/linprog": "test_lean_linprog compares the raw solver answers (`linprogFloat`, no theorem); what is proven is the check of them, row coracpp/global/linprog_certify",
   "contSet/polytope/priv_feasiblePoint": "the feasible point is the solver's raw answer (`chebyshevCenterFloat`, no theorem)",
   "coracpp/polytope/solver_programs": "the answers no theorem covers (Chebyshev center, hull membership, extreme points, points of maxima and supports): the solver's",

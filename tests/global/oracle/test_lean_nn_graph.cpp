@@ -33,6 +33,7 @@
 #include "cora/nn/neural_network/neural_network.h"
 #include "cora/sets/zonotope/zonotope.h"
 #include "nn/neural_network/private/priv_zono_batch.h"
+#include "nn_graph_testing.h"
 #include "oracle_testing.h"
 #include "testing.h"
 
@@ -40,7 +41,6 @@
 #include <cstdint>
 #include <limits>
 #include <memory>
-#include <stdexcept>
 #include <string>
 #include <utility>
 #include <vector>
@@ -56,42 +56,6 @@ namespace oracle = test::oracle;
 namespace {
 
 constexpr double kInf = std::numeric_limits<double>::infinity();
-
-/// The oracle's name of an activation of a graph layer.
-std::string aux_activation(Activation a) {
-    switch (a) {
-    case Activation::identity:
-        return "identity";
-    case Activation::relu:
-        return "relu";
-    case Activation::sign:
-        return "sign";
-    case Activation::square:
-        return "square";
-    case Activation::product:
-        return "product";
-    default:
-        throw std::invalid_argument("aux_activation: evaluateGraph has no layer of this kind");
-    }
-}
-
-/// The network as the oracle's graph layers; the layers marked in none keep their errors in the
-/// error interval.
-std::vector<lean::NnGraphLayer> aux_graph(const NeuralNetwork &nn, const std::vector<bool> &none) {
-    std::vector<lean::NnGraphLayer> graph;
-    for (std::size_t k = 0; k < nn.pairs().layers.size(); ++k) {
-        const Layer &layer = nn.pairs().layers[k];
-        lean::NnGraphLayer g{layer.dense(), layer.b, nn.source(k)};
-        // each residual through its map's matrix, the identity without one
-        for (const Residual &r : layer.residuals) {
-            g.residuals.push_back({r.source, r.map ? r.map->dense() : Tensor()});
-        }
-        g.activation = aux_activation(nn.pairs().activations[k]);
-        g.slots = none[k] ? "none" : "all";
-        graph.push_back(g);
-    }
-    return graph;
-}
 
 /// ZonoNet::forward of the zonotope (one member) against the oracle: c, G, and dr (zero where
 /// undefined) against the error interval's upper end.

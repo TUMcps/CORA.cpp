@@ -32,7 +32,6 @@ namespace cora::nn {
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
 namespace {
-
 // The choice of the line --------------------------------------------------------------------------
 
 /// The line of the activation: each formula is in the file that its test names.
@@ -112,6 +111,7 @@ PrivLine aux_other_line(Activation activation, const Tensor &l, const Tensor &u,
 
 
 // ===========================================  MAIN  =========================================== //
+
 
 // The line ----------------------------------------------------------------------------------------
 

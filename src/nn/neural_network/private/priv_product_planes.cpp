@@ -8,12 +8,12 @@
 //           ProductPlanes P = priv_product_planes(lc, uc, sl, bl, bu, lam, mix, side);
 //
 // Inputs:
-//           lc - the lower bounds of the pairs (a, b) (B, 2 m)
-//           uc - their upper bounds (B, 2 m)
-//           sl - the slope of the set's line (B, 2 m)
-//           bl - its offset below (B, 2 m)
-//           bu - its offset above (B, 2 m)
-//           lam - the rows' coefficients of the products (B, R, 2 m)
+//           lc - the lower bounds of the pairs (a, b) (B, 2*m)
+//           uc - their upper bounds (B, 2*m)
+//           sl - the slope of the set's line (B, 2*m)
+//           bl - its offset below (B, 2*m)
+//           bu - its offset above (B, 2*m)
+//           lam - the rows' coefficients of the products (B, R, 2*m)
 //           mix - the share of McCormick's planes, clamped into [0, 1] (B, R, m)
 //           side - the share of the first of the two, clamped into [0, 1] (B, R, m)
 //

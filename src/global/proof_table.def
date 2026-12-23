@@ -3516,6 +3516,11 @@ PROOF_ROW(
     "coracpp/neuralNetwork/crown_windows",
     "",
     "neuralNetwork.verifyCrownBab neuralNetwork.verifyReluBab neuralNetwork.verifyZonotack")
+PROOF_ROW(
+    "coracpp/neuralNetwork/lean_root_check",
+    "the output set is `GraphNet.evaluateGraph`'s, but no theorem states yet that a positive "
+    "margin of A y - b over it proves the property",
+    "neuralNetwork.evaluateGraph")
 PROOF_ROW("coracpp/neuralNetwork/product_layer", "", "neuralNetwork.evaluate nnLayer.productLine")
 PROOF_ROW(
     "coracpp/neuralNetwork/reciprocal_layer",

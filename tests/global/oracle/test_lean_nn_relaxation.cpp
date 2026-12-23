@@ -2,12 +2,12 @@
 //
 // Bit for bit against the oracle, every rounding cost of CORALean's definitions zero at nearest:
 // the ReLU line at optimized slopes alpha (nnLayer.relaxation; the other activations' lines:
-// test_lean_nn_zono_lines), the monotone lines of softplus, root and inv_sqrt_root at both slopes on
-// intervals of every scale, the product line on a zonotope (nnLayer.productLine), the interval enclosure of a
-// softmax's sums (nnLayer.softmaxSumBounds), the dual certificate (conZonotope.dualBound), a
-// convolution's map (the layer conv of nnLayer.evaluateZonotope) and CROWN's backward bound
-// (neuralNetwork.backwardBound). Another backend compares a line by its values at the interval's
-// ends, not by its slope, which is ill-conditioned on a narrow interval.
+// test_lean_nn_zono_lines), the monotone lines of softplus, root and inv_sqrt_root at both slopes
+// on intervals of every scale, the product line on a zonotope (nnLayer.productLine), the interval
+// enclosure of a softmax's sums (nnLayer.softmaxSumBounds), the dual certificate
+// (conZonotope.dualBound), a convolution's map (the layer conv of nnLayer.evaluateZonotope) and
+// CROWN's backward bound (neuralNetwork.backwardBound). Another backend compares a line by its
+// values at the interval's ends, not by its slope, which is ill-conditioned on a narrow interval.
 
 // Authors:       Claude Opus 5.5
 // Written:       23-November-2026

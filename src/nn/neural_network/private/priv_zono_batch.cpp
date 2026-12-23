@@ -908,11 +908,13 @@ ZonoPropagation ZonoNet::forward(const Tensor &c_, const Tensor &dr_, const Tens
         // the errors: a generator per slot neuron, the rest into the interval center
         const int64_t B = reach.shape()[0], n = reach.shape()[1];
         int64_t dn = slots[k];
+        bool every = false; // the slots hold every error of the one set
         if (dynamic_slot_bytes > 0 && !record && dn > 0) {
             // the neurons with an error, as many as the bytes of the generators allow
             const auto with = int64_t(reach.greater(reach.zeros_like()).sum(1).max().item());
             const int64_t room = dynamic_slot_bytes / (8 * B * n) - G.shape()[1];
             dn = std::max<int64_t>(0, std::min({dn, with, room}));
+            every = B == 1 && dn == with;
         }
         // no slot: every error into the interval center; else the slots' neurons by the order
         if (dn == 0) {
@@ -922,6 +924,12 @@ ZonoPropagation ZonoNet::forward(const Tensor &c_, const Tensor &dr_, const Tens
             if (dn == n || approx_error_order == "sequential") {
                 neurons =
                     reach.arange_like(n).slice(0, 0, dn).reshape({1, dn}).broadcast_to({B, dn});
+            } else if (every) {
+                // the neurons with an error in their order: the sums are those of all slots
+                const std::vector<int64_t> with =
+                    reach.squeeze(0).greater(reach.zeros_like({1})).nonzero();
+                neurons =
+                    Tensor::like(reach, std::vector<double>(with.begin(), with.end()), {1, dn});
             } else if (approx_error_order == "length" ||
                        approx_error_order == "sensitivity*length") {
                 const bool sens = approx_error_order == "sensitivity*length" && layer_sens &&

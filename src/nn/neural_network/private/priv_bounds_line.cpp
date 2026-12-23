@@ -4,6 +4,19 @@
 // f(x) - m x is extreme at the ends or where f'(x) = m; offset and radius are the middle and half
 // of its range over those points. With the derivatives of the line in l and u for the reverse pass.
 //
+// Syntax:
+//           PrivLine line = priv_bounds_line(activation, l, u);
+//           LineJacobian jac = priv_bounds_jacobian(activation, l, u);
+//
+// Inputs:
+//           activation - the sigmoid or tanh
+//           l - the lower bounds of the inputs (B, n)
+//           u - their upper bounds (B, n)
+//
+// Outputs:
+//           line - the slope, the offset and the radius
+//           jac - their derivatives in l and u
+//
 // See also: priv_zono_batch.h, priv_zono_lines.cpp
 
 // Authors:       Claude Opus 5.5, Claude Sonnet 5.6, Claude Opus 5.6
@@ -52,6 +65,9 @@ Tensor aux_extreme_point(Activation activation, const Tensor &m) {
     return (1.0 - m.maximum(eps).minimum(1.0)).maximum(0.0).sqrt().atanh();
 }
 
+
+// The line ----------------------------------------------------------------------------------------
+
 /// The poly_method "bounds": the secant slope and the least and largest
 /// f(x) - m x over the extreme points inside [l, u] and the ends; that range's middle and radius.
 PrivLine aux_bounds_line(Activation activation, const Tensor &l, const Tensor &u) {
@@ -72,6 +88,9 @@ PrivLine aux_bounds_line(Activation activation, const Tensor &l, const Tensor &u
     const Tensor hi = Tensor::where(inside, D, D.full_like(D.shape(), -kInf)).max(0);
     return {m, (hi + lo) * 0.5, (hi - lo) * 0.5};
 }
+
+
+// Its derivatives ---------------------------------------------------------------------------------
 
 /// The "bounds" line: m the secant (f'(c) on a point), lo and hi the least and largest f(x) - m
 /// x over the candidates; at an extreme point d/dm = -x (f'(x) = m), at an end also f'(x) - m.

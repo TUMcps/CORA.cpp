@@ -7792,9 +7792,11 @@
    ],
    "status": "proven",
    "tests": [
-    "tests/global/oracle/test_lean_nn_graph.cpp"
+    "tests/global/oracle/test_lean_nn_graph.cpp",
+    "tests/global/oracle/test_lean_nn_lean_root.cpp"
    ],
    "rows": [
+    "coracpp/neuralNetwork/lean_root_check",
     "nn/layers/evaluateZonotopeBatch",
     "nn/layers/nnCompositeLayer",
     "nn/layers/nnMaxPool2DLayer",
@@ -19922,6 +19924,20 @@
       "neuralNetwork.evaluate"
      ],
      "certified": true
+    }
+   }
+  },
+  "tests/global/oracle/test_lean_nn_lean_root.cpp": {
+   "ops": [
+    "neuralNetwork.evaluateGraph"
+   ],
+   "certified": true,
+   "rows": {
+    "coracpp/neuralNetwork/lean_root_check": {
+     "ops": [
+      "neuralNetwork.evaluateGraph"
+     ],
+     "certified": false
     }
    }
   },
