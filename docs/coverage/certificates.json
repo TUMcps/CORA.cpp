@@ -1,5 +1,5 @@
 {
- "coralean_commit": "54f1f6ef649e0c556a8fabd6f41c2c179dbbc705",
+ "coralean_commit": "3fb40623d92717757abd33a064d85c48a4ae57c8",
  "rule": "A test certifies a row (status oracle) only if the oracle operations the row depends on are proven: the CORALean definition an operation evaluates has a theorem that it is sound (encloses, exact, inner, or a sound verdict) that names it and covers the path the nearest run takes, or the operation computes nothing to prove (trivial, reviewed). What the script cannot establish is not certified. #641",
  "operations": {
   "capsule.center": {
@@ -3169,6 +3169,46 @@
    "note": "the handler runs `ExprAutomaton.reachSoundFloat`; `ExprAutomaton.reachSoundFloat_outer` holds for every run up to `tFinal`, with no hypothesis on the automaton or the options",
    "tests": [
     "tests/global/oracle/test_lean_hybrid_automaton_reach_sound.cpp"
+   ],
+   "rows": [
+    "coracpp/hybridAutomaton/reach_sound"
+   ]
+  },
+  "hybridAutomaton.reachSoundPoly": {
+   "handler": "src/CORALean/Examples/Oracle/Ops/HybridOps.lean: handleHybridAutomatonOp",
+   "lean": [
+    "HybridAutomaton.reachFloat",
+    "Location.reachFloat"
+   ],
+   "theorems": [
+    {
+     "name": "CORALean.HybridAutomaton.reachFloatChecked_eq_some",
+     "states": "equals a proven definition"
+    },
+    {
+     "name": "CORALean.HybridAutomaton.reachFloat_outer",
+     "states": "encloses (outer)"
+    },
+    {
+     "name": "CORALean.HybridAutomaton.reachSetExact_subset_reachFloat",
+     "states": "exact"
+    },
+    {
+     "name": "CORALean.Location.IsTrajectory.reachFloat_outer",
+     "states": "encloses (outer)"
+    },
+    {
+     "name": "CORALean.Location.IsTrajectory.reachFloat_outer_window",
+     "states": "encloses (outer)"
+    },
+    {
+     "name": "CORALean.Location.reachFloatChecked_eq_some",
+     "states": "equals a proven definition"
+    }
+   ],
+   "status": "proven",
+   "tests": [
+    "tests/global/oracle/test_lean_hybrid_automaton_reach_sound_poly.cpp"
    ],
    "rows": [
     "coracpp/hybridAutomaton/reach_sound"
@@ -8522,21 +8562,36 @@
     "coracpp/neuralNetwork/zono_lines"
    ]
   },
-  "nonlinDASys.linError": {
+  "nonlinDASys.reach": {
    "handler": "src/CORALean/Examples/Oracle/Ops/NonlinDASysOps.lean: handleNonlinDASysOp",
    "lean": [
-    "NonlinDASys.linErrorFloat"
+    "NonlinDASys.reachFloat",
+    "NonlinDASys.reachLoopFloat"
    ],
-   "theorems": [],
-   "status": "unproven",
-   "note": "no theorem about `NonlinDASys.linErrorFloat`; served at nearest only (requireUnguaranteed)",
-   "missing": "no theorem about `NonlinDASys.linErrorFloat`; served at nearest only (requireUnguaranteed)",
+   "theorems": [
+    {
+     "name": "CORALean.NonlinDASys.dynModelFloat_reachLoopFloat_outer",
+     "states": "encloses (outer)"
+    },
+    {
+     "name": "CORALean.NonlinDASys.reachFloatChecked_eq_some",
+     "states": "equals a proven definition"
+    },
+    {
+     "name": "CORALean.NonlinDASys.reachFloat_outer",
+     "states": "encloses (outer)"
+    },
+    {
+     "name": "CORALean.NonlinDASys.reachLoopFloat_outer",
+     "states": "encloses (outer)"
+    }
+   ],
+   "status": "proven",
    "tests": [
-    "tests/global/oracle/test_lean_nonlin_das_sys_lin_error.cpp"
+    "tests/global/oracle/test_lean_nonlin_das_sys_reach.cpp"
    ],
    "rows": [
-    "contDynamics/nonlinDASys/priv_linError_mixed_noInt",
-    "contDynamics/nonlinDASys/priv_linError_mixed_noInt_comp"
+    "coracpp/nonlinDASys/reach"
    ]
   },
   "nonlinearReset.lift": {
@@ -9638,7 +9693,7 @@
    ],
    "theorems": [
     {
-     "name": "aux_reduceCora_outer (private, ContDynamics/NonlinearSys/Theorems/LinReachPolyFloatOuter.lean)",
+     "name": "CORALean.Float.PolyZonotope.reduceCora_outer",
      "states": "encloses (outer)"
     }
    ],
@@ -15049,13 +15104,10 @@
    "tests": [
     "tests/global/oracle/test_lean_backend.cpp",
     "tests/global/oracle/test_lean_cont_set.cpp",
-    "tests/global/oracle/test_lean_nonlin_das_sys_steps.cpp",
     "tests/global/oracle/test_lean_zonotope_reduce_adaptive.cpp",
     "tests/global/oracle/test_lean_zonotope_reduce_combastel.cpp"
    ],
    "rows": [
-    "contDynamics/nonlinDASys/initReach",
-    "contDynamics/nonlinDASys/post",
     "contSet/contSet/decompose",
     "contSet/contSet/eq",
     "contSet/contSet/ne",
@@ -17385,6 +17437,20 @@
      "ops": [
       "hybridAutomaton.reachSound",
       "hybridAutomaton.reachSoundNonlinear"
+     ],
+     "certified": true
+    }
+   }
+  },
+  "tests/global/oracle/test_lean_hybrid_automaton_reach_sound_poly.cpp": {
+   "ops": [
+    "hybridAutomaton.reachSoundPoly"
+   ],
+   "certified": true,
+   "rows": {
+    "coracpp/hybridAutomaton/reach_sound": {
+     "ops": [
+      "hybridAutomaton.reachSoundPoly"
      ],
      "certified": true
     }
@@ -20351,43 +20417,17 @@
     }
    }
   },
-  "tests/global/oracle/test_lean_nonlin_das_sys_lin_error.cpp": {
+  "tests/global/oracle/test_lean_nonlin_das_sys_reach.cpp": {
    "ops": [
-    "nonlinDASys.linError"
-   ],
-   "certified": false,
-   "rows": {
-    "contDynamics/nonlinDASys/priv_linError_mixed_noInt": {
-     "ops": [
-      "nonlinDASys.linError"
-     ],
-     "certified": false
-    },
-    "contDynamics/nonlinDASys/priv_linError_mixed_noInt_comp": {
-     "ops": [
-      "nonlinDASys.linError"
-     ],
-     "certified": false
-    }
-   }
-  },
-  "tests/global/oracle/test_lean_nonlin_das_sys_steps.cpp": {
-   "ops": [
-    "zonotope.reduce"
+    "nonlinDASys.reach"
    ],
    "certified": true,
    "rows": {
-    "contDynamics/nonlinDASys/initReach": {
+    "coracpp/nonlinDASys/reach": {
      "ops": [
-      "zonotope.reduce"
+      "nonlinDASys.reach"
      ],
-     "certified": false
-    },
-    "contDynamics/nonlinDASys/post": {
-     "ops": [
-      "zonotope.reduce"
-     ],
-     "certified": false
+     "certified": true
     }
    }
   },
@@ -20583,7 +20623,7 @@
      "ops": [
       "nonlinearSys.linReachPoly"
      ],
-     "certified": false
+     "certified": true
     },
     "contDynamics/nonlinearSys/initReach": {
      "ops": [
