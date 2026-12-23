@@ -4,7 +4,9 @@
 // of its second half repeated (they are the last and the first of the first half); CORA.cpp lists
 // each corner once. The 2 h corners are compared bit for bit, in order, with those repeats dropped.
 // The generators here are in general position, so that no two are parallel (CORA.cpp merges them,
-// CORALean keeps both) and none vanishes.
+// CORALean keeps both) and none vanishes. A batch whose members have different numbers of corners
+// is compared member by member: the oracle's corners of each, then the last one repeated up to the
+// count of the largest (priv_vertex_tensor).
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       12-November-2026
@@ -12,6 +14,7 @@
 // Reviewed:      ---
 
 // ORACLE: contSet/@zonotope/vertices_.m
+// ORACLE: coracpp/contSet/vertex_tensor
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
@@ -39,6 +42,28 @@ Tensor aux_without_repeats(const Tensor &V, int64_t h) {
     return Tensor::concat({first, second}, -1);
 }
 
+/// The corners of Z, one row each, as the oracle lists them.
+Tensor aux_corners(const Zonotope &Z, int64_t h) {
+    const Tensor theirs = lean::Zonotope(Z).vertices().V.gather();
+    return aux_without_repeats(theirs, h).matrix_transpose();
+}
+
+/// The batch of Z1 (m generators) and of Z2 (m - 1 generators, padded by a zero one).
+void aux_batch(oracle::Random &rnd, int64_t m) {
+    const Zonotope Z1 = rnd.zonotope(2, m), Z2 = rnd.zonotope(2, m - 1);
+    const Tensor G2 = Tensor::concat({Z2.generators(), Z2.generators().zeros_like({1, 2})}, -2);
+    const Zonotope batch(
+        Tensor::concat({Z1.center().expand_dims(0), Z2.center().expand_dims(0)}, 0),
+        Tensor::concat({Z1.generators().expand_dims(0), G2.expand_dims(0)}, 0));
+    const Tensor V = batch.vertices();
+    test::check(V.size(-2) == 2 * m, "batch: the count of the larger member");
+    const Tensor mine1 = V.slice(0, 0, 1).squeeze(0), mine2 = V.slice(0, 1, 2).squeeze(0);
+    const Tensor theirs1 = aux_corners(Z1, m), theirs2 = aux_corners(Z2, m - 1);
+    const Tensor last = theirs2.slice(-2, 2 * (m - 1) - 1, 2 * (m - 1));
+    oracle::check("batch, member 1", mine1, theirs1);
+    oracle::check("batch, member 2", mine2, Tensor::concat({theirs2, last, last}, -2));
+}
+
 } // namespace
 
 
@@ -56,6 +81,9 @@ int main() {
             const Tensor mine = Z.vertices().matrix_transpose();
             const Tensor theirs = lean::Zonotope(Z).vertices().V.gather();
             oracle::check("m = " + std::to_string(m), mine, aux_without_repeats(theirs, m));
+        }
+        for (const int64_t m : {3, 5, 12}) {
+            aux_batch(rnd, m);
         }
     });
     return test::finish("lean zonotope vertices");
