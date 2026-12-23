@@ -320,8 +320,7 @@ int main() {
         }
     });
 
-    // the generic entry dispatches to the proven tests: halfspaces around a zonotope or a box, and
-    // a box around a box, at the boundary and beyond it
+    // the generic entry dispatches to the proven tests, at the boundary and beyond it
     oracle::run("contains", [](oracle::Random &rnd) {
         for (const int n : {2, 3, 5}) {
             const Tensor eye = Tensor::eye(n), negative = eye * 0.0 - eye;

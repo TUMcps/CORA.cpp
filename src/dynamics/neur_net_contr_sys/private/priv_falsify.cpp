@@ -40,6 +40,7 @@
 #include "cora/dynamics/neur_net_contr_sys/neur_net_contr_sys.h"
 #include "cora/dynamics/trajectory/trajectory.h"
 #include "cora/global/tensor/tensor.h"
+#include "cora/specification/specification.h"
 
 #include "cora/dynamics/dynamics/cont_dynamics.h"
 #include "cora/global/tensor/tolerance.h"

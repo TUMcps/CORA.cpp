@@ -3,9 +3,9 @@
 // A square cut by a halfspace and by a hyperplane with an inequality, by hand; on random sets a
 // point is in the result exactly if it is in both (the stated property).
 
-// Authors:       Claude Opus 5.5
+// Authors:       Claude Opus 5.5, Claude Sonnet 5.6
 // Written:       09-November-2026
-// Last update:   19-November-2026
+// Last update:   23-December-2026
 // Reviewed:      ---
 
 // CORA authors: Viktor Kotsev, Mark Wetzlinger
@@ -50,6 +50,31 @@ void by_hand(const std::string &b) {
     check(square.intersect(far).interval().is_empty(), b + ": disjoint sets");
 }
 
+/// Every inequality gets a factor of its own, also one that holds the whole set; beside an
+/// equality too.
+void a_factor_each(const std::string &b) {
+    const ConZonotope square(Zonotope(vec({0.0, 0.0}), Tensor::eye(2)));
+    const Polytope P(Tensor({{1.0, 0.0}, {0.0, 1.0}}), vec({0.5, 7.0}), Tensor({{1.0, 1.0}}),
+                     vec({0.0}));
+    const ConZonotope R = square.intersect(P);
+    check(R.nr_generators() == 4 && R.A().shape()[0] == 3, b + ": two factors and three rows");
+    const Interval I = R.interval();
+    check(close(I.inf(), {-1, -0.5}, 1e-9) && close(I.sup(), {0.5, 1}, 1e-9), b + ": the set");
+}
+
+/// Equalities alone add no factor; equalities that no factor satisfies give the empty set; and
+/// where no bound can be proved (the sum of the ranges overflows) the box of the factors is taken.
+void corner_cases(const std::string &b) {
+    const ConZonotope square(Zonotope(vec({0.0, 0.0}), Tensor::eye(2)));
+    const Polytope line = Polytope::equalities(Tensor({{1.0, 0.0}}), vec({0.5}));
+    check(square.intersect(line).nr_generators() == 2, b + ": equalities alone, no factor");
+    const Polytope off(Tensor({{0.0, 1.0}}), vec({0.0}), Tensor({{1.0, 0.0}}), vec({5.0}));
+    check(square.intersect(off).interval().is_empty(), b + ": equalities off the set");
+    const ConZonotope huge(Zonotope(vec({0.0, 0.0}), Tensor({{1e308, 0.0}, {1e308, 0.0}})));
+    const ConZonotope cut = huge.intersect(Polytope(Tensor({{1.0, 0.0}}), vec({0.0})));
+    check(cut.nr_generators() == 3, b + ": no proved bound, a factor still");
+}
+
 /// Stated property: a point is in the intersection exactly if it is in both sets.
 void property(const std::string &b) {
     cora::Rng rng(7);
@@ -87,6 +112,8 @@ void checks_and_their_switch() {
 int main() {
     test::for_each_backend([](const std::string &b) {
         by_hand(b);
+        a_factor_each(b);
+        corner_cases(b);
         property(b);
     });
     checks_and_their_switch();

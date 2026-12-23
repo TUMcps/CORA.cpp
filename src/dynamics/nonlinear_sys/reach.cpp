@@ -8,7 +8,7 @@
 // zonotope_order. From a polynomial zonotope the steps run on polynomial zonotopes, by "poly" [1]
 // or "lin"; the adaptive algorithms [2] tune step size, tensor order and horizon. Raises
 // Error::not_converged if the time step is too large for the linear step. The inner approximation
-// from a polytope is in reach_inner.cpp.
+// from a polytope is with its algorithm, in algorithms/inner_minkdiff.cpp.
 //
 // Syntax:
 //           R = sys.reach(problem, alg);
@@ -17,6 +17,7 @@
 //           Rp = sys.reach(problem_poly, alg_poly);
 //           Rp = sys.reach(problem_poly, alg_adaptive, options);
 //           Rp = sys.reach(problem_poly, custom_poly);
+//           Rp = sys.reach(problem_polytope, inner, options);
 //
 // Inputs:
 //           sys - a nonlinear system with n states and m inputs

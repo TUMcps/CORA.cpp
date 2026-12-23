@@ -31,7 +31,6 @@
 //           bounded - whether the set is bounded: checked proved, else as the solver finds it
 //           y - the solver's point of a support
 //           none - the certificate of a program without variables
-//           empty - whether the vertices of a 1D set are none
 //
 // See also: priv_linear_programs, linprog
 
@@ -235,34 +234,14 @@ LinProgResult priv_no_variables(const LinProg &lp) {
 
 // Boundedness and emptiness in one dimension, by the vertices -------------------------------------
 
-bool priv_empty_1d(const HostH &H) {
-    // 1. the compaction of the vertices finds the empty set, within its tolerance
-    bool empty = false;
-    priv_vertices_1d(H, empty);
-    // 2. the verdict
-    return empty;
-}
-
-bool priv_bounded_1d(const HostH &H) {
-    // 1. the vertices of the set
-    bool empty = false;
-    const Row v = priv_vertices_1d(H, empty);
-    // 2. none of them infinite
-    return std::none_of(v.begin(), v.end(), [](double x) { return std::isinf(x); });
-}
-
 // Boundedness, as the solver finds it -------------------------------------------------------------
 
 bool priv_solver_bounded(const HostH &H) {
-    // 1. unchecked in 1D no vertex is infinite
-    if (H.n == 1 && !linprog_checked()) {
-        return priv_bounded_1d(H);
-    }
-    // 2. a coordinate that no row restricts is free
+    // 1. a coordinate that no row restricts is free
     if (!priv_all_restricted(H)) {
         return false;
     }
-    // 3. a bound along every axis and the diagonal, proved while checked: a bounded set
+    // 2. a bound along every axis and the diagonal, proved while checked: a bounded set
     return aux_solver_finite_along_axes(H);
 }
 

@@ -525,8 +525,7 @@ Tensor priv_conform_contains(const Zonotope &Z, const Tensor &points, Tol tol) {
     const Tensor nan = points.detach().isnan().any(1);
     // 3. the other points
     const Tensor clean = Tensor::where(points.detach().isnan(), points.zeros_like(), points);
-    // 4. whether they are in the set, within a tolerance: the sets and the deviations are computed
-    //    with rounding, and an identified set touches its measurements
+    // 4. whether they are in the set, up to a tolerance: an identified set touches its measurements
     const double within = resolve_tol(tol, clean.dtype());
     const Tensor in = Z.contains(clean, "exact", within).tensor().reshape(Shape{N});
     // 5. NaN points are inside

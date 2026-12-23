@@ -402,7 +402,7 @@
    "files": [
     "src/global/priv_linprog_simplex.cpp"
    ],
-   "reason": "The solver is called by linprog only, which while linprog_checked() (by default on the lean backend only) sets of the answer only what LinProg.certify proves. A caller that takes a candidate passes check = false and relies on a check of its own or claims nothing; on the other backends the answers are relied on within the solver's tolerances",
+   "reason": "Checked by linprog_certify wherever a certificate is made (on lean); on eigen and torch the same steps run without it. A caller that takes a candidate passes check = false and checks it itself or claims nothing",
    "checked_by": "coracpp/global/linprog_certify",
    "while": "`linprog_checked()`"
   },

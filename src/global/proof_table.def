@@ -2957,11 +2957,7 @@ PROOF_ROW(
     "contSet/conPolyZono/splitLongestGen",
     "",
     "conPolyZono.split conPolyZono.splitLongestGen")
-PROOF_ROW(
-    "contSet/conZonotope/and_",
-    "the benchmarks intersect with a polytope, the theorem and the test cover two constrained "
-    "zonotopes",
-    "conZonotope.and")
+PROOF_ROW("contSet/conZonotope/and_", "", "conZonotope.and")
 PROOF_ROW("contSet/conZonotope/approximateBoundsWithGPU", "", "conZonotope.fourierMotzkinBounds")
 PROOF_ROW("contSet/conZonotope/cartProd_", "", "conZonotope.cartProd")
 PROOF_ROW("contSet/conZonotope/compact_", "", "conZonotope.compact")
@@ -3338,10 +3334,7 @@ PROOF_ROW("contSet/polygon/supportFunc_", "", "polygon.supportFunc")
 PROOF_ROW("contSet/polygon/times", "", "polygon.times")
 PROOF_ROW("contSet/polygon/vertices_", "", "polygon.vertices")
 PROOF_ROW("contSet/polytope/Inf", "", "polytope.Inf")
-PROOF_ROW(
-    "contSet/polytope/and_",
-    "the row names con_zonotope/intersect.cpp, the test compares polytope with polytope",
-    "polytope.and")
+PROOF_ROW("contSet/polytope/and_", "", "conZonotope.and polytope.and")
 PROOF_ROW("contSet/polytope/box", "", "polytope.box")
 PROOF_ROW("contSet/polytope/cartProd_", "", "polytope.cartProd")
 PROOF_ROW("contSet/polytope/center", "", "polytope.center")
@@ -5327,7 +5320,6 @@ PROOF_FILE(
     "src/dynamics/nonlinear_sys/reach.cpp",
     "contDynamics/contDynamics/reach contDynamics/nonlinearSys/initReach contDynamics/"
     "nonlinearSys/post")
-PROOF_FILE("src/dynamics/nonlinear_sys/reach_inner.cpp", "contDynamics/nonlinearSys/reachInner")
 PROOF_FILE("src/dynamics/nonlinear_sys/simulate.cpp", "contDynamics/nonlinearSys/simulate")
 PROOF_FILE(
     "src/dynamics/nonlinear_sys/simulate_random.cpp",
