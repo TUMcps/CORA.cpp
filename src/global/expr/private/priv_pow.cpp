@@ -8,7 +8,7 @@
 // Reviewed:      ---
 
 // CORA.cpp only: a helper of the C++ class, shared by its files
-// CORA.cpp: coracpp/expr/range
+// CORA.cpp: coracpp/expr/enclose
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
@@ -19,7 +19,6 @@
 #include "global/expr/private/priv_constant.h"
 #include "global/expr/private/priv_div.h"
 #include "global/expr/private/priv_mask.h"
-#include "global/expr/private/priv_power.h"
 
 #include <cmath>
 #include <cstddef>
@@ -31,12 +30,21 @@ namespace cora::tensor {
 
 namespace {
 
-/// 1 where the range of an element does not contain 0, else 0.
-std::vector<double> aux_away_from_zero(const Range &a) {
+/// a^n for n > 0 by n - 1 multiplications from the left, as Interval.power takes a power.
+Tensor aux_repeated(const Tensor &a, int n) {
+    Tensor p = a;
+    for (int i = 1; i < n; ++i) {
+        p = p.multiply(a);
+    }
+    return p;
+}
+
+/// 1 where 0 <= lo or hi <= 0 is certain (the range does not cross 0), else 0.
+std::vector<double> aux_one_sided(const Range &a) {
     const std::vector<double> lo = a.lo.data(), hi = a.hi.data();
     std::vector<double> keep(lo.size());
     for (std::size_t i = 0; i < lo.size(); ++i) {
-        keep[i] = !(lo[i] <= 0 && hi[i] >= 0);
+        keep[i] = 0 <= lo[i] || hi[i] <= 0;
     }
     return keep;
 }
@@ -58,13 +66,13 @@ Range priv_pow(const Range &a, int n) {
         return Range(priv_constant(a.lo, 1.0));
     }
     // 3. the powers of the bounds
-    const Tensor p = priv_power(a.lo, n), q = priv_power(a.hi, n);
+    const Tensor p = aux_repeated(a.lo, n), q = aux_repeated(a.hi, n);
     // 4. an odd power grows with its argument
     if (n % 2 == 1) {
         return {p, q};
     }
-    // 5. the elements whose range does not contain 0: an even power has its minimum at a bound
-    const std::vector<double> keep = aux_away_from_zero(a);
+    // 5. the elements whose range does not cross 0: an even power has its minimum at a bound
+    const std::vector<double> keep = aux_one_sided(a);
     // 6. the lower bound: the smaller power, or 0 where the range holds 0 (a selection: Inf * 0)
     return {Tensor::where(priv_mask(a.lo, keep), p.minimum(q), a.lo.zeros_like()), p.maximum(q)};
 }

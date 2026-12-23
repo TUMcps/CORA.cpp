@@ -19,13 +19,13 @@
    "description": "Symbolic derivative of an expression (the Jacobian and Hessian of a nonlinear system)"
   },
   "coracpp/expr/enclose": {
-   "description": "CORALean's trees at nearest: derivative, interval extension over a box and domain check (the level set operations run them)"
+   "description": "Range that contains every value of an expression over an interval (Expr::enclose): the interval extension of CORALean's trees at nearest, with their derivative and domain check (sound by DynExpr.encloseFloat_mem_of_isInDomain)"
   },
   "coracpp/expr/eval": {
    "description": "Value of an expression at tensors (a batch of points), node by node"
   },
   "coracpp/expr/range": {
-   "description": "Range that contains every value of an expression over an interval (Expr::enclose), by interval arithmetic; not CORALean's rules for sin, cos, sqrt and powers from 4 on"
+   "description": "Ranges of Expr::enclose for the operations that CORALean's trees lack: asin, acos, the hyperbolic functions, their inverses and real powers"
   },
   "coracpp/expr/substitute": {
    "description": "Expression with every variable replaced by an expression (the composition of the flows and resets of a parallel hybrid automaton)"

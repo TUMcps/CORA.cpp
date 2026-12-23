@@ -13,7 +13,10 @@
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "global/expr/private/priv_dyn_expr.h"
+
 #include "cora/global/expr.h"
+#include "cora/global/tensor/tensor.h"
+#include "global/expr/private/priv_trig.h"
 #include "global/nearest_interval.h"
 
 #include <cmath>
@@ -37,30 +40,14 @@ constexpr double kNaN = std::numeric_limits<double>::quiet_NaN();
 
 // The elementary functions ------------------------------------------------------------------------
 
-/// cos over [l, u]: monotone where sin has a certified sign, else the midpoint form.
-Iv aux_cos(const Iv &a) {
-    const double m = 0.5 * (a.lo + a.hi);
-    const double r = priv_max(a.hi - m, m - a.lo);
-    if (0 <= std::sin(m) - r) {
-        return {std::cos(a.hi), std::cos(a.lo)};
-    }
-    if (std::sin(m) + r <= 0) {
-        return {std::cos(a.lo), std::cos(a.hi)};
-    }
-    return {priv_max(-1.0, std::cos(m) - r), priv_min(1.0, std::cos(m) + r)};
-}
-
-/// sin over [l, u]: monotone where cos has a certified sign, else the midpoint form.
-Iv aux_sin(const Iv &a) {
-    const double m = 0.5 * (a.lo + a.hi);
-    const double r = priv_max(a.hi - m, m - a.lo);
-    if (0 <= std::cos(m) - r) {
-        return {std::sin(a.lo), std::sin(a.hi)};
-    }
-    if (std::cos(m) + r <= 0) {
-        return {std::sin(a.hi), std::sin(a.lo)};
-    }
-    return {priv_max(-1.0, std::sin(m) - r), priv_min(1.0, std::sin(m) + r)};
+/// The range of sin, or of cos, over a: priv_trig on the host, the rule of Expr::enclose.
+Iv aux_trig(const Iv &a, bool cosine) {
+    const BackendScope host("eigen");
+    // NOLINTBEGIN(backend): the trees run on host numbers, there is no operand to make it like
+    const Range r =
+        priv_trig({Tensor::from_data({a.lo}, {1, 1}), Tensor::from_data({a.hi}, {1, 1})}, cosine);
+    // NOLINTEND(backend)
+    return {r.lo.item(), r.hi.item()};
 }
 
 /// tan of the bounds where certified free of poles (narrower than 3.125, cos of one sign), else
@@ -305,9 +292,9 @@ Iv aux_range(const DynNode &n, const std::vector<Iv> &box, DynRanges &ranges) {
         return priv_neg(of(n.a));
     // the elementary functions
     case Op::sin:
-        return aux_sin(of(n.a));
+        return aux_trig(of(n.a), false);
     case Op::cos:
-        return aux_cos(of(n.a));
+        return aux_trig(of(n.a), true);
     case Op::tan:
         return aux_tan(of(n.a));
     // the monotone functions: the values at the two ends

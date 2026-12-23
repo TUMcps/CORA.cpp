@@ -5,8 +5,8 @@
 // square root, sin, cos, tan, atan, exp and log (asin, acos, the hyperbolic functions, their
 // inverses and other real powers have no tree); its derivative by CORALean simplification
 // rules; its interval extension over a box; and the check that every operation is defined on the
-// box. The interval operations are the CORALean, not Range's: sin and cos by the midpoint form, a
-// minimum and a maximum that keep a NaN.
+// box. The interval operations are those of nearest_interval, a minimum and a maximum keeping a
+// NaN, and sin and cos are priv_trig, the rule of Expr::enclose.
 //
 // Syntax:
 //           std::optional<DynExpr> t = priv_dyn_expr(f);

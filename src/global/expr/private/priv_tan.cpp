@@ -8,7 +8,7 @@
 // Reviewed:      ---
 
 // CORA.cpp only: a helper of the C++ class, shared by its files
-// CORA.cpp: coracpp/expr/range
+// CORA.cpp: coracpp/expr/enclose
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
@@ -35,7 +35,7 @@ Range priv_tan(const Range &a) {
     const auto [lo, hi] = priv_bounds(a);
     // 2. no enclosure where a range holds a pole or is as wide as the period
     for (std::size_t i = 0; i < lo.size(); ++i) {
-        if (priv_has_peak(2 * lo[i], 2 * hi[i], kPi) || !(hi[i] - lo[i] < kPi)) {
+        if (priv_has_peak(2 * lo[i], 2 * hi[i], kPi) || !(hi[i] - lo[i] < 3.125)) {
             CORA_FAIL(Error::out_of_domain,
                       "an expression takes tan of a range that holds a pole; the interval is "
                       "too large for this dynamics");

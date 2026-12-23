@@ -34,15 +34,11 @@ Range priv_rpow(const Range &a, double p) {
                       "the interval is too large for this dynamics");
         }
     }
-    // 2. the exponent 1/2 is the square root of the bounds
-    if (p == 0.5) {
-        return {a.lo.sqrt(), a.hi.sqrt()};
-    }
-    // 3. a positive exponent keeps the order of the bounds
+    // 2. a positive exponent keeps the order of the bounds
     if (p > 0) {
         return {a.lo.pow(p), a.hi.pow(p)};
     }
-    // 4. a negative exponent reverses it
+    // 3. a negative exponent reverses it
     return {a.hi.pow(p), a.lo.pow(p)};
 }
 

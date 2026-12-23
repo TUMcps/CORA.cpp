@@ -1,6 +1,7 @@
 // test_lean_expr_elementary - Expr elementary functions against the CORALean oracle
 //
-// sin, cos, log, asin, acos, atan, sinh, cosh, tanh, asinh and acosh of a variable, enclosed over
+// sin, cos, log, asin, acos, atan, sinh, cosh, tanh, asinh, acosh, the square root and the powers
+// of a variable, enclosed over
 // an interval: the range is the interval operation of the interval, so the bounds agree bit for bit
 // with the oracle's at dtype nearest. atanh stays out as in test_lean_interval_elementary (the
 // oracle keeps the bracket of the unchecked roundings there).
@@ -10,6 +11,7 @@
 // Last update:   22-December-2026
 // Reviewed:      ---
 
+// ORACLE: coracpp/expr/enclose
 // ORACLE: contSet/@interval/log.m
 // ORACLE: contSet/@interval/asin.m
 // ORACLE: contSet/@interval/acos.m
@@ -86,6 +88,43 @@ void aux_trig(const std::string &name, F f, G theirs) {
     });
 }
 
+/// The square root and the powers 2 to 7 and -3 over intervals around 0, each the operation that
+/// DynExpr.encloseFloat takes (a negative power the quotient of 1 by the positive one).
+void aux_powers() {
+    test::oracle::run("interval.power", [&](test::oracle::Random &rnd) {
+        for (const double width : {0.01, 0.5, 2.0, 8.0}) {
+            constexpr int n = 40;
+            std::vector<double> a(n), b(n), c(n), d(n);
+            for (int i = 0; i < n; ++i) {
+                a[i] = rnd.uniform(-4, 4);
+                b[i] = a[i] + rnd.uniform(0, width);
+                c[i] = rnd.uniform(0, 4);
+                d[i] = c[i] + rnd.uniform(0, width);
+            }
+            const Interval I(test::vec(a), test::vec(b)), J(test::vec(c), test::vec(d));
+            const Range box(I.inf().reshape({n, 1}), I.sup().reshape({n, 1}));
+            const Range pos(J.inf().reshape({n, 1}), J.sup().reshape({n, 1}));
+            // the powers 2 to 7
+            for (int k = 2; k <= 7; ++k) {
+                const Range r = pow(Expr::var(0), k).enclose({box});
+                test::oracle::check(Interval(r.lo.reshape({n}), r.hi.reshape({n})),
+                                    lean::Interval(I).power(k));
+            }
+            // the square root of a range that is not negative
+            const Range r = sqrt(Expr::var(0)).enclose({pos});
+            test::oracle::check(Interval(r.lo.reshape({n}), r.hi.reshape({n})),
+                                lean::Interval(J).sqrt(kTerms));
+            // the power -3 of a range away from 0
+            const Interval K(test::vec(c) + 0.25, test::vec(d) + 0.25);
+            const Range away(K.inf().reshape({n, 1}), K.sup().reshape({n, 1}));
+            const Range q = pow(Expr::var(0), -3).enclose({away});
+            const Interval one(Tensor::ones({n}), Tensor::ones({n}));
+            test::oracle::check(Interval(q.lo.reshape({n}), q.hi.reshape({n})),
+                                lean::Interval(one).rdivide(lean::Interval(K).power(3)));
+        }
+    });
+}
+
 } // namespace
 
 
@@ -118,6 +157,8 @@ int main() {
     // sine and cosine
     aux_trig("sin", [](E x) { return sin(x); }, [](L I) { return I.sin(kTerms); });
     aux_trig("cos", [](E x) { return cos(x); }, [](L I) { return I.cos(kTerms); });
+    // the square root and the powers
+    aux_powers();
     return test::finish("lean expr elementary");
 }
 

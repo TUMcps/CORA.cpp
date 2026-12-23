@@ -452,8 +452,8 @@ nearest), so these ops are oracle debt; the requests that would close it:
 powers, `sqrt`, `exp`, `log`, `sin`, `cos`, `tan` and `atan`. Other functions have no tree in
 CORALean and no certificate. `conZonotope.rescaleIter`, `zonotope.containsWitness` and
 `polytope.isIntersecting` with a bundle (the guard test of a location) are compared too.
-`Expr::enclose` itself is not CORALean's interval extension for `sin` and `cos` (peaks against a
-midpoint form), `sqrt` and powers from 4 on (rounding), checked by `test_expr_range_property`.
+`Expr::enclose` is bit for bit the interval extension of these trees (`DynExpr.encloseFloat`) on
+all their operations (`test_expr_range_property`, `test_lean_expr_elementary`).
 
 ## Neural networks and neural network controlled systems (PR "port/ainncs-a")
 

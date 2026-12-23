@@ -1,9 +1,9 @@
 // priv_apply_range - the range of one node of an expression from the ranges of its operands
 //
-// The rules of Expr::enclose: the four operations, powers and the elementary functions, each by
-// its monotone branches (sin and cos by their peaks, tan between its poles). No theorem of
-// CORALean covers them as they are: CORALean trees (priv_dyn_expr) enclose sin and cos by a
-// midpoint form, the square root below as a / sqrt(a) and powers in another order.
+// The rules of Expr::enclose for the operations of the trees (priv_dyn_expr): the four operations,
+// negation, integer powers, sin, cos, tan, atan, exp, log and the square root, each bit for bit
+// the interval operation that DynExpr.encloseFloat takes, at nearest. Every other operation is
+// priv_apply_outside.
 //
 // Syntax:
 //           Range v = priv_apply(n, a, b);
@@ -16,7 +16,7 @@
 // Outputs:
 //           v - the range of the node (...)
 //
-// See also: priv_apply.h, priv_dyn_expr.h
+// See also: priv_apply.h, priv_apply_outside.cpp, priv_dyn_expr.h
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Claude Sonnet 5.6
 // Written:       29-September-2026
@@ -24,20 +24,21 @@
 // Reviewed:      ---
 
 // CORA.cpp only: a helper of the C++ class, shared by its files
-// CORA.cpp: coracpp/expr/range
+// CORALean: ContDynamics/NonlinearSys/Operations/DynExprEncloseFloat.lean
+// CORALean: ContDynamics/NonlinearSys/Theorems/DynExprEncloseFloatMemOfIsInDomain.lean
+// CORA.cpp: coracpp/expr/enclose
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "global/expr/private/priv_apply.h"
 
-#include "cora/global/error.h"
 #include "cora/global/expr.h"
 #include "cora/sets/interval/interval.h"
 #include "global/expr/private/priv_div.h"
 #include "global/expr/private/priv_interval_function.h"
 #include "global/expr/private/priv_node.h"
 #include "global/expr/private/priv_pow.h"
-#include "global/expr/private/priv_rpow.h"
+#include "global/expr/private/priv_sqrt.h"
 #include "global/expr/private/priv_tan.h"
 #include "global/expr/private/priv_trig.h"
 
@@ -66,7 +67,8 @@ Range priv_apply(const Expr::Node &n, const Range &a, const Range &b) {
     case ExprOp::pow:
         return priv_pow(a, n.index);
     case ExprOp::rpow:
-        return priv_rpow(a, n.value);
+        // the square root is an operation of the trees, another real power is not
+        return n.value == 0.5 ? priv_sqrt(a) : priv_apply_outside(n, a);
     case ExprOp::sin:
         // the trigonometric functions and their inverses
         return priv_trig(a, false);
@@ -78,30 +80,13 @@ Range priv_apply(const Expr::Node &n, const Range &a, const Range &b) {
         return {a.lo.exp(), a.hi.exp()};
     case ExprOp::log:
         return priv_interval_function(&Interval::log, a);
-    case ExprOp::asin:
-        return priv_interval_function(&Interval::asin, a);
-    case ExprOp::acos:
-        return priv_interval_function(&Interval::acos, a);
     case ExprOp::atan:
         return priv_interval_function(&Interval::atan, a);
-    case ExprOp::sinh:
-        // the hyperbolic functions and their inverses
-        return priv_interval_function(&Interval::sinh, a);
-    case ExprOp::cosh:
-        return priv_interval_function(&Interval::cosh, a);
-    case ExprOp::tanh:
-        return priv_interval_function(&Interval::tanh, a);
-    case ExprOp::asinh:
-        return priv_interval_function(&Interval::asinh, a);
-    case ExprOp::acosh:
-        return priv_interval_function(&Interval::acosh, a);
-    case ExprOp::atanh:
-        return priv_interval_function(&Interval::atanh, a);
     default:
         break;
     }
-    // 2. no other operation exists
-    CORA_FAIL(Error::report_to_dev, "an expression node of an unknown operation");
+    // 2. the operations that the trees lack
+    return priv_apply_outside(n, a);
 }
 
 } // namespace cora::tensor

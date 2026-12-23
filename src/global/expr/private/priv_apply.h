@@ -27,6 +27,9 @@ Tensor priv_apply(const Expr::Node &n, const Tensor &a, const Tensor &b);
 /// The same over intervals.
 Range priv_apply(const Expr::Node &n, const Range &a, const Range &b);
 
+/// The range of a node whose operation the trees of priv_dyn_expr lack.
+Range priv_apply_outside(const Expr::Node &n, const Range &a);
+
 } // namespace cora::tensor
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //
