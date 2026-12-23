@@ -12,7 +12,8 @@
 //           sanity check); $CORACPP_ORACLE_PASS (lean, eigen, torch) runs one pass only
 //
 // Results:
-//           double, Tensor, the sets, bool, indices, pairs; bools and counts exact in every pass
+//           double, Tensor, the sets, bool, indices, pairs, Json; bools and counts exact in every
+//           pass
 //
 // Tolerance:
 //           the backend pass compares by within_tol; a body that needs another tolerance passes
@@ -35,6 +36,7 @@
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
+#include "cora/global/json.h"
 #include "cora/global/oracle/capsule.h"
 #include "cora/global/oracle/con_poly_zono.h"
 #include "cora/global/oracle/con_zonotope.h"
@@ -549,6 +551,15 @@ bool agree(const std::string &what, const std::optional<A> &a, const std::option
 inline bool agree(const std::string &what, bool a, bool b) {
     if (a != b) {
         std::cerr << "  " << what << ": " << a << " in CORA.cpp, " << b << " in the oracle\n";
+    }
+    return a == b;
+}
+
+/// Two replies in wire form (signals, intervals): the same values in the same members.
+inline bool agree(const std::string &what, const cora::Json &a, const cora::Json &b) {
+    if (!(a == b)) {
+        std::cerr << "  " << what << ":\n    CORA.cpp " << a.dump() << "\n    oracle   " << b.dump()
+                  << "\n";
     }
     return a == b;
 }

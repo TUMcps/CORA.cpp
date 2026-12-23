@@ -40,6 +40,12 @@ PROOF_COMMIT("c45627fb703810888366f5b9486ec0a1a1b7436d")
 
 // the oracle operations: name, status, reason, theorems, what a proven one is restricted to
 PROOF_OP(
+    "atomicProposition.containsLoc",
+    proven,
+    "",
+    "CORALean.AtomicProposition.canBeFalse_sound;CORALean.AtomicProposition.containsLoc_iff",
+    "")
+PROOF_OP(
     "capsule.center",
     proven,
     "nothing to prove: an accessor: `Capsule.center C := C.c` returns the field; `center_mem_"
@@ -395,6 +401,32 @@ PROOF_OP(
     "CORALean.Float.Interval.intersection_exact;CORALean.Float.Interval.times_outer;CORALean."
     "Float.Interval.power_outer;CORALean.Float.le_maximumOver;CORALean.Float.sum_le_sumUp;"
     "CORALean.Float.le_dotUp;CORALean.Float.toReal_absolute",
+    "")
+PROOF_OP(
+    "fourValued.and",
+    proven,
+    "",
+    "CORALean.FourValued.and_eq_join;CORALean.FourValued.and_refines",
+    "")
+PROOF_OP("fourValued.fromBool", proven, "", "CORALean.FourValued.fromBool_eq_fromKleene", "")
+PROOF_OP(
+    "fourValued.fromKleene",
+    proven,
+    "",
+    "CORALean.FourValued.fromBool_eq_fromKleene;CORALean.FourValued.fromKleene_eq_ff_iff;"
+    "CORALean.FourValued.fromKleene_eq_tt_iff;CORALean.FourValued.fromKleene_le_iff",
+    "")
+PROOF_OP(
+    "fourValued.not",
+    proven,
+    "",
+    "CORALean.FourValued.not_eq_join;CORALean.FourValued.not_refines",
+    "")
+PROOF_OP(
+    "fourValued.or",
+    proven,
+    "",
+    "CORALean.FourValued.or_eq_join;CORALean.FourValued.or_refines",
     "")
 PROOF_OP("fullspace.Inf", proven, "", "CORALean.Real.Fullspace.toSet_Inf", "")
 PROOF_OP("fullspace.and", proven, "", "CORALean.Real.Fullspace.and_exact", "")
@@ -811,6 +843,16 @@ PROOF_OP(
 PROOF_OP("intervalMatrix.supremum", proven, "", "CORALean.Float.Interval.supremum_mem_toSet", "")
 PROOF_OP("intervalMatrix.vertices", proven, "", "CORALean.Float.Interval.matPolytope_contains", "")
 PROOF_OP("intervalMatrix.volume", proven, "", "CORALean.Float.Interval.matVolume_le", "")
+PROOF_OP("kleene.and", proven, "", "CORALean.Kleene.and_eq_join", "")
+PROOF_OP(
+    "kleene.fromBool",
+    proven,
+    "",
+    "CORALean.FourValued.fromBool_eq_fromKleene;CORALean.FourValuedSignal.minMax_spec;CORALean."
+    "KleeneSignal.fromBoolSignal_spec",
+    "")
+PROOF_OP("kleene.not", proven, "", "CORALean.Kleene.not_eq_join", "")
+PROOF_OP("kleene.or", proven, "", "CORALean.Kleene.or_eq_join", "")
 PROOF_OP(
     "krylov.arnoldi",
     proven,
@@ -1566,6 +1608,66 @@ PROOF_OP(
     "parallelHybridAutomaton.mergeTransitionSets",
     unproven,
     "no theorem about `ParallelHybridAutomaton.mergeTransitionSetsCora`",
+    "",
+    "")
+PROOF_OP(
+    "pointSegmentSignal.allTrue",
+    proven,
+    "",
+    "CORALean.PointSegmentSignal.allTrue_mapTime;CORALean.PointSegmentSignal.allTrue_spec",
+    "")
+PROOF_OP("pointSegmentSignal.and", proven, "", "CORALean.PointSegmentSignal.combine_spec", "")
+PROOF_OP(
+    "pointSegmentSignal.anyTrue",
+    proven,
+    "",
+    "CORALean.PointSegmentSignal.anyTrue_eq_false_of_at;CORALean.PointSegmentSignal.anyTrue_"
+    "mapTime;CORALean.PointSegmentSignal.anyTrue_spec",
+    "")
+PROOF_OP("pointSegmentSignal.combine", proven, "", "CORALean.PointSegmentSignal.combine_spec", "")
+PROOF_OP(
+    "pointSegmentSignal.cutAtFirstFallingEdge",
+    proven,
+    "",
+    "CORALean.PointSegmentSignal.cutAtFirstFallingEdge_spec",
+    "")
+PROOF_OP(
+    "pointSegmentSignal.findIntervals",
+    proven,
+    "",
+    "CORALean.PointSegmentSignal.findIntervals_spec",
+    "")
+PROOF_OP("pointSegmentSignal.findLast", proven, "", "CORALean.PointSegmentSignal.findLast_spec", "")
+PROOF_OP(
+    "pointSegmentSignal.indicator",
+    proven,
+    "",
+    "CORALean.PointSegmentSignal.indicator_spec",
+    "")
+PROOF_OP("pointSegmentSignal.or", proven, "", "CORALean.PointSegmentSignal.combine_spec", "")
+PROOF_OP(
+    "pointSegmentSignal.pointSegmentSignal",
+    proven,
+    "nothing to prove: the constructor stores the time points and values: nothing computed",
+    "",
+    "")
+PROOF_OP(
+    "pointSegmentSignal.set",
+    proven,
+    "",
+    "CORALean.PointSegmentSignal.indicator_spec;CORALean.PointSegmentSignal.intervalUntilFloat_"
+    "inner;CORALean.PointSegmentSignal.intervalUntilFloat_outer;CORALean.PointSegmentSignal."
+    "intervalUntilFloat_spec;CORALean.PointSegmentSignal.intervalUntil_spec;CORALean."
+    "PointSegmentSignal.set_spec;CORALean.PointSegmentSignal.untilFloat_inner;CORALean."
+    "PointSegmentSignal.untilFloat_outer;CORALean.PointSegmentSignal.until_spec",
+    "")
+PROOF_OP(
+    "pointSegmentSignal.until",
+    unproven,
+    "at nearest the handler runs `untilFloat` with the rounded `STLInterval.minus`, in CORA."
+    "cpp's order; `untilFloat_inner` and `untilFloat_outer` ask of the shift that it is "
+    "inside, or covers, the exact difference, which the rounded one does not; the proven inner "
+    "form (`minusInward`) runs at a sound dtype only",
     "",
     "")
 PROOF_OP("polyZonotope.cartProd", proven, "", "CORALean.Float.PolyZonotope.cartProd_exact", "")
@@ -3907,6 +4009,18 @@ PROOF_ROW(
 PROOF_ROW("others/matZonotope/transpose", "", "matZonotope.transpose")
 PROOF_ROW("others/matZonotope/vertices", "", "matZonotope.vertices")
 PROOF_ROW("others/matZonotope/zonotope", "", "matZonotope.zonotope")
+PROOF_ROW("specification/atomicProposition/containsLoc", "", "atomicProposition.containsLoc")
+PROOF_ROW("specification/fourValued/and", "", "fourValued.and kleene.and")
+PROOF_ROW("specification/fourValued/fromBool", "", "fourValued.fromBool kleene.fromBool")
+PROOF_ROW("specification/fourValued/fromKleene", "", "fourValued.fromKleene")
+PROOF_ROW("specification/fourValued/not", "", "fourValued.not kleene.not")
+PROOF_ROW("specification/fourValued/or", "", "fourValued.or kleene.or")
+PROOF_ROW("specification/kleene/and", "", "fourValued.and kleene.and")
+PROOF_ROW("specification/kleene/fromBool", "", "fourValued.fromBool kleene.fromBool")
+PROOF_ROW("specification/kleene/not", "", "fourValued.not kleene.not")
+PROOF_ROW("specification/kleene/or", "", "fourValued.or kleene.or")
+PROOF_ROW("specification/logicSignal/and", "", "pointSegmentSignal.and")
+PROOF_ROW("specification/logicSignal/or", "", "pointSegmentSignal.or")
 PROOF_ROW(
     "specification/onlineReachSetAnalyzer/forcePropagation",
     "",
@@ -3939,6 +4053,22 @@ PROOF_ROW(
     "analyzeSingle reachSetAnalyzer.analyzeTimeInterval reachSetAnalyzer.reachSetAnalyzer "
     "reachSetAnalyzer.signals rtl.and rtl.next rtl.or rtl.rtl stl.convert2set stl.in stl."
     "polytope2stl trajectoryAnalyzer.analyze")
+PROOF_ROW("specification/pointSegmentSignal/allTrue", "", "pointSegmentSignal.allTrue")
+PROOF_ROW("specification/pointSegmentSignal/anyTrue", "", "pointSegmentSignal.anyTrue")
+PROOF_ROW("specification/pointSegmentSignal/combine", "", "pointSegmentSignal.combine")
+PROOF_ROW(
+    "specification/pointSegmentSignal/cutAtFirstFallingEdge",
+    "",
+    "pointSegmentSignal.cutAtFirstFallingEdge")
+PROOF_ROW("specification/pointSegmentSignal/findIntervals", "", "pointSegmentSignal.findIntervals")
+PROOF_ROW("specification/pointSegmentSignal/findLast", "", "pointSegmentSignal.findLast")
+PROOF_ROW("specification/pointSegmentSignal/indicator", "", "pointSegmentSignal.indicator")
+PROOF_ROW(
+    "specification/pointSegmentSignal/pointSegmentSignal",
+    "",
+    "pointSegmentSignal.pointSegmentSignal")
+PROOF_ROW("specification/pointSegmentSignal/set", "", "pointSegmentSignal.set")
+PROOF_ROW("specification/pointSegmentSignal/until", "", "pointSegmentSignal.until")
 PROOF_ROW(
     "specification/reachSetAnalyzer/analyze",
     "",

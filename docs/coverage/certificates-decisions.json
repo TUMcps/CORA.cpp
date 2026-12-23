@@ -2015,6 +2015,57 @@
    "theorems": [
     "LinearSys.verifySupportReducedFloat_sound"
    ]
+  },
+  "pointSegmentSignal.and": {
+   "status": "proven",
+   "reason": "the handler runs `PointSegmentSignal.combine` with the conjunction of all values; `PointSegmentSignal.combine_spec` states that it is valid and at every time the operation on the values",
+   "lean": [
+    "PointSegmentSignal.combine"
+   ],
+   "theorems": [
+    "PointSegmentSignal.combine_spec"
+   ],
+   "flags": []
+  },
+  "pointSegmentSignal.or": {
+   "status": "proven",
+   "reason": "the handler runs `PointSegmentSignal.combine` with the disjunction of all values; `PointSegmentSignal.combine_spec` states that it is valid and at every time the operation on the values",
+   "lean": [
+    "PointSegmentSignal.combine"
+   ],
+   "theorems": [
+    "PointSegmentSignal.combine_spec"
+   ],
+   "flags": []
+  },
+  "pointSegmentSignal.not": {
+   "status": "proven",
+   "reason": "the handler runs `PointSegmentSignal.not`; `not_at` states the negation at every time",
+   "lean": [
+    "PointSegmentSignal.not"
+   ],
+   "theorems": [
+    "PointSegmentSignal.not_at",
+    "PointSegmentSignal.not_isValid"
+   ],
+   "flags": []
+  },
+  "pointSegmentSignal.isequal": {
+   "status": "proven",
+   "reason": "the handler runs `PointSegmentSignal.eq`; `eq_iff` states that it holds exactly for equal signals, read as reals by `eq_mapTime`",
+   "lean": [
+    "PointSegmentSignal.eq"
+   ],
+   "theorems": [
+    "PointSegmentSignal.eq_iff",
+    "PointSegmentSignal.eq_mapTime"
+   ],
+   "flags": [],
+   "limits": "at tolerance 0"
+  },
+  "pointSegmentSignal.until": {
+   "status": "unproven",
+   "reason": "at nearest the handler runs `untilFloat` with the rounded `STLInterval.minus`, in CORA.cpp's order; `untilFloat_inner` and `untilFloat_outer` ask of the shift that it is inside, or covers, the exact difference, which the rounded one does not; the proven inner form (`minusInward`) runs at a sound dtype only"
   }
  },
  "trivial": {
@@ -2031,6 +2082,7 @@
   "interval.isBounded": "an accessor or a query of the stored data: nothing computed",
   "interval.origin": "an accessor or a query of the stored data: nothing computed",
   "matZonotope.center": "an accessor or a query of the stored data: nothing computed",
+  "pointSegmentSignal.pointSegmentSignal": "the constructor stores the time points and values: nothing computed",
   "rtl.rtl": "a formula constructor: builds the syntax tree, nothing computed",
   "stl.and": "a formula constructor: builds the syntax tree, nothing computed",
   "stl.finally": "a formula constructor: builds the syntax tree, nothing computed",
