@@ -36,7 +36,7 @@
 #define PROOF_ALGORITHM(...)
 #endif
 
-PROOF_COMMIT("cdc22f452a016342a2dce94a7f192669cf2b7236")
+PROOF_COMMIT("38045e00d40cb785cf422c37967cd4e28add3187")
 
 // the oracle operations: name, status, reason, theorems, what a proven one is restricted to
 PROOF_OP(
@@ -1605,13 +1605,7 @@ PROOF_OP(
     "")
 PROOF_OP("polyZonotope.project", proven, "", "CORALean.Float.PolyZonotope.project_outer", "")
 PROOF_OP("polyZonotope.quadMap", proven, "", "CORALean.Float.PolyZonotope.quadMapCora_outer", "")
-PROOF_OP(
-    "polyZonotope.reduce",
-    proven,
-    "",
-    "aux_reduceCora_outer (private, ContDynamics/NonlinearSys/Theorems/LinReachPolyFloatOuter."
-    "lean)",
-    "")
+PROOF_OP("polyZonotope.reduce", proven, "", "CORALean.Float.PolyZonotope.reduceCora_outer", "")
 PROOF_OP(
     "polyZonotope.replaceId",
     proven,
@@ -4850,6 +4844,12 @@ PROOF_FILE(
     "src/dynamics/linear_sys/private/priv_verify_exp_ball.h",
     "coracpp/linearSys/verify_exp_ball")
 PROOF_FILE(
+    "src/dynamics/linear_sys/private/priv_verify_growth.cpp",
+    "coracpp/linearSys/verify_energy")
+PROOF_FILE(
+    "src/dynamics/linear_sys/private/priv_verify_growth.h",
+    "coracpp/linearSys/verify_energy")
+PROOF_FILE(
     "src/dynamics/linear_sys/private/priv_verify_krylov.cpp",
     "coracpp/linearSys/verify_krylov")
 PROOF_FILE(
@@ -4867,7 +4867,6 @@ PROOF_FILE(
 PROOF_FILE(
     "src/dynamics/linear_sys/private/priv_verify_ra_zonotope.cpp",
     "contDynamics/linearSys/priv_verifyRA_zonotope")
-PROOF_FILE("src/dynamics/linear_sys/private/priv_verify_time.cpp", "coracpp/global/verify_time")
 PROOF_FILE("src/dynamics/linear_sys/private/priv_verify_time.h", "coracpp/global/verify_time")
 PROOF_FILE(
     "src/dynamics/linear_sys/private/priv_verify_zonotope_pass.cpp",
