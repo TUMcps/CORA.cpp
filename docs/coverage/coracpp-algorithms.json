@@ -246,8 +246,17 @@
   "coracpp/polytope/select_rows": {
    "description": "The rows of a polytope at the given positions: any choice is a superset (CORALean's selectRows)"
   },
+  "coracpp/zonotope/separates": {
+   "description": "Whether a direction proves two zonotopes apart (CORALean's Zonotope.separates): what lets the checked exact is_intersecting answer false"
+  },
+  "coracpp/polytope/contains_exact": {
+   "description": "Which points a polytope in halfspace form holds at the tolerance 0, decided in exact arithmetic (CORALean's HPolytope.containsPoint)"
+  },
+  "coracpp/polytope/hull": {
+   "description": "Membership in a hull of points and its extreme points, CORALean's on every backend; while the programs are checked (linprog_checked), proved by exact weights (inHullCertified, extremePointsCertified)"
+  },
   "coracpp/polytope/solver_programs": {
-   "description": "The programs' answers without a certificate: Chebyshev center, hull membership, extreme points, the points of maxima and supports, the boundedness check before an enumeration, programs without variables"
+   "description": "The programs' answers without a certificate: Chebyshev center, the points of maxima and supports, the boundedness check before an enumeration, programs without variables"
   },
   "coracpp/taylm/embedded": {
    "description": "A Taylor model over more variables (exponent 0 for the new ones)"
@@ -338,6 +347,17 @@
   }
  },
  "suggestions": [
+  {
+   "rows": [
+    "coracpp/global/linprog"
+   ],
+   "files": [
+    "src/global/linprog.cpp"
+   ],
+   "reason": "While linprog_checked() (by default on the lean backend only) every caller that a benchmark reaches keeps of the answer only what a check of its own proves: LinProg.certify, exact weights of a hull, a separating direction, a containment witness or a simulation. Otherwise, on the other backends, the answers are relied on within the solver's tolerances",
+   "checked_by": "coracpp/global/linprog_certify",
+   "while": "`linprog_checked()`"
+  },
     {
       "rows": ["coracpp/linearSys/suggest_expm"],
       "files": ["src/dynamics/linear_sys/private/priv_suggest_expm.cpp"],

@@ -1331,11 +1331,19 @@
    ]
   },
   "polytope.hullPrograms": {
-   "status": "unproven",
-   "reason": "at `nearest` without `certify`, which is what CORA.cpp sends, the handler returns the raw solver answers (`inHullFloat`, `extremePointsFloat`, no theorem); proven once CORA.cpp certifies",
+   "status": "proven",
+   "reason": "CORA.cpp sends `certify`, for which the handler runs `LinProg.inHullCertified` and `LinProg.extremePointsCertified`, bit-exact with priv_in_hull and priv_extreme_points while the programs are checked; the unchecked arm is not requested",
    "lean": [
-    "inHullFloat",
-    "extremePointsFloat"
+    "LinProg.inHullCertified",
+    "LinProg.extremePointsCertified"
+   ],
+   "theorems": [
+    "LinProg.inHullCertified_sound",
+    "LinProg.extremePointsCertified_exact"
+   ],
+   "flags": [
+    "dtype:certifyField",
+    "dtype:requireNearestSolver"
    ]
   },
   "polytope.isBounded": {
@@ -2048,11 +2056,12 @@
   ]
  },
  "rows": {
-  "contSet/polytope/contains_": "\"inside\" is accepted up to a tolerance, the default of the test, and `Float.step_containsRows` takes none; the benchmarks test points, which no operation covers",
+  "contSet/zonotope/isIntersecting_": "\"apart\" of the checked exact method is proved by priv_separates (row coracpp/zonotope/separates); the approx box test has no theorem, and \"intersecting\" is the solver's answer",
+  "contSet/polytope/contains_": "a set is inside, and a point at a positive tolerance, if it is violated by at most the tolerance, which no theorem takes; the verdicts of the hybrid and neural-network benchmarks rest on it (points at tolerance 0 are the row coracpp/polytope/contains_exact)",
   "coracpp/neuralNetwork/lean_root_check": "the output set is `GraphNet.evaluateGraph`'s, but no theorem states yet that a positive margin of A y - b over it proves the property",
   "coracpp/global/linprog": "test_lean_linprog compares the raw solver answers (`linprogFloat`, no theorem); what is proven is the check of them, row coracpp/global/linprog_certify",
   "contSet/polytope/priv_feasiblePoint": "the feasible point is the solver's raw answer (`chebyshevCenterFloat`, no theorem)",
-  "coracpp/polytope/solver_programs": "the answers no theorem covers (Chebyshev center, hull membership, extreme points, points of maxima and supports): the solver's",
+  "coracpp/polytope/solver_programs": "the answers no theorem covers (Chebyshev center, points of maxima and supports): the solver's",
   "contSet/contSet/contains_": "of zonotopes the test calls the default \"exact\", which is not proven: its \"inside\" is not checked",
   "contSet/interval/contains_": "of zonotopes the test calls the default \"exact\", which is not proven: its \"inside\" is not checked; what the test asks of the interval itself is for points only",
   "contSet/zonotope/contains_": "no method is proven: an \"inside\" is the word of the solver or of a tolerance and is not checked",
