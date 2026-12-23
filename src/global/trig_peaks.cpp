@@ -111,12 +111,13 @@ Range power_by_squares(const Range &a, int n) {
     }
     // 3. the powers of the bounds; an odd power grows with its argument
     const Tensor p = priv_power(a.lo, n), q = priv_power(a.hi, n);
+    // 4. then the ends are the range
     if (n % 2 == 1) {
         return {p, q};
     }
-    // 4. the elements whose range does not contain 0
+    // 5. the elements whose range does not contain 0
     const std::vector<double> keep = aux_away_from_zero(a);
-    // 5. the smaller power, or 0 where the range holds 0 (a selection: Inf * 0), and the larger
+    // 6. the smaller power, or 0 where the range holds 0 (a selection: Inf * 0), and the larger
     return {Tensor::where(priv_mask(a.lo, keep), p.minimum(q), a.lo.zeros_like()), p.maximum(q)};
 }
 

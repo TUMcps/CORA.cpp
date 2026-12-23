@@ -277,6 +277,7 @@ std::optional<Derivative> aux_derivative(TaylorFunction f) {
 
 /// The coefficients of sin, cos and the functions without a closed form of their derivatives.
 std::vector<Bounds> aux_recurrence(TaylorFunction f, const Bounds &X, int n) {
+    // the logarithm and the inverse by powers, the others by their series
     switch (f) {
     case TaylorFunction::log:
         return aux_reciprocal(X, n, 1);
