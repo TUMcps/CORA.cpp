@@ -178,9 +178,9 @@ struct ClampJacobian {
 /// The neurons (N, n) that a remembered split holds at least 0 (ids from first_id).
 Tensor priv_held_positive(int64_t first_id, const Tensor &l, const Tensor &splits);
 
-/// How many of the B sets hold a side (splits (B, s), signed ids) that the bounds of their own
-/// layers exclude: at least 0 with u < 0, or at most 0 with l > 0. Such a set contains no input.
-int64_t priv_beyond_side(const std::vector<ZonoLayerRecord> &layers, const Tensor &splits);
+/// The sets (B, 1) that contain no input on the sides they hold (splits (B, s), signed ids), by the
+/// records of a pass with every side held: the side's row a beta <= e has e + sum |a| < 0.
+Tensor priv_sides_empty(const std::vector<ZonoLayerRecord> &layers, const Tensor &splits);
 
 /// The clamps of the layer's bounds by the remembered splits and their derivatives (splits
 /// undefined or empty: the bounds themselves).
@@ -579,7 +579,7 @@ LineJacobian priv_other_jacobian(Activation activation, const Tensor &l, const T
 /// The first and second derivative of the sigmoid or tanh at the points.
 std::pair<Tensor, Tensor> priv_derivatives(Activation activation, const Tensor &x);
 
-/// The line of the sigmoid or tanh by the extreme points (poly_method "bounds").
+/// The line of the sigmoid or tanh by the secant (poly_method "bounds").
 PrivLine priv_bounds_line(Activation activation, const Tensor &l, const Tensor &u);
 
 /// The partial derivatives of priv_bounds_line in l and u.

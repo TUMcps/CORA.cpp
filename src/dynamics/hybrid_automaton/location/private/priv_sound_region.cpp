@@ -36,7 +36,7 @@
 
 #include "dynamics/hybrid_automaton/location/private/priv_sound_region.h"
 #include "cora/dynamics/hybrid_automaton/algorithms/guard_intersect.h"
-#include "cora/dynamics/hybrid_automaton/location/location.h"
+#include "cora/dynamics/hybrid_automaton/region.h"
 #include "cora/global/expr.h"
 #include "cora/global/tensor/tensor.h"
 #include "cora/sets/interval/interval.h"
@@ -54,8 +54,10 @@
 #include <algorithm>
 #include <cstddef>
 #include <cstdint>
+#include <functional>
 #include <optional>
 #include <string>
+#include <utility>
 #include <variant>
 #include <vector>
 
@@ -88,6 +90,50 @@ bool aux_missed(const tensor::Expr &f, bool equality, int64_t n, const Interval 
     }
     return equality && !LevelSet(f, n, CompOp::eq).tighten_domain(B);
 }
+
+
+// Splitting ---------------------------------------------------------------------------------------
+
+/// The index of the longest of the h generators (h, n) given row by row, the first of equal ones.
+std::size_t aux_longest(const std::vector<double> &G, std::size_t h, std::size_t n) {
+    std::size_t best = 0;
+    double longest = 0.0;
+    for (std::size_t j = 0; j < h; ++j) {
+        // the squared length, summed from the last entry
+        double length = 0.0;
+        for (std::size_t i = n; i-- > 0;) {
+            length = G[j * n + i] * G[j * n + i] + length;
+        }
+        if (j == 0 || !(length <= longest)) {
+            best = j;
+            longest = length;
+        }
+    }
+    return best;
+}
+
+/// The two halves of Z (with a generator) along its longest one, on either side of the center.
+std::pair<Zonotope, Zonotope> aux_halves(const Zonotope &Z) {
+    const std::size_t n = std::size_t(Z.dim()), m = std::size_t(Z.nr_generators());
+    const std::vector<double> c = Z.center().data();
+    std::vector<double> G = Z.generators().data();
+    const std::size_t j = aux_longest(G, m, n);
+    std::vector<double> below = c, above = c;
+    for (std::size_t i = 0; i < n; ++i) {
+        const double half = G[j * n + i] * 0.5;
+        below[i] = c[i] + -half;
+        above[i] = c[i] + half;
+        G[j * n + i] = half;
+    }
+    const Tensor gens = Tensor::like(Z.generators(), G, {int64_t(m), int64_t(n)});
+    const auto at = [&](const std::vector<double> &center) {
+        return Zonotope(Tensor::like(Z.center(), center, {int64_t(n)}), gens);
+    };
+    return {at(below), at(above)};
+}
+
+
+// The cut -----------------------------------------------------------------------------------------
 
 /// The cut by a polytope: the first member of priv_sound_cut over the zonotopes of the sets.
 std::optional<PolyZonotope> aux_cut(const Polytope &P, const std::vector<PolyZonotope> &sets,
@@ -139,6 +185,22 @@ std::optional<PolyZonotope> aux_cut(const LevelSet &G, const std::vector<PolyZon
 
 // ===========================================  MAIN  =========================================== //
 
+bool priv_all_pieces(const Zonotope &Z, int depth,
+                     const std::function<bool(const Zonotope &)> &test) {
+    // 1. the test of the whole set
+    if (test(Z)) {
+        return true;
+    }
+    // 2. no split left, or nothing to split: the halves would be the set
+    if (depth <= 0 || Z.nr_generators() == 0) {
+        return false;
+    }
+    // 3. the longest generator halved
+    const auto [below, above] = aux_halves(Z);
+    // 4. both halves
+    return priv_all_pieces(below, depth - 1, test) && priv_all_pieces(above, depth - 1, test);
+}
+
 std::string priv_region_refused(const Region &region) {
     // 1. the level set of the region, none for a polytope
     const auto *G = std::get_if<LevelSet>(&region);
@@ -153,22 +215,23 @@ std::string priv_region_refused(const Region &region) {
     return trees ? "" : "a level set has an operation that the expression trees lack";
 }
 
-bool priv_region_misses(const Region &region, const PolyZonotope &S) {
+bool priv_region_misses(const Region &region, const PolyZonotope &S, int depth) {
     // 1. a polytope: a row beyond the zonotope of the set
     if (const auto *P = std::get_if<Polytope>(&region)) {
         return priv_float_misses({priv_float_from(S.zonotope())}, priv_float_rows(*P));
     }
-    // 2. a level set and the box of the set
+    // 2. a level set: every piece of the zonotope misses some constraint
     const auto &G = std::get<LevelSet>(region);
-    const Interval B = aux_box(S);
-    // 3. a constraint that no point of the box satisfies
-    for (std::size_t i = 0; i < G.equations().size(); ++i) {
-        if (aux_missed(G.equations()[i], G.comp_ops()[i] == CompOp::eq, G.dim(), B)) {
-            return true;
+    return priv_all_pieces(S.zonotope(), depth, [&](const Zonotope &Z) {
+        // a constraint that no point of the box satisfies
+        const Interval B = Z.interval();
+        for (std::size_t i = 0; i < G.equations().size(); ++i) {
+            if (aux_missed(G.equations()[i], G.comp_ops()[i] == CompOp::eq, G.dim(), B)) {
+                return true;
+            }
         }
-    }
-    // 4. every constraint may hold
-    return false;
+        return false;
+    });
 }
 
 std::optional<PolyZonotope> priv_region_cut(const Region &region,

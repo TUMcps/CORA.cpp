@@ -46,6 +46,7 @@
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/dynamics/hybrid_automaton/location/location.h"
+#include "cora/dynamics/hybrid_automaton/region.h"
 #include "cora/dynamics/linear_sys/linear_sys.h"
 #include "cora/dynamics/nonlinear_sys/nonlinear_sys.h"
 #include "cora/global/expr.h"
@@ -57,6 +58,7 @@
 #include "cora/sets/zonotope/zonotope.h"
 #include "dynamics/hybrid_automaton/location/private/priv.h"
 #include "dynamics/hybrid_automaton/location/private/priv_float_con_zonotope.h"
+#include "dynamics/hybrid_automaton/location/private/priv_sound_region.h"
 #include "dynamics/linear_sys/private/priv_krylov_rounding.h"
 #include "global/expr/private/priv_dyn_expr.h"
 #include "global/nearest_interval.h"
@@ -375,21 +377,24 @@ std::vector<Set> aux_linear(const Location &loc, const Polytope &guard, const st
 // ===========================================  MAIN  =========================================== //
 
 bool priv_flow_inward(const Region &invariant, const NonlinearSys &sys,
-                      const std::optional<Zonotope> &U, const Region &guard, const Zonotope &Z) {
+                      const std::optional<Zonotope> &U, const Region &guard, const Zonotope &Z,
+                      int depth) {
     // 1. the trees of the flow
     const std::optional<std::vector<DynExpr>> f = aux_trees(sys);
     // 2. no certificate without them
     if (!f) {
         return false;
     }
-    // 3. the boxes of the set and of the inputs
-    const std::vector<Iv> x = aux_box(Z.interval());
+    // 3. the box of the inputs
     const std::vector<Iv> u = U ? aux_box(U->interval()) : std::vector<Iv>{};
     // 4. the functions that bound the invariant and the guard from opposite sides
     const std::vector<DynExpr> outward = aux_outward(invariant, guard);
-    // 5. whether one certifies it
-    return std::any_of(outward.begin(), outward.end(),
-                       [&](const DynExpr &h) { return aux_inward_at(*f, h, x, u); });
+    // 5. whether one certifies every piece of the set
+    return !outward.empty() && priv_all_pieces(Z, depth, [&](const Zonotope &P) {
+        const std::vector<Iv> x = aux_box(P.interval());
+        return std::any_of(outward.begin(), outward.end(),
+                           [&](const DynExpr &h) { return aux_inward_at(*f, h, x, u); });
+    });
 }
 
 std::vector<Set> priv_check_flow_outward(const Location &loc, const Tensor &a, double d,

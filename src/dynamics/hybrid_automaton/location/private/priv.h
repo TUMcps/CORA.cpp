@@ -188,12 +188,12 @@ std::vector<sets::Set> priv_check_flow_outward(const Location &loc, const Tensor
                                                const std::vector<sets::Set> &R,
                                                const sets::Zonotope &U_state);
 
-/// Whether the flow certainly points into the invariant wherever the set with the zonotope Z meets
-/// the guard: for a function at most 0 on the invariant and at least 0 on the guard, its growth
-/// along the flow over the box of Z, cut to where it is 0, is certified below 0.
+/// Whether the flow certainly points into the invariant wherever the set Z meets the guard: a
+/// function <= 0 on the invariant and >= 0 on the guard certainly falls along the flow where it is
+/// 0 in the box of Z, or of every piece of Z split up to the depth (priv_all_pieces).
 bool priv_flow_inward(const Region &invariant, const NonlinearSys &sys,
                       const std::optional<sets::Zonotope> &U, const Region &guard,
-                      const sets::Zonotope &Z);
+                      const sets::Zonotope &Z, int depth = 0);
 
 /// The enclosures of the guard intersection of the sets R per basis, by the zonotope/hyperplane
 /// cut, the uncertain guard and the constrained zonotope methods; none if it is empty.

@@ -115,7 +115,7 @@ void aux_compare(const std::string &what, const Problem &given) {
     const std::vector<lean::Step> steps = theirs.reach_krylov_sound(
         P.R0.center().expand_dims(-1), P.R0.generators().matrix_transpose(),
         U.center().expand_dims(-1), U.generators().matrix_transpose(), trace.plans, cert,
-        machine_eps(), P.dt, P.steps, P.order);
+        machine_eps(), R.time_step, P.steps, P.order);
     // 3. every set at the end of a step and over it (C R0 before the first is not a step)
     test::check(steps.size() == R.time_interval.size() && steps.size() + 1 == R.time_point.size(),
                 what + ": as many steps");

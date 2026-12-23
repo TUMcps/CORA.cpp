@@ -7,7 +7,8 @@
 // times that of the step before and enlarged until it holds; post reduces the sets to
 // zonotope_order. From a polynomial zonotope the steps run on polynomial zonotopes, by "poly" [1]
 // or "lin"; the adaptive algorithms [2] tune step size, tensor order and horizon. Raises
-// Error::not_converged if the time step is too large for the linear step.
+// Error::not_converged if the time step is too large for the linear step. The inner approximation
+// from a polytope is in reach_inner.cpp.
 //
 // Syntax:
 //           R = sys.reach(problem, alg);
@@ -16,7 +17,6 @@
 //           Rp = sys.reach(problem_poly, alg_poly);
 //           Rp = sys.reach(problem_poly, alg_adaptive, options);
 //           Rp = sys.reach(problem_poly, custom_poly);
-//           Rp = sys.reach(problem_polytope, inner, options);
 //
 // Inputs:
 //           sys - a nonlinear system with n states and m inputs
@@ -42,16 +42,11 @@
 //           custom - an algorithm of one's own, a struct with name, fields() and run; the checks
 //             of the problem and the options are those of the built-in algorithms
 //           custom_poly - the same for a polynomial zonotope
-//           problem_polytope - the same with a bounded polytope of dimension n as initial_set
-//           inner - alg::InnerMinkdiff, an inner approximation [3]: reads time_step, tensor_order,
-//             error_order and intermediate_order
 //
 // Outputs:
 //           R - time_interval[k] encloses the states over [k dt, (k+1) dt], time_point[k] those at
-//             k dt, with dt = time_step, for the number of steps that cover t_final; for the
-//             adaptive algorithms time_step is 0 and time holds the step times; for a polytope
-//             the sets are inside the reachable set (polytopes at the step times, none over the
-//             steps), and the run stops early (completed false) if one is empty
+//             k dt, with dt = time_step or the next double whose steps reach t_final; for the
+//             adaptive algorithms time_step is 0 and time holds the step times
 //
 // See also: linearize, simulate, LinearSys::reach
 //
@@ -60,8 +55,6 @@
 //        polynomialization and non-convex sets", HSCC 2013.
 //    [2] L. Wetzlinger, M. Althoff, N. Kochdumper. "Adaptive parameter tuning for reachability
 //        analysis of nonlinear systems", NAHS 2022.
-//    [3] M. Wetzlinger, A. Kulmburg, M. Althoff. "Inner approximations of reachable sets for
-//        nonlinear systems using the Minkowski difference", IEEE Control Systems Letters, 2024.
 
 // Authors:       Claude Opus 5.5, Claude Sonnet 5.6
 // Written:       02-November-2026
@@ -72,14 +65,12 @@
 // CORA: contDynamics/@contDynamics/reach.m
 // CORA: contDynamics/@nonlinearSys/initReach.m
 // CORA: contDynamics/@nonlinearSys/post.m
-// CORA: contDynamics/@nonlinearSys/reachInner.m
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/dynamics/dynamics/algorithms/algorithm.h"
 #include "cora/dynamics/dynamics/algorithms/name_of.h"
 #include "cora/dynamics/dynamics/cont_dynamics.h"
-#include "cora/dynamics/nonlinear_sys/algorithms/inner_minkdiff.h"
 #include "cora/dynamics/nonlinear_sys/algorithms/linearization.h"
 #include "cora/dynamics/nonlinear_sys/algorithms/linearization_adaptive.h"
 #include "cora/dynamics/nonlinear_sys/algorithms/nonlinear_reach.h"
@@ -91,10 +82,10 @@
 #include "cora/global/settings.h"
 #include "cora/global/tensor/tensor.h"
 #include "cora/sets/poly_zonotope/poly_zonotope.h"
-#include "cora/sets/polytope/polytope.h"
 #include "cora/sets/set.h"
 #include "cora/sets/zonotope/zonotope.h"
 #include "dynamics/nonlinear_sys/private/priv.h"
+#include "dynamics/nonlinear_sys/private/priv_check_problem.h"
 
 #include <cstdint>
 #include <optional>
@@ -170,20 +161,6 @@ void aux_check_inputs(const PolyZonotope &R, int64_t n) {
     }
 }
 
-/// Raises if the problem of a reach is wrong: the fields of the problem the system uses, a start
-/// set, and a positive, finite horizon.
-template <class S>
-void aux_check_problem(const ReachProblem<S> &problem) {
-    reject_unused(problem, Uses::nothing);
-    if (!(problem.initial_set.has_value())) {
-        CORA_FAIL(Error::wrong_value, std::string("the problem needs an initial_set"));
-    }
-    if (!(problem.t_final > 0 && problem.t_final < 1e300)) {
-        CORA_FAIL(Error::wrong_value,
-                  "t_final must be positive and finite, got " + std::to_string(problem.t_final));
-    }
-}
-
 /// Raises if the error of a step is no column of the system's dimension.
 void aux_check_error(const std::optional<Tensor> &error, int64_t n) {
     if (!(!error || (error->defined() && error->shape() == std::vector<int64_t>({n, 1})))) {
@@ -207,13 +184,13 @@ void aux_check_inputs(const NonlinearSys &self, const NonlinearStep &step,
 /// Raises if the inputs of NonlinearSys::reach are wrong.
 template <class Alg>
 void aux_check_inputs(const NonlinearSys &self, const ReachProblem<> &problem, const Alg &alg) {
-    aux_check_problem(problem);
+    priv_check_reach_problem(problem);
     self.validate_sets(*problem.initial_set, problem.input_set);
     validate_options(alg, problem);
 }
 /// Raises if the inputs of NonlinearSys::reach on polynomial zonotopes are wrong.
 void aux_check_inputs(const NonlinearSys &self, const ReachProblem<PolyZonotope> &problem) {
-    aux_check_problem(problem);
+    priv_check_reach_problem(problem);
     self.validate_poly_sets(*problem.initial_set, problem.input_set);
 }
 /// Raises if the inputs of NonlinearSys::reach with the adaptive algorithm are wrong.
@@ -412,22 +389,6 @@ NonlinearSys::reach(const ReachProblem<PolyZonotope> &problem,
     return alg.run(*this, problem);
 }
 
-
-// The inner approximation from a polytope ---------------------------------------------------------
-
-ReachSet<Set> NonlinearSys::reach(const ReachProblem<Polytope> &problem,
-                                  const alg::InnerReachOf &alg) const {
-    // check inputs
-    InputChecks checks;
-    if (checks.on()) {
-        aux_check_problem(problem);
-        validate_options(alg, problem);
-        alg.check(*this, problem);
-    }
-
-    // 1. the inner approximation, computed by the algorithm
-    return alg.run(*this, problem);
-}
 
 } // namespace cora::dynamics
 

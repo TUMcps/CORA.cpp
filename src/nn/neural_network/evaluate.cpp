@@ -220,47 +220,46 @@ Line aux_line_sigmoid_bracket(const Tensor &l, const Tensor &u) {
             Tensor::where(use, error, error0)};
 }
 
-/// The sigmoid's line at the regression slope with the error of the extremum of sigma(t) - m t
-/// (bit for bit with the oracle's sigmoidRegressionExactRelaxation at nearest): the bounds over the
-/// ends and the intervals of the stationary points +-2 artanh sqrt(1 - 4 m) in [l, u].
-Line aux_line_sigmoid_extremum(const Tensor &l, const Tensor &u) {
+/// The sigmoid's line at the slope m with the error of the extremum of sigma(t) - m t (bit for bit
+/// with the oracle's sigmoidExtremumRelaxation at nearest): the bounds over the ends and the
+/// intervals of the stationary points +-2 artanh sqrt(1 - 4 m) in [l, u].
+Line aux_line_sigmoid_extremum(const Tensor &m, const Tensor &l, const Tensor &u) {
     const Tensor zero = l.zeros_like(), one = l.ones_like();
-    const Tensor m = aux_regression_slope(l, u);
-    // bounds of sigma(t) - m t on [a, b]: sigma at one end, m t at the other
-    const auto upper = [&](const Tensor &a, const Tensor &b) {
-        return aux_sigmoid_hi(b) - (m.multiply(a)).minimum(m.multiply(b));
+    // upper and lower bound of sigma(t) - m t on [a, b]: sigma at one end, m t at the other
+    const auto range = [&](const Tensor &a, const Tensor &b) {
+        const Tensor ma = m.multiply(a), mb = m.multiply(b);
+        return std::pair{aux_sigmoid_hi(b) - ma.minimum(mb), aux_sigmoid_lo(a) - ma.maximum(mb)};
     };
-    const auto lower = [&](const Tensor &a, const Tensor &b) {
-        return aux_sigmoid_lo(a) - (m.multiply(a)).maximum(m.multiply(b));
-    };
-    Tensor hi = upper(l, l).maximum(upper(u, u));
-    Tensor lo = lower(l, l).minimum(lower(u, u));
+    const Tensor ml = m.multiply(l), mu = m.multiply(u);
+    Tensor hi = (aux_sigmoid_hi(l) - ml).maximum(aux_sigmoid_hi(u) - mu);
+    Tensor lo = (aux_sigmoid_lo(l) - ml).minimum(aux_sigmoid_lo(u) - mu);
     // the stationary points exist for 0 < m <= 1/4 only; 4 m is the repeated sum m + (m + (m + m))
     const Tensor four_m = m + (m + (m + m));
     const Tensor exists =
         Tensor::where(m.less_equal(zero), zero, Tensor::where(one.less(four_m), zero, one));
     // artanh of the root from below (capped below one) and above, rounded the machine's way
-    constexpr double kCap = 1.0 - 0x1p-52;
+    const double cap = 1.0 - machine_eps(m.dtype()); // the oracle's in float64; it has no float32
     // sqrtDown is the radicand over sqrtUp (the machine's root), zero where that is not positive
     const Tensor radicand = one - four_m;
     const Tensor root = radicand.sqrt();
     const Tensor root_down =
         Tensor::where(zero.less(root), radicand.maximum(0.0).divide(root), zero);
-    const Tensor s_lo = root_down.maximum(0.0).minimum(kCap);
+    const Tensor s_lo = root_down.maximum(0.0).minimum(cap);
     const Tensor artanh_lo = ((one + s_lo).divide(one - s_lo)).maximum(1.0).log() * 0.5;
     const Tensor t_lo = Tensor::where(zero.less(one + s_lo), artanh_lo + artanh_lo, zero);
     const Tensor artanh_hi = ((one + root).divide(one - root)).log() * 0.5;
     const Tensor t_hi = artanh_hi + artanh_hi;
     const Tensor hi_exists = zero.less(one - root);
     // the part of [a, b] that holds t0 (the two ends in either order), folded into hi and lo
+    const Tensor lowest = t_lo.minimum(t_hi), highest = t_lo.maximum(t_hi);
     const auto fold = [&](const Tensor &a, const Tensor &b, bool negate) {
-        const Tensor lowest = t_lo.minimum(t_hi), highest = t_lo.maximum(t_hi);
         const Tensor from = Tensor::where(hi_exists, a.maximum(lowest), a.maximum(t_lo));
         const Tensor to = Tensor::where(hi_exists, b.minimum(highest), b);
         const Tensor take = Tensor::where(exists.greater(zero), from.less_equal(to), zero);
         const Tensor box_lo = negate ? to.negative() : from, box_hi = negate ? from.negative() : to;
-        hi = Tensor::where(take, hi.maximum(upper(box_lo, box_hi)), hi);
-        lo = Tensor::where(take, lo.minimum(lower(box_lo, box_hi)), lo);
+        const auto [top, bottom] = range(box_lo, box_hi);
+        hi = Tensor::where(take, hi.maximum(top), hi);
+        lo = Tensor::where(take, lo.minimum(bottom), lo);
     };
     fold(l, u, false);
     fold(u.negative(), l.negative(), true);
@@ -274,8 +273,9 @@ Line aux_line_sigmoid_extremum(const Tensor &l, const Tensor &u) {
 Line aux_line_regression(Activation activation, const Tensor &l, const Tensor &u,
                          RegressionError error) {
     const auto sigmoid = [&](const Tensor &a, const Tensor &b) {
-        return error == RegressionError::extremum ? aux_line_sigmoid_extremum(a, b)
-                                                  : aux_line_sigmoid_bracket(a, b);
+        return error == RegressionError::extremum
+                   ? aux_line_sigmoid_extremum(aux_regression_slope(a, b), a, b)
+                   : aux_line_sigmoid_bracket(a, b);
     };
     // sigmoid and tanh by their errors, the monotone layers by theirs, the others by Singh's
     switch (activation) {
@@ -736,6 +736,19 @@ Tensor priv_even_mask(const Tensor &like, const Exponents &E) {
 
 
 // ===========================================  MAIN  =========================================== //
+
+// The sigmoid -------------------------------------------------------------------------------------
+
+Tensor priv_sigmoid_upper(const Tensor &x) {
+    // 1. the value from above
+    return aux_sigmoid_hi(x);
+}
+
+PrivLine priv_sigmoid_line(const Tensor &m, const Tensor &l, const Tensor &u) {
+    // 1. the line at the slope, by the extremum
+    return aux_line_sigmoid_extremum(m, l, u);
+}
+
 
 // Points ------------------------------------------------------------------------------------------
 

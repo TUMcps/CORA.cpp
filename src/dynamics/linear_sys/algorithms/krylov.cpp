@@ -62,6 +62,7 @@
 #include "dynamics/linear_sys/private/priv_krylov_reach.h"
 #include "dynamics/linear_sys/private/priv_krylov_rounding.h"
 #include "dynamics/linear_sys/private/priv_krylov_scaling.h"
+#include "global/horizon_step.h"
 
 #include <cmath>
 #include <cstddef>
@@ -302,7 +303,7 @@ void Krylov::check(const LinearSys &sys, const ReachProblem<> &problem) const {
 
 Steps<> Krylov::start(const LinearSys &sys, const ReachProblem<> &problem) const {
     // 1. the tracks of the vectors and the sets formed from them
-    return Steps<>(KrylovSteps(sys, problem, *this));
+    return Steps<>(KrylovSteps(sys, problem, on_horizon(*this, problem.t_final)));
 }
 
 } // namespace alg

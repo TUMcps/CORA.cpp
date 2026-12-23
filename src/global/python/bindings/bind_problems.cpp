@@ -120,7 +120,6 @@ void bind_reach_problem(py::module_ &m, const char *name, const char *doc) {
 void aux_bind_verify_result(py::module_ &m) {
     py::enum_<VerifyLoop>(m, "VerifyLoop", docs::VerifyLoop)
         .value("certified", VerifyLoop::certified, docs::VerifyLoop_certified)
-        .value("second", VerifyLoop::second, docs::VerifyLoop_second)
         .def_property_readonly(
             "value", [](VerifyLoop loop) { return static_cast<int>(loop); },
             "The code of the loop.");

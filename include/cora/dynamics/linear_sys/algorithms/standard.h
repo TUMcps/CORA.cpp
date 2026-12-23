@@ -9,7 +9,8 @@
 // on every backend: every rounding error is in the sets (their last n generators are its box). For
 // a batch, a gradient, single precision, a GPU or a polynomial zonotope every step maps the sets
 // of the step before by e^{A dt}, with the curvature of the constant input mapped from step to
-// step: the rounding errors are not in the sets and there is no proof. A set that is not finite is
+// step: the rounding errors are not in the sets and there is no proof. The first run of each such
+// kind warns (Warning::unsound), and `proven` of the result is false. A set that is not finite is
 // Error::reach_set_explosion: take a smaller time_step where ||A|| dt is large, a smaller t_final
 // where the state overflows.
 //
@@ -33,7 +34,7 @@
 //    [1] A. Girard. "Reachability of uncertain linear systems using zonotopes", HSCC 2005, LNCS
 //        3414, pp. 291-305.
 
-// Authors:       Claude Opus 5.5, Claude Sonnet 5.5, Claude Sonnet 5.6
+// Authors:       Claude Opus 5.5, Claude Sonnet 5.5, Claude Sonnet 5.6, Claude Opus 5.6
 // Written:       02-November-2026
 // Last update:   23-December-2026
 // Reviewed:      ---

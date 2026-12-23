@@ -33,6 +33,11 @@
 //             sign across the guard, and the distance of the set to the guard over the least speed
 //             is below a step (a clock); without it, or with false, all sets that meet the guard;
 //             default: true
+//           guard_split - for the reach over polynomial zonotopes (level sets, polynomial steps):
+//             a set that a level set guard or the flow there is not decided for is halved along its
+//             longest generator, up to this depth, and every piece is tested (a guard missed by
+//             every piece is missed); 0: the whole set only; 5 decides the guards of the ARCH
+//             benchmarks that the whole set leaves open; >= 0; default: 5
 //
 // See also: hybrid_automaton.h, flow.h, standard.h, linearization.h
 //
@@ -71,6 +76,7 @@ struct HybridStandard {
     GuardIntersect guard_intersect = ZonoGirard{}; ///< how the guards are intersected
     bool check_flow = true;      ///< drop the sets whose flow cannot cross a guard
     bool time_point_swap = true; ///< a guard crossed at a step is read there (if proved)
+    int guard_split = 5; ///< the depth of the splitting of a set in the level set guard tests
 
     // the fields as Python sees them, and their checks
     static constexpr const char *name = "standard";
@@ -83,13 +89,15 @@ struct HybridStandard {
     /// The fields of the options: their names and members, for the checks and the Python keywords.
     static constexpr auto fields() {
         // one entry per member, in the order of the struct
-        return std::make_tuple(field("time_step", &HybridStandard::time_step,
-                                     options::time_step.but({.min_size = 1, .example = "{0.01}"})),
-                               field("flow", &HybridStandard::flow),
-                               field("guard_intersect", &HybridStandard::guard_intersect),
-                               // the filter of the jumps
-                               field("check_flow", &HybridStandard::check_flow),
-                               field("time_point_swap", &HybridStandard::time_point_swap));
+        return std::make_tuple(
+            field("time_step", &HybridStandard::time_step,
+                  options::time_step.but({.min_size = 1, .example = "{0.01}"})),
+            field("flow", &HybridStandard::flow),
+            field("guard_intersect", &HybridStandard::guard_intersect),
+            // the filter of the jumps
+            field("check_flow", &HybridStandard::check_flow),
+            field("time_point_swap", &HybridStandard::time_point_swap),
+            field("guard_split", &HybridStandard::guard_split, options::nonnegative()));
     }
 
     /// Refuses the rules across options only; the limits of each option are checked by

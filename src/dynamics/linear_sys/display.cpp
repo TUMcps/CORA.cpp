@@ -51,12 +51,9 @@ RecordValue aux_decided_by(const VerifyResult &res) {
     if (!res.decided_by) {
         return {};
     }
-    const bool certified = *res.decided_by == VerifyLoop::certified;
-    const std::string loop = certified ? "certified loop" : "second loop";
-    if (!res.verified) {
-        return loop + " (falsified by the counterexample)";
-    }
-    return loop + (certified ? " (a certificate on the lean backend only)" : " (no certificate)");
+    return std::string("certified loop") + (res.verified
+                                                ? " (a certificate on the lean backend only)"
+                                                : " (falsified by the counterexample)");
 }
 
 } // namespace

@@ -43,6 +43,7 @@
 #include "cora/sets/zonotope/zonotope.h"
 #include "dynamics/linear_sys/private/priv.h"
 #include "dynamics/nonlin_das_sys/private/priv.h"
+#include "global/horizon_step.h"
 
 #include <optional>
 
@@ -126,8 +127,9 @@ class DaeLinearizationSteps {
 
 Steps<> DaeLinearization::start(const NonlinDASys &sys, const ReachProblem<> &problem,
                                 const DaeDecomposition * /*decomposition*/) const {
-    // 1. the number of steps and the problem
-    return Steps<>(DaeLinearizationSteps(sys, problem, *this));
+    // 1. the number of steps and the problem; the steps reach t_final
+    return Steps<>(
+        DaeLinearizationSteps(sys, problem, on_horizon(*this, problem.t_final, problem.t_start)));
 }
 
 } // namespace cora::dynamics::alg

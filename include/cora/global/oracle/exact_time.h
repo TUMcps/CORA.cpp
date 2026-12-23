@@ -26,6 +26,7 @@
 
 #include <cstdint>
 #include <string>
+#include <utility>
 #include <vector>
 
 namespace cora::lean {
@@ -44,6 +45,11 @@ struct ExactTimeAnswer {
 
 /// The exact times of the sums of a and of b and k times the first, as CORALean computes them.
 ExactTimeAnswer exact_time(const std::vector<double> &a, const std::vector<double> &b, int64_t k);
+
+/// The pairs of times of U without [t0, t1] (`global.timeSetdiff`, LinearSys.verifyTimeSetdiff),
+/// each end as ExactTime::text prints it.
+std::vector<std::pair<std::string, std::string>>
+time_setdiff(const std::vector<std::pair<double, double>> &U, double t0, double t1);
 
 } // namespace cora::lean
 

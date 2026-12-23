@@ -6,7 +6,7 @@ Each line: the name, the file, the audience (user or contributor), then the firs
 
 - [agents](../AGENTS.md) (user): CORA++ computes reachable sets, verifies specifications and neural networks, and computes with sets, in C++ with a Python package of the same API.
 - [readme](../README.md) (user): CORA++ is a re-implementation of CORA, the toolbox for continuous reachability analysis, in C++ and Python.
-- [contributing](CONTRIBUTING.md) (contributor): How CORA.cpp is laid out, written, documented and tested: the folders and the layout of a file, the conventions, coverage, the build, CI and the CORALean oracle.
+- [contributing](CONTRIBUTING.md) (contributor): How CORA.cpp is written and tested.
 - [architecture](architecture.md) (contributor): The design decisions of CORA.cpp: each paragraph below states one decision, how it is built, and where it lives.
 - [adding_an_algorithm](adding_an_algorithm.md) (user): An operation that takes an algorithm (`reach`, `simulate`, `verify`, `identify`, `conform`) runs a built-in one or one of your own.
 - [naming](naming.md) (user): CORA.cpp names things the way C++ and Python name them, and it keeps the meaning of CORA's names.

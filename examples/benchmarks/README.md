@@ -12,7 +12,7 @@ tools, the programs and how to run them, and the rows that CORALean backs bit-ex
 | AINNCS | 27 | 23 of 23 in ARCH26 (24 of 25 equal CORA's; the two new rows verify what no tool did) | 21 of 23 | 19.1 / 13.8 | 39 / 25 (23 instances) |
 
 <!-- BEGIN overall -->
-Over the 85 instances, 2153 of 3080 rows (69.9%) that they execute and that can be bit-exact are bit-exact against CORALean's `nearest` oracle (the rows summed per instance, CORA's private functions included; constructors and accessors are left out, see `docs/coverage/README.md`).
+Over the 85 instances, 2141 of 3068 rows (69.8%) that they execute and that can be bit-exact are bit-exact against CORALean's `nearest` oracle (the rows summed per instance, CORA's private functions included; constructors and accessors are left out, see `docs/coverage/README.md`).
 <!-- END overall -->
 
 The speedups are over the instances where CORA.cpp's verdict is the expected one and the ARCH26 report
@@ -121,20 +121,20 @@ for both steps, 5e-5, 3e-4 and 1e-2, where both verify (closed form 4.3e-6, 9.6e
 
 | instance | expected (ARCH26) | CORA.cpp | CORA.cpp [s] | oracle check (rows) | CORA [s] | CORA ARCH26 [s] | best ARCH26 [s] (tool) | speedup |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| HEAT01 | 1 | 1 | 0.0365 | 7/8 bit-exact, 1 property | - | 0.13 | 0.04 (JuliaReach) | 1.10 |
-| HEAT02 | 1 | 1 | 1.93 | 7/8 bit-exact, 1 property | - | 3.04 | 2.6 (JuliaReach) | 1.35 |
+| HEAT01 | 1 | 1 | 0.0365 | 6/7 bit-exact, 1 property | - | 0.13 | 0.04 (JuliaReach) | 1.10 |
+| HEAT02 | 1 | 1 | 1.93 | 6/7 bit-exact, 1 property | - | 3.04 | 2.6 (JuliaReach) | 1.35 |
 | HEAT03 | 1 | 1 | 2.70 | 10/16 bit-exact, 6 property | - | 21.8 | 21.8 (CORA) | 8.07 |
 | HEAT04 | 1 | 1 | 549 | 17/18 bit-exact, 0 property | - | 1193 | 1193 (CORA) [d] | 2.17 |
-| CBC01 | 1 | 1 | 0.0683 | 7/8 bit-exact, 1 property | - | 0.28 | 0.05 (JuliaReach) | 0.732 |
-| CBC02 | 1 | 1 | 1.14 | 7/8 bit-exact, 1 property | - | 3.68 | 0.8 (JuliaReach) | 0.702 |
-| CBC03 | 1 | 1 | 7.13 | 7/8 bit-exact, 1 property | - | 37.27 | 3.74 (JuliaReach) | 0.524 |
-| CBF01 | 1 | 1 | 0.0634 | 7/8 bit-exact, 1 property | - | 0.4 | 0.4 (CORA) | 6.31 |
-| CBF02 | 1 | 1 | 1.19 | 7/8 bit-exact, 1 property | - | 5.38 | 5.38 (CORA) | 4.51 |
-| CBF03 | 1 | 1 | 7.20 | 7/8 bit-exact, 1 property | - | 67.79 | 67.79 (CORA) | 9.42 |
-| ISSC01_ISS02 | 1 (ARCH23) | 1 | 0.195 | 7/8 bit-exact, 1 property | - | - | - | - |
-| ISSC01_ISU02 | 0 (ARCH23) | 0 | 0.181 | 7/8 bit-exact, 1 property | - | - | - | - |
-| ISSF01_ISS01 | 1 (ARCH23) | 1 | 0.707 | 7/8 bit-exact, 1 property | - | - | - | - |
-| ISSF01_ISU01 | 0 (ARCH23) | 0 | 0.184 | 7/8 bit-exact, 1 property | - | - | - | - |
+| CBC01 | 1 | 1 | 0.0683 | 6/7 bit-exact, 1 property | - | 0.28 | 0.05 (JuliaReach) | 0.732 |
+| CBC02 | 1 | 1 | 1.14 | 6/7 bit-exact, 1 property | - | 3.68 | 0.8 (JuliaReach) | 0.702 |
+| CBC03 | 1 | 1 | 7.13 | 6/7 bit-exact, 1 property | - | 37.27 | 3.74 (JuliaReach) | 0.524 |
+| CBF01 | 1 | 1 | 0.0634 | 6/7 bit-exact, 1 property | - | 0.4 | 0.4 (CORA) | 6.31 |
+| CBF02 | 1 | 1 | 1.19 | 6/7 bit-exact, 1 property | - | 5.38 | 5.38 (CORA) | 4.51 |
+| CBF03 | 1 | 1 | 7.20 | 6/7 bit-exact, 1 property | - | 67.79 | 67.79 (CORA) | 9.42 |
+| ISSC01_ISS02 | 1 (ARCH23) | 1 | 0.195 | 6/7 bit-exact, 1 property | - | - | - | - |
+| ISSC01_ISU02 | 0 (ARCH23) | 0 | 0.181 | 6/7 bit-exact, 1 property | - | - | - | - |
+| ISSF01_ISS01 | 1 (ARCH23) | 1 | 0.707 | 6/7 bit-exact, 1 property | - | - | - | - |
+| ISSF01_ISU01 | 0 (ARCH23) | 0 | 0.184 | 6/7 bit-exact, 1 property | - | - | - | - |
 | RAND01 | 1 (ARCH23) | 1 | 0.00271 | 7/8 bit-exact, 1 property | - | - | - | - |
 | RAND02 | 0 (ARCH23) | 0 | 0.0138 | 7/8 bit-exact, 1 property | - | - | - | - |
 | RND01 | 1 | 1 | 0.0319 | 7/8 bit-exact, 1 property | 3.88 | 5.72 | 0.18 (JuliaReach) [c] | 5.64 |
@@ -875,12 +875,12 @@ of scope cannot be, and is left out of the denominator (`docs/coverage/benchmark
 | BRKDC01 | 11/17 | 6 | 28 |
 | BRKNC01 | 34/56 | 22 | 40 |
 | BRKNP01 | 28/41 | 13 | 37 |
-| CBC01 | 7/8 | 1 | 26 |
-| CBC02 | 7/8 | 1 | 26 |
-| CBC03 | 7/8 | 1 | 26 |
-| CBF01 | 7/8 | 1 | 26 |
-| CBF02 | 7/8 | 1 | 26 |
-| CBF03 | 7/8 | 1 | 26 |
+| CBC01 | 6/7 | 1 | 27 |
+| CBC02 | 6/7 | 1 | 27 |
+| CBC03 | 6/7 | 1 | 27 |
+| CBF01 | 6/7 | 1 | 27 |
+| CBF02 | 6/7 | 1 | 27 |
+| CBF03 | 6/7 | 1 | 27 |
 | CVDP23 | 56/79 | 23 | 42 |
 | CartPole-reach | 41/56 | 15 | 41 |
 | CartPole-reach-report | 47/63 | 16 | 41 |
@@ -897,14 +897,14 @@ of scope cannot be, and is left out of the denominator (`docs/coverage/benchmark
 | Double_Pendulum-more-robust | 38/53 | 15 | 41 |
 | GRBX01 | 34/57 | 23 | 40 |
 | GRBX02 | 34/57 | 23 | 40 |
-| HEAT01 | 7/8 | 1 | 26 |
-| HEAT02 | 7/8 | 1 | 26 |
+| HEAT01 | 6/7 | 1 | 27 |
+| HEAT02 | 6/7 | 1 | 27 |
 | HEAT03 | 10/16 | 6 | 25 |
 | HEAT04 | - | not measured | - |
-| ISSC01_ISS02 | 7/8 | 1 | 26 |
-| ISSC01_ISU02 | 7/8 | 1 | 26 |
-| ISSF01_ISS01 | 7/8 | 1 | 26 |
-| ISSF01_ISU01 | 7/8 | 1 | 26 |
+| ISSC01_ISS02 | 6/7 | 1 | 27 |
+| ISSC01_ISU02 | 6/7 | 1 | 27 |
+| ISSF01_ISS01 | 6/7 | 1 | 27 |
+| ISSF01_ISU01 | 6/7 | 1 | 27 |
 | LALO20_W001 | 18/22 | 4 | 30 |
 | LALO20_W005 | 18/22 | 4 | 30 |
 | LALO20_W01 | 27/30 | 3 | 30 |

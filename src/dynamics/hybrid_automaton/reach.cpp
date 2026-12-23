@@ -66,6 +66,7 @@
 #include "dynamics/hybrid_automaton/private/priv.h"
 #include "dynamics/hybrid_automaton/private/priv_sound_poly.h"
 #include "dynamics/hybrid_automaton/private/priv_sound_reach.h"
+#include "global/horizon_step.h"
 
 #include <algorithm>
 #include <cmath>
@@ -245,8 +246,9 @@ HybridReachSet HybridAutomaton::reach(const HybridReachProblem &problem,
         aux_check_inputs(*this, problem, alg, specs);
     }
 
-    // 1. the algorithm of the standard form
-    const auto &a = std::get<alg::HybridStandard>(alg);
+    // 1. the algorithm of the standard form; horizon_step raises a step that ends before t_final
+    const alg::HybridStandard a =
+        on_horizon(std::get<alg::HybridStandard>(alg), problem.t_final, problem.t_start);
     // 2. the proven visits: over polynomial zonotopes if asked for, else over zonotopes (lean)
     const std::unique_ptr<SoundPolyReach> poly =
         priv_takes_sound_poly(locations_, problem, a)

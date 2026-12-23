@@ -50,6 +50,7 @@
 #include "dynamics/linear_sys/private/priv_block.h"
 #include "dynamics/linear_sys/private/priv_steps.h"
 #include "dynamics/linear_sys/private/priv_taylor_lin_sys.h"
+#include "global/horizon_step.h"
 #include "sets/cont_set/private/priv_check_finite.h"
 
 #include <optional>
@@ -189,7 +190,7 @@ void Decomposition::check(const LinearSys &sys, const ReachProblem<> &) const {
 
 Steps<> Decomposition::start(const LinearSys &sys, const ReachProblem<> &problem) const {
     // 1. the first step is solved at the first call of next
-    return Steps<>(DecompositionSteps(sys, problem, *this));
+    return Steps<>(DecompositionSteps(sys, problem, on_horizon(*this, problem.t_final)));
 }
 
 Steps<> FromStart::start(const LinearSys &sys, const ReachProblem<> &problem) const {

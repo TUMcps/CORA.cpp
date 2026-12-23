@@ -3,9 +3,10 @@
 // lean_root_check bounds each box by one zonotope with a generator per moved input. The margin that
 // verify reports (lean_root_margin) is, bit for bit, the one of the oracle's
 // neuralNetwork.evaluateGraph on that zonotope, every error a generator: chains and residual
-// networks, all inputs moved and some fixed. The verdict follows the margin: at a margin of zero
-// the check proves nothing, at the next number above zero it answers "unsat". A box that is a
-// point has no generator and is left to the search. Not served: slots limited by the memory.
+// networks, all inputs moved and some fixed. The verdict follows the margin and is that of
+// neuralNetwork.rootCheck: at a margin of zero the check proves nothing, at the next number above
+// zero it answers "unsat". A box that is a point has no generator and is left to the search. Not
+// served: slots limited by the memory.
 
 // Authors:       Claude Opus 5.6
 // Written:       23-December-2026
@@ -87,6 +88,14 @@ Tensor aux_oracle_margins(const NeuralNetwork &nn, const NnProperty &p) {
            dr.matmul(AT.abs());
 }
 
+/// The oracle's own verdict on the property (one polytope).
+bool aux_oracle_verdict(const NeuralNetwork &nn, const NnProperty &p) {
+    const int64_t n = p.lo.shape()[1], K = p.A.shape()[1], m = p.A.shape()[2];
+    const std::vector<bool> none(nn.pairs().layers.size(), false);
+    return lean::root_check(aux_graph(nn, none), p.lo.reshape({n, 1}), p.hi.reshape({n, 1}),
+                            p.A.reshape({K, m}), p.b.reshape({K, 1}), K, 0.0);
+}
+
 /// The margin and the verdict of the first check at the property.
 void aux_check_margin(const std::string &what, const NeuralNetwork &nn, const NnProperty &p) {
     const NnVerifyResult r = aux_first_check(nn, p);
@@ -101,6 +110,7 @@ void aux_check_margin(const std::string &what, const NeuralNetwork &nn, const Nn
     test::check((r.stats.count("lean_root_verified") > 0) == (margin > 0),
                 what + ": it proves the property exactly at a positive margin");
     test::check(!(margin > 0) || r.status == "unsat", what + ": the verdict is unsat");
+    test::check(aux_oracle_verdict(nn, p) == (margin > 0), what + ": the oracle's verdict");
 }
 
 /// The property (one row) moved to a margin of zero, and to the next numbers on both sides.
@@ -118,6 +128,10 @@ void aux_check_edge(const std::string &what, const NeuralNetwork &nn, NnProperty
         const bool proved = e.stats.count("lean_root_verified") > 0;
         test::check(proved == (b < at), what + ": at the edge only a margin above zero proves");
         test::check(e.stats.at("lean_root_margin") == at - b, what + ": the margin at the edge");
+        // another backend's margin differs in the last bits
+        test::check(std::string(p.b.backend_name()) != "lean" ||
+                        proved == aux_oracle_verdict(nn, p),
+                    what + ": the oracle's verdict at the edge");
     }
 }
 
@@ -136,7 +150,6 @@ void aux_check_net(oracle::Random &rnd, const std::string &what, const NeuralNet
         }
     }
     const NnProperty p = aux_property(rnd, n, m, 1, 0.25, 1, 0.0);
-    aux_check_edge(what, nn, p);
     // a point: no generator, the search decides it
     const NnVerifyResult r = aux_first_check(nn, aux_fix(p, n));
     test::check(r.stats.count("lean_root_margin") == 0 && r.stats.count("lean_root_verified") == 0,
@@ -153,13 +166,26 @@ int main() {
         return 0;
     }
 
-    oracle::run("neuralNetwork.evaluateGraph", [&](oracle::Random &rnd) {
-        aux_check_net(rnd, "chain", aux_net(rnd, {3, 8, 8, 3}, 0.6));
-        aux_check_net(rnd, "wide chain", aux_net(rnd, {4, 40, 24, 2}, 0.4));
+    // the chains and the residual networks
+    const auto each = [](oracle::Random &rnd, const auto &check_net) {
+        check_net("chain", aux_net(rnd, {3, 8, 8, 3}, 0.6));
+        check_net("wide chain", aux_net(rnd, {4, 40, 24, 2}, 0.4));
         for (int kind = 0; kind < 3; ++kind) {
-            aux_check_net(rnd, "residual network " + std::to_string(kind),
-                          aux_graph_net(rnd, kind));
+            check_net("residual network " + std::to_string(kind), aux_graph_net(rnd, kind));
         }
+    };
+    // the margins and the verdicts
+    oracle::run("neuralNetwork.evaluateGraph", [&](oracle::Random &rnd) {
+        each(rnd, [&](const std::string &what, const NeuralNetwork &nn) {
+            aux_check_net(rnd, what, nn);
+        });
+    });
+    // the verdicts at the edge
+    oracle::run("neuralNetwork.rootCheck", [&](oracle::Random &rnd) {
+        each(rnd, [&](const std::string &what, const NeuralNetwork &nn) {
+            aux_check_edge(what, nn,
+                           aux_property(rnd, nn.input_dim(), nn.output_dim(), 1, 0.25, 1, 0.0));
+        });
     });
     return test::finish("the first check of the root against the oracle");
 }
