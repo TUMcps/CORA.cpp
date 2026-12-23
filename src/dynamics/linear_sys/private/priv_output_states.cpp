@@ -28,6 +28,7 @@
 // Last update:   ---
 // Reviewed:      ---
 
+// CORA authors: Mark Wetzlinger
 // CORA: contDynamics/@linearSys/private/priv_verifyRA_supportFunc.m
 // CORALean: ContDynamics/LinearSys/Operations/OutputStates.lean
 
@@ -50,6 +51,8 @@ namespace cora::dynamics {
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
 namespace {
+
+// The search --------------------------------------------------------------------------------------
 
 /// The states found so far, and those whose row of A is still to be read.
 struct Search {
@@ -132,6 +135,9 @@ void aux_follow(Search &search, const LinearSys &sys) {
         }
     }
 }
+
+
+// The system of the states ------------------------------------------------------------------------
 
 /// The dense rows and columns `states` of A; a sparse A is not formed for them.
 Tensor aux_select(const LinearSys &sys, const std::vector<int64_t> &states) {

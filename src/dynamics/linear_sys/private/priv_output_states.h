@@ -7,6 +7,7 @@
 // Last update:   ---
 // Reviewed:      ---
 
+// CORA authors: Mark Wetzlinger
 // CORA: contDynamics/@linearSys/private/priv_verifyRA_supportFunc.m
 // CORALean: ContDynamics/LinearSys/Operations/OutputStates.lean
 

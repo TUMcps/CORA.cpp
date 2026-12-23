@@ -4,9 +4,7 @@
 // directions l_k = (e^{A dt}')^k (C_s C)'. The step shrinks until every halfspace holds for the
 // whole horizon or a trajectory of R0 and the center of U hits one.
 //
-// The run takes only the states that a halfspace sees, through the output or through the derivative
-// of a state that it sees (priv_output_states): the growth of the others would count for the errors
-// and has no effect on a distance.
+// Only the states that a halfspace sees enter (priv_output_states); the others change no distance.
 //
 // The errors carry a growth bound of e^{A t}, by an energy weight or the log norm mu. Where the
 // error alone hides a distance at an unverified time or a distance overflows, the algorithm runs
@@ -51,6 +49,7 @@
 #include "cora/dynamics/linear_sys/algorithms/reach_avoid_support_function.h"
 #include "cora/dynamics/linear_sys/linear_sys.h"
 #include "cora/global/error.h"
+#include "cora/global/sparse_matrix.h"
 #include "cora/global/tensor/tensor.h"
 #include "cora/global/tensor/tolerance.h"
 #include "cora/global/threads.h"
@@ -911,11 +910,21 @@ struct Problem {
     SpecRows rows;
 };
 
-/// The problem on the states that the rows see; as it is where they see all of them.
+/// Whether every entry of the system and the initial set is finite.
+bool aux_finite_data(const LinearSys &sys, const Zonotope &R0) {
+    const SparseMatrix *S = sys.A_sparse();
+    return aux_all_finite(S ? S->values() : sys.A().data()) &&
+           (!sys.B() || aux_all_finite(sys.B()->data())) &&
+           (!sys.C() || aux_all_finite(sys.C()->data())) && aux_all_finite(R0.center().data()) &&
+           aux_all_finite(R0.generators().data());
+}
+
+/// The problem on the states that the rows see; as it is where they see all of them, and where an
+/// entry is not finite: such a system is not verified, whether a row sees the entry or not.
 Problem aux_visible(const LinearSys &sys, const Zonotope &R0, SpecRows rows) {
     const std::vector<int64_t> states = priv_output_states(sys, rows.Cs);
     const auto n = std::size_t(sys.dim());
-    if (states.size() == n) {
+    if (states.size() == n || !aux_finite_data(sys, R0)) {
         return {sys, R0, R0, std::move(rows)};
     }
     // without C the rows are over the states

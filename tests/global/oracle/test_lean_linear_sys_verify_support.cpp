@@ -8,8 +8,8 @@
 // the passes, the last step size and count and the falsifying time of verify on heat-like chains
 // (one to four passes, falsified, unsafe rows, an output matrix); the energy weight of beams;
 // verify on a beam, on systems that grow (mu T > 1), and with inputs; systems with states that no
-// halfspace sees, also none at all (LinearSys.verifySupportReducedFloat). HEAT01 and the ARCH beams are
-// left out: the oracle takes over half an hour for HEAT01's 125 states.
+// halfspace sees, also none at all (LinearSys.verifySupportReducedFloat). HEAT01 and the ARCH beams
+// are left out: the oracle takes over half an hour for HEAT01's 125 states.
 
 // Authors:       Claude Opus 5.5
 // Written:       17-November-2026
@@ -438,8 +438,7 @@ int main() {
             aux_verify(at + " through C", A, Tensor({{0.5, 0.0}, {1.0, 1.0}}), X0,
                        {{{1, 0}, 0.51, true}}, 1.0);
         }
-        // a chain x_4 -> x_3 -> x_2 -> x_1 beside two that it does not read, one of them driven by
-        // it: from x_3 the states x_3 and x_4 are seen
+        // a chain x_4 -> x_3 -> x_2 -> x_1 beside two growing states that it does not read
         Tensor chain({{-1.0, 1.0, 0.0, 0.0, 0.0, 0.0},
                       {0.0, -1.0, 1.0, 0.0, 0.0, 0.0},
                       {0.0, 0.0, -1.0, 1.0, 0.0, 0.0},

@@ -11,12 +11,14 @@
 // Last update:   ---
 // Reviewed:      ---
 
+// CORA authors: Mark Wetzlinger
 // CORA: contDynamics/@linearSys/private/priv_verifyRA_supportFunc.m
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/dynamics/algorithms.h"
 #include "cora/dynamics/linear_sys/linear_sys.h"
+#include "cora/global/error.h"
 #include "cora/global/message.h"
 #include "cora/global/rng.h"
 #include "cora/global/sparse_matrix.h"
