@@ -29,7 +29,7 @@
 
 // Authors:       Claude Opus 5.5, Claude Sonnet 5.5
 // Written:       30-November-2026
-// Last update:   22-December-2026
+// Last update:   23-December-2026
 // Reviewed:      ---
 
 // CORA authors: Matthias Althoff
@@ -112,7 +112,7 @@ ReachSet<S> aux_run(const LinearSysDT &sys, const ReachProblem<S> &problem, int 
     for (int64_t k = 0; k < steps; ++k) {
         R.time_point.push_back(X);
         X = aux_next_set(sys, X, problem, k, order);
-        priv_check_finite(X);
+        priv_check_finite_discrete(X);
     }
     // 5. the set after the last step
     R.time_point.push_back(X);
