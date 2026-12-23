@@ -1106,13 +1106,14 @@ void crown_windows(const std::string &b) {
     bool backed = true;
     for (const int64_t count : {1, 1000}) {
         const ZonoBounds whole = priv_crown_bounds(out, net, x, r, 0, 0.25, int64_t(1) << 30);
-        int64_t backoffs = 0;
+        std::map<std::string, double> stats;
         priv_inject_oom("crown_windows", 0, count);
         const ZonoBounds wins = priv_crown_bounds(out, net, x, r, 0, 0.25, int64_t(1) << 30, inf,
-                                                  false, &backoffs, false, 1.0, inf, true);
+                                                  false, &stats, false, 1.0, inf, true);
         priv_inject_oom("crown_windows", 0, 0);
         for (std::size_t k = 0; k < 3; ++k) {
-            backed = backed && backoffs > 0 &&
+            backed = backed && stats["relu_bab_crown_oom"] > 0 &&
+                     (count == 1 || stats["fallback_windows"] > 0) &&
                      (wins.l[k] - whole.l[k]).abs().max().item() <= 1e-9 &&
                      (wins.u[k] - whole.u[k]).abs().max().item() <= 1e-9;
         }
@@ -2006,6 +2007,8 @@ void switches(const std::string &b) {
         check((ends ? r.status == "unsat" : r.status != "sat") &&
                   r.stats.count("artifacts_seconds") == 1,
               b + ": the variant " + std::to_string(variant) + " verifies after a refinement");
+        check(ends || r.stats.at("beyond_side_sets") > 0,
+              b + ": the sets beyond a side they hold are counted");
     }
 }
 

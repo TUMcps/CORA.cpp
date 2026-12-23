@@ -42,7 +42,7 @@
 
 // Authors:       Claude Opus 5.5
 // Written:       21-November-2026
-// Last update:   22-December-2026
+// Last update:   23-December-2026
 // Reviewed:      ---
 
 // CORA authors: Lukas Koller, Tobias Ladner
@@ -166,13 +166,16 @@ NnVerifyResult aux_verify(NnProblem &problem, double start, double timeout) {
         }
         if (!can_bound) {
             result.note = bounding->why;
+            result.stats["fallback_attack_alone"] += 1;
         }
     } catch (const std::exception &error) {
         // a bound beyond the float range (an exp), or out of memory: the attack alone
         if (!priv_is_out_of_range(error) && !priv_is_oom(error)) {
             std::rethrow_exception(std::current_exception());
         }
-        aux_out_of_memory(problem, error, result.stats, "prepare_oom");
+        if (!aux_out_of_memory(problem, error, result.stats, "prepare_oom")) {
+            result.stats["fallback_out_of_range"] += 1;
+        }
         // the note is read by the user of the result: a CORA error without its identifier
         const auto *cora_error = dynamic_cast<const Error *>(&error);
         result.note = cora_error ? std::string(cora_error->message()) : std::string(error.what());
@@ -368,7 +371,10 @@ NnVerifyResult NeuralNetwork::verify(const NnProperty &property, double timeout,
     // 3. the problem
     NnProblem problem(*this, property, options, confirm);
     // 4. the verification
-    return aux_verify(problem, start, timeout);
+    NnVerifyResult result = aux_verify(problem, start, timeout);
+    // 5. what the options asked for and another method replaced
+    result.fallbacks = priv_fallbacks(result.stats);
+    return result;
 }
 
 } // namespace cora::nn

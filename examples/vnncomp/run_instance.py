@@ -69,6 +69,9 @@ def main():
     stats = {
         k: (v if isinstance(v, (int, float, str)) else str(v)) for k, v in result.stats.items()
     }
+    # the methods of the options that others replaced: what, by what, why, how often
+    stats["fallbacks"] = "; ".join(
+        f"{f['replaced']} -> {f['by']} ({f['why']}, {f['count']}x)" for f in result.fallbacks)
     stats.update(
         status=result.status,
         load_seconds=load_seconds,

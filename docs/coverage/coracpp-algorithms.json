@@ -435,7 +435,8 @@
     "include/cora/global/message.h",
     "src/global/stack_frames.*",
     "src/global/version.cpp",
-    "include/cora/global/version.h"
+    "include/cora/global/version.h",
+    "src/nn/neural_network/private/priv_fallbacks.cpp"
    ]
   },
   {

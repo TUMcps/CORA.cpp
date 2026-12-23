@@ -28,7 +28,7 @@
 
 // Authors:       Claude Opus 5.5
 // Written:       21-November-2026
-// Last update:   22-December-2026
+// Last update:   23-December-2026
 // Reviewed:      ---
 
 // CORA authors: Lukas Koller
@@ -178,6 +178,10 @@ struct ClampJacobian {
 /// The neurons (N, n) that a remembered split holds at least 0 (ids from first_id).
 Tensor priv_held_positive(int64_t first_id, const Tensor &l, const Tensor &splits);
 
+/// How many of the B sets hold a side (splits (B, s), signed ids) that the bounds of their own
+/// layers exclude: at least 0 with u < 0, or at most 0 with l > 0. Such a set contains no input.
+int64_t priv_beyond_side(const std::vector<ZonoLayerRecord> &layers, const Tensor &splits);
+
 /// The clamps of the layer's bounds by the remembered splits and their derivatives (splits
 /// undefined or empty: the bounds themselves).
 ClampJacobian priv_clamp_jacobian(int64_t first_id, const Tensor &l, const Tensor &u,
@@ -298,12 +302,13 @@ Tensor priv_backward_alpha(const ZonoPropagation &out, const ZonoNet &net, const
 
 /// CROWN's bounds of the activation layers' inputs of a record without splits, intersected with
 /// its own (priv_zono_bounds.cpp: the steps, a product's operands, a convolution chain's
-/// windows); `iterations` steps of `step` per row, none after steps_until.
+/// windows); `iterations` steps of `step` per row, none after steps_until; stats: the back-offs.
 ZonoBounds priv_crown_bounds(const ZonoPropagation &out, const ZonoNet &net, const Tensor &x,
                              const Tensor &rad, int64_t iterations, double step, int64_t max_bytes,
                              double deadline = std::numeric_limits<double>::infinity(),
-                             bool softmax_lse = false, int64_t *backoffs = nullptr,
-                             bool products = false, double product_start = 1.0,
+                             bool softmax_lse = false,
+                             std::map<std::string, double> *stats = nullptr, bool products = false,
+                             double product_start = 1.0,
                              double steps_until = std::numeric_limits<double>::infinity(),
                              bool windows = false);
 
@@ -538,7 +543,8 @@ std::vector<int64_t> priv_window_bounds(const ZonoNet &net, const ZonoBounds &bo
                                         const Tensor &x, const Tensor &rad,
                                         const std::vector<int64_t> &idx, Tensor &l, Tensor &u,
                                         int64_t iterations, double step, int64_t max_bytes,
-                                        double deadline, double steps_until, int64_t *backoffs);
+                                        double deadline, double steps_until,
+                                        std::map<std::string, double> *stats);
 
 
 // The parts without a CORALean theorem -----------------------------------------------------------
