@@ -103,7 +103,8 @@ Interval aux_input_tie(const LinParamSys &sys, const LinParamSeries &series, dou
     }
     const double phi = std::pow(norm_A, taylor_terms + 1) * std::pow(r, taylor_terms + 1) /
                        (priv_factorial(taylor_terms + 1) * (1 - epsilon));
-    return sum + aux_all(sum.center(), n, phi / norm_A);
+    // without dynamics the remainder is 0, not 0 / 0
+    return sum + aux_all(sum.center(), n, norm_A == 0 ? 0.0 : phi / norm_A);
 }
 
 /// The input set and the integral of the series.

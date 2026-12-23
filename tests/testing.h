@@ -188,7 +188,7 @@ bool throws(F f) {
 
 /// Whether calling f raises a cora::Error with the identifier `id`.
 template <class F>
-bool raises(F f, cora::Error::Id id) {
+bool raises(const F &f, cora::Error::Id id) {
     try {
         f();
     } catch (const cora::Error &e) {
@@ -206,7 +206,7 @@ bool raises(F f, cora::Error::Id id) {
 
 /// Whether calling f raises a cora::Error with the identifier `id` and a message with `text`.
 template <class F>
-bool raises(F f, cora::Error::Id id, const std::string &text) {
+bool raises(const F &f, cora::Error::Id id, const std::string &text) {
     try {
         f();
     } catch (const cora::Error &e) {
