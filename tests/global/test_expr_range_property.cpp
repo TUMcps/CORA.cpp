@@ -3,11 +3,13 @@
 // On random boxes, Expr::enclose (the rules of priv_apply_range) is bit for bit the interval
 // extension of the trees (priv_dyn_range, which the level set tests compare with the oracle) for
 // every operation of the trees: + - * /, negation, the integer powers, the square root, sin, cos,
-// tan, atan, exp and log. Every range holds the values at random points of its box.
+// tan, atan, exp and log. On torch the square root and the functions are torch's own, which agree
+// up to 2 ulp (docs/tensor.md): there the bounds of these are compared within 2 ulp. Every range
+// holds the values at random points of its box.
 
-// Authors:       Claude Sonnet 5.6
+// Authors:       Claude Sonnet 5.6, Claude Opus 5.6
 // Written:       22-December-2026
-// Last update:   ---
+// Last update:   23-December-2026
 // Reviewed:      ---
 
 // PROPERTY: coracpp/expr/range
@@ -22,6 +24,7 @@
 #include "testing.h"
 
 #include <cmath>
+#include <limits>
 #include <string>
 #include <utility>
 #include <vector>
@@ -34,8 +37,15 @@ using test::check;
 
 namespace {
 
-/// The equality and the values of f on random boxes of two states.
-void aux_boxes(const std::string &name, const Expr &f, Rng &rng) {
+/// Whether a bound is that of the tree: the same bits, or within 2 ulp of the larger of the bound
+/// and 1, the size of the terms of sin and cos.
+bool aux_same(double a, double b, bool bits) {
+    const double ulp = std::numeric_limits<double>::epsilon() * std::fmax(1.0, std::fabs(b));
+    return bits ? a == b : std::fabs(a - b) <= 2 * ulp;
+}
+
+/// The equality (bit for bit, or up to rounding) and the values of f on random boxes of two states.
+void aux_boxes(const std::string &name, const Expr &f, bool bits, Rng &rng) {
     const DynExpr tree = *priv_dyn_expr(f);
     bool same = true, holds = true;
     for (int k = 0; k < 200; ++k) {
@@ -55,7 +65,7 @@ void aux_boxes(const std::string &name, const Expr &f, Rng &rng) {
         const double lo = r.lo.item(), hi = r.hi.item();
         DynRanges ranges;
         const Iv v = priv_dyn_range(tree, box, ranges);
-        same = same && lo == v.lo && hi == v.hi;
+        same = same && aux_same(lo, v.lo, bits) && aux_same(hi, v.hi, bits);
         const double y = f.eval({mid[0] + at[0] * rad[0], mid[1] + at[1] * rad[1]});
         const double slack = 1e-12 * (1 + std::fabs(y));
         holds = holds && lo - slack <= y && y <= hi + slack;
@@ -70,11 +80,11 @@ void aux_boxes(const std::string &name, const Expr &f, Rng &rng) {
 // ===========================================  MAIN  =========================================== //
 
 int main() {
-    test::for_each_backend([](const std::string &) {
+    test::for_each_backend([](const std::string &backend) {
         // every operation of the trees on the same boxes of two states
         Rng rng(5);
         const Expr x = Expr::var(0), y = Expr::var(1);
-        const std::vector<std::pair<std::string, Expr>> all = {
+        const std::vector<std::pair<std::string, Expr>> arithmetic = {
             {"sum", x + y},
             {"difference", x - y},
             {"product", x * y},
@@ -87,9 +97,11 @@ int main() {
             {"fifth power", pow(x, 5)},
             {"sixth power", pow(x, 6)},
             {"seventh power", pow(x, 7)},
-            // negative powers and the elementary functions
+            // negative powers
             {"negative power", pow(x + 5.0, -2)},
-            {"power -3", pow(x + 5.0, -3)},
+            {"power -3", pow(x + 5.0, -3)}};
+        // the functions, which torch computes with its own library
+        const std::vector<std::pair<std::string, Expr>> functions = {
             {"exp", exp(x)},
             {"log", log(x + 5.0)},
             {"atan", atan(x)},
@@ -98,8 +110,11 @@ int main() {
             {"cos", cos(x * 2.0)},
             {"square root", sqrt(x + 5.0)}};
         // each expression on 200 random boxes
-        for (const auto &[name, f] : all) {
-            aux_boxes(name, f, rng);
+        for (const auto &[name, f] : arithmetic) {
+            aux_boxes(name, f, true, rng);
+        }
+        for (const auto &[name, f] : functions) {
+            aux_boxes(name, f, backend == "eigen", rng);
         }
     });
     return test::finish("expression ranges against CORALean trees");
