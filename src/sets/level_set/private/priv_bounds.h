@@ -7,13 +7,15 @@
 //
 // Syntax:
 //           auto [lo, hi] = priv_level_bounds(L.equations(), I);
+//           auto [lo, hi] = priv_finite_level_bounds(L.equations(), I);
 //
 // Inputs:
 //           eq - the functions of the constraints
 //           I - a single interval
 //
 // Outputs:
-//           lo, hi - the lower and the upper bound of each function
+//           lo - the lower bound of each function
+//           hi - the upper bound of each function
 //
 // See also: fun_han.cpp, contains.cpp, is_intersecting.cpp
 
@@ -41,6 +43,10 @@ namespace cora::sets {
 /// The lower and the upper bounds of the functions over the box I.
 std::pair<std::vector<double>, std::vector<double>>
 priv_level_bounds(const std::vector<tensor::Expr> &eq, const Interval &I);
+
+/// priv_level_bounds, a NaN bound refused (Error::reach_set_explosion).
+std::pair<std::vector<double>, std::vector<double>>
+priv_finite_level_bounds(const std::vector<tensor::Expr> &eq, const Interval &I);
 
 } // namespace cora::sets
 

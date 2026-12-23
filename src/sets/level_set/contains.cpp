@@ -78,9 +78,7 @@ bool aux_box_holds(CompOp op, double lo, double hi) {
 
 /// Whether every constraint of L holds on the whole box.
 bool aux_all_hold(const LevelSet &L, const Interval &I) {
-    const auto [lo, hi] = priv_level_bounds(L.equations(), I);
-    priv_check_points(Tensor::like(I.inf(), lo, {int64_t(lo.size())}));
-    priv_check_points(Tensor::like(I.inf(), hi, {int64_t(hi.size())}));
+    const auto [lo, hi] = priv_finite_level_bounds(L.equations(), I);
     for (std::size_t i = 0; i < L.comp_ops().size(); ++i) {
         if (!aux_box_holds(L.comp_ops()[i], lo[i], hi[i])) {
             return false;

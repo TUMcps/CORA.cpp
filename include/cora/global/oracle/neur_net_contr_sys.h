@@ -98,13 +98,14 @@ class NeurNetContrSys {
                                          double t_final, const dynamics::alg::Linearization &alg,
                                          const std::string &poly_method = "singh") const;
 
-    /// The closed loop on polynomial zonotopes (neurNetContrSys.reachPoly) up to t_final, from X0 with the external input set U, the plant by the
-    /// orders of alg; none if the oracle refuses the run.
-    std::optional<ClosedLoopPolyReach>
-    reach_poly(const PolyZonotope &X0, const std::optional<Zonotope> &U,
-               double t_final,
-               const dynamics::alg::Linearization &alg, const std::string &poly_method = "singh",
-               const std::string &regression_error = "") const;
+    /// The closed loop on polynomial zonotopes (neurNetContrSys.reachPoly) up to t_final, from X0
+    /// with the external input set U, the plant by the orders of alg; none if the oracle refuses
+    /// the run.
+    std::optional<ClosedLoopPolyReach> reach_poly(const PolyZonotope &X0,
+                                                  const std::optional<Zonotope> &U, double t_final,
+                                                  const dynamics::alg::Linearization &alg,
+                                                  const std::string &poly_method = "singh",
+                                                  const std::string &regression_error = "") const;
 
     /// verify's verdict from X0 with nothing supplied (neurNetContrSys.verifyReach): steps of
     /// about alg.time_step over periods of dt up to t_final, the pieces cut at `cuts`, one per cut

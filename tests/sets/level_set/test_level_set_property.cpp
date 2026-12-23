@@ -129,8 +129,7 @@ void containment(Rng &rng) {
             check(all, "contains: an accepted box holds only points of the set");
         }
     }
-    // without a tolerance: the points of the circle of radius 1.25 that doubles hold exactly (the
-    // legs 0.75 and 1) satisfy its equality, a point an ulp off does not
+    // no tolerance: (0.75, 1) is exactly on the circle of radius 1.25, a point an ulp off is not
     const LevelSet circle(test::circle(0, 0, 1.25), 2, CompOp::eq);
     for (const double sx : {1.0, -1.0}) {
         for (const double sy : {1.0, -1.0}) {

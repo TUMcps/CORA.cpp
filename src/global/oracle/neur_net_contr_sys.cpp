@@ -170,8 +170,8 @@ std::optional<ClosedLoopReach> NeurNetContrSys::reach(const Zonotope &X0,
 
 std::optional<ClosedLoopPolyReach>
 NeurNetContrSys::reach_poly(const PolyZonotope &X0, const std::optional<Zonotope> &U,
-                            double t_final,
-                            const alg::Linearization &alg, const std::string &poly_method,
+                            double t_final, const alg::Linearization &alg,
+                            const std::string &poly_method,
                             const std::string &regression_error) const {
     // the network in wire form, then the plant, the sets and the options of the run
     std::string dtype;

@@ -108,17 +108,14 @@ bool LevelSet::is_intersecting(const ContSet &S, Tol tol_arg) const {
         return false;
     }
     // 4. the constraints over the interval
-    const auto [lo, hi] = priv_level_bounds(eq_, I);
-    // 5. none of them is NaN
-    priv_check_points(Tensor::like(I.inf(), lo, {int64_t(lo.size())}));
-    priv_check_points(Tensor::like(I.inf(), hi, {int64_t(hi.size())}));
-    // 6. every constraint
+    const auto [lo, hi] = priv_finite_level_bounds(eq_, I);
+    // 5. every constraint
     for (std::size_t i = 0; i < eq_.size(); ++i) {
         if (!aux_row_may_hold(ops_[i], lo[i], hi[i], tol)) {
             return false;
         }
     }
-    // 7. meets
+    // 6. meets
     return true;
 }
 
