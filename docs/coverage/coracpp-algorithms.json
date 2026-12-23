@@ -87,6 +87,12 @@
   "coracpp/levelSet/functions": {
    "description": "Values of the constraints of a level set at points or over an interval, and their partial derivatives"
   },
+  "coracpp/linParamSys/mapping_steps": {
+   "description": "The steps with mapping matrices of a linear parametric system: varying parameters, more than one generator, and the locations of a hybrid automaton"
+  },
+  "coracpp/linParamSys/time_points": {
+   "description": "The sets at the step times of a linear parametric system with one constant parameter"
+  },
   "coracpp/linearSys/block_ops": {
    "description": "Sets of a partitioned state: decompose, recompose, products and sums by block",
    "cora": [
@@ -142,6 +148,9 @@
    "cora": [
     "contDynamics/@neurNetContrSys/reach.m"
    ]
+  },
+  "coracpp/matZonotope/expm_one_param_terms": {
+   "description": "The powers and the input terms of the series of a matrix zonotope with one generator"
   },
   "coracpp/neurNetContrSys/falsify_runs": {
    "description": "A violating sample of the random runs, confirmed by a reach from its start: the verdict falsified carries no guarantee",

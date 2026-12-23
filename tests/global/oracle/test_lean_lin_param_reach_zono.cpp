@@ -1,0 +1,159 @@
+// test_lean_lin_param_reach_zono - reach of a linear parametric system against CORALean
+//
+// LinParamSys::reach for a matrix zonotope with one generator and constant parameters (CORALean's
+// LinParamSys.reachZonoFloat, theorem reachZonoFloat_outer): every time-interval set, the matrix
+// exponential of expm_one_param inside it, bit for bit at nearest. CORALean keeps the interval part
+// of the first window apart; CORA.cpp turns it into one generator per coordinate (absorbError), the
+// same here on the oracle's set; the later windows have none. The sets at the ends of the steps are
+// not in CORALean and not compared. The last case is a prefix (4 steps, order 20) of the platoon of
+// PLAA01, as the oracle takes seconds per step at the benchmark's order 400.
+
+// Authors:       Claude Sonnet 5.6
+// Written:       23-December-2026
+// Last update:   ---
+// Reviewed:      ---
+
+// ORACLE: contDynamics/@linParamSys/initReach.m
+// ORACLE: contDynamics/@linParamSys/post.m
+// ORACLE: matrixSet/@matZonotope/expmOneParam.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
+#include "cora/dynamics/algorithms.h"
+#include "cora/dynamics/dynamics/cont_dynamics.h"
+#include "cora/dynamics/lin_param_sys/lin_param_sys.h"
+#include "cora/global/json.h"
+#include "cora/global/oracle/mat_zonotope.h"
+#include "cora/global/oracle/request.h"
+#include "cora/global/oracle/tensor.h"
+#include "cora/global/oracle/zonotope.h"
+#include "cora/global/tensor/tensor.h"
+#include "cora/sets/interval/interval.h"
+#include "cora/sets/zonotope/zonotope.h"
+#include "oracle_testing.h"
+#include "testing.h"
+
+#include <cstddef>
+#include <cstdint>
+#include <optional>
+#include <string>
+#include <utility>
+#include <vector>
+
+using namespace cora;
+using namespace cora::sets;
+using namespace cora::dynamics;
+using test::oracle::check;
+using test::oracle::Random;
+
+// ----------------------------------------  AUXILIARY  ----------------------------------------- //
+
+namespace {
+
+/// The oracle's set with its box turned into one generator per coordinate (absorbError).
+Zonotope aux_absorbed(const lean::Zonotope &theirs) {
+    const auto [Z, E] = theirs.gather();
+    const Tensor lo = E.inf(), hi = E.sup();
+    if ((lo.abs() + hi.abs()).max().item() == 0) {
+        return Z;
+    }
+    const Tensor radius = (hi - lo) * 0.5;
+    return Zonotope(Z.center() + (lo + hi) * 0.5,
+                    Tensor::concat({Z.generators(), radius.expand_dims(-1).diag()}, -2));
+}
+
+/// Reach of CORA.cpp and of the oracle over `steps` steps, bit for bit.
+void aux_agree(const std::string &name, const Zonotope &A, const Tensor &B, const Tensor &c,
+               const Zonotope &X0, const Zonotope &U, double dt, int steps, int terms, int order) {
+    // 1. CORA.cpp
+    alg::LinParamStandard a;
+    a.time_step = dt;
+    a.taylor_terms = terms;
+    a.zonotope_order = order;
+    a.comp_time_point = false;
+    const ReachSet<> mine = LinParamSys(A, B, c).reach({X0, U, steps * dt}, a);
+    // 2. the oracle
+    const auto text = [](double v) { return lean::Wire(Json(lean::Tensor::encode(v)), ""); };
+    const lean::Reply r = lean::ask("linParamSys.reachZono", {{"A", lean::MatZonotope(A)},
+                                                              {"B", lean::Tensor(B)},
+                                                              {"c", lean::Tensor(c)},
+                                                              {"X0", lean::Zonotope(X0)},
+                                                              {"U", lean::Zonotope(U)},
+                                                              {"tFinal", text(steps * dt)},
+                                                              {"timeStep", text(dt)},
+                                                              {"taylorTerms", terms},
+                                                              {"zonotopeOrder", order}});
+    const std::vector<lean::Zonotope> theirs = r.get<std::vector<lean::Zonotope>>("timeInterval");
+    test::check(mine.time_interval.size() == theirs.size() && theirs.size() == std::size_t(steps),
+                name + ": the number of steps");
+    for (std::size_t k = 0; k < theirs.size() && k < mine.time_interval.size(); ++k) {
+        const Zonotope expected = aux_absorbed(theirs[k]);
+        const std::string at = name + ", step " + std::to_string(k);
+        check(at + " center", mine.time_interval[k].center(), expected.center());
+        check(at + " generators", mine.time_interval[k].generators(), expected.generators());
+    }
+}
+
+/// Random systems, a point and a zonotope as the initial set, with and without an offset.
+void aux_random(Random &rnd) {
+    for (const auto &[n, m] : {std::pair<int64_t, int64_t>{2, 1}, {3, 2}, {4, 3}}) {
+        const std::string size = "n=" + std::to_string(n) + ", m=" + std::to_string(m);
+        const Zonotope A =
+            Zonotope::matrix(rnd.matrix(n, n) * 0.5, (rnd.matrix(n, n) * 0.25).expand_dims(0));
+        const Tensor B = rnd.matrix(n, m), c = rnd.point(n);
+        const Zonotope U = rnd.zonotope(m, 2);
+        const Zonotope point(rnd.point(n), Tensor::zeros({0, n}));
+        aux_agree(size + ", point", A, B, c, point, U, 0.03125, 4, 4, 3);
+        aux_agree(size + ", zonotope", A, B, Tensor::zeros({n}), rnd.zonotope(n, n + 1), U, 0.03125,
+                  4, 4, 2);
+        // a step that raises the order above taylor_terms
+        aux_agree(size + ", raised order", A, B, c, rnd.zonotope(n, 2), U, 1.0, 2, 2, 2);
+    }
+}
+
+/// A prefix of the platoon of PLAA01 (BND50): 4 steps at order 20.
+void aux_platoon() {
+    // the matrices of the controlled and the uncontrolled platoon
+    const Tensor A_c({{0, 1, 0, 0, 0, 0, 0, 0, 0},
+                      {0, 0, -1, 0, 0, 0, 0, 0, 0},
+                      {1.605, 4.868, -3.5754, -0.8198, 0.427, -0.045, -0.1942, 0.3626, -0.0946},
+                      {0, 0, 0, 0, 1, 0, 0, 0, 0},
+                      {0, 0, 1, 0, 0, -1, 0, 0, 0},
+                      {0.8718, 3.814, -0.0754, 1.1936, 3.6258, -3.2396, -0.595, 0.1294, -0.0796},
+                      {0, 0, 0, 0, 0, 0, 0, 1, 0},
+                      {0, 0, 0, 0, 0, 1, 0, 0, -1},
+                      {0.7132, 3.573, -0.0964, 0.8472, 3.2568, -0.0876, 1.2726, 3.072, -3.1356}});
+    const Tensor A_n({{0, 1, 0, 0, 0, 0, 0, 0, 0},
+                      {0, 0, -1, 0, 0, 0, 0, 0, 0},
+                      {1.605, 4.868, -3.5754, 0, 0, 0, 0, 0, 0},
+                      {0, 0, 0, 0, 1, 0, 0, 0, 0},
+                      {0, 0, 1, 0, 0, -1, 0, 0, 0},
+                      {0, 0, 0, 1.1936, 3.6258, -3.2396, 0, 0, 0},
+                      {0, 0, 0, 0, 0, 0, 0, 1, 0},
+                      {0, 0, 0, 0, 0, 1, 0, 0, -1},
+                      {0.7132, 3.573, -0.0964, 0.8472, 3.2568, -0.0876, 1.2726, 3.072, -3.1356}});
+    // the switching matrix zonotope of PLAA01, its input and 4 steps from the origin
+    const Zonotope A = Zonotope::matrix((A_c + A_n) * 0.5, ((A_c - A_n) * 0.5).expand_dims(0));
+    const Tensor B({{0.0}, {1.0}, {0.0}, {0.0}, {0.0}, {0.0}, {0.0}, {0.0}, {0.0}});
+    aux_agree("platoon", A, B, Tensor::zeros({9}),
+              Zonotope(Tensor::zeros({9}), Tensor::zeros({0, 9})),
+              Interval(Tensor({-9.0}), Tensor({1.0})).zonotope(), 0.02, 4, 4, 20);
+}
+
+} // namespace
+
+
+// ===========================================  MAIN  =========================================== //
+
+int main() {
+    if (!test::oracle::available()) {
+        return 0;
+    }
+    test::oracle::run("linParamSys.reachZono", [](Random &rnd) {
+        aux_random(rnd);
+        aux_platoon();
+    });
+    return test::finish("lean lin param reach zono");
+}
+
+// ---------------------------------------  END OF CODE  ---------------------------------------- //

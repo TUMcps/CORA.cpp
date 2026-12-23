@@ -1,5 +1,5 @@
 {
- "coralean_commit": "54f1f6ef649e0c556a8fabd6f41c2c179dbbc705",
+ "coralean_commit": "6ad882467bd4728c62c36ed9bd16bb6f69c15327",
  "rule": "A test certifies a row (status oracle) only if the oracle operations the row depends on are proven: the CORALean definition an operation evaluates has a theorem that it is sound (encloses, exact, inner, or a sound verdict) that names it and covers the path the nearest run takes, or the operation computes nothing to prove (trivial, reviewed). What the script cannot establish is not certified. #641",
  "operations": {
   "capsule.center": {
@@ -6114,6 +6114,27 @@
     "contDynamics/linParamSys/priv_inputTie"
    ]
   },
+  "linParamSys.reachZono": {
+   "handler": "src/CORALean/Examples/Oracle/Ops/LinParamSysOps.lean: handleLinParamSysOp",
+   "lean": [
+    "LinParamSys.reachZonoFloat"
+   ],
+   "theorems": [
+    {
+     "name": "CORALean.LinParamSys.reachZonoFloat_outer",
+     "states": "encloses (outer)"
+    }
+   ],
+   "status": "proven",
+   "tests": [
+    "tests/global/oracle/test_lean_lin_param_reach_zono.cpp"
+   ],
+   "rows": [
+    "contDynamics/linParamSys/initReach",
+    "contDynamics/linParamSys/post",
+    "others/matZonotope/expmOneParam"
+   ]
+  },
   "linearReset.lift": {
    "handler": "src/CORALean/Examples/Oracle/Ops/ResetOps.lean: handleLinearResetOp",
    "lean": [
@@ -9638,7 +9659,7 @@
    ],
    "theorems": [
     {
-     "name": "aux_reduceCora_outer (private, ContDynamics/NonlinearSys/Theorems/LinReachPolyFloatOuter.lean)",
+     "name": "CORALean.Float.PolyZonotope.reduceCora_outer",
      "states": "encloses (outer)"
     }
    ],
@@ -18724,6 +18745,32 @@
       "linParamSys.inputSeries"
      ],
      "certified": false
+    }
+   }
+  },
+  "tests/global/oracle/test_lean_lin_param_reach_zono.cpp": {
+   "ops": [
+    "linParamSys.reachZono"
+   ],
+   "certified": true,
+   "rows": {
+    "contDynamics/linParamSys/initReach": {
+     "ops": [
+      "linParamSys.reachZono"
+     ],
+     "certified": true
+    },
+    "contDynamics/linParamSys/post": {
+     "ops": [
+      "linParamSys.reachZono"
+     ],
+     "certified": true
+    },
+    "others/matZonotope/expmOneParam": {
+     "ops": [
+      "linParamSys.reachZono"
+     ],
+     "certified": true
     }
    }
   },

@@ -27,7 +27,8 @@
 // Reviewed:      ---
 
 // CORA authors: Matthias Althoff, Niklas Kochdumper, Mark Wetzlinger
-// CORA: contDynamics/@contDynamics/reach.m
+// CORA: contDynamics/@linParamSys/initReach.m
+// CORA: contDynamics/@linParamSys/post.m
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
@@ -38,6 +39,7 @@
 #include "cora/global/tensor/tensor.h"
 #include "cora/sets/zonotope/zonotope.h"
 #include "dynamics/lin_param_sys/private/priv.h"
+#include "dynamics/lin_param_sys/private/priv_one_param.h"
 #include "dynamics/linear_sys/private/priv.h"
 
 #include <cstdint>
@@ -97,7 +99,7 @@ void aux_steps(ReachSet<> &out, LinParamStep R, const LinParamStandard &options,
     const int steps = priv_num_steps(t_final, options.time_step);
     for (int k = 0; k < steps; ++k) {
         if (k > 0) {
-            R = priv_next_step(R, options);
+            R = R.mappings.one_param ? priv_one_param_next(R, options) : priv_next_step(R, options);
         }
         aux_append_step(out, R);
     }

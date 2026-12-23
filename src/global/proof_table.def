@@ -36,7 +36,7 @@
 #define PROOF_ALGORITHM(...)
 #endif
 
-PROOF_COMMIT("54f1f6ef649e0c556a8fabd6f41c2c179dbbc705")
+PROOF_COMMIT("6ad882467bd4728c62c36ed9bd16bb6f69c15327")
 
 // the oracle operations: name, status, reason, theorems, what a proven one is restricted to
 PROOF_OP(
@@ -848,6 +848,7 @@ PROOF_OP(
     "(requireUnguaranteed)",
     "",
     "")
+PROOF_OP("linParamSys.reachZono", proven, "", "CORALean.LinParamSys.reachZonoFloat_outer", "")
 PROOF_OP("linearReset.lift", unproven, "no theorem about `LinearReset.liftInput`", "", "")
 PROOF_OP(
     "linearReset.nonlinearReset",
@@ -1605,13 +1606,7 @@ PROOF_OP(
     "")
 PROOF_OP("polyZonotope.project", proven, "", "CORALean.Float.PolyZonotope.project_outer", "")
 PROOF_OP("polyZonotope.quadMap", proven, "", "CORALean.Float.PolyZonotope.quadMapCora_outer", "")
-PROOF_OP(
-    "polyZonotope.reduce",
-    proven,
-    "",
-    "aux_reduceCora_outer (private, ContDynamics/NonlinearSys/Theorems/LinReachPolyFloatOuter."
-    "lean)",
-    "")
+PROOF_OP("polyZonotope.reduce", proven, "", "CORALean.Float.PolyZonotope.reduceCora_outer", "")
 PROOF_OP(
     "polyZonotope.replaceId",
     proven,
@@ -2586,6 +2581,8 @@ PROOF_ROW(
     "the test runs NonlinearSys::reach, the executed files are the reach of parametric and DAE "
     "systems, without a theorem",
     "nonlinearSys.reach nonlinearSys.reachAdaptive")
+PROOF_ROW("contDynamics/linParamSys/initReach", "", "linParamSys.reachZono")
+PROOF_ROW("contDynamics/linParamSys/post", "", "linParamSys.reachZono")
 PROOF_ROW("contDynamics/linParamSys/priv_inputSolution", "", "linParamSys.inputSeries")
 PROOF_ROW("contDynamics/linParamSys/priv_inputTie", "", "linParamSys.inputSeries")
 PROOF_ROW("contDynamics/linearSys/canonicalForm", "", "linearSys.canonicalForm")
@@ -3779,7 +3776,10 @@ PROOF_ROW("others/intervalMatrix/supremum", "", "intervalMatrix.supremum")
 PROOF_ROW("others/intervalMatrix/vertices", "", "intervalMatrix.vertices")
 PROOF_ROW("others/intervalMatrix/volume", "", "intervalMatrix.volume")
 PROOF_ROW("others/matZonotope/center", "", "matZonotope.center")
-PROOF_ROW("others/matZonotope/expmOneParam", "", "matZonotope.expmOneParamSeries")
+PROOF_ROW(
+    "others/matZonotope/expmOneParam",
+    "",
+    "linParamSys.reachZono matZonotope.expmOneParamSeries")
 PROOF_ROW("others/matZonotope/intervalMatrix", "", "matZonotope.intervalMatrix")
 PROOF_ROW("others/matZonotope/mpower", "", "matZonotope.mpower")
 PROOF_ROW("others/matZonotope/mtimes", "", "matZonotope.mtimes")
@@ -4559,7 +4559,7 @@ PROOF_FILE(
     "hybridDynamics/transition/transition")
 PROOF_FILE(
     "src/dynamics/lin_param_sys/algorithms/lin_param_standard.cpp",
-    "contDynamics/contDynamics/reach")
+    "contDynamics/linParamSys/initReach contDynamics/linParamSys/post")
 PROOF_FILE(
     "src/dynamics/lin_param_sys/display.cpp",
     "contDynamics/linParamSys/display contDynamics/linParamSys/getPrintSystemInfo")
@@ -4573,8 +4573,15 @@ PROOF_FILE(
     "src/dynamics/lin_param_sys/private/priv_mapping_matrix.cpp",
     "contDynamics/linParamSys/priv_mappingMatrix contDynamics/linParamSys/priv_tie")
 PROOF_FILE(
-    "src/dynamics/lin_param_sys/private/priv_steps.cpp",
+    "src/dynamics/lin_param_sys/private/priv_one_param.cpp",
     "contDynamics/linParamSys/initReach contDynamics/linParamSys/post")
+PROOF_FILE(
+    "src/dynamics/lin_param_sys/private/priv_one_param.h",
+    "contDynamics/linParamSys/initReach contDynamics/linParamSys/post")
+PROOF_FILE(
+    "src/dynamics/lin_param_sys/private/priv_one_param_points.cpp",
+    "coracpp/linParamSys/time_points")
+PROOF_FILE("src/dynamics/lin_param_sys/private/priv_steps.cpp", "coracpp/linParamSys/mapping_steps")
 PROOF_FILE("src/dynamics/lin_param_sys/reach.cpp", "contDynamics/contDynamics/reach")
 PROOF_FILE("src/dynamics/linear_arx/conform.cpp", "contDynamics/contDynamics/conform")
 PROOF_FILE(
@@ -4694,6 +4701,12 @@ PROOF_FILE(
     "src/dynamics/linear_sys/mat_exp/exponential_remainder.cpp",
     "others/intervalMatrix/exponentialRemainder")
 PROOF_FILE("src/dynamics/linear_sys/mat_exp/powers.cpp", "others/intervalMatrix/powers")
+PROOF_FILE(
+    "src/dynamics/linear_sys/mat_exp/private/priv_expm_one_param_terms.cpp",
+    "coracpp/matZonotope/expm_one_param_terms")
+PROOF_FILE(
+    "src/dynamics/linear_sys/mat_exp/private/priv_expm_one_param_terms.h",
+    "coracpp/matZonotope/expm_one_param_terms")
 PROOF_FILE(
     "src/dynamics/linear_sys/mat_exp/private/priv_expm_series.cpp",
     "coracpp/linearSys/expm_series")
@@ -6850,7 +6863,11 @@ PROOF_FILE(
 // the built-in algorithms: function, name, the rows of its header and source
 PROOF_ALGORITHM("HybridAutomaton.identify", "clustering", "hybridDynamics/hybridAutomaton/identify")
 PROOF_ALGORITHM("HybridAutomaton.reach", "standard", "hybridDynamics/hybridAutomaton/reach")
-PROOF_ALGORITHM("LinParamSys.reach", "standard", "contDynamics/contDynamics/reach")
+PROOF_ALGORITHM(
+    "LinParamSys.reach",
+    "standard",
+    "contDynamics/contDynamics/reach contDynamics/linParamSys/initReach contDynamics/"
+    "linParamSys/post")
 PROOF_ALGORITHM(
     "LinearARX.conform",
     "white",

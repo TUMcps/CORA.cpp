@@ -19,6 +19,8 @@
 // PROPERTY: contDynamics/@contDynamics/reach.m
 // PROPERTY: contDynamics/@linParamSys/initReach.m
 // PROPERTY: contDynamics/@linParamSys/post.m
+// CORA.cpp: coracpp/linParamSys/mapping_steps
+// CORA.cpp: coracpp/linParamSys/time_points
 // CORA: contDynamics/@linParamSys/private/priv_inputSolution.m
 // CORA: contDynamics/@linParamSys/private/priv_inputTie.m
 // CORA: contDynamics/@linParamSys/private/priv_mappingMatrix.m

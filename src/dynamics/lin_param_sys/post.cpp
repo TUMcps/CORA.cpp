@@ -37,6 +37,7 @@
 #include "cora/global/options.h"
 #include "cora/global/settings.h"
 #include "dynamics/lin_param_sys/private/priv.h"
+#include "dynamics/lin_param_sys/private/priv_one_param.h"
 
 #include <string>
 
@@ -75,8 +76,8 @@ LinParamStep LinParamSys::post(const LinParamStep &R, const alg::LinParamReach &
 
     // 1. the algorithm of the standard form
     const auto &a = std::get<alg::LinParamStandard>(alg);
-    // 2. the next step
-    return priv_next_step(R, a);
+    // 2. the next step: of one constant parameter, or with the mappings of the step
+    return R.mappings.one_param ? priv_one_param_next(R, a) : priv_next_step(R, a);
 }
 
 } // namespace cora::dynamics

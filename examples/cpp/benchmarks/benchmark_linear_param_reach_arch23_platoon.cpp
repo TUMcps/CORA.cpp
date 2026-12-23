@@ -128,7 +128,9 @@ bool aux_plaa(bool bnd42) {
     a.taylor_terms = bnd42 ? 3 : 4;
     a.comp_time_point = false;
     const ReachSet<> R = aux_switching(ParamType::constant).reach({aux_R0(), aux_U(), 20}, a);
-    return aux_above(R.time_interval, bnd42 ? 42 : 50);
+    const double low = aux_lowest(R.time_interval);
+    std::cerr << "  lowest x1, x4, x7 " << low << '\n';
+    return low >= -(bnd42 ? 42 : 50);
 }
 
 /// PLAD01: c, n, c, n for 5 s each, every call from the last set of the one before.
