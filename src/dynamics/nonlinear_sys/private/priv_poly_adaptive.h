@@ -198,19 +198,32 @@ class PolySeries {
 /// one box generator per coordinate for what the residual M - mid(M) does to the nominal part.
 sets::Zonotope priv_interval_map(const sets::Interval &M, const sets::Zonotope &Z);
 
-/// The window over a step and the differences to its start of x' = A x + u, u in V, from X0
-/// (CORALean's polyWindowFloat, CORA's initReach_adaptive with a polynomial zonotope): V is
-/// time-varying, its center held through hull(0, u), so the window covers every time of the step.
-std::pair<sets::PolyZonotope, sets::PolyZonotope> priv_poly_window(const PolySeries &series,
-                                                                   const sets::Zonotope &V,
-                                                                   const sets::PolyZonotope &X0,
-                                                                   double zeta_z);
+/// What a step from X0 computes of X0 alone, whatever the input: once per pass.
+struct PolyStart {
+    sets::PolyZonotope X0;     ///< the start set
+    sets::PolyZonotope FX;     ///< [F] X0
+    sets::PolyZonotope e_adt;  ///< [e^{A dt}] X0
+    sets::PolyZonotope spread; ///< the hull of {0} and ([e^{A dt}] - I) X0, plus [F] X0, reduced
+};
+
+/// The parts of the step that depend on X0 and not on the input.
+PolyStart priv_poly_start(const PolySeries &series, const sets::PolyZonotope &X0, double zeta_z);
+
+/// The window over a step of x' = A x + u, u in V, from the start set (CORALean's polyWindowFloat,
+/// CORA's initReach_adaptive with a polynomial zonotope): V is time-varying, its center held
+/// through hull(0, u), so the window covers every time of the step.
+sets::PolyZonotope priv_poly_window(const PolySeries &series, const sets::Zonotope &V,
+                                    const PolyStart &start, double zeta_z);
+
+/// The differences of the window over the step to its start.
+sets::PolyZonotope priv_poly_differences(const PolySeries &series, const sets::Zonotope &V,
+                                         const PolyStart &start, double zeta_z);
 
 /// The end set of the step with the input V and the constant input Vs (a polynomial zonotope over
 /// the factors of X0; CORALean's polyPointFloat): its dependent part through the integral of e^{As}
 /// and exact_plus, its independent part in V.
 sets::PolyZonotope priv_poly_point(const PolySeries &series, const sets::Zonotope &V,
-                                   const sets::PolyZonotope &X0, const sets::PolyZonotope &Vs,
+                                   const PolyStart &start, const sets::PolyZonotope &Vs,
                                    double zeta_z);
 
 /// One linearization at time_step from R: the error loop from error_adm, then the sets; none where
