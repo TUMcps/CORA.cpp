@@ -151,9 +151,14 @@ struct PolyStepPieces {
         U0; ///< the centered input set (CORA's params.U), none without inputs
 };
 
-/// Whether the step of "lin" from a polynomial zonotope is CORALean's linReachPolyLoopFloat: at
-/// error_bound = loop with a linear step other than cora, at both tensor orders.
+/// Whether the step of "lin" from a polynomial zonotope is CORALean's linReachPolyLoopFloat: with
+/// a linear step other than cora, at both tensor orders and either error_bound (the region check
+/// does not apply to polynomial zonotopes).
 bool priv_is_proven_poly_step(const alg::Linearization &alg);
+
+/// Raises if R or U needs gradients: the steps with another linear step than cora compute on host
+/// numbers and would silently miss terms.
+void priv_check_differentiable(const sets::Zonotope &R, const std::optional<sets::Zonotope> &U);
 
 /// One step of "lin" from a polynomial zonotope (CORA's linReach with alg 'lin' and a
 /// polyZonotope): the dependency stays through the linear part, the error is a zonotope.

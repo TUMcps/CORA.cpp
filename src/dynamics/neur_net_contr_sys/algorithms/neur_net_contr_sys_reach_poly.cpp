@@ -2,7 +2,8 @@
 //
 // The loop of reach from a polynomial zonotope: the sets keep the dependencies on the initial set
 // through the network and the steps. Errors, specifications and the outputs are those of reach.
-// error_bound region is taken as loop and the step sizes of a period come from dt alone. The sets
+// The plant's steps are those of alg lin on polynomial zonotopes (error_bound = region is taken
+// as loop). The sets
 // have a soundness proof for networks of linear, ReLU, sigmoid and tanh layers at poly_method
 // singh or regression with the extremum error, the other NnOptions at their defaults, and every
 // linear_step but cora.
@@ -39,7 +40,6 @@
 
 #include "cora/dynamics/dynamics/cont_dynamics.h"
 #include "cora/dynamics/neur_net_contr_sys/neur_net_contr_sys.h"
-#include "cora/dynamics/nonlinear_sys/algorithms/error_bound.h"
 #include "cora/dynamics/nonlinear_sys/algorithms/linearization.h"
 #include "cora/dynamics/nonlinear_sys/nonlinear_sys.h"
 #include "cora/global/options.h"
@@ -122,11 +122,8 @@ ReachSet<PolyZonotope> NeurNetContrSys::reach(const PolyZonotope &X0,
 
     // 1. the options of the plant's algorithm
     validate_options(options.plant);
-    // 2. the error by CORALean's loop: the region check does not apply to polynomial zonotopes
-    ClosedLoopOptions proven = options;
-    proven.plant.error_bound = alg::ErrorBound::loop;
-    // 3. the reach with the start set and the specifications
-    return priv_closed_loop<PolyZonotopeLoop>(*this, X0, U, t_final, proven, specs);
+    // 2. the reach with the start set and the specifications
+    return priv_closed_loop<PolyZonotopeLoop>(*this, X0, U, t_final, options, specs);
 }
 
 } // namespace cora::dynamics
