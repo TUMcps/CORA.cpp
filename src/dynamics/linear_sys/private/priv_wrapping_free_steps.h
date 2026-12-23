@@ -24,7 +24,7 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       17-December-2026
-// Last update:   ---
+// Last update:   22-December-2026
 // Reviewed:      ---
 
 // CORA authors: Matthias Althoff, Mark Wetzlinger
@@ -42,6 +42,7 @@
 #include "cora/sets/zonotope/zonotope.h"
 #include "dynamics/linear_sys/private/priv.h"
 #include "dynamics/linear_sys/private/priv_step_matrices.h"
+#include "sets/cont_set/private/priv_check_finite.h"
 
 #include <optional>
 #include <utility>
@@ -82,7 +83,7 @@ class WrappingFreeSteps {
     /// The step size.
     double time_step() const { return options_.time_step; }
 
-    /// The next step, none after the last.
+    /// The next step, none after the last; raises if a set of it is not finite.
     std::optional<Step<S>> next() {
         // 1. the horizon is reached: no step
         if (k_ >= steps_) {
@@ -90,7 +91,10 @@ class WrappingFreeSteps {
         }
         // 2. the step, with the input solution if there is an input set
         Step<S> step = in_ ? with_input() : without_input();
-        // 3. the next call gives the following step
+        // 3. sets with NaN or infinity enclose nothing
+        sets::priv_check_finite(step.time_point);
+        sets::priv_check_finite(*step.time_interval);
+        // 4. the next call gives the following step
         ++k_;
         return step;
     }

@@ -5,7 +5,7 @@
 
 // Authors:       Claude Sonnet 5.5
 // Written:       18-December-2026
-// Last update:   ---
+// Last update:   22-December-2026
 // Reviewed:      ---
 
 // CORA authors: Niklas Kochdumper
@@ -20,6 +20,7 @@
 #include "cora/sets/poly_zonotope/poly_zonotope.h"
 #include "testing.h"
 
+#include <cmath>
 #include <cstdint>
 #include <string>
 #include <vector>
@@ -58,6 +59,21 @@ void hand_cases(const std::string &b) {
           b + ": a large product term");
 }
 
+/// Stated property: a set times s is a polytope exactly if the set is.
+void every_scale(const std::string &b) {
+    for (int e = -300; e <= 300; e += 25) {
+        const double s = std::pow(10.0, e);
+        const auto scaled = [&](std::vector<double> G) {
+            for (double &g : G) {
+                g *= s;
+            }
+            return aux_set(G, {{1, 0}, {0, 1}, {1, 1}}, vec({0.0, 0.0})).is_polytope();
+        };
+        check(scaled({1.5, -0.5, -0.5, -2, -0.5, 0.5}) && !scaled({1, -1, 1, 1, 2, -1}),
+              b + ": the same answers at 1e" + std::to_string(e));
+    }
+}
+
 /// A linear image of the factor box is a polytope, a parallelogram.
 void property(const std::string &b) {
     Rng rng(4);
@@ -77,6 +93,7 @@ int main() {
     test::for_each_backend([](const std::string &b) {
         hand_cases(b);
         property(b);
+        every_scale(b);
     });
     {
         ChecksScope off(false);

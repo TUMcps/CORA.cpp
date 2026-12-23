@@ -3,7 +3,8 @@
 The continuous systems (`LinearSys`, `NonlinearSys`, their discrete-time and ARX forms, ...), the
 hybrid automata with their locations, transitions and resets, the neural network control system,
 the problems and results of reachability analysis (`ReachProblem`, `ReachSet` and their variants,
-`Trajectory`, `VerifyResult`) and the data and results of conformance checking and identification.
+`Trajectory`, `VerifyResult`, `VerifyLoop`) and the data and results of conformance checking and
+identification.
 The built-in algorithms are the classes of `alg`; one written in Python is registered with
 `register_algorithm`, its options typed as in `options` (`Option`, `TimeStep`, ...). `mat_exp` is
 the matrix exponential of the linear systems.
@@ -69,6 +70,7 @@ from .._cora import (
     Trajectory,
     TrajectoryError,
     Transition,
+    VerifyLoop,
     VerifyResult,
     create_test_suite,
     krylov_subspace,
@@ -147,6 +149,7 @@ __all__ = [
     "Trajectory",
     "TrajectoryError",
     "Transition",
+    "VerifyLoop",
     "VerifyResult",
     "create_test_suite",
     "krylov_subspace",

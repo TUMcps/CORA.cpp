@@ -37,6 +37,7 @@
 #include "cora/global/tensor/tensor.h"
 #include "cora/global/tensor/tolerance.h"
 #include "cora/nn/layer/layer.h"
+#include "nn/neural_network/private/priv_verify_zonotack.h"
 #include "nn/neural_network/private/priv_zono_batch.h"
 
 #include <algorithm>
@@ -73,45 +74,11 @@ Tensor aux_at(const Tensor &x, const Tensor &dr, const Tensor &j, double sign) {
     return dr.defined() ? v + dr.take_along_axis(j, 1) * sign : v;
 }
 
-/// The dual function -|w + lambda C|_1 - lambda d of lambda (B, R, p), and lambda C.
-Tensor aux_dual(const Tensor &w, const Tensor &C, const Tensor &d, const Tensor &lambda,
-                Tensor *sum) {
-    const Tensor s = w + lambda.matmul(C);
-    if (sum) {
-        *sum = s;
-    }
-    return s.abs().sum(-1).negative() - lambda.multiply(d.expand_dims(1)).sum(-1);
-}
-
-/// Projected Adam ascent of a concave dual on lambda >= 0, both giving its value and (with true)
-/// its supergradient at lambda, steps of lr per row from lambda; the best lambda of each row.
-Tensor
-aux_ascent_joint(Tensor lambda, const Tensor &lr, int64_t iterations,
-                 const std::function<std::pair<Tensor, Tensor>(const Tensor &, bool)> &both) {
-    Tensor m1 = lambda.zeros_like(), m2 = m1, best = lambda;
-    auto [best_value, g] = both(lambda, iterations > 0);
-    constexpr double kB1 = 0.9, kB2 = 0.999;
-    for (int64_t t = 1; t <= iterations; ++t) {
-        m1 = m1 * kB1 + g * (1.0 - kB1);
-        m2 = m2 * kB2 + g.square() * (1.0 - kB2);
-        const double c1 = 1.0 - std::pow(kB1, double(t)), c2 = 1.0 - std::pow(kB2, double(t));
-        const Tensor move = (m1 / c1).divide((m2 / c2).sqrt() + numerics::kAdamEpsilon);
-        lambda = (lambda + move.multiply(lr)).maximum(0.0);
-        // the best lambda of each row so far, and the next step's supergradient
-        const auto [v, next] = both(lambda, t < iterations);
-        const Tensor better = v.greater(best_value);
-        best_value = Tensor::where(better, v, best_value);
-        best = Tensor::where(better.expand_dims(-1), lambda, best);
-        g = next;
-    }
-    return best;
-}
-
 /// aux_ascent_joint of a separate value and supergradient grad.
 Tensor aux_ascent(const Tensor &lambda, const Tensor &lr, int64_t iterations,
                   const std::function<Tensor(const Tensor &)> &value,
                   const std::function<Tensor(const Tensor &)> &grad) {
-    return aux_ascent_joint(lambda, lr, iterations, [&](const Tensor &l, bool with_grad) {
+    return priv_ascent_joint(lambda, lr, iterations, [&](const Tensor &l, bool with_grad) {
         return std::pair{value(l), with_grad ? grad(l) : Tensor()};
     });
 }
@@ -219,99 +186,31 @@ std::pair<Tensor, Tensor> priv_dual_rows(const ZonoPropagation &out, const ZonoN
 }
 
 
-// The table of the splits -------------------------------------------------------------------------
+// The dual certificate of the check ---------------------------------------------------------------
 
-// NOLINT(length): one pass over the ReLU layers, which appends to ten lists at once
-PrivSplitTable priv_split_table(const ZonoPropagation &out, const ZonoNet &net) {
-    // 1. the crossing neurons' rows, centers, radii, errors, bounds and ids of every ReLU layer
-    PrivSplitTable t;
-    std::vector<Tensor> rows, cs, drs, ers, outs, couts, drouts, ls, us;
-    std::vector<double> ids, cols;
+Tensor ConZonotopeBounding::aux_dual_margins(const ZonoPropagation &out, const Tensor &si) const {
+    // 1. the number of sets, and the dual rows of the splits and the ReLU faces
+    const int64_t B = out.c.shape()[0];
+    const auto [C, d] = priv_dual_rows(out, *net_, si, o_.dual_relu_rows);
 
-    // 2. each ReLU layer's crossing neurons (those whose input crosses 0), appended to the lists
-    for (const ZonoLayerRecord &rec : out.layers) {
-        if (net.activations[std::size_t(rec.index)] != Activation::relu) {
-            continue;
-        }
-        // the neurons whose input crosses 0, on the host: the table is made once
-        const int64_t n = rec.l.shape()[1];
-        const std::vector<double> l = rec.l.data(), u = rec.u.data();
-        std::vector<int64_t> j;
-        for (int64_t k = 0; k < n; ++k) {
-            if (l[std::size_t(k)] < 0 && u[std::size_t(k)] > 0) {
-                j.push_back(k);
-            }
-        }
-        if (j.empty()) {
-            continue;
-        }
-        const Tensor G = rec.G_in.take(j, 2).squeeze(0).matrix_transpose(); // (|j|, qi)
-        const int64_t extra = net.q - G.shape()[1];
-        rows.push_back(extra == 0 ? G
-                                  : Tensor::concat({G, G.zeros_like({G.shape()[0], extra})}, 1));
-        cs.push_back(rec.c_in.take(j, 1).squeeze(0));
-        drs.push_back(rec.dr_in.defined() ? rec.dr_in.take(j, 1).squeeze(0)
-                                          : cs.back().zeros_like());
-        ers.push_back(rec.er.take(j, 1).squeeze(0));
-        ls.push_back(rec.l.take(j, 1).squeeze(0));
-        us.push_back(rec.u.take(j, 1).squeeze(0));
-        // its output's rows, padded as its input's: one beta for both
-        const Tensor Go = rec.G_out.take(j, 2).squeeze(0).matrix_transpose();
-        const int64_t extra_out = net.q - Go.shape()[1];
-        outs.push_back(extra_out == 0
-                           ? Go
-                           : Tensor::concat({Go, Go.zeros_like({Go.shape()[0], extra_out})}, 1));
-        couts.push_back(rec.c_out.take(j, 1).squeeze(0));
-        drouts.push_back(rec.dr_out.defined() ? rec.dr_out.take(j, 1).squeeze(0)
-                                              : couts.back().zeros_like());
-        for (const int64_t k : j) {
-            ids.push_back(double(rec.first_id + k));
-        }
-        // the slots' factors follow the layer's input's (the crossing without one: dr only)
-        std::vector<int64_t> slot(std::size_t(n), -1);
-        if (rec.slot_neurons.defined()) {
-            const std::vector<double> sn = rec.slot_neurons.data();
-            for (std::size_t i = 0; i < sn.size(); ++i) {
-                slot[std::size_t(sn[i])] = rec.G_in.shape()[1] + int64_t(i);
-            }
-        }
-        for (const int64_t k : j) {
-            t.slotless += slot[std::size_t(k)] < 0 ? 1 : 0;
-            cols.push_back(double(slot[std::size_t(k)]));
-        }
+    // 2. without dual rows the margins are the zonotope's
+    if (!C.defined()) {
+        return aux_margins(out);
     }
 
-    // 3. the ids of the crossing neurons
-    t.ids = Tensor::like(out.c, ids, {int64_t(ids.size())});
+    // 3. the polytopes' rows a_k y - b_k at the zonotope's center
+    Tensor base = out.c.matmul(AT_) - b_.reshape({P_ * K_});
 
-    // 4. the table is empty if no neuron crosses
-    if (ids.empty()) {
-        t.rows = out.c.zeros_like({0, net.q});
-        t.c = t.dr = t.er = t.c_out = t.dr_out = t.col = t.l = t.u = out.c.zeros_like({0});
-        t.rows_out = t.rows;
-        return t;
+    // 4. less the interval center's radius at its worst, |a_k| dr
+    if (out.dr.defined()) {
+        base = base - out.dr.matmul(abs_at_);
     }
 
-    // 5. the neurons' input rows, centers and radii of all layers
-    t.rows = Tensor::concat(rows, 0);
-    t.c = Tensor::concat(cs, 0);
-    t.dr = Tensor::concat(drs, 0);
-
-    // 6. their errors, and their output rows and centers
-    t.er = Tensor::concat(ers, 0);
-    t.rows_out = Tensor::concat(outs, 0);
-    t.c_out = Tensor::concat(couts, 0);
-
-    // 7. their output radii, and the columns of their slots
-    t.dr_out = Tensor::concat(drouts, 0);
-    t.col = Tensor::like(out.c, cols, {int64_t(cols.size())});
-
-    // 8. their input bounds
-    t.l = Tensor::concat(ls, 0);
-    t.u = Tensor::concat(us, 0);
-
-    // 9. the table
-    return t;
+    // 5. the rows' coefficients w on the generators, and their dual lower bound (priv_dual_lower)
+    const Tensor w = out.G.matmul(AT_).permute_dims({0, 2, 1});
+    const Tensor dual =
+        priv_dual_lower(w, C, d, o_.dual_iterations, o_.dual_step_size, problem_->options().dtype);
+    return priv_sure_lower(base + dual).reshape({B, P_, K_});
 }
 
 
@@ -388,194 +287,6 @@ Tensor priv_dual_lower_signs(const Tensor &w, const Tensor &R_, const Tensor &c_
 }
 
 
-// The bound of the nodes with the phases of their splits ------------------------------------------
-
-// a split's halfspace and phase (y = 0 or y = z), an unsplit one's faces (nn_verification.md)
-
-// NOLINT(length): the dual ascent of the phases and its certificate, one statement per tensor
-Tensor priv_dual_lower_phases(const Tensor &w, const PrivSplitTable &t, const Tensor &s,
-                              int64_t iterations, double step, DType dtype, const Tensor &start,
-                              Tensor *best_out, Tensor *minimizer) {
-    // 1. the sizes, and the states (N, d): active (s = -1), inactive (+1), unsplit (0: faces)
-    const int64_t N = s.shape()[0], K = w.shape()[0], d = t.rows.shape()[0];
-    const Tensor a = s.less(s.zeros_like()), f = s.equal(s.zeros_like()), split = 1.0 - f;
-
-    // 2. a vector broadcast to the nodes, and the chord's slope u / (u - l)
-    const auto row = [&](const Tensor &v) { return v.expand_dims(0).broadcast_to({N, d}); };
-    Tensor sigma = t.c.zeros_like();
-
-    // 3. the slope rounded up where the bounds are known (any larger slope is a true face too)
-    if (t.l.defined()) {
-        const Tensor width = (t.u - t.l).maximum(numerics::kTiny);
-        sigma = t.u.maximum(0.0).divide(width) * (1.0 + 4 * machine_eps());
-    }
-
-    // 4. the coefficients of G_in and G_out in block b's row alpha_b G_in + gamma_b G_out
-    const Tensor one = f.ones_like(), sg = row(sigma);
-    const Tensor al[3] = {s, f - a, a - f.multiply(sg)};
-    const Tensor ga[3] = {f.negative(), 1.0 - f * 2.0, f * 2.0 - 1.0};
-
-    // 5. the coefficients of c, dr and c_out in block b's offset
-    const Tensor k_c[3] = {split.multiply(s.negative()), a - f, f.multiply(sg) - a};
-    const Tensor k_dr[3] = {split, a + f, a + f.multiply(sg)};
-    const Tensor k_co[3] = {f, a.negative() + f - (split - a), (split - a) + a - f};
-
-    // 6. the coefficient of dr_out, and the chord's offset max(-sigma l, u - sigma u)
-    const Tensor k_dro[3] = {f, one, one};
-    const Tensor chord =
-        t.l.defined() ? f.multiply(row(priv_relu_chord_offset(t.l, t.u, sigma))) : Tensor();
-
-    // 7. a row's multiplier is scaled by its 1-norm; a zero row keeps 1
-    const auto unit = [](const Tensor &n) {
-        return Tensor::where(n.greater(n.zeros_like()), n, n.ones_like());
-    };
-
-    // 8. the 1-norms of the table's rows and of their combinations
-    const Tensor n_in = row(t.rows.abs().sum(-1)), n_out = row(t.rows_out.abs().sum(-1));
-    const Tensor n_on = row((t.rows_out - t.rows).abs().sum(-1));
-    const Tensor n_chord = row((t.rows_out - t.rows.multiply(sigma.expand_dims(-1))).abs().sum(-1));
-
-    // 9. the norms of the three blocks
-    const Tensor norms[3] = {unit(Tensor::where(f, n_out, n_in)),
-                             unit(Tensor::where(split - a, n_out, n_on)),
-                             unit(Tensor::where(f, n_chord, Tensor::where(a, n_on, n_out)))};
-
-    // 10. the data of one dtype: the steps' (the search dtype) and the certificate's (the table's)
-    struct Data {
-        Tensor w, Gin, Gout, al[3], ga[3], off[3], n[3];
-    };
-
-    // 11. the data converted to a dtype, the offsets of the blocks assembled
-    const auto data = [&](DType to) {
-        Data x;
-        x.w = w.to(to);
-        x.Gin = t.rows.to(to);
-        x.Gout = t.rows_out.to(to);
-        for (int b = 0; b < 3; ++b) {
-            x.al[b] = al[b].to(to);
-            x.ga[b] = ga[b].to(to);
-            x.n[b] = norms[b].to(to);
-            Tensor o = k_c[b].multiply(row(t.c)) + k_dr[b].multiply(row(t.dr)) +
-                       k_co[b].multiply(row(t.c_out)) + k_dro[b].multiply(row(t.dr_out));
-            if (b == 2 && chord.defined()) {
-                o = o + chord;
-            }
-            x.off[b] = o.to(to);
-        }
-        return x;
-    };
-
-    // 12. the multipliers lambda_b = nu_b / norm_b (N, K, d) of nu (N, K, 3 d)
-    const auto lambdas = [&](const Data &x, const Tensor &nu) {
-        std::array<Tensor, 3> l;
-        for (int b = 0; b < 3; ++b) {
-            l[std::size_t(b)] = nu.slice(2, b * d, (b + 1) * d).divide(x.n[b].expand_dims(1));
-        }
-        return l;
-    };
-
-    // 13. L(nu) = -|w + P G_in + Q G_out|_1 - sum_b lambda_b off_b
-    const auto value = [&](const Data &x, const Tensor &nu, Tensor *sum) {
-        const auto l = lambdas(x, nu);
-        Tensor P, Q, offs;
-        for (int b = 0; b < 3; ++b) {
-            const Tensor &lb = l[std::size_t(b)];
-            const Tensor p = lb.multiply(x.al[b].expand_dims(1)),
-                         qq = lb.multiply(x.ga[b].expand_dims(1));
-            const Tensor o = lb.multiply(x.off[b].expand_dims(1));
-            P = P.defined() ? P + p : p;
-            Q = Q.defined() ? Q + qq : qq;
-            offs = offs.defined() ? offs + o : o;
-        }
-        const Tensor tt = x.w.expand_dims(0) + P.matmul(x.Gin) + Q.matmul(x.Gout);
-        if (sum) {
-            *sum = tt;
-        }
-        return tt.abs().sum(-1).negative() - offs.sum(-1);
-    };
-
-    // 14. the data in the search dtype, and the transposes of its rows
-    const Data d32 = data(dtype);
-    const Tensor GinT = d32.Gin.matrix_transpose(), GoutT = d32.Gout.matrix_transpose();
-
-    // 15. the step per row, in units of its largest coefficient (1 for w = 0: Farkas)
-    const Tensor wmax = d32.w.abs().max(-1, true);
-    const Tensor lr =
-        Tensor::where(wmax.greater(wmax.zeros_like()), wmax, wmax.ones_like()).expand_dims(0) *
-        step; // (1, K, 1)
-
-    // 16. the start of the ascent: zero or the given one
-    const Tensor zero = d32.w.zeros_like({N, K, 3 * d});
-    const Tensor nu0 = start.defined() ? start.to(dtype).maximum(0.0) : zero;
-
-    // 17. the ascent of L by its supergradient in nu
-    const Tensor best =
-        aux_ascent_joint(nu0, lr, iterations, [&](const Tensor &nu, bool with_grad) {
-            // the supergradient in nu_b: (-sign(t) times its row minus its offset) over its norm
-            Tensor tt;
-            const Tensor v = value(d32, nu, &tt);
-            if (!with_grad) {
-                return std::pair{v, Tensor()};
-            }
-            const Tensor g = tt.sign().negative();
-            const Tensor gi = g.matmul(GinT), go = g.matmul(GoutT); // (N, K, d)
-            std::vector<Tensor> parts;
-            parts.reserve(3);
-            for (int b = 0; b < 3; ++b) {
-                parts.push_back((gi.multiply(d32.al[b].expand_dims(1)) +
-                                 go.multiply(d32.ga[b].expand_dims(1)) - d32.off[b].expand_dims(1))
-                                    .divide(d32.n[b].expand_dims(1)));
-            }
-            return std::pair{v, Tensor::concat(parts, 2)};
-        });
-
-    // 18. the multipliers, if asked for
-    if (best_out) {
-        *best_out = best;
-    }
-
-    // 19. the certificate: nu / norm in the table's dtype on the 7 unscaled rows the nodes share
-    const DType dt = t.rows.dtype();
-    const Data d64 = data(dt);
-
-    // 20. the 7 unscaled rows, and each block's use of them: inactive, active, unsplit
-    const Tensor &Gi = d64.Gin, &Go = d64.Gout;
-    const Tensor C = Tensor::concat({Gi, Gi.negative(), Go, Go.negative(), Go - Gi, Gi - Go,
-                                     Go - Gi.multiply(sigma.to(dt).expand_dims(-1))},
-                                    0);
-    const Tensor in = (split - a).to(dt), ac = a.to(dt), un = f.to(dt); // unsplit -G_out, ...
-
-    // 21. the multipliers of the certificate's rows
-    const auto l = lambdas(d64, best.to(w.dtype()).maximum(0.0));
-    const auto on = [](const Tensor &m, const Tensor &v) { return v.multiply(m.expand_dims(1)); };
-
-    // 22. each of the 7 rows' multipliers
-    const Tensor lambda =
-        Tensor::concat({on(in, l[0]), on(ac, l[0]), on(in, l[1]), on(in, l[2]) + on(un, l[0]),
-                        on(ac, l[1]), on(ac, l[2]) + on(un, l[1]), on(un, l[2])},
-                       2);
-
-    // 23. each row's offsets
-    const Tensor *o = d64.off;
-    const Tensor off = Tensor::concat({in.multiply(o[0]), ac.multiply(o[0]), in.multiply(o[1]),
-                                       in.multiply(o[2]) + un.multiply(o[0]), ac.multiply(o[1]),
-                                       ac.multiply(o[2]) + un.multiply(o[1]), un.multiply(o[2])},
-                                      1);
-
-    // 24. the certificate, and the Lagrangian's minimizer if asked for
-    Tensor tt;
-    const Tensor at_best = priv_dual_certificate(w, C, off, lambda, minimizer ? &tt : nullptr);
-
-    // 25. the minimizer is the negated sign of the sum
-    if (minimizer) {
-        *minimizer = tt.sign().negative(); // (N, K, q): the Lagrangian's minimizer
-    }
-
-    // 26. the certified bound
-    return at_best;
-}
-
-
 // The bound ---------------------------------------------------------------------------------------
 
 // NOLINT(length): the dual ascent and its certificate, one statement per tensor
@@ -597,10 +308,10 @@ Tensor priv_dual_lower(const Tensor &w, const Tensor &C_, const Tensor &d_, int6
     // 4. the ascent of the dual by its supergradient -sign(w + lambda C) C^T - d
     const Tensor best = aux_ascent(
         w32.zeros_like({B, R, p}), lr, iterations,
-        [&](const Tensor &l) { return aux_dual(w32, C32, d32, l, nullptr); },
+        [&](const Tensor &l) { return priv_dual_value(w32, C32, d32, l, nullptr); },
         [&](const Tensor &l) {
             Tensor s;
-            aux_dual(w32, C32, d32, l, &s);
+            priv_dual_value(w32, C32, d32, l, &s);
             return s.sign().matmul(CT32).negative() - d32.expand_dims(1);
         });
 
@@ -609,14 +320,46 @@ Tensor priv_dual_lower(const Tensor &w, const Tensor &C_, const Tensor &d_, int6
 }
 
 
-// The certificate ---------------------------------------------------------------------------------
+// The unproven options of relu-bab ----------------------------------------------------------------
 
-Tensor priv_dual_certificate(const Tensor &w, const Tensor &C, const Tensor &d,
-                             const Tensor &lambda, Tensor *sum) {
-    // 1. weak duality at every lambda >= 0, and at least lambda = 0's bound
-    const Tensor at = aux_dual(w, C, d, lambda.maximum(0.0), sum);
-    return at.maximum(w.abs().sum(-1).negative());
+std::vector<int64_t> priv_farkas_open(const Tensor &zero_w, const PrivSplitTable &t,
+                                      const Tensor &s, const std::vector<int64_t> &nodes,
+                                      int64_t steps, double step, double margin, DType dtype) {
+    // 1. min_beta mu^T (C beta - d) over the box, the bound of the zero row
+    const Tensor farkas = priv_dual_lower_phases(zero_w, t, s, steps, step, dtype).squeeze(1);
+
+    // 2. a node whose bound is above the margin has no feasible factor
+    const Tensor empty = farkas.greater(farkas.full_like({1}, margin));
+    std::vector<int64_t> open = priv_where(1.0 - empty);
+
+    // 3. their ids among all nodes
+    for (int64_t &v : open) {
+        v = nodes[std::size_t(v)];
+    }
+
+    // 4. the nodes that stay
+    return open;
 }
+
+void ConZonotopeBounding::aux_relu_bab_alpha(const Tensor &xi, const Tensor &ri, const Tensor &ci,
+                                             const Tensor &si, const ZonoInput &in,
+                                             const ZonoBounds *given, Tensor &excluded,
+                                             ZonoPropagation &out) {
+    // 1. only where asked, with slopes to optimize, and a polytope open
+    if (!alpha_ || o_.relu_bab_alpha_iterations <= 0 || excluded.min().item() != 0) {
+        return;
+    }
+
+    // 2. the slopes' steps
+    std::vector<Tensor> alpha;
+    excluded =
+        aux_alpha_excluded(xi, ri, ci, si, excluded, &alpha, o_.relu_bab_alpha_iterations, given);
+
+    // 3. the zonotope at the slopes
+    out = net_->forward(in.c, in.dr, in.G, si, nullptr, true, &alpha, given);
+    excluded = excluded.maximum(aux_excluded(out, ci));
+}
+
 
 } // namespace cora::nn
 

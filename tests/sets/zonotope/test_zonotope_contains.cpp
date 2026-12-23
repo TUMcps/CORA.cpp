@@ -2,29 +2,35 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       03-November-2026
-// Last update:   09-December-2026
+// Last update:   22-December-2026
 // Reviewed:      ---
 
 // CORA authors: Matthias Althoff, Niklas Kochdumper, Adrian Kulmburg, Ivan Brkan
 // CORA: contSet/@zonotope/contains_.m
 // PROPERTY: contSet/@zonotope/contains_.m
+// CORA: contSet/@zonotope/private/priv_zonotopeContainment_SadraddiniTedrake.m
+// PROPERTY: contSet/@zonotope/private/priv_zonotopeContainment_SadraddiniTedrake.m
 // PROPERTY: contSet/@zonotope/private/priv_zonotopeContainment_pointContainment.m
 // CORA: contSet/@zonotope/private/priv_zonotopeContainment_pointContainment.m
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/global/error.h"
+#include "cora/global/linprog.h"
 #include "cora/global/rng.h"
 #include "cora/global/settings.h"
 #include "cora/global/tensor/tensor.h"
+#include "cora/sets/interval/interval.h"
 #include "cora/sets/registry.h"
 #include "cora/sets/zonotope/zonotope.h"
 #include "sets/zonotope/private/priv.h"
 #include "testing.h"
 
 #include <chrono>
+#include <cmath>
 #include <cstddef>
 #include <cstdint>
+#include <limits>
 #include <optional>
 #include <string>
 #include <utility>
@@ -291,6 +297,189 @@ void checks_and_their_switch() {
     check(Z.contains(0.5 * Z) == on, "contains: the same with the checks off");
 }
 
+
+// Witnesses ---------------------------------------------------------------------------------------
+
+/// The check of a witness on the square [-1, 1]^2 in [-2, 2]^2: right, slightly wrong, wrong, NaN
+/// and infinite; sets with NaN; and a set that no witness proves.
+void witnesses(const std::string &b) {
+    constexpr double kNan = std::numeric_limits<double>::quiet_NaN();
+    constexpr double kInf = std::numeric_limits<double>::infinity();
+    const HostZonotope outer{2, 2, {0.0, 0.0}, {2.0, 0.0, 0.0, 2.0}};
+    const HostZonotope inner{2, 2, {0.0, 0.0}, {1.0, 0.0, 0.0, 1.0}};
+    const HostZonotope larger{2, 2, {0.0, 0.0}, {3.0, 0.0, 0.0, 3.0}};
+    const std::vector<double> H{0.5, 0.0, 0.0, 0.5}, Gamma{0.5, 0.0, 0.0, 0.0, 0.5, 0.0};
+    check(priv_contains_zonotope(outer, inner, H) && priv_contains_witness(outer, inner, Gamma),
+          b + ": a right witness");
+    check(!priv_contains_zonotope(outer, larger, H) && !priv_contains_witness(outer, larger, Gamma),
+          b + ": no witness for a larger set");
+    // a witness of another size, or none
+    check(!priv_contains_witness(outer, inner, {}) && !priv_contains_witness(outer, inner, H),
+          b + ": a witness of another size");
+    for (std::size_t i = 0; i < H.size(); ++i) {
+        for (const double bad : {kNan, kInf, -kInf, 1e308}) {
+            std::vector<double> wrong = H;
+            wrong[i] = bad;
+            check(!priv_contains_zonotope(outer, inner, wrong), b + ": NaN or infinite in H");
+        }
+        std::vector<double> near = H;
+        near[i] += 1e-12;
+        check(priv_contains_zonotope(outer, inner, near), b + ": a slightly wrong H still proves");
+        HostZonotope broken = inner;
+        broken.G[i] = kNan;
+        check(!priv_contains_zonotope(outer, broken, H) &&
+                  !priv_contains_witness(outer, broken, Gamma) &&
+                  !priv_contains_witness(broken, inner, Gamma),
+              b + ": NaN in a set");
+    }
+}
+
+/// With more generators than dimensions the rows of the lifting carry the witness: a wrong one is
+/// refused, whichever entry is wrong, and never proves a false claim.
+void wrong_witnesses(const std::string &b) {
+    constexpr double kNan = std::numeric_limits<double>::quiet_NaN();
+    // the same generators scaled: Gamma is the scale times the identity
+    const HostZonotope outer{2, 3, {1.0, 2.0}, {1.0, 0.5, -0.25, 0.0, 1.0, 0.75}};
+    for (const double scale : {0.9, 1.1}) {
+        HostZonotope inner = outer;
+        for (double &g : inner.G) {
+            g *= scale;
+        }
+        std::vector<double> Gamma(12, 0.0);
+        Gamma[0] = Gamma[5] = Gamma[10] = scale;
+        check(priv_contains_witness(outer, inner, Gamma) == (scale < 1),
+              b + ": the scale as witness");
+        for (std::size_t i = 0; i < Gamma.size(); ++i) {
+            for (const double bad : {kNan, 1e300, 5.0}) {
+                std::vector<double> wrong = Gamma;
+                wrong[i] = bad;
+                const bool res = priv_contains_witness(outer, inner, wrong);
+                check(!res || (scale < 1 && bad == bad), b + ": a wrong witness proves nothing");
+            }
+        }
+    }
+}
+
+/// Stated property: "approx" answers up to tol, relative to the size of the sets, on every backend
+/// and whether the programs are checked or not: a set that touches the boundary is in Z, also in a
+/// flat one, and one that is a relative distance of 1e-10 outside only with a larger tol.
+void touching_sets(const std::string &b, const std::string &setting) {
+    const LinProgCheckScope scope(setting);
+    cora::Rng rng(7);
+    for (int trial = 0; trial < 12; ++trial) {
+        const int64_t n = 2 + trial % 3;
+        const Zonotope Z = Zonotope::generate_random(rng, n, std::nullopt, 2 * n);
+        const std::string at = ", check " + setting + ", trial " + std::to_string(trial);
+        check(Z.contains(Z, "approx"), b + ": Z in Z" + at);
+        check(Z.reduce(1).contains(Z, "approx"), b + ": Z in its reduction" + at);
+        check((Z * 1e-10).contains(Z * 1e-10, "approx:st"), b + ": tiny Z in Z" + at);
+        const Zonotope flat = Z.cart_prod(Zonotope(vec({1.0}), Tensor({{0.0}})));
+        check(flat.contains(flat, "approx"), b + ": a flat Z in Z" + at);
+        check(Z.contains(Zonotope(Z.center(), Z.generators() * (1 - 1e-10)), "approx"),
+              b + ": 1e-10 inside" + at);
+        const Zonotope wider(Z.center(), Z.generators() * (1 + 1e-10));
+        check(!Z.contains(wider, "approx"), b + ": 1e-10 outside" + at);
+        check(Z.contains(wider, "approx", 1e-6), b + ": outside within tol" + at);
+        // an interval in the zonotope of its axes, whose radius is rounded
+        const Interval I = Z.interval();
+        check(I.zonotope().contains(I, "approx"), b + ": an interval in its zonotope" + at);
+    }
+}
+
+
+// Scales ------------------------------------------------------------------------------------------
+
+/// Stated property: a set times s is in Z times s exactly if it is in Z, for s from 1e-300 to
+/// 1e300 (at tol 0, which is absolute): 0.9 Z and a point inside, 1.1 Z, 0.01 Z moved out and a
+/// point outside. With and without the check of the programs.
+void every_scale(const std::string &b, const std::string &setting) {
+    const LinProgCheckScope scope(setting);
+    cora::Rng rng(19);
+    for (const int64_t n : {2, 3, 4}) {
+        const Zonotope Z(vec(std::vector<double>(std::size_t(n), 0.0)),
+                         Zonotope::generate_random(rng, n, std::nullopt, n + 2).generators());
+        const Tensor beyond = Z.interval().sup() * 1.5;
+        for (int e = -300; e <= 300; e += 20) {
+            const double s = std::pow(10.0, e);
+            const Zonotope scaled = Z * s;
+            const std::string at = " at 1e" + std::to_string(e) + ", n = " + std::to_string(n);
+            for (const std::string method : {"exact", "exact:venum", "exact:polymax", "approx"}) {
+                check(scaled.contains(Z * (0.9 * s), method, 0.0), b + ": 0.9 Z, " + method + at);
+                check(!scaled.contains(Z * (1.1 * s), method, 0.0), b + ": 1.1 Z, " + method + at);
+                check(!scaled.contains(Zonotope(beyond * s, Z.generators() * (0.01 * s)), method,
+                                       0.0),
+                      b + ": a small set outside, " + method + at);
+            }
+            check(scaled.contains(Z.generators().slice(0, 0, 1) * (0.5 * s), "exact", 0.0).all(),
+                  b + ": a point inside" + at);
+            check(!scaled.contains(beyond * s, "exact", 0.0).any(), b + ": a point outside" + at);
+        }
+    }
+}
+
+/// The sets of the bug: generators s I and s / 10, the other set at 5 s. The solver's tolerances
+/// hid the difference below s = 1e-9. Also coordinates of the sizes 1 and s, down to the
+/// tolerance, and a set far from the origin for its size, at the default tolerance.
+void tiny_and_mixed_sets(const std::string &b, const std::string &setting) {
+    const LinProgCheckScope scope(setting);
+    for (int e = -12; e <= 0; ++e) {
+        const double s = std::pow(10.0, e);
+        const Tensor G = Tensor({{1.0, 0.0}, {0.0, 1.0}, {0.1, 0.1}});
+        const Zonotope Z(vec({0.0, 0.0}), G * s), far(vec({5 * s, 5 * s}), G * (0.01 * s));
+        check(!Z.contains(far, "approx:st"), b + ": disjoint sets at 1e" + std::to_string(e));
+        // rows of the sizes 1 and s
+        const Tensor sizes = Tensor({{1.0, s}});
+        const Zonotope M(vec({0.0, 0.0}), G.multiply(sizes));
+        check(!M.contains(Zonotope(vec({0.0, 5 * s}), (G * 0.01).multiply(sizes)), "approx") &&
+                  M.contains(Zonotope(vec({0.0, 0.5 * s}), (G * 0.4).multiply(sizes)), "approx"),
+              b + ": mixed sizes at 1e" + std::to_string(e));
+        // the center 1 is far for the size s
+        const Zonotope O(vec({1.0, 1.0}), G * s);
+        check(O.contains(Zonotope(vec({1.0, 1.0}), G * (0.9 * s)), "approx") &&
+                  !O.contains(Zonotope(vec({1.0 + 5 * s, 1.0}), G * (0.01 * s)), "approx"),
+              b + ": off the origin at 1e" + std::to_string(e));
+    }
+}
+
+
+// Not finite --------------------------------------------------------------------------------------
+
+/// A NaN or an infinite entry in a center, a generator or a point has no answer, whatever the
+/// method; the infinite end of an interval has one.
+void not_finite(const std::string &b) {
+    constexpr double kNan = std::numeric_limits<double>::quiet_NaN();
+    constexpr double kInf = std::numeric_limits<double>::infinity();
+    const Zonotope Z(vec({0.0, 0.0}), Tensor({{1.0, 0.0}, {0.0, 1.0}, {0.5, 0.5}}));
+    const auto refused = [&](const auto &call, const std::string &what) {
+        check(test::raises(call, Error::reach_set_explosion), b + ": refused: " + what);
+    };
+    for (const double bad : {kNan, kInf, -kInf}) {
+        const std::string value = std::to_string(bad);
+        const Zonotope center(vec({0.0, bad}), Z.generators());
+        const Zonotope generator(Z.center(), Tensor({{1.0, 0.0}, {0.0, bad}, {0.5, 0.5}}));
+        for (const std::string method : {"exact", "exact:venum", "exact:polymax", "approx"}) {
+            // either set, whatever the other operand is
+            for (const Zonotope &S : {center, generator}) {
+                refused([&] { return Z.contains(S, method); }, "the inner set, " + value);
+                refused([&] { return S.contains(Z, method); }, "the outer set, " + value);
+                refused([&] { return S.contains(vec({0.0, 0.0}), method).all(); },
+                        "points in the set, " + value);
+                refused([&] { return S.contains(Interval(vec({0.0, 0.0}), vec({0.1, 0.1}))); },
+                        "an interval in the set, " + value);
+            }
+            refused([&] { return Z.contains(Tensor({{0.0, 0.0}, {bad, 0.0}}), method).all(); },
+                    "a point, " + value);
+        }
+    }
+    // an interval: a NaN has no answer; an infinite end is meant, and no zonotope reaches it
+    refused([&] { return Z.contains(Interval(vec({kNan, 0.0}), vec({kNan, 0.1}))); }, "interval");
+    for (const std::string method : {"exact", "exact:venum", "exact:polymax", "approx"}) {
+        check(!Z.contains(Interval(vec({0.0, 0.0}), vec({0.1, kInf})), method) &&
+                  !Z.contains(Interval(vec({-kInf, 0.0}), vec({kInf, 0.1})), method),
+              b + ": no interval with an infinite end is in it, " + method);
+    }
+}
+
 } // namespace
 
 
@@ -307,6 +496,16 @@ int main() {
         certificates_agree_with_the_program(b);
         flat_zonotopes_and_tolerances(b);
         batches_and_float32(b);
+        witnesses(b);
+        wrong_witnesses(b);
+        not_finite(b);
+        touching_sets(b, "auto");
+        // with and without the check of the programs
+        for (const std::string setting : {"on", "off"}) {
+            touching_sets(b, setting);
+            every_scale(b, setting);
+            tiny_and_mixed_sets(b, setting);
+        }
     });
     checks_and_their_switch();
     return test::finish("zonotope contains");

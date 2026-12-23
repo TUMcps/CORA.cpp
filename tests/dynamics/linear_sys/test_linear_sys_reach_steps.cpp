@@ -147,15 +147,16 @@ bool explodes(const F &f) {
 
 /// x' = a x from [0.9, 1.1] with a step of the size dt over ten steps: sets with NaN or infinity,
 /// which reach returned as completed, are refused by every way to the sets.
-void refused(const std::string &name, double a, const alg::Standard &standard) {
+template <class Alg>
+void refused(const std::string &name, double a, const Alg &alg) {
     const LinearSys sys(Tensor({{a, 0.0}, {0.0, a}}));
     const Zonotope X0(Tensor({1.0, 1.0}), Tensor({{0.1, 0.0}, {0.0, 0.1}}));
-    const ReachProblem<> problem{.initial_set = X0, .t_final = 10 * standard.time_step};
-    check(explodes([&] { (void)sys.reach(problem, standard); }), name + ", reach");
-    check(explodes([&] { (void)sys.reach(problem, standard, [](const Zonotope &) {}); }),
+    const ReachProblem<> problem{.initial_set = X0, .t_final = 10 * alg.time_step};
+    check(explodes([&] { (void)sys.reach(problem, alg); }), name + ", reach");
+    check(explodes([&] { (void)sys.reach(problem, alg, [](const Zonotope &) {}); }),
           name + ", callback");
     check(explodes([&] {
-              auto steps = standard.start(sys, problem);
+              auto steps = alg.start(sys, problem);
               while (steps.next()) {
               }
           }),
@@ -169,7 +170,7 @@ void sets_that_are_not_finite_are_refused(const std::string &b) {
     const alg::Standard verified{.time_step = 1, .linear_step = LinearStep::coralean};
     refused(b + ": x' = -100 x, coralean", -100, verified);
     refused(b + ": x' = 800 x, coralean", 800,
-            {.time_step = 0.1, .linear_step = LinearStep::coralean});
+            alg::Standard{.time_step = 0.1, .linear_step = LinearStep::coralean});
     // the same systems with a smaller step or horizon
     const Zonotope X0(Tensor({1.0}), Tensor({{0.1}}));
     const auto last = [&](double a, double t_final, const alg::Standard &standard) {
@@ -188,8 +189,8 @@ void sets_that_are_not_finite_are_refused(const std::string &b) {
     if (b == "lean") {
         return; // no matrix exponential
     }
-    refused(b + ": x' = 800 x", 800, {.time_step = 0.1});
-    refused(b + ": x' = -800 x", -800, {.time_step = 1});
+    refused(b + ": x' = 800 x", 800, alg::Standard{.time_step = 0.1});
+    refused(b + ": x' = -800 x", -800, alg::Standard{.time_step = 1});
     check(std::isfinite(last(-800, 1, {.time_step = 0.1})), b + ": x' = -800 x, a smaller step");
     check(std::isfinite(last(800, 0.5, {.time_step = 0.1})), b + ": x' = 800 x, a smaller horizon");
     // with an input set, and from a polynomial zonotope
@@ -202,6 +203,42 @@ void sets_that_are_not_finite_are_refused(const std::string &b) {
     const ReachProblem<PolyZonotope> poly{.initial_set = PolyZonotope(X0), .t_final = 1};
     check(explodes([&] { (void)sys.reach(poly, alg::Standard{.time_step = 0.1}); }),
           b + ": a polynomial zonotope");
+}
+
+/// The same for the steps of an algorithm from e^{A dt}: a state that overflows, also with an input
+/// set, and a step too large for the enclosure; a smaller horizon or step gives every set.
+template <class Alg>
+void refused_by_the_steps_of(const std::string &name, Alg alg) {
+    alg.time_step = 0.1;
+    refused(name + ": x' = 800 x", 800, alg);
+    const LinearSys grows(Tensor({{800.0, 0.0}, {0.0, 800.0}}), Tensor({{1.0}, {0.0}}));
+    ReachProblem<> problem{.initial_set = Zonotope(Tensor({1.0, 1.0}), Tensor({{0.1, 0.0}})),
+                           .input_set = Zonotope(Tensor({0.1}), Tensor({{0.1}})),
+                           .t_final = 1};
+    check(explodes([&] { (void)grows.reach(problem, alg); }), name + ": an input set");
+    problem.t_final = 0.5;
+    check(grows.reach(problem, alg).time_interval.size() == 5, name + ": a smaller horizon");
+    // the step
+    alg.time_step = 1;
+    refused(name + ": x' = -800 x", -800, alg);
+    const LinearSys decays(Tensor({{-800.0, 0.0}, {0.0, -800.0}}), Tensor({{1.0}, {0.0}}));
+    alg.time_step = 0.1;
+    check(decays.reach(problem, alg).time_interval.size() == 5, name + ": a smaller step");
+}
+
+/// Every other algorithm that steps with e^{A dt}, on zonotopes and polynomial zonotopes.
+void refused_by_the_other_algorithms(const std::string &b) {
+    refused_by_the_steps_of(b + ", wrapping_free", alg::WrappingFree{});
+    refused_by_the_steps_of(b + ", from_start", alg::FromStart{});
+    refused_by_the_steps_of(b + ", decomposition",
+                            alg::Decomposition{.partition = {{0, 0}, {1, 1}}});
+    const LinearSys sys(Tensor({{800.0}}));
+    const PolyZonotope X0(Zonotope(Tensor({1.0}), Tensor({{0.1}})));
+    check(explodes([&] {
+              (void)sys.reach(ReachProblem<PolyZonotope>{.initial_set = X0, .t_final = 1},
+                              alg::WrappingFree{.time_step = 0.1});
+          }),
+          b + ", wrapping_free: a polynomial zonotope");
 }
 
 /// Large finite entries pass although their sum overflows; one that is not finite does not.
@@ -251,6 +288,7 @@ int main() {
         a_zero_system_stays_put(b);
         counts_steps_up(b);
         sets_that_are_not_finite_are_refused(b);
+        refused_by_the_other_algorithms(b);
         only_the_entries_decide(b);
     });
     {

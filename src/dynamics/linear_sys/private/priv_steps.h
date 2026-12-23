@@ -27,7 +27,7 @@
 
 // Authors:       Claude Sonnet 5.5
 // Written:       06-November-2026
-// Last update:   ---
+// Last update:   22-December-2026
 // Reviewed:      ---
 
 // CORA authors: Matthias Althoff, Mark Wetzlinger
@@ -78,6 +78,10 @@ struct StepAlgorithm {
 /// The step options of "standard" or "wrapping_free"; the others (their steps are not those of
 /// init_reach and post) are refused with Error::not_supported, naming the operation.
 StepAlgorithm priv_step_algorithm(const alg::LinearReach &alg);
+
+/// The step itself; raises Error::reach_set_explosion if a set of it is not finite, as it encloses
+/// nothing then.
+ReachStep priv_finite_step(ReachStep step);
 
 /// dt E, the remainder of the series of e^{A dt} that enters the input solutions.
 sets::Interval priv_remainder(const LinearSys &sys, double time_step, int taylor_terms);

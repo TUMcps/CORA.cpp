@@ -41,7 +41,7 @@
 
 // Authors:       Claude Sonnet 5.5
 // Written:       17-December-2026
-// Last update:   ---
+// Last update:   22-December-2026
 // Reviewed:      ---
 
 // CORA authors: Niklas Kochdumper
@@ -102,9 +102,9 @@ struct FalsifyRun {
 /// is in a specification's window or every program is infeasible), the intervals N of the last
 /// grid and the run.
 struct FalsifyResult {
-    /// Whether the robustness is below zero.
+    /// Whether the simulated run is admissible and violates a specification.
     bool falsified = false;
-    /// The least robustness at the grid points.
+    /// The least robustness of the simulated run at the grid points.
     double robustness = 0;
     /// The number of input intervals of the last solve.
     int64_t n_const_inp = 0;

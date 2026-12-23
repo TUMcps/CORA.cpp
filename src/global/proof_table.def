@@ -1292,7 +1292,8 @@ PROOF_OP(
     "CORALean.Float.SetBasedNet.verifyCrownBab_verified;CORALean.Float.SetBasedNet."
     "verifyCrownBab_falsified",
     "chains of dense, convolution, batch normalization and average pooling layers with ReLU; "
-    "no CROWN windows, no product planes; the closing attack is `verifyPgd`'s")
+    "residual graphs and CROWN's windows among them; no product planes; the closing attack is "
+    "`verifyPgd`'s")
 PROOF_OP(
     "neuralNetwork.verifyHeuristic",
     conditional,
@@ -1308,15 +1309,22 @@ PROOF_OP(
     "",
     "")
 PROOF_OP(
+    "neuralNetwork.verifyReluBab",
+    proven,
+    "",
+    "CORALean.Float.SetBasedNet.verifyReluBab_verified;CORALean.Float.SetBasedNet."
+    "verifyReluBab_graph_verified",
+    "no Farkas steps, no slope steps at the root, no points checked on the way")
+PROOF_OP(
     "neuralNetwork.verifyZonotack",
     proven,
     "",
     "CORALean.Float.SetBasedNet.verify_encloseChain_verified;CORALean.Float.SetBasedNet.verify_"
     "crownBounding_verified;CORALean.Float.SetBasedNet.verify_falsified",
-    "chains of dense, convolution, batch normalization and average pooling layers with ReLU; "
-    "no clamp by a remembered neuron split, no dual certificate, no folded bounding; a limited "
-    "`num_init_gens` needs the input_split_heuristic zono-norm-gradient and a limited `num_"
-    "init_gens` or `num_approx_err` the alpha_method \"crown\"")
+    "chains and residual graphs (max pooling among them) of dense, convolution, batch "
+    "normalization and average pooling layers with ReLU; no dual certificate, no folded "
+    "bounding; a limited `num_init_gens` needs the input_split_heuristic zono-norm-gradient "
+    "and a limited `num_init_gens` or `num_approx_err` the alpha_method \"crown\"")
 PROOF_OP(
     "nnLayer.backpropZonotopeBatch",
     proven,
@@ -2470,6 +2478,12 @@ PROOF_OP(
     "outer",
     "")
 PROOF_OP(
+    "zonotope.reduceUnderApprox",
+    proven,
+    "",
+    "CORALean.Float.Zonotope.reduceUnderApprox_inner",
+    "")
+PROOF_OP(
     "zonotope.reduceUnderApproxSum",
     unproven,
     "no theorem about `Float.Zonotope.reduceUnderApproxSumCora`; served at nearest only "
@@ -2818,7 +2832,11 @@ PROOF_ROW("contSet/conZonotope/rescale", "", "conZonotope.rescale")
 PROOF_ROW("contSet/conZonotope/split", "", "conZonotope.split")
 PROOF_ROW("contSet/contSet/and_", "", "interval.and zonotope.and")
 PROOF_ROW("contSet/contSet/center", "", "capsule.center interval.center zonotope.center")
-PROOF_ROW("contSet/contSet/contains_", "", "capsule.contains interval.contains zonotope.contains")
+PROOF_ROW(
+    "contSet/contSet/contains_",
+    "of zonotopes the test calls the default \"exact\", which is not proven: its \"inside\" is "
+    "not checked",
+    "capsule.contains interval.contains zonotope.contains")
 PROOF_ROW(
     "contSet/contSet/decompose",
     "",
@@ -3029,7 +3047,11 @@ PROOF_ROW(
     "conPolyZono.mtimes conPolyZono.ofZonotope conPolyZono.plus conPolyZono.project "
     "conPolyZono.reduce")
 PROOF_ROW("contSet/interval/conZonotope", "", "interval.conZonotope zonotope.conZonotope")
-PROOF_ROW("contSet/interval/contains_", "", "capsule.contains interval.contains zonotope.contains")
+PROOF_ROW(
+    "contSet/interval/contains_",
+    "of zonotopes the test calls the default \"exact\", which is not proven: its \"inside\" is "
+    "not checked; what the test asks of the interval itself is for points only",
+    "capsule.contains interval.contains zonotope.contains")
 PROOF_ROW("contSet/interval/convHull_", "", "interval.convHull")
 PROOF_ROW("contSet/interval/cosh", "", "interval.cosh")
 PROOF_ROW("contSet/interval/ctranspose", "", "interval.ctranspose")
@@ -3335,7 +3357,11 @@ PROOF_ROW(
     "conPolyZono.reduce")
 PROOF_ROW("contSet/zonotope/conZonotope", "", "interval.conZonotope zonotope.conZonotope")
 PROOF_ROW("contSet/zonotope/constrSat", "", "zonotope.constrSat")
-PROOF_ROW("contSet/zonotope/contains_", "", "zonotope.contains")
+PROOF_ROW(
+    "contSet/zonotope/contains_",
+    "no method is proven: an \"inside\" is the word of the solver or of a tolerance and is not "
+    "checked",
+    "zonotope.contains")
 PROOF_ROW("contSet/zonotope/convHull_", "", "zonotope.convHull")
 PROOF_ROW("contSet/zonotope/dominantDirections", "", "zonotope.dominantDirections")
 PROOF_ROW("contSet/zonotope/enclose", "", "zonotope.enclose")
@@ -3379,6 +3405,11 @@ PROOF_ROW(
     "zonotope.polytope")
 PROOF_ROW("contSet/zonotope/priv_reduceAdaptive", "", "zonotope.reduce")
 PROOF_ROW("contSet/zonotope/priv_reduceCombastel", "", "zonotope.reduce")
+PROOF_ROW(
+    "contSet/zonotope/priv_reduceScale",
+    "what is proven is the check that the scaled template contains the zonotope, and only "
+    "while the programs are checked; the scales are the solver's",
+    "zonotope.contains zonotope.reduceUnderApprox")
 PROOF_ROW("contSet/zonotope/project", "", "zonotope.project")
 PROOF_ROW("contSet/zonotope/projectHighDim_", "", "zonotope.projectHighDim")
 PROOF_ROW("contSet/zonotope/quadMap", "", "zonotope.quadMapTri")
@@ -3443,9 +3474,24 @@ PROOF_ROW(
     "",
     "location.guardIntersect_conZonotope location.guardIntersect_nondetGuard")
 PROOF_ROW("coracpp/location/defect", "", "location.guardIntersect_zonoGirard")
-PROOF_ROW("coracpp/neuralNetwork/crown_bab", "", "neuralNetwork.verifyZonotack")
+PROOF_ROW(
+    "coracpp/neuralNetwork/crown_bab",
+    "",
+    "neuralNetwork.verifyCrownBab neuralNetwork.verifyReluBab neuralNetwork.verifyZonotack")
 PROOF_ROW("coracpp/neuralNetwork/crown_bounds", "", "neuralNetwork.verifyZonotack")
+PROOF_ROW(
+    "coracpp/neuralNetwork/crown_windows",
+    "",
+    "neuralNetwork.verifyCrownBab neuralNetwork.verifyReluBab neuralNetwork.verifyZonotack")
+PROOF_ROW(
+    "coracpp/neuralNetwork/split_memory",
+    "",
+    "neuralNetwork.verifyCrownBab neuralNetwork.verifyReluBab neuralNetwork.verifyZonotack")
 PROOF_ROW("coracpp/neuralNetwork/verify_bounding", "", "neuralNetwork.verifyZonotack")
+PROOF_ROW(
+    "coracpp/neuralNetwork/verify_relu_bab",
+    "",
+    "neuralNetwork.verifyCrownBab neuralNetwork.verifyReluBab neuralNetwork.verifyZonotack")
 PROOF_ROW("coracpp/neuralNetwork/verify_split_heuristics", "", "neuralNetwork.verifyHeuristic")
 PROOF_ROW("coracpp/nonlinDASys/derivative_evaluation", "", "global.expr")
 PROOF_ROW("coracpp/nonlinearSys/derivative_evaluation", "", "global.expr")
@@ -3662,7 +3708,7 @@ PROOF_ROW("nn/neuralNetwork/resetApproxOrder", "", "neuralNetwork.resetApproxOrd
 PROOF_ROW(
     "nn/neuralNetwork/verify",
     "",
-    "neuralNetwork.verifyCrownBab neuralNetwork.verifyZonotack")
+    "neuralNetwork.verifyCrownBab neuralNetwork.verifyReluBab neuralNetwork.verifyZonotack")
 PROOF_ROW("others/intervalMatrix/abs", "", "intervalMatrix.abs")
 PROOF_ROW("others/intervalMatrix/center", "", "intervalMatrix.center")
 PROOF_ROW("others/intervalMatrix/contains", "", "intervalMatrix.contains")
@@ -3857,7 +3903,6 @@ PROOF_RUNS("Ellipsoid.mink_diff", "")
 PROOF_RUNS("Interval.mink_diff", "")
 PROOF_RUNS("Polytope.center", "avg")
 PROOF_RUNS("ZonoBundle.is_intersecting", "approx exact")
-PROOF_RUNS("Zonotope.contains", "approx:st")
 PROOF_RUNS("Zonotope.enclose_points", "stursberg")
 PROOF_RUNS("Zonotope.intersect_strip", "")
 
@@ -5231,6 +5276,9 @@ PROOF_FILE(
 PROOF_FILE("src/nn/neural_network/private/priv_affine_bab.cpp", "coracpp/neuralNetwork/crown_bab")
 PROOF_FILE("src/nn/neural_network/private/priv_crown_bab.cpp", "coracpp/neuralNetwork/crown_bab")
 PROOF_FILE(
+    "src/nn/neural_network/private/priv_crown_planes.cpp",
+    "coracpp/neuralNetwork/crown_product_planes")
+PROOF_FILE(
     "src/nn/neural_network/private/priv_crown_windows.cpp",
     "coracpp/neuralNetwork/crown_windows")
 PROOF_FILE("src/nn/neural_network/private/priv_layers.h", "nn/layers/evaluatePolyZonotope")
@@ -5253,8 +5301,14 @@ PROOF_FILE(
     "src/nn/neural_network/private/priv_verify_dual.cpp",
     "coracpp/neuralNetwork/verify_dual_bound")
 PROOF_FILE(
+    "src/nn/neural_network/private/priv_verify_dual_phases.cpp",
+    "coracpp/neuralNetwork/verify_relu_bab")
+PROOF_FILE(
     "src/nn/neural_network/private/priv_verify_heuristics.cpp",
-    "coracpp/neuralNetwork/verify_split_heuristics nn/neuralNetwork/verify")
+    "coracpp/neuralNetwork/verify_split_heuristics")
+PROOF_FILE(
+    "src/nn/neural_network/private/priv_verify_lean_root.cpp",
+    "coracpp/neuralNetwork/lean_root_check")
 PROOF_FILE(
     "src/nn/neural_network/private/priv_verify_naive.cpp",
     "coracpp/neuralNetwork/verify_zonotope_bounding nn/neuralNetwork/verify")
@@ -5263,10 +5317,16 @@ PROOF_FILE(
     "coracpp/neuralNetwork/verify_bounding")
 PROOF_FILE("src/nn/neural_network/private/priv_verify_problem.cpp", "nn/neuralNetwork/verify")
 PROOF_FILE(
+    "src/nn/neural_network/private/priv_verify_registry.cpp",
+    "coracpp/neuralNetwork/verify_registry")
+PROOF_FILE(
     "src/nn/neural_network/private/priv_verify_relu_bab.cpp",
-    "coracpp/neuralNetwork/verify_dual_bound")
+    "coracpp/neuralNetwork/verify_relu_bab")
 PROOF_FILE("src/nn/neural_network/private/priv_verify_zonotack.cpp", "nn/neuralNetwork/verify")
 PROOF_FILE("src/nn/neural_network/private/priv_verify_zonotack.h", "nn/neuralNetwork/verify")
+PROOF_FILE(
+    "src/nn/neural_network/private/priv_zono_activations.cpp",
+    "coracpp/neuralNetwork/zono_activations")
 PROOF_FILE(
     "src/nn/neural_network/private/priv_zono_batch.cpp",
     "nn/layers/computeApproxPoly nn/layers/evaluateZonotopeBatch nn/neuralNetwork/"

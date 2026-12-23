@@ -27,7 +27,7 @@
 
 // Authors:       Claude Opus 5.5
 // Written:       09-November-2026
-// Last update:   ---
+// Last update:   22-December-2026
 // Reviewed:      ---
 
 // CORA authors: Matthias Althoff
@@ -42,6 +42,7 @@
 #include "cora/sets/interval/interval.h"
 #include "cora/sets/zonotope/zonotope.h"
 #include "dynamics/lin_param_sys/private/priv.h"
+#include "sets/cont_set/private/priv_check_finite.h"
 
 #include <optional>
 #include <utility>
@@ -57,6 +58,14 @@ namespace {
 /// The homogeneous map M1 X + M2 X of one step.
 Zonotope aux_map(const LinParamMappings &m, const Zonotope &X) {
     return m.mapping * X + m.mapping_rest * X;
+}
+
+/// Raises Error::reach_set_explosion if a set of the step is not finite: it encloses nothing.
+void aux_check_finite(const LinParamStep &step) {
+    priv_check_finite(step.time_interval);
+    if (step.time_point) {
+        priv_check_finite(*step.time_point);
+    }
 }
 
 } // namespace
@@ -100,8 +109,10 @@ LinParamStep priv_first_step(const Zonotope &R_init, const Zonotope &curvature,
     if (alg.comp_time_point) {
         tp = (hom_tp + m.input).reduce(alg.zonotope_order);
     }
-    // 7. the step
-    return {std::move(ti), std::move(tp), std::move(mappings)};
+    // 7. the step, whose sets must be finite
+    LinParamStep step{std::move(ti), std::move(tp), std::move(mappings)};
+    aux_check_finite(step);
+    return step;
 }
 
 LinParamStep priv_next_step(const LinParamStep &R, const alg::LinParamStandard &alg) {
@@ -114,7 +125,8 @@ LinParamStep priv_next_step(const LinParamStep &R, const alg::LinParamStandard &
     if (alg.comp_time_point && R.time_point) {
         out.time_point = (aux_map(m, *R.time_point) + m.input).reduce(alg.zonotope_order);
     }
-    // 4. the step
+    // 4. the step, whose sets must be finite
+    aux_check_finite(out);
     return out;
 }
 

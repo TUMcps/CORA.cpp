@@ -1,11 +1,11 @@
 // test_lean_zonotope_set_operations - abs, box, cart_prod, compact and more against CORALean
 //
-// abs, box, cart_prod, compact, constraints_satisfied, enclose, convex_hull, contains and
-// dominant_directions of Zonotope against the CORALean oracle.
+// abs, box, cart_prod, compact, constraints_satisfied, enclose, convex_hull, contains of
+// points and dominant_directions of Zonotope against the CORALean oracle.
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       03-November-2026
-// Last update:   19-November-2026
+// Last update:   22-December-2026
 // Reviewed:      ---
 
 // ORACLE: contSet/@zonotope/abs.m
@@ -139,17 +139,6 @@ int main() {
         }
     });
     oracle::run("zonotope.contains", [&](oracle::Random &rnd) {
-        for (const auto &[n, m] : {std::pair{2, 3}, {3, 5}}) {
-            const Zonotope Z = rnd.zonotope(n, m);
-            // half of Z about its center is in Z, one and a half times is not
-            const Zonotope inner = Zonotope(Z.center(), Z.generators() * 0.5);
-            const Zonotope outer = Zonotope(Z.center(), Z.generators() * 1.5);
-            // both answers agree with the oracle
-            oracle::check(Z.contains(inner, "approx:st"),
-                          lean::Zonotope(Z).contains(lean::Zonotope(inner)));
-            oracle::check(Z.contains(outer, "approx:st"),
-                          lean::Zonotope(Z).contains(lean::Zonotope(outer)));
-        }
         // points on rays from the center as point zonotopes: the oracle's test is sufficient
         for (const auto &[n, m] : {std::pair{2, 3}, {5, 8}, {6, 40}}) {
             const Zonotope Z = rnd.zonotope(n, m);

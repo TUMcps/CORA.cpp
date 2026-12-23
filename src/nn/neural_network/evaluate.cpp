@@ -733,12 +733,14 @@ Tensor aux_layer_forward(const std::vector<Layer> &layers,
                          const std::vector<Activation> &activations, std::size_t k, const Tensor &h,
                          std::vector<Tensor> &outs) {
     const Layer &L = layers[k];
-    Tensor z = aux_map_columns(L, outs.empty() ? h : outs[std::size_t(L.source + 1)]);
+    // the bias before the residuals, as CORALean
+    Tensor z = aux_map_columns(L, outs.empty() ? h : outs[std::size_t(L.source + 1)]) +
+               L.b.expand_dims(-1);
     for (const Residual &r : L.residuals) {
         const Tensor &hr = outs[std::size_t(r.source + 1)];
         z = z + (r.map ? aux_map_columns(*r.map, hr) : hr);
     }
-    const Tensor pre = z + L.b.expand_dims(-1);
+    const Tensor pre = z;
     // a group sort permutes the neurons within groups of its layer
     const Tensor out =
         activations[k] == Activation::group_sort

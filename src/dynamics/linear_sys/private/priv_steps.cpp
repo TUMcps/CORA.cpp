@@ -33,6 +33,7 @@
 #include "cora/sets/zonotope/zonotope.h"
 #include "dynamics/linear_sys/private/priv_block.h"
 #include "dynamics/linear_sys/private/priv_taylor_lin_sys.h"
+#include "sets/cont_set/private/priv_check_finite.h"
 
 #include <optional>
 #include <string>
@@ -92,6 +93,15 @@ StepAlgorithm priv_step_algorithm(const alg::LinearReach &alg) {
     CORA_FAIL(Error::not_supported, std::string("it serves the algorithms standard and "
                                                 "wrapping_free, not ") +
                                         alg::name_of(alg));
+}
+
+ReachStep priv_finite_step(ReachStep step) {
+    // 1. the set over the step
+    priv_check_finite(step.time_interval);
+    // 2. the set at its end
+    priv_check_finite(step.time_point);
+    // 3. the step
+    return step;
 }
 
 Interval priv_remainder(const LinearSys &sys, double time_step, int taylor_terms) {

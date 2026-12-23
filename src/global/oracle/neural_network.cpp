@@ -197,9 +197,28 @@ std::string aux_activation_name(Activation a) {
     }
 }
 
-// A chain as the wire's list {W, b, activation}, a convolution as its matrix, and the dtype.
-Json aux_chain(const NeuralNetwork &nn, std::string &dtype) {
-    if (!nn.is_chain()) {
+// A layer's source and residuals (map R, the identity without one) on the wire.
+void aux_skips(const NeuralNetwork &nn, std::size_t k, Json &j) {
+    j.set("source", nn.source(k));
+    const auto &skips = nn.pairs().layers[k].residuals;
+    if (skips.empty()) {
+        return;
+    }
+    Json residuals = Json::array();
+    for (const auto &r : skips) {
+        Json e = Json::object();
+        e.set("source", int64_t(r.source));
+        if (r.map) {
+            e.set("R", Tensor(r.map->dense()).to_json());
+        }
+        residuals.push(e);
+    }
+    j.set("residuals", residuals);
+}
+
+// A chain as the wire's list {W, b, activation} and the dtype; a graph also names its skips.
+Json aux_chain(const NeuralNetwork &nn, std::string &dtype, bool graph = false) {
+    if (!nn.is_chain() && !graph) {
         CORA_FAIL(Error::not_supported, "the forms and passes take a chain of linear layers");
     }
     Json list = Json::array();
@@ -210,21 +229,63 @@ Json aux_chain(const NeuralNetwork &nn, std::string &dtype) {
         j.set("W", W.to_json())
             .set("b", aux_column(nn.pairs().layers[k].b).to_json())
             .set("activation", aux_activation_name(nn.pairs().activations[k]));
+        if (!nn.is_chain()) {
+            aux_skips(nn, k, j);
+        }
         list.push(std::move(j));
     }
     return list;
 }
 
-// The chain and the property (A flat by polytope) as the verify ops take them; dtype as aux_chain.
+// The network and the property (A flat by polytope) as the verify ops take them.
 std::vector<Operand> aux_problem(const NeuralNetwork &nn, const NnProperty &property,
                                  std::string &dtype) {
-    const Json chain = aux_chain(nn, dtype);
+    const Json chain = aux_chain(nn, dtype, true);
     const int64_t P = property.A.shape()[0], K = property.A.shape()[1];
     const int64_t m = property.A.shape()[2];
     return {{"layers", Wire(chain, dtype)}, {"lo", Tensor(property.lo)},
             {"hi", Tensor(property.hi)},    {"A", Tensor(property.A.reshape({P * K, m}))},
             {"b", aux_column(property.b)},  {"K", K},
             {"cases", property.poly_case}};
+}
+
+
+// Guides on the wire ------------------------------------------------------------------------------
+
+// relu-bab's guides, an object per search.
+CORA_FROM_NUMBERS Json aux_relu_guides(const std::vector<nn::NnReluBabGuide> &guides) {
+    const auto column = [](const std::vector<double> &v) {
+        return Tensor(cora::Tensor::from_data(v, {int64_t(v.size()), 1})).to_json();
+    };
+    // each search's order of the splits, slopes and nodes
+    Json list = Json::array();
+    for (const nn::NnReluBabGuide &g : guides) {
+        Json order = Json::array(), nodes = Json::array();
+        // the neurons {l, i} and the nodes
+        for (const auto &neuron : g.order) {
+            Json q = Json::array();
+            q.push(Json(double(neuron[0])));
+            q.push(Json(double(neuron[1])));
+            order.push(q);
+        }
+        for (const nn::NnReluBabGuide::Node &n : g.nodes) {
+            Json path = Json::array(), rows = Json::array();
+            for (const bool side : n.path) {
+                path.push(Json(side));
+            }
+            for (const std::vector<double> &row : n.rows) {
+                rows.push(column(row));
+            }
+            nodes.push(Json::object().set("path", path).set("rows", rows));
+        }
+        list.push(Json::object()
+                      .set("case", Json(double(g.box_case)))
+                      .set("polytope", Json(double(g.polytope)))
+                      .set("order", order)
+                      .set("slopes", column(g.slopes))
+                      .set("nodes", nodes));
+    }
+    return list;
 }
 
 // A zonotope of center c and generators G (columns) on the wire, without an error interval.
@@ -1171,6 +1232,7 @@ NnVerifyRun verify_zonotack(const NeuralNetwork &nn, const NnProperty &property,
                                                           : int64_t(o.num_relu_constraints)}});
     aux_bounding_options(o, args);
     args.push_back({"fourier_motzkin_order", o.fourier_motzkin_order});
+    args.push_back({"remember_point_splits_only", o.remember_point_splits_only});
     if (choices) {
         args.push_back({"split_choices", Wire(aux_choices(choices->splits), dtype)});
         args.push_back({"relu_row_choices", Wire(aux_choices(choices->relu_neurons), dtype)});
@@ -1196,6 +1258,40 @@ NnVerifyRun verify_zonotack(const NeuralNetwork &nn, const NnProperty &property,
     for (const char *key : {"iterations", "boxes", "check_verified", "empty_children",
                             "point_children", "refined_children", "queue_peak", "relu_rows"}) {
         run.counts[key] = double(r.get<int64_t>(key));
+    }
+    return run;
+}
+
+NnReluBabRun verify_relu_bab(const NeuralNetwork &nn, const NnProperty &property,
+                             const NnVerifyOptions &o,
+                             const std::vector<nn::NnReluBabGuide> &guides) {
+    // the network, the property and the options of relu-bab and of CROWN's bounds at the root
+    std::string dtype;
+    std::vector<Operand> args = aux_problem(nn, property, dtype);
+    const int64_t steps = std::max<int64_t>(1, o.relu_bab_crown_iterations);
+    args.insert(args.end(), {{"verified_margin", o.verified_margin},
+                             {"backward_bound", o.backward_bound},
+                             {"relu_bab_faces", o.relu_bab_faces},
+                             {"relu_bab_crown_rounds", o.relu_bab_crown_rounds},
+                             {"relu_bab_crown_iterations", o.relu_bab_crown_iterations},
+                             {"relu_bab_crown_step", o.relu_bab_crown_step},
+                             {"beta1_pow", aux_powers(0.9, steps)},
+                             {"beta2_pow", aux_powers(0.999, steps)},
+                             {"adam_floor", numerics::kAdamEpsilon}});
+    const double gens = std::max(o.num_init_gens, o.relu_bab_init_gens);
+    if (std::isfinite(gens)) {
+        args.push_back({"relu_bab_init_gens", int64_t(gens)});
+    }
+    args.push_back({"guides", Wire(aux_relu_guides(guides), dtype)});
+    // the verdict, the counts and the bound of every node
+    const Reply r = ask("neuralNetwork.verifyReluBab", args);
+    NnReluBabRun run;
+    run.status = r.get<std::string>("status");
+    run.open_polytopes = double(r.get<int64_t>("open_polytopes"));
+    run.nodes = double(r.get<int64_t>("nodes"));
+    const cora::Tensor bounds = r.get<Tensor>("bounds").gather();
+    if (run.nodes > 0) {
+        run.bounds = bounds.data();
     }
     return run;
 }
