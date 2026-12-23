@@ -1,9 +1,9 @@
 // is_full_dim - whether a zonotope has a nonempty interior
 //
-// Where the answers are checked (on the lean backend, or LinProgCheckScope("on")) true is
-// a proof: a right inverse of the generators with a small residual; the tolerance plays no role,
-// and false refutes nothing. Elsewhere the generators span the space up to a tolerance relative to
-// the largest singular value.
+// The generators span the space up to a tolerance relative to the largest singular value. While
+// the answers are checked (linprog_checked: by default on the lean backend) a true must in addition
+// be proved by a right inverse of the generators with a small residual; a false then refutes
+// nothing.
 //
 // Syntax:
 //           res = Z.is_full_dim();
@@ -11,7 +11,7 @@
 //
 // Inputs:
 //           Z - a zonotope of dimension n
-//           tol - unchecked only: singular values up to tol times the largest count as zero;
+//           tol - singular values up to tol times the largest count as zero;
 //             optional, default: the repository tolerance (docs/architecture.md)
 //
 // Outputs:
@@ -21,7 +21,7 @@
 
 // Authors:       Claude Opus 5.5, Claude Sonnet 5.6
 // Written:       03-November-2026
-// Last update:   22-December-2026
+// Last update:   23-December-2026
 // Reviewed:      ---
 
 // CORA authors: Niklas Kochdumper, Mark Wetzlinger, Adrian Kulmburg
@@ -75,12 +75,10 @@ bool Zonotope::is_full_dim(Tol tol_arg) const {
         aux_check_inputs(tol_arg, G_);
     }
 
-    // 1. checked: true only by CORALean's right inverse
-    if (linprog_checked()) {
-        return priv_zonotope_full_dim_certificate(G_);
-    }
-    // 2. else the rank of the generators up to a relative tolerance
-    return priv_zonotope_full_dim_tolerance(G_, resolve_tol(tol_arg, G_.dtype()));
+    // 1. the rank of the generators up to a relative tolerance
+    const bool full = priv_zonotope_full_dim_tolerance(G_, resolve_tol(tol_arg, G_.dtype()));
+    // 2. checked: a true only with CORALean's right inverse
+    return full && (!linprog_checked() || priv_zonotope_full_dim_certificate(G_));
 }
 
 bool Zonotope::is_full_dim_impl(Tol tol) const { return is_full_dim(tol); }

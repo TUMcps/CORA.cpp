@@ -290,16 +290,16 @@ class Ellipsoid : public ContSet {
     /// of this ellipsoid and E2. Needs Q positive definite. Not a batch.
     std::vector<bool> is_bad_dir(const Ellipsoid &E2, const Tensor &L) const;
 
-    /// Whether the centered ellipsoid E2 - q2 lies in E - q. While answers are checked
-    /// (linprog_checked) true is a proof; else up to the tolerance. Not a batch.
+    /// Whether the centered ellipsoid E2 - q2 lies in E - q, up to the tolerance. While answers
+    /// are checked (linprog_checked) a true is in addition proved. Not a batch.
     bool is_bigger(const Ellipsoid &E2) const;
 
     /// Always true: the shape matrix is finite.
     bool is_bounded() const;
 
-    /// Whether the set has an interior (every member of a batch). While answers are checked
-    /// (linprog_checked) true is a proof; else Q has rank n, singular values up to tol
-    /// (default: that of the object) times the largest counting as zero.
+    /// Whether the set has an interior (every member of a batch): Q has rank n, singular values
+    /// up to tol (default: that of the object) times the largest counting as zero. While answers
+    /// are checked (linprog_checked) a true is in addition proved.
     bool is_full_dim(Tol tol = std::nullopt) const;
 
     /// Whether the ellipsoid meets the points p (..., n) (a mask, as contains) or an

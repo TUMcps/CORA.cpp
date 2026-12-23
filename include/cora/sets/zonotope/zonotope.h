@@ -363,9 +363,9 @@ class Zonotope : public ContSet {
     /// Always true: a zonotope is bounded.
     bool is_bounded() const;
 
-    /// Whether the set has an interior. While answers are checked (linprog_checked) true is
-    /// a proof and tol plays no role; else the generators have rank n, singular values up
-    /// to tol times the largest counting as zero. Not a batch.
+    /// Whether the set has an interior: the generators have rank n, singular values up to tol
+    /// times the largest counting as zero. While answers are checked (linprog_checked) a true is
+    /// in addition proved. Not a batch.
     bool is_full_dim(Tol tol = std::nullopt) const;
 
     /// Whether the zonotope lies in a lower-dimensional subspace, and a basis of the span if so.

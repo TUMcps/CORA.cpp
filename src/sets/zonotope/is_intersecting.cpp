@@ -154,17 +154,13 @@ bool aux_overlap_exact(const Zonotope &Z, const Zonotope &S, double tol) {
     // 1. the sum of the sets about c1, and the point c2 - c1
     const Difference D = aux_difference(Z, S, tol);
     const HostZonotope Z1 = priv_host_zonotope(Z), Z2 = priv_host_zonotope(S);
-    // 2. the solver's norm of the point: at most 1, the sets meet
+    // 2. the sets meet if the solver's norm of the point is at most 1, or 1 within tol
     const ZonotopeNorm norm = priv_zonotope_norm_minimizer(D.sum, D.p);
-    if (norm.value <= 1) {
+    if (norm.value <= 1 || within_tol(norm.value, 1, tol)) {
         return true;
     }
-    if (!linprog_checked()) {
-        // the solver's word, within an explicit tol of 1 (it drops coefficients as small as tol)
-        return within_tol(norm.value, 1, tol);
-    }
     // 3. checked, apart only with a direction that separates them: the program's, or the widest gap
-    return !priv_separates(Z1, Z2, tol, norm.normal) &&
+    return linprog_checked() && !priv_separates(Z1, Z2, tol, norm.normal) &&
            !priv_separates(Z1, Z2, tol, aux_widest_gap(D.sum, D.p));
 }
 
