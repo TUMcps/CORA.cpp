@@ -30,6 +30,7 @@
 #include "cora/sets/interval/interval.h"
 #include "cora/sets/zonotope/zonotope.h"
 #include "dynamics/linear_sys/linear_sys_testing.h"
+#include "dynamics/linear_sys/private/priv_krylov_reach.h"
 #include "testing.h"
 
 #include <algorithm>
@@ -431,6 +432,69 @@ void unbalanced_units_stay_tight(const std::string &b) {
     }
 }
 
+/// S refuses nothing: with a krylov_error near eps the states S^-1 x of x'' = -100 x are too large
+/// for it, and the steps go on with S = I, where they have a result.
+void tight_tolerances_fall_back(const std::string &b) {
+    const LinearSys sys(Tensor({{0.0, 1.0}, {-100.0, 0.0}}));
+    const ReachProblem<> problem{.initial_set = Zonotope(Tensor({1.0, 1.0}), Tensor::eye(2) * 0.1),
+                                 .t_final = 2.0};
+    const ReachSet<> R = sys.reach(problem, alg::Krylov{.time_step = 0.01, .krylov_error = 1e-15});
+    bool held = R.time_point.size() == 201;
+    for (std::size_t k = 0; held && k < R.time_point.size(); ++k) {
+        const Interval box = R.time_point[k].interval();
+        const std::vector<double> lo = box.inf().data(), hi = box.sup().data();
+        const double c = std::cos(0.1 * double(k)), s = std::sin(0.1 * double(k));
+        const std::vector<std::vector<double>> row{{c, s / 10}, {-10 * s, c}};
+        for (std::size_t i = 0; i < 2; ++i) {
+            const double center = row[i][0] + row[i][1];
+            const double radius = 0.1 * (std::abs(row[i][0]) + std::abs(row[i][1]));
+            held = held && lo[i] <= center - radius + 1e-9 && lo[i] >= center - radius - 1e-4 &&
+                   hi[i] >= center + radius - 1e-9 && hi[i] <= center + radius + 1e-4;
+        }
+    }
+    check(held, b + ": krylov_error = 1e-15: the sets of S = I");
+}
+
+/// The same where the refusal comes later: x = (z1 / 32, z2) with z' = [2 1; 1 -1] z grows in the
+/// state of the small unit, so that a later window has no result in the states S^-1 x.
+void later_refusals_fall_back(const std::string &b) {
+    const LinearSys sys(Tensor({{2.0, 0.03125}, {32.0, -1.0}}));
+    const ReachProblem<> problem{
+        .initial_set = Zonotope(Tensor({0.03125, 1.0}), Tensor({{0.003125, 0.0}, {0.0, 0.1}})),
+        .t_final = 4.0};
+    KrylovReachTrace trace;
+    priv_trace_krylov(&trace);
+    std::vector<bool> scaled;
+    std::vector<Zonotope> points;
+    const alg::Krylov krylov{.time_step = 0.02, .krylov_error = 1e-14};
+    alg::Steps<> steps = krylov.start(sys, problem);
+    while (std::optional<alg::Step<>> step = steps.next()) {
+        scaled.push_back(!trace.scales.empty());
+        points.push_back(step->time_point);
+    }
+    priv_trace_krylov(nullptr);
+    check(points.size() == 200 && scaled.front() && !scaled.back(),
+          b + ": a later refusal: S = I from some step on");
+    // e^{Mt} = p M + q I with the eigenvalues (1 +- sqrt(13)) / 2 of M = [2 1; 1 -1]
+    const double root = std::sqrt(13.0), l1 = (1 + root) / 2, l2 = (1 - root) / 2;
+    bool held = points.size() == 200;
+    for (std::size_t k = 0; held && k < points.size(); ++k) {
+        const double t = 0.02 * double(k + 1);
+        const double p = (std::exp(l1 * t) - std::exp(l2 * t)) / root;
+        const double q = std::exp(l1 * t) - p * l1;
+        const Interval box = points[k].interval();
+        const std::vector<double> lo = box.inf().data(), hi = box.sup().data();
+        // every entry of e^{Mt} is positive, so the bounds of z are 0.9 and 1.1 times e^{Mt} 1
+        const std::vector<double> x{(3 * p + q) / 32, q};
+        for (std::size_t i = 0; i < 2; ++i) {
+            const double off = 1e-9 * x[i];
+            held = held && lo[i] <= 0.9 * x[i] + off && lo[i] >= 0.9 * x[i] - 1e-5 * x[i] &&
+                   hi[i] >= 1.1 * x[i] - off && hi[i] <= 1.1 * x[i] + 1e-5 * x[i];
+        }
+    }
+    check(held, b + ": a later refusal: the sets hold the states and are tight");
+}
+
 /// An output that overflows is refused by every way to the sets, and so is an initial set that is
 /// not finite; the message says what helps.
 void sets_that_are_not_finite_are_refused(const std::string &b) {
@@ -467,12 +531,16 @@ int main() {
     decayed_states_have_sets("default");
     long_horizons_stay_tight("default");
     unbalanced_units_stay_tight("default");
+    tight_tolerances_fall_back("default");
+    later_refusals_fall_back("default");
     sets_that_are_not_finite_are_refused("default");
     {
         const BackendScope lean("lean");
         decayed_states_have_sets("lean");
         long_horizons_stay_tight("lean");
         unbalanced_units_stay_tight("lean");
+        tight_tolerances_fall_back("lean");
+        later_refusals_fall_back("lean");
         sets_that_are_not_finite_are_refused("lean");
     }
     flow_in_one_dimension();

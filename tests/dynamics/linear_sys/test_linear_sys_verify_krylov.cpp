@@ -165,6 +165,13 @@ int main() {
         check(holds(1.15), "unbalanced units: safe y1 <= 1.15 holds");
         check(!holds(1.09), "unbalanced units: safe y1 <= 1.09 is hit by R0");
     }
+    // A krylov_error near eps, which only the given states meet: the windows are those of S = I.
+    const LinearSys fast(mat(2, 2, {0, 1, -100, 0}), mat(2, 1, {0, 0}));
+    const alg::ReachAvoidKrylov tiny{
+        .time_step = 0.01, .min_time_step = 0.01, .krylov_error = 1e-15};
+    check(fast.verify({R0, none, 2}, {safe({0, 1}, 11.5)}, tiny).verified, "krylov_error 1e-15");
+    check(!fast.verify({R0, none, 2}, {safe({0, 1}, 10.9)}, tiny).verified,
+          "krylov_error 1e-15: a limit that is hit");
     // A sparse state matrix gives the same verdict, and the step is the first of t_final / 1000.
     const LinearSys sparse(SparseMatrix(2, 2, {0, 0, 1, 1}, {0, 1, 0, 1}, {-0.1, 1, -1, -0.1}),
                            mat(2, 1, {0, 1}));

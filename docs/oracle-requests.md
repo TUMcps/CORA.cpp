@@ -113,7 +113,10 @@ windows: the center, the generators, the columns of `B`) and the Lyapunov weight
 boxes and the reduced sets. `test_lean_linear_sys_krylov_steps` compares every set at the end of a
 step and over it, bit for bit: the shapes of the fixtures 12409-12412, a non-normal block whose
 weight is in use, a zero generator and random systems with inputs and outputs. `C R0`, the set before
-the first step, is not a step of the proven algorithm.
+the first step, is not a step of the proven algorithm. Where CORA.cpp runs in the states `S^-1 x`
+(`priv_krylov_scale`), the test sends the scaled system `S^-1 A S`, `S^-1 B`, `C S`, `S^-1 R0`, formed
+from the exponents in the trace: no op changes, and that its outputs are those of the original is
+`LinearSys.IsTrajectory.diagScaling`. The choice of `S` is tuning.
 
 ### The adaptive steps of `alg::ReachAvoidZonotope` (CORA.cpp#641)
 
@@ -172,7 +175,8 @@ step can help are CORA.cpp's tuning and are not checked.
 
 The algorithm is tested by properties (`test_linear_sys_verify_krylov`: the verdicts of a system whose
 support function is known in closed form, agreement with `alg::ReachAvoidSupportFunction`, sparse
-against dense `A`).
+against dense `A`). In the states `S^-1 x` (as in `alg::Krylov` above) the oracle gets the scaled
+system and directions; there `LinearSys.inputReach_diagScaling` covers the input.
 
 ## Nonlinear systems, alg "lin" (PR "port/nln-lin")
 

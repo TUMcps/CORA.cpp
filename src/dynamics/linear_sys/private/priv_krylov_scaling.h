@@ -5,9 +5,10 @@
 // enclose the original outputs. S holds powers of two, so that the scaled data is exact: every
 // entry is scaled back and compared, and a single one that differs leaves the system as it was.
 //
-// The choice of S is tuning. The error bounds of a subspace grow with the quadratic form of A,
-// which is large where the states have unbalanced units: x'' = -w^2 x has (w^2 - 1) / 2, and w in
-// the states (w x, x').
+// The choice of S is tuning, so it must not refuse a run: where the scaled one is not_converged (a
+// krylov_error near eps |S^-1 x|), the callers go on with S = I. The error bounds of a subspace
+// grow with the quadratic form of A, which is large where the states have unbalanced units: x'' =
+// -w^2 x has (w^2 - 1) / 2, and w in the states (w x, x').
 //
 // Syntax:
 //           std::vector<int> e = priv_krylov_scale(A, vectors, C, horizon);

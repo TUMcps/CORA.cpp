@@ -10,7 +10,8 @@
 // plan); a pass that does not hold is undecided.
 //
 // Where the states have unbalanced units all of it runs in the states S^-1 x (priv_krylov_scale):
-// the halfspaces are of the outputs and stay as they are.
+// the halfspaces are of the outputs and stay as they are. Where a direction has no windows there,
+// they are those of S = I.
 //
 // The scheme is that of the reach-avoid verification by support functions of the ARCH-COMP
 // copy of the toolbox, on the Krylov machinery of reach with a support function bound per step.
@@ -54,6 +55,7 @@
 
 #include "cora/dynamics/linear_sys/algorithms/reach_avoid_krylov.h"
 #include "cora/dynamics/linear_sys/linear_sys.h"
+#include "cora/global/error.h"
 #include "cora/global/progress.h"
 #include "cora/global/tensor/tensor.h"
 #include "cora/sets/interval/interval.h"
@@ -330,6 +332,48 @@ void aux_windows(Directions &dirs, const HostMatVec &At, const WindowPlan &plan)
     }
 }
 
+/// The problem of a run: what the data and the directions are formed from.
+struct Problem {
+    const LinearSys &sys;
+    const Zonotope &R0, &U;
+    double t_final;
+    const std::vector<Specification> &specs;
+};
+
+/// A', which steps z(t) = e^{A' t} C' l, the vectors z(t) meets ([c G] and [u GU]) and one
+/// direction C' l per halfspace; with `scaled` in the states S^-1 x of a diagonal S where that is a
+/// gain.
+std::pair<Data, Directions> aux_data(const Problem &P, bool scaled) {
+    const Tensor &like = P.R0.center();
+    Data data{aux_dual_matvec(P.sys, like), aux_support_vectors(P.sys, P.R0, P.U), {}};
+    Directions dirs = aux_directions(P.sys, P.specs, like);
+    if (scaled) {
+        aux_scale(data, dirs, P.t_final);
+    }
+    return {std::move(data), std::move(dirs)};
+}
+
+/// The data and the directions with their windows. S is a free choice and must refuse nothing:
+/// where the windows do not exist or are not sound in the states S^-1 x, S = I.
+std::pair<Data, Directions> aux_plan(const Problem &P, const WindowPlan &plan) {
+    std::pair<Data, Directions> run = aux_data(P, true);
+    if (!run.first.scales.empty()) {
+        try {
+            aux_windows(run.second, run.first.At, plan);
+            if (run.second.sound) {
+                return run;
+            }
+        } catch (const Error &error) {
+            if (error.id() != Error::not_converged) {
+                throw;
+            }
+        }
+        run = aux_data(P, false);
+    }
+    aux_windows(run.second, run.first.At, plan);
+    return run;
+}
+
 /// Records the pass on the step size of `last`: counted, with its number of steps.
 void aux_record_pass(VerifyResult &res, LastPass &last, double t_final) {
     ++res.iterations;
@@ -387,20 +431,15 @@ VerifyResult priv_verify_ra_krylov(const LinearSys &sys, const Zonotope &R0, con
                                    const alg::ReachAvoidKrylov &alg, VerifyKrylovTrace *trace) {
     // 1. the start of the measured computation time
     const auto start = std::chrono::steady_clock::now();
-    // 2. A', which steps z(t) = e^{A' t} C' l, and the vectors z(t) meets: [c G] and [u GU]
-    Data data{aux_dual_matvec(sys, R0.center()), aux_support_vectors(sys, R0, U), {}};
-    // 3. one direction C' l per halfspace of the specifications
-    Directions dirs = aux_directions(sys, specs, R0.center());
-    // 4. all of it in the states S^-1 x of a diagonal S where that is a gain
-    aux_scale(data, dirs, t_final);
-    // 5. the restart windows of every direction on the grid of the first step size
+    // 2. the first step size, the grid of the restart windows of every direction
     const double dt0 = alg.time_step > 0 ? alg.time_step : t_final / 1000.0;
-    aux_windows(dirs, data.At,
-                WindowPlan{dt0, int64_t(std::ceil(t_final / dt0)), alg, R0.center()});
-    // 6. the first pass: the step size dt0, no halvings
+    const WindowPlan plan{dt0, int64_t(std::ceil(t_final / dt0)), alg, R0.center()};
+    // 3. A', the vectors z(t) = e^{A' t} C' l meets, and the directions C' l with their windows
+    const auto [data, dirs] = aux_plan(Problem{sys, R0, U, t_final, specs}, plan);
+    // 4. the first pass: the step size dt0, no halvings
     VerifyResult res;
     LastPass last{dt0, 1, 0, int64_t(std::ceil(t_final / dt0))};
-    // 7. the step is halved until every direction holds, a pass cannot hold, or dt < min_time_step
+    // 5. the step is halved until every direction holds, a pass cannot hold, or dt < min_time_step
     while (dirs.sound && last.dt >= alg.min_time_step) {
         // a. the pass is counted, with its step size and number of steps
         aux_record_pass(res, last, t_final);
@@ -417,13 +456,13 @@ VerifyResult priv_verify_ra_krylov(const LinearSys &sys, const Zonotope &R0, con
         // e. a pass that fails halves the step size
         aux_halve(last);
     }
-    // 8. the measured computation time
+    // 6. the measured computation time
     res.computation_time = priv_seconds_since(start);
-    // 9. the last pass for the oracle: directions, windows, bounds and the weight
+    // 7. the last pass for the oracle: directions, windows, bounds and the weight
     if (trace) {
         *trace = aux_trace(dirs, data, last, dt0, res.verified);
     }
-    // 10. the verdict
+    // 8. the verdict
     return res;
 }
 
