@@ -300,6 +300,12 @@ struct NnGraphLayer {
 /// radii of its interval center in the error interval.
 Zonotope evaluate_graph(const std::vector<NnGraphLayer> &layers, const Zonotope &Z);
 
+/// neuralNetwork.rootCheck: whether one zonotope of the box [lo, hi] (n, 1) excludes every polytope
+/// A_p y <= b_p of K rows (A (P K, m), b (P K, 1)) by a row above `margin`.
+bool root_check(const std::vector<NnGraphLayer> &layers, const cora::Tensor &lo,
+                const cora::Tensor &hi, const cora::Tensor &A, const cora::Tensor &b, int64_t K,
+                double margin);
+
 
 // The forms and passes ----------------------------------------------------------------------------
 

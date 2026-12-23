@@ -180,6 +180,16 @@ Json aux_graph_layer(const NnGraphLayer &layer, std::string &dtype) {
     return j;
 }
 
+// The layers of a graph network on the wire.
+Wire aux_graph(const std::vector<NnGraphLayer> &layers) {
+    std::string dtype;
+    Json list = Json::array();
+    for (const NnGraphLayer &layer : layers) {
+        list.push(aux_graph_layer(layer, dtype));
+    }
+    return {list, dtype};
+}
+
 // The name of an activation on the wire of the forms and passes.
 std::string aux_activation_name(Activation a) {
     switch (a) {
@@ -707,13 +717,22 @@ std::vector<Taylm> nn_evaluate_taylm(const std::vector<NnLayer> &layers,
 
 // the graph network on the zonotope, the last output with its error interval
 Zonotope evaluate_graph(const std::vector<NnGraphLayer> &layers, const Zonotope &Z) {
-    std::string dtype;
-    Json list = Json::array();
-    for (const NnGraphLayer &layer : layers) {
-        list.push(aux_graph_layer(layer, dtype));
-    }
-    return ask("neuralNetwork.evaluateGraph", {{"layers", Wire(list, dtype)}, {"Z", Z}})
+    return ask("neuralNetwork.evaluateGraph", {{"layers", aux_graph(layers)}, {"Z", Z}})
         .get<Zonotope>("Z");
+}
+
+// the box checked by one zonotope of its moved inputs
+bool root_check(const std::vector<NnGraphLayer> &layers, const cora::Tensor &lo,
+                const cora::Tensor &hi, const cora::Tensor &A, const cora::Tensor &b, int64_t K,
+                double margin) {
+    return ask("neuralNetwork.rootCheck", {{"layers", aux_graph(layers)},
+                                           {"lo", Tensor(lo)},
+                                           {"hi", Tensor(hi)},
+                                           {"A", Tensor(A)},
+                                           {"b", Tensor(b)},
+                                           {"K", K},
+                                           {"verified_margin", margin}})
+        .get<bool>("verified");
 }
 
 

@@ -282,7 +282,8 @@ vnnlib file ─> cora.nn.vnnlib.Property: cases = input interval + union of poly
   0.7 s (15 GiB peak, 14 of them the attack's). With `root_check_first` it runs before the attack.
   **Soundness:** the zonotope is `ZonoNet::forward`'s: which neurons get a slot is free (an error
   without a slot is added to the interval center's radius, never dropped), and the input's
-  generators are exactly its moved dimensions, the others a point.
+  generators are exactly its moved dimensions, the others a point. CORALean proves the check
+  (`GraphNet.rootSafe_sound`).
 - **A product's planes (`crown_product_steps`, CORA.cpp only; the vit preset).** A product layer
   `y = a b` is bounded by the line on its recorded input set (`priv_product_line`). With
   `ZonoBackward::product_mix` and `product_side` a row reads instead, per product neuron, the plane
@@ -1046,10 +1047,13 @@ The order of operations is CORALean's: the bias is added before a layer's residu
 by a remembered split has the line `x` or `0`, competes for no error slot, and the split's rows are
 raised by the input's error radius; on lean a transposed convolution sums like its dense matrix,
 by output channel, row and column. Without a theorem: the check's dual certificate and relu-bab's
-Farkas and root slope steps (`priv_verify_dual.cpp`), the lean root check
-(`priv_verify_lean_root.cpp`), the planes of product layers (`priv_product_planes.cpp`, their mixes
-`priv_crown_planes.cpp`), a softmax's upper line (`priv_softmax_line.cpp`) and the floor's line. The
-sigmoid's and tanh's line of `poly_method` "bounds" (`priv_bounds_line.cpp`) is CORALean's
-`sigmoidSecantRelaxation` and `tanhSecantRelaxation`. The other activations' lines are compared bit for bit through `priv_other_line` (`test_lean_nn_zono_lines`).
+Farkas and root slope steps (`priv_verify_dual.cpp`) and the mixes of the product planes
+(`priv_crown_planes.cpp`: any mix is sound). Compared bit for bit with a proven definition: the planes of product layers
+(`priv_product_planes.cpp`, `productSetPlane`) and a softmax's upper line (`priv_softmax_line.cpp`,
+`softmaxUpperLine`) in `test_lean_nn_backward_lines`; the lean root check
+(`priv_verify_lean_root.cpp`, `GraphNet.rootSafe`) in `test_lean_nn_lean_root`; the floor's line
+(`floorRelaxation`), the sigmoid's and tanh's line of `poly_method` "bounds" (`priv_bounds_line.cpp`,
+`sigmoidSecantRelaxation` and `tanhSecantRelaxation`) and the other activations' lines through
+`priv_other_line` in `test_lean_nn_zono_lines`.
 
 The gaps are in `docs/oracle-requests.md` ("Latent-space verify").
