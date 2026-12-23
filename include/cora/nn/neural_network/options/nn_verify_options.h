@@ -261,7 +261,8 @@ struct NnVerifyOptions {
     bool parts_second_round = false; ///< the parts left open by their share: once more
     bool folded_rounding = false;    ///< folded_margin plus the bounds' float64 rounding bound
     /// A child of a split neuron remembers its side of zero at a point center only; false: under an
-    /// interval center too, its rows raised by the neuron's error radius. Both are sound.
+    /// interval center too, its rows raised by the neuron's error radius. Both are sound; a set
+    /// beyond a side it holds is dropped as empty.
     bool remember_point_splits_only = true;
 
     /// Fails with wrong_field_value for an unknown name of a strategy or an option.
