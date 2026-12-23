@@ -117,6 +117,11 @@ priv_error_loop(const Linearized &lin, TaylorLinSys &taylor, const Tensor &error
                 int eta,
                 const std::function<AbstractionError(const sets::Zonotope &R_guess)> &error_over);
 
+/// e^{A dt} Z, or (e^{A dt} - I) Z if `change`: by the enclosure of e^{A dt} on the lean backend
+/// (TaylorLinSys::encloses), by e_adt else.
+sets::PolyZonotope priv_poly_exp_map(TaylorLinSys &taylor, double dt, const sets::PolyZonotope &Z,
+                                     bool change = false);
+
 /// What the steps "lin" and "poly" from a polynomial zonotope share (CORA's linReach before the
 /// error): the affine system at the center, R - x*, and its solution at the end of the step
 /// (R_tp) and over it (R_ti), without the error.
