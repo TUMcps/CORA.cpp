@@ -36,7 +36,7 @@
 #define PROOF_ALGORITHM(...)
 #endif
 
-PROOF_COMMIT("e7bd8408efdc739bd47c8d8bb432a1e92a654976")
+PROOF_COMMIT("a2af645d918cdcded516bb0d85edc9940df56461")
 
 // the oracle operations: name, status, reason, theorems, what a proven one is restricted to
 PROOF_OP(
@@ -167,7 +167,31 @@ PROOF_OP(
     "",
     "CORALean.Float.ConPolyZono.splitLongestGen_outer",
     "")
+PROOF_OP(
+    "conZonotope.A",
+    proven,
+    "nothing to prove: an accessor or a query of the stored data: nothing computed",
+    "",
+    "")
+PROOF_OP(
+    "conZonotope.G",
+    proven,
+    "nothing to prove: an accessor or a query of the stored data: nothing computed",
+    "",
+    "")
 PROOF_OP("conZonotope.and", proven, "", "CORALean.Float.ConZonotope.intersection_outer", "")
+PROOF_OP(
+    "conZonotope.b",
+    proven,
+    "nothing to prove: an accessor or a query of the stored data: nothing computed",
+    "",
+    "")
+PROOF_OP(
+    "conZonotope.c",
+    proven,
+    "nothing to prove: an accessor or a query of the stored data: nothing computed",
+    "",
+    "")
 PROOF_OP("conZonotope.cartProd", proven, "", "CORALean.Float.ConZonotope.cartProd_exact", "")
 PROOF_OP("conZonotope.compact", proven, "", "CORALean.Float.ConZonotope.compact_exact", "")
 PROOF_OP(
@@ -2714,6 +2738,7 @@ PROOF_ROW(
     "contDynamics/linearSys/priv_verifyRA_zonotope",
     "",
     "linearSys.verifyZonotopePass linearSys.verifyZonotopeRun")
+PROOF_ROW("contDynamics/linearSys/reach", "", "linearSys.reachStandardSound")
 PROOF_ROW("contDynamics/linearSys/reachInner", "", "linearSys.reachInner")
 PROOF_ROW("contDynamics/linearSys/taylorMatrices", "", "linearSys.taylorMatrices")
 PROOF_ROW(
@@ -3664,6 +3689,13 @@ PROOF_ROW(
     "coracpp/taylm/from_sets",
     "",
     "taylm.interval taylm.minus taylm.plus taylm.power taylm.times taylm.uminus taylm.uplus")
+PROOF_ROW(
+    "coracpp/zonoBundle/common_point",
+    "",
+    "conZonotope.A conZonotope.G conZonotope.b conZonotope.c zonoBundle.and zonoBundle."
+    "cartProd zonoBundle.conZonotope zonoBundle.empty zonoBundle.enlarge zonoBundle.interval "
+    "zonoBundle.isBounded zonoBundle.isIntersecting zonoBundle.isIntersectingExact zonoBundle."
+    "isequal zonoBundle.lift")
 PROOF_ROW("coracpp/zonotope/separates", "", "zonotope.separates")
 PROOF_ROW(
     "hybridDynamics/hybridAutomaton/reach",
@@ -4173,7 +4205,7 @@ PROOF_FILE(
     "contDynamics/linearSys/priv_verifyRA_zonotope")
 PROOF_FILE(
     "include/cora/dynamics/linear_sys/algorithms/standard.h",
-    "contDynamics/linearSys/priv_reach_standard")
+    "coracpp/linearSys/reach_standard_sound")
 PROOF_FILE(
     "include/cora/dynamics/linear_sys/algorithms/wrapping_free.h",
     "contDynamics/linearSys/priv_reach_wrappingfree")
@@ -4732,7 +4764,7 @@ PROOF_FILE(
     "linearSys/priv_subspace_Krylov_jaweckiBound")
 PROOF_FILE(
     "src/dynamics/linear_sys/algorithms/standard.cpp",
-    "contDynamics/linearSys/priv_reach_standard")
+    "coracpp/linearSys/reach_standard_sound")
 PROOF_FILE(
     "src/dynamics/linear_sys/algorithms/wrapping_free.cpp",
     "contDynamics/linearSys/priv_reach_wrappingfree")
@@ -4922,6 +4954,12 @@ PROOF_FILE(
     "src/dynamics/linear_sys/private/priv_reach_standard.cpp",
     "contDynamics/linearSys/priv_reach_standard")
 PROOF_FILE(
+    "src/dynamics/linear_sys/private/priv_reach_standard_recurrence.cpp",
+    "contDynamics/linearSys/priv_reach_standard")
+PROOF_FILE(
+    "src/dynamics/linear_sys/private/priv_reach_standard_recurrence.h",
+    "contDynamics/linearSys/priv_reach_standard")
+PROOF_FILE(
     "src/dynamics/linear_sys/private/priv_reach_standard_sound.cpp",
     "coracpp/linearSys/reach_standard_sound")
 PROOF_FILE(
@@ -5012,11 +5050,7 @@ PROOF_FILE(
 PROOF_FILE(
     "src/dynamics/linear_sys/private/priv_wrapping_free_steps.h",
     "contDynamics/linearSys/priv_reach_wrappingfree")
-PROOF_FILE(
-    "src/dynamics/linear_sys/reach.cpp",
-    "contDynamics/linearSys/priv_reach_decomp contDynamics/linearSys/priv_reach_fromStart "
-    "contDynamics/linearSys/priv_reach_krylov contDynamics/linearSys/priv_reach_standard "
-    "contDynamics/linearSys/priv_reach_wrappingfree contDynamics/linearSys/reach")
+PROOF_FILE("src/dynamics/linear_sys/reach.cpp", "contDynamics/linearSys/reach")
 PROOF_FILE("src/dynamics/linear_sys/reach_backward.cpp", "contDynamics/linearSys/reachBackward")
 PROOF_FILE("src/dynamics/linear_sys/simulate.cpp", "contDynamics/linearSys/simulate")
 PROOF_FILE(
@@ -7040,7 +7074,7 @@ PROOF_ALGORITHM(
     "contDynamics/linearSys/priv_exponential_Krylov_projected_linSysInput contDynamics/"
     "linearSys/priv_initReach_Krylov contDynamics/linearSys/priv_reach_krylov contDynamics/"
     "linearSys/priv_subspace_Krylov_jaweckiBound")
-PROOF_ALGORITHM("LinearSys.reach", "standard", "contDynamics/linearSys/priv_reach_standard")
+PROOF_ALGORITHM("LinearSys.reach", "standard", "coracpp/linearSys/reach_standard_sound")
 PROOF_ALGORITHM(
     "LinearSys.reach",
     "wrapping_free",

@@ -4,7 +4,7 @@
 // a convex combination of them. A set is held by its support function along every row (an equality
 // both ways), at the rounding of that support function; a polytope with vertices counts as its
 // points, and in one dimension a set is its two bounds. No true here is a proof; halfspaces
-// against points, zonotopes, polynomial zonotopes and intervals at tolerance 0 are in contains.
+// against points and the sets of priv_takes_row_bounds at tolerance 0 are in contains.
 //
 // Syntax:
 //           res = priv_point_in_vertices(vertices, n, x, tol);

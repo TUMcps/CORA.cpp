@@ -1,5 +1,5 @@
 {
- "coralean_commit": "e7bd8408efdc739bd47c8d8bb432a1e92a654976",
+ "coralean_commit": "a2af645d918cdcded516bb0d85edc9940df56461",
  "rule": "A test certifies a row (status oracle) only if the oracle operations the row depends on are proven: the CORALean definition an operation evaluates has a theorem that it is sound (encloses, exact, inner, or a sound verdict) that names it and covers the path the nearest run takes, or the operation computes nothing to prove (trivial, reviewed). What the script cannot establish is not certified. #641",
  "operations": {
   "capsule.center": {
@@ -1013,7 +1013,9 @@
    "tests": [
     "tests/global/oracle/test_lean_zono_bundle.cpp"
    ],
-   "rows": []
+   "rows": [
+    "coracpp/zonoBundle/common_point"
+   ]
   },
   "conZonotope.G": {
    "handler": "src/CORALean/Examples/Oracle/Ops/ConZonotopeOps.lean: handleConZonotopeOp",
@@ -1024,7 +1026,9 @@
    "tests": [
     "tests/global/oracle/test_lean_zono_bundle.cpp"
    ],
-   "rows": []
+   "rows": [
+    "coracpp/zonoBundle/common_point"
+   ]
   },
   "conZonotope.and": {
    "handler": "src/CORALean/Examples/Oracle/Ops/ConZonotopeOps.lean: handleConZonotopeOp",
@@ -1055,7 +1059,9 @@
    "tests": [
     "tests/global/oracle/test_lean_zono_bundle.cpp"
    ],
-   "rows": []
+   "rows": [
+    "coracpp/zonoBundle/common_point"
+   ]
   },
   "conZonotope.c": {
    "handler": "src/CORALean/Examples/Oracle/Ops/ConZonotopeOps.lean: handleConZonotopeOp",
@@ -1066,7 +1072,9 @@
    "tests": [
     "tests/global/oracle/test_lean_zono_bundle.cpp"
    ],
-   "rows": []
+   "rows": [
+    "coracpp/zonoBundle/common_point"
+   ]
   },
   "conZonotope.cartProd": {
    "handler": "src/CORALean/Examples/Oracle/Ops/ConZonotopeOps.lean: handleConZonotopeOp",
@@ -6782,6 +6790,7 @@
     "tests/global/oracle/test_lean_linear_sys_reach_standard_sound.cpp"
    ],
    "rows": [
+    "contDynamics/linearSys/reach",
     "coracpp/linearSys/reach_standard_sound"
    ]
   },
@@ -13793,7 +13802,8 @@
     "tests/global/oracle/test_lean_zono_bundle.cpp"
    ],
    "rows": [
-    "contSet/zonoBundle/and_"
+    "contSet/zonoBundle/and_",
+    "coracpp/zonoBundle/common_point"
    ]
   },
   "zonoBundle.cartProd": {
@@ -13812,7 +13822,8 @@
     "tests/global/oracle/test_lean_zono_bundle.cpp"
    ],
    "rows": [
-    "contSet/zonoBundle/cartProd_"
+    "contSet/zonoBundle/cartProd_",
+    "coracpp/zonoBundle/common_point"
    ]
   },
   "zonoBundle.conZonotope": {
@@ -13836,7 +13847,8 @@
     "tests/global/oracle/test_lean_zono_bundle.cpp"
    ],
    "rows": [
-    "contSet/zonoBundle/conZonotope"
+    "contSet/zonoBundle/conZonotope",
+    "coracpp/zonoBundle/common_point"
    ]
   },
   "zonoBundle.empty": {
@@ -13855,7 +13867,8 @@
     "tests/global/oracle/test_lean_zono_bundle.cpp"
    ],
    "rows": [
-    "contSet/zonoBundle/empty"
+    "contSet/zonoBundle/empty",
+    "coracpp/zonoBundle/common_point"
    ]
   },
   "zonoBundle.encloseCora": {
@@ -13897,7 +13910,8 @@
     "tests/global/oracle/test_lean_zono_bundle.cpp"
    ],
    "rows": [
-    "contSet/zonoBundle/enlarge"
+    "contSet/zonoBundle/enlarge",
+    "coracpp/zonoBundle/common_point"
    ]
   },
   "zonoBundle.interval": {
@@ -13933,7 +13947,8 @@
     "tests/global/oracle/test_lean_zono_bundle.cpp"
    ],
    "rows": [
-    "contSet/zonoBundle/interval"
+    "contSet/zonoBundle/interval",
+    "coracpp/zonoBundle/common_point"
    ]
   },
   "zonoBundle.isBounded": {
@@ -13946,7 +13961,8 @@
     "tests/global/oracle/test_lean_zono_bundle.cpp"
    ],
    "rows": [
-    "contSet/zonoBundle/isBounded"
+    "contSet/zonoBundle/isBounded",
+    "coracpp/zonoBundle/common_point"
    ]
   },
   "zonoBundle.isIntersecting": {
@@ -13966,7 +13982,8 @@
     "tests/global/oracle/test_lean_zono_bundle.cpp"
    ],
    "rows": [
-    "contSet/zonoBundle/isIntersecting_"
+    "contSet/zonoBundle/isIntersecting_",
+    "coracpp/zonoBundle/common_point"
    ]
   },
   "zonoBundle.isIntersectingExact": {
@@ -13991,7 +14008,8 @@
     "tests/global/oracle/test_lean_zono_bundle.cpp"
    ],
    "rows": [
-    "contSet/zonoBundle/isIntersecting_"
+    "contSet/zonoBundle/isIntersecting_",
+    "coracpp/zonoBundle/common_point"
    ]
   },
   "zonoBundle.isequal": {
@@ -14010,7 +14028,8 @@
     "tests/global/oracle/test_lean_zono_bundle.cpp"
    ],
    "rows": [
-    "contSet/zonoBundle/isequal"
+    "contSet/zonoBundle/isequal",
+    "coracpp/zonoBundle/common_point"
    ]
   },
   "zonoBundle.lift": {
@@ -14030,7 +14049,8 @@
     "tests/global/oracle/test_lean_zono_bundle.cpp"
    ],
    "rows": [
-    "contSet/zonoBundle/lift_"
+    "contSet/zonoBundle/lift_",
+    "coracpp/zonoBundle/common_point"
    ]
   },
   "zonoBundle.mtimes": {
@@ -19755,6 +19775,12 @@
    ],
    "certified": true,
    "rows": {
+    "contDynamics/linearSys/reach": {
+     "ops": [
+      "linearSys.reachStandardSound"
+     ],
+     "certified": true
+    },
     "coracpp/linearSys/reach_standard_sound": {
      "ops": [
       "linearSys.reachStandardSound"
@@ -24004,6 +24030,26 @@
     },
     "contSet/zonoBundle/lift_": {
      "ops": [
+      "zonoBundle.lift"
+     ],
+     "certified": true
+    },
+    "coracpp/zonoBundle/common_point": {
+     "ops": [
+      "conZonotope.A",
+      "conZonotope.G",
+      "conZonotope.b",
+      "conZonotope.c",
+      "zonoBundle.and",
+      "zonoBundle.cartProd",
+      "zonoBundle.conZonotope",
+      "zonoBundle.empty",
+      "zonoBundle.enlarge",
+      "zonoBundle.interval",
+      "zonoBundle.isBounded",
+      "zonoBundle.isIntersecting",
+      "zonoBundle.isIntersectingExact",
+      "zonoBundle.isequal",
       "zonoBundle.lift"
      ],
      "certified": true

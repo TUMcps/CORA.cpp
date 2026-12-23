@@ -185,7 +185,8 @@ std::optional<Row> priv_chebyshev_center(const HostH &H);
 /// points.
 bool priv_hull_weights(const Rows &points, const Row &x, const std::vector<std::size_t> &support);
 
-/// Whether S is a zonotope, polynomial zonotope or interval: a set with directed row bounds.
+/// Whether S is a zonotope, interval, capsule or (constrained) polynomial zonotope: a set with
+/// directed row bounds.
 bool priv_takes_row_bounds(const ContSet &S);
 
 /// Whether the rows of H prove the set S inside: its bound, rounded up, along every row.

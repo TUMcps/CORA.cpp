@@ -1,13 +1,8 @@
 // standard - the steps of the algorithm "standard" of LinearSys::reach
 //
 // For one system and one zonotope in float64 on the CPU without a gradient: the proven steps of
-// priv_reach_standard_sound. Else, without a proof and with a warning, the recurrence of
-// StandardStepper: every step encloses the time-point set X_k and e^{A dt} X_k again and adds F
-// X_k; with inputs the affine solution of the first step, with the curvature of the constant input,
-// is propagated by e^{A dt} and the input solutions accumulate.
-//
-// The sets keep the class of the initial set: a polynomial zonotope stays one (enclose is then
-// PolyZonotope::enclose, and the input solutions, zonotopes, are added).
+// priv_reach_standard_sound. Else, and from a polynomial zonotope, the unproven recurrence of
+// priv_reach_standard_recurrence, with a warning.
 //
 // Syntax:
 //           alg::Steps<> steps = alg.start(sys, problem);
@@ -22,7 +17,7 @@
 // Outputs:
 //           step - the set at the end of the step and the set over it
 //
-// See also: standard.h, steps.h, LinearSys::reach
+// See also: standard.h, priv_reach_standard_recurrence.h, LinearSys::reach
 //
 // References:
 //    [1] A. Girard. "Reachability of uncertain linear systems using zonotopes", HSCC 2005, LNCS
@@ -33,8 +28,9 @@
 // Last update:   23-December-2026
 // Reviewed:      ---
 
-// CORA authors: Matthias Althoff, Mark Wetzlinger
-// CORA: contDynamics/@linearSys/private/priv_reach_standard.m
+// CORA.cpp only: CORA's steps are those of priv_reach_standard, without the rounding errors
+// CORA.cpp: coracpp/linearSys/reach_standard_sound
+// CORALean: ContDynamics/LinearSys/Operations/ReachStandardSoundFloat.lean
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
@@ -42,19 +38,14 @@
 #include "cora/dynamics/dynamics/algorithms/steps.h"
 #include "cora/dynamics/dynamics/cont_dynamics.h"
 #include "cora/dynamics/linear_sys/linear_sys.h"
-#include "cora/global/error.h"
-#include "cora/sets/interval/interval.h"
 #include "cora/sets/poly_zonotope/poly_zonotope.h"
 #include "cora/sets/zonotope/zonotope.h"
 #include "dynamics/linear_sys/private/priv.h"
+#include "dynamics/linear_sys/private/priv_reach_standard_recurrence.h"
 #include "dynamics/linear_sys/private/priv_reach_standard_sound.h"
-#include "dynamics/linear_sys/private/priv_standard_stepper.h"
 #include "global/horizon_step.h"
 
-#include <mutex>
 #include <optional>
-#include <set>
-#include <string>
 #include <utility>
 
 using namespace cora::sets;
@@ -105,26 +96,6 @@ class SoundSteps {
     int k_ = 0;
 };
 
-
-// The recurrence ----------------------------------------------------------------------------------
-
-/// Tells once per obstacle and process that the recurrence runs in place of the proven steps.
-void aux_warn_unproven(const char *obstacle) {
-    static std::mutex mutex;
-    static std::set<std::string> told;
-    {
-        const std::scoped_lock lock(mutex);
-        if (!told.insert(obstacle).second) {
-            return;
-        }
-    }
-    warn(Warning::unsound,
-         std::string("the proven steps do not take ") + obstacle +
-             " yet; the recurrence runs instead: its sets are not proven (proven is false), leave "
-             "out the rounding errors and can differ from those of one system and one zonotope in "
-             "float64 on the CPU without a gradient");
-}
-
 } // namespace
 
 
@@ -140,17 +111,14 @@ Steps<> Standard::start(const LinearSys &sys, const ReachProblem<> &problem) con
     if (obstacle == nullptr) {
         return Steps<>(SoundSteps(sys, problem, alg));
     }
-    // 4. else, with a warning, the recurrence: the matrices of the step and the inputs, once
-    aux_warn_unproven(obstacle);
-    return Steps<>(StandardStepper<Zonotope>(sys, problem, alg));
+    // 4. else the recurrence, which warns
+    return priv_standard_recurrence(sys, problem, alg, obstacle);
 }
 
 Steps<PolyZonotope> Standard::start(const LinearSys &sys,
                                     const ReachProblem<PolyZonotope> &problem) const {
-    // 1. the proven steps take zonotopes only: the recurrence, with a warning
-    aux_warn_unproven("a polynomial zonotope");
-    return Steps<PolyZonotope>(
-        StandardStepper<PolyZonotope>(sys, problem, on_horizon(*this, problem.t_final)));
+    // 1. the proven steps take zonotopes only: the recurrence
+    return priv_standard_recurrence(sys, problem, on_horizon(*this, problem.t_final));
 }
 
 } // namespace cora::dynamics::alg

@@ -2,11 +2,11 @@
 //
 // A halfspace polytope holds a point if every row holds, decided exactly (priv_contains_exact), and
 // a set if the set's bound along every row (an equality both ways), rounded up, is at most the
-// offset (priv_rows_hold, a proof for zonotopes, polynomial zonotopes and intervals). A given tol
-// relaxes both, absolute, and is outside the proof. Every other form (vertices, other sets) is
-// decided by priv_contains_solver, without a proof. R^n holds everything and is held only by
-// itself; the empty set holds only the empty set. Points are decided one by one; only the verdict
-// is returned. Not a batch. Data that is not finite is refused.
+// offset (priv_rows_hold, a proof where priv_takes_row_bounds). A given tol relaxes both,
+// absolute, and is outside the proof. Every other form (vertices, other sets) is decided by
+// priv_contains_solver, without a proof. R^n holds everything and is held only by itself; the
+// empty set holds only the empty set. Points are decided one by one; only the verdict is returned.
+// Not a batch. Data that is not finite is refused.
 //
 // Syntax:
 //           mask = P.contains(p);
@@ -44,6 +44,7 @@
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/global/error.h"
+#include "cora/global/linprog.h"
 #include "cora/global/settings.h"
 #include "cora/global/tensor/tensor.h"
 #include "cora/global/tensor/tolerance.h"

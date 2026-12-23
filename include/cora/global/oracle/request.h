@@ -49,6 +49,10 @@
 #include <vector>
 
 namespace cora::lean {
+
+class ConPolyZono;
+
+
 // The operands ------------------------------------------------------------------------------------
 
 /// A request operand in wire form, built implicitly from the types an op takes.
@@ -119,6 +123,9 @@ struct Wire {
 
     /// An argument that is a capsule.
     Wire(const Capsule &C);
+
+    /// An argument that is a constrained polynomial zonotope.
+    Wire(const ConPolyZono &S);
 
     /// An argument that is a list of tensors.
     Wire(const std::vector<Tensor> &Ts);
