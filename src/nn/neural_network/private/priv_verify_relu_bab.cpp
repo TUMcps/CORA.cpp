@@ -200,7 +200,7 @@ int ConZonotopeBounding::aux_relu_bab_polytope(NnProblem &problem, int64_t p,
                                                const std::vector<int64_t> &order_, const Tensor &ci,
                                                std::map<std::string, double> &stats) {
     // 1. the search's dtype, the numbers of factors and splittable neurons, the input's size
-    const DType dtype = problem.options().dtype;
+    const DType dtype = problem.search_dtype();
     const int64_t q = net_->q, U = int64_t(order_.size()), n0 = in.c.shape()[1];
 
     // 2. the polytope's rows a_k y - b_k as base_k + w_k beta, beta in [-1, 1]^q

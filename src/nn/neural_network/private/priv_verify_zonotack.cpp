@@ -8,10 +8,10 @@
 // combination of pieces a child; 4. Prop. 2 per child: the unsafe outputs and the child's rows as
 // factor constraints, bounded by Fourier-Motzkin, the hull over the polytopes, the input rescaled
 // to that interval and propagated again (refinement_max_iter - 1 times). An empty child is
-// verified, a point child queued; the rows keep the input factors after every pass. Two repairs
-// are options (on): drop_dummy_duplicates, remember_point_splits_only (docs/nn_verification.md).
-// Out of memory: fewer ReLU rows, then half the batch.
-// Phase 2 adds to the check zonotope-alpha's slopes, CROWN's bound and the dual certificate.
+// verified, a point child queued; the rows keep the input factors after every pass. A dummy split
+// drops its duplicate child only. A child remembers its neuron's side at a point center, or with
+// its rows raised (remember_point_splits_only). Out of memory: fewer ReLU rows,
+// then half the batch. Phase 2 adds zonotope-alpha's slopes, CROWN's bound, the dual certificate.
 //
 // See also: priv_zono_batch.h, priv_verify.h, docs/nn_verification.md
 //
@@ -1063,13 +1063,8 @@ ConZonotopeBounding::aux_refine(const Tensor &ci, const Tensor &si, const Artifa
     const Tensor C_all = Tensor::stack(Cs, 1).reshape({B * H, 2 * ps, q});
     const Tensor d_all = Tensor::stack(ds, 1).reshape({B * H, 2 * ps});
     const Tensor ids_all = Tensor::stack(idss, 1).reshape({B * H, ps});
-    // the children kept: all but a dummy split's duplicate (CORA: none of a dummy split's)
-    const Tensor dropped = o_.drop_dummy_duplicates
-                               ? Tensor::stack(dups, 1)
-                               : (ps > 0 ? split.dummy.any(1) : split.dummy.zeros_like({B}))
-                                     .expand_dims(1)
-                                     .broadcast_to({B, H});
-    const std::vector<int64_t> keep = priv_where((1.0 - dropped).reshape({B * H}));
+    // the children kept: all but a dummy split's duplicate
+    const std::vector<int64_t> keep = priv_where((1.0 - Tensor::stack(dups, 1)).reshape({B * H}));
     const std::vector<int64_t> parent = priv_rows_of(keep, H);
     Tensor C = C_all.take(keep, 0), d = d_all.take(keep, 0);
     if (At.defined()) {

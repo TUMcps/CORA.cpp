@@ -1,13 +1,12 @@
-// test_neural_network_verify_witness - CORA's verify with and without the three soundness repairs
+// test_neural_network_verify_witness - verify where three steps of CORA's verify are unsound
 //
 // 60 random 2-input ReLU networks (2-k-k-2, k in 4..8), each with an unsafe set y_0 - y_1 <= t at
 // the 0.2% quantile of sampled outputs: every instance has unsafe inputs, so "unsat" is wrong. The
 // options are CORA's preset with one neuron split, eight ReLU rows and three error slots (an
-// interval center), which reach all three unsound steps of CORA's verify. With the repairs on
-// (the default), no verdict is wrong; with drop_dummy_duplicates off (CORA's isDummySplit: the
-// children of a dummy split counted as verified) some are, so the test sees what it guards. The
-// counts of each repair off are printed (the Python reference found 2 for the stale factors and 40
-// for the dummy splits of its 60 networks, 0 for the interval center).
+// interval center), which reach all three unsound steps of CORA's verify. No verdict is wrong, on
+// every backend, with a split's side remembered at a point center only and, its rows raised, under
+// an interval center too (remember_point_splits_only). CORA's isDummySplit (the children of a dummy
+// split counted as verified) gave 16 of them a wrong unsat.
 
 // Authors:       Claude Opus 5.5
 // Written:       21-November-2026
@@ -32,6 +31,7 @@
 #include <cstddef>
 #include <cstdint>
 #include <iostream>
+#include <string>
 #include <vector>
 
 using namespace cora;
@@ -106,16 +106,33 @@ NnVerifyOptions aux_options() {
     return o;
 }
 
-/// The number of wrong unsat verdicts of the 60 instances under the options.
-int aux_wrong(const NnVerifyOptions &o) {
-    int wrong = 0;
-    for (int seed = 0; seed < kNetworks; ++seed) {
+/// The runs of the instances under some options.
+struct Runs {
+    int wrong = 0;                ///< unsat, though the instance has unsafe inputs
+    std::vector<double> children; ///< per instance the children of its refinements
+};
+
+/// The runs of the first `networks` instances under the options.
+Runs aux_runs(const NnVerifyOptions &o, int networks = kNetworks) {
+    Runs runs;
+    for (int seed = 0; seed < networks; ++seed) {
         const Instance inst = aux_instance(seed);
-        if (inst.net.verify(inst.property, 20, o).status == "unsat") {
-            ++wrong;
-        }
+        const NnVerifyResult r = inst.net.verify(inst.property, 20, o);
+        runs.wrong += r.status == "unsat" ? 1 : 0;
+        runs.children.push_back(r.stats.count("boxes") ? r.stats.at("boxes") : 0.0);
     }
-    return wrong;
+    return runs;
+}
+
+/// Both rules for a split's side: at a point center only, and everywhere with raised rows.
+void remembered_splits(const std::string &b) {
+    const int networks = b == "lean" ? 20 : kNetworks; // lean is slower
+    NnVerifyOptions point = aux_options(), raised = point;
+    raised.remember_point_splits_only = false;
+    const Runs at_points = aux_runs(point, networks), everywhere = aux_runs(raised, networks);
+    check(at_points.wrong == 0, b + ": no instance with unsafe inputs is unsat");
+    check(everywhere.wrong == 0, b + ": nor with every split remembered, its rows raised");
+    check(at_points.children != everywhere.children, b + ": the rules differ on some instance");
 }
 
 } // namespace
@@ -124,29 +141,18 @@ int aux_wrong(const NnVerifyOptions &o) {
 // ===========================================  MAIN  =========================================== //
 
 int main() {
-    const NnVerifyOptions repaired = aux_options();
-    const int wrong = aux_wrong(repaired);
-    std::cout << "repaired: " << wrong << " wrong of " << kNetworks << "\n";
-    check(wrong == 0, "the repaired verify answers no instance with unsafe inputs unsat");
-    // each repair off, CORA's step
-    NnVerifyOptions dummy = repaired, center = repaired;
-    dummy.drop_dummy_duplicates = false;
-    center.remember_point_splits_only = false;
-    const int wrong_dummy = aux_wrong(dummy);
-    std::cout << "dummy splits as CORA: " << wrong_dummy << " wrong\n"
-              << "interval-center splits as CORA: " << aux_wrong(center) << " wrong\n";
-    check(wrong_dummy > 0, "CORA's dummy splits answer some instance with unsafe inputs unsat");
+    test::for_each_backend([](const std::string &b) { remembered_splits(b); });
     // Phase 2's slopes, backward bound, dual certificate, look-ahead and chord rows: none unsat
-    NnVerifyOptions phase2 = repaired;
+    NnVerifyOptions phase2 = aux_options();
     phase2.bounding_method = "zonotope-alpha";
     phase2.backward_bound = true;
     phase2.dual_certificate = true;
     phase2.neuron_split_heuristic = "fsb";
     phase2.relu_constraint_faces = "triangle";
-    const int wrong2 = aux_wrong(phase2);
+    const int wrong2 = aux_runs(phase2).wrong;
     phase2.alpha_method = "crown";
     phase2.optimize_gap = 0.5;
-    const int wrong3 = aux_wrong(phase2);
+    const int wrong3 = aux_runs(phase2).wrong;
     std::cout << "phase 2, alpha-CROWN within a gap of 0.5: " << wrong3 << " wrong\n";
     check(wrong3 == 0, "alpha-CROWN within optimize_gap is sound");
     std::cout << "phase 2: " << wrong2 << " wrong of " << kNetworks << "\n";

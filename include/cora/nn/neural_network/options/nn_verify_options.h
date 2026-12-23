@@ -130,9 +130,9 @@ struct NnVerifyOptions {
     int64_t memory_budget = 0;                          ///< bytes per set; 0: 1 GiB
     int64_t batch_memory_budget = 0; ///< bytes per batch of sets; 0: memory_budget
     std::string device;              ///< where the network goes ("cpu", "cuda"); empty: its own
-    /// The search dtype, an option of verify.
-    // NOLINTNEXTLINE(backend): the search dtype is an option of verify
-    DType dtype = DType::float32;
+    /// The search dtype, taken as it is or refused. Not set: float32, on the lean backend float64
+    /// (it has no float32).
+    std::optional<DType> dtype;
     // the bounding "conzonotope" and its names
     std::string refinement_method = "zonotack";        ///< or "naive"
     std::string bab_falsification_method = "zonotack"; ///< or "center", "fgsm"
@@ -208,8 +208,8 @@ struct NnVerifyOptions {
     /// Look-ahead branching: the children of a node's best crown_bab_fsb neurons by BaBSR's score
     /// are bounded by one pass each, the neuron of the best worse child taken (<= 1: BaBSR's).
     int64_t crown_bab_fsb = 0;
-    /// The steps in the search dtype (dtype), each batch's best slopes and multipliers evaluated
-    /// once more in float64 (only those bounds decide); false: every step in float64.
+    /// The steps in the search dtype (dtype); false: in float64. Either way each batch's best
+    /// slopes and multipliers are evaluated once more in float64, and only those bounds decide.
     bool crown_bab_search = false;
     int64_t crown_bab_memory_budget = 0; ///< the bytes of one batch's passes; 0: half the batch's
     /// The number of witnesses of the CROWN branch and bound.
@@ -231,8 +231,9 @@ struct NnVerifyOptions {
     std::string affine_bab_slopes = "crown";
     double affine_bab_time_share = 0.5; ///< of the time left, at most, per polytope
     int64_t affine_bab_steps = 0;       ///< then steps by a line search on a node's multipliers
-    bool affine_bab_search = true;      ///< the steps in the search dtype, float64 decides
-    int64_t affine_bab_bisections = 8;  ///< of a step's line search
+    /// The steps in the search dtype; false: in float64, whose bound decides either way.
+    bool affine_bab_search = true;
+    int64_t affine_bab_bisections = 8; ///< of a step's line search
     int64_t affine_bab_polyak = 2; ///< steps of Polyak's size toward the margin, from the parent's
     int64_t affine_bab_batch = 16384; ///< nodes bounded at once at most (fewer if memory asks)
     /// The check's rounds of CROWN's bounds of the layer inputs (0: none), as relu-bab's root.
@@ -259,9 +260,9 @@ struct NnVerifyOptions {
     bool fold_one_group = false;     ///< a property folded in one group is folded as well
     bool parts_second_round = false; ///< the parts left open by their share: once more
     bool folded_rounding = false;    ///< folded_margin plus the bounds' float64 rounding bound
-    // the repairs of unsound steps (docs/nn_verification.md), on by default
-    bool drop_dummy_duplicates = true;      ///< a dummy split drops its duplicate child only
-    bool remember_point_splits_only = true; ///< a split bound is remembered at a point center only
+    /// A child of a split neuron remembers its side of zero at a point center only; false: under an
+    /// interval center too, its rows raised by the neuron's error radius. Both are sound.
+    bool remember_point_splits_only = true;
 
     /// Fails with wrong_field_value for an unknown name of a strategy or an option.
     void validate() const;

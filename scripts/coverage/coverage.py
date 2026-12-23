@@ -27,7 +27,8 @@ Checks:
           has a tag or a reason; no row falls below its committed status; no row becomes oracle debt;
           every suggestion (`suggestions` of coracpp-algorithms.json) is property tested and names what
           checks it; every source file that an ARCH-COMP or VNN-COMP instance executes is tagged to a row or is
-          in a kind that is not counted (coracpp-algorithms.json, "excluded")
+          in a kind that is not counted (coracpp-algorithms.json, "excluded"), whose files carry no tag unless
+          the kind says `whatever_tags`
 
 Exit code:
           0 if all holds (or the files are written), else 1 with what is wrong.
@@ -188,7 +189,8 @@ of [coracpp-algorithms.json](coracpp-algorithms.json); [coracpp-algorithms.md](c
 them with their status and files. A source names its row with `// CORA.cpp: <key>`, a test with the same
 line, `// PROPERTY:` or `// ORACLE:`; the status is computed as for a CORA row. The same file lists the kinds of
 files that are not algorithmic and not counted in panel (b) of the status figure (Python bindings, tensor
-operations and backends, threads, options, errors, display, settings, class plumbing); `coverage.py --check` fails
+operations and backends, threads, options, errors, display, settings, class plumbing); the bindings and the
+registries of names are left out whatever tags their files carry. `coverage.py --check` fails
 for an executed file that is tagged to no row and is in none of these kinds.
 """
 
@@ -531,7 +533,8 @@ def oracle_debt(status, lean, apart=()):
 
 def algorithms_of(root):
     """`(rows, excluded, problems)` of docs/coverage/coracpp-algorithms.json: `rows` is
-    `{key: {"description", "cora"?}}`, `excluded` the list of `{"kind", "reason", "paths"}`."""
+    `{key: {"description", "cora"?}}`, `excluded` the list of `{"kind", "reason", "paths",
+    "whatever_tags"?}`; with `whatever_tags` a file of the kind is not counted even if it has tags."""
     path = Path(root) / FOLDER / LEDGER_FILE
     where, problems = f"{FOLDER}/{LEDGER_FILE}", []
     if not path.is_file():
@@ -574,6 +577,11 @@ def file_ledger(root, name):
     return [path for kind, path, _ in tags_of(Path(root), Path(root) / name, True) if kind == "CORA.cpp"]
 
 
+def excluded_whatever_tags(path, excluded):
+    """The kind of an excluded entry with `whatever_tags` whose pattern the file matches, or None."""
+    return excluded_kind(path, [entry for entry in excluded if entry.get("whatever_tags")])
+
+
 def classification_problems(root, groups, rows, excluded, evidence):
     """What keeps the counted lines from being all of the algorithmic ones: an executed file that is neither tagged
     to a row nor in an excluded kind, a file that is both, a pattern that matches no file, a ledger row that no
@@ -591,7 +599,7 @@ def classification_problems(root, groups, rows, excluded, evidence):
         if not keys and not kind:
             out.append(f"{name}: executed by an instance, but tagged to no row (`// CORA: <path>.m`, "
                        f"`// CORA.cpp: coracpp/<area>/<name>`) and in no excluded kind of {where}")
-        elif keys and kind:
+        elif keys and kind and not excluded_whatever_tags(name, excluded):
             out.append(f"{name}: is in the excluded kind `{kind}` of {where} and tagged to a row")
     # a pattern that matches no source is stale
     if excluded:

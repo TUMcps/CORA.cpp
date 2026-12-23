@@ -4,10 +4,11 @@
 
 // Authors:       Claude Sonnet 5.6
 // Written:       22-December-2026
-// Last update:   22-December-2026
+// Last update:   23-December-2026
 // Reviewed:      ---
 
 // CORA.cpp only: CORALean's domain check of the nonlinear reach (DynExpr.isRegularCheck).
+// CORA.cpp: coracpp/expr/enclose
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 

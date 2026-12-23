@@ -8,10 +8,11 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Sonnet 5.6
 // Written:       21-December-2026
-// Last update:   22-December-2026
+// Last update:   23-December-2026
 // Reviewed:      ---
 
 // CORA.cpp only: CORA lifts and intersects any contSet; here the two classes of a Region
+// PROPERTY: coracpp/hybridAutomaton/regions
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 

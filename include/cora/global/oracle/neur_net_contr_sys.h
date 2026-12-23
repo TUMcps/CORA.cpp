@@ -1,6 +1,8 @@
 // neur_net_contr_sys - lean::NeurNetContrSys, the closed loop of a nonlinear plant by CORALean
 //
 // verify_closed_loop decides as NeurNetContrSys::verify from the given verdicts of its parts.
+// NeurNetContrSys::verify and verify_poly compute the verdicts themselves, with the reach and the
+// checks of CORALean.
 //
 // Syntax:
 //           lean::NeurNetContrSys loop(plant, layers, 1, dt);
@@ -23,7 +25,7 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Sonnet 5.6
 // Written:       13-November-2026
-// Last update:   22-December-2026
+// Last update:   23-December-2026
 // Reviewed:      ---
 
 #pragma once
@@ -35,6 +37,7 @@
 #include "cora/global/json.h"
 #include "cora/global/oracle/neural_network.h"
 #include "cora/global/oracle/poly_zonotope.h"
+#include "cora/global/oracle/request.h"
 #include "cora/global/oracle/zonotope.h"
 
 #include <cstdint>
@@ -44,6 +47,7 @@
 #include <vector>
 
 namespace cora::lean {
+// The runs of a loop ------------------------------------------------------------------------------
 
 /// The sets of a closed loop: at the end of every control period, and over and at the end of every
 /// step, in the states of the plant.
@@ -59,6 +63,26 @@ struct ClosedLoopPolyReach {
     std::vector<cora::lean::PolyZonotope> time_interval; ///< over each step
     std::vector<cora::lean::PolyZonotope> time_point;    ///< at the end of each step
 };
+
+/// A specification of a closed loop: the polytope A x <= b of the kind safeSet, unsafeSet or
+/// invariant, checked at the times of its window (none: always).
+struct ClosedLoopSpec {
+    cora::Tensor A;                                  ///< the halfspaces (p, n)
+    cora::Tensor b;                                  ///< their offsets (p)
+    std::string kind;                                ///< safeSet, unsafeSet or invariant
+    std::optional<std::pair<double, double>> window; ///< the closed time window
+};
+
+/// The verdict of verifyReach: whether every specification is proven, the boxes reached and the
+/// boxes (lo, hi) of the verified leaves of the splits.
+struct ClosedLoopReachVerdict {
+    bool verified = false; ///< every run of the loop meets every specification
+    int64_t reached = 0;   ///< the sets reached: the whole one and the pieces
+    std::vector<std::pair<cora::Tensor, cora::Tensor>> leaves; ///< the boxes of the leaves
+};
+
+
+// The loop ----------------------------------------------------------------------------------------
 
 /// The closed loop of a nonlinear plant and a neural network controller, computed by CORALean.
 class NeurNetContrSys {
@@ -83,7 +107,32 @@ class NeurNetContrSys {
                const dynamics::alg::Linearization &alg, const std::string &poly_method = "singh",
                const std::string &regression_error = "") const;
 
+    /// verify's verdict from X0 with nothing supplied (neurNetContrSys.verifyReach): the steps of
+    /// alg.time_step over periods of dt up to t_final (both whole numbers of steps), the pieces
+    /// cut at `cuts`, one per cut box depth first, up to `depth` levels.
+    ClosedLoopReachVerdict verify(const Zonotope &X0, const std::optional<Zonotope> &U,
+                                  double t_final, const dynamics::alg::Linearization &alg,
+                                  const std::vector<ClosedLoopSpec> &specs, int64_t depth,
+                                  const std::vector<int64_t> &cuts,
+                                  const std::string &poly_method = "singh") const;
+
+    /// verify's verdict from the polynomial zonotope X0 (neurNetContrSys.verifyReachPoly).
+    ClosedLoopReachVerdict verify_poly(const PolyZonotope &X0, const std::optional<Zonotope> &U,
+                                       const std::vector<double> &time_steps, int periods,
+                                       const dynamics::alg::Linearization &alg,
+                                       const std::vector<ClosedLoopSpec> &specs, int64_t depth,
+                                       const std::vector<int64_t> &cuts,
+                                       const std::string &poly_method = "singh",
+                                       const std::string &regression_error = "") const;
+
   private:
+    /// The operands that verifyReach and verifyReachPoly share.
+    std::vector<Operand> verify_request(const std::optional<Zonotope> &U,
+                                        const std::vector<ClosedLoopSpec> &specs, int64_t depth,
+                                        const std::vector<int64_t> &cuts,
+                                        const std::string &poly_method, const Json &layers,
+                                        const std::string &dtype) const;
+
     int64_t n_, m_, external_;
     double dt_;
     Json f_;

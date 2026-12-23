@@ -11,10 +11,11 @@
 
 // Authors:       Claude Opus 5.6
 // Written:       22-December-2026
-// Last update:   ---
+// Last update:   23-December-2026
 // Reviewed:      ---
 
 // PROPERTY: hybridDynamics/@location/potInt.m
+// PROPERTY: coracpp/location/pin_crossing
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 

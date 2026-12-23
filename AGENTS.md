@@ -164,6 +164,7 @@ The MCP server (`cora-mcp`, `cora.mcp`) serves the project docs through its tool
 - `Loss`: A training method as a composable loss over a batch.
 - `MaxPool2d`: The max pooling of each window per channel, as rounds of pairwise maxima b + relu(a - b): a layer of several steps.
 - `NeuralNetwork`: A feed-forward network of affine layers and activations, on points and sets.
+- `NnVerifyOptions`: The options of verify: the strategies by name, the search and the bounds, the memory.
 - `OptimizerOptions`: SGD or Adam, mapped onto torch's SGD and Adam (optimizer.h).
 - `Product`: The product of the two halves of the inputs, [a .* b; 0]  for  x = [a; b], neuron by neuron: an activation layer.
 - `ReLU`: The rectified linear unit, max(x, 0), neuron by neuron: an activation layer.
@@ -280,7 +281,7 @@ ok = spec.check_points(points, times)
 
 Examples: `examples/cpp/example_linear_reach_03_specification.cpp`, `examples/python/example_linear_reach_03_specification.py`
 
-### nn: `NeuralNetwork.evaluate`, the outputs of a network at points, and an enclosure of them over a set
+### nn: `NeuralNetwork.evaluate`, an enclosure of the outputs of a network over a set
 
 ```cpp
 y = nn.evaluate(x);

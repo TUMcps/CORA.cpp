@@ -23,6 +23,9 @@
 // PROPERTY: nn/@neuralNetwork/evaluateZonotopeBatch_.m
 // PROPERTY: coracpp/neuralNetwork/crown_windows
 // PROPERTY: coracpp/neuralNetwork/crown_product_planes
+// PROPERTY: coracpp/neuralNetwork/product_planes
+// PROPERTY: coracpp/neuralNetwork/softmax_upper_line
+// PROPERTY: coracpp/neuralNetwork/zono_line_jacobians
 // PROPERTY: coracpp/neuralNetwork/lean_root_check
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
@@ -764,9 +767,10 @@ void affine_bab_verdicts(const std::string &b) {
             AffineBabOptions o;
             o.batch = net_i % 2 == 0 ? 6 : 4096; // a few nodes at once: the parts' slicing
             o.steps = net_i % 3;
-            o.polyak = net_i % 2 == 0 ? 2 : 0;        // Polyak's steps, the line search, or none
-            o.search = b != "lean" && net_i % 2 == 1; // the steps in float32 where there is
-            o.search_dtype = DType::float32;
+            o.polyak = net_i % 2 == 0 ? 2 : 0; // Polyak's steps, the line search, or none
+            if (b != "lean" && net_i % 2 == 1) {
+                o.search_dtype = DType::float32; // the steps in float32 where there is
+            }
             o.deadline = now_seconds() + 5;
             const int res = priv_affine_bab(t, out, net, ZonoBounds{}, row, offset, o, stats);
             decided += res;
@@ -1950,7 +1954,9 @@ void fourier_motzkin(const std::string &b) {
           b + ": the bounds tighten the unit box");
 }
 
-/// The switches of CORA's verify run: repairs off, naive, fgsm, neuron splits, the dual-iter name.
+/// The switches of CORA's verify run: every split remembered, naive, fgsm, neuron splits, the
+/// dual-iter name. With every split remembered (variant 1) this safe instance may stay "unknown": a
+/// child beyond a side it holds is not recognised as empty (docs/nn_verification.md).
 void switches(const std::string &b) {
     Rng rng(11);
     const NeuralNetwork nn = aux_network(rng, {3, 6, 6, 2}, Activation::relu);
@@ -1963,9 +1969,9 @@ void switches(const std::string &b) {
         o.num_relu_constraints = 4;
         o.num_approx_err = 3;
         if (variant == 1) {
-            o.drop_dummy_duplicates = o.remember_point_splits_only = false;
+            o.remember_point_splits_only = false;
         }
-        // one switch per variant, the repairs off in the first
+        // one switch per variant, none in the first
         if (variant == 2) {
             o.refinement_method = "naive";
         }
@@ -1994,8 +2000,11 @@ void switches(const std::string &b) {
             o.refinement_min_move = 0.05;
         }
         // close enough to the outputs that the first interval needs the refinement
-        const NnVerifyResult r = nn.verify(aux_below(3, 2, -0.3, 0.3, least - 0.1), 20, o);
-        check(r.status == "unsat" && r.stats.count("artifacts_seconds") == 1,
+        const bool ends = variant != 1;
+        const NnVerifyResult r =
+            nn.verify(aux_below(3, 2, -0.3, 0.3, least - 0.1), ends ? 20 : 2, o);
+        check((ends ? r.status == "unsat" : r.status != "sat") &&
+                  r.stats.count("artifacts_seconds") == 1,
               b + ": the variant " + std::to_string(variant) + " verifies after a refinement");
     }
 }
@@ -2410,6 +2419,40 @@ NnProperty aux_many_cases(const NeuralNetwork &nn, int64_t C, double w, double d
     return p;
 }
 
+/// The search dtype: float32, on lean float64; a set one is taken as it is, or refused.
+void search_dtypes(const std::string &b) {
+    Rng rng(41);
+    const NeuralNetwork nn = aux_network(rng, {2, 5, 5, 2}, Activation::relu);
+    const NnProperty p = aux_below(2, 2, -0.2, 0.2, aux_least_output(nn, rng, 2, -0.2, 0.2) - 1.0);
+    const DType usual = b == "lean" ? DType::float64 : DType::float32;
+    NnVerifyOptions o;
+    check(!o.dtype && NnProblem(nn, p, o, nullptr).search_dtype() == usual,
+          b + ": the search dtype that is not set");
+    o.dtype = DType::float64;
+    check(NnProblem(nn, p, o, nullptr).search_dtype() == DType::float64, b + ": float64 is taken");
+    // float32, which lean does not have
+    o.dtype = DType::float32;
+    if (b == "lean") {
+        check(test::raises([&] { nn.verify(p, 20, o); }, Error::not_supported, "float64 only"),
+              "lean refuses float32");
+    } else {
+        check(NnProblem(nn, p, o, nullptr).search_dtype() == DType::float32,
+              b + ": float32 is taken");
+    }
+    // the presets of every refinement leave it open and run on every backend
+    for (const std::string name :
+         {"acasxu_2023", "sat_relu", "safenlp_2024", "relusplitter_2026", "vit_2023", "yolo_2023",
+          "cifar100_2024", "nn4sys", "vggnet16_2022", "lsnc_relu"}) {
+        NnVerifyOptions preset = vnncomp_options(name);
+        check(!preset.dtype, name + ": the preset sets no search dtype");
+        preset.memory_budget = 0;
+        preset.falsification_order = "bound-first";
+        check(nn.verify(p, 60, preset).status == "unsat", b + ": the preset of " + name + " runs");
+    }
+    check(nn.verify(p, 20, cora_vnncomp_options("test")).status == "unsat",
+          b + ": CORA's preset runs");
+}
+
 /// Many cases of few polytopes (300, 600 rows): the attack's margins per case and the branch and
 /// bound in chunks of cases decide as with all polytopes at once, within the memory budget.
 void many_cases(const std::string &b) {
@@ -2461,6 +2504,7 @@ int main() {
         switches(b);
         deadlines(b);
         many_cases(b);
+        search_dtypes(b);
         targeted_attacks(b);
         sign_windows(b);
         pgd_momentum_steps(b);

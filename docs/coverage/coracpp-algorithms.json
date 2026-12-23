@@ -21,8 +21,8 @@
   "coracpp/expr/enclose": {
    "description": "Range that contains every value of an expression over an interval (Expr::enclose): the interval extension of CORALean's trees at nearest, with their derivative and domain check (sound by DynExpr.encloseFloat_mem_of_isInDomain)"
   },
-  "coracpp/expr/eval": {
-   "description": "Value of an expression at tensors (a batch of points), node by node"
+  "coracpp/expr/evalPoint": {
+   "description": "Value of an expression at tensors (a batch of points), node by node: a float value with no enclosure"
   },
   "coracpp/expr/range": {
    "description": "Ranges of Expr::enclose for the operations that CORALean's trees lack: asin, acos, the hyperbolic functions, their inverses and real powers"
@@ -143,6 +143,15 @@
     "contDynamics/@neurNetContrSys/reach.m"
    ]
   },
+  "coracpp/neurNetContrSys/falsify_runs": {
+   "description": "A violating sample of the random runs, confirmed by a reach from its start: the verdict falsified carries no guarantee",
+   "cora": [
+    "contDynamics/@neurNetContrSys/verify.m"
+   ]
+  },
+  "coracpp/neurNetContrSys/split_rule": {
+   "description": "The dimension a box of verify is cut at, by sensitivity: the halves cover the box for any dimension"
+  },
   "coracpp/neuralNetwork/crown_bab": {
    "description": "The ReLU splits of verify with CROWN's node bound (crown-bab) and on the root's affine form (affine-bab)"
   },
@@ -158,8 +167,20 @@
   "coracpp/neuralNetwork/lean_root_check": {
    "description": "The check of the root by a zonotope of the moved inputs only"
   },
-  "coracpp/neuralNetwork/zono_activations": {
-   "description": "The batched zonotope's lines, softmax line and product planes without a CORALean theorem"
+  "coracpp/neuralNetwork/zono_lines": {
+   "description": "The line of an activation in the batched zonotope, picked by its name"
+  },
+  "coracpp/neuralNetwork/zono_line_jacobians": {
+   "description": "The derivatives of the activations' lines in their bounds, for the reverse pass"
+  },
+  "coracpp/neuralNetwork/zono_bounds_line": {
+   "description": "The line of the sigmoid and tanh by the secant and the extreme points, with its derivatives"
+  },
+  "coracpp/neuralNetwork/softmax_upper_line": {
+   "description": "The upper line of a softmax on the inputs of its exponentials (the backward pass)"
+  },
+  "coracpp/neuralNetwork/product_planes": {
+   "description": "The planes of a product per row: the set's line mixed with McCormick's (the backward pass)"
   },
   "coracpp/neuralNetwork/split_memory": {
    "description": "The clamps of a layer's bounds by remembered neuron splits"
@@ -195,7 +216,13 @@
    ]
   },
   "coracpp/nonlinearSys/derivative_evaluation": {
-   "description": "Dynamics f, Jacobians, Hessians and interval enclosures of f and its second and third derivatives of a nonlinear system (CORA calls the handles that derivatives.m writes)",
+   "description": "Values of f, its Jacobian and its Hessian at points of a nonlinear system, and the third derivatives and their ranges, which have no CORALean theorem (CORA calls the handles that derivatives.m writes)",
+   "cora": [
+    "contDynamics/@contDynamics/derivatives.m"
+   ]
+  },
+  "coracpp/nonlinearSys/enclosure": {
+   "description": "Ranges of f and of its Hessian over a box of states and inputs, and the columns of the variables: the interval extension of CORALean's trees (DynExpr.encloseFloat_mem_of_isInDomain)",
    "cora": [
     "contDynamics/@contDynamics/derivatives.m"
    ]
@@ -215,6 +242,9 @@
   },
   "coracpp/polytope/factor_rows": {
    "description": "Polytope in the coordinates of an interval: rescale, scale, select and stack columns and rows"
+  },
+  "coracpp/polytope/select_rows": {
+   "description": "The rows of a polytope at the given positions: any choice is a superset (CORALean's selectRows)"
   },
   "coracpp/polytope/solver_programs": {
    "description": "The programs' answers without a certificate: Chebyshev center, hull membership, extreme points, the points of maxima and supports, the boundedness check before an enumeration, programs without variables"
@@ -254,6 +284,57 @@
   },
   "coracpp/zonotope/full_dim_tolerance": {
    "description": "Full dimension and span of a zonotope up to a relative tolerance"
+  },
+  "coracpp/neuralNetwork/evaluate_points": {
+   "description": "The outputs of a network at points and the derivatives of the activations, in plain floating point"
+  },
+  "coracpp/neuralNetwork/evaluate_factors": {
+   "description": "A network on a polynomial zonotope with the errors as new factors, or with layers of order above 1"
+  },
+  "coracpp/neuralNetwork/floor_line": {
+   "description": "The line of floor over a range, for which CORALean has no layer"
+  },
+  "coracpp/neuralNetwork/trig_lines": {
+   "description": "The range and the line of sin and cos over a range (sine activations)"
+  },
+  "coracpp/neuralNetwork/layer_pairs": {
+   "description": "A network's list of layers as the pairs of a linear map and an activation"
+  },
+  "coracpp/neuralNetwork/conv_windows": {
+   "description": "A convolution or a gather on windows side by side, for verify's input splitting"
+  },
+  "coracpp/neuralNetwork/product_layer": {
+   "description": "The product of the two halves of the inputs as a layer, and its line on a zonotope"
+  },
+  "coracpp/neuralNetwork/reciprocal_layer": {
+   "description": "The reciprocal 1 / max(x, 1) as a layer, and its line"
+  },
+  "coracpp/neuralNetwork/sign_layer": {
+   "description": "The sign as a layer, and its line"
+  },
+  "coracpp/nonlinearSys/poly_steps": {
+   "description": "The loop of the steps of a fixed step size on polynomial zonotopes"
+  },
+  "coracpp/location/pin_crossing": {
+   "description": "A hyperplane crossed at a step, read at the time point there, with its bound on the time"
+  },
+  "coracpp/hybridAutomaton/regions": {
+   "description": "The lift and the intersection of invariants and guards"
+  },
+  "coracpp/contSet/vertex_tensor": {
+   "description": "The vertices of the members of a batch as one tensor, padded by the last vertex"
+  },
+  "coracpp/polyZonotope/ids": {
+   "description": "The identifiers of the factors of polynomial zonotopes: consecutive, new and reserved"
+  },
+  "coracpp/linearSys/step_matrices": {
+   "description": "The matrices and the input solution that the steps of a linear system share"
+  },
+  "coracpp/linearSys/verify_pass_memory": {
+   "description": "The memory that a pass of verify over N steps takes"
+  },
+  "coracpp/neurNetContrSys/time_grid": {
+   "description": "The times of the control periods of a simulation"
   }
  },
  "suggestions": [
@@ -297,14 +378,64 @@
    ],
    "reason": "The split heuristics only choose which inputs or neurons verify splits; the pieces cover the set for any choice (verify_children_cover), so a poor choice costs time",
    "checked_by": "nn/neuralNetwork/verify"
+  },
+  {
+   "rows": [
+    "coracpp/neurNetContrSys/falsify_runs"
+   ],
+   "files": [
+    "src/dynamics/neur_net_contr_sys/private/priv_falsify.cpp",
+    "src/dynamics/neur_net_contr_sys/private/priv_falsify.h"
+   ],
+   "reason": "The runs and their confirmation only give the verdict falsified, which carries no guarantee: a violation needs a sample that the specification refuses and a reach from its start that does not verify",
+   "affects": "falsified",
+   "evaluation": {
+    "file": "src/dynamics/neur_net_contr_sys/private/priv_verified.h",
+    "function": "priv_verified"
+   }
+  },
+  {
+   "rows": [
+    "coracpp/neurNetContrSys/split_rule"
+   ],
+   "files": [
+    "src/dynamics/neur_net_contr_sys/split_pieces.cpp"
+   ],
+   "reason": "The choice of the cut only decides where verify splits: CORALean's verifySplitFloat is sound for any dimension, so a poor choice costs time",
+   "checked_by": "contDynamics/neurNetContrSys/verify"
   }
  ],
  "excluded": [
   {
    "kind": "bindings",
+   "whatever_tags": true,
    "reason": "the Python bindings of the C++ API: they call the algorithms, they are none",
    "paths": [
     "src/global/python/*"
+   ]
+  },
+  {
+   "kind": "registries",
+   "whatever_tags": true,
+   "reason": "names looked up in tables of registered strategies, and the clock of a deadline: no line computes what a verdict rests on",
+   "paths": [
+    "src/*_registry.cpp",
+    "include/*_registry.h"
+   ]
+  },
+  {
+   "kind": "messages",
+   "whatever_tags": true,
+   "reason": "the names of functions, the choices of arguments, the pages of help, the records of messages, the frames of an uncaught error and the version: text for the user, no set or verdict",
+   "paths": [
+    "src/global/call_name.*",
+    "src/global/choices.*",
+    "src/global/help_text.*",
+    "src/global/message.cpp",
+    "include/cora/global/message.h",
+    "src/global/stack_frames.*",
+    "src/global/version.cpp",
+    "include/cora/global/version.h"
    ]
   },
   {
@@ -338,6 +469,9 @@
    "kind": "options",
    "reason": "options: the field lists of the option structs, their checks and presets, and the algorithm types that carry them",
    "paths": [
+    "include/cora/nn/neural_network/options/nn_options.h",
+    "include/cora/dynamics/linear_sys/algorithms/reach_avoid_krylov.h",
+    "include/cora/dynamics/dynamics/algorithms/flow.h",
     "include/cora/global/options.h",
     "src/global/options_check.cpp",
     "src/nn/neural_network/private/priv_verify_options.cpp",
@@ -351,6 +485,10 @@
    "kind": "errors",
    "reason": "errors, warnings and the checks of inputs and data that raise them",
    "paths": [
+    "src/sets/zonotope/private/priv_check_box.cpp",
+    "src/sets/zonotope/private/priv_check_zonotopes.cpp",
+    "src/sets/cont_set/private/priv_check_data.cpp",
+    "src/sets/cont_set/private/priv_check_finite.cpp",
     "include/cora/global/error.h",
     "src/global/error.cpp",
     "src/dynamics/linear_sys/validate.cpp",
@@ -391,6 +529,7 @@
    "kind": "settings",
    "reason": "the switches of the input checks, per process and per thread",
    "paths": [
+    "src/global/linprog_check.cpp",
     "include/cora/global/settings.h",
     "src/global/settings.cpp"
    ]
@@ -399,6 +538,7 @@
    "kind": "plumbing",
    "reason": "class plumbing: accessors and shape queries, forwarding operators, batch masks, the wrapper of a set of unknown class, the declarations of the private helpers",
    "paths": [
+    "src/dynamics/dynamics/dynamics.cpp",
     "src/dynamics/*/basic.cpp",
     "src/sets/*/basic.cpp",
     "src/sets/*/operators.cpp",

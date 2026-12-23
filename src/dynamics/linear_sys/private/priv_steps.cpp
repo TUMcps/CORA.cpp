@@ -10,7 +10,7 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       06-November-2026
-// Last update:   22-December-2026
+// Last update:   23-December-2026
 // Reviewed:      ---
 
 // CORA authors: Matthias Althoff, Mark Wetzlinger
@@ -149,7 +149,7 @@ BlockSets priv_particular_time_varying(const LinearSys &sys, TaylorLinSys &taylo
                                        const Blocks &blocks, const Zonotope &U, double time_step,
                                        int taylor_terms) {
     // 1. an input set of the origin adds nothing (a batch has no single answer to representsa)
-    if (U.center().ndim() == 1 && U.representsa("origin")) {
+    if (U.center().ndim() == 1 && U.representsa("origin", 0.0)) {
         return priv_block_origin(U.center(), blocks);
     }
     // 2. the input set by blocks
@@ -171,7 +171,7 @@ BlockConstant priv_particular_constant(const LinearSys &sys, TaylorLinSys &taylo
                                        const Blocks &blocks, const Zonotope &U, double time_step,
                                        int taylor_terms) {
     // 1. an input set of the origin adds nothing
-    if (U.center().ndim() == 1 && U.representsa("origin")) {
+    if (U.center().ndim() == 1 && U.representsa("origin", 0.0)) {
         const BlockSets zero = priv_block_origin(U.center(), blocks);
         return {zero, zero, zero};
     }

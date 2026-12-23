@@ -21,7 +21,7 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       03-November-2026
-// Last update:   17-December-2026
+// Last update:   23-December-2026
 // Reviewed:      ---
 
 // CORA.cpp only: CORA has a default per function; CORA.cpp has one policy
@@ -130,12 +130,14 @@ inline constexpr double kAtMaxStep = 1e-12;   ///< a step this close to the maxi
 inline constexpr double kMinTimeStep = 1e-12; ///< below this step size an adaptive pass gives up
 inline constexpr double kMinWindow = 1e-6;    ///< verify: the shortest time window over the horizon
 inline constexpr double kKrylovMinTimeStep = 1e-10; ///< Krylov verify: below this step it gives up
-inline constexpr double kKrylovError = 1e-10;       ///< Krylov: default tolerance of the bound
-inline constexpr double kTaylorStepMatch = 1e-10;   ///< step sizes this close share a cache entry
-inline constexpr double kBatchNormEpsilon = 1e-5;   ///< nnBatchNormLayer: the variance's offset
-inline constexpr double kVertexMatch = 1e-10;       ///< images of a set this close are one vertex
-inline constexpr double kHullMatch = 1e-8;      ///< a hull vertex this close to a candidate is it
-inline constexpr double kConeDistance = 1e-9;   ///< the distance to a cone that is zero
+/// Krylov verify: no halving to a pass of more steps (the ARCH instances need up to 1 024 000).
+inline constexpr double kKrylovMaxSteps = 2e7;
+inline constexpr double kKrylovError = 1e-10;     ///< Krylov: default tolerance of the bound
+inline constexpr double kTaylorStepMatch = 1e-10; ///< step sizes this close share a cache entry
+inline constexpr double kBatchNormEpsilon = 1e-5; ///< nnBatchNormLayer: the variance's offset
+inline constexpr double kVertexMatch = 1e-10;     ///< images of a set this close are one vertex
+inline constexpr double kHullMatch = 1e-8;        ///< a hull vertex this close to a candidate is it
+inline constexpr double kConeDistance = 1e-9;     ///< the distance to a cone that is zero
 inline constexpr double kSymmetricError = 1e-8; ///< an error interval this off-center is symmetric
 /// The closed form of the integral of e^{A s} is used only up to this relative error.
 inline constexpr double kIntegralError = 1e-9;

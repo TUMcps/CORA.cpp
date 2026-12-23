@@ -3,7 +3,8 @@
 // The support function of the reachable output set along the specification directions, from the
 // Krylov subspace of each direction under A' [1], with the step halved until every halfspace holds.
 // Choose it for systems of very high dimension (ARCH-COMP26 AFF RND04-06), where the other
-// verification algorithms cannot form e^{A dt}.
+// verification algorithms cannot form e^{A dt}. A halving to more than 2e7 steps
+// (numerics::kKrylovMaxSteps) is not run: the specification is then not verified, with a warning.
 //
 // Syntax:
 //           sys.verify(problem, specs, alg::ReachAvoidKrylov{.krylov_step = 50});
@@ -25,7 +26,7 @@
 
 // Authors:       Claude Opus 5.5, Claude Sonnet 5.5
 // Written:       02-November-2026
-// Last update:   08-December-2026
+// Last update:   23-December-2026
 // Reviewed:      ---
 
 // CORA.cpp only: ARCH-COMP26's rand04-06 call reachSuppFuncsKrylov, not in CORA v2026.1.0

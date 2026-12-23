@@ -4,10 +4,11 @@
 
 // Authors:       Claude Opus 5.5
 // Written:       22-November-2026
-// Last update:   14-December-2026
+// Last update:   23-December-2026
 // Reviewed:      ---
 
 // CORA.cpp only: the windows of this port's input splitting in verify
+// CORA.cpp: coracpp/neuralNetwork/conv_windows
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 

@@ -169,6 +169,17 @@ class NeurNetContrSys : public Dynamics {
     const NonlinearSys &closed_loop() const { return closed_loop_; }
 
 
+    // Operations ----------------------------------------------------------------------------------
+
+    /// The pieces of the split of X0 (the first `levels` levels of the recursive
+    /// split of verify, without reaching): the 2^levels boxes that cover X0, each cut at the
+    /// dimension that split_dimension picks for it. Exposed for the coverage test.
+    std::vector<sets::Interval> split_pieces(const sets::Interval &box, int levels) const;
+    /// The dimension verify cuts a box at: the largest radius times mean(abs(sensitivity), 1) at
+    /// the center, the first on ties.
+    int64_t split_dimension(const sets::Interval &box) const;
+
+
     // Simulation ----------------------------------------------------------------------------------
 
     using Dynamics::simulate;
@@ -270,14 +281,6 @@ class NeurNetContrSys : public Dynamics {
                              double t_final, const ClosedLoopOptions &options,
                              const TimedSpecification &spec, int64_t num_samples,
                              const VerifySplit &split = {}) const;
-
-    /// The pieces of the split of X0 (the first `levels` levels of the recursive
-    /// split of verify, without reaching): the 2^levels boxes that cover X0, each cut at the
-    /// dimension that split_dimension picks for it. Exposed for the coverage test.
-    std::vector<sets::Interval> split_pieces(const sets::Interval &box, int levels) const;
-    /// The dimension verify cuts a box at: the largest radius times mean(abs(sensitivity), 1) at
-    /// the center, the first on ties.
-    int64_t split_dimension(const sets::Interval &box) const;
 
   protected:
     // Implementation of Dynamics ------------------------------------------------------------------

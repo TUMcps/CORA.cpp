@@ -44,6 +44,36 @@
   }
  },
  "overrides": {
+  "nnLayer.relaxation": {
+   "status": "proven",
+   "reason": "the handler runs one relaxation per `kind` at each neuron's box, each with its theorem; those of exp and softplus hold where `u` is at most 2^k / 2, which this op does not check: CORA.cpp's test asks them with k = 30 at `u` far below 2^29, above every `u` whose exponential is finite (`trigRelaxation_encloses` holds on every box)",
+   "lean": [
+    "signRelaxation",
+    "squareChordTangentRelaxation",
+    "expChordRelaxation",
+    "reciprocalRelaxation",
+    "cubeRelaxation",
+    "inverseRelaxation",
+    "softplusLineRelaxation",
+    "rootLineRelaxation",
+    "invSqrtRootLineRelaxation",
+    "trigRelaxation",
+    "reluRelaxation"
+   ],
+   "theorems": [
+    "signRelaxation_encloses",
+    "squareChordTangentRelaxation_encloses",
+    "expChordRelaxation_enclosesWhere",
+    "reciprocalRelaxation_encloses",
+    "cubeRelaxation_encloses",
+    "inverseRelaxation_encloses",
+    "softplusLineRelaxation_enclosesWhere",
+    "rootLineRelaxation_enclosesWhere",
+    "invSqrtRootLineRelaxation_enclosesWhere",
+    "trigRelaxation_encloses",
+    "reluRelaxation_encloses"
+   ]
+  },
   "capsule.center": {
    "status": "trivial",
    "reason": "an accessor: `Capsule.center C := C.c` returns the field; `center_mem_toSet_iff` is about the field, not a computation"
@@ -1752,6 +1782,28 @@
     "ControlNet.enclose_tracks"
    ]
   },
+  "neurNetContrSys.verifyReach": {
+   "status": "proven",
+   "reason": "the handler computes the reach of the initial set and of every piece and checks the specifications itself; `verifyTreesFloat_sound` covers every run of the loop from a point of X0",
+   "limits": "the sampling time is the sum of the step sizes of a period and times are those exact sums; specifications are halfspace polytopes of the kinds safeSet, unsafeSet, invariant (no level sets, no unions); the falsification is not covered; zonotope sets, alg lin with the error loop, tensor order 2, dt / timeStep and tFinal / dt whole numbers",
+   "lean": [
+    "NeurNetContrSys.verifyTreesFloat"
+   ],
+   "theorems": [
+    "NeurNetContrSys.verifyTreesFloat_sound"
+   ]
+  },
+  "neurNetContrSys.verifyReachPoly": {
+   "status": "proven",
+   "reason": "the handler computes the reach of the initial set and of every piece and checks the specifications itself; `verifyPolyTreesFloat_sound` covers every run of the loop from a point of X0",
+   "limits": "the sampling time is the sum of the step sizes of a period and times are those exact sums; specifications are halfspace polytopes of the kinds safeSet, unsafeSet, invariant (no level sets, no unions); the falsification is not covered; polynomial zonotope sets; networks of linear, relu, sigmoid and tanh layers, poly_method singh or regression with the exact error",
+   "lean": [
+    "NeurNetContrSys.verifyPolyTreesFloat"
+   ],
+   "theorems": [
+    "NeurNetContrSys.verifyPolyTreesFloat_sound"
+   ]
+  },
   "neurNetContrSys.reachPoly": {
    "status": "proven",
    "reason": "the handler runs `NeurNetContrSys.reachPolyTreesFloat` on the plant's trees and the network's layers; `NeurNetContrSys.reachPolyTreesFloat_outer` covers the sets over and at the end of every step, with no hypothesis on the trees",
@@ -1997,6 +2049,7 @@
  },
  "rows": {
   "contSet/polytope/contains_": "\"inside\" is accepted up to a tolerance, the default of the test, and `Float.step_containsRows` takes none; the benchmarks test points, which no operation covers",
+  "coracpp/neuralNetwork/lean_root_check": "the output set is `GraphNet.evaluateGraph`'s, but no theorem states yet that a positive margin of A y - b over it proves the property",
   "coracpp/global/linprog": "test_lean_linprog compares the raw solver answers (`linprogFloat`, no theorem); what is proven is the check of them, row coracpp/global/linprog_certify",
   "contSet/polytope/priv_feasiblePoint": "the feasible point is the solver's raw answer (`chebyshevCenterFloat`, no theorem)",
   "coracpp/polytope/solver_programs": "the answers no theorem covers (Chebyshev center, hull membership, extreme points, points of maxima and supports): the solver's",
@@ -2005,7 +2058,7 @@
   "contSet/zonotope/contains_": "no method is proven: an \"inside\" is the word of the solver or of a tolerance and is not checked",
   "contSet/zonotope/priv_reduceScale": "what is proven is the check that the scaled template contains the zonotope, and only while the programs are checked; the scales are the solver's",
   "contSet/zonotope/enclosePoints": "the theorem needs an exactly orthogonal frame, which the svd of 'stursberg' does not give, the default 'maiga' has no theorem, and no caller in the library passes an exact frame",
-  "nn/layers/nnLeakyReLULayer": "the executed file has no leaky ReLU",
+  "nn/layers/nnLeakyReLULayer": "no C++ layer is a leaky ReLU: the ONNX loader rewrites it into a ReLU and a linear map, priv_activation_poly.cpp holds the order-k fit of the ReLU only",
   "contDynamics/contDynamics/reach": "the test runs NonlinearSys::reach, the executed files are the reach of parametric and DAE systems, without a theorem",
   "contDynamics/contDynamics/priv_abstrerr_lin": "no proven path calls it and the test does not execute it",
   "contDynamics/contDynamics/priv_abstrerr_poly": "only alg::Polynomialization calls it, which has no theorem",
@@ -2017,7 +2070,6 @@
   "contSet/polytope/representsa_": "proven for fullspace only, the benchmarks ask other types",
   "others/matZonotope/representsa": "compared at tolerance 0 only, the default has another",
   "contDynamics/nonlinearSys/linearize": "only unproven steps call it, no test compares its result",
-  "contDynamics/linearSys/canonicalForm": "the executed file priv_canonical_input.cpp is not compared with CORALean",
   "hybridDynamics/hybridAutomaton/reach": "compared only with linear_step coralean and time_point_swap false; the benchmarks run the default options",
   "hybridDynamics/location/reach": "compared only with linear_step coralean and time_point_swap false; the benchmarks run the default options",
   "hybridDynamics/location/potInt": "the time-triggered branch, on by default, keeps one time point by a tolerance and is not proven"

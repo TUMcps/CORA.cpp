@@ -487,11 +487,9 @@ std::string ConZonotopeBounding::aux_crown_bab(NnProblem &problem,
             return priv_check_points(problem, points, ci.broadcast_to({points.shape()[0]}),
                                      *found_);
         };
-        // the steps' copy in the search dtype (the bounds that decide stay float64)
-        const DType sdt = problem.options().dtype;
-        // (the tests' record takes this path at any dtype: the lean backend has float64 only)
-        const bool searching =
-            o_.crown_bab_search && (sdt != xi.dtype() || priv_guide_trace() != nullptr);
+        // the steps' copy in the search dtype, where it differs from the record's
+        const DType sdt = problem.search_dtype();
+        const bool searching = o_.crown_bab_search && (sdt != xi.dtype() || o_.native_conv);
         ZonoNet net_s = searching ? priv_zono_net_to(net, sdt, o_.native_conv) : ZonoNet(net);
         const ZonoPropagation out_s = searching ? priv_record_to(out, sdt) : ZonoPropagation();
         const ZonoBounds bounds_s = searching ? priv_bounds_to(bounds, sdt) : ZonoBounds();
@@ -517,7 +515,7 @@ std::string ConZonotopeBounding::aux_crown_bab(NnProblem &problem,
         AffineSlopes lines;
         bool affine = o_.affine_bab && !open.empty();
         if (affine) {
-            affine = aux_affine_slopes(out, bounds, xi, ri, open, co, nullptr, stats, lines);
+            affine = aux_affine_slopes(out, bounds, xi, ri, open, co, stats, lines);
         }
         for (const int64_t p : open) {
             // the polytope's real rows a_k y - b_k
@@ -535,9 +533,7 @@ std::string ConZonotopeBounding::aux_crown_bab(NnProblem &problem,
                     ao.bisections = o_.affine_bab_bisections;
                     ao.polyak = o_.affine_bab_polyak;
                     ao.margin = co.margin;
-                    ao.search = o_.affine_bab_search &&
-                                (sdt != xi.dtype() || priv_guide_trace() != nullptr);
-                    ao.search_dtype = sdt;
+                    ao.search_dtype = o_.affine_bab_search ? sdt : xi.dtype();
                     ao.max_bytes = co.max_bytes;
                     ao.frontier_bytes = co.frontier_bytes;
                     const double now = now_seconds();
@@ -599,7 +595,7 @@ std::string ConZonotopeBounding::aux_crown_bab(NnProblem &problem,
 bool ConZonotopeBounding::aux_affine_slopes(const ZonoPropagation &out, const ZonoBounds &bounds,
                                             const Tensor &xi, const Tensor &ri,
                                             const std::vector<int64_t> &open,
-                                            const CrownBabOptions &co, const CrownBabSearch *search,
+                                            const CrownBabOptions &co,
                                             std::map<std::string, double> &stats,
                                             AffineSlopes &lines) const {
     // 1. the time spent here goes to the statistics
@@ -663,9 +659,8 @@ bool ConZonotopeBounding::aux_affine_slopes(const ZonoPropagation &out, const Zo
             const std::size_t to = std::min(rows.size(), at + chunk);
             const std::vector<int64_t> part(rows.begin() + std::ptrdiff_t(at),
                                             rows.begin() + std::ptrdiff_t(to));
-            const std::vector<Tensor> got =
-                priv_crown_bab_slopes(out, *net_, bounds, xi, ri, Aall.take(part, 0),
-                                      ball.take(part, 0), co, stats, search);
+            const std::vector<Tensor> got = priv_crown_bab_slopes(
+                out, *net_, bounds, xi, ri, Aall.take(part, 0), ball.take(part, 0), co, stats);
             for (std::size_t k = 0; k < got.size(); ++k) {
                 if (got[k].defined()) {
                     parts[k].push_back(got[k]);

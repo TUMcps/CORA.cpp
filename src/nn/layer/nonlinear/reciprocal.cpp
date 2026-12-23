@@ -22,10 +22,11 @@
 
 // Authors:       Claude Opus 5.5
 // Written:       14-December-2026
-// Last update:   ---
+// Last update:   23-December-2026
 // Reviewed:      ---
 
 // CORA.cpp only: the step of this port's softmax has no CORA layer
+// CORA.cpp: coracpp/neuralNetwork/reciprocal_layer
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 

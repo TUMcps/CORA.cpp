@@ -53,25 +53,29 @@ NnVerifyOptions verify_options_of(const NnVerifyOptions &o, const py::kwargs &kw
 
 void bind_verify(py::module_ &m) {
     // the options of verify, CORA's names, as attributes and keywords
-    py::class_<NnVerifyOptions> options(m, "NnVerifyOptions",
-                                        "The options of NeuralNetwork.verify, named after CORA's "
-                                        "options.nn (docs/nn_verification.md)");
-    options
-        .def(py::init([](const py::kwargs &kwargs) {
-                 return verify_options_of(NnVerifyOptions{}, kwargs);
-             }),
-             "The defaults, with any field given as a keyword")
+    py::class_<NnVerifyOptions> cls(m, "NnVerifyOptions", docs::NnVerifyOptions);
+    cls.def(py::init([](const py::kwargs &kwargs) {
+                return verify_options_of(NnVerifyOptions{}, kwargs);
+            }),
+            "The defaults, with any field given as a keyword")
         .def("validate", &NnVerifyOptions::validate, docs::validate_MethodOptions)
         .def_property(
-            "dtype", [](const NnVerifyOptions &o) { return std::string(dtype_name(o.dtype)); },
-            [](NnVerifyOptions &o, const std::string &name) {
-                if (name != "float32" && name != "float64") {
-                    CORA_FAIL(Error::wrong_field_value, "dtype must be 'float32' or 'float64'");
-                }
-                o.dtype = name == "float32" ? DType::float32 : DType::float64;
+            "dtype",
+            [](const NnVerifyOptions &o) {
+                return o.dtype ? std::optional<std::string>(dtype_name(*o.dtype)) : std::nullopt;
             },
-            docs::dtype);
-#define CORA_VERIFY_FIELD(name, doc) options.def_readwrite(#name, &NnVerifyOptions::name, doc)
+            [](NnVerifyOptions &o, const std::optional<std::string> &name) {
+                if (name && *name != "float32" && *name != "float64") {
+                    CORA_FAIL(Error::wrong_field_value,
+                              "dtype must be 'float32', 'float64' or None (not set)");
+                }
+                o.dtype.reset();
+                if (name) {
+                    o.dtype = *name == "float32" ? DType::float32 : DType::float64;
+                }
+            },
+            docs::NnVerifyOptions_dtype);
+#define CORA_VERIFY_FIELD(name, doc) cls.def_readwrite(#name, &NnVerifyOptions::name, doc)
     // the attacks and their order
     CORA_VERIFY_FIELD(falsification_method, "The attack: 'pgd', 'fgsm', 'center', 'zonotack'");
     CORA_VERIFY_FIELD(falsification_order, "'attack-first' or 'bound-first'");
@@ -184,7 +188,7 @@ void bind_verify(py::module_ &m) {
     CORA_VERIFY_FIELD(crown_bab_batch, "crown-bab: nodes bounded at once at most");
     CORA_VERIFY_FIELD(crown_bab_fsb, "crown-bab: look-ahead candidates per node; <= 1: BaBSR");
     CORA_VERIFY_FIELD(crown_bab_search,
-                      "crown-bab: the steps in the search dtype, float64 decides");
+                      "crown-bab: the steps in the search dtype, else in float64, which decides");
     CORA_VERIFY_FIELD(crown_bab_memory_budget,
                       "crown-bab: bytes of one batch's passes; 0: half the batch budget");
     CORA_VERIFY_FIELD(crown_bab_witnesses,
@@ -198,7 +202,8 @@ void bind_verify(py::module_ &m) {
     CORA_VERIFY_FIELD(affine_bab, "crown-bab: first the branch and bound on the affine form");
     CORA_VERIFY_FIELD(affine_bab_slopes, "affine-bab: the ReLUs' slopes, 'crown' or 'chord'");
     CORA_VERIFY_FIELD(affine_bab_time_share, "affine-bab: its share of the time left at most");
-    CORA_VERIFY_FIELD(affine_bab_search, "affine-bab: the steps in the search dtype");
+    CORA_VERIFY_FIELD(affine_bab_search,
+                      "affine-bab: the steps in the search dtype, else in float64, which decides");
     CORA_VERIFY_FIELD(affine_bab_bisections, "affine-bab: bisections of a step's line search");
     CORA_VERIFY_FIELD(affine_bab_polyak, "affine-bab: Polyak steps toward the margin first");
     CORA_VERIFY_FIELD(affine_bab_steps, "affine-bab: ascent steps on a node's multipliers");
@@ -216,8 +221,9 @@ void bind_verify(py::module_ &m) {
         optimize_gap,
         "zonotope-alpha and dual_certificate: the largest gap of a set they optimize");
     CORA_VERIFY_FIELD(alpha_step_size, "zonotope-alpha: Adam's step on the slopes");
-    CORA_VERIFY_FIELD(drop_dummy_duplicates, "Repair: a dummy split drops its duplicate only");
-    CORA_VERIFY_FIELD(remember_point_splits_only, "Repair: split bounds at a point center only");
+    CORA_VERIFY_FIELD(remember_point_splits_only,
+                      "A split's side is remembered at a point center only; False: under an "
+                      "interval center too, its rows raised by the error radius (both sound)");
 // CORA's presets and the registered names
 #undef CORA_VERIFY_FIELD
     // the preset of the competition, and CORA's own

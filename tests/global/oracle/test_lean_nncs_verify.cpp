@@ -33,7 +33,7 @@
 #include "cora/sets/zonotope/zonotope.h"
 #include "cora/specification/specification.h"
 #include "dynamics/neur_net_contr_sys/neur_net_contr_sys_fixture.h"
-#include "dynamics/neur_net_contr_sys/private/priv_holds.h"
+#include "dynamics/neur_net_contr_sys/private/priv_falsify.h"
 #include "dynamics/neur_net_contr_sys/private/priv_verify_trace.h"
 #include "oracle_testing.h"
 #include "testing.h"
@@ -80,7 +80,7 @@ std::vector<std::vector<std::vector<bool>>> aux_violates(const Trajectory &traj,
             for (int64_t j = 0; j < x.shape()[0]; ++j) {
                 const Zonotope point(x.slice(0, j, j + 1).squeeze(0),
                                      x.zeros_like({0, x.shape()[1]}));
-                runs.push_back(priv_in_window(spec, t, t) && !spec.spec.check(point));
+                runs.push_back(priv_sampled_in_window(spec, t) && !spec.spec.check(point));
             }
             step.push_back(std::move(runs));
         }

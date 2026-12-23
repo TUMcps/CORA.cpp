@@ -28,7 +28,7 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Claude Sonnet 5.6
 // Written:       22-December-2026
-// Last update:   22-December-2026
+// Last update:   23-December-2026
 // Reviewed:      ---
 
 // CORA authors: Niklas Kochdumper, Tobias Ladner
@@ -50,6 +50,7 @@
 #include "cora/sets/zonotope/zonotope.h"
 #include "dynamics/neur_net_contr_sys/private/priv_holds.h"
 #include "dynamics/neur_net_contr_sys/private/priv_time_grid.h"
+#include "global/exact_time.h"
 
 #include <cmath>
 #include <cstddef>
@@ -98,6 +99,22 @@ void priv_check_closed_loop(const NeurNetContrSys &sys, const S &X0,
 }
 
 
+/// The times of the sets of a run of `steps` steps from 0, exact: the sums of the step sizes of
+/// the periods, the same in every whole period.
+inline std::vector<ExactTime> priv_closed_loop_times(double period, double h, double t_final,
+                                                     std::size_t steps) {
+    std::vector<ExactTime> times{ExactTime()};
+    const std::vector<double> periods = priv_time_grid(0.0, t_final, period);
+    for (std::size_t p = 0; p + 1 < periods.size() && times.size() <= steps; ++p) {
+        const std::vector<double> grid = priv_period_grid(periods[p], periods[p + 1], period, h);
+        for (std::size_t i = 0; i + 1 < grid.size() && times.size() <= steps; ++i) {
+            times.push_back(times.back() + priv_closed_loop_step(grid, i, h));
+        }
+    }
+    return times;
+}
+
+
 // The loop ----------------------------------------------------------------------------------------
 
 /// One control period: the network over X together with its input, then the steps of the period
@@ -107,7 +124,7 @@ template <class Sets, class S>
 bool priv_closed_loop_period(const NeurNetContrSys &sys, const S &X,
                              const std::optional<sets::Zonotope> &U,
                              const std::vector<double> &period, const ClosedLoopOptions &options,
-                             const TimedSpecifications &specs, ReachSet<S> &R) {
+                             const TimedSpecifications &specs, ReachSet<S> &R, ExactTime &now) {
     // the set of the pairs (x, N(x)) for x in X
     const S R0 = sys.network().evaluate_with_input(X, options.nn);
     // the steps of the period, from dt alone, and their times
@@ -129,10 +146,15 @@ bool priv_closed_loop_period(const NeurNetContrSys &sys, const S &X,
         R.time_interval.push_back(Sets::project(step->time_interval, sys.dim()));
         R.time_point.push_back(Sets::project(step->time_point, sys.dim()));
         R.time.push_back(inner[i + 1]);
-        // the set over the step against the specification
+        // the sets of the step against the specifications
+        const ExactTime end = now + alg.time_step, start = now;
+        now = end;
+        const std::size_t k = R.time_interval.size() - 1;
         for (const TimedSpecification &spec : specs) {
-            if (!priv_holds(spec, Sets::enclosure(R.time_interval.back()), inner[i],
-                            inner[i + 1])) {
+            if (!priv_holds_step(
+                    spec, start, end, [&] { return Sets::enclosure(R.time_point[k]); },
+                    [&] { return Sets::enclosure(R.time_interval[k]); },
+                    [&] { return Sets::enclosure(R.time_point[k + 1]); })) {
                 return false;
             }
         }
@@ -149,10 +171,11 @@ ReachSet<S> priv_closed_loop(const NeurNetContrSys &sys, S X,
     R.time = {0.0};
     R.time_point.push_back(X);
     const std::vector<double> periods = priv_time_grid(0.0, t_final, sys.dt());
+    ExactTime now;
     try {
         for (std::size_t p = 0; p + 1 < periods.size(); ++p) {
             if (!priv_closed_loop_period<Sets>(sys, X, U, {periods[p], periods[p + 1]}, options,
-                                               specs, R)) {
+                                               specs, R, now)) {
                 R.violated = true;
                 R.completed = false;
                 return R;

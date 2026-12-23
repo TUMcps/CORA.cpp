@@ -18,10 +18,11 @@
 
 // Authors:       Claude Sonnet 5.5
 // Written:       07-December-2026
-// Last update:   ---
+// Last update:   23-December-2026
 // Reviewed:      ---
 
 // CORA.cpp only: the two files of CORA that build this grid are one function here
+// CORA.cpp: coracpp/neurNetContrSys/time_grid
 
 #pragma once
 

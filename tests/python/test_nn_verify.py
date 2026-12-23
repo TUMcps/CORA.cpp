@@ -302,7 +302,12 @@ class Verdicts(unittest.TestCase):
             instance.prop, [1], instance.lowered[(1,)])
         self.assertEqual(seen[0][1:], (margin, "float64", "zonotope-alpha"))
         # the parts' margin, float64 search and bounding were the call's own
-        self.assertEqual((options.verified_margin, options.dtype), (1e-4, "float32"))
+        self.assertEqual((options.verified_margin, options.dtype), (1e-4, None))
+        # a search dtype that is set stays
+        options, seen[:] = cora.nn.vnncomp_options("nn4sys", dtype="float32"), []
+        with mock.patch.object(nn_verify, "_verify_cases", first_open):
+            nn_verify.verify(instance, 30, options)
+        self.assertEqual({dtype for _, _, dtype, _ in seen}, {"float32"})
         # a reachable output: sat, the counterexample checked on the graph
         prop = write(-bound)
         result = nn_verify.verify(nn_verify.load(path, prop), 30, cora.nn.vnncomp_options("test"))

@@ -478,12 +478,15 @@ it, and `ctest` (`coverage`, the first test) fails when it is stale.
   After a change of a status run `python scripts/coverage/benchmarks.py --render-only`; the nightly
   runs `--check`, which renders the committed measurement (no build) and fails on a stale report or a
   measured file that is gone. `--check --remeasure` runs every instance again (hours; on demand).
-- `scripts/coverage/vnncomp.py` does the same for VNN-COMP: one instance per benchmark (the first of its
-  `instances.csv`) runs through `examples/vnncomp/run_instance.py` on a coverage build of the Python package
-  (`--coverage`, `-O0`, CPU), into `docs/coverage/vnncomp.json`; `status_figure.py` shows it as the VNN-COMP row of
-  the paper's figure. Both json files store, per instance and file, the executed line numbers; panel (b) of
-  the figure counts, per category, the union of these lines (a line once) and certifies those of a file all
-  of whose rows are `oracle`. Measure with `--sets DIR --build DIR [--only NAME]`; CI runs `--files`.
+- `scripts/coverage/vnncomp.py` does the same for VNN-COMP: the instances of
+  `docs/coverage/vnncomp-instances.json` (up to four per benchmark, each with the reason it was taken;
+  `--first`: one per benchmark) run through `examples/vnncomp/run_instance.py` on a coverage build of the Python
+  package with torch (`--coverage`, `-O0`), on the torch backend and the GPU (`--device cpu`: Eigen), into
+  `docs/coverage/vnncomp.json` with the device, the backend and the time limit of each instance;
+  `status_figure.py` shows it as the VNN-COMP row of the paper's figure. Both json files store, per instance and
+  file, the executed line numbers; panel (b) of the figure counts, per category, the union of these lines (a
+  line once) and certifies those of a file all of whose rows are `oracle`. Measure with `--sets DIR --build DIR
+  [--device D] [--only NAME]`; CI runs `--files`.
 - `scripts/paper/arch_table.py` writes `docs/paper/generated/arch-comp-table.tex`, the paper's table of the ARCH-COMP26
   times: CORA.cpp's verdicts and times from the tables of `examples/benchmarks/README.md`, the other tools' times
   from `examples/data/benchmarks/arch26_tool_times.csv` (with the report table of each), the system dimensions from

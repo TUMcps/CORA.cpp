@@ -224,16 +224,16 @@ class CrownBab {
     CrownBab(const ZonoPropagation &out, const ZonoNet &net, const ZonoBounds &bounds,
              const Tensor &x, const Tensor &rad, const Tensor &rows, const Tensor &offsets,
              const CrownBabOptions &o, std::map<std::string, double> &stats,
-             const CrownBabSearch *search)
+             const CrownBabSearch *search, bool guided = true)
         : net_(net), x_(x), o_(o), stats_(stats), space_(aux_space(out, net, bounds)),
-          K_(rows.shape()[0]) {
+          K_(rows.shape()[0]), guided_(guided) {
         exact_ = {&out, &net, &bounds, x, rad, rows, offsets};
+        search_ = exact_;
         if (search && search->out && search->net && search->bounds) {
             // the search's copy in its dtype (its weights')
             const DType dt = search->net->b.back().dtype();
             search_ = {search->out, search->net, search->bounds, x.to(dt),
                        rad.to(dt),  rows.to(dt), offsets.to(dt)};
-            searching_ = true;
         }
     }
 
@@ -297,11 +297,11 @@ class CrownBab {
     const ZonoNet &net_;
     Tensor x_;
     Pass exact_, search_;
-    bool searching_ = false;
     CrownBabOptions o_;
     std::map<std::string, double> &stats_;
     CrossingSpace space_;
     int64_t K_ = 0;
+    bool guided_ = true; ///< only the final pass at the best numbers of the steps decides
     /// The products' planes of every node's pass (per layer (1, K, n / 2); empty: the set's line).
     mutable std::vector<Tensor> mix_, side_;
     mutable bool tuned_ = false;
@@ -371,8 +371,8 @@ Bounded CrownBab::bound(const Tensor &S, const Tensor &alpha, const Tensor &beta
     priv_oom_site("crown_bab_bound");
     tune_planes();
     const double started = now_seconds();
-    // the steps in the search's dtype (or the record's), every step's bound per row the best
-    const Pass &p = searching_ ? search_ : exact_;
+    // the steps on the search's copy (or the record itself), the best step's numbers per row
+    const Pass &p = guided_ ? search_ : exact_;
     const DType dt = p.x.dtype();
     const std::vector<Tensor> signs = aux_expand(space_, S.to(dt));
     std::vector<Tensor> a1{alpha.to(dt)}, a_m1(1), a_m2(1), b1{beta.to(dt)}, b_m1(1), b_m2(1);
@@ -384,8 +384,8 @@ Bounded CrownBab::bound(const Tensor &S, const Tensor &alpha, const Tensor &beta
         Tensor corner;
         const Tensor value =
             evaluate(p, signs, a1[0], b1[0], more ? &ga : nullptr, more ? &gb : nullptr,
-                     searching_ ? nullptr : &ic, searching_ ? nullptr : &corner);
-        // every step's bound holds: per row the best, with its slopes and multipliers
+                     guided_ ? nullptr : &ic, guided_ ? nullptr : &corner);
+        // per row the best step, with its slopes and multipliers
         if (!r.best.defined()) {
             r.best = value;
             r.alpha = a1[0];
@@ -396,8 +396,8 @@ Bounded CrownBab::bound(const Tensor &S, const Tensor &alpha, const Tensor &beta
             r.alpha = Tensor::where(up, a1[0], r.alpha);
             r.beta = Tensor::where(up, b1[0], r.beta);
         }
-        // in the record's dtype: the last pass's scores and corners
-        if (!searching_) {
+        // no final pass: the last step's scores and corners
+        if (!guided_) {
             r.score = aux_gather(space_, ic, a1[0]);
             r.corner = corner;
         }
@@ -414,8 +414,8 @@ Bounded CrownBab::bound(const Tensor &S, const Tensor &alpha, const Tensor &beta
         priv_adam_slopes(a1, a_m1, a_m2, g_a, t + 1, o_.alpha_step);
         priv_adam_slopes(b1, b_m1, b_m2, g_b, t + 1, o_.beta_step, kInf);
     }
-    if (searching_) {
-        // the best slopes and multipliers once more in the record's dtype: only this bound decides
+    if (guided_) {
+        // the best slopes and multipliers once more on the record: only this bound decides
         const DType de = exact_.x.dtype();
         r.alpha = r.alpha.to(de).maximum(0.0).minimum(1.0);
         r.beta = r.beta.to(de).maximum(0.0);
@@ -600,10 +600,9 @@ int CrownBab::run(const std::function<bool(const Tensor &)> &check) {
     }
     // the open nodes as a stack of batches, the last batch's children first
     const int64_t node_bytes = 8 * (U + 2 * K_ * U + 2);
-    // a batch: what the steps' passes hold (the search's, if any; the record's passes in chunks)
+    // a batch: what the steps' passes hold (the record's passes in chunks)
     const int64_t exact = per_node_bytes(net_, 8);
-    const int64_t per =
-        searching_ ? per_node_bytes(*search_.net, search_.x.dtype() == x_.dtype() ? 8 : 4) : exact;
+    const int64_t per = per_node_bytes(*search_.net, search_.x.dtype() == x_.dtype() ? 8 : 4);
     exact_chunk_ = std::max<int64_t>(1, o_.max_bytes / std::max<int64_t>(1, exact));
     int64_t batch =
         std::max<int64_t>(1, std::min(o_.batch, o_.max_bytes / std::max<int64_t>(1, per)));
@@ -765,8 +764,7 @@ std::vector<Tensor> priv_crown_bab_slopes(const ZonoPropagation &out, const Zono
                                           const ZonoBounds &bounds, const Tensor &x,
                                           const Tensor &rad, const Tensor &rows,
                                           const Tensor &offsets, const CrownBabOptions &o,
-                                          std::map<std::string, double> &stats,
-                                          const CrownBabSearch *search, Tensor *root) {
+                                          std::map<std::string, double> &stats, Tensor *root) {
     // 1. refused: the search bounds one interval
     if (x.shape()[0] != 1) {
         CORA_FAIL(Error::wrong_value, "crown-bab bounds one interval");
@@ -774,8 +772,8 @@ std::vector<Tensor> priv_crown_bab_slopes(const ZonoPropagation &out, const Zono
     // 2. every row takes all the steps: none stops them as a polytope's verified row would
     CrownBabOptions all = o;
     all.margin = kInf;
-    // 3. the search with those options
-    const CrownBab bab(out, net, bounds, x, rad, rows, offsets, all, stats, search);
+    // 3. the root's steps on the record: the slopes are the best step's, no bound is taken
+    const CrownBab bab(out, net, bounds, x, rad, rows, offsets, all, stats, nullptr, false);
     // 4. the slopes of its lines
     return bab.line_slopes(root);
 }

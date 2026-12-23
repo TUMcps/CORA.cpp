@@ -4,7 +4,7 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       11-November-2026
-// Last update:   22-December-2026
+// Last update:   23-December-2026
 // Reviewed:      ---
 
 // CORA authors: Matthias Althoff, Niklas Kochdumper, Mark Wetzlinger
@@ -13,6 +13,7 @@
 // CORA: contDynamics/@contDynamics/private/priv_precompStatError.m
 // PROPERTY: contDynamics/@contDynamics/private/priv_abstrerr_poly.m
 // PROPERTY: contDynamics/@contDynamics/private/priv_precompStatError.m
+// PROPERTY: coracpp/nonlinearSys/poly_steps
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 

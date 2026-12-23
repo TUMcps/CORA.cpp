@@ -25,7 +25,7 @@
 // Reviewed:      ---
 
 // CORA.cpp only: a member of NonlinearSys, split from nonlinear_sys.cpp
-// CORA.cpp: coracpp/nonlinearSys/derivative_evaluation
+// CORA.cpp: coracpp/nonlinearSys/enclosure
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 

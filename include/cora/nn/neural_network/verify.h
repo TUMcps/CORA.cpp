@@ -110,6 +110,9 @@ class NnProblem {
     /// The options of the verification.
     const NnVerifyOptions &options() const { return options_; }
 
+    /// The dtype of the search: the options' or, not set there, the default of the net's backend.
+    DType search_dtype() const { return *options_.dtype; }
+
     /// The property to verify.
     const NnProperty &property() const { return property_; }
 

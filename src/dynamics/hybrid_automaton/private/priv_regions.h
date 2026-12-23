@@ -13,10 +13,11 @@
 
 // Authors:       Claude Opus 5.5
 // Written:       17-December-2026
-// Last update:   ---
+// Last update:   23-December-2026
 // Reviewed:      ---
 
 // CORA.cpp only: the declarations of the region helpers of the parallel hybrid automaton.
+// CORA.cpp: coracpp/hybridAutomaton/regions
 
 #pragma once
 

@@ -13,10 +13,12 @@
 
 // Authors:       Claude Sonnet 5.6
 // Written:       22-December-2026
-// Last update:   22-December-2026
+// Last update:   23-December-2026
 // Reviewed:      ---
 
 // CORA.cpp only: CORALean's derivative rules (DynExpr.diff).
+// CORA.cpp: coracpp/expr/diff
+// CORA.cpp: coracpp/nonlinearSys/enclosure
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 

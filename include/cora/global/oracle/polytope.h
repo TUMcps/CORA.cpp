@@ -119,6 +119,10 @@ class Polytope {
     /// The origin of R^n (`origin`).
     static Polytope origin(int64_t n);
 
+    /// The rows `rows` and the equality rows `eq_rows` of the halfspaces (`selectRows`).
+    Polytope select_rows(const std::vector<int64_t> &rows,
+                         const std::vector<int64_t> &eq_rows) const;
+
     /// `isBounded` and `isFullDim` of a vertex polytope, `isequal` and `representsa` (fullspace) of
     /// a halfspace polytope.
     bool is_bounded() const;

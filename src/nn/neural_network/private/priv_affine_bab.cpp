@@ -415,7 +415,7 @@ void aux_record(const Tensor &p, const Tensor &q, const std::vector<int64_t> &ab
     }
 }
 
-/// aux_ascent, its steps on the copy `search` of P in another dtype (if given): the nodes whose
+/// aux_ascent, its steps on the copy `search` of P in the search dtype (if given): the nodes whose
 /// bound there exceeds the margin are evaluated on P itself at the multipliers the steps ended
 /// at, >= 0, and only that bound is returned; the others' is -inf (open).
 Tensor aux_bound(const Problem &P, const Problem *search, const Tensor &sg, Tensor &p, Tensor &q,
@@ -645,10 +645,8 @@ int priv_affine_bab(const AffineTable &t, const ZonoPropagation &out, const Zono
         std::max<int64_t>(2, std::min(o.batch, o.max_bytes / std::max<int64_t>(1, 8 * 12 * n)));
     // 10. the row's problem in the order of its splits
     const Problem P = aux_problem(t, d, c0, batch);
-    // 11. the steps' copy in the search dtype
-    const bool searching = o.search && o.search_dtype != d.dtype();
-    const Problem Ps = searching ? aux_problem_to(P, o.search_dtype) : Problem();
-    const Problem *search = searching ? &Ps : nullptr;
+    // 11. the problem of the steps, in the search dtype
+    const Problem Ps = aux_problem_to(P, o.search_dtype.value_or(d.dtype()));
     // 12. the batch and the factors in the statistics
     stats["affine_bab_batch"] = double(batch);
     stats["affine_bab_factors"] = double(n);
@@ -684,7 +682,7 @@ int priv_affine_bab(const AffineTable &t, const ZonoPropagation &out, const Zono
         // the batch's bounds, its multipliers moved
         const int64_t N = part.sg.shape()[0];
         held -= N;
-        const Tensor low = aux_bound(P, search, part.sg, part.p, part.q,
+        const Tensor low = aux_bound(P, &Ps, part.sg, part.p, part.q,
                                      Ascent{o.steps, o.bisections, o.polyak, o.margin, true});
         // open unless its bound is above the margin (not a number: open)
         const std::vector<int64_t> open =

@@ -14,10 +14,11 @@
 
 // Authors:       Claude Opus 5.5
 // Written:       17-December-2026
-// Last update:   ---
+// Last update:   23-December-2026
 // Reviewed:      ---
 
 // CORA.cpp only: CORA lifts and intersects any contSet; here the two classes of a Region
+// CORA.cpp: coracpp/hybridAutomaton/regions
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 

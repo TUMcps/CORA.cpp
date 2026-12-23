@@ -17,6 +17,7 @@
 // CORA: nn/layers/nonlinear/@nnActivationLayer/computeApproxPoly.m
 // CORA: nn/layers/nonlinear/nnLeakyReLULayer.m
 // CORA: nn/layers/nonlinear/nnSShapeLayer.m
+// CORA.cpp: coracpp/neuralNetwork/evaluate_factors
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 

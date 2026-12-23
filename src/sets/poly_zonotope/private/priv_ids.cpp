@@ -14,10 +14,11 @@
 
 // Authors:       Claude Sonnet 5.5
 // Written:       07-December-2026
-// Last update:   09-December-2026
+// Last update:   23-December-2026
 // Reviewed:      ---
 
 // CORA.cpp only: the identifiers 1, ..., p that CORA writes inline (1:p)
+// CORA.cpp: coracpp/polyZonotope/ids
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
