@@ -20,6 +20,7 @@
 #include "cora/global/rng.h"
 #include "cora/global/settings.h"
 #include "cora/global/tensor/tensor.h"
+#include "cora/global/tensor/tolerance.h"
 #include "cora/sets/interval/interval.h"
 #include "cora/sets/registry.h"
 #include "cora/sets/zonotope/zonotope.h"
@@ -135,7 +136,9 @@ void polymax_agrees_with_venum(const std::string &b) {
     }
     const Zonotope segment(vec({0.0, 0.0}), Tensor({{1.0, 1.0}}));
     const Zonotope half(vec({0.0, 0.0}), Tensor({{0.5, 0.5}}));
-    check(segment.contains(half, "exact:polymax"), b + ": a flat zonotope holds half of itself");
+    // a flat zonotope that is no box has no exact test: only within a tolerance
+    check(segment.contains(half, "exact:polymax", default_tol(DType::float64)),
+          b + ": a flat zonotope holds half of itself");
     check(!segment.contains(half + vec({0.0, 0.1}), "exact:polymax"), b + ": not off its line");
 }
 
@@ -366,23 +369,25 @@ void wrong_witnesses(const std::string &b) {
 void touching_sets(const std::string &b, const std::string &setting) {
     const LinProgCheckScope scope(setting);
     cora::Rng rng(7);
+    // "approx" compares rounded numbers of the solver: a set that touches needs a tolerance
+    const double tol = default_tol(DType::float64);
     for (int trial = 0; trial < 12; ++trial) {
         const int64_t n = 2 + trial % 3;
         const Zonotope Z = Zonotope::generate_random(rng, n, std::nullopt, 2 * n);
         const std::string at = ", check " + setting + ", trial " + std::to_string(trial);
-        check(Z.contains(Z, "approx"), b + ": Z in Z" + at);
-        check(Z.reduce(1).contains(Z, "approx"), b + ": Z in its reduction" + at);
-        check((Z * 1e-10).contains(Z * 1e-10, "approx:st"), b + ": tiny Z in Z" + at);
+        check(Z.contains(Z, "approx", tol), b + ": Z in Z" + at);
+        check(Z.reduce(1).contains(Z, "approx", tol), b + ": Z in its reduction" + at);
+        check((Z * 1e-10).contains(Z * 1e-10, "approx:st", tol), b + ": tiny Z in Z" + at);
         const Zonotope flat = Z.cart_prod(Zonotope(vec({1.0}), Tensor({{0.0}})));
-        check(flat.contains(flat, "approx"), b + ": a flat Z in Z" + at);
-        check(Z.contains(Zonotope(Z.center(), Z.generators() * (1 - 1e-10)), "approx"),
+        check(flat.contains(flat, "approx", tol), b + ": a flat Z in Z" + at);
+        check(Z.contains(Zonotope(Z.center(), Z.generators() * (1 - 1e-10)), "approx", tol),
               b + ": 1e-10 inside" + at);
         const Zonotope wider(Z.center(), Z.generators() * (1 + 1e-10));
-        check(!Z.contains(wider, "approx"), b + ": 1e-10 outside" + at);
+        check(!Z.contains(wider, "approx", tol), b + ": 1e-10 outside" + at);
         check(Z.contains(wider, "approx", 1e-6), b + ": outside within tol" + at);
         // an interval in the zonotope of its axes, whose radius is rounded
         const Interval I = Z.interval();
-        check(I.zonotope().contains(I, "approx"), b + ": an interval in its zonotope" + at);
+        check(I.zonotope().contains(I, "approx", tol), b + ": an interval in its zonotope" + at);
     }
 }
 
