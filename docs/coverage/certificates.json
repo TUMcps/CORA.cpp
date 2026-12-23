@@ -3152,7 +3152,8 @@
     "tests/global/oracle/test_lean_hybrid_automaton_reach_sound.cpp"
    ],
    "rows": [
-    "coracpp/hybridAutomaton/reach_sound"
+    "coracpp/hybridAutomaton/reach_sound",
+    "hybridDynamics/hybridAutomaton/reach"
    ]
   },
   "hybridAutomaton.reachSoundNonlinear": {
@@ -3172,7 +3173,8 @@
     "tests/global/oracle/test_lean_hybrid_automaton_reach_sound.cpp"
    ],
    "rows": [
-    "coracpp/hybridAutomaton/reach_sound"
+    "coracpp/hybridAutomaton/reach_sound",
+    "hybridDynamics/hybridAutomaton/reach"
    ]
   },
   "hybridAutomaton.reachSoundPoly": {
@@ -17579,7 +17581,7 @@
      "ops": [
       "hybridAutomaton.reach"
      ],
-     "certified": false
+     "certified": true
     },
     "hybridDynamics/location/guardIntersect": {
      "ops": [
@@ -17603,6 +17605,13 @@
    "certified": true,
    "rows": {
     "coracpp/hybridAutomaton/reach_sound": {
+     "ops": [
+      "hybridAutomaton.reachSound",
+      "hybridAutomaton.reachSoundNonlinear"
+     ],
+     "certified": true
+    },
+    "hybridDynamics/hybridAutomaton/reach": {
      "ops": [
       "hybridAutomaton.reachSound",
       "hybridAutomaton.reachSoundNonlinear"

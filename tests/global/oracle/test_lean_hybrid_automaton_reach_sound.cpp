@@ -18,6 +18,7 @@
 // Reviewed:      ---
 
 // ORACLE: coracpp/hybridAutomaton/reach_sound
+// ORACLE: hybridDynamics/@hybridAutomaton/reach.m
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
