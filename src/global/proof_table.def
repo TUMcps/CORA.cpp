@@ -2869,6 +2869,7 @@ PROOF_ROW(
     "conPolyZono.reduce")
 PROOF_ROW("contSet/conZonotope/dim", "", "conZonotope.dim")
 PROOF_ROW("contSet/conZonotope/intersectStrip", "", "conZonotope.intersectStrip")
+PROOF_ROW("contSet/conZonotope/interval", "", "conZonotope.factorPrograms")
 PROOF_ROW("contSet/conZonotope/isBounded", "", "conZonotope.isBounded")
 PROOF_ROW("contSet/conZonotope/isIntersecting_", "", "conZonotope.isIntersecting")
 PROOF_ROW("contSet/conZonotope/isequal", "", "conZonotope.isequal")

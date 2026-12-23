@@ -1283,6 +1283,7 @@
     "tests/global/oracle/test_lean_polytope_solver_programs.cpp"
    ],
    "rows": [
+    "contSet/conZonotope/interval",
     "contSet/polytope/priv_feasiblePoint",
     "coracpp/conZonotope/factor_programs",
     "coracpp/polytope/solver_programs"
@@ -16105,6 +16106,12 @@
    ],
    "certified": true,
    "rows": {
+    "contSet/conZonotope/interval": {
+     "ops": [
+      "conZonotope.factorPrograms"
+     ],
+     "certified": true
+    },
     "coracpp/conZonotope/factor_programs": {
      "ops": [
       "conZonotope.factorPrograms"

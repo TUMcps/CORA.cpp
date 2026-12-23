@@ -111,7 +111,7 @@
   "contSet/conZonotope/generators": "ported",
   "contSet/conZonotope/getPrintSetInfo": "ported",
   "contSet/conZonotope/intersectStrip": "oracle",
-  "contSet/conZonotope/interval": "property",
+  "contSet/conZonotope/interval": "oracle",
   "contSet/conZonotope/isBounded": "oracle",
   "contSet/conZonotope/isFullDim": "property",
   "contSet/conZonotope/isIntersecting_": "oracle",
