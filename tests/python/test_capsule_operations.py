@@ -118,7 +118,9 @@ class Operations(unittest.TestCase):
             self.C.ellipsoid()
         # a segment is a polytope, a proper capsule has an outer one
         segment = capsule([1.0, 1.0], [1.0, 1.0], 0.0)
-        self.assertTrue(np.all(segment.polytope().contains(np.array([1.5, 1.5]))))
+        # the halfspaces of the segment are computed with rounding
+        on = np.array([1.5, 1.5])
+        self.assertTrue(np.all(segment.polytope().contains(on, tol=cora.default_tol())))
         self.assertFalse(np.all(segment.polytope().contains(np.array([1.0, 1.5]))))
         self.assertTrue(np.all(self.C.polytope("outer").contains(sample(self.C, rng, 10))))
         # the capsules of an interval and of a zonotope
