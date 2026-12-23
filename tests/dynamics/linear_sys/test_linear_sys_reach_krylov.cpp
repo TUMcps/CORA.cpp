@@ -40,6 +40,7 @@
 #include <optional>
 #include <string>
 #include <tuple>
+#include <utility>
 #include <vector>
 
 using namespace cora;
@@ -354,6 +355,82 @@ void long_horizons_stay_tight(const std::string &b) {
     }
 }
 
+/// 200 steps of x'' = -w^2 x + u, 0.1 / w each, from x1 in (1 + [-0.1, 0.1]) / w and x2 in
+/// 1 + [-0.1, 0.1] with u = w or without an input: in the time w t and the outputs w x1 and x2 it
+/// is the same problem for every w. Without rows C the output is the state.
+ReachSet<> oscillate(double w, bool input, bool rows) {
+    const Tensor A({{0.0, 1.0}, {-w * w, 0.0}}), B({{0.0}, {1.0}});
+    const LinearSys sys =
+        rows ? LinearSys(A, B, Tensor({{w, 0.0}, {0.0, 1.0}, {w, 1.0}})) : LinearSys(A, B);
+    ReachProblem<> problem{
+        .initial_set = Zonotope(Tensor({1.0 / w, 1.0}), Tensor({{0.1 / w, 0.0}, {0.0, 0.1}})),
+        .t_final = 20.0 / w};
+    if (input) {
+        problem.input_set = Zonotope(Tensor({w}), Tensor::zeros({0, 1}));
+    }
+    return sys.reach(problem, alg::Krylov{.time_step = 0.1 / w});
+}
+
+/// Whether the set, output i in units of unit[i], holds the states at the time w t: exactly the box
+/// of the rotated initial set; and the largest excess of its width.
+std::pair<bool, double> holds_rotation(const Zonotope &set, const std::vector<double> &unit,
+                                       double time, bool input) {
+    const Interval box = set.interval();
+    const std::vector<double> lo = box.inf().data(), hi = box.sup().data();
+    const double c = std::cos(time), s = std::sin(time), u = input ? 1.0 : 0.0;
+    // the rows (w x1, x2, w x1 + x2) of the rotation, and the input's part of them
+    const std::vector<std::vector<double>> row{{c, s}, {-s, c}, {c - s, c + s}};
+    const std::vector<double> shift{u * (1.0 - c), u * s, u * (1.0 - c + s)};
+    bool held = true;
+    double excess = 0;
+    for (std::size_t i = 0; i < unit.size(); ++i) {
+        const double center = row[i][0] + row[i][1] + shift[i];
+        const double radius = 0.1 * (std::abs(row[i][0]) + std::abs(row[i][1]));
+        held = held && lo[i] / unit[i] <= center - radius + 1e-9 &&
+               hi[i] / unit[i] >= center + radius - 1e-9;
+        excess = std::max(excess, (hi[i] - lo[i]) / unit[i] - 2 * radius);
+    }
+    return {held, excess};
+}
+
+/// The states of an oscillator have units w apart: its sets hold the exact ones, and they are as
+/// tight as those of the rotation w = 1. For w = 100 and 1000 there was no result.
+void unbalanced_units_stay_tight(const std::string &b) {
+    const std::vector<double> ones{1.0, 1.0, 1.0};
+    for (const double w : {10.0, 30.0, 100.0, 1000.0}) {
+        for (const bool input : {false, true}) {
+            const std::string what =
+                b + ": w = " + std::to_string(int(w)) + (input ? ", an input" : "");
+            const ReachSet<> R = oscillate(w, input, true), R1 = oscillate(1.0, input, true),
+                             X = oscillate(w, input, false);
+            bool held = R.time_interval.size() == 200;
+            double excess = 0, off = 0;
+            for (std::size_t k = 0; held && k <= 200; ++k) {
+                const double time = 0.1 * double(k);
+                const auto [in, wide] = holds_rotation(R.time_point[k], ones, time, input);
+                const auto [state, same] =
+                    holds_rotation(X.time_point[k], {1.0 / w, 1.0}, time, input);
+                held = in && state;
+                excess = std::max({excess, wide, same});
+                const Interval mine = R.time_point[k].interval(), its = R1.time_point[k].interval();
+                off = std::max({off, (mine.inf() - its.inf()).abs().max().item(),
+                                (mine.sup() - its.sup()).abs().max().item()});
+            }
+            // the states within the steps
+            for (std::size_t k = 0; held && k < 200; ++k) {
+                for (std::size_t j = 0; held && j <= 8; ++j) {
+                    const double time = 0.1 * (double(k) + double(j) / 8);
+                    held = holds_rotation(R.time_interval[k], ones, time, input).first;
+                }
+            }
+            check(held, what + ": the sets hold the states");
+            // an input adds the box of its integrand per step, in every unit
+            check(input || excess < 1e-5, what + ": the excess width " + std::to_string(excess));
+            check(off < 1e-5, what + ": off the sets of w = 1 by " + std::to_string(off));
+        }
+    }
+}
+
 /// An output that overflows is refused by every way to the sets, and so is an initial set that is
 /// not finite; the message says what helps.
 void sets_that_are_not_finite_are_refused(const std::string &b) {
@@ -389,11 +466,13 @@ void sets_that_are_not_finite_are_refused(const std::string &b) {
 int main() {
     decayed_states_have_sets("default");
     long_horizons_stay_tight("default");
+    unbalanced_units_stay_tight("default");
     sets_that_are_not_finite_are_refused("default");
     {
         const BackendScope lean("lean");
         decayed_states_have_sets("lean");
         long_horizons_stay_tight("lean");
+        unbalanced_units_stay_tight("lean");
         sets_that_are_not_finite_are_refused("lean");
     }
     flow_in_one_dimension();

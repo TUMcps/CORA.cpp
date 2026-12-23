@@ -10,7 +10,7 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       11-November-2026
-// Last update:   22-December-2026
+// Last update:   23-December-2026
 // Reviewed:      ---
 
 // CORA.cpp only: no counterpart in CORA v2026.1.0 (see priv_verify_ra_krylov.cpp)
@@ -154,6 +154,16 @@ int main() {
         check(osc1.verify({R0, u05, 5}, {spec}, coarse).verified ==
                   osc1.verify({R0, u05, 5}, {spec}, alg::ReachAvoidSupportFunction{}).verified,
               "the same verdict as the support function algorithm");
+    }
+    // Unbalanced units: a damped x'' = -w^2 x is at most 1.1; steps of 0.1 / w were refused.
+    for (const double w : {100.0, 1000.0}) {
+        const LinearSys stiff(mat(2, 2, {0, 1, -w * w, -0.02 * w}), mat(2, 1, {0, 1}));
+        const alg::ReachAvoidKrylov once{.min_time_step = 0.1 / w};
+        const auto holds = [&](double limit) {
+            return stiff.verify({R0, u05, 100 / w}, {safe({1, 0}, limit)}, once).verified;
+        };
+        check(holds(1.15), "unbalanced units: safe y1 <= 1.15 holds");
+        check(!holds(1.09), "unbalanced units: safe y1 <= 1.09 is hit by R0");
     }
     // A sparse state matrix gives the same verdict, and the step is the first of t_final / 1000.
     const LinearSys sparse(SparseMatrix(2, 2, {0, 0, 1, 1}, {0, 1, 0, 1}, {-0.1, 1, -1, -0.1}),
