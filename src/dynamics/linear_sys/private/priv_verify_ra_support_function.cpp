@@ -4,6 +4,8 @@
 // directions l_k = (e^{A dt}')^k (C_s C)'. The step shrinks until every halfspace holds for the
 // whole horizon or a trajectory of R0 and the center of U hits one.
 //
+// Only the states that a halfspace sees enter (priv_output_states); the others change no distance.
+//
 // The errors carry a growth bound of e^{A t}, by an energy weight or the log norm mu. Where the
 // error alone hides a distance at an unverified time or a distance overflows, the algorithm runs
 // again with a Lyapunov weight (priv_verify_growth); smaller steps would help only at absurd
@@ -40,18 +42,21 @@
 // CORA authors: Mark Wetzlinger
 // CORA: contDynamics/@linearSys/private/priv_verifyRA_supportFunc.m
 // CORALean: ContDynamics/LinearSys/Operations/VerifySupportFuncFloat.lean
+// CORALean: ContDynamics/LinearSys/Operations/VerifySupportReducedFloat.lean
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/dynamics/linear_sys/algorithms/reach_avoid_support_function.h"
 #include "cora/dynamics/linear_sys/linear_sys.h"
 #include "cora/global/error.h"
+#include "cora/global/sparse_matrix.h"
 #include "cora/global/tensor/tensor.h"
 #include "cora/global/tensor/tolerance.h"
 #include "cora/global/threads.h"
 #include "cora/sets/zonotope/zonotope.h"
 #include "cora/specification/specification.h"
 #include "dynamics/linear_sys/private/priv_krylov_rounding.h"
+#include "dynamics/linear_sys/private/priv_output_states.h"
 #include "dynamics/linear_sys/private/priv_verify.h"
 #include "dynamics/linear_sys/private/priv_verify_correction.h"
 #include "dynamics/linear_sys/private/priv_verify_energy.h" // IWYU pragma: keep
@@ -101,6 +106,7 @@ constexpr const char *kNoBound =
 constexpr const char *kTooLarge =
     "a pass over the steps it needs would take more than 8 GiB of memory; a shorter time horizon "
     "or fewer specifications at once take less";
+constexpr const char *kOnBoundary = "no state has an effect on a halfspace, and its distance is 0";
 constexpr const char *kOverflow = "a distance to a halfspace overflowed";
 
 /// The windows of the rows, [start, end].
@@ -356,6 +362,7 @@ struct SoundRun {
     Tensor L; // (S, n)
     int S = 0;
     SoundInput in;
+    const Zonotope *whole = nullptr; // R0 with every state, for the initial state of a hit
 };
 
 /// One step's input at dt (LinearSys.verifyInputSolutionFloat and the box of G u0): the box of w =
@@ -743,7 +750,7 @@ SoundPass aux_sound_pass(const Tensor &A, Expmat &E, const SoundRun &run, const 
             }
             const ExactTime t = step.times(static_cast<std::uint32_t>(k));
             if (t <= T && aux_required(run.window[q], t)) {
-                out.hit = aux_falsification(R0, ltg, r, t.nearest(), low);
+                out.hit = aux_falsification(*run.whole, ltg, r, t.nearest(), low);
             }
             if (out.hit) {
                 out.kind = SoundPass::Kind::falsified;
@@ -829,7 +836,7 @@ std::optional<Falsification> aux_initial_hit(const SoundRun &run, const Zonotope
         if (!(0 < low && run.window[q][0] <= 0)) {
             continue;
         }
-        if (std::optional<Falsification> hit = aux_falsification(R0, lg, q, 0.0, low)) {
+        if (std::optional<Falsification> hit = aux_falsification(*run.whole, lg, q, 0.0, low)) {
             return hit;
         }
     }
@@ -895,10 +902,68 @@ struct SoundVerdict {
     bool out_of_reach = false;
 };
 
+/// What a verification runs on: the system, its initial set and the rows, cut to the states that
+/// the rows see, and the whole initial set.
+struct Problem {
+    LinearSys sys;
+    Zonotope R0, whole;
+    SpecRows rows;
+};
+
+/// Whether every entry of the system and the initial set is finite.
+bool aux_finite_data(const LinearSys &sys, const Zonotope &R0) {
+    const SparseMatrix *S = sys.A_sparse();
+    return aux_all_finite(S ? S->values() : sys.A().data()) &&
+           (!sys.B() || aux_all_finite(sys.B()->data())) &&
+           (!sys.C() || aux_all_finite(sys.C()->data())) && aux_all_finite(R0.center().data()) &&
+           aux_all_finite(R0.generators().data());
+}
+
+/// The problem on the states that the rows see; as it is where they see all of them, and where an
+/// entry is not finite: such a system is not verified, whether a row sees the entry or not.
+Problem aux_visible(const LinearSys &sys, const Zonotope &R0, SpecRows rows) {
+    const std::vector<int64_t> states = priv_output_states(sys, rows.Cs);
+    const auto n = std::size_t(sys.dim());
+    if (states.size() == n || !aux_finite_data(sys, R0)) {
+        return {sys, R0, R0, std::move(rows)};
+    }
+    // without C the rows are over the states
+    if (!sys.C()) {
+        std::vector<double> Cs;
+        for (std::size_t q = 0; q < std::size_t(rows.nr); ++q) {
+            for (const int64_t i : states) {
+                Cs.push_back(rows.Cs[q * n + std::size_t(i)]);
+            }
+        }
+        rows.Cs = std::move(Cs);
+    }
+    return {priv_select_states(sys, states), priv_select_states(R0, states), R0, std::move(rows)};
+}
+
+/// Whether no row sees a state, none that is required up to t_final is violated and the distance of
+/// one of them is 0 (or NaN): no step decides it.
+bool aux_on_boundary(const Problem &problem, double t_final) {
+    if (problem.sys.dim() > 0) {
+        return false;
+    }
+    bool boundary = false;
+    for (std::size_t q = 0; q < problem.rows.ds.size(); ++q) {
+        const std::array<double, 2> &w = problem.rows.window[q];
+        const double d = problem.rows.ds[q];
+        if (!(w[0] <= std::min(w[1], t_final)) || 0 < d) {
+            continue;
+        }
+        if (d < 0) {
+            return false;
+        }
+        boundary = true;
+    }
+    return boundary;
+}
+
 /// LinearSys.verifySupportFuncFloat at nearest, with the accepted candidate `weight` or without
 /// candidates; it stops where its growth bound is out of reach.
-SoundVerdict aux_verify_sound(const LinearSys &sys, const Zonotope &R0, const Zonotope &U,
-                              double t_final, const SpecRows &rows,
+SoundVerdict aux_verify_sound(const Problem &problem, const Zonotope &U, double t_final,
                               const alg::ReachAvoidSupportFunction &options, Expmat &E,
                               std::chrono::steady_clock::time_point start,
                               const std::optional<VerifyGrowth> &weight = std::nullopt) {
@@ -911,10 +976,14 @@ SoundVerdict aux_verify_sound(const LinearSys &sys, const Zonotope &R0, const Zo
         }
         return SoundVerdict{res, out_of_reach};
     };
+    const LinearSys &sys = problem.sys;
+    const Zonotope &R0 = problem.R0;
+    const SpecRows &rows = problem.rows;
     const Tensor &A = sys.A();
     const int64_t n = A.shape()[0];
     // the run's constants: the scales, the growth bound, |c| + sum_j |g_j|, the rows C_s C
     SoundRun run;
+    run.whole = &problem.whole;
     run.S = rows.nr;
     run.s = E.scales;
     const GrowthBound bound = weight ? aux_large_bound(weight->kappa, weight->rate)
@@ -1030,18 +1099,17 @@ SoundVerdict aux_verify_sound(const LinearSys &sys, const Zonotope &R0, const Zo
 
 /// `first`, or where its bound is out of reach the run with a Lyapunov weight of
 /// priv_verify_growth; if that has none or is out of reach too, a warning says why.
-VerifyResult aux_weighted_run(const LinearSys &sys, const Zonotope &R0, const Zonotope &U,
-                              double t_final, const SpecRows &rows,
+VerifyResult aux_weighted_run(const Problem &problem, const Zonotope &U, double t_final,
                               const alg::ReachAvoidSupportFunction &options, Expmat &E,
                               std::chrono::steady_clock::time_point start, SoundVerdict first) {
     if (!first.out_of_reach) {
         return first.res;
     }
-    const Tensor &A = sys.A();
+    const Tensor &A = problem.sys.A();
     const std::optional<VerifyGrowth> weight =
         priv_verify_growth(A.data(), E.scales, A.shape()[0], t_final);
     if (weight) {
-        first = aux_verify_sound(sys, R0, U, t_final, rows, options, E, start, weight);
+        first = aux_verify_sound(problem, U, t_final, options, E, start, weight);
     }
     if (first.out_of_reach) {
         aux_warn_undecided(kNoBound);
@@ -1058,14 +1126,21 @@ VerifyResult priv_verify_ra_support_function(const LinearSys &sys, const Zonotop
                                              const Zonotope &U, double t_final,
                                              const std::vector<Specification> &specs,
                                              const alg::ReachAvoidSupportFunction &options) {
-    // 1. the halfspaces as rows, A^i / i! and the scales
+    // 1. the halfspaces as rows, the states that they see, A^i / i! and the scales
     const auto start = std::chrono::steady_clock::now();
-    const SpecRows rows = aux_spec_rows(specs);
-    Expmat E = aux_expmat(sys.A());
-    // 2. the run with the energy weight or the log norm of the system
-    const SoundVerdict run = aux_verify_sound(sys, R0, U, t_final, rows, options, E, start);
-    // 3. its verdict; where the errors outgrow a distance, that of the run with a Lyapunov weight
-    return aux_weighted_run(sys, R0, U, t_final, rows, options, E, start, run);
+    const Problem problem = aux_visible(sys, R0, aux_spec_rows(specs));
+    Expmat E = aux_expmat(problem.sys.A());
+    // 2. nothing to search where the distances are constant and one is 0
+    if (aux_on_boundary(problem, t_final)) {
+        aux_warn_undecided(kOnBoundary);
+        VerifyResult undecided;
+        undecided.computation_time = priv_seconds_since(start);
+        return undecided;
+    }
+    // 3. the run with the energy weight or the log norm of the system
+    const SoundVerdict run = aux_verify_sound(problem, U, t_final, options, E, start);
+    // 4. its verdict; where the errors outgrow a distance, that of the run with a Lyapunov weight
+    return aux_weighted_run(problem, U, t_final, options, E, start, run);
 }
 
 } // namespace cora::dynamics
