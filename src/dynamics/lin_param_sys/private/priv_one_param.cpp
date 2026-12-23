@@ -112,7 +112,7 @@ Interval aux_box_product(const Tensor &lo, const Tensor &hi, const Interval &x) 
     return priv_matmul(Interval::matrix(lo, hi), x);
 }
 
-/// M X for a matrix zonotope M and a boxed set X: the generators [G_l c, c g_j, G_l g_j], and the
+/// M X for a matrix zonotope M and a boxed set X: the generators [C g_j, G_l c, G_l g_j], and the
 /// box of the nominal matrix on X's box plus M's box on X's hull.
 LinParamBoxed aux_mat_times(const MatBoxed &M, const LinParamBoxed &X) {
     const int64_t n = M.c.size(-1), h = M.G.size(-3);
@@ -127,7 +127,7 @@ LinParamBoxed aux_mat_times(const MatBoxed &M, const LinParamBoxed &X) {
     const Interval a =
         aux_box_product(M.c - M.G.abs().sum(-3), M.c + M.G.abs().sum(-3), Interval(X.lo, X.hi));
     const Interval b = aux_box_product(M.lo, M.hi, aux_hull(X));
-    return {M.c.matmul(X.c.expand_dims(-1)).squeeze(-1), Tensor::concat({Mc, cg, gg}, -2),
+    return {M.c.matmul(X.c.expand_dims(-1)).squeeze(-1), Tensor::concat({cg, Mc, gg}, -2),
             a.inf() + b.inf(), a.sup() + b.sup()};
 }
 
