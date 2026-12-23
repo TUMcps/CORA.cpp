@@ -26,6 +26,7 @@
 #include "cora/global/oracle/zonotope.h"
 #include "cora/global/tensor/tensor.h"
 #include "global/exact_time.h"
+#include "global/horizon_step.h"
 
 #include <cstdint>
 #include <optional>
@@ -316,7 +317,7 @@ std::optional<std::vector<Zonotope>> NonlinearSys::reach(const Zonotope &X0,
         request.push_back({"U", *U});
     }
     for (const Operand &o : std::vector<Operand>{{"tFinal", t_final},
-                                                 {"timeStep", alg.time_step},
+                                                 {"timeStep", horizon_step(alg.time_step, t_final)},
                                                  {"taylorTerms", alg.taylor_terms},
                                                  {"zonotopeOrder", alg.zonotope_order}}) {
         request.push_back(o);

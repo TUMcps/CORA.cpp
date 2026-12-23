@@ -282,7 +282,8 @@ vnnlib file ─> cora.nn.vnnlib.Property: cases = input interval + union of poly
   0.7 s (15 GiB peak, 14 of them the attack's). With `root_check_first` it runs before the attack.
   **Soundness:** the zonotope is `ZonoNet::forward`'s: which neurons get a slot is free (an error
   without a slot is added to the interval center's radius, never dropped), and the input's
-  generators are exactly its moved dimensions, the others a point.
+  generators are exactly its moved dimensions, the others a point. CORALean proves the check
+  (`GraphNet.rootSafe_sound`).
 - **A product's planes (`crown_product_steps`, CORA.cpp only; the vit preset).** A product layer
   `y = a b` is bounded by the line on its recorded input set (`priv_product_line`). With
   `ZonoBackward::product_mix` and `product_side` a row reads instead, per product neuron, the plane
@@ -567,7 +568,8 @@ slope steps for 0.15 of the time close none of the other three (root margins -2.
   only if the last one's time fits before the deadline, and the deadline is checked per chunk. Out
   of memory, the ReLU rows and then the batch shrink as in CORA. `stats`: `batch_size` (at the
   start), `queue_peak`, and `verified_sets` as the sum of `check_verified` (intervals the check
-  decides) and `empty_children` (children of the refinement that are empty); `point_children`
+  decides, the `beyond_side_sets` among them, which hold no input on the sides they remember) and
+  `empty_children` (children of the refinement that are empty); `point_children`
   counts the children that are points, checked and kept in the queue (a point the check does not
   confirm is not verified). A child whose bounds left the float range (`nonfinite_children`) is
   neither empty nor refined again: it stays unresolved, so the verdict is at most `unknown`.
@@ -871,7 +873,7 @@ statistics. A smaller batch or chunk is not listed: the method is the same.
 | ReLU rows `ReLU(x) >= 0`, `>= x` | yes (the true factors satisfy them) | not formalized | as CORA |
 | split and ReLU rows in later refinement iterations | **no** | the rows hold the error factors of the first propagation; the next propagations put new error factors under the same indices | repaired (always): after every iteration the rows keep the input factors, the error factors' share moves into the offsets |
 | dummy splits counted as verified (`isDummySplit`) | **no** | a set without an unstable neuron is not verified by having none; the flags are also tiled (`repmat`) over children ordered by `repelem` | repaired (always): the duplicate child is dropped, the other is refined |
-| a neuron split's bound under an interval center | **no** | the split hyperplane is at the interval's middle, so `x >= 0` does not follow on the child | CORA remembers the side as it is. Here, by default (`remember_point_splits_only`), a side is remembered at a point center only; without the option also under an interval center, the split's rows raised by the neuron's error radius. Both are sound: CORALean's `ReluLayer.hold_chainReal`, for whichever splits are remembered. Not recognised: a later child whose box lies wholly beyond a side it holds contains no input of its own, but is not dropped as empty, its bound (of the network with the side held) may stay below the margin at any radius, and a safe instance can stay `unknown`, with both values; `beyond_side_sets` counts the open sets of this kind |
+| a neuron split's bound under an interval center | **no** | the split hyperplane is at the interval's middle, so `x >= 0` does not follow on the child | CORA remembers the side as it is. Here, by default (`remember_point_splits_only`), a side is remembered at a point center only; without the option also under an interval center, the split's rows raised by the neuron's error radius. Both are sound: CORALean's `ReluLayer.hold_chainReal`, for whichever splits are remembered. A later child whose box lies wholly beyond a side it holds contains no input of its own: the check drops it as empty (the side's row `a beta <= e` has `e + sum abs(a) < 0`; CORALean's `SetBasedNet.dropEmpty_keepsReached`), counted in `beyond_side_sets` |
 | single precision on the GPU | **no** (no rounding control) | CORA's `verify.m` casts to `single` | float64 bounds and `verified_margin`; the float64 re-check of the leaves is Phase 2 |
 
 Beyond CORA (Phase 2), every step sound for any choice it optimizes:
@@ -1045,10 +1047,13 @@ The order of operations is CORALean's: the bias is added before a layer's residu
 by a remembered split has the line `x` or `0`, competes for no error slot, and the split's rows are
 raised by the input's error radius; on lean a transposed convolution sums like its dense matrix,
 by output channel, row and column. Without a theorem: the check's dual certificate and relu-bab's
-Farkas and root slope steps (`priv_verify_dual.cpp`), the lean root check
-(`priv_verify_lean_root.cpp`), the planes of product layers (`priv_product_planes.cpp`, their mixes
-`priv_crown_planes.cpp`), a softmax's upper line (`priv_softmax_line.cpp`), the floor's line, and the
-sigmoid's and tanh's line of `poly_method` "bounds" (`priv_bounds_line.cpp`). The other activations'
-lines are compared bit for bit through `priv_other_line` (`test_lean_nn_zono_lines`).
+Farkas and root slope steps (`priv_verify_dual.cpp`) and the mixes of the product planes
+(`priv_crown_planes.cpp`: any mix is sound). Compared bit for bit with a proven definition: the planes of product layers
+(`priv_product_planes.cpp`, `productSetPlane`) and a softmax's upper line (`priv_softmax_line.cpp`,
+`softmaxUpperLine`) in `test_lean_nn_backward_lines`; the lean root check
+(`priv_verify_lean_root.cpp`, `GraphNet.rootSafe`) in `test_lean_nn_lean_root`; the floor's line
+(`floorRelaxation`), the sigmoid's and tanh's line of `poly_method` "bounds" (`priv_bounds_line.cpp`,
+`sigmoidSecantRelaxation` and `tanhSecantRelaxation`) and the other activations' lines through
+`priv_other_line` in `test_lean_nn_zono_lines`.
 
 The gaps are in `docs/oracle-requests.md` ("Latent-space verify").

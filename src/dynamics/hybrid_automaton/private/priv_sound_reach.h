@@ -52,8 +52,8 @@ struct SoundVisit {
     std::vector<FloatBundle> sets;
 };
 
-/// Whether the reach takes the proven steps: for the data of the lean backend, wherever the
-/// theorems cover the problem and the steps can read it.
+/// Whether the reach takes the proven steps: wherever the theorems cover the problem and the steps
+/// can read its data.
 bool priv_takes_sound(const std::vector<Location> &locations, const HybridReachProblem &problem,
                       const alg::HybridStandard &a);
 

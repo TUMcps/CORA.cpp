@@ -1,17 +1,16 @@
 // reach - the reachable sets of x' = A x + B u from a set, for every input u(t) in U
 //
-// The time horizon t_final is covered by K = ceil(t_final / time_step) steps. Every u(t) in the
-// input set U is a time-varying input; none means no input. The sets over the steps are zonotopes
-// (the algorithms differ in how the error of the sets accumulates); alg::Krylov never forms a set
-// of the state space and returns the output sets y = C x instead (the states without C), through
-// the products of A only, so A may be sparse. With a callback every time-interval set of the Krylov
-// algorithm is handed on and nothing is stored (the result has no sets). Raises Error::wrong_value
-// if there is no initial set, t_final is not positive and finite, an input set is given without B,
-// an option is invalid or the partition does not end at the last state; Error::dimension_mismatch
-// if a set has the wrong dimension; Error::not_supported if the problem sets a field that a linear
-// system does not use, or for a batch with an input set or with alg::Krylov. A polynomial zonotope
-// stays one through every step of alg::Standard and alg::WrappingFree; the other algorithms take
-// zonotopes only (a call with another one does not compile).
+// The time horizon t_final is covered by K = ceil(t_final / time_step - 1e-9) steps of horizon_step
+// (time_step, or the next double whose K steps reach t_final). Every u(t) in U is a time-varying
+// input; none means no input. The sets over the steps are zonotopes (the algorithms differ in how
+// their error accumulates); alg::Krylov never forms a set of the state space and returns the output
+// sets y = C x (the states without C), through products of A only, so A may be sparse. With a
+// callback it hands on every time-interval set and stores none. Raises Error::wrong_value without
+// an initial set, for a t_final that is not positive and finite, an input set without B, an invalid
+// option or a partition that does not end at the last state; Error::dimension_mismatch for a set of
+// the wrong dimension; Error::not_supported for a field a linear system does not use, or a batch
+// with an input set or with alg::Krylov. A polynomial zonotope stays one through alg::Standard and
+// alg::WrappingFree; the others take zonotopes only.
 //
 // Syntax:
 //           ReachSet<> R = sys.reach(problem, alg);

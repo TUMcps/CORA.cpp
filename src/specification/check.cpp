@@ -1,17 +1,13 @@
 // check - whether a set, a sequence of sets, a reach set or points satisfy a specification
 //
-// A safe set S holds for R if S contains R; an unsafe set S if S and R do not intersect; an
-// invariant S if they intersect. Both are the set classes' own operations through the binary
-// registry, so the exactness is theirs; a pair of classes without an operation is Error::noops. A
-// custom specification asks its predicate, once for the whole set; a logic one is
-// Error::not_supported (it is checked on traces). A timed specification holds for a set that exists
-// outside its window, and needs the time of R (Error::special_error). A reach set is checked step
-// by step, in the window only if there is one; a window outside the horizon is a violation. The
-// points form converts the set to a polytope (Error::noops for a class that has no conversion).
-//
-// A set or a point that is checked and has a NaN raises Error::reach_set_explosion, and so does an
-// infinite center or generator; the infinite bounds of an interval or a polytope are meant. A
-// custom predicate gets the set as it is.
+// A safe set or an invariant S holds for R if S contains R; an unsafe set S if they do not
+// intersect; neither up to a tolerance (aux_check_set). The classes' own operations decide through
+// the binary registry; a pair without one is Error::noops. A custom specification asks its
+// predicate, once for the whole set; a logic one is checked on traces only (Error::not_supported).
+// A timed specification holds for a set that exists outside its window and needs the time of R
+// (Error::special_error). A reach set is checked step by step; a window outside the horizon is a
+// violation. The points form converts the set to a polytope. A set or point with NaN, or an
+// infinite center or generator, raises Error::reach_set_explosion; infinite bounds are meant.
 //
 // Syntax:
 //           ok = spec.check(R);
@@ -45,20 +41,25 @@
 
 // CORA authors: Niklas Kochdumper, Tobias Ladner
 // CORA: specification/@specification/check.m
+// CORALean: Specification/Operations/Check.lean: a safe set and an invariant contain R
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/dynamics/dynamics/cont_dynamics.h"
 #include "cora/global/error.h"
+#include "cora/global/linprog.h"
 #include "cora/global/settings.h"
 #include "cora/global/tensor/tensor.h"
 #include "cora/global/tensor/tolerance.h"
 #include "cora/global/within_tol.h"
 #include "cora/sets/cont_set/cont_set.h"
+#include "cora/sets/interval/interval.h"
 #include "cora/sets/poly_zonotope/poly_zonotope.h"
+#include "cora/sets/polytope/polytope.h"
 #include "cora/sets/registry.h"
 #include "cora/specification/specification.h"
 #include "sets/cont_set/private/priv_check_finite.h"
+#include "sets/polytope/private/priv.h"
 #include "specification/private/priv_polytope_of.h"
 
 #include <algorithm>
@@ -99,19 +100,62 @@ double aux_step_time(const ReachSet<S> &R, std::size_t j) {
 
 // Steps -------------------------------------------------------------------------------------------
 
-/// Whether the set R satisfies a set specification of the given type: the set classes decide,
-/// through the unchecked forms of the registry.
+/// Whether R is an interval without points.
+bool aux_is_empty_box(const ContSet &R) {
+    return R.class_id() == ClassId::interval && static_cast<const Interval &>(R).is_empty();
+}
+
+/// An interval as the polytope of its bounds, which are its halfspaces exactly.
+Polytope aux_polytope_of_box(const ContSet &S) {
+    return priv_polytope_of(sets::Set(static_cast<const Interval &>(S)));
+}
+
+/// The halfspaces of a specification set that is a halfspace polytope or an interval, else none.
+std::optional<sets::HostH> aux_rows_of(const ContSet &S) {
+    if (S.class_id() == ClassId::interval) {
+        return sets::priv_host_h(aux_polytope_of_box(S).constraints());
+    }
+    if (S.class_id() != ClassId::polytope || !static_cast<const Polytope &>(S).is_h_rep()) {
+        return std::nullopt;
+    }
+    return sets::priv_host_h(static_cast<const Polytope &>(S).constraints());
+}
+
+/// Whether R is proven to share no point with the specification set S: by one row of S, else by the
+/// linear program with its answer checked, whatever the backend.
+bool aux_proven_apart(const ContSet &S, const ContSet &R) {
+    const std::optional<sets::HostH> H = aux_rows_of(S);
+    if (H && sets::priv_takes_row_bounds(R) && R.dim() == H->n && !aux_is_empty_box(R)) {
+        if (sets::priv_row_separates(*H, R)) {
+            return true;
+        }
+        // one halfspace: its row decides
+        if (H->A.size() == 1 && H->Ae.empty()) {
+            return false;
+        }
+    }
+    const LinProgCheckScope checked("on");
+    return !sets::detail::is_intersecting_impl(S, R, std::nullopt);
+}
+
+/// Whether R satisfies the set specification: S contains it (safe set, invariant) or is apart from
+/// it (unsafe set), neither up to a tolerance.
 bool aux_check_set(const ContSet &S, const ContSet &R, SpecType type) {
-    const BinaryOp op = type == SpecType::safe_set ? BinaryOp::contains : BinaryOp::is_intersecting;
+    const bool unsafe = type == SpecType::unsafe_set;
+    const BinaryOp op = unsafe ? BinaryOp::is_intersecting : BinaryOp::contains;
     // not under the input checks: a nested entry does not check, and the operands must fit
     sets::detail::check_operands(op, S, R, std::nullopt);
     // a NaN compares false: the set would lie in any halfspace, and meet none
     sets::priv_check_finite(R);
-    if (type == SpecType::safe_set) {
-        return sets::detail::contains_impl(S, R, std::nullopt);
+    if (unsafe) {
+        return aux_proven_apart(S, R);
     }
-    const bool intersecting = sets::detail::is_intersecting_impl(S, R, std::nullopt);
-    return type == SpecType::invariant ? intersecting : !intersecting;
+    // an interval is its halfspaces, which hold exactly
+    if (S.class_id() == ClassId::interval) {
+        return aux_polytope_of_box(S).contains(R);
+    }
+    // a halfspace set decides at tolerance 0 by itself; the others are told so
+    return sets::detail::contains_impl(S, R, S.class_id() == ClassId::polytope ? Tol() : Tol(0.0));
 }
 
 /// The point i of the (N, n) points, as a vector; one that is not finite has no answer.

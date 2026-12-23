@@ -60,6 +60,7 @@
 #include "cora/sets/polytope/polytope.h"
 #include "cora/sets/set.h"
 #include "cora/sets/zonotope/zonotope.h"
+#include "dynamics/hybrid_automaton/float_steps_flow.h"
 #include "expr_program.h"
 #include "oracle_testing.h"
 #include "testing.h"
@@ -553,13 +554,10 @@ void aux_reach() {
                       Tensor::from_data({0.0625, 0.0, 0.0, 0.0625}, {2, 2}));
     alg::HybridStandard alg{.time_step = {0.0625},
                             .flow = {alg::Standard{.taylor_terms = 6, .zonotope_order = 8}}};
-    alg::Standard standard = *alg.flow.front().get<alg::Standard>();
-    standard.linear_step = alg::LinearStep::coralean;
-    alg.flow = {standard};
     alg.time_point_swap = false;
     // the branches, their locations and every set bit for bit
-    const HybridReachSet mine =
-        P.reach({.initial_set = R0, .start_locations = {0, 0}, .t_final = 2.0}, alg);
+    const HybridReachSet mine = P.reach(
+        {.initial_set = R0, .start_locations = {0, 0}, .t_final = 2.0}, test::float_steps(alg));
     const std::vector<lean::HybridBranch> theirs = lean::HybridAutomaton::reach(
         flat, {.initial_set = R0, .start_location = 0, .t_final = 2.0}, alg);
     test::check(mine.branches.size() == theirs.size() && theirs.size() >= 2,
@@ -595,10 +593,8 @@ void aux_instant(test::oracle::Random &rnd) {
                   LinearSys(Tensor::zeros({2, 2}), Tensor::zeros({2, 1})),
                   Tensor::from_data({0.0, 0.0}, {2}))});
     const Zonotope X(rnd.point(2), rnd.matrix(3, 2));
-    // the verified float steps, which the lean backend computes
-    alg::Standard standard;
-    standard.linear_step = alg::LinearStep::coralean;
-    alg::HybridStandard alg{.time_step = {0.25}, .flow = {standard}};
+    // the float steps, which the lean backend computes
+    alg::HybridStandard alg = test::float_steps({.time_step = {0.25}});
     alg.guard_intersect = alg::ZonoGirard{};
     const HybridReachSet R = H.reach({.initial_set = X, .t_final = 0.5}, alg);
     test::check(R.branches.size() >= 2 && R.branches[0].algorithm == "instant",

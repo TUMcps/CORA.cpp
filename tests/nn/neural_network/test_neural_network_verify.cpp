@@ -1956,8 +1956,8 @@ void fourier_motzkin(const std::string &b) {
 }
 
 /// The switches of CORA's verify run: every split remembered, naive, fgsm, neuron splits, the
-/// dual-iter name. With every split remembered (variant 1) this safe instance may stay "unknown": a
-/// child beyond a side it holds is not recognised as empty (docs/nn_verification.md).
+/// dual-iter name. With every split remembered (variant 1) the sets beyond a side they hold must be
+/// dropped as empty: without that this safe instance stays "unknown".
 void switches(const std::string &b) {
     Rng rng(11);
     const NeuralNetwork nn = aux_network(rng, {3, 6, 6, 2}, Activation::relu);
@@ -2001,15 +2001,54 @@ void switches(const std::string &b) {
             o.refinement_min_move = 0.05;
         }
         // close enough to the outputs that the first interval needs the refinement
-        const bool ends = variant != 1;
-        const NnVerifyResult r =
-            nn.verify(aux_below(3, 2, -0.3, 0.3, least - 0.1), ends ? 20 : 2, o);
-        check((ends ? r.status == "unsat" : r.status != "sat") &&
-                  r.stats.count("artifacts_seconds") == 1,
+        const NnVerifyResult r = nn.verify(aux_below(3, 2, -0.3, 0.3, least - 0.1), 20, o);
+        check(r.status == "unsat" && r.stats.count("artifacts_seconds") == 1,
               b + ": the variant " + std::to_string(variant) + " verifies after a refinement");
-        check(ends || r.stats.at("beyond_side_sets") > 0,
-              b + ": the sets beyond a side they hold are counted");
+        check(variant != 1 || r.stats.at("beyond_side_sets") > 0,
+              b + ": the sets beyond a side they hold are dropped");
     }
+}
+
+/// The sets that priv_sides_empty drops hold no sampled input on their sides; some are dropped.
+void sides_empty(const std::string &b) {
+    Rng rng(29);
+    const int64_t B = 200, points = 50;
+    int dropped = 0, kept = 0, wrong = 0;
+    for (const int64_t slots : {2, 5}) { // with and without an interval center
+        const NeuralNetwork nn = aux_network(rng, {3, 5, 5, 2}, Activation::relu);
+        const ZonoNet net(nn, 3, slots, "bounds", "length");
+        std::vector<double> xs(std::size_t(B * 3)), at(std::size_t(points * B * 3)), sides;
+        rng.uniform(xs.data(), xs.size(), -1.0, 1.0);
+        rng.uniform(at.data(), at.size(), -1.0, 1.0);
+        for (int64_t i = 0; i < B; ++i) { // a side in the first layer and one in the second
+            sides.push_back(double(1 + i % 5) * (i % 2 == 0 ? 1.0 : -1.0));
+            sides.push_back(double(6 + i % 4) * (i % 3 == 0 ? 1.0 : -1.0));
+        }
+        const Tensor x = Tensor::from_data(xs, {B, 3}), r = x.full_like({B, 3}, 0.2);
+        const Tensor s = Tensor::from_data(sides, {B, 2});
+        const ZonoInput in = net.input_zonotope(x, r);
+        const ZonoPropagation out = net.forward(in.c, in.dr, in.G, s, nullptr, true);
+        const std::vector<double> empty = priv_sides_empty(out.layers, s).data();
+        // the samples' inputs of the neurons: the centers of point sets
+        const Tensor p = Tensor::from_data(at, {points, B, 3}) * 0.2 + x.expand_dims(0);
+        const Tensor flat = p.reshape({points * B, 3});
+        const ZonoInput pin = net.input_zonotope(flat, flat.zeros_like());
+        const ZonoPropagation v = net.forward(pin.c, pin.dr, pin.G, Tensor(), nullptr, true);
+        const std::vector<double> v1 = v.layers[0].c_in.data(), v2 = v.layers[1].c_in.data();
+        for (int64_t i = 0; i < B; ++i) {
+            (empty[std::size_t(i)] > 0 ? dropped : kept) += 1;
+            for (int64_t k = 0; k < points && empty[std::size_t(i)] > 0; ++k) {
+                const auto row = std::size_t(5 * (k * B + i));
+                const double a = v1[row + std::size_t(i % 5)] * (i % 2 == 0 ? 1.0 : -1.0);
+                const double c = v2[row + std::size_t(i % 4)] * (i % 3 == 0 ? 1.0 : -1.0);
+                wrong += a <= 0 && c <= 0 ? 1 : 0; // on both sides: +id holds v <= 0
+            }
+        }
+        check(priv_sides_empty(out.layers, s.zeros_like()).max().item() == 0.0,
+              b + ": a set that holds no side is not empty");
+    }
+    check(wrong == 0 && dropped > 20 && kept > 20,
+          b + ": a set dropped as beyond its sides holds no sampled input on them");
 }
 
 /// An attack and a bounding that are always late (check_deadline of a passed time).
@@ -2505,6 +2544,7 @@ int main() {
         dual_chord_face(b);
         fourier_motzkin(b);
         switches(b);
+        sides_empty(b);
         deadlines(b);
         many_cases(b);
         search_dtypes(b);

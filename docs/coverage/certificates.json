@@ -3209,7 +3209,8 @@
     "tests/global/oracle/test_lean_hybrid_automaton_reach_sound.cpp"
    ],
    "rows": [
-    "coracpp/hybridAutomaton/reach_sound"
+    "coracpp/hybridAutomaton/reach_sound",
+    "hybridDynamics/hybridAutomaton/reach"
    ]
   },
   "hybridAutomaton.reachSoundNonlinear": {
@@ -3229,7 +3230,8 @@
     "tests/global/oracle/test_lean_hybrid_automaton_reach_sound.cpp"
    ],
    "rows": [
-    "coracpp/hybridAutomaton/reach_sound"
+    "coracpp/hybridAutomaton/reach_sound",
+    "hybridDynamics/hybridAutomaton/reach"
    ]
   },
   "hybridAutomaton.reachSoundPoly": {
@@ -8227,6 +8229,26 @@
     "nn/neuralNetwork/resetApproxOrder"
    ]
   },
+  "neuralNetwork.rootCheck": {
+   "handler": "src/CORALean/Examples/Oracle/Ops/NnOps.lean: handleNeuralNetworkOp",
+   "lean": [
+    "Float.GraphNet.rootSafe"
+   ],
+   "theorems": [
+    {
+     "name": "CORALean.Float.GraphNet.rootSafe_sound",
+     "states": "sound verdict"
+    }
+   ],
+   "status": "proven",
+   "note": "the handler runs `Float.GraphNet.rootSafe` on the graph of the request; `Float.GraphNet.rootSafe_sound`: where it is true, every input of the box has a row of the polytope above the margin",
+   "tests": [
+    "tests/global/oracle/test_lean_nn_lean_root.cpp"
+   ],
+   "rows": [
+    "coracpp/neuralNetwork/lean_root_check"
+   ]
+  },
   "neuralNetwork.sensitivity": {
    "handler": "src/CORALean/Examples/Oracle/Ops/NnOps.lean: handleNeuralNetworkOp",
    "lean": [
@@ -8631,6 +8653,27 @@
     "coracpp/neuralNetwork/sign_layer"
    ]
   },
+  "nnLayer.productPlanes": {
+   "handler": "src/CORALean/Examples/Oracle/Ops/NnOps.lean: handleNnLayerOp",
+   "lean": [
+    "productSetPlane"
+   ],
+   "theorems": [
+    {
+     "name": "CORALean.productSetPlane_holds",
+     "states": "the verdict implies the property"
+    }
+   ],
+   "status": "proven",
+   "note": "the handler runs `productSetPlane` per pair; `productSetPlane_holds` states that the plane is above (below) the product for every mix and side, for operands of the zonotope within the bounds `l`, `u` of the request",
+   "tests": [
+    "tests/global/oracle/test_lean_nn_backward_lines.cpp"
+   ],
+   "rows": [
+    "coracpp/neuralNetwork/product_planes",
+    "coracpp/neuralNetwork/softmax_upper_line"
+   ]
+  },
   "nnLayer.relaxation": {
    "handler": "src/CORALean/Examples/Oracle/Ops/NnOps.lean: handleNnLayerOp",
    "lean": [
@@ -8644,7 +8687,10 @@
     "rootLineRelaxation",
     "invSqrtRootLineRelaxation",
     "trigRelaxation",
-    "reluRelaxation"
+    "reluRelaxation",
+    "floorRelaxation",
+    "sigmoidSecantRelaxation",
+    "tanhSecantRelaxation"
    ],
    "theorems": [
     {
@@ -8690,6 +8736,18 @@
     {
      "name": "CORALean.reluRelaxation_encloses",
      "states": "encloses"
+    },
+    {
+     "name": "CORALean.floorRelaxation_encloses",
+     "states": "encloses"
+    },
+    {
+     "name": "CORALean.sigmoidSecantRelaxation_encloses",
+     "states": "encloses"
+    },
+    {
+     "name": "CORALean.tanhSecantRelaxation_encloses",
+     "states": "encloses"
     }
    ],
    "status": "proven",
@@ -8699,8 +8757,30 @@
     "tests/global/oracle/test_lean_nn_zono_lines.cpp"
    ],
    "rows": [
+    "coracpp/neuralNetwork/floor_line",
     "coracpp/neuralNetwork/trig_lines",
+    "coracpp/neuralNetwork/zono_bounds_line",
     "coracpp/neuralNetwork/zono_lines"
+   ]
+  },
+  "nnLayer.softmaxUpperLine": {
+   "handler": "src/CORALean/Examples/Oracle/Ops/NnOps.lean: handleNnLayerOp",
+   "lean": [
+    "softmaxUpperLine"
+   ],
+   "theorems": [
+    {
+     "name": "CORALean.softmaxUpperLine_holds",
+     "states": "the verdict implies the property"
+    }
+   ],
+   "status": "proven",
+   "tests": [
+    "tests/global/oracle/test_lean_nn_backward_lines.cpp"
+   ],
+   "rows": [
+    "coracpp/neuralNetwork/product_planes",
+    "coracpp/neuralNetwork/softmax_upper_line"
    ]
   },
   "nonlinDASys.reach": {
@@ -11819,9 +11899,11 @@
    ],
    "status": "proven",
    "tests": [
+    "tests/global/oracle/test_lean_polytope_row_bounds.cpp",
     "tests/global/oracle/test_lean_specification_check.cpp"
    ],
    "rows": [
+    "coracpp/polytope/row_bounds",
     "specification/specification/check",
     "specification/specification/specification"
    ]
@@ -17708,7 +17790,7 @@
      "ops": [
       "hybridAutomaton.reach"
      ],
-     "certified": false
+     "certified": true
     },
     "hybridDynamics/location/guardIntersect": {
      "ops": [
@@ -17732,6 +17814,13 @@
    "certified": true,
    "rows": {
     "coracpp/hybridAutomaton/reach_sound": {
+     "ops": [
+      "hybridAutomaton.reachSound",
+      "hybridAutomaton.reachSoundNonlinear"
+     ],
+     "certified": true
+    },
+    "hybridDynamics/hybridAutomaton/reach": {
      "ops": [
       "hybridAutomaton.reachSound",
       "hybridAutomaton.reachSoundNonlinear"
@@ -19959,6 +20048,29 @@
     }
    }
   },
+  "tests/global/oracle/test_lean_nn_backward_lines.cpp": {
+   "ops": [
+    "nnLayer.productPlanes",
+    "nnLayer.softmaxUpperLine"
+   ],
+   "certified": true,
+   "rows": {
+    "coracpp/neuralNetwork/product_planes": {
+     "ops": [
+      "nnLayer.productPlanes",
+      "nnLayer.softmaxUpperLine"
+     ],
+     "certified": true
+    },
+    "coracpp/neuralNetwork/softmax_upper_line": {
+     "ops": [
+      "nnLayer.productPlanes",
+      "nnLayer.softmaxUpperLine"
+     ],
+     "certified": true
+    }
+   }
+  },
   "tests/global/oracle/test_lean_nn_batch.cpp": {
    "ops": [
     "neuralNetwork.evaluate"
@@ -20381,15 +20493,17 @@
   },
   "tests/global/oracle/test_lean_nn_lean_root.cpp": {
    "ops": [
-    "neuralNetwork.evaluateGraph"
+    "neuralNetwork.evaluateGraph",
+    "neuralNetwork.rootCheck"
    ],
    "certified": true,
    "rows": {
     "coracpp/neuralNetwork/lean_root_check": {
      "ops": [
-      "neuralNetwork.evaluateGraph"
+      "neuralNetwork.evaluateGraph",
+      "neuralNetwork.rootCheck"
      ],
-     "certified": false
+     "certified": true
     }
    }
   },
@@ -20672,6 +20786,18 @@
    ],
    "certified": true,
    "rows": {
+    "coracpp/neuralNetwork/floor_line": {
+     "ops": [
+      "nnLayer.relaxation"
+     ],
+     "certified": true
+    },
+    "coracpp/neuralNetwork/zono_bounds_line": {
+     "ops": [
+      "nnLayer.relaxation"
+     ],
+     "certified": true
+    },
     "coracpp/neuralNetwork/zono_lines": {
      "ops": [
       "nnLayer.relaxation"
@@ -22292,6 +22418,20 @@
     "contSet/polytope/priv_supportFunc": {
      "ops": [
       "polytope.programs"
+     ],
+     "certified": true
+    }
+   }
+  },
+  "tests/global/oracle/test_lean_polytope_row_bounds.cpp": {
+   "ops": [
+    "specification.check"
+   ],
+   "certified": true,
+   "rows": {
+    "coracpp/polytope/row_bounds": {
+     "ops": [
+      "specification.check"
      ],
      "certified": true
     }

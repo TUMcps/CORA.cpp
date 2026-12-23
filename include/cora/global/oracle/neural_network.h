@@ -153,6 +153,40 @@ NnLine relaxation(const std::string &kind, const cora::Tensor &l, const cora::Te
 NnLine product_line(const cora::Tensor &c, const cora::Tensor &G,
                     const cora::Tensor &dr = cora::Tensor());
 
+/// The planes of the pairs: a_i b_i is on one side of slope_a a_i + slope_b b_i + offset.
+struct NnPlanes {
+    /// The slopes in the first factors.
+    Tensor slope_a;
+    /// The slopes in the second factors.
+    Tensor slope_b;
+    /// The offsets.
+    Tensor offset;
+};
+
+/// nnLayer.productPlanes: the planes above (`up`) or below a_i b_i on the zonotope of product_line
+/// at the bounds [l, u] (2 n, 1), mixed with McCormick's by mix and side (n, 1).
+NnPlanes product_planes(const cora::Tensor &c, const cora::Tensor &G, const cora::Tensor &dr,
+                        const cora::Tensor &l, const cora::Tensor &u, const cora::Tensor &mix,
+                        const cora::Tensor &side, bool up);
+
+/// The lines above 1 / s_i, s = W exp(d) + b: offset_i - scale_i sum_t W_it e_t d_t.
+struct NnSoftmaxLine {
+    /// Whether the line of each row exists.
+    std::vector<bool> exists;
+    /// The offset of each row.
+    Tensor offset;
+    /// The scale of each row's slopes.
+    Tensor scale;
+    /// The exponentials at the middle of the arguments' bounds.
+    Tensor e;
+};
+
+/// nnLayer.softmaxUpperLine: the sums in [l, u] (m, 1), their arguments in [ld, ud] (n, 1);
+/// W (m, n) and b (m, 1) are not negative.
+NnSoftmaxLine softmax_upper_line(const cora::Tensor &W, const cora::Tensor &b,
+                                 const cora::Tensor &l, const cora::Tensor &u,
+                                 const cora::Tensor &ld, const cora::Tensor &ud);
+
 /// nnLayer.softmaxSumBounds: the interval (inf, sup) of W exp(d) + b for l <= d <= u (columns).
 std::pair<Tensor, Tensor> softmax_sum_bounds(const cora::Tensor &W, const cora::Tensor &b,
                                              const cora::Tensor &l, const cora::Tensor &u);
@@ -265,6 +299,12 @@ struct NnGraphLayer {
 /// The graph network on the zonotope (neuralNetwork.evaluateGraph): the last layer's output, the
 /// radii of its interval center in the error interval.
 Zonotope evaluate_graph(const std::vector<NnGraphLayer> &layers, const Zonotope &Z);
+
+/// neuralNetwork.rootCheck: whether one zonotope of the box [lo, hi] (n, 1) excludes every polytope
+/// A_p y <= b_p of K rows (A (P K, m), b (P K, 1)) by a row above `margin`.
+bool root_check(const std::vector<NnGraphLayer> &layers, const cora::Tensor &lo,
+                const cora::Tensor &hi, const cora::Tensor &A, const cora::Tensor &b, int64_t K,
+                double margin);
 
 
 // The forms and passes ----------------------------------------------------------------------------

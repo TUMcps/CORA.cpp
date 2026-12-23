@@ -10,8 +10,8 @@
 // to that interval and propagated again (refinement_max_iter - 1 times). An empty child is
 // verified, a point child queued; the rows keep the input factors after every pass. A dummy split
 // drops its duplicate child only. A child remembers its neuron's side at a point center, or with
-// its rows raised (remember_point_splits_only). Out of memory: fewer ReLU rows,
-// then half the batch. Phase 2 adds zonotope-alpha's slopes, CROWN's bound, the dual certificate.
+// its rows raised (remember_point_splits_only); a set beyond a side it holds is dropped as empty.
+// Out of memory: fewer ReLU rows, then half the batch. Phase 2: optimized slopes, CROWN, dual.
 //
 // See also: priv_zono_batch.h, priv_verify.h, docs/nn_verification.md
 //
@@ -638,8 +638,11 @@ ConZonotopeBounding::Step ConZonotopeBounding::aux_iteration(const Tensor &xi_, 
         // the output zonotope, recorded for the backward bound
         const ZonoInput in = net.input_zonotope(xi_, ri_);
         const bool crown = o_.check_crown_rounds > 0;
+        const bool sides = si_.defined() && si_.shape()[1] > 0;
         ZonoPropagation out =
-            net.forward(in.c, in.dr, in.G, si_, nullptr, o_.backward_bound || crown);
+            net.forward(in.c, in.dr, in.G, si_, nullptr, o_.backward_bound || crown || sides);
+        // the sets without an input on the sides they hold
+        const Tensor beyond = sides ? priv_sides_empty(out.layers, si_) : Tensor();
         // CROWN's bounds of the layers' inputs, the zonotope's lines at the intersection
         if (crown) {
             aux_check_crown(in, xi_, ri_, si_, out);
@@ -650,6 +653,12 @@ ConZonotopeBounding::Step ConZonotopeBounding::aux_iteration(const Tensor &xi_, 
             aux_backward_lower(out, xi_, ri_, ci_, si_, lower);
         }
         excluded_all = aux_excluded_lower(lower, ci_);
+        // such a set excludes every polytope that is left, its bounds stay
+        if (sides) {
+            const Tensor dropped = beyond.multiply(1.0 - excluded_all.min(1, true));
+            step.beyond_side = int64_t(dropped.sum().item());
+            excluded_all = excluded_all.maximum(dropped);
+        }
         open = priv_where(1.0 - excluded_all.min(1));
         // the tests' record of the batch
         if (ZonotackTrace *trace = aux_trace()) {
@@ -690,8 +699,6 @@ ConZonotopeBounding::Step ConZonotopeBounding::aux_iteration(const Tensor &xi_, 
     {
         const StepTimer timer(stats_, "artifacts_seconds");
         art = aux_artifacts(xi, ri, si);
-        // a count only: the open sets beyond a side they hold, which nothing drops
-        step.beyond_side = priv_beyond_side(art.out.layers, si);
     }
     // 2. falsification at the candidates of the sets
     bool falsified = false;

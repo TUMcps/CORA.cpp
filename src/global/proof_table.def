@@ -1340,6 +1340,7 @@ PROOF_OP(
     "nothing to prove: metadata: ones per neuron; no set is computed",
     "",
     "")
+PROOF_OP("neuralNetwork.rootCheck", proven, "", "CORALean.Float.GraphNet.rootSafe_sound", "")
 PROOF_OP(
     "neuralNetwork.sensitivity",
     conditional,
@@ -1437,6 +1438,7 @@ PROOF_OP(
     "")
 PROOF_OP("nnLayer.mergeBuckets", proven, "", "CORALean.ActivationKind.mergeValues_iff", "")
 PROOF_OP("nnLayer.productLine", proven, "", "CORALean.productLine_encloses", "")
+PROOF_OP("nnLayer.productPlanes", proven, "", "CORALean.productSetPlane_holds", "")
 PROOF_OP(
     "nnLayer.relaxation",
     proven,
@@ -1446,8 +1448,10 @@ PROOF_OP(
     "cubeRelaxation_encloses;CORALean.inverseRelaxation_encloses;CORALean."
     "softplusLineRelaxation_enclosesWhere;CORALean.rootLineRelaxation_enclosesWhere;CORALean."
     "invSqrtRootLineRelaxation_enclosesWhere;CORALean.trigRelaxation_encloses;CORALean."
-    "reluRelaxation_encloses",
+    "reluRelaxation_encloses;CORALean.floorRelaxation_encloses;CORALean."
+    "sigmoidSecantRelaxation_encloses;CORALean.tanhSecantRelaxation_encloses",
     "")
+PROOF_OP("nnLayer.softmaxUpperLine", proven, "", "CORALean.softmaxUpperLine_holds", "")
 PROOF_OP(
     "nonlinDASys.reach",
     proven,
@@ -3283,9 +3287,11 @@ PROOF_ROW("contSet/polytope/center", "", "polytope.center")
 PROOF_ROW("contSet/polytope/constraints", "", "interval.polytope polytope.and")
 PROOF_ROW(
     "contSet/polytope/contains_",
-    "a set is inside, and a point at a positive tolerance, if it is violated by at most the "
-    "tolerance, which no theorem takes; the verdicts of the hybrid and neural-network "
-    "benchmarks rest on it (points at tolerance 0 are the row coracpp/polytope/contains_exact)",
+    "points at a positive tolerance, and sets at a tolerance the caller passes, are inside if "
+    "violated by at most it, and sets of classes without directed bounds are held by a support "
+    "function at its rounding: no theorem takes either (points at tolerance 0 are the row "
+    "coracpp/polytope/contains_exact, zonotopes and intervals at tolerance 0 the row coracpp/"
+    "polytope/row_bounds)",
     "polytope.contains")
 PROOF_ROW("contSet/polytope/convHull_", "", "polytope.convHull")
 PROOF_ROW("contSet/polytope/empty", "", "polytope.empty")
@@ -3575,17 +3581,25 @@ PROOF_ROW(
     "coracpp/neuralNetwork/crown_windows",
     "",
     "neuralNetwork.verifyCrownBab neuralNetwork.verifyReluBab neuralNetwork.verifyZonotack")
+PROOF_ROW("coracpp/neuralNetwork/floor_line", "", "nnLayer.relaxation")
 PROOF_ROW(
     "coracpp/neuralNetwork/lean_root_check",
-    "the output set is `GraphNet.evaluateGraph`'s, but no theorem states yet that a positive "
-    "margin of A y - b over it proves the property",
-    "neuralNetwork.evaluateGraph")
+    "",
+    "neuralNetwork.evaluateGraph neuralNetwork.rootCheck")
 PROOF_ROW("coracpp/neuralNetwork/product_layer", "", "neuralNetwork.evaluate nnLayer.productLine")
+PROOF_ROW(
+    "coracpp/neuralNetwork/product_planes",
+    "",
+    "nnLayer.productPlanes nnLayer.softmaxUpperLine")
 PROOF_ROW(
     "coracpp/neuralNetwork/reciprocal_layer",
     "",
     "neuralNetwork.evaluate nnLayer.productLine")
 PROOF_ROW("coracpp/neuralNetwork/sign_layer", "", "neuralNetwork.evaluate nnLayer.productLine")
+PROOF_ROW(
+    "coracpp/neuralNetwork/softmax_upper_line",
+    "",
+    "nnLayer.productPlanes nnLayer.softmaxUpperLine")
 PROOF_ROW(
     "coracpp/neuralNetwork/split_memory",
     "",
@@ -3597,6 +3611,7 @@ PROOF_ROW(
     "",
     "neuralNetwork.verifyCrownBab neuralNetwork.verifyReluBab neuralNetwork.verifyZonotack")
 PROOF_ROW("coracpp/neuralNetwork/verify_split_heuristics", "", "neuralNetwork.verifyHeuristic")
+PROOF_ROW("coracpp/neuralNetwork/zono_bounds_line", "", "nnLayer.relaxation")
 PROOF_ROW("coracpp/neuralNetwork/zono_lines", "", "nnLayer.relaxation")
 PROOF_ROW("coracpp/nonlinDASys/derivative_evaluation", "", "global.expr")
 PROOF_ROW("coracpp/nonlinDASys/hessian_enclosure", "", "interval.times")
@@ -3624,6 +3639,7 @@ PROOF_ROW("coracpp/polytope/box_programs", "", "polytope.boxPrograms")
 PROOF_ROW("coracpp/polytope/contains_exact", "", "polytope.containsPoint")
 PROOF_ROW("coracpp/polytope/factor_rows", "", "")
 PROOF_ROW("coracpp/polytope/hull", "", "polytope.hullPrograms polytope.hullWeights")
+PROOF_ROW("coracpp/polytope/row_bounds", "", "specification.check")
 PROOF_ROW(
     "coracpp/polytope/select_cols",
     "the pinned oracle does not serve the op of its test yet (CORALean certificate-gaps-11, "
@@ -3643,9 +3659,8 @@ PROOF_ROW(
 PROOF_ROW("coracpp/zonotope/separates", "", "zonotope.separates")
 PROOF_ROW(
     "hybridDynamics/hybridAutomaton/reach",
-    "compared only with linear_step coralean and time_point_swap false; the benchmarks run the "
-    "default options",
-    "hybridAutomaton.reach")
+    "",
+    "hybridAutomaton.reach hybridAutomaton.reachSound hybridAutomaton.reachSoundNonlinear")
 PROOF_ROW(
     "hybridDynamics/linearReset/evaluate",
     "",
@@ -3694,8 +3709,8 @@ PROOF_ROW(
     "location.potInt")
 PROOF_ROW(
     "hybridDynamics/location/reach",
-    "compared only with linear_step coralean and time_point_swap false; the benchmarks run the "
-    "default options",
+    "compared only with CORALean's float steps as the flow and time_point_swap false; the "
+    "benchmarks run the default options",
     "hybridAutomaton.reach")
 PROOF_ROW("hybridDynamics/nonlinearReset/lift", "", "linearReset.lift nonlinearReset.lift")
 PROOF_ROW("hybridDynamics/nonlinearReset/resolve", "", "linearReset.resolve nonlinearReset.resolve")
@@ -6370,6 +6385,7 @@ PROOF_FILE(
 PROOF_FILE(
     "src/sets/polytope/private/priv_project.cpp",
     "contSet/polytope/plus contSet/polytope/project")
+PROOF_FILE("src/sets/polytope/private/priv_row_bounds.cpp", "coracpp/polytope/row_bounds")
 PROOF_FILE(
     "src/sets/polytope/private/priv_solver_programs.cpp",
     "contSet/polytope/priv_feasiblePoint coracpp/polytope/solver_programs")

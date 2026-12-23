@@ -67,6 +67,23 @@ ClampJacobian aux_clamp_jacobian(int64_t first_id, const Tensor &l, const Tensor
     return {lc, uc, lc_l, zero, zero, uc_u};
 }
 
+/// The held sides (B, s) of the layer's neurons that hold no point of v = c + G beta +- dr.
+Tensor aux_empty_sides(const ZonoLayerRecord &rec, const Tensor &splits) {
+    const Tensor zero = splits.zeros_like(), at = splits.abs() - double(rec.first_id);
+    const Tensor j = at.clip(0.0, double(rec.c_in.shape()[1] - 1));
+    const Tensor c = rec.c_in.take_along_axis(j, 1);
+    const Tensor dr = rec.dr_in.defined() ? rec.dr_in.take_along_axis(j, 1) : zero;
+    const Tensor reach = rec.G_in.abs().sum(1).take_along_axis(j, 1);
+    // v >= 0: e = c + dr; v <= 0: e = -c + dr; beyond the float range nothing is empty
+    const auto none = [&](const Tensor &center) {
+        const Tensor top = (center + dr) + reach;
+        return priv_sure_lower(top.negative()).greater(zero);
+    };
+    const Tensor held =
+        splits.less(zero).multiply(none(c)) + splits.greater(zero).multiply(none(0.0 - c));
+    return at.equal(j).multiply(held);
+}
+
 } // namespace
 
 
@@ -92,28 +109,17 @@ std::pair<Tensor, Tensor> ZonoNet::clamp(int64_t first_id, const Tensor &l, cons
     return {held.lc, held.uc};
 }
 
-int64_t priv_beyond_side(const std::vector<ZonoLayerRecord> &layers, const Tensor &splits) {
-    // 1. no side held
-    if (!splits.defined() || splits.shape()[1] == 0) {
-        return 0;
-    }
+Tensor priv_sides_empty(const std::vector<ZonoLayerRecord> &layers, const Tensor &splits) {
+    // 1. no side is empty yet
+    Tensor empty = splits.zeros_like();
 
-    // 2. the sides whose neuron's bounds lie beyond them
-    const Tensor zero = splits.zeros_like();
-    Tensor beyond = zero;
-
-    // 3. layer by layer: at least 0 with u < 0, or at most 0 with l > 0
+    // 2. the empty sides of each layer's held neurons
     for (const ZonoLayerRecord &rec : layers) {
-        const Tensor at = splits.abs() - double(rec.first_id);
-        const Tensor j = at.clip(0.0, double(rec.l.shape()[1] - 1));
-        const Tensor above =
-            splits.greater(zero).multiply(rec.l.take_along_axis(j, 1).greater(zero));
-        const Tensor below = splits.less(zero).multiply(rec.u.take_along_axis(j, 1).less(zero));
-        beyond = beyond + at.equal(j).multiply(above + below);
+        empty = empty + aux_empty_sides(rec, splits);
     }
 
-    // 4. the sets with such a neuron
-    return int64_t(beyond.greater(zero).any(1).sum().item());
+    // 3. the sets with such a side
+    return empty.greater(empty.zeros_like()).any(1).expand_dims(1);
 }
 
 std::pair<Tensor, Tensor> priv_remember_splits(const Tensor &nid, const Tensor &raise,

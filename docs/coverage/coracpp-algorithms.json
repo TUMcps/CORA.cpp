@@ -186,7 +186,7 @@
    "description": "The derivatives of the activations' lines in their bounds, for the reverse pass"
   },
   "coracpp/neuralNetwork/zono_bounds_line": {
-   "description": "The line of the sigmoid and tanh by the secant and the extreme points, with its derivatives"
+   "description": "The line of the sigmoid and tanh by the clamped secant and the extremum, with its derivatives"
   },
   "coracpp/neuralNetwork/softmax_upper_line": {
    "description": "The upper line of a softmax on the inputs of its exponentials (the backward pass)"
@@ -285,6 +285,9 @@
   "coracpp/polytope/hull": {
    "description": "Membership in a hull of points and its extreme points, CORALean's on every backend; while the programs are checked (linprog_checked), proved by exact weights (inHullCertified, extremePointsCertified)"
   },
+  "coracpp/polytope/row_bounds": {
+   "description": "A zonotope or interval inside halfspaces, or apart from them by one row, at the tolerance 0 with bounds rounded outward (CORALean's Specification.check)"
+  },
   "coracpp/polytope/solver_programs": {
    "description": "The programs' answers without a certificate: Chebyshev center, the points of maxima and supports, the boundedness check before an enumeration, programs without variables"
   },
@@ -337,7 +340,7 @@
    "description": "A network on a polynomial zonotope with the errors as new factors, or with layers of order above 1"
   },
   "coracpp/neuralNetwork/floor_line": {
-   "description": "The line of floor over a range, for which CORALean has no layer"
+   "description": "The line of floor over a range: slope 0, the middle and half of the values"
   },
   "coracpp/neuralNetwork/trig_lines": {
    "description": "The range and the line of sin and cos over a range (sine activations)"

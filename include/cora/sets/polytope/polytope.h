@@ -295,7 +295,7 @@ class Polytope : public ContSet {
     Mask contains(const Tensor &p, const std::string &method = "exact",
                   Tol tol = std::nullopt) const;
 
-    /// Whether the polytope contains the set S, by the method.
+    /// Whether the polytope contains the set S, by the method: exactly, or within the tol given.
     bool contains(const ContSet &S, const std::string &method = "exact",
                   Tol tol = std::nullopt) const;
 

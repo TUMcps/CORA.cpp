@@ -124,9 +124,7 @@ std::string aux_refused(const Transition &t, int64_t n) {
 std::string aux_refused(const Location &loc, const alg::FlowAlgorithm &flow) {
     if (std::holds_alternative<LinearSys>(loc.flow())) {
         const auto *a = flow.get<alg::Standard>();
-        return a != nullptr && a->linear_step != alg::LinearStep::coralean
-                   ? ""
-                   : "a linear flow is not stepped by alg::Standard without linear_step coralean";
+        return a != nullptr ? "" : "a linear flow is not stepped by alg::Standard";
     }
     const auto *a = flow.get<alg::Linearization>();
     const bool steps = std::holds_alternative<NonlinearSys>(loc.flow()) && a != nullptr &&
@@ -164,17 +162,6 @@ std::string aux_refused(const std::vector<Location> &locations, std::size_t i,
         why = why.empty() ? aux_refused(t, loc.dim()) : why;
     }
     return why;
-}
-
-/// Whether all data of the problem is on the lean backend.
-bool aux_on_lean(const std::vector<Location> &locations, const HybridReachProblem &problem) {
-    if (!problem.initial_set || !problem.initial_set->center().computes_as_lean()) {
-        return false;
-    }
-    return std::all_of(locations.begin(), locations.end(), [](const Location &loc) {
-        const auto *sys = std::get_if<LinearSys>(&loc.flow());
-        return loc.c().computes_as_lean() && (sys == nullptr || sys->A().computes_as_lean());
-    });
 }
 
 /// Whether the sound steps can read a tensor: float64 on the CPU, no gradient asked for.
@@ -376,9 +363,8 @@ std::string priv_sound_refusal(const std::vector<Location> &locations,
 
 bool priv_takes_sound(const std::vector<Location> &locations, const HybridReachProblem &problem,
                       const alg::HybridStandard &a) {
-    // 1. the data of the lean backend that it reads, and the problems its theorems cover
-    return aux_on_lean(locations, problem) && aux_readable(locations, problem) &&
-           priv_sound_refusal(locations, problem, a).empty();
+    // 1. the proven reach for the data it reads and the problems its theorems cover
+    return aux_readable(locations, problem) && priv_sound_refusal(locations, problem, a).empty();
 }
 
 
