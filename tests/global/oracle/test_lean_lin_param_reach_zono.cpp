@@ -135,6 +135,7 @@ void aux_varying(Random &rnd) {
         const std::string size = "varying n=" + std::to_string(n) + ", h=" + std::to_string(h);
         const Tensor center = rnd.matrix(n, n) * 0.5;
         std::vector<Tensor> parts;
+        parts.reserve(std::size_t(h));
         for (int64_t l = 0; l < h; ++l) {
             parts.push_back((rnd.matrix(n, n) * 0.25).expand_dims(0));
         }

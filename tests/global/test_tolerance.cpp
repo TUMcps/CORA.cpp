@@ -116,6 +116,7 @@ void within_tol_of_numbers_and_tensors() {
     }
     check(!within_tol(1.0, 1.0 + 1e-9), "... and only in its block");
 
+    // the tensor form marks every entry, on every backend
     for (const std::string &b : test::backends()) {
         BackendScope scope(b);
         const Tensor x = Tensor({{1.0, inf, -inf, 5.0}}), y = Tensor({{1.0 + 1e-9, inf, inf, 6.0}});
