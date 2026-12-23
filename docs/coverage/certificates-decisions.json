@@ -890,8 +890,9 @@
    "flags": [
     "dtype:dops.guaranteed"
    ],
-   "limits": "chains of dense, convolution, batch normalization and average pooling layers with ReLU; no CROWN windows, no product planes; the closing attack is `verifyPgd`'s"
+   "limits": "chains of dense, convolution, batch normalization and average pooling layers with ReLU; residual graphs and CROWN's windows among them; no product planes; the closing attack is `verifyPgd`'s"
   },
+  "neuralNetwork.verifyReluBab": {"status": "proven", "reason": "the handler runs `Float.SetBasedNet.verifyReluBab`; `unsat` is `SetBasedNet.verifyReluBab_verified` (on a graph `verifyReluBab_graph_verified`) at any order of the splits, slopes and multipliers (`guides`); it answers `unsat` or `unknown`.", "lean": ["Float.SetBasedNet.verifyReluBab"], "theorems": ["Float.SetBasedNet.verifyReluBab_verified", "Float.SetBasedNet.verifyReluBab_graph_verified"], "flags": ["dtype:dops.guaranteed"], "limits": "no Farkas steps, no slope steps at the root, no points checked on the way"},
   "neuralNetwork.verifyHeuristic": {
    "status": "conditional",
    "reason": "covers the input-split score inside the proven configuration of neuralNetwork.verifyZonotack; its use for neuron splits and ReLU rows is outside CORALean's verify"
@@ -899,7 +900,7 @@
   "neuralNetwork.verifyZonotack": {
    "status": "proven",
    "reason": "the handler runs `Float.SetBasedNet.verify` with CORA.cpp's order of Fourier-Motzkin, splits (`split_choices`) and ReLU rows (`relu_row_choices`); `unsat` is `SetBasedNet.verify_encloseChain_verified` (bounding conzonotope) or `verify_crownBounding_verified` (`zonotope-alpha` / `backward_bound`), `sat` `verify_falsified`; any split covers (`verify_children_cover`). `dops.guaranteed` refuses a negative margin only, and the probe of `step_rescale` is the test whether a box stopped moving, which only ends the refinement.",
-   "limits": "chains of dense, convolution, batch normalization and average pooling layers with ReLU; no clamp by a remembered neuron split, no dual certificate, no folded bounding; a limited `num_init_gens` needs the input_split_heuristic zono-norm-gradient and a limited `num_init_gens` or `num_approx_err` the alpha_method \"crown\"",
+   "limits": "chains and residual graphs (max pooling among them) of dense, convolution, batch normalization and average pooling layers with ReLU; no dual certificate, no folded bounding; a limited `num_init_gens` needs the input_split_heuristic zono-norm-gradient and a limited `num_init_gens` or `num_approx_err` the alpha_method \"crown\"",
    "lean": [
     "Float.SetBasedNet.verify"
    ],

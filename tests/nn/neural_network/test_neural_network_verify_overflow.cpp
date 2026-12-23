@@ -2,9 +2,11 @@
 //
 // Small networks with finite float64 weights whose zonotopes overflow, each with an unsafe set that
 // a known input reaches: no strategy may answer "unsat", whatever becomes of an infinite bound or
-// one that is not a number. The conzonotope refinement counts such children (nonfinite_children)
-// instead of taking them as empty, and it ends. The same networks with small weights, and an
-// unsafe set out of reach, are still verified.
+// one that is not a number. The networks are dense, residual, max pooling and convolutional ones;
+// the strategies include the presets' remembered splits, relu-bab and CROWN's windows. The
+// conzonotope refinement counts such children (nonfinite_children) instead of taking them as empty,
+// and it ends. The same networks with small weights, and an unsafe set out of reach, are still
+// verified.
 
 // Authors:       Claude Opus 5.6
 // Written:       22-December-2026
@@ -17,14 +19,20 @@
 
 #include "cora/global/tensor/tensor.h"
 #include "cora/nn/layer/layer.h"
+#include "cora/nn/layer/linear/conv2d.h"
+#include "cora/nn/layer/nonlinear/max_pool2d.h"
+#include "cora/nn/layer/nonlinear/relu.h"
 #include "cora/nn/neural_network/neural_network.h"
 #include "cora/nn/neural_network/options/nn_verify_options.h"
 #include "cora/nn/neural_network/verify.h"
 #include "nn/neural_network/private/priv_zono_batch.h"
 #include "testing.h"
 
+#include <algorithm>
 #include <cstddef>
 #include <cstdint>
+#include <functional>
+#include <memory>
 #include <string>
 #include <utility>
 #include <vector>
@@ -55,9 +63,66 @@ struct Case {
     std::string name;
     std::vector<Map> maps;
     Vec lo, hi, A, b;
+    /// A network with layers of its own (instead of the maps), from its large weight.
+    std::function<NeuralNetwork(double)> build = {};
+    double big = 1e308;
 };
 
+/// The output weights of 3 big + x from the four values (x, 1, 1, 1), at the first of each group.
+Tensor aux_cancelling(double big, int64_t group) {
+    Vec w(std::size_t(4 * group), 0.0);
+    w[0] = 1;
+    w[std::size_t(group)] = big;
+    w[std::size_t(2 * group)] = big;
+    w[std::size_t(3 * group)] = -1.7 * big;
+    return Tensor::from_data(w, {1, 4 * group});
+}
+
+/// The four values (x_1, 1, 1, 1) of 2 inputs, each repeated `group` times.
+Layer aux_four(int64_t group) {
+    Vec W(std::size_t(8 * group), 0.0), b(std::size_t(4 * group), 0.0);
+    for (int64_t i = 0; i < 4 * group; ++i) {
+        W[std::size_t(2 * i)] = i < group ? 1 : 0;
+        b[std::size_t(i)] = i < group ? 0 : 1;
+    }
+    return {Tensor::from_data(W, {4 * group, 2}), Tensor::from_data(b, {4 * group})};
+}
+
+/// The same four values, and a skip of x_1 to the output.
+NeuralNetwork aux_residual_network(double big) {
+    Layer out{aux_cancelling(big, 1), Tensor({0.0})};
+    out.residuals = {{-1, std::make_shared<Layer>(Layer{Tensor({{1.0, 0.0}}), Tensor({0.0})})}};
+    return {
+        cora::nn::detail::Pairs{}, {aux_four(1), out}, {Activation::relu, Activation::identity}};
+}
+
+/// The same four values as the maxima of four 2 x 2 windows.
+NeuralNetwork aux_pool_network(double big) {
+    const Layer out{aux_cancelling(big, 1), Tensor({0.0})};
+    return NeuralNetwork({aux_four(4), ReLU(), MaxPool2d({2, 2}, {4, 2, 2}), out});
+}
+
+/// The same four values as the channels of two convolutions on a 2 x 2 image.
+NeuralNetwork aux_conv_network(double big) {
+    const Tensor K = Tensor::from_data({1, 0, 0, 0}, {4, 1, 1, 1});
+    Vec I(16, 0.0), one(16, 1.0);
+    std::fill(one.begin(), one.begin() + 4, 0.0);
+    for (std::size_t c = 0; c < 4; ++c) {
+        I[5 * c] = 1;
+    }
+    const Conv2d first(K, Tensor::from_data(one, {16}), {1, 2, 2}, {});
+    const Conv2d second(Tensor::from_data(I, {4, 4, 1, 1}), Tensor::from_data(Vec(16, 0.0), {16}),
+                        {4, 2, 2}, {});
+    const Layer out{aux_cancelling(big, 4), Tensor({0.0})};
+    return NeuralNetwork({first, ReLU(), second, ReLU(), out});
+}
+
 NeuralNetwork aux_network(const Case &c) {
+    // a network of its own
+    if (c.build) {
+        return c.build(c.big);
+    }
+
     // the maps as layers with zero bias
     std::vector<Layer> layers;
     std::vector<Activation> acts;
@@ -100,6 +165,13 @@ std::vector<std::pair<std::string, NnVerifyOptions>> aux_strategies() {
         o.refinement_method = method;
         s.emplace_back(method, o);
     }
+    // the presets' proven paths: graphs, remembered neuron splits, relu-bab, CROWN's windows
+    NnVerifyOptions graphs = vnncomp_options("linearizenn");
+    s.emplace_back("graph preset", graphs);
+    graphs.num_neuron_splits = 1;
+    s.emplace_back("remembered neuron splits", graphs);
+    s.emplace_back("relu-bab preset", vnncomp_options("relusplitter"));
+    s.emplace_back("CROWN's windows", vnncomp_options("challenging_certified_training"));
     for (auto &[name, o] : s) {
         o.max_verif_iter = kIterations;
     }
@@ -139,6 +211,10 @@ std::vector<Case> aux_cases() {
          {1, 1, 1, 1},
          {1},
          {5e307}},
+        // the same behind a skip connection, a max pooling and convolutions
+        {"residual network", {}, {0, 0}, {1, 1}, {1}, {5e307}, aux_residual_network},
+        {"max pooling", {}, {0, 0}, {1, 1}, {1}, {5e307}, aux_pool_network},
+        {"convolutions", {}, {0, 0, 0, 0}, {1, 1, 1, 1}, {1}, {5e307}, aux_conv_network},
     };
 }
 
@@ -200,8 +276,13 @@ void finite_cases() {
                 w = w > 0 ? 1 : (w < 0 ? -1 : 0);
             }
         }
+        c.big = 1;
         c.b.assign(c.b.size(), -100);
         for (const auto &[name, o] : aux_strategies()) {
+            // the bounding "zonotope" takes a chain of dense layers only
+            if (c.build && name == "zonotope") {
+                continue;
+            }
             const NnVerifyResult r = aux_network(c).verify(aux_property(c), kDecided, o);
             check(r.status == "unsat", c.name + ", " + name + ": out of reach, so unsat");
         }

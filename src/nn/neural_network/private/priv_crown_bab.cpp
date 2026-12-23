@@ -324,6 +324,7 @@ Tensor CrownBab::evaluate(const Pass &p, const std::vector<Tensor> &signs, const
     opt.bounds = p.bounds;
     opt.row_alpha = &a_l;
     opt.g_alpha = ga;
+    // the nodes' splits, their multipliers and what is asked back
     opt.split_sign = &signs;
     opt.beta = &b_l;
     opt.g_beta = gb;
@@ -333,82 +334,36 @@ Tensor CrownBab::evaluate(const Pass &p, const std::vector<Tensor> &signs, const
     opt.lines = p.lines.get();
     // the products' planes in the pass's dtype
     std::vector<Tensor> mix = mix_, side = side_;
-    for (std::vector<Tensor> *v : {&mix, &side}) {
-        for (Tensor &t : *v) {
-            if (t.defined()) {
-                t = t.to(p.x.dtype());
-            }
-        }
-    }
-    if (!mix.empty()) {
-        opt.product_mix = &mix;
-        opt.product_side = &side;
-        opt.g_product_mix = gm;
-        opt.g_product_side = gs;
-    }
+    priv_set_planes(opt, mix, side, p.x.dtype(), gm, gs);
     return priv_backward_lower(*p.out, *p.net, p.x.zeros_like({N, 0}), xs, rs, p.rows, nullptr,
                                &opt) -
            p.offsets;
 }
 
 void CrownBab::tune_planes() const {
+    // the products' planes per row, once (none without a product layer)
     if (tuned_ || o_.product_steps <= 0) {
         return;
     }
     tuned_ = true;
-    // the product layers: mix 0 (the set's line), side 1/2
-    const std::size_t L = net_.W.size();
-    std::vector<Tensor> mix(L), side(L), m_m1(L), m_m2(L), s_m1(L), s_m2(L);
-    bool any = false;
-    for (std::size_t k = 0; k < L; ++k) {
-        if (net_.activations[k] != Activation::product) {
-            continue;
-        }
-        mix[k] = x_.full_like({1, K_, net_.widths[k] / 2}, o_.product_start);
-        side[k] = mix[k] * 0.0 + 0.5;
-        any = true;
-    }
-    if (!any) {
-        return;
-    }
-    const double started = now_seconds();
+    // one pass at the root at the given planes and slopes, and the slopes' gradient
     const Tensor S = root_nodes(), beta = root_slopes() * 0.0;
     const std::vector<Tensor> signs = aux_expand(space_, S);
-    std::vector<Tensor> a1{root_slopes()}, a_m1(1), a_m2(1), best_mix = mix, best_side = side;
-    Tensor best;
-    for (int64_t t = 0; t <= o_.product_steps; ++t) {
-        // one root pass at these planes and slopes; each row keeps the planes of its best bound
+    const auto pass = [&](const std::vector<Tensor> &mix, const std::vector<Tensor> &side,
+                          const Tensor &slopes, Tensor *g_slopes, std::vector<Tensor> *gm,
+                          std::vector<Tensor> *gs) {
         mix_ = mix;
         side_ = side;
-        std::vector<Tensor> ga, gm, gs;
-        const bool more = t < o_.product_steps && !late();
-        const Tensor value = evaluate(exact_, signs, a1[0], beta, more ? &ga : nullptr, nullptr,
-                                      nullptr, nullptr, more ? &gm : nullptr, more ? &gs : nullptr);
-        const Tensor up = best.defined() ? value.greater(best).reshape({1, K_, 1}) : Tensor();
-        if (t == 0) {
-            stats_["crown_bab_planes_before"] = value.max(1).item();
+        std::vector<Tensor> ga;
+        const Tensor value = evaluate(exact_, signs, slopes, beta, g_slopes ? &ga : nullptr,
+                                      nullptr, nullptr, nullptr, gm, gs);
+        if (g_slopes) {
+            *g_slopes = aux_gather(space_, ga, slopes);
         }
-        for (std::size_t k = 0; k < L && up.defined(); ++k) {
-            if (!mix[k].defined()) {
-                continue;
-            }
-            best_mix[k] = Tensor::where(up, mix[k], best_mix[k]);
-            best_side[k] = Tensor::where(up, side[k], best_side[k]);
-        }
-        best = best.defined() ? best.maximum(value) : value;
-        if (!more) {
-            break;
-        }
-        // projected Adam on the planes and the lower slopes, all in [0, 1]
-        const std::vector<Tensor> g_a{aux_gather(space_, ga, a1[0])};
-        priv_adam_slopes(a1, a_m1, a_m2, g_a, t + 1, o_.alpha_step);
-        priv_adam_slopes(mix, m_m1, m_m2, gm, t + 1, o_.product_step);
-        priv_adam_slopes(side, s_m1, s_m2, gs, t + 1, o_.product_step);
-    }
-    mix_ = best_mix;
-    side_ = best_side;
-    stats_["crown_bab_planes_after"] = best.max(1).item();
-    stats_["crown_bab_planes_seconds"] += now_seconds() - started;
+        return value;
+    };
+    priv_tune_planes(
+        net_, x_, K_, root_slopes(), o_, [&] { return late(); }, pass, mix_, side_, stats_);
 }
 
 Bounded CrownBab::bound(const Tensor &S, const Tensor &alpha, const Tensor &beta,

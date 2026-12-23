@@ -232,8 +232,15 @@ std::vector<int64_t> aux_windows(const ZonoNet &net, const ZonoBounds &bounds,
                     left.push_back(int64_t(i));
                     continue;
                 }
-                lv[i] = std::max(lv[i], lo[e * std::size_t(kGroup) + g]);
-                uv[i] = std::min(uv[i], hi[e * std::size_t(kGroup) + g]);
+                // an overflowed or NaN bound of a window bounds nothing
+                const double wl = lo[e * std::size_t(kGroup) + g];
+                const double wu = hi[e * std::size_t(kGroup) + g];
+                if (std::isfinite(wl)) {
+                    lv[i] = std::max(lv[i], wl);
+                }
+                if (std::isfinite(wu)) {
+                    uv[i] = std::min(uv[i], wu);
+                }
             }
         }
         at = to;

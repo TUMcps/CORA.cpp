@@ -138,8 +138,8 @@ class ZonoNet {
     /// Residual i of layer k on rows: its map (the identity without one), |map|, or a transpose.
     Tensor residual(std::size_t k, std::size_t i, const Tensor &x, bool absolute,
                     bool transposed) const;
-    /// Layer k's linear part without the bias on outs (outs[j + 1]: output j, outs[0]: the input):
-    /// its map of its source plus its residuals' (with absolute, |W| of each).
+    /// Layer k's affine part on outs (outs[j + 1]: output j, outs[0]: the input): its map of its
+    /// source, the bias, then its residuals' (with absolute, |W| of each and no bias).
     Tensor linear(std::size_t k, const std::vector<Tensor> &outs, bool absolute = false) const;
     /// The transpose: g (rows of layer k's linear part) to each of its inputs, added into acc.
     void linear_t(std::size_t k, const Tensor &g, std::vector<Tensor> &acc,
@@ -174,16 +174,21 @@ struct ClampJacobian {
     Tensor lc, uc, lc_l, lc_u, uc_l, uc_u;
 };
 
+/// The neurons (N, n) that a remembered split holds at least 0 (ids from first_id).
+Tensor priv_held_positive(int64_t first_id, const Tensor &l, const Tensor &splits);
+
 /// The clamps of the layer's bounds by the remembered splits and their derivatives (splits
 /// undefined or empty: the bounds themselves).
 ClampJacobian priv_clamp_jacobian(int64_t first_id, const Tensor &l, const Tensor &u,
                                   const Tensor &splits);
 
-/// The ids (B, k) of neuron splits that the children remember: nid with `j + first_id` where the
-/// layer splits the neuron j (inside) into two pieces and, with point_only, dr (B, n; undefined:
-/// 0) is 0 there.
-Tensor priv_remember_splits(const Tensor &nid, const Tensor &inside, const Tensor &j,
-                            const Tensor &dr, int64_t first_id, int64_t pieces, bool point_only);
+/// nid with the ids of the neurons (column j, where inside) that a split in two pieces remembers
+/// (point_only: at a point center only), and raise with their input's error radius there, which a
+/// remembered side's row holds with at worst.
+std::pair<Tensor, Tensor> priv_remember_splits(const Tensor &nid, const Tensor &raise,
+                                               const Tensor &inside, const Tensor &j,
+                                               const Tensor &dr, int64_t first_id, int64_t pieces,
+                                               bool point_only);
 
 /// The net of a batch of q input generators as CORA's evaluateZonotopeBatch sets it up: every input
 /// generator a factor, the errors in slots and, past num_approx_err, in the radius dr.
@@ -443,6 +448,26 @@ struct PrivSplitTable {
     int64_t slotless = 0;           ///< crossing neurons whose error has no slot (only in dr)
 };
 
+/// The nodes (of `nodes`, their signs s) that Farkas' dual does not prove empty of factors.
+std::vector<int64_t> priv_farkas_open(const Tensor &zero_w, const PrivSplitTable &t,
+                                      const Tensor &s, const std::vector<int64_t> &nodes,
+                                      int64_t steps, double step, double margin, DType dtype);
+
+/// The slope u / (u - l) of the chord above a crossing ReLU, at least 0 and rounded up.
+Tensor priv_chord_slopes(const Tensor &l, const Tensor &u);
+
+/// The dual function -|w + lambda C|_1 - lambda d of lambda (B, R, p); sum gets w + lambda C.
+Tensor priv_dual_value(const Tensor &w, const Tensor &C, const Tensor &d, const Tensor &lambda,
+                       Tensor *sum);
+
+/// A dual's value and, with true, its supergradient at lambda.
+using PrivDualAscent = std::function<std::pair<Tensor, Tensor>(const Tensor &, bool)>;
+
+/// Projected Adam ascent of a concave dual on lambda >= 0 by steps of lr per row from lambda; the
+/// best lambda of each row.
+Tensor priv_ascent_joint(Tensor lambda, const Tensor &lr, int64_t iterations,
+                         const PrivDualAscent &both);
+
 /// The table of the crossing ReLU neurons of out (B = 1), in global id order.
 PrivSplitTable priv_split_table(const ZonoPropagation &out, const ZonoNet &net);
 
@@ -458,13 +483,13 @@ Tensor priv_dual_lower_signs(const Tensor &w, const Tensor &R, const Tensor &c, 
 Tensor priv_dual_certificate(const Tensor &w, const Tensor &C, const Tensor &d,
                              const Tensor &lambda, Tensor *sum = nullptr);
 
-/// priv_dual_lower_signs with the phases: inactive (s = 1) y = 0, active (-1) y = z, unsplit (0)
-/// the triangle's faces over [l, u]; t: the d neurons' rows, start (N, K, 3d); minimizer: the
-/// factors (N, K, q) minimizing the Lagrangian of the best multipliers.
+/// priv_dual_lower_signs with phases: inactive (s = 1) y = 0, active (-1) y = z, unsplit (0) the
+/// faces over [l, u]; t: the d neurons' rows, start (N, K, 3d); minimizer: the Lagrangian's factors
+/// (N, K, q); multipliers: those of the three blocks (N, K, 3d) as the certificate takes them.
 Tensor priv_dual_lower_phases(const Tensor &w, const PrivSplitTable &t, const Tensor &s,
                               int64_t iterations, double step, DType dtype,
                               const Tensor &start = Tensor(), Tensor *best = nullptr,
-                              Tensor *minimizer = nullptr);
+                              Tensor *minimizer = nullptr, Tensor *multipliers = nullptr);
 
 /// The Lagrangian lower bound (B, R) of w (B, R, q) times beta over [-1, 1]^q with C beta <= d,
 /// lambda by `iterations` projected Adam steps in dtype; evaluated again in w's dtype.
@@ -513,6 +538,61 @@ std::vector<int64_t> priv_window_bounds(const ZonoNet &net, const ZonoBounds &bo
                                         const std::vector<int64_t> &idx, Tensor &l, Tensor &u,
                                         int64_t iterations, double step, int64_t max_bytes,
                                         double deadline, double steps_until, int64_t *backoffs);
+
+
+// The parts without a CORALean theorem -----------------------------------------------------------
+
+/// The partial derivatives of a line's slope m, offset o and radius r in l and u.
+struct LineJacobian {
+    Tensor m_l, m_u, o_l, o_u, r_l, r_u;
+};
+
+/// A softmax's upper line (ZonoNet::softmax layer k, nn_verification.md): p_i <= a_i - g_i
+/// sum_t A_it e0_t d_t on the exps' inputs d in [ld, ud], the chord of exp over -log s at the
+/// log-sum-exp's tangent at d0 = (ld + ud) / 2, e0 = exp(d0); ok: where it holds.
+struct SoftmaxLine {
+    Tensor ok, a, g, e0;
+};
+
+/// A product layer's plane per row: y = a b at least (Lambda >= 0) or at most (Lambda < 0)
+/// sa a + sb b + off, the set's line mixed with McCormick's planes; p1, p2, z: the planes mixed.
+struct ProductPlanes {
+    Tensor ly, mix, sa, sb, off; ///< (B, R, m): the outputs' Lambda, the mix, the plane
+    Tensor za, zb, zo, p1a, p1b, o1, p2a, p2b, o2;
+};
+
+/// The line of priv_verify_line of an activation other than the ReLU and Singh's sigmoid and tanh.
+PrivLine priv_other_line(Activation activation, const Tensor &l, const Tensor &u,
+                         const std::string &poly_method);
+
+/// The partial derivatives of priv_other_line in l and u.
+LineJacobian priv_other_jacobian(Activation activation, const Tensor &l, const Tensor &u,
+                                 const std::string &poly_method);
+
+/// A softmax's line (SoftmaxLine) of layer k's sums at their bounds [lc, uc] and the exps' inputs.
+SoftmaxLine priv_softmax_line(const ZonoNet &net, std::size_t k, const Tensor &lc, const Tensor &uc,
+                              const Tensor &ld, const Tensor &ud);
+
+/// The planes of a product layer at its bounds [lc, uc] (B, n), the set's line (slope sl, offsets
+/// bl below and bu above, (B, n)) and the rows' Lambda (B, R, n) with their mix and side.
+ProductPlanes priv_product_planes(const Tensor &lc, const Tensor &uc, const Tensor &sl,
+                                  const Tensor &bl, const Tensor &bu, const Tensor &lam,
+                                  const Tensor &mix, const Tensor &side);
+
+/// The planes (mix, side per layer) converted to dtype and handed to the pass opt (none: as is).
+void priv_set_planes(ZonoBackward &opt, std::vector<Tensor> &mix, std::vector<Tensor> &side,
+                     DType dtype, std::vector<Tensor> *gm, std::vector<Tensor> *gs);
+
+/// One root pass at the planes and slopes: the rows' bounds and, where asked, their gradients.
+using PrivPlanePass =
+    std::function<Tensor(const std::vector<Tensor> &, const std::vector<Tensor> &, const Tensor &,
+                         Tensor *, std::vector<Tensor> *, std::vector<Tensor> *)>;
+
+/// The products' planes of each of the K rows by o.product_steps steps at the root, the best kept.
+void priv_tune_planes(const ZonoNet &net, const Tensor &x, int64_t K, const Tensor &slopes,
+                      const CrownBabOptions &o, const std::function<bool()> &late,
+                      const PrivPlanePass &pass, std::vector<Tensor> &mix_out,
+                      std::vector<Tensor> &side_out, std::map<std::string, double> &stats);
 
 } // namespace cora::nn
 

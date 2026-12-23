@@ -862,7 +862,7 @@ slope steps for 0.15 of the time close none of the other three (root margins -2.
 | ReLU rows `ReLU(x) >= 0`, `>= x` | yes (the true factors satisfy them) | not formalized | as CORA |
 | split and ReLU rows in later refinement iterations | **no** | the rows hold the error factors of the first propagation; the next propagations put new error factors under the same indices | repaired (always): after every iteration the rows keep the input factors, the error factors' share moves into the offsets |
 | dummy splits counted as verified (`isDummySplit`) | **no** | a set without an unstable neuron is not verified by having none; the flags are also tiled (`repmat`) over children ordered by `repelem` | repaired (`drop_dummy_duplicates`): the duplicate child is dropped, the other is refined |
-| a neuron split's bound under an interval center | **no** | the split hyperplane is at the interval's middle, so `x >= 0` does not follow on the child | repaired (`remember_point_splits_only`): the bound is remembered only at a point center |
+| a neuron split's bound under an interval center | **no** | the split hyperplane is at the interval's middle, so `x >= 0` does not follow on the child | repaired: the split's rows are raised by the input's error radius (CORALean); `remember_point_splits_only` remembers a bound at a point center only |
 | single precision on the GPU | **no** (no rounding control) | CORA's `verify.m` casts to `single` | float64 bounds and `verified_margin`; the float64 re-check of the leaves is Phase 2 |
 
 Beyond CORA (Phase 2), every step sound for any choice it optimizes:
@@ -1020,14 +1020,24 @@ Bit for bit on the lean backend against the CORALean oracle at dtype nearest
   batch: the output zonotope and the factor system of Prop. 2.
 
 **The VNN-COMP presets with a proven verdict** (acasxu, tllverifybench, sat_relu, safenlp,
-malbeware, collins_rul_cnn, metaroom; `test_lean_nn_verify_presets.cpp`): whole runs of verify at
-the preset's options on chains of dense or convolution layers with ReLU against
-`neuralNetwork.verifyZonotack` and `verifyCrownBab`. The oracle takes CORA.cpp's choices of splits
-and ReLU rows and, for steps in the search dtype, the slopes and multipliers they ended at: CORALean
-proves the verdict for any of them. An `unsat` comes from float64 alone: the check's bounds
+malbeware, collins_rul_cnn, metaroom in `test_lean_nn_verify_presets.cpp`; cora, relusplitter,
+challenging_certified, cifar100, tinyimagenet, yolo, linearizenn, cersyve in
+`test_lean_nn_verify_splits.cpp`): whole runs of verify at the preset's options on dense,
+convolution and residual networks with ReLU and max pooling against
+`neuralNetwork.verifyZonotack`, `verifyCrownBab` and `verifyReluBab`. The oracle takes CORA.cpp's
+choices of splits and ReLU rows and, for steps in the search dtype, the slopes and multipliers
+they ended at (relu-bab: the order of the splits and each node's multipliers): CORALean proves the
+verdict for any of them. An `unsat` comes from float64 alone: the check's bounds
 (`ConZonotopeBounding::prepare` builds its net from the float64 network and intervals), crown-bab's
-last evaluation at its best slopes and multipliers (`CrownBab::bound`) and affine-bab's
-(`aux_bound`); float32 only proposes. Without a theorem: the clamp by a remembered neuron split,
-the dual certificate and relu-bab, CROWN's windows, residual graphs and activations other than ReLU.
+last evaluation at its best slopes and multipliers (`CrownBab::bound`), affine-bab's (`aux_bound`)
+and relu-bab's certificate (`priv_dual_lower_phases`); float32 only proposes.
+
+The order of operations is CORALean's: the bias is added before a layer's residuals; a neuron held
+by a remembered split has the line `x` or `0`, competes for no error slot, and the split's rows are
+raised by the input's error radius; on lean a transposed convolution sums like its dense matrix,
+by output channel, row and column. Without a theorem: the check's dual certificate and relu-bab's
+Farkas and root slope steps (`priv_verify_dual.cpp`), the lean root check
+(`priv_verify_lean_root.cpp`), the planes of product layers (`priv_crown_planes.cpp`), and the
+activations other than ReLU and Singh's sigmoid and tanh (`priv_zono_activations.cpp`).
 
 The gaps are in `docs/oracle-requests.md` ("Latent-space verify").
