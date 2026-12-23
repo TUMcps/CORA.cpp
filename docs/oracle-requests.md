@@ -155,9 +155,8 @@ and both ends of its times, bit for bit.
   `cert`. The weights of CORA.cpp are sent along. The oracle finds its own multipliers with rational
   arithmetic, so the end-to-end test boxes the cuts with `fm`; the bound of given multipliers is
   compared in `test_lean_con_zonotope_interval_cert`.
-- Not covered, so other steps and other rows: level set guards and invariants, polynomial zonotopes,
-  `LinParamSys`, instant transitions, resets with inputs, parallel automata, `time_point_swap` or
-  `check_flow_certified` off. With `check_flow` the theorem covers the runs that stay for a positive
+- Not covered, so other steps and other rows: linear flows with level sets or polynomial zonotopes,
+  `LinParamSys`, instant transitions, resets with inputs, parallel automata, `time_point_swap` off. With `check_flow` the theorem covers the runs that stay for a positive
   time before each jump.
 - NaN and infinity: a set with such an entry is `reach_set_explosion`, where the oracle returns it.
 

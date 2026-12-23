@@ -72,7 +72,6 @@
 #include "cora/global/settings.h"
 #include "cora/global/tensor/tensor.h"
 #include "dynamics/nonlin_das_sys/private/priv.h"
-#include "sets/cont_set/private/priv_check_finite.h"
 
 #include <cstddef>
 #include <cstdint>

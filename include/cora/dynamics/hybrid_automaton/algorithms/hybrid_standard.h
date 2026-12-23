@@ -12,9 +12,8 @@
 // for linear or alg::Linearization for nonlinear flows (tensor_order 2, error_bound loop,
 // linear_step closed_form).
 //
-// Nonlinear flows with level set regions, alg::Polynomialization or a polynomial start set take, on
-// every backend, a proven reach over polynomial zonotopes with those steps (alg::Linearization with
-// the error loop and the closed form); check_flow leaves out sets the flow cannot carry through.
+// Level sets, alg::Polynomialization or a polynomial start set of nonlinear flows take, on every
+// backend, a proven reach over polynomial zonotopes (Linearization: error loop, closed form).
 //
 // Syntax:
 //           sys.reach(problem, alg::HybridStandard{.time_step = {0.01}});

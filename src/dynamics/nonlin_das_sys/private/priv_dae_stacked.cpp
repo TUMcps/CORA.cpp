@@ -26,7 +26,8 @@
 #include "cora/dynamics/nonlin_das_sys/nonlin_das_sys.h"
 #include "cora/dynamics/nonlinear_sys/nonlinear_sys.h"
 #include "cora/global/expr.h"
-#include "dynamics/nonlin_das_sys/private/priv_second.h"
+#include "dynamics/nonlin_das_sys/private/priv.h"
+#include "dynamics/nonlin_das_sys/private/priv_second.h" // NOLINT(misc-include-cleaner)
 
 #include <memory>
 #include <mutex>

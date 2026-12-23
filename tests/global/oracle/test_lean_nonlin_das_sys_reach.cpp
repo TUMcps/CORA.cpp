@@ -14,7 +14,6 @@
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
-#include "cora/dynamics/dynamics/cont_dynamics.h"
 #include "cora/dynamics/nonlin_das_sys/algorithms/dae_linearization.h"
 #include "cora/dynamics/nonlin_das_sys/nonlin_das_sys.h"
 #include "cora/global/expr.h"
@@ -32,9 +31,11 @@
 
 #include <cstddef>
 #include <cstdint>
+#include <functional>
 #include <iostream>
 #include <optional>
 #include <string>
+#include <utility>
 #include <vector>
 
 using namespace cora;
@@ -88,9 +89,9 @@ struct System {
     std::function<std::pair<Vars, Vars>(const Vars &, const Vars &, const Vars &)> rows;
 };
 
-System
-aux_system(int64_t n, int64_t m, int64_t p,
-           std::function<std::pair<Vars, Vars>(const Vars &, const Vars &, const Vars &)> f) {
+System aux_system(
+    int64_t n, int64_t m, int64_t p,
+    const std::function<std::pair<Vars, Vars>(const Vars &, const Vars &, const Vars &)> &f) {
     const NonlinDASys sys(
         [f](const Vars &x, const Vars &y, const Vars &u) { return f(x, y, u).first; },
         [f](const Vars &x, const Vars &y, const Vars &u) { return f(x, y, u).second; }, n, m, p);

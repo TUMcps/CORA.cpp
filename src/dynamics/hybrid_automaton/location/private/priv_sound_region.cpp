@@ -36,12 +36,14 @@
 
 #include "dynamics/hybrid_automaton/location/private/priv_sound_region.h"
 #include "cora/dynamics/hybrid_automaton/algorithms/guard_intersect.h"
+#include "cora/dynamics/hybrid_automaton/location/location.h"
 #include "cora/global/expr.h"
 #include "cora/global/tensor/tensor.h"
 #include "cora/sets/interval/interval.h"
 #include "cora/sets/level_set/level_set.h"
 #include "cora/sets/poly_zonotope/poly_zonotope.h"
 #include "cora/sets/polytope/polytope.h"
+#include "cora/sets/set.h"
 #include "cora/sets/zonotope/zonotope.h"
 #include "dynamics/hybrid_automaton/location/private/priv_float_con_zonotope.h"
 #include "dynamics/hybrid_automaton/location/private/priv_float_zonotope.h"
@@ -54,7 +56,6 @@
 #include <cstdint>
 #include <optional>
 #include <string>
-#include <utility>
 #include <variant>
 #include <vector>
 

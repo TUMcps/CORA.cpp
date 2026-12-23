@@ -45,7 +45,6 @@
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
-#include "cora/dynamics/dynamics/cont_dynamics.h"
 #include "cora/dynamics/hybrid_automaton/location/location.h"
 #include "cora/dynamics/linear_sys/linear_sys.h"
 #include "cora/dynamics/nonlinear_sys/nonlinear_sys.h"
@@ -60,6 +59,7 @@
 #include "dynamics/hybrid_automaton/location/private/priv_float_con_zonotope.h"
 #include "dynamics/linear_sys/private/priv_krylov_rounding.h"
 #include "global/expr/private/priv_dyn_expr.h"
+#include "global/nearest_interval.h"
 #include "sets/level_set/private/priv_tighten_float.h"
 
 #include <algorithm>
@@ -142,6 +142,7 @@ bool aux_same(const DynExpr &a, const DynExpr &b) {
 std::vector<std::pair<std::vector<double>, double>> aux_halfspaces(const Polytope &P) {
     const HostRows rows = priv_float_rows(P);
     std::vector<std::pair<std::vector<double>, double>> out;
+    out.reserve(rows.A.size() + 2 * rows.Ae.size());
     for (std::size_t i = 0; i < rows.A.size(); ++i) {
         out.emplace_back(rows.A[i], rows.b[i]);
     }

@@ -4,9 +4,8 @@
 // Hessian at the expansion point over the set) stays a polynomial in the factors of the start set.
 // The step is one pass of the adaptive algorithm (priv_lin_reach_poly_adaptive_pass) at the fixed
 // step size: the dynamic error is guessed as 1.1 times the true error of the step before and
-// enlarged until it holds, and both sets are reduced to zonotope_order. It holds every run at
-// nearest rounding up to the rounding errors, as the reductions of the pass do (CORALean's
-// linReachPolyAdaptivePassFloat, bit for bit at nearest).
+// enlarged until it holds, and both sets are reduced to zonotope_order. It holds every run up to
+// the rounding errors of the pass.
 //
 // Syntax:
 //           PolyNonlinearStep s = priv_poly_reach(sys, R, error, U, alg);
@@ -50,12 +49,12 @@
 #include "cora/sets/poly_zonotope/poly_zonotope.h"
 #include "cora/sets/zonotope/zonotope.h"
 #include "dynamics/nonlinear_sys/private/priv.h"
+#include "dynamics/nonlinear_sys/private/priv_adaptive.h"
 #include "dynamics/nonlinear_sys/private/priv_poly_adaptive.h"
 
-#include <cstddef>
 #include <cstdint>
 #include <optional>
-#include <vector>
+#include <utility>
 
 using namespace cora::sets;
 
@@ -81,8 +80,8 @@ PolyAdaptivePass aux_pass(const NonlinearSys &sys, const PolyZonotope &R, const 
         priv_lin_reach_poly_adaptive_pass(sys, U, pass, alg.time_step, R, guess);
     if (!out) {
         CORA_FAIL(Error::reach_set_explosion,
-                  "the error loop of the polynomialization found no enclosure; shorten the time "
-                  "step");
+                  "no admissible Taylor order or no enclosure of the linearization error; "
+                  "shorten the time_step or raise taylor_terms");
     }
     return std::move(*out);
 }

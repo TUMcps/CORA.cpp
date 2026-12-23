@@ -1,6 +1,6 @@
 // test_lean_hybrid_automaton_reach - hybrid reach against the CORALean oracle
 //
-// With time_point_swap off, check_flow_certified on and linear_step coralean (check_flow on or
+// With time_point_swap off and linear_step coralean (check_flow on or
 // off), HybridAutomaton::reach is the oracle's `hybridAutomaton.reach`: the same branches in the
 // same order, the same time-interval sets bit for bit, the same start times. The automata are small
 // random ones in two states: a drift towards hyperplane guards, halfspace invariants that end each
@@ -138,7 +138,6 @@ std::pair<std::size_t, std::size_t> aux_compare(const HybridAutomaton &HA,
     standard.linear_step = alg::LinearStep::coralean;
     alg.flow = {standard};
     alg.check_flow = check_flow;
-    alg.check_flow_certified = true;
     alg.time_point_swap = false;
     const HybridReachSet mine = HA.reach(problem, alg);
     const std::vector<lean::HybridBranch> theirs = lean::HybridAutomaton::reach(HA, problem, alg);

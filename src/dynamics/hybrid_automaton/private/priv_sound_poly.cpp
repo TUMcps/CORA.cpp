@@ -45,7 +45,11 @@
 #include "cora/dynamics/dynamics/algorithms/flow.h"
 #include "cora/dynamics/dynamics/cont_dynamics.h"
 #include "cora/dynamics/hybrid_automaton/algorithms/enclose.h"
+#include "cora/dynamics/hybrid_automaton/algorithms/guard_intersect.h"
+#include "cora/dynamics/hybrid_automaton/algorithms/hybrid_standard.h"
+#include "cora/dynamics/hybrid_automaton/hybrid_automaton.h"
 #include "cora/dynamics/hybrid_automaton/linear_reset/linear_reset.h"
+#include "cora/dynamics/hybrid_automaton/location/location.h"
 #include "cora/dynamics/hybrid_automaton/transition/transition.h"
 #include "cora/dynamics/linear_sys/algorithms/linear_step.h"
 #include "cora/dynamics/nonlinear_sys/algorithms/error_bound.h"
@@ -55,18 +59,21 @@
 #include "cora/global/error.h"
 #include "cora/global/progress.h"
 #include "cora/global/tensor/tensor.h"
+#include "cora/sets/level_set/level_set.h"
 #include "cora/sets/poly_zonotope/poly_zonotope.h"
+#include "cora/sets/set.h"
 #include "cora/sets/zonotope/zonotope.h"
+#include "cora/specification/specification.h"
 #include "dynamics/hybrid_automaton/location/private/priv.h"
 #include "dynamics/hybrid_automaton/location/private/priv_sound_crossing.h"
 #include "dynamics/hybrid_automaton/location/private/priv_sound_region.h"
 #include "dynamics/hybrid_automaton/private/priv_sound_reach.h"
-#include "dynamics/linear_sys/private/priv.h"
 #include "dynamics/nonlinear_sys/private/priv.h"
 
 #include <algorithm>
 #include <cmath>
 #include <cstddef>
+#include <cstdint>
 #include <optional>
 #include <string>
 #include <utility>

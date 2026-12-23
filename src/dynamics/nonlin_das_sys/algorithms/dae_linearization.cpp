@@ -43,10 +43,8 @@
 #include "cora/sets/zonotope/zonotope.h"
 #include "dynamics/linear_sys/private/priv.h"
 #include "dynamics/nonlin_das_sys/private/priv.h"
-#include "sets/cont_set/private/priv_check_finite.h"
 
 #include <optional>
-#include <utility>
 
 using namespace cora::sets;
 

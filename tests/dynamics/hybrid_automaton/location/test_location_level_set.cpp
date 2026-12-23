@@ -53,7 +53,6 @@ using namespace cora::sets;
 using namespace cora::dynamics;
 using namespace cora::tensor;
 using test::check;
-using test::column;
 using test::vec;
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
