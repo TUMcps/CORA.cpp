@@ -12,12 +12,6 @@
   "coracpp/conZonotope/interval_tight": {
    "description": "Interval of a constrained zonotope that keeps the constraints, by Fourier-Motzkin passes in floating point"
   },
-  "coracpp/ellipsoid/flat_enclosure": {
-   "description": "Enclosing ellipsoid of a point cloud that does not span the space, or in one dimension"
-  },
-  "coracpp/ellipsoid/tolerance_predicates": {
-   "description": "Full dimension and containment of ellipsoids up to a tolerance (not proven)"
-  },
   "coracpp/expr/build": {
    "description": "Symbolic expressions of the state: constructors, operators and elementary functions"
   },
@@ -185,9 +179,6 @@
   "coracpp/neuralNetwork/verify_zonotope_bounding": {
    "description": "Verify's bounding by the output zonotope of evaluate with input splits (bounding \"zonotope\")"
   },
-  "coracpp/nn/con_zonotope_star": {
-   "description": "The network on constrained zonotopes as star sets (pseudo-inverse and null space of the constraints)"
-  },
   "coracpp/nonlinDASys/derivative_evaluation": {
    "description": "Dynamics f, constraints g and their Jacobians and Hessian enclosures of a differential-algebraic system (CORA calls the handles that derivatives.m writes)",
    "cora": [
@@ -219,17 +210,8 @@
   "coracpp/polytope/box_programs": {
    "description": "Linear programs over a polytope cut by a box, prepared for many costs"
   },
-  "coracpp/polytope/facets_of_vertices": {
-   "description": "Halfspaces of a vertex set by the affine hull and the facets of the hull"
-  },
   "coracpp/polytope/factor_rows": {
    "description": "Polytope in the coordinates of an interval: rescale, scale, select and stack columns and rows"
-  },
-  "coracpp/polytope/full_dim_tolerance": {
-   "description": "Full dimension and affine span of a polytope up to a tolerance, and the check of halfspaces at a point of a linear program"
-  },
-  "coracpp/polytope/halfspace_image": {
-   "description": "Image of a polytope in halfspace form under a matrix (division of rows or singular value decomposition)"
   },
   "coracpp/polytope/solver_programs": {
    "description": "The programs' answers without a certificate: Chebyshev center, hull membership, extreme points, the points of maxima and supports, the boundedness check before an enumeration, programs without variables"
@@ -245,6 +227,24 @@
   },
   "coracpp/zonoBundle/linear_programs": {
    "description": "Linear programs of a zonotope bundle on the host (emptiness, ranges)"
+  },
+  "coracpp/ellipsoid/flat_enclosure": {
+   "description": "Enclosing ellipsoid of a point cloud that does not span the space, or in one dimension"
+  },
+  "coracpp/ellipsoid/tolerance_predicates": {
+   "description": "Full dimension and containment of ellipsoids up to a tolerance (not proven)"
+  },
+  "coracpp/nn/con_zonotope_star": {
+   "description": "The network on constrained zonotopes as star sets (pseudo-inverse and null space of the constraints)"
+  },
+  "coracpp/polytope/facets_of_vertices": {
+   "description": "Halfspaces of a vertex set by the affine hull and the facets of the hull"
+  },
+  "coracpp/polytope/full_dim_tolerance": {
+   "description": "Full dimension and affine span of a polytope up to a tolerance, and the check of halfspaces at a point of a linear program"
+  },
+  "coracpp/polytope/halfspace_image": {
+   "description": "Image of a polytope in halfspace form under a matrix (division of rows or singular value decomposition)"
   },
   "coracpp/zonotope/flat_halfspaces": {
    "description": "Halfspaces of a degenerate zonotope in the frame of its singular vectors"

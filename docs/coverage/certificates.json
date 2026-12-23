@@ -16540,7 +16540,7 @@
      "ops": [
       "ellipsoid.isBigger"
      ],
-     "certified": false
+     "certified": true
     },
     "contSet/ellipsoid/isBounded": {
      "ops": [
@@ -16552,7 +16552,7 @@
      "ops": [
       "ellipsoid.isFullDim"
      ],
-     "certified": false
+     "certified": true
     },
     "contSet/ellipsoid/isequal": {
      "ops": [
@@ -16633,7 +16633,7 @@
      "ops": [
       "ellipsoid.enclosePoints"
      ],
-     "certified": false
+     "certified": true
     },
     "contSet/ellipsoid/isnan": {
      "ops": [
@@ -19384,7 +19384,7 @@
       "neuralNetwork.evaluate",
       "nnLayer.evaluateZonotope"
      ],
-     "certified": false
+     "certified": true
     },
     "nn/layers/nnRootLayer": {
      "ops": [
@@ -21229,7 +21229,7 @@
       "interval.polytope",
       "polytope.and"
      ],
-     "certified": false
+     "certified": true
     },
     "contSet/polytope/polytope": {
      "ops": [
@@ -21268,7 +21268,7 @@
      "ops": [
       "polytope.isFullDim"
      ],
-     "certified": false
+     "certified": true
     },
     "contSet/polytope/isIntersecting_": {
      "ops": [
@@ -21298,7 +21298,7 @@
      "ops": [
       "polytope.mtimes"
      ],
-     "certified": false
+     "certified": true
     },
     "contSet/polytope/or": {
      "ops": [
@@ -22962,7 +22962,7 @@
      "ops": [
       "zonotope.encloseMany"
      ],
-     "certified": false
+     "certified": true
     },
     "contSet/zonotope/enclosePoints": {
      "ops": [
@@ -22986,7 +22986,7 @@
      "ops": [
       "zonotope.isFullDim"
      ],
-     "certified": false
+     "certified": true
     },
     "contSet/zonotope/isIntersecting_": {
      "ops": [
@@ -23024,7 +23024,7 @@
      "ops": [
       "zonotope.polytope"
      ],
-     "certified": false
+     "certified": true
     }
    }
   },
