@@ -40,7 +40,14 @@ namespace cora::dynamics {
 
 /// A zonotope c (n), G (h, n) with the box [lo, hi] (n) that it holds apart from its generators.
 struct LinParamBoxed {
-    Tensor c, G, lo, hi;
+    /// The center.
+    Tensor c;
+    /// The generators, one per row.
+    Tensor G;
+    /// The lower bound of the error box.
+    Tensor lo;
+    /// The upper bound of the error box.
+    Tensor hi;
 };
 
 /// What the steps of one size are made of: e^{A dt} with its remainder box and the input solution.
@@ -53,6 +60,7 @@ struct LinParamOneMaps {
 
 /// The time-interval set of a window whose box is not zero, as the next step maps it.
 struct LinParamOneWindow {
+    /// The set of the window with its box apart.
     LinParamBoxed set;
 };
 
