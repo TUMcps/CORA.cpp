@@ -12,7 +12,9 @@
 // Inputs:
 //           lp - the program
 //           costs - the costs to minimize over its constraints
-//           directions, G, c - the functions checked: costs, or d'(c + G x) with G and c
+//           directions - per answer its cost, or with G the direction d
+//           G - null, or the matrix of d'(c + G x)
+//           c - null, or its offset vector
 //           tamper - a change of every answer of the solver; none: the answers as solved
 //
 // Outputs:

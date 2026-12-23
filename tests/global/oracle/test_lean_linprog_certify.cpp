@@ -379,8 +379,9 @@ void aux_tilted() {
         }
         aux_compare("a tilted polytope of " + std::to_string(lp->n) + " coordinates", *lp, costs);
         const std::vector<LinProgResult> qs = cora::linprog(*lp, costs);
-        test::check(std::all_of(qs.begin(), qs.end(), [](const auto &q) { return std::isfinite(q.lower); }),
-                    "a tilted polytope: every bound proved");
+        test::check(
+            std::all_of(qs.begin(), qs.end(), [](const auto &q) { return std::isfinite(q.lower); }),
+            "a tilted polytope: every bound proved");
     }
 }
 

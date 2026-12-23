@@ -160,9 +160,9 @@ Bounds aux_exact(const Tensor &c, const Tensor &G, const Tensor &A, const Tensor
     for (int64_t i = 0; i < B; ++i) {
         // the programs of the coordinates, then of the factors, sharing phase 1
         const std::vector<std::vector<double>> costs = aux_member_costs(host_G, i, n, q);
-        const std::vector<LinProgResult> qs =
-            costs.empty() ? std::vector<LinProgResult>{}
-                          : linprog(aux_member_program(A, b, i), costs);
+        const std::vector<LinProgResult> qs = costs.empty()
+                                                  ? std::vector<LinProgResult>{}
+                                                  : linprog(aux_member_program(A, b, i), costs);
         if (qs.empty() || qs.front().empty) {
             continue;
         }

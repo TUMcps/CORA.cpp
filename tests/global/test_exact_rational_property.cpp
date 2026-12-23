@@ -287,7 +287,8 @@ void overflowing_bounds() {
     big.lb = {0x1p600};
     big.ub = big.lb;
     const auto r = cora::linprog(big, {{0x1p600}, {-0x1p600}}, true);
-    check(std::isinf(r[0].lower) && std::isinf(r[1].upper), "2^1200 has no finite lower, -2^1200 no finite upper bound");
+    check(std::isinf(r[0].lower) && std::isinf(r[1].upper),
+          "2^1200 has no finite lower, -2^1200 no finite upper bound");
 }
 
 /// A double of any magnitude and sign, among them 0, subnormals and the largest.

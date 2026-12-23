@@ -709,7 +709,8 @@ void priv_linprog_certify(const LinProg &lp, const std::vector<std::vector<doubl
     // 1. without variables only the offset d'c rounded down, a bound from below
     if (lp.n == 0) {
         for (std::size_t k = 0; k < rs.size(); ++k) {
-            rs[k].lower = aux_round_down_checked(aux_offset({directions[k], G, c})).value_or(rs[k].lower);
+            rs[k].lower =
+                aux_round_down_checked(aux_offset({directions[k], G, c})).value_or(rs[k].lower);
         }
         return;
     }

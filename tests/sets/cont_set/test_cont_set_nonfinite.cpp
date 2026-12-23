@@ -30,6 +30,7 @@
 #include "cora/sets/zonotope/zonotope.h"
 #include "testing.h"
 
+#include <cmath>
 #include <cstddef>
 #include <cstdint>
 #include <functional>

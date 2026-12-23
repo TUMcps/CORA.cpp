@@ -49,6 +49,7 @@ Row aux_midpoint(const Row &a, const Row &b) {
 /// end.
 std::vector<std::vector<std::size_t>> aux_supports(std::size_t p) {
     std::vector<std::size_t> all;
+    all.reserve(p);
     for (std::size_t i = 0; i < p; ++i) {
         all.push_back(i);
     }

@@ -83,7 +83,7 @@ std::vector<double> aux_host_rows(const Tensor &T) {
 
 /// The certificates of the program with each of the costs (they share phase 1).
 std::vector<LinProgResult> aux_solve(const LinProg &lp,
-                                          const std::vector<std::vector<double>> &costs) {
+                                     const std::vector<std::vector<double>> &costs) {
     // an offset without a point: empty, and the check takes finite data only
     if (priv_infeasible_offset(lp.bineq, lp.beq)) {
         LinProgResult none;

@@ -60,6 +60,7 @@ def main():
             waiving("backend", check_factories, path, lines, code_lines, found)
             waiving("tolerance", check_tolerance_literals, path, lines, lines, found)
             check_bindings(path, lines, found)
+            # the solver of the linear programs has one caller
             check_solver_calls(path, code_lines, found)
         else:
             found = check_source(path)

@@ -1,11 +1,12 @@
 // linprog - a linear program solved, and its answer checked
 //
-// The one way to a linear program: the solver (priv_linprog_simplex, a suggestion) answers, and with
-// the check on (linprog_checked, by default on the lean backend only) priv_linprog_certify sets of
-// lower, upper, feasible and empty only what it proves in exact arithmetic. Without the check they
-// repeat the solver's answer: lower = upper = fval of an optimum with a finite value, feasible with
-// it, empty where the solver found no point. Data that is not finite claims nothing when checked.
-// A caller that takes the answer as a candidate only, and reads none of the four, passes false.
+// The one way to a linear program: the solver (priv_linprog_simplex, a suggestion) answers, and
+// with the check on (linprog_checked, by default on the lean backend only) priv_linprog_certify
+// sets of lower, upper, feasible and empty only what it proves in exact arithmetic. Without the
+// check they repeat the solver's answer: lower = upper = fval of an optimum with a finite value,
+// feasible with it, empty where the solver found no point. Data that is not finite claims nothing
+// when checked. A caller that takes the answer as a candidate only, and reads none of the four,
+// passes false.
 //
 // Syntax:
 //           LinProgResult r = linprog(lp);
@@ -17,7 +18,7 @@
 //
 // Inputs:
 //           lp - the program: cost, inequality and equality constraints, bounds
-//           check - whether the answer is checked exactly; default: linprog_checked()
+//           check - optional: whether the answer is checked exactly; default: linprog_checked()
 //           costs - the costs (n) to minimize over the constraints of lp, one vector per result
 //           G - matrix, one row per entry of c, n columns, row-major
 //           c - offset vector
@@ -44,7 +45,6 @@
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/global/linprog.h"
-#include "cora/global/error.h"
 #include "cora/global/settings.h"
 #include "global/priv_linprog.h"
 
@@ -157,6 +157,7 @@ double aux_offset(const std::vector<double> &d, const std::vector<double> &c) {
     return offset;
 }
 
+
 // Scaling of the rows -----------------------------------------------------------------------------
 
 /// The rows of A x <= b (A row-major with n columns) whose largest coefficient is outside
@@ -189,6 +190,28 @@ void aux_scale_rows(std::vector<double> &A, std::vector<double> &b, std::size_t 
 }
 
 
+// The affine form ---------------------------------------------------------------------------------
+
+/// Without variables the function is d'c: only its lower bound, rounded down.
+std::vector<LinProgResult> aux_constants(const LinProg &lp, const std::vector<double> &G,
+                                         const std::vector<double> &c,
+                                         const std::vector<std::vector<double>> &directions) {
+    std::vector<LinProgResult> rs(directions.size());
+    detail::priv_linprog_certify(lp, directions, &G, &c, rs);
+    return rs;
+}
+
+/// Adds d'c to the value of each answer of the costs G'd, and unchecked to the answer's bounds.
+void aux_shift(std::vector<LinProgResult> &rs, const std::vector<std::vector<double>> &directions,
+               const std::vector<double> &c, bool check) {
+    for (std::size_t k = 0; k < rs.size(); ++k) {
+        const double offset = aux_offset(directions[k], c);
+        if (!check) {
+            aux_trust(rs[k], offset);
+        }
+        rs[k].fval += offset;
+    }
+}
 
 } // namespace
 
@@ -204,6 +227,8 @@ LinProgResult linprog(const LinProg &lp, bool check) {
 
 std::vector<LinProgResult> linprog(const LinProg &lp, const std::vector<std::vector<double>> &costs,
                                    bool check) {
+    // the messages of the solver name this call
+    const detail::NamedCall call("linprog");
     // 1. checked, data that is not finite claims nothing
     if (check && !aux_finite_data(lp, costs)) {
         return aux_nothing(costs.size());
@@ -222,17 +247,16 @@ std::vector<LinProgResult> linprog(const LinProg &lp, const std::vector<std::vec
 
 std::vector<LinProgResult> linprog(const LinProg &lp, const std::vector<double> &G,
                                    const std::vector<double> &c,
-                                   const std::vector<std::vector<double>> &directions,
-                                   bool check) {
+                                   const std::vector<std::vector<double>> &directions, bool check) {
+    // the messages of the solver name this call
+    const detail::NamedCall call("linprog");
     // 1. data that is not finite claims nothing
     if (!aux_finite_data(lp, directions) || !aux_all_finite(G) || !aux_all_finite(c)) {
         return aux_nothing(directions.size());
     }
-    // 2. without variables the function is d'c: only its lower bound
+    // 2. without variables there is nothing to solve
     if (lp.n == 0) {
-        std::vector<LinProgResult> rs(directions.size());
-        detail::priv_linprog_certify(lp, directions, &G, &c, rs);
-        return rs;
+        return aux_constants(lp, G, c, directions);
     }
     // 3. the solver's answers to the costs G'd
     std::vector<LinProgResult> rs = aux_answers(lp, aux_hint_costs(G, directions, c.size(), lp.n));
@@ -240,14 +264,8 @@ std::vector<LinProgResult> linprog(const LinProg &lp, const std::vector<double> 
     if (check) {
         detail::priv_linprog_certify(lp, directions, &G, &c, rs);
     }
-    // 5. the value and, unchecked, the bounds of d'(c + G x)
-    for (std::size_t k = 0; k < rs.size(); ++k) {
-        const double offset = aux_offset(directions[k], c);
-        if (!check) {
-            aux_trust(rs[k], offset);
-        }
-        rs[k].fval += offset;
-    }
+    // 5. the values and, unchecked, the bounds of d'(c + G x)
+    aux_shift(rs, directions, c, check);
     return rs;
 }
 

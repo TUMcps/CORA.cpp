@@ -2,11 +2,11 @@
 //
 // The Chebyshev center, the points of a support or a maximum, the verdicts of one dimension by
 // vertices (unchecked) and the programs without variables are the solver's answers within its
-// tolerance. While the programs are checked (linprog_checked), what changes a set is proved: a set is
-// bounded before an enumeration only with proved bounds along the axes and the diagonal, and empty
-// (no Chebyshev center) only with a Farkas certificate. CORALean certifies neither center nor points;
-// the hulls of points are in priv_hull.cpp, the other programs in priv_linear_programs.cpp and
-// linear_programs.cpp.
+// tolerance. While the programs are checked (linprog_checked), what changes a set is proved: a set
+// is bounded before an enumeration only with proved bounds along the axes and the diagonal, and
+// empty (no Chebyshev center) only with a Farkas certificate. CORALean certifies neither center nor
+// points; the hulls of points are in priv_hull.cpp, the other programs in priv_linear_programs.cpp
+// and linear_programs.cpp.
 //
 // Syntax:
 //           auto c = priv_chebyshev_center(H);

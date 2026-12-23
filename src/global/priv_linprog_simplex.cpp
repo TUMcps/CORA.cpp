@@ -48,6 +48,7 @@ namespace cora::detail {
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
 namespace {
+// The tableau -------------------------------------------------------------------------------------
 
 constexpr double kInf = std::numeric_limits<double>::infinity();
 
@@ -271,10 +272,7 @@ Standard aux_standard_form(const LinProg &lp, std::vector<VarMap> &map) {
     return s;
 }
 
-} // namespace
 
-
-namespace {
 // The phases --------------------------------------------------------------------------------------
 
 // The program up to the end of phase 1: it does not depend on the cost.
@@ -432,13 +430,14 @@ std::vector<LinProgResult> priv_linprog_simplex(const LinProg &lp,
     }
     // 2. the constraints prepared once for all costs
     const Prepared P = aux_prepare(lp);
-    // 3. one result per cost, each solved on the prepared constraints
+    // 3. one result per cost
     std::vector<LinProgResult> out;
     out.reserve(costs.size());
+    // 4. each solved on the prepared constraints
     for (const std::vector<double> &f : costs) {
         out.push_back(P.feasible ? aux_optimize(lp, P, f) : LinProgResult{});
     }
-    // 4. the answers
+    // 5. the answers
     return out;
 }
 

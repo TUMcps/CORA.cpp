@@ -35,7 +35,6 @@
 #include "cora/sets/polytope/polytope.h"
 #include "sets/con_zonotope/private/priv.h"
 
-#include <limits>
 #include <optional>
 #include <utility>
 #include <vector>
@@ -49,7 +48,7 @@ namespace {
 /// The functions d'(c + G x) of the directions over the factors, checked: G'd and d'c exact, each
 /// bound rounded once, outward.
 std::vector<LinProgResult> aux_certify(const HostConZonotope &H,
-                                            const std::vector<std::vector<double>> &directions) {
+                                       const std::vector<std::vector<double>> &directions) {
     return linprog(H.factors.program(), H.G, H.c, directions);
 }
 
