@@ -280,7 +280,7 @@ class Verdicts(unittest.TestCase):
             # the first part open in its first round: the second round decides it
             seen.append((cases, opts.verified_margin, opts.dtype, opts.bounding_method))
             if cases == [1] and len(seen) == 1:
-                return {"status": "unknown", "stats": {}, "note": ""}
+                return {"status": "unknown", "stats": {}, "note": "", "fallbacks": []}
             return real(prop, network, cases, timeout, opts, confirm)
 
         # the default options: the margin 1e-5, CORA's bounding, no second round (unknown)
@@ -303,6 +303,11 @@ class Verdicts(unittest.TestCase):
         self.assertEqual(seen[0][1:], (margin, "float64", "zonotope-alpha"))
         # the parts' margin, float64 search and bounding were the call's own
         self.assertEqual((options.verified_margin, options.dtype), (1e-4, None))
+        # and the result tells which options of the call they replaced
+        own = result.fallbacks[0]
+        self.assertEqual(own["why"], "a property with fixed inputs")
+        self.assertIn("verified_margin=0.0001", own["replaced"])
+        self.assertIn("verified_margin=1e-06", own["by"])
         # a search dtype that is set stays
         options, seen[:] = cora.nn.vnncomp_options("nn4sys", dtype="float32"), []
         with mock.patch.object(nn_verify, "_verify_cases", first_open):

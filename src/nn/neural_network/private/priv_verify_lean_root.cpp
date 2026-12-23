@@ -71,7 +71,11 @@ bool ConZonotopeBounding::aux_lean_root(const NnProblem &problem,
             }
             const auto p = int64_t(moved.size());
             stats["lean_root_generators"] = double(p);
-            if (p == 0 || 8 * 2 * p * widest > budget) {
+            if (p == 0) {
+                return false;
+            }
+            if (8 * 2 * p * widest > budget) {
+                stats["fallback_lean_root"] += 1;
                 return false;
             }
             // the net: no record, a layer's slots where its errors are (the rest: the interval)

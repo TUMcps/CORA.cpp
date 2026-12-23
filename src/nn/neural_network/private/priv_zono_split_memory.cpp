@@ -12,7 +12,7 @@
 
 // Authors:       Claude Opus 5.5, Claude Sonnet 5.6
 // Written:       22-December-2026
-// Last update:   22-December-2026
+// Last update:   23-December-2026
 // Reviewed:      ---
 
 // CORA authors: Lukas Koller
@@ -26,6 +26,7 @@
 
 #include <cstdint>
 #include <utility>
+#include <vector>
 
 namespace cora::nn {
 
@@ -89,6 +90,30 @@ std::pair<Tensor, Tensor> ZonoNet::clamp(int64_t first_id, const Tensor &l, cons
 
     // 2. the bounds alone
     return {held.lc, held.uc};
+}
+
+int64_t priv_beyond_side(const std::vector<ZonoLayerRecord> &layers, const Tensor &splits) {
+    // 1. no side held
+    if (!splits.defined() || splits.shape()[1] == 0) {
+        return 0;
+    }
+
+    // 2. the sides whose neuron's bounds lie beyond them
+    const Tensor zero = splits.zeros_like();
+    Tensor beyond = zero;
+
+    // 3. layer by layer: at least 0 with u < 0, or at most 0 with l > 0
+    for (const ZonoLayerRecord &rec : layers) {
+        const Tensor at = splits.abs() - double(rec.first_id);
+        const Tensor j = at.clip(0.0, double(rec.l.shape()[1] - 1));
+        const Tensor above =
+            splits.greater(zero).multiply(rec.l.take_along_axis(j, 1).greater(zero));
+        const Tensor below = splits.less(zero).multiply(rec.u.take_along_axis(j, 1).less(zero));
+        beyond = beyond + at.equal(j).multiply(above + below);
+    }
+
+    // 4. the sets with such a neuron
+    return int64_t(beyond.greater(zero).any(1).sum().item());
 }
 
 std::pair<Tensor, Tensor> priv_remember_splits(const Tensor &nid, const Tensor &raise,

@@ -65,13 +65,15 @@ from .vnnlib import VERSION_2, Case, Property, parse_vnnlib, positional, read_te
 
 @dataclass
 class VerifyResult:
-    """The verdict and, for sat, the counterexample (rows x, y) with its text; stats for the CSV."""
+    """The verdict and, for sat, the counterexample (rows x, y) with its text; stats for the CSV;
+    fallbacks: the methods that others replaced (dicts: replaced, by, why, count)."""
 
     status: str
     x: object = None
     y: object = None
     counterexample: str = ""
     stats: dict = field(default_factory=dict)
+    fallbacks: list = field(default_factory=list)
 
 
 @dataclass
@@ -222,37 +224,44 @@ def verify(instance, timeout, options=None):
     for name, value in changes.items():
         setattr(options, name, value)
     try:
-        status, stats, x, y = _verify_parts(instance, parts, timeout, options)
+        status, stats, x, y, fallbacks = _verify_parts(instance, parts, timeout, options)
     finally:
         for name, value in before.items():
             setattr(options, name, value)
     if instance.merged_relu_pairs:
         stats["merged_relu_pairs"] = instance.merged_relu_pairs
+    changed = {name: value for name, value in changes.items() if value != before[name]}
+    if changed:
+        # a folded property's own options
+        fallbacks.insert(0, {
+            "replaced": ", ".join(f"{name}={before[name]}" for name in changed),
+            "by": ", ".join(f"{name}={value}" for name, value in changed.items()),
+            "why": "a property with fixed inputs", "count": 1})
     if status != "sat":
-        return VerifyResult(status, stats=stats)
+        return VerifyResult(status, stats=stats, fallbacks=fallbacks)
     if instance.joint is not None:
         # the counterexample that the joint confirm check took, in the original inputs
         x, y, text = instance.joint.found
-        return VerifyResult("sat", x, y, text, stats)
+        return VerifyResult("sat", x, y, text, stats, fallbacks)
     x, y = np.asarray(x, dtype=np.float32), np.asarray(y, dtype=np.float32)
     text = counterexample.write_counterexample(x, y, instance.prop)
-    return VerifyResult("sat", x, y, text, stats)
+    return VerifyResult("sat", x, y, text, stats, fallbacks)
 
 
 # -----------------------------------------  AUXILIARY  ------------------------------------------ #
 
 
 def _verify_parts(instance, parts, timeout, options):
-    """(status, stats, x, y) of C++'s verify on each part of the instance: the parts of fewer
-    cases first, each an equal share of the time left (the time an easy part leaves goes to the
-    later, larger ones), then (options.parts_second_round) the parts left open once more in the
+    """(status, stats, x, y, fallbacks) of C++'s verify on each part of the instance: the parts of
+    fewer cases first, each an equal share of the time left (the time an easy part leaves goes to
+    the later, larger ones), then (options.parts_second_round) the parts left open once more in the
     time that is left; sat as soon as one part is, unsat only if every part is."""
     confirm = _JointConfirm(instance) if instance.joint is not None else _Confirm(instance)
     parts = sorted(parts or [(instance.network, None)],
                    key=lambda p: 0 if p[1] is None else len(p[1]))
     deadline = time.monotonic() + timeout
     confirm.deadline, confirm.timeout = deadline, timeout
-    stats, note, x, y, unsat = {}, "", None, None, 0
+    stats, note, x, y, unsat, fallbacks = {}, "", None, None, 0, []
     queue, retried = list(parts), len(parts) > 1 and options.parts_second_round
     for rnd in range(2 if retried else 1):
         left = []
@@ -263,6 +272,8 @@ def _verify_parts(instance, parts, timeout, options):
                 built, why = network.build()
                 if built is None:
                     note = why
+                    _join_fallbacks(fallbacks, [{"replaced": "the bounding of a part",
+                                                 "by": "no verdict", "why": why, "count": 1}])
                     continue
             share = max(0.0, deadline - time.monotonic()) / (len(queue) - k)
             margin = options.verified_margin
@@ -282,6 +293,7 @@ def _verify_parts(instance, parts, timeout, options):
             for key, value in out["stats"].items():
                 stats[key] = _joined(key, stats.get(key), value)
             note = out["note"] or note
+            _join_fallbacks(fallbacks, out["fallbacks"])
             if out["status"] == "sat":
                 x, y = out["x"], out["y"]
                 # a witness that the robust check repaired: the repaired point and its output
@@ -307,7 +319,18 @@ def _verify_parts(instance, parts, timeout, options):
             stats[key] = round(value, 3) if isinstance(value, float) else value
     if len(parts) > 1:
         stats["parts"], stats["parts_unsat"] = len(parts), unsat
-    return status, stats, x, y
+    return status, stats, x, y, fallbacks
+
+
+def _join_fallbacks(fallbacks, more):
+    """Adds the fallbacks of one more part to those so far, the counts of equal ones summed."""
+    for one in more:
+        for known in fallbacks:
+            if all(known[key] == one[key] for key in ("replaced", "by", "why")):
+                known["count"] += one["count"]
+                break
+        else:
+            fallbacks.append(dict(one))
 
 
 def _joined(key, before, value):
@@ -550,17 +573,20 @@ def _verify_onnx(instance, timeout):
     for key, value in getattr(confirm, "stats", {}).items():
         if value:
             stats[key] = round(value, 3) if isinstance(value, float) else value
+    fallbacks = [{"replaced": "the bounding and the attack of the options", "why": instance.why,
+                  "by": "the attack on the ONNX model, then intervals on integer cells",
+                  "count": 1}]
     if x is None:
         # a property of integer cells only (cora.nn.onnx_attack.IntegerCells): unsat if the
         # enclosures of the graph (cora.nn.onnx_intervals) keep every cell out of the unsafe set
         status = _prove_cells(instance, start + timeout, stats)
         stats["attack_seconds"] = time.monotonic() - start
-        return VerifyResult(status, stats=stats)
+        return VerifyResult(status, stats=stats, fallbacks=fallbacks)
     # a witness that the robust check repaired: the repaired point and its output
     x, y = getattr(confirm, "repaired", {}).get(np.asarray(x, dtype=np.float32).tobytes(), (x, y))
     x, y = np.asarray(x, dtype=np.float32), np.asarray(y, dtype=np.float32)
     return VerifyResult("sat", x, y, counterexample.write_counterexample(x, y, instance.prop),
-                        stats)
+                        stats, fallbacks)
 
 
 def _prove_cells(instance, deadline, stats):

@@ -27,7 +27,7 @@
 
 // Authors:       Claude Opus 5.5
 // Written:       11-December-2026
-// Last update:   21-December-2026
+// Last update:   23-December-2026
 // Reviewed:      ---
 
 // CORA authors: Lukas Koller, Tobias Ladner
@@ -282,6 +282,14 @@ NnVerifyOptions vnncomp_options(const std::string &category);
 
 // The result --------------------------------------------------------------------------------------
 
+/// A method of verify that another one replaced in a run, against the options.
+struct NnFallback {
+    std::string replaced; ///< the method of the options
+    std::string by;       ///< what ran instead
+    std::string why;      ///< the reason
+    int64_t count = 1;    ///< how often
+};
+
 /// The verdict ("sat", "unsat", "unknown"), for sat the counterexample (x, y), and the counts.
 struct NnVerifyResult {
     /// The status of the result.
@@ -293,6 +301,8 @@ struct NnVerifyResult {
     /// The statistics of the run.
     std::map<std::string, double> stats;
     std::string note; ///< why the bounding was not used, if it was not
+    /// The methods that others replaced in the run (empty: it ran as the options say).
+    std::vector<NnFallback> fallbacks;
 };
 
 } // namespace cora::nn

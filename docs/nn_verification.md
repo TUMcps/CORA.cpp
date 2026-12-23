@@ -848,6 +848,14 @@ slope steps for 0.15 of the time close none of the other three (root margins -2.
   the inputs, which the refinement does not read (it rescales by the factor box), so it never
   decides; it is accepted and does the same as `fourier-motzkin`.
 
+### Methods replaced in a run
+
+Where a method of the options runs out of memory or time, or does not take the problem, another one
+answers. That is sound, but not what was asked for, so the result says it: `fallbacks` lists what was
+replaced, by what, why and how often (`NnFallback`; in Python dicts, in `run_instance.py`'s
+statistics one text). The places are the table of `priv_fallbacks.cpp`, each with its count in the
+statistics. A smaller batch or chunk is not listed: the method is the same.
+
 ### CORA's verify, step by step
 
 | Step (CORA) | Sound? | Evidence | Here |
@@ -863,7 +871,7 @@ slope steps for 0.15 of the time close none of the other three (root margins -2.
 | ReLU rows `ReLU(x) >= 0`, `>= x` | yes (the true factors satisfy them) | not formalized | as CORA |
 | split and ReLU rows in later refinement iterations | **no** | the rows hold the error factors of the first propagation; the next propagations put new error factors under the same indices | repaired (always): after every iteration the rows keep the input factors, the error factors' share moves into the offsets |
 | dummy splits counted as verified (`isDummySplit`) | **no** | a set without an unstable neuron is not verified by having none; the flags are also tiled (`repmat`) over children ordered by `repelem` | repaired (always): the duplicate child is dropped, the other is refined |
-| a neuron split's bound under an interval center | **no** | the split hyperplane is at the interval's middle, so `x >= 0` does not follow on the child | CORA remembers the side as it is. Here, by default (`remember_point_splits_only`), a side is remembered at a point center only; without the option also under an interval center, the split's rows raised by the neuron's error radius. Both are sound: CORALean's `ReluLayer.hold_chainReal`, for whichever splits are remembered. Not recognised: a later child whose box lies wholly beyond a side it holds contains no input of its own, but is not dropped as empty, its bound (of the network with the side held) may stay below the margin at any radius, and a safe instance can stay `unknown`, with both values |
+| a neuron split's bound under an interval center | **no** | the split hyperplane is at the interval's middle, so `x >= 0` does not follow on the child | CORA remembers the side as it is. Here, by default (`remember_point_splits_only`), a side is remembered at a point center only; without the option also under an interval center, the split's rows raised by the neuron's error radius. Both are sound: CORALean's `ReluLayer.hold_chainReal`, for whichever splits are remembered. Not recognised: a later child whose box lies wholly beyond a side it holds contains no input of its own, but is not dropped as empty, its bound (of the network with the side held) may stay below the margin at any radius, and a safe instance can stay `unknown`, with both values; `beyond_side_sets` counts the open sets of this kind |
 | single precision on the GPU | **no** (no rounding control) | CORA's `verify.m` casts to `single` | float64 bounds and `verified_margin`; the float64 re-check of the leaves is Phase 2 |
 
 Beyond CORA (Phase 2), every step sound for any choice it optimizes:

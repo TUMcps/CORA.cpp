@@ -4,7 +4,7 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       01-October-2026
-// Last update:   21-December-2026
+// Last update:   23-December-2026
 // Reviewed:      ---
 
 // CORA.cpp only: the Python package has no CORA counterpart.
@@ -283,6 +283,13 @@ void bind_verify(py::module_ &m) {
             out["y"] = r.y;
             out["stats"] = r.stats;
             out["note"] = r.note;
+            // the methods that others replaced, a dict each
+            py::list fallbacks;
+            for (const NnFallback &f : r.fallbacks) {
+                fallbacks.append(py::dict(py::arg("replaced") = f.replaced, py::arg("by") = f.by,
+                                          py::arg("why") = f.why, py::arg("count") = f.count));
+            }
+            out["fallbacks"] = std::move(fallbacks);
             return py::object(std::move(out)); // Any in the stubs, as reach
         },
         py::arg("lo"), py::arg("hi"), py::arg("poly_case"), py::arg("A"), py::arg("b"),
@@ -290,7 +297,8 @@ void bind_verify(py::module_ &m) {
         "CORA's verify of the property: the input intervals lo, hi (C, n), the unsafe polytopes "
         "A (P, K, m) y <= b (P, K) of the cases poly_case (P); confirm(x) returns the output of a "
         "counterexample or None (default: the network's float64 output). A dict: status ('sat', "
-        "'unsat', 'unknown'), x, y, stats, note");
+        "'unsat', 'unknown'), x, y, stats, note, "
+        "fallbacks (the methods that others replaced: replaced, by, why, count)");
 }
 
 // NOLINTEND(backend,clones)
