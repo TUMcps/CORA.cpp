@@ -189,56 +189,6 @@ std::optional<Q> aux_dual_value(const Exact &E, const Qs &r, const Qs &y, const 
 
 // The repair of the multipliers -------------------------------------------------------------------
 
-/// A solution of M d = t over the rationals (M by rows, cols unknowns), the free unknowns 0; none
-/// if the system has none. Gauss-Jordan elimination, untrusted.
-std::optional<Qs> aux_solve_q(const std::vector<Qs> &M, const Qs &t, std::size_t cols) {
-    // the augmented rows, reduced column by column
-    std::vector<Qs> rows(M.size());
-    for (std::size_t i = 0; i < M.size(); ++i) {
-        rows[i] = M[i];
-        rows[i].resize(cols);
-        rows[i].push_back(t[i]);
-    }
-    std::vector<std::pair<std::size_t, std::size_t>> pivots;
-    for (std::size_t c = 0; c < cols; ++c) {
-        const std::size_t r = pivots.size();
-        std::size_t p = r;
-        while (p < rows.size() && rows[p][c].is_zero()) {
-            ++p;
-        }
-        if (p == rows.size()) {
-            continue;
-        }
-        // the pivot row scaled to 1 at c, the column cleared in every other row
-        std::swap(rows[r], rows[p]);
-        const Q pivot = rows[r][c];
-        for (Q &a : rows[r]) {
-            a = a / pivot;
-        }
-        for (std::size_t i = 0; i < rows.size(); ++i) {
-            const Q f = rows[i][c];
-            if (i == r || f.is_zero()) {
-                continue;
-            }
-            for (std::size_t k = 0; k <= cols; ++k) {
-                rows[i][k] = rows[i][k] - f * rows[r][k];
-            }
-        }
-        pivots.emplace_back(r, c);
-    }
-    // consistent only if every row left without a pivot reads 0 = 0
-    for (std::size_t i = pivots.size(); i < rows.size(); ++i) {
-        if (!rows[i][cols].is_zero()) {
-            return std::nullopt;
-        }
-    }
-    Qs d(cols);
-    for (const auto &[i, c] : pivots) {
-        d[c] = rows[i][cols];
-    }
-    return d;
-}
-
 /// Multipliers y, z and their residual r.
 struct Multipliers {
     Qs y, z, r;
@@ -284,7 +234,7 @@ std::optional<Multipliers> aux_repair_on(const Exact &E, const Qs &c, Qs y, Qs z
             M.push_back(std::move(row));
             t.push_back(-r[j]);
         }
-        return aux_solve_q(M, t, act.size() + E.me);
+        return exact_solve(M, t, act.size() + E.me);
     };
     std::optional<Qs> d = solve(open);
     if (!d) {
