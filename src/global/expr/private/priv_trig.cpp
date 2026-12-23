@@ -21,6 +21,7 @@
 #include "global/expr/private/priv_trig.h"
 
 #include "cora/global/expr.h"
+#include "cora/global/tensor/tensor.h"
 
 #include <limits>
 
