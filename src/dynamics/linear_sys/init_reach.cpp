@@ -34,7 +34,7 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       06-November-2026
-// Last update:   22-December-2026
+// Last update:   23-December-2026
 // Reviewed:      ---
 
 // CORA authors: Mark Wetzlinger, Matthias Althoff
@@ -105,7 +105,7 @@ InputPart aux_input_part(const LinearSys &sys, TaylorLinSys &taylor,
     if (U) {
         V = U->linear_map(*sys.B());
     }
-    const bool has_V = V && !V->representsa("origin");
+    const bool has_V = V && !V->representsa("origin", 0.0);
     const Solution s = aux_input_sum(sys, taylor, has_V ? V : std::nullopt, dt, o.taylor_terms);
     const Zonotope origin(sys.A().zeros_like({sys.dim()}), sys.A().zeros_like({0, sys.dim()}));
     // the series and its remainder, reduced
