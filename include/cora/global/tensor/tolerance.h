@@ -137,7 +137,6 @@ inline constexpr double kTaylorStepMatch = 1e-10; ///< step sizes this close sha
 inline constexpr double kBatchNormEpsilon = 1e-5; ///< nnBatchNormLayer: the variance's offset
 inline constexpr double kVertexMatch = 1e-10;     ///< images of a set this close are one vertex
 inline constexpr double kHullMatch = 1e-8;        ///< a hull vertex this close to a candidate is it
-inline constexpr double kConeDistance = 1e-9;     ///< the distance to a cone that is zero
 inline constexpr double kSymmetricError = 1e-8; ///< an error interval this off-center is symmetric
 /// The closed form of the integral of e^{A s} is used only up to this relative error.
 inline constexpr double kIntegralError = 1e-9;

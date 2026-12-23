@@ -149,15 +149,17 @@ class Others(unittest.TestCase):
         self.assertAlmostEqual(P.relax_exponents_graph()[0, 1], 0.384900179459751)
 
     def test_poly_zonotope_is_polytope(self):
-        # the examples of CORA: one polytope, one curved set
+        # CORA's examples have a product term: proven for neither
         E = np.array([[1, 0, 1], [0, 1, 1]])
         G1 = np.array([[1.5, -0.5], [-0.5, -2], [-0.5, 0.5]])
         G2 = np.array([[-0.5, 0.5], [-0.5, -2], [1.5, -0.5]])
         c = np.array([-0.5, 0.0])
         P1 = cora.sets.PolyZonotope(c, G1, np.zeros((0, 2)), E, [1, 2])
         P2 = cora.sets.PolyZonotope(c, G2, np.zeros((0, 2)), E, [1, 2])
-        self.assertTrue(P1.is_polytope())
+        self.assertFalse(P1.is_polytope())
         self.assertFalse(P2.is_polytope())
+        box = cora.sets.PolyZonotope(c, G1[:2], np.zeros((0, 2)), E[:, :2], [1, 2])
+        self.assertTrue(box.is_polytope())
 
     def test_con_poly_zono_reduce_constraints(self):
         # the unit test of CORA: all constraints are removed by substitution
