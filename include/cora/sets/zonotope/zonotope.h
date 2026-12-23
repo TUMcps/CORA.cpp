@@ -316,7 +316,8 @@ class Zonotope : public ContSet {
     /// sums of points with the same coefficients on them), a subset of the plus; k defaults to all.
     Zonotope exact_plus(const Zonotope &Z2, std::optional<int64_t> k = std::nullopt) const;
 
-    /// The indices (0-based) of the zonotopes of a list that no other one contains.
+    /// The indices (0-based) of the zonotopes of a list without those that another kept one
+    /// contains.
     static std::vector<int64_t> filter_out(const std::vector<Zonotope> &Zs);
 
     /// The matrix zonotope of an interval matrix A (an Interval of matrix bounds): the center
