@@ -22,7 +22,7 @@
 //    [1] M. Wetzlinger, A. Kulmburg, A. Le Penven and M. Althoff. "Adaptive Reachability
 //        Algorithms for Nonlinear Systems Using Abstraction Error Analysis", NAHS, 2022.
 
-// Authors:       Claude Sonnet 5.5, Claude Opus 5.5
+// Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Claude Sonnet 5.6
 // Written:       11-November-2026
 // Last update:   22-December-2026
 // Reviewed:      ---
@@ -164,6 +164,19 @@ Hessian priv_point_hessian(const NonlinearSys &sys, const Tensor &like, const Ve
 Box priv_hessian_remainder(const Hessian &H, const Vec &Hp, const Box &X,
                            const std::optional<Box> &U, const Vec &xs, const Vec &us, int64_t n,
                            const Box &slope = {});
+
+/// A reduction of a set of the error of tensor order 3.
+using Reduction = std::function<sets::Zonotope(const sets::Zonotope &)>;
+
+/// The error of tensor order 3 (CORALean's abstrErrLinFloat 3): 1/2 quadMap(Z, H) with H the
+/// Hessian at the point and Z = reduce_set(Rmax - x*) x (U - u*), plus the box of
+/// 1/2 dz' |H(X x Ub) - H| dz (`over` is H(X x Ub)), reduced by reduce_error.
+sets::Zonotope priv_order_three_error(const NonlinearSys &sys, const Tensor &like,
+                                      const sets::Zonotope &Rmax,
+                                      const std::optional<sets::Zonotope> &U, const Hessian &over,
+                                      const Box &X, const std::optional<Box> &Ub, const Vec &xs,
+                                      const Vec &us, const Reduction &reduce_set,
+                                      const Reduction &reduce_error);
 
 
 // The linearization -------------------------------------------------------------------------------

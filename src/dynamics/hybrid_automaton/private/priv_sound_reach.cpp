@@ -4,8 +4,8 @@
 // out of the invariant, with the jumps through the guards its sets meet. All rounding errors are in
 // the sets. It covers automata of LinearSys or of NonlinearSys flows with polytope regions; the
 // reason why a problem is not one of them is given as text. The carried errors of a linear flow
-// need a Lyapunov weight of its matrix shifted by its growth: without one they grow like the norm
-// of the matrix.
+// need a Lyapunov weight of its matrix, or of the matrix less its growth where the flow does not
+// decay: without one they grow like the norm of the matrix.
 //
 // Syntax:
 //           std::string why = priv_sound_refusal(locations, problem, a);
@@ -68,7 +68,6 @@
 #include "dynamics/hybrid_automaton/location/private/priv_float_zonotope.h"
 #include "dynamics/hybrid_automaton/location/private/priv_sound_crossing.h"
 #include "dynamics/hybrid_automaton/location/private/priv_sound_flow.h"
-#include "dynamics/linear_sys/private/priv_growth_weight.h"
 
 #include <algorithm>
 #include <cstddef>
@@ -425,9 +424,9 @@ SoundHybridReach::Stay SoundHybridReach::build(std::size_t i) const {
     Stay out{aux_host(loc, problem_->final_locations, U, aux_of(alg_->time_step, i)), nullptr};
     // 3. the steps of a linear flow, with a weight for the growth over the horizon
     if (const auto *sys = std::get_if<LinearSys>(&loc.flow())) {
-        out.flow = priv_sound_linear_flow(
-            sys->A(), out.location.V, flow.get<alg::Standard>()->zonotope_order, curvature_,
-            priv_growth_weight(sys->A(), problem_->t_final - problem_->t_start));
+        out.flow = priv_sound_linear_flow(sys->A(), out.location.V,
+                                          flow.get<alg::Standard>()->zonotope_order, curvature_,
+                                          problem_->t_final - problem_->t_start);
         return out;
     }
     // 4. the steps of a nonlinear flow

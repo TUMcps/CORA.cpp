@@ -85,7 +85,7 @@ std::vector<specification::Specification>
 priv_active_specs(const Location &loc, const std::vector<specification::Specification> &specs);
 
 /// The reach of one location from R0 at the times t_start up to t_final with the input set U (of
-/// the flow's B), the specifications `specs` that hold there, and no jumps into final_locations.
+/// The flow's B), the specifications `specs` that hold there, and no jumps into final_locations.
 LocationResult priv_location_reach(const Location &loc, int64_t index, const sets::Set &R0,
                                    const TimeRange &t_start, double t_final,
                                    const std::optional<sets::Zonotope> &U, double time_step,
@@ -96,13 +96,13 @@ LocationResult priv_location_reach(const Location &loc, int64_t index, const set
 
 // The guards --------------------------------------------------------------------------------------
 
-/// Whether a set (zonotope, bundle or polynomial zonotope) meets a polytope, by the approximate
-/// test.
+/// Whether a set (zonotope, bundle or polynomial zonotope) meets a polytope: false only if it lies
+/// strictly beyond a row (priv_meets_polytope.cpp).
 bool priv_meets(const sets::Polytope &P, const sets::Set &S);
 
 /// The same for an invariant or a guard that is a polytope or a level set (approximate test with
-/// the tolerance 1e-8): the level set evaluates its constraints over the interval enclosure of
-/// the set.
+/// The tolerance 1e-8): the level set evaluates its constraints over the interval enclosure of
+/// The set.
 bool priv_meets(const Region &R, const sets::Set &S);
 
 /// Whether the region is certainly empty: a polytope by its constraints, a level set by the range
@@ -145,7 +145,7 @@ struct GuardGroup {
 std::vector<GuardGroup> priv_guard_groups(const GuardHits &hits);
 
 /// The enclosures of the hit guards, one per group of neighbouring sets that meet the same guard:
-/// the transition, the first and the last set index, the set.
+/// The transition, the first and the last set index, the set.
 struct GuardIntersection {
     int64_t transition, first, last;
     sets::Set set;
@@ -167,7 +167,7 @@ std::vector<double> priv_pca_basis(std::vector<std::vector<double>> generators,
                                    const std::vector<double> &normal, int64_t n);
 
 /// The sets whose flow may point into the hyperplane guard. With `certified`, a linear flow orients
-/// the normal by an invariant row (none: no set is dropped) and drops a set only where the flow is
+/// The normal by an invariant row (none: no set is dropped) and drops a set only where the flow is
 /// certified inward.
 std::vector<sets::Set> priv_check_flow(const Location &loc, const sets::Polytope &guard,
                                        const std::vector<sets::Set> &R,

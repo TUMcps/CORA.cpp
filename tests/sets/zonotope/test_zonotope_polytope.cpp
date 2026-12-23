@@ -2,11 +2,13 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       12-November-2026
-// Last update:   19-November-2026
+// Last update:   22-December-2026
 // Reviewed:      ---
 
 // CORA authors: Niklas Kochdumper, Matthias Althoff
 // CORA: contSet/@zonotope/polytope.m
+// CORA.cpp: coracpp/zonotope/flat_halfspaces
+// PROPERTY: coracpp/zonotope/flat_halfspaces
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
@@ -18,6 +20,7 @@
 #include "cora/sets/zonotope/zonotope.h"
 #include "testing.h"
 
+#include <optional>
 #include <string>
 
 using namespace cora;
@@ -48,6 +51,20 @@ void facets_bound_the_zonotope(const std::string &b) {
     }
 }
 
+/// Stated property: the halfspaces of random flat zonotopes (two generators in space) hold them,
+/// and a point off their plane is outside.
+void flat_zonotopes_are_bounded(const std::string &b) {
+    Rng rng(19);
+    for (int run = 0; run < 5; ++run) {
+        const Zonotope Z = Zonotope::generate_random(rng, 3, std::nullopt, 2);
+        const Polytope P = Z.polytope();
+        check(P.contains(Z.rand_point(30, "extreme", rng), "exact", numerics::kPolytopeFacet).all(),
+              b + ": a flat zonotope is inside");
+        const Tensor far = Z.center() + Z.generators().abs().sum(-2) * 2.0 + 1.0;
+        check(!P.contains(far), b + ": a point far away is outside");
+    }
+}
+
 /// A square has four facets, a point its box and a segment in the plane two.
 void exact_forms(const std::string &b) {
     const Zonotope square(vec({1.0, 2.0}), Tensor({{1.0, 0.0}, {0.0, 3.0}}));
@@ -67,6 +84,7 @@ void exact_forms(const std::string &b) {
 int main() {
     test::for_each_backend(facets_bound_the_zonotope);
     test::for_each_backend(exact_forms);
+    test::for_each_backend(flat_zonotopes_are_bounded);
     const Zonotope Z(vec({0.0}), Tensor({{1.0}}));
     check(test::raises([&] { Zonotope::stack({Z, Z}).polytope(); }, Error::not_supported),
           "polytope: a batch");

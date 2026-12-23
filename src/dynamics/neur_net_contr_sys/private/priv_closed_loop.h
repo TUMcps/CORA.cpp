@@ -2,6 +2,8 @@
 //
 // Per control period [t, t + dt]: the network is enclosed over the current set X together with its
 // input, and the extended system is reached from that joint set, the step size cut to the period.
+// The step sizes of a period come from dt alone, the same in every period; the time of the sets
+// that the theorems of CORALean take is their sum.
 // The sets are projected to the plant's states, the set at the end of the period starts the next,
 // and the set over every step is checked against the specifications. The loop is the same for
 // zonotopes and polynomial zonotopes; what depends on the kind of set is given by Sets.
@@ -26,7 +28,7 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Claude Sonnet 5.6
 // Written:       22-December-2026
-// Last update:   ---
+// Last update:   22-December-2026
 // Reviewed:      ---
 
 // CORA authors: Niklas Kochdumper, Tobias Ladner
@@ -59,9 +61,15 @@
 namespace cora::dynamics {
 // The steps of one period -------------------------------------------------------------------------
 
+/// The times of the steps of a period from 0: its length is dt, or what is left of the horizon,
+/// taken from t0 and t1 only if that is not dt, so that every whole period has the same steps.
+inline std::vector<double> priv_period_grid(double t0, double t1, double dt, double h) {
+    const double length = t1 - t0;
+    return priv_time_grid(0.0, std::abs(length - dt) <= numerics::kStepCount * dt ? dt : length, h);
+}
+
 /// The size of step i: h itself, so that a period of whole steps has equal steps and no drift of
-/// the differences of t0 + i h; a shorter last step only if h
-/// does not divide the period.
+/// the differences of i h; a shorter last step only if h does not divide the period.
 inline double priv_closed_loop_step(const std::vector<double> &t, std::size_t i, double h) {
     const double rest = t[i + 1] - t[i];
     return std::abs(rest - h) <= numerics::kStepCount * h ? h : rest;
@@ -102,12 +110,20 @@ bool priv_closed_loop_period(const NeurNetContrSys &sys, const S &X,
                              const TimedSpecifications &specs, ReachSet<S> &R) {
     // the set of the pairs (x, N(x)) for x in X
     const S R0 = sys.network().evaluate_with_input(X, options.nn);
-    const std::vector<double> inner = priv_time_grid(period[0], period[1], options.plant.time_step);
+    // the steps of the period, from dt alone, and their times
+    const std::vector<double> steps =
+        priv_period_grid(period[0], period[1], sys.dt(), options.plant.time_step);
+    std::vector<double> inner;
+    inner.reserve(steps.size());
+    for (const double t : steps) {
+        inner.push_back(period[0] + t);
+    }
+    inner.back() = period[1];
     alg::Linearization alg = options.plant;
     std::optional<typename Sets::Step> step;
     for (std::size_t i = 0; i + 1 < inner.size(); ++i) {
         // the first step starts from the joint set, the others from the step before
-        alg.time_step = priv_closed_loop_step(inner, i, options.plant.time_step);
+        alg.time_step = priv_closed_loop_step(steps, i, options.plant.time_step);
         step = i == 0 ? Sets::first(sys.closed_loop(), R0, U, alg)
                       : sys.closed_loop().post(*step, U, alg);
         R.time_interval.push_back(Sets::project(step->time_interval, sys.dim()));

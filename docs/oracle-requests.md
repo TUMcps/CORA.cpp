@@ -199,7 +199,7 @@ CORA.cpp's `Expr`) and ops that follow `linReach`.
 | `nonlinearSys.abstrerr_lin` | `f`, `R` (zonotope, relative to `x_star`), `x_star`, `u_star`, `U`, `tensorOrder`, `errorOrder`, `intermediateOrder` | `trueError` (vector), `VerrorDyn` (zonotope) |
 | `nonlinearSys.linReach` (CORA's steps, as CORA.cpp's `priv_lin_reach`) | `f`, `R`, `error`, `U`, `timeStep`, `taylorTerms`, the orders | `ti`, `tp` (zonotopes), `error` |
 | `nonlinearSys.linReach`, `nonlinearSys.reach` as CORALean's `linReachFloat` (the region step, `ErrorBound::region`) and `linReachLoopFloat` (CORA's loop, `errorBound: "loop"`, with `abstrerr`) | `f`, `R`, `U`, `timeStep`, `taylorTerms`, `zonotopeOrder`, `linearStep`, `errorBound`, `abstrerr` | `timeInterval`, `timePoint` (and `abstrerr` of the loop): bit for bit by `test_lean_nonlinear_sys_lin_reach` (van der Pol, Robertson, `x' = x^2` where the region check fails and the loop succeeds, recorded steps of TORA, ACC, the TRAF22 car; the loop's error carried by `post` and by `reach`); the closed loop of TRAF22 at ten states has no test (the oracle's trees take an hour) |
-| `nonlinearSys.linReachPoly` (CORALean's `linReachPolyLoopFloat`, `linReachPolyFloat`) | `f`, `R` (a polynomial zonotope with `id`), `U`, `timeStep`, `taylorTerms`, `zonotopeOrder`, `abstrerr`, `reduce`, `columnOrder: "first"` | `timeInterval`, `timePoint` (polynomial zonotopes with `id`), `abstrerr`: the step of a polynomial zonotope at `alg = lin` (the AINNCS plants, `priv_lin_reach_poly`), bit for bit by `test_lean_nonlinear_sys_lin_reach_poly` at the closed-form linear step and tensor order 2; `post` reduces as `reduceCora` (`priv_poly_reduce_cora`); the merged columns in the order of their first occurrences (CORA's hash order is not reproduced) |
+| `nonlinearSys.linReachPoly` (CORALean's `linReachPolyLoopFloat`, `linReachPolyFloat`) | `f`, `R` (a polynomial zonotope with `id`), `U`, `timeStep`, `taylorTerms`, `zonotopeOrder`, `abstrerr`, `reduce`, `columnOrder: "first"` | `timeInterval`, `timePoint` (polynomial zonotopes with `id`), `abstrerr`: the step of a polynomial zonotope at `alg = lin` (the AINNCS plants, `priv_lin_reach_poly`), bit for bit by `test_lean_nonlinear_sys_lin_reach_poly` at the closed-form linear step, at tensor order 2 and 3 (`tensorOrder`, `errorOrder`, `intermediateOrder`); `post` reduces as `reduceCora` (`priv_poly_reduce_cora`); the merged columns in the order of their first occurrences (CORA's hash order is not reproduced) |
 | `nonlinearSys.reach` | `f`, `R0`, `U`, `tFinal`, the options of `alg::Linearization` | `timeInterval`, `timePoint`: arrays of zonotopes |
 
 ## Nonlinear systems, alg "lin-adaptive" (PR "port/nln-adaptive")
@@ -446,12 +446,14 @@ nearest), so these ops are oracle debt; the requests that would close it:
 | `levelSet.intersectPolyZonotope` | `LevelSet.guardIntersectUnsolvable` (real) needs a float layer | `f` (expression tree), `pZ` (interval as a polynomial zonotope) | `pZ` |
 | `zonotope.reducePCA` | `Zonotope.pcaBasis` (`PCABasis.lean`, real) | `Z` | `Z` |
 
-`LevelSet::intersect` (CORA's `and_` with a polynomial zonotope, `intersect.cpp`) is `oracle`
-(CORA.cpp#602): `levelSet.intersect` (`LevelSet.intersectFloat`, nearest only) reproduces its
-arithmetic in its order, then CORA.cpp's constructor. Its inputs are what the level set's function
-gives: `f`, the gradient and the Hessian at the contracted box's center, the third derivatives over
-the box, and the box itself. `test_lean_level_set_intersect` computes these as intersect.cpp does
-and compares the empty and box verdicts, the center, every generator and the exponents bit for bit.
+`LevelSet::intersect` and `LevelSet::tighten_domain` are `oracle` (CORA.cpp#641): they are
+`levelSet.intersectSound` (`LevelSet.intersectSoundFloat`) and `levelSet.tightenDomain`
+(`LevelSet.tightenDomainFloat`), compared bit for bit on trees of `+ - * /`, negation, integer
+powers, `sqrt`, `exp`, `log`, `sin`, `cos`, `tan` and `atan`. Other functions have no tree in
+CORALean and no certificate. `conZonotope.rescaleIter`, `zonotope.containsWitness` and
+`polytope.isIntersecting` with a bundle (the guard test of a location) are compared too.
+`Expr::enclose` is bit for bit the interval extension of these trees (`DynExpr.encloseFloat`) on
+all their operations (`test_expr_range_property`, `test_lean_expr_elementary`).
 
 ## Neural networks and neural network controlled systems (PR "port/ainncs-a")
 
@@ -496,9 +498,10 @@ other rows certify: each reach's verdict (`priv_trace_verify` records them), eac
 point's check and the network's sensitivity per box. `test_lean_nncs_verify` compares the verdict,
 the counts and every piece's box bit for bit. The VCAS loop of the benchmark program (the discrete
 plant step, the advisory and the acceleration rule, composed of `NeuralNetwork::evaluate` and
-`PolyZonotope` affine maps) has no CORALean counterpart beyond `NeurNetContrSysDT` (whose `reach`
-is the sampled loop at a discrete-time plant, with the advisory choice an argument); it is oracle
-debt with the network ops of the first table.
+`PolyZonotope` affine maps) is CORALean's `SwitchedNetLoop.reachPolyFloat`, bit for bit
+(`neurNetContrSys.reachSwitched`, `test_lean_nncs_vcas`). The closed loop on polynomial
+zonotopes is `neurNetContrSys.reachPoly` (`test_lean_nncs_reach_poly`,
+`test_lean_nncs_reach_poly_airplane`).
 
 ### AINNCS hard instances (PR "ainncs/hard")
 
@@ -1432,3 +1435,12 @@ The rows are open requests: CORALean has no definition of these sets in the form
 | op (proposed) | CORALean definition | request fields | reply |
 |---|---|---|---|
 | `contSet.polygon` (the conversion `Polygon(S)` of any set of the plane) | `ContSet.polygon`, `ContSet.toSet_polygon` (the class-specific `Zonotope.polygon`, `Ellipsoid.polygon`, ... exist; no op serves the generic conversion) | `S` (a set of the plane, its class and fields) | the vertices of the polygon, in order |
+
+## One range of the sine and the cosine (PR "cert/follow-clpoly", #641)
+
+CORALean has two. The plant dynamics (`DynExpr`, so `linReachPolyLoopFloat` and the closed loop) take
+`Interval.sin`/`cos` (`sinRange`, `cosRange`), and so does `Expr::enclose` now. `ExprData.encloseFloat`
+(the ops of `expr` and of the derivatives of a system) and `Taylm.step_rangeTrig` still take the end
+values with +-1 past a peak (CORA.cpp's earlier range; the Taylor models keep it, `trig_over_peaks`).
+The two differ only on a box around an extremal point and near a zero. Request: `ExprData.encloseFloat`
+takes `sinRange` and `cosRange`, so that the `expr` ops agree with `Expr::enclose` there too.

@@ -1,14 +1,15 @@
 // test_expr - symbolic expressions: values, derivatives, enclosures over intervals, and text
 
-// Authors:       Claude Sonnet 5.5, Claude Opus 5.5
+// Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Claude Sonnet 5.6
 // Written:       29-September-2026
-// Last update:   14-December-2026
+// Last update:   22-December-2026
 // Reviewed:      ---
 
 // CORA.cpp: coracpp/expr/build
 // CORA.cpp: coracpp/expr/eval
 // CORA.cpp: coracpp/expr/diff
 // CORA.cpp: coracpp/expr/enclose
+// CORA.cpp: coracpp/expr/range
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
@@ -19,7 +20,6 @@
 
 #include <cmath>
 #include <cstdint>
-#include <functional>
 #include <limits>
 #include <string>
 #include <utility>
@@ -77,6 +77,7 @@ void enclosures_contain_the_values() {
     const Expr x = Expr::var(0), y = Expr::var(1);
     const std::vector<Expr> fs = {vdp(), sin(x) * cos(y), pow(x, 2) - pow(y, 3), exp(x) / (y + 5)};
     const std::vector<Range> box = {span(-1.2, 2.0), span(-3.0, 1.5)};
+    // every point of a grid over the box
     for (const Expr &f : fs) {
         const Range r = f.enclose(box);
         for (int i = 0; i <= 20; ++i) {
@@ -92,15 +93,19 @@ void enclosures_contain_the_values() {
 void trigonometric_ranges_know_their_extremes() {
     const Expr x = Expr::var(0);
     const Range s = sin(x).enclose({span(0.0, 3.0)}), c = cos(x).enclose({span(-1.0, 1.0)});
-    check(close(upper(s), 1.0) && close(lower(s), 0.0), "sin over [0, 3] peaks at 1");
+    check(close(upper(s), 1.0) && close(lower(s), std::sin(1.5) - 1.5),
+          "sin over [0, 3], around the peak and near a zero: the middle less the radius");
+    const Range arch = sin(x).enclose({span(1.0, 2.0)});
+    check(close(upper(arch), 1.0) && close(lower(arch), std::sin(1.0)),
+          "sin on one arch peaks at 1");
     check(close(upper(c), 1.0) && close(lower(c), std::cos(1.0)), "cos over [-1, 1] peaks at 0");
     check(close(lower(sin(x).enclose({span(0.0, 7.0)})), -1.0), "a range of more than a period");
     // an even power
     check(close(lower(pow(x, 2).enclose({span(-2.0, 1.0)})), 0.0), "an even power reaches 0");
 }
 
-/// An even power over an unbounded range is [0, Inf] (CORALean's Interval.power, Interval::power),
-/// not NaN, and an odd one keeps its signs.
+/// An even power over an unbounded range is [0, Inf] (CORALean Interval.power,
+/// Interval::power), not NaN, and an odd one keeps its signs.
 void powers_of_unbounded_ranges() {
     const Expr x = Expr::var(0);
     const double inf = std::numeric_limits<double>::infinity();

@@ -29,6 +29,7 @@
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
+#include "cora/global/linprog.h"
 #include "cora/global/oracle/ellipsoid.h"
 #include "cora/global/tensor/tensor.h"
 #include "cora/sets/ellipsoid/ellipsoid.h"
@@ -42,6 +43,8 @@ using namespace cora::sets;
 namespace oracle = test::oracle;
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
+
+#include <cmath>
 
 namespace {
 
@@ -104,6 +107,18 @@ int main() {
         const Ellipsoid E = aux_ellipsoid(rnd, 3), flat = aux_flat_ellipsoid(rnd, 3);
         oracle::check(E.is_full_dim(), lean::Ellipsoid(E).is_full_dim());
         oracle::check(flat.is_full_dim(), lean::Ellipsoid(flat).is_full_dim());
+        // checked: CORALean's Cholesky check bit for bit, over sizes and scales
+        const LinProgCheckScope checked("on");
+        for (const int64_t n : {1, 2, 4, 7}) {
+            for (const int exponent : {-40, 0, 40}) {
+                const Ellipsoid F = aux_ellipsoid(rnd, n, std::ldexp(1.0, exponent));
+                oracle::check(F.is_full_dim(), lean::Ellipsoid(F).is_full_dim());
+                if (n > 1) {
+                    const Ellipsoid G = aux_flat_ellipsoid(rnd, n);
+                    oracle::check(G.is_full_dim(), lean::Ellipsoid(G).is_full_dim());
+                }
+            }
+        }
     });
     // always bounded, and reduce returns the set
     oracle::run("ellipsoid.isBounded", [](oracle::Random &rnd) {
@@ -125,6 +140,15 @@ int main() {
         oracle::check(small.is_bigger(E), lean::Ellipsoid(small).is_bigger(lean::Ellipsoid(E)));
         // in dimension 1 CORA.cpp compares (CORA does not)
         const Ellipsoid one(Tensor({{1.0}})), four(Tensor({{4.0}}));
+        // checked: CORALean's answer bit for bit, also near and at equality
+        const LinProgCheckScope checked("on");
+        for (const int64_t n : {1, 3, 6}) {
+            const Ellipsoid F = aux_ellipsoid(rnd, n);
+            for (const double factor : {0.5, 1.0 - 1e-12, 1.0, 1.0 + 1e-12, 2.0}) {
+                const Ellipsoid G(F.q(), F.Q() * factor);
+                oracle::check(F.is_bigger(G), lean::Ellipsoid(F).is_bigger(lean::Ellipsoid(G)));
+            }
+        }
         oracle::check(one.is_bigger(four), lean::Ellipsoid(one).is_bigger(lean::Ellipsoid(four)));
         oracle::check(four.is_bigger(one), lean::Ellipsoid(four).is_bigger(lean::Ellipsoid(one)));
     });

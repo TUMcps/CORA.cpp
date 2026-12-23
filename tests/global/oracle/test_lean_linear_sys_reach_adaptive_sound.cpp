@@ -70,7 +70,8 @@ std::optional<std::vector<lean::AdaptiveSoundStep>> aux_theirs(const AdaptiveCas
     std::optional<lean::VerifyWeight> weight;
     if (!c.weight.P.empty()) {
         weight = lean::VerifyWeight{Tensor::from_data(c.weight.P, {S.n, S.n}),
-                                    Tensor::from_data(c.weight.L, {S.n, S.n}), c.weight.a};
+                                    Tensor::from_data(c.weight.L, {S.n, S.n}), c.weight.a,
+                                    c.weight.growth};
     }
     return sys.reach_adaptive_sound(
         Tensor::from_data(S.x0, {S.n, 1}), Tensor::from_data(S.G0, {S.n, S.m}),
@@ -170,12 +171,12 @@ void aux_output(AdaptiveCase &c, const Tensor &C) {
     c.system.C = C.data();
 }
 
-/// Adds a Lyapunov weight of A, which must be accepted.
-void aux_weigh(AdaptiveCase &c) {
+/// Adds a Lyapunov weight of A - growth I, which must be accepted.
+void aux_weigh(AdaptiveCase &c, double growth = 0) {
     const SparseMatrix A = SparseMatrix::from_dense(c.system.A);
-    c.weight = priv_lyapunov_solve(A, LyapunovMethod::schur);
+    c.weight = priv_lyapunov_solve(A, LyapunovMethod::schur, growth);
     test::check(!c.weight.P.empty() &&
-                    priv_lyapunov_certificate(A, c.weight.P, c.weight.L, c.weight.a).ok,
+                    priv_lyapunov_certificate(A, c.weight.P, c.weight.L, c.weight.a, growth).ok,
                 c.name + ": the weight is accepted");
 }
 
@@ -268,6 +269,9 @@ void degenerate_systems(Seen &seen) {
     aux_check_case(c, seen);
     c = aux_case("integrator", Tensor({{0.0, 1.0}, {0.0, 0.0}}), x0, G0, options);
     aux_input(c, Tensor({{0.0}, {1.0}}), Tensor({{0.0}}), Tensor({{0.1}}));
+    aux_check_case(c, seen);
+    c.name = "integrator, weighted";
+    aux_weigh(c, 1.0);
     aux_check_case(c, seen);
     // sets and outputs that are points
     c = aux_rotation("a point", options);

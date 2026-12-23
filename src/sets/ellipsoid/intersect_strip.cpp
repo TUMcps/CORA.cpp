@@ -166,7 +166,7 @@ void aux_check_inputs(const Ellipsoid &E, const Tensor &C, const Tensor &y, doub
     if (E.Q().ndim() != 2) {
         CORA_FAIL(Error::not_supported, std::string("it updates one ellipsoid, not a batch"));
     }
-    if (!E.is_full_dim()) {
+    if (!priv_is_full_dim_tolerance(E, E.tol())) {
         CORA_FAIL(Error::degenerate_set, std::string("the ellipsoid must be full-dimensional"));
     }
     if (!C.defined() || C.ndim() != 2 || C.shape()[1] != n) {

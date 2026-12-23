@@ -127,9 +127,12 @@ BlockHomogeneous priv_homogeneous(const LinearSys &sys, TaylorLinSys &taylor, co
                                   const BlockSets &Xb, double time_step, int taylor_terms) {
     // 1. the correction matrix of the state
     const Interval F = sys.correction_matrix_state(time_step, taylor_terms);
-    // 2. the time-point solution e^{A dt} X and the curvature F X
-    return {priv_block_mtimes(taylor.e_adt(time_step), blocks, Xb),
-            priv_block_mtimes(F, blocks, Xb)};
+    // 2. the time-point solution e^{A dt} X, by the enclosure of e^{A dt} on the lean backend
+    BlockSets Htp = taylor.encloses()
+                        ? priv_block_mtimes(taylor.e_adt_enclosure(time_step), blocks, Xb)
+                        : priv_block_mtimes(taylor.e_adt(time_step), blocks, Xb);
+    // 3. and the curvature F X
+    return {std::move(Htp), priv_block_mtimes(F, blocks, Xb)};
 }
 
 BlockSets priv_homogeneous_interval(const BlockSets &Xb, const BlockSets &Htp,

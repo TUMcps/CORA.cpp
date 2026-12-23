@@ -32,7 +32,7 @@
 #include "cora/global/tensor/tensor.h"
 #include "cora/sets/zonotope/zonotope.h"
 #include "dynamics/hybrid_automaton/location/private/priv_float_zonotope.h"
-#include "dynamics/linear_sys/private/priv_growth_weight.h"
+#include "dynamics/linear_sys/private/priv_krylov.h"
 
 #include <functional>
 #include <memory>
@@ -63,15 +63,14 @@ class SoundFlow {
     /// The step of length h from the state; raises an Error where it has no enclosure.
     virtual FloatWindow step(double h) = 0;
 
-    /// The weight that carries the errors of a linear flow, if there is one.
-    virtual const std::optional<GrowthWeight> &weight() const = 0;
+    /// The weight that carries the errors of a linear flow, P empty if there is none.
+    virtual const LyapunovWeight &weight() const = 0;
 };
 
 /// The flow x' = A x + v, v in V: the steps of priv_verify_zonotope_step, the varying input reduced
-/// to the order, the errors carried in the weight too.
+/// to the order, the errors carried in a weight for the horizon too.
 std::unique_ptr<SoundFlow> priv_sound_linear_flow(const Tensor &A, const FloatZono &V, int order,
-                                                  alg::Curvature curvature,
-                                                  std::optional<GrowthWeight> weight);
+                                                  alg::Curvature curvature, double horizon);
 
 /// The flow x' = f(x, u), u in U: the steps of priv_lin_reach with the options (error_bound loop,
 /// linear_step closed_form) on the backend of `like`, both sets reduced to the order. The system

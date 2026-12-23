@@ -1,27 +1,29 @@
 // priv_trig - the range of the sine and the cosine
 //
+// With m the middle of [lo, hi] and r its radius, g the function and g' its derivative, g is
+// monotone where |g'(m)| >= r and the range is that of the end values. Else where |g(m)| >= r the
+// box is on one arch, above or below zero: the end values again if the derivative at an end says
+// so, else one end value and +-1. What is left, around an extremal point and near a zero, is g(m)
+// +- r clamped to [-1, 1]. A bound of the box that is not finite gives NaN.
+//
 // See also: priv_trig.h
 
-// Authors:       Claude Sonnet 5.5, Claude Opus 5.5
+// Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Claude Sonnet 5.6
 // Written:       29-September-2026
-// Last update:   24-November-2026
+// Last update:   22-December-2026
 // Reviewed:      ---
 
 // CORA.cpp only: a helper of the C++ class, shared by its files
-// CORA.cpp: coracpp/expr/build
+// CORA.cpp: coracpp/expr/enclose
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "global/expr/private/priv_trig.h"
 
 #include "cora/global/expr.h"
-#include "global/expr/private/priv_has_peak.h"
-#include "global/expr/private/priv_mask.h"
-#include "global/expr/private/priv_pi.h"
+#include "cora/global/tensor/tensor.h"
 
-#include <cmath>
-#include <cstddef>
-#include <vector>
+#include <limits>
 
 namespace cora::tensor {
 
@@ -29,28 +31,49 @@ namespace cora::tensor {
 
 namespace {
 
-/// The elements of a range that hold a maximum or a minimum of the function, as 0/1 masks on the
-/// host, with their complements.
-struct Peaks {
-    std::vector<double> top, bottom, keep_top, keep_bottom;
-};
+/// The function, or its derivative: cos and -sin, or sin and cos.
+Tensor aux_value(const Tensor &x, bool cosine) { return cosine ? x.cos() : x.sin(); }
 
-/// Whether the range of each element holds a peak of sin (of cos if `cosine`): a maximum or a
-/// minimum, or the whole period.
-Peaks aux_peaks(const Range &a, bool cosine) {
-    const std::vector<double> lo = a.lo.data(), hi = a.hi.data();
-    const double phase = cosine ? kPi / 2 : 0;
-    Peaks p{std::vector<double>(lo.size()), std::vector<double>(lo.size()),
-            std::vector<double>(lo.size()), std::vector<double>(lo.size())};
-    for (std::size_t i = 0; i < lo.size(); ++i) {
-        const double l = lo[i] + phase, h = hi[i] + phase;
-        const bool wide = h - l >= 2 * kPi;
-        p.top[i] = wide || priv_has_peak(l, h, kPi / 2);
-        p.bottom[i] = wide || priv_has_peak(l, h, -kPi / 2);
-        p.keep_top[i] = 1 - p.top[i];
-        p.keep_bottom[i] = 1 - p.bottom[i];
-    }
-    return p;
+Tensor aux_slope(const Tensor &x, bool cosine) { return cosine ? x.sin().negative() : x.cos(); }
+
+/// Whether x >= 0 and x <= 0 by element; false for NaN.
+Tensor aux_non_negative(const Tensor &x) { return x.zeros_like().less_equal(x); }
+
+Tensor aux_non_positive(const Tensor &x) { return x.less_equal(x.zeros_like()); }
+
+/// The range on one arch: above zero the derivative falls, below zero it rises.
+Range aux_arch(const Range &a, bool cosine, const Range &at_ends, const Range &middle) {
+    const Tensor &gl = at_ends.lo, &gu = at_ends.hi;
+    const Tensor dl = aux_slope(a.lo, cosine), du = aux_slope(a.hi, cosine);
+    const Tensor one = gl.ones_like(), minus_one = one.negative();
+    // above zero: falling from the left end, else rising to the right one, else up to 1
+    const Tensor fall_l = aux_non_positive(dl), rise_u = aux_non_negative(du);
+    const Tensor above_lo = Tensor::where(fall_l, gu, Tensor::where(rise_u, gl, gl.minimum(gu)));
+    const Tensor above_hi = Tensor::where(fall_l, gl, Tensor::where(rise_u, gu, one));
+    // below zero: rising from the left end, else falling to the right one, else down to -1
+    const Tensor rise_l = aux_non_negative(dl), fall_u = aux_non_positive(du);
+    const Tensor below_lo = Tensor::where(rise_l, gl, Tensor::where(fall_u, gu, minus_one));
+    const Tensor below_hi = Tensor::where(rise_l, gu, Tensor::where(fall_u, gl, gl.maximum(gu)));
+    // else the middle form, clamped
+    const Tensor above = aux_non_negative(middle.lo), below = aux_non_positive(middle.hi);
+    return {Tensor::where(above, above_lo, Tensor::where(below, below_lo, middle.lo.maximum(-1.0))),
+            Tensor::where(above, above_hi, Tensor::where(below, below_hi, middle.hi.minimum(1.0)))};
+}
+
+/// The values at the ends where g is monotone, that is its derivative dm at the middle is at
+/// least the radius r away from 0, else the range on one arch or around it.
+Range aux_monotone(const Range &at_ends, const Range &arch, const Tensor &dm, const Tensor &r) {
+    const Tensor rising = aux_non_negative(dm - r), falling = aux_non_positive(dm + r);
+    return {Tensor::where(rising, at_ends.lo, Tensor::where(falling, at_ends.hi, arch.lo)),
+            Tensor::where(rising, at_ends.hi, Tensor::where(falling, at_ends.lo, arch.hi))};
+}
+
+/// NaN in the elements whose box has a bound that is not finite.
+Range aux_finite(const Range &a, const Range &values, const Tensor &nan) {
+    const Tensor inf = a.lo.full_like(a.lo.shape(), std::numeric_limits<double>::infinity());
+    const Tensor finite_lo = a.lo.abs().less(inf), finite_hi = a.hi.abs().less(inf);
+    return {Tensor::where(finite_lo, Tensor::where(finite_hi, values.lo, nan), nan),
+            Tensor::where(finite_lo, Tensor::where(finite_hi, values.hi, nan), nan)};
 }
 
 } // namespace
@@ -58,21 +81,18 @@ Peaks aux_peaks(const Range &a, bool cosine) {
 
 // ===========================================  MAIN  =========================================== //
 
-/// The range of sin, or of cos (as cos x = sin(x + pi/2)), over [lo, hi]: the values at the
-/// ends, moved to +-1 where a peak lies inside.
 Range priv_trig(const Range &a, bool cosine) {
-    // 1. the elements whose range holds a maximum, and those whose range holds a minimum
-    const Peaks peaks = aux_peaks(a, cosine);
-    // 2. the function at the two ends
-    const Tensor va = cosine ? a.lo.cos() : a.lo.sin(), vb = cosine ? a.hi.cos() : a.hi.sin();
-    // 3. the lower bound: the smaller end value, or -1 where the range holds a minimum
-    const Tensor lower =
-        va.minimum(vb).multiply(priv_mask(a.lo, peaks.keep_bottom)) - priv_mask(a.lo, peaks.bottom);
-    // 4. the upper bound: the larger end value, or +1 where the range holds a maximum
-    const Tensor upper =
-        va.maximum(vb).multiply(priv_mask(a.lo, peaks.keep_top)) + priv_mask(a.lo, peaks.top);
-    // 5. the range
-    return {lower, upper};
+    // 1. the middle and the radius
+    const Tensor m = (a.lo + a.hi) * 0.5, r = (a.hi - m).maximum(m - a.lo);
+    // 2. the function at the ends, and at the middle less and plus the radius
+    const Range at_ends{aux_value(a.lo, cosine), aux_value(a.hi, cosine)};
+    const Tensor gm = aux_value(m, cosine);
+    // 3. the range on one arch or around it
+    const Range arch = aux_arch(a, cosine, at_ends, {gm - r, gm + r});
+    // 4. monotone where the derivative keeps its sign
+    const Range range = aux_monotone(at_ends, arch, aux_slope(m, cosine), r);
+    // 5. NaN for a bound that is not finite
+    return aux_finite(a, range, at_ends.lo + at_ends.hi);
 }
 
 } // namespace cora::tensor

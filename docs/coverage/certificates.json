@@ -1459,29 +1459,6 @@
     "contSet/conZonotope/isequal"
    ]
   },
-  "conZonotope.ksiIterative": {
-   "handler": "src/CORALean/Examples/Oracle/Ops/ConZonotopeOps.lean: handleConZonotopeOp",
-   "lean": [
-    "Float.ConZonotope.boundDot",
-    "Float.ConZonotope.hPolytope",
-    "Float.ConZonotope.interval",
-    "Float.ConZonotope.plus",
-    "Float.ConZonotope.toSet",
-    "Real.ConZonotope.ellipsoid",
-    "Real.ConZonotope.vPolytope"
-   ],
-   "theorems": [],
-   "status": "unproven",
-   "note": "served at nearest only: the elimination branches on rounded values (refused at guaranteed dtypes; no theorem)",
-   "missing": "served at nearest only: the elimination branches on rounded values (refused at guaranteed dtypes; no theorem)",
-   "tests": [
-    "tests/global/oracle/test_lean_con_zonotope_rescale_ranges.cpp"
-   ],
-   "rows": [
-    "contSet/conZonotope/priv_ksi_iterative",
-    "contSet/conZonotope/priv_ksi_optimizer"
-   ]
-  },
   "conZonotope.lift": {
    "handler": "src/CORALean/Examples/Oracle/Ops/ConZonotopeOps.lean: handleConZonotopeOp",
    "lean": [
@@ -1644,6 +1621,27 @@
     "tests/global/oracle/test_lean_con_zonotope_rescale_split.cpp"
    ],
    "rows": [
+    "contSet/conZonotope/rescale"
+   ]
+  },
+  "conZonotope.rescaleIter": {
+   "handler": "src/CORALean/Examples/Oracle/Ops/ConZonotopeOps.lean: handleConZonotopeOp",
+   "lean": [
+    "Float.ConZonotope.rescaleIterFloat"
+   ],
+   "theorems": [
+    {
+     "name": "CORALean.Float.ConZonotope.rescaleIterFloat_outer",
+     "states": "encloses (outer)"
+    }
+   ],
+   "status": "proven",
+   "tests": [
+    "tests/global/oracle/test_lean_con_zonotope_rescale_ranges.cpp"
+   ],
+   "rows": [
+    "contSet/conZonotope/priv_ksi_iterative",
+    "contSet/conZonotope/priv_ksi_optimizer",
     "contSet/conZonotope/rescale"
    ]
   },
@@ -4588,6 +4586,7 @@
    ],
    "status": "proven",
    "tests": [
+    "tests/global/oracle/test_lean_expr_elementary.cpp",
     "tests/global/oracle/test_lean_interval_power.cpp"
    ],
    "rows": [
@@ -4786,6 +4785,7 @@
    ],
    "status": "proven",
    "tests": [
+    "tests/global/oracle/test_lean_expr_elementary.cpp",
     "tests/global/oracle/test_lean_interval_rdivide.cpp"
    ],
    "rows": [
@@ -6041,20 +6041,58 @@
     "coracpp/linearSys/krylov_lyapunov"
    ]
   },
-  "levelSet.intersect": {
+  "levelSet.intersectSound": {
    "handler": "src/CORALean/Examples/Oracle/Ops/LevelSetOps.lean: handleLevelSetOp",
    "lean": [
-    "Float.LevelSet.intersectFloat"
+    "Float.LevelSet.intersectSoundFloat"
    ],
-   "theorems": [],
-   "status": "unproven",
-   "note": "no theorem about `Float.LevelSet.intersectFloat`; served at nearest only (requireUnguaranteed)",
-   "missing": "no theorem about `Float.LevelSet.intersectFloat`; served at nearest only (requireUnguaranteed)",
+   "theorems": [
+    {
+     "name": "CORALean.Float.LevelSet.intersectSoundFloat_outer",
+     "states": "encloses (outer)"
+    }
+   ],
+   "status": "proven",
    "tests": [
     "tests/global/oracle/test_lean_level_set_intersect.cpp"
    ],
    "rows": [
-    "contSet/levelSet/and_"
+    "contSet/levelSet/and_",
+    "coracpp/expr/enclose"
+   ]
+  },
+  "levelSet.tightenDomain": {
+   "handler": "src/CORALean/Examples/Oracle/Ops/LevelSetOps.lean: handleLevelSetOp",
+   "lean": [
+    "Float.LevelSet.tightenDomainFloat"
+   ],
+   "theorems": [
+    {
+     "name": "CORALean.Float.LevelSet.tightenDomainFloat_outer",
+     "states": "encloses (outer)"
+    }
+   ],
+   "status": "proven",
+   "tests": [
+    "tests/global/oracle/test_lean_level_set_tighten_domain.cpp"
+   ],
+   "rows": [
+    "contSet/levelSet/tightenDomain",
+    "coracpp/expr/enclose",
+    "specification/syntaxTree/atan",
+    "specification/syntaxTree/backpropagation",
+    "specification/syntaxTree/cos",
+    "specification/syntaxTree/exp",
+    "specification/syntaxTree/log",
+    "specification/syntaxTree/minus",
+    "specification/syntaxTree/plus",
+    "specification/syntaxTree/power",
+    "specification/syntaxTree/sin",
+    "specification/syntaxTree/sqrt",
+    "specification/syntaxTree/syntaxTree",
+    "specification/syntaxTree/tan",
+    "specification/syntaxTree/times",
+    "specification/syntaxTree/uminus"
    ]
   },
   "linParamSys.inputSeries": {
@@ -7348,6 +7386,36 @@
     "contDynamics/neurNetContrSys/reach",
     "contDynamics/nonlinearSys/initReach",
     "contDynamics/nonlinearSys/post"
+   ]
+  },
+  "neurNetContrSys.reachPoly": {
+   "handler": "src/CORALean/Examples/Oracle/Ops/NeurNetContrSysOps.lean: handleNeurNetContrSysOp",
+   "lean": [
+    "NeurNetContrSys.reachPolyTreesFloat",
+    "ControlNet.enclosePoly"
+   ],
+   "theorems": [
+    {
+     "name": "CORALean.NeurNetContrSys.reachPolyTreesFloat_outer",
+     "states": "encloses (outer)"
+    },
+    {
+     "name": "CORALean.ControlNet.enclosePoly_tracks",
+     "states": "states the result"
+    }
+   ],
+   "status": "proven",
+   "note": "the handler runs `NeurNetContrSys.reachPolyTreesFloat` on the plant's trees and the network's layers; `NeurNetContrSys.reachPolyTreesFloat_outer` covers the sets over and at the end of every step, with no hypothesis on the trees",
+   "tests": [
+    "tests/global/oracle/test_lean_nncs_reach_poly.cpp",
+    "tests/global/oracle/test_lean_nncs_reach_poly_airplane.cpp",
+    "tests/global/oracle/test_lean_nncs_reach_poly_large.cpp"
+   ],
+   "rows": [
+    "contDynamics/neurNetContrSys/reach",
+    "contDynamics/nonlinearSys/initReach",
+    "contDynamics/nonlinearSys/post",
+    "coracpp/neurNetContrSys/reach_poly"
    ]
   },
   "neurNetContrSys.verify": {
@@ -10435,10 +10503,12 @@
    "status": "proven",
    "note": "through the interface instance, whose verdict is `Float.step_disjointRows`; `Float.step_disjointRows_sound` states what a sound result is",
    "tests": [
+    "tests/global/oracle/test_lean_location_guard_test.cpp",
     "tests/global/oracle/test_lean_polytope_maps.cpp"
    ],
    "rows": [
-    "contSet/polytope/isIntersecting_"
+    "contSet/polytope/isIntersecting_",
+    "coracpp/location/guard_test"
    ]
   },
   "polytope.isequal": {
@@ -15842,24 +15912,30 @@
   },
   "tests/global/oracle/test_lean_con_zonotope_rescale_ranges.cpp": {
    "ops": [
-    "conZonotope.ksiIterative",
+    "conZonotope.rescaleIter",
     "global.linprog"
    ],
-   "certified": false,
+   "certified": true,
    "rows": {
     "contSet/conZonotope/priv_ksi_iterative": {
      "ops": [
-      "conZonotope.ksiIterative",
+      "conZonotope.rescaleIter",
       "global.linprog"
      ],
-     "certified": false
+     "certified": true
     },
     "contSet/conZonotope/priv_ksi_optimizer": {
      "ops": [
-      "conZonotope.ksiIterative",
+      "conZonotope.rescaleIter",
       "global.linprog"
      ],
-     "certified": false
+     "certified": true
+    },
+    "contSet/conZonotope/rescale": {
+     "ops": [
+      "conZonotope.rescaleIter"
+     ],
+     "certified": true
     }
    }
   },
@@ -16464,7 +16540,7 @@
      "ops": [
       "ellipsoid.isBigger"
      ],
-     "certified": false
+     "certified": true
     },
     "contSet/ellipsoid/isBounded": {
      "ops": [
@@ -16476,7 +16552,7 @@
      "ops": [
       "ellipsoid.isFullDim"
      ],
-     "certified": false
+     "certified": true
     },
     "contSet/ellipsoid/isequal": {
      "ops": [
@@ -16557,7 +16633,7 @@
      "ops": [
       "ellipsoid.enclosePoints"
      ],
-     "certified": false
+     "certified": true
     },
     "contSet/ellipsoid/isnan": {
      "ops": [
@@ -16805,6 +16881,8 @@
     "interval.cosh",
     "interval.enclose",
     "interval.log",
+    "interval.power",
+    "interval.rdivide",
     "interval.sinh",
     "interval.tanh"
    ],
@@ -18324,15 +18402,125 @@
   },
   "tests/global/oracle/test_lean_level_set_intersect.cpp": {
    "ops": [
-    "levelSet.intersect"
+    "levelSet.intersectSound"
    ],
-   "certified": false,
+   "certified": true,
    "rows": {
     "contSet/levelSet/and_": {
      "ops": [
-      "levelSet.intersect"
+      "levelSet.intersectSound"
      ],
-     "certified": false
+     "certified": true
+    },
+    "coracpp/expr/enclose": {
+     "ops": [
+      "levelSet.intersectSound"
+     ],
+     "certified": true
+    }
+   }
+  },
+  "tests/global/oracle/test_lean_level_set_tighten_domain.cpp": {
+   "ops": [
+    "levelSet.tightenDomain"
+   ],
+   "certified": true,
+   "rows": {
+    "contSet/levelSet/tightenDomain": {
+     "ops": [
+      "levelSet.tightenDomain"
+     ],
+     "certified": true
+    },
+    "coracpp/expr/enclose": {
+     "ops": [
+      "levelSet.tightenDomain"
+     ],
+     "certified": true
+    },
+    "specification/syntaxTree/atan": {
+     "ops": [
+      "levelSet.tightenDomain"
+     ],
+     "certified": true
+    },
+    "specification/syntaxTree/backpropagation": {
+     "ops": [
+      "levelSet.tightenDomain"
+     ],
+     "certified": true
+    },
+    "specification/syntaxTree/cos": {
+     "ops": [
+      "levelSet.tightenDomain"
+     ],
+     "certified": true
+    },
+    "specification/syntaxTree/exp": {
+     "ops": [
+      "levelSet.tightenDomain"
+     ],
+     "certified": true
+    },
+    "specification/syntaxTree/log": {
+     "ops": [
+      "levelSet.tightenDomain"
+     ],
+     "certified": true
+    },
+    "specification/syntaxTree/minus": {
+     "ops": [
+      "levelSet.tightenDomain"
+     ],
+     "certified": true
+    },
+    "specification/syntaxTree/plus": {
+     "ops": [
+      "levelSet.tightenDomain"
+     ],
+     "certified": true
+    },
+    "specification/syntaxTree/power": {
+     "ops": [
+      "levelSet.tightenDomain"
+     ],
+     "certified": true
+    },
+    "specification/syntaxTree/sin": {
+     "ops": [
+      "levelSet.tightenDomain"
+     ],
+     "certified": true
+    },
+    "specification/syntaxTree/sqrt": {
+     "ops": [
+      "levelSet.tightenDomain"
+     ],
+     "certified": true
+    },
+    "specification/syntaxTree/syntaxTree": {
+     "ops": [
+      "levelSet.tightenDomain"
+     ],
+     "certified": true
+    },
+    "specification/syntaxTree/tan": {
+     "ops": [
+      "levelSet.tightenDomain"
+     ],
+     "certified": true
+    },
+    "specification/syntaxTree/times": {
+     "ops": [
+      "levelSet.tightenDomain"
+     ],
+     "certified": true
+    },
+    "specification/syntaxTree/uminus": {
+     "ops": [
+      "levelSet.tightenDomain"
+     ],
+     "certified": true
     }
    }
   },
@@ -18936,6 +19124,20 @@
     }
    }
   },
+  "tests/global/oracle/test_lean_location_guard_test.cpp": {
+   "ops": [
+    "polytope.isIntersecting"
+   ],
+   "certified": true,
+   "rows": {
+    "coracpp/location/guard_test": {
+     "ops": [
+      "polytope.isIntersecting"
+     ],
+     "certified": true
+    }
+   }
+  },
   "tests/global/oracle/test_lean_location_pot_int.cpp": {
    "ops": [
     "location.potInt"
@@ -19182,7 +19384,7 @@
       "neuralNetwork.evaluate",
       "nnLayer.evaluateZonotope"
      ],
-     "certified": false
+     "certified": true
     },
     "nn/layers/nnRootLayer": {
      "ops": [
@@ -19792,6 +19994,66 @@
     "contDynamics/nonlinearSys/post": {
      "ops": [
       "neurNetContrSys.reach"
+     ],
+     "certified": true
+    }
+   }
+  },
+  "tests/global/oracle/test_lean_nncs_reach_poly.cpp": {
+   "ops": [
+    "neurNetContrSys.reachPoly"
+   ],
+   "certified": true,
+   "rows": {
+    "contDynamics/neurNetContrSys/reach": {
+     "ops": [
+      "neurNetContrSys.reachPoly"
+     ],
+     "certified": true
+    },
+    "contDynamics/nonlinearSys/initReach": {
+     "ops": [
+      "neurNetContrSys.reachPoly"
+     ],
+     "certified": true
+    },
+    "contDynamics/nonlinearSys/post": {
+     "ops": [
+      "neurNetContrSys.reachPoly"
+     ],
+     "certified": true
+    },
+    "coracpp/neurNetContrSys/reach_poly": {
+     "ops": [
+      "neurNetContrSys.reachPoly"
+     ],
+     "certified": true
+    }
+   }
+  },
+  "tests/global/oracle/test_lean_nncs_reach_poly_airplane.cpp": {
+   "ops": [
+    "neurNetContrSys.reachPoly"
+   ],
+   "certified": true,
+   "rows": {
+    "contDynamics/neurNetContrSys/reach": {
+     "ops": [
+      "neurNetContrSys.reachPoly"
+     ],
+     "certified": true
+    }
+   }
+  },
+  "tests/global/oracle/test_lean_nncs_reach_poly_large.cpp": {
+   "ops": [
+    "neurNetContrSys.reachPoly"
+   ],
+   "certified": true,
+   "rows": {
+    "contDynamics/neurNetContrSys/reach": {
+     "ops": [
+      "neurNetContrSys.reachPoly"
      ],
      "certified": true
     }
@@ -20879,7 +21141,7 @@
      "ops": [
       "polytope.contains"
      ],
-     "certified": true
+     "certified": false
     },
     "contSet/polytope/convHull_": {
      "ops": [
@@ -20967,7 +21229,7 @@
       "interval.polytope",
       "polytope.and"
      ],
-     "certified": false
+     "certified": true
     },
     "contSet/polytope/polytope": {
      "ops": [
@@ -21006,7 +21268,7 @@
      "ops": [
       "polytope.isFullDim"
      ],
-     "certified": false
+     "certified": true
     },
     "contSet/polytope/isIntersecting_": {
      "ops": [
@@ -21036,7 +21298,7 @@
      "ops": [
       "polytope.mtimes"
      ],
-     "certified": false
+     "certified": true
     },
     "contSet/polytope/or": {
      "ops": [
@@ -22700,7 +22962,7 @@
      "ops": [
       "zonotope.encloseMany"
      ],
-     "certified": false
+     "certified": true
     },
     "contSet/zonotope/enclosePoints": {
      "ops": [
@@ -22724,7 +22986,7 @@
      "ops": [
       "zonotope.isFullDim"
      ],
-     "certified": false
+     "certified": true
     },
     "contSet/zonotope/isIntersecting_": {
      "ops": [
@@ -22762,7 +23024,7 @@
      "ops": [
       "zonotope.polytope"
      ],
-     "certified": false
+     "certified": true
     }
    }
   },

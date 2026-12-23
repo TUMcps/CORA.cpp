@@ -37,6 +37,7 @@
 #include "cora/sets/zono_bundle/zono_bundle.h"
 #include "cora/sets/zonotope/zonotope.h"
 #include "dynamics/hybrid_automaton/private/priv_sound_reach.h"
+#include "dynamics/linear_sys/private/priv_krylov.h"
 #include "oracle_testing.h"
 #include "testing.h"
 
@@ -83,11 +84,11 @@ aux_choices(const HybridAutomaton &HA, const HybridReachProblem &problem,
     std::vector<std::optional<lean::HybridWeight>> out;
     const int64_t n = HA.dim();
     for (std::size_t i = 0; i < HA.locations().size(); ++i) {
-        const auto &w = run.weight(int64_t(i));
+        const LyapunovWeight &w = run.weight(int64_t(i));
         out.emplace_back(std::nullopt);
-        if (w) {
-            out.back() = {Tensor::from_data(w->weight.P, {n, n}),
-                          Tensor::from_data(w->weight.L, {n, n}), w->weight.a, w->growth};
+        if (!w.P.empty()) {
+            out.back() = {Tensor::from_data(w.P, {n, n}), Tensor::from_data(w.L, {n, n}), w.a,
+                          w.growth};
         }
     }
     return {std::move(out), run.speed()};

@@ -4,7 +4,7 @@
 
 // Authors:       Claude Opus 5.5
 // Written:       02-November-2026
-// Last update:   13-December-2026
+// Last update:   23-December-2026
 // Reviewed:      ---
 
 // CORA authors: Matthias Althoff, Niklas Kochdumper, Mark Wetzlinger
@@ -28,6 +28,7 @@
 #include "cora/global/settings.h"
 #include "cora/global/tensor/tensor.h"
 #include "cora/sets/interval/interval.h"
+#include "cora/sets/poly_zonotope/poly_zonotope.h"
 #include "cora/sets/set.h"
 #include "cora/sets/zonotope/zonotope.h"
 #include "testing.h"
@@ -38,6 +39,7 @@
 #include <cstdint>
 #include <optional>
 #include <string>
+#include <type_traits>
 #include <utility>
 #include <vector>
 
@@ -250,6 +252,101 @@ void a_stiff_step_is_refused() {
     }
 }
 
+/// x' = k x, whose linearization error is 0: only the sets show that a step is too large.
+NonlinearSys scaled_system(double k) {
+    return NonlinearSys([k](const std::vector<Expr> &x) { return std::vector<Expr>{k * x[0]}; }, 1);
+}
+
+/// alg::Linearization at tensor order 3 with the step size dt.
+alg::Linearization third_order(double dt, alg::LinearStep step) {
+    return {.time_step = dt,
+            .tensor_order = 3,
+            .error_order = 10,
+            .intermediate_order = 50,
+            .linear_step = step,
+            .error_bound = alg::ErrorBound::loop};
+}
+
+/// Steps that are too large, whose sets were returned with NaN or infinite entries: refused by
+/// reach and init_reach at tensor order 3 and by the polynomialization. A smaller step is finite.
+void sets_that_are_not_finite_are_refused(const std::string &b) {
+    const Zonotope X0(Tensor({1.0}), Tensor({{0.1}}));
+    const auto refused = [&](const std::string &name, const NonlinearSys &sys, const auto &X,
+                             const auto &a) {
+        const ReachProblem<std::decay_t<decltype(X)>> p{.initial_set = X, .t_final = 1.0};
+        check(test::raises([&] { (void)sys.reach(p, a); }, Error::reach_set_explosion),
+              b + ": reach, " + name);
+        check(test::raises([&] { (void)sys.init_reach(X, std::nullopt, a); },
+                           Error::reach_set_explosion),
+              b + ": init_reach, " + name);
+    };
+    for (const double k : {800.0, -1000.0}) {
+        const NonlinearSys sys = scaled_system(k);
+        const std::string name = "x' = " + std::to_string(int(k)) + " x, ";
+        // the three linear steps from a zonotope, then the two algorithms on polynomial zonotopes
+        for (const alg::LinearStep step :
+             {alg::LinearStep::cora, alg::LinearStep::closed_form, alg::LinearStep::coralean}) {
+            refused(name + "linear step " + std::to_string(int(step)), sys, X0,
+                    third_order(1.0, step));
+        }
+        refused(name + "lin on a polynomial zonotope", sys, PolyZonotope(X0),
+                third_order(1.0, alg::LinearStep::cora));
+        refused(name + "poly", sys, PolyZonotope(X0), alg::Polynomialization{.time_step = 1.0});
+    }
+    // the default options: x' = 1e308 overflows in the first step
+    const NonlinearSys constant(
+        [](const std::vector<Expr> &x) { return std::vector<Expr>{1e308 + 0 * x[0]}; }, 1);
+    refused("the default options", constant, X0, alg::Linearization{.time_step = 1.0});
+    // e^{-1} after ten steps of 1e-4
+    const NonlinearSys decay = scaled_system(-1000);
+    const Tensor lin =
+        decay.reach({.initial_set = X0, .t_final = 1e-3}, third_order(1e-4, alg::LinearStep::cora))
+            .time_point.back()
+            .center();
+    const Tensor poly =
+        decay
+            .reach(ReachProblem<PolyZonotope>{.initial_set = PolyZonotope(X0), .t_final = 1e-3},
+                   alg::Polynomialization{.time_step = 1e-4})
+            .time_point.back()
+            .center();
+    check(test::close(lin, {std::exp(-1.0)}, 1e-6) && test::close(poly, {std::exp(-1.0)}, 1e-6),
+          b + ": finite with a smaller step");
+}
+
+/// post refuses the step at which x' = 800 x overflows: e^{80 k} is finite up to k = 8.
+void post_refuses_a_set_that_is_not_finite(const std::string &b) {
+    const NonlinearSys sys = scaled_system(800);
+    const Zonotope X0(Tensor({1.0}), Tensor({{0.1}}));
+    const auto overflows = [&](const std::string &name, const auto &X, const auto &a) {
+        auto step = sys.init_reach(X, std::nullopt, a);
+        for (int k = 1; k < 8; ++k) {
+            step = sys.post(step, std::nullopt, a);
+        }
+        check(std::isfinite(step.time_point.center().item()), b + ": eight steps, " + name);
+        check(test::raises([&] { (void)sys.post(step, std::nullopt, a); },
+                           Error::reach_set_explosion),
+              b + ": the ninth step, " + name);
+    };
+    const alg::Linearization lin = third_order(0.1, alg::LinearStep::cora);
+    overflows("lin", X0, lin);
+    overflows("lin on a polynomial zonotope", PolyZonotope(X0), lin);
+    overflows("poly", PolyZonotope(X0), alg::Polynomialization{.time_step = 0.1});
+}
+
+/// An error that is NaN ends the loop of the error at once: at tensor order 2 it was repeated 10000
+/// times and ended as not_converged.
+void an_error_that_is_nan_is_refused() {
+    const Zonotope X0(Tensor({1.0}), Tensor({{0.1}}));
+    for (const alg::LinearStep step : {alg::LinearStep::closed_form, alg::LinearStep::coralean}) {
+        const alg::Linearization a{
+            .time_step = 1.0, .linear_step = step, .error_bound = alg::ErrorBound::loop};
+        check(test::raises(
+                  [&] { (void)scaled_system(-1000).reach({.initial_set = X0, .t_final = 1.0}, a); },
+                  Error::reach_set_explosion, "the linearization error exploded"),
+              "an error of NaN, linear step " + std::to_string(int(step)));
+    }
+}
+
 /// An input set is refused (no inputs); with the checks off the sets are the same.
 void checks_and_their_switch() {
     const NonlinearSys sys = NonlinearSys(
@@ -315,7 +412,10 @@ int main() {
         the_zonotope_order_limits_the_generators(b);
         forced_simulations_stay_in_the_enclosures(b);
         wrong_arguments_are_described(b);
+        sets_that_are_not_finite_are_refused(b);
+        post_refuses_a_set_that_is_not_finite(b);
     });
+    an_error_that_is_nan_is_refused();
     checks_and_their_switch();
     a_stiff_step_is_refused();
     post_continues_init_reach();

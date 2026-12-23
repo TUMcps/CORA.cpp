@@ -8,8 +8,8 @@
 // center c of the representation, which is a point of the set (all factors zero); the region of
 // the Hessian still joins the box with it (priv_abstrerr_lin).
 //
-// With another linear step than cora, tensor order 2 and error_bound = loop the step is bit for
-// bit at nearest (priv_lin_loop): [e^{A dt}] R keeps the factors,
+// With another linear step than cora and error_bound = loop the step is bit for
+// bit at nearest (priv_lin_loop, at either tensor order): [e^{A dt}] R keeps the factors,
 // the hull of R and [e^{A dt}] R + Pu is enclose with one new factor, [F] R and the input solutions
 // join as independent generators; the Hessian is read over zonotope(Rmax).
 //
@@ -34,9 +34,9 @@
 //    [2] M. Althoff. "Reachability analysis of nonlinear systems using conservative
 //        polynomialization and non-convex sets", HSCC 2013.
 
-// Authors:       Claude Sonnet 5.5, Claude Opus 5.5
+// Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Claude Sonnet 5.6
 // Written:       11-November-2026
-// Last update:   18-November-2026
+// Last update:   22-December-2026
 // Reviewed:      ---
 
 // CORA authors: Matthias Althoff, Niklas Kochdumper, Mark Wetzlinger
@@ -50,10 +50,12 @@
 #include "cora/dynamics/nonlinear_sys/nonlinear_sys.h"
 #include "cora/global/error.h"
 #include "cora/global/tensor/tensor.h"
+#include "cora/sets/interval/interval.h"
 #include "cora/sets/poly_zonotope/poly_zonotope.h"
 #include "dynamics/linear_sys/private/priv_block.h"
 #include "dynamics/linear_sys/private/priv_closed_form_step.h"
 #include "dynamics/linear_sys/private/priv_steps.h"
+#include "dynamics/linear_sys/private/priv_taylor_lin_sys.h"
 #include "dynamics/nonlinear_sys/private/priv.h"
 #include "dynamics/nonlinear_sys/private/priv_adaptive.h"
 #include "dynamics/nonlinear_sys/private/priv_domain.h"
@@ -137,6 +139,19 @@ PolyNonlinearStep aux_lean_step(const NonlinearSys &sys, const PolyZonotope &R, 
 
 // ===========================================  MAIN  =========================================== //
 
+PolyZonotope priv_poly_exp_map(TaylorLinSys &taylor, double dt, const PolyZonotope &Z,
+                               bool change) {
+    // 1. the lean backend: the enclosure, mid and radius apart
+    if (taylor.encloses()) {
+        const Interval E = taylor.e_adt_enclosure(dt);
+        const Tensor I = taylor.A().eye_like();
+        return priv_poly_interval_map(change ? Interval::matrix(E.inf() - I, E.sup() - I) : E, Z);
+    }
+    // 2. else the exponential
+    const Tensor E = taylor.e_adt(dt);
+    return Z.linear_map(change ? E - E.eye_like() : E);
+}
+
 PolyStepPieces::PolyStepPieces(const NonlinearSys &sys, const PolyZonotope &R,
                                const std::optional<Zonotope> &U, double dt, int eta)
     : lin(sys.linearize_impl(R.center(), U, dt)), R_delta(R.plus(lin.x_star * -1.0)),
@@ -145,8 +160,8 @@ PolyStepPieces::PolyStepPieces(const NonlinearSys &sys, const PolyZonotope &R,
       Pu(priv_particular_constant(lin.sys, taylor, blocks,
                                   Zonotope(lin.u_const, lin.u_const.zeros_like({0, sys.dim()})), dt,
                                   eta)),
-      R_tp(R_delta.linear_map(taylor.e_adt(dt)).plus(Pu.time_point[0]).plus(PU)),
-      R_ti(R_delta.enclose(R_delta.linear_map(taylor.e_adt(dt)).plus(Pu.time_point[0]))
+      R_tp(priv_poly_exp_map(taylor, dt, R_delta).plus(Pu.time_point[0]).plus(PU)),
+      R_ti(R_delta.enclose(priv_poly_exp_map(taylor, dt, R_delta).plus(Pu.time_point[0]))
                .plus(R_delta.linear_map(lin.sys.correction_matrix_state(dt, eta)))
                .plus(PU + Pu.input_curvature[0])) {
     // 1. the dynamics are defined at the expansion point
@@ -158,12 +173,16 @@ PolyStepPieces::PolyStepPieces(const NonlinearSys &sys, const PolyZonotope &R,
     }
 }
 
+bool priv_is_proven_poly_step(const alg::Linearization &alg) {
+    // 1. CORALean's loop has no region check and its own linear step
+    return alg.linear_step != alg::LinearStep::cora && alg.error_bound == alg::ErrorBound::loop;
+}
+
 PolyNonlinearStep priv_lin_reach_poly(const NonlinearSys &sys, const PolyZonotope &R,
                                       const Tensor &error, const std::optional<Zonotope> &U,
                                       const alg::Linearization &alg) {
-    // 1. the loop at tensor order 2 with another linear step than cora, bit for bit at nearest
-    if (alg.linear_step != alg::LinearStep::cora && alg.tensor_order == 2 &&
-        alg.error_bound == alg::ErrorBound::loop) {
+    // 1. the loop with another linear step than cora, bit for bit at nearest
+    if (priv_is_proven_poly_step(alg)) {
         return aux_lean_step(sys, R, error, U, alg);
     }
     // 2. the affine system and its step from R - x*, the sets of the input

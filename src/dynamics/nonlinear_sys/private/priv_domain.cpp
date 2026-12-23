@@ -4,7 +4,7 @@
 
 // Authors:       Claude Sonnet 5.6
 // Written:       22-December-2026
-// Last update:   ---
+// Last update:   22-December-2026
 // Reviewed:      ---
 
 // CORA.cpp only: CORALean's domain check of the nonlinear reach (DynExpr.isRegularCheck).
@@ -123,7 +123,7 @@ bool aux_is_partial(ExprOp op, int exponent) {
 struct Collector {
     std::vector<PartialOperation> found;
     std::unordered_map<const void *, bool> seen;
-    bool rounded = false, slope = false; // as ProvenModel
+    bool rounded = false, slope = false, divides = false; // as ProvenModel
 
     bool visit(const Expr &e) {
         const auto done = seen.find(e.id());
@@ -138,6 +138,7 @@ struct Collector {
             variable = a || b;
             // the inner operations are collected before this one
             const bool divisor = v.op == ExprOp::div;
+            divides = divides || divisor;
             const bool by_constant = divisor && v.b.view().op == ExprOp::constant &&
                                      aux_away_from_zero(v.b.view().value, v.b.view().value, 1);
             rounded = rounded || (v.op == ExprOp::rpow && v.value == 0.5) ||
@@ -153,10 +154,11 @@ struct Collector {
 };
 
 
-/// The derivatives of an f with partial operations by priv_diff, one tree per pair of variables:
+/// The derivatives of an f with partial operations or a division by priv_diff, one tree per pair
+/// of variables:
 /// the Hessian entries (j, k) and (k, j) are derived by the lower variable first.
 void aux_derive(ProvenModel &model, const std::vector<Expr> &f, int64_t r, int64_t d) {
-    if (model.partial.empty()) {
+    if (model.partial.empty() && !model.divides) {
         return;
     }
     for (int64_t i = 0; i < r; ++i) {
@@ -205,7 +207,7 @@ struct Interner {
 
 /// The trees of the model with equal subtrees shared: the same values, less work.
 void aux_share(ProvenModel &model) {
-    if (model.partial.empty()) {
+    if (model.partial.empty() && !model.divides) {
         return;
     }
     Interner intern;
@@ -226,7 +228,8 @@ ProvenModel aux_collect(const std::vector<Expr> &f, const std::vector<Expr> &jac
     for (const Expr &e : f) {
         collect.visit(e);
     }
-    return {std::move(collect.found), jacobian, hessian, collect.rounded, collect.slope};
+    return {std::move(collect.found), jacobian,      hessian,
+            collect.rounded,          collect.slope, collect.divides};
 }
 
 

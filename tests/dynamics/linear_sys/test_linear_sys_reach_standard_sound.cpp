@@ -1,13 +1,14 @@
 // test_linear_sys_reach_standard_sound - alg::Standard with sound rounding for one system
 //
 // The steps on the lean backend against the expected values of CORALean's regression fixtures 12720
-// to 12727 and 14400 to 14403 (the curvature from the speed) of LinearSys.reachStandardSoundFloat
-// at nearest (two to ten states, with and without input, an output matrix, a Lyapunov weight, the
-// orders 0 to 50, one step, a step size of zero): every set equal as a number. Then the option
-// method of alg::Standard: automatic takes the sound steps for the data of the lean backend and the
-// bits of CORA's recurrence elsewhere, sound takes them on eigen too, and what they cannot serve is
-// refused. The sound sets hold the solutions, stay tight with a Lyapunov weight, and end in an
-// error where a state overflows.
+// to 12727, 14400 to 14403 (the curvature from the speed), 14000 to 14002 and 14030 to 14032 of
+// LinearSys.reachStandardSoundFloat at nearest (one to ten states, with and without input, an
+// output matrix, a Lyapunov weight, the orders 0 to 50, one step, a step size of zero, states below
+// the normal doubles): every set equal as a number. Then the option method of alg::Standard:
+// automatic takes the sound steps for the data of the lean backend and the bits of CORA's
+// recurrence elsewhere, sound takes them on eigen too, and what they cannot serve is refused. The
+// sound sets hold the solutions, stay tight with a Lyapunov weight, go on where a state gets
+// subnormal, and end in an error where a bound overflows.
 
 // Authors:       Claude Opus 5.6
 // Written:       22-December-2026
@@ -41,6 +42,7 @@
 #include <iostream>
 #include <optional>
 #include <string>
+#include <tuple>
 #include <vector>
 
 using namespace cora;
@@ -60,12 +62,11 @@ void fixtures_agree() {
     for (const Json &j : fixtures) {
         const Json &req = j["request"];
         const Json &expected = j["expected"];
-        const Json *growth = req.find("growth");
         const test::StandardCase c{
             "fixture " + req["id"].text, test::wire_system(req),
             test::wire_weight(req),      test::wire_value(req["timeStep"].text),
             req["steps"].integer(),      int(req["zonotopeOrder"].integer()),
-            test::wire_speed(req),       growth != nullptr ? test::wire_value(growth->text) : 0.0};
+            test::wire_speed(req)};
         const auto mine = test::standard_outputs(c);
         check(mine.has_value() == expected["ok"].boolean, c.name + ": computed by both or neither");
         if (!mine || !expected["ok"].boolean) {
@@ -83,7 +84,7 @@ void fixtures_agree() {
                                 std::to_string(n.values) + " values differ");
         total.values += n.values;
     }
-    check(fixtures.size() == 12 && total.values > 0, "twelve fixtures were read");
+    check(fixtures.size() == 18 && total.values > 0, "eighteen fixtures were read");
     std::cout << fixtures.size() << " fixtures, " << total.values << " values equal\n";
 }
 
@@ -266,8 +267,7 @@ void refuses_what_is_not_served(const std::string &b) {
 }
 
 /// On the lean backend: a batch has neither steps, method = cora has no matrix exponential, a step
-/// size without an enclosure and a state that overflows are refused; a state that decays below the
-/// normal doubles is not.
+/// size without an enclosure and a state that overflows are refused.
 void refuses_on_lean() {
     const BackendScope lean("lean");
     const LinearSys sys = aux_system();
@@ -279,12 +279,11 @@ void refuses_on_lean() {
     ReachProblem<> one;
     one.initial_set = p.initial_set;
     one.t_final = 1.0;
-    // e^{-10 t} is subnormal at t = 71
-    const LinearSys decay(Tensor({{-10.0}}));
+    // the state e^{8 t} overflows at t = 89
+    const LinearSys grows(Tensor({{8.0, 0.0}, {0.0, -1.0}}));
     ReachProblem<> late;
-    late.initial_set = Zonotope(Tensor({1.0}), Tensor({{0.1}}));
+    late.initial_set = p.initial_set;
     late.t_final = 100.0;
-    // the refusals, then the steps to the end of the decay
     const alg::Standard step{.time_step = 0.1};
     aux_refuses({
         {"a batch on lean", [&] { sys.reach(batch, step); }, Error::not_supported, "batch"},
@@ -296,13 +295,57 @@ void refuses_on_lean() {
         {"a step size without an enclosure",
          [&] { fast.reach(one, alg::Standard{.time_step = 1.0}); }, Error::reach_set_explosion,
          "time step"},
-        {"a state that overflows", [&] { LinearSys(Tensor({{10.0}})).reach(late, step); },
-         Error::reach_set_explosion, "coralean"},
+        {"a state that overflows", [&] { grows.reach(late, step); }, Error::reach_set_explosion,
+         "coralean"},
     });
-    const ReachSet<> R = decay.reach(late, step);
-    const double last = R.time_point.back().interval().sup().data()[0];
-    check(R.time_interval.size() == 1000 && last >= 0.0 && last < 1e-300,
-          "a subnormal state: the sound steps run to the end");
+}
+
+/// A state that decays below the normal doubles, e^{-10 t} from t = 71, has sets up to the end,
+/// alone and beside a slow one: half of a subnormal value was no number.
+void decayed_states_have_sets() {
+    const BackendScope lean("lean");
+    ReachProblem<> p;
+    p.initial_set = Zonotope(Tensor({1.0}), Tensor({{0.1}}));
+    p.t_final = 100.0;
+    const alg::Standard step{.time_step = 0.1};
+    const ReachSet<> one = LinearSys(Tensor({{-10.0}})).reach(p, step);
+    check(one.time_interval.size() == 1000 &&
+              one.time_interval.back().interval().contains(Tensor({0.0})).all() &&
+              one.time_interval.back().interval().sup().item() < 1e-300,
+          "x' = -10 x until t = 100");
+    p.initial_set = Zonotope(Tensor({1.0, 1.0}), Tensor({{0.1, 0.0}, {0.0, 0.1}}));
+    p.t_final = 10.0;
+    const LinearSys two(Tensor({{-1.0, 0.0}, {0.0, -100.0}}));
+    const Interval last = two.reach(p, step).time_interval.back().interval();
+    const std::vector<double> lo = last.inf().data(), hi = last.sup().data();
+    check(lo[0] <= 0.9 * std::exp(-10.0) && hi[0] >= 1.1 * std::exp(-9.9) && hi[0] < 1e-4 &&
+              lo[1] <= 0.0 && hi[1] >= 0.0 && hi[1] < 1e-4,
+          "a fast and a slow state until t = 10");
+}
+
+/// Where e^{tA} does not decay a weight with a growth bounds the errors: at the end of a long
+/// horizon the sets of a rotation, a double integrator and an oscillator are as wide as the exact
+/// ones, whose radii are |e^{tA}| r. Without it they are wider by 1e16 and more.
+void undamped_systems_stay_tight() {
+    ReachProblem<> p;
+    p.initial_set = Zonotope(Tensor({1.0, 0.0}), Tensor({{0.1, 0.0}, {0.0, 0.1}}));
+    for (const auto &[what, A, t_final, dt] :
+         {std::tuple{"a rotation", Tensor({{0.0, 1.0}, {-1.0, 0.0}}), 100.0, 0.1},
+          std::tuple{"a double integrator", Tensor({{0.0, 1.0}, {0.0, 0.0}}), 100.0, 0.1},
+          std::tuple{"an oscillator", Tensor({{0.0, 1.0}, {-100.0, 0.0}}), 10.0, 0.01}}) {
+        p.t_final = t_final;
+        const ReachSet<> R = LinearSys(A).reach(
+            p, alg::Standard{.time_step = dt, .method = alg::StandardMethod::sound});
+        const Interval last = R.time_point.back().interval();
+        const Tensor E = (A * t_final).expm();
+        const std::vector<double> got = (last.sup() - last.inf()).data();
+        const std::vector<double> exact = (E.abs().sum(-1) * 0.2).data();
+        for (std::size_t i = 0; i < 2; ++i) {
+            check(got[i] >= exact[i] * (1 - 1e-9) && got[i] <= exact[i] * (1 + 1e-6),
+                  std::string(what) + ": the width " + std::to_string(got[i]) + ", exact " +
+                      std::to_string(exact[i]));
+        }
+    }
 }
 
 /// With a Lyapunov weight the box of the errors stays small over a long horizon: 1000 steps.
@@ -334,6 +377,8 @@ int main() {
         refuses_what_is_not_served(b);
     });
     refuses_on_lean();
+    decayed_states_have_sets();
+    undamped_systems_stay_tight();
     a_weight_bounds_the_errors();
     return test::finish("linear_sys reach_standard_sound");
 }

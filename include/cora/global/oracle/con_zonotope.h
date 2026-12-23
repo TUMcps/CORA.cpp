@@ -32,6 +32,7 @@
 #include "cora/sets/con_zonotope/con_zonotope.h"
 
 #include <cstdint>
+#include <optional>
 #include <string>
 #include <utility>
 #include <vector>
@@ -148,6 +149,8 @@ class ConZonotope {
     std::pair<ConZonotope, ConZonotope> split(int64_t dim, const Interval &I) const;
     /// The set with factor j scaled from [lo_j, hi_j] to [-1, 1] (`conZonotope.rescale`).
     ConZonotope rescale(const Tensor &lo, const Tensor &hi) const;
+    /// `conZonotope.rescaleIter`: rescaled at CORALean's proven ranges, none if certified empty.
+    std::optional<ConZonotope> rescale_iter(double eps) const;
     /// The dimension (`conZonotope.dim`).
     int64_t dim() const;
 

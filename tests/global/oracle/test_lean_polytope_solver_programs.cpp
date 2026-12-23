@@ -151,7 +151,7 @@ int main() {
             points.emplace_back(std::size_t(n), 0.0);
             Rows queries = {Row(std::size_t(n), 0.0), random_row(rnd, n), points[1],
                             random_row(rnd, n)};
-            // the solver's verdicts
+            // the solver's verdicts, which CORA.cpp proves in exact arithmetic: the same here
             const lean::HullPrograms theirs = lean::hull_programs(points, queries);
             for (std::size_t i = 0; i < queries.size(); ++i) {
                 check(priv_in_hull(points, queries[i]), bool(theirs.in_hull[i]));

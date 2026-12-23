@@ -223,7 +223,7 @@ Rows aux_samples(const Host &host, const std::string &type, bool bounded, int64_
 
 /// num_samples points of the hit-and-run walk; the polytope must be bounded with an interior.
 Rows aux_walk(const Polytope &P, const Host &host, bool bounded, int64_t num_samples, Rng &rng) {
-    aux_require_walkable(P.is_full_dim(), bounded);
+    aux_require_walkable(priv_polytope_full_dim_tolerance(P), bounded);
     return aux_hit_and_run(host, num_samples, rng);
 }
 

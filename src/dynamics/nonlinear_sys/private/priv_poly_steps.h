@@ -17,7 +17,7 @@
 
 // Authors:       Claude Sonnet 5.5
 // Written:       09-December-2026
-// Last update:   ---
+// Last update:   23-December-2026
 // Reviewed:      ---
 
 #pragma once
@@ -30,6 +30,7 @@
 #include "cora/sets/poly_zonotope/poly_zonotope.h"
 #include "cora/sets/zonotope/zonotope.h"
 #include "dynamics/linear_sys/private/priv.h"
+#include "dynamics/nonlinear_sys/private/priv.h"
 
 #include <optional>
 #include <utility>
@@ -60,9 +61,10 @@ class PolyFixedSteps {
             return std::nullopt;
         }
         // 2. the first step from the initial set (error 0), a later one from the step before
-        last_ = k_++ == 0 ? step_(*sys_, X0_, X0_.center().expand_dims(-1).zeros_like(), U_)
-                          : reduce_(step_(*sys_, last_->time_point, last_->error, U_));
-        // 3. the step
+        last_ = priv_finite_step(
+            k_++ == 0 ? step_(*sys_, X0_, X0_.center().expand_dims(-1).zeros_like(), U_)
+                      : reduce_(step_(*sys_, last_->time_point, last_->error, U_)));
+        // 3. the step, which is finite
         return alg::Step<sets::PolyZonotope>{last_->time_point, last_->time_interval,
                                              options_.time_step};
     }

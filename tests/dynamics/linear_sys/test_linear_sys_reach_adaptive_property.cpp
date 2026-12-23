@@ -105,7 +105,7 @@ std::vector<AdaptiveSoundStep> reach(const Case &c, double bound) {
     const SparseMatrix A = SparseMatrix::from_dense(c.A);
     const LyapunovWeight w = priv_lyapunov_solve(A, LyapunovMethod::schur);
     if (!w.P.empty() && priv_lyapunov_certificate(A, w.P, w.L, w.a).ok) {
-        stepper.set_weight(w.P, w.L, w.a);
+        stepper.set_weight(w);
     }
     AdaptiveSoundOptions options;
     options.t_final = kFinal;

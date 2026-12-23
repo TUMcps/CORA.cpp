@@ -7,7 +7,7 @@
 // (default: zero) plus the center of the input set. Raises Error::dimension_mismatch if a set or
 // the input does not fit p, q or m; Error::wrong_value if the horizon does not hold the p given
 // outputs; Error::not_supported if the problem sets a field that this model does not use, or a
-// disturbance set.
+// disturbance set; Error::reach_set_explosion if an output set has NaN or infinite entries.
 //
 // Syntax:
 //           ReachSet<> R = sys.reach(problem);
@@ -33,7 +33,7 @@
 
 // Authors:       Claude Opus 5.5
 // Written:       30-November-2026
-// Last update:   13-December-2026
+// Last update:   23-December-2026
 // Reviewed:      ---
 
 // CORA authors: Laura Luetzow
@@ -49,6 +49,7 @@
 #include "cora/global/tensor/tensor.h"
 #include "cora/sets/zonotope/zonotope.h"
 #include "dynamics/linear_sys_dt/private/priv.h"
+#include "sets/cont_set/private/priv_check_finite.h"
 
 #include <cstdint>
 #include <string>
@@ -121,6 +122,8 @@ ReachSet<> aux_time_points(const GeneralOutputModel &G, const Zonotope &Y0, cons
                                             GU.slice(0, k, k + 1).squeeze(0).slice(0, 0, inputs)},
                                            0);
         R.time_point.emplace_back(center.slice(0, k, k + 1).squeeze(0), gens);
+        // the powers of the model may overflow
+        priv_check_finite_discrete(R.time_point.back());
     }
     return R;
 }

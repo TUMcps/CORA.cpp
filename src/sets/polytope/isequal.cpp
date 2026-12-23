@@ -201,7 +201,8 @@ bool aux_equal_general(const Polytope &P, const Polytope &S, double tol) {
         return aux_same_columns(priv_polytope_vertices(P), priv_polytope_vertices(S),
                                 numerics::kPolytopeVertexMerge);
     }
-    const bool full = P.is_full_dim(), full_S = S.is_full_dim();
+    const bool full = priv_polytope_full_dim_tolerance(P),
+               full_S = priv_polytope_full_dim_tolerance(S);
     if (full != full_S) {
         return false;
     }

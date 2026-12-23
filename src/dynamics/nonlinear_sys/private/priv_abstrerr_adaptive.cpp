@@ -31,7 +31,7 @@
 //    [2] M. Althoff. "Reachability analysis of nonlinear systems using conservative
 //        polynomialization and non-convex sets", HSCC 2013.
 
-// Authors:       Claude Sonnet 5.5, Claude Opus 5.5
+// Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Claude Sonnet 5.6
 // Written:       11-November-2026
 // Last update:   22-December-2026
 // Reviewed:      ---
@@ -177,24 +177,6 @@ Comparison aux_compare(const Vec &true_error, const Vec &admissible) {
         c.within = c.within && c.finite && true_error[i] <= admissible[i];
     }
     return c;
-}
-
-/// The error of the order 3: the quadratic form with the Hessian at the point on the reduced set,
-/// plus the rest, reduced.
-Zonotope aux_order_three(const NonlinearSys &sys, const Tensor &like, const Zonotope &Rmax,
-                         const std::optional<Zonotope> &U, const Hessian &H, const Region &R,
-                         const Vec &xs, const Vec &us, double red_factor) {
-    const int64_t n = sys.dim(), m = sys.input_dim();
-    const Hessian Hp = priv_point_hessian(sys, like, xs, us);
-    const Zonotope Rred =
-        (Rmax - priv_column(like, xs).squeeze(-1)).reduce_adaptive(std::sqrt(red_factor));
-    const Zonotope Z = m > 0 ? Rred.cart_prod(*U - U->center()) : Rred;
-    const std::vector<Tensor> Q = priv_half_hessians(like, Hp, n, n + m);
-    const Zonotope second = Z.quad_map(Q);
-    const Zonotope rest =
-        priv_box_zonotope(like, priv_hessian_remainder(H, Hp.lo, R.X, R.Ub, xs, us, n,
-                                                       priv_slope(sys, like, R.X, R.Ub, xs, us)));
-    return (second + rest).reduce_adaptive(10 * red_factor);
 }
 
 /// Both bounds set to the midpoint.
@@ -374,6 +356,31 @@ std::vector<Tensor> priv_half_hessians(const Tensor &like, const Hessian &Hp, in
 }
 
 
+// The error of the order 3 ------------------------------------------------------------------------
+
+/// The quadratic form with the Hessian at the point on the reduced set, plus the rest, reduced.
+Zonotope priv_order_three_error(const NonlinearSys &sys, const Tensor &like, const Zonotope &Rmax,
+                                const std::optional<Zonotope> &U, const Hessian &H, const Box &X,
+                                const std::optional<Box> &Ub, const Vec &xs, const Vec &us,
+                                const Reduction &reduce_set, const Reduction &reduce_error) {
+    // 1. the sizes and the Hessian at the point
+    const int64_t n = sys.dim(), m = sys.input_dim();
+    const Hessian Hp = priv_point_hessian(sys, like, xs, us);
+    // 2. Z = Rmax - x*, reduced, times U without its center
+    const Zonotope Rred = reduce_set(Rmax - priv_column(like, xs).squeeze(-1));
+    const Zonotope Z = m > 0 ? Rred.cart_prod(*U - U->center()) : Rred;
+    // 3. 1/2 quadMap(Z, H)
+    const std::vector<Tensor> Q = priv_half_hessians(like, Hp, n, n + m);
+    const Zonotope second = Z.quad_map(Q);
+    // 4. 1/2 dz' |H(X x U) - H| dz and the slope terms, as a box
+    const Zonotope rest =
+        priv_box_zonotope(like, priv_hessian_remainder(H, Hp.lo, X, Ub, xs, us, n,
+                                                       priv_slope(sys, like, X, Ub, xs, us)));
+    // 5. the sum, reduced
+    return reduce_error(second + rest);
+}
+
+
 // The linearization and the error loop ------------------------------------------------------------
 
 AdaptiveLinearization priv_linearize_adaptive(const NonlinearSys &sys,
@@ -454,7 +461,10 @@ Zonotope priv_abstr_err_adaptive(const NonlinearSys &sys, int kappa, const Tenso
                                          priv_slope(sys, like, region.X, region.Ub, xs, us)));
     }
     // 6. the order 3: the quadratic form with the Hessian at the point, and the rest
-    return aux_order_three(sys, like, Rmax, U, H, region, xs, us, red_factor);
+    return priv_order_three_error(
+        sys, like, Rmax, U, H, region.X, region.Ub, xs, us,
+        [&](const Zonotope &Z) { return Z.reduce_adaptive(std::sqrt(red_factor)); },
+        [&](const Zonotope &V) { return V.reduce_adaptive(10 * red_factor); });
 }
 
 } // namespace cora::dynamics

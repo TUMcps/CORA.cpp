@@ -124,7 +124,7 @@ double Polytope::volume() const {
         return std::numeric_limits<double>::infinity();
     }
     // 2. no interior: zero
-    if (priv_polytope_is_empty(*this) || !is_full_dim()) {
+    if (priv_polytope_is_empty(*this) || !priv_polytope_full_dim_tolerance(*this)) {
         return 0.0;
     }
     // 3. the vertices

@@ -34,6 +34,8 @@
 #include "cora/sets/zonotope/zonotope.h"
 #include "global/format.h"
 
+#include <cmath>
+#include <cstddef>
 #include <cstdint>
 #include <optional>
 #include <string>
@@ -49,15 +51,39 @@ namespace {
 
 // Steps -------------------------------------------------------------------------------------------
 
-/// The frame of the direction (n): the direction, then the standard axes by growing alignment,
-/// without the last; an orthonormal-like n x n matrix.
-Tensor aux_frame(const Tensor &direction, int64_t n) {
+/// The frame of a direction and its inverse, both (n, n).
+struct Frame {
+    Tensor rotation, inverse;
+};
+
+/// The frame of the direction (n): the unit direction, then every standard axis but the one along
+/// which it is longest (the first such), in order; and the inverse in closed form, whose only
+/// nontrivial column is that of the left-out axis, w / g_d with w = (1, -g of the other axes).
+Frame aux_frame(const Tensor &direction, int64_t n) {
     const Tensor column = direction.expand_dims(-1);
     const Tensor length = column.vector_norm(Tensor::Norm::two, -2, true);
-    const Tensor new_gen = column.divide(length);
-    const Tensor order = new_gen.abs().reshape({n}).argsort();
-    const Tensor axes = new_gen.eye_like(n).take(order.slice(0, 0, n - 1), -1);
-    return Tensor::concat({new_gen, axes}, -1);
+    const Tensor unit = column.divide(length);
+    // the axis left out, and the others
+    const std::vector<double> g = unit.detach().data();
+    int64_t dropped = 0;
+    for (int64_t k = 0; k < n; ++k) {
+        if (!(std::abs(g[std::size_t(k)]) <= std::abs(g[std::size_t(dropped)]))) {
+            dropped = k;
+        }
+    }
+    std::vector<int64_t> others;
+    for (int64_t k = 0; k < n; ++k) {
+        if (k != dropped) {
+            others.push_back(k);
+        }
+    }
+    const Tensor identity = unit.eye_like(n), axes = identity.take(others, -1);
+    // the inverse: the rows of the other axes, and the column w / g_d
+    const Tensor w = Tensor::concat({unit.ones_like({1, 1}), unit.take(others, -2).negative()}, -2);
+    const Tensor col = w.divide(unit.take({dropped}, -2));
+    const Tensor unit_rows = Tensor::concat({unit.zeros_like({1, n}), axes.matrix_transpose()}, -2);
+    return {Tensor::concat({unit, axes}, -1),
+            unit_rows + col.multiply(identity.take({dropped}, -2))};
 }
 
 
@@ -100,9 +126,9 @@ std::pair<Zonotope, Tensor> Zonotope::enclose_many(const std::vector<Zonotope> &
     }
 
     // 1. rotation: a frame built from the direction
-    const Tensor rotation = aux_frame(direction, Zs.front().dim());
+    const Frame frame = aux_frame(direction, Zs.front().dim());
     // 2. its inverse
-    const Tensor rotation_inverse = rotation.inv();
+    const Tensor rotation_inverse = frame.inverse;
     // 3. the box around the cells in that frame
     std::optional<Interval> hull;
     // 4. widen it by the box of each cell
@@ -112,7 +138,7 @@ std::pair<Zonotope, Tensor> Zonotope::enclose_many(const std::vector<Zonotope> &
             hull ? Interval(hull->inf().minimum(box.inf()), hull->sup().maximum(box.sup())) : box;
     }
     // 5. zonotope: the box rotated back, and the frame
-    return {hull->zonotope().linear_map(rotation), rotation_inverse};
+    return {hull->zonotope().linear_map(frame.rotation), rotation_inverse};
 }
 
 } // namespace cora::sets

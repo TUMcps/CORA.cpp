@@ -112,7 +112,8 @@ ZonotopeNorm aux_unscale(const LinProgResult &r, const Exponents &e) {
     for (std::size_t j = 1; j < r.x.size(); ++j) {
         out.minimizer.push_back(std::ldexp(r.x[j], e.point));
     }
-    for (std::size_t i = 0; i < e.row.size(); ++i) {
+    // a normal of fewer entries than rows separates nothing (aux_separates)
+    for (std::size_t i = 0; i < std::min(e.row.size(), r.dual_eq.size()); ++i) {
         out.normal.push_back(std::ldexp(-r.dual_eq[i], -e.row[i]));
     }
     return out;

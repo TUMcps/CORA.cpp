@@ -142,11 +142,11 @@ class KrylovSets {
 // The tests' hooks --------------------------------------------------------------------------------
 
 /// What alg::Krylov ran, for the oracle test: per vector (the center, the generators, the columns
-/// of B) the plan of its windows, and the Lyapunov weight P, L, a of A if one was tried.
+/// of B) the plan of its windows, and the Lyapunov weight P, L, a, growth of A if one was tried.
 struct KrylovReachTrace {
     std::vector<std::vector<std::pair<int64_t, int64_t>>> plans;
     std::vector<double> P, L;
-    double a = 0;
+    double a = 0, growth = 0;
     bool weighted = false;
 };
 void priv_trace_krylov(KrylovReachTrace *trace);

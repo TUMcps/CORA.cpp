@@ -19,10 +19,13 @@
    "description": "Symbolic derivative of an expression (the Jacobian and Hessian of a nonlinear system)"
   },
   "coracpp/expr/enclose": {
-   "description": "Range that contains every value of an expression over an interval, by interval arithmetic"
+   "description": "Range that contains every value of an expression over an interval (Expr::enclose): the interval extension of CORALean's trees at nearest, with their derivative and domain check (sound by DynExpr.encloseFloat_mem_of_isInDomain)"
   },
   "coracpp/expr/eval": {
    "description": "Value of an expression at tensors (a batch of points), node by node"
+  },
+  "coracpp/expr/range": {
+   "description": "Ranges of Expr::enclose for the operations that CORALean's trees lack: asin, acos, the hyperbolic functions, their inverses and real powers"
   },
   "coracpp/expr/substitute": {
    "description": "Expression with every variable replaced by an expression (the composition of the flows and resets of a parallel hybrid automaton)"
@@ -101,6 +104,9 @@
   "coracpp/linearSys/krylov_windows": {
    "description": "A Krylov trajectory in restart windows, each with a certified error bound (CORA runs one subspace to the final time)"
   },
+  "coracpp/linearSys/suggest_expm": {
+    "description": "An approximate matrix exponential on the host (scaled Taylor series): proposes the witnesses and distances of the zonotope verification on the lean backend"
+  },
   "coracpp/linearSys/lyapunov_weight": {
    "description": "Proposal of a Lyapunov weight P of a stable matrix with a factor of P - aI (Bartels-Stewart, sign function iteration); the certificate checks it"
   },
@@ -126,10 +132,13 @@
    "description": "Interval of (I - B B') x for a basis that is orthogonal only up to rounding"
   },
   "coracpp/location/guard_sets": {
-   "description": "Reachable set of a location taken apart and put together, tested against a polytope guard, bases of a guard hyperplane"
+   "description": "Reachable set of a location taken apart and put together, the region and point tests of a location, bases of a guard hyperplane"
+  },
+  "coracpp/location/guard_test": {
+   "description": "Whether a reachable set of a location meets a polytope invariant or guard: apart only if one row has it strictly beyond (CORALean's IsDisjoint of a polytope with a zonotope or bundle)"
   },
   "coracpp/neurNetContrSys/reach_poly": {
-   "description": "The closed loop of a neural network controlled system from a polynomial zonotope; the polyZonotope loop is not proven",
+   "description": "The closed loop of a neural network controlled system from a polynomial zonotope, as CORALean runs it: networks of linear, relu, sigmoid and tanh layers at poly_method singh or regression with the exact error, the other NnOptions at their defaults, any linear step but cora, error_bound taken as loop, the sampling time the sum of the step sizes of a period",
    "cora": [
     "contDynamics/@neurNetContrSys/reach.m"
    ]
@@ -221,9 +230,39 @@
   },
   "coracpp/zonoBundle/linear_programs": {
    "description": "Linear programs of a zonotope bundle on the host (emptiness, ranges)"
+  },
+  "coracpp/ellipsoid/flat_enclosure": {
+   "description": "Enclosing ellipsoid of a point cloud that does not span the space, or in one dimension"
+  },
+  "coracpp/ellipsoid/tolerance_predicates": {
+   "description": "Full dimension and containment of ellipsoids up to a tolerance (not proven)"
+  },
+  "coracpp/nn/con_zonotope_star": {
+   "description": "The network on constrained zonotopes as star sets (pseudo-inverse and null space of the constraints)"
+  },
+  "coracpp/polytope/facets_of_vertices": {
+   "description": "Halfspaces of a vertex set by the affine hull and the facets of the hull"
+  },
+  "coracpp/polytope/full_dim_tolerance": {
+   "description": "Full dimension and affine span of a polytope up to a tolerance, and the check of halfspaces at a point of a linear program"
+  },
+  "coracpp/polytope/halfspace_image": {
+   "description": "Image of a polytope in halfspace form under a matrix (division of rows or singular value decomposition)"
+  },
+  "coracpp/zonotope/flat_halfspaces": {
+   "description": "Halfspaces of a degenerate zonotope in the frame of its singular vectors"
+  },
+  "coracpp/zonotope/full_dim_tolerance": {
+   "description": "Full dimension and span of a zonotope up to a relative tolerance"
   }
  },
  "suggestions": [
+    {
+      "rows": ["coracpp/linearSys/suggest_expm"],
+      "files": ["src/dynamics/linear_sys/private/priv_suggest_expm.cpp"],
+      "reason": "The exponential only proposes witnesses and chooses error bounds of the zonotope verification: the proven pass encloses the sets and checks every witness",
+      "checked_by": "contDynamics/linearSys/priv_verifyRA_zonotope"
+    },
   {
    "rows": [
     "coracpp/linearSys/lyapunov_weight"

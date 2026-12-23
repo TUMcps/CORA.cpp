@@ -112,7 +112,7 @@ double aux_halder_weight(const Ellipsoid &self, const Ellipsoid &S, const std::s
         CORA_FAIL(Error::not_supported,
                   "the method '" + method + "' needs an SDP solver; use 'outer:halder'");
     }
-    if (!(self.is_full_dim() && S.is_full_dim())) {
+    if (!(priv_is_full_dim_tolerance(self, self.tol()) && priv_is_full_dim_tolerance(S, S.tol()))) {
         CORA_FAIL(Error::not_supported,
                   std::string("the enclosure of two degenerate ellipsoids is not supported"));
     }

@@ -38,7 +38,7 @@
 
 // CORA authors: Niklas Kochdumper, Tobias Ladner
 // CORA: nn/layers/nonlinear/@nnActivationLayer/evaluateConZonotope.m
-// CORA: nn/layers/nonlinear/nnReLULayer.m
+// CORA.cpp: coracpp/nn/con_zonotope_star
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 

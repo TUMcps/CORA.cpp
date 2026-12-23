@@ -32,7 +32,7 @@
 
 // Authors:       Claude Sonnet 5.6
 // Written:       22-December-2026
-// Last update:   ---
+// Last update:   22-December-2026
 // Reviewed:      ---
 
 // CORA.cpp only: the declarations of the domain check of the dynamics.
@@ -64,17 +64,19 @@ struct PartialOperation {
 };
 
 /// What the steps of reach evaluate: the operations with a domain and the derivatives. For an f
-/// without such an operation the derivatives are those of the system.
+/// without such an operation and without a division the derivatives are those of the system.
 struct ProvenModel {
     std::vector<PartialOperation> partial; ///< the inner operations before the outer ones
     std::vector<tensor::Expr> jacobian;    ///< row-major (i, j) over z = (x, u)
     std::vector<tensor::Expr> hessian;     ///< row-major (i, j, k)
     bool rounded = false; ///< a square root or a power from 4 on: enclosed by priv_enclose
     bool slope = false;   ///< a square root: a Jacobian at a point is no point
+    bool divides = false; ///< a division: its derivative is priv_diff's, not Expr::diff's
 };
 
-/// The model of f with the derivatives of the system: where f has partial operations, its trees are
-/// derived by priv_diff instead. The Hessian entries (j, k) and (k, j) are one tree.
+/// The model of f with the derivatives of the system: where f has partial operations or a
+/// division, its trees are derived by priv_diff instead. The Hessian entries (j, k) and (k, j) are
+/// one tree.
 std::shared_ptr<const ProvenModel> priv_make_model(const std::vector<tensor::Expr> &f,
                                                    const std::vector<tensor::Expr> &jacobian,
                                                    const std::vector<tensor::Expr> &hessian,
@@ -95,8 +97,8 @@ std::vector<tensor::Range> priv_enclose(const std::vector<tensor::Expr> &exprs,
 std::vector<tensor::Range> priv_range_variables(const tensor::Range &x,
                                                 const std::optional<tensor::Range> &u);
 
-/// The Jacobians at the point x (n) and u (m): sys.jacobian, for an f with partial operations the
-/// midpoints of its enclosures.
+/// The Jacobians at the point x (n) and u (m): the midpoints of the enclosures of the derivatives
+/// over the point.
 Jacobians priv_jacobians(const NonlinearSys &sys, const Tensor &x, const std::optional<Tensor> &u);
 
 /// The term ([J(z*)] - A)(X - x*) + ([J(z*)] - B)(U - u*) of the remainder, A and B the midpoints

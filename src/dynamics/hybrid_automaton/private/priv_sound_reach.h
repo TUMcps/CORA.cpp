@@ -36,6 +36,7 @@
 #include "dynamics/hybrid_automaton/location/private/priv_float_zonotope.h"
 #include "dynamics/hybrid_automaton/location/private/priv_sound_crossing.h"
 #include "dynamics/hybrid_automaton/location/private/priv_sound_flow.h"
+#include "dynamics/linear_sys/private/priv_krylov.h"
 
 #include <cstddef>
 #include <cstdint>
@@ -77,9 +78,7 @@ class SoundHybridReach {
                      const std::vector<specification::Specification> &specs);
 
     /// The Lyapunov weight of the linear flow of a location, for the oracle tests.
-    const std::optional<GrowthWeight> &weight(int64_t location) {
-        return stay(location).flow->weight();
-    }
+    const LyapunovWeight &weight(int64_t location) { return stay(location).flow->weight(); }
 
     /// Whether the curvature is bounded from the speed, for the oracle tests.
     bool speed() const { return curvature_ == alg::Curvature::speed; }

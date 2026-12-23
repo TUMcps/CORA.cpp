@@ -23,9 +23,9 @@
 //    [1] M. Althoff, O. Stursberg, M. Buss. "Reachability analysis of nonlinear systems with
 //        uncertain parameters using conservative linearization", CDC 2008.
 
-// Authors:       Claude Sonnet 5.5
+// Authors:       Claude Sonnet 5.5, Claude Sonnet 5.6
 // Written:       08-December-2026
-// Last update:   ---
+// Last update:   23-December-2026
 // Reviewed:      ---
 
 // CORA authors: Matthias Althoff, Niklas Kochdumper, Mark Wetzlinger
@@ -38,8 +38,6 @@
 #include "cora/dynamics/nonlinear_sys/algorithms/linearization.h"
 #include "cora/dynamics/dynamics/algorithms/steps.h"
 #include "cora/dynamics/dynamics/cont_dynamics.h"
-#include "cora/dynamics/linear_sys/algorithms/linear_step.h"
-#include "cora/dynamics/nonlinear_sys/algorithms/error_bound.h"
 #include "cora/dynamics/nonlinear_sys/nonlinear_sys.h"
 #include "cora/sets/poly_zonotope/poly_zonotope.h"
 #include "cora/sets/zonotope/zonotope.h"
@@ -48,6 +46,7 @@
 #include "dynamics/nonlinear_sys/private/priv_poly_steps.h"
 
 #include <optional>
+#include <utility>
 
 using namespace cora::sets;
 
@@ -87,7 +86,8 @@ class LinearizationStepper {
             step_->time_point = step_->time_point.reduce(options_.zonotope_order);
             step_->time_interval = step_->time_interval.reduce(options_.zonotope_order);
         }
-        // 3. the step
+        // 3. the step, which must be finite
+        step_ = priv_finite_step(std::move(*step_));
         return Step<>{step_->time_point, step_->time_interval, options_.time_step};
     }
 
@@ -107,8 +107,7 @@ class LinearizationStepper {
 /// Both sets of a polynomial step reduced: with the reduction that keeps zero independent
 /// generators where that applies, else to zonotope_order.
 PolyNonlinearStep aux_reduce_poly(const PolyNonlinearStep &next, const Linearization &options) {
-    if (options.linear_step != LinearStep::cora && options.tensor_order == 2 &&
-        options.error_bound == ErrorBound::loop) {
+    if (priv_is_proven_poly_step(options)) {
         return {priv_poly_reduce_cora(next.time_interval, options.zonotope_order),
                 priv_poly_reduce_cora(next.time_point, options.zonotope_order), next.error};
     }

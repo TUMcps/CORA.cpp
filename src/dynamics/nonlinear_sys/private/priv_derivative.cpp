@@ -1,18 +1,19 @@
-// priv_derivative - the derivatives of dynamics with partial operations
+// priv_derivative - the derivatives of dynamics with partial operations or divisions
 //
 // The steps of reach are those of CORALean only if the trees it evaluates are: the derivative of
 // a / b is (a' - (a / b) b') / b, log, atan and sqrt divide the derivative of the argument, a zero
-// summand, factor or numerator, a factor 1 and a^0, a^1 are dropped, and the Jacobians at a point
-// are the midpoints of their enclosures (a division is a multiplication by the reciprocal). The
-// rules of Expr::diff, which a total f keeps, give the same numbers. A zero or one that a rule
-// wrote is the constant 0 or 1, which Expr's operators drop; constants that they fold give the
-// same number to the last bit.
+// summand, factor or numerator, a factor 1 and a^0, a^1 are dropped. For every f, the Jacobians at
+// a point are the midpoints of their enclosures (a division is a multiplication by the
+// reciprocal). The rules of Expr::diff, which a total f without a division keeps, give the same
+// numbers; its derivative of a / c, (a' c) / (c c), does not. A zero or one that a rule wrote is
+// the constant 0 or 1, which Expr's operators drop; constants that they fold give the same number
+// to the last bit.
 //
 // See also: priv_domain.h
 
 // Authors:       Claude Sonnet 5.6
 // Written:       22-December-2026
-// Last update:   ---
+// Last update:   22-December-2026
 // Reviewed:      ---
 
 // CORA.cpp only: CORALean's derivative rules (DynExpr.diff).
@@ -381,15 +382,11 @@ Hessians priv_hessian_enclosure(const NonlinearSys &sys, const Range &x,
 }
 
 Jacobians priv_jacobians(const NonlinearSys &sys, const Tensor &x, const std::optional<Tensor> &u) {
-    // 1. a total f: the values of the derivatives at the point
-    if (priv_model(sys).partial.empty()) {
-        return sys.jacobian(x, u);
-    }
-    // 2. else their enclosures over the point
+    // 1. the enclosures over the point: a / b is a * (1 / b) there, not the value of the quotient
     const std::optional<Range> u_point = aux_point(u);
     const std::vector<Range> J = priv_enclose(
         priv_model(sys).jacobian, priv_range_variables(Range(x.expand_dims(-1)), u_point));
-    // 3. the midpoints: by the states, then by the inputs
+    // 2. the midpoints: by the states, then by the inputs
     const int64_t n = sys.dim(), m = sys.input_dim(), r = sys.output_dim();
     return {aux_midpoints(J, n + m, 0, r, n, x), aux_midpoints(J, n + m, n, r, m, x), Tensor()};
 }

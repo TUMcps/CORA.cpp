@@ -126,20 +126,23 @@ class Krylov {
                                  double tf, double tol, double eps, double time_step,
                                  int taylor_terms, int zonotope_order, int fuel = -1);
 
-    /// The check of the weight P with the factor L of P - aI for A (all n x n).
+    /// The check of the weight P of A - growth I with the factor L of P - aI (all n x n).
     static KrylovCertificate lyapunov_certificate(const cora::Tensor &A, const cora::Tensor &P,
-                                                  const cora::Tensor &L, double a);
+                                                  const cora::Tensor &L, double a,
+                                                  double growth = 0);
 
     /// The error bound after the windows of lengths dt (N, 1) with local errors eps (N, 1).
     static KrylovRestarted restarted_bound(const cora::Tensor &A, const cora::Tensor &P,
                                            const cora::Tensor &L, double a, const cora::Tensor &dt,
-                                           const cora::Tensor &eps);
+                                           const cora::Tensor &eps, double growth = 0);
 
-    /// The bound of the next window after those of lengths dt (N, 1); eps (N + 1, 1) holds the
-    /// local errors of those and the next; g is the Gershgorin carry of the next window.
+    /// The bound of the next window, of the length, after those of lengths dt (N, 1); eps (N + 1,
+    /// 1) holds the local errors of those and the next; g is the Gershgorin carry of the next
+    /// window.
     static KrylovWindowBound window_bound(const cora::Tensor &A, const cora::Tensor &P,
                                           const cora::Tensor &L, double a, const cora::Tensor &dt,
-                                          const cora::Tensor &eps, double g);
+                                          const cora::Tensor &eps, double g, double length = 0,
+                                          double growth = 0);
 };
 
 } // namespace cora::lean

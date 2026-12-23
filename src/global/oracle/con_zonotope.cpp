@@ -24,6 +24,7 @@
 
 #include <cstddef>
 #include <cstdint>
+#include <optional>
 #include <utility>
 #include <vector>
 
@@ -282,6 +283,14 @@ ConZonotope ConZonotope::rescale(const Tensor &lo, const Tensor &hi) const {
 
 int64_t ConZonotope::dim() const {
     return ask("conZonotope.dim", {{"cZ", *this}}).get<int64_t>("value");
+}
+
+std::optional<ConZonotope> ConZonotope::rescale_iter(double eps) const {
+    const Reply r = ask("conZonotope.rescaleIter", {{"cZ", *this}, {"eps", eps}});
+    if (r.get<bool>("empty")) {
+        return std::nullopt;
+    }
+    return aux_set(r);
 }
 
 // the predicates answer with a Boolean `value`; a proof of disjointness reads as Certified

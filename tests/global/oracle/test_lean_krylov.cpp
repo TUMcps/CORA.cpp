@@ -80,23 +80,25 @@ Weight aux_weight(const SparseMatrix &S) {
 }
 
 /// The oracle's bound and carry of the window after dt (finished lengths) with the local errors
-/// eps (one more) and the Gershgorin carry g, against CORA.cpp's, bit for bit.
+/// eps (one more), its length and the Gershgorin carry g, against CORA.cpp's, bit for bit.
 void aux_window_bound(const Tensor &A, const Weight &wt, const std::vector<double> &dt,
-                      const std::vector<double> &eps, double carry, const std::string &what) {
+                      const std::vector<double> &eps, double carry, double length,
+                      const std::string &what) {
     // an overflown carry is no lean value: the largest float is the same minimum (a NaN differs)
     const bool overflow = !std::isfinite(carry);
     const double g = overflow ? std::numeric_limits<double>::max() : carry;
     const int64_t n = A.shape()[0];
     const Tensor P = Tensor::from_data(wt.w.P, {n, n}), L = Tensor::from_data(wt.w.L, {n, n});
     const int64_t N = int64_t(dt.size());
-    const lean::KrylovWindowBound r = lean::Krylov::window_bound(
-        A, P, L, wt.w.a, Tensor::from_data(dt, {N, 1}), Tensor::from_data(eps, {N + 1, 1}), g);
+    const lean::KrylovWindowBound r =
+        lean::Krylov::window_bound(A, P, L, wt.w.a, Tensor::from_data(dt, {N, 1}),
+                                   Tensor::from_data(eps, {N + 1, 1}), g, length, wt.w.growth);
     RestartedBound carried(wt.c);
     for (size_t j = 0; j < dt.size(); ++j) {
         carried.step(dt[j], eps[j]);
     }
-    const double inside = carried.window_bound(eps.back());
-    test::oracle::check("windows ok " + what, carried.windows_ok(), r.windows_ok);
+    const double inside = carried.window_bound(length, eps.back());
+    test::oracle::check("windows ok " + what, carried.windows_ok(length), r.windows_ok);
     test::oracle::check("bound " + what, inside, r.bound);
     test::oracle::check("carry " + what, RestartedBound::carry_min(g, inside), r.carry);
     if (overflow && !std::isnan(carry)) {
@@ -434,6 +436,36 @@ int main() {
         }
     });
 
+    // matrices whose e^{tA} does not decay: the weight of A - growth I and the windows in it
+    test::oracle::run("krylov.windowBound", [](test::oracle::Random &) {
+        for (const auto &[name, A, growth] :
+             {std::tuple{"integrator", Tensor({{0.0, 1.0}, {0.0, 0.0}}), 0.125},
+              std::tuple{"oscillator", Tensor({{0.0, 1.0}, {-100.0, 0.0}}), 0.1},
+              std::tuple{"unstable", Tensor({{1.0, 2.0}, {0.0, -1.0}}), 1.25}}) {
+            const SparseMatrix S = SparseMatrix::from_dense(A);
+            Weight wt;
+            wt.w = priv_lyapunov_solve(S, LyapunovMethod::schur, growth);
+            wt.c = priv_lyapunov_certificate(S, wt.w.P, wt.w.L, wt.w.a, growth);
+            test::check(wt.c.ok, std::string(name) + ": the weight is accepted");
+            const Tensor P = Tensor::from_data(wt.w.P, {2, 2}),
+                         L = Tensor::from_data(wt.w.L, {2, 2});
+            const lean::KrylovCertificate r =
+                lean::Krylov::lyapunov_certificate(A, P, L, wt.w.a, growth);
+            test::oracle::check(std::string(name) + " ok", wt.c.ok, r.ok);
+            test::oracle::check(std::string(name) + " upper", wt.c.upper, r.upper);
+            test::oracle::check(std::string(name) + " rate", wt.c.rate, r.rate);
+            const std::vector<double> dt{0.5, 1.0, 2.0}, eps{1e-3, 2e-4, 5e-5, 1e-3};
+            // e^600 is a double, but its exponent is beyond the 2^9 of the check
+            const double beyond = 600.0 / wt.c.rate;
+            test::check(wt.c.rate > 0, std::string(name) + ": the rate is positive");
+            // lengths within and beyond the range of the exponential, and one that is negative
+            for (const double length : {0.0, 0.5, 3.0, beyond, -1.0}) {
+                aux_window_bound(A, wt, dt, eps, 1e-2, length, name);
+            }
+            aux_window_bound(A, wt, {0.5, beyond, 0.5}, eps, 1e-2, 0.5, name);
+        }
+    });
+
     // the bound at every time of the next window and the carry, from the stable fixtures
     test::oracle::run("krylov.windowBound", [](test::oracle::Random &rnd) {
         for (const Tensor &A : aux_stable(rnd)) {
@@ -448,7 +480,7 @@ int main() {
                 for (const double g : {1e-12, 1e-4, 1e-3, 1.0, 1e300, 0.0}) {
                     const std::string what = std::to_string(A.shape()[0]) + " N " +
                                              std::to_string(N) + " g " + std::to_string(g);
-                    aux_window_bound(A, wt, d, e, g, what);
+                    aux_window_bound(A, wt, d, e, g, N < dt.size() ? dt[N] : 0.75, what);
                 }
             }
         }
@@ -490,6 +522,7 @@ int main() {
                 locals.push_back(carries[j].local);
                 if (own || j == 0 || j == carries.size() / 2 || j + 1 == carries.size()) {
                     aux_window_bound(A, wt, lengths, locals, carries[j].gershgorin,
+                                     carries[j].length,
                                      std::string(name) + " window " + std::to_string(j));
                 }
                 lengths.push_back(carries[j].length);

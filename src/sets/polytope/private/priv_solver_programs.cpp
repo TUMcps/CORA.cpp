@@ -1,11 +1,12 @@
 // priv_solver_programs - the programs' answers that no theorem covers
 //
-// The Chebyshev center, membership in a hull, the extreme points of a cloud and the check before an
-// enumeration are what the simplex method answers within its tolerance: weights of a point in a
-// hull rarely hold exactly in doubles, so an exact check would keep nearly every point. So are the
-// points of a support or a maximum, the verdicts of one dimension by vertices (unchecked) and the
-// programs without variables. Nothing here is certified; the checked programs are in
-// priv_linear_programs.cpp and linear_programs.cpp.
+// The Chebyshev center, the points of a support or a maximum, the verdicts of one dimension by
+// vertices (unchecked) and the programs without variables are what the simplex method answers
+// within its tolerance. While the programs are checked (linprog_checked), three answers that change
+// a set are proved first: a point is in a hull (so dropped by priv_extreme_points) only with
+// weights that hold in exact arithmetic, a set is bounded before an enumeration only with proved
+// bounds, and empty (no Chebyshev center) only with a Farkas certificate. Nothing here is certified
+// by CORALean; the checked programs are in priv_linear_programs.cpp and linear_programs.cpp.
 //
 // Syntax:
 //           auto c = priv_chebyshev_center(H);
@@ -32,7 +33,7 @@
 //           x - the same, of the programs of a box
 //           in - whether x lies in the hull of the points
 //           kept - the indices of the extreme points
-//           bounded - whether the solver finds the set bounded
+//           bounded - whether the set is bounded: checked proved, else as the solver finds it
 //           y - the solver's point of a support
 //           none - the certificate of a program without variables
 //           empty - whether the vertices of a 1D set are none
@@ -54,6 +55,7 @@
 #include "cora/global/settings.h"
 #include "cora/global/tensor/tolerance.h"
 #include "cora/sets/polytope/polytope.h"
+#include "global/exact_rational.h"
 #include "sets/polytope/private/priv.h"
 
 #include <algorithm>
@@ -167,6 +169,32 @@ LinProg aux_hull_program(const Rows &points, const Row &x) {
     lp.beq.push_back(1.0);
     lp.lb.assign(p, 0.0);
     return lp;
+}
+
+
+// Weights proved in exact arithmetic --------------------------------------------------------------
+
+/// Whether the hull program's equalities, solved exactly for the weights of x above `noise` (the
+/// others 0), have a nonnegative solution: then the point is a convex combination of the points.
+bool aux_weights_proved(const LinProg &lp, const std::vector<double> &x, double noise) {
+    std::vector<std::size_t> support;
+    for (std::size_t k = 0; k < x.size(); ++k) {
+        if (x[k] > noise) {
+            support.push_back(k);
+        }
+    }
+    const std::size_t p = std::size_t(lp.n);
+    std::vector<std::vector<ExactRational>> M(lp.beq.size());
+    std::vector<ExactRational> t;
+    for (std::size_t i = 0; i < lp.beq.size(); ++i) {
+        for (const std::size_t k : support) {
+            M[i].push_back(ExactRational::from_double(lp.Aeq[i * p + k]));
+        }
+        t.push_back(ExactRational::from_double(lp.beq[i]));
+    }
+    const std::optional<std::vector<ExactRational>> w = exact_solve(M, t, support.size());
+    return w &&
+           std::all_of(w->begin(), w->end(), [](const ExactRational &q) { return q.sign() >= 0; });
 }
 
 /// The points that are still kept, except the point i.
@@ -303,15 +331,19 @@ bool priv_bounded_1d(const HostH &H) {
 // Boundedness, as the solver finds it -------------------------------------------------------------
 
 bool priv_solver_bounded(const HostH &H) {
-    // 1. in 1D no vertex is infinite
+    // 1. checked, only proved bounds count: a vertex enumeration of an unbounded set would lose it
+    if (linprog_checked()) {
+        return priv_is_bounded(H);
+    }
+    // 2. in 1D no vertex is infinite
     if (H.n == 1) {
         return priv_bounded_1d(H);
     }
-    // 2. a coordinate that no row restricts is free
+    // 3. a coordinate that no row restricts is free
     if (!priv_all_restricted(H)) {
         return false;
     }
-    // 3. the solver finds no direction of the axes and the diagonal unbounded
+    // 4. the solver finds no direction of the axes and the diagonal unbounded
     return aux_solver_finite_along_axes(H);
 }
 
@@ -323,12 +355,12 @@ std::optional<Row> priv_chebyshev_center(const HostH &H) {
     const LinProg lp = aux_chebyshev_program(H);
     // 2. its solution
     const LinProgResult r = linprog(linprog_scale_rows(lp, kKeepRows));
-    // 3. no solution: empty
-    if (r.status == LinProgResult::Status::infeasible) {
+    // 3. no solution: empty, checked only with a certificate
+    if (r.status == LinProgResult::Status::infeasible && (!linprog_checked() || priv_is_empty(H))) {
         return std::nullopt;
     }
-    // 4. a radius without bound: the center is not defined
-    if (r.status == LinProgResult::Status::unbounded) {
+    // 4. a radius without bound, or a "no solution" without its proof: the center is not defined
+    if (r.status != LinProgResult::Status::optimal) {
         return Row(std::size_t(H.n), std::numeric_limits<double>::quiet_NaN());
     }
     // 5. the center x
@@ -355,8 +387,15 @@ bool priv_in_hull(const Rows &points, const Row &x) {
     }
     // 2. the program: weights lambda >= 0 that sum to 1 and combine the points to x
     const LinProg lp = aux_hull_program(points, x);
-    // 3. the point is in the hull if the program has a solution
-    return linprog(linprog_scale_rows(lp, kKeepRows)).status == LinProgResult::Status::optimal;
+    // 3. the program solved
+    const LinProgResult r = linprog(linprog_scale_rows(lp, kKeepRows));
+    // 4. without weights the point is not in the hull
+    if (r.status != LinProgResult::Status::optimal) {
+        return false;
+    }
+    // 5. checked, only weights that hold exactly: no point outside is inside, no hull shrinks
+    return !linprog_checked() || aux_weights_proved(lp, r.x, 0.0) ||
+           aux_weights_proved(lp, r.x, numerics::kSimplexFeasible);
 }
 
 std::vector<int64_t> priv_extreme_points(const Rows &points) {

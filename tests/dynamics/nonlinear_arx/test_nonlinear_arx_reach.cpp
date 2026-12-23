@@ -6,7 +6,7 @@
 
 // Authors:       Claude Opus 5.5
 // Written:       30-November-2026
-// Last update:   13-December-2026
+// Last update:   23-December-2026
 // Reviewed:      ---
 
 // CORA authors: Laura Luetzow
@@ -24,9 +24,11 @@
 #include "dynamics/linear_arx/arx_testing.h"
 #include "testing.h"
 
+#include <cmath>
 #include <cstddef>
 #include <cstdint>
 #include <string>
+#include <vector>
 
 using namespace cora;
 using namespace cora::sets;
@@ -99,6 +101,36 @@ void wrong_problems_are_refused(const std::string &b) {
     check(test::close(G, on, 0), b + ": the checks off");
 }
 
+/// Outputs that overflow, which were returned with infinite entries, are refused; the ones before
+/// are those of the hand computation, bit for bit.
+void outputs_that_overflow_are_refused(const std::string &b) {
+    const double a = std::ldexp(1.0, 500);
+    // y(k) = 2^500 y(k-1) + u(k), and y(k) = y(k-1)^2
+    const NonlinearARX linear(
+        [&](const auto &y, const auto &u) { return std::vector{a * y[1] + u[1]}; }, 1, 1, 2, 0.1);
+    const NonlinearARX square([](const auto &y, const auto &) { return std::vector{y[1] * y[1]}; },
+                              1, 1, 2, 0.1);
+    const Zonotope U(test::vec({0.0}), Tensor({{0.125}}));
+    const auto reach = [&](const NonlinearARX &sys, double start, double t_final) {
+        return sys.reach(
+            {.initial_set = Zonotope(test::vec({start, start}), Tensor::eye(2) * 0.125),
+             .input_set = U,
+             .t_final = t_final},
+            alg::DiscreteLinearization{});
+    };
+    // the last finite output, then the first that overflows
+    const ReachSet<> R = reach(linear, 1, 0.3);
+    check(R.time_point.size() == 4 && test::close(R.time_point[2].center(), {a}, 0) &&
+              test::close(R.time_point[3].center(), {a * a}, 0),
+          b + ": finite");
+    check(test::raises([&] { (void)reach(linear, 1, 0.4); }, Error::reach_set_explosion,
+                       "lower t_final"),
+          b + ": 2^500 y(k-1)");
+    check(reach(square, 10, 0.9).time_point.size() == 10, b + ": y(k-1)^2, finite");
+    check(test::raises([&] { (void)reach(square, 10, 1.0); }, Error::reach_set_explosion),
+          b + ": y(k-1)^2");
+}
+
 /// Reach refuses an input set of another dimension and a horizon shorter than the window; each
 /// message names reach.
 void refusals() {
@@ -122,6 +154,7 @@ void refusals() {
 
 int main() {
     test::for_each_backend([](const std::string &b) {
+        outputs_that_overflow_are_refused(b);
         reach_encloses_runs(b);
         holds_the_exact_linear_sets(b);
         wrong_problems_are_refused(b);

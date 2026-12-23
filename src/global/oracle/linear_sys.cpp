@@ -89,7 +89,7 @@ Json aux_grid_json(const std::vector<VerifyZonotopeGridStep> &grid) {
     return jg;
 }
 
-/// The optional weight as the fields P, L and a (none: no fields).
+/// The optional weight as the fields P, L, a and growth (none: no fields).
 void aux_weight_fields(std::vector<Operand> &fields, const std::optional<VerifyWeight> &weight) {
     if (!weight) {
         return;
@@ -97,6 +97,7 @@ void aux_weight_fields(std::vector<Operand> &fields, const std::optional<VerifyW
     fields.push_back({"P", Tensor(weight->P)});
     fields.push_back({"L", Tensor(weight->L)});
     fields.push_back({"a", weight->a});
+    fields.push_back({"growth", weight->growth});
 }
 
 /// The field of the curvature from the speed (matrix: no field, the default).

@@ -53,7 +53,7 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       11-November-2026
-// Last update:   09-December-2026
+// Last update:   23-December-2026
 // Reviewed:      ---
 
 // CORA authors: Matthias Althoff, Mark Wetzlinger
@@ -72,6 +72,7 @@
 #include "cora/global/settings.h"
 #include "cora/global/tensor/tensor.h"
 #include "dynamics/nonlin_das_sys/private/priv.h"
+#include "sets/cont_set/private/priv_check_finite.h"
 
 #include <cstddef>
 #include <cstdint>
@@ -281,7 +282,10 @@ DaeStep NonlinDASys::post(const DaeStep &step, const ReachProblem<> &problem, co
     next.time_point = next.time_point.reduce(options.zonotope_order);
     // 4. the set over the step, reduced
     next.time_interval = next.time_interval.reduce(options.zonotope_order);
-    // 5. the step
+    // 5. the sums of the reduction may overflow
+    priv_check_finite(next.time_point);
+    priv_check_finite(next.time_interval);
+    // 6. the step
     return next;
 }
 

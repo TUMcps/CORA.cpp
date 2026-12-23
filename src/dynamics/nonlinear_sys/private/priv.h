@@ -8,9 +8,9 @@
 //
 // See also: nonlinear_sys.h, reach.cpp, linearize.cpp
 
-// Authors:       Claude Opus 5.5
+// Authors:       Claude Opus 5.5, Claude Sonnet 5.6
 // Written:       09-November-2026
-// Last update:   16-December-2026
+// Last update:   23-December-2026
 // Reviewed:      ---
 
 // CORA.cpp only: the declarations of the private functions of nonlinear_sys.
@@ -31,6 +31,7 @@
 #include "dynamics/linear_sys/private/priv_block.h"
 #include "dynamics/linear_sys/private/priv_steps.h"
 #include "dynamics/linear_sys/private/priv_taylor_lin_sys.h"
+#include "sets/cont_set/private/priv_check_finite.h"
 
 #include <cstdint>
 #include <functional>
@@ -73,8 +74,18 @@ void priv_affine_step_set_expm(std::function<Tensor(const Tensor &)> expm);
 std::optional<sets::Zonotope> priv_centered_inputs(const Tensor &like, int64_t m,
                                                    const std::optional<sets::Zonotope> &U);
 
-/// The failure of a linearization error beyond 1e100: the reachable set explodes.
+/// The failure of a linearization error that is NaN or beyond 1e100: the reachable set explodes.
 void priv_check_exploded(const Tensor &error);
+
+
+/// The step whose sets are returned: refused if one has NaN or infinite entries. The error of a
+/// linear f is 0, so that only its sets show a step that is too large.
+template <class Step>
+Step priv_finite_step(Step step) {
+    sets::priv_check_finite(step.time_interval);
+    sets::priv_check_finite(step.time_point);
+    return step;
+}
 
 
 // The errors and the steps ------------------------------------------------------------------------
@@ -117,6 +128,11 @@ priv_error_loop(const Linearized &lin, TaylorLinSys &taylor, const Tensor &error
                 int eta,
                 const std::function<AbstractionError(const sets::Zonotope &R_guess)> &error_over);
 
+/// e^{A dt} Z, or (e^{A dt} - I) Z if `change`: by the enclosure of e^{A dt} on the lean backend
+/// (TaylorLinSys::encloses), by e_adt else.
+sets::PolyZonotope priv_poly_exp_map(TaylorLinSys &taylor, double dt, const sets::PolyZonotope &Z,
+                                     bool change = false);
+
 /// What the steps "lin" and "poly" from a polynomial zonotope share (CORA's linReach before the
 /// error): the affine system at the center, R - x*, and its solution at the end of the step
 /// (R_tp) and over it (R_ti), without the error.
@@ -134,6 +150,10 @@ struct PolyStepPieces {
     std::optional<sets::Zonotope>
         U0; ///< the centered input set (CORA's params.U), none without inputs
 };
+
+/// Whether the step of "lin" from a polynomial zonotope is CORALean's linReachPolyLoopFloat: at
+/// error_bound = loop with a linear step other than cora, at both tensor orders.
+bool priv_is_proven_poly_step(const alg::Linearization &alg);
 
 /// One step of "lin" from a polynomial zonotope (CORA's linReach with alg 'lin' and a
 /// polyZonotope): the dependency stays through the linear part, the error is a zonotope.

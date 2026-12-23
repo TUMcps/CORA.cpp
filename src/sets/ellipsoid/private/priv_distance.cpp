@@ -239,7 +239,7 @@ double aux_scaling_in_coordinates(const Tensor &H, const Tensor &G, const Tensor
 
 void priv_require_full_dim(const Ellipsoid &E1, const Ellipsoid &E2) {
     // 1. one of the two
-    if (!(E1.is_full_dim() || E2.is_full_dim())) {
+    if (!(priv_is_full_dim_tolerance(E1, E1.tol()) || priv_is_full_dim_tolerance(E2, E2.tol()))) {
         CORA_FAIL(Error::degenerate_set,
                   std::string("at least one ellipsoid has to be full-dimensional"));
     }
@@ -259,7 +259,7 @@ double priv_distance_ellipsoid(const Ellipsoid &E1, const Ellipsoid &E2) {
     // 1. one of them is full-dimensional
     priv_require_full_dim(E1, E2);
     // 2. the points are taken from the full-dimensional one
-    if (!E1.is_full_dim()) {
+    if (!priv_is_full_dim_tolerance(E1, E1.tol())) {
         return priv_distance_ellipsoid(E2, E1);
     }
     // 3. in the eigenbasis of S M S the program is diagonal

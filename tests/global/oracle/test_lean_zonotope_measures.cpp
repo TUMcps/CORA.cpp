@@ -19,6 +19,7 @@
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
+#include "cora/global/linprog.h"
 #include "cora/global/oracle/zonotope.h"
 #include "cora/sets/zonotope/zonotope.h"
 #include "oracle_testing.h"
@@ -92,15 +93,27 @@ int main() {
     });
 
     oracle::run("zonotope.isFullDim", [&](oracle::Random &rnd) {
-        for (const auto &[n, m] : {std::pair{2, 3}, {5, 30}, {4, 2}}) {
-            const Zonotope Z = rnd.zonotope(n, m);
-            // the oracle proves full dimension or says nothing: a proof is never contradicted
-            if (lean::Zonotope(Z).is_full_dim()) {
-                test::check(Z.is_full_dim(), "isFullDim: proved, so true");
+        // checked: CORALean's answer bit for bit, over sizes, scales and flat sets
+        const LinProgCheckScope checked("on");
+        for (const auto &[n, m] : {std::pair{1, 1}, {2, 3}, {3, 3}, {5, 11}, {4, 2}, {6, 8}}) {
+            const Tensor G = rnd.zonotope(n, m).generators();
+            const Tensor c = rnd.vector(n).squeeze(-1);
+            // the last coordinate flat, and close to flat
+            Tensor D = Tensor::ones({n});
+            for (const double last : {1.0, 1e-9, 0.0}) {
+                D = Tensor::concat({Tensor::ones({n - 1}), Tensor::ones({1}) * last}, 0);
+                for (const int exponent : {-40, 0, 15, 40}) {
+                    const Zonotope Z(c, G.multiply(D) * std::ldexp(1.0, exponent));
+                    oracle::check(Z.is_full_dim(), lean::Zonotope(Z).is_full_dim());
+                }
             }
-            if (m < n) {
-                test::check(!Z.is_full_dim(), "isFullDim: fewer generators than dimensions");
-            }
+        }
+        // parallel generators, scaled
+        const Tensor P({{1.0 / 3.0, 2.0 / 3.0}, {2.0 / 3.0, 4.0 / 3.0}, {0.1, 0.2}});
+        for (int k = 0; k <= 60; k += 5) {
+            const Zonotope Z(Tensor::zeros({2}), P * std::ldexp(1.0, k));
+            oracle::check(Z.is_full_dim(), lean::Zonotope(Z).is_full_dim());
+            test::check(!Z.is_full_dim(), "isFullDim: parallel generators are flat");
         }
     });
 
@@ -135,19 +148,27 @@ int main() {
     });
 
     oracle::run("zonotope.encloseMany", [&](oracle::Random &rnd) {
-        for (const int n : {2, 3}) {
-            std::vector<Zonotope> Zs;
-            std::vector<lean::Zonotope> theirs;
-            for (int k = 0; k < 3; ++k) {
-                Zs.push_back(rnd.zonotope(n, n));
-                theirs.emplace_back(Zs.back());
+        for (const int n : {1, 2, 3, 4, 5, 6, 7, 8}) {
+            // few generators: the oracle's time grows fast with their number
+            std::vector<int> orders{n, 1};
+            if (n <= 4) {
+                orders.push_back(2 * n + 3);
             }
-            const Tensor direction = rnd.direction(n);
-            const auto reference = lean::Zonotope::enclose_many(theirs, direction);
-            test::check(reference.has_value(), "encloseMany: the oracle found a box");
-            // the oracle reduces to order 1 with its own Girard and takes a boxed inverse
-            if (reference) {
-                oracle::check(Zonotope::enclose_many(Zs, direction).first, *reference);
+            for (const int m : orders) {
+                std::vector<Zonotope> Zs;
+                std::vector<lean::Zonotope> theirs;
+                for (int k = 0; k < 3; ++k) {
+                    Zs.push_back(rnd.zonotope(n, m));
+                    theirs.emplace_back(Zs.back());
+                }
+                // a random direction, and one whose entries tie in length
+                for (const Tensor &direction : {rnd.direction(n), Tensor::ones({n}).negative()}) {
+                    const auto reference = lean::Zonotope::enclose_many(theirs, direction);
+                    test::check(reference.has_value(), "encloseMany: the oracle found a box");
+                    if (reference) {
+                        oracle::check(Zonotope::enclose_many(Zs, direction).first, *reference);
+                    }
+                }
             }
         }
     });

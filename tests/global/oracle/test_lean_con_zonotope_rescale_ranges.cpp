@@ -3,18 +3,17 @@
 // Both methods of ConZonotope::rescale end to end, bit for bit at nearest: "exact" takes the ranges
 // of the factors from the certified programs of the factor polytope, which go to CORALean's
 // LinProg.certify (op global.linprog with certify: emptiness by Farkas, the proved bounds of the
-// unit costs, infinite where none is proved); "iter" takes them from CORA.cpp's Gauss-Jordan
-// elimination with full pivoting and one pass of interval arithmetic, which go to CORALean's
-// ConZonotope.ksiIterativeFloat (op conZonotope.ksiIterative). The set is then rescaled at those
-// ranges by ConZonotope.rescale (op conZonotope.rescale), on the permuted factors and the
-// eliminated constraints for "iter". Sets with identity blocks and dense constraints, ones whose
-// ranges are narrowed and an empty one (both raise).
+// unit costs, infinite where none is proved), and rescales at them (conZonotope.rescale); "iter" is
+// CORALean's ConZonotope.rescaleIterFloat (op conZonotope.rescaleIter). Sets with identity blocks
+// and dense constraints, ones with dependent rows or zero columns, ranges that are narrowed and an
+// empty one.
 
-// Authors:       Claude Opus 5.5
+// Authors:       Claude Opus 5.5, Claude Sonnet 5.6
 // Written:       16-December-2026
-// Last update:   21-December-2026
+// Last update:   22-December-2026
 // Reviewed:      ---
 
+// ORACLE: contSet/@conZonotope/rescale.m
 // ORACLE: contSet/@conZonotope/private/priv_ksi_optimizer.m
 // ORACLE: contSet/@conZonotope/private/priv_ksi_iterative.m
 
@@ -37,6 +36,7 @@
 #include <cstdint>
 #include <exception>
 #include <limits>
+#include <optional>
 #include <string>
 #include <utility>
 #include <vector>
@@ -81,16 +81,6 @@ double aux_read(const Json &j) {
                                : -std::numeric_limits<double>::infinity();
     }
     return cora::lean::Tensor::decode(j.text);
-}
-
-/// A list of scalars of the wire.
-std::vector<double> aux_reads(const Json &j) {
-    std::vector<double> out;
-    out.reserve(j.size());
-    for (std::size_t i = 0; i < j.size(); ++i) {
-        out.push_back(aux_read(j[i]));
-    }
-    return out;
 }
 
 /// Whether two lists are equal bit for bit up to the sign of zero.
@@ -188,48 +178,14 @@ void aux_exact(const std::string &what, const ConZonotope &cz) {
     test::check(aux_same(cz.rescale("exact"), lz), what + ": exact rescaled set");
 }
 
-/// "iter": the elimination and the ranges of the oracle, then the rescaling of the permuted set.
+/// "iter": CORALean's proven pass and rescaling.
 void aux_iter(const std::string &what, const ConZonotope &cz) {
-    const cora::sets::HostConZonotope H = cora::sets::priv_host_con_zonotope(cz);
-    const int64_t n = H.n, m = H.m, p = H.p;
-    // the emptiness by the program, then the elimination
-    const bool lp_empty = aux_lp_ranges(H.factors.program()).empty;
-    Json request = Json::object();
-    request.set("op", "conZonotope.ksiIterative")
-        .set("dtype", cora::lean::dtype())
-        .set("p", p)
-        .set("m", m)
-        .set("A", aux_scalars(H.A()))
-        .set("b", aux_scalars(H.b()))
-        .set("eps", aux_scalar(cora::machine_eps()));
-    const Json reply = cora::lean::call(request);
-    const bool empty = lp_empty || reply.at("empty").boolean;
-    test::check(aux_raises(cz, "iter") == empty, what + ": iter raises iff empty");
-    if (empty) {
-        return;
+    const std::optional<cora::lean::ConZonotope> theirs =
+        cora::lean::ConZonotope(cz).rescale_iter(cora::machine_eps());
+    test::check(aux_raises(cz, "iter") == !theirs, what + ": iter raises iff empty");
+    if (theirs) {
+        test::check(aux_same(cz.rescale("iter"), *theirs), what + ": iter rescaled set");
     }
-    // the permuted generators and the eliminated constraints
-    const std::vector<double> M = aux_reads(reply.at("M")), g = cz.generators().data();
-    std::vector<double> G(static_cast<std::size_t>(m * n)), A(static_cast<std::size_t>(p * m)),
-        b(static_cast<std::size_t>(p));
-    for (int64_t j = 0; j < m; ++j) {
-        const auto o = static_cast<int64_t>(std::stoll(reply.at("order")[std::size_t(j)].text));
-        for (int64_t i = 0; i < n; ++i) {
-            G[std::size_t(j * n + i)] = g[std::size_t(o * n + i)];
-        }
-    }
-    for (int64_t i = 0; i < p; ++i) {
-        for (int64_t j = 0; j < m; ++j) {
-            A[std::size_t(i * m + j)] = M[std::size_t(i * (m + 1) + j)];
-        }
-        b[std::size_t(i)] = M[std::size_t(i * (m + 1) + m)];
-    }
-    const ConZonotope permuted(cz.c(), Tensor::from_data(G, {m, n}), Tensor::from_data(A, {p, m}),
-                               Tensor::from_data(b, {p}));
-    const cora::lean::ConZonotope lz = cora::lean::ConZonotope(permuted).rescale(
-        Tensor::from_data(aux_reads(reply.at("lo")), {m}),
-        Tensor::from_data(aux_reads(reply.at("hi")), {m}));
-    test::check(aux_same(cz.rescale("iter"), lz), what + ": iter rescaled set");
 }
 
 /// A set with dense constraints through a point of the unit box (or outside it, if far).
@@ -257,7 +213,7 @@ int main() {
     if (!oracle::available()) {
         return 0;
     }
-    oracle::run("conZonotope.ksiIterative", [](oracle::Random &rnd) {
+    oracle::run("conZonotope.rescaleIter", [](oracle::Random &rnd) {
         // the lean backend only: the rescaling sums on it
         if (oracle::pass() != "lean") {
             return;
@@ -276,6 +232,16 @@ int main() {
             const std::string what = "dense " + std::to_string(m) + "/" + std::to_string(p);
             aux_exact(what, cz);
             aux_iter(what, cz);
+        }
+        // a dependent row and a factor without a constraint: pivots are skipped
+        const ConZonotope dependent(rnd.vector(2).squeeze(-1), rnd.matrix(3, 2),
+                                    Tensor::from_data({1, 1, 0, 2, 2, 0}, {2, 3}),
+                                    Tensor::from_data({0.5, 1.0}, {2}));
+        aux_exact("dependent", dependent);
+        aux_iter("dependent", dependent);
+        for (int k = 0; k < 10; ++k) {
+            aux_iter("random " + std::to_string(k), aux_dense(rnd, 3, 7, 3, 1.0));
+            aux_iter("blocks, random " + std::to_string(k), rnd.con_zonotope(3, 8, 3));
         }
         const ConZonotope far = aux_dense(rnd, 2, 3, 2, 20.0);
         aux_exact("far", far);

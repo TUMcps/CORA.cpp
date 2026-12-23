@@ -143,7 +143,7 @@ struct VerifyKrylovTrace {
     int64_t groups = 0, halvings = 0, steps = 0;
     double dt0 = 0;
     std::vector<double> P, L; ///< the Lyapunov weight of A' if one was tried (empty if none)
-    double a = 0;
+    double a = 0, growth = 0;
     bool verified = false;
 };
 

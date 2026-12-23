@@ -1,7 +1,7 @@
 // test_linear_sys_reach_krylov - linear_sys reach with alg::Krylov: a 1-D flow by hand, agreement
 //
 // with alg::Standard on a heat grid, enclosure of trajectories (constant inputs), a sparse A,
-// checks
+// states that decay below the normal doubles, checks
 
 // Authors:       Claude Opus 5.5
 // Written:       09-November-2026
@@ -39,6 +39,7 @@
 #include <limits>
 #include <optional>
 #include <string>
+#include <tuple>
 #include <vector>
 
 using namespace cora;
@@ -270,60 +271,114 @@ void checks_and_their_switch() {
           "krylov: the same with the checks off");
 }
 
-/// Raises Error::reach_set_explosion with the algorithm to take instead.
+/// Raises Error::reach_set_explosion with what helps.
 template <class F>
 bool explodes(const F &f) {
-    return test::raises(f, Error::reach_set_explosion, "alg::Standard with linear_step = coralean");
+    return test::raises(f, Error::reach_set_explosion, "lower t_final");
 }
 
-/// Whether all sets of the steps are finite and those at the ends hold x(0) = (1, 1) as it decays.
-bool holds_the_decay(const ReachSet<> &R, bool output) {
-    for (std::size_t k = 0; k < R.time_interval.size(); ++k) {
-        const Interval over = R.time_interval[k].interval(), end = R.time_point[k + 1].interval();
-        const double t = 0.02 * double(k + 1), x1 = std::exp(-t), x2 = std::exp(-100 * t);
-        const std::vector<double> lo = end.inf().data(), hi = end.sup().data();
-        const double first = output ? x1 + x2 : x1, last = output ? first : x2;
-        if (!std::isfinite(over.sup().sum().item()) || !(lo.front() <= first + 1e-12) ||
-            !(hi.front() >= first - 1e-12) || !(lo.back() <= last + 1e-12) ||
-            !(hi.back() >= last - 1e-12)) {
-            return false;
+/// x' = diag(-a) x from [0.9, 1.1]^n to t_final: the sets at the ends of the steps hold the exact
+/// ones, and all of them are finite and as small as the state.
+void decays(const std::string &name, const std::vector<double> &a, double time_step,
+            double t_final) {
+    const auto n = int64_t(a.size());
+    std::vector<double> data(std::size_t(n * n), 0.0);
+    for (std::size_t i = 0; i < a.size(); ++i) {
+        data[i * a.size() + i] = -a[i];
+    }
+    const LinearSys sys(Tensor::from_data(data, {n, n}));
+    const ReachSet<> R =
+        sys.reach({.initial_set = Zonotope(Tensor::zeros({n}) + 1.0, Tensor::eye(n) * 0.1),
+                   .t_final = t_final},
+                  alg::Krylov{.time_step = time_step});
+    bool held = R.time_interval.size() == std::size_t(std::lround(t_final / time_step));
+    for (std::size_t k = 0; k < R.time_point.size(); ++k) {
+        const Interval box = R.time_point[k].interval();
+        const std::vector<double> lo = box.inf().data(), hi = box.sup().data();
+        for (std::size_t i = 0; i < a.size(); ++i) {
+            // the roundings of the closed form, and some of the least subnormal
+            const double x = std::exp(-a[i] * time_step * double(k)), off = 1e-9 * x + 1e-318;
+            held = held && lo[i] <= 0.9 * x + off && hi[i] >= 1.1 * x - off;
         }
     }
-    return true;
+    check(held, name + ": the sets hold the states");
+    const Interval last = R.time_interval.back().interval();
+    const double slowest = *std::min_element(a.begin(), a.end());
+    check((last.sup() - last.inf()).max().item() <= std::exp(-slowest * (t_final - 0.5)) + 1e-9,
+          name + ": the last set is small");
 }
 
-/// A state that decays below the normal doubles keeps finite sets, by reach and step by step; one
-/// whose output overflows is refused by every way to the sets.
+/// States that decay below 1e-307, whose halves are subnormal, and below 1e-162, whose squares
+/// underflow in the norm of a window's start: the sets had NaN there.
 void decayed_states_have_sets(const std::string &b) {
-    const alg::Krylov krylov{.time_step = 0.02};
-    const Zonotope R0(Tensor({1.0, 1.0}), Tensor({{0.1, 0.0}, {0.0, 0.1}}));
-    for (const bool output : {false, true}) {
-        const Tensor A({{-1.0, 0.0}, {0.0, -100.0}}), B = Tensor::zeros({2, 1});
-        const LinearSys decay = output ? LinearSys(A, B, Tensor({{1.0, 1.0}})) : LinearSys(A, B);
-        ReachProblem<> problem{.initial_set = R0, .t_final = 20};
-        const std::string name = b + (output ? ": the output set" : ": the state");
-        const ReachSet<> R = decay.reach(problem, krylov);
-        check(R.time_interval.size() == 1000 && holds_the_decay(R, output), name + ", decayed");
-        // an output map whose squares overflow: all sets, a callback, step by step
-        const Tensor C = output ? Tensor({{1e300, 0.0}}) : Tensor({{1e300, 0.0}, {0.0, 1.0}});
-        const LinearSys sys(Tensor({{1.0, 0.0}, {0.0, 0.5}}), B, C);
-        check(explodes([&] { (void)sys.reach(problem, krylov); }), name + ", reach");
-        check(explodes([&] { (void)sys.reach(problem, krylov, [](const Zonotope &) {}); }),
-              name + ", callback");
-        check(explodes([&] {
-                  auto steps = krylov.start(sys, problem);
-                  while (steps.next()) {
-                  }
-              }),
-              name + ", step by step");
+    decays(b + ": x' = -10 x", {10}, 0.1, 100);
+    decays(b + ": a fast and a slow state", {1, 100}, 0.02, 20);
+    // the output of both states
+    const LinearSys sys(Tensor({{-1.0, 0.0}, {0.0, -100.0}}), Tensor::zeros({2, 1}),
+                        Tensor({{1.0, 1.0}}));
+    const ReachSet<> R = sys.reach(
+        {.initial_set = Zonotope(Tensor({1.0, 1.0}), Tensor::eye(2) * 0.1), .t_final = 20},
+        alg::Krylov{.time_step = 0.02});
+    check(R.time_interval.size() == 1000 &&
+              std::isfinite(R.time_interval.back().interval().sup().item()),
+          b + ": the output of a fast and a slow state");
+}
+
+/// Over a long horizon the sets of non-normal, undamped and drifting systems stay as wide as the
+/// exact ones, whose radii are |e^{tA}| r: the errors of the iterates, which grow in the scales of
+/// the Hessenberg matrix, had widths of 0.05 to 1e24 where a window was too long.
+void long_horizons_stay_tight(const std::string &b) {
+    for (const auto &[what, A, t_final, dt] :
+         {std::tuple{"non-normal, 4", Tensor({{-1.0, 4.0}, {0.0, -1.0}}), 20.0, 0.05},
+          std::tuple{"non-normal, 8", Tensor({{-1.0, 8.0}, {0.0, -1.0}}), 20.0, 0.05},
+          std::tuple{"a rotation", Tensor({{0.0, 1.0}, {-1.0, 0.0}}), 100.0, 0.1},
+          std::tuple{"a double integrator", Tensor({{0.0, 1.0}, {0.0, 0.0}}), 100.0, 0.1}}) {
+        const ReachSet<> R = LinearSys(A).reach(
+            {.initial_set = Zonotope(Tensor({1.0, 1.0}), Tensor::eye(2) * 0.1), .t_final = t_final},
+            alg::Krylov{.time_step = dt});
+        const Interval last = R.time_point.back().interval();
+        // e^{tA} in closed form: a decaying shear, a rotation, a shear
+        const std::vector<double> entries = A.data();
+        const double t = t_final, a = -entries[0], c = entries[1];
+        const bool turns = entries[2] != 0.0;
+        const double same = turns ? std::cos(t) : std::exp(-a * t);
+        const double other = turns ? std::sin(t) : c * t * std::exp(-a * t);
+        const std::vector<double> got = (last.sup() - last.inf()).data();
+        const std::vector<double> exact{0.2 * (std::abs(same) + std::abs(other)),
+                                        0.2 * (std::abs(same) + (turns ? std::abs(other) : 0.0))};
+        for (std::size_t i = 0; i < 2; ++i) {
+            check(got[i] >= exact[i] * (1 - 1e-9) && got[i] <= exact[i] + 1e-5,
+                  b + ": " + what + ": the width " + std::to_string(got[i]) + ", exact " +
+                      std::to_string(exact[i]));
+        }
     }
-    // an initial set that is not finite
-    const LinearSys sys(Tensor({{-1.0}}), Tensor({{0.0}}));
-    const Zonotope bad(Tensor({std::numeric_limits<double>::quiet_NaN()}), Tensor({{1.0}}));
+}
+
+/// An output that overflows is refused by every way to the sets, and so is an initial set that is
+/// not finite; the message says what helps.
+void sets_that_are_not_finite_are_refused(const std::string &b) {
+    // y = 1e307 t, beyond the doubles from t = 18 on
+    const LinearSys grows(Tensor({{0.0}}), Tensor({{1.0}}), Tensor({{1e150}}));
+    const Zonotope R0(Tensor({1.0}), Tensor({{0.1}}));
+    const alg::Krylov krylov{.time_step = 0.1};
+    ReachProblem<> problem{.initial_set = R0,
+                           .input_set = Zonotope(Tensor({1e157}), Tensor({{1e150}})),
+                           .t_final = 20};
+    check(explodes([&] { (void)grows.reach(problem, krylov); }), b + ": overflow, reach");
+    check(explodes([&] { (void)grows.reach(problem, krylov, [](const Zonotope &) {}); }),
+          b + ": overflow, callback");
     check(explodes([&] {
-              (void)sys.reach({.initial_set = bad, .t_final = 1}, alg::Krylov{.time_step = 0.1});
+              auto steps = krylov.start(grows, problem);
+              while (steps.next()) {
+              }
           }),
-          b + ": an initial set with NaN");
+          b + ": overflow, step by step");
+    problem.t_final = 5;
+    check(grows.reach(problem, krylov).time_interval.size() == 50, b + ": until t = 5");
+    // an initial set that is not finite
+    problem.initial_set =
+        Zonotope(Tensor({std::numeric_limits<double>::quiet_NaN()}), Tensor({{1.0}}));
+    check(explodes([&] { (void)grows.reach(problem, krylov); }), b + ": an initial set with NaN");
 }
 
 } // namespace
@@ -333,9 +388,13 @@ void decayed_states_have_sets(const std::string &b) {
 
 int main() {
     decayed_states_have_sets("default");
+    long_horizons_stay_tight("default");
+    sets_that_are_not_finite_are_refused("default");
     {
         const BackendScope lean("lean");
         decayed_states_have_sets("lean");
+        long_horizons_stay_tight("lean");
+        sets_that_are_not_finite_are_refused("lean");
     }
     flow_in_one_dimension();
     callback_receives_the_time_intervals();

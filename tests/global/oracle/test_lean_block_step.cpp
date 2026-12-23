@@ -15,7 +15,7 @@
 
 // Authors:       Claude Sonnet 5.5
 // Written:       17-December-2026
-// Last update:   22-December-2026
+// Last update:   23-December-2026
 // Reviewed:      ---
 
 // ORACLE: contDynamics/@linearSys/private/priv_reach_standard.m
@@ -70,7 +70,7 @@ void aux_agree(const std::string &name, const Tensor &A, const Zonotope &X, cons
     const LinearSys sys(A);
     TaylorLinSys taylor(A);
     const Tensor e_adt = aux_expm(A, dt);
-    taylor.insert_e_adt(dt, e_adt);
+    taylor.set_expm([&](double) { return e_adt; });
     // 2. the inputs of the oracle: the inverse, the terms, the remainder, the correction matrices
     const std::optional<Tensor> A_inv =
         taylor.closed_integral(dt) ? taylor.Ainv() : std::optional<Tensor>();

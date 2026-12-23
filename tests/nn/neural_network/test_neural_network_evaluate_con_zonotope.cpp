@@ -16,6 +16,8 @@
 // CORA: nn/layers/nonlinear/nnReLULayer.m
 // PROPERTY: nn/layers/nonlinear/@nnActivationLayer/evaluateConZonotope.m
 // PROPERTY: nn/layers/nonlinear/nnReLULayer.m
+// CORA.cpp: coracpp/nn/con_zonotope_star
+// PROPERTY: coracpp/nn/con_zonotope_star
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 

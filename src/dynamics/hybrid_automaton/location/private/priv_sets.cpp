@@ -1,8 +1,8 @@
 // priv_sets - the set helpers of the location's private functions
 //
 // A reachable set of a location is a zonotope or a zonotope bundle; these take it apart, put it
-// together, test it against a polytope (an approximate test with the tolerance 1e-8), and give
-// the bases of a guard hyperplane.
+// together, test it against a region (a polytope: priv_meets_polytope.cpp; a level set: with the
+// tolerance 1e-8), and give the bases of a guard hyperplane.
 //
 // Syntax:
 //           std::vector<Zonotope> parts = priv_zonotopes(S);
@@ -115,21 +115,6 @@ Set priv_bundle(std::vector<Zonotope> parts) {
     }
     // 2. several parts are their bundle
     return ZonoBundle(std::move(parts));
-}
-
-/// Whether a set (zonotope, bundle or polynomial zonotope) meets a polytope, by the approximate
-/// test with the tolerance numerics::kGuardMeet.
-bool priv_meets(const Polytope &P, const Set &S) {
-    // 1. a zonotope against the polytope
-    if (S.is<Zonotope>()) {
-        return P.is_intersecting(S.as<Zonotope>(), "approx", numerics::kGuardMeet);
-    }
-    // 2. a polynomial zonotope against the polytope
-    if (S.is<PolyZonotope>()) {
-        return S.as<PolyZonotope>().is_intersecting(P, numerics::kGuardMeet);
-    }
-    // 3. a bundle against the polytope
-    return P.is_intersecting(S.as<ZonoBundle>(), "approx", numerics::kGuardMeet);
 }
 
 

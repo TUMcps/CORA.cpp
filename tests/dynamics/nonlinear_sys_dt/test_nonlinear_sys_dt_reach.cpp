@@ -7,7 +7,7 @@
 
 // Authors:       Claude Sonnet 5.5
 // Written:       24-November-2026
-// Last update:   22-December-2026
+// Last update:   23-December-2026
 // Reviewed:      ---
 
 // CORA authors: Matthias Althoff, Niklas Kochdumper
@@ -34,12 +34,14 @@
 #include "cora/global/settings.h"
 #include "cora/global/tensor/tensor.h"
 #include "cora/sets/interval/interval.h"
+#include "cora/sets/poly_zonotope/poly_zonotope.h"
 #include "cora/sets/zonotope/zonotope.h"
 #include "testing.h"
 
 #include <cmath>
 #include <cstddef>
 #include <limits>
+#include <optional>
 #include <string>
 #include <vector>
 
@@ -219,6 +221,92 @@ void checks_and_their_switch() {
           "reach: the same with the checks off");
 }
 
+/// The set of one state around c with the radius r.
+Zonotope aux_line(double c, double r) { return Zonotope(test::vec({c}), Tensor({{r}})); }
+
+/// States that overflow, which reach returned with NaN or infinite entries: refused at the step
+/// that overflows, of a zonotope and of a polynomial zonotope, for both tensor orders.
+void states_that_overflow_are_refused(const std::string &b) {
+    struct Case {
+        std::string name;
+        VectorField f;
+        double start;
+        int finite; ///< the last step with finite states
+    };
+    const std::vector<Case> cases{
+        {"x+ = 1e200 x", [](const std::vector<Expr> &x) { return std::vector{1e200 * x[0]}; }, 1,
+         1},
+        {"x+ = x^2", [](const std::vector<Expr> &x) { return std::vector{x[0] * x[0]}; }, 10, 8},
+        {"x+ = x^3", [](const std::vector<Expr> &x) { return std::vector{x[0] * x[0] * x[0]}; }, 10,
+         5},
+        {"x+ = exp x", [](const std::vector<Expr> &x) { return std::vector{exp(x[0])}; }, 1, 3},
+    };
+    for (const Case &c : cases) {
+        const NonlinearSysDT sys(c.f, 1, 1.0);
+        const Zonotope X0 = aux_line(c.start, 0.1);
+        for (const int order : {2, 3}) {
+            const alg::DiscreteLinearization a{.tensor_order = order};
+            const std::string name = b + ": " + c.name + ", order " + std::to_string(order);
+            const auto reach = [&](auto X, int steps) {
+                return sys.reach(
+                    ReachProblem<decltype(X)>{.initial_set = X, .t_final = 1.0 * steps}, a);
+            };
+            // the last finite step, then the first that overflows
+            check(reach(X0, c.finite).time_point.size() == std::size_t(c.finite) + 1 &&
+                      reach(PolyZonotope(X0), c.finite).completed,
+                  name + ": the steps before");
+            check(test::raises([&] { (void)reach(X0, c.finite + 1); }, Error::reach_set_explosion,
+                               "lower t_final"),
+                  name + ": a zonotope");
+            check(test::raises([&] { (void)reach(PolyZonotope(X0), c.finite + 1); },
+                               Error::reach_set_explosion, "discrete-time"),
+                  name + ": a polynomial zonotope");
+        }
+    }
+    // post and the reduction, whose sum of the generators overflows
+    const NonlinearSysDT same([](const std::vector<Expr> &x) { return std::vector{1.0 * x[0]}; }, 1,
+                              1.0);
+    const Zonotope wide(test::vec({0.0}), Tensor({{1e308}, {1e308}}));
+    check(test::raises(
+              [&] {
+                  (void)same.post(wide, std::nullopt,
+                                  alg::DiscreteLinearization{.zonotope_order = 1});
+              },
+              Error::reach_set_explosion),
+          b + ": post, a reduction that overflows");
+}
+
+/// Large states that stay finite are those of the hand computation, bit for bit.
+void large_finite_states_are_kept(const std::string &b) {
+    // x+ = 2^300 x, y = 2^100 x from [1 - 1/8, 1 + 1/8]: powers of 2, without rounding
+    const double p300 = std::ldexp(1.0, 300), p100 = std::ldexp(1.0, 100);
+    const NonlinearSysDT sys([&](const std::vector<Expr> &x,
+                                 const std::vector<Expr> &) { return std::vector{p300 * x[0]}; },
+                             1, 1, 1.0,
+                             [&](const std::vector<Expr> &x, const std::vector<Expr> &) {
+                                 return std::vector{p100 * x[0]};
+                             },
+                             1);
+    const ReachProblem<> problem{.initial_set = aux_line(1, 0.125), .t_final = 3};
+    const alg::DiscreteLinearization a{};
+    const ReachSet<> R = sys.reach(problem, a), Y = sys.output_set(R, problem, a);
+    for (int k = 0; k < 4; ++k) {
+        const double x = std::ldexp(1.0, 300 * k);
+        const auto at = std::size_t(k);
+        check(test::close(R.time_point[at].interval().inf(), {0.875 * x}, 0) &&
+                  test::close(R.time_point[at].interval().sup(), {1.125 * x}, 0) &&
+                  test::close(Y.time_point[at].center(), {p100 * x}, 0),
+              b + ": finite, step " + std::to_string(k));
+    }
+    // the output of a state of 2^960 overflows although the state is finite
+    const Zonotope X = aux_line(std::ldexp(1.0, 960), 1.0);
+    check(test::raises([&] { (void)sys.output_set(X, std::nullopt, a); },
+                       Error::reach_set_explosion, "lower t_final") &&
+              test::raises([&] { (void)sys.output_set(PolyZonotope(X), std::nullopt, a); },
+                           Error::reach_set_explosion),
+          b + ": an output that overflows");
+}
+
 /// Reach, output_set and simulate refuse what does not fit the system; each message names the
 /// function the user called.
 void refusals() {
@@ -266,6 +354,8 @@ void refusals() {
 
 int main() {
     test::for_each_backend([](const std::string &b) {
+        states_that_overflow_are_refused(b);
+        large_finite_states_are_kept(b);
         a_linear_system_has_no_error(b);
         trajectories_lie_in_the_sets(b);
         post_and_the_output_option(b);

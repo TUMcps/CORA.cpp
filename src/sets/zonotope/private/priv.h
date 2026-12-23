@@ -35,6 +35,13 @@ namespace cora::sets {
 Tensor priv_select_generators(const Tensor &G, const std::vector<int64_t> &columns, int axis = -2);
 
 
+/// The number of singular values of the generators (rows, (h, n)) above tol times the largest.
+int64_t priv_zonotope_relative_rank(const Tensor &G, double tol);
+
+/// Whether the generators (rows, (h, n)) span the space up to the relative tolerance tol.
+bool priv_zonotope_full_dim_tolerance(const Tensor &G, double tol);
+
+
 // Checks ------------------------------------------------------------------------------------------
 
 /// Raises where is_intersecting refuses a call: a method other than "exact" and "approx", or a
@@ -286,6 +293,12 @@ bool &priv_contains_certificates();
 /// The halfspaces C x <= d (C (k, n), d (k, 1)) whose intersection is the single zonotope Z,
 /// including a degenerate one, without the polytope class.
 std::pair<Tensor, Tensor> priv_zonotope_halfspaces(const Zonotope &Z);
+
+/// The halfspaces of a full-dimensional zonotope: its facet normals with both signs.
+std::pair<Tensor, Tensor> priv_zonotope_halfspaces_full(const Zonotope &Z);
+
+/// The halfspaces of a degenerate zonotope of center c (n, 1) and generators G (n, m), m >= 1.
+std::pair<Tensor, Tensor> priv_zonotope_halfspaces_flat(const Tensor &c, const Tensor &G);
 
 } // namespace cora::sets
 

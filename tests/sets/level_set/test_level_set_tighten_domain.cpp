@@ -181,10 +181,10 @@ int main() {
         const LevelSet line(Expr::var(0) - 1.0, 1, CompOp::eq);
         const auto J = line.tighten_domain(test::box({0}, {3}));
         check(J && close(J->inf(), {1.0}) && close(J->sup(), {1.0}), b + ": x - 1 = 0");
-        // x^2 = 4 on [-3, 1]: x = -2 (a root beyond 1 is cut by the interval)
+        // x^2 = 4 on [-3, 1]: x = -2; an interval across 0 keeps [-r, r] of an even root
         const LevelSet sq(pow(Expr::var(0), 2) - 4.0, 1, CompOp::eq);
         const auto S = sq.tighten_domain(test::box({-3}, {1}));
-        check(S && close(S->inf(), {-2.0}, 1e-12) && close(S->sup(), {-2.0}, 1e-12),
+        check(S && close(S->inf(), {-2.0}, 1e-12) && close(S->sup(), {1.0}, 1e-12),
               b + ": x^2 = 4 keeps the root in the interval");
         // x^2 = 4 on [-3, 3] keeps both roots
         const auto B = sq.tighten_domain(test::box({-3}, {3}));
@@ -219,10 +219,14 @@ int main() {
                             .tighten_domain(test::box({0, 0}, {1, 5}));
         check(S2 && close(S2->inf(), {0.0, 2.0}, 1e-12) && close(S2->sup(), {1.0, 3.0}, 1e-12),
               b + ": a sum");
-        const auto R2 =
-            LevelSet(sqrt(Expr::var(0)) - 2.0, 1, CompOp::eq).tighten_domain(test::box({0}, {10}));
+        const LevelSet root(sqrt(Expr::var(0)) - 2.0, 1, CompOp::eq);
+        const auto R2 = root.tighten_domain(test::box({1}, {10}));
         check(R2 && close(R2->inf(), {4.0}, 1e-12) && close(R2->sup(), {4.0}, 1e-12),
               b + ": a square root");
+        // at 0 the square root has no certified derivative: nothing is cut
+        const auto R0 = root.tighten_domain(test::box({0}, {10}));
+        check(R0 && close(R0->inf(), {0.0}) && close(R0->sup(), {10.0}),
+              b + ": an irregular tree cuts nothing");
         const auto E2 =
             LevelSet(exp(Expr::var(0)) - 1.0, 1, CompOp::eq).tighten_domain(test::box({-2}, {2}));
         check(E2 && close(E2->inf(), {0.0}, 1e-12) && close(E2->sup(), {0.0}, 1e-12),
