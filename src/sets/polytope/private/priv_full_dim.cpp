@@ -142,9 +142,13 @@ bool priv_polytope_full_dim_tolerance(const Polytope &P) {
 }
 
 bool priv_polytope_full_dim_halfspaces(const Polytope &P, double tol) {
-    // 1. the halfspaces
-    const HostH H = priv_host_h(P.constraints());
-    // 2. equalities leave no interior; else opposite rows must not touch and some slack must remain
+    // 1. the halfspaces; an exactly zero row 0 <= b would cap the slack of the program at b
+    HostH H = priv_host_h(P.constraints());
+    // 2. such rows go; one that no point satisfies leaves no set
+    if (priv_compact_zeros(H, 0.0)) {
+        return false;
+    }
+    // 3. equalities leave no interior; else opposite rows must not touch and some slack must remain
     return H.Ae.empty() && !aux_flat_pair(H, tol) && aux_slack_positive(H);
 }
 
