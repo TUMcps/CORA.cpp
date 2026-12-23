@@ -93,6 +93,9 @@ struct VerifyInputSolution {
     std::vector<double> w_lo, w_hi;
     std::vector<std::vector<double>> V;
     std::vector<double> Vs, rho;
+    /// The lower ends of the first order where it is an interval matrix (V[0] then its upper ends):
+    /// the substeps' input solution; empty for point orders.
+    std::vector<double> V_lo = {};
 };
 std::optional<VerifyInputSolution>
 priv_verify_input_solution(VerifyPowers &P, const std::vector<double> &s, double dt,

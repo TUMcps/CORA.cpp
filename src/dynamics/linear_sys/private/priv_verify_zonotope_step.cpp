@@ -55,6 +55,7 @@
 #include "dynamics/linear_sys/private/priv_krylov_rounding.h"
 #include "dynamics/linear_sys/private/priv_verify_correction.h"
 #include "dynamics/linear_sys/private/priv_verify_exp_ball.h"
+#include "dynamics/linear_sys/private/priv_verify_substeps.h"
 
 #include <algorithm>
 #include <cmath>
@@ -564,8 +565,15 @@ VerifyInputSolution aux_zero_input(int64_t n, int64_t p) {
 Vec aux_row_magnitudes(const std::optional<VerifyInputSolution> &input, int64_t n, int64_t p) {
     Vec vs(n, 0.0);
     for (int64_t l = 0; input && l < n; ++l) {
-        for (const Vec &V : input->V) {
-            vs[l] = vs[l] + aux_row_mag(V, l, p);
+        for (std::size_t i = 0; i < input->V.size(); ++i) {
+            const Vec &V = input->V[i];
+            // of an interval order the magnitudes max(|lo|, |hi|)
+            vs[l] =
+                vs[l] +
+                (i > 0 || input->V_lo.empty() ? aux_row_mag(V, l, p) : lean_sum(p, [&](int64_t j) {
+                    const std::size_t e = std::size_t(l * p + j);
+                    return lean_maximum(lean_absolute(input->V_lo[e]), lean_absolute(V[e]));
+                }));
         }
     }
     return vs;
@@ -603,6 +611,28 @@ struct InputOrders {
     Vec first, later;
 };
 
+/// Phi V_0 as an interval matrix (lower, upper ends): a point unless V_0 is an interval one.
+std::pair<Vec, Vec> aux_first_order(const State &st, const VerifyInputSolution &I, int64_t n,
+                                    int64_t p) {
+    if (I.V_lo.empty()) {
+        Vec X = aux_matmul(st.Phi, I.V[0], n, n, p);
+        return {X, std::move(X)};
+    }
+    // each entry summed from the last index, as CORALean's sumDown and sumUp
+    Vec lo(std::size_t(n) * p, 0.0), hi(std::size_t(n) * p, 0.0);
+    for (int64_t l = 0; l < n; ++l) {
+        for (int64_t k = n - 1; k >= 0; --k) {
+            const double x = st.Phi[std::size_t(l * n + k)];
+            for (int64_t j = 0; j < p; ++j) {
+                const std::size_t e = std::size_t(l * p + j), f = std::size_t(k * p + j);
+                lo[e] = lean_mul_lo(x, x, I.V_lo[f], I.V[0][f]) + lo[e];
+                hi[e] = lean_mul_hi(x, x, I.V_lo[f], I.V[0][f]) + hi[e];
+            }
+        }
+    }
+    return {std::move(lo), std::move(hi)};
+}
+
 /// step_verifyZonoInputStepFloat: the orders carried by Phi.
 InputOrders aux_input_orders(const State &st, const VerifyInputSolution &I, int64_t n, int64_t p) {
     InputOrders o{Vecs(), Vec(n, 0.0), Vec(n, 0.0)};
@@ -624,12 +654,12 @@ InputOrders aux_input_orders(const State &st, const VerifyInputSolution &I, int6
             }
             continue;
         }
-        const Vec X = aux_matmul(st.Phi, I.V[i], n, n, p);
-        // the first order: its columns are generators, its widths (0 at nearest) the box
+        // the first order: its columns (the upper ends) are generators, its widths the box
+        const auto [X_lo, X] = aux_first_order(st, I, n, p);
         for (int64_t l = 0; l < n; ++l) {
             o.first[l] = lean_sum(p, [&](int64_t j) {
-                const double x = X[std::size_t(l * p + j)];
-                return x - x;
+                const std::size_t e = std::size_t(l * p + j);
+                return X[e] - X_lo[e];
             });
         }
         for (int64_t j = 0; j < p; ++j) {
@@ -837,7 +867,7 @@ void VerifyZonotopeStepper::set_weight(LyapunovWeight weight) {
 
 // The step sizes ----------------------------------------------------------------------------------
 
-const VerifyZonoStepCache *VerifyZonotopeStepper::level(double dt, bool full) {
+const VerifyZonoStepCache *VerifyZonotopeStepper::level(double dt, bool full, bool substeps) {
     // 1. a step size that is not positive has no enclosures
     if (!(0 < dt)) {
         return nullptr;
@@ -853,8 +883,33 @@ const VerifyZonoStepCache *VerifyZonotopeStepper::level(double dt, bool full) {
     if (full && !L.F_done) {
         build_curvature(L);
     }
-    // 5. none if one of them is not computed
-    return !L.ball || !L.input || !L.gu_ok || (full && (!L.F || (speed_ && !L.G))) ? nullptr : &L;
+    // 5. where one of them is not computed, from substeps, if the caller takes those
+    const bool refused = !L.ball || !L.input || !L.gu_ok || (full && (!L.F || (speed_ && !L.G)));
+    return !refused ? &L : (substeps ? substep_level(dt, full) : nullptr);
+}
+
+const VerifyZonoStepCache *VerifyZonotopeStepper::substep_level(double dt, bool full) {
+    // 1. the enclosures of the step size from substeps, computed once
+    const auto [at, fresh] = substeps_.try_emplace({dt, full});
+    // 2. computed where it is new
+    if (fresh) {
+        at->second = build_substeps(dt, full);
+    }
+    // 3. none: the step size has no enclosures
+    return at->second ? &*at->second : nullptr;
+}
+
+std::optional<VerifyZonoStepCache> VerifyZonotopeStepper::build_substeps(double dt, bool full) {
+    // 1. the enclosures of dt composed from those of the substeps
+    std::optional<VerifyZonoStepCache> L =
+        priv_verify_substeps(powers_, sys_.A, s_, {u0_, MU_, sys_.p, has_u_}, dt, full);
+    // 2. G only for the curvature from the speed, the row magnitudes of the input's orders
+    if (L) {
+        L->G = speed_ ? std::move(L->G) : std::nullopt;
+        L->vs = aux_row_magnitudes(L->input, sys_.n, sys_.p);
+    }
+    // 3. as the enclosures of a step size
+    return L;
 }
 
 void VerifyZonotopeStepper::build_curvature(VerifyZonoStepCache &L) {

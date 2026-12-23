@@ -145,17 +145,25 @@ void sets_that_are_not_finite_are_refused(const std::string &b) {
     if (b == "lean") {
         return; // no matrix exponential
     }
-    refused(b + ": x' = 800 x", 800, alg::Standard{.time_step = 0.1});
-    refused(b + ": x' = -800 x", -800, alg::Standard{.time_step = 1});
+    // ||A|| time_step above 2^16: no substeps reach it
+    refused(b + ": x' = 1e6 x", 1e6, alg::Standard{.time_step = 0.1});
+    refused(b + ": x' = -1e5 x", -1e5, alg::Standard{.time_step = 1});
+    // below, substeps enclose e^{A time_step} (80 and 800), and only a state that overflows raises
+    check(std::isfinite(last(-800, 1, {.time_step = 0.1})), b + ": x' = -800 x, substeps");
+    check(test::raises([&] { (void)last(800, 1, {.time_step = 0.1}); }, Error::reach_set_explosion,
+                       "t_final"),
+          b + ": x' = 800 x, a state that overflows");
     check(std::isfinite(last(-800, 1, {.time_step = 0.001})), b + ": x' = -800 x, a smaller step");
     check(std::isfinite(last(800, 0.5, {.time_step = 0.001})),
           b + ": x' = 800 x, a smaller horizon");
     // with an input set, and from a polynomial zonotope
     const LinearSys sys(Tensor({{800.0}}), Tensor({{1.0}}));
-    check(explodes([&] {
-              (void)sys.reach({.initial_set = X0, .input_set = X0, .t_final = 1},
-                              alg::Standard{.time_step = 0.1});
-          }),
+    check(test::raises(
+              [&] {
+                  (void)sys.reach({.initial_set = X0, .input_set = X0, .t_final = 1},
+                                  alg::Standard{.time_step = 0.1});
+              },
+              Error::reach_set_explosion, "t_final"),
           b + ": an input set");
     const ReachProblem<PolyZonotope> poly{.initial_set = PolyZonotope(X0), .t_final = 1};
     check(explodes([&] { (void)sys.reach(poly, alg::Standard{.time_step = 0.1}); }),
