@@ -1,44 +1,47 @@
 // priv_check_flow - the sets whose flow may cross a hyperplane or level set guard
 //
-// The normal of the guard is turned to point out of the invariant (judged at the center of the
-// first set; for a linear flow with `certified`, by a row of the invariant, and no filtering if no
-// row certifies a side). A set is kept if the flow at the center of its projection onto the
-// hyperplane points along the normal, or else if the flow over a box of the projection (in the
-// Gram-Schmidt basis of the normal, reduced by PCA to order 1) can: sup(a'(A x + u)) > 0 for x in
-// it and u in U. For a nonlinear flow a' f is bounded over that box by the second-order Taylor
-// form with the Hessian over the box, which is exact for an affine f (docs/cora-differences.md).
-// With `certified` a linear flow drops a set only where the flow set is certified strictly inward
-// (dropping at sup <= 0 would lose a run tangential to the guard).
+// A set is left out only where certainly no jump leaves it through the guard, for runs whose stay
+// before the jump has a positive length. For a nonlinear flow the functions h are those that are
+// at most 0 on the invariant and at least 0 on the guard: a row of the invariant whose negation is
+// a row of the guard, or a constraint of one whose negation is written as one of the other. The set
+// is left out if for one of them no point of the box of its zonotope has h = 0, or the growth
+// sum_j dh/dx_j f_j over that box, cut to h = 0, is certified below 0. A run that only touches the
+// guard is kept. For a linear flow the guard normal is turned by a row of the invariant (none: no
+// set is left out) and a set is left out if the flow over its projection onto the hyperplane is
+// certified strictly inward (docs/cora-differences.md).
 //
 // Syntax:
-//           std::vector<Set> P = priv_check_flow(loc, guard, R, U);
-//           std::vector<Set> P = priv_check_flow(loc, guard, R, U, certified);
 //           std::vector<Set> P = priv_check_flow(loc, guard, R, U_state);
+//           bool in = priv_flow_inward(invariant, sys, U, guard, Z);
 //
 // Inputs:
 //           loc - the location
-//           guard - a hyperplane guard (one equality, maybe inequalities)
+//           guard - a hyperplane guard (one equality, maybe inequalities) or a level set
 //           R - the sets that meet it
-//           U - the input set in the state space (B U + c), or that of f
-//           certified - true: orientation by an invariant row, strict drop; optional, default true
-//           U_state - the input set in the state space, as U
+//           U_state - the input set in the state space (B U + c), or that of f
+//           invariant - the invariant of the location
+//           sys - the nonlinear flow
+//           U - its input set
+//           Z - the zonotope of a set
 //
 // Outputs:
 //           P - the sets of R that the flow may carry through the guard, in their order
+//           in - whether the flow points into the invariant wherever Z meets the guard
 //
-// See also: priv_guard_intersect
+// See also: priv_guard_intersect, priv_sound_poly.cpp
 //
 // References: none (CORA cites only a thesis; the paper behind its chapter has no such check)
 
-// Authors:       Claude Opus 5.5
+// Authors:       Claude Opus 5.5, Claude Sonnet 5.6
 // Written:       09-November-2026
-// Last update:   19-November-2026
+// Last update:   23-December-2026
 // Reviewed:      ---
 
 // CORA authors: Niklas Kochdumper
 // CORA: hybridDynamics/@location/checkFlow.m
 // CORALean: HybridDynamics/Operations/CheckFlowFloat.lean
 // CORALean: HybridDynamics/Operations/LocationGuardOrientFloat.lean
+// CORALean: HybridDynamics/Operations/GuardRegionInwardFloat.lean
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
@@ -46,22 +49,24 @@
 #include "cora/dynamics/hybrid_automaton/location/location.h"
 #include "cora/dynamics/linear_sys/linear_sys.h"
 #include "cora/dynamics/nonlinear_sys/nonlinear_sys.h"
-#include "cora/global/error.h"
 #include "cora/global/expr.h"
 #include "cora/global/tensor/tensor.h"
-#include "cora/global/tensor/tolerance.h"
+#include "cora/sets/interval/interval.h"
 #include "cora/sets/level_set/level_set.h"
 #include "cora/sets/polytope/polytope.h"
 #include "cora/sets/set.h"
-#include "cora/sets/taylm/taylm.h"
 #include "cora/sets/zonotope/zonotope.h"
 #include "dynamics/hybrid_automaton/location/private/priv.h"
+#include "dynamics/hybrid_automaton/location/private/priv_float_con_zonotope.h"
+#include "dynamics/linear_sys/private/priv_krylov_rounding.h"
+#include "global/expr/private/priv_dyn_expr.h"
+#include "sets/level_set/private/priv_tighten_float.h"
 
 #include <algorithm>
-#include <array>
-#include <cmath>
 #include <cstddef>
 #include <cstdint>
+#include <iterator>
+#include <memory>
 #include <optional>
 #include <utility>
 #include <variant>
@@ -75,24 +80,6 @@ namespace cora::dynamics {
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
 namespace {
-
-/// Whether a'x <= d holds at the point x up to 100 eps.
-bool aux_below(const Tensor &a, double d, const Tensor &x) {
-    return a.matrix_transpose().matmul(x).item() <= d + numerics::kGuardSide;
-}
-
-/// The unit normal a and offset d of the guard, turned so that a points out of the invariant.
-std::pair<Tensor, double> aux_outward(const Location &loc, const Polytope &guard,
-                                      const Set &first) {
-    auto [a, d] = priv_hyperplane(guard);
-    const Tensor c = first->center();
-    const bool inside = priv_region_contains(loc.invariant(), c);
-    // the normal is flipped when the center is inside the invariant xor below the hyperplane
-    if (inside != aux_below(a, d, c.expand_dims(-1))) {
-        return {-a, -d};
-    }
-    return {a, d};
-}
 
 /// The guard normal n and offset g as they are, or negated,
 /// whichever an inequality row of the invariant certifies (the row equal to it with a right-hand
@@ -131,71 +118,194 @@ std::optional<std::pair<Tensor, double>> aux_oriented_by_row(const Location &loc
 }
 
 
-// The flow over a set -----------------------------------------------------------------------------
+// The functions of a guard ------------------------------------------------------------------------
 
-/// An upper bound of a' f(z) over z in R x box(U): the second-order Taylor form at the center,
-/// a' f(z_c) + |a' J(z_c) G| 1 + 1/2 sum_i |a_i| g' max|H_i(Z)| g with g the interval radius of Z;
-/// exact for an affine f.
-double aux_nonlinear_flow_bound(const NonlinearSys &sys, const Tensor &a, const Zonotope &R,
-                                const Zonotope &U) {
-    const bool inputs = sys.input_dim() > 0;
-    const Zonotope Ubox = U.interval().zonotope();
-    const Zonotope Z = inputs ? R.cart_prod(Ubox) : R;
-    const std::optional<Tensor> Ubox_center =
-        inputs ? std::optional<Tensor>(Ubox.center()) : std::nullopt;
-    // the value and the linear part at the center
-    const Tensor a_t = a.matrix_transpose();
-    const Jacobians J = sys.jacobian(R.center(), Ubox_center);
-    const Tensor AB = inputs ? Tensor::concat({J.x, J.u}, -1) : J.x;
-    double bound = a_t.matmul(sys.dynamics(R.center(), Ubox_center).expand_dims(-1)).item() +
-                   a_t.matmul(AB).matmul(Z.generators().matrix_transpose()).abs().sum().item();
-    // the remainder by the Hessian over the interval enclosure of Z
-    const Interval box = Z.interval();
-    const int64_t n = sys.dim(), m = sys.input_dim(), dz = n + m;
-    // the ranges take columns
-    const Tensor lo = box.inf().expand_dims(-1), hi = box.sup().expand_dims(-1);
-    const Range x_box(lo.slice(-2, 0, n), hi.slice(-2, 0, n));
-    const std::optional<Range> u_box =
-        inputs ? std::optional<Range>(Range(lo.slice(-2, n, dz), hi.slice(-2, n, dz)))
-               : std::nullopt;
-    const std::vector<std::optional<Range>> H = sys.hessian_enclosure(x_box, u_box);
-    const std::vector<double> g = Z.generators().matrix_transpose().abs_sum().data(), w = a.data();
-    for (int64_t i = 0; i < n; ++i) {
-        for (int64_t j = 0; j < dz; ++j) {
-            for (int64_t k = 0; k < dz; ++k) {
-                if (const auto &h = H[std::size_t((i * dz + j) * dz + k)]) {
-                    bound += 0.5 * std::abs(w[std::size_t(i)]) * g[std::size_t(j)] *
-                             g[std::size_t(k)] *
-                             std::max(std::abs(h->lo.item()), std::abs(h->hi.item()));
-                }
-            }
+using tensor::DynExpr;
+using tensor::DynNode;
+
+/// The node of the operation on a and b.
+DynExpr aux_node(DynNode::Op op, DynExpr a = nullptr, DynExpr b = nullptr, double value = 0,
+                 int index = 0) {
+    return std::make_shared<const DynNode>(DynNode{op, value, index, std::move(a), std::move(b)});
+}
+
+/// Whether two trees agree in every node, constants as numbers.
+bool aux_same(const DynExpr &a, const DynExpr &b) {
+    if (a == nullptr || b == nullptr) {
+        return a == b;
+    }
+    return a->op == b->op && a->value == b->value && a->index == b->index && aux_same(a->a, b->a) &&
+           aux_same(a->b, b->b);
+}
+
+/// The halfspaces c'x <= d of the rows of a polytope, an equality as two.
+std::vector<std::pair<std::vector<double>, double>> aux_halfspaces(const Polytope &P) {
+    const HostRows rows = priv_float_rows(P);
+    std::vector<std::pair<std::vector<double>, double>> out;
+    for (std::size_t i = 0; i < rows.A.size(); ++i) {
+        out.emplace_back(rows.A[i], rows.b[i]);
+    }
+    for (std::size_t i = 0; i < rows.Ae.size(); ++i) {
+        std::vector<double> negated = rows.Ae[i];
+        for (double &x : negated) {
+            x = -x;
+        }
+        out.emplace_back(rows.Ae[i], rows.be[i]);
+        out.emplace_back(std::move(negated), -rows.be[i]);
+    }
+    return out;
+}
+
+/// The tree of c'x - d, zero coefficients left out.
+DynExpr aux_row_tree(const std::vector<double> &c, double d) {
+    DynExpr sum = aux_node(DynNode::Op::zero);
+    for (std::size_t j = 0; j < c.size(); ++j) {
+        if (c[j] != 0.0) {
+            const DynExpr term =
+                aux_node(DynNode::Op::mul, aux_node(DynNode::Op::constant, nullptr, nullptr, c[j]),
+                         aux_node(DynNode::Op::x, nullptr, nullptr, 0, int(j)));
+            sum = aux_node(DynNode::Op::add, sum, term);
         }
     }
-    return bound;
+    return aux_node(DynNode::Op::sub, sum, aux_node(DynNode::Op::constant, nullptr, nullptr, d));
+}
+
+/// The functions that the constraints of a level set bound by zero, both signs of an equality;
+/// constraints without a tree left out.
+std::vector<DynExpr> aux_signed(const LevelSet &G) {
+    std::vector<DynExpr> out;
+    for (std::size_t i = 0; i < G.equations().size(); ++i) {
+        const std::optional<DynExpr> f = tensor::priv_dyn_expr(G.equations()[i]);
+        if (!f) {
+            continue;
+        }
+        out.push_back(*f);
+        if (G.comp_ops()[i] == CompOp::eq) {
+            out.push_back(aux_node(DynNode::Op::neg, *f));
+        }
+    }
+    return out;
+}
+
+/// Functions at most 0 on the invariant and at least 0 on the guard.
+std::vector<DynExpr> aux_outward(const Region &invariant, const Region &guard) {
+    std::vector<DynExpr> out;
+    const auto *P = std::get_if<Polytope>(&invariant);
+    const auto *Q = std::get_if<Polytope>(&guard);
+    // rows of the invariant whose negation bounds the guard
+    if (P != nullptr && Q != nullptr) {
+        const auto rows = aux_halfspaces(*Q);
+        for (const auto &[c, d] : aux_halfspaces(*P)) {
+            const bool opposed = std::any_of(rows.begin(), rows.end(), [&](const auto &s) {
+                for (std::size_t j = 0; j < c.size(); ++j) {
+                    if (!(s.first[j] == -c[j])) {
+                        return false;
+                    }
+                }
+                return s.second <= -d;
+            });
+            if (opposed) {
+                out.push_back(aux_row_tree(c, d));
+            }
+        }
+        return out;
+    }
+    // constraints of the invariant whose negation is written as one of the guard
+    const auto *G = std::get_if<LevelSet>(&invariant);
+    const auto *H = std::get_if<LevelSet>(&guard);
+    if (G == nullptr || H == nullptr) {
+        return out;
+    }
+    const std::vector<DynExpr> others = aux_signed(*H);
+    for (const DynExpr &h : aux_signed(*G)) {
+        const bool opposed = std::any_of(others.begin(), others.end(), [&](const DynExpr &g) {
+            return aux_same(g, aux_node(DynNode::Op::neg, h)) ||
+                   aux_same(h, aux_node(DynNode::Op::neg, g));
+        });
+        if (opposed) {
+            out.push_back(h);
+        }
+    }
+    return out;
+}
+
+
+// The growth along the flow -----------------------------------------------------------------------
+
+/// An upper bound of sum_j dh/dx_j f_j over the box x of the states and u of the inputs; none
+/// unless every tree is certified defined there.
+std::optional<double> aux_flow_up(const std::vector<DynExpr> &f, const DynExpr &h,
+                                  const std::vector<Iv> &x, const std::vector<Iv> &u) {
+    std::vector<Iv> z = x;
+    z.insert(z.end(), u.begin(), u.end());
+    tensor::DynRanges of_h, of_f;
+    if (!tensor::priv_dyn_regular(h, x, of_h)) {
+        return std::nullopt;
+    }
+    double sum = 0.0;
+    for (std::size_t j = x.size(); j-- > 0;) {
+        const DynExpr slope = tensor::priv_dyn_diff(h, int(j));
+        tensor::DynRanges slope_ranges;
+        if (!tensor::priv_dyn_regular(slope, x, slope_ranges) ||
+            !tensor::priv_dyn_regular(f[j], z, of_f)) {
+            return std::nullopt;
+        }
+        const Iv a = tensor::priv_dyn_range(slope, x, slope_ranges);
+        const Iv b = tensor::priv_dyn_range(f[j], z, of_f);
+        // the products rounded up, summed from the last state
+        sum = lean_mul_hi(a.lo, a.hi, b.lo, b.hi) + sum;
+    }
+    return sum;
+}
+
+/// The intervals of a box.
+std::vector<Iv> aux_box(const Interval &I) {
+    const std::vector<double> lo = I.inf().data(), hi = I.sup().data();
+    std::vector<Iv> out;
+    out.reserve(lo.size());
+    for (std::size_t i = 0; i < lo.size(); ++i) {
+        out.push_back({lo[i], hi[i]});
+    }
+    return out;
+}
+
+
+// The trees of the flow ---------------------------------------------------------------------------
+
+/// The trees of the flow of sys; none if one of its operations has no tree.
+std::optional<std::vector<DynExpr>> aux_trees(const NonlinearSys &sys) {
+    std::vector<DynExpr> f;
+    for (const tensor::Expr &e : sys.expressions()) {
+        const std::optional<DynExpr> tree = tensor::priv_dyn_expr(e);
+        if (!tree) {
+            return std::nullopt;
+        }
+        f.push_back(*tree);
+    }
+    return f;
+}
+
+
+// The test of a function --------------------------------------------------------------------------
+
+/// Whether h = 0 has no point in the box x, or the growth of h along the flow is below 0 at them.
+bool aux_inward_at(const std::vector<DynExpr> &f, const DynExpr &h, const std::vector<Iv> &x,
+                   const std::vector<Iv> &u) {
+    const std::optional<std::vector<Iv>> on_guard = priv_tighten_float(h, x);
+    if (!on_guard) {
+        return true;
+    }
+    const std::optional<double> up = aux_flow_up(f, h, *on_guard, u);
+    return up && *up < 0;
 }
 
 
 // The test of a set -------------------------------------------------------------------------------
 
-/// Whether the flow may point along a at some point of the set projected onto the hyperplane;
-/// false if a member of a bundle is certified to have no outward flow.
+/// Whether the flow set of some zonotope of S, projected onto a'x = d, reaches a flow along a of at
+/// least 0; false if a member of a bundle is certified to have no outward flow.
 bool aux_flow_along(const Location &loc, const Tensor &a, double d, const Set &S,
-                    const Zonotope &U_state, bool strict) {
-    if (const auto *sys = std::get_if<NonlinearSys>(&loc.flow())) {
-        // the fast test at the projected center, then the bound over the reduced projection
-        const Tensor P = a.eye_like(a.shape()[0]) - a.matmul(a.matrix_transpose());
-        const Tensor c = P.matmul(S->center().expand_dims(-1)) + a * d;
-        if (a.matrix_transpose()
-                .matmul(priv_flow_at(loc, c.squeeze(-1), U_state).expand_dims(-1))
-                .item() > 0) {
-            return true;
-        }
-        const Zonotope Z = priv_zonotopes(S).front().linear_map(P) + (a * d).squeeze(-1);
-        const Tensor B = priv_basis_of(a);
-        const Zonotope R = Z.linear_map(B.matrix_transpose()).reduce_pca().linear_map(B);
-        return aux_nonlinear_flow_bound(*sys, a, R, U_state) > 0;
-    }
-    // a linear flow is tested on each zonotope of the set
+                    const Zonotope &U_state) {
     const Tensor &A = priv_flow_matrix(loc);
     const Tensor P = A.eye_like() - a.matmul(a.matrix_transpose());
     const int64_t n = A.shape()[0];
@@ -217,78 +327,45 @@ bool aux_flow_along(const Location &loc, const Tensor &a, double d, const Set &S
             continue;
         }
         // the flow set A proj + V, bounded from above along the normal
-        const double up = proj.linear_map(A).plus(U_state).support_function(a.squeeze(-1)).item();
-        if (strict ? up < 0 : up <= 0) {
+        if (proj.linear_map(A).plus(U_state).support_function(a.squeeze(-1)).item() < 0) {
             return false;
         }
     }
     return true;
 }
 
-
-// The flow along a level set ----------------------------------------------------------------------
-
-/// +1 if g >= 0 is outside the invariant, -1 if g < 0 is, by the first set.
-double aux_outside(const Location &loc, const LevelSet &guard, const Set &first) {
-    const Tensor c = first->center();
-    const double g = guard.fun_han(c).item();
-    if (priv_region_contains(loc.invariant(), c)) {
-        return g > 0 ? -1.0 : 1.0;
-    }
-    return g <= 0 ? -1.0 : 1.0;
-}
-
-/// outside * grad g(x)' f(x, u) at the point c of the set with the input at the center of U.
-double aux_level_flow_at(const NonlinearSys &sys, const LevelSet &guard, double outside,
-                         const Tensor &c, const Zonotope &U_state) {
-    const std::vector<double> x = c.data();
-    const std::vector<double> f =
-        (sys.input_dim() == 0 ? sys.dynamics(c) : sys.dynamics(c, U_state.center())).data();
-    double flow = 0;
-    // sum_j dg/dx_j f_j
-    for (int64_t j = 0; j < sys.dim(); ++j) {
-        flow += guard.gradient(0, j).eval(x) * f[std::size_t(j)];
-    }
-    return outside * flow;
-}
-
-/// Whether the flow may point out along the gradient at some point of the set S: the fast test at
-/// the center, then the upper bound of outside * grad g' f over the PCA box of S by Taylor
-/// models.
-bool aux_level_flow_along(const Location &loc, const LevelSet &guard, double outside, const Set &S,
-                          const Zonotope &U_state) {
+/// Whether the flow of a nonlinear location may carry some zonotope of S through the guard.
+bool aux_may_leave(const Location &loc, const Region &guard, const Set &S,
+                   const Zonotope &U_state) {
     const auto *sys = std::get_if<NonlinearSys>(&loc.flow());
     if (sys == nullptr) {
-        CORA_FAIL(Error::not_supported, "a level set guard is supported for a nonlinear flow only");
-    }
-    if (aux_level_flow_at(*sys, guard, outside, S->center(), U_state) > 0) {
         return true;
     }
-    // the models of the states and, if there are inputs, of the input interval
-    const Zonotope R = priv_zonotopes(S).front().reduce_pca();
-    const std::vector<Taylm> t = sys->input_dim() > 0
-                                     ? Taylm::from_zonotope_and_box(R, U_state.interval())
-                                     : Taylm::from_zonotope(R);
-    // outside * sum_j grad_j(tay) f_j(tay, u)
-    Taylm flow = Taylm::constant(0.0, t.front().num_vars());
-    for (int64_t j = 0; j < sys->dim(); ++j) {
-        flow = flow.plus(Taylm::evaluate(guard.gradient(0, j), t)
-                             .times(Taylm::evaluate(sys->expressions()[std::size_t(j)], t)));
-    }
-    // the upper bound of outside * flow, from the bound of flow on the side of its sign
-    const std::array<double, 2> range = flow.bounds();
-    return (outside > 0 ? range[1] : -range[0]) > 0;
+    const std::optional<Zonotope> U =
+        sys->input_dim() > 0 ? std::optional<Zonotope>(U_state) : std::nullopt;
+    const std::vector<Zonotope> members = priv_zonotopes(S);
+    return std::none_of(members.begin(), members.end(), [&](const Zonotope &Z) {
+        return priv_flow_inward(loc.invariant(), *sys, U, guard, Z);
+    });
 }
 
-/// The sets whose flow is not certified inward, the normal oriented by a row of the invariant; all
-/// of them where no row certifies a side.
-std::vector<Set> aux_certified(const Location &loc, const Polytope &guard,
-                               const std::vector<Set> &R, const Zonotope &U_state) {
+/// The sets of R that pass the test, in their order.
+template <class F>
+std::vector<Set> aux_kept(const std::vector<Set> &R, F keep) {
+    std::vector<Set> out;
+    std::copy_if(R.begin(), R.end(), std::back_inserter(out), keep);
+    return out;
+}
+
+/// The sets whose linear flow is not certified inward, the normal oriented by a row of the
+/// invariant; all of them where no row certifies a side.
+std::vector<Set> aux_linear(const Location &loc, const Polytope &guard, const std::vector<Set> &R,
+                            const Zonotope &U_state) {
     const auto oriented = aux_oriented_by_row(loc, guard);
     if (!oriented) {
         return R;
     }
-    return priv_check_flow_outward(loc, oriented->first, oriented->second, R, U_state, true);
+    return priv_check_flow_outward(loc, oriented->first, oriented->second, R, U_state);
 }
 
 } // namespace
@@ -296,61 +373,44 @@ std::vector<Set> aux_certified(const Location &loc, const Polytope &guard,
 
 // ===========================================  MAIN  =========================================== //
 
-/// The sets of R whose flow may point along the outward normal a of the hyperplane a'x = d,
-/// in their order; `strict` drops a linear flow's set only at a flow certified below 0, else at
-/// at most 0.
-std::vector<Set> priv_check_flow_outward(const Location &loc, const Tensor &a, double d,
-                                         const std::vector<Set> &R, const Zonotope &U_state,
-                                         bool strict) {
-    // 1. the sets that stay
-    std::vector<Set> out;
-    // 2. a set stays where its flow may point along the normal
-    for (const Set &S : R) {
-        if (aux_flow_along(loc, a, d, S, U_state, strict)) {
-            out.push_back(S);
-        }
+bool priv_flow_inward(const Region &invariant, const NonlinearSys &sys,
+                      const std::optional<Zonotope> &U, const Region &guard, const Zonotope &Z) {
+    // 1. the trees of the flow
+    const std::optional<std::vector<DynExpr>> f = aux_trees(sys);
+    // 2. no certificate without them
+    if (!f) {
+        return false;
     }
-    // 3. the sets that stay
-    return out;
+    // 3. the boxes of the set and of the inputs
+    const std::vector<Iv> x = aux_box(Z.interval());
+    const std::vector<Iv> u = U ? aux_box(U->interval()) : std::vector<Iv>{};
+    // 4. the functions that bound the invariant and the guard from opposite sides
+    const std::vector<DynExpr> outward = aux_outward(invariant, guard);
+    // 5. whether one certifies it
+    return std::any_of(outward.begin(), outward.end(),
+                       [&](const DynExpr &h) { return aux_inward_at(*f, h, x, u); });
 }
 
-/// The sets of R whose flow along the outward gradient of the level set guard may be positive, by
-/// the flow at the center, else by Taylor models over the PCA box of the set; the orientation of
-/// the guard is decided by the center of the first set.
+std::vector<Set> priv_check_flow_outward(const Location &loc, const Tensor &a, double d,
+                                         const std::vector<Set> &R, const Zonotope &U_state) {
+    // 1. a set stays unless its flow is certified strictly against the normal
+    return aux_kept(R, [&](const Set &S) { return aux_flow_along(loc, a, d, S, U_state); });
+}
+
 std::vector<Set> priv_check_flow(const Location &loc, const LevelSet &guard,
                                  const std::vector<Set> &R, const Zonotope &U_state) {
-    // 1. refused unless the guard is one constraint
-    if (guard.num_equations() != 1) {
-        CORA_FAIL(Error::not_supported, "a level set guard needs exactly one constraint");
-    }
-    // 2. the orientation of the guard by the first set
-    const double outside = aux_outside(loc, guard, R.front());
-    // 3. the sets that stay
-    std::vector<Set> out;
-    // 4. a set stays where its flow may point out along the gradient
-    for (const Set &S : R) {
-        if (aux_level_flow_along(loc, guard, outside, S, U_state)) {
-            out.push_back(S);
-        }
-    }
-    // 5. the sets that stay
-    return out;
+    // 1. a set stays unless the flow certainly points into the invariant
+    return aux_kept(R, [&](const Set &S) { return aux_may_leave(loc, Region(guard), S, U_state); });
 }
 
-/// The sets of R whose flow may point into the hyperplane guard. With `certified`, a linear flow
-/// orients the normal by an invariant row (none: no set is dropped) and drops a set only where the
-/// flow is certified inward.
 std::vector<Set> priv_check_flow(const Location &loc, const Polytope &guard,
-                                 const std::vector<Set> &R, const Zonotope &U_state,
-                                 bool certified) {
-    // 1. a linear flow with the certified check: the normal oriented by a row of the invariant
-    if (certified && std::holds_alternative<LinearSys>(loc.flow())) {
-        return aux_certified(loc, guard, R, U_state);
+                                 const std::vector<Set> &R, const Zonotope &U_state) {
+    // 1. a linear flow: the normal oriented by a row of the invariant
+    if (std::holds_alternative<LinearSys>(loc.flow())) {
+        return aux_linear(loc, guard, R, U_state);
     }
-    // 2. the normal turned out of the invariant, judged at the center of the first set
-    const auto [a, d] = aux_outward(loc, guard, R.front());
-    // 3. the sets whose flow may point along it
-    return priv_check_flow_outward(loc, a, d, R, U_state, false);
+    // 2. a nonlinear flow: the sets it may carry through the guard
+    return aux_kept(R, [&](const Set &S) { return aux_may_leave(loc, Region(guard), S, U_state); });
 }
 
 } // namespace cora::dynamics

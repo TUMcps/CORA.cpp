@@ -525,8 +525,7 @@ std::vector<GuardJump> aux_jumps(const Location &loc, int64_t index, const Guard
     // without the time-point swap the intervals of the enclosures are dense
     const bool dense = !alg.time_point_swap;
     for (const GuardIntersection &g :
-         priv_guard_intersect(loc, hits, R, U_state, alg.guard_intersect, alg.check_flow, dense,
-                              alg.check_flow_certified)) {
+         priv_guard_intersect(loc, hits, R, U_state, alg.guard_intersect, alg.check_flow, dense)) {
         const Transition &trans = loc.transitions()[std::size_t(g.transition)];
         const std::vector<TimeRange> &times =
             hits.time_point ? R.time_point_times : R.time_interval_times;

@@ -31,7 +31,7 @@
 //             location; final_locations the locations where the analysis stops
 //           alg - alg::HybridStandard (default): reads time_step (one, or one per location), flow
 //             (the algorithm of the flows: none for the default of each class, one, or one per
-//             location), guard_intersect, check_flow, time_point_swap and check_flow_certified
+//             location), guard_intersect, check_flow and time_point_swap
 //           specs - the specifications, each with the locations where it holds (none listed:
 //             everywhere); optional, default: none
 //           custom - an algorithm of one's own, a struct with name, fields() and run; the checks
@@ -247,8 +247,7 @@ HybridReachSet HybridAutomaton::reach(const HybridReachProblem &problem,
 
     // 1. the algorithm of the standard form
     const auto &a = std::get<alg::HybridStandard>(alg);
-    // 2. the proven visits: over polynomial zonotopes for level sets and poly steps, else over
-    // zonotopes, by default for the data of the lean backend
+    // 2. the proven visits: over polynomial zonotopes if asked for, else over zonotopes (lean)
     const std::unique_ptr<SoundPolyReach> poly =
         priv_takes_sound_poly(locations_, problem, a)
             ? std::make_unique<SoundPolyReach>(locations_, problem, a)

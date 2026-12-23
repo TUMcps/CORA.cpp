@@ -8,7 +8,7 @@
 
 // Authors:       Claude Sonnet 5.5
 // Written:       11-November-2026
-// Last update:   09-December-2026
+// Last update:   23-December-2026
 // Reviewed:      ---
 
 // CORA authors: Niklas Kochdumper, Mark Wetzlinger
@@ -43,6 +43,7 @@
 #include <cmath>
 #include <cstddef>
 #include <cstdint>
+#include <functional>
 #include <optional>
 #include <string>
 #include <vector>
@@ -116,34 +117,47 @@ void the_circle_is_hit_by_the_crossing_sets(const std::string &b) {
     check(priv_region_empty(LevelSet::empty(2)), b + ": the empty level set is");
 }
 
-/// The flow check keeps a set that moves out through the circle and drops one that moves in.
+/// The flow check keeps a set that may leave through the circle and drops one that moves in or
+/// does not meet it.
 void the_flow_decides(const std::string &b) {
     const Location loc = particle(true);
     const LevelSet guard(circle(), 2, CompOp::eq);
     const Zonotope U(vec({0.0}), Tensor({{0.1}}));
-    // the first set, inside the disc, orients the guard; (1, 0) flows out, (-1, 0) flows in
-    const std::vector<Set> sets{box_at(0.5, 0.0), box_at(1.0, 0.0), box_at(-1.0, 0.0)};
+    // (1, 0) flows out, (-1, 0) flows in, (0.5, 0) is off the circle
+    const std::vector<Set> sets{box_at(1.0, 0.0), box_at(-1.0, 0.0), box_at(0.5, 0.0)};
     const std::vector<Set> kept = priv_check_flow(loc, guard, sets, U);
-    check(kept.size() == 2, b + ": the set moving in is dropped");
-    // the property: every kept set has a point where the flow is outward
-    for (const Set &S : kept) {
-        check(S->center().data()[0] > 0, b + ": a kept set is on the right");
-    }
-    // at the top the center flow is 0 but the box has points that move out: the set stays
-    const std::vector<Set> top{box_at(0.5, 0.0), box_at(0.0, 1.0)};
-    check(priv_check_flow(loc, guard, top, U).size() == 2, b + ": a set that may move out stays");
+    check(kept.size() == 1 && kept.front()->center().data()[0] > 0,
+          b + ": the set moving in and the set inside are dropped");
+    // at the top the center flow is tangential but the box has points that move out: the set stays
+    check(priv_check_flow(loc, guard, {box_at(0.0, 1.0)}, U).size() == 1,
+          b + ": a set that may move out stays");
 }
 
-/// A hyperplane guard of a nonlinear flow: where the center flow is not outward, the bound over
-/// the projected set decides. The flow (1 + u, 0) with |u| <= 0.1 crosses x = 1 only rightward.
-void the_flow_bound_on_a_hyperplane(const std::string &b) {
-    const Location loc = particle(false);
-    const Zonotope U(vec({0.0}), Tensor({{0.1}}));
-    const std::vector<Set> sets{box_at(0.95, 0.0)};
-    check(priv_check_flow_outward(loc, column({1.0, 0.0}), 1.0, sets, U, false).size() == 1,
-          b + ": the set moving out through x = 1 is kept");
-    check(priv_check_flow_outward(loc, column({-1.0, 0.0}), -1.0, sets, U, false).empty(),
-          b + ": no point of the set moves left: the bound drops it");
+/// The location with the invariant x <= 1, y <= 0, the flow (x' , 0) and no transitions.
+Location corner(const std::function<Expr(const std::vector<Expr> &)> &speed) {
+    const NonlinearSys sys(
+        [speed](const std::vector<Expr> &x) { return std::vector<Expr>{speed(x), Expr(0.0)}; }, 2);
+    return Location("corner", Polytope(Tensor({{1.0, 0.0}, {0.0, 1.0}}), vec({1.0, 0.0})), {}, sys);
+}
+
+/// A hyperplane guard of a nonlinear flow. The guard is turned by a row of the invariant, not by
+/// the center of a set, and a set is left out only where the flow is certified inward.
+void the_test_on_a_hyperplane(const std::string &b) {
+    const Tensor none = Tensor::zeros({0, 2});
+    const Polytope guard(none, Tensor::zeros({0}), Tensor({{1.0, 0.0}}), vec({1.0}));
+    const Zonotope U(vec({0.0}), Tensor::zeros({0, 1}));
+    // the center (0.9, 0.1) violates y <= 0: the runs from y < 0 still jump at x = 1
+    const Set box = Zonotope(vec({0.9, 0.1}), Tensor({{0.1, 0.0}, {0.0, 0.2}}));
+    const Location right = corner([](const std::vector<Expr> &) { return Expr(1.0); });
+    check(priv_check_flow(right, guard, {box}, U).size() == 1,
+          b + ": a set whose center is outside of the invariant is kept");
+    const Location left = corner([](const std::vector<Expr> &) { return Expr(-1.0); });
+    check(priv_check_flow(left, guard, {box}, U).empty(), b + ": a set moving in is dropped");
+    // x' = y <= 0: the run with y = 0 stays on the guard, where the growth is 0
+    const Location touching = corner([](const std::vector<Expr> &x) { return x[1]; });
+    const Set grazing = Zonotope(vec({1.0, -0.1}), Tensor({{0.1, 0.0}, {0.0, 0.1}}));
+    check(priv_check_flow(touching, guard, {grazing}, U).size() == 1,
+          b + ": a run tangential to the guard is kept");
 }
 
 /// A set that reaches a level set guard is enclosed by a thin set around the circle at x = 1.
@@ -230,7 +244,7 @@ int main() {
         the_invariant_ends_the_reach(b);
         the_circle_is_hit_by_the_crossing_sets(b);
         the_flow_decides(b);
-        the_flow_bound_on_a_hyperplane(b);
+        the_test_on_a_hyperplane(b);
         the_enclosure_is_around_the_circle(b);
         the_enclosure_holds_the_points_on_the_circle(b);
         an_inequality_guard_is_refused_by_the_intersection(b);

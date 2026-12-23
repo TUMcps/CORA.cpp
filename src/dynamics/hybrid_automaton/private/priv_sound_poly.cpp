@@ -9,10 +9,9 @@
 // is pinned to a time point.
 //
 // Syntax:
-//           if (priv_takes_sound_poly(locations, problem, a)) {
-//               SoundPolyReach run(locations, problem, a);
-//               LocationResult visit = run.visit(location, set, time, specs);
-//           }
+//           bool takes = priv_takes_sound_poly(locations, problem, a);
+//           std::string why = priv_sound_poly_refusal(locations, a);
+//           LocationResult visit = run.visit(location, set, time, specs);
 //
 // Inputs:
 //           locations - the locations of the automaton
@@ -58,6 +57,7 @@
 #include "cora/global/tensor/tensor.h"
 #include "cora/sets/poly_zonotope/poly_zonotope.h"
 #include "cora/sets/zonotope/zonotope.h"
+#include "dynamics/hybrid_automaton/location/private/priv.h"
 #include "dynamics/hybrid_automaton/location/private/priv_sound_crossing.h"
 #include "dynamics/hybrid_automaton/location/private/priv_sound_region.h"
 #include "dynamics/hybrid_automaton/private/priv_sound_reach.h"
@@ -139,7 +139,7 @@ const T &aux_of(const std::vector<T> &values, int64_t location) {
 }
 
 /// One step of length h of the location from R with the error of the step before; both sets reduced
-/// to zonotope_order (CORALean's polyTubeFloat).
+/// to zonotope_order .
 PolyNonlinearStep aux_step(const NonlinearSys &sys, const std::optional<Zonotope> &U,
                            const alg::FlowAlgorithm &flow, const PolyZonotope &R,
                            const Tensor &error, double h) {
@@ -172,7 +172,26 @@ struct Stay {
     double dt = 0;
 };
 
-/// The windows from X0 up to H or out of the invariant (CORALean's flowTubeFloat); a step that is
+/// The stay in loc, the location of the index, with the input set and the step of its location.
+Stay aux_stay(const Location &loc, int64_t location, const HybridReachProblem &problem,
+              const alg::HybridStandard &a) {
+    const std::optional<Zonotope> U = problem.input_set.empty()
+                                          ? std::nullopt
+                                          : std::optional(aux_of(problem.input_set, location));
+    return {&loc, &std::get<NonlinearSys>(loc.flow()), U, priv_flow_of(loc, location, a),
+            aux_of(a.time_step, location)};
+}
+
+/// The result of a stay with its start set X alone.
+LocationResult aux_start(int64_t location, const PolyZonotope &X, const TimeRange &time) {
+    LocationResult out;
+    out.R.location = location;
+    out.R.time_point.emplace_back(X);
+    out.R.time_point_times.push_back(time);
+    return out;
+}
+
+/// The windows from X0 up to H or out of the invariant ; a step that is
 /// shorter than dt ends at H. Added to the result with the times of the run.
 std::vector<Window> aux_windows(const Stay &s, const PolyZonotope &X0, const TimeRange &time,
                                 double H, const std::vector<Specification> &specs,
@@ -219,15 +238,20 @@ std::vector<Window> aux_windows(const Stay &s, const PolyZonotope &X0, const Tim
 // The jumps ---------------------------------------------------------------------------------------
 
 /// The pairs of a followed transition and a window that may meet.
-GuardHits aux_hits(const Location &loc, const std::vector<Window> &windows,
-                   const std::vector<int64_t> &final_locations) {
+GuardHits aux_hits(const Stay &s, const std::vector<Window> &windows,
+                   const std::vector<int64_t> &final_locations, bool check_flow) {
+    const Location &loc = *s.loc;
     GuardHits hits;
     for (std::size_t g = 0; g < loc.transitions().size(); ++g) {
         const Transition &t = loc.transitions()[g];
         const bool followed =
             std::count(final_locations.begin(), final_locations.end(), t.target()) == 0;
         for (std::size_t j = 0; followed && j < windows.size(); ++j) {
-            if (!priv_region_misses(t.guard(), windows[j].set)) {
+            // certainly no jump: outside of the guard, or the flow points into the invariant
+            const PolyZonotope &S = windows[j].set;
+            const bool inward = check_flow && priv_flow_inward(loc.invariant(), *s.sys, s.U,
+                                                               t.guard(), S.zonotope());
+            if (!inward && !priv_region_misses(t.guard(), S)) {
                 hits.transitions.push_back(int64_t(g));
                 hits.sets.push_back(int64_t(j));
             }
@@ -247,8 +271,9 @@ PolyZonotope aux_image(const Transition &t, const PolyZonotope &S) {
 /// of its first window to the latest end.
 void aux_jumps(const Stay &s, const std::vector<Window> &windows, const TimeRange &time,
                const std::vector<int64_t> &final_locations, const alg::GuardIntersect &method,
-               LocationResult &out) {
-    for (const GuardGroup &group : priv_guard_groups(aux_hits(*s.loc, windows, final_locations))) {
+               bool check_flow, LocationResult &out) {
+    const GuardHits hits = aux_hits(s, windows, final_locations, check_flow);
+    for (const GuardGroup &group : priv_guard_groups(hits)) {
         const Transition &t = s.loc->transitions()[std::size_t(group.transition)];
         const Window &first = windows[std::size_t(group.sets.front())];
         std::vector<PolyZonotope> sets;
@@ -277,15 +302,17 @@ std::string priv_sound_poly_refusal(const std::vector<Location> &locations,
                                     const alg::HybridStandard &a) {
     // 1. the options of the guards
     const std::vector<alg::Enclose> &enclose = priv_enclose_of(a.guard_intersect);
+    // 2. the basis flow is not covered
     if (std::count(enclose.begin(), enclose.end(), alg::Enclose::flow) > 0) {
         return "enclose has the basis flow";
     }
-    // 2. every location: its flow, its regions and its transitions
+    // 3. every location: its flow, its regions and its transitions
     std::string why;
+    // 4. the reason of the first location that is not covered
     for (std::size_t i = 0; i < locations.size() && why.empty(); ++i) {
         why = aux_refused(locations[i], priv_flow_of(locations[i], int64_t(i), a));
     }
-    // 3. the first reason, if any
+    // 5. the first reason, if any
     return why;
 }
 
@@ -303,25 +330,20 @@ LocationResult SoundPolyReach::visit(int64_t location, const Set &X0, const Time
     // 1. the start set at its times
     const PolyZonotope X =
         X0.is<PolyZonotope>() ? X0.as<PolyZonotope>() : PolyZonotope(X0.as<Zonotope>());
-    LocationResult out;
-    out.R.location = location;
-    out.R.time_point.emplace_back(X);
-    out.R.time_point_times.push_back(time);
+    LocationResult out = aux_start(location, X, time);
     // 2. alone after the horizon
     if (problem_->t_final < time[0]) {
         return out;
     }
     // 3. the windows, until a specification is violated or the sets leave the invariant
     const Location &loc = (*locations_)[std::size_t(location)];
-    const Stay s{&loc, &std::get<NonlinearSys>(loc.flow()),
-                 problem_->input_set.empty() ? std::nullopt
-                                             : std::optional(aux_of(problem_->input_set, location)),
-                 priv_flow_of(loc, location, *alg_), aux_of(alg_->time_step, location)};
+    const Stay s = aux_stay(loc, location, *problem_, *alg_);
     const std::vector<Window> windows =
         aux_windows(s, X, time, problem_->t_final - time[0], priv_active_specs(loc, specs), out);
     // 4. the jumps, none after a violation
     if (out.verified) {
-        aux_jumps(s, windows, time, problem_->final_locations, alg_->guard_intersect, out);
+        aux_jumps(s, windows, time, problem_->final_locations, alg_->guard_intersect,
+                  alg_->check_flow, out);
     }
     // 5. the stay
     return out;

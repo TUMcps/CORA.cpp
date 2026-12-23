@@ -148,9 +148,7 @@ std::string aux_refused(const HybridReachProblem &problem, const alg::HybridStan
     if (std::count(enclose.begin(), enclose.end(), alg::Enclose::flow) > 0) {
         return "enclose has the basis flow";
     }
-    return a.time_point_swap && a.check_flow_certified
-               ? ""
-               : "time_point_swap or check_flow_certified is off";
+    return a.time_point_swap ? "" : "time_point_swap is off";
 }
 
 /// Why a location, its transitions or its steps are not covered; empty if they are.
@@ -357,6 +355,7 @@ LocationResult aux_start(int64_t location, const FloatBundle &X0, const TimeRang
 // The specifications ------------------------------------------------------------------------------
 
 bool priv_sound_specs_hold(const std::vector<Specification> &specs, const ReachSet<Set> &R) {
+    // 1. every specification on the last set over time
     const TimeRange &t = R.time_interval_times.back();
     return std::all_of(specs.begin(), specs.end(), [&](const Specification &spec) {
         return spec.check(aux_checked_set(R, spec), TimeSpan{t[0], t[1]});

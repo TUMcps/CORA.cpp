@@ -227,6 +227,7 @@ Wire aux_expr_location(const cora::dynamics::NonlinearSys &sys, const HybridLoca
     }
     const Wire invariant = Polytope(loc.invariant);
     json.set("f", std::move(f)).set("m", Json(sys.input_dim()));
+    // the input set of the location, then its transitions
     if (loc.flow.U) {
         json.set("U", Wire(Zonotope(*loc.flow.U)).json);
     }
@@ -257,6 +258,9 @@ Json aux_region(const cora::dynamics::Region &region, int64_t n, std::string &dt
     return out;
 }
 
+
+// A location of the reach over polynomial zonotopes -----------------------------------------------
+
 /// A location of the reach over polynomial zonotopes.
 Json aux_region_location(const cora::dynamics::Location &loc,
                          const cora::dynamics::HybridReachProblem &problem, std::size_t i,
@@ -267,6 +271,7 @@ Json aux_region_location(const cora::dynamics::Location &loc,
         f.push(Json::parse(e.to_json(int(sys.dim()), [](double x) { return Tensor::encode(x); })));
     }
     json.set("f", std::move(f)).set("m", Json(sys.input_dim()));
+    // the input set of the location, then its transitions
     if (!problem.input_set.empty()) {
         json.set("U",
                  Wire(Zonotope(problem.input_set[problem.input_set.size() == 1 ? 0 : i])).json);
@@ -543,6 +548,10 @@ HybridAutomaton::reach_sound_poly(const cora::dynamics::HybridAutomaton &HA,
                                    {"tFinal", problem.t_final},
                                    {"p", 53},
                                    {"fuel", fuel}};
+    // sent only where set: an oracle without the test refuses the field
+    if (alg.check_flow) {
+        fields.push_back({"checkFlow", alg.check_flow});
+    }
     if (!problem.final_locations.empty()) {
         fields.push_back({"finalLoc", problem.final_locations.front()});
     }
