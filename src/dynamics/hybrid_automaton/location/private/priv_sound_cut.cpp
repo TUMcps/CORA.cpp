@@ -27,7 +27,7 @@
 
 // Authors:       Claude Opus 5.6
 // Written:       22-December-2026
-// Last update:   ---
+// Last update:   23-December-2026
 // Reviewed:      ---
 
 // CORA.cpp only: CORA's steps and guard intersections have no bound of the rounding errors
@@ -88,12 +88,29 @@ HostVec aux_basis(alg::Enclose method, const Cut &cut, const std::optional<HostP
     return priv_pca_basis(std::move(generators), plane ? plane->normal : HostVec{}, int64_t(n));
 }
 
+/// The box whose ends cross by no more than 2^-40 of its largest entry with these ends swapped: at
+/// rounding to nearest a degenerate direction may end so, and must not make the cut empty.
+Box aux_close(Box I) {
+    const std::size_t n = I.first.size();
+    const double tol =
+        0x1p-40 * lean_max_over(int64_t(n), [&](int64_t i) {
+            const auto k = std::size_t(i);
+            return lean_maximum(lean_absolute(I.first[k]), lean_absolute(I.second[k]));
+        });
+    for (std::size_t i = 0; i < n; ++i) {
+        if (I.second[i] < I.first[i] && I.first[i] - I.second[i] <= tol) {
+            std::swap(I.first[i], I.second[i]);
+        }
+    }
+    return I;
+}
+
 /// The boxes of the sets joined, those that are certainly empty left out; none if all are.
 std::optional<Box> aux_joined(const std::vector<FloatBundle> &sets,
                               const std::function<Box(const FloatBundle &)> &box) {
     std::optional<Box> out;
     for (const FloatBundle &B : sets) {
-        const Box I = box(B);
+        const Box I = aux_close(box(B));
         if (priv_float_empty(I)) {
             continue;
         }
@@ -209,7 +226,7 @@ std::optional<FloatZono> aux_part(const alg::NondetGuard &method, const Cut &cut
         return std::nullopt;
     }
     const FloatConZono K = priv_float_cut(priv_float_all({aux_member(B, cut, *box)}), cut.guard);
-    const Box I = priv_float_box(priv_float_map(Bt, K), method.box, method.fm_passes);
+    const Box I = aux_close(priv_float_box(priv_float_map(Bt, K), method.box, method.fm_passes));
     return priv_float_empty(I) ? std::nullopt : std::optional(aux_member(B, cut, I));
 }
 
