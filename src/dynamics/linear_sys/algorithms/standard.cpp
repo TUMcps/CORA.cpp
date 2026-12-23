@@ -52,6 +52,7 @@
 #include "dynamics/linear_sys/private/priv_float_step.h"
 #include "dynamics/linear_sys/private/priv_reach_standard_sound.h"
 #include "dynamics/linear_sys/private/priv_standard_stepper.h"
+#include "global/horizon_step.h"
 #include "sets/cont_set/private/priv_check_finite.h"
 
 #include <memory>
@@ -178,16 +179,18 @@ class SoundSteps {
 // ===========================================  MAIN  =========================================== //
 
 Steps<> Standard::start(const LinearSys &sys, const ReachProblem<> &problem) const {
-    // 1. the steps of the verified float implementation, if asked for
+    // 1. the step whose steps reach t_final
+    const Standard alg = on_horizon(*this, problem.t_final);
+    // 2. the steps of the verified float implementation, if asked for
     if (linear_step == LinearStep::coralean) {
-        return Steps<>(FloatSteps(sys, problem, *this));
+        return Steps<>(FloatSteps(sys, problem, alg));
     }
-    // 2. the proven steps wherever they can read the problem
+    // 3. the proven steps wherever they can read the problem
     if (priv_standard_sound_applies(sys, *problem.initial_set, problem.input_set)) {
-        return Steps<>(SoundSteps(sys, problem, *this));
+        return Steps<>(SoundSteps(sys, problem, alg));
     }
-    // 3. else CORA's recurrence: the matrices of the step and the input solution, once
-    return Steps<>(StandardStepper<Zonotope>(sys, problem, *this));
+    // 4. else CORA's recurrence: the matrices of the step and the input solution, once
+    return Steps<>(StandardStepper<Zonotope>(sys, problem, alg));
 }
 
 Steps<PolyZonotope> Standard::start(const LinearSys &sys,
@@ -199,7 +202,8 @@ Steps<PolyZonotope> Standard::start(const LinearSys &sys,
                   "closed_form for a PolyZonotope, or convert it: Zonotope(X0)");
     }
     // 2. the proven steps take zonotopes only: CORA's recurrence
-    return Steps<PolyZonotope>(StandardStepper<PolyZonotope>(sys, problem, *this));
+    return Steps<PolyZonotope>(
+        StandardStepper<PolyZonotope>(sys, problem, on_horizon(*this, problem.t_final)));
 }
 
 } // namespace cora::dynamics::alg

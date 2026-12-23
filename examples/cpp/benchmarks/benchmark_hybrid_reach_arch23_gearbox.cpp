@@ -109,8 +109,7 @@ cora::bench::HybridInstance aux_instance(const std::string &name) {
     problem.final_locations = {1};
     problem.t_final = 0.2;
     alg::HybridStandard a;
-    // one ulp above 0.2 / 182, so that 182 steps reach the horizon exactly
-    a.time_step = {std::nextafter(0.2 / 182, 1.0)};
+    a.time_step = {0.2 / 182};
     a.flow = {alg::Standard{.taylor_terms = 3, .zonotope_order = 20}};
     a.guard_intersect = alg::ZonoGirard{{alg::Enclose::box, alg::Enclose::pca}};
     // the script's check: the impulse x5 stays below 20 on every set

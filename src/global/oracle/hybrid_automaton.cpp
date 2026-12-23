@@ -66,6 +66,7 @@
 #include "cora/sets/poly_zonotope/poly_zonotope.h"
 #include "cora/sets/polytope/polytope.h"
 #include "cora/sets/zonotope/zonotope.h"
+#include "global/horizon_step.h"
 
 #include <algorithm>
 #include <cmath>
@@ -432,14 +433,17 @@ std::vector<HybridBranch> HybridAutomaton::reach(const std::vector<HybridLocatio
 std::vector<HybridBranch> HybridAutomaton::reach(const cora::dynamics::HybridAutomaton &HA,
                                                  const cora::dynamics::HybridReachProblem &problem,
                                                  const cora::dynamics::alg::HybridStandard &alg) {
+    // the steps reach t_final, as in HybridAutomaton::reach
+    const cora::dynamics::alg::HybridStandard steps =
+        on_horizon(alg, problem.t_final, problem.t_start);
     // the locations with linear flows, the only ones that the op serves
     for (const cora::dynamics::Location &loc : HA.locations()) {
         aux_require(std::holds_alternative<cora::dynamics::LinearSys>(loc.flow()),
                     "lean reach: linear flows");
     }
-    const std::vector<HybridLocation> locations = aux_locations(HA, problem, alg);
+    const std::vector<HybridLocation> locations = aux_locations(HA, problem, steps);
     // the bases of zonoGirard, one name each
-    const auto *girard = std::get_if<cora::dynamics::alg::ZonoGirard>(&alg.guard_intersect);
+    const auto *girard = std::get_if<cora::dynamics::alg::ZonoGirard>(&steps.guard_intersect);
     aux_require(girard && girard->enclose.size() == 1 &&
                     girard->enclose[0] != cora::dynamics::alg::Enclose::flow,
                 "lean reach: zonoGirard with the one basis box or pca");
@@ -447,8 +451,8 @@ std::vector<HybridBranch> HybridAutomaton::reach(const cora::dynamics::HybridAut
         girard->enclose[0] == cora::dynamics::alg::Enclose::box ? "box" : "pca"};
     // one alg::Standard for every flow (none: its defaults)
     const cora::dynamics::alg::Standard standard =
-        alg.flow.empty() ? cora::dynamics::alg::Standard{}
-                         : aux_standard_flow(alg.flow.front(), alg.flow.size());
+        steps.flow.empty() ? cora::dynamics::alg::Standard{}
+                           : aux_standard_flow(steps.flow.front(), steps.flow.size());
     // the final location and the call
     std::optional<int64_t> final_loc;
     if (!problem.final_locations.empty()) {
@@ -456,7 +460,7 @@ std::vector<HybridBranch> HybridAutomaton::reach(const cora::dynamics::HybridAut
     }
     return reach(locations, problem.start_location, *problem.initial_set, problem.t_start,
                  problem.t_final, standard.taylor_terms, standard.zonotope_order, final_loc,
-                 alg.check_flow, names);
+                 steps.check_flow, names);
 }
 
 
@@ -466,8 +470,11 @@ std::vector<HybridSoundBranch> HybridAutomaton::reach_sound(
     const cora::dynamics::HybridAutomaton &HA, const cora::dynamics::HybridReachProblem &problem,
     const cora::dynamics::alg::HybridStandard &alg,
     const std::vector<std::optional<HybridWeight>> &weights, bool speed, int64_t fuel) {
+    // the steps reach t_final, as in HybridAutomaton::reach
+    const cora::dynamics::alg::HybridStandard steps =
+        on_horizon(alg, problem.t_final, problem.t_start);
     // the locations, all with linear or all with nonlinear flows
-    const std::vector<HybridLocation> locations = aux_locations(HA, problem, alg);
+    const std::vector<HybridLocation> locations = aux_locations(HA, problem, steps);
     const bool nonlinear =
         std::holds_alternative<cora::dynamics::NonlinearSys>(HA.locations().front().flow());
     Json list = Json::array();
@@ -497,12 +504,13 @@ std::vector<HybridSoundBranch> HybridAutomaton::reach_sound(
     if (!problem.final_locations.empty()) {
         fields.push_back({"finalLoc", problem.final_locations.front()});
     }
-    aux_guard_fields(alg.guard_intersect, fields);
+    aux_guard_fields(steps.guard_intersect, fields);
     // the steps: of the linearization, or of alg::Standard
     if (nonlinear) {
-        const auto *lin =
-            alg.flow.empty() ? nullptr : alg.flow.front().get<cora::dynamics::alg::Linearization>();
-        aux_require(lin != nullptr && alg.flow.size() == 1,
+        const auto *lin = steps.flow.empty()
+                              ? nullptr
+                              : steps.flow.front().get<cora::dynamics::alg::Linearization>();
+        aux_require(lin != nullptr && steps.flow.size() == 1,
                     "lean reach: one alg::Linearization for every flow");
         fields.push_back({"n", HA.dim()});
         fields.push_back({"p", 53});
@@ -511,11 +519,11 @@ std::vector<HybridSoundBranch> HybridAutomaton::reach_sound(
         fields.push_back({"enlarge", 1.1});
     } else {
         const auto *standard =
-            alg.flow.empty() ? nullptr : alg.flow.front().get<cora::dynamics::alg::Standard>();
-        aux_require(standard != nullptr && alg.flow.size() == 1,
+            steps.flow.empty() ? nullptr : steps.flow.front().get<cora::dynamics::alg::Standard>();
+        aux_require(standard != nullptr && steps.flow.size() == 1,
                     "lean reach: one alg::Standard for every flow");
         fields.push_back({"zonotopeOrder", standard->zonotope_order});
-        fields.push_back({"checkFlow", alg.check_flow});
+        fields.push_back({"checkFlow", steps.check_flow});
         fields.push_back({"curvature", speed ? "speed" : "matrix"});
     }
     // the branches of the operation of the class of the flows
@@ -527,12 +535,15 @@ std::vector<HybridPolyBranch>
 HybridAutomaton::reach_sound_poly(const cora::dynamics::HybridAutomaton &HA,
                                   const cora::dynamics::HybridReachProblem &problem,
                                   const cora::dynamics::alg::HybridStandard &alg, int64_t fuel) {
+    // the steps reach t_final, as in HybridAutomaton::reach
+    const cora::dynamics::alg::HybridStandard steps =
+        on_horizon(alg, problem.t_final, problem.t_start);
     // the locations, each with its step size
     Json list = Json::array();
     std::string dtype;
     for (std::size_t i = 0; i < HA.locations().size(); ++i) {
         list.push(aux_region_location(HA.locations()[i], problem, i,
-                                      alg.time_step[alg.time_step.size() == 1 ? 0 : i], dtype));
+                                      steps.time_step[steps.time_step.size() == 1 ? 0 : i], dtype));
     }
     // the problem, the steps and the guards; the precision of the roots is that of a double
     const cora::sets::PolyZonotope R0 = problem.initial_poly_set
@@ -545,13 +556,13 @@ HybridAutomaton::reach_sound_poly(const cora::dynamics::HybridAutomaton &HA,
                                    {"tStart", problem.t_start},
                                    {"tFinal", problem.t_final},
                                    {"p", 53},
-                                   {"checkFlow", alg.check_flow},
+                                   {"checkFlow", steps.check_flow},
                                    {"fuel", fuel}};
     if (!problem.final_locations.empty()) {
         fields.push_back({"finalLoc", problem.final_locations.front()});
     }
-    aux_guard_fields(alg.guard_intersect, fields);
-    aux_step_fields(alg, fields);
+    aux_guard_fields(steps.guard_intersect, fields);
+    aux_step_fields(steps, fields);
     // the branches
     std::vector<HybridPolyBranch> branches;
     for (const Reply &b : ask("hybridAutomaton.reachSoundPoly", fields).list("branches")) {

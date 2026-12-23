@@ -25,6 +25,7 @@
 
 #include "cora/global/oracle/request.h"
 #include "cora/global/tensor/tolerance.h"
+#include "global/horizon_step.h"
 
 #include <cmath>
 #include <cstddef>
@@ -227,7 +228,7 @@ ReachSet LinearSys::reach(const Zonotope &X0, double t_final, const alg::Standar
         validate_options(alg);
     }
 
-    const double time_step = alg.time_step;
+    const double time_step = horizon_step(alg.time_step, t_final);
     const int taylor_terms = alg.taylor_terms, zonotope_order = alg.zonotope_order;
 
     if (checks.on()) {
@@ -258,14 +259,15 @@ ReachSet LinearSys::reach(const Zonotope &X0, const Zonotope &U, double t_final,
     }
 
     // the times are exact doubles; the start time is 0
-    const Reply r = ask_system("linearSys.reach", {{"X0", X0},
-                                                   {"U", U},
-                                                   {"tStart", 0.0},
-                                                   {"tFinal", t_final},
-                                                   {"timeStep", alg.time_step},
-                                                   {"taylorTerms", alg.taylor_terms},
-                                                   {"zonotopeOrder", alg.zonotope_order},
-                                                   {"linAlg", std::string("standard")}});
+    const Reply r =
+        ask_system("linearSys.reach", {{"X0", X0},
+                                       {"U", U},
+                                       {"tStart", 0.0},
+                                       {"tFinal", t_final},
+                                       {"timeStep", horizon_step(alg.time_step, t_final)},
+                                       {"taylorTerms", alg.taylor_terms},
+                                       {"zonotopeOrder", alg.zonotope_order},
+                                       {"linAlg", std::string("standard")}});
     return {r.get<std::vector<Zonotope>>("timePoint"),
             r.get<std::vector<Zonotope>>("timeInterval")};
 }
