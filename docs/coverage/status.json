@@ -1167,7 +1167,7 @@
   "contDynamics/linearSys/priv_verifyRA_supportFunc": "oracle",
   "contDynamics/linearSys/priv_verifyRA_zonotope": "oracle",
   "contDynamics/linearSys/priv_verifySTL_kochdumper": "todo",
-  "contDynamics/linearSys/reach": "property",
+  "contDynamics/linearSys/reach": "oracle",
   "contDynamics/linearSys/reachBackward": "property",
   "contDynamics/linearSys/reachInner": "property",
   "contDynamics/linearSys/simulate": "ported",

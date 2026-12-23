@@ -82,11 +82,6 @@
 
 // CORA authors: Mark Wetzlinger, Matthias Althoff
 // CORA: contDynamics/@linearSys/reach.m
-// CORA: contDynamics/@linearSys/private/priv_reach_standard.m
-// CORA: contDynamics/@linearSys/private/priv_reach_wrappingfree.m
-// CORA: contDynamics/@linearSys/private/priv_reach_fromStart.m
-// CORA: contDynamics/@linearSys/private/priv_reach_decomp.m
-// CORA: contDynamics/@linearSys/private/priv_reach_krylov.m
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 

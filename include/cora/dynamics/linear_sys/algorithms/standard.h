@@ -39,8 +39,8 @@
 // Last update:   23-December-2026
 // Reviewed:      ---
 
-// CORA authors: Mark Wetzlinger, Matthias Althoff
-// CORA: contDynamics/@linearSys/private/priv_reach_standard.m
+// CORA.cpp only: CORA's steps are those of priv_reach_standard, without the rounding errors
+// CORA.cpp: coracpp/linearSys/reach_standard_sound
 
 #pragma once
 

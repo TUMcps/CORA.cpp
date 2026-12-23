@@ -1,28 +1,31 @@
 // test_lean_linear_sys_reach_standard_sound - alg::Standard's sound steps against CORALean
 //
-// priv_standard_sound_step, the steps of alg::Standard for one system and one zonotope, against
-// CORALean's LinearSys.reachStandardSoundFloat, bit for bit at nearest: the output sets over every
-// step and at its end, and whether there are steps at all. The fixtures; random systems of one to
-// six states with and without a varying input, an output matrix and an accepted Lyapunov weight, of
-// orders from 0 to 50; many steps whose generators leave in turn, equal metrics among them;
+// priv_standard_sound_step, the steps of alg::Standard for one system and one zonotope, and
+// sys.reach with alg::Standard, against CORALean's LinearSys.reachStandardSoundFloat, bit for bit
+// at nearest: the output sets over every step and at its end. The fixtures; random systems of one
+// to six states with and without a varying input, an output matrix and an accepted Lyapunov weight,
+// of orders from 0 to 50; many steps whose generators leave in turn, equal metrics among them;
 // degenerate systems (no dynamics, a nilpotent matrix, no generators, an input that does not vary,
 // zero outputs, magnitudes near the ends of the doubles); and step sizes that are zero, negative,
 // tiny or too large for an enclosure.
 
-// Authors:       Claude Opus 5.6
+// Authors:       Claude Opus 5.6, Claude Sonnet 5.6
 // Written:       22-December-2026
-// Last update:   ---
+// Last update:   23-December-2026
 // Reviewed:      ---
 
 // ORACLE: coracpp/linearSys/reach_standard_sound
+// ORACLE: contDynamics/@linearSys/reach.m
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "adaptive_sound_testing.h"
+#include "cora/dynamics/linear_sys/linear_sys.h"
 #include "cora/global/json.h"
 #include "cora/global/oracle/linear_sys.h"
 #include "cora/global/sparse_matrix.h"
 #include "cora/global/tensor/tensor.h"
+#include "cora/sets/zonotope/zonotope.h"
 #include "dynamics/linear_sys/private/priv_krylov.h"
 #include "dynamics/linear_sys/private/priv_verify_zonotope_step.h"
 #include "oracle_testing.h"
@@ -46,7 +49,7 @@ namespace {
 
 /// What the compared runs contained.
 struct Seen {
-    int64_t runs = 0, none = 0, steps = 0, weighted = 0, reduced = 0, values = 0;
+    int64_t runs = 0, none = 0, steps = 0, weighted = 0, reduced = 0, values = 0, public_steps = 0;
 };
 
 /// The oracle's steps of the case.
@@ -280,6 +283,79 @@ void step_sizes(Seen &seen) {
     });
 }
 
+// The public call ---------------------------------------------------------------------------------
+
+/// The state-space set of a zonotope of sys.reach: its last n generators are the box.
+VerifyZono aux_state_set(const sets::Zonotope &Z) {
+    const std::vector<double> c = Z.center().data(), G = Z.generators().data();
+    const std::size_t n = c.size(), g = G.size() / n - n;
+    VerifyZono H;
+    H.c = c;
+    H.r.resize(n);
+    for (std::size_t j = 0; j < g; ++j) {
+        H.G.emplace_back(G.begin() + std::ptrdiff_t(j * n),
+                         G.begin() + std::ptrdiff_t((j + 1) * n));
+    }
+    for (std::size_t i = 0; i < n; ++i) {
+        H.r[i] = G[(g + i) * n + i];
+    }
+    return H;
+}
+
+/// sys.reach with Standard against the oracle's steps: all states are outputs, no weight.
+void aux_check_public(StandardCase c, bool speed, Seen &seen) {
+    const VerifyZonoSystem &S = c.system;
+    std::optional<Tensor> B;
+    ReachProblem<> p;
+    p.initial_set = sets::Zonotope(Tensor::from_data(S.x0, {S.n}),
+                                   Tensor::from_data(S.G0, {S.n, S.m}).matrix_transpose());
+    if (S.k > 0) {
+        B = Tensor::from_data(S.B, {S.n, S.k});
+        p.input_set = sets::Zonotope(Tensor::from_data(S.uc, {S.k}),
+                                     Tensor::from_data(S.GU, {S.k, S.p}).matrix_transpose());
+    }
+    p.t_final = c.time_step * double(c.steps);
+    const LinearSys sys = B ? LinearSys(S.A, *B) : LinearSys(S.A);
+    const ReachSet<> R = sys.reach(
+        p, alg::Standard{.time_step = c.time_step,
+                         .zonotope_order = c.order,
+                         .curvature = speed ? alg::Curvature::speed : alg::Curvature::matrix});
+    // the step size and the curvature that the run used
+    c.time_step = R.time_step;
+    c.speed = speed;
+    const auto theirs = aux_theirs(c);
+    test::check(theirs.has_value() && theirs->size() == R.time_interval.size() &&
+                    R.time_point.size() == R.time_interval.size() + 1,
+                c.name + ": the public call has the oracle's steps");
+    if (!theirs) {
+        return;
+    }
+    const VerifyZonotopeStepper stepper(S);
+    for (std::size_t k = 0; k < theirs->size() && k < R.time_interval.size(); ++k) {
+        const std::string at = c.name + " public step " + std::to_string(k);
+        aux_check_set(at + " over", stepper.output(aux_state_set(R.time_interval[k])),
+                      (*theirs)[k].time_interval, seen);
+        aux_check_set(at + " end", stepper.output(aux_state_set(R.time_point[k + 1])),
+                      (*theirs)[k].time_point, seen);
+        ++seen.public_steps;
+    }
+}
+
+/// Random systems through sys.reach, with and without a varying input, orders 1 to 50.
+void public_call(test::oracle::Random &rnd, Seen &seen) {
+    const int orders[] = {1, 2, 5, 50};
+    for (int i = 0; i < 16; ++i) {
+        const int64_t n = 1 + i % 4;
+        StandardCase c =
+            aux_case("public " + std::to_string(i), rnd.matrix(n, n) - Tensor::eye(n) * 0.5,
+                     rnd.matrix(n, 1), rnd.matrix(n, 1 + i % 3) * 0.1, 0.0625, 6, orders[i % 4]);
+        if ((i & 2) != 0) {
+            aux_input(c, rnd.matrix(n, 2), rnd.matrix(2, 1), rnd.matrix(2, 1 + i % 3) * 0.1);
+        }
+        aux_check_public(c, (i & 1) != 0, seen);
+    }
+}
+
 } // namespace
 
 
@@ -296,13 +372,14 @@ int main() {
         reductions(seen);
         degenerate_systems(seen);
         step_sizes(seen);
+        public_call(rnd, seen);
         // the runs contain what the header says
-        test::check(seen.none > 0 && seen.weighted > 0 && seen.reduced > 0,
-                    "refused runs, weights and reduced states");
+        test::check(seen.none > 0 && seen.weighted > 0 && seen.reduced > 0 && seen.public_steps > 0,
+                    "refused runs, weights, reduced states and public calls");
         std::cout << test::oracle::pass() << ": " << seen.runs << " runs (" << seen.none
                   << " without steps, " << seen.weighted << " weighted), " << seen.steps
-                  << " steps (" << seen.reduced << " after a reduction), " << seen.values
-                  << " values\n";
+                  << " steps (" << seen.reduced << " after a reduction, " << seen.public_steps
+                  << " of sys.reach), " << seen.values << " values\n";
     });
     return test::finish("lean linearSys reach_standard_sound");
 }

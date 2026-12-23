@@ -6867,6 +6867,7 @@
     "tests/global/oracle/test_lean_linear_sys_reach_standard_sound.cpp"
    ],
    "rows": [
+    "contDynamics/linearSys/reach",
     "coracpp/linearSys/reach_standard_sound"
    ]
   },
@@ -19704,6 +19705,12 @@
    ],
    "certified": true,
    "rows": {
+    "contDynamics/linearSys/reach": {
+     "ops": [
+      "linearSys.reachStandardSound"
+     ],
+     "certified": true
+    },
     "coracpp/linearSys/reach_standard_sound": {
      "ops": [
       "linearSys.reachStandardSound"
