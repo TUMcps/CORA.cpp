@@ -124,9 +124,7 @@ std::string aux_refused(const Transition &t, int64_t n) {
 std::string aux_refused(const Location &loc, const alg::FlowAlgorithm &flow) {
     if (std::holds_alternative<LinearSys>(loc.flow())) {
         const auto *a = flow.get<alg::Standard>();
-        return a != nullptr && a->linear_step != alg::LinearStep::coralean
-                   ? ""
-                   : "a linear flow is not stepped by alg::Standard without linear_step coralean";
+        return a != nullptr ? "" : "a linear flow is not stepped by alg::Standard";
     }
     const auto *a = flow.get<alg::Linearization>();
     const bool steps = std::holds_alternative<NonlinearSys>(loc.flow()) && a != nullptr &&

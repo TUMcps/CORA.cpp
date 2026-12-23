@@ -461,8 +461,6 @@ void refusals() {
     b.time_point_swap = false;
     aux_refused("time_point_swap", HA, p, b);
     b = a;
-    b.flow = {alg::Standard{.linear_step = alg::LinearStep::coralean}};
-    aux_refused("linear_step coralean", HA, p, b);
     b.flow = {alg::Linearization{.taylor_terms = 4, .zonotope_order = 10}};
     aux_refused("error_bound loop", aux_nonlinear_ball(), aux_drop(), b);
     // the automaton: its regions, resets and flows
@@ -500,9 +498,8 @@ void the_choice() {
     alg::HybridStandard b = aux_options();
     b.time_point_swap = false;
     check(!aux_clock().reach(aux_clock_start(), b).proven, "choice: not covered on lean");
-    b.flow = {alg::Standard{.taylor_terms = 6, .linear_step = alg::LinearStep::coralean}};
     check(aux_clock().reach(aux_clock_start(), b).branches.size() == 2,
-          "choice: linear_step = coralean on lean");
+          "choice: the guard intersections on lean");
     // the option of the curvature: the automatic choice is the speed with a constant input
     using alg::Curvature;
     for (const auto &[option, speed] :

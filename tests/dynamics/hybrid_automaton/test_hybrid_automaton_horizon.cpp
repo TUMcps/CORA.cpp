@@ -69,7 +69,7 @@ using test::vec;
 namespace {
 
 /// The class of the flow of the clock and the algorithm that runs it.
-enum class Clock { closed_form, coralean, parametric, nonlinear, polynomial, own };
+enum class Clock { closed_form, parametric, nonlinear, polynomial, own };
 
 /// A flow of one's own that takes the steps of alg::Standard.
 struct OwnFlow {
@@ -116,9 +116,7 @@ alg::HybridStandard aux_alg(Clock kind, const std::vector<double> &dt) {
     alg::HybridStandard a;
     a.time_step = dt;
     a.guard_intersect = alg::ZonoGirard{};
-    if (kind == Clock::coralean) {
-        a.flow = {alg::Standard{.linear_step = alg::LinearStep::coralean}};
-    } else if (kind == Clock::polynomial) {
+    if (kind == Clock::polynomial) {
         a.flow = {alg::Polynomialization{.taylor_terms = 6, .zonotope_order = 20}};
     } else if (kind == Clock::own) {
         a.flow = {OwnFlow{}};
@@ -147,10 +145,11 @@ HybridAutomaton aux_clock(Clock kind) {
     return HybridAutomaton("clock", {aux_location(kind, aux_half({1.0, 0.0}, 1e9), {})});
 }
 
-constexpr std::pair<Clock, const char *> kClocks[] = {
-    {Clock::closed_form, "closed form"}, {Clock::coralean, "coralean"},
-    {Clock::parametric, "parametric"},   {Clock::nonlinear, "nonlinear"},
-    {Clock::polynomial, "polynomial"},   {Clock::own, "own flow"}};
+constexpr std::pair<Clock, const char *> kClocks[] = {{Clock::closed_form, "closed form"},
+                                                      {Clock::parametric, "parametric"},
+                                                      {Clock::nonlinear, "nonlinear"},
+                                                      {Clock::polynomial, "polynomial"},
+                                                      {Clock::own, "own flow"}};
 
 
 // The horizon -------------------------------------------------------------------------------------

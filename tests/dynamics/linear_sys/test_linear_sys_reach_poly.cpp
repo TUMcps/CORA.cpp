@@ -101,7 +101,7 @@ void the_class_survives_and_encloses(const std::string &b) {
     }
 }
 
-/// The algorithm by name gives the same sets; the verified float steps take zonotopes only.
+/// The algorithm by name gives the same sets; the refusals name the call.
 void by_name_and_refusals(const std::string &b) {
     const LinearSys sys = aux_system();
     const ReachProblem<PolyZonotope> problem{.initial_set = aux_start(), .t_final = 0.2};
@@ -112,12 +112,6 @@ void by_name_and_refusals(const std::string &b) {
     // the refusals, each naming the call
     const PolyZonotope X1(Zonotope(test::vec({1.0}), Tensor({{0.1}})));
     test::refuses_all({
-        {"linear_step = coralean",
-         [&] {
-             sys.reach(problem,
-                       alg::Standard{.time_step = 0.05, .linear_step = alg::LinearStep::coralean});
-         },
-         Error::not_supported, "LinearSys.reach"},
         {"an algorithm of zonotopes only by name",
          [&] { sys.reach(problem, "from_start", {{"time_step", 0.05}}); }, Error::wrong_value,
          "LinearSys.reach"},

@@ -46,7 +46,6 @@
 #include "cora/dynamics/hybrid_automaton/linear_reset/linear_reset.h"
 #include "cora/dynamics/hybrid_automaton/transition/transition.h"
 #include "cora/dynamics/lin_param_sys/lin_param_sys.h"
-#include "cora/dynamics/linear_sys/algorithms/linear_step.h"
 #include "cora/dynamics/nonlinear_sys/nonlinear_sys.h"
 #include "cora/global/error.h"
 #include "cora/global/expr.h"
@@ -414,8 +413,11 @@ void specifications() {
 /// flows must fit the locations: their number, the class of each, and their step size.
 void flows() {
     const HybridAutomaton HA = aux_ball();
-    const HybridReachSet builtin = HA.reach(aux_drop(), aux_alg(alg::ZonoGirard{}));
-    alg::HybridStandard mine = aux_alg(alg::ZonoGirard{});
+    // without the swap of the time points both take the guard intersections of guard_intersect
+    alg::HybridStandard theirs = aux_alg(alg::ZonoGirard{});
+    theirs.time_point_swap = false;
+    const HybridReachSet builtin = HA.reach(aux_drop(), theirs);
+    alg::HybridStandard mine = theirs;
     mine.flow = {MyFlow{}};
     const HybridReachSet own = HA.reach(aux_drop(), mine);
     bool same = own.branches.size() == builtin.branches.size();
@@ -537,20 +539,9 @@ void flow_refusals() {
               Error::not_supported),
           "flow: a nonlinear flow from a bundle");
     alg::HybridStandard b = aux_alg(bundle);
-    b.flow = {alg::Standard{.taylor_terms = 6, .linear_step = alg::LinearStep::coralean}};
-    check(test::raises([&] { HA.reach(aux_drop(), b); }, Error::not_supported),
-          "flow: the float steps from a bundle");
     b.flow = {MyFlow{}};
     check(test::raises([&] { HA.reach(aux_drop(), b); }, Error::not_supported),
           "flow: one's own flow from a bundle");
-    // the float steps of 2500 s: no Taylor order admits them
-    HybridReachProblem long_drop = aux_drop();
-    long_drop.t_final = 3000;
-    b = aux_alg(alg::ZonoGirard{});
-    b.time_step = {2500};
-    b.flow = {alg::Standard{.taylor_terms = 2, .linear_step = alg::LinearStep::coralean}};
-    check(test::raises([&] { HA.reach(long_drop, b); }, Error::wrong_value),
-          "flow: the float steps of a step no Taylor order admits");
 }
 
 /// x' = a x (by a LinearSys, or a LinParamSys that holds it) in the half plane x1 <= bound, with a
@@ -589,52 +580,40 @@ HybridReachSet aux_reach(const HybridAutomaton &HA, double dt, double t_final,
 /// Sets of a location with NaN or infinite entries, which reach returned (and which seemed to meet
 /// the guard x1 = -5): a state that overflows, and a step too large for the enclosure.
 void sets_that_are_not_finite_are_refused() {
-    using alg::LinearStep;
     const double inf = std::numeric_limits<double>::infinity();
-    const alg::Standard verified{.linear_step = LinearStep::coralean};
     const auto refused = [&](const std::string &name, double a, double dt,
                              const alg::FlowAlgorithm &flow, bool parametric = false) {
         const HybridAutomaton HA = aux_scaled(a, inf, -5.0, parametric);
         check(test::raises([&] { (void)aux_reach(HA, dt, 10 * dt, flow); },
-                           Error::reach_set_explosion, "lower the time_step"),
+                           Error::reach_set_explosion, "time_step"),
               "not finite: " + name);
     };
     refused("x' = 800 x, standard", 800, 0.1, alg::Standard{});
-    refused("x' = 800 x, coralean", 800, 0.1, verified);
     refused("x' = 800 x, wrapping_free", 800, 0.1, alg::WrappingFree{});
     refused("x' = 800 x, a LinParamSys", 800, 0.1, alg::LinParamStandard{.taylor_terms = 10}, true);
     refused("x' = -800 x, standard", -800, 1, alg::Standard{});
-    refused("x' = -100 x, coralean", -100, 1, verified);
     // x1 >= 1e200, which every trajectory of x' = 800 x reaches by t = 0.6: it was verified
     const Polytope far(Tensor({{-1.0, 0.0}}), vec({-1e200}));
     check(test::raises(
               [&] {
-                  (void)aux_reach(aux_scaled(800, inf, -5.0), 0.1, 1, verified,
+                  (void)aux_reach(aux_scaled(800, inf, -5.0), 0.1, 1, alg::Standard{},
                                   {{Specification::unsafe_set(far)}});
               },
               Error::reach_set_explosion),
           "not finite: an unsafe set that is reached");
-    // a smaller step
-    check(aux_reach(aux_scaled(-100, inf, -5.0), 0.01, 1, verified).branches.size() == 1,
-          "finite: x' = -100 x, coralean, a smaller step");
 }
 
 /// Offsets of infinity in the invariant and the guard are no entries of a set, and a location that
 /// is left ends before the state would overflow (e^800 at t_final).
 void infinite_offsets_and_a_left_location_are_not_refused() {
-    const alg::Standard verified{.linear_step = alg::LinearStep::coralean};
-    for (const alg::FlowAlgorithm &flow :
-         {alg::FlowAlgorithm(alg::Standard{}), alg::FlowAlgorithm(verified)}) {
-        const std::string name =
-            flow.get<alg::Standard>()->linear_step == verified.linear_step ? "coralean" : "exact";
-        const double inf = std::numeric_limits<double>::infinity();
-        const HybridReachSet all = aux_reach(aux_scaled(1, inf, 2.0), 0.1, 1, flow);
-        check(all.branches.size() == 1 && all.branches[0].time_interval.size() == 10,
-              name + ": infinite offsets");
-        const HybridReachSet left = aux_reach(aux_scaled(100, 1e3, -5.0), 0.01, 8, flow);
-        check(left.branches.size() == 1 && left.branches[0].time_interval.size() < 20,
-              name + ": a location that is left");
-    }
+    const alg::FlowAlgorithm flow(alg::Standard{});
+    const double inf = std::numeric_limits<double>::infinity();
+    const HybridReachSet all = aux_reach(aux_scaled(1, inf, 2.0), 0.1, 1, flow);
+    check(all.branches.size() == 1 && all.branches[0].time_interval.size() == 10,
+          "infinite offsets");
+    const HybridReachSet left = aux_reach(aux_scaled(100, 1e3, -5.0), 0.01, 8, flow);
+    check(left.branches.size() == 1 && left.branches[0].time_interval.size() < 20,
+          "a location that is left");
 }
 
 /// The constructor and reach refuse wrong input; with the checks off reach is the same.

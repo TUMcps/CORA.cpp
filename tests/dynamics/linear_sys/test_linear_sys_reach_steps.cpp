@@ -1,6 +1,6 @@
 // test_linear_sys_reach_steps - linear_sys reach: the time points are exact, the number of steps,
 //
-// a system that does not move, the verified float steps (linear_step = coralean), and the refusal
+// a system that does not move, and the refusal
 // of sets that are not finite
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
@@ -15,7 +15,6 @@
 
 #include "cora/dynamics/algorithms.h"
 #include "cora/dynamics/dynamics/cont_dynamics.h"
-#include "cora/dynamics/linear_sys/algorithms/linear_step.h"
 #include "cora/dynamics/linear_sys/linear_sys.h" // IWYU pragma: keep
 #include "cora/global/error.h"
 #include "cora/global/rng.h"
@@ -106,46 +105,11 @@ void counts_steps_up(const std::string &b) {
           b + ": a step longer than t_final");
 }
 
-/// The verified float steps (linear_step = coralean) enclose the closed form without an input
-/// set and are close to the proven sets with one; they take one system and one initial set, and a
-/// step that some Taylor order admits.
-void float_steps() {
-    const LinearSys sys(Tensor({{-1.0, 0.5}, {-0.5, -1.0}}), Tensor({{1.0}, {0.0}}));
-    const Zonotope X0(Tensor({1.0, 1.0}), Tensor({{0.1, 0.0}, {0.0, 0.1}}));
-    const Zonotope U(Tensor({0.2}), Tensor({{0.05}}));
-    const alg::Standard exact{.time_step = 0.1, .taylor_terms = 8};
-    alg::Standard verified = exact;
-    verified.linear_step = alg::LinearStep::coralean;
-    const Eigen::VectorXd d = (Eigen::VectorXd(2) << 0.3, -1.0).finished();
-    for (const std::optional<Zonotope> &input : {std::optional<Zonotope>(), std::optional(U)}) {
-        const ReachProblem<> problem{.initial_set = X0, .input_set = input, .t_final = 1};
-        const ReachSet<> e = sys.reach(problem, exact), v = sys.reach(problem, verified);
-        bool ok = v.time_interval.size() == 10 && v.time_point.size() == 11 && v.time_step == 0.1;
-        for (std::size_t k = 0; ok && k < v.time_point.size(); ++k) {
-            const double inner = support(e.time_point[k], d), outer = support(v.time_point[k], d);
-            // with a varying input both over-approximate, neither contains the other
-            ok = input ? std::abs(outer - inner) <= 1e-2
-                       : outer >= inner - 1e-12 && outer <= inner + 1e-6;
-        }
-        check(ok, input ? "float steps: with an input set" : "float steps: without input");
-    }
-    // a batch of initial sets, and a step of 2500 s that no Taylor order admits
-    const ReachProblem<> batch{.initial_set = Zonotope::stack({X0, X0}), .t_final = 1};
-    check(test::raises([&] { (void)sys.reach(batch, verified); }, Error::not_supported),
-          "float steps: a batch of initial sets");
-    alg::Standard too_long = verified;
-    too_long.time_step = 2500;
-    too_long.taylor_terms = 2;
-    check(test::raises([&] { (void)sys.reach({.initial_set = X0, .t_final = 3000}, too_long); },
-                       Error::wrong_value),
-          "float steps: a step no Taylor order admits");
-}
-
 /// Whether f raises Error::reach_set_explosion with the hint to the step size.
 template <class F>
 bool explodes(const F &f) {
-    // "lower the time_step", or of the proven steps "shorten the time step"
-    return test::raises(f, Error::reach_set_explosion, "time");
+    // "lower the time_step", or of the proven steps "take a smaller time_step"
+    return test::raises(f, Error::reach_set_explosion, "time_step");
 }
 
 /// x' = a x from [0.9, 1.1] with a step of the size dt over ten steps: sets with NaN or infinity,
@@ -169,12 +133,6 @@ void refused(const std::string &name, double a, const Alg &alg) {
 /// Sets that are not finite: a state that overflows, and a step too large for the enclosure. A
 /// smaller step or horizon, as the message says, gives finite sets.
 void sets_that_are_not_finite_are_refused(const std::string &b) {
-    using alg::LinearStep;
-    const alg::Standard verified{.time_step = 1, .linear_step = LinearStep::coralean};
-    refused(b + ": x' = -100 x, coralean", -100, verified);
-    refused(b + ": x' = 800 x, coralean", 800,
-            alg::Standard{.time_step = 0.1, .linear_step = LinearStep::coralean});
-    // the same systems with a smaller step or horizon
     const Zonotope X0(Tensor({1.0}), Tensor({{0.1}}));
     const auto last = [&](double a, double t_final, const alg::Standard &standard) {
         return LinearSys(Tensor({{a}}))
@@ -184,11 +142,6 @@ void sets_that_are_not_finite_are_refused(const std::string &b) {
             .sup()
             .item();
     };
-    alg::Standard small = verified;
-    small.time_step = 0.01;
-    check(std::isfinite(last(-100, 10, small)), b + ": x' = -100 x, coralean, a smaller step");
-    small.time_step = 0.001;
-    check(std::isfinite(last(800, 0.5, small)), b + ": x' = 800 x, coralean, a smaller horizon");
     if (b == "lean") {
         return; // no matrix exponential
     }
@@ -306,7 +259,6 @@ int main() {
         const BackendScope toy("toy");
         only_the_entries_decide("toy");
     }
-    float_steps();
     checks_and_their_switch();
     return test::finish("linear_sys reach (steps)");
 }
