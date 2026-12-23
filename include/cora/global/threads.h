@@ -11,6 +11,7 @@
 //           int nt = threads_for(iterations, work);
 //           EigenThreads narrow(work);
 //           set_num_threads(4);
+//           run_threads(n, work);
 //
 // See also: threads.cpp
 
@@ -23,6 +24,8 @@
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
+#include <cstddef>
+#include <functional>
 #include <string>
 
 namespace cora {
@@ -51,6 +54,10 @@ int max_threads();
 /// How many threads a loop of `iterations` should use when its body costs about `work`
 /// operations: the whole pool once there is enough work, otherwise one.
 int threads_for(long long iterations, long long work);
+
+/// Runs f(0), ..., f(n - 1), each on a thread of its own with the pools inside an operation at one
+/// thread. After all ran, rethrows the exception of the least index that threw one, in the caller.
+void run_threads(std::size_t n, const std::function<void(std::size_t)> &f);
 
 /// Narrows Eigen's own threading to what a product of about `work` operations can use, restoring
 /// the pool on the way out.

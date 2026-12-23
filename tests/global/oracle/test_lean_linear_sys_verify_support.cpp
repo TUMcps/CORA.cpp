@@ -7,8 +7,9 @@
 // bit at nearest: e^{A dt} and its radius on random stable systems and a stiff one; the verdict,
 // the passes, the last step size and count and the falsifying time of verify on heat-like chains
 // (one to four passes, falsified, unsafe rows, an output matrix); the energy weight of beams;
-// verify on a beam, on systems that grow (mu T > 1), and with inputs. HEAT01 and the ARCH beams are
-// left out: the oracle takes over half an hour for HEAT01's 125 states.
+// verify on a beam, on systems that grow (mu T > 1), and with inputs; systems with states that no
+// halfspace sees, also none at all (LinearSys.verifySupportReducedFloat). HEAT01 and the ARCH beams
+// are left out: the oracle takes over half an hour for HEAT01's 125 states.
 
 // Authors:       Claude Opus 5.5
 // Written:       17-November-2026
@@ -30,6 +31,7 @@
 #include "cora/sets/polytope/polytope.h"
 #include "cora/sets/zonotope/zonotope.h"
 #include "cora/specification/specification.h"
+#include "dynamics/linear_sys/private/priv_output_states.h"
 #include "dynamics/linear_sys/private/priv_verify_correction.h"
 #include "dynamics/linear_sys/private/priv_verify_energy.h"
 #include "dynamics/linear_sys/private/priv_verify_exp_ball.h"
@@ -79,6 +81,29 @@ struct Row {
     bool safe;
 };
 
+/// The candidate that verify tries, a weight of the states that the rows see, on all states: the
+/// oracle cuts it to these states again.
+std::vector<lean::VerifyGrowthCandidate> aux_weight(const std::string &name, const LinearSys &sys,
+                                                    const std::vector<double> &Cs, double t_final) {
+    const std::vector<int64_t> states = priv_output_states(sys, Cs);
+    const auto k = static_cast<int64_t>(states.size()), n = sys.dim();
+    const std::vector<double> A = priv_select_states(sys, states).A().data();
+    const std::vector<double> s = priv_verify_balance_scales(A, k);
+    const std::optional<VerifyGrowth> g = priv_verify_growth(A, s, k, t_final);
+    test::check(g.has_value(), name + ": a weight is accepted");
+    if (!g) {
+        return {};
+    }
+    std::vector<double> P(std::size_t(n * n), 0.0);
+    for (int64_t i = 0; i < k; ++i) {
+        for (int64_t j = 0; j < k; ++j) {
+            P[std::size_t(states[std::size_t(i)] * n + states[std::size_t(j)])] =
+                g->P[std::size_t(i * k + j)];
+        }
+    }
+    return {{g->rate, Tensor::from_data(P, {n, n})}};
+}
+
 /// verify of x' = A x + B u, u in U (y = C x) from R0 against the rows, CORA.cpp's against the
 /// oracle's; no input without B. Weighted, the oracle gets the candidate of priv_verify_growth;
 /// with a grid both take its steps, else each its own defaults.
@@ -113,12 +138,7 @@ void aux_verify(const std::string &name, const Tensor &A, const std::optional<Te
     // verify tries the weight where the log norm leaves its run without an answer
     std::vector<lean::VerifyGrowthCandidate> growth;
     if (weighted) {
-        const std::vector<double> s = priv_verify_balance_scales(A.data(), n);
-        const std::optional<VerifyGrowth> g = priv_verify_growth(A.data(), s, n, t_final);
-        test::check(g.has_value(), name + ": a weight is accepted");
-        if (g) {
-            growth.push_back({g->rate, Tensor::from_data(g->P, {n, n})});
-        }
+        growth = aux_weight(name, sys, Cs, t_final);
     }
     const lean::VerifySupportRun theirs = lean::LinearSys(A, B, C).verify_support_func(
         R0.center().expand_dims(-1), R0.generators().matrix_transpose(),
@@ -230,6 +250,90 @@ Zonotope aux_box(const std::vector<double> &c, double r) {
     return {Tensor::from_data(c, {n}), Tensor::from_data(G, {n, n})};
 }
 
+/// The states that no halfspace sees, over all sizes: growths, chains, rows apart, a weight,
+/// nothing visible and random systems.
+void all_visible_sizes() {
+    test::oracle::run("linearSys.verifySupportFunc", [](test::oracle::Random &) {
+        // a growing state beside a decaying one that no output sees, before and after it
+        const Zonotope X0(Tensor({1.0, 0.0}), Tensor::zeros({0, 2}));
+        for (const double g : {50.0, 58.0, 300.0, 800.0}) {
+            const std::string at = "beside growth " + std::to_string(int(g));
+            const Tensor A({{-1.0, 0.0}, {0.0, g}}), swapped({{g, 0.0}, {0.0, -1.0}});
+            const Zonotope Y0(Tensor({0.0, 1.0}), Tensor::zeros({0, 2}));
+            aux_verify(at + " holds", A, std::nullopt, X0, {{{1, 0}, 1.01, true}}, 1.0);
+            aux_verify(at + " violated later", A, std::nullopt, X0, {{{-1, 0}, -0.5, true}}, 1.0);
+            aux_verify(at + " swapped", swapped, std::nullopt, Y0, {{{0, 1}, 1.01, true}}, 1.0);
+            // read by the output, but not by the halfspace
+            aux_verify(at + " through C", A, Tensor({{0.5, 0.0}, {1.0, 1.0}}), X0,
+                       {{{1, 0}, 0.51, true}}, 1.0);
+        }
+        // a chain x_4 -> x_3 -> x_2 -> x_1 beside two growing states that it does not read
+        Tensor chain({{-1.0, 1.0, 0.0, 0.0, 0.0, 0.0},
+                      {0.0, -1.0, 1.0, 0.0, 0.0, 0.0},
+                      {0.0, 0.0, -1.0, 1.0, 0.0, 0.0},
+                      {0.0, 0.0, 0.0, -1.0, 0.0, 0.0},
+                      {1.0, 0.0, 0.0, 0.0, 90.0, 0.0},
+                      {0.0, 0.0, 0.0, 0.0, 1.0, 60.0}});
+        const Zonotope R0 = aux_box({0.0, 0.0, 0.0, 1.0, 0.0, 0.0}, 0.0625);
+        const Zonotope U(Tensor({0.1, -0.1}), Tensor({{0.05, 0.0}, {0.0, 0.05}}));
+        const Tensor B({{0.0, 0.0}, {0.5, 0.0}, {0.0, 0.25}, {0.125, 0.0}, {1.0, 1.0}, {0.0, 1.0}});
+        for (int64_t i = 0; i < 4; ++i) {
+            std::vector<double> row(6, 0.0);
+            row[std::size_t(i)] = 1.0;
+            const std::string at = "chain from " + std::to_string(i);
+            for (const double d : {1.5, 0.4, 0.05}) {
+                const std::string to = at + " to " + std::to_string(d);
+                aux_verify(to, chain, std::nullopt, R0, {{row, d, true}}, 2.0);
+                aux_verify(to + " input", chain, std::nullopt, R0, {{row, d, true}}, 2.0, B, U);
+            }
+        }
+        // two rows that see the states 0 and 3 of a diagonal system
+        const Tensor apart = Tensor({{-1.0, 0.0, 0.0, 0.0},
+                                     {0.0, 400.0, 0.0, 0.0},
+                                     {0.0, 0.0, 2.0, 0.0},
+                                     {0.0, 0.0, 0.0, -0.5}});
+        aux_verify("apart", apart, std::nullopt, aux_box({1.0, 0.0, 0.0, 1.0}, 0.0625),
+                   {{{1, 0, 0, 0}, 1.1, true}, {{0, 0, 0, 1}, 1.1, true}}, 3.0);
+        // the visible part needs a weight: an integrator beside a growing state
+        const Tensor beside({{0.0, 0.0, 1.0}, {0.0, 30.0, 0.0}, {0.0, 0.0, 0.0}});
+        for (const double d : {112.0, 100.0}) {
+            aux_verify("integrator beside growth", beside, std::nullopt,
+                       aux_box({1.0, 1.0, 1.0}, 0.0625), {{{1, 0, 0}, d, true}}, 100.0,
+                       std::nullopt, std::nullopt, true);
+        }
+    });
+    test::oracle::run("linearSys.verifySupportFunc", [](test::oracle::Random &) {
+        // no visible state: y = 0 against y <= d
+        const Tensor A({{-1.0, 0.0}, {0.0, 58.0}}), C({{0.0, 0.0}});
+        const Zonotope R0 = aux_box({1.0, 1.0}, 0.0625), U(Tensor({0.1}), Tensor({{0.05}}));
+        for (const double d : {1.0, 0.25, -1.0}) {
+            const std::string at = "nothing visible, " + std::to_string(d);
+            aux_verify(at, A, C, R0, {{{1}, d, true}}, 1.0);
+            aux_verify(at + ", input", A, C, R0, {{{1}, d, true}}, 1.0, Tensor({{1.0}, {1.0}}), U);
+        }
+    });
+    test::oracle::run("linearSys.verifySupportFunc", [](test::oracle::Random &rnd) {
+        // random systems with blocks that the row does not see
+        for (int k = 0; k < 40; ++k) {
+            const int64_t n = 2 + k % 5, seen = 1 + k % 3 % n;
+            std::vector<double> a = (rnd.matrix(n, n) - Tensor::eye(n)).data();
+            for (int64_t i = 0; i < n; ++i) {
+                for (int64_t j = 0; j < n; ++j) {
+                    // the states from `seen` on read all, the first ones only one another
+                    a[std::size_t(i * n + j)] *= i < seen && j >= seen ? 0.0 : 1.0;
+                }
+            }
+            std::vector<double> row(std::size_t(n), 0.0), c(std::size_t(n), 0.0);
+            row[0] = c[0] = 1.0;
+            const Zonotope R0 = aux_box(c, 0.0625);
+            for (const double d : {40.0, 1.1, 0.9}) {
+                aux_verify("random " + std::to_string(k) + " to " + std::to_string(d),
+                           Tensor::from_data(a, {n, n}), std::nullopt, R0, {{row, d, true}}, 1.0);
+            }
+        }
+    });
+}
+
 } // namespace
 
 
@@ -256,15 +360,20 @@ int main() {
         // the last cell peaks at 0.22034 near t = 2.8: the closer the bound, the more passes
         aux_verify("one pass", A, std::nullopt, R0, {{last, 0.221, true}}, 4.0);
         aux_verify("two passes", A, std::nullopt, R0, {{last, 0.2205, true}}, 4.0);
-        aux_verify("three passes", A, std::nullopt, R0, {{last, 0.220345, true}}, 4.0);
-        aux_verify("four passes", A, std::nullopt, R0, {{last, 0.220336, true}}, 4.0);
+        // long: the deeper passes
+        if (test::long_tier()) {
+            aux_verify("three passes", A, std::nullopt, R0, {{last, 0.220345, true}}, 4.0);
+            aux_verify("four passes", A, std::nullopt, R0, {{last, 0.220336, true}}, 4.0);
+        }
         aux_verify("falsified", A, std::nullopt, R0, {{last, 0.2203, true}}, 4.0);
         // the touching start never verifies; the step shrinks below 1e-12
         aux_verify("touching", A, std::nullopt, R0, {{{1, 0, 0, 0}, 1.05, true}}, 2.0);
         aux_verify("unsafe at the start", A, std::nullopt, R0, {{{-1, 0, 0, 0}, -0.3, false}}, 3.0);
         aux_verify("unsafe later", A, std::nullopt, R0, {{{-1, 0, 0, 0}, -0.4, false}}, 3.0);
-        aux_verify("two rows", A, std::nullopt, R0,
-                   {{{1, 0, 0, 0}, 1.2, true}, {last, 0.2205, true}}, 4.0);
+        if (test::long_tier()) {
+            aux_verify("two rows", A, std::nullopt, R0,
+                       {{{1, 0, 0, 0}, 1.2, true}, {last, 0.2205, true}}, 4.0);
+        }
         aux_verify("output", A, Tensor({{0.5, 0.5, 0.0, 0.0}}), R0, {{{1}, 0.85, true}}, 3.0);
         // a small growth (mu > 0, so a growth bound above 1)
         aux_verify("growing", A + Tensor::eye(4) * 0.05, std::nullopt, R0, {{last, 0.26, true}},
@@ -273,8 +382,12 @@ int main() {
     test::oracle::run("linearSys.verifySupportFunc", [](test::oracle::Random &) {
         // other steps than the default, from exact ones to CORA's 100 and 0.2
         const Tensor A = aux_chain(4, 1.0) + Tensor::eye(4) * 0.05, turn({{0.0, 1.0}, {-1.0, 0.0}});
-        for (const lean::VerifyStepGrid &grid : std::vector<lean::VerifyStepGrid>{
-                 {1, 0.5}, {7, 0.75}, {64, 0.125}, {100, 0.375}, {100, 0.2}}) {
+        // long: all the grids
+        std::vector<lean::VerifyStepGrid> grids{{7, 0.75}};
+        if (test::long_tier()) {
+            grids = {{1, 0.5}, {7, 0.75}, {64, 0.125}, {100, 0.375}, {100, 0.2}};
+        }
+        for (const lean::VerifyStepGrid &grid : grids) {
             const std::string at = " steps " + std::to_string(grid.steps);
             const auto run = [&](const std::string &name, const Tensor &M, const Zonotope &R0,
                                  const std::vector<double> &a, double d, double t_final) {
@@ -282,7 +395,10 @@ int main() {
                            std::nullopt, false, grid);
             };
             const Zonotope X0 = aux_box({1.0, 0.5, 0.0, 0.0}, 0.05), Y0 = aux_box({0.6, 0.8}, 0.01);
-            run("chain", A, X0, {0, 0, 0, 1}, 0.26, 4.0);
+            // long: the chain takes the most time of these
+            if (test::long_tier()) {
+                run("chain", A, X0, {0, 0, 0, 1}, 0.26, 4.0);
+            }
             run("undamped close", turn, Y0, {1, 0}, 1.0145, 3.7);
             run("undamped hit", turn, Y0, {1, 0}, 1.0, 3.7);
         }
@@ -352,7 +468,10 @@ int main() {
         aux_energy("heat", aux_chain(4, 1.0), 1.0);
     });
     test::oracle::run("linearSys.verifySupportFunc", [](test::oracle::Random &) {
-        // a beam grows in no log norm; its energy weight bounds the growth
+        // long: a beam grows in no log norm; its energy weight bounds the growth
+        if (!test::long_tier()) {
+            return;
+        }
         const Tensor A = aux_beam(3, 100.0, {1.0, 2.0, 1.0}, 0.1, 0.01, 1);
         std::vector<double> c(7, 0.0);
         c[6] = 1.0;
@@ -360,8 +479,8 @@ int main() {
         G[0] = 0.01;
         const Zonotope R0(Tensor::from_data(c, {7}), Tensor::from_data(G, {1, 7}));
         const std::vector<double> mid{0, 0, 1, 0, 0, 0, 0};
-        aux_verify("beam verified", A, std::nullopt, R0, {{mid, 0.2, true}}, 1.0);
         aux_verify("beam falsified", A, std::nullopt, R0, {{mid, 0.005, true}}, 1.0);
+        aux_verify("beam verified", A, std::nullopt, R0, {{mid, 0.2, true}}, 1.0);
     });
     test::oracle::run("linearSys.verifySupportFunc", [](test::oracle::Random &) {
         // two masses pushed by a constant and a varying force on the last velocity (CBF's form)
@@ -376,8 +495,6 @@ int main() {
         const std::vector<double> first{1, 0, 0, 0};
         aux_verify("forced verified", A, std::nullopt, R0, {{first, 0.05, true}}, 1.0, I, U);
         aux_verify("forced falsified", A, std::nullopt, R0, {{first, 0.01, true}}, 1.0, I, U);
-        // the peak lies at the horizon: falsified in the fourth pass
-        aux_verify("forced four passes", A, std::nullopt, R0, {{first, 0.028, true}}, 1.0, I, U);
         // a constant force only, a varying one only
         const Zonotope Uc(U.center(), A.zeros_like({0, 4}));
         aux_verify("constant force", A, std::nullopt, R0, {{first, 0.05, true}}, 1.0, I, Uc);
@@ -389,9 +506,15 @@ int main() {
         const Zonotope X0 = aux_box({0.01, 0, 0, 0}, 0.01);
         const Tensor C({{0.0, 1.0, 0.0, 0.0}});
         aux_verify("band verified", A, C, X0, {{{1}, 0.2, true}, {{-1}, 0.2, true}}, 1.0, B, U2);
+        aux_verify("band falsified", A, C, X0, {{{1}, 0.05, true}, {{-1}, 0.05, true}}, 1.0, B, U2);
+        // long: the peak at the horizon (falsified in the fourth pass), three passes of the band
+        // and a beam of three masses
+        if (!test::long_tier()) {
+            return;
+        }
+        aux_verify("forced four passes", A, std::nullopt, R0, {{first, 0.028, true}}, 1.0, I, U);
         aux_verify("band three passes", A, C, X0, {{{1}, 0.0515, true}, {{-1}, 0.0515, true}}, 1.0,
                    B, U2);
-        aux_verify("band falsified", A, C, X0, {{{1}, 0.05, true}, {{-1}, 0.05, true}}, 1.0, B, U2);
         // a beam of three masses with its force through B
         const Tensor Ab = aux_beam(3, 100.0, {1.0, 2.0, 1.0}, 0.1, 0.01, 0);
         std::vector<double> b(6, 0.0);
@@ -404,6 +527,24 @@ int main() {
         aux_verify("beam forced falsified", Ab, std::nullopt, Rb, {{mid, 0.001, true}}, 1.0,
                    Tensor::from_data(b, {6, 1}), Ub);
     });
+    test::oracle::run("linearSys.verifySupportFunc", [](test::oracle::Random &) {
+        // one case of each kind of state that the row sees or not; the long tier takes all sizes
+        const Zonotope X0(Tensor({1.0, 0.0}), Tensor::zeros({0, 2}));
+        const Tensor A({{-1.0, 0.0}, {0.0, 58.0}}), far({{-1.0, 0.0}, {0.0, 800.0}});
+        // a growing state that the row does not see; at 800 its e^{tA} overflows to NaN
+        aux_verify("beside growth 58", A, std::nullopt, X0, {{{1, 0}, 1.01, true}}, 1.0);
+        aux_verify("beside growth 800", far, std::nullopt, X0, {{{1, 0}, 1.01, true}}, 1.0);
+        // read by the output, but not by the halfspace
+        aux_verify("seen through C", A, Tensor({{0.5, 0.0}, {1.0, 1.0}}), X0,
+                   {{{1, 0}, 0.51, true}}, 1.0);
+        // x_1 reads x_2: seen through the derivative, a third state not at all
+        const Tensor chain({{-1.0, 1.0, 0.0}, {0.0, -1.0, 0.0}, {1.0, 0.0, 58.0}});
+        aux_verify("seen through a derivative", chain, std::nullopt,
+                   aux_box({0.0, 1.0, 0.0}, 0.0625), {{{1, 0, 0}, 0.4, true}}, 2.0);
+    });
+    if (test::long_tier()) {
+        all_visible_sizes();
+    }
     return test::finish("lean linearSys verify support");
 }
 

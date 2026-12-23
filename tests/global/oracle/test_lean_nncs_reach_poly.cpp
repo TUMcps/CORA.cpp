@@ -13,6 +13,7 @@
 // Reviewed:      ---
 
 // ORACLE: contDynamics/@neurNetContrSys/reach.m
+// ORACLE: contDynamics/@contDynamics/private/priv_precompStatError.m
 // ORACLE: contDynamics/@nonlinearSys/initReach.m
 // ORACLE: contDynamics/@nonlinearSys/post.m
 // ORACLE: coracpp/neurNetContrSys/reach_poly

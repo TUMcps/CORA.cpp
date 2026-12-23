@@ -62,11 +62,11 @@ void aux_compare(const std::string &name, const Tensor &A, const Zonotope &X, co
     test::oracle::check(name + " window", mine.time_interval, theirs->time_interval);
 }
 
-/// The order of the series: taylor_terms where its tail is small there, else raised past the
-/// admissible order until it is.
+/// The order of the step of a DAE: taylor_terms where the tail of the series is small there, else
+/// raised past the admissible order until it is.
 void aux_order() {
     const auto order = [](double a, double dt, int eta) {
-        return ClosedFormStepper(Tensor::from_data({a}, {1, 1}), dt, eta).order();
+        return priv_dae_step_order(Tensor::from_data({a}, {1, 1}), dt, eta).value_or(0);
     };
     test::check(order(-1, 0.01, 4) == 4, "order: a small tail keeps taylor_terms");
     // |A| dt = 7.24 is admissible from order 13, its tail is at most 1e-2 from about 21 on

@@ -5,7 +5,8 @@
 // norm stays while mu = w (from w T = 300 on the weight decides), and on undamped, unstable, damped
 // and coupled systems against closed forms on both sides of the largest output, on eigen and on
 // lean. Where the growth of the rounding errors hides the distance, a saddle started on its
-// decaying direction and a state that is not observed, a verdict may be missing but never wrong.
+// decaying direction and a growing state that the halfspace sees, a verdict may be missing but
+// never wrong; the growth of a state that it does not see has no effect.
 // (A second loop without a proof decided there, and falsified the saddle.)
 
 // Authors:       Claude Opus 5.6
@@ -90,21 +91,35 @@ void turning_systems_are_decided(const std::string &backend) {
     }
 }
 
-/// A state that is not observed and stays 0: verified while its growth is moderate. Beyond, the
-/// error bound may hide the distance: verified or unknown, never falsified, and then by no loop.
+/// A state that is not observed and stays 0 costs no verdict, however much it grows.
 void a_state_that_is_not_observed(const std::string &backend) {
     const BackendScope scope(backend);
-    const VerifyResult small = aux_beside_growth(50, 1.01);
-    check(small.verified && small.decided_by == VerifyLoop::certified, backend + ", e^50");
-    for (const double g : {58.0, 300.0, 800.0}) {
+    for (const double g : {50.0, 58.0, 300.0, 800.0}) {
         const std::string at = backend + ", e^" + std::to_string(int(g)) + ": ";
         const VerifyResult r = aux_beside_growth(g, 1.01);
-        check(!r.falsification, at + "not falsified");
-        check(r.decided_by.has_value() == r.verified, at + "a loop for a verdict only");
-        // a violation is found at the start, and never verified later
+        check(r.verified && r.decided_by == VerifyLoop::certified, at + "verified");
+        // a violation at the start and one later
         const VerifyResult start = aux_beside_growth(g, 0.5);
         check(start.falsification && start.falsification->time == 0, at + "the initial set");
         const VerifyResult later = aux_verify({-1, 0, 0, g}, {1, 0}, 1.0, -0.5, kSupport, {-1, 0});
+        check(later.falsification && later.falsification->time > std::log(2.0),
+              at + "a later violation");
+    }
+}
+
+/// The same with x_1' = -x_1 + x_2: the halfspace sees the growing state. Verified while the growth
+/// is moderate; beyond, the error bound may hide the distance: verified or unknown, never
+/// falsified, and then by no loop.
+void a_growing_state_that_is_observed(const std::string &backend) {
+    const BackendScope scope(backend);
+    const VerifyResult small = aux_verify({-1, 1, 0, 20}, {1, 0}, 1.0, 1.01);
+    check(small.verified && small.decided_by == VerifyLoop::certified, backend + ", seen, e^20");
+    for (const double g : {58.0, 300.0, 800.0}) {
+        const std::string at = backend + ", seen, e^" + std::to_string(int(g)) + ": ";
+        const VerifyResult r = aux_verify({-1, 1, 0, g}, {1, 0}, 1.0, 1.01);
+        check(!r.falsification, at + "not falsified");
+        check(r.decided_by.has_value() == r.verified, at + "a loop for a verdict only");
+        const VerifyResult later = aux_verify({-1, 1, 0, g}, {1, 0}, 1.0, -0.5, kSupport, {-1, 0});
         check(!later.verified, at + "a later violation");
     }
 }
@@ -336,6 +351,7 @@ int main() {
     for (const std::string backend : {"eigen", "lean"}) {
         turning_systems_are_decided(backend);
         a_state_that_is_not_observed(backend);
+        a_growing_state_that_is_observed(backend);
         a_saddle_is_not_falsified(backend);
         verdicts_of_known_systems(backend);
     }

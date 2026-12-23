@@ -5,7 +5,7 @@
 // points [G, -G] up to its scale), the generators the box of G in them, rotated back. With at most
 // n nonzero generators the zonotope stays. The center stays. The computed axes U are orthogonal
 // only up to rounding: with q_k the row sum of |1 - U' U| each half-width r_k is widened by q_k 2
-// max(r), which keeps the box outer (CORALean's reducePCA_outer, for every U); axes with a q_k
+// max(r), which keeps the box outer (for every U); axes with a q_k
 // above 1/2 leave the zonotope as it is.
 //
 // Syntax:
@@ -53,6 +53,7 @@
 
 #include <cstddef>
 #include <cstdint>
+#include <optional>
 #include <string>
 #include <vector>
 
@@ -85,6 +86,22 @@ void aux_check_inputs(const Tensor &c, const Tensor &G) {
     }
 }
 
+/// The half-widths r of the rows of G along the axes U, widened by q times twice the largest, q the
+/// row sums of |1 - U' U|; none if a q is above 1/2.
+std::optional<Tensor> aux_half_widths(const Tensor &G, const Tensor &U) {
+    // the reach of the generators along every axis
+    const Tensor r = G.matmul(U).abs().sum(-2);
+    // how far the axes are from orthogonal
+    const Tensor gram = U.matrix_transpose().matmul(U);
+    const Tensor q = (gram.eye_like() - gram).abs().sum(-1);
+    if (!(q.max().item() <= 0.5)) {
+        return std::nullopt;
+    }
+    // the widened half-widths
+    const Tensor B = r.max(-1, true);
+    return (r + q.multiply(B + B)).expand_dims(-1);
+}
+
 } // namespace
 
 
@@ -107,20 +124,13 @@ Zonotope Zonotope::reduce_pca() const {
     const Tensor G = G_.take(keep, -2);
     // 4. the axes: the covariance of the points [G, -G] has them; its scale does not matter
     const Tensor U = G.matrix_transpose().matmul(G).svd()[0];
-    // 5. the reach of the generators along every axis
-    const Tensor r = G.matmul(U).abs().sum(-2);
-    // 6. how far the axes are from orthogonal: q = row sums of |1 - U' U|
-    const Tensor gram = U.matrix_transpose().matmul(U);
-    const Tensor q = (gram.eye_like() - gram).abs().sum(-1);
-    // 7. axes that are not orthogonal enough leave the set as it is
-    if (!(q.max().item() <= 0.5)) {
+    // 5. the half-widths along the axes; axes that are not orthogonal enough leave the set as is
+    const std::optional<Tensor> widths = aux_half_widths(G, U);
+    if (!widths) {
         return *this;
     }
-    // 8. the half-widths, widened by q times twice the largest reach
-    const Tensor B = r.max(-1, true);
-    const Tensor box = (r + q.multiply(B + B)).expand_dims(-1);
-    // 9. zonotope: the generators U diag(box) as rows diag(box) U'
-    return {c_, box.diag().matmul(U.matrix_transpose())};
+    // 6. zonotope: the generators U diag(box) as rows diag(box) U'
+    return {c_, widths->diag().matmul(U.matrix_transpose())};
 }
 
 } // namespace cora::sets

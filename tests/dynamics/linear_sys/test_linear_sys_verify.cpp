@@ -152,6 +152,7 @@ void aux_undecided(const std::string &name, const std::string &backend,
 /// examples were verified or falsified wrongly, or did not end.)
 void overflow_gives_no_verdict() {
     const double nan = std::numeric_limits<double>::quiet_NaN();
+    const double inf = std::numeric_limits<double>::infinity();
     const std::vector<double> zero(16, 0.0), ones(4, 1.0), up{-1.5e308, -1.5e308, 1.7e308, 1.6e308},
         rotated{1.6e308, 1.7e308, -1.5e308, -1.5e308}, down{1.5e308, 1.5e308, -1.7e308, -1.6e308},
         turned{-1.6e308, -1.7e308, 1.5e308, 1.5e308};
@@ -176,6 +177,9 @@ void overflow_gives_no_verdict() {
         aux_undecided("NaN in A", b, {0.1, nan, 0, 0.1}, {1, 0}, {1, 0}, 2);
         aux_undecided("NaN in C", b, {0.1, 0, 0, 0.1}, {1, nan}, {1, 0}, 2);
         aux_undecided("NaN in the initial set", b, {0.1, 0, 0, 0.1}, {1, 0}, {1, nan}, 2);
+        // in the row of A of a state that the output does not see
+        aux_undecided("NaN in A, not seen", b, {0.1, 0, nan, 0.1}, {1, 0}, {1, 0}, 2);
+        aux_undecided("Inf in A, not seen", b, {0.1, 0, 0, inf}, {1, 0}, {1, 0}, 2);
     }
     // y = 1e300 e^{t/10} violates at t = 1, e^{712} overflows; a stiff system needs 1e11 steps
     aux_undecided("NaN at the end, growing", "eigen", {0.1, 0, 0, 712}, {1e300, 1}, {1, 0},

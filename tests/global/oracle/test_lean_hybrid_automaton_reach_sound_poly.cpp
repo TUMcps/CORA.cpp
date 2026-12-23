@@ -247,15 +247,7 @@ void split_guard_tests() {
             PolyZonotope(Zonotope(aux_vec({1.05, 1.155, 0.0}),
                                   Tensor::from_data({0.0004999999999999449, 0.0, 0.0}, {1, 3}))),
         .t_final = 0.07};
-    // TODO(pin): drop the catch once the pinned oracle has guardSplit
-    try {
-        test::check(aux_compare("ring split", aux_ring(true), problem, a) >= 2, "split: jumps");
-    } catch (const Error &e) {
-        if (std::string(e.what()).find("guardSplit") == std::string::npos) {
-            throw;
-        }
-        std::cout << "  ring split skipped: the pinned oracle has no guardSplit\n";
-    }
+    test::check(aux_compare("ring split", aux_ring(true), problem, a) >= 2, "split: jumps");
 }
 
 } // namespace

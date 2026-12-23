@@ -13,7 +13,10 @@
 
 // ORACLE: contDynamics/@contDynamics/reach.m
 // ORACLE: contDynamics/@nonlinDASys/initReach.m
+// ORACLE: contDynamics/@nonlinDASys/linReach.m
 // ORACLE: contDynamics/@nonlinDASys/post.m
+// ORACLE: contDynamics/@nonlinDASys/private/priv_linError_mixed_noInt.m
+// ORACLE: contDynamics/@nonlinDASys/private/priv_linError_mixed_noInt_comp.m
 // ORACLE: coracpp/nonlinDASys/reach
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
@@ -30,6 +33,7 @@
 #include "cora/sets/interval/interval.h"
 #include "cora/sets/zonotope/zonotope.h"
 #include "dynamics/nonlin_das_sys/private/priv.h"
+#include "global/horizon_step.h"
 #include "oracle_testing.h"
 #include "testing.h"
 
@@ -142,7 +146,10 @@ void aux_compare_public(const std::string &what, const NonlinDASys &sys,
 /// CORA.cpp's steps and the oracle's over `steps` steps of dt from R0, U and the constant input.
 void aux_compare(const std::string &what, const System &s, const Zonotope &R0,
                  const Tensor &y_guess, const std::optional<Zonotope> &U, const Tensor &u_trans,
-                 int steps, const alg::DaeLinearization &alg) {
+                 int steps, const alg::DaeLinearization &options) {
+    // the steps of reach: their step size reaches the horizon exactly
+    const double t_final = steps * options.time_step;
+    const alg::DaeLinearization alg = on_horizon(options, t_final);
     const NonlinDASys &sys = s.sys;
     const int64_t n = sys.dim(), p = sys.constraint_dim(), m = sys.input_dim();
     // CORA.cpp's steps with their points
@@ -176,7 +183,7 @@ void aux_compare(const std::string &what, const System &s, const Zonotope &R0,
     if (m > 0) {
         problem.input = u_trans;
     }
-    problem.t_final = steps * alg.time_step;
+    problem.t_final = t_final;
     aux_compare_public(what, sys, problem, u_trans, mine, alg);
     // the request
     const auto [f, g] = aux_rows(s);
