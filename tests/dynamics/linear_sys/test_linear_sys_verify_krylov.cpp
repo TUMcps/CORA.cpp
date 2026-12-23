@@ -25,6 +25,8 @@
 #include "cora/sets/polytope/polytope.h"
 #include "cora/sets/zonotope/zonotope.h"
 #include "cora/specification/specification.h"
+#include "dynamics/linear_sys/private/priv_verify.h"
+#include "dynamics/linear_sys/private/priv_verify_krylov.h"
 #include "spec_testing.h"
 #include "testing.h"
 
@@ -115,6 +117,24 @@ void an_overflow_verifies_nothing(const std::string &b) {
     }
 }
 
+/// x'' = -100 x from (1, 0): y = 0.7 x1 + x2 = 0.7 cos 10t - 10 sin 10t is at most 10.03. The run
+/// is in the states S^-1 x where krylov_error allows it, with S = I at 1e-15, and has the verdicts.
+void tight_tolerance_falls_back() {
+    const LinearSys sys(mat(2, 2, {0, 1, -100, 0}), mat(2, 1, {0, 0}));
+    const Zonotope start = zono({1, 0}, {}, 0), none = zono({0}, {}, 0);
+    for (const double error : {1e-10, 1e-15}) {
+        const alg::ReachAvoidKrylov options{
+            .time_step = 0.01, .min_time_step = 0.01, .krylov_error = error};
+        for (const double limit : {12.0, 10.0}) {
+            VerifyKrylovTrace trace;
+            const VerifyResult res = priv_verify_ra_krylov(
+                sys, start, none, 2, {safe({0.7, 1}, limit)}, options, &trace);
+            check(trace.scales.empty() == (error < 1e-14), "krylov_error near eps: S = I");
+            check(res.verified == (limit > 11), "krylov_error near eps: the verdict");
+        }
+    }
+}
+
 } // namespace
 
 
@@ -166,12 +186,7 @@ int main() {
         check(!holds(1.09), "unbalanced units: safe y1 <= 1.09 is hit by R0");
     }
     // A krylov_error near eps, which only the given states meet: the windows are those of S = I.
-    const LinearSys fast(mat(2, 2, {0, 1, -100, 0}), mat(2, 1, {0, 0}));
-    const alg::ReachAvoidKrylov tiny{
-        .time_step = 0.01, .min_time_step = 0.01, .krylov_error = 1e-15};
-    check(fast.verify({R0, none, 2}, {safe({0, 1}, 11.5)}, tiny).verified, "krylov_error 1e-15");
-    check(!fast.verify({R0, none, 2}, {safe({0, 1}, 10.9)}, tiny).verified,
-          "krylov_error 1e-15: a limit that is hit");
+    tight_tolerance_falls_back();
     // A sparse state matrix gives the same verdict, and the step is the first of t_final / 1000.
     const LinearSys sparse(SparseMatrix(2, 2, {0, 0, 1, 1}, {0, 1, 0, 1}, {-0.1, 1, -1, -0.1}),
                            mat(2, 1, {0, 1}));
