@@ -51,7 +51,6 @@ namespace cora::dynamics {
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
 namespace {
-
 // The search --------------------------------------------------------------------------------------
 
 /// The states found so far, and those whose row of A is still to be read.
