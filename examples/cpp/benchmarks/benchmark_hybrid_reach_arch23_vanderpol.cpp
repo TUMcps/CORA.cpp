@@ -128,8 +128,7 @@ std::vector<HybridSpecification> aux_specs() {
 alg::HybridStandard aux_alg() {
     alg::HybridStandard a;
     a.time_step = {0.007};
-    a.flow = {alg::Polynomialization{
-        .taylor_terms = 3, .zonotope_order = 100, .error_order = 4, .intermediate_order = 10}};
+    a.flow = {alg::Polynomialization{.taylor_terms = 3, .zonotope_order = 100}};
     a.guard_intersect = alg::ZonoGirard{{alg::Enclose::pca}};
     return a;
 }

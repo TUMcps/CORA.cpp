@@ -96,9 +96,7 @@ std::vector<double> poly_box(const std::string &backend, bool polynomialization)
         polynomialization
             ? van_der_pol().reach(problem, alg::Polynomialization{.time_step = 0.01,
                                                                   .taylor_terms = 4,
-                                                                  .zonotope_order = 20,
-                                                                  .error_order = 5,
-                                                                  .intermediate_order = 10})
+                                                                  .zonotope_order = 20})
             : van_der_pol().reach(
                   problem, alg::PolyNonlinearReach{alg::Linearization{.time_step = 0.01,
                                                                       .taylor_terms = 4,

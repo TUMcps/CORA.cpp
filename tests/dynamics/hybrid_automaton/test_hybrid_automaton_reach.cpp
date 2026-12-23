@@ -320,8 +320,7 @@ void ball(const std::string &name, alg::GuardIntersect method, BallFlow kind = B
 /// bounce lies between the hit times, and exact trajectories lie in the intervals of their times.
 void ball_poly() {
     alg::HybridStandard a = aux_alg(alg::ZonoGirard{{alg::Enclose::box}});
-    a.flow = {alg::Polynomialization{
-        .taylor_terms = 6, .zonotope_order = 20, .error_order = 5, .intermediate_order = 10}};
+    a.flow = {alg::Polynomialization{.taylor_terms = 6, .zonotope_order = 20}};
     HybridReachProblem p = aux_drop();
     p.initial_poly_set = PolyZonotope(*p.initial_set);
     p.initial_set.reset();

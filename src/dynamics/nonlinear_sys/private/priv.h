@@ -101,23 +101,6 @@ AbstractionError priv_abstrerr_lin(const NonlinearSys &sys, const sets::Zonotope
                                    const Linearized &lin, const std::optional<sets::Zonotope> &U0,
                                    const alg::Linearization &alg);
 
-/// The error of a step with alg "poly" (CORA's trueError, VerrorDyn): the bound per state (n, 1)
-/// and the zonotope of the dynamic part.
-struct PolyAbstractionError {
-    Tensor bound;
-    sets::Zonotope set;
-};
-
-/// What priv_poly_reach computes once per step for the static error (CORA's priv_precompStatError):
-/// the Hessians H at the expansion point, the reduced set Zdelta of the states with the inputs 0,
-/// and the static error as a polynomial zonotope.
-struct PolyStaticError {
-    std::vector<Tensor> H;
-    sets::Zonotope Zdelta;
-    sets::PolyZonotope error;
-};
-
-
 // The steps ---------------------------------------------------------------------------------------
 
 /// The loop of CORA's linReach that every algorithm shares: the error is guessed as 1.1 times
@@ -166,37 +149,27 @@ PolyNonlinearStep priv_lin_reach_poly(const NonlinearSys &sys, const sets::PolyZ
 sets::PolyZonotope priv_poly_enclose_shared(const sets::PolyZonotope &A,
                                             const sets::PolyZonotope &B);
 
+/// The same with its columns as they are (midpoints, half-differences, the center), none merged or
+/// dropped: CORALean's encloseShared, which the window of poly-adaptive reduces.
+sets::PolyZonotope priv_poly_enclose_columns(const sets::PolyZonotope &A,
+                                             const sets::PolyZonotope &B);
+
 /// CORA's constructor as CORALean's construct in the order of the first occurrences: zero
 /// generators dropped, generators of equal exponents added.
 sets::PolyZonotope priv_poly_construct(const sets::PolyZonotope &Z);
 
-/// CORA's zonotope(pZ) as CORALean's zonotopeFold: even generators halved, constant ones and the
-/// other halves added into the center.
-sets::Zonotope priv_poly_zonotope_fold(const sets::PolyZonotope &Z);
 
 /// CORA's reduce(pZ, 'girard', order) as CORALean's reduceCora: past order * n generators the
 /// shortest are boxed into the independent part, the zero independent generators stay (the
 /// constructor of PolyZonotope drops them); the factors no generator reads are dropped.
 sets::PolyZonotope priv_poly_reduce_cora(const sets::PolyZonotope &Z, int order);
 
-/// One step from the polynomial zonotope R (CORA's linReach with alg "poly").
+/// One step of alg::Polynomialization from the polynomial zonotope R with the error of the step
+/// before: CORALean's linReachPolyAdaptivePassFloat at the step size, both sets reduced.
 PolyNonlinearStep priv_poly_reach(const NonlinearSys &sys, const sets::PolyZonotope &R,
                                   const Tensor &error, const std::optional<sets::Zonotope> &U,
                                   const alg::Polynomialization &alg);
 
-/// The static part of the error over Rdelta, a set relative to lin.x_star (CORA's
-/// priv_precompStatError).
-PolyStaticError priv_precomp_stat_error(const NonlinearSys &sys, const sets::PolyZonotope &Rdelta,
-                                        const Linearized &lin, bool has_inputs,
-                                        const alg::Polynomialization &alg);
-
-/// The error over Rall, with Rdiff the set of the differences of the states over the step (CORA's
-/// priv_abstrerr_poly, tensorOrder 3).
-PolyAbstractionError priv_abstrerr_poly(const NonlinearSys &sys, const sets::PolyZonotope &Rall,
-                                        const sets::PolyZonotope &Rdiff, const Linearized &lin,
-                                        const std::optional<sets::Zonotope> &U0,
-                                        const PolyStaticError &stat,
-                                        const alg::Polynomialization &alg);
 
 /// The box 1/6 sum_j dz_j (dz' T_ij dz) of the third-order remainder over the box IHx of the
 /// states (relative to lin.x_star) and IHu of the inputs, per component; none if the third

@@ -119,8 +119,7 @@ alg::HybridStandard aux_alg(Clock kind, const std::vector<double> &dt) {
     if (kind == Clock::coralean) {
         a.flow = {alg::Standard{.linear_step = alg::LinearStep::coralean}};
     } else if (kind == Clock::polynomial) {
-        a.flow = {alg::Polynomialization{
-            .taylor_terms = 6, .zonotope_order = 20, .error_order = 5, .intermediate_order = 10}};
+        a.flow = {alg::Polynomialization{.taylor_terms = 6, .zonotope_order = 20}};
     } else if (kind == Clock::own) {
         a.flow = {OwnFlow{}};
     }

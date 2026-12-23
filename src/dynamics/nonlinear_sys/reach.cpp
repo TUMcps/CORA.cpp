@@ -35,8 +35,7 @@
 //                                            taylor_terms, zonotope_order, fuel and linear_step
 //           alg_poly - the algorithm for a polynomial zonotope:
 //             alg::Polynomialization         reads time_step, taylor_terms, zonotope_order,
-//                                            tensor_order (only 3, else Error::not_supported),
-//                                            error_order and intermediate_order
+//                                            red_factor and fuel
 //             alg::Linearization             as above, on polynomial zonotopes
 //           alg_adaptive - alg::PolynomializationAdaptive: reads zeta_z, decr_factor, zeta_phi,
 //             d_h_used, taylor_terms, max_dep_gen_order, max_poly_zono_ratio and fuel
