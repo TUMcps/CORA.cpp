@@ -21,7 +21,10 @@
 #include "cora/nn/neural_network/neural_network.h"
 #include "testing.h"
 
+#include <cmath>
+#include <limits>
 #include <string>
+#include <utility>
 #include <vector>
 
 using namespace cora;
@@ -86,13 +89,37 @@ void intervals(const std::string &b) {
     }
 }
 
+/// The activations that do not rise: sin and cos over a peak, 1 / x on each side of its pole
+/// (CORALean nnLayer: the image of the two ends alone misses the peaks).
+void not_monotone(const std::string &b) {
+    const auto box = [](Activation a, double l, double u) {
+        const NeuralNetwork nn(cora::nn::detail::Pairs{}, {{Tensor({{1.0}}), Tensor({0.0})}}, {a});
+        const auto [lo, hi] = nn.evaluate_interval_batch(Tensor({{l}}), Tensor({{u}}));
+        return std::pair<double, double>{lo.data()[0], hi.data()[0]};
+    };
+    const double pi = 3.14159265358979323846, inf = std::numeric_limits<double>::infinity();
+    const auto near = [](std::pair<double, double> r, double l, double u) {
+        return (r.first == l || std::abs(r.first - l) < 1e-12) &&
+               (r.second == u || std::abs(r.second - u) < 1e-12);
+    };
+    check(near(box(Activation::sin, 0.0, pi), 0.0, 1.0), b + ": sin over [0, pi]");
+    check(near(box(Activation::cos, -1.0, 1.0), std::cos(1.0), 1.0), b + ": cos over [-1, 1]");
+    check(near(box(Activation::sin, 0.0, 10.0), -1.0, 1.0), b + ": sin over a period");
+    check(near(box(Activation::inverse, 0.5, 2.0), 0.5, 2.0), b + ": 1 / x over [0.5, 2]");
+    check(near(box(Activation::inverse, -2.0, -0.5), -2.0, -0.5), b + ": 1 / x below 0");
+    check(near(box(Activation::inverse, -1.0, 1.0), -inf, inf), b + ": 1 / x over its pole");
+}
+
 } // namespace
 
 
 // ===========================================  MAIN  =========================================== //
 
 int main() {
-    test::for_each_backend([](const std::string &b) { intervals(b); });
+    test::for_each_backend([](const std::string &b) {
+        intervals(b);
+        not_monotone(b);
+    });
     return test::finish("neuralNetwork evaluate_interval_batch");
 }
 
