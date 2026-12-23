@@ -22,6 +22,9 @@
 #include "cora/sets/zonotope/zonotope.h"
 #include "testing.h"
 
+#include <optional>
+#include <string>
+
 using namespace cora;
 using namespace cora::sets;
 using namespace cora::dynamics;
@@ -83,6 +86,30 @@ void checks_and_their_switch() {
           "post: the same with the checks off");
 }
 
+/// x' = a x with a in 800 +- 1e-3 overflows after eight steps: reach and post returned sets with
+/// NaN or infinity, with the sets at the ends of the steps or without them.
+void sets_that_are_not_finite_are_refused() {
+    const LinParamSys sys(Zonotope::matrix(Tensor({{800.0}}), Tensor({{1e-3}}).expand_dims(0)));
+    const Zonotope R0(vec({1.0}), Tensor({{0.1}})), zero(vec({0.0}), Tensor::zeros({0, 1}));
+    for (const bool points : {true, false}) {
+        alg::LinParamStandard a;
+        a.time_step = 0.1;
+        a.taylor_terms = 100;
+        a.comp_time_point = points;
+        const std::string name = points ? "with time points" : "without time points";
+        check(sys.reach({R0, std::nullopt, 0.8}, a).time_interval.size() == 8, "finite: " + name);
+        check(test::raises([&] { (void)sys.reach({R0, std::nullopt, 1.0}, a); },
+                           Error::reach_set_explosion, "lower the time_step"),
+              "reach, not finite: " + name);
+        LinParamStep s = sys.init_reach(R0, zero, vec({0.0}), a);
+        for (int k = 1; k < 8; ++k) {
+            s = sys.post(s, a);
+        }
+        check(test::raises([&] { (void)sys.post(s, a); }, Error::reach_set_explosion),
+              "post, not finite: " + name);
+    }
+}
+
 } // namespace
 
 
@@ -90,6 +117,7 @@ void checks_and_their_switch() {
 
 int main() {
     second_step();
+    sets_that_are_not_finite_are_refused();
     checks_and_their_switch();
     return test::finish("lin_param_sys post");
 }

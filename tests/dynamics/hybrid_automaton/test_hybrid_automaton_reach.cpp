@@ -69,6 +69,7 @@
 #include <cstddef>
 #include <limits>
 #include <optional>
+#include <string>
 #include <tuple>
 #include <utility>
 #include <vector>
@@ -559,6 +560,90 @@ void flow_refusals() {
           "flow: the float steps of a step no Taylor order admits");
 }
 
+/// x' = a x (by a LinearSys, or a LinParamSys that holds it) in the half plane x1 <= bound, with a
+/// jump at x1 = guard into a last location; the other row of the guard has the offset infinity.
+HybridAutomaton aux_scaled(double a, double bound, double guard, bool parametric = false) {
+    const double inf = std::numeric_limits<double>::infinity();
+    const Tensor A = Tensor::eye(2) * a;
+    const auto location = [&](const std::string &name, const std::vector<Transition> &trans) {
+        const Polytope inv(Tensor({{1.0, 0.0}, {0.0, 1.0}}), vec({bound, inf}));
+        if (parametric) {
+            const Tensor spread = Tensor({{1e-3, 0.0}, {0.0, 0.0}}).expand_dims(0);
+            return Location(name, inv, trans, LinParamSys(Zonotope::matrix(A, spread)));
+        }
+        return Location(name, inv, trans, LinearSys(A));
+    };
+    const Polytope at(Tensor({{0.0, 1.0}}), vec({inf}), Tensor({{1.0, 0.0}}), vec({guard}));
+    return HybridAutomaton("scaled",
+                           {location("first", {Transition(at, LinearReset(Tensor::eye(2)), 1)}),
+                            location("last", {})});
+}
+
+/// The reach of steps of the size dt from [0.9, 1.1]^2 up to t_final, not into the last location.
+HybridReachSet aux_reach(const HybridAutomaton &HA, double dt, double t_final,
+                         const alg::FlowAlgorithm &flow,
+                         const std::vector<HybridSpecification> &specs = {}) {
+    HybridReachProblem p;
+    p.initial_set = Zonotope(vec({1.0, 1.0}), Tensor::eye(2) * 0.1);
+    p.t_final = t_final;
+    p.final_locations = {1};
+    alg::HybridStandard a = aux_alg(alg::ZonoGirard{});
+    a.time_step = {dt};
+    a.flow = {flow};
+    return HA.reach(p, a, specs);
+}
+
+/// Sets of a location with NaN or infinite entries, which reach returned (and which seemed to meet
+/// the guard x1 = -5): a state that overflows, and a step too large for the enclosure.
+void sets_that_are_not_finite_are_refused() {
+    using alg::LinearStep;
+    const double inf = std::numeric_limits<double>::infinity();
+    const alg::Standard verified{.linear_step = LinearStep::coralean};
+    const auto refused = [&](const std::string &name, double a, double dt,
+                             const alg::FlowAlgorithm &flow, bool parametric = false) {
+        const HybridAutomaton HA = aux_scaled(a, inf, -5.0, parametric);
+        check(test::raises([&] { (void)aux_reach(HA, dt, 10 * dt, flow); },
+                           Error::reach_set_explosion, "lower the time_step"),
+              "not finite: " + name);
+    };
+    refused("x' = 800 x, standard", 800, 0.1, alg::Standard{});
+    refused("x' = 800 x, coralean", 800, 0.1, verified);
+    refused("x' = 800 x, wrapping_free", 800, 0.1, alg::WrappingFree{});
+    refused("x' = 800 x, a LinParamSys", 800, 0.1, alg::LinParamStandard{.taylor_terms = 10}, true);
+    refused("x' = -800 x, standard", -800, 1, alg::Standard{});
+    refused("x' = -100 x, coralean", -100, 1, verified);
+    // x1 >= 1e200, which every trajectory of x' = 800 x reaches by t = 0.6: it was verified
+    const Polytope far(Tensor({{-1.0, 0.0}}), vec({-1e200}));
+    check(test::raises(
+              [&] {
+                  (void)aux_reach(aux_scaled(800, inf, -5.0), 0.1, 1, verified,
+                                  {{Specification::unsafe_set(far)}});
+              },
+              Error::reach_set_explosion),
+          "not finite: an unsafe set that is reached");
+    // a smaller step
+    check(aux_reach(aux_scaled(-100, inf, -5.0), 0.01, 1, verified).branches.size() == 1,
+          "finite: x' = -100 x, coralean, a smaller step");
+}
+
+/// Offsets of infinity in the invariant and the guard are no entries of a set, and a location that
+/// is left ends before the state would overflow (e^800 at t_final).
+void infinite_offsets_and_a_left_location_are_not_refused() {
+    const alg::Standard verified{.linear_step = alg::LinearStep::coralean};
+    for (const alg::FlowAlgorithm &flow :
+         {alg::FlowAlgorithm(alg::Standard{}), alg::FlowAlgorithm(verified)}) {
+        const std::string name =
+            flow.get<alg::Standard>()->linear_step == verified.linear_step ? "coralean" : "exact";
+        const double inf = std::numeric_limits<double>::infinity();
+        const HybridReachSet all = aux_reach(aux_scaled(1, inf, 2.0), 0.1, 1, flow);
+        check(all.branches.size() == 1 && all.branches[0].time_interval.size() == 10,
+              name + ": infinite offsets");
+        const HybridReachSet left = aux_reach(aux_scaled(100, 1e3, -5.0), 0.01, 8, flow);
+        check(left.branches.size() == 1 && left.branches[0].time_interval.size() < 20,
+              name + ": a location that is left");
+    }
+}
+
 /// The constructor and reach refuse wrong input; with the checks off reach is the same.
 void checks_and_their_switch() {
     const HybridAutomaton HA = aux_ball();
@@ -673,6 +758,8 @@ int main() {
     flows();
     flows_of_every_class();
     flow_refusals();
+    sets_that_are_not_finite_are_refused();
+    infinite_offsets_and_a_left_location_are_not_refused();
     checks_and_their_switch();
     return test::finish("hybrid_automaton reach");
 }
