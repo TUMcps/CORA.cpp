@@ -53,6 +53,7 @@
 #include "cora/dynamics/linear_sys/algorithms/standard.h"
 #include "cora/dynamics/linear_sys/algorithms/wrapping_free.h"
 #include "cora/dynamics/trajectory/trajectory.h"
+#include "cora/global/display.h"
 #include "cora/global/options_by_name.h"
 #include "cora/global/sparse_matrix.h"
 #include "cora/global/tensor/tensor.h"
@@ -85,17 +86,35 @@ struct Falsification {
     double time;
 };
 
+/// The loop of verify that decided.
+enum class VerifyLoop {
+    /// The loop whose "verified" CORALean proves: a certificate on the lean backend only, on the
+    /// others the same computation with their rounding.
+    certified,
+    /// The loop without a proof, for systems that grow too much over the horizon; never on lean.
+    second,
+};
+
 /// The outcome of verify.
 struct VerifyResult {
     /// Whether the specification holds for every reachable state.
     bool verified = false;
     double computation_time = 0; ///< seconds spent
-    int iterations = 0;          ///< passes of the adaptive loop
+    int iterations = 0;          ///< passes of the adaptive loops
     double time_step = 0;        ///< the step size of the last pass
     int num_steps = 0;           ///< the number of steps of the last pass
     /// A counterexample, if the specification was violated.
     std::optional<Falsification> falsification;
+    /// The loop that decided; none if nothing was decided, or by an algorithm of one's own. A
+    /// "falsified" rests on its counterexample, whatever the loop.
+    std::optional<VerifyLoop> decided_by;
+
+    /// The fields: what display, to_json and print show (display.h).
+    Record record() const;
 };
+
+/// Prints the block of the result, plain off a terminal.
+std::ostream &operator<<(std::ostream &out, const VerifyResult &res);
 
 /// What the input u(t) in U adds over one step, and the curvature of the input. With U = c + U0
 /// (U0 centered): the constant part is B c and the time-varying part B U0.

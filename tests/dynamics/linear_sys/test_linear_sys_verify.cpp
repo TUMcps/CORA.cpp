@@ -10,10 +10,9 @@
 // and C++ both give res = 1, 3 iterations, time_step 0.008, 2500 steps (checked by hand, the
 // model file is not part of this repository).
 //
-// Case J (safe y <= 0.6993) differs from MATLAB, which verifies it in 1 iteration (time step 0.05,
-// 100 steps): CORA.cpp's curvature term is sound (|l|'v and the remainder of F; CORA's |l'v| is
-// below the support), the margin is within it, and a second pass at 0.01 over the 4.5 s still
-// unverified decides.
+// Differences: J (safe y <= 0.6993) takes MATLAB 1 pass (time step 0.05, 100 steps), but the sound
+// curvature term needs a second. J2, K, K2 and L take 2275, 500, 2500 and 500 steps in MATLAB; the
+// certified loop ends the last pass with the unverified times.
 
 // Authors:       Claude Sonnet 5.5
 // Written:       02-November-2026
@@ -177,7 +176,7 @@ void overflow_gives_no_verdict() {
         aux_undecided("NaN in C", b, {0.1, 0, 0, 0.1}, {1, nan}, {1, 0}, 2);
         aux_undecided("NaN in the initial set", b, {0.1, 0, 0, 0.1}, {1, 0}, {1, nan}, 2);
     }
-    // no growth bound: y = 1e300 e^{t/10} violates at t = 1; a stiff system needs 1e11 steps
+    // y = 1e300 e^{t/10} violates at t = 1, e^{712} overflows; a stiff system needs 1e11 steps
     aux_undecided("NaN at the end, growing", "eigen", {0.1, 0, 0, 712}, {1e300, 1}, {1, 0},
                   1.1045e300);
     aux_undecided("stiff", "eigen", {-1e11, 0, 0, 1.5}, {1, 0}, {1, 0}, 2);
@@ -228,7 +227,7 @@ int main() {
     matches("J", osc0.verify({R0, none, 5}, {safe({0, 1}, 0.6993)}, S),
             {true, 2, 0.010000000000000002, 450, -1, none0});
     matches("J2", osc0.verify({R0, none, 5}, {safe({0, 1}, 0.69925)}, S),
-            {true, 3, 0.0020000000000000005, 2275, -1, none0});
+            {true, 3, 0.0020000000000000005, 2265, -1, none0});
     matches("P", osc0.verify({R0, none, 5}, {safe({0, 1}, 0.7), safe({0, -1}, -0.7)}, S),
             {false, 0, 0, 0, 0, {1, -0.10000000000000001}});
     // Falsification: a hit of the unsafe set by the trajectory from the extreme point of R0.
@@ -252,9 +251,9 @@ int main() {
     matches("D", osc1.verify({R0, u05, 5}, {safe({1, 0}, 2)}, S),
             {true, 1, 0.050000000000000003, 100, -1, none0});
     matches("K", osc1.verify({R0, u05, 5}, {safe({0, 1}, 0.7958)}, S),
-            {true, 2, 0.010000000000000002, 500, -1, none0});
+            {true, 2, 0.010000000000000002, 465, -1, none0});
     matches("K2", osc1.verify({R0, u05, 5}, {safe({0, 1}, 0.7943)}, S),
-            {true, 3, 0.0020000000000000005, 2500, -1, none0});
+            {true, 3, 0.0020000000000000005, 2280, -1, none0});
     matches("M", osc1.verify({R0, u05, 5}, {unsafe({0, -1}, -0.75)}, S),
             {false,
              1,
@@ -284,7 +283,7 @@ int main() {
             sys3.verify({R03, zono({0.1}, {0.05}, 1), 4}, {unsafe({1}, -3), unsafe({-1}, -3)}, S),
             {true, 1, 0.040000000000000001, 100, -1, none0});
     matches("L", sys3.verify({R03, zono({0.1}, {0.05}, 1), 4}, {safe({1}, 2.202)}, S),
-            {true, 2, 0.0080000000000000002, 500, -1, none0});
+            {true, 2, 0.0080000000000000002, 5, -1, none0});
 
     // Sparse A (40-chain): A = 5 (-2 I + sub + super), A(1,2) = 7, R0 = zonotope(e1, [.2 e1 .1 e2])
     const int n = 40;
