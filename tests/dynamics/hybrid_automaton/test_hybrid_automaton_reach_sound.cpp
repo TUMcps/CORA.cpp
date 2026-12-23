@@ -339,10 +339,9 @@ void level_sets_are_covered() {
         const Zonotope single(X0.center().to(DType::float32), X0.generators().to(DType::float32));
         const LinearReset J(Tensor::eye(2).to(DType::float32));
         const HybridAutomaton coarse(
-            "ring32",
-            {Location("outside", LevelSet(-ring, 2, CompOp::le),
-                      {Transition(LevelSet(-ring, 2, CompOp::eq), J, 1)}, sys),
-             Location("inside", LevelSet(ring, 2, CompOp::le), {}, sys)});
+            "ring32", {Location("outside", LevelSet(-ring, 2, CompOp::le),
+                                {Transition(LevelSet(-ring, 2, CompOp::eq), J, 1)}, sys),
+                       Location("inside", LevelSet(ring, 2, CompOp::le), {}, sys)});
         const HybridReachSet other =
             coarse.reach({.initial_poly_set = PolyZonotope(single), .t_final = 0.04}, a);
         check(!other.branches.empty(), "ring: float32 data runs without the proven steps");

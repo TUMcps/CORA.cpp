@@ -36,7 +36,7 @@
 
 #include "dynamics/hybrid_automaton/location/private/priv_sound_region.h"
 #include "cora/dynamics/hybrid_automaton/algorithms/guard_intersect.h"
-#include "cora/dynamics/hybrid_automaton/location/location.h"
+#include "cora/dynamics/hybrid_automaton/region.h"
 #include "cora/global/expr.h"
 #include "cora/global/tensor/tensor.h"
 #include "cora/sets/interval/interval.h"

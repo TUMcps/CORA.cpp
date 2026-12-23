@@ -25,6 +25,7 @@
 #include "cora/dynamics/hybrid_automaton/location/location.h"
 #include "cora/dynamics/hybrid_automaton/transition/transition.h"
 #include "cora/dynamics/nonlinear_sys/nonlinear_sys.h"
+#include "cora/global/error.h"
 #include "cora/global/expr.h"
 #include "cora/global/oracle/hybrid_automaton.h"
 #include "cora/global/tensor/tensor.h"
@@ -34,7 +35,6 @@
 #include "cora/sets/set.h"
 #include "cora/sets/zonotope/zonotope.h"
 #include "oracle_testing.h"
-#include "cora/global/error.h"
 #include "testing.h"
 
 #include <cstddef>
@@ -243,9 +243,9 @@ void split_guard_tests() {
     const alg::HybridStandard a{
         .time_step = {0.022060606060606062}, .flow = {poly}, .guard_split = 3};
     const HybridReachProblem problem{
-        .initial_poly_set = PolyZonotope(Zonotope(
-            aux_vec({1.05, 1.155, 0.0}),
-            Tensor::from_data({0.0004999999999999449, 0.0, 0.0}, {1, 3}))),
+        .initial_poly_set =
+            PolyZonotope(Zonotope(aux_vec({1.05, 1.155, 0.0}),
+                                  Tensor::from_data({0.0004999999999999449, 0.0, 0.0}, {1, 3}))),
         .t_final = 0.07};
     // TODO(pin): drop the catch once the pinned oracle has guardSplit
     try {
