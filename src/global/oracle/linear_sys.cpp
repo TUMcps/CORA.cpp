@@ -418,7 +418,8 @@ VerifySupportRun
 LinearSys::verify_support_func(const cora::Tensor &x0, const cora::Tensor &G0,
                                const cora::Tensor &Cs, const cora::Tensor &d, double t_final,
                                double min_step, int fuel, const std::optional<Zonotope> &U,
-                               const std::vector<VerifyGrowthCandidate> &growth) const {
+                               const std::vector<VerifyGrowthCandidate> &growth,
+                               const std::optional<VerifyStepGrid> &grid) const {
     // the output matrix, the identity without one
     const int64_t n = A_.rows();
     std::vector<double> eye(std::size_t(n) * n, 0.0);
@@ -447,6 +448,11 @@ LinearSys::verify_support_func(const cora::Tensor &x0, const cora::Tensor &G0,
             candidates.push(entry);
         }
         fields.push_back({"growth", Wire(candidates, "")});
+    }
+    // the steps, no fields for CORALean's defaults
+    if (grid) {
+        fields.push_back({"steps", grid->steps});
+        fields.push_back({"shrink", grid->shrink});
     }
     const Reply r = ask("linearSys.verifySupportFunc", fields);
     // the reply's fields in VerifySupportRun's order
