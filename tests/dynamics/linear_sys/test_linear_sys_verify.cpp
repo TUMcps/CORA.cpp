@@ -36,6 +36,7 @@
 #include "spec_testing.h"
 #include "testing.h"
 
+#include <cmath>
 #include <cstdio>
 #include <limits>
 #include <string>
@@ -201,6 +202,30 @@ void hits_violate_the_specification() {
     }
 }
 
+/// The options are the steps of the first pass and the factor from pass to pass, 128 and 1/4 by
+/// default, and choose no verdict; no step, and a factor that does not shrink, are refused.
+void the_options() {
+    using Alg = alg::ReachAvoidSupportFunction;
+    const LinearSys sys(mat(2, 2, Aosc), mat(2, 1, {0, 0}));
+    const ReachProblem<> problem{zono({1, 0}, {0.1, 0, 0, 0.1}, 2), zono({0}, {}, 0), 5.0};
+    const auto run = [&](double d, const Alg &alg) {
+        return sys.verify(problem, {safe({0, 1}, d)}, alg);
+    };
+    // one pass and two passes: the last step size is T / steps shrink^(passes - 1)
+    const VerifyResult one = run(0.8, Alg{}), two = run(0.6993, Alg{});
+    check(one.verified && one.num_steps == 128 && one.time_step == 5.0 / 128, "default steps");
+    check(two.verified && two.iterations == 2 && two.time_step == 5.0 / 512, "default factor");
+    const VerifyResult own = run(0.6993, Alg{.steps = 10, .shrink = 0.5});
+    check(own.verified && own.time_step == std::ldexp(0.5, 1 - own.iterations), "own steps");
+    check(run(0.69, Alg{.steps = 7, .shrink = 0.9}).falsification.has_value(), "own steps: a hit");
+    // refused
+    const double nan = std::numeric_limits<double>::quiet_NaN();
+    for (const Alg &wrong : {Alg{.steps = 0}, Alg{.steps = -1}, Alg{.shrink = 0.0},
+                             Alg{.shrink = 1.0}, Alg{.shrink = nan}}) {
+        check(test::raises([&] { run(0.8, wrong); }, Error::wrong_value), "refused options");
+    }
+}
+
 } // namespace
 
 
@@ -209,6 +234,7 @@ void hits_violate_the_specification() {
 int main() {
     overflow_gives_no_verdict();
     hits_violate_the_specification();
+    the_options();
     const Zonotope R0 = zono({1, 0}, {0.1, 0, 0, 0.1}, 2);
     const Zonotope none = zono({0}, {}, 0);
     const Zonotope u05 = zono({0.05}, {0.05}, 1);
@@ -217,7 +243,8 @@ int main() {
     const LinearSys nil(mat(2, 2, Anil), mat(2, 1, {0, 1}));
     const LinearSys sys3(mat(3, 3, A3), mat(3, 1, {0, 0, 1}), mat(1, 3, {1, 1, 0}));
     const Zonotope R03 = zono({1, 1, 1}, {0.1, 0, 0, 0, 0.1, 0, 0, 0, 0.1}, 3);
-    const alg::ReachAvoidSupportFunction S{};
+    // MATLAB's steps, whose reference numbers are below; the defaults are checked by the_options
+    const alg::ReachAvoidSupportFunction S{.steps = 100, .shrink = 0.2};
     const std::vector<double> none0;
 
     // Without an input set the horizon shrinks to what is not yet verified (iteration 3: 2275).

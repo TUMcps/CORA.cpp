@@ -1,30 +1,33 @@
 // priv_verify_time - times where a specification is not yet verified
 //
-// A sorted sequence of disjoint [lower, upper] pairs from which verified times are removed: in
-// doubles, where remainders of the size of the rounding errors are dropped, or exactly, on exact
-// times or on the cells of a grid.
+// A sorted sequence of disjoint [lower, upper] pairs from which verified times are removed,
+// exactly: on exact times or on the cells of a grid. MATLAB CORA drops a remainder
+// shorter than 1e-14, a time nobody verified; here all stay.
 //
 // Syntax:
-//           VerifyTime T({{0, 2}});
-//           T.setdiff(t0, t1);
 //           priv_verify_setdiff(U, t0, t1);
 //
 // Inputs:
 //           t0 - start of the verified time
 //           t1 - end of the verified time
-//           U - exact pairs
+//           U - the unverified times
 //
 // Outputs:
-//           T - the pairs that remain, in its field bounds
 //           U - the pairs that remain, nothing dropped
 //
 // See also: priv_verify_ra_support_function, priv_verify_ra_zonotope
+//
+// References:
+//    [1] M. Wetzlinger et al. "Fully automated verification of linear systems using inner- and
+//        outer-approximations of reachable sets", IEEE TAC, 2023.
 
 // Authors:       Claude Sonnet 5.5
 // Written:       02-November-2026
-// Last update:   22-December-2026
+// Last update:   23-December-2026
 // Reviewed:      ---
 
+// CORA authors: Mark Wetzlinger
+// CORA: global/classes/verifyTime.m
 // CORA.cpp: coracpp/global/verify_time
 
 #pragma once
@@ -38,21 +41,6 @@
 #include <vector>
 
 namespace cora::dynamics {
-
-/// The unverified times in doubles.
-class VerifyTime {
-  public:
-    using Bounds = std::vector<std::array<double, 2>>;
-
-    /// The pairs, sorted and disjoint.
-    Bounds bounds;
-
-    VerifyTime() = default;
-    explicit VerifyTime(Bounds b) : bounds(std::move(b)) {}
-
-    /// Removes [t0, t1] from the intervals and drops the remainders shorter than 1e-14.
-    void setdiff(double t0, double t1);
-};
 
 /// Exact unverified times: sorted, disjoint [lower, upper] pairs.
 using ExactIntervals = std::vector<std::array<ExactTime, 2>>;

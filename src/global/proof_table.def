@@ -4898,6 +4898,12 @@ PROOF_FILE(
     "src/dynamics/linear_sys/private/priv_verify_exp_ball.h",
     "coracpp/linearSys/verify_exp_ball")
 PROOF_FILE(
+    "src/dynamics/linear_sys/private/priv_verify_growth.cpp",
+    "coracpp/linearSys/verify_energy")
+PROOF_FILE(
+    "src/dynamics/linear_sys/private/priv_verify_growth.h",
+    "coracpp/linearSys/verify_energy")
+PROOF_FILE(
     "src/dynamics/linear_sys/private/priv_verify_krylov.cpp",
     "coracpp/linearSys/verify_krylov")
 PROOF_FILE(
@@ -4915,9 +4921,6 @@ PROOF_FILE(
 PROOF_FILE(
     "src/dynamics/linear_sys/private/priv_verify_ra_zonotope.cpp",
     "contDynamics/linearSys/priv_verifyRA_zonotope")
-PROOF_FILE(
-    "src/dynamics/linear_sys/private/priv_verify_time.cpp",
-    "coracpp/global/verify_time_slivers")
 PROOF_FILE("src/dynamics/linear_sys/private/priv_verify_time.h", "coracpp/global/verify_time")
 PROOF_FILE(
     "src/dynamics/linear_sys/private/priv_verify_zonotope_pass.cpp",

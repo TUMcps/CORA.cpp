@@ -9,11 +9,13 @@
 // Syntax:
 //           auto w = priv_verify_energy_weight(a, n, r);
 //           auto kappa = priv_verify_energy_growth(a, s, n, r);
+//           auto kappa = priv_verify_growth_of_weight(a, s, n, r, w);
 //
 // Inputs:
 //           a - (n, n) system matrix, row-major
 //           s - positive scales of the run
-//           r - positive rate
+//           r - rate (positive for the energy weight)
+//           w - a weight of any origin, checked; the indices below w.h are factored apart
 //
 // Outputs:
 //           w - the number of positions and the proposed weight, empty if a has not the form
@@ -23,13 +25,14 @@
 
 // Authors:       Claude Opus 5.5
 // Written:       17-November-2026
-// Last update:   ---
+// Last update:   23-December-2026
 // Reviewed:      ---
 
 // CORA.cpp only: the float computation of the energy weight and the growth bound
 // CORA.cpp: coracpp/linearSys/verify_energy
 // CORALean: ContDynamics/LinearSys/MatExp/Operations/EnergyWeightFloat.lean
 // CORALean: ContDynamics/LinearSys/MatExp/Operations/EnergyGrowthFloat.lean
+// CORALean: ContDynamics/LinearSys/MatExp/Operations/EnergyGrowthOfWeightFloat.lean
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
@@ -426,16 +429,13 @@ struct ScaledSystem {
     EnergyRows At, Pt;
 };
 
-/// The scales sigma ~ 1/sqrt(P_ii), A~ and P~; empty if the weight is not accepted, a scale is not
-/// positive or P~ is not symmetric.
-std::optional<ScaledSystem> aux_scaled_system(const std::vector<double> &a, int64_t n, double r) {
-    const std::optional<EnergyWeight> w = priv_verify_energy_weight(a, n, r);
-    if (!w) {
-        return std::nullopt;
-    }
-    const EnergyRows &P = w->P;
+/// The scales sigma ~ 1/sqrt(P_ii), A~ and P~; empty if a scale is not positive, P~ is not
+/// symmetric or an entry overflows (a product with a zero would be NaN, the sums here skip it).
+std::optional<ScaledSystem> aux_scaled_system(const std::vector<double> &a, int64_t n,
+                                              const EnergyWeight &w) {
+    const EnergyRows &P = w.P;
     // the scales, A~ and P~ over the rows of the weight
-    ScaledSystem sc{n, w->h, std::vector<double>(static_cast<std::size_t>(n)),
+    ScaledSystem sc{n, w.h, std::vector<double>(static_cast<std::size_t>(n)),
                     EnergyRows(static_cast<std::size_t>(n)),
                     EnergyRows(static_cast<std::size_t>(n))};
     for (int64_t i = 0; i < n; ++i) {
@@ -450,12 +450,18 @@ std::optional<ScaledSystem> aux_scaled_system(const std::vector<double> &a, int6
                 continue;
             }
             const double v = (x * sc.sg[std::size_t(j)]) / si;
+            if (!std::isfinite(v)) {
+                return std::nullopt;
+            }
             if (v != 0) {
                 sc.At[std::size_t(i)].emplace_back(j, v);
             }
         }
         for (const auto &[j, p] : P[std::size_t(i)]) {
             const double v = (si * p) * sc.sg[std::size_t(j)];
+            if (!std::isfinite(v)) {
+                return std::nullopt;
+            }
             if (v != 0 || j == i) {
                 sc.Pt[std::size_t(i)].emplace_back(j, v);
             }
@@ -588,11 +594,12 @@ std::optional<EnergyWeight> priv_verify_energy_weight(const std::vector<double> 
 
 // The growth --------------------------------------------------------------------------------------
 
-std::optional<double> priv_verify_energy_growth(const std::vector<double> &a,
-                                                const std::vector<double> &s, int64_t n, double r) {
+std::optional<double> priv_verify_growth_of_weight(const std::vector<double> &a,
+                                                   const std::vector<double> &s, int64_t n,
+                                                   double r, const EnergyWeight &w) {
     // 1. the weight in the scales sigma ~ 1/sqrt(P_ii): A~ = Sigma^-1 A Sigma, P~ = Sigma P Sigma
-    const std::optional<ScaledSystem> sc = aux_scaled_system(a, n, r);
-    // 2. none if the weight is not accepted, the scales are not positive or P~ is not symmetric
+    const std::optional<ScaledSystem> sc = aux_scaled_system(a, n, w);
+    // 2. none if the scales are not positive or P~ is not symmetric
     if (!sc) {
         return std::nullopt;
     }
@@ -608,6 +615,14 @@ std::optional<double> priv_verify_energy_growth(const std::vector<double> &a,
     }
     // 6. kappa = sqrt(b / a) max_i sigma_i / s_i sqrt(sum_j (s_j / sigma_j)^2)
     return aux_growth_factor(*sc, s, *shift);
+}
+
+std::optional<double> priv_verify_energy_growth(const std::vector<double> &a,
+                                                const std::vector<double> &s, int64_t n, double r) {
+    // 1. the weight of the energy, if a has the form of a second-order system
+    const std::optional<EnergyWeight> w = priv_verify_energy_weight(a, n, r);
+    // 2. its growth bound, if the check accepts it
+    return w ? priv_verify_growth_of_weight(a, s, n, r, *w) : std::nullopt;
 }
 
 } // namespace cora::dynamics
