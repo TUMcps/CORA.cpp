@@ -158,6 +158,34 @@ void proven_steps_on_every_backend(const std::string &b) {
     }
 }
 
+/// A step whose series are refused (||A|| dt = 80) takes substeps; one that 2^16 substeps do not
+/// reach raises.
+void stiff_steps_take_substeps(const std::string &b) {
+    const LinearSys sys(Tensor({{-800.0}}));
+    ReachProblem<> p;
+    p.initial_set = Zonotope(Tensor({1.0}), Tensor({{0.1}}));
+    p.t_final = 0.1;
+    const ReachSet<> R = sys.reach(p, alg::Standard{.time_step = 0.1});
+    const Zonotope &end = R.time_point.back();
+    const double c = end.center().data()[0];
+    double radius = 0;
+    for (const double g : end.generators().data()) {
+        radius += std::abs(g);
+    }
+    check(R.proven && std::isfinite(c) && std::isfinite(radius) &&
+              std::abs(c - std::exp(-80.0)) <= radius,
+          b + ": the substeps enclose e^-80");
+    // ||A|| time_step = 80000 is above 2^16: refused
+    p.t_final = 100.0;
+    bool raised = false;
+    try {
+        sys.reach(p, alg::Standard{.time_step = 100.0});
+    } catch (const std::exception &) {
+        raised = true;
+    }
+    check(raised, b + ": a step past the substeps raises");
+}
+
 /// What the proven steps cannot read takes CORA's recurrence, bit for bit the steps of its stepper.
 void recurrence_for_single_precision(const std::string &b) {
     const LinearSys sys = aux_system();
@@ -349,6 +377,7 @@ int main() {
     the_recurrence_warns_once();
     sets_hold_the_solutions();
     test::for_each_backend([](const std::string &b) {
+        stiff_steps_take_substeps(b);
         proven_steps_on_every_backend(b);
         recurrence_for_single_precision(b);
         polynomial_zonotopes(b);

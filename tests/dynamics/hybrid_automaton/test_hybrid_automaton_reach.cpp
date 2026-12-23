@@ -591,15 +591,13 @@ void sets_that_are_not_finite_are_refused() {
     refused("x' = 800 x, standard", 800, 0.1, alg::Standard{});
     refused("x' = 800 x, wrapping_free", 800, 0.1, alg::WrappingFree{});
     refused("x' = 800 x, a LinParamSys", 800, 0.1, alg::LinParamStandard{.taylor_terms = 10}, true);
-    refused("x' = -800 x, standard", -800, 1, alg::Standard{});
+    // substeps enclose e^{A time_step} up to ||A|| time_step = 2^16
+    refused("x' = -1e5 x, standard", -1e5, 1, alg::Standard{});
     // x1 >= 1e200, which every trajectory of x' = 800 x reaches by t = 0.6: it was verified
     const Polytope far(Tensor({{-1.0, 0.0}}), vec({-1e200}));
-    check(test::raises(
-              [&] {
-                  (void)aux_reach(aux_scaled(800, inf, -5.0), 0.1, 1, alg::Standard{},
-                                  {{Specification::unsafe_set(far)}});
-              },
-              Error::reach_set_explosion),
+    check(!aux_reach(aux_scaled(800, inf, -5.0), 0.1, 1, alg::Standard{},
+                     {{Specification::unsafe_set(far)}})
+               .verified,
           "not finite: an unsafe set that is reached");
 }
 

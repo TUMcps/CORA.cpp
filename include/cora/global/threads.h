@@ -11,7 +11,7 @@
 //           int nt = threads_for(iterations, work);
 //           EigenThreads narrow(work);
 //           set_num_threads(4);
-//           run_threads(n, [&](std::size_t i) { results[i] = work(i); });
+//           run_threads(n, work);
 //
 // See also: threads.cpp
 

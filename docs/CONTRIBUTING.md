@@ -24,8 +24,9 @@ Read first: [Algorithms and certificates](#algorithms-and-certificates), [Design
 - **No tolerance in a claim.** "Verified", "contained", "disjoint" and "empty" hold at tolerance 0 or with a stricter one.
   Linear programs go through `linprog`; rely on its checked `lower`, `upper`, `feasible` and `empty`, not on `x`.
 - **A run reaches `t_final` exactly**; times are compared exactly.
-- **Benchmark settings and presets** change only by a decision of the maintainers. So does a lost verdict or a much
-  slower run: show both before and after.
+- **Benchmark settings** may change where that helps: keep them simple (a rule computed at run time, no hand-made
+  partition of the initial set) and show verdicts and times before and after. A lost verdict or a much slower run is a
+  decision of the maintainers.
 
 **Every ported function has both kinds of tests:**
 

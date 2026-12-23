@@ -239,7 +239,7 @@ void aux_check_finite(const FloatBundle &B) {
     if (!priv_float_finite(B)) {
         CORA_FAIL(Error::reach_set_explosion,
                   "a set of the location is not finite: the bound of its rounding errors "
-                  "overflowed; shorten the horizon or the time step");
+                  "overflowed; shorten t_final or time_step");
     }
 }
 
