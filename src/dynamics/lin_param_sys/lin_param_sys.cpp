@@ -104,9 +104,6 @@ LinParamSys::LinParamSys(Zonotope A, std::optional<Tensor> B, std::optional<Tens
     one_param_cache_ = std::make_shared<LinParamOneCache>();
 }
 
-const std::shared_ptr<LinParamOneCache> &priv_one_param_cache(const LinParamSys &sys) {
-    return sys.one_param_cache_;
-}
 
 } // namespace cora::dynamics
 

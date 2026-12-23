@@ -87,16 +87,16 @@ class HybridAutomaton(unittest.TestCase):
         own = HA.reach(DROP, t_final=1.5, time_step=0.01, alg="standard",
                        flow=stepwise_standard(time_step=0.01))
         self.assertGreaterEqual(len(own.branches), 3)
-        # it holds the ball dropped from (1.1, 0), the fall and the first bounce
+        # the ball dropped from (1.1, 0): x = 1.1 - g t^2 / 2, then up with 3/4 of the speed
         impact = np.sqrt(2 * 1.1 / G)
         boxes = [S.interval() for b in own.branches for S in b.time_interval]
-        # each point of the exact trajectory lies in the box of one of the sets
         for t in np.linspace(0.0, 0.9, 19):
             if t <= impact:
                 state = np.array([1.1 - G * t**2 / 2, -G * t])
             else:
                 s, v = t - impact, 0.75 * G * impact
                 state = np.array([v * s - G * s**2 / 2, v - G * s])
+            # the point lies in the box of one of the sets
             self.assertTrue(
                 any(np.all(B.inf - 1e-9 <= state) and np.all(state <= B.sup + 1e-9)
                     for B in boxes), f"t = {t}")
@@ -105,6 +105,7 @@ class HybridAutomaton(unittest.TestCase):
         problem = cora.dynamics.ReachProblem(initial_set=DROP, t_final=0.05)
         R = sys.reach(problem, stepwise_standard(time_step=0.01))
         self.assertEqual(len(R.time_interval), 5)
+        # the same steps by hand, over five steps
         options = {"time_step": 0.01, "taylor_terms": 6, "zonotope_order": 20}
         step = sys.init_reach(DROP, **options)
         for S in R.time_interval:

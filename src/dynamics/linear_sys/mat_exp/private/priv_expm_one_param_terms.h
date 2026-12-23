@@ -38,8 +38,7 @@
 
 namespace cora::dynamics {
 
-/// T[k][i] for k = 0 to N and i = 0 to k: the coefficient of b^i in (C + b G)^k
-/// (CORALean's MatExp.oneParamPowers).
+/// T[k][i] for k = 0 to N and i = 0 to k: the coefficient of b^i in (C + b G)^k.
 std::vector<std::vector<Tensor>> priv_expm_one_param_coefficients(const Tensor &C, const Tensor &G,
                                                                   int64_t N);
 

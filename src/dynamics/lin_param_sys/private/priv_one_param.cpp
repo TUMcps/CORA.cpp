@@ -260,7 +260,7 @@ std::vector<Interval> aux_power_boxes(const MatBoxed &A, int eta) {
     return boxes;
 }
 
-/// The boxes of (C + b G)^i over b in [-1, 1] (CORALean's MatExp.oneParamPowerBoxes): the powers
+/// The boxes of (C + b G)^i over b in [-1, 1]: the powers
 /// by the powers of b, an even one of which ranges over [0, 1] only.
 std::vector<Interval> aux_one_param_boxes(const MatBoxed &A, int eta) {
     const Tensor G = A.G.slice(-3, 0, 1).squeeze(-3);
@@ -341,8 +341,7 @@ LinParamBoxed aux_state_inputs(const LinParamSys &sys, const Zonotope &U, const 
 /// The powers of the matrix zonotope have 2^eta - 1 generators.
 constexpr int kMaxOrder = 20;
 
-/// The orders tried for one constant parameter, whose powers need O(order^2) products
-/// (CORALean's MatExp.admissibleOrder).
+/// The orders tried for one constant parameter, whose powers need O(order^2) products.
 constexpr int kMaxConstantOrder = 4096;
 
 /// The norm that the order must admit: max(||A dt||, ||[A] dt||).
@@ -511,7 +510,7 @@ LinParamMappings aux_mappings(const std::shared_ptr<const LinParamOneMaps> &maps
             maps};
 }
 
-/// The scales d that balance |A| (CORALean's LinParamSys.step_prefersBalanced): defined if
+/// The scales d that balance |A|: defined if
 /// S^-1 A S admits the step at a Taylor order, from max(taylor_terms, 2) on, at which A does not.
 Tensor aux_balancing_scales(const Zonotope &A, const alg::LinParamStandard &alg) {
     // the scales of the magnitudes of A
@@ -554,7 +553,7 @@ LinParamStep aux_varying_first(const Start &s, const Zonotope &R_init, const Lin
 }
 
 
-/// The first window of one constant parameter (CORALean's LinParamSys.reachZonoStateFloat): the
+/// The first window of one constant parameter: the
 /// free motion of R_init by E = e^{A dt}, the constant input ũ = center(V) and V - ũ; all in the
 /// states of the series.
 LinParamStep aux_constant_first(const LinParamOneSeries &series, const Zonotope &R_init,
@@ -593,6 +592,11 @@ std::shared_ptr<const LinParamOneSeries> aux_series(const Zonotope &A,
 
 
 // ===========================================  MAIN  =========================================== //
+
+const std::shared_ptr<LinParamOneCache> &priv_one_param_cache(const LinParamSys &sys) {
+    // 1. the system's own
+    return sys.one_param_cache_;
+}
 
 bool priv_one_param_applies(const LinParamSys &sys) {
     // 1. parameters that vary in time, or one generator constant in time

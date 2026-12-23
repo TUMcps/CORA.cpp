@@ -105,9 +105,7 @@ class LinParamSys : public ContDynamics {
     std::optional<Tensor> B_; ///< the input matrix (n, m); none without inputs
     Tensor c_;                ///< the constant offset (n)
     ParamType type_; ///< whether a matrix of the set is constant over time or changes arbitrarily
-    /// The series of one constant parameter per step size.
-    std::shared_ptr<LinParamOneCache> one_param_cache_;
-    friend const std::shared_ptr<LinParamOneCache> &priv_one_param_cache(const LinParamSys &sys);
+    std::shared_ptr<LinParamOneCache> one_param_cache_; ///< the series per step size
 
   public:
     // Construction --------------------------------------------------------------------------------
@@ -169,6 +167,11 @@ class LinParamSys : public ContDynamics {
     Tensor dynamics_impl(const Tensor &x, const std::optional<Tensor> &u) const override;
     Tensor flow_impl(const Tensor &x, const std::optional<Tensor> &u, double tau,
                      const Tensor &offset) const override;
+
+  private:
+    // Private -------------------------------------------------------------------------------------
+
+    friend const std::shared_ptr<LinParamOneCache> &priv_one_param_cache(const LinParamSys &sys);
 };
 
 } // namespace cora::dynamics

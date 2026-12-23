@@ -81,6 +81,7 @@ std::pair<Tensor, Tensor> aux_taylor_terms(const std::vector<std::vector<Tensor>
 
 // ===========================================  MAIN  =========================================== //
 
+// NOLINT(length): the two nested loops of the recurrence
 std::vector<std::vector<Tensor>> priv_expm_one_param_coefficients(const Tensor &C, const Tensor &G,
                                                                   int64_t N) {
     // 1. the power 0 is the identity
