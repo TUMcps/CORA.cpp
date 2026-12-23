@@ -2615,6 +2615,7 @@ PROOF_ROW(
     "no proven path calls it and the test does not execute it",
     "nonlinearSys.linReach nonlinearSys.reach")
 PROOF_ROW("contDynamics/contDynamics/priv_abstrerr_poly", "", "nonlinearSys.linReachPoly")
+PROOF_ROW("contDynamics/contDynamics/priv_precompStatError", "", "neurNetContrSys.reachPoly")
 PROOF_ROW(
     "contDynamics/contDynamics/reach",
     "",
@@ -3525,6 +3526,10 @@ PROOF_ROW(
     "theorem); what is proven is linprog's check of them",
     "global.linprog")
 PROOF_ROW("coracpp/global/sparse_matrix", "", "sparseMatrix.ops")
+PROOF_ROW(
+    "coracpp/global/taylor_lin_sys",
+    "",
+    "nonlinearSys.linReachAdaptive nonlinearSys.reachAdaptive")
 PROOF_ROW("coracpp/global/trajectory", "", "global.trajectory")
 PROOF_ROW("coracpp/global/trajectory_data", "", "global.trajectory:uniform")
 PROOF_ROW("coracpp/global/verify_time", "", "")
