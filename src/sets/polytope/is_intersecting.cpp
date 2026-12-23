@@ -4,7 +4,7 @@
 // halfspace set and a vertex set by a convex combination, two vertex sets likewise; a constrained
 // zonotope (a zonotope and an interval are one) by the least violation of the rows over its points,
 // which meets if it is below 1e-6; a bundle by the sum of the slacks. The sets are apart only where
-// an exact check of the solver's answer proves it (linprog_certify). Method "approx" says false if
+// an exact check of the solver's answer proves it (linprog). Method "approx" says false if
 // the set lies beyond a row and can say true for disjoint sets; two polytopes are always decided
 // exactly. R^n meets every set that is not empty. A polytope of a single row (one halfspace) is
 // decided by the support function of the set along it; several rows, parallel ones too, are not one
@@ -99,7 +99,7 @@ void aux_add_row(std::vector<double> &flat, const Row &a, std::size_t offset, st
 }
 
 /// The factors (the variables from `first` on) in the unit box, the others free. The box goes into
-/// the bounds, not into rows: linprog_certify then pays the residual of a factor with its bound,
+/// the bounds, not into rows: linprog then pays the residual of a factor with its bound,
 /// whereas a row leaves it to be repaired to exactly 0, which fails for many generators.
 void aux_factor_box(LinProg &lp, std::size_t first) {
     lp.lb.assign(std::size_t(lp.n), -kInf);
@@ -111,7 +111,7 @@ void aux_factor_box(LinProg &lp, std::size_t first) {
 /// The least violation t of the rows over the points of the constrained zonotope: min t with
 /// H x - t <= d, He x = de, x = c + G xi, |xi| <= 1, A xi = b.
 bool aux_meets_con_zonotope(const HostH &H, const ConZonotope &cz) {
-    // an offset without a point: empty, and linprog_certify takes finite data only
+    // an offset without a point: empty, and the check takes finite data only
     if (priv_infeasible_offset(H.b, H.be)) {
         return false;
     }
@@ -152,14 +152,14 @@ bool aux_meets_con_zonotope(const HostH &H, const ConZonotope &cz) {
     }
     aux_factor_box(lp, 1 + n);
     // apart only if proved: the set empty, or the least violation at least the threshold
-    const LinProgCertificate q = linprog_certify(lp, {lp.f}).front();
-    return !q.empty && !(q.lower && *q.lower >= numerics::kPolytopeMeet);
+    const LinProgResult q = linprog(lp);
+    return !q.empty && !(q.lower >= numerics::kPolytopeMeet);
 }
 
 /// Whether the polytope meets every zonotope of a bundle: x in P and in each one, with the slacks
 /// s >= 0 of the rows summing to zero (the equalities of P count too).
 bool aux_meets_bundle(const HostH &H, const ZonoBundle &bundle) {
-    // an offset without a point: empty, and linprog_certify takes finite data only
+    // an offset without a point: empty, and the check takes finite data only
     if (priv_infeasible_offset(H.b, H.be)) {
         return false;
     }
@@ -205,14 +205,14 @@ bool aux_meets_bundle(const HostH &H, const ZonoBundle &bundle) {
     aux_factor_box(lp, n + p);
     std::fill_n(lp.lb.begin() + std::ptrdiff_t(n), p, 0.0);
     // apart only if proved: the set empty, or the least sum of the slacks positive
-    const LinProgCertificate q = linprog_certify(lp, {lp.f}).front();
-    return !q.empty && !(q.lower && *q.lower > 0.0 && !within_tol(*q.lower, 0.0));
+    const LinProgResult q = linprog(lp);
+    return !q.empty && !(q.lower > 0.0 && !within_tol(q.lower, 0.0));
 }
 
 /// Whether a point in the convex hull of the vertices V (n, p) satisfies the rows of H: the
 /// weights are nonnegative and sum to one.
 bool aux_meets_vertices(const HostH &H, const Rows &V) {
-    // an offset without a point: empty, and linprog_certify takes finite data only
+    // an offset without a point: empty, and the check takes finite data only
     if (priv_infeasible_offset(H.b, H.be)) {
         return false;
     }
@@ -250,7 +250,7 @@ bool aux_meets_vertices(const HostH &H, const Rows &V) {
     lp.beq.push_back(1.0);
     lp.lb.assign(n + p, -kInf);
     // apart only if proved empty (a Farkas certificate)
-    return !linprog_certify(lp, {lp.f}).front().empty;
+    return !linprog(lp).empty;
 }
 
 

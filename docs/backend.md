@@ -42,7 +42,7 @@ Each operation is also tagged with a gradient (`differentiable`, `piecewise`, `n
 a backend without automatic differentiation ignores the tag, as eigen and lean do.
 
 **The check of linear programs.** Sets solve linear programs with CORA++'s own solver. On the backend
-`lean` every answer is also checked in exact rational arithmetic (`linprog_certify`), and a bound, a
+`lean` every answer is also checked in exact rational arithmetic (`linprog`), and a bound, a
 point, "apart" and "empty" are kept only where the check proves them, so that they are certified there.
 For zonotopes, "apart" and `reduce_scale` are checked in directed rounding instead, under the same
 setting; `contains` answers up to its tolerance on every backend.

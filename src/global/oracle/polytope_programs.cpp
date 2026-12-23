@@ -140,14 +140,26 @@ PolytopePrograms polytope_programs(const HalfspaceData &P,
 
 HullPrograms hull_programs(const std::vector<std::vector<double>> &points,
                            const std::vector<std::vector<double>> &queries) {
-    // 1. the cloud and the queries
+    // 1. the cloud and the queries, checked
     const Reply r = ask("polytope.hullPrograms", {{"points", Wire(wire_rows(points), "")},
-                                                  {"queries", Wire(wire_rows(queries), "")}});
+                                                  {"queries", Wire(wire_rows(queries), "")},
+                                                  {"certify", Wire(true)}});
     // 2. the answers
     HullPrograms out;
     out.in_hull = r.get<std::vector<bool>>("inHull");
     out.extreme = r.get<std::vector<int64_t>>("extreme");
     return out;
+}
+
+bool hull_weights(const std::vector<std::vector<double>> &points, const std::vector<double> &x,
+                  const std::vector<std::size_t> &support) {
+    // 1. the positions of the support
+    const std::vector<int64_t> positions(support.begin(), support.end());
+    // 2. the verdict of the exact solve
+    return ask("polytope.hullWeights", {{"points", Wire(wire_rows(points), "")},
+                                        {"x", Wire(wire_scalars(x), "")},
+                                        {"support", Wire(positions)}})
+        .get<bool>("inHull");
 }
 
 BoxPrograms box_programs(const HalfspaceData &P, const std::vector<double> &lb,

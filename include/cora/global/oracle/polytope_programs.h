@@ -3,6 +3,7 @@
 // Syntax:
 //           lean::PolytopePrograms r = lean::polytope_programs(P, directions);
 //           lean::HullPrograms h = lean::hull_programs(points, queries);
+//           bool in = lean::hull_weights(points, x, support);
 //           lean::BoxPrograms b = lean::box_programs(P, lb, ub, costs);
 //           lean::CertifiedPrograms rc = lean::polytope_programs_certified(P, directions);
 //           lean::CertifiedBoxPrograms bc = lean::box_programs_certified(P, lb, ub, costs);
@@ -18,17 +19,16 @@
 //
 // Outputs:
 //           r - the supports, emptiness, boundedness, box and Chebyshev center
-//           h - the memberships and the extreme points
+//           h - the memberships proved by weights that hold exactly, and the extreme points
 //           b - the emptiness, ranges, maxima, bounds and Chebyshev center
 //           rc - the supports, emptiness, boundedness and box an exact check proves
-//           hc - the memberships proved by weights that hold exactly, and the extreme points
 //           bc - the emptiness, ranges, maxima and bounds an exact check proves
 //
 // See also: lean/request.h, lean/linprog.h, sets/polytope/private/priv.h
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       16-December-2026
-// Last update:   21-December-2026
+// Last update:   23-December-2026
 // Reviewed:      ---
 
 // CORA.cpp only: the client of the CORALean oracle; CORA has no counterpart.
@@ -37,6 +37,7 @@
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
+#include <cstddef>
 #include <cstdint>
 #include <optional>
 #include <string>
@@ -155,9 +156,16 @@ struct CertifiedBoxPrograms {
 PolytopePrograms polytope_programs(const HalfspaceData &P,
                                    const std::vector<std::vector<double>> &directions);
 
-/// Membership of each query in the hull of the points, and the extreme points.
+/// Membership of each query in the hull of the points, only with weights that hold exactly
+/// (`polytope.hullPrograms` with `certify`, LinProg.inHullCertified), and the extreme points with
+/// each drop proved.
 HullPrograms hull_programs(const std::vector<std::vector<double>> &points,
                            const std::vector<std::vector<double>> &queries);
+
+/// Whether exact weights on the points at the positions `support` prove x in the hull of the points
+/// (`polytope.hullWeights`); no solver runs.
+bool hull_weights(const std::vector<std::vector<double>> &points, const std::vector<double> &x,
+                  const std::vector<std::size_t> &support);
 
 /// The programs of `Polytope::linear_programs(lb, ub)` for the costs.
 BoxPrograms box_programs(const HalfspaceData &P, const std::vector<double> &lb,

@@ -93,7 +93,7 @@ std::optional<std::vector<double>> aux_factors(const Tensor &BGu, const Tensor &
         }
     }
     lp.beq = rhs.data();
-    const LinProgResult res = linprog(lp);
+    const LinProgResult res = linprog(lp, false);
     if (res.status != LinProgResult::Status::optimal) {
         return std::nullopt;
     }

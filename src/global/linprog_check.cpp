@@ -1,6 +1,6 @@
 // linprog_check - whether the answers of linprog are checked exactly: the setting and its scopes
 //
-// linprog_certify checks the solver's answers in exact rational arithmetic, or takes them as they
+// linprog checks the solver's answers in exact rational arithmetic, or takes them as they
 // are, within the solver's tolerance. "auto" (the default) checks while this thread's backend is
 // lean: only there does a certificate hold, up to rounding (docs/backend.md). "on" and "off" say so
 // on every backend. A scope (LinProgCheckScope) overrides the process default on one thread
@@ -19,7 +19,7 @@
 //           setting - the setting in force on this thread
 //           checked - whether the answers are checked now
 //
-// See also: linprog_certify, BackendScope, ChecksScope
+// See also: linprog, BackendScope, ChecksScope
 
 // Authors:       Claude Sonnet 5.6
 // Written:       22-December-2026

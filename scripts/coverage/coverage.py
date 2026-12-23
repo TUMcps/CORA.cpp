@@ -617,7 +617,8 @@ def classification_problems(root, groups, rows, excluded, evidence):
 
 def suggestions_of(root):
     """The entries `suggestions` of docs/coverage/coracpp-algorithms.json: `[{"rows", "files", "reason", and
-    "checked_by" or "affects" with "evaluation"}]`, the code that other code checks (docs/coverage/README.md)."""
+    "checked_by" or "affects" with "evaluation", and
+    "while" if the check has a condition}]`, the code that other code checks (docs/coverage/README.md)."""
     return load_json(Path(root) / FOLDER / LEDGER_FILE).get("suggestions", [])
 
 
@@ -710,6 +711,7 @@ def suggestions_section(entries, status):
     for entry in entries:
         check = f"`{entry['checked_by']}`" if "checked_by" in entry else \
             f"affects FALSIFIED only: `{entry['evaluation']['function']}` (`{Path(entry['evaluation']['file']).name}`)"
+        check += f", while {entry['while']}" if "while" in entry else ""
         lines.append(f"| {', '.join(f'`{k}`' for k in entry['rows'])} | "
                      f"{', '.join(status[k] for k in entry['rows'])} | "
                      f"{', '.join(f'`{Path(f).name}`' for f in entry['files'])} | {check} | {entry['reason']} |")

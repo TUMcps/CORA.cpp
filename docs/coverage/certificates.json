@@ -1,5 +1,5 @@
 {
- "coralean_commit": "54f1f6ef649e0c556a8fabd6f41c2c179dbbc705",
+ "coralean_commit": "cdc22f452a016342a2dce94a7f192669cf2b7236",
  "rule": "A test certifies a row (status oracle) only if the oracle operations the row depends on are proven: the CORALean definition an operation evaluates has a theorem that it is sound (encloses, exact, inner, or a sound verdict) that names it and covers the path the nearest run takes, or the operation computes nothing to prove (trivial, reviewed). What the script cannot establish is not certified. #641",
  "operations": {
   "capsule.center": {
@@ -1277,7 +1277,7 @@
     }
    ],
    "status": "proven",
-   "note": "CORA.cpp sends `certify`, for which the handler runs `LinProg.certify` (emptiness from the cost zero, the factor ranges from the unit costs) and `LinProg.certifyAffine` (the range and the support of d'(c + G x)), bit-exact with linprog_certify and linprog_certify_affine; the unchecked arm is not requested",
+   "note": "CORA.cpp sends `certify`, for which the handler runs `LinProg.certify` (emptiness from the cost zero, the factor ranges from the unit costs) and `LinProg.certifyAffine` (the range and the support of d'(c + G x)), bit-exact with the checked linprog and its affine form; the unchecked arm is not requested",
    "tests": [
     "tests/global/oracle/test_lean_con_zonotope_programs.cpp",
     "tests/global/oracle/test_lean_polytope_solver_programs.cpp"
@@ -3005,7 +3005,7 @@
     }
    ],
    "status": "proven",
-   "note": "CORA.cpp runs linprog_certify, bit-exact with `LinProg.certify`, which the oracle runs at every dtype, `nearest` included, for the requests with `certify` that CORA.cpp sends; the arithmetic of the check is exact",
+   "note": "CORA.cpp runs the check of linprog, bit-exact with `LinProg.certify`, which the oracle runs at every dtype, `nearest` included, for the requests with `certify` that CORA.cpp sends; the arithmetic of the check is exact",
    "tests": [
     "tests/global/oracle/test_lean_con_zonotope_rescale_ranges.cpp",
     "tests/global/oracle/test_lean_linprog.cpp",
@@ -3015,7 +3015,8 @@
     "contSet/conZonotope/priv_ksi_iterative",
     "contSet/conZonotope/priv_ksi_optimizer",
     "coracpp/global/linprog",
-    "coracpp/global/linprog_certify"
+    "coracpp/global/linprog_certify",
+    "coracpp/global/linprog_simplex"
    ]
   },
   "global.trajectory": {
@@ -10354,7 +10355,7 @@
     }
    ],
    "status": "proven",
-   "note": "CORA.cpp runs linprog_certify, bit-exact with `LinProg.certify`, which the oracle runs at every dtype, `nearest` included, for the requests with `certify` that CORA.cpp sends; the arithmetic of the check is exact",
+   "note": "CORA.cpp runs the check of linprog, bit-exact with `LinProg.certify`, which the oracle runs at every dtype, `nearest` included, for the requests with `certify` that CORA.cpp sends; the arithmetic of the check is exact",
    "tests": [
     "tests/global/oracle/test_lean_polytope_box_programs.cpp",
     "tests/global/oracle/test_lean_polytope_solver_programs.cpp"
@@ -10517,6 +10518,25 @@
     "contSet/polytope/contains_"
    ]
   },
+  "polytope.containsPoint": {
+   "handler": "src/CORALean/Examples/Oracle/Ops/PolytopeOps.lean: handlePolytopeOp",
+   "lean": [
+    "Float.HPolytope.containsPoint"
+   ],
+   "theorems": [
+    {
+     "name": "CORALean.Float.HPolytope.containsPoint_sound",
+     "states": "sound verdict"
+    }
+   ],
+   "status": "proven",
+   "tests": [
+    "tests/global/oracle/test_lean_polytope_contains_exact.cpp"
+   ],
+   "rows": [
+    "coracpp/polytope/contains_exact"
+   ]
+  },
   "polytope.convHull": {
    "handler": "src/CORALean/Examples/Oracle/Ops/PolytopeOps.lean: handlePolytopeOp",
    "lean": [
@@ -10577,19 +10597,45 @@
   "polytope.hullPrograms": {
    "handler": "src/CORALean/Examples/Oracle/Ops/PolytopeProgramOps.lean: handlePolytopeProgramOp",
    "lean": [
-    "inHullFloat",
-    "extremePointsFloat"
+    "LinProg.inHullCertified",
+    "LinProg.extremePointsCertified"
    ],
-   "theorems": [],
-   "status": "unproven",
-   "note": "at `nearest` without `certify`, which is what CORA.cpp sends, the handler returns the raw solver answers (`inHullFloat`, `extremePointsFloat`, no theorem); proven once CORA.cpp certifies",
-   "missing": "at `nearest` without `certify`, which is what CORA.cpp sends, the handler returns the raw solver answers (`inHullFloat`, `extremePointsFloat`, no theorem); proven once CORA.cpp certifies",
+   "theorems": [
+    {
+     "name": "CORALean.LinProg.inHullCertified_sound",
+     "states": "sound verdict"
+    },
+    {
+     "name": "CORALean.LinProg.extremePointsCertified_exact",
+     "states": "exact"
+    }
+   ],
+   "status": "proven",
+   "note": "CORA.cpp sends `certify`, for which the handler runs `LinProg.inHullCertified` and `LinProg.extremePointsCertified`, bit-exact with priv_in_hull and priv_extreme_points while the programs are checked; the unchecked arm is not requested",
    "tests": [
-    "tests/global/oracle/test_lean_polytope_solver_programs.cpp"
+    "tests/global/oracle/test_lean_polytope_hull.cpp"
    ],
    "rows": [
-    "contSet/polytope/priv_feasiblePoint",
-    "coracpp/polytope/solver_programs"
+    "coracpp/polytope/hull"
+   ]
+  },
+  "polytope.hullWeights": {
+   "handler": "src/CORALean/Examples/Oracle/Ops/PolytopeProgramOps.lean: handlePolytopeProgramOp",
+   "lean": [
+    "LinProg.hullWeights"
+   ],
+   "theorems": [
+    {
+     "name": "CORALean.LinProg.hullWeights_sound",
+     "states": "sound verdict"
+    }
+   ],
+   "status": "proven",
+   "tests": [
+    "tests/global/oracle/test_lean_polytope_hull.cpp"
+   ],
+   "rows": [
+    "coracpp/polytope/hull"
    ]
   },
   "polytope.interval": {
@@ -10884,7 +10930,7 @@
     }
    ],
    "status": "proven",
-   "note": "CORA.cpp runs linprog_certify, bit-exact with `LinProg.certify`, which the oracle runs at every dtype, `nearest` included, for the requests with `certify` that CORA.cpp sends; the arithmetic of the check is exact",
+   "note": "CORA.cpp runs the check of linprog, bit-exact with `LinProg.certify`, which the oracle runs at every dtype, `nearest` included, for the requests with `certify` that CORA.cpp sends; the arithmetic of the check is exact",
    "tests": [
     "tests/global/oracle/test_lean_polytope_programs.cpp",
     "tests/global/oracle/test_lean_polytope_solver_programs.cpp"
@@ -15152,6 +15198,25 @@
     "contSet/zonotope/rotate"
    ]
   },
+  "zonotope.separates": {
+   "handler": "src/CORALean/Examples/Oracle/Ops/ZonotopeMethods.lean: handleZonotopeOp",
+   "lean": [
+    "Float.Zonotope.separates"
+   ],
+   "theorems": [
+    {
+     "name": "CORALean.Float.Zonotope.separates_sound",
+     "states": "sound verdict"
+    }
+   ],
+   "status": "proven",
+   "tests": [
+    "tests/global/oracle/test_lean_zonotope_separates.cpp"
+   ],
+   "rows": [
+    "coracpp/zonotope/separates"
+   ]
+  },
   "zonotope.split": {
    "handler": "src/CORALean/Examples/Oracle/Ops/ZonotopeMethods.lean: handleZonotopeOp",
    "lean": [
@@ -19209,7 +19274,7 @@
    ],
    "certified": true,
    "rows": {
-    "coracpp/global/linprog": {
+    "coracpp/global/linprog_simplex": {
      "ops": [
       "global.linprog"
      ],
@@ -19223,6 +19288,12 @@
    ],
    "certified": true,
    "rows": {
+    "coracpp/global/linprog": {
+     "ops": [
+      "global.linprog"
+     ],
+     "certified": true
+    },
     "coracpp/global/linprog_certify": {
      "ops": [
       "global.linprog"
@@ -21581,6 +21652,36 @@
     }
    }
   },
+  "tests/global/oracle/test_lean_polytope_contains_exact.cpp": {
+   "ops": [
+    "polytope.containsPoint"
+   ],
+   "certified": true,
+   "rows": {
+    "coracpp/polytope/contains_exact": {
+     "ops": [
+      "polytope.containsPoint"
+     ],
+     "certified": true
+    }
+   }
+  },
+  "tests/global/oracle/test_lean_polytope_hull.cpp": {
+   "ops": [
+    "polytope.hullPrograms",
+    "polytope.hullWeights"
+   ],
+   "certified": true,
+   "rows": {
+    "coracpp/polytope/hull": {
+     "ops": [
+      "polytope.hullPrograms",
+      "polytope.hullWeights"
+     ],
+     "certified": true
+    }
+   }
+  },
   "tests/global/oracle/test_lean_polytope_maps.cpp": {
    "ops": [
     "polytope.isBounded",
@@ -21777,16 +21878,14 @@
    "ops": [
     "conZonotope.factorPrograms",
     "polytope.boxPrograms",
-    "polytope.hullPrograms",
     "polytope.programs"
    ],
-   "certified": false,
+   "certified": true,
    "rows": {
     "contSet/polytope/priv_feasiblePoint": {
      "ops": [
       "conZonotope.factorPrograms",
       "polytope.boxPrograms",
-      "polytope.hullPrograms",
       "polytope.programs"
      ],
      "certified": false
@@ -21795,7 +21894,6 @@
      "ops": [
       "conZonotope.factorPrograms",
       "polytope.boxPrograms",
-      "polytope.hullPrograms",
       "polytope.programs"
      ],
      "certified": false
@@ -23463,6 +23561,20 @@
     "contSet/zonotope/rotate": {
      "ops": [
       "zonotope.rotate"
+     ],
+     "certified": true
+    }
+   }
+  },
+  "tests/global/oracle/test_lean_zonotope_separates.cpp": {
+   "ops": [
+    "zonotope.separates"
+   ],
+   "certified": true,
+   "rows": {
+    "coracpp/zonotope/separates": {
+     "ops": [
+      "zonotope.separates"
      ],
      "certified": true
     }

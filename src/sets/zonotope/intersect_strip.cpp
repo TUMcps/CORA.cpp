@@ -183,7 +183,7 @@ Tensor aux_gain_alamo_volume(const Zonotope &Z, const Tensor &C, const Tensor &p
         row(1.0, normals.data() + i * n, n + 1 + i, 0.0);
         row(-1.0, normals.data() + i * n, n + 1 + i, 0.0);
     }
-    const LinProgResult res = linprog(lp);
+    const LinProgResult res = linprog(lp, false);
     if (res.status != LinProgResult::Status::optimal) {
         CORA_FAIL(Error::not_converged, std::string("'alamo-volume': the linear program of the "
                                                     "gain has no solution"));

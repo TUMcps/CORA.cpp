@@ -76,6 +76,10 @@ class Polytope {
     /// Whether the polytope contains another set.
     bool contains(const Zonotope &Z, double tol = 0) const;
 
+    /// Whether the halfspace polytope holds the point x (n, 1), decided exactly
+    /// (`polytope.containsPoint`); a polytope without error boxes is always decided.
+    bool contains_point(const Tensor &x) const;
+
 
     // Both forms -------------------------------------------------------------------------------
 

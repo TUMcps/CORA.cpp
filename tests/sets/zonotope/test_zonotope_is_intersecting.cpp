@@ -281,6 +281,25 @@ void zonotopes_around_intervals(const std::string &b) {
           b + ": axes without a radius");
 }
 
+/// priv_separates: a direction of another length, of zeros or with a NaN proves nothing, and only
+/// a strict gap does.
+void directions() {
+    const auto square_at = [](double x) {
+        return Zonotope(Tensor::from_data({x, 0.0}, {2}),
+                        Tensor::from_data({1.0, 0.0, 0.0, 1.0}, {2, 2}));
+    };
+    const HostZonotope near = priv_host_zonotope(square_at(0.0));
+    const HostZonotope far = priv_host_zonotope(square_at(3.0));
+    check(priv_separates(near, far, 0.0, {1.0, 0.0}), "a direction towards the other square");
+    check(!priv_separates(near, far, 0.0, {-1.0, 0.0}), "away from it");
+    check(!priv_separates(near, far, 0.0, {1.0}), "a direction of another length");
+    check(!priv_separates(near, far, 0.0, {0.0, 0.0}), "the zero direction");
+    check(!priv_separates(near, far, 0.0, {std::nan(""), 0.0}), "a NaN in the direction");
+    check(!priv_separates(near, far, 1.0, {1.0, 0.0}), "within the tolerance");
+    check(!priv_separates(near, priv_host_zonotope(square_at(2.0)), 0.0, {1.0, 0.0}),
+          "squares that touch");
+}
+
 } // namespace
 
 
@@ -299,6 +318,7 @@ int main() {
         intersecting_property(b);
     });
     checks_and_their_switch();
+    directions();
     return test::finish("zonotope is_intersecting");
 }
 

@@ -1,4 +1,4 @@
-// exact_rational - integers and rationals of any size, for the exact checks of linprog_certify
+// exact_rational - integers and rationals of any size, for the exact checks of linprog
 //
 // ExactInt is an integer of any size (a sign and the magnitude in 32-bit limbs); ExactRational a
 // fraction of two in lowest terms with a positive denominator. A double is read exactly from its
@@ -20,14 +20,14 @@
 //           s.add_product(a, b);
 //           q = s.value();
 //
-// See also: linprog_certify, exact_time
+// See also: linprog, exact_time
 
 // Authors:       Claude Opus 5.5, Claude Sonnet 5.6
 // Written:       21-December-2026
 // Last update:   22-December-2026
 // Reviewed:      ---
 
-// CORA.cpp only: CORALean's ℚ and ToRat, part of the checks of linprog_certify
+// CORA.cpp only: CORALean's ℚ and ToRat, part of the checks of linprog
 // CORALean: Global/Float/RatUp.lean
 // CORA.cpp: coracpp/global/linprog_certify
 

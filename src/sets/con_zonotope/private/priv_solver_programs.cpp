@@ -40,7 +40,7 @@ namespace cora::sets {
 
 // ===========================================  MAIN  =========================================== //
 
-std::vector<double> priv_maximizer_point(const HostConZonotope &H, LinProgCertificate best) {
+std::vector<double> priv_maximizer_point(const HostConZonotope &H, LinProgResult best) {
     // 1. the factors of the maximizer
     const std::vector<double> x = priv_maximizer(std::move(best), std::size_t(H.m));
     // 2. the point c + G x

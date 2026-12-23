@@ -8,7 +8,7 @@
 // its own interval): the center c matches bit for bit where kept and CORA.cpp's interval lies
 // inside the oracle's. cubMap sums all N^3 terms in closed form: its hull lies inside the oracle's
 // up to a relative 1e-10. The interval of a set with constraints is the proved bound of
-// linprog_certify, which may lie a few units in the last place outside the oracle's rounded one
+// linprog, which may lie a few units in the last place outside the oracle's rounded one
 // (four are allowed). None of these is bit-exact, so there is no ORACLE tag; intersectStrip at a
 // given gain, reduce and split at CORA.cpp's interval are, in test_lean_con_zonotope_rescale_split.
 

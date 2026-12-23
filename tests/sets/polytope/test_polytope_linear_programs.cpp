@@ -3,7 +3,7 @@
 // A segment of the plane in the unit box and a halfspace in a box, by hand: emptiness, the
 // range of a cost, the maximum and its point, the bounds of the coordinates and the Chebyshev
 // center. On random constrained zonotopes the programs of the factor polytope give the same bits as
-// the certificate (linprog_certify) of the linear program with the box as bounds (the stated
+// the certificate (linprog) of the linear program with the box as bounds (the stated
 // property: the box stays bounds); a side without a proved bound is infinite.
 
 // Authors:       Claude Opus 5.5
@@ -107,10 +107,9 @@ void same_programs() {
             x = -x;
         }
         // the program with the box as bounds, certified directly
-        const LinProgCertificate q = linprog_certify(direct, {direct.f}).front();
+        const LinProgResult q = linprog(direct);
         const auto best = lp.maximum(f);
-        check(q.lower && best && best->value == -*q.lower &&
-                  best->x == q.point.value_or(q.solved.x),
+        check(std::isfinite(q.lower) && best && best->value == -q.lower && best->x == q.x,
               "the maximum of the factor programs is the program's, bit for bit (" +
                   std::to_string(k) + ")");
     }

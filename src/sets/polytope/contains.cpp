@@ -1,9 +1,10 @@
 // contains - whether a polytope contains points or a set
 //
-// A halfspace polytope holds a point if every row is violated by at most tol (absolute), and a set
-// if the support function of the set along every row (an equality both ways) is at most the offset
-// up to tol (within_tol). A polytope with vertices counts as its points: it holds a point if it is
-// a vertex up to tol or a convex combination of the vertices (a linear program), and a set is
+// A halfspace polytope holds a point if every row is violated by at most tol (absolute); at tol 0
+// that is decided in exact arithmetic (priv_contains_exact), so both answers are proofs. It holds a
+// set if the support function of the set along every row (an equality both ways) is at most the
+// offset up to tol (within_tol). A polytope with vertices counts as its points: it holds a point if
+// it is a vertex up to tol or a convex combination of the vertices (a linear program), and a set is
 // tested on the halfspaces of P. R^n holds everything and is held only by itself; the empty set
 // holds nothing but the empty set. In one dimension a set is its two bounds. Points are decided one
 // by one, a flag each. Only the verdict is returned, no certificate and no scaling. Not a batch.
@@ -37,7 +38,7 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Claude Sonnet 5.6
 // Written:       04-November-2026
-// Last update:   22-December-2026
+// Last update:   23-December-2026
 // Reviewed:      ---
 
 // CORA authors: Niklas Kochdumper, Viktor Kotsev, Adrian Kulmburg, Mark Wetzlinger, Tobias Ladner
@@ -92,8 +93,12 @@ Shape aux_batch(const Tensor &p) {
 
 /// The flags of the points (N, n), one per row, against the halfspaces up to tol: 1 where the
 /// offsets of the rows are at most tol and those of the equalities at most tol in magnitude
-/// (A x on columns).
+/// (A x on columns). At the tolerance 0 the rows are decided in exact arithmetic.
 Tensor aux_flags_in_halfspaces(const Polytope::Constraints &C, const Tensor &points, double tol) {
+    if (tol == 0) {
+        return Tensor::like(points, priv_contains_exact(priv_host_h(C), priv_host_points(points)),
+                            Shape{points.size(0)});
+    }
     const Tensor p = points.matrix_transpose();
     Tensor flags = points.full_like(Shape{points.size(0)}, 1.0);
     if (C.b.numel() > 0) {

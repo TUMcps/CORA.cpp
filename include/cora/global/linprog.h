@@ -1,21 +1,27 @@
-// linprog - a dense linear program solver (two-phase simplex)
+// linprog - linear programs: the solver behind them and the check of its answers
 //
 // Solves  min f'x  s.t.  Aineq x <= bineq,  Aeq x = beq,  lb <= x <= ub  for the small programs
 // of set computations (a few hundred variables); the matrices are row-major on the host.
 //
 // Syntax:
 //           LinProgResult r = linprog(lp);
-//           std::vector<LinProgResult> rs = linprog_costs(lp, {f1, f2});
-//           std::vector<LinProgCertificate> qs = linprog_certify(lp, {f1, f2});
-//           std::vector<LinProgCertificate> as = linprog_certify_affine(lp, G, c, {d1, d2});
+//           std::vector<LinProgResult> rs = linprog(lp, {f1, f2});
+//           std::vector<LinProgResult> as = linprog(lp, G, c, {d1, d2});
 //           LinProgCheckScope on("on");
 //           LinProgResult r = linprog(linprog_scale_rows(lp));
+//
+// Outputs:
+//           r - status, x, fval and the multipliers: the solver's, candidates only, set if optimal;
+//             the multipliers are those of f'x + lambda'(Aineq x - bineq) + mu'(Aeq x - beq) at the
+//             optimal basis (lambda >= 0, mu free), those of the bounds are not given. lower,
+//             upper, feasible and empty are what a caller may rely on: checked, only what is proved
+//             in exact arithmetic is set; unchecked, they repeat the solver's answer
 //
 // See also: contDynamics/linear_sys/private/priv_verify_ra_zonotope.cpp
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Claude Sonnet 5.6
 // Written:       02-November-2026
-// Last update:   22-December-2026
+// Last update:   23-December-2026
 // Reviewed:      ---
 
 // CORA.cpp: coracpp/global/linprog
@@ -25,7 +31,6 @@
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include <limits>
-#include <optional>
 #include <string>
 #include <vector>
 
@@ -41,9 +46,7 @@ struct LinProg {
     std::vector<double> lb, ub;       ///< (n) each, or empty
 };
 
-/// The outcome: x, fval and the multipliers are only set if the status is Optimal. The multipliers
-/// of f'x + lambda'(Aineq x - bineq) + mu'(Aeq x - beq) at the optimal basis: lambda >= 0, mu free.
-/// Candidates only, to be checked by weak duality; the multipliers of the bounds are not given.
+/// The answer of linprog: the solver's, and what of it a caller may rely on.
 struct LinProgResult {
     /// How the solver ended.
     enum class Status {
@@ -65,16 +68,15 @@ struct LinProgResult {
     std::vector<double> dual_ineq;
     /// The dual variables of the equalities.
     std::vector<double> dual_eq;
+    /// At most the cost of every feasible point; -Inf where none is proved.
+    double lower = -std::numeric_limits<double>::infinity();
+    /// At least the cost of the feasible point x; +Inf where none is proved.
+    double upper = std::numeric_limits<double>::infinity();
+    /// x meets every row and bound (checked: exactly).
+    bool feasible = false;
+    /// The program has no feasible point (checked: a Farkas certificate).
+    bool empty = false;
 };
-
-/// The minimizer and minimal value of the program, or the reason there is none.
-LinProgResult linprog(const LinProg &lp);
-
-/// The programs of lp (its cost f is not used) with each of the costs, one result per cost. The
-/// results are those of linprog with that cost; the constraints are prepared (and phase 1 of the
-/// simplex method run) once, which the costs share.
-std::vector<LinProgResult> linprog_costs(const LinProg &lp,
-                                         const std::vector<std::vector<double>> &costs);
 
 
 // The exact check ---------------------------------------------------------------------------------
@@ -118,35 +120,26 @@ class LinProgCheckScope {
 /// tolerances of the solver are absolute. Its multipliers belong to the scaled rows.
 LinProg linprog_scale_rows(LinProg lp, double keep = 1.0);
 
-/// What an exact check proves of the solver's answer to one cost; each part is absent (false)
-/// where the check fails. The values hold of the program in exact arithmetic, whatever the solver
-/// answered. Unchecked (linprog_checked), they are the solver's answer within its tolerance.
-struct LinProgCertificate {
-    /// At most the cost of every feasible point.
-    std::optional<double> lower;
-    /// At least the cost of the feasible point `point`.
-    std::optional<double> upper;
-    /// A point that meets every row and bound exactly (the solver's minimizer).
-    std::optional<std::vector<double>> point;
-    /// The program has no feasible point (a Farkas certificate).
-    bool empty = false;
-    /// The solver's answer that was checked.
-    LinProgResult solved;
-};
 
-/// linprog_costs(lp, costs) checked exactly: per cost a lower bound, a feasible point with its
-/// upper bound and emptiness, each only where proved; unchecked (linprog_checked), the solver's
-/// answer. Nothing is claimed of a program or cost that is not finite (infinite bounds may be).
-std::vector<LinProgCertificate> linprog_certify(const LinProg &lp,
-                                                const std::vector<std::vector<double>> &costs);
+// The programs ------------------------------------------------------------------------------------
 
-/// The functions d'(c + G x) of the directions over the program's points, checked: G (row-major)
-/// has a row per entry of c and lp.n columns; the check is exact, a bound rounded once, outward.
-/// Without variables only the lower bound is given.
-std::vector<LinProgCertificate>
-linprog_certify_affine(const LinProg &lp, const std::vector<double> &G,
-                       const std::vector<double> &c,
-                       const std::vector<std::vector<double>> &directions);
+/// The solver's answer for the minimum of lp. With check (default: linprog_checked) lower, upper,
+/// feasible and empty hold of the program in exact arithmetic, whatever the solver answered, and
+/// data that is not finite (infinite bounds may be) claims nothing; without it they are the answer.
+LinProgResult linprog(const LinProg &lp, bool check = linprog_checked());
+
+/// linprog for each of the costs over the constraints of lp (its cost f is not used), one result
+/// per cost; the constraints are prepared (and phase 1 of the simplex method run) once.
+std::vector<LinProgResult> linprog(const LinProg &lp, const std::vector<std::vector<double>> &costs,
+                                   bool check = linprog_checked());
+
+/// linprog for the functions d'(c + G x) of the directions over the program's points: G (row-major)
+/// has a row per entry of c and lp.n columns; fval, lower and upper include d'c, and the check
+/// reads G'd and d'c exactly, a bound rounded once, outward. Without variables only lower is given.
+std::vector<LinProgResult> linprog(const LinProg &lp, const std::vector<double> &G,
+                                   const std::vector<double> &c,
+                                   const std::vector<std::vector<double>> &directions,
+                                   bool check = linprog_checked());
 
 } // namespace cora
 

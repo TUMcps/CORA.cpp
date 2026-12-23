@@ -1,14 +1,13 @@
 // test_lean_polytope_solver_programs - the raw solver answers against CORALean
 //
-// The Chebyshev centers (of a polytope and of one cut by a box), priv_in_hull and
-// priv_extreme_points (priv_solver_programs.cpp) are the solver's verdicts (chebyshevCenterFloat,
-// inHullFloat and extremePointsFloat), and the points of maxima and supports, which no theorem
-// covers: tested, not certified. The
-// polytopes are those of test_lean_polytope_programs.cpp.
+// The Chebyshev centers (of a polytope and of one cut by a box, chebyshevCenterFloat) and the
+// points of maxima and supports (priv_solver_programs.cpp) are the solver's, which no theorem
+// covers: tested, not certified. The polytopes are those of test_lean_polytope_programs.cpp; the
+// hulls of points are in test_lean_polytope_hull.cpp.
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Claude Sonnet 5.6
 // Written:       21-December-2026
-// Last update:   22-December-2026
+// Last update:   23-December-2026
 // Reviewed:      ---
 
 // ORACLE: contSet/@polytope/private/priv_feasiblePoint.m
@@ -138,26 +137,6 @@ int main() {
             for (const PolytopeCase &c : polytope_cases(rnd, n)) {
                 aux_center(c);
             }
-        }
-    });
-    test::oracle::run("polytope.hullPrograms", [](Random &rnd) {
-        for (const int64_t n : {2, 3}) {
-            // a cloud with interior points, a duplicate and a point on a face
-            Rows points;
-            for (int64_t i = 0; i < 2 * n + 3; ++i) {
-                points.push_back(random_row(rnd, n));
-            }
-            points.push_back(points[0]);
-            points.emplace_back(std::size_t(n), 0.0);
-            Rows queries = {Row(std::size_t(n), 0.0), random_row(rnd, n), points[1],
-                            random_row(rnd, n)};
-            // the solver's verdicts, which CORA.cpp proves in exact arithmetic: the same here
-            const lean::HullPrograms theirs = lean::hull_programs(points, queries);
-            for (std::size_t i = 0; i < queries.size(); ++i) {
-                check(priv_in_hull(points, queries[i]), bool(theirs.in_hull[i]));
-            }
-            const std::vector<int64_t> extreme = priv_extreme_points(points);
-            test::check(extreme == theirs.extreme, "polytope programs: the extreme points");
         }
     });
     test::oracle::run("conZonotope.factorPrograms", [](Random &rnd) {

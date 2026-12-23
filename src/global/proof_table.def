@@ -36,7 +36,7 @@
 #define PROOF_ALGORITHM(...)
 #endif
 
-PROOF_COMMIT("54f1f6ef649e0c556a8fabd6f41c2c179dbbc705")
+PROOF_COMMIT("cdc22f452a016342a2dce94a7f192669cf2b7236")
 
 // the oracle operations: name, status, reason, theorems, what a proven one is restricted to
 PROOF_OP(
@@ -1742,17 +1742,17 @@ PROOF_OP(
     "",
     "")
 PROOF_OP("polytope.contains", proven, "", "CORALean.Float.step_containsRows_sound", "")
+PROOF_OP("polytope.containsPoint", proven, "", "CORALean.Float.HPolytope.containsPoint_sound", "")
 PROOF_OP("polytope.convHull", proven, "", "CORALean.Float.VPolytope.convHull_outer", "")
 PROOF_OP("polytope.empty", proven, "", "CORALean.Float.HPolytope.toSet_emptySet", "")
 PROOF_OP("polytope.enclosePoints", proven, "", "CORALean.Float.VPolytope.enclosePoints_exact", "")
 PROOF_OP(
     "polytope.hullPrograms",
-    unproven,
-    "at `nearest` without `certify`, which is what CORA.cpp sends, the handler returns the raw "
-    "solver answers (`inHullFloat`, `extremePointsFloat`, no theorem); proven once CORA.cpp "
-    "certifies",
+    proven,
     "",
+    "CORALean.LinProg.inHullCertified_sound;CORALean.LinProg.extremePointsCertified_exact",
     "")
+PROOF_OP("polytope.hullWeights", proven, "", "CORALean.LinProg.hullWeights_sound", "")
 PROOF_OP(
     "polytope.interval",
     proven,
@@ -2545,6 +2545,7 @@ PROOF_OP(
     "vec_representsa_point_sound",
     "")
 PROOF_OP("zonotope.rotate", proven, "", "CORALean.Float.Zonotope.rotate_outer", "")
+PROOF_OP("zonotope.separates", proven, "", "CORALean.Float.Zonotope.separates_sound", "")
 PROOF_OP("zonotope.split", proven, "", "CORALean.Float.Zonotope.split_outer", "")
 PROOF_OP("zonotope.splitFirstGen", proven, "", "CORALean.Float.Zonotope.splitFirstGen_outer", "")
 PROOF_OP(
@@ -3257,8 +3258,9 @@ PROOF_ROW("contSet/polytope/center", "", "polytope.center")
 PROOF_ROW("contSet/polytope/constraints", "", "interval.polytope polytope.and")
 PROOF_ROW(
     "contSet/polytope/contains_",
-    "\"inside\" is accepted up to a tolerance, the default of the test, and `Float.step_"
-    "containsRows` takes none; the benchmarks test points, which no operation covers",
+    "a set is inside, and a point at a positive tolerance, if it is violated by at most the "
+    "tolerance, which no theorem takes; the verdicts of the hybrid and neural-network "
+    "benchmarks rest on it (points at tolerance 0 are the row coracpp/polytope/contains_exact)",
     "polytope.contains")
 PROOF_ROW("contSet/polytope/convHull_", "", "polytope.convHull")
 PROOF_ROW("contSet/polytope/empty", "", "polytope.empty")
@@ -3296,7 +3298,7 @@ PROOF_ROW(
 PROOF_ROW(
     "contSet/polytope/priv_feasiblePoint",
     "the feasible point is the solver's raw answer (`chebyshevCenterFloat`, no theorem)",
-    "conZonotope.factorPrograms polytope.boxPrograms polytope.hullPrograms polytope.programs")
+    "conZonotope.factorPrograms polytope.boxPrograms polytope.programs")
 PROOF_ROW(
     "contSet/polytope/priv_normalizeConstraints",
     "",
@@ -3412,7 +3414,12 @@ PROOF_ROW("contSet/zonotope/intersectStrip", "", "zonotope.intersectStripCora")
 PROOF_ROW("contSet/zonotope/interval", "", "zonotope.box")
 PROOF_ROW("contSet/zonotope/isBounded", "", "zonotope.isBounded")
 PROOF_ROW("contSet/zonotope/isFullDim", "", "zonotope.isFullDim")
-PROOF_ROW("contSet/zonotope/isIntersecting_", "", "zonotope.isIntersectingApprox")
+PROOF_ROW(
+    "contSet/zonotope/isIntersecting_",
+    "\"apart\" of the checked exact method is proved by priv_separates (row coracpp/zonotope/"
+    "separates); the approx box test has no theorem, and \"intersecting\" is the solver's "
+    "answer",
+    "zonotope.isIntersectingApprox")
 PROOF_ROW("contSet/zonotope/isequal", "", "zonotope.isequal")
 PROOF_ROW("contSet/zonotope/lift_", "", "zonotope.lift")
 PROOF_ROW("contSet/zonotope/matZonotope", "", "zonotope.matZonotope")
@@ -3469,12 +3476,13 @@ PROOF_ROW(
 PROOF_ROW("coracpp/expr/evalPoint", "", "global.expr")
 PROOF_ROW("coracpp/global/exact_time", "", "global.exactTime")
 PROOF_ROW("coracpp/global/float_primitives", "", "floatPrimitives.calls")
-PROOF_ROW(
-    "coracpp/global/linprog",
-    "test_lean_linprog compares the raw solver answers (`linprogFloat`, no theorem); what is "
-    "proven is the check of them, row coracpp/global/linprog_certify",
-    "global.linprog")
+PROOF_ROW("coracpp/global/linprog", "", "global.linprog")
 PROOF_ROW("coracpp/global/linprog_certify", "", "global.linprog")
+PROOF_ROW(
+    "coracpp/global/linprog_simplex",
+    "the solver only suggests: test_lean_linprog compares its answers (`linprogFloat`, no "
+    "theorem); what is proven is linprog's check of them",
+    "global.linprog")
 PROOF_ROW("coracpp/global/sparse_matrix", "", "sparseMatrix.ops")
 PROOF_ROW("coracpp/global/trajectory", "", "global.trajectory")
 PROOF_ROW("coracpp/global/trajectory_data", "", "global.trajectory:uniform")
@@ -3554,16 +3562,19 @@ PROOF_ROW(
     "exactPlus polyZonotope.linComb polyZonotope.matMap polyZonotope.mul polyZonotope."
     "restructure")
 PROOF_ROW("coracpp/polytope/box_programs", "", "polytope.boxPrograms")
+PROOF_ROW("coracpp/polytope/contains_exact", "", "polytope.containsPoint")
+PROOF_ROW("coracpp/polytope/hull", "", "polytope.hullPrograms polytope.hullWeights")
 PROOF_ROW("coracpp/polytope/select_rows", "", "polytope.selectRows")
 PROOF_ROW(
     "coracpp/polytope/solver_programs",
-    "the answers no theorem covers (Chebyshev center, hull membership, extreme points, points "
-    "of maxima and supports): the solver's",
-    "conZonotope.factorPrograms polytope.boxPrograms polytope.hullPrograms polytope.programs")
+    "the answers no theorem covers (Chebyshev center, points of maxima and supports): the "
+    "solver's",
+    "conZonotope.factorPrograms polytope.boxPrograms polytope.programs")
 PROOF_ROW(
     "coracpp/taylm/from_sets",
     "",
     "taylm.interval taylm.minus taylm.plus taylm.power taylm.times taylm.uminus taylm.uplus")
+PROOF_ROW("coracpp/zonotope/separates", "", "zonotope.separates")
 PROOF_ROW(
     "hybridDynamics/hybridAutomaton/reach",
     "compared only with linear_step coralean and time_point_swap false; the benchmarks run the "
@@ -5300,11 +5311,12 @@ PROOF_FILE("src/global/expr/to_string.cpp", "coracpp/expr/build")
 PROOF_FILE("src/global/expr/variable_columns.cpp", "coracpp/expr/build")
 PROOF_FILE("src/global/gram_schmidt.cpp", "coracpp/global/gram_schmidt")
 PROOF_FILE("src/global/linprog.cpp", "coracpp/global/linprog")
-PROOF_FILE("src/global/linprog_certify.cpp", "coracpp/global/linprog_certify")
 PROOF_FILE("src/global/nearest_interval.cpp", "coracpp/expr/enclose")
 PROOF_FILE("src/global/nearest_interval.h", "coracpp/expr/enclose")
 PROOF_FILE("src/global/plot/plot.cpp", "specification/specification/plot")
 PROOF_FILE("src/global/print.cpp", "contSet/contSet/printSet")
+PROOF_FILE("src/global/priv_linprog_certify.cpp", "coracpp/global/linprog_certify")
+PROOF_FILE("src/global/priv_linprog_simplex.cpp", "coracpp/global/linprog_simplex")
 PROOF_FILE("src/global/python/bindings/bind_display.cpp", "contSet/contSet/printSet")
 PROOF_FILE(
     "src/global/python/bindings/bind_rl.cpp",
@@ -6255,9 +6267,11 @@ PROOF_FILE(
     "src/sets/polytope/private/priv_compact_rows.cpp",
     "contSet/polytope/priv_compact_toEquality contSet/polytope/priv_compact_zeros contSet/"
     "polytope/priv_equalityToInequality")
+PROOF_FILE("src/sets/polytope/private/priv_contains_exact.cpp", "coracpp/polytope/contains_exact")
 PROOF_FILE("src/sets/polytope/private/priv_distance.cpp", "contSet/polytope/hausdorffDist")
 PROOF_FILE("src/sets/polytope/private/priv_full_dim.cpp", "coracpp/polytope/full_dim_tolerance")
 PROOF_FILE("src/sets/polytope/private/priv_halfspace_image.cpp", "coracpp/polytope/halfspace_image")
+PROOF_FILE("src/sets/polytope/private/priv_hull.cpp", "coracpp/polytope/hull")
 PROOF_FILE(
     "src/sets/polytope/private/priv_linear_programs.cpp",
     "contSet/polytope/priv_representsa_emptySet contSet/polytope/priv_supportFunc")
@@ -6489,6 +6503,7 @@ PROOF_FILE(
 PROOF_FILE(
     "src/sets/zonotope/private/priv_scale_lp.cpp",
     "contSet/zonotope/priv_reduceScale contSet/zonotope/priv_reduceScaleHausdorff")
+PROOF_FILE("src/sets/zonotope/private/priv_separates.cpp", "coracpp/zonotope/separates")
 PROOF_FILE("src/sets/zonotope/private/priv_split_generator.cpp", "contSet/zonotope/split")
 PROOF_FILE("src/sets/zonotope/private/priv_union_linprog.cpp", "contSet/zonotope/or")
 PROOF_FILE(

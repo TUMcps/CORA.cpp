@@ -243,7 +243,7 @@ double aux_containment_check_inner(const InnerSet &R, const Poly &P) {
         lp.lb.assign(lp.n, -1.0);
         lp.ub.assign(lp.n, 1.0);
         aux_inner_equalities(R, V, lp.n, [&](int k) { return k * m; }, lp);
-        const LinProgResult r = linprog(lp);
+        const LinProgResult r = linprog(lp, false);
         if (r.status != LinProgResult::Status::optimal) {
             return kNaN;
         }
@@ -303,7 +303,7 @@ double aux_intersection_check_inner(const InnerSet &R, const Poly &P) {
         const std::vector<std::vector<double>> &all = V;
         aux_inner_equalities(R, all, n_vars, [&](int k) { return n + k * m; }, lp);
     }
-    const LinProgResult r = linprog(lp);
+    const LinProgResult r = linprog(lp, false);
     return r.status == LinProgResult::Status::optimal ? r.fval : kNaN;
 }
 
@@ -336,7 +336,7 @@ bool aux_intersection_hull(const ZHost &Z, const Poly &P, std::vector<double> &l
             for (int j = 0; j < m; ++j) {
                 lp.f[j] = s * Z.G[d * m + j];
             }
-            const LinProgResult r = linprog(lp);
+            const LinProgResult r = linprog(lp, false);
             if (r.status != LinProgResult::Status::optimal) {
                 return false;
             }
@@ -425,7 +425,7 @@ bool aux_polytope_hull(Poly &P) {
         for (double s : {1.0, -1.0}) {
             lp.f.assign(P.dim, 0.0);
             lp.f[d] = s;
-            const LinProgResult r = linprog(lp);
+            const LinProgResult r = linprog(lp, false);
             if (r.status == LinProgResult::Status::unbounded) {
                 return false;
             }
@@ -595,7 +595,7 @@ double aux_distance_poly_point(const Poly &P, const std::vector<double> &p) {
         lp.Aeq.insert(lp.Aeq.end(), row.begin(), row.end());
         lp.beq.push_back(p[i]);
     }
-    const LinProgResult r = linprog(lp);
+    const LinProgResult r = linprog(lp, false);
     // the optimal value of the linear program, else NaN
     return r.status == LinProgResult::Status::optimal ? r.fval : kNaN;
 }
@@ -1060,7 +1060,7 @@ aux_witness_candidates(const VerifyZonoSystem &S, const VerifySpecSet &spec, dou
         lp.Aineq.insert(lp.Aineq.end(), row.begin(), row.end());
         lp.bineq.push_back(spec.b[r] - off[r]);
     }
-    const LinProgResult res = linprog(lp);
+    const LinProgResult res = linprog(lp, false);
     if (res.status != LinProgResult::Status::optimal || !(res.fval < 0)) {
         return out;
     }

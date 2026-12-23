@@ -3,7 +3,7 @@
 // The domain [-1, 1]^p of the factors is cut to the points that can solve the rows
 // -b + A x^EC = 0, in one pass. The methods are "forwardBackward" (the forward-backward contractor
 // of LevelSet::tighten_domain), "linearize" (the rows in mean-value form as parallel planes, one
-// linear program per bound, a bound kept only where linprog_certify proves it), "interval" (the
+// linear program per bound, a bound kept only where linprog proves it), "interval" (the
 // same form solved for one factor at a time), "polynomial" (box consistency with the extremal
 // functions of each factor [2]) and "all" (these four in turn). A term with the coefficient 0 is
 // left out of the expressions of the forward-backward contractor. Raises Error::wrong_value for an
@@ -312,17 +312,15 @@ MaybeBox aux_linearize(const Rows &R, const Box &box) {
                 lp.ub.push_back(v.hi);
             }
             // only a proved bound cuts the box, only a Farkas certificate empties it
-            const LinProgCertificate q = linprog_certify(lp, {lp.f}).front();
+            const LinProgResult q = linprog(lp);
             if (q.empty) {
                 return std::nullopt;
             }
-            if (q.lower) {
-                Iv &v = dom[std::size_t(i)];
-                if (pass == 0) {
-                    v.lo = std::max(v.lo, *q.lower);
-                } else {
-                    v.hi = std::min(v.hi, -*q.lower);
-                }
+            Iv &v = dom[std::size_t(i)];
+            if (pass == 0) {
+                v.lo = std::max(v.lo, q.lower);
+            } else {
+                v.hi = std::min(v.hi, -q.lower);
             }
         }
     }
