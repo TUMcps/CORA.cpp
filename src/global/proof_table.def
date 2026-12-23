@@ -36,7 +36,7 @@
 #define PROOF_ALGORITHM(...)
 #endif
 
-PROOF_COMMIT("cdc22f452a016342a2dce94a7f192669cf2b7236")
+PROOF_COMMIT("38045e00d40cb785cf422c37967cd4e28add3187")
 
 // the oracle operations: name, status, reason, theorems, what a proven one is restricted to
 PROOF_OP(
@@ -1309,6 +1309,7 @@ PROOF_OP(
     "nothing to prove: metadata: ones per neuron; no set is computed",
     "",
     "")
+PROOF_OP("neuralNetwork.rootCheck", proven, "", "CORALean.Float.GraphNet.rootSafe_sound", "")
 PROOF_OP(
     "neuralNetwork.sensitivity",
     conditional,
@@ -1406,6 +1407,7 @@ PROOF_OP(
     "")
 PROOF_OP("nnLayer.mergeBuckets", proven, "", "CORALean.ActivationKind.mergeValues_iff", "")
 PROOF_OP("nnLayer.productLine", proven, "", "CORALean.productLine_encloses", "")
+PROOF_OP("nnLayer.productPlanes", proven, "", "CORALean.productSetPlane_holds", "")
 PROOF_OP(
     "nnLayer.relaxation",
     proven,
@@ -1415,8 +1417,10 @@ PROOF_OP(
     "cubeRelaxation_encloses;CORALean.inverseRelaxation_encloses;CORALean."
     "softplusLineRelaxation_enclosesWhere;CORALean.rootLineRelaxation_enclosesWhere;CORALean."
     "invSqrtRootLineRelaxation_enclosesWhere;CORALean.trigRelaxation_encloses;CORALean."
-    "reluRelaxation_encloses",
+    "reluRelaxation_encloses;CORALean.floorRelaxation_encloses;CORALean."
+    "sigmoidSecantRelaxation_encloses;CORALean.tanhSecantRelaxation_encloses",
     "")
+PROOF_OP("nnLayer.softmaxUpperLine", proven, "", "CORALean.softmaxUpperLine_holds", "")
 PROOF_OP(
     "nonlinDASys.linError",
     unproven,
@@ -1605,13 +1609,7 @@ PROOF_OP(
     "")
 PROOF_OP("polyZonotope.project", proven, "", "CORALean.Float.PolyZonotope.project_outer", "")
 PROOF_OP("polyZonotope.quadMap", proven, "", "CORALean.Float.PolyZonotope.quadMapCora_outer", "")
-PROOF_OP(
-    "polyZonotope.reduce",
-    proven,
-    "",
-    "aux_reduceCora_outer (private, ContDynamics/NonlinearSys/Theorems/LinReachPolyFloatOuter."
-    "lean)",
-    "")
+PROOF_OP("polyZonotope.reduce", proven, "", "CORALean.Float.PolyZonotope.reduceCora_outer", "")
 PROOF_OP(
     "polyZonotope.replaceId",
     proven,
@@ -3524,17 +3522,25 @@ PROOF_ROW(
     "coracpp/neuralNetwork/crown_windows",
     "",
     "neuralNetwork.verifyCrownBab neuralNetwork.verifyReluBab neuralNetwork.verifyZonotack")
+PROOF_ROW("coracpp/neuralNetwork/floor_line", "", "nnLayer.relaxation")
 PROOF_ROW(
     "coracpp/neuralNetwork/lean_root_check",
-    "the output set is `GraphNet.evaluateGraph`'s, but no theorem states yet that a positive "
-    "margin of A y - b over it proves the property",
-    "neuralNetwork.evaluateGraph")
+    "",
+    "neuralNetwork.evaluateGraph neuralNetwork.rootCheck")
 PROOF_ROW("coracpp/neuralNetwork/product_layer", "", "neuralNetwork.evaluate nnLayer.productLine")
+PROOF_ROW(
+    "coracpp/neuralNetwork/product_planes",
+    "",
+    "nnLayer.productPlanes nnLayer.softmaxUpperLine")
 PROOF_ROW(
     "coracpp/neuralNetwork/reciprocal_layer",
     "",
     "neuralNetwork.evaluate nnLayer.productLine")
 PROOF_ROW("coracpp/neuralNetwork/sign_layer", "", "neuralNetwork.evaluate nnLayer.productLine")
+PROOF_ROW(
+    "coracpp/neuralNetwork/softmax_upper_line",
+    "",
+    "nnLayer.productPlanes nnLayer.softmaxUpperLine")
 PROOF_ROW(
     "coracpp/neuralNetwork/split_memory",
     "",
@@ -3546,6 +3552,7 @@ PROOF_ROW(
     "",
     "neuralNetwork.verifyCrownBab neuralNetwork.verifyReluBab neuralNetwork.verifyZonotack")
 PROOF_ROW("coracpp/neuralNetwork/verify_split_heuristics", "", "neuralNetwork.verifyHeuristic")
+PROOF_ROW("coracpp/neuralNetwork/zono_bounds_line", "", "nnLayer.relaxation")
 PROOF_ROW("coracpp/neuralNetwork/zono_lines", "", "nnLayer.relaxation")
 PROOF_ROW("coracpp/nonlinDASys/derivative_evaluation", "", "global.expr")
 PROOF_ROW("coracpp/nonlinearSys/derivative_evaluation", "", "global.expr")
