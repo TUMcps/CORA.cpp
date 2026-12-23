@@ -186,7 +186,9 @@ not at `nearest`, which is rounding noise, not a property of the instance.
 
 [e] RAND01, RAND02, RND01: the sound zonotope verify (CORALean's `verifyZonotopePassFloat` on CORA's grid, Farkas/SAT certificates, checked witnesses) adds about 0.5-7 ms to CORA's algorithm on these instances.
 
-**PLAN01** is at present not verified by CORA.cpp either (verdict 0). With the proven steps for varying
+**PLAN01** is at present not verified by CORA.cpp either (verdict 0). Only its 50 s part is proven: the
+invariant step for all later times tests the containment of projections, as the script does, which proves
+none of the set. With the proven steps for varying
 parameters and `taylor_terms = 4` (the script's 3 gives -262.9) its 50 s reach stays above -48.06, but the
 invariant stage reads -61.5: its first window pairs the generators of the set with others' images, which
 CORALean's next release changes (then -48.6, verdict 1). The measurements below are of the unproven steps

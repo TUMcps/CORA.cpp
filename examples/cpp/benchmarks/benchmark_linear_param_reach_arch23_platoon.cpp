@@ -8,8 +8,10 @@
 // invariant). PLAD01 switches every 5 s, c, n, c, n, with two linear systems. Every time-interval
 // set must keep x1, x4 and x7 above -bound. As the script, PLAD01-BND30 checks only the first
 // set of each of its four reach calls (length(R(i)) is 1). PLAN01 reaches with zonotope order 500
-// and 4 Taylor terms where the script has 400 and 3: the 50 s stay above -48.06; the invariant
-// stage does not yet (-61.5, verdict 0; its first window is wide, see docs/cora-differences.md).
+// and 4 Taylor terms where the script has 400 and 3: the 50 s stay above -48.06, proven (CORALean's
+// reachZonoVaryingFloat). The invariant stage for all later times is not proven: it tests the
+// containment of projections (aux_in_via_proj), which proves none of the set. It reads -61.5 at
+// present (verdict 0, its first window is wide, see docs/cora-differences.md).
 //
 // Syntax:
 //           build/core/benchmarks/benchmark_linear_param_reach_arch23_platoon [instance ...]
