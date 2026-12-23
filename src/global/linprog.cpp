@@ -227,44 +227,44 @@ LinProgResult linprog(const LinProg &lp, bool check) {
 
 std::vector<LinProgResult> linprog(const LinProg &lp, const std::vector<std::vector<double>> &costs,
                                    bool check) {
-    // the messages of the solver name this call
+    // 1. the messages of the solver name this call
     const detail::NamedCall call("linprog");
-    // 1. checked, data that is not finite claims nothing
+    // 2. checked, data that is not finite claims nothing
     if (check && !aux_finite_data(lp, costs)) {
         return aux_nothing(costs.size());
     }
-    // 2. the solver's answers
+    // 3. the solver's answers
     std::vector<LinProgResult> rs = aux_answers(lp, costs);
-    // 3. checked, only what is proved; else the answer as it is
+    // 4. checked, only what is proved; else the answer as it is
     if (check) {
         detail::priv_linprog_certify(lp, costs, nullptr, nullptr, rs);
     } else {
         std::for_each(rs.begin(), rs.end(), [](LinProgResult &r) { aux_trust(r, 0.0); });
     }
-    // 4. the results
+    // 5. the results
     return rs;
 }
 
 std::vector<LinProgResult> linprog(const LinProg &lp, const std::vector<double> &G,
                                    const std::vector<double> &c,
                                    const std::vector<std::vector<double>> &directions, bool check) {
-    // the messages of the solver name this call
+    // 1. the messages of the solver name this call
     const detail::NamedCall call("linprog");
-    // 1. data that is not finite claims nothing
+    // 2. data that is not finite claims nothing
     if (!aux_finite_data(lp, directions) || !aux_all_finite(G) || !aux_all_finite(c)) {
         return aux_nothing(directions.size());
     }
-    // 2. without variables there is nothing to solve
+    // 3. without variables there is nothing to solve
     if (lp.n == 0) {
         return aux_constants(lp, G, c, directions);
     }
-    // 3. the solver's answers to the costs G'd
+    // 4. the solver's answers to the costs G'd
     std::vector<LinProgResult> rs = aux_answers(lp, aux_hint_costs(G, directions, c.size(), lp.n));
-    // 4. checked against the exact functions, else as they are
+    // 5. checked against the exact functions, else as they are
     if (check) {
         detail::priv_linprog_certify(lp, directions, &G, &c, rs);
     }
-    // 5. the values and, unchecked, the bounds of d'(c + G x)
+    // 6. the values and, unchecked, the bounds of d'(c + G x)
     aux_shift(rs, directions, c, check);
     return rs;
 }
