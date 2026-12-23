@@ -60,17 +60,14 @@
 #include "sets/cont_set/private/priv_set_type.h"
 #include "sets/polytope/private/priv.h"
 
-#include <cstddef>
 #include <optional>
 #include <string>
-#include <vector>
 
 namespace cora::sets {
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
 namespace {
-
 // The empty object --------------------------------------------------------------------------------
 
 /// Whether the polytope has no constraint and no vertex in the forms it holds: R^n in halfspace
@@ -102,8 +99,12 @@ bool aux_empty_object_answer(const Polytope &P, const std::string &type) {
 
 // Steps -------------------------------------------------------------------------------------------
 
-/// The types that every set answers alike; nothing for the others.
-std::optional<bool> aux_same_for_all(const std::string &type) {
+/// The answer that needs no test of the set: the table of an empty object, and the types that
+/// every set answers alike; nothing for the others.
+std::optional<bool> aux_clear_answer(const Polytope &P, const std::string &type) {
+    if (aux_empty_object(P)) {
+        return aux_empty_object_answer(P, type);
+    }
     if (type == "polytope" || type == "convexSet" || type == "levelSet") {
         return true;
     }
@@ -112,6 +113,7 @@ std::optional<bool> aux_same_for_all(const std::string &type) {
     }
     return std::nullopt;
 }
+
 
 // Checks ------------------------------------------------------------------------------------------
 
@@ -142,25 +144,21 @@ bool Polytope::representsa(const std::string &type, Tol tol_arg) const {
 
     // 1. the tolerance, of finite data only
     const double tol = priv_finite_tol(tol_arg, (is_h_rep() ? A_ : V_).dtype(), *this);
-    // 2. an empty object: the table of CORA
-    if (aux_empty_object(*this)) {
-        return aux_empty_object_answer(*this, type);
+    // 2. an empty object, and the types that every set answers alike
+    const std::optional<bool> clear = aux_clear_answer(*this, type);
+    // 3. the answer, if there is one
+    if (clear) {
+        return *clear;
     }
-    // 3. the types that every set answers alike
-    const std::optional<bool> same = aux_same_for_all(type);
-    // 4. the answer, if there is one
-    if (same) {
-        return *same;
-    }
-    // 5. the empty set by a Farkas certificate
+    // 4. the empty set by a Farkas certificate
     if (type == "emptySet") {
         return priv_polytope_is_empty(*this);
     }
-    // 6. R^n exactly, unless the caller says else
+    // 5. R^n exactly, unless the caller says else
     if (type == "fullspace") {
         return priv_is_fullspace(*this, tol_arg ? tol : 0.0);
     }
-    // 7. the test of the type, without a proof
+    // 6. the test of the type, without a proof
     return priv_representsa_by_test(*this, type, tol, tol_arg);
 }
 

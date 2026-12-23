@@ -8,13 +8,13 @@
 //
 // Syntax:
 //           flags = priv_contains_points_rounded(Z, p, tol);
-//           res = priv_contains_set_rounded(Z, S, method, tol);
+//           res = priv_contains_set_rounded(Z, S, route, tol);
 //
 // Inputs:
 //           Z - a zonotope of dimension n, not a batch
 //           p - points as columns (n, N)
 //           S - a zonotope of dimension n
-//           method - "exact", "exact:venum", "exact:polymax", "approx" or "approx:st"
+//           route - by the vertices of S, the facets of Z, the sufficient test or the dimension
 //           tol - how far a point or a set may lie outside, and how flat Z may be
 //
 // Outputs:
@@ -22,6 +22,12 @@
 //           res - whether S is taken to lie in Z
 //
 // See also: Zonotope::contains, priv_contains_points
+//
+// References:
+//    [1] S. Sadraddini, R. Tedrake. "Linear encodings for polytope containment problems", CDC
+//        2019.
+//    [2] A. Kulmburg, I. Brkan, M. Althoff. "Search-based and stochastic solutions to the zonotope
+//        and ellipsotope containment problems", ECC 2024.
 
 // Authors:       Claude Opus 5.5, Claude Sonnet 5.6
 // Written:       23-December-2026
@@ -29,12 +35,11 @@
 // Reviewed:      ---
 
 // CORA authors: Matthias Althoff, Niklas Kochdumper, Adrian Kulmburg, Ivan Brkan
-// CORA.cpp only: the routes of CORA's zonotope contains_ without a proof, apart from the proven
+// CORA: contSet/@zonotope/contains_.m
 // CORA.cpp: coracpp/zonotope/contains_rounded
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
-#include "cora/global/settings.h"
 #include "cora/global/tensor/tolerance.h"
 #include "cora/global/within_tol.h"
 #include "cora/sets/interval/interval.h"
@@ -45,7 +50,6 @@
 #include <cmath>
 #include <cstddef>
 #include <cstdint>
-#include <string>
 #include <vector>
 
 namespace cora::sets {
@@ -53,6 +57,8 @@ namespace cora::sets {
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
 namespace {
+// The sets as the tests need them -----------------------------------------------------------------
+
 /// The zonotope without the generators that are zero up to tol, or up to the default tolerance if
 /// that is smaller.
 Zonotope aux_compact(const Zonotope &Z, double tol) {
@@ -148,14 +154,13 @@ bool aux_contains_polymax(const Zonotope &Z, const Zonotope &S, double tol) {
     return true;
 }
 
-/// Whether the zonotope contains the zonotope S by the method.
-bool aux_contains_zonotope(const Zonotope &Z, const Zonotope &S, const std::string &method,
-                           double tol) {
+/// Whether the zonotope contains the zonotope S by the route.
+bool aux_contains_zonotope(const Zonotope &Z, const Zonotope &S, ContainsRoute route, double tol) {
     // 1. sets of the size one: for the solver always, with a tolerance relative to it
-    const bool approx = method == "approx" || method == "approx:st";
+    const bool approx = route == ContainsRoute::approx;
     const double k = aux_size_factor(Z, S, approx ? 1.0 : kKeepSize);
     if (k != 1.0) {
-        return aux_contains_zonotope(Z * k, S * k, method, approx ? tol : tol * k);
+        return aux_contains_zonotope(Z * k, S * k, route, approx ? tol : tol * k);
     }
     const Zonotope inner = aux_compact(S, tol);
     // 2. a point, a point Z, a box
@@ -177,7 +182,8 @@ bool aux_contains_zonotope(const Zonotope &Z, const Zonotope &S, const std::stri
                                                    priv_host_zonotope(outer)) <= 1 + tol;
     }
     // 4. the exact methods: "exact" is the vertex search from dimension 4 on
-    const bool polymax = method == "exact:polymax" || (method == "exact" && Z.dim() < 4);
+    const bool polymax =
+        route == ContainsRoute::polymax || (route == ContainsRoute::exact && Z.dim() < 4);
     if (polymax) {
         return aux_contains_polymax(outer, inner, tol);
     }
@@ -197,10 +203,10 @@ std::vector<double> priv_contains_points_rounded(const Zonotope &Z, const Tensor
     return k == 1.0 ? aux_contains_matrix(Z, p, tol) : aux_contains_matrix(Z * k, p * k, tol * k);
 }
 
-bool priv_contains_set_rounded(const Zonotope &Z, const Zonotope &S, const std::string &method,
+bool priv_contains_set_rounded(const Zonotope &Z, const Zonotope &S, ContainsRoute route,
                                double tol) {
-    // 1. by the method
-    return aux_contains_zonotope(Z, S, method, tol);
+    // 1. by the route
+    return aux_contains_zonotope(Z, S, route, tol);
 }
 
 } // namespace cora::sets

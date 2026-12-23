@@ -203,7 +203,7 @@ Tensor priv_flags_in_halfspaces(const Polytope::Constraints &C, const Tensor &po
 bool priv_point_in_vertices(const Rows &vertices, int64_t n, const Row &x, double tol);
 
 /// Whether P contains S on the routes without a proof: vertices, support functions, 1D bounds.
-bool priv_contains_by_form(const Polytope &P, const ContSet &S, const std::string &method,
+bool priv_contains_by_form(const Polytope &P, const ContSet &S, bool venum, bool polymax,
                            double tol);
 
 /// The structural tests of representsa, without a proof: "interval", "conHyperplane", ... up to

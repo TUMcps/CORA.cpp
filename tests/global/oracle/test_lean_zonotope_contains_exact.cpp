@@ -19,6 +19,7 @@
 #include "cora/sets/zonotope/zonotope.h"
 #include "oracle_testing.h"
 #include "testing.h"
+#include <utility>
 
 #include <cmath>
 #include <cstddef>
@@ -36,9 +37,9 @@ namespace {
 
 /// Eighths in [-8, 8], rows x cols.
 Tensor aux_eighths(oracle::Random &rnd, int64_t rows, int64_t cols) {
-    std::vector<double> x;
-    for (int64_t i = 0; i < rows * cols; ++i) {
-        x.push_back(std::round(rnd.uniform(-64.0, 64.0)) / 8.0);
+    std::vector<double> x(static_cast<std::size_t>(rows * cols));
+    for (double &entry : x) {
+        entry = std::round(rnd.uniform(-64.0, 64.0)) / 8.0;
     }
     return Tensor::from_data(x, {rows, cols});
 }
@@ -62,7 +63,7 @@ void aux_compare(const Zonotope &Z, const Zonotope &S, bool box, int &proved, in
 /// S scaled about the center of Z so that it is inside, touches or leaves it: k = 1 is Z itself.
 void aux_scaled(const Zonotope &Z, bool box, int &proved, int &total) {
     const Tensor &c = Z.center();
-    const Tensor G = Z.generators();
+    const Tensor &G = Z.generators();
     for (const double k : {0.0, 0.5, 1.0, 1.0 + 0x1p-52, 2.0}) {
         aux_compare(Z, aux_zonotope(c, G * k), box, proved, total);
     }

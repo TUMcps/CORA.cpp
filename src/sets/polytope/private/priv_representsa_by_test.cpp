@@ -10,7 +10,7 @@
 //
 // Inputs:
 //           P - a polytope with at least one row or vertex
-//           type - a class of sets
+//           type - any string: the class of sets to test for, checked by representsa
 //           tol - what counts as zero
 //           tol_arg - the same as given by the caller, for the tests of the dimension
 //
@@ -25,18 +25,20 @@
 // Reviewed:      ---
 
 // CORA authors: Viktor Kotsev, Adrian Kulmburg, Mark Wetzlinger
-// CORA.cpp only: the tests of CORA's polytope representsa_ without a proof, apart from the proven
+// CORA: contSet/@polytope/representsa_.m
 // CORA.cpp: coracpp/polytope/representsa_by_test
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
+#include "cora/global/error.h"
 #include "cora/global/tensor/tensor.h"
 #include "cora/global/within_tol.h"
 #include "cora/sets/interval/interval.h"
 #include "cora/sets/polytope/polytope.h"
 #include "global/blocks.h"
-#include "sets/cont_set/private/priv_check_data.h"
+#include "sets/cont_set/private/priv_set_type.h"
 #include "sets/polytope/private/priv.h"
+#include <optional>
 
 #include <algorithm>
 #include <cmath>
@@ -132,6 +134,9 @@ bool aux_is_interval(const Polytope &P, double tol) {
     return !cut || aux_holds_its_box(P, rows, offsets, check, tol);
 }
 
+
+// Types of rows -----------------------------------------------------------------------------------
+
 /// Whether the equalities and inequalities together hold a single hyperplane: after normalization
 /// the equalities are one.
 bool aux_is_con_hyperplane(const Polytope &P, double tol) {
@@ -207,20 +212,10 @@ bool aux_is_origin(const Polytope &P, double tol) {
 }
 
 
-} // namespace
+// Dispatch ----------------------------------------------------------------------------------------
 
-
-// ===========================================  MAIN  =========================================== //
-
-/// Whether the polytope represents the type, by the test of that type.
-bool priv_representsa_by_test(const Polytope &P, const std::string &type, double tol,
-                              const Tol &tol_arg) {
-    if (type == "origin") {
-        return aux_is_origin(P, tol);
-    }
-    if (type == "point") {
-        return aux_is_point(P, tol_arg);
-    }
+/// The types that the rows and the box of the polytope decide; nothing for the others.
+std::optional<bool> aux_by_rows(const Polytope &P, const std::string &type, double tol) {
     if (type == "conHyperplane") {
         return aux_is_con_hyperplane(P, tol);
     }
@@ -233,6 +228,21 @@ bool priv_representsa_by_test(const Polytope &P, const std::string &type, double
     if (type == "hyperplane") {
         return P.is_h_rep() && P.A().shape()[P.A().ndim() - 2] == 0 && P.Ae().shape()[0] == 1;
     }
+    return std::nullopt;
+}
+
+/// The other types, by the set itself: the origin, a point, and the sets that a bounded polytope or
+/// one of dimension one is.
+bool aux_by_set(const Polytope &P, const std::string &type, double tol, const Tol &tol_arg) {
+    if (!priv_is_set_type(type)) {
+        CORA_FAIL(Error::wrong_value, "'" + type + "' is not a type of set that CORA knows");
+    }
+    if (type == "origin") {
+        return aux_is_origin(P, tol);
+    }
+    if (type == "point") {
+        return aux_is_point(P, tol_arg);
+    }
     if (type == "ellipsoid") {
         return (P.dim() == 1 && P.is_bounded() && !priv_polytope_is_empty(P)) ||
                aux_is_point(P, tol_arg);
@@ -242,6 +252,24 @@ bool priv_representsa_by_test(const Polytope &P, const std::string &type, double
         return P.dim() == 1 && P.is_bounded();
     }
     return P.is_bounded();
+}
+
+} // namespace
+
+
+// ===========================================  MAIN  =========================================== //
+
+/// Whether the polytope represents the type, by the test of that type.
+bool priv_representsa_by_test(const Polytope &P, const std::string &type, double tol,
+                              const Tol &tol_arg) {
+    // 1. the types read off the rows
+    const std::optional<bool> rows = aux_by_rows(P, type, tol);
+    // 2. the answer, if the rows gave one
+    if (rows) {
+        return *rows;
+    }
+    // 3. else by the set itself
+    return aux_by_set(P, type, tol, tol_arg);
 }
 
 } // namespace cora::sets

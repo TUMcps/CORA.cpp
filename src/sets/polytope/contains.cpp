@@ -44,7 +44,6 @@
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/global/error.h"
-#include "cora/global/linprog.h"
 #include "cora/global/settings.h"
 #include "cora/global/tensor/tensor.h"
 #include "cora/global/tensor/tolerance.h"
@@ -56,8 +55,6 @@
 #include "sets/cont_set/private/priv_check_data.h"
 #include "sets/polytope/private/priv.h"
 
-#include <cstddef>
-#include <cstdint>
 #include <optional>
 #include <string>
 #include <vector>
@@ -106,6 +103,24 @@ Tensor aux_flags_in_polytope(const Polytope &P, const Tensor &p, double tol) {
 
 // Sets --------------------------------------------------------------------------------------------
 
+/// Fails for a batch of polytopes.
+void aux_require_single(const Tensor &like) {
+    if (like.ndim() != 2) {
+        CORA_FAIL(Error::not_supported, "a single polytope is supported, not a batch");
+    }
+}
+
+/// The flags of the points p (..., n), one per point, of the single polytope P; no point passes.
+Tensor aux_flags(const Polytope &P, const Tensor &p, double tol) {
+    if (P.is_h_rep()) {
+        aux_require_single(P.A());
+    }
+    if (p.numel() == 0) {
+        return p.full_like(aux_batch(p), 1.0);
+    }
+    return aux_flags_in_polytope(P, p.reshape({p.numel() / P.dim(), P.dim()}), tol);
+}
+
 /// Whether S is the empty set (an interval without bounds, a polytope without points).
 bool aux_is_empty(const ContSet &S) {
     if (S.class_id() == ClassId::empty_set) {
@@ -125,14 +140,6 @@ bool aux_is_empty(const ContSet &S) {
 
 /// The stored matrix of the polytope: the rows of its halfspaces or its vertices.
 const Tensor &aux_like(const Polytope &P) { return P.is_h_rep() ? P.A() : P.V(); }
-
-/// Fails for a batch of polytopes.
-void aux_require_single(const Tensor &like) {
-    if (like.ndim() != 2) {
-        CORA_FAIL(Error::not_supported, "a single polytope is supported, not a batch");
-    }
-}
-
 /// Whether P contains S where the answer is clear without looking at the form: R^n holds every set,
 /// and only R^n holds R^n; the empty set is in every set, and no other set is in the empty set.
 /// Nothing for the others.
@@ -189,31 +196,6 @@ void aux_check_inputs(const Polytope &self, const Tol &tol_arg, const Tensor &li
 
 // ===========================================  MAIN  =========================================== //
 
-/// The flags of the points (N, n), one per row, against the halfspaces up to tol: 1 where the
-/// offsets of the rows are at most tol and those of the equalities at most tol in magnitude
-/// (A x on columns). At the tolerance 0 the rows are decided in exact arithmetic.
-Tensor priv_flags_in_halfspaces(const Polytope::Constraints &C, const Tensor &points, double tol) {
-    if (tol == 0) {
-        return Tensor::like(points, priv_contains_exact(priv_host_h(C), priv_host_points(points)),
-                            Shape{points.size(0)});
-    }
-    const Tensor p = points.matrix_transpose();
-    Tensor flags = points.full_like(Shape{points.size(0)}, 1.0);
-    if (C.b.numel() > 0) {
-        flags = flags.minimum((C.A.matmul(p) - C.b.expand_dims(-1))
-                                  .scalar_op(Tensor::Binary::less_equal, tol)
-                                  .min(-2));
-    }
-    if (C.be.numel() > 0) {
-        flags = flags.minimum((C.Ae.matmul(p) - C.be.expand_dims(-1))
-                                  .abs()
-                                  .scalar_op(Tensor::Binary::less_equal, tol)
-                                  .min(-2));
-    }
-    return flags;
-}
-
-
 // Points ------------------------------------------------------------------------------------------
 
 Mask Polytope::contains(const Tensor &p, const std::string &method, Tol tol_arg) const {
@@ -232,18 +214,8 @@ Mask Polytope::contains(const Tensor &p, const std::string &method, Tol tol_arg)
     if (priv_is_fullspace(*this)) {
         return Mask(p.full_like(batch, 1.0));
     }
-    // 4. a single polytope
-    if (is_h_rep()) {
-        aux_require_single(A_);
-    }
-    // 5. no point to test
-    if (p.numel() == 0) {
-        return Mask(p.full_like(batch, 1.0));
-    }
-    // 6. the flags of the points as rows
-    const Tensor flags = aux_flags_in_polytope(*this, p.reshape({p.numel() / dim(), dim()}), tol);
-    // 7. the mask
-    return Mask(flags.reshape(batch));
+    // 4. the flags of the points as rows, for a single polytope
+    return Mask(aux_flags(*this, p, tol).reshape(batch));
 }
 
 Mask Polytope::contains_points_impl(const Tensor &p, const std::string &method, Tol tol) const {
@@ -277,7 +249,7 @@ bool Polytope::contains(const ContSet &S, const std::string &method, Tol tol_arg
         return priv_rows_hold(priv_host_h(constraints()), S);
     }
     // 6. else by the form of the polytope, without a proof
-    return priv_contains_by_form(*this, S, method, tol);
+    return priv_contains_by_form(*this, S, method == "exact:venum", method == "exact:polymax", tol);
 }
 
 } // namespace cora::sets
