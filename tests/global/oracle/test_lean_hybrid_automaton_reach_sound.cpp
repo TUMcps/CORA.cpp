@@ -337,6 +337,28 @@ void jump_at_the_horizon(Seen &seen) {
                 "jump at t_final: a window of length 0 in the next location");
 }
 
+/// A bouncing ball with the principal axes alone: the guard x = 0 has the row v <= 0 as well, and
+/// its normal is one axis, so the sets stay on the guard and the run ends.
+void ball_on_the_principal_axes(Seen &seen) {
+    const HybridAutomaton HA(
+        "ball",
+        {Location("fall", aux_region({-1, 0}, {0.0}),
+                  {Transition(
+                      aux_region({0, 1}, {0.0}, {1, 0}, {0.0}),
+                      aux_reset(Tensor::from_data({1.0, 0.0, 0.0, -0.75}, {2, 2}), {0.0, 0.0}), 0)},
+                  LinearSys(Tensor::from_data({0.0, 1.0, 0.0, 0.0}, {2, 2}), Tensor::zeros({2, 1})),
+                  aux_vec({0.0, -9.81}))});
+    const HybridReachProblem problem{
+        .initial_set = Zonotope(aux_vec({1.1, 0.0}), Tensor::from_data({0.1, 0.0}, {1, 2})),
+        .t_final = 1.5};
+    const std::size_t n = aux_compare("ball", HA, problem,
+                                      {.time_step = {0.01},
+                                       .flow = {aux_steps(20)},
+                                       .guard_intersect = alg::NondetGuard{{alg::Enclose::pca}}},
+                                      seen);
+    test::check(n >= 3 && n < 8, "ball: it bounces and the run ends");
+}
+
 /// The gap from an interval and from a point: two jumps, none back.
 void one_way(Seen &seen) {
     for (const double radius : {0.1, 0.0}) {
@@ -402,6 +424,7 @@ int main() {
         guards_with_rows(rnd, seen);
         clocks(seen);
         jump_at_the_horizon(seen);
+        ball_on_the_principal_axes(seen);
         one_way(seen);
         rendezvous_docking(seen);
         // what the runs contained
