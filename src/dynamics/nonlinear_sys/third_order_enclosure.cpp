@@ -5,9 +5,9 @@
 // and l, so each set of three indices is derived once, on the first call. An entry that is
 // identically 0 is skipped (none).
 //
-// The derivatives and their ranges are CORALean's (DynExpr.diff, DynExpr.encloseFloat: the
-// theorem thirdEncloseFloat), so an entry has its range only where f and its derivatives are
-// defined on the whole box.
+// The derivatives are taken and enclosed by the rules of the proven derivatives (priv_diff,
+// priv_enclose), so an entry has its range only where f and its derivatives are defined on the
+// whole box.
 //
 // Raises Error::dimension_mismatch if x or u is no column of the system's dimension, and
 // Error::out_of_domain if the box leaves the domain of f.

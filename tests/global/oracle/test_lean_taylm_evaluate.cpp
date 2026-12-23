@@ -85,6 +85,7 @@ int main() {
             aux_check(tag + "difference", eval(a - b * c), A.minus(B.times(C, order)));
             aux_check(tag + "negation", eval(-(a * b)), A.times(B, order).uminus());
             aux_check(tag + "power", eval(pow(a - c, 3)), A.minus(C).power(3));
+            // a node used twice, constants and the divisions by a constant
             const Expr s = a * b;
             const lean::Taylm S = A.times(B, order);
             aux_check(tag + "shared", eval(s * s + s), S.times(S, order).plus(S));

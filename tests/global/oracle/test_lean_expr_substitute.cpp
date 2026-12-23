@@ -60,6 +60,7 @@ void aux_compare(const std::string &name, const Program &p, const std::vector<in
         .set("f", fs)
         .set("values", vs);
     const Json reply = cora::lean::call(request);
+    // each expression alone: the tree, whether it raises and the flag
     for (std::size_t i = 0; i < mine.size(); ++i) {
         const std::string tag = name + " " + std::to_string(i);
         bool raised = false;

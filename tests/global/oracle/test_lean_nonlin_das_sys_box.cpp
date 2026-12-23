@@ -1,9 +1,10 @@
 // test_lean_nonlin_das_sys_box - the Hessian enclosures of a DAE system against the oracle
 //
-// NonlinDASys::hessian_enclosure over a box of states, algebraic variables and inputs, against the same expressions composed of CORALean's interval operations (times, sin, exp,
-// minus), bit for bit at nearest: the second derivatives of f and g over z = (x, y, u) that are not
-// zero, and no range for the entries that are zero. The interval extension of the trees encloses the second derivatives
-// (NonlinearSys.dynModelFloat_encloses with the state (x, y) and the dynamics (f, g)).
+// NonlinDASys::hessian_enclosure over a box of states, algebraic variables and inputs, against the
+// same expressions composed of CORALean's interval operations (times, sin, exp, minus), bit for bit
+// at nearest: the second derivatives of f and g over z = (x, y, u) that are not zero, and no range
+// for the entries that are zero. The interval extension of the trees encloses the second
+// derivatives (NonlinearSys.dynModelFloat_encloses with the state (x, y) and the dynamics (f, g)).
 
 // Authors:       Claude Sonnet 5.6
 // Written:       23-December-2026

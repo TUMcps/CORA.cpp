@@ -29,19 +29,19 @@ using namespace cora::tensor;
 
 namespace cora::sets {
 
-// ===========================================  MAIN  =========================================== //
+// ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
-CORA_FROM_NUMBERS Taylm priv_evaluate_range(const ExprView &v, const Taylm &a, const Taylm *b) {
-    // the operation on fresh variables 0 and 1, enclosed over the operand ranges
-    Expr x = Expr::var(0), y = Expr::var(1), e = x;
+namespace {
+
+/// The operation of the node on the variables 0 and 1.
+Expr aux_operation(const ExprView &v) {
+    const Expr x = Expr::var(0), y = Expr::var(1);
     switch (v.op) {
     case ExprOp::div:
-        e = x / y;
-        break;
+        return x / y;
     // a real power keeps its exponent
     case ExprOp::rpow:
-        e = pow(x, v.value);
-        break;
+        return pow(x, v.value);
     // the functions of one operand are the same function of the first operand
     case ExprOp::sin:
     case ExprOp::cos:
@@ -58,29 +58,43 @@ CORA_FROM_NUMBERS Taylm priv_evaluate_range(const ExprView &v, const Taylm &a, c
     case ExprOp::asinh:
     case ExprOp::acosh:
     case ExprOp::atanh:
-        e = Expr::function(v.op, x);
-        break;
+        return Expr::function(v.op, x);
     case ExprOp::pow:
-        e = pow(x, v.index);
-        break;
+        return pow(x, v.index);
     default:
         CORA_FAIL(Error::report_to_dev, "an operation without a range rule");
     }
-    // the ranges of the operands, a unary operation repeats the first
-    const auto ra = a.bounds();
-    const auto rb = b ? b->bounds() : ra;
-    std::vector<Range> box = {
-        Range(Tensor::from_data({ra[0]}, {1, 1}), Tensor::from_data({ra[1]}, {1, 1})),
-        Range(Tensor::from_data({rb[0]}, {1, 1}), Tensor::from_data({rb[1]}, {1, 1}))};
-    // powers and square roots by the rules of the Taylor models, not those of Expr::enclose
-    Range r = box[0];
+}
+
+/// The range of the node's operation over the ranges of its operands: powers and square roots by
+/// the rules of the Taylor models, not those of Expr::enclose.
+Range aux_range(const ExprView &v, const std::vector<Range> &box) {
     if (v.op == ExprOp::pow) {
-        r = cora::detail::power_by_squares(box[0], v.index);
-    } else if (v.op == ExprOp::rpow && v.value == 0.5) {
-        r = cora::detail::root_of_ends(box[0]);
-    } else {
-        r = e.enclose(box);
+        return cora::detail::power_by_squares(box[0], v.index);
     }
+    if (v.op == ExprOp::rpow && v.value == 0.5) {
+        return cora::detail::root_of_ends(box[0]);
+    }
+    return aux_operation(v).enclose(box);
+}
+
+/// The bounds of T as a range (1, 1).
+Range aux_bounds(const Taylm &T) {
+    const auto r = T.bounds();
+    return Range(Tensor::from_data({r[0]}, {1, 1}), Tensor::from_data({r[1]}, {1, 1}));
+}
+
+} // namespace
+
+
+// ===========================================  MAIN  =========================================== //
+
+CORA_FROM_NUMBERS Taylm priv_evaluate_range(const ExprView &v, const Taylm &a, const Taylm *b) {
+    // 1. the ranges of the operands, a unary operation repeats the first
+    const std::vector<Range> box = {aux_bounds(a), aux_bounds(b ? *b : a)};
+    // 2. the range of the operation over them
+    const Range r = aux_range(v, box);
+    // 3. a constant model with that range
     return Taylm::from_range(r.lo.data()[0], r.hi.data()[0], a.num_vars(), a.max_order());
 }
 

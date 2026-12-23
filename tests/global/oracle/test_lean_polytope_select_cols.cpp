@@ -46,6 +46,7 @@ int main() {
         }
         const Polytope P(Tensor::from_data(A, {m, n}), Tensor::from_data(b, {m}),
                          Tensor::from_data(Ae, {me, n}), Tensor::from_data(be, {me}));
+        // all columns, some reordered, one repeated and none
         for (const std::vector<int64_t> &cols :
              {std::vector<int64_t>{0, 1, 2, 3}, {3, 1}, {2, 2, 0}, {}}) {
             const std::string what = "columns " + std::to_string(cols.size());

@@ -53,8 +53,7 @@ int main() {
         const Polytope plane(Tensor::zeros({0, 2}), Tensor::zeros({0}),
                              Tensor::from_data({1.0, 0.0}, {1, 2}), vec({5.0}));
         check(!P.is_intersecting(plane), b + ": a hyperplane outside the range");
-        // no tolerance by default: a hyperplane 1e-15 beyond the range is missed, unless tol
-        // or a ToleranceScope relaxes
+        // no default tolerance: a hyperplane 1e-15 beyond is missed unless tol relaxes
         const Polytope near_plane(Tensor::zeros({0, 2}), Tensor::zeros({0}),
                                   Tensor::from_data({1.0, 0.0}, {1, 2}), vec({2.0 + 1e-15}));
         check(!P.is_intersecting(near_plane), b + ": no default tolerance");

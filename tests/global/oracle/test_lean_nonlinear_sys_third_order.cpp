@@ -65,18 +65,20 @@ void aux_compare(const std::string &name, const NonlinearSys &sys, oracle::Rando
     const Range x(column(a, 0, n), column(b, 0, n));
     const std::optional<Range> u =
         m == 0 ? std::nullopt : std::optional<Range>(Range(column(a, n, m), column(b, n, m)));
+    // CORA.cpp's ranges
     const auto mine = sys.third_order_enclosure(x, u);
     // the oracle's trees are CORA.cpp's f
     Json f = Json::array();
     for (const Expr &e : sys.expressions()) {
-        f.push(Json::parse(
-            e.to_json(int(n), [](double v) { return cora::lean::Tensor::encode(v); })));
+        f.push(
+            Json::parse(e.to_json(int(n), [](double v) { return cora::lean::Tensor::encode(v); })));
     }
     const auto box = [&](int64_t from, int64_t count) {
         return lean::Interval(Interval(Tensor::from_data(part(a, from, count), {count}),
                                        Tensor::from_data(part(b, from, count), {count})))
             .to_json();
     };
+    // the request with the boxes of the states and the inputs
     Json request = Json::object();
     request.set("op", "nonlinearSys.thirdOrder")
         .set("dtype", cora::lean::dtype())
@@ -98,8 +100,10 @@ void aux_compare(const std::string &name, const NonlinearSys &sys, oracle::Rando
                                              std::to_string(l);
                     const Json &theirs = T[entry];
                     test::check(!theirs.is_null(), what + ": defined");
-                    const std::vector<double> l_ = cora::lean::read_scalars(theirs.at("inf").at("data")),
-                                              h_ = cora::lean::read_scalars(theirs.at("sup").at("data"));
+                    const std::vector<double> l_ = cora::lean::read_scalars(
+                                                  theirs.at("inf").at("data")),
+                                              h_ = cora::lean::read_scalars(
+                                                  theirs.at("sup").at("data"));
                     const auto &r = mine[std::size_t(((i * d + j) * d + k) * d + l)];
                     const double rl = r ? r->lo.data()[0] : 0.0, rh = r ? r->hi.data()[0] : 0.0;
                     test::check(oracle::agree_value(rl, l_[0]) && oracle::agree_value(rh, h_[0]),
@@ -120,9 +124,7 @@ int main() {
         return 0;
     }
     const NonlinearSys pol(
-        [](const Vars &x, const Vars &) {
-            return Vars{x[1], (1.0 - pow(x[0], 2)) * x[1] - x[0]};
-        },
+        [](const Vars &x, const Vars &) { return Vars{x[1], (1.0 - pow(x[0], 2)) * x[1] - x[0]}; },
         2, 0);
     const NonlinearSys pendulum(
         [](const Vars &x, const Vars &u) {
@@ -134,6 +136,7 @@ int main() {
             return Vars{x[0] / x[1] + exp(u[0]), log(x[1]) * sqrt(x[0]) - pow(x[0], 5)};
         },
         2, 1);
+    // random boxes inside the domain of each system
     oracle::run("nonlinearSys.thirdOrder", [&](oracle::Random &rnd) {
         for (int k = 0; k < 4; ++k) {
             aux_compare("van der Pol", pol, rnd, -2.0, 2.0);

@@ -56,16 +56,12 @@ std::size_t at(int64_t d, int64_t i, int64_t j, int64_t k, int64_t l) {
 /// d^3 x1^3 = 6 and d^3 (x1 x2 u) = 1, in every order; the others are left out.
 void by_hand(const std::string &b) {
     const NonlinearSys sys(
-        [](const Vars &x, const Vars &u) {
-            return Vars{pow(x[0], 3), x[0] * x[1] * u[0]};
-        },
-        2, 1);
+        [](const Vars &x, const Vars &u) { return Vars{pow(x[0], 3), x[0] * x[1] * u[0]}; }, 2, 1);
     const auto T = sys.third_order_enclosure(box({1.0, 1.0}, {2.0, 2.0}), box({-1.0}, {1.0}));
     check(T.size() == 2 * 27, b + ": r d^3 entries");
     const auto &cube = T[at(3, 0, 0, 0, 0)];
     check(cube && cube->lo.data()[0] == 6.0 && cube->hi.data()[0] == 6.0, b + ": d3 x1^3 = 6");
-    for (const std::vector<int64_t> &p :
-         {std::vector<int64_t>{0, 1, 2}, {2, 0, 1}, {1, 2, 0}}) {
+    for (const std::vector<int64_t> &p : {std::vector<int64_t>{0, 1, 2}, {2, 0, 1}, {1, 2, 0}}) {
         const auto &r = T[at(3, 1, p[0], p[1], p[2])];
         check(r && r->lo.data()[0] == 1.0 && r->hi.data()[0] == 1.0, b + ": d3 x1 x2 u = 1");
     }
@@ -79,9 +75,9 @@ void edge_cases(const std::string &b) {
     // d3 log(x) = 2 / x^3 in [1/4, 2]
     check(T.size() == 1 && T[0] && T[0]->lo.data()[0] <= 0.25 && T[0]->hi.data()[0] >= 2.0,
           b + ": d3 log");
-    check(test::raises([&] { sys.third_order_enclosure(box({-1.0}, {1.0})); },
-                       Error::out_of_domain),
-          b + ": a box outside the domain");
+    check(
+        test::raises([&] { sys.third_order_enclosure(box({-1.0}, {1.0})); }, Error::out_of_domain),
+        b + ": a box outside the domain");
     check(test::raises([&] { sys.third_order_enclosure(box({1.0, 1.0}, {2.0, 2.0})); },
                        Error::dimension_mismatch),
           b + ": a box of the wrong size");
@@ -101,8 +97,9 @@ void property(const std::string &b) {
             lo.push_back(base + rng.uniform(0.0, 3.0));
             hi.push_back(lo.back() + rng.uniform(0.0, 0.5));
         }
-        const auto T = sys.third_order_enclosure(box({lo[0], lo[1]}, {hi[0], hi[1]}),
-                                                 box({lo[2]}, {hi[2]}));
+        const auto T =
+            sys.third_order_enclosure(box({lo[0], lo[1]}, {hi[0], hi[1]}), box({lo[2]}, {hi[2]}));
+        // the formulas at sampled points of the box
         for (int sample = 0; sample < 20; ++sample) {
             const double x = rng.uniform(lo[0], hi[0]), y = rng.uniform(lo[1], hi[1]),
                          u = rng.uniform(lo[2], hi[2]);

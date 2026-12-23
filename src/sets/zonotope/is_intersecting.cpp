@@ -149,7 +149,7 @@ Difference aux_difference(const Zonotope &Z, const Zonotope &S, double tol) {
 
 /// Whether c1 + G1 a = c2 + G2 b + e, |a|, |b| <= 1, |e| <= tol has a solution: the point c2 - c1
 /// is in the zonotope with the generators [G1 G2 tol I], a linear program. False is proved
-/// while its answers are checked (CORALean's isIntersectingExact).
+/// while its answers are checked.
 bool aux_overlap_exact(const Zonotope &Z, const Zonotope &S, double tol) {
     // 1. the sum of the sets about c1, and the point c2 - c1
     const Difference D = aux_difference(Z, S, tol);
@@ -224,8 +224,14 @@ void aux_check_inputs(const Tol &tol_arg, const Tensor &c, const std::string &me
 // The certificate ---------------------------------------------------------------------------------
 
 PrivOverlap priv_overlap_certificate(const Zonotope &Z, const Zonotope &S, double tol) {
+    // check inputs
+    InputChecks checks;
+
+    // 1. the program of the difference of the sets
     const Difference D = aux_difference(Z, S, tol);
+    // 2. its norm and normal
     const ZonotopeNorm norm = priv_zonotope_norm_minimizer(D.sum, D.p);
+    // 3. with the direction of the widest gap
     return {norm.value, norm.normal, aux_widest_gap(D.sum, D.p)};
 }
 
@@ -239,8 +245,7 @@ bool Zonotope::is_intersecting(const Zonotope &S, const std::string &method, Tol
     // 1. a NaN or an infinite entry has no answer
     priv_check_finite(*this);
     priv_check_finite(S);
-    // 2. tolerance
-    // without a tolerance, given here or by a ToleranceScope, the test takes none
+    // 2. no tolerance unless given here or by a ToleranceScope
     const double tol = tol_arg || current_tolerance() ? resolve_tol(tol_arg, c_.dtype()) : 0.0;
     // 3. exact: the sets overlap; approx: the interval enclosures overlap
     return method == "exact" ? aux_overlap_exact(*this, S, tol)
@@ -257,8 +262,7 @@ bool Zonotope::is_intersecting(const Interval &I, const std::string &method, Tol
     // 1. a NaN or an infinite entry has no answer
     priv_check_finite(*this);
     priv_check_finite(I);
-    // 2. tolerance
-    // without a tolerance, given here or by a ToleranceScope, the test takes none
+    // 2. no tolerance unless given here or by a ToleranceScope
     const double tol = tol_arg || current_tolerance() ? resolve_tol(tol_arg, c_.dtype()) : 0.0;
     // 3. the empty interval intersects nothing
     if (I.is_empty()) {

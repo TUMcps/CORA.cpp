@@ -120,8 +120,7 @@ bool PolyZonotope::is_intersecting(const Polytope &P, Tol tol_arg) const {
         aux_check_inputs(*this, tol_arg, c_, P);
     }
 
-    // 1. tolerance
-    // without a tolerance, given here or by a ToleranceScope, the test takes none
+    // 1. no tolerance unless given here or by a ToleranceScope
     const double tol = tol_arg || current_tolerance() ? resolve_tol(tol_arg, c_.dtype()) : 0.0;
     // 2. the enclosing zonotope
     const Zonotope Z = zonotope();
