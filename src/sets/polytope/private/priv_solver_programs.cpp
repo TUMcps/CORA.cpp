@@ -2,17 +2,15 @@
 //
 // The Chebyshev center, the points of a support or a maximum, the verdicts of one dimension by
 // vertices (unchecked) and the programs without variables are what the simplex method answers
-// within its tolerance. While the programs are checked (linprog_checked), three answers that change
-// a set are proved first: a point is in a hull (so dropped by priv_extreme_points) only with
-// weights that hold in exact arithmetic, a set is bounded before an enumeration only with proved
-// bounds, and empty (no Chebyshev center) only with a Farkas certificate. Nothing here is certified
-// by CORALean; the checked programs are in priv_linear_programs.cpp and linear_programs.cpp.
+// within its tolerance. While the programs are checked (linprog_checked), two answers that change a
+// set are proved first: a set is bounded before an enumeration only with proved bounds, and empty
+// (no Chebyshev center) only with a Farkas certificate. CORALean certifies none of these; the hulls
+// of points are in priv_hull.cpp, the checked programs in priv_linear_programs.cpp and
+// linear_programs.cpp.
 //
 // Syntax:
 //           auto c = priv_chebyshev_center(H);
 //           auto x = lp.chebyshev_center();
-//           bool in = priv_in_hull(points, x);
-//           auto kept = priv_extreme_points(points);
 //           bool bounded = priv_solver_bounded(H);
 //           auto x = priv_maximizer(std::move(best), n);
 //           auto y = priv_solver_point(q, f, proved);
@@ -22,7 +20,6 @@
 // Inputs:
 //           H - a single polytope in halfspace form
 //           lp - the programs of a polytope cut by a box
-//           points - rows of n numbers
 //           best - the certificate of a program
 //           q - the certificate of the program min f'x
 //           f - its cost
@@ -31,8 +28,6 @@
 // Outputs:
 //           c - the center of the largest ball (NaN where its radius is unbounded)
 //           x - the same, of the programs of a box
-//           in - whether x lies in the hull of the points
-//           kept - the indices of the extreme points
 //           bounded - whether the set is bounded: checked proved, else as the solver finds it
 //           y - the solver's point of a support
 //           none - the certificate of a program without variables
@@ -42,7 +37,7 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Claude Sonnet 5.6
 // Written:       04-November-2026
-// Last update:   22-December-2026
+// Last update:   23-December-2026
 // Reviewed:      ---
 
 // CORA authors: Mark Wetzlinger, Adrian Kulmburg
@@ -55,7 +50,6 @@
 #include "cora/global/settings.h"
 #include "cora/global/tensor/tolerance.h"
 #include "cora/sets/polytope/polytope.h"
-#include "global/exact_rational.h"
 #include "sets/polytope/private/priv.h"
 
 #include <algorithm>
@@ -145,79 +139,8 @@ LinProg aux_chebyshev_program(const HostH &H) {
     return lp;
 }
 
-/// The feasibility program of the hull: sum_k lambda_k v_k = x, sum_k lambda_k = 1, lambda >= 0. In
-/// a coordinate in which all points are near x (closer than 2^-10 of its size), the point x is
-/// taken off, which does not round there: the points would be equal for the solver.
-LinProg aux_hull_program(const Rows &points, const Row &x) {
-    const std::size_t n = x.size(), p = points.size();
-    LinProg lp;
-    lp.n = int(p);
-    lp.f.assign(p, 0.0);
-    for (std::size_t i = 0; i < n; ++i) {
-        const bool near = std::all_of(points.begin(), points.end(), [&](const Row &v) {
-            return std::abs(v[i] - x[i]) < 0x1p-10 * std::abs(x[i]);
-        });
-        const double origin = near ? x[i] : 0.0;
-        for (std::size_t k = 0; k < p; ++k) {
-            lp.Aeq.push_back(points[k][i] - origin);
-        }
-        lp.beq.push_back(x[i] - origin);
-    }
-    for (std::size_t k = 0; k < p; ++k) {
-        lp.Aeq.push_back(1.0);
-    }
-    lp.beq.push_back(1.0);
-    lp.lb.assign(p, 0.0);
-    return lp;
-}
 
-
-// Weights proved in exact arithmetic --------------------------------------------------------------
-
-/// Whether the hull program's equalities, solved exactly for the weights of x above `noise` (the
-/// others 0), have a nonnegative solution: then the point is a convex combination of the points.
-bool aux_weights_proved(const LinProg &lp, const std::vector<double> &x, double noise) {
-    std::vector<std::size_t> support;
-    for (std::size_t k = 0; k < x.size(); ++k) {
-        if (x[k] > noise) {
-            support.push_back(k);
-        }
-    }
-    const std::size_t p = std::size_t(lp.n);
-    std::vector<std::vector<ExactRational>> M(lp.beq.size());
-    std::vector<ExactRational> t;
-    for (std::size_t i = 0; i < lp.beq.size(); ++i) {
-        for (const std::size_t k : support) {
-            M[i].push_back(ExactRational::from_double(lp.Aeq[i * p + k]));
-        }
-        t.push_back(ExactRational::from_double(lp.beq[i]));
-    }
-    const std::optional<std::vector<ExactRational>> w = exact_solve(M, t, support.size());
-    return w &&
-           std::all_of(w->begin(), w->end(), [](const ExactRational &q) { return q.sign() >= 0; });
-}
-
-/// The points that are still kept, except the point i.
-Rows aux_others(const Rows &points, const std::vector<bool> &keep, std::size_t i) {
-    Rows others;
-    for (std::size_t k = 0; k < points.size(); ++k) {
-        if (k != i && keep[k]) {
-            others.push_back(points[k]);
-        }
-    }
-    return others;
-}
-
-/// The indices of the true flags.
-std::vector<int64_t> aux_indices(const std::vector<bool> &keep) {
-    std::vector<int64_t> kept;
-    for (std::size_t i = 0; i < keep.size(); ++i) {
-        if (keep[i]) {
-            kept.push_back(int64_t(i));
-        }
-    }
-    return kept;
-}
+// Programs without a set of their own -------------------------------------------------------------
 
 /// The halfspaces of the program: its rows, then the finite lower and upper sides of the box, and
 /// its equalities.
@@ -360,7 +283,7 @@ std::optional<Row> priv_chebyshev_center(const HostH &H) {
         return std::nullopt;
     }
     // 4. a radius without bound, or a "no solution" without its proof: the center is not defined
-    if (r.status != LinProgResult::Status::optimal) {
+    if (r.status != LinProgResult::Status::optimal || r.x.size() != std::size_t(lp.n)) {
         return Row(std::size_t(H.n), std::numeric_limits<double>::quiet_NaN());
     }
     // 5. the center x
@@ -375,42 +298,6 @@ std::optional<std::vector<double>> Polytope::LinearPrograms::chebyshev_center() 
     const HostH H = aux_halfspaces(lp_);
     // 2. the center of the largest ball
     return priv_chebyshev_center(H);
-}
-
-
-// Hulls of points ---------------------------------------------------------------------------------
-
-bool priv_in_hull(const Rows &points, const Row &x) {
-    // 1. no point has no hull
-    if (points.empty()) {
-        return false;
-    }
-    // 2. the program: weights lambda >= 0 that sum to 1 and combine the points to x
-    const LinProg lp = aux_hull_program(points, x);
-    // 3. the program solved
-    const LinProgResult r = linprog(linprog_scale_rows(lp, kKeepRows));
-    // 4. without weights the point is not in the hull
-    if (r.status != LinProgResult::Status::optimal) {
-        return false;
-    }
-    // 5. checked, only weights that hold exactly: no point outside is inside, no hull shrinks
-    return !linprog_checked() || aux_weights_proved(lp, r.x, 0.0) ||
-           aux_weights_proved(lp, r.x, numerics::kSimplexFeasible);
-}
-
-std::vector<int64_t> priv_extreme_points(const Rows &points) {
-    // 1. the number of points, and which are kept
-    const std::size_t count = points.size();
-    std::vector<bool> keep(count, true);
-    // 2. from the back, so that of equal points the first stays: a point in the others' hull goes
-    for (std::size_t i = count; i-- > 0;) {
-        const Rows others = aux_others(points, keep, i);
-        if (!others.empty() && priv_in_hull(others, points[i])) {
-            keep[i] = false;
-        }
-    }
-    // 3. the indices of the points that are kept
-    return aux_indices(keep);
 }
 
 } // namespace cora::sets

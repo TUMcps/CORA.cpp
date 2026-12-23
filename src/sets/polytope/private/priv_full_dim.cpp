@@ -112,7 +112,7 @@ bool aux_slack_positive(const HostH &H, double limit = kInf) {
     if (r.status == LinProgResult::Status::unbounded) {
         return limit == kInf && aux_slack_positive(H, 1.0);
     }
-    if (r.status != LinProgResult::Status::optimal) {
+    if (r.status != LinProgResult::Status::optimal || r.x.size() != std::size_t(lp.n)) {
         return false;
     }
     // a slack beyond the tolerance, half of it kept by every row at the solver's point

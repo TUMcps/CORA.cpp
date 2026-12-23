@@ -178,7 +178,15 @@ LinProgCertificate priv_no_variables(const LinProg &lp);
 /// empty, or the point of NaNs if the radius is unbounded.
 std::optional<Row> priv_chebyshev_center(const HostH &H);
 
-/// Whether the point x is in conv(points) (points as rows), by a feasibility program.
+/// Whether exact weights on the points at the positions `support` prove x in the hull of the
+/// points.
+bool priv_hull_weights(const Rows &points, const Row &x, const std::vector<std::size_t> &support);
+
+/// Per point 1 if the halfspaces H hold it, decided in exact arithmetic, else 0.
+std::vector<double> priv_contains_exact(const HostH &H, const Rows &points);
+
+/// Whether the point x is in conv(points) (points as rows), by a feasibility program; checked
+/// (linprog_checked), only with exact weights.
 bool priv_in_hull(const Rows &points, const Row &x);
 
 /// The indices of the extreme points of the cloud, in order; of equal points the first is kept.
