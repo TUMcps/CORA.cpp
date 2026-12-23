@@ -50,14 +50,14 @@
 \end{scope}
 \draw[black, line width=0.2pt] ([yshift=-5.5pt]axis cs:0,1) [rounded corners=1.5pt] -- ([yshift=-5.5pt]axis cs:154,1) -- ([yshift=5.5pt]axis cs:154,1) [sharp corners] -- ([yshift=5.5pt]axis cs:0,1) -- cycle;
 \node[anchor=west, font=\ttfamily\scriptsize, inner sep=3pt] at (axis cs:154,1) {13\%};
-\begin{scope}\clip([yshift=-5.5pt]axis cs:0,2) [rounded corners=1.5pt] -- ([yshift=-5.5pt]axis cs:85.0423,2) -- ([yshift=5.5pt]axis cs:85.0423,2) [sharp corners] -- ([yshift=5.5pt]axis cs:0,2) -- cycle;
+\begin{scope}\clip([yshift=-5.5pt]axis cs:0,2) [rounded corners=1.5pt] -- ([yshift=-5.5pt]axis cs:84.0423,2) -- ([yshift=5.5pt]axis cs:84.0423,2) [sharp corners] -- ([yshift=5.5pt]axis cs:0,2) -- cycle;
 \fill[CORAcolorReachSet] ([yshift=-5.5pt]axis cs:0,2) rectangle ([yshift=5.5pt]axis cs:13.5211,2);
-\fill[CORAcolorReachSet!50!CORAcolorReachSet2] ([yshift=-5.5pt]axis cs:13.5211,2) rectangle ([yshift=5.5pt]axis cs:42.5211,2);
-\fill[CORAcolorReachSet2] ([yshift=-5.5pt]axis cs:42.5211,2) rectangle ([yshift=5.5pt]axis cs:56.0423,2);
-\fill[white] ([yshift=-5.5pt]axis cs:56.0423,2) rectangle ([yshift=5.5pt]axis cs:85.0423,2);
+\fill[CORAcolorReachSet!50!CORAcolorReachSet2] ([yshift=-5.5pt]axis cs:13.5211,2) rectangle ([yshift=5.5pt]axis cs:41.5211,2);
+\fill[CORAcolorReachSet2] ([yshift=-5.5pt]axis cs:41.5211,2) rectangle ([yshift=5.5pt]axis cs:55.0423,2);
+\fill[white] ([yshift=-5.5pt]axis cs:55.0423,2) rectangle ([yshift=5.5pt]axis cs:84.0423,2);
 \end{scope}
-\draw[black, line width=0.2pt] ([yshift=-5.5pt]axis cs:0,2) [rounded corners=1.5pt] -- ([yshift=-5.5pt]axis cs:85.0423,2) -- ([yshift=5.5pt]axis cs:85.0423,2) [sharp corners] -- ([yshift=5.5pt]axis cs:0,2) -- cycle;
-\node[anchor=west, font=\ttfamily\scriptsize, inner sep=3pt] at (axis cs:85.0423,2) {11\%};
+\draw[black, line width=0.2pt] ([yshift=-5.5pt]axis cs:0,2) [rounded corners=1.5pt] -- ([yshift=-5.5pt]axis cs:84.0423,2) -- ([yshift=5.5pt]axis cs:84.0423,2) [sharp corners] -- ([yshift=5.5pt]axis cs:0,2) -- cycle;
+\node[anchor=west, font=\ttfamily\scriptsize, inner sep=3pt] at (axis cs:84.0423,2) {13\%};
 \begin{scope}\clip([yshift=-5.5pt]axis cs:0,3) [rounded corners=1.5pt] -- ([yshift=-5.5pt]axis cs:96,3) -- ([yshift=5.5pt]axis cs:96,3) [sharp corners] -- ([yshift=5.5pt]axis cs:0,3) -- cycle;
 \fill[CORAcolorReachSet] ([yshift=-5.5pt]axis cs:0,3) rectangle ([yshift=5.5pt]axis cs:47,3);
 \fill[CORAcolorReachSet!50!CORAcolorReachSet2] ([yshift=-5.5pt]axis cs:47,3) rectangle ([yshift=5.5pt]axis cs:72,3);
@@ -119,17 +119,17 @@
 \addlegendimage{fill=white}
 \addlegendentry{not ported}
 \begin{scope}\clip[rounded corners=1.5pt] ([yshift=-5.5pt]axis cs:0,0) rectangle ([yshift=5.5pt]axis cs:100,0);
-\fill[CORAcolorReachSet] ([yshift=-5.5pt]axis cs:0,0) rectangle ([yshift=5.5pt]axis cs:89.0547,0);
-\fill[CORAcolorReachSet!50!CORAcolorReachSet2] ([yshift=-5.5pt]axis cs:89.0547,0) rectangle ([yshift=5.5pt]axis cs:100,0);
+\fill[CORAcolorReachSet] ([yshift=-5.5pt]axis cs:0,0) rectangle ([yshift=5.5pt]axis cs:89.7863,0);
+\fill[CORAcolorReachSet!50!CORAcolorReachSet2] ([yshift=-5.5pt]axis cs:89.7863,0) rectangle ([yshift=5.5pt]axis cs:100,0);
 \end{scope}
 \draw[black, line width=0.2pt] [rounded corners=1.5pt] ([yshift=-5.5pt]axis cs:0,0) rectangle ([yshift=5.5pt]axis cs:100,0);
-\node[anchor=west, font=\ttfamily\scriptsize, inner sep=3pt] at (axis cs:100,0) {6208/6971};
+\node[anchor=west, font=\ttfamily\scriptsize, inner sep=3pt] at (axis cs:100,0) {6259/6971};
 \begin{scope}\clip[rounded corners=1.5pt] ([yshift=-5.5pt]axis cs:0,1) rectangle ([yshift=5.5pt]axis cs:100,1);
-\fill[CORAcolorReachSet] ([yshift=-5.5pt]axis cs:0,1) rectangle ([yshift=5.5pt]axis cs:80.5458,1);
-\fill[CORAcolorReachSet!50!CORAcolorReachSet2] ([yshift=-5.5pt]axis cs:80.5458,1) rectangle ([yshift=5.5pt]axis cs:100,1);
+\fill[CORAcolorReachSet] ([yshift=-5.5pt]axis cs:0,1) rectangle ([yshift=5.5pt]axis cs:81.6696,1);
+\fill[CORAcolorReachSet!50!CORAcolorReachSet2] ([yshift=-5.5pt]axis cs:81.6696,1) rectangle ([yshift=5.5pt]axis cs:100,1);
 \end{scope}
 \draw[black, line width=0.2pt] [rounded corners=1.5pt] ([yshift=-5.5pt]axis cs:0,1) rectangle ([yshift=5.5pt]axis cs:100,1);
-\node[anchor=west, font=\ttfamily\scriptsize, inner sep=3pt] at (axis cs:100,1) {5519/6852};
+\node[anchor=west, font=\ttfamily\scriptsize, inner sep=3pt] at (axis cs:100,1) {5596/6852};
 \begin{scope}\clip[rounded corners=1.5pt] ([yshift=-5.5pt]axis cs:0,2) rectangle ([yshift=5.5pt]axis cs:100,2);
 \fill[CORAcolorReachSet] ([yshift=-5.5pt]axis cs:0,2) rectangle ([yshift=5.5pt]axis cs:85.0051,2);
 \fill[CORAcolorReachSet!50!CORAcolorReachSet2] ([yshift=-5.5pt]axis cs:85.0051,2) rectangle ([yshift=5.5pt]axis cs:100,2);
@@ -145,8 +145,8 @@
 \end{axis}
 \begin{axis}[at={(arch.south west)}, anchor=south west, height=2.12cm, width=2.12cm, xmax=100, hide axis, clip=false]
 \addplot[draw=none] coordinates {(0,0) (0,3)};
-\node[font=\ttfamily\scriptsize, text=white, inner sep=0pt] at (axis cs:44.5273,0) {89.1\%};
-\node[font=\ttfamily\scriptsize, text=white, inner sep=0pt] at (axis cs:40.2729,1) {80.5\%};
+\node[font=\ttfamily\scriptsize, text=white, inner sep=0pt] at (axis cs:44.8931,0) {89.8\%};
+\node[font=\ttfamily\scriptsize, text=white, inner sep=0pt] at (axis cs:40.8348,1) {81.7\%};
 \node[font=\ttfamily\scriptsize, text=white, inner sep=0pt] at (axis cs:42.5026,2) {85.0\%};
 \node[font=\ttfamily\scriptsize, text=white, inner sep=0pt] at (axis cs:49.7898,3) {99.6\%};
 \end{axis}
