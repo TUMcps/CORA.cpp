@@ -276,6 +276,11 @@ int main() {
                 oracle::check("first half", P1, L1);
                 oracle::check("second half", P2, L2);
             }
+        }
+    });
+    oracle::run("polyZonotope.splitLongestGen", [](oracle::Random &rnd) {
+        for (const Dims &s : kDims) {
+            const Raw r = aux_raw(rnd, s, true);
             const auto [P1, P2] = aux_set(r).split_longest_gen();
             const auto [L1, L2] = aux_lean(r).split_longest_gen();
             oracle::check("longest, first half", P1, L1);
