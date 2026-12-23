@@ -137,6 +137,50 @@ bool aux_needed(const std::vector<Location> &locations, const HybridReachProblem
 }
 
 
+// What the steps can read -------------------------------------------------------------------------
+
+/// Whether they can read a tensor: float64 on the CPU, no gradient asked for.
+bool aux_readable(const Tensor &t) { return !t.requires_grad() && t.holds_host_doubles(); }
+
+/// Whether they can read a tensor that may be absent.
+bool aux_readable(const std::optional<Tensor> &t) { return !t || aux_readable(*t); }
+
+/// Whether they can read a zonotope.
+bool aux_readable(const Zonotope &Z) {
+    return aux_readable(Z.center()) && aux_readable(Z.generators());
+}
+
+/// Whether they can read a region: the rows of a polytope; a level set has expressions alone.
+bool aux_readable(const Region &region) {
+    const auto *P = std::get_if<Polytope>(&region);
+    return P == nullptr || (aux_readable(P->A()) && aux_readable(P->b()) && aux_readable(P->Ae()) &&
+                            aux_readable(P->be()));
+}
+
+/// Whether they can read a location: its invariant, its guards and its resets.
+bool aux_readable(const Location &loc) {
+    return aux_readable(loc.invariant()) &&
+           std::all_of(loc.transitions().begin(), loc.transitions().end(), [](const Transition &t) {
+               const auto *reset = std::get_if<LinearReset>(&t.reset());
+               return aux_readable(t.guard()) &&
+                      (reset == nullptr || (aux_readable(reset->A()) && aux_readable(reset->B()) &&
+                                            aux_readable(reset->c())));
+           });
+}
+
+/// Whether they can read all data of the problem.
+bool aux_readable(const std::vector<Location> &locations, const HybridReachProblem &problem) {
+    const std::optional<PolyZonotope> &start = problem.initial_poly_set;
+    return (!problem.initial_set || aux_readable(*problem.initial_set)) &&
+           (!start || (aux_readable(start->center()) && aux_readable(start->generators()) &&
+                       aux_readable(start->independent_generators()))) &&
+           std::all_of(problem.input_set.begin(), problem.input_set.end(),
+                       [](const Zonotope &U) { return aux_readable(U); }) &&
+           std::all_of(locations.begin(), locations.end(),
+                       [](const Location &loc) { return aux_readable(loc); });
+}
+
+
 // The stay ----------------------------------------------------------------------------------------
 
 /// The entry of a list that holds one value for all locations or one for each.
@@ -325,8 +369,9 @@ std::string priv_sound_poly_refusal(const std::vector<Location> &locations,
 
 bool priv_takes_sound_poly(const std::vector<Location> &locations,
                            const HybridReachProblem &problem, const alg::HybridStandard &a) {
-    // 1. a problem that asks for these steps and is covered by their theorems
-    return aux_needed(locations, problem, a) && priv_sound_poly_refusal(locations, a).empty();
+    // 1. a problem that asks for these steps, whose data they read and whose theorems cover it
+    return aux_needed(locations, problem, a) && aux_readable(locations, problem) &&
+           priv_sound_poly_refusal(locations, a).empty();
 }
 
 
