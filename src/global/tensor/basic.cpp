@@ -3,7 +3,7 @@
 // Besides the members of Tensor and its Impl, the file holds dtype_name and set_default_backend.
 // Each calls one other function (the backend, a derived operation or a reshape) and adds no
 // algorithm of its own. The default expm (Higham's scaling and squaring) and matrix_norm of a
-// backend are the derived ones; eigen and libtorch override them, lean raises for expm. sum, min
+// backend are the derived ones; eigen and libtorch override them, lean takes the derived expm. sum, min
 // and max without an axis reduce the flattened tensor, as a (1, 1) tensor. to takes "cpu" (or the
 // empty string), "gpu" or "cuda" for CUDA device 0, "cuda:<index>" or a device that a backend made;
 // an unknown name raises Error::wrong_value, and eigen and lean run on the CPU only.

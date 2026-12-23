@@ -22,9 +22,9 @@
 //    [1] A. Girard. "Reachability of uncertain linear systems using zonotopes", HSCC 2005, LNCS
 //        3414, pp. 291-305.
 
-// Authors:       Claude Sonnet 5.5, Claude Opus 5.5
+// Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Claude Sonnet 5.6
 // Written:       17-December-2026
-// Last update:   22-December-2026
+// Last update:   23-December-2026
 // Reviewed:      ---
 
 // CORA authors: Matthias Althoff, Mark Wetzlinger
@@ -114,15 +114,16 @@ class StandardStepper {
     std::optional<Step<S>> with_input(int k) {
         if (k == 0) {
             Htp_ = X_.linear_map(e_adt_) + in_->Pu;
-            Hti_ = priv_enclose(X_, Htp_).plus(X_.linear_map(F_));
+            // the curvature of the constant input belongs to the set that the later steps map
+            Hti_ = priv_enclose(X_, Htp_).plus(X_.linear_map(F_)).plus(in_->Cinput);
         } else {
             Htp_ = (Htp_.linear_map(e_adt_) + in_->Pu).reduce(options_.zonotope_order);
             Hti_ = (Hti_.linear_map(e_adt_) + in_->Pu).reduce(options_.zonotope_order);
             PUnext_ = PUnext_->linear_map(e_adt_);
             PU_ = PU_->plus(*PUnext_).reduce(options_.zonotope_order);
         }
-        return std::optional<Step<S>>(std::in_place, Htp_.plus(*PU_),
-                                      Hti_.plus(*PU_).plus(in_->Cinput), options_.time_step);
+        return std::optional<Step<S>>(std::in_place, Htp_.plus(*PU_), Hti_.plus(*PU_),
+                                      options_.time_step);
     }
 
     Standard options_;

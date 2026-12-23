@@ -4,7 +4,7 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Claude Sonnet 5.6
 // Written:       10-November-2026
-// Last update:   22-December-2026
+// Last update:   23-December-2026
 // Reviewed:      ---
 
 // CORA.cpp only: the client of the CORALean oracle; CORA has no counterpart.
@@ -249,6 +249,15 @@ NonlinearSys::lin_reach_poly(const std::optional<Zonotope> &U, const PolyZonotop
     }
     if (abstrerr) {
         request.push_back({"abstrerr", Tensor::from(*abstrerr)});
+    }
+    // the orders of the error at tensor order 3 (the oracle's default is 2)
+    if (alg.tensor_order == 3) {
+        for (const Operand &o :
+             std::vector<Operand>{{"tensorOrder", alg.tensor_order},
+                                  {"errorOrder", alg.error_order},
+                                  {"intermediateOrder", alg.intermediate_order}}) {
+            request.push_back(o);
+        }
     }
     // a failed step is an error of the oracle: no step
     try {
