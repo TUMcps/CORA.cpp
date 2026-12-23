@@ -414,12 +414,12 @@ VerifyEnergyGrowth LinearSys::energy_growth(double t_final) const {
                               r.get<std::optional<double>>("kappa")};
 }
 
-VerifySupportRun
-LinearSys::verify_support_func(const cora::Tensor &x0, const cora::Tensor &G0,
-                               const cora::Tensor &Cs, const cora::Tensor &d, double t_final,
-                               double min_step, int fuel, const std::optional<Zonotope> &U,
-                               const std::vector<VerifyGrowthCandidate> &growth,
-                               const std::optional<VerifyStepGrid> &grid) const {
+VerifySupportRun LinearSys::verify_support_func(const cora::Tensor &x0, const cora::Tensor &G0,
+                                                const cora::Tensor &Cs, const cora::Tensor &d,
+                                                double t_final, double min_step, int fuel,
+                                                const std::optional<Zonotope> &U,
+                                                const std::vector<VerifyGrowthCandidate> &growth,
+                                                const std::optional<VerifyStepGrid> &grid) const {
     // the output matrix, the identity without one
     const int64_t n = A_.rows();
     std::vector<double> eye(std::size_t(n) * n, 0.0);
