@@ -8,7 +8,7 @@
 // number of generators, take the same steps with a transition of their own.
 //
 // Syntax:
-//           bool one = priv_one_param_applies(sys);
+//           bool one = priv_one_param_applies(sys, alg);
 //           LinParamStep R = priv_one_param_first(sys, R0, U, u_trans, alg);
 //           LinParamStep R = priv_one_param_next(R, alg);
 //
@@ -66,8 +66,9 @@ struct LinParamOneWindow {
     LinParamBoxed set;
 };
 
-/// Whether the steps of the system are those of one constant parameter.
-bool priv_one_param_applies(const LinParamSys &sys);
+/// Whether the steps of the system are those of one constant parameter (or of varying ones): not
+/// for one constant parameter whose Taylor order is above 10, which is warned about.
+bool priv_one_param_applies(const LinParamSys &sys, const alg::LinParamStandard &alg);
 
 /// The first step from R_init for the inputs U plus the constant u_trans.
 LinParamStep priv_one_param_first(const LinParamSys &sys, const sets::Zonotope &R_init,

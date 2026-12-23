@@ -1,8 +1,8 @@
 // priv_one_param_points - the sets at the step times of one constant parameter
 //
 // The set at t_k+1 is e^{A dt} applied to the set at t_k plus the input solution of a step,
-// reduced: the step of the windows (priv_one_param_map) from X0 on, CORALean's T_k+1 of
-// reachZonoFloat (theorem reachZonoFloat_outer states the state at (k+1) dt in it).
+// reduced: the step of the windows (priv_one_param_map) from X0 on. The state at (k+1) dt lies in
+// it (the theorem of the module named below).
 //
 // Syntax:
 //           Zonotope T = priv_one_param_point(maps, X, zonotope_order);
