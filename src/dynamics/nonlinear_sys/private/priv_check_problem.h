@@ -9,12 +9,9 @@
 // Inputs:
 //           problem - the reach problem of the system, of any class of start set
 //
-// Outputs:
-//           none
-//
 // See also: reach, reach_inner
 //
-// References: none
+// References: none (an input check)
 
 // Authors:       Claude Opus 5.5, Claude Sonnet 5.6
 // Written:       23-December-2026

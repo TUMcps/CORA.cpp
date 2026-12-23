@@ -503,9 +503,11 @@ bool priv_one_param_applies(const LinParamSys &sys, const alg::LinParamStandard 
     }
     // 3. whose step the proven one takes; else the general path, with a warning
     const std::optional<std::string> why = aux_refusal(sys.A(), alg);
+    // 4. the warning
     if (why) {
         aux_warn_refused(*why);
     }
+    // 5. proven or not
     return !why;
 }
 

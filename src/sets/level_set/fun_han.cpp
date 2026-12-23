@@ -146,6 +146,49 @@ void aux_bounds(const std::vector<Expr> &eq, const std::vector<std::optional<Dyn
     }
 }
 
+/// The range of f at every point (..., n), each as the box with equal ends; `p` holds the points on
+/// the host. All points at once on the tree of f, else one box per point.
+std::vector<Iv> aux_at_points(const Expr &f, const std::optional<DynExpr> &tree,
+                              const Tensor &points, const std::vector<double> &p, int64_t n) {
+    bool finite = true;
+    for (const double v : p) {
+        finite = finite && std::isfinite(v);
+    }
+    const std::size_t dim = std::size_t(n);
+    if (finite && tree && !points.requires_grad()) {
+        return priv_dyn_point_ranges(*tree, p, dim);
+    }
+    std::vector<Iv> ranges(p.size() / dim);
+    for (std::size_t j = 0; j < ranges.size(); ++j) {
+        const std::vector<double> x(p.begin() + std::ptrdiff_t(j * dim),
+                                    p.begin() + std::ptrdiff_t((j + 1) * dim));
+        const Tensor at = Tensor::like(points, x, {n});
+        std::vector<double> lo, hi;
+        aux_bounds(
+            {f}, {tree}, x, x, [&] { return Interval(at, at); }, points.requires_grad(), lo, hi);
+        ranges[j] = {lo.front(), hi.front()};
+    }
+    return ranges;
+}
+
+/// The bounds of every function at every point, count * eq.size() values each, the functions of a
+/// point together.
+void aux_points_bounds(const std::vector<Expr> &eq, const Tensor &points,
+                       const std::vector<double> &p, int64_t n, std::vector<double> &lo,
+                       std::vector<double> &hi) {
+    const std::vector<std::optional<DynExpr>> trees = aux_trees(eq);
+    const std::size_t count = p.size() / std::size_t(n), m = eq.size();
+    lo.resize(count * m);
+    hi.resize(count * m);
+    for (std::size_t i = 0; i < m; ++i) {
+        const std::vector<Iv> ranges = aux_at_points(eq[i], trees[i], points, p, n);
+        for (std::size_t j = 0; j < count; ++j) {
+            lo[j * m + i] = ranges[j].lo;
+            hi[j * m + i] = ranges[j].hi;
+        }
+    }
+}
+
 } // namespace
 
 
@@ -172,11 +215,13 @@ Tensor LevelSet::fun_han(const Tensor &x) const {
 
 std::pair<std::vector<double>, std::vector<double>> priv_level_bounds(const std::vector<Expr> &eq,
                                                                       const Interval &I) {
-    // 1. per function, on its tree where it has one and the box is finite
+    // 1. room for a bound per function
     std::vector<double> lo, hi;
+    // 2. per function, on its tree where it has one and the box is finite
     aux_bounds(
         eq, aux_trees(eq), I.inf().data(), I.sup().data(), [&] { return I; },
         I.inf().requires_grad() || I.sup().requires_grad(), lo, hi);
+    // 3. the bounds
     return {std::move(lo), std::move(hi)};
 }
 
@@ -184,37 +229,9 @@ std::pair<std::vector<double>, std::vector<double>>
 priv_point_level_bounds(const std::vector<Expr> &eq, const Tensor &points, int64_t n) {
     // 1. the points on the host
     const std::vector<double> p = points.data();
-    const std::size_t dim = std::size_t(n), count = p.size() / dim, m = eq.size();
-    bool finite = true;
-    for (const double v : p) {
-        finite = finite && std::isfinite(v);
-    }
-    // 2. per function, all points at once on its tree, else one box per point
-    const std::vector<std::optional<DynExpr>> trees = aux_trees(eq);
-    std::vector<double> lo(count * m), hi(count * m);
-    for (std::size_t i = 0; i < m; ++i) {
-        std::vector<Iv> ranges;
-        if (finite && trees[i] && !points.requires_grad()) {
-            ranges = priv_dyn_point_ranges(*trees[i], p, dim);
-        }
-        for (std::size_t j = 0; j < count; ++j) {
-            Iv r;
-            if (ranges.empty()) {
-                const std::vector<double> x(p.begin() + std::ptrdiff_t(j * dim),
-                                            p.begin() + std::ptrdiff_t((j + 1) * dim));
-                const Tensor at = Tensor::like(points, x, {n});
-                std::vector<double> l, h;
-                aux_bounds(
-                    {eq[i]}, {trees[i]}, x, x, [&] { return Interval(at, at); },
-                    points.requires_grad(), l, h);
-                r = {l.front(), h.front()};
-            } else {
-                r = ranges[j];
-            }
-            lo[j * m + i] = r.lo;
-            hi[j * m + i] = r.hi;
-        }
-    }
+    // 2. per function, all points
+    std::vector<double> lo, hi;
+    aux_points_bounds(eq, points, p, n, lo, hi);
     // 3. none of them is NaN
     priv_check_points(Tensor::like(points, lo, {int64_t(lo.size())}));
     priv_check_points(Tensor::like(points, hi, {int64_t(hi.size())}));

@@ -2,7 +2,7 @@
 //
 // A constraint is compared with 0 over the whole box: '<' needs the upper bound of f_i below tol,
 // '<=' needs it at most tol, and '==' needs both bounds within tol of 0. A point is the box with
-// equal ends. Without a tol of the caller it is 0: the proven test (CORALean's decideBox), where
+// equal ends. Without a tol of the caller it is 0: the proven test, where
 // true is certain and false says nothing. A tol of the caller relaxes the comparisons, for points
 // and boxes that meet a row only up to rounding; the proof does not cover that. A box on which f_i
 // is not certainly defined is not contained (fun_han). The empty interval is contained. Each point
