@@ -64,7 +64,7 @@ bool aux_is_line(const std::string &kind) {
 // The depths of the line of `kind` (nnLayer.relaxation's k and p, unused at nearest).
 void aux_depths(const std::string &kind, std::vector<Operand> &args) {
     if (kind == "exp" || kind == "softplus" || kind == "invSqrt" || kind == "sin" ||
-        kind == "cos") {
+        kind == "cos" || kind == "sigmoid" || kind == "tanh") {
         args.push_back({"k", int64_t(30)});
     }
     if (aux_is_line(kind)) {
@@ -516,6 +516,36 @@ NnLine product_line(const cora::Tensor &c, const cora::Tensor &G, const cora::Te
     }
     const Reply r = ask("nnLayer.productLine", args);
     return {r.get<Tensor>("slope"), r.get<Tensor>("offset"), r.get<Tensor>("error")};
+}
+
+NnPlanes product_planes(const cora::Tensor &c, const cora::Tensor &G, const cora::Tensor &dr,
+                        const cora::Tensor &l, const cora::Tensor &u, const cora::Tensor &mix,
+                        const cora::Tensor &side, bool up) {
+    // the zonotope and the root's steps as product_line
+    std::vector<Operand> args{
+        {"Z", Zonotope(c, G)}, {"p", int64_t(60)},     {"l", Tensor(l)}, {"u", Tensor(u)},
+        {"mix", Tensor(mix)},  {"side", Tensor(side)}, {"up", up}};
+    if (dr.defined()) {
+        args.push_back({"dr", Tensor(dr)});
+    }
+    const Reply r = ask("nnLayer.productPlanes", args);
+    return {r.get<Tensor>("slopeA"), r.get<Tensor>("slopeB"), r.get<Tensor>("offset")};
+}
+
+NnSoftmaxLine softmax_upper_line(const cora::Tensor &W, const cora::Tensor &b,
+                                 const cora::Tensor &l, const cora::Tensor &u,
+                                 const cora::Tensor &ld, const cora::Tensor &ud) {
+    // the depths of exp and log are unused at nearest
+    const Reply r = ask("nnLayer.softmaxUpperLine", {{"W", Tensor(W)},
+                                                     {"b", Tensor(b)},
+                                                     {"l", Tensor(l)},
+                                                     {"u", Tensor(u)},
+                                                     {"ld", Tensor(ld)},
+                                                     {"ud", Tensor(ud)},
+                                                     {"k", int64_t(30)},
+                                                     {"p", int64_t(60)}});
+    return {r.get<std::vector<bool>>("exists"), r.get<Tensor>("offset"), r.get<Tensor>("scale"),
+            r.get<Tensor>("e")};
 }
 
 std::pair<Tensor, Tensor> softmax_sum_bounds(const cora::Tensor &W, const cora::Tensor &b,
