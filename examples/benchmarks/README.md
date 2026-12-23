@@ -332,7 +332,8 @@ Per halfspace of the specification it takes the Krylov subspace of `C' l` under 
 output direction), bounds the support function of the output set at every step by the hull of the support at the two
 time points plus the curvature `F(H) e_1` of the subspace, adds the integral of the input (the step times the largest
 integrand) and `krylov_error` times the norms of the vectors, and halves the step from t_final / 1000 until every safe
-halfspace and, per unsafe set, one of its halfspaces holds on every step. RND04-06 verify in the first pass.
+halfspace and, per unsafe set, one of its halfspaces holds on every step, or a pass would take more than 2e7 steps
+(`numerics::kKrylovMaxSteps`: undecided, with a warning). RND04-06 verify in the first pass.
 
 **Soundness of `reach_avoid_krylov`, step by step.**
 

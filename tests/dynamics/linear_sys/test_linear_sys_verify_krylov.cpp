@@ -18,10 +18,13 @@
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/dynamics/algorithms.h"
+#include "cora/dynamics/linear_sys/algorithms/reach_avoid_krylov.h"
 #include "cora/dynamics/linear_sys/linear_sys.h"
 #include "cora/global/error.h"
+#include "cora/global/message.h"
 #include "cora/global/sparse_matrix.h"
 #include "cora/global/tensor/tensor.h"
+#include "cora/global/tensor/tolerance.h"
 #include "cora/sets/polytope/polytope.h"
 #include "cora/sets/zonotope/zonotope.h"
 #include "cora/specification/specification.h"
@@ -31,6 +34,7 @@
 #include "testing.h"
 
 #include <algorithm>
+#include <cstdint>
 #include <cstdlib>
 #include <string>
 #include <vector>
@@ -135,6 +139,62 @@ void tight_tolerance_falls_back() {
     }
 }
 
+/// A run with its warnings.
+struct Outcome {
+    VerifyResult result;
+    std::string warnings;
+};
+
+/// The rotation x' = [0 1; -1 0] x from the point (1, 0) until t = 1 against y1 <= 1 + margin,
+/// whose support is largest at the start: a coarse pass fails there, in its first step.
+Outcome aux_start(double margin, const alg::ReachAvoidKrylov &K) {
+    const LinearSys sys(mat(2, 2, {0, 1, -1, 0}), mat(2, 1, {0, 0}));
+    Outcome out;
+    const WarningHandler before =
+        set_warning_handler([&](const Message &m) { out.warnings += m.text; });
+    out.result =
+        sys.verify({zono({1, 0}, {}, 0), zono({0}, {}, 0), 1.0}, {safe({1, 0}, 1 + margin)}, K);
+    set_warning_handler(before);
+    return out;
+}
+
+/// A specification that no pass within the limit decides ends as unknown at the last halving below
+/// the limit, with a warning that names both; min_time_step still ends a run without one.
+void the_limit_of_the_steps() {
+    // the support is 1 at the start and every bound above it: each pass fails in its first step
+    const Outcome open = aux_start(0, {});
+    const VerifyResult &r = open.result;
+    check(!r.verified && !r.falsification && !r.decided_by, "the limit of the steps: unknown");
+    // as many passes of 1000, 2000, ... steps as the limit allows
+    int passes = 1;
+    for (double steps = 2000; steps <= numerics::kKrylovMaxSteps; steps *= 2) {
+        ++passes;
+    }
+    check(r.iterations == passes && r.num_steps == 1000 * (1 << (passes - 1)),
+          "the limit of the steps: the last pass is the finest one below it");
+    for (const std::string &part :
+         {std::string("not decided"), std::string("min_time_step = 1e-10"),
+          std::to_string(std::int64_t(numerics::kKrylovMaxSteps)) + " steps"}) {
+        check(open.warnings.find(part) != std::string::npos,
+              "the limit of the steps: the warning says " + part + ": " + open.warnings);
+    }
+    // min_time_step ends a run above the limit silently, as before
+    const Outcome coarse = aux_start(0, {.min_time_step = 1e-4});
+    check(!coarse.result.verified && coarse.result.iterations == 4 && coarse.warnings.empty(),
+          "min_time_step: unknown without a warning");
+    // a first pass above the limit runs; the halving after it does not
+    const Outcome first = aux_start(0, {.time_step = 1.0 / (numerics::kKrylovMaxSteps + 1000)});
+    check(first.result.iterations == 1 && first.result.num_steps > numerics::kKrylovMaxSteps &&
+              !first.result.verified && !first.warnings.empty(),
+          "a first pass above the limit runs");
+    // a tight margin keeps its passes, step size and steps
+    const Outcome tight = aux_start(1e-10, {});
+    check(tight.result.verified && tight.result.iterations == 7 &&
+              tight.result.num_steps == 64000 && tight.result.time_step == 1.0 / 64000 &&
+              tight.warnings.empty(),
+          "a problem that is decided keeps its passes and steps");
+}
+
 } // namespace
 
 
@@ -225,6 +285,8 @@ int main() {
               },
               Error::wrong_value),
           "krylov_step 0 is refused");
+    // The steps are limited: unknown, with a warning.
+    the_limit_of_the_steps();
     // An overflow is not a bound, on the default and on the lean backend.
     an_overflow_verifies_nothing("default");
     {
