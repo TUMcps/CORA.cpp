@@ -108,7 +108,8 @@ constexpr const char *kTooLarge =
     "or fewer specifications at once take less";
 constexpr const char *kOverflow = "a distance to a halfspace overflowed";
 
-using Intervals = std::vector<std::array<double, 2>>;
+/// The windows of the rows, [start, end].
+using Windows = std::vector<std::array<double, 2>>;
 
 /// A matrix by rows of nonzeros.
 struct Csr {
@@ -141,7 +142,7 @@ struct IntMat {
 /// the times [t0, t1] at which it is required (without a window, all).
 struct SpecRows {
     std::vector<double> Cs, ds;
-    Intervals window;
+    Windows window;
     int nr = 0;
 };
 
@@ -495,11 +496,10 @@ SpecRows aux_spec_rows(const std::vector<Specification> &specs, bool normalize =
 }
 
 /// The unverified times at the start: per halfspace, its window up to t_final.
-template <class Time>
-auto aux_open_times(const SpecRows &rows, double t_final) {
-    std::vector<std::vector<std::array<Time, 2>>> open;
+std::vector<ExactIntervals> aux_open_times(const SpecRows &rows, double t_final) {
+    std::vector<ExactIntervals> open;
     for (const std::array<double, 2> &w : rows.window) {
-        open.push_back({{Time(w[0]), Time(std::min(w[1], t_final))}});
+        open.push_back({{ExactTime(w[0]), ExactTime(std::min(w[1], t_final))}});
     }
     return open;
 }
@@ -735,7 +735,7 @@ struct SoundInput {
 /// bounds, the rows C_s C and their errors (0 at nearest), the input.
 struct SoundRun {
     std::vector<double> s, v, d, E0;
-    Intervals window; // the times at which each row is required
+    Windows window; // the times at which each row is required
     double kappa = 1, mu = 0, beta_x = 0;
     Tensor L; // (S, n)
     int S = 0;
@@ -1336,7 +1336,7 @@ SoundVerdict aux_verify_sound(const LinearSys &sys, const Zonotope &R0, const Zo
     double dt = aux_time_step(t_final / kStepsDiv, t_final);
     const ExactTime T(t_final);
     ExactTime tf = T;
-    std::vector<ExactIntervals> unsat = aux_open_times<ExactTime>(rows, t_final);
+    std::vector<ExactIntervals> unsat = aux_open_times(rows, t_final);
     while (true) {
         // a pass of dt to tf: falsified, undecided, or its verified steps removed
         const std::optional<int> count = aux_steps_to(tf, dt);
@@ -1421,8 +1421,9 @@ struct SfRun {
     const LinearSys &sys;
     const Zonotope &R0;
     const Zonotope &U;
-    double t_final;       // the horizon, or the last unverified time without an uncertain input
-    const double horizon; // the horizon
+    const double t_final;
+    const ExactTime horizon; // t_final
+    ExactTime tf;            // it, or the last unverified time without an uncertain input
     const std::vector<Specification> &specs;
     std::chrono::steady_clock::time_point start;
     VerifyResult res;
@@ -1455,14 +1456,14 @@ struct SfRun {
     /// halfspace, A^i / i!.
     SfRun(const LinearSys &sys_, const Zonotope &R0_, const Zonotope &U_, double t_final_,
           const std::vector<Specification> &specs_)
-        : sys(sys_), R0(R0_), U(U_), t_final(t_final_), horizon(t_final_), specs(specs_),
-          start(std::chrono::steady_clock::now()), A(sys_.A()),
+        : sys(sys_), R0(R0_), U(U_), t_final(t_final_), horizon(t_final_), tf(t_final_),
+          specs(specs_), start(std::chrono::steady_clock::now()), A(sys_.A()),
           input(priv_canonical_input(sys_, U_)), p(input.p), u(input.u_trans), GU(input.GU),
           is_u(GU.shape()[1] > 0), isu(u.abs().sum().item() != 0), rows(aux_spec_rows(specs_)),
           S(rows.nr), CsT(Tensor::like(A, rows.Cs, {S, p})),
           l_t(sys_.C() ? CsT.matmul(*sys_.C()) : CsT), // (S, n)
           ds(rows.ds), time_step(aux_time_step(t_final_ / kStepsStart, t_final_)),
-          unsat(aux_open_times<ExactTime>(rows, t_final_)) {
+          unsat(aux_open_times(rows, t_final_)) {
         E.powers.emplace(A.data(), A.shape()[0]);
         E.scales = priv_verify_balance_scales(A.data(), A.shape()[0]);
         aux_init_sparse(E, A);
@@ -1518,10 +1519,11 @@ struct SfRun {
         }
     }
 
-    /// Whether the halfspace s is required at the time point t (the last one may round past the
+    /// Whether the halfspace s is required at the time point k (the last one may lie past the
     /// horizon).
-    bool required(int s, double t) const {
-        return rows.window[s][0] <= t && std::min(t, horizon) <= rows.window[s][1];
+    bool required(int s, int k) const {
+        const ExactTime t = ExactTime(time_step).times(static_cast<std::uint32_t>(k));
+        return t <= horizon && aux_required(rows.window[s], t);
     }
 
     /// Ends the run with the hit of row `row` of ltg at time t, if its numbers are finite.
@@ -1559,7 +1561,7 @@ struct SfRun {
     /// Counts the pass: the number of steps of the step size time_step; false if no int holds it or
     /// the memory limit does not.
     bool begin_pass() {
-        const std::optional<int> count = aux_step_count(std::round(t_final / time_step));
+        const std::optional<int> count = aux_steps_to(tf, time_step);
         if (!count) {
             finish();
             return false;
@@ -1631,7 +1633,7 @@ struct SfRun {
             for (int s = 0; s < S; ++s) {
                 const std::size_t r = std::size_t(k) * S + s;
                 const double distance = pass.affine_tp[r];
-                if (distance > 0 && required(s, time_step * k) &&
+                if (distance > 0 && required(s, k) &&
                     falsified(pass.ltg, r, time_step * k, distance)) {
                     return true;
                 }
@@ -1673,7 +1675,7 @@ struct SfRun {
             for (int s = 0; s < S; ++s) {
                 const std::size_t r = std::size_t(k) * S + s;
                 const double distance = pass.affine_tp[r] + under_pu[r];
-                if (distance > 0 && required(s, time_step * k) &&
+                if (distance > 0 && required(s, k) &&
                     falsified(pass.ltg, r, time_step * k, distance)) {
                     return false;
                 }
@@ -1710,26 +1712,16 @@ struct SfRun {
                 unsat[s].clear();
                 continue;
             }
-            remove_steps(unsat[s], worst[s]);
-        }
-    }
-
-    /// Removes the steps with a negative distance from the unverified times: exact times, nothing
-    /// dropped, so that no part of a short horizon counts as verified without a step for it.
-    void remove_steps(ExactIntervals &open, const std::vector<double> &worst) const {
-        const ExactTime step(time_step), end(t_final);
-        // the last step reaches t_final where N dt misses it by rounding errors
-        const double slack = 8 * machine_eps() * t_final;
-        ExactTime t0;
-        for (int k = 0; k < N; ++k) {
-            ExactTime t1 = t0 + step;
-            if (k + 1 == N && t1 < end && t_final - t1.nearest() <= slack) {
-                t1 = end;
+            // the times are exact: rounded ones would leave slivers, or lose them
+            const ExactTime step(time_step);
+            ExactTime t0;
+            for (int k = 0; k < N; ++k) {
+                const ExactTime t1 = t0 + step;
+                if (worst[s][k] < 0) {
+                    priv_verify_setdiff(unsat[s], t0, t1);
+                }
+                t0 = t1;
             }
-            if (worst[k] < 0) {
-                priv_verify_setdiff(open, t0, t1);
-            }
-            t0 = t1;
         }
     }
 
@@ -1741,25 +1733,14 @@ struct SfRun {
         for (const ExactIntervals &iv : unsat) {
             if (!iv.empty()) {
                 all = false;
-                if (last < iv.back()[1]) {
-                    last = iv.back()[1];
-                }
+                last = last < iv.back()[1] ? iv.back()[1] : last;
             }
         }
         if (all) {
             return true;
         }
         if (!is_u) {
-            // the end of a window is no time point: the step that holds it belongs to the horizon
-            const bool on_grid = std::all_of(rows.window.begin(), rows.window.end(),
-                                             [&](const auto &w) { return w[1] >= horizon; });
-            // rounded up: the horizon holds every unverified time
-            double last_unsat = last.nearest();
-            if (ExactTime(last_unsat) < last) {
-                last_unsat = std::nextafter(last_unsat, std::numeric_limits<double>::infinity());
-            }
-            t_final = on_grid ? last_unsat
-                              : std::max(last_unsat, time_step * std::ceil(last_unsat / time_step));
+            tf = last;
         }
         return false;
     }
