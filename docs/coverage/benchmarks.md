@@ -489,8 +489,10 @@ The to-do list for CORALean batches: `CORALean` is what CORALean has for the row
   (docs/oracle-requests.md).
 - Platoon (PLA): `linParamSys` `initReach`/`post` are CORALean's own mapping-matrix algorithm, not CORA's;
   `expmOneParam` is only `bound`.
-- Hybrid (SRA, GRBX, DTN, BRK, SPRE22): `hybridAutomaton/reach` is not served (the oracle has the location
-  and transition steps), and `guardIntersect` follows CORALean's dual bound, not CORA's dichotomic search.
+- Hybrid (SRA, GRBX, DTN, BRKNC01, SPRE22): on the lean backend the whole reach is CORALean's proven
+  one (row `coracpp/hybridAutomaton/reach_sound`, bit for bit:
+  `test_lean_hybrid_automaton_reach_sound`); on eigen CORA's steps run, and `guardIntersect` follows
+  CORALean's dual bound, not CORA's dichotomic search. LOVO25, CVDP23 and BRKNP01 have no theorem.
 - Nonlinear (TRAF22, SPRE22): the `lin` step at tensor order 2 is CORALean's `linReachFloat` (the region
   step, bit for bit: `test_lean_nonlinear_sys_lin_reach`). AINNCS instances on polynomial zonotopes
   step CORALean's `linReachPolyLoopFloat` (`priv_lin_reach_poly`, bit for bit:

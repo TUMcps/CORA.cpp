@@ -36,7 +36,7 @@
 #define PROOF_ALGORITHM(...)
 #endif
 
-PROOF_COMMIT("f9153c6756ee453b6fe6bc02629e445fbbb2d283")
+PROOF_COMMIT("0bd29e913718c0bd8bc04a9ead1086f8ef64513d")
 
 // the oracle operations: name, status, reason, theorems, what a proven one is restricted to
 PROOF_OP(
@@ -503,6 +503,22 @@ PROOF_OP(
     "IsTrajectory.reachFloat_outer;CORALean.Location.IsTrajectory.reachFloat_outer_window;"
     "CORALean.Location.reachFloatChecked_eq_some",
     "")
+PROOF_OP(
+    "hybridAutomaton.reachSound",
+    proven,
+    "",
+    "CORALean.HybridAutomaton.reachFloatChecked_eq_some;CORALean.HybridAutomaton.reachFloat_"
+    "outer;CORALean.HybridAutomaton.reachSetExact_subset_reachFloat;CORALean.HybridAutomaton."
+    "reachSoundFloat_outer;CORALean.Location.IsTrajectory.reachFloat_outer;CORALean.Location."
+    "IsTrajectory.reachFloat_outer_window;CORALean.Location.reachFloatChecked_eq_some",
+    "")
+PROOF_OP(
+    "hybridAutomaton.reachSoundNonlinear",
+    proven,
+    "",
+    "CORALean.ExprAutomaton.reachSoundFloat_outer",
+    "runs that do not enter a final location, reach at error_bound loop, tensor order 2 and "
+    "linear_step closed_form")
 PROOF_OP("interval.Inf", proven, "", "CORALean.Float.Interval.Inf_exact", "")
 PROOF_OP(
     "interval.abs",
@@ -1508,8 +1524,8 @@ PROOF_OP(
     "polyZonotope.mtimes",
     proven,
     "",
-    "CORALean.Float.PolyZonotope.mtimes_outer;instance field `mtimes_outer` (ContSet/"
-    "PolyZonotope/Float/Instances.lean)",
+    "CORALean.Float.PolyZonotope.containsAt_mtimes;CORALean.Float.PolyZonotope.mtimes_outer;"
+    "instance field `mtimes_outer` (ContSet/PolyZonotope/Float/Instances.lean)",
     "")
 PROOF_OP("polyZonotope.mul", proven, "", "CORALean.Float.PolyZonotope.mul_outer", "")
 PROOF_OP("polyZonotope.noIndep", proven, "", "CORALean.Float.PolyZonotope.noIndep_subset", "")
@@ -1530,8 +1546,9 @@ PROOF_OP(
     "polyZonotope.plus",
     proven,
     "",
-    "CORALean.Float.PolyZonotope.innerStep_subset_image;CORALean.Float.PolyZonotope.plus_outer;"
-    "instance field `plus_outer` (ContSet/PolyZonotope/Float/Instances.lean)",
+    "CORALean.Float.PolyZonotope.containsAt_plus_ofIndep;CORALean.Float.PolyZonotope.innerStep_"
+    "subset_image;CORALean.Float.PolyZonotope.plus_outer;instance field `plus_outer` (ContSet/"
+    "PolyZonotope/Float/Instances.lean)",
     "")
 PROOF_OP("polyZonotope.project", proven, "", "CORALean.Float.PolyZonotope.project_outer", "")
 PROOF_OP("polyZonotope.quadMap", proven, "", "CORALean.Float.PolyZonotope.quadMapCora_outer", "")
@@ -3399,6 +3416,10 @@ PROOF_ROW("coracpp/global/linprog_certify", "", "global.linprog")
 PROOF_ROW("coracpp/global/sparse_matrix", "", "sparseMatrix.ops")
 PROOF_ROW("coracpp/global/trajectory", "", "global.trajectory")
 PROOF_ROW("coracpp/global/trajectory_data", "", "global.trajectory:uniform")
+PROOF_ROW(
+    "coracpp/hybridAutomaton/reach_sound",
+    "",
+    "hybridAutomaton.reachSound hybridAutomaton.reachSoundNonlinear")
 PROOF_ROW("coracpp/linearSys/block_ops", "", "zonotope.cartProd")
 PROOF_ROW(
     "coracpp/linearSys/krylov_lyapunov",
@@ -4312,6 +4333,18 @@ PROOF_FILE(
     "src/dynamics/hybrid_automaton/location/private/priv_defect.cpp",
     "coracpp/location/defect")
 PROOF_FILE(
+    "src/dynamics/hybrid_automaton/location/private/priv_float_con_zonotope.cpp",
+    "coracpp/hybridAutomaton/reach_sound coracpp/location/box_cut")
+PROOF_FILE(
+    "src/dynamics/hybrid_automaton/location/private/priv_float_con_zonotope.h",
+    "coracpp/hybridAutomaton/reach_sound coracpp/location/box_cut")
+PROOF_FILE(
+    "src/dynamics/hybrid_automaton/location/private/priv_float_zonotope.cpp",
+    "coracpp/hybridAutomaton/reach_sound")
+PROOF_FILE(
+    "src/dynamics/hybrid_automaton/location/private/priv_float_zonotope.h",
+    "coracpp/hybridAutomaton/reach_sound")
+PROOF_FILE(
     "src/dynamics/hybrid_automaton/location/private/priv_guard_intersect.cpp",
     "hybridDynamics/location/guardIntersect")
 PROOF_FILE(
@@ -4335,6 +4368,24 @@ PROOF_FILE(
 PROOF_FILE(
     "src/dynamics/hybrid_automaton/location/private/priv_sets.cpp",
     "coracpp/location/guard_sets")
+PROOF_FILE(
+    "src/dynamics/hybrid_automaton/location/private/priv_sound_crossing.cpp",
+    "coracpp/hybridAutomaton/reach_sound")
+PROOF_FILE(
+    "src/dynamics/hybrid_automaton/location/private/priv_sound_crossing.h",
+    "coracpp/hybridAutomaton/reach_sound")
+PROOF_FILE(
+    "src/dynamics/hybrid_automaton/location/private/priv_sound_cut.cpp",
+    "coracpp/hybridAutomaton/reach_sound")
+PROOF_FILE(
+    "src/dynamics/hybrid_automaton/location/private/priv_sound_flow.cpp",
+    "coracpp/hybridAutomaton/reach_sound")
+PROOF_FILE(
+    "src/dynamics/hybrid_automaton/location/private/priv_sound_flow.h",
+    "coracpp/hybridAutomaton/reach_sound")
+PROOF_FILE(
+    "src/dynamics/hybrid_automaton/location/private/priv_sound_pin.cpp",
+    "coracpp/hybridAutomaton/reach_sound")
 PROOF_FILE(
     "src/dynamics/hybrid_automaton/nonlinear_reset/evaluate.cpp",
     "hybridDynamics/nonlinearReset/evaluate")
@@ -4364,6 +4415,12 @@ PROOF_FILE(
 PROOF_FILE(
     "src/dynamics/hybrid_automaton/private/priv_simulate_runs.cpp",
     "hybridDynamics/location/simulate")
+PROOF_FILE(
+    "src/dynamics/hybrid_automaton/private/priv_sound_reach.cpp",
+    "coracpp/hybridAutomaton/reach_sound")
+PROOF_FILE(
+    "src/dynamics/hybrid_automaton/private/priv_sound_reach.h",
+    "coracpp/hybridAutomaton/reach_sound")
 PROOF_FILE("src/dynamics/hybrid_automaton/reach.cpp", "hybridDynamics/hybridAutomaton/reach")
 PROOF_FILE("src/dynamics/hybrid_automaton/simulate.cpp", "hybridDynamics/hybridAutomaton/simulate")
 PROOF_FILE(
@@ -4563,6 +4620,12 @@ PROOF_FILE(
 PROOF_FILE(
     "src/dynamics/linear_sys/private/priv_float_scalars.h",
     "coracpp/global/float_primitives")
+PROOF_FILE(
+    "src/dynamics/linear_sys/private/priv_growth_weight.cpp",
+    "coracpp/linearSys/lyapunov_weight")
+PROOF_FILE(
+    "src/dynamics/linear_sys/private/priv_growth_weight.h",
+    "coracpp/linearSys/lyapunov_weight")
 PROOF_FILE(
     "src/dynamics/linear_sys/private/priv_krylov.h",
     "contDynamics/linearSys/priv_reach_krylov contDynamics/linearSys/priv_subspace_Krylov_"

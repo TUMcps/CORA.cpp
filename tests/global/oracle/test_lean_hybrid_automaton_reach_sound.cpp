@@ -1,0 +1,400 @@
+// test_lean_hybrid_automaton_reach_sound - the proven hybrid reach against the CORALean oracle
+//
+// HybridAutomaton::reach on the lean backend is CORALean's HybridAutomaton.reachSoundFloat for
+// linear flows (alg::Standard) and ExprAutomaton.reachSoundFloat for nonlinear ones
+// (alg::Linearization with the error loop), at nearest: every branch with its location and parent,
+// every member of every set and both ends of every time agree bit for bit. The automata have three
+// locations with several jumps, bundles and one basis, constant and varying inputs, a clock that is
+// pinned to its step, a guard with inequalities, a final location, an uncertain start time and a
+// last step that is shorter, a stay that starts on a guard with the flow inward; both curvatures,
+// the flow check on and off. The Lyapunov weights go along, as the oracle checks but does not
+// search them. The cuts of the constrained zonotopes are boxed by Fourier-Motzkin passes: the
+// multipliers of box = cert come from CORA.cpp's own linear programs and are compared in
+// test_lean_con_zonotope_interval_cert.
+
+// Authors:       Claude Opus 5.6
+// Written:       22-December-2026
+// Last update:   ---
+// Reviewed:      ---
+
+// ORACLE: coracpp/hybridAutomaton/reach_sound
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
+#include "../../../examples/cpp/benchmarks/benchmark_rendezvous_model.h"
+#include "cora/dynamics/algorithms.h"
+#include "cora/dynamics/dynamics/cont_dynamics.h"
+#include "cora/dynamics/hybrid_automaton/hybrid_automaton.h"
+#include "cora/dynamics/hybrid_automaton/linear_reset/linear_reset.h"
+#include "cora/dynamics/hybrid_automaton/location/location.h"
+#include "cora/dynamics/hybrid_automaton/transition/transition.h"
+#include "cora/dynamics/nonlinear_sys/nonlinear_sys.h"
+#include "cora/global/expr.h"
+#include "cora/global/oracle/hybrid_automaton.h"
+#include "cora/global/tensor/tensor.h"
+#include "cora/sets/polytope/polytope.h"
+#include "cora/sets/set.h"
+#include "cora/sets/zono_bundle/zono_bundle.h"
+#include "cora/sets/zonotope/zonotope.h"
+#include "dynamics/hybrid_automaton/private/priv_sound_reach.h"
+#include "oracle_testing.h"
+#include "testing.h"
+
+#include <cstddef>
+#include <cstdint>
+#include <iostream>
+#include <optional>
+#include <string>
+#include <utility>
+#include <variant>
+#include <vector>
+
+using namespace cora;
+using namespace cora::sets;
+using namespace cora::dynamics;
+using cora::tensor::Expr;
+
+// ----------------------------------------  AUXILIARY  ----------------------------------------- //
+
+namespace {
+// The comparison ----------------------------------------------------------------------------------
+
+/// What the compared runs contained.
+struct Seen {
+    std::size_t runs = 0, branches = 0, sets = 0, bundles = 0, weights = 0, late = 0;
+};
+
+void aux_print(const Seen &seen) {
+    std::cout << "  " << seen.runs << " runs, " << seen.branches << " branches, " << seen.sets
+              << " sets (" << seen.bundles << " bundles), " << seen.weights << " weights\n";
+}
+
+/// The members of a set.
+std::vector<Zonotope> aux_members(const Set &S) {
+    return S.is<ZonoBundle>() ? S.as<ZonoBundle>().zonotopes()
+                              : std::vector<Zonotope>{S.as<Zonotope>()};
+}
+
+/// The weights of the locations and the curvature that the reach takes, as the oracle reads them.
+std::pair<std::vector<std::optional<lean::HybridWeight>>, bool>
+aux_choices(const HybridAutomaton &HA, const HybridReachProblem &problem,
+            const alg::HybridStandard &alg) {
+    SoundHybridReach run(HA.locations(), problem, alg);
+    std::vector<std::optional<lean::HybridWeight>> out;
+    const int64_t n = HA.dim();
+    for (std::size_t i = 0; i < HA.locations().size(); ++i) {
+        const auto &w = run.weight(int64_t(i));
+        out.emplace_back(std::nullopt);
+        if (w) {
+            out.back() = {Tensor::from_data(w->weight.P, {n, n}),
+                          Tensor::from_data(w->weight.L, {n, n}), w->weight.a, w->growth};
+        }
+    }
+    return {std::move(out), run.speed()};
+}
+
+/// A branch of the reach against the oracle's.
+void aux_check_branch(const std::string &at, const ReachSet<Set> &mine,
+                      const lean::HybridSoundBranch &theirs, Seen &seen) {
+    test::oracle::check(at + ".location", mine.location, theirs.location);
+    test::oracle::check(at + ".parent", mine.parent, theirs.parent.value_or(-1));
+    test::oracle::check(at + ".sets", int64_t(mine.time_interval.size()),
+                        int64_t(theirs.sets.size()));
+    for (std::size_t k = 0; k < theirs.sets.size() && k < mine.time_interval.size(); ++k) {
+        const std::string set = at + ".R[" + std::to_string(k) + "]";
+        const std::vector<Zonotope> members = aux_members(mine.time_interval[k]);
+        test::check(members.size() == theirs.sets[k].size(), set + ": the same members");
+        for (std::size_t i = 0; i < members.size() && i < theirs.sets[k].size(); ++i) {
+            const Zonotope &a = members[i], &b = theirs.sets[k][i];
+            test::oracle::check(set + ".c", a.center().expand_dims(-1), b.center().expand_dims(-1));
+            test::oracle::check(set + ".G", a.generators(), b.generators());
+        }
+        for (const std::size_t end : {std::size_t(0), std::size_t(1)}) {
+            test::oracle::check(set + ".time", mine.time_interval_times[k][end],
+                                theirs.times[k][end]);
+        }
+        seen.bundles += members.size() > 1 ? 1 : 0;
+    }
+    seen.sets += theirs.sets.size();
+    // a start time with two ends
+    const TimeRange &start = mine.time_point_times.front();
+    seen.late += start[0] < start[1] ? 1 : 0;
+}
+
+/// The reach of the automaton against the oracle's, branch by branch; returns the branches.
+std::size_t aux_compare(const std::string &name, const HybridAutomaton &HA,
+                        const HybridReachProblem &problem, const alg::HybridStandard &alg,
+                        Seen &seen) {
+    test::check(priv_sound_refusal(HA.locations(), problem, alg).empty(),
+                name + ": the theorem covers it");
+    const HybridReachSet mine = HA.reach(problem, alg);
+    const auto [weights, speed] = aux_choices(HA, problem, alg);
+    const std::vector<lean::HybridSoundBranch> theirs =
+        lean::HybridAutomaton::reach_sound(HA, problem, alg, weights, speed);
+    test::oracle::check(name + " branches", int64_t(mine.branches.size()), int64_t(theirs.size()));
+    for (std::size_t b = 0; b < theirs.size() && b < mine.branches.size(); ++b) {
+        aux_check_branch(name + " branch " + std::to_string(b), mine.branches[b], theirs[b], seen);
+    }
+    ++seen.runs;
+    seen.branches += theirs.size();
+    for (const auto &w : weights) {
+        seen.weights += w ? 1 : 0;
+    }
+    return theirs.size();
+}
+
+
+// The automata ------------------------------------------------------------------------------------
+
+/// The proven steps: the default on lean, asked for elsewhere.
+alg::Standard aux_steps(int order) {
+    return {.zonotope_order = order,
+            .method = test::oracle::pass() == "lean" ? alg::StandardMethod::automatic
+                                                     : alg::StandardMethod::sound};
+}
+
+Tensor aux_vec(const std::vector<double> &v) { return Tensor::from_data(v, {int64_t(v.size())}); }
+
+/// The rows A x <= b and Ae x = be in the plane.
+Polytope aux_region(const std::vector<double> &A, const std::vector<double> &b,
+                    const std::vector<double> &Ae = {}, const std::vector<double> &be = {}) {
+    const auto rows = [](const std::vector<double> &M) {
+        return M.empty() ? Tensor::zeros({0, 2}) : Tensor::from_data(M, {int64_t(M.size() / 2), 2});
+    };
+    const auto offsets = [](const std::vector<double> &v) {
+        return v.empty() ? Tensor::zeros({0}) : aux_vec(v);
+    };
+    return {rows(A), offsets(b), rows(Ae), offsets(be)};
+}
+
+/// The reset x -> W x + w.
+LinearReset aux_reset(const Tensor &W, const std::vector<double> &w) {
+    return LinearReset(W, std::nullopt, aux_vec(w));
+}
+
+/// Three locations: 0 drifts along x1 and is left through x1 = 2 (or the guard given) to 1 and
+/// through x2 = 1.2 to 2; 1 is left through x2 = 3.5 to 2, which runs to the horizon.
+HybridAutomaton aux_linear(test::oracle::Random &rnd, const std::optional<Polytope> &first) {
+    const Tensor I = Tensor::eye(2), B = Tensor::from_data({1.0, 0.5, 0.0, 1.0}, {2, 2});
+    const auto flow = [&] { return LinearSys(rnd.matrix(2, 2) * 0.1 - I * 0.1, B); };
+    const Transition right(first ? *first : aux_region({}, {}, {1, 0}, {2.0}),
+                           aux_reset(I * 0.9, {0.1, 0.0}), 1);
+    const Transition up(aux_region({}, {}, {0, 1}, {1.2}), aux_reset(I, {0.0, -0.5}), 2);
+    const Transition top(aux_region({}, {}, {0, 1}, {3.5}),
+                         aux_reset(rnd.matrix(2, 2) * 0.5 + I, {0.0, 0.0}), 2);
+    return HybridAutomaton(
+        "linear",
+        {Location("l0", aux_region({1, 0}, {2.3}), {right, up}, flow(), aux_vec({1.1, 0.7})),
+         Location("l1", aux_region({0, 1}, {3.75}), {top}, flow(), aux_vec({0.1, 1.6})),
+         Location("l2", Polytope::inf(2), {}, flow(), aux_vec({0.2, 0.2}))});
+}
+
+/// A clock x2' = 1 that leaves location 0 at x2 = 1 exactly, a step of 1/8, and a damped x1; the
+/// location 1 is left through the plane x1 = 0.5, at an uncertain time, back to 0 with x2 = 0.
+HybridAutomaton aux_clock() {
+    const Tensor A = Tensor::from_data({-0.5, 0.0, 0.0, 0.0}, {2, 2});
+    const LinearSys flow(A, Tensor::zeros({2, 1}));
+    const Transition ring(aux_region({}, {}, {0, 1}, {1.0}), aux_reset(Tensor::eye(2), {0.5, 0.0}),
+                          1);
+    const Transition low(aux_region({}, {}, {1, 0}, {0.75}),
+                         aux_reset(Tensor::from_data({1.0, 0.0, 0.0, 0.0}, {2, 2}), {0.0, 0.0}), 0);
+    return HybridAutomaton(
+        "clock",
+        {Location("run", aux_region({0, 1}, {1.0}), {ring}, flow, aux_vec({0.0, 1.0})),
+         Location("fall", aux_region({-1, 0}, {-0.75}), {low}, flow, aux_vec({0.0, 1.0}))});
+}
+
+/// A drift along x1 through three locations with the planes x1 = 0 and x1 = 1, which each side has
+/// a transition for: a stay starts on the plane that it came through, with the flow inward.
+HybridAutomaton aux_gap() {
+    const Tensor A = Tensor::from_data({0.0, 0.1, -0.1, 0.0}, {2, 2}), I = Tensor::eye(2);
+    const auto through = [&](double d, int64_t target) {
+        return Transition(aux_region({}, {}, {1, 0}, {d}), aux_reset(I, {0.0, 0.0}), target);
+    };
+    const LinearSys flow(A, Tensor::zeros({2, 1}));
+    return HybridAutomaton(
+        "gap",
+        {Location("low", aux_region({1, 0}, {0.0}), {through(0, 1)}, flow, aux_vec({1, 0})),
+         Location("mid", aux_region({1, 0, -1, 0}, {1.0, 0.0}), {through(0, 0), through(1, 2)},
+                  flow, aux_vec({1, 0})),
+         Location("high", aux_region({-1, 0}, {-1.0}), {through(1, 1)}, flow, aux_vec({1, 0}))});
+}
+
+/// The Van der Pol oscillator with the input u, and a linear drift, each left through a plane.
+HybridAutomaton aux_nonlinear() {
+    const NonlinearSys pol(
+        [](const std::vector<Expr> &x, const std::vector<Expr> &u) {
+            return std::vector<Expr>{x[1], (1.0 - x[0] * x[0]) * x[1] - x[0] + u[0]};
+        },
+        2, 1);
+    const NonlinearSys bend(
+        [](const std::vector<Expr> &x, const std::vector<Expr> &u) {
+            return std::vector<Expr>{Expr(-1.0) + 0.1 * u[0], 0.2 * x[0] * x[1]};
+        },
+        2, 1);
+    const Tensor I = Tensor::eye(2);
+    return HybridAutomaton(
+        "nonlinear",
+        {Location("pol", aux_region({1, 0}, {1.4}),
+                  {Transition(aux_region({}, {}, {1, 0}, {1.3}), aux_reset(I, {0.0, 0.1}), 1)},
+                  pol),
+         Location("bend", aux_region({-1, 0}, {-1.0}),
+                  {Transition(aux_region({-1, 0, 1, 0}, {-1.0, 1.1}), aux_reset(I, {0.0, 0.0}), 2)},
+                  bend),
+         Location("end", Polytope::inf(2), {}, pol)});
+}
+
+
+// The cases ---------------------------------------------------------------------------------------
+
+/// The guard methods: one and two bases, an uncertain guard, constrained zonotopes.
+std::vector<alg::GuardIntersect> aux_methods() {
+    using alg::Enclose;
+    return {alg::ZonoGirard{{Enclose::box}}, alg::ZonoGirard{{Enclose::pca}},
+            alg::ZonoGirard{{Enclose::box, Enclose::pca}},
+            alg::NondetGuard{{Enclose::pca, Enclose::box}, alg::CutBox::fm, 4},
+            alg::ConZonotopeGuard{{Enclose::box, Enclose::pca}, 3, alg::CutBox::fm, 4}};
+}
+
+/// Linear flows with a varying input: every method, a horizon that no step divides.
+void linear_flows(test::oracle::Random &rnd, Seen &seen) {
+    const Zonotope R0(aux_vec({0.0, 0.0}), rnd.matrix(3, 2) * 0.05);
+    HybridReachProblem problem{.initial_set = R0, .t_final = 4.6};
+    problem.input_set = {Zonotope(aux_vec({0.01, -0.02}), Tensor::eye(2) * 0.02)};
+    std::size_t k = 0, branches = 0;
+    for (const alg::GuardIntersect &method : aux_methods()) {
+        alg::HybridStandard alg{
+            .time_step = {0.25, 0.2, 0.3}, .flow = {aux_steps(4)}, .guard_intersect = method};
+        // both curvatures by option, then the default; the flow check off once
+        alg::Standard standard = aux_steps(4);
+        standard.curvature = k % 3 == 0   ? alg::Curvature::matrix
+                             : k % 3 == 1 ? alg::Curvature::speed
+                                          : alg::Curvature::automatic;
+        alg.flow = {standard};
+        alg.check_flow = k != 1;
+        branches += aux_compare("linear " + std::to_string(k), aux_linear(rnd, std::nullopt),
+                                problem, alg, seen);
+        ++k;
+    }
+    test::check(branches >= 3 * k, "linear: several jumps, " + std::to_string(branches));
+    // no run enters the final location
+    problem.final_locations = {2};
+    aux_compare("final", aux_linear(rnd, std::nullopt), problem,
+                {.time_step = {0.25}, .flow = {aux_steps(4)}}, seen);
+}
+
+/// Guards with inequalities: a hyperplane with a halfspace, and a slab.
+void guards_with_rows(test::oracle::Random &rnd, Seen &seen) {
+    const Zonotope R0(aux_vec({0.0, 0.0}), rnd.matrix(2, 2) * 0.05);
+    const HybridReachProblem problem{.initial_set = R0, .t_final = 3.0};
+    std::size_t k = 0;
+    for (const alg::GuardIntersect &method : aux_methods()) {
+        const bool slab = !std::holds_alternative<alg::ZonoGirard>(method);
+        const Polytope guard = slab ? aux_region({1, 0, -1, 0}, {2.2, -1.9})
+                                    : aux_region({0, 1, 0, -1}, {0.8, 0.1}, {1, 0}, {2.0});
+        aux_compare("rows " + std::to_string(k++), aux_linear(rnd, guard), problem,
+                    {.time_step = {0.25}, .flow = {aux_steps(5)}, .guard_intersect = method}, seen);
+    }
+}
+
+/// The clock: pinned to its step, then left at an uncertain time; the horizon cuts a step.
+void clocks(Seen &seen) {
+    const HybridAutomaton HA = aux_clock();
+    const HybridReachProblem problem{
+        .initial_set = Zonotope(aux_vec({1.0, 0.0}), Tensor::from_data({0.05, 0.0}, {1, 2})),
+        .t_final = 4.3};
+    for (const double dt : {0.125, 0.1}) {
+        for (const alg::GuardIntersect &method : aux_methods()) {
+            const std::size_t n = aux_compare(
+                "clock " + std::to_string(dt), HA, problem,
+                {.time_step = {dt}, .flow = {aux_steps(6)}, .guard_intersect = method}, seen);
+            test::check(n >= 3, "clock: several jumps");
+        }
+    }
+}
+
+/// The gap from an interval and from a point: two jumps, none back.
+void one_way(Seen &seen) {
+    for (const double radius : {0.1, 0.0}) {
+        const HybridReachProblem problem{
+            .initial_set = Zonotope(aux_vec({-0.5, 0.0}),
+                                    Tensor::from_data({radius, 0.0, 0.0, radius}, {2, 2})),
+            .t_final = 2.0};
+        const std::size_t n = aux_compare("gap", aux_gap(), problem,
+                                          {.time_step = {0.125}, .flow = {aux_steps(6)}}, seen);
+        test::check(n == 3, "gap: no jump back");
+    }
+}
+
+/// Nonlinear flows with an input: a hyperplane and a slab, one basis and a bundle.
+void nonlinear_flows(Seen &seen) {
+    HybridReachProblem problem{.initial_set = Zonotope(aux_vec({1.0, 1.0}), Tensor::eye(2) * 0.02),
+                               .t_final = 1.03};
+    problem.input_set = {Zonotope(aux_vec({0.05}), Tensor::from_data({0.01}, {1, 1}))};
+    const alg::Linearization lin{.taylor_terms = 4,
+                                 .zonotope_order = 6,
+                                 .tensor_order = 2,
+                                 .linear_step = alg::LinearStep::closed_form,
+                                 .error_bound = alg::ErrorBound::loop};
+    using alg::Enclose;
+    for (const alg::GuardIntersect &method : std::vector<alg::GuardIntersect>{
+             alg::NondetGuard{{Enclose::pca, Enclose::box}, alg::CutBox::fm, 4},
+             alg::NondetGuard{{Enclose::box}, alg::CutBox::fm, 6},
+             alg::ConZonotopeGuard{{Enclose::pca}, 3, alg::CutBox::fm, 4}}) {
+        const std::size_t n = aux_compare(
+            "nonlinear", aux_nonlinear(), problem,
+            {.time_step = {0.05, 0.1, 0.05}, .flow = {lin}, .guard_intersect = method}, seen);
+        test::check(n >= 3, "nonlinear: both jumps, " + std::to_string(n) + " branches");
+    }
+}
+
+/// The docking of the rendezvous benchmark from close by: a jump and the steps of 0.02.
+void rendezvous_docking(Seen &seen) {
+    for (const char *name : {"SRA01", "SRA02"}) {
+        auto [problem, alg] = cora::bench::rendezvous::options(name);
+        problem.initial_set =
+            Zonotope(aux_vec({-101, -30, 2, 1, 0}),
+                     Tensor::from_data({0.5, 0, 0, 0, 0, 0, 0.5, 0, 0, 0}, {2, 5}));
+        problem.t_final = 1.0;
+        alg.flow = {aux_steps(10)};
+        const HybridAutomaton HA =
+            cora::bench::rendezvous::automaton(name, cora::bench::rendezvous::variant(name));
+        test::check(aux_compare(name, HA, problem, alg, seen) >= 2, "rendezvous: the docking");
+    }
+}
+
+} // namespace
+
+
+// ===========================================  MAIN  =========================================== //
+
+int main() {
+    if (!test::oracle::available()) {
+        return 0;
+    }
+    test::oracle::run("hybridAutomaton.reachSound", [](test::oracle::Random &rnd) {
+        Seen seen;
+        linear_flows(rnd, seen);
+        guards_with_rows(rnd, seen);
+        clocks(seen);
+        one_way(seen);
+        rendezvous_docking(seen);
+        // what the runs contained
+        test::check(seen.bundles > 0 && seen.weights > 0 && seen.late > 0,
+                    "bundles, weights and uncertain start times");
+        aux_print(seen);
+    });
+    test::oracle::run("hybridAutomaton.reachSoundNonlinear", [](test::oracle::Random & /*rnd*/) {
+        // elsewhere a nonlinear flow has other steps
+        if (test::oracle::pass() != "lean") {
+            return;
+        }
+        Seen seen;
+        nonlinear_flows(seen);
+        test::check(seen.bundles > 0 && seen.late > 0, "bundles and uncertain start times");
+        aux_print(seen);
+    });
+    return test::finish("lean hybrid automaton reach sound");
+}
+
+// ---------------------------------------  END OF CODE  ---------------------------------------- //

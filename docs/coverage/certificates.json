@@ -1,5 +1,5 @@
 {
- "coralean_commit": "f9153c6756ee453b6fe6bc02629e445fbbb2d283",
+ "coralean_commit": "0bd29e913718c0bd8bc04a9ead1086f8ef64513d",
  "rule": "A test certifies a row (status oracle) only if the oracle operations the row depends on are proven: the CORALean definition an operation evaluates has a theorem that it is sound (encloses, exact, inner, or a sound verdict) that names it and covers the path the nearest run takes, or the operation computes nothing to prove (trivial, reviewed). What the script cannot establish is not certified. #641",
  "operations": {
   "capsule.center": {
@@ -3111,6 +3111,71 @@
     "hybridDynamics/parallelHybridAutomaton/reach"
    ]
   },
+  "hybridAutomaton.reachSound": {
+   "handler": "src/CORALean/Examples/Oracle/Ops/HybridOps.lean: handleHybridAutomatonOp",
+   "lean": [
+    "HybridAutomaton.reachFloat",
+    "HybridAutomaton.reachSoundFloat",
+    "Location.reachFloat"
+   ],
+   "theorems": [
+    {
+     "name": "CORALean.HybridAutomaton.reachFloatChecked_eq_some",
+     "states": "equals a proven definition"
+    },
+    {
+     "name": "CORALean.HybridAutomaton.reachFloat_outer",
+     "states": "encloses (outer)"
+    },
+    {
+     "name": "CORALean.HybridAutomaton.reachSetExact_subset_reachFloat",
+     "states": "exact"
+    },
+    {
+     "name": "CORALean.HybridAutomaton.reachSoundFloat_outer",
+     "states": "encloses (outer)"
+    },
+    {
+     "name": "CORALean.Location.IsTrajectory.reachFloat_outer",
+     "states": "encloses (outer)"
+    },
+    {
+     "name": "CORALean.Location.IsTrajectory.reachFloat_outer_window",
+     "states": "encloses (outer)"
+    },
+    {
+     "name": "CORALean.Location.reachFloatChecked_eq_some",
+     "states": "equals a proven definition"
+    }
+   ],
+   "status": "proven",
+   "tests": [
+    "tests/global/oracle/test_lean_hybrid_automaton_reach_sound.cpp"
+   ],
+   "rows": [
+    "coracpp/hybridAutomaton/reach_sound"
+   ]
+  },
+  "hybridAutomaton.reachSoundNonlinear": {
+   "handler": "src/CORALean/Examples/Oracle/Ops/HybridOps.lean: handleHybridAutomatonOp",
+   "lean": [
+    "ExprAutomaton.reachSoundFloat"
+   ],
+   "theorems": [
+    {
+     "name": "CORALean.ExprAutomaton.reachSoundFloat_outer",
+     "states": "encloses (outer)"
+    }
+   ],
+   "status": "proven",
+   "note": "the handler runs `ExprAutomaton.reachSoundFloat`; `ExprAutomaton.reachSoundFloat_outer` holds for every run up to `tFinal`, with no hypothesis on the automaton or the options",
+   "tests": [
+    "tests/global/oracle/test_lean_hybrid_automaton_reach_sound.cpp"
+   ],
+   "rows": [
+    "coracpp/hybridAutomaton/reach_sound"
+   ]
+  },
   "interval.Inf": {
    "handler": "src/CORALean/Examples/Oracle/Ops/IntervalOps.lean: handleIntervalOp",
    "lean": [
@@ -5872,6 +5937,10 @@
     {
      "name": "CORALean.LinearSys.verifyZonoStepFloat_sound",
      "states": "sound verdict"
+    },
+    {
+     "name": "aux_member (private, HybridDynamics/Theorems/LinearTubeFloatOuter.lean)",
+     "states": "encloses (membership)"
     }
    ],
    "status": "proven",
@@ -8910,6 +8979,10 @@
     {
      "name": "Real.Layer.aux_activationPoly_subset_inflate (private, NN/Layers/Theorems/Real/ActivationPolySigmoidConvergent.lean)",
      "states": "encloses (subset)"
+    },
+    {
+     "name": "aux_box_mem (private, ContDynamics/NeurNetContrSysDT/Theorems/SwitchedReachPolyFloatOuter.lean)",
+     "states": "encloses (membership)"
     }
    ],
    "status": "proven",
@@ -9097,6 +9170,10 @@
    ],
    "theorems": [
     {
+     "name": "CORALean.Float.PolyZonotope.containsAt_mtimes",
+     "states": "encloses (contains)"
+    },
+    {
      "name": "CORALean.Float.PolyZonotope.mtimes_outer",
      "states": "encloses (outer)"
     },
@@ -9224,6 +9301,10 @@
     "Float.PolyZonotope.plus"
    ],
    "theorems": [
+    {
+     "name": "CORALean.Float.PolyZonotope.containsAt_plus_ofIndep",
+     "states": "encloses (contains)"
+    },
     {
      "name": "CORALean.Float.PolyZonotope.innerStep_subset_image",
      "states": "inner approximation"
@@ -9506,6 +9587,10 @@
     {
      "name": "CORALean.Float.PolyZonotope.zonotopeFold_contains",
      "states": "encloses (contains)"
+    },
+    {
+     "name": "aux_box_mem (private, ContDynamics/NeurNetContrSysDT/Theorems/SwitchedReachPolyFloatOuter.lean)",
+     "states": "encloses (membership)"
     }
    ],
    "status": "proven",
@@ -16967,6 +17052,22 @@
       "hybridAutomaton.reach"
      ],
      "certified": false
+    }
+   }
+  },
+  "tests/global/oracle/test_lean_hybrid_automaton_reach_sound.cpp": {
+   "ops": [
+    "hybridAutomaton.reachSound",
+    "hybridAutomaton.reachSoundNonlinear"
+   ],
+   "certified": true,
+   "rows": {
+    "coracpp/hybridAutomaton/reach_sound": {
+     "ops": [
+      "hybridAutomaton.reachSound",
+      "hybridAutomaton.reachSoundNonlinear"
+     ],
+     "certified": true
     }
    }
   },

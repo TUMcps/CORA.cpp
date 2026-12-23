@@ -134,8 +134,29 @@ recurrence, the row `priv_reach_standard`, which is not proven.
 `test_lean_linear_sys_reach_standard_sound` compares the output sets over every step and at its end,
 bit for bit, on random systems of orders 0 to 50 and degenerate ones. The sets of `reach` are those of
 the state space before the output map, with the box as generators. The Lyapunov weight that is tried
-is CORA.cpp's tuning. The locations of a hybrid automaton have no sound steps: a clock leaves the
-matrix without a weight, and the bound of the rounding errors reaches the guards.
+is CORA.cpp's tuning. The member `curvature` is `"speed"` where the curvature of a step is bounded
+from the derivative `A x + u` instead of `x` (`alg::Standard::curvature`, also of
+`reachAdaptiveSound` and `verifyZonotopePass`); the tests run both.
+
+### The proven hybrid reach (CORA.cpp#641)
+
+`hybridAutomaton.reachSound` serves `HybridAutomaton.reachSoundFloat` (linear flows) and
+`hybridAutomaton.reachSoundNonlinear` serves `ExprAutomaton.reachSoundFloat` (nonlinear flows), both
+proven to hold every run up to `tFinal`. `HybridAutomaton::reach` runs them at nearest on the lean
+backend (`priv_sound_reach.cpp`, the row `coracpp/hybridAutomaton/reach_sound`), and with
+`method = sound` on another one; the certificate covers the lean backend only.
+`test_lean_hybrid_automaton_reach_sound` compares every branch, its parent, the members of its sets
+and both ends of its times, bit for bit.
+
+- Who computes what: the theorem holds for any Lyapunov weight and any multipliers of the box
+  `cert`. The weights of CORA.cpp are sent along. The oracle finds its own multipliers with rational
+  arithmetic, so the end-to-end test boxes the cuts with `fm`; the bound of given multipliers is
+  compared in `test_lean_con_zonotope_interval_cert`.
+- Not covered, so other steps and other rows: level set guards and invariants, polynomial zonotopes,
+  `LinParamSys`, instant transitions, resets with inputs, parallel automata, `time_point_swap` or
+  `check_flow_certified` off. With `check_flow` the theorem covers the runs that stay for a positive
+  time before each jump.
+- NaN and infinity: a set with such an entry is `reach_set_explosion`, where the oracle returns it.
 
 ## Krylov support function verify (PR "verify/krylov-port", part of #45)
 

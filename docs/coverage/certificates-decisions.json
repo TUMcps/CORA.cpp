@@ -350,6 +350,17 @@
     "dtype:dops.guaranteed"
    ]
   },
+  "hybridAutomaton.reachSoundNonlinear": {
+   "status": "proven",
+   "reason": "the handler runs `ExprAutomaton.reachSoundFloat`; `ExprAutomaton.reachSoundFloat_outer` holds for every run up to `tFinal`, with no hypothesis on the automaton or the options",
+   "limits": "runs that do not enter a final location, reach at error_bound loop, tensor order 2 and linear_step closed_form",
+   "lean": [
+    "ExprAutomaton.reachSoundFloat"
+   ],
+   "theorems": [
+    "ExprAutomaton.reachSoundFloat_outer"
+   ]
+  },
   "interval.and": {
    "status": "proven",
    "reason": "the handler runs `Float.Interval.intersection`; `Float.Interval.intersection_exact` states what a sound result is",

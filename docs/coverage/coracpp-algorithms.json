@@ -78,6 +78,9 @@
     "global/functions/matlab/validate/check/withinTol.m"
    ]
   },
+  "coracpp/hybridAutomaton/reach_sound": {
+   "description": "The hybrid reach with every rounding error included: linear flows by the sound steps of alg::Standard, nonlinear ones by alg::Linearization with the error loop, polytope guards and invariants (method = sound; automatic on the lean backend)"
+  },
   "coracpp/levelSet/functions": {
    "description": "Values of the constraints of a level set at points or over an interval, and their partial derivatives"
   },
