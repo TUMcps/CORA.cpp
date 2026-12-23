@@ -8,7 +8,7 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Sonnet 5.6
 // Written:       24-November-2026
-// Last update:   22-December-2026
+// Last update:   23-December-2026
 // Reviewed:      ---
 
 // ORACLE: coracpp/expr/enclose

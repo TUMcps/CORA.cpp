@@ -8,12 +8,14 @@
 // payload (the wire carries neither); square of a range against the oracle's range of x^2, the
 // same value. The programs: the fields, Jacobians and Hessians of van der Pol, a pendulum, a tank
 // and every elementary function, the folding cases and the raising ranges. The oracle refuses
-// std::pow (a real power other than 1/2) and atanh; those values alone are not compared. to_json
+// std::pow (a real power other than 1/2) and atanh; those values alone are not compared. The ranges
+// of a tree with a square root or a power above order 3 are not compared here: ExprData takes them
+// by other rules than the trees (test_lean_expr_elementary compares Expr::enclose there). to_json
 // and to_string print an expression and are not compared.
 
-// Authors:       Claude Opus 5.5
+// Authors:       Claude Opus 5.5, Claude Sonnet 5.6
 // Written:       17-December-2026
-// Last update:   ---
+// Last update:   23-December-2026
 // Reviewed:      ---
 
 // ORACLE: coracpp/expr/build
@@ -89,6 +91,21 @@ void aux_same(const std::string &what, const std::vector<double> &mine,
     test::check(same, what + ": exactly the oracle's values");
 }
 
+/// Whether the oracle's ExprData ranges f by another rule than Expr::enclose: a square root or a
+/// power of an order above 3, which CORALean's trees (DynExpr) take and ExprData does not.
+bool aux_other_rules(const Expr &f) {
+    const ExprView v = f.view();
+    if (v.op == ExprOp::constant || v.op == ExprOp::var) {
+        return false;
+    }
+    if (v.op == ExprOp::rpow || (v.op == ExprOp::pow && std::abs(v.index) > 3)) {
+        return true;
+    }
+    const bool binary =
+        v.op == ExprOp::add || v.op == ExprOp::sub || v.op == ExprOp::mul || v.op == ExprOp::div;
+    return aux_other_rules(v.a) || (binary && aux_other_rules(v.b));
+}
+
 /// Whether the oracle refused the value (std::pow or atanh).
 bool aux_refused(const Json &r) {
     return !r.at("raised").is_null() && r.at("raised").text.rfind("unsupported", 0) == 0;
@@ -154,7 +171,7 @@ int aux_check_ranges(const Program &p, const Json &reply, const std::vector<Rang
     // each step the oracle did not refuse
     for (std::size_t k = 0; k < p.built.size(); ++k) {
         const Json &r = reply.at("ranges")[k];
-        if (!p.built[k] || aux_refused(r)) {
+        if (!p.built[k] || aux_refused(r) || aux_other_rules(*p.built[k])) {
             continue;
         }
         const std::string what = "step " + std::to_string(k);
@@ -216,7 +233,7 @@ void aux_check_matrix(const Program &p, const Json &reply, const std::vector<int
     for (std::size_t k = 0; k < mine.size(); ++k) {
         const Json &r = z.at("ranges")[k];
         test::check(mine[k].has_value() == !r.is_null(), "enclose_nonzero: the same zeros");
-        if (mine[k] && !r.is_null()) {
+        if (mine[k] && !r.is_null() && !aux_other_rules(exprs[k])) {
             const std::vector<double> lo = cora::lean::read_scalars(r.at("lo")),
                                       hi = cora::lean::read_scalars(r.at("hi"));
             aux_same("enclose_nonzero lo", mine[k]->lo.data(), lo);

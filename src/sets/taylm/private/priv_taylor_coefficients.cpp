@@ -34,7 +34,7 @@
 
 // Authors:       Claude Opus 5.5, Claude Sonnet 5.6
 // Written:       15-December-2026
-// Last update:   22-December-2026
+// Last update:   23-December-2026
 // Reviewed:      ---
 
 // CORA.cpp only: CORA writes the derivatives out in each function (sin.m, exp.m, log.m, ...)
@@ -104,6 +104,24 @@ std::vector<Bounds> aux_closed(const Bounds &X, int n, const Derivative &g) {
 }
 
 
+// Powers and roots --------------------------------------------------------------------------------
+
+/// The range of x^n over X with the powers of the Taylor models.
+CORA_FROM_NUMBERS Bounds aux_int_power(const Bounds &X, int n) {
+    const Range r = cora::detail::power_by_squares(
+        Range(Tensor::from_data({X.lo}, {1, 1}), Tensor::from_data({X.hi}, {1, 1})), n);
+    return {r.lo.data()[0], r.hi.data()[0]};
+}
+
+/// The root of 1 - x^2 over X, the roots of the two ends.
+CORA_FROM_NUMBERS Bounds aux_root(const Bounds &X) {
+    const Bounds g = aux_range(1.0 - pow(Expr::var(0), 2), X);
+    const Range r = cora::detail::root_of_ends(
+        Range(Tensor::from_data({g.lo}, {1, 1}), Tensor::from_data({g.hi}, {1, 1})));
+    return {r.lo.data()[0], r.hi.data()[0]};
+}
+
+
 // Sine and cosine ---------------------------------------------------------------------------------
 
 /// The range of sin, or of cos, of the argument g of the variable 0 over X.
@@ -147,7 +165,7 @@ std::vector<Bounds> aux_asin(const Bounds &X, int n) {
     const Expr x = Expr::var(0);
     // the series of g = 1 - (x + t)^2: 1 - x^2, -2x, -1
     const std::vector<Bounds> g = {aux_range(1.0 - pow(x, 2), X), aux_scale(X, -2.0), {-1.0, -1.0}};
-    std::vector<Bounds> w = {aux_range(sqrt(1.0 - pow(x, 2)), X)}, b = {aux_div({1.0, 1.0}, w[0])};
+    std::vector<Bounds> w = {aux_root(X)}, b = {aux_div({1.0, 1.0}, w[0])};
     std::vector<Bounds> a = {aux_range(asin(x), X)};
     for (int k = 1; k <= n; ++k) {
         // w_k = (g_k - sum_{j=1}^{k-1} w_j w_(k-j)) / (2 w_0), then b_(k-1) from w
@@ -174,22 +192,32 @@ std::vector<Bounds> aux_atan(const Bounds &X, int n) {
     const Bounds t = aux_range(atan(Expr::var(0)), X);
     std::vector<Bounds> a = {t};
     for (int k = 1; k <= n; ++k) {
-        const Bounds c = aux_range(pow(Expr::var(0), k), aux_peaks(Expr::var(0), t, true));
+        const Bounds c = aux_int_power(aux_peaks(Expr::var(0), t, true), k);
         const Bounds s = aux_peaks(double(k) * (Expr::var(0) + std::numbers::pi / 2), t, false);
         a.push_back(aux_scale(aux_mul(c, s), 1.0 / double(k)));
     }
     return a;
 }
 
-/// The k-th derivative of x^p for an integer p: p (p - 1) ... (p - k + 1) x^(p - k), x may be
-/// negative; for the inverse and the logarithm.
-Expr aux_power(const Expr &x, int k, double p) {
-    double c = 1.0;
-    for (int i = 0; i < k; ++i) {
-        c *= p - double(i);
+/// The coefficients of x^p, p = -1: the inverse (first = 0) and, from k = 1 on, the logarithm
+/// (first = 1): p (p - 1) ... (p - j + 1) x^(p - j) / k! with j = k - first.
+std::vector<Bounds> aux_reciprocal(const Bounds &X, int n, int first) {
+    std::vector<Bounds> a;
+    double factorial = 1.0;
+    for (int k = 0; k <= n; ++k) {
+        factorial *= k > 0 ? double(k) : 1.0;
+        if (k < first) {
+            a.push_back(aux_scale(aux_range(log(Expr::var(0)), X), 1.0 / factorial));
+            continue;
+        }
+        double c = 1.0;
+        for (int i = 0; i < k - first; ++i) {
+            c *= -1.0 - double(i);
+        }
+        const Bounds power = aux_int_power(X, -1 - (k - first));
+        a.push_back(aux_scale(aux_scale(power, c), 1.0 / factorial));
     }
-    const double e = p - double(k);
-    return c * pow(x, int(e));
+    return a;
 }
 
 /// The coefficients of sqrt: the k-th derivative (1/2)(1/2 - 1)... sqrt(x) / x^k over k!, with x^k
@@ -242,10 +270,6 @@ std::optional<Derivative> aux_derivative(TaylorFunction f) {
         return [](const Expr &x, int k) { return k % 2 == 0 ? sinh(x) : cosh(x); };
     case TaylorFunction::cosh:
         return [](const Expr &x, int k) { return k % 2 == 0 ? cosh(x) : sinh(x); };
-    case TaylorFunction::log:
-        return [](const Expr &x, int k) { return k == 0 ? log(x) : aux_power(x, k - 1, -1.0); };
-    case TaylorFunction::inverse:
-        return [](const Expr &x, int k) { return aux_power(x, k, -1.0); };
     default:
         return std::nullopt;
     }
@@ -254,6 +278,10 @@ std::optional<Derivative> aux_derivative(TaylorFunction f) {
 /// The coefficients of sin, cos and the functions without a closed form of their derivatives.
 std::vector<Bounds> aux_recurrence(TaylorFunction f, const Bounds &X, int n) {
     switch (f) {
+    case TaylorFunction::log:
+        return aux_reciprocal(X, n, 1);
+    case TaylorFunction::inverse:
+        return aux_reciprocal(X, n, 0);
     case TaylorFunction::sin:
         return aux_sin_cos(X, n, false);
     case TaylorFunction::cos:

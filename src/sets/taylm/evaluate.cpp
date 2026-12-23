@@ -20,9 +20,9 @@
 //
 // See also: interval, Expr::view
 
-// Authors:       Claude Sonnet 5.5
+// Authors:       Claude Sonnet 5.5, Claude Sonnet 5.6
 // Written:       11-November-2026
-// Last update:   02-December-2026
+// Last update:   23-December-2026
 // Reviewed:      ---
 
 // CORA.cpp only: CORA applies the function handle of the dynamics to the taylm objects directly
@@ -35,6 +35,7 @@
 #include "cora/global/settings.h"
 #include "cora/global/tensor/tensor.h"
 #include "cora/sets/taylm/taylm.h"
+#include "global/trig_peaks.h"
 
 #include <cstddef>
 #include <cstdint>
@@ -95,7 +96,15 @@ CORA_FROM_NUMBERS Taylm aux_range_op(const ExprView &v, const Taylm &a, const Ta
     std::vector<Range> box = {
         Range(Tensor::from_data({ra[0]}, {1, 1}), Tensor::from_data({ra[1]}, {1, 1})),
         Range(Tensor::from_data({rb[0]}, {1, 1}), Tensor::from_data({rb[1]}, {1, 1}))};
-    const Range r = e.enclose(box);
+    // powers and square roots by the rules of the Taylor models, not those of Expr::enclose
+    Range r = box[0];
+    if (v.op == ExprOp::pow) {
+        r = cora::detail::power_by_squares(box[0], v.index);
+    } else if (v.op == ExprOp::rpow && v.value == 0.5) {
+        r = cora::detail::root_of_ends(box[0]);
+    } else {
+        r = e.enclose(box);
+    }
     return Taylm::from_range(r.lo.data()[0], r.hi.data()[0], a.num_vars(), a.max_order());
 }
 

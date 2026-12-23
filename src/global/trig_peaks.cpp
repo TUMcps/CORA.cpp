@@ -1,4 +1,4 @@
-// trig_peaks - the range of the sine and the cosine as the Taylor models take it
+// trig_peaks - the ranges of sine, cosine and integer powers as the Taylor models take them
 //
 // See also: trig_peaks.h, expr/private/priv_trig.cpp
 
@@ -13,11 +13,15 @@
 
 #include "global/trig_peaks.h"
 
+#include "cora/global/error.h"
 #include "cora/global/expr.h"
 #include "cora/global/tensor/tensor.h"
+#include "global/expr/private/priv_constant.h"
+#include "global/expr/private/priv_div.h"
 #include "global/expr/private/priv_has_peak.h"
 #include "global/expr/private/priv_mask.h"
 #include "global/expr/private/priv_pi.h"
+#include "global/expr/private/priv_power.h"
 
 #include <cmath>
 #include <cstddef>
@@ -26,8 +30,11 @@
 namespace cora::detail {
 
 using tensor::kPi;
+using tensor::priv_constant;
+using tensor::priv_div;
 using tensor::priv_has_peak;
 using tensor::priv_mask;
+using tensor::priv_power;
 using tensor::Range;
 using tensor::Tensor;
 
@@ -59,6 +66,16 @@ Peaks aux_peaks(const Range &a, bool cosine) {
     return p;
 }
 
+/// 1 where the range of an element does not contain 0, else 0.
+std::vector<double> aux_away_from_zero(const Range &a) {
+    const std::vector<double> lo = a.lo.data(), hi = a.hi.data();
+    std::vector<double> keep(lo.size());
+    for (std::size_t i = 0; i < lo.size(); ++i) {
+        keep[i] = !(lo[i] <= 0 && hi[i] >= 0);
+    }
+    return keep;
+}
+
 } // namespace
 
 
@@ -79,6 +96,42 @@ Range trig_over_peaks(const Range &a, bool cosine) {
         va.maximum(vb).multiply(priv_mask(a.lo, peaks.keep_top)) + priv_mask(a.lo, peaks.top);
     // 5. the range
     return {lower, upper};
+}
+
+/// The range of a^n: the reciprocal for n < 0, the point 1 for n = 0, monotone for an odd n, and
+/// dipping to 0 where the range contains 0 for an even n; the powers of the ends by squaring.
+Range power_by_squares(const Range &a, int n) {
+    // 1. a negative power is the reciprocal of the positive one
+    if (n < 0) {
+        return priv_div(Range(priv_constant(a.lo, 1.0)), power_by_squares(a, -n));
+    }
+    // 2. the zeroth power is 1
+    if (n == 0) {
+        return Range(priv_constant(a.lo, 1.0));
+    }
+    // 3. the powers of the bounds; an odd power grows with its argument
+    const Tensor p = priv_power(a.lo, n), q = priv_power(a.hi, n);
+    if (n % 2 == 1) {
+        return {p, q};
+    }
+    // 4. the elements whose range does not contain 0
+    const std::vector<double> keep = aux_away_from_zero(a);
+    // 5. the smaller power, or 0 where the range holds 0 (a selection: Inf * 0), and the larger
+    return {Tensor::where(priv_mask(a.lo, keep), p.minimum(q), a.lo.zeros_like()), p.maximum(q)};
+}
+
+/// The range of sqrt over a: the roots of the two ends.
+Range root_of_ends(const Range &a) {
+    // 1. no root where the operand can be negative
+    for (const double l : a.lo.data()) {
+        if (!(l >= 0)) {
+            CORA_FAIL(Error::out_of_domain,
+                      "an expression takes a real power of a range that is not positive; "
+                      "the interval is too large for this dynamics");
+        }
+    }
+    // 2. the roots of the ends
+    return {a.lo.sqrt(), a.hi.sqrt()};
 }
 
 } // namespace cora::detail
