@@ -122,6 +122,7 @@ void within_tol_of_numbers_and_tensors() {
         const Tensor x = Tensor({{1.0, inf, -inf, 5.0}}), y = Tensor({{1.0 + 1e-9, inf, inf, 6.0}});
         check(test::close(within_tol(x, y, 1e-8), std::vector<double>{1, 1, 0, 0}), b + ": mask");
         check(test::close(within_tol(x, y, 1e-10), std::vector<double>{0, 1, 0, 0}), b + ": tight");
+        // a scope sets the tolerance of the tensor form too
         ToleranceScope loose(1e-8);
         check(test::close(within_tol(x, y), std::vector<double>{1, 1, 0, 0}), b + ": scope");
     }
@@ -138,6 +139,7 @@ void operations_resolve_at_the_entry() {
         check(I.contains(p), "a scope relaxes it");
         check(!I.contains(p, 0.0), "an argument of 0 beats the scope");
     }
+    // then the process-wide default
     set_default_tolerance(1e-9);
     check(I.contains(p), "the process default relaxes it");
     set_default_tolerance(std::nullopt);
