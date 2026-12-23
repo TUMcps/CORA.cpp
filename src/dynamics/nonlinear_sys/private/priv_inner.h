@@ -21,7 +21,6 @@
 #include "cora/dynamics/nonlinear_sys/algorithms/inner_minkdiff.h"
 #include "cora/dynamics/nonlinear_sys/nonlinear_sys.h"
 #include "cora/global/tensor/tensor.h"
-#include "cora/sets/con_zonotope/con_zonotope.h"
 #include "cora/sets/polytope/polytope.h"
 #include "cora/sets/zonotope/zonotope.h"
 
@@ -29,11 +28,10 @@
 
 namespace cora::dynamics {
 
-/// One step of the inner approximation: the polytope at its end, the constrained zonotope over it
-/// (none if one of its ends is empty) and the error bound of the step (n, 1).
+/// One step of the inner approximation: the polytope at its end and the error bound of the step
+/// (n, 1).
 struct InnerStep {
     sets::Polytope time_point;
-    std::optional<sets::ConZonotope> time_interval;
     Tensor error;
 };
 

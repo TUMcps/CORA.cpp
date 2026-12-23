@@ -6,9 +6,9 @@
 // step before, solved over the step by the series of the time-varying input (summed until the
 // terms vanish in floating point), and enlarged until the Lagrange remainder over the window fits.
 // The set at the end of the step is the Minkowski difference of the affine solution and the
-// solution of the error. The set over the step is the convex hull of the difference of the start
-// set and the end set with the curvature C (the correction matrices F and G, summed to floating
-// point as well) of the box and the input, each moved by 2 center(C), as constrained zonotopes.
+// solution of the error. There is no set over the step: CORA takes the convex hull of two such
+// differences, which holds states that are not reachable (x' = (x2, 0) from [-0.1, 0.1] x [-1, 1]
+// with dt = 1: the hull holds (-0.6, 0), but x2 = 0 keeps x1 in [-0.1, 0.1]).
 //
 // Syntax:
 //           std::optional<InnerStep> s = priv_lin_reach_inner(sys, R, error, U, alg);
@@ -21,8 +21,7 @@
 //           alg - time_step and the tensor order
 //
 // Outputs:
-//           s - the polytope at the end, the constrained zonotope over the step, the error bound;
-//             none if the box around R is empty
+//           s - the polytope at the end and the error bound; none if the box around R is empty
 //
 // See also: priv_lin_reach, priv_abstrerr_lin, Polytope::mink_diff
 //
@@ -32,7 +31,7 @@
 
 // Authors:       Claude Sonnet 5.5
 // Written:       17-December-2026
-// Last update:   22-December-2026
+// Last update:   23-December-2026
 // Reviewed:      ---
 
 // CORA authors: Mark Wetzlinger
@@ -46,7 +45,6 @@
 #include "cora/global/error.h"
 #include "cora/global/tensor/tensor.h"
 #include "cora/global/tensor/tolerance.h"
-#include "cora/sets/con_zonotope/con_zonotope.h"
 #include "cora/sets/interval/interval.h"
 #include "cora/sets/polytope/polytope.h"
 #include "cora/sets/zonotope/zonotope.h"
@@ -144,7 +142,6 @@ struct Affine {
     Linearized lin;
     TaylorLinSys taylor;
     Polytope time_point; ///< at the end of the step, relative to x*
-    Zonotope curvature;  ///< the curvature C of the box and the input
     Interval window;     ///< the box over the step without the error, relative to x*
 };
 
@@ -173,22 +170,16 @@ Affine aux_affine(const NonlinearSys &sys, const Polytope &R, const Interval &bo
     // 6. the box over the step: the hull of the box and its image enlarged by the curvature
     Interval window = box_rel.convex_hull(((e_adt * box_rel) + R_con) + C.interval());
     // 7. the solution
-    return {std::move(lin), std::move(taylor), std::move(tp), std::move(C), std::move(window)};
+    return {std::move(lin), std::move(taylor), std::move(tp), std::move(window)};
 }
 
 
 // The error ---------------------------------------------------------------------------------------
 
-/// The linearization error that holds over the step and the box it is taken over.
-struct StepError {
-    AbstractionError error;
-    Interval box; ///< the window with the solution of the guess, relative to x*
-};
-
 /// The error guessed as 1.1 times that of the step before, solved over the step, checked over the
 /// window, and enlarged until it holds.
-StepError aux_error(const NonlinearSys &sys, Affine &affine, const Tensor &error,
-                    const std::optional<Zonotope> &U, const alg::InnerMinkdiff &alg) {
+AbstractionError aux_error(const NonlinearSys &sys, Affine &affine, const Tensor &error,
+                           const std::optional<Zonotope> &U, const alg::InnerMinkdiff &alg) {
     // 1. the options of the error of the linearization
     const alg::Linearization lin_alg{.time_step = alg.time_step,
                                      .tensor_order = alg.tensor_order,
@@ -198,43 +189,20 @@ StepError aux_error(const NonlinearSys &sys, Affine &affine, const Tensor &error
     const std::optional<Zonotope> U0 = priv_centered_inputs(error, sys.input_dim(), U);
     // 3. the guess is checked until its ratio to the error is at most 1
     Tensor bound = error;
-    std::optional<StepError> out;
+    std::optional<AbstractionError> out;
     double perf = std::numeric_limits<double>::infinity();
     while (perf > 1) {
         const Tensor applied = bound * 1.1;
         const Zonotope V(applied.zeros_like().squeeze(-1), applied.diag());
         const Interval box =
             affine.window + aux_time_varying(affine.taylor, V, alg.time_step).interval();
-        out = StepError{priv_abstrerr_lin(sys, Zonotope(box), affine.lin, U0, lin_alg), box};
-        perf = priv_ratio_max(out->error.bound, applied);
-        bound = out->error.bound;
+        out = priv_abstrerr_lin(sys, Zonotope(box), affine.lin, U0, lin_alg);
+        perf = priv_ratio_max(out->bound, applied);
+        bound = out->bound;
         priv_check_exploded(bound);
     }
     // 4. the error that holds
     return *out;
-}
-
-
-// The sets over the step --------------------------------------------------------------------------
-
-/// The constrained zonotope over the step: the hull of the sets at its start and end without the
-/// curvature C, each moved by 2 center(C); none if one is empty.
-std::optional<ConZonotope> aux_over_step(const Polytope &R, const Polytope &R_tp,
-                                         const Affine &affine, const Zonotope &R_error,
-                                         const Interval &R_max) {
-    // 1. the ends of the set over the step
-    const Tensor shift = affine.curvature.center() * 2.0;
-    const Polytope start = aux_mink_diff(aux_mink_diff(R, affine.curvature).plus(shift), R_error);
-    const Polytope end = aux_mink_diff(R_tp, affine.curvature).plus(shift);
-    // 2. their constrained zonotopes, any box around the sets suffices for the conversion
-    const ConZonotope start_cz(start, "exact:supportFunc", R_max);
-    const ConZonotope end_cz(end, "exact:supportFunc", R_max);
-    // 3. an empty end leaves no set over the step
-    if (start_cz.representsa("emptySet") || end_cz.representsa("emptySet")) {
-        return std::nullopt;
-    }
-    // 4. the hull
-    return start_cz.convex_hull(end_cz, "exact:Raghuraman");
 }
 
 } // namespace
@@ -254,16 +222,13 @@ std::optional<InnerStep> priv_lin_reach_inner(const NonlinearSys &sys, const Pol
     // 3. the affine system and its solution from R over the step
     Affine affine = aux_affine(sys, R, box, U, alg.time_step);
     // 4. the error that holds over the step
-    const StepError err = aux_error(sys, affine, error, U, alg);
+    const AbstractionError err = aux_error(sys, affine, error, U, alg);
     // 5. the solution of the error
-    const Zonotope R_error = aux_time_varying(affine.taylor, err.error.set, alg.time_step);
+    const Zonotope R_error = aux_time_varying(affine.taylor, err.set, alg.time_step);
     // 6. the set at the end of the step: the Minkowski difference
     const Polytope R_tp = aux_mink_diff(affine.time_point.plus(affine.lin.x_star), R_error);
-    // 7. the set over the step, in a box around the window
-    const std::optional<ConZonotope> R_ti =
-        aux_over_step(R, R_tp, affine, R_error, err.box + affine.lin.x_star);
-    // 8. the step
-    return InnerStep{R_tp, R_ti, err.error.bound};
+    // 7. the step
+    return InnerStep{R_tp, err.bound};
 }
 
 } // namespace cora::dynamics

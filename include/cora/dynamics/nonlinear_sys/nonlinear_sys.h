@@ -323,7 +323,7 @@ class NonlinearSys : public ContDynamics {
 
     /// An inner approximation of the reachable set from a polytope by the algorithm
     /// alg::InnerMinkdiff (or one of one's own): time_point[k] (a polytope) holds states that the
-    /// system reaches at k dt, time_interval[k] (a constrained zonotope) those over the step.
+    /// system reaches at k dt. There are no sets over the steps (time_interval is empty).
     ReachSet<sets::Set> reach(const ReachProblem<sets::Polytope> &problem,
                               const alg::InnerReachOf &alg) const;
 

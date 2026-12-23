@@ -3,11 +3,11 @@
 // Each step linearizes the dynamics at the center of the box around the set (moved half a step
 // along the flow). The set at the end of the step is the Minkowski difference of the solution of
 // the affine system, a polytope, and the solution of the linearization error, a zonotope [1]: every
-// state of the difference stays reachable whatever the error does. The set over the step is the
-// convex hull of two such differences with the curvature of the step removed, a constrained
-// zonotope. The initial set is a polytope; the sets at the step times are polytopes. The error is
-// guessed as 1.1 times that of the step before and enlarged until it holds, as in "linearization".
-// The input set is linearized at its center, the error is taken over all of it, and the states are
+// state of the difference stays reachable whatever the error does. The initial set is a polytope;
+// the sets at the step times are polytopes. There are no sets over the steps: CORA returns the
+// convex hull of two differences, which holds states that are not reachable. The error is guessed
+// as 1.1 times that of the step before and enlarged until it holds, as in "linearization". The
+// input set is linearized at its center, the error is taken over all of it, and the states are
 // reached with the center as the constant input. If the set at some step becomes empty the run
 // stops there (completed is false). Choose it to show that states are reachable by a nonlinear
 // system. CORA fixes error_order = 1 and intermediate_order = 100 at tensor_order 3.
@@ -32,7 +32,7 @@
 
 // Authors:       Claude Sonnet 5.5
 // Written:       17-December-2026
-// Last update:   ---
+// Last update:   23-December-2026
 // Reviewed:      ---
 
 // CORA authors: Mark Wetzlinger
@@ -87,8 +87,7 @@ struct InnerMinkdiff {
     /// Raises if the horizon is below one step or the input set does not fit the system.
     void check(const NonlinearSys &sys, const ReachProblem<sets::Polytope> &problem) const;
 
-    /// The inner approximation at the step times (polytopes) and over the steps (constrained
-    /// zonotopes).
+    /// The inner approximation at the step times (polytopes); no sets over the steps.
     ReachSet<sets::Set> run(const NonlinearSys &sys,
                             const ReachProblem<sets::Polytope> &problem) const;
 };
