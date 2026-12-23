@@ -48,8 +48,8 @@ Polytope cube() {
     return {Tensor::concat({I, -I}, 0), vec({1.0, 1.0, 1.0, 0.0, 0.0, 0.0})};
 }
 
-/// Inside: the distance to the nearest facet; outside: to the one hyperplane, the vertex, or in
-/// the 1-norm; an unsafe set reverses the signs (the values CORALean's coverage row cites).
+/// Inside: the distance to the nearest facet; outside: the Euclidean distance to the set; an
+/// unsafe set reverses the signs.
 void values(const std::string &b) {
     const Specification safe = Specification::safe_set(box(0, 1, 0, 1));
     const Specification unsafe = Specification::unsafe_set(box(0, 1, 0, 1));
@@ -61,11 +61,16 @@ void values(const std::string &b) {
     check(test::close(robustness(Specification::invariant(box(0, 1, 0, 1)), P),
                       {0.25, -1.0, -std::sqrt(2.0), -0.75}),
           b + ": an invariant as a safe set");
+    // one metric (CORALean distancePolyPointCora_norm_counterexample), not the 1-norm
     const Specification c = Specification::safe_set(cube());
-    check(test::close(robustness(c, Tensor({{2.0, 2.0, 0.5}})), {-2.0}),
-          b + ": the 1-norm distance (two of three rows violated)");
-    check(test::close(robustness(c, Tensor({{2.0, 2.0, 2.0}})), {-std::sqrt(3.0)}),
-          b + ": the vertex of three rows");
+    check(test::close(robustness(c, Tensor({{2.0, 2.0, 0.5}, {2.0, 2.0, 2.0}})),
+                      {-std::sqrt(2.0), -std::sqrt(3.0)}),
+          b + ": Euclidean for two and three violated rows");
+    // n violated rows whose vertex is not the nearest point: (2, -0.5) off x <= 0, x + y <= 0
+    const Specification wedge =
+        Specification::safe_set(Polytope(Tensor({{1.0, 0.0}, {1.0, 1.0}}), vec({0.0, 0.0})));
+    check(test::close(robustness(wedge, Tensor({{2.0, -0.5}})), {-2.0}),
+          b + ": the nearest point, not the vertex");
     check(test::close(robustness({safe, unsafe}, P), {-0.25, -1.0, -std::sqrt(2.0), -0.75}),
           b + ": the least over a list");
 }

@@ -2,10 +2,9 @@
 //
 // The set of the specification is converted to a polytope. A point inside a safe set or an
 // invariant has the distance to the nearest facet hyperplane (rows normalized), positive. A point
-// outside has minus its distance to the set: to the one violated hyperplane, to the vertex of n
-// violated hyperplanes, else the 1-norm distance by a linear program. An unsafe set reverses the
-// signs. Equalities count as two inequalities. For a trajectory only the points inside the window
-// count; if none is, the trajectory is interpolated at the center of the window. A custom or logic
+// outside has minus its Euclidean distance to the set. An unsafe set reverses the signs.
+// Equalities count as two inequalities. For a trajectory only the points inside the window count;
+// if none is, the trajectory is interpolated at the center of the window. A custom or logic
 // specification is Error::not_supported, a timed one without one time per point
 // Error::special_error. For a list, the least value.
 //
@@ -28,7 +27,7 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Sonnet 5.6
 // Written:       24-November-2026
-// Last update:   22-December-2026
+// Last update:   23-December-2026
 // Reviewed:      ---
 
 // CORA authors: Niklas Kochdumper, Mark Wetzlinger
@@ -37,13 +36,13 @@
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/global/error.h"
-#include "cora/global/linprog.h"
 #include "cora/global/settings.h"
 #include "cora/global/tensor/tensor.h"
 #include "cora/global/tensor/tolerance.h"
 #include "cora/sets/polytope/polytope.h"
 #include "cora/specification/specification.h"
 #include "specification/private/priv_polytope_of.h"
+#include "specification/private/priv_project_polytope.h"
 
 #include <algorithm>
 #include <cmath>
@@ -90,114 +89,19 @@ Halfspaces aux_halfspaces(const Polytope &P) {
     return {unit.A().shape()[1], unit.A().data(), unit.b().data()};
 }
 
-/// Solves the square system M v = r by Gaussian elimination with pivoting; false if singular.
-bool aux_solve(std::vector<double> M, std::vector<double> r, int64_t n, std::vector<double> &v) {
-    const std::size_t N = static_cast<std::size_t>(n);
-    double scale = 0;
-    for (const double e : M) {
-        scale = std::max(scale, std::abs(e));
-    }
-    // eliminate column c below the pivot of largest magnitude
-    for (std::size_t c = 0; c < N; ++c) {
-        std::size_t piv = c;
-        for (std::size_t i = c + 1; i < N; ++i) {
-            if (std::abs(M[i * N + c]) > std::abs(M[piv * N + c])) {
-                piv = i;
-            }
-        }
-        if (std::abs(M[piv * N + c]) <= machine_eps() * scale) {
-            return false;
-        }
-        for (std::size_t j = 0; j < N; ++j) {
-            std::swap(M[c * N + j], M[piv * N + j]);
-        }
-        std::swap(r[c], r[piv]);
-        for (std::size_t i = c + 1; i < N; ++i) {
-            const double f = M[i * N + c] / M[c * N + c];
-            for (std::size_t j = c; j < N; ++j) {
-                M[i * N + j] -= f * M[c * N + j];
-            }
-            r[i] -= f * r[c];
-        }
-    }
-    // back substitution
-    v.assign(N, 0.0);
-    for (std::size_t i = N; i-- > 0;) {
-        double sum = r[i];
-        for (std::size_t j = i + 1; j < N; ++j) {
-            sum -= M[i * N + j] * v[j];
-        }
-        v[i] = sum / M[i * N + i];
-    }
-    return true;
-}
-
-/// The 1-norm distance of p to {x | C x <= d}: min sum(s + t) with x + s - t = p, s, t >= 0.
-double aux_distance_one_norm(const Halfspaces &H, const std::vector<double> &p) {
-    const std::size_t n = static_cast<std::size_t>(H.n), m = H.d.size();
-    LinProg lp;
-    lp.n = static_cast<int>(3 * n);
-    lp.f.assign(3 * n, 1.0);
-    std::fill(lp.f.begin(), lp.f.begin() + n, 0.0);
-    lp.Aeq.assign(n * 3 * n, 0.0);
-    lp.beq = p;
-    for (std::size_t i = 0; i < n; ++i) {
-        lp.Aeq[i * 3 * n + i] = 1.0;
-        lp.Aeq[i * 3 * n + n + i] = 1.0;
-        lp.Aeq[i * 3 * n + 2 * n + i] = -1.0;
-    }
-    // C x <= d, and s, t >= 0 as -s <= 0, -t <= 0
-    lp.Aineq.assign((m + 2 * n) * 3 * n, 0.0);
-    lp.bineq.assign(m + 2 * n, 0.0);
-    for (std::size_t i = 0; i < m; ++i) {
-        for (std::size_t j = 0; j < n; ++j) {
-            lp.Aineq[i * 3 * n + j] = H.C[i * n + j];
-        }
-        lp.bineq[i] = H.d[i];
-    }
-    for (std::size_t i = 0; i < 2 * n; ++i) {
-        lp.Aineq[(m + i) * 3 * n + n + i] = -1.0;
-    }
-    const LinProgResult r = linprog(lp);
-    if (r.status != LinProgResult::Status::optimal) {
+/// The Euclidean distance of the point p outside {x | C x <= d}: to its nearest point q. CORA
+/// takes a distance to one hyperplane, to a vertex or in the 1-norm by the number of violated rows,
+/// which is not one metric (CORALean Specification.distancePolyPointCora_norm_counterexample).
+double aux_distance(const Halfspaces &H, const std::vector<double> &p) {
+    std::vector<double> q;
+    if (!priv_project_polytope(H.C, H.d, p.size(), p, q)) {
         CORA_FAIL(Error::solver_issue, "the distance to the set could not be computed");
     }
-    return r.fval;
-}
-
-/// The distance of the point p outside {x | C x <= d}.
-double aux_distance(const Halfspaces &H, const std::vector<double> &p) {
-    const std::size_t n = static_cast<std::size_t>(H.n), m = H.d.size();
-    std::vector<std::size_t> violated;
-    std::vector<double> excess(m);
-    for (std::size_t i = 0; i < m; ++i) {
-        double v = -H.d[i];
-        for (std::size_t j = 0; j < n; ++j) {
-            v += H.C[i * n + j] * p[j];
-        }
-        excess[i] = v;
-        if (v > 0) {
-            violated.push_back(i);
-        }
+    double sum = 0;
+    for (std::size_t j = 0; j < p.size(); ++j) {
+        sum += (q[j] - p[j]) * (q[j] - p[j]);
     }
-    if (violated.size() == 1) {
-        return excess[violated[0]]; // the distance to that hyperplane
-    }
-    if (violated.size() == n) { // the vertex of the violated hyperplanes
-        std::vector<double> M, r, v;
-        for (const std::size_t i : violated) {
-            M.insert(M.end(), H.C.begin() + i * n, H.C.begin() + (i + 1) * n);
-            r.push_back(H.d[i]);
-        }
-        if (aux_solve(M, r, H.n, v)) {
-            double sum = 0;
-            for (std::size_t j = 0; j < n; ++j) {
-                sum += (v[j] - p[j]) * (v[j] - p[j]);
-            }
-            return std::sqrt(sum);
-        }
-    }
-    return aux_distance_one_norm(H, p);
+    return std::sqrt(sum);
 }
 
 
