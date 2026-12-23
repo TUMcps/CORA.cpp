@@ -36,7 +36,7 @@
 #define PROOF_ALGORITHM(...)
 #endif
 
-PROOF_COMMIT("ca82589345912f993196fb4bbdaa5eca53f332ec")
+PROOF_COMMIT("4846a8910523d9eb619e43f3c626f778506d6f21")
 
 // the oracle operations: name, status, reason, theorems, what a proven one is restricted to
 PROOF_OP(
@@ -830,6 +830,13 @@ PROOF_OP(
     "")
 PROOF_OP("krylov.windows", proven, "", "CORALean.Float.Krylov.windowsFloat_outer", "")
 PROOF_OP(
+    "levelSet.decideBox",
+    proven,
+    "",
+    "CORALean.Float.LevelSet.funHanFloat_mem;CORALean.Float.LevelSet.containsBoxFloat_sound;"
+    "CORALean.Float.LevelSet.isIntersectingBoxFloat_outer",
+    "")
+PROOF_OP(
     "levelSet.intersectSound",
     proven,
     "",
@@ -1605,13 +1612,7 @@ PROOF_OP(
     "")
 PROOF_OP("polyZonotope.project", proven, "", "CORALean.Float.PolyZonotope.project_outer", "")
 PROOF_OP("polyZonotope.quadMap", proven, "", "CORALean.Float.PolyZonotope.quadMapCora_outer", "")
-PROOF_OP(
-    "polyZonotope.reduce",
-    proven,
-    "",
-    "aux_reduceCora_outer (private, ContDynamics/NonlinearSys/Theorems/LinReachPolyFloatOuter."
-    "lean)",
-    "")
+PROOF_OP("polyZonotope.reduce", proven, "", "CORALean.Float.PolyZonotope.reduceCora_outer", "")
 PROOF_OP(
     "polyZonotope.replaceId",
     proven,
@@ -1649,6 +1650,12 @@ PROOF_OP(
     proven,
     "",
     "CORALean.Float.PolyZonotope.splitFactor_outer",
+    "")
+PROOF_OP(
+    "polyZonotope.splitLongestGen",
+    proven,
+    "",
+    "CORALean.Float.PolyZonotope.splitLongest_outer",
     "")
 PROOF_OP(
     "polyZonotope.sum",
@@ -1769,6 +1776,7 @@ PROOF_OP(
 PROOF_OP("polytope.isFullDim", proven, "", "CORALean.Float.VPolytope.isFullDim_sound", "")
 PROOF_OP("polytope.isIntersecting", proven, "", "CORALean.Float.step_disjointRows_sound", "")
 PROOF_OP("polytope.isequal", unproven, "no theorem about `Float.HPolytope.isequal`", "", "")
+PROOF_OP("polytope.keepRows", proven, "", "CORALean.LinProg.keepRowsCertified_exact", "")
 PROOF_OP(
     "polytope.lift",
     proven,
@@ -3158,7 +3166,11 @@ PROOF_ROW("contSet/interval/vertices_", "", "interval.vertices")
 PROOF_ROW("contSet/interval/volume_", "", "interval.volume")
 PROOF_ROW("contSet/interval/zonoBundle", "", "interval.zonoBundle zonotope.zonoBundle")
 PROOF_ROW("contSet/interval/zonotope", "", "interval.zonotope")
+PROOF_ROW("contSet/levelSet/Inf", "", "levelSet.decideBox")
 PROOF_ROW("contSet/levelSet/and_", "", "levelSet.intersectSound")
+PROOF_ROW("contSet/levelSet/contains_", "", "levelSet.decideBox")
+PROOF_ROW("contSet/levelSet/empty", "", "levelSet.decideBox")
+PROOF_ROW("contSet/levelSet/isIntersecting_", "", "levelSet.decideBox")
 PROOF_ROW("contSet/levelSet/tightenDomain", "", "levelSet.tightenDomain")
 PROOF_ROW("contSet/polyZonotope/cartProd_", "", "polyZonotope.cartProd")
 PROOF_ROW("contSet/polyZonotope/center", "", "polyZonotope.center")
@@ -3211,14 +3223,7 @@ PROOF_ROW("contSet/polyZonotope/restructure", "", "polyZonotope.restructure")
 PROOF_ROW("contSet/polyZonotope/rmId", "", "polyZonotope.rmId")
 PROOF_ROW("contSet/polyZonotope/split", "", "polyZonotope.split")
 PROOF_ROW("contSet/polyZonotope/splitDepFactor", "", "polyZonotope.splitDepFactor")
-PROOF_ROW(
-    "contSet/polyZonotope/splitLongestGen",
-    "",
-    "interval.polyZonotope polyZonotope.cartProd polyZonotope.center polyZonotope.constructor "
-    "polyZonotope.dim polyZonotope.enclose polyZonotope.exactPlus polyZonotope.interval "
-    "polyZonotope.isIntersecting polyZonotope.mtimes polyZonotope.plus polyZonotope.quadMap "
-    "polyZonotope.reduce polyZonotope.splitDepFactor polyZonotope.zonotope zonotope."
-    "polyZonotope")
+PROOF_ROW("contSet/polyZonotope/splitLongestGen", "", "polyZonotope.splitLongestGen")
 PROOF_ROW("contSet/polyZonotope/sum", "", "polyZonotope.sum")
 PROOF_ROW(
     "contSet/polyZonotope/taylm",
@@ -3278,6 +3283,8 @@ PROOF_ROW("contSet/polytope/or", "", "polytope.or")
 PROOF_ROW("contSet/polytope/origin", "", "polytope.origin")
 PROOF_ROW("contSet/polytope/plus", "", "polytope.plus")
 PROOF_ROW("contSet/polytope/polytope", "", "interval.polytope")
+PROOF_ROW("contSet/polytope/priv_compact_2D", "", "polytope.keepRows")
+PROOF_ROW("contSet/polytope/priv_compact_nD", "", "polytope.keepRows")
 PROOF_ROW(
     "contSet/polytope/priv_compact_toEquality",
     "",
@@ -3427,6 +3434,7 @@ PROOF_ROW("contSet/zonotope/polyZonotope", "", "interval.polyZonotope zonotope.p
 PROOF_ROW("contSet/zonotope/polytope", "", "zonotope.polytope")
 PROOF_ROW("contSet/zonotope/priv_reduceAdaptive", "", "zonotope.reduce")
 PROOF_ROW("contSet/zonotope/priv_reduceCombastel", "", "zonotope.reduce")
+PROOF_ROW("contSet/zonotope/priv_reduceGirard", "", "zonotope.reduce")
 PROOF_ROW(
     "contSet/zonotope/priv_reduceScale",
     "what is proven is the check that the scaled template contains the zonotope, and only "
@@ -3482,6 +3490,7 @@ PROOF_ROW(
     "coracpp/hybridAutomaton/reach_sound",
     "",
     "hybridAutomaton.reachSound hybridAutomaton.reachSoundNonlinear")
+PROOF_ROW("coracpp/levelSet/functions", "", "levelSet.decideBox levelSet.tightenDomain")
 PROOF_ROW("coracpp/linearSys/block_ops", "", "zonotope.cartProd")
 PROOF_ROW(
     "coracpp/linearSys/krylov_lyapunov",
@@ -3507,6 +3516,7 @@ PROOF_ROW(
 PROOF_ROW("coracpp/location/defect", "", "location.guardIntersect_zonoGirard")
 PROOF_ROW("coracpp/location/guard_test", "", "polytope.isIntersecting")
 PROOF_ROW("coracpp/neurNetContrSys/reach_poly", "", "neurNetContrSys.reachPoly")
+PROOF_ROW("coracpp/neurNetContrSys/time_grid", "", "neurNetContrSys.reach")
 PROOF_ROW(
     "coracpp/neuralNetwork/crown_bab",
     "",
@@ -5104,7 +5114,7 @@ PROOF_FILE("src/dynamics/nonlinear_sys/private/priv_domain.cpp", "coracpp/expr/e
 PROOF_FILE("src/dynamics/nonlinear_sys/private/priv_domain.h", "coracpp/expr/enclose")
 PROOF_FILE(
     "src/dynamics/nonlinear_sys/private/priv_error_radius_float.cpp",
-    "contDynamics/linearSys/errorSolution_adaptive")
+    "contDynamics/nonlinearSys/linReach_adaptive")
 PROOF_FILE(
     "src/dynamics/nonlinear_sys/private/priv_lin_loop.h",
     "contDynamics/contDynamics/linReach")
@@ -6041,6 +6051,7 @@ PROOF_FILE(
     "src/sets/level_set/level_set.cpp",
     "contSet/levelSet/Inf contSet/levelSet/dim contSet/levelSet/empty contSet/levelSet/levelSet")
 PROOF_FILE("src/sets/level_set/lift.cpp", "contSet/levelSet/lift_")
+PROOF_FILE("src/sets/level_set/private/priv_bounds.h", "coracpp/levelSet/functions")
 PROOF_FILE(
     "src/sets/level_set/private/priv_tighten_float.cpp",
     "coracpp/levelSet/functions specification/syntaxTree/atan specification/syntaxTree/"
