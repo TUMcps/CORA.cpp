@@ -7962,9 +7962,14 @@
    "status": "proven",
    "note": "the handler runs `Float.SetBasedNet.verifyCrownBab`; `unsat` is `SetBasedNet.verifyCrownBab_verified` at any slopes, multipliers and next neurons (`guides`: CORA.cpp's steps in the search dtype), `sat` `verifyCrownBab_falsified`.",
    "tests": [
-    "tests/global/oracle/test_lean_nn_verify_crown.cpp"
+    "tests/global/oracle/test_lean_nn_verify_crown.cpp",
+    "tests/global/oracle/test_lean_nn_verify_splits.cpp"
    ],
    "rows": [
+    "coracpp/neuralNetwork/crown_bab",
+    "coracpp/neuralNetwork/crown_windows",
+    "coracpp/neuralNetwork/split_memory",
+    "coracpp/neuralNetwork/verify_relu_bab",
     "nn/neuralNetwork/verify"
    ]
   },
@@ -8000,6 +8005,34 @@
     "nn/neuralNetwork/computePGDAttack"
    ]
   },
+  "neuralNetwork.verifyReluBab": {
+   "handler": "src/CORALean/Examples/Oracle/Ops/NnOps.lean: handleNeuralNetworkOp",
+   "lean": [
+    "Float.SetBasedNet.verifyReluBab"
+   ],
+   "theorems": [
+    {
+     "name": "CORALean.Float.SetBasedNet.verifyReluBab_verified",
+     "states": "states the result"
+    },
+    {
+     "name": "CORALean.Float.SetBasedNet.verifyReluBab_graph_verified",
+     "states": "states the result"
+    }
+   ],
+   "status": "proven",
+   "note": "the handler runs `Float.SetBasedNet.verifyReluBab`; `unsat` is `SetBasedNet.verifyReluBab_verified` (on a graph `verifyReluBab_graph_verified`) at any order of the splits, slopes and multipliers (`guides`); it answers `unsat` or `unknown`.",
+   "tests": [
+    "tests/global/oracle/test_lean_nn_verify_splits.cpp"
+   ],
+   "rows": [
+    "coracpp/neuralNetwork/crown_bab",
+    "coracpp/neuralNetwork/crown_windows",
+    "coracpp/neuralNetwork/split_memory",
+    "coracpp/neuralNetwork/verify_relu_bab",
+    "nn/neuralNetwork/verify"
+   ]
+  },
   "neuralNetwork.verifyZonotack": {
    "handler": "src/CORALean/Examples/Oracle/Ops/NnOps.lean: handleNeuralNetworkOp",
    "lean": [
@@ -8024,12 +8057,16 @@
    "tests": [
     "tests/global/oracle/test_lean_nn_verify_crown.cpp",
     "tests/global/oracle/test_lean_nn_verify_presets.cpp",
+    "tests/global/oracle/test_lean_nn_verify_splits.cpp",
     "tests/global/oracle/test_lean_nn_verify_zonotack.cpp"
    ],
    "rows": [
     "coracpp/neuralNetwork/crown_bab",
     "coracpp/neuralNetwork/crown_bounds",
+    "coracpp/neuralNetwork/crown_windows",
+    "coracpp/neuralNetwork/split_memory",
     "coracpp/neuralNetwork/verify_bounding",
+    "coracpp/neuralNetwork/verify_relu_bab",
     "nn/neuralNetwork/verify"
    ]
   },
@@ -19622,6 +19659,56 @@
     },
     "nn/neuralNetwork/verify": {
      "ops": [
+      "neuralNetwork.verifyZonotack"
+     ],
+     "certified": true
+    }
+   }
+  },
+  "tests/global/oracle/test_lean_nn_verify_splits.cpp": {
+   "ops": [
+    "neuralNetwork.verifyCrownBab",
+    "neuralNetwork.verifyReluBab",
+    "neuralNetwork.verifyZonotack"
+   ],
+   "certified": true,
+   "rows": {
+    "coracpp/neuralNetwork/crown_bab": {
+     "ops": [
+      "neuralNetwork.verifyCrownBab",
+      "neuralNetwork.verifyReluBab",
+      "neuralNetwork.verifyZonotack"
+     ],
+     "certified": true
+    },
+    "coracpp/neuralNetwork/crown_windows": {
+     "ops": [
+      "neuralNetwork.verifyCrownBab",
+      "neuralNetwork.verifyReluBab",
+      "neuralNetwork.verifyZonotack"
+     ],
+     "certified": true
+    },
+    "coracpp/neuralNetwork/split_memory": {
+     "ops": [
+      "neuralNetwork.verifyCrownBab",
+      "neuralNetwork.verifyReluBab",
+      "neuralNetwork.verifyZonotack"
+     ],
+     "certified": true
+    },
+    "coracpp/neuralNetwork/verify_relu_bab": {
+     "ops": [
+      "neuralNetwork.verifyCrownBab",
+      "neuralNetwork.verifyReluBab",
+      "neuralNetwork.verifyZonotack"
+     ],
+     "certified": true
+    },
+    "nn/neuralNetwork/verify": {
+     "ops": [
+      "neuralNetwork.verifyCrownBab",
+      "neuralNetwork.verifyReluBab",
       "neuralNetwork.verifyZonotack"
      ],
      "certified": true
