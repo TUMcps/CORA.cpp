@@ -39,7 +39,9 @@
 //             default: true
 //           guard_split - for the reach over polynomial zonotopes (level sets, polynomial steps):
 //             a set that a level set guard or the flow there is not decided for is halved along its
-//             longest generator, up to this depth, and every piece is tested; >= 0; default: 0
+//             longest generator, up to this depth, and every piece is tested (a guard missed by
+//             every piece is missed); 0: the whole set only; 5 decides the guards of the ARCH
+//             benchmarks that the whole set leaves open; >= 0; default: 5
 //
 // See also: hybrid_automaton.h, flow.h, standard.h, linearization.h
 //
@@ -78,7 +80,7 @@ struct HybridStandard {
     GuardIntersect guard_intersect = ZonoGirard{}; ///< how the guards are intersected
     bool check_flow = true;      ///< drop the sets whose flow cannot cross a guard
     bool time_point_swap = true; ///< a guard crossed at a step is read there (if proved)
-    int guard_split = 0; ///< the depth of the splitting of a set in the level set guard tests
+    int guard_split = 5; ///< the depth of the splitting of a set in the level set guard tests
 
     // the fields as Python sees them, and their checks
     static constexpr const char *name = "standard";
