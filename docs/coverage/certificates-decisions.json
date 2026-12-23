@@ -1897,8 +1897,7 @@
   "neuralNetwork.evaluate": null,
   "nnLayer.evaluatePolyZonotope": null,
   "nnLayer.evaluateZonotope": null,
-  "polytope.compactRows": null,
-  "zonotope.contains": "exact"
+  "polytope.compactRows": null
  },
  "variants": {
   "global.trajectory": [
