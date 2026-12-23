@@ -2912,117 +2912,107 @@ PROOF_ROW("contSet/conZonotope/reduce", "", "conZonotope.reduce")
 PROOF_ROW("contSet/conZonotope/representsa_", "", "conZonotope.representsa")
 PROOF_ROW("contSet/conZonotope/rescale", "", "conZonotope.rescale conZonotope.rescaleIter")
 PROOF_ROW("contSet/conZonotope/split", "", "conZonotope.split")
-PROOF_ROW("contSet/contSet/and_", "", "interval.and zonotope.and")
-PROOF_ROW("contSet/contSet/center", "", "capsule.center interval.center zonotope.center")
-PROOF_ROW(
-    "contSet/contSet/contains_",
-    "of zonotopes the test calls the default \"exact\", which is not proven: its \"inside\" is "
-    "not checked",
-    "capsule.contains interval.contains zonotope.contains")
+PROOF_ROW("contSet/contSet/and_", "", "interval.and polytope.and zonotope.and")
+PROOF_ROW("contSet/contSet/center", "", "interval.center polytope.center zonotope.center")
+PROOF_ROW("contSet/contSet/contains_", "", "interval.contains polytope.contains zonotope.contains")
 PROOF_ROW(
     "contSet/contSet/decompose",
     "",
-    "capsule.center capsule.contains capsule.empty capsule.interval capsule.isBounded capsule."
-    "isFullDim capsule.isIntersecting capsule.isequal capsule.mtimes capsule.origin capsule."
-    "project capsule.reduce capsule.supportFunc capsule.zonotope interval.abs interval.and "
-    "interval.center interval.contains interval.enlarge interval.isBounded interval.isFullDim "
-    "interval.isIntersecting interval.isequal interval.minkDiff interval.minus interval.mtimes "
-    "interval.project interval.projectHighDim interval.projectOnHyperplane interval.reduce "
-    "interval.round interval.sign interval.signCora interval.sqrt interval.sqrtCora interval."
-    "supportFunc interval.uminus interval.uplus interval.zonotope zonotope.abs zonotope.and "
-    "zonotope.box zonotope.center zonotope.contains zonotope.enlarge zonotope.isBounded "
-    "zonotope.isFullDim zonotope.isIntersecting zonotope.isequal zonotope.minus zonotope."
-    "mtimes zonotope.mtimesInterval zonotope.project zonotope.projectHighDim zonotope."
-    "projectOnHyperplane zonotope.reduce zonotope.supportFunc")
+    "interval.abs interval.and interval.center interval.contains interval.enlarge interval."
+    "isBounded interval.isFullDim interval.isIntersecting interval.isequal interval.minkDiff "
+    "interval.minus interval.mtimes interval.project interval.projectHighDim interval."
+    "projectOnHyperplane interval.reduce interval.round interval.sign interval.signCora "
+    "interval.sqrt interval.sqrtCora interval.supportFunc interval.uminus interval.uplus "
+    "interval.zonotope polytope.Inf polytope.and polytope.center polytope.contains polytope."
+    "empty polytope.interval polytope.isBounded polytope.isFullDim polytope.isequal polytope."
+    "minus polytope.mtimes polytope.project polytope.projectHighDim polytope.supportFunc "
+    "zonotope.abs zonotope.and zonotope.box zonotope.center zonotope.contains zonotope.enlarge "
+    "zonotope.isBounded zonotope.isFullDim zonotope.isIntersecting zonotope.isequal zonotope."
+    "minus zonotope.mtimes zonotope.mtimesInterval zonotope.project zonotope.projectHighDim "
+    "zonotope.projectOnHyperplane zonotope.reduce zonotope.supportFunc")
 PROOF_ROW("contSet/contSet/enlarge", "", "interval.enlarge zonotope.enlarge")
 PROOF_ROW(
     "contSet/contSet/eq",
     "",
-    "capsule.center capsule.contains capsule.empty capsule.interval capsule.isBounded capsule."
-    "isFullDim capsule.isIntersecting capsule.isequal capsule.mtimes capsule.origin capsule."
-    "project capsule.reduce capsule.supportFunc capsule.zonotope interval.abs interval.and "
-    "interval.center interval.contains interval.enlarge interval.isBounded interval.isFullDim "
-    "interval.isIntersecting interval.isequal interval.minkDiff interval.minus interval.mtimes "
-    "interval.project interval.projectHighDim interval.projectOnHyperplane interval.reduce "
-    "interval.round interval.sign interval.signCora interval.sqrt interval.sqrtCora interval."
-    "supportFunc interval.uminus interval.uplus interval.zonotope zonotope.abs zonotope.and "
-    "zonotope.box zonotope.center zonotope.contains zonotope.enlarge zonotope.isBounded "
-    "zonotope.isFullDim zonotope.isIntersecting zonotope.isequal zonotope.minus zonotope."
-    "mtimes zonotope.mtimesInterval zonotope.project zonotope.projectHighDim zonotope."
-    "projectOnHyperplane zonotope.reduce zonotope.supportFunc")
-PROOF_ROW("contSet/contSet/interval", "", "capsule.interval")
+    "interval.abs interval.and interval.center interval.contains interval.enlarge interval."
+    "isBounded interval.isFullDim interval.isIntersecting interval.isequal interval.minkDiff "
+    "interval.minus interval.mtimes interval.project interval.projectHighDim interval."
+    "projectOnHyperplane interval.reduce interval.round interval.sign interval.signCora "
+    "interval.sqrt interval.sqrtCora interval.supportFunc interval.uminus interval.uplus "
+    "interval.zonotope polytope.Inf polytope.and polytope.center polytope.contains polytope."
+    "empty polytope.interval polytope.isBounded polytope.isFullDim polytope.isequal polytope."
+    "minus polytope.mtimes polytope.project polytope.projectHighDim polytope.supportFunc "
+    "zonotope.abs zonotope.and zonotope.box zonotope.center zonotope.contains zonotope.enlarge "
+    "zonotope.isBounded zonotope.isFullDim zonotope.isIntersecting zonotope.isequal zonotope."
+    "minus zonotope.mtimes zonotope.mtimesInterval zonotope.project zonotope.projectHighDim "
+    "zonotope.projectOnHyperplane zonotope.reduce zonotope.supportFunc")
+PROOF_ROW("contSet/contSet/interval", "", "polytope.interval")
 PROOF_ROW(
     "contSet/contSet/isBounded",
     "",
-    "capsule.isBounded interval.isBounded zonotope.isBounded")
+    "interval.isBounded polytope.isBounded zonotope.isBounded")
 PROOF_ROW(
     "contSet/contSet/isFullDim",
     "",
-    "capsule.isFullDim interval.isFullDim zonotope.isFullDim")
-PROOF_ROW(
-    "contSet/contSet/isIntersecting",
-    "",
-    "capsule.isIntersecting interval.isIntersecting zonotope.isIntersecting")
-PROOF_ROW(
-    "contSet/contSet/isIntersecting_",
-    "",
-    "capsule.isIntersecting interval.isIntersecting zonotope.isIntersecting")
+    "interval.isFullDim polytope.isFullDim zonotope.isFullDim")
+PROOF_ROW("contSet/contSet/isIntersecting", "", "interval.isIntersecting zonotope.isIntersecting")
+PROOF_ROW("contSet/contSet/isIntersecting_", "", "interval.isIntersecting zonotope.isIntersecting")
 PROOF_ROW("contSet/contSet/linComb", "", "zonotope.linComb")
 PROOF_ROW("contSet/contSet/minkDiff", "", "interval.minkDiff")
-PROOF_ROW("contSet/contSet/minus", "", "interval.minus zonotope.minus")
+PROOF_ROW("contSet/contSet/minus", "", "interval.minus polytope.minus zonotope.minus")
 PROOF_ROW(
     "contSet/contSet/mtimes",
     "",
-    "capsule.mtimes interval.mtimes zonotope.mtimes zonotope.mtimesInterval")
+    "interval.mtimes polytope.mtimes zonotope.mtimes zonotope.mtimesInterval")
 PROOF_ROW(
     "contSet/contSet/ne",
     "",
-    "capsule.center capsule.contains capsule.empty capsule.interval capsule.isBounded capsule."
-    "isFullDim capsule.isIntersecting capsule.isequal capsule.mtimes capsule.origin capsule."
-    "project capsule.reduce capsule.supportFunc capsule.zonotope interval.abs interval.and "
-    "interval.center interval.contains interval.enlarge interval.isBounded interval.isFullDim "
-    "interval.isIntersecting interval.isequal interval.minkDiff interval.minus interval.mtimes "
-    "interval.project interval.projectHighDim interval.projectOnHyperplane interval.reduce "
-    "interval.round interval.sign interval.signCora interval.sqrt interval.sqrtCora interval."
-    "supportFunc interval.uminus interval.uplus interval.zonotope zonotope.abs zonotope.and "
-    "zonotope.box zonotope.center zonotope.contains zonotope.enlarge zonotope.isBounded "
-    "zonotope.isFullDim zonotope.isIntersecting zonotope.isequal zonotope.minus zonotope."
-    "mtimes zonotope.mtimesInterval zonotope.project zonotope.projectHighDim zonotope."
-    "projectOnHyperplane zonotope.reduce zonotope.supportFunc")
+    "interval.abs interval.and interval.center interval.contains interval.enlarge interval."
+    "isBounded interval.isFullDim interval.isIntersecting interval.isequal interval.minkDiff "
+    "interval.minus interval.mtimes interval.project interval.projectHighDim interval."
+    "projectOnHyperplane interval.reduce interval.round interval.sign interval.signCora "
+    "interval.sqrt interval.sqrtCora interval.supportFunc interval.uminus interval.uplus "
+    "interval.zonotope polytope.Inf polytope.and polytope.center polytope.contains polytope."
+    "empty polytope.interval polytope.isBounded polytope.isFullDim polytope.isequal polytope."
+    "minus polytope.mtimes polytope.project polytope.projectHighDim polytope.supportFunc "
+    "zonotope.abs zonotope.and zonotope.box zonotope.center zonotope.contains zonotope.enlarge "
+    "zonotope.isBounded zonotope.isFullDim zonotope.isIntersecting zonotope.isequal zonotope."
+    "minus zonotope.mtimes zonotope.mtimesInterval zonotope.project zonotope.projectHighDim "
+    "zonotope.projectOnHyperplane zonotope.reduce zonotope.supportFunc")
 PROOF_ROW(
     "contSet/contSet/projectHighDim_",
     "",
-    "capsule.project interval.project interval.projectHighDim zonotope.project zonotope."
-    "projectHighDim")
+    "interval.project interval.projectHighDim polytope.project polytope.projectHighDim "
+    "zonotope.project zonotope.projectHighDim")
 PROOF_ROW(
     "contSet/contSet/projectOnHyperplane",
     "",
-    "capsule.project interval.project interval.projectOnHyperplane zonotope.project zonotope."
+    "interval.project interval.projectOnHyperplane polytope.project zonotope.project zonotope."
     "projectOnHyperplane")
-PROOF_ROW("contSet/contSet/reduce", "", "capsule.reduce interval.reduce zonotope.reduce")
+PROOF_ROW("contSet/contSet/reduce", "", "interval.reduce zonotope.reduce")
 PROOF_ROW(
     "contSet/contSet/supportFunc",
     "",
-    "capsule.supportFunc interval.supportFunc zonotope.supportFunc")
+    "interval.supportFunc polytope.supportFunc zonotope.supportFunc")
 PROOF_ROW(
     "contSet/contSet/supportFunc_",
     "",
-    "capsule.supportFunc interval.supportFunc zonotope.supportFunc")
+    "interval.supportFunc polytope.supportFunc zonotope.supportFunc")
 PROOF_ROW(
     "contSet/contSet/times",
     "",
-    "capsule.center capsule.contains capsule.empty capsule.interval capsule.isBounded capsule."
-    "isFullDim capsule.isIntersecting capsule.isequal capsule.mtimes capsule.origin capsule."
-    "project capsule.reduce capsule.supportFunc capsule.zonotope interval.abs interval.and "
-    "interval.center interval.contains interval.enlarge interval.isBounded interval.isFullDim "
-    "interval.isIntersecting interval.isequal interval.minkDiff interval.minus interval.mtimes "
-    "interval.project interval.projectHighDim interval.projectOnHyperplane interval.reduce "
-    "interval.round interval.sign interval.signCora interval.sqrt interval.sqrtCora interval."
-    "supportFunc interval.uminus interval.uplus interval.zonotope zonotope.abs zonotope.and "
-    "zonotope.box zonotope.center zonotope.contains zonotope.enlarge zonotope.isBounded "
-    "zonotope.isFullDim zonotope.isIntersecting zonotope.isequal zonotope.minus zonotope."
-    "mtimes zonotope.mtimesInterval zonotope.project zonotope.projectHighDim zonotope."
-    "projectOnHyperplane zonotope.reduce zonotope.supportFunc")
+    "interval.abs interval.and interval.center interval.contains interval.enlarge interval."
+    "isBounded interval.isFullDim interval.isIntersecting interval.isequal interval.minkDiff "
+    "interval.minus interval.mtimes interval.project interval.projectHighDim interval."
+    "projectOnHyperplane interval.reduce interval.round interval.sign interval.signCora "
+    "interval.sqrt interval.sqrtCora interval.supportFunc interval.uminus interval.uplus "
+    "interval.zonotope polytope.Inf polytope.and polytope.center polytope.contains polytope."
+    "empty polytope.interval polytope.isBounded polytope.isFullDim polytope.isequal polytope."
+    "minus polytope.mtimes polytope.project polytope.projectHighDim polytope.supportFunc "
+    "zonotope.abs zonotope.and zonotope.box zonotope.center zonotope.contains zonotope.enlarge "
+    "zonotope.isBounded zonotope.isFullDim zonotope.isIntersecting zonotope.isequal zonotope."
+    "minus zonotope.mtimes zonotope.mtimesInterval zonotope.project zonotope.projectHighDim "
+    "zonotope.projectOnHyperplane zonotope.reduce zonotope.supportFunc")
 PROOF_ROW("contSet/contSet/uminus", "", "interval.uminus")
 PROOF_ROW("contSet/contSet/uplus", "", "interval.uplus")
 PROOF_ROW("contSet/ellipsoid/cartProd_", "", "ellipsoid.cartProd")
@@ -3119,9 +3109,9 @@ PROOF_ROW(
 PROOF_ROW("contSet/interval/conZonotope", "", "interval.conZonotope zonotope.conZonotope")
 PROOF_ROW(
     "contSet/interval/contains_",
-    "of zonotopes the test calls the default \"exact\", which is not proven: its \"inside\" is "
-    "not checked; what the test asks of the interval itself is for points only",
-    "capsule.contains interval.contains zonotope.contains")
+    "a point is inside at the repository tolerance by default, which no theorem takes (a set "
+    "in a set is exact)",
+    "interval.contains polytope.contains zonotope.contains")
 PROOF_ROW("contSet/interval/convHull_", "", "interval.convHull")
 PROOF_ROW("contSet/interval/cosh", "", "interval.cosh")
 PROOF_ROW("contSet/interval/ctranspose", "", "interval.ctranspose")
@@ -3285,14 +3275,7 @@ PROOF_ROW("contSet/polytope/box", "", "polytope.box")
 PROOF_ROW("contSet/polytope/cartProd_", "", "polytope.cartProd")
 PROOF_ROW("contSet/polytope/center", "", "polytope.center")
 PROOF_ROW("contSet/polytope/constraints", "", "interval.polytope polytope.and")
-PROOF_ROW(
-    "contSet/polytope/contains_",
-    "points at a positive tolerance, and sets at a tolerance the caller passes, are inside if "
-    "violated by at most it, and sets of classes without directed bounds are held by a support "
-    "function at its rounding: no theorem takes either (points at tolerance 0 are the row "
-    "coracpp/polytope/contains_exact, zonotopes and intervals at tolerance 0 the row coracpp/"
-    "polytope/row_bounds)",
-    "polytope.contains")
+PROOF_ROW("contSet/polytope/contains_", "", "polytope.contains polytope.containsPoint")
 PROOF_ROW("contSet/polytope/convHull_", "", "polytope.convHull")
 PROOF_ROW("contSet/polytope/empty", "", "polytope.empty")
 PROOF_ROW("contSet/polytope/enclosePoints", "", "polytope.enclosePoints")
@@ -3340,10 +3323,7 @@ PROOF_ROW("contSet/polytope/priv_representsa_emptySet", "", "polytope.programs")
 PROOF_ROW("contSet/polytope/priv_supportFunc", "", "polytope.programs")
 PROOF_ROW("contSet/polytope/project", "", "polytope.project polytope.projectHighDim")
 PROOF_ROW("contSet/polytope/projectHighDim", "", "polytope.project polytope.projectHighDim")
-PROOF_ROW(
-    "contSet/polytope/representsa_",
-    "proven for fullspace only, the benchmarks ask other types",
-    "polytope.representsa")
+PROOF_ROW("contSet/polytope/representsa_", "", "polytope.programs polytope.representsa")
 PROOF_ROW("contSet/polytope/supportFunc_", "", "polytope.supportFunc")
 PROOF_ROW("contSet/probZonotope/abs", "", "probZonotope.abs")
 PROOF_ROW("contSet/probZonotope/mean", "", "probZonotope.mean")
@@ -3417,7 +3397,7 @@ PROOF_ROW("contSet/zonoBundle/zonotope", "", "zonoBundle.zonotope")
 PROOF_ROW("contSet/zonotope/abs", "", "zonotope.abs")
 PROOF_ROW("contSet/zonotope/box", "", "zonotope.box")
 PROOF_ROW("contSet/zonotope/cartProd_", "", "zonotope.cartProd")
-PROOF_ROW("contSet/zonotope/center", "", "capsule.center interval.center zonotope.center")
+PROOF_ROW("contSet/zonotope/center", "", "interval.center polytope.center zonotope.center")
 PROOF_ROW("contSet/zonotope/compact_", "", "zonotope.compact")
 PROOF_ROW(
     "contSet/zonotope/conPolyZono",
@@ -3882,10 +3862,7 @@ PROOF_ROW("others/matZonotope/norm", "", "matZonotope.norm")
 PROOF_ROW("others/matZonotope/plus", "", "matZonotope.plus")
 PROOF_ROW("others/matZonotope/powers", "", "matZonotope.powers")
 PROOF_ROW("others/matZonotope/reduce", "", "matZonotope.reduce")
-PROOF_ROW(
-    "others/matZonotope/representsa",
-    "compared at tolerance 0 only, the default has another",
-    "matZonotope.representsa")
+PROOF_ROW("others/matZonotope/representsa", "", "matZonotope.representsa")
 PROOF_ROW("others/matZonotope/transpose", "", "matZonotope.transpose")
 PROOF_ROW("others/matZonotope/vertices", "", "matZonotope.vertices")
 PROOF_ROW("others/matZonotope/zonotope", "", "matZonotope.zonotope")
@@ -6375,6 +6352,7 @@ PROOF_FILE(
     "contSet/polytope/priv_compact_toEquality contSet/polytope/priv_compact_zeros contSet/"
     "polytope/priv_equalityToInequality")
 PROOF_FILE("src/sets/polytope/private/priv_contains_exact.cpp", "coracpp/polytope/contains_exact")
+PROOF_FILE("src/sets/polytope/private/priv_contains_solver.cpp", "coracpp/polytope/contains_solver")
 PROOF_FILE("src/sets/polytope/private/priv_distance.cpp", "contSet/polytope/hausdorffDist")
 PROOF_FILE("src/sets/polytope/private/priv_full_dim.cpp", "coracpp/polytope/full_dim_tolerance")
 PROOF_FILE("src/sets/polytope/private/priv_halfspace_image.cpp", "coracpp/polytope/halfspace_image")
@@ -6385,6 +6363,9 @@ PROOF_FILE(
 PROOF_FILE(
     "src/sets/polytope/private/priv_project.cpp",
     "contSet/polytope/plus contSet/polytope/project")
+PROOF_FILE(
+    "src/sets/polytope/private/priv_representsa_by_test.cpp",
+    "coracpp/polytope/representsa_by_test")
 PROOF_FILE("src/sets/polytope/private/priv_row_bounds.cpp", "coracpp/polytope/row_bounds")
 PROOF_FILE(
     "src/sets/polytope/private/priv_solver_programs.cpp",
@@ -6535,10 +6516,11 @@ PROOF_FILE("src/sets/zonotope/center.cpp", "contSet/zonotope/center others/matZo
 PROOF_FILE("src/sets/zonotope/compact.cpp", "contSet/contSet/compact contSet/zonotope/compact_")
 PROOF_FILE("src/sets/zonotope/con_poly_zono.cpp", "contSet/zonotope/conPolyZono")
 PROOF_FILE("src/sets/zonotope/constraints_satisfied.cpp", "contSet/zonotope/constrSat")
+PROOF_FILE("src/sets/zonotope/contains.cpp", "contSet/zonotope/contains_")
 PROOF_FILE(
-    "src/sets/zonotope/contains.cpp",
-    "contSet/zonotope/contains_ contSet/zonotope/priv_zonotopeContainment_pointContainment "
-    "others/matZonotope/contains")
+    "src/sets/zonotope/contains_points.cpp",
+    "contSet/zonotope/priv_zonotopeContainment_pointContainment coracpp/zonotope/contains_"
+    "points others/matZonotope/contains")
 PROOF_FILE("src/sets/zonotope/convex_hull.cpp", "contSet/zonotope/convHull_")
 PROOF_FILE("src/sets/zonotope/cubic_map.cpp", "contSet/zonotope/cubMap")
 PROOF_FILE(
@@ -6596,6 +6578,10 @@ PROOF_FILE(
 PROOF_FILE(
     "src/sets/zonotope/private/priv_containment_vertex_enumeration.cpp",
     "contSet/zonotope/priv_zonotopeContainment_vertexEnumeration")
+PROOF_FILE("src/sets/zonotope/private/priv_contains_facets.cpp", "contSet/zonotope/contains_")
+PROOF_FILE(
+    "src/sets/zonotope/private/priv_contains_rounded.cpp",
+    "coracpp/zonotope/contains_rounded")
 PROOF_FILE("src/sets/zonotope/private/priv_cubic_map_problem.cpp", "contSet/zonotope/cubMap")
 PROOF_FILE("src/sets/zonotope/private/priv_full_dim.cpp", "coracpp/zonotope/full_dim_tolerance")
 PROOF_FILE("src/sets/zonotope/private/priv_gain_norm_gen.cpp", "contSet/zonotope/intersectStrip")

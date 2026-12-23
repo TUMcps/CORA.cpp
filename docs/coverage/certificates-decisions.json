@@ -2097,16 +2097,14 @@
   ]
  },
  "rows": {
+  "contSet/interval/contains_": "a point is inside at the repository tolerance by default, which no theorem takes (a set in a set is exact)",
   "coracpp/expr/substitute": "the pinned oracle does not serve the op of its test yet (CORALean certificate-gaps-11, its test skips): remove this entry with the pin",
   "coracpp/polytope/select_cols": "the pinned oracle does not serve the op of its test yet (CORALean certificate-gaps-11, its test skips): remove this entry with the pin",
   "coracpp/nonlinearSys/third_order_enclosure": "the pinned oracle does not serve the op of its test yet (CORALean certificate-gaps-11, its test skips): remove this entry with the pin",
   "contSet/zonotope/isIntersecting_": "\"apart\" of the checked exact method is proved by priv_separates (row coracpp/zonotope/separates); the approx box test has no theorem, and \"intersecting\" is the solver's answer",
-  "contSet/polytope/contains_": "points at a positive tolerance, and sets at a tolerance the caller passes, are inside if violated by at most it, and sets of classes without directed bounds are held by a support function at its rounding: no theorem takes either (points at tolerance 0 are the row coracpp/polytope/contains_exact, zonotopes and intervals at tolerance 0 the row coracpp/polytope/row_bounds)",
   "coracpp/global/linprog_simplex": "the solver only suggests: test_lean_linprog compares its answers (`linprogFloat`, no theorem); what is proven is linprog's check of them",
   "contSet/polytope/priv_feasiblePoint": "the feasible point is the solver's raw answer (`chebyshevCenterFloat`, no theorem)",
   "coracpp/polytope/solver_programs": "the answers no theorem covers (Chebyshev center, points of maxima and supports): the solver's",
-  "contSet/contSet/contains_": "of zonotopes the test calls the default \"exact\", which is not proven: its \"inside\" is not checked",
-  "contSet/interval/contains_": "of zonotopes the test calls the default \"exact\", which is not proven: its \"inside\" is not checked; what the test asks of the interval itself is for points only",
   "contSet/zonotope/contains_": "no method is proven: an \"inside\" is the word of the solver or of a tolerance and is not checked",
   "contSet/zonotope/priv_reduceScale": "what is proven is the check that the scaled template contains the zonotope, and only while the programs are checked; the scales are the solver's",
   "contSet/zonotope/enclosePoints": "the theorem needs an exactly orthogonal frame, which the svd of 'stursberg' does not give, the default 'maiga' has no theorem, and no caller in the library passes an exact frame",
@@ -2115,8 +2113,6 @@
   "contSet/polytope/and_": "the row names con_zonotope/intersect.cpp, the test compares polytope with polytope",
   "contSet/conZonotope/and_": "the benchmarks intersect with a polytope, the theorem and the test cover two constrained zonotopes",
   "contDynamics/linearSys/errorSolution_adaptive": "only a radius that the tuning reads is compared",
-  "contSet/polytope/representsa_": "proven for fullspace only, the benchmarks ask other types",
-  "others/matZonotope/representsa": "compared at tolerance 0 only, the default has another",
   "contDynamics/nonlinearSys/linearize": "only unproven steps call it, no test compares its result",
   "hybridDynamics/location/reach": "compared only with CORALean's float steps as the flow and time_point_swap false; the benchmarks run the default options",
   "hybridDynamics/location/potInt": "the time-triggered branch, on by default, keeps one time point by a tolerance and is not proven"
