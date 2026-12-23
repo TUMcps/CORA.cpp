@@ -4779,6 +4779,12 @@ PROOF_FILE(
     "src/dynamics/linear_sys/private/priv_lyapunov_solve.cpp",
     "coracpp/linearSys/lyapunov_weight")
 PROOF_FILE(
+    "src/dynamics/linear_sys/private/priv_output_states.cpp",
+    "contDynamics/linearSys/priv_verifyRA_supportFunc")
+PROOF_FILE(
+    "src/dynamics/linear_sys/private/priv_output_states.h",
+    "contDynamics/linearSys/priv_verifyRA_supportFunc")
+PROOF_FILE(
     "src/dynamics/linear_sys/private/priv_reach_adaptive_sound.cpp",
     "contDynamics/linearSys/priv_reach_adaptive")
 PROOF_FILE(
