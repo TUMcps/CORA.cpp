@@ -33,7 +33,8 @@
 //             alg::ReachAvoidSupportFunction  support functions of the output set; unsafe sets of
 //                                             one halfspace. If the system grows too much over
 //                                             the horizon, a second loop without a proof decides,
-//                                             and none on lean
+//                                             and none on lean. A pass above 8 GiB of memory
+//                                             ends the run without a verdict
 //             alg::ReachAvoidZonotope         zonotopes with an error bound, refined; unsafe
 //                                             polytopes too
 //             alg::ReachAvoidKrylov           Krylov subspaces for high-dimensional systems; unsafe
@@ -63,7 +64,7 @@
 
 // Authors:       Claude Opus 5.5
 // Written:       02-November-2026
-// Last update:   22-December-2026
+// Last update:   23-December-2026
 // Reviewed:      ---
 
 // CORA authors: Tobias Ladner, Mark Wetzlinger, Niklas Kochdumper

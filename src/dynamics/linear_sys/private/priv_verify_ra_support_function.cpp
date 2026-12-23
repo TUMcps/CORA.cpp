@@ -1,17 +1,16 @@
 // priv_verify_ra_support_function - reach-avoid verification of a linear system by supports
 //
-// Only the distance of the set to each halfspace C_s y <= d_s (every specification as a safe set)
-// is computed, by supports along the directions l_k = (e^{A dt}')^k (C_s C)'. The step shrinks
-// until every halfspace holds for the whole horizon or a trajectory of R0 and the center of U hits
-// one.
+// Only the distance of the set to each halfspace C_s y <= d_s is computed, by supports along the
+// directions l_k = (e^{A dt}')^k (C_s C)'. The step shrinks until every halfspace holds for the
+// whole horizon or a trajectory of R0 and the center of U hits one.
 //
-// Every system runs the certified loop first; its errors carry a growth bound of e^{A t}. The
-// second loop, without a proof, runs where that bound allows no answer, never on lean: e^{mu
-// t_final} (mu the balanced log norm) or a distance overflows, or the error alone hides a distance
-// at a time still unverified, where smaller steps would help only at absurd counts. This rule is
-// tuning, no part of the proof; a pass that fails by its curvature only shrinks its step.
-// Departures from the proof, all to "not verified": the end of the certified loop, a distance not
-// finite, a step below 1e-12, a count of steps that is no int.
+// Every system runs the certified loop first; its errors carry a growth bound of e^{A t}. Where it
+// allows no answer the second loop runs, without a proof, never on lean: e^{mu t_final} (mu the log
+// norm) or a distance overflows, or the error alone hides a distance at an unverified time, where
+// smaller steps would help only at absurd counts. This rule is tuning, no part of the proof; a pass
+// that fails by its curvature only shrinks its step. Departures from the proof, all to "not
+// verified": the end of that loop, a distance not finite, a step below 1e-12, a count of steps that
+// is no int, a pass above the memory limit kPassBytes (this one in the second loop too).
 //
 // Syntax:
 //           res = priv_verify_ra_support_function(sys, params, specs);
@@ -23,8 +22,8 @@
 //
 // Outputs:
 //           res - whether the specifications are verified (false if undecided at a step below
-//                 1e-12 or after an overflow), the iterations, the last step size and count, the
-//                 time spent, the falsifying initial state and time
+//                 1e-12, after an overflow or at the memory limit), the iterations, the last step
+//                 size and count, the time spent, the falsifying initial state and time
 //
 // See also: LinearSys::verify
 //
@@ -34,7 +33,7 @@
 
 // Authors:       Claude Opus 5.5
 // Written:       02-November-2026
-// Last update:   22-December-2026
+// Last update:   23-December-2026
 // Reviewed:      ---
 
 // CORA authors: Mark Wetzlinger
@@ -56,6 +55,7 @@
 #include "dynamics/linear_sys/private/priv_verify_correction.h"
 #include "dynamics/linear_sys/private/priv_verify_energy.h" // IWYU pragma: keep
 #include "dynamics/linear_sys/private/priv_verify_exp_ball.h"
+#include "dynamics/linear_sys/private/priv_verify_pass_memory.h"
 #include "dynamics/linear_sys/private/priv_verify_time.h"
 #include "global/exact_time.h"
 
@@ -101,6 +101,9 @@ constexpr const char *kNotConverged = "the matrices of a step do not converge ab
 constexpr const char *kNoBound =
     "the growth bound of the system over the time horizon is too large for the certified loop, "
     "and the lean backend has no other";
+constexpr const char *kTooLarge =
+    "a pass over the steps it needs would take more than 8 GiB of memory; a shorter time horizon "
+    "or fewer specifications at once take less";
 constexpr const char *kOverflow = "a distance to a halfspace overflowed";
 
 using Intervals = std::vector<std::array<double, 2>>;
@@ -906,7 +909,14 @@ std::array<double, 2> aux_box_dot(const double *x, const std::vector<double> &lo
 
 /// The outcome of a sound pass.
 struct SoundPass {
-    enum class Kind { not_converged, no_bound, overflow, falsified, decided } kind = Kind::decided;
+    enum class Kind {
+        not_converged,
+        no_bound,
+        too_large,
+        overflow,
+        falsified,
+        decided
+    } kind = Kind::decided;
     std::optional<Falsification> hit;    // the falsifying initial state and time
     std::vector<std::vector<char>> flag; // flag[q][k]: step k verified for halfspace q
     // hidden[q][k]: the error alone keeps the time point k from an answer for halfspace q
@@ -936,6 +946,17 @@ SoundPass aux_sound_pass(const Tensor &A, Expmat &E, const SoundRun &run, const 
     const std::optional<SoundInputBoxes> inb = aux_input_boxes(E, run, n, dt);
     if (!inb) {
         out.kind = SoundPass::Kind::not_converged;
+        return out;
+    }
+    // the columns of the products with the rows l_k: along l (wp) and |l| (wa)
+    const int64_t m0 = R0.nr_generators();
+    const bool has_input = run.in.has_u || run.in.has_m;
+    const int64_t k_in = has_input ? run.in.k : 0;
+    const int64_t nv = has_input ? static_cast<int64_t>(inb->V.size()) : 0;
+    const int64_t wp = 2 * (1 + m0) + (k_in > 0 && nv > 0 ? nv * k_in + k_in : 0);
+    const int64_t wa = has_input ? 3 : 2;
+    if (priv_verify_pass_bytes(N, S, n, wp + wa) > kPassBytes) {
+        out.kind = SoundPass::Kind::too_large;
         return out;
     }
     // F = [Fc +- Fr] and the products the curvature term needs
@@ -982,10 +1003,7 @@ SoundPass aux_sound_pass(const Tensor &A, Expmat &E, const SoundRun &run, const 
         LT = Tensor::concat(rows, -2);
     }
     // along every row by l: c, G, F_c c, F_c G, P_i M and their sum; by |l|: F_r v, s and rho
-    const int64_t m0 = R0.nr_generators(), mw = WG.shape()[1];
-    const bool has_input = run.in.has_u || run.in.has_m;
-    const int64_t k_in = has_input ? run.in.k : 0;
-    const int64_t nv = has_input ? static_cast<int64_t>(inb->V.size()) : 0;
+    const int64_t mw = WG.shape()[1]; // m0
     std::vector<Tensor> cols{aux_center_column(R0)};
     if (m0 > 0) {
         cols.push_back(aux_generator_columns(R0));
@@ -1017,8 +1035,6 @@ SoundPass aux_sound_pass(const Tensor &A, Expmat &E, const SoundRun &run, const 
     const std::vector<double> la = LTabs.matmul(Tensor::concat(acols, -1)).data();
     // the columns of the two products, row by row
     const std::size_t rows = std::size_t(N + 1) * S;
-    const int64_t wp = 1 + m0 + 1 + mw + (k_in > 0 && nv > 0 ? nv * k_in + k_in : 0);
-    const int64_t wa = has_input ? 3 : 2;
     auto columns = [&](const std::vector<double> &P, int64_t width, int64_t from, int64_t count) {
         std::vector<double> out_cols(rows * std::size_t(count));
         for (std::size_t r = 0; r < rows; ++r) {
@@ -1370,6 +1386,10 @@ SoundVerdict aux_verify_sound(const LinearSys &sys, const Zonotope &R0, const Zo
             continue;
         }
         // the passes that end the run
+        if (pass.kind == SoundPass::Kind::too_large) {
+            aux_warn_undecided(kTooLarge);
+            return finish();
+        }
         if (pass.kind == SoundPass::Kind::overflow) {
             if (bound.reach == Reach::unless_hidden) {
                 return finish(true);
@@ -1554,7 +1574,18 @@ struct SfRun {
         }
     }
 
-    /// Counts the pass: the number of steps of the step size time_step; false if no int holds it.
+    /// Whether the pass with this many products per row stays below the memory limit; if not, the
+    /// run ends without a verdict.
+    bool fits(int64_t columns) {
+        if (priv_verify_pass_bytes(N, S, A.shape()[0], columns) <= kPassBytes) {
+            return true;
+        }
+        undecided(kTooLarge);
+        return false;
+    }
+
+    /// Counts the pass: the number of steps of the step size time_step; false if no int holds it or
+    /// the memory limit does not.
     bool begin_pass() {
         const std::optional<int> count = aux_step_count(std::round(t_final / time_step));
         if (!count) {
@@ -1565,7 +1596,8 @@ struct SfRun {
         N = *count;
         res.time_step = time_step;
         res.num_steps = N;
-        return true;
+        // along every row: the center and the generators, themselves and in F, the boxes, the input
+        return fits(2 * (1 + R0.nr_generators()) + 3 + 2 * GU.shape()[1]);
     }
 
     /// The interval matrices first, so a step they reject never pays for e^{A dt}; false if the
@@ -1648,6 +1680,9 @@ struct SfRun {
         const std::optional<Tensor> over_g = aux_over_pu(A, GU, E, time_step);
         if (!over_g) {
             shrink_nonconverged();
+            return false;
+        }
+        if (!fits(2 * (1 + R0.nr_generators()) + 3 + GU.shape()[1] + over_g->shape()[1])) {
             return false;
         }
         // Both sums accumulate over the steps; index k is the solution at t_k.
