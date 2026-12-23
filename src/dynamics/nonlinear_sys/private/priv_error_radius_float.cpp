@@ -21,6 +21,8 @@
 //           r - the sum of the absolute generators of the solution, per coordinate
 //
 // See also: priv_lin_reach_adaptive_pass.cpp, PolySeries::input_solution
+//
+// References: none (a tail bound of the exponential series)
 
 // Authors:       Claude Opus 5.5
 // Written:       16-November-2026
@@ -28,7 +30,8 @@
 // Reviewed:      ---
 
 // CORA authors: Mark Wetzlinger
-// CORA: contDynamics/@linearSys/errorSolution_adaptive.m
+// CORA: contDynamics/@nonlinearSys/linReach_adaptive.m
+// CORALean: ContDynamics/NonlinearSys/Operations/LinReachAdaptivePassFloat.lean
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 

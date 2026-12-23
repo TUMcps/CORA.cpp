@@ -22,7 +22,7 @@
 namespace cora::dynamics::alg {
 /// The error of a Linearization step at tensor_order 2: region (checks one region of the step once;
 /// fails if the time step is too large), or loop (guesses the error and enlarges it until it holds;
-/// tensor order 3 always uses it).
+/// tensor order 3 and, with a linear step other than cora, polynomial zonotopes always use it).
 enum class ErrorBound {
     /// The error bound over the region of the step.
     region,

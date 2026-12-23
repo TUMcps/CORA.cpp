@@ -152,7 +152,7 @@ bool priv_region_contains(const Region &R, const Tensor &c) {
         return P->contains(c, "exact", numerics::kGuardSide).all();
     }
     // 2. a point of a level set region
-    return std::get<LevelSet>(R).contains(c, numerics::kGuardSide).all();
+    return std::get<LevelSet>(R).contains(c).all();
 }
 
 /// The orthonormal basis (n, n) that Gram-Schmidt makes of the column a and the axes: the first

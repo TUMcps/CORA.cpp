@@ -11,6 +11,7 @@
 // ORACLE: contSet/@zonotope/mtimes.m
 // ORACLE: contSet/@zonotope/plus.m
 // ORACLE: contSet/@zonotope/reduce.m
+// ORACLE: contSet/@zonotope/private/priv_reduceGirard.m
 // ORACLE: contSet/@contSet/linComb.m
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //

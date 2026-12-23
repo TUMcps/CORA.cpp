@@ -7,7 +7,7 @@
 // Syntax:
 //           lean::NeurNetContrSys loop(plant, layers, 1, dt);
 //           auto sets = loop.reach(X0, U, t_final, alg, "singh");
-//           auto poly = loop.reach_poly(X0_poly, U, time_steps, periods, alg);
+//           auto poly = loop.reach_poly(X0_poly, U, t_final, alg);
 //           auto switched = lean::reach_switched(switched_loop, X0_poly, 0, steps);
 //           run = lean::verify_closed_loop(lo, hi, "sensitivity", depth, violates, verdicts, sens);
 //
@@ -98,18 +98,18 @@ class NeurNetContrSys {
                                          double t_final, const dynamics::alg::Linearization &alg,
                                          const std::string &poly_method = "singh") const;
 
-    /// The closed loop on polynomial zonotopes (neurNetContrSys.reachPoly): `periods` periods of
-    /// the steps `time_steps` each, from X0 with the external input set U, the plant by the
-    /// orders of alg; none if the oracle refuses the run.
-    std::optional<ClosedLoopPolyReach>
-    reach_poly(const PolyZonotope &X0, const std::optional<Zonotope> &U,
-               const std::vector<double> &time_steps, int periods,
-               const dynamics::alg::Linearization &alg, const std::string &poly_method = "singh",
-               const std::string &regression_error = "") const;
+    /// The closed loop on polynomial zonotopes (neurNetContrSys.reachPoly) up to t_final, from X0
+    /// with the external input set U, the plant by the orders of alg; none if the oracle refuses
+    /// the run.
+    std::optional<ClosedLoopPolyReach> reach_poly(const PolyZonotope &X0,
+                                                  const std::optional<Zonotope> &U, double t_final,
+                                                  const dynamics::alg::Linearization &alg,
+                                                  const std::string &poly_method = "singh",
+                                                  const std::string &regression_error = "") const;
 
-    /// verify's verdict from X0 with nothing supplied (neurNetContrSys.verifyReach): the steps of
-    /// alg.time_step over periods of dt up to t_final (both whole numbers of steps), the pieces
-    /// cut at `cuts`, one per cut box depth first, up to `depth` levels.
+    /// verify's verdict from X0 with nothing supplied (neurNetContrSys.verifyReach): steps of
+    /// about alg.time_step over periods of dt up to t_final, the pieces cut at `cuts`, one per cut
+    /// box depth first, up to `depth` levels.
     ClosedLoopReachVerdict verify(const Zonotope &X0, const std::optional<Zonotope> &U,
                                   double t_final, const dynamics::alg::Linearization &alg,
                                   const std::vector<ClosedLoopSpec> &specs, int64_t depth,
@@ -118,8 +118,7 @@ class NeurNetContrSys {
 
     /// verify's verdict from the polynomial zonotope X0 (neurNetContrSys.verifyReachPoly).
     ClosedLoopReachVerdict verify_poly(const PolyZonotope &X0, const std::optional<Zonotope> &U,
-                                       const std::vector<double> &time_steps, int periods,
-                                       const dynamics::alg::Linearization &alg,
+                                       double t_final, const dynamics::alg::Linearization &alg,
                                        const std::vector<ClosedLoopSpec> &specs, int64_t depth,
                                        const std::vector<int64_t> &cuts,
                                        const std::string &poly_method = "singh",

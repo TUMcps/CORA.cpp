@@ -6,17 +6,20 @@
 // reduced, and the projection to the plant's states, compared at every step. Hand-made loops with
 // the networks of sigmoid, tanh and relu at poly_method singh and regression (CORALean's bracket
 // error), with an external input, with two steps per period and on NAV's plant, two periods each (a
-// prefix of the horizon: the error hand-over between periods is what the second one checks). The
+// prefix of the horizon: the error hand-over between periods is what the second one checks), and
+// grids whose steps divide neither the period nor the horizon (every step its own size, the last
+// period cut at the horizon). The
 // instances' networks are not run: the oracle needs minutes for one. The oracle takes the horizon
 // and the period as exact ratios of the doubles. The oracle's joint set drops the zero generators
 // of the state set as CORA.cpp's evaluate_with_input does.
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Claude Sonnet 5.6
 // Written:       13-November-2026
-// Last update:   22-December-2026
+// Last update:   23-December-2026
 // Reviewed:      ---
 
 // ORACLE: contDynamics/@neurNetContrSys/reach.m
+// ORACLE: coracpp/neurNetContrSys/time_grid
 // ORACLE: contDynamics/@nonlinearSys/initReach.m
 // ORACLE: contDynamics/@nonlinearSys/post.m
 
@@ -35,6 +38,7 @@
 #include "cora/nn/neural_network/neural_network.h"
 #include "cora/nn/neural_network/options/nn_options.h"
 #include "cora/sets/zonotope/zonotope.h"
+#include "dynamics/neur_net_contr_sys/private/priv_time_grid.h"
 #include "oracle_testing.h"
 #include "testing.h"
 
@@ -42,6 +46,7 @@
 #define CORACPP_BENCHMARK_DATA "."
 #include "../../../examples/cpp/benchmarks/benchmark_neur_net.h"
 
+#include <algorithm>
 #include <cmath>
 #include <cstddef>
 #include <cstdint>
@@ -145,9 +150,11 @@ void aux_compare(const std::string &name, const NonlinearSys &plant, const Net &
     if (!theirs || !mine.completed) {
         return;
     }
-    // every step, then the sets at the ends of the periods, every (dt / time_step)-th step
-    const std::size_t steps = std::size_t(std::llround(dt / time_step));
-    test::check(theirs->time_point.size() * steps + 1 == mine.time_point.size() &&
+    // every step, then the sets at the ends of the periods
+    const dynamics::PeriodSteps grid = dynamics::priv_period_steps(dt, t_final, time_step);
+    test::check(theirs->time_point.size() ==
+                        std::size_t(grid.whole) + (grid.rest.empty() ? 0 : 1) &&
+                    theirs->time_point.size() * grid.step.size() + 1 >= mine.time_point.size() &&
                     theirs->time_interval.size() == mine.time_interval.size() &&
                     theirs->step_point.size() == mine.time_interval.size(),
                 name + ": the periods and steps");
@@ -157,7 +164,8 @@ void aux_compare(const std::string &name, const NonlinearSys &plant, const Net &
         oracle::check(step + " at its end", mine.time_point[k + 1], theirs->step_point[k]);
     }
     for (std::size_t p = 0; p < theirs->time_point.size(); ++p) {
-        oracle::check(name + " period " + std::to_string(p + 1), mine.time_point[(p + 1) * steps],
+        const std::size_t end = std::min((p + 1) * grid.step.size(), mine.time_point.size() - 1);
+        oracle::check(name + " period " + std::to_string(p + 1), mine.time_point[end],
                       theirs->time_point[p]);
     }
 }
@@ -186,6 +194,9 @@ int main() {
         aux_compare("decay, tanh", decay, net1, 1, X1, std::nullopt, 0.125, 0.125, 0.25);
         aux_compare("decay, two steps per period", decay, net1, 1, X1, std::nullopt, 0.125, 0.0625,
                     0.25);
+        // steps that divide neither period nor horizon: own sizes, the last period cut
+        aux_compare("decay, uneven grid", decay, net1, 1, X1, std::nullopt, 0.1, 0.03, 0.25);
+        aux_compare("decay, a tiny rest", decay, net1, 1, X1, std::nullopt, 0.02, 0.02, 0.1);
         // the pendulum with each activation and both relaxations
         const Zonotope X2 = pendulum_X0();
         for (const bool regression : {false, true}) {

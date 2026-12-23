@@ -44,6 +44,20 @@
   }
  },
  "overrides": {
+  "levelSet.decideBox": {
+   "status": "proven",
+   "reason": "the handler runs `LevelSet.funHanFloat`, `containsBoxFloat` and `isIntersectingBoxFloat`: the range of a constraint holds its values, contained is certain and disjoint is certain",
+   "lean": [
+    "Float.LevelSet.funHanFloat",
+    "Float.LevelSet.containsBoxFloat",
+    "Float.LevelSet.isIntersectingBoxFloat"
+   ],
+   "theorems": [
+    "Float.LevelSet.funHanFloat_mem",
+    "Float.LevelSet.containsBoxFloat_sound",
+    "Float.LevelSet.isIntersectingBoxFloat_outer"
+   ]
+  },
   "nnLayer.relaxation": {
    "status": "proven",
    "reason": "the handler runs one relaxation per `kind` at each neuron's box, each with its theorem; those of exp and softplus hold where `u` is at most 2^k / 2, which this op does not check: CORA.cpp's test asks them with k = 30 at `u` far below 2^29, above every `u` whose exponential is finite (`trigRelaxation_encloses` holds on every box)",

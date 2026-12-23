@@ -214,24 +214,11 @@ NonlinearStep aux_loop_step(const NonlinearSys &sys, const Zonotope &R, const Te
     return {std::move(out.time_interval), std::move(out.time_point), std::move(out.error)};
 }
 
-/// The gradient would silently miss terms of the steps that compute on host numbers: refused.
-void aux_check_differentiable(const Zonotope &R, const std::optional<Zonotope> &U) {
-    if (R.center().expand_dims(-1).requires_grad() ||
-        R.generators().matrix_transpose().requires_grad() ||
-        (U && (U->center().expand_dims(-1).requires_grad() ||
-               U->generators().matrix_transpose().requires_grad()))) {
-        CORA_FAIL(Error::not_supported,
-                  "the closed_form, region and coralean steps compute on host "
-                  "numbers and are not differentiable; use linear_step cora and error_bound "
-                  "loop for gradients");
-    }
-}
-
 /// The step with another linear step than cora: the region at tensor order 2 and error_bound =
 /// region, else the loop with that step.
 NonlinearStep aux_other_step(const NonlinearSys &sys, const Zonotope &R, const Tensor &error,
                              const std::optional<Zonotope> &U, const alg::Linearization &alg) {
-    aux_check_differentiable(R, U);
+    priv_check_differentiable(R, U);
     if (alg.error_bound == alg::ErrorBound::region && alg.tensor_order == 2) {
         return aux_region_step(sys, R, U, alg);
     }
@@ -270,6 +257,21 @@ bool priv_exploded(const Tensor &error) {
     }
     // 2. none
     return false;
+}
+
+
+/// The gradient would silently miss terms of the steps that compute on host numbers: refused.
+void priv_check_differentiable(const Zonotope &R, const std::optional<Zonotope> &U) {
+    // 1. refused where the set or the inputs need gradients
+    if (R.center().expand_dims(-1).requires_grad() ||
+        R.generators().matrix_transpose().requires_grad() ||
+        (U && (U->center().expand_dims(-1).requires_grad() ||
+               U->generators().matrix_transpose().requires_grad()))) {
+        CORA_FAIL(Error::not_supported,
+                  "the closed_form, region and coralean steps compute on host "
+                  "numbers and are not differentiable; use linear_step cora and error_bound "
+                  "loop for gradients");
+    }
 }
 
 

@@ -1,6 +1,9 @@
 // priv_compact - the removal of redundant halfspaces of a polytope on the host
 //
 // The compactions that keep the set (zero rows, opposite pairs) are in priv_compact_rows.cpp.
+// Of two dimensions or more, a row is left out only if it is proved to follow from the rows that
+// stay, without a tolerance; else it stays. The normalized and snapped rows and a set found empty
+// within the tolerance are outside that proof.
 //
 // The function returns true if the set is found to be empty (H is then cleared).
 //
@@ -30,6 +33,7 @@
 // CORA: contSet/@polytope/private/priv_compact_2D.m
 // CORA: contSet/@polytope/private/priv_compact_nD.m
 // CORA: contSet/@polytope/private/priv_compact_all.m
+// CORALean: Global/LinProg/Certify/Operations/KeepRowsCertified.lean
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
@@ -545,6 +549,49 @@ bool aux_drop_redundant(HostH &H, std::vector<bool> &irredundant, double tol) {
     return false;
 }
 
+
+// The rows left out -------------------------------------------------------------------------------
+
+/// Whether the row a'x <= b is one of the inequalities of H, unchanged.
+bool aux_has_row(const HostH &H, const Row &a, double b) {
+    for (std::size_t i = 0; i < H.A.size(); ++i) {
+        if (H.b[i] == b && H.A[i] == a) {
+            return true;
+        }
+    }
+    return false;
+}
+
+/// Brings back the inequalities of `before` that H leaves out and that are not proved to follow
+/// from the rows and equalities of H (priv_row_follows).
+void aux_restore_unproved(const HostH &before, HostH &H) {
+    // the angle order, the alignment and the programs with their tolerances only propose H's rows
+    HostH restored = H;
+    for (std::size_t i = 0; i < before.A.size(); ++i) {
+        if (!aux_has_row(H, before.A[i], before.b[i]) &&
+            !priv_row_follows(H, before.A[i], before.b[i])) {
+            restored.A.push_back(before.A[i]);
+            restored.b.push_back(before.b[i]);
+        }
+    }
+    H = std::move(restored);
+}
+
+/// Gives one row per group of aligned inequalities and drops the redundant ones; true if empty.
+bool aux_compact_inequalities(HostH &H, double tol) {
+    const HostH before = H;
+    priv_compact_aligned_inequalities(H, tol);
+    // the rest depends on the dimension
+    const bool empty = H.n == 1   ? priv_compact_1d(H, tol)
+                       : H.n == 2 ? priv_compact_2d(H, tol)
+                                  : priv_compact_nd(H, tol);
+    // of two dimensions or more, a row is left out only if it is proved to follow from the others
+    if (!empty && H.n > 1) {
+        aux_restore_unproved(before, H);
+    }
+    return empty;
+}
+
 } // namespace
 
 
@@ -587,6 +634,17 @@ void priv_normalize_rows(HostH &H) {
             H.be[i] /= norm;
         }
     }
+}
+
+
+// The proof of a row left out ---------------------------------------------------------------------
+
+bool priv_row_follows(const HostH &H, const Row &a, double b) {
+    // 1. the proved maximum of a'x over H
+    const Support s = priv_support(H, a, true);
+    // 2. it is at most b, or H has no point
+    return s.status == Support::Status::infeasible ||
+           (s.status == Support::Status::optimal && s.value <= b);
 }
 
 
@@ -725,13 +783,9 @@ bool priv_compact_all(HostH &H, double tol, bool &minimal) {
     if (priv_compact_aligned_equalities(H)) {
         return true;
     }
-    // 5. aligned inequalities give one row
-    priv_compact_aligned_inequalities(H, tol);
-    // 6. the rest depends on the dimension
-    const bool empty = H.n == 1   ? priv_compact_1d(H, tol)
-                       : H.n == 2 ? priv_compact_2d(H, tol)
-                                  : priv_compact_nd(H, tol);
-    // 7. now the rows are minimal
+    // 5. aligned inequalities give one row, redundant ones go
+    const bool empty = aux_compact_inequalities(H, tol);
+    // 6. now the rows are minimal
     minimal = true;
     return empty;
 }
