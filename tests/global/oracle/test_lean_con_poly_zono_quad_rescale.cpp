@@ -1,9 +1,8 @@
-// test_lean_con_poly_zono_quad_rescale - ConPolyZono of a polynomial zonotope, quad_map and rescale
+// test_lean_con_poly_zono_quad_rescale - ConPolyZono quad_map and rescale
 //
 // against the CORALean oracle, bit for bit at nearest
 //
-// con_poly_zono of a polynomial zonotope keeps its columns and has no rows
-// (`conPolyZono.ofPolyZonotope`). quad_map is the quadratic map of the polynomial part in
+// quad_map is the quadratic map of the polynomial part in
 // CORA.cpp's order, the rows kept on the same factors (`conPolyZono.quadMap`,
 // ConPolyZono.quadMapCora). rescale puts every factor on its part of the contracted domain, factor
 // after factor, then compacts
@@ -17,7 +16,6 @@
 // Last update:   ---
 // Reviewed:      ---
 
-// ORACLE: contSet/@polyZonotope/conPolyZono.m
 // ORACLE: contSet/@conPolyZono/quadMap.m
 // ORACLE: contSet/@conPolyZono/rescale.m
 
@@ -32,7 +30,6 @@
 #include "cora/sets/interval/interval.h"
 #include "cora/sets/poly_zonotope/poly_zonotope.h"
 #include "global/oracle/oracle_testing.h"
-#include "poly_zonotope_oracle_testing.h"
 #include "sets/con_poly_zono/private/priv.h"
 #include "testing.h"
 
@@ -80,18 +77,6 @@ int main() {
     if (!oracle::available()) {
         return 0;
     }
-
-    // a polynomial zonotope as a set without rows: its equal columns merged by its constructor
-    oracle::run("conPolyZono.ofPolyZonotope", [](oracle::Random &rnd) {
-        for (const oracle::PolyDims &s : std::vector<oracle::PolyDims>{
-                 {2, 0, 2, 0}, {2, 3, 2, 0}, {1, 0, 1, 2}, {3, 6, 3, 2}, {4, 12, 4, 3}}) {
-            for (int rep = 0; rep < 6; ++rep) {
-                const PolyZonotope P = oracle::poly_of(oracle::poly_columns(rnd, s));
-                oracle::check("con_poly_zono", P.con_poly_zono(),
-                              lean::ConPolyZono::from_poly_zonotope(P));
-            }
-        }
-    });
 
     // the quadratic forms: one and several, with and without independent generators and rows
     oracle::run("conPolyZono.quadMap", [](oracle::Random &rnd) {

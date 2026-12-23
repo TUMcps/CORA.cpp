@@ -5,8 +5,7 @@
 // from_poly_zonotope gives one model per coordinate over the factors and then one variable per
 // independent generator (`taylm.fromPolyZonotope`, PolyZonotope.taylmCora): the monomial of each
 // generator by products and powers truncated at the order, the rest in the remainder.
-// from_zonotope gives the linear model of every coordinate (`taylm.fromZonotope`, Zonotope.taylm;
-// the oracle keeps terms of coefficient zero, CORA.cpp drops them).
+// from_zonotope is in test_lean_taylm_from_zonotope.
 // poly_zonotope and con_poly_zono turn a list of models back into a set (`taylm.polyZonotope`,
 // `taylm.conPolyZono`, Taylm.polyZonotopeCora): the terms of degree 1 and more as generators, the
 // constants and the midpoints of the remainders in the center, the radii as independent
@@ -19,7 +18,6 @@
 // Reviewed:      ---
 
 // ORACLE: contSet/@polyZonotope/taylm.m
-// ORACLE: contSet/@zonotope/taylm.m
 // ORACLE: contSet/@taylm/polyZonotope.m
 // ORACLE: contSet/@taylm/conPolyZono.m
 
@@ -38,7 +36,6 @@
 
 #include <cmath>
 #include <cstddef>
-#include <map>
 #include <string>
 #include <vector>
 
@@ -104,25 +101,6 @@ std::vector<std::size_t> aux_sizes(int order, std::size_t all) {
 /// The oracle's models of a list.
 std::vector<lean::Taylm> aux_lean(const std::vector<Taylm> &T) { return {T.begin(), T.end()}; }
 
-/// The zonotope's models against the oracle's, without the oracle's terms of coefficient zero.
-void aux_from_zonotope(const Zonotope &Z, int order) {
-    const std::vector<Taylm> mine = Taylm::from_zonotope(Z, order);
-    const std::vector<lean::Taylm> theirs = lean::Taylm::from_zonotope(Z, order);
-    test::check(mine.size() == theirs.size(), "fromZonotope: one model per coordinate");
-    for (std::size_t i = 0; i < mine.size() && i < theirs.size(); ++i) {
-        const std::string what = "fromZonotope " + std::to_string(i);
-        std::map<Taylm::Monomial, double> terms;
-        for (const auto &term : theirs[i].terms()) {
-            if (term.second != 0.0) {
-                terms.emplace(term.first, term.second);
-            }
-        }
-        test::check(mine[i].get_coef() == terms, what + ": the terms");
-        const auto r = mine[i].remainder();
-        test::check(r == theirs[i].remainder(), what + ": the remainder");
-    }
-}
-
 } // namespace
 
 
@@ -147,18 +125,6 @@ int main() {
                 }
             }
         }
-    });
-
-    // the linear models of a zonotope: generators with zeros, a point, one coordinate
-    oracle::run("taylm.fromZonotope", [](oracle::Random &rnd) {
-        for (const int order : {1, 3, 6}) {
-            aux_from_zonotope(Zonotope(rnd.point(3), rnd.matrix(5, 3)), order);
-            aux_from_zonotope(Zonotope(rnd.point(1), rnd.matrix(2, 1)), order);
-            aux_from_zonotope(Zonotope(rnd.point(2), rnd.point(2).zeros_like({0, 2})), order);
-        }
-        aux_from_zonotope(Zonotope(Tensor::from_data({0.0, 1.5}, {2}),
-                                   Tensor::from_data({1.0, 0.0, 0.0, -2.0}, {2, 2})),
-                          2);
     });
 
     // the set of a list of models, by the function and by the constructor

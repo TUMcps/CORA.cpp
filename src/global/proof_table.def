@@ -890,21 +890,9 @@ PROOF_OP(
     "vec_representsa_point_sound",
     "")
 PROOF_OP("interval.round", proven, "", "CORALean.Float.Interval.round_outer", "")
-PROOF_OP(
-    "interval.sign",
-    proven,
-    "",
-    "CORALean.Float.Interval.signCora_outer;CORALean.Float.Interval.sign_outer",
-    "")
 PROOF_OP("interval.signCora", proven, "", "CORALean.Float.Interval.signCora_outer", "")
 PROOF_OP("interval.sinh", proven, "", "CORALean.Float.Interval.sinh_outer", "")
 PROOF_OP("interval.split", proven, "", "CORALean.Float.Interval.splitAt_cover", "")
-PROOF_OP(
-    "interval.sqrt",
-    proven,
-    "",
-    "CORALean.Float.Interval.sqrtCora_outer;CORALean.Float.Interval.sqrt_outer",
-    "")
 PROOF_OP("interval.sqrtCora", proven, "", "CORALean.Float.Interval.sqrtCora_outer", "")
 PROOF_OP(
     "interval.sum",
@@ -3087,6 +3075,7 @@ PROOF_ROW(
     "contDynamics/linearSysDT/executeObserver",
     "",
     "linearSysDT.observeInterval linearSysDT.observePropagation linearSysDT.observeStripBased")
+PROOF_ROW("contDynamics/linearSysDT/outputSet", "", "linearSys.outputSet")
 PROOF_ROW(
     "contDynamics/linearSysDT/post",
     "",
@@ -3333,34 +3322,14 @@ PROOF_ROW("contSet/contSet/contains_", "", "interval.contains polytope.contains 
 PROOF_ROW(
     "contSet/contSet/decompose",
     "",
-    "interval.abs interval.and interval.center interval.contains interval.enlarge interval."
-    "isBounded interval.isFullDim interval.isIntersecting interval.isequal interval.minkDiff "
-    "interval.minus interval.mtimes interval.project interval.projectHighDim interval."
-    "projectOnHyperplane interval.reduce interval.round interval.sign interval.signCora "
-    "interval.sqrt interval.sqrtCora interval.supportFunc interval.uminus interval.uplus "
-    "interval.zonotope polytope.Inf polytope.and polytope.center polytope.contains polytope."
-    "empty polytope.interval polytope.isBounded polytope.isFullDim polytope.isequal polytope."
-    "minus polytope.mtimes polytope.project polytope.projectHighDim polytope.supportFunc "
-    "zonotope.abs zonotope.and zonotope.box zonotope.center zonotope.contains zonotope.enlarge "
-    "zonotope.isBounded zonotope.isFullDim zonotope.isIntersecting zonotope.isequal zonotope."
-    "minus zonotope.mtimes zonotope.mtimesInterval zonotope.project zonotope.projectHighDim "
-    "zonotope.projectOnHyperplane zonotope.reduce zonotope.supportFunc")
+    "interval.isequal interval.mtimes interval.project interval.zonotope zonotope.isequal "
+    "zonotope.mtimes zonotope.mtimesInterval zonotope.project")
 PROOF_ROW("contSet/contSet/enlarge", "", "interval.enlarge zonotope.enlarge")
 PROOF_ROW(
     "contSet/contSet/eq",
     "",
-    "interval.abs interval.and interval.center interval.contains interval.enlarge interval."
-    "isBounded interval.isFullDim interval.isIntersecting interval.isequal interval.minkDiff "
-    "interval.minus interval.mtimes interval.project interval.projectHighDim interval."
-    "projectOnHyperplane interval.reduce interval.round interval.sign interval.signCora "
-    "interval.sqrt interval.sqrtCora interval.supportFunc interval.uminus interval.uplus "
-    "interval.zonotope polytope.Inf polytope.and polytope.center polytope.contains polytope."
-    "empty polytope.interval polytope.isBounded polytope.isFullDim polytope.isequal polytope."
-    "minus polytope.mtimes polytope.project polytope.projectHighDim polytope.supportFunc "
-    "zonotope.abs zonotope.and zonotope.box zonotope.center zonotope.contains zonotope.enlarge "
-    "zonotope.isBounded zonotope.isFullDim zonotope.isIntersecting zonotope.isequal zonotope."
-    "minus zonotope.mtimes zonotope.mtimesInterval zonotope.project zonotope.projectHighDim "
-    "zonotope.projectOnHyperplane zonotope.reduce zonotope.supportFunc")
+    "interval.isequal interval.mtimes interval.project interval.zonotope zonotope.isequal "
+    "zonotope.mtimes zonotope.mtimesInterval zonotope.project")
 PROOF_ROW("contSet/contSet/interval", "", "polytope.interval")
 PROOF_ROW(
     "contSet/contSet/isBounded",
@@ -3382,28 +3351,16 @@ PROOF_ROW(
 PROOF_ROW(
     "contSet/contSet/ne",
     "",
-    "interval.abs interval.and interval.center interval.contains interval.enlarge interval."
-    "isBounded interval.isFullDim interval.isIntersecting interval.isequal interval.minkDiff "
-    "interval.minus interval.mtimes interval.project interval.projectHighDim interval."
-    "projectOnHyperplane interval.reduce interval.round interval.sign interval.signCora "
-    "interval.sqrt interval.sqrtCora interval.supportFunc interval.uminus interval.uplus "
-    "interval.zonotope polytope.Inf polytope.and polytope.center polytope.contains polytope."
-    "empty polytope.interval polytope.isBounded polytope.isFullDim polytope.isequal polytope."
-    "minus polytope.mtimes polytope.project polytope.projectHighDim polytope.supportFunc "
-    "zonotope.abs zonotope.and zonotope.box zonotope.center zonotope.contains zonotope.enlarge "
-    "zonotope.isBounded zonotope.isFullDim zonotope.isIntersecting zonotope.isequal zonotope."
-    "minus zonotope.mtimes zonotope.mtimesInterval zonotope.project zonotope.projectHighDim "
-    "zonotope.projectOnHyperplane zonotope.reduce zonotope.supportFunc")
+    "interval.isequal interval.mtimes interval.project interval.zonotope zonotope.isequal "
+    "zonotope.mtimes zonotope.mtimesInterval zonotope.project")
 PROOF_ROW(
     "contSet/contSet/projectHighDim_",
     "",
-    "interval.project interval.projectHighDim polytope.project polytope.projectHighDim "
-    "zonotope.project zonotope.projectHighDim")
+    "interval.projectHighDim polytope.projectHighDim zonotope.projectHighDim")
 PROOF_ROW(
     "contSet/contSet/projectOnHyperplane",
     "",
-    "interval.project interval.projectOnHyperplane polytope.project zonotope.project zonotope."
-    "projectOnHyperplane")
+    "interval.projectOnHyperplane zonotope.projectOnHyperplane")
 PROOF_ROW("contSet/contSet/reduce", "", "interval.reduce zonotope.reduce")
 PROOF_ROW(
     "contSet/contSet/supportFunc",
@@ -3416,18 +3373,8 @@ PROOF_ROW(
 PROOF_ROW(
     "contSet/contSet/times",
     "",
-    "interval.abs interval.and interval.center interval.contains interval.enlarge interval."
-    "isBounded interval.isFullDim interval.isIntersecting interval.isequal interval.minkDiff "
-    "interval.minus interval.mtimes interval.project interval.projectHighDim interval."
-    "projectOnHyperplane interval.reduce interval.round interval.sign interval.signCora "
-    "interval.sqrt interval.sqrtCora interval.supportFunc interval.uminus interval.uplus "
-    "interval.zonotope polytope.Inf polytope.and polytope.center polytope.contains polytope."
-    "empty polytope.interval polytope.isBounded polytope.isFullDim polytope.isequal polytope."
-    "minus polytope.mtimes polytope.project polytope.projectHighDim polytope.supportFunc "
-    "zonotope.abs zonotope.and zonotope.box zonotope.center zonotope.contains zonotope.enlarge "
-    "zonotope.isBounded zonotope.isFullDim zonotope.isIntersecting zonotope.isequal zonotope."
-    "minus zonotope.mtimes zonotope.mtimesInterval zonotope.project zonotope.projectHighDim "
-    "zonotope.projectOnHyperplane zonotope.reduce zonotope.supportFunc")
+    "interval.isequal interval.mtimes interval.project interval.zonotope zonotope.isequal "
+    "zonotope.mtimes zonotope.mtimesInterval zonotope.project")
 PROOF_ROW("contSet/contSet/uminus", "", "interval.uminus")
 PROOF_ROW("contSet/contSet/uplus", "", "interval.uplus")
 PROOF_ROW("contSet/ellipsoid/cartProd_", "", "ellipsoid.cartProd")
@@ -3598,10 +3545,7 @@ PROOF_ROW("contSet/levelSet/tightenDomain", "", "levelSet.tightenDomain")
 PROOF_ROW("contSet/polyZonotope/cartProd_", "", "polyZonotope.cartProd")
 PROOF_ROW("contSet/polyZonotope/center", "", "polyZonotope.center")
 PROOF_ROW("contSet/polyZonotope/compact_", "", "polyZonotope.compact")
-PROOF_ROW(
-    "contSet/polyZonotope/conPolyZono",
-    "",
-    "conPolyZono.ofPolyZonotope conPolyZono.quadMap conPolyZono.rescale")
+PROOF_ROW("contSet/polyZonotope/conPolyZono", "", "conPolyZono.ofPolyZonotope")
 PROOF_ROW("contSet/polyZonotope/convHull_", "", "polyZonotope.convHull")
 PROOF_ROW("contSet/polyZonotope/cubMap", "", "polyZonotope.cubMap")
 PROOF_ROW("contSet/polyZonotope/dim", "", "polyZonotope.dim")
@@ -3651,7 +3595,7 @@ PROOF_ROW("contSet/polyZonotope/sum", "", "polyZonotope.sum")
 PROOF_ROW(
     "contSet/polyZonotope/taylm",
     "",
-    "taylm.conPolyZono taylm.fromPolyZonotope taylm.fromZonotope taylm.polyZonotope")
+    "taylm.conPolyZono taylm.fromPolyZonotope taylm.polyZonotope")
 PROOF_ROW("contSet/polyZonotope/zonotope", "", "nonlinearSys.linReachPoly polyZonotope.zonotope")
 PROOF_ROW("contSet/polygon/contains_", "", "polygon.contains")
 PROOF_ROW("contSet/polygon/convHull_", "", "polygon.convHull")
@@ -3874,10 +3818,7 @@ PROOF_ROW(
 PROOF_ROW("contSet/zonotope/splitFirstGen", "", "zonotope.split zonotope.splitFirstGen")
 PROOF_ROW("contSet/zonotope/splitLongestGen", "", "zonotope.split zonotope.splitLongestGen")
 PROOF_ROW("contSet/zonotope/supportFunc_", "", "zonotope.supportFunc")
-PROOF_ROW(
-    "contSet/zonotope/taylm",
-    "",
-    "taylm.conPolyZono taylm.fromPolyZonotope taylm.fromZonotope taylm.polyZonotope")
+PROOF_ROW("contSet/zonotope/taylm", "", "taylm.fromZonotope")
 PROOF_ROW("contSet/zonotope/underapproximate", "", "zonotope.underapproximate")
 PROOF_ROW("contSet/zonotope/vertices_", "", "zonotope.vertices")
 PROOF_ROW("contSet/zonotope/zonoBundle", "", "interval.zonoBundle zonotope.zonoBundle")
@@ -4072,13 +4013,7 @@ PROOF_ROW(
     "hybridDynamics/location/guardIntersect_zonoGirard",
     "",
     "location.guardIntersect_zonoGirard")
-PROOF_ROW(
-    "hybridDynamics/location/instantReset",
-    "",
-    "global.expr hybridAutomaton.reach linearReset.lift linearReset.nonlinearReset linearReset."
-    "resolve linearReset.synchronize nonlinearReset.lift nonlinearReset.resolve nonlinearReset."
-    "synchronize parallelHybridAutomaton.mergeFlows parallelHybridAutomaton."
-    "mergeTransitionSets transition.jump")
+PROOF_ROW("hybridDynamics/location/instantReset", "", "transition.jump")
 PROOF_ROW(
     "hybridDynamics/location/potInt",
     "the time-triggered branch, on by default, keeps one time point by a tolerance and is not "

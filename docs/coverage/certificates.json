@@ -790,7 +790,7 @@
    "status": "proven",
    "note": "evaluates `PolyZonotope.conPolyZono`; `materialise_eq` alone would not say it",
    "tests": [
-    "tests/global/oracle/test_lean_con_poly_zono_quad_rescale.cpp"
+    "tests/global/oracle/test_lean_con_poly_zono_of_poly_zonotope.cpp"
    ],
    "rows": [
     "contSet/polyZonotope/conPolyZono"
@@ -907,8 +907,7 @@
     "tests/global/oracle/test_lean_con_poly_zono_quad_rescale.cpp"
    ],
    "rows": [
-    "contSet/conPolyZono/quadMap",
-    "contSet/polyZonotope/conPolyZono"
+    "contSet/conPolyZono/quadMap"
    ]
   },
   "conPolyZono.reduce": {
@@ -962,8 +961,7 @@
     "tests/global/oracle/test_lean_con_poly_zono_quad_rescale.cpp"
    ],
    "rows": [
-    "contSet/conPolyZono/rescale",
-    "contSet/polyZonotope/conPolyZono"
+    "contSet/conPolyZono/rescale"
    ]
   },
   "conPolyZono.split": {
@@ -3873,7 +3871,6 @@
     "coracpp/nonlinDASys/derivative_evaluation",
     "coracpp/nonlinearSys/derivative_evaluation",
     "hybridDynamics/linearReset/eye",
-    "hybridDynamics/location/instantReset",
     "hybridDynamics/parallelHybridAutomaton/locationProduct",
     "hybridDynamics/parallelHybridAutomaton/mergeInvariants"
    ]
@@ -4029,7 +4026,6 @@
     "hybridDynamics/hybridAutomaton/reach",
     "hybridDynamics/linearReset/eye",
     "hybridDynamics/location/guardIntersect",
-    "hybridDynamics/location/instantReset",
     "hybridDynamics/location/reach",
     "hybridDynamics/parallelHybridAutomaton/locationProduct",
     "hybridDynamics/parallelHybridAutomaton/mergeInvariants",
@@ -4189,10 +4185,6 @@
     "tests/global/oracle/test_lean_tensor_ops.cpp"
    ],
    "rows": [
-    "contSet/contSet/decompose",
-    "contSet/contSet/eq",
-    "contSet/contSet/ne",
-    "contSet/contSet/times",
     "contSet/interval/abs"
    ]
   },
@@ -4263,10 +4255,6 @@
    ],
    "rows": [
     "contSet/contSet/and_",
-    "contSet/contSet/decompose",
-    "contSet/contSet/eq",
-    "contSet/contSet/ne",
-    "contSet/contSet/times",
     "contSet/interval/and_",
     "specification/onlineReachSetAnalyzer/forcePropagation",
     "specification/onlineReachSetAnalyzer/getVerdict",
@@ -4484,10 +4472,6 @@
    ],
    "rows": [
     "contSet/contSet/center",
-    "contSet/contSet/decompose",
-    "contSet/contSet/eq",
-    "contSet/contSet/ne",
-    "contSet/contSet/times",
     "contSet/interval/center",
     "contSet/zonotope/center"
    ]
@@ -4530,10 +4514,6 @@
    ],
    "rows": [
     "contSet/contSet/contains_",
-    "contSet/contSet/decompose",
-    "contSet/contSet/eq",
-    "contSet/contSet/ne",
-    "contSet/contSet/times",
     "contSet/interval/contains_"
    ]
   },
@@ -4738,11 +4718,7 @@
     "tests/global/oracle/test_lean_interval_enlarge.cpp"
    ],
    "rows": [
-    "contSet/contSet/decompose",
     "contSet/contSet/enlarge",
-    "contSet/contSet/eq",
-    "contSet/contSet/ne",
-    "contSet/contSet/times",
     "contSet/interval/enlarge"
    ]
   },
@@ -4857,11 +4833,7 @@
     "tests/global/oracle/test_lean_interval_is_bounded.cpp"
    ],
    "rows": [
-    "contSet/contSet/decompose",
-    "contSet/contSet/eq",
     "contSet/contSet/isBounded",
-    "contSet/contSet/ne",
-    "contSet/contSet/times",
     "contSet/interval/isBounded"
    ]
   },
@@ -4886,11 +4858,7 @@
     "tests/global/oracle/test_lean_interval_is_full_dim.cpp"
    ],
    "rows": [
-    "contSet/contSet/decompose",
-    "contSet/contSet/eq",
     "contSet/contSet/isFullDim",
-    "contSet/contSet/ne",
-    "contSet/contSet/times",
     "contSet/interval/isFullDim"
    ]
   },
@@ -4912,12 +4880,8 @@
     "tests/global/oracle/test_lean_interval_is_intersecting.cpp"
    ],
    "rows": [
-    "contSet/contSet/decompose",
-    "contSet/contSet/eq",
     "contSet/contSet/isIntersecting",
     "contSet/contSet/isIntersecting_",
-    "contSet/contSet/ne",
-    "contSet/contSet/times",
     "contSet/interval/isIntersecting_"
    ]
   },
@@ -4934,7 +4898,7 @@
    ],
    "status": "proven",
    "tests": [
-    "tests/global/oracle/test_lean_cont_set.cpp",
+    "tests/global/oracle/test_lean_cont_set_generic.cpp",
     "tests/global/oracle/test_lean_interval_isequal.cpp",
     "tests/global/oracle/test_lean_spec_specification.cpp"
    ],
@@ -5156,11 +5120,7 @@
     "tests/global/oracle/test_lean_interval_mink_diff.cpp"
    ],
    "rows": [
-    "contSet/contSet/decompose",
-    "contSet/contSet/eq",
     "contSet/contSet/minkDiff",
-    "contSet/contSet/ne",
-    "contSet/contSet/times",
     "contSet/interval/minkDiff"
    ]
   },
@@ -5199,11 +5159,7 @@
     "tests/global/oracle/test_lean_tensor_ops.cpp"
    ],
    "rows": [
-    "contSet/contSet/decompose",
-    "contSet/contSet/eq",
     "contSet/contSet/minus",
-    "contSet/contSet/ne",
-    "contSet/contSet/times",
     "contSet/interval/minus",
     "specification/onlineReachSetAnalyzer/forcePropagation",
     "specification/onlineReachSetAnalyzer/getVerdict",
@@ -5326,6 +5282,7 @@
    "status": "proven",
    "tests": [
     "tests/global/oracle/test_lean_cont_set.cpp",
+    "tests/global/oracle/test_lean_cont_set_generic.cpp",
     "tests/global/oracle/test_lean_tensor_ops.cpp"
    ],
    "rows": [
@@ -5594,7 +5551,7 @@
    ],
    "status": "proven",
    "tests": [
-    "tests/global/oracle/test_lean_cont_set.cpp",
+    "tests/global/oracle/test_lean_cont_set_generic.cpp",
     "tests/global/oracle/test_lean_interval_project_vertices.cpp",
     "tests/global/oracle/test_lean_spec_specification.cpp"
    ],
@@ -5602,8 +5559,6 @@
     "contSet/contSet/decompose",
     "contSet/contSet/eq",
     "contSet/contSet/ne",
-    "contSet/contSet/projectHighDim_",
-    "contSet/contSet/projectOnHyperplane",
     "contSet/contSet/times",
     "contSet/interval/project",
     "specification/specification/eq",
@@ -5628,11 +5583,7 @@
     "tests/global/oracle/test_lean_interval_project_high_dim.cpp"
    ],
    "rows": [
-    "contSet/contSet/decompose",
-    "contSet/contSet/eq",
-    "contSet/contSet/ne",
     "contSet/contSet/projectHighDim_",
-    "contSet/contSet/times",
     "contSet/interval/projectHighDim_"
    ]
   },
@@ -5652,11 +5603,7 @@
     "tests/global/oracle/test_lean_cont_set.cpp"
    ],
    "rows": [
-    "contSet/contSet/decompose",
-    "contSet/contSet/eq",
-    "contSet/contSet/ne",
-    "contSet/contSet/projectOnHyperplane",
-    "contSet/contSet/times"
+    "contSet/contSet/projectOnHyperplane"
    ]
   },
   "interval.quadMapCora": {
@@ -5771,11 +5718,7 @@
     "tests/global/oracle/test_lean_interval_reduce.cpp"
    ],
    "rows": [
-    "contSet/contSet/decompose",
-    "contSet/contSet/eq",
-    "contSet/contSet/ne",
     "contSet/contSet/reduce",
-    "contSet/contSet/times",
     "contSet/interval/reduce"
    ]
   },
@@ -5830,10 +5773,6 @@
     "tests/global/oracle/test_lean_tensor_ops.cpp"
    ],
    "rows": [
-    "contSet/contSet/decompose",
-    "contSet/contSet/eq",
-    "contSet/contSet/ne",
-    "contSet/contSet/times",
     "contSet/interval/round"
    ]
   },
@@ -5858,12 +5797,7 @@
     "tests/global/oracle/test_lean_nn_forms.cpp",
     "tests/global/oracle/test_lean_tensor_ops.cpp"
    ],
-   "rows": [
-    "contSet/contSet/decompose",
-    "contSet/contSet/eq",
-    "contSet/contSet/ne",
-    "contSet/contSet/times"
-   ]
+   "rows": []
   },
   "interval.signCora": {
    "handler": "src/CORALean/Examples/Oracle/Ops/IntervalOps.lean: handleIntervalOp",
@@ -5884,10 +5818,6 @@
     "tests/global/oracle/test_lean_tensor_ops.cpp"
    ],
    "rows": [
-    "contSet/contSet/decompose",
-    "contSet/contSet/eq",
-    "contSet/contSet/ne",
-    "contSet/contSet/times",
     "contSet/interval/sign"
    ]
   },
@@ -5976,12 +5906,7 @@
     "tests/global/oracle/test_lean_nn_forms.cpp",
     "tests/global/oracle/test_lean_tensor_ops.cpp"
    ],
-   "rows": [
-    "contSet/contSet/decompose",
-    "contSet/contSet/eq",
-    "contSet/contSet/ne",
-    "contSet/contSet/times"
-   ]
+   "rows": []
   },
   "interval.sqrtCora": {
    "handler": "src/CORALean/Examples/Oracle/Ops/IntervalOps.lean: handleIntervalOp",
@@ -6002,10 +5927,6 @@
     "tests/global/oracle/test_lean_tensor_ops.cpp"
    ],
    "rows": [
-    "contSet/contSet/decompose",
-    "contSet/contSet/eq",
-    "contSet/contSet/ne",
-    "contSet/contSet/times",
     "contSet/interval/sqrt"
    ]
   },
@@ -6059,12 +5980,8 @@
     "tests/global/oracle/test_lean_cont_set.cpp"
    ],
    "rows": [
-    "contSet/contSet/decompose",
-    "contSet/contSet/eq",
-    "contSet/contSet/ne",
     "contSet/contSet/supportFunc",
-    "contSet/contSet/supportFunc_",
-    "contSet/contSet/times"
+    "contSet/contSet/supportFunc_"
    ]
   },
   "interval.supportFuncCora": {
@@ -6270,10 +6187,6 @@
     "tests/global/oracle/test_lean_tensor_ops.cpp"
    ],
    "rows": [
-    "contSet/contSet/decompose",
-    "contSet/contSet/eq",
-    "contSet/contSet/ne",
-    "contSet/contSet/times",
     "contSet/contSet/uminus",
     "contSet/interval/uminus"
    ]
@@ -6297,10 +6210,6 @@
     "tests/global/oracle/test_lean_tensor_ops.cpp"
    ],
    "rows": [
-    "contSet/contSet/decompose",
-    "contSet/contSet/eq",
-    "contSet/contSet/ne",
-    "contSet/contSet/times",
     "contSet/contSet/uplus",
     "contSet/interval/uplus"
    ]
@@ -6430,6 +6339,7 @@
    "status": "proven",
    "tests": [
     "tests/global/oracle/test_lean_cont_set.cpp",
+    "tests/global/oracle/test_lean_cont_set_generic.cpp",
     "tests/global/oracle/test_lean_interval_structure.cpp",
     "tests/global/oracle/test_lean_spec_analyzers.cpp"
    ],
@@ -7653,7 +7563,6 @@
    "rows": [
     "hybridDynamics/linearReset/eye",
     "hybridDynamics/linearReset/lift",
-    "hybridDynamics/location/instantReset",
     "hybridDynamics/nonlinearReset/lift",
     "hybridDynamics/parallelHybridAutomaton/locationProduct",
     "hybridDynamics/parallelHybridAutomaton/mergeInvariants",
@@ -7675,7 +7584,6 @@
    "rows": [
     "hybridDynamics/linearReset/eye",
     "hybridDynamics/linearReset/nonlinearReset",
-    "hybridDynamics/location/instantReset",
     "hybridDynamics/parallelHybridAutomaton/locationProduct",
     "hybridDynamics/parallelHybridAutomaton/mergeInvariants"
    ]
@@ -7695,7 +7603,6 @@
    "rows": [
     "hybridDynamics/linearReset/eye",
     "hybridDynamics/linearReset/resolve",
-    "hybridDynamics/location/instantReset",
     "hybridDynamics/nonlinearReset/resolve",
     "hybridDynamics/parallelHybridAutomaton/locationProduct",
     "hybridDynamics/parallelHybridAutomaton/mergeInvariants"
@@ -7716,7 +7623,6 @@
    "rows": [
     "hybridDynamics/linearReset/eye",
     "hybridDynamics/linearReset/synchronize",
-    "hybridDynamics/location/instantReset",
     "hybridDynamics/nonlinearReset/synchronize",
     "hybridDynamics/parallelHybridAutomaton/locationProduct",
     "hybridDynamics/parallelHybridAutomaton/mergeInvariants",
@@ -7889,7 +7795,8 @@
     "tests/global/oracle/test_lean_linear_sys_output_set.cpp"
    ],
    "rows": [
-    "contDynamics/linearSys/outputSet"
+    "contDynamics/linearSys/outputSet",
+    "contDynamics/linearSysDT/outputSet"
    ]
   },
   "linearSys.reach": {
@@ -10185,7 +10092,6 @@
    "rows": [
     "hybridDynamics/linearReset/eye",
     "hybridDynamics/linearReset/lift",
-    "hybridDynamics/location/instantReset",
     "hybridDynamics/nonlinearReset/lift",
     "hybridDynamics/parallelHybridAutomaton/locationProduct",
     "hybridDynamics/parallelHybridAutomaton/mergeInvariants",
@@ -10207,7 +10113,6 @@
    "rows": [
     "hybridDynamics/linearReset/eye",
     "hybridDynamics/linearReset/resolve",
-    "hybridDynamics/location/instantReset",
     "hybridDynamics/nonlinearReset/resolve",
     "hybridDynamics/parallelHybridAutomaton/locationProduct",
     "hybridDynamics/parallelHybridAutomaton/mergeInvariants"
@@ -10228,7 +10133,6 @@
    "rows": [
     "hybridDynamics/linearReset/eye",
     "hybridDynamics/linearReset/synchronize",
-    "hybridDynamics/location/instantReset",
     "hybridDynamics/nonlinearReset/synchronize",
     "hybridDynamics/parallelHybridAutomaton/locationProduct",
     "hybridDynamics/parallelHybridAutomaton/mergeInvariants",
@@ -10577,7 +10481,6 @@
    ],
    "rows": [
     "hybridDynamics/linearReset/eye",
-    "hybridDynamics/location/instantReset",
     "hybridDynamics/parallelHybridAutomaton/locationProduct",
     "hybridDynamics/parallelHybridAutomaton/mergeFlows",
     "hybridDynamics/parallelHybridAutomaton/mergeInvariants"
@@ -10597,7 +10500,6 @@
    ],
    "rows": [
     "hybridDynamics/linearReset/eye",
-    "hybridDynamics/location/instantReset",
     "hybridDynamics/parallelHybridAutomaton/locationProduct",
     "hybridDynamics/parallelHybridAutomaton/mergeInvariants",
     "hybridDynamics/parallelHybridAutomaton/mergeTransitionSets"
@@ -12467,10 +12369,6 @@
     "tests/global/oracle/test_lean_polytope.cpp"
    ],
    "rows": [
-    "contSet/contSet/decompose",
-    "contSet/contSet/eq",
-    "contSet/contSet/ne",
-    "contSet/contSet/times",
     "contSet/polytope/Inf"
    ]
   },
@@ -12499,10 +12397,6 @@
    ],
    "rows": [
     "contSet/contSet/and_",
-    "contSet/contSet/decompose",
-    "contSet/contSet/eq",
-    "contSet/contSet/ne",
-    "contSet/contSet/times",
     "contSet/polytope/and_",
     "contSet/polytope/constraints"
    ]
@@ -12595,10 +12489,6 @@
    ],
    "rows": [
     "contSet/contSet/center",
-    "contSet/contSet/decompose",
-    "contSet/contSet/eq",
-    "contSet/contSet/ne",
-    "contSet/contSet/times",
     "contSet/polytope/center",
     "contSet/zonotope/center"
    ]
@@ -12708,10 +12598,6 @@
    ],
    "rows": [
     "contSet/contSet/contains_",
-    "contSet/contSet/decompose",
-    "contSet/contSet/eq",
-    "contSet/contSet/ne",
-    "contSet/contSet/times",
     "contSet/interval/contains_",
     "contSet/polytope/contains_"
    ]
@@ -12773,10 +12659,6 @@
     "tests/global/oracle/test_lean_polytope.cpp"
    ],
    "rows": [
-    "contSet/contSet/decompose",
-    "contSet/contSet/eq",
-    "contSet/contSet/ne",
-    "contSet/contSet/times",
     "contSet/polytope/empty"
    ]
   },
@@ -12865,11 +12747,7 @@
     "tests/global/oracle/test_lean_polytope.cpp"
    ],
    "rows": [
-    "contSet/contSet/decompose",
-    "contSet/contSet/eq",
     "contSet/contSet/interval",
-    "contSet/contSet/ne",
-    "contSet/contSet/times",
     "contSet/polytope/interval"
    ]
   },
@@ -12884,11 +12762,7 @@
     "tests/global/oracle/test_lean_polytope_maps.cpp"
    ],
    "rows": [
-    "contSet/contSet/decompose",
-    "contSet/contSet/eq",
     "contSet/contSet/isBounded",
-    "contSet/contSet/ne",
-    "contSet/contSet/times",
     "contSet/polytope/isBounded"
    ]
   },
@@ -12910,11 +12784,7 @@
     "tests/global/oracle/test_lean_polytope_maps.cpp"
    ],
    "rows": [
-    "contSet/contSet/decompose",
-    "contSet/contSet/eq",
     "contSet/contSet/isFullDim",
-    "contSet/contSet/ne",
-    "contSet/contSet/times",
     "contSet/polytope/isFullDim"
    ]
   },
@@ -12950,14 +12820,9 @@
    "note": "no theorem about `Float.HPolytope.isequal`",
    "missing": "no theorem about `Float.HPolytope.isequal`",
    "tests": [
-    "tests/global/oracle/test_lean_cont_set.cpp",
     "tests/global/oracle/test_lean_polytope_maps.cpp"
    ],
    "rows": [
-    "contSet/contSet/decompose",
-    "contSet/contSet/eq",
-    "contSet/contSet/ne",
-    "contSet/contSet/times",
     "contSet/polytope/isequal"
    ]
   },
@@ -13041,11 +12906,7 @@
     "tests/global/oracle/test_lean_polytope_maps.cpp"
    ],
    "rows": [
-    "contSet/contSet/decompose",
-    "contSet/contSet/eq",
     "contSet/contSet/minus",
-    "contSet/contSet/ne",
-    "contSet/contSet/times",
     "contSet/polytope/minus"
    ]
   },
@@ -13070,11 +12931,7 @@
     "tests/global/oracle/test_lean_polytope_maps.cpp"
    ],
    "rows": [
-    "contSet/contSet/decompose",
-    "contSet/contSet/eq",
     "contSet/contSet/mtimes",
-    "contSet/contSet/ne",
-    "contSet/contSet/times",
     "contSet/polytope/mtimes"
    ]
   },
@@ -13216,16 +13073,9 @@
    ],
    "status": "proven",
    "tests": [
-    "tests/global/oracle/test_lean_cont_set.cpp",
     "tests/global/oracle/test_lean_polytope_maps.cpp"
    ],
    "rows": [
-    "contSet/contSet/decompose",
-    "contSet/contSet/eq",
-    "contSet/contSet/ne",
-    "contSet/contSet/projectHighDim_",
-    "contSet/contSet/projectOnHyperplane",
-    "contSet/contSet/times",
     "contSet/polytope/project",
     "contSet/polytope/projectHighDim"
    ]
@@ -13252,11 +13102,7 @@
     "tests/global/oracle/test_lean_polytope_maps.cpp"
    ],
    "rows": [
-    "contSet/contSet/decompose",
-    "contSet/contSet/eq",
-    "contSet/contSet/ne",
     "contSet/contSet/projectHighDim_",
-    "contSet/contSet/times",
     "contSet/polytope/project",
     "contSet/polytope/projectHighDim"
    ]
@@ -13382,12 +13228,8 @@
     "tests/global/oracle/test_lean_polytope_maps.cpp"
    ],
    "rows": [
-    "contSet/contSet/decompose",
-    "contSet/contSet/eq",
-    "contSet/contSet/ne",
     "contSet/contSet/supportFunc",
     "contSet/contSet/supportFunc_",
-    "contSet/contSet/times",
     "contSet/polytope/supportFunc_"
    ]
   },
@@ -15130,8 +14972,7 @@
    ],
    "rows": [
     "contSet/polyZonotope/taylm",
-    "contSet/taylm/conPolyZono",
-    "contSet/zonotope/taylm"
+    "contSet/taylm/conPolyZono"
    ]
   },
   "taylm.constant": {
@@ -15241,8 +15082,7 @@
     "tests/global/oracle/test_lean_taylm_poly_zonotope.cpp"
    ],
    "rows": [
-    "contSet/polyZonotope/taylm",
-    "contSet/zonotope/taylm"
+    "contSet/polyZonotope/taylm"
    ]
   },
   "taylm.fromRange": {
@@ -15278,10 +15118,9 @@
    "status": "proven",
    "note": "the handler runs `Zonotope.taylm`: the set of the models is the set of the zonotope",
    "tests": [
-    "tests/global/oracle/test_lean_taylm_poly_zonotope.cpp"
+    "tests/global/oracle/test_lean_taylm_from_zonotope.cpp"
    ],
    "rows": [
-    "contSet/polyZonotope/taylm",
     "contSet/zonotope/taylm"
    ]
   },
@@ -15410,8 +15249,7 @@
    ],
    "rows": [
     "contSet/polyZonotope/taylm",
-    "contSet/taylm/polyZonotope",
-    "contSet/zonotope/taylm"
+    "contSet/taylm/polyZonotope"
    ]
   },
   "taylm.power": {
@@ -15865,6 +15703,7 @@
    "status": "proven",
    "tests": [
     "tests/global/oracle/test_lean_linear_reset_evaluate.cpp",
+    "tests/global/oracle/test_lean_location_instant_reset.cpp",
     "tests/global/oracle/test_lean_parallel_hybrid_automaton.cpp"
    ],
    "rows": [
@@ -16350,10 +16189,6 @@
     "tests/global/oracle/test_lean_zonotope_set_operations.cpp"
    ],
    "rows": [
-    "contSet/contSet/decompose",
-    "contSet/contSet/eq",
-    "contSet/contSet/ne",
-    "contSet/contSet/times",
     "contSet/zonotope/abs",
     "hybridDynamics/linearReset/evaluate"
    ]
@@ -16377,10 +16212,6 @@
    ],
    "rows": [
     "contSet/contSet/and_",
-    "contSet/contSet/decompose",
-    "contSet/contSet/eq",
-    "contSet/contSet/ne",
-    "contSet/contSet/times",
     "hybridDynamics/linearReset/evaluate"
    ]
   },
@@ -16403,10 +16234,6 @@
     "tests/global/oracle/test_lean_zonotope_set_operations.cpp"
    ],
    "rows": [
-    "contSet/contSet/decompose",
-    "contSet/contSet/eq",
-    "contSet/contSet/ne",
-    "contSet/contSet/times",
     "contSet/zonotope/box",
     "contSet/zonotope/interval"
    ]
@@ -16443,10 +16270,6 @@
    ],
    "rows": [
     "contSet/contSet/center",
-    "contSet/contSet/decompose",
-    "contSet/contSet/eq",
-    "contSet/contSet/ne",
-    "contSet/contSet/times",
     "contSet/zonotope/center"
    ]
   },
@@ -16531,10 +16354,6 @@
    ],
    "rows": [
     "contSet/contSet/contains_",
-    "contSet/contSet/decompose",
-    "contSet/contSet/eq",
-    "contSet/contSet/ne",
-    "contSet/contSet/times",
     "contSet/interval/contains_",
     "contSet/zonotope/contains_",
     "contSet/zonotope/priv_reduceScale"
@@ -16701,11 +16520,7 @@
     "tests/global/oracle/test_lean_cont_set.cpp"
    ],
    "rows": [
-    "contSet/contSet/decompose",
-    "contSet/contSet/enlarge",
-    "contSet/contSet/eq",
-    "contSet/contSet/ne",
-    "contSet/contSet/times"
+    "contSet/contSet/enlarge"
    ]
   },
   "zonotope.exactPlus": {
@@ -16807,11 +16622,7 @@
     "tests/global/oracle/test_lean_zonotope_measures.cpp"
    ],
    "rows": [
-    "contSet/contSet/decompose",
-    "contSet/contSet/eq",
     "contSet/contSet/isBounded",
-    "contSet/contSet/ne",
-    "contSet/contSet/times",
     "contSet/zonotope/isBounded"
    ]
   },
@@ -16832,11 +16643,7 @@
     "tests/global/oracle/test_lean_zonotope_measures.cpp"
    ],
    "rows": [
-    "contSet/contSet/decompose",
-    "contSet/contSet/eq",
     "contSet/contSet/isFullDim",
-    "contSet/contSet/ne",
-    "contSet/contSet/times",
     "contSet/zonotope/isFullDim"
    ]
   },
@@ -16857,12 +16664,8 @@
     "tests/global/oracle/test_lean_cont_set.cpp"
    ],
    "rows": [
-    "contSet/contSet/decompose",
-    "contSet/contSet/eq",
     "contSet/contSet/isIntersecting",
-    "contSet/contSet/isIntersecting_",
-    "contSet/contSet/ne",
-    "contSet/contSet/times"
+    "contSet/contSet/isIntersecting_"
    ]
   },
   "zonotope.isIntersectingApprox": {
@@ -16917,7 +16720,7 @@
    ],
    "status": "proven",
    "tests": [
-    "tests/global/oracle/test_lean_cont_set.cpp",
+    "tests/global/oracle/test_lean_cont_set_generic.cpp",
     "tests/global/oracle/test_lean_zonotope_measures.cpp"
    ],
    "rows": [
@@ -17046,11 +16849,7 @@
     "tests/global/oracle/test_lean_cont_set.cpp"
    ],
    "rows": [
-    "contSet/contSet/decompose",
-    "contSet/contSet/eq",
-    "contSet/contSet/minus",
-    "contSet/contSet/ne",
-    "contSet/contSet/times"
+    "contSet/contSet/minus"
    ]
   },
   "zonotope.mtimes": {
@@ -17156,6 +16955,7 @@
    "tests": [
     "tests/global/oracle/test_lean_backend.cpp",
     "tests/global/oracle/test_lean_cont_set.cpp",
+    "tests/global/oracle/test_lean_cont_set_generic.cpp",
     "tests/global/oracle/test_lean_linear_reset_evaluate.cpp"
    ],
    "rows": [
@@ -17271,6 +17071,7 @@
    "tests": [
     "tests/global/oracle/test_lean_backend.cpp",
     "tests/global/oracle/test_lean_cont_set.cpp",
+    "tests/global/oracle/test_lean_cont_set_generic.cpp",
     "tests/global/oracle/test_lean_linear_reset_evaluate.cpp",
     "tests/global/oracle/test_lean_linear_sys_float_step.cpp"
    ],
@@ -17548,15 +17349,13 @@
    ],
    "status": "proven",
    "tests": [
-    "tests/global/oracle/test_lean_cont_set.cpp",
+    "tests/global/oracle/test_lean_cont_set_generic.cpp",
     "tests/global/oracle/test_lean_zonotope_project.cpp"
    ],
    "rows": [
     "contSet/contSet/decompose",
     "contSet/contSet/eq",
     "contSet/contSet/ne",
-    "contSet/contSet/projectHighDim_",
-    "contSet/contSet/projectOnHyperplane",
     "contSet/contSet/times",
     "contSet/zonotope/project"
    ]
@@ -17578,11 +17377,7 @@
     "tests/global/oracle/test_lean_zonotope_maps.cpp"
    ],
    "rows": [
-    "contSet/contSet/decompose",
-    "contSet/contSet/eq",
-    "contSet/contSet/ne",
     "contSet/contSet/projectHighDim_",
-    "contSet/contSet/times",
     "contSet/zonotope/projectHighDim_"
    ]
   },
@@ -17602,11 +17397,7 @@
     "tests/global/oracle/test_lean_cont_set.cpp"
    ],
    "rows": [
-    "contSet/contSet/decompose",
-    "contSet/contSet/eq",
-    "contSet/contSet/ne",
-    "contSet/contSet/projectOnHyperplane",
-    "contSet/contSet/times"
+    "contSet/contSet/projectOnHyperplane"
    ]
   },
   "zonotope.quadMapTri": {
@@ -17681,11 +17472,7 @@
     "tests/global/oracle/test_lean_zonotope_reduce_combastel.cpp"
    ],
    "rows": [
-    "contSet/contSet/decompose",
-    "contSet/contSet/eq",
-    "contSet/contSet/ne",
     "contSet/contSet/reduce",
-    "contSet/contSet/times",
     "contSet/zonotope/priv_reduceAdaptive",
     "contSet/zonotope/priv_reduceCombastel",
     "contSet/zonotope/priv_reduceGirard",
@@ -17900,12 +17687,8 @@
     "tests/global/oracle/test_lean_zonotope_support_function.cpp"
    ],
    "rows": [
-    "contSet/contSet/decompose",
-    "contSet/contSet/eq",
-    "contSet/contSet/ne",
     "contSet/contSet/supportFunc",
     "contSet/contSet/supportFunc_",
-    "contSet/contSet/times",
     "contSet/zonotope/supportFunc_"
    ]
   },
@@ -18508,9 +18291,22 @@
     }
    }
   },
+  "tests/global/oracle/test_lean_con_poly_zono_of_poly_zonotope.cpp": {
+   "ops": [
+    "conPolyZono.ofPolyZonotope"
+   ],
+   "certified": true,
+   "rows": {
+    "contSet/polyZonotope/conPolyZono": {
+     "ops": [
+      "conPolyZono.ofPolyZonotope"
+     ],
+     "certified": true
+    }
+   }
+  },
   "tests/global/oracle/test_lean_con_poly_zono_quad_rescale.cpp": {
    "ops": [
-    "conPolyZono.ofPolyZonotope",
     "conPolyZono.quadMap",
     "conPolyZono.rescale"
    ],
@@ -18524,14 +18320,6 @@
     },
     "contSet/conPolyZono/rescale": {
      "ops": [
-      "conPolyZono.rescale"
-     ],
-     "certified": false
-    },
-    "contSet/polyZonotope/conPolyZono": {
-     "ops": [
-      "conPolyZono.ofPolyZonotope",
-      "conPolyZono.quadMap",
       "conPolyZono.rescale"
      ],
      "certified": false
@@ -18856,11 +18644,9 @@
     "interval.isBounded",
     "interval.isFullDim",
     "interval.isIntersecting",
-    "interval.isequal",
     "interval.minkDiff",
     "interval.minus",
     "interval.mtimes",
-    "interval.project",
     "interval.projectHighDim",
     "interval.projectOnHyperplane",
     "interval.reduce",
@@ -18881,10 +18667,8 @@
     "polytope.interval",
     "polytope.isBounded",
     "polytope.isFullDim",
-    "polytope.isequal",
     "polytope.minus",
     "polytope.mtimes",
-    "polytope.project",
     "polytope.projectHighDim",
     "polytope.supportFunc",
     "zonotope.abs",
@@ -18896,17 +18680,15 @@
     "zonotope.isBounded",
     "zonotope.isFullDim",
     "zonotope.isIntersecting",
-    "zonotope.isequal",
     "zonotope.minus",
     "zonotope.mtimes",
     "zonotope.mtimesInterval",
-    "zonotope.project",
     "zonotope.projectHighDim",
     "zonotope.projectOnHyperplane",
     "zonotope.reduce",
     "zonotope.supportFunc"
    ],
-   "certified": false,
+   "certified": true,
    "rows": {
     "contSet/contSet/and_": {
      "ops": [
@@ -18932,136 +18714,12 @@
      ],
      "certified": true
     },
-    "contSet/contSet/decompose": {
-     "ops": [
-      "interval.abs",
-      "interval.and",
-      "interval.center",
-      "interval.contains",
-      "interval.enlarge",
-      "interval.isBounded",
-      "interval.isFullDim",
-      "interval.isIntersecting",
-      "interval.isequal",
-      "interval.minkDiff",
-      "interval.minus",
-      "interval.mtimes",
-      "interval.project",
-      "interval.projectHighDim",
-      "interval.projectOnHyperplane",
-      "interval.reduce",
-      "interval.round",
-      "interval.sign",
-      "interval.signCora",
-      "interval.sqrt",
-      "interval.sqrtCora",
-      "interval.supportFunc",
-      "interval.uminus",
-      "interval.uplus",
-      "interval.zonotope",
-      "polytope.Inf",
-      "polytope.and",
-      "polytope.center",
-      "polytope.contains",
-      "polytope.empty",
-      "polytope.interval",
-      "polytope.isBounded",
-      "polytope.isFullDim",
-      "polytope.isequal",
-      "polytope.minus",
-      "polytope.mtimes",
-      "polytope.project",
-      "polytope.projectHighDim",
-      "polytope.supportFunc",
-      "zonotope.abs",
-      "zonotope.and",
-      "zonotope.box",
-      "zonotope.center",
-      "zonotope.contains",
-      "zonotope.enlarge",
-      "zonotope.isBounded",
-      "zonotope.isFullDim",
-      "zonotope.isIntersecting",
-      "zonotope.isequal",
-      "zonotope.minus",
-      "zonotope.mtimes",
-      "zonotope.mtimesInterval",
-      "zonotope.project",
-      "zonotope.projectHighDim",
-      "zonotope.projectOnHyperplane",
-      "zonotope.reduce",
-      "zonotope.supportFunc"
-     ],
-     "certified": false
-    },
     "contSet/contSet/enlarge": {
      "ops": [
       "interval.enlarge",
       "zonotope.enlarge"
      ],
      "certified": true
-    },
-    "contSet/contSet/eq": {
-     "ops": [
-      "interval.abs",
-      "interval.and",
-      "interval.center",
-      "interval.contains",
-      "interval.enlarge",
-      "interval.isBounded",
-      "interval.isFullDim",
-      "interval.isIntersecting",
-      "interval.isequal",
-      "interval.minkDiff",
-      "interval.minus",
-      "interval.mtimes",
-      "interval.project",
-      "interval.projectHighDim",
-      "interval.projectOnHyperplane",
-      "interval.reduce",
-      "interval.round",
-      "interval.sign",
-      "interval.signCora",
-      "interval.sqrt",
-      "interval.sqrtCora",
-      "interval.supportFunc",
-      "interval.uminus",
-      "interval.uplus",
-      "interval.zonotope",
-      "polytope.Inf",
-      "polytope.and",
-      "polytope.center",
-      "polytope.contains",
-      "polytope.empty",
-      "polytope.interval",
-      "polytope.isBounded",
-      "polytope.isFullDim",
-      "polytope.isequal",
-      "polytope.minus",
-      "polytope.mtimes",
-      "polytope.project",
-      "polytope.projectHighDim",
-      "polytope.supportFunc",
-      "zonotope.abs",
-      "zonotope.and",
-      "zonotope.box",
-      "zonotope.center",
-      "zonotope.contains",
-      "zonotope.enlarge",
-      "zonotope.isBounded",
-      "zonotope.isFullDim",
-      "zonotope.isIntersecting",
-      "zonotope.isequal",
-      "zonotope.minus",
-      "zonotope.mtimes",
-      "zonotope.mtimesInterval",
-      "zonotope.project",
-      "zonotope.projectHighDim",
-      "zonotope.projectOnHyperplane",
-      "zonotope.reduce",
-      "zonotope.supportFunc"
-     ],
-     "certified": false
     },
     "contSet/contSet/interval": {
      "ops": [
@@ -19122,85 +18780,17 @@
      ],
      "certified": true
     },
-    "contSet/contSet/ne": {
-     "ops": [
-      "interval.abs",
-      "interval.and",
-      "interval.center",
-      "interval.contains",
-      "interval.enlarge",
-      "interval.isBounded",
-      "interval.isFullDim",
-      "interval.isIntersecting",
-      "interval.isequal",
-      "interval.minkDiff",
-      "interval.minus",
-      "interval.mtimes",
-      "interval.project",
-      "interval.projectHighDim",
-      "interval.projectOnHyperplane",
-      "interval.reduce",
-      "interval.round",
-      "interval.sign",
-      "interval.signCora",
-      "interval.sqrt",
-      "interval.sqrtCora",
-      "interval.supportFunc",
-      "interval.uminus",
-      "interval.uplus",
-      "interval.zonotope",
-      "polytope.Inf",
-      "polytope.and",
-      "polytope.center",
-      "polytope.contains",
-      "polytope.empty",
-      "polytope.interval",
-      "polytope.isBounded",
-      "polytope.isFullDim",
-      "polytope.isequal",
-      "polytope.minus",
-      "polytope.mtimes",
-      "polytope.project",
-      "polytope.projectHighDim",
-      "polytope.supportFunc",
-      "zonotope.abs",
-      "zonotope.and",
-      "zonotope.box",
-      "zonotope.center",
-      "zonotope.contains",
-      "zonotope.enlarge",
-      "zonotope.isBounded",
-      "zonotope.isFullDim",
-      "zonotope.isIntersecting",
-      "zonotope.isequal",
-      "zonotope.minus",
-      "zonotope.mtimes",
-      "zonotope.mtimesInterval",
-      "zonotope.project",
-      "zonotope.projectHighDim",
-      "zonotope.projectOnHyperplane",
-      "zonotope.reduce",
-      "zonotope.supportFunc"
-     ],
-     "certified": false
-    },
     "contSet/contSet/projectHighDim_": {
      "ops": [
-      "interval.project",
       "interval.projectHighDim",
-      "polytope.project",
       "polytope.projectHighDim",
-      "zonotope.project",
       "zonotope.projectHighDim"
      ],
      "certified": true
     },
     "contSet/contSet/projectOnHyperplane": {
      "ops": [
-      "interval.project",
       "interval.projectOnHyperplane",
-      "polytope.project",
-      "zonotope.project",
       "zonotope.projectOnHyperplane"
      ],
      "certified": true
@@ -19228,68 +18818,6 @@
      ],
      "certified": true
     },
-    "contSet/contSet/times": {
-     "ops": [
-      "interval.abs",
-      "interval.and",
-      "interval.center",
-      "interval.contains",
-      "interval.enlarge",
-      "interval.isBounded",
-      "interval.isFullDim",
-      "interval.isIntersecting",
-      "interval.isequal",
-      "interval.minkDiff",
-      "interval.minus",
-      "interval.mtimes",
-      "interval.project",
-      "interval.projectHighDim",
-      "interval.projectOnHyperplane",
-      "interval.reduce",
-      "interval.round",
-      "interval.sign",
-      "interval.signCora",
-      "interval.sqrt",
-      "interval.sqrtCora",
-      "interval.supportFunc",
-      "interval.uminus",
-      "interval.uplus",
-      "interval.zonotope",
-      "polytope.Inf",
-      "polytope.and",
-      "polytope.center",
-      "polytope.contains",
-      "polytope.empty",
-      "polytope.interval",
-      "polytope.isBounded",
-      "polytope.isFullDim",
-      "polytope.isequal",
-      "polytope.minus",
-      "polytope.mtimes",
-      "polytope.project",
-      "polytope.projectHighDim",
-      "polytope.supportFunc",
-      "zonotope.abs",
-      "zonotope.and",
-      "zonotope.box",
-      "zonotope.center",
-      "zonotope.contains",
-      "zonotope.enlarge",
-      "zonotope.isBounded",
-      "zonotope.isFullDim",
-      "zonotope.isIntersecting",
-      "zonotope.isequal",
-      "zonotope.minus",
-      "zonotope.mtimes",
-      "zonotope.mtimesInterval",
-      "zonotope.project",
-      "zonotope.projectHighDim",
-      "zonotope.projectOnHyperplane",
-      "zonotope.reduce",
-      "zonotope.supportFunc"
-     ],
-     "certified": false
-    },
     "contSet/contSet/uminus": {
      "ops": [
       "interval.uminus"
@@ -19315,6 +18843,73 @@
       "interval.center",
       "polytope.center",
       "zonotope.center"
+     ],
+     "certified": true
+    }
+   }
+  },
+  "tests/global/oracle/test_lean_cont_set_generic.cpp": {
+   "ops": [
+    "interval.isequal",
+    "interval.mtimes",
+    "interval.project",
+    "interval.zonotope",
+    "zonotope.isequal",
+    "zonotope.mtimes",
+    "zonotope.mtimesInterval",
+    "zonotope.project"
+   ],
+   "certified": true,
+   "rows": {
+    "contSet/contSet/decompose": {
+     "ops": [
+      "interval.isequal",
+      "interval.mtimes",
+      "interval.project",
+      "interval.zonotope",
+      "zonotope.isequal",
+      "zonotope.mtimes",
+      "zonotope.mtimesInterval",
+      "zonotope.project"
+     ],
+     "certified": true
+    },
+    "contSet/contSet/eq": {
+     "ops": [
+      "interval.isequal",
+      "interval.mtimes",
+      "interval.project",
+      "interval.zonotope",
+      "zonotope.isequal",
+      "zonotope.mtimes",
+      "zonotope.mtimesInterval",
+      "zonotope.project"
+     ],
+     "certified": true
+    },
+    "contSet/contSet/ne": {
+     "ops": [
+      "interval.isequal",
+      "interval.mtimes",
+      "interval.project",
+      "interval.zonotope",
+      "zonotope.isequal",
+      "zonotope.mtimes",
+      "zonotope.mtimesInterval",
+      "zonotope.project"
+     ],
+     "certified": true
+    },
+    "contSet/contSet/times": {
+     "ops": [
+      "interval.isequal",
+      "interval.mtimes",
+      "interval.project",
+      "interval.zonotope",
+      "zonotope.isequal",
+      "zonotope.mtimes",
+      "zonotope.mtimesInterval",
+      "zonotope.project"
      ],
      "certified": true
     }
@@ -21887,6 +21482,12 @@
       "linearSys.outputSet"
      ],
      "certified": true
+    },
+    "contDynamics/linearSysDT/outputSet": {
+     "ops": [
+      "linearSys.outputSet"
+     ],
+     "certified": true
     }
    }
   },
@@ -22199,6 +21800,20 @@
     "coracpp/location/guard_test": {
      "ops": [
       "polytope.isIntersecting"
+     ],
+     "certified": true
+    }
+   }
+  },
+  "tests/global/oracle/test_lean_location_instant_reset.cpp": {
+   "ops": [
+    "transition.jump"
+   ],
+   "certified": true,
+   "rows": {
+    "hybridDynamics/location/instantReset": {
+     "ops": [
+      "transition.jump"
      ],
      "certified": true
     }
@@ -23826,23 +23441,6 @@
      "ops": [
       "linearReset.synchronize",
       "nonlinearReset.synchronize"
-     ],
-     "certified": false
-    },
-    "hybridDynamics/location/instantReset": {
-     "ops": [
-      "global.expr",
-      "hybridAutomaton.reach",
-      "linearReset.lift",
-      "linearReset.nonlinearReset",
-      "linearReset.resolve",
-      "linearReset.synchronize",
-      "nonlinearReset.lift",
-      "nonlinearReset.resolve",
-      "nonlinearReset.synchronize",
-      "parallelHybridAutomaton.mergeFlows",
-      "parallelHybridAutomaton.mergeTransitionSets",
-      "transition.jump"
      ],
      "certified": false
     },
@@ -26375,6 +25973,20 @@
     }
    }
   },
+  "tests/global/oracle/test_lean_taylm_from_zonotope.cpp": {
+   "ops": [
+    "taylm.fromZonotope"
+   ],
+   "certified": true,
+   "rows": {
+    "contSet/zonotope/taylm": {
+     "ops": [
+      "taylm.fromZonotope"
+     ],
+     "certified": true
+    }
+   }
+  },
   "tests/global/oracle/test_lean_taylm_functions.cpp": {
    "ops": [
     "taylm.acos",
@@ -26523,7 +26135,6 @@
    "ops": [
     "taylm.conPolyZono",
     "taylm.fromPolyZonotope",
-    "taylm.fromZonotope",
     "taylm.polyZonotope"
    ],
    "certified": false,
@@ -26532,7 +26143,6 @@
      "ops": [
       "taylm.conPolyZono",
       "taylm.fromPolyZonotope",
-      "taylm.fromZonotope",
       "taylm.polyZonotope"
      ],
      "certified": false
@@ -26545,15 +26155,6 @@
     },
     "contSet/taylm/polyZonotope": {
      "ops": [
-      "taylm.polyZonotope"
-     ],
-     "certified": false
-    },
-    "contSet/zonotope/taylm": {
-     "ops": [
-      "taylm.conPolyZono",
-      "taylm.fromPolyZonotope",
-      "taylm.fromZonotope",
       "taylm.polyZonotope"
      ],
      "certified": false
