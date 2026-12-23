@@ -15,6 +15,7 @@
 #include "cora/global/rng.h"
 #include "cora/global/settings.h"
 #include "cora/global/tensor/tensor.h"
+#include "cora/global/tensor/tolerance.h"
 #include "cora/sets/registry.h"
 #include "cora/sets/set.h"
 #include "cora/sets/zono_bundle/zono_bundle.h"
@@ -88,8 +89,9 @@ void sampled_points(const std::string &b) {
     Tensor x0, y0;
     const ZonoBundle bundle = test::random_zono_bundle(rng, 3, 3, 4, &x0);
     const Tensor points = test::bundle_points(bundle, rng, 10, x0);
-    check(bundle.contains(points).all() && bundle.contains(points, "exact:zonotope").all() &&
-              bundle.contains(points, "exact:polytope").all(),
+    check(bundle.contains(points, "exact", default_tol(DType::float64)).all() &&
+              bundle.contains(points, "exact:zonotope", default_tol(DType::float64)).all() &&
+              bundle.contains(points, "exact:polytope", default_tol(DType::float64)).all(),
           b + ": sampled points");
     const Zonotope other = test::random_zono_bundle(rng, 3, 1, 4, &y0).zonotopes()[0];
     check(bundle.contains(bundle.intersect(other)) &&

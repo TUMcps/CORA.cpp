@@ -82,7 +82,9 @@ void special_zonotopes(const std::string &b) {
     check(!box.contains(Interval(vec({-0.5, -0.5}), vec({0.5, 1.5}))),
           b + ": a box, not a larger interval");
     const Zonotope segment(vec({0.0, 0.0}), Tensor({{1.0, 1.0}}));
-    check(segment.contains(vec({0.5, 0.5})).all(), b + ": a segment holds its points");
+    // a segment has no exact test: within the tolerance
+    check(segment.contains(vec({0.5, 0.5}), "exact", default_tol(DType::float64)).all(),
+          b + ": a segment holds its points");
     check(!segment.contains(vec({0.5, 0.6})).all(), b + ": and no other");
 }
 
@@ -118,7 +120,10 @@ void scaled_copies(const std::string &b) {
             check(!Z.contains(outside, method), b + ": 1.1 Z not in Z, " + method);
         }
         check(Z.contains(Z.rand_point(20, rng)).all(), b + ": sampled points are in");
-        check(Z.contains(Z.rand_point(20, "extreme", rng)).all(), b + ": extreme points are in");
+        // a point of the boundary, computed with rounding
+        check(Z.contains(Z.rand_point(20, "extreme", rng), "exact", default_tol(DType::float64))
+                  .all(),
+              b + ": extreme points are in");
     }
 }
 

@@ -15,6 +15,7 @@
 #include "cora/global/rng.h"
 #include "cora/global/settings.h"
 #include "cora/global/tensor/tensor.h"
+#include "cora/global/tensor/tolerance.h"
 #include "cora/sets/zono_bundle/zono_bundle.h"
 #include "testing.h"
 #include "zono_bundle_testing.h"
@@ -57,7 +58,8 @@ void split_property(const std::string &b) {
     bool covered = true;
     for (int64_t k = 0; k < points.shape()[0]; ++k) {
         const Tensor p = points.slice(-2, k, k + 1);
-        covered = covered && (low.contains(p) || high.contains(p));
+        covered = covered && (low.contains(p, "exact", default_tol(DType::float64)).all() ||
+                              high.contains(p, "exact", default_tol(DType::float64)).all());
     }
     check(covered, b + ": the pieces cover the bundle");
 }

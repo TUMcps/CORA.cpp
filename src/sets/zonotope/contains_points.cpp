@@ -1,10 +1,10 @@
 // contains_points - whether a zonotope contains points or matrices
 //
-// A point is in Z if the norm of the point relative to the center is at most 1 + tol, decided by
-// certificates and a linear program (priv_contains_points), up to the repository tolerance unless
-// the caller gives one: no proof. At tol 0 the exact tests of priv_contains_facets decide boxes,
-// and below dimension 4 (or "exact:polymax") the facets. A matrix zonotope holds the matrices of
-// its shape as the stacked points. Not for a batch. Data that is not finite is refused
+// Without a tolerance the exact tests of priv_contains_facets decide boxes, and below dimension 4
+// (or "exact:polymax") the facets; else, and with a given tol, a point is in Z if the norm of the
+// point relative to the center is at most 1 + tol, by certificates and a linear program
+// (priv_contains_points), in rounded arithmetic. A matrix zonotope holds the matrices of its shape
+// as the stacked points. Not for a batch. Data that is not finite is refused
 // (Error::reach_set_explosion). A set in a zonotope is in contains.
 //
 // Syntax:
@@ -16,8 +16,7 @@
 //           Z - a zonotope of dimension n, not a batch
 //           p - points (..., n), one per row; for a matrix zonotope (r, c) or (N, r, c)
 //           method - "exact" (default), "exact:venum", "exact:polymax" or "approx"
-//           tol - how far a point may lie outside; optional, default: the repository tolerance
-//             (docs/architecture.md)
+//           tol - how far a point may lie outside; optional, default 0
 //
 // Outputs:
 //           mask - one flag per point (...), of the shape of p without its last axis
@@ -146,8 +145,8 @@ Mask Zonotope::contains(const Tensor &p, const std::string &method, Tol tol_arg)
 
     // 1. a NaN or an infinite entry has no answer
     aux_check_finite(*this, p);
-    // 2. tolerance
-    const double tol = resolve_tol(tol_arg, c_.dtype());
+    // 2. tolerance: exact unless the caller, or a ToleranceScope, gives one
+    const double tol = resolve_tol(tol_arg || current_tolerance() ? tol_arg : Tol(0.0), c_.dtype());
     // 3. matrices in a matrix zonotope: one set, matrices of its shape
     if (elem_rank_ == 2) {
         return aux_contains_matrices(*this, p, method, tol);

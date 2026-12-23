@@ -210,8 +210,8 @@ class Interval : public ContSet {
     Tensor center() const;
 
     /// Whether the point p (..., n), or the matrix p (..., r, c) of an interval matrix, is in
-    /// the interval enlarged by tol in every entry (as within_tol): a mask of the batch shape,
-    /// false for an empty member. tol default: the repository tolerance (docs/architecture.md).
+    /// the interval, exactly; a given tol enlarges every entry. A mask of the batch shape,
+    /// false for an empty member.
     Mask contains(const Tensor &p, Tol tol = std::nullopt) const;
 
     /// The same with a method, "exact" or "approx" (both answer exactly).

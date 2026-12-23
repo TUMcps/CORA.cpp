@@ -88,7 +88,8 @@ class SyntaxTreeNodes(unittest.TestCase):
                 lo, hi = np.array(x0) - 0.25, np.array(x0) + 0.25
                 J = ls.tighten_domain(cora.sets.Interval(lo, hi))
                 self.assertIsNotNone(J)
-                self.assertTrue(J.contains(np.array(x0)))
+                # x0 is computed with rounding: within the tolerance
+                self.assertTrue(J.contains(np.array(x0), tol=cora.default_tol()))
 
     def test_narrowing(self):
         # a monotone function narrows the box to its root
