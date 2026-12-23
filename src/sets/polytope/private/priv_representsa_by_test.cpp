@@ -136,7 +136,9 @@ bool aux_is_interval(const Polytope &P, double tol) {
 /// the equalities are one.
 bool aux_is_con_hyperplane(const Polytope &P, double tol) {
     HostH H = priv_host_h(P.constraints());
-    if (H.Ae.size() == 1) {
+    // one equality that is a hyperplane: 0'x = 0 is all of R^n, and 0'x = b no point
+    if (H.Ae.size() == 1 &&
+        std::any_of(H.Ae[0].begin(), H.Ae[0].end(), [](double a) { return a != 0; })) {
         return true;
     }
     if (priv_compact_zeros(H, tol)) {
