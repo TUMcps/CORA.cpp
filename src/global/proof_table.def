@@ -2605,9 +2605,8 @@ PROOF_ROW(
 PROOF_ROW("contDynamics/contDynamics/priv_abstrerr_poly", "", "nonlinearSys.linReachPoly")
 PROOF_ROW(
     "contDynamics/contDynamics/reach",
-    "the test runs NonlinearSys::reach, the executed files are the reach of parametric and DAE "
-    "systems, without a theorem",
-    "nonlinearSys.reach nonlinearSys.reachAdaptive")
+    "",
+    "linParamSys.reachZono nonlinDASys.reach nonlinearSys.reach nonlinearSys.reachAdaptive")
 PROOF_ROW("contDynamics/linParamSys/initReach", "", "linParamSys.reachZono")
 PROOF_ROW("contDynamics/linParamSys/post", "", "linParamSys.reachZono")
 PROOF_ROW("contDynamics/linParamSys/priv_inputSolution", "", "linParamSys.inputSeries")
@@ -2731,6 +2730,8 @@ PROOF_ROW(
     "contDynamics/neurNetContrSys/verify",
     "",
     "neurNetContrSys.verify neurNetContrSys.verifyReach neurNetContrSys.verifyReachPoly")
+PROOF_ROW("contDynamics/nonlinDASys/initReach", "", "nonlinDASys.reach")
+PROOF_ROW("contDynamics/nonlinDASys/post", "", "nonlinDASys.reach")
 PROOF_ROW(
     "contDynamics/nonlinearSys/initReach",
     "",

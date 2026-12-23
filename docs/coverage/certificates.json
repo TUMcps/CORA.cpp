@@ -6205,6 +6205,7 @@
     "tests/global/oracle/test_lean_lin_param_reach_zono.cpp"
    ],
    "rows": [
+    "contDynamics/contDynamics/reach",
     "contDynamics/linParamSys/initReach",
     "contDynamics/linParamSys/post",
     "others/matZonotope/expmOneParam"
@@ -8649,6 +8650,9 @@
     "tests/global/oracle/test_lean_nonlin_das_sys_reach.cpp"
    ],
    "rows": [
+    "contDynamics/contDynamics/reach",
+    "contDynamics/nonlinDASys/initReach",
+    "contDynamics/nonlinDASys/post",
     "coracpp/nonlinDASys/reach"
    ]
   },
@@ -19008,6 +19012,12 @@
    ],
    "certified": true,
    "rows": {
+    "contDynamics/contDynamics/reach": {
+     "ops": [
+      "linParamSys.reachZono"
+     ],
+     "certified": true
+    },
     "contDynamics/linParamSys/initReach": {
      "ops": [
       "linParamSys.reachZono"
@@ -20670,6 +20680,24 @@
    ],
    "certified": true,
    "rows": {
+    "contDynamics/contDynamics/reach": {
+     "ops": [
+      "nonlinDASys.reach"
+     ],
+     "certified": true
+    },
+    "contDynamics/nonlinDASys/initReach": {
+     "ops": [
+      "nonlinDASys.reach"
+     ],
+     "certified": true
+    },
+    "contDynamics/nonlinDASys/post": {
+     "ops": [
+      "nonlinDASys.reach"
+     ],
+     "certified": true
+    },
     "coracpp/nonlinDASys/reach": {
      "ops": [
       "nonlinDASys.reach"
@@ -20758,7 +20786,7 @@
       "nonlinearSys.reach",
       "nonlinearSys.reachAdaptive"
      ],
-     "certified": false
+     "certified": true
     },
     "contDynamics/nonlinearSys/reach_adaptive": {
      "ops": [
@@ -20822,7 +20850,7 @@
      "ops": [
       "nonlinearSys.reach"
      ],
-     "certified": false
+     "certified": true
     },
     "contDynamics/nonlinearSys/initReach": {
      "ops": [
