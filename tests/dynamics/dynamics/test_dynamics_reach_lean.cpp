@@ -1,10 +1,9 @@
 // test_dynamics_reach_lean - the algorithms of the ARCH-COMP benchmarks that need e^{A dt}
 //
-// On the lean backend, which has no matrix exponential, the steps of "poly", of "lin" at tensor
-// order 3 on a polynomial zonotope and of the DAE linearization enclose e^{A dt}, and the
-// reach-avoid verification with zonotopes takes its witnesses from an exponential that only tunes.
-// Each raised "the lean backend has no expm" before. Properties: trajectories stay in the sets,
-// which agree with eigen's up to the radius of the enclosure; the verdicts are eigen's.
+// The steps of "poly", of "lin" at tensor order 3 on a polynomial zonotope and of the DAE
+// linearization take e^{A dt} on the lean backend as on every other, and the reach-avoid
+// verification with zonotopes takes its witnesses from an exponential that only tunes. Properties:
+// trajectories stay in the sets, which agree with eigen's; the verdicts are eigen's.
 
 // Authors:       Claude Sonnet 5.6
 // Written:       23-December-2026

@@ -51,12 +51,10 @@
 #include "cora/dynamics/nonlinear_sys/nonlinear_sys.h"
 #include "cora/global/error.h"
 #include "cora/global/tensor/tensor.h"
-#include "cora/sets/interval/interval.h"
 #include "cora/sets/poly_zonotope/poly_zonotope.h"
 #include "dynamics/linear_sys/private/priv_block.h"
 #include "dynamics/linear_sys/private/priv_closed_form_step.h"
 #include "dynamics/linear_sys/private/priv_steps.h"
-#include "dynamics/linear_sys/private/priv_taylor_lin_sys.h"
 #include "dynamics/nonlinear_sys/private/priv.h"
 #include "dynamics/nonlinear_sys/private/priv_adaptive.h"
 #include "dynamics/nonlinear_sys/private/priv_domain.h"
@@ -154,19 +152,6 @@ PolyNonlinearStep aux_lean_step(const NonlinearSys &sys, const PolyZonotope &R, 
 
 // ===========================================  MAIN  =========================================== //
 
-PolyZonotope priv_poly_exp_map(TaylorLinSys &taylor, double dt, const PolyZonotope &Z,
-                               bool change) {
-    // 1. the lean backend: the enclosure, mid and radius apart
-    if (taylor.encloses()) {
-        const Interval E = taylor.e_adt_enclosure(dt);
-        const Tensor I = taylor.A().eye_like();
-        return priv_poly_interval_map(change ? Interval::matrix(E.inf() - I, E.sup() - I) : E, Z);
-    }
-    // 2. else the exponential
-    const Tensor E = taylor.e_adt(dt);
-    return Z.linear_map(change ? E - E.eye_like() : E);
-}
-
 PolyStepPieces::PolyStepPieces(const NonlinearSys &sys, const PolyZonotope &R,
                                const std::optional<Zonotope> &U, double dt, int eta)
     : lin(sys.linearize_impl(R.center(), U, dt)), R_delta(R.plus(lin.x_star * -1.0)),
@@ -175,8 +160,8 @@ PolyStepPieces::PolyStepPieces(const NonlinearSys &sys, const PolyZonotope &R,
       Pu(priv_particular_constant(lin.sys, taylor, blocks,
                                   Zonotope(lin.u_const, lin.u_const.zeros_like({0, sys.dim()})), dt,
                                   eta)),
-      R_tp(priv_poly_exp_map(taylor, dt, R_delta).plus(Pu.time_point[0]).plus(PU)),
-      R_ti(R_delta.enclose(priv_poly_exp_map(taylor, dt, R_delta).plus(Pu.time_point[0]))
+      R_tp(R_delta.linear_map(taylor.e_adt(dt)).plus(Pu.time_point[0]).plus(PU)),
+      R_ti(R_delta.enclose(R_delta.linear_map(taylor.e_adt(dt)).plus(Pu.time_point[0]))
                .plus(R_delta.linear_map(lin.sys.correction_matrix_state(dt, eta)))
                .plus(PU + Pu.input_curvature[0])) {
     // 1. the dynamics are defined at the expansion point

@@ -57,14 +57,6 @@ class TaylorLinSys {
     /// e^{A dt} uncached: Tensor::expm of A dt, or the function set_expm gave (the lean backend has
     /// no matrix exponential; its tests pass eigen's in).
     Tensor expm(double dt) const;
-
-    /// [e^{A dt}] by scaling and squaring (priv_exp_squaring), cached: what the steps take instead
-    /// of e_adt where encloses(); not_converged if A dt is too large for it.
-    sets::Interval e_adt_enclosure(double dt);
-
-    /// Whether the steps enclose e^{A dt}: one matrix on the lean backend, which has no
-    /// Tensor::expm, and no function set_expm gave.
-    bool encloses() const;
     void set_expm(const std::function<Tensor(double)> &expm);
 
     /// e^{A dt} if it is cached; insert_e_adt caches a value computed elsewhere.
@@ -90,7 +82,7 @@ class TaylorLinSys {
         double dt;
         std::vector<double> dtoverfac;
         std::optional<Tensor> e_adt;
-        std::optional<sets::Interval> F, G, e_box;
+        std::optional<sets::Interval> F, G;
     };
 
     /// The cache entry for dt, created if needed; or null when only reading.
