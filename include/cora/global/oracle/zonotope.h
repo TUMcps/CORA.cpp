@@ -263,6 +263,11 @@ class Zonotope {
 
     /// Whether the zonotope intersects another set.
     Certified is_intersecting(const Zonotope &Z2, double tol = 0) const;
+
+    /// Whether the direction y (n, 1) proves that no point of this set is within tol of a point of
+    /// Z2 in every coordinate (`zonotope.separates`); false refutes nothing.
+    bool separates(const Zonotope &Z2, const Tensor &y, double tol) const;
+
     /// CORA's isIntersecting_(Z, S, 'approx', tol): false (certain) if the interval enclosures are
     /// apart.
     bool is_intersecting_approx(const Zonotope &Z2, double tol) const;

@@ -4,10 +4,10 @@
 // contains with the tolerance tol, whatever the method. Not a batch.
 //
 // "exact" is a linear program. While its answers are checked (linprog_checked: by default on the
-// lean backend), false comes only with a proof: a direction y with
-// y'(c2 - c1) > |[G1 G2 tol I]'y|_1, which the program suggests and a sum in directed rounding
-// checks. Without one the answer is true: sets that are closer than the solver's tolerances can be
-// called intersecting. Unchecked, both answers are the solver's within its tolerance.
+// lean backend), false comes only with a proof: a direction y with y'(c2 - c1) > |[G1 G2 tol
+// I]'y|_1, which the program suggests and priv_separates checks in directed rounding. Without one
+// the answer is true: sets closer than the solver's tolerances can be called intersecting.
+// Unchecked, both answers are the solver's within its tolerance.
 //
 // NaN or an infinite entry in a center, a generator or a point is Error::reach_set_explosion, a NaN
 // in an interval too. The infinite ends of an interval are meant.
@@ -36,9 +36,9 @@
 //
 // See also: contains, intersect
 
-// Authors:       Claude Sonnet 5.5, Claude Opus 5.5
+// Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Claude Sonnet 5.6
 // Written:       03-November-2026
-// Last update:   22-December-2026
+// Last update:   23-December-2026
 // Reviewed:      ---
 
 // CORA authors: Niklas Kochdumper
@@ -54,14 +54,12 @@
 #include "cora/sets/interval/interval.h"
 #include "cora/sets/mask.h"
 #include "cora/sets/zonotope/zonotope.h"
-#include "global/scalar_interval.h"
 #include "sets/cont_set/private/priv_check_finite.h"
 #include "sets/zonotope/private/priv.h"
 
 #include <algorithm>
 #include <cmath>
 #include <cstddef>
-#include <cstdint>
 #include <limits>
 #include <string>
 #include <vector>
@@ -82,39 +80,6 @@ bool aux_boxes_overlap(const Zonotope &Z, const Interval &S, double tol) {
 
 
 // A separating direction --------------------------------------------------------------------------
-
-/// Whether y proves that c1 + G beta = c2, |beta| <= 1, has no solution: y'(c2 - c1) > |G'y|_1,
-/// the left side rounded down and the right side up.
-bool aux_separates(const std::vector<double> &y, const HostZonotope &Z,
-                   const std::vector<double> &c2) {
-    using cora::detail::add_down, cora::detail::add_up;
-    using cora::detail::mul_down, cora::detail::mul_up;
-    using cora::detail::sub_down, cora::detail::sub_up;
-    if (int64_t(y.size()) != Z.n) {
-        return false;
-    }
-    // 1. y'(c2 - c1), each difference by its end that gives the smaller product
-    double distance = 0, reach = 0;
-    for (std::size_t i = 0; i < y.size(); ++i) {
-        const double d = y[i] < 0 ? sub_up(c2[i], Z.c[i]) : sub_down(c2[i], Z.c[i]);
-        distance = add_down(distance, mul_down(y[i], d));
-    }
-    // 2. the sum of |y'g| over the generators
-    for (int64_t j = 0; j < Z.m; ++j) {
-        double lo = 0, hi = 0;
-        for (int64_t i = 0; i < Z.n; ++i) {
-            const double g = Z.G[std::size_t(i * Z.m + j)];
-            lo = add_down(lo, mul_down(y[std::size_t(i)], g));
-            hi = add_up(hi, mul_up(y[std::size_t(i)], g));
-        }
-        if (std::isnan(lo) || std::isnan(hi)) {
-            return false;
-        }
-        reach = add_up(reach, std::max(-lo, hi));
-    }
-    // 3. strictly farther; an overflow is NaN and proves nothing
-    return distance > reach;
-}
 
 /// The direction y in [-1, 1]^n of the largest gap y'p - |G'y|_1, by the program of the least
 /// distance |p - G beta|_1, |beta| <= 1, which always has a solution. The rows of (G, p) are scaled
@@ -171,8 +136,8 @@ bool aux_overlap_exact(const Zonotope &Z, const Zonotope &S, double tol) {
         (Tensor::concat(
              {Z.generators().matrix_transpose(), S.generators().matrix_transpose(), slack}, -1))
             .matrix_transpose()));
-    const std::vector<double> c2 = S.center().data();
-    std::vector<double> p = c2;
+    const HostZonotope Z1 = priv_host_zonotope(Z), Z2 = priv_host_zonotope(S);
+    std::vector<double> p = Z2.c;
     for (std::size_t i = 0; i < p.size(); ++i) {
         p[i] -= sum.c[i];
     }
@@ -185,7 +150,8 @@ bool aux_overlap_exact(const Zonotope &Z, const Zonotope &S, double tol) {
         return false;
     }
     // 3. checked, apart only with a direction that separates them: the program's, or the widest gap
-    return !aux_separates(norm.normal, sum, c2) && !aux_separates(aux_widest_gap(sum, p), sum, c2);
+    return !priv_separates(Z1, Z2, tol, norm.normal) &&
+           !priv_separates(Z1, Z2, tol, aux_widest_gap(sum, p));
 }
 
 /// The interval I with finite ends for the program: an infinite end is moved beyond the zonotope
@@ -278,10 +244,8 @@ bool Zonotope::is_intersecting(const Interval &I, const std::string &method, Tol
     if (method != "exact") {
         return aux_boxes_overlap(*this, I, tol);
     }
-    // 5. exact: the sets overlap, the interval as a zonotope; checked, one that encloses it
-    const Interval box = aux_bounded(I, *this, tol);
-    return aux_overlap_exact(*this, linprog_checked() ? priv_zonotope_around(box) : box.zonotope(),
-                             tol);
+    // 5. exact: the sets overlap, the interval as a zonotope that encloses it
+    return aux_overlap_exact(*this, priv_zonotope_around(aux_bounded(I, *this, tol)), tol);
 }
 
 Mask Zonotope::is_intersecting(const Tensor &p, const std::string &method, Tol tol_arg) const {

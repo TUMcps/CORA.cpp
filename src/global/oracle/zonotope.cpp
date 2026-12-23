@@ -345,6 +345,11 @@ Certified Zonotope::is_intersecting(const Zonotope &Z2, double tol) const {
                         {{"Z", *this}, {"Z2", Z2}, {"tol", number(tol)}});
 }
 
+bool Zonotope::separates(const Zonotope &Z2, const Tensor &y, double tol) const {
+    return ask("zonotope.separates", {{"Z", *this}, {"Z2", Z2}, {"y", y}, {"tol", tol}})
+        .get<bool>("disjoint");
+}
+
 // the test of the interval enclosures in the approx mode, against a zonotope or an interval
 bool Zonotope::is_intersecting_approx(const Zonotope &Z2, double tol) const {
     return ask("zonotope.isIntersectingApprox", {{"Z", *this}, {"Z2", Z2}, {"tol", tol}})

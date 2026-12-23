@@ -219,6 +219,11 @@ struct HostZonotope {
 /// The values of a single (unbatched) zonotope on the host.
 HostZonotope priv_host_zonotope(const Zonotope &Z);
 
+/// Whether the direction y proves that no point of Z1 is within tol of a point of Z2 in every
+/// coordinate.
+bool priv_separates(const HostZonotope &Z1, const HostZonotope &Z2, double tol,
+                    const std::vector<double> &y);
+
 /// The norm of a point w.r.t. the generators of a zonotope and the coefficients that reach it.
 struct ZonotopeNorm {
     double value = 0;              ///< s, or infinity if there is no beta
