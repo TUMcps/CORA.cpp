@@ -122,12 +122,12 @@ std::vector<HybridSpecification> aux_specs() {
         {Specification::unsafe_set(Polytope(matrix(1, 5, {0, 0, 0, -1, 0}), vec({-2.75}))), {}}};
 }
 
-/// The options of the script, except the time step 0.007 (the script: 0.005), which only costs time
-/// here. The step has no third derivatives, so the script's error and intermediate orders are gone.
+/// The options of the script, except the time step 0.007 (the script: 0.005) and the zonotope order
+/// 30 (the script: 100). The step has no third derivatives: no error or intermediate order.
 alg::HybridStandard aux_alg() {
     alg::HybridStandard a;
     a.time_step = {0.007};
-    a.flow = {alg::Polynomialization{.taylor_terms = 3, .zonotope_order = 100}};
+    a.flow = {alg::Polynomialization{.taylor_terms = 3, .zonotope_order = 30}};
     a.guard_intersect = alg::ZonoGirard{{alg::Enclose::pca}};
     return a;
 }
@@ -211,7 +211,9 @@ bool aux_run(const std::string &name) {
     }
     const std::chrono::duration<double> wall = std::chrono::steady_clock::now() - start;
     cora::bench::print_line("CVDP23", "", all_verified, wall.count());
-    std::cerr << "  differs from the script: time step 0.007 (the script: 0.005)\n";
+    std::cerr
+        << "  differs from the script: time step 0.007 (the script: 0.005), zonotope order 30 "
+           "(the script: 100)\n";
     return all_verified;
 }
 

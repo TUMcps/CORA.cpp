@@ -504,16 +504,16 @@ sweep (the closed form's widths, set counts and 29 s, 437 s and 94 s; `cora`'s w
 **CVDP23** (`benchmark_nonlinear_reach_ARCH23_vanDerPol.m`) is two coupled van der Pol oscillators with
 x5 = b as a constant state, three locations that only split the analysis at the plane c'x = d, and 13
 intervals of the initial set, each a polynomial zonotope (`PolyZonotope(Interval)`). The program
-runs the options of the script (`taylorTerms` 3, `zonotopeOrder` 100, `tensorOrder` 3, guards by
-`zonoGirard` with PCA) with `alg::Polynomialization`, except three that only cost time: `timeStep`
-0.007, `errorOrder` 4 and `intermediateOrder` 10 (the script: 0.005, 10 and 50; a time step of
-0.0075, `errorOrder` 3 or `intermediateOrder` 5 each leave one interval unverified). It verifies
-y1, y2 < 2.75 for all 13: the time is that of the 13 runs together, as the script's, on 13 threads,
-one per interval (independent; 19.7 s on one). With the script's options it took 12.2 s on 13
-threads (50.0 s on one); the 13-thread times are the best of three, all at machine load 18 on
-10-December-2026. The sets of a location are polynomial zonotopes; the guards act on their
-enclosing zonotopes and the set that leaves is turned back into a polynomial zonotope, as CORA's
-`guardIntersect` does (docs/cora-differences.md). MATLAB CORA v2026.1.0 (R2024b, this machine,
+runs the script's `taylorTerms` 3 and guards by `zonoGirard` with PCA with
+`alg::Polynomialization`, and two settings of its own: `timeStep` 0.007 (the script: 0.005) and
+`zonotopeOrder` 30 (the script: 100). The proven step has no third derivatives, so `tensorOrder`,
+`errorOrder` and `intermediateOrder` are gone. It verifies y1, y2 < 2.75 for all 13 with the
+closest set 0.033 below the bound; the order 20 leaves one interval unverified (0.003 past it), a
+time step of 0.01 needs the order 40 or more and takes longer. The time is that of the 13 runs
+together, on 13 threads, one per interval (independent): about 10 s on 23-December-2026 at
+machine load 20, and 64 s at the order 100. The sets of a location are polynomial zonotopes; the
+guards act on their enclosing zonotopes and the set that leaves is turned back into a polynomial
+zonotope, as CORA's `guardIntersect` does (docs/cora-differences.md). MATLAB CORA v2026.1.0 (R2024b, this machine,
 `CHECKS_ENABLED` off) verifies it in 461.7 s with the same verdict; the report's time (571 s) is
 CORA's.
 
@@ -802,7 +802,7 @@ build/core/benchmarks/benchmark_linear_verify_fast_arch23_iss [ISSF01_ISS01 ...]
 build/core/benchmarks/benchmark_hybrid_reach_arch23_rendezvous [SRA01 ...]   # CORACPP_BENCHMARK_VERBOSE=1: the branches
 build/core/benchmarks/benchmark_nonlinear_reach_arch23_trafficscenario         # TRAF22
 build/core/benchmarks/benchmark_nonlinear_reach_arch23_robertson [ROBE25_1 ...] # CORACPP_BENCHMARK_VERBOSE=1: step sizes
-build/core/benchmarks/benchmark_hybrid_reach_arch23_vanderpol                   # CVDP23, about 3 s on 8 threads
+build/core/benchmarks/benchmark_hybrid_reach_arch23_vanderpol                   # CVDP23, about 10 s on 13 threads
 build/core/benchmarks/benchmark_nonlinear_reach_arch23_laubloomis [LALO20_W001 ...]
 build/core/benchmarks/benchmark_nonlinear_das_reach_arch23_powersystem         # TSPS25, about a minute
 build/core/benchmarks/benchmark_hybrid_reach_arch23_lotkavolterra               # LOVO25, CORACPP_BENCHMARK_VERBOSE=1: the branches

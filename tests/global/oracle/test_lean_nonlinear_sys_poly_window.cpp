@@ -105,8 +105,10 @@ void aux_compare(const Case &c) {
     if (!series) {
         return;
     }
-    const auto [Rti, Rdiff] = priv_poly_window(*series, c.V, c.X0, c.zeta_z);
-    const PolyZonotope Rtp = priv_poly_point(*series, c.V, c.X0, c.Vs, c.zeta_z);
+    const PolyStart start = priv_poly_start(*series, c.X0, c.zeta_z);
+    const PolyZonotope Rti = priv_poly_window(*series, c.V, start, c.zeta_z);
+    const PolyZonotope Rdiff = priv_poly_differences(*series, c.V, start, c.zeta_z);
+    const PolyZonotope Rtp = priv_poly_point(*series, c.V, start, c.Vs, c.zeta_z);
     const lean::PolyWindowResult theirs =
         lean::NonlinearSys::poly_window(c.A, c.dt, c.taylor_terms, c.zeta_z, c.V, c.X0, c.Vs);
     test::check(oracle::agree(c.name + " window", Rti, theirs.time_interval, true),
