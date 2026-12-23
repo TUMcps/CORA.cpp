@@ -1752,6 +1752,28 @@
     "ControlNet.enclose_tracks"
    ]
   },
+  "neurNetContrSys.verifyReach": {
+   "status": "proven",
+   "reason": "the handler computes the reach of the initial set and of every piece and checks the specifications itself; `verifyTreesFloat_sound` covers every run of the loop from a point of X0",
+   "limits": "the sampling time is the sum of the step sizes of a period and times are those exact sums; specifications are halfspace polytopes of the kinds safeSet, unsafeSet, invariant (no level sets, no unions); the falsification is not covered; zonotope sets, alg lin with the error loop, tensor order 2, dt / timeStep and tFinal / dt whole numbers",
+   "lean": [
+    "NeurNetContrSys.verifyTreesFloat"
+   ],
+   "theorems": [
+    "NeurNetContrSys.verifyTreesFloat_sound"
+   ]
+  },
+  "neurNetContrSys.verifyReachPoly": {
+   "status": "proven",
+   "reason": "the handler computes the reach of the initial set and of every piece and checks the specifications itself; `verifyPolyTreesFloat_sound` covers every run of the loop from a point of X0",
+   "limits": "the sampling time is the sum of the step sizes of a period and times are those exact sums; specifications are halfspace polytopes of the kinds safeSet, unsafeSet, invariant (no level sets, no unions); the falsification is not covered; polynomial zonotope sets; networks of linear, relu, sigmoid and tanh layers, poly_method singh or regression with the exact error",
+   "lean": [
+    "NeurNetContrSys.verifyPolyTreesFloat"
+   ],
+   "theorems": [
+    "NeurNetContrSys.verifyPolyTreesFloat_sound"
+   ]
+  },
   "neurNetContrSys.reachPoly": {
    "status": "proven",
    "reason": "the handler runs `NeurNetContrSys.reachPolyTreesFloat` on the plant's trees and the network's layers; `NeurNetContrSys.reachPolyTreesFloat_outer` covers the sets over and at the end of every step, with no hypothesis on the trees",

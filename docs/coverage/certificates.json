@@ -2984,7 +2984,7 @@
    "rows": [
     "coracpp/expr/build",
     "coracpp/expr/diff",
-    "coracpp/expr/eval",
+    "coracpp/expr/evalPoint",
     "coracpp/nonlinDASys/derivative_evaluation",
     "coracpp/nonlinearSys/derivative_evaluation",
     "hybridDynamics/linearReset/eye",
@@ -5203,11 +5203,13 @@
    "status": "proven",
    "tests": [
     "tests/global/oracle/test_lean_interval_times.cpp",
+    "tests/global/oracle/test_lean_nonlinear_sys_box.cpp",
     "tests/global/oracle/test_lean_spec_analyzers.cpp",
     "tests/global/oracle/test_lean_tensor_ops.cpp"
    ],
    "rows": [
     "contSet/interval/times",
+    "coracpp/nonlinearSys/enclosure",
     "specification/onlineReachSetAnalyzer/forcePropagation",
     "specification/onlineReachSetAnalyzer/getVerdict",
     "specification/onlineReachSetAnalyzer/observeSet",
@@ -7434,6 +7436,48 @@
     "contDynamics/neurNetContrSys/verify"
    ]
   },
+  "neurNetContrSys.verifyReach": {
+   "handler": "src/CORALean/Examples/Oracle/Ops/NeurNetContrSysOps.lean: handleNeurNetContrSysOp",
+   "lean": [
+    "NeurNetContrSys.verifyTreesFloat"
+   ],
+   "theorems": [
+    {
+     "name": "CORALean.NeurNetContrSys.verifyTreesFloat_sound",
+     "states": "sound verdict"
+    }
+   ],
+   "status": "proven",
+   "note": "the handler computes the reach of the initial set and of every piece and checks the specifications itself; `verifyTreesFloat_sound` covers every run of the loop from a point of X0",
+   "tests": [
+    "tests/global/oracle/test_lean_nncs_verify_reach.cpp"
+   ],
+   "rows": [
+    "contDynamics/neurNetContrSys/reach",
+    "contDynamics/neurNetContrSys/verify"
+   ]
+  },
+  "neurNetContrSys.verifyReachPoly": {
+   "handler": "src/CORALean/Examples/Oracle/Ops/NeurNetContrSysOps.lean: handleNeurNetContrSysOp",
+   "lean": [
+    "NeurNetContrSys.verifyPolyTreesFloat"
+   ],
+   "theorems": [
+    {
+     "name": "CORALean.NeurNetContrSys.verifyPolyTreesFloat_sound",
+     "states": "sound verdict"
+    }
+   ],
+   "status": "proven",
+   "note": "the handler computes the reach of the initial set and of every piece and checks the specifications itself; `verifyPolyTreesFloat_sound` covers every run of the loop from a point of X0",
+   "tests": [
+    "tests/global/oracle/test_lean_nncs_verify_reach.cpp"
+   ],
+   "rows": [
+    "contDynamics/neurNetContrSys/reach",
+    "contDynamics/neurNetContrSys/verify"
+   ]
+  },
   "neuralNetwork.backprop": {
    "handler": "src/CORALean/Examples/Oracle/Ops/NnOps.lean: handleNeuralNetworkOp",
    "lean": [
@@ -8488,6 +8532,7 @@
    "status": "proven",
    "note": "the theorem has no hypothesis on the dynamics' trees: the run checks on every box the proof reads that each operation is defined and smooth there, and refuses otherwise",
    "tests": [
+    "tests/global/oracle/test_lean_nonlinear_sys_diff.cpp",
     "tests/global/oracle/test_lean_nonlinear_sys_domain.cpp",
     "tests/global/oracle/test_lean_nonlinear_sys_lin_reach.cpp"
    ],
@@ -8497,7 +8542,9 @@
     "contDynamics/nonlinearSys/initReach",
     "contDynamics/nonlinearSys/linearize",
     "contDynamics/nonlinearSys/nonlinearSys",
-    "contDynamics/nonlinearSys/post"
+    "contDynamics/nonlinearSys/post",
+    "coracpp/expr/build",
+    "coracpp/expr/diff"
    ]
   },
   "nonlinearSys.linReachAdaptive": {
@@ -10798,6 +10845,25 @@
    ],
    "rows": [
     "contSet/polytope/representsa_"
+   ]
+  },
+  "polytope.selectRows": {
+   "handler": "src/CORALean/Examples/Oracle/Ops/PolytopeOps.lean: handlePolytopeOp",
+   "lean": [
+    "Float.HPolytope.selectRows"
+   ],
+   "theorems": [
+    {
+     "name": "CORALean.Float.HPolytope.selectRows_outer",
+     "states": "encloses (outer)"
+    }
+   ],
+   "status": "proven",
+   "tests": [
+    "tests/global/oracle/test_lean_polytope_select_rows.cpp"
+   ],
+   "rows": [
+    "coracpp/polytope/select_rows"
    ]
   },
   "polytope.supportFunc": {
@@ -16867,7 +16933,7 @@
      ],
      "certified": false
     },
-    "coracpp/expr/eval": {
+    "coracpp/expr/evalPoint": {
      "ops": [
       "global.expr"
      ],
@@ -20077,6 +20143,29 @@
     }
    }
   },
+  "tests/global/oracle/test_lean_nncs_verify_reach.cpp": {
+   "ops": [
+    "neurNetContrSys.verifyReach",
+    "neurNetContrSys.verifyReachPoly"
+   ],
+   "certified": true,
+   "rows": {
+    "contDynamics/neurNetContrSys/reach": {
+     "ops": [
+      "neurNetContrSys.verifyReach",
+      "neurNetContrSys.verifyReachPoly"
+     ],
+     "certified": true
+    },
+    "contDynamics/neurNetContrSys/verify": {
+     "ops": [
+      "neurNetContrSys.verifyReach",
+      "neurNetContrSys.verifyReachPoly"
+     ],
+     "certified": true
+    }
+   }
+  },
   "tests/global/oracle/test_lean_nonlin_das_sys_lin_error.cpp": {
    "ops": [
     "nonlinDASys.linError"
@@ -20135,6 +20224,40 @@
      "ops": [
       "nonlinearSys.linReachAdaptivePass",
       "nonlinearSys.ordersAdaptive"
+     ],
+     "certified": true
+    }
+   }
+  },
+  "tests/global/oracle/test_lean_nonlinear_sys_box.cpp": {
+   "ops": [
+    "interval.times"
+   ],
+   "certified": true,
+   "rows": {
+    "coracpp/nonlinearSys/enclosure": {
+     "ops": [
+      "interval.times"
+     ],
+     "certified": true
+    }
+   }
+  },
+  "tests/global/oracle/test_lean_nonlinear_sys_diff.cpp": {
+   "ops": [
+    "nonlinearSys.linReach"
+   ],
+   "certified": true,
+   "rows": {
+    "coracpp/expr/build": {
+     "ops": [
+      "nonlinearSys.linReach"
+     ],
+     "certified": true
+    },
+    "coracpp/expr/diff": {
+     "ops": [
+      "nonlinearSys.linReach"
      ],
      "certified": true
     }
@@ -21416,6 +21539,20 @@
     "contSet/polytope/priv_supportFunc": {
      "ops": [
       "polytope.programs"
+     ],
+     "certified": true
+    }
+   }
+  },
+  "tests/global/oracle/test_lean_polytope_select_rows.cpp": {
+   "ops": [
+    "polytope.selectRows"
+   ],
+   "certified": true,
+   "rows": {
+    "coracpp/polytope/select_rows": {
+     "ops": [
+      "polytope.selectRows"
      ],
      "certified": true
     }

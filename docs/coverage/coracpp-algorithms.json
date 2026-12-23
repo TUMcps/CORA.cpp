@@ -21,8 +21,8 @@
   "coracpp/expr/enclose": {
    "description": "Range that contains every value of an expression over an interval (Expr::enclose): the interval extension of CORALean's trees at nearest, with their derivative and domain check (sound by DynExpr.encloseFloat_mem_of_isInDomain)"
   },
-  "coracpp/expr/eval": {
-   "description": "Value of an expression at tensors (a batch of points), node by node"
+  "coracpp/expr/evalPoint": {
+   "description": "Value of an expression at tensors (a batch of points), node by node: a float value with no enclosure"
   },
   "coracpp/expr/range": {
    "description": "Ranges of Expr::enclose for the operations that CORALean's trees lack: asin, acos, the hyperbolic functions, their inverses and real powers"
@@ -143,6 +143,15 @@
     "contDynamics/@neurNetContrSys/reach.m"
    ]
   },
+  "coracpp/neurNetContrSys/falsify_runs": {
+   "description": "A violating sample of the random runs, confirmed by a reach from its start: the verdict falsified carries no guarantee",
+   "cora": [
+    "contDynamics/@neurNetContrSys/verify.m"
+   ]
+  },
+  "coracpp/neurNetContrSys/split_rule": {
+   "description": "The dimension a box of verify is cut at, by sensitivity: the halves cover the box for any dimension"
+  },
   "coracpp/neuralNetwork/crown_bab": {
    "description": "The ReLU splits of verify with CROWN's node bound (crown-bab) and on the root's affine form (affine-bab)"
   },
@@ -195,7 +204,13 @@
    ]
   },
   "coracpp/nonlinearSys/derivative_evaluation": {
-   "description": "Dynamics f, Jacobians, Hessians and interval enclosures of f and its second and third derivatives of a nonlinear system (CORA calls the handles that derivatives.m writes)",
+   "description": "Values of f, its Jacobian and its Hessian at points of a nonlinear system, and the third derivatives and their ranges, which have no CORALean theorem (CORA calls the handles that derivatives.m writes)",
+   "cora": [
+    "contDynamics/@contDynamics/derivatives.m"
+   ]
+  },
+  "coracpp/nonlinearSys/enclosure": {
+   "description": "Ranges of f and of its Hessian over a box of states and inputs, and the columns of the variables: the interval extension of CORALean's trees (DynExpr.encloseFloat_mem_of_isInDomain)",
    "cora": [
     "contDynamics/@contDynamics/derivatives.m"
    ]
@@ -215,6 +230,9 @@
   },
   "coracpp/polytope/factor_rows": {
    "description": "Polytope in the coordinates of an interval: rescale, scale, select and stack columns and rows"
+  },
+  "coracpp/polytope/select_rows": {
+   "description": "The rows of a polytope at the given positions: any choice is a superset (CORALean's selectRows)"
   },
   "coracpp/polytope/solver_programs": {
    "description": "The programs' answers without a certificate: Chebyshev center, hull membership, extreme points, the points of maxima and supports, the boundedness check before an enumeration, programs without variables"
@@ -297,6 +315,31 @@
    ],
    "reason": "The split heuristics only choose which inputs or neurons verify splits; the pieces cover the set for any choice (verify_children_cover), so a poor choice costs time",
    "checked_by": "nn/neuralNetwork/verify"
+  },
+  {
+   "rows": [
+    "coracpp/neurNetContrSys/falsify_runs"
+   ],
+   "files": [
+    "src/dynamics/neur_net_contr_sys/private/priv_falsify.cpp",
+    "src/dynamics/neur_net_contr_sys/private/priv_falsify.h"
+   ],
+   "reason": "The runs and their confirmation only give the verdict falsified, which carries no guarantee: a violation needs a sample that the specification refuses and a reach from its start that does not verify",
+   "affects": "falsified",
+   "evaluation": {
+    "file": "src/dynamics/neur_net_contr_sys/private/priv_verified.h",
+    "function": "priv_verified"
+   }
+  },
+  {
+   "rows": [
+    "coracpp/neurNetContrSys/split_rule"
+   ],
+   "files": [
+    "src/dynamics/neur_net_contr_sys/split_pieces.cpp"
+   ],
+   "reason": "The choice of the cut only decides where verify splits: CORALean's verifySplitFloat is sound for any dimension, so a poor choice costs time",
+   "checked_by": "contDynamics/neurNetContrSys/verify"
   }
  ],
  "excluded": [

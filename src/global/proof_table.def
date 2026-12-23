@@ -1128,6 +1128,25 @@ PROOF_OP(
     "",
     "")
 PROOF_OP(
+    "neurNetContrSys.verifyReach",
+    proven,
+    "",
+    "CORALean.NeurNetContrSys.verifyTreesFloat_sound",
+    "the sampling time is the sum of the step sizes of a period and times are those exact sums;"
+    " specifications are halfspace polytopes of the kinds safeSet, unsafeSet, invariant (no "
+    "level sets, no unions); the falsification is not covered; zonotope sets, alg lin with the "
+    "error loop, tensor order 2, dt / timeStep and tFinal / dt whole numbers")
+PROOF_OP(
+    "neurNetContrSys.verifyReachPoly",
+    proven,
+    "",
+    "CORALean.NeurNetContrSys.verifyPolyTreesFloat_sound",
+    "the sampling time is the sum of the step sizes of a period and times are those exact sums;"
+    " specifications are halfspace polytopes of the kinds safeSet, unsafeSet, invariant (no "
+    "level sets, no unions); the falsification is not covered; polynomial zonotope sets; "
+    "networks of linear, relu, sigmoid and tanh layers, poly_method singh or regression with "
+    "the exact error")
+PROOF_OP(
     "neuralNetwork.backprop",
     proven,
     "",
@@ -1784,6 +1803,7 @@ PROOF_OP(
     "",
     "CORALean.Float.HPolytope.representsaFullspace_sound",
     "")
+PROOF_OP("polytope.selectRows", proven, "", "CORALean.Float.HPolytope.selectRows_outer", "")
 PROOF_OP("polytope.supportFunc", proven, "", "CORALean.Float.VPolytope.boundDot_le", "")
 PROOF_OP("probZonotope.abs", proven, "", "CORALean.Float.ProbZonotope.abs_laws_outer", "")
 PROOF_OP("probZonotope.mean", proven, "", "CORALean.Float.ProbZonotope.mean_outer", "")
@@ -2672,8 +2692,12 @@ PROOF_ROW(
 PROOF_ROW(
     "contDynamics/neurNetContrSys/reach",
     "",
-    "neurNetContrSys.reach neurNetContrSys.reachPoly")
-PROOF_ROW("contDynamics/neurNetContrSys/verify", "", "neurNetContrSys.verify")
+    "neurNetContrSys.reach neurNetContrSys.reachPoly neurNetContrSys.verifyReach "
+    "neurNetContrSys.verifyReachPoly")
+PROOF_ROW(
+    "contDynamics/neurNetContrSys/verify",
+    "",
+    "neurNetContrSys.verify neurNetContrSys.verifyReach neurNetContrSys.verifyReachPoly")
 PROOF_ROW(
     "contDynamics/nonlinDASys/initReach",
     "the test compares the library with itself; the step has no theorem",
@@ -3421,13 +3445,13 @@ PROOF_ROW("coracpp/conZonotope/cut", "", "conZonotope.cut")
 PROOF_ROW("coracpp/conZonotope/factor_programs", "", "conZonotope.factorPrograms")
 PROOF_ROW("coracpp/conZonotope/interval_cert", "", "conZonotope.intervalCert")
 PROOF_ROW("coracpp/conZonotope/interval_tight", "", "conZonotope.intervalTight")
-PROOF_ROW("coracpp/expr/build", "", "global.expr")
-PROOF_ROW("coracpp/expr/diff", "", "global.expr")
+PROOF_ROW("coracpp/expr/build", "", "global.expr nonlinearSys.linReach")
+PROOF_ROW("coracpp/expr/diff", "", "global.expr nonlinearSys.linReach")
 PROOF_ROW(
     "coracpp/expr/enclose",
     "",
     "interval.enclose levelSet.intersectSound levelSet.tightenDomain")
-PROOF_ROW("coracpp/expr/eval", "", "global.expr")
+PROOF_ROW("coracpp/expr/evalPoint", "", "global.expr")
 PROOF_ROW("coracpp/global/exact_time", "", "global.exactTime")
 PROOF_ROW("coracpp/global/float_primitives", "", "floatPrimitives.calls")
 PROOF_ROW(
@@ -3489,6 +3513,7 @@ PROOF_ROW(
 PROOF_ROW("coracpp/neuralNetwork/verify_split_heuristics", "", "neuralNetwork.verifyHeuristic")
 PROOF_ROW("coracpp/nonlinDASys/derivative_evaluation", "", "global.expr")
 PROOF_ROW("coracpp/nonlinearSys/derivative_evaluation", "", "global.expr")
+PROOF_ROW("coracpp/nonlinearSys/enclosure", "", "interval.times")
 PROOF_ROW("coracpp/polyZonotope/compact_gens", "", "polyZonotope.compact")
 PROOF_ROW(
     "coracpp/polyZonotope/exponents",
@@ -3497,6 +3522,7 @@ PROOF_ROW(
     "exactPlus polyZonotope.linComb polyZonotope.matMap polyZonotope.mul polyZonotope."
     "restructure")
 PROOF_ROW("coracpp/polytope/box_programs", "", "polytope.boxPrograms")
+PROOF_ROW("coracpp/polytope/select_rows", "", "polytope.selectRows")
 PROOF_ROW(
     "coracpp/polytope/solver_programs",
     "the answers no theorem covers (Chebyshev center, hull membership, extreme points, points "
@@ -4884,8 +4910,20 @@ PROOF_FILE(
     "src/dynamics/neur_net_contr_sys/private/priv_closed_loop.h",
     "contDynamics/neurNetContrSys/reach coracpp/neurNetContrSys/reach_poly")
 PROOF_FILE(
+    "src/dynamics/neur_net_contr_sys/private/priv_falsify.cpp",
+    "coracpp/neurNetContrSys/falsify_runs")
+PROOF_FILE(
+    "src/dynamics/neur_net_contr_sys/private/priv_falsify.h",
+    "coracpp/neurNetContrSys/falsify_runs")
+PROOF_FILE(
+    "src/dynamics/neur_net_contr_sys/private/priv_halves.h",
+    "contDynamics/neurNetContrSys/verify")
+PROOF_FILE(
     "src/dynamics/neur_net_contr_sys/private/priv_holds.h",
     "specification/specification/check")
+PROOF_FILE(
+    "src/dynamics/neur_net_contr_sys/private/priv_verified.h",
+    "contDynamics/neurNetContrSys/verify")
 PROOF_FILE(
     "src/dynamics/neur_net_contr_sys/private/priv_verify_trace.h",
     "contDynamics/neurNetContrSys/verify")
@@ -4894,6 +4932,7 @@ PROOF_FILE("src/dynamics/neur_net_contr_sys/simulate.cpp", "contDynamics/neurNet
 PROOF_FILE(
     "src/dynamics/neur_net_contr_sys/simulate_random.cpp",
     "contDynamics/contDynamics/simulateRandom")
+PROOF_FILE("src/dynamics/neur_net_contr_sys/split_pieces.cpp", "coracpp/neurNetContrSys/split_rule")
 PROOF_FILE("src/dynamics/neur_net_contr_sys/verify.cpp", "contDynamics/neurNetContrSys/verify")
 PROOF_FILE(
     "src/dynamics/nonlin_das_sys/algorithms/dae_linearization.cpp",
@@ -4974,11 +5013,9 @@ PROOF_FILE("src/dynamics/nonlinear_sys/dynamics.cpp", "coracpp/nonlinearSys/deri
 PROOF_FILE(
     "src/dynamics/nonlinear_sys/dynamics_columns.cpp",
     "coracpp/nonlinearSys/derivative_evaluation")
-PROOF_FILE("src/dynamics/nonlinear_sys/enclosure.cpp", "coracpp/nonlinearSys/derivative_evaluation")
+PROOF_FILE("src/dynamics/nonlinear_sys/enclosure.cpp", "coracpp/nonlinearSys/enclosure")
 PROOF_FILE("src/dynamics/nonlinear_sys/hessian.cpp", "coracpp/nonlinearSys/derivative_evaluation")
-PROOF_FILE(
-    "src/dynamics/nonlinear_sys/hessian_enclosure.cpp",
-    "coracpp/nonlinearSys/derivative_evaluation")
+PROOF_FILE("src/dynamics/nonlinear_sys/hessian_enclosure.cpp", "coracpp/nonlinearSys/enclosure")
 PROOF_FILE(
     "src/dynamics/nonlinear_sys/identify.cpp",
     "contDynamics/nonlinearSys/identify contDynamics/nonlinearSys/priv_identifyDMD "
@@ -5069,7 +5106,7 @@ PROOF_FILE(
 PROOF_FILE(
     "src/dynamics/nonlinear_sys/third_order_enclosure.cpp",
     "coracpp/nonlinearSys/derivative_evaluation")
-PROOF_FILE("src/dynamics/nonlinear_sys/variables.cpp", "coracpp/nonlinearSys/derivative_evaluation")
+PROOF_FILE("src/dynamics/nonlinear_sys/variables.cpp", "coracpp/nonlinearSys/enclosure")
 PROOF_FILE("src/dynamics/nonlinear_sys/verify.cpp", "contDynamics/contDynamics/verify")
 PROOF_FILE(
     "src/dynamics/nonlinear_sys_dt/algorithms/discrete_linearization.cpp",
@@ -5149,15 +5186,15 @@ PROOF_FILE("src/global/expr/basic.cpp", "coracpp/expr/build")
 PROOF_FILE("src/global/expr/diff.cpp", "coracpp/expr/diff")
 PROOF_FILE("src/global/expr/enclose.cpp", "coracpp/expr/enclose")
 PROOF_FILE("src/global/expr/enclose_nonzero.cpp", "coracpp/expr/enclose")
-PROOF_FILE("src/global/expr/eval.cpp", "coracpp/expr/eval")
-PROOF_FILE("src/global/expr/eval_matrix.cpp", "coracpp/expr/eval")
-PROOF_FILE("src/global/expr/eval_tensor.cpp", "coracpp/expr/eval")
+PROOF_FILE("src/global/expr/eval.cpp", "coracpp/expr/evalPoint")
+PROOF_FILE("src/global/expr/eval_matrix.cpp", "coracpp/expr/evalPoint")
+PROOF_FILE("src/global/expr/eval_tensor.cpp", "coracpp/expr/evalPoint")
 PROOF_FILE("src/global/expr/expr.cpp", "coracpp/expr/build")
 PROOF_FILE("src/global/expr/operators.cpp", "coracpp/expr/build")
 PROOF_FILE("src/global/expr/plus.cpp", "coracpp/expr/build")
 PROOF_FILE("src/global/expr/pow.cpp", "coracpp/expr/build")
-PROOF_FILE("src/global/expr/private/priv_apply.cpp", "coracpp/expr/eval")
-PROOF_FILE("src/global/expr/private/priv_apply.h", "coracpp/expr/eval")
+PROOF_FILE("src/global/expr/private/priv_apply.cpp", "coracpp/expr/evalPoint")
+PROOF_FILE("src/global/expr/private/priv_apply.h", "coracpp/expr/evalPoint")
 PROOF_FILE("src/global/expr/private/priv_apply_outside.cpp", "coracpp/expr/range")
 PROOF_FILE("src/global/expr/private/priv_apply_range.cpp", "coracpp/expr/enclose")
 PROOF_FILE("src/global/expr/private/priv_bounds.cpp", "coracpp/expr/enclose")
@@ -5168,7 +5205,7 @@ PROOF_FILE("src/global/expr/private/priv_div.cpp", "coracpp/expr/enclose")
 PROOF_FILE("src/global/expr/private/priv_div.h", "coracpp/expr/enclose")
 PROOF_FILE("src/global/expr/private/priv_dyn_expr.cpp", "coracpp/expr/enclose")
 PROOF_FILE("src/global/expr/private/priv_dyn_expr.h", "coracpp/expr/enclose")
-PROOF_FILE("src/global/expr/private/priv_evaluator.h", "coracpp/expr/eval")
+PROOF_FILE("src/global/expr/private/priv_evaluator.h", "coracpp/expr/enclose")
 PROOF_FILE("src/global/expr/private/priv_expr_maker.h", "coracpp/expr/build")
 PROOF_FILE("src/global/expr/private/priv_has_peak.cpp", "coracpp/expr/enclose")
 PROOF_FILE("src/global/expr/private/priv_has_peak.h", "coracpp/expr/enclose")
@@ -5197,7 +5234,7 @@ PROOF_FILE("src/global/expr/substitute.cpp", "coracpp/expr/substitute")
 PROOF_FILE("src/global/expr/times.cpp", "coracpp/expr/build")
 PROOF_FILE("src/global/expr/to_json.cpp", "coracpp/expr/build")
 PROOF_FILE("src/global/expr/to_string.cpp", "coracpp/expr/build")
-PROOF_FILE("src/global/expr/variable_columns.cpp", "coracpp/expr/eval")
+PROOF_FILE("src/global/expr/variable_columns.cpp", "coracpp/expr/build")
 PROOF_FILE("src/global/gram_schmidt.cpp", "coracpp/global/gram_schmidt")
 PROOF_FILE("src/global/linprog.cpp", "coracpp/global/linprog")
 PROOF_FILE("src/global/linprog_certify.cpp", "coracpp/global/linprog_certify")
@@ -6153,7 +6190,7 @@ PROOF_FILE(
 PROOF_FILE("src/sets/polytope/rescale_cols.cpp", "coracpp/polytope/factor_rows")
 PROOF_FILE("src/sets/polytope/scale_cols.cpp", "coracpp/polytope/factor_rows")
 PROOF_FILE("src/sets/polytope/select_cols.cpp", "coracpp/polytope/factor_rows")
-PROOF_FILE("src/sets/polytope/select_rows.cpp", "coracpp/polytope/factor_rows")
+PROOF_FILE("src/sets/polytope/select_rows.cpp", "coracpp/polytope/select_rows")
 PROOF_FILE("src/sets/polytope/set_difference.cpp", "contSet/polytope/mldivide")
 PROOF_FILE("src/sets/polytope/stack_rows.cpp", "coracpp/polytope/factor_rows")
 PROOF_FILE(
