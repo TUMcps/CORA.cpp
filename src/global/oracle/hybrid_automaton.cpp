@@ -552,6 +552,9 @@ HybridAutomaton::reach_sound_poly(const cora::dynamics::HybridAutomaton &HA,
     }
     aux_guard_fields(alg.guard_intersect, fields);
     aux_step_fields(alg, fields);
+    if (alg.guard_split != 0) {
+        fields.push_back({"guardSplit", alg.guard_split});
+    }
     // the branches
     std::vector<HybridPolyBranch> branches;
     for (const Reply &b : ask("hybridAutomaton.reachSoundPoly", fields).list("branches")) {

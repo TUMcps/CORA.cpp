@@ -137,6 +137,50 @@ bool aux_needed(const std::vector<Location> &locations, const HybridReachProblem
 }
 
 
+// What the steps can read -------------------------------------------------------------------------
+
+/// Whether they can read a tensor: float64 on the CPU, no gradient asked for.
+bool aux_readable(const Tensor &t) { return !t.requires_grad() && t.holds_host_doubles(); }
+
+/// Whether they can read a tensor that may be absent.
+bool aux_readable(const std::optional<Tensor> &t) { return !t || aux_readable(*t); }
+
+/// Whether they can read a zonotope.
+bool aux_readable(const Zonotope &Z) {
+    return aux_readable(Z.center()) && aux_readable(Z.generators());
+}
+
+/// Whether they can read a region: the rows of a polytope; a level set has expressions alone.
+bool aux_readable(const Region &region) {
+    const auto *P = std::get_if<Polytope>(&region);
+    return P == nullptr || (aux_readable(P->A()) && aux_readable(P->b()) && aux_readable(P->Ae()) &&
+                            aux_readable(P->be()));
+}
+
+/// Whether they can read a location: its invariant, its guards and its resets.
+bool aux_readable(const Location &loc) {
+    return aux_readable(loc.invariant()) &&
+           std::all_of(loc.transitions().begin(), loc.transitions().end(), [](const Transition &t) {
+               const auto *reset = std::get_if<LinearReset>(&t.reset());
+               return aux_readable(t.guard()) &&
+                      (reset == nullptr || (aux_readable(reset->A()) && aux_readable(reset->B()) &&
+                                            aux_readable(reset->c())));
+           });
+}
+
+/// Whether they can read all data of the problem.
+bool aux_readable(const std::vector<Location> &locations, const HybridReachProblem &problem) {
+    const std::optional<PolyZonotope> &start = problem.initial_poly_set;
+    return (!problem.initial_set || aux_readable(*problem.initial_set)) &&
+           (!start || (aux_readable(start->center()) && aux_readable(start->generators()) &&
+                       aux_readable(start->independent_generators()))) &&
+           std::all_of(problem.input_set.begin(), problem.input_set.end(),
+                       [](const Zonotope &U) { return aux_readable(U); }) &&
+           std::all_of(locations.begin(), locations.end(),
+                       [](const Location &loc) { return aux_readable(loc); });
+}
+
+
 // The stay ----------------------------------------------------------------------------------------
 
 /// The entry of a list that holds one value for all locations or one for each.
@@ -246,7 +290,7 @@ std::vector<Window> aux_windows(const Stay &s, const PolyZonotope &X0, const Tim
 
 /// The pairs of a followed transition and a window that may meet.
 GuardHits aux_hits(const Stay &s, const std::vector<Window> &windows,
-                   const std::vector<int64_t> &final_locations, bool check_flow) {
+                   const std::vector<int64_t> &final_locations, bool check_flow, int split) {
     const Location &loc = *s.loc;
     GuardHits hits;
     for (std::size_t g = 0; g < loc.transitions().size(); ++g) {
@@ -257,8 +301,8 @@ GuardHits aux_hits(const Stay &s, const std::vector<Window> &windows,
             // certainly no jump: outside of the guard, or the flow points into the invariant
             const PolyZonotope &S = windows[j].set;
             const bool inward = check_flow && priv_flow_inward(loc.invariant(), *s.sys, s.U,
-                                                               t.guard(), S.zonotope());
-            if (!inward && !priv_region_misses(t.guard(), S)) {
+                                                               t.guard(), S.zonotope(), split);
+            if (!inward && !priv_region_misses(t.guard(), S, split)) {
                 hits.transitions.push_back(int64_t(g));
                 hits.sets.push_back(int64_t(j));
             }
@@ -278,8 +322,8 @@ PolyZonotope aux_image(const Transition &t, const PolyZonotope &S) {
 /// of its first window to the latest end.
 void aux_jumps(const Stay &s, const std::vector<Window> &windows, const TimeRange &time,
                const std::vector<int64_t> &final_locations, const alg::GuardIntersect &method,
-               bool check_flow, LocationResult &out) {
-    const GuardHits hits = aux_hits(s, windows, final_locations, check_flow);
+               bool check_flow, int split, LocationResult &out) {
+    const GuardHits hits = aux_hits(s, windows, final_locations, check_flow, split);
     for (const GuardGroup &group : priv_guard_groups(hits)) {
         const Transition &t = s.loc->transitions()[std::size_t(group.transition)];
         const Window &first = windows[std::size_t(group.sets.front())];
@@ -325,8 +369,9 @@ std::string priv_sound_poly_refusal(const std::vector<Location> &locations,
 
 bool priv_takes_sound_poly(const std::vector<Location> &locations,
                            const HybridReachProblem &problem, const alg::HybridStandard &a) {
-    // 1. a problem that asks for these steps and is covered by their theorems
-    return aux_needed(locations, problem, a) && priv_sound_poly_refusal(locations, a).empty();
+    // 1. a problem that asks for these steps, whose data they read and whose theorems cover it
+    return aux_needed(locations, problem, a) && aux_readable(locations, problem) &&
+           priv_sound_poly_refusal(locations, a).empty();
 }
 
 
@@ -350,7 +395,7 @@ LocationResult SoundPolyReach::visit(int64_t location, const Set &X0, const Time
     // 4. the jumps, none after a violation
     if (out.verified) {
         aux_jumps(s, windows, time, problem_->final_locations, alg_->guard_intersect,
-                  alg_->check_flow, out);
+                  alg_->check_flow, alg_->guard_split, out);
     }
     // 5. the stay
     return out;

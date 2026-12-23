@@ -3,14 +3,12 @@
 // One step of x' = A x + u, u in U + u0, from a set X: the sets at its end (Rtp) and over it (Rti)
 // of CORA's oneStep, with the matrix exponential, the correction matrices [F] and [G] and the
 // input solutions as interval matrices. [F], [G] and the input solutions carry the entrywise
-// remainder W, the enclosure of e^{|A| dt} at the order eta_e + 8 less its series at the
-// admissible order eta_e >= eta that every sum runs to (CORALean !917); [e^{A dt}] is the
-// order-16 enclosure at A dt / 2^s squared s times (s from priv_closed_form_halvings), tight also
-// for a stiff A. The order and the rounding are those of CORALean's float definition (a Taylor sum
-// with the newest term added to the running sum, powers by left multiplication, sums nested to the
-// right); the matrices are computed once per system and step size, the steps of one linearization
-// differ in the input and the start set only. The stepper is not admissible when no order below eta
-// + 4096 encloses e^{|A| dt}, or no s < 128 halves A dt to a norm of at most 1/2.
+// remainder W of the series at the order eta_e that every sum runs to (CORALean !917): the first
+// admissible order >= eta with a small series tail (priv_closed_form_step_order). [e^{A dt}] is
+// the order-16 enclosure at A dt / 2^s squared s times, tight also for a stiff A. The rounding is
+// that of CORALean's float definition (sums with the newest term added to the running sum, powers
+// by left multiplication); the matrices are computed once per system and step size. The stepper is
+// not admissible when no order below eta + 4096 or no s < 128 (A dt / 2^s of norm 1/2) does.
 //
 // CORALean's float definition (LinearSys.oneStepClosedFormFloat).
 //
@@ -21,7 +19,8 @@
 // Inputs:
 //           A - state matrix (n, n)
 //           time_step - step size
-//           taylor_terms - order of the series eta (raised to the admissible order eta_e)
+//           taylor_terms - at least this order eta of the series; raised until it is admissible and
+//             the remainder is small (eta_e, priv_closed_form_step_order)
 //           X - start set
 //           U - time-varying input set
 //           u - constant input (n, 1)
@@ -63,6 +62,10 @@ struct ClosedFormStep {
 /// The first order from taylor_terms (within 4096) with ||dt |A|||, bounded as CORALean's
 /// normUpperBound, at most (order + 2) / 2; none if there is none.
 std::optional<int> priv_closed_form_order(const Tensor &A, double time_step, int taylor_terms);
+
+/// The order of the closed-form step: priv_closed_form_order raised until the tail of the series
+/// of e^{||dt |A|||} is at most 1e-2 min(||dt |A|||, 1); any admissible order is proven.
+std::optional<int> priv_closed_form_step_order(const Tensor &A, double time_step, int taylor_terms);
 
 /// The first count s below 128 with ||dt A / 2^s||, bounded as CORALean's normUpperBound, at most
 /// 1/2 (LinearSys.halvingsFloat); none if there is none.
@@ -108,6 +111,8 @@ class ClosedFormStepper {
     ~ClosedFormStepper();
     ClosedFormStepper(ClosedFormStepper &&) noexcept;
     bool admissible() const;
+    /// The order eta_e of the series; 0 if not admissible.
+    int order() const;
     /// One step from X under the input set U and the constant input u (n, 1).
     ClosedFormStep step(const sets::Zonotope &X, const sets::Zonotope &U, const Tensor &u) const;
 

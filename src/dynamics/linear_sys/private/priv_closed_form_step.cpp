@@ -60,6 +60,19 @@ std::optional<int> aux_admissible_order(double norm, int taylor_terms) {
     return std::nullopt;
 }
 
+/// The first order from the admissible order `eta` whose tail of the series of e^x, x = the norm of
+/// |A| dt, bounded by x^{eta+1} / (eta+1)! * (eta+2) / (eta+2-x), is at most 1e-2 min(x, 1).
+int aux_small_tail_order(double x, int eta) {
+    // an admissible order has x <= (eta + 2) / 2, so the bound of the tail is defined
+    const double limit = std::log(1e-2 * std::min(x, 1.0));
+    while (x > 0 && (eta + 1) * std::log(x) - std::lgamma(eta + 2.0) +
+                            std::log((eta + 2.0) / (eta + 2.0 - x)) >
+                        limit) {
+        ++eta;
+    }
+    return eta;
+}
+
 /// B = |A| dt.
 Mat aux_magnitude_scaled(const Tensor &A, double dt) {
     Mat B = A.abs().data();
@@ -357,6 +370,21 @@ std::optional<int> priv_closed_form_order(const Tensor &A, double time_step, int
 }
 
 
+std::optional<int> priv_closed_form_step_order(const Tensor &A, double time_step,
+                                               int taylor_terms) {
+    // 1. the admissible order
+    const std::optional<int> order = priv_closed_form_order(A, time_step, taylor_terms);
+    // 2. none without one
+    if (!order) {
+        return std::nullopt;
+    }
+    // 3. raised until the tail of the series is small
+    const std::size_t n = std::size_t(A.size(-1));
+    return aux_small_tail_order(priv_float_dense_norm(aux_magnitude_scaled(A, time_step), n),
+                                *order);
+}
+
+
 std::optional<EntrywiseCorrections> priv_entrywise_corrections(const Tensor &A, double time_step,
                                                                int taylor_terms) {
     // 1. the admissible order
@@ -466,8 +494,8 @@ struct ClosedFormStepper::Matrices {
 };
 
 ClosedFormStepper::ClosedFormStepper(const Tensor &A, double time_step, int taylor_terms) {
-    // 1. the admissible order of the series
-    const std::optional<int> enclosed = priv_closed_form_order(A, time_step, taylor_terms);
+    // 1. the order of the series: admissible, then raised until its tail is small
+    const std::optional<int> enclosed = priv_closed_form_step_order(A, time_step, taylor_terms);
     // 2. without one the stepper stays empty
     if (!enclosed) {
         return;
@@ -485,6 +513,8 @@ ClosedFormStepper::~ClosedFormStepper() = default;
 ClosedFormStepper::ClosedFormStepper(ClosedFormStepper &&) noexcept = default;
 
 bool ClosedFormStepper::admissible() const { return m_ != nullptr; }
+// one term per order 0 to eta_e
+int ClosedFormStepper::order() const { return m_ ? int(m_->terms.size()) - 1 : 0; }
 
 // the matrices of the step and the input solution, for a step from a polynomial zonotope
 const Interval &ClosedFormStepper::e_adt() const { return m_->e_adt; }

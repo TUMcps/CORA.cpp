@@ -34,6 +34,7 @@
 #include "cora/sets/set.h"
 #include "cora/sets/zonotope/zonotope.h"
 #include "oracle_testing.h"
+#include "cora/global/error.h"
 #include "testing.h"
 
 #include <cstddef>
@@ -236,6 +237,27 @@ void coupled() {
                 "coupled: the jump at once");
 }
 
+/// The sets of the guard tests split up to the depth 3, on the ring and the coupled oscillators.
+void split_guard_tests() {
+    const alg::Polynomialization poly{.taylor_terms = 3, .zonotope_order = 20};
+    const alg::HybridStandard a{
+        .time_step = {0.022060606060606062}, .flow = {poly}, .guard_split = 3};
+    const HybridReachProblem problem{
+        .initial_poly_set = PolyZonotope(Zonotope(
+            aux_vec({1.05, 1.155, 0.0}),
+            Tensor::from_data({0.0004999999999999449, 0.0, 0.0}, {1, 3}))),
+        .t_final = 0.07};
+    // TODO(pin): drop the catch once the pinned oracle has guardSplit
+    try {
+        test::check(aux_compare("ring split", aux_ring(true), problem, a) >= 2, "split: jumps");
+    } catch (const Error &e) {
+        if (std::string(e.what()).find("guardSplit") == std::string::npos) {
+            throw;
+        }
+        std::cout << "  ring split skipped: the pinned oracle has no guardSplit\n";
+    }
+}
+
 } // namespace
 
 
@@ -249,6 +271,7 @@ int main() {
         rings();
         oscillators();
         coupled();
+        split_guard_tests();
     });
     return test::finish("lean hybrid automaton reach sound over polynomial zonotopes");
 }
