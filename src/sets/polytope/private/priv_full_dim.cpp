@@ -31,7 +31,6 @@
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/global/linprog.h"
-#include "cora/global/settings.h"
 #include "cora/global/tensor/tensor.h"
 #include "cora/global/tensor/tolerance.h"
 #include "cora/global/within_tol.h"
@@ -40,7 +39,6 @@
 #include "sets/polytope/private/priv.h"
 
 #include <cstddef>
-#include <cstdint>
 #include <limits>
 #include <optional>
 
