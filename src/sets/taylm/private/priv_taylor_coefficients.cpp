@@ -291,6 +291,7 @@ std::vector<Bounds> aux_recurrence(TaylorFunction f, const Bounds &X, int n) {
         return aux_tan(X, n, 1.0);
     case TaylorFunction::tanh:
         return aux_tan(X, n, -1.0);
+    // the inverse functions and the square root
     case TaylorFunction::atan:
         return aux_atan(X, n);
     case TaylorFunction::sqrt:
