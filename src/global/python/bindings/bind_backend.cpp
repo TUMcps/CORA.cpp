@@ -260,6 +260,19 @@ class PyTensor final : public Tensor::Impl {
         return run("arange", Shape{n}, n);
     }
 
+    // gradients: an array that has requires_grad (a torch tensor) says it itself, others have none
+    bool requires_grad() const override {
+        const py::gil_scoped_acquire gil;
+        return py::bool_(py::getattr(array(), "requires_grad", py::bool_(false)));
+    }
+    Ptr detach() const override {
+        if (!requires_grad()) {
+            return self();
+        }
+        const py::gil_scoped_acquire gil;
+        return backend_->wrap(array().attr("detach")(), shape, dtype, device, "detach");
+    }
+
     // elementwise
     Ptr binary(Binary op, const Impl &o) const override {
         const py::gil_scoped_acquire gil;
