@@ -221,6 +221,12 @@
     "contDynamics/@contDynamics/derivatives.m"
    ]
   },
+  "coracpp/nonlinDASys/hessian_enclosure": {
+   "description": "Ranges of the second derivatives of f and g of a differential-algebraic system over a box, and the columns of its variables: the interval extension of CORALean's trees (DynExpr.encloseFloat_mem_of_isInDomain)",
+   "cora": [
+    "contDynamics/@contDynamics/derivatives.m"
+   ]
+  },
   "coracpp/nonlinDASys/newton_algebraic": {
    "description": "Newton's method for the algebraic variables at columns, unchecked (the loop of CORA's consistentInitialState)",
    "cora": [
@@ -231,13 +237,19 @@
    "description": "The steps of a differential-algebraic system that hold every given solution: the constraint added to the flow and what is left of y, bounded by Krawczyk's operator, an input of the proven step"
   },
   "coracpp/nonlinearSys/derivative_evaluation": {
-   "description": "Values of f, its Jacobian and its Hessian at points of a nonlinear system, and the third derivatives and their ranges, which have no CORALean theorem (CORA calls the handles that derivatives.m writes)",
+   "description": "Values of f, its Jacobian and its Hessian at points of a nonlinear system, (CORA calls the handles that derivatives.m writes)",
    "cora": [
     "contDynamics/@contDynamics/derivatives.m"
    ]
   },
   "coracpp/nonlinearSys/enclosure": {
    "description": "Ranges of f and of its Hessian over a box of states and inputs, and the columns of the variables: the interval extension of CORALean's trees (DynExpr.encloseFloat_mem_of_isInDomain)",
+   "cora": [
+    "contDynamics/@contDynamics/derivatives.m"
+   ]
+  },
+  "coracpp/nonlinearSys/third_order_enclosure": {
+   "description": "Ranges of the third derivatives of f over a box of states and inputs: CORALean's trees and enclosures (DynExpr.diff, thirdEncloseFloat)",
    "cora": [
     "contDynamics/@contDynamics/derivatives.m"
    ]
@@ -284,6 +296,9 @@
   },
   "coracpp/taylm/evaluate": {
    "description": "An expression evaluated on Taylor models"
+  },
+  "coracpp/taylm/evaluate_range": {
+   "description": "The operations of an expression that Taylm::evaluate takes on the ranges of the models (functions, real and negative powers, a division by a model)"
   },
   "coracpp/taylm/from_sets": {
    "description": "Taylor models of the coordinates of an interval, a zonotope, or a zonotope and an input box"

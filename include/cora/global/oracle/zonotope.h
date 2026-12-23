@@ -268,6 +268,11 @@ class Zonotope {
     /// Z2 in every coordinate (`zonotope.separates`); false refutes nothing.
     bool separates(const Zonotope &Z2, const Tensor &y, double tol) const;
 
+    /// The answer of the exact test at the solver's norm and directions y1, y2 (n, 1): true if
+    /// norm <= 1, else unless one of them separates (`zonotope.isIntersectingExact`).
+    bool is_intersecting_exact(const Zonotope &Z2, double tol, double norm, const Tensor &y1,
+                               const Tensor &y2) const;
+
     /// CORA's isIntersecting_(Z, S, 'approx', tol): false (certain) if the interval enclosures are
     /// apart.
     bool is_intersecting_approx(const Zonotope &Z2, double tol) const;

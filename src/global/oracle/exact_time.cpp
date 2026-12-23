@@ -16,8 +16,10 @@
 #include "cora/global/oracle/request.h"
 #include "cora/global/oracle/tensor.h"
 
+#include <cstddef>
 #include <cstdint>
 #include <string>
+#include <utility>
 #include <vector>
 
 namespace cora::lean {

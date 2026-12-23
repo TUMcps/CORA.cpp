@@ -1,18 +1,17 @@
 // test_lean_system_derivatives - the derivatives of NonlinearSys and NonlinDASys against the oracle
 //
 // The Jacobian and Hessian expressions the constructor takes (aux_derivatives) and the third
-// derivatives (third_order_enclosure), against the oracle's global.expr with `system`
-// (ExprSystemFloat.lean). They are then evaluated, bit for bit at nearest, by:
-// dynamics (one point and a batch), jacobian, hessian, enclosure, hessian_enclosure and
-// third_order_enclosure. The systems are van der Pol, a pendulum with an input, and a system of
-// three states with an input, products, a quotient and exp. NonlinDASys (the Jacobian of (f, g)
-// at once, the Hessian on first use) by dynamics, constraints (one point and a batch), jacobian and
-// hessian_enclosure, on two systems of states, algebraic variables and an input. A zero agrees up
-// to its sign and a NaN up to its payload (the wire carries neither).
+// derivative expressions, against the oracle's global.expr with `system` (ExprSystemFloat.lean).
+// They are then evaluated, bit for bit at nearest, by: dynamics (one point and a batch), jacobian,
+// hessian, enclosure and hessian_enclosure. The systems are van der Pol, a pendulum with an input,
+// and a system of three states with an input, products, a quotient and exp. NonlinDASys (the
+// Jacobian of (f, g) at once, the Hessian on first use) by dynamics, constraints (one point and a
+// batch), jacobian and hessian_enclosure, on two systems of states, algebraic variables and an
+// input. A zero agrees up to its sign and a NaN up to its payload (the wire carries neither).
 
-// Authors:       Claude Opus 5.5
+// Authors:       Claude Opus 5.5, Claude Sonnet 5.6
 // Written:       17-December-2026
-// Last update:   ---
+// Last update:   23-December-2026
 // Reviewed:      ---
 
 // ORACLE: coracpp/nonlinearSys/derivative_evaluation
@@ -129,7 +128,7 @@ void aux_compare(const std::string &name, const Program &p, const std::vector<in
     for (const int k : f) {
         fs.push(k);
     }
-    const int jac = P, hess = P + r * d, third = hess + r * d * d;
+    const int jac = P, hess = P + r * d;
     mats.push(Json::object()
                   .set("exprs", aux_ids(jac, r * d))
                   .set("first", 0)
@@ -153,8 +152,7 @@ void aux_compare(const std::string &name, const Program &p, const std::vector<in
                                              .set("lo", cora::lean::wire_scalars(blo))
                                              .set("hi", cora::lean::wire_scalars(bhi))))
         .set("matrix", mats)
-        .set("nonzero",
-             Json::array().push(aux_ids(hess, r * d * d)).push(aux_ids(third, r * d * d * d)));
+        .set("nonzero", Json::array().push(aux_ids(hess, r * d * d)));
     const Json reply = cora::lean::call(request);
     // 4. the values at each point: dynamics, the Jacobians, the Hessians
     Tensor xs, us;
@@ -209,7 +207,7 @@ void aux_compare(const std::string &name, const Program &p, const std::vector<in
                      m == 0 ? std::nullopt : std::optional<Tensor>(Tensor::from_data(U, {N, m})))
             .data(),
         F);
-    // 6. the ranges over the box: f, the Hessian, the third derivatives
+    // 6. the ranges over the box of f and its Hessian
     const Range bx(Tensor::from_data(std::vector<double>(blo.begin(), blo.begin() + n), {n, 1}),
                    Tensor::from_data(std::vector<double>(bhi.begin(), bhi.begin() + n), {n, 1}));
     const std::optional<Range> bu =
@@ -228,8 +226,6 @@ void aux_compare(const std::string &name, const Program &p, const std::vector<in
     aux_same(name + " enclosure hi", E.hi.data(), ehi);
     aux_check_nonzero(name + " hessian enclosure", sys.hessian_enclosure(bx, bu),
                       reply.at("nonzero")[0]);
-    aux_check_nonzero(name + " third order enclosure", sys.third_order_enclosure(bx, bu),
-                      reply.at("nonzero")[1]);
 }
 
 /// The points' entries `from` to `to` of every point, as rows (N, to - from), or one vector.

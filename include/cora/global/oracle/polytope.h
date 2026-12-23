@@ -130,6 +130,10 @@ class Polytope {
     /// HPolytope.rescaleCols).
     Polytope rescale_cols(const cora::Tensor &c, const cora::Tensor &r) const;
 
+    /// The columns `cols` of the rows (Polytope::select_cols; `polytope.selectCols`,
+    /// HPolytope.selectCols).
+    Polytope select_cols(const std::vector<int64_t> &cols) const;
+
     /// The rows `rows` and the equality rows `eq_rows` of the halfspaces (`selectRows`).
     Polytope select_rows(const std::vector<int64_t> &rows,
                          const std::vector<int64_t> &eq_rows) const;

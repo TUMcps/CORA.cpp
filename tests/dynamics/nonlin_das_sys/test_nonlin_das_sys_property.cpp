@@ -19,6 +19,7 @@
 // PROPERTY: contDynamics/@nonlinDASys/steadyState.m
 // PROPERTY: contDynamics/@nonlinDASys/private/priv_linearize.m
 // PROPERTY: coracpp/nonlinDASys/derivative_evaluation
+// PROPERTY: coracpp/nonlinDASys/hessian_enclosure
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 

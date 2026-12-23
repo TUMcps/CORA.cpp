@@ -238,6 +238,18 @@ ZonotopeNorm priv_zonotope_norm_minimizer(const HostZonotope &Z, const std::vect
 /// The value of priv_zonotope_norm_minimizer.
 double priv_zonotope_norm(const HostZonotope &Z, const std::vector<double> &p);
 
+/// What the exact test of is_intersecting asks its solver: the norm of c2 - c1 and the two
+/// directions that may separate the sets.
+struct PrivOverlap {
+    double norm = 0;        ///< the norm of the difference of the centers, infinity if none
+    std::vector<double> y1; ///< the normal of that program
+    std::vector<double> y2; ///< the direction of the widest gap
+};
+
+/// The solver's suggestions for Z and S, S enlarged by tol: false is answered only where norm > 1
+/// and priv_separates holds for y1 or y2.
+PrivOverlap priv_overlap_certificate(const Zonotope &Z, const Zonotope &S, double tol);
+
 /// Whether the zonotope `inner` lies in `outer` (plus tol in the norm of outer), by the
 /// depth-first search over the vertices of `inner` (Kulmburg et al. 2024).
 bool priv_containment_vertex_enumeration(const HostZonotope &inner, const HostZonotope &outer,
