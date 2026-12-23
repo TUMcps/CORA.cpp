@@ -121,8 +121,8 @@ class LevelSet : public detail::DimensionSet {
     /// The complement of a single constraint with '<' or '<=': -f < 0 or -f <= 0.
     LevelSet complement() const;
 
-    /// Whether each point of points (..., N, n), or the one point (n), satisfies every constraint:
-    /// f_i < tol for '<' and '<=' (up to within_tol), |f_i| <= tol for '=='. A mask (..., N).
+    /// Whether each point of points (..., N, n), or the one point (n), satisfies every constraint,
+    /// as the box with equal ends: no tolerance, tol is not used. A mask (..., N).
     Mask contains(const Tensor &points, Tol tol = std::nullopt) const;
 
     /// Whether the level set contains each of the points, by the method.
@@ -132,8 +132,8 @@ class LevelSet : public detail::DimensionSet {
     }
 
     /// Whether the interval I is in the set by the interval evaluation of f over it: the upper
-    /// bound of f_i below 0, for '==' both bounds within tol of 0. True is certain, false says
-    /// nothing.
+    /// bound of f_i below 0, for '==' both bounds at 0; tol is not used. True is certain, false
+    /// says nothing.
     bool contains(const Interval &I, Tol tol = std::nullopt) const;
 
     /// Whether the level set contains the interval I, by the method.

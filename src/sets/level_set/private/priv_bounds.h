@@ -1,0 +1,47 @@
+// priv_bounds - the bounds of the functions of a level set over a box, as computed
+//
+// Over a finite box, a function of the operations of priv_dyn_expr's trees is evaluated on its
+// tree, unbounded where an operation is not certainly defined on the box; other functions and
+// unbounded boxes by Expr::enclose. At nearest the two ends of a point's range can cross by an ulp,
+// so they are not an Interval.
+//
+// Syntax:
+//           auto [lo, hi] = priv_level_bounds(L.equations(), I);
+//
+// Inputs:
+//           eq - the functions of the constraints
+//           I - a single interval
+//
+// Outputs:
+//           lo, hi - the lower and the upper bound of each function
+//
+// See also: fun_han.cpp, contains.cpp, is_intersecting.cpp
+
+// Authors:       Claude Sonnet 5.6
+// Written:       23-December-2026
+// Last update:   ---
+// Reviewed:      ---
+
+// CORA.cpp only: a helper of LevelSet
+// CORA.cpp: coracpp/levelSet/functions
+// CORALean: HybridDynamics/Operations/LevelSetFunHanFloat.lean
+
+#pragma once
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
+#include "cora/global/expr.h"
+#include "cora/sets/interval/interval.h"
+
+#include <utility>
+#include <vector>
+
+namespace cora::sets {
+
+/// The lower and the upper bounds of the functions over the box I.
+std::pair<std::vector<double>, std::vector<double>>
+priv_level_bounds(const std::vector<tensor::Expr> &eq, const Interval &I);
+
+} // namespace cora::sets
+
+// ---------------------------------------  END OF CODE  ---------------------------------------- //

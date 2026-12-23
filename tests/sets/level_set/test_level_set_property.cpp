@@ -129,16 +129,16 @@ void containment(Rng &rng) {
             check(all, "contains: an accepted box holds only points of the set");
         }
     }
-    // the points on a circle satisfy an equality, those off it do not
-    const LevelSet circle(test::circle(0.2, -0.1, 1.2), 2, CompOp::eq);
-    for (int rep = 0; rep < 10; ++rep) {
-        const double a = rng.uniform(0.0, 6.28);
-        const Tensor on = Tensor::from_data({0.2 + 1.2 * std::cos(a), -0.1 + 1.2 * std::sin(a)},
-                                            {1, 2}),
-                     off = Tensor::from_data({0.2 + 1.5 * std::cos(a), -0.1 + 1.5 * std::sin(a)},
-                                             {1, 2});
-        check(circle.contains(on).all() && !circle.contains(off).all(),
-              "contains: a point on a circle");
+    // without a tolerance: the points of the circle of radius 1.25 that doubles hold exactly (the
+    // legs 0.75 and 1) satisfy its equality, a point an ulp off does not
+    const LevelSet circle(test::circle(0, 0, 1.25), 2, CompOp::eq);
+    for (const double sx : {1.0, -1.0}) {
+        for (const double sy : {1.0, -1.0}) {
+            const Tensor on = Tensor::from_data({0.75 * sx, sy}, {1, 2}),
+                         off = Tensor::from_data({std::nextafter(0.75, 1.0) * sx, sy}, {1, 2});
+            check(circle.contains(on).all() && !circle.contains(off).all(),
+                  "contains: a point on a circle");
+        }
     }
 }
 

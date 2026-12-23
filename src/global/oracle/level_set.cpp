@@ -84,6 +84,40 @@ level_set_tighten_domain(const std::vector<cora::tensor::Expr> &constraints,
     return aux_box(r);
 }
 
+LevelSetBoxDecision level_set_decide_box(const std::vector<cora::tensor::Expr> &constraints,
+                                         const std::vector<cora::sets::CompOp> &ops,
+                                         const cora::sets::Interval &I, double tol) {
+    // 1. the constraints, the box and the tolerance
+    const int64_t n = I.inf().shape()[0];
+    Json list = Json::array();
+    for (std::size_t i = 0; i < constraints.size(); ++i) {
+        Json item = Json::object();
+        item.set("f", aux_tree(constraints[i], n))
+            .set("op", ops[i] == cora::sets::CompOp::le   ? "le"
+                       : ops[i] == cora::sets::CompOp::lt ? "lt"
+                                                          : "eq");
+        list.push(std::move(item));
+    }
+    const Reply r = ask("levelSet.decideBox", {{"n", n},
+                                               {"constraints", Wire(list, "")},
+                                               {"lo", Tensor(I.inf().expand_dims(-1))},
+                                               {"hi", Tensor(I.sup().expand_dims(-1))},
+                                               {"tol", tol}});
+    // 2. the ranges and the verdicts
+    LevelSetBoxDecision out;
+    for (const Reply &value : r.list("values")) {
+        if (value.is_null()) {
+            out.values.emplace_back(std::nullopt);
+        } else {
+            out.values.emplace_back(std::pair{value.get<Tensor>("lo").gather().squeeze(-1),
+                                              value.get<Tensor>("hi").gather().squeeze(-1)});
+        }
+    }
+    out.contains = r.get<bool>("contains");
+    out.is_intersecting = r.get<bool>("isIntersecting");
+    return out;
+}
+
 } // namespace cora::lean
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

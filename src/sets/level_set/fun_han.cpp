@@ -3,9 +3,11 @@
 //           y_i = f_i(x),  i = 1..m
 //
 // For points the values are exact evaluations of the expressions; for an interval they are the
-// interval evaluation of each f_i over it, so each value is an enclosure of the range. Raises
-// Error::dimension_mismatch if the points are not (..., n) or the interval is not a single interval
-// of dimension n.
+// interval evaluation of each f_i over it, so each value is an enclosure of the range. Over a
+// finite box, a function of the operations of priv_dyn_expr's trees is evaluated on its tree,
+// unbounded where an operation is not certainly defined on the box; other functions and unbounded
+// boxes by Expr::enclose, without a proof. Raises Error::dimension_mismatch if the points are not
+// (..., n) or the interval is not a single interval of dimension n.
 //
 // Syntax:
 //           y = L.fun_han(x);
@@ -29,6 +31,7 @@
 
 // CORA.cpp only: a member of LevelSet, split from level_set.cpp
 // CORA.cpp: coracpp/levelSet/functions
+// CORALean: HybridDynamics/Operations/LevelSetFunHanFloat.lean
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
@@ -38,11 +41,18 @@
 #include "cora/global/tensor/tensor.h"
 #include "cora/sets/interval/interval.h"
 #include "cora/sets/level_set/level_set.h"
+#include "global/expr/private/priv_dyn_expr.h"
 #include "global/format.h"
+#include "sets/level_set/private/priv_bounds.h"
+#include "global/nearest_interval.h"
 
+#include <cmath>
 #include <cstddef>
 #include <cstdint>
+#include <limits>
+#include <optional>
 #include <string>
+#include <utility>
 #include <vector>
 
 
@@ -73,6 +83,35 @@ void aux_check_inputs(const LevelSet &self, const Interval &I) {
     }
 }
 
+
+// The ranges ------------------------------------------------------------------------------------
+
+/// The range of the tree over the box: unbounded where an operation is not certainly defined.
+Iv aux_certified_range(const DynExpr &tree, const std::vector<Iv> &box, const Interval &I) {
+    if (I.inf().requires_grad() || I.sup().requires_grad()) {
+        CORA_FAIL(Error::not_supported, "the certified range of a level set computes on host "
+                                        "numbers and is not differentiable");
+    }
+    DynRanges checked, ranges;
+    if (!priv_dyn_regular(tree, box, checked)) {
+        constexpr double inf = std::numeric_limits<double>::infinity();
+        return {-inf, inf};
+    }
+    return priv_dyn_range(tree, box, ranges);
+}
+
+/// The range of a function with an operation that the trees lack, or over an unbounded box.
+Iv aux_other_range(const Expr &f, const Interval &I) {
+    const Tensor inf = I.inf().expand_dims(-1), sup = I.sup().expand_dims(-1);
+    std::vector<Range> state;
+    state.reserve(std::size_t(I.dim()));
+    for (int64_t j = 0; j < I.dim(); ++j) {
+        state.emplace_back(inf.slice(0, j, j + 1), sup.slice(0, j, j + 1));
+    }
+    const Range r = Expr::enclose({f}, state).front();
+    return {r.lo.item(), r.hi.item()};
+}
+
 } // namespace
 
 
@@ -97,6 +136,31 @@ Tensor LevelSet::fun_han(const Tensor &x) const {
     return Tensor::concat(Expr::eval_tensor(eq_, state), -1);
 }
 
+/// The lower and upper bounds of the functions over the box I; the certified evaluation takes
+/// finite boxes.
+std::pair<std::vector<double>, std::vector<double>> priv_level_bounds(const std::vector<Expr> &eq,
+                                                                      const Interval &I) {
+    const std::vector<double> lower = I.inf().data(), upper = I.sup().data();
+    std::vector<Iv> box;
+    box.reserve(lower.size());
+    bool finite = true;
+    for (std::size_t j = 0; j < lower.size(); ++j) {
+        box.push_back({lower[j], upper[j]});
+        finite = finite && std::isfinite(lower[j]) && std::isfinite(upper[j]);
+    }
+    std::vector<double> lo, hi;
+    lo.reserve(eq.size());
+    hi.reserve(eq.size());
+    for (const Expr &f : eq) {
+        const std::optional<DynExpr> tree = finite ? priv_dyn_expr(f) : std::nullopt;
+        const Iv r = tree ? aux_certified_range(*tree, box, I) : aux_other_range(f, I);
+        lo.push_back(r.lo);
+        hi.push_back(r.hi);
+    }
+    return {std::move(lo), std::move(hi)};
+}
+
+
 Interval LevelSet::fun_han(const Interval &I) const {
     // check inputs
     InputChecks checks;
@@ -104,28 +168,17 @@ Interval LevelSet::fun_han(const Interval &I) const {
         aux_check_inputs(*this, I);
     }
 
-    // 1. each state a range (1, 1), as the expressions take them
-    const Tensor inf = I.inf().expand_dims(-1), sup = I.sup().expand_dims(-1);
-    // 2. the states
-    std::vector<Range> state;
-    // 3. room
-    state.reserve(std::size_t(dim()));
-    // 4. one range per state
-    for (int64_t j = 0; j < dim(); ++j) {
-        state.emplace_back(inf.slice(0, j, j + 1), sup.slice(0, j, j + 1));
+    // 1. a bound per constraint: its tree over the box, or the interval evaluation without one
+    auto [lo, hi] = priv_level_bounds(eq_, I);
+    // 2. at nearest the two ends of a point's range can cross by an ulp: ordered
+    for (std::size_t i = 0; i < lo.size(); ++i) {
+        if (hi[i] < lo[i]) {
+            std::swap(lo[i], hi[i]);
+        }
     }
-    // 5. the bounds
-    std::vector<Tensor> lo, hi;
-    // 6. room
-    lo.reserve(eq_.size());
-    hi.reserve(eq_.size());
-    // 7. one per constraint
-    for (const Range &r : Expr::enclose(eq_, state)) {
-        lo.push_back(r.lo);
-        hi.push_back(r.hi);
-    }
-    // 8. the interval
-    return {Tensor::concat(lo, 0).squeeze(-1), Tensor::concat(hi, 0).squeeze(-1)};
+    // 3. the interval
+    const Shape shape{int64_t(eq_.size())};
+    return {Tensor::like(I.inf(), lo, shape), Tensor::like(I.sup(), hi, shape)};
 }
 
 } // namespace cora::sets
