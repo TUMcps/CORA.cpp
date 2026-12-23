@@ -11,7 +11,7 @@
 
 // Authors:       Claude Sonnet 5.6
 // Written:       23-December-2026
-// Last update:   ---
+// Last update:   23-December-2026
 // Reviewed:      ---
 
 // ORACLE: coracpp/polytope/row_bounds
@@ -24,7 +24,10 @@
 #include "cora/global/oracle/tensor.h"
 #include "cora/global/oracle/zonotope.h"
 #include "cora/global/tensor/tensor.h"
+#include "cora/sets/capsule/capsule.h"
+#include "cora/sets/con_poly_zono/con_poly_zono.h"
 #include "cora/sets/interval/interval.h"
+#include "cora/sets/poly_level_set/poly_level_set.h"
 #include "cora/sets/poly_zonotope/poly_zonotope.h"
 #include "cora/sets/polytope/polytope.h"
 #include "cora/sets/zonotope/zonotope.h"
@@ -51,7 +54,7 @@ namespace {
 
 /// The offsets of p rows: the support of Z along the row (or the least value for an unsafe set),
 /// moved by nothing, one unit in the last place or a distance.
-std::vector<double> aux_offsets(const Zonotope &Z, const Tensor &A, int64_t p, bool unsafe,
+std::vector<double> aux_offsets(const ContSet &Z, const Tensor &A, int64_t p, bool unsafe,
                                 int shift) {
     constexpr double kInf = std::numeric_limits<double>::infinity();
     std::vector<double> b;
@@ -92,6 +95,19 @@ void aux_compare(const ContSet &S, const Zonotope &Z, const Interval *box, const
     } else {
         test::check(ours == theirs, what + ": the verdict of the rows");
     }
+}
+
+/// Whether the polytope holds a capsule or a constrained polynomial zonotope, against the oracle's
+/// verdict on the set itself (no is_intersecting of these, so safe sets only).
+template <class Theirs>
+void aux_compare_class(const ContSet &S, const Tensor &A, const std::vector<double> &offsets,
+                       const Theirs &their_set, const std::string &what, int &proved, int &total) {
+    const Tensor b = Tensor::from_data(offsets, {A.size(-2)});
+    const bool theirs =
+        lean::check_specification("safeSet", lean::Tensor(A), lean::Tensor(b), their_set);
+    proved += theirs ? 1 : 0;
+    ++total;
+    test::check(Polytope(A, b).contains(S) == theirs, what + ": the polytope's answer");
 }
 
 /// A polynomial zonotope with even and constant generators of dyadic numbers, and rows of dyadic
@@ -158,6 +174,30 @@ int main() {
         }
         for (const int n : {1, 2, 4}) {
             aux_compare_even(rnd, n, proved, total);
+        }
+        // capsules, and constrained polynomial zonotopes of dyadic numbers without even exponents
+        for (const int n : {1, 2, 3, 6}) {
+            for (const int p : {1, 3}) {
+                for (int shift = 0; shift < 7; ++shift) {
+                    const Tensor A = rnd.matrix(p, n), G = rnd.matrix(2, n);
+                    const Capsule C(rnd.matrix(1, n).reshape(Shape{n}), G.slice(0, 0, 1).squeeze(0),
+                                    rnd.uniform(0.0, 0.5));
+                    const PolyZonotope pz(G.slice(0, 1, 2).squeeze(0), rnd.matrix(2, n),
+                                          rnd.matrix(2, n), Exponents{{1, 0}, {0, 1}}, {1, 2});
+                    const ConPolyZono cpz(pz, PolyLevelSet(Tensor({{1.0, -1.0}}), Tensor({0.0}),
+                                                           Exponents{{1, 0}, {0, 1}}, 2));
+                    const std::string at = std::to_string(n) + "D, " + std::to_string(p) +
+                                           " rows, shift " + std::to_string(shift);
+                    aux_compare_class(C, A, aux_offsets(C, A, p, false, shift), lean::Capsule(C),
+                                      "capsule " + at, proved, total);
+                    const Zonotope Z(
+                        pz.center(),
+                        Tensor::concat({pz.generators(), pz.independent_generators()}, 0));
+                    aux_compare_class(cpz, A, aux_offsets(Z, A, p, false, shift),
+                                      lean::ConPolyZono(cpz),
+                                      "constrained polynomial zonotope " + at, proved, total);
+                }
+            }
         }
         test::check(proved > 0 && proved < total, "the oracle proves some cases and not others");
     });

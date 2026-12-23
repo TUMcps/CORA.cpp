@@ -49,6 +49,18 @@ bool check_specification(const std::string &kind, const Tensor &A, const Tensor 
         .get<bool>("value");
 }
 
+bool check_specification(const std::string &kind, const Tensor &A, const Tensor &b,
+                         const Capsule &C) {
+    return ask("specification.check", {{"set", aux_polytope(A, b)}, {"kind", kind}, {"C", C}})
+        .get<bool>("value");
+}
+
+bool check_specification(const std::string &kind, const Tensor &A, const Tensor &b,
+                         const ConPolyZono &S) {
+    return ask("specification.check", {{"set", aux_polytope(A, b)}, {"kind", kind}, {"cPZ", S}})
+        .get<bool>("value");
+}
+
 } // namespace cora::lean
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

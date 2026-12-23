@@ -1,13 +1,13 @@
-// specification - the oracle's check of a specification on an interval or a zonotope (CORALean)
+// specification - the oracle's check of a specification on a set (CORALean)
 //
 // Syntax:
 //           bool proved = lean::check_specification("safeSet", A, b, I);
 //
 // Meaning:
 //           the specification {x | A x <= b} of kind "safeSet", "unsafeSet" or "invariant"
-//           against an interval or a zonotope: true proves the set contained (safeSet, invariant)
-//           or disjoint from the specification's set (unsafeSet); false says only that no proof was
-//           found
+//           against an interval, zonotope, capsule or constrained polynomial zonotope: true proves
+//           the set contained (safeSet, invariant) or disjoint from the specification's set
+//           (unsafeSet); false says only that no proof was found
 //
 // See also: lean/request.h, cora/specification/specification.h
 
@@ -20,6 +20,8 @@
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
+#include "cora/global/oracle/capsule.h"
+#include "cora/global/oracle/con_poly_zono.h"
 #include "cora/global/oracle/interval.h"
 #include "cora/global/oracle/tensor.h"
 #include "cora/global/oracle/zonotope.h"
@@ -37,6 +39,14 @@ bool check_specification(const std::string &kind, const Tensor &A, const Tensor 
 /// checks it.
 bool check_specification(const std::string &kind, const Tensor &A, const Tensor &b,
                          const Zonotope &Z);
+
+/// The same check of a capsule.
+bool check_specification(const std::string &kind, const Tensor &A, const Tensor &b,
+                         const Capsule &C);
+
+/// The same check of a constrained polynomial zonotope.
+bool check_specification(const std::string &kind, const Tensor &A, const Tensor &b,
+                         const ConPolyZono &S);
 
 } // namespace cora::lean
 

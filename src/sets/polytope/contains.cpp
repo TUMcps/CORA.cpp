@@ -3,7 +3,7 @@
 // A halfspace polytope holds a point if every row is violated by at most tol (absolute); at tol 0
 // that is decided exactly (priv_contains_exact). It holds a set, without a tolerance unless the
 // caller passes one ("within tol"), if the set's bound along every row (an equality both ways) is
-// at most the offset: rounded up for a zonotope or interval (priv_rows_hold, a proof). A polytope
+// at most the offset: rounded up where priv_takes_row_bounds (priv_rows_hold, a proof). A polytope
 // with vertices counts as its points: a point is a vertex up to tol or a convex combination of
 // them, a set is tested on the halfspaces of P. R^n holds everything and is held only by itself;
 // the empty set holds only the empty set. In one dimension a set is its two bounds. Points are

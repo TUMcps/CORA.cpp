@@ -286,7 +286,7 @@
    "description": "Membership in a hull of points and its extreme points, CORALean's on every backend; while the programs are checked (linprog_checked), proved by exact weights (inHullCertified, extremePointsCertified)"
   },
   "coracpp/polytope/row_bounds": {
-   "description": "A zonotope or interval inside halfspaces, or apart from them by one row, at the tolerance 0 with bounds rounded outward (CORALean's Specification.check)"
+   "description": "A zonotope, interval, capsule or (constrained) polynomial zonotope inside halfspaces, or apart from them by one row, at the tolerance 0 with bounds rounded outward (CORALean's Specification.check)"
   },
   "coracpp/polytope/solver_programs": {
    "description": "The programs' answers without a certificate: Chebyshev center, the points of maxima and supports, the boundedness check before an enumeration, programs without variables"
