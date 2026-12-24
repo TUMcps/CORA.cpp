@@ -84,6 +84,16 @@ int main() {
             lean::Location::check_flow({A, B, c, U}, normal, 0.0, on);
         test::oracle::check(mine ? std::vector<int64_t>{0} : std::vector<int64_t>{}, theirs);
         test::check(mine, "location.checkFlow: the slow crossing is kept");
+        // a rotation at (0, 1): the flow at the center points back, so the set is dropped
+        const Tensor R({{0.0, -1.0}, {1.0, 0.0}});
+        const Location turn("l", Polytope::inf(2), {}, LinearSys(R, B), c.squeeze(-1));
+        const std::vector<Zonotope> above{Zonotope(Tensor({0.0, 1.0}), Tensor::eye(2) * 0.02)};
+        const std::vector<Set> single{Set(above.front())};
+        const bool kept_above =
+            !priv_check_flow_outward(turn, normal, 0.0, single, priv_state_input(turn, U)).empty();
+        test::oracle::check(kept_above ? std::vector<int64_t>{0} : std::vector<int64_t>{},
+                            lean::Location::check_flow({R, B, c, U}, normal, 0.0, above));
+        test::check(!kept_above, "location.checkFlow: the set of an inward flow is dropped");
     });
     return test::finish("lean location checkFlow");
 }
