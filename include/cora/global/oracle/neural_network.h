@@ -172,6 +172,15 @@ NnPlanes product_planes(const cora::Tensor &c, const cora::Tensor &G, const cora
                         const cora::Tensor &l, const cora::Tensor &u, const cora::Tensor &mix,
                         const cora::Tensor &side, bool up);
 
+/// nnLayer.productBackward: the rows Lambda (R, 2 n) on the outputs of the products, a constant of
+/// zero, through the planes of product_planes (mix, side (R, n)) or, without mix, through the line
+/// of product_line: the rows (R, 2 n) on the operands and the constants (R, 1).
+std::pair<Tensor, Tensor> product_backward(const cora::Tensor &c, const cora::Tensor &G,
+                                           const cora::Tensor &dr, const cora::Tensor &l,
+                                           const cora::Tensor &u, const cora::Tensor &Lambda,
+                                           const cora::Tensor &mix = cora::Tensor(),
+                                           const cora::Tensor &side = cora::Tensor());
+
 /// The lines above 1 / s_i, s = W exp(d) + b: offset_i - scale_i sum_t W_it e_t d_t.
 struct NnSoftmaxLine {
     /// Whether the line of each row exists.
@@ -303,11 +312,36 @@ struct NnGraphLayer {
 /// radii of its interval center in the error interval.
 Zonotope evaluate_graph(const std::vector<NnGraphLayer> &layers, const Zonotope &Z);
 
+/// The graph network at the point x (n) as a box, one point at nearest
+/// (neuralNetwork.evaluatePoint); the layers' slots are not read.
+Interval evaluate_point(const std::vector<NnGraphLayer> &layers, const cora::Tensor &x);
+
 /// neuralNetwork.rootCheck: whether one zonotope of the box [lo, hi] (n, 1) excludes every polytope
 /// A_p y <= b_p of K rows (A (P K, m), b (P K, 1)) by a row above `margin`.
 bool root_check(const std::vector<NnGraphLayer> &layers, const cora::Tensor &lo,
                 const cora::Tensor &hi, const cora::Tensor &A, const cora::Tensor &b, int64_t K,
                 double margin);
+
+/// neuralNetwork.isCounterexample: whether the point x (n) lies in the box [lo, hi] (C, n) of a
+/// case and its output in a polytope A_p y <= b_p of K rows (A (P K, m), b (P K, 1)) of that case.
+bool is_counterexample(const std::vector<NnGraphLayer> &layers, const cora::Tensor &x,
+                       const cora::Tensor &lo, const cora::Tensor &hi, const cora::Tensor &A,
+                       const cora::Tensor &b, int64_t K, const std::vector<int64_t> &cases);
+
+/// The boxes and the chunks that verify takes for the cases of a property.
+struct NnCases {
+    /// The boxes of the bounds (C, n): each end with its nearest binary32 number.
+    Tensor lo, hi;
+    /// The boxes of the search (C, n): the binary32 numbers of the boxes.
+    Tensor search_lo, search_hi;
+    /// The cases of each chunk.
+    std::vector<std::vector<int64_t>> chunks;
+};
+
+/// neuralNetwork.verifyCases: the boxes [lo, hi] (C, n), `cases` the case of each polytope of K
+/// rows, at most max_rows rows a chunk.
+NnCases verify_cases(const cora::Tensor &lo, const cora::Tensor &hi, int64_t K,
+                     const std::vector<int64_t> &cases, int64_t max_rows);
 
 
 // The forms and passes ----------------------------------------------------------------------------
