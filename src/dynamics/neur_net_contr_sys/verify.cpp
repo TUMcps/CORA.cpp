@@ -72,6 +72,7 @@
 #include "cora/sets/zonotope/zonotope.h"
 #include "dynamics/neur_net_contr_sys/private/priv_falsify.h"
 #include "dynamics/neur_net_contr_sys/private/priv_halves.h"
+#include "dynamics/neur_net_contr_sys/private/priv_starts.h"
 #include "dynamics/neur_net_contr_sys/private/priv_verified.h"
 #include "dynamics/neur_net_contr_sys/private/priv_verify_trace.h"
 
@@ -250,19 +251,22 @@ void aux_run_tree(const NeurNetContrSys &sys, const S &X0, const std::optional<Z
 
 template <class S>
 ClosedLoopVerdict aux_verify(const NeurNetContrSys &sys, const S &X0, const Zonotope &sim_set,
-                             const std::optional<Zonotope> &U, double t_final,
+                             bool sampled_is_set, const std::optional<Zonotope> &U, double t_final,
                              const ClosedLoopOptions &options, const TimedSpecifications &specs,
                              int64_t num_samples, Rng &rng, const VerifySplit &split) {
     ClosedLoopVerdict out;
     out.simulations = static_cast<int>(num_samples);
-    // random runs, sampled at the steps of the reach
-    const Trajectory traj = sys.simulate_random(
-        sim_set, U, t_final, std::min(sys.dt(), options.plant.time_step), num_samples, 0.5, rng);
+    // random runs, sampled at the steps of the reach, their starts moved into the initial set
+    const double time_step = std::min(sys.dt(), options.plant.time_step);
+    const auto [x0, u] = priv_random_starts(sys, sim_set, U, num_samples, 0.5, rng);
+    const Trajectory traj = sys.simulate(priv_inward_starts(sim_set, x0), u, t_final, time_step);
     const auto [violating, sample] = priv_violating_run(specs, traj);
     if (violating >= 0) {
         // the reach from the start of the violating run, without the specification, confirms it
         const Tensor start = traj.points_at(0).slice(0, violating, violating + 1).squeeze(0);
-        if (priv_confirmed(sys, start, U, t_final, options, specs)) {
+        // only a point that is certainly in the initial set is a witness
+        if (sampled_is_set && priv_in_initial_set(sim_set, start) &&
+            priv_confirmed(sys, start, U, t_final, options, specs)) {
             out.violation_time = traj.t()[sample];
             out.violating_state =
                 traj.points_at(int64_t(sample)).slice(0, violating, violating + 1).squeeze(0);
@@ -355,8 +359,8 @@ ClosedLoopVerdict NeurNetContrSys::verify(const PolyZonotope &X0, const std::opt
     }
 
     // 1. the verdict of the random runs and the splitting
-    return aux_verify(*this, X0, X0.zonotope(), U, t_final, options, specs, num_samples, rng,
-                      split);
+    return aux_verify(*this, X0, X0.zonotope(), priv_is_its_zonotope(X0), U, t_final, options,
+                      specs, num_samples, rng, split);
 }
 
 ClosedLoopVerdict NeurNetContrSys::verify(const Zonotope &X0, const std::optional<Zonotope> &U,
@@ -370,7 +374,7 @@ ClosedLoopVerdict NeurNetContrSys::verify(const Zonotope &X0, const std::optiona
     }
 
     // 1. the verdict of the random runs and the splitting
-    return aux_verify(*this, X0, X0, U, t_final, options, specs, num_samples, rng, split);
+    return aux_verify(*this, X0, X0, true, U, t_final, options, specs, num_samples, rng, split);
 }
 
 ClosedLoopVerdict NeurNetContrSys::verify(const PolyZonotope &X0, const std::optional<Zonotope> &U,

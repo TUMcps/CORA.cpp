@@ -14,7 +14,7 @@
 
 // Authors:       Claude Opus 5.5
 // Written:       16-December-2026
-// Last update:   ---
+// Last update:   24-December-2026
 // Reviewed:      ---
 
 // ORACLE: contDynamics/@neurNetContrSys/verify.m
@@ -34,6 +34,7 @@
 #include "cora/specification/specification.h"
 #include "dynamics/neur_net_contr_sys/neur_net_contr_sys_fixture.h"
 #include "dynamics/neur_net_contr_sys/private/priv_falsify.h"
+#include "dynamics/neur_net_contr_sys/private/priv_starts.h"
 #include "dynamics/neur_net_contr_sys/private/priv_verify_trace.h"
 #include "oracle_testing.h"
 #include "testing.h"
@@ -41,6 +42,7 @@
 #include <algorithm>
 #include <cstddef>
 #include <cstdint>
+#include <optional>
 #include <string>
 #include <utility>
 #include <vector>
@@ -108,10 +110,10 @@ Verdict aux_compare(const std::string &what, const Set &X0, const TimedSpecifica
     const ClosedLoopVerdict mine =
         sys.verify(X0, fixture::U(), kHorizon, options, specs, kRuns, rng, split);
     priv_trace_verify(nullptr);
-    // the same runs, checked point by point; the sensitivities of the box and of each piece
-    const Trajectory traj =
-        sys.simulate_random(aux_sim_set(X0), fixture::U(), kHorizon,
-                            std::min(sys.dt(), options.plant.time_step), kRuns, 0.5, again);
+    // the same runs from the starts moved into the set; the sensitivities of box and pieces
+    const auto [x0, u] = priv_random_starts(sys, aux_sim_set(X0), fixture::U(), kRuns, 0.5, again);
+    const Trajectory traj = sys.simulate(priv_inward_starts(aux_sim_set(X0), x0), u, kHorizon,
+                                         std::min(sys.dt(), options.plant.time_step));
     const Interval box = aux_box(X0);
     std::vector<Tensor> sens{aux_sensitivity(sys, box)};
     for (const Interval &piece : trace.pieces) {

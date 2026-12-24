@@ -367,6 +367,44 @@ void splitting_by_either_rule(const std::string &b, const std::string &set_name,
     }
 }
 
+/// The start of a falsifying run lies in the initial set, compared as numbers: a sample computed as
+/// center plus generators may lie ulps outside of the box it was made from.
+void the_falsifying_start_is_in_the_box(const std::string &b) {
+    const NeurNetContrSys sys(plant(), network(), 0.05);
+    // every run violates x1 <= -10 at the start, whichever corner it starts at
+    const Specification never =
+        Specification::safe_set(Polytope(Tensor({{1.0, 0.0}}), Tensor({-10.0})));
+    for (const auto &[lo, hi] : {std::pair<double, double>{1.0, 1.3}, {0.6, 0.7}, {2.9, 3.1}}) {
+        // the box as a benchmark makes it: center and radius rounded
+        const Zonotope box(Tensor({(lo + hi) / 2, (lo + hi) / 2}),
+                           Tensor({{(hi - lo) / 2, 0.0}, {0.0, (hi - lo) / 2}}));
+        for (unsigned seed = 1; seed <= 4; ++seed) {
+            cora::Rng r1(seed), r2(seed);
+            for (const ClosedLoopVerdict &v :
+                 {sys.verify(box, U(), 0.1, options(), {never}, 6, r1),
+                  sys.verify(PolyZonotope(box), U(), 0.1, options(), {never}, 6, r2)}) {
+                check(v.verdict == Verdict::falsified && v.violating_start.has_value(),
+                      b + ": falsified from the box");
+                for (const double x : v.violating_start.value_or(Tensor({lo - 1})).data()) {
+                    check(lo <= x && x <= hi, b + ": the start is in the box");
+                }
+            }
+        }
+    }
+    // a set that is no box: the start is in it as in exact arithmetic
+    const Zonotope turned(Tensor({1.4, 2.3}), Tensor({{0.05, 0.02}, {-0.01, 0.04}}));
+    cora::Rng rng(3);
+    const ClosedLoopVerdict v = sys.verify(turned, U(), 0.1, options(), {never}, 6, rng);
+    check(v.verdict == Verdict::falsified && v.violating_start.has_value() &&
+              turned.contains(Zonotope(*v.violating_start, Tensor::zeros({0, 2})), "exact", 0.0),
+          b + ": the start is in the zonotope");
+    // a polynomial zonotope that is not its zonotope: no sample of the enclosure is a witness
+    const PolyZonotope curved(Tensor({1.4, 2.3}), Tensor({{0.05, 0.0}, {0.0, 0.04}}),
+                              Tensor::zeros({0, 2}), {{1, 0}, {2, 0}}, {1, 2});
+    check(!sys.verify(curved, U(), 0.1, options(), {never}, 6, rng).violating_start.has_value(),
+          b + ": no sample of the enclosure");
+}
+
 /// A box of the wrong dimension, and no simulated run for either start set, are refused.
 void refusals() {
     const NeurNetContrSys sys(plant(), network(), 0.05);
@@ -402,6 +440,7 @@ int main() {
         an_explosion_does_not_falsify(b);
         a_confirming_reach_that_overflows_is_unknown(b);
         a_hard_specification_is_unknown(b);
+        the_falsifying_start_is_in_the_box(b);
         the_pieces_cover_the_initial_set(b);
         splitting_verifies(b);
         splitting_by_either_rule(b, "zonotope", X0(), X0().interval());
