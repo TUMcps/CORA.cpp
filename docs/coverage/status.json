@@ -2123,7 +2123,7 @@
   "coracpp/neuralNetwork/elementary_activations": "property",
   "coracpp/neuralNetwork/evaluate_factors": "property",
   "coracpp/neuralNetwork/evaluate_points": "oracle",
-  "coracpp/neuralNetwork/floor_line": "property",
+  "coracpp/neuralNetwork/floor_line": "oracle",
   "coracpp/neuralNetwork/layer_pairs": "oracle",
   "coracpp/neuralNetwork/lean_root_check": "oracle",
   "coracpp/neuralNetwork/product_layer": "property",

@@ -9574,6 +9574,7 @@
     "tests/global/oracle/test_lean_nn_verify.cpp"
    ],
    "rows": [
+    "coracpp/neuralNetwork/floor_line",
     "coracpp/neuralNetwork/layer_pairs",
     "coracpp/neuralNetwork/reciprocal_layer",
     "coracpp/neuralNetwork/sign_layer",
@@ -10192,6 +10193,7 @@
     "tests/global/oracle/test_lean_nn_evaluate.cpp"
    ],
    "rows": [
+    "coracpp/neuralNetwork/floor_line",
     "nn/layers/computeApproxPoly",
     "nn/layers/nnExpLayer",
     "nn/layers/nnInvSqrtRootLayer",
@@ -23836,6 +23838,13 @@
    ],
    "certified": true,
    "rows": {
+    "coracpp/neuralNetwork/floor_line": {
+     "ops": [
+      "neuralNetwork.evaluate",
+      "nnLayer.evaluateZonotope"
+     ],
+     "certified": true
+    },
     "nn/layers/computeApproxPoly": {
      "ops": [
       "neuralNetwork.evaluate",

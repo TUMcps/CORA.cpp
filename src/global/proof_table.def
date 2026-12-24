@@ -4375,6 +4375,11 @@ PROOF_ROW(
     "",
     "neuralNetwork.backprop neuralNetwork.evaluateGraph",
     "")
+PROOF_ROW(
+    "coracpp/neuralNetwork/floor_line",
+    "",
+    "neuralNetwork.evaluate nnLayer.evaluateZonotope",
+    "")
 PROOF_ROW("coracpp/neuralNetwork/layer_pairs", "", "neuralNetwork.evaluate", "")
 PROOF_ROW(
     "coracpp/neuralNetwork/lean_root_check",

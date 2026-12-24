@@ -4,18 +4,18 @@
 // 1): a layer is the exact map by the slope and the interval enclosure of the offset and the error
 // added as a zonotope. Hand-made networks of every activation kind (CORA.cpp's lines of exp, 1 /
 // max(x, 1), x^3, 1 / x, softplus, root and inv_sqrt_root in their domains, a softmax as evaluate
-// lowers it), then the AINNCS networks ACC, TORA and Docking on their initial sets, the wide ones
-// by their first layers. The same at poly_method "regression" with CORALean's errors, "bracket" and
-// "extremum": hand-made layers on narrow, wide and one-point ranges, and (the long tier) the
-// networks of QUAD, NAV, CartPole and Docking. The polynomial zonotope in the GI form
-// (add_approx_error_to_GI) is checked on the same networks. The long tier also checks the extremum
-// on narrow intervals around 0 and on intervals whose end lies at the stationary point, a few ulps
-// inside and outside. Every activation with a line also in two layers: the pairs (x, N(x)) of
-// evaluate_with_input, the GI form, and single layers with other exponents.
+// lowers it) and of the layer Floor, then the AINNCS networks ACC, TORA and Docking on their
+// initial sets, the wide ones by their first layers. The same at poly_method "regression" with
+// CORALean's errors, "bracket" and "extremum": hand-made layers on narrow, wide and one-point
+// ranges, and (the long tier) the networks of QUAD, NAV, CartPole and Docking. The polynomial
+// zonotope in the GI form (add_approx_error_to_GI) is checked on the same networks. The long tier
+// also checks the extremum on narrow intervals around 0 and on intervals whose end lies at the
+// stationary point, a few ulps inside and outside. Every activation with a line also in two layers:
+// the pairs (x, N(x)) of evaluate_with_input, the GI form, and single layers with other exponents.
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Claude Sonnet 5.6
 // Written:       12-November-2026
-// Last update:   23-December-2026
+// Last update:   24-December-2026
 // Reviewed:      ---
 
 // ORACLE: nn/@neuralNetwork/evaluate.m
@@ -32,6 +32,7 @@
 // ORACLE: nn/layers/nonlinear/nnInvSqrtRootLayer.m
 // ORACLE: nn/layers/nonlinear/@nnActivationLayer/evaluatePolyZonotope.m
 // ORACLE: nn/layers/nonlinear/@nnActivationLayer/computeApproxPoly.m
+// ORACLE: coracpp/neuralNetwork/floor_line
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
@@ -40,6 +41,7 @@
 #include "cora/global/oracle/zonotope.h"
 #include "cora/nn/layer/layer.h"
 #include "cora/nn/layer/nonlinear/exp.h"
+#include "cora/nn/layer/nonlinear/floor.h"
 #include "cora/nn/layer/nonlinear/reciprocal.h"
 #include "cora/nn/neural_network/neural_network.h"
 #include "cora/nn/neural_network/options/nn_options.h"
@@ -90,6 +92,9 @@ std::vector<lean::NnLayer> aux_lean_layers(const NeuralNetwork &nn) {
         case Activation::sign:
             layers.push_back(lean::NnLayer::sign());
             break;
+        case Activation::floor:
+            layers.push_back(lean::NnLayer::floor());
+            break;
         case Activation::square:
             layers.push_back(lean::NnLayer::square());
             break;
@@ -120,13 +125,12 @@ std::vector<lean::NnLayer> aux_lean_layers(const NeuralNetwork &nn) {
             layers.push_back(lean::NnLayer::line("invSqrt"));
             break;
         // the activations CORALean has no layer of
-        case Activation::floor:
         case Activation::sin:
         case Activation::cos:
         case Activation::product:
         case Activation::group_sort:
-            throw std::invalid_argument("aux_lean_layers: the oracle has no product, floor, sin, "
-                                        "cos or group_sort layer");
+            throw std::invalid_argument("aux_lean_layers: the oracle has no product, sin, cos or "
+                                        "group_sort layer");
         }
     }
     return layers;
@@ -469,6 +473,26 @@ int main() {
                 aux_positive_network(rnd, {3, 5, 4, 2}, {first, second, Activation::identity}, Z);
             aux_check_network(nn, Z);
             aux_check_network(nn, Z, "bracket");
+        }
+    });
+
+    // the layer Floor of a network, over ranges inside one integer step and across several
+    oracle::run("neuralNetwork.evaluate", [&](oracle::Random &rnd) {
+        for (const double scale : {0.05, 1.0, 40.0}) {
+            const NeuralNetwork nn({{rnd.matrix(6, 3), rnd.point(6)},
+                                    Floor(),
+                                    {rnd.matrix(4, 6), rnd.point(4)},
+                                    Floor(4),
+                                    {rnd.matrix(2, 4), rnd.point(2)}});
+            test::check(nn.pairs().activations == std::vector<Activation>{Activation::floor,
+                                                                          Activation::floor,
+                                                                          Activation::identity},
+                        "the activations of a network with Floor");
+            const Zonotope Z(rnd.point(3) * scale, rnd.matrix(3, 4).matrix_transpose() * scale);
+            aux_check_network(nn, Z);
+            aux_check_pairs("floor", nn, Z, "");
+            aux_check_gi("floor GI", nn, Z.center().expand_dims(-1), rnd.matrix(3, 3) * scale,
+                         rnd.matrix(3, 2) * scale, "");
         }
     });
 

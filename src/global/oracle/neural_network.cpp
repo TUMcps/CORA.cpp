@@ -135,7 +135,8 @@ Json aux_layer(const NnLayer &layer, std::string &dtype) {
         }
         j = layer.geometry;
         j.set("kind", layer.kind);
-    } else if (layer.kind != "relu" && layer.kind != "sign" && layer.kind != "square") {
+    } else if (layer.kind != "relu" && layer.kind != "sign" && layer.kind != "floor" &&
+               layer.kind != "square") {
         CORA_FAIL(Error::wrong_value, "the layer kind '" + layer.kind + "' is unknown");
     }
     // the order of evaluate_taylm: one number for all neurons, else one per neuron
@@ -399,6 +400,12 @@ NnLayer NnLayer::tanh() {
 NnLayer NnLayer::sign() {
     NnLayer layer;
     layer.kind = "sign";
+    return layer;
+}
+
+NnLayer NnLayer::floor() {
+    NnLayer layer;
+    layer.kind = "floor";
     return layer;
 }
 

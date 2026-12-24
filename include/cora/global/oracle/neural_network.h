@@ -62,8 +62,8 @@ namespace cora::lean {
 
 /// One layer of the oracle: a kind and its weights.
 struct NnLayer {
-    /// The kind: "linear", "relu", "leakyRelu", "sigmoid", "tanh", "sign", "square", "poly",
-    /// "conv", or a line's (NnLayer::line).
+    /// The kind: "linear", "relu", "leakyRelu", "sigmoid", "tanh", "sign", "floor", "square",
+    /// "poly", "conv", or a line's (NnLayer::line).
     std::string kind;
     /// The weights W: of a linear layer; of a poly layer the coefficients (n, k + 1, lowest first).
     cora::Tensor W;
@@ -95,6 +95,9 @@ struct NnLayer {
 
     /// A sign layer.
     static NnLayer sign();
+
+    /// A floor layer.
+    static NnLayer floor();
 
     /// A square layer.
     static NnLayer square();

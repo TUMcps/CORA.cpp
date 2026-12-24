@@ -1,6 +1,7 @@
 // priv_floor_line - the line of floor over a range
 //
-// The line encloses floor: floor is monotone, so its values lie between those at the ends.
+// The line encloses floor: floor is monotone, so its values lie between those at the ends, which
+// are integers: every operation is exact below 2^52.
 //
 // Syntax:
 //           PrivLine line = priv_floor_line(l, u);
@@ -19,6 +20,7 @@
 // Last update:   24-December-2026
 // Reviewed:      ---
 
+// CORALean: NN/Layers/Theorems/FloorRelaxationEncloses.lean (floorRelaxation_encloses)
 // CORA.cpp: coracpp/neuralNetwork/floor_line
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
