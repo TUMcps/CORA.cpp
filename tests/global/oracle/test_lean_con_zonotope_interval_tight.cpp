@@ -40,6 +40,15 @@ int main() {
         // no constraint: the interval enclosure of the zonotope whatever k is
         const ConZonotope plain(ConZonotope(rnd.zonotope(4, 6)));
         test::oracle::check(plain.interval_tight(3), lean::ConZonotope(plain).interval_tight(3));
+        // x1 - x2 = 0 and x2 + x3 = 2: the second pass tightens x1, and both ranges end as points
+        const ConZonotope chain(Tensor({0.0, 0.0, 0.0}),
+                                Tensor({{1.0, 0.0, 0.0}, {0.0, 1.0, 0.0}, {0.0, 0.0, 1.0}}),
+                                Tensor::from_data({1.0, -1.0, 0.0, 0.0, 1.0, 1.0}, {2, 3}),
+                                Tensor::from_data({0.0, 2.0}, {2}));
+        for (const int k : {1, 2, 3}) {
+            test::oracle::check(chain.interval_tight(k),
+                                lean::ConZonotope(chain).interval_tight(k));
+        }
     });
     return test::finish("lean con zonotope interval tight");
 }
