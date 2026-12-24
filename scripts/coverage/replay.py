@@ -5,7 +5,7 @@ each error it changes a copy of src/ and include/, compiles the objects that rea
 with the other objects of the build into a library of its own and runs the tests named in "tests" with it; a
 test that reads the file is compiled again too, as it holds the header's inline functions.
 First every test runs on the unchanged library: it must pass, with an oracle that serves its operations. A
-timeout without a failed check says nothing: the error is neither caught nor missed.
+test over its time or memory without a failed check says nothing: the error is neither caught nor missed.
 
 Syntax:
           python scripts/coverage/replay.py --build-dir <dir> [--jobs N] [--only ID]... [--verdict K]...
@@ -53,6 +53,8 @@ import certified_lines  # noqa: E402
 
 REPO = HERE.parents[1]
 LIBRARY = "libcora.so"
+# the most memory of a replayed test, in bytes: far more than any test needs
+MEMORY = 12 * 2**30
 
 
 def main():
@@ -192,8 +194,10 @@ class Build:
         if library:
             environment["LD_LIBRARY_PATH"] = f"{library}:{environment.get('LD_LIBRARY_PATH', '')}"
         # in a session of its own: a test over its time leaves its oracle running
-        process = subprocess.Popen([str(program or command[0]), *command[1:]], text=True, errors="replace",
-                                   stdout=subprocess.PIPE, stderr=subprocess.STDOUT, env=environment,
+        # an error can make a search split without end: `prlimit` bounds the memory of the test and its oracle
+        limited = ["prlimit", f"--data={MEMORY}", str(program or command[0]), *command[1:]]
+        process = subprocess.Popen(limited, text=True, errors="replace", stdout=subprocess.PIPE,
+                                   stderr=subprocess.STDOUT, env=environment,
                                    cwd=properties.get("WORKING_DIRECTORY", self.build), start_new_session=True)
         late = threading.Event()
         timer = threading.Timer(self.timeout, lambda: (late.set(), end_session(process.pid)))
@@ -213,9 +217,12 @@ def end_session(leader):
 
 
 def outcome_of(output, code, late):
-    """"passed", "failed" or "timeout" of a test program."""
-    # a check that failed before the time was up has noticed the error
-    if late and not re.search(r"^FAIL: ", output, re.M):
+    """"passed", "failed" or "timeout" of a test program; "timeout" is also a test out of memory or ended
+    from outside."""
+    memory = r"bad_alloc|out of memory"
+    stopped = late or code in (-signal.SIGKILL, -signal.SIGTERM) or re.search(memory, output)
+    # a check that failed before has noticed the error
+    if stopped and not re.search(rf"^FAIL: (?!.*(?:{memory}))", output, re.M):
         return "timeout"
     return "failed" if code else "passed"
 
