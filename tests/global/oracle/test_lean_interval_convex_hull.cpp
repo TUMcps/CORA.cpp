@@ -32,6 +32,12 @@ int main() {
             test::oracle::check(I.convex_hull(J), lean::Interval(I).convex_hull(lean::Interval(J)));
         }
     });
+    // an empty first operand: the second (CORALean's hull of its empty box [1, 0] is wider)
+    test::oracle::run("interval.convHull", [](test::oracle::Random &rnd) {
+        const Interval J = rnd.box(3), X = Interval::empty(3).convex_hull(J);
+        test::check(X.inf().data() == J.inf().data() && X.sup().data() == J.sup().data(),
+                    "convHull: the empty set adds nothing");
+    });
     return test::finish("lean interval convex_hull");
 }
 

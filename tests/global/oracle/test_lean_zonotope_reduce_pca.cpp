@@ -86,6 +86,9 @@ int main() {
         aux_check(
             "pca with zero generators",
             Zonotope(c, Tensor::from_data({1.0, 0.5, 0.0, 0.0, 0.2, -0.3, 0.3, 0.2}, {4, 2})));
+        // 3. a small generator counts
+        aux_check("pca with a small generator",
+                  Zonotope(c, Tensor({{1.0, 0.5}, {0.2, -0.3}, {0x1p-8, 0x1p-9}})));
     });
     return test::finish("lean zonotope reduce_pca");
 }

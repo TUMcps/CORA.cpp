@@ -134,6 +134,24 @@ int main() {
             }
         }
     });
+    // zero rows below the solver's tolerance: 0 <= -2^-1000 and 0 = -2^-1000 have no point
+    test::oracle::run("polytope.programs", [](Random &) {
+        const Row zero(2, 0.0), x = test::oracle::axis_row(2, 0, 1.0);
+        for (const PolytopeCase &c :
+             {test::oracle::polytope_case(2, {x, zero}, {1.0, -0x1p-1000}),
+              test::oracle::polytope_case(2, {x}, {1.0}, {zero}, {-0x1p-1000})}) {
+            const lean::CertifiedPrograms theirs = lean::polytope_programs_certified(c.P, {});
+            check(priv_is_empty(c.H), theirs.is_empty == true);
+        }
+    });
+    // an empty set with a coordinate that no row names is bounded
+    test::oracle::run("polytope.programs", [](Random &) {
+        const Row x = test::oracle::axis_row(2, 0, 1.0), back = test::oracle::axis_row(2, 0, -1.0);
+        const PolytopeCase c = test::oracle::polytope_case(2, {x, back}, {-1.0, -1.0});
+        const lean::CertifiedPrograms theirs = lean::polytope_programs_certified(c.P, {});
+        check(priv_is_bounded(c.H), theirs.is_empty == true);
+        check(priv_solver_bounded(c.H), theirs.is_empty == true);
+    });
     return test::finish("lean polytope programs");
 }
 

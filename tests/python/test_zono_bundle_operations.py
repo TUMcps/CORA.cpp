@@ -19,8 +19,10 @@
 # CORA: contSet/@zonoBundle/quadMap.m
 # CORA: contSet/@zonoBundle/randPoint_.m
 # CORA: contSet/@zonoBundle/reduce.m
+# CORA: contSet/@zonoBundle/reduceCombined.m
 # CORA: contSet/@zonoBundle/replace.m
 # CORA: contSet/@zonoBundle/representsa_.m
+# CORA: contSet/@zonoBundle/shrink.m
 # CORA: contSet/@zonoBundle/split.m
 # CORA: contSet/@zonoBundle/supportFunc_.m
 # CORA: contSet/@zonoBundle/vertices_.m
@@ -141,6 +143,18 @@ class MapsAndSums(unittest.TestCase):
             self.assertTrue(zB.project([2, 0]).contains(x0[[2, 0]]))
             Q = rng.standard_normal((3, 3))
             self.assertTrue(np.all(zB.quad_map([Q]).contains(np.array([x0 @ Q @ x0]))))
+
+
+class Parallelotopes(unittest.TestCase):
+    # the boxes [-2, 2] x [-1, 1] and [0, 4] x [-1, 1] give the box of their intersection
+    def test_reduce_combined_and_shrink(self):
+        left = cora.sets.Zonotope(np.zeros(2), np.array([[2.0, 0.0], [0.0, 1.0]]))
+        bundle = cora.sets.ZonoBundle([left, left + np.array([2.0, 0.0])])
+        for Z in [bundle.reduce_combined()] + list(bundle.shrink().zonotopes):
+            np.testing.assert_allclose(Z.interval().inf, [0.0, -1.0], atol=1e-12)
+            np.testing.assert_allclose(Z.interval().sup, [2.0, 1.0], atol=1e-12)
+        with self.assertRaises(cora.errors.WrongValue):
+            bundle.reduce_combined("girard")
 
 
 class QueriesAndSampling(unittest.TestCase):

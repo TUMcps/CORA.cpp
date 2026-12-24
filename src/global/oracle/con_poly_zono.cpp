@@ -23,17 +23,24 @@
 #include "cora/global/oracle/con_poly_zono.h"
 #include "cora/global/error.h"
 #include "cora/global/json.h"
+#include "cora/global/oracle/capsule.h"
 #include "cora/global/oracle/con_zonotope.h"
 #include "cora/global/oracle/ellipsoid.h"
 #include "cora/global/oracle/oracle.h"
+#include "cora/global/oracle/polytope.h"
 #include "cora/global/oracle/request.h"
 #include "cora/global/oracle/taylm.h"
+#include "cora/global/oracle/zono_bundle.h"
 #include "cora/global/oracle/zonotope.h"
+#include "cora/sets/capsule/capsule.h"
 #include "cora/sets/con_poly_zono/con_poly_zono.h"
 #include "cora/sets/con_zonotope/con_zonotope.h"
 #include "cora/sets/ellipsoid/ellipsoid.h"
+#include "cora/sets/interval/interval.h"
 #include "cora/sets/poly_level_set/poly_level_set.h"
 #include "cora/sets/poly_zonotope/poly_zonotope.h"
+#include "cora/sets/polytope/polytope.h"
+#include "cora/sets/zono_bundle/zono_bundle.h"
 #include "cora/sets/zonotope/zonotope.h"
 
 #include <array>
@@ -121,6 +128,68 @@ ConPolyZono ConPolyZono::from_poly_zonotope(const cora::sets::PolyZonotope &P) {
 
 ConPolyZono ConPolyZono::from_con_zonotope(const cora::sets::ConZonotope &cz) {
     return of_reply(ask("conPolyZono.ofConZonotope", {{"cZ", ConZonotope(cz)}}));
+}
+
+ConPolyZono ConPolyZono::from_polytope(const cora::sets::Polytope &P,
+                                       const cora::sets::Interval &box) {
+    return of_reply(ask("polytope.conPolyZono", {{"P", Polytope(P)}, {"B", Interval(box)}}), "cPZ");
+}
+
+// a capsule, the queries and the differences ------------------------------------------------
+
+ConPolyZono ConPolyZono::from_capsule(const cora::sets::Capsule &C) {
+    return of_reply(ask("capsule.conPolyZono", {{"C", Capsule(C)}}), "cPZ");
+}
+
+bool ConPolyZono::is_intersecting(const cora::sets::Polytope &P) const {
+    return ask("conPolyZono.isIntersecting", {{"cPZ", *this}, {"P", Polytope(P)}})
+        .get<bool>("value");
+}
+
+bool ConPolyZono::is_intersecting(const cora::sets::Interval &I) const {
+    return ask("conPolyZono.isIntersecting", {{"cPZ", *this}, {"I", Interval(I)}})
+        .get<bool>("value");
+}
+
+// the other partners ----------------------------------------------------------------------
+
+bool ConPolyZono::is_intersecting(const cora::sets::Zonotope &S) const {
+    return ask("conPolyZono.isIntersecting", {{"cPZ", *this}, {"Z", Zonotope(S)}})
+        .get<bool>("value");
+}
+
+bool ConPolyZono::is_intersecting(const cora::sets::ConZonotope &S) const {
+    return ask("conPolyZono.isIntersecting", {{"cPZ", *this}, {"cZ", ConZonotope(S)}})
+        .get<bool>("value");
+}
+
+bool ConPolyZono::is_intersecting(const cora::sets::ZonoBundle &bundle) const {
+    return ask("conPolyZono.isIntersecting", {{"cPZ", *this}, {"zB", ZonoBundle(bundle)}})
+        .get<bool>("value");
+}
+
+// a partner with factors of its own enters by the zonotope of its polynomial part
+bool ConPolyZono::is_intersecting(const cora::sets::PolyZonotope &poly) const {
+    return ask("conPolyZono.isIntersecting", {{"cPZ", *this}, {"pZ", PolyZonotope(poly)}})
+        .get<bool>("value");
+}
+
+bool ConPolyZono::is_intersecting(const cora::sets::ConPolyZono &other) const {
+    return ask("conPolyZono.isIntersecting", {{"cPZ", *this}, {"cPZ2", ConPolyZono(other)}})
+        .get<bool>("value");
+}
+
+bool ConPolyZono::is_intersecting(const cora::sets::Capsule &S) const {
+    return ask("conPolyZono.isIntersecting", {{"cPZ", *this}, {"C", Capsule(S)}})
+        .get<bool>("value");
+}
+
+ConPolyZono ConPolyZono::mink_diff(const cora::sets::Zonotope &Z) const {
+    return of_reply(ask("conPolyZono.minkDiff", {{"cPZ", *this}, {"Z", Zonotope(Z)}}), "cPZ");
+}
+
+ConPolyZono ConPolyZono::mink_diff_v(const Tensor &V) const {
+    return of_reply(ask("conPolyZono.minkDiffV", {{"cPZ", *this}, {"V", V}}), "cPZ");
 }
 
 ConPolyZono ConPolyZono::from_taylm(const std::vector<Taylm> &T) {

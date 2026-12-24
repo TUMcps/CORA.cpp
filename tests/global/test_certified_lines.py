@@ -145,17 +145,14 @@ class CertifiedLines(unittest.TestCase):
             "  LINK_FLAGS = -rdynamic\n  LINK_LIBRARIES = /l/libz.so  -lm\n\nbuild t: LINK t.o\n", encoding="utf-8")
         self.assertEqual(replay.link_inputs(self.root), (["a.o", "b.o"], ["/l/libz.so", "-lm"]))
         deps = "a.o: #deps 2, deps mtime 1 (VALID)\n    /r/a.cpp\n    ../r/a.h\n\nt.o: #deps 1\n    /r/a.h\n"
-        self.assertEqual(replay.readers(deps, "/build", {"a.o"}), {"/r/a.cpp": ["a.o"], "/r/a.h": ["a.o"]})
+        self.assertEqual(replay.readers(deps, "/build"), {"/r/a.cpp": ["a.o"], "/r/a.h": ["a.o", "t.o"]})
 
     # a failed check before the time limit has noticed the error
     def test_the_outcome_of_a_replayed_test(self):
-        end = "\n0% tests passed, 1 tests failed out of 1\n"
-        self.assertEqual(replay.outcome_of("\n100% tests passed out of 1\n", 0, "t"), "passed")
-        self.assertEqual(replay.outcome_of("5: FAIL: lower" + end, 8, "t"), "failed")
-        self.assertEqual(replay.outcome_of("1/1 ***Timeout" + end, 8, "t"), "timeout")
-        self.assertEqual(replay.outcome_of("5: FAIL: lower\n1/1 ***Timeout" + end, 8, "t"), "failed")
-        for text in ("No tests were found!!!", "1/1 ***Skipped\n100% tests passed out of 1\n"):
-            self.assertRaises(ValueError, replay.outcome_of, text, 0, "t")
+        cases = [("", 0, False, "passed"), ("FAIL: lower\n", 1, False, "failed"), ("", -9, True, "timeout"),
+                 ("a\nFAIL: lower\n", -9, True, "failed"), ("", -11, False, "failed")]
+        for output, code, late, expected in cases:
+            self.assertEqual(replay.outcome_of(output, code, late), expected)
 
 
 if __name__ == "__main__":

@@ -42,6 +42,8 @@ int main() {
             test::oracle::check(A.matmul(M), LA.matmul(point_M));
             const lean::IntervalMatrix point_N{lean::Interval::from(N, N)};
             test::oracle::check(A.linear_map(N), point_N.matmul(LA.interval()));
+            const Interval x = rnd.box(n);
+            test::oracle::check(A.matmul(x), LA.matmul(lean::Interval(x)));
         }
     });
     return test::finish("lean interval_matrix matmul");

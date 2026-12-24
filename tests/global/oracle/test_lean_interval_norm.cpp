@@ -39,6 +39,12 @@ int main() {
             test::oracle::check("interval.norm", I.norm().data()[0], root);
         }
     });
+    // the norm of the empty set is -Inf, CORA's supremum over no point
+    test::oracle::run("interval.norm", [](test::oracle::Random &) {
+        test::check(Interval::empty(3).norm().data()[0] < 0 &&
+                        std::isinf(Interval::empty(3).norm().data()[0]),
+                    "norm: the empty set");
+    });
     return test::finish("lean interval norm");
 }
 
