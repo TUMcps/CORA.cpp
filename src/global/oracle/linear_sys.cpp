@@ -210,6 +210,7 @@ VerifySupportPass aux_support_pass(const Reply &p) {
     out.low = p.get<Tensor>("low").gather();
     for (const Json &row : p.get<Json>("flag").items) {
         std::vector<bool> flags;
+        flags.reserve(row.items.size());
         for (const Json &b : row.items) {
             flags.push_back(b.boolean);
         }

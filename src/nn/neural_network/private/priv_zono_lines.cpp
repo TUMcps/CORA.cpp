@@ -20,7 +20,6 @@
 #include "cora/global/error.h"
 #include "cora/global/tensor/tensor.h"
 #include "cora/nn/layer/layer.h"
-#include "cora/nn/neural_network/options/nn_options.h"
 #include "nn/neural_network/private/priv_layers.h"
 #include "nn/neural_network/private/priv_zono_batch.h"
 
@@ -92,12 +91,7 @@ PrivLine aux_other_line(Activation activation, const Tensor &l, const Tensor &u,
         CORA_FAIL(Error::not_supported, "a group sort has no line (CORA throws too)");
     }
 
-    // Singh's line, by the options' line
-    if (poly_method == "singh") {
-        return priv_line(activation, l, u, NnOptions{});
-    }
-
-    // the line by the bounds
+    // the sigmoid's and tanh's line by the bounds (Singh's: priv_verify_line)
     if (poly_method == "bounds") {
         return priv_bounds_line(activation, l, u);
     }

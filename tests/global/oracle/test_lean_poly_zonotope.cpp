@@ -292,6 +292,13 @@ int main() {
             oracle::check("longest, first half", P1, L1);
             oracle::check("longest, second half", P2, L2);
         }
+        // the longest dependent generator in the second factor
+        const PolyZonotope Z(Tensor({0.0, 0.0}), Tensor({{0.125, 0.0}, {1.0, 0.5}}),
+                             Tensor::zeros({0, 2}), {{1, 0}, {0, 1}}, {1, 2});
+        const auto [P1, P2] = Z.split_longest_gen();
+        const auto [L1, L2] = lean::PolyZonotope(Z).split_longest_gen();
+        oracle::check("second factor, first half", P1, L1);
+        oracle::check("second factor, second half", P2, L2);
     });
 
     // CORA's quadMap: nonzeroFilter, the interval enclosure of one output, no dependent generators

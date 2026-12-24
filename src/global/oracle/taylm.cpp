@@ -187,6 +187,25 @@ Taylm Taylm::rdivide(double s, const Taylm &Q, bool matrix) {
 
 // The lists and matrices ---------------------------------------------------------------------
 
+std::vector<Taylm> Taylm::empty(int64_t n) {
+    std::vector<Taylm> out;
+    const Reply reply = ask("taylm.empty", {{"n", n}});
+    for (const Reply &model : reply.list("T")) {
+        out.push_back(from_model(model));
+    }
+    return out;
+}
+
+bool Taylm::representsa(const std::vector<Taylm> &T, const std::string &type) {
+    return ask("taylm.representsa", {{"T", aux_wire(T)}, {"type", type}}).get<bool>("value");
+}
+
+double Taylm::support_function(const std::vector<Taylm> &T, const Tensor &dir,
+                               const std::string &type) {
+    return ask("taylm.supportFunc", {{"T", aux_wire(T)}, {"dir", dir}, {"type", type}})
+        .get<double>("value");
+}
+
 Taylm Taylm::sum(const std::vector<Taylm> &T) {
     return from_reply(ask("taylm.sum", {{"T", aux_wire(T)}}));
 }

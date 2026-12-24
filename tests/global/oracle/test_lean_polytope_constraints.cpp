@@ -22,6 +22,7 @@
 #include "cora/sets/polytope/polytope.h"
 #include "oracle_testing.h"
 #include "testing.h"
+#include <vector>
 
 #include <cstdint>
 
@@ -74,6 +75,15 @@ int main() {
     oracle::run("polytope.and", [](oracle::Random &rnd) {
         const Polytope a = aux_halfspaces(rnd, 3, 2), b = aux_halfspaces(rnd, 3, 4);
         aux_check_constraints(a.intersect(b), lean::Polytope(a).intersect(b));
+    });
+    // vertex forms: none gives the contradiction, a square the halfspaces through its vertices
+    oracle::run("polytope.and", [](oracle::Random &) {
+        const Polytope::Constraints none = Polytope(Tensor::zeros({0, 2})).constraints();
+        test::check(none.b.data() == std::vector<double>{-1.0}, "constraints: no vertex");
+        const Tensor V({{0.0, 0.0}, {2.0, 0.0}, {0.0, 2.0}, {2.0, 2.0}});
+        const Polytope::Constraints C = Polytope(V).constraints();
+        const Tensor reach = C.A.matmul(V.matrix_transpose()).max(-1);
+        test::check((reach - C.b).abs().max().item() <= 1e-12, "constraints: the rows touch");
     });
     return test::finish("lean polytope constraints");
 }

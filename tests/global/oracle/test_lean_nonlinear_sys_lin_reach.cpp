@@ -321,6 +321,8 @@ int main() {
         // x' = x^2 at a time step of 1/8: the region check fails, the loop succeeds
         aux_compare("x' = x^2", square(), Zonotope(Tensor({1.5}), Tensor({{0.5}})), std::nullopt,
                     0.125, 6, 10);
+        // two Taylor terms: the least order of the closed form
+        aux_compare("van der Pol, two Taylor terms", van_der_pol(), vdp_R(), vdp_U(), 0.02, 2);
         // the recorded steps
         aux_recorded("TORA", 3, false, false, [](const OracleCase &) { return tora(); });
         aux_recorded("ACC", 2, false, false, [](const OracleCase &) { return acc(); });

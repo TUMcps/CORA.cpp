@@ -5,8 +5,9 @@
 // neuralNetwork.evaluateGraph on that zonotope, every error a generator: chains and residual
 // networks, all inputs moved and some fixed. The verdict follows the margin and is that of
 // neuralNetwork.rootCheck: at a margin of zero the check proves nothing, at the next number above
-// zero it answers "unsat". A box that is a point has no generator and is left to the search. Not
-// served: slots limited by the memory.
+// zero it answers "unsat". With several boxes and polytopes every row of every box is compared, and
+// one polytope that does not hold keeps the check from proving the property. A box that is a point
+// has no generator and is left to the search. Not served: slots limited by the memory.
 
 // Authors:       Claude Opus 5.6
 // Written:       23-December-2026
@@ -135,6 +136,67 @@ void aux_check_edge(const std::string &what, const NeuralNetwork &nn, NnProperty
     }
 }
 
+/// Three boxes with two polytopes of two rows each: every row of every box against the oracle, and
+/// the verdict that all boxes and polytopes hold. `broken` (box, polytope) alone does not hold; at
+/// -1 all do. A box that fails ends the check, the boxes after it are left out.
+void aux_check_boxes(oracle::Random &rnd, const std::string &what, const NeuralNetwork &nn,
+                     int64_t broken) {
+    // 1. the property: the polytopes of a box are not next to each other
+    const int64_t n = nn.input_dim(), m = nn.output_dim(), boxes = 3;
+    NnProperty p = aux_property(rnd, n, m, boxes, 0.25, 2, 0.0);
+    // the first input moves an eighth as far as the others
+    std::vector<double> part(static_cast<std::size_t>(n), 1.0);
+    part[0] = 0.125;
+    const Tensor mid = (p.lo + p.hi) * 0.5;
+    const Tensor r = ((p.hi - p.lo) * 0.5).multiply(Tensor::like(p.lo, part, {1, n}));
+    p.lo = aux_binary32(mid - r);
+    p.hi = aux_binary32(mid + r);
+    const int64_t P = 2 * boxes, K = 2;
+    std::vector<double> b;
+    p.poly_case.clear();
+    for (int64_t i = 0; i < P; ++i) {
+        p.poly_case.push_back(i % boxes);
+        b.insert(b.end(), {i == broken ? 20.0 : -20.0, i == broken ? 20.0 : -20.0});
+    }
+    p.A = rnd.matrix(P * K, m).reshape({P, K, m});
+    p.b = Tensor::like(p.b, b, {P, K});
+
+    // 2. the check with its record
+    ZonotackTrace trace;
+    priv_trace_zonotack(&trace);
+    const NnVerifyResult run = aux_first_check(nn, p);
+    priv_trace_zonotack(nullptr);
+
+    // 3. the boxes up to the first that fails, each with the margins of all rows
+    const int64_t last = broken < 0 ? boxes - 1 : broken % boxes;
+    test::check(int64_t(trace.lean_root.size()) == last + 1,
+                what + ": the boxes that were checked");
+    bool holds = true;
+    for (std::size_t i = 0; i < trace.lean_root.size(); ++i) {
+        const int64_t k = trace.lean_root_cases[i];
+        test::check(k == int64_t(i), what + ": the boxes in their order");
+        NnProperty one;
+        one.lo = p.lo.slice(0, k, k + 1);
+        one.hi = p.hi.slice(0, k, k + 1);
+        one.A = p.A.reshape({1, P * K, m});
+        one.b = p.b.reshape({1, P * K});
+        oracle::check(what + " box " + std::to_string(k), trace.lean_root[i].reshape({1, P * K}),
+                      aux_oracle_margins(nn, one));
+        // the oracle's verdict on each of the box's polytopes
+        for (int64_t j = k; j < P; j += boxes) {
+            one.A = p.A.slice(0, j, j + 1);
+            one.b = p.b.slice(0, j, j + 1);
+            const bool safe = aux_oracle_verdict(nn, one);
+            test::check(safe == (j != broken), what + ": the oracle's verdict on a polytope");
+            holds = holds && safe;
+        }
+    }
+    test::check(holds == (broken < 0), what + ": a property that holds but for the broken one");
+    test::check((run.stats.count("lean_root_verified") > 0) == holds,
+                what + ": the check proves exactly that");
+    test::check((run.status == "unsat") == holds, what + ": the verdict");
+}
+
 /// The network with all inputs moved, then some fixed, then all.
 void aux_check_net(oracle::Random &rnd, const std::string &what, const NeuralNetwork &nn) {
     const int64_t n = nn.input_dim(), m = nn.output_dim();
@@ -148,6 +210,10 @@ void aux_check_net(oracle::Random &rnd, const std::string &what, const NeuralNet
                                  nn, aux_fix(p, fixed));
             }
         }
+    }
+    // several boxes and polytopes: all hold, or one alone does not
+    for (int64_t broken = -1; broken < 6; ++broken) {
+        aux_check_boxes(rnd, what + ", broken " + std::to_string(broken), nn, broken);
     }
     const NnProperty p = aux_property(rnd, n, m, 1, 0.25, 1, 0.0);
     // a point: no generator, the search decides it

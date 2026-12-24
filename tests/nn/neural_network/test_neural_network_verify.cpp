@@ -21,6 +21,9 @@
 // CORA: nn/@neuralNetwork/computePGDAttack.m
 // CORA: nn/@neuralNetwork/computeFGSMAttack.m
 // PROPERTY: nn/@neuralNetwork/evaluateZonotopeBatch_.m
+// PROPERTY: coracpp/neuralNetwork/backward_bounds
+// PROPERTY: coracpp/neuralNetwork/slope_steps
+// PROPERTY: coracpp/neuralNetwork/zonotope_gradients
 // PROPERTY: coracpp/neuralNetwork/crown_same_forms
 // PROPERTY: coracpp/neuralNetwork/crown_windows
 // PROPERTY: coracpp/neuralNetwork/crown_product_planes
@@ -1310,6 +1313,71 @@ void crown_bab_verdicts(const std::string &b) {
     check(affine > 0, b + ": crown-bab's polytopes are verified on their affine forms first");
 }
 
+/// A step on the slopes stays in [0, 1] for gradients of any size, where every slope bounds the
+/// sampled outputs. A gradient that is not a number, or infinite, never proves anything: the bound
+/// at its slopes is above no margin, in the propagation and in the backward pass.
+void slope_steps(const std::string &b) {
+    // 1. a network, two sets and what the outputs reach
+    Rng rng(31);
+    const double inf = std::numeric_limits<double>::infinity(),
+                 nan = std::numeric_limits<double>::quiet_NaN();
+    const Tensor x = Tensor({{0.1, -0.2, 0.3}, {0.0, 0.5, -0.1}}),
+                 r = Tensor({{0.4, 0.3, 0.5}, {0.25, 0.4, 0.3}}), a = Tensor({{1.0}, {-0.7}});
+    const NeuralNetwork nn = aux_network(rng, {3, 6, 5, 2}, Activation::relu);
+    const ZonoNet net(nn, 3, inf, "bounds", "length");
+    const ZonoInput in = net.input_zonotope(x, r);
+    const ZonoPropagation out = net.forward(in.c, in.dr, in.G, Tensor(), nullptr, true);
+    std::vector<double> pts(std::size_t(2000 * 3)), least;
+    rng.uniform(pts.data(), pts.size(), -1.0, 1.0);
+    for (int64_t i = 0; i < 2; ++i) {
+        const Tensor xs =
+            Tensor::from_data(pts, {2000, 3}).multiply(r.slice(0, i, i + 1)) + x.slice(0, i, i + 1);
+        least.push_back(nn.evaluate(xs).matmul(a).min().item());
+    }
+
+    // 2. one step with the gradient g in every slope of layer `at`, zero in the others
+    const std::vector<Tensor> start = priv_alpha_start(out, net, Tensor());
+    const auto stepped = [&](double g, std::size_t at) {
+        std::vector<Tensor> alpha = start, m1(start.size()), m2(start.size()), grad(start.size());
+        for (std::size_t k = 0; k < start.size(); ++k) {
+            if (start[k].defined()) {
+                grad[k] = start[k].full_like(start[k].shape(), k == at ? g : 0.0);
+            }
+        }
+        priv_adam_slopes(alpha, m1, m2, grad, 1, 3.0);
+        return alpha;
+    };
+
+    // 3. finite gradients: slopes in [0, 1], bounds below the samples; the others: no bound at all
+    bool inside = true, holds = true, none = true;
+    for (std::size_t k = 0; k < start.size(); ++k) {
+        if (!start[k].defined()) {
+            continue;
+        }
+        for (const double g : {1e-3, -1e-3, 1e6, -1e6, nan, inf, -inf}) {
+            const std::vector<Tensor> alpha = stepped(g, k);
+            const Tensor back =
+                priv_backward_lower(out, net, Tensor(), x, r, a.matrix_transpose(), &alpha);
+            for (int64_t i = 0; i < 2; ++i) {
+                const double forward = aux_alpha_lower(net, in, Tensor(), alpha, a, i),
+                             backward = back.data()[std::size_t(i)];
+                if (std::isfinite(g)) {
+                    inside = inside && alpha[k].min().item() >= 0 && alpha[k].max().item() <= 1;
+                    holds = holds && forward <= least[std::size_t(i)] &&
+                            backward <= least[std::size_t(i)];
+                } else {
+                    // above no margin, not even one below every output
+                    none = none && !(forward > least[std::size_t(i)]) &&
+                           !(backward > least[std::size_t(i)]);
+                }
+            }
+        }
+    }
+    check(inside, b + ": a step on the slopes stays in [0, 1]");
+    check(holds, b + ": the bounds at the stepped slopes hold the sampled outputs");
+    check(none, b + ": a gradient that is not finite proves nothing");
+}
+
 /// CROWN's backward bound holds the sampled outputs of the intervals, with splits, for every
 /// activation and with given ReLU slopes; on an interval around a point it is close to the output.
 void backward_bounds(const std::string &b) {
@@ -2526,6 +2594,7 @@ int main() {
         batched_zonotopes(b);
         frad_gradients(b);
         alpha_gradients(b);
+        slope_steps(b);
         backward_bounds(b);
         backward_bit_identical(b);
         crown_split_nodes(b);

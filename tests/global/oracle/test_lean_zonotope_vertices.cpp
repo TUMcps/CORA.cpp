@@ -20,8 +20,10 @@
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
+#include "cora/global/oracle/polytope.h"
 #include "cora/global/oracle/zonotope.h"
 #include "cora/global/tensor/tensor.h"
+#include "cora/sets/polytope/polytope.h"
 #include "cora/sets/zonotope/zonotope.h"
 #include "oracle_testing.h"
 #include "testing.h"
@@ -94,6 +96,19 @@ int main() {
             const Zonotope Z(Tensor({0.5, -1.0}), G);
             oracle::check(Z.vertices().matrix_transpose(),
                           aux_without_repeats(lean::Zonotope(Z).vertices().V.gather(), G.size(-2)));
+        }
+    });
+    // no oracle for 4-D corners: the 16 of a box are points of the oracle's polytope
+    oracle::run("zonotope.vertices", [](oracle::Random &) {
+        const Tensor r = Tensor({1.0, 2.0, 3.0, 4.0});
+        const Tensor G = Tensor::eye(4).multiply(r);
+        const cora::sets::Polytope box(Tensor::concat({Tensor::eye(4), Tensor::eye(4) * -1.0}, 0),
+                                       Tensor::concat({r, r}, 0));
+        const Tensor V = Zonotope(Tensor::zeros({4}), G).vertices();
+        test::check(V.size(0) == 16, "vertices: 16 corners in four dimensions");
+        for (int64_t k = 0; k < V.size(0); ++k) {
+            test::check(lean::Polytope(box).contains_point(V.slice(0, k, k + 1).matrix_transpose()),
+                        "vertices: a corner is a point of the box");
         }
     });
     return test::finish("lean zonotope vertices");

@@ -98,6 +98,11 @@ int main() {
             aux_compare(c.what, c.s);
         }
     });
+    // states at the first time point alone: the times give the number of time points
+    test::check(
+        Trajectory(std::nullopt, Tensor::zeros({1, 1, 1, 2}), std::nullopt, {0.0, 0.5, 1.0}, 0.5)
+                .num_steps() == 3,
+        "the time points of the times");
     // from_points: the points of every time point as states
     oracle::run("global.trajectory", [](oracle::Random &rnd) {
         const std::vector<Tensor> points{rnd.matrix(3, 2), rnd.matrix(3, 2), rnd.matrix(3, 2)};

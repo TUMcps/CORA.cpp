@@ -38,6 +38,7 @@
 #include "cora/global/oracle/interval.h"
 #include "cora/global/oracle/polytope.h"
 #include "cora/global/tensor/tensor.h"
+#include "cora/sets/fullspace/fullspace.h"
 #include "cora/sets/interval/interval.h"
 #include "cora/sets/polytope/polytope.h"
 #include "cora/sets/zonotope/zonotope.h"
@@ -174,6 +175,14 @@ int main() {
         const Interval empty = Interval::empty(3);
         oracle::check(none.contains(inside), lean::Polytope(none).contains(inside));
         oracle::check(P.contains(empty), lean::Polytope(P).contains(empty));
+        // a box 2^-30 beyond a face: within tol as the oracle's widened offsets
+        const Polytope cube = aux_halfspaces(rnd, 3, 0);
+        const Polytope wide(cube.A(), cube.b() + 0x1p-20);
+        const Interval over(c - 0.1, test::vec({2.0 + 0x1p-30, 0.1, 0.1}));
+        oracle::check(cube.contains(over), lean::Polytope(cube).contains(over));
+        oracle::check(cube.contains(over, "exact", 0x1p-20), lean::Polytope(wide).contains(over));
+        test::check(lean::Polytope(wide).contains(over),
+                    "contains: the box is within the tolerance");
     });
     // points of the halfspace form, on a face of the box and one double to either side: exact
     oracle::run("polytope.containsPoint", [](oracle::Random &rnd) {
@@ -183,6 +192,46 @@ int main() {
             oracle::check(P.contains(point).all(),
                           lean::Polytope(P).contains_point(point.expand_dims(-1)));
         }
+    });
+    // within tol as the oracle's widened offsets; off an equality out on either side
+    oracle::run("polytope.containsPoint", [](oracle::Random &rnd) {
+        const Polytope cube = aux_halfspaces(rnd, 3, 0);
+        const Polytope wide(cube.A(), cube.b() + 0x1p-20);
+        for (const double x : {2.0 + 0x1p-30, 2.0 + 0x1p-20 + 0x1p-31}) {
+            const Tensor point = test::vec({x, 0.0, 0.0});
+            oracle::check(cube.contains(point, "exact", 0x1p-20).all(),
+                          lean::Polytope(wide).contains_point(point.expand_dims(-1)));
+        }
+        const Polytope plane(cube.A(), cube.b(), Tensor({{1.0, 0.0, 0.0}}), test::vec({1.0}));
+        for (const double x : {0.5, 1.5}) {
+            const Tensor point = test::vec({x, 0.0, 0.0});
+            oracle::check(plane.contains(point, "exact", 0x1p-20).all(),
+                          lean::Polytope(plane).contains_point(point.expand_dims(-1)));
+        }
+    });
+    // points of a V-polytope as the oracle's halfspaces of the same segment and triangle
+    oracle::run("polytope.containsPoint", [](oracle::Random &) {
+        const Polytope segment(Tensor::from_data({0.0, 1.0}, {2, 1}));
+        const Polytope unit(Tensor({{1.0}, {-1.0}}), test::vec({1.0, 0.0}));
+        for (const double x : {0.5, 1.0 + 0x1p-33}) {
+            const Tensor point = test::vec({x});
+            oracle::check(segment.contains(point).all(),
+                          lean::Polytope(unit).contains_point(point.expand_dims(-1)));
+        }
+        const Polytope triangle(Tensor::from_data({0.0, 0.0, 1.0, 0.0, 0.0, 1.0}, {3, 2}));
+        const Polytope rows(Tensor({{-1.0, 0.0}, {0.0, -1.0}, {1.0, 1.0}}),
+                            test::vec({0.0, 0.0, 1.0}));
+        for (const double x : {0.25, 2.0}) {
+            const Tensor point = test::vec({x, x});
+            oracle::check(triangle.contains(point).all(),
+                          lean::Polytope(rows).contains_point(point.expand_dims(-1)));
+        }
+    });
+    // no bounded polytope holds R^n; the oracle is asked about a box far beyond this one
+    oracle::run("polytope.contains", [](oracle::Random &rnd) {
+        const Polytope cube = aux_halfspaces(rnd, 3, 0);
+        const Interval far(Tensor::ones({3}) * -0x1p100, Tensor::ones({3}) * 0x1p100);
+        oracle::check(cube.contains(Fullspace(3)), lean::Polytope(cube).contains(far));
     });
     oracle::run("polytope.convHull", [](oracle::Random &rnd) {
         const Polytope a(aux_sphere(rnd, 3, 5)), b(aux_sphere(rnd, 3, 5, 0.5, 1.0));

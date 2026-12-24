@@ -320,10 +320,13 @@ void aux_check_public(StandardCase c, bool speed, Seen &seen) {
     }
     p.t_final = c.time_step * double(c.steps);
     const LinearSys sys = B ? LinearSys(S.A, *B) : LinearSys(S.A);
-    const ReachSet<> R = sys.reach(
-        p, alg::Standard{.time_step = c.time_step,
-                         .zonotope_order = c.order,
-                         .curvature = speed ? alg::Curvature::speed : alg::Curvature::matrix});
+    alg::Standard standard{.time_step = c.time_step,
+                           .curvature = speed ? alg::Curvature::speed : alg::Curvature::matrix};
+    // 50 is the default order, which the run of such a case leaves
+    if (c.order != 50) {
+        standard.zonotope_order = c.order;
+    }
+    const ReachSet<> R = sys.reach(p, standard);
     // the step size and the curvature that the run used
     c.time_step = R.time_step;
     c.speed = speed;

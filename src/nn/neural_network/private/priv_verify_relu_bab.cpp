@@ -13,6 +13,9 @@
 
 // CORA.cpp only: the dual bound of the check and relu-bab (CORA has neither)
 // CORA.cpp: coracpp/neuralNetwork/verify_relu_bab
+// CORALean: NN/Theorems/VerifyReluBabVerified.lean (verifyReluBab_verified),
+// CORALean: VerifyReluBabGraphVerified.lean, FrozenNetReluBabVerified.lean (networks of ReLU and
+// CORALean: identity), at any order of the splits, slopes and multipliers
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 

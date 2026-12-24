@@ -14,6 +14,7 @@
 #include "cora/global/error.h"
 #include "cora/global/tensor/tensor.h"
 #include "cora/global/tensor/tolerance.h"
+#include "cora/sets/capsule/capsule.h"
 #include "cora/sets/con_zonotope/con_zonotope.h"
 #include "cora/sets/cont_set/cont_set.h"
 #include "cora/sets/ellipsoid/ellipsoid.h"
@@ -27,6 +28,8 @@
 
 #include <cstddef>
 #include <cstdint>
+#include <optional>
+#include <string>
 #include <utility>
 #include <vector>
 
@@ -166,6 +169,20 @@ auto aux_plus(const ConPolyZono &S, const py::object &T) {
     return S.plus(point_of(T, "the point"));
 }
 
+/// ConPolyZono `is_intersecting` for Python: any set it has a test for.
+auto aux_is_intersecting(const ConPolyZono &P, const ContSet &S, Tol tol) {
+    return P.is_intersecting(S, tol);
+}
+
+/// ConPolyZono `mink_diff` for Python.
+auto aux_mink_diff(const ConPolyZono &P, const py::object &S,
+                   const std::optional<std::string> &method) {
+    if (py::isinstance<ContSet>(S)) {
+        return object_of(P.mink_diff(set_of(S), method));
+    }
+    return py::cast(P.mink_diff(point_of(S, "the point")));
+}
+
 /// ConPolyZono `quad_map` for Python.
 auto aux_quad_map(const ConPolyZono &S, const std::vector<py::object> &Q) {
     // the matrices Q[i] of the map
@@ -218,6 +235,8 @@ void bind_con_poly_zono(py::module_ &m) {
         .def(py::init<const ConZonotope &>(), py::arg("cz"),
              docs::ConPolyZono_ConPolyZono_ConZonotope)
         .def(py::init<const Ellipsoid &>(), py::arg("E"), docs::ConPolyZono_ConPolyZono_Ellipsoid)
+        .def(py::init<const Capsule &>(), py::arg("C"), docs::ConPolyZono_ConPolyZono_Capsule)
+        .def(py::init<const Polytope &>(), py::arg("P"), docs::ConPolyZono_ConPolyZono_Polytope)
         .def(py::init<const Interval &>(), py::arg("I"), docs::ConPolyZono_ConPolyZono_Interval)
         .def(py::init<const std::vector<Taylm> &>(), py::arg("T"),
              docs::ConPolyZono_ConPolyZono_vectorTaylm)
@@ -294,6 +313,10 @@ void bind_con_poly_zono(py::module_ &m) {
         .def("linear_map", &aux_linear_map, py::arg("M"), docs::ConPolyZono_linear_map)
         .def_static("origin", &ConPolyZono::origin, py::arg("n"), docs::ConPolyZono_origin)
         .def("plus", &aux_plus, py::arg("S"), docs::ConPolyZono_plus_ConPolyZono)
+        .def("is_intersecting", &aux_is_intersecting, py::arg("S"), py::arg("tol") = py::none(),
+             docs::ConPolyZono_is_intersecting_ContSet_Tol)
+        .def("mink_diff", &aux_mink_diff, py::arg("S2"), py::arg("method") = py::none(),
+             docs::ConPolyZono_mink_diff)
         .def("quad_map", &aux_quad_map, py::arg("Q"), docs::ConPolyZono_quad_map)
         .def("reduce", &ConPolyZono::reduce, py::arg("order") = 1, docs::ConPolyZono_reduce)
         .def("representsa", &ConPolyZono::representsa, py::arg("type"), py::arg("tol") = py::none(),

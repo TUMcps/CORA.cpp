@@ -116,12 +116,19 @@ struct VerifyEnergyGrowth {
 /// one row per step, `E` and `up` one per time point; a falsifying pass lists the steps up to the
 /// falsification. All from r_d on only if the pass ran (`ran`).
 struct VerifySupportPass {
+    /// The step size of the pass.
     double time_step = 0;
+    /// The number of steps up to the final time.
     int64_t num_steps = 0;
+    /// The verdict of the pass, as the oracle writes it.
     std::string outcome;
+    /// Whether the pass ran over its steps.
     bool ran = false;
+    /// The scalars of the pass by the names of the trace.
     double r_d = 0, Y = 0, f = 0, beta_f = 0, beta_w = 0, beta_g = 0, beta_u = 0;
+    /// The matrices of the trace.
     cora::Tensor E, up, curv, input_g, cw, cwd, cov, cin, low;
+    /// The flags of the trace, one row per step.
     std::vector<std::vector<bool>> flag;
 };
 

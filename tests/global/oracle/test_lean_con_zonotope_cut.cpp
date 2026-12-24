@@ -100,6 +100,21 @@ int main() {
             }
         }
     });
+    // finite data whose products overflow: C is +-Inf and d no number, as the oracle's
+    test::oracle::run("conZonotope.cut", [](Random &) {
+        const ConZonotope cz(Tensor({0.0, 0.0}), Tensor({{0x1p600, 0.0}, {0.0, 1.0}}),
+                             Tensor::zeros({0, 2}), Tensor::zeros({0}));
+        const ConZonotope::Cut K = cz.cut(Polytope(Tensor({{0x1p600, 1.0}}), Tensor({1.0})));
+        lean::ConZonotopeData Z;
+        Z.n = 2;
+        Z.m = 2;
+        Z.c = {0.0, 0.0};
+        Z.G = {{0x1p600, 0.0}, {0.0, 1.0}};
+        const lean::ConZonotopeCut theirs =
+            lean::con_zonotope_cut(Z, {{0x1p600, 1.0}}, {1.0}, {}, {});
+        check(without_negative_zero(K.d.data()), without_negative_zero(theirs.d));
+        check(without_negative_zero(K.C.data()), without_negative_zero(theirs.C.at(0)));
+    });
     return test::finish("lean con_zonotope cut");
 }
 

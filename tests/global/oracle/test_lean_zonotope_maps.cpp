@@ -122,6 +122,20 @@ int main() {
                           lean::Zonotope(Z).split_longest_gen());
         }
     });
+    // a generator above the tolerance: not a point
+    oracle::run("zonotope.representsa", [](oracle::Random &) {
+        const Zonotope Z(Tensor({1.0, 2.0}), Tensor({{0.05, 0.0}}));
+        oracle::check(Z.representsa("point", 0x1p-10), lean::Zonotope(Z).representsa("point"));
+    });
+    // two generators are no capsule, three in the plane no parallelotope
+    oracle::run("zonotope.representsa", [](oracle::Random &) {
+        const Zonotope Z(Tensor({0.0, 0.0}), Tensor({{1.0, 0.0}, {0.0, 1.0}}));
+        const Zonotope W(Tensor({0.0, 0.0}), Tensor({{1.0, 0.0}, {0.0, 1.0}, {1.0, 1.0}}));
+        // (the oracle serves neither type)
+        test::check(!Z.representsa("capsule"), "representsa: capsule");
+        test::check(!W.representsa("parallelotope") && Z.representsa("parallelotope"),
+                    "representsa: parallelotope");
+    });
     return test::finish("lean zonotope maps");
 }
 

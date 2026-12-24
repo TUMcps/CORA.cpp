@@ -2,9 +2,10 @@
 
 The verdicts in docs/coverage/mutations/*.jsonl (certified_lines.py) are claims; this script tests them. For
 each error it changes a copy of src/ and include/, compiles the objects that read the changed file, links them
-with the other objects of the build into a library of its own and runs the tests named in "tests" with it.
-First every test runs on the unchanged library: it must pass, with an oracle that serves its operations. A timeout
-without a failed check says nothing: the error is neither caught nor missed.
+with the other objects of the build into a library of its own and runs the tests named in "tests" with it; a
+test that reads the file is compiled again too, as it holds the header's inline functions.
+First every test runs on the unchanged library: it must pass, with an oracle that serves its operations. A
+timeout without a failed check says nothing: the error is neither caught nor missed.
 
 Syntax:
           python scripts/coverage/replay.py --build-dir <dir> [--jobs N] [--only ID]... [--verdict K]...
@@ -14,7 +15,7 @@ Inputs:
           a finished build with the tests (the preset dev: CORACPP_SHARED=ON, Ninja), of the sources of this tree
 
 Outputs:
-          one line per error: its id, its verdict in the file, and "caught", "missed", "timeout" or "does not compile"
+          one line per error: its id, its verdict in the file, and "caught", "missed" or why neither
 
 Exit code:
           0 if every error with verdict K is caught and none with verdict B is, else 1
@@ -38,6 +39,7 @@ import signal
 import subprocess
 import sys
 import tempfile
+import threading
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
@@ -70,9 +72,9 @@ def main():
                if (e["id"] in args.only if args.only else e["verdict"] in wanted)]
     build = Build(REPO, Path(args.build_dir).resolve(), args.timeout, args.jobs)
     # an error can only be caught by a test that passes without it
-    tests = sorted({t for e in entries for t in e["tests"]})
+    tests = sorted({t for e in entries for t in e["tests"] if t in build.tests})
     with ThreadPoolExecutor(args.jobs) as pool:
-        broken = [t for t, outcome in zip(tests, pool.map(lambda t: build.run_test(t, None), tests), strict=True)
+        broken = [t for t, outcome in zip(tests, pool.map(lambda t: build.run_test(t), tests), strict=True)
                   if outcome != "passed"]
         if broken:
             print("fail on the unchanged library:\n  " + "\n  ".join(broken))
@@ -97,20 +99,25 @@ class Build:
         self.root, self.build, self.timeout = Path(root).resolve(), build, timeout
         # one pool for all errors: a public header alone has a thousand objects
         self.compilers = ThreadPoolExecutor(jobs)
-        # the command and the read files of every object of the library
-        self.objects, self.libraries = link_inputs(self.build)
-        members = set(self.objects)
-        self.commands = {}
-        for entry in json.loads(self.ninja("-t", "compdb")):
-            if entry["output"] in members:
-                self.commands[entry["output"]] = entry["command"]
-        self.readers = readers(self.ninja("-t", "deps"), self.build, members)
-        self.link = self.ninja("-t", "commands", LIBRARY).strip().splitlines()[-1]
-        self.link = self.link.removeprefix(": && ").removesuffix(" && :")
+        # the command and the read files of every object, the link of the library
+        self.objects, self.libraries = link_inputs(build)
+        self.commands = {e["output"]: e["command"] for e in json.loads(self.ninja("-t", "compdb"))}
+        self.readers = readers(self.ninja("-t", "deps"), build)
+        self.link = self.link_command(LIBRARY)
+        # the program, the environment and the folder of every ctest entry
+        shown = subprocess.run(["ctest", "--test-dir", str(build), "--show-only=json-v1"], check=True, text=True,
+                               stdout=subprocess.PIPE).stdout
+        self.tests = {t["name"]: (t["command"], {p["name"]: p["value"] for p in t["properties"]})
+                      for t in json.loads(shown)["tests"] if "command" in t}
 
     def ninja(self, *arguments):
         return subprocess.run(["ninja", *arguments], cwd=self.build, check=True, text=True,
                               stdout=subprocess.PIPE).stdout
+
+    def link_command(self, target):
+        """The command that links a target, without the empty steps around it."""
+        command = self.ninja("-t", "commands", target).strip().splitlines()[-1]
+        return command.removeprefix(": && ").removesuffix(" && :")
 
     def replay(self, entry):
         """What the tests of one deliberate error say about the library that holds it."""
@@ -124,16 +131,22 @@ class Build:
             if not self.make_library(entry["file"], copy):
                 return "does not compile"
             late = False
-            for test in entry["tests"]:
-                outcome = self.run_test(test, copy)
+            # the pass of a backend that this build lacks (torch) is replayed on another machine
+            tests = [test for test in entry["tests"] if test in self.tests]
+            if entry["tests"] and not tests:
+                return "no test in this build"
+            for test in tests:
+                program = self.make_test(test, entry["file"], copy)
+                outcome = self.run_test(test, copy, program) if program else "does not compile"
                 if outcome == "failed":
                     return f"caught by {test}"
-                late = late or outcome == "timeout"
+                late = late or outcome != "passed"
             return "timeout" if late else "missed"
 
     def make_library(self, name, copy):
         """Compiles the objects that read the file `name` from the copy and links the library there."""
-        items = self.readers.get(str(self.root / name), [])
+        members = set(self.objects)
+        items = [item for item in self.readers.get(str(self.root / name), []) if item in members]
         if not items:
             raise ValueError(f"no object of the library reads {name}")
         replaced = {item: str(copy / f"{number}.o") for number, item in enumerate(items)}
@@ -146,49 +159,74 @@ class Build:
         subprocess.run(shlex.split(command), cwd=self.build, check=True, stdout=subprocess.DEVNULL)
         return True
 
+    def make_test(self, test, name, copy):
+        """The program of a test; compiled again if it reads the file `name` (the functions of a header are in
+        the program too). None if that fails."""
+        program = Path(self.tests[test][0][0])
+        target = os.path.relpath(program, self.build)
+        item = f"CMakeFiles/{program.name}.dir/tests/{test.split(':')[0]}.cpp.o"
+        if item not in self.readers.get(str(self.root / name), []):
+            return program
+        changed = copy / program.name
+        if not self.compile(item, f"{changed}.o", copy):
+            return None
+        command = self.link_command(target).replace(item, f"{changed}.o").replace(f"-o {target}", f"-o {changed}")
+        subprocess.run(shlex.split(command), cwd=self.build, check=True, stdout=subprocess.DEVNULL)
+        return changed
+
     def compile(self, item, target, copy):
         """Whether an object compiles from the copy, by its command in the build with the paths changed."""
         command = self.commands[item].replace(f"-o {item}", f"-o {target}")
         for part in ("src", "include"):
             command = re.sub(re.escape(f"{self.root}/{part}") + r"(?=[/\s]|$)", f"{copy}/{part}", command)
-        # the build's own dependency file stays as it is
-        command = re.sub(r"-MF \S+", f"-MF {target}.d", command)
+        # the build's own dependency file stays; an unused variable is no reason to refuse an error
+        command = re.sub(r"-MF \S+", f"-MF {target}.d", command) + " -Wno-error"
         return subprocess.run(command, shell=True, cwd=self.build, stdout=subprocess.DEVNULL,
                               stderr=subprocess.DEVNULL).returncode == 0
 
-    def run_test(self, test, library):
-        """"passed", "failed" or "timeout" of one ctest entry, with the library in the folder `library`."""
-        environment = {**os.environ, "CORACPP_REQUIRE_ORACLE": "1"}
+    def run_test(self, test, library=None, program=None):
+        """"passed", "failed" or "timeout" of a ctest entry, with the library in the folder `library`."""
+        command, properties = self.tests[test]
+        environment = {**os.environ, **dict(v.split("=", 1) for v in properties.get("ENVIRONMENT", [])),
+                       "CORACPP_REQUIRE_ORACLE": "1"}
         if library:
             environment["LD_LIBRARY_PATH"] = f"{library}:{environment.get('LD_LIBRARY_PATH', '')}"
         # in a session of its own: a test over its time leaves its oracle running
-        process = subprocess.Popen(["ctest", "--test-dir", str(self.build), "-V", "-R", f"^{re.escape(test)}$",
-                                    "--timeout", str(self.timeout)], text=True, errors="replace",
-                                   stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, env=environment,
-                                   start_new_session=True)
+        process = subprocess.Popen([str(program or command[0]), *command[1:]], text=True, errors="replace",
+                                   stdout=subprocess.PIPE, stderr=subprocess.STDOUT, env=environment,
+                                   cwd=properties.get("WORKING_DIRECTORY", self.build), start_new_session=True)
+        late = threading.Event()
+        timer = threading.Timer(self.timeout, lambda: (late.set(), end_session(process.pid)))
+        timer.start()
         output, _ = process.communicate()
-        with contextlib.suppress(ProcessLookupError):
-            os.killpg(process.pid, signal.SIGKILL)
-        return outcome_of(output, process.returncode, test)
+        timer.cancel()
+        end_session(process.pid)
+        if process.returncode == properties.get("SKIP_RETURN_CODE"):
+            raise ValueError(f"{test}: skipped")
+        return outcome_of(output, process.returncode, late.is_set())
 
 
-def outcome_of(output, code, test):
-    """"passed", "failed" or "timeout" from the output of ctest -V for one test."""
-    if not re.search(r"tests (?:passed|failed) out of 1$", output, re.M) or "***Skipped" in output:
-        raise ValueError(f"{test}: not run by ctest")
+def end_session(leader):
+    """Ends the processes of a session that are left, if any."""
+    with contextlib.suppress(ProcessLookupError):
+        os.killpg(leader, signal.SIGKILL)
+
+
+def outcome_of(output, code, late):
+    """"passed", "failed" or "timeout" of a test program."""
     # a check that failed before the time was up has noticed the error
-    if "***Timeout" in output and not re.search(r"^\d+: FAIL: ", output, re.M):
+    if late and not re.search(r"^FAIL: ", output, re.M):
         return "timeout"
     return "failed" if code else "passed"
 
 
-def readers(text, build, members):
-    """`{path: [objects]}`: which objects of the library read a file, from `ninja -t deps`."""
+def readers(text, build):
+    """`{path: [objects]}`: which objects read a file, from `ninja -t deps`."""
     out, item = {}, None
     for line in text.splitlines():
         if line and not line[0].isspace():
             item = line.split(": #deps")[0]
-        elif line.strip() and item in members:
+        elif line.strip():
             path = os.path.normpath(os.path.join(build, line.strip()))
             out.setdefault(path, []).append(item)
     return out

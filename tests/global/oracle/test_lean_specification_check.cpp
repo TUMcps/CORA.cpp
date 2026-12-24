@@ -22,7 +22,11 @@
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
+#include "cora/dynamics/dynamics/cont_dynamics.h"
+#include "cora/global/json.h"
 #include "cora/global/oracle/interval.h"
+#include "cora/global/oracle/polytope.h"
+#include "cora/global/oracle/request.h"
 #include "cora/global/oracle/specification.h"
 #include "cora/global/oracle/tensor.h"
 #include "cora/global/oracle/zonotope.h"
@@ -37,6 +41,7 @@
 
 #include <cstddef>
 #include <cstdint>
+#include <optional>
 #include <string>
 #include <utility>
 #include <vector>
@@ -118,6 +123,93 @@ bool aux_compare_unsafe(oracle::Random &rnd, const ContSet &S, const Zonotope &Z
     return theirs;
 }
 
+/// A box of radius 0.25 at (x, 0).
+Zonotope aux_at(double x) { return {Tensor({x, 0.0}), Tensor::eye(2) * 0.25}; }
+
+/// The run of three steps of length 0.5 whose x1 rises: the sets over the steps and at their ends.
+dynamics::ReachSet<Zonotope> aux_run() {
+    dynamics::ReachSet<Zonotope> R;
+    R.time_interval = {aux_at(0.0), aux_at(1.0), aux_at(2.0)};
+    R.time_point = {aux_at(0.0), aux_at(0.5), aux_at(1.5), aux_at(2.5)};
+    R.time_step = 0.5;
+    return R;
+}
+
+/// The oracle's verdict on the run against x1 <= b (safe set) or x1 >= b (unsafe set) in the
+/// window.
+bool aux_oracle_run(const std::string &kind, double b, const std::optional<TimeSpan> &window) {
+    const dynamics::ReachSet<Zonotope> R = aux_run();
+    const double side = kind == "safeSet" ? 1.0 : -1.0;
+    const lean::Tensor A(Tensor::from_data({side, 0.0}, {1, 2})),
+        offset(Tensor::from_data({side * b}, {1}));
+    cora::Json set = cora::Json::object(), spec = cora::Json::object();
+    set.set("A", A.to_json()).set("b", offset.to_json());
+    spec.set("set", std::move(set)).set("kind", cora::Json(kind));
+    if (window) {
+        cora::Json w = cora::Json::object();
+        w.set("lo", lean::Tensor::encode(window->first))
+            .set("hi", lean::Tensor::encode(window->second));
+        spec.set("window", std::move(w));
+    }
+    // the sets of the steps beside the specification
+    cora::Json specs = cora::Json::array(), sets = cora::Json::array();
+    specs.push(std::move(spec));
+    for (std::size_t k = 0; k < R.time_interval.size(); ++k) {
+        cora::Json step = cora::Json::object();
+        step.set("timeInterval", lean::Zonotope(R.time_interval[k]).to_json())
+            .set("timePoint", lean::Zonotope(R.time_point[k + 1]).to_json());
+        sets.push(std::move(step));
+    }
+    return lean::ask("neurNetContrSys.checkReach",
+                     {{"n", int64_t(2)},
+                      {"specs", lean::Wire(std::move(specs), A.dtype())},
+                      {"timeSteps", lean::Tensor(Tensor({0.5, 0.5, 0.5}))},
+                      {"X0", lean::Zonotope(R.time_point[0])},
+                      {"sets", lean::Wire(std::move(sets), A.dtype())}})
+        .get<bool>("value");
+}
+
+/// The run against a set specification, as the oracle's checkReach decides it, and the points form.
+void aux_reach_and_points() {
+    struct Case {
+        std::string name, kind;
+        double b;
+        std::optional<TimeSpan> window;
+        bool holds;
+    };
+    const std::vector<Case> cases = {
+        {"a later set violates", "safeSet", 2.0, std::nullopt, false},
+        {"every set holds", "safeSet", 3.0, std::nullopt, true},
+        {"the last step violates", "safeSet", 2.0, TimeSpan{1.25, 1.4}, false},
+        {"the first step holds", "safeSet", 1.5, TimeSpan{0.0, 0.25}, true},
+        {"an instant takes the time point", "safeSet", 1.2, TimeSpan{0.5, 0.5}, true},
+        {"apart from an unsafe set", "unsafeSet", 2.875, std::nullopt, true},
+        {"meets an unsafe set", "unsafeSet", 2.125, std::nullopt, false},
+        {"a window past the horizon", "safeSet", 3.0, TimeSpan{3.0, 4.0}, false}};
+    // each specification on the run, as CORA.cpp and as the oracle decide it
+    for (const Case &c : cases) {
+        const double side = c.kind == "safeSet" ? 1.0 : -1.0;
+        const Polytope P(Tensor::from_data({side, 0.0}, {1, 2}),
+                         Tensor::from_data({side * c.b}, {1}));
+        Specification spec =
+            c.kind == "safeSet" ? Specification::safe_set(P) : Specification::unsafe_set(P);
+        if (c.window) {
+            spec = spec.with_time(c.window->first, c.window->second);
+        }
+        const bool mine = spec.check(aux_run());
+        test::check(mine == aux_oracle_run(c.kind, c.b, c.window), c.name + ": as the oracle");
+        test::check(mine == c.holds, c.name);
+    }
+    // points: only the second leaves x1 <= 2, at the end of the window
+    const Polytope P(Tensor({{1.0, 0.0}}), Tensor({2.0}));
+    const Specification spec = Specification::safe_set(P).with_time(0.0, 1.0);
+    const Tensor points({{0.0, 0.0}, {3.0, 0.0}});
+    test::check(!spec.check_points(points, {0.0, 1.0}),
+                "points: the last one of the window counts");
+    test::check(!lean::Polytope(P).contains_point(lean::Tensor(Tensor({{3.0}, {0.0}}))),
+                "points: outside for the oracle as well");
+}
+
 } // namespace
 
 
@@ -164,6 +256,12 @@ int main() {
                 }
             }
         }
+        aux_reach_and_points();
+        // two unsafe rows apart from the set only jointly: no single row separates them
+        const Tensor A({{-1.0, 0.0}, {0.0, -1.0}}), b({-1.0, -1.0});
+        const Zonotope across(Tensor({0.75, 0.75}), Tensor::from_data({0.75, -0.75}, {1, 2}));
+        test::check(Specification::unsafe_set(Polytope(A, b)).check(across),
+                    "specification.check: apart from a set of two rows");
         test::check(proved > 0 && proved < total,
                     "specification.check: the oracle proves some of the cases and not others");
     });

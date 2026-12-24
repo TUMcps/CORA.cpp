@@ -1250,8 +1250,8 @@ Needs an oracle tag that includes the CORALean MR of this batch (`floatPrimitive
 | `polyZonotope.compactGens` | bit for bit | `PolyZonotope.compactGens`: `priv_least_equal_column` through `compact_gens`, on sets that keep their equal columns |
 
 Where CORA.cpp's primitives differ from CORALean's and the test stays off the difference (the first
-two are deliberate): a `0 * Inf` corner is 0 in the dense and interval products (`priv_float_mul`,
-`times_zero_inf`) and NaN in `Interval.mulLo`; `priv_float_halved` of a subnormal result is the
+one is deliberate): a `0 * Inf` corner is 0 in `times_zero_inf` and the interval product
+(`priv_times`) and NaN in `Interval.mulLo`; `priv_float_halved` of a subnormal result is the
 subnormal where `half` is NaN; `priv_float_corr_coeff_low(0)` is `-1` where `i - 1` is `0` in the
 naturals (no caller passes 0); the signed zero is not on the wire. `priv_lin_comb` orders its
 generators as the closed-form step does and is compared through `test_lean_linear_sys_closed_form_step`.

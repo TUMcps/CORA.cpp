@@ -35,6 +35,7 @@
 #include "cora/global/tensor/tensor.h"
 #include "cora/global/tensor/tolerance.h"
 #include "cora/sets/poly_zonotope/poly_zonotope.h"
+#include "sets/zonotope/private/priv.h"
 
 #include <algorithm>
 #include <cmath>
@@ -50,35 +51,6 @@ namespace cora::sets {
 namespace {
 
 using Matrix = std::vector<std::vector<double>>;
-
-
-// The inverse ------------------------------------------------------------------------------------
-
-/// The inverse of A (n x n) by Gauss-Jordan elimination without pivoting.
-Matrix aux_basis_inverse(Matrix A) {
-    const std::size_t n = A.size();
-    Matrix B(n, std::vector<double>(n, 0.0));
-    for (std::size_t i = 0; i < n; ++i) {
-        B[i][i] = 1.0;
-    }
-    for (std::size_t k = 0; k < n; ++k) {
-        // row k to a unit pivot, then cleared from every other row
-        const double p = A[k][k];
-        std::vector<double> row_a(n), row_b(n), f(n);
-        for (std::size_t j = 0; j < n; ++j) {
-            row_a[j] = A[k][j] / p;
-            row_b[j] = B[k][j] / p;
-            f[j] = A[j][k];
-        }
-        for (std::size_t i = 0; i < n; ++i) {
-            for (std::size_t j = 0; j < n; ++j) {
-                A[i][j] = i == k ? row_a[j] : A[i][j] - f[i] * row_a[j];
-                B[i][j] = i == k ? row_b[j] : B[i][j] - f[i] * row_b[j];
-            }
-        }
-    }
-    return B;
-}
 
 
 // The certificate --------------------------------------------------------------------------------
@@ -111,7 +83,7 @@ Matrix aux_right_inverse(const std::vector<double> &gi, std::size_t n, std::size
                 q, [&](std::size_t l) { return G(i, l); }, [&](std::size_t l) { return G(j, l); });
         }
     }
-    const Matrix inverse = aux_basis_inverse(gram);
+    const Matrix inverse = priv_basis_inverse(gram);
     Matrix H(q, std::vector<double>(n));
     for (std::size_t j = 0; j < q; ++j) {
         for (std::size_t i = 0; i < n; ++i) {

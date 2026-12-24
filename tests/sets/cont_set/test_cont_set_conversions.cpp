@@ -78,17 +78,18 @@ void not_ported() {
     const Zonotope Z(vec({1.0, -1.0}), Tensor({{1.0, 0.5}, {0.0, 1.0}}));
     const PolyZonotope poly(Z);
     const Capsule C(vec({0.0, 0.0}), vec({1.0, 0.0}), 0.5);
-    check(test::raises([&] { static_cast<void>(PolyZonotope(ConZonotope(Z))); },
-                       Error::not_supported),
-          "PolyZonotope(ConZonotope)");
+    const ConZonotope con(Z);
+    const Polytope polytope(Z);
+    const ZonoBundle bundle = ZonoBundle::from(Z);
+    check(same_box(PolyZonotope(con), con.poly_zonotope()),
+          "PolyZonotope(ConZonotope) forwards to the member");
     check(test::raises([&] { static_cast<void>(PolyZonotope(C)); }, Error::not_supported),
           "PolyZonotope(Capsule)");
     check(PolyZonotope(Ellipsoid(Tensor::eye(2))).dim() == 2, "PolyZonotope(Ellipsoid)");
-    check(test::raises([&] { static_cast<void>(PolyZonotope(Polytope(Z))); }, Error::not_supported),
-          "PolyZonotope(Polytope)");
-    check(test::raises([&] { static_cast<void>(PolyZonotope(ZonoBundle::from(Z))); },
-                       Error::not_supported),
-          "PolyZonotope(ZonoBundle)");
+    check(same_box(PolyZonotope(polytope), polytope.poly_zonotope()),
+          "PolyZonotope(Polytope) forwards to the member");
+    check(same_box(PolyZonotope(bundle), bundle.poly_zonotope()),
+          "PolyZonotope(ZonoBundle) forwards to the member");
     // the arrows out of PolyZonotope forward to its enclosures
     check(same_box(Polytope(poly), poly.polytope()),
           "Polytope(PolyZonotope) forwards to the member");

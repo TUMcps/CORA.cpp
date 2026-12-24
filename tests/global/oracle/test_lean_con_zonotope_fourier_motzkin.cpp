@@ -102,6 +102,24 @@ int main() {
         oracle::check("approximate_bounds bl", r.bl, bl);
         oracle::check("approximate_bounds bu", r.bu, bu);
     });
+    // a chain x1 <= x2 <= x3 <= -1/2: each pass carries the bound one factor on
+    oracle::run("conZonotope.fourierMotzkinBounds", [](oracle::Random &) {
+        const Tensor A = Tensor::from_data({1, -1, 0, 0, 1, -1, 0, 0, 1}, {1, 3, 3});
+        const Tensor b = Tensor::from_data({0.0, 0.0, -0.5}, {1, 3});
+        aux_check_fm("chain", A, b, 3);
+    });
+    // a first pass that moves a bound by 2^-40, below the threshold: it is the last one
+    oracle::run("conZonotope.fourierMotzkinBounds", [](oracle::Random &) {
+        const Tensor A = Tensor::from_data({-1, 1, 0, -1}, {1, 2, 2});
+        const Tensor b = Tensor::from_data({0.0, 1.0 - 0x1p-40}, {1, 2});
+        const Tensor one = A.ones_like({1, 2});
+        const auto [bl, bu] =
+            priv_fourier_motzkin(A, b, -one, one, 8, FmOrder::coralean, numerics::kBoundTighter);
+        const lean::Interval I =
+            lean::fourier_motzkin_bounds(A.squeeze(0), b.squeeze(0).expand_dims(-1), 1);
+        oracle::check("stopped inf", bl.reshape({2, 1}), I.inf());
+        oracle::check("stopped sup", bu.reshape({2, 1}), I.sup());
+    });
     return test::finish("Fourier-Motzkin against the oracle");
 }
 

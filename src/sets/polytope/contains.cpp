@@ -117,7 +117,9 @@ Tensor aux_flags(const Polytope &P, const Tensor &p, double tol) {
         aux_require_single(P.A());
     }
     if (p.numel() == 0) {
-        return p.full_like(aux_batch(p), 1.0);
+        // no point to test, or points of R^0: each is in unless P is empty
+        const bool none = P.dim() == 0 && priv_polytope_is_empty(P);
+        return p.full_like(aux_batch(p), none ? 0.0 : 1.0);
     }
     return aux_flags_in_polytope(P, p.reshape({p.numel() / P.dim(), P.dim()}), tol);
 }

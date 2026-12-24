@@ -69,6 +69,12 @@ lean::ZonoBatchCount aux_count(const NeuralNetwork &nn, double init, double erro
     const ZonoNet net = std::isinf(init) ? ZonoNet(nn, init, errors, options.poly_method,
                                                    options.approx_error_order)
                                          : priv_batch_net(nn, int64_t(init), options);
+    // CORA's ids of the activations' neurons, by which splits name them: 1, 2, ...
+    int64_t id = 1;
+    for (std::size_t k = 0; k < net.first_ids.size(); ++k) {
+        test::check(net.first_ids[k] == id, "the ids of the neurons count from 1");
+        id += nn.pairs().activations[k] == Activation::identity ? 0 : net.widths[k];
+    }
     lean::ZonoBatchCount out{net.q, {}};
     int64_t first = net.q0;
     for (std::size_t k = 0; k < nn.pairs().layers.size(); ++k) {

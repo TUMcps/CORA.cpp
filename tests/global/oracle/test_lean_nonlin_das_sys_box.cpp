@@ -139,6 +139,13 @@ int main() {
     }
     const NonlinDASys sys = system();
     aux_domain();
+    // 3 points with one input column: an f that is the input alone still has 3 values
+    const NonlinDASys input_alone(
+        [](const Vars &, const Vars &, const Vars &u) { return Vars{u[0]}; },
+        [](const Vars &x, const Vars &y, const Vars &) { return Vars{y[0] - x[0]}; }, 1, 1, 1);
+    const Tensor x = Tensor::from_data({1, 2, 3}, {1, 3}), u = Tensor::from_data({0.5}, {1, 1});
+    test::check(input_alone.dynamics_columns(x, x, u).shape() == x.shape(),
+                "one input column for 3 points");
     oracle::run("interval.times", [&](oracle::Random &rnd) {
         // boxes of random centres and widths
         std::vector<std::vector<double>> lo, hi;
