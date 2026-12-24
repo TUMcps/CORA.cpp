@@ -57,9 +57,6 @@ void aux_bound(double mine, const std::optional<double> &theirs, bool upper,
 
 /// The checked programs of `Polytope::linear_programs` against the oracle's.
 void aux_box_programs(Random &rnd, const PolytopeCase &c, const Row &lb, const Row &ub) {
-    if (c.H.A.empty()) {
-        return; // a Polytope of no halfspace has no matrix to build here
-    }
     const Polytope P = box_polytope(c.H);
     // the programs of CORA.cpp, and the oracle's for the same costs
     const Polytope::LinearPrograms mine = P.linear_programs(lb, ub);
