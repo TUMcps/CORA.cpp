@@ -1,5 +1,5 @@
 {
- "coralean_commit": "a90717d22212d81e5a0ac6538138aab95a5af3a8",
+ "coralean_commit": "c93066fa22209786d6fe6f8c3033a9b4f967e0c0",
  "rule": "A test certifies a row (status oracle) only if the oracle operations the row depends on are proven: the CORALean definition an operation evaluates has a theorem that it is sound (encloses, exact, inner, or a sound verdict) that names it and covers the path the nearest run takes, or the operation computes nothing to prove (trivial, reviewed). What the script cannot establish is not certified. #641",
  "operations": {
   "atomicProposition.containsLoc": {
@@ -2803,6 +2803,61 @@
     "coracpp/global/float_primitives"
    ]
   },
+  "floatPrimitives.directed": {
+   "handler": "src/CORALean/Examples/Oracle/Ops/FloatPrimitivesOps.lean: handleFloatPrimitivesOp",
+   "lean": [
+    "Float.addUpNear",
+    "Float.addDownNear",
+    "Float.subUpNear",
+    "Float.subDownNear",
+    "Float.mulUpNear",
+    "Float.mulDownNear",
+    "Float.divDownNear",
+    "Float.widenNear"
+   ],
+   "theorems": [
+    {
+     "name": "CORALean.Float.addUpNear_isLeastAbove",
+     "states": "states the result"
+    },
+    {
+     "name": "CORALean.Float.addDownNear_isGreatestBelow",
+     "states": "states the result"
+    },
+    {
+     "name": "CORALean.Float.subUpNear_isLeastAbove",
+     "states": "states the result"
+    },
+    {
+     "name": "CORALean.Float.subDownNear_isGreatestBelow",
+     "states": "states the result"
+    },
+    {
+     "name": "CORALean.Float.mulUpNear_isLeastAbove",
+     "states": "states the result"
+    },
+    {
+     "name": "CORALean.Float.mulDownNear_isGreatestBelow",
+     "states": "states the result"
+    },
+    {
+     "name": "CORALean.Float.divDownNear_le",
+     "states": "bound holds"
+    },
+    {
+     "name": "CORALean.Float.widenNear_outer",
+     "states": "encloses (outer)"
+    }
+   ],
+   "status": "proven",
+   "note": "for finite binary64 operands add, sub and mul up and down are the neighbouring doubles of the exact result, `div_down` is below the quotient and `widen` is outward; overflow is outside of the theorems",
+   "tests": [
+    "tests/global/oracle/test_lean_scalar_interval.cpp"
+   ],
+   "rows": [
+    "coracpp/global/scalar_interval"
+   ]
+  },
   "fourValued.and": {
    "handler": "src/CORALean/Examples/Oracle/Ops/LogicOps.lean: handleFourValuedOp",
    "lean": [
@@ -3967,25 +4022,34 @@
     "coracpp/global/exact_time"
    ]
   },
-  "global.expr": {
+  "global.expr:boxes": {
    "handler": "src/CORALean/Examples/Oracle/Ops/GlobalOps.lean: handleGlobalOp",
    "lean": [
-    "ExprData.jacobianFloat",
-    "ExprData.secondDerivativesFloat",
-    "ExprData.systemDerivativesFloat",
-    "ExprData.thirdDerivativesFloat",
-    "Float.toExact",
-    "NonlinearARX.feed",
-    "NonlinearSysDT.simulateBoxFloat",
-    "Real.HPolytope.rowLin",
-    "Real.relu",
-    "reduceOnTheFly",
-    "reluSlope"
+    "ExprData.encloseFloat"
    ],
    "theorems": [],
    "status": "unproven",
-   "note": "`ExprData.evalMatrixFloat`, `jacobianFloat`, `secondDerivativesFloat`, `thirdDerivativesFloat` have no theorem",
-   "missing": "`ExprData.evalMatrixFloat`, `jacobianFloat`, `secondDerivativesFloat`, `thirdDerivativesFloat` have no theorem",
+   "note": "the ranges over boxes are taken by ExprData's own rules",
+   "missing": "the ranges over boxes are taken by ExprData's own rules",
+   "tests": [
+    "tests/global/oracle/test_lean_expr.cpp",
+    "tests/global/oracle/test_lean_system_derivatives.cpp"
+   ],
+   "rows": [
+    "coracpp/expr/evalPoint",
+    "coracpp/nonlinDASys/derivative_evaluation",
+    "coracpp/nonlinearSys/derivative_evaluation"
+   ]
+  },
+  "global.expr:points": {
+   "handler": "src/CORALean/Examples/Oracle/Ops/GlobalOps.lean: handleGlobalOp",
+   "lean": [
+    "ExprData.evalMatrixFloat"
+   ],
+   "theorems": [],
+   "status": "unproven",
+   "note": "values at points and matrices: `evalMatrixFloat`, `jacobianFloat`, `secondDerivativesFloat`, `thirdDerivativesFloat` have no theorem",
+   "missing": "values at points and matrices: `evalMatrixFloat`, `jacobianFloat`, `secondDerivativesFloat`, `thirdDerivativesFloat` have no theorem",
    "tests": [
     "tests/global/oracle/test_lean_expr.cpp",
     "tests/global/oracle/test_lean_parallel_hybrid_automaton.cpp",
@@ -3999,11 +4063,53 @@
     "hybridDynamics/parallelHybridAutomaton/mergeInvariants"
    ]
   },
+  "global.expr:system": {
+   "handler": "src/CORALean/Examples/Oracle/Ops/GlobalOps.lean: handleGlobalOp",
+   "lean": [
+    "ExprData.jacobianFloat"
+   ],
+   "theorems": [],
+   "status": "unproven",
+   "note": "the derivatives of a system: `jacobianFloat`, `secondDerivativesFloat`, `thirdDerivativesFloat` have no theorem",
+   "missing": "the derivatives of a system: `jacobianFloat`, `secondDerivativesFloat`, `thirdDerivativesFloat` have no theorem",
+   "tests": [
+    "tests/global/oracle/test_lean_system_derivatives.cpp"
+   ],
+   "rows": [
+    "coracpp/nonlinDASys/derivative_evaluation",
+    "coracpp/nonlinearSys/derivative_evaluation"
+   ]
+  },
+  "global.expr:trees": {
+   "handler": "src/CORALean/Examples/Oracle/Ops/GlobalOps.lean: handleGlobalOp",
+   "lean": [
+    "ExprData.plusFloat",
+    "ExprData.minusFloat",
+    "ExprData.timesFloat",
+    "ExprData.rdivideFloat",
+    "ExprData.negFloat",
+    "ExprData.powIntFloat",
+    "ExprData.powRealFloat",
+    "ExprData.diffFloat"
+   ],
+   "theorems": [],
+   "status": "proven",
+   "note": "the trees of the program: every constructor has the value of its operation and `diffFloat` is the derivative where the expression is regular",
+   "missing": "the trees of the program: every constructor has the value of its operation and `diffFloat` is the derivative where the expression is regular",
+   "tests": [
+    "tests/global/oracle/test_lean_expr.cpp",
+    "tests/global/oracle/test_lean_expr_trees.cpp"
+   ],
+   "rows": [
+    "coracpp/expr/build",
+    "coracpp/expr/diff",
+    "coracpp/expr/evalPoint"
+   ]
+  },
   "global.exprSubstitute": {
    "handler": "src/CORALean/Examples/Oracle/Ops/GlobalOps.lean: handleGlobalOp",
    "lean": [
-    "ExprData.substituteFloat",
-    "ExprData.substituteExact"
+    "ExprData.substituteFloat"
    ],
    "theorems": [
     {
@@ -4012,7 +4118,7 @@
     }
    ],
    "status": "proven",
-   "note": "substituteFloat folds constants at nearest; the substituted tree evaluates as the original at the substituted states where no fold of two constants rounds",
+   "note": "substituteFloat rebuilds the tree through the constructors, which fold two constants only where exact: the substituted tree evaluates as the original at the substituted states",
    "tests": [
     "tests/global/oracle/test_lean_expr_substitute.cpp"
    ],
@@ -4044,6 +4150,26 @@
     "coracpp/global/linprog",
     "coracpp/global/linprog_certify",
     "coracpp/global/linprog_simplex"
+   ]
+  },
+  "global.linprogScale": {
+   "handler": "src/CORALean/Examples/Oracle/Ops/GlobalOps.lean: handleGlobalOp",
+   "lean": [
+    "LinProg.scaleRows"
+   ],
+   "theorems": [
+    {
+     "name": "CORALean.LinProg.scaleRows_feasible",
+     "states": "states the result"
+    }
+   ],
+   "status": "proven",
+   "note": "the rows scaled by powers of two have the same feasible set",
+   "tests": [
+    "tests/global/oracle/test_lean_linprog_scale_rows.cpp"
+   ],
+   "rows": [
+    "coracpp/global/linprog_scale_rows"
    ]
   },
   "global.timeSetdiff": {
@@ -4107,6 +4233,25 @@
    ],
    "rows": [
     "coracpp/global/trajectory_data"
+   ]
+  },
+  "global.vertexTensor": {
+   "handler": "src/CORALean/Examples/Oracle/Ops/GlobalOps.lean: handleGlobalOp",
+   "lean": [
+    "vertexTensor"
+   ],
+   "theorems": [
+    {
+     "name": "CORALean.vertexTensor_exact",
+     "states": "exact"
+    }
+   ],
+   "status": "proven",
+   "tests": [
+    "tests/global/oracle/test_lean_vertex_tensor.cpp"
+   ],
+   "rows": [
+    "coracpp/contSet/vertex_tensor"
    ]
   },
   "hybridAutomaton.reach": {
@@ -5419,6 +5564,10 @@
     {
      "name": "CORALean.LinearSys.inputSolution_outer_of_remainder",
      "states": "encloses (outer)"
+    },
+    {
+     "name": "LinearSysDT.aux_affine_mem (private, ContDynamics/LinearSysDT/Theorems/MemSimulateFloat.lean)",
+     "states": "encloses (membership)"
     },
     {
      "name": "CORALean.NeuralNetwork.suffExplanation_of_neuronMerging",
@@ -13474,9 +13623,14 @@
   "polytope.representsa": {
    "handler": "src/CORALean/Examples/Oracle/Ops/PolytopeOps.lean: handlePolytopeOp",
    "lean": [
+    "Float.HPolytope.representsaConHyperplane",
     "Float.HPolytope.representsaFullspace"
    ],
    "theorems": [
+    {
+     "name": "CORALean.Float.HPolytope.representsaConHyperplane_sound",
+     "states": "sound verdict"
+    },
     {
      "name": "CORALean.Float.HPolytope.representsaFullspace_sound",
      "states": "sound verdict"
@@ -15284,8 +15438,8 @@
    ],
    "theorems": [],
    "status": "unproven",
-   "note": "no theorem names the definition the handler evaluates; served at nearest only (requireUnguaranteed)",
-   "missing": "no theorem names the definition the handler evaluates; served at nearest only (requireUnguaranteed)",
+   "note": "undecided: unmatched",
+   "missing": "undecided: unmatched",
    "tests": [
     "tests/global/oracle/test_lean_taylm_functions.cpp"
    ],
@@ -15318,8 +15472,8 @@
    ],
    "theorems": [],
    "status": "unproven",
-   "note": "no theorem names the definition the handler evaluates; served at nearest only (requireUnguaranteed)",
-   "missing": "no theorem names the definition the handler evaluates; served at nearest only (requireUnguaranteed)",
+   "note": "undecided: unmatched",
+   "missing": "undecided: unmatched",
    "tests": [
     "tests/global/oracle/test_lean_taylm_functions.cpp"
    ],
@@ -15336,8 +15490,8 @@
    ],
    "theorems": [],
    "status": "unproven",
-   "note": "no theorem names the definition the handler evaluates; served at nearest only (requireUnguaranteed)",
-   "missing": "no theorem names the definition the handler evaluates; served at nearest only (requireUnguaranteed)",
+   "note": "undecided: unmatched",
+   "missing": "undecided: unmatched",
    "tests": [
     "tests/global/oracle/test_lean_taylm_functions.cpp"
    ],
@@ -15391,8 +15545,8 @@
    ],
    "theorems": [],
    "status": "unproven",
-   "note": "no theorem names the definition the handler evaluates; served at nearest only (requireUnguaranteed)",
-   "missing": "no theorem names the definition the handler evaluates; served at nearest only (requireUnguaranteed)",
+   "note": "undecided: unmatched",
+   "missing": "undecided: unmatched",
    "tests": [
     "tests/global/oracle/test_lean_taylm_functions.cpp"
    ],
@@ -15409,8 +15563,8 @@
    ],
    "theorems": [],
    "status": "unproven",
-   "note": "no theorem names the definition the handler evaluates; served at nearest only (requireUnguaranteed)",
-   "missing": "no theorem names the definition the handler evaluates; served at nearest only (requireUnguaranteed)",
+   "note": "undecided: unmatched",
+   "missing": "undecided: unmatched",
    "tests": [
     "tests/global/oracle/test_lean_taylm_functions.cpp"
    ],
@@ -15446,13 +15600,34 @@
    ],
    "theorems": [],
    "status": "unproven",
-   "note": "no theorem names the definition the handler evaluates; served at nearest only (requireUnguaranteed)",
-   "missing": "no theorem names the definition the handler evaluates; served at nearest only (requireUnguaranteed)",
+   "note": "undecided: unmatched",
+   "missing": "undecided: unmatched",
    "tests": [
     "tests/global/oracle/test_lean_taylm_functions.cpp"
    ],
    "rows": [
     "contSet/taylm/exp"
+   ]
+  },
+  "taylm.fromInterval": {
+   "handler": "src/CORALean/Examples/Oracle/Ops/TaylmOps.lean: handleTaylmOp",
+   "lean": [
+    "Float.Interval.taylm"
+   ],
+   "theorems": [
+    {
+     "name": "CORALean.Float.Interval.taylm_contains",
+     "states": "encloses (contains)"
+    }
+   ],
+   "status": "proven",
+   "note": "the handler runs `Interval.taylm`, whose models contain the box",
+   "tests": [
+    "tests/global/oracle/test_lean_taylm_from_sets.cpp",
+    "tests/global/oracle/test_lean_taylm_functions.cpp"
+   ],
+   "rows": [
+    "coracpp/taylm/from_sets"
    ]
   },
   "taylm.fromPolyZonotope": {
@@ -15541,8 +15716,8 @@
    ],
    "theorems": [],
    "status": "unproven",
-   "note": "no theorem names the definition the handler evaluates; served at nearest only (requireUnguaranteed)",
-   "missing": "no theorem names the definition the handler evaluates; served at nearest only (requireUnguaranteed)",
+   "note": "undecided: unmatched",
+   "missing": "undecided: unmatched",
    "tests": [
     "tests/global/oracle/test_lean_taylm_functions.cpp"
    ],
@@ -15575,6 +15750,7 @@
   "taylm.mrdivide": {
    "handler": "src/CORALean/Examples/Oracle/Ops/TaylmOps.lean: handleTaylmOp",
    "lean": [
+    "Float.Taylm.divScalar",
     "Float.Taylm.elemLagrange",
     "Float.Taylm.interval",
     "Float.Taylm.plus",
@@ -15683,10 +15859,13 @@
    "lean": [
     "Float.Taylm.rdivideLagrange"
    ],
-   "theorems": [],
-   "status": "unproven",
-   "note": "no theorem about `Float.Taylm.rdivideLagrange`; served at nearest only (requireUnguaranteed)",
-   "missing": "no theorem about `Float.Taylm.rdivideLagrange`; served at nearest only (requireUnguaranteed)",
+   "theorems": [
+    {
+     "name": "CORALean.Float.Taylm.rdivideLagrange_outer",
+     "states": "encloses (outer)"
+    }
+   ],
+   "status": "proven",
    "tests": [
     "tests/global/oracle/test_lean_taylm_functions.cpp"
    ],
@@ -15703,8 +15882,8 @@
    ],
    "theorems": [],
    "status": "unproven",
-   "note": "no theorem names the definition the handler evaluates; served at nearest only (requireUnguaranteed)",
-   "missing": "no theorem names the definition the handler evaluates; served at nearest only (requireUnguaranteed)",
+   "note": "undecided: unmatched",
+   "missing": "undecided: unmatched",
    "tests": [
     "tests/global/oracle/test_lean_taylm_functions.cpp"
    ],
@@ -15721,8 +15900,8 @@
    ],
    "theorems": [],
    "status": "unproven",
-   "note": "no theorem names the definition the handler evaluates; served at nearest only (requireUnguaranteed)",
-   "missing": "no theorem names the definition the handler evaluates; served at nearest only (requireUnguaranteed)",
+   "note": "undecided: unmatched",
+   "missing": "undecided: unmatched",
    "tests": [
     "tests/global/oracle/test_lean_taylm_functions.cpp"
    ],
@@ -15735,10 +15914,41 @@
    "lean": [
     "Float.Taylm.sqrt"
    ],
-   "theorems": [],
-   "status": "conditional",
-   "note": "served at nearest only (requireUnguaranteed): its theorem assumes the model `Encloses` the system, which no proof discharges for the model built from the request",
-   "missing": "served at nearest only (requireUnguaranteed): its theorem assumes the model `Encloses` the system, which no proof discharges for the model built from the request",
+   "theorems": [
+    {
+     "name": "Float.Taylm.aux_contDiffAt_root (private, ContSet/Taylm/Float/Theorems/TaylorCoefRangeMem.lean)",
+     "states": "characterizes the result"
+    },
+    {
+     "name": "Float.Taylm.aux_contDiffAt_root_inv (private, ContSet/Taylm/Float/Theorems/TaylorCoefRangeMem.lean)",
+     "states": "characterizes the result"
+    },
+    {
+     "name": "Float.Taylm.aux_inRange_sqrtCoef (private, ContSet/Taylm/Float/Theorems/TaylorCoefRangeMem.lean)",
+     "states": "states the result"
+    },
+    {
+     "name": "Float.Taylm.aux_inRange_sqrtRange (private, ContSet/Taylm/Float/Theorems/TaylorCoefRangeMem.lean)",
+     "states": "states the result"
+    },
+    {
+     "name": "Float.Taylm.aux_iteratedDeriv_sqrt_eq (private, ContSet/Taylm/Float/Theorems/TaylorCoefRangeMem.lean)",
+     "states": "equals a proven definition"
+    },
+    {
+     "name": "CORALean.Float.Taylm.sqrtBound_ge",
+     "states": "bound holds"
+    },
+    {
+     "name": "CORALean.Float.Taylm.sqrtCoef_mem",
+     "states": "encloses (membership)"
+    },
+    {
+     "name": "CORALean.Float.Taylm.sqrt_outer",
+     "states": "encloses (outer)"
+    }
+   ],
+   "status": "proven",
    "tests": [
     "tests/global/oracle/test_lean_taylm_functions.cpp"
    ],
@@ -15774,8 +15984,8 @@
    ],
    "theorems": [],
    "status": "unproven",
-   "note": "no theorem names the definition the handler evaluates; served at nearest only (requireUnguaranteed)",
-   "missing": "no theorem names the definition the handler evaluates; served at nearest only (requireUnguaranteed)",
+   "note": "undecided: unmatched",
+   "missing": "undecided: unmatched",
    "tests": [
     "tests/global/oracle/test_lean_taylm_functions.cpp"
    ],
@@ -15792,8 +16002,8 @@
    ],
    "theorems": [],
    "status": "unproven",
-   "note": "no theorem names the definition the handler evaluates; served at nearest only (requireUnguaranteed)",
-   "missing": "no theorem names the definition the handler evaluates; served at nearest only (requireUnguaranteed)",
+   "note": "undecided: unmatched",
+   "missing": "undecided: unmatched",
    "tests": [
     "tests/global/oracle/test_lean_taylm_functions.cpp"
    ],
@@ -16165,6 +16375,10 @@
     "Float.ZonoBundle.conZonotopeAll"
    ],
    "theorems": [
+    {
+     "name": "CORALean.Float.ZonoBundle.boundDotDual_le",
+     "states": "bound holds"
+    },
     {
      "name": "CORALean.Float.ZonoBundle.conZonotopeAll_contains",
      "states": "encloses (contains)"
@@ -16610,6 +16824,10 @@
     {
      "name": "CORALean.Float.Zonotope.abs_corner_mem_toSet",
      "states": "encloses (membership)"
+    },
+    {
+     "name": "CORALean.Float.Zonotope.abs_dot_le_dirReach",
+     "states": "bound holds"
     },
     {
      "name": "CORALean.Float.Zonotope.abs_le_absBoundError",
@@ -17242,8 +17460,16 @@
      "states": "encloses (outer)"
     },
     {
+     "name": "Float.Zonotope.aux_encloseOrdered (private, ContSet/Zonotope/Float/Theorems/EncloseCutOuter.lean)",
+     "states": "states the result"
+    },
+    {
      "name": "CORALean.Float.Zonotope.convexHull_subset_linComb",
      "states": "encloses (subset)"
+    },
+    {
+     "name": "CORALean.Float.Zonotope.encloseCut_outer",
+     "states": "encloses (outer)"
     },
     {
      "name": "CORALean.Float.Zonotope.linComb_outer",
@@ -17349,6 +17575,10 @@
     {
      "name": "CORALean.Float.Zonotope.mtimes_subset_add_box",
      "states": "encloses (subset)"
+    },
+    {
+     "name": "CORALean.Float.Zonotope.mulVec_mem_mtimes",
+     "states": "encloses (membership)"
     },
     {
      "name": "CORALean.Float.Zonotope.zero_mem_mtimes_error",
@@ -17465,6 +17695,10 @@
     {
      "name": "CORALean.Float.Zonotope.mtimes_subset_add_box",
      "states": "encloses (subset)"
+    },
+    {
+     "name": "CORALean.Float.Zonotope.mulVec_mem_mtimes",
+     "states": "encloses (membership)"
     },
     {
      "name": "CORALean.Float.Zonotope.zero_mem_mtimes_error",
@@ -17607,6 +17841,10 @@
    ],
    "theorems": [
     {
+     "name": "CORALean.Float.Zonotope.add_mem_plus",
+     "states": "encloses (membership)"
+    },
+    {
      "name": "Float.Zonotope.aux_foldl_plus_mem (private, ContSet/Zonotope/Float/Theorems/TensorMultiplicationZonoOuter.lean)",
      "states": "encloses (membership)"
     },
@@ -17695,6 +17933,10 @@
     "Float.Zonotope.plus"
    ],
    "theorems": [
+    {
+     "name": "CORALean.Float.Zonotope.add_mem_plus",
+     "states": "encloses (membership)"
+    },
     {
      "name": "Float.Zonotope.aux_foldl_plus_mem (private, ContSet/Zonotope/Float/Theorems/TensorMultiplicationZonoOuter.lean)",
      "states": "encloses (membership)"
@@ -20117,13 +20359,17 @@
   },
   "tests/global/oracle/test_lean_expr.cpp": {
    "ops": [
-    "global.expr"
+    "global.expr:boxes",
+    "global.expr:points",
+    "global.expr:trees"
    ],
    "certified": false,
    "rows": {
     "coracpp/expr/evalPoint": {
      "ops": [
-      "global.expr"
+      "global.expr:boxes",
+      "global.expr:points",
+      "global.expr:trees"
      ],
      "certified": false
     }
@@ -20221,6 +20467,26 @@
     "coracpp/expr/substitute": {
      "ops": [
       "global.exprSubstitute"
+     ],
+     "certified": true
+    }
+   }
+  },
+  "tests/global/oracle/test_lean_expr_trees.cpp": {
+   "ops": [
+    "global.expr:trees"
+   ],
+   "certified": true,
+   "rows": {
+    "coracpp/expr/build": {
+     "ops": [
+      "global.expr:trees"
+     ],
+     "certified": true
+    },
+    "coracpp/expr/diff": {
+     "ops": [
+      "global.expr:trees"
      ],
      "certified": true
     }
@@ -22805,6 +23071,20 @@
     }
    }
   },
+  "tests/global/oracle/test_lean_linprog_scale_rows.cpp": {
+   "ops": [
+    "global.linprogScale"
+   ],
+   "certified": true,
+   "rows": {
+    "coracpp/global/linprog_scale_rows": {
+     "ops": [
+      "global.linprogScale"
+     ],
+     "certified": true
+    }
+   }
+  },
   "tests/global/oracle/test_lean_location_calc_basis.cpp": {
    "ops": [
     "location.calcBasis"
@@ -24446,7 +24726,7 @@
   },
   "tests/global/oracle/test_lean_parallel_hybrid_automaton.cpp": {
    "ops": [
-    "global.expr",
+    "global.expr:points",
     "hybridAutomaton.reach",
     "linearReset.lift",
     "linearReset.synchronize",
@@ -24467,7 +24747,7 @@
     },
     "hybridDynamics/parallelHybridAutomaton/locationProduct": {
      "ops": [
-      "global.expr",
+      "global.expr:points",
       "hybridAutomaton.reach",
       "linearReset.lift",
       "linearReset.synchronize",
@@ -24487,7 +24767,7 @@
     },
     "hybridDynamics/parallelHybridAutomaton/mergeInvariants": {
      "ops": [
-      "global.expr",
+      "global.expr:points",
       "hybridAutomaton.reach",
       "linearReset.lift",
       "linearReset.synchronize",
@@ -25880,6 +26160,20 @@
     }
    }
   },
+  "tests/global/oracle/test_lean_scalar_interval.cpp": {
+   "ops": [
+    "floatPrimitives.directed"
+   ],
+   "certified": true,
+   "rows": {
+    "coracpp/global/scalar_interval": {
+     "ops": [
+      "floatPrimitives.directed"
+     ],
+     "certified": true
+    }
+   }
+  },
   "tests/global/oracle/test_lean_signals.cpp": {
    "ops": [
     "fourValuedSignal.and",
@@ -27138,19 +27432,25 @@
   },
   "tests/global/oracle/test_lean_system_derivatives.cpp": {
    "ops": [
-    "global.expr"
+    "global.expr:boxes",
+    "global.expr:points",
+    "global.expr:system"
    ],
    "certified": false,
    "rows": {
     "coracpp/nonlinDASys/derivative_evaluation": {
      "ops": [
-      "global.expr"
+      "global.expr:boxes",
+      "global.expr:points",
+      "global.expr:system"
      ],
      "certified": false
     },
     "coracpp/nonlinearSys/derivative_evaluation": {
      "ops": [
-      "global.expr"
+      "global.expr:boxes",
+      "global.expr:points",
+      "global.expr:system"
      ],
      "certified": false
     }
@@ -27250,6 +27550,20 @@
     }
    }
   },
+  "tests/global/oracle/test_lean_taylm_from_sets.cpp": {
+   "ops": [
+    "taylm.fromInterval"
+   ],
+   "certified": true,
+   "rows": {
+    "coracpp/taylm/from_sets": {
+     "ops": [
+      "taylm.fromInterval"
+     ],
+     "certified": true
+    }
+   }
+  },
   "tests/global/oracle/test_lean_taylm_from_zonotope.cpp": {
    "ops": [
     "taylm.fromZonotope"
@@ -27274,6 +27588,7 @@
     "taylm.cosh",
     "taylm.det",
     "taylm.exp",
+    "taylm.fromInterval",
     "taylm.log",
     "taylm.minus",
     "taylm.mrdivide",
@@ -27362,7 +27677,7 @@
      "ops": [
       "taylm.rdivide"
      ],
-     "certified": false
+     "certified": true
     },
     "contSet/taylm/sin": {
      "ops": [
@@ -27380,7 +27695,7 @@
      "ops": [
       "taylm.sqrt"
      ],
-     "certified": false
+     "certified": true
     },
     "contSet/taylm/sum": {
      "ops": [
@@ -27515,6 +27830,20 @@
     "coracpp/global/verify_time": {
      "ops": [
       "global.timeSetdiff"
+     ],
+     "certified": true
+    }
+   }
+  },
+  "tests/global/oracle/test_lean_vertex_tensor.cpp": {
+   "ops": [
+    "global.vertexTensor"
+   ],
+   "certified": true,
+   "rows": {
+    "coracpp/contSet/vertex_tensor": {
+     "ops": [
+      "global.vertexTensor"
      ],
      "certified": true
     }
