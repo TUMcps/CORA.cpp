@@ -2651,7 +2651,6 @@ PROOF_OP("stlInterval.supremum", proven, "", "CORALean.STLInterval.supremum_valu
 PROOF_OP("stlInterval.toLeft", proven, "", "CORALean.STLInterval.set_toLeft", "")
 PROOF_OP("stlInterval.toRight", proven, "", "CORALean.STLInterval.set_toRight", "")
 PROOF_OP("taylm.acos", proven, "", "CORALean.Float.Taylm.elemLagrange_outer", "")
-PROOF_OP("taylm.affine", proven, "", "CORALean.Float.Taylm.affine_contains", "")
 PROOF_OP("taylm.asin", proven, "", "CORALean.Float.Taylm.elemLagrange_outer", "")
 PROOF_OP("taylm.atan", proven, "", "CORALean.Float.Taylm.elemLagrange_outer", "")
 PROOF_OP(
@@ -3369,7 +3368,6 @@ PROOF_ROW(
     "linearARX.simulate linearSysDT.simulate nonlinearARX.simulate nonlinearSysDT.simulate",
     "expressions of sums, products, sin, cos and exp are compared; the trees must be certified "
     "smooth on the run")
-PROOF_ROW("contSet/affine/affine", "", "taylm.affine", "")
 PROOF_ROW("contSet/capsule/center", "", "capsule.center", "")
 PROOF_ROW("contSet/capsule/contains_", "", "capsule.contains", "")
 PROOF_ROW("contSet/capsule/convHull_", "", "capsule.convHull", "")
@@ -4369,11 +4367,6 @@ PROOF_ROW(
     "",
     "neuralNetwork.backprop neuralNetwork.evaluateGraph",
     "")
-PROOF_ROW(
-    "coracpp/neuralNetwork/floor_line",
-    "",
-    "neuralNetwork.evaluate nnLayer.evaluateZonotope",
-    "")
 PROOF_ROW("coracpp/neuralNetwork/layer_pairs", "", "neuralNetwork.evaluate", "")
 PROOF_ROW(
     "coracpp/neuralNetwork/lean_root_check",
@@ -4403,7 +4396,6 @@ PROOF_ROW(
     "")
 PROOF_ROW("coracpp/neuralNetwork/trig_lines", "", "nnLayer.relaxation", "")
 PROOF_ROW("coracpp/neuralNetwork/verify_split_heuristics", "", "neuralNetwork.verifyHeuristic", "")
-PROOF_ROW("coracpp/neuralNetwork/zono_bounds_line", "", "nnLayer.relaxation", "")
 PROOF_ROW("coracpp/neuralNetwork/zono_lines", "", "nnLayer.relaxation", "")
 PROOF_ROW(
     "coracpp/nonlinDASys/derivative_evaluation",

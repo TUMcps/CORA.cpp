@@ -9570,7 +9570,6 @@
     "tests/global/oracle/test_lean_nn_verify.cpp"
    ],
    "rows": [
-    "coracpp/neuralNetwork/floor_line",
     "coracpp/neuralNetwork/layer_pairs",
     "coracpp/neuralNetwork/reciprocal_layer",
     "coracpp/neuralNetwork/sign_layer",
@@ -10189,7 +10188,6 @@
     "tests/global/oracle/test_lean_nn_evaluate.cpp"
    ],
    "rows": [
-    "coracpp/neuralNetwork/floor_line",
     "nn/layers/computeApproxPoly",
     "nn/layers/nnExpLayer",
     "nn/layers/nnInvSqrtRootLayer",
@@ -10415,7 +10413,6 @@
    ],
    "rows": [
     "coracpp/neuralNetwork/trig_lines",
-    "coracpp/neuralNetwork/zono_bounds_line",
     "coracpp/neuralNetwork/zono_lines"
    ]
   },
@@ -15660,9 +15657,7 @@
    "tests": [
     "tests/global/oracle/test_lean_taylm_functions.cpp"
    ],
-   "rows": [
-    "contSet/affine/affine"
-   ]
+   "rows": []
   },
   "taylm.asin": {
    "handler": "src/CORALean/Examples/Oracle/Ops/TaylmOps.lean: handleTaylmOp",
@@ -23837,13 +23832,6 @@
    ],
    "certified": true,
    "rows": {
-    "coracpp/neuralNetwork/floor_line": {
-     "ops": [
-      "neuralNetwork.evaluate",
-      "nnLayer.evaluateZonotope"
-     ],
-     "certified": true
-    },
     "nn/layers/computeApproxPoly": {
      "ops": [
       "neuralNetwork.evaluate",
@@ -24439,12 +24427,6 @@
    ],
    "certified": true,
    "rows": {
-    "coracpp/neuralNetwork/zono_bounds_line": {
-     "ops": [
-      "nnLayer.relaxation"
-     ],
-     "certified": true
-    },
     "coracpp/neuralNetwork/zono_lines": {
      "ops": [
       "nnLayer.relaxation"
@@ -27893,12 +27875,6 @@
    ],
    "certified": true,
    "rows": {
-    "contSet/affine/affine": {
-     "ops": [
-      "taylm.affine"
-     ],
-     "certified": true
-    },
     "contSet/taylm/acos": {
      "ops": [
       "taylm.acos"

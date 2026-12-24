@@ -15,7 +15,6 @@
 // CORA.cpp: coracpp/neuralNetwork/zono_lines
 // CORA.cpp: coracpp/neuralNetwork/zono_bounds_line
 // ORACLE: coracpp/neuralNetwork/zono_lines
-// ORACLE: coracpp/neuralNetwork/zono_bounds_line
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 

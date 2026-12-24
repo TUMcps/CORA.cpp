@@ -1,7 +1,7 @@
 {
  "cora_commit": "904a4442e68b1dc149a34e917dd63a7d3fb49a3a",
  "rows": {
-  "contSet/affine/affine": "oracle",
+  "contSet/affine/affine": "property",
   "contSet/capsule/and_": "todo",
   "contSet/capsule/capsule": "ported",
   "contSet/capsule/center": "oracle",
@@ -2123,7 +2123,7 @@
   "coracpp/neuralNetwork/elementary_activations": "property",
   "coracpp/neuralNetwork/evaluate_factors": "property",
   "coracpp/neuralNetwork/evaluate_points": "oracle",
-  "coracpp/neuralNetwork/floor_line": "oracle",
+  "coracpp/neuralNetwork/floor_line": "property",
   "coracpp/neuralNetwork/layer_pairs": "oracle",
   "coracpp/neuralNetwork/lean_root_check": "oracle",
   "coracpp/neuralNetwork/product_layer": "property",
@@ -2144,7 +2144,7 @@
   "coracpp/neuralNetwork/verify_relu_bab": "property",
   "coracpp/neuralNetwork/verify_split_heuristics": "property",
   "coracpp/neuralNetwork/verify_zonotope_bounding": "property",
-  "coracpp/neuralNetwork/zono_bounds_line": "oracle",
+  "coracpp/neuralNetwork/zono_bounds_line": "property",
   "coracpp/neuralNetwork/zono_line_jacobians": "property",
   "coracpp/neuralNetwork/zono_lines": "oracle",
   "coracpp/nn/con_zonotope_star": "property",

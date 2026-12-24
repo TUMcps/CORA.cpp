@@ -32,7 +32,7 @@
 // ORACLE: nn/layers/nonlinear/nnInvSqrtRootLayer.m
 // ORACLE: nn/layers/nonlinear/@nnActivationLayer/evaluatePolyZonotope.m
 // ORACLE: nn/layers/nonlinear/@nnActivationLayer/computeApproxPoly.m
-// ORACLE: coracpp/neuralNetwork/floor_line
+// CORA.cpp: coracpp/neuralNetwork/floor_line
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
