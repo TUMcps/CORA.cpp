@@ -5,12 +5,14 @@
 // Last update:   ---
 // Reviewed:      ---
 
+// CORA authors: Niklas Kochdumper
 // CORA: contSet/@polytope/polyZonotope.m
 // CORA: contSet/@polyZonotope/polyZonotope.m
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/global/error.h"
+#include "cora/global/rng.h"
 #include "cora/global/settings.h"
 #include "cora/global/tensor/tensor.h"
 #include "cora/sets/poly_zonotope/poly_zonotope.h"
@@ -35,7 +37,7 @@ namespace {
 
 /// The points of P at every corner of its factor box.
 std::vector<std::vector<double>> aux_corners(const PolyZonotope &P) {
-    const std::vector<int64_t> ids = P.ids();
+    const std::vector<int64_t> &ids = P.ids();
     std::vector<std::vector<double>> out;
     for (std::size_t bits = 0; bits < (std::size_t(1) << ids.size()); ++bits) {
         std::map<int64_t, double> alpha;
@@ -52,8 +54,8 @@ void vertices_are_reached(const std::string &b) {
     // a pentagon, given by its vertices
     const Tensor V({{0.0, 0.0}, {2.0, 0.0}, {3.0, 1.0}, {1.0, 3.0}, {0.0, 1.0}});
     const Polytope P(V);
-    const PolyZonotope pZ = P.poly_zonotope();
-    const std::vector<std::vector<double>> corners = aux_corners(pZ);
+    const PolyZonotope hull = P.poly_zonotope();
+    const std::vector<std::vector<double>> corners = aux_corners(hull);
     const std::vector<double> v = V.data();
     bool reached = true;
     for (std::size_t k = 0; k < 5; ++k) {
@@ -65,7 +67,7 @@ void vertices_are_reached(const std::string &b) {
     }
     check(reached, b + ": every vertex");
     Rng rng(5);
-    const Tensor points = test::sample(pZ, rng, 40);
+    const Tensor points = test::sample(hull, rng, 40);
     check(P.contains(points, "exact", 1e-9).all(), b + ": inside the polytope");
 }
 

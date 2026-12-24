@@ -26,6 +26,7 @@
 #include "cora/global/oracle/con_zonotope.h"
 #include "cora/global/oracle/ellipsoid.h"
 #include "cora/global/oracle/oracle.h"
+#include "cora/global/oracle/polytope.h"
 #include "cora/global/oracle/request.h"
 #include "cora/global/oracle/taylm.h"
 #include "cora/global/oracle/zonotope.h"

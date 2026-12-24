@@ -5,6 +5,7 @@
 // Last update:   ---
 // Reviewed:      ---
 
+// CORA authors: Niklas Kochdumper
 // CORA: contSet/@zonoBundle/polyZonotope.m
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
@@ -21,6 +22,7 @@
 #include "sets/poly_zonotope/poly_zonotope_testing.h"
 #include "testing.h"
 
+#include <cmath>
 #include <cstddef>
 #include <cstdint>
 #include <map>
@@ -42,7 +44,7 @@ void known_values(const std::string &b) {
     const Zonotope right(Tensor({1.0, 0.0}), Tensor({{1.0, 0.0}, {0.0, 1.0}}));
     // the four corners of the overlap, at the corners of the factors, and nothing outside it
     const PolyZonotope overlap = ZonoBundle({left, right}).poly_zonotope();
-    const std::vector<int64_t> ids = overlap.ids();
+    const std::vector<int64_t> &ids = overlap.ids();
     const Interval box(Tensor({0.0, -1.0}), Tensor({1.0, 1.0}));
     int reached = 0;
     for (std::size_t bits = 0; bits < (std::size_t(1) << ids.size()); ++bits) {

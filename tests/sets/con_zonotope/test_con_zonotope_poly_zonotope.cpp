@@ -5,6 +5,7 @@
 // Last update:   ---
 // Reviewed:      ---
 
+// CORA authors: Niklas Kochdumper
 // CORA: contSet/@conZonotope/polyZonotope.m
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //

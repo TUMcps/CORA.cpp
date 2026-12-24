@@ -6,6 +6,7 @@
 # Last update:   ---
 # Reviewed:      ---
 
+# CORA authors: Niklas Kochdumper
 # CORA: contSet/@polytope/conPolyZono.m
 # CORA: contSet/@polytope/polyZonotope.m
 # CORA: contSet/@conZonotope/polyZonotope.m
@@ -61,3 +62,5 @@ def segment():
 
 if __name__ == "__main__":
     unittest.main()
+
+# ----------------------------------------  END OF CODE  ----------------------------------------- #
