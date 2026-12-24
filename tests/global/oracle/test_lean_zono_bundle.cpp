@@ -3,11 +3,12 @@
 // Bit for bit where CORALean builds the same set: and, cartProd, empty, enlarge, interval,
 // isBounded, isIntersecting ("approx": the oracle tests the intervals; "exact": the certificate
 // of a common point's linear program, op isIntersectingExact), isequal (members)
-// and lift. The constrained zonotope is checked as CORALean's form of the same set (inequality rows
-// for the agreement of the points, as for conZonotope.and). enclose is not compared here: the
-// oracle's `zonoBundle.enclose` is the generic route (all combinations of members), CORA's is
-// member by member, so the sets differ; the member-wise `encloseCora` is in
-// test_lean_zono_bundle_enclose.
+// lift and split (at a coordinate: CORALean cuts the box Lambda B along a generator, with Lambda =
+// I and B the bundle's interval this is CORA.cpp's cut). The constrained zonotope is checked as
+// CORALean's form of the same set (inequality rows for the agreement of the points, as for
+// conZonotope.and). enclose is not compared here: the oracle's `zonoBundle.enclose` is the generic
+// route (all combinations of members), CORA's is member by member, so the sets differ; the
+// member-wise `encloseCora` is in test_lean_zono_bundle_enclose.
 //
 // Ladner Authors:       Claude Sonnet 5.5 Written:       04-November-2026 Last update:   ---
 
@@ -26,6 +27,7 @@
 // ORACLE: contSet/@zonoBundle/isIntersecting_.m
 // ORACLE: contSet/@zonoBundle/isequal.m
 // ORACLE: contSet/@zonoBundle/lift_.m
+// ORACLE: contSet/@zonoBundle/split.m
 // ORACLE: coracpp/zonoBundle/common_point
 // ORACLE: contSet/@contSet/cartProd.m
 // ORACLE: contSet/@contSet/cartProd_.m
@@ -38,6 +40,7 @@
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/global/oracle/con_zonotope.h"
+#include "cora/global/oracle/interval.h"
 #include "cora/global/oracle/polytope.h"
 #include "cora/global/oracle/request.h"
 #include "cora/global/oracle/zono_bundle.h"
@@ -132,6 +135,19 @@ int main() {
     oracle::run("zonoBundle.interval", [](oracle::Random &rnd) {
         const ZonoBundle a = rnd.zono_bundle(3, 3, 4);
         oracle::check(a.interval(), lean::ZonoBundle(a).interval());
+    });
+    oracle::run("zonoBundle.split", [](oracle::Random &rnd) {
+        const ZonoBundle a = rnd.zono_bundle(3, 2, 4);
+        // a member without extent along the last coordinate: the box is flat there
+        const ZonoBundle flat =
+            a.intersect(Zonotope(Tensor::zeros({3}), Tensor::eye(3).slice(0, 0, 2)));
+        for (const ZonoBundle &bundle : {a, flat}) {
+            const Interval I = bundle.interval();
+            for (int64_t d = 0; d < 3; ++d) {
+                oracle::check(bundle.split(d),
+                              lean::ZonoBundle(bundle).split(Tensor::eye(3), lean::Interval(I), d));
+            }
+        }
     });
     oracle::run("zonoBundle.isBounded", [](oracle::Random &rnd) {
         const ZonoBundle a = rnd.zono_bundle(3, 2, 4);

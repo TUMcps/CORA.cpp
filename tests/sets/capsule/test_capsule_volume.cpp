@@ -32,7 +32,7 @@ using test::vec;
 
 namespace {
 
-/// Hand-computed in one, two and three dimensions; the empty capsule has volume 0.
+/// Hand-computed in one to four dimensions; the empty capsule has volume 0.
 void volume_known(const std::string &b) {
     const double pi = std::numbers::pi;
     const Capsule line(vec({1.0}), vec({3.0}), 0.5);
@@ -42,6 +42,9 @@ void volume_known(const std::string &b) {
     const Capsule space(vec({0.0, 0.0, 0.0}), vec({0.0, 0.0, 2.0}), 1.0);
     check(close(space.volume(), {4.0 / 3.0 * pi + pi * 4.0}, 1e-13),
           b + ": 3D: 4/3 pi r^3 + 2 pi r^2 |g|");
+    const Capsule hyper(vec({0.0, 0.0, 0.0, 0.0}), vec({0.0, 0.0, 0.0, 1.0}), 1.0);
+    check(close(hyper.volume(), {pi * pi / 2 + 8.0 / 3.0 * pi}, 1e-13),
+          b + ": 4D: pi^2/2 r^4 + 8/3 pi r^3 |g|");
     check(close(Capsule::empty(2).volume(), {0.0}, 0), b + ": the empty capsule");
     check(close(Capsule(vec({1.0, 2.0})).volume(), {0.0}, 0), b + ": a point");
 }

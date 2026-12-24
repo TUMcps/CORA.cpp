@@ -452,6 +452,25 @@
     "contSet/capsule/supportFunc_"
    ]
   },
+  "capsule.volume": {
+   "handler": "src/CORALean/Examples/Oracle/Ops/CapsuleOps.lean: handleCapsuleOp",
+   "lean": [
+    "Float.Capsule.volume"
+   ],
+   "theorems": [
+    {
+     "name": "CORALean.Float.Capsule.volume_le",
+     "states": "bound holds"
+    }
+   ],
+   "status": "proven",
+   "tests": [
+    "tests/global/oracle/test_lean_capsule.cpp"
+   ],
+   "rows": [
+    "contSet/capsule/volume_"
+   ]
+  },
   "capsule.zonotope": {
    "handler": "src/CORALean/Examples/Oracle/Ops/CapsuleOps.lean: handleCapsuleOp",
    "lean": [
@@ -13452,6 +13471,29 @@
     "contSet/polytope/projectHighDim"
    ]
   },
+  "polytope.reduceOverDomain": {
+   "handler": "src/CORALean/Examples/Oracle/Ops/PolytopeOps.lean: handlePolytopeOp",
+   "lean": [
+    "Float.HPolytope.reduceOverDomain"
+   ],
+   "theorems": [
+    {
+     "name": "CORALean.Float.HPolytope.reduceOverDomain_inner",
+     "states": "inner approximation"
+    },
+    {
+     "name": "CORALean.Float.HPolytope.reduceOverDomain_outer",
+     "states": "encloses (outer)"
+    }
+   ],
+   "status": "proven",
+   "tests": [
+    "tests/global/oracle/test_lean_polytope.cpp"
+   ],
+   "rows": [
+    "contSet/polytope/reduceOverDomain"
+   ]
+  },
   "polytope.representsa": {
    "handler": "src/CORALean/Examples/Oracle/Ops/PolytopeOps.lean: handlePolytopeOp",
    "lean": [
@@ -16545,6 +16587,26 @@
     "contSet/zonoBundle/replace"
    ]
   },
+  "zonoBundle.split": {
+   "handler": "src/CORALean/Examples/Oracle/Ops/ZonoBundleOps.lean: handleZonoBundleOp",
+   "lean": [
+    "Float.ZonoBundle.split"
+   ],
+   "theorems": [
+    {
+     "name": "CORALean.Float.ZonoBundle.split_outer",
+     "states": "encloses (outer)"
+    }
+   ],
+   "status": "proven",
+   "tests": [
+    "tests/global/oracle/test_lean_zono_bundle.cpp"
+   ],
+   "rows": [
+    "contSet/zonoBundle/split",
+    "coracpp/zonoBundle/common_point"
+   ]
+  },
   "zonoBundle.zonotope": {
    "handler": "src/CORALean/Examples/Oracle/Ops/ZonoBundleOps.lean: handleZonoBundleOp",
    "lean": [
@@ -18316,6 +18378,7 @@
     "capsule.radius",
     "capsule.reduce",
     "capsule.representsa",
+    "capsule.volume",
     "capsule.zonotope",
     "interval.capsule"
    ],
@@ -18440,6 +18503,12 @@
     "contSet/capsule/representsa_": {
      "ops": [
       "capsule.representsa"
+     ],
+     "certified": true
+    },
+    "contSet/capsule/volume_": {
+     "ops": [
+      "capsule.volume"
      ],
      "certified": true
     },
@@ -25291,7 +25360,8 @@
     "polytope.convHull",
     "polytope.empty",
     "polytope.enclosePoints",
-    "polytope.interval"
+    "polytope.interval",
+    "polytope.reduceOverDomain"
    ],
    "certified": true,
    "rows": {
@@ -25401,6 +25471,12 @@
     "contSet/polytope/interval": {
      "ops": [
       "polytope.interval"
+     ],
+     "certified": true
+    },
+    "contSet/polytope/reduceOverDomain": {
+     "ops": [
+      "polytope.reduceOverDomain"
      ],
      "certified": true
     }
@@ -27617,7 +27693,8 @@
     "zonoBundle.isIntersectingExact",
     "zonoBundle.isequal",
     "zonoBundle.lift",
-    "zonoBundle.polytope"
+    "zonoBundle.polytope",
+    "zonoBundle.split"
    ],
    "certified": true,
    "rows": {
@@ -27724,6 +27801,12 @@
      ],
      "certified": true
     },
+    "contSet/zonoBundle/split": {
+     "ops": [
+      "zonoBundle.split"
+     ],
+     "certified": true
+    },
     "coracpp/zonoBundle/common_point": {
      "ops": [
       "conZonotope.A",
@@ -27741,7 +27824,8 @@
       "zonoBundle.isIntersectingExact",
       "zonoBundle.isequal",
       "zonoBundle.lift",
-      "zonoBundle.polytope"
+      "zonoBundle.polytope",
+      "zonoBundle.split"
      ],
      "certified": true
     }

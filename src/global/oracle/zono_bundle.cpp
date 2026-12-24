@@ -99,6 +99,13 @@ ZonoBundle ZonoBundle::enclose(const Tensor &M, const ZonoBundle &other) const {
     return aux_set("zonoBundle.enclose", {{"zB", *this}, {"M", M}, {"zB2", other}});
 }
 
+std::pair<ZonoBundle, ZonoBundle> ZonoBundle::split(const Tensor &Lambda, const Interval &B,
+                                                    int64_t j) const {
+    const Reply reply =
+        ask("zonoBundle.split", {{"zB", *this}, {"Lambda", Lambda}, {"B", B}, {"dim", j}});
+    return {reply.get<ZonoBundle>("zB1"), reply.get<ZonoBundle>("zB2")};
+}
+
 // the oracle scales every member about its own center, and lifts it by a permutation
 ZonoBundle ZonoBundle::enlarge(const Tensor &factor) const {
     return aux_set("zonoBundle.enlarge", {{"zB", *this}, {"factor", factor}});

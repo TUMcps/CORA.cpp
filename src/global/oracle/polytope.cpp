@@ -115,6 +115,12 @@ Polytope Polytope::normalize_constraints_cora(const Interval &dom) const {
         ask("polytope.normalizeConstraintsCora", {{"P", *this}, {"dom", dom}, {"type", "b"}}));
 }
 
+Polytope Polytope::reduce_over_domain(const Interval &dom, const std::string &type) const {
+    // p: the Newton steps of a row's length where the scalar has no square root of its own
+    return aux_set(
+        ask("polytope.reduceOverDomain", {{"P", *this}, {"dom", dom}, {"p", 20}, {"type", type}}));
+}
+
 Polytope Polytope::mink_diff_cora(const Interval &I) const {
     return aux_set(ask("polytope.minkDiffCora", {{"P", *this}, {"I", I}}));
 }

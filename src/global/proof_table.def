@@ -113,6 +113,7 @@ PROOF_OP(
     "sound",
     "")
 PROOF_OP("capsule.supportFunc", unproven, "`Float.Capsule.boundDotUp` has no theorem", "", "")
+PROOF_OP("capsule.volume", proven, "", "CORALean.Float.Capsule.volume_le", "")
 PROOF_OP("capsule.zonotope", proven, "", "CORALean.Float.Capsule.zonotope_contains", "")
 PROOF_OP("conPolyZono.and", proven, "", "CORALean.Float.ConPolyZono.intersection_outer", "")
 PROOF_OP("conPolyZono.cartProd", proven, "", "CORALean.Float.ConPolyZono.cartProd_exact", "")
@@ -2209,6 +2210,13 @@ PROOF_OP(
     "outer",
     "")
 PROOF_OP(
+    "polytope.reduceOverDomain",
+    proven,
+    "",
+    "CORALean.Float.HPolytope.reduceOverDomain_inner;CORALean.Float.HPolytope.reduceOverDomain_"
+    "outer",
+    "")
+PROOF_OP(
     "polytope.representsa",
     proven,
     "",
@@ -2834,6 +2842,7 @@ PROOF_OP(
     "Float/Instances.lean)",
     "")
 PROOF_OP("zonoBundle.replace", proven, "", "CORALean.Float.ZonoBundle.replace_toSet", "")
+PROOF_OP("zonoBundle.split", proven, "", "CORALean.Float.ZonoBundle.split_outer", "")
 PROOF_OP("zonoBundle.zonotope", proven, "", "CORALean.Float.ZonoBundle.zonotope_contains", "")
 PROOF_OP(
     "zonotope.abs",
@@ -3295,6 +3304,7 @@ PROOF_ROW("contSet/capsule/radius", "", "capsule.radius", "")
 PROOF_ROW("contSet/capsule/reduce", "", "capsule.reduce", "")
 PROOF_ROW("contSet/capsule/representsa_", "", "capsule.representsa", "")
 PROOF_ROW("contSet/capsule/supportFunc_", "", "capsule.supportFunc", "")
+PROOF_ROW("contSet/capsule/volume_", "", "capsule.volume", "")
 PROOF_ROW("contSet/capsule/zonotope", "", "capsule.zonotope", "")
 PROOF_ROW("contSet/conPolyZono/and_", "", "conPolyZono.and", "")
 PROOF_ROW("contSet/conPolyZono/cartProd_", "", "conPolyZono.cartProd", "")
@@ -4002,6 +4012,7 @@ PROOF_ROW("contSet/polytope/priv_representsa_emptySet", "", "polytope.programs",
 PROOF_ROW("contSet/polytope/priv_supportFunc", "", "polytope.programs", "")
 PROOF_ROW("contSet/polytope/project", "", "polytope.project polytope.projectHighDim", "")
 PROOF_ROW("contSet/polytope/projectHighDim", "", "polytope.project polytope.projectHighDim", "")
+PROOF_ROW("contSet/polytope/reduceOverDomain", "", "polytope.reduceOverDomain", "")
 PROOF_ROW("contSet/polytope/representsa_", "", "polytope.programs polytope.representsa", "")
 PROOF_ROW("contSet/polytope/supportFunc_", "", "polytope.supportFunc", "")
 PROOF_ROW("contSet/probZonotope/abs", "", "probZonotope.abs", "")
@@ -4080,6 +4091,7 @@ PROOF_ROW("contSet/zonoBundle/project", "", "zonoBundle.project", "")
 PROOF_ROW("contSet/zonoBundle/quadMap", "", "zonoBundle.quadMapCora", "")
 PROOF_ROW("contSet/zonoBundle/reduce", "", "zonoBundle.reduce", "")
 PROOF_ROW("contSet/zonoBundle/replace", "", "zonoBundle.replace", "")
+PROOF_ROW("contSet/zonoBundle/split", "", "zonoBundle.split", "")
 PROOF_ROW("contSet/zonoBundle/zonotope", "", "zonoBundle.zonotope", "")
 PROOF_ROW("contSet/zonotope/abs", "", "zonotope.abs", "")
 PROOF_ROW("contSet/zonotope/box", "", "zonotope.box", "")
@@ -4349,7 +4361,7 @@ PROOF_ROW(
     "conZonotope.A conZonotope.G conZonotope.b conZonotope.c zonoBundle.and zonoBundle."
     "cartProd zonoBundle.conZonotope zonoBundle.empty zonoBundle.enlarge zonoBundle.interval "
     "zonoBundle.isBounded zonoBundle.isIntersecting zonoBundle.isIntersectingExact zonoBundle."
-    "isequal zonoBundle.lift zonoBundle.polytope",
+    "isequal zonoBundle.lift zonoBundle.polytope zonoBundle.split",
     "")
 PROOF_ROW("coracpp/zonotope/separates", "", "zonotope.separates", "")
 PROOF_ROW(

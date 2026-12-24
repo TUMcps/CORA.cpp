@@ -75,12 +75,16 @@ Polytope Polytope::reduce_over_domain(const Interval &dom, const std::string &ty
         aux_check_inputs(*this, type, A_, dom);
     }
 
-    // 1. the unit rows, the ranges of their entries and of their offsets
-    const Polytope unit = normalize_constraints("A");
-    // 2. ranges of the rows
-    const Interval A(unit.A().min(0), unit.A().max(0));
+    // 1. the factor of every row to unit length (1 for a zero row)
+    const Tensor length = A_.vector_norm(Tensor::Norm::two, -1, true);
+    const Tensor factor = length.ones_like().divide(
+        Tensor::where(length.greater(length.zeros_like()), length, length.ones_like()));
+    // 2. the ranges of the entries of the unit rows
+    const Tensor rows = A_.multiply(factor);
+    const Interval A(rows.min(0), rows.max(0));
     // 3. ranges of the offsets
-    const Interval b(unit.b().min(0, true), unit.b().max(0, true));
+    const Tensor offsets = b_.multiply(factor.squeeze(-1));
+    const Interval b(offsets.min(0, true), offsets.max(0, true));
     // 4. the reduced row
     const Tensor reduced = A.center();
     // 5. b - (A - reduced)' dom, an interval of one number
