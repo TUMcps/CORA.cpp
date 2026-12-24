@@ -4,11 +4,12 @@
 // of a variable, enclosed over
 // an interval: the range is the interval operation of the interval, so the bounds agree bit for bit
 // with the oracle's at dtype nearest. atanh stays out as in test_lean_interval_elementary (the
-// oracle keeps the bracket of the unchecked roundings there).
+// oracle keeps the bracket of the unchecked roundings there). Constant factors, and the refusal of
+// a range with a pole.
 
 // Authors:       Claude Sonnet 5.5, Claude Sonnet 5.6
 // Written:       24-November-2026
-// Last update:   23-December-2026
+// Last update:   24-December-2026
 // Reviewed:      ---
 
 // ORACLE: coracpp/expr/enclose
@@ -24,6 +25,7 @@
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
+#include "cora/global/error.h"
 #include "cora/global/expr.h"
 #include "cora/global/oracle/interval.h"
 #include "cora/sets/interval/interval.h"
@@ -125,6 +127,27 @@ void aux_powers() {
     });
 }
 
+/// Constant factors and divisors against the oracle's interval product, and what must be
+/// refused (our side alone): one pole of tan inside the range, divisors that end at 0.
+void aux_edges() {
+    const Expr x = Expr::var(0);
+    const Range box(test::vec({1.0}).reshape({1, 1}), test::vec({2.0}).reshape({1, 1}));
+    const Interval I(test::vec({1.0}), test::vec({2.0}));
+    const auto same = [&](const Expr &f, double factor) {
+        const Range r = f.enclose({box});
+        const Interval k(test::vec({factor}), test::vec({factor}));
+        test::oracle::check(Interval(r.lo.reshape({1}), r.hi.reshape({1})),
+                            lean::Interval(I).times(lean::Interval(k)));
+    };
+    same(x * 3.0, 3.0);
+    same(0.3 * x, 0.3);
+    same(x / 3.0, 1.0 / 3.0);
+    for (const Expr &f : {tan(x), 1.0 / (x - 2.0), 1.0 / (x - 1.0)}) {
+        test::check(test::raises([&] { f.enclose({box}); }, Error::out_of_domain),
+                    "enclose: a pole is refused");
+    }
+}
+
 } // namespace
 
 
@@ -159,6 +182,7 @@ int main() {
     aux_trig("cos", [](E x) { return cos(x); }, [](L I) { return I.cos(kTerms); });
     // the square root and the powers
     aux_powers();
+    test::oracle::run("interval.times", [](test::oracle::Random &) { aux_edges(); });
     return test::finish("lean expr elementary");
 }
 
