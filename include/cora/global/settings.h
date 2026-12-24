@@ -86,6 +86,7 @@ Calls &calls() noexcept;
 #else
 // two forms: a DLL cannot export a thread_local, and in one module the call costs time for nothing
 extern constinit thread_local Calls thread_calls;
+/// The calls of this thread; a worker thread starts with none.
 inline Calls &calls() noexcept { return thread_calls; }
 #endif
 
