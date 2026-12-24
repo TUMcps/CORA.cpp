@@ -6744,6 +6744,9 @@ PROOF_FILE(
     "src/nn/neural_network/private/priv_verify_zonotack.h",
     "coracpp/neuralNetwork/verify_loop")
 PROOF_FILE(
+    "src/nn/neural_network/private/priv_zono_backward.cpp",
+    "coracpp/neuralNetwork/backward_bounds")
+PROOF_FILE(
     "src/nn/neural_network/private/priv_zono_batch.cpp",
     "nn/layers/computeApproxPoly nn/layers/evaluateZonotopeBatch nn/neuralNetwork/"
     "evaluateZonotopeBatch_ nn/neuralNetwork/prepareForZonoBatchEval")

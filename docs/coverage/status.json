@@ -2113,6 +2113,7 @@
   "coracpp/neurNetContrSys/split_rule": "property",
   "coracpp/neurNetContrSys/time_grid": "oracle",
   "coracpp/neuralNetwork/activation_slopes": "oracle",
+  "coracpp/neuralNetwork/backward_bounds": "property",
   "coracpp/neuralNetwork/conv_windows": "property",
   "coracpp/neuralNetwork/crown_bab": "property",
   "coracpp/neuralNetwork/crown_bounds": "property",

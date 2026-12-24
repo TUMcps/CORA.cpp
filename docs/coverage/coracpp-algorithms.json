@@ -194,6 +194,9 @@
   "coracpp/neuralNetwork/crown_bounds": {
    "description": "CROWN bounds of the inputs of the activation layers, for the zonotope"
   },
+  "coracpp/neuralNetwork/backward_bounds": {
+   "description": "CROWN's lower bounds of rows of the output or of a layer's input, back over a recorded zonotope"
+  },
   "coracpp/neuralNetwork/crown_same_forms": {
    "description": "The copies among a product's operands, of which CROWN bounds one"
   },

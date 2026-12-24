@@ -1245,12 +1245,6 @@ std::vector<int64_t> priv_rows_of(const std::vector<int64_t> &flat, int64_t cols
     return rows;
 }
 
-// the one-hot rows (..., k, n) of the indices idx (..., k).
-Tensor priv_onehot(const Tensor &idx, int64_t n) {
-    // 1. the indices equal to each column index
-    return idx.expand_dims(-1).equal(idx.arange_like(n).reshape({1, 1, n}));
-}
-
 
 // The registry ------------------------------------------------------------------------------------
 

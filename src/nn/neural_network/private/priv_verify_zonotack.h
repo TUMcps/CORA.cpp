@@ -51,9 +51,6 @@ Tensor priv_put_rows(const Tensor &x, const std::vector<int64_t> &rows, const Te
 /// The flat indices of the set entries of a 0/1 tensor.
 std::vector<int64_t> priv_where(const Tensor &mask);
 
-/// The one-hot rows (..., k, n) of the indices idx (..., k).
-Tensor priv_onehot(const Tensor &idx, int64_t n);
-
 /// Registers the bounding "zonotope-alpha" (priv_verify_phase2.cpp).
 void priv_register_zonotope_alpha();
 
