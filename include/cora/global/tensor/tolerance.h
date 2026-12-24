@@ -268,7 +268,6 @@ inline constexpr double kCharacteristicZero = 1e4 * std::numeric_limits<double>:
 
 // Geometry of zonotopes and pictures --------------------------------------------------------------
 
-inline constexpr double kGeneratorZero = 1e-14;      ///< a generator shorter than this is dropped
 inline constexpr double kDegenerateZonotope = 1e-12; ///< polytope(Z): twice this and below is flat
 /// contains(points): a certificate decides only this far from the boundary.
 inline constexpr double kContainsMargin = 1e-6;
@@ -276,8 +275,7 @@ inline constexpr double kContainsMargin = 1e-6;
 inline constexpr double kContainsFacetMargin = 1e-3;
 /// contains(points): no certificate if a singular value is below this part of the largest.
 inline constexpr double kContainsSpan = 1e-10;
-inline constexpr double kParallel2d = 1e-12;   ///< sine below which 2d generators are parallel
-inline constexpr double kParallel3d = 1e-10;   ///< the same in 3d, and the face plane distance
+inline constexpr double kParallel3d = 1e-10;   ///< sine of parallel 3d generators; a face plane
 inline constexpr double kAngleMerge = 1e-9;    ///< angles this close are one
 inline constexpr double kCornerMerge = 1e-9;   ///< corners this close (of the extent) are one
 inline constexpr double kRootFloor = 1e-9;     ///< keeps floor(root) from missing an integer root

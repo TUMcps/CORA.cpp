@@ -87,6 +87,14 @@ int main() {
         for (const int64_t m : {3, 5, 12}) {
             aux_batch(rnd, m);
         }
+        // a generator along -x, one of length 2^-60 and two directions 2^-45 apart
+        for (const Tensor &G :
+             {Tensor({{-2.0, 0.0}, {1.0, 1.0}}), Tensor({{1.0, 0.0}, {0.0, 0x1p-60}, {1.0, 1.0}}),
+              Tensor({{1.0, 0x1p-45}, {1.0, 0.0}, {0.0, 1.0}})}) {
+            const Zonotope Z(Tensor({0.5, -1.0}), G);
+            oracle::check(Z.vertices().matrix_transpose(),
+                          aux_without_repeats(lean::Zonotope(Z).vertices().V.gather(), G.size(-2)));
+        }
     });
     return test::finish("lean zonotope vertices");
 }
