@@ -276,9 +276,6 @@
   "coracpp/polytope/select_rows": {
    "description": "The rows of a polytope at the given positions: any choice is a superset (CORALean's selectRows)"
   },
-  "coracpp/zonotope/contains_points": {
-   "description": "Points and matrices in a zonotope, at the repository tolerance: certificates and the linear program of the zonotope norm"
-  },
   "coracpp/zonotope/contains_rounded": {
    "description": "Zonotope containment on the routes without a theorem: the linear program of the norm, the vertex search, rounded facets, the Sadraddini-Tedrake test"
   },

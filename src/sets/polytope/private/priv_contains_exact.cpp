@@ -28,6 +28,8 @@
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
+#include "cora/global/tensor/tensor.h"
+#include "cora/sets/polytope/polytope.h"
 #include "global/exact_rational.h"
 #include "sets/polytope/private/priv.h"
 
@@ -69,6 +71,35 @@ bool aux_holds(const HostH &H, const Row &x, ExactSum &sum) {
 
 
 // ===========================================  MAIN  =========================================== //
+
+/// The flags of the points (N, n), one per row, against the halfspaces up to tol: 1 where the
+/// offsets of the rows are at most tol and those of the equalities at most tol in magnitude
+/// (A x on columns). At the tolerance 0 the rows are decided in exact arithmetic.
+Tensor priv_flags_in_halfspaces(const Polytope::Constraints &C, const Tensor &points, double tol) {
+    // 1. without a tolerance in exact arithmetic
+    if (tol == 0) {
+        return Tensor::like(points, priv_contains_exact(priv_host_h(C), priv_host_points(points)),
+                            Shape{points.size(0)});
+    }
+    // 2. else the points as columns, each in until a row has it out
+    const Tensor p = points.matrix_transpose();
+    Tensor flags = points.full_like(Shape{points.size(0)}, 1.0);
+    // 3. the inequalities
+    if (C.b.numel() > 0) {
+        flags = flags.minimum((C.A.matmul(p) - C.b.expand_dims(-1))
+                                  .scalar_op(Tensor::Binary::less_equal, tol)
+                                  .min(-2));
+    }
+    // 4. the equalities
+    if (C.be.numel() > 0) {
+        flags = flags.minimum((C.Ae.matmul(p) - C.be.expand_dims(-1))
+                                  .abs()
+                                  .scalar_op(Tensor::Binary::less_equal, tol)
+                                  .min(-2));
+    }
+    // 5. the flags
+    return flags;
+}
 
 std::vector<double> priv_contains_exact(const HostH &H, const Rows &points) {
     // 1. one exact sum, cleared per row

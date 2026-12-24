@@ -1,8 +1,8 @@
 // test_zonotope_is_full_dim - zonotope is_full_dim: the generators span the space
 
-// Authors:       Claude Sonnet 5.5, Claude Opus 5.5
+// Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Claude Sonnet 5.6
 // Written:       03-November-2026
-// Last update:   18-November-2026
+// Last update:   23-December-2026
 // Reviewed:      ---
 
 // CORA authors: Niklas Kochdumper, Mark Wetzlinger, Adrian Kulmburg
@@ -12,6 +12,7 @@
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/global/error.h"
+#include "cora/global/linprog.h"
 #include "cora/global/rng.h"
 #include "cora/global/settings.h"
 #include "cora/global/tensor/tensor.h"
@@ -94,8 +95,11 @@ void checks_and_their_switch() {
 
 int main() {
     test::for_each_backend([](const std::string &b) {
-        full_dim_known(b);
-        full_dim_property(b);
+        for (const std::string check_name : {"on", "off"}) {
+            const LinProgCheckScope scope(check_name);
+            full_dim_known(b + ", check " + check_name);
+            full_dim_property(b + ", check " + check_name);
+        }
     });
     checks_and_their_switch();
     return test::finish("zonotope is_full_dim");

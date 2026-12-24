@@ -4,8 +4,7 @@
 // |c1_i - c_i| + sum_j |G1_ij| <= sum_k |G_ik|. Any zonotope whose generators span the space holds
 // it iff the same holds for a' x along the normal a of every facet, the cross product of n - 1 of
 // its generators. Both are decided as in exact arithmetic: a value in doubles beyond its rounding
-// error decides, else the sum is taken exactly. A true proves containment (CORALean's
-// containsZonotopeBox and containsZonotopeFacets).
+// error decides, else the sum is taken exactly. A true proves containment.
 //
 // Syntax:
 //           res = priv_is_axis_box(Z);
@@ -13,7 +12,8 @@
 //           flags = priv_contains_in_facets(outer, inners);
 //
 // Inputs:
-//           Z, outer - a zonotope of dimension n, finite
+//           Z - a zonotope of dimension n, finite
+//           outer - the zonotope that should hold the others, of dimension n, finite
 //           inners - zonotopes of dimension n, finite; a point has no generators
 //
 // Outputs:
@@ -47,8 +47,8 @@
 #include <cmath>
 #include <cstddef>
 #include <cstdint>
+#include <numeric>
 #include <optional>
-#include <string>
 #include <utility>
 #include <vector>
 
@@ -57,7 +57,6 @@ namespace cora::sets {
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
 namespace {
-
 // Boxes -------------------------------------------------------------------------------------------
 
 /// Whether |c1 - c| + sum_j |g1_j| <= sum_k |g_k| in coordinate i, exactly.
@@ -97,6 +96,7 @@ ExactRational aux_det(const std::vector<std::vector<ExactRational>> &M) {
             continue;
         }
         std::vector<std::vector<ExactRational>> minor;
+        minor.reserve(M.size() - 1);
         for (std::size_t i = 1; i < M.size(); ++i) {
             std::vector<ExactRational> row = M[i];
             row.erase(row.begin() + std::ptrdiff_t(j));
@@ -120,11 +120,13 @@ Normal aux_normal(const HostZonotope &Z, const std::vector<int64_t> &chosen) {
     Normal out;
     for (int64_t i = 0; i < Z.n; ++i) {
         std::vector<std::vector<ExactRational>> minor;
+        minor.reserve(std::size_t(Z.n - 1));
         for (int64_t r = 0; r < Z.n; ++r) {
             if (r == i) {
                 continue;
             }
             std::vector<ExactRational> row;
+            row.reserve(chosen.size());
             for (const int64_t k : chosen) {
                 row.push_back(ExactRational::from_double(g(r, k)));
             }
@@ -247,6 +249,7 @@ bool aux_spans(const HostZonotope &Z) {
     std::vector<std::size_t> pivots;
     for (int64_t k = 0; k < Z.m && int64_t(basis.size()) < Z.n; ++k) {
         std::vector<ExactRational> v;
+        v.reserve(std::size_t(Z.n));
         for (int64_t i = 0; i < Z.n; ++i) {
             v.push_back(ExactRational::from_double(Z.G[std::size_t(i * Z.m + k)]));
         }
@@ -284,11 +287,35 @@ bool aux_next(std::vector<int64_t> &chosen, int64_t m) {
     return false;
 }
 
-/// Whether "exact" and "exact:polymax" are decided by the facets: polymax below dimension 4 and on
-/// request.
-bool aux_by_facets(const std::string &method, int64_t n) {
-    return method == "exact:polymax" || (method == "exact" && n < 4);
+
+// Facets ------------------------------------------------------------------------------------------
+
+/// The first choice of the n - 1 generators of a facet: 0, 1, ..., n - 2.
+std::vector<int64_t> aux_first_facet(int64_t n) {
+    std::vector<int64_t> chosen(std::size_t(n - 1));
+    std::iota(chosen.begin(), chosen.end(), int64_t(0));
+    return chosen;
 }
+
+/// Clears the flag of every inner zonotope that a facet of outer cuts off, facet by facet, until
+/// the facets or the flags run out.
+void aux_cut_by_facets(const HostZonotope &outer, const std::vector<HostZonotope> &inners,
+                       std::vector<double> &flags) {
+    std::vector<int64_t> chosen = aux_first_facet(outer.n);
+    std::size_t open = inners.size();
+    do {
+        const Normal N = aux_normal(outer, chosen);
+        for (std::size_t k = 0; k < inners.size(); ++k) {
+            if (flags[k] != 0 && !aux_within(N, outer, inners[k])) {
+                flags[k] = 0.0;
+                --open;
+            }
+        }
+    } while (open > 0 && aux_next(chosen, outer.m));
+}
+
+
+// Host --------------------------------------------------------------------------------------------
 
 /// The zonotope without its zero generators, on the host.
 HostZonotope aux_host(const Zonotope &Z) { return priv_host_zonotope(Z.compact("zeros", 0.0)); }
@@ -309,6 +336,7 @@ bool priv_is_axis_box(const HostZonotope &Z) {
             return false;
         }
     }
+    // 2. no generator has two
     return true;
 }
 
@@ -316,8 +344,10 @@ std::vector<double> priv_contains_in_box(const HostZonotope &outer,
                                          const std::vector<HostZonotope> &inners) {
     // 1. one exact sum, cleared per row
     ExactSum sum;
-    // 2. a flag per inner zonotope, decided row by row
+    // 2. a flag per inner zonotope
     std::vector<double> flags;
+    flags.reserve(inners.size());
+    // 3. decided row by row
     for (const HostZonotope &inner : inners) {
         bool inside = true;
         for (int64_t i = 0; i < outer.n && inside; ++i) {
@@ -325,7 +355,7 @@ std::vector<double> priv_contains_in_box(const HostZonotope &outer,
         }
         flags.push_back(inside ? 1.0 : 0.0);
     }
-    // 3. the flags
+    // 4. the flags
     return flags;
 }
 
@@ -338,36 +368,26 @@ std::vector<double> priv_contains_in_facets(const HostZonotope &outer,
     // 2. every inner zonotope is inside until a facet cuts it off
     std::vector<double> flags(inners.size(), 1.0);
     // 3. the facets: the normals of every n - 1 generators
-    std::vector<int64_t> chosen;
-    for (int64_t i = 0; i < outer.n - 1; ++i) {
-        chosen.push_back(i);
-    }
-    std::size_t open = inners.size();
-    do {
-        const Normal N = aux_normal(outer, chosen);
-        for (std::size_t k = 0; k < inners.size(); ++k) {
-            if (flags[k] != 0 && !aux_within(N, outer, inners[k])) {
-                flags[k] = 0.0;
-                --open;
-            }
-        }
-    } while (open > 0 && aux_next(chosen, outer.m));
+    aux_cut_by_facets(outer, inners, flags);
     // 4. the flags
     return flags;
 }
 
-/// Whether the zonotope holds each inner zonotope by an exact test (flags); nothing where the
-/// method has none for Z.
-std::optional<std::vector<double>> priv_contains_exactly(const Zonotope &Z,
-                                                         const std::vector<HostZonotope> &inners,
-                                                         const std::string &method) {
+/// Whether the zonotope holds each inner zonotope by an exact test (flags); nothing where Z is no
+/// box and the facets are not to be taken.
+std::optional<std::vector<double>>
+priv_contains_exactly(const Zonotope &Z, const std::vector<HostZonotope> &inners, bool facets) {
+    // 1. Z on the host, without zero generators
     const HostZonotope outer = aux_host(Z);
+    // 2. is it a box, its rows decide
     if (priv_is_axis_box(outer)) {
         return priv_contains_in_box(outer, inners);
     }
-    if (aux_by_facets(method, outer.n)) {
+    // 3. else the facets, if asked
+    if (facets) {
         return priv_contains_in_facets(outer, inners);
     }
+    // 4. no exact test
     return std::nullopt;
 }
 

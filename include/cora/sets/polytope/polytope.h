@@ -374,8 +374,8 @@ class Polytope : public ContSet {
     /// The intersection with a point, as a polytope.
     Polytope intersect(const Tensor &p, Tol tol = std::nullopt) const;
 
-    /// Whether the set has a nonempty interior. While answers are checked (linprog_checked) true
-    /// is a certificate's and tol plays no role; else the answer is numerical. Not a batch.
+    /// Whether the set has a nonempty interior, numerically within tol. While answers are
+    /// checked (linprog_checked) a true is in addition proved. Not a batch.
     bool is_full_dim(Tol tol = std::nullopt) const;
 
     /// Whether the polytope lies in a lower-dimensional subspace, and a basis of the span if so.

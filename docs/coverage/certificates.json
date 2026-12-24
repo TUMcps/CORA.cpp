@@ -1,5 +1,5 @@
 {
- "coralean_commit": "a2af645d918cdcded516bb0d85edc9940df56461",
+ "coralean_commit": "0e66ac8d15afeb6e6a182a4646dd1420363e06e1",
  "rule": "A test certifies a row (status oracle) only if the oracle operations the row depends on are proven: the CORALean definition an operation evaluates has a theorem that it is sound (encloses, exact, inner, or a sound verdict) that names it and covers the path the nearest run takes, or the operation computes nothing to prove (trivial, reviewed). What the script cannot establish is not certified. #641",
  "operations": {
   "atomicProposition.containsLoc": {
@@ -1090,7 +1090,8 @@
     "tests/global/oracle/test_lean_con_zonotope.cpp"
    ],
    "rows": [
-    "contSet/conZonotope/and_"
+    "contSet/conZonotope/and_",
+    "contSet/polytope/and_"
    ]
   },
   "conZonotope.b": {
@@ -1297,6 +1298,23 @@
    "rows": [
     "contSet/conZonotope/approximateBoundsWithGPU"
    ]
+  },
+  "conZonotope.intersectHPolytopeFactors": {
+   "handler": "src/CORALean/Examples/Oracle/Ops/ConZonotopeOps.lean: handleConZonotopeOp",
+   "lean": [
+    "Float.ConZonotope.intersectHPolytopeFactors"
+   ],
+   "theorems": [
+    {
+     "name": "CORALean.Float.ConZonotope.intersectHPolytopeFactors_outer",
+     "states": "encloses (outer)"
+    }
+   ],
+   "status": "proven",
+   "tests": [
+    "tests/global/oracle/test_lean_con_zonotope.cpp"
+   ],
+   "rows": []
   },
   "conZonotope.intersectStrip": {
    "handler": "src/CORALean/Examples/Oracle/Ops/ConZonotopeOps.lean: handleConZonotopeOp",
@@ -3027,6 +3045,10 @@
      "states": "meets its spec"
     },
     {
+     "name": "CORALean.FourValuedSignal.untilExact_exact",
+     "states": "exact"
+    },
+    {
      "name": "CORALean.FourValuedSignal.untilFloat_sound",
      "states": "sound verdict"
     },
@@ -3889,6 +3911,7 @@
     "Float.nearestDyadic",
     "Float.ratUp",
     "Float.ratUpHolds",
+    "Float.toExact",
     "Real.HPolytope.rowLin",
     "Real.relu",
     "reduceOnTheFly",
@@ -3911,6 +3934,7 @@
     "ExprData.secondDerivativesFloat",
     "ExprData.systemDerivativesFloat",
     "ExprData.thirdDerivativesFloat",
+    "Float.toExact",
     "NonlinearARX.feed",
     "NonlinearSysDT.simulateBoxFloat",
     "Real.HPolytope.rowLin",
@@ -7065,6 +7089,14 @@
     {
      "name": "CORALean.KleeneSignal.toBoolSignal_spec",
      "states": "meets its spec"
+    },
+    {
+     "name": "CORALean.KleeneSignal.untilExact_exact",
+     "states": "exact"
+    },
+    {
+     "name": "CORALean.KleeneSignal.untilFloat_exactRat",
+     "states": "exact"
     },
     {
      "name": "CORALean.KleeneSignal.untilFloat_sound",
@@ -10821,6 +10853,14 @@
     {
      "name": "CORALean.PointSegmentSignal.set_spec",
      "states": "meets its spec"
+    },
+    {
+     "name": "CORALean.PointSegmentSignal.untilExact_exact",
+     "states": "exact"
+    },
+    {
+     "name": "CORALean.PointSegmentSignal.untilFloat_exactRat",
+     "states": "exact"
     },
     {
      "name": "CORALean.PointSegmentSignal.untilFloat_inner",
@@ -14897,6 +14937,14 @@
    ],
    "theorems": [
     {
+     "name": "CORALean.PointSegmentSignal.untilFloat_exactRat",
+     "states": "exact"
+    },
+    {
+     "name": "CORALean.STLInterval.minus_exactRat",
+     "states": "exact"
+    },
+    {
      "name": "CORALean.STLInterval.set_minusInterval_outer",
      "states": "encloses (outer)"
     },
@@ -16600,7 +16648,8 @@
     "tests/global/oracle/test_lean_zonotope_contains_exact.cpp"
    ],
    "rows": [
-    "contSet/zonotope/contains_"
+    "contSet/zonotope/contains_",
+    "others/matZonotope/contains"
    ]
   },
   "zonotope.containsFacets": {
@@ -16620,7 +16669,8 @@
     "tests/global/oracle/test_lean_zonotope_contains_exact.cpp"
    ],
    "rows": [
-    "contSet/zonotope/contains_"
+    "contSet/zonotope/contains_",
+    "others/matZonotope/contains"
    ]
   },
   "zonotope.convHull": {
@@ -18746,6 +18796,7 @@
     "conZonotope.compact",
     "conZonotope.conIntersect",
     "conZonotope.empty",
+    "conZonotope.intersectHPolytopeFactors",
     "conZonotope.isBounded",
     "interval.conZonotope",
     "zonotope.conZonotope"
@@ -18756,7 +18807,7 @@
      "ops": [
       "conZonotope.and"
      ],
-     "certified": false
+     "certified": true
     },
     "contSet/conZonotope/cartProd_": {
      "ops": [
@@ -18829,6 +18880,12 @@
      "ops": [
       "interval.conZonotope",
       "zonotope.conZonotope"
+     ],
+     "certified": true
+    },
+    "contSet/polytope/and_": {
+     "ops": [
+      "conZonotope.and"
      ],
      "certified": true
     },
@@ -25114,7 +25171,7 @@
      "ops": [
       "polytope.and"
      ],
-     "certified": false
+     "certified": true
     },
     "contSet/polytope/box": {
      "ops": [
@@ -27598,6 +27655,13 @@
    "certified": true,
    "rows": {
     "contSet/zonotope/contains_": {
+     "ops": [
+      "zonotope.containsBox",
+      "zonotope.containsFacets"
+     ],
+     "certified": true
+    },
+    "others/matZonotope/contains": {
      "ops": [
       "zonotope.containsBox",
       "zonotope.containsFacets"

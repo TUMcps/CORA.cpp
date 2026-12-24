@@ -44,6 +44,7 @@
 #include <cmath>
 #include <cstddef>
 #include <cstdint>
+#include <limits>
 #include <optional>
 #include <utility>
 #include <vector>
@@ -59,18 +60,49 @@ constexpr int kLastOrder = 74;  // CORA's limit: at order 75 a step counts as no
 constexpr int kSweeps = 5;      // Osborne sweeps of balanceScalesFloat
 constexpr int kFactorFuel = 64; // doublings or halvings of one visit
 
-/// x A / d with every term computed, also 0 * Inf: each entry sums x_ik a_kj over k from n - 1 down
-/// to 0, then divides by d.
-std::vector<double> aux_times_all(const std::vector<double> &x, const std::vector<double> &A,
-                                  int64_t n, double d) {
-    std::vector<double> out(std::size_t(n) * n, 0.0);
-    for (int64_t i = 0; i < n; ++i) {
-        double *row = &out[std::size_t(i) * n];
-        for (int64_t k = n - 1; k >= 0; --k) {
+/// The rows of nonzeros of a matrix A (n, n), and whether all of them are finite.
+struct SparseRows {
+    const std::vector<int64_t> &row_ptr, &col_idx;
+    const std::vector<double> &val;
+    bool finite;
+};
+
+/// The row x' A into out, each entry summed over k from n - 1 down to 0. A NaN in x reaches every
+/// entry; where all is finite the zero terms are skipped (adding a zero leaves a sum that is not -0
+/// as it is); else every term counts, also 0 * Inf.
+void aux_row_times(const double *x, const std::vector<double> &A, const SparseRows &rows, int64_t n,
+                   double *out) {
+    if (std::any_of(x, x + n, [](double v) { return std::isnan(v); })) {
+        std::fill(out, out + n, std::numeric_limits<double>::quiet_NaN());
+        return;
+    }
+    const bool finite =
+        rows.finite && std::all_of(x, x + n, [](double v) { return std::isfinite(v); });
+    for (int64_t k = n - 1; k >= 0; --k) {
+        if (finite && x[k] == 0) {
+            continue;
+        }
+        if (finite) {
+            for (int64_t q = rows.row_ptr[k]; q < rows.row_ptr[k + 1]; ++q) {
+                out[rows.col_idx[q]] += x[k] * rows.val[q];
+            }
+        } else {
             for (int64_t j = 0; j < n; ++j) {
-                row[j] += x[std::size_t(i) * n + k] * A[std::size_t(k) * n + j];
+                out[j] += x[k] * A[std::size_t(k) * n + j];
             }
         }
+    }
+}
+
+/// x A / d, the rows in parallel.
+std::vector<double> aux_times_a(const std::vector<double> &x, const std::vector<double> &A,
+                                const SparseRows &rows, int64_t n, double d) {
+    std::vector<double> out(std::size_t(n) * n, 0.0);
+    [[maybe_unused]] const int threads = threads_for(n, static_cast<long long>(n) * n);
+#pragma omp parallel for num_threads(threads) schedule(static) if (threads > 1)
+    for (int64_t i = 0; i < n; ++i) {
+        double *row = &out[std::size_t(i) * n];
+        aux_row_times(&x[std::size_t(i) * n], A, rows, n, row);
         for (int64_t j = 0; j < n; ++j) {
             row[j] /= d;
         }
@@ -79,41 +111,16 @@ std::vector<double> aux_times_all(const std::vector<double> &x, const std::vecto
 }
 
 /// I A: A itself, with NaN in the columns that have an entry that is not finite (0 * Inf).
-std::vector<double> aux_first_power(const std::vector<double> &A, int64_t n) {
-    if (priv_verify_all_finite(A)) {
+std::vector<double> aux_first_power(const std::vector<double> &A, const SparseRows &rows,
+                                    int64_t n) {
+    if (rows.finite) {
         return A;
     }
     std::vector<double> identity(A.size(), 0.0);
     for (std::size_t e = 0; e < identity.size(); e += std::size_t(n) + 1) {
         identity[e] = 1.0;
     }
-    return aux_times_all(identity, A, n, 1.0);
-}
-
-/// x A / d for finite x and A by the nonzeros of A, zero terms skipped (adding a zero leaves a sum
-/// that is not -0 as it is). Rows in parallel.
-std::vector<double> aux_times_a(const std::vector<double> &x, const std::vector<int64_t> &row_ptr,
-                                const std::vector<int64_t> &col_idx, const std::vector<double> &val,
-                                int64_t n, double d) {
-    std::vector<double> out(std::size_t(n) * n, 0.0);
-    [[maybe_unused]] const int threads = threads_for(n, static_cast<long long>(n) * n);
-#pragma omp parallel for num_threads(threads) schedule(static) if (threads > 1)
-    for (int64_t i = 0; i < n; ++i) {
-        double *row = &out[std::size_t(i) * n];
-        for (int64_t k = n - 1; k >= 0; --k) {
-            const double xik = x[std::size_t(i) * n + k];
-            if (xik == 0) {
-                continue;
-            }
-            for (int64_t q = row_ptr[k]; q < row_ptr[k + 1]; ++q) {
-                row[col_idx[q]] += xik * val[q];
-            }
-        }
-        for (int64_t j = 0; j < n; ++j) {
-            row[j] /= d;
-        }
-    }
-    return out;
+    return aux_times_a(identity, A, rows, n, 1.0);
 }
 
 /// The power of two that brings row / f and col f within a factor of four (step_balanceFactor).
@@ -466,19 +473,19 @@ VerifyPowers::VerifyPowers(std::vector<double> A, int64_t n) : n_(n), A_(std::mo
         row_ptr_.push_back(static_cast<int64_t>(val_.size()));
     }
     // 3. the first power is A, as the product I A
-    powers_.push_back(aux_first_power(A_, n));
+    const SparseRows rows{row_ptr_, col_idx_, val_, priv_verify_all_finite(val_)};
+    powers_.push_back(aux_first_power(A_, rows, n));
 }
 
 const std::vector<double> &VerifyPowers::power(int i) {
-    // 1. the powers up to i, each from the one before, divided by its order
+    // 1. the nonzeros of A
+    const SparseRows rows{row_ptr_, col_idx_, val_, priv_verify_all_finite(val_)};
+    // 2. the powers up to i, each from the one before, divided by its order
     while (static_cast<int>(powers_.size()) < i) {
         const int next = static_cast<int>(powers_.size()) + 1;
-        const std::vector<double> &last = powers_.back();
-        const bool finite = priv_verify_all_finite(last) && priv_verify_all_finite(val_);
-        powers_.push_back(finite ? aux_times_a(last, row_ptr_, col_idx_, val_, n_, next)
-                                 : aux_times_all(last, A_, n_, next));
+        powers_.push_back(aux_times_a(powers_.back(), A_, rows, n_, next));
     }
-    // 2. the power i
+    // 3. the power i
     return powers_[i - 1];
 }
 

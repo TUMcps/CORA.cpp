@@ -36,7 +36,7 @@
 #define PROOF_ALGORITHM(...)
 #endif
 
-PROOF_COMMIT("a2af645d918cdcded516bb0d85edc9940df56461")
+PROOF_COMMIT("0e66ac8d15afeb6e6a182a4646dd1420363e06e1")
 
 // the oracle operations: name, status, reason, theorems, what a proven one is restricted to
 PROOF_OP(
@@ -502,8 +502,9 @@ PROOF_OP(
     "CORALean.FourValuedSignal.merge_spec;CORALean.FourValuedSignal.minMax_spec;CORALean."
     "FourValuedSignal.set_spec;CORALean.FourValuedSignal.toKleeneSignal?_eq_none_iff;CORALean."
     "FourValuedSignal.toKleeneSignal_at_iff;CORALean.FourValuedSignal.toKleeneSignal_spec;"
-    "CORALean.FourValuedSignal.uniformSignal_spec;CORALean.FourValuedSignal.untilFloat_sound;"
-    "CORALean.FourValuedSignal.until_refines;CORALean.FourValuedSignal.until_spec",
+    "CORALean.FourValuedSignal.uniformSignal_spec;CORALean.FourValuedSignal.untilExact_exact;"
+    "CORALean.FourValuedSignal.untilFloat_sound;CORALean.FourValuedSignal.until_refines;"
+    "CORALean.FourValuedSignal.until_spec",
     "")
 PROOF_OP("fourValuedSignal.combine", proven, "", "CORALean.FourValuedSignal.combine_spec", "")
 PROOF_OP(
@@ -999,8 +1000,9 @@ PROOF_OP(
     "CORALean.KleeneSignal.indicator_spec;CORALean.KleeneSignal.isRefinedBy_iff;CORALean."
     "KleeneSignal.minMax_spec;CORALean.KleeneSignal.set_spec;CORALean.KleeneSignal."
     "toBoolSignal?_eq_none_iff;CORALean.KleeneSignal.toBoolSignal_at_iff;CORALean.KleeneSignal."
-    "toBoolSignal_spec;CORALean.KleeneSignal.untilFloat_sound;CORALean.KleeneSignal.until_"
-    "between_refinements;CORALean.KleeneSignal.until_spec",
+    "toBoolSignal_spec;CORALean.KleeneSignal.untilExact_exact;CORALean.KleeneSignal.untilFloat_"
+    "exactRat;CORALean.KleeneSignal.untilFloat_sound;CORALean.KleeneSignal.until_between_"
+    "refinements;CORALean.KleeneSignal.until_spec",
     "")
 PROOF_OP("kleeneSignal.combine", proven, "", "CORALean.KleeneSignal.combine_spec", "")
 PROOF_OP("kleeneSignal.findIntervals", proven, "", "CORALean.KleeneSignal.findIntervals_spec", "")
@@ -1821,8 +1823,9 @@ PROOF_OP(
     "CORALean.PointSegmentSignal.intervalUntilFloat_inner;CORALean.PointSegmentSignal."
     "intervalUntilFloat_outer;CORALean.PointSegmentSignal.intervalUntilFloat_spec;CORALean."
     "PointSegmentSignal.intervalUntil_spec;CORALean.PointSegmentSignal.setPoint_spec;CORALean."
-    "PointSegmentSignal.set_spec;CORALean.PointSegmentSignal.untilFloat_inner;CORALean."
-    "PointSegmentSignal.untilFloat_outer;CORALean.PointSegmentSignal.until_spec",
+    "PointSegmentSignal.set_spec;CORALean.PointSegmentSignal.untilExact_exact;CORALean."
+    "PointSegmentSignal.untilFloat_exactRat;CORALean.PointSegmentSignal.untilFloat_inner;"
+    "CORALean.PointSegmentSignal.untilFloat_outer;CORALean.PointSegmentSignal.until_spec",
     "")
 PROOF_OP("pointSegmentSignal.combine", proven, "", "CORALean.PointSegmentSignal.combine_spec", "")
 PROOF_OP(
@@ -2512,8 +2515,8 @@ PROOF_OP(
     "stlInterval.minus",
     proven,
     "",
-    "CORALean.STLInterval.set_minusInterval_outer;CORALean.STLInterval.set_minusNum_outer;"
-    "CORALean.STLInterval.set_minus_outer",
+    "CORALean.STLInterval.minus_exactRat;CORALean.STLInterval.set_minusInterval_outer;CORALean."
+    "STLInterval.set_minusNum_outer;CORALean.STLInterval.set_minus_outer",
     "")
 PROOF_OP(
     "stlInterval.plus",
@@ -3344,12 +3347,7 @@ PROOF_ROW(
     "",
     "conPolyZono.split conPolyZono.splitLongestGen",
     "")
-PROOF_ROW(
-    "contSet/conZonotope/and_",
-    "the benchmarks intersect with a polytope, the theorem and the test cover two constrained "
-    "zonotopes",
-    "conZonotope.and",
-    "")
+PROOF_ROW("contSet/conZonotope/and_", "", "conZonotope.and", "")
 PROOF_ROW(
     "contSet/conZonotope/approximateBoundsWithGPU",
     "",
@@ -3906,11 +3904,7 @@ PROOF_ROW("contSet/polygon/supportFunc_", "", "polygon.supportFunc", "")
 PROOF_ROW("contSet/polygon/times", "", "polygon.times", "")
 PROOF_ROW("contSet/polygon/vertices_", "", "polygon.vertices", "")
 PROOF_ROW("contSet/polytope/Inf", "", "polytope.Inf", "")
-PROOF_ROW(
-    "contSet/polytope/and_",
-    "the row names con_zonotope/intersect.cpp, the test compares polytope with polytope",
-    "polytope.and",
-    "")
+PROOF_ROW("contSet/polytope/and_", "", "conZonotope.and polytope.and", "")
 PROOF_ROW("contSet/polytope/box", "", "polytope.box", "")
 PROOF_ROW("contSet/polytope/cartProd_", "", "polytope.cartProd", "")
 PROOF_ROW("contSet/polytope/center", "", "polytope.center", "")
@@ -4564,6 +4558,7 @@ PROOF_ROW("others/intervalMatrix/supremum", "", "intervalMatrix.supremum", "")
 PROOF_ROW("others/intervalMatrix/vertices", "", "intervalMatrix.vertices", "")
 PROOF_ROW("others/intervalMatrix/volume", "", "intervalMatrix.volume", "")
 PROOF_ROW("others/matZonotope/center", "", "matZonotope.center", "")
+PROOF_ROW("others/matZonotope/contains", "", "zonotope.containsBox zonotope.containsFacets", "")
 PROOF_ROW(
     "others/matZonotope/expmOneParam",
     "",
@@ -7315,7 +7310,9 @@ PROOF_FILE(
     "contSet/polytope/priv_compact_toEquality contSet/polytope/priv_compact_zeros contSet/"
     "polytope/priv_equalityToInequality")
 PROOF_FILE("src/sets/polytope/private/priv_contains_exact.cpp", "coracpp/polytope/contains_exact")
-PROOF_FILE("src/sets/polytope/private/priv_contains_solver.cpp", "coracpp/polytope/contains_solver")
+PROOF_FILE(
+    "src/sets/polytope/private/priv_contains_solver.cpp",
+    "contSet/polytope/contains_ coracpp/polytope/contains_solver")
 PROOF_FILE("src/sets/polytope/private/priv_distance.cpp", "contSet/polytope/hausdorffDist")
 PROOF_FILE("src/sets/polytope/private/priv_full_dim.cpp", "coracpp/polytope/full_dim_tolerance")
 PROOF_FILE("src/sets/polytope/private/priv_halfspace_image.cpp", "coracpp/polytope/halfspace_image")
@@ -7328,7 +7325,7 @@ PROOF_FILE(
     "contSet/polytope/plus contSet/polytope/project")
 PROOF_FILE(
     "src/sets/polytope/private/priv_representsa_by_test.cpp",
-    "coracpp/polytope/representsa_by_test")
+    "contSet/polytope/representsa_ coracpp/polytope/representsa_by_test")
 PROOF_FILE("src/sets/polytope/private/priv_row_bounds.cpp", "coracpp/polytope/row_bounds")
 PROOF_FILE(
     "src/sets/polytope/private/priv_solver_programs.cpp",
@@ -7479,11 +7476,10 @@ PROOF_FILE("src/sets/zonotope/center.cpp", "contSet/zonotope/center others/matZo
 PROOF_FILE("src/sets/zonotope/compact.cpp", "contSet/contSet/compact contSet/zonotope/compact_")
 PROOF_FILE("src/sets/zonotope/con_poly_zono.cpp", "contSet/zonotope/conPolyZono")
 PROOF_FILE("src/sets/zonotope/constraints_satisfied.cpp", "contSet/zonotope/constrSat")
-PROOF_FILE("src/sets/zonotope/contains.cpp", "contSet/zonotope/contains_")
 PROOF_FILE(
-    "src/sets/zonotope/contains_points.cpp",
-    "contSet/zonotope/priv_zonotopeContainment_pointContainment coracpp/zonotope/contains_"
-    "points others/matZonotope/contains")
+    "src/sets/zonotope/contains.cpp",
+    "contSet/zonotope/contains_ contSet/zonotope/priv_zonotopeContainment_pointContainment "
+    "others/matZonotope/contains")
 PROOF_FILE("src/sets/zonotope/convex_hull.cpp", "contSet/zonotope/convHull_")
 PROOF_FILE("src/sets/zonotope/cubic_map.cpp", "contSet/zonotope/cubMap")
 PROOF_FILE(
@@ -7544,7 +7540,7 @@ PROOF_FILE(
 PROOF_FILE("src/sets/zonotope/private/priv_contains_facets.cpp", "contSet/zonotope/contains_")
 PROOF_FILE(
     "src/sets/zonotope/private/priv_contains_rounded.cpp",
-    "coracpp/zonotope/contains_rounded")
+    "contSet/zonotope/contains_ coracpp/zonotope/contains_rounded")
 PROOF_FILE("src/sets/zonotope/private/priv_cubic_map_problem.cpp", "contSet/zonotope/cubMap")
 PROOF_FILE("src/sets/zonotope/private/priv_full_dim.cpp", "coracpp/zonotope/full_dim_tolerance")
 PROOF_FILE("src/sets/zonotope/private/priv_gain_norm_gen.cpp", "contSet/zonotope/intersectStrip")

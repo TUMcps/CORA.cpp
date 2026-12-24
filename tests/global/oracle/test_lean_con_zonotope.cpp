@@ -4,12 +4,13 @@
 // isBounded as a Boolean); empty is an inequality row, so only its emptiness is compared. The ops
 // CORALean builds in another form are in test_lean_con_zonotope_enclosure.
 
-// Authors:       Claude Sonnet 5.5, Claude Opus 5.5
+// Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Claude Sonnet 5.6
 // Written:       04-November-2026
-// Last update:   18-November-2026
+// Last update:   23-December-2026
 // Reviewed:      ---
 
 // ORACLE: contSet/@conZonotope/and_.m
+// ORACLE: contSet/@polytope/and_.m
 // ORACLE: contSet/@conZonotope/cartProd_.m
 // ORACLE: contSet/@conZonotope/compact_.m
 // ORACLE: contSet/@conZonotope/conIntersect.m
@@ -31,6 +32,7 @@
 #include "cora/global/oracle/zonotope.h"
 #include "cora/global/tensor/tensor.h"
 #include "cora/sets/con_zonotope/con_zonotope.h"
+#include "cora/sets/polytope/polytope.h"
 #include "cora/sets/zonotope/zonotope.h"
 #include "oracle_testing.h"
 #include "testing.h"
@@ -47,6 +49,16 @@ namespace oracle = test::oracle;
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
 namespace {
+
+/// The public intersection with P is CORALean's, both none or the same set.
+void aux_check_polytope(const ConZonotope &a, const Polytope &P, const char *what) {
+    const ConZonotope mine = a.intersect(P);
+    const auto theirs = lean::ConZonotope(a).intersect_factors(P);
+    test::check(theirs.has_value() == (mine.nr_generators() > 0), what);
+    if (theirs) {
+        oracle::check(mine, *theirs);
+    }
+}
 
 /// The rows [from, to) of a matrix.
 Tensor aux_rows(const Tensor &T, int64_t from, int64_t to) { return T.slice(0, from, to); }
@@ -78,6 +90,17 @@ int main() {
         oracle::check("and.-A", -aux_rows(mine.A(), pe, pe + n), aux_rows(A, n, 2 * n));
         oracle::check("and.-b", -aux_rows(mine.b(), pe, pe + n),
                       aux_rows(b_ineq, n, 2 * n).squeeze(-1));
+    });
+    // a polytope: a factor per inequality, the equalities first
+    oracle::run("conZonotope.intersectHPolytopeFactors", [](oracle::Random &rnd) {
+        const ConZonotope a = rnd.con_zonotope(3, 5, 2);
+        const Tensor A = rnd.matrix(2, 3), Ae = rnd.matrix(1, 3), c = a.c().expand_dims(-1);
+        const Tensor b = A.matmul(c).squeeze(-1) + rnd.matrix(2, 1).squeeze(-1) * 0.25;
+        const Tensor be = Ae.matmul(c).squeeze(-1);
+        aux_check_polytope(a, Polytope(A.slice(0, 0, 1), b.slice(0, 0, 1)), "one halfspace");
+        aux_check_polytope(a, Polytope(A, b), "two halfspaces");
+        aux_check_polytope(a, Polytope(A, b, Ae, be), "an equality first");
+        aux_check_polytope(a, Polytope(A, b - 100.0), "beyond the halfspaces");
     });
     // the product stacks both sets
     oracle::run("conZonotope.cartProd", [](oracle::Random &rnd) {
