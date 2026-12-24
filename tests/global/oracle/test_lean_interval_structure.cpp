@@ -149,6 +149,13 @@ int main() {
             const lean::Zonotope O = lean::Interval(I).zonotope();
             test::oracle::check(Z, O);
         }
+        // a batch: an axis without radius in one member stays for the other
+        const Interval batch(Tensor({{0.0, 1.0}, {0.0, 1.0}}), Tensor({{2.0, 1.0}, {3.0, 4.0}}));
+        const Zonotope both = batch.zonotope();
+        const Zonotope full(both.center().slice(0, 1, 2).squeeze(0),
+                            both.generators().slice(0, 1, 2).squeeze(0));
+        test::oracle::check(
+            full, lean::Interval(Interval(Tensor({0.0, 1.0}), Tensor({3.0, 4.0}))).zonotope());
     });
     return test::finish("lean interval structure");
 }
