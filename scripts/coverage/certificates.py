@@ -738,7 +738,8 @@ def apply_decisions(op, ops, decisions, decls, links=None, flags=(), asks=(), fo
         e["theorems"] = []
         e["missing"] = e.get("note", "no theorem")
     for v in decisions.get("variants", {}).get(op, []):
-        ops[f"{op}:{v['literal']}"] = {"handler": e["handler"], "lean": v.get("lean", []), "theorems": [],
+        ops[f"{op}:{v['literal']}"] = {"handler": e["handler"], "lean": v.get("lean", []),
+                                       "theorems": [describe(t, decls) for t in v.get("theorems", [])],
                                        "status": v["status"], "note": v["reason"], "missing": v["reason"]}
     return problems
 

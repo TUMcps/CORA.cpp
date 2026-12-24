@@ -109,7 +109,7 @@ int main() {
                         Zonotope(test::vec({0.5}), test::column({0.01})), 0.5, 0.96, {0.0}, {0.0});
     });
     // nothing meets the empty interval
-    test::oracle::run("zonotope.isIntersecting", [](test::oracle::Random &rnd) {
+    test::oracle::run("zonotope.isIntersectingExact", [](test::oracle::Random &rnd) {
         test::check(!rnd.zonotope(3, 5).is_intersecting(cora::sets::Interval::empty(3)),
                     "isIntersecting: the empty interval");
     });

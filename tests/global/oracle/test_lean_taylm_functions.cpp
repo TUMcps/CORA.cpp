@@ -12,7 +12,6 @@
 // Reviewed:      ---
 
 // CORA authors: Dmitry Grebenyuk, Niklas Kochdumper
-// CORA: contSet/@affine/affine.m
 // ORACLE: contSet/@taylm/sin.m
 // ORACLE: contSet/@taylm/cos.m
 // ORACLE: contSet/@taylm/tan.m
@@ -31,6 +30,7 @@
 // ORACLE: contSet/@taylm/prod.m
 // ORACLE: contSet/@taylm/trace.m
 // ORACLE: contSet/@taylm/det.m
+// ORACLE: contSet/@affine/affine.m
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
