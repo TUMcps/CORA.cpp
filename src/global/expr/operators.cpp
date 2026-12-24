@@ -3,8 +3,9 @@
 // For ranges [lo, hi] (the bounds are tensors of one shape): the sum adds the bounds, the
 // difference subtracts crosswise, the product takes the least and the greatest of the four products
 // of the ends, the product with a number scales and swaps the bounds if the number is negative. For
-// expressions every operator folds constants (0 + x, x - 0, 1 * x, 2 * 3, x / 1, -(3)), which keeps
-// derivatives small; a quotient by the constant 0 raises Error::out_of_domain.
+// expressions every operator folds constants (0 + x, x - 0, 1 * x, 2 * 3, x / 1, -(3); two
+// constants only where the result is exact), which keeps derivatives small; a quotient by the
+// constant 0 raises Error::out_of_domain.
 //
 // Syntax:
 //           R = a + b;
@@ -46,9 +47,9 @@ namespace cora::tensor {
 // ===========================================  MAIN  =========================================== //
 
 // ========================================  operator+  ======================================= //
-// Authors:       Claude Sonnet 5.5, Claude Opus 5.5
+// Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Claude Sonnet 5.6
 // Written:       29-September-2026
-// Last update:   24-November-2026
+// Last update:   24-December-2026
 // Reviewed:      ---
 
 /// The sum of two ranges.
@@ -98,7 +99,7 @@ Range operator*(const Range &a, double s) {
 // Last update:   24-November-2026
 // Reviewed:      ---
 
-// Every operation folds constants (0 + x, 1 * x, 2 * 3), which keeps derivatives small.
+// Every operation folds constants (0 + x, 1 * x, 2 * 3) where exact, which keeps derivatives small.
 
 Expr operator+(const Expr &a, const Expr &b) { return plus(a, b); }
 
@@ -114,7 +115,7 @@ Expr operator-(const Expr &a, const Expr &b) {
     if (ExprMaker::is_const(b, 0)) {
         return a;
     }
-    if (ExprMaker::is_const(a) && ExprMaker::is_const(b)) {
+    if (ExprMaker::subtracts_exactly(a, b)) {
         return Expr(ExprMaker::node(a).value - ExprMaker::node(b).value);
     }
     return ExprMaker::make(ExprOp::sub, a, b);

@@ -23,9 +23,9 @@
 //
 // See also: cora/sets/interval/interval.h (the Interval of tensors)
 
-// Authors:       Claude Opus 5.5
+// Authors:       Claude Opus 5.5, Claude Sonnet 5.6
 // Written:       17-November-2026
-// Last update:   22-December-2026
+// Last update:   24-December-2026
 // Reviewed:      ---
 
 // CORA.cpp only: CORA computes these with its interval class; here a host type serves the callers
@@ -180,14 +180,17 @@ inline double mul_up(double a, double b) {
 /// The largest double that is at most a b.
 inline double mul_down(double a, double b) { return -mul_up(-a, b); }
 
-/// The largest double that is at most a / b for b > 0 and values far from the least double; NaN for
-/// another b.
+/// A double at most a / b for b > 0, the largest such one but for |a| < 2^-900; NaN for another b.
 inline double div_down(double a, double b) {
     if (!(b > 0)) {
         return std::numeric_limits<double>::quiet_NaN();
     }
     // the exact quotient lies below q if q b - a, which is a double, is positive
     const double q = a / b;
+    // for a tiny a the residual can vanish: always one double below
+    if (a != 0 && std::abs(a) < 0x1p-900 && std::isfinite(b)) {
+        return std::nextafter(q, -std::numeric_limits<double>::infinity());
+    }
     return -step_up(-q, std::fma(q, b, -a));
 }
 

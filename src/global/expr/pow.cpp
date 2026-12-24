@@ -3,9 +3,9 @@
 // An integer exponent n (also a real one that is integral with |p| < 1e9) gives a^n: a^0 is the
 // constant 1 and a^1 is a, otherwise a node that holds n. Its range knows the sign of the base: an
 // even power of a range that holds 0 starts at 0, and a negative power needs a range without 0
-// (Error::out_of_domain). Any other real exponent p gives the constant if a is a constant, else a
-// node that evaluates a^p on tensors (the square root for p = 1/2) and over a range needs a > 0, or
-// a >= 0 for p > 0, else Error::out_of_domain.
+// (Error::out_of_domain). Any other real exponent p gives a node, also for a constant a (a fold
+// would round), that evaluates a^p on tensors (the square root for p = 1/2) and over a range needs
+// a > 0, or a >= 0 for p > 0, else Error::out_of_domain.
 //
 // Syntax:
 //           b = pow(a, n);
@@ -21,9 +21,9 @@
 //
 // See also: sqrt, square, exp
 
-// Authors:       Claude Sonnet 5.5, Claude Opus 5.5
+// Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Claude Sonnet 5.6
 // Written:       29-September-2026
-// Last update:   02-December-2026
+// Last update:   24-December-2026
 // Reviewed:      ---
 
 // CORA.cpp only: a member of Expr, split from expr.cpp
@@ -33,7 +33,6 @@
 
 #include "cora/global/expr.h"
 #include "global/expr/private/priv_expr_maker.h"
-#include "global/expr/private/priv_node.h"
 
 #include <cmath>
 
@@ -61,11 +60,7 @@ Expr pow(const Expr &a, double p) {
     if (p == std::round(p) && std::abs(p) < 1e9) {
         return pow(a, static_cast<int>(p));
     }
-    // 2. a constant base is evaluated
-    if (ExprMaker::is_const(a)) {
-        return Expr(std::pow(ExprMaker::node(a).value, p));
-    }
-    // 3. else a real power node
+    // 2. else a real power node
     return ExprMaker::make(ExprOp::rpow, a, ExprMaker::make(ExprOp::constant), p);
 }
 

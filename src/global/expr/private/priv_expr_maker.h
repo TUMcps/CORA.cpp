@@ -15,6 +15,7 @@
 
 #include "cora/global/expr.h"
 #include "global/expr/private/priv_node.h"
+#include "global/scalar_interval.h"
 
 #include <memory>
 #include <utility>
@@ -32,6 +33,21 @@ struct ExprMaker {
         return e.node_->op == ExprOp::constant && e.node_->value == v;
     }
     static bool is_const(const Expr &e) { return e.node_->op == ExprOp::constant; }
+    /// Whether a and b are constants whose sum is a double, so that it folds without rounding.
+    static bool adds_exactly(const Expr &a, const Expr &b) {
+        const double x = a.node_->value, y = b.node_->value;
+        return is_const(a) && is_const(b) && detail::add_up(x, y) == detail::add_down(x, y);
+    }
+    /// The same for the difference a - b.
+    static bool subtracts_exactly(const Expr &a, const Expr &b) {
+        const double x = a.node_->value, y = b.node_->value;
+        return is_const(a) && is_const(b) && detail::sub_up(x, y) == detail::sub_down(x, y);
+    }
+    /// The same for the product a b.
+    static bool multiplies_exactly(const Expr &a, const Expr &b) {
+        const double x = a.node_->value, y = b.node_->value;
+        return is_const(a) && is_const(b) && detail::mul_up(x, y) == detail::mul_down(x, y);
+    }
 };
 
 } // namespace cora::tensor

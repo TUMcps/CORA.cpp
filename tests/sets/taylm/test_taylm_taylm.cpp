@@ -45,6 +45,14 @@ void constructors_refuse() {
     });
 }
 
+/// The center of [1, 1 + 2^-52] rounds to 1: the radius reaches the farther end.
+void the_radius_reaches_both_ends() {
+    const double hi = 1.0 + 0x1p-52;
+    const Taylm x = Taylm::from_interval(Interval(vec({1.0}), vec({hi})))[0];
+    check(x.get_coef().at({1}) == 0x1p-52 && x.interval().sup().data()[0] >= hi,
+          "from_interval: the upper end");
+}
+
 } // namespace
 
 
@@ -84,6 +92,7 @@ int main() {
     check(test::raises([] { Taylm::from_range(2.0, 1.0, 1); }, Error::wrong_value),
           "from_range: order");
     constructors_refuse();
+    the_radius_reaches_both_ends();
     ChecksScope off(false);
     check(Taylm::constant(1.0, 2).num_vars() == 2, "constant: valid with checks off");
     return test::finish("taylm taylm");
