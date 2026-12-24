@@ -144,6 +144,14 @@ int main() {
             check(priv_is_empty(c.H), theirs.is_empty == true);
         }
     });
+    // an empty set with a coordinate that no row names is bounded
+    test::oracle::run("polytope.programs", [](Random &) {
+        const Row x = test::oracle::axis_row(2, 0, 1.0), back = test::oracle::axis_row(2, 0, -1.0);
+        const PolytopeCase c = test::oracle::polytope_case(2, {x, back}, {-1.0, -1.0});
+        const lean::CertifiedPrograms theirs = lean::polytope_programs_certified(c.P, {});
+        check(priv_is_bounded(c.H), theirs.is_empty == true);
+        check(priv_solver_bounded(c.H), theirs.is_empty == true);
+    });
     return test::finish("lean polytope programs");
 }
 

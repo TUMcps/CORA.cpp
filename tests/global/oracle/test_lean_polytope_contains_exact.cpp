@@ -122,6 +122,13 @@ int main() {
         const Polytope half(Tensor({{1.0, 1.0}}), Tensor::from_data({1.0}, {1}));
         test::check(!aux_compare(half, {1.0, 0x1p-60}), "1 + 2^-60 is more than 1");
     });
+    // the one point of R^0 (no lean value): in unless the row 0 <= -1 excludes it
+    test::oracle::run("polytope.containsPoint", [](Random &) {
+        const Polytope none(Tensor::zeros({1, 0}), Tensor::from_data({-1.0}, {1}));
+        const Polytope all(Tensor::zeros({1, 0}), Tensor::from_data({1.0}, {1}));
+        test::check(!none.contains(Tensor::zeros({0})) && all.contains(Tensor::zeros({0})),
+                    "contains: the point of R^0");
+    });
     return test::finish("lean polytope contains exact");
 }
 
