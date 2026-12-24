@@ -9,8 +9,8 @@
 // an initial set, for a t_final that is not positive and finite, an input set without B, an invalid
 // option or a partition that does not end at the last state; Error::dimension_mismatch for a set of
 // the wrong dimension; Error::not_supported for a field a linear system does not use, or a batch
-// with an input set or with alg::Krylov. A polynomial zonotope stays one through alg::Standard and
-// alg::WrappingFree; the others take zonotopes only.
+// with alg::Krylov, or with an input set and not alg::Standard. A polynomial zonotope stays one
+// through alg::Standard and alg::WrappingFree; the others take zonotopes only.
 //
 // Syntax:
 //           ReachSet<> R = sys.reach(problem, alg);
@@ -31,9 +31,8 @@
 //           alg - the algorithm:
 //             alg::Standard       sets over the steps by the homogeneous and the input solution,
 //                                 reduced to zonotope_order after each step with an input set;
-//                                 proven, with every rounding error, for one system and one
-//                                 zonotope in float64 without a gradient (time_step, taylor_terms,
-//                                 zonotope_order, curvature)
+//                                 proven (but for the rounding errors at nearest)
+//                                 (time_step, taylor_terms, zonotope_order, curvature)
 //             alg::WrappingFree   the input solutions are accumulated as a box (time_step,
 //                                 taylor_terms)
 //             alg::FromStart      each step maps the solution of the first step forward by e^{A k
@@ -94,12 +93,14 @@
 #include "cora/dynamics/linear_sys/algorithms/standard.h"
 #include "cora/dynamics/linear_sys/algorithms/wrapping_free.h"
 #include "cora/dynamics/linear_sys/linear_sys.h"
+#include "cora/global/error.h"
 #include "cora/global/settings.h"
 #include "cora/sets/interval/interval.h"
 #include "cora/sets/poly_zonotope/poly_zonotope.h"
 #include "cora/sets/zonotope/zonotope.h"
 
 #include <functional>
+#include <type_traits>
 #include <utility>
 
 using namespace cora::sets;
@@ -110,12 +111,28 @@ namespace cora::dynamics {
 
 namespace {
 
+/// Refuses a batch of systems or of initial sets with an input set, which only the proven steps of
+/// alg::Standard take.
+template <class S>
+void aux_check_batch(const LinearSys &self, const ReachProblem<S> &problem,
+                     const alg::ReachOf<LinearSys, S> &alg) {
+    if (!problem.input_set || (std::is_same_v<S, Zonotope> && alg.name() == alg::Standard::name)) {
+        return;
+    }
+    const bool one = self.A_sparse() || self.A().ndim() == 2;
+    if (!one || problem.initial_set->center().ndim() != 1) {
+        CORA_FAIL(Error::not_supported, "with an input set, one system and one initial set; "
+                                        "alg::Standard takes a batch of zonotopes");
+    }
+}
+
 /// Raises if the inputs of LinearSys::reach are wrong.
 template <class S>
 void aux_check_inputs(const LinearSys &self, const ReachProblem<S> &problem,
                       const alg::ReachOf<LinearSys, S> &alg) {
     self.validate(problem);
     validate_options(alg, problem);
+    aux_check_batch(self, problem, alg);
     alg.check(self, problem);
 }
 

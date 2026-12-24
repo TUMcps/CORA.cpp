@@ -23,6 +23,9 @@
 
 #include "cora/global/json.h"
 #include "cora/global/tensor/tensor.h"
+#include "cora/sets/zonotope/zonotope.h"
+#include "dynamics/linear_sys/private/priv_batch_series.h"
+#include "dynamics/linear_sys/private/priv_batch_step.h"
 #include "dynamics/linear_sys/private/priv_krylov.h"
 #include "dynamics/linear_sys/private/priv_reach_adaptive_sound.h"
 #include "dynamics/linear_sys/private/priv_reach_standard_sound.h"
@@ -205,29 +208,62 @@ struct StandardCase {
     bool speed = false; ///< the curvature from the speed A x + u
 };
 
+/// The system of a case for the steps of alg::Standard, on the current backend: B u is the input
+/// of the state space.
+inline cora::dynamics::BatchStepSystem standard_system(const cora::dynamics::VerifyZonoSystem &S) {
+    auto rows = [](const std::vector<double> &M, int64_t n, int64_t cols) {
+        return cora::Tensor::from_data(M, {n, cols}).matrix_transpose();
+    };
+    cora::dynamics::BatchStepSystem out{cora::Tensor::from_data(S.A.data(), {S.n, S.n}),
+                                        cora::Tensor::from_data(S.x0, {S.n}), rows(S.G0, S.n, S.m),
+                                        cora::Tensor::zeros({S.n}), cora::Tensor::zeros({0, S.n})};
+    if (S.k > 0) {
+        const cora::Tensor BT = rows(S.B, S.n, S.k);
+        out.u0 = cora::Tensor::from_data(S.uc, {1, S.k}).matmul(BT).squeeze(0);
+        out.M = rows(S.GU, S.k, S.p).matmul(BT);
+    }
+    return out;
+}
+
+/// A zonotope whose last n generators are its box, on the host.
+inline cora::dynamics::VerifyZono boxed(const cora::sets::Zonotope &Z) {
+    cora::dynamics::VerifyZono out;
+    out.c = Z.center().data();
+    const std::vector<double> G = Z.generators().data();
+    const std::size_t n = out.c.size(), g = G.size() / n - n;
+    for (std::size_t j = 0; j < g; ++j) {
+        out.G.emplace_back(G.begin() + std::ptrdiff_t(j * n),
+                           G.begin() + std::ptrdiff_t((j + 1) * n));
+    }
+    for (std::size_t i = 0; i < n; ++i) {
+        out.r.push_back(G[(g + i) * n + i]);
+    }
+    return out;
+}
+
 /// The output sets over the steps and at their ends, the images of the sets of alg::Standard under
 /// C; none if a step has no enclosure.
 inline std::optional<std::vector<cora::dynamics::StandardSoundSets>>
 standard_outputs(const StandardCase &c) {
-    cora::dynamics::VerifyZonotopeStepper stepper(c.system, curvature(c.speed));
-    if (!c.weight.P.empty()) {
-        stepper.set_weight(c.weight);
+    if (!(c.time_step > 0)) {
+        return std::nullopt;
     }
-    const cora::dynamics::VerifyZonoStepCache *L =
-        stepper.scales_ok() ? stepper.level(c.time_step, true) : nullptr;
-    if (L == nullptr) {
+    cora::dynamics::BatchStepper steps(
+        standard_system(c.system), c.time_step, curvature(c.speed),
+        cora::dynamics::priv_standard_sound_count(c.order, c.system.n));
+    if (cora::dynamics::priv_batch_any(steps.failed())) {
+        return std::nullopt;
+    }
+    steps.set_weights({c.weight});
+    if (c.steps > 0 && cora::dynamics::priv_batch_any(steps.failed())) {
         return std::nullopt;
     }
     // the steps, each set mapped to the outputs
-    const int64_t count = cora::dynamics::priv_standard_sound_count(c.order, c.system.n);
-    cora::dynamics::VerifyZonoState state = stepper.initial_state();
+    const cora::dynamics::VerifyZonotopeStepper outputs(c.system);
     std::vector<cora::dynamics::StandardSoundSets> out;
     for (int64_t k = 0; k < c.steps; ++k) {
-        const auto sets = cora::dynamics::priv_standard_sound_step(stepper, *L, count, state);
-        if (!sets) {
-            return std::nullopt;
-        }
-        out.push_back({stepper.output(sets->interval), stepper.output(sets->point)});
+        const cora::dynamics::BatchStepSets sets = steps.next();
+        out.push_back({outputs.output(boxed(sets.interval)), outputs.output(boxed(sets.point))});
     }
     return out;
 }

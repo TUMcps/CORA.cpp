@@ -8,15 +8,12 @@
 // PolyZonotope::enclose, and the input solutions, zonotopes, are added).
 //
 // Syntax:
-//           Steps<> steps = priv_standard_recurrence(sys, problem, options, obstacle);
-//           Steps<PolyZonotope> steps = priv_standard_recurrence(sys, poly_problem, options);
+//           Steps<PolyZonotope> steps = priv_standard_recurrence(sys, problem, options);
 //
 // Inputs:
 //           sys - the system
-//           problem - initial_set, input_set (none: no input) and t_final
-//           poly_problem - the same with initial_set a polynomial zonotope
+//           problem - the initial set (a polynomial zonotope), the input set if any, the horizon
 //           options - the options of the algorithm, on the horizon of the problem
-//           obstacle - what keeps the proven steps from the problem, for the warning
 //
 // Outputs:
 //           steps - the steps of the recurrence
@@ -42,13 +39,10 @@
 #include "cora/dynamics/dynamics/cont_dynamics.h"
 #include "cora/dynamics/linear_sys/algorithms/standard.h"
 #include "cora/global/error.h"
-#include "cora/sets/interval/interval.h"
 #include "cora/sets/poly_zonotope/poly_zonotope.h"
 #include "dynamics/linear_sys/private/priv_standard_stepper.h"
 
 #include <mutex>
-#include <set>
-#include <string>
 
 using namespace cora::sets;
 
@@ -58,21 +52,14 @@ namespace cora::dynamics::alg {
 
 namespace {
 
-/// Tells once per obstacle and process that the recurrence runs in place of the proven steps.
-void aux_warn_unproven(const char *obstacle) {
-    static std::mutex mutex;
-    static std::set<std::string> told;
-    {
-        const std::scoped_lock lock(mutex);
-        if (!told.insert(obstacle).second) {
-            return;
-        }
-    }
-    warn(Warning::unsound,
-         std::string("the proven steps do not take ") + obstacle +
-             " yet; the recurrence runs instead: its sets are not proven (proven is false), leave "
-             "out the rounding errors and can differ from those of one system and one zonotope in "
-             "float64 on the CPU without a gradient");
+/// Tells once per process that the recurrence runs in place of the proven steps.
+void aux_warn_unproven() {
+    static std::once_flag told;
+    std::call_once(told, [] {
+        warn(Warning::unsound,
+             "the proven steps do not take a polynomial zonotope yet; the recurrence runs instead: "
+             "its sets are not proven (proven is false) and can differ from those of a zonotope");
+    });
 }
 
 } // namespace
@@ -80,19 +67,11 @@ void aux_warn_unproven(const char *obstacle) {
 
 // ===========================================  MAIN  =========================================== //
 
-Steps<> priv_standard_recurrence(const LinearSys &sys, const ReachProblem<> &problem,
-                                 const Standard &options, const char *obstacle) {
-    // 1. the warning
-    aux_warn_unproven(obstacle);
-    // 2. the matrices of the step and the inputs, once
-    return Steps<>(StandardStepper<Zonotope>(sys, problem, options));
-}
-
 Steps<PolyZonotope> priv_standard_recurrence(const LinearSys &sys,
                                              const ReachProblem<PolyZonotope> &problem,
                                              const Standard &options) {
     // 1. the warning
-    aux_warn_unproven("a polynomial zonotope");
+    aux_warn_unproven();
     // 2. the matrices of the step and the inputs, once
     return Steps<PolyZonotope>(StandardStepper<PolyZonotope>(sys, problem, options));
 }

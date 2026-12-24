@@ -1,7 +1,7 @@
 // standard - the steps of the algorithm "standard" of LinearSys::reach
 //
-// For one system and one zonotope in float64 on the CPU without a gradient: the proven steps of
-// priv_reach_standard_sound. Else, and from a polynomial zonotope, the unproven recurrence of
+// From a zonotope, also for batches of systems, initial sets and input sets: the proven steps of
+// priv_reach_standard_sound. From a polynomial zonotope: the unproven recurrence of
 // priv_reach_standard_recurrence, with a warning.
 //
 // Syntax:
@@ -57,16 +57,16 @@ namespace cora::dynamics::alg {
 namespace {
 // The proven steps ------------------------------------------------------------------------
 
-/// The steps of one system from one zonotope, sound with their rounding.
+/// The steps from a zonotope by the formulas of a CORALean theorem.
 class SoundSteps {
   public:
     SoundSteps(const LinearSys &sys, const ReachProblem<> &problem, const Standard &options)
         : run_(sys, *problem.initial_set, problem.input_set, options.time_step, problem.t_final,
                options.zonotope_order, options.curvature),
           steps_(priv_num_steps(problem.t_final, options.time_step)), dt_(options.time_step),
-          start_(*problem.initial_set) {}
+          start_(run_.time_point()) {}
 
-    /// The initial set.
+    /// The initial set, for every member of the batch.
     Zonotope initial() const { return start_; }
 
     /// The step size.
@@ -75,7 +75,8 @@ class SoundSteps {
     /// The number of steps.
     int step_count() const { return steps_; }
 
-    /// The sets hold every state with their rounding errors.
+    /// The formulas of a CORALean theorem compute the sets; the rounding errors of this run at
+    /// nearest are not covered.
     bool proven() const { return true; }
 
     /// The next step, none after the last.
@@ -104,15 +105,8 @@ class SoundSteps {
 Steps<> Standard::start(const LinearSys &sys, const ReachProblem<> &problem) const {
     // 1. the step whose steps reach t_final
     const Standard alg = on_horizon(*this, problem.t_final);
-    // 2. what keeps the proven steps from reading the problem
-    const char *obstacle =
-        priv_standard_sound_obstacle(sys, *problem.initial_set, problem.input_set);
-    // 3. nothing: the proven steps
-    if (obstacle == nullptr) {
-        return Steps<>(SoundSteps(sys, problem, alg));
-    }
-    // 4. else the recurrence, which warns
-    return priv_standard_recurrence(sys, problem, alg, obstacle);
+    // 2. the proven steps
+    return Steps<>(SoundSteps(sys, problem, alg));
 }
 
 Steps<PolyZonotope> Standard::start(const LinearSys &sys,

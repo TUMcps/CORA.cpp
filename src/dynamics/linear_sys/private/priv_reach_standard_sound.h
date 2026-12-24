@@ -1,12 +1,12 @@
-// priv_reach_standard_sound - the steps of "standard" with sound rounding, for one system
+// priv_reach_standard_sound - the proven steps of "standard"
 //
 // The steps of priv_verify_zonotope_step at one step size, whose enclosures are computed once. The
 // set over a step is made from the zonotope at its start, and the varying input's solution grows by
 // its image under e^{A t_k} and is never mapped again, so no set wraps. After a step the varying
 // input's generators are reduced: all but the (zonotope_order - 1) n of largest metric join the
 // box, which counts for the last n of the order; the sets of the step still hold the generators
-// that it added. Bit for bit at nearest on the lean backend, but for one departure: a set that is
-// not finite is Error::reach_set_explosion, where CORALean returns it.
+// that it added. The steps run in the arithmetic of the backend of the tensors. A set that is
+// not finite is Error::reach_set_explosion, with the members of a batch.
 //
 // Syntax:
 //           StandardSoundSteps steps(sys, X0, U, time_step, t_final, zonotope_order);
@@ -15,8 +15,8 @@
 //           auto sets = priv_standard_sound_step(stepper, L, count, state);
 //
 // Inputs:
-//           sys - the system, on the CPU in double precision
-//           X0 - initial set
+//           sys - the system or a batch of systems
+//           X0 - initial set or a batch of sets
 //           U - input set of sys.B(), none: no input
 //           time_step - step size
 //           t_final - the horizon, for the choice of a Lyapunov weight only
@@ -41,7 +41,7 @@
 // Last update:   23-December-2026
 // Reviewed:      ---
 
-// CORA.cpp only: CORA's steps are those of priv_reach_standard, without the rounding errors
+// CORA.cpp only: CORA's steps are those of priv_reach_standard, not proven
 // CORA.cpp: coracpp/linearSys/reach_standard_sound
 // CORALean: ContDynamics/LinearSys/Operations/ReachStandardSoundFloat.lean
 
@@ -52,10 +52,10 @@
 #include "cora/dynamics/linear_sys/algorithms/curvature.h"
 #include "cora/dynamics/linear_sys/linear_sys.h"
 #include "cora/sets/zonotope/zonotope.h"
+#include "dynamics/linear_sys/private/priv_batch_step.h"
 #include "dynamics/linear_sys/private/priv_verify_zonotope_step.h"
 
 #include <cstdint>
-#include <memory>
 #include <optional>
 
 namespace cora::dynamics {
@@ -73,11 +73,6 @@ std::optional<StandardSoundSets> priv_standard_sound_step(const VerifyZonotopeSt
                                                           const VerifyZonoStepCache &L,
                                                           int64_t count, VerifyZonoState &state);
 
-/// What keeps the steps from reading the system and its sets, for a message: a batch, a gradient,
-/// single precision or a GPU; nullptr if nothing does.
-const char *priv_standard_sound_obstacle(const LinearSys &sys, const sets::Zonotope &X0,
-                                         const std::optional<sets::Zonotope> &U);
-
 /// The steps one at a time, for callers that stop early.
 class StandardSoundSteps {
   public:
@@ -86,7 +81,7 @@ class StandardSoundSteps {
                        const std::optional<sets::Zonotope> &U, double time_step, double t_final,
                        int zonotope_order, alg::Curvature curvature = alg::Curvature::automatic);
 
-    /// The set at the start of the next step (X0 before the first).
+    /// The set at the start of the next step (X0 before the first, for every member of the batch).
     const sets::Zonotope &time_point() const noexcept { return time_point_; }
 
     /// Advances one step; returns the set over it, time_point() is then its end. Raises
@@ -94,10 +89,7 @@ class StandardSoundSteps {
     sets::Zonotope next();
 
   private:
-    std::unique_ptr<VerifyZonotopeStepper> stepper_;
-    const VerifyZonoStepCache *level_ = nullptr; // in the stepper
-    int64_t count_;
-    VerifyZonoState state_;
+    BatchStepper stepper_;
     sets::Zonotope time_point_;
 };
 

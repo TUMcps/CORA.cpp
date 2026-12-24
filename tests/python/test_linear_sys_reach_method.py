@@ -20,7 +20,10 @@ from cora.sets import PolyZonotope, Zonotope
 
 class Method(unittest.TestCase):
     def test_every_backend_takes_the_proven_steps(self):
-        self.assertTrue(same(reach("lean"), reach("eigen")))
+        lean, eigen = reach("lean"), reach("eigen")
+        self.assertTrue(lean.proven and eigen.proven)
+        # the sums of eigen have another order: a few units in the last place per step
+        self.assertTrue(same(lean, eigen, tol=1e-13))
 
     def test_the_curvature_of_the_proven_steps(self):
         # without an input the default bounds the curvature from the state
@@ -31,11 +34,12 @@ class Method(unittest.TestCase):
         with self.assertRaisesRegex(WrongValue, "curvature must be 'auto', 'matrix' or 'speed'"):
             reach("lean", curvature="tight")
 
-    def test_other_data_takes_the_recurrence(self):
+    def test_a_batch_and_a_polynomial_zonotope(self):
         with cora.backend("eigen"):
             sys = LinearSys(A)
             batch = Zonotope(np.zeros((2, 2)), np.ones((2, 1, 2)))
-            self.assertEqual(len(sys.reach(batch, t_final=0.2, time_step=0.1).time_interval), 2)
+            R = sys.reach(batch, t_final=0.2, time_step=0.1)
+            self.assertEqual((len(R.time_interval), R.proven), (2, True))
             poly = sys.reach(initial_set=PolyZonotope(start()), t_final=0.2, time_step=0.1)
             self.assertFalse(poly.proven)
 
@@ -55,11 +59,11 @@ def reach(backend, **options):
         return LinearSys(A).reach(start(), t_final=0.5, time_step=0.1, **options)
 
 
-def same(a, b):
-    """Whether two runs have the same sets, bit for bit."""
+def same(a, b, tol=0.0):
+    """Whether two runs have the same sets, bit for bit or within a tolerance."""
     pairs = list(zip(a.time_interval + a.time_point, b.time_interval + b.time_point, strict=True))
-    return all(np.array_equal(x.center, y.center) and np.array_equal(x.generators, y.generators)
-               for x, y in pairs)
+    return all(p.shape == q.shape and np.all(np.abs(np.asarray(p) - np.asarray(q)) <= tol)
+               for x, y in pairs for p, q in ((x.center, y.center), (x.generators, y.generators)))
 
 
 if __name__ == "__main__":

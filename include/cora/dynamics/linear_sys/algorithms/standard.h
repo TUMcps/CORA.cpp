@@ -5,14 +5,14 @@
 // and works for any linear system of moderate dimension; over many steps the wrapping effect
 // accumulates, FromStart avoids that.
 //
-// For one system and one zonotope in float64 on the CPU without a gradient the steps are proven,
-// on every backend: every rounding error is in the sets (their last n generators are its box). For
-// a batch, a gradient, single precision, a GPU or a polynomial zonotope every step maps the sets
-// of the step before by e^{A dt}, with the curvature of the constant input mapped from step to
-// step: the rounding errors are not in the sets and there is no proof. The first run of each such
-// kind warns (Warning::unsound), and `proven` of the result is false. A set that is not finite is
-// Error::reach_set_explosion: take a smaller time_step where ||A|| dt is large, a smaller t_final
-// where the state overflows.
+// For zonotopes the steps are proven: the formulas of a CORALean theorem compute the sets (their
+// last n generators are the box of the errors), for one system and one set and for batches of
+// systems, initial sets and input sets, in float64 and float32, on the CPU and CUDA GPUs, with a
+// gradient. The rounding errors of this run at nearest are not covered. For a polynomial zonotope
+// every step maps the sets of the step before by e^{A dt}, with the curvature of the constant input
+// mapped from step to step: no proof, a warning (Warning::unsound), `proven` is false. A set that
+// is not finite is Error::reach_set_explosion, which names the member of a batch: take a smaller
+// time_step where ||A|| dt is large, a smaller t_final where the state overflows.
 //
 // Syntax:
 //           sys.reach(problem, alg::Standard{.time_step = 0.01, .taylor_terms = 4});
@@ -20,8 +20,8 @@
 //
 // Options:
 //           time_step - the step size, required; positive and finite; default: 0
-//           taylor_terms - the order of the Taylor series of the curvature enlargement; >= 1; the
-//             proven steps choose it themselves; default: 10
+//           taylor_terms - the order of the Taylor series of the curvature enlargement; >= 1; only
+//             for a polynomial zonotope and coralean, the proven steps choose it; default: 10
 //           zonotope_order - with an input set, the order the sets are reduced to per step (proven
 //             steps: the solution of the input); >= 1; default: 50
 //           curvature - the proven steps only: speed bounds the curvature of a step from A x + u,

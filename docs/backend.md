@@ -278,7 +278,8 @@ tests of the torch backend (`ctest -L gradcheck`, the `_torch` tests) are the wa
 
 - Every operation goes through a virtual call, and a backend whose operations are slow to start (a
   library with a launch cost per call) is slow for small tensors. The algorithms are written on tensors
-  of the leading batch axes, so they are fast on a batch.
+  of the leading batch axes, so they are fast on a batch. One small system is fastest on eigen (numpy
+  input); torch pays off for batches, large systems and the GPU.
 - A backend whose operations must not run in several threads of the library at once overrides
   `Backend::allows_threads()` (default: true). Algorithms that start threads of their own (the pieces
   of `NeurNetContrSys::verify`) then work in the calling thread.

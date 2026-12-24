@@ -72,7 +72,6 @@
 #include "cora/specification/specification.h"
 #include "dynamics/hybrid_automaton/location/private/priv.h"
 #include "dynamics/lin_param_sys/private/priv.h"
-#include "dynamics/linear_sys/private/priv.h"
 #include "dynamics/linear_sys/private/priv_reach_standard_sound.h"
 #include "sets/cont_set/private/priv_check_finite.h"
 
@@ -164,9 +163,6 @@ class BundleSteps {
             for (StandardSoundSteps &s : sound_) {
                 parts.push_back(s.next());
             }
-            for (StandardSteps &s : steps_) {
-                parts.push_back(s.next());
-            }
             return priv_bundle(std::move(parts));
         }
         // a LinParamSys: the first step of each zonotope, then the next ones
@@ -204,9 +200,6 @@ class BundleSteps {
         parts.reserve(start_.size());
         if (!mappings_) {
             for (const StandardSoundSteps &s : sound_) {
-                parts.push_back(s.time_point());
-            }
-            for (const StandardSteps &s : steps_) {
                 parts.push_back(s.time_point());
             }
         } else if (param_.empty()) {
@@ -263,8 +256,8 @@ class BundleSteps {
         nonlinear_->alg.time_step = dt_;
     }
 
-    /// A linear flow: the steps of alg::Standard on every zonotope, the proven ones where they can
-    /// read it; else the flow's own start.
+    /// A linear flow: the proven steps of alg::Standard on every zonotope; else the flow's own
+    /// start.
     void init_linear(const LinearSys &sys, const Zonotope &U_state, const alg::FlowAlgorithm &flow,
                      double horizon) {
         const auto *standard = flow.get<alg::Standard>();
@@ -274,20 +267,10 @@ class BundleSteps {
             init_own(*canonical_, U_state, flow, horizon);
             return;
         }
-        // the proven steps of each zonotope where they can read it, else the recurrence
-        std::optional<InputSolution> in;
+        // the proven steps of each zonotope
         for (const Zonotope &Z : start_) {
-            if (priv_standard_sound_obstacle(*canonical_, Z, U_state) == nullptr) {
-                sound_.emplace_back(*canonical_, Z, U_state, dt_, horizon, standard->zonotope_order,
-                                    standard->curvature);
-                continue;
-            }
-            if (!in) {
-                in = canonical_->input_solution(U_state, dt_, standard->taylor_terms);
-            }
-            steps_.emplace_back(Z, (canonical_->A() * dt_).expm(),
-                                canonical_->correction_matrix_state(dt_, standard->taylor_terms),
-                                *in, standard->zonotope_order);
+            sound_.emplace_back(*canonical_, Z, U_state, dt_, horizon, standard->zonotope_order,
+                                standard->curvature);
         }
     }
 
@@ -336,8 +319,7 @@ class BundleSteps {
     std::optional<PolyNonlinearStep> poly_step_;
     std::optional<Nonlinear> nonlinear_;
     std::optional<NonlinearStep> step_;
-    std::vector<StandardSoundSteps> sound_; // one per zonotope of a bundle that they can read
-    std::vector<StandardSteps> steps_;
+    std::vector<StandardSoundSteps> sound_; // one per zonotope of a bundle
     std::optional<alg::LinParamStandard> param_alg_;
     std::optional<LinParamMappings> mappings_;
     std::vector<LinParamStep> param_;

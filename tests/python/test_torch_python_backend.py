@@ -99,6 +99,25 @@ class Gradients(unittest.TestCase):
         np.testing.assert_allclose(loss.item(), REACH_LOSS, rtol=1e-12)
         np.testing.assert_allclose(A.grad.numpy(), REACH_GRADIENT, rtol=1e-12, atol=1e-14)
 
+    # no gradient is lost on the way through the backend, also with substeps (||A|| dt = 40)
+    def test_reach_gradient_with_an_input_against_central_differences(self):
+        for shift in (0.0, 400.0):
+            at = [torch.tensor(x, dtype=torch.float64) for x in (
+                np.array(_A) - shift * np.eye(2), [[1.0, 0.3], [0.5, 1.0]], [1.0, 0.5],
+                [[0.1, 0.02], [0.03, 0.2]], [0.3, -0.2], [[0.1, 0.05]])]
+            parts = [x.clone().requires_grad_() for x in at]
+            _input_loss(parts).backward()
+            for which, x in enumerate(at):
+                numeric = torch.zeros_like(x)
+                for e in range(x.numel()):
+                    step = torch.zeros_like(x)
+                    step.view(-1)[e] = 1e-6
+                    up, down = (at[:which] + [x + s * step] + at[which + 1:] for s in (1, -1))
+                    numeric.view(-1)[e] = (_input_loss(up) - _input_loss(down)).item() / 2e-6
+                self.assertGreater(parts[which].grad.abs().sum().item(), 0)
+                np.testing.assert_allclose(parts[which].grad.numpy(), numeric.numpy(), rtol=1e-5,
+                                           atol=1e-6, err_msg=f"part {which}, shift {shift}")
+
     # the gradient through a network evaluated on a zonotope, against the input center
     def test_network_gradient_agrees_with_the_compiled_backend(self):
         rng = np.random.default_rng(3)
@@ -125,6 +144,16 @@ NETWORK_GRADIENT = [-0.7009660362561502, -2.1553148140416094]
 # -----------------------------------------  AUXILIARY  ------------------------------------------ #
 
 _A = [[-0.1, 1.0], [-1.0, -0.1]]
+
+
+def _input_loss(parts):
+    """The sum of the upper bounds of the sets of x' = A x + B u, proven; parts: A, B, c, G, u, M."""
+    A, B, c, G, u, M = parts
+    with cora.backend("torch"):
+        R = cora.dynamics.LinearSys(A, B).reach(
+            cora.sets.Zonotope(c, G), input_set=cora.sets.Zonotope(u, M), time_step=0.1, t_final=0.3)
+        assert R.proven
+        return sum(Z.interval().sup.sum() for Z in R.time_interval)
 
 
 def _reach(array, A=None):

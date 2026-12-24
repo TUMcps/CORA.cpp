@@ -275,7 +275,7 @@ changed, and the reasons are listed below.
 | `options.taylorTerms` | `taylor_terms` | `taylor_terms` |
 | `options.zonotopeOrder` | `zonotope_order` | `zonotope_order` |
 | `options.linAlg = 'standard'` | `alg::Standard{...}` | `alg="standard"` |
-| CORA.cpp only: the steps of `standard` | `alg::Standard`: the proven steps wherever they can read the problem, else, with a warning, CORA's recurrence repaired; `HybridReachSet::proven` | `alg.Standard`, `HybridReachSet.proven` |
+| CORA.cpp only: the steps of `standard` | `alg::Standard`: the proven steps for zonotopes; for a polynomial zonotope, with a warning, CORA's recurrence repaired; `HybridReachSet::proven` | `alg.Standard`, `HybridReachSet.proven` |
 | CORA.cpp only: the curvature of the sound steps | `alg::Standard::curvature`: `Curvature::automatic` (`speed` with a constant input, else `matrix`), `matrix` (from `x`), `speed` (from `A x + u`, tighter at a rest point) | `curvature="auto"`, `"matrix"`, `"speed"` |
 | `options.linAlg = 'wrapping-free'` | `alg::WrappingFree{...}` | `alg="wrapping_free"` |
 | `options.linAlg = 'fromStart'` | `alg::FromStart{...}` | `alg="from_start"` |

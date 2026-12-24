@@ -92,7 +92,7 @@ void the_standard_reach_allocates_a_fixed_number_per_step() {
     // 100 more steps. A set is 3 allocations (two tensors; a 5-entry center inline): 2 sets a step
     const double per_step = double(counts[1] - counts[0]) / 100.0;
     std::cout << "allocations per step: " << per_step << "\n";
-    // 97 for the proven steps on Linux, 103 with MSVC's library, on host vectors
+    // 84 for the proven steps with libstdc++; MSVC's library allocates a little more
     check(per_step <= 110.0, "the standard reach allocates at most 110 times per step");
 }
 

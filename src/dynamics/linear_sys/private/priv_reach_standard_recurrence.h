@@ -1,19 +1,16 @@
 // priv_reach_standard_recurrence - the unproven steps of the algorithm "standard"
 //
-// What alg::Standard runs where its proven steps do not take the problem (a batch, a gradient,
-// single precision, a GPU or a polynomial zonotope): the recurrence of StandardStepper. It warns
-// (Warning::unsound) once per kind, and `proven` of its steps is false.
+// What alg::Standard runs from a polynomial zonotope, which its proven steps do not take: the
+// recurrence of StandardStepper. It warns (Warning::unsound) once, and `proven` of its steps is
+// false.
 //
 // Syntax:
-//           Steps<> steps = priv_standard_recurrence(sys, problem, options, obstacle);
-//           Steps<PolyZonotope> steps = priv_standard_recurrence(sys, poly_problem, options);
+//           Steps<PolyZonotope> steps = priv_standard_recurrence(sys, problem, options);
 //
 // Inputs:
 //           sys - the system
-//           problem - initial_set, input_set (none: no input) and t_final
-//           poly_problem - the same with initial_set a polynomial zonotope
+//           problem - the initial set (a polynomial zonotope), the input set if any, the horizon
 //           options - the options of the algorithm, on the horizon of the problem
-//           obstacle - what keeps the proven steps from the problem, for the warning
 //
 // Outputs:
 //           steps - the steps of the recurrence
@@ -26,7 +23,7 @@
 
 // Authors:       Claude Sonnet 5.6
 // Written:       23-December-2026
-// Last update:   ---
+// Last update:   24-December-2026
 // Reviewed:      ---
 
 // CORA authors: Matthias Althoff, Mark Wetzlinger
@@ -42,10 +39,6 @@
 #include "cora/sets/zonotope/zonotope.h"
 
 namespace cora::dynamics::alg {
-
-/// The recurrence from a zonotope, warned about the obstacle.
-Steps<> priv_standard_recurrence(const LinearSys &sys, const ReachProblem<> &problem,
-                                 const Standard &options, const char *obstacle);
 
 /// The recurrence from a polynomial zonotope, which stays one.
 Steps<sets::PolyZonotope> priv_standard_recurrence(const LinearSys &sys,

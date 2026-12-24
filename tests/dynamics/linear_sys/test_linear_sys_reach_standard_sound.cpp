@@ -1,14 +1,14 @@
-// test_linear_sys_reach_standard_sound - alg::Standard with sound rounding for one system
+// test_linear_sys_reach_standard_sound - alg::Standard by the proven steps
 //
 // The steps on the lean backend against the expected values of CORALean's regression fixtures 12720
 // to 12727, 14400 to 14403 (the curvature from the speed), 14000 to 14002 and 14030 to 14032 of
 // LinearSys.reachStandardSoundFloat at nearest (one to ten states, with and without input, an
 // output matrix, a Lyapunov weight, the orders 0 to 50, one step, a step size of zero, states below
-// the normal doubles): every set equal as a number. Then alg::Standard:
-// these steps on every backend for one system and one zonotope in float64 without a gradient,
-// CORA's recurrence for a batch, single precision and a polynomial zonotope. The proven sets hold
-// the solutions, stay tight with a Lyapunov weight, go on where a state gets subnormal, and end in
-// an error where a bound overflows.
+// the normal doubles): every set equal as a number. Then alg::Standard: these steps for one system
+// on every backend (the bits on lean, up to rounding on the others), for batches against single
+// runs, with input sets too, and in single precision; the recurrence, with one warning, for a
+// polynomial zonotope. The proven sets hold the solutions, stay tight with a Lyapunov weight, go on
+// where a state gets subnormal, and end in an error where a bound overflows.
 
 // Authors:       Claude Opus 5.6, Claude Sonnet 5.6
 // Written:       22-December-2026
@@ -26,15 +26,17 @@
 #include "cora/global/error.h"
 #include "cora/global/json.h"
 #include "cora/global/message.h"
+#include "cora/global/rng.h"
 #include "cora/global/tensor/tensor.h"
+#include "cora/global/within_tol.h"
 #include "cora/sets/interval/interval.h"
 #include "cora/sets/poly_zonotope/poly_zonotope.h"
 #include "cora/sets/zonotope/zonotope.h"
 #include "dynamics/linear_sys/private/priv_reach_standard_sound.h"
-#include "dynamics/linear_sys/private/priv_standard_stepper.h"
 #include "dynamics/linear_sys/private/priv_verify_zonotope_step.h"
 #include "testing.h"
 
+#include <algorithm>
 #include <cmath>
 #include <cstddef>
 #include <cstdint>
@@ -105,27 +107,43 @@ ReachProblem<> aux_problem() {
     return p;
 }
 
-/// Whether Z is the host zonotope with its box as the last n generators.
-bool aux_same(const Zonotope &Z, const VerifyZono &H) {
-    const std::size_t n = H.c.size(), g = H.G.size();
-    const std::vector<double> c = Z.center().data(), G = Z.generators().data();
-    bool same = c == H.c && G.size() == (g + n) * n;
-    for (std::size_t j = 0; same && j < g + n; ++j) {
-        for (std::size_t i = 0; i < n; ++i) {
-            const double x = j < g ? H.G[j][i] : (j - g == i ? H.r[i] : 0.0);
-            same = same && G[j * n + i] == x;
-        }
+/// How far the sets of a backend may be from the lean ones, absolute or relative: lean has its
+/// bits. The others sum in another order: an entry is off by less than (terms) x (steps) units in
+/// the last place of 2.2e-16, here below 100 x 20 with numbers of size one.
+double aux_rounding(const std::string &b) { return b == "lean" ? 0.0 : 1e-12; }
+
+/// Whether two tensors have one shape and values within the tolerance.
+bool aux_near(const Tensor &a, const Tensor &b, double tol) {
+    const std::vector<double> x = a.data(), y = b.data();
+    bool near = a.shape() == b.shape();
+    for (std::size_t i = 0; near && i < x.size(); ++i) {
+        near = within_tol(x[i], y[i], tol);
     }
-    return same;
+    return near;
 }
 
-/// Whether two runs have the same sets, bit for bit.
-bool aux_equal(const ReachSet<> &a, const ReachSet<> &b) {
-    auto equal = [](const std::vector<Zonotope> &x, const std::vector<Zonotope> &y) {
+/// Whether Z is the host zonotope with its box as the last n generators.
+bool aux_same(const Zonotope &Z, const VerifyZono &H, double tol) {
+    const std::size_t n = H.c.size(), g = H.G.size();
+    std::vector<double> G;
+    for (const std::vector<double> &row : H.G) {
+        G.insert(G.end(), row.begin(), row.end());
+    }
+    G.resize((g + n) * n, 0.0);
+    for (std::size_t i = 0; i < n; ++i) {
+        G[(g + i) * n + i] = H.r[i];
+    }
+    return aux_near(Z.center(), Tensor::from_data(H.c, {int64_t(n)}), tol) &&
+           aux_near(Z.generators(), Tensor::from_data(G, {int64_t(g + n), int64_t(n)}), tol);
+}
+
+/// Whether two runs have the same sets within the tolerance.
+bool aux_equal(const ReachSet<> &a, const ReachSet<> &b, double tol) {
+    auto equal = [&](const std::vector<Zonotope> &x, const std::vector<Zonotope> &y) {
         bool same = x.size() == y.size();
         for (std::size_t k = 0; same && k < x.size(); ++k) {
-            same = x[k].center().data() == y[k].center().data() &&
-                   x[k].generators().data() == y[k].generators().data();
+            same = aux_near(x[k].center(), y[k].center(), tol) &&
+                   aux_near(x[k].generators(), y[k].generators(), tol);
         }
         return same;
     };
@@ -133,7 +151,8 @@ bool aux_equal(const ReachSet<> &a, const ReachSet<> &b) {
 }
 
 /// Whether the sets of `R` are those of the sound steps on the host, whose state keeps the order.
-bool aux_sound_sets(const ReachSet<> &R, const LinearSys &sys, const ReachProblem<> &p, int order) {
+bool aux_sound_sets(const ReachSet<> &R, const LinearSys &sys, const ReachProblem<> &p, int order,
+                    double tol) {
     VerifyZonotopeStepper stepper(priv_verify_zono_system(sys, *p.initial_set, *p.input_set));
     const VerifyZonoStepCache *L = stepper.level(0.05, true);
     VerifyZonoState st = stepper.initial_state();
@@ -141,13 +160,13 @@ bool aux_sound_sets(const ReachSet<> &R, const LinearSys &sys, const ReachProble
     bool same = L != nullptr && R.time_interval.size() == 20 && R.time_point.size() == 21;
     for (std::size_t k = 0; same && k < 20; ++k) {
         const auto sets = priv_standard_sound_step(stepper, *L, count, st);
-        same = sets && aux_same(R.time_interval[k], sets->interval) &&
-               aux_same(R.time_point[k + 1], sets->point) && int64_t(st.P.size()) <= count;
+        same = sets && aux_same(R.time_interval[k], sets->interval, tol) &&
+               aux_same(R.time_point[k + 1], sets->point, tol) && int64_t(st.P.size()) <= count;
     }
     return same;
 }
 
-/// Every backend takes the proven steps, also for the data of another backend than the current one.
+/// Every backend takes the proven steps: the bits of the host steps on lean, else their rounding.
 void proven_steps_on_every_backend(const std::string &b) {
     const LinearSys sys = aux_system();
     const ReachProblem<> p = aux_problem();
@@ -155,8 +174,40 @@ void proven_steps_on_every_backend(const std::string &b) {
         const std::string what = b + ", order " + std::to_string(order);
         const ReachSet<> R =
             sys.reach(p, alg::Standard{.time_step = 0.05, .zonotope_order = order});
-        check(R.proven && aux_sound_sets(R, sys, p, order), what + ": the proven sets");
+        check(R.proven && aux_sound_sets(R, sys, p, order, aux_rounding(b)),
+              what + ": the proven sets");
     }
+}
+
+/// A dense system of 30 states with a constant and a varying input.
+ReachSet<> aux_dense_sets() {
+    Rng rng(30);
+    std::vector<double> A = rng.normal(900, 0.1);
+    for (std::size_t i = 0; i < 30; ++i) {
+        A[31 * i] -= 1.0;
+    }
+    const LinearSys sys(Tensor::from_data(A, {30, 30}),
+                        Tensor::from_data(rng.normal(60, 0.1), {30, 2}));
+    const Zonotope X0(Tensor::from_data(rng.normal(30, 1.0), {30}), sys.A().eye_like(30) * 0.1);
+    const Zonotope U(Tensor::from_data({0.3, -0.2}, {2}),
+                     Tensor::from_data({0.1, 0, 0, 0.1}, {2, 2}));
+    ReachProblem<> p;
+    p.initial_set = X0;
+    p.input_set = U;
+    p.t_final = 1.0;
+    return sys.reach(p, alg::Standard{.time_step = 0.05, .zonotope_order = 10});
+}
+
+/// A dense system on every backend against lean, up to rounding.
+void dense_sets_on_every_backend(const std::string &b) {
+    // on lean first
+    const ReachSet<> lean = [] {
+        const BackendScope scope("lean");
+        return aux_dense_sets();
+    }();
+    const ReachSet<> R = aux_dense_sets();
+    check(R.proven && lean.proven && aux_equal(R, lean, aux_rounding(b)),
+          b + ": the sets of the lean backend");
 }
 
 /// A step whose series are refused (||A|| dt = 80) takes substeps; one that 2^16 substeps do not
@@ -187,53 +238,151 @@ void stiff_steps_take_substeps(const std::string &b) {
     check(raised, b + ": a step past the substeps raises");
 }
 
-/// What the proven steps cannot read takes CORA's recurrence, bit for bit the steps of its stepper.
-void recurrence_for_single_precision(const std::string &b) {
+/// Single precision takes the proven steps: the sets of double precision up to its rounding, of its
+/// own dtype.
+void single_precision_takes_the_steps(const std::string &b) {
     const LinearSys sys = aux_system();
     const LinearSys single(sys.A().to(DType::float32), sys.B()->to(DType::float32));
     ReachProblem<> p = aux_problem();
     auto to_single = [](const Zonotope &Z) {
         return Zonotope(Z.center().to(DType::float32), Z.generators().to(DType::float32));
     };
-    p.initial_set = to_single(*p.initial_set);
-    p.input_set = to_single(*p.input_set);
-    const alg::Standard options{.time_step = 0.05, .zonotope_order = 3};
-    alg::StandardStepper<Zonotope> steps(single, p, options);
-    ReachSet<> S;
-    S.time_point.push_back(steps.initial());
-    while (auto step = steps.next()) {
-        S.time_interval.push_back(*step->time_interval);
-        S.time_point.push_back(step->time_point);
+    ReachProblem<> q = p;
+    q.initial_set = to_single(*p.initial_set);
+    q.input_set = to_single(*p.input_set);
+    for (const int order : {2, 50}) {
+        const alg::Standard options{.time_step = 0.05, .zonotope_order = order};
+        const ReachSet<> D = sys.reach(p, options), F = single.reach(q, options);
+        bool close = F.proven && F.time_interval.size() == 20;
+        for (std::size_t k = 0; close && k < 20; ++k) {
+            const Zonotope &Z = F.time_interval[k];
+            close =
+                Z.center().dtype() == DType::float32 && Z.generators().dtype() == DType::float32;
+            // the box in every direction of the axes and one that is not
+            for (const Tensor &d : {Tensor({1.0, 0.0}), Tensor({0.0, 1.0}), Tensor({0.6, -0.8})}) {
+                const double wide = Z.support_function(d.to(DType::float32)).item(),
+                             want = D.time_interval[k].support_function(d).item();
+                close = close && std::abs(wide - want) < 2e-5;
+            }
+        }
+        check(close, b + ": single precision, order " + std::to_string(order));
     }
-    const ReachSet<> R = single.reach(p, options);
-    check(!R.proven && aux_equal(R, S), b + ": single precision takes the recurrence");
 }
 
-/// The recurrence in place of the proven steps warns, once per obstacle in a process.
+/// The recurrence of a polynomial zonotope warns, once in a process; a zonotope never does.
 void the_recurrence_warns_once() {
     std::vector<std::string> told;
     const WarningHandler previous =
         set_warning_handler([&](const Message &m) { told.push_back(m.text); });
-    // without an input, which a batch does not take
-    const LinearSys sys(aux_system().A()), single_sys(sys.A().to(DType::float32));
+    const LinearSys sys(aux_system().A());
     const alg::Standard options{.time_step = 0.05};
     ReachProblem<> one = aux_problem();
     one.input_set = std::nullopt;
-    ReachProblem<> batch = one, single = one;
-    const Zonotope X0 = *one.initial_set;
-    batch.initial_set = Zonotope(X0.center().expand_dims(0), X0.generators().expand_dims(0));
-    single.initial_set =
-        Zonotope(X0.center().to(DType::float32), X0.generators().to(DType::float32));
-    // the proven steps first, then twice each of the others
+    ReachProblem<PolyZonotope> poly;
+    poly.initial_set = PolyZonotope(*one.initial_set);
+    poly.t_final = one.t_final;
+    // the proven steps first, then twice the recurrence
     check(sys.reach(one, options).proven && told.empty(), "the proven steps do not warn");
     for (int i = 0; i < 2; ++i) {
-        check(!sys.reach(batch, options).proven, "a batch is not proven");
-        check(!single_sys.reach(single, options).proven, "single precision is not proven");
+        check(!sys.reach(poly, options).proven, "a polynomial zonotope is not proven");
     }
     set_warning_handler(previous);
-    check(told.size() == 2 && told[0].find("do not take a batch") != std::string::npos &&
-              told[1].find("do not take single precision") != std::string::npos,
-          "one warning for each obstacle");
+    check(told.size() == 1 &&
+              told[0].find("do not take a polynomial zonotope") != std::string::npos,
+          "one warning");
+}
+
+/// The sets of a batch, as values per step: the center, the generators that are not zero, and the
+/// box; the generators that left in some members only are zeros in the batch.
+std::vector<double> aux_member(const ReachSet<> &R, std::size_t k, bool interval) {
+    const Zonotope &Z = interval ? R.time_interval[k] : R.time_point[k + 1];
+    const int64_t n = Z.dim(), box = Z.generators().size(-2) - n;
+    std::vector<double> out = Z.center().data();
+    const std::vector<double> G = Z.generators().data();
+    for (int64_t g = 0; g < box + n; ++g) {
+        const auto row = G.begin() + g * n;
+        if (g >= box || std::any_of(row, row + n, [](double x) { return x != 0; })) {
+            out.insert(out.end(), row, row + n);
+        }
+    }
+    return out;
+}
+
+/// Member i of a batch with one axis.
+ReachSet<> aux_take(const ReachSet<> &R, int64_t i) {
+    auto one = [&](const Zonotope &Z) {
+        return Zonotope(Z.center().take({i}, 0).squeeze(0), Z.generators().take({i}, 0).squeeze(0));
+    };
+    ReachSet<> out;
+    for (const Zonotope &Z : R.time_interval) {
+        out.time_interval.push_back(one(Z));
+    }
+    for (const Zonotope &Z : R.time_point) {
+        out.time_point.push_back(one(Z));
+    }
+    return out;
+}
+
+/// Batches of systems, initial sets and input sets, each of them or all, against single runs.
+void batches_against_single_runs(const std::string &b) {
+    const int64_t members = 4, n = 3;
+    Rng rng(9);
+    auto draw = [&](const Shape &shape, double scale) {
+        return Tensor::from_data(rng.normal(std::size_t(shape.numel()), scale), shape);
+    };
+    // systems of other norms, so of other orders
+    const Tensor sizes = Tensor::from_data({0.01, 0.3, 1.0, 8.0}, {members, 1, 1});
+    const Tensor A = draw({members, n, n}, 1.0).multiply(sizes), B = draw({n, 2}, 0.5);
+    const Zonotope X(draw({members, n}, 1.0), draw({members, 2, n}, 0.1));
+    // input generators along an axis of the input space, one of them zero in a member
+    const Tensor Gu = draw({members, 2, 2}, 0.1).multiply(Tensor({{1.0, 0.0}, {0.0, 1.0}}));
+    const Zonotope U(draw({members, 2}, 0.2),
+                     Gu.multiply(Tensor::from_data({1, 1, 0, 1, 1, 1, 1, 1}, {members, 2, 1})));
+    auto of = [](const Zonotope &Z, int64_t i) {
+        return Zonotope(Z.center().take({i}, 0).squeeze(0), Z.generators().take({i}, 0).squeeze(0));
+    };
+    auto run = [&](const Tensor &matrix, const Zonotope &start, const Zonotope &input) {
+        ReachProblem<> p;
+        p.initial_set = start;
+        p.input_set = input;
+        p.t_final = 0.6;
+        return LinearSys(matrix, B).reach(p, alg::Standard{.time_step = 0.05, .zonotope_order = 4});
+    };
+    // which of the three have a batch: bit 0 the systems, bit 1 the initial sets, bit 2 the inputs
+    const double tol = b == "lean" ? 0.0 : 1e-10;
+    for (int which = 1; which < 8; ++which) {
+        auto A_of = [&](int64_t i) { return A.take({i}, 0).squeeze(0); };
+        const bool a = which % 2 == 1, x = which / 2 % 2 == 1, u = which / 4 == 1;
+        const ReachSet<> all = run(a ? A : A_of(1), x ? X : of(X, 1), u ? U : of(U, 1));
+        const std::string what = b + ": batch " + std::to_string(which);
+        check(all.proven && all.time_interval.size() == 12, what + " is proven");
+        for (int64_t i = 0; i < members; ++i) {
+            const ReachSet<> one = run(A_of(a ? i : 1), of(X, x ? i : 1), of(U, u ? i : 1));
+            const ReachSet<> mine = aux_take(all, i);
+            bool same = true;
+            for (std::size_t k = 0; k < 12; ++k) {
+                for (const bool interval : {true, false}) {
+                    const std::vector<double> p = aux_member(mine, k, interval),
+                                              q = aux_member(one, k, interval);
+                    same = same && p.size() == q.size();
+                    for (std::size_t e = 0; same && e < p.size(); ++e) {
+                        same = std::abs(p[e] - q[e]) <= tol * std::max(1.0, std::abs(q[e]));
+                    }
+                }
+            }
+            check(same, what + ", member " + std::to_string(i) + ": the sets of the single run");
+        }
+    }
+}
+
+/// A member without an enclosure is named.
+void a_batch_names_the_member() {
+    const Tensor A = Tensor::from_data({-1, 0, 0, -1, 1e200, 1e200, 1e200, 1e200}, {2, 2, 2});
+    ReachProblem<> p = aux_problem();
+    p.input_set = std::nullopt;
+    check(test::raises([&] { (void)LinearSys(A).reach(p, alg::Standard{.time_step = 0.05}); },
+                       Error::reach_set_explosion, "(member 1 of the batch)"),
+          "the member without an enclosure is named");
 }
 
 /// x(t) of the rotation from x0 for a constant input u, in closed form.
@@ -360,6 +509,7 @@ void a_weight_bounds_the_errors() {
     p.initial_set = aux_problem().initial_set;
     p.t_final = 100.0;
     const LinearSys sys(Tensor({{-0.01, 1.0}, {-1.0, -0.01}}));
+    // the box is behind the two generators of the initial set
     const ReachSet<> R = sys.reach(p, alg::Standard{.time_step = 0.1});
     const std::vector<double> G = R.time_point.back().generators().data();
     check(G.size() == 8 && G[4] < 1e-9 && G[7] < 1e-9, "the box of the errors stays small");
@@ -374,15 +524,21 @@ int main() {
     {
         const BackendScope lean("lean");
         fixtures_agree();
+        proven_steps_on_every_backend("lean");
+        batches_against_single_runs("lean");
     }
     the_recurrence_warns_once();
     sets_hold_the_solutions();
     test::for_each_backend([](const std::string &b) {
         stiff_steps_take_substeps(b);
         proven_steps_on_every_backend(b);
-        recurrence_for_single_precision(b);
+        batches_against_single_runs(b);
+        a_batch_names_the_member();
+        dense_sets_on_every_backend(b);
+        single_precision_takes_the_steps(b);
         polynomial_zonotopes(b);
     });
+    // one system each, over long horizons
     refuses_on_lean();
     decayed_states_have_sets();
     undamped_systems_stay_tight();

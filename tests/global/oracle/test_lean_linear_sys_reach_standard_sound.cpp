@@ -1,13 +1,14 @@
 // test_lean_linear_sys_reach_standard_sound - alg::Standard's sound steps against CORALean
 //
-// priv_standard_sound_step, the steps of alg::Standard for one system and one zonotope, and
-// sys.reach with alg::Standard, against CORALean's LinearSys.reachStandardSoundFloat, bit for bit
-// at nearest: the output sets over every step and at its end. The fixtures; random systems of one
-// to six states with and without a varying input, an output matrix and an accepted Lyapunov weight,
-// of orders from 0 to 50; many steps whose generators leave in turn, equal metrics among them;
+// The steps of alg::Standard for one system and one zonotope, and sys.reach with alg::Standard,
+// against CORALean's LinearSys.reachStandardSoundFloat at nearest, bit for bit on lean and up to
+// rounding on the other backends: the output sets over every step and at its end. The fixtures;
+// random systems of one to six states with and without a varying input, an output matrix and an
+// accepted Lyapunov weight, of orders from 0 to 50; many steps whose generators leave in turn,
+// equal metrics among them;
 // degenerate systems (no dynamics, a nilpotent matrix, no generators, an input that does not vary,
-// zero outputs, magnitudes near the ends of the doubles); and step sizes that are zero, negative,
-// tiny or too large for an enclosure.
+// zero outputs, magnitudes near the ends of the doubles); step sizes that are zero, negative, tiny
+// or too large for an enclosure; and those that need substeps.
 
 // Authors:       Claude Opus 5.6, Claude Sonnet 5.6
 // Written:       22-December-2026
@@ -34,6 +35,7 @@
 #include "oracle_testing.h"
 #include "testing.h"
 
+#include <cmath>
 #include <cstddef>
 #include <cstdint>
 #include <iostream>
@@ -52,7 +54,8 @@ namespace {
 
 /// What the compared runs contained.
 struct Seen {
-    int64_t runs = 0, none = 0, steps = 0, weighted = 0, reduced = 0, values = 0, public_steps = 0;
+    int64_t runs = 0, none = 0, steps = 0, weighted = 0, reduced = 0, values = 0, public_steps = 0,
+            substeps = 0;
 };
 
 /// The oracle's steps of the case.
@@ -286,6 +289,28 @@ void step_sizes(Seen &seen) {
     });
 }
 
+/// Steps whose series are refused, so that substeps enclose them: every combination of an input, a
+/// constant one and an output matrix, of 6 to 8 halvings, damped so that the numbers stay finite.
+void substeps(test::oracle::Random &rnd, Seen &seen) {
+    for (int i = 0; i < 17; ++i) {
+        const int64_t n = 1 + i % 3;
+        const double size = 40.0 * std::pow(2.0, i / 8);
+        StandardCase c = aux_case("substeps " + std::to_string(i),
+                                  rnd.matrix(n, n) * (0.2 * size) - Tensor::eye(n) * size,
+                                  rnd.matrix(n, 1), rnd.matrix(n, 2) * 0.1, 1.0, 3, 1 + i % 3);
+        if ((i & 3) != 0) {
+            const Tensor GU = rnd.matrix(2, 1 + i % 3) * ((i & 3) == 1 ? 0.0 : 0.1);
+            aux_input(c, rnd.matrix(n, 2), rnd.matrix(2, 1) * ((i & 3) == 2 ? 0.0 : 1.0), GU);
+        }
+        if ((i & 4) != 0) {
+            aux_output(c, rnd.matrix(2, n));
+        }
+        const int64_t before = seen.steps;
+        aux_check_case(c, seen);
+        seen.substeps += seen.steps - before;
+    }
+}
+
 
 // The public call ---------------------------------------------------------------------------------
 
@@ -372,22 +397,29 @@ int main() {
     if (!test::oracle::available()) {
         return 0;
     }
-    test::oracle::run("linearSys.reachStandardSound", [](test::oracle::Random &rnd) {
-        Seen seen;
-        the_fixtures(seen);
-        random_systems(rnd, seen);
-        reductions(seen);
-        degenerate_systems(seen);
-        step_sizes(seen);
-        public_call(rnd, seen);
-        // the runs contain what the header says
-        test::check(seen.none > 0 && seen.weighted > 0 && seen.reduced > 0 && seen.public_steps > 0,
-                    "refused runs, weights, reduced states and public calls");
-        std::cout << test::oracle::pass() << ": " << seen.runs << " runs (" << seen.none
-                  << " without steps, " << seen.weighted << " weighted), " << seen.steps
-                  << " steps (" << seen.reduced << " after a reduction, " << seen.public_steps
-                  << " of sys.reach), " << seen.values << " values\n";
-    });
+    test::oracle::run(
+        "linearSys.reachStandardSound",
+        [](test::oracle::Random &rnd) {
+            Seen seen;
+            the_fixtures(seen);
+            random_systems(rnd, seen);
+            reductions(seen);
+            degenerate_systems(seen);
+            step_sizes(seen);
+            substeps(rnd, seen);
+            public_call(rnd, seen);
+            // the runs contain what the header says
+            test::check(seen.none > 0 && seen.weighted > 0 && seen.reduced > 0 &&
+                            seen.public_steps > 0 && seen.substeps > 100,
+                        "refused runs, weights, reduced states, public calls, substeps");
+            std::cout << test::oracle::pass() << ": " << seen.runs << " runs (" << seen.none
+                      << " without steps, " << seen.weighted << " weighted), " << seen.steps
+                      << " steps (" << seen.reduced << " after a reduction, " << seen.public_steps
+                      << " of sys.reach), " << seen.values << " values\n";
+        },
+        test::oracle::Tolerance{
+            1e-11, "sums in another order: at most some 1e3 terms and steps, each off by "
+                   "2.2e-16 of numbers up to 1e2"});
     return test::finish("lean linearSys reach_standard_sound");
 }
 

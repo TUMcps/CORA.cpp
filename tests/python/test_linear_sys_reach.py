@@ -58,7 +58,6 @@ class ReachSet(unittest.TestCase):
                 np.testing.assert_allclose(zt.generators.numpy(), zn.generators, atol=1e-10)
 
     def test_a_batch_of_sets_equals_a_loop(self):
-        # The loop runs batches of one: a set without a batch takes the proven steps of "standard".
         A, _, _ = system()
         c, G = torch.randn(5, 3, **F64), torch.randn(5, 4, 3, **F64)
         sys = cora.dynamics.LinearSys(A)
@@ -94,31 +93,36 @@ class ReachSet(unittest.TestCase):
             torch.testing.assert_close(systems.time_interval[-1].generators[b],
                                        single.time_interval[-1].generators[0])
 
-    def test_a_batch_is_not_proven_and_says_so(self):
-        # one set takes the proven steps, a batch the recurrence: other sets, the same trajectories
+    def test_a_batch_takes_the_proven_steps(self):
+        # as one set does: the same sets with a batch of one, no warning, and they hold the states
         A, c, G = system()
         sys = cora.dynamics.LinearSys(A)
         one = sys.reach(cora.sets.Zonotope(c, G), time_step=0.1, t_final=1.0)
         batch = sys.reach(cora.sets.Zonotope(c[None], G[None]), time_step=0.1, t_final=1.0)
-        self.assertEqual((one.proven, batch.proven), (True, False))
-        self.assertNotEqual(one.time_interval[0].generators.shape,
-                            batch.time_interval[0].generators.shape[1:])
+        self.assertEqual((one.proven, batch.proven), (True, True))
         corners = c + torch.cartesian_prod(*[torch.tensor([-1.0, 1.0], **F64)] * len(G)) @ G
         for k, (Z1, Zb) in enumerate(zip(one.time_interval, batch.time_interval, strict=True)):
+            torch.testing.assert_close(Zb.center[0], Z1.center, atol=1e-12, rtol=1e-12)
+            torch.testing.assert_close(Zb.generators[0], Z1.generators, atol=1e-12, rtol=1e-12)
             for t in torch.linspace(0.1 * k, 0.1 * (k + 1), 5, **F64):
                 x = corners @ torch.linalg.matrix_exp(A * t).T
                 for d in torch.cat([torch.eye(3, **F64), -torch.eye(3, **F64)]):
-                    top = float((x @ d).max()) - 1e-12
-                    self.assertGreaterEqual(float(Z1.support_function(d)), top)
-                    self.assertGreaterEqual(float(Zb.support_function(d).reshape(())), top)
+                    self.assertGreaterEqual(float(Zb.support_function(d).reshape(())),
+                                            float((x @ d).max()) - 1e-12)
+
+    def test_a_polynomial_zonotope_is_not_proven_and_says_so(self):
         # a process of its own: the warning comes once in each
-        code = ("import torch, cora;"
-                "X = cora.sets.Zonotope(torch.zeros(1, 2).double(), torch.eye(2)[None].double());"
-                "s = cora.dynamics.LinearSys(-torch.eye(2).double());"
+        code = ("import numpy as np, cora;"
+                "Z = cora.sets.Zonotope(np.zeros(2), np.eye(2));"
+                "X = cora.sets.PolyZonotope(Z);"
+                "s = cora.dynamics.LinearSys(-np.eye(2));"
                 "import warnings; warnings.simplefilter('always');"
-                "[s.reach(X, time_step=0.1, t_final=0.2) for _ in range(3)]")
+                "R = [s.reach(X, time_step=0.1, t_final=0.2) for _ in range(3)];"
+                "print(any(r.proven for r in R), s.reach(Z, time_step=0.1, t_final=0.2).proven)")
         run = subprocess.run([executable, "-c", code], capture_output=True, text=True, check=True)
-        self.assertEqual(run.stderr.count("the proven steps do not take a batch"), 1, run.stderr)
+        self.assertEqual(run.stdout.split(), ["False", "True"], run.stderr)
+        self.assertEqual(run.stderr.count("the proven steps do not take a polynomial zonotope"), 1,
+                         run.stderr)
 
     def test_the_algorithms_share_their_time_points(self):
         A, c, G = system()
@@ -126,7 +130,7 @@ class ReachSet(unittest.TestCase):
         s = cora.dynamics.LinearSys(A).reach(Z, time_step=0.1, t_final=1.0, alg="standard")
         w = cora.dynamics.LinearSys(A).reach(Z, time_step=0.1, t_final=1.0, alg="wrapping_free")
         for a, b in zip(s.time_point, w.time_point, strict=True):
-            # the proven steps of "standard" add the box of the rounding errors behind the generators
+            # the proven steps of "standard" add the box of the errors behind the generators
             m = len(b.generators)
             torch.testing.assert_close(a.generators[:m], b.generators, atol=1e-9, rtol=1e-9)
             self.assertLess(float(a.generators[m:].abs().sum()), 1e-9)

@@ -1,11 +1,13 @@
 // test_linear_sys_batch_torch - automatic batching ("vmap"): one call for the batch or per member
 //
 // linear_sys is written for one set and one system, and one call over a batch of sets, of systems,
-// or of both equals one call per member, each a batch of one.
+// or of both equals one call per member, each a batch of one. alg::Standard makes its choices in
+// float64, on the CPU if the device may have none ("mps", which this cannot run); the device
+// "meta", without values, shows where they go.
 
 // Authors:       Claude Opus 5.5, Claude Opus 5.6
 // Written:       02-November-2026
-// Last update:   23-December-2026
+// Last update:   24-December-2026
 // Reviewed:      ---
 
 // CORA authors: Mark Wetzlinger
@@ -19,6 +21,7 @@
 #include "cora/global/tensor/tensor.h"
 #include "cora/sets/zonotope/zonotope.h"
 #include "dynamics/linear_sys/linear_sys_testing.h"
+#include "dynamics/linear_sys/private/priv_batch_series.h"
 #include "testing.h"
 
 #include <cstddef>
@@ -111,6 +114,40 @@ void shapes(const torch::TensorOptions &opts, const std::string &where) {
     check(to_torch(one.time_point[0].center()).size(0) == 1, where + ": a batch of one");
 }
 
+// A Device without float64 ------------------------------------------------------------------------
+
+/// The choices are computed on the device of the sets, but on the CPU for one that may have no
+/// float64: here "meta", whose tensors have no values to copy there. Their results go back in the
+/// type of the sets, never in float64.
+void the_choices_of_a_device() {
+    const auto opts = torch::TensorOptions().dtype(torch::kFloat);
+    const Tensor here = from_torch(torch::ones({2, 1}, opts));
+    const Tensor there = from_torch(torch::ones({2, 1}, opts.device(torch::kMeta)));
+    const Tensor choice = priv_batch_exact(here);
+    check(choice.dtype() == DType::float64 && choice.device() == here.device(),
+          "cpu: a choice in float64");
+    check(test::throws([&] { (void)priv_batch_exact(there); }), "meta: the values go to the CPU");
+    const Tensor back = priv_batch_like(choice, there);
+    check(back.dtype() == DType::float32 && back.device() == "meta" && back.shape() == Shape{2, 1},
+          "meta: the results in the type of the sets");
+}
+
+/// A device without values: numbers get there in its type, and a reach, which reads values, throws.
+void the_device_meta() {
+    const auto opts = torch::TensorOptions().dtype(torch::kFloat).device(torch::kMeta);
+    const Tensor A = from_torch(torch::empty({2, 2}, opts));
+    const Tensor there = Tensor::like(A, {1.0, 2.0}, {2, 1});
+    check(there.device() == "meta" && there.dtype() == DType::float32 &&
+              A.matmul(there).shape() == Shape{2, 1},
+          "meta: numbers move there in the type of the tensor");
+    const Zonotope X0(from_torch(torch::empty({2}, opts)), from_torch(torch::empty({1, 2}, opts)));
+    check(test::throws([&] {
+              (void)LinearSys(A).reach({.initial_set = X0, .t_final = 1.0},
+                                       test::lin::algorithm("standard", 0.1, 3));
+          }),
+          "meta: a reach throws");
+}
+
 } // namespace
 
 
@@ -129,6 +166,8 @@ int main() {
         batches(all[i], names[i]);
         shapes(all[i], names[i]);
     }
+    the_choices_of_a_device();
+    the_device_meta();
     return test::finish("linear_sys batch");
 }
 
