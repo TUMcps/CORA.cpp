@@ -16,7 +16,7 @@
 
 // Authors:       Claude Opus 5.5
 // Written:       21-November-2026
-// Last update:   23-December-2026
+// Last update:   24-December-2026
 // Reviewed:      ---
 
 // CORA.cpp only: Phase 2 of verify's bounding (memory budget, CROWN, slopes, crown-bab)
@@ -153,6 +153,14 @@ void ConZonotopeBounding::aux_optimize(const Tensor &xi, const Tensor &ri, const
                                   ? aux_crown_alpha_excluded(xn, rn, cn, sn, en)
                                   : aux_alpha_excluded(xn, rn, cn, sn, en);
             excluded = priv_put_rows(excluded, near, ex);
+            // the tests' record: the near sets as sets of the batch
+            if (ZonotackTrace *trace = priv_zonotack_trace()) {
+                for (ZonotackTrace::AlphaStep &alpha_step : trace->alpha.back()) {
+                    for (int64_t &set : alpha_step.sets) {
+                        set = near[std::size_t(set)];
+                    }
+                }
+            }
             // the sets the slopes verified
             const std::size_t before = open.size();
             open = priv_where(1.0 - excluded.min(1));
@@ -193,7 +201,15 @@ Tensor ConZonotopeBounding::aux_crown_alpha_excluded(const Tensor &xi, const Ten
 
     // 2. the polytopes the zonotope excludes, and those CROWN's bound with optimized slopes does
     const Tensor ex = excluded.maximum(aux_excluded_lower(zono, ci));
-    return ex.maximum(aux_excluded_lower(aux_crown_lower(out, xi, ri, si, zono, ex, true), ci));
+    const Tensor lower = aux_crown_lower(out, xi, ri, si, zono, ex, true);
+
+    // 3. the tests' record of the bounds, for every set
+    if (priv_zonotack_trace()) {
+        priv_record_alpha(priv_where(ci.ones_like({ci.shape()[0]})), lower);
+    }
+
+    // 4. the polytopes excluded
+    return ex.maximum(aux_excluded_lower(lower, ci));
 }
 
 std::vector<int64_t> ConZonotopeBounding::aux_open_rows(const Tensor &excluded) const {
@@ -373,7 +389,9 @@ Tensor ConZonotopeBounding::aux_alpha_excluded(const Tensor &xi_, const Tensor &
         // every bound is sound: a polytope excluded once stays excluded
         out = net.forward(in.c, in.dr, in.G, si, nullptr, true, &alpha, bounds);
         consider();
-        excluded = excluded.maximum(aux_excluded(out, ci));
+        const Tensor reached = aux_margins(out);
+        priv_record_alpha(rows, reached);
+        excluded = excluded.maximum(aux_excluded_lower(reached, ci));
         result = priv_put_rows(result, rows, excluded);
         const double now = excluded.sum().item();
         if (now > count) {
@@ -454,9 +472,11 @@ std::string ConZonotopeBounding::aux_crown_bab(NnProblem &problem,
                 priv_oom_site("crown_bab_root");
                 const ZonoInput in = net_->input_zonotope(xi, ri);
                 out = net_->forward(in.c, in.dr, in.G, si, nullptr, true);
+                priv_record_layer_bounds(ci, out, *net_, false);
                 if (crown) {
                     aux_relu_bab_crown(xi, ri, si, out, bounds, stats);
                 }
+                priv_record_layer_bounds(ci, out, *net_, true);
                 excluded = aux_excluded(out, ci);
                 break;
             } catch (const std::exception &error) {
@@ -843,7 +863,8 @@ std::vector<int64_t> ConZonotopeBounding::aux_crown_bab_roots(
         at = to;
     }
 
-    // 9. the polytopes that no verified row excludes stay open
+    // 9. the polytopes that no verified row excludes stay open; the tests' record of the bounds
+    priv_record_root(low, open);
     std::vector<int64_t> still;
 
     // 10. a polytope is done once one of its rows is above the margin

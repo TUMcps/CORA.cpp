@@ -21,7 +21,7 @@
 
 // Authors:       Claude Opus 5.5
 // Written:       21-November-2026
-// Last update:   23-December-2026
+// Last update:   24-December-2026
 // Reviewed:      ---
 
 // CORA.cpp only: the loop of CORA's verify, apart from its entry and its problem
@@ -68,12 +68,6 @@ namespace {
 
 constexpr double kInf = std::numeric_limits<double>::infinity();
 constexpr double kNaN = std::numeric_limits<double>::quiet_NaN();
-
-/// The tests' record of the batches (priv_trace_zonotack), none by default.
-ZonotackTrace *&aux_trace() {
-    static ZonotackTrace *trace = nullptr;
-    return trace;
-}
 
 
 // The tests' record of the choices ----------------------------------------------------------------
@@ -242,7 +236,7 @@ bool ConZonotopeBounding::prepare(NnProblem &problem) {
     } else {
         n_relu_ = int64_t(o_.num_relu_constraints);
     }
-    if (ZonotackTrace *trace = aux_trace()) {
+    if (ZonotackTrace *trace = priv_zonotack_trace()) {
         trace->relu_rows = n_relu_;
     }
     // the entries of one set per generator: every layer's values, and a convolution's patches
@@ -337,7 +331,7 @@ std::string ConZonotopeBounding::branch_and_bound(NnProblem &problem, double dea
     net_->deadline = std::min(deadline, problem.deadline);
     found_ = &found;
     stats_ = &stats;
-    if (ZonotackTrace *trace = aux_trace()) {
+    if (ZonotackTrace *trace = priv_zonotack_trace()) {
         trace->choices = NnVerifyChoices();
     }
     // the memory budgets, where they are set
@@ -452,7 +446,7 @@ ConZonotopeBounding::Step ConZonotopeBounding::aux_iteration(const Tensor &xi_, 
     const ZonoNet &net = *net_;
     Step step;
     priv_oom_site("zonotack_batch");
-    if (ZonotackTrace *trace = aux_trace()) {
+    if (ZonotackTrace *trace = priv_zonotack_trace()) {
         trace->choices.splits.emplace_back();
         trace->choices.relu_neurons.emplace_back();
     }
@@ -480,12 +474,13 @@ ConZonotopeBounding::Step ConZonotopeBounding::aux_iteration(const Tensor &xi_, 
         }
         excluded_all = aux_excluded_lower(lower, ci_);
         // the tests' record of the batch
-        if (ZonotackTrace *trace = aux_trace()) {
+        if (ZonotackTrace *trace = priv_zonotack_trace()) {
             trace->x.push_back(xi_);
             trace->r.push_back(ri_);
             trace->cases.push_back(ci_);
             trace->lower.push_back(lower);
             trace->excluded.push_back(excluded_all);
+            trace->alpha.emplace_back();
         }
         // such a set excludes every polytope that is left, its bounds stay
         if (sides) {
@@ -684,7 +679,7 @@ SplitRows ConZonotopeBounding::aux_split_constraints(const Tensor &xi, const Ten
                                ? aux_look_ahead(xi, ri, ci, si, art, all, k)
                                : all.topk(k, 1).second;
         // the chosen neurons in the tests' record
-        if (ZonotackTrace *trace = aux_trace()) {
+        if (ZonotackTrace *trace = priv_zonotack_trace()) {
             std::vector<int64_t> widths;
             widths.reserve(art.out.layers.size());
             for (const ZonoLayerRecord &rec : art.out.layers) {
@@ -729,7 +724,7 @@ SplitRows ConZonotopeBounding::aux_split_constraints(const Tensor &xi, const Ten
         const Tensor top = priv_compute_heuristic(o_.input_split_heuristic, in, Tensor(), 0, false)
                                .topk(nd, 1)
                                .second;
-        if (ZonotackTrace *trace = aux_trace()) {
+        if (ZonotackTrace *trace = priv_zonotack_trace()) {
             aux_record(trace->choices.splits, top, {});
         }
         // the cuts of [-1, 1] into equal pieces
@@ -780,7 +775,7 @@ std::pair<Tensor, Tensor> ConZonotopeBounding::aux_relu_constraints(const Tensor
     const Tensor score = Tensor::concat(scores, 1);
     const int64_t k = std::min(n_relu_, score.shape()[1]);
     const Tensor top = score.topk(k, 1).second;
-    if (ZonotackTrace *trace = aux_trace()) {
+    if (ZonotackTrace *trace = priv_zonotack_trace()) {
         std::vector<int64_t> widths;
         widths.reserve(recs.size());
         for (const ZonoLayerRecord *rec : recs) {
@@ -1257,9 +1252,7 @@ Tensor priv_onehot(const Tensor &idx, int64_t n) {
 }
 
 
-// The tests' record and the registry -------------------------------------------------------------
-
-void priv_trace_zonotack(ZonotackTrace *trace) { aux_trace() = trace; }
+// The registry ------------------------------------------------------------------------------------
 
 void priv_register_zonotack() {
     // 1. the bounding by a conzonotope

@@ -662,6 +662,13 @@
    ]
   },
   {
+   "kind": "test-records",
+   "reason": "the records that tests set before a run and read after it (none by default): they copy numbers of the run, and no number of a result comes from them",
+   "paths": [
+    "src/nn/neural_network/private/priv_verify_trace.cpp"
+   ]
+  },
+  {
    "kind": "plumbing",
    "reason": "class plumbing: accessors and shape queries, forwarding operators, batch masks, the wrapper of a set of unknown class, the declarations of the private helpers",
    "paths": [

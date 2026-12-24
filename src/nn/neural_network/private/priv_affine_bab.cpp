@@ -628,6 +628,9 @@ int priv_affine_bab(const AffineTable &t, const ZonoPropagation &out, const Zono
     // 5. and its offset, and the minimum
     const double c0 = (center - offset).item();
     const double root = c0 - d.abs().sum().item();
+    if (priv_guide_trace()) {
+        priv_record_root({root}, {});
+    }
     // 6. above the margin at the root: no split
     stats["affine_bab_root_margin"] = std::min(
         stats.count("affine_bab_root_margin") ? stats["affine_bab_root_margin"] : kInf, root);
@@ -684,6 +687,9 @@ int priv_affine_bab(const AffineTable &t, const ZonoPropagation &out, const Zono
         held -= N;
         const Tensor low = aux_bound(P, &Ps, part.sg, part.p, part.q,
                                      Ascent{o.steps, o.bisections, o.polyak, o.margin, true});
+        if (priv_guide_trace()) {
+            priv_record_bounds(low.reshape({N, 1}));
+        }
         // open unless its bound is above the margin (not a number: open)
         const std::vector<int64_t> open =
             (1.0 - low.greater(low.full_like({1}, o.margin))).nonzero();
