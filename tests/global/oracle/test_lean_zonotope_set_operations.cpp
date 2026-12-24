@@ -124,7 +124,7 @@ int main() {
         oracle::check(sparse.compact(), lean::Zonotope(sparse).compact("zeros", 0.0));
         // a batch keeps a generator that one member has, the other member a zero there
         const Zonotope full = rnd.zonotope(2, 2);
-        const Tensor G = full.generators();
+        const Tensor &G = full.generators();
         const Zonotope batch(
             Tensor::concat({full.center().expand_dims(0), full.center().expand_dims(0)}, 0),
             Tensor::concat(

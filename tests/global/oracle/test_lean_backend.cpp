@@ -27,6 +27,7 @@
 #include "testing.h"
 
 #include <cmath>
+#include <cstdint>
 #include <string>
 #include <utility>
 
