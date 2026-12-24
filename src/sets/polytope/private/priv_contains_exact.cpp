@@ -2,8 +2,9 @@
 //
 // Every row is decided in exact arithmetic: a_i x <= b_i and ae_i x = be_i, so that both answers
 // are proofs: a point on the boundary is inside, one that misses a row by less than any tolerance
-// is outside. The same code on every backend. Polytope::contains takes it for points at the
-// tolerance 0; "inside" within a larger tolerance carries no certificate.
+// is outside. The same code on every backend. At the tolerance 0 Polytope::contains takes it for
+// the points that priv_contains_points leaves open; "inside" within a larger tolerance carries no
+// certificate.
 //
 // Syntax:
 //           std::vector<double> flags = priv_contains_exact(H, points);
@@ -15,11 +16,11 @@
 // Outputs:
 //           flags - per point 1 if it lies in the polytope, else 0
 //
-// See also: Polytope::contains
+// See also: Polytope::contains, priv_contains_points
 
 // Authors:       Claude Sonnet 5.6
 // Written:       23-December-2026
-// Last update:   ---
+// Last update:   24-December-2026
 // Reviewed:      ---
 
 // CORA.cpp only: CORA decides in floating point, up to a tolerance
@@ -76,10 +77,9 @@ bool aux_holds(const HostH &H, const Row &x, ExactSum &sum) {
 /// offsets of the rows are at most tol and those of the equalities at most tol in magnitude
 /// (A x on columns). At the tolerance 0 the rows are decided in exact arithmetic.
 Tensor priv_flags_in_halfspaces(const Polytope::Constraints &C, const Tensor &points, double tol) {
-    // 1. without a tolerance in exact arithmetic
+    // 1. without a tolerance the flags of the exact arithmetic
     if (tol == 0) {
-        return Tensor::like(points, priv_contains_exact(priv_host_h(C), priv_host_points(points)),
-                            Shape{points.size(0)});
+        return priv_contains_points(C, points);
     }
     // 2. else the points as columns, each in until a row has it out
     const Tensor p = points.matrix_transpose();
