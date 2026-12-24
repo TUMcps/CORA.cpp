@@ -6729,7 +6729,9 @@ PROOF_FILE(
 PROOF_FILE(
     "src/nn/neural_network/private/priv_verify_points.cpp",
     "coracpp/neuralNetwork/verify_points")
-PROOF_FILE("src/nn/neural_network/private/priv_verify_problem.cpp", "nn/neuralNetwork/verify")
+PROOF_FILE(
+    "src/nn/neural_network/private/priv_verify_problem.cpp",
+    "coracpp/neuralNetwork/verify_problem")
 PROOF_FILE(
     "src/nn/neural_network/private/priv_verify_registry.cpp",
     "coracpp/neuralNetwork/verify_registry")

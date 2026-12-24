@@ -2134,6 +2134,7 @@
   "coracpp/neuralNetwork/verify_dual_bound": "property",
   "coracpp/neuralNetwork/verify_loop": "oracle",
   "coracpp/neuralNetwork/verify_points": "property",
+  "coracpp/neuralNetwork/verify_problem": "property",
   "coracpp/neuralNetwork/verify_registry": "property",
   "coracpp/neuralNetwork/verify_relu_bab": "property",
   "coracpp/neuralNetwork/verify_split_heuristics": "property",

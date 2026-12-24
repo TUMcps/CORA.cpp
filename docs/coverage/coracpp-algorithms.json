@@ -230,6 +230,9 @@
   "coracpp/neuralNetwork/verify_points": {
    "description": "The loss of the points that verify's searches propose, and which of them are checked"
   },
+  "coracpp/neuralNetwork/verify_problem": {
+   "description": "The network, the intervals and the polytopes of a property as verify's searches and bounds read them, and the default check of a counterexample"
+  },
   "coracpp/neuralNetwork/verify_registry": {
    "description": "The registries of verify's strategies by name and the clock of its deadlines"
   },

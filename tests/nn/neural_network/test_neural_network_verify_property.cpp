@@ -27,6 +27,7 @@
 // PROPERTY: coracpp/neuralNetwork/verify_relu_bab
 // PROPERTY: coracpp/neuralNetwork/verify_zonotope_bounding
 // PROPERTY: coracpp/neuralNetwork/verify_split_heuristics
+// PROPERTY: coracpp/neuralNetwork/verify_problem
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 

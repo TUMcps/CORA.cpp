@@ -1,4 +1,4 @@
-// priv_verify_problem - an instance prepared once for verify's strategies, and its candidate checks
+// priv_verify_problem - an instance prepared once for verify's strategies, and its confirm check
 //
 // The network goes to the search dtype and to float64 (on the device of the options). The search
 // intervals are the float32 intervals inside the property's (the smallest float32 >= lo, the
@@ -23,8 +23,8 @@
 // Last update:   22-December-2026
 // Reviewed:      ---
 
-// CORA authors: Lukas Koller
-// CORA: nn/@neuralNetwork/verify.m
+// CORA.cpp only: CORA's verify takes the tensors of one interval as arguments
+// CORA.cpp: coracpp/neuralNetwork/verify_problem
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
