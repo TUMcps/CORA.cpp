@@ -37,6 +37,14 @@ class ConPolyZonoQueries(unittest.TestCase):
         self.assertTrue(S.is_intersecting(cora.sets.Interval(np.array([0.0, 0.0]),
                                                              np.array([3.0, 3.0]))))
 
+    # a near partner meets, a far one is proven disjoint
+    def test_is_intersecting_a_set(self):
+        S = square()
+        self.assertTrue(S.is_intersecting(cora.sets.Zonotope(np.zeros(2), np.eye(2))))
+        self.assertFalse(S.is_intersecting(cora.sets.Zonotope(np.array([9.0, 0.0]), np.eye(2))))
+        with self.assertRaises(cora.errors.Noops):
+            S.is_intersecting(cora.sets.Ellipsoid(np.eye(2)))
+
     # a point shifts, a zonotope shrinks, "inner" is refused
     def test_mink_diff(self):
         S = square()

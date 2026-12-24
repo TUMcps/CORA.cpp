@@ -137,6 +137,17 @@ class Taylm {
     /// The model itself.
     Taylm uplus() const { return *this; }
 
+    /// n empty models in n variables: no terms, the remainder [1, 0].
+    static std::vector<Taylm> empty(int64_t n);
+
+    /// Whether the models are proven to be "emptySet" or "point" (tol, default 0).
+    static bool representsa(const std::vector<Taylm> &T, const std::string &type,
+                            Tol tol = std::nullopt);
+
+    /// An "upper" (default) or "lower" bound of dir' x over the models.
+    static double support_function(const std::vector<Taylm> &T, const Tensor &dir,
+                                   const std::string &type = "upper");
+
 
     // Conversions ---------------------------------------------------------------------------------
 

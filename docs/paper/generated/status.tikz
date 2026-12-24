@@ -35,13 +35,13 @@
     major x grid style={draw=black!15, line width=0.4pt}]
 \addplot[draw=none, forget plot] coordinates {(0,0) (0,5)};
 \begin{scope}\clip([yshift=-5.5pt]axis cs:0,0) [rounded corners=1.5pt] -- ([yshift=-5.5pt]axis cs:861,0) -- ([yshift=5.5pt]axis cs:861,0) [sharp corners] -- ([yshift=5.5pt]axis cs:0,0) -- cycle;
-\fill[CORAcolorReachSet] ([yshift=-5.5pt]axis cs:0,0) rectangle ([yshift=5.5pt]axis cs:484,0);
-\fill[CORAcolorReachSet!50!CORAcolorReachSet2] ([yshift=-5.5pt]axis cs:484,0) rectangle ([yshift=5.5pt]axis cs:649,0);
-\fill[CORAcolorReachSet2] ([yshift=-5.5pt]axis cs:649,0) rectangle ([yshift=5.5pt]axis cs:743,0);
-\fill[white] ([yshift=-5.5pt]axis cs:743,0) rectangle ([yshift=5.5pt]axis cs:861,0);
+\fill[CORAcolorReachSet] ([yshift=-5.5pt]axis cs:0,0) rectangle ([yshift=5.5pt]axis cs:487,0);
+\fill[CORAcolorReachSet!50!CORAcolorReachSet2] ([yshift=-5.5pt]axis cs:487,0) rectangle ([yshift=5.5pt]axis cs:652,0);
+\fill[CORAcolorReachSet2] ([yshift=-5.5pt]axis cs:652,0) rectangle ([yshift=5.5pt]axis cs:747,0);
+\fill[white] ([yshift=-5.5pt]axis cs:747,0) rectangle ([yshift=5.5pt]axis cs:861,0);
 \end{scope}
 \draw[black, line width=0.2pt] ([yshift=-5.5pt]axis cs:0,0) [rounded corners=1.5pt] -- ([yshift=-5.5pt]axis cs:861,0) -- ([yshift=5.5pt]axis cs:861,0) [sharp corners] -- ([yshift=5.5pt]axis cs:0,0) -- cycle;
-\node[anchor=west, font=\ttfamily\scriptsize, inner sep=3pt] at (axis cs:861,0) {56\%};
+\node[anchor=west, font=\ttfamily\scriptsize, inner sep=3pt] at (axis cs:861,0) {57\%};
 \begin{scope}\clip([yshift=-5.5pt]axis cs:0,1) [rounded corners=1.5pt] -- ([yshift=-5.5pt]axis cs:154,1) -- ([yshift=5.5pt]axis cs:154,1) [sharp corners] -- ([yshift=5.5pt]axis cs:0,1) -- cycle;
 \fill[CORAcolorReachSet] ([yshift=-5.5pt]axis cs:0,1) rectangle ([yshift=5.5pt]axis cs:37,1);
 \fill[CORAcolorReachSet!50!CORAcolorReachSet2] ([yshift=-5.5pt]axis cs:37,1) rectangle ([yshift=5.5pt]axis cs:73,1);
@@ -84,8 +84,8 @@
 \end{axis}
 \begin{axis}[at={(groups.south west)}, anchor=south west, height=3.0cm, width=0.50\linewidth-2.55cm, xmax=1200, hide axis, clip=false]
 \addplot[draw=none] coordinates {(0,0) (0,5)};
-\node[font=\ttfamily\scriptsize, text=white, inner sep=0pt] at (axis cs:242,0) {484};
-\node[font=\ttfamily\scriptsize, text=black, inner sep=0pt] at (axis cs:566.5,0) {165};
+\node[font=\ttfamily\scriptsize, text=white, inner sep=0pt] at (axis cs:243.5,0) {487};
+\node[font=\ttfamily\scriptsize, text=black, inner sep=0pt] at (axis cs:569.5,0) {165};
 \node[font=\ttfamily\scriptsize, text=black, inner sep=0pt] at (axis cs:144.021,5) {157};
 \end{axis}
 

@@ -169,12 +169,9 @@ auto aux_plus(const ConPolyZono &S, const py::object &T) {
     return S.plus(point_of(T, "the point"));
 }
 
-/// ConPolyZono `is_intersecting` for Python: a polytope or an interval.
-auto aux_is_intersecting(const ConPolyZono &P, const py::object &S, Tol tol) {
-    if (py::isinstance<Interval>(S)) {
-        return P.is_intersecting(py::cast<Interval>(S), tol);
-    }
-    return P.is_intersecting(py::cast<Polytope>(S), tol);
+/// ConPolyZono `is_intersecting` for Python: any set it has a test for.
+auto aux_is_intersecting(const ConPolyZono &P, const ContSet &S, Tol tol) {
+    return P.is_intersecting(S, tol);
 }
 
 /// ConPolyZono `mink_diff` for Python.
@@ -317,7 +314,7 @@ void bind_con_poly_zono(py::module_ &m) {
         .def_static("origin", &ConPolyZono::origin, py::arg("n"), docs::ConPolyZono_origin)
         .def("plus", &aux_plus, py::arg("S"), docs::ConPolyZono_plus_ConPolyZono)
         .def("is_intersecting", &aux_is_intersecting, py::arg("S"), py::arg("tol") = py::none(),
-             docs::ConPolyZono_is_intersecting_Polytope_Tol)
+             docs::ConPolyZono_is_intersecting_ContSet_Tol)
         .def("mink_diff", &aux_mink_diff, py::arg("S2"), py::arg("method") = py::none(),
              docs::ConPolyZono_mink_diff)
         .def("quad_map", &aux_quad_map, py::arg("Q"), docs::ConPolyZono_quad_map)

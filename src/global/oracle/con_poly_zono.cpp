@@ -30,6 +30,7 @@
 #include "cora/global/oracle/polytope.h"
 #include "cora/global/oracle/request.h"
 #include "cora/global/oracle/taylm.h"
+#include "cora/global/oracle/zono_bundle.h"
 #include "cora/global/oracle/zonotope.h"
 #include "cora/sets/capsule/capsule.h"
 #include "cora/sets/con_poly_zono/con_poly_zono.h"
@@ -39,6 +40,7 @@
 #include "cora/sets/poly_level_set/poly_level_set.h"
 #include "cora/sets/poly_zonotope/poly_zonotope.h"
 #include "cora/sets/polytope/polytope.h"
+#include "cora/sets/zono_bundle/zono_bundle.h"
 #include "cora/sets/zonotope/zonotope.h"
 
 #include <array>
@@ -146,6 +148,36 @@ bool ConPolyZono::is_intersecting(const cora::sets::Polytope &P) const {
 
 bool ConPolyZono::is_intersecting(const cora::sets::Interval &I) const {
     return ask("conPolyZono.isIntersecting", {{"cPZ", *this}, {"I", Interval(I)}})
+        .get<bool>("value");
+}
+
+bool ConPolyZono::is_intersecting(const cora::sets::Zonotope &S) const {
+    return ask("conPolyZono.isIntersecting", {{"cPZ", *this}, {"Z", Zonotope(S)}})
+        .get<bool>("value");
+}
+
+bool ConPolyZono::is_intersecting(const cora::sets::ConZonotope &S) const {
+    return ask("conPolyZono.isIntersecting", {{"cPZ", *this}, {"cZ", ConZonotope(S)}})
+        .get<bool>("value");
+}
+
+bool ConPolyZono::is_intersecting(const cora::sets::ZonoBundle &S) const {
+    return ask("conPolyZono.isIntersecting", {{"cPZ", *this}, {"zB", ZonoBundle(S)}})
+        .get<bool>("value");
+}
+
+bool ConPolyZono::is_intersecting(const cora::sets::PolyZonotope &S) const {
+    return ask("conPolyZono.isIntersecting", {{"cPZ", *this}, {"pZ", PolyZonotope(S)}})
+        .get<bool>("value");
+}
+
+bool ConPolyZono::is_intersecting(const cora::sets::ConPolyZono &S) const {
+    return ask("conPolyZono.isIntersecting", {{"cPZ", *this}, {"cPZ2", ConPolyZono(S)}})
+        .get<bool>("value");
+}
+
+bool ConPolyZono::is_intersecting(const cora::sets::Capsule &S) const {
+    return ask("conPolyZono.isIntersecting", {{"cPZ", *this}, {"C", Capsule(S)}})
         .get<bool>("value");
 }
 

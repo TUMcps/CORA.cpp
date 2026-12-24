@@ -21,8 +21,12 @@
 #include "cora/global/tensor/tensor.h"
 #include "cora/sets/capsule/capsule.h"
 #include "cora/sets/con_poly_zono/con_poly_zono.h"
+#include "cora/sets/con_zonotope/con_zonotope.h"
+#include "cora/sets/cont_set/cont_set.h"
 #include "cora/sets/interval/interval.h"
+#include "cora/sets/poly_zonotope/poly_zonotope.h"
 #include "cora/sets/polytope/polytope.h"
+#include "cora/sets/zono_bundle/zono_bundle.h"
 #include "cora/sets/zonotope/zonotope.h"
 #include "oracle_testing.h"
 #include "testing.h"
@@ -33,6 +37,20 @@ using namespace cora;
 using namespace cora::sets;
 
 namespace oracle = test::oracle;
+
+// ----------------------------------------  AUXILIARY  ----------------------------------------- //
+
+namespace {
+
+/// The verdict against the partner is the oracle's; a partner 100 away is proven disjoint.
+template <class Partner>
+void aux_partner(const ConPolyZono &S, const lean::ConPolyZono &L, const Partner &T, double shift) {
+    const bool mine = S.is_intersecting(static_cast<const ContSet &>(T));
+    oracle::check(mine, L.is_intersecting(T));
+    test::check(shift == 0.0 || !mine, "a partner far away is disjoint");
+}
+
+} // namespace
 
 
 // ===========================================  MAIN  =========================================== //
@@ -67,6 +85,21 @@ int main() {
         }
     });
     test::check(met > 0 && missed > 0, "both verdicts occur");
+    // every other partner, near the set and far from it: the verdicts of the linear program
+    oracle::run("conPolyZonoPartners", [](oracle::Random &rnd) {
+        const ConPolyZono S = oracle::con_poly_zono(rnd, {2, 4, 3, 2, 2, 3});
+        const lean::ConPolyZono L(S);
+        for (const double shift : {0.0, 100.0}) {
+            const Tensor by = Tensor::ones({2}) * shift + S.c();
+            const Zonotope Z = rnd.zonotope(2, 3) * 0.1 + by;
+            aux_partner(S, L, Z, shift);
+            aux_partner(S, L, ConZonotope(Z), shift);
+            aux_partner(S, L, ZonoBundle({Z, Z}), shift);
+            aux_partner(S, L, PolyZonotope(Z), shift);
+            aux_partner(S, L, ConPolyZono(Z), shift);
+            aux_partner(S, L, Capsule(by, rnd.point(2) * 0.1, 0.1), shift);
+        }
+    });
     // the difference with a zonotope and with the hull of three points
     oracle::run("conPolyZonoMinkDiff", [](oracle::Random &rnd) {
         const ConPolyZono S = oracle::con_poly_zono(rnd, {2, 3, 3, 1, 1, 2});

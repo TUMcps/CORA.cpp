@@ -86,6 +86,7 @@ class ConPolyZono;
 class ConZonotope;
 class EmptySet;
 class Fullspace;
+class LevelSet;
 
 class Capsule;
 class PolyZonotope;
@@ -238,6 +239,9 @@ class Polytope : public ContSet {
     /// Error::special_error.
     ConZonotope con_zonotope(const std::string &method = "exact:supportFunc",
                              const std::optional<Interval> &box = std::nullopt) const;
+
+    /// The same set as a level set of its rows (two for an equality row). Not a batch.
+    LevelSet level_set() const;
 
     /// An ellipsoid that encloses the bounded set: "outer" (default; the
     /// covariance ellipsoid of the vertices); "outer:min-vol" and "inner" are Error::not_supported

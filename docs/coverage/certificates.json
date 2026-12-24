@@ -803,7 +803,8 @@
    "handler": "src/CORALean/Examples/Oracle/Ops/ConPolyZonoOps.lean: handleConPolyZonoOp",
    "lean": [
     "Float.step_disjointRows",
-    "Float.step_zonoBound"
+    "Float.step_zonoBound",
+    "Float.ConZonotope.isDisjointLP"
    ],
    "theorems": [
     {
@@ -817,10 +818,14 @@
     {
      "name": "CORALean.Float.ConPolyZono.polyZonotope_contains",
      "states": "encloses (contains)"
+    },
+    {
+     "name": "CORALean.Float.ConZonotope.isDisjointLP_sound",
+     "states": "sound verdict"
     }
    ],
    "status": "proven",
-   "note": "false proves the sets disjoint: the rows against the zonotope of the set without its constraint.",
+   "note": "false proves the sets disjoint: rows against the zonotope of the set without its constraint; the other partners by a verified separating direction.",
    "tests": [
     "tests/global/oracle/test_lean_con_poly_zono_queries.cpp"
    ],
@@ -13707,6 +13712,26 @@
     "contSet/polytope/priv_compact_nD"
    ]
   },
+  "polytope.levelSet": {
+   "handler": "src/CORALean/Examples/Oracle/Ops/PolytopeOps.lean: handlePolytopeOp",
+   "lean": [
+    "Float.HPolytope.levelSet"
+   ],
+   "theorems": [
+    {
+     "name": "CORALean.Float.HPolytope.levelSet_exact",
+     "states": "exact"
+    }
+   ],
+   "status": "proven",
+   "note": "the rows of the polytope as the constraints A x - b <= 0, each equality row from both sides; the set is the polytope.",
+   "tests": [
+    "tests/global/oracle/test_lean_polytope_level_set.cpp"
+   ],
+   "rows": [
+    "contSet/polytope/levelSet"
+   ]
+  },
   "polytope.lift": {
    "handler": "src/CORALean/Examples/Oracle/Ops/PolytopeOps.lean: handlePolytopeOp",
    "lean": [
@@ -16002,6 +16027,25 @@
     "contSet/taylm/det"
    ]
   },
+  "taylm.empty": {
+   "handler": "src/CORALean/Examples/Oracle/Ops/TaylmOps.lean: handleTaylmOp",
+   "lean": [
+    "Float.Taylm.empty"
+   ],
+   "theorems": [
+    {
+     "name": "CORALean.Float.Taylm.empty_exact",
+     "states": "exact"
+    }
+   ],
+   "status": "proven",
+   "tests": [
+    "tests/global/oracle/test_lean_taylm_queries.cpp"
+   ],
+   "rows": [
+    "contSet/taylm/empty"
+   ]
+  },
   "taylm.exp": {
    "handler": "src/CORALean/Examples/Oracle/Ops/TaylmOps.lean: handleTaylmOp",
    "lean": [
@@ -16296,6 +16340,30 @@
    ],
    "rows": [
     "contSet/taylm/rdivide"
+   ]
+  },
+  "taylm.representsa": {
+   "handler": "src/CORALean/Examples/Oracle/Ops/TaylmOps.lean: handleTaylmOp",
+   "lean": [
+    "Float.Taylm.representsa_emptySet",
+    "Float.Taylm.representsa_point"
+   ],
+   "theorems": [
+    {
+     "name": "CORALean.Float.Taylm.representsa_emptySet_sound",
+     "states": "sound verdict"
+    },
+    {
+     "name": "CORALean.Float.Taylm.representsa_point_sound",
+     "states": "sound verdict"
+    }
+   ],
+   "status": "proven",
+   "tests": [
+    "tests/global/oracle/test_lean_taylm_queries.cpp"
+   ],
+   "rows": [
+    "contSet/taylm/representsa"
    ]
   },
   "taylm.sin": {
@@ -26494,6 +26562,20 @@
     }
    }
   },
+  "tests/global/oracle/test_lean_polytope_level_set.cpp": {
+   "ops": [
+    "polytope.levelSet"
+   ],
+   "certified": true,
+   "rows": {
+    "contSet/polytope/levelSet": {
+     "ops": [
+      "polytope.levelSet"
+     ],
+     "certified": true
+    }
+   }
+  },
   "tests/global/oracle/test_lean_polytope_maps.cpp": {
    "ops": [
     "polytope.compact",
@@ -28402,6 +28484,27 @@
       "taylm.polyZonotope"
      ],
      "certified": false
+    }
+   }
+  },
+  "tests/global/oracle/test_lean_taylm_queries.cpp": {
+   "ops": [
+    "taylm.empty",
+    "taylm.representsa"
+   ],
+   "certified": true,
+   "rows": {
+    "contSet/taylm/empty": {
+     "ops": [
+      "taylm.empty"
+     ],
+     "certified": true
+    },
+    "contSet/taylm/representsa": {
+     "ops": [
+      "taylm.representsa"
+     ],
+     "certified": true
     }
    }
   },

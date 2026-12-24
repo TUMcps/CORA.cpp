@@ -19,6 +19,7 @@
 #include "cora/sets/empty_set/empty_set.h"
 #include "cora/sets/fullspace/fullspace.h"
 #include "cora/sets/interval/interval.h"
+#include "cora/sets/level_set/level_set.h"
 #include "cora/sets/poly_zonotope/poly_zonotope.h"
 #include "cora/sets/polytope/polytope.h"
 #include "cora/sets/zono_bundle/zono_bundle.h"
@@ -289,6 +290,7 @@ void bind_polytope(py::module_ &m) {
             py::arg("box") = py::none(), docs::Polytope_con_zonotope)
         .def("con_poly_zono", &Polytope::con_poly_zono, docs::Polytope_con_poly_zono)
         .def("poly_zonotope", &Polytope::poly_zonotope, docs::Polytope_poly_zonotope)
+        .def("level_set", &Polytope::level_set, docs::Polytope_level_set)
         .def("ellipsoid", &Polytope::ellipsoid, py::arg("method") = "outer",
              docs::Polytope_ellipsoid)
         .def("zono_bundle", &Polytope::zono_bundle, docs::Polytope_zono_bundle)

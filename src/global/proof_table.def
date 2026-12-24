@@ -153,7 +153,7 @@ PROOF_OP(
     proven,
     "",
     "CORALean.Float.step_disjointRows_sound;CORALean.Float.step_zonoBound_le;CORALean.Float."
-    "ConPolyZono.polyZonotope_contains",
+    "ConPolyZono.polyZonotope_contains;CORALean.Float.ConZonotope.isDisjointLP_sound",
     "only the answer false is a proof")
 PROOF_OP("conPolyZono.isequal", proven, "", "CORALean.Float.ConPolyZono.isequal_sound", "")
 PROOF_OP("conPolyZono.linComb", proven, "", "CORALean.Float.ConPolyZono.linComb_outer", "")
@@ -2283,6 +2283,7 @@ PROOF_OP("polytope.isFullDim", proven, "", "CORALean.Float.VPolytope.isFullDim_s
 PROOF_OP("polytope.isIntersecting", proven, "", "CORALean.Float.step_disjointRows_sound", "")
 PROOF_OP("polytope.isequal", unproven, "no theorem about `Float.HPolytope.isequal`", "", "")
 PROOF_OP("polytope.keepRows", proven, "", "CORALean.LinProg.keepRowsCertified_exact", "")
+PROOF_OP("polytope.levelSet", proven, "", "CORALean.Float.HPolytope.levelSet_exact", "")
 PROOF_OP(
     "polytope.lift",
     proven,
@@ -2714,6 +2715,7 @@ PROOF_OP(
     "CORALean.Float.Taylm.elemLagrange_outer",
     "arguments of magnitude at most 2^25")
 PROOF_OP("taylm.det", proven, "", "CORALean.Float.Taylm.detMerged_outer", "")
+PROOF_OP("taylm.empty", proven, "", "CORALean.Float.Taylm.empty_exact", "")
 PROOF_OP(
     "taylm.exp",
     proven,
@@ -2756,6 +2758,13 @@ PROOF_OP(
 PROOF_OP("taylm.power", proven, "", "CORALean.Float.Taylm.powBinary_outer", "")
 PROOF_OP("taylm.prod", proven, "", "CORALean.Float.Taylm.prodMerged_outer", "")
 PROOF_OP("taylm.rdivide", proven, "", "CORALean.Float.Taylm.rdivideLagrange_outer", "")
+PROOF_OP(
+    "taylm.representsa",
+    proven,
+    "",
+    "CORALean.Float.Taylm.representsa_emptySet_sound;CORALean.Float.Taylm.representsa_point_"
+    "sound",
+    "")
 PROOF_OP("taylm.sin", proven, "", "CORALean.Float.Taylm.elemLagrange_outer", "")
 PROOF_OP(
     "taylm.sinh",
@@ -3494,7 +3503,8 @@ PROOF_ROW(
     "contSet/conPolyZono/isIntersecting_",
     "",
     "conPolyZono.isIntersecting",
-    "only the answer false is certified (disjoint)")
+    "only the answer false is certified (disjoint); against sets other than polytopes and "
+    "intervals the verdicts of the linear programs are compared")
 PROOF_ROW("contSet/conPolyZono/isequal", "", "conPolyZono.isequal", "")
 PROOF_ROW(
     "contSet/conPolyZono/lift_",
@@ -4142,6 +4152,7 @@ PROOF_ROW("contSet/polytope/isBounded", "", "polytope.isBounded", "")
 PROOF_ROW("contSet/polytope/isFullDim", "", "polytope.isFullDim", "")
 PROOF_ROW("contSet/polytope/isIntersecting_", "", "polytope.isIntersecting", "")
 PROOF_ROW("contSet/polytope/isequal", "", "polytope.isequal", "")
+PROOF_ROW("contSet/polytope/levelSet", "", "polytope.levelSet", "")
 PROOF_ROW("contSet/polytope/lift_", "", "polytope.lift", "")
 PROOF_ROW("contSet/polytope/minkDiff", "", "polytope.minkDiffCora", "")
 PROOF_ROW("contSet/polytope/minus", "", "polytope.minus", "")
@@ -4224,6 +4235,7 @@ PROOF_ROW("contSet/taylm/conPolyZono", "", "taylm.conPolyZono", "")
 PROOF_ROW("contSet/taylm/cos", "", "taylm.cos", "")
 PROOF_ROW("contSet/taylm/cosh", "", "taylm.cosh", "")
 PROOF_ROW("contSet/taylm/det", "", "taylm.det", "")
+PROOF_ROW("contSet/taylm/empty", "", "taylm.empty", "")
 PROOF_ROW("contSet/taylm/exp", "", "taylm.exp", "")
 PROOF_ROW(
     "contSet/taylm/interval",
@@ -4248,6 +4260,7 @@ PROOF_ROW("contSet/taylm/polyZonotope", "", "taylm.polyZonotope", "")
 PROOF_ROW("contSet/taylm/power", "", "taylm.power", "")
 PROOF_ROW("contSet/taylm/prod", "", "taylm.prod", "")
 PROOF_ROW("contSet/taylm/rdivide", "", "taylm.rdivide", "")
+PROOF_ROW("contSet/taylm/representsa", "", "taylm.representsa", "'emptySet' and 'point'")
 PROOF_ROW("contSet/taylm/sin", "", "taylm.sin", "")
 PROOF_ROW("contSet/taylm/sinh", "", "taylm.sinh", "")
 PROOF_ROW("contSet/taylm/sqrt", "", "taylm.sqrt", "")
@@ -7614,6 +7627,7 @@ PROOF_FILE("src/sets/polytope/is_full_dim_subspace.cpp", "coracpp/polytope/full_
 PROOF_FILE("src/sets/polytope/is_intersecting.cpp", "contSet/polytope/isIntersecting_")
 PROOF_FILE("src/sets/polytope/isequal.cpp", "contSet/polytope/isequal")
 PROOF_FILE("src/sets/polytope/less_equal.cpp", "contSet/polytope/le")
+PROOF_FILE("src/sets/polytope/level_set.cpp", "contSet/polytope/levelSet")
 PROOF_FILE("src/sets/polytope/lift.cpp", "contSet/polytope/lift_")
 PROOF_FILE("src/sets/polytope/linear_map.cpp", "contSet/polytope/mtimes")
 PROOF_FILE("src/sets/polytope/linear_programs.cpp", "coracpp/polytope/box_programs")
@@ -7721,6 +7735,7 @@ PROOF_FILE("src/sets/taylm/cos.cpp", "contSet/taylm/cos")
 PROOF_FILE("src/sets/taylm/cosh.cpp", "contSet/taylm/cosh")
 PROOF_FILE("src/sets/taylm/det.cpp", "contSet/taylm/det")
 PROOF_FILE("src/sets/taylm/embedded.cpp", "coracpp/taylm/embedded")
+PROOF_FILE("src/sets/taylm/empty.cpp", "contSet/taylm/empty")
 PROOF_FILE("src/sets/taylm/evaluate.cpp", "coracpp/taylm/evaluate")
 PROOF_FILE("src/sets/taylm/exp.cpp", "contSet/taylm/exp")
 PROOF_FILE("src/sets/taylm/from_interval.cpp", "coracpp/taylm/from_sets")
@@ -7744,10 +7759,12 @@ PROOF_FILE("src/sets/taylm/private/priv_unit.cpp", "coracpp/taylm/embedded")
 PROOF_FILE("src/sets/taylm/prod.cpp", "contSet/taylm/prod")
 PROOF_FILE("src/sets/taylm/rdivide.cpp", "contSet/taylm/mrdivide contSet/taylm/rdivide")
 PROOF_FILE("src/sets/taylm/reexpand.cpp", "contSet/taylm/reexpand")
+PROOF_FILE("src/sets/taylm/representsa.cpp", "contSet/taylm/representsa")
 PROOF_FILE("src/sets/taylm/sin.cpp", "contSet/taylm/sin")
 PROOF_FILE("src/sets/taylm/sinh.cpp", "contSet/taylm/sinh")
 PROOF_FILE("src/sets/taylm/sqrt.cpp", "contSet/taylm/sqrt")
 PROOF_FILE("src/sets/taylm/sum.cpp", "contSet/taylm/sum")
+PROOF_FILE("src/sets/taylm/support_function.cpp", "contSet/taylm/supportFunc_")
 PROOF_FILE("src/sets/taylm/tan.cpp", "contSet/taylm/tan")
 PROOF_FILE("src/sets/taylm/tanh.cpp", "contSet/taylm/tanh")
 PROOF_FILE("src/sets/taylm/taylm.cpp", "contSet/taylm/dim contSet/taylm/taylm")

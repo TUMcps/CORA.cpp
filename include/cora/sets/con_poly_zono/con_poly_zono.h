@@ -248,6 +248,10 @@ class ConPolyZono : public ContSet {
     bool is_intersecting(const Polytope &P, Tol tol = std::nullopt) const;
     bool is_intersecting(const Interval &I, Tol tol = std::nullopt) const;
 
+    /// The same against a zonotope, constrained zonotope, bundle, (constrained) polynomial
+    /// zonotope or capsule, by a linear program; false is certain. Also polytope and interval.
+    bool is_intersecting(const ContSet &S, Tol tol = std::nullopt) const;
+
 
     /// Whether the stored data agree within tol, field by field.
     bool isequal(const ConPolyZono &S, Tol tol = std::nullopt) const;

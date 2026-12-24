@@ -33,6 +33,7 @@
 #include "cora/global/oracle/poly_zonotope.h"
 #include "cora/global/oracle/taylm.h"
 #include "cora/global/oracle/tensor.h"
+#include "cora/global/oracle/zono_bundle.h"
 #include "cora/global/oracle/zonotope.h"
 #include "cora/sets/capsule/capsule.h"
 #include "cora/sets/con_poly_zono/con_poly_zono.h"
@@ -41,6 +42,7 @@
 #include "cora/sets/interval/interval.h"
 #include "cora/sets/poly_zonotope/poly_zonotope.h"
 #include "cora/sets/polytope/polytope.h"
+#include "cora/sets/zono_bundle/zono_bundle.h"
 #include "cora/sets/zonotope/zonotope.h"
 
 #include <cstdint>
@@ -80,6 +82,12 @@ class ConPolyZono {
     /// proves them disjoint.
     bool is_intersecting(const cora::sets::Polytope &P) const;
     bool is_intersecting(const cora::sets::Interval &I) const;
+    bool is_intersecting(const cora::sets::Zonotope &Z) const;
+    bool is_intersecting(const cora::sets::ConZonotope &cz) const;
+    bool is_intersecting(const cora::sets::ZonoBundle &zB) const;
+    bool is_intersecting(const cora::sets::PolyZonotope &pZ) const;
+    bool is_intersecting(const cora::sets::ConPolyZono &cPZ2) const;
+    bool is_intersecting(const cora::sets::Capsule &C) const;
 
     /// The difference with a zonotope (`conPolyZono.minkDiff`) and with the hull of the vertex
     /// columns V (n, k) (`conPolyZono.minkDiffV`).
