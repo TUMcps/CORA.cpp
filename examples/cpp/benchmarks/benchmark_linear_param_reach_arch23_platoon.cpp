@@ -4,14 +4,13 @@
 // platoon of three cars whose communication may fail, a controlled system A_c and an
 // uncontrolled one A_n. PLAA01 lets the system switch arbitrarily, as the matrix zonotope
 // (A_c + A_n) / 2 +- (A_c - A_n) / 2 with constant parameters; PLAN01 the same with varying
-// parameters, then reaches on from an enlargement of the last set until a set holds it (an
-// invariant). PLAD01 switches every 5 s, c, n, c, n, with two linear systems. Every time-interval
-// set must keep x1, x4 and x7 above -bound. As the script, PLAD01-BND30 checks only the first
-// set of each of its four reach calls (length(R(i)) is 1). PLAN01 reaches with zonotope order 500
-// and 4 Taylor terms where the script has 400 and 3: the 50 s stay above -48.06, proven (CORALean's
-// reachZonoVaryingFloat). The invariant stage for all later times is not proven: it tests the
-// containment of projections (aux_in_via_proj), which proves none of the set. It reads -48.6
-// (verdict 1).
+// parameters for all times. PLAD01 switches every 5 s, c, n, c, n, with two linear systems. Every
+// time-interval set must keep x1, x4 and x7 above -bound. As the script, PLAD01-BND30 checks only
+// the first set of each of its four reach calls (length(R(i)) is 1). PLAN01 reaches 50 s with
+// zonotope order 500 and 4 Taylor terms where the script has 400 and 3, then holds all later times
+// by a box that the sets from it return to after 15 s (LinParamStandard::invariant_box; CORALean's
+// reachZonoUnboundedFloat). Both parts are proven; the script's invariant instead tests the
+// containment of projections, which proves none of the set.
 //
 // Syntax:
 //           build/core/benchmarks/benchmark_linear_param_reach_arch23_platoon [instance ...]
@@ -40,7 +39,6 @@
 
 #include <algorithm>
 #include <chrono>
-#include <cstdint>
 #include <iostream>
 #include <limits>
 #include <optional>
@@ -155,49 +153,22 @@ bool aux_plad(bool bnd42) {
     return aux_above(checked, bnd42 ? 42 : 30);
 }
 
-/// Whether every projection of Z1 onto two axes contains that of Z2 (the script's
-/// aux_inViaProj: its comment says Z1 in Z2, its call contains(Z1proj, Z2proj) the converse).
-bool aux_in_via_proj(const Zonotope &Z1, const Zonotope &Z2) {
-    const int64_t n = Z1.dim();
-    for (int64_t i = 0; i < n; ++i) {
-        for (int64_t j = i + 1; j < n; ++j) {
-            if (!Z1.project({i, j}).as<Zonotope>().contains(Z2.project({i, j}).as<Zonotope>())) {
-                return false;
-            }
-        }
-    }
-    return true;
-}
-
-/// PLAN01: 50 s with varying parameters, then the sets from 1.01 times the last until a set
-/// holds that start set in every projection (the script's aux_reachInv).
+/// PLAN01: varying parameters for all times. The first 50 s, then 15 s more, after which the sets
+/// repeat: a box twice the hull of the first 50 s holds the initial set and is returned to.
 bool aux_plan() {
-    const LinParamSys sys = aux_switching(ParamType::varying);
     alg::LinParamStandard a;
     a.intermediate_terms = 3;
     a.time_step = 0.01;
     a.zonotope_order = 500; // the script's 400 does not verify
     a.taylor_terms = 4;     // the script's 3 leaves the tail of e^{A dt} too wide
     a.comp_time_point = false;
-    const ReachSet<> R = sys.reach({aux_R0(), aux_U(), 50}, a);
-    double low = aux_lowest(R.time_interval);
-    std::cerr << "  reach: lowest x1, x4, x7 " << low << '\n';
-    // the invariant: the steps from the enlarged last set, the input without its center
-    const Zonotope R0 = R.time_interval.back().reduce(400).enlarge(1.01).as<Zonotope>();
-    a.zonotope_order = 800;
-    const Zonotope U = aux_U();
-    const Tensor &u = U.center(); // the input center
-    LinParamStep step = sys.init_reach(R0, U - U.center(), u, a);
-    constexpr int kMaxSteps = 1000000; // the script has no bound
-    for (int k = 0; k < kMaxSteps; ++k) {
-        low = std::min(low, aux_lowest({step.time_interval}));
-        step = sys.post(step, a);
-        if (aux_in_via_proj(step.time_interval, R0)) {
-            std::cerr << "  invariant after " << k + 1 << " steps; lowest " << low << '\n';
-            return low >= -50;
-        }
-    }
-    CORA_FAIL(Error::wrong_value, "PLAN01: the sets do not hold the start set after 10^6 steps");
+    a.invariant_box = matrix(
+        2, 9, {-73, -33, -43, -90, -58, -74, -70, -55, -30, 51, 33, 35, 75, 58, 66, 70, 55, 22});
+    a.invariant_steps = 1500;
+    const ReachSet<> R = aux_switching(ParamType::varying).reach({aux_R0(), aux_U(), 50}, a);
+    const double low = aux_lowest(R.time_interval);
+    std::cerr << "  lowest x1, x4, x7 " << low << '\n';
+    return low >= -50;
 }
 
 } // namespace

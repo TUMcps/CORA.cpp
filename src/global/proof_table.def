@@ -4704,6 +4704,7 @@ PROOF_FILE(
 PROOF_FILE("src/dynamics/lin_param_sys/init_reach.cpp", "contDynamics/linParamSys/initReach")
 PROOF_FILE("src/dynamics/lin_param_sys/lin_param_sys.cpp", "contDynamics/linParamSys/linParamSys")
 PROOF_FILE("src/dynamics/lin_param_sys/post.cpp", "contDynamics/linParamSys/post")
+PROOF_FILE("src/dynamics/lin_param_sys/private/priv_all_times.cpp", "contDynamics/linParamSys/post")
 PROOF_FILE(
     "src/dynamics/lin_param_sys/private/priv_input_solution.cpp",
     "contDynamics/linParamSys/priv_inputSolution contDynamics/linParamSys/priv_inputTie")

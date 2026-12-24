@@ -16,6 +16,13 @@
 //           intermediate_terms - the terms of the series kept as a matrix zonotope; >= 2; default:
 //             2
 //           comp_time_point - whether the sets at the step times are computed; default: true
+//           invariant_box - tensor (2, n), lower and upper bounds; only for varying parameters:
+//             time_interval then has invariant_steps further sets, and the state at every time
+//             after the last of them lies in one of those further sets; Error::wrong_value is
+//             raised if the box does not hold the initial set or the sets from it do not return
+//             to it; default: none
+//           invariant_steps - the steps after which the sets from the box return to it; >= 1 with
+//             invariant_box, else 0; default: 0
 //
 // See also: lin_param_sys.h, standard.h
 //
@@ -36,7 +43,9 @@
 #include "cora/dynamics/dynamics/algorithms/common_options.h"
 #include "cora/dynamics/dynamics/cont_dynamics.h"
 #include "cora/global/options.h"
+#include "cora/global/tensor/tensor.h"
 
+#include <optional>
 #include <tuple>
 
 namespace cora::dynamics {
@@ -52,6 +61,10 @@ struct LinParamStandard {
     int zonotope_order = 50;     ///< the order the sets are reduced to per step
     int intermediate_terms = 2;  ///< the terms of the series kept as a matrix zonotope
     bool comp_time_point = true; ///< whether the sets at the step times are computed
+    /// Varying parameters, sets for all times: the lower and upper bounds (2, n) of a box that
+    /// holds the initial set and that the sets from it return to after invariant_steps steps.
+    std::optional<Tensor> invariant_box = std::nullopt;
+    int invariant_steps = 0; ///< the number K of those steps; >= 1 with invariant_box
 
     /// The name of the algorithm, "standard".
     static constexpr const char *name = "standard";
@@ -69,7 +82,9 @@ struct LinParamStandard {
             field("zonotope_order", &LinParamStandard::zonotope_order, options::zonotope_order),
             field("intermediate_terms", &LinParamStandard::intermediate_terms,
                   options::intermediate_terms),
-            field("comp_time_point", &LinParamStandard::comp_time_point));
+            field("comp_time_point", &LinParamStandard::comp_time_point),
+            field("invariant_box", &LinParamStandard::invariant_box),
+            field("invariant_steps", &LinParamStandard::invariant_steps));
     }
 
     /// Refuses the rules across options only; the limits of each option are checked by

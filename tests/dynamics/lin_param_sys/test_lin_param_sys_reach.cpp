@@ -9,7 +9,7 @@
 
 // Authors:       Claude Opus 5.5
 // Written:       09-November-2026
-// Last update:   22-December-2026
+// Last update:   24-December-2026
 // Reviewed:      ---
 
 // CORA authors: Matthias Althoff, Niklas Kochdumper, Mark Wetzlinger
@@ -189,6 +189,48 @@ void checks_and_their_switch() {
           "reach: the same with the checks off");
 }
 
+/// With a box the sets hold at all times: K further sets, which hold a run beyond the horizon; a
+/// box that does not hold the initial set or is not returned to, and options that do not fit, are
+/// refused.
+void all_times() {
+    const LinParamSys sys(aux_set(2), Tensor({{0.0}, {1.0}}), std::nullopt, ParamType::varying);
+    const Zonotope X0(vec({1.0, 0.0}), Tensor({{0.1, 0.0}})), U(vec({0.0}), Tensor({{0.1}}));
+    alg::LinParamStandard a;
+    a.time_step = kDt;
+    a.invariant_box = Tensor({{-4.0, -4.0}, {4.0, 4.0}});
+    a.invariant_steps = 60;
+    const ReachSet<> R = sys.reach({X0, U, kTFinal}, a);
+    check(R.time_interval.size() == 20 + 60, "all times: k0 + K sets");
+    // a run of the center matrix, long after the horizon: in one of the last K sets
+    const Tensor x = aux_exact(Tensor({{-1.0, 2.0}, {-2.0, -1.0}}), column({0.0, 0.1}),
+                               column({1.0, 0.0}), 37.3 * kTFinal);
+    bool found = false;
+    for (std::size_t k = 20; k < R.time_interval.size(); ++k) {
+        found = found || R.time_interval[k].contains(x.squeeze(-1));
+    }
+    check(found, "all times: a state at 37.3 t_final is in a later set");
+    // the refusals: each call with one thing wrong
+    const auto refused = [&](const alg::LinParamStandard &o, Error::Id id, const LinParamSys &s) {
+        return test::raises([&] { s.reach({X0, U, kTFinal}, o); }, id);
+    };
+    alg::LinParamStandard o = a;
+    o.invariant_box = Tensor({{-0.5, -0.5}, {0.5, 0.5}});
+    check(refused(o, Error::wrong_value, sys), "all times: the box does not hold X0");
+    o.invariant_box = Tensor({{-1.2, -0.1}, {1.2, 0.1}});
+    o.invariant_steps = 1;
+    check(refused(o, Error::wrong_value, sys), "all times: the sets do not return");
+    o = a;
+    o.invariant_steps = 0;
+    check(refused(o, Error::wrong_value, sys), "all times: K >= 1");
+    o.invariant_box = Tensor({{4.0, 4.0}, {-4.0, -4.0}});
+    check(refused(o, Error::wrong_value, sys), "all times: bounds in order");
+    o.invariant_box.reset();
+    o.invariant_steps = 3;
+    check(refused(o, Error::wrong_value, sys), "all times: steps without a box");
+    check(refused(a, Error::not_supported, LinParamSys(aux_set(1), Tensor({{0.0}, {1.0}}))),
+          "all times: constant parameters");
+}
+
 } // namespace
 
 
@@ -205,6 +247,7 @@ int main() {
     steps_cover_the_horizon();
     a_stiff_system_runs_in_balanced_states();
     checks_and_their_switch();
+    all_times();
     return test::finish("lin_param_sys reach");
 }
 
