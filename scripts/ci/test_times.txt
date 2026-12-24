@@ -830,8 +830,6 @@
 0.6 global/oracle/test_lean_backend
 0.2 global/oracle/test_lean_capsule
 0.3 global/oracle/test_lean_capsule:eigen
-0.1 global/oracle/test_lean_capsule_bound
-0.1 global/oracle/test_lean_capsule_bound:eigen
 0.1 global/oracle/test_lean_capsule_support_function
 0.1 global/oracle/test_lean_capsule_support_function:eigen
 0.1 global/oracle/test_lean_con_poly_zono

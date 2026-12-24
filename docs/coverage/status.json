@@ -39,7 +39,7 @@
   "contSet/capsule/spectraShadow": "todo",
   "contSet/capsule/supportFunc_": "property",
   "contSet/capsule/vertices_": "property",
-  "contSet/capsule/volume_": "property",
+  "contSet/capsule/volume_": "oracle",
   "contSet/capsule/zonotope": "oracle",
   "contSet/conPolyZono/and_": "oracle",
   "contSet/conPolyZono/cartProd_": "oracle",

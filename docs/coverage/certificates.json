@@ -452,6 +452,25 @@
     "contSet/capsule/supportFunc_"
    ]
   },
+  "capsule.volume": {
+   "handler": "src/CORALean/Examples/Oracle/Ops/CapsuleOps.lean: handleCapsuleOp",
+   "lean": [
+    "Float.Capsule.volume"
+   ],
+   "theorems": [
+    {
+     "name": "CORALean.Float.Capsule.volume_le",
+     "states": "bound holds"
+    }
+   ],
+   "status": "proven",
+   "tests": [
+    "tests/global/oracle/test_lean_capsule.cpp"
+   ],
+   "rows": [
+    "contSet/capsule/volume_"
+   ]
+  },
   "capsule.zonotope": {
    "handler": "src/CORALean/Examples/Oracle/Ops/CapsuleOps.lean: handleCapsuleOp",
    "lean": [
@@ -18336,6 +18355,7 @@
     "capsule.radius",
     "capsule.reduce",
     "capsule.representsa",
+    "capsule.volume",
     "capsule.zonotope",
     "interval.capsule"
    ],
@@ -18460,6 +18480,12 @@
     "contSet/capsule/representsa_": {
      "ops": [
       "capsule.representsa"
+     ],
+     "certified": true
+    },
+    "contSet/capsule/volume_": {
+     "ops": [
+      "capsule.volume"
      ],
      "certified": true
     },
