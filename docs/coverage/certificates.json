@@ -9399,6 +9399,32 @@
     "nn/neuralNetwork/backpropZonotopeBatch_"
    ]
   },
+  "neuralNetwork.backwardBound": {
+   "handler": "src/CORALean/Examples/Oracle/Ops/NnOps.lean: handleNeuralNetworkOp",
+   "lean": [
+    "Float.CrownNet.backwardBound",
+    "crownReluLines"
+   ],
+   "theorems": [
+    {
+     "name": "CORALean.Float.CrownNet.withNode_backwardBound_le",
+     "states": "bound holds"
+    },
+    {
+     "name": "CORALean.crownReluLines_holds",
+     "states": "the verdict implies the property"
+    }
+   ],
+   "status": "proven",
+   "note": "the handler builds a chain of matrices and `crownReluLines` and runs `Float.CrownNet.backwardBound`; `Float.CrownNet.withNode_backwardBound_le`: for a chain traced from a point of the box the bound of a row is at most the row at the output, at any lower slope",
+   "tests": [
+    "tests/global/oracle/test_lean_nn_backward_lines.cpp"
+   ],
+   "rows": [
+    "coracpp/neuralNetwork/product_planes",
+    "coracpp/neuralNetwork/softmax_upper_line"
+   ]
+  },
   "neuralNetwork.castWeights": {
    "handler": "src/CORALean/Examples/Oracle/Ops/NnWeightOps.lean: handleNnWeightOp",
    "lean": [],
@@ -9657,8 +9683,31 @@
     "nn/layers/evaluateZonotopeBatch",
     "nn/layers/nnCompositeLayer",
     "nn/layers/nnMaxPool2DLayer",
+    "nn/neuralNetwork/evaluate",
     "nn/neuralNetwork/evaluateZonotopeBatch_",
     "nn/neuralNetwork/evaluate_"
+   ]
+  },
+  "neuralNetwork.evaluatePoint": {
+   "handler": "src/CORALean/Examples/Oracle/Ops/NnOps.lean: handleNeuralNetworkOp",
+   "lean": [
+    "Float.NamedNet.evaluateBox"
+   ],
+   "theorems": [
+    {
+     "name": "CORALean.Float.NamedNet.evaluateBox_encloses",
+     "states": "encloses"
+    }
+   ],
+   "status": "proven",
+   "note": "the handler runs `Float.NamedNet.evaluateBox` on the box of the point; `Float.NamedNet.evaluateBox_encloses`: the exact value of the network is in the box of the reply",
+   "tests": [
+    "tests/global/oracle/test_lean_nn_points.cpp"
+   ],
+   "rows": [
+    "coracpp/neuralNetwork/activation_slopes",
+    "coracpp/neuralNetwork/evaluate_points",
+    "nn/neuralNetwork/evaluate"
    ]
   },
   "neuralNetwork.evaluateTaylm": {
@@ -10296,6 +10345,32 @@
     "nn/layers/getMergeBuckets"
    ]
   },
+  "nnLayer.productBackward": {
+   "handler": "src/CORALean/Examples/Oracle/Ops/NnOps.lean: handleNnLayerOp",
+   "lean": [
+    "productLineBackward",
+    "productSetPlaneBackward"
+   ],
+   "theorems": [
+    {
+     "name": "CORALean.productLineBackward_le",
+     "states": "bound holds"
+    },
+    {
+     "name": "CORALean.productSetPlaneBackward_le",
+     "states": "bound holds"
+    }
+   ],
+   "status": "proven",
+   "note": "the handler runs `productLineBackward` per row, with `mix` and `side` `productSetPlaneBackward`; `productLineBackward_le` and `productSetPlaneBackward_le`: the row on the operands with its constant is at most the row on the products, for operands of the zonotope within the bounds `l`, `u` of the request",
+   "tests": [
+    "tests/global/oracle/test_lean_nn_backward_lines.cpp"
+   ],
+   "rows": [
+    "coracpp/neuralNetwork/product_planes",
+    "coracpp/neuralNetwork/softmax_upper_line"
+   ]
+  },
   "nnLayer.productLine": {
    "handler": "src/CORALean/Examples/Oracle/Ops/NnOps.lean: handleNnLayerOp",
    "lean": [
@@ -10423,6 +10498,29 @@
     "coracpp/neuralNetwork/trig_lines",
     "coracpp/neuralNetwork/zono_lines",
     "nn/layers/nnSigmoidLayer"
+   ]
+  },
+  "nnLayer.softmaxSumBounds": {
+   "handler": "src/CORALean/Examples/Oracle/Ops/NnOps.lean: handleNnLayerOp",
+   "lean": [
+    "softmaxSumBounds"
+   ],
+   "theorems": [
+    {
+     "name": "CORALean.softmaxSumBounds_encloses",
+     "states": "encloses"
+    }
+   ],
+   "status": "proven",
+   "tests": [
+    "tests/global/oracle/test_lean_nn_graph.cpp"
+   ],
+   "rows": [
+    "coracpp/neuralNetwork/activation_slopes",
+    "nn/layers/evaluateZonotopeBatch",
+    "nn/layers/nnCompositeLayer",
+    "nn/layers/nnMaxPool2DLayer",
+    "nn/neuralNetwork/evaluateZonotopeBatch_"
    ]
   },
   "nnLayer.softmaxUpperLine": {
@@ -23769,6 +23867,8 @@
   },
   "tests/global/oracle/test_lean_nn_backward_lines.cpp": {
    "ops": [
+    "neuralNetwork.backwardBound",
+    "nnLayer.productBackward",
     "nnLayer.productPlanes",
     "nnLayer.softmaxUpperLine"
    ],
@@ -23776,6 +23876,8 @@
    "rows": {
     "coracpp/neuralNetwork/product_planes": {
      "ops": [
+      "neuralNetwork.backwardBound",
+      "nnLayer.productBackward",
       "nnLayer.productPlanes",
       "nnLayer.softmaxUpperLine"
      ],
@@ -23783,6 +23885,8 @@
     },
     "coracpp/neuralNetwork/softmax_upper_line": {
      "ops": [
+      "neuralNetwork.backwardBound",
+      "nnLayer.productBackward",
       "nnLayer.productPlanes",
       "nnLayer.softmaxUpperLine"
      ],
@@ -24072,37 +24176,43 @@
   },
   "tests/global/oracle/test_lean_nn_graph.cpp": {
    "ops": [
-    "neuralNetwork.evaluateGraph"
+    "neuralNetwork.evaluateGraph",
+    "nnLayer.softmaxSumBounds"
    ],
    "certified": true,
    "rows": {
     "coracpp/neuralNetwork/activation_slopes": {
      "ops": [
-      "neuralNetwork.evaluateGraph"
+      "neuralNetwork.evaluateGraph",
+      "nnLayer.softmaxSumBounds"
      ],
      "certified": true
     },
     "nn/layers/evaluateZonotopeBatch": {
      "ops": [
-      "neuralNetwork.evaluateGraph"
+      "neuralNetwork.evaluateGraph",
+      "nnLayer.softmaxSumBounds"
      ],
      "certified": true
     },
     "nn/layers/nnCompositeLayer": {
      "ops": [
-      "neuralNetwork.evaluateGraph"
+      "neuralNetwork.evaluateGraph",
+      "nnLayer.softmaxSumBounds"
      ],
      "certified": true
     },
     "nn/layers/nnMaxPool2DLayer": {
      "ops": [
-      "neuralNetwork.evaluateGraph"
+      "neuralNetwork.evaluateGraph",
+      "nnLayer.softmaxSumBounds"
      ],
      "certified": true
     },
     "nn/neuralNetwork/evaluateZonotopeBatch_": {
      "ops": [
-      "neuralNetwork.evaluateGraph"
+      "neuralNetwork.evaluateGraph",
+      "nnLayer.softmaxSumBounds"
      ],
      "certified": true
     },
@@ -24271,21 +24381,31 @@
   "tests/global/oracle/test_lean_nn_points.cpp": {
    "ops": [
     "neuralNetwork.backprop",
-    "neuralNetwork.evaluateGraph"
+    "neuralNetwork.evaluateGraph",
+    "neuralNetwork.evaluatePoint"
    ],
    "certified": true,
    "rows": {
     "coracpp/neuralNetwork/activation_slopes": {
      "ops": [
       "neuralNetwork.backprop",
-      "neuralNetwork.evaluateGraph"
+      "neuralNetwork.evaluateGraph",
+      "neuralNetwork.evaluatePoint"
      ],
      "certified": true
     },
     "coracpp/neuralNetwork/evaluate_points": {
      "ops": [
       "neuralNetwork.backprop",
-      "neuralNetwork.evaluateGraph"
+      "neuralNetwork.evaluateGraph",
+      "neuralNetwork.evaluatePoint"
+     ],
+     "certified": true
+    },
+    "nn/neuralNetwork/evaluate": {
+     "ops": [
+      "neuralNetwork.evaluateGraph",
+      "neuralNetwork.evaluatePoint"
      ],
      "certified": true
     }

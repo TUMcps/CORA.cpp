@@ -10,8 +10,10 @@
 // matrix, bias or activation is read from CORA.cpp's network. Each with
 // every error in a slot, every error in the interval center (dr, the oracle's
 // error interval) and the first layer's alone in it; with the record and without (a layer's error
-// generators then wait for the next map). Not served: splits, alpha slopes, the slots chosen by
-// length, the ranges of sources (reciprocal, 1 / x, x^3), sigmoid and tanh.
+// generators then wait for the next map). Products and falling lines after errors without a
+// generator, and a residual of both signs that reads them. The bounds of a line from its source's
+// interval, given bounds that the zonotope's do not meet, and bounds beyond the float range. Not
+// served: splits, alpha slopes, the slots chosen by length, sigmoid and tanh.
 
 // Authors:       Claude Opus 5.5, Claude Opus 5.6
 // Written:       23-November-2026
@@ -40,7 +42,9 @@
 #include "oracle_testing.h"
 #include "testing.h"
 
+#include <algorithm>
 #include <array>
+#include <cmath>
 #include <cstddef>
 #include <cstdint>
 #include <functional>
@@ -216,6 +220,17 @@ std::vector<lean::NnGraphLayer> aux_relu_dot(oracle::Random &rnd) {
     return graph;
 }
 
+/// (W2 relu(W1 x + b1) - 4)^2, whose lines fall, plus relu's output through a matrix of both signs.
+std::vector<lean::NnGraphLayer> aux_falling(oracle::Random &rnd, double scale) {
+    std::vector<lean::NnGraphLayer> graph;
+    graph.push_back(aux_layer(rnd.matrix(4, 2) * scale, rnd.point(4) * 0.25, "relu"));
+    graph.push_back(aux_layer(rnd.matrix(3, 4) * 0.5, rnd.point(3) - 4.0, "square"));
+    graph.push_back(aux_layer(rnd.matrix(2, 3), rnd.point(2), "identity",
+                              lean::NnGraphLayer::kPrevious,
+                              {{0, aux_mat({1, -1, 0.5, -2, -0.25, 1, -1, 0.75}, 2, 4)}}));
+    return graph;
+}
+
 /// x^2, then sign, then a sum with the input through R.
 std::vector<lean::NnGraphLayer> aux_square_sign(oracle::Random &rnd, double scale) {
     std::vector<lean::NnGraphLayer> graph;
@@ -320,6 +335,103 @@ Zonotope aux_input(oracle::Random &rnd, int64_t n, int64_t m, double scale) {
     return {rnd.point(n) * 0.5, rnd.matrix(m, n) * scale};
 }
 
+
+// The bounds of the lines -------------------------------------------------------------------------
+
+/// A 1 / max(x, 1), 1 / x or x^3 layer that reads an exp, x^3 or ReLU layer alone takes its bounds
+/// also from the interval of that layer's outputs: the zonotope's bounds, cut by the image of the
+/// interval (an exp's by the oracle's nnLayer.softmaxSumBounds). With a residual it does not.
+/// `single`: a sum of one term, whose two upper bounds differ by their rounding alone.
+void aux_check_range(oracle::Random &rnd, Activation source, Activation reader, bool residual,
+                     bool single) {
+    // 1. the network, its sums positive, and the record of its propagation
+    const int64_t n = 4, m = 3;
+    // 1 / x needs positive bounds: positive cubes, and without their interval a large bias
+    const bool inverse = reader == Activation::inverse;
+    const Tensor V = rnd.matrix(m, n).abs().multiply(single ? Tensor::eye(n).slice(0, 0, m)
+                                                            : Tensor::ones({m, n})),
+                 b = rnd.point(m).abs() + (inverse && residual ? 1000.0 : 0.5);
+    Layer sums{V, b};
+    if (residual) {
+        sums.residuals = {
+            {-1, std::make_shared<const Layer>(Layer{rnd.matrix(m, 2) * 0.01, Tensor()})}};
+    }
+    const Layer first_layer{rnd.matrix(n, 2), rnd.point(n) + (inverse ? 3.0 : 0.5)};
+    const NeuralNetwork nn(cora::nn::detail::Pairs{}, {first_layer, sums}, {source, reader});
+    const ZonoNet net(nn, kInf, kInf, "singh", "sequential");
+    const Zonotope X = aux_input(rnd, 2, 3, 0.5);
+    const ZonoPropagation out = net.forward(X.center().expand_dims(0), Tensor(),
+                                            X.generators().expand_dims(0), Tensor(), nullptr, true);
+    const ZonoLayerRecord &first = out.layers[0], &second = out.layers[1];
+
+    // 2. the zonotope's own bounds, and the interval of the source's outputs
+    const Tensor r = second.G_in.abs().sum(1);
+    Tensor l = second.c_in - r, u = second.c_in + r;
+    const auto f = [&](double v) {
+        return source == Activation::exp    ? std::exp(v)
+               : source == Activation::cube ? v * v * v
+                                            : std::max(v, 0.0);
+    };
+    if (!residual) {
+        std::vector<double> lo = first.l.data(), hi = first.u.data();
+        for (std::size_t i = 0; i < lo.size(); ++i) {
+            lo[i] = f(lo[i]);
+            hi[i] = f(hi[i]);
+        }
+        auto [inf, sup] =
+            priv_box_image(net, 1, Tensor::like(l, lo, {1, n}), Tensor::like(l, hi, {1, n}));
+        if (source == Activation::exp) {
+            const auto [a, z] = lean::softmax_sum_bounds(
+                V, b.reshape({m, 1}), first.l.reshape({n, 1}), first.u.reshape({n, 1}));
+            inf = a.gather().reshape({1, m});
+            sup = z.gather().reshape({1, m});
+        }
+        test::check(sup.less(u).max().item() + l.less(inf).max().item() > 0,
+                    "the image cuts the zonotope's bounds");
+        l = l.maximum(inf);
+        u = u.minimum(sup).maximum(l);
+    }
+
+    // 3. the bounds of the reader's lines
+    oracle::check("range, lower", second.l, lean::Tensor(l));
+    oracle::check("range, upper", second.u, lean::Tensor(u));
+}
+
+/// Bounds given for a layer that the zonotope's do not meet are not used: the propagation is the
+/// oracle's without them.
+void aux_check_disjoint(oracle::Random &rnd) {
+    const Net both = aux_net(aux_residual_block(rnd, 1.0));
+    const Zonotope X = aux_input(rnd, 2, 3, 0.5);
+    const ZonoNet net(both.nn, kInf, kInf, "singh", "sequential");
+    ZonoBounds given;
+    given.l = {Tensor::from_data({50.0, 50.0, -60.0}, {1, 3}), Tensor(), Tensor()};
+    given.u = {Tensor::from_data({60.0, 60.0, -50.0}, {1, 3}), Tensor(), Tensor()};
+    const ZonoPropagation out =
+        net.forward(X.center().expand_dims(0), Tensor(), X.generators().expand_dims(0), Tensor(),
+                    nullptr, true, nullptr, &given);
+    const lean::Zonotope Y = lean::evaluate_graph(both.layers, lean::Zonotope(X));
+    oracle::check("disjoint bounds c", out.c.reshape({1, 1}), Y.center());
+    oracle::check("disjoint bounds G", out.G.squeeze(0).matrix_transpose(), Y.generators());
+}
+
+/// Bounds beyond the float range are none: a center that overflows, or is no number, leaves the
+/// neuron open on both sides, not fixed on one.
+void aux_check_overflow() {
+    const Tensor big = aux_mat({1e200, 0, 0, 1e200}, 2, 2), zero = Tensor::zeros({2});
+    const NeuralNetwork nn(
+        cora::nn::detail::Pairs{},
+        {Layer{big, zero}, Layer{big, zero}, Layer{aux_mat({1, 0, 1, -1}, 2, 2), zero}},
+        {Activation::relu, Activation::relu, Activation::relu});
+    const ZonoNet net(nn, kInf, kInf, "singh", "sequential");
+    const ZonoPropagation out =
+        net.forward(Tensor({{1.0, 2.0}}), Tensor(), aux_mat({0.5, 0, 0, 0.5}, 2, 2).expand_dims(0),
+                    Tensor(), nullptr, true);
+    for (std::size_t k = 1; k < 3; ++k) {
+        test::check(out.layers[k].l.max().item() == -kInf && out.layers[k].u.min().item() == kInf,
+                    "bounds beyond the float range are none");
+    }
+}
+
 } // namespace
 
 
@@ -346,6 +458,8 @@ int main() {
                           aux_input(rnd, 2, 3, scale));
             aux_check_all("relu, dot product" + at, aux_net(aux_relu_dot(rnd)),
                           aux_input(rnd, 2, 2, scale));
+            aux_check_all("falling square, residual" + at, aux_net(aux_falling(rnd, 1.0)),
+                          aux_input(rnd, 2, 3, scale));
             aux_check_all("square, sign" + at, aux_net(aux_square_sign(rnd, 1.0)),
                           aux_input(rnd, 2, 2, scale));
             // the port's MaxPool and composite layers
@@ -359,6 +473,17 @@ int main() {
                           aux_input(rnd, 2, 3, scale));
         }
     });
+    // the bounds of the lines: sources' intervals, given bounds that are disjoint, overflow
+    oracle::run("nnLayer.softmaxSumBounds", [&](oracle::Random &rnd) {
+        for (const auto &[residual, single] :
+             std::vector<std::pair<bool, bool>>{{false, false}, {false, true}, {true, false}}) {
+            aux_check_range(rnd, Activation::exp, Activation::reciprocal, residual, single);
+            aux_check_range(rnd, Activation::cube, Activation::inverse, residual, single);
+            aux_check_range(rnd, Activation::relu, Activation::cube, residual, single);
+        }
+        aux_check_overflow();
+    });
+    oracle::run("neuralNetwork.evaluateGraph", aux_check_disjoint);
     return test::finish("graph networks against the oracle");
 }
 

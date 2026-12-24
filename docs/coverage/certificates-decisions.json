@@ -2512,6 +2512,40 @@
     "Float.widenNear_outer"
    ],
    "limits": "finite operands, no overflow"
+  },
+  "neuralNetwork.backwardBound": {
+   "status": "proven",
+   "reason": "the handler builds a chain of matrices and `crownReluLines` and runs `Float.CrownNet.backwardBound`; `Float.CrownNet.withNode_backwardBound_le`: for a chain traced from a point of the box the bound of a row is at most the row at the output, at any lower slope",
+   "lean": [
+    "Float.CrownNet.backwardBound",
+    "crownReluLines"
+   ],
+   "theorems": [
+    "Float.CrownNet.withNode_backwardBound_le",
+    "crownReluLines_holds"
+   ]
+  },
+  "neuralNetwork.evaluatePoint": {
+   "status": "proven",
+   "reason": "the handler runs `Float.NamedNet.evaluateBox` on the box of the point; `Float.NamedNet.evaluateBox_encloses`: the exact value of the network is in the box of the reply",
+   "lean": [
+    "Float.NamedNet.evaluateBox"
+   ],
+   "theorems": [
+    "Float.NamedNet.evaluateBox_encloses"
+   ]
+  },
+  "nnLayer.productBackward": {
+   "status": "proven",
+   "reason": "the handler runs `productLineBackward` per row, with `mix` and `side` `productSetPlaneBackward`; `productLineBackward_le` and `productSetPlaneBackward_le`: the row on the operands with its constant is at most the row on the products, for operands of the zonotope within the bounds `l`, `u` of the request",
+   "lean": [
+    "productLineBackward",
+    "productSetPlaneBackward"
+   ],
+   "theorems": [
+    "productLineBackward_le",
+    "productSetPlaneBackward_le"
+   ]
   }
  },
  "trivial": {

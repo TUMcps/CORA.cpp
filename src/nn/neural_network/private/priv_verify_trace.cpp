@@ -116,6 +116,14 @@ void priv_record_alpha(const std::vector<int64_t> &sets, const Tensor &lower) {
     }
 }
 
+void priv_record_lean_root(const Tensor &box_case, const Tensor &lower) {
+    // 1. the record, if one is set
+    if (ZonotackTrace *trace = priv_zonotack_trace()) {
+        trace->lean_root_cases.push_back(int64_t(box_case.item()));
+        trace->lean_root.push_back(lower);
+    }
+}
+
 void priv_record_root(const std::vector<double> &bounds, const std::vector<int64_t> &polytopes) {
     // 1. the record
     std::vector<NnVerifyGuide> *guides = priv_guide_trace();

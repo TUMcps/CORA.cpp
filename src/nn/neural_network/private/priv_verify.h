@@ -125,6 +125,9 @@ struct ZonotackTrace {
     };
     /// Per batch the steps on the slopes.
     std::vector<std::vector<AlphaStep>> alpha;
+    /// The first check of the root: per box its case, and the lower bounds (1, P, K) of all rows.
+    std::vector<int64_t> lean_root_cases;
+    std::vector<Tensor> lean_root;
 };
 
 /// The tests' record of the batches: every batch of the bounding "conzonotope" goes into trace
@@ -134,6 +137,8 @@ void priv_trace_zonotack(ZonotackTrace *trace);
 ZonotackTrace *priv_zonotack_trace();
 /// The lower bounds (N, P, K) of a step on the slopes into the last batch of that record.
 void priv_record_alpha(const std::vector<int64_t> &sets, const Tensor &lower);
+/// The case of a box and the lower bounds (1, P, K) of its first check into that record.
+void priv_record_lean_root(const Tensor &box_case, const Tensor &lower);
 
 /// The tests' record of the searches of crown-bab and affine-bab: the numbers at which the steps in
 /// the search dtype end go into guides from here on (nullptr: none).

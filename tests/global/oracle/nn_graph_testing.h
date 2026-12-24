@@ -44,8 +44,22 @@ std::string aux_activation(cora::nn::Activation a) {
         return "square";
     case cora::nn::Activation::product:
         return "product";
+    case cora::nn::Activation::sigmoid:
+        return "sigmoid";
+    case cora::nn::Activation::tanh:
+        return "tanh";
+    case cora::nn::Activation::exp:
+        return "exp";
+    case cora::nn::Activation::sin:
+        return "sin";
+    case cora::nn::Activation::cos:
+        return "cos";
+    case cora::nn::Activation::reciprocal:
+        return "reciprocal";
+    case cora::nn::Activation::cube:
+        return "cube";
     default:
-        throw std::invalid_argument("aux_activation: evaluateGraph has no layer of this kind");
+        throw std::invalid_argument("aux_activation: the oracle has no layer of this kind");
     }
 }
 
