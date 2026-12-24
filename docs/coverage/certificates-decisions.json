@@ -1696,8 +1696,20 @@
    ]
   },
   "taylm.mrdivide": {
-   "status": "unproven",
-   "reason": "`Float.Taylm.rdivideLagrange`, `elemLagrange` have no theorem; served at nearest only"
+   "status": "proven",
+   "reason": "the handler runs the three quotients `T / Q`, `T / s` and `s / Q`, each with its theorem",
+   "lean": [
+    "Float.Taylm.rdivideLagrange",
+    "Float.Taylm.divScalar",
+    "Float.Taylm.elemLagrange",
+    "Float.Taylm.scale"
+   ],
+   "theorems": [
+    "Float.Taylm.rdivideLagrange_outer",
+    "Float.Taylm.divScalar_outer",
+    "Float.Taylm.elemLagrange_outer",
+    "Float.Taylm.scale_outer"
+   ]
   },
   "taylm.power": {
    "status": "proven",
@@ -2241,6 +2253,120 @@
    "theorems": [
     "NonlinearReset.FloatModel.Encloses.resolve"
    ]
+  },
+  "taylm.sin": {
+   "status": "proven",
+   "reason": "the handler runs `Float.Taylm.elemLagrange`, CORA.cpp's series and signed Lagrange remainder; `elemLagrange_outer`: the model holds the function of every function the operand holds",
+   "lean": [
+    "Float.Taylm.elemLagrange"
+   ],
+   "theorems": [
+    "Float.Taylm.elemLagrange_outer"
+   ]
+  },
+  "taylm.cos": {
+   "status": "proven",
+   "reason": "the handler runs `Float.Taylm.elemLagrange`, CORA.cpp's series and signed Lagrange remainder; `elemLagrange_outer`: the model holds the function of every function the operand holds",
+   "lean": [
+    "Float.Taylm.elemLagrange"
+   ],
+   "theorems": [
+    "Float.Taylm.elemLagrange_outer"
+   ]
+  },
+  "taylm.tan": {
+   "status": "proven",
+   "reason": "the handler runs `Float.Taylm.elemLagrange`, CORA.cpp's series and signed Lagrange remainder; `elemLagrange_outer`: the model holds the function of every function the operand holds",
+   "lean": [
+    "Float.Taylm.elemLagrange"
+   ],
+   "theorems": [
+    "Float.Taylm.elemLagrange_outer"
+   ]
+  },
+  "taylm.exp": {
+   "status": "proven",
+   "reason": "the handler runs `Float.Taylm.elemLagrange`, CORA.cpp's series and signed Lagrange remainder; `elemLagrange_outer`: the model holds the function of every function the operand holds",
+   "lean": [
+    "Float.Taylm.elemLagrange"
+   ],
+   "theorems": [
+    "Float.Taylm.elemLagrange_outer"
+   ],
+   "limits": "arguments of magnitude at most 2^25"
+  },
+  "taylm.log": {
+   "status": "proven",
+   "reason": "the handler runs `Float.Taylm.elemLagrange`, CORA.cpp's series and signed Lagrange remainder; `elemLagrange_outer`: the model holds the function of every function the operand holds",
+   "lean": [
+    "Float.Taylm.elemLagrange"
+   ],
+   "theorems": [
+    "Float.Taylm.elemLagrange_outer"
+   ]
+  },
+  "taylm.asin": {
+   "status": "proven",
+   "reason": "the handler runs `Float.Taylm.elemLagrange`, CORA.cpp's series and signed Lagrange remainder; `elemLagrange_outer`: the model holds the function of every function the operand holds",
+   "lean": [
+    "Float.Taylm.elemLagrange"
+   ],
+   "theorems": [
+    "Float.Taylm.elemLagrange_outer"
+   ]
+  },
+  "taylm.acos": {
+   "status": "proven",
+   "reason": "the handler runs `Float.Taylm.elemLagrange`, CORA.cpp's series and signed Lagrange remainder; `elemLagrange_outer`: the model holds the function of every function the operand holds",
+   "lean": [
+    "Float.Taylm.elemLagrange"
+   ],
+   "theorems": [
+    "Float.Taylm.elemLagrange_outer"
+   ]
+  },
+  "taylm.atan": {
+   "status": "proven",
+   "reason": "the handler runs `Float.Taylm.elemLagrange`, CORA.cpp's series and signed Lagrange remainder; `elemLagrange_outer`: the model holds the function of every function the operand holds",
+   "lean": [
+    "Float.Taylm.elemLagrange"
+   ],
+   "theorems": [
+    "Float.Taylm.elemLagrange_outer"
+   ]
+  },
+  "taylm.sinh": {
+   "status": "proven",
+   "reason": "the handler runs `Float.Taylm.elemLagrange`, CORA.cpp's series and signed Lagrange remainder; `elemLagrange_outer`: the model holds the function of every function the operand holds",
+   "lean": [
+    "Float.Taylm.elemLagrange"
+   ],
+   "theorems": [
+    "Float.Taylm.elemLagrange_outer"
+   ],
+   "limits": "arguments of magnitude at most 2^25"
+  },
+  "taylm.cosh": {
+   "status": "proven",
+   "reason": "the handler runs `Float.Taylm.elemLagrange`, CORA.cpp's series and signed Lagrange remainder; `elemLagrange_outer`: the model holds the function of every function the operand holds",
+   "lean": [
+    "Float.Taylm.elemLagrange"
+   ],
+   "theorems": [
+    "Float.Taylm.elemLagrange_outer"
+   ],
+   "limits": "arguments of magnitude at most 2^25"
+  },
+  "taylm.tanh": {
+   "status": "proven",
+   "reason": "the handler runs `Float.Taylm.elemLagrange`, CORA.cpp's series and signed Lagrange remainder; `elemLagrange_outer`: the model holds the function of every function the operand holds",
+   "lean": [
+    "Float.Taylm.elemLagrange"
+   ],
+   "theorems": [
+    "Float.Taylm.elemLagrange_outer"
+   ],
+   "limits": "arguments of magnitude at most 2^25"
   }
  },
  "trivial": {
@@ -2423,7 +2549,8 @@
   "contSet/contSet/vertices": "sets of EmptySet, Interval, Interval (matrices), Polygon, Zonotope and Zonotope (matrices)",
   "contSet/contSet/vertices_": "sets of EmptySet, Interval, Interval (matrices), Polygon, Zonotope and Zonotope (matrices)",
   "contSet/contSet/zonoBundle": "sets of Interval and Zonotope",
-  "contSet/contSet/zonotope": "sets of Capsule, Interval, PolyZonotope, ZonoBundle and Zonotope (matrices)"
+  "contSet/contSet/zonotope": "sets of Capsule, Interval, PolyZonotope, ZonoBundle and Zonotope (matrices)",
+  "contSet/taylm/interval": "the method 'int'; 'bnb', 'bnbAdv', 'linQuad' and 'bernstein' are not compared bit for bit"
  },
  "rows": {
   "coracpp/global/linprog_simplex": "the solver only suggests: test_lean_linprog compares its answers (`linprogFloat`, no theorem); what is proven is linprog's check of them",

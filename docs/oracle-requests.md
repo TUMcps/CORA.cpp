@@ -378,8 +378,8 @@ CORALean needs for each is:
 
 | op (proposed) | CORALean definition | request fields | reply | why not served |
 |---|---|---|---|---|
-| `taylm.reexpand` | `Taylm.reexpand` (`Reexpand.lean`) | `T`, `I` (a box inside `[-1, 1]^k`) | the model | `std::pow` of the box's centers and radii: libm's `pow` is not correctly rounded |
-| `taylm.interval` with `method` | `Taylm.optBnb`, `optBnbAdv`, `optLinQuad` (proved only), `optBernstein` | `T`, `method`, `eps` | `[lo, hi]` | CORA.cpp's bounding loops are not yet formalized in its order; `bnb` also takes `std::pow` |
+| `taylm.reexpand` | served by oracle batch 15, not used by a test | | | not bit for bit: CORA.cpp forms `((c C(e,j)) m^(e-j)) r^j` with `std::pow`, `Taylm.binomCoef` forms `c ((C m^(e-j)) r^j)` with its own powers (the last bit of a coefficient) |
+| `taylm.interval` with `method` | served by oracle batch 15 | | | `int` bit for bit. `bernstein` (30 of 60 random models bit for bit, else up to 4e-15: binomial ratios per coefficient against one linear map per variable), `bnb` (28 of 60, up to 7e-15: another stopping width and order of the boxes), `bnbAdv` (11 of 60, up to 1.1: CORALean's `eps` is relative and its lower bound looser; both held every sampled value). `linQuad` has no definition in the oracle |
 
 CORALean has float definitions of the level-set queries; the oracle serves none of them, so the
 coverage rows of `contSet/levelSet` are oracle debt. CORALean has no float `tightenDomain` (only the
