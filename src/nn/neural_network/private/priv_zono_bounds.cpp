@@ -113,75 +113,6 @@ Tensor aux_optimized(const ZonoPropagation &out, const ZonoNet &net, const ZonoB
     }
 }
 
-
-// The copies of the operands of a product ---------------------------------------------------------
-
-/// Per neuron of layer k's input the first neuron with the same affine form of the earlier
-/// activations' outputs and the input (a gather's copies: a product's operands); empty: not
-/// looked for (the rows beyond max_bytes).
-std::vector<int64_t> aux_same_forms(const ZonoNet &net, std::size_t k, const Tensor &x,
-                                    int64_t max_bytes) {
-    const int64_t n = net.widths[k];
-    int64_t held = 8 * n * n; // the bytes of the rows so far
-    if (held > max_bytes) {
-        return {};
-    }
-    // the unit rows back through the linear layers, stopped at each activation's output
-    std::vector<Tensor> lams(k + 1), parts;
-    Tensor constant = x.zeros_like({1, n});
-    const Tensor eye = x.eye_like(n).expand_dims(0);
-    constant = constant + eye.multiply(net.b[k]).sum(-1);
-    net.linear_t(k, eye, lams);
-    for (std::size_t j = k; j-- > 0;) {
-        Tensor lam = std::move(lams[j + 1]);
-        if (!lam.defined()) {
-            continue;
-        }
-        held += 8 * n * lam.shape()[2];
-        if (held > max_bytes) {
-            return {};
-        }
-        if (net.activations[j] != Activation::identity) {
-            parts.push_back(lam);
-            continue;
-        }
-        constant = constant + lam.multiply(net.b[j]).sum(-1);
-        net.linear_t(j, lam, lams);
-    }
-    if (lams[0].defined()) {
-        parts.push_back(lams[0]);
-    }
-    parts.push_back(constant.expand_dims(-1));
-    // the rows' weighted sums (xorshift weights): equal sums are compared row by row below
-    const Tensor rows = Tensor::concat(parts, -1).squeeze(0);
-    const int64_t m = rows.shape()[1];
-    std::vector<double> weights(static_cast<std::size_t>(m));
-    uint64_t state = 88172645463325252ULL;
-    for (double &w : weights) {
-        state ^= state << 13;
-        state ^= state >> 7;
-        state ^= state << 17;
-        w = double(state >> 11) / 9007199254740992.0 + 0.5;
-    }
-    // per sum its first row
-    const std::vector<double> sums =
-        rows.matmul(Tensor::like(x, weights, {m, 1})).squeeze(-1).data();
-    std::map<double, int64_t> first;
-    std::vector<int64_t> same(static_cast<std::size_t>(n));
-    for (int64_t i = 0; i < n; ++i) {
-        same[std::size_t(i)] = first.emplace(sums[std::size_t(i)], i).first->second;
-    }
-    // a row that differs from its sum's first keeps itself
-    const std::vector<double> equal = rows.take(same, 0).equal(rows).min(-1).data();
-    for (int64_t i = 0; i < n; ++i) {
-        if (equal[std::size_t(i)] <= 0) {
-            same[std::size_t(i)] = i;
-        }
-    }
-    return same;
-}
-
-
 } // namespace
 
 
@@ -272,7 +203,7 @@ ZonoBounds priv_crown_bounds(const ZonoPropagation &out, const ZonoNet &net, con
                     : std::vector<double>(std::size_t(n), 1.0);
             // a product's operands: one of the copies of a form is bounded, the others take its
             if (net.activations[k] == Activation::product) {
-                same = aux_same_forms(net, k, x, max_bytes);
+                same = priv_same_forms(net, k, x, max_bytes);
             }
             for (int64_t i = 0; i < n; ++i) {
                 if (open[std::size_t(i)] > 0 && (same.empty() || same[std::size_t(i)] == i)) {
@@ -352,10 +283,7 @@ ZonoBounds priv_crown_bounds(const ZonoPropagation &out, const ZonoNet &net, con
             at = to;
         }
         if (!same.empty()) {
-            // the copies' bounds: the bounded one's, 8 ulps wider (their size is not proven)
-            const Tensor wide = (l.abs() + u.abs()).take(same, -1) * (8.0 * machine_eps(l.dtype()));
-            l = (l.take(same, -1) - wide).maximum(rec.l);
-            u = (u.take(same, -1) + wide).minimum(rec.u);
+            priv_copy_bounds(same, rec, l, u);
         }
         // a bound beyond the float range or an empty intersection (the rounding): the record's
         const Tensor ok = l.isfinite().multiply(u.isfinite()).multiply(l.less_equal(u));

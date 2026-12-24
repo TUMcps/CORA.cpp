@@ -2117,6 +2117,7 @@
   "coracpp/neuralNetwork/crown_bab": "property",
   "coracpp/neuralNetwork/crown_bounds": "property",
   "coracpp/neuralNetwork/crown_product_planes": "property",
+  "coracpp/neuralNetwork/crown_same_forms": "property",
   "coracpp/neuralNetwork/crown_windows": "property",
   "coracpp/neuralNetwork/elementary_activations": "property",
   "coracpp/neuralNetwork/evaluate_factors": "property",

@@ -6651,6 +6651,9 @@ PROOF_FILE(
     "src/nn/neural_network/private/priv_crown_planes.cpp",
     "coracpp/neuralNetwork/crown_product_planes")
 PROOF_FILE(
+    "src/nn/neural_network/private/priv_crown_same_forms.cpp",
+    "coracpp/neuralNetwork/crown_same_forms")
+PROOF_FILE(
     "src/nn/neural_network/private/priv_crown_windows.cpp",
     "coracpp/neuralNetwork/crown_windows")
 PROOF_FILE(
