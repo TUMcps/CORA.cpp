@@ -891,7 +891,7 @@
   "contSet/zonoBundle/representsa_": "ported",
   "contSet/zonoBundle/shrink": "todo",
   "contSet/zonoBundle/spectraShadow": "todo",
-  "contSet/zonoBundle/split": "property",
+  "contSet/zonoBundle/split": "oracle",
   "contSet/zonoBundle/supportFunc_": "property",
   "contSet/zonoBundle/vertices_": "ported",
   "contSet/zonoBundle/volume_": "property",

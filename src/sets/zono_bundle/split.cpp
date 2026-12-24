@@ -35,6 +35,7 @@
 #include "cora/sets/zono_bundle/zono_bundle.h"
 #include "sets/cont_set/private/priv_coordinate.h"
 #include "sets/zono_bundle/private/priv.h"
+#include "sets/zonotope/private/priv.h"
 
 #include <cstddef>
 #include <cstdint>
@@ -58,19 +59,13 @@ void aux_check_inputs(const ZonoBundle &bundle) {
     }
 }
 
-/// The pieces of the interval I cut at the middle of coordinate d: the lower half has the middle as
-/// its upper end there, the upper half as its lower end.
+/// The interval I, a zonotope with one generator per coordinate, cut in half along the generator
+/// of coordinate d; each half joins the bundle.
 std::pair<ZonoBundle, ZonoBundle> aux_split_dim(const ZonoBundle &bundle, const Interval &I,
                                                 int64_t d) {
-    const Tensor &lower = I.inf(), &upper = I.sup();
-    std::vector<double> unit(std::size_t(bundle.dim()), 0.0);
-    unit[std::size_t(d)] = 1.0;
-    const Tensor at = Tensor::like(lower, unit, {bundle.dim()});
-    const Tensor middle = (lower + upper).multiply(at) * 0.5, keep = at * -1.0 + 1.0;
-    const Tensor lower_end = upper.multiply(keep) + middle,
-                 upper_start = lower.multiply(keep) + middle;
-    return {bundle.intersect(Interval(lower, lower_end)),
-            bundle.intersect(Interval(upper_start, upper))};
+    const Tensor c = I.center(), r = (I.sup() - c).maximum(c - I.inf());
+    const auto [lower, upper] = priv_split_generator(Zonotope(c, r.expand_dims(-1).diag()), d);
+    return {bundle.intersect(lower), bundle.intersect(upper)};
 }
 
 

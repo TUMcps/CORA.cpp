@@ -16545,6 +16545,26 @@
     "contSet/zonoBundle/replace"
    ]
   },
+  "zonoBundle.split": {
+   "handler": "src/CORALean/Examples/Oracle/Ops/ZonoBundleOps.lean: handleZonoBundleOp",
+   "lean": [
+    "Float.ZonoBundle.split"
+   ],
+   "theorems": [
+    {
+     "name": "CORALean.Float.ZonoBundle.split_outer",
+     "states": "encloses (outer)"
+    }
+   ],
+   "status": "proven",
+   "tests": [
+    "tests/global/oracle/test_lean_zono_bundle.cpp"
+   ],
+   "rows": [
+    "contSet/zonoBundle/split",
+    "coracpp/zonoBundle/common_point"
+   ]
+  },
   "zonoBundle.zonotope": {
    "handler": "src/CORALean/Examples/Oracle/Ops/ZonoBundleOps.lean: handleZonoBundleOp",
    "lean": [
@@ -27617,7 +27637,8 @@
     "zonoBundle.isIntersectingExact",
     "zonoBundle.isequal",
     "zonoBundle.lift",
-    "zonoBundle.polytope"
+    "zonoBundle.polytope",
+    "zonoBundle.split"
    ],
    "certified": true,
    "rows": {
@@ -27724,6 +27745,12 @@
      ],
      "certified": true
     },
+    "contSet/zonoBundle/split": {
+     "ops": [
+      "zonoBundle.split"
+     ],
+     "certified": true
+    },
     "coracpp/zonoBundle/common_point": {
      "ops": [
       "conZonotope.A",
@@ -27741,7 +27768,8 @@
       "zonoBundle.isIntersectingExact",
       "zonoBundle.isequal",
       "zonoBundle.lift",
-      "zonoBundle.polytope"
+      "zonoBundle.polytope",
+      "zonoBundle.split"
      ],
      "certified": true
     }

@@ -2834,6 +2834,7 @@ PROOF_OP(
     "Float/Instances.lean)",
     "")
 PROOF_OP("zonoBundle.replace", proven, "", "CORALean.Float.ZonoBundle.replace_toSet", "")
+PROOF_OP("zonoBundle.split", proven, "", "CORALean.Float.ZonoBundle.split_outer", "")
 PROOF_OP("zonoBundle.zonotope", proven, "", "CORALean.Float.ZonoBundle.zonotope_contains", "")
 PROOF_OP(
     "zonotope.abs",
@@ -4080,6 +4081,7 @@ PROOF_ROW("contSet/zonoBundle/project", "", "zonoBundle.project", "")
 PROOF_ROW("contSet/zonoBundle/quadMap", "", "zonoBundle.quadMapCora", "")
 PROOF_ROW("contSet/zonoBundle/reduce", "", "zonoBundle.reduce", "")
 PROOF_ROW("contSet/zonoBundle/replace", "", "zonoBundle.replace", "")
+PROOF_ROW("contSet/zonoBundle/split", "", "zonoBundle.split", "")
 PROOF_ROW("contSet/zonoBundle/zonotope", "", "zonoBundle.zonotope", "")
 PROOF_ROW("contSet/zonotope/abs", "", "zonotope.abs", "")
 PROOF_ROW("contSet/zonotope/box", "", "zonotope.box", "")
@@ -4349,7 +4351,7 @@ PROOF_ROW(
     "conZonotope.A conZonotope.G conZonotope.b conZonotope.c zonoBundle.and zonoBundle."
     "cartProd zonoBundle.conZonotope zonoBundle.empty zonoBundle.enlarge zonoBundle.interval "
     "zonoBundle.isBounded zonoBundle.isIntersecting zonoBundle.isIntersectingExact zonoBundle."
-    "isequal zonoBundle.lift zonoBundle.polytope",
+    "isequal zonoBundle.lift zonoBundle.polytope zonoBundle.split",
     "")
 PROOF_ROW("coracpp/zonotope/separates", "", "zonotope.separates", "")
 PROOF_ROW(
