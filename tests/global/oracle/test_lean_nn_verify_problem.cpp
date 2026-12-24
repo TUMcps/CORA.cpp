@@ -238,12 +238,12 @@ void aux_check_points(oracle::Random &rnd) {
     }
     p.A = Tensor::like(p.lo, A, {P, 1, m});
     const Tensor index = p.lo.arange_like(C);
-    // each polytope alone at the loss `gap`, the others far from reached; a point on the boundary
-    // on lean only (torch's products of one point and of a batch differ in the last bits)
+    // a point on the boundary on lean only: torch rounds one point and a batch differently
     std::vector<double> gaps = {0.25, -0.25};
     if (oracle::pass() == "lean") {
         gaps.push_back(0.0);
     }
+    // each polytope alone at the loss `gap`, the others far from reached
     for (int64_t q = 0; q < P; ++q) {
         for (const double gap : gaps) {
             std::vector<double> b;
@@ -256,6 +256,7 @@ void aux_check_points(oracle::Random &rnd) {
             AttackResult found;
             const bool hit = priv_check_points(problem, beside, index, found);
             const std::string what = "polytope " + std::to_string(q) + " at " + std::to_string(gap);
+            // the oracle's answer at the same corner, clamped into the box of its case
             const int64_t c = cases[std::size_t(q)];
             const bool wanted =
                 lean::is_counterexample(graph, p.hi.slice(0, c, c + 1).squeeze(0), p.lo, p.hi,

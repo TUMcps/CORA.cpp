@@ -85,8 +85,7 @@ void aux_compare(const std::string &what, const std::vector<Expr> &eq,
 /// side alone: the oracle cuts to NaN. aux_compare("overflow", ...) once it cuts nothing.
 void aux_overflow() {
     const Expr x = Expr::var(0), y = Expr::var(1);
-    // the overflow in the second factor, then in the first; the last has its NaN product first
-    // among two that are compared, so the minimum must keep it
+    // overflow in the second factor, in the first, and a NaN first of two that a minimum compares
     const std::vector<std::pair<Expr, Interval>> all = {
         {exp(x) * y - 1.0, test::box({0, 0}, {1000, 1})},
         {x * exp(y) - 2.0, test::box({0, 0}, {1, 1000})},
