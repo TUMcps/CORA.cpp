@@ -498,6 +498,18 @@ void refusals() {
                 one(all, {Transition(half, LinearReset(Tensor::eye(2), Tensor::eye(2)), 0)}), p, a);
     aux_refused("different classes",
                 HybridAutomaton("two", {on, aux_nonlinear_ball().locations().front()}), p, a);
+    // a real power has no theorem but the square root
+    const auto flow = [&](double power) {
+        const NonlinearSys f(
+            [power](const std::vector<Expr> &x) {
+                return std::vector<Expr>{Expr(1.0), pow(x[0] + 3.0, power)};
+            },
+            2);
+        return HybridAutomaton("power", {Location("a", all, {}, f)});
+    };
+    const alg::HybridStandard c = aux_options(alg::ZonoGirard{}, true);
+    aux_refused("an operation of a flow", flow(1.5), p, c);
+    check(priv_sound_refusal(flow(0.5).locations(), p, c).empty(), "refusal: none for a root");
 }
 
 /// The proven reach runs on every backend wherever the theorems cover the problem, else CORA's
