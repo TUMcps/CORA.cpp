@@ -2384,6 +2384,73 @@
     "LinearSys.affineSolutionNear_outer"
    ],
    "limits": "at least 2 Taylor terms"
+  },
+  "linearSysDT.computeGO": {
+   "status": "proven",
+   "reason": "the handler runs `LinearSysDT.generalOutputFloat`, CORA.cpp's order: the four maps hold the real ones",
+   "lean": [
+    "LinearSysDT.generalOutputFloat"
+   ],
+   "theorems": [
+    "LinearSysDT.generalOutputFloat_outer"
+   ]
+  },
+  "linearARX.computeGO": {
+   "status": "proven",
+   "reason": "the handler runs `LinearARX.generalOutputFloat`: the maps hold real output maps of the model",
+   "lean": [
+    "LinearARX.generalOutputFloat"
+   ],
+   "theorems": [
+    "LinearARX.generalOutputFloat_outer"
+   ]
+  },
+  "nonlinearSysDT.computeGO": {
+   "status": "proven",
+   "reason": "the handler runs `NonlinearSysDT.generalOutputDynExpr`: the run and the maps of its linearization hold the real ones",
+   "lean": [
+    "NonlinearSysDT.generalOutputDynExpr"
+   ],
+   "theorems": [
+    "NonlinearSysDT.generalOutputDynExpr_outer"
+   ],
+   "limits": "expressions certified smooth on the boxes of the run"
+  },
+  "nonlinearARX.computeGO": {
+   "status": "proven",
+   "reason": "the handler runs `NonlinearARX.generalOutputDynExpr`: the windows and the maps of the linearization",
+   "lean": [
+    "NonlinearARX.generalOutputDynExpr"
+   ],
+   "theorems": [
+    "NonlinearARX.generalOutputDynExpr_outer"
+   ],
+   "limits": "expressions certified smooth on the boxes of the run"
+  },
+  "nonlinearARX.nonlinearSysDT": {
+   "status": "proven",
+   "reason": "one step of the trees of the window: `eval_windowTrees` says they shift the window of the model",
+   "lean": [
+    "NonlinearARX.windowTrees",
+    "NonlinearSysDT.simulateDynExpr"
+   ],
+   "theorems": [
+    "NonlinearARX.eval_windowTrees",
+    "NonlinearSysDT.mem_simulateDynExpr"
+   ],
+   "limits": "expressions certified smooth at the point"
+  },
+  "linearSys.nonlinearSys": {
+   "status": "proven",
+   "reason": "the field's trees evaluate to `A x`, and their boxes of the field and the Jacobian enclose it",
+   "lean": [
+    "LinearSys.nonlinearSysDynExpr",
+    "NonlinearSysDT.FloatJacModel.ofDynExpr"
+   ],
+   "theorems": [
+    "LinearSys.eval_nonlinearSysDynExpr",
+    "NonlinearSysDT.FloatJacModel.ofDynExpr_enclosesAt"
+   ]
   }
  },
  "trivial": {
@@ -2567,7 +2634,12 @@
   "contSet/contSet/vertices_": "sets of EmptySet, Interval, Interval (matrices), Polygon, Zonotope and Zonotope (matrices)",
   "contSet/contSet/zonoBundle": "sets of Interval and Zonotope",
   "contSet/contSet/zonotope": "sets of Capsule, Interval, PolyZonotope, ZonoBundle and Zonotope (matrices)",
-  "contSet/taylm/interval": "the method 'int'; 'bnb', 'bnbAdv', 'linQuad' and 'bernstein' are not compared bit for bit"
+  "contSet/taylm/interval": "the method 'int'; 'bnb', 'bnbAdv', 'linQuad' and 'bernstein' are not compared bit for bit",
+  "contDynamics/nonlinearSysDT/simulate": "expressions of sums, products, sin, cos and exp are compared; the trees must be certified smooth on the run",
+  "contDynamics/nonlinearSysDT/computeGO": "expressions of sums, products, sin, cos and exp are compared; the trees must be certified smooth on the run",
+  "contDynamics/nonlinearARX/simulate": "expressions of sums, products, sin, cos and exp are compared; the trees must be certified smooth on the run",
+  "contDynamics/nonlinearARX/computeGO": "expressions of sums, products, sin, cos and exp are compared; the trees must be certified smooth on the run",
+  "contDynamics/nonlinearARX/nonlinearSysDT": "expressions of sums, products, sin, cos and exp are compared; the trees must be certified smooth on the run"
  },
  "rows": {
   "coracpp/global/linprog_simplex": "the solver only suggests: test_lean_linprog compares its answers (`linprogFloat`, no theorem); what is proven is linprog's check of them",
