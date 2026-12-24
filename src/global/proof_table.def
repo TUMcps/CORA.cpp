@@ -6370,6 +6370,24 @@ PROOF_FILE(
     "src/dynamics/linear_sys/particular_solution_time_varying.cpp",
     "contDynamics/linearSys/particularSolution_timeVarying")
 PROOF_FILE("src/dynamics/linear_sys/post.cpp", "contDynamics/linearSys/post")
+PROOF_FILE(
+    "src/dynamics/linear_sys/private/priv_batch_series.cpp",
+    "coracpp/linearSys/reach_standard_sound")
+PROOF_FILE(
+    "src/dynamics/linear_sys/private/priv_batch_series.h",
+    "coracpp/linearSys/reach_standard_sound")
+PROOF_FILE(
+    "src/dynamics/linear_sys/private/priv_batch_step.cpp",
+    "coracpp/linearSys/reach_standard_sound")
+PROOF_FILE(
+    "src/dynamics/linear_sys/private/priv_batch_step.h",
+    "coracpp/linearSys/reach_standard_sound")
+PROOF_FILE(
+    "src/dynamics/linear_sys/private/priv_batch_substeps.cpp",
+    "coracpp/linearSys/reach_standard_sound")
+PROOF_FILE(
+    "src/dynamics/linear_sys/private/priv_batch_substeps.h",
+    "coracpp/linearSys/reach_standard_sound")
 PROOF_FILE("src/dynamics/linear_sys/private/priv_block.cpp", "coracpp/linearSys/block_ops")
 PROOF_FILE(
     "src/dynamics/linear_sys/private/priv_canonical_input.cpp",

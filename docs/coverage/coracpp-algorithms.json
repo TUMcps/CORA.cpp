@@ -144,7 +144,7 @@
    "description": "Proposal of a Lyapunov weight P of a stable matrix with a factor of P - aI (Bartels-Stewart, sign function iteration); the certificate checks it"
   },
   "coracpp/linearSys/reach_standard_sound": {
-   "description": "The steps of alg::Standard with every rounding error included, for one system (method = sound; automatic on the lean backend)"
+   "description": "The proven steps of alg::Standard, for zonotopes and their batches"
   },
   "coracpp/linearSys/verify_energy": {
    "description": "Checked growth bound kappa e^{rt} of e^{tA} from an energy weight, all roundings at nearest (the sound ARCH verification)"
