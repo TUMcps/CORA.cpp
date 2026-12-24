@@ -16847,6 +16847,26 @@
     "contSet/zonotope/convHull_"
    ]
   },
+  "zonotope.cubMap": {
+   "handler": "src/CORALean/Examples/Oracle/Ops/ZonotopeMethods.lean: handleZonotopeOp",
+   "lean": [
+    "Float.Zonotope.cubMap"
+   ],
+   "theorems": [
+    {
+     "name": "CORALean.Float.Zonotope.cubMap_outer",
+     "states": "encloses (outer)"
+    }
+   ],
+   "status": "proven",
+   "tests": [
+    "tests/global/oracle/test_lean_zonotope_cubic_map.cpp"
+   ],
+   "rows": [
+    "contSet/contSet/cubMap",
+    "contSet/zonotope/cubMap"
+   ]
+  },
   "zonotope.dominantDirections": {
    "handler": "src/CORALean/Examples/Oracle/Ops/ZonotopeMethods.lean: handleZonotopeOp",
    "lean": [
@@ -27865,6 +27885,26 @@
       "zonotope.reduceUnderApprox"
      ],
      "certified": false
+    }
+   }
+  },
+  "tests/global/oracle/test_lean_zonotope_cubic_map.cpp": {
+   "ops": [
+    "zonotope.cubMap"
+   ],
+   "certified": true,
+   "rows": {
+    "contSet/contSet/cubMap": {
+     "ops": [
+      "zonotope.cubMap"
+     ],
+     "certified": true
+    },
+    "contSet/zonotope/cubMap": {
+     "ops": [
+      "zonotope.cubMap"
+     ],
+     "certified": true
     }
    }
   },

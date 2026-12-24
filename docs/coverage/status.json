@@ -911,7 +911,7 @@
   "contSet/zonotope/contains_": "oracle",
   "contSet/zonotope/convHull_": "oracle",
   "contSet/zonotope/copy": "out-of-scope",
-  "contSet/zonotope/cubMap": "property",
+  "contSet/zonotope/cubMap": "oracle",
   "contSet/zonotope/dH2box": "property",
   "contSet/zonotope/deleteAligned": "out-of-scope",
   "contSet/zonotope/deleteZeros": "out-of-scope",

@@ -2388,6 +2388,7 @@
   ]
  },
  "row_limits": {
+  "contSet/zonotope/cubMap": "the map of one zonotope with every column in every output (no ind); the map of three zonotopes has no theorem",
   "hybridDynamics/linearReset/synchronize": "resets with as many states after the jump as before",
   "hybridDynamics/linearReset/nonlinearReset": "its values at points, for resets without inputs",
   "hybridDynamics/nonlinearReset/evaluate": "at points, for expressions of sums, differences, products and quotients by a constant; not for sets",
@@ -2406,7 +2407,7 @@
   "contSet/contSet/conZonotope": "sets of Interval, ZonoBundle and Zonotope",
   "contSet/contSet/convHull": "two sets of one class: Capsule, ConPolyZono, EmptySet, Fullspace, Interval, Polygon, Polytope, PolyZonotope and Zonotope",
   "contSet/contSet/convHull_": "two sets of one class: Capsule, ConPolyZono, EmptySet, Fullspace, Interval, Polygon, Polytope, PolyZonotope and Zonotope",
-  "contSet/contSet/cubMap": "sets of PolyZonotope",
+  "contSet/contSet/cubMap": "sets of PolyZonotope and Zonotope, the map of one set",
   "contSet/contSet/empty": "sets of Capsule, ConZonotope, EmptySet, Polygon, Polytope and ZonoBundle",
   "contSet/contSet/enclose": "sets of Capsule, Interval, PolyZonotope and Zonotope",
   "contSet/contSet/isequal": "sets of Capsule, ConPolyZono, ConZonotope, Ellipsoid, EmptySet, Fullspace, Interval, Polygon, PolyZonotope, ZonoBundle and Zonotope; polytopes are compared without a theorem",

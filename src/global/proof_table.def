@@ -2876,6 +2876,7 @@ PROOF_OP(
     "CORALean.Float.Zonotope.containsZonotopeFacets_sound",
     "")
 PROOF_OP("zonotope.convHull", proven, "", "CORALean.Float.Zonotope.linComb_outer", "")
+PROOF_OP("zonotope.cubMap", proven, "", "CORALean.Float.Zonotope.cubMap_outer", "")
 PROOF_OP(
     "zonotope.dominantDirections",
     proven,
@@ -3481,7 +3482,11 @@ PROOF_ROW(
     "convHull polyZonotope.convHull polygon.convHull polytope.convHull zonotope.convHull",
     "two sets of one class: Capsule, ConPolyZono, EmptySet, Fullspace, Interval, Polygon, "
     "Polytope, PolyZonotope and Zonotope")
-PROOF_ROW("contSet/contSet/cubMap", "", "polyZonotope.cubMap", "sets of PolyZonotope")
+PROOF_ROW(
+    "contSet/contSet/cubMap",
+    "",
+    "polyZonotope.cubMap zonotope.cubMap",
+    "sets of PolyZonotope and Zonotope, the map of one set")
 PROOF_ROW(
     "contSet/contSet/decompose",
     "",
@@ -4097,6 +4102,12 @@ PROOF_ROW(
     "zonotope.contains zonotope.containsBox zonotope.containsFacets",
     "")
 PROOF_ROW("contSet/zonotope/convHull_", "", "zonotope.convHull", "")
+PROOF_ROW(
+    "contSet/zonotope/cubMap",
+    "",
+    "zonotope.cubMap",
+    "the map of one zonotope with every column in every output (no ind); the map of three "
+    "zonotopes has no theorem")
 PROOF_ROW("contSet/zonotope/dominantDirections", "", "zonotope.dominantDirections", "")
 PROOF_ROW("contSet/zonotope/enclose", "", "zonotope.enclose", "")
 PROOF_ROW("contSet/zonotope/encloseMany", "", "zonotope.encloseMany", "")
