@@ -1995,18 +1995,16 @@
   },
   "global.exprSubstitute": {
    "status": "proven",
-   "reason": "substituteFloat folds constants at nearest; the substituted tree evaluates as the original at the substituted states where no fold of two constants rounds",
+   "reason": "substituteFloat folds two constants only where the result is exact; the substituted tree evaluates as the original at the substituted states",
    "lean": [
-    "ExprData.substituteFloat",
-    "ExprData.substituteExact"
+    "ExprData.substituteFloat"
    ],
    "theorems": [
     "ExprData.eval_substituteFloat"
    ],
    "flags": [
     "dtype:dops.guaranteed"
-   ],
-   "limits": "where no fold of two constants rounds"
+   ]
   },
   "nonlinearSys.thirdOrder": {
    "status": "proven",
