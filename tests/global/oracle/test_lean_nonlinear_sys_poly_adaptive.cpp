@@ -43,6 +43,7 @@
 #include "dynamics/nonlinear_sys/private/priv_poly_adaptive.h"
 #include "global/exact_time.h"
 #include "oracle_testing.h"
+#include "small_systems.h"
 #include "testing.h"
 
 #include <algorithm>
@@ -214,6 +215,75 @@ void aux_compare_run(const std::string &b, const Case &c, const alg::Polynomiali
                 b + ": the set at the end");
 }
 
+/// The first `steps` steps of one run of poly-adaptive against the oracle's.
+void aux_compare_first(const std::string &b, const test::small_systems::Small &c, std::size_t steps,
+                       bool empty) {
+    alg::PolynomializationAdaptive alg;
+    alg.taylor_terms = 6;
+    const NonlinearSys sys = c.sys();
+    const ReachSet<PolyZonotope> mine = sys.reach(
+        {.initial_set = PolyZonotope(c.start()), .input_set = c.input(), .t_final = c.horizon},
+        alg);
+    const lean::PolyAdaptiveRun theirs = lean::NonlinearSys(sys).reach_poly_adaptive(
+        PolyZonotope(c.start()), c.input(), c.horizon, int(steps), alg, empty);
+    test::check(theirs.steps.size() == steps && mine.time_interval.size() >= steps, b + ": steps");
+    ExactTime t;
+    for (std::size_t k = 0; k < theirs.time_interval.size() && k < mine.time_interval.size(); ++k) {
+        t = t + theirs.steps[k];
+        const std::string step = b + " step " + std::to_string(k + 1);
+        test::check(mine.time[k + 1] == t.nearest(), step + ": the time");
+        test::check(
+            aux_same_set(step + " over the step", mine.time_interval[k], theirs.time_interval[k]),
+            step + ": the set over the step");
+    }
+}
+
+/// Systems on which a choice of the tuning shows within a few steps.
+void aux_choices() {
+    using test::small_systems::Term;
+    // cubic: the bisection of the gain
+    aux_compare_first("gain",
+                      {{1, 1},
+                       {-1.25, 1.25},
+                       {0x1p-4, 0x1p-4},
+                       {{{-1.5, Term::aab, 0, 0}}, {{-0.75, Term::aab, 0, 0}}},
+                       0,
+                       0,
+                       0x1p-2},
+                      2, false);
+    // quadratic: the third derivatives vanish, the orders lose one at the second step
+    aux_compare_first("third order",
+                      {{1, 1},
+                       {0.375, 0.75},
+                       {0x1p-8, 0x1p-8},
+                       {{{1.0, Term::a, 0}}, {{0.125, Term::aa, 0}, {1.375, Term::a, 1}}},
+                       1,
+                       0,
+                       0x1p-2},
+                      1, true);
+    // the gain runs over all dimensions, not those of the least order
+    aux_compare_first("mask",
+                      {{1, 1},
+                       {-1.125, -1},
+                       {0x1p-8, 0x1p-8},
+                       {{{-1.75, Term::aab, 0, 1}}, {{0.75, Term::a, 0}}},
+                       0,
+                       0,
+                       0x1p-2},
+                      7, false);
+    // states of scales 2^8 and 2^-4: how much the orders lose
+    aux_compare_first("orders lost",
+                      {{0x1p8, 0x1p-4},
+                       {1.5, 1},
+                       {0x1p-2, 0x1p-2},
+                       {{{-1.25, Term::a, 0}, {0.25, Term::a, 1}},
+                        {{-1.0, Term::a, 0}, {1.375, Term::a, 0}, {-1.25, Term::au, 0}}},
+                       1,
+                       0x1p-7,
+                       0x1p-3},
+                      12, true);
+}
+
 /// The body at nearest on the default backend, for the oracle op `op` (skipped if it lacks it).
 template <class F>
 void aux_run(const std::string &op, F body) {
@@ -278,6 +348,7 @@ int main() {
 
     // one step, then whole runs
     aux_run("nonlinearSys.reachPolyAdaptive", [&] {
+        aux_choices();
         for (const Case &c : cases()) {
             const std::string b = c.name;
             aux_compare_run(b + ", one step", c, alg, c.dt / 16);
