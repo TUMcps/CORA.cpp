@@ -269,6 +269,18 @@ int main() {
         // disjointness proven by the oracle holds for CORA.cpp
         oracle::check(P.is_intersecting(near), lean::Polytope(P).is_disjoint(near));
         oracle::check(P.is_intersecting(far), lean::Polytope(P).is_disjoint(far));
+        // one halfspace x1 <= 0 against boxes touching it and apart from it by 1e-12
+        const Polytope H(Tensor({{1.0, 0.0}}), Tensor::from_data({0.0}, {1}));
+        for (const double at : {0.0, 1e-12}) {
+            const Interval I(Tensor({at, -1.0}), Tensor({1.0, 1.0}));
+            oracle::check(H.is_intersecting(I, "exact", 0.0), lean::Polytope(H).is_disjoint(I));
+        }
+        // "approx" by the rows: a box touching the last facet of the square [-1, 1]^2
+        const Polytope Q(Tensor({{1.0, 0.0}, {-1.0, 0.0}, {0.0, 1.0}, {0.0, -1.0}}),
+                         Tensor::from_data({1.0, 1.0, 1.0, 1.0}, {4}));
+        const Interval touching(Tensor({-0.5, 1.0}), Tensor({0.5, 2.0}));
+        oracle::check(Q.is_intersecting(touching, "approx", 0.0),
+                      lean::Polytope(Q).is_disjoint(touching));
     });
     return test::finish("lean polytope maps");
 }
