@@ -60,8 +60,8 @@ SEGMENTS = [
     ("ported", "ported functionality", "CORAcolorReachSet2", (0.6902, 0.8235, 1.0)),
     ("todo", "not ported", "white", (1.0, 1.0, 1.0)),
 ]
-# a status shown in another one's segment (the user, 2026-11-24: no untested segment; untested is ported)
-MERGED = {"untested": "ported"}
+# a status shown in another one's segment (the user, 2026-11-24: no untested segment)
+MERGED = {"untested": "ported", "not_run": "ported", "open_miss": "ported"}
 # the ARCH categories, the row of the VNN-COMP instances, and the names of the groups in the figures
 CATEGORIES, VNN = bm.CATEGORIES, bm.VNN
 LABEL = {"contSet": "Set representations", "contDynamics": "Cont. dynamics",
@@ -144,7 +144,7 @@ def share(c):
 def tally(counts):
     """One bar of panel (b): the instances and the lines (`benchmarks.lines_by_category`) by segment."""
     entry = {"instances": counts["instances"], **{s: 0 for s, *_ in SEGMENTS}}
-    for s in cov.STATUSES:
+    for s in (*cov.STATUSES, "not_run", "open_miss"):
         entry[MERGED.get(s, s)] += counts[s]
     for name in ("suggestions", "untagged", "left_out", "excluded"):
         entry[name] = counts[name]

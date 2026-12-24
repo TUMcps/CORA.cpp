@@ -18,14 +18,14 @@ Over the 88 instances, 1981 of 2196 rows (90.2%) that they execute and that can 
 
 ## Executed source lines, by status
 
-The lines of `src/` and `include/` that the instances of a category execute (a line once), by the worst status of the rows that their file's tags name (`// CORA:`, private functions of CORA included; `// CORA.cpp:`, the ledger of CORA.cpp's own algorithms and solvers). This is panel (b) of the status figure of the paper. `suggestions`: files whose answers other code checks, property tested and not counted ([coracpp-algorithms.md](coracpp-algorithms.md)). `left out`: files with only rows that are out of scope, plumbing or not comparable with CORALean. The kinds that are not counted are listed below.
+The lines of `src/` and `include/` that the instances of a category execute (a line once), by the worst status of the rows that their file's tags name (`// CORA:`, private functions of CORA included; `// CORA.cpp:`, the ledger of CORA.cpp's own algorithms and solvers). This is panel (b) of the status figure of the paper. `certified`: a theorem covers the row, a bit-exact certificate test on lean runs the line, and its function has no open known miss (`certified_lines.py`); `proven, not run` and `open miss`: proven rows without the second or the third. `suggestions`: files whose answers other code checks, property tested and not counted ([coracpp-algorithms.md](coracpp-algorithms.md)). `left out`: files with only rows that are out of scope, plumbing or not comparable with CORALean. The kinds that are not counted are listed below.
 
-| category | instances | counted lines | oracle | property | ported | untested | todo | suggestions | left out |
-|---|---|---|---|---|---|---|---|---|---|
-| AFF | 50 | 6822 | 3762 | 1101 | 1959 | 0 | 0 | 398 | 319 |
-| NLN | 12 | 6738 | 5233 | 1355 | 150 | 0 | 0 | 208 | 398 |
-| AINNCS | 26 | 3228 | 3117 | 111 | 0 | 0 | 0 | 232 | 382 |
-| VNN-COMP | 79 | 4132 | 1391 | 2737 | 4 | 0 | 0 | 266 | 101 |
+| category | instances | counted lines | certified | proven, not run | open miss | property | ported | untested | todo | suggestions | left out |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| AFF | 50 | 6822 | 3762 | 0 | 0 | 1101 | 1959 | 0 | 0 | 398 | 319 |
+| NLN | 12 | 6738 | 5233 | 0 | 0 | 1355 | 150 | 0 | 0 | 208 | 398 |
+| AINNCS | 26 | 3228 | 3117 | 0 | 0 | 111 | 0 | 0 | 0 | 232 | 382 |
+| VNN-COMP | 79 | 4132 | 1391 | 0 | 0 | 2737 | 4 | 0 | 0 | 266 | 101 |
 
 ### Lines that are not counted, by kind
 
