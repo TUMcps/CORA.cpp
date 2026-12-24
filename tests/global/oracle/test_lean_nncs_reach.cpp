@@ -39,6 +39,7 @@
 #include "cora/nn/neural_network/options/nn_options.h"
 #include "cora/sets/zonotope/zonotope.h"
 #include "dynamics/neur_net_contr_sys/private/priv_time_grid.h"
+#include "nncs_times_testing.h"
 #include "oracle_testing.h"
 #include "testing.h"
 
@@ -150,6 +151,16 @@ void aux_compare(const std::string &name, const NonlinearSys &plant, const Net &
     if (!theirs || !mine.completed) {
         return;
     }
+    test::nncs::check_times(name, mine.time, dt, t_final, time_step);
+    // the grid of the simulated runs, t0 + i h with the horizon last
+    const std::vector<double> samples = dynamics::priv_time_grid(0.0, t_final, time_step);
+    for (std::size_t i = 0; i < samples.size(); ++i) {
+        test::check(samples[i] == (i + 1 < samples.size() ? double(i) * time_step : t_final),
+                    name + ": the grid of the runs");
+    }
+    test::check(samples.size() >= 2 && double(samples.size() - 2) * time_step < t_final &&
+                    t_final <= double(samples.size() - 1) * time_step * (1 + 1e-9),
+                name + ": the number of grid points");
     // every step, then the sets at the ends of the periods
     const dynamics::PeriodSteps grid = dynamics::priv_period_steps(dt, t_final, time_step);
     test::check(theirs->time_point.size() ==
