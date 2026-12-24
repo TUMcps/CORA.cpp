@@ -1442,3 +1442,17 @@ CORALean has two. The plant dynamics (`DynExpr`, so `linReachPolyLoopFloat` and 
 values with +-1 past a peak (CORA.cpp's earlier range; the Taylor models keep it, `trig_over_peaks`).
 The two differ only on a box around an extremal point and near a zero. Request: `ExprData.encloseFloat`
 takes `sinRange` and `cosRange`, so that the `expr` ops agree with `Expr::enclose` there too.
+
+## Served by oracle batch 15, but not what CORA.cpp computes
+
+- `conZonotope.supportFunc`, `zonoBundle.supportFunc` with `lambda` (`boundDotDual`): CORA.cpp's `support_function` returns the
+  value of its linear program (`priv_support`), not the bound at its dual vector. It would have to hand over the dual and add in
+  the op's order.
+- `zonotope.zonotopeNorm`, `zonotopeNormAt`: lower bounds; CORA.cpp's `zonotope_norm` is the minimum of a linear program, and it
+  has no norm at a given direction.
+- `atomicProposition.evaluatePoint`, `canBeTrue`, `canBeFalse`: exact tests of boxes; CORA.cpp's `contains` and
+  `is_intersecting` carry a tolerance. `can_be_false` answers false for a set that leaves the box by up to the tolerance, which is
+  no proof.
+- `polytope.compact` `AtoAe` is bit for bit (`test_lean_polytope_maps`); the row `polytope/compact_` stays uncertified, the
+  default method `all` has no op.
+

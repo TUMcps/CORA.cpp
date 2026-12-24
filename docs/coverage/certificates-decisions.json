@@ -2451,6 +2451,34 @@
     "LinearSys.eval_nonlinearSysDynExpr",
     "NonlinearSysDT.FloatJacModel.ofDynExpr_enclosesAt"
    ]
+  },
+  "zonotope.tensorMultiplication": {
+   "status": "proven",
+   "reason": "the handler runs `Zonotope.tensorMultiplication`, the plain sums CORA.cpp's matrix products form; at a guaranteed dtype it also checks the theorem's conditions on the lists",
+   "lean": [
+    "Float.Zonotope.tensorMultiplication"
+   ],
+   "theorems": [
+    "Float.Zonotope.tensorMultiplication_outer"
+   ],
+   "flags": [
+    "dtype:dops.guaranteed"
+   ],
+   "limits": "lists as CORA's options.list: every ordered triple of generators once, one column per unordered triple"
+  },
+  "zonotope.tensorMultiplication_zono": {
+   "status": "proven",
+   "reason": "the handler runs `Zonotope.tensorMultiplication_zono`, the plain sums CORA.cpp's matrix products form; at a guaranteed dtype it also checks the theorem's conditions on the lists",
+   "lean": [
+    "Float.Zonotope.tensorMultiplication_zono"
+   ],
+   "theorems": [
+    "Float.Zonotope.tensorMultiplication_zono_outer"
+   ],
+   "flags": [
+    "dtype:dops.guaranteed"
+   ],
+   "limits": "lists as CORA's options.list: every ordered triple of generators once, one column per unordered triple"
   }
  },
  "trivial": {
@@ -2639,7 +2667,8 @@
   "contDynamics/nonlinearSysDT/computeGO": "expressions of sums, products, sin, cos and exp are compared; the trees must be certified smooth on the run",
   "contDynamics/nonlinearARX/simulate": "expressions of sums, products, sin, cos and exp are compared; the trees must be certified smooth on the run",
   "contDynamics/nonlinearARX/computeGO": "expressions of sums, products, sin, cos and exp are compared; the trees must be certified smooth on the run",
-  "contDynamics/nonlinearARX/nonlinearSysDT": "expressions of sums, products, sin, cos and exp are compared; the trees must be certified smooth on the run"
+  "contDynamics/nonlinearARX/nonlinearSysDT": "expressions of sums, products, sin, cos and exp are compared; the trees must be certified smooth on the run",
+  "contSet/polytope/representsa_": "'emptySet' and 'fullspace'; the other types are structural tests without a proof ('conHyperplane' answers as the proven test for one equality row and exactly opposite rows, and also accepts rows within tol)"
  },
  "rows": {
   "coracpp/global/linprog_simplex": "the solver only suggests: test_lean_linprog compares its answers (`linprogFloat`, no theorem); what is proven is linprog's check of them",
