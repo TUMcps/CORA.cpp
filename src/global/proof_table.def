@@ -2857,7 +2857,14 @@ PROOF_OP(
     "CORALean.Float.ZonoBundle.reduce_outer;instance field `reduce_outer` (ContSet/ZonoBundle/"
     "Float/Instances.lean)",
     "")
+PROOF_OP(
+    "zonoBundle.reduceCombined",
+    proven,
+    "",
+    "CORALean.Float.ZonoBundle.reduceCombined_outer",
+    "")
 PROOF_OP("zonoBundle.replace", proven, "", "CORALean.Float.ZonoBundle.replace_toSet", "")
+PROOF_OP("zonoBundle.shrink", proven, "", "CORALean.Float.ZonoBundle.shrink_outer", "")
 PROOF_OP("zonoBundle.split", proven, "", "CORALean.Float.ZonoBundle.split_outer", "")
 PROOF_OP("zonoBundle.zonotope", proven, "", "CORALean.Float.ZonoBundle.zonotope_contains", "")
 PROOF_OP(
@@ -4199,7 +4206,9 @@ PROOF_ROW("contSet/zonoBundle/polytope", "", "zonoBundle.polytope", "")
 PROOF_ROW("contSet/zonoBundle/project", "", "zonoBundle.project", "")
 PROOF_ROW("contSet/zonoBundle/quadMap", "", "zonoBundle.quadMapCora", "")
 PROOF_ROW("contSet/zonoBundle/reduce", "", "zonoBundle.reduce", "")
+PROOF_ROW("contSet/zonoBundle/reduceCombined", "", "zonoBundle.reduceCombined", "")
 PROOF_ROW("contSet/zonoBundle/replace", "", "zonoBundle.replace", "")
+PROOF_ROW("contSet/zonoBundle/shrink", "", "zonoBundle.shrink", "")
 PROOF_ROW("contSet/zonoBundle/split", "", "zonoBundle.split", "")
 PROOF_ROW("contSet/zonoBundle/zonotope", "", "zonoBundle.zonotope", "")
 PROOF_ROW("contSet/zonotope/abs", "", "zonotope.abs", "")
@@ -4450,7 +4459,8 @@ PROOF_ROW(
     "conZonotope.A conZonotope.G conZonotope.b conZonotope.c zonoBundle.and zonoBundle."
     "cartProd zonoBundle.conZonotope zonoBundle.empty zonoBundle.enlarge zonoBundle.interval "
     "zonoBundle.isBounded zonoBundle.isIntersecting zonoBundle.isIntersectingExact zonoBundle."
-    "isequal zonoBundle.lift zonoBundle.polytope zonoBundle.split",
+    "isequal zonoBundle.lift zonoBundle.polytope zonoBundle.reduceCombined zonoBundle.shrink "
+    "zonoBundle.split",
     "")
 PROOF_ROW("coracpp/zonotope/separates", "", "zonotope.separates", "")
 PROOF_ROW(
@@ -7660,8 +7670,10 @@ PROOF_FILE("src/sets/zono_bundle/project.cpp", "contSet/zonoBundle/project")
 PROOF_FILE("src/sets/zono_bundle/quad_map.cpp", "contSet/zonoBundle/quadMap")
 PROOF_FILE("src/sets/zono_bundle/rand_point.cpp", "contSet/zonoBundle/randPoint_")
 PROOF_FILE("src/sets/zono_bundle/reduce.cpp", "contSet/zonoBundle/reduce")
+PROOF_FILE("src/sets/zono_bundle/reduce_combined.cpp", "contSet/zonoBundle/reduceCombined")
 PROOF_FILE("src/sets/zono_bundle/replace.cpp", "contSet/zonoBundle/replace")
 PROOF_FILE("src/sets/zono_bundle/representsa.cpp", "contSet/zonoBundle/representsa_")
+PROOF_FILE("src/sets/zono_bundle/shrink.cpp", "contSet/zonoBundle/shrink")
 PROOF_FILE("src/sets/zono_bundle/split.cpp", "contSet/zonoBundle/split")
 PROOF_FILE("src/sets/zono_bundle/support_function.cpp", "contSet/zonoBundle/supportFunc_")
 PROOF_FILE("src/sets/zono_bundle/unite.cpp", "contSet/zonoBundle/or")
