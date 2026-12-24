@@ -1696,8 +1696,20 @@
    ]
   },
   "taylm.mrdivide": {
-   "status": "unproven",
-   "reason": "`Float.Taylm.rdivideLagrange`, `elemLagrange` have no theorem; served at nearest only"
+   "status": "proven",
+   "reason": "the handler runs the three quotients `T / Q`, `T / s` and `s / Q`, each with its theorem",
+   "lean": [
+    "Float.Taylm.rdivideLagrange",
+    "Float.Taylm.divScalar",
+    "Float.Taylm.elemLagrange",
+    "Float.Taylm.scale"
+   ],
+   "theorems": [
+    "Float.Taylm.rdivideLagrange_outer",
+    "Float.Taylm.divScalar_outer",
+    "Float.Taylm.elemLagrange_outer",
+    "Float.Taylm.scale_outer"
+   ]
   },
   "taylm.power": {
    "status": "proven",
@@ -2241,6 +2253,232 @@
    "theorems": [
     "NonlinearReset.FloatModel.Encloses.resolve"
    ]
+  },
+  "taylm.sin": {
+   "status": "proven",
+   "reason": "the handler runs `Float.Taylm.elemLagrange`, CORA.cpp's series and signed Lagrange remainder; `elemLagrange_outer`: the model holds the function of every function the operand holds",
+   "lean": [
+    "Float.Taylm.elemLagrange"
+   ],
+   "theorems": [
+    "Float.Taylm.elemLagrange_outer"
+   ]
+  },
+  "taylm.cos": {
+   "status": "proven",
+   "reason": "the handler runs `Float.Taylm.elemLagrange`, CORA.cpp's series and signed Lagrange remainder; `elemLagrange_outer`: the model holds the function of every function the operand holds",
+   "lean": [
+    "Float.Taylm.elemLagrange"
+   ],
+   "theorems": [
+    "Float.Taylm.elemLagrange_outer"
+   ]
+  },
+  "taylm.tan": {
+   "status": "proven",
+   "reason": "the handler runs `Float.Taylm.elemLagrange`, CORA.cpp's series and signed Lagrange remainder; `elemLagrange_outer`: the model holds the function of every function the operand holds",
+   "lean": [
+    "Float.Taylm.elemLagrange"
+   ],
+   "theorems": [
+    "Float.Taylm.elemLagrange_outer"
+   ]
+  },
+  "taylm.exp": {
+   "status": "proven",
+   "reason": "the handler runs `Float.Taylm.elemLagrange`, CORA.cpp's series and signed Lagrange remainder; `elemLagrange_outer`: the model holds the function of every function the operand holds",
+   "lean": [
+    "Float.Taylm.elemLagrange"
+   ],
+   "theorems": [
+    "Float.Taylm.elemLagrange_outer"
+   ],
+   "limits": "arguments of magnitude at most 2^25"
+  },
+  "taylm.log": {
+   "status": "proven",
+   "reason": "the handler runs `Float.Taylm.elemLagrange`, CORA.cpp's series and signed Lagrange remainder; `elemLagrange_outer`: the model holds the function of every function the operand holds",
+   "lean": [
+    "Float.Taylm.elemLagrange"
+   ],
+   "theorems": [
+    "Float.Taylm.elemLagrange_outer"
+   ]
+  },
+  "taylm.asin": {
+   "status": "proven",
+   "reason": "the handler runs `Float.Taylm.elemLagrange`, CORA.cpp's series and signed Lagrange remainder; `elemLagrange_outer`: the model holds the function of every function the operand holds",
+   "lean": [
+    "Float.Taylm.elemLagrange"
+   ],
+   "theorems": [
+    "Float.Taylm.elemLagrange_outer"
+   ]
+  },
+  "taylm.acos": {
+   "status": "proven",
+   "reason": "the handler runs `Float.Taylm.elemLagrange`, CORA.cpp's series and signed Lagrange remainder; `elemLagrange_outer`: the model holds the function of every function the operand holds",
+   "lean": [
+    "Float.Taylm.elemLagrange"
+   ],
+   "theorems": [
+    "Float.Taylm.elemLagrange_outer"
+   ]
+  },
+  "taylm.atan": {
+   "status": "proven",
+   "reason": "the handler runs `Float.Taylm.elemLagrange`, CORA.cpp's series and signed Lagrange remainder; `elemLagrange_outer`: the model holds the function of every function the operand holds",
+   "lean": [
+    "Float.Taylm.elemLagrange"
+   ],
+   "theorems": [
+    "Float.Taylm.elemLagrange_outer"
+   ]
+  },
+  "taylm.sinh": {
+   "status": "proven",
+   "reason": "the handler runs `Float.Taylm.elemLagrange`, CORA.cpp's series and signed Lagrange remainder; `elemLagrange_outer`: the model holds the function of every function the operand holds",
+   "lean": [
+    "Float.Taylm.elemLagrange"
+   ],
+   "theorems": [
+    "Float.Taylm.elemLagrange_outer"
+   ],
+   "limits": "arguments of magnitude at most 2^25"
+  },
+  "taylm.cosh": {
+   "status": "proven",
+   "reason": "the handler runs `Float.Taylm.elemLagrange`, CORA.cpp's series and signed Lagrange remainder; `elemLagrange_outer`: the model holds the function of every function the operand holds",
+   "lean": [
+    "Float.Taylm.elemLagrange"
+   ],
+   "theorems": [
+    "Float.Taylm.elemLagrange_outer"
+   ],
+   "limits": "arguments of magnitude at most 2^25"
+  },
+  "taylm.tanh": {
+   "status": "proven",
+   "reason": "the handler runs `Float.Taylm.elemLagrange`, CORA.cpp's series and signed Lagrange remainder; `elemLagrange_outer`: the model holds the function of every function the operand holds",
+   "lean": [
+    "Float.Taylm.elemLagrange"
+   ],
+   "theorems": [
+    "Float.Taylm.elemLagrange_outer"
+   ],
+   "limits": "arguments of magnitude at most 2^25"
+  },
+  "linearSys.stepSolutions": {
+   "status": "proven",
+   "reason": "the four solutions of one step in CORA.cpp's order, each enclosing for any stored exponential and integral: the handler sends them as operands",
+   "lean": [
+    "LinearSys.homogeneousSolutionNear",
+    "LinearSys.particularTimeVaryingNear",
+    "LinearSys.particularConstantNear",
+    "LinearSys.affineSolutionNear"
+   ],
+   "theorems": [
+    "LinearSys.homogeneousSolutionNear_outer",
+    "LinearSys.inputReach_subset_particularTimeVaryingNear",
+    "LinearSys.particularConstantNear_outer",
+    "LinearSys.affineSolutionNear_outer"
+   ],
+   "limits": "at least 2 Taylor terms"
+  },
+  "linearSysDT.computeGO": {
+   "status": "proven",
+   "reason": "the handler runs `LinearSysDT.generalOutputFloat`, CORA.cpp's order: the four maps hold the real ones",
+   "lean": [
+    "LinearSysDT.generalOutputFloat"
+   ],
+   "theorems": [
+    "LinearSysDT.generalOutputFloat_outer"
+   ]
+  },
+  "linearARX.computeGO": {
+   "status": "proven",
+   "reason": "the handler runs `LinearARX.generalOutputFloat`: the maps hold real output maps of the model",
+   "lean": [
+    "LinearARX.generalOutputFloat"
+   ],
+   "theorems": [
+    "LinearARX.generalOutputFloat_outer"
+   ]
+  },
+  "nonlinearSysDT.computeGO": {
+   "status": "proven",
+   "reason": "the handler runs `NonlinearSysDT.generalOutputDynExpr`: the run and the maps of its linearization hold the real ones",
+   "lean": [
+    "NonlinearSysDT.generalOutputDynExpr"
+   ],
+   "theorems": [
+    "NonlinearSysDT.generalOutputDynExpr_outer"
+   ],
+   "limits": "expressions certified smooth on the boxes of the run"
+  },
+  "nonlinearARX.computeGO": {
+   "status": "proven",
+   "reason": "the handler runs `NonlinearARX.generalOutputDynExpr`: the windows and the maps of the linearization",
+   "lean": [
+    "NonlinearARX.generalOutputDynExpr"
+   ],
+   "theorems": [
+    "NonlinearARX.generalOutputDynExpr_outer"
+   ],
+   "limits": "expressions certified smooth on the boxes of the run"
+  },
+  "nonlinearARX.nonlinearSysDT": {
+   "status": "proven",
+   "reason": "one step of the trees of the window: `eval_windowTrees` says they shift the window of the model",
+   "lean": [
+    "NonlinearARX.windowTrees",
+    "NonlinearSysDT.simulateDynExpr"
+   ],
+   "theorems": [
+    "NonlinearARX.eval_windowTrees",
+    "NonlinearSysDT.mem_simulateDynExpr"
+   ],
+   "limits": "expressions certified smooth at the point"
+  },
+  "linearSys.nonlinearSys": {
+   "status": "proven",
+   "reason": "the field's trees evaluate to `A x`, and their boxes of the field and the Jacobian enclose it",
+   "lean": [
+    "LinearSys.nonlinearSysDynExpr",
+    "NonlinearSysDT.FloatJacModel.ofDynExpr"
+   ],
+   "theorems": [
+    "LinearSys.eval_nonlinearSysDynExpr",
+    "NonlinearSysDT.FloatJacModel.ofDynExpr_enclosesAt"
+   ]
+  },
+  "zonotope.tensorMultiplication": {
+   "status": "proven",
+   "reason": "the handler runs `Zonotope.tensorMultiplication`, the plain sums CORA.cpp's matrix products form; at a guaranteed dtype it also checks the theorem's conditions on the lists",
+   "lean": [
+    "Float.Zonotope.tensorMultiplication"
+   ],
+   "theorems": [
+    "Float.Zonotope.tensorMultiplication_outer"
+   ],
+   "flags": [
+    "dtype:dops.guaranteed"
+   ],
+   "limits": "lists as CORA's options.list: every ordered triple of generators once, one column per unordered triple"
+  },
+  "zonotope.tensorMultiplication_zono": {
+   "status": "proven",
+   "reason": "the handler runs `Zonotope.tensorMultiplication_zono`, the plain sums CORA.cpp's matrix products form; at a guaranteed dtype it also checks the theorem's conditions on the lists",
+   "lean": [
+    "Float.Zonotope.tensorMultiplication_zono"
+   ],
+   "theorems": [
+    "Float.Zonotope.tensorMultiplication_zono_outer"
+   ],
+   "flags": [
+    "dtype:dops.guaranteed"
+   ],
+   "limits": "lists as CORA's options.list: every ordered triple of generators once, one column per unordered triple"
   }
  },
  "trivial": {
@@ -2423,7 +2661,16 @@
   "contSet/contSet/vertices": "sets of EmptySet, Interval, Interval (matrices), Polygon, Zonotope and Zonotope (matrices)",
   "contSet/contSet/vertices_": "sets of EmptySet, Interval, Interval (matrices), Polygon, Zonotope and Zonotope (matrices)",
   "contSet/contSet/zonoBundle": "sets of Interval and Zonotope",
-  "contSet/contSet/zonotope": "sets of Capsule, Interval, PolyZonotope, ZonoBundle and Zonotope (matrices)"
+  "contSet/contSet/zonotope": "sets of Capsule, Interval, PolyZonotope, ZonoBundle and Zonotope (matrices)",
+  "contSet/taylm/interval": "the method 'int'; 'bnb', 'bnbAdv', 'linQuad' and 'bernstein' are not compared bit for bit",
+  "contDynamics/nonlinearSysDT/simulate": "expressions of sums, products, sin, cos and exp are compared; the trees must be certified smooth on the run",
+  "contDynamics/nonlinearSysDT/computeGO": "expressions of sums, products, sin, cos and exp are compared; the trees must be certified smooth on the run",
+  "contDynamics/nonlinearARX/simulate": "expressions of sums, products, sin, cos and exp are compared; the trees must be certified smooth on the run",
+  "contDynamics/nonlinearARX/computeGO": "expressions of sums, products, sin, cos and exp are compared; the trees must be certified smooth on the run",
+  "contDynamics/nonlinearARX/nonlinearSysDT": "expressions of sums, products, sin, cos and exp are compared; the trees must be certified smooth on the run",
+  "contSet/polytope/representsa_": "'emptySet' and 'fullspace'; the other types are structural tests without a proof ('conHyperplane' answers as the proven test for one equality row and exactly opposite rows, and also accepts rows within tol)",
+  "specification/atomicProposition/evaluatePoint": "a box as the proposition's set and box operands, without a tolerance scope: with a tolerance a 'false' is no proof",
+  "specification/atomicProposition/canBeFalse": "a box as the proposition's set and box operands, without a tolerance scope: with a tolerance a 'false' is no proof"
  },
  "rows": {
   "coracpp/global/linprog_simplex": "the solver only suggests: test_lean_linprog compares its answers (`linprogFloat`, no theorem); what is proven is linprog's check of them",

@@ -9,7 +9,8 @@ Checks:
           dtype branch in the handler and a rounding probe in the definition leave the operation
           undecided with a problem; an override must name a theorem about the definition, answer the
           flags, raise no stale one and be needed; a decision about an untested operation fails; a call
-          without a method runs the default variant of the decisions.
+          without a method runs the default variant of the decisions; an arm on the class and the op is
+          read, and a test without any operation is a problem and certifies no row.
 
 Exit code:
           0 if all pass.
@@ -17,7 +18,7 @@ Exit code:
 
 # Authors:       Claude Sonnet 5.6
 # Written:       21-December-2026
-# Last update:   22-December-2026
+# Last update:   24-December-2026
 # Reviewed:      ---
 
 # -----------------------------------------  BEGIN CODE  ----------------------------------------- #
@@ -123,6 +124,16 @@ class Strict(unittest.TestCase):
         # a limit needs a tagged row that is not excluded
         self.plant(decisions={"row_limits": {"contSet/zonotope/minus": "zonotopes only"}})
         self.assert_problem("`row_limits` names", cert.generate(self.lean, self.repo)[1])
+
+    # an arm that matches the class and the op, and a test whose operation the script cannot read
+    def test_a_test_without_an_operation_certifies_nothing(self):
+        op, problems = self.run_on(arm='  | "zonotope", "plus" => some (reply (Zonotope.plus Z W))')
+        self.assertEqual((op["status"], problems), ("proven", []))
+        self.plant(arm='  | "other" => none')
+        data, problems = cert.generate(self.lean, self.repo)
+        row = data["tests"]["tests/global/oracle/test_lean_plus.cpp"]["rows"]["contSet/zonotope/plus"]
+        self.assertFalse(row["certified"])
+        self.assert_problem("no operation of the oracle found", problems)
 
     # the variant that a call without a method runs counts, also next to a call that names a proven one
     def test_a_default_call_does_not_inherit_the_operation(self):

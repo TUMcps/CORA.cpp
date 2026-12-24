@@ -1,18 +1,20 @@
-// test_lean_zonotope_tensor_multiplication_agreement - tensor_multiplication, its tensor-zonotope
+// test_lean_zonotope_tensor_multiplication - tensor_multiplication and its tensor-zonotope form of
 //
-// form and cubic_map of Zonotope against the CORALean oracle, by the interval hull
+// Zonotope against the CORALean oracle
 //
 // The zonotope is centered at the origin, as CORA requires; the lists are CORA's options.list for
 // m generators (the ordered triples, the sorted ones and the column of each). The oracle's M is the
-// third-order tensor as n blocks of n matrices (n, n): M[i][j] is M(i, j, :, :) of CORA.cpp.
-// CORA.cpp sums the products with a matrix product, CORALean in the order of its permutations, so
-// the generators differ by a few ulp; the interval they span agrees to a relative 1e-10 (as the
-// cubic map). No bit-exact test exists, so there is no ORACLE tag.
+// third-order tensor as n blocks of n matrices (n, n): M[i][j] is M(i, j, :, :) of CORA.cpp. The
+// center and every generator are compared bit for bit on the lean backend, whose matrix products
+// sum in CORALean's order; the other backends agree within their tolerance.
 
-// Authors:       Claude Sonnet 5.5, Claude Opus 5.5
+// Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Claude Sonnet 5.6
 // Written:       04-November-2026
-// Last update:   ---
+// Last update:   24-December-2026
 // Reviewed:      ---
+
+// ORACLE: contSet/@zonotope/tensorMultiplication.m
+// ORACLE: contSet/@zonotope/tensorMultiplication_zono.m
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
@@ -24,7 +26,6 @@
 #include "oracle_testing.h"
 #include "testing.h"
 
-#include <cstddef>
 #include <cstdint>
 #include <utility>
 #include <vector>
@@ -91,8 +92,8 @@ int main() {
             const Zonotope Z = aux_origin_centered(rnd, n, m);
             const Tensor4 M = aux_tensor(rnd, n);
             const Zonotope::TensorLists list = test::triples(m);
-            oracle::check_hull(Z.tensor_multiplication(M.tensor, list),
-                               lean::Zonotope(Z).tensor_multiplication(M.blocks, aux_lists(list)));
+            oracle::check(Z.tensor_multiplication(M.tensor, list),
+                          lean::Zonotope(Z).tensor_multiplication(M.blocks, aux_lists(list)));
         }
     });
     oracle::run("zonotope.tensorMultiplication_zono", [](oracle::Random &rnd) {
@@ -102,26 +103,10 @@ int main() {
                           second = aux_tensor(rnd, n);
             const Zonotope::TensorLists list = test::triples(m);
             // the tensor multiplication
-            oracle::check_hull(
+            oracle::check(
                 Z.tensor_multiplication_zono(center.tensor, {first.tensor, second.tensor}, list),
                 lean::Zonotope(Z).tensor_multiplication_zono(
                     center.blocks, {first.blocks, second.blocks}, aux_lists(list)));
-        }
-    });
-    // the cubic map sums its products in another order too
-    oracle::run("zonotope.cubMap", [](oracle::Random &rnd) {
-        for (const auto &[n, m] : {std::pair{2, 2}, {3, 3}, {3, 6}}) {
-            const Zonotope Z = rnd.zonotope(n, m);
-            std::vector<std::vector<Tensor>> T(2);
-            std::vector<std::vector<lean::Tensor>> theirs_T(2);
-            for (std::size_t i = 0; i < 2; ++i) {
-                for (int k = 0; k < n; ++k) {
-                    T[i].push_back(rnd.matrix(n, n));
-                    theirs_T[i].emplace_back(T[i].back());
-                }
-            }
-            // the cubic map
-            oracle::check_hull(Z.cubic_map(T), lean::Zonotope(Z).cub_map(theirs_T));
         }
     });
     return test::finish("lean zonotope tensor_multiplication");

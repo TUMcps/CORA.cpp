@@ -120,8 +120,12 @@ def generate(lean, repo):
             names += variants_of(op, decisions, t["text"])
         names = sorted(names)
         rows = {k: {"ops": row_ops(k, names)} for k in rows_of.get(name, [])}
+        # a test whose operations the script cannot read certifies nothing
+        if rows and not names:
+            problems.append(f"{name}: no operation of the oracle found in this ORACLE test")
         for key, r in rows.items():
-            r["certified"] = key not in excluded and all(ops[o]["status"] in CERTIFIED for o in r["ops"])
+            proven = bool(r["ops"]) and all(ops[o]["status"] in CERTIFIED for o in r["ops"])
+            r["certified"] = key not in excluded and proven
         out_tests[name] = {"ops": names, "certified": all(ops[o]["status"] in CERTIFIED for o in names),
                            "rows": rows}
     # 5. the tests and rows of each operation
@@ -474,6 +478,12 @@ class Handlers:
             if h not in order:
                 order.append(h)
                 queue += [x for _, b in self.bodies.get(h, []) for x in re.findall(r"\bhandle\w+", b)]
+        # a match on the class and the op: `| "cls", "op" =>`
+        for h in order:
+            for f, body in self.bodies.get(h, []):
+                text = arm(body, f'{cls}", "{short}')
+                if text:
+                    return self._evaluate(h, f, text, short, cls)
         for default in (False, True):
             for h in order:
                 for f, body in self.bodies.get(h, []):
