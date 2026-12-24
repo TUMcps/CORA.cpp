@@ -17,6 +17,7 @@
 // ORACLE: hybridDynamics/@location/guardIntersect_nondetGuard.m
 // ORACLE: hybridDynamics/@location/guardIntersect_conZonotope.m
 // CORA.cpp: coracpp/location/box_cut
+// ORACLE: coracpp/conZonotope/interval_cert
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
@@ -174,6 +175,27 @@ int main() {
         const std::optional<Set> both =
             priv_guard_intersect_nondet_guard(reach, guard, bases, alg::CutBox::both, 2, true);
         test::check(both.has_value(), "nondetGuard both: the cut is not empty");
+        if (both) {
+            test::oracle::check(both->as<ZonoBundle>(),
+                                lean::Location::guard_intersect_nondet_guard(
+                                    bases, sets.front(), sets, guard, 2, "both"));
+        }
+    });
+    // flat sets: the second coordinate of the cut box is one point, which is not empty
+    test::oracle::run("location.guardIntersect_nondetGuard", [](test::oracle::Random &) {
+        const std::vector<Zonotope> sets = {
+            Zonotope(Tensor::from_data({0.25, 0.125}, {2}),
+                     Tensor::from_data({0.5, 0.0, 0.125, 0.0}, {2, 2})),
+            Zonotope(Tensor::from_data({0.125, 0.125}, {2}),
+                     Tensor::from_data({0.25, 0.0, 0.5, 0.0}, {2, 2}))};
+        const std::vector<Set> reach(sets.begin(), sets.end());
+        const Polytope guard(Tensor::from_data({1.0, 0.0}, {1, 2}),
+                             Tensor::from_data({0.3125}, {1}));
+        const std::vector<Tensor> bases = {Tensor::eye(2),
+                                           Tensor::from_data({0.0, 1.0, 1.0, 0.0}, {2, 2})};
+        const std::optional<Set> both =
+            priv_guard_intersect_nondet_guard(reach, guard, bases, alg::CutBox::both, 2, true);
+        test::check(both.has_value(), "nondetGuard flat: the cut is not empty");
         if (both) {
             test::oracle::check(both->as<ZonoBundle>(),
                                 lean::Location::guard_intersect_nondet_guard(
