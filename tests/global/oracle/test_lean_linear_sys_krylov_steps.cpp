@@ -193,6 +193,17 @@ void aux_fixtures() {
                  Tensor({{0.0}, {0.0}, {1.0}}), Tensor({{1.0, 0.0, 0.0}}),
                  aux_box({0.1, 0.0, 0.1}, 0.01),
                  Zonotope(Tensor::from_data({0.2}, {1}), Tensor({{0.1}})), 0.04, 50, 1e-10, 5});
+    // the last state of an integrator chain: values so small that the iterates' errors show
+    std::vector<double> chain(100, 0.0), first(10, 0.0), last(10, 0.0);
+    for (std::size_t i = 1; i < 10; ++i) {
+        chain[i * 10 + i - 1] = 1.0;
+    }
+    first[0] = 1.0, last[9] = 1.0;
+    aux_compare(
+        "integrator chain",
+        {Tensor::from_data(chain, {10, 10}), Tensor::from_data(first, {10, 1}),
+         Tensor::from_data(last, {1, 10}), Zonotope(Tensor::zeros({10}), Tensor::zeros({0, 10})),
+         Zonotope(Tensor::from_data({1.0}, {1}), Tensor::eye(1)), 0x1p-4, 4, 1e-100, 20, 0});
     // a zero generator of R0 stays a zero step
     aux_compare("zero generator",
                 {Tensor({{-1.0, 2.0}, {-2.0, -1.0}}), Tensor::zeros({2, 1}), std::nullopt,
