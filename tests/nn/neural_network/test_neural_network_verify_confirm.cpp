@@ -23,7 +23,6 @@
 #include "cora/nn/neural_network/verify.h"
 #include "testing.h"
 
-#include <cstddef>
 #include <cstdint>
 #include <optional>
 #include <string>
