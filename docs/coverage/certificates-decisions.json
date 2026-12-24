@@ -2821,7 +2821,7 @@
   "coracpp/linParamSys/time_points": "the series has no theorem of its own; the reach over it has (`reachZonoFloat_outer`)",
   "coracpp/expr/build": "where the expression is regular; checked by the domain test of the reach",
   "coracpp/expr/diff": "where the expression is regular; checked by the domain test of the reach",
-  "coracpp/nonlinearSys/derivative_rules": "the trees have integer powers and the square root: the real power of SPRE22 (D^1.5, its chain rule and range) has no theorem and is not refused",
+  "coracpp/nonlinearSys/derivative_rules": "the trees have integer powers and the square root: a real power has no theorem, and the proven reach refuses a flow with one (SPRE22 writes D*sqrt(D))",
   "contSet/interval/times": "an empty factor: CORA.cpp returns the empty set, CORALean a box (a superset)",
   "contSet/interval/and_": "bounds crossed by one machine epsilon: CORA.cpp keeps the ordered bounds by CORA's tolerance, CORALean is empty",
   "contSet/polytope/interval": "a zero row with an offset below the solver tolerance: the emptiness test proves the set empty, the box programs still return a box (a superset)"
