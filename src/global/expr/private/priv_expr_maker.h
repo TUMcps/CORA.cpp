@@ -14,8 +14,8 @@
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/global/expr.h"
+#include "global/directed_rounding.h"
 #include "global/expr/private/priv_node.h"
-#include "global/scalar_interval.h"
 
 #include <memory>
 #include <utility>

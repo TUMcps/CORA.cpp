@@ -234,6 +234,17 @@ std::vector<Taylm> Taylm::from_zonotope(const cora::sets::Zonotope &Z, int max_o
     return out;
 }
 
+std::vector<Taylm> Taylm::from_interval(const cora::sets::Interval &I, int max_order) {
+    // one model per coordinate of the reply
+    std::vector<Taylm> out;
+    for (const Reply &T :
+         ask("taylm.fromInterval", {{"I", Interval(I)}, {"maxOrder", int64_t(max_order)}})
+             .list("T")) {
+        out.push_back(from_model(T));
+    }
+    return out;
+}
+
 PolyZonotope Taylm::poly_zonotope(const std::vector<Taylm> &T) {
     return ask("taylm.polyZonotope", {{"T", aux_wire(T)}}).get<PolyZonotope>("P");
 }

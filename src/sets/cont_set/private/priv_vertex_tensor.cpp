@@ -22,6 +22,7 @@
 // Reviewed:      ---
 
 // CORA.cpp only: CORA's vertices are a matrix of one set; a batch needs a common count
+// CORALean: Global/VertexTensor.lean
 // CORA.cpp: coracpp/contSet/vertex_tensor
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //

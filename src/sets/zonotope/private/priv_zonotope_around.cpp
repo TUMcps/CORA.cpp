@@ -29,7 +29,7 @@
 #include "cora/global/tensor/tolerance.h"
 #include "cora/sets/interval/interval.h"
 #include "cora/sets/zonotope/zonotope.h"
-#include "global/scalar_interval.h"
+#include "global/directed_rounding.h"
 #include "sets/zonotope/private/priv.h"
 
 #include <algorithm>

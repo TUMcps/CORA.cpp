@@ -2861,6 +2861,61 @@
     "coracpp/global/float_primitives"
    ]
   },
+  "floatPrimitives.directed": {
+   "handler": "src/CORALean/Examples/Oracle/Ops/FloatPrimitivesOps.lean: handleFloatPrimitivesOp",
+   "lean": [
+    "Float.addUpNear",
+    "Float.addDownNear",
+    "Float.subUpNear",
+    "Float.subDownNear",
+    "Float.mulUpNear",
+    "Float.mulDownNear",
+    "Float.divDownNear",
+    "Float.widenNear"
+   ],
+   "theorems": [
+    {
+     "name": "CORALean.Float.addUpNear_isLeastAbove",
+     "states": "states the result"
+    },
+    {
+     "name": "CORALean.Float.addDownNear_isGreatestBelow",
+     "states": "states the result"
+    },
+    {
+     "name": "CORALean.Float.subUpNear_isLeastAbove",
+     "states": "states the result"
+    },
+    {
+     "name": "CORALean.Float.subDownNear_isGreatestBelow",
+     "states": "states the result"
+    },
+    {
+     "name": "CORALean.Float.mulUpNear_isLeastAbove",
+     "states": "states the result"
+    },
+    {
+     "name": "CORALean.Float.mulDownNear_isGreatestBelow",
+     "states": "states the result"
+    },
+    {
+     "name": "CORALean.Float.divDownNear_le",
+     "states": "bound holds"
+    },
+    {
+     "name": "CORALean.Float.widenNear_outer",
+     "states": "encloses (outer)"
+    }
+   ],
+   "status": "proven",
+   "note": "for finite binary64 operands add, sub and mul up and down are the neighbouring doubles of the exact result, `div_down` is below the quotient and `widen` is outward; overflow is outside of the theorems",
+   "tests": [
+    "tests/global/oracle/test_lean_directed_rounding.cpp"
+   ],
+   "rows": [
+    "coracpp/global/directed_rounding"
+   ]
+  },
   "fourValued.and": {
    "handler": "src/CORALean/Examples/Oracle/Ops/LogicOps.lean: handleFourValuedOp",
    "lean": [
@@ -4025,25 +4080,34 @@
     "coracpp/global/exact_time"
    ]
   },
-  "global.expr": {
+  "global.expr:boxes": {
    "handler": "src/CORALean/Examples/Oracle/Ops/GlobalOps.lean: handleGlobalOp",
    "lean": [
-    "ExprData.jacobianFloat",
-    "ExprData.secondDerivativesFloat",
-    "ExprData.systemDerivativesFloat",
-    "ExprData.thirdDerivativesFloat",
-    "Float.toExact",
-    "NonlinearARX.feed",
-    "NonlinearSysDT.simulateBoxFloat",
-    "Real.HPolytope.rowLin",
-    "Real.relu",
-    "reduceOnTheFly",
-    "reluSlope"
+    "ExprData.encloseFloat"
    ],
    "theorems": [],
    "status": "unproven",
-   "note": "`ExprData.evalMatrixFloat`, `jacobianFloat`, `secondDerivativesFloat`, `thirdDerivativesFloat` have no theorem",
-   "missing": "`ExprData.evalMatrixFloat`, `jacobianFloat`, `secondDerivativesFloat`, `thirdDerivativesFloat` have no theorem",
+   "note": "the ranges over boxes are taken by ExprData's own rules",
+   "missing": "the ranges over boxes are taken by ExprData's own rules",
+   "tests": [
+    "tests/global/oracle/test_lean_expr.cpp",
+    "tests/global/oracle/test_lean_system_derivatives.cpp"
+   ],
+   "rows": [
+    "coracpp/expr/evalPoint",
+    "coracpp/nonlinDASys/derivative_evaluation",
+    "coracpp/nonlinearSys/derivative_evaluation"
+   ]
+  },
+  "global.expr:points": {
+   "handler": "src/CORALean/Examples/Oracle/Ops/GlobalOps.lean: handleGlobalOp",
+   "lean": [
+    "ExprData.evalMatrixFloat"
+   ],
+   "theorems": [],
+   "status": "unproven",
+   "note": "values at points and matrices: `evalMatrixFloat`, `jacobianFloat`, `secondDerivativesFloat`, `thirdDerivativesFloat` have no theorem",
+   "missing": "values at points and matrices: `evalMatrixFloat`, `jacobianFloat`, `secondDerivativesFloat`, `thirdDerivativesFloat` have no theorem",
    "tests": [
     "tests/global/oracle/test_lean_expr.cpp",
     "tests/global/oracle/test_lean_parallel_hybrid_automaton.cpp",
@@ -4055,6 +4119,49 @@
     "coracpp/nonlinearSys/derivative_evaluation",
     "hybridDynamics/parallelHybridAutomaton/locationProduct",
     "hybridDynamics/parallelHybridAutomaton/mergeInvariants"
+   ]
+  },
+  "global.expr:system": {
+   "handler": "src/CORALean/Examples/Oracle/Ops/GlobalOps.lean: handleGlobalOp",
+   "lean": [
+    "ExprData.jacobianFloat"
+   ],
+   "theorems": [],
+   "status": "unproven",
+   "note": "the derivatives of a system: `jacobianFloat`, `secondDerivativesFloat`, `thirdDerivativesFloat` have no theorem",
+   "missing": "the derivatives of a system: `jacobianFloat`, `secondDerivativesFloat`, `thirdDerivativesFloat` have no theorem",
+   "tests": [
+    "tests/global/oracle/test_lean_system_derivatives.cpp"
+   ],
+   "rows": [
+    "coracpp/nonlinDASys/derivative_evaluation",
+    "coracpp/nonlinearSys/derivative_evaluation"
+   ]
+  },
+  "global.expr:trees": {
+   "handler": "src/CORALean/Examples/Oracle/Ops/GlobalOps.lean: handleGlobalOp",
+   "lean": [
+    "ExprData.plusFloat",
+    "ExprData.minusFloat",
+    "ExprData.timesFloat",
+    "ExprData.rdivideFloat",
+    "ExprData.negFloat",
+    "ExprData.powIntFloat",
+    "ExprData.powRealFloat",
+    "ExprData.diffFloat"
+   ],
+   "theorems": [],
+   "status": "proven",
+   "note": "the trees of the program: every constructor has the value of its operation and `diffFloat` is the derivative where the expression is regular",
+   "missing": "the trees of the program: every constructor has the value of its operation and `diffFloat` is the derivative where the expression is regular",
+   "tests": [
+    "tests/global/oracle/test_lean_expr.cpp",
+    "tests/global/oracle/test_lean_expr_trees.cpp"
+   ],
+   "rows": [
+    "coracpp/expr/build",
+    "coracpp/expr/diff",
+    "coracpp/expr/evalPoint"
    ]
   },
   "global.exprSubstitute": {
@@ -4101,6 +4208,26 @@
     "coracpp/global/linprog",
     "coracpp/global/linprog_certify",
     "coracpp/global/linprog_simplex"
+   ]
+  },
+  "global.linprogScale": {
+   "handler": "src/CORALean/Examples/Oracle/Ops/GlobalOps.lean: handleGlobalOp",
+   "lean": [
+    "LinProg.scaleRows"
+   ],
+   "theorems": [
+    {
+     "name": "CORALean.LinProg.scaleRows_feasible",
+     "states": "states the result"
+    }
+   ],
+   "status": "proven",
+   "note": "the rows scaled by powers of two have the same feasible set",
+   "tests": [
+    "tests/global/oracle/test_lean_linprog_scale_rows.cpp"
+   ],
+   "rows": [
+    "coracpp/global/linprog_scale_rows"
    ]
   },
   "global.timeSetdiff": {
@@ -4164,6 +4291,25 @@
    ],
    "rows": [
     "coracpp/global/trajectory_data"
+   ]
+  },
+  "global.vertexTensor": {
+   "handler": "src/CORALean/Examples/Oracle/Ops/GlobalOps.lean: handleGlobalOp",
+   "lean": [
+    "vertexTensor"
+   ],
+   "theorems": [
+    {
+     "name": "CORALean.vertexTensor_exact",
+     "states": "exact"
+    }
+   ],
+   "status": "proven",
+   "tests": [
+    "tests/global/oracle/test_lean_vertex_tensor.cpp"
+   ],
+   "rows": [
+    "coracpp/contSet/vertex_tensor"
    ]
   },
   "hybridAutomaton.reach": {
@@ -6346,6 +6492,7 @@
    "tests": [
     "tests/global/oracle/test_lean_block_ops.cpp",
     "tests/global/oracle/test_lean_interval_times.cpp",
+    "tests/global/oracle/test_lean_nonlin_das_sys_box.cpp",
     "tests/global/oracle/test_lean_nonlinear_sys_box.cpp",
     "tests/global/oracle/test_lean_spec_analyzers.cpp",
     "tests/global/oracle/test_lean_tensor_ops.cpp"
@@ -6353,7 +6500,9 @@
    "rows": [
     "contSet/interval/times",
     "coracpp/linearSys/block_ops",
+    "coracpp/nonlinDASys/hessian_enclosure",
     "coracpp/nonlinearSys/enclosure",
+    "coracpp/nonlinearSys/hessian_enclosure",
     "specification/onlineReachSetAnalyzer/forcePropagation",
     "specification/onlineReachSetAnalyzer/getVerdict",
     "specification/onlineReachSetAnalyzer/observeSet",
@@ -10027,12 +10176,10 @@
    "status": "proven",
    "note": "the handler runs `Float.SetBasedNet.verifyCrownBab`; `unsat` is `SetBasedNet.verifyCrownBab_verified` at any slopes, multipliers and next neurons (`guides`: CORA.cpp's steps in the search dtype), `sat` `verifyCrownBab_falsified`.",
    "tests": [
-    "tests/global/oracle/test_lean_nn_verify_crown.cpp",
     "tests/global/oracle/test_lean_nn_verify_splits.cpp"
    ],
    "rows": [
-    "coracpp/neuralNetwork/split_memory",
-    "coracpp/neuralNetwork/verify_loop"
+    "coracpp/neuralNetwork/split_memory"
    ]
   },
   "neuralNetwork.verifyHeuristic": {
@@ -10088,8 +10235,7 @@
     "tests/global/oracle/test_lean_nn_verify_splits.cpp"
    ],
    "rows": [
-    "coracpp/neuralNetwork/split_memory",
-    "coracpp/neuralNetwork/verify_loop"
+    "coracpp/neuralNetwork/split_memory"
    ]
   },
   "neuralNetwork.verifyZonotack": {
@@ -10114,15 +10260,10 @@
    "status": "proven",
    "note": "the handler runs `Float.SetBasedNet.verify` with CORA.cpp's order of Fourier-Motzkin, splits (`split_choices`) and ReLU rows (`relu_row_choices`); `unsat` is `SetBasedNet.verify_encloseChain_verified` (bounding conzonotope) or `verify_crownBounding_verified` (`zonotope-alpha` / `backward_bound`), `sat` `verify_falsified`; any split covers (`verify_children_cover`). `dops.guaranteed` refuses a negative margin only, and the probe of `step_rescale` is the test whether a box stopped moving, which only ends the refinement.",
    "tests": [
-    "tests/global/oracle/test_lean_nn_verify_cases.cpp",
-    "tests/global/oracle/test_lean_nn_verify_crown.cpp",
-    "tests/global/oracle/test_lean_nn_verify_presets.cpp",
-    "tests/global/oracle/test_lean_nn_verify_splits.cpp",
-    "tests/global/oracle/test_lean_nn_verify_zonotack.cpp"
+    "tests/global/oracle/test_lean_nn_verify_splits.cpp"
    ],
    "rows": [
-    "coracpp/neuralNetwork/split_memory",
-    "coracpp/neuralNetwork/verify_loop"
+    "coracpp/neuralNetwork/split_memory"
    ]
   },
   "nnLayer.backpropZonotopeBatch": {
@@ -15914,6 +16055,27 @@
     "contSet/taylm/exp"
    ]
   },
+  "taylm.fromInterval": {
+   "handler": "src/CORALean/Examples/Oracle/Ops/TaylmOps.lean: handleTaylmOp",
+   "lean": [
+    "Float.Interval.taylm"
+   ],
+   "theorems": [
+    {
+     "name": "CORALean.Float.Interval.taylm_contains",
+     "states": "encloses (contains)"
+    }
+   ],
+   "status": "proven",
+   "note": "the handler runs `Interval.taylm`, whose models contain the box",
+   "tests": [
+    "tests/global/oracle/test_lean_taylm_from_sets.cpp",
+    "tests/global/oracle/test_lean_taylm_functions.cpp"
+   ],
+   "rows": [
+    "coracpp/taylm/from_sets"
+   ]
+  },
   "taylm.fromPolyZonotope": {
    "handler": "src/CORALean/Examples/Oracle/Ops/TaylmOps.lean: handleTaylmOp",
    "lean": [
@@ -20371,6 +20533,20 @@
     }
    }
   },
+  "tests/global/oracle/test_lean_directed_rounding.cpp": {
+   "ops": [
+    "floatPrimitives.directed"
+   ],
+   "certified": true,
+   "rows": {
+    "coracpp/global/directed_rounding": {
+     "ops": [
+      "floatPrimitives.directed"
+     ],
+     "certified": true
+    }
+   }
+  },
   "tests/global/oracle/test_lean_ellipsoid.cpp": {
    "ops": [
     "ellipsoid.cartProd",
@@ -20815,13 +20991,17 @@
   },
   "tests/global/oracle/test_lean_expr.cpp": {
    "ops": [
-    "global.expr"
+    "global.expr:boxes",
+    "global.expr:points",
+    "global.expr:trees"
    ],
    "certified": false,
    "rows": {
     "coracpp/expr/evalPoint": {
      "ops": [
-      "global.expr"
+      "global.expr:boxes",
+      "global.expr:points",
+      "global.expr:trees"
      ],
      "certified": false
     }
@@ -20919,6 +21099,26 @@
     "coracpp/expr/substitute": {
      "ops": [
       "global.exprSubstitute"
+     ],
+     "certified": true
+    }
+   }
+  },
+  "tests/global/oracle/test_lean_expr_trees.cpp": {
+   "ops": [
+    "global.expr:trees"
+   ],
+   "certified": true,
+   "rows": {
+    "coracpp/expr/build": {
+     "ops": [
+      "global.expr:trees"
+     ],
+     "certified": true
+    },
+    "coracpp/expr/diff": {
+     "ops": [
+      "global.expr:trees"
      ],
      "certified": true
     }
@@ -23535,6 +23735,20 @@
     }
    }
   },
+  "tests/global/oracle/test_lean_linprog_scale_rows.cpp": {
+   "ops": [
+    "global.linprogScale"
+   ],
+   "certified": true,
+   "rows": {
+    "coracpp/global/linprog_scale_rows": {
+     "ops": [
+      "global.linprogScale"
+     ],
+     "certified": true
+    }
+   }
+  },
   "tests/global/oracle/test_lean_location_calc_basis.cpp": {
    "ops": [
     "location.calcBasis"
@@ -24530,36 +24744,6 @@
     }
    }
   },
-  "tests/global/oracle/test_lean_nn_verify_cases.cpp": {
-   "ops": [
-    "neuralNetwork.verifyZonotack"
-   ],
-   "certified": true,
-   "rows": {
-    "coracpp/neuralNetwork/verify_loop": {
-     "ops": [
-      "neuralNetwork.verifyZonotack"
-     ],
-     "certified": true
-    }
-   }
-  },
-  "tests/global/oracle/test_lean_nn_verify_crown.cpp": {
-   "ops": [
-    "neuralNetwork.verifyCrownBab",
-    "neuralNetwork.verifyZonotack"
-   ],
-   "certified": true,
-   "rows": {
-    "coracpp/neuralNetwork/verify_loop": {
-     "ops": [
-      "neuralNetwork.verifyCrownBab",
-      "neuralNetwork.verifyZonotack"
-     ],
-     "certified": true
-    }
-   }
-  },
   "tests/global/oracle/test_lean_nn_verify_heuristics.cpp": {
    "ops": [
     "neuralNetwork.verifyHeuristic"
@@ -24588,20 +24772,6 @@
     }
    }
   },
-  "tests/global/oracle/test_lean_nn_verify_presets.cpp": {
-   "ops": [
-    "neuralNetwork.verifyZonotack"
-   ],
-   "certified": true,
-   "rows": {
-    "coracpp/neuralNetwork/verify_loop": {
-     "ops": [
-      "neuralNetwork.verifyZonotack"
-     ],
-     "certified": true
-    }
-   }
-  },
   "tests/global/oracle/test_lean_nn_verify_splits.cpp": {
    "ops": [
     "neuralNetwork.verifyCrownBab",
@@ -24614,28 +24784,6 @@
      "ops": [
       "neuralNetwork.verifyCrownBab",
       "neuralNetwork.verifyReluBab",
-      "neuralNetwork.verifyZonotack"
-     ],
-     "certified": true
-    },
-    "coracpp/neuralNetwork/verify_loop": {
-     "ops": [
-      "neuralNetwork.verifyCrownBab",
-      "neuralNetwork.verifyReluBab",
-      "neuralNetwork.verifyZonotack"
-     ],
-     "certified": true
-    }
-   }
-  },
-  "tests/global/oracle/test_lean_nn_verify_zonotack.cpp": {
-   "ops": [
-    "neuralNetwork.verifyZonotack"
-   ],
-   "certified": true,
-   "rows": {
-    "coracpp/neuralNetwork/verify_loop": {
-     "ops": [
       "neuralNetwork.verifyZonotack"
      ],
      "certified": true
@@ -24833,6 +24981,20 @@
     }
    }
   },
+  "tests/global/oracle/test_lean_nonlin_das_sys_box.cpp": {
+   "ops": [
+    "interval.times"
+   ],
+   "certified": true,
+   "rows": {
+    "coracpp/nonlinDASys/hessian_enclosure": {
+     "ops": [
+      "interval.times"
+     ],
+     "certified": true
+    }
+   }
+  },
   "tests/global/oracle/test_lean_nonlin_das_sys_reach.cpp": {
    "ops": [
     "nonlinDASys.reach"
@@ -24913,6 +25075,12 @@
    "certified": true,
    "rows": {
     "coracpp/nonlinearSys/enclosure": {
+     "ops": [
+      "interval.times"
+     ],
+     "certified": true
+    },
+    "coracpp/nonlinearSys/hessian_enclosure": {
      "ops": [
       "interval.times"
      ],
@@ -25328,7 +25496,7 @@
   },
   "tests/global/oracle/test_lean_parallel_hybrid_automaton.cpp": {
    "ops": [
-    "global.expr",
+    "global.expr:points",
     "hybridAutomaton.reach",
     "linearReset.lift",
     "linearReset.synchronize",
@@ -25349,7 +25517,7 @@
     },
     "hybridDynamics/parallelHybridAutomaton/locationProduct": {
      "ops": [
-      "global.expr",
+      "global.expr:points",
       "hybridAutomaton.reach",
       "linearReset.lift",
       "linearReset.synchronize",
@@ -25369,7 +25537,7 @@
     },
     "hybridDynamics/parallelHybridAutomaton/mergeInvariants": {
      "ops": [
-      "global.expr",
+      "global.expr:points",
       "hybridAutomaton.reach",
       "linearReset.lift",
       "linearReset.synchronize",
@@ -28042,19 +28210,25 @@
   },
   "tests/global/oracle/test_lean_system_derivatives.cpp": {
    "ops": [
-    "global.expr"
+    "global.expr:boxes",
+    "global.expr:points",
+    "global.expr:system"
    ],
    "certified": false,
    "rows": {
     "coracpp/nonlinDASys/derivative_evaluation": {
      "ops": [
-      "global.expr"
+      "global.expr:boxes",
+      "global.expr:points",
+      "global.expr:system"
      ],
      "certified": false
     },
     "coracpp/nonlinearSys/derivative_evaluation": {
      "ops": [
-      "global.expr"
+      "global.expr:boxes",
+      "global.expr:points",
+      "global.expr:system"
      ],
      "certified": false
     }
@@ -28154,6 +28328,20 @@
     }
    }
   },
+  "tests/global/oracle/test_lean_taylm_from_sets.cpp": {
+   "ops": [
+    "taylm.fromInterval"
+   ],
+   "certified": true,
+   "rows": {
+    "coracpp/taylm/from_sets": {
+     "ops": [
+      "taylm.fromInterval"
+     ],
+     "certified": true
+    }
+   }
+  },
   "tests/global/oracle/test_lean_taylm_from_zonotope.cpp": {
    "ops": [
     "taylm.fromZonotope"
@@ -28178,6 +28366,7 @@
     "taylm.cosh",
     "taylm.det",
     "taylm.exp",
+    "taylm.fromInterval",
     "taylm.log",
     "taylm.minus",
     "taylm.mrdivide",
@@ -28419,6 +28608,20 @@
     "coracpp/global/verify_time": {
      "ops": [
       "global.timeSetdiff"
+     ],
+     "certified": true
+    }
+   }
+  },
+  "tests/global/oracle/test_lean_vertex_tensor.cpp": {
+   "ops": [
+    "global.vertexTensor"
+   ],
+   "certified": true,
+   "rows": {
+    "coracpp/contSet/vertex_tensor": {
+     "ops": [
+      "global.vertexTensor"
      ],
      "certified": true
     }

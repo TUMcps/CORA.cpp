@@ -32,7 +32,7 @@
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
-#include "global/scalar_interval.h"
+#include "global/directed_rounding.h"
 #include "sets/zonotope/private/priv.h"
 
 #include <algorithm>

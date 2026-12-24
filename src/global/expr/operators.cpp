@@ -30,6 +30,7 @@
 // See also: plus, times, rdivide, square
 
 // CORA.cpp only: the operators forward to the named operations
+// CORALean: Global/ExprFloat.lean
 // CORA.cpp: coracpp/expr/build
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //

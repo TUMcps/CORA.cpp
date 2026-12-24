@@ -478,6 +478,15 @@ PROOF_OP(
     "CORALean.Float.le_dotUp;CORALean.Float.toReal_absolute",
     "")
 PROOF_OP(
+    "floatPrimitives.directed",
+    proven,
+    "",
+    "CORALean.Float.addUpNear_isLeastAbove;CORALean.Float.addDownNear_isGreatestBelow;CORALean."
+    "Float.subUpNear_isLeastAbove;CORALean.Float.subDownNear_isGreatestBelow;CORALean.Float."
+    "mulUpNear_isLeastAbove;CORALean.Float.mulDownNear_isGreatestBelow;CORALean.Float."
+    "divDownNear_le;CORALean.Float.widenNear_outer",
+    "finite operands, no overflow")
+PROOF_OP(
     "fourValued.and",
     proven,
     "",
@@ -675,14 +684,29 @@ PROOF_OP(
     "",
     "")
 PROOF_OP(
-    "global.expr",
+    "global.expr:boxes",
     unproven,
-    "`ExprData.evalMatrixFloat`, `jacobianFloat`, `secondDerivativesFloat`, "
+    "the ranges over boxes are taken by ExprData's own rules",
+    "",
+    "")
+PROOF_OP(
+    "global.expr:points",
+    unproven,
+    "values at points and matrices: `evalMatrixFloat`, `jacobianFloat`, "
+    "`secondDerivativesFloat`, `thirdDerivativesFloat` have no theorem",
+    "",
+    "")
+PROOF_OP(
+    "global.expr:system",
+    unproven,
+    "the derivatives of a system: `jacobianFloat`, `secondDerivativesFloat`, "
     "`thirdDerivativesFloat` have no theorem",
     "",
     "")
+PROOF_OP("global.expr:trees", proven, "", "", "")
 PROOF_OP("global.exprSubstitute", proven, "", "CORALean.ExprData.eval_substituteFloat", "")
 PROOF_OP("global.linprog", proven, "", "CORALean.LinProg.certify_sound", "")
+PROOF_OP("global.linprogScale", proven, "", "CORALean.LinProg.scaleRows_feasible", "")
 PROOF_OP(
     "global.timeSetdiff",
     proven,
@@ -702,6 +726,7 @@ PROOF_OP(
     "points at a time point, data points, resampling and joining have no theorem",
     "",
     "")
+PROOF_OP("global.vertexTensor", proven, "", "CORALean.vertexTensor_exact", "")
 PROOF_OP(
     "hybridAutomaton.reach",
     proven,
@@ -2666,6 +2691,7 @@ PROOF_OP(
     "",
     "CORALean.Float.Taylm.elemLagrange_outer",
     "arguments of magnitude at most 2^25")
+PROOF_OP("taylm.fromInterval", proven, "", "CORALean.Float.Interval.taylm_contains", "")
 PROOF_OP(
     "taylm.fromPolyZonotope",
     conditional,
@@ -4303,6 +4329,9 @@ PROOF_ROW("coracpp/conZonotope/cut", "", "conZonotope.cut", "")
 PROOF_ROW("coracpp/conZonotope/factor_programs", "", "conZonotope.factorPrograms", "")
 PROOF_ROW("coracpp/conZonotope/interval_cert", "", "conZonotope.intervalCert", "")
 PROOF_ROW("coracpp/conZonotope/interval_tight", "", "conZonotope.intervalTight", "")
+PROOF_ROW("coracpp/contSet/vertex_tensor", "", "global.vertexTensor", "")
+PROOF_ROW("coracpp/expr/build", "", "global.expr:trees", "")
+PROOF_ROW("coracpp/expr/diff", "", "global.expr:trees", "")
 PROOF_ROW(
     "coracpp/expr/enclose",
     "",
@@ -4310,12 +4339,18 @@ PROOF_ROW(
     "nonlinearSys.linReachAdaptivePass nonlinearSys.linReachPoly nonlinearSys.reach "
     "nonlinearSys.reachAdaptive",
     "")
-PROOF_ROW("coracpp/expr/evalPoint", "", "global.expr", "")
+PROOF_ROW(
+    "coracpp/expr/evalPoint",
+    "",
+    "global.expr:boxes global.expr:points global.expr:trees",
+    "")
 PROOF_ROW("coracpp/expr/substitute", "", "global.exprSubstitute", "")
+PROOF_ROW("coracpp/global/directed_rounding", "", "floatPrimitives.directed", "")
 PROOF_ROW("coracpp/global/exact_time", "", "global.exactTime", "")
 PROOF_ROW("coracpp/global/float_primitives", "", "floatPrimitives.calls", "")
 PROOF_ROW("coracpp/global/linprog", "", "global.linprog", "")
 PROOF_ROW("coracpp/global/linprog_certify", "", "global.linprog", "")
+PROOF_ROW("coracpp/global/linprog_scale_rows", "", "global.linprogScale", "")
 PROOF_ROW(
     "coracpp/global/linprog_simplex",
     "the solver only suggests: test_lean_linprog compares its answers (`linprogFloat`, no "
@@ -4415,16 +4450,20 @@ PROOF_ROW(
     "neuralNetwork.verifyCrownBab neuralNetwork.verifyReluBab neuralNetwork.verifyZonotack",
     "")
 PROOF_ROW("coracpp/neuralNetwork/trig_lines", "", "nnLayer.relaxation", "")
-PROOF_ROW(
-    "coracpp/neuralNetwork/verify_loop",
-    "",
-    "neuralNetwork.verifyCrownBab neuralNetwork.verifyReluBab neuralNetwork.verifyZonotack",
-    "")
 PROOF_ROW("coracpp/neuralNetwork/verify_split_heuristics", "", "neuralNetwork.verifyHeuristic", "")
 PROOF_ROW("coracpp/neuralNetwork/zono_lines", "", "nnLayer.relaxation", "")
-PROOF_ROW("coracpp/nonlinDASys/derivative_evaluation", "", "global.expr", "")
+PROOF_ROW(
+    "coracpp/nonlinDASys/derivative_evaluation",
+    "",
+    "global.expr:boxes global.expr:points global.expr:system",
+    "")
+PROOF_ROW("coracpp/nonlinDASys/hessian_enclosure", "", "interval.times", "")
 PROOF_ROW("coracpp/nonlinDASys/reach", "", "nonlinDASys.reach", "")
-PROOF_ROW("coracpp/nonlinearSys/derivative_evaluation", "", "global.expr", "")
+PROOF_ROW(
+    "coracpp/nonlinearSys/derivative_evaluation",
+    "",
+    "global.expr:boxes global.expr:points global.expr:system",
+    "")
 PROOF_ROW(
     "coracpp/nonlinearSys/derivative_rules",
     "",
@@ -4432,6 +4471,7 @@ PROOF_ROW(
     "nonlinearSys.reach nonlinearSys.reachAdaptive nonlinearSys.thirdOrder",
     "")
 PROOF_ROW("coracpp/nonlinearSys/enclosure", "", "interval.times", "")
+PROOF_ROW("coracpp/nonlinearSys/hessian_enclosure", "", "interval.times", "")
 PROOF_ROW("coracpp/nonlinearSys/third_order_enclosure", "", "nonlinearSys.thirdOrder", "")
 PROOF_ROW("coracpp/polyZonotope/compact_gens", "", "polyZonotope.compact", "")
 PROOF_ROW(
@@ -4455,6 +4495,7 @@ PROOF_ROW(
     "conZonotope.factorPrograms polytope.boxPrograms polytope.programs",
     "")
 PROOF_ROW("coracpp/taylm/evaluate", "", "taylm.times", "")
+PROOF_ROW("coracpp/taylm/from_sets", "", "taylm.fromInterval", "")
 PROOF_ROW(
     "coracpp/zonoBundle/common_point",
     "",
@@ -4555,9 +4596,9 @@ PROOF_ROW(
 PROOF_ROW(
     "hybridDynamics/parallelHybridAutomaton/locationProduct",
     "",
-    "global.expr hybridAutomaton.reach linearReset.lift linearReset.synchronize nonlinearReset."
-    "lift nonlinearReset.resolve parallelHybridAutomaton.mergeFlows parallelHybridAutomaton."
-    "mergeTransitionSets transition.jump",
+    "global.expr:points hybridAutomaton.reach linearReset.lift linearReset.synchronize "
+    "nonlinearReset.lift nonlinearReset.resolve parallelHybridAutomaton.mergeFlows "
+    "parallelHybridAutomaton.mergeTransitionSets transition.jump",
     "")
 PROOF_ROW(
     "hybridDynamics/parallelHybridAutomaton/mergeFlows",
@@ -4567,9 +4608,9 @@ PROOF_ROW(
 PROOF_ROW(
     "hybridDynamics/parallelHybridAutomaton/mergeInvariants",
     "",
-    "global.expr hybridAutomaton.reach linearReset.lift linearReset.synchronize nonlinearReset."
-    "lift nonlinearReset.resolve parallelHybridAutomaton.mergeFlows parallelHybridAutomaton."
-    "mergeTransitionSets transition.jump",
+    "global.expr:points hybridAutomaton.reach linearReset.lift linearReset.synchronize "
+    "nonlinearReset.lift nonlinearReset.resolve parallelHybridAutomaton.mergeFlows "
+    "parallelHybridAutomaton.mergeTransitionSets transition.jump",
     "")
 PROOF_ROW(
     "hybridDynamics/parallelHybridAutomaton/mergeTransitionSets",
@@ -6499,6 +6540,7 @@ PROOF_FILE("src/dynamics/trajectory/points_at.cpp", "coracpp/global/trajectory")
 PROOF_FILE("src/dynamics/trajectory/private/priv_sampling.cpp", "coracpp/global/trajectory_data")
 PROOF_FILE("src/dynamics/trajectory/trajectory.cpp", "coracpp/global/trajectory")
 PROOF_FILE("src/dynamics/trajectory/uniform_time_step.cpp", "coracpp/global/trajectory_data")
+PROOF_FILE("src/global/directed_rounding.h", "coracpp/global/directed_rounding")
 PROOF_FILE("src/global/exact_rational.h", "coracpp/global/linprog_certify")
 PROOF_FILE("src/global/exact_time.h", "coracpp/global/exact_time")
 PROOF_FILE("src/global/expr/basic.cpp", "coracpp/expr/build")

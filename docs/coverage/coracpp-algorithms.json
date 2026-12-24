@@ -40,7 +40,10 @@
    "description": "Rounded scalars, boxes and matrices of CORALean's float layer at nearest, the primitives of the sound ARCH algorithms"
   },
   "coracpp/global/scalar_interval": {
-   "description": "The interval of two doubles: its operations and the directed rounding of sums, products and quotients (no theorem for the rounding)"
+   "description": "The interval of two doubles: its sum, products and square, rounded to nearest"
+  },
+  "coracpp/global/directed_rounding": {
+   "description": "Sums, differences, products and quotients of doubles rounded down and up, and the widening of an interval"
   },
   "coracpp/global/gram_schmidt": {
    "description": "An orthonormal basis that starts with a given direction",
@@ -484,16 +487,6 @@
     "file": "src/nn/neural_network/private/priv_verify_problem.cpp",
     "function": "NnProblem::confirm"
    }
-  },
-  {
-   "rows": [
-    "coracpp/neuralNetwork/verify_split_heuristics"
-   ],
-   "files": [
-    "src/nn/neural_network/private/priv_verify_heuristics.cpp"
-   ],
-   "reason": "The heuristics only choose which inputs or neurons verify splits and which inputs get a generator of their own; the others stay in the set as an error. The loop of verify cuts the set at the chosen places, and its pieces cover the set for any choice (theorem verify_children_cover), so a poor choice costs time and cannot make a verdict wrong",
-   "checked_by": "coracpp/neuralNetwork/verify_loop"
   },
   {
    "rows": [

@@ -266,8 +266,8 @@ class NonlinearSys : public ContDynamics {
     tensor::Range enclosure(const tensor::Range &x,
                             const std::optional<tensor::Range> &u = std::nullopt) const;
 
-    /// The Hessian d2f_i/dz_j dz_k over the box, row-major (i, j, k), each a range of shape (1, 1);
-    /// an entry that is identically 0 is empty.
+    /// The Hessian d2f_i/dz_j dz_k over the box, row-major (i, j, k), each a range of shape (1, 1),
+    /// empty if identically 0. Error::out_of_domain unless f is twice differentiable on the box.
     Hessians hessian_enclosure(const tensor::Range &x,
                                const std::optional<tensor::Range> &u = std::nullopt) const;
 

@@ -11,7 +11,7 @@
 // Last update:   24-December-2026
 // Reviewed:      ---
 
-// ORACLE: coracpp/neuralNetwork/verify_loop
+// CORA.cpp: coracpp/neuralNetwork/verify_loop
 // ORACLE: coracpp/neuralNetwork/split_memory
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //

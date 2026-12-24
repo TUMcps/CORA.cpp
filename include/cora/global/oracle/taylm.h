@@ -129,6 +129,11 @@ class Taylm {
     /// stay in them.
     static std::vector<Taylm> from_zonotope(const cora::sets::Zonotope &Z, int max_order);
 
+    /// The models of the coordinates of an interval, one variable per coordinate
+    /// (Taylm::from_interval; `taylm.fromInterval`, Interval.taylm). Terms of coefficient zero
+    /// stay in them.
+    static std::vector<Taylm> from_interval(const cora::sets::Interval &I, int max_order);
+
     /// The polynomial zonotope of the models (`taylm.polyZonotope`, CORA.cpp's poly_zonotope at
     /// nearest), on the identifiers 1..k.
     static PolyZonotope poly_zonotope(const std::vector<Taylm> &T);

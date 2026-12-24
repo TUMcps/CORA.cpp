@@ -2477,6 +2477,51 @@
     "dtype:dops.guaranteed"
    ],
    "limits": "lists as CORA's options.list: every ordered triple of generators once, one column per unordered triple"
+  },
+  "global.linprogScale": {
+   "status": "proven",
+   "reason": "the rows scaled by powers of two have the same feasible set",
+   "lean": [
+    "LinProg.scaleRows"
+   ],
+   "theorems": [
+    "LinProg.scaleRows_feasible"
+   ]
+  },
+  "taylm.fromInterval": {
+   "status": "proven",
+   "reason": "the handler runs `Interval.taylm`, whose models contain the box",
+   "lean": [
+    "Float.Interval.taylm"
+   ],
+   "theorems": [
+    "Float.Interval.taylm_contains"
+   ]
+  },
+  "floatPrimitives.directed": {
+   "status": "proven",
+   "reason": "for finite binary64 operands add, sub and mul up and down are the neighbouring doubles of the exact result, `div_down` is below the quotient and `widen` is outward; overflow is outside of the theorems",
+   "lean": [
+    "Float.addUpNear",
+    "Float.addDownNear",
+    "Float.subUpNear",
+    "Float.subDownNear",
+    "Float.mulUpNear",
+    "Float.mulDownNear",
+    "Float.divDownNear",
+    "Float.widenNear"
+   ],
+   "theorems": [
+    "Float.addUpNear_isLeastAbove",
+    "Float.addDownNear_isGreatestBelow",
+    "Float.subUpNear_isLeastAbove",
+    "Float.subDownNear_isGreatestBelow",
+    "Float.mulUpNear_isLeastAbove",
+    "Float.mulDownNear_isGreatestBelow",
+    "Float.divDownNear_le",
+    "Float.widenNear_outer"
+   ],
+   "limits": "finite operands, no overflow"
   }
  },
  "trivial": {
@@ -2526,7 +2571,8 @@
   "neuralNetwork.evaluate": null,
   "nnLayer.evaluatePolyZonotope": null,
   "nnLayer.evaluateZonotope": null,
-  "polytope.compactRows": null
+  "polytope.compactRows": null,
+  "global.expr": null
  },
  "variants": {
   "global.trajectory": [
@@ -2619,6 +2665,57 @@
     "reason": "the rounded divisions tilt the halfspaces: no theorem",
     "lean": [
      "HalfspaceRows.normalizeRowsFloat"
+    ]
+   }
+  ],
+  "global.expr": [
+   {
+    "literal": "trees",
+    "status": "proven",
+    "reason": "the trees of the program: every constructor has the value of its operation and `diffFloat` is the derivative where the expression is regular",
+    "lean": [
+     "ExprData.plusFloat",
+     "ExprData.minusFloat",
+     "ExprData.timesFloat",
+     "ExprData.rdivideFloat",
+     "ExprData.negFloat",
+     "ExprData.powIntFloat",
+     "ExprData.powRealFloat",
+     "ExprData.diffFloat"
+    ],
+    "theorems": [
+     "ExprData.eval_plusFloat",
+     "ExprData.eval_minusFloat",
+     "ExprData.eval_timesFloat",
+     "ExprData.eval_rdivideFloat",
+     "ExprData.eval_negFloat",
+     "ExprData.eval_powIntFloat",
+     "ExprData.eval_powRealFloat",
+     "ExprData.diffFloat_hasDerivAt"
+    ]
+   },
+   {
+    "literal": "points",
+    "status": "unproven",
+    "reason": "values at points and matrices: `evalMatrixFloat`, `jacobianFloat`, `secondDerivativesFloat`, `thirdDerivativesFloat` have no theorem",
+    "lean": [
+     "ExprData.evalMatrixFloat"
+    ]
+   },
+   {
+    "literal": "boxes",
+    "status": "unproven",
+    "reason": "the ranges over boxes are taken by ExprData's own rules",
+    "lean": [
+     "ExprData.encloseFloat"
+    ]
+   },
+   {
+    "literal": "system",
+    "status": "unproven",
+    "reason": "the derivatives of a system: `jacobianFloat`, `secondDerivativesFloat`, `thirdDerivativesFloat` have no theorem",
+    "lean": [
+     "ExprData.jacobianFloat"
     ]
    }
   ]
