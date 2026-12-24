@@ -25,6 +25,7 @@
 #include "specification/point_segment_signal/signal_testing.h"
 #include "testing.h"
 
+#include <cmath>
 #include <string>
 #include <type_traits>
 #include <vector>
@@ -144,6 +145,11 @@ void run(const std::string &b) {
               B({0, 2}, {ff, ff, ff, tt}),
           b + ": 8");
     check(l2.until(StlInterval(0), r2) == r2, b + ": [0, 0] is the right-hand side");
+    // the end 1.25 - 2^-60 is no double: the until is false at 1.25, not so with rounded shifts
+    const B near = l1.uniform_signal(true).until(StlInterval(0x1p-60, 0.25),
+                                                 B::indicator(StlInterval(1, 1.25), true, false));
+    check(near.at(0.75) && near.at(std::nextafter(1.25, 0.0)) && !near.at(1.25),
+          b + ": exact shifts");
     run_cora(b);
     run_v<bool>(b);
     run_v<Kleene>(b);

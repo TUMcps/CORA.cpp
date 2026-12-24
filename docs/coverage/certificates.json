@@ -3456,6 +3456,27 @@
     "specification/kleeneSignal/eq"
    ]
   },
+  "fourValuedSignal.untilExact": {
+   "handler": "src/CORALean/Examples/Oracle/Ops/SignalOps.lean: handleFourValuedSignalOp",
+   "lean": [
+    "FourValuedSignal.untilExact"
+   ],
+   "theorems": [
+    {
+     "name": "CORALean.FourValuedSignal.untilExact_exact",
+     "states": "exact"
+    }
+   ],
+   "status": "proven",
+   "tests": [
+    "tests/global/oracle/test_lean_signals_until.cpp"
+   ],
+   "rows": [
+    "specification/fourValuedSignal/until",
+    "specification/kleeneSignal/until",
+    "specification/pointSegmentSignal/until"
+   ]
+  },
   "fullspace.Inf": {
    "handler": "src/CORALean/Examples/Oracle/Ops/FullspaceOps.lean: handleFullspaceOp",
    "lean": [
@@ -7395,6 +7416,27 @@
     "specification/kleeneSignal/toBoolSignal"
    ]
   },
+  "kleeneSignal.untilExact": {
+   "handler": "src/CORALean/Examples/Oracle/Ops/SignalOps.lean: handleKleeneSignalOp",
+   "lean": [
+    "KleeneSignal.untilExact"
+   ],
+   "theorems": [
+    {
+     "name": "CORALean.KleeneSignal.untilExact_exact",
+     "states": "exact"
+    }
+   ],
+   "status": "proven",
+   "tests": [
+    "tests/global/oracle/test_lean_signals_until.cpp"
+   ],
+   "rows": [
+    "specification/fourValuedSignal/until",
+    "specification/kleeneSignal/until",
+    "specification/pointSegmentSignal/until"
+   ]
+  },
   "krylov.arnoldi": {
    "handler": "src/CORALean/Examples/Oracle/Ops/KrylovOps.lean: handleKrylovOp",
    "lean": [
@@ -11179,19 +11221,24 @@
     "specification/pointSegmentSignal/set"
    ]
   },
-  "pointSegmentSignal.until": {
+  "pointSegmentSignal.untilExact": {
    "handler": "src/CORALean/Examples/Oracle/Ops/SignalOps.lean: handlePointSegmentSignalOp",
    "lean": [
-    "PointSegmentSignal.untilFloat"
+    "PointSegmentSignal.untilExact"
    ],
-   "theorems": [],
-   "status": "unproven",
-   "note": "at nearest the handler runs `untilFloat` with the rounded `STLInterval.minus`, in CORA.cpp's order; `untilFloat_inner` and `untilFloat_outer` ask of the shift that it is inside, or covers, the exact difference, which the rounded one does not; the proven inner form (`minusInward`) runs at a sound dtype only",
-   "missing": "at nearest the handler runs `untilFloat` with the rounded `STLInterval.minus`, in CORA.cpp's order; `untilFloat_inner` and `untilFloat_outer` ask of the shift that it is inside, or covers, the exact difference, which the rounded one does not; the proven inner form (`minusInward`) runs at a sound dtype only",
+   "theorems": [
+    {
+     "name": "CORALean.PointSegmentSignal.untilExact_exact",
+     "states": "exact"
+    }
+   ],
+   "status": "proven",
    "tests": [
     "tests/global/oracle/test_lean_signals_until.cpp"
    ],
    "rows": [
+    "specification/fourValuedSignal/until",
+    "specification/kleeneSignal/until",
     "specification/pointSegmentSignal/until"
    ]
   },
@@ -26202,15 +26249,35 @@
   },
   "tests/global/oracle/test_lean_signals_until.cpp": {
    "ops": [
-    "pointSegmentSignal.until"
+    "fourValuedSignal.untilExact",
+    "kleeneSignal.untilExact",
+    "pointSegmentSignal.untilExact"
    ],
-   "certified": false,
+   "certified": true,
    "rows": {
+    "specification/fourValuedSignal/until": {
+     "ops": [
+      "fourValuedSignal.untilExact",
+      "kleeneSignal.untilExact",
+      "pointSegmentSignal.untilExact"
+     ],
+     "certified": true
+    },
+    "specification/kleeneSignal/until": {
+     "ops": [
+      "fourValuedSignal.untilExact",
+      "kleeneSignal.untilExact",
+      "pointSegmentSignal.untilExact"
+     ],
+     "certified": true
+    },
     "specification/pointSegmentSignal/until": {
      "ops": [
-      "pointSegmentSignal.until"
+      "fourValuedSignal.untilExact",
+      "kleeneSignal.untilExact",
+      "pointSegmentSignal.untilExact"
      ],
-     "certified": false
+     "certified": true
     }
    }
   },

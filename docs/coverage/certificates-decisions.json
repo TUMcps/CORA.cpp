@@ -2083,10 +2083,6 @@
    "flags": [],
    "limits": "at tolerance 0"
   },
-  "pointSegmentSignal.until": {
-   "status": "unproven",
-   "reason": "at nearest the handler runs `untilFloat` with the rounded `STLInterval.minus`, in CORA.cpp's order; `untilFloat_inner` and `untilFloat_outer` ask of the shift that it is inside, or covers, the exact difference, which the rounded one does not; the proven inner form (`minusInward`) runs at a sound dtype only"
-  },
   "kleeneSignal.or": {
    "status": "proven",
    "reason": "the handler runs `KleeneSignal.or_`; `at_or` states that the signal is valid, true where some operand is true and false where all are false, on the reals the floats are read as (`or_mapTime`)",
@@ -2342,6 +2338,9 @@
   ]
  },
  "row_limits": {
+  "specification/fourValuedSignal/until": "the value at every time that is a double; a time of the until that is no double is stored as the double below it",
+  "specification/kleeneSignal/until": "the value at every time that is a double; a time of the until that is no double is stored as the double below it",
+  "specification/pointSegmentSignal/until": "the value at every time that is a double; a time of the until that is no double is stored as the double below it",
   "contSet/contSet/cartProd": "two sets of one class: ConPolyZono, ConZonotope, Ellipsoid, Interval, Polytope, PolyZonotope, ZonoBundle and Zonotope",
   "contSet/contSet/cartProd_": "two sets of one class: ConPolyZono, ConZonotope, Ellipsoid, Interval, Polytope, PolyZonotope, ZonoBundle and Zonotope",
   "contSet/contSet/compact": "sets of ConPolyZono, ConZonotope, PolyZonotope and Zonotope",

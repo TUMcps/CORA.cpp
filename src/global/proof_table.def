@@ -574,6 +574,12 @@ PROOF_OP(
     "",
     "CORALean.FourValuedSignal.uniformSignal_spec",
     "")
+PROOF_OP(
+    "fourValuedSignal.untilExact",
+    proven,
+    "",
+    "CORALean.FourValuedSignal.untilExact_exact",
+    "")
 PROOF_OP("fullspace.Inf", proven, "", "CORALean.Real.Fullspace.toSet_Inf", "")
 PROOF_OP("fullspace.and", proven, "", "CORALean.Real.Fullspace.and_exact", "")
 PROOF_OP("fullspace.box", proven, "", "CORALean.Real.Fullspace.box_exact", "")
@@ -1038,6 +1044,7 @@ PROOF_OP(
     "KleeneSignal.toBoolSignal_isRefinedBy;CORALean.KleeneSignal.toBoolSignal_spec;CORALean."
     "KleeneSignal.until_between_refinements",
     "")
+PROOF_OP("kleeneSignal.untilExact", proven, "", "CORALean.KleeneSignal.untilExact_exact", "")
 PROOF_OP(
     "krylov.arnoldi",
     proven,
@@ -1877,13 +1884,10 @@ PROOF_OP(
     "PointSegmentSignal.untilFloat_outer;CORALean.PointSegmentSignal.until_spec",
     "")
 PROOF_OP(
-    "pointSegmentSignal.until",
-    unproven,
-    "at nearest the handler runs `untilFloat` with the rounded `STLInterval.minus`, in CORA."
-    "cpp's order; `untilFloat_inner` and `untilFloat_outer` ask of the shift that it is "
-    "inside, or covers, the exact difference, which the rounded one does not; the proven inner "
-    "form (`minusInward`) runs at a sound dtype only",
+    "pointSegmentSignal.untilExact",
+    proven,
     "",
+    "CORALean.PointSegmentSignal.untilExact_exact",
     "")
 PROOF_OP("polyZonotope.cartProd", proven, "", "CORALean.Float.PolyZonotope.cartProd_exact", "")
 PROOF_OP("polyZonotope.center", proven, "", "CORALean.Float.PolyZonotope.center_mem_toSet", "")
@@ -4671,6 +4675,12 @@ PROOF_ROW(
     "fourValuedSignal.toKleeneSignal",
     "")
 PROOF_ROW("specification/fourValuedSignal/uniformSignal", "", "fourValuedSignal.uniformSignal", "")
+PROOF_ROW(
+    "specification/fourValuedSignal/until",
+    "",
+    "fourValuedSignal.untilExact kleeneSignal.untilExact pointSegmentSignal.untilExact",
+    "the value at every time that is a double; a time of the until that is no double is stored "
+    "as the double below it")
 PROOF_ROW("specification/kleene/and", "", "fourValued.and kleene.and", "")
 PROOF_ROW("specification/kleene/fromBool", "", "fourValued.fromBool kleene.fromBool", "")
 PROOF_ROW("specification/kleene/not", "", "fourValued.not kleene.not", "")
@@ -4738,6 +4748,12 @@ PROOF_ROW(
     "fourValuedSignal.set kleeneSignal.set pointSegmentSignal.set",
     "")
 PROOF_ROW("specification/kleeneSignal/toBoolSignal", "", "kleeneSignal.toBoolSignal", "")
+PROOF_ROW(
+    "specification/kleeneSignal/until",
+    "",
+    "fourValuedSignal.untilExact kleeneSignal.untilExact pointSegmentSignal.untilExact",
+    "the value at every time that is a double; a time of the until that is no double is stored "
+    "as the double below it")
 PROOF_ROW(
     "specification/logicSignal/and",
     "",
@@ -4817,7 +4833,12 @@ PROOF_ROW(
     "",
     "fourValuedSignal.set kleeneSignal.set pointSegmentSignal.set",
     "")
-PROOF_ROW("specification/pointSegmentSignal/until", "", "pointSegmentSignal.until", "")
+PROOF_ROW(
+    "specification/pointSegmentSignal/until",
+    "",
+    "fourValuedSignal.untilExact kleeneSignal.untilExact pointSegmentSignal.untilExact",
+    "the value at every time that is a double; a time of the until that is no double is stored "
+    "as the double below it")
 PROOF_ROW(
     "specification/reachSetAnalyzer/analyze",
     "",

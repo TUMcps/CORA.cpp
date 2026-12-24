@@ -130,6 +130,9 @@ class PointSegmentSignals(unittest.TestCase):
         self.assertEqual(B.or_([l1, r1]), l1 | r1)
         self.assertEqual(l1.not_(), ~l1)
         self.assertEqual(B.combine(lambda v: v[0] != v[1], [l1, r1]), (l1 & ~r1) | (~l1 & r1))
+        # the shifts are exact: the until ends at 1.25 - 2^-60, so it is false at 1.25
+        near = B.uniform_signal(True).until(I(2.0 ** -60, 0.25), B.indicator(I(1, 1.25), True, False))
+        self.assertEqual((near.at(0.75), near.at(1.25 - 2.0 ** -52), near.at(1.25)), (True, True, False))
 
     def test_queries(self):
         # CORA's queries on a signal with a false segment
