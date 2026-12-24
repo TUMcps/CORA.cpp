@@ -15,11 +15,12 @@
 
 // Authors:       Claude Opus 5.5, Claude Sonnet 5.6
 // Written:       17-December-2026
-// Last update:   23-December-2026
+// Last update:   24-December-2026
 // Reviewed:      ---
 
 // CORA.cpp: coracpp/expr/build
 // CORA.cpp: coracpp/expr/diff
+// ORACLE: coracpp/expr/enclose
 // ORACLE: coracpp/expr/evalPoint
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
@@ -317,6 +318,21 @@ void aux_compare(const std::string &name, const Program &p, int n, const std::ve
     }
 }
 
+/// The ranges over the one box [lo, hi] of x against the oracle's, refused steps included.
+void aux_compare_box(const std::string &name, const Program &p, double lo, double hi) {
+    Json request = Json::object();
+    request.set("op", "global.expr")
+        .set("dtype", cora::lean::dtype())
+        .set("program", p.steps)
+        .set("points", Json::array())
+        .set("boxes", Json::array().push(Json::object()
+                                             .set("lo", cora::lean::wire_scalars({lo}))
+                                             .set("hi", cora::lean::wire_scalars({hi}))));
+    const std::vector<Range> X{
+        Range(Tensor::from_data({lo}, {1, 1}), Tensor::from_data({hi}, {1, 1}))};
+    test::check(aux_check_ranges(p, cora::lean::call(request), X) > 0, name + ": ranges compared");
+}
+
 } // namespace
 
 
@@ -395,6 +411,15 @@ int main() {
             p.rdivide(p.c(1.0), x), p.fn(ExprOp::tan, p.times(x, p.c(2.0))), p.rpow(x, 0.5);
             p.pow(x, -2), p.fn(ExprOp::sin, x), p.fn(ExprOp::cos, p.times(x, p.c(3.0)));
             aux_compare("raising ranges", p, 1, {}, 0, rnd, -2.0, 2.0, 1.5);
+        }
+        // 7. one pole of tan inside the range, and a divisor range that ends at 0, on both sides
+        {
+            Program p;
+            const int x = p.var(0);
+            p.fn(ExprOp::tan, x), p.rdivide(p.c(1.0), p.minus(x, p.c(2.0)));
+            p.rdivide(p.c(1.0), p.minus(x, p.c(1.0))), p.times(x, p.c(3.0));
+            p.times(p.c(0.3), x), p.rdivide(x, p.c(3.0));
+            aux_compare_box("edges", p, 1.0, 2.0);
         }
     });
     return test::finish("lean expr");
