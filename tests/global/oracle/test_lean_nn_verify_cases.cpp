@@ -16,6 +16,7 @@
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
+#include "cora/global/oracle/neural_network.h"
 #include "nn/neural_network/private/priv_verify.h"
 #include "nn_verify_testing.h"
 #include "oracle_testing.h"
