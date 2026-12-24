@@ -73,6 +73,8 @@
 #include "cora/sets/zonotope/zonotope.h"
 #include "global/format.h"
 #include "global/scalar_interval.h"
+#include "global/tensor/derived.h"
+#include "sets/cont_set/private/priv_check_data.h"
 #include "sets/cont_set/private/priv_check_finite.h"
 #include "sets/zonotope/private/priv.h"
 #include "sets/zonotope/private/priv_stacking.h"
@@ -315,12 +317,14 @@ bool Zonotope::contains(const Zonotope &S, const std::string &method, Tol tol_ar
         aux_check_inputs(*this, tol_arg, c_, S, method);
     }
 
-    // 1. a NaN or an infinite entry has no answer
+    // 1. operands of one backend, device and dtype, also from within an operation
+    priv_check_places(*this, S);
+    // 2. a NaN or an infinite entry has no answer
     priv_check_finite(*this);
     priv_check_finite(S);
-    // 2. tolerance: exact unless the caller, or a ToleranceScope, gives one
+    // 3. tolerance: exact unless the caller, or a ToleranceScope, gives one
     const double tol = resolve_tol(tol_arg || current_tolerance() ? tol_arg : Tol(0.0), c_.dtype());
-    // 3. containment
+    // 4. containment
     return aux_contains_zonotope(*this, S, aux_route(method), tol);
 }
 
@@ -331,12 +335,14 @@ bool Zonotope::contains(const Interval &I, const std::string &method, Tol tol_ar
         aux_check_inputs(*this, tol_arg, c_, I, method);
     }
 
-    // 1. a NaN or an infinite entry has no answer
+    // 1. operands of one backend, device and dtype, also from within an operation
+    priv_check_places(*this, I);
+    // 2. a NaN or an infinite entry has no answer
     priv_check_finite(*this);
     priv_check_finite(I);
-    // 2. tolerance: exact unless the caller, or a ToleranceScope, gives one
+    // 3. tolerance: exact unless the caller, or a ToleranceScope, gives one
     const double tol = resolve_tol(tol_arg || current_tolerance() ? tol_arg : Tol(0.0), c_.dtype());
-    // 3. containment
+    // 4. containment
     return aux_contains_interval(*this, I, method, tol);
 }
 
@@ -347,15 +353,17 @@ Mask Zonotope::contains(const Tensor &p, const std::string &method, Tol tol_arg)
         aux_check_inputs(*this, p, method, tol_arg);
     }
 
-    // 1. a NaN or an infinite entry has no answer
+    // 1. operands of one backend, device and dtype, also from within an operation
+    cora::detail::check_pair(c_, p);
+    // 2. a NaN or an infinite entry has no answer
     aux_check_finite(*this, p);
-    // 2. tolerance: exact unless the caller, or a ToleranceScope, gives one
+    // 3. tolerance: exact unless the caller, or a ToleranceScope, gives one
     const double tol = resolve_tol(tol_arg || current_tolerance() ? tol_arg : Tol(0.0), c_.dtype());
-    // 3. matrices in a matrix zonotope: one set, matrices of its shape
+    // 4. matrices in a matrix zonotope: one set, matrices of its shape
     if (elem_rank_ == 2) {
         return aux_contains_matrices(*this, p, method, tol);
     }
-    // 4. points of a vector zonotope
+    // 5. points of a vector zonotope
     return aux_contains_points(*this, p, method, tol);
 }
 

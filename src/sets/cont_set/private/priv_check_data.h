@@ -44,6 +44,10 @@
 
 namespace cora::sets {
 
+/// Raises Error::wrong_value unless the tensors of the two sets share backend, device and dtype;
+/// a set without tensors fits every other.
+void priv_check_places(const ContSet &S1, const ContSet &S2);
+
 /// priv_check_finite, and Error::reach_set_explosion for an infinite matrix of a polytope.
 void priv_check_data(const ContSet &S);
 
