@@ -15,7 +15,7 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       04-November-2026
-// Last update:   22-December-2026
+// Last update:   23-December-2026
 // Reviewed:      ---
 
 #pragma once
@@ -210,6 +210,17 @@ bool priv_representsa_by_test(const Polytope &P, const std::string &type, double
 
 /// Per point 1 if the halfspaces H hold it, decided in exact arithmetic, else 0.
 std::vector<double> priv_contains_exact(const HostH &H, const Rows &points);
+
+/// The flags of priv_contains_exact for the points (N, n), one per row, on their backend; only the
+/// points near a face or on an equality go to the host.
+Tensor priv_contains_points(const Polytope::Constraints &C, const Tensor &points);
+
+/// Per point (N, n) what the rounded offsets prove: 1 inside, 0 outside, 2 open.
+Tensor priv_point_states(const Polytope::Constraints &C, const Tensor &points);
+
+/// The offsets A x - b (N, rows) of the points x (N, n) in units of a bound of their rounding
+/// error: beyond 1 or -1 their sign is proven.
+Tensor priv_offset_ratios(const Tensor &A, const Tensor &b, const Tensor &x);
 
 /// Whether the point x is in conv(points) (points as rows), by a feasibility program; checked
 /// (linprog_checked), only with exact weights.

@@ -7374,6 +7374,7 @@ PROOF_FILE(
     "contSet/polytope/priv_compact_toEquality contSet/polytope/priv_compact_zeros contSet/"
     "polytope/priv_equalityToInequality")
 PROOF_FILE("src/sets/polytope/private/priv_contains_exact.cpp", "coracpp/polytope/contains_exact")
+PROOF_FILE("src/sets/polytope/private/priv_contains_points.cpp", "coracpp/polytope/contains_exact")
 PROOF_FILE(
     "src/sets/polytope/private/priv_contains_solver.cpp",
     "contSet/polytope/contains_ coracpp/polytope/contains_solver")
@@ -7384,6 +7385,7 @@ PROOF_FILE("src/sets/polytope/private/priv_hull.cpp", "coracpp/polytope/hull")
 PROOF_FILE(
     "src/sets/polytope/private/priv_linear_programs.cpp",
     "contSet/polytope/priv_representsa_emptySet contSet/polytope/priv_supportFunc")
+PROOF_FILE("src/sets/polytope/private/priv_offset_ratios.cpp", "coracpp/polytope/contains_exact")
 PROOF_FILE(
     "src/sets/polytope/private/priv_project.cpp",
     "contSet/polytope/plus contSet/polytope/project")
