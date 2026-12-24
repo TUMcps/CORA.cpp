@@ -45,6 +45,7 @@
 namespace cora::nn {
 
 class ZonoNet;
+struct ZonoBounds;
 struct ZonoPropagation;
 
 /// Registers the built-in strategies of each file (called once by the registries).
@@ -145,10 +146,10 @@ std::vector<NnReluBabGuide> *priv_relu_guide_trace();
 /// The tests' record of the bounds of the layers' inputs that crown-bab and relu-bab start from:
 /// one entry an interval, from here on (nullptr: none).
 void priv_trace_layer_bounds(std::vector<NnLayerBounds> *boxes);
-/// The bounds in the ReLU layers of out into that record: a new entry of the case, or (crown) the
-/// bounds after CROWN's rounds into the last one.
+/// The bounds in the ReLU layers of out into that record, as a new entry of the case; with cut
+/// (after CROWN's rounds) into the last entry: cut's bounds, a layer without any those of out.
 void priv_record_layer_bounds(const Tensor &box_case, const ZonoPropagation &out,
-                              const ZonoNet &net, bool crown);
+                              const ZonoNet &net, const ZonoBounds *cut = nullptr);
 
 /// The polish of the attack "pgd": Adam's floor of the second moment's root, and the best loss
 /// within which it starts.

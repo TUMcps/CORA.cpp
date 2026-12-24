@@ -245,7 +245,9 @@ Tensor aux_plain(const Tensor &t) { return t + 0.0; }
                                            std::to_string(theirs.size()));
 }
 
-/// The bounds of the layers' inputs of every interval, before and after CROWN's rounds.
+/// The bounds of the layers' inputs of every interval, before and after CROWN's rounds. The
+/// zonotope propagated at the latter has bounds of its own, which the oracle does not return: they
+/// are seen only through the polytopes that this zonotope leaves open.
 [[maybe_unused]] void aux_check_layer_bounds(const std::string &what,
                                              const std::vector<NnLayerBounds> &mine,
                                              const std::vector<NnLayerBounds> &theirs) {

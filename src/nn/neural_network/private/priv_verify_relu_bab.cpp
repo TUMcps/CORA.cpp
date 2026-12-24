@@ -132,12 +132,12 @@ std::string ConZonotopeBounding::aux_relu_bab(NnProblem &problem,
             const StepTimer timer(&stats, "relu_bab_root_seconds", xi.device_id());
             in = net.input_zonotope(xi, ri);
             out = net.forward(in.c, in.dr, in.G, si, nullptr, true);
-            priv_record_layer_bounds(ci, out, net, false);
+            priv_record_layer_bounds(ci, out, net);
             // CROWN's bounds of the layers' inputs at the zonotope's (nn_verification.md, relu-bab)
             if (o_.relu_bab_crown_rounds > 0) {
                 aux_relu_bab_crown(xi, ri, si, out, bounds, stats);
             }
-            priv_record_layer_bounds(ci, out, net, true);
+            priv_record_layer_bounds(ci, out, net, &bounds);
             const ZonoBounds *given = o_.relu_bab_crown_rounds > 0 ? &bounds : nullptr;
             excluded = aux_excluded(out, ci);
             // CROWN's backward bound of the rows the zonotope left open, as the check's

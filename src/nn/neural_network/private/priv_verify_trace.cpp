@@ -105,7 +105,7 @@ void priv_record_bounds(const Tensor &bounds) {
 }
 
 void priv_record_layer_bounds(const Tensor &box_case, const ZonoPropagation &out,
-                              const ZonoNet &net, bool crown) {
+                              const ZonoNet &net, const ZonoBounds *cut) {
     // 1. nothing to do without a record
     std::vector<NnLayerBounds> *boxes = aux_traces().layer_bounds;
     if (!boxes) {
@@ -113,7 +113,7 @@ void priv_record_layer_bounds(const Tensor &box_case, const ZonoPropagation &out
     }
 
     // 2. the zonotope's bounds open the interval's entry
-    if (!crown) {
+    if (!cut) {
         NnLayerBounds box;
         box.box_case = int64_t(box_case.item());
         boxes->push_back(std::move(box));
@@ -122,9 +122,11 @@ void priv_record_layer_bounds(const Tensor &box_case, const ZonoPropagation &out
     // 3. the bounds of every ReLU layer
     NnLayerBounds &box = boxes->back();
     for (const ZonoLayerRecord &rec : out.layers) {
-        if (net.activations[std::size_t(rec.index)] == Activation::relu) {
-            (crown ? box.l : box.zonotope_l).push_back(rec.l);
-            (crown ? box.u : box.zonotope_u).push_back(rec.u);
+        const auto k = std::size_t(rec.index);
+        if (net.activations[k] == Activation::relu) {
+            const bool held = cut && k < cut->l.size() && cut->l[k].defined();
+            (cut ? box.l : box.zonotope_l).push_back(held ? cut->l[k] : rec.l);
+            (cut ? box.u : box.zonotope_u).push_back(held ? cut->u[k] : rec.u);
         }
     }
 }

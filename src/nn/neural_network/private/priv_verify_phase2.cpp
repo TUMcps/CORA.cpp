@@ -472,11 +472,11 @@ std::string ConZonotopeBounding::aux_crown_bab(NnProblem &problem,
                 priv_oom_site("crown_bab_root");
                 const ZonoInput in = net_->input_zonotope(xi, ri);
                 out = net_->forward(in.c, in.dr, in.G, si, nullptr, true);
-                priv_record_layer_bounds(ci, out, *net_, false);
+                priv_record_layer_bounds(ci, out, *net_);
                 if (crown) {
                     aux_relu_bab_crown(xi, ri, si, out, bounds, stats);
                 }
-                priv_record_layer_bounds(ci, out, *net_, true);
+                priv_record_layer_bounds(ci, out, *net_, &bounds);
                 excluded = aux_excluded(out, ci);
                 break;
             } catch (const std::exception &error) {
