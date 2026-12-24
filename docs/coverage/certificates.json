@@ -10145,7 +10145,8 @@
    "note": "the handler runs `Float.NamedNet.violatesAt`; `Float.NamedNet.violatesAt_sound`: where it is true the point lies in the box of a case and the exact output of the network in a polytope of that case",
    "tests": [
     "tests/global/oracle/test_lean_nn_verify_open.cpp",
-    "tests/global/oracle/test_lean_nn_verify_problem.cpp"
+    "tests/global/oracle/test_lean_nn_verify_problem.cpp",
+    "tests/global/oracle/test_lean_nn_verify_strategies.cpp"
    ],
    "rows": [
     "coracpp/neuralNetwork/verify_case_chunks",
@@ -10164,7 +10165,7 @@
    "note": "`Float.WeightNetwork.normalForm_encloses` assumes `N.Encloses N'`; `WeightLayer.Encloses` needs `EnclosesScalar` for the activations the oracle's `aux_build` makes, which no lemma discharges",
    "missing": "`Float.WeightNetwork.normalForm_encloses` assumes `N.Encloses N'`; `WeightLayer.Encloses` needs `EnclosesScalar` for the activations the oracle's `aux_build` makes, which no lemma discharges",
    "tests": [
-    "tests/global/oracle/test_lean_nn_forms.cpp"
+    "tests/global/oracle/test_lean_nn_normal_form.cpp"
    ],
    "rows": [
     "nn/neuralNetwork/getNormalForm"
@@ -24941,14 +24942,13 @@
    "ops": [
     "neuralNetwork.backprop",
     "neuralNetwork.backpropIntervalBatch",
-    "neuralNetwork.normalForm",
     "neuralNetwork.propagateBounds",
     "neuralNetwork.sensitivity",
     "nnLayer.generatorReduction",
     "nnLayer.groupSort",
     "nnLayer.mergeBuckets"
    ],
-   "certified": false,
+   "certified": true,
    "rows": {
     "nn/layers/getMergeBuckets": {
      "ops": [
@@ -24987,12 +24987,6 @@
       "neuralNetwork.sensitivity"
      ],
      "certified": true
-    },
-    "nn/neuralNetwork/getNormalForm": {
-     "ops": [
-      "neuralNetwork.normalForm"
-     ],
-     "certified": false
     },
     "nn/neuralNetwork/propagateBounds": {
      "ops": [
@@ -25200,6 +25194,20 @@
       "neuralNetwork.rootCheck"
      ],
      "certified": true
+    }
+   }
+  },
+  "tests/global/oracle/test_lean_nn_normal_form.cpp": {
+   "ops": [
+    "neuralNetwork.normalForm"
+   ],
+   "certified": false,
+   "rows": {
+    "nn/neuralNetwork/getNormalForm": {
+     "ops": [
+      "neuralNetwork.normalForm"
+     ],
+     "certified": false
     }
    }
   },
@@ -25538,6 +25546,26 @@
       "neuralNetwork.verifyCrownBab",
       "neuralNetwork.verifyReluBab",
       "neuralNetwork.verifyZonotack"
+     ],
+     "certified": true
+    }
+   }
+  },
+  "tests/global/oracle/test_lean_nn_verify_strategies.cpp": {
+   "ops": [
+    "neuralNetwork.isCounterexample"
+   ],
+   "certified": true,
+   "rows": {
+    "coracpp/neuralNetwork/verify_case_chunks": {
+     "ops": [
+      "neuralNetwork.isCounterexample"
+     ],
+     "certified": true
+    },
+    "coracpp/neuralNetwork/verify_loop": {
+     "ops": [
+      "neuralNetwork.isCounterexample"
      ],
      "certified": true
     }
