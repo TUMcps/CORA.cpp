@@ -50,6 +50,12 @@ int main() {
                              .times(Interval(Tensor({1.0}), Tensor({2.0})));
     test::check(std::isnan(bad.inf().data()[0]) && std::isnan(bad.sup().data()[0]),
                 "times: a NaN bound");
+    // a factor of numbers, of both signs
+    test::oracle::run("interval.times", [](test::oracle::Random &rnd) {
+        const Interval I = rnd.box(4);
+        const Tensor v({-2.0, -0.5, 0.25, 3.0});
+        test::oracle::check(I.times(v), lean::Interval(I).times(lean::Interval(Interval(v, v))));
+    });
     return test::finish("lean interval times");
 }
 

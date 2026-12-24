@@ -31,6 +31,12 @@ int main() {
             test::oracle::check(I.unite(J), lean::Interval(I).unite(lean::Interval(J)));
         }
     });
+    // the hull with a point outside the box
+    test::oracle::run("interval.or", [](test::oracle::Random &rnd) {
+        const Interval I = rnd.box(3);
+        const Tensor p = I.sup() + 1.0;
+        test::oracle::check(I.unite(p), lean::Interval(I).unite(lean::Interval(Interval(p, p))));
+    });
     return test::finish("lean interval unite");
 }
 

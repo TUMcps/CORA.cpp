@@ -214,6 +214,18 @@ int main() {
                         "dominantDirections: the same generators");
         }
     });
+    // products with a point and an interval: their zonotopes
+    oracle::run("zonotope.cartProd", [](oracle::Random &rnd) {
+        const Zonotope Z = rnd.zonotope(2, 4);
+        const Tensor p = rnd.point(3);
+        const Zonotope point(p, Tensor::zeros({0, 3}));
+        const Interval I = rnd.box(3);
+        oracle::check(Z.cart_prod(p), lean::Zonotope(Z).cart_prod(lean::Zonotope(point)));
+        oracle::check(Zonotope::cart_prod(p, Z),
+                      lean::Zonotope(point).cart_prod(lean::Zonotope(Z)));
+        oracle::check(Z.cart_prod(I),
+                      lean::Zonotope(Z).cart_prod(lean::Interval(I).zonotope()));
+    });
     return test::finish("lean zonotope set operations");
 }
 

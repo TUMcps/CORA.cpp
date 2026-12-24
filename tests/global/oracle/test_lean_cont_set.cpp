@@ -441,6 +441,13 @@ int main() {
         test::check((got.data()[1] != 0) == lean::Interval(none).contains(point, 0.0).value,
                     "contains: empty");
     });
+    // a point minus a set
+    oracle::run("interval.minus", [](oracle::Random &rnd) {
+        const Interval I = rnd.box(3);
+        const Tensor p = rnd.point(3);
+        oracle::check(ContSet::minus(p, static_cast<const ContSet &>(I)).as<Interval>(),
+                      lean::Interval(Interval(p, p)).minus(lean::Interval(I)));
+    });
     return test::finish("lean cont_set");
 }
 

@@ -37,6 +37,7 @@
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/sets/con_zonotope/con_zonotope.h"
+#include "cora/global/oracle/polytope_programs.h"
 #include "cora/global/oracle/con_zonotope.h"
 #include "cora/global/linprog.h"
 #include "cora/global/oracle/interval.h"
@@ -289,6 +290,9 @@ int main() {
         // (the oracle takes halfspaces only: the empty set is not R^2)
         test::check(!Polytope(Tensor::zeros({0, 2})).representsa("fullspace"),
                     "representsa: fullspace, no vertex");
+        // R^2 without a row is no hyperplane
+        test::check(!Polytope(Tensor::zeros({0, 2}), Tensor::zeros({0})).representsa("hyperplane"),
+                    "representsa: hyperplane, no row");
         const Polytope slab(Tensor({{0.05, 0.0}}), Tensor({1.0}));
         test::check(slab.representsa("fullspace") == lean::Polytope(slab).represents_fullspace(),
                     "representsa: fullspace, a flat row");
@@ -306,6 +310,37 @@ int main() {
             test::check(P.is_intersecting(cz) == reply.get<bool>("value"),
                         "isIntersectingExact: a constrained zonotope");
         }
+    });
+    // the support of a box of halfspaces, of no vertex and of R^2
+    oracle::run("polytope.supportFunc", [](oracle::Random &) {
+        const Polytope box(Tensor({{1.0, 0.0}, {-1.0, 0.0}, {0.0, 1.0}, {0.0, -1.0}}),
+                           Tensor({1.0, 1.0, 1.0, 1.0}));
+        const Tensor d({1.0, 0.5});
+        const lean::HalfspaceData rows{2, {{1, 0}, {-1, 0}, {0, 1}, {0, -1}}, {1, 1, 1, 1}, {}, {}};
+        const auto upper = lean::polytope_programs_certified(rows, {{1.0, 0.5}}).supports[0].upper;
+        test::check(upper && box.support_function(d).data()[0] == *upper, "supportFunc: a box");
+        // (the oracle takes halfspaces with rows: the suprema over no point and over R^2)
+        const double none = Polytope(Tensor::zeros({0, 2})).support_function(d).data()[0];
+        const Tensor small({0.5, 0.0});
+        const double all = Polytope::inf(2).support_function(small).data()[0];
+        test::check(std::isinf(none) && none < 0 && std::isinf(all) && all > 0,
+                    "supportFunc: no vertex, the whole space");
+    });
+    // a program's point meets the rows: a constrained zonotope with b != 0, and pairs apart
+    oracle::run("polytope.isIntersectingExact", [](oracle::Random &) {
+        const ConZonotope cz(Tensor({0.0, 0.0}), Tensor({{1.0, 0.0}, {0.0, 1.0}}),
+                             Tensor({{1.0, 0.0}}), Tensor({0.5}));
+        const Polytope P(Tensor({{1.0, 0.0}, {0.0, 1.0}}), Tensor({0.25, 5.0}));
+        const lean::Reply reply = lean::ask(
+            "polytope.isIntersectingExact",
+            {{"P", lean::Polytope(P)}, {"cZ", lean::ConZonotope(cz)}});
+        test::check(P.is_intersecting(cz) == reply.get<bool>("value"),
+                    "isIntersectingExact: a constraint offset");
+        // (no op for vertices or the empty set: apart by construction)
+        const Polytope V(Tensor({{2.0, 0.0}, {3.0, 0.0}, {2.0, 1.0}}));
+        test::check(!P.is_intersecting(V), "isIntersecting: vertices beyond the halfspaces");
+        test::check(!Polytope::inf(2).is_intersecting(Polytope::empty(2)),
+                    "isIntersecting: nothing meets the empty set");
     });
     return test::finish("lean polytope maps");
 }

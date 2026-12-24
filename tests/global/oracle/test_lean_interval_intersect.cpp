@@ -54,6 +54,13 @@ int main() {
                         X.sup().data() == std::vector<double>{1.0 + 0x1p-52, 1.0},
                     "and: crossed within eps, the ordered bounds");
     });
+    // an empty second operand: the empty set
+    test::oracle::run("interval.and", [](test::oracle::Random &rnd) {
+        const Interval I = rnd.box(3), none = Interval::empty(3);
+        const lean::Interval theirs = lean::Interval(I).intersect(lean::Interval(none));
+        test::check(I.intersect(none).is_empty() && theirs.representsa("emptySet"),
+                    "and: the empty set");
+    });
     return test::finish("lean interval intersect");
 }
 

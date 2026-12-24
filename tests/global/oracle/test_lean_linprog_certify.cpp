@@ -20,6 +20,7 @@
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
+#include "global/priv_linprog.h"
 #include "cora/global/json.h"
 #include "cora/global/linprog.h"
 #include "cora/global/oracle/oracle.h"
@@ -440,6 +441,39 @@ int main() {
         aux_special();
         aux_third();
         aux_tilted();
+    });
+    // negative inequality multipliers of a wrong answer count as zero
+    oracle::run("global.linprog", [](oracle::Random &rnd) {
+        for (int k = 0; k < 8; ++k) {
+            const LinProg lp = aux_polytope(rnd, 3, 7);
+            const std::vector<std::vector<double>> costs = aux_directions(rnd, 3, 2);
+            const auto proved = [&](double y) {
+                cora::detail::priv_tamper_linprog([y](const LinProg &, LinProgResult &r) {
+                    std::fill(r.dual_ineq.begin(), r.dual_ineq.end(), y);
+                });
+                std::vector<double> lower;
+                for (const LinProgResult &q : cora::linprog(lp, costs)) {
+                    lower.push_back(q.lower);
+                }
+                cora::detail::priv_tamper_linprog({});
+                return lower;
+            };
+            test::check(proved(-5.0) == proved(0.0), "linprog: negative multipliers");
+        }
+    });
+    // data that is not finite: nothing is claimed, and the status is "unbounded"
+    oracle::run("global.linprog", [](oracle::Random &) {
+        for (const double bad : {std::numeric_limits<double>::quiet_NaN(), kInf}) {
+            LinProg lp;
+            lp.n = 2;
+            lp.Aeq = {1.0, 1.0};
+            lp.beq = {bad};
+            lp.lb = {0.0, 0.0};
+            lp.ub = {1.0, 1.0};
+            const LinProgResult q = cora::linprog(lp, {{1.0, 0.0}}).front();
+            test::check(q.status == LinProgResult::Status::unbounded && !q.empty && !q.feasible,
+                        "linprog: data that is not finite");
+        }
     });
     return test::finish("lean linprog certify");
 }
