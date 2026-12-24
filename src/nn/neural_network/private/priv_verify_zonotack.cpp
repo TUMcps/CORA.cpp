@@ -430,7 +430,7 @@ std::string ConZonotopeBounding::branch_and_bound(NnProblem &problem, double dea
     stats["queue_peak"] = double(queue_peak);
     stats["iterations"] = double(iteration);
     // the verdict: no set left (nor one beyond the float range, dropped unresolved) is unsat
-    stats["verified_sets"] = double(verified);
+    stats["verified_sets"] += double(verified);
     if (unresolved > 0) {
         stats["out_of_range_sets"] = double(unresolved);
     }

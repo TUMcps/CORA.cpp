@@ -345,6 +345,15 @@ Tensor aux_plain(const Tensor &t) { return t + 0.0; }
                                   o.alpha_method == "crown");
         }
     }
+    const auto stat = [&](const std::string &key) {
+        const auto it = mine.stats.find(key);
+        return it == mine.stats.end() ? 0.0 : it->second;
+    };
+    // the verified sets of a search that ended: those of the check and the empty children
+    if (mine.stats.count("verified_sets") > 0) {
+        test::check(stat("verified_sets") == stat("check_verified") + stat("empty_children"),
+                    what + ": the number of the verified sets");
+    }
     // the counts (the longest queue only of a run that ended open or verified)
     for (const auto &[key, value] : theirs.counts) {
         if (key == "queue_peak" && mine.status == "sat") {
@@ -357,8 +366,7 @@ Tensor aux_plain(const Tensor &t) { return t + 0.0; }
             test::check(double(trace.relu_rows) == value, what + ": the oracle's ReLU rows");
             continue;
         }
-        const auto it = mine.stats.find(key);
-        const double count = it == mine.stats.end() ? 0.0 : it->second;
+        const double count = stat(key);
         test::check(count == value, what + ": " + key + " " + std::to_string(count) +
                                         " is the oracle's " + std::to_string(value));
     }
