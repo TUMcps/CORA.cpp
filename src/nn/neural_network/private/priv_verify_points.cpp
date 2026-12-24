@@ -18,7 +18,7 @@
 
 // Authors:       Claude Opus 5.5, Claude Opus 5.6
 // Written:       24-December-2026
-// Last update:   ---
+// Last update:   24-December-2026
 // Reviewed:      ---
 
 // CORA.cpp only: the candidates of CORA's verify in batches of cases, suggestion code
@@ -158,10 +158,7 @@ bool priv_confirm_rows(NnProblem &problem, const Tensor &x, const Tensor &loss,
         ++result.candidates;
         const Tensor point = x.slice(0, i, i + 1).squeeze(0);
         if (auto y = problem.confirm(point)) {
-            result.x = point.data();
-            for (double &v : result.x) {
-                v = double(float(v));
-            }
+            result.x = problem.confirmed;
             result.y = *y;
             return true;
         }

@@ -20,7 +20,7 @@
 
 // Authors:       Claude Opus 5.5
 // Written:       21-November-2026
-// Last update:   22-December-2026
+// Last update:   24-December-2026
 // Reviewed:      ---
 
 // CORA.cpp only: CORA's verify takes the tensors of one interval as arguments
@@ -101,42 +101,70 @@ void aux_boxes(const std::vector<double> &lo, const std::vector<double> &hi,
 
 // The default check -------------------------------------------------------------------------------
 
-/// The confirm check without one: the point lies in a case's interval and its float64 output in a
-/// polytope of that case.
-std::optional<std::vector<double>> aux_default_confirm(const NeuralNetwork &net,
-                                                       const NnProperty &prop,
-                                                       const std::vector<double> &x) {
-    const int64_t n = int64_t(x.size()), C = prop.lo.shape()[0];
-    const std::vector<double> lo = prop.lo.data(), hi = prop.hi.data();
-    const std::vector<double> y =
-        net.evaluate(Tensor::like(net.pairs().layers[0].b, x, {1, n})).data();
+/// The point x moved into the interval of case k; none if x lies farther outside than the rounding
+/// of the interval's ends to float32, or if the interval is empty.
+std::optional<std::vector<double>> aux_moved(const std::vector<double> &lo,
+                                             const std::vector<double> &hi, int64_t k,
+                                             const std::vector<double> &x) {
+    std::vector<double> moved;
+    moved.reserve(x.size());
+    for (std::size_t i = 0; i < x.size(); ++i) {
+        const double l = lo[std::size_t(k) * x.size() + i], u = hi[std::size_t(k) * x.size() + i];
+        if (!(x[i] >= double(float(l)) && x[i] <= double(float(u)))) {
+            return std::nullopt;
+        }
+        moved.push_back(std::min(std::max(x[i], l), u));
+        if (!(moved[i] >= l && moved[i] <= u)) {
+            return std::nullopt;
+        }
+    }
+    return moved;
+}
+
+/// Whether the output y lies in a polytope of case k.
+bool aux_unsafe(const NnProperty &prop, int64_t k, const std::vector<double> &y) {
     const int64_t P = prop.A.shape()[0], K = prop.A.shape()[1], m = prop.A.shape()[2];
     const std::vector<double> A = prop.A.data(), b = prop.b.data();
-    for (int64_t k = 0; k < C; ++k) {
-        bool inside = true;
-        for (int64_t i = 0; i < n; ++i) {
-            inside = inside && x[std::size_t(i)] >= float(lo[std::size_t(k * n + i)]) &&
-                     x[std::size_t(i)] <= float(hi[std::size_t(k * n + i)]);
-        }
-        if (!inside) {
+    for (int64_t p = 0; p < P; ++p) {
+        if (prop.poly_case[std::size_t(p)] != k) {
             continue;
         }
-        // some polytope of the case holds the output
-        for (int64_t p = 0; p < P; ++p) {
-            if (prop.poly_case[std::size_t(p)] != k) {
-                continue;
+        // every row holds
+        bool all = true;
+        for (int64_t r = 0; r < K && all; ++r) {
+            double s = 0;
+            for (int64_t j = 0; j < m; ++j) {
+                s += A[std::size_t((p * K + r) * m + j)] * y[std::size_t(j)];
             }
-            bool all = true;
-            for (int64_t r = 0; r < K && all; ++r) {
-                double s = 0;
-                for (int64_t j = 0; j < m; ++j) {
-                    s += A[std::size_t((p * K + r) * m + j)] * y[std::size_t(j)];
-                }
-                all = s <= b[std::size_t(p * K + r)];
-            }
-            if (all) {
-                return y;
-            }
+            all = s <= b[std::size_t(p * K + r)];
+        }
+        if (all) {
+            return true;
+        }
+    }
+    return false;
+}
+
+/// The confirm check without one: x moved into a case's interval, the first case first, has its
+/// float64 output in a polytope of that case. x becomes the moved point, the output is returned.
+std::optional<std::vector<double>>
+aux_default_confirm(const NeuralNetwork &net, const NnProperty &prop, std::vector<double> &x) {
+    const std::vector<double> lo = prop.lo.data(), hi = prop.hi.data();
+    // the last evaluated point and its output: most cases leave x where it is
+    std::vector<double> at, y;
+    for (int64_t k = 0; k < prop.lo.shape()[0]; ++k) {
+        std::optional<std::vector<double>> moved = aux_moved(lo, hi, k, x);
+        if (!moved) {
+            continue;
+        }
+        if (y.empty() || *moved != at) {
+            at = std::move(*moved);
+            y = net.evaluate(Tensor::like(net.pairs().layers[0].b, at, {1, int64_t(at.size())}))
+                    .data();
+        }
+        if (aux_unsafe(prop, k, y)) {
+            x = std::move(at);
+            return y;
         }
     }
     return std::nullopt;
@@ -230,14 +258,14 @@ void NnProblem::aux_set_property(const NnProperty &property) {
 std::optional<std::vector<double>> NnProblem::confirm(const Tensor &x) {
     // 1. one more call
     ++confirm_calls;
-    // 2. the float32 point as float64 values
+    // 2. the point as float64 values
     std::vector<double> point = x.data();
 
-    // 3. the point rounded to float32 and back
+    // 3. rounded to float32 and back
     for (double &v : point) {
         v = double(float(v));
     }
-    // 4. the check of the caller, if there is one, else the default check
+    // 4. the check of the caller, if there is one, else the default check, which moves the point
     std::optional<std::vector<double>> y =
         confirm_ ? confirm_(point) : aux_default_confirm(*net_, property_, point);
     // 5. a point that passes is remembered: verify answers "sat" for no other

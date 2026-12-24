@@ -25,8 +25,8 @@
 //             order, the attack's steps and restarts, the splitting heuristics, the memory budget;
 //             optional
 //           confirm - the check of a counterexample: it returns the output of the point if the
-//             point passes (optional; unset: the network's float64 output must lie in an unsafe
-//             polytope)
+//             point passes (optional; unset: the point, moved into the interval [lo, hi] of a
+//             case, must have its float64 output in an unsafe polytope of that case)
 //
 // Outputs:
 //           r - r.status is "sat" (a counterexample is found: r.x its input, r.y its output),
