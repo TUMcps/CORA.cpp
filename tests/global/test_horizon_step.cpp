@@ -9,6 +9,8 @@
 // Last update:   ---
 // Reviewed:      ---
 
+// CORA.cpp: coracpp/global/horizon_step
+
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/dynamics/algorithms.h"

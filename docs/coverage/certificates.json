@@ -9795,7 +9795,6 @@
    ],
    "rows": [
     "coracpp/neuralNetwork/crown_bab",
-    "coracpp/neuralNetwork/crown_windows",
     "coracpp/neuralNetwork/split_memory",
     "coracpp/neuralNetwork/verify_relu_bab",
     "nn/neuralNetwork/verify"
@@ -9855,7 +9854,6 @@
    ],
    "rows": [
     "coracpp/neuralNetwork/crown_bab",
-    "coracpp/neuralNetwork/crown_windows",
     "coracpp/neuralNetwork/split_memory",
     "coracpp/neuralNetwork/verify_relu_bab",
     "nn/neuralNetwork/verify"
@@ -9891,7 +9889,6 @@
    "rows": [
     "coracpp/neuralNetwork/crown_bab",
     "coracpp/neuralNetwork/crown_bounds",
-    "coracpp/neuralNetwork/crown_windows",
     "coracpp/neuralNetwork/split_memory",
     "coracpp/neuralNetwork/verify_bounding",
     "coracpp/neuralNetwork/verify_relu_bab",
@@ -23916,14 +23913,6 @@
    "certified": true,
    "rows": {
     "coracpp/neuralNetwork/crown_bab": {
-     "ops": [
-      "neuralNetwork.verifyCrownBab",
-      "neuralNetwork.verifyReluBab",
-      "neuralNetwork.verifyZonotack"
-     ],
-     "certified": true
-    },
-    "coracpp/neuralNetwork/crown_windows": {
      "ops": [
       "neuralNetwork.verifyCrownBab",
       "neuralNetwork.verifyReluBab",

@@ -13,7 +13,6 @@
 
 // ORACLE: nn/@neuralNetwork/verify.m
 // ORACLE: coracpp/neuralNetwork/split_memory
-// ORACLE: coracpp/neuralNetwork/crown_windows
 // ORACLE: coracpp/neuralNetwork/crown_bab
 // ORACLE: coracpp/neuralNetwork/verify_relu_bab
 

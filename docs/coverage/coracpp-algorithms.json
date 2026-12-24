@@ -30,6 +30,9 @@
   "coracpp/expr/substitute": {
    "description": "Expression with every variable replaced by an expression (the composition of the flows and resets of a parallel hybrid automaton)"
   },
+  "coracpp/global/horizon_step": {
+   "description": "The least step size whose steps reach the time horizon in exact arithmetic"
+  },
   "coracpp/global/exact_time": {
    "description": "A time that is a sum of doubles, kept exactly (the adaptive algorithms compare the time left with a step size exactly)"
   },
@@ -109,6 +112,9 @@
   },
   "coracpp/linearSys/krylov_lyapunov": {
    "description": "The certificate of a Lyapunov weight P of a matrix (proposed by lyapunov_weight) and the error of Krylov windows in its norm; rests on the certificate (lyapunovCertificateFloat_sound), not on the Arnoldi relation"
+  },
+  "coracpp/linearSys/krylov_scaling": {
+   "description": "The states S^-1 x of the Krylov algorithms: S of powers of two balances the matrix, and all data is scaled exactly or not at all"
   },
   "coracpp/linearSys/krylov_windows": {
    "description": "A Krylov trajectory in restart windows, each with a certified error bound (CORA runs one subspace to the final time)"
@@ -318,6 +324,9 @@
   "coracpp/zonoBundle/linear_programs": {
    "description": "Linear programs of a zonotope bundle on the host (emptiness, ranges)"
   },
+  "coracpp/zonotope/around_interval": {
+   "description": "A zonotope that encloses an interval, the radius rounded up"
+  },
   "coracpp/ellipsoid/flat_enclosure": {
    "description": "Enclosing ellipsoid of a point cloud that does not span the space, or in one dimension"
   },
@@ -350,6 +359,9 @@
   },
   "coracpp/neuralNetwork/floor_line": {
    "description": "The line of floor over a range: slope 0, the middle and half of the values"
+  },
+  "coracpp/neuralNetwork/trig_layers": {
+   "description": "The sine and cosine layers of VNN-COMP's networks"
   },
   "coracpp/neuralNetwork/trig_lines": {
    "description": "The range and the line of sin and cos over a range (sine activations)"
@@ -556,6 +568,7 @@
    "paths": [
     "src/sets/zonotope/private/priv_check_box.cpp",
     "src/sets/zonotope/private/priv_check_zonotopes.cpp",
+    "src/dynamics/nonlinear_sys/private/priv_check_problem.h",
     "src/sets/cont_set/private/priv_check_data.cpp",
     "src/sets/cont_set/private/priv_check_finite.cpp",
     "include/cora/global/error.h",

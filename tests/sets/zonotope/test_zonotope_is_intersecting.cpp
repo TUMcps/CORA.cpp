@@ -8,6 +8,7 @@
 // CORA authors: Niklas Kochdumper
 // CORA: contSet/@zonotope/isIntersecting_.m
 // PROPERTY: contSet/@zonotope/isIntersecting_.m
+// PROPERTY: coracpp/zonotope/around_interval
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
