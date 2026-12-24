@@ -4415,6 +4415,11 @@ PROOF_ROW(
     "neuralNetwork.verifyCrownBab neuralNetwork.verifyReluBab neuralNetwork.verifyZonotack",
     "")
 PROOF_ROW("coracpp/neuralNetwork/trig_lines", "", "nnLayer.relaxation", "")
+PROOF_ROW(
+    "coracpp/neuralNetwork/verify_loop",
+    "",
+    "neuralNetwork.verifyCrownBab neuralNetwork.verifyReluBab neuralNetwork.verifyZonotack",
+    "")
 PROOF_ROW("coracpp/neuralNetwork/verify_split_heuristics", "", "neuralNetwork.verifyHeuristic", "")
 PROOF_ROW("coracpp/neuralNetwork/zono_lines", "", "nnLayer.relaxation", "")
 PROOF_ROW("coracpp/nonlinDASys/derivative_evaluation", "", "global.expr", "")
@@ -4694,11 +4699,6 @@ PROOF_ROW(
 PROOF_ROW("nn/neuralNetwork/propagateBounds", "", "neuralNetwork.propagateBounds", "")
 PROOF_ROW("nn/neuralNetwork/refine", "", "neuralNetwork.refine", "")
 PROOF_ROW("nn/neuralNetwork/resetApproxOrder", "", "neuralNetwork.resetApproxOrder", "")
-PROOF_ROW(
-    "nn/neuralNetwork/verify",
-    "",
-    "neuralNetwork.verifyCrownBab neuralNetwork.verifyReluBab neuralNetwork.verifyZonotack",
-    "")
 PROOF_ROW("others/intervalMatrix/abs", "", "intervalMatrix.abs", "")
 PROOF_ROW("others/intervalMatrix/center", "", "intervalMatrix.center", "")
 PROOF_ROW("others/intervalMatrix/contains", "", "intervalMatrix.contains", "")
@@ -6730,8 +6730,12 @@ PROOF_FILE(
 PROOF_FILE(
     "src/nn/neural_network/private/priv_verify_relu_bab.cpp",
     "coracpp/neuralNetwork/verify_relu_bab")
-PROOF_FILE("src/nn/neural_network/private/priv_verify_zonotack.cpp", "nn/neuralNetwork/verify")
-PROOF_FILE("src/nn/neural_network/private/priv_verify_zonotack.h", "nn/neuralNetwork/verify")
+PROOF_FILE(
+    "src/nn/neural_network/private/priv_verify_zonotack.cpp",
+    "coracpp/neuralNetwork/verify_loop")
+PROOF_FILE(
+    "src/nn/neural_network/private/priv_verify_zonotack.h",
+    "coracpp/neuralNetwork/verify_loop")
 PROOF_FILE(
     "src/nn/neural_network/private/priv_zono_batch.cpp",
     "nn/layers/computeApproxPoly nn/layers/evaluateZonotopeBatch nn/neuralNetwork/"

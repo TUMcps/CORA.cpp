@@ -10032,7 +10032,7 @@
    ],
    "rows": [
     "coracpp/neuralNetwork/split_memory",
-    "nn/neuralNetwork/verify"
+    "coracpp/neuralNetwork/verify_loop"
    ]
   },
   "neuralNetwork.verifyHeuristic": {
@@ -10089,7 +10089,7 @@
    ],
    "rows": [
     "coracpp/neuralNetwork/split_memory",
-    "nn/neuralNetwork/verify"
+    "coracpp/neuralNetwork/verify_loop"
    ]
   },
   "neuralNetwork.verifyZonotack": {
@@ -10122,7 +10122,7 @@
    ],
    "rows": [
     "coracpp/neuralNetwork/split_memory",
-    "nn/neuralNetwork/verify"
+    "coracpp/neuralNetwork/verify_loop"
    ]
   },
   "nnLayer.backpropZonotopeBatch": {
@@ -24536,7 +24536,7 @@
    ],
    "certified": true,
    "rows": {
-    "nn/neuralNetwork/verify": {
+    "coracpp/neuralNetwork/verify_loop": {
      "ops": [
       "neuralNetwork.verifyZonotack"
      ],
@@ -24551,7 +24551,7 @@
    ],
    "certified": true,
    "rows": {
-    "nn/neuralNetwork/verify": {
+    "coracpp/neuralNetwork/verify_loop": {
      "ops": [
       "neuralNetwork.verifyCrownBab",
       "neuralNetwork.verifyZonotack"
@@ -24594,7 +24594,7 @@
    ],
    "certified": true,
    "rows": {
-    "nn/neuralNetwork/verify": {
+    "coracpp/neuralNetwork/verify_loop": {
      "ops": [
       "neuralNetwork.verifyZonotack"
      ],
@@ -24618,7 +24618,7 @@
      ],
      "certified": true
     },
-    "nn/neuralNetwork/verify": {
+    "coracpp/neuralNetwork/verify_loop": {
      "ops": [
       "neuralNetwork.verifyCrownBab",
       "neuralNetwork.verifyReluBab",
@@ -24634,7 +24634,7 @@
    ],
    "certified": true,
    "rows": {
-    "nn/neuralNetwork/verify": {
+    "coracpp/neuralNetwork/verify_loop": {
      "ops": [
       "neuralNetwork.verifyZonotack"
      ],

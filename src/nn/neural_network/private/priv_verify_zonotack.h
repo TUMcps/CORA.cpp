@@ -19,8 +19,8 @@
 // Last update:   23-December-2026
 // Reviewed:      ---
 
-// CORA authors: Lukas Koller
-// CORA: nn/@neuralNetwork/verify.m
+// CORA.cpp only: the loop of CORA's verify, apart from its entry and its problem
+// CORA.cpp: coracpp/neuralNetwork/verify_loop
 
 #pragma once
 

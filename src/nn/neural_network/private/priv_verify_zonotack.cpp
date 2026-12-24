@@ -24,8 +24,11 @@
 // Last update:   23-December-2026
 // Reviewed:      ---
 
-// CORA authors: Lukas Koller
-// CORA: nn/@neuralNetwork/verify.m
+// CORA.cpp only: the loop of CORA's verify, apart from its entry and its problem
+// CORA.cpp: coracpp/neuralNetwork/verify_loop
+// CORALean: NN/Theorems/VerifyFloatVerified.lean (verify_verified), with the bounding of
+// CORALean: VerifyFloatEncloseChainVerified.lean, VerifyFloatCrownBoundingVerified.lean (ReLU and
+// CORALean: identity), VerifyFloatChildrenCover.lean, SetBasedNetExcludedEqFalse.lean
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
