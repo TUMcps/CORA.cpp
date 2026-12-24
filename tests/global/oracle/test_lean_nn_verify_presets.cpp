@@ -13,13 +13,10 @@
 
 // Authors:       Claude Sonnet 5.6
 // Written:       22-December-2026
-// Last update:   ---
+// Last update:   24-December-2026
 // Reviewed:      ---
 
 // ORACLE: nn/@neuralNetwork/verify.m
-// ORACLE: coracpp/neuralNetwork/verify_bounding
-// ORACLE: coracpp/neuralNetwork/crown_bounds
-// ORACLE: coracpp/neuralNetwork/crown_bab
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 

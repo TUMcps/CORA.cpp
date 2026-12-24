@@ -8,14 +8,12 @@
 
 // Authors:       Claude Opus 5.5, Claude Opus 5.6
 // Written:       23-December-2026
-// Last update:   ---
+// Last update:   24-December-2026
 // Reviewed:      ---
 
 // CORA.cpp only: tests the choice of verify's lines (CORA has no zonotope line of these)
 // CORA.cpp: coracpp/neuralNetwork/zono_lines
 // ORACLE: coracpp/neuralNetwork/zono_lines
-// ORACLE: coracpp/neuralNetwork/floor_line
-// ORACLE: coracpp/neuralNetwork/zono_bounds_line
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 

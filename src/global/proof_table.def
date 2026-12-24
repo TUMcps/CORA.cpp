@@ -4265,21 +4265,9 @@ PROOF_ROW("coracpp/matZonotope/expm_one_param_terms", "", "matZonotope.expmOnePa
 PROOF_ROW("coracpp/neurNetContrSys/reach_poly", "", "neurNetContrSys.reachPoly", "")
 PROOF_ROW("coracpp/neurNetContrSys/time_grid", "", "neurNetContrSys.reach", "")
 PROOF_ROW(
-    "coracpp/neuralNetwork/crown_bab",
-    "",
-    "neuralNetwork.verifyCrownBab neuralNetwork.verifyReluBab neuralNetwork.verifyZonotack",
-    "")
-PROOF_ROW("coracpp/neuralNetwork/crown_bounds", "", "neuralNetwork.verifyZonotack", "")
-PROOF_ROW("coracpp/neuralNetwork/floor_line", "", "nnLayer.relaxation", "")
-PROOF_ROW(
     "coracpp/neuralNetwork/lean_root_check",
     "",
     "neuralNetwork.evaluateGraph neuralNetwork.rootCheck",
-    "")
-PROOF_ROW(
-    "coracpp/neuralNetwork/product_layer",
-    "",
-    "neuralNetwork.evaluate nnLayer.productLine",
     "")
 PROOF_ROW(
     "coracpp/neuralNetwork/product_planes",
@@ -4303,14 +4291,7 @@ PROOF_ROW(
     "neuralNetwork.verifyCrownBab neuralNetwork.verifyReluBab neuralNetwork.verifyZonotack",
     "")
 PROOF_ROW("coracpp/neuralNetwork/trig_lines", "", "nnLayer.relaxation", "")
-PROOF_ROW("coracpp/neuralNetwork/verify_bounding", "", "neuralNetwork.verifyZonotack", "")
-PROOF_ROW(
-    "coracpp/neuralNetwork/verify_relu_bab",
-    "",
-    "neuralNetwork.verifyCrownBab neuralNetwork.verifyReluBab neuralNetwork.verifyZonotack",
-    "")
 PROOF_ROW("coracpp/neuralNetwork/verify_split_heuristics", "", "neuralNetwork.verifyHeuristic", "")
-PROOF_ROW("coracpp/neuralNetwork/zono_bounds_line", "", "nnLayer.relaxation", "")
 PROOF_ROW("coracpp/neuralNetwork/zono_lines", "", "nnLayer.relaxation", "")
 PROOF_ROW("coracpp/nonlinDASys/derivative_evaluation", "", "global.expr", "")
 PROOF_ROW("coracpp/nonlinDASys/hessian_enclosure", "", "interval.times", "")

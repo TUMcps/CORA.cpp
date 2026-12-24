@@ -9406,7 +9406,6 @@
     "tests/global/oracle/test_lean_nn_verify.cpp"
    ],
    "rows": [
-    "coracpp/neuralNetwork/product_layer",
     "coracpp/neuralNetwork/reciprocal_layer",
     "coracpp/neuralNetwork/sign_layer",
     "nn/layers/computeApproxPoly",
@@ -9794,9 +9793,7 @@
     "tests/global/oracle/test_lean_nn_verify_splits.cpp"
    ],
    "rows": [
-    "coracpp/neuralNetwork/crown_bab",
     "coracpp/neuralNetwork/split_memory",
-    "coracpp/neuralNetwork/verify_relu_bab",
     "nn/neuralNetwork/verify"
    ]
   },
@@ -9853,9 +9850,7 @@
     "tests/global/oracle/test_lean_nn_verify_splits.cpp"
    ],
    "rows": [
-    "coracpp/neuralNetwork/crown_bab",
     "coracpp/neuralNetwork/split_memory",
-    "coracpp/neuralNetwork/verify_relu_bab",
     "nn/neuralNetwork/verify"
    ]
   },
@@ -9887,11 +9882,7 @@
     "tests/global/oracle/test_lean_nn_verify_zonotack.cpp"
    ],
    "rows": [
-    "coracpp/neuralNetwork/crown_bab",
-    "coracpp/neuralNetwork/crown_bounds",
     "coracpp/neuralNetwork/split_memory",
-    "coracpp/neuralNetwork/verify_bounding",
-    "coracpp/neuralNetwork/verify_relu_bab",
     "nn/neuralNetwork/verify"
    ]
   },
@@ -10152,7 +10143,6 @@
     "tests/global/oracle/test_lean_nn_activation_layers.cpp"
    ],
    "rows": [
-    "coracpp/neuralNetwork/product_layer",
     "coracpp/neuralNetwork/reciprocal_layer",
     "coracpp/neuralNetwork/sign_layer"
    ]
@@ -10261,9 +10251,7 @@
     "tests/global/oracle/test_lean_nn_zono_lines.cpp"
    ],
    "rows": [
-    "coracpp/neuralNetwork/floor_line",
     "coracpp/neuralNetwork/trig_lines",
-    "coracpp/neuralNetwork/zono_bounds_line",
     "coracpp/neuralNetwork/zono_lines"
    ]
   },
@@ -23218,13 +23206,6 @@
    ],
    "certified": true,
    "rows": {
-    "coracpp/neuralNetwork/product_layer": {
-     "ops": [
-      "neuralNetwork.evaluate",
-      "nnLayer.productLine"
-     ],
-     "certified": true
-    },
     "coracpp/neuralNetwork/reciprocal_layer": {
      "ops": [
       "neuralNetwork.evaluate",
@@ -23878,24 +23859,6 @@
    ],
    "certified": true,
    "rows": {
-    "coracpp/neuralNetwork/crown_bab": {
-     "ops": [
-      "neuralNetwork.verifyZonotack"
-     ],
-     "certified": true
-    },
-    "coracpp/neuralNetwork/crown_bounds": {
-     "ops": [
-      "neuralNetwork.verifyZonotack"
-     ],
-     "certified": true
-    },
-    "coracpp/neuralNetwork/verify_bounding": {
-     "ops": [
-      "neuralNetwork.verifyZonotack"
-     ],
-     "certified": true
-    },
     "nn/neuralNetwork/verify": {
      "ops": [
       "neuralNetwork.verifyZonotack"
@@ -23912,23 +23875,7 @@
    ],
    "certified": true,
    "rows": {
-    "coracpp/neuralNetwork/crown_bab": {
-     "ops": [
-      "neuralNetwork.verifyCrownBab",
-      "neuralNetwork.verifyReluBab",
-      "neuralNetwork.verifyZonotack"
-     ],
-     "certified": true
-    },
     "coracpp/neuralNetwork/split_memory": {
-     "ops": [
-      "neuralNetwork.verifyCrownBab",
-      "neuralNetwork.verifyReluBab",
-      "neuralNetwork.verifyZonotack"
-     ],
-     "certified": true
-    },
-    "coracpp/neuralNetwork/verify_relu_bab": {
      "ops": [
       "neuralNetwork.verifyCrownBab",
       "neuralNetwork.verifyReluBab",
@@ -24008,18 +23955,6 @@
    ],
    "certified": true,
    "rows": {
-    "coracpp/neuralNetwork/floor_line": {
-     "ops": [
-      "nnLayer.relaxation"
-     ],
-     "certified": true
-    },
-    "coracpp/neuralNetwork/zono_bounds_line": {
-     "ops": [
-      "nnLayer.relaxation"
-     ],
-     "certified": true
-    },
     "coracpp/neuralNetwork/zono_lines": {
      "ops": [
       "nnLayer.relaxation"
