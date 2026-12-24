@@ -8,8 +8,9 @@
 // linear_step() reads the linear step of the nonlinear algorithms from CORACPP_LINEAR_STEP (cora,
 // closed_form, coralean) for the programs that run a lin or lin-adaptive instance, and
 // error_bound() the error of a lin step at tensor order 2 from CORACPP_ERROR_BOUND (loop, region).
-// env_flag(name) reads an on/off switch such as CORACPP_BENCHMARK_VERBOSE by its value: unset,
-// empty and "0" are off.
+// run_family has the answers of linear programs checked exactly on every backend, as the
+// certificates ask for it, unless CORACPP_LINPROG_CHECK says otherwise. env_flag(name) reads an
+// on/off switch such as CORACPP_BENCHMARK_VERBOSE by its value: unset, empty and "0" are off.
 //
 // Syntax:
 //           return cora::bench::run_family(argc, argv, {"A01", "A02"}, run_one);
@@ -20,7 +21,7 @@
 
 // Authors:       Claude Opus 5.5
 // Written:       09-November-2026
-// Last update:   ---
+// Last update:   24-December-2026
 // Reviewed:      ---
 
 #pragma once
@@ -28,6 +29,7 @@
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/dynamics/algorithms.h"
+#include "cora/global/linprog.h"
 #include "cora/global/progress.h"
 
 #include <cstdlib>
@@ -114,6 +116,9 @@ inline int run_family(int argc, char **argv, const std::vector<std::string> &fam
                       const std::function<bool(const std::string &)> &run) {
     const std::vector<std::string> names =
         argc < 2 ? family : std::vector<std::string>(argv + 1, argv + argc);
+    if (std::getenv("CORACPP_LINPROG_CHECK") == nullptr) {
+        set_default_linprog_check("on");
+    }
     int differ = 0;
     std::size_t skipped = 0;
     for (const std::string &name : progress(names, "instances", {.name = "benchmark"})) {
