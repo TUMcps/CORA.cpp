@@ -23,7 +23,7 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       12-November-2026
-// Last update:   25-November-2026
+// Last update:   24-December-2026
 // Reviewed:      ---
 
 #pragma once
@@ -523,6 +523,8 @@ struct NnVerifySet {
     cora::Tensor lower;
     /// The case of the interval.
     int64_t box_case = 0;
+    /// The rows' lower bounds (P K) after each step on the slopes in which the set was open.
+    std::vector<cora::Tensor> alpha_lower;
 };
 
 /// The run of neuralNetwork.verifyZonotack: "sat", "unsat" or "unknown", the counterexample and
@@ -558,6 +560,11 @@ struct NnCrownBabRun {
     std::map<std::string, double> counts;
     /// The least root margin of a search, if there was one.
     std::optional<double> root_margin;
+    /// Per interval the bounds of the ReLU layers' inputs.
+    std::vector<nn::NnLayerBounds> layer_bounds;
+    /// The searches in their order (polytope -1: the roots of all open rows), of each only its case
+    /// and polytope and the bounds of its root and nodes.
+    std::vector<nn::NnVerifyGuide> searches;
 };
 
 /// The run of neuralNetwork.verifyReluBab: the verdict, the counts of open polytopes and nodes and
@@ -567,8 +574,19 @@ struct NnReluBabRun {
     std::string status;
     /// The number of polytopes left open and of bounded nodes.
     double open_polytopes = 0, nodes = 0;
-    /// The bound of each node.
+    /// The bound of each node, search by search.
     std::vector<double> bounds;
+    /// Per interval the bounds of the ReLU layers' inputs.
+    std::vector<nn::NnLayerBounds> layer_bounds;
+    /// A search: the case of its interval, its polytope and the number of its nodes.
+    struct Search {
+        /// The case of the interval and the polytope.
+        int64_t box_case = 0, polytope = 0;
+        /// The number of bounded nodes.
+        int64_t nodes = 0;
+    };
+    /// The searches in their order.
+    std::vector<Search> searches;
 };
 /// neuralNetwork.verifyReluBab (nearest only): CORALean's Float.SetBasedNet.verifyReluBab,
 /// CORA.cpp's verify at refinement_method "relu-bab" at the guides' order, slopes and multipliers.

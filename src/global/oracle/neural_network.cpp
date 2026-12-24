@@ -4,7 +4,7 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       12-November-2026
-// Last update:   21-December-2026
+// Last update:   24-December-2026
 // Reviewed:      ---
 
 // CORA.cpp only: the client of the CORALean oracle; CORA has no counterpart.
@@ -37,6 +37,7 @@
 #include <cmath>
 #include <cstddef>
 #include <cstdint>
+#include <limits>
 #include <optional>
 #include <string>
 #include <utility>
@@ -1250,6 +1251,70 @@ Json aux_guides(const std::vector<nn::NnVerifyGuide> &guides) {
     return list;
 }
 
+// the bounds of the ReLU layers' inputs of an interval, before and after CROWN's rounds
+nn::NnLayerBounds aux_layer_bounds(const Reply &box) {
+    nn::NnLayerBounds b;
+    b.box_case = box.get<int64_t>("case");
+    for (const Reply &layer : box.list("record_bounds")) {
+        b.zonotope_l.push_back(layer.get<Tensor>("l").gather().squeeze(-1));
+        b.zonotope_u.push_back(layer.get<Tensor>("u").gather().squeeze(-1));
+    }
+    for (const Reply &layer : box.list("layer_bounds")) {
+        b.l.push_back(layer.get<Tensor>("l").gather().squeeze(-1));
+        b.u.push_back(layer.get<Tensor>("u").gather().squeeze(-1));
+    }
+    return b;
+}
+
+// a node of affine-bab as CORA.cpp counts it: +inf where a side is empty, else the best of the
+// values, -inf without one
+double aux_affine_bound(const Reply &node) {
+    double best = -std::numeric_limits<double>::infinity();
+    for (const double v : node.get<std::vector<double>>("values")) {
+        best = std::max(best, v);
+    }
+    return node.get<bool>("empty") ? std::numeric_limits<double>::infinity() : best;
+}
+
+// the searches of an interval in their order: the roots, then per polytope affine-bab, crown-bab
+void aux_searches(const Reply &box, std::vector<nn::NnVerifyGuide> &searches) {
+    const auto start = [&](int64_t polytope, bool affine) {
+        nn::NnVerifyGuide g;
+        g.box_case = box.get<int64_t>("case");
+        g.polytope = polytope;
+        g.affine = affine;
+        searches.push_back(std::move(g));
+        return &searches.back();
+    };
+    if (box.has("roots")) {
+        const Reply roots = box.member("roots");
+        nn::NnVerifyGuide *g = start(-1, false);
+        g->polytopes = roots.get<std::vector<int64_t>>("polytopes");
+        g->root = roots.get<Tensor>("bounds").gather().data();
+    }
+    // the polytopes that the roots left open
+    for (const Reply &search : box.list("searches")) {
+        const auto polytope = search.get<int64_t>("polytope");
+        if (search.has("affine")) {
+            const Reply affine = search.member("affine");
+            nn::NnVerifyGuide *g = start(polytope, true);
+            g->root = {affine.get<double>("root")};
+            for (const Reply &node : affine.list("nodes")) {
+                g->bounds.push_back({aux_affine_bound(node)});
+            }
+        }
+        if (search.has("crown")) {
+            const Reply crown = search.member("crown");
+            nn::NnVerifyGuide *g = start(polytope, false);
+            g->root = crown.get<Tensor>("root").gather().data();
+            const cora::Tensor nodes = crown.get<Tensor>("nodes").gather();
+            for (int64_t i = 0; i < nodes.shape()[0]; ++i) {
+                g->bounds.push_back(nodes.slice(0, i, i + 1).data());
+            }
+        }
+    }
+}
+
 // the run of the loop on the property, the options by CORA.cpp's names
 NnVerifyRun verify_zonotack(const NeuralNetwork &nn, const NnProperty &property,
                             const NnVerifyOptions &o, const nn::NnVerifyChoices *choices) {
@@ -1282,6 +1347,7 @@ NnVerifyRun verify_zonotack(const NeuralNetwork &nn, const NnProperty &property,
     aux_bounding_options(o, args);
     args.push_back({"fourier_motzkin_order", o.fourier_motzkin_order});
     args.push_back({"remember_point_splits_only", o.remember_point_splits_only});
+    args.push_back({"trace", true});
     if (choices) {
         args.push_back({"split_choices", Wire(aux_choices(choices->splits), dtype)});
         args.push_back({"relu_row_choices", Wire(aux_choices(choices->relu_neurons), dtype)});
@@ -1300,7 +1366,11 @@ NnVerifyRun verify_zonotack(const NeuralNetwork &nn, const NnProperty &property,
             sets.push_back({set.get<Tensor>("x").gather().squeeze(-1),
                             set.get<Tensor>("r").gather().squeeze(-1),
                             set.get<Tensor>("lower").gather().squeeze(-1),
-                            set.get<int64_t>("case")});
+                            set.get<int64_t>("case"),
+                            {}});
+            for (const Tensor &lower : set.get<std::vector<Tensor>>("alpha_lower")) {
+                sets.back().alpha_lower.push_back(lower.gather().squeeze(-1));
+            }
         }
         run.batches.push_back(std::move(sets));
     }
@@ -1332,6 +1402,7 @@ NnReluBabRun verify_relu_bab(const NeuralNetwork &nn, const NnProperty &property
         args.push_back({"relu_bab_init_gens", int64_t(gens)});
     }
     args.push_back({"guides", Wire(aux_relu_guides(guides), dtype)});
+    args.push_back({"trace", true});
     // the verdict, the counts and the bound of every node
     const Reply r = ask("neuralNetwork.verifyReluBab", args);
     NnReluBabRun run;
@@ -1341,6 +1412,13 @@ NnReluBabRun verify_relu_bab(const NeuralNetwork &nn, const NnProperty &property
     const cora::Tensor bounds = r.get<Tensor>("bounds").gather();
     if (run.nodes > 0) {
         run.bounds = bounds.data();
+    }
+    for (const Reply &box : r.list("boxes")) {
+        run.layer_bounds.push_back(aux_layer_bounds(box));
+        for (const Reply &search : box.list("searches")) {
+            run.searches.push_back({box.get<int64_t>("case"), search.get<int64_t>("polytope"),
+                                    search.get<int64_t>("nodes")});
+        }
     }
     return run;
 }
@@ -1389,6 +1467,7 @@ NnCrownBabRun verify_crown_bab(const NeuralNetwork &nn, const NnProperty &proper
     if (guides) {
         args.push_back({"guides", Wire(aux_guides(*guides), dtype)});
     }
+    args.push_back({"trace", true});
     const Reply r = ask("neuralNetwork.verifyCrownBab", args);
     // the verdict, the counterexample and the counts
     NnCrownBabRun run;
@@ -1406,6 +1485,11 @@ NnCrownBabRun verify_crown_bab(const NeuralNetwork &nn, const NnProperty &proper
     }
     if (r.has("root_margin")) {
         run.root_margin = r.get<double>("root_margin");
+    }
+    // the bounds of its layers, roots and nodes
+    for (const Reply &box : r.list("boxes")) {
+        run.layer_bounds.push_back(aux_layer_bounds(box));
+        aux_searches(box, run.searches);
     }
     return run;
 }
