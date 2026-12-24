@@ -25,6 +25,7 @@
 #include "oracle_testing.h"
 #include "testing.h"
 
+#include <cstddef>
 #include <cstdint>
 #include <limits>
 #include <map>

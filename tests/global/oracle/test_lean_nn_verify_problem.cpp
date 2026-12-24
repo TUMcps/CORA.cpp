@@ -17,7 +17,9 @@
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
+#include "cora/global/oracle/interval.h"
 #include "cora/global/oracle/neural_network.h"
+#include "cora/global/oracle/tensor.h"
 #include "cora/global/tensor/tensor.h"
 #include "cora/nn/layer/nonlinear/relu.h"
 #include "cora/nn/neural_network/neural_network.h"
@@ -74,6 +76,7 @@ NnProperty aux_boxes(oracle::Random &rnd, int64_t C, int64_t n, int64_t m, int64
 void aux_check_boxes(oracle::Random &rnd) {
     for (const auto &[C, n] : std::vector<std::pair<int64_t, int64_t>>{{1, 5}, {3, 8}, {20, 4}}) {
         std::vector<int64_t> cases;
+        cases.reserve(std::size_t(C));
         for (int64_t c = 0; c < C; ++c) {
             cases.push_back(c);
         }
@@ -176,8 +179,7 @@ void aux_check_confirm(oracle::Random &rnd) {
                     oracle::check("the output", Tensor::from_data(*y, {m, 1}), box.sup());
                     continue;
                 }
-                // 4. else no box holds the point with an unsafe output: moved into each box whose
-                // rounded ends hold it, it is no counterexample
+                // 4. else none: moved into each box whose rounded ends hold it, it is still safe
                 ++none;
                 for (int64_t k = 0; k < C; ++k) {
                     std::vector<double> moved;

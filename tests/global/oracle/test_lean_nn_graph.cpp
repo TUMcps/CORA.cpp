@@ -2,18 +2,14 @@
 //
 // ZonoNet::forward of verify on graph networks is, bit for bit, the oracle's
 // neuralNetwork.evaluateGraph: a residual block (a ReLU layer that adds the input), MaxPool as
-// b + relu(a - b) (relu of the differences, then the second entries as a residual of an earlier
-// output), the two in a row, a dot product (a product layer, then the sum) and square and sign
-// layers; the port's MaxPool2d after a ReLU layer, on windows of 4 and of 3 pixels in two
-// channels, and its Composite of a ReLU and an identity branch, added and concatenated. The test
-// writes the oracle's layers itself, the matrices of the port's layers from their definition; no
-// matrix, bias or activation is read from CORA.cpp's network. Each with
-// every error in a slot, every error in the interval center (dr, the oracle's
-// error interval) and the first layer's alone in it; with the record and without (a layer's error
-// generators then wait for the next map). Products and falling lines after errors without a
-// generator, and a residual of both signs that reads them. The bounds of a line from its source's
-// interval, given bounds that the zonotope's do not meet, and bounds beyond the float range. Not
-// served: splits, alpha slopes, the slots chosen by length, sigmoid and tanh.
+// b + relu(a - b), the two in a row, a dot product (a product layer, then the sum), square and
+// sign layers, MaxPool2d on windows of 4 and 3 pixels in two channels, and a Composite of a ReLU
+// and an identity branch, added and concatenated. The test writes the oracle's layers itself,
+// nothing is read from CORA.cpp's network. Each with every error in a slot, every error in the
+// interval center (dr) and the first layer's alone in it, with the record and without. Products
+// and falling lines after errors without a generator, a line's bounds from its source's interval,
+// given bounds that the zonotope's do not meet, bounds beyond the float range. Not served:
+// splits, alpha slopes, the slots chosen by length, sigmoid and tanh.
 
 // Authors:       Claude Opus 5.5, Claude Opus 5.6
 // Written:       23-November-2026
@@ -30,6 +26,7 @@
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/global/oracle/neural_network.h"
+#include "cora/global/oracle/tensor.h"
 #include "cora/global/oracle/zonotope.h"
 #include "cora/nn/layer/layer.h"
 #include "cora/nn/layer/linear/linear.h"
@@ -338,10 +335,9 @@ Zonotope aux_input(oracle::Random &rnd, int64_t n, int64_t m, double scale) {
 
 // The bounds of the lines -------------------------------------------------------------------------
 
-/// A 1 / max(x, 1), 1 / x or x^3 layer that reads an exp, x^3 or ReLU layer alone takes its bounds
-/// also from the interval of that layer's outputs: the zonotope's bounds, cut by the image of the
-/// interval (an exp's by the oracle's nnLayer.softmaxSumBounds). With a residual it does not.
-/// `single`: a sum of one term, whose two upper bounds differ by their rounding alone.
+/// A layer that reads an exp, x^3 or ReLU layer alone cuts its bounds by the image of that layer's
+/// interval (an exp's: nnLayer.softmaxSumBounds), with a residual it does not; `single`: a sum of
+/// one term, whose two upper bounds differ by their rounding alone.
 void aux_check_range(oracle::Random &rnd, Activation source, Activation reader, bool residual,
                      bool single) {
     // 1. the network, its sums positive, and the record of its propagation
@@ -359,6 +355,7 @@ void aux_check_range(oracle::Random &rnd, Activation source, Activation reader, 
     const Layer first_layer{rnd.matrix(n, 2), rnd.point(n) + (inverse ? 3.0 : 0.5)};
     const NeuralNetwork nn(cora::nn::detail::Pairs{}, {first_layer, sums}, {source, reader});
     const ZonoNet net(nn, kInf, kInf, "singh", "sequential");
+    // the input's zonotope, and the records of the two layers
     const Zonotope X = aux_input(rnd, 2, 3, 0.5);
     const ZonoPropagation out = net.forward(X.center().expand_dims(0), Tensor(),
                                             X.generators().expand_dims(0), Tensor(), nullptr, true);
@@ -372,6 +369,7 @@ void aux_check_range(oracle::Random &rnd, Activation source, Activation reader, 
                : source == Activation::cube ? v * v * v
                                             : std::max(v, 0.0);
     };
+    // the image of the source's bounds, which cuts them where no residual is added
     if (!residual) {
         std::vector<double> lo = first.l.data(), hi = first.u.data();
         for (std::size_t i = 0; i < lo.size(); ++i) {

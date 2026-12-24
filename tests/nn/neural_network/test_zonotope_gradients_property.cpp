@@ -1,10 +1,9 @@
-// test_zonotope_gradients_property - the gradients of a propagated zonotope against central
-// differences
+// test_zonotope_gradients_property - the gradients of a zonotope's propagation
 //
-// The reverse pass of priv_zono_gradients.cpp: the gradients in the input's center and generators,
-// in the biases, in each input generator's value and in the slopes of the ReLUs' lines, which
-// choose the splits and the slopes of verify. A central difference of the propagation shows an
-// error of 1e-6 in one of them. The networks are a chain, one with residuals and one with a
+// Checked against central differences, which show an error of 1e-6: the reverse pass of
+// priv_zono_gradients.cpp, that is the gradients in the input's center and generators, in the
+// biases, in each input generator's value and in the slopes of the ReLUs' lines, which choose the
+// splits and the slopes of verify. The networks are a chain, one with residuals and one with a
 // convolution, with generators for few errors (the rest in the interval center's radius) or for
 // all, their activations those whose lines move with the bounds (priv_other_jacobian holds the
 // others'). The sensitivity: its Jacobian by differences, its sums and maxima by the Jacobian.
@@ -15,7 +14,6 @@
 // Reviewed:      ---
 
 // CORA.cpp: coracpp/neuralNetwork/zonotope_gradients
-// CORA authors: Tobias Ladner, Lukas Koller
 // PROPERTY: nn/@neuralNetwork/calcSensitivity.m
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
@@ -26,6 +24,8 @@
 #include "cora/nn/layer/layer.h"
 #include "cora/nn/layer/linear/conv2d.h"
 #include "cora/nn/neural_network/neural_network.h"
+#include "cora/nn/neural_network/nn_results.h"
+#include "cora/nn/neural_network/options/zonotope_batch_options.h"
 #include "testing.h"
 
 #include <cmath>
@@ -289,6 +289,7 @@ void aux_check_backward(Rng &rng) {
     at[1][0] = aux_random(rng, {1, 3, 8}, 0.05) + 0.1;
     at[2][1] = aux_random(rng, {1, 3, 3}, 0.3) + 0.5;
     at[3][1] = aux_random(rng, {1, 3, 3}, 0.3) + 0.5;
+    // the pass at the variables
     ZonoBackward opt;
     opt.split_sign = &sign;
     opt.row_alpha = &at[0];
@@ -304,6 +305,7 @@ void aux_check_backward(Rng &rng) {
     opt.g_product_side = &g[3];
     bound();
     opt.g_alpha = opt.g_beta = opt.g_product_mix = opt.g_product_side = nullptr;
+    // each variable's gradient against the differences of the bound
     const std::vector<std::string> names{"slopes", "multipliers", "mix", "side"};
     for (std::size_t i = 0; i < at.size(); ++i) {
         Tensor &v = at[i][i < 2 ? 0 : 1];

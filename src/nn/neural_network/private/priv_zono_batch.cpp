@@ -145,10 +145,12 @@ Tensor priv_onehot(const Tensor &idx, int64_t n) {
 
 PrivLine priv_layer_line(const ZonoNet &net, std::size_t k, const Tensor &c, const Tensor &G,
                          const Tensor &dr, const Tensor &lc, const Tensor &uc) {
-    // 1. a product's line from the set itself, the others' from the bounds
+    // 1. a product's line from the set itself
     if (net.activations[k] == Activation::product) {
         return priv_product_line(c, G, dr);
     }
+
+    // 2. the others' from the bounds
     return priv_verify_line(net.activations[k], lc, uc, net.poly_method);
 }
 

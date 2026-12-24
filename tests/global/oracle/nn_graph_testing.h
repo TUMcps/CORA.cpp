@@ -32,6 +32,7 @@ namespace {
 /// The oracle's name of an activation of a graph layer.
 std::string aux_activation(cora::nn::Activation a) {
     switch (a) {
+    // the activations with a line of their own
     case cora::nn::Activation::identity:
         return "identity";
     case cora::nn::Activation::relu:
@@ -48,6 +49,7 @@ std::string aux_activation(cora::nn::Activation a) {
         return "sigmoid";
     case cora::nn::Activation::tanh:
         return "tanh";
+    // the elementary functions
     case cora::nn::Activation::exp:
         return "exp";
     case cora::nn::Activation::sin:

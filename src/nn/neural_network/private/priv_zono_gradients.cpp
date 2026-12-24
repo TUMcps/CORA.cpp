@@ -10,6 +10,7 @@
 // Last update:   24-December-2026
 // Reviewed:      ---
 
+// CORA authors: Lukas Koller
 // CORA: nn/@neuralNetwork/backpropZonotopeBatch.m
 // CORA.cpp: coracpp/neuralNetwork/zonotope_gradients
 
@@ -19,6 +20,7 @@
 #include "cora/global/tensor/tolerance.h"
 #include "cora/nn/layer/layer.h"
 #include "cora/nn/neural_network/nn_results.h"
+#include "cora/nn/neural_network/options/zonotope_batch_options.h"
 #include "cora/nn/neural_network/verify.h"
 #include "nn/neural_network/private/priv_layers.h"
 #include "nn/neural_network/private/priv_zono_batch.h"
@@ -34,6 +36,8 @@ namespace cora::nn {
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
 namespace {
+// The derivatives of the lines --------------------------------------------------------------------
+
 /// The derivative of the activation at the points as a slope (priv_derivative).
 Tensor aux_derivative(Activation activation, const Tensor &x) {
     return priv_derivative(activation, x);
@@ -80,6 +84,9 @@ LineJacobian aux_alpha_jacobian(const LineJacobian &base, const Tensor &l, const
             Tensor::where(cross, h_l, base.o_l),  Tensor::where(cross, h_u, base.o_u),
             Tensor::where(cross, h_l, base.r_l),  Tensor::where(cross, h_u, base.r_u)};
 }
+
+
+// The reverse passes ------------------------------------------------------------------------------
 
 /// The gradients with the slopes held: the F-radius is linear in each generator's value.
 Tensor aux_held_gradients(ZonoPropagation &out, const ZonoInput &in) {

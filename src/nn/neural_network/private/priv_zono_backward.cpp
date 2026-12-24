@@ -31,6 +31,7 @@
 
 namespace cora::nn {
 
+
 // ===========================================  MAIN  =========================================== //
 
 // The transposed maps -----------------------------------------------------------------------------
@@ -55,6 +56,9 @@ Tensor ZonoNet::map_abs_t(std::size_t k, const Tensor &y) const {
     return y.shape().size() == 3 ? priv_rows_times(y, abs_wT[k]) : y.matmul(abs_wT[k]);
 }
 
+
+// The shares of the inputs ------------------------------------------------------------------------
+
 void ZonoNet::linear_t(std::size_t k, const Tensor &g, std::vector<Tensor> &acc,
                        bool absolute) const {
     // 1. each input's share added to what other layers gave it
@@ -73,13 +77,16 @@ void ZonoNet::linear_t(std::size_t k, const Tensor &g, std::vector<Tensor> &acc,
 }
 
 
-// The backward pass -------------------------------------------------------------------------------
+// The bounds beyond the float range ---------------------------------------------------------------
 
 Tensor priv_sure_lower(const Tensor &lower) {
     // 1. below +inf (not a number: neither) it is a bound
     const double inf = std::numeric_limits<double>::infinity();
     return Tensor::where(lower.less(lower.full_like({1}, inf)), lower, lower.full_like({1}, -inf));
 }
+
+
+// The backward pass -------------------------------------------------------------------------------
 
 // NOLINT(length): the backward pass and its reverse, which hold the coefficients across layers
 Tensor priv_backward_lower(const ZonoPropagation &out, const ZonoNet &net, const Tensor &splits,

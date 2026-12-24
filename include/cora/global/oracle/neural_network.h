@@ -312,7 +312,7 @@ struct NnGraphLayer {
 /// radii of its interval center in the error interval.
 Zonotope evaluate_graph(const std::vector<NnGraphLayer> &layers, const Zonotope &Z);
 
-/// The graph network at the point x (n) as a box, one point at nearest
+/// The graph network at the point x (n) as an interval, one point at nearest
 /// (neuralNetwork.evaluatePoint); the layers' slots are not read.
 Interval evaluate_point(const std::vector<NnGraphLayer> &layers, const cora::Tensor &x);
 

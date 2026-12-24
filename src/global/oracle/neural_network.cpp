@@ -266,8 +266,7 @@ std::vector<std::vector<int64_t>> aux_real_rows(const NnProperty &property) {
     return rows;
 }
 
-// The network and the property (A flat by polytope) as the verify ops take them; own_rows: each
-// polytope's own rows alone, their number in a list K where not all have as many.
+// The network and the property as the verify ops take them; own_rows: each polytope's rows alone.
 std::vector<Operand> aux_problem(const NeuralNetwork &nn, const NnProperty &property,
                                  std::string &dtype, bool own_rows = false) {
     const Json chain = aux_chain(nn, dtype, true);
@@ -786,7 +785,10 @@ Zonotope evaluate_graph(const std::vector<NnGraphLayer> &layers, const Zonotope 
         .get<Zonotope>("Z");
 }
 
-// the outputs at the point as a box
+
+// The networks at a point -------------------------------------------------------------------------
+
+// the outputs at the point as an interval
 Interval evaluate_point(const std::vector<NnGraphLayer> &layers, const cora::Tensor &x) {
     return ask("neuralNetwork.evaluatePoint",
                {{"layers", aux_graph(layers, true)}, {"x", aux_column(x)}})
