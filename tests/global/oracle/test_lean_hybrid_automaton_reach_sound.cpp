@@ -14,10 +14,10 @@
 
 // Authors:       Claude Opus 5.6, Claude Sonnet 5.6
 // Written:       22-December-2026
-// Last update:   23-December-2026
+// Last update:   24-December-2026
 // Reviewed:      ---
 
-// CORA.cpp: coracpp/hybridAutomaton/reach_sound
+// ORACLE: coracpp/hybridAutomaton/reach_sound
 // ORACLE: hybridDynamics/@hybridAutomaton/reach.m
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
@@ -292,6 +292,16 @@ void guards_with_rows(test::oracle::Random &rnd, Seen &seen) {
                                     : aux_region({0, 1, 0, -1}, {0.8, 0.1}, {1, 0}, {2.0});
         aux_compare("rows " + std::to_string(k++), aux_linear(rnd, guard), problem,
                     {.time_step = {0.25}, .flow = {aux_steps(5)}, .guard_intersect = method}, seen);
+    }
+    // a hyperplane that the sets cross with a slab through them: Girard's cut is tightened by
+    // its two halfspaces, which narrow the factors from above and from below
+    const Polytope crossed = aux_region({0, 1, 0, -1}, {0.65, -0.6}, {1, 0}, {1.0});
+    for (const alg::Enclose method : {alg::Enclose::box, alg::Enclose::pca}) {
+        aux_compare("crossed " + std::to_string(k++), aux_linear(rnd, crossed), problem,
+                    {.time_step = {0.25},
+                     .flow = {aux_steps(5)},
+                     .guard_intersect = alg::ZonoGirard{{method}}},
+                    seen);
     }
 }
 

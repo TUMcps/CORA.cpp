@@ -752,6 +752,15 @@ PROOF_OP(
     "CORALean.ExprAutomaton.reachSoundFloat_outer",
     "runs that do not enter a final location, reach at error_bound loop, tensor order 2 and "
     "linear_step closed_form")
+PROOF_OP(
+    "hybridAutomaton.reachSoundPoly",
+    proven,
+    "",
+    "CORALean.HybridAutomaton.reachFloatChecked_eq_some;CORALean.HybridAutomaton.reachFloat_"
+    "outer;CORALean.HybridAutomaton.reachSetExact_subset_reachFloat;CORALean.Location."
+    "IsTrajectory.reachFloat_outer;CORALean.Location.IsTrajectory.reachFloat_outer_window;"
+    "CORALean.Location.reachFloatChecked_eq_some",
+    "")
 PROOF_OP("interval.Inf", proven, "", "CORALean.Float.Interval.Inf_exact", "")
 PROOF_OP(
     "interval.abs",
@@ -4332,6 +4341,12 @@ PROOF_ROW(
 PROOF_ROW("coracpp/global/trajectory", "", "global.trajectory", "")
 PROOF_ROW("coracpp/global/trajectory_data", "", "global.trajectory:uniform", "")
 PROOF_ROW("coracpp/global/verify_time", "", "global.timeSetdiff", "")
+PROOF_ROW(
+    "coracpp/hybridAutomaton/reach_sound",
+    "",
+    "hybridAutomaton.reachSound hybridAutomaton.reachSoundNonlinear hybridAutomaton."
+    "reachSoundPoly",
+    "")
 PROOF_ROW("coracpp/levelSet/functions", "", "levelSet.decideBox levelSet.tightenDomain", "")
 PROOF_ROW("coracpp/linParamSys/time_points", "", "linParamSys.reachZono", "")
 PROOF_ROW(
@@ -4360,6 +4375,11 @@ PROOF_ROW(
     "")
 PROOF_ROW("coracpp/linearSys/verify_krylov", "", "linearSys.verifyKrylovPass", "")
 PROOF_ROW("coracpp/linearSys/verify_ra_krylov", "", "linearSys.verifyKrylovPass", "")
+PROOF_ROW(
+    "coracpp/location/box_cut",
+    "",
+    "location.guardIntersect_conZonotope location.guardIntersect_nondetGuard",
+    "")
 PROOF_ROW("coracpp/location/defect", "", "location.guardIntersect_zonoGirard", "")
 PROOF_ROW("coracpp/location/guard_test", "", "polytope.isIntersecting", "")
 PROOF_ROW("coracpp/matZonotope/expm_one_param_terms", "", "matZonotope.expmOneParamSeries", "")
