@@ -24,8 +24,8 @@ The lines of `src/` and `include/` that the instances of a category execute (a l
 |---|---|---|---|---|---|---|---|---|---|
 | AFF | 50 | 6783 | 6322 | 392 | 69 | 0 | 0 | 437 | 319 |
 | NLN | 12 | 6738 | 6394 | 274 | 70 | 0 | 0 | 208 | 398 |
-| AINNCS | 26 | 3236 | 3088 | 148 | 0 | 0 | 0 | 232 | 382 |
-| VNN-COMP | 79 | 4105 | 2145 | 1956 | 4 | 0 | 0 | 293 | 101 |
+| AINNCS | 26 | 3236 | 3148 | 88 | 0 | 0 | 0 | 232 | 382 |
+| VNN-COMP | 79 | 4105 | 2259 | 1842 | 4 | 0 | 0 | 293 | 101 |
 
 ### Lines that are not counted, by kind
 
@@ -480,8 +480,8 @@ No CORA function of their own (`coracpp-algorithms.json`, [coracpp-algorithms.md
 - `coracpp/neurNetContrSys/reach_poly` (oracle): 18 instances
 - `coracpp/neurNetContrSys/split_rule` (property): 4 instances
 - `coracpp/neurNetContrSys/time_grid` (oracle): 18 instances
-- `coracpp/neuralNetwork/evaluate_points` (property): 26 instances
-- `coracpp/neuralNetwork/layer_pairs` (property): 26 instances
+- `coracpp/neuralNetwork/evaluate_points` (oracle): 26 instances
+- `coracpp/neuralNetwork/layer_pairs` (oracle): 26 instances
 - `coracpp/nonlinDASys/derivative_evaluation` (property): 1 instance
 - `coracpp/nonlinDASys/hessian_enclosure` (property): 1 instance
 - `coracpp/nonlinDASys/newton_algebraic` (property): 1 instance

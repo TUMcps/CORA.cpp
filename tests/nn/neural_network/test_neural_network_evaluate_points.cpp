@@ -5,10 +5,12 @@
 
 // Authors:       Claude Sonnet 5.6
 // Written:       23-December-2026
-// Last update:   ---
+// Last update:   24-December-2026
 // Reviewed:      ---
 
 // PROPERTY: coracpp/neuralNetwork/evaluate_points
+// PROPERTY: coracpp/neuralNetwork/activation_slopes
+// PROPERTY: coracpp/neuralNetwork/elementary_activations
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 

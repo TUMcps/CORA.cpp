@@ -2,6 +2,41 @@
  "coralean_commit": "c93066fa22209786d6fe6f8c3033a9b4f967e0c0",
  "rule": "A test certifies a row (status oracle) only if the oracle operations the row depends on are proven: the CORALean definition an operation evaluates has a theorem that it is sound (encloses, exact, inner, or a sound verdict) that names it and covers the path the nearest run takes, or the operation computes nothing to prove (trivial, reviewed). What the script cannot establish is not certified. #641",
  "operations": {
+  "atomicProposition.canBeFalse": {
+   "handler": "src/CORALean/Examples/Oracle/Ops/FiniteSignalOps.lean: handleAtomicPropositionOp",
+   "lean": [
+    "AtomicProposition.canBeFalse"
+   ],
+   "theorems": [
+    {
+     "name": "CORALean.AtomicProposition.canBeFalse_sound",
+     "states": "sound verdict"
+    },
+    {
+     "name": "CORALean.AtomicProposition.holds_of_canBeFalse_eq_false",
+     "states": "equals a proven definition"
+    },
+    {
+     "name": "CORALean.OnlineAnalyzerNode.apValue_spec",
+     "states": "meets its spec"
+    },
+    {
+     "name": "CORALean.ReachSetAnalyzer.analyzeKey_spec",
+     "states": "meets its spec"
+    },
+    {
+     "name": "aux_analyzeTimeInterval_loop (private, Specification/ReachSetAnalyzer/Theorems/AnalyzeTimeIntervalSpec.lean)",
+     "states": "states the result"
+    }
+   ],
+   "status": "proven",
+   "tests": [
+    "tests/global/oracle/test_lean_atomic_proposition.cpp"
+   ],
+   "rows": [
+    "specification/atomicProposition/canBeFalse"
+   ]
+  },
   "atomicProposition.containsLoc": {
    "handler": "src/CORALean/Examples/Oracle/Ops/FiniteSignalOps.lean: handleAtomicPropositionOp",
    "lean": [
@@ -23,6 +58,29 @@
    ],
    "rows": [
     "specification/atomicProposition/containsLoc"
+   ]
+  },
+  "atomicProposition.evaluatePoint": {
+   "handler": "src/CORALean/Examples/Oracle/Ops/FiniteSignalOps.lean: handleAtomicPropositionOp",
+   "lean": [
+    "AtomicProposition.evaluatePoint"
+   ],
+   "theorems": [
+    {
+     "name": "CORALean.AtomicProposition.evaluatePoint_sound",
+     "states": "sound verdict"
+    },
+    {
+     "name": "aux_analyzeInterval_loop (private, Specification/TrajectoryAnalyzer/Theorems/AnalyzeIntervalSpec.lean)",
+     "states": "states the result"
+    }
+   ],
+   "status": "proven",
+   "tests": [
+    "tests/global/oracle/test_lean_atomic_proposition.cpp"
+   ],
+   "rows": [
+    "specification/atomicProposition/evaluatePoint"
    ]
   },
   "capsule.center": {
@@ -4118,7 +4176,7 @@
     }
    ],
    "status": "proven",
-   "note": "substituteFloat rebuilds the tree through the constructors, which fold two constants only where exact: the substituted tree evaluates as the original at the substituted states",
+   "note": "substituteFloat folds two constants only where the result is exact; the substituted tree evaluates as the original at the substituted states",
    "tests": [
     "tests/global/oracle/test_lean_expr_substitute.cpp"
    ],
@@ -4651,12 +4709,14 @@
    "status": "proven",
    "note": "the handler runs `Float.Interval.stackProd`; `Float.Interval.stackProd_exact` states what a sound result is",
    "tests": [
+    "tests/global/oracle/test_lean_block_ops.cpp",
     "tests/global/oracle/test_lean_interval_cart_prod.cpp"
    ],
    "rows": [
     "contSet/contSet/cartProd",
     "contSet/contSet/cartProd_",
-    "contSet/interval/cartProd_"
+    "contSet/interval/cartProd_",
+    "coracpp/linearSys/block_ops"
    ]
   },
   "interval.cat": {
@@ -4757,13 +4817,15 @@
    ],
    "status": "proven",
    "tests": [
+    "tests/global/oracle/test_lean_block_ops.cpp",
     "tests/global/oracle/test_lean_cont_set.cpp",
     "tests/global/oracle/test_lean_interval_center.cpp"
    ],
    "rows": [
     "contSet/contSet/center",
     "contSet/interval/center",
-    "contSet/zonotope/center"
+    "contSet/zonotope/center",
+    "coracpp/linearSys/block_ops"
    ]
   },
   "interval.conZonotope": {
@@ -4821,6 +4883,7 @@
    ],
    "status": "proven",
    "tests": [
+    "tests/global/oracle/test_lean_block_ops.cpp",
     "tests/global/oracle/test_lean_interval_convex_hull.cpp",
     "tests/global/oracle/test_lean_spec_analyzers.cpp",
     "tests/global/oracle/test_lean_tensor_ops.cpp"
@@ -4829,6 +4892,7 @@
     "contSet/contSet/convHull",
     "contSet/contSet/convHull_",
     "contSet/interval/convHull_",
+    "coracpp/linearSys/block_ops",
     "specification/onlineReachSetAnalyzer/forcePropagation",
     "specification/onlineReachSetAnalyzer/getVerdict",
     "specification/onlineReachSetAnalyzer/observeSet",
@@ -5468,6 +5532,7 @@
    ],
    "status": "proven",
    "tests": [
+    "tests/global/oracle/test_lean_block_ops.cpp",
     "tests/global/oracle/test_lean_cont_set.cpp",
     "tests/global/oracle/test_lean_interval_minus.cpp",
     "tests/global/oracle/test_lean_spec_analyzers.cpp",
@@ -5476,6 +5541,7 @@
    "rows": [
     "contSet/contSet/minus",
     "contSet/interval/minus",
+    "coracpp/linearSys/block_ops",
     "specification/onlineReachSetAnalyzer/forcePropagation",
     "specification/onlineReachSetAnalyzer/getVerdict",
     "specification/onlineReachSetAnalyzer/observeSet",
@@ -5600,6 +5666,7 @@
    ],
    "status": "proven",
    "tests": [
+    "tests/global/oracle/test_lean_block_ops.cpp",
     "tests/global/oracle/test_lean_cont_set.cpp",
     "tests/global/oracle/test_lean_cont_set_generic.cpp",
     "tests/global/oracle/test_lean_tensor_ops.cpp"
@@ -5610,7 +5677,8 @@
     "contSet/contSet/mtimes",
     "contSet/contSet/ne",
     "contSet/contSet/times",
-    "contSet/interval/mtimes"
+    "contSet/interval/mtimes",
+    "coracpp/linearSys/block_ops"
    ]
   },
   "interval.norm": {
@@ -5659,6 +5727,7 @@
    ],
    "status": "proven",
    "tests": [
+    "tests/global/oracle/test_lean_block_ops.cpp",
     "tests/global/oracle/test_lean_interval_unite.cpp",
     "tests/global/oracle/test_lean_spec_analyzers.cpp",
     "tests/global/oracle/test_lean_tensor_ops.cpp"
@@ -5666,6 +5735,7 @@
    "rows": [
     "contSet/contSet/or",
     "contSet/interval/or",
+    "coracpp/linearSys/block_ops",
     "specification/onlineReachSetAnalyzer/forcePropagation",
     "specification/onlineReachSetAnalyzer/getVerdict",
     "specification/onlineReachSetAnalyzer/observeSet",
@@ -5764,12 +5834,14 @@
    ],
    "status": "proven",
    "tests": [
+    "tests/global/oracle/test_lean_block_ops.cpp",
     "tests/global/oracle/test_lean_interval_plus.cpp",
     "tests/global/oracle/test_lean_spec_analyzers.cpp",
     "tests/global/oracle/test_lean_tensor_ops.cpp"
    ],
    "rows": [
     "contSet/interval/plus",
+    "coracpp/linearSys/block_ops",
     "specification/onlineReachSetAnalyzer/forcePropagation",
     "specification/onlineReachSetAnalyzer/getVerdict",
     "specification/onlineReachSetAnalyzer/observeSet",
@@ -5876,6 +5948,7 @@
    ],
    "status": "proven",
    "tests": [
+    "tests/global/oracle/test_lean_block_ops.cpp",
     "tests/global/oracle/test_lean_cont_set_generic.cpp",
     "tests/global/oracle/test_lean_interval_project_vertices.cpp",
     "tests/global/oracle/test_lean_spec_specification.cpp"
@@ -5887,6 +5960,7 @@
     "contSet/contSet/project",
     "contSet/contSet/times",
     "contSet/interval/project",
+    "coracpp/linearSys/block_ops",
     "specification/specification/eq",
     "specification/specification/ne",
     "specification/specification/project"
@@ -6416,6 +6490,7 @@
    ],
    "status": "proven",
    "tests": [
+    "tests/global/oracle/test_lean_block_ops.cpp",
     "tests/global/oracle/test_lean_interval_times.cpp",
     "tests/global/oracle/test_lean_nonlinear_sys_box.cpp",
     "tests/global/oracle/test_lean_spec_analyzers.cpp",
@@ -6423,6 +6498,7 @@
    ],
    "rows": [
     "contSet/interval/times",
+    "coracpp/linearSys/block_ops",
     "coracpp/nonlinearSys/enclosure",
     "specification/onlineReachSetAnalyzer/forcePropagation",
     "specification/onlineReachSetAnalyzer/getVerdict",
@@ -6668,6 +6744,7 @@
    ],
    "status": "proven",
    "tests": [
+    "tests/global/oracle/test_lean_block_ops.cpp",
     "tests/global/oracle/test_lean_cont_set.cpp",
     "tests/global/oracle/test_lean_cont_set_generic.cpp",
     "tests/global/oracle/test_lean_interval_structure.cpp",
@@ -6680,6 +6757,7 @@
     "contSet/contSet/times",
     "contSet/contSet/zonotope",
     "contSet/interval/zonotope",
+    "coracpp/linearSys/block_ops",
     "specification/onlineReachSetAnalyzer/forcePropagation",
     "specification/onlineReachSetAnalyzer/getVerdict",
     "specification/onlineReachSetAnalyzer/observeSet",
@@ -7913,6 +7991,51 @@
     "others/matZonotope/expmOneParam"
    ]
   },
+  "linearARX.computeGO": {
+   "handler": "src/CORALean/Examples/Oracle/Ops/OutputModelOps.lean: handleOutputModelOp",
+   "lean": [
+    "LinearARX.generalOutputFloat"
+   ],
+   "theorems": [
+    {
+     "name": "CORALean.LinearARX.generalOutputFloat_outer",
+     "states": "encloses (outer)"
+    }
+   ],
+   "status": "proven",
+   "note": "the handler runs `LinearARX.generalOutputFloat`: the maps hold real output maps of the model",
+   "tests": [
+    "tests/global/oracle/test_lean_output_models.cpp"
+   ],
+   "rows": [
+    "contDynamics/linearARX/computeGO",
+    "contDynamics/linearSysDT/computeGO",
+    "contDynamics/nonlinearARX/computeGO",
+    "contDynamics/nonlinearSysDT/computeGO"
+   ]
+  },
+  "linearARX.simulate": {
+   "handler": "src/CORALean/Examples/Oracle/Ops/OutputModelOps.lean: handleOutputModelOp",
+   "lean": [
+    "LinearARX.simulateFloat"
+   ],
+   "theorems": [
+    {
+     "name": "CORALean.LinearARX.mem_simulateFloat",
+     "states": "encloses (membership)"
+    }
+   ],
+   "status": "proven",
+   "tests": [
+    "tests/global/oracle/test_lean_output_models.cpp"
+   ],
+   "rows": [
+    "contDynamics/linearARX/simulate",
+    "contDynamics/linearSysDT/simulate",
+    "contDynamics/nonlinearARX/simulate",
+    "contDynamics/nonlinearSysDT/simulate"
+   ]
+  },
   "linearReset.lift": {
    "handler": "src/CORALean/Examples/Oracle/Ops/ResetOps.lean: handleLinearResetOp",
    "lean": [
@@ -8136,6 +8259,32 @@
    ],
    "rows": [
     "contDynamics/linearSys/isCanonicalForm"
+   ]
+  },
+  "linearSys.nonlinearSys": {
+   "handler": "src/CORALean/Examples/Oracle/Ops/OutputModelOps.lean: handleOutputModelOp",
+   "lean": [
+    "LinearSys.nonlinearSysDynExpr",
+    "NonlinearSysDT.FloatJacModel.ofDynExpr"
+   ],
+   "theorems": [
+    {
+     "name": "CORALean.LinearSys.eval_nonlinearSysDynExpr",
+     "states": "evaluates exactly"
+    },
+    {
+     "name": "CORALean.NonlinearSysDT.FloatJacModel.ofDynExpr_enclosesAt",
+     "states": "encloses"
+    }
+   ],
+   "status": "proven",
+   "note": "the field's trees evaluate to `A x`, and their boxes of the field and the Jacobian enclose it",
+   "tests": [
+    "tests/global/oracle/test_lean_output_models.cpp"
+   ],
+   "rows": [
+    "contDynamics/linearSys/nonlinearSys",
+    "contDynamics/nonlinearARX/nonlinearSysDT"
    ]
   },
   "linearSys.oneStepClosedForm": {
@@ -8553,6 +8702,44 @@
     "contDynamics/linearSys/priv_reach_standard"
    ]
   },
+  "linearSys.stepSolutions": {
+   "handler": "src/CORALean/Examples/Oracle/Ops/LinearSysOps.lean: handleLinearSysOp",
+   "lean": [
+    "LinearSys.homogeneousSolutionNear",
+    "LinearSys.particularTimeVaryingNear",
+    "LinearSys.particularConstantNear",
+    "LinearSys.affineSolutionNear"
+   ],
+   "theorems": [
+    {
+     "name": "CORALean.LinearSys.homogeneousSolutionNear_outer",
+     "states": "encloses (outer)"
+    },
+    {
+     "name": "CORALean.LinearSys.inputReach_subset_particularTimeVaryingNear",
+     "states": "encloses (subset)"
+    },
+    {
+     "name": "CORALean.LinearSys.particularConstantNear_outer",
+     "states": "encloses (outer)"
+    },
+    {
+     "name": "CORALean.LinearSys.affineSolutionNear_outer",
+     "states": "encloses (outer)"
+    }
+   ],
+   "status": "proven",
+   "note": "the four solutions of one step in CORA.cpp's order, each enclosing for any stored exponential and integral: the handler sends them as operands",
+   "tests": [
+    "tests/global/oracle/test_lean_linear_sys_step_solutions.cpp"
+   ],
+   "rows": [
+    "contDynamics/linearSys/affineSolution",
+    "contDynamics/linearSys/homogeneousSolution",
+    "contDynamics/linearSys/particularSolution_constant",
+    "contDynamics/linearSys/particularSolution_timeVarying"
+   ]
+  },
   "linearSys.taylorMatrices": {
    "handler": "src/CORALean/Examples/Oracle/Ops/LinearSysOps.lean: handleLinearSysOp",
    "lean": [
@@ -8707,6 +8894,29 @@
     "contDynamics/linearSys/priv_reach_wrappingfree"
    ]
   },
+  "linearSysDT.computeGO": {
+   "handler": "src/CORALean/Examples/Oracle/Ops/OutputModelOps.lean: handleOutputModelOp",
+   "lean": [
+    "LinearSysDT.generalOutputFloat"
+   ],
+   "theorems": [
+    {
+     "name": "CORALean.LinearSysDT.generalOutputFloat_outer",
+     "states": "encloses (outer)"
+    }
+   ],
+   "status": "proven",
+   "note": "the handler runs `LinearSysDT.generalOutputFloat`, CORA.cpp's order: the four maps hold the real ones",
+   "tests": [
+    "tests/global/oracle/test_lean_output_models.cpp"
+   ],
+   "rows": [
+    "contDynamics/linearARX/computeGO",
+    "contDynamics/linearSysDT/computeGO",
+    "contDynamics/nonlinearARX/computeGO",
+    "contDynamics/nonlinearSysDT/computeGO"
+   ]
+  },
   "linearSysDT.observeInterval": {
    "handler": "src/CORALean/Examples/Oracle/Ops/LinearSysDTOps.lean: handleLinearSysDTOp",
    "lean": [
@@ -8798,6 +9008,28 @@
     "contDynamics/linearSysDT/priv_observe_intersectionFreeAdaptive",
     "contDynamics/linearSysDT/priv_observe_interval",
     "contDynamics/linearSysDT/priv_observe_volMinB"
+   ]
+  },
+  "linearSysDT.simulate": {
+   "handler": "src/CORALean/Examples/Oracle/Ops/OutputModelOps.lean: handleOutputModelOp",
+   "lean": [
+    "LinearSysDT.simulateFloat"
+   ],
+   "theorems": [
+    {
+     "name": "CORALean.LinearSysDT.mem_simulateFloat",
+     "states": "encloses (membership)"
+    }
+   ],
+   "status": "proven",
+   "tests": [
+    "tests/global/oracle/test_lean_output_models.cpp"
+   ],
+   "rows": [
+    "contDynamics/linearARX/simulate",
+    "contDynamics/linearSysDT/simulate",
+    "contDynamics/nonlinearARX/simulate",
+    "contDynamics/nonlinearSysDT/simulate"
    ]
   },
   "location.calcBasis": {
@@ -9328,9 +9560,12 @@
    "status": "proven",
    "note": "the oracle builds the chain with `IntervalChain.ofReluLayers` (CORALean !1017); `backprop_ofReluLayers_outer` leaves no Encloses hypothesis",
    "tests": [
-    "tests/global/oracle/test_lean_nn_forms.cpp"
+    "tests/global/oracle/test_lean_nn_forms.cpp",
+    "tests/global/oracle/test_lean_nn_points.cpp"
    ],
    "rows": [
+    "coracpp/neuralNetwork/activation_slopes",
+    "coracpp/neuralNetwork/evaluate_points",
     "nn/neuralNetwork/backprop",
     "nn/neuralNetwork/backpropIntervalBatch"
    ]
@@ -9551,6 +9786,7 @@
     "tests/global/oracle/test_lean_nn_verify.cpp"
    ],
    "rows": [
+    "coracpp/neuralNetwork/layer_pairs",
     "coracpp/neuralNetwork/reciprocal_layer",
     "coracpp/neuralNetwork/sign_layer",
     "nn/layers/computeApproxPoly",
@@ -9627,9 +9863,12 @@
    "status": "proven",
    "tests": [
     "tests/global/oracle/test_lean_nn_graph.cpp",
-    "tests/global/oracle/test_lean_nn_lean_root.cpp"
+    "tests/global/oracle/test_lean_nn_lean_root.cpp",
+    "tests/global/oracle/test_lean_nn_points.cpp"
    ],
    "rows": [
+    "coracpp/neuralNetwork/activation_slopes",
+    "coracpp/neuralNetwork/evaluate_points",
     "coracpp/neuralNetwork/lean_root_check",
     "nn/layers/evaluateZonotopeBatch",
     "nn/layers/nnCompositeLayer",
@@ -10458,6 +10697,86 @@
     "coracpp/nonlinDASys/reach"
    ]
   },
+  "nonlinearARX.computeGO": {
+   "handler": "src/CORALean/Examples/Oracle/Ops/OutputModelOps.lean: handleOutputModelOp",
+   "lean": [
+    "NonlinearARX.generalOutputDynExpr"
+   ],
+   "theorems": [
+    {
+     "name": "CORALean.NonlinearARX.generalOutputDynExpr_outer",
+     "states": "encloses (outer)"
+    }
+   ],
+   "status": "proven",
+   "note": "the handler runs `NonlinearARX.generalOutputDynExpr`: the windows and the maps of the linearization",
+   "tests": [
+    "tests/global/oracle/test_lean_output_models.cpp"
+   ],
+   "rows": [
+    "contDynamics/linearARX/computeGO",
+    "contDynamics/linearSysDT/computeGO",
+    "contDynamics/nonlinearARX/computeGO",
+    "contDynamics/nonlinearSysDT/computeGO"
+   ]
+  },
+  "nonlinearARX.nonlinearSysDT": {
+   "handler": "src/CORALean/Examples/Oracle/Ops/OutputModelOps.lean: handleOutputModelOp",
+   "lean": [
+    "NonlinearARX.windowTrees",
+    "NonlinearSysDT.simulateDynExpr"
+   ],
+   "theorems": [
+    {
+     "name": "CORALean.NonlinearARX.eval_windowTrees",
+     "states": "evaluates exactly"
+    },
+    {
+     "name": "CORALean.NonlinearSysDT.mem_simulateDynExpr",
+     "states": "encloses (membership)"
+    }
+   ],
+   "status": "proven",
+   "note": "one step of the trees of the window: `eval_windowTrees` says they shift the window of the model",
+   "tests": [
+    "tests/global/oracle/test_lean_output_models.cpp"
+   ],
+   "rows": [
+    "contDynamics/linearSys/nonlinearSys",
+    "contDynamics/nonlinearARX/nonlinearSysDT"
+   ]
+  },
+  "nonlinearARX.simulate": {
+   "handler": "src/CORALean/Examples/Oracle/Ops/OutputModelOps.lean: handleOutputModelOp",
+   "lean": [
+    "NonlinearSysDT.simulateBoxFloat",
+    "NonlinearSysDT.simulateDynExpr"
+   ],
+   "theorems": [
+    {
+     "name": "CORALean.NonlinearSysDT.computeGOFloat_outer_of_enclosesAt",
+     "states": "encloses (outer)"
+    },
+    {
+     "name": "CORALean.NonlinearSysDT.mem_simulateDynExpr",
+     "states": "encloses (membership)"
+    },
+    {
+     "name": "CORALean.NonlinearSysDT.simulate_mem_simulateBoxFloat",
+     "states": "encloses (membership)"
+    }
+   ],
+   "status": "proven",
+   "tests": [
+    "tests/global/oracle/test_lean_output_models.cpp"
+   ],
+   "rows": [
+    "contDynamics/linearARX/simulate",
+    "contDynamics/linearSysDT/simulate",
+    "contDynamics/nonlinearARX/simulate",
+    "contDynamics/nonlinearSysDT/simulate"
+   ]
+  },
   "nonlinearReset.evaluateBox": {
    "handler": "src/CORALean/Examples/Oracle/Ops/ResetSoundOps.lean: handleNonlinearResetBoxOp",
    "lean": [
@@ -10907,6 +11226,60 @@
    "rows": [
     "coracpp/nonlinearSys/derivative_rules",
     "coracpp/nonlinearSys/third_order_enclosure"
+   ]
+  },
+  "nonlinearSysDT.computeGO": {
+   "handler": "src/CORALean/Examples/Oracle/Ops/OutputModelOps.lean: handleOutputModelOp",
+   "lean": [
+    "NonlinearSysDT.generalOutputDynExpr"
+   ],
+   "theorems": [
+    {
+     "name": "CORALean.NonlinearSysDT.generalOutputDynExpr_outer",
+     "states": "encloses (outer)"
+    }
+   ],
+   "status": "proven",
+   "note": "the handler runs `NonlinearSysDT.generalOutputDynExpr`: the run and the maps of its linearization hold the real ones",
+   "tests": [
+    "tests/global/oracle/test_lean_output_models.cpp"
+   ],
+   "rows": [
+    "contDynamics/linearARX/computeGO",
+    "contDynamics/linearSysDT/computeGO",
+    "contDynamics/nonlinearARX/computeGO",
+    "contDynamics/nonlinearSysDT/computeGO"
+   ]
+  },
+  "nonlinearSysDT.simulate": {
+   "handler": "src/CORALean/Examples/Oracle/Ops/OutputModelOps.lean: handleOutputModelOp",
+   "lean": [
+    "NonlinearSysDT.simulateBoxFloat",
+    "NonlinearSysDT.simulateDynExpr"
+   ],
+   "theorems": [
+    {
+     "name": "CORALean.NonlinearSysDT.computeGOFloat_outer_of_enclosesAt",
+     "states": "encloses (outer)"
+    },
+    {
+     "name": "CORALean.NonlinearSysDT.mem_simulateDynExpr",
+     "states": "encloses (membership)"
+    },
+    {
+     "name": "CORALean.NonlinearSysDT.simulate_mem_simulateBoxFloat",
+     "states": "encloses (membership)"
+    }
+   ],
+   "status": "proven",
+   "tests": [
+    "tests/global/oracle/test_lean_output_models.cpp"
+   ],
+   "rows": [
+    "contDynamics/linearARX/simulate",
+    "contDynamics/linearSysDT/simulate",
+    "contDynamics/nonlinearARX/simulate",
+    "contDynamics/nonlinearSysDT/simulate"
    ]
   },
   "parallelHybridAutomaton.mergeFlows": {
@@ -12363,6 +12736,44 @@
     "contSet/polyZonotope/splitLongestGen"
    ]
   },
+  "polyZonotope.stack": {
+   "handler": "src/CORALean/Examples/Oracle/Ops/PolyZonotopeOps.lean: handlePolyZonotopeOp",
+   "lean": [
+    "Float.PolyZonotope.stack"
+   ],
+   "theorems": [
+    {
+     "name": "CORALean.Float.PolyZonotope.stack_outer",
+     "states": "encloses (outer)"
+    }
+   ],
+   "status": "proven",
+   "tests": [
+    "tests/global/oracle/test_lean_poly_zonotope_stack_subs.cpp"
+   ],
+   "rows": [
+    "contSet/polyZonotope/stack"
+   ]
+  },
+  "polyZonotope.subs": {
+   "handler": "src/CORALean/Examples/Oracle/Ops/PolyZonotopeOps.lean: handlePolyZonotopeOp",
+   "lean": [
+    "Float.PolyZonotope.subs"
+   ],
+   "theorems": [
+    {
+     "name": "CORALean.Float.PolyZonotope.subs_outer",
+     "states": "encloses (outer)"
+    }
+   ],
+   "status": "proven",
+   "tests": [
+    "tests/global/oracle/test_lean_poly_zonotope_stack_subs.cpp"
+   ],
+   "rows": [
+    "contSet/polyZonotope/subs"
+   ]
+  },
   "polyZonotope.sum": {
    "handler": "src/CORALean/Examples/Oracle/Ops/PolyZonotopeOps2.lean: handlePolyZonotopeOp2",
    "lean": [
@@ -12973,6 +13384,33 @@
     "contSet/polytope/center",
     "contSet/zonotope/center"
    ]
+  },
+  "polytope.compact": {
+   "handler": "src/CORALean/Examples/Oracle/Ops/PolytopeOps.lean: handlePolytopeOp",
+   "lean": [
+    "Float.HPolytope.compactAlignedIneq",
+    "Float.HPolytope.compactAtoAe",
+    "Float.HPolytope.compactZeros"
+   ],
+   "theorems": [
+    {
+     "name": "CORALean.Float.HPolytope.compactAlignedIneq_outer",
+     "states": "encloses (outer)"
+    },
+    {
+     "name": "CORALean.Float.HPolytope.compactAtoAe_outer",
+     "states": "encloses (outer)"
+    },
+    {
+     "name": "CORALean.Float.HPolytope.compactZeros_outer",
+     "states": "encloses (outer)"
+    }
+   ],
+   "status": "proven",
+   "tests": [
+    "tests/global/oracle/test_lean_polytope_maps.cpp"
+   ],
+   "rows": []
   },
   "polytope.compactRows:compactToEquality": {
    "handler": "src/CORALean/Examples/Oracle/Ops/PolytopeProgramOps.lean: handlePolytopeProgramOp",
@@ -15432,14 +15870,16 @@
   "taylm.acos": {
    "handler": "src/CORALean/Examples/Oracle/Ops/TaylmOps.lean: handleTaylmOp",
    "lean": [
-    "Float.Taylm.elemLagrange",
-    "Float.Taylm.interval",
-    "Float.Taylm.plus"
+    "Float.Taylm.elemLagrange"
    ],
-   "theorems": [],
-   "status": "unproven",
-   "note": "undecided: unmatched",
-   "missing": "undecided: unmatched",
+   "theorems": [
+    {
+     "name": "CORALean.Float.Taylm.elemLagrange_outer",
+     "states": "encloses (outer)"
+    }
+   ],
+   "status": "proven",
+   "note": "the handler runs `Float.Taylm.elemLagrange`, CORA.cpp's series and signed Lagrange remainder; `elemLagrange_outer`: the model holds the function of every function the operand holds",
    "tests": [
     "tests/global/oracle/test_lean_taylm_functions.cpp"
    ],
@@ -15466,14 +15906,16 @@
   "taylm.asin": {
    "handler": "src/CORALean/Examples/Oracle/Ops/TaylmOps.lean: handleTaylmOp",
    "lean": [
-    "Float.Taylm.elemLagrange",
-    "Float.Taylm.interval",
-    "Float.Taylm.plus"
+    "Float.Taylm.elemLagrange"
    ],
-   "theorems": [],
-   "status": "unproven",
-   "note": "undecided: unmatched",
-   "missing": "undecided: unmatched",
+   "theorems": [
+    {
+     "name": "CORALean.Float.Taylm.elemLagrange_outer",
+     "states": "encloses (outer)"
+    }
+   ],
+   "status": "proven",
+   "note": "the handler runs `Float.Taylm.elemLagrange`, CORA.cpp's series and signed Lagrange remainder; `elemLagrange_outer`: the model holds the function of every function the operand holds",
    "tests": [
     "tests/global/oracle/test_lean_taylm_functions.cpp"
    ],
@@ -15484,14 +15926,16 @@
   "taylm.atan": {
    "handler": "src/CORALean/Examples/Oracle/Ops/TaylmOps.lean: handleTaylmOp",
    "lean": [
-    "Float.Taylm.elemLagrange",
-    "Float.Taylm.interval",
-    "Float.Taylm.plus"
+    "Float.Taylm.elemLagrange"
    ],
-   "theorems": [],
-   "status": "unproven",
-   "note": "undecided: unmatched",
-   "missing": "undecided: unmatched",
+   "theorems": [
+    {
+     "name": "CORALean.Float.Taylm.elemLagrange_outer",
+     "states": "encloses (outer)"
+    }
+   ],
+   "status": "proven",
+   "note": "the handler runs `Float.Taylm.elemLagrange`, CORA.cpp's series and signed Lagrange remainder; `elemLagrange_outer`: the model holds the function of every function the operand holds",
    "tests": [
     "tests/global/oracle/test_lean_taylm_functions.cpp"
    ],
@@ -15539,14 +15983,16 @@
   "taylm.cos": {
    "handler": "src/CORALean/Examples/Oracle/Ops/TaylmOps.lean: handleTaylmOp",
    "lean": [
-    "Float.Taylm.elemLagrange",
-    "Float.Taylm.interval",
-    "Float.Taylm.plus"
+    "Float.Taylm.elemLagrange"
    ],
-   "theorems": [],
-   "status": "unproven",
-   "note": "undecided: unmatched",
-   "missing": "undecided: unmatched",
+   "theorems": [
+    {
+     "name": "CORALean.Float.Taylm.elemLagrange_outer",
+     "states": "encloses (outer)"
+    }
+   ],
+   "status": "proven",
+   "note": "the handler runs `Float.Taylm.elemLagrange`, CORA.cpp's series and signed Lagrange remainder; `elemLagrange_outer`: the model holds the function of every function the operand holds",
    "tests": [
     "tests/global/oracle/test_lean_taylm_functions.cpp"
    ],
@@ -15557,14 +16003,16 @@
   "taylm.cosh": {
    "handler": "src/CORALean/Examples/Oracle/Ops/TaylmOps.lean: handleTaylmOp",
    "lean": [
-    "Float.Taylm.elemLagrange",
-    "Float.Taylm.interval",
-    "Float.Taylm.plus"
+    "Float.Taylm.elemLagrange"
    ],
-   "theorems": [],
-   "status": "unproven",
-   "note": "undecided: unmatched",
-   "missing": "undecided: unmatched",
+   "theorems": [
+    {
+     "name": "CORALean.Float.Taylm.elemLagrange_outer",
+     "states": "encloses (outer)"
+    }
+   ],
+   "status": "proven",
+   "note": "the handler runs `Float.Taylm.elemLagrange`, CORA.cpp's series and signed Lagrange remainder; `elemLagrange_outer`: the model holds the function of every function the operand holds",
    "tests": [
     "tests/global/oracle/test_lean_taylm_functions.cpp"
    ],
@@ -15594,14 +16042,16 @@
   "taylm.exp": {
    "handler": "src/CORALean/Examples/Oracle/Ops/TaylmOps.lean: handleTaylmOp",
    "lean": [
-    "Float.Taylm.elemLagrange",
-    "Float.Taylm.interval",
-    "Float.Taylm.plus"
+    "Float.Taylm.elemLagrange"
    ],
-   "theorems": [],
-   "status": "unproven",
-   "note": "undecided: unmatched",
-   "missing": "undecided: unmatched",
+   "theorems": [
+    {
+     "name": "CORALean.Float.Taylm.elemLagrange_outer",
+     "states": "encloses (outer)"
+    }
+   ],
+   "status": "proven",
+   "note": "the handler runs `Float.Taylm.elemLagrange`, CORA.cpp's series and signed Lagrange remainder; `elemLagrange_outer`: the model holds the function of every function the operand holds",
    "tests": [
     "tests/global/oracle/test_lean_taylm_functions.cpp"
    ],
@@ -15710,14 +16160,16 @@
   "taylm.log": {
    "handler": "src/CORALean/Examples/Oracle/Ops/TaylmOps.lean: handleTaylmOp",
    "lean": [
-    "Float.Taylm.elemLagrange",
-    "Float.Taylm.interval",
-    "Float.Taylm.plus"
+    "Float.Taylm.elemLagrange"
    ],
-   "theorems": [],
-   "status": "unproven",
-   "note": "undecided: unmatched",
-   "missing": "undecided: unmatched",
+   "theorems": [
+    {
+     "name": "CORALean.Float.Taylm.elemLagrange_outer",
+     "states": "encloses (outer)"
+    }
+   ],
+   "status": "proven",
+   "note": "the handler runs `Float.Taylm.elemLagrange`, CORA.cpp's series and signed Lagrange remainder; `elemLagrange_outer`: the model holds the function of every function the operand holds",
    "tests": [
     "tests/global/oracle/test_lean_taylm_functions.cpp"
    ],
@@ -15750,17 +16202,31 @@
   "taylm.mrdivide": {
    "handler": "src/CORALean/Examples/Oracle/Ops/TaylmOps.lean: handleTaylmOp",
    "lean": [
+    "Float.Taylm.rdivideLagrange",
     "Float.Taylm.divScalar",
     "Float.Taylm.elemLagrange",
-    "Float.Taylm.interval",
-    "Float.Taylm.plus",
-    "Float.Taylm.rdivideLagrange",
     "Float.Taylm.scale"
    ],
-   "theorems": [],
-   "status": "unproven",
-   "note": "`Float.Taylm.rdivideLagrange`, `elemLagrange` have no theorem; served at nearest only",
-   "missing": "`Float.Taylm.rdivideLagrange`, `elemLagrange` have no theorem; served at nearest only",
+   "theorems": [
+    {
+     "name": "CORALean.Float.Taylm.rdivideLagrange_outer",
+     "states": "encloses (outer)"
+    },
+    {
+     "name": "CORALean.Float.Taylm.divScalar_outer",
+     "states": "encloses (outer)"
+    },
+    {
+     "name": "CORALean.Float.Taylm.elemLagrange_outer",
+     "states": "encloses (outer)"
+    },
+    {
+     "name": "CORALean.Float.Taylm.scale_outer",
+     "states": "encloses (outer)"
+    }
+   ],
+   "status": "proven",
+   "note": "the handler runs the three quotients `T / Q`, `T / s` and `s / Q`, each with its theorem",
    "tests": [
     "tests/global/oracle/test_lean_taylm_functions.cpp"
    ],
@@ -15876,14 +16342,16 @@
   "taylm.sin": {
    "handler": "src/CORALean/Examples/Oracle/Ops/TaylmOps.lean: handleTaylmOp",
    "lean": [
-    "Float.Taylm.elemLagrange",
-    "Float.Taylm.interval",
-    "Float.Taylm.plus"
+    "Float.Taylm.elemLagrange"
    ],
-   "theorems": [],
-   "status": "unproven",
-   "note": "undecided: unmatched",
-   "missing": "undecided: unmatched",
+   "theorems": [
+    {
+     "name": "CORALean.Float.Taylm.elemLagrange_outer",
+     "states": "encloses (outer)"
+    }
+   ],
+   "status": "proven",
+   "note": "the handler runs `Float.Taylm.elemLagrange`, CORA.cpp's series and signed Lagrange remainder; `elemLagrange_outer`: the model holds the function of every function the operand holds",
    "tests": [
     "tests/global/oracle/test_lean_taylm_functions.cpp"
    ],
@@ -15894,14 +16362,16 @@
   "taylm.sinh": {
    "handler": "src/CORALean/Examples/Oracle/Ops/TaylmOps.lean: handleTaylmOp",
    "lean": [
-    "Float.Taylm.elemLagrange",
-    "Float.Taylm.interval",
-    "Float.Taylm.plus"
+    "Float.Taylm.elemLagrange"
    ],
-   "theorems": [],
-   "status": "unproven",
-   "note": "undecided: unmatched",
-   "missing": "undecided: unmatched",
+   "theorems": [
+    {
+     "name": "CORALean.Float.Taylm.elemLagrange_outer",
+     "states": "encloses (outer)"
+    }
+   ],
+   "status": "proven",
+   "note": "the handler runs `Float.Taylm.elemLagrange`, CORA.cpp's series and signed Lagrange remainder; `elemLagrange_outer`: the model holds the function of every function the operand holds",
    "tests": [
     "tests/global/oracle/test_lean_taylm_functions.cpp"
    ],
@@ -15978,14 +16448,16 @@
   "taylm.tan": {
    "handler": "src/CORALean/Examples/Oracle/Ops/TaylmOps.lean: handleTaylmOp",
    "lean": [
-    "Float.Taylm.elemLagrange",
-    "Float.Taylm.interval",
-    "Float.Taylm.plus"
+    "Float.Taylm.elemLagrange"
    ],
-   "theorems": [],
-   "status": "unproven",
-   "note": "undecided: unmatched",
-   "missing": "undecided: unmatched",
+   "theorems": [
+    {
+     "name": "CORALean.Float.Taylm.elemLagrange_outer",
+     "states": "encloses (outer)"
+    }
+   ],
+   "status": "proven",
+   "note": "the handler runs `Float.Taylm.elemLagrange`, CORA.cpp's series and signed Lagrange remainder; `elemLagrange_outer`: the model holds the function of every function the operand holds",
    "tests": [
     "tests/global/oracle/test_lean_taylm_functions.cpp"
    ],
@@ -15996,14 +16468,16 @@
   "taylm.tanh": {
    "handler": "src/CORALean/Examples/Oracle/Ops/TaylmOps.lean: handleTaylmOp",
    "lean": [
-    "Float.Taylm.elemLagrange",
-    "Float.Taylm.interval",
-    "Float.Taylm.plus"
+    "Float.Taylm.elemLagrange"
    ],
-   "theorems": [],
-   "status": "unproven",
-   "note": "undecided: unmatched",
-   "missing": "undecided: unmatched",
+   "theorems": [
+    {
+     "name": "CORALean.Float.Taylm.elemLagrange_outer",
+     "states": "encloses (outer)"
+    }
+   ],
+   "status": "proven",
+   "note": "the handler runs `Float.Taylm.elemLagrange`, CORA.cpp's series and signed Lagrange remainder; `elemLagrange_outer`: the model holds the function of every function the operand holds",
    "tests": [
     "tests/global/oracle/test_lean_taylm_functions.cpp"
    ],
@@ -16920,12 +17394,14 @@
    ],
    "status": "proven",
    "tests": [
+    "tests/global/oracle/test_lean_block_ops.cpp",
     "tests/global/oracle/test_lean_zonotope_set_operations.cpp"
    ],
    "rows": [
     "contSet/contSet/cartProd",
     "contSet/contSet/cartProd_",
-    "contSet/zonotope/cartProd_"
+    "contSet/zonotope/cartProd_",
+    "coracpp/linearSys/block_ops"
    ]
   },
   "zonotope.center": {
@@ -17159,6 +17635,25 @@
     "contSet/zonotope/enclose"
    ]
   },
+  "zonotope.encloseCut": {
+   "handler": "src/CORALean/Examples/Oracle/Ops/ZonotopeMethods.lean: handleZonotopeOp",
+   "lean": [
+    "Float.Zonotope.encloseCut"
+   ],
+   "theorems": [
+    {
+     "name": "CORALean.Float.Zonotope.encloseCut_outer",
+     "states": "encloses (outer)"
+    }
+   ],
+   "status": "proven",
+   "tests": [
+    "tests/global/oracle/test_lean_block_ops.cpp"
+   ],
+   "rows": [
+    "coracpp/linearSys/block_ops"
+   ]
+  },
   "zonotope.encloseMany": {
    "handler": "src/CORALean/Examples/Oracle/Ops/ZonotopeMethods.lean: handleZonotopeOp",
    "lean": [
@@ -17214,10 +17709,12 @@
    ],
    "status": "proven",
    "tests": [
+    "tests/global/oracle/test_lean_block_ops.cpp",
     "tests/global/oracle/test_lean_cont_set.cpp"
    ],
    "rows": [
-    "contSet/contSet/enlarge"
+    "contSet/contSet/enlarge",
+    "coracpp/linearSys/block_ops"
    ]
   },
   "zonotope.exactPlus": {
@@ -17664,6 +18161,7 @@
    "status": "proven",
    "tests": [
     "tests/global/oracle/test_lean_backend.cpp",
+    "tests/global/oracle/test_lean_block_ops.cpp",
     "tests/global/oracle/test_lean_cont_set.cpp",
     "tests/global/oracle/test_lean_cont_set_generic.cpp",
     "tests/global/oracle/test_lean_linear_reset_evaluate.cpp"
@@ -17675,6 +18173,7 @@
     "contSet/contSet/ne",
     "contSet/contSet/times",
     "contSet/zonotope/mtimes",
+    "coracpp/linearSys/block_ops",
     "hybridDynamics/linearReset/evaluate"
    ]
   },
@@ -17784,6 +18283,7 @@
    "status": "proven",
    "tests": [
     "tests/global/oracle/test_lean_backend.cpp",
+    "tests/global/oracle/test_lean_block_ops.cpp",
     "tests/global/oracle/test_lean_cont_set.cpp",
     "tests/global/oracle/test_lean_cont_set_generic.cpp",
     "tests/global/oracle/test_lean_linear_reset_evaluate.cpp",
@@ -17796,6 +18296,7 @@
     "contSet/contSet/ne",
     "contSet/contSet/times",
     "contSet/zonotope/mtimes",
+    "coracpp/linearSys/block_ops",
     "hybridDynamics/linearReset/evaluate"
    ]
   },
@@ -17827,11 +18328,13 @@
    "status": "trivial",
    "note": "an accessor or a query of the stored data: nothing computed",
    "tests": [
+    "tests/global/oracle/test_lean_block_ops.cpp",
     "tests/global/oracle/test_lean_zonotope_maps.cpp"
    ],
    "rows": [
     "contSet/contSet/origin",
-    "contSet/zonotope/origin"
+    "contSet/zonotope/origin",
+    "coracpp/linearSys/block_ops"
    ]
   },
   "zonotope.plus": {
@@ -17920,10 +18423,12 @@
    "status": "proven",
    "tests": [
     "tests/global/oracle/test_lean_backend.cpp",
+    "tests/global/oracle/test_lean_block_ops.cpp",
     "tests/global/oracle/test_lean_linear_reset_evaluate.cpp"
    ],
    "rows": [
     "contSet/zonotope/plus",
+    "coracpp/linearSys/block_ops",
     "hybridDynamics/linearReset/evaluate"
    ]
   },
@@ -18013,10 +18518,12 @@
    "status": "proven",
    "tests": [
     "tests/global/oracle/test_lean_backend.cpp",
+    "tests/global/oracle/test_lean_block_ops.cpp",
     "tests/global/oracle/test_lean_linear_reset_evaluate.cpp"
    ],
    "rows": [
     "contSet/zonotope/plus",
+    "coracpp/linearSys/block_ops",
     "hybridDynamics/linearReset/evaluate"
    ]
   },
@@ -18076,6 +18583,7 @@
    ],
    "status": "proven",
    "tests": [
+    "tests/global/oracle/test_lean_block_ops.cpp",
     "tests/global/oracle/test_lean_cont_set_generic.cpp",
     "tests/global/oracle/test_lean_zonotope_project.cpp"
    ],
@@ -18085,7 +18593,8 @@
     "contSet/contSet/ne",
     "contSet/contSet/project",
     "contSet/contSet/times",
-    "contSet/zonotope/project"
+    "contSet/zonotope/project",
+    "coracpp/linearSys/block_ops"
    ]
   },
   "zonotope.projectHighDim": {
@@ -18423,6 +18932,48 @@
     "contSet/zonotope/supportFunc_"
    ]
   },
+  "zonotope.tensorMultiplication": {
+   "handler": "src/CORALean/Examples/Oracle/Ops/ZonotopeMethods.lean: handleZonotopeOp",
+   "lean": [
+    "Float.Zonotope.tensorMultiplication"
+   ],
+   "theorems": [
+    {
+     "name": "CORALean.Float.Zonotope.tensorMultiplication_outer",
+     "states": "encloses (outer)"
+    }
+   ],
+   "status": "proven",
+   "note": "the handler runs `Zonotope.tensorMultiplication`, the plain sums CORA.cpp's matrix products form; at a guaranteed dtype it also checks the theorem's conditions on the lists",
+   "tests": [
+    "tests/global/oracle/test_lean_zonotope_tensor_multiplication.cpp"
+   ],
+   "rows": [
+    "contSet/zonotope/tensorMultiplication",
+    "contSet/zonotope/tensorMultiplication_zono"
+   ]
+  },
+  "zonotope.tensorMultiplication_zono": {
+   "handler": "src/CORALean/Examples/Oracle/Ops/ZonotopeMethods.lean: handleZonotopeOp",
+   "lean": [
+    "Float.Zonotope.tensorMultiplication_zono"
+   ],
+   "theorems": [
+    {
+     "name": "CORALean.Float.Zonotope.tensorMultiplication_zono_outer",
+     "states": "encloses (outer)"
+    }
+   ],
+   "status": "proven",
+   "note": "the handler runs `Zonotope.tensorMultiplication_zono`, the plain sums CORA.cpp's matrix products form; at a guaranteed dtype it also checks the theorem's conditions on the lists",
+   "tests": [
+    "tests/global/oracle/test_lean_zonotope_tensor_multiplication.cpp"
+   ],
+   "rows": [
+    "contSet/zonotope/tensorMultiplication",
+    "contSet/zonotope/tensorMultiplication_zono"
+   ]
+  },
   "zonotope.underapproximate": {
    "handler": "src/CORALean/Examples/Oracle/Ops/ZonotopeMethods.lean: handleZonotopeOp",
    "lean": [
@@ -18492,6 +19043,27 @@
   }
  },
  "tests": {
+  "tests/global/oracle/test_lean_atomic_proposition.cpp": {
+   "ops": [
+    "atomicProposition.canBeFalse",
+    "atomicProposition.evaluatePoint"
+   ],
+   "certified": true,
+   "rows": {
+    "specification/atomicProposition/canBeFalse": {
+     "ops": [
+      "atomicProposition.canBeFalse"
+     ],
+     "certified": true
+    },
+    "specification/atomicProposition/evaluatePoint": {
+     "ops": [
+      "atomicProposition.evaluatePoint"
+     ],
+     "certified": true
+    }
+   }
+  },
   "tests/global/oracle/test_lean_backend.cpp": {
    "ops": [
     "zonotope.linComb",
@@ -18532,6 +19104,56 @@
     "contSet/zonotope/reduce": {
      "ops": [
       "zonotope.reduce"
+     ],
+     "certified": true
+    }
+   }
+  },
+  "tests/global/oracle/test_lean_block_ops.cpp": {
+   "ops": [
+    "interval.cartProd",
+    "interval.center",
+    "interval.convHull",
+    "interval.minus",
+    "interval.mtimes",
+    "interval.or",
+    "interval.plus",
+    "interval.project",
+    "interval.times",
+    "interval.zonotope",
+    "zonotope.cartProd",
+    "zonotope.encloseCut",
+    "zonotope.enlarge",
+    "zonotope.mtimes",
+    "zonotope.mtimesInterval",
+    "zonotope.origin",
+    "zonotope.plus",
+    "zonotope.plusBox",
+    "zonotope.project"
+   ],
+   "certified": true,
+   "rows": {
+    "coracpp/linearSys/block_ops": {
+     "ops": [
+      "interval.cartProd",
+      "interval.center",
+      "interval.convHull",
+      "interval.minus",
+      "interval.mtimes",
+      "interval.or",
+      "interval.plus",
+      "interval.project",
+      "interval.times",
+      "interval.zonotope",
+      "zonotope.cartProd",
+      "zonotope.encloseCut",
+      "zonotope.enlarge",
+      "zonotope.mtimes",
+      "zonotope.mtimesInterval",
+      "zonotope.origin",
+      "zonotope.plus",
+      "zonotope.plusBox",
+      "zonotope.project"
      ],
      "certified": true
     }
@@ -22902,6 +23524,38 @@
     }
    }
   },
+  "tests/global/oracle/test_lean_linear_sys_step_solutions.cpp": {
+   "ops": [
+    "linearSys.stepSolutions"
+   ],
+   "certified": true,
+   "rows": {
+    "contDynamics/linearSys/affineSolution": {
+     "ops": [
+      "linearSys.stepSolutions"
+     ],
+     "certified": true
+    },
+    "contDynamics/linearSys/homogeneousSolution": {
+     "ops": [
+      "linearSys.stepSolutions"
+     ],
+     "certified": true
+    },
+    "contDynamics/linearSys/particularSolution_constant": {
+     "ops": [
+      "linearSys.stepSolutions"
+     ],
+     "certified": true
+    },
+    "contDynamics/linearSys/particularSolution_timeVarying": {
+     "ops": [
+      "linearSys.stepSolutions"
+     ],
+     "certified": true
+    }
+   }
+  },
   "tests/global/oracle/test_lean_linear_sys_taylor_matrices.cpp": {
    "ops": [
     "linearSys.taylorMatrices"
@@ -23807,6 +24461,12 @@
    ],
    "certified": true,
    "rows": {
+    "coracpp/neuralNetwork/activation_slopes": {
+     "ops": [
+      "neuralNetwork.evaluateGraph"
+     ],
+     "certified": true
+    },
     "nn/layers/evaluateZonotopeBatch": {
      "ops": [
       "neuralNetwork.evaluateGraph"
@@ -23888,6 +24548,12 @@
    ],
    "certified": true,
    "rows": {
+    "coracpp/neuralNetwork/layer_pairs": {
+     "ops": [
+      "neuralNetwork.evaluate"
+     ],
+     "certified": true
+    },
     "nn/layers/nnActivationLayer": {
      "ops": [
       "neuralNetwork.evaluate"
@@ -23972,6 +24638,29 @@
       "nnLayer.evaluatePolyZonotope:poly"
      ],
      "certified": false
+    }
+   }
+  },
+  "tests/global/oracle/test_lean_nn_points.cpp": {
+   "ops": [
+    "neuralNetwork.backprop",
+    "neuralNetwork.evaluateGraph"
+   ],
+   "certified": true,
+   "rows": {
+    "coracpp/neuralNetwork/activation_slopes": {
+     "ops": [
+      "neuralNetwork.backprop",
+      "neuralNetwork.evaluateGraph"
+     ],
+     "certified": true
+    },
+    "coracpp/neuralNetwork/evaluate_points": {
+     "ops": [
+      "neuralNetwork.backprop",
+      "neuralNetwork.evaluateGraph"
+     ],
+     "certified": true
     }
    }
   },
@@ -24724,6 +25413,109 @@
     }
    }
   },
+  "tests/global/oracle/test_lean_output_models.cpp": {
+   "ops": [
+    "linearARX.computeGO",
+    "linearARX.simulate",
+    "linearSys.nonlinearSys",
+    "linearSysDT.computeGO",
+    "linearSysDT.simulate",
+    "nonlinearARX.computeGO",
+    "nonlinearARX.nonlinearSysDT",
+    "nonlinearARX.simulate",
+    "nonlinearSysDT.computeGO",
+    "nonlinearSysDT.simulate"
+   ],
+   "certified": true,
+   "rows": {
+    "contDynamics/linearARX/computeGO": {
+     "ops": [
+      "linearARX.computeGO",
+      "linearSysDT.computeGO",
+      "nonlinearARX.computeGO",
+      "nonlinearSysDT.computeGO"
+     ],
+     "certified": true
+    },
+    "contDynamics/linearARX/simulate": {
+     "ops": [
+      "linearARX.simulate",
+      "linearSysDT.simulate",
+      "nonlinearARX.simulate",
+      "nonlinearSysDT.simulate"
+     ],
+     "certified": true
+    },
+    "contDynamics/linearSys/nonlinearSys": {
+     "ops": [
+      "linearSys.nonlinearSys",
+      "nonlinearARX.nonlinearSysDT"
+     ],
+     "certified": true
+    },
+    "contDynamics/linearSysDT/computeGO": {
+     "ops": [
+      "linearARX.computeGO",
+      "linearSysDT.computeGO",
+      "nonlinearARX.computeGO",
+      "nonlinearSysDT.computeGO"
+     ],
+     "certified": true
+    },
+    "contDynamics/linearSysDT/simulate": {
+     "ops": [
+      "linearARX.simulate",
+      "linearSysDT.simulate",
+      "nonlinearARX.simulate",
+      "nonlinearSysDT.simulate"
+     ],
+     "certified": true
+    },
+    "contDynamics/nonlinearARX/computeGO": {
+     "ops": [
+      "linearARX.computeGO",
+      "linearSysDT.computeGO",
+      "nonlinearARX.computeGO",
+      "nonlinearSysDT.computeGO"
+     ],
+     "certified": true
+    },
+    "contDynamics/nonlinearARX/nonlinearSysDT": {
+     "ops": [
+      "linearSys.nonlinearSys",
+      "nonlinearARX.nonlinearSysDT"
+     ],
+     "certified": true
+    },
+    "contDynamics/nonlinearARX/simulate": {
+     "ops": [
+      "linearARX.simulate",
+      "linearSysDT.simulate",
+      "nonlinearARX.simulate",
+      "nonlinearSysDT.simulate"
+     ],
+     "certified": true
+    },
+    "contDynamics/nonlinearSysDT/computeGO": {
+     "ops": [
+      "linearARX.computeGO",
+      "linearSysDT.computeGO",
+      "nonlinearARX.computeGO",
+      "nonlinearSysDT.computeGO"
+     ],
+     "certified": true
+    },
+    "contDynamics/nonlinearSysDT/simulate": {
+     "ops": [
+      "linearARX.simulate",
+      "linearSysDT.simulate",
+      "nonlinearARX.simulate",
+      "nonlinearSysDT.simulate"
+     ],
+     "certified": true
+    }
+   }
+  },
   "tests/global/oracle/test_lean_parallel_hybrid_automaton.cpp": {
    "ops": [
     "global.expr:points",
@@ -25270,6 +26062,27 @@
     }
    }
   },
+  "tests/global/oracle/test_lean_poly_zonotope_stack_subs.cpp": {
+   "ops": [
+    "polyZonotope.stack",
+    "polyZonotope.subs"
+   ],
+   "certified": true,
+   "rows": {
+    "contSet/polyZonotope/stack": {
+     "ops": [
+      "polyZonotope.stack"
+     ],
+     "certified": true
+    },
+    "contSet/polyZonotope/subs": {
+     "ops": [
+      "polyZonotope.subs"
+     ],
+     "certified": true
+    }
+   }
+  },
   "tests/global/oracle/test_lean_polygon.cpp": {
    "ops": [
     "polygon.contains",
@@ -25770,6 +26583,7 @@
   },
   "tests/global/oracle/test_lean_polytope_maps.cpp": {
    "ops": [
+    "polytope.compact",
     "polytope.isBounded",
     "polytope.isFullDim",
     "polytope.isIntersecting",
@@ -27617,31 +28431,31 @@
      "ops": [
       "taylm.acos"
      ],
-     "certified": false
+     "certified": true
     },
     "contSet/taylm/asin": {
      "ops": [
       "taylm.asin"
      ],
-     "certified": false
+     "certified": true
     },
     "contSet/taylm/atan": {
      "ops": [
       "taylm.atan"
      ],
-     "certified": false
+     "certified": true
     },
     "contSet/taylm/cos": {
      "ops": [
       "taylm.cos"
      ],
-     "certified": false
+     "certified": true
     },
     "contSet/taylm/cosh": {
      "ops": [
       "taylm.cosh"
      ],
-     "certified": false
+     "certified": true
     },
     "contSet/taylm/det": {
      "ops": [
@@ -27653,19 +28467,19 @@
      "ops": [
       "taylm.exp"
      ],
-     "certified": false
+     "certified": true
     },
     "contSet/taylm/log": {
      "ops": [
       "taylm.log"
      ],
-     "certified": false
+     "certified": true
     },
     "contSet/taylm/mrdivide": {
      "ops": [
       "taylm.mrdivide"
      ],
-     "certified": false
+     "certified": true
     },
     "contSet/taylm/prod": {
      "ops": [
@@ -27683,13 +28497,13 @@
      "ops": [
       "taylm.sin"
      ],
-     "certified": false
+     "certified": true
     },
     "contSet/taylm/sinh": {
      "ops": [
       "taylm.sinh"
      ],
-     "certified": false
+     "certified": true
     },
     "contSet/taylm/sqrt": {
      "ops": [
@@ -27707,13 +28521,13 @@
      "ops": [
       "taylm.tan"
      ],
-     "certified": false
+     "certified": true
     },
     "contSet/taylm/tanh": {
      "ops": [
       "taylm.tanh"
      ],
-     "certified": false
+     "certified": true
     },
     "contSet/taylm/trace": {
      "ops": [
@@ -28673,6 +29487,29 @@
     "contSet/zonotope/supportFunc_": {
      "ops": [
       "zonotope.supportFunc"
+     ],
+     "certified": true
+    }
+   }
+  },
+  "tests/global/oracle/test_lean_zonotope_tensor_multiplication.cpp": {
+   "ops": [
+    "zonotope.tensorMultiplication",
+    "zonotope.tensorMultiplication_zono"
+   ],
+   "certified": true,
+   "rows": {
+    "contSet/zonotope/tensorMultiplication": {
+     "ops": [
+      "zonotope.tensorMultiplication",
+      "zonotope.tensorMultiplication_zono"
+     ],
+     "certified": true
+    },
+    "contSet/zonotope/tensorMultiplication_zono": {
+     "ops": [
+      "zonotope.tensorMultiplication",
+      "zonotope.tensorMultiplication_zono"
      ],
      "certified": true
     }

@@ -370,7 +370,13 @@
    "description": "Full dimension and span of a zonotope up to a relative tolerance"
   },
   "coracpp/neuralNetwork/evaluate_points": {
-   "description": "The outputs of a network at points and the derivatives of the activations, in plain floating point"
+   "description": "The outputs of a network at points in plain floating point: at nearest the center of CORALean's GraphNet.evaluateGraph on the point. evaluateGraph_encloses bounds the network's value by that center and an error interval, which is not returned; nothing is claimed about the rounded outputs themselves"
+  },
+  "coracpp/neuralNetwork/activation_slopes": {
+   "description": "The slope of an activation as a map of its layer: the halves of a product layer, the slope times rows, its transpose neuron by neuron, and the ReLU's derivative"
+  },
+  "coracpp/neuralNetwork/elementary_activations": {
+   "description": "Values of the elementary activations at points, derivatives beyond the ReLU's and the transpose of a product's slope, in plain floating point: no theorem of CORALean yet"
   },
   "coracpp/neuralNetwork/evaluate_factors": {
    "description": "A network on a polynomial zonotope with the errors as new factors, or with layers of order above 1"

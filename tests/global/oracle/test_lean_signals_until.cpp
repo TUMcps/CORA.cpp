@@ -24,6 +24,7 @@
 #include "cora/specification/kleene.h"
 #include "cora/specification/point_segment_signal.h"
 #include "cora/specification/stl_interval.h"
+#include "global/exact_rational.h"
 #include "oracle_testing.h"
 #include "signal_oracle_testing.h"
 #include "specification/point_segment_signal/signal_testing.h"
@@ -71,18 +72,16 @@ struct Time {
 /// The time of the oracle's text "m*2^e" with m >= 0, a JSON string.
 Time aux_time(const Json &text) {
     const std::string t = text.dump();
-    unsigned __int128 m = 0;
+    ExactInt m;
     std::size_t i = 1;
     for (; t[i] != '*'; ++i) {
-        m = 10 * m + static_cast<unsigned>(t[i] - '0');
+        m = m * ExactInt(10) + ExactInt(t[i] - '0');
     }
-    int e = std::stoi(t.substr(t.find('^') + 1));
-    // keep 53 bits, noting whether a one is dropped
-    bool inexact = false;
-    for (; m >> 53 != 0; m >>= 1, ++e) {
-        inexact = inexact || (m & 1) != 0;
-    }
-    return {std::ldexp(static_cast<double>(static_cast<std::uint64_t>(m)), e), inexact};
+    const int e = std::stoi(t.substr(t.find('^') + 1));
+    // keep 53 bits; a one among the dropped ones makes the time inexact
+    const std::int64_t dropped = std::max<std::int64_t>(m.bit_length() - 53, 0);
+    const double kept = m.shr(dropped).nearest_bits();
+    return {std::ldexp(kept, e + int(dropped)), !m.is_zero() && m.trailing_zeros() < dropped};
 }
 
 /// The code of the oracle's signal at the double d: the last of its times up to d decides.

@@ -10,7 +10,7 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Claude Sonnet 5.6
 // Written:       06-November-2026
-// Last update:   23-December-2026
+// Last update:   24-December-2026
 // Reviewed:      ---
 
 // CORA authors: Matthias Althoff, Mark Wetzlinger
@@ -28,6 +28,7 @@
 #include "cora/dynamics/linear_sys/algorithms/wrapping_free.h"
 #include "cora/dynamics/linear_sys/linear_sys.h"
 #include "cora/global/error.h"
+#include "cora/global/tensor/tensor.h"
 #include "cora/sets/interval/interval.h"
 #include "cora/sets/zonotope/zonotope.h"
 #include "dynamics/linear_sys/private/priv_block.h"
@@ -46,6 +47,11 @@ namespace cora::dynamics {
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
 namespace {
+
+/// Whether the point c is 0.
+bool aux_is_zero(const Tensor &c) {
+    return Zonotope(c, c.zeros_like({0, c.size(-1)})).representsa("origin", 0.0);
+}
 
 /// conv(0, Ptp) for every block.
 BlockSets aux_hull_with_origin(const BlockSets &Ptp) {
@@ -72,6 +78,21 @@ BlockSets aux_integral(const LinearSys &sys, TaylorLinSys &taylor, const Blocks 
 
 
 // ===========================================  MAIN  =========================================== //
+
+// Inputs ------------------------------------------------------------------------------------------
+
+CenteredInput priv_center_input(const std::optional<Zonotope> &U, const std::optional<Tensor> &u) {
+    // 1. whether there is a center to move: an input set whose center is not 0
+    const bool off_origin = U && !aux_is_zero(U->center());
+    // 2. without one nothing changes
+    if (!off_origin) {
+        return {U, u};
+    }
+    // 3. the set around 0, its center added to the constant input
+    const Tensor c = U->center();
+    return {Zonotope(c.zeros_like(), U->generators()), u ? *u + c : c};
+}
+
 
 // Options -----------------------------------------------------------------------------------------
 

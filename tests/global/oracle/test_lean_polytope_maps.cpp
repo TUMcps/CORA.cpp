@@ -37,7 +37,9 @@
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/global/linprog.h"
+#include "cora/global/oracle/interval.h"
 #include "cora/global/oracle/polytope.h"
+#include "cora/global/oracle/request.h"
 #include "cora/global/tensor/tensor.h"
 #include "cora/sets/interval/interval.h"
 #include "cora/sets/polytope/polytope.h"
@@ -50,6 +52,7 @@
 #include <cstdint>
 #include <numeric>
 #include <string>
+#include <utility>
 #include <vector>
 
 using namespace cora;
@@ -174,6 +177,41 @@ int main() {
         const Polytope all = Polytope::inf(3);
         test::check(all.representsa("fullspace") == lean::Polytope(all).represents_fullspace(),
                     "representsa: fullspace, R^3");
+    });
+    // conHyperplane: one equality row, two exactly opposite rows, neither, a zero equality row
+    oracle::run("polytope.representsa", [](oracle::Random &rnd) {
+        const Tensor A = rnd.matrix(3, 3), b = rnd.matrix(3, 1).squeeze(-1);
+        const Tensor a = rnd.matrix(1, 3), e = rnd.vector(1).squeeze(-1);
+        const std::vector<std::pair<std::string, Polytope>> cases{
+            {"one equality", Polytope(A, b, a, e)},
+            {"one equality alone", Polytope(A.slice(0, 0, 0), b.slice(0, 0, 0), a, e)},
+            {"opposite rows", Polytope(Tensor::concat({a, a.negative(), A}, 0),
+                                       Tensor::concat({e, e.negative(), b}, 0))},
+            {"no hyperplane", Polytope(A, b)},
+            {"a zero equality", Polytope(A, b, a * 0.0, e * 0.0)}};
+        for (const auto &[name, P] : cases) {
+            const lean::Reply reply = lean::ask(
+                "polytope.representsa",
+                {{"P", lean::Polytope(P)}, {"type", "conHyperplane"}, {"tol", lean::number(0.0)}});
+            test::check(P.representsa("conHyperplane", 0.0) == reply.get<bool>("value"),
+                        "representsa: conHyperplane, " + name);
+        }
+    });
+    // the exactly opposite rows of compact("AtoAe") as one equality, every row of unit length
+    oracle::run("polytope.compact", [](oracle::Random &rnd) {
+        for (int64_t n = 1; n <= 4; ++n) {
+            const Tensor A = rnd.matrix(3, n), b = rnd.vector(3).squeeze(-1);
+            const Tensor a = rnd.matrix(1, n), e = rnd.vector(1).squeeze(-1);
+            const Polytope P(Tensor::concat({a, A, a.negative()}, 0),
+                             Tensor::concat({e, b, e.negative()}, 0));
+            const sets::Interval dom(Tensor::zeros({n}) - 1.0, Tensor::zeros({n}) + 1.0);
+            const lean::Reply reply = lean::ask("polytope.compact", {{"P", lean::Polytope(P)},
+                                                                     {"method", "AtoAe"},
+                                                                     {"dom", lean::Interval(dom)},
+                                                                     {"p", int64_t(8)},
+                                                                     {"tol", lean::number(0.0)}});
+            oracle::check(P.compact("AtoAe"), reply.get<lean::Polytope>("P"));
+        }
     });
     // the maps of the halfspace form
     oracle::run("polytope.minus", [](oracle::Random &rnd) {

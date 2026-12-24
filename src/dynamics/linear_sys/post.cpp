@@ -5,7 +5,9 @@
 // The homogeneous sets over the step and at its end are mapped by e^{A dt} and shifted by the
 // constant part, the auxiliary set of the input solution is mapped by e^{A dt} and added to the sum
 // of the input solutions so far (par). alg::Standard reduces the three sets to zonotope_order;
-// alg::WrappingFree propagates only the center of the constant part and keeps par as a box. The
+// alg::WrappingFree adds only the center of the constant part to the homogeneous sets, keeps par
+// as a box that the rest of the constant part joins, and maps that rest by e^{A dt} for the next
+// step (CORA's post.m leaves it as in the first step, docs/cora-differences.md). The
 // reachable sets of the step are the homogeneous sets plus par. A single system. The time step and
 // the Taylor order are those of the call of init_reach. Raises Error::dimension_mismatch if the
 // state is not of dimension n; Error::wrong_value for an invalid option; Error::not_supported for a
@@ -36,9 +38,9 @@
 //    [2] A. Girard. "Reachability of uncertain linear systems using zonotopes", HSCC 2005, LNCS
 //        3414, pp. 291-305.
 
-// Authors:       Claude Sonnet 5.5, Claude Opus 5.5
+// Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Claude Sonnet 5.6
 // Written:       06-November-2026
-// Last update:   22-December-2026
+// Last update:   24-December-2026
 // Reviewed:      ---
 
 // CORA authors: Mark Wetzlinger, Matthias Althoff
@@ -72,18 +74,20 @@ Zonotope aux_box_sum(const Zonotope &a, const Zonotope &b, const Zonotope &c, co
 }
 
 
-/// The sets of a step: the homogeneous ones at its end and over it, and the particular solution.
+/// The sets of a step: the homogeneous ones at its end and over it, the particular solution, and
+/// the constant part that the next step adds.
 struct Propagated {
-    Zonotope hom, hom_tp, par;
+    Zonotope hom, hom_tp, par, trans;
 };
 /// The sets of the wrapping-free algorithm: the constant part joins the box of the particular
-/// solution.
+/// solution; the rest around its center is mapped by e^{A dt} for the next step.
 Propagated aux_wrapping_free(const ReachState &state, const Tensor &e_at, const Zonotope &aux) {
     const Zonotope &trans = state.trans;
     // only the center of the constant part is propagated, its width joins the box
     return {state.homogeneous.linear_map(e_at) + trans.center(),
             state.homogeneous_time_point.linear_map(e_at) + trans.center(),
-            aux_box_sum(state.par, aux, trans, trans.center())};
+            aux_box_sum(state.par, aux, trans, trans.center()),
+            Zonotope(trans.center(), trans.generators().matmul(e_at.matrix_transpose()))};
 }
 /// The sets of the standard algorithm: the constant part is added and the sets are reduced.
 Propagated aux_standard(const ReachState &state, const Tensor &e_at, const Zonotope &aux,
@@ -91,7 +95,7 @@ Propagated aux_standard(const ReachState &state, const Tensor &e_at, const Zonot
     const Zonotope &trans = state.trans;
     return {state.homogeneous.linear_map(e_at).plus(trans).reduce(zonotope_order),
             state.homogeneous_time_point.linear_map(e_at).plus(trans).reduce(zonotope_order),
-            state.par.plus(aux).reduce(zonotope_order)};
+            state.par.plus(aux).reduce(zonotope_order), trans};
 }
 
 
@@ -130,12 +134,11 @@ ReachStep LinearSys::post(const ReachState &state, const alg::LinearReach &alg) 
     // 4. the auxiliary set of the step
     const Zonotope aux = state.aux.linear_map(e_at);
     // 5. the propagated sets
-    const auto [hom, hom_tp, par] = o.wrapping_free
-                                        ? aux_wrapping_free(state, e_at, aux)
-                                        : aux_standard(state, e_at, aux, o.zonotope_order);
+    const auto [hom, hom_tp, par, trans] = o.wrapping_free
+                                               ? aux_wrapping_free(state, e_at, aux)
+                                               : aux_standard(state, e_at, aux, o.zonotope_order);
     // 6. the sets of the step, which must be finite, and the state for the next
-    return priv_finite_step(
-        {hom.plus(par), hom_tp.plus(par), {hom, hom_tp, aux, par, state.trans}});
+    return priv_finite_step({hom.plus(par), hom_tp.plus(par), {hom, hom_tp, aux, par, trans}});
 }
 
 } // namespace cora::dynamics

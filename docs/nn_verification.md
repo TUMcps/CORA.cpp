@@ -222,10 +222,12 @@ vnnlib file ─> cora.nn.vnnlib.Property: cases = input interval + union of poly
   `y <= y(d0) - grad log s(d0) (d - d0)` for every `d`, and `c >= 0` keeps the direction. Both hold
   for the true `d` and `s` since `[l_d, u_d]` and `[l, u]` do. Rounding: the offset is widened by
   16 ulps of `1 / l + c (|y_lo| + |y_hi|)` and by `4 (n + 4)` ulps (n the sums' inputs) of
-  `c (|log s0| + |w d0| + sum_t w_t (u_d - l_d) / 2 + 1)`, which covers the sums, the log and the
-  computed weights' error times `|d - d0|`; a neuron whose bounds or values are not finite, or
-  `l <= 0`, keeps the two layers' lines. The slope steps' reverse pass evaluates the same line at
-  the exps' inputs, so their gradient stays the bound's.
+  `c (|log s0| + |w d0| + sum_t w_t (u_d - l_d) / 2 + 1)`, an allowance for the sums, the log and
+  the computed weights' error times `|d - d0|`. CORALean's `softmaxUpperLine_holds` proves the line
+  in directed rounding for an allowance of any size `>= 0`; that this size covers the rounding to
+  nearest is not proven. A neuron whose bounds or values are not finite, or `l <= 0`, keeps the two
+  layers' lines. The slope steps' reverse pass evaluates the same line at the exps' inputs, so their
+  gradient stays the bound's.
 - **Native convolutions (`native_conv`, CORA.cpp only; the cifar100, tinyimagenet and
   challenging_certified_training presets).** A convolution layer maps rows by its patches: a
   gather of each output pixel's patch and a product with the kernel as a matrix (`conv2d.cpp`; the
@@ -698,7 +700,10 @@ slope steps for 0.15 of the time close none of the other three (root margins -2.
     over any interval that contains the true input encloses the activation at it, which is all the
     soundness of the zonotope (and of the frozen zonotope's faces over `[l, u]`) needs; the bounds
     only narrow the lines' domains and may make crossing neurons stable (exact lines, no split).
-    Rounding: float64 nearest, as the backward bound.
+    Rounding: float64 nearest, as the backward bound. A known limit: the layer bounds can
+    miss the true range by the rounding of the largest intermediate term (a bias of `2^20` that a
+    later layer cancels: by `2^-34`). `verified_margin` is a buffer for that in the final decision,
+    not a proof.
 - **crown-bab (`refinement_method`):** a ReLU-split branch and bound whose node bound is CROWN's
   backward pass with the splits as Lagrange multipliers (beta-CROWN), `priv_crown_bab`.
   - **Root:** as relu-bab's (its slots, CROWN's bounds of the layer inputs at
@@ -836,11 +841,13 @@ slope steps for 0.15 of the time close none of the other three (root margins -2.
     two children of a node cover its inputs; an empty side has no input; unsat only when every
     leaf's bound exceeds `verified_margin`. Rounding: float64 nearest for the forms, as the backward
     bound; a node's value is lowered by `2 (n + D + 16)` ulps of the sizes of its terms (the
-    constant's, the multipliers' times their offsets and rows' 1-norms, the row's), which bounds the
-    rounding of its sums and products for any summation order, so large multipliers cannot verify a
-    node by cancellation (only the float64 value that decides; the search dtype's values choose
-    multipliers and candidates and are not lowered, whose float32 ulps had hidden most candidates);
-    the empty-side test has `1e-6` of slack over the forms' rounding.
+    constant's, the multipliers' times their offsets and rows' 1-norms, the row's), an allowance for
+    the rounding of its sums and products, which grows with the multipliers (only the float64 value
+    that decides; the search dtype's values choose multipliers and candidates and are not lowered,
+    whose float32 ulps had hidden most candidates); the empty-side test has an absolute slack of
+    `1e-6`. CORALean's `CrownNet.affineBab_verified` proves the search in directed rounding for an
+    allowance and a slack of any size; that these sizes cover the rounding to nearest is not proven,
+    and an absolute slack cannot for forms of any size.
 - **relu_constraint_faces:** `triangle` adds the chord above each chosen crossing ReLU as a third row
   (CORA's `num_relu_constraints` rows are the two lower faces), so the factor system holds the
   triangle relaxation.
@@ -880,9 +887,9 @@ Beyond CORA (Phase 2), every step sound for any choice it optimizes:
 
 | Step | Sound? | Evidence | Here |
 | --- | --- | --- | --- |
-| ReLU slope `alpha` in `[0, 1]` (`zonotope-alpha`) | yes, in the reals | `relu(x) - a x` lies in `[0, max(-a l, (1 - a) u)]` on `[l, u]` for `a` in `[0, 1]` (convex, 0 at 0); not formalized | every iteration's bound is a bound; a polytope excluded once stays excluded |
-| alpha-CROWN slopes (`alpha_method` `crown`) | yes, in the reals | any lower slope in `[0, 1]` through 0 bounds a crossing ReLU from below; every step's bound is a bound, the best is kept; not formalized | float64, `verified_margin`, the clamped bounds of the zonotope |
-| CROWN backward bound (`backward_bound`) | yes, in the reals | the chord above and a slope in `[0, 1]` through 0 below a crossing ReLU; the zonotope line's parallels for sigmoid/tanh; not formalized | float64, `verified_margin`, the clamped bounds of the zonotope |
+| ReLU slope `alpha` in `[0, 1]` (`zonotope-alpha`) | yes, in the reals | `relu(x) - a x` lies in `[0, max(-a l, (1 - a) u)]` on `[l, u]` for `a` in `[0, 1]` (convex, 0 at 0); CORALean `SetBasedNet.crownBounding_keepsReached` for ReLU networks, in directed rounding, at every slope | every iteration's bound is a bound; a polytope excluded once stays excluded |
+| alpha-CROWN slopes (`alpha_method` `crown`) | yes, in the reals | any lower slope in `[0, 1]` through 0 bounds a crossing ReLU from below; every step's bound is a bound, the best is kept; CORALean `SetBasedNet.crownBounding_keepsReached` for ReLU networks, in directed rounding, at every slope | float64, `verified_margin`, the clamped bounds of the zonotope |
+| CROWN backward bound (`backward_bound`) | yes, in the reals | the chord above and a slope in `[0, 1]` through 0 below a crossing ReLU; the zonotope line's parallels for sigmoid/tanh; CORALean `CrownNet.backwardBound_le` for ReLU networks, in directed rounding; for the other activations not formalized | float64, `verified_margin`, the clamped bounds of the zonotope |
 | chord rows `ReLU(x) <= u (x - l) / (u - l)` (`relu_constraint_faces` `triangle`) | yes (the true factors satisfy them on the clamped `[l, u]`) | the chord bounds a ReLU on `[l, u]` from above; the offsets add `dr_out + s dr_in`; not formalized | with the other ReLU rows, projected to the input factors after every iteration |
 | dual certificate (`dual_certificate`) | yes, for any `lambda >= 0` | weak duality: `w^T beta >= w^T beta + lambda^T (C beta - d)` on the feasible factors, whose least value over the box is `-\|w + C^T lambda\|_1 - lambda^T d`; the rows hold the true factors (splits on the clamped bounds, the ReLU faces with `dr` at its worst); not formalized | the bound of the best `lambda`, evaluated again in float64, and never below the zonotope's (`lambda = 0`) |
 | FSB look-ahead (`fsb`) | no claim (it only picks the neuron) | the children are as for any neuron split | the backward bound of both children, the other bounds held |
