@@ -230,6 +230,9 @@
   "coracpp/neuralNetwork/verify_case_chunks": {
    "description": "A property of many cases verified a chunk of cases at a time"
   },
+  "coracpp/neuralNetwork/dual_ascent": {
+   "description": "The steps on the multipliers of the dual bounds, which relu-bab and verify's check then evaluate"
+  },
   "coracpp/neuralNetwork/verify_dual_bound": {
    "description": "The dual certificate of verify's check, a bound under factor rows"
   },

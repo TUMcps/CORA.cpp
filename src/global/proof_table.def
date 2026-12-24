@@ -6657,6 +6657,9 @@ PROOF_FILE(
     "src/nn/neural_network/private/priv_crown_windows.cpp",
     "coracpp/neuralNetwork/crown_windows")
 PROOF_FILE(
+    "src/nn/neural_network/private/priv_dual_ascent.cpp",
+    "coracpp/neuralNetwork/dual_ascent")
+PROOF_FILE(
     "src/nn/neural_network/private/priv_elementary_activations.cpp",
     "coracpp/neuralNetwork/elementary_activations")
 PROOF_FILE(
