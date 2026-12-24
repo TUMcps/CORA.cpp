@@ -9403,6 +9403,26 @@
     "others/matZonotope/zonotope"
    ]
   },
+  "neurNetContrSys.checkReach": {
+   "handler": "src/CORALean/Examples/Oracle/Ops/NeurNetContrSysOps.lean: handleNeurNetContrSysOp",
+   "lean": [
+    "NeurNetContrSys.checkReachFloat"
+   ],
+   "theorems": [
+    {
+     "name": "CORALean.NeurNetContrSys.checkReachFloat_sound",
+     "states": "sound verdict"
+    }
+   ],
+   "status": "proven",
+   "tests": [
+    "tests/global/oracle/test_lean_specification_check.cpp"
+   ],
+   "rows": [
+    "specification/specification/check",
+    "specification/specification/specification"
+   ]
+  },
   "neurNetContrSys.reach": {
    "handler": "src/CORALean/Examples/Oracle/Ops/NeurNetContrSysOps.lean: handleNeurNetContrSysOp",
    "lean": [
@@ -28677,18 +28697,21 @@
   },
   "tests/global/oracle/test_lean_specification_check.cpp": {
    "ops": [
+    "neurNetContrSys.checkReach",
     "specification.check"
    ],
    "certified": true,
    "rows": {
     "specification/specification/check": {
      "ops": [
+      "neurNetContrSys.checkReach",
       "specification.check"
      ],
      "certified": true
     },
     "specification/specification/specification": {
      "ops": [
+      "neurNetContrSys.checkReach",
       "specification.check"
      ],
      "certified": true
