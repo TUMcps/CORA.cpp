@@ -10764,6 +10764,7 @@
    "status": "proven",
    "note": "the enclosures of the third derivative trees hold their values",
    "tests": [
+    "tests/global/oracle/test_lean_nonlinear_sys_derivative_rules.cpp",
     "tests/global/oracle/test_lean_nonlinear_sys_third_order.cpp"
    ],
    "rows": [
@@ -24200,6 +24201,20 @@
     "coracpp/nonlinearSys/enclosure": {
      "ops": [
       "interval.times"
+     ],
+     "certified": true
+    }
+   }
+  },
+  "tests/global/oracle/test_lean_nonlinear_sys_derivative_rules.cpp": {
+   "ops": [
+    "nonlinearSys.thirdOrder"
+   ],
+   "certified": true,
+   "rows": {
+    "coracpp/nonlinearSys/derivative_rules": {
+     "ops": [
+      "nonlinearSys.thirdOrder"
      ],
      "certified": true
     }
