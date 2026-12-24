@@ -12,6 +12,7 @@
 // Reviewed:      ---
 
 // CORA authors: Dmitry Grebenyuk, Niklas Kochdumper
+// CORA: contSet/@affine/affine.m
 // ORACLE: contSet/@taylm/sin.m
 // ORACLE: contSet/@taylm/cos.m
 // ORACLE: contSet/@taylm/tan.m
