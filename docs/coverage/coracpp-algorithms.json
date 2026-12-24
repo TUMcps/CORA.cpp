@@ -200,6 +200,9 @@
   "coracpp/neuralNetwork/slope_steps": {
    "description": "The lower slopes of the ReLUs' lines: their start, the line at a slope, the steps and the bound they return"
   },
+  "coracpp/neuralNetwork/zonotope_gradients": {
+   "description": "The gradients of a recorded zonotope and the sensitivity, which verify's choices read"
+  },
   "coracpp/neuralNetwork/crown_same_forms": {
    "description": "The copies among a product's operands, of which CROWN bounds one"
   },

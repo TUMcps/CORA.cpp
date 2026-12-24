@@ -2149,6 +2149,7 @@
   "coracpp/neuralNetwork/zono_bounds_line": "property",
   "coracpp/neuralNetwork/zono_line_jacobians": "property",
   "coracpp/neuralNetwork/zono_lines": "oracle",
+  "coracpp/neuralNetwork/zonotope_gradients": "property",
   "coracpp/nn/con_zonotope_star": "property",
   "coracpp/nonlinDASys/derivative_evaluation": "property",
   "coracpp/nonlinDASys/hessian_enclosure": "oracle",

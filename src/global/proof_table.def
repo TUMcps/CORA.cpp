@@ -6758,6 +6758,9 @@ PROOF_FILE(
     "src/nn/neural_network/private/priv_zono_bounds.cpp",
     "coracpp/neuralNetwork/crown_bounds")
 PROOF_FILE(
+    "src/nn/neural_network/private/priv_zono_gradients.cpp",
+    "coracpp/neuralNetwork/zonotope_gradients nn/neuralNetwork/backpropZonotopeBatch")
+PROOF_FILE(
     "src/nn/neural_network/private/priv_zono_line_jacobians.cpp",
     "coracpp/neuralNetwork/zono_line_jacobians")
 PROOF_FILE("src/nn/neural_network/private/priv_zono_lines.cpp", "coracpp/neuralNetwork/zono_lines")
