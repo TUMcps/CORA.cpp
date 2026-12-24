@@ -54,14 +54,17 @@ void aux_autocast(bool cuda) {
 void aux_flush() {
     const auto C = test::halfspaces(Tensor({{1e-310, 0.0}, {0.0, 1.0}}),
                                     Tensor::from_data({0.5e-10, 1.0}, {2}));
-    const Tensor X({{1e300, 0.0}, {0.25e300, 0.0}, {0.0, 1e-310}, {0.0, 2.0}, {-1.0, 1e-310}});
+    const Tensor large({{1e300, 0.0}, {0.25e300, 0.0}}),
+        small({{0.0, 1e-310}, {0.0, 2.0}, {-1.0, 1e-310}});
     if (!torch::globalContext().setFlushDenormal(true)) {
         return;
     }
     // with the flushed products alone the first point would be inside
-    const std::vector<double> states = priv_point_states(C, X).data();
+    const std::vector<double> far = priv_point_states(C, large).data();
+    const std::vector<double> near = priv_point_states(C, small).data();
     torch::globalContext().setFlushDenormal(false);
-    test::check(states == std::vector<double>{2, 2, 1, 0, 1}, "subnormal numbers flushed to zero");
+    test::check(far == std::vector<double>{2, 2}, "large points on a flushed row stay open");
+    test::check(near == std::vector<double>{1, 0, 1}, "subnormal numbers flushed to zero");
 }
 
 } // namespace
