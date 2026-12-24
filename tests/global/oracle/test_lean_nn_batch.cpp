@@ -9,7 +9,8 @@
 // |W|^T y of a matrix, a convolution (strides, pads, groups), its transpose and a gather (factors
 // of both signs, inputs read twice or never, outputs that read none) and of their windows are the
 // oracle's linear layer of the matrix that the test writes from the kernel or the index, also after
-// Layer::to; nonnegative() is the sign of that matrix's least entry.
+// Layer::to; nonnegative() is the sign of that matrix's least entry. The tensors' own convolution
+// has the same products up to the rounding, its radii larger by the slack that it documents.
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.6
 // Written:       23-November-2026
@@ -29,6 +30,7 @@
 #include "cora/global/oracle/neural_network.h"
 #include "cora/global/oracle/zonotope.h"
 #include "cora/global/tensor/tensor.h"
+#include "cora/global/tensor/tolerance.h"
 #include "cora/nn/layer/layer.h"
 #include "cora/nn/layer/linear/conv2d.h"
 #include "cora/nn/layer/linear/conv_transpose2d.h"
@@ -210,6 +212,37 @@ void aux_check_windows(oracle::Random &rnd, const std::string &what, const Layer
     }
 }
 
+/// The products X by the tensors' own convolution against the oracle's `exact`: within `slack`
+/// times the largest |x| of the row; radii are larger by that slack, which covers any order of a
+/// sum.
+void aux_check_native(const std::string &what, const Tensor &X, const Tensor &mine,
+                      const Tensor &exact, bool radii, double slack) {
+    const Tensor unit = X.abs().max(-1, true) * slack;
+    const Tensor part = (mine - exact.matrix_transpose()).divide(unit);
+    const double lo = part.min(0).min(0).item(), hi = part.max(0).max(0).item();
+    // the products' own rounding is far below a tenth of the slack
+    test::check(radii ? lo > 0.9 && hi < 1.1 : lo > -0.1 && hi < 0.1, what);
+}
+
+/// The four products of a convolution (no groups) of the matrix W by the tensors' own operation.
+void aux_check_own_convolution(oracle::Random &rnd, const std::string &what, const Layer &layer,
+                               const Tensor &kernel, const Tensor &W) {
+    const Layer own = layer.native_convolution();
+    const std::vector<int64_t> &k = kernel.shape();
+    const int64_t offsets = k[2] * k[3];
+    // the kernel's largest mass per output and per input channel
+    const Tensor mass = kernel.abs().reshape({k[0], k[1], offsets}).sum(-1);
+    const double ulps = double(4 * std::max(k[0], k[1]) * offsets + 256) * machine_eps(W.dtype()),
+                 out = mass.sum(1).max(0).item() * ulps, in = mass.sum(0).max(0).item() * ulps;
+    const Tensor x = rnd.matrix(3, W.shape()[1]), y = rnd.matrix(3, W.shape()[0]);
+    const Tensor X = x.matrix_transpose(), Y = y.matrix_transpose(), Wt = W.matrix_transpose();
+    aux_check_native(what + ", own W x", x, own.rows(x), aux_times(W, X), false, out);
+    aux_check_native(what + ", own |W| x", x, own.abs_rows(x), aux_times(W.abs(), X), true, out);
+    aux_check_native(what + ", own W^T y", y, own.rows_t(y), aux_times(Wt, Y), false, in);
+    aux_check_native(what + ", own |W|^T y", y, own.abs_rows_t(y), aux_times(Wt.abs(), Y), true,
+                     in);
+}
+
 /// The matrix of the layer, its products and those of its copy by Layer::to, and the sign of its
 /// least weight.
 void aux_check_map(oracle::Random &rnd, const std::string &what, const Layer &layer,
@@ -281,6 +314,7 @@ void aux_check_maps(oracle::Random &rnd) {
             const Conv2d conv(K, rnd.point(W.shape()[0]), {2, 3, 4}, spec);
             aux_check_map(rnd, "conv", conv, W);
             aux_check_pixels("conv", conv, W, 2, 3);
+            aux_check_own_convolution(rnd, "conv", conv, K, W);
             aux_check_map(rnd, "convTranspose",
                           ConvTranspose2d(K, rnd.point(W.shape()[1]), {2, 3, 4}, spec),
                           W.matrix_transpose());
@@ -295,6 +329,7 @@ void aux_check_maps(oracle::Random &rnd) {
         const Conv2d conv(K, rnd.point(W.shape()[0]), {2, 4, 6}, doubled);
         aux_check_map(rnd, "conv of stride 2", conv, W);
         aux_check_pixels("conv of stride 2", conv, W, 2, 3);
+        aux_check_own_convolution(rnd, "conv of stride 2", conv, K, W);
         aux_check_map(rnd, "convTranspose of stride 2",
                       ConvTranspose2d(K, rnd.point(W.shape()[1]), {2, 4, 6}, doubled),
                       W.matrix_transpose());
