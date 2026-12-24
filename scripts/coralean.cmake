@@ -12,10 +12,10 @@
 
 # -----------------------------------------  BEGIN CODE  ----------------------------------------- #
 
-set(CORALEAN_VERSION "oracle-20261224-a797b42cd")
+set(CORALEAN_VERSION "oracle-20261224-5e29b7e87")
 set(CORALEAN_URL "https://github.com/TUMcps/CORALean/raw/${CORALEAN_VERSION}")
 set(CORALEAN_ARCHIVE "oracle-linux-x86_64.tar.xz")
-set(CORALEAN_ARCHIVE_SHA256 "e32569e831c716961ddb7ee2e2d290af08af394da8da8e695697dbfcf7d7b7b0")
+set(CORALEAN_ARCHIVE_SHA256 "d08e1ef6bd888e566a4cc777c4cc76e08abb314ec0eb4e6a2252bea3e00e18de")
 # the executable inside the archive that CORACPP_ORACLE runs
 set(CORALEAN_ORACLE_ASSET "oracle-unsound-linux-x86_64")
 

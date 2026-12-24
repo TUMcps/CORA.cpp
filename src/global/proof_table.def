@@ -36,7 +36,7 @@
 #define PROOF_ALGORITHM(...)
 #endif
 
-PROOF_COMMIT("a797b42cd0009f19ce0051f63df2ab01a84b7b08")
+PROOF_COMMIT("5e29b7e87a69af06040e8e4e268fef41a68da11d")
 
 // the oracle operations: name, status, reason, theorems, what a proven one is restricted to
 PROOF_OP(
@@ -1217,8 +1217,7 @@ PROOF_OP(
     "linearSys.oneStepClosedForm",
     proven,
     "",
-    "CORALean.LinearSys.IsCanonicalTrajectory.oneStepClosedFormFloat_timeInterval_outer;"
-    "CORALean.LinearSys.IsCanonicalTrajectory.oneStepClosedFormFloat_timePoint_outer",
+    "CORALean.LinearSys.IsCanonicalTrajectory.oneStepClosedFormMoved_outer",
     "")
 PROOF_OP(
     "linearSys.outputSet",
@@ -2652,12 +2651,7 @@ PROOF_OP("stlInterval.supremum", proven, "", "CORALean.STLInterval.supremum_valu
 PROOF_OP("stlInterval.toLeft", proven, "", "CORALean.STLInterval.set_toLeft", "")
 PROOF_OP("stlInterval.toRight", proven, "", "CORALean.STLInterval.set_toRight", "")
 PROOF_OP("taylm.acos", proven, "", "CORALean.Float.Taylm.elemLagrange_outer", "")
-PROOF_OP(
-    "taylm.affine",
-    unproven,
-    "no theorem about `Float.Taylm.affine`; served at nearest only (requireUnguaranteed)",
-    "",
-    "")
+PROOF_OP("taylm.affine", proven, "", "CORALean.Float.Taylm.affine_contains", "")
 PROOF_OP("taylm.asin", proven, "", "CORALean.Float.Taylm.elemLagrange_outer", "")
 PROOF_OP("taylm.atan", proven, "", "CORALean.Float.Taylm.elemLagrange_outer", "")
 PROOF_OP(

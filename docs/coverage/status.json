@@ -1,7 +1,7 @@
 {
  "cora_commit": "904a4442e68b1dc149a34e917dd63a7d3fb49a3a",
  "rows": {
-  "contSet/affine/affine": "property",
+  "contSet/affine/affine": "oracle",
   "contSet/capsule/and_": "todo",
   "contSet/capsule/capsule": "ported",
   "contSet/capsule/center": "oracle",
