@@ -2210,6 +2210,13 @@ PROOF_OP(
     "outer",
     "")
 PROOF_OP(
+    "polytope.reduceOverDomain",
+    proven,
+    "",
+    "CORALean.Float.HPolytope.reduceOverDomain_inner;CORALean.Float.HPolytope.reduceOverDomain_"
+    "outer",
+    "")
+PROOF_OP(
     "polytope.representsa",
     proven,
     "",
@@ -4005,6 +4012,7 @@ PROOF_ROW("contSet/polytope/priv_representsa_emptySet", "", "polytope.programs",
 PROOF_ROW("contSet/polytope/priv_supportFunc", "", "polytope.programs", "")
 PROOF_ROW("contSet/polytope/project", "", "polytope.project polytope.projectHighDim", "")
 PROOF_ROW("contSet/polytope/projectHighDim", "", "polytope.project polytope.projectHighDim", "")
+PROOF_ROW("contSet/polytope/reduceOverDomain", "", "polytope.reduceOverDomain", "")
 PROOF_ROW("contSet/polytope/representsa_", "", "polytope.programs polytope.representsa", "")
 PROOF_ROW("contSet/polytope/supportFunc_", "", "polytope.supportFunc", "")
 PROOF_ROW("contSet/probZonotope/abs", "", "probZonotope.abs", "")

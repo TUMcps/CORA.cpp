@@ -13471,6 +13471,29 @@
     "contSet/polytope/projectHighDim"
    ]
   },
+  "polytope.reduceOverDomain": {
+   "handler": "src/CORALean/Examples/Oracle/Ops/PolytopeOps.lean: handlePolytopeOp",
+   "lean": [
+    "Float.HPolytope.reduceOverDomain"
+   ],
+   "theorems": [
+    {
+     "name": "CORALean.Float.HPolytope.reduceOverDomain_inner",
+     "states": "inner approximation"
+    },
+    {
+     "name": "CORALean.Float.HPolytope.reduceOverDomain_outer",
+     "states": "encloses (outer)"
+    }
+   ],
+   "status": "proven",
+   "tests": [
+    "tests/global/oracle/test_lean_polytope.cpp"
+   ],
+   "rows": [
+    "contSet/polytope/reduceOverDomain"
+   ]
+  },
   "polytope.representsa": {
    "handler": "src/CORALean/Examples/Oracle/Ops/PolytopeOps.lean: handlePolytopeOp",
    "lean": [
@@ -25337,7 +25360,8 @@
     "polytope.convHull",
     "polytope.empty",
     "polytope.enclosePoints",
-    "polytope.interval"
+    "polytope.interval",
+    "polytope.reduceOverDomain"
    ],
    "certified": true,
    "rows": {
@@ -25447,6 +25471,12 @@
     "contSet/polytope/interval": {
      "ops": [
       "polytope.interval"
+     ],
+     "certified": true
+    },
+    "contSet/polytope/reduceOverDomain": {
+     "ops": [
+      "polytope.reduceOverDomain"
      ],
      "certified": true
     }

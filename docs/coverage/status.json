@@ -717,7 +717,7 @@
   "contSet/polytope/projectHighDim": "oracle",
   "contSet/polytope/randPoint_": "property",
   "contSet/polytope/reduce": "property",
-  "contSet/polytope/reduceOverDomain": "property",
+  "contSet/polytope/reduceOverDomain": "oracle",
   "contSet/polytope/representsa_": "oracle",
   "contSet/polytope/setVertices": "todo",
   "contSet/polytope/spectraShadow": "todo",
