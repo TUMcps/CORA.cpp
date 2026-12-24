@@ -246,6 +246,7 @@ int main() {
         for (int trial = 0; trial < 40; ++trial) {
             std::vector<std::string> kinds;
             const int length = 1 + int(rnd.uniform(0.0, 5.0));
+            kinds.reserve(std::size_t(length));
             for (int k = 0; k < length; ++k) {
                 kinds.push_back(all[std::size_t(rnd.uniform(0.0, 5.0))]);
             }
