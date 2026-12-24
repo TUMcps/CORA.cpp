@@ -19,6 +19,8 @@
 
 #include "cora/global/settings.h"
 
+#include "cora/config.h"
+
 #include <atomic>
 #include <cstdlib>
 #include <cstring>
