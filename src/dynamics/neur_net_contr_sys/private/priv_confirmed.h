@@ -42,6 +42,10 @@
 
 namespace cora::dynamics {
 
+/// Whether priv_confirmed can show this specification violated: its set is a polytope with
+/// halfspaces or an interval, and it is neither custom nor logic.
+bool priv_covered(const TimedSpecification &spec);
+
 /// The time of the first step end at which the reach from `start` violates a specification.
 std::optional<double> priv_confirmed(const NeurNetContrSys &sys, const Tensor &start,
                                      const std::optional<Tensor> &u, double t_final,

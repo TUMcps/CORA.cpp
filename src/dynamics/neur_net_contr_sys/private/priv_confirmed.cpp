@@ -83,25 +83,19 @@ struct Forbidden {
     std::optional<std::pair<double, double>> time;
 };
 
-/// The specifications that a box can be shown to violate: polytopes and intervals.
+/// The covered specifications as halfspaces.
 std::vector<Forbidden> aux_forbidden(const TimedSpecifications &specs) {
-    using specification::SpecType;
     std::vector<Forbidden> out;
     for (const TimedSpecification &timed : specs) {
-        const SpecType type = timed.spec.type();
-        if (type == SpecType::custom || type == SpecType::logic) {
+        if (!priv_covered(timed)) {
             continue;
         }
         const ContSet &S = *timed.spec.set();
-        const bool unsafe = type == SpecType::unsafe_set;
-        if (S.class_id() == ClassId::interval) {
-            const Polytope P(static_cast<const Interval &>(S));
-            out.push_back({sets::priv_host_h(P.constraints()), unsafe, timed.time});
-        } else if (S.class_id() == ClassId::polytope &&
-                   static_cast<const Polytope &>(S).is_h_rep()) {
-            const auto &P = static_cast<const Polytope &>(S);
-            out.push_back({sets::priv_host_h(P.constraints()), unsafe, timed.time});
-        }
+        const bool unsafe = timed.spec.type() == specification::SpecType::unsafe_set;
+        const Polytope P = S.class_id() == ClassId::interval
+                               ? Polytope(static_cast<const Interval &>(S))
+                               : static_cast<const Polytope &>(S);
+        out.push_back({sets::priv_host_h(P.constraints()), unsafe, timed.time});
     }
     return out;
 }
@@ -285,6 +279,18 @@ std::optional<double> aux_reached(Certificate &c, const Tensor &start, double t_
 
 
 // ===========================================  MAIN  =========================================== //
+
+bool priv_covered(const TimedSpecification &spec) {
+    // 1. a specification of a set
+    const specification::SpecType type = spec.spec.type();
+    if (type == specification::SpecType::custom || type == specification::SpecType::logic) {
+        return false;
+    }
+    // 2. an interval, or a polytope with halfspaces
+    const ContSet &S = *spec.spec.set();
+    return S.class_id() == ClassId::interval ||
+           (S.class_id() == ClassId::polytope && static_cast<const Polytope &>(S).is_h_rep());
+}
 
 std::optional<double> priv_confirmed(const NeurNetContrSys &sys, const Tensor &start,
                                      const std::optional<Tensor> &u, double t_final,

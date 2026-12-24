@@ -77,6 +77,17 @@ void verify_decides(const std::string &b) {
                                       std::pair<double, double>{0.0, 0.0}};
     check(sys.verify(X0(), U(), 0.5, options(), at_start, 10, rng).verdict != Verdict::falsified,
           b + ": no step end at 0");
+    // a specification that the proven reach does not cover: the reach from the start of the run
+    // does not verify it, at the time of the sample; also beside a covered one that holds
+    const Specification custom =
+        Specification::custom([](const ContSet &S) { return S.interval().sup().data()[0] <= 1.0; });
+    for (const TimedSpecifications &specs :
+         {TimedSpecifications{{custom}}, TimedSpecifications{safe, {custom}}}) {
+        const ClosedLoopVerdict v = sys.verify(X0(), U(), 0.5, options(), specs, 10, rng);
+        check(v.verdict == Verdict::falsified && v.violation_time == 0.0 &&
+                  v.violating_start.has_value(),
+              b + ": a custom specification is violated at the start");
+    }
     // no simulated run is refused, from either start set
     check(test::raises([&] { sys.verify(PolyZonotope(X0()), U(), 0.5, options(), safe, 0, rng); },
                        Error::wrong_value),
