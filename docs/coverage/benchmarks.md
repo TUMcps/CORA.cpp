@@ -23,9 +23,9 @@ The lines of `src/` and `include/` that the instances of a category execute (a l
 | category | instances | counted lines | oracle | property | ported | untested | todo | suggestions | left out |
 |---|---|---|---|---|---|---|---|---|---|
 | AFF | 50 | 6783 | 6310 | 404 | 69 | 0 | 0 | 437 | 319 |
-| NLN | 12 | 6738 | 6208 | 460 | 70 | 0 | 0 | 208 | 398 |
-| AINNCS | 26 | 3236 | 2951 | 285 | 0 | 0 | 0 | 232 | 382 |
-| VNN-COMP | 79 | 4105 | 2145 | 1956 | 4 | 0 | 0 | 293 | 101 |
+| NLN | 12 | 6738 | 6381 | 287 | 70 | 0 | 0 | 208 | 398 |
+| AINNCS | 26 | 3236 | 3137 | 99 | 0 | 0 | 0 | 232 | 382 |
+| VNN-COMP | 79 | 4132 | 1391 | 2737 | 4 | 0 | 0 | 266 | 101 |
 
 ### Lines that are not counted, by kind
 
@@ -436,9 +436,9 @@ No CORA function of their own (`coracpp-algorithms.json`, [coracpp-algorithms.md
 - `coracpp/conZonotope/factor_programs` (oracle): 4 instances
 - `coracpp/conZonotope/interval_cert` (oracle): 2 instances
 - `coracpp/conZonotope/interval_tight` (oracle): 9 instances
-- `coracpp/contSet/vertex_tensor` (property): 1 instance
-- `coracpp/expr/build` (property): 30 instances
-- `coracpp/expr/diff` (property): 30 instances
+- `coracpp/contSet/vertex_tensor` (oracle): 1 instance
+- `coracpp/expr/build` (oracle): 30 instances
+- `coracpp/expr/diff` (oracle): 30 instances
 - `coracpp/expr/enclose` (oracle): 30 instances
 - `coracpp/expr/evalPoint` (property): 21 instances
 - `coracpp/expr/range` (property): 1 instance
@@ -480,10 +480,10 @@ No CORA function of their own (`coracpp-algorithms.json`, [coracpp-algorithms.md
 - `coracpp/neurNetContrSys/reach_poly` (oracle): 18 instances
 - `coracpp/neurNetContrSys/split_rule` (property): 4 instances
 - `coracpp/neurNetContrSys/time_grid` (oracle): 18 instances
-- `coracpp/neuralNetwork/evaluate_points` (property): 26 instances
-- `coracpp/neuralNetwork/layer_pairs` (property): 26 instances
+- `coracpp/neuralNetwork/evaluate_points` (oracle): 26 instances
+- `coracpp/neuralNetwork/layer_pairs` (oracle): 26 instances
 - `coracpp/nonlinDASys/derivative_evaluation` (property): 1 instance
-- `coracpp/nonlinDASys/hessian_enclosure` (property): 1 instance
+- `coracpp/nonlinDASys/hessian_enclosure` (oracle): 1 instance
 - `coracpp/nonlinDASys/newton_algebraic` (property): 1 instance
 - `coracpp/nonlinDASys/reach` (oracle): 1 instance
 - `coracpp/nonlinearSys/derivative_evaluation` (property): 19 instances
@@ -503,7 +503,7 @@ No CORA function of their own (`coracpp-algorithms.json`, [coracpp-algorithms.md
 - `coracpp/polytope/solver_programs` (property): 1 instance
 - `coracpp/taylm/embedded` (property): 1 instance
 - `coracpp/taylm/evaluate` (oracle): 1 instance
-- `coracpp/taylm/from_sets` (property): 1 instance
+- `coracpp/taylm/from_sets` (oracle): 1 instance
 - `coracpp/zonoBundle/common_point` (oracle): 3 instances
 - `coracpp/zonotope/around_interval` (property): 1 instance
 

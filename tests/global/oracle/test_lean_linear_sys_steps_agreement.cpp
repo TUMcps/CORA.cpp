@@ -7,7 +7,7 @@
 
 // Authors:       Claude Sonnet 5.5
 // Written:       06-November-2026
-// Last update:   ---
+// Last update:   24-December-2026
 // Reviewed:      ---
 
 // CORA authors: Mark Wetzlinger
@@ -142,8 +142,10 @@ int main() {
     aux_run("linearSys.oneStep", [](test::oracle::Random &rnd) {
         const Operands o = draw(rnd);
         const OneStep mine = LinearSys(o.A).one_step(o.X, o.U, o.u.squeeze(-1), kStep, kTerms);
+        // one_step moves the center of U into u; CORALean's takes a set around 0
+        const Zonotope U(o.U.center().zeros_like(), o.U.generators());
         const lean::Step theirs =
-            lean::LinearSys(o.A).one_step(o.X, o.U, o.u.squeeze(-1), kStep, kTerms);
+            lean::LinearSys(o.A).one_step(o.X, U, o.u.squeeze(-1) + o.U.center(), kStep, kTerms);
         check_hull(mine.time_point, theirs.time_point, kAgreement);
         aux_inside(mine.time_interval, theirs.time_interval, kGap);
     });

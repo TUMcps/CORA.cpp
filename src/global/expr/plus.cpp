@@ -1,7 +1,7 @@
 // plus - the sum of two expressions, with constants folded
 //
-// 0 + b is b, a + 0 is a, two constants add to a constant; otherwise a node of the tree. The
-// operator a + b calls it.
+// 0 + b is b, a + 0 is a, two constants add to a constant where the sum is exact; otherwise a node
+// of the tree. The operator a + b calls it.
 //
 // Syntax:
 //           s = plus(a, b);
@@ -15,12 +15,13 @@
 //
 // See also: times, rdivide, operators
 
-// Authors:       Claude Sonnet 5.5, Claude Opus 5.5
+// Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Claude Sonnet 5.6
 // Written:       29-September-2026
-// Last update:   02-December-2026
+// Last update:   24-December-2026
 // Reviewed:      ---
 
 // CORA.cpp only: the algorithm behind an operator of Expr
+// CORALean: Global/ExprFloat.lean
 // CORA.cpp: coracpp/expr/build
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
@@ -43,8 +44,8 @@ Expr plus(const Expr &a, const Expr &b) {
     if (ExprMaker::is_const(b, 0)) {
         return a;
     }
-    // 3. two constants add up
-    if (ExprMaker::is_const(a) && ExprMaker::is_const(b)) {
+    // 3. two constants add up where the result is exact
+    if (ExprMaker::adds_exactly(a, b)) {
         return Expr(ExprMaker::node(a).value + ExprMaker::node(b).value);
     }
     // 4. else a sum node

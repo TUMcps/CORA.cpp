@@ -40,7 +40,10 @@
    "description": "Rounded scalars, boxes and matrices of CORALean's float layer at nearest, the primitives of the sound ARCH algorithms"
   },
   "coracpp/global/scalar_interval": {
-   "description": "The interval of two doubles: its operations and the directed rounding of sums, products and quotients (no theorem for the rounding)"
+   "description": "The interval of two doubles: its sum, products and square, rounded to nearest"
+  },
+  "coracpp/global/directed_rounding": {
+   "description": "Sums, differences, products and quotients of doubles rounded down and up, and the widening of an interval"
   },
   "coracpp/global/gram_schmidt": {
    "description": "An orthonormal basis that starts with a given direction",
@@ -215,17 +218,29 @@
   "coracpp/neuralNetwork/verify_bounding": {
    "description": "Phase 2 of the verification bounding: memory budget, CROWN, slopes and the root of crown-bab"
   },
+  "coracpp/neuralNetwork/verify_case_chunks": {
+   "description": "A property of many cases verified a chunk of cases at a time"
+  },
   "coracpp/neuralNetwork/verify_dual_bound": {
    "description": "The dual certificate of verify's check, a bound under factor rows"
   },
   "coracpp/neuralNetwork/verify_relu_bab": {
    "description": "relu-bab: the branch and bound of ReLU splits on a frozen zonotope by the dual certificate of the nodes' phases"
   },
+  "coracpp/neuralNetwork/verify_loop": {
+   "description": "The branch and bound of verify in the latent space: check, splits, refinement, verdict (networks of ReLU and identity: the theorem's bounding)"
+  },
+  "coracpp/neuralNetwork/verify_points": {
+   "description": "The loss of the points that verify's searches propose, and which of them are checked"
+  },
+  "coracpp/neuralNetwork/verify_problem": {
+   "description": "The network, the intervals and the polytopes of a property as verify's searches and bounds read them, and the default check of a counterexample"
+  },
   "coracpp/neuralNetwork/verify_registry": {
    "description": "The registries of verify's strategies by name and the clock of its deadlines"
   },
   "coracpp/neuralNetwork/verify_split_heuristics": {
-   "description": "The heuristics that choose verify's splits"
+   "description": "The heuristics that choose verify's splits and the inputs with a generator of their own"
   },
   "coracpp/neuralNetwork/verify_zonotope_bounding": {
    "description": "Verify's bounding by the output zonotope of evaluate with input splits (bounding \"zonotope\")"
@@ -370,7 +385,13 @@
    "description": "Full dimension and span of a zonotope up to a relative tolerance"
   },
   "coracpp/neuralNetwork/evaluate_points": {
-   "description": "The outputs of a network at points and the derivatives of the activations, in plain floating point"
+   "description": "The outputs of a network at points in plain floating point: at nearest the center of CORALean's GraphNet.evaluateGraph on the point. evaluateGraph_encloses bounds the network's value by that center and an error interval, which is not returned; nothing is claimed about the rounded outputs themselves"
+  },
+  "coracpp/neuralNetwork/activation_slopes": {
+   "description": "The slope of an activation as a map of its layer: the halves of a product layer, the slope times rows, its transpose neuron by neuron, and the ReLU's derivative"
+  },
+  "coracpp/neuralNetwork/elementary_activations": {
+   "description": "Values of the elementary activations at points, derivatives beyond the ReLU's and the transpose of a product's slope, in plain floating point: no theorem of CORALean yet"
   },
   "coracpp/neuralNetwork/evaluate_factors": {
    "description": "A network on a polynomial zonotope with the errors as new factors, or with layers of order above 1"
@@ -469,13 +490,17 @@
   },
   {
    "rows": [
-    "coracpp/neuralNetwork/verify_split_heuristics"
+    "coracpp/neuralNetwork/verify_points"
    ],
    "files": [
-    "src/nn/neural_network/private/priv_verify_heuristics.cpp"
+    "src/nn/neural_network/private/priv_verify_points.cpp"
    ],
-   "reason": "The split heuristics only choose which inputs or neurons verify splits; the pieces cover the set for any choice (verify_children_cover), so a poor choice costs time",
-   "checked_by": "nn/neuralNetwork/verify"
+   "reason": "The losses only choose which points are asked: verify answers falsified for no point that NnProblem::confirm does not accept, which evaluates the network there and compares with the unsafe set; a wrong loss loses a counterexample at most",
+   "affects": "falsified",
+   "evaluation": {
+    "file": "src/nn/neural_network/private/priv_verify_problem.cpp",
+    "function": "NnProblem::confirm"
+   }
   },
   {
    "rows": [

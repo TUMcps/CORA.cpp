@@ -6,9 +6,7 @@
 // takes IEEE products (0 * Inf is NaN), times_zero_inf takes a corner 0 * Inf as 0; a NaN operand
 // of either gives NaN. A hull keeps the first of equal corners and a NaN in the first corner, as
 // std::min and std::max do.
-// The directed operations give the nearest double below or above the exact result (IEEE). A result
-// that is not finite is NaN, which fails every comparison. A file that calls them is compiled
-// without fused multiply-adds.
+// All of them round to nearest; the directed operations are in directed_rounding.h.
 //
 // Syntax:
 //           ScalarInterval a{lo, hi};
@@ -17,15 +15,12 @@
 //           ScalarInterval n = -a;
 //           ScalarInterval p = times(a, b);
 //           ScalarInterval q = times_zero_inf(a, b);
-//           double hi = add_up(x, y);
-//           double lo = mul_down(x, y);
-//           double lo = div_down(x, y);
 //
-// See also: cora/sets/interval/interval.h (the Interval of tensors)
+// See also: directed_rounding.h, cora/sets/interval/interval.h (the Interval of tensors)
 
-// Authors:       Claude Opus 5.5
+// Authors:       Claude Opus 5.5, Claude Sonnet 5.6
 // Written:       17-November-2026
-// Last update:   22-December-2026
+// Last update:   24-December-2026
 // Reviewed:      ---
 
 // CORA.cpp only: CORA computes these with its interval class; here a host type serves the callers
@@ -125,70 +120,6 @@ inline ScalarInterval square(const ScalarInterval &a) {
         return {hi, lo};
     }
     return {0.0, std::max(lo, hi)};
-}
-
-/// Widened by one ulp on both sides, against the rounding of a root or a logarithm.
-inline ScalarInterval widen(const ScalarInterval &a) {
-    constexpr double kInf = std::numeric_limits<double>::infinity();
-    return {std::nextafter(a.lo, -kInf), std::nextafter(a.hi, kInf)};
-}
-
-
-// Directed rounding -------------------------------------------------------------------------------
-
-/// The rounded result r moved to the next double above if the exact one is r + error, error > 0;
-/// NaN if either is not finite.
-inline double step_up(double r, double error) {
-    if (!std::isfinite(r) || !std::isfinite(error)) {
-        return std::numeric_limits<double>::quiet_NaN();
-    }
-    return error > 0 ? std::nextafter(r, std::numeric_limits<double>::infinity()) : r;
-}
-
-/// The least double that is at least a + b.
-inline double add_up(double a, double b) {
-    // the error of the rounded sum is a double (Knuth's two-sum)
-    const double s = a + b, t = s - a;
-    return step_up(s, (a - (s - t)) + (b - t));
-}
-
-/// The largest double that is at most a + b.
-inline double add_down(double a, double b) { return -add_up(-a, -b); }
-
-/// The least double that is at least a - b.
-inline double sub_up(double a, double b) { return add_up(a, -b); }
-
-/// The largest double that is at most a - b.
-inline double sub_down(double a, double b) { return -add_up(-a, b); }
-
-/// The least double that is at least a b.
-inline double mul_up(double a, double b) {
-    const double p = a * b;
-    if (!(std::abs(p) < 0x1p-900) || a == 0 || b == 0) {
-        return step_up(p, std::fma(a, b, -p));
-    }
-    // a product that vanishes: the exact one is below the least double
-    if (p == 0) {
-        return (a > 0) == (b > 0) ? std::numeric_limits<double>::denorm_min() : p;
-    }
-    // the error can be below the least double: the smaller factor and the product times 2^600
-    const bool first = std::abs(a) < std::abs(b);
-    const double small_factor = std::ldexp(first ? a : b, 600), other = first ? b : a;
-    return step_up(p, std::fma(small_factor, other, -std::ldexp(p, 600)));
-}
-
-/// The largest double that is at most a b.
-inline double mul_down(double a, double b) { return -mul_up(-a, b); }
-
-/// The largest double that is at most a / b for b > 0 and values far from the least double; NaN for
-/// another b.
-inline double div_down(double a, double b) {
-    if (!(b > 0)) {
-        return std::numeric_limits<double>::quiet_NaN();
-    }
-    // the exact quotient lies below q if q b - a, which is a double, is positive
-    const double q = a / b;
-    return -step_up(-q, std::fma(q, b, -a));
 }
 
 } // namespace cora::detail

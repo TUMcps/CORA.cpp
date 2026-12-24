@@ -21,6 +21,7 @@
 // Reviewed:      ---
 
 // CORA.cpp only: split from linprog.cpp
+// CORALean: Global/LinProg/Certify/Operations/ScaleRows.lean
 // CORA.cpp: coracpp/global/linprog_scale_rows
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //

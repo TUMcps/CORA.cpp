@@ -17,12 +17,12 @@
 //           rows - after the activation
 //           errors - the radius of each neuron's error
 //
-// See also: evaluate.cpp, priv_evaluate_points.cpp, priv_evaluate_factors.cpp, priv_poly_power.h,
-//           priv_activation_poly.h
+// See also: evaluate.cpp, priv_evaluate_points.cpp, priv_slopes.cpp, priv_evaluate_factors.cpp,
+//           priv_poly_power.h, priv_activation_poly.h
 
 // Authors:       Claude Sonnet 5.5, Claude Sonnet 5.6
 // Written:       13-November-2026
-// Last update:   23-December-2026
+// Last update:   24-December-2026
 // Reviewed:      ---
 
 // CORA authors: Tobias Ladner, Lukas Koller
@@ -139,6 +139,12 @@ Tensor priv_slope_times_t(Activation activation, const Tensor &m, const Tensor &
 /// product [b; a] (a ReLU's is 0 at 0, as autograd's; sign's 0).
 Tensor priv_derivative(Activation activation, const Tensor &x);
 
+/// The parts of priv_apply, priv_derivative and of a product's priv_slope_times_t without a theorem
+/// of CORALean, which those call (priv_elementary_activations.cpp).
+Tensor priv_elementary_value(Activation activation, const Tensor &x);
+Tensor priv_elementary_derivative(Activation activation, const Tensor &x);
+Tensor priv_product_slope_times_t(const Tensor &m, const Tensor &g);
+
 /// The line of a product layer on its input zonotope c (B, n), G (B, q, n), dr (B, n) (or none):
 /// slopes [c_b; c_a], the rest (G_a beta)(G_b beta) by two scaled squares (docs/nn_verification.md,
 /// "Products"), widened by the rounding; the second half's line is 0.
@@ -152,7 +158,8 @@ PrivLine priv_line(Activation activation, const Tensor &l, const Tensor &u,
 // The lines of the activations --------------------------------------------------------------------
 
 /// The line of x^2 over [l, u]: the secant slope l + u, half way between the chord and the parallel
-/// tangent, the radius (u - l)^2 / 8 widened by the rounding (sound in floats).
+/// tangent, the radius (u - l)^2 / 8 widened by 8 ulps of max(l^2, u^2), an
+/// allowance for the rounding whose size is not proven.
 PrivLine priv_square_line(const Tensor &l, const Tensor &u);
 
 /// The line of sign over [l, u]: slope 0, the middle and half the gap of sign(l) and sign(u).

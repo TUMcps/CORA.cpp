@@ -296,7 +296,8 @@ void bind_verify(py::module_ &m) {
         py::arg("timeout"), py::arg("options") = py::none(), py::arg("confirm") = py::none(),
         "CORA's verify of the property: the input intervals lo, hi (C, n), the unsafe polytopes "
         "A (P, K, m) y <= b (P, K) of the cases poly_case (P); confirm(x) returns the output of a "
-        "counterexample or None (default: the network's float64 output). A dict: status ('sat', "
+        "counterexample or None (default: x, moved into the interval of a case, has its float64 "
+        "output in a polytope of that case). A dict: status ('sat', "
         "'unsat', 'unknown'), x, y, stats, note, "
         "fallbacks (the methods that others replaced: replaced, by, why, count)");
 }

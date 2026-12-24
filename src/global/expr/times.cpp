@@ -1,7 +1,8 @@
 // times - the product of two expressions, with constants folded
 //
 // 0 times anything is 0 (also for an infinite or NaN value), 1 * b is b, a * 1 is a, two constants
-// multiply to a constant; otherwise a node of the tree. The operator a * b calls it.
+// multiply to a constant where the product is exact; otherwise a node of the tree. The operator
+// a * b calls it.
 //
 // Syntax:
 //           p = times(a, b);
@@ -15,12 +16,13 @@
 //
 // See also: plus, rdivide, operators
 
-// Authors:       Claude Sonnet 5.5, Claude Opus 5.5
+// Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Claude Sonnet 5.6
 // Written:       29-September-2026
-// Last update:   02-December-2026
+// Last update:   24-December-2026
 // Reviewed:      ---
 
 // CORA.cpp only: the algorithm behind an operator of Expr
+// CORALean: Global/ExprFloat.lean
 // CORA.cpp: coracpp/expr/build
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
@@ -47,8 +49,8 @@ Expr times(const Expr &a, const Expr &b) {
     if (ExprMaker::is_const(b, 1)) {
         return a;
     }
-    // 4. two constants multiply
-    if (ExprMaker::is_const(a) && ExprMaker::is_const(b)) {
+    // 4. two constants multiply where the result is exact
+    if (ExprMaker::multiplies_exactly(a, b)) {
         return Expr(ExprMaker::node(a).value * ExprMaker::node(b).value);
     }
     // 5. else a product node

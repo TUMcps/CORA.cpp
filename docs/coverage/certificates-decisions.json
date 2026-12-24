@@ -1781,16 +1781,6 @@
     "Float.Zonotope.linComb_outer"
    ]
   },
-  "zonotope.isIntersecting": {
-   "status": "proven",
-   "reason": "through the interface instance, whose verdict is `Float.step_disjointBox`; `Float.step_disjointBox_sound` states what a sound result is",
-   "lean": [
-    "Float.step_disjointBox"
-   ],
-   "theorems": [
-    "Float.step_disjointBox_sound"
-   ]
-  },
   "zonotope.isIntersectingApprox": {
    "status": "proven",
    "reason": "the box test: disjoint is certain",
@@ -1995,18 +1985,16 @@
   },
   "global.exprSubstitute": {
    "status": "proven",
-   "reason": "substituteFloat folds constants at nearest; the substituted tree evaluates as the original at the substituted states where no fold of two constants rounds",
+   "reason": "substituteFloat folds two constants only where the result is exact; the substituted tree evaluates as the original at the substituted states",
    "lean": [
-    "ExprData.substituteFloat",
-    "ExprData.substituteExact"
+    "ExprData.substituteFloat"
    ],
    "theorems": [
     "ExprData.eval_substituteFloat"
    ],
    "flags": [
     "dtype:dops.guaranteed"
-   ],
-   "limits": "where no fold of two constants rounds"
+   ]
   },
   "nonlinearSys.thirdOrder": {
    "status": "proven",
@@ -2480,6 +2468,51 @@
    ],
    "limits": "lists as CORA's options.list: every ordered triple of generators once, one column per unordered triple"
   },
+  "global.linprogScale": {
+   "status": "proven",
+   "reason": "the rows scaled by powers of two have the same feasible set",
+   "lean": [
+    "LinProg.scaleRows"
+   ],
+   "theorems": [
+    "LinProg.scaleRows_feasible"
+   ]
+  },
+  "taylm.fromInterval": {
+   "status": "proven",
+   "reason": "the handler runs `Interval.taylm`, whose models contain the box",
+   "lean": [
+    "Float.Interval.taylm"
+   ],
+   "theorems": [
+    "Float.Interval.taylm_contains"
+   ]
+  },
+  "floatPrimitives.directed": {
+   "status": "proven",
+   "reason": "for finite binary64 operands add, sub and mul up and down are the neighbouring doubles of the exact result, `div_down` is below the quotient and `widen` is outward; overflow is outside of the theorems",
+   "lean": [
+    "Float.addUpNear",
+    "Float.addDownNear",
+    "Float.subUpNear",
+    "Float.subDownNear",
+    "Float.mulUpNear",
+    "Float.mulDownNear",
+    "Float.divDownNear",
+    "Float.widenNear"
+   ],
+   "theorems": [
+    "Float.addUpNear_isLeastAbove",
+    "Float.addDownNear_isGreatestBelow",
+    "Float.subUpNear_isLeastAbove",
+    "Float.subDownNear_isGreatestBelow",
+    "Float.mulUpNear_isLeastAbove",
+    "Float.mulDownNear_isGreatestBelow",
+    "Float.divDownNear_le",
+    "Float.widenNear_outer"
+   ],
+   "limits": "finite operands, no overflow"
+  },
   "polytope.conZonotopeBox": {
    "status": "proven",
    "reason": "The constrained zonotope holds the intersection of the polytope and the box.",
@@ -2564,7 +2597,8 @@
   "neuralNetwork.evaluate": null,
   "nnLayer.evaluatePolyZonotope": null,
   "nnLayer.evaluateZonotope": null,
-  "polytope.compactRows": null
+  "polytope.compactRows": null,
+  "global.expr": null
  },
  "variants": {
   "global.trajectory": [
@@ -2659,6 +2693,57 @@
      "HalfspaceRows.normalizeRowsFloat"
     ]
    }
+  ],
+  "global.expr": [
+   {
+    "literal": "trees",
+    "status": "proven",
+    "reason": "the trees of the program: every constructor has the value of its operation and `diffFloat` is the derivative where the expression is regular",
+    "lean": [
+     "ExprData.plusFloat",
+     "ExprData.minusFloat",
+     "ExprData.timesFloat",
+     "ExprData.rdivideFloat",
+     "ExprData.negFloat",
+     "ExprData.powIntFloat",
+     "ExprData.powRealFloat",
+     "ExprData.diffFloat"
+    ],
+    "theorems": [
+     "ExprData.eval_plusFloat",
+     "ExprData.eval_minusFloat",
+     "ExprData.eval_timesFloat",
+     "ExprData.eval_rdivideFloat",
+     "ExprData.eval_negFloat",
+     "ExprData.eval_powIntFloat",
+     "ExprData.eval_powRealFloat",
+     "ExprData.diffFloat_hasDerivAt"
+    ]
+   },
+   {
+    "literal": "points",
+    "status": "unproven",
+    "reason": "values at points and matrices: `evalMatrixFloat`, `jacobianFloat`, `secondDerivativesFloat`, `thirdDerivativesFloat` have no theorem",
+    "lean": [
+     "ExprData.evalMatrixFloat"
+    ]
+   },
+   {
+    "literal": "boxes",
+    "status": "unproven",
+    "reason": "the ranges over boxes are taken by ExprData's own rules",
+    "lean": [
+     "ExprData.encloseFloat"
+    ]
+   },
+   {
+    "literal": "system",
+    "status": "unproven",
+    "reason": "the derivatives of a system: `jacobianFloat`, `secondDerivativesFloat`, `thirdDerivativesFloat` have no theorem",
+    "lean": [
+     "ExprData.jacobianFloat"
+    ]
+   }
   ]
  },
  "row_limits": {
@@ -2707,6 +2792,11 @@
   "contSet/polytope/representsa_": "'emptySet' and 'fullspace'; the other types are structural tests without a proof ('conHyperplane' answers as the proven test for one equality row and exactly opposite rows, and also accepts rows within tol)",
   "specification/atomicProposition/evaluatePoint": "a box as the proposition's set and box operands, without a tolerance scope: with a tolerance a 'false' is no proof",
   "specification/atomicProposition/canBeFalse": "a box as the proposition's set and box operands, without a tolerance scope: with a tolerance a 'false' is no proof",
+  "contSet/contSet/and_": "two intervals or two polytopes in halfspace form; the intersection of zonotopes is another algorithm than the oracle's",
+  "contSet/contSet/center": "sets of Interval and Zonotope",
+  "contSet/contSet/contains_": "points and intervals in intervals; intervals and zonotopes in polytopes",
+  "contSet/contSet/isIntersecting": "two intervals",
+  "contSet/contSet/isIntersecting_": "two intervals",
   "contSet/polytope/conZonotope": "method \"exact:supportFunc\" (the default; \"exact:vertices\" has no certificate): the certificate is for P and the box B = Polytope::interval, which contSet/polytope/interval certifies to hold P",
   "contSet/polytope/conPolyZono": "the certificate is for P and the box B = Polytope::interval, which contSet/polytope/interval certifies to hold P",
   "contSet/polytope/polyZonotope": "relative to the vertices: those of a vertex form; the vertices of a halfspace form are computed without a certificate",

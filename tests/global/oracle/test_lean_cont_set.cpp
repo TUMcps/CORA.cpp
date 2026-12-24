@@ -1,13 +1,15 @@
-// test_lean_cont_set - the operations every set has (ContSet) on an interval and a zonotope
+// test_lean_cont_set - the operations every set has (ContSet) on intervals, zonotopes, polytopes
 //
 // The CORALean oracle serves them per class (`interval.*`, `zonotope.*`); the generic entry of
 // CORA.cpp must give the same numbers as the class's own. The oracle has no `zonotope.minkDiff`:
 // the property tests of tests/sets/cont_set cover it. `zonotope.enlarge`, `zonotope.minus` and
 // the two `projectOnHyperplane` come with the oracles of batch 5; an older oracle skips them.
+// Polytopes go through the generic entry too, each operation in the form (rows or vertices) that
+// the oracle serves it for.
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       03-November-2026
-// Last update:   19-November-2026
+// Last update:   24-December-2026
 // Reviewed:      ---
 
 // ORACLE: contSet/@contSet/center.m
@@ -34,6 +36,7 @@
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
+#include "cora/global/linprog.h"
 #include "cora/global/oracle/interval.h"
 #include "cora/global/oracle/polytope.h"
 #include "cora/global/oracle/zonotope.h"
@@ -84,6 +87,20 @@ void aux_check_projected(const Interval &mine, const lean::Interval &theirs) {
 
 const ContSet &aux_set(const Interval &I) { return I; }
 const ContSet &aux_set(const Zonotope &Z) { return Z; }
+const ContSet &aux_set(const Polytope &P) { return P; }
+
+/// Six points of 3 dimensions on the axes, stretched: all of them extreme.
+Polytope aux_vertex_set(oracle::Random &rnd) {
+    const Tensor d = rnd.vector(3).abs() + 0.5;
+    return Polytope(Tensor::concat({d.diag(), d.diag() * -1.0}, 0));
+}
+
+/// The box |x| <= 2 and two random rows with offset 3: nonempty and bounded.
+Polytope aux_halfspaces(oracle::Random &rnd) {
+    const Tensor eye = Tensor::eye(3), negative = eye * 0.0 - eye;
+    return {Tensor::concat({eye, negative, rnd.matrix(2, 3)}, 0),
+            Tensor::concat({Tensor::ones({6}) * 2.0, Tensor::ones({2}) * 3.0}, 0)};
+}
 
 /// Sets of 4 dimensions (from `make`) with unit normals: the axes, and (1/2, 1/2, 1/2, 1/2) in
 /// which the sum of squares is exact.
@@ -330,6 +347,34 @@ int main() {
         }
     });
 
+    // the generic entry on polytopes, in the form each operation of the oracle takes
+    oracle::run("polytopeOfRows", [](oracle::Random &rnd) {
+        const Polytope P = aux_halfspaces(rnd), Q = aux_halfspaces(rnd);
+        oracle::check("polytope.and", cora::sets::detail::intersect_impl(P, Q).as<Polytope>(),
+                      lean::Polytope(P).intersect(Q));
+        const Tensor v = rnd.vector(3);
+        oracle::check("polytope.minus", aux_set(P).minus(v.squeeze(-1)).as<Polytope>(),
+                      lean::Polytope(P).minus(v));
+        const std::vector<int64_t> dims{3, 0, 4};
+        oracle::check("polytope.projectHighDim",
+                      aux_set(P).project_high_dim(5, dims).as<Polytope>(),
+                      lean::Polytope(P).project_high_dim(5, dims));
+    });
+    // bounded sets given by their vertices
+    oracle::run("polytopeOfVertices", [](oracle::Random &rnd) {
+        const LinProgCheckScope checked("on");
+        const Polytope P = aux_vertex_set(rnd);
+        test::check(aux_set(P).is_bounded() == lean::Polytope(P).is_bounded(), "isBounded");
+        oracle::check("polytope.isFullDim", aux_set(P).is_full_dim(0.0),
+                      lean::Polytope(P).is_full_dim());
+        oracle::check("polytope.interval", aux_set(P).interval(), lean::Polytope(P).interval());
+        const Tensor dir = rnd.direction(3);
+        oracle::check("polytope.supportFunc", aux_set(P).support_function(dir).data()[0],
+                      lean::Polytope(P).support_function(dir));
+        const Tensor M = rnd.matrix(3, 3);
+        oracle::check("polytope.mtimes", aux_set(P).linear_map(M).as<Polytope>(),
+                      lean::Polytope(P).linear_map(M));
+    });
     // the generic entry: the interval enclosure of an interval and a zonotope
     oracle::run("interval", [&](oracle::Random &rnd) {
         for (const auto &[n, m] : sizes) {

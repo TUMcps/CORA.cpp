@@ -4,7 +4,9 @@
 // contains the second derivative over the box, by interval arithmetic. The symmetric derivatives
 // are derived on the first call, each pair once; an entry that is identically 0 is skipped (none).
 //
-// Raises Error::dimension_mismatch if a box is no column of the right dimension.
+// Raises Error::dimension_mismatch if a box is no column of the right dimension, and
+// Error::out_of_domain unless f and g are twice differentiable on the whole box, as for
+// NonlinearSys::hessian_enclosure.
 //
 // Syntax:
 //           [Hf, Hg] = sys.hessian_enclosure(x, y, u);
@@ -22,12 +24,13 @@
 //
 // See also: jacobian, NonlinearSys::hessian_enclosure
 
-// Authors:       Claude Sonnet 5.5
+// Authors:       Claude Sonnet 5.5, Claude Sonnet 5.6
 // Written:       11-November-2026
-// Last update:   02-December-2026
+// Last update:   24-December-2026
 // Reviewed:      ---
 
 // CORA.cpp only: a member of NonlinDASys, split from nonlin_das_sys.cpp
+// CORALean: Global/ExprDiffFloatHasDerivAt.lean
 // CORA.cpp: coracpp/nonlinDASys/hessian_enclosure
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
@@ -38,6 +41,7 @@
 #include "cora/global/settings.h"
 #include "dynamics/nonlin_das_sys/private/priv_second.h" // IWYU pragma: keep
 #include "dynamics/nonlin_das_sys/private/priv_validate_points.h"
+#include "dynamics/nonlinear_sys/private/priv_domain.h"
 
 #include <cstddef>
 #include <cstdint>
@@ -93,16 +97,20 @@ std::pair<Hessians, Hessians> NonlinDASys::hessian_enclosure(const Range &x, con
         aux_check_inputs(x, y, u, n_, p_, m_);
     }
 
-    // 1. the number of variables
+    // 1. f and g must be twice differentiable on the whole box
+    const std::vector<Range> z = variables(x, y, u);
+    priv_check_twice_derivable(f_, z);
+    priv_check_twice_derivable(g_, z);
+    // 2. the number of variables
     const int64_t d = n_ + p_ + m_;
-    // 2. the second derivatives, derived on first use: only systems that need them pay
+    // 3. the second derivatives, derived on first use: only systems that need them pay
     std::call_once(second_->once,
                    [&] { second_->H = aux_second_derivatives(jacobian_, n_ + p_, d); });
-    // 3. their enclosures over the box
-    const Hessians all = Expr::enclose_nonzero(second_->H, variables(x, y, u));
-    // 4. the first n rows are those of f, the rest those of g
+    // 4. their enclosures over the box
+    const Hessians all = Expr::enclose_nonzero(second_->H, z);
+    // 5. the first n rows are those of f, the rest those of g
     const auto split = all.begin() + std::ptrdiff_t(n_ * d * d);
-    // 5. the Hessians of f and of g
+    // 6. the Hessians of f and of g
     return {Hessians(all.begin(), split), Hessians(split, all.end())};
 }
 
