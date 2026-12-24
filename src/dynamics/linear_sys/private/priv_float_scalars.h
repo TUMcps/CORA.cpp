@@ -112,7 +112,7 @@ inline double priv_float_norm_upper_bound(const sets::Interval &M) {
 inline sets::Interval priv_float_smul(const sets::Interval &M, double lo, double hi) {
     const Tensor a = Tensor::like(M.inf(), {lo}, {1, 1}), b = Tensor::like(M.inf(), {hi}, {1, 1});
     // a zero factor here may be a rounded-down coefficient, no exact zero: 0 * Inf stays NaN
-    const auto [inf, sup] = sets::priv_times(M.inf(), M.sup(), a, b, false);
+    const auto [inf, sup] = sets::priv_times_nan(M.inf(), M.sup(), a, b);
     return sets::Interval::matrix(inf, sup);
 }
 

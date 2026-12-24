@@ -1,17 +1,16 @@
 // priv_times - the entrywise product of two intervals
 //
-// A NaN operand gives NaN; the NaN of 0 * Inf is taken as 0, or kept without zero_times_inf.
+// A NaN operand gives NaN; priv_times takes the NaN of 0 * Inf as 0, priv_times_nan keeps it.
 //
 // Syntax:
 //           auto [lo, hi] = priv_times(a_inf, a_sup, b_inf, b_sup);
+//           auto [lo, hi] = priv_times_nan(a_inf, a_sup, b_inf, b_sup);
 //
 // Inputs:
 //           a_inf - lower bounds of the first factor (batch..., n)
 //           a_sup - upper bounds of the first factor (batch..., n)
 //           b_inf - lower bounds of the second factor (batch..., n), broadcast against the first
 //           b_sup - upper bounds of the second factor (batch..., n), broadcast against the first
-//
-//           zero_times_inf - whether a corner 0 * Inf is 0 (else NaN); default true
 //
 // Outputs:
 //           lo - lower bounds of the hull of the four corner products (batch..., n)
@@ -52,20 +51,10 @@ Tensor aux_any_nan(const Tensor &a, const Tensor &b, const Tensor &c, const Tens
     return a.isnan().maximum(b.isnan()).maximum(c.isnan().maximum(d.isnan()));
 }
 
-} // namespace
-
-
-// ===========================================  MAIN  =========================================== //
-
-Tensor priv_keep_nan(const Tensor &a, const Tensor &b, const Tensor &c, const Tensor &d,
-                     const Tensor &r) {
-    // 1. where an operand is NaN the sum of the operands, which is NaN; elsewhere the result
-    return Tensor::where(aux_any_nan(a, b, c, d), a + b + c + d, r);
-}
-
-std::pair<Tensor, Tensor> priv_times(const Tensor &a_inf, const Tensor &a_sup, const Tensor &b_inf,
-                                     const Tensor &b_sup, bool zero_times_inf) {
-    const auto corner = [&](const Tensor &a, const Tensor &b) {
+/// The hull of the four corner products; a corner 0 * Inf is 0 with zero_times_inf, else NaN.
+std::pair<Tensor, Tensor> aux_times(const Tensor &a_inf, const Tensor &a_sup, const Tensor &b_inf,
+                                    const Tensor &b_sup, bool zero_times_inf) {
+    const auto corner = [zero_times_inf](const Tensor &a, const Tensor &b) {
         return zero_times_inf ? aux_corner(a, b) : a.multiply(b);
     };
     // 1. the corner products of the lower bound of a
@@ -83,6 +72,29 @@ std::pair<Tensor, Tensor> priv_times(const Tensor &a_inf, const Tensor &a_sup, c
     }
     // 5. else a NaN corner stays as well
     return {priv_keep_nan(c1, c2, c3, c4, low), priv_keep_nan(c1, c2, c3, c4, high)};
+}
+
+} // namespace
+
+
+// ===========================================  MAIN  =========================================== //
+
+Tensor priv_keep_nan(const Tensor &a, const Tensor &b, const Tensor &c, const Tensor &d,
+                     const Tensor &r) {
+    // 1. where an operand is NaN the sum of the operands, which is NaN; elsewhere the result
+    return Tensor::where(aux_any_nan(a, b, c, d), a + b + c + d, r);
+}
+
+std::pair<Tensor, Tensor> priv_times(const Tensor &a_inf, const Tensor &a_sup, const Tensor &b_inf,
+                                     const Tensor &b_sup) {
+    // 1. a corner 0 * Inf is 0
+    return aux_times(a_inf, a_sup, b_inf, b_sup, true);
+}
+
+std::pair<Tensor, Tensor> priv_times_nan(const Tensor &a_inf, const Tensor &a_sup,
+                                         const Tensor &b_inf, const Tensor &b_sup) {
+    // 1. a corner 0 * Inf stays NaN
+    return aux_times(a_inf, a_sup, b_inf, b_sup, false);
 }
 
 } // namespace cora::sets
