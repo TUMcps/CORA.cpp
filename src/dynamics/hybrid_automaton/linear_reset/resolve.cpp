@@ -43,6 +43,7 @@
 #include <cstddef>
 #include <cstdint>
 #include <optional>
+#include <ranges>
 #include <string>
 #include <vector>
 
@@ -98,11 +99,11 @@ void aux_sum_slots(Tensor &A, Tensor &Bg, const std::optional<Tensor> &B,
     for (const auto &binds : input_binds) {
         slot += int64_t(binds.size());
     }
-    for (auto binds = input_binds.rbegin(); binds != input_binds.rend(); ++binds) {
+    for (const std::vector<InputBind> &binds : std::views::reverse(input_binds)) {
         Tensor A_part = A.zeros_like(), B_part = Bg.zeros_like();
-        for (auto b = binds->rbegin(); b != binds->rend(); ++b) {
+        for (const InputBind &b : std::views::reverse(binds)) {
             --slot;
-            aux_add_slot(A_part, B_part, B->slice(1, slot, slot + 1), *b, outputs, G);
+            aux_add_slot(A_part, B_part, B->slice(1, slot, slot + 1), b, outputs, G);
         }
         A = A_part + A;
         Bg = B_part + Bg;

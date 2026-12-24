@@ -43,7 +43,6 @@
 #include <cstdint>
 #include <optional>
 #include <string>
-#include <variant>
 #include <vector>
 
 using namespace cora;
@@ -81,6 +80,7 @@ Json aux_ints(const std::vector<int64_t> &v) {
 /// The indices 0 to n - 1.
 std::vector<int64_t> aux_range(int64_t n) {
     std::vector<int64_t> out;
+    out.reserve(static_cast<std::size_t>(n));
     for (int64_t i = 0; i < n; ++i) {
         out.push_back(i);
     }
@@ -141,6 +141,7 @@ void aux_synchronize(oracle::Random &rnd) {
             // a column of B is the offset of the sum of resets with that column as c
             for (int64_t j = 0; j < 2; ++j) {
                 std::vector<Tensor> column;
+                column.reserve(resets.size());
                 for (const LinearReset &r : resets) {
                     column.push_back(r.B()->slice(1, j, j + 1).squeeze(1));
                 }

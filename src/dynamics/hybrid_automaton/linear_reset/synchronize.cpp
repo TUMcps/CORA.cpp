@@ -39,6 +39,7 @@
 #include <cstddef>
 #include <cstdint>
 #include <optional>
+#include <ranges>
 #include <vector>
 
 namespace cora::dynamics {
@@ -84,10 +85,10 @@ LinearReset LinearReset::synchronize(const std::vector<LinearReset> &resets,
     const int64_t q = resets.front().post_state_dim(), m = resets.front().input_dim();
     Tensor A = resets.front().A().zeros_like(), B = A.zeros_like({q, m}), c = A.zeros_like({q});
     // 2. the matrices of all resets added, nested to the right: r_0 + (r_1 + ... + r_k)
-    for (auto r = resets.rbegin(); r != resets.rend(); ++r) {
-        A = r->A() + A;
-        B = r->B() ? *r->B() + B : B;
-        c = r->c() ? *r->c() + c : c;
+    for (const LinearReset &r : std::views::reverse(resets)) {
+        A = r.A() + A;
+        B = r.B() ? *r.B() + B : B;
+        c = r.c() ? *r.c() + c : c;
     }
     // 3. the identity on the states that no component maps
     A = id_states.empty() ? A : A + aux_identity_part(A, q, id_states);
