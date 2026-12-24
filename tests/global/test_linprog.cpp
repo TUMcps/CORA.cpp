@@ -762,6 +762,42 @@ void scaled_rows() {
     check(exact && out.Aeq[4] == 0.0 && out.beq[2] == 0.0, "scaled rows: exact at the limits");
 }
 
+/// Checked, a NaN or an infinity in any part of the data gives no bound, point or emptiness; the
+/// same program without it is bounded. An infinite bound of a variable is no bound.
+void data_not_finite() {
+    LinProg box;
+    box.n = 2;
+    box.Aineq = {1.0, 1.0};
+    box.bineq = {1.0};
+    box.Aeq = {1.0, -1.0};
+    box.beq = {0.0};
+    box.lb = {0.0, 0.0};
+    box.ub = {1.0, 1.0};
+    const auto claims_nothing = [](const LinProgResult &q) {
+        return q.lower == -kInf && q.upper == kInf && !q.feasible && !q.empty;
+    };
+    check(std::isfinite(linprog(box, {{1.0, 0.0}}, true).front().lower), "finite data: bounded");
+    const double nan = std::numeric_limits<double>::quiet_NaN();
+    for (const double bad : {nan, kInf, -kInf}) {
+        for (std::vector<double> LinProg::*at :
+             {&LinProg::Aineq, &LinProg::bineq, &LinProg::Aeq, &LinProg::beq}) {
+            LinProg wrong = box;
+            (wrong.*at)[0] = bad;
+            check(claims_nothing(linprog(wrong, {{1.0, 0.0}}, true).front()), "a row not finite");
+        }
+        check(claims_nothing(linprog(box, {{bad, 0.0}}, true).front()), "a cost not finite");
+        check(claims_nothing(linprog(box, {bad, 0.0}, {0.0}, {{1.0}}, true).front()),
+              "G not finite");
+        check(claims_nothing(linprog(box, {1.0, 0.0}, {bad}, {{1.0}}, true).front()),
+              "c not finite");
+    }
+    for (std::vector<double> LinProg::*at : {&LinProg::lb, &LinProg::ub}) {
+        LinProg wrong = box;
+        (wrong.*at)[0] = nan;
+        check(claims_nothing(linprog(wrong, {{1.0, 0.0}}, true).front()), "a NaN bound");
+    }
+}
+
 } // namespace
 
 
@@ -778,6 +814,7 @@ int main() {
     hard_paths();
     extreme_coefficients();
     scaled_rows();
+    data_not_finite();
     return test::finish("linprog");
 }
 
