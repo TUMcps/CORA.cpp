@@ -12,6 +12,12 @@
   "coracpp/conZonotope/interval_tight": {
    "description": "Interval of a constrained zonotope that keeps the constraints, by Fourier-Motzkin passes in floating point"
   },
+  "coracpp/expr/peak_ranges": {
+   "description": "Ranges of sine and cosine by their peaks, of integer powers by squaring and of roots of the ends, as the Taylor models and the activation boxes take them (Taylm.rangeTrig_mem for sine and cosine with an enclosure of pi; at nearest pi is one double, not claimed sound for large arguments)"
+  },
+  "coracpp/expr/range_arithmetic": {
+   "description": "Sum, difference, product, scaling and square of ranges of tensors"
+  },
   "coracpp/expr/build": {
    "description": "Symbolic expressions of the state: constructors, operators and elementary functions"
   },
@@ -631,7 +637,9 @@
     "src/global/verbose.cpp",
     "include/cora/global/registry.h",
     "src/global/registry.cpp",
-    "src/global/operators.cpp"
+    "src/global/operators.cpp",
+    "src/global/expr/to_string.cpp",
+    "src/global/expr/to_json.cpp"
    ]
   },
   {
