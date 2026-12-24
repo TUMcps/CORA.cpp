@@ -25,9 +25,9 @@
 //    [2] A. Girard, C. Le Guernic, O. Maler. "Efficient computation of reachable sets of linear
 //        time-invariant systems with inputs", HSCC 2006, LNCS 3927, pp. 257-271.
 
-// Authors:       Claude Sonnet 5.5
+// Authors:       Claude Sonnet 5.5, Claude Sonnet 5.6
 // Written:       06-November-2026
-// Last update:   22-December-2026
+// Last update:   24-December-2026
 // Reviewed:      ---
 
 // CORA authors: Matthias Althoff, Mark Wetzlinger
@@ -48,6 +48,7 @@
 #include "dynamics/linear_sys/private/priv_block.h"
 #include "dynamics/linear_sys/private/priv_taylor_lin_sys.h"
 
+#include <optional>
 #include <vector>
 
 namespace cora::dynamics {
@@ -74,6 +75,18 @@ struct StepAlgorithm {
     int taylor_terms, zonotope_order;
     bool wrapping_free;
 };
+
+/// An input set and constant input with the center of the set moved into the constant input.
+struct CenteredInput {
+    std::optional<sets::Zonotope> U;
+    std::optional<Tensor> u;
+};
+
+/// The input set U - center(U) and the constant input u + center(U); both unchanged where the
+/// center of U is 0 or there is no U. A step takes the solution of the set for the whole step,
+/// which holds the earlier times only if 0 is in the set.
+CenteredInput priv_center_input(const std::optional<sets::Zonotope> &U,
+                                const std::optional<Tensor> &u);
 
 /// The step options of "standard" or "wrapping_free"; the others (their steps are not those of
 /// init_reach and post) are refused with Error::not_supported, naming the operation.
