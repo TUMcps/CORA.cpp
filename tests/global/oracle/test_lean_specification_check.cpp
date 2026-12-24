@@ -164,6 +164,11 @@ int main() {
                 }
             }
         }
+        // two unsafe rows apart from the set only jointly: no single row separates them
+        const Tensor A({{-1.0, 0.0}, {0.0, -1.0}}), b({-1.0, -1.0});
+        const Zonotope across(Tensor({0.75, 0.75}), Tensor::from_data({0.75, -0.75}, {1, 2}));
+        test::check(Specification::unsafe_set(Polytope(A, b)).check(across),
+                    "specification.check: apart from a set of two rows");
         test::check(proved > 0 && proved < total,
                     "specification.check: the oracle proves some of the cases and not others");
     });

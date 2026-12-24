@@ -302,6 +302,13 @@ int main() {
                                     priv_krylov_error_bound(s, mu_A, order, tf, 10), r.bound);
                 test::oracle::check("ok " + what, priv_krylov_order_ok(s, mu_A, order, tf, tol, 10),
                                     r.ok);
+                // a tolerance a little below the bound: not met
+                if (std::isfinite(r.bound) && r.bound > 0) {
+                    const double below = r.bound / 1.5;
+                    test::oracle::check(
+                        "below " + what, priv_krylov_order_ok(s, mu_A, order, tf, below, 10),
+                        lean::Krylov::error_bound(pr.A, pr.c, order, tf, below, kBreakdown).ok);
+                }
             }
         }
     });
@@ -331,6 +338,16 @@ int main() {
                 test::oracle::check("nu " + what, s.state.nu, r.nu);
                 test::oracle::check("V " + what, aux_basis(s.state, n, s.order), r.V);
                 test::oracle::check("H " + what, aux_hessenberg(s.state, s.order), r.H);
+                // the search with a tolerance a little below the bound found
+                if (std::isfinite(r.bound) && r.bound > 0) {
+                    const double below = r.bound / 1.5;
+                    const KrylovSearch t = priv_krylov_search(A, pr.c.data(), k0, step, tf, below,
+                                                              n + 1, 10, kBreakdown);
+                    const lean::KrylovSubspace u =
+                        lean::Krylov::subspace(pr.A, pr.c, k0, step, tf, below, kBreakdown);
+                    test::oracle::check("order below " + what, t.order, int64_t(u.order));
+                    test::oracle::check("ok below " + what, t.ok, u.ok);
+                }
                 // the V (n, order) and H (order, order) that reach uses
                 const auto [V, H] = priv_krylov_basis(s.state, n, s.order);
                 test::oracle::check("basis V " + what, Tensor::from_data(V, {n, s.order}),

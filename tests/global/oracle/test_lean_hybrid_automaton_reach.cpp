@@ -30,6 +30,8 @@
 #include "cora/dynamics/hybrid_automaton/hybrid_automaton.h"
 #include "cora/dynamics/hybrid_automaton/location/location.h"
 #include "cora/dynamics/hybrid_automaton/transition/transition.h"
+#include "cora/dynamics/nonlinear_sys/nonlinear_sys.h"
+#include "cora/global/expr.h"
 #include "cora/global/oracle/hybrid_automaton.h"
 #include "cora/global/tensor/tensor.h"
 #include "cora/sets/polytope/polytope.h"
@@ -50,6 +52,7 @@
 using namespace cora;
 using namespace cora::sets;
 using namespace cora::dynamics;
+using cora::tensor::Expr;
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
@@ -222,6 +225,43 @@ std::vector<Spec> aux_flow_specs(double flow, bool bounded) {
     return specs;
 }
 
+/// reach with a step size per location and flows that name the step of their location.
+void aux_steps_per_location() {
+    const HybridAutomaton HA = aux_build(aux_flow_specs(-1.0, false));
+    const Zonotope R0(Tensor::from_data({0.25, 0.0}, {2}),
+                      Tensor::from_data({0.0625, 0.0, 0.0, 0.0}, {2, 2}));
+    const alg::HybridStandard alg{
+        .time_step = {0.25, 0.125},
+        .flow = {alg::Standard{.time_step = 0.25}, alg::Standard{.time_step = 0.125}}};
+    test::check(HA.reach({.initial_set = R0, .t_final = 1.0}, alg).branches.size() == 2,
+                "hybridAutomaton.reach: a step size per location");
+}
+
+/// reach of the nonlinear flow x' = (-1, 0) into the halfspace guard x_1 >= 1 of the invariant
+/// x_1 <= 1, the flow checked: no hyperplane, so the jump is taken.
+void aux_halfspace_guard() {
+    const NonlinearSys flow(
+        [](const std::vector<Expr> &x, const std::vector<Expr> &) {
+            return std::vector<Expr>{0 * x[0] - 1, 0 * x[1]};
+        },
+        2, 0);
+    const Tensor I = Tensor::eye(2);
+    const std::vector<Location> locations{
+        Location("in", aux_halfspace({1, 0}, 1.0),
+                 {Transition(aux_halfspace({-1, 0}, -1.0),
+                             LinearReset(I, std::nullopt, Tensor::zeros({2})), 1)},
+                 flow),
+        Location("out", Polytope::inf(2), {}, flow)};
+    const Zonotope R0(Tensor::from_data({1.1, 0.0}, {2}), I * 0.02);
+    alg::HybridStandard alg{.time_step = {0.05}};
+    alg.guard_intersect = alg::NondetGuard{{alg::Enclose::box}, alg::CutBox::fm, 4};
+    alg.check_flow = true;
+    test::check(HybridAutomaton("halfspace", locations)
+                        .reach({.initial_set = R0, .t_final = 0.2}, alg)
+                        .branches.size() == 2,
+                "hybridAutomaton.reach: the jump of a halfspace guard");
+}
+
 } // namespace
 
 
@@ -232,6 +272,8 @@ int main() {
         return 0;
     }
     test::oracle::run("hybridAutomaton.reach", [](test::oracle::Random &rnd) {
+        aux_steps_per_location();
+        aux_halfspace_guard();
         std::size_t stays = 0, sets = 0;
         // small random automata: three locations, two guards of the first, a step size 1/8 and 1/16
         for (const double dt : {0.125, 0.0625}) {

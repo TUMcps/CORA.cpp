@@ -275,6 +275,14 @@ System circle_system() {
     });
 }
 
+/// x' = 1 + y / 100, 0 = y + y^2 / 10 - exp(4 x): y grows over a long step by more than the margin
+/// of its box, and the bound of y depends on that box.
+System growing_system() {
+    return aux_system(1, 0, 1, [](const Vars &x, const Vars &y, const Vars &) {
+        return std::pair{Vars{0.01 * y[0] + 1}, Vars{y[0] + 0.1 * y[0] * y[0] - exp(4 * x[0])}};
+    });
+}
+
 /// A two-bus power flow with trigonometric equations and a load input.
 System flow_system() {
     return aux_system(2, 1, 2, [](const Vars &x, const Vars &y, const Vars &u) {
@@ -305,6 +313,11 @@ int main() {
                     Tensor::from_data({0.2, 0.1}, {2}),
                     Zonotope(Tensor::from_data({0.1}, {1}), Tensor::from_data({0.02}, {1, 1})),
                     Tensor::from_data({0.25}, {1}), 4, {.time_step = 0.02, .zonotope_order = 3});
+        // the bound of y over the first pass leaves the box the states were computed with
+        aux_compare("growing", growing_system(),
+                    Zonotope(Tensor::from_data({0.0}, {1}), Tensor::from_data({0.01}, {1, 1})),
+                    Tensor::from_data({1.0}, {1}), std::nullopt, Tensor::zeros({0}), 3,
+                    {.time_step = 0.2, .zonotope_order = 3});
         // the branch of the guess, and trigonometric equations
         aux_compare("circle, lower branch", circle_system(),
                     Zonotope(Tensor::from_data({0.6}, {1}), Tensor::from_data({0.01}, {1, 1})),
