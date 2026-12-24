@@ -7,11 +7,11 @@
 //           nn - the network
 //           none - per layer: its errors stay in the error interval
 //
-// See also: test_lean_nn_graph.cpp, test_lean_nn_lean_root.cpp
+// See also: test_lean_nn_graph.cpp, test_lean_nn_lean_root.cpp, test_lean_nn_points.cpp
 
 // Authors:       Claude Opus 5.6
 // Written:       23-December-2026
-// Last update:   ---
+// Last update:   24-December-2026
 // Reviewed:      ---
 
 #pragma once
@@ -38,6 +38,8 @@ std::string aux_activation(cora::nn::Activation a) {
         return "relu";
     case cora::nn::Activation::sign:
         return "sign";
+    case cora::nn::Activation::floor:
+        return "floor";
     case cora::nn::Activation::square:
         return "square";
     case cora::nn::Activation::product:

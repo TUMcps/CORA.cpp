@@ -7,11 +7,13 @@
 // each followed by a ReLU, has the oracle's center and generators (its layer kinds linear,
 // elementwiseAffine, batchNorm, avgPool and lipLinear), without the zero generators that the
 // oracle's linear layers add. The networks are built by the constructor; a dense network of
-// sigmoid and tanh activation layers runs the same way.
+// sigmoid and tanh activation layers runs the same way. The pairs of a list of layers: the oracle
+// gets the list as it is written, never the network's pairs, for the fixed cases of the pairing
+// (two linear layers or two activations in a row, an activation first) and for random lists.
 
-// Authors:       Claude Opus 5.5
+// Authors:       Claude Opus 5.5, Claude Opus 5.6
 // Written:       24-November-2026
-// Last update:   ---
+// Last update:   24-December-2026
 // Reviewed:      ---
 
 // ORACLE: nn/@neuralNetwork/neuralNetwork.m
@@ -22,6 +24,7 @@
 // ORACLE: nn/layers/linear/nnAvgPool2DLayer.m
 // ORACLE: nn/layers/linear/nnLipConstrLinearLayer.m
 // ORACLE: nn/layers/nonlinear/@nnActivationLayer/nnActivationLayer.m
+// ORACLE: coracpp/neuralNetwork/layer_pairs
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
@@ -38,6 +41,7 @@
 #include "cora/nn/layer/nonlinear/relu.h"
 #include "cora/nn/layer/nonlinear/sigmoid.h"
 #include "cora/nn/layer/nonlinear/tanh.h"
+#include "cora/nn/layer/other/composite.h"
 #include "cora/nn/neural_network/neural_network.h"
 #include "cora/nn/neural_network/options/zonotope_batch_options.h"
 #include "cora/sets/zonotope/zonotope.h"
@@ -109,6 +113,64 @@ Zonotope aux_set(oracle::Random &rnd, int64_t n, int64_t m) {
     return Zonotope(rnd.point(n) * 2.0, rnd.matrix(n, m).matrix_transpose());
 }
 
+
+// Lists of layers ---------------------------------------------------------------------------------
+
+/// A list of layers as it is written, for CORA.cpp and for the oracle, with the outputs of the
+/// oracle's layers.
+struct WrittenList {
+    std::vector<AnyLayer> mine;
+    std::vector<lean::NnLayer> theirs;
+    std::vector<int64_t> sizes;
+    int64_t n; ///< the outputs so far
+};
+
+/// Appends a layer of the kind: "linear" (to 2 to 4 outputs), "relu", "sigmoid", "tanh", or
+/// "composite", a composite of the one path linear, relu, linear, which is that path.
+void aux_append(oracle::Random &rnd, WrittenList &list, const std::string &kind) {
+    const auto linear = [&] {
+        const int64_t m = 2 + int64_t(rnd.uniform(0.0, 3.0));
+        const Tensor W = rnd.matrix(m, list.n) * 0.5, b = rnd.point(m) * 0.5;
+        list.theirs.push_back(lean::NnLayer::linear(W, b));
+        list.sizes.push_back(m);
+        list.n = m;
+        return AnyLayer(W, b);
+    };
+    // an activation at the start needs its size
+    const int64_t size = list.mine.empty() ? list.n : -1;
+    const auto activation = [&](const AnyLayer &mine, const lean::NnLayer &theirs) {
+        list.theirs.push_back(theirs);
+        list.sizes.push_back(list.n);
+        return mine;
+    };
+    if (kind == "linear") {
+        list.mine.push_back(linear());
+    } else if (kind == "relu") {
+        list.mine.push_back(activation(ReLU(size), lean::NnLayer::relu()));
+    } else if (kind == "sigmoid") {
+        list.mine.push_back(activation(Sigmoid(size), lean::NnLayer::sigmoid()));
+    } else if (kind == "tanh") {
+        list.mine.push_back(activation(Tanh(size), lean::NnLayer::tanh()));
+    } else {
+        const AnyLayer first = linear(), relu = activation(ReLU(), lean::NnLayer::relu());
+        list.mine.push_back(Composite({{first, relu, linear()}}, Aggregation::add));
+    }
+}
+
+/// The list of the kinds on a random zonotope, in CORA.cpp and in the oracle.
+void aux_check_list(oracle::Random &rnd, const std::vector<std::string> &kinds) {
+    const Zonotope Z = aux_set(rnd, 3, 2);
+    WrittenList list{{}, {}, {}, 3};
+    std::string what = "list";
+    for (const std::string &kind : kinds) {
+        aux_append(rnd, list, kind);
+        what += " " + kind;
+    }
+    const lean::Zonotope Y = lean::evaluate_network(list.theirs, lean::Zonotope(Z), "singh");
+    oracle::check(what, aux_batch(NeuralNetwork(list.mine), Z),
+                  aux_without_bias(Y, 2, list.theirs, list.sizes));
+}
+
 } // namespace
 
 
@@ -161,6 +223,36 @@ int main() {
                       aux_without_bias(lean::evaluate_network(dl, lean::Zonotope(Z), "singh"), 3,
                                        dl, {5, 5, 3, 3}));
     });
+
+    // the pairs: each case of the pairing, then random lists
+    const oracle::Tolerance rounding{
+        1e-10, "at most 12 maps of at most 4 terms of size one, summed in another order; a "
+               "sigmoid's and a tanh's line divides by the range, which magnifies that"};
+    const auto lists = [&](oracle::Random &rnd) {
+        const std::vector<std::vector<std::string>> cases{
+            {"linear", "linear", "relu"},
+            {"linear", "relu", "relu"},
+            {"relu", "linear"},
+            {"sigmoid", "tanh", "linear", "linear"},
+            {"linear", "composite", "relu"},
+            {"composite", "linear"},
+            {"linear", "composite", "linear"},
+            {"relu", "composite", "composite", "tanh"}};
+        for (const std::vector<std::string> &kinds : cases) {
+            aux_check_list(rnd, kinds);
+        }
+        // up to five layers of any kind
+        const std::vector<std::string> all{"linear", "relu", "sigmoid", "tanh", "composite"};
+        for (int trial = 0; trial < 40; ++trial) {
+            std::vector<std::string> kinds;
+            const int length = 1 + int(rnd.uniform(0.0, 5.0));
+            for (int k = 0; k < length; ++k) {
+                kinds.push_back(all[std::size_t(rnd.uniform(0.0, 5.0))]);
+            }
+            aux_check_list(rnd, kinds);
+        }
+    };
+    oracle::run("neuralNetwork.evaluate", lists, rounding);
     return test::finish("lean nn layers");
 }
 

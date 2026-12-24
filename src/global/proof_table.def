@@ -3608,6 +3608,10 @@ PROOF_ROW("coracpp/matZonotope/expm_one_param_terms", "", "matZonotope.expmOnePa
 PROOF_ROW("coracpp/neurNetContrSys/reach_poly", "", "neurNetContrSys.reachPoly")
 PROOF_ROW("coracpp/neurNetContrSys/time_grid", "", "neurNetContrSys.reach")
 PROOF_ROW(
+    "coracpp/neuralNetwork/activation_slopes",
+    "",
+    "neuralNetwork.backprop neuralNetwork.evaluateGraph")
+PROOF_ROW(
     "coracpp/neuralNetwork/crown_bab",
     "",
     "neuralNetwork.verifyCrownBab neuralNetwork.verifyReluBab neuralNetwork.verifyZonotack")
@@ -3616,7 +3620,12 @@ PROOF_ROW(
     "coracpp/neuralNetwork/crown_windows",
     "",
     "neuralNetwork.verifyCrownBab neuralNetwork.verifyReluBab neuralNetwork.verifyZonotack")
+PROOF_ROW(
+    "coracpp/neuralNetwork/evaluate_points",
+    "",
+    "neuralNetwork.backprop neuralNetwork.evaluateGraph")
 PROOF_ROW("coracpp/neuralNetwork/floor_line", "", "nnLayer.relaxation")
+PROOF_ROW("coracpp/neuralNetwork/layer_pairs", "", "neuralNetwork.evaluate")
 PROOF_ROW(
     "coracpp/neuralNetwork/lean_root_check",
     "",
@@ -5566,6 +5575,9 @@ PROOF_FILE(
     "src/nn/neural_network/private/priv_crown_windows.cpp",
     "coracpp/neuralNetwork/crown_windows")
 PROOF_FILE(
+    "src/nn/neural_network/private/priv_elementary_activations.cpp",
+    "coracpp/neuralNetwork/elementary_activations")
+PROOF_FILE(
     "src/nn/neural_network/private/priv_evaluate_factors.cpp",
     "coracpp/neuralNetwork/evaluate_factors")
 PROOF_FILE(
@@ -5589,6 +5601,9 @@ PROOF_FILE(
 PROOF_FILE(
     "src/nn/neural_network/private/priv_product_planes.cpp",
     "coracpp/neuralNetwork/product_planes")
+PROOF_FILE(
+    "src/nn/neural_network/private/priv_slopes.cpp",
+    "coracpp/neuralNetwork/activation_slopes")
 PROOF_FILE(
     "src/nn/neural_network/private/priv_softmax_line.cpp",
     "coracpp/neuralNetwork/softmax_upper_line")

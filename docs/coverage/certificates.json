@@ -7597,9 +7597,12 @@
    "status": "proven",
    "note": "the oracle builds the chain with `IntervalChain.ofReluLayers` (CORALean !1017); `backprop_ofReluLayers_outer` leaves no Encloses hypothesis",
    "tests": [
-    "tests/global/oracle/test_lean_nn_forms.cpp"
+    "tests/global/oracle/test_lean_nn_forms.cpp",
+    "tests/global/oracle/test_lean_nn_points.cpp"
    ],
    "rows": [
+    "coracpp/neuralNetwork/activation_slopes",
+    "coracpp/neuralNetwork/evaluate_points",
     "nn/neuralNetwork/backprop",
     "nn/neuralNetwork/backpropIntervalBatch"
    ]
@@ -7820,6 +7823,7 @@
     "tests/global/oracle/test_lean_nn_verify.cpp"
    ],
    "rows": [
+    "coracpp/neuralNetwork/layer_pairs",
     "coracpp/neuralNetwork/product_layer",
     "coracpp/neuralNetwork/reciprocal_layer",
     "coracpp/neuralNetwork/sign_layer",
@@ -7897,9 +7901,12 @@
    "status": "proven",
    "tests": [
     "tests/global/oracle/test_lean_nn_graph.cpp",
-    "tests/global/oracle/test_lean_nn_lean_root.cpp"
+    "tests/global/oracle/test_lean_nn_lean_root.cpp",
+    "tests/global/oracle/test_lean_nn_points.cpp"
    ],
    "rows": [
+    "coracpp/neuralNetwork/activation_slopes",
+    "coracpp/neuralNetwork/evaluate_points",
     "coracpp/neuralNetwork/lean_root_check",
     "nn/layers/evaluateZonotopeBatch",
     "nn/layers/nnCompositeLayer",
@@ -20573,6 +20580,12 @@
    ],
    "certified": true,
    "rows": {
+    "coracpp/neuralNetwork/activation_slopes": {
+     "ops": [
+      "neuralNetwork.evaluateGraph"
+     ],
+     "certified": true
+    },
     "nn/layers/evaluateZonotopeBatch": {
      "ops": [
       "neuralNetwork.evaluateGraph"
@@ -20654,6 +20667,12 @@
    ],
    "certified": true,
    "rows": {
+    "coracpp/neuralNetwork/layer_pairs": {
+     "ops": [
+      "neuralNetwork.evaluate"
+     ],
+     "certified": true
+    },
     "nn/layers/nnActivationLayer": {
      "ops": [
       "neuralNetwork.evaluate"
@@ -20738,6 +20757,29 @@
       "nnLayer.evaluatePolyZonotope:poly"
      ],
      "certified": false
+    }
+   }
+  },
+  "tests/global/oracle/test_lean_nn_points.cpp": {
+   "ops": [
+    "neuralNetwork.backprop",
+    "neuralNetwork.evaluateGraph"
+   ],
+   "certified": true,
+   "rows": {
+    "coracpp/neuralNetwork/activation_slopes": {
+     "ops": [
+      "neuralNetwork.backprop",
+      "neuralNetwork.evaluateGraph"
+     ],
+     "certified": true
+    },
+    "coracpp/neuralNetwork/evaluate_points": {
+     "ops": [
+      "neuralNetwork.backprop",
+      "neuralNetwork.evaluateGraph"
+     ],
+     "certified": true
     }
    }
   },
