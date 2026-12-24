@@ -9,7 +9,7 @@
 
 // Authors:       Claude Opus 5.5, Claude Sonnet 5.6
 // Written:       03-November-2026
-// Last update:   23-December-2026
+// Last update:   24-December-2026
 // Reviewed:      ---
 
 // CORA.cpp only: the backends of Tensor replace MATLAB's matrices.
@@ -34,6 +34,10 @@
 #include <vector>
 
 #include <Eigen/Dense>
+
+#if defined(__SSE2__) || defined(_M_X64)
+#include <xmmintrin.h>
+#endif
 
 namespace cora::host {
 
@@ -64,6 +68,31 @@ std::string aux_text(const Shape &s) {
         text += (i ? ", " : "") + std::to_string(s[i]);
     }
     return text + ")";
+}
+
+
+// Memory ------------------------------------------------------------------------------------------
+
+/// A row gather copies blocks of rows; from a source of at least kFarBytes (beyond the cache) it
+/// asks for the rows of the next block before it copies one.
+constexpr int64_t kGatherBlock = 16, kFarBytes = 1 << 20;
+
+/// Asks for the first and the last cache line of every row ix[0 .. count) of x, rows of n of which
+/// there are len; an index outside is left to the copy. A hint that changes no result.
+template <class T>
+void aux_prefetch_rows([[maybe_unused]] const T *x, [[maybe_unused]] int64_t len,
+                       [[maybe_unused]] int64_t n, [[maybe_unused]] const T *ix,
+                       [[maybe_unused]] int64_t count) {
+#if defined(__SSE2__) || defined(_M_X64)
+    for (int64_t j = 0; j < count; ++j) {
+        const auto l = static_cast<int64_t>(ix[j]);
+        if (l >= 0 && l < len) {
+            const char *row = reinterpret_cast<const char *>(x + l * n);
+            _mm_prefetch(row, _MM_HINT_T0);
+            _mm_prefetch(row + n * int64_t{sizeof(T)} - 1, _MM_HINT_T0);
+        }
+    }
+#endif
 }
 
 
@@ -932,13 +961,22 @@ Tensor::Ptr HostTensor<T>::take_along_axis(const Tensor::Impl &idx, int axis) co
             return r;
         }
         const int64_t count = out.numel() / (rows * n);
+        // the indices jump through a large source: its rows are asked for ahead of their copies
+        const bool far = len * n * int64_t{sizeof(T)} >= kFarBytes;
         for (int64_t z = 0; z < count; ++z) {
-            for (int64_t j = 0; j < rows; ++j) {
-                const int64_t l = static_cast<int64_t>(ix[z * rows + j]);
-                if (l < 0 || l >= len) {
-                    outside(l);
+            for (int64_t first = 0; first < rows; first += kGatherBlock) {
+                const int64_t next = std::min(rows, first + kGatherBlock);
+                if (far) {
+                    aux_prefetch_rows(p + z * len * n, len, n, ix + z * rows + next,
+                                      std::min(rows - next, kGatherBlock));
                 }
-                std::copy_n(p + (z * len + l) * n, n, r->p + (z * rows + j) * n);
+                for (int64_t j = first; j < next; ++j) {
+                    const int64_t l = static_cast<int64_t>(ix[z * rows + j]);
+                    if (l < 0 || l >= len) {
+                        outside(l);
+                    }
+                    std::copy_n(p + (z * len + l) * n, n, r->p + (z * rows + j) * n);
+                }
             }
         }
         return r;
