@@ -2910,10 +2910,10 @@
    "status": "proven",
    "note": "for finite binary64 operands add, sub and mul up and down are the neighbouring doubles of the exact result, `div_down` is below the quotient and `widen` is outward; overflow is outside of the theorems",
    "tests": [
-    "tests/global/oracle/test_lean_scalar_interval.cpp"
+    "tests/global/oracle/test_lean_directed_rounding.cpp"
    ],
    "rows": [
-    "coracpp/global/scalar_interval"
+    "coracpp/global/directed_rounding"
    ]
   },
   "fourValued.and": {
@@ -6492,6 +6492,7 @@
    "tests": [
     "tests/global/oracle/test_lean_block_ops.cpp",
     "tests/global/oracle/test_lean_interval_times.cpp",
+    "tests/global/oracle/test_lean_nonlin_das_sys_box.cpp",
     "tests/global/oracle/test_lean_nonlinear_sys_box.cpp",
     "tests/global/oracle/test_lean_spec_analyzers.cpp",
     "tests/global/oracle/test_lean_tensor_ops.cpp"
@@ -6499,7 +6500,9 @@
    "rows": [
     "contSet/interval/times",
     "coracpp/linearSys/block_ops",
+    "coracpp/nonlinDASys/hessian_enclosure",
     "coracpp/nonlinearSys/enclosure",
+    "coracpp/nonlinearSys/hessian_enclosure",
     "specification/onlineReachSetAnalyzer/forcePropagation",
     "specification/onlineReachSetAnalyzer/getVerdict",
     "specification/onlineReachSetAnalyzer/observeSet",
@@ -20537,6 +20540,20 @@
     }
    }
   },
+  "tests/global/oracle/test_lean_directed_rounding.cpp": {
+   "ops": [
+    "floatPrimitives.directed"
+   ],
+   "certified": true,
+   "rows": {
+    "coracpp/global/directed_rounding": {
+     "ops": [
+      "floatPrimitives.directed"
+     ],
+     "certified": true
+    }
+   }
+  },
   "tests/global/oracle/test_lean_ellipsoid.cpp": {
    "ops": [
     "ellipsoid.cartProd",
@@ -25023,6 +25040,20 @@
     }
    }
   },
+  "tests/global/oracle/test_lean_nonlin_das_sys_box.cpp": {
+   "ops": [
+    "interval.times"
+   ],
+   "certified": true,
+   "rows": {
+    "coracpp/nonlinDASys/hessian_enclosure": {
+     "ops": [
+      "interval.times"
+     ],
+     "certified": true
+    }
+   }
+  },
   "tests/global/oracle/test_lean_nonlin_das_sys_reach.cpp": {
    "ops": [
     "nonlinDASys.reach"
@@ -25103,6 +25134,12 @@
    "certified": true,
    "rows": {
     "coracpp/nonlinearSys/enclosure": {
+     "ops": [
+      "interval.times"
+     ],
+     "certified": true
+    },
+    "coracpp/nonlinearSys/hessian_enclosure": {
      "ops": [
       "interval.times"
      ],
@@ -26969,20 +27006,6 @@
     "contSet/probZonotope/sigma": {
      "ops": [
       "probZonotope.sigma"
-     ],
-     "certified": true
-    }
-   }
-  },
-  "tests/global/oracle/test_lean_scalar_interval.cpp": {
-   "ops": [
-    "floatPrimitives.directed"
-   ],
-   "certified": true,
-   "rows": {
-    "coracpp/global/scalar_interval": {
-     "ops": [
-      "floatPrimitives.directed"
      ],
      "certified": true
     }

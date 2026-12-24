@@ -1,17 +1,18 @@
-// test_lean_scalar_interval - the directed rounding of scalar_interval.h against CORALean
+// test_lean_directed_rounding - the directed rounding of doubles against CORALean
 
 // Authors:       Claude Sonnet 5.6
 // Written:       24-December-2026
 // Last update:   ---
 // Reviewed:      ---
 
-// ORACLE: coracpp/global/scalar_interval
+// ORACLE: coracpp/global/directed_rounding
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/global/json.h"
 #include "cora/global/oracle/oracle.h"
 #include "cora/global/oracle/scalars.h"
+#include "global/directed_rounding.h"
 #include "global/scalar_interval.h"
 #include "oracle_testing.h"
 #include "testing.h"
@@ -101,7 +102,7 @@ int main() {
         }
         aux_compare(a, b);
     });
-    return test::finish("lean scalar interval");
+    return test::finish("lean directed rounding");
 }
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

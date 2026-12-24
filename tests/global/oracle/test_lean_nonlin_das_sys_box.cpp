@@ -11,11 +11,12 @@
 // Last update:   ---
 // Reviewed:      ---
 
-// CORA.cpp: coracpp/nonlinDASys/hessian_enclosure
+// ORACLE: coracpp/nonlinDASys/hessian_enclosure
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/dynamics/nonlin_das_sys/nonlin_das_sys.h"
+#include "cora/global/error.h"
 #include "cora/global/expr.h"
 #include "cora/global/oracle/interval.h"
 #include "cora/global/tensor/tensor.h"
@@ -112,6 +113,21 @@ void aux_box(const NonlinDASys &sys, const std::vector<std::vector<double>> &lo,
     }
 }
 
+/// A box on which g is not differentiable is refused.
+void aux_domain() {
+    const NonlinDASys sys(
+        [](const Vars &x, const Vars &, const Vars &) { return Vars{x[0]}; },
+        [](const Vars &, const Vars &y, const Vars &u) { return Vars{atanh(y[0]) - u[0]}; }, 1, 1,
+        1);
+    const auto box = [](double lo, double hi) {
+        return Range(Tensor::from_data({lo}, {1, 1}), Tensor::from_data({hi}, {1, 1}));
+    };
+    test::check(
+        test::raises([&] { sys.hessian_enclosure(box(0.0, 1.0), box(2.0, 3.0), box(0.0, 1.0)); },
+                     Error::out_of_domain),
+        "atanh above 1 in g");
+}
+
 } // namespace
 
 
@@ -122,6 +138,7 @@ int main() {
         return 0;
     }
     const NonlinDASys sys = system();
+    aux_domain();
     oracle::run("interval.times", [&](oracle::Random &rnd) {
         // boxes of random centres and widths
         std::vector<std::vector<double>> lo, hi;

@@ -22,9 +22,9 @@ The lines of `src/` and `include/` that the instances of a category execute (a l
 
 | category | instances | counted lines | oracle | property | ported | untested | todo | suggestions | left out |
 |---|---|---|---|---|---|---|---|---|---|
-| AFF | 50 | 6783 | 6322 | 392 | 69 | 0 | 0 | 437 | 319 |
-| NLN | 12 | 6738 | 6394 | 274 | 70 | 0 | 0 | 208 | 398 |
-| AINNCS | 26 | 3236 | 3148 | 88 | 0 | 0 | 0 | 232 | 382 |
+| AFF | 50 | 6783 | 6310 | 404 | 69 | 0 | 0 | 437 | 319 |
+| NLN | 12 | 6738 | 6381 | 287 | 70 | 0 | 0 | 208 | 398 |
+| AINNCS | 26 | 3236 | 3137 | 99 | 0 | 0 | 0 | 232 | 382 |
 | VNN-COMP | 79 | 4105 | 2259 | 1842 | 4 | 0 | 0 | 293 | 101 |
 
 ### Lines that are not counted, by kind
@@ -449,7 +449,7 @@ No CORA function of their own (`coracpp-algorithms.json`, [coracpp-algorithms.md
 - `coracpp/global/linprog` (oracle): 37 instances
 - `coracpp/global/linprog_certify` (oracle): 19 instances
 - `coracpp/global/linprog_simplex` (property): 37 instances
-- `coracpp/global/scalar_interval` (oracle): 29 instances
+- `coracpp/global/scalar_interval` (property): 29 instances
 - `coracpp/global/sparse_matrix` (oracle): 26 instances
 - `coracpp/global/taylor_lin_sys` (oracle): 5 instances
 - `coracpp/global/trajectory` (oracle): 19 instances
@@ -483,7 +483,7 @@ No CORA function of their own (`coracpp-algorithms.json`, [coracpp-algorithms.md
 - `coracpp/neuralNetwork/evaluate_points` (oracle): 26 instances
 - `coracpp/neuralNetwork/layer_pairs` (oracle): 26 instances
 - `coracpp/nonlinDASys/derivative_evaluation` (property): 1 instance
-- `coracpp/nonlinDASys/hessian_enclosure` (property): 1 instance
+- `coracpp/nonlinDASys/hessian_enclosure` (oracle): 1 instance
 - `coracpp/nonlinDASys/newton_algebraic` (property): 1 instance
 - `coracpp/nonlinDASys/reach` (oracle): 1 instance
 - `coracpp/nonlinearSys/derivative_evaluation` (property): 19 instances

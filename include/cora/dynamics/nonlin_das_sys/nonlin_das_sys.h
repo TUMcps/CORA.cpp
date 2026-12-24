@@ -132,8 +132,8 @@ class NonlinDASys : public ContDynamics {
     std::pair<Jacobians, Jacobians> jacobian(const Tensor &x, const Tensor &y,
                                              const Tensor &u) const;
 
-    /// The Hessians of f and g over the box x, y, u; the
-    /// symbolic second derivatives are derived by the first call that needs them.
+    /// The Hessians of f and g over the box x, y, u, derived by the first call that needs them.
+    /// Error::out_of_domain unless f and g are twice differentiable on the box.
     std::pair<Hessians, Hessians> hessian_enclosure(const tensor::Range &x, const tensor::Range &y,
                                                     const tensor::Range &u) const;
 

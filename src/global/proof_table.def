@@ -4345,6 +4345,7 @@ PROOF_ROW(
     "global.expr:boxes global.expr:points global.expr:trees",
     "")
 PROOF_ROW("coracpp/expr/substitute", "", "global.exprSubstitute", "")
+PROOF_ROW("coracpp/global/directed_rounding", "", "floatPrimitives.directed", "")
 PROOF_ROW("coracpp/global/exact_time", "", "global.exactTime", "")
 PROOF_ROW("coracpp/global/float_primitives", "", "floatPrimitives.calls", "")
 PROOF_ROW("coracpp/global/linprog", "", "global.linprog", "")
@@ -4356,7 +4357,6 @@ PROOF_ROW(
     "theorem); what is proven is linprog's check of them",
     "global.linprog",
     "")
-PROOF_ROW("coracpp/global/scalar_interval", "", "floatPrimitives.directed", "")
 PROOF_ROW("coracpp/global/sparse_matrix", "", "sparseMatrix.ops", "")
 PROOF_ROW(
     "coracpp/global/taylor_lin_sys",
@@ -4457,6 +4457,7 @@ PROOF_ROW(
     "",
     "global.expr:boxes global.expr:points global.expr:system",
     "")
+PROOF_ROW("coracpp/nonlinDASys/hessian_enclosure", "", "interval.times", "")
 PROOF_ROW("coracpp/nonlinDASys/reach", "", "nonlinDASys.reach", "")
 PROOF_ROW(
     "coracpp/nonlinearSys/derivative_evaluation",
@@ -4470,6 +4471,7 @@ PROOF_ROW(
     "nonlinearSys.reach nonlinearSys.reachAdaptive nonlinearSys.thirdOrder",
     "")
 PROOF_ROW("coracpp/nonlinearSys/enclosure", "", "interval.times", "")
+PROOF_ROW("coracpp/nonlinearSys/hessian_enclosure", "", "interval.times", "")
 PROOF_ROW("coracpp/nonlinearSys/third_order_enclosure", "", "nonlinearSys.thirdOrder", "")
 PROOF_ROW("coracpp/polyZonotope/compact_gens", "", "polyZonotope.compact", "")
 PROOF_ROW(
@@ -6543,6 +6545,7 @@ PROOF_FILE("src/dynamics/trajectory/points_at.cpp", "coracpp/global/trajectory")
 PROOF_FILE("src/dynamics/trajectory/private/priv_sampling.cpp", "coracpp/global/trajectory_data")
 PROOF_FILE("src/dynamics/trajectory/trajectory.cpp", "coracpp/global/trajectory")
 PROOF_FILE("src/dynamics/trajectory/uniform_time_step.cpp", "coracpp/global/trajectory_data")
+PROOF_FILE("src/global/directed_rounding.h", "coracpp/global/directed_rounding")
 PROOF_FILE("src/global/exact_rational.h", "coracpp/global/linprog_certify")
 PROOF_FILE("src/global/exact_time.h", "coracpp/global/exact_time")
 PROOF_FILE("src/global/expr/basic.cpp", "coracpp/expr/build")

@@ -25,15 +25,17 @@
 // Reviewed:      ---
 
 // CORA.cpp only: a member of Expr, split from expr.cpp
+// CORALean: Global/ExprFloat.lean
+// CORALean: Global/ExprDiffFloatHasDerivAt.lean
 // CORA.cpp: coracpp/expr/diff
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/global/error.h"
 #include "cora/global/expr.h"
+#include "global/directed_rounding.h"
 #include "global/expr/private/priv_expr_maker.h"
 #include "global/expr/private/priv_node.h"
-#include "global/scalar_interval.h"
 
 #include <cmath>
 

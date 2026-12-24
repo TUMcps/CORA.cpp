@@ -4,7 +4,7 @@
 
 // Authors:       Claude Sonnet 5.6
 // Written:       22-December-2026
-// Last update:   23-December-2026
+// Last update:   24-December-2026
 // Reviewed:      ---
 
 // CORA.cpp only: CORALean's domain check of the nonlinear reach (DynExpr.isRegularCheck).
@@ -146,7 +146,8 @@ struct Collector {
                       (v.op == ExprOp::pow && std::abs(v.index) >= 4);
             slope = slope || (v.op == ExprOp::rpow && v.value == 0.5);
             if (aux_is_partial(v.op, v.index) && !by_constant) {
-                found.push_back({v.op, divisor ? v.b : v.a, v.index, divisor ? b : a});
+                const bool smooth = v.op == ExprOp::rpow && v.value > 2;
+                found.push_back({v.op, divisor ? v.b : v.a, v.index, divisor ? b : a, smooth});
             }
         }
         seen.emplace(e.id(), variable);
@@ -328,6 +329,26 @@ std::optional<Range> aux_point_range(const Tensor &u, int64_t m) {
     return Range(u.expand_dims(-1));
 }
 
+/// The operations of f with a domain, each node once.
+std::vector<PartialOperation> aux_partial(const std::vector<Expr> &f) {
+    Collector collect;
+    for (const Expr &e : f) {
+        collect.visit(e);
+    }
+    return collect.found;
+}
+
+/// All operations but the smooth powers.
+std::vector<PartialOperation> aux_rough(const std::vector<PartialOperation> &operations) {
+    std::vector<PartialOperation> out;
+    for (const PartialOperation &p : operations) {
+        if (!p.smooth) {
+            out.push_back(p);
+        }
+    }
+    return out;
+}
+
 } // namespace
 
 
@@ -360,6 +381,17 @@ void priv_check_domain(const NonlinearSys &sys, const Tensor &like, const Box &x
                        const std::optional<Box> &u) {
     // 1. without a partial operation every box is regular: no ranges are built
     aux_check_boxes(priv_model(sys).partial, like, x, u, sys.dim());
+}
+
+void priv_check_twice_derivable(const NonlinearSys &sys, const Range &x,
+                                const std::optional<Range> &u) {
+    // 1. as the check of the runs, a smooth power apart
+    aux_check_ranges(aux_rough(priv_model(sys).partial), x, u, sys.dim());
+}
+
+void priv_check_twice_derivable(const std::vector<Expr> &f, const std::vector<Range> &z) {
+    // 1. the arguments of the operations of f with a domain over the box
+    aux_check(aux_rough(aux_partial(f)), z, int64_t(z.size()));
 }
 
 void priv_check_window(const NonlinearSys &sys, const Tensor &like, const sets::Zonotope &Rmax,

@@ -40,7 +40,10 @@
    "description": "Rounded scalars, boxes and matrices of CORALean's float layer at nearest, the primitives of the sound ARCH algorithms"
   },
   "coracpp/global/scalar_interval": {
-   "description": "The interval of two doubles: its operations and the directed rounding of sums, products and quotients (no theorem for the rounding)"
+   "description": "The interval of two doubles: its sum, products and square, rounded to nearest"
+  },
+  "coracpp/global/directed_rounding": {
+   "description": "Sums, differences, products and quotients of doubles rounded down and up, and the widening of an interval"
   },
   "coracpp/global/gram_schmidt": {
    "description": "An orthonormal basis that starts with a given direction",
