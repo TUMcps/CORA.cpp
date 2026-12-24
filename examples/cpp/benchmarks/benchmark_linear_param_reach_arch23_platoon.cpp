@@ -7,10 +7,9 @@
 // parameters for all times. PLAD01 switches every 5 s, c, n, c, n, with two linear systems. Every
 // time-interval set must keep x1, x4 and x7 above -bound. As the script, PLAD01-BND30 checks only
 // the first set of each of its four reach calls (length(R(i)) is 1). PLAN01 reaches 50 s with
-// zonotope order 500 and 4 Taylor terms where the script has 400 and 3, then holds all later times
-// by a box that the sets from it return to after 15 s (LinParamStandard::invariant_box; CORALean's
-// reachZonoUnboundedFloat). Both parts are proven; the script's invariant instead tests the
-// containment of projections, which proves none of the set.
+// zonotope order 500 and 4 Taylor terms where the script has 400 and 3, and holds all later times
+// (LinParamStandard::all_times, CORALean's reachZonoUnboundedFloat). All of it is proven; the
+// script's invariant instead tests the containment of projections, which proves none of the set.
 //
 // Syntax:
 //           build/core/benchmarks/benchmark_linear_param_reach_arch23_platoon [instance ...]
@@ -153,8 +152,7 @@ bool aux_plad(bool bnd42) {
     return aux_above(checked, bnd42 ? 42 : 30);
 }
 
-/// PLAN01: varying parameters for all times. The first 50 s, then 15 s more, after which the sets
-/// repeat: a box twice the hull of the first 50 s holds the initial set and is returned to.
+/// PLAN01: varying parameters for all times, the sets up to 50 s and those that then repeat.
 bool aux_plan() {
     alg::LinParamStandard a;
     a.intermediate_terms = 3;
@@ -162,9 +160,7 @@ bool aux_plan() {
     a.zonotope_order = 500; // the script's 400 does not verify
     a.taylor_terms = 4;     // the script's 3 leaves the tail of e^{A dt} too wide
     a.comp_time_point = false;
-    a.invariant_box = matrix(
-        2, 9, {-73, -33, -43, -90, -58, -74, -70, -55, -30, 51, 33, 35, 75, 58, 66, 70, 55, 22});
-    a.invariant_steps = 1500;
+    a.all_times = true;
     const ReachSet<> R = aux_switching(ParamType::varying).reach({aux_R0(), aux_U(), 50}, a);
     const double low = aux_lowest(R.time_interval);
     std::cerr << "  lowest x1, x4, x7 " << low << '\n';

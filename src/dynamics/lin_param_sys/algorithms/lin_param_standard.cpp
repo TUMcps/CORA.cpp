@@ -5,9 +5,8 @@
 // from the step before; the steps cover [0, t_final] in ceil(t_final / time_step - 1e-9) steps of
 // horizon_step, as those of the other systems. Sets that explode are not detected.
 // With comp_time_point false the sets at the end of the steps are not computed, which the steps of
-// the library do not allow: the algorithm computes its result with run. With invariant_box,
-// time_interval has invariant_steps further sets, which hold every later state
-// (private/priv_all_times.cpp).
+// the library do not allow: the algorithm computes its result with run. With all_times,
+// time_interval has further sets, which hold every later state (private/priv_all_times.cpp).
 //
 // Syntax:
 //           ReachSet<> R = alg.run(sys, problem);
@@ -46,7 +45,6 @@
 #include "global/horizon_step.h"
 
 #include <cstdint>
-#include <limits>
 #include <optional>
 #include <string>
 #include <utility>
@@ -117,30 +115,11 @@ void aux_check_horizon(const ReachProblem<> &problem, const LinParamStandard &op
     }
 }
 
-/// Raises if invariant_box and invariant_steps do not fit each other or the system.
-void aux_check_box(const LinParamSys &sys, const LinParamStandard &options) {
-    if (!options.invariant_box) {
-        if (options.invariant_steps != 0) {
-            CORA_FAIL(Error::wrong_value,
-                      std::string("invariant_steps goes with an invariant_box"));
-        }
-        return;
-    }
-    if (sys.type() != ParamType::varying) {
+/// Raises if sets for all times are asked of constant parameters.
+void aux_check_all_times(const LinParamSys &sys, const LinParamStandard &options) {
+    if (options.all_times && sys.type() != ParamType::varying) {
         CORA_FAIL(Error::not_supported,
-                  std::string("invariant_box supports parameters that vary in time"));
-    }
-    const Tensor &box = *options.invariant_box;
-    if (!(box.ndim() == 2 && box.size(0) == 2 && box.size(1) == sys.dim() &&
-          box.abs().max().item() < std::numeric_limits<double>::infinity() &&
-          (box.slice(0, 1, 2) - box.slice(0, 0, 1)).min().item() >= 0)) {
-        CORA_FAIL(Error::wrong_value, "invariant_box must be finite, of shape (2, " +
-                                          std::to_string(sys.dim()) +
-                                          "), no lower bound above its upper one");
-    }
-    if (options.invariant_steps < 1) {
-        CORA_FAIL(Error::wrong_value, "invariant_steps must be at least 1, got " +
-                                          std::to_string(options.invariant_steps));
+                  std::string("all_times supports parameters that vary in time"));
     }
 }
 
@@ -152,8 +131,8 @@ void aux_check_box(const LinParamSys &sys, const LinParamStandard &options) {
 void LinParamStandard::check(const LinParamSys &sys, const ReachProblem<> &problem) const {
     // 1. the horizon holds a step
     aux_check_horizon(problem, *this);
-    // 2. a box for all times fits the system
-    aux_check_box(sys, *this);
+    // 2. sets for all times need varying parameters
+    aux_check_all_times(sys, *this);
 }
 
 ReachSet<> LinParamStandard::run(const LinParamSys &sys, const ReachProblem<> &problem) const {
@@ -167,9 +146,9 @@ ReachSet<> LinParamStandard::run(const LinParamSys &sys, const ReachProblem<> &p
     LinParamStep R = sys.init_reach(*problem.initial_set, U, u_trans, alg);
     // 4. the sets of each step
     aux_steps(out, R, alg, problem.t_final);
-    // 5. with a box, the sets of all later times
-    if (alg.invariant_box) {
-        priv_all_times(sys, *problem.initial_set, U, u_trans, problem.t_final, alg, out);
+    // 5. if asked, the sets of all later times
+    if (alg.all_times) {
+        priv_all_times(sys, *problem.initial_set, U, u_trans, alg, out);
     }
     // 6. the reach set
     return out;

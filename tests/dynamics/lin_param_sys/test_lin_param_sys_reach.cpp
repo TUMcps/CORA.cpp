@@ -189,19 +189,18 @@ void checks_and_their_switch() {
           "reach: the same with the checks off");
 }
 
-/// With a box the sets hold at all times: K further sets, which hold a run beyond the horizon; a
-/// box that does not hold the initial set or is not returned to, and options that do not fit, are
-/// refused.
+/// With all_times the sets hold at all times: K further sets, which hold a run beyond the horizon;
+/// a system that is not stable and constant parameters are refused.
 void all_times() {
-    const LinParamSys sys(aux_set(2), Tensor({{0.0}, {1.0}}), std::nullopt, ParamType::varying);
+    const Tensor B({{0.0}, {1.0}});
+    const LinParamSys sys(aux_set(2), B, std::nullopt, ParamType::varying);
     const Zonotope X0(vec({1.0, 0.0}), Tensor({{0.1, 0.0}})), U(vec({0.0}), Tensor({{0.1}}));
     alg::LinParamStandard a;
     a.time_step = kDt;
-    a.invariant_box = Tensor({{-4.0, -4.0}, {4.0, 4.0}});
-    a.invariant_steps = 60;
+    a.all_times = true;
     const ReachSet<> R = sys.reach({X0, U, kTFinal}, a);
-    check(R.time_interval.size() == 20 + 60, "all times: k0 + K sets");
-    // a run of the center matrix, long after the horizon: in one of the last K sets
+    check(R.time_interval.size() > 20, "all times: further sets after the 20 of the horizon");
+    // a run of the center matrix, long after the horizon: in one of the later sets
     const Tensor x = aux_exact(Tensor({{-1.0, 2.0}, {-2.0, -1.0}}), column({0.0, 0.1}),
                                column({1.0, 0.0}), 37.3 * kTFinal);
     bool found = false;
@@ -209,25 +208,14 @@ void all_times() {
         found = found || R.time_interval[k].contains(x.squeeze(-1));
     }
     check(found, "all times: a state at 37.3 t_final is in a later set");
-    // the refusals: each call with one thing wrong
-    const auto refused = [&](const alg::LinParamStandard &o, Error::Id id, const LinParamSys &s) {
-        return test::raises([&] { s.reach({X0, U, kTFinal}, o); }, id);
-    };
-    alg::LinParamStandard o = a;
-    o.invariant_box = Tensor({{-0.5, -0.5}, {0.5, 0.5}});
-    check(refused(o, Error::wrong_value, sys), "all times: the box does not hold X0");
-    o.invariant_box = Tensor({{-1.2, -0.1}, {1.2, 0.1}});
-    o.invariant_steps = 1;
-    check(refused(o, Error::wrong_value, sys), "all times: the sets do not return");
-    o = a;
-    o.invariant_steps = 0;
-    check(refused(o, Error::wrong_value, sys), "all times: K >= 1");
-    o.invariant_box = Tensor({{4.0, 4.0}, {-4.0, -4.0}});
-    check(refused(o, Error::wrong_value, sys), "all times: bounds in order");
-    o.invariant_box.reset();
-    o.invariant_steps = 3;
-    check(refused(o, Error::wrong_value, sys), "all times: steps without a box");
-    check(refused(a, Error::not_supported, LinParamSys(aux_set(1), Tensor({{0.0}, {1.0}}))),
+    // the sets of an unstable system do not return to the box
+    const LinParamSys grows(Zonotope::matrix(Tensor({{0.2, 0.0}, {0.0, 0.2}}),
+                                             Tensor({{0.01, 0.0}, {0.0, 0.0}}).expand_dims(0)),
+                            B, std::nullopt, ParamType::varying);
+    check(test::raises([&] { grows.reach({X0, U, kTFinal}, a); }, Error::reach_set_explosion),
+          "all times: an unstable system");
+    check(test::raises([&] { LinParamSys(aux_set(1), B).reach({X0, U, kTFinal}, a); },
+                       Error::not_supported),
           "all times: constant parameters");
 }
 
