@@ -72,6 +72,7 @@
 #include "cora/sets/zonotope/zonotope.h"
 #include "dynamics/neur_net_contr_sys/private/priv_falsify.h"
 #include "dynamics/neur_net_contr_sys/private/priv_halves.h"
+#include "dynamics/neur_net_contr_sys/private/priv_starts.h"
 #include "dynamics/neur_net_contr_sys/private/priv_verified.h"
 #include "dynamics/neur_net_contr_sys/private/priv_verify_trace.h"
 

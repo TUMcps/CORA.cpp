@@ -34,16 +34,12 @@
 #include "cora/global/error.h"
 #include "cora/global/rng.h"
 #include "cora/global/settings.h"
-#include "cora/global/tensor/tensor.h"
 #include "cora/sets/zonotope/zonotope.h"
-#include "dynamics/neur_net_contr_sys/private/priv_falsify.h"
+#include "dynamics/neur_net_contr_sys/private/priv_starts.h"
 
-#include <cmath>
 #include <cstdint>
 #include <optional>
 #include <string>
-#include <utility>
-#include <vector>
 
 using namespace cora::sets;
 
@@ -58,21 +54,6 @@ Trajectory aux_seeded(const NeurNetContrSys &sys, const Zonotope &X0,
                       int64_t num_samples, double fraction_vertices) {
     Rng rng(kSeed);
     return sys.simulate_random(X0, U, t_final, time_step, num_samples, fraction_vertices, rng);
-}
-
-/// The start points: the corners of the set first, then inner points, as rows (N, n).
-Tensor aux_start_points(const Zonotope &X0, int64_t num_samples, double fraction_vertices,
-                        Rng &rng) {
-    const int64_t corners =
-        static_cast<int64_t>(std::round(fraction_vertices * double(num_samples)));
-    std::vector<Tensor> starts;
-    if (corners > 0) {
-        starts.push_back(X0.rand_point(corners, "extreme", rng));
-    }
-    if (num_samples > corners) {
-        starts.push_back(X0.rand_point(num_samples - corners, "standard", rng));
-    }
-    return Tensor::concat(starts, -2);
 }
 
 
@@ -97,19 +78,6 @@ void aux_check_inputs(const NeurNetContrSys &self, const std::optional<Zonotope>
 
 
 // ===========================================  MAIN  =========================================== //
-
-std::pair<Tensor, std::optional<Tensor>>
-priv_random_starts(const NeurNetContrSys &sys, const Zonotope &X0, const std::optional<Zonotope> &U,
-                   int64_t num_samples, double fraction_vertices, Rng &rng) {
-    // 1. the start points: corners first, then inner points
-    Tensor x0 = aux_start_points(X0, num_samples, fraction_vertices, rng);
-    // 2. the inputs from their set, if the system has any
-    std::optional<Tensor> u =
-        sys.num_external_inputs() > 0
-            ? std::optional<Tensor>(U->rand_point(num_samples, "standard", rng))
-            : std::nullopt;
-    return {std::move(x0), std::move(u)};
-}
 
 Trajectory NeurNetContrSys::simulate_random(const Zonotope &X0, const std::optional<Zonotope> &U,
                                             double t_final, double time_step, int64_t num_samples,
