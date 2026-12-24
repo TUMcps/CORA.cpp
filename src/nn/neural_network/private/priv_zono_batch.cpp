@@ -639,19 +639,13 @@ ZonoNet priv_batch_net(const NeuralNetwork &nn, int64_t q, const ZonotopeBatchOp
     ZonoNet zono(nn, double(q), options.num_approx_err, options.poly_method,
                  options.approx_error_order);
     zono.q0 = zono.q = q;
-    int64_t widest = 0;
 
-    // 2. the factors with the slots of every layer, and the widest activation layer
-    for (std::size_t k = 0; k < nn.pairs().layers.size(); ++k) {
-        zono.q += zono.slots[k];
-        if (nn.pairs().activations[k] != Activation::identity) {
-            widest = std::max(widest, zono.widths[k]);
-        }
+    // 2. the factors with the slots of every layer
+    for (const int64_t slots : zono.slots) {
+        zono.q += slots;
     }
 
-    // 3. an error without a generator goes to the interval center; the options' held lines
-    zono.interval_center =
-        std::isfinite(options.num_approx_err) && int64_t(options.num_approx_err) < widest;
+    // 3. the options' held lines
     zono.hold_lines = options.hold_lines;
 
     // 4. the net
