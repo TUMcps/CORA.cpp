@@ -4,7 +4,9 @@
 //
 // From R_init it computes the sets over the first step and at its end with the solution of the
 // time-varying input V = B U (the series up to taylor_terms with the remainder box E dt, reduced to
-// zonotope_order; 50 for alg::WrappingFree) and of the constant input B u_trans. It returns the
+// zonotope_order; 50 for alg::WrappingFree) and of the constant input B u_trans. A center of U is
+// moved into u_trans first: the series is the solution at the end of the step and holds the earlier
+// times only if 0 is in U (docs/cora-differences.md). It returns the
 // homogeneous sets, the input solution of the step, the sum of the input solutions so far (a box
 // for alg::WrappingFree, which keeps no wrapping) and the constant part, which the next steps of
 // post use. A single system, not a batch of matrices A. Raises Error::wrong_value if an input is
@@ -32,9 +34,9 @@
 //
 // See also: post, one_step, reach
 
-// Authors:       Claude Sonnet 5.5, Claude Opus 5.5
+// Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Claude Sonnet 5.6
 // Written:       06-November-2026
-// Last update:   23-December-2026
+// Last update:   24-December-2026
 // Reviewed:      ---
 
 // CORA authors: Mark Wetzlinger, Matthias Althoff
@@ -113,15 +115,22 @@ InputPart aux_input_part(const LinearSys &sys, TaylorLinSys &taylor,
     const Zonotope RV_reduced = has_V ? RV.reduce(o.zonotope_order) : RV;
     return {RV_reduced, s.integral};
 }
-/// The solution of the constant input u_trans: its point, and the point mapped by the integral of
-/// the series with the remainder (the origin without input).
-Zonotope aux_trans_part(const LinearSys &sys, const std::optional<Zonotope> &trans_point,
-                        const Tensor &integral, const Interval &E, double dt) {
-    const Interval e_at_int = Interval::matrix(integral + E.inf() * dt, integral + E.sup() * dt);
-    if (trans_point) {
-        return trans_point->linear_map(e_at_int);
+/// The constant input: its point B u, and its solution over the first step, the point mapped by
+/// the integral of the series with the remainder (the origin without input).
+struct ConstantPart {
+    std::optional<Zonotope> point;
+    Zonotope solution;
+};
+ConstantPart aux_constant_part(const LinearSys &sys, const std::optional<Tensor> &u,
+                               const Tensor &integral, const Interval &E, double dt) {
+    if (!u) {
+        return {std::nullopt,
+                Zonotope(sys.A().zeros_like({sys.dim()}), sys.A().zeros_like({0, sys.dim()}))};
     }
-    return Zonotope(sys.A().zeros_like({sys.dim()}), sys.A().zeros_like({0, sys.dim()}));
+    const Zonotope point(sys.B()->matmul(u->expand_dims(-1)).squeeze(-1),
+                         sys.A().zeros_like({0, sys.dim()}));
+    const Interval e_at_int = Interval::matrix(integral + E.inf() * dt, integral + E.sup() * dt);
+    return {point, point.linear_map(e_at_int)};
 }
 /// The homogeneous sets of the first step: the end of the step with the constant input, then the
 /// enclosure with the curvatures, both reduced; returned as the set over the step and at its end.
@@ -186,15 +195,13 @@ ReachStep LinearSys::init_reach(const Zonotope &R_init, const std::optional<Zono
     const Interval E = expm_remainder(o.time_step, o.taylor_terms);
     // 4. the curvature of the state
     const Interval F = correction_matrix_state(o.time_step, o.taylor_terms);
-    // 5. the solution of the time-varying input V = B U
-    const InputPart in = aux_input_part(*this, taylor, U, E, o);
-    // 6. the constant input B u_trans as a point
-    const std::optional<Zonotope> trans_point =
-        u_trans ? std::optional<Zonotope>(Zonotope(B_->matmul(u_trans->expand_dims(-1)).squeeze(-1),
-                                                   A().zeros_like({0, dim()})))
-                : std::nullopt;
+    // 5. the input set around 0, its center part of the constant input
+    const CenteredInput in_u = priv_center_input(U, u_trans);
+    // 6. the solution of the time-varying input V = B U
+    const InputPart in = aux_input_part(*this, taylor, in_u.U, E, o);
     // 7. the solution of the constant input
-    const Zonotope R_trans = aux_trans_part(*this, trans_point, in.integral, E, o.time_step);
+    const auto [trans_point, R_trans] =
+        aux_constant_part(*this, in_u.u, in.integral, E, o.time_step);
     // 8. the homogeneous sets over the step and at its end
     const auto [Rhom, Rhom_tp] = aux_homogeneous(*this, taylor, R_init, R_trans, trans_point, F, o);
     // 9. the wrapping-free algorithm accumulates the input solutions as a box

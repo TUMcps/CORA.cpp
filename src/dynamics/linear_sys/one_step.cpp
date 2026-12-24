@@ -4,7 +4,8 @@
 //           Rti = enclose(X, e^{A dt} X + Pu) + F X + PU + G u
 //
 // The homogeneous solution of X is shifted by the solution Pu of the constant input u and added to
-// the solution PU of the time-varying input set U (see homogeneous_solution,
+// the solution PU of the time-varying input set U, whose center is moved into u first, as PU holds
+// the earlier times of the step only if 0 is in U (see homogeneous_solution,
 // particular_solution_constant, particular_solution_time_varying). F X and G u are the curvature
 // enlargements of the state and of the input. The state space is one block; a single system. Raises
 // Error::dimension_mismatch if X, U or u is not of dimension n; Error::wrong_value if time_step <=
@@ -16,8 +17,7 @@
 // Inputs:
 //           sys - a linear system, A a single matrix (n, n)
 //           X - the set at the start of the step, a zonotope of dimension n
-//           U - the time-varying input set in the state space, centered, a zonotope of dimension n
-//             (the origin for none)
+//           U - the time-varying input set in the state space (n); the origin for none
 //           u - the constant input in the state space (n)
 //           time_step - the step size dt, positive
 //           taylor_terms - the order of the Taylor series, at least 1
@@ -35,9 +35,9 @@
 //
 // See also: homogeneous_solution, particular_solution_time_varying, particular_solution_constant
 
-// Authors:       Claude Sonnet 5.5, Claude Opus 5.5
+// Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Claude Sonnet 5.6
 // Written:       06-November-2026
-// Last update:   02-December-2026
+// Last update:   24-December-2026
 // Reviewed:      ---
 
 // CORA authors: Mark Wetzlinger
@@ -99,12 +99,14 @@ OneStep LinearSys::one_step(const Zonotope &X, const Zonotope &U, const Tensor &
     }
     // 1. the powers of A, shared by the solutions
     TaylorLinSys taylor(A());
-    // 2. the constant input as a point set
-    const Zonotope point(u, u.zeros_like({0, dim()}));
-    // 3. the step on the one block
-    BlockStep s =
-        priv_one_step(*this, taylor, priv_one_block(dim()), X, U, point, time_step, taylor_terms);
-    // 4. the parts of the step
+    // 2. the input set around 0, its center part of the constant input
+    const CenteredInput in = priv_center_input(U, u);
+    // 3. the constant input as a point set
+    const Zonotope point(*in.u, u.zeros_like({0, dim()}));
+    // 4. the step on the one block
+    BlockStep s = priv_one_step(*this, taylor, priv_one_block(dim()), X, *in.U, point, time_step,
+                                taylor_terms);
+    // 5. the parts of the step
     return {s.time_point[0],
             s.time_interval[0],
             s.homogeneous_time_point[0],

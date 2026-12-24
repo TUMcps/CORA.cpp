@@ -120,8 +120,7 @@ void a_box_of_inputs_off_the_origin(const std::string &b) {
             const auto flow = [&](double t) {
                 return std::vector<double>{-std::expm1(-t) * u1, -std::expm1(-2 * t) * u2 / 2};
             };
-            for (const alg::LinearReach &a :
-                 {alg::LinearReach(standard), alg::LinearReach(free)}) {
+            for (const alg::LinearReach &a : {alg::LinearReach(standard), alg::LinearReach(free)}) {
                 check(aux_first_miss(sys, origin(2), U, std::nullopt, a, 0.5, 6, flow) == 0,
                       b + ": a box of inputs off the origin, every step holds the corner's flow");
             }
