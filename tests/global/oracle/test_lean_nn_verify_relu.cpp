@@ -6,7 +6,8 @@
 // multipliers go to the oracle: CORALean's theorem holds for any. Polytopes of one and two rows,
 // one and two of an interval, two intervals, limited input generators (the rest in the interval
 // center's radius), either order of the splits, few and no faces, the root with and without CROWN's
-// bounds and its backward bound.
+// bounds and its backward bound. The table of the splits holds every neuron that crosses zero, with
+// chords that are steep enough.
 //
 // Not compared: a node's rows below its best one, and a counterexample that CORA.cpp's witnesses
 // find on the way (the oracle has none; each is checked on the network). Polytopes of one, two and
@@ -21,6 +22,7 @@
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
+#include "nn/neural_network/private/priv_zono_batch.h"
 #include "nn_verify_testing.h"
 #include "oracle_testing.h"
 #include "testing.h"
@@ -183,6 +185,41 @@ void aux_check_mixes(oracle::Random &rnd) {
                 "relu-bab on a mix of rows: both answers");
 }
 
+/// The table of the splits: every neuron whose input crosses zero, however little, and chords at
+/// least as steep as u / (u - l), which holds at any slope from there on.
+void aux_check_table(oracle::Random &rnd) {
+    const double inf = std::numeric_limits<double>::infinity();
+    for (int trial = 0; trial < 5; ++trial) {
+        const NeuralNetwork nn = aux_net(rnd, {4, 20, 20, 3}, 0.6);
+        const ZonoNet net(nn, inf, inf, "bounds", "length");
+        const Tensor x = rnd.matrix(1, 4) * 0.5, r = rnd.matrix(1, 4).abs() * 0.5;
+        const ZonoInput in = net.input_zonotope(x, r);
+        const ZonoPropagation out = net.forward(in.c, in.dr, in.G, Tensor(), nullptr, true);
+        // the table, and the ids of the neurons that cross zero
+        const PrivSplitTable table = priv_split_table(out, net);
+        std::vector<double> ids;
+        for (const ZonoLayerRecord &rec : out.layers) {
+            const std::vector<double> l = rec.l.data(), u = rec.u.data();
+            for (std::size_t k = 0; k < l.size(); ++k) {
+                if (l[k] < 0.0 && u[k] > 0.0) {
+                    ids.push_back(double(rec.first_id) + double(k));
+                }
+            }
+        }
+        test::check(!ids.empty() && table.ids.data() == ids,
+                    "the table holds every neuron that crosses zero");
+        const std::vector<double> l = table.l.data(), u = table.u.data(),
+                                  slope = priv_chord_slopes(table.l, table.u).data();
+        bool steep = true;
+        for (std::size_t k = 0; k < l.size(); ++k) {
+            // the product within 2^-64 of the exact one
+            const long double width = static_cast<long double>(u[k]) - l[k];
+            steep = steep && static_cast<long double>(slope[k]) * width >= u[k];
+        }
+        test::check(steep, "a chord is at least as steep as u / (u - l)");
+    }
+}
+
 } // namespace
 
 
@@ -198,6 +235,7 @@ int main() {
             aux_check_margins(rnd);
             aux_check_polytopes(rnd);
             aux_check_mixes(rnd);
+            aux_check_table(rnd);
         }
     });
     return test::finish("relu-bab against the oracle");

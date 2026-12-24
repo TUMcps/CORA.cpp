@@ -297,18 +297,19 @@ Tensor aux_plain(const Tensor &t) { return t + 0.0; }
 }
 
 /// The run of CORA.cpp against the oracle's: the verdict, the point, the batches, the counts.
-/// The oracle runs at `theirs_o` (default: o); `open_end`: a branch and bound that ended in an
-/// error has no count of its batches or its longest queue. Returns CORA.cpp's verdict.
+/// The oracle runs at `theirs_o` and `theirs_p` (every b finite), default o and p; `open_end`: an
+/// error ended the search, the batches and the queue have no count. Returns CORA.cpp's verdict.
 [[maybe_unused]] std::string aux_check_run(const std::string &what, const NeuralNetwork &nn,
                                            const NnProperty &p, const NnVerifyOptions &o,
                                            const NnVerifyOptions *theirs_o = nullptr,
-                                           bool open_end = false) {
+                                           bool open_end = false,
+                                           const NnProperty *theirs_p = nullptr) {
     ZonotackTrace trace;
     priv_trace_zonotack(&trace);
     const NnVerifyResult mine = nn.verify(p, 1e6, o);
     priv_trace_zonotack(nullptr);
-    const lean::NnVerifyRun theirs =
-        lean::verify_zonotack(nn, p, theirs_o ? *theirs_o : o, &trace.choices);
+    const lean::NnVerifyRun theirs = lean::verify_zonotack(
+        nn, theirs_p ? *theirs_p : p, theirs_o ? *theirs_o : o, &trace.choices);
     test::check(mine.status == theirs.status,
                 what + ": the verdict " + mine.status + " is the oracle's " + theirs.status);
     if (mine.status == "sat" && theirs.status == "sat") {
@@ -320,6 +321,7 @@ Tensor aux_plain(const Tensor &t) { return t + 0.0; }
     test::check(trace.x.size() == theirs.batches.size(),
                 what + ": " + std::to_string(trace.x.size()) + " batches, the oracle's " +
                     std::to_string(theirs.batches.size()));
+    const std::vector<int64_t> real = p.b.reshape({p.b.numel()}).isfinite().nonzero();
     for (std::size_t i = 0; i < std::min(trace.x.size(), theirs.batches.size()); ++i) {
         const std::vector<lean::NnVerifySet> &sets = theirs.batches[i];
         const int64_t B = trace.x[i].shape()[0];
@@ -336,7 +338,9 @@ Tensor aux_plain(const Tensor &t) { return t + 0.0; }
             };
             oracle::check(at + " x", row(trace.x[i]), sets[std::size_t(j)].x);
             oracle::check(at + " r", row(trace.r[i]), sets[std::size_t(j)].r);
-            oracle::check(at + " lower", row(trace.lower[i]), sets[std::size_t(j)].lower);
+            // a row of an infinite b fills up a shorter polytope: it excludes nothing
+            oracle::check(at + " lower", row(trace.lower[i]).take(real, 0),
+                          sets[std::size_t(j)].lower.take(real, 0));
             test::check(int64_t(cases[std::size_t(j)]) == sets[std::size_t(j)].box_case,
                         at + ": the oracle's case");
             aux_check_excluded(at, trace, i, j, sets[std::size_t(j)], p.poly_case,

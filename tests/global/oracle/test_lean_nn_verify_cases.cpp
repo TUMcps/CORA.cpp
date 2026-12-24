@@ -2,7 +2,8 @@
 //
 // The inputs of NeuralNetwork::verify (bounding "conzonotope") that decide a verdict beside the
 // bounds themselves, against the oracle's neuralNetwork.verifyZonotack, bit for bit on lean: cases
-// of several polytopes that are split, a margin at a lower bound and one float beside it, hundreds
+// of several polytopes that are split, polytopes filled up with rows of an infinite b, ReLU rows
+// over errors in the interval center, a margin at a lower bound and one float beside it, hundreds
 // of cases in chunks, remembered neuron splits behind an input error, and a run that is out of time
 // or out of memory in the first check of the root. An interval whose ends are no binary32 numbers
 // is out of the oracle's scope: there the root set holds the interval and its binary32 rounding.
@@ -79,6 +80,99 @@ void aux_check_polytopes(oracle::Random &rnd, const NeuralNetwork &nn, double ga
     p.A = Tensor::like(p.lo, A, {4, 1, 3});
     p.b = Tensor::like(p.lo, b, {4, 1});
     aux_check_run("two polytopes per case " + std::to_string(gap), nn, p, aux_options());
+}
+
+/// Two cases with polytopes of one and two rows, the shorter ones filled up with a row of an
+/// infinite b: the row excludes nothing, bounds no child and gives no candidate.
+void aux_check_filled(oracle::Random &rnd, const NeuralNetwork &nn, double gap) {
+    NnProperty p = aux_property(rnd, 2, 3, 2, 0.25, 1, 0.0);
+    std::vector<double> A, b;
+    p.poly_case.clear();
+    for (int64_t c = 0; c < 2; ++c) {
+        for (std::size_t j = 1; j < 3; ++j) {
+            std::vector<double> row = {1.0, 0.0, 0.0}, other = {0.0, 1.0, -1.0};
+            row[j] = -1.0;
+            b.push_back(aux_least_row(rnd, nn, aux_one_case(p, c, row)) + gap);
+            // the second row: always, for the filled polytopes, or often true
+            b.push_back(j == 1 ? kInf : 0.1);
+            A.insert(A.end(), row.begin(), row.end());
+            A.insert(A.end(), other.begin(), other.end());
+            p.poly_case.push_back(c);
+        }
+    }
+    p.A = Tensor::like(p.lo, A, {4, 2, 3});
+    p.b = Tensor::like(p.lo, b, {4, 2});
+    // the oracle takes as many rows of each: there the first one stands twice
+    NnProperty twice = p;
+    for (std::size_t q = 0; q < 4; q += 2) {
+        std::copy_n(A.begin() + std::ptrdiff_t(6 * q), 3, A.begin() + std::ptrdiff_t(6 * q + 3));
+        b[2 * q + 1] = b[2 * q];
+    }
+    twice.A = Tensor::like(p.lo, A, {4, 2, 3});
+    twice.b = Tensor::like(p.lo, b, {4, 2});
+    aux_check_run("polytopes filled up " + std::to_string(gap), nn, p, aux_options(), nullptr,
+                  false, &twice);
+}
+
+/// A set whose center is unsafe while the point of its row is not, y = |x| near 0: the row that
+/// fills up the polytope proposes no point, so the batches find no counterexample.
+void aux_check_filled_point() {
+    const NeuralNetwork nn(
+        cora::nn::detail::Pairs{},
+        {{Tensor({{1.0}, {-1.0}}), Tensor::zeros({2})}, {Tensor({{1.0, 1.0}}), Tensor::zeros({1})}},
+        {Activation::relu, Activation::identity});
+    NnProperty p;
+    p.lo = Tensor({{-1.0}});
+    p.hi = Tensor({{1.25}});
+    p.poly_case = {0, 0};
+    // y <= 0.15 alone, and a polytope of two rows that is never reached
+    p.A = Tensor::from_data({1.0, 0.0, 1.0, 1.0}, {2, 2, 1});
+    p.b = Tensor({{0.15, kInf}, {-1.0, -2.0}});
+    NnProperty twice = p;
+    twice.A = Tensor::ones({2, 2, 1});
+    twice.b = Tensor({{0.15, 0.15}, {-1.0, -2.0}});
+    aux_check_run("a filled polytope's point", nn, p, aux_options(), nullptr, false, &twice);
+}
+
+/// The children of several polytopes: some are done after a pass, the others go on with theirs.
+void aux_check_done(oracle::Random &rnd, const NeuralNetwork &nn, double move) {
+    NnProperty p = aux_property(rnd, 2, 3, 1, 0.25, 1, 0.0);
+    std::vector<double> A, b;
+    p.poly_case.clear();
+    for (std::size_t j = 1; j < 3; ++j) {
+        std::vector<double> row = {1.0, 0.0, 0.0};
+        row[j] = -1.0;
+        b.push_back(aux_least_row(rnd, nn, aux_one_case(p, 0, row)) - (j == 1 ? 3.0 : 0.02));
+        A.insert(A.end(), row.begin(), row.end());
+        p.poly_case.push_back(0);
+    }
+    p.A = Tensor::like(p.lo, A, {2, 1, 3});
+    p.b = Tensor::like(p.lo, b, {2, 1});
+    NnVerifyOptions o = aux_options();
+    o.refinement_max_iter = 6;
+    o.refinement_min_move = move;
+    aux_check_run("children done at " + std::to_string(move), nn, p, o);
+}
+
+/// ReLU rows and children where the errors of most neurons stay in the interval center; `gens`
+/// below 3: the input's rest too, so that the rows hold the center's radius on both sides.
+void aux_check_centers(oracle::Random &rnd, double errors, double gens, double w) {
+    const NeuralNetwork nn = aux_net(rnd, {3, 8, 8, 3}, 0.6);
+    NnProperty p = aux_property(rnd, 3, 3, 1, w, 1, 0.0);
+    p.b = p.b.full_like(p.b.shape(), aux_least_row(rnd, nn, p) - 0.05);
+    for (const double rows : {0.0, 6.0, kInf}) {
+        NnVerifyOptions o = aux_options();
+        o.num_approx_err = errors;
+        o.num_relu_constraints = rows;
+        if (gens < 3) {
+            o.num_init_gens = gens;
+            o.alpha_method = "crown";
+            o.input_split_heuristic = o.input_generator_heuristic = "zono-norm-gradient";
+        }
+        aux_check_run("errors " + std::to_string(errors) + ", generators " + std::to_string(gens) +
+                          ", ReLU rows " + std::to_string(rows),
+                      nn, p, o);
+    }
 }
 
 /// The margin at the root's lower bound, one float below and above it. Without a refinement the
@@ -220,6 +314,17 @@ int main() {
         for (const double gap : {-0.05, -0.004}) {
             aux_check_polytopes(rnd, nn, gap);
         }
+        for (const double gap : {-0.05, -0.004, 0.01}) {
+            aux_check_filled(rnd, nn, gap);
+        }
+        aux_check_filled_point();
+        for (const double move : {0.0, 0.05, 0.3}) {
+            aux_check_done(rnd, nn, move);
+        }
+        // the errors in the center, and the search's other choices
+        for (const double errors : {0.0, 2.0}) {
+            aux_check_centers(rnd, errors, kInf, 0.3);
+        }
         aux_check_margin(nn, base, least - 2.0);
         for (const int64_t open : {-1, 3, 290}) {
             aux_check_chunks(rnd, nn, open);
@@ -229,6 +334,13 @@ int main() {
             aux_check_not_binary32(nn, base, by);
         }
         aux_check_cut(nn, base, least - 0.004);
+    });
+    oracle::run("neuralNetwork.verifyZonotack", [&](oracle::Random &rnd) {
+        if (oracle::pass() == "lean") {
+            for (int trial = 0; trial < 10; ++trial) {
+                aux_check_centers(rnd, 16, 2, 0.8);
+            }
+        }
     });
     return test::finish("verify's cases, polytopes and margin against the oracle");
 }

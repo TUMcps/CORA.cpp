@@ -4,7 +4,8 @@
 // are no binary32 numbers, also so narrow that they hold none, the chunks of many cases
 // (neuralNetwork.verifyCases) and the default check of a counterexample
 // (neuralNetwork.isCounterexample), also at points that the search dtype rounds out of the box, in
-// the box of another case, and outside. A chunk's problem holds its cases' boxes and polytopes.
+// the box of another case, and outside; the points of many cases at once, clamped into their
+// boxes. A chunk's problem holds its cases' boxes and polytopes.
 
 // Authors:       Claude Opus 5.6
 // Written:       24-December-2026
@@ -25,6 +26,7 @@
 #include "cora/nn/neural_network/neural_network.h"
 #include "cora/nn/neural_network/options/nn_verify_options.h"
 #include "cora/nn/neural_network/verify.h"
+#include "nn/neural_network/private/priv_verify.h"
 #include "nn_graph_testing.h"
 #include "oracle_testing.h"
 #include "testing.h"
@@ -199,6 +201,67 @@ void aux_check_confirm(oracle::Random &rnd) {
     test::check(found > 10 && none > 10, "both answers of the check occur");
 }
 
+/// Points of many cases of one and two polytopes at once: found is the first in the order of the
+/// losses that the oracle's check takes, at the loss zero too, each clamped into its case's box.
+void aux_check_points(oracle::Random &rnd) {
+    const int64_t C = 12, n = 2, m = 2;
+    // cases of one polytope and of two, the first polytope of case 0
+    std::vector<int64_t> cases;
+    for (int64_t c = 0; c < C; ++c) {
+        cases.push_back(c);
+        if (c % 3 == 1) {
+            cases.push_back(c);
+        }
+    }
+    const auto P = int64_t(cases.size());
+    NnVerifyOptions o;
+    o.dtype = DType::float64;
+    const NeuralNetwork nn = aux_network(rnd, n, m);
+    const std::vector<lean::NnGraphLayer> graph =
+        aux_graph(nn, std::vector<bool>(nn.pairs().layers.size(), false));
+    NnProperty p;
+    // corners on a grid of 2^-10, which binary32 holds: the check rounds a point to it
+    std::vector<double> corner = rnd.matrix(C, n).data();
+    for (double &v : corner) {
+        v = std::round(v * 1024.0) / 1024.0;
+    }
+    p.lo = Tensor::from_data(corner, {C, n});
+    p.hi = p.lo + 1.0;
+    p.poly_case = cases;
+    // one upper corner per case, given beside the box: only the clamped point is in it
+    const Tensor beside = p.hi + rnd.matrix(C, n).abs();
+    const std::vector<double> y = nn.evaluate(p.hi).data();
+    std::vector<double> A;
+    for (int64_t q = 0; q < P; ++q) {
+        A.insert(A.end(), {q % 2 == 0 ? 1.0 : 0.0, q % 2 == 0 ? 0.0 : 1.0});
+    }
+    p.A = Tensor::like(p.lo, A, {P, 1, m});
+    const Tensor index = p.lo.arange_like(C);
+    // each polytope alone at the loss `gap`, the others far from reached
+    for (int64_t q = 0; q < P; ++q) {
+        for (const double gap : {0.0, 0.25, -0.25}) {
+            std::vector<double> b;
+            for (int64_t s = 0; s < P; ++s) {
+                const double at = y[std::size_t(2 * cases[std::size_t(s)] + s % 2)];
+                b.push_back(s == q ? at + gap : at - 50.0);
+            }
+            p.b = Tensor::like(p.lo, b, {P, 1});
+            NnProblem problem(nn, p, o, nullptr);
+            AttackResult found;
+            const bool hit = priv_check_points(problem, beside, index, found);
+            const std::string what = "polytope " + std::to_string(q) + " at " + std::to_string(gap);
+            const int64_t c = cases[std::size_t(q)];
+            const bool wanted =
+                lean::is_counterexample(graph, p.hi.slice(0, c, c + 1).squeeze(0), p.lo, p.hi,
+                                        p.A.reshape({P, m}), p.b.reshape({P, 1}), 1, cases);
+            test::check(wanted == (gap >= 0.0) && hit == wanted, what + ": the oracle's answer");
+            test::check(found.candidates == (hit ? 1 : 0), what + ": no other candidate");
+            test::check(!hit || found.x == p.hi.slice(0, c, c + 1).data(),
+                        what + ": the point clamped into its box");
+        }
+    }
+}
+
 } // namespace
 
 
@@ -212,7 +275,10 @@ int main() {
         aux_check_boxes(rnd);
         aux_check_chunks(rnd);
     });
-    oracle::run("neuralNetwork.isCounterexample", aux_check_confirm);
+    oracle::run("neuralNetwork.isCounterexample", [](oracle::Random &rnd) {
+        aux_check_confirm(rnd);
+        aux_check_points(rnd);
+    });
     return test::finish("verify's problem against the oracle");
 }
 
