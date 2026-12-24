@@ -4,16 +4,18 @@
 // neuralNetwork.evaluateGraph: a residual block (a ReLU layer that adds the input), MaxPool as
 // b + relu(a - b) (relu of the differences, then the second entries as a residual of an earlier
 // output), the two in a row, a dot product (a product layer, then the sum) and square and sign
-// layers; the port's max_pool2d_layer (its convolutions and gathers as matrices) after a ReLU
-// layer, and composite_layer of a ReLU and an identity branch, added and concatenated. Each with
+// layers; the port's MaxPool2d after a ReLU layer, on windows of 4 and of 3 pixels in two
+// channels, and its Composite of a ReLU and an identity branch, added and concatenated. The test
+// writes the oracle's layers itself, the matrices of the port's layers from their definition; no
+// matrix, bias or activation is read from CORA.cpp's network. Each with
 // every error in a slot, every error in the interval center (dr, the oracle's
 // error interval) and the first layer's alone in it; with the record and without (a layer's error
 // generators then wait for the next map). Not served: splits, alpha slopes, the slots chosen by
 // length, the ranges of sources (reciprocal, 1 / x, x^3), sigmoid and tanh.
 
-// Authors:       Claude Opus 5.5
+// Authors:       Claude Opus 5.5, Claude Opus 5.6
 // Written:       23-November-2026
-// Last update:   24-November-2026
+// Last update:   24-December-2026
 // Reviewed:      ---
 
 // ORACLE: nn/@neuralNetwork/evaluateZonotopeBatch_.m
@@ -34,14 +36,16 @@
 #include "cora/nn/neural_network/neural_network.h"
 #include "cora/sets/zonotope/zonotope.h"
 #include "nn/neural_network/private/priv_zono_batch.h"
-#include "nn_graph_testing.h"
 #include "oracle_testing.h"
 #include "testing.h"
 
+#include <array>
 #include <cstddef>
 #include <cstdint>
+#include <functional>
 #include <limits>
 #include <memory>
+#include <stdexcept>
 #include <string>
 #include <utility>
 #include <vector>
@@ -58,20 +62,29 @@ namespace {
 
 constexpr double kInf = std::numeric_limits<double>::infinity();
 
+/// A network beside the oracle's layers of it, both from the numbers of the test.
+struct Net {
+    NeuralNetwork nn;
+    std::vector<lean::NnGraphLayer> layers;
+};
+
 /// ZonoNet::forward of the zonotope (one member) against the oracle: c, G, and dr (zero where
 /// undefined) against the error interval's upper end.
-void aux_check(const std::string &what, const NeuralNetwork &nn, const Zonotope &X,
+void aux_check(const std::string &what, const Net &net, const Zonotope &X,
                const std::vector<bool> &none, bool record) {
-    ZonoNet net(nn, kInf, kInf, "singh", "sequential");
+    ZonoNet mine(net.nn, kInf, kInf, "singh", "sequential");
+    std::vector<lean::NnGraphLayer> theirs = net.layers;
+    // the errors of the marked layers stay in the error interval
     for (std::size_t k = 0; k < none.size(); ++k) {
         if (none[k]) {
-            net.slots[k] = 0;
+            mine.slots[k] = 0;
+            theirs[k].slots = "none";
         }
     }
     const ZonoPropagation out =
-        net.forward(X.center().expand_dims(0), Tensor(), X.generators().expand_dims(0), Tensor(),
-                    nullptr, record);
-    const lean::Zonotope Y = lean::evaluate_graph(aux_graph(nn, none), lean::Zonotope(X));
+        mine.forward(X.center().expand_dims(0), Tensor(), X.generators().expand_dims(0), Tensor(),
+                     nullptr, record);
+    const lean::Zonotope Y = lean::evaluate_graph(theirs, lean::Zonotope(X));
     // CORA's columns (m, 1) and (m, q); the radius of the interval center as a column
     const int64_t m = out.c.shape()[1];
     const std::string name = what + (record ? " (recorded)" : "");
@@ -83,31 +96,65 @@ void aux_check(const std::string &what, const NeuralNetwork &nn, const Zonotope 
 
 /// The network with every error in a slot, every one in dr, and the first layer's alone in dr;
 /// with the record and without.
-void aux_check_all(const std::string &what, const NeuralNetwork &nn, const Zonotope &X) {
-    const std::size_t L = nn.pairs().layers.size();
+void aux_check_all(const std::string &what, const Net &net, const Zonotope &X) {
+    const std::size_t L = net.layers.size();
+    test::check(net.nn.pairs().layers.size() == L, what + ": the number of layers");
     std::vector<bool> first(L, false);
     first[0] = true;
     for (const bool record : {false, true}) {
-        aux_check(what + ", slots all", nn, X, std::vector<bool>(L, false), record);
-        aux_check(what + ", slots none", nn, X, std::vector<bool>(L, true), record);
-        aux_check(what + ", the first layer's in dr", nn, X, first, record);
+        aux_check(what + ", slots all", net, X, std::vector<bool>(L, false), record);
+        aux_check(what + ", slots none", net, X, std::vector<bool>(L, true), record);
+        aux_check(what + ", the first layer's in dr", net, X, first, record);
     }
 }
 
-/// A layer of the weights and the bias, reading `source`, with residuals.
-Layer aux_layer(const Tensor &W, const Tensor &b, int64_t source = kPrevious,
-                std::vector<Residual> residuals = {}) {
-    Layer layer{W, b};
-    layer.source = source;
-    layer.residuals = std::move(residuals);
+/// The oracle's layer W y + b and the activation, y the output of `source`, with residuals.
+lean::NnGraphLayer aux_layer(const Tensor &W, const Tensor &b, const std::string &activation,
+                             int64_t source = lean::NnGraphLayer::kPrevious,
+                             const std::vector<lean::NnGraphResidual> &residuals = {}) {
+    lean::NnGraphLayer layer{W, b, source};
+    layer.residuals = residuals;
+    layer.activation = activation;
     return layer;
 }
 
-/// A residual of the output `source` through the matrix R.
-Residual aux_through(int64_t source, const Tensor &R) {
-    Layer map;
-    map.W = R;
-    return {source, std::make_shared<const Layer>(map)};
+/// The same layer of CORA.cpp's.
+Layer aux_mine(const lean::NnGraphLayer &g) {
+    Layer layer{g.W, g.b};
+    layer.source = g.source;
+    // a residual through a matrix, the identity without one
+    for (const lean::NnGraphResidual &r : g.residuals) {
+        layer.residuals.push_back(
+            {r.source,
+             r.R.defined() ? std::make_shared<const Layer>(Layer{r.R, Tensor()}) : nullptr});
+    }
+    return layer;
+}
+
+/// CORA.cpp's name of the oracle's activation.
+Activation aux_kind(const std::string &name) {
+    for (const auto &[text, kind] :
+         std::vector<std::pair<std::string, Activation>>{{"identity", Activation::identity},
+                                                         {"relu", Activation::relu},
+                                                         {"sign", Activation::sign},
+                                                         {"square", Activation::square},
+                                                         {"product", Activation::product}}) {
+        if (text == name) {
+            return kind;
+        }
+    }
+    throw std::invalid_argument("aux_kind: no activation " + name);
+}
+
+/// The network of the oracle's layers.
+Net aux_net(const std::vector<lean::NnGraphLayer> &graph) {
+    std::vector<Layer> layers;
+    std::vector<Activation> activations;
+    for (const lean::NnGraphLayer &g : graph) {
+        layers.push_back(aux_mine(g));
+        activations.push_back(aux_kind(g.activation));
+    }
+    return {NeuralNetwork(cora::nn::detail::Pairs{}, layers, activations), graph};
 }
 
 /// The matrix of the rows (r, c).
@@ -119,73 +166,152 @@ Tensor aux_mat(const std::vector<double> &data, int64_t rows, int64_t cols) {
 // The networks ------------------------------------------------------------------------------------
 
 /// relu(W1 x + b1), relu(W2 y + b2 + x), then W3 z + b3 (2-3-2-1).
-NeuralNetwork aux_residual_block(oracle::Random &rnd, double scale) {
-    return {cora::nn::detail::Pairs{},
-            {aux_layer(rnd.matrix(3, 2) * scale, rnd.point(3) * 0.25),
-             aux_layer(rnd.matrix(2, 3) * scale, rnd.point(2) * 0.25, kPrevious, {{-1, nullptr}}),
-             aux_layer(rnd.matrix(1, 2), rnd.point(1))},
-            {Activation::relu, Activation::relu, Activation::identity}};
+std::vector<lean::NnGraphLayer> aux_residual_block(oracle::Random &rnd, double scale) {
+    std::vector<lean::NnGraphLayer> graph;
+    // one statement per layer: the draws in this order
+    graph.push_back(aux_layer(rnd.matrix(3, 2) * scale, rnd.point(3) * 0.25, "relu"));
+    graph.push_back(aux_layer(rnd.matrix(2, 3) * scale, rnd.point(2) * 0.25, "relu",
+                              lean::NnGraphLayer::kPrevious, {{-1, Tensor()}}));
+    graph.push_back(aux_layer(rnd.matrix(1, 2), rnd.point(1), "identity"));
+    return graph;
 }
 
 /// relu(W x + b) (4 values), then MaxPool of the pairs: relu(a - b), plus b as a residual.
-NeuralNetwork aux_max_pool(oracle::Random &rnd, double scale) {
+std::vector<lean::NnGraphLayer> aux_max_pool(oracle::Random &rnd, double scale) {
     const Tensor D = aux_mat({1, -1, 0, 0, 0, 0, 1, -1}, 2, 4);
-    const Tensor B = aux_mat({0, 1, 0, 0, 0, 0, 0, 1}, 2, 4), zero = rnd.point(2) * 0.0;
-    return {cora::nn::detail::Pairs{},
-            {aux_layer(rnd.matrix(4, 3) * scale, rnd.point(4) * 0.25), aux_layer(D, zero),
-             aux_layer(aux_mat({1, 0, 0, 1}, 2, 2), zero, kPrevious, {aux_through(0, B)})},
-            {Activation::relu, Activation::relu, Activation::identity}};
+    const Tensor B = aux_mat({0, 1, 0, 0, 0, 0, 0, 1}, 2, 4), zero = Tensor::zeros({2});
+    return {aux_layer(rnd.matrix(4, 3) * scale, rnd.point(4) * 0.25, "relu"),
+            aux_layer(D, zero, "relu"),
+            aux_layer(Tensor::eye(2), zero, "identity", lean::NnGraphLayer::kPrevious, {{0, B}})};
 }
 
 /// The residual block's two outputs, then their max: relu(y0 - y1) plus y1 of layer 1.
-NeuralNetwork aux_block_then_pool(oracle::Random &rnd, double scale) {
-    const NeuralNetwork block = aux_residual_block(rnd, scale);
-    std::vector<Layer> layers{block.pairs().layers[0], block.pairs().layers[1]};
-    const Tensor zero = rnd.point(1) * 0.0;
-    layers.push_back(aux_layer(aux_mat({1, -1}, 1, 2), zero));
-    layers.push_back(
-        aux_layer(aux_mat({1}, 1, 1), zero, kPrevious, {aux_through(1, aux_mat({0, 1}, 1, 2))}));
-    return {cora::nn::detail::Pairs{},
-            layers,
-            {Activation::relu, Activation::relu, Activation::relu, Activation::identity}};
+std::vector<lean::NnGraphLayer> aux_block_then_pool(oracle::Random &rnd, double scale) {
+    std::vector<lean::NnGraphLayer> graph = aux_residual_block(rnd, scale);
+    graph.pop_back();
+    const Tensor zero = Tensor::zeros({1});
+    graph.push_back(aux_layer(aux_mat({1, -1}, 1, 2), zero, "relu"));
+    graph.push_back(aux_layer(aux_mat({1}, 1, 1), zero, "identity", lean::NnGraphLayer::kPrevious,
+                              {{1, aux_mat({0, 1}, 1, 2)}}));
+    return graph;
 }
 
 /// a . b of two linear images of the input: a product of the halves, then their sum.
-NeuralNetwork aux_dot(oracle::Random &rnd, int64_t n, double scale) {
+std::vector<lean::NnGraphLayer> aux_dot(oracle::Random &rnd, int64_t n, double scale) {
     std::vector<double> sum(std::size_t(2 * n), 0.0);
     for (int64_t i = 0; i < n; ++i) {
         sum[std::size_t(i)] = 1.0;
     }
-    return {cora::nn::detail::Pairs{},
-            {aux_layer(rnd.matrix(2 * n, 2) * scale, rnd.point(2 * n) * 0.25),
-             aux_layer(aux_mat(sum, 1, 2 * n), rnd.point(1) * 0.0)},
-            {Activation::product, Activation::identity}};
+    return {aux_layer(rnd.matrix(2 * n, 2) * scale, rnd.point(2 * n) * 0.25, "product"),
+            aux_layer(aux_mat(sum, 1, 2 * n), Tensor::zeros({1}), "identity")};
+}
+
+/// relu(W1 x + b1), then the product of the halves of W2 y + b2: on the errors in dr as well.
+std::vector<lean::NnGraphLayer> aux_relu_dot(oracle::Random &rnd) {
+    std::vector<lean::NnGraphLayer> graph;
+    graph.push_back(aux_layer(rnd.matrix(3, 2), rnd.point(3) * 0.25, "relu"));
+    graph.push_back(aux_layer(rnd.matrix(4, 3), rnd.point(4) * 0.25, "product"));
+    graph.push_back(aux_layer(rnd.matrix(1, 4), rnd.point(1), "identity"));
+    return graph;
 }
 
 /// x^2, then sign, then a sum with the input through R.
-NeuralNetwork aux_square_sign(oracle::Random &rnd, double scale) {
-    return {cora::nn::detail::Pairs{},
-            {aux_layer(rnd.matrix(2, 2) * scale, rnd.point(2) * 0.125),
-             aux_layer(rnd.matrix(2, 2), rnd.point(2) * 0.125),
-             aux_layer(aux_mat({1, 1}, 1, 2), rnd.point(1) * 0.0, kPrevious,
-                       {aux_through(-1, rnd.matrix(1, 2) * 0.25)})},
-            {Activation::square, Activation::sign, Activation::identity}};
+std::vector<lean::NnGraphLayer> aux_square_sign(oracle::Random &rnd, double scale) {
+    std::vector<lean::NnGraphLayer> graph;
+    graph.push_back(aux_layer(rnd.matrix(2, 2) * scale, rnd.point(2) * 0.125, "square"));
+    graph.push_back(aux_layer(rnd.matrix(2, 2), rnd.point(2) * 0.125, "sign"));
+    graph.push_back(aux_layer(aux_mat({1, 1}, 1, 2), Tensor::zeros({1}), "identity",
+                              lean::NnGraphLayer::kPrevious, {{-1, rnd.matrix(1, 2) * 0.25}}));
+    return graph;
 }
 
-/// relu(W x + b) (8 values, one channel of 2 x 4), then the port's MaxPool of 2 x 2 windows.
-NeuralNetwork aux_port_max_pool(oracle::Random &rnd, double scale) {
-    const Layer dense = aux_layer(rnd.matrix(8, 3) * scale, rnd.point(8) * 0.25);
-    return NeuralNetwork({dense, ReLU(), MaxPool2d({2, 2}, {1, 2, 4})});
+
+// The port's layers ------------------------------------------------------------------------------
+
+/// The windows of a max pooling with the stride of the pool: the image (channels, height, width)
+/// and the pool (height, width).
+struct Pooling {
+    std::vector<int64_t> image;
+    std::array<int64_t, 2> pool;
+
+    int64_t windows() const { return (image[1] / pool[0]) * (image[2] / pool[1]); }
+
+    /// The value of the image at the item t of the window p of the channel c.
+    int64_t pixel(int64_t c, int64_t t, int64_t p) const {
+        const int64_t across = image[2] / pool[1];
+        const int64_t row = (p / across) * pool[0] + t / pool[1],
+                      col = (p % across) * pool[1] + t % pool[1];
+        return (c * image[1] + row) * image[2] + col;
+    }
+};
+
+/// Appends the oracle's layers of the max pooling of the last layer's output: rounds of pairwise
+/// maxima b + relu(a - b) of the items of each window, an odd last item kept.
+void aux_append_pool(std::vector<lean::NnGraphLayer> &graph, const Pooling &P) {
+    const int64_t C = P.image[0], n = P.windows();
+    int64_t items = P.pool[0] * P.pool[1], size = C * P.image[1] * P.image[2];
+    // the value of the item t of the window p: in the image, then one item after another
+    std::function<int64_t(int64_t, int64_t, int64_t)> at = [&](int64_t c, int64_t t, int64_t p) {
+        return P.pixel(c, t, p);
+    };
+    while (items > 1) {
+        const int64_t pairs = items / 2, next = pairs + items % 2;
+        std::vector<double> D(std::size_t(C * pairs * n * size), 0.0),
+            B(std::size_t(C * next * n * size), 0.0), S(std::size_t(C * next * n * C * pairs * n));
+        // the result j of the window p of the channel c
+        for (int64_t e = 0; e < C * next * n; ++e) {
+            const int64_t c = e / (next * n), j = e / n % next, p = e % n;
+            // an odd last item has no partner
+            if (j == pairs) {
+                B[std::size_t(e * size + at(c, 2 * j, p))] = 1.0;
+                continue;
+            }
+            const int64_t d = (c * pairs + j) * n + p;
+            D[std::size_t(d * size + at(c, 2 * j, p))] = 1.0;
+            D[std::size_t(d * size + at(c, 2 * j + 1, p))] = -1.0;
+            B[std::size_t(e * size + at(c, 2 * j + 1, p))] = 1.0;
+            S[std::size_t(e * C * pairs * n + d)] = 1.0;
+        }
+        // relu(a - b), then its values at their places plus b
+        const auto from = int64_t(graph.size()) - 1;
+        graph.push_back(
+            aux_layer(aux_mat(D, C * pairs * n, size), Tensor::zeros({C * pairs * n}), "relu"));
+        graph.push_back(aux_layer(
+            aux_mat(S, C * next * n, C * pairs * n), Tensor::zeros({C * next * n}), "identity",
+            lean::NnGraphLayer::kPrevious, {{from, aux_mat(B, C * next * n, size)}}));
+        items = next;
+        size = C * items * n;
+        at = [items, n](int64_t c, int64_t t, int64_t p) { return (c * items + t) * n + p; };
+    }
+}
+
+/// relu(W x + b), the values an image, then the port's MaxPool.
+Net aux_port_max_pool(oracle::Random &rnd, const Pooling &P) {
+    const int64_t size = P.image[0] * P.image[1] * P.image[2];
+    std::vector<lean::NnGraphLayer> graph{
+        aux_layer(rnd.matrix(size, 3), rnd.point(size) * 0.25, "relu")};
+    const NeuralNetwork nn({aux_mine(graph[0]), ReLU(), MaxPool2d(P.pool, P.image)});
+    aux_append_pool(graph, P);
+    return {nn, graph};
 }
 
 /// The port's composite of a ReLU branch and an identity branch on the input, added or
 /// concatenated, then a dense layer.
-NeuralNetwork aux_composite(oracle::Random &rnd, Aggregation aggregation, double scale) {
-    const Linear relu(rnd.matrix(3, 2) * scale, rnd.point(3) * 0.25);
-    const Linear line(rnd.matrix(3, 2) * scale, rnd.point(3) * 0.25);
-    const int64_t m = aggregation == Aggregation::add ? 3 : 6;
-    const Layer out = aux_layer(rnd.matrix(2, m), rnd.point(2));
-    return NeuralNetwork({Composite({{relu, ReLU()}, {line}}, aggregation), out});
+Net aux_composite(oracle::Random &rnd, Aggregation aggregation) {
+    const bool add = aggregation == Aggregation::add;
+    const Tensor W1 = rnd.matrix(3, 2), b1 = rnd.point(3) * 0.25, W2 = rnd.matrix(3, 2),
+                 b2 = rnd.point(3) * 0.25;
+    const Tensor W3 = rnd.matrix(2, add ? 3 : 6), b3 = rnd.point(2);
+    const NeuralNetwork nn(
+        {Composite({{Linear(W1, b1), ReLU()}, {Linear(W2, b2)}}, aggregation), Layer{W3, b3}});
+    // the first branch on top of the second, or both on the same values
+    const Tensor one = Tensor::eye(3), none = Tensor::zeros({3, 3});
+    const Tensor first = add ? one : Tensor::concat({one, none}, 0),
+                 second = add ? Tensor() : Tensor::concat({none, one}, 0);
+    return {nn,
+            {aux_layer(W1, b1, "relu", -1), aux_layer(W2, b2, "identity", -1),
+             aux_layer(first, Tensor::zeros({add ? 3 : 6}), "identity", 0, {{1, second}}),
+             aux_layer(W3, b3, "identity")}};
 }
 
 /// A zonotope of n dimensions and m generators of radius about `scale`.
@@ -207,22 +333,28 @@ int main() {
         // narrow and wide inputs: some neurons fixed, most crossing zero
         for (const double scale : {0.125, 0.5}) {
             const std::string at = " at " + std::to_string(scale);
-            aux_check_all("residual block" + at, aux_residual_block(rnd, 1.0),
+            aux_check_all("residual block" + at, aux_net(aux_residual_block(rnd, 1.0)),
                           aux_input(rnd, 2, 3, scale));
-            aux_check_all("max pool" + at, aux_max_pool(rnd, 1.0), aux_input(rnd, 3, 4, scale));
-            aux_check_all("residual block, then max pool" + at, aux_block_then_pool(rnd, 1.0),
+            aux_check_all("max pool" + at, aux_net(aux_max_pool(rnd, 1.0)),
+                          aux_input(rnd, 3, 4, scale));
+            aux_check_all("residual block, then max pool" + at,
+                          aux_net(aux_block_then_pool(rnd, 1.0)), aux_input(rnd, 2, 2, scale));
+            aux_check_all("dot product" + at, aux_net(aux_dot(rnd, 2, 1.0)),
                           aux_input(rnd, 2, 2, scale));
-            aux_check_all("dot product" + at, aux_dot(rnd, 2, 1.0), aux_input(rnd, 2, 2, scale));
-            aux_check_all("dot product of 3" + at, aux_dot(rnd, 3, 1.0),
+            aux_check_all("dot product of 3" + at, aux_net(aux_dot(rnd, 3, 1.0)),
                           aux_input(rnd, 2, 3, scale));
-            aux_check_all("square, sign" + at, aux_square_sign(rnd, 1.0),
+            aux_check_all("relu, dot product" + at, aux_net(aux_relu_dot(rnd)),
+                          aux_input(rnd, 2, 2, scale));
+            aux_check_all("square, sign" + at, aux_net(aux_square_sign(rnd, 1.0)),
                           aux_input(rnd, 2, 2, scale));
             // the port's MaxPool and composite layers
-            aux_check_all("port max pool" + at, aux_port_max_pool(rnd, 1.0),
+            aux_check_all("port max pool" + at, aux_port_max_pool(rnd, {{1, 2, 4}, {2, 2}}),
                           aux_input(rnd, 3, 3, scale));
-            aux_check_all("composite add" + at, aux_composite(rnd, Aggregation::add, 1.0),
+            aux_check_all("port max pool of 3" + at, aux_port_max_pool(rnd, {{2, 3, 2}, {3, 1}}),
+                          aux_input(rnd, 3, 3, scale));
+            aux_check_all("composite add" + at, aux_composite(rnd, Aggregation::add),
                           aux_input(rnd, 2, 3, scale));
-            aux_check_all("composite concat" + at, aux_composite(rnd, Aggregation::concat, 1.0),
+            aux_check_all("composite concat" + at, aux_composite(rnd, Aggregation::concat),
                           aux_input(rnd, 2, 3, scale));
         }
     });
