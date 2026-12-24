@@ -2367,6 +2367,23 @@
     "Float.Taylm.elemLagrange_outer"
    ],
    "limits": "arguments of magnitude at most 2^25"
+  },
+  "linearSys.stepSolutions": {
+   "status": "proven",
+   "reason": "the four solutions of one step in CORA.cpp's order, each enclosing for any stored exponential and integral: the handler sends them as operands",
+   "lean": [
+    "LinearSys.homogeneousSolutionNear",
+    "LinearSys.particularTimeVaryingNear",
+    "LinearSys.particularConstantNear",
+    "LinearSys.affineSolutionNear"
+   ],
+   "theorems": [
+    "LinearSys.homogeneousSolutionNear_outer",
+    "LinearSys.inputReach_subset_particularTimeVaryingNear",
+    "LinearSys.particularConstantNear_outer",
+    "LinearSys.affineSolutionNear_outer"
+   ],
+   "limits": "at least 2 Taylor terms"
   }
  },
  "trivial": {
