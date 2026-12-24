@@ -18,6 +18,7 @@
 // Reviewed:      ---
 
 // ORACLE: coracpp/global/float_primitives
+// CORA.cpp: coracpp/global/scalar_interval
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 

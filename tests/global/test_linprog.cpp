@@ -15,6 +15,8 @@
 // Reviewed:      ---
 
 // PROPERTY: coracpp/global/linprog
+// PROPERTY: coracpp/global/linprog_scale_rows
+// PROPERTY: coracpp/global/linprog_unchecked
 // PROPERTY: coracpp/global/linprog_simplex
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //

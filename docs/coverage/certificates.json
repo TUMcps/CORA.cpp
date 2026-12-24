@@ -3992,8 +3992,6 @@
     "tests/global/oracle/test_lean_system_derivatives.cpp"
    ],
    "rows": [
-    "coracpp/expr/build",
-    "coracpp/expr/diff",
     "coracpp/expr/evalPoint",
     "coracpp/nonlinDASys/derivative_evaluation",
     "coracpp/nonlinearSys/derivative_evaluation",
@@ -6270,14 +6268,12 @@
    "status": "proven",
    "tests": [
     "tests/global/oracle/test_lean_interval_times.cpp",
-    "tests/global/oracle/test_lean_nonlin_das_sys_box.cpp",
     "tests/global/oracle/test_lean_nonlinear_sys_box.cpp",
     "tests/global/oracle/test_lean_spec_analyzers.cpp",
     "tests/global/oracle/test_lean_tensor_ops.cpp"
    ],
    "rows": [
     "contSet/interval/times",
-    "coracpp/nonlinDASys/hessian_enclosure",
     "coracpp/nonlinearSys/enclosure",
     "specification/onlineReachSetAnalyzer/forcePropagation",
     "specification/onlineReachSetAnalyzer/getVerdict",
@@ -10490,10 +10486,8 @@
     "contDynamics/nonlinearSys/linearize",
     "contDynamics/nonlinearSys/nonlinearSys",
     "contDynamics/nonlinearSys/post",
-    "coracpp/expr/build",
-    "coracpp/expr/diff",
     "coracpp/expr/enclose",
-    "coracpp/nonlinearSys/enclosure"
+    "coracpp/nonlinearSys/derivative_rules"
    ]
   },
   "nonlinearSys.linReachAdaptive": {
@@ -10547,9 +10541,8 @@
     "contDynamics/contDynamics/linReach",
     "contDynamics/nonlinearSys/linReach_adaptive",
     "contDynamics/nonlinearSys/priv_abstractionError_adaptive",
-    "coracpp/expr/diff",
     "coracpp/expr/enclose",
-    "coracpp/nonlinearSys/enclosure"
+    "coracpp/nonlinearSys/derivative_rules"
    ]
   },
   "nonlinearSys.linReachPoly": {
@@ -10580,9 +10573,8 @@
     "contDynamics/nonlinearSys/post",
     "contSet/polyZonotope/enclose",
     "contSet/polyZonotope/zonotope",
-    "coracpp/expr/diff",
     "coracpp/expr/enclose",
-    "coracpp/nonlinearSys/enclosure"
+    "coracpp/nonlinearSys/derivative_rules"
    ]
   },
   "nonlinearSys.linReachPolyAdaptivePass": {
@@ -10697,9 +10689,8 @@
     "contDynamics/nonlinearSys/priv_precompStatError_adaptive",
     "contDynamics/nonlinearSys/reach_adaptive",
     "contSet/polyZonotope/priv_reduceAdaptive",
-    "coracpp/expr/diff",
     "coracpp/expr/enclose",
-    "coracpp/nonlinearSys/enclosure"
+    "coracpp/nonlinearSys/derivative_rules"
    ]
   },
   "nonlinearSys.reachAdaptive": {
@@ -10727,10 +10718,9 @@
     "contDynamics/contDynamics/reach",
     "contDynamics/nonlinearSys/linReach_adaptive",
     "contDynamics/nonlinearSys/reach_adaptive",
-    "coracpp/expr/diff",
     "coracpp/expr/enclose",
     "coracpp/global/taylor_lin_sys",
-    "coracpp/nonlinearSys/enclosure"
+    "coracpp/nonlinearSys/derivative_rules"
    ]
   },
   "nonlinearSys.reachPolyAdaptive": {
@@ -10777,6 +10767,7 @@
     "tests/global/oracle/test_lean_nonlinear_sys_third_order.cpp"
    ],
    "rows": [
+    "coracpp/nonlinearSys/derivative_rules",
     "coracpp/nonlinearSys/third_order_enclosure"
    ]
   },
@@ -15549,8 +15540,7 @@
    "rows": [
     "contSet/taylm/interval",
     "contSet/taylm/mpower",
-    "contSet/taylm/mtimes",
-    "coracpp/taylm/from_sets"
+    "contSet/taylm/mtimes"
    ]
   },
   "taylm.log": {
@@ -15590,8 +15580,7 @@
    "rows": [
     "contSet/taylm/minus",
     "contSet/taylm/mpower",
-    "contSet/taylm/mtimes",
-    "coracpp/taylm/from_sets"
+    "contSet/taylm/mtimes"
    ]
   },
   "taylm.mrdivide": {
@@ -15638,8 +15627,7 @@
    "rows": [
     "contSet/taylm/mpower",
     "contSet/taylm/mtimes",
-    "contSet/taylm/plus",
-    "coracpp/taylm/from_sets"
+    "contSet/taylm/plus"
    ]
   },
   "taylm.polyZonotope": {
@@ -15679,8 +15667,7 @@
    "rows": [
     "contSet/taylm/mpower",
     "contSet/taylm/mtimes",
-    "contSet/taylm/power",
-    "coracpp/taylm/from_sets"
+    "contSet/taylm/power"
    ]
   },
   "taylm.prod": {
@@ -15846,8 +15833,7 @@
     "contSet/taylm/mpower",
     "contSet/taylm/mtimes",
     "contSet/taylm/times",
-    "coracpp/taylm/evaluate",
-    "coracpp/taylm/from_sets"
+    "coracpp/taylm/evaluate"
    ]
   },
   "taylm.trace": {
@@ -15887,8 +15873,7 @@
    "rows": [
     "contSet/taylm/mpower",
     "contSet/taylm/mtimes",
-    "contSet/taylm/uminus",
-    "coracpp/taylm/from_sets"
+    "contSet/taylm/uminus"
    ]
   },
   "taylm.uplus": {
@@ -15909,8 +15894,7 @@
    "rows": [
     "contSet/taylm/mpower",
     "contSet/taylm/mtimes",
-    "contSet/taylm/uplus",
-    "coracpp/taylm/from_sets"
+    "contSet/taylm/uplus"
    ]
   },
   "tentativeKleeneSignal.emptySignal": {
@@ -16729,14 +16713,12 @@
    ],
    "status": "proven",
    "tests": [
-    "tests/global/oracle/test_lean_block_ops.cpp",
     "tests/global/oracle/test_lean_zonotope_set_operations.cpp"
    ],
    "rows": [
     "contSet/contSet/cartProd",
     "contSet/contSet/cartProd_",
-    "contSet/zonotope/cartProd_",
-    "coracpp/linearSys/block_ops"
+    "contSet/zonotope/cartProd_"
    ]
   },
   "zonotope.center": {
@@ -18253,8 +18235,7 @@
    "rows": [
     "contSet/contSet/vertices",
     "contSet/contSet/vertices_",
-    "contSet/zonotope/vertices_",
-    "coracpp/contSet/vertex_tensor"
+    "contSet/zonotope/vertices_"
    ]
   },
   "zonotope.zonoBundle": {
@@ -18320,20 +18301,6 @@
     "contSet/zonotope/reduce": {
      "ops": [
       "zonotope.reduce"
-     ],
-     "certified": true
-    }
-   }
-  },
-  "tests/global/oracle/test_lean_block_ops.cpp": {
-   "ops": [
-    "zonotope.cartProd"
-   ],
-   "certified": true,
-   "rows": {
-    "coracpp/linearSys/block_ops": {
-     "ops": [
-      "zonotope.cartProd"
      ],
      "certified": true
     }
@@ -20165,18 +20132,6 @@
    ],
    "certified": false,
    "rows": {
-    "coracpp/expr/build": {
-     "ops": [
-      "global.expr"
-     ],
-     "certified": false
-    },
-    "coracpp/expr/diff": {
-     "ops": [
-      "global.expr"
-     ],
-     "certified": false
-    },
     "coracpp/expr/evalPoint": {
      "ops": [
       "global.expr"
@@ -24163,20 +24118,6 @@
     }
    }
   },
-  "tests/global/oracle/test_lean_nonlin_das_sys_box.cpp": {
-   "ops": [
-    "interval.times"
-   ],
-   "certified": true,
-   "rows": {
-    "coracpp/nonlinDASys/hessian_enclosure": {
-     "ops": [
-      "interval.times"
-     ],
-     "certified": true
-    }
-   }
-  },
   "tests/global/oracle/test_lean_nonlin_das_sys_reach.cpp": {
    "ops": [
     "nonlinDASys.reach"
@@ -24270,13 +24211,7 @@
    ],
    "certified": true,
    "rows": {
-    "coracpp/expr/build": {
-     "ops": [
-      "nonlinearSys.linReach"
-     ],
-     "certified": true
-    },
-    "coracpp/expr/diff": {
+    "coracpp/nonlinearSys/derivative_rules": {
      "ops": [
       "nonlinearSys.linReach"
      ],
@@ -24315,16 +24250,6 @@
      ],
      "certified": true
     },
-    "coracpp/expr/diff": {
-     "ops": [
-      "nonlinearSys.linReach",
-      "nonlinearSys.linReachAdaptivePass",
-      "nonlinearSys.linReachPoly",
-      "nonlinearSys.reach",
-      "nonlinearSys.reachAdaptive"
-     ],
-     "certified": true
-    },
     "coracpp/expr/enclose": {
      "ops": [
       "nonlinearSys.linReach",
@@ -24335,7 +24260,7 @@
      ],
      "certified": true
     },
-    "coracpp/nonlinearSys/enclosure": {
+    "coracpp/nonlinearSys/derivative_rules": {
      "ops": [
       "nonlinearSys.linReach",
       "nonlinearSys.linReachAdaptivePass",
@@ -24555,6 +24480,12 @@
    ],
    "certified": true,
    "rows": {
+    "coracpp/nonlinearSys/derivative_rules": {
+     "ops": [
+      "nonlinearSys.thirdOrder"
+     ],
+     "certified": true
+    },
     "coracpp/nonlinearSys/third_order_enclosure": {
      "ops": [
       "nonlinearSys.thirdOrder"
@@ -27352,18 +27283,6 @@
       "taylm.uplus"
      ],
      "certified": true
-    },
-    "coracpp/taylm/from_sets": {
-     "ops": [
-      "taylm.interval",
-      "taylm.minus",
-      "taylm.plus",
-      "taylm.power",
-      "taylm.times",
-      "taylm.uminus",
-      "taylm.uplus"
-     ],
-     "certified": true
     }
    }
   },
@@ -28513,12 +28432,6 @@
      "certified": true
     },
     "contSet/zonotope/vertices_": {
-     "ops": [
-      "zonotope.vertices"
-     ],
-     "certified": true
-    },
-    "coracpp/contSet/vertex_tensor": {
      "ops": [
       "zonotope.vertices"
      ],

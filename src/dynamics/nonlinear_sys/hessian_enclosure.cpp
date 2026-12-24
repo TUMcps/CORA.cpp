@@ -27,7 +27,7 @@
 // Reviewed:      ---
 
 // CORA.cpp only: a member of NonlinearSys, split from nonlinear_sys.cpp
-// CORA.cpp: coracpp/nonlinearSys/enclosure
+// CORA.cpp: coracpp/nonlinearSys/hessian_enclosure
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 

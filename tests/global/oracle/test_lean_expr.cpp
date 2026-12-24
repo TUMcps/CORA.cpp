@@ -18,8 +18,8 @@
 // Last update:   23-December-2026
 // Reviewed:      ---
 
-// ORACLE: coracpp/expr/build
-// ORACLE: coracpp/expr/diff
+// CORA.cpp: coracpp/expr/build
+// CORA.cpp: coracpp/expr/diff
 // ORACLE: coracpp/expr/evalPoint
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //

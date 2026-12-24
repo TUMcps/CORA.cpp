@@ -9,6 +9,8 @@
 // Reviewed:      ---
 
 // CORA.cpp only: a helper of the level-set and Taylor model code
+// CORA.cpp: coracpp/global/scalar_interval
+// PROPERTY: coracpp/global/scalar_interval
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
