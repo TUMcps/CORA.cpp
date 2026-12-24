@@ -3904,6 +3904,7 @@ PROOF_ROW("others/intervalMatrix/supremum", "", "intervalMatrix.supremum")
 PROOF_ROW("others/intervalMatrix/vertices", "", "intervalMatrix.vertices")
 PROOF_ROW("others/intervalMatrix/volume", "", "intervalMatrix.volume")
 PROOF_ROW("others/matZonotope/center", "", "matZonotope.center")
+PROOF_ROW("others/matZonotope/contains", "", "zonotope.containsBox zonotope.containsFacets")
 PROOF_ROW(
     "others/matZonotope/expmOneParam",
     "",
