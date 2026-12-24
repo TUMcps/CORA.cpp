@@ -36,11 +36,13 @@
 #include "cora/global/settings.h"
 #include "cora/global/tensor/tensor.h"
 #include "cora/sets/zonotope/zonotope.h"
+#include "dynamics/neur_net_contr_sys/private/priv_falsify.h"
 
 #include <cmath>
 #include <cstdint>
 #include <optional>
 #include <string>
+#include <utility>
 #include <vector>
 
 using namespace cora::sets;
@@ -96,6 +98,19 @@ void aux_check_inputs(const NeurNetContrSys &self, const std::optional<Zonotope>
 
 // ===========================================  MAIN  =========================================== //
 
+std::pair<Tensor, std::optional<Tensor>>
+priv_random_starts(const NeurNetContrSys &sys, const Zonotope &X0, const std::optional<Zonotope> &U,
+                   int64_t num_samples, double fraction_vertices, Rng &rng) {
+    // 1. the start points: corners first, then inner points
+    Tensor x0 = aux_start_points(X0, num_samples, fraction_vertices, rng);
+    // 2. the inputs from their set, if the system has any
+    std::optional<Tensor> u =
+        sys.num_external_inputs() > 0
+            ? std::optional<Tensor>(U->rand_point(num_samples, "standard", rng))
+            : std::nullopt;
+    return {std::move(x0), std::move(u)};
+}
+
 Trajectory NeurNetContrSys::simulate_random(const Zonotope &X0, const std::optional<Zonotope> &U,
                                             double t_final, double time_step, int64_t num_samples,
                                             double fraction_vertices, Rng &rng) const {
@@ -105,14 +120,9 @@ Trajectory NeurNetContrSys::simulate_random(const Zonotope &X0, const std::optio
         aux_check_inputs(*this, U, num_samples, fraction_vertices);
     }
 
-    // 1. the start points: corners first, then inner points
-    const Tensor x0 = aux_start_points(X0, num_samples, fraction_vertices, rng);
-    // 2. the inputs from their set, if the system has any
-    const std::optional<Tensor> u =
-        num_external_inputs() > 0
-            ? std::optional<Tensor>(U->rand_point(num_samples, "standard", rng))
-            : std::nullopt;
-    // 3. the simulation from the points as the rows (N, n)
+    // 1. the start points and the inputs
+    const auto [x0, u] = priv_random_starts(*this, X0, U, num_samples, fraction_vertices, rng);
+    // 2. the simulation from the points as the rows (N, n)
     return simulate(x0, u, t_final, time_step);
 }
 
