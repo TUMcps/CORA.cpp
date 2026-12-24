@@ -4,11 +4,12 @@
 // its definition; its transpose and absolute value are those of its matrix (Layer::dense), on
 // every backend. A gather moves and zeroes entries. A network of convolutions evaluates at points
 // as the same network of dense layers, its batched zonotopes in verify are those of the dense one
-// up to rounding, and verify gives the same verdicts.
+// up to rounding, and verify gives the same verdicts. A zonotope or a polynomial zonotope through
+// such a layer is refused (evaluate takes matrices), at every order.
 
-// Authors:       Claude Opus 5.5
+// Authors:       Claude Opus 5.5, Claude Opus 5.6
 // Written:       22-November-2026
-// Last update:   ---
+// Last update:   24-December-2026
 // Reviewed:      ---
 
 // CORA authors: Tobias Ladner, Lukas Koller
@@ -33,8 +34,11 @@
 #include "cora/nn/layer/linear/linear.h"
 #include "cora/nn/layer/nonlinear/relu.h"
 #include "cora/nn/neural_network/neural_network.h"
+#include "cora/nn/neural_network/options/nn_options.h"
 #include "cora/nn/neural_network/options/nn_verify_options.h"
 #include "cora/nn/neural_network/verify.h"
+#include "cora/sets/poly_zonotope/poly_zonotope.h"
+#include "cora/sets/zonotope/zonotope.h"
 #include "nn/neural_network/private/priv_zono_batch.h"
 #include "testing.h"
 
@@ -355,6 +359,32 @@ void networks(const std::string &b) {
     }
 }
 
+/// A set through a convolution or a gather is refused, in every form of evaluate.
+void sets_are_refused(const std::string &b) {
+    const Tensor zero = Tensor::zeros({2}), eye = Tensor::eye(2);
+    const sets::Zonotope Z(zero, eye);
+    const sets::PolyZonotope P(zero, eye, Tensor::zeros({0, 2}), {{1, 0}, {0, 1}}, {1, 2});
+    const std::vector<std::pair<std::string, NeuralNetwork>> networks{
+        {": a gather", NeuralNetwork({Gather({1, 0}, 2, zero), ReLU()})},
+        {": a convolution",
+         NeuralNetwork({Conv2d(Tensor::ones({1, 1, 1, 1}), zero, {1, 1, 2}), ReLU()})}};
+    for (const auto &[name, nn] : networks) {
+        // order 1 and order 2
+        for (const int order : {1, 2}) {
+            NnOptions options;
+            options.orders = {{order}};
+            const auto refuses = [&](const auto &call, const std::string &what) {
+                check(test::raises(call, Error::not_supported, "is a convolution or a gather"),
+                      b + name + " refuses " + what);
+            };
+            refuses([&] { nn.evaluate(Z, options); }, "a zonotope");
+            refuses([&] { nn.evaluate(P, options); }, "a polynomial zonotope");
+            refuses([&] { nn.evaluate_with_input(Z, options); }, "the pairs of a zonotope");
+            refuses([&] { nn.approx_errors(P, options); }, "the errors");
+        }
+    }
+}
+
 } // namespace
 
 
@@ -366,11 +396,13 @@ int main() {
         transposed_and_reshape(b);
         native(b);
         networks(b);
+        sets_are_refused(b);
     });
     // the same with the checks off
     {
         ChecksScope off(false);
         layers("checks off");
+        sets_are_refused("checks off");
     }
     return test::finish("neuralNetwork convolutions");
 }
