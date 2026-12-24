@@ -371,10 +371,9 @@ int main() {
         aux_verify("touching", A, std::nullopt, R0, {{{1, 0, 0, 0}, 1.05, true}}, 2.0);
         aux_verify("unsafe at the start", A, std::nullopt, R0, {{{-1, 0, 0, 0}, -0.3, false}}, 3.0);
         aux_verify("unsafe later", A, std::nullopt, R0, {{{-1, 0, 0, 0}, -0.4, false}}, 3.0);
-        if (test::long_tier()) {
-            aux_verify("two rows", A, std::nullopt, R0,
-                       {{{1, 0, 0, 0}, 1.2, true}, {last, 0.2205, true}}, 4.0);
-        }
+        // the first row is verified at once, the second in the next pass: each keeps its flags
+        aux_verify("two rows", A, std::nullopt, R0,
+                   {{{1, 0, 0, 0}, 1.2, true}, {last, 0.2205, true}}, 4.0);
         aux_verify("output", A, Tensor({{0.5, 0.5, 0.0, 0.0}}), R0, {{{1}, 0.85, true}}, 3.0);
         // a small growth (mu > 0, so a growth bound above 1)
         aux_verify("growing", A + Tensor::eye(4) * 0.05, std::nullopt, R0, {{last, 0.26, true}},
