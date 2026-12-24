@@ -4,14 +4,15 @@
 // its proofs cover (dtype float64, fourier_motzkin_order "coralean", exact_backprop false, no steps
 // in float32, no CROWN windows). The bounding "zonotope-alpha" with backward_bound and either
 // alpha_method, and limited generators (num_init_gens, num_approx_err), against
-// neuralNetwork.verifyZonotack: the verdict, the counterexample, every batch and the counts.
+// neuralNetwork.verifyZonotack: the verdict, the counterexample, every batch with the bounds after
+// each step on the slopes, and the counts.
 // refinement_method "crown-bab" with and without affine_bab against
-// neuralNetwork.verifyCrownBab: the verdict, the counterexample, the open polytopes, the nodes and
-// the least root margin. The long tier runs more margins.
+// neuralNetwork.verifyCrownBab: the verdict, the counterexample, the open polytopes, and the bounds
+// of the layers' inputs, of the roots and of every node. The long tier runs more margins.
 
 // Authors:       Claude Opus 5.5
 // Written:       22-December-2026
-// Last update:   ---
+// Last update:   24-December-2026
 // Reviewed:      ---
 
 // CORA.cpp: coracpp/neuralNetwork/verify_loop
@@ -172,6 +173,34 @@ void aux_check_crown(oracle::Random &rnd) {
     test::check(seen["unsat"] > 0 && seen["sat"] > 0, "crown-bab: a proof and a counterexample");
 }
 
+/// affine-bab where a neuron's side is empty by less than its slack (kEmptySide): the second
+/// layer's z = relu(x1) + relu(-x1) + 5e-7 is at least 5e-7 on its affine form, but below 0 on the
+/// bounds of the zonotope, which has no generator of x1. The node of z <= 0 stays then.
+void aux_check_empty_side() {
+    const std::vector<Layer> layers = {
+        {Tensor({{1, 0}, {-1, 0}, {0, 1}}), Tensor({0, 0, 0})},
+        {Tensor({{1, 1, 0}, {0, 0, 1}}), Tensor({5e-7, 0.5})},
+        {Tensor({{1, 0.5}}), Tensor({0})},
+    };
+    const NeuralNetwork nn(cora::nn::detail::Pairs{}, layers,
+                           {Activation::relu, Activation::relu, Activation::identity});
+    NnProperty p;
+    p.lo = Tensor({{-1, -2}});
+    p.hi = Tensor({{1, 2}});
+    p.poly_case = {0};
+    p.A = Tensor({1.0}).reshape({1, 1, 1});
+    p.b = Tensor({{0.2}});
+    // the zonotope's bounds, the chords, every node evaluated; one generator, of the wider x2
+    NnVerifyOptions o = aux_crown_options();
+    o.relu_bab_crown_rounds = 0;
+    o.affine_bab = true;
+    o.affine_bab_slopes = "chord";
+    o.affine_bab_polyak = 0;
+    o.num_init_gens = o.relu_bab_init_gens = 1;
+    std::map<std::string, int> seen;
+    aux_check_crown_run("empty side", nn, p, o, seen);
+}
+
 } // namespace
 
 
@@ -190,6 +219,7 @@ int main() {
     oracle::run("neuralNetwork.verifyCrownBab", [&](oracle::Random &rnd) {
         if (oracle::pass() == "lean") {
             aux_check_crown(rnd);
+            aux_check_empty_side();
         }
     });
     return test::finish("verify with CROWN's bounds against the oracle");
