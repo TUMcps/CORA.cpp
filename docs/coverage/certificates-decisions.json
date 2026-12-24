@@ -969,7 +969,7 @@
   },
   "neuralNetwork.sensitivity": {
    "status": "proven",
-   "reason": "the oracle builds the chain with `IntervalChain.ofReluLayers` and answers `IntervalChain.sensitivityStack`; `sensitivityStack_outer`: the Jacobian and those of the layers lie in the boxes for a chain that `Encloses` its real one, without smoothness, and `ofReluLayers_encloses` gives that for every such chain. `input`, `layer_sum` and `layer_max`, answered with a `floor`, order verify's splits and have no theorem",
+   "reason": "the oracle builds the chain with `IntervalChain.ofReluLayers` and answers `IntervalChain.sensitivityStack`; `sensitivityStack_outer`: the Jacobian and those of the layers lie in the boxes for a chain that `Encloses` its real one, without smoothness, and `ofReluLayers_encloses` gives that for every such chain. At a kink the ReLU has no derivative: there the Jacobian is the one with the derivative 0, the value of `reluReal`. The numbers answered with a `floor` are a variant of their own",
    "limits": "networks of linear layers with ReLU or identity activation",
    "lean": [
     "Float.IntervalChain.ofReluLayers",
@@ -2741,12 +2741,23 @@
  "defaults": {
   "global.trajectory": null,
   "neuralNetwork.evaluate": null,
+  "neuralNetwork.sensitivity": null,
   "nnLayer.evaluatePolyZonotope": null,
   "nnLayer.evaluateZonotope": null,
   "polytope.compactRows": null,
   "global.expr": null
  },
  "variants": {
+  "neuralNetwork.sensitivity": [
+   {
+    "literal": "floor",
+    "status": "unproven",
+    "reason": "`input`, `layer_sum` and `layer_max`, the sums and the largest of |S|, order verify's splits and have no theorem",
+    "lean": [
+     "Float.IntervalChain.sensitivityStack"
+    ]
+   }
+  ],
   "global.trajectory": [
    {
     "literal": "uniform",
@@ -2983,6 +2994,7 @@
   "coracpp/neuralNetwork/conv_windows": "the windows of convolutions, in chains with ReLU between them; not those of a gather"
  },
  "rows": {
+  "coracpp/neuralNetwork/zonotope_gradients": "the sums and the largest of the sensitivities, which order verify's splits, have no theorem",
   "coracpp/global/linprog_simplex": "the solver only suggests: test_lean_linprog compares its answers (`linprogFloat`, no theorem); what is proven is linprog's check of them",
   "contSet/polytope/priv_feasiblePoint": "the feasible point is the solver's raw answer (`chebyshevCenterFloat`, no theorem)",
   "coracpp/polytope/solver_programs": "the answers no theorem covers (Chebyshev center, points of maxima and supports): the solver's",

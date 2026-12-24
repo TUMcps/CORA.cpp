@@ -1704,6 +1704,13 @@ PROOF_OP(
     "ofReluLayers_encloses",
     "networks of linear layers with ReLU or identity activation")
 PROOF_OP(
+    "neuralNetwork.sensitivity:floor",
+    unproven,
+    "`input`, `layer_sum` and `layer_max`, the sums and the largest of |S|, order verify's "
+    "splits and have no theorem",
+    "",
+    "")
+PROOF_OP(
     "neuralNetwork.slopeGradient",
     unproven,
     "no theorem about `Float.ReluLayer.slopeGradient`",
@@ -4775,9 +4782,10 @@ PROOF_ROW("coracpp/neuralNetwork/zono_bounds_line", "", "nnLayer.relaxation", ""
 PROOF_ROW("coracpp/neuralNetwork/zono_lines", "", "nnLayer.relaxation", "")
 PROOF_ROW(
     "coracpp/neuralNetwork/zonotope_gradients",
-    "",
+    "the sums and the largest of the sensitivities, which order verify's splits, have no "
+    "theorem",
     "neuralNetwork.backpropZonotopeBatch neuralNetwork.evaluatePoint neuralNetwork."
-    "slopeGradient",
+    "sensitivity:floor neuralNetwork.slopeGradient",
     "")
 PROOF_ROW(
     "coracpp/nonlinDASys/derivative_evaluation",
@@ -5605,6 +5613,12 @@ PROOF_VARIANT(
     conditional,
     "layer kind `poly`: `Layer.activationPowers_encloses` assumes `hP : ∀ i, (P i).Encloses σ` "
     "for the fits given in the request, which no proof discharges")
+PROOF_VARIANT(
+    "neuralNetwork.sensitivity",
+    "floor",
+    unproven,
+    "`input`, `layer_sum` and `layer_max`, the sums and the largest of |S|, order verify's "
+    "splits and have no theorem")
 PROOF_VARIANT(
     "nnLayer.evaluateZonotope",
     "poly",

@@ -10291,12 +10291,28 @@
     }
    ],
    "status": "proven",
-   "note": "the oracle builds the chain with `IntervalChain.ofReluLayers` and answers `IntervalChain.sensitivityStack`; `sensitivityStack_outer`: the Jacobian and those of the layers lie in the boxes for a chain that `Encloses` its real one, without smoothness, and `ofReluLayers_encloses` gives that for every such chain. `input`, `layer_sum` and `layer_max`, answered with a `floor`, order verify's splits and have no theorem",
+   "note": "the oracle builds the chain with `IntervalChain.ofReluLayers` and answers `IntervalChain.sensitivityStack`; `sensitivityStack_outer`: the Jacobian and those of the layers lie in the boxes for a chain that `Encloses` its real one, without smoothness, and `ofReluLayers_encloses` gives that for every such chain. At a kink the ReLU has no derivative: there the Jacobian is the one with the derivative 0, the value of `reluReal`. The numbers answered with a `floor` are a variant of their own",
    "tests": [
     "tests/global/oracle/test_lean_nn_forms.cpp"
    ],
    "rows": [
     "nn/neuralNetwork/calcSensitivity"
+   ]
+  },
+  "neuralNetwork.sensitivity:floor": {
+   "handler": "src/CORALean/Examples/Oracle/Ops/NnOps.lean: handleNeuralNetworkOp",
+   "lean": [
+    "Float.IntervalChain.sensitivityStack"
+   ],
+   "theorems": [],
+   "status": "unproven",
+   "note": "`input`, `layer_sum` and `layer_max`, the sums and the largest of |S|, order verify's splits and have no theorem",
+   "missing": "`input`, `layer_sum` and `layer_max`, the sums and the largest of |S|, order verify's splits and have no theorem",
+   "tests": [
+    "tests/global/oracle/test_lean_nn_sensitivities.cpp"
+   ],
+   "rows": [
+    "coracpp/neuralNetwork/zonotope_gradients"
    ]
   },
   "neuralNetwork.slopeGradient": {
@@ -25313,6 +25329,20 @@
       "neuralNetwork.sameForms"
      ],
      "certified": true
+    }
+   }
+  },
+  "tests/global/oracle/test_lean_nn_sensitivities.cpp": {
+   "ops": [
+    "neuralNetwork.sensitivity:floor"
+   ],
+   "certified": false,
+   "rows": {
+    "coracpp/neuralNetwork/zonotope_gradients": {
+     "ops": [
+      "neuralNetwork.sensitivity:floor"
+     ],
+     "certified": false
     }
    }
   },

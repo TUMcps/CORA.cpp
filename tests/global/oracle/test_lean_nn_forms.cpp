@@ -30,7 +30,6 @@
 #include "cora/global/oracle/neural_network.h"
 #include "cora/global/oracle/zonotope.h"
 #include "cora/global/tensor/tensor.h"
-#include "cora/global/tensor/tolerance.h"
 #include "cora/nn/layer/layer.h"
 #include "cora/nn/layer/linear/linear.h"
 #include "cora/nn/layer/nonlinear/group_sort.h"
@@ -38,13 +37,11 @@
 #include "cora/nn/neural_network/nn_results.h"
 #include "cora/nn/neural_network/options/zonotope_batch_options.h"
 #include "nn/neural_network/private/priv_merge_buckets.h"
-#include "nn/neural_network/private/priv_zono_batch.h"
 #include "oracle_testing.h"
 #include "testing.h"
 
 #include <cstddef>
 #include <cstdint>
-#include <limits>
 #include <string>
 #include <utility>
 #include <vector>
@@ -104,30 +101,6 @@ void aux_check_bounds(const std::string &what, const NeuralNetwork &nn,
     }
 }
 
-/// verify's sensitivities at the point x (n), the pass of its zonotope network: the Jacobian, the
-/// largest |S| per input, and the sums and the largest per activation layer.
-void aux_check_magnitudes(const std::string &what, const NeuralNetwork &nn, const Tensor &x) {
-    const double inf = std::numeric_limits<double>::infinity();
-    const ZonoNet net(nn, inf, inf, "singh", "length");
-    const ZonoSensitivity mine = net.sensitivity(x.expand_dims(0));
-    const lean::NnMagnitudes theirs =
-        lean::sensitivity_magnitudes(nn, x, numerics::kSensitivityFloor);
-    aux_check_box(what + ", verify's", mine.jacobian.squeeze(0), lean::sensitivity(nn, x));
-    aux_check_box(what + ", per input", mine.input.squeeze(0), theirs.input);
-    // the oracle's lists hold the ReLU layers alone
-    std::size_t at = 0;
-    for (std::size_t k = 0; k < mine.layer_sum.size(); ++k) {
-        if (!mine.layer_sum[k].defined()) {
-            continue;
-        }
-        const std::string layer = what + ", layer " + std::to_string(k);
-        aux_check_box(layer + " sum", mine.layer_sum[k].squeeze(0), theirs.layer_sum.at(at));
-        aux_check_box(layer + " largest", mine.layer_max[k].squeeze(0), theirs.layer_max.at(at));
-        ++at;
-    }
-    oracle::check(what + " activation layers", int64_t(at), int64_t(theirs.layer_sum.size()));
-}
-
 /// The pass `op` of the network ("backprop" at a point, "backpropIntervalBatch" over an interval,
 /// "sensitivity" at a point) in CORA.cpp and in the oracle.
 void aux_check_pass(const std::string &op, const std::string &what, oracle::Random &rnd,
@@ -139,7 +112,6 @@ void aux_check_pass(const std::string &op, const std::string &what, oracle::Rand
                       lean::backprop(nn, x, g));
     } else if (op == "sensitivity") {
         aux_check_box(what, nn.sensitivity(x), lean::sensitivity(nn, x));
-        aux_check_magnitudes(what, nn, x);
     } else {
         // the bounds of the gradient over an interval, from bounds at the output
         const NnBounds box = aux_box(rnd, n), grad = aux_box(rnd, m);
