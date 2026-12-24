@@ -17,7 +17,6 @@
 #include "testing.h"
 
 #include <cmath>
-#include <limits>
 #include <string>
 
 using cora::detail::ScalarInterval;
@@ -26,8 +25,6 @@ using test::check;
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
 namespace {
-
-constexpr double kInf = std::numeric_limits<double>::infinity();
 
 bool aux_is(const ScalarInterval &a, double lo, double hi) { return a.lo == lo && a.hi == hi; }
 
