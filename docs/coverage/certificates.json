@@ -9661,7 +9661,8 @@
     "nn/layers/evaluateZonotopeBatch",
     "nn/layers/nnCompositeLayer",
     "nn/layers/nnMaxPool2DLayer",
-    "nn/neuralNetwork/evaluateZonotopeBatch_"
+    "nn/neuralNetwork/evaluateZonotopeBatch_",
+    "nn/neuralNetwork/evaluate_"
    ]
   },
   "neuralNetwork.evaluateTaylm": {
@@ -10189,21 +10190,28 @@
    "status": "proven",
    "note": "the layers by kind, each with its `Layer.<kind>_encloses` (the kind `poly` is the variant; `conv` is `Layer.conv2d`, a transposed convolution of stride one as that layer at the flipped geometry)",
    "tests": [
+    "tests/global/oracle/test_lean_nn_batch.cpp",
     "tests/global/oracle/test_lean_nn_evaluate.cpp"
    ],
    "rows": [
     "nn/layers/computeApproxPoly",
+    "nn/layers/nnConv2DLayer",
+    "nn/layers/nnConvTranspose2DLayer",
     "nn/layers/nnExpLayer",
     "nn/layers/nnInvSqrtRootLayer",
+    "nn/layers/nnLayer",
     "nn/layers/nnLeakyReLULayer",
     "nn/layers/nnReLULayer",
+    "nn/layers/nnReshapeLayer",
     "nn/layers/nnRootLayer",
     "nn/layers/nnSShapeLayer",
     "nn/layers/nnSigmoidLayer",
     "nn/layers/nnSoftPlusLayer",
     "nn/layers/nnSoftmaxLayer",
+    "nn/layers/nnSquareLayer",
     "nn/layers/nnTanhLayer",
     "nn/neuralNetwork/evaluate",
+    "nn/neuralNetwork/evaluateZonotopeBatch",
     "nn/neuralNetwork/evaluate_"
    ]
   },
@@ -10417,7 +10425,8 @@
    ],
    "rows": [
     "coracpp/neuralNetwork/trig_lines",
-    "coracpp/neuralNetwork/zono_lines"
+    "coracpp/neuralNetwork/zono_lines",
+    "nn/layers/nnSigmoidLayer"
    ]
   },
   "nnLayer.softmaxUpperLine": {
@@ -23786,43 +23795,50 @@
   },
   "tests/global/oracle/test_lean_nn_batch.cpp": {
    "ops": [
-    "neuralNetwork.evaluate"
+    "neuralNetwork.evaluate",
+    "nnLayer.evaluateZonotope"
    ],
    "certified": true,
    "rows": {
     "nn/layers/nnConv2DLayer": {
      "ops": [
-      "neuralNetwork.evaluate"
+      "neuralNetwork.evaluate",
+      "nnLayer.evaluateZonotope"
      ],
      "certified": true
     },
     "nn/layers/nnConvTranspose2DLayer": {
      "ops": [
-      "neuralNetwork.evaluate"
+      "neuralNetwork.evaluate",
+      "nnLayer.evaluateZonotope"
      ],
      "certified": true
     },
     "nn/layers/nnLayer": {
      "ops": [
-      "neuralNetwork.evaluate"
+      "neuralNetwork.evaluate",
+      "nnLayer.evaluateZonotope"
      ],
      "certified": true
     },
     "nn/layers/nnReshapeLayer": {
      "ops": [
-      "neuralNetwork.evaluate"
+      "neuralNetwork.evaluate",
+      "nnLayer.evaluateZonotope"
      ],
      "certified": true
     },
     "nn/layers/nnSquareLayer": {
      "ops": [
-      "neuralNetwork.evaluate"
+      "neuralNetwork.evaluate",
+      "nnLayer.evaluateZonotope"
      ],
      "certified": true
     },
     "nn/neuralNetwork/evaluateZonotopeBatch": {
      "ops": [
-      "neuralNetwork.evaluate"
+      "neuralNetwork.evaluate",
+      "nnLayer.evaluateZonotope"
      ],
      "certified": true
     }
@@ -24092,6 +24108,12 @@
       "neuralNetwork.evaluateGraph"
      ],
      "certified": true
+    },
+    "nn/neuralNetwork/evaluate_": {
+     "ops": [
+      "neuralNetwork.evaluateGraph"
+     ],
+     "certified": true
     }
    }
   },
@@ -24181,6 +24203,12 @@
      "certified": true
     },
     "nn/layers/nnIdentityLayer": {
+     "ops": [
+      "neuralNetwork.evaluate"
+     ],
+     "certified": true
+    },
+    "nn/layers/nnLayer": {
      "ops": [
       "neuralNetwork.evaluate"
      ],
@@ -24431,6 +24459,12 @@
    "certified": true,
    "rows": {
     "coracpp/neuralNetwork/zono_lines": {
+     "ops": [
+      "nnLayer.relaxation"
+     ],
+     "certified": true
+    },
+    "nn/layers/nnSigmoidLayer": {
      "ops": [
       "nnLayer.relaxation"
      ],
