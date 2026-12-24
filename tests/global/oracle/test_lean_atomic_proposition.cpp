@@ -60,9 +60,8 @@ void aux_compare(const std::string &what, const Interval &A, const std::vector<i
                               operand})
             .get<bool>("value");
     };
-    oracle::check(ap.evaluate_point(point, loc),
-                  ask("atomicProposition.evaluatePoint",
-                      {"x", lean::Tensor(point.expand_dims(-1))}));
+    oracle::check(ap.evaluate_point(point, loc), ask("atomicProposition.evaluatePoint",
+                                                     {"x", lean::Tensor(point.expand_dims(-1))}));
     test::check(ap.can_be_false(Set(S), loc) ==
                     ask("atomicProposition.canBeFalse", {"S", lean::Interval(S)}),
                 "canBeFalse " + what);
