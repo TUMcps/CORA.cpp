@@ -261,25 +261,27 @@ void aux_remove_flagged(std::vector<Cells> &open, const std::vector<VerifyGridSt
     }
 }
 
+/// verify by the zonotope algorithm on eigen, which its first error bound takes for expm.
+VerifyResult aux_public(const Problem &P, double t_final, VerifyZonotopeTrace &trace) {
+    const BackendScope eigen("eigen");
+    auto copy = [](const Tensor &x) { return Tensor::from_data(x.data(), x.shape()); };
+    const LinearSys sys(copy(P.A), copy(P.B), copy(P.C));
+    const Zonotope R0(copy(P.R0.center()), copy(P.R0.generators()));
+    const Zonotope U(copy(P.U.center()), copy(P.U.generators()));
+    std::vector<Specification> specs;
+    specs.reserve(P.specs.size());
+    for (const VerifySpecSet &S : P.specs) {
+        specs.push_back(aux_spec(S));
+    }
+    return priv_verify_ra_zonotope(sys, R0, U, t_final, specs, &trace);
+}
+
 /// verify by the zonotope algorithm, its verdict against the oracle's run on the grids and the
 /// witnesses it used, and each of its passes step by step.
 void aux_verify(const std::string &name, const Problem &P, double t_final) {
     VerifyZonotopeTrace trace;
-    // the first error bound takes expm, which lean has not: the run on eigen, its passes below
-    VerifyResult mine;
-    {
-        const BackendScope eigen("eigen");
-        auto copy = [](const Tensor &x) { return Tensor::from_data(x.data(), x.shape()); };
-        const LinearSys sys(copy(P.A), copy(P.B), copy(P.C));
-        const Zonotope R0(copy(P.R0.center()), copy(P.R0.generators()));
-        const Zonotope U(copy(P.U.center()), copy(P.U.generators()));
-        std::vector<Specification> eigen_specs;
-        eigen_specs.reserve(P.specs.size());
-        for (const VerifySpecSet &S : P.specs) {
-            eigen_specs.push_back(aux_spec(S));
-        }
-        mine = priv_verify_ra_zonotope(sys, R0, U, t_final, eigen_specs, &trace);
-    }
+    // the run on eigen, its passes below on lean
+    const VerifyResult mine = aux_public(P, t_final, trace);
     // the oracle's run on the same grids and witnesses
     const Lean L = aux_lean(P);
     std::vector<std::vector<lean::VerifyZonotopeGridStep>> passes;
@@ -357,6 +359,18 @@ int main() {
     if (!test::oracle::available()) {
         return 0;
     }
+    // first: the verdicts alone; a verify that loses them fails here before a later case stalls
+    test::oracle::run("linearSys.verifyZonotopeRun", [](test::oracle::Random &) {
+        VerifySpecSet half;
+        half.a = {{1.0, 0.0}};
+        half.b = {1.2};
+        VerifyZonotopeTrace trace;
+        const Problem missed = aux_rotation({aux_unsafe_box({1.5, 1.5}, {2.0, 2.0}), half});
+        test::check(aux_public(missed, 1.0, trace).verified, "returns: verified");
+        // a thin unsafe box that only the generators of the sets reach
+        const Problem thin = aux_rotation({aux_unsafe_box({1.05, -0.2}, {3.0, 0.2})});
+        test::check(aux_public(thin, 1.0, trace).falsification.has_value(), "thin: falsified");
+    });
     test::oracle::run("linearSys.verifyZonotopePass", [](test::oracle::Random &rnd) {
         // the rotation against an unsafe box it misses, a safe halfspace, and one it enters
         const VerifySpecSet missed = aux_unsafe_box({1.5, 1.5}, {2.0, 2.0});
