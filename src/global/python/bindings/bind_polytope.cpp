@@ -19,7 +19,6 @@
 #include "cora/sets/empty_set/empty_set.h"
 #include "cora/sets/fullspace/fullspace.h"
 #include "cora/sets/interval/interval.h"
-#include "cora/sets/level_set/level_set.h"
 #include "cora/sets/poly_zonotope/poly_zonotope.h"
 #include "cora/sets/polytope/polytope.h"
 #include "cora/sets/zono_bundle/zono_bundle.h"

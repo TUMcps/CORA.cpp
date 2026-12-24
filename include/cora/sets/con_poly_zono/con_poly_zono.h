@@ -246,6 +246,7 @@ class ConPolyZono : public ContSet {
     /// Whether the set may meet a polytope or an interval: false is certain, true says nothing.
     /// tol (default: 0) widens the equalities.
     bool is_intersecting(const Polytope &P, Tol tol = std::nullopt) const;
+    /// The same against an interval.
     bool is_intersecting(const Interval &I, Tol tol = std::nullopt) const;
 
     /// The same against a zonotope, constrained zonotope, bundle, (constrained) polynomial

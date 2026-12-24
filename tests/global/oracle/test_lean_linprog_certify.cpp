@@ -494,6 +494,7 @@ int main() {
                     std::fill(r.dual_ineq.begin(), r.dual_ineq.end(), y);
                 });
                 std::vector<double> lower;
+                lower.reserve(costs.size());
                 for (const LinProgResult &q : cora::linprog(lp, costs)) {
                     lower.push_back(q.lower);
                 }

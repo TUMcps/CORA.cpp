@@ -84,6 +84,7 @@ class ZonoBundle {
 
     /// CORA's reduceCombined "methC" and shrink (`zonoBundle.reduceCombined`, `.shrink`).
     Zonotope reduce_combined() const;
+    /// The bundle with every zonotope shrunk to the intersection (`zonoBundle.shrink`).
     ZonoBundle shrink() const;
 
     /// The bundle with the zonotope at the index replaced.

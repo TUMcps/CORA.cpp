@@ -81,17 +81,25 @@ class ConPolyZono {
     /// Whether the set may meet the polytope or the box (`conPolyZono.isIntersecting`): false
     /// proves them disjoint.
     bool is_intersecting(const cora::sets::Polytope &P) const;
+    /// Against a box.
     bool is_intersecting(const cora::sets::Interval &I) const;
+    /// Against a zonotope.
     bool is_intersecting(const cora::sets::Zonotope &Z) const;
+    /// Against a constrained zonotope.
     bool is_intersecting(const cora::sets::ConZonotope &cz) const;
+    /// Against a zonotope bundle.
     bool is_intersecting(const cora::sets::ZonoBundle &bundle) const;
+    /// Against a polynomial zonotope.
     bool is_intersecting(const cora::sets::PolyZonotope &poly) const;
+    /// Against a constrained polynomial zonotope.
     bool is_intersecting(const cora::sets::ConPolyZono &other) const;
+    /// Against a capsule.
     bool is_intersecting(const cora::sets::Capsule &C) const;
 
     /// The difference with a zonotope (`conPolyZono.minkDiff`) and with the hull of the vertex
     /// columns V (n, k) (`conPolyZono.minkDiffV`).
     ConPolyZono mink_diff(const cora::sets::Zonotope &Z) const;
+    /// The difference with the hull of the vertex columns V (n, k).
     ConPolyZono mink_diff_v(const Tensor &V) const;
 
     /// The set of the Taylor models, one per coordinate (`taylm.conPolyZono`): their polynomial
