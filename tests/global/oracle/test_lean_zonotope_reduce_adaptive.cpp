@@ -47,8 +47,7 @@ int main() {
         // a share a little below the one that boxes the first generator: 2 |cumulated| = 2 and
         // 2 share |box| = 10 share, the box of Z being (3, 4)
         const Zonotope edge(c, Tensor::from_data({2.0, 1.0, 1.0, 3.0}, {2, 2}));
-        oracle::check(edge.reduce_adaptive(0.19996),
-                      lean::Zonotope(edge).reduce_adaptive(0.19996));
+        oracle::check(edge.reduce_adaptive(0.19996), lean::Zonotope(edge).reduce_adaptive(0.19996));
         const Zonotope one(c, Tensor::from_data({1.0, 0.5}, {1, 2}));
         oracle::check(one.reduce_adaptive(0.5), lean::Zonotope(one).reduce_adaptive(0.5));
     });

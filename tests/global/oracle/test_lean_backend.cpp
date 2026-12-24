@@ -79,9 +79,9 @@ int main() {
             const lean::MatZonotope lK(Zonotope::matrix(K, Tensor::zeros({0, 3, 3}))), lZ(mZ);
             test::oracle::check("K mZ", mZ.linear_map(K), lK.matmul(lZ));
             test::oracle::check("mZ K", mZ.matmul_right(K), lZ.matmul(lK));
-            const Zonotope x = rnd.zonotope(3, 4);
-            test::oracle::check("x K", x.matmul_right(K),
-                                lean::Zonotope(x).linear_map(K.matrix_transpose()));
+            const Zonotope points = rnd.zonotope(3, 4);
+            test::oracle::check("x K", points.matmul_right(K),
+                                lean::Zonotope(points).linear_map(K.matrix_transpose()));
         }
         // the sum with an interval, with a point, and of a batch with one zonotope member by member
         const Zonotope Z = rnd.zonotope(3, 4), Z2 = rnd.zonotope(3, 2);
