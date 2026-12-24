@@ -113,6 +113,8 @@ int main() {
         aux_agree({}, {}, 5);
         aux_agree({0.0}, {1.0}, 2);
         aux_agree({-0.25}, {}, 3);
+        // 6. subnormal numbers, whose mantissa is shorter than 53 bits
+        aux_agree({0x1p-1074, 0x1.8p-1060, -0x1p-1030}, {0x1.234p-1040}, 3);
     });
     return test::finish("lean exact_time");
 }
