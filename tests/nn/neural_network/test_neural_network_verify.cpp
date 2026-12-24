@@ -2016,7 +2016,7 @@ void sides_empty(const std::string &b) {
     int dropped = 0, kept = 0, wrong = 0;
     for (const int64_t slots : {2, 5}) { // with and without an interval center
         const NeuralNetwork nn = aux_network(rng, {3, 5, 5, 2}, Activation::relu);
-        const ZonoNet net(nn, 3, slots, "bounds", "length");
+        const ZonoNet net(nn, 3, double(slots), "bounds", "length");
         std::vector<double> xs(std::size_t(B * 3)), at(std::size_t(points * B * 3)), sides;
         rng.uniform(xs.data(), xs.size(), -1.0, 1.0);
         rng.uniform(at.data(), at.size(), -1.0, 1.0);
