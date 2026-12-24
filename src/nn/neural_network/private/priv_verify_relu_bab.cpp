@@ -8,7 +8,7 @@
 
 // Authors:       Claude Opus 5.5
 // Written:       21-November-2026
-// Last update:   22-December-2026
+// Last update:   24-December-2026
 // Reviewed:      ---
 
 // CORA.cpp only: the dual bound of the check and relu-bab (CORA has neither)
@@ -43,15 +43,11 @@ namespace cora::nn {
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
 namespace {
-// The bound of an open node ----------------------------------------------------------------------
 
 constexpr double kInf = std::numeric_limits<double>::infinity();
 
-/// The record of priv_trace_relu_guides, none by default.
-std::vector<NnReluBabGuide> *&aux_guides() {
-    static std::vector<NnReluBabGuide> *guides = nullptr;
-    return guides;
-}
+
+// The searches of the record ----------------------------------------------------------------------
 
 /// A new search of the record: the neurons {l, i} and slopes of the splits in their order.
 void aux_record_search(const ZonoPropagation &out, const ZonoNet &net, const PrivSplitTable &table,
@@ -76,8 +72,11 @@ void aux_record_search(const ZonoPropagation &out, const ZonoNet &net, const Pri
         }
         g.slopes.push_back(slopes[std::size_t(j)]);
     }
-    aux_guides()->push_back(std::move(g));
+    priv_relu_guide_trace()->push_back(std::move(g));
 }
+
+
+// The nodes of the record -------------------------------------------------------------------------
 
 /// The nodes of signs s (N, d), their bounds low (N, K) and, of D > 0 neurons, the multipliers
 /// mu (N, K, 3 D) block by block, into the last search of the record.
@@ -101,20 +100,13 @@ void aux_record_nodes(const Tensor &s, const Tensor &low, const Tensor &mu, int6
             }
             node.rows.push_back(std::move(row));
         }
-        aux_guides()->back().nodes.push_back(std::move(node));
+        priv_relu_guide_trace()->back().nodes.push_back(std::move(node));
     }
 }
 } // namespace
 
 
 // ===========================================  MAIN  =========================================== //
-
-// The record of the searches ----------------------------------------------------------------------
-
-void priv_trace_relu_guides(std::vector<NnReluBabGuide> *guides) { aux_guides() = guides; }
-
-std::vector<NnReluBabGuide> *priv_relu_guide_trace() { return aux_guides(); }
-
 
 // The branch and bound of ReLU splits on a frozen zonotope ----------------------------------------
 
@@ -145,10 +137,12 @@ std::string ConZonotopeBounding::aux_relu_bab(NnProblem &problem,
             const StepTimer timer(&stats, "relu_bab_root_seconds", xi.device_id());
             in = net.input_zonotope(xi, ri);
             out = net.forward(in.c, in.dr, in.G, si, nullptr, true);
+            priv_record_layer_bounds(ci, out, net);
             // CROWN's bounds of the layers' inputs at the zonotope's (nn_verification.md, relu-bab)
             if (o_.relu_bab_crown_rounds > 0) {
                 aux_relu_bab_crown(xi, ri, si, out, bounds, stats);
             }
+            priv_record_layer_bounds(ci, out, net, &bounds);
             const ZonoBounds *given = o_.relu_bab_crown_rounds > 0 ? &bounds : nullptr;
             excluded = aux_excluded(out, ci);
             // CROWN's backward bound of the rows the zonotope left open, as the check's
@@ -236,7 +230,7 @@ int ConZonotopeBounding::aux_relu_bab_polytope(NnProblem &problem, int64_t p,
     }
 
     // 7. the search in the tests' record
-    if (aux_guides()) {
+    if (priv_relu_guide_trace()) {
         aux_record_search(out, *net_, table, order, int64_t(ci.item()), p);
     }
 
@@ -271,10 +265,10 @@ int ConZonotopeBounding::aux_relu_bab_polytope(NnProblem &problem, int64_t p,
         const StepTimer timer(&stats, "relu_bab_bound_seconds");
         Tensor mu;
         const Tensor low = priv_sure_lower(
-            base.expand_dims(0) + priv_dual_lower_phases(w, sub, signs(sg, m), steps,
-                                                         o_.dual_step_size, dtype, l0, best,
-                                                         nullptr, aux_guides() ? &mu : nullptr));
-        if (aux_guides()) {
+            base.expand_dims(0) +
+            priv_dual_lower_phases(w, sub, signs(sg, m), steps, o_.dual_step_size, dtype, l0, best,
+                                   nullptr, priv_relu_guide_trace() ? &mu : nullptr));
+        if (priv_relu_guide_trace()) {
             aux_record_nodes(sg, low, mu, sg.shape()[1] + m);
         }
         return low;
@@ -291,7 +285,7 @@ int ConZonotopeBounding::aux_relu_bab_polytope(NnProblem &problem, int64_t p,
         } else {
             lows = priv_sure_lower(base - w.abs().sum(-1)).expand_dims(0);
             L = w.zeros_like({1, K_, 0}).to(dtype);
-            if (aux_guides()) {
+            if (priv_relu_guide_trace()) {
                 aux_record_nodes(w.zeros_like({1, 0}), lows, Tensor(), 0);
             }
         }

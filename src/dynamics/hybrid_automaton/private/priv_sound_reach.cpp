@@ -29,7 +29,7 @@
 
 // Authors:       Claude Opus 5.6, Claude Sonnet 5.6
 // Written:       22-December-2026
-// Last update:   23-December-2026
+// Last update:   24-December-2026
 // Reviewed:      ---
 
 // CORA.cpp only: CORA's steps and guard intersections have no bound of the rounding errors
@@ -57,6 +57,7 @@
 #include "cora/dynamics/nonlinear_sys/algorithms/linearization.h"
 #include "cora/dynamics/nonlinear_sys/nonlinear_sys.h"
 #include "cora/global/error.h"
+#include "cora/global/expr.h"
 #include "cora/global/tensor/tensor.h"
 #include "cora/sets/polytope/polytope.h"
 #include "cora/sets/set.h"
@@ -67,6 +68,7 @@
 #include "dynamics/hybrid_automaton/location/private/priv_float_zonotope.h"
 #include "dynamics/hybrid_automaton/location/private/priv_sound_crossing.h"
 #include "dynamics/hybrid_automaton/location/private/priv_sound_flow.h"
+#include "global/expr/private/priv_dyn_expr.h"
 
 #include <algorithm>
 #include <cstddef>
@@ -120,15 +122,27 @@ std::string aux_refused(const Transition &t, int64_t n) {
     return "";
 }
 
+/// Whether every component of a nonlinear flow is a CORALean tree, the expressions its derivatives
+/// are proven for: a real power, but the square root, or an inverse trigonometric function is none.
+bool aux_has_trees(const NonlinearSys &sys) {
+    const std::vector<tensor::Expr> &f = sys.expressions();
+    return std::all_of(f.begin(), f.end(),
+                       [](const tensor::Expr &e) { return tensor::priv_dyn_expr(e).has_value(); });
+}
+
 /// Why the steps of a location are not covered; empty if they are.
 std::string aux_refused(const Location &loc, const alg::FlowAlgorithm &flow) {
     if (std::holds_alternative<LinearSys>(loc.flow())) {
         const auto *a = flow.get<alg::Standard>();
         return a != nullptr ? "" : "a linear flow is not stepped by alg::Standard";
     }
+    const auto *sys = std::get_if<NonlinearSys>(&loc.flow());
+    if (sys != nullptr && !aux_has_trees(*sys)) {
+        return "an operation of a flow has no proven derivative";
+    }
     const auto *a = flow.get<alg::Linearization>();
-    const bool steps = std::holds_alternative<NonlinearSys>(loc.flow()) && a != nullptr &&
-                       a->tensor_order == 2 && a->error_bound == alg::ErrorBound::loop &&
+    const bool steps = sys != nullptr && a != nullptr && a->tensor_order == 2 &&
+                       a->error_bound == alg::ErrorBound::loop &&
                        a->linear_step == alg::LinearStep::closed_form;
     return steps ? ""
                  : "a flow is neither linear nor stepped by alg::Linearization with tensor_order "

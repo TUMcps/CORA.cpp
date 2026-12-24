@@ -10,16 +10,16 @@
 // the input's series), the witnesses of violations and of none, and verify on systems of two to
 // six states (verified, falsified, a safe and an unsafe set, inputs, an output matrix): the
 // verdict of LinearSys.verifyZonotopeRunFloat on the grids and witnesses CORA.cpp used, and the
-// steps of each of its passes.
+// steps of each of its passes, the rows that verify's sound check uses and the cells that stay
+// open after each pass.
 
-// Authors:       Claude Opus 5.5
+// Authors:       Claude Opus 5.5, Claude Sonnet 5.6
 // Written:       19-November-2026
-// Last update:   22-December-2026
+// Last update:   24-December-2026
 // Reviewed:      ---
 
-// CORA authors: Niklas Kochdumper, Mark Wetzlinger
-// CORA: contDynamics/@linearSys/private/priv_verifyRA_zonotope.m
 // ORACLE: contDynamics/@linearSys/verify.m
+// ORACLE: contDynamics/@linearSys/private/priv_verifyRA_zonotope.m
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
@@ -39,6 +39,8 @@
 #include "spec_testing.h"
 #include "testing.h"
 
+#include <algorithm>
+#include <array>
 #include <cmath>
 #include <cstddef>
 #include <cstdint>
@@ -125,11 +127,14 @@ std::optional<lean::VerifyWeight> aux_weight(const LyapunovWeight &w, int64_t n)
                               w.growth};
 }
 
+/// The oracle's flags of a pass: one vector per step, empty where the step is only propagated.
+using Flags = std::vector<std::vector<bool>>;
+
 /// The pass on the grid with one curvature, CORA.cpp's against the oracle's, step by step (in the
-/// weight if given).
-void aux_pass_with(const std::string &name, const Problem &P,
-                   const std::vector<VerifyGridStep> &grid, const LyapunovWeight &weight,
-                   bool speed) {
+/// weight if given); returns the oracle's flags.
+Flags aux_pass_with(const std::string &name, const Problem &P,
+                    const std::vector<VerifyGridStep> &grid, const LyapunovWeight &weight,
+                    bool speed) {
     VerifyZonotopePass pass(aux_system(P), speed ? alg::Curvature::speed : alg::Curvature::matrix);
     if (!weight.P.empty()) {
         pass.set_weight(weight);
@@ -142,7 +147,7 @@ void aux_pass_with(const std::string &name, const Problem &P,
                                    aux_weight(weight, P.A.shape()[0]), speed);
     test::check(mine.has_value() == theirs.has_value(), name + ": computed by both or neither");
     if (!mine || !theirs) {
-        return;
+        return {};
     }
     test::check(mine->size() == theirs->size(), name + ": the same steps");
     // each full step: its output set, bit for bit, and its flags
@@ -162,11 +167,21 @@ void aux_pass_with(const std::string &name, const Problem &P,
             test::oracle::check(at + " G" + std::to_string(g), Tensor::from_data(a->Y.G[g], {q, 1}),
                                 b->G[g]);
         }
+        // its flag per specification
         for (std::size_t s = 0; s < a->flags.size() && s < b->flags.size(); ++s) {
             test::oracle::check(at + " flag " + std::to_string(s), bool(a->flags[s]),
                                 bool(b->flags[s]));
         }
     }
+    Flags flags;
+    flags.reserve(theirs->size());
+    for (const auto &step : *theirs) {
+        flags.emplace_back();
+        if (step) {
+            flags.back().assign(step->flags.begin(), step->flags.end());
+        }
+    }
+    return flags;
 }
 
 /// The pass on the grid, the curvatures by turns: a pass takes seconds in the oracle.
@@ -200,6 +215,50 @@ Specification aux_spec(const VerifySpecSet &S) {
     }
     const Polytope H = test::polytope(rows);
     return S.safe ? Specification::safe_set(H) : Specification::unsafe_set(H);
+}
+
+/// Sorted, disjoint stretches [first, end) of the 2^30 cells into which verify cuts the horizon.
+using Cells = std::vector<std::array<int64_t, 2>>;
+
+/// The cells without those of [from, to).
+Cells aux_without(const Cells &open, int64_t from, int64_t to) {
+    Cells rest;
+    for (const auto &[first, end] : open) {
+        if (first < std::min(end, from)) {
+            rest.push_back({first, std::min(end, from)});
+        }
+        if (std::max(first, to) < end) {
+            rest.push_back({std::max(first, to), end});
+        }
+    }
+    return rest;
+}
+
+/// The rows of the sound check are the specifications' own.
+void aux_same_specs(const std::string &name, const std::vector<VerifySpecSet> &mine,
+                    const std::vector<VerifySpecSet> &given) {
+    test::check(mine.size() == given.size(), name + ": every specification is checked");
+    for (std::size_t s = 0; s < mine.size() && s < given.size(); ++s) {
+        test::check(mine[s].safe == given[s].safe && mine[s].a == given[s].a &&
+                        mine[s].b == given[s].b,
+                    name + " specification " + std::to_string(s) + ": checked as it is given");
+    }
+}
+
+/// The cells still open after a pass, rebuilt from the oracle's flags: a flagged step removes its
+/// own cells and no others.
+void aux_remove_flagged(std::vector<Cells> &open, const std::vector<VerifyGridStep> &grid,
+                        const Flags &flags, double t_final) {
+    int64_t start = 0;
+    for (std::size_t j = 0; j < grid.size() && j < flags.size(); ++j) {
+        const auto width = int64_t(std::llround(std::ldexp(grid[j].dt / t_final, 30)));
+        for (std::size_t s = 0; s < open.size() && s < flags[j].size(); ++s) {
+            if (flags[j][s]) {
+                open[s] = aux_without(open[s], start, start + width);
+            }
+        }
+        start += width;
+    }
 }
 
 /// verify by the zonotope algorithm, its verdict against the oracle's run on the grids and the
@@ -240,8 +299,16 @@ void aux_verify(const std::string &name, const Problem &P, double t_final) {
     test::oracle::check(name + " verified", mine.verified, theirs.value_or(false));
     test::oracle::check(name + " falsified", mine.falsification.has_value(),
                         theirs.has_value() && !*theirs);
+    // the rows of the specifications, and the cells the passes leave open
+    aux_same_specs(name, trace.specs, P.specs);
+    test::check(trace.open.size() == trace.passes.size(), name + ": open cells after every pass");
+    std::vector<Cells> open(P.specs.size(), Cells{{0, int64_t(1) << 30}});
     for (std::size_t i = 0; i < trace.passes.size(); ++i) {
-        aux_pass(name + " pass " + std::to_string(i), P, trace.passes[i], trace.weight);
+        const std::string at = name + " pass " + std::to_string(i);
+        const Flags flags = aux_pass_with(at, P, trace.passes[i], trace.weight, trace.speed);
+        aux_remove_flagged(open, trace.passes[i], flags, t_final);
+        test::check(i < trace.open.size() && trace.open[i] == open,
+                    at + ": the cells that stay open");
     }
 }
 

@@ -7,7 +7,7 @@
 
 // Authors:       Claude Sonnet 5.6
 // Written:       23-December-2026
-// Last update:   ---
+// Last update:   24-December-2026
 // Reviewed:      ---
 
 // ORACLE: coracpp/nonlinearSys/third_order_enclosure
@@ -27,6 +27,7 @@
 #include "oracle_testing.h"
 #include "testing.h"
 
+#include <array>
 #include <cstddef>
 #include <cstdint>
 #include <optional>
@@ -45,6 +46,11 @@ namespace oracle = test::oracle;
 namespace {
 
 using Vars = std::vector<Expr>;
+
+/// The six orders of three indices.
+std::array<std::array<int64_t, 3>, 6> permutations(int64_t j, int64_t k, int64_t l) {
+    return {{{j, k, l}, {j, l, k}, {k, j, l}, {k, l, j}, {l, j, k}, {l, k, j}}};
+}
 
 /// Compares the third derivatives of sys over a random box in [lo, hi]^(n + m).
 void aux_compare(const std::string &name, const NonlinearSys &sys, oracle::Random &rnd, double lo,
@@ -106,10 +112,14 @@ void aux_compare(const std::string &name, const NonlinearSys &sys, oracle::Rando
                                                   theirs.at("inf").at("data")),
                                               h_ = cora::lean::read_scalars(
                                                   theirs.at("sup").at("data"));
-                    const auto &r = mine[std::size_t(((i * d + j) * d + k) * d + l)];
-                    const double rl = r ? r->lo.data()[0] : 0.0, rh = r ? r->hi.data()[0] : 0.0;
-                    test::check(oracle::agree_value(rl, l_[0]) && oracle::agree_value(rh, h_[0]),
-                                what + ": the oracle's range");
+                    // the tensor is symmetric in j, k and l: every order of the three
+                    for (const std::array<int64_t, 3> &p : permutations(j, k, l)) {
+                        const auto &r = mine[std::size_t(((i * d + p[0]) * d + p[1]) * d + p[2])];
+                        const double rl = r ? r->lo.data()[0] : 0.0, rh = r ? r->hi.data()[0] : 0.0;
+                        test::check(oracle::agree_value(rl, l_[0]) &&
+                                        oracle::agree_value(rh, h_[0]),
+                                    what + ": the oracle's range");
+                    }
                 }
             }
         }
@@ -138,12 +148,19 @@ int main() {
             return Vars{x[0] / x[1] + exp(u[0]), log(x[1]) * sqrt(x[0]) - pow(x[0], 5)};
         },
         2, 1);
+    // mixed third derivatives in three different variables
+    const NonlinearSys mixed(
+        [](const Vars &x, const Vars &u) {
+            return Vars{x[0] * x[1] * u[0], x[0] + sin(x[0] * x[1] * u[0])};
+        },
+        2, 1);
     // random boxes inside the domain of each system
     oracle::run("nonlinearSys.thirdOrder", [&](oracle::Random &rnd) {
         for (int k = 0; k < 4; ++k) {
             aux_compare("van der Pol", pol, rnd, -2.0, 2.0);
             aux_compare("pendulum", pendulum, rnd, -2.0, 2.0);
             aux_compare("quotient", partial, rnd, 0.5, 2.0);
+            aux_compare("mixed", mixed, rnd, -2.0, 2.0);
         }
     });
     return test::finish("lean nonlinearSys third order");

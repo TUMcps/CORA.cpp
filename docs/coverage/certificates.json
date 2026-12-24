@@ -1,5 +1,5 @@
 {
- "coralean_commit": "a797b42cd0009f19ce0051f63df2ab01a84b7b08",
+ "coralean_commit": "494f634b827ac368a1973b30be1c97e66550f7ce",
  "rule": "A test certifies a row (status oracle) only if the oracle operations the row depends on are proven: the CORALean definition an operation evaluates has a theorem that it is sound (encloses, exact, inner, or a sound verdict) that names it and covers the path the nearest run takes, or the operation computes nothing to prove (trivial, reviewed). What the script cannot establish is not certified. #641",
  "operations": {
   "atomicProposition.canBeFalse": {
@@ -4400,6 +4400,7 @@
     "tests/global/oracle/test_lean_hybrid_automaton_reach_sound.cpp"
    ],
    "rows": [
+    "coracpp/hybridAutomaton/reach_sound",
     "hybridDynamics/hybridAutomaton/reach"
    ]
   },
@@ -4420,6 +4421,48 @@
     "tests/global/oracle/test_lean_hybrid_automaton_reach_sound.cpp"
    ],
    "rows": [
+    "coracpp/hybridAutomaton/reach_sound",
+    "hybridDynamics/hybridAutomaton/reach"
+   ]
+  },
+  "hybridAutomaton.reachSoundPoly": {
+   "handler": "src/CORALean/Examples/Oracle/Ops/HybridOps.lean: handleHybridAutomatonOp",
+   "lean": [
+    "HybridAutomaton.reachFloat",
+    "Location.reachFloat"
+   ],
+   "theorems": [
+    {
+     "name": "CORALean.HybridAutomaton.reachFloatChecked_eq_some",
+     "states": "equals a proven definition"
+    },
+    {
+     "name": "CORALean.HybridAutomaton.reachFloat_outer",
+     "states": "encloses (outer)"
+    },
+    {
+     "name": "CORALean.HybridAutomaton.reachSetExact_subset_reachFloat",
+     "states": "exact"
+    },
+    {
+     "name": "CORALean.Location.IsTrajectory.reachFloat_outer",
+     "states": "encloses (outer)"
+    },
+    {
+     "name": "CORALean.Location.IsTrajectory.reachFloat_outer_window",
+     "states": "encloses (outer)"
+    },
+    {
+     "name": "CORALean.Location.reachFloatChecked_eq_some",
+     "states": "equals a proven definition"
+    }
+   ],
+   "status": "proven",
+   "tests": [
+    "tests/global/oracle/test_lean_hybrid_automaton_reach_sound_poly.cpp"
+   ],
+   "rows": [
+    "coracpp/hybridAutomaton/reach_sound",
     "hybridDynamics/hybridAutomaton/reach"
    ]
   },
@@ -6303,6 +6346,7 @@
    "status": "proven",
    "tests": [
     "tests/global/oracle/test_lean_cont_set_generic.cpp",
+    "tests/global/oracle/test_lean_expr_elementary.cpp",
     "tests/global/oracle/test_lean_interval_times.cpp",
     "tests/global/oracle/test_lean_nonlin_das_sys_box.cpp",
     "tests/global/oracle/test_lean_nonlinear_sys_box.cpp",
@@ -7991,6 +8035,7 @@
     "tests/global/oracle/test_lean_linear_sys_verify_support.cpp"
    ],
    "rows": [
+    "contDynamics/linearSys/priv_verifyRA_supportFunc",
     "coracpp/linearSys/verify_energy",
     "coracpp/linearSys/verify_exp_ball"
    ]
@@ -8031,6 +8076,7 @@
     "tests/global/oracle/test_lean_linear_sys_verify_support.cpp"
    ],
    "rows": [
+    "contDynamics/linearSys/priv_verifyRA_supportFunc",
     "coracpp/linearSys/verify_energy",
     "coracpp/linearSys/verify_exp_ball"
    ]
@@ -8083,15 +8129,11 @@
   "linearSys.oneStepClosedForm": {
    "handler": "src/CORALean/Examples/Oracle/Ops/LinearSysOps.lean: handleLinearSysOp",
    "lean": [
-    "LinearSys.oneStepClosedFormFloat"
+    "LinearSys.oneStepClosedFormMoved"
    ],
    "theorems": [
     {
-     "name": "CORALean.LinearSys.IsCanonicalTrajectory.oneStepClosedFormFloat_timeInterval_outer",
-     "states": "encloses (outer)"
-    },
-    {
-     "name": "CORALean.LinearSys.IsCanonicalTrajectory.oneStepClosedFormFloat_timePoint_outer",
+     "name": "CORALean.LinearSys.IsCanonicalTrajectory.oneStepClosedFormMoved_outer",
      "states": "encloses (outer)"
     }
    ],
@@ -8621,6 +8663,7 @@
     "tests/global/oracle/test_lean_linear_sys_verify_support.cpp"
    ],
    "rows": [
+    "contDynamics/linearSys/priv_verifyRA_supportFunc",
     "contDynamics/linearSys/verify",
     "coracpp/linearSys/verify_energy",
     "coracpp/linearSys/verify_exp_ball"
@@ -8646,6 +8689,7 @@
     "tests/global/oracle/test_lean_linear_sys_verify_zonotope.cpp"
    ],
    "rows": [
+    "contDynamics/linearSys/priv_verifyRA_zonotope",
     "contDynamics/linearSys/verify"
    ]
   },
@@ -8665,6 +8709,7 @@
     "tests/global/oracle/test_lean_linear_sys_verify_zonotope.cpp"
    ],
    "rows": [
+    "contDynamics/linearSys/priv_verifyRA_zonotope",
     "contDynamics/linearSys/verify"
    ]
   },
@@ -8883,6 +8928,7 @@
     "tests/global/oracle/test_lean_location_guard_intersect_polytope.cpp"
    ],
    "rows": [
+    "coracpp/location/box_cut",
     "hybridDynamics/location/guardIntersect_conZonotope"
    ]
   },
@@ -8908,6 +8954,7 @@
     "tests/global/oracle/test_lean_location_guard_intersect_polytope.cpp"
    ],
    "rows": [
+    "coracpp/location/box_cut",
     "hybridDynamics/location/guardIntersect_nondetGuard"
    ]
   },
@@ -9661,7 +9708,8 @@
     "nn/layers/evaluateZonotopeBatch",
     "nn/layers/nnCompositeLayer",
     "nn/layers/nnMaxPool2DLayer",
-    "nn/neuralNetwork/evaluateZonotopeBatch_"
+    "nn/neuralNetwork/evaluateZonotopeBatch_",
+    "nn/neuralNetwork/evaluate_"
    ]
   },
   "neuralNetwork.evaluateTaylm": {
@@ -10189,21 +10237,28 @@
    "status": "proven",
    "note": "the layers by kind, each with its `Layer.<kind>_encloses` (the kind `poly` is the variant; `conv` is `Layer.conv2d`, a transposed convolution of stride one as that layer at the flipped geometry)",
    "tests": [
+    "tests/global/oracle/test_lean_nn_batch.cpp",
     "tests/global/oracle/test_lean_nn_evaluate.cpp"
    ],
    "rows": [
     "nn/layers/computeApproxPoly",
+    "nn/layers/nnConv2DLayer",
+    "nn/layers/nnConvTranspose2DLayer",
     "nn/layers/nnExpLayer",
     "nn/layers/nnInvSqrtRootLayer",
+    "nn/layers/nnLayer",
     "nn/layers/nnLeakyReLULayer",
     "nn/layers/nnReLULayer",
+    "nn/layers/nnReshapeLayer",
     "nn/layers/nnRootLayer",
     "nn/layers/nnSShapeLayer",
     "nn/layers/nnSigmoidLayer",
     "nn/layers/nnSoftPlusLayer",
     "nn/layers/nnSoftmaxLayer",
+    "nn/layers/nnSquareLayer",
     "nn/layers/nnTanhLayer",
     "nn/neuralNetwork/evaluate",
+    "nn/neuralNetwork/evaluateZonotopeBatch",
     "nn/neuralNetwork/evaluate_"
    ]
   },
@@ -10417,7 +10472,8 @@
    ],
    "rows": [
     "coracpp/neuralNetwork/trig_lines",
-    "coracpp/neuralNetwork/zono_lines"
+    "coracpp/neuralNetwork/zono_lines",
+    "nn/layers/nnSigmoidLayer"
    ]
   },
   "nnLayer.softmaxUpperLine": {
@@ -15651,16 +15707,17 @@
    "lean": [
     "Float.Taylm.affine"
    ],
-   "theorems": [],
-   "status": "unproven",
-   "note": "no theorem about `Float.Taylm.affine`; served at nearest only (requireUnguaranteed)",
-   "missing": "no theorem about `Float.Taylm.affine`; served at nearest only (requireUnguaranteed)",
+   "theorems": [
+    {
+     "name": "CORALean.Float.Taylm.affine_contains",
+     "states": "encloses (contains)"
+    }
+   ],
+   "status": "proven",
    "tests": [
     "tests/global/oracle/test_lean_taylm_functions.cpp"
    ],
-   "rows": [
-    "contSet/affine/affine"
-   ]
+   "rows": []
   },
   "taylm.asin": {
    "handler": "src/CORALean/Examples/Oracle/Ops/TaylmOps.lean: handleTaylmOp",
@@ -20671,7 +20728,8 @@
     "interval.rdivide",
     "interval.sinh",
     "interval.sqrt",
-    "interval.tanh"
+    "interval.tanh",
+    "interval.times"
    ],
    "certified": true,
    "rows": {
@@ -21135,10 +21193,37 @@
    ],
    "certified": true,
    "rows": {
+    "coracpp/hybridAutomaton/reach_sound": {
+     "ops": [
+      "hybridAutomaton.reachSound",
+      "hybridAutomaton.reachSoundNonlinear"
+     ],
+     "certified": true
+    },
     "hybridDynamics/hybridAutomaton/reach": {
      "ops": [
       "hybridAutomaton.reachSound",
       "hybridAutomaton.reachSoundNonlinear"
+     ],
+     "certified": true
+    }
+   }
+  },
+  "tests/global/oracle/test_lean_hybrid_automaton_reach_sound_poly.cpp": {
+   "ops": [
+    "hybridAutomaton.reachSoundPoly"
+   ],
+   "certified": true,
+   "rows": {
+    "coracpp/hybridAutomaton/reach_sound": {
+     "ops": [
+      "hybridAutomaton.reachSoundPoly"
+     ],
+     "certified": true
+    },
+    "hybridDynamics/hybridAutomaton/reach": {
+     "ops": [
+      "hybridAutomaton.reachSoundPoly"
      ],
      "certified": true
     }
@@ -23270,6 +23355,14 @@
    ],
    "certified": true,
    "rows": {
+    "contDynamics/linearSys/priv_verifyRA_supportFunc": {
+     "ops": [
+      "linearSys.energyGrowth",
+      "linearSys.expBall",
+      "linearSys.verifySupportFunc"
+     ],
+     "certified": true
+    },
     "contDynamics/linearSys/verify": {
      "ops": [
       "linearSys.verifySupportFunc"
@@ -23301,6 +23394,13 @@
    ],
    "certified": true,
    "rows": {
+    "contDynamics/linearSys/priv_verifyRA_zonotope": {
+     "ops": [
+      "linearSys.verifyZonotopePass",
+      "linearSys.verifyZonotopeRun"
+     ],
+     "certified": true
+    },
     "contDynamics/linearSys/verify": {
      "ops": [
       "linearSys.verifyZonotopePass",
@@ -23393,6 +23493,13 @@
    ],
    "certified": true,
    "rows": {
+    "coracpp/location/box_cut": {
+     "ops": [
+      "location.guardIntersect_conZonotope",
+      "location.guardIntersect_nondetGuard"
+     ],
+     "certified": true
+    },
     "hybridDynamics/location/guardIntersect_conZonotope": {
      "ops": [
       "location.guardIntersect_conZonotope"
@@ -23786,43 +23893,50 @@
   },
   "tests/global/oracle/test_lean_nn_batch.cpp": {
    "ops": [
-    "neuralNetwork.evaluate"
+    "neuralNetwork.evaluate",
+    "nnLayer.evaluateZonotope"
    ],
    "certified": true,
    "rows": {
     "nn/layers/nnConv2DLayer": {
      "ops": [
-      "neuralNetwork.evaluate"
+      "neuralNetwork.evaluate",
+      "nnLayer.evaluateZonotope"
      ],
      "certified": true
     },
     "nn/layers/nnConvTranspose2DLayer": {
      "ops": [
-      "neuralNetwork.evaluate"
+      "neuralNetwork.evaluate",
+      "nnLayer.evaluateZonotope"
      ],
      "certified": true
     },
     "nn/layers/nnLayer": {
      "ops": [
-      "neuralNetwork.evaluate"
+      "neuralNetwork.evaluate",
+      "nnLayer.evaluateZonotope"
      ],
      "certified": true
     },
     "nn/layers/nnReshapeLayer": {
      "ops": [
-      "neuralNetwork.evaluate"
+      "neuralNetwork.evaluate",
+      "nnLayer.evaluateZonotope"
      ],
      "certified": true
     },
     "nn/layers/nnSquareLayer": {
      "ops": [
-      "neuralNetwork.evaluate"
+      "neuralNetwork.evaluate",
+      "nnLayer.evaluateZonotope"
      ],
      "certified": true
     },
     "nn/neuralNetwork/evaluateZonotopeBatch": {
      "ops": [
-      "neuralNetwork.evaluate"
+      "neuralNetwork.evaluate",
+      "nnLayer.evaluateZonotope"
      ],
      "certified": true
     }
@@ -24092,6 +24206,12 @@
       "neuralNetwork.evaluateGraph"
      ],
      "certified": true
+    },
+    "nn/neuralNetwork/evaluate_": {
+     "ops": [
+      "neuralNetwork.evaluateGraph"
+     ],
+     "certified": true
     }
    }
   },
@@ -24181,6 +24301,12 @@
      "certified": true
     },
     "nn/layers/nnIdentityLayer": {
+     "ops": [
+      "neuralNetwork.evaluate"
+     ],
+     "certified": true
+    },
+    "nn/layers/nnLayer": {
      "ops": [
       "neuralNetwork.evaluate"
      ],
@@ -24431,6 +24557,12 @@
    "certified": true,
    "rows": {
     "coracpp/neuralNetwork/zono_lines": {
+     "ops": [
+      "nnLayer.relaxation"
+     ],
+     "certified": true
+    },
+    "nn/layers/nnSigmoidLayer": {
      "ops": [
       "nnLayer.relaxation"
      ],
@@ -27876,14 +28008,8 @@
     "taylm.tanh",
     "taylm.trace"
    ],
-   "certified": false,
+   "certified": true,
    "rows": {
-    "contSet/affine/affine": {
-     "ops": [
-      "taylm.affine"
-     ],
-     "certified": false
-    },
     "contSet/taylm/acos": {
      "ops": [
       "taylm.acos"

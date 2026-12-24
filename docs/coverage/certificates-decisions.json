@@ -2760,7 +2760,9 @@
   "contSet/contSet/center": "sets of Interval and Zonotope",
   "contSet/contSet/contains_": "points and intervals in intervals; intervals and zonotopes in polytopes",
   "contSet/contSet/isIntersecting": "two intervals",
-  "contSet/contSet/isIntersecting_": "two intervals"
+  "contSet/contSet/isIntersecting_": "two intervals",
+  "coracpp/expr/enclose": "ranges that overflow are tested on the CORA.cpp side only: the oracle cuts to NaN there",
+  "contSet/levelSet/tightenDomain": "ranges that overflow are tested on the CORA.cpp side only: the oracle cuts to NaN there"
  },
  "rows": {
   "coracpp/global/linprog_simplex": "the solver only suggests: test_lean_linprog compares its answers (`linprogFloat`, no theorem); what is proven is linprog's check of them",

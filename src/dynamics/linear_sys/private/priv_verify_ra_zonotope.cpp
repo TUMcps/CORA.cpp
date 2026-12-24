@@ -1134,6 +1134,7 @@ struct RaRun {
         if (trace) {
             trace->weight = pass.weight();
             trace->speed = pass.speed();
+            trace->specs = sound_specs;
         }
         // the estimate alone flushes denormal numbers: the sound steps run as they are proven
         [[maybe_unused]] const VerifyFlushDenormals flush; // a no-op off x86
@@ -1252,6 +1253,9 @@ struct RaRun {
                     priv_verify_setdiff(open[s], step.start, step.start + step.width);
                 }
             }
+        }
+        if (trace) {
+            trace->open.push_back(open);
         }
     }
 

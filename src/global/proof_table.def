@@ -36,7 +36,7 @@
 #define PROOF_ALGORITHM(...)
 #endif
 
-PROOF_COMMIT("a797b42cd0009f19ce0051f63df2ab01a84b7b08")
+PROOF_COMMIT("494f634b827ac368a1973b30be1c97e66550f7ce")
 
 // the oracle operations: name, status, reason, theorems, what a proven one is restricted to
 PROOF_OP(
@@ -752,6 +752,15 @@ PROOF_OP(
     "CORALean.ExprAutomaton.reachSoundFloat_outer",
     "runs that do not enter a final location, reach at error_bound loop, tensor order 2 and "
     "linear_step closed_form")
+PROOF_OP(
+    "hybridAutomaton.reachSoundPoly",
+    proven,
+    "",
+    "CORALean.HybridAutomaton.reachFloatChecked_eq_some;CORALean.HybridAutomaton.reachFloat_"
+    "outer;CORALean.HybridAutomaton.reachSetExact_subset_reachFloat;CORALean.Location."
+    "IsTrajectory.reachFloat_outer;CORALean.Location.IsTrajectory.reachFloat_outer_window;"
+    "CORALean.Location.reachFloatChecked_eq_some",
+    "")
 PROOF_OP("interval.Inf", proven, "", "CORALean.Float.Interval.Inf_exact", "")
 PROOF_OP(
     "interval.abs",
@@ -1217,8 +1226,7 @@ PROOF_OP(
     "linearSys.oneStepClosedForm",
     proven,
     "",
-    "CORALean.LinearSys.IsCanonicalTrajectory.oneStepClosedFormFloat_timeInterval_outer;"
-    "CORALean.LinearSys.IsCanonicalTrajectory.oneStepClosedFormFloat_timePoint_outer",
+    "CORALean.LinearSys.IsCanonicalTrajectory.oneStepClosedFormMoved_outer",
     "")
 PROOF_OP(
     "linearSys.outputSet",
@@ -2652,12 +2660,6 @@ PROOF_OP("stlInterval.supremum", proven, "", "CORALean.STLInterval.supremum_valu
 PROOF_OP("stlInterval.toLeft", proven, "", "CORALean.STLInterval.set_toLeft", "")
 PROOF_OP("stlInterval.toRight", proven, "", "CORALean.STLInterval.set_toRight", "")
 PROOF_OP("taylm.acos", proven, "", "CORALean.Float.Taylm.elemLagrange_outer", "")
-PROOF_OP(
-    "taylm.affine",
-    unproven,
-    "no theorem about `Float.Taylm.affine`; served at nearest only (requireUnguaranteed)",
-    "",
-    "")
 PROOF_OP("taylm.asin", proven, "", "CORALean.Float.Taylm.elemLagrange_outer", "")
 PROOF_OP("taylm.atan", proven, "", "CORALean.Float.Taylm.elemLagrange_outer", "")
 PROOF_OP(
@@ -3186,6 +3188,16 @@ PROOF_ROW(
     "",
     "linearSys.reachKrylovSound",
     "")
+PROOF_ROW(
+    "contDynamics/linearSys/priv_verifyRA_supportFunc",
+    "",
+    "linearSys.energyGrowth linearSys.expBall linearSys.verifySupportFunc",
+    "")
+PROOF_ROW(
+    "contDynamics/linearSys/priv_verifyRA_zonotope",
+    "",
+    "linearSys.verifyZonotopePass linearSys.verifyZonotopeRun",
+    "")
 PROOF_ROW("contDynamics/linearSys/reach", "", "linearSys.reachStandardSound", "")
 PROOF_ROW("contDynamics/linearSys/reachInner", "", "linearSys.reachInner", "")
 PROOF_ROW("contDynamics/linearSys/taylorMatrices", "", "linearSys.taylorMatrices", "")
@@ -3375,7 +3387,6 @@ PROOF_ROW(
     "linearARX.simulate linearSysDT.simulate nonlinearARX.simulate nonlinearSysDT.simulate",
     "expressions of sums, products, sin, cos and exp are compared; the trees must be certified "
     "smooth on the run")
-PROOF_ROW("contSet/affine/affine", "", "taylm.affine", "")
 PROOF_ROW("contSet/capsule/center", "", "capsule.center", "")
 PROOF_ROW("contSet/capsule/contains_", "", "capsule.contains", "")
 PROOF_ROW("contSet/capsule/convHull_", "", "capsule.convHull", "")
@@ -3950,7 +3961,11 @@ PROOF_ROW("contSet/levelSet/and_", "", "levelSet.intersectSound", "")
 PROOF_ROW("contSet/levelSet/contains_", "", "levelSet.decideBox", "")
 PROOF_ROW("contSet/levelSet/empty", "", "levelSet.decideBox", "")
 PROOF_ROW("contSet/levelSet/isIntersecting_", "", "levelSet.decideBox", "")
-PROOF_ROW("contSet/levelSet/tightenDomain", "", "levelSet.tightenDomain", "")
+PROOF_ROW(
+    "contSet/levelSet/tightenDomain",
+    "",
+    "levelSet.tightenDomain",
+    "ranges that overflow are tested on the CORA.cpp side only: the oracle cuts to NaN there")
 PROOF_ROW("contSet/polyZonotope/cartProd_", "", "polyZonotope.cartProd", "")
 PROOF_ROW("contSet/polyZonotope/center", "", "polyZonotope.center", "")
 PROOF_ROW("contSet/polyZonotope/compact_", "", "polyZonotope.compact", "")
@@ -4304,7 +4319,7 @@ PROOF_ROW(
     "interval.enclose levelSet.intersectSound levelSet.tightenDomain nonlinearSys.linReach "
     "nonlinearSys.linReachAdaptivePass nonlinearSys.linReachPoly nonlinearSys.reach "
     "nonlinearSys.reachAdaptive",
-    "")
+    "ranges that overflow are tested on the CORA.cpp side only: the oracle cuts to NaN there")
 PROOF_ROW(
     "coracpp/expr/evalPoint",
     "",
@@ -4332,6 +4347,12 @@ PROOF_ROW(
 PROOF_ROW("coracpp/global/trajectory", "", "global.trajectory", "")
 PROOF_ROW("coracpp/global/trajectory_data", "", "global.trajectory:uniform", "")
 PROOF_ROW("coracpp/global/verify_time", "", "global.timeSetdiff", "")
+PROOF_ROW(
+    "coracpp/hybridAutomaton/reach_sound",
+    "",
+    "hybridAutomaton.reachSound hybridAutomaton.reachSoundNonlinear hybridAutomaton."
+    "reachSoundPoly",
+    "")
 PROOF_ROW("coracpp/levelSet/functions", "", "levelSet.decideBox levelSet.tightenDomain", "")
 PROOF_ROW("coracpp/linParamSys/time_points", "", "linParamSys.reachZono", "")
 PROOF_ROW(
@@ -4360,6 +4381,11 @@ PROOF_ROW(
     "")
 PROOF_ROW("coracpp/linearSys/verify_krylov", "", "linearSys.verifyKrylovPass", "")
 PROOF_ROW("coracpp/linearSys/verify_ra_krylov", "", "linearSys.verifyKrylovPass", "")
+PROOF_ROW(
+    "coracpp/location/box_cut",
+    "",
+    "location.guardIntersect_conZonotope location.guardIntersect_nondetGuard",
+    "")
 PROOF_ROW("coracpp/location/defect", "", "location.guardIntersect_zonoGirard", "")
 PROOF_ROW("coracpp/location/guard_test", "", "polytope.isIntersecting", "")
 PROOF_ROW("coracpp/matZonotope/expm_one_param_terms", "", "matZonotope.expmOneParamSeries", "")
@@ -4460,7 +4486,8 @@ PROOF_ROW("coracpp/zonotope/separates", "", "zonotope.separates", "")
 PROOF_ROW(
     "hybridDynamics/hybridAutomaton/reach",
     "",
-    "hybridAutomaton.reach hybridAutomaton.reachSound hybridAutomaton.reachSoundNonlinear",
+    "hybridAutomaton.reach hybridAutomaton.reachSound hybridAutomaton.reachSoundNonlinear "
+    "hybridAutomaton.reachSoundPoly",
     "")
 PROOF_ROW(
     "hybridDynamics/linearReset/evaluate",
@@ -4605,15 +4632,19 @@ PROOF_ROW("nn/layers/nnActivationLayer", "", "neuralNetwork.evaluate", "")
 PROOF_ROW("nn/layers/nnAvgPool2DLayer", "", "neuralNetwork.evaluate", "")
 PROOF_ROW("nn/layers/nnBatchNormLayer", "", "neuralNetwork.evaluate", "")
 PROOF_ROW("nn/layers/nnCompositeLayer", "", "neuralNetwork.evaluateGraph", "")
-PROOF_ROW("nn/layers/nnConv2DLayer", "", "neuralNetwork.evaluate", "")
-PROOF_ROW("nn/layers/nnConvTranspose2DLayer", "", "neuralNetwork.evaluate", "")
+PROOF_ROW("nn/layers/nnConv2DLayer", "", "neuralNetwork.evaluate nnLayer.evaluateZonotope", "")
+PROOF_ROW(
+    "nn/layers/nnConvTranspose2DLayer",
+    "",
+    "neuralNetwork.evaluate nnLayer.evaluateZonotope",
+    "")
 PROOF_ROW("nn/layers/nnElementwiseAffineLayer", "", "neuralNetwork.evaluate", "")
 PROOF_ROW("nn/layers/nnExpLayer", "", "neuralNetwork.evaluate nnLayer.evaluateZonotope", "")
 PROOF_ROW("nn/layers/nnGeneratorReductionLayer", "", "nnLayer.generatorReduction", "")
 PROOF_ROW("nn/layers/nnGroupSortLayer", "", "nnLayer.groupSort", "")
 PROOF_ROW("nn/layers/nnIdentityLayer", "", "neuralNetwork.evaluate", "")
 PROOF_ROW("nn/layers/nnInvSqrtRootLayer", "", "neuralNetwork.evaluate nnLayer.evaluateZonotope", "")
-PROOF_ROW("nn/layers/nnLayer", "", "neuralNetwork.evaluate", "")
+PROOF_ROW("nn/layers/nnLayer", "", "neuralNetwork.evaluate nnLayer.evaluateZonotope", "")
 PROOF_ROW(
     "nn/layers/nnLeakyReLULayer",
     "no C++ layer is a leaky ReLU: the ONNX loader rewrites it into a ReLU and a linear map, "
@@ -4628,13 +4659,17 @@ PROOF_ROW(
 PROOF_ROW("nn/layers/nnLipConstrLinearLayer", "", "neuralNetwork.evaluate", "")
 PROOF_ROW("nn/layers/nnMaxPool2DLayer", "", "neuralNetwork.evaluateGraph", "")
 PROOF_ROW("nn/layers/nnReLULayer", "", "neuralNetwork.evaluate nnLayer.evaluateZonotope", "")
-PROOF_ROW("nn/layers/nnReshapeLayer", "", "neuralNetwork.evaluate", "")
+PROOF_ROW("nn/layers/nnReshapeLayer", "", "neuralNetwork.evaluate nnLayer.evaluateZonotope", "")
 PROOF_ROW("nn/layers/nnRootLayer", "", "neuralNetwork.evaluate nnLayer.evaluateZonotope", "")
 PROOF_ROW("nn/layers/nnSShapeLayer", "", "neuralNetwork.evaluate nnLayer.evaluateZonotope", "")
-PROOF_ROW("nn/layers/nnSigmoidLayer", "", "neuralNetwork.evaluate nnLayer.evaluateZonotope", "")
+PROOF_ROW(
+    "nn/layers/nnSigmoidLayer",
+    "",
+    "neuralNetwork.evaluate nnLayer.evaluateZonotope nnLayer.relaxation",
+    "")
 PROOF_ROW("nn/layers/nnSoftPlusLayer", "", "neuralNetwork.evaluate nnLayer.evaluateZonotope", "")
 PROOF_ROW("nn/layers/nnSoftmaxLayer", "", "neuralNetwork.evaluate nnLayer.evaluateZonotope", "")
-PROOF_ROW("nn/layers/nnSquareLayer", "", "neuralNetwork.evaluate", "")
+PROOF_ROW("nn/layers/nnSquareLayer", "", "neuralNetwork.evaluate nnLayer.evaluateZonotope", "")
 PROOF_ROW("nn/layers/nnTanhLayer", "", "neuralNetwork.evaluate nnLayer.evaluateZonotope", "")
 PROOF_ROW(
     "nn/neuralNetwork/backprop",
@@ -4666,13 +4701,21 @@ PROOF_ROW(
     "",
     "neuralNetwork.evaluate neuralNetwork.evaluateTaylm nnLayer.evaluateZonotope",
     "")
-PROOF_ROW("nn/neuralNetwork/evaluateZonotopeBatch", "", "neuralNetwork.evaluate", "")
+PROOF_ROW(
+    "nn/neuralNetwork/evaluateZonotopeBatch",
+    "",
+    "neuralNetwork.evaluate nnLayer.evaluateZonotope",
+    "")
 PROOF_ROW(
     "nn/neuralNetwork/evaluateZonotopeBatch_",
     "",
     "neuralNetwork.evaluate neuralNetwork.evaluateGraph",
     "")
-PROOF_ROW("nn/neuralNetwork/evaluate_", "", "neuralNetwork.evaluate nnLayer.evaluateZonotope", "")
+PROOF_ROW(
+    "nn/neuralNetwork/evaluate_",
+    "",
+    "neuralNetwork.evaluate neuralNetwork.evaluateGraph nnLayer.evaluateZonotope",
+    "")
 PROOF_ROW("nn/neuralNetwork/explain", "", "neuralNetwork.explain", "")
 PROOF_ROW("nn/neuralNetwork/generateRandom", "", "neuralNetwork.generateRandom", "")
 PROOF_ROW("nn/neuralNetwork/getInputNeuronOrder", "", "neuralNetwork.getInputNeuronOrder", "")
@@ -6642,13 +6685,22 @@ PROOF_FILE("src/nn/neural_network/private/priv_affine_bab.cpp", "coracpp/neuralN
 PROOF_FILE(
     "src/nn/neural_network/private/priv_bounds_line.cpp",
     "coracpp/neuralNetwork/zono_bounds_line")
+PROOF_FILE(
+    "src/nn/neural_network/private/priv_bounds_line.h",
+    "coracpp/neuralNetwork/zono_bounds_line")
 PROOF_FILE("src/nn/neural_network/private/priv_crown_bab.cpp", "coracpp/neuralNetwork/crown_bab")
 PROOF_FILE(
     "src/nn/neural_network/private/priv_crown_planes.cpp",
     "coracpp/neuralNetwork/crown_product_planes")
 PROOF_FILE(
+    "src/nn/neural_network/private/priv_crown_same_forms.cpp",
+    "coracpp/neuralNetwork/crown_same_forms")
+PROOF_FILE(
     "src/nn/neural_network/private/priv_crown_windows.cpp",
     "coracpp/neuralNetwork/crown_windows")
+PROOF_FILE(
+    "src/nn/neural_network/private/priv_dual_ascent.cpp",
+    "coracpp/neuralNetwork/dual_ascent")
 PROOF_FILE(
     "src/nn/neural_network/private/priv_elementary_activations.cpp",
     "coracpp/neuralNetwork/elementary_activations")

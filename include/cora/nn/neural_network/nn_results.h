@@ -18,7 +18,7 @@
 
 // Authors:       Claude Opus 5.5
 // Written:       14-December-2026
-// Last update:   ---
+// Last update:   24-December-2026
 // Reviewed:      ---
 
 // CORA.cpp only: the result structs of single operations, moved out of the network's header (#484)
@@ -115,6 +115,24 @@ struct NnVerifyGuide {
     std::vector<std::vector<double>> p;
     /// affine-bab: per node the multipliers of the other side.
     std::vector<std::vector<double>> q;
+    /// The lower bound of each row at the root of the search.
+    std::vector<double> root;
+    /// The polytopes whose rows root holds, polytope by polytope (polytope -1 only).
+    std::vector<int64_t> polytopes;
+    /// Per node the lower bound of each row (affine-bab: +inf an empty node, -inf not evaluated).
+    std::vector<std::vector<double>> bounds;
+};
+
+/// The bounds of the inputs of the ReLU layers that a search over ReLU splits starts from.
+struct NnLayerBounds {
+    /// The case of the searched interval.
+    int64_t box_case = 0;
+    /// Per ReLU layer the bounds of the zonotope, before the rounds of CROWN's bounds.
+    std::vector<Tensor> zonotope_l, zonotope_u;
+    /// Per ReLU layer the bounds after the rounds.
+    std::vector<Tensor> l, u;
+    /// Per ReLU layer the bounds of the zonotope propagated at those, at which it takes its lines.
+    std::vector<Tensor> enclosed_l, enclosed_u;
 };
 
 } // namespace cora::nn

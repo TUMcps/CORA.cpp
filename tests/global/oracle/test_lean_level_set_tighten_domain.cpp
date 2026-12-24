@@ -4,11 +4,12 @@
 // trees of CORALean: random boxes for one constraint of every operation (sums, products, quotients,
 // negation, odd and even powers, a negative power, square root, exponential, logarithm, sine,
 // cosine, tangent, arctangent), periodic boxes far from 0 and systems of two constraints. An empty
-// box of the oracle's (a lower bound above the upper one) is none here.
+// box of the oracle's (a lower bound above the upper one) is none here. Ranges that overflow are
+// checked on our side alone.
 
 // Authors:       Claude Sonnet 5.6
 // Written:       22-December-2026
-// Last update:   ---
+// Last update:   24-December-2026
 // Reviewed:      ---
 
 // ORACLE: contSet/@levelSet/tightenDomain.m
@@ -80,6 +81,24 @@ void aux_compare(const std::string &what, const std::vector<Expr> &eq,
     }
 }
 
+/// exp overflows in the box and 0 times Inf is NaN: such a step cuts nothing, the box stays. Our
+/// side alone: the oracle cuts to NaN. aux_compare("overflow", ...) once it cuts nothing.
+void aux_overflow() {
+    const Expr x = Expr::var(0), y = Expr::var(1);
+    // the overflow in the second factor, then in the first
+    const std::vector<std::pair<Expr, Interval>> all = {
+        {exp(x) * y - 1.0, test::box({0, 0}, {1000, 1})},
+        {x * exp(y) - 2.0, test::box({0, 0}, {1, 1000})},
+        {exp(y) * x - 2.0, test::box({0, 0}, {1, 1000})}};
+    for (std::size_t k = 0; k < all.size(); ++k) {
+        const auto &[f, I] = all[k];
+        const std::optional<Interval> mine = LevelSet(f, 2, CompOp::eq).tighten_domain(I);
+        test::check(mine && mine->inf().data() == I.inf().data() &&
+                        mine->sup().data() == I.sup().data(),
+                    "overflow " + std::to_string(k) + ": the box stays");
+    }
+}
+
 /// One constraint of every operation on random boxes.
 void aux_operations(oracle::Random &rnd) {
     const Expr x = Expr::var(0), y = Expr::var(1);
@@ -124,6 +143,7 @@ int main() {
     oracle::run("levelSet.tightenDomain", [&](oracle::Random &rnd) {
         const Expr x = Expr::var(0), y = Expr::var(1);
         aux_operations(rnd);
+        aux_overflow();
         // branches far from 0: whole periods are counted
         for (const double c : {-31.0, -9.5, 7.0, 100.25}) {
             const std::string at = " at " + std::to_string(c);
@@ -135,6 +155,9 @@ int main() {
         aux_compare("system, none", {test::circle(0, 0, 1), x + y - 5.0}, {-2, -2}, {2, 2});
         aux_compare("irregular", {sqrt(x) - y}, {-1, -1}, {1, 1});
         aux_compare("constant", {Expr(1.0) + 0.0 * x}, {-1}, {1});
+        // a negative power whose base crosses 0: the tree is not certified on the box
+        aux_compare("negative power over 0", {pow(x, -2) - y}, {-1, -1}, {1, 2});
+        aux_compare("odd negative power over 0", {pow(x, -3) - y}, {-1, -1}, {1, 2});
     });
     return test::finish("LevelSet::tighten_domain against the oracle");
 }

@@ -24,6 +24,20 @@ function(cora_oracle_command out)
     # a present file with the pinned hash is not fetched again
     set(directory "${CMAKE_BINARY_DIR}/coralean/${CORALEAN_VERSION}")
     set(archive "${directory}/${CORALEAN_ARCHIVE}")
+    # a failed transfer is tried again: the last one with the hash, which ends the configuration
+    foreach(wait 5 20)
+      if(NOT EXISTS "${archive}")
+        file(DOWNLOAD "${CORALEAN_URL}/${CORALEAN_ARCHIVE}" "${archive}" STATUS result SHOW_PROGRESS)
+        list(GET result 0 status)
+        # no half archive is left behind
+        if(status)
+          file(REMOVE "${archive}")
+          message(STATUS "CORALean oracle: ${result}, next try in ${wait} s")
+          execute_process(COMMAND "${CMAKE_COMMAND}" -E sleep ${wait})
+        endif()
+      endif()
+    endforeach()
+    # checks the hash; fetches the archive only if it is not there yet
     file(DOWNLOAD "${CORALEAN_URL}/${CORALEAN_ARCHIVE}" "${archive}"
          EXPECTED_HASH SHA256=${CORALEAN_ARCHIVE_SHA256} SHOW_PROGRESS)
     set(file "${directory}/${CORALEAN_ORACLE_ASSET}")

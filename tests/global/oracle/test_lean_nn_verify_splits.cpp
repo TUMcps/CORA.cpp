@@ -1,10 +1,11 @@
 // test_lean_nn_verify_splits - the VNN-COMP presets that split neurons, against CORALean
 //
-// NeuralNetwork::verify at vnncomp_options of cora (all ReLU rows and a remembered neuron split),
-// relusplitter (relu-bab), challenging_certified_training (crown-bab on CROWN's windows), cifar100,
-// tinyimagenet, yolo (max pooling), linearizenn and cersyve (residual networks) against CORALean,
-// bit for bit on lean, on small networks of each benchmark's architecture. The changes of the
-// presets' options are test_lean_nn_verify_presets.cpp's.
+// NeuralNetwork::verify at vnncomp_options of cora (all ReLU rows and a remembered neuron split)
+// and cgan (the same split), relusplitter (relu-bab), challenging_certified_training (crown-bab on
+// CROWN's windows), cifar100, tinyimagenet, yolo (max pooling), linearizenn and cersyve (residual
+// networks), and at cora's with the zonotope's slopes, against CORALean, bit for bit on lean, on
+// small networks of each benchmark's architecture. The changes of the presets' options are
+// test_lean_nn_verify_presets.cpp's.
 
 // Authors:       Claude Sonnet 5.6
 // Written:       22-December-2026
@@ -53,6 +54,33 @@ void aux_check_cora(oracle::Random &rnd) {
     aux_check_preset(rnd, "cora_2024", dense, 4, 3, 0.3, {-0.8, -0.2, 0.01}, 5);
 }
 
+/// cgan, the other preset with a remembered neuron split and steps on the slopes, on a dense and a
+/// convolution chain.
+void aux_check_cgan(oracle::Random &rnd) {
+    const NeuralNetwork dense = aux_net(rnd, {4, 10, 10, 3}, 0.6);
+    aux_check_preset(rnd, "cgan_2023", dense, 4, 3, 0.3, {-0.8, -0.2, 0.01, 0.1}, 5);
+    const NeuralNetwork conv = aux_conv_net(rnd, 7, 2, 3);
+    aux_check_preset(rnd, "cgan_2023", conv, 49, 3, 0.15, {-0.3, -0.08, 0.01}, 4, false);
+}
+
+/// The remembered neuron splits with the zonotope's slopes, which no preset has: the patience
+/// counts the new exclusions of the whole batch, those of a set without an input on its sides not.
+/// In the network of seed 859 such a set would take the others a step further.
+void aux_check_empty_sets() {
+    oracle::Random rnd(859);
+    const NeuralNetwork nn = aux_net(rnd, {3, 12, 12, 3}, 0.6);
+    NnProperty p = aux_property(rnd, 3, 3, 2, 0.4, 2, 0.0);
+    const double least = aux_least_row(rnd, nn, p);
+    for (const double gap : {-0.15, -0.03}) {
+        p.b = p.b.full_like(p.b.shape(), least + gap);
+        NnVerifyOptions o = aux_preset("cora_2024", 7);
+        o.alpha_method = "zonotope";
+        o.alpha_patience = 2;
+        o.mini_batch_size = 16;
+        aux_check_run("zonotope slopes " + std::to_string(gap), nn, p, o);
+    }
+}
+
 /// linearizenn, cersyve, cifar100, tinyimagenet and relusplitter on residual networks, and
 /// relusplitter on a dense chain.
 void aux_check_graphs(oracle::Random &rnd) {
@@ -96,6 +124,8 @@ int main() {
     oracle::run("neuralNetwork.verifyZonotack", [&](oracle::Random &rnd) {
         if (oracle::pass() == "lean") {
             aux_check_cora(rnd);
+            aux_check_cgan(rnd);
+            aux_check_empty_sets();
         }
     });
     oracle::run("neuralNetwork.verifyReluBab", [&](oracle::Random &rnd) {

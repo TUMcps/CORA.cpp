@@ -16,7 +16,7 @@
 
 // ORACLE: hybridDynamics/@location/guardIntersect_nondetGuard.m
 // ORACLE: hybridDynamics/@location/guardIntersect_conZonotope.m
-// CORA.cpp: coracpp/location/box_cut
+// ORACLE: coracpp/location/box_cut
 // ORACLE: coracpp/conZonotope/interval_cert
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //

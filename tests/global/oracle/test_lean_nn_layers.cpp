@@ -17,6 +17,7 @@
 // Reviewed:      ---
 
 // ORACLE: nn/@neuralNetwork/neuralNetwork.m
+// ORACLE: nn/layers/nnLayer.m
 // ORACLE: nn/layers/linear/nnLinearLayer.m
 // ORACLE: nn/layers/linear/nnIdentityLayer.m
 // ORACLE: nn/layers/linear/nnElementwiseAffineLayer.m

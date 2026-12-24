@@ -50,7 +50,7 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Claude Sonnet 5.6
 // Written:       02-November-2026
-// Last update:   23-December-2026
+// Last update:   24-December-2026
 // Reviewed:      ---
 
 // CORA authors: Tobias Ladner, Sebastian Sigl, Lukas Koller
@@ -451,7 +451,7 @@ Rows aux_layers(const std::vector<Layer> &layers, const std::vector<Activation> 
 bool aux_needs_tracking(const std::vector<Layer> &layers,
                         const std::vector<Activation> &activations, const NnOptions &options) {
     for (std::size_t k = 0; k < layers.size(); ++k) {
-        if (aux_is_poly_layer(activations[k], aux_orders(options, k, layers[k].W.shape()[0]),
+        if (aux_is_poly_layer(activations[k], aux_orders(options, k, layers[k].outputs()),
                               options)) {
             return true;
         }

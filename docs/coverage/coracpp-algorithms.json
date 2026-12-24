@@ -194,6 +194,9 @@
   "coracpp/neuralNetwork/crown_bounds": {
    "description": "CROWN bounds of the inputs of the activation layers, for the zonotope"
   },
+  "coracpp/neuralNetwork/crown_same_forms": {
+   "description": "The copies among a product's operands, of which CROWN bounds one"
+  },
   "coracpp/neuralNetwork/crown_windows": {
    "description": "CROWN's layer bounds of a convolution chain on the windows of the receptive fields"
   },
@@ -210,7 +213,7 @@
    "description": "The derivatives of the activations' lines in their bounds, for the reverse pass"
   },
   "coracpp/neuralNetwork/zono_bounds_line": {
-   "description": "The line of the sigmoid and tanh by the clamped secant and the extremum, with its derivatives"
+   "description": "The line of the sigmoid and tanh by the clamped secant and the extremum"
   },
   "coracpp/neuralNetwork/softmax_upper_line": {
    "description": "The upper line of a softmax on the inputs of its exponentials (the backward pass)"
@@ -226,6 +229,9 @@
   },
   "coracpp/neuralNetwork/verify_case_chunks": {
    "description": "A property of many cases verified a chunk of cases at a time"
+  },
+  "coracpp/neuralNetwork/dual_ascent": {
+   "description": "The steps on the multipliers of the dual bounds, which relu-bab and verify's check then evaluate"
   },
   "coracpp/neuralNetwork/verify_dual_bound": {
    "description": "The dual certificate of verify's check, a bound under factor rows"
@@ -463,6 +469,12 @@
    "checked_by": "coracpp/global/linprog_certify",
    "while": "`linprog_checked()`"
   },
+    {
+      "rows": ["coracpp/linearSys/suggest_expm"],
+      "files": ["src/dynamics/linear_sys/private/priv_suggest_expm.cpp"],
+      "reason": "The exponential only proposes witnesses and chooses error bounds of the zonotope verification: the proven pass encloses the sets and checks every witness",
+      "checked_by": "contDynamics/linearSys/priv_verifyRA_zonotope"
+    },
   {
    "rows": [
     "coracpp/linearSys/lyapunov_weight"
@@ -659,6 +671,13 @@
     "src/global/linprog_check.cpp",
     "include/cora/global/settings.h",
     "src/global/settings.cpp"
+   ]
+  },
+  {
+   "kind": "test-records",
+   "reason": "the records that tests set before a run and read after it (none by default): they copy numbers of the run, and no number of a result comes from them",
+   "paths": [
+    "src/nn/neural_network/private/priv_verify_trace.cpp"
    ]
   },
   {
