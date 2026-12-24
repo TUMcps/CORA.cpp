@@ -52,6 +52,7 @@
 #include "cora/sets/mask.h"
 #include "cora/sets/polytope/polytope.h"
 #include "global/format.h"
+#include "global/tensor/derived.h"
 #include "sets/cont_set/private/priv_check_data.h"
 #include "sets/polytope/private/priv.h"
 
@@ -205,16 +206,18 @@ Mask Polytope::contains(const Tensor &p, const std::string &method, Tol tol_arg)
         aux_check_inputs(*this, tol_arg, A_, V_, method, p);
     }
 
-    // 1. the tolerance, of finite data only; a point is held exactly unless the caller says else
+    // 1. operands of one backend, device and dtype, also from within an operation
+    cora::detail::check_pair(aux_like(*this), p);
+    // 2. the tolerance, of finite data only; a point is held exactly unless the caller says else
     const Tol given = tol_arg || current_tolerance() ? tol_arg : Tol(0.0);
     const double tol = priv_finite_tol(given, aux_like(*this).dtype(), *this, p);
-    // 2. the shape of the flags: that of the points without their last axis
+    // 3. the shape of the flags: that of the points without their last axis
     const Shape batch = aux_batch(p);
-    // 3. R^n holds every point
+    // 4. R^n holds every point
     if (priv_is_fullspace(*this)) {
         return Mask(p.full_like(batch, 1.0));
     }
-    // 4. the flags of the points as rows, for a single polytope
+    // 5. the flags of the points as rows, for a single polytope
     return Mask(aux_flags(*this, p, tol).reshape(batch));
 }
 
@@ -233,22 +236,24 @@ bool Polytope::contains(const ContSet &S, const std::string &method, Tol tol_arg
         aux_check_inputs(*this, tol_arg, aux_like(*this), method, S);
     }
 
-    // 1. the tolerance, of finite data only; a set is held exactly unless the caller says else
+    // 1. operands of one backend, device and dtype, also from within an operation
+    priv_check_places(*this, S);
+    // 2. the tolerance, of finite data only; a set is held exactly unless the caller says else
     const double tol =
         priv_finite_tol(tol_arg ? tol_arg : Tol(0.0), aux_like(*this).dtype(), *this, S);
-    // 2. a single polytope
+    // 3. a single polytope
     aux_require_single(aux_like(*this));
-    // 3. the clear cases
+    // 4. the clear cases
     const std::optional<bool> trivial = aux_trivial(*this, S, method);
-    // 4. the answer, if clear
+    // 5. the answer, if clear
     if (trivial) {
         return *trivial;
     }
-    // 5. at tolerance 0 the rows are proven by the directed bounds of the set
+    // 6. at tolerance 0 the rows are proven by the directed bounds of the set
     if (tol == 0 && is_h_rep() && method != "exact:venum" && priv_takes_row_bounds(S)) {
         return priv_rows_hold(priv_host_h(constraints()), S);
     }
-    // 6. else by the form of the polytope, without a proof
+    // 7. else by the form of the polytope, without a proof
     return priv_contains_by_form(*this, S, method == "exact:venum", method == "exact:polymax", tol);
 }
 

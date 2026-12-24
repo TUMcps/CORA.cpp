@@ -15,12 +15,23 @@
 #include "cora/global/error.h"
 #include "cora/global/tensor/tensor.h"
 #include "cora/global/tensor/tolerance.h"
+#include "cora/sets/capsule/capsule.h"
+#include "cora/sets/con_poly_zono/con_poly_zono.h"
+#include "cora/sets/con_zonotope/con_zonotope.h"
 #include "cora/sets/cont_set/cont_set.h"
+#include "cora/sets/ellipsoid/ellipsoid.h"
+#include "cora/sets/interval/interval.h"
+#include "cora/sets/poly_zonotope/poly_zonotope.h"
+#include "cora/sets/polygon/polygon.h"
 #include "cora/sets/polytope/polytope.h"
+#include "cora/sets/zono_bundle/zono_bundle.h"
+#include "cora/sets/zonotope/zonotope.h"
+#include "global/tensor/derived.h"
 #include "sets/cont_set/private/priv_check_finite.h"
 
 #include <algorithm>
 #include <cmath>
+#include <optional>
 #include <vector>
 
 namespace cora::sets {
@@ -38,10 +49,55 @@ bool aux_finite_matrices(const ContSet &S) {
     return !P.is_h_rep() || (priv_all_finite(P.A()) && priv_all_finite(P.Ae()));
 }
 
+/// A tensor of the set, which says where its numbers lie; nothing for a set without one.
+std::optional<Tensor> aux_tensor(const ContSet &S) {
+    // by class: the center, a bound or a matrix
+    switch (S.class_id()) {
+    case ClassId::zonotope:
+        return static_cast<const Zonotope &>(S).center();
+    case ClassId::zono_bundle: {
+        const auto &parts = static_cast<const ZonoBundle &>(S).zonotopes();
+        return parts.empty() ? std::nullopt : std::optional<Tensor>(parts.front().center());
+    }
+    case ClassId::poly_zonotope:
+        return static_cast<const PolyZonotope &>(S).center();
+    case ClassId::con_zonotope:
+        return static_cast<const ConZonotope &>(S).c();
+    case ClassId::con_poly_zono:
+        return static_cast<const ConPolyZono &>(S).c();
+    case ClassId::capsule:
+        return static_cast<const Capsule &>(S).c();
+    case ClassId::ellipsoid:
+        return static_cast<const Ellipsoid &>(S).q();
+    // an interval by a bound, a polytope by a matrix, a polygon by its first piece
+    case ClassId::interval:
+        return static_cast<const Interval &>(S).inf();
+    case ClassId::polytope: {
+        const auto &P = static_cast<const Polytope &>(S);
+        return P.is_h_rep() ? P.A() : P.V();
+    }
+    case ClassId::polygon: {
+        const auto &pieces = static_cast<const Polygon &>(S).pieces();
+        return pieces.empty() ? std::nullopt : aux_tensor(pieces.front());
+    }
+    default:
+        return std::nullopt;
+    }
+}
+
 } // namespace
 
 
 // ===========================================  MAIN  =========================================== //
+
+void priv_check_places(const ContSet &S1, const ContSet &S2) {
+    // 1. a tensor of each set
+    const std::optional<Tensor> a = aux_tensor(S1), b = aux_tensor(S2);
+    // 2. the two on one backend, device and dtype
+    if (a && b) {
+        cora::detail::check_pair(*a, *b);
+    }
+}
 
 void priv_check_data(const ContSet &S) {
     // 1. NaN, and infinite centers and generators

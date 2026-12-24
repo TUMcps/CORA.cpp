@@ -13,9 +13,11 @@
 
 #include "cora/global/error.h"
 #include "cora/global/rng.h"
+#include "cora/global/settings.h"
 #include "cora/global/tensor/tensor.h"
 #include "cora/global/tensor/tolerance.h"
 #include "cora/sets/cont_set/cont_set.h"
+#include "cora/sets/interval/interval.h"
 #include "cora/sets/zonotope/zonotope.h"
 #include "testing.h"
 
@@ -104,6 +106,20 @@ void on_random_sets(const std::string &b) {
     }
 }
 
+/// Stated property: operands of two dtypes are refused, for points and sets, although the exact
+/// tests read the numbers on the host; also inside another operation, where inputs are not checked.
+void operands_that_do_not_mix(const std::string &b) {
+    const Zonotope Z(vec({0.0, 0.0}), Tensor({{1.0, 0.0}, {0.0, 1.0}}));
+    const Tensor p = vec({0.0, 0.0}).to(DType::float32);
+    const Zonotope S(p, Tensor::zeros({0, 2}).to(DType::float32));
+    const Interval I(p, p);
+    check(test::raises([&] { Z.contains(p); }, Error::wrong_value), b + ": a point");
+    check(test::raises([&] { Z.contains(S); }, Error::wrong_value), b + ": a zonotope");
+    check(test::raises([&] { Z.contains(I); }, Error::wrong_value), b + ": an interval");
+    const InputChecks outer;
+    check(test::raises([&] { Z.contains(S); }, Error::wrong_value), b + ": a nested call");
+}
+
 } // namespace
 
 
@@ -115,6 +131,7 @@ int main() {
         on_a_hexagon(b);
         on_a_segment(b);
         on_random_sets(b);
+        operands_that_do_not_mix(b);
     });
     return test::finish("zonotope contains points");
 }

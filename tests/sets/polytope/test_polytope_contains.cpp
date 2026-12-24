@@ -220,6 +220,18 @@ void properties(const std::string &b) {
     }
 }
 
+/// Stated property: operands of two dtypes are refused, for points and sets, although the exact
+/// tests read the numbers on the host; also inside another operation, where inputs are not checked.
+void operands_that_do_not_mix(const std::string &b) {
+    const Polytope P = test::square_h();
+    const Tensor x = test::vec({0.0, 0.0}).to(DType::float32);
+    const Interval I(x, x);
+    check(test::raises([&] { P.contains(x); }, Error::wrong_value), b + ": a point");
+    check(test::raises([&] { P.contains(I); }, Error::wrong_value), b + ": an interval");
+    const InputChecks outer;
+    check(test::raises([&] { P.contains(I); }, Error::wrong_value), b + ": a nested call");
+}
+
 } // namespace
 
 
@@ -232,6 +244,7 @@ int main() {
         points(b);
         aux_sets(b);
         table(b);
+        operands_that_do_not_mix(b);
     });
     refusals();
     return test::finish("polytope contains");
