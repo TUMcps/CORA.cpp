@@ -4270,11 +4270,6 @@ PROOF_ROW(
     "neuralNetwork.verifyCrownBab neuralNetwork.verifyReluBab neuralNetwork.verifyZonotack",
     "")
 PROOF_ROW("coracpp/neuralNetwork/crown_bounds", "", "neuralNetwork.verifyZonotack", "")
-PROOF_ROW(
-    "coracpp/neuralNetwork/crown_windows",
-    "",
-    "neuralNetwork.verifyCrownBab neuralNetwork.verifyReluBab neuralNetwork.verifyZonotack",
-    "")
 PROOF_ROW("coracpp/neuralNetwork/floor_line", "", "nnLayer.relaxation", "")
 PROOF_ROW(
     "coracpp/neuralNetwork/lean_root_check",
@@ -5317,6 +5312,7 @@ PROOF_FILE("include/cora/nn/layer/linear/gather.h", "nn/layers/nnReshapeLayer")
 PROOF_FILE("include/cora/nn/layer/linear/identity.h", "nn/layers/nnIdentityLayer")
 PROOF_FILE("include/cora/nn/layer/linear/linear.h", "nn/layers/nnLinearLayer")
 PROOF_FILE("include/cora/nn/layer/linear/lip_constr_linear.h", "nn/layers/nnLipConstrLinearLayer")
+PROOF_FILE("include/cora/nn/layer/nonlinear/cos.h", "coracpp/neuralNetwork/trig_layers")
 PROOF_FILE("include/cora/nn/layer/nonlinear/exp.h", "nn/layers/nnExpLayer")
 PROOF_FILE("include/cora/nn/layer/nonlinear/floor.h", "coracpp/neuralNetwork/floor_line")
 PROOF_FILE("include/cora/nn/layer/nonlinear/group_sort.h", "nn/layers/nnGroupSortLayer")
@@ -5328,6 +5324,7 @@ PROOF_FILE("include/cora/nn/layer/nonlinear/relu.h", "nn/layers/nnReLULayer")
 PROOF_FILE("include/cora/nn/layer/nonlinear/root.h", "nn/layers/nnRootLayer")
 PROOF_FILE("include/cora/nn/layer/nonlinear/sigmoid.h", "nn/layers/nnSigmoidLayer")
 PROOF_FILE("include/cora/nn/layer/nonlinear/sign.h", "coracpp/neuralNetwork/sign_layer")
+PROOF_FILE("include/cora/nn/layer/nonlinear/sin.h", "coracpp/neuralNetwork/trig_layers")
 PROOF_FILE("include/cora/nn/layer/nonlinear/softmax.h", "nn/layers/nnSoftmaxLayer")
 PROOF_FILE("include/cora/nn/layer/nonlinear/softplus.h", "nn/layers/nnSoftPlusLayer")
 PROOF_FILE("include/cora/nn/layer/nonlinear/square.h", "nn/layers/nnSquareLayer")
@@ -5891,6 +5888,9 @@ PROOF_FILE(
     "src/dynamics/linear_sys/private/priv_krylov_rounding.h",
     "coracpp/global/float_primitives")
 PROOF_FILE(
+    "src/dynamics/linear_sys/private/priv_krylov_scaling.cpp",
+    "coracpp/linearSys/krylov_scaling")
+PROOF_FILE(
     "src/dynamics/linear_sys/private/priv_krylov_sets.cpp",
     "contDynamics/linearSys/priv_inputSolution_Krylov contDynamics/linearSys/priv_krylov_R_"
     "uTrans")
@@ -6170,6 +6170,7 @@ PROOF_FILE(
     "src/dynamics/nonlin_das_sys/private/priv_dae_reach.cpp",
     "contDynamics/nonlinDASys/linReach contDynamics/nonlinDASys/priv_linError_mixed_noInt "
     "contDynamics/nonlinDASys/priv_linError_mixed_noInt_comp coracpp/nonlinDASys/reach")
+PROOF_FILE("src/dynamics/nonlin_das_sys/private/priv_dae_stacked.cpp", "coracpp/nonlinDASys/reach")
 PROOF_FILE(
     "src/dynamics/nonlin_das_sys/reach.cpp",
     "contDynamics/contDynamics/reach contDynamics/nonlinDASys/initReach contDynamics/"
@@ -6440,6 +6441,7 @@ PROOF_FILE("src/global/expr/to_json.cpp", "coracpp/expr/build")
 PROOF_FILE("src/global/expr/to_string.cpp", "coracpp/expr/build")
 PROOF_FILE("src/global/expr/variable_columns.cpp", "coracpp/expr/build")
 PROOF_FILE("src/global/gram_schmidt.cpp", "coracpp/global/gram_schmidt")
+PROOF_FILE("src/global/horizon_step.h", "coracpp/global/horizon_step")
 PROOF_FILE("src/global/linprog.cpp", "coracpp/global/linprog")
 PROOF_FILE("src/global/nearest_interval.cpp", "coracpp/expr/enclose")
 PROOF_FILE("src/global/nearest_interval.h", "coracpp/expr/enclose")
@@ -6474,6 +6476,7 @@ PROOF_FILE("src/nn/layer/linear/identity.cpp", "nn/layers/nnIdentityLayer")
 PROOF_FILE("src/nn/layer/linear/linear.cpp", "nn/layers/nnLinearLayer")
 PROOF_FILE("src/nn/layer/linear/lip_constr_linear.cpp", "nn/layers/nnLipConstrLinearLayer")
 PROOF_FILE("src/nn/layer/linear_map.cpp", "nn/layers/nnConv2DLayer")
+PROOF_FILE("src/nn/layer/nonlinear/cos.cpp", "coracpp/neuralNetwork/trig_layers")
 PROOF_FILE("src/nn/layer/nonlinear/exp.cpp", "nn/layers/nnExpLayer")
 PROOF_FILE("src/nn/layer/nonlinear/floor.cpp", "coracpp/neuralNetwork/floor_line")
 PROOF_FILE("src/nn/layer/nonlinear/group_sort.cpp", "nn/layers/nnGroupSortLayer")
@@ -6485,6 +6488,7 @@ PROOF_FILE("src/nn/layer/nonlinear/relu.cpp", "nn/layers/nnReLULayer")
 PROOF_FILE("src/nn/layer/nonlinear/root.cpp", "nn/layers/nnRootLayer")
 PROOF_FILE("src/nn/layer/nonlinear/sigmoid.cpp", "nn/layers/nnSigmoidLayer")
 PROOF_FILE("src/nn/layer/nonlinear/sign.cpp", "coracpp/neuralNetwork/sign_layer")
+PROOF_FILE("src/nn/layer/nonlinear/sin.cpp", "coracpp/neuralNetwork/trig_layers")
 PROOF_FILE("src/nn/layer/nonlinear/softmax.cpp", "nn/layers/nnSoftmaxLayer")
 PROOF_FILE("src/nn/layer/nonlinear/softplus.cpp", "nn/layers/nnSoftPlusLayer")
 PROOF_FILE("src/nn/layer/nonlinear/square.cpp", "nn/layers/nnSquareLayer")
@@ -7654,6 +7658,7 @@ PROOF_FILE(
     "src/sets/zonotope/private/priv_volume_filter.cpp",
     "contSet/zonotope/priv_generatorVolumeFilter contSet/zonotope/priv_lengthFilter contSet/"
     "zonotope/priv_volumeFilter")
+PROOF_FILE("src/sets/zonotope/private/priv_zonotope_around.cpp", "coracpp/zonotope/around_interval")
 PROOF_FILE("src/sets/zonotope/private/priv_zonotope_facet_normals.cpp", "contSet/zonotope/polytope")
 PROOF_FILE("src/sets/zonotope/private/priv_zonotope_halfspaces.cpp", "contSet/zonotope/polytope")
 PROOF_FILE(
@@ -7882,6 +7887,7 @@ PROOF_FILE(
     "src/specification/point_segment_signal/until.cpp",
     "specification/fourValuedSignal/until specification/kleeneSignal/until specification/"
     "pointSegmentSignal/until")
+PROOF_FILE("src/specification/private/priv_polytope_of.cpp", "specification/specification/check")
 PROOF_FILE("src/specification/project.cpp", "specification/specification/project")
 PROOF_FILE(
     "src/specification/reach_set_analyzer/analyze.cpp",

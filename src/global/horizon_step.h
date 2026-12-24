@@ -27,6 +27,8 @@
 // Last update:   ---
 // Reviewed:      ---
 
+// CORA.cpp: coracpp/global/horizon_step
+
 #pragma once
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //

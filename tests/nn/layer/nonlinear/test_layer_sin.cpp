@@ -10,6 +10,7 @@
 // Reviewed:      ---
 
 // CORA.cpp only: the sine of VNN-COMP's networks has no CORA layer
+// CORA.cpp: coracpp/neuralNetwork/trig_layers
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 

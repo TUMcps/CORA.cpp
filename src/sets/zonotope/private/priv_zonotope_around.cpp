@@ -21,6 +21,7 @@
 // Reviewed:      ---
 
 // CORA.cpp only: MATLAB CORA rounds the radius to nearest.
+// CORA.cpp: coracpp/zonotope/around_interval
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
