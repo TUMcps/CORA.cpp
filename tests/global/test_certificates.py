@@ -157,8 +157,7 @@ class Strict(unittest.TestCase):
         self.plant(decisions={"variants": variants, "defaults": {"zonotope.plus": "slow"}})
         self.assert_problem("is none of its variants", cert.generate(self.lean, self.repo)[1])
 
-    # a test calls an operation through the client only: a method of the same name of a CORA.cpp object,
-    # or one on what the client hands back to CORA.cpp, is no call of it
+    # only a call through the client counts, not a method of the same name of a CORA.cpp object
     def test_a_method_of_the_same_name_is_not_the_operation(self):
         write(self.repo, "src/global/oracle/zonotope.cpp", CLIENT)
         include = '#include "cora/global/oracle/zonotope.h"\n// ORACLE: contSet/@zonotope/plus.m\n'
@@ -174,7 +173,6 @@ class Strict(unittest.TestCase):
                   include + 'int main() { oracle::run("sum", check); ' + body + " }\n")
             data, _ = cert.generate(self.lean, self.repo)
             self.assertEqual("zonotope.plus" in data["operations"], counted, body)
-
 
 
 # -----------------------------------------  AUXILIARY  ------------------------------------------ #

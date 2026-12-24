@@ -2891,7 +2891,6 @@ PROOF_OP(
     "Zonotope.abs_mulVec_le_coordReach;CORALean.Float.Zonotope.abs_residual_le;CORALean.Float."
     "Zonotope.abs_sub_mid_le_errorRadius",
     "")
-PROOF_OP("zonotope.and", proven, "", "CORALean.Float.Zonotope.and_outer", "")
 PROOF_OP("zonotope.box", proven, "", "CORALean.Float.Zonotope.interval_contains", "")
 PROOF_OP("zonotope.cartProd", proven, "", "CORALean.Float.Zonotope.cartProd_exact", "")
 PROOF_OP(
@@ -2963,7 +2962,6 @@ PROOF_OP(
     "",
     "")
 PROOF_OP("zonotope.isFullDim", proven, "", "CORALean.Float.Zonotope.isFullDim_sound", "")
-PROOF_OP("zonotope.isIntersecting", proven, "", "CORALean.Float.step_disjointBox_sound", "")
 PROOF_OP(
     "zonotope.isIntersectingApprox",
     proven,
@@ -3351,8 +3349,8 @@ PROOF_ROW(
     "contDynamics/nonlinearSys/linReach_adaptive",
     "",
     "nonlinearSys.linReachAdaptive nonlinearSys.linReachAdaptivePass nonlinearSys."
-    "linReachPolyAdaptivePass nonlinearSys.ordersAdaptive nonlinearSys.reach nonlinearSys."
-    "reachAdaptive nonlinearSys.reachPolyAdaptive polyZonotope.constructor polyZonotope.dim",
+    "linReachPolyAdaptivePass nonlinearSys.ordersAdaptive nonlinearSys.reachAdaptive "
+    "nonlinearSys.reachPolyAdaptive",
     "")
 PROOF_ROW(
     "contDynamics/nonlinearSys/linearize",
@@ -3374,19 +3372,18 @@ PROOF_ROW(
     "contDynamics/nonlinearSys/priv_abstractionError_adaptive",
     "",
     "nonlinearSys.linReachAdaptivePass nonlinearSys.linReachPolyAdaptivePass nonlinearSys."
-    "ordersAdaptive nonlinearSys.reach nonlinearSys.reachPolyAdaptive polyZonotope.constructor "
-    "polyZonotope.dim",
+    "ordersAdaptive nonlinearSys.reachPolyAdaptive",
     "")
 PROOF_ROW(
     "contDynamics/nonlinearSys/priv_precompStatError_adaptive",
     "",
-    "nonlinearSys.linReachPolyAdaptivePass nonlinearSys.reach nonlinearSys.reachPolyAdaptive "
-    "polyZonotope.constructor polyZonotope.dim",
+    "nonlinearSys.linReachPolyAdaptivePass nonlinearSys.reachPolyAdaptive",
     "")
 PROOF_ROW(
     "contDynamics/nonlinearSys/reach_adaptive",
     "",
-    "nonlinearSys.linReachAdaptive nonlinearSys.reach nonlinearSys.reachAdaptive",
+    "nonlinearSys.linReachAdaptive nonlinearSys.linReachPolyAdaptivePass nonlinearSys.reach "
+    "nonlinearSys.reachAdaptive nonlinearSys.reachPolyAdaptive",
     "")
 PROOF_ROW(
     "contDynamics/nonlinearSysDT/computeGO",
@@ -3555,7 +3552,12 @@ PROOF_ROW("contSet/conZonotope/representsa_", "", "conZonotope.representsa", "")
 PROOF_ROW("contSet/conZonotope/rescale", "", "conZonotope.rescale conZonotope.rescaleIter", "")
 PROOF_ROW("contSet/conZonotope/split", "", "conZonotope.split", "")
 PROOF_ROW("contSet/contSet/Inf", "", "fullspace.Inf interval.Inf polytope.Inf", "")
-PROOF_ROW("contSet/contSet/and_", "", "interval.and polytope.and zonotope.and", "")
+PROOF_ROW(
+    "contSet/contSet/and_",
+    "",
+    "interval.and polytope.and",
+    "two intervals or two polytopes in halfspace form; the intersection of zonotopes is "
+    "another algorithm than the oracle's")
 PROOF_ROW(
     "contSet/contSet/cartProd",
     "",
@@ -3570,7 +3572,11 @@ PROOF_ROW(
     "polyZonotope.cartProd polytope.cartProd zonoBundle.cartProd zonotope.cartProd",
     "two sets of one class: ConPolyZono, ConZonotope, Ellipsoid, Interval, Polytope, "
     "PolyZonotope, ZonoBundle and Zonotope")
-PROOF_ROW("contSet/contSet/center", "", "interval.center polytope.center zonotope.center", "")
+PROOF_ROW(
+    "contSet/contSet/center",
+    "",
+    "interval.center zonotope.center",
+    "sets of Interval and Zonotope")
 PROOF_ROW(
     "contSet/contSet/compact",
     "",
@@ -3594,8 +3600,8 @@ PROOF_ROW(
 PROOF_ROW(
     "contSet/contSet/contains_",
     "",
-    "interval.contains polytope.contains zonotope.contains",
-    "")
+    "interval.contains polytope.contains",
+    "points and intervals in intervals; intervals and zonotopes in polytopes")
 PROOF_ROW(
     "contSet/contSet/convHull",
     "",
@@ -3618,8 +3624,8 @@ PROOF_ROW(
 PROOF_ROW(
     "contSet/contSet/decompose",
     "",
-    "interval.isequal interval.mtimes interval.project interval.zonotope zonotope.isequal "
-    "zonotope.mtimes zonotope.mtimesInterval zonotope.project",
+    "interval.isequal interval.project interval.times zonotope.isequal zonotope.mtimes "
+    "zonotope.mtimesInterval zonotope.project",
     "")
 PROOF_ROW(
     "contSet/contSet/empty",
@@ -3637,8 +3643,8 @@ PROOF_ROW("contSet/contSet/enlarge", "", "interval.enlarge zonotope.enlarge", ""
 PROOF_ROW(
     "contSet/contSet/eq",
     "",
-    "interval.isequal interval.mtimes interval.project interval.zonotope zonotope.isequal "
-    "zonotope.mtimes zonotope.mtimesInterval zonotope.project",
+    "interval.isequal interval.project interval.times zonotope.isequal zonotope.mtimes "
+    "zonotope.mtimesInterval zonotope.project",
     "")
 PROOF_ROW("contSet/contSet/interval", "", "polytope.interval", "")
 PROOF_ROW(
@@ -3651,16 +3657,8 @@ PROOF_ROW(
     "",
     "interval.isFullDim polytope.isFullDim zonotope.isFullDim",
     "")
-PROOF_ROW(
-    "contSet/contSet/isIntersecting",
-    "",
-    "interval.isIntersecting zonotope.isIntersecting",
-    "")
-PROOF_ROW(
-    "contSet/contSet/isIntersecting_",
-    "",
-    "interval.isIntersecting zonotope.isIntersecting",
-    "")
+PROOF_ROW("contSet/contSet/isIntersecting", "", "interval.isIntersecting", "two intervals")
+PROOF_ROW("contSet/contSet/isIntersecting_", "", "interval.isIntersecting", "two intervals")
 PROOF_ROW(
     "contSet/contSet/isequal",
     "",
@@ -3680,8 +3678,8 @@ PROOF_ROW(
 PROOF_ROW(
     "contSet/contSet/ne",
     "",
-    "interval.isequal interval.mtimes interval.project interval.zonotope zonotope.isequal "
-    "zonotope.mtimes zonotope.mtimesInterval zonotope.project",
+    "interval.isequal interval.project interval.times zonotope.isequal zonotope.mtimes "
+    "zonotope.mtimesInterval zonotope.project",
     "")
 PROOF_ROW(
     "contSet/contSet/norm",
@@ -3779,12 +3777,7 @@ PROOF_ROW(
     "",
     "interval.supportFunc polytope.supportFunc zonotope.supportFunc",
     "")
-PROOF_ROW(
-    "contSet/contSet/times",
-    "",
-    "interval.isequal interval.mtimes interval.project interval.zonotope zonotope.isequal "
-    "zonotope.mtimes zonotope.mtimesInterval zonotope.project",
-    "")
+PROOF_ROW("contSet/contSet/times", "", "interval.times", "")
 PROOF_ROW("contSet/contSet/uminus", "", "interval.uminus", "")
 PROOF_ROW("contSet/contSet/uplus", "", "interval.uplus", "")
 PROOF_ROW(
@@ -3905,11 +3898,7 @@ PROOF_ROW(
     "conPolyZono.reduce",
     "")
 PROOF_ROW("contSet/interval/conZonotope", "", "interval.conZonotope zonotope.conZonotope", "")
-PROOF_ROW(
-    "contSet/interval/contains_",
-    "",
-    "interval.contains polytope.contains zonotope.contains",
-    "")
+PROOF_ROW("contSet/interval/contains_", "", "interval.contains polytope.contains", "")
 PROOF_ROW("contSet/interval/convHull_", "", "interval.convHull", "")
 PROOF_ROW("contSet/interval/cosh", "", "interval.cosh", "")
 PROOF_ROW("contSet/interval/ctranspose", "", "interval.ctranspose", "")
@@ -4024,8 +4013,7 @@ PROOF_ROW(
 PROOF_ROW(
     "contSet/polyZonotope/priv_reduceAdaptive",
     "",
-    "nonlinearSys.linReachPolyAdaptivePass nonlinearSys.reach nonlinearSys.reachPolyAdaptive "
-    "polyZonotope.constructor polyZonotope.dim",
+    "nonlinearSys.linReachPolyAdaptivePass nonlinearSys.reachPolyAdaptive",
     "")
 PROOF_ROW("contSet/polyZonotope/project", "", "polyZonotope.project", "")
 PROOF_ROW("contSet/polyZonotope/quadMap", "", "polyZonotope.quadMap", "")
@@ -4226,7 +4214,7 @@ PROOF_ROW("contSet/zonoBundle/zonotope", "", "zonoBundle.zonotope", "")
 PROOF_ROW("contSet/zonotope/abs", "", "zonotope.abs", "")
 PROOF_ROW("contSet/zonotope/box", "", "zonotope.box", "")
 PROOF_ROW("contSet/zonotope/cartProd_", "", "zonotope.cartProd", "")
-PROOF_ROW("contSet/zonotope/center", "", "interval.center polytope.center zonotope.center", "")
+PROOF_ROW("contSet/zonotope/center", "", "interval.center zonotope.center", "")
 PROOF_ROW("contSet/zonotope/compact_", "", "zonotope.compact", "")
 PROOF_ROW(
     "contSet/zonotope/conPolyZono",
@@ -4377,10 +4365,8 @@ PROOF_ROW("coracpp/linParamSys/time_points", "", "linParamSys.reachZono", "")
 PROOF_ROW(
     "coracpp/linearSys/block_ops",
     "",
-    "interval.cartProd interval.center interval.convHull interval.minus interval.mtimes "
-    "interval.or interval.plus interval.project interval.times interval.zonotope zonotope."
-    "cartProd zonotope.encloseCut zonotope.enlarge zonotope.mtimes zonotope.mtimesInterval "
-    "zonotope.origin zonotope.plus zonotope.plusBox zonotope.project",
+    "interval.plus zonotope.cartProd zonotope.encloseCut zonotope.mtimes zonotope."
+    "mtimesInterval zonotope.origin zonotope.plus zonotope.plusBox zonotope.project",
     "")
 PROOF_ROW(
     "coracpp/linearSys/krylov_lyapunov",
@@ -4513,8 +4499,7 @@ PROOF_ROW(
 PROOF_ROW(
     "hybridDynamics/linearReset/evaluate",
     "",
-    "transition.jump zonotope.abs zonotope.and zonotope.mtimes zonotope.mtimesInterval "
-    "zonotope.plus zonotope.plusBox",
+    "transition.jump zonotope.mtimes zonotope.mtimesInterval zonotope.plus zonotope.plusBox",
     "")
 PROOF_ROW(
     "hybridDynamics/linearReset/eye",
@@ -4982,38 +4967,30 @@ PROOF_ROW(
 PROOF_ROW(
     "specification/onlineReachSetAnalyzer/forcePropagation",
     "",
-    "interval.and interval.convHull interval.max interval.min interval.minus interval.or "
-    "interval.plus interval.times interval.zonotope reachSetAnalyzer.analyze reachSetAnalyzer."
-    "analyzeSingle reachSetAnalyzer.analyzeTimeInterval reachSetAnalyzer.reachSetAnalyzer "
-    "reachSetAnalyzer.signals rtl.and rtl.next rtl.or rtl.rtl stl.convert2set stl.in stl."
-    "polytope2stl trajectoryAnalyzer.analyze",
+    "reachSetAnalyzer.analyze reachSetAnalyzer.analyzeSingle reachSetAnalyzer."
+    "analyzeTimeInterval reachSetAnalyzer.reachSetAnalyzer reachSetAnalyzer.signals rtl.and "
+    "rtl.next rtl.or rtl.rtl stl.convert2set stl.in stl.polytope2stl trajectoryAnalyzer.analyze",
     "")
 PROOF_ROW(
     "specification/onlineReachSetAnalyzer/getVerdict",
     "",
-    "interval.and interval.convHull interval.max interval.min interval.minus interval.or "
-    "interval.plus interval.times interval.zonotope reachSetAnalyzer.analyze reachSetAnalyzer."
-    "analyzeSingle reachSetAnalyzer.analyzeTimeInterval reachSetAnalyzer.reachSetAnalyzer "
-    "reachSetAnalyzer.signals rtl.and rtl.next rtl.or rtl.rtl stl.convert2set stl.in stl."
-    "polytope2stl trajectoryAnalyzer.analyze",
+    "reachSetAnalyzer.analyze reachSetAnalyzer.analyzeSingle reachSetAnalyzer."
+    "analyzeTimeInterval reachSetAnalyzer.reachSetAnalyzer reachSetAnalyzer.signals rtl.and "
+    "rtl.next rtl.or rtl.rtl stl.convert2set stl.in stl.polytope2stl trajectoryAnalyzer.analyze",
     "")
 PROOF_ROW(
     "specification/onlineReachSetAnalyzer/observeSet",
     "",
-    "interval.and interval.convHull interval.max interval.min interval.minus interval.or "
-    "interval.plus interval.times interval.zonotope reachSetAnalyzer.analyze reachSetAnalyzer."
-    "analyzeSingle reachSetAnalyzer.analyzeTimeInterval reachSetAnalyzer.reachSetAnalyzer "
-    "reachSetAnalyzer.signals rtl.and rtl.next rtl.or rtl.rtl stl.convert2set stl.in stl."
-    "polytope2stl trajectoryAnalyzer.analyze",
+    "reachSetAnalyzer.analyze reachSetAnalyzer.analyzeSingle reachSetAnalyzer."
+    "analyzeTimeInterval reachSetAnalyzer.reachSetAnalyzer reachSetAnalyzer.signals rtl.and "
+    "rtl.next rtl.or rtl.rtl stl.convert2set stl.in stl.polytope2stl trajectoryAnalyzer.analyze",
     "")
 PROOF_ROW(
     "specification/onlineReachSetAnalyzer/onlineReachSetAnalyzer",
     "",
-    "interval.and interval.convHull interval.max interval.min interval.minus interval.or "
-    "interval.plus interval.times interval.zonotope reachSetAnalyzer.analyze reachSetAnalyzer."
-    "analyzeSingle reachSetAnalyzer.analyzeTimeInterval reachSetAnalyzer.reachSetAnalyzer "
-    "reachSetAnalyzer.signals rtl.and rtl.next rtl.or rtl.rtl stl.convert2set stl.in stl."
-    "polytope2stl trajectoryAnalyzer.analyze",
+    "reachSetAnalyzer.analyze reachSetAnalyzer.analyzeSingle reachSetAnalyzer."
+    "analyzeTimeInterval reachSetAnalyzer.reachSetAnalyzer reachSetAnalyzer.signals rtl.and "
+    "rtl.next rtl.or rtl.rtl stl.convert2set stl.in stl.polytope2stl trajectoryAnalyzer.analyze",
     "")
 PROOF_ROW("specification/pointSegmentSignal/allTrue", "", "pointSegmentSignal.allTrue", "")
 PROOF_ROW("specification/pointSegmentSignal/anyTrue", "", "pointSegmentSignal.anyTrue", "")
@@ -5076,9 +5053,9 @@ PROOF_ROW(
     "reachSetAnalyzer.reachSetAnalyzer",
     "")
 PROOF_ROW("specification/reachSetAnalyzer/signals", "", "reachSetAnalyzer.signals", "")
-PROOF_ROW("specification/rtl/and", "", "interval.and rtl.and", "")
+PROOF_ROW("specification/rtl/and", "", "rtl.and", "")
 PROOF_ROW("specification/rtl/next", "", "rtl.next", "")
-PROOF_ROW("specification/rtl/or", "", "interval.or rtl.or", "")
+PROOF_ROW("specification/rtl/or", "", "rtl.or", "")
 PROOF_ROW("specification/rtl/rtl", "", "rtl.rtl", "")
 PROOF_ROW("specification/specification/check", "", "specification.check", "")
 PROOF_ROW("specification/specification/eq", "", "interval.isequal interval.project stl.isequal", "")
@@ -5188,11 +5165,9 @@ PROOF_ROW(
 PROOF_ROW(
     "specification/trajectoryAnalyzer/trajectoryAnalyzer",
     "",
-    "interval.and interval.convHull interval.max interval.min interval.minus interval.or "
-    "interval.plus interval.times interval.zonotope reachSetAnalyzer.analyze reachSetAnalyzer."
-    "analyzeSingle reachSetAnalyzer.analyzeTimeInterval reachSetAnalyzer.reachSetAnalyzer "
-    "reachSetAnalyzer.signals rtl.and rtl.next rtl.or rtl.rtl stl.convert2set stl.in stl."
-    "polytope2stl trajectoryAnalyzer.analyze",
+    "reachSetAnalyzer.analyze reachSetAnalyzer.analyzeSingle reachSetAnalyzer."
+    "analyzeTimeInterval reachSetAnalyzer.reachSetAnalyzer reachSetAnalyzer.signals rtl.and "
+    "rtl.next rtl.or rtl.rtl stl.convert2set stl.in stl.polytope2stl trajectoryAnalyzer.analyze",
     "")
 
 // the arms that a decision names: operation, value, status, reason
