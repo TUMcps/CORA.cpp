@@ -13,7 +13,7 @@
 // Reviewed:      ---
 
 // CORA.cpp only: CORA's verify takes a child that is not a number as empty
-// CORA.cpp: coracpp/neuralNetwork/verify_loop
+// ORACLE: coracpp/neuralNetwork/verify_loop
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 

@@ -13,8 +13,9 @@
 // Reviewed:      ---
 
 // CORA.cpp only: CORA's verify takes the tensors of one interval as arguments
-// CORA.cpp: coracpp/neuralNetwork/verify_problem
-// CORA.cpp: coracpp/neuralNetwork/verify_case_chunks
+// ORACLE: coracpp/neuralNetwork/verify_problem
+// ORACLE: coracpp/neuralNetwork/verify_case_chunks
+// ORACLE: coracpp/neuralNetwork/verify_points
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 

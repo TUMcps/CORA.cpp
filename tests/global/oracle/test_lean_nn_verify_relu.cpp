@@ -18,7 +18,7 @@
 // Last update:   ---
 // Reviewed:      ---
 
-// CORA.cpp: coracpp/neuralNetwork/verify_relu_bab
+// ORACLE: coracpp/neuralNetwork/verify_relu_bab
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
