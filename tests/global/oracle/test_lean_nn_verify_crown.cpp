@@ -21,10 +21,12 @@
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
+#include "cora/nn/layer/layer.h"
 #include "nn_verify_testing.h"
 #include "oracle_testing.h"
 #include "testing.h"
 
+#include <cstdint>
 #include <limits>
 #include <map>
 #include <string>
