@@ -123,11 +123,15 @@ int main() {
             aux_scaled(Z, false, proved, total);
             aux_compare(Z, aux_zonotope(aux_eighths(rnd, 1, n), aux_eighths(rnd, 3, n) * 0.125),
                         false, proved, total);
-            // a flat set holds nothing that is not a box
-            Tensor G = aux_eighths(rnd, m, n);
+            // a flat set: itself, its multiples, its vertices and what lies beside it
+            const Tensor G = aux_eighths(rnd, m, n);
             const Tensor flat = G.slice(0, 0, 1).multiply(aux_eighths(rnd, m, 1));
-            aux_compare(aux_zonotope(Z.center(), flat), aux_zonotope(Z.center(), flat), n == 1,
-                        proved, total);
+            const Zonotope F = aux_zonotope(Z.center(), flat);
+            aux_scaled(F, n == 1, proved, total);
+            aux_compare(F, Z, n == 1, proved, total);
+            // a point as container
+            const Zonotope point = aux_zonotope(Z.center(), flat * 0.0);
+            aux_scaled(point, true, proved, total);
         }
         // sets about the boundary in space, whose normals have entries of both signs
         for (const int n : {3, 4}) {
