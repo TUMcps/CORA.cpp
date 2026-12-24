@@ -2619,7 +2619,8 @@
    ],
    "theorems": [
     "Float.CrownNet.tighten_layerBounds_hold"
-   ]
+   ],
+   "limits": "chains of dense and convolution layers with ReLU between them; no other activation, no products, no softmax, no residuals"
   },
   "neuralNetwork.windowBounds": {
    "status": "proven",
@@ -2629,7 +2630,8 @@
    ],
    "theorems": [
     "Float.CrownNet.windowBounds_holds"
-   ]
+   ],
+   "limits": "chains of convolutions with ReLU between them; no other activation, no products, no softmax, no residuals"
   },
   "neuralNetwork.evaluatePoint": {
    "status": "proven",
@@ -2956,7 +2958,11 @@
   "contSet/zonoBundle/polyZonotope": "relative to the vertices of the polytope, computed without a certificate",
   "contSet/conPolyZono/minkDiff": "an enclosure, the difference itself for a convex minuend only; for a polytope, constrained zonotope or bundle relative to its computed vertices",
   "contSet/conPolyZono/isIntersecting_": "only the answer false is certified (disjoint); against sets other than polytopes and intervals the verdicts of the linear programs are compared",
-  "contSet/taylm/representsa": "'emptySet' and 'point'"
+  "contSet/taylm/representsa": "'emptySet' and 'point'",
+  "coracpp/neuralNetwork/crown_bounds": "chains of dense and convolution layers with ReLU between them; no other activation, no products, no softmax, no residuals",
+  "coracpp/neuralNetwork/slope_steps": "chains of dense and convolution layers with ReLU between them; no other activation, no products, no softmax, no residuals",
+  "coracpp/neuralNetwork/crown_windows": "chains of convolutions with ReLU between them, the only ones with windows; no other activation, no products, no softmax, no residuals",
+  "coracpp/neuralNetwork/conv_windows": "the windows of convolutions, in chains with ReLU between them; not those of a gather"
  },
  "rows": {
   "coracpp/global/linprog_simplex": "the solver only suggests: test_lean_linprog compares its answers (`linprogFloat`, no theorem); what is proven is linprog's check of them",
