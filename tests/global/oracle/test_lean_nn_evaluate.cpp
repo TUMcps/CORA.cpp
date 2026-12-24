@@ -42,6 +42,7 @@
 #include "cora/nn/layer/layer.h"
 #include "cora/nn/layer/linear/gather.h"
 #include "cora/nn/layer/linear/linear.h"
+#include "cora/nn/layer/nonlinear/cos.h"
 #include "cora/nn/layer/nonlinear/cube.h"
 #include "cora/nn/layer/nonlinear/exp.h"
 #include "cora/nn/layer/nonlinear/floor.h"
@@ -54,11 +55,14 @@
 #include "cora/nn/layer/nonlinear/root.h"
 #include "cora/nn/layer/nonlinear/sigmoid.h"
 #include "cora/nn/layer/nonlinear/sign.h"
+#include "cora/nn/layer/nonlinear/sin.h"
 #include "cora/nn/layer/nonlinear/softplus.h"
 #include "cora/nn/layer/nonlinear/square.h"
 #include "cora/nn/layer/nonlinear/tanh.h"
 #include "cora/nn/neural_network/neural_network.h"
 #include "cora/nn/neural_network/options/nn_options.h"
+#include "cora/nn/neural_network/options/nn_verify_options.h"
+#include "cora/nn/neural_network/verify.h"
 #include "cora/sets/poly_zonotope/poly_zonotope.h"
 #include "cora/sets/zonotope/zonotope.h"
 #include "oracle_testing.h"
@@ -70,6 +74,7 @@
 #include <cstdint>
 #include <cstdlib>
 #include <cstring>
+#include <exception>
 #include <filesystem>
 #include <stdexcept>
 #include <string>
@@ -402,6 +407,17 @@ void aux_check_factors(const std::string &label, const Pairs &net, const Tensor 
         }
         // the errors on the diagonal of the last columns
         const Tensor D = Y.GI.slice(-1, all - m, all);
+        // of one layer also the line alone, without its error
+        if (net.size() == 1) {
+            NnOptions line = options;
+            line.use_approx_error = false;
+            const PolyZonotope alone = nn.evaluate(X, line);
+            oracle::check(label + " no error c", alone.center().expand_dims(-1), c);
+            oracle::check(label + " no error G", alone.generators().matrix_transpose(),
+                          aux_nonzero(G));
+            oracle::check(label + " no error GI", alone.independent_generators().matrix_transpose(),
+                          aux_nonzero(GI));
+        }
         oracle::check(label + " errors of layer " + std::to_string(k),
                       Tensor::from_data(errors[k], {m, 1}).diag(), D);
         G = Tensor::concat({G, aux_nonzero(D)}, -1);
@@ -435,6 +451,42 @@ void aux_check_layer(const std::string &name, const Zonotope &Z, const std::stri
     oracle::check(
         name + " " + error, aux_network(net).evaluate(Z, aux_options(error)),
         lean::evaluate_layer(aux_lean_layers(net)[1], lean::Zonotope(Z), "regression", error));
+}
+
+/// sin and cos, which are no layer of the oracle: the set that its line of the kind over the range
+/// [c - r, c + r] of every neuron makes of the box, the error around the line's middle.
+void aux_check_line_kind(oracle::Random &rnd, const std::string &kind, const AnyLayer &layer) {
+    const Tensor c = rnd.matrix(5, 1) * 2.0, r = rnd.matrix(5, 1).abs();
+    const lean::NnLine line = lean::relaxation(kind, c - r, c + r);
+    const Tensor slope = line.slope.gather(), offset = line.offset.gather(),
+                 error = line.error.gather();
+    const Tensor lo = offset - error, hi = offset + error, middle = (lo + hi) * 0.5;
+    // the input's generators, then one per neuron
+    const Tensor center = slope.multiply(c) + 0.0 + middle,
+                 reach = (hi - middle).maximum(middle - lo),
+                 G = Tensor::concat({slope.multiply(r.diag()) + 0.0, reach.diag()}, -1);
+    const NeuralNetwork nn({Linear(Tensor::eye(5), Tensor::zeros({5})), layer});
+    oracle::check(kind, nn.evaluate(Zonotope(c.squeeze(-1), r.diag()), aux_options("")),
+                  lean::Zonotope(center, G));
+}
+
+/// The verification of e^x <= -1 on [700, 800], where the bounds leave the floats, stays open.
+void aux_check_open_verdict() {
+    NnProperty property;
+    property.lo = Tensor::from_data({700.0}, {1, 1});
+    property.hi = Tensor::from_data({800.0}, {1, 1});
+    property.poly_case = {0};
+    property.A = Tensor::from_data({1.0}, {1, 1, 1});
+    property.b = Tensor::from_data({-1.0}, {1, 1});
+    NnVerifyOptions options;
+    options.dtype = DType::float64;
+    std::string status;
+    try {
+        status = aux_network(aux_single(1, "exp")).verify(property, 1.0, options).status;
+    } catch (const std::exception &error) {
+        status = error.what();
+    }
+    test::check(status == "unknown", "bounds beyond the floats leave the verdict open: " + status);
 }
 
 /// What evaluate refuses: a range outside the domain or the floats, a layer without a line, a
@@ -500,6 +552,15 @@ void aux_check_refusals() {
     const Zonotope small(Tensor::zeros({1}), Tensor::eye(1));
     test::check(test::raises([&] { relu.evaluate(small); }, Error::dimension_mismatch),
                 "a zonotope of another dimension");
+    // points and polynomial zonotopes of one dimension less
+    const PolyZonotope line(Tensor::zeros({1}), Tensor::eye(1), Tensor::zeros({0, 1}), {{1}}, {1});
+    const Error::Id size = Error::dimension_mismatch;
+    test::check(test::raises([&] { relu.evaluate(Tensor::zeros({4, 1})); }, size),
+                "points of another dimension");
+    test::check(test::raises([&] { relu.evaluate_with_input(line); }, size),
+                "the pairs of a set of another dimension");
+    test::check(test::raises([&] { relu.approx_errors(line); }, size),
+                "the errors on a set of another dimension");
 }
 
 /// The upper end u of the interval [l, u] at which the stationary point t0 of the regression line
@@ -563,6 +624,15 @@ int main() {
                 }
             }
         }
+    });
+
+    // the lines that are no layer of the oracle
+    oracle::run("nnLayer.relaxation", [&](oracle::Random &rnd) {
+        for (int k = 0; k < 5; ++k) {
+            aux_check_line_kind(rnd, "sin", Sin());
+            aux_check_line_kind(rnd, "cos", Cos());
+        }
+        aux_check_open_verdict();
     });
 
     // networks of several layers, mixed activations, and the last layer without one

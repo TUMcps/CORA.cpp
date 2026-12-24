@@ -212,6 +212,9 @@ void aux_check_windows(oracle::Random &rnd, const std::string &what, const Layer
     }
 }
 
+
+// The tensors' own convolution --------------------------------------------------------------------
+
 /// The products X by the tensors' own convolution against the oracle's `exact`: within `slack`
 /// times the largest |x| of the row; radii are larger by that slack, which covers any order of a
 /// sum.
@@ -227,7 +230,14 @@ void aux_check_native(const std::string &what, const Tensor &X, const Tensor &mi
 /// The four products of a convolution (no groups) of the matrix W by the tensors' own operation.
 void aux_check_own_convolution(oracle::Random &rnd, const std::string &what, const Layer &layer,
                                const Tensor &kernel, const Tensor &W) {
-    const Layer own = layer.native_convolution();
+    // the switch, also on the map of a residual
+    Layer twice = layer;
+    twice.residuals = {{-1, std::make_shared<const Layer>(layer)}};
+    const Layer own = twice.native_convolution();
+    const int64_t work = 4 * std::max(W.shape()[0], W.shape()[1]);
+    test::check(own.work() == work, what + ", own: the work");
+    test::check(own.residuals[0].map && own.residuals[0].map->work() == work,
+                what + ", own: the residual's work");
     const std::vector<int64_t> &k = kernel.shape();
     const int64_t offsets = k[2] * k[3];
     // the kernel's largest mass per output and per input channel
@@ -374,8 +384,32 @@ void aux_check_all_windows(oracle::Random &rnd) {
         {aux_gather_matrix({1, 1, 0}, 4, ones), aux_gather_matrix({2, -1, 3}, 4, ones)});
 }
 
+/// The shapes (channels, height, width) of a convolution of 2 x 3 x 4 by three kernels 2 x 2, of
+/// its transpose and of a matrix, and the entries per row of the largest intermediate of a product.
+void aux_check_sizes(oracle::Random &rnd) {
+    using Shape = std::vector<int64_t>;
+    const Tensor K = rnd.matrix(3, 8).reshape({3, 2, 2, 2});
+    const Conv2d conv(K, rnd.point(18), {2, 3, 4});
+    const ConvTranspose2d back(K, rnd.point(24), {2, 3, 4});
+    const Layer matrix{rnd.matrix(3, 5), rnd.point(3)};
+    test::check(conv.shape(false) == Shape{2, 3, 4} && conv.shape(true) == Shape{3, 2, 3},
+                "conv: the shapes");
+    test::check(back.shape(false) == Shape{3, 2, 3} && back.shape(true) == Shape{2, 3, 4},
+                "convTranspose: the shapes");
+    test::check(matrix.shape(false) == Shape{5} && matrix.shape(true) == Shape{3},
+                "matrix: the shapes");
+    // 2 channels, 12 input pixels, each read at up to 4 places of the kernel
+    test::check(conv.work() == 2 * 12 * 4 && back.work() == 2 * 12 * 4, "conv: the work");
+    test::check(matrix.work() == 5, "matrix: the work");
+    // 4 inputs, each read by up to 3 outputs
+    test::check(Gather({1, 1, 1, 2, 0}, 4, rnd.point(5)).work() == 4 * 3, "gather: the work");
+}
+
 /// The inputs that a convolution, its transpose and a gather refuse.
 void aux_check_refusals(oracle::Random &rnd) {
+    const Layer matrix{rnd.matrix(3, 5), rnd.point(3)};
+    test::check(test::raises([&] { matrix.conv_reads({0}); }, Error::wrong_value),
+                "the reads of a matrix");
     const Error::Id wrong = Error::wrong_input_in_constructor;
     const Tensor K = rnd.matrix(3, 8).reshape({3, 2, 2, 2});
     // the bias has one entry per output
@@ -407,6 +441,7 @@ int main() {
         oracle::run("nnLayer.evaluateZonotope", [](oracle::Random &rnd) {
             aux_check_maps(rnd);
             aux_check_all_windows(rnd);
+            aux_check_sizes(rnd);
             aux_check_refusals(rnd);
         });
     }

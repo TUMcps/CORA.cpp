@@ -129,6 +129,10 @@ int main() {
             const auto [el, eu] = aux_exp_boxes(rnd, n);
             aux_kind("exp", Activation::exp, el, eu);
         }
+        // the reciprocal's value at 1, an ulp above the value at u in exact arithmetic the same
+        const Tensor hl = Tensor::from_data({0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5}, {7, 1}),
+                     hu = Tensor::from_data({24.5, 49.0, 53.5, 80.5, 93.5, 98.5, 1.5}, {7, 1});
+        aux_kind("reciprocal", Activation::reciprocal, hl, hu);
         // the floor, and the sigmoid's and tanh's line of "bounds" on intervals of a few ulps too
         for (const int64_t n : {1, 6, 40}) {
             const auto [l, u] = lines::boxes(rnd, n);

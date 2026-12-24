@@ -19,6 +19,7 @@
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
+#include "cora/global/error.h"
 #include "cora/global/oracle/neural_network.h"
 #include "cora/global/oracle/poly_zonotope.h"
 #include "cora/global/tensor/tensor.h"
@@ -40,7 +41,9 @@
 #include <cmath>
 #include <cstddef>
 #include <cstdint>
+#include <exception>
 #include <numeric>
+#include <stdexcept>
 #include <string>
 #include <utility>
 #include <vector>
@@ -304,7 +307,47 @@ void aux_check_network(oracle::Random &rnd, const PolyZonotope &X, Activation ac
         lean::evaluate_layer(lean::NnLayer::linear(W, b), lean::PolyZonotope(X)).gather());
     const lean::NnLayer poly = aux_fits(Y, activation, expected, method);
     const PolyZonotope theirs = lean::evaluate_layer(poly, lean::PolyZonotope(Y)).gather();
+    const std::vector<double> errors =
+        NeuralNetwork({Linear(W, b), layer}).approx_errors(X, options)[0];
+    oracle::check(label + ", the errors", Tensor::from_data(errors, {m, 1}), poly.b);
     oracle::check(label, aux_by_exponents(mine), lean::PolyZonotope(aux_by_exponents(theirs)));
+}
+
+/// A line before a layer of order 2: the errors of the line are independent generators of the
+/// tracked rows, which the second layer reads.
+void aux_check_line_then_order(oracle::Random &rnd, const PolyZonotope &X) {
+    const Tensor W = rnd.matrix(2, X.dim()), V = rnd.matrix(2, 2), zero = Tensor::zeros({2});
+    NnOptions options{.poly_method = PolyMethod::singh};
+    options.orders = {{1}, {2}};
+    const PolyZonotope mine =
+        NeuralNetwork({Linear(W, zero), ReLU(), Linear(V, zero), ReLU()}).evaluate(X, options);
+    // the oracle's set before the second activation
+    PolyZonotope Y = X;
+    for (const lean::NnLayer &layer :
+         {lean::NnLayer::linear(W, zero), lean::NnLayer::relu(), lean::NnLayer::linear(V, zero)}) {
+        Y = aux_nonzero(lean::evaluate_layer(layer, lean::PolyZonotope(Y)).gather());
+    }
+    const lean::NnLayer poly = aux_fits(Y, Activation::relu, {2, 2}, PolyMethod::singh);
+    const PolyZonotope theirs = lean::evaluate_layer(poly, lean::PolyZonotope(Y)).gather();
+    oracle::check("a line, then order 2", aux_by_exponents(mine),
+                  lean::PolyZonotope(aux_by_exponents(theirs)));
+}
+
+/// The error of a bound beyond the floats is recognized, and no other.
+void aux_check_out_of_range() {
+    const auto recognized = [](const auto &throwing) {
+        try {
+            throwing();
+        } catch (const std::exception &error) {
+            return priv_is_out_of_range(error);
+        }
+        return false;
+    };
+    const Tensor one = Tensor::ones({1, 1}), infinite = one.divide(one * 0.0);
+    test::check(recognized([&] { priv_check_finite(one, infinite); }), "a bound beyond the floats");
+    test::check(!recognized([&] { one.reshape({2}); }), "another error of CORA");
+    test::check(!recognized([] { throw std::runtime_error("a bound left the float range"); }),
+                "an error that is not CORA's");
 }
 
 /// The shapes the ops are tried on.
@@ -377,15 +420,22 @@ int main() {
                                    PolyMethod m, const std::string &label) {
                 aux_check_network(rnd, X, a, given, expected, m, label);
             };
+            aux_check_line_then_order(rnd, X);
             check({2}, {2, 2, 2}, PolyMethod::regression, "network of order 2");
             check({2, 3}, {3, 3, 3}, PolyMethod::regression, "network of the largest order");
             // a method that is not a line goes this way at order 1 as well
             check({}, {1, 1, 1}, PolyMethod::bernstein, "network of order 1");
-            if (test::long_tier()) {
-                check({2, 3, 4}, {2, 3, 4}, PolyMethod::regression, "network of orders 2 to 4");
-            }
+            check({2, 3, 4}, {2, 3, 4}, PolyMethod::regression, "network of an order per neuron");
         }
     });
+
+    // a Taylor polynomial is no line
+    const Tensor end = Tensor::eye(1);
+    const NnOptions taylor{.poly_method = PolyMethod::taylor};
+    test::check(test::raises([&] { priv_line(Activation::relu, end * -1.0, end, taylor); },
+                             Error::not_supported),
+                "the line of a Taylor polynomial");
+    aux_check_out_of_range();
     return test::finish("lean nn order k");
 }
 
