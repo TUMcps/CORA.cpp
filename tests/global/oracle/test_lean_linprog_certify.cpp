@@ -452,6 +452,7 @@ void aux_affine(oracle::Random &rnd) {
         const LinProg lp = aux_polytope(rnd, n, 3 * n);
         const std::vector<double> G = aux_normal(rnd, 3 * n), c = aux_normal(rnd, 3);
         std::vector<std::vector<double>> directions;
+        directions.reserve(4);
         for (int k = 0; k < 4; ++k) {
             directions.push_back(aux_normal(rnd, 3));
         }
