@@ -33,9 +33,9 @@
 //
 // See also: interval, interval_tight, cut
 
-// Authors:       Claude Sonnet 5.5, Claude Opus 5.5
+// Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Claude Sonnet 5.6
 // Written:       10-November-2026
-// Last update:   21-December-2026
+// Last update:   24-December-2026
 // Reviewed:      ---
 
 // CORA.cpp only: the dual solutions of the linear programs of interval are checked by weak duality
@@ -131,21 +131,30 @@ ConZonotope::CertWeights aux_clamped(const ConZonotope::CertWeights &w) {
 double aux_bound(const Host &H, const Vec &a, const ConZonotope::CertWeights &weights) {
     const ConZonotope::CertWeights w = aux_clamped(weights);
     const std::ptrdiff_t h = H.h;
+    // a row of offset +Inf bounds nothing: taken out with its multiplier (0 * Inf is NaN)
+    Vec y, C, bs;
+    for (int64_t k = 0; k < H.m; ++k) {
+        const double d = H.d[std::size_t(k)];
+        if (std::isinf(d) && d > 0) {
+            continue;
+        }
+        y.push_back(w.y[std::size_t(k)]);
+        C.insert(C.end(), H.C.begin() + k * h, H.C.begin() + (k + 1) * h);
+        bs.push_back(d + 0.0);
+    }
+    const int64_t m = int64_t(bs.size());
     // the residual of each factor (its up and down ends agree at nearest): R_j = max(r, -r)
     Vec R(std::size_t(H.h));
     for (int64_t j = 0; j < H.h; ++j) {
         const double ga = aux_dot(a.data(), 1, H.G.data() + j, h, H.n);
-        const double cy = aux_dot(w.y.data(), 1, H.C.data() + j, h, H.m);
+        const double cy = aux_dot(y.data(), 1, C.data() + j, h, m);
         const double azu = aux_dot(w.zu.data(), 1, H.A.data() + j, h, H.p);
         const double azl = aux_dot(w.zl.data(), 1, H.A.data() + j, h, H.p);
         const double r = ga + (-cy + (-azu + azl));
         R[std::size_t(j)] = priv_float_max(r, -r);
     }
     // the right-hand sides, each with its slack (zero) rounded up
-    Vec bs(std::size_t(H.m)), beu(std::size_t(H.p)), bel(std::size_t(H.p));
-    for (int64_t k = 0; k < H.m; ++k) {
-        bs[std::size_t(k)] = H.d[std::size_t(k)] + 0.0;
-    }
+    Vec beu(std::size_t(H.p)), bel(std::size_t(H.p));
     for (int64_t k = 0; k < H.p; ++k) {
         beu[std::size_t(k)] = H.b[std::size_t(k)] + 0.0;
         bel[std::size_t(k)] = -H.b[std::size_t(k)] + 0.0;
@@ -156,7 +165,7 @@ double aux_bound(const Host &H, const Vec &a, const ConZonotope::CertWeights &we
         sum = R[j] + sum;
     }
     const double val = aux_dot(a.data(), 1, H.c.data(), 1, H.n) +
-                       (aux_dot(w.y.data(), 1, bs.data(), 1, H.m) +
+                       (aux_dot(y.data(), 1, bs.data(), 1, m) +
                         (aux_dot(w.zu.data(), 1, beu.data(), 1, H.p) +
                          (aux_dot(w.zl.data(), 1, bel.data(), 1, H.p) + sum)));
     // the error interval's reach, a zero sum
