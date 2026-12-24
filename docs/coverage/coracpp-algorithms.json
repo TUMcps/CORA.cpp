@@ -227,6 +227,9 @@
   "coracpp/neuralNetwork/verify_loop": {
    "description": "The branch and bound of verify in the latent space: check, splits, refinement, verdict (networks of ReLU and identity: the theorem's bounding)"
   },
+  "coracpp/neuralNetwork/verify_points": {
+   "description": "The loss of the points that verify's searches propose, and which of them are checked"
+  },
   "coracpp/neuralNetwork/verify_registry": {
    "description": "The registries of verify's strategies by name and the clock of its deadlines"
   },
@@ -488,6 +491,20 @@
    ],
    "reason": "The heuristics only choose which inputs or neurons verify splits and which inputs get a generator of their own; the others stay in the set as an error. The loop of verify cuts the set at the chosen places, and its pieces cover the set for any choice (theorem verify_children_cover), so a poor choice costs time and cannot make a verdict wrong",
    "checked_by": "coracpp/neuralNetwork/verify_loop"
+  },
+  {
+   "rows": [
+    "coracpp/neuralNetwork/verify_points"
+   ],
+   "files": [
+    "src/nn/neural_network/private/priv_verify_points.cpp"
+   ],
+   "reason": "The losses only choose which points are asked: verify answers falsified for no point that NnProblem::confirm does not accept, which evaluates the network there and compares with the unsafe set; a wrong loss loses a counterexample at most",
+   "affects": "falsified",
+   "evaluation": {
+    "file": "src/nn/neural_network/private/priv_verify_problem.cpp",
+    "function": "NnProblem::confirm"
+   }
   },
   {
    "rows": [

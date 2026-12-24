@@ -1238,6 +1238,18 @@ Tensor priv_put_rows(const Tensor &x, const std::vector<int64_t> &rows, const Te
 // the flat indices of the set entries of a 0/1 tensor.
 std::vector<int64_t> priv_where(const Tensor &mask) { return mask.nonzero(); }
 
+std::vector<int64_t> priv_rows_of(const std::vector<int64_t> &flat, int64_t cols) {
+    // 1. the rows, one per flat index
+    std::vector<int64_t> rows;
+    rows.reserve(flat.size());
+    // 2. each flat index divided by the number of columns
+    for (const int64_t f : flat) {
+        rows.push_back(f / cols);
+    }
+    // 3. the rows
+    return rows;
+}
+
 // the one-hot rows (..., k, n) of the indices idx (..., k).
 Tensor priv_onehot(const Tensor &idx, int64_t n) {
     // 1. the indices equal to each column index

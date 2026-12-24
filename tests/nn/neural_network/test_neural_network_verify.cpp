@@ -28,6 +28,7 @@
 // PROPERTY: coracpp/neuralNetwork/zono_line_jacobians
 // PROPERTY: coracpp/neuralNetwork/lean_root_check
 // PROPERTY: coracpp/neuralNetwork/verify_case_chunks
+// PROPERTY: coracpp/neuralNetwork/verify_points
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
