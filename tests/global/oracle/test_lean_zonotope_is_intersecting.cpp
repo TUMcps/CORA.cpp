@@ -15,6 +15,7 @@
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
+#include "cora/global/linprog.h"
 #include "cora/global/oracle/oracle.h"
 #include "cora/global/oracle/zonotope.h"
 #include "cora/global/tensor/tensor.h"
@@ -106,6 +107,10 @@ int main() {
         // apart by less than the tolerance: they meet, checked or not
         const Zonotope point(test::vec({0.0}), test::column({0.01}));
         aux_compare_own("apart by less than the tolerance", point,
+                        Zonotope(test::vec({0.5}), test::column({0.01})), 0.5, 0.96, {0.0}, {0.0});
+        // unchecked, the program alone answers: its generators of the tolerance make them meet
+        const cora::LinProgCheckScope off("off");
+        aux_compare_own("within the tolerance, unchecked", point,
                         Zonotope(test::vec({0.5}), test::column({0.01})), 0.5, 0.96, {0.0}, {0.0});
     });
     // nothing meets the empty interval
