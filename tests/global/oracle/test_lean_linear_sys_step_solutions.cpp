@@ -20,6 +20,7 @@
 
 #include "cora/dynamics/linear_sys/linear_sys.h"
 #include "cora/global/oracle/request.h"
+#include "cora/global/oracle/tensor.h"
 #include "cora/global/oracle/zonotope.h"
 #include "cora/global/tensor/tensor.h"
 #include "cora/sets/zonotope/zonotope.h"
@@ -45,7 +46,7 @@ namespace {
 /// The center and the generators of a zonotope, generator by generator, those of zeros left out.
 std::vector<double> aux_nonzero(const Zonotope &Z) {
     std::vector<double> out = Z.center().data();
-    const Tensor G = Z.generators();
+    const Tensor &G = Z.generators();
     const std::vector<double> data = G.matrix_transpose().data();
     const std::size_t n = out.size();
     for (std::size_t j = 0; n > 0 && j + n <= data.size(); j += n) {

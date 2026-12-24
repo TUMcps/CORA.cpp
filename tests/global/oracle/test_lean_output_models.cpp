@@ -26,6 +26,7 @@
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/dynamics/dynamics/conformance.h"
+#include "cora/dynamics/dynamics/cont_dynamics.h"
 #include "cora/dynamics/linear_arx/linear_arx.h"
 #include "cora/dynamics/linear_sys/linear_sys.h"
 #include "cora/dynamics/linear_sys_dt/linear_sys_dt.h"
@@ -358,6 +359,7 @@ void aux_nonlinear_sys_dt(oracle::Random &rnd) {
     problem.initial_state = x0;
     problem.t_final = double(K - 1) * dt;
     std::vector<Tensor> signal;
+    signal.reserve(std::size_t(K));
     for (int64_t k = 0; k < K; ++k) {
         signal.push_back(u.slice(0, k, k + 1).reshape(Shape{m}));
     }

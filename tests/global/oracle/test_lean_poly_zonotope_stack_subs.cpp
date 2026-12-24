@@ -23,6 +23,7 @@
 #include "poly_zonotope_oracle_testing.h"
 #include "testing.h"
 
+#include <cstddef>
 #include <cstdint>
 #include <vector>
 
@@ -67,7 +68,7 @@ int main() {
     oracle::run("polyZonotope.subs", [](oracle::Random &rnd) {
         for (const int64_t shift : {0, 2, 20}) {
             const PolyZonotope P = oracle::poly_of(oracle::poly_columns(rnd, {2, 4, 2, 1}));
-            const std::vector<int64_t> ids = P.ids();
+            const std::vector<int64_t> &ids = P.ids();
             // every factor, then one of them (the terms grow with the powers)
             for (const std::size_t count : {ids.size(), std::size_t(1)}) {
                 const std::vector<int64_t> idu(ids.end() - std::ptrdiff_t(count), ids.end());

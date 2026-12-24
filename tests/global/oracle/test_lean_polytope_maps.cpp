@@ -37,7 +37,9 @@
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/global/linprog.h"
+#include "cora/global/oracle/interval.h"
 #include "cora/global/oracle/polytope.h"
+#include "cora/global/oracle/request.h"
 #include "cora/global/tensor/tensor.h"
 #include "cora/sets/interval/interval.h"
 #include "cora/sets/polytope/polytope.h"
@@ -50,6 +52,7 @@
 #include <cstdint>
 #include <numeric>
 #include <string>
+#include <utility>
 #include <vector>
 
 using namespace cora;
