@@ -70,12 +70,15 @@
 #include "cora/sets/interval/interval.h"
 #include "cora/sets/poly_zonotope/poly_zonotope.h"
 #include "cora/sets/zonotope/zonotope.h"
+#include "dynamics/neur_net_contr_sys/private/priv_confirmed.h"
 #include "dynamics/neur_net_contr_sys/private/priv_falsify.h"
 #include "dynamics/neur_net_contr_sys/private/priv_halves.h"
+#include "dynamics/neur_net_contr_sys/private/priv_starts.h"
 #include "dynamics/neur_net_contr_sys/private/priv_verified.h"
 #include "dynamics/neur_net_contr_sys/private/priv_verify_trace.h"
 
 #include <algorithm>
+#include <cmath>
 #include <condition_variable>
 #include <cstddef>
 #include <cstdint>
@@ -258,17 +261,32 @@ ClosedLoopVerdict aux_verify(const NeurNetContrSys &sys, const S &X0, const Zono
     // random runs, sampled at the steps of the reach, their starts moved into the initial set
     const double time_step = std::min(sys.dt(), options.plant.time_step);
     const auto [x0, u] = priv_random_starts(sys, sim_set, U, num_samples, 0.5, rng);
-    const Trajectory traj = sys.simulate(priv_inward_starts(sim_set, x0), u, t_final, time_step);
-    const auto [violating, sample] = priv_violating_run(specs, traj);
+    const std::optional<Tensor> inputs =
+        u ? std::optional<Tensor>(priv_inward_starts(*U, *u)) : std::nullopt;
+    const Trajectory traj =
+        sys.simulate(priv_inward_starts(sim_set, x0), inputs, t_final, time_step);
+    const int64_t violating = priv_violating_run(specs, traj).first;
     if (violating >= 0) {
-        // the reach from the start of the violating run, without the specification, confirms it
+        // the proven reach from the start of the violating run shows the violation
         const Tensor start = traj.points_at(0).slice(0, violating, violating + 1).squeeze(0);
-        // only a point that is certainly in the initial set is a witness
-        if (sampled_is_set && priv_in_initial_set(sim_set, start) &&
-            priv_confirmed(sys, start, U, t_final, options, specs)) {
-            out.violation_time = traj.t()[sample];
-            out.violating_state =
-                traj.points_at(int64_t(sample)).slice(0, violating, violating + 1).squeeze(0);
+        const std::optional<Tensor> input =
+            inputs ? std::optional<Tensor>(inputs->slice(0, violating, violating + 1).squeeze(0))
+                   : std::nullopt;
+        // only a point that is certainly in the initial set, with an input of U, is a witness
+        const bool member = sampled_is_set && priv_in_initial_set(sim_set, start) &&
+                            (!input || priv_in_initial_set(*U, *input));
+        const std::optional<double> at =
+            member ? priv_confirmed(sys, start, input, t_final, options, specs) : std::nullopt;
+        if (at) {
+            // the run's sample nearest that time
+            const std::vector<double> &t = traj.t();
+            const auto nearest = std::min_element(t.begin(), t.end(), [&](double a, double b) {
+                return std::abs(a - *at) < std::abs(b - *at);
+            });
+            out.violation_time = *at;
+            out.violating_state = traj.points_at(int64_t(nearest - t.begin()))
+                                      .slice(0, violating, violating + 1)
+                                      .squeeze(0);
             out.violating_start = start;
             out.verdict = Verdict::falsified;
             return out;

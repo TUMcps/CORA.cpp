@@ -10,11 +10,12 @@
 // the specification on the point), and the network's sensitivity at the center of the box and of
 // each piece. Falsified, verified, unknown, an unconfirmed violating run, splits by either rule.
 // verify runs on the host backend (the reach needs expm, which lean lacks): the cut's arithmetic
-// is one rounding per entry and the network has one output, so any IEEE backend gives the bits.
+// is one rounding per entry and the network has one output, so any IEEE backend gives the bits. The
+// time of a violation is that of the step end that shows it, which the oracle's verify has not.
 
 // Authors:       Claude Opus 5.5
 // Written:       16-December-2026
-// Last update:   ---
+// Last update:   24-December-2026
 // Reviewed:      ---
 
 // ORACLE: contDynamics/@neurNetContrSys/verify.m
@@ -33,7 +34,9 @@
 #include "cora/sets/zonotope/zonotope.h"
 #include "cora/specification/specification.h"
 #include "dynamics/neur_net_contr_sys/neur_net_contr_sys_fixture.h"
+#include "dynamics/neur_net_contr_sys/private/priv_confirmed.h"
 #include "dynamics/neur_net_contr_sys/private/priv_falsify.h"
+#include "dynamics/neur_net_contr_sys/private/priv_starts.h"
 #include "dynamics/neur_net_contr_sys/private/priv_verify_trace.h"
 #include "oracle_testing.h"
 #include "testing.h"
@@ -41,6 +44,7 @@
 #include <algorithm>
 #include <cstddef>
 #include <cstdint>
+#include <optional>
 #include <string>
 #include <utility>
 #include <vector>
@@ -108,10 +112,12 @@ Verdict aux_compare(const std::string &what, const Set &X0, const TimedSpecifica
     const ClosedLoopVerdict mine =
         sys.verify(X0, fixture::U(), kHorizon, options, specs, kRuns, rng, split);
     priv_trace_verify(nullptr);
-    // the same runs, checked point by point; the sensitivities of the box and of each piece
-    const Trajectory traj =
-        sys.simulate_random(aux_sim_set(X0), fixture::U(), kHorizon,
-                            std::min(sys.dt(), options.plant.time_step), kRuns, 0.5, again);
+    // the same runs from the starts moved into the set; the sensitivities of box and pieces
+    const auto [x0, u] = priv_random_starts(sys, aux_sim_set(X0), fixture::U(), kRuns, 0.5, again);
+    const std::optional<Tensor> inputs =
+        u ? std::optional<Tensor>(priv_inward_starts(fixture::U(), *u)) : std::nullopt;
+    const Trajectory traj = sys.simulate(priv_inward_starts(aux_sim_set(X0), x0), inputs, kHorizon,
+                                         std::min(sys.dt(), options.plant.time_step));
     const Interval box = aux_box(X0);
     std::vector<Tensor> sens{aux_sensitivity(sys, box)};
     for (const Interval &piece : trace.pieces) {
@@ -130,13 +136,17 @@ Verdict aux_compare(const std::string &what, const Set &X0, const TimedSpecifica
                     mine.pieces_verified == theirs.verified_pieces &&
                     mine.max_splits == theirs.max_splits,
                 what + ": the pieces reached, verified and the most splits");
-    // the violating run: its start and the time of its violation
+    // the violating run: its start and the time its reach shows (test_lean_nncs_falsify)
     if (theirs.falsified) {
-        const int64_t j = theirs.violation[0], k = theirs.violation[1];
-        test::check(oracle::agree(what + ": the start", *mine.violating_start,
-                                  traj.points_at(0).slice(0, j, j + 1).squeeze(0)),
+        const int64_t j = theirs.violation[0];
+        const Tensor start = traj.points_at(0).slice(0, j, j + 1).squeeze(0);
+        test::check(oracle::agree(what + ": the start", *mine.violating_start, start),
                     what + ": the start");
-        test::check(mine.violation_time == traj.t()[std::size_t(k)], what + ": the time");
+        const std::optional<double> at = priv_confirmed(
+            sys, start,
+            inputs ? std::optional<Tensor>(inputs->slice(0, j, j + 1).squeeze(0)) : std::nullopt,
+            kHorizon, options, specs);
+        test::check(at && mine.violation_time == *at, what + ": the time");
     }
     // the pieces in order and the verified leaves
     test::check(trace.pieces.size() == theirs.pieces.size(), what + ": the number of pieces");

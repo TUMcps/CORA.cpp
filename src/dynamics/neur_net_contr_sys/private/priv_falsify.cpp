@@ -2,7 +2,7 @@
 //
 // The first sample of the simulated runs (the steps first, then the specifications, then the runs)
 // whose state the specification refuses, in a window up to 1e-9. It is confirmed if the reach from
-// its start point does not explode and does not verify the specifications. A sample of a float
+// its start point shows the violation (priv_confirmed). A sample of a float
 // simulation and a reach that fails to verify prove no violation: the verdict falsified carries no
 // guarantee, and only verified does.
 //
@@ -42,20 +42,13 @@
 #include "cora/global/tensor/tensor.h"
 #include "cora/specification/specification.h"
 
-#include "cora/dynamics/dynamics/cont_dynamics.h"
 #include "cora/global/tensor/tolerance.h"
-#include "cora/sets/poly_zonotope/poly_zonotope.h"
-#include "dynamics/neur_net_contr_sys/private/priv_verified.h"
 #include "sets/cont_set/private/priv_check_finite.h"
-#include "sets/zonotope/private/priv.h"
 
-#include <cmath>
 #include <cstddef>
 #include <cstdint>
-#include <limits>
 #include <optional>
 #include <utility>
-#include <vector>
 
 using namespace cora::sets;
 
@@ -105,75 +98,6 @@ std::pair<int64_t, std::size_t> priv_violating_run(const TimedSpecifications &sp
     }
     // 2. no run violates
     return {-1, 0};
-}
-
-Tensor priv_inward_starts(const Zonotope &X0, const Tensor &x0) {
-    // 1. the initial set on the host
-    const sets::HostZonotope Z = sets::priv_host_zonotope(X0);
-    // 2. any set but a box: towards the center
-    if (!sets::priv_is_axis_box(Z)) {
-        const Tensor c = X0.center();
-        return c + (x0 - c) * (1.0 - std::ldexp(1.0, -40));
-    }
-    // 3. a box: its radii, and bounds inside them by the rounding of center, radius and sum
-    std::vector<double> lo(Z.c), hi(Z.c);
-    for (int64_t i = 0; i < Z.n; ++i) {
-        double r = 0;
-        for (int64_t k = 0; k < Z.m; ++k) {
-            r += std::abs(Z.G[std::size_t(i * Z.m + k)]);
-        }
-        const double c = Z.c[std::size_t(i)];
-        const double margin =
-            double(Z.m + 4) * std::numeric_limits<double>::epsilon() * (std::abs(c) + r);
-        // a side that is flat up to the margin keeps the center
-        if (margin < r) {
-            lo[std::size_t(i)] = c - r + margin;
-            hi[std::size_t(i)] = c + r - margin;
-        }
-    }
-    // 4. the points clamped
-    return x0.maximum(Tensor::like(x0, lo, {Z.n})).minimum(Tensor::like(x0, hi, {Z.n}));
-}
-
-bool priv_in_initial_set(const Zonotope &X0, const Tensor &start) {
-    // 1. the point as a zonotope without generators
-    const sets::HostZonotope point{X0.dim(), 0, start.data(), {}};
-    // 2. the exact test of the box or of the facets
-    const std::optional<std::vector<double>> inside =
-        sets::priv_contains_exactly(X0, {point}, sets::ContainsRoute::exact);
-    return inside && inside->front() == 1.0;
-}
-
-bool priv_is_its_zonotope(const PolyZonotope &X0) {
-    // 1. every dependent generator is one factor, and no factor serves two
-    std::vector<bool> used(std::size_t(X0.num_factors()), false);
-    for (const std::vector<int> &exponents : X0.exponents()) {
-        int factors = 0;
-        for (std::size_t j = 0; j < exponents.size(); ++j) {
-            if (exponents[j] == 0) {
-                continue;
-            }
-            if (exponents[j] != 1 || used[j] || ++factors > 1) {
-                return false;
-            }
-            used[j] = true;
-        }
-        // a constant moves the center, which rounds
-        if (factors == 0) {
-            return false;
-        }
-    }
-    return true;
-}
-
-bool priv_confirmed(const NeurNetContrSys &sys, const Tensor &start,
-                    const std::optional<Zonotope> &U, double t_final,
-                    const ClosedLoopOptions &options, const TimedSpecifications &specs) {
-    // 1. the reach from the point
-    const PolyZonotope point{Zonotope(start, start.zeros_like({0, sys.dim()}))};
-    const ReachSet<PolyZonotope> R = sys.reach(point, U, t_final, options);
-    // 2. a reach that exploded shows nothing about the run
-    return !priv_verified(sys, specs, R, options, t_final) && !R.exploded;
 }
 
 } // namespace cora::dynamics

@@ -81,6 +81,13 @@ struct ClosedLoopReachVerdict {
     std::vector<std::pair<cora::Tensor, cora::Tensor>> leaves; ///< the boxes of the leaves
 };
 
+/// The answer of falsifyReach: whether a step end shows a violation, and its exact time as
+/// "num/den" (empty without one).
+struct ClosedLoopFalsification {
+    bool falsified = false; ///< a run from x0 violates a specification at `time`
+    std::string time;       ///< the sum of the step sizes up to that step end
+};
+
 
 // The loop ----------------------------------------------------------------------------------------
 
@@ -115,6 +122,15 @@ class NeurNetContrSys {
                                   const std::vector<ClosedLoopSpec> &specs, int64_t depth,
                                   const std::vector<int64_t> &cuts,
                                   const std::string &poly_method = "singh") const;
+
+    /// The proof of a violating run from the state x0 of the initial box [lo, hi] under the
+    /// constant external input u (neurNetContrSys.falsifyReach): the zonotope steps of about
+    /// alg.time_step, the first step end whose set lies wholly in violation of a specification.
+    ClosedLoopFalsification falsify(const cora::Tensor &lo, const cora::Tensor &hi,
+                                    const cora::Tensor &x0, const std::optional<cora::Tensor> &u,
+                                    double t_final, const dynamics::alg::Linearization &alg,
+                                    const std::vector<ClosedLoopSpec> &specs,
+                                    const std::string &poly_method = "singh") const;
 
     /// verify's verdict from the polynomial zonotope X0 (neurNetContrSys.verifyReachPoly).
     ClosedLoopReachVerdict verify_poly(const PolyZonotope &X0, const std::optional<Zonotope> &U,

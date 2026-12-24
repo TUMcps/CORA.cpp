@@ -70,7 +70,13 @@ void verify_decides(const std::string &b) {
                                                    {Specification::safe_set(never)}, 10, rng);
     check(falsified.verdict == Verdict::falsified && falsified.violating_start.has_value(),
           b + ": falsified with the start of a run");
-    check(falsified.violation_time == 0.0, b + ": violated at the start");
+    // the reach from the start shows it at the end of the first step
+    check(falsified.violation_time == 0.025, b + ": violated at the first step end");
+    // only a step end in the window shows a violation: none at the instant 0
+    const TimedSpecification at_start{Specification::safe_set(never),
+                                      std::pair<double, double>{0.0, 0.0}};
+    check(sys.verify(X0(), U(), 0.5, options(), at_start, 10, rng).verdict != Verdict::falsified,
+          b + ": no step end at 0");
     // no simulated run is refused, from either start set
     check(test::raises([&] { sys.verify(PolyZonotope(X0()), U(), 0.5, options(), safe, 0, rng); },
                        Error::wrong_value),
