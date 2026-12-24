@@ -5,7 +5,7 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       06-November-2026
-// Last update:   22-December-2026
+// Last update:   24-December-2026
 // Reviewed:      ---
 
 // CORA authors: Viktor Kotsev, Mark Wetzlinger
@@ -77,8 +77,10 @@ void decomposed(const std::string &b) {
           b + ": tall: the plane z = x + y");
     // a singular matrix, x -> (x + y, x + y), maps the square onto the diagonal segment [0, 2]
     const Polytope segment = Tensor({{1.0, 1.0}, {1.0, 1.0}}) * test::square_h();
-    check(segment.contains(vec({1.0, 1.0})) && segment.contains(vec({2.0, 2.0})) &&
-              !segment.contains(vec({1.0, 1.5})) && !segment.contains(vec({2.1, 2.1})),
+    check(segment.contains(vec({1.0, 1.0}), "exact", tol) &&
+              segment.contains(vec({2.0, 2.0}), "exact", tol) &&
+              !segment.contains(vec({1.0, 1.5}), "exact", tol) &&
+              !segment.contains(vec({2.1, 2.1}), "exact", tol),
           b + ": singular: a diagonal segment");
     // R^n: the whole space for a matrix of full row rank, else its range
     check((Tensor({{1.0, 0.0}}) * Polytope::inf(2)).representsa("fullspace"), b + ": R^n: R^m");

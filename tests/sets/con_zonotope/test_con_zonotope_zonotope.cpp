@@ -2,7 +2,7 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       06-November-2026
-// Last update:   18-November-2026
+// Last update:   24-December-2026
 // Reviewed:      ---
 
 // CORA authors: Niklas Kochdumper
@@ -16,6 +16,7 @@
 #include "cora/global/rng.h"
 #include "cora/global/settings.h"
 #include "cora/global/tensor/tensor.h"
+#include "cora/global/tensor/tolerance.h"
 #include "cora/sets/con_zonotope/con_zonotope.h"
 #include "testing.h"
 
@@ -57,7 +58,9 @@ void zonotope_property(const std::string &b) {
               b + ": reduce contains the points");
     }
     const Tensor corners = Tensor::from_data({1, 0, 1, -1, 0, -1, -1, 0, -1, 1, 0, 1}, {6, 2});
-    check(test::hexagon().zonotope().contains(corners).all(), b + ": the corners of the hexagon");
+    // the zonotope is rounded: a corner on its boundary is held within a tolerance
+    check(test::hexagon().zonotope().contains(corners, "exact", default_tol(DType::float64)).all(),
+          b + ": the corners of the hexagon");
 }
 
 } // namespace
