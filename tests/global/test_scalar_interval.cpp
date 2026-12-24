@@ -94,6 +94,11 @@ void directed_rounding() {
             }
         }
     }
+    // a tiny dividend, whose residual vanishes: the rounded quotient lies above the exact one
+    const double a = 3 * 0x1p-1074, b = 1 + 0x1p-52, q = cora::detail::div_down(a, b);
+    check(ExactRational::from_double(q) * ExactRational::from_double(b) <=
+              ExactRational::from_double(a),
+          "a tiny quotient");
     // products that vanish, and results out of range
     constexpr double kLeast = std::numeric_limits<double>::denorm_min();
     check(cora::detail::mul_up(1e-200, 1e-200) == kLeast, "a product below the least double, up");

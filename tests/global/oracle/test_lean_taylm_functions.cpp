@@ -6,9 +6,9 @@
 // interval is zero at nearest. A model outside the domain is refused by CORA.cpp and by the oracle
 // alike. The oracle's wire form has no -0, so a -0 of CORA.cpp is compared as +0.
 
-// Authors:       Claude Sonnet 5.5
+// Authors:       Claude Sonnet 5.5, Claude Sonnet 5.6
 // Written:       15-December-2026
-// Last update:   ---
+// Last update:   24-December-2026
 // Reviewed:      ---
 
 // ORACLE: contSet/@taylm/sin.m
@@ -39,6 +39,7 @@
 #include "oracle_testing.h"
 #include "testing.h"
 
+#include <cmath>
 #include <cstddef>
 #include <exception>
 #include <functional>
@@ -190,6 +191,17 @@ std::vector<std::vector<lean::Taylm>> aux_lean(const std::vector<Models> &A) {
     return out;
 }
 
+/// The box with its ends moved to multiples of 2^-10, so that its center is exact: CORALean's
+/// affine has the radius (hi - lo) / 2, which misses an end of a box whose center rounds.
+sets::Interval aux_dyadic(const sets::Interval &I) {
+    std::vector<double> lo = I.inf().data(), hi = I.sup().data();
+    for (std::size_t i = 0; i < lo.size(); ++i) {
+        lo[i] = std::floor(lo[i] * 1024) / 1024;
+        hi[i] = std::ceil(hi[i] * 1024) / 1024;
+    }
+    return sets::Interval(test::vec(lo), test::vec(hi));
+}
+
 } // namespace
 
 
@@ -303,10 +315,11 @@ int main() {
         }
     });
 
-    // affine arithmetic: random boxes, and one with a point coordinate (no term for its radius)
+    // affine arithmetic: random boxes of exact centers, and one with a point coordinate
     oracle::run("taylm.affine", [](oracle::Random &rnd) {
-        std::vector<sets::Interval> boxes = {rnd.box(1), rnd.box(3), rnd.box(5)};
-        const sets::Interval b = rnd.box(2);
+        std::vector<sets::Interval> boxes = {aux_dyadic(rnd.box(1)), aux_dyadic(rnd.box(3)),
+                                             aux_dyadic(rnd.box(5))};
+        const sets::Interval b = aux_dyadic(rnd.box(2));
         boxes.emplace_back(test::vec({b.inf().data()[0], 1.5}),
                            test::vec({b.sup().data()[0], 1.5}));
         for (const sets::Interval &I : boxes) {

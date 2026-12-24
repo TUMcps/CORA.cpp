@@ -273,6 +273,30 @@ void errors_are_described() {
           "a real power of a negative range");
 }
 
+/// Two constants fold where the result is exact; a fold that rounds would change the function of
+/// the tree, so it stays a node. A real power of a constant is not folded.
+void constants_fold_only_where_exact() {
+    const Expr a(1.0 + 0x1p-52), one(1.0), tiny(0x1p-60);
+    check((one + Expr(0.5)).view().op == ExprOp::constant, "an exact sum folds");
+    check((a - one).view().op == ExprOp::constant, "an exact difference folds");
+    check((Expr(3.0) * Expr(0.5)).view().op == ExprOp::constant, "an exact product folds");
+    check((one + tiny).view().op == ExprOp::add, "a sum that rounds is a node");
+    check((one - tiny).view().op == ExprOp::sub, "a difference that rounds is a node");
+    check((a * a).view().op == ExprOp::mul, "a product that rounds is a node");
+    check((Expr(0x1p-600) * Expr(0x1p-600)).view().op == ExprOp::mul, "and one that vanishes");
+    check((Expr(1e308) + Expr(1e308)).view().op == ExprOp::add, "and one that overflows");
+    check(pow(Expr(2.0), 0.5).view().op == ExprOp::rpow, "a real power of a constant is a node");
+}
+
+/// The derivative of x^p is p x^(p - 1) where p - 1 is a double, else p (x^p / x).
+void real_power_derivatives_take_an_exact_exponent() {
+    const Expr x = Expr::var(0);
+    check(pow(x, 1.5).diff(0).view().b.view().op == ExprOp::rpow, "1.5 - 1 is exact");
+    const Expr d = pow(x, 0.1).diff(0).view().b;
+    check(d.view().op == ExprOp::div && d.view().a.view().value == 0.1, "0.1 - 1 rounds");
+    check(close(d.eval({2.0}), std::pow(2.0, -0.9)), "the quotient is the power");
+}
+
 } // namespace
 
 
@@ -291,6 +315,8 @@ int main() {
     functions_by_operation_and_in_json();
     text_has_the_fewest_parentheses();
     errors_are_described();
+    constants_fold_only_where_exact();
+    real_power_derivatives_take_an_exact_exponent();
     return test::finish("expr");
 }
 
