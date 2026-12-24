@@ -24,7 +24,6 @@
 #include <algorithm>
 #include <cstdint>
 #include <memory>
-#include <numeric>
 #include <optional>
 #include <source_location>
 #include <string>
@@ -526,9 +525,7 @@ std::pair<Tensor::Ptr, Tensor::Ptr> girard_split(const HostTensor<T> &G, int64_t
     }
     auto kept = G.fresh(aux_matrix_shape(batch, keep, 1)),
          rest = G.fresh(aux_matrix_shape(batch, m - keep, 1));
-    // per matrix: the rows in the order of their scores, each beside its index: a stable sort makes
-    // the same comparisons as one of the indices alone (the same order, NaN too) without the
-    // lookups
+    // the scores beside their indices: a stable sort compares as one of the indices, NaN too
     std::vector<std::pair<T, int64_t>> order(m);
     T *score = aux_scratch<T>(m);
     for (int64_t z = 0; z < count; ++z) {

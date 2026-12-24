@@ -70,8 +70,7 @@ std::pair<Tensor, Tensor> priv_times(const Tensor &a_inf, const Tensor &a_sup, c
     // 3. the hull: the least and the largest of the four
     const Tensor lo = c1.minimum(c2).minimum(c3.minimum(c4));
     const Tensor hi = c1.maximum(c2).maximum(c3.maximum(c4));
-    // 4. a NaN operand gives NaN, whatever the minimum of the backend does with it, as
-    //    priv_keep_nan of both bounds
+    // 4. a NaN operand gives NaN, whatever the minimum of the backend does with it
     const Tensor bad = aux_any_nan(a_inf, a_sup, b_inf, b_sup), nan = a_inf + a_sup + b_inf + b_sup;
     return {Tensor::where(bad, nan, lo), Tensor::where(bad, nan, hi)};
 }

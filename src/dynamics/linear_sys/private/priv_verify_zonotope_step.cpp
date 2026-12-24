@@ -95,9 +95,7 @@ double aux_scaled_norm(const Vec &s, const Vec &M) {
 }
 
 /// L R for row-major L (a, n) and R (n, b): each entry a sum over the inner index from the last
-/// down, every term computed (0 times inf is NaN). Four terms per pass over a row, nested so that
-/// they are added one after the other in that order: the same sums with a quarter of the loads and
-/// stores of the row. Rows in parallel for large products.
+/// down, every term computed (0 times inf is NaN). Rows in parallel for large products.
 Vec aux_matmul(const Vec &L, const Vec &R, int64_t a, int64_t n, int64_t b) {
     Vec out(std::size_t(a * b), 0.0);
     [[maybe_unused]] const int threads = threads_for(a, static_cast<long long>(a) * n * b / 256);
@@ -106,6 +104,7 @@ Vec aux_matmul(const Vec &L, const Vec &R, int64_t a, int64_t n, int64_t b) {
         double *row = &out[std::size_t(i * b)];
         const double *l = &L[std::size_t(i * n)];
         int64_t k = n - 1;
+        // four terms per pass, nested so that they are added one by one in that order
         for (; k >= 3; k -= 4) {
             const double x0 = l[k], x1 = l[k - 1], x2 = l[k - 2], x3 = l[k - 3];
             const double *r0 = &R[std::size_t(k * b)];
@@ -312,10 +311,7 @@ VerifyZono aux_of_boxes(const Vec &cen_lo, const Vec &cen_hi, const Vecs &cols_l
 }
 
 /// step_verifyZonoMapFloat: C T, the box of T as the generators C e_i r_i. The center, the
-/// generators and the axes e_i r_i are the rows of X and their images those of X C^T: entry (g, l)
-/// sums x_g[k] C[l, k] from the last k down, the terms of (C x_g)_l in their order (factors
-/// commute), so every value is the same, NaN, inf and -0 included, while the sums of a row run side
-/// by side.
+/// generators and the axes are the rows of X, their images those of X C^T.
 VerifyZono aux_map(const Vec &C, const VerifyZono &T, int64_t q, int64_t n) {
     const auto m = int64_t(T.G.size()), rows = 1 + m + n;
     Vec X(std::size_t(rows * n), 0.0), Ct(std::size_t(n * q));
@@ -331,6 +327,7 @@ VerifyZono aux_map(const Vec &C, const VerifyZono &T, int64_t q, int64_t n) {
             Ct[std::size_t(k * q + l)] = C[std::size_t(l * n + k)];
         }
     }
+    // entry (g, l) sums x_g[k] C[l, k] from the last k down, as C x_g does: factors commute
     const Vec images = aux_matmul(X, Ct, rows, n, q);
     // each entry is a point box: its midpoint, the half-widths summed (0, NaN on overflow)
     VerifyZono Y;
