@@ -301,6 +301,21 @@ void aux_energy(const std::string &name, const Tensor &A, double t_final) {
     }
 }
 
+/// Three positions and velocities x'' = -K x - x' whose stiffness K_23 is off by delta, so no
+/// masses make M K symmetric and the positions couple with the velocities in the flow matrix.
+Tensor aux_skewed(double delta) {
+    const std::vector<double> K{4, -1, -1, -1, 4, -1 - delta, -1, -1, 4};
+    std::vector<double> a(36, 0.0);
+    for (std::size_t i = 0; i < 3; ++i) {
+        a[i * 6 + 3 + i] = 1.0;
+        a[(3 + i) * 6 + 3 + i] = -1.0;
+        for (std::size_t j = 0; j < 3; ++j) {
+            a[(3 + i) * 6 + j] = -K[i * 3 + j];
+        }
+    }
+    return Tensor::from_data(a, {6, 6});
+}
+
 /// A box about c of radius r in every coordinate.
 Zonotope aux_box(const std::vector<double> &c, double r) {
     const auto n = static_cast<int64_t>(c.size());
@@ -533,6 +548,18 @@ int main() {
         a[3] = std::nextafter(1.0, 2.0);
         aux_energy("one ulp off", Tensor::from_data(a, {7, 7}), 1.0);
         aux_energy("heat", aux_chain(4, 1.0), 1.0);
+        // the flow condition passes for a small coupling and fails for a large one; a factor of 2
+        // per step meets the boundary of its diagonal dominance
+        for (int k = 1; k <= 45; ++k) {
+            aux_energy("skewed 2^-" + std::to_string(k), aux_skewed(std::ldexp(1.0, -k)), 4.0);
+        }
+        // a negative stiffness: the weight is indefinite
+        aux_energy("negative stiffness",
+                   Tensor({{0.0, 0.0, 1.0, 0.0},
+                           {0.0, 0.0, 0.0, 1.0},
+                           {-1.0, 2.0, -1.0, 0.0},
+                           {2.0, -1.0, 0.0, -1.0}}),
+                   4.0);
     });
     test::oracle::run("linearSys.verifySupportFunc", [](test::oracle::Random &) {
         // long: a beam grows in no log norm; its energy weight bounds the growth
