@@ -2550,6 +2550,54 @@
    "theorems": [
     "HybridAutomaton.reachQueueFloat_outer"
    ]
+  },
+  "polytope.conZonotopeBox": {
+   "status": "proven",
+   "reason": "The constrained zonotope holds the intersection of the polytope and the box.",
+   "lean": [
+    "Float.HPolytope.conZonotopeBox"
+   ],
+   "theorems": [
+    "Float.HPolytope.conZonotopeBox_contains"
+   ],
+   "limits": "certified for P and B, the caller's box; CORA.cpp takes B = Polytope::interval, whose row contSet/polytope/interval certifies that B holds P"
+  },
+  "polytope.conPolyZono": {
+   "status": "proven",
+   "reason": "The constrained polynomial zonotope holds the intersection of the polytope and the box.",
+   "lean": [
+    "Float.HPolytope.conZonotopeBox"
+   ],
+   "theorems": [
+    "Float.HPolytope.conPolyZonoBox_contains"
+   ],
+   "limits": "certified for P and B, the caller's box; CORA.cpp takes B = Polytope::interval, whose row contSet/polytope/interval certifies that B holds P"
+  },
+  "conPolyZono.isIntersecting": {
+   "status": "proven",
+   "reason": "false proves the sets disjoint: rows against the zonotope of the set without its constraint; the other partners by a verified separating direction.",
+   "lean": [
+    "Float.step_disjointRows",
+    "Float.step_zonoBound",
+    "Float.ConZonotope.isDisjointLP"
+   ],
+   "theorems": [
+    "Float.step_disjointRows_sound",
+    "Float.step_zonoBound_le",
+    "Float.ConPolyZono.polyZonotope_contains",
+    "Float.ConZonotope.isDisjointLP_sound"
+   ],
+   "limits": "only the answer false is a proof"
+  },
+  "polytope.levelSet": {
+   "status": "proven",
+   "reason": "the rows of the polytope as the constraints A x - b <= 0, each equality row from both sides; the set is the polytope.",
+   "lean": [
+    "Float.HPolytope.levelSet"
+   ],
+   "theorems": [
+    "Float.HPolytope.levelSet_exact"
+   ]
   }
  },
  "trivial": {
@@ -2824,7 +2872,15 @@
   "coracpp/nonlinearSys/derivative_rules": "the trees have integer powers and the square root: a real power has no theorem, and the proven reach refuses a flow with one (SPRE22 writes D*sqrt(D))",
   "contSet/interval/times": "an empty factor: CORA.cpp returns the empty set, CORALean a box (a superset)",
   "contSet/interval/and_": "bounds crossed by one machine epsilon: CORA.cpp keeps the ordered bounds by CORA's tolerance, CORALean is empty",
-  "contSet/polytope/interval": "a zero row with an offset below the solver tolerance: the emptiness test proves the set empty, the box programs still return a box (a superset)"
+  "contSet/polytope/interval": "a zero row with an offset below the solver tolerance: the emptiness test proves the set empty, the box programs still return a box (a superset)",
+  "contSet/polytope/conZonotope": "method \"exact:supportFunc\" (the default; \"exact:vertices\" has no certificate): the certificate is for P and the box B = Polytope::interval, which contSet/polytope/interval certifies to hold P",
+  "contSet/polytope/conPolyZono": "the certificate is for P and the box B = Polytope::interval, which contSet/polytope/interval certifies to hold P",
+  "contSet/polytope/polyZonotope": "relative to the vertices: those of a vertex form; the vertices of a halfspace form are computed without a certificate",
+  "contSet/conZonotope/polyZonotope": "relative to the vertices of the polytope, computed without a certificate",
+  "contSet/zonoBundle/polyZonotope": "relative to the vertices of the polytope, computed without a certificate",
+  "contSet/conPolyZono/minkDiff": "an enclosure, the difference itself for a convex minuend only; for a polytope, constrained zonotope or bundle relative to its computed vertices",
+  "contSet/conPolyZono/isIntersecting_": "only the answer false is certified (disjoint); against sets other than polytopes and intervals the verdicts of the linear programs are compared",
+  "contSet/taylm/representsa": "'emptySet' and 'point'"
  },
  "rows": {
   "coracpp/global/linprog_simplex": "the solver only suggests: test_lean_linprog compares its answers (`linprogFloat`, no theorem); what is proven is linprog's check of them",

@@ -289,6 +289,10 @@ Zonotope priv_tensor_multiplication(const Zonotope &Z, const Tensor &M,
 /// order of the first half of the halfspaces; a single zonotope without zero generators.
 Tensor priv_zonotope_facet_normals(const Zonotope &Z);
 
+/// The inverse of A (n x n, by rows) by Gauss-Jordan elimination without pivoting, rounded and
+/// not checked.
+std::vector<std::vector<double>> priv_basis_inverse(std::vector<std::vector<double>> A);
+
 /// The determinant of the k x k row-major matrix A (expansion along the first row, memoized).
 double priv_zonotope_determinant(const std::vector<double> &A, int64_t k);
 

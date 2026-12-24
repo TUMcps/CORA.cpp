@@ -28,15 +28,21 @@
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/global/json.h"
+#include "cora/global/oracle/capsule.h"
 #include "cora/global/oracle/interval.h"
 #include "cora/global/oracle/poly_zonotope.h"
 #include "cora/global/oracle/taylm.h"
 #include "cora/global/oracle/tensor.h"
+#include "cora/global/oracle/zono_bundle.h"
 #include "cora/global/oracle/zonotope.h"
+#include "cora/sets/capsule/capsule.h"
 #include "cora/sets/con_poly_zono/con_poly_zono.h"
 #include "cora/sets/con_zonotope/con_zonotope.h"
 #include "cora/sets/ellipsoid/ellipsoid.h"
+#include "cora/sets/interval/interval.h"
 #include "cora/sets/poly_zonotope/poly_zonotope.h"
+#include "cora/sets/polytope/polytope.h"
+#include "cora/sets/zono_bundle/zono_bundle.h"
 #include "cora/sets/zonotope/zonotope.h"
 
 #include <cstdint>
@@ -63,6 +69,30 @@ class ConPolyZono {
 
     /// The set of a constrained zonotope of CORA.cpp.
     static ConPolyZono from_con_zonotope(const cora::sets::ConZonotope &cz);
+
+    /// The set of a polytope with the box that holds it (`polytope.conPolyZono`): encloses their
+    /// intersection.
+    static ConPolyZono from_polytope(const cora::sets::Polytope &P,
+                                     const cora::sets::Interval &box);
+
+    /// The set of a capsule (`capsule.conPolyZono`).
+    static ConPolyZono from_capsule(const cora::sets::Capsule &C);
+
+    /// Whether the set may meet the polytope or the box (`conPolyZono.isIntersecting`): false
+    /// proves them disjoint.
+    bool is_intersecting(const cora::sets::Polytope &P) const;
+    bool is_intersecting(const cora::sets::Interval &I) const;
+    bool is_intersecting(const cora::sets::Zonotope &Z) const;
+    bool is_intersecting(const cora::sets::ConZonotope &cz) const;
+    bool is_intersecting(const cora::sets::ZonoBundle &bundle) const;
+    bool is_intersecting(const cora::sets::PolyZonotope &poly) const;
+    bool is_intersecting(const cora::sets::ConPolyZono &other) const;
+    bool is_intersecting(const cora::sets::Capsule &C) const;
+
+    /// The difference with a zonotope (`conPolyZono.minkDiff`) and with the hull of the vertex
+    /// columns V (n, k) (`conPolyZono.minkDiffV`).
+    ConPolyZono mink_diff(const cora::sets::Zonotope &Z) const;
+    ConPolyZono mink_diff_v(const Tensor &V) const;
 
     /// The set of the Taylor models, one per coordinate (`taylm.conPolyZono`): their polynomial
     /// zonotope without rows.

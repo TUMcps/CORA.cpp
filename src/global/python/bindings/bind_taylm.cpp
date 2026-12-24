@@ -16,7 +16,9 @@
 #include "cora/sets/taylm/taylm.h"
 #include "global/python/bindings/bindings.h"
 
+#include <string>
 #include <utility>
+#include <vector>
 
 using namespace cora;
 using namespace cora::python;
@@ -47,6 +49,12 @@ py::dict aux_get_coef(const Taylm &t) {
         out[py::tuple(py::cast(m))] = c;
     }
     return out;
+}
+
+/// Taylm `support_function` for Python.
+auto aux_support_function(const std::vector<Taylm> &T, const py::object &dir,
+                          const std::string &type) {
+    return Taylm::support_function(T, point_of(dir, "dir"), type);
 }
 
 } // namespace
@@ -137,6 +145,11 @@ void bind_taylm(py::module_ &m) {
         .def("sinh", &Taylm::sinh, docs::Taylm_sinh)
         .def("sqrt", &Taylm::sqrt, docs::Taylm_sqrt)
         .def_static("sum", &Taylm::sum, py::arg("T"), docs::Taylm_sum)
+        .def_static("empty", &Taylm::empty, py::arg("n"), docs::Taylm_empty)
+        .def_static("representsa", &Taylm::representsa, py::arg("T"), py::arg("type"),
+                    py::arg("tol") = py::none(), docs::Taylm_representsa)
+        .def_static("support_function", &aux_support_function, py::arg("T"), py::arg("dir"),
+                    py::arg("type") = "upper", docs::Taylm_support_function)
         .def("tan", &Taylm::tan, docs::Taylm_tan)
         .def("tanh", &Taylm::tanh, docs::Taylm_tanh)
         .def("times", py::overload_cast<const Taylm &>(&Taylm::times, py::const_), py::arg("S"),
