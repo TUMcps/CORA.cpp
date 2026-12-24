@@ -1,14 +1,15 @@
 // priv_verify_lean_root - the lean root check of verify's bounding
 //
 // lean_root_check: before the branch and bound, a box with few moved inputs is bounded by a
-// zonotope of only those generators and no record. test_lean_nn_lean_root compares its margin where
-// the memory holds a generator per error; the step from the margin to the verdict has no theorem.
+// zonotope of only those generators and no record. test_lean_nn_lean_root compares its margin and
+// verdict with the proven check where the memory holds a generator per error; with fewer slots
+// nothing compares it.
 //
 // See also: priv_verify_zonotack.h, priv_verify_phase2.cpp
 
 // Authors:       Claude Opus 5.5, Claude Sonnet 5.6
 // Written:       22-December-2026
-// Last update:   ---
+// Last update:   24-December-2026
 // Reviewed:      ---
 
 // CORA.cpp only: CORA has no such check

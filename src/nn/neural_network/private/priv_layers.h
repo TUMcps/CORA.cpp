@@ -158,7 +158,8 @@ PrivLine priv_line(Activation activation, const Tensor &l, const Tensor &u,
 // The lines of the activations --------------------------------------------------------------------
 
 /// The line of x^2 over [l, u]: the secant slope l + u, half way between the chord and the parallel
-/// tangent, the radius (u - l)^2 / 8 widened by the rounding (sound in floats).
+/// tangent, the radius (u - l)^2 / 8 widened by 8 ulps of max(l^2, u^2), an
+/// allowance for the rounding whose size is not proven.
 PrivLine priv_square_line(const Tensor &l, const Tensor &u);
 
 /// The line of sign over [l, u]: slope 0, the middle and half the gap of sign(l) and sign(u).

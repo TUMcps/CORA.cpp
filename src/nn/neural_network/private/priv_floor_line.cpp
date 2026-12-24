@@ -1,6 +1,6 @@
 // priv_floor_line - the line of floor over a range
 //
-// CORALean has no floor layer: no theorem states that this line encloses floor.
+// The line encloses floor: floor is monotone, so its values lie between those at the ends.
 //
 // Syntax:
 //           PrivLine line = priv_floor_line(l, u);
@@ -16,7 +16,7 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Claude Sonnet 5.6
 // Written:       02-November-2026
-// Last update:   23-December-2026
+// Last update:   24-December-2026
 // Reviewed:      ---
 
 // CORA.cpp: coracpp/neuralNetwork/floor_line

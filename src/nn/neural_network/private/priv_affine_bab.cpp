@@ -37,7 +37,7 @@
 
 // Authors:       Claude Fable 5.2
 // Written:       25-November-2026
-// Last update:   22-December-2026
+// Last update:   24-December-2026
 // Reviewed:      ---
 
 // CORA.cpp only: CORA's verify splits on the zonotope
@@ -73,8 +73,8 @@ namespace cora::nn {
 namespace {
 
 constexpr double kInf = std::numeric_limits<double>::infinity();
-/// A side no factor of the box reaches by more than this is empty (the forms' rounding is
-/// below).
+/// A side no factor of the box reaches by more than this is empty: an absolute slack for the forms'
+/// rounding, which it need not cover.
 constexpr double kEmptySide = numerics::kEmptySide;
 
 
