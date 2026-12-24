@@ -5,7 +5,8 @@
 // bound of its cost and the emptiness, each absent where unproved. The programs are those of
 // test_lean_linprog: support functions of polytopes (free variables, the residual repaired over the
 // rationals), the bounds of constrained zonotopes, emptiness (a Farkas certificate), Chebyshev
-// centers, one-sided bounds and negative right-hand sides, degenerate vertices, unbounded programs
+// centers, one-sided bounds and negative right-hand sides, degenerate vertices, affine functions
+// d'(c + G x) (the op's fields G, c), unbounded programs
 // and the programs the solver refuses; P = {3x <= 1, -x <= 0, 0 <= y <= 1}, whose largest x the
 // solver rounds below 1/3; and polytopes whose facets rounding tilts (fixtures 12413-12415), where
 // the repair adds one row or a row per column.
@@ -99,23 +100,9 @@ std::optional<double> aux_proved(double bound) {
     return std::isfinite(bound) ? std::optional(bound) : std::nullopt;
 }
 
-/// linprog(lp, costs) against the oracle: both raise, or every certificate is the same.
-void aux_compare(const std::string &what, const LinProg &lp,
-                 const std::vector<std::vector<double>> &costs) {
-    // CORA.cpp's certificates, or its error
-    std::vector<LinProgResult> qs;
-    bool raised = false;
-    try {
-        qs = cora::linprog(lp, costs);
-    } catch (const std::exception &) {
-        raised = true;
-    }
-    // the oracle's
+/// The request of the program with its costs, or its directions, checked.
+Json aux_request(const LinProg &lp, Json costs) {
     Json request = Json::object();
-    Json cs = Json::array();
-    for (const std::vector<double> &c : costs) {
-        cs.push(aux_scalars(c));
-    }
     request.set("op", "global.linprog")
         .set("dtype", cora::lean::dtype())
         .set("certify", true)
@@ -126,8 +113,13 @@ void aux_compare(const std::string &what, const LinProg &lp,
         .set("beq", aux_scalars(lp.beq))
         .set("lb", aux_scalars(lp.lb))
         .set("ub", aux_scalars(lp.ub))
-        .set("costs", std::move(cs));
-    const Json reply = cora::lean::call(request);
+        .set("costs", std::move(costs));
+    return request;
+}
+
+/// CORA.cpp's certificates, or its error, against the oracle's reply.
+void aux_compare_replies(const std::string &what, const std::vector<LinProgResult> &qs, bool raised,
+                         const Json &reply) {
     const bool lean_raised = !reply.at("raised").is_null();
     test::check(raised == lean_raised, what + ": both raise or neither");
     if (raised || lean_raised) {
@@ -146,6 +138,38 @@ void aux_compare(const std::string &what, const LinProg &lp,
         test::check(aux_same(r.at("x"), point), at + ": point");
         test::check(r.at("empty").boolean == qs[k].empty, at + ": emptiness");
     }
+}
+
+/// linprog(lp, costs) against the oracle: both raise, or every certificate is the same.
+void aux_compare(const std::string &what, const LinProg &lp,
+                 const std::vector<std::vector<double>> &costs) {
+    // CORA.cpp's certificates, or its error
+    std::vector<LinProgResult> qs;
+    bool raised = false;
+    try {
+        qs = cora::linprog(lp, costs);
+    } catch (const std::exception &) {
+        raised = true;
+    }
+    Json cs = Json::array();
+    for (const std::vector<double> &c : costs) {
+        cs.push(aux_scalars(c));
+    }
+    aux_compare_replies(what, qs, raised, cora::lean::call(aux_request(lp, std::move(cs))));
+}
+
+/// linprog of the functions d'(c + G x) against the oracle's: per direction the same certificate.
+void aux_compare_affine(const std::string &what, const LinProg &lp, const std::vector<double> &G,
+                        const std::vector<double> &c,
+                        const std::vector<std::vector<double>> &directions) {
+    const std::vector<LinProgResult> qs = cora::linprog(lp, G, c, directions);
+    Json ds = Json::array();
+    for (const std::vector<double> &d : directions) {
+        ds.push(aux_scalars(d));
+    }
+    Json request = aux_request(lp, std::move(ds));
+    request.set("G", aux_scalars(G)).set("c", aux_scalars(c));
+    aux_compare_replies(what, qs, false, cora::lean::call(request));
 }
 
 /// n numbers of the standard normal distribution.
@@ -421,6 +445,23 @@ void aux_third() {
     aux_compare("P with the largest x 1/3", P, {{-1.0, 0.0}, {1.0, 0.0}, {0.0, -1.0}});
 }
 
+/// Functions d'(c + G x) with an offset: over free variables, where the multipliers need the
+/// repair, and over no variable, where only the offset is left.
+void aux_affine(oracle::Random &rnd) {
+    for (const int n : {2, 3, 5}) {
+        const LinProg lp = aux_polytope(rnd, n, 3 * n);
+        const std::vector<double> G = aux_normal(rnd, 3 * n), c = aux_normal(rnd, 3);
+        std::vector<std::vector<double>> directions;
+        for (int k = 0; k < 4; ++k) {
+            directions.push_back(aux_normal(rnd, 3));
+        }
+        aux_compare_affine("affine functions, n = " + std::to_string(n), lp, G, c, directions);
+    }
+    const LinProg none;
+    aux_compare_affine("affine functions of no variable", none, {}, aux_normal(rnd, 3),
+                       {aux_normal(rnd, 3), aux_normal(rnd, 3)});
+}
+
 } // namespace
 
 
@@ -441,6 +482,7 @@ int main() {
         aux_special();
         aux_third();
         aux_tilted();
+        aux_affine(rnd);
     });
     // negative inequality multipliers of a wrong answer count as zero
     oracle::run("global.linprog", [](oracle::Random &rnd) {
