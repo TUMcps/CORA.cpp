@@ -16,8 +16,9 @@
 // Last update:   23-December-2026
 // Reviewed:      ---
 
-// ORACLE: contDynamics/@linearSys/verify.m
+// CORA authors: Mark Wetzlinger
 // CORA: contDynamics/@linearSys/private/priv_verifyRA_supportFunc.m
+// ORACLE: contDynamics/@linearSys/verify.m
 // ORACLE: coracpp/linearSys/verify_energy
 // ORACLE: coracpp/linearSys/verify_exp_ball
 
