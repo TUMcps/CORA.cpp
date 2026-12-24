@@ -4259,7 +4259,7 @@ PROOF_ROW("contSet/zonotope/matZonotope", "", "zonotope.matZonotope", "")
 PROOF_ROW(
     "contSet/zonotope/mtimes",
     "",
-    "linearSys.oneStepClosedForm zonotope.mtimes zonotope.mtimesInterval",
+    "linearSys.oneStepClosedForm matZonotope.mtimes zonotope.mtimes zonotope.mtimesInterval",
     "")
 PROOF_ROW("contSet/zonotope/norm_", "", "zonotope.norm", "")
 PROOF_ROW("contSet/zonotope/origin", "", "zonotope.origin", "")
@@ -4308,7 +4308,12 @@ PROOF_ROW("contSet/zonotope/vertices_", "", "zonotope.vertices", "")
 PROOF_ROW("contSet/zonotope/zonoBundle", "", "interval.zonoBundle zonotope.zonoBundle", "")
 PROOF_ROW("coracpp/conZonotope/cut", "", "conZonotope.cut", "")
 PROOF_ROW("coracpp/conZonotope/factor_programs", "", "conZonotope.factorPrograms", "")
-PROOF_ROW("coracpp/conZonotope/interval_cert", "", "conZonotope.intervalCert", "")
+PROOF_ROW(
+    "coracpp/conZonotope/interval_cert",
+    "",
+    "conZonotope.intervalCert location.guardIntersect_conZonotope location.guardIntersect_"
+    "nondetGuard",
+    "")
 PROOF_ROW("coracpp/conZonotope/interval_tight", "", "conZonotope.intervalTight", "")
 PROOF_ROW("coracpp/contSet/vertex_tensor", "", "global.vertexTensor", "")
 PROOF_ROW("coracpp/expr/build", "", "global.expr:trees", "")
@@ -4329,7 +4334,7 @@ PROOF_ROW("coracpp/expr/substitute", "", "global.exprSubstitute", "")
 PROOF_ROW("coracpp/global/directed_rounding", "", "floatPrimitives.directed", "")
 PROOF_ROW("coracpp/global/exact_time", "", "global.exactTime", "")
 PROOF_ROW("coracpp/global/float_primitives", "", "floatPrimitives.calls", "")
-PROOF_ROW("coracpp/global/linprog", "", "global.linprog", "")
+PROOF_ROW("coracpp/global/linprog", "", "conZonotope.factorPrograms global.linprog", "")
 PROOF_ROW("coracpp/global/linprog_certify", "", "global.linprog", "")
 PROOF_ROW("coracpp/global/linprog_scale_rows", "", "global.linprogScale", "")
 PROOF_ROW(

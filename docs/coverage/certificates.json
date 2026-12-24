@@ -1337,6 +1337,7 @@
     "contSet/conZonotope/interval",
     "contSet/polytope/priv_feasiblePoint",
     "coracpp/conZonotope/factor_programs",
+    "coracpp/global/linprog",
     "coracpp/polytope/solver_programs"
    ]
   },
@@ -6597,6 +6598,7 @@
    ],
    "status": "proven",
    "tests": [
+    "tests/global/oracle/test_lean_backend.cpp",
     "tests/global/oracle/test_lean_interval_structure.cpp"
    ],
    "rows": [
@@ -8928,6 +8930,7 @@
     "tests/global/oracle/test_lean_location_guard_intersect_polytope.cpp"
    ],
    "rows": [
+    "coracpp/conZonotope/interval_cert",
     "coracpp/location/box_cut",
     "hybridDynamics/location/guardIntersect_conZonotope"
    ]
@@ -8954,6 +8957,7 @@
     "tests/global/oracle/test_lean_location_guard_intersect_polytope.cpp"
    ],
    "rows": [
+    "coracpp/conZonotope/interval_cert",
     "coracpp/location/box_cut",
     "hybridDynamics/location/guardIntersect_nondetGuard"
    ]
@@ -9081,9 +9085,11 @@
    "status": "proven",
    "note": "the handler runs `Float.Zonotope.matMul`; `Float.Zonotope.matMul_outer` states what a sound result is",
    "tests": [
+    "tests/global/oracle/test_lean_backend.cpp",
     "tests/global/oracle/test_lean_mat_zonotope.cpp"
    ],
    "rows": [
+    "contSet/zonotope/mtimes",
     "others/matZonotope/mtimes"
    ]
   },
@@ -17807,6 +17813,7 @@
    ],
    "status": "proven",
    "tests": [
+    "tests/global/oracle/test_lean_backend.cpp",
     "tests/global/oracle/test_lean_cont_set.cpp"
    ],
    "rows": [
@@ -18821,7 +18828,10 @@
   },
   "tests/global/oracle/test_lean_backend.cpp": {
    "ops": [
+    "interval.zonotope",
+    "matZonotope.mtimes",
     "zonotope.linComb",
+    "zonotope.minus",
     "zonotope.mtimes",
     "zonotope.mtimesInterval",
     "zonotope.plus",
@@ -18838,6 +18848,7 @@
     },
     "contSet/zonotope/mtimes": {
      "ops": [
+      "matZonotope.mtimes",
       "zonotope.mtimes",
       "zonotope.mtimesInterval"
      ],
@@ -19853,6 +19864,12 @@
      "certified": true
     },
     "coracpp/conZonotope/factor_programs": {
+     "ops": [
+      "conZonotope.factorPrograms"
+     ],
+     "certified": true
+    },
+    "coracpp/global/linprog": {
      "ops": [
       "conZonotope.factorPrograms"
      ],
@@ -23493,6 +23510,13 @@
    ],
    "certified": true,
    "rows": {
+    "coracpp/conZonotope/interval_cert": {
+     "ops": [
+      "location.guardIntersect_conZonotope",
+      "location.guardIntersect_nondetGuard"
+     ],
+     "certified": true
+    },
     "coracpp/location/box_cut": {
      "ops": [
       "location.guardIntersect_conZonotope",
