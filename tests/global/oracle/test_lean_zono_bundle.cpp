@@ -106,6 +106,12 @@ int main() {
     oracle::run("zonoBundle.and", [](oracle::Random &rnd) {
         const ZonoBundle a = rnd.zono_bundle(3, 2, 4), b = rnd.zono_bundle(3, 3, 2);
         oracle::check(a.intersect(b), lean::ZonoBundle(a).intersect(b));
+        // an interval joins as the box's zonotope, written out in numbers without rounding
+        const Interval I(Tensor({-1.0, -2.0, 0.0}), Tensor({1.0, 4.0, 0.5}));
+        const Zonotope box(Tensor({0.0, 1.0, 0.25}),
+                           Tensor({{1.0, 0.0, 0.0}, {0.0, 3.0, 0.0}, {0.0, 0.0, 0.25}}));
+        oracle::check(a.intersect(I),
+                      lean::ZonoBundle(a).intersect(ZonoBundle(std::vector<Zonotope>{box})));
     });
     oracle::run("zonoBundle.cartProd", [](oracle::Random &rnd) {
         const ZonoBundle a = rnd.zono_bundle(3, 2, 4), b = rnd.zono_bundle(2, 3, 2);

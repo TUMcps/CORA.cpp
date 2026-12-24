@@ -102,6 +102,12 @@ int main() {
         const lean::ConZonotope::Cert theirs = lean::ConZonotope(cz).interval_cert();
         test::oracle::check(cz.interval_cert(theirs.weights), theirs.I);
     });
+    // x1 + x2 = 3/2: a unique dyadic dual, so our multipliers give the box of the oracle
+    test::oracle::run("conZonotope.intervalCert", [](test::oracle::Random &) {
+        const ConZonotope cz(Tensor({0.0, 0.0}), Tensor({{1.0, 0.0}, {0.0, 1.0}}),
+                             Tensor::from_data({1.0, 1.0}, {1, 2}), Tensor::from_data({1.5}, {1}));
+        test::oracle::check(cz.interval_cert(), lean::ConZonotope(cz).interval_cert().I);
+    });
     return test::finish("lean con zonotope interval cert");
 }
 

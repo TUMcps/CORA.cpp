@@ -130,6 +130,10 @@ inline std::vector<PolytopeCase> polytope_cases(Random &rnd, int64_t n) {
     cases.push_back(polytope_case(n, {Row(std::size_t(n), 0.0)}, {-1.0}));
     cases.push_back(
         polytope_case(n, {axis_row(n, 0, 1.0)}, {1.0}, {Row(std::size_t(n), 0.0)}, {1.0}));
+    // zero rows: 0 <= 0 and 0 = 0 hold, 0 = -1 does not
+    const Row zero(std::size_t(n), 0.0);
+    cases.push_back(polytope_case(n, {axis_row(n, 0, 1.0), zero}, {1.0, 0.0}, {zero}, {0.0}));
+    cases.push_back(polytope_case(n, {axis_row(n, 0, 1.0)}, {1.0}, {zero}, {-1.0}));
     // a point: equalities that fix every coordinate
     Rows Ae;
     Row be;
