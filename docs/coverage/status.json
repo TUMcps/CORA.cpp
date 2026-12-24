@@ -2142,7 +2142,7 @@
   "coracpp/neuralNetwork/verify_relu_bab": "property",
   "coracpp/neuralNetwork/verify_split_heuristics": "property",
   "coracpp/neuralNetwork/verify_zonotope_bounding": "property",
-  "coracpp/neuralNetwork/zono_bounds_line": "property",
+  "coracpp/neuralNetwork/zono_bounds_line": "oracle",
   "coracpp/neuralNetwork/zono_line_jacobians": "property",
   "coracpp/neuralNetwork/zono_lines": "oracle",
   "coracpp/nn/con_zonotope_star": "property",

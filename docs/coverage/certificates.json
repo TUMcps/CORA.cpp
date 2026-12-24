@@ -10417,6 +10417,7 @@
    ],
    "rows": [
     "coracpp/neuralNetwork/trig_lines",
+    "coracpp/neuralNetwork/zono_bounds_line",
     "coracpp/neuralNetwork/zono_lines"
    ]
   },
@@ -24430,6 +24431,12 @@
    ],
    "certified": true,
    "rows": {
+    "coracpp/neuralNetwork/zono_bounds_line": {
+     "ops": [
+      "nnLayer.relaxation"
+     ],
+     "certified": true
+    },
     "coracpp/neuralNetwork/zono_lines": {
      "ops": [
       "nnLayer.relaxation"

@@ -4404,6 +4404,7 @@ PROOF_ROW(
     "")
 PROOF_ROW("coracpp/neuralNetwork/trig_lines", "", "nnLayer.relaxation", "")
 PROOF_ROW("coracpp/neuralNetwork/verify_split_heuristics", "", "neuralNetwork.verifyHeuristic", "")
+PROOF_ROW("coracpp/neuralNetwork/zono_bounds_line", "", "nnLayer.relaxation", "")
 PROOF_ROW("coracpp/neuralNetwork/zono_lines", "", "nnLayer.relaxation", "")
 PROOF_ROW(
     "coracpp/nonlinDASys/derivative_evaluation",
@@ -6641,6 +6642,9 @@ PROOF_FILE(
 PROOF_FILE("src/nn/neural_network/private/priv_affine_bab.cpp", "coracpp/neuralNetwork/crown_bab")
 PROOF_FILE(
     "src/nn/neural_network/private/priv_bounds_line.cpp",
+    "coracpp/neuralNetwork/zono_bounds_line")
+PROOF_FILE(
+    "src/nn/neural_network/private/priv_bounds_line.h",
     "coracpp/neuralNetwork/zono_bounds_line")
 PROOF_FILE("src/nn/neural_network/private/priv_crown_bab.cpp", "coracpp/neuralNetwork/crown_bab")
 PROOF_FILE(
