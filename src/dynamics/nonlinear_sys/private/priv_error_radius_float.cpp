@@ -85,13 +85,13 @@ struct Images {
             for (std::size_t l = 0; l < h; ++l) {
                 double dot = 0;
                 for (std::size_t k = n; k-- > 0;) {
-                    dot = priv_float_mul(C[i * n + k], G[l * n + k]) + dot;
+                    dot = C[i * n + k] * G[l * n + k] + dot;
                 }
                 rows[i].push_back(std::abs(dot));
             }
             double box = 0;
             for (std::size_t k = n; k-- > 0;) {
-                box = priv_float_mul(R[i * n + k], reach[k]) + box;
+                box = R[i * n + k] * reach[k] + box;
             }
             rows[i].push_back(box);
         }

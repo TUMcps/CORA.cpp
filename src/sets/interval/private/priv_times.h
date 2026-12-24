@@ -1,6 +1,6 @@
 // priv_times - the entrywise product of two intervals
 //
-// A NaN operand gives NaN; only the NaN of 0 * Inf is taken as 0.
+// A NaN operand gives NaN; the NaN of 0 * Inf is taken as 0, or kept without zero_times_inf.
 //
 // Syntax:
 //           auto [lo, hi] = priv_times(a_inf, a_sup, b_inf, b_sup);
@@ -10,6 +10,8 @@
 //           a_sup - the upper bounds of the first factor
 //           b_inf - the lower bounds of the second factor, broadcast against those of the first
 //           b_sup - the upper bounds of the second factor, broadcast against those of the first
+//
+//           zero_times_inf - whether a corner 0 * Inf is 0 (else NaN); default true
 //
 // Outputs:
 //           lo - the lower bounds of the hull of the four corner products
@@ -36,8 +38,9 @@ namespace cora::sets {
 Tensor priv_keep_nan(const Tensor &a, const Tensor &b, const Tensor &c, const Tensor &d,
                      const Tensor &r);
 
+/// The hull of the corner products; a corner 0 * Inf is 0, or stays NaN without zero_times_inf.
 std::pair<Tensor, Tensor> priv_times(const Tensor &a_inf, const Tensor &a_sup, const Tensor &b_inf,
-                                     const Tensor &b_sup);
+                                     const Tensor &b_sup, bool zero_times_inf = true);
 
 } // namespace cora::sets
 
