@@ -33,6 +33,16 @@
 // ORACLE: contSet/@emptySet/supportFunc_.m
 // ORACLE: contSet/@emptySet/vertices_.m
 // ORACLE: contSet/@emptySet/volume_.m
+// ORACLE: contSet/@contSet/convHull.m
+// ORACLE: contSet/@contSet/convHull_.m
+// ORACLE: contSet/@contSet/empty.m
+// ORACLE: contSet/@contSet/isequal.m
+// ORACLE: contSet/@contSet/project.m
+// ORACLE: contSet/@contSet/projectHighDim.m
+// ORACLE: contSet/@contSet/representsa.m
+// ORACLE: contSet/@contSet/representsa_.m
+// ORACLE: contSet/@contSet/vertices.m
+// ORACLE: contSet/@contSet/vertices_.m
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 

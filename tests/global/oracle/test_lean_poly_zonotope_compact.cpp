@@ -11,6 +11,8 @@
 // Reviewed:      ---
 
 // ORACLE: contSet/@polyZonotope/compact_.m
+// ORACLE: contSet/@contSet/compact.m
+// ORACLE: contSet/@contSet/compact_.m
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 

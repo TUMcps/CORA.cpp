@@ -11,6 +11,9 @@
 
 // ORACLE: contSet/@interval/project.m
 // ORACLE: contSet/@interval/vertices_.m
+// ORACLE: contSet/@contSet/project.m
+// ORACLE: contSet/@contSet/vertices.m
+// ORACLE: contSet/@contSet/vertices_.m
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 

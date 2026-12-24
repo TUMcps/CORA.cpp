@@ -6,6 +6,7 @@
 // Reviewed:      ---
 
 // ORACLE: contSet/@interval/enclose.m
+// ORACLE: contSet/@contSet/enclose.m
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 

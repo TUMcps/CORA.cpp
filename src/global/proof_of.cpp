@@ -83,6 +83,8 @@ struct Row {
     std::string excluded;
     /// The names of its operations.
     std::vector<std::string> operations;
+    /// What a certified row is restricted to, else empty.
+    std::string limits;
 };
 
 /// An arm of an operation that a decision names: its status and reason.
@@ -137,7 +139,15 @@ struct OperationEntry {
     const char *limits;   ///< what a proven one is restricted to
 };
 
-/// The arguments of PROOF_ROW, PROOF_FILE and PROOF_ALGORITHM, up to three strings.
+/// The arguments of PROOF_ROW.
+struct RowEntry {
+    const char *key;        ///< the row
+    const char *excluded;   ///< why it is not certified
+    const char *operations; ///< its oracle operations
+    const char *limits;     ///< what a certified one is restricted to
+};
+
+/// The arguments of PROOF_FILE, PROOF_ALGORITHM and PROOF_RUNS, up to three strings.
 struct TextEntry {
     const char *first;  ///< the row, file or function
     const char *second; ///< why excluded, the rows or the algorithm
@@ -163,8 +173,8 @@ constexpr OperationEntry operation_entries[] = {
 };
 
 /// The rows with a certificate test.
-constexpr TextEntry row_entries[] = {
-#define PROOF_ROW(key, excluded, operations) {key, excluded, operations},
+constexpr RowEntry row_entries[] = {
+#define PROOF_ROW(key, excluded, operations, limits) {key, excluded, operations, limits},
 #include "global/proof_table.def"
 };
 
@@ -200,8 +210,8 @@ const Table &aux_table() {
         for (const OperationEntry &e : operation_entries) {
             t.operations[e.name] = {e.status, e.reason, aux_pieces(e.theorems, ';'), e.limits};
         }
-        for (const TextEntry &e : row_entries) {
-            t.rows[e.first] = {e.second, aux_pieces(e.third, ' ')};
+        for (const RowEntry &e : row_entries) {
+            t.rows[e.key] = {e.excluded, aux_pieces(e.operations, ' '), e.limits};
         }
         for (const ArmEntry &e : arm_entries) {
             t.arms[{e.operation, e.value}] = {e.status, e.reason};
@@ -298,6 +308,10 @@ Judged aux_row(const std::string &key) {
                 .set("reason", aux_reason(op.reason))
                 .set("theorems", aux_array({op.theorems.begin(), op.theorems.end()}))
                 .set("limits", aux_reason(op.limits)));
+    }
+    // the classes or cases that the row's own tests cover, if not all
+    if (!row->second.limits.empty()) {
+        out.limits.insert(row->second.limits);
     }
     // a row that the decisions exclude is unproven whatever its operations say
     if (!row->second.excluded.empty()) {

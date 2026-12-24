@@ -16,6 +16,9 @@
 // ORACLE: contSet/@zonoBundle/reduce.m
 // ORACLE: contSet/@zonoBundle/replace.m
 // ORACLE: contSet/@zonoBundle/zonotope.m
+// ORACLE: contSet/@contSet/origin.m
+// ORACLE: contSet/@contSet/project.m
+// ORACLE: contSet/@contSet/zonotope.m
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 

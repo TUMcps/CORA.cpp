@@ -17,6 +17,13 @@
 // ORACLE: contSet/@zonotope/convHull_.m
 // ORACLE: contSet/@zonotope/dominantDirections.m
 // ORACLE: contSet/@zonotope/enclose.m
+// ORACLE: contSet/@contSet/cartProd.m
+// ORACLE: contSet/@contSet/cartProd_.m
+// ORACLE: contSet/@contSet/compact.m
+// ORACLE: contSet/@contSet/compact_.m
+// ORACLE: contSet/@contSet/convHull.m
+// ORACLE: contSet/@contSet/convHull_.m
+// ORACLE: contSet/@contSet/enclose.m
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 

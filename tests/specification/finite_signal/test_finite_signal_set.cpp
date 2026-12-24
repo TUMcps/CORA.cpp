@@ -58,6 +58,9 @@ void run(const std::string &b) {
           b + ": 8");
     check(fin_test::is(ks.set(StlInterval(1.2, 1.8), kt), {1.2, 1.8, 2.3, 3.0}, {ku, kt, kf, kt}),
           b + ": 9");
+    // a first cell of length 0, whose value equals the one set
+    check(fin_test::is(FB({0.0, 2.0}, {tt, ff}).set(StlInterval(0, 1), tt), {1.0, 2.0}, {tt, ff}),
+          b + ": first cell of length 0");
     Rng rng(47);
     for (int i = 0; i < 40; ++i) {
         const FK s = fin_test::random_signal<Kleene>(rng);

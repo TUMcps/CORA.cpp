@@ -7,7 +7,9 @@
 // A Kleene until is unknown where the untils of its smallest and largest Boolean signals (unknown
 // as false and as true) differ, and their value elsewhere; a four-valued until is inconclusive
 // where the Kleene untils of inconclusive as false_ and as true_ differ, and their value elsewhere.
-// The time shifts are computed in doubles, rounded to nearest.
+// The time shifts are exact: the result has the value of the until over the reals at every time
+// that is a double. A time of the until that is no double is stored as the double below it, and
+// the point there has the value of the until at that double.
 //
 // Syntax:
 //           PointSegmentSignal<V> r = s.until(I, rhs);
@@ -46,7 +48,10 @@
 #include "cora/specification/truth_value.h"
 #include "specification/point_segment_signal/private/priv.h"
 
+#include <cmath>
 #include <concepts>
+#include <limits>
+#include <utility>
 #include <vector>
 
 namespace cora::specification {
@@ -58,6 +63,32 @@ namespace {
 /// Whether I contains 0, compared exactly.
 bool aux_contains_zero(const StlInterval &I) {
     return !I.is_empty_object() && I.lower() == 0 && I.left_closed();
+}
+
+/// a - b rounded down to a double, and whether it is no double itself (TwoDiff; finite a and b).
+std::pair<double, bool> aux_diff_down(double a, double b) {
+    const double r = a - b;
+    if (!std::isfinite(r)) {
+        return {r, false};
+    }
+    const double bv = a - r, av = r + bv;
+    const double error = (a - av) + (bv - b);
+    return {error < 0 ? std::nextafter(r, -std::numeric_limits<double>::infinity()) : r,
+            error != 0};
+}
+
+/// The doubles of the times t - d, t in J and d in delays, clamped at zero: an end that is no
+/// double is the double below it, open as a lower end and closed as an upper one.
+StlInterval aux_shift(const StlInterval &J, const StlInterval &delays) {
+    if (J.is_empty_object() || delays.is_empty_object()) {
+        return {};
+    }
+    // both ends, rounded down
+    const auto [lb, lb_inexact] = aux_diff_down(J.lower(), delays.upper());
+    const auto [ub, ub_inexact] = aux_diff_down(J.upper(), delays.lower());
+    const bool lc = !lb_inexact && J.left_closed() && delays.right_closed();
+    const bool rc = ub_inexact || (J.right_closed() && delays.left_closed());
+    return lb < 0 ? StlInterval(0, ub, true, rc) : StlInterval(lb, ub, lc, rc);
 }
 
 /// The Boolean until of the runs of the left and the right signal over I.
@@ -73,7 +104,7 @@ PointSegmentSignal<bool> aux_interval_until(const std::vector<StlInterval> &lhs,
         for (const StlInterval &R : rhs) {
             // the times t whose witness t' lies in R and is reached through L
             const StlInterval shifted =
-                R.and_(L.right_closure()).minus(delays).and_(L.left_closure());
+                aux_shift(R.and_(L.right_closure()), delays).and_(L.left_closure());
             if (!shifted.is_empty_object()) {
                 out = out.set(shifted, true);
             }

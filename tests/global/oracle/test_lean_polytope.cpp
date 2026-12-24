@@ -22,6 +22,13 @@
 // ORACLE: contSet/@polytope/convHull_.m
 // ORACLE: contSet/@polytope/enclosePoints.m
 // ORACLE: contSet/@interval/polytope.m
+// ORACLE: contSet/@contSet/Inf.m
+// ORACLE: contSet/@contSet/cartProd.m
+// ORACLE: contSet/@contSet/cartProd_.m
+// ORACLE: contSet/@contSet/convHull.m
+// ORACLE: contSet/@contSet/convHull_.m
+// ORACLE: contSet/@contSet/empty.m
+// ORACLE: contSet/@contSet/polytope.m
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 

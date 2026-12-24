@@ -26,6 +26,11 @@
 // ORACLE: contSet/@ellipsoid/isequal.m
 // ORACLE: contSet/@ellipsoid/interval.m
 // ORACLE: contSet/@ellipsoid/mtimes.m
+// ORACLE: contSet/@contSet/cartProd.m
+// ORACLE: contSet/@contSet/cartProd_.m
+// ORACLE: contSet/@contSet/isequal.m
+// ORACLE: contSet/@contSet/origin.m
+// ORACLE: contSet/@contSet/project.m
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 

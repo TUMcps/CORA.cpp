@@ -6,6 +6,8 @@
 // Reviewed:      ---
 
 // ORACLE: contSet/@interval/cartProd_.m
+// ORACLE: contSet/@contSet/cartProd.m
+// ORACLE: contSet/@contSet/cartProd_.m
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 

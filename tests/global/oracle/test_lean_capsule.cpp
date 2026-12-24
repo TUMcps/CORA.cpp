@@ -35,6 +35,18 @@
 // ORACLE: contSet/@capsule/reduce.m
 // ORACLE: contSet/@capsule/representsa_.m
 // ORACLE: contSet/@capsule/zonotope.m
+// ORACLE: contSet/@contSet/convHull.m
+// ORACLE: contSet/@contSet/convHull_.m
+// ORACLE: contSet/@contSet/empty.m
+// ORACLE: contSet/@contSet/enclose.m
+// ORACLE: contSet/@contSet/isequal.m
+// ORACLE: contSet/@contSet/origin.m
+// ORACLE: contSet/@contSet/polytope.m
+// ORACLE: contSet/@contSet/project.m
+// ORACLE: contSet/@contSet/representsa.m
+// ORACLE: contSet/@contSet/representsa_.m
+// ORACLE: contSet/@contSet/zonotope.m
+// ORACLE: contSet/@interval/capsule.m
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
@@ -42,6 +54,7 @@
 #include "cora/global/json.h"
 #include "cora/global/oracle/capsule.h"
 #include "cora/global/oracle/interval.h"
+#include "cora/global/oracle/request.h"
 #include "cora/global/tensor/tensor.h"
 #include "cora/sets/capsule/capsule.h"
 #include "cora/sets/cont_set/cont_set.h"
@@ -49,6 +62,7 @@
 #include "oracle_testing.h"
 #include "testing.h"
 
+#include <algorithm>
 #include <cmath>
 #include <cstddef>
 #include <cstdint>
@@ -110,6 +124,17 @@ int main() {
     oracle::run("capsule.center", [](oracle::Random &rnd) {
         const Capsule C = rnd.capsule(3);
         oracle::check(C.center(), lean::Capsule(C).center());
+    });
+    // a box in a capsule along its widest edge, the index of which the oracle takes
+    oracle::run("interval.capsule", [](oracle::Random &rnd) {
+        for (const int n : {1, 2, 5}) {
+            const Interval I = rnd.box(n);
+            const std::vector<double> width = (I.sup() - I.inf()).data();
+            const int64_t k = std::max_element(width.begin(), width.end()) - width.begin();
+            oracle::check(I.capsule(),
+                          lean::ask("interval.capsule", {{"I", lean::Interval(I)}, {"k", k}})
+                              .get<lean::Capsule>("C"));
+        }
     });
     oracle::run("capsule.contains", [](oracle::Random &rnd) {
         const Capsule C = rnd.capsule(3);

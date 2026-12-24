@@ -19,6 +19,11 @@
 // ORACLE: contSet/@conZonotope/isequal.m
 // ORACLE: contSet/@conZonotope/isIntersecting_.m
 // ORACLE: contSet/@conZonotope/representsa_.m
+// ORACLE: contSet/@contSet/isequal.m
+// ORACLE: contSet/@contSet/origin.m
+// ORACLE: contSet/@contSet/project.m
+// ORACLE: contSet/@contSet/representsa.m
+// ORACLE: contSet/@contSet/representsa_.m
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 

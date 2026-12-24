@@ -10,6 +10,8 @@
 // Reviewed:      ---
 
 // ORACLE: contSet/@interval/norm_.m
+// ORACLE: contSet/@contSet/norm.m
+// ORACLE: contSet/@contSet/norm_.m
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 

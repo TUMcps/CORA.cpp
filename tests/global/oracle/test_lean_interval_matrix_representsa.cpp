@@ -11,6 +11,8 @@
 // Reviewed:      ---
 
 // ORACLE: matrixSet/@intervalMatrix/representsa.m
+// ORACLE: contSet/@contSet/representsa.m
+// ORACLE: contSet/@contSet/representsa_.m
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
