@@ -3,8 +3,10 @@
 // A box (every generator on one axis) holds c1 + G1 [-1, 1] iff in every coordinate i
 // |c1_i - c_i| + sum_j |G1_ij| <= sum_k |G_ik|. Any zonotope whose generators span the space holds
 // it iff the same holds for a' x along the normal a of every facet, the cross product of n - 1 of
-// its generators. Both are decided as in exact arithmetic: a value in doubles beyond its rounding
-// error decides, else the sum is taken exactly. A true proves containment.
+// its generators. A flat one holds it iff the center shift and G1 lie in the span of its
+// generators, exactly, and the facets hold on r pivot coordinates of that span. All is decided as
+// in exact arithmetic: a value in doubles beyond its rounding error decides, else the sum is taken
+// exactly. A true proves containment.
 //
 // Syntax:
 //           res = priv_is_axis_box(Z);
@@ -243,34 +245,103 @@ bool aux_within(const Normal &N, const HostZonotope &outer, const HostZonotope &
                             : aux_sign_exact(N, outer, inner)) >= 0;
 }
 
-/// Whether the generators of Z span the space, by exact elimination.
-bool aux_spans(const HostZonotope &Z) {
+// The span of the generators ----------------------------------------------------------------------
+
+/// A basis of the span of the generators: every vector is one at its own pivot coordinate and zero
+/// at the pivots of the others, so a point of the span is given by its entries at the pivots.
+struct Span {
     std::vector<std::vector<ExactRational>> basis;
     std::vector<std::size_t> pivots;
-    for (int64_t k = 0; k < Z.m && int64_t(basis.size()) < Z.n; ++k) {
-        std::vector<ExactRational> v;
-        v.reserve(std::size_t(Z.n));
-        for (int64_t i = 0; i < Z.n; ++i) {
-            v.push_back(ExactRational::from_double(Z.G[std::size_t(i * Z.m + k)]));
-        }
-        for (std::size_t b = 0; b < basis.size(); ++b) {
-            if (v[pivots[b]].is_zero()) {
-                continue;
-            }
-            const ExactRational f = v[pivots[b]] / basis[b][pivots[b]];
-            for (std::size_t i = 0; i < v.size(); ++i) {
-                v[i] = v[i] - f * basis[b][i];
-            }
-        }
-        const auto pivot =
-            std::find_if(v.begin(), v.end(), [](const auto &x) { return !x.is_zero(); });
-        if (pivot != v.end()) {
-            pivots.push_back(std::size_t(pivot - v.begin()));
-            basis.push_back(std::move(v));
+};
+
+/// The vector v less its combination of the basis with its own entries at the pivots: zero exactly
+/// if v lies in the span.
+std::vector<ExactRational> aux_beside(const Span &span, const std::vector<ExactRational> &v) {
+    std::vector<ExactRational> rest = v;
+    for (std::size_t b = 0; b < span.basis.size(); ++b) {
+        for (std::size_t i = 0; i < rest.size(); ++i) {
+            rest[i] = rest[i] - v[span.pivots[b]] * span.basis[b][i];
         }
     }
-    return int64_t(basis.size()) == Z.n;
+    return rest;
 }
+
+/// One vector more: what is beside the span, divided by its first nonzero entry, the pivot, and
+/// that coordinate cleared in the others.
+void aux_eliminate(Span &span, const std::vector<ExactRational> &g) {
+    std::vector<ExactRational> w = aux_beside(span, g);
+    const auto first = std::find_if(w.begin(), w.end(), [](const auto &x) { return !x.is_zero(); });
+    if (first == w.end()) {
+        return;
+    }
+    const std::size_t p = std::size_t(first - w.begin());
+    const ExactRational lead = w[p];
+    for (ExactRational &x : w) {
+        x = x / lead;
+    }
+    for (std::vector<ExactRational> &b : span.basis) {
+        const ExactRational f = b[p];
+        for (std::size_t i = 0; i < b.size(); ++i) {
+            b[i] = b[i] - f * w[i];
+        }
+    }
+    span.pivots.push_back(p);
+    span.basis.push_back(std::move(w));
+}
+
+/// Column k of the generators of Z, exactly.
+std::vector<ExactRational> aux_column(const HostZonotope &Z, int64_t k) {
+    std::vector<ExactRational> v;
+    v.reserve(std::size_t(Z.n));
+    for (int64_t i = 0; i < Z.n; ++i) {
+        v.push_back(ExactRational::from_double(Z.G[std::size_t(i * Z.m + k)]));
+    }
+    return v;
+}
+
+/// The span of the generators of Z, taken in their order until it is the whole space.
+Span aux_span(const HostZonotope &Z) {
+    Span span;
+    for (int64_t k = 0; k < Z.m && int64_t(span.basis.size()) < Z.n; ++k) {
+        aux_eliminate(span, aux_column(Z, k));
+    }
+    return span;
+}
+
+/// Whether the center shift and every generator of the inner zonotope lie in the span.
+bool aux_in_span(const Span &span, const HostZonotope &outer, const HostZonotope &inner) {
+    const auto within = [&span](const std::vector<ExactRational> &v) {
+        const std::vector<ExactRational> rest = aux_beside(span, v);
+        return std::all_of(rest.begin(), rest.end(), [](const auto &x) { return x.is_zero(); });
+    };
+    std::vector<ExactRational> shift;
+    shift.reserve(inner.c.size());
+    for (std::size_t i = 0; i < inner.c.size(); ++i) {
+        shift.push_back(ExactRational::from_double(inner.c[i]) -
+                        ExactRational::from_double(outer.c[i]));
+    }
+    bool inside = within(shift);
+    for (int64_t j = 0; j < inner.m && inside; ++j) {
+        inside = within(aux_column(inner, j));
+    }
+    return inside;
+}
+
+/// The zonotope on the coordinates `rows`.
+HostZonotope aux_at(const HostZonotope &Z, const std::vector<std::size_t> &rows) {
+    HostZonotope P{int64_t(rows.size()), Z.m, {}, {}};
+    P.c.reserve(rows.size());
+    P.G.reserve(rows.size() * std::size_t(Z.m));
+    for (const std::size_t i : rows) {
+        P.c.push_back(Z.c[i]);
+        const auto row = Z.G.begin() + std::ptrdiff_t(i) * std::ptrdiff_t(Z.m);
+        P.G.insert(P.G.end(), row, row + std::ptrdiff_t(Z.m));
+    }
+    return P;
+}
+
+
+// The choices of generators -----------------------------------------------------------------------
 
 /// The next choice of r = chosen.size() of m indices in ascending order; false after the last.
 bool aux_next(std::vector<int64_t> &chosen, int64_t m) {
@@ -302,7 +373,7 @@ std::vector<int64_t> aux_first_facet(int64_t n) {
 void aux_cut_by_facets(const HostZonotope &outer, const std::vector<HostZonotope> &inners,
                        std::vector<double> &flags) {
     std::vector<int64_t> chosen = aux_first_facet(outer.n);
-    std::size_t open = inners.size();
+    std::size_t open = std::size_t(std::count(flags.begin(), flags.end(), 1.0));
     do {
         const Normal N = aux_normal(outer, chosen);
         for (std::size_t k = 0; k < inners.size(); ++k) {
@@ -312,6 +383,25 @@ void aux_cut_by_facets(const HostZonotope &outer, const std::vector<HostZonotope
             }
         }
     } while (open > 0 && aux_next(chosen, outer.m));
+}
+
+/// A flat outer zonotope: an inner one has to lie in its affine hull, and is then decided by the
+/// facets on the pivot coordinates, which are one to one on that hull. A point (no pivot) holds
+/// itself only.
+std::vector<double> aux_contains_flat(const HostZonotope &outer,
+                                      const std::vector<HostZonotope> &inners, const Span &span) {
+    std::vector<double> flags;
+    std::vector<HostZonotope> at;
+    flags.reserve(inners.size());
+    at.reserve(inners.size());
+    for (const HostZonotope &inner : inners) {
+        flags.push_back(aux_in_span(span, outer, inner) ? 1.0 : 0.0);
+        at.push_back(aux_at(inner, span.pivots));
+    }
+    if (!span.pivots.empty()) {
+        aux_cut_by_facets(aux_at(outer, span.pivots), at, flags);
+    }
+    return flags;
 }
 
 
@@ -361,33 +451,39 @@ std::vector<double> priv_contains_in_box(const HostZonotope &outer,
 
 std::vector<double> priv_contains_in_facets(const HostZonotope &outer,
                                             const std::vector<HostZonotope> &inners) {
-    // 1. flat generators have no facets that bound them: nothing is proved
-    if (outer.m < outer.n - 1 || !aux_spans(outer)) {
-        return std::vector<double>(inners.size(), 0.0);
+    // 1. the span of the generators of outer
+    const Span span = aux_span(outer);
+    // 2. flat: the equations of the span, then the facets within it
+    if (int64_t(span.basis.size()) < outer.n) {
+        return aux_contains_flat(outer, inners, span);
     }
-    // 2. every inner zonotope is inside until a facet cuts it off
+    // 3. else every inner zonotope is inside until a facet cuts it off
     std::vector<double> flags(inners.size(), 1.0);
-    // 3. the facets: the normals of every n - 1 generators
+    // 4. the facets: the normals of every n - 1 generators
     aux_cut_by_facets(outer, inners, flags);
-    // 4. the flags
+    // 5. the flags
     return flags;
 }
 
-/// Whether the zonotope holds each inner zonotope by an exact test (flags); nothing where Z is no
-/// box and the facets are not to be taken.
-std::optional<std::vector<double>>
-priv_contains_exactly(const Zonotope &Z, const std::vector<HostZonotope> &inners, bool facets) {
+/// Whether the zonotope holds each inner zonotope by an exact test (flags); nothing where the route
+/// has none for Z.
+std::optional<std::vector<double>> priv_contains_exactly(const Zonotope &Z,
+                                                         const std::vector<HostZonotope> &inners,
+                                                         ContainsRoute route) {
     // 1. Z on the host, without zero generators
     const HostZonotope outer = aux_host(Z);
     // 2. is it a box, its rows decide
     if (priv_is_axis_box(outer)) {
         return priv_contains_in_box(outer, inners);
     }
-    // 3. else the facets, if asked
-    if (facets) {
+    // 3. else the facets: polymax on request, and where Z spans less than 4 dimensions
+    const bool exact = route == ContainsRoute::exact;
+    // 4. (the span is needed from dimension 4 on only)
+    if (route == ContainsRoute::polymax ||
+        (exact && (outer.n < 4 || aux_span(outer).basis.size() < 4))) {
         return priv_contains_in_facets(outer, inners);
     }
-    // 4. no exact test
+    // 5. no exact test
     return std::nullopt;
 }
 

@@ -311,9 +311,10 @@ std::vector<double> priv_contains_points(const Zonotope &Z, const Tensor &p, dou
 enum class ContainsRoute { exact, venum, polymax, approx };
 
 /// The flags of the inner zonotopes in Z by an exact test at tolerance 0: the box, or the facets
-/// if asked for; nothing where neither is to be taken.
-std::optional<std::vector<double>>
-priv_contains_exactly(const Zonotope &Z, const std::vector<HostZonotope> &inners, bool facets);
+/// (polymax, and "exact" where Z spans less than 4 dimensions); nothing where neither is taken.
+std::optional<std::vector<double>> priv_contains_exactly(const Zonotope &Z,
+                                                         const std::vector<HostZonotope> &inners,
+                                                         ContainsRoute route);
 
 /// The flags of the points (n, N) by the rounded routes: certificates and the linear program.
 std::vector<double> priv_contains_points_rounded(const Zonotope &Z, const Tensor &p, double tol);
@@ -329,8 +330,8 @@ bool priv_is_axis_box(const HostZonotope &Z);
 std::vector<double> priv_contains_in_box(const HostZonotope &outer,
                                          const std::vector<HostZonotope> &inners);
 
-/// Per inner zonotope 1 if `outer` holds it by its facet normals, decided exactly: 0 also where
-/// the generators of outer do not span the space.
+/// Per inner zonotope 1 if `outer` holds it by its facet normals, decided exactly; a flat outer by
+/// the equations of its span and the facets within it.
 std::vector<double> priv_contains_in_facets(const HostZonotope &outer,
                                             const std::vector<HostZonotope> &inners);
 

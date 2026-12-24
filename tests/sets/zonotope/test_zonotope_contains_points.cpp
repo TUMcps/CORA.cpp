@@ -21,7 +21,10 @@
 #include "testing.h"
 
 #include <cmath>
+#include <cstddef>
+#include <cstdint>
 #include <string>
+#include <vector>
 
 using namespace cora;
 using namespace cora::sets;
@@ -68,17 +71,52 @@ void on_a_hexagon(const std::string &b) {
     check(S.contains(points).tensor().data() == flags.data(), b + ": as a set of any class");
 }
 
-/// Stated property: a segment is no box and has no interior: without a tolerance it proves nothing,
-/// with one it holds its points; unknown methods and wrong shapes are refused.
+/// Stated property: a segment holds its points and ends exactly, nothing an ulp beside or beyond,
+/// and itself; a point holds only itself; unknown methods and wrong shapes are refused.
 void on_a_segment(const std::string &b) {
     const Zonotope Z(vec({0.0, 0.0}), Tensor({{1.0, 1.0}}));
-    check(!Z.contains(vec({0.5, 0.5})).all(), b + ": no exact test of a flat set");
-    check(Z.contains(vec({0.5, 0.5}), "exact", default_tol(DType::float64)).all(),
-          b + ": within the tolerance");
+    check(Z.contains(vec({0.5, 0.5})).all() && Z.contains(vec({1.0, 1.0})).all(), b + ": on it");
+    check(!Z.contains(vec({0.5, aux_out(0.5)})).all(), b + ": one ulp off the span");
+    check(!Z.contains(vec({aux_out(1.0), aux_out(1.0)})).all(), b + ": one ulp beyond the end");
+    check(Z.contains(Z) && Z.contains(Z * 0.5), b + ": itself and its half");
+    check(!Z.contains(Zonotope(Z.center(), Z.generators() * aux_out(1.0))), b + ": a longer one");
+    // the slope 1/3 is no number in doubles: (3, 1) spans it, (1.5, 0.5) is on it
+    const Zonotope third(vec({0.0, 0.0}), Tensor({{3.0, 1.0}}));
+    check(third.contains(vec({1.5, 0.5})).all(), b + ": a third of the way");
+    check(!third.contains(vec({1.0, 1.0 / 3.0})).all(), b + ": the rounded third is beside it");
+    const Zonotope point(vec({1.0, 2.0}), Tensor::zeros({0, 2}));
+    check(point.contains(vec({1.0, 2.0})).all() && point.contains(point), b + ": a point itself");
+    check(!point.contains(vec({1.0, aux_out(2.0)})).all() && !point.contains(Z), b + ": no other");
     check(test::raises([&] { Z.contains(vec({0.0, 0.0}), "approx:st"); }, Error::no_specific_alg),
           b + ": a method for sets only");
     check(test::raises([&] { Z.contains(vec({0.0, 0.0, 0.0})); }, Error::dimension_mismatch),
           b + ": a point of another dimension");
+}
+
+/// Stated property: a plane in 3-D and in 5-D is decided like a hexagon in the plane, by "exact".
+void on_a_plane(const std::string &b) {
+    for (const int64_t n : {3, 5}) {
+        // the hexagon of (1, 0), (0, 1), (1, 1), lifted by x3 = 3 x1 + x2
+        std::vector<double> G(static_cast<std::size_t>(3 * n), 0.0);
+        const std::vector<std::vector<double>> rows{{1, 0, 3}, {0, 1, 1}, {1, 1, 4}};
+        for (std::size_t k = 0; k < 3; ++k) {
+            for (std::size_t i = 0; i < 3; ++i) {
+                G[k * static_cast<std::size_t>(n) + i] = rows[k][i];
+            }
+        }
+        const Zonotope Z(Tensor::zeros({n}), Tensor::from_data(G, {3, n}));
+        std::vector<double> x(static_cast<std::size_t>(n), 0.0);
+        x[0] = x[1] = 2;
+        x[2] = 8;
+        check(Z.contains(Tensor::from_data(x, {n})).all(), b + ": a vertex of the plane");
+        x[2] = aux_out(8.0);
+        check(!Z.contains(Tensor::from_data(x, {n})).all(), b + ": one ulp off the plane");
+        x[0] = aux_out(2.0);
+        x[2] = 3 * x[0] + 2;
+        check(!Z.contains(Tensor::from_data(x, {n})).all(), b + ": one ulp beyond the facet");
+        check(Z.contains(Z) && !Z.contains(Zonotope(Z.center(), Z.generators() * aux_out(1.0))),
+              b + ": itself, no larger one");
+    }
 }
 
 /// Stated property: operands of two dtypes are refused, for points and sets, although the exact
@@ -105,6 +143,7 @@ int main() {
         on_a_box(b);
         on_a_hexagon(b);
         on_a_segment(b);
+        on_a_plane(b);
         operands_that_do_not_mix(b);
     });
     return test::finish("zonotope contains points");

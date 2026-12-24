@@ -81,9 +81,7 @@ void special_zonotopes(const std::string &b) {
     check(!box.contains(Interval(vec({-0.5, -0.5}), vec({0.5, 1.5}))),
           b + ": a box, not a larger interval");
     const Zonotope segment(vec({0.0, 0.0}), Tensor({{1.0, 1.0}}));
-    // a segment has no exact test: within the tolerance
-    check(segment.contains(vec({0.5, 0.5}), "exact", default_tol(DType::float64)).all(),
-          b + ": a segment holds its points");
+    check(segment.contains(vec({0.5, 0.5})).all(), b + ": a segment holds its points");
     check(!segment.contains(vec({0.5, 0.6})).all(), b + ": and no other");
 }
 
@@ -162,9 +160,7 @@ void polymax_agrees_with_venum(const std::string &b) {
     }
     const Zonotope segment(vec({0.0, 0.0}), Tensor({{1.0, 1.0}}));
     const Zonotope half(vec({0.0, 0.0}), Tensor({{0.5, 0.5}}));
-    // a flat zonotope that is no box has no exact test: only within a tolerance
-    check(segment.contains(half, "exact:polymax", default_tol(DType::float64)),
-          b + ": a flat zonotope holds half of itself");
+    check(segment.contains(half, "exact:polymax"), b + ": a flat zonotope holds half of itself");
     check(!segment.contains(half + vec({0.0, 0.1}), "exact:polymax"), b + ": not off its line");
 }
 
