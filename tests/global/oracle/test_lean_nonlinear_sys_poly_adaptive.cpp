@@ -2,8 +2,8 @@
 //
 // The ops nonlinearSys.linReachPolyAdaptivePass and nonlinearSys.reachPolyAdaptive at nearest: one
 // pass, one step and whole runs on the van der Pol oscillator with an input, a quadratic system
-// of two states whose third-order tensor is empty, with an input set of no generators, and a
-// system without an input. The sets over and at the end of
+// of two states whose third-order tensor is empty, with an input set of no generators, a
+// system without an input and one that is nonlinear in its input. The sets over and at the end of
 // every step are compared as sets, bit for bit (center, generators in their order, exponents,
 // independent generators), up to the factors that no generator reads, which CORA.cpp drops after a
 // reduction, to the zero independent generators, which it drops from a sum, and to the
@@ -14,7 +14,7 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Claude Sonnet 5.6
 // Written:       12-November-2026
-// Last update:   22-December-2026
+// Last update:   24-December-2026
 // Reviewed:      ---
 
 // CORA authors: Mark Wetzlinger
@@ -72,6 +72,15 @@ NonlinearSys van_der_pol() {
         2, 1);
 }
 
+/// The input enters in a product with a state and squared, so the Hessian has entries in it.
+NonlinearSys input_product() {
+    return NonlinearSys(
+        [](const std::vector<Expr> &x, const std::vector<Expr> &u) {
+            return std::vector<Expr>{x[1], -x[0] - 0.5 * x[1] + u[0] * x[0] + 0.25 * u[0] * u[0]};
+        },
+        2, 1);
+}
+
 /// As quadratic, without an input.
 NonlinearSys autonomous() {
     return NonlinearSys(
@@ -110,7 +119,10 @@ std::vector<Case> cases() {
              Zonotope(Tensor({0.0}), Tensor::zeros({0, 1})), 0.002, 0.05, true},
             {"autonomous", autonomous(),
              Zonotope(Tensor({0.5, 0.25}), Tensor({{0.03125, 0.0}, {0.0, 0.03125}})), std::nullopt,
-             0.002, 0.05, true}};
+             0.002, 0.05, true},
+            {"input product", input_product(),
+             Zonotope(Tensor({1.0, 0.5}), Tensor({{0.05, 0.0}, {0.0, 0.05}})),
+             Zonotope(Tensor({0.5}), Tensor({{0.25}})), 0.002, 0.02, true}};
 }
 
 /// The set without the factors that no generator reads: CORA.cpp drops them after a reduction.
