@@ -77,8 +77,7 @@ void verify_decides(const std::string &b) {
                                       std::pair<double, double>{0.0, 0.0}};
     check(sys.verify(X0(), U(), 0.5, options(), at_start, 10, rng).verdict != Verdict::falsified,
           b + ": no step end at 0");
-    // a specification that the proven reach does not cover: the reach from the start of the run
-    // does not verify it, at the time of the sample; also beside a covered one that holds
+    // an uncovered specification, alone or beside a covered one: violated at the sample's time
     const Specification custom =
         Specification::custom([](const ContSet &S) { return S.interval().sup().data()[0] <= 1.0; });
     for (const TimedSpecifications &specs :

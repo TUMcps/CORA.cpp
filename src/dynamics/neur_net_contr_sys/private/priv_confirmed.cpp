@@ -283,10 +283,11 @@ std::optional<double> aux_reached(Certificate &c, const Tensor &start, double t_
 bool priv_covered(const TimedSpecification &spec) {
     // 1. a specification of a set
     const specification::SpecType type = spec.spec.type();
+    // 2. custom and logic have none that a box can be held against
     if (type == specification::SpecType::custom || type == specification::SpecType::logic) {
         return false;
     }
-    // 2. an interval, or a polytope with halfspaces
+    // 3. whose set is an interval, or a polytope with halfspaces
     const ContSet &S = *spec.spec.set();
     return S.class_id() == ClassId::interval ||
            (S.class_id() == ClassId::polytope && static_cast<const Polytope &>(S).is_h_rep());

@@ -179,6 +179,9 @@
   "coracpp/matZonotope/expm_one_param_terms": {
    "description": "The powers and the input terms of the series of a matrix zonotope with one generator"
   },
+  "coracpp/neurNetContrSys/falsify": {
+   "description": "A violation shown by the proven reach from the start of a violating run: the first step end whose set lies wholly in violation"
+  },
   "coracpp/neurNetContrSys/falsify_runs": {
    "description": "A violating sample of the random runs, confirmed by a reach from its start: the verdict falsified carries no guarantee",
    "cora": [
