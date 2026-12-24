@@ -190,8 +190,8 @@ double aux_least_row(oracle::Random &rnd, const NeuralNetwork &nn, const NnPrope
 /// A value of CORA.cpp as the oracle prints it: a zero as +0.
 Tensor aux_plain(const Tensor &t) { return t + 0.0; }
 
-/// The polytopes that set j of batch i excluded, against the oracle's lower bounds of the set: one of
-/// another case, or one with a row above the margin.
+/// The polytopes that set j of batch i excluded, against the oracle's lower bounds of the set: one
+/// of another case, or one with a row above the margin.
 [[maybe_unused]] void aux_check_excluded(const std::string &at, const ZonotackTrace &trace,
                                          std::size_t i, int64_t j, const lean::NnVerifySet &set,
                                          const std::vector<int64_t> &poly_case, double margin) {

@@ -81,6 +81,7 @@ Tensor aux_not_split(const Tensor &score, const Tensor &splits, int64_t first_id
     return Tensor::where(was, none, score);
 }
 
+
 // The interval gradient ---------------------------------------------------------------------------
 
 /// The gradient of the output interval's F-radius with respect to the input radius r (B, n0),
@@ -333,12 +334,16 @@ Tensor priv_compute_heuristic(const std::string &name, const HeuristicInputs &in
 
 Tensor ConZonotopeBounding::aux_input_dims(const Tensor &xi, const Tensor &ri,
                                            const Artifacts &art) const {
-    // CORA's input_generator_heuristic: the q0 input dimensions that get a generator
+    // 1. CORA's input_generator_heuristic and what it scores by
     const std::string &name = o_.input_generator_heuristic;
     HeuristicInputs in{xi - ri, xi + ri, ri, art.has_sens ? art.sens.input : Tensor(), Tensor()};
+
+    // 2. the gradient of the intervals where the heuristic reads it
     if (heuristic(name).grad) {
         in.grad = aux_interval_gradient(*net_, xi, ri);
     }
+
+    // 3. the q0 input dimensions of the largest scores: they get a generator
     const Tensor h = priv_compute_heuristic(name, in, Tensor(), 0, false);
     return h.argsort(1, true).slice(1, 0, net_->q0);
 }

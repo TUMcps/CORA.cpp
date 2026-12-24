@@ -144,11 +144,14 @@ NnProblem::NnProblem(const NnProblem &parent, const NnProperty &property)
 
 // The branch and bound of the chunks --------------------------------------------------------------
 
-std::string priv_verify_chunks(NnProblem &problem,
-                               const std::vector<std::vector<int64_t>> &chunks,
+// NOLINT(length): the loop over the chunks, which returns at the first that is not verified
+std::string priv_verify_chunks(NnProblem &problem, const std::vector<std::vector<int64_t>> &chunks,
                                double deadline, std::map<std::string, double> &stats,
                                AttackResult &found) {
+    // 1. the options of every chunk's bounding
     const NnVerifyOptions &o = problem.options();
+
+    // 2. chunk by chunk: its bounding, its branch and bound, the points and counts it adds
     for (const std::vector<int64_t> &chunk : progress(chunks, "chunks")) {
         check_deadline(deadline);
         NnProblem sub = problem.subproblem(chunk);
@@ -165,6 +168,8 @@ std::string priv_verify_chunks(NnProblem &problem,
             return status;
         }
     }
+
+    // 3. every chunk verified
     return "unsat";
 }
 
