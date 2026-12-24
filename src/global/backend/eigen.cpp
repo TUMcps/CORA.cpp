@@ -526,19 +526,23 @@ std::pair<Tensor::Ptr, Tensor::Ptr> girard_split(const HostTensor<T> &G, int64_t
     }
     auto kept = G.fresh(aux_matrix_shape(batch, keep, 1)),
          rest = G.fresh(aux_matrix_shape(batch, m - keep, 1));
-    // per matrix: the rows in the order of their scores
-    std::vector<int64_t> order(m);
+    // per matrix: the rows in the order of their scores, each beside its index: a stable sort makes
+    // the same comparisons as one of the indices alone (the same order, NaN too) without the
+    // lookups
+    std::vector<std::pair<T, int64_t>> order(m);
     T *score = aux_scratch<T>(m);
     for (int64_t z = 0; z < count; ++z) {
         aux_girard_scores(G.p + z * m * n, m, n, score);
-        std::iota(order.begin(), order.end(), 0);
+        for (int64_t i = 0; i < m; ++i) {
+            order[i] = {score[i], i};
+        }
         std::stable_sort(order.begin(), order.end(),
-                         [&](int64_t a, int64_t b) { return score[a] > score[b]; });
+                         [](const auto &a, const auto &b) { return a.first > b.first; });
         for (int64_t j = 0; j < keep; ++j) {
-            kept->p[z * keep + j] = T(order[j]);
+            kept->p[z * keep + j] = T(order[j].second);
         }
         for (int64_t j = keep; j < m; ++j) {
-            rest->p[z * (m - keep) + j - keep] = T(order[j]);
+            rest->p[z * (m - keep) + j - keep] = T(order[j].second);
         }
     }
     return {kept, rest};
