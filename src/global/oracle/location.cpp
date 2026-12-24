@@ -27,13 +27,17 @@
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/global/oracle/location.h"
+#include "cora/dynamics/nonlinear_sys/nonlinear_sys.h"
+#include "cora/global/expr.h"
 #include "cora/global/json.h"
+#include "cora/global/oracle/poly_zonotope.h"
 #include "cora/global/oracle/polytope.h"
 #include "cora/global/oracle/request.h"
 #include "cora/global/oracle/tensor.h"
 #include "cora/global/oracle/zono_bundle.h"
 #include "cora/global/oracle/zonotope.h"
 #include "cora/global/tensor/tensor.h"
+#include "cora/sets/poly_zonotope/poly_zonotope.h"
 #include "cora/sets/polytope/polytope.h"
 #include "cora/sets/zonotope/zonotope.h"
 
@@ -162,6 +166,50 @@ std::vector<int64_t> Location::check_flow(const Flow &flow, const cora::Tensor &
     operands.push_back({"hyperplane", Wire(std::move(hyperplane), Tensor::from(normal).dtype())});
     operands.push_back({"R", aux_lean(R)});
     return ask("location.checkFlow", operands).get<std::vector<int64_t>>("keep");
+}
+
+// The trees of the flow, the two polytopes and the sets as polynomial zonotopes.
+std::vector<bool> Location::guard_inward(const cora::dynamics::NonlinearSys &sys,
+                                         const cora::sets::Polytope &invariant,
+                                         const cora::sets::Polytope &guard,
+                                         const std::vector<cora::sets::Zonotope> &R,
+                                         int64_t split) {
+    Json f = Json::array();
+    for (const cora::tensor::Expr &e : sys.expressions()) {
+        f.push(Json::parse(e.to_json(int(sys.dim()), [](double x) { return Tensor::encode(x); })));
+    }
+    std::vector<PolyZonotope> sets;
+    sets.reserve(R.size());
+    for (const cora::sets::Zonotope &Z : R) {
+        sets.emplace_back(cora::sets::PolyZonotope(Z));
+    }
+    const Polytope inv(invariant), G(guard);
+    // the elementary functions at precision 8, the default of the settings of roots
+    return ask("location.guardInward", {{"n", sys.dim()},
+                                        {"m", sys.input_dim()},
+                                        {"f", Wire(std::move(f), "")},
+                                        {"invariant", inv},
+                                        {"guard", G},
+                                        {"R", sets},
+                                        {"split", split},
+                                        {"p", int64_t(8)}})
+        .get<std::vector<bool>>("inward");
+}
+
+std::optional<std::pair<cora::Tensor, double>>
+Location::guard_orient(const cora::sets::Polytope &invariant, const cora::Tensor &normal,
+                       double d) {
+    Json hyperplane = Json::object();
+    hyperplane.set("normal", Tensor::from(normal).to_json()).set("d", Wire(d).json);
+    const Reply r =
+        ask("location.guardOrient",
+            {{"invariant", Polytope(invariant)},
+             {"hyperplane", Wire(std::move(hyperplane), Tensor::from(normal).dtype())}});
+    const std::optional<Tensor> n = r.get<std::optional<Tensor>>("normal");
+    if (!n) {
+        return std::nullopt;
+    }
+    return std::make_pair(n->gather(), *r.get<std::optional<double>>("d"));
 }
 
 // The bases, the sets, the normal and the offset of the hyperplane.
