@@ -31,6 +31,7 @@
 // ORACLE: contSet/@taylm/prod.m
 // ORACLE: contSet/@taylm/trace.m
 // ORACLE: contSet/@taylm/det.m
+// ORACLE: contSet/@affine/affine.m
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 

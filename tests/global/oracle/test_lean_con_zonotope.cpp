@@ -136,6 +136,11 @@ int main() {
         const Interval I = rnd.box(3);
         oracle::check(ConZonotope(I), lean::ConZonotope::from_interval(lean::Interval(I)));
     });
+    // a halfspace that touches the box of the factors in a face
+    oracle::run("conZonotope.intersectHPolytopeFactors", [](oracle::Random &) {
+        const ConZonotope a(Tensor({0.0, 0.0}), Tensor({{1.0, 0.0}, {0.0, 1.0}}));
+        aux_check_polytope(a, Polytope(Tensor({{1.0, 0.0}}), Tensor({-1.0})), "touching");
+    });
     return test::finish("lean con zonotope");
 }
 

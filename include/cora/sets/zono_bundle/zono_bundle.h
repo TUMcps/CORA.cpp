@@ -65,6 +65,7 @@ namespace cora::sets {
 
 class ConPolyZono;
 class ConZonotope;
+class PolyZonotope;
 class Polytope;
 
 /// The zonotope bundle: the intersection of several zonotopes.
@@ -108,6 +109,9 @@ class ZonoBundle : public ContSet {
     /// The same set as a constrained zonotope: the first member intersected exactly with the others
     /// in order.
     ConZonotope con_zonotope() const;
+
+    /// The same set as a polynomial zonotope: Polytope::poly_zonotope of polytope(). Not a batch.
+    PolyZonotope poly_zonotope() const;
 
     /// The halfspace form: the intersection of the polytopes of the members.
     Polytope polytope() const;
@@ -264,12 +268,20 @@ class ZonoBundle : public ContSet {
     /// Every member reduced to at most order * n generators, method "girard".
     ZonoBundle reduce(int order = 1, const std::string &method = "girard") const;
 
+    /// One zonotope with n generators around the bundle: the parallelotope in the directions of the
+    /// n longest generators of all members (method "methC"). Not a batch.
+    Zonotope reduce_combined(const std::string &method = "methC") const;
+
     /// The bundle with member `index` (0-based) replaced by Z.
     ZonoBundle replace(int64_t index, const Zonotope &Z) const;
 
     /// Whether the bundle is also a set of the class type ("origin", "interval", "emptySet",
     /// "conZonotope", "polytope", ...); the converted set is not returned. Not a batch.
     bool representsa(const std::string &type, Tol tol = std::nullopt) const;
+
+    /// The bundle of parallelotopes around the intersection of the members reduced to order 1, each
+    /// in the directions of one of them. Not a batch.
+    ZonoBundle shrink() const;
 
     /// The two sets cut at the middle of coordinate N (0-based) of the interval enclosure of the
     /// bundle: the intersections with the two halves of the interval. Not a batch.

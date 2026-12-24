@@ -104,6 +104,16 @@ class Taylm {
     /// The sum of the models of one list, from the first to the last.
     static Taylm sum(const std::vector<Taylm> &T);
 
+    /// The empty models of n coordinates (`taylm.empty`).
+    static std::vector<Taylm> empty(int64_t n);
+
+    /// Whether the models are proven to be `type` (`taylm.representsa`).
+    static bool representsa(const std::vector<Taylm> &T, const std::string &type);
+
+    /// The bound of dir' x over the models (`taylm.supportFunc`), dir (n, 1).
+    static double support_function(const std::vector<Taylm> &T, const Tensor &dir,
+                                   const std::string &type);
+
     /// The product of the models of one list, each product at the running order.
     static Taylm prod(const std::vector<Taylm> &T);
 

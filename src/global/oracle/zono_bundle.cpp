@@ -106,6 +106,13 @@ std::pair<ZonoBundle, ZonoBundle> ZonoBundle::split(const Tensor &Lambda, const 
     return {reply.get<ZonoBundle>("zB1"), reply.get<ZonoBundle>("zB2")};
 }
 
+Zonotope ZonoBundle::reduce_combined() const {
+    return ask("zonoBundle.reduceCombined", {{"zB", *this}, {"method", "methC"}})
+        .get<Zonotope>("Z");
+}
+
+ZonoBundle ZonoBundle::shrink() const { return aux_set("zonoBundle.shrink", {{"zB", *this}}); }
+
 // the oracle scales every member about its own center, and lifts it by a permutation
 ZonoBundle ZonoBundle::enlarge(const Tensor &factor) const {
     return aux_set("zonoBundle.enlarge", {{"zB", *this}, {"factor", factor}});

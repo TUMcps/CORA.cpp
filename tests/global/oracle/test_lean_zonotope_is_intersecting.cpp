@@ -15,9 +15,11 @@
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
+#include "cora/global/linprog.h"
 #include "cora/global/oracle/oracle.h"
 #include "cora/global/oracle/zonotope.h"
 #include "cora/global/tensor/tensor.h"
+#include "cora/sets/interval/interval.h"
 #include "cora/sets/zonotope/zonotope.h"
 #include "oracle_testing.h"
 #include "sets/zonotope/private/priv.h"
@@ -106,6 +108,15 @@ int main() {
         const Zonotope point(test::vec({0.0}), test::column({0.01}));
         aux_compare_own("apart by less than the tolerance", point,
                         Zonotope(test::vec({0.5}), test::column({0.01})), 0.5, 0.96, {0.0}, {0.0});
+        // unchecked, the program alone answers: its generators of the tolerance make them meet
+        const cora::LinProgCheckScope off("off");
+        aux_compare_own("within the tolerance, unchecked", point,
+                        Zonotope(test::vec({0.5}), test::column({0.01})), 0.5, 0.96, {0.0}, {0.0});
+    });
+    // nothing meets the empty interval
+    test::oracle::run("zonotope.isIntersectingExact", [](test::oracle::Random &rnd) {
+        test::check(!rnd.zonotope(3, 5).is_intersecting(cora::sets::Interval::empty(3)),
+                    "isIntersecting: the empty interval");
     });
     return test::finish("lean zonotope is_intersecting");
 }

@@ -425,6 +425,29 @@ int main() {
         }
     });
 
+    // points 2^-40 outside the lower bound, and a batch of intervals with an empty member
+    oracle::run("interval.contains", [](oracle::Random &) {
+        const Interval I(Tensor({1.0, -1.0}), Tensor({2.0, 1.0})), none = Interval::empty(2);
+        const Interval J(Tensor({-1.0, -1.0}), Tensor({2.0, 1.0}));
+        const Tensor below({1.0 - 0x1p-40, 0.5});
+        oracle::check(I.contains(below, 0.0),
+                      lean::Interval(I).contains(lean::Interval(Interval(below, below)), 0.0));
+        // the origin: inside the stored bounds (zeros) of the empty member
+        const Tensor p({0.0, 0.0});
+        const Tensor got = Interval::stack({J, none}).contains(p, 0.0).tensor();
+        const lean::Interval point{Interval(p, p)};
+        test::check((got.data()[0] != 0) == lean::Interval(J).contains(point, 0.0).value,
+                    "contains: a box");
+        test::check((got.data()[1] != 0) == lean::Interval(none).contains(point, 0.0).value,
+                    "contains: empty");
+    });
+    // a point minus a set
+    oracle::run("interval.minus", [](oracle::Random &rnd) {
+        const Interval I = rnd.box(3);
+        const Tensor p = rnd.point(3);
+        oracle::check(ContSet::minus(p, static_cast<const ContSet &>(I)).as<Interval>(),
+                      lean::Interval(Interval(p, p)).minus(lean::Interval(I)));
+    });
     return test::finish("lean cont_set");
 }
 

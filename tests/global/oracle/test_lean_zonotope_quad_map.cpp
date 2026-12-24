@@ -16,6 +16,7 @@
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
+#include "cora/global/error.h"
 #include "cora/global/oracle/tensor.h"
 #include "cora/global/oracle/zonotope.h"
 #include "cora/global/tensor/tensor.h"
@@ -149,6 +150,14 @@ int main() {
         // a step of the traffic scenario (TRAF22) and of Robertson (ROBE25_1)
         aux_recorded("TRAF22");
         aux_recorded("ROBE25_1");
+    });
+    // a matrix per coordinate of a generator axis is no matrix: refused
+    test::oracle::run("zonotope.quadMap", [](test::oracle::Random &rnd) {
+        const cora::sets::Zonotope Z = rnd.zonotope(2, 3);
+        const cora::Tensor Q = cora::Tensor::eye(2).reshape({1, 2, 2});
+        test::check(
+            test::raises([&] { static_cast<void>(Z.quad_map({Q})); }, Error::dimension_mismatch),
+            "quadMap: the shape of Q");
     });
     return test::finish("lean zonotope quad_map");
 }

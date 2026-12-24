@@ -59,6 +59,10 @@ int main() {
                         what + ": the rows");
         }
     });
+    // the empty set keeps its emptiness under a choice of columns
+    oracle::run("polytope.selectCols", [](oracle::Random &) {
+        test::check(Polytope::empty(2).select_cols({0}).empty_mask().all(), "selectCols: empty");
+    });
     return test::finish("lean polytope select cols");
 }
 
