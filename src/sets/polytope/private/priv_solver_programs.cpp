@@ -237,9 +237,9 @@ LinProgResult priv_no_variables(const LinProg &lp) {
 // Boundedness, as the solver finds it -------------------------------------------------------------
 
 bool priv_solver_bounded(const HostH &H) {
-    // 1. a coordinate that no row restricts is free
+    // 1. a coordinate that no row restricts is free: unbounded unless the set is empty
     if (!priv_all_restricted(H)) {
-        return false;
+        return priv_is_empty(H);
     }
     // 2. a bound along every axis and the diagonal, proved while checked: a bounded set
     return aux_solver_finite_along_axes(H);

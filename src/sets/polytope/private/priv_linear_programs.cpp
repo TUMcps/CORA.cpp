@@ -242,9 +242,9 @@ bool priv_is_empty(const HostH &H) {
 }
 
 bool priv_is_bounded(const HostH &H) {
-    // 1. a coordinate that no row restricts is free
+    // 1. a coordinate that no row restricts is free: unbounded unless the set is empty
     if (!priv_all_restricted(H)) {
-        return false;
+        return priv_is_empty(H);
     }
     // 2. every coordinate has a proved bound at both ends
     return aux_bounds_proved(H);
