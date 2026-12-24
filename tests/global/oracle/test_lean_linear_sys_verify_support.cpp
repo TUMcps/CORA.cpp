@@ -419,6 +419,13 @@ int main() {
     if (!test::oracle::available()) {
         return 0;
     }
+    // first, so that a wrong logarithmic norm fails before it slows the cases below: it is that of
+    // the first row, with its off-diagonal entry
+    test::oracle::run("linearSys.verifySupportFunc", [](test::oracle::Random &) {
+        const Zonotope R0(Tensor({1.0, 1.0}), Tensor::zeros({0, 2}));
+        aux_verify("log norm", Tensor({{0.5, 0.25}, {0.25, -3.0}}), std::nullopt, R0,
+                   {{{1, 0}, 100.0, true}}, 0.5);
+    });
     test::oracle::run("linearSys.expBall", [](test::oracle::Random &rnd) {
         for (const int64_t n : {2, 3, 5}) {
             for (const double dt : {0.01, 0.25, 2.0}) {
