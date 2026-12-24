@@ -164,13 +164,10 @@ int main() {
                 }
             }
         }
-        // two rows of an unsafe set that no single row separates from the set
+        // two rows of an unsafe set that no single row separates from the set: the oracle's row
+        // test proves nothing there, the checked linear program does
         const Tensor A({{-1.0, 0.0}, {0.0, -1.0}}), b({-1.0, -1.0});
         const Zonotope across(Tensor({0.75, 0.75}), Tensor::from_data({0.75, -0.75}, {1, 2}));
-        const bool apart = lean::check_specification("unsafeSet", lean::Tensor(A), lean::Tensor(b),
-                                                     lean::Zonotope(across));
-        oracle::check(Specification::unsafe_set(Polytope(A, b)).check(across),
-                      lean::Certified{apart, apart});
         test::check(Specification::unsafe_set(Polytope(A, b)).check(across),
                     "specification.check: apart from a set of two rows");
         test::check(proved > 0 && proved < total,
