@@ -2611,6 +2611,28 @@
     "crownReluLines_holds"
    ]
   },
+  "neuralNetwork.crownBounds": {
+   "status": "proven",
+   "reason": "the handler builds the chain at the given bounds of the ReLU layers' inputs and answers the `layerBounds` of `Float.CrownNet.tighten`; `Float.CrownNet.tighten_layerBounds_hold`: for a point of the box whose layer inputs lie in the given bounds, they lie in the new ones, for every number and size of the steps, with and without `windows`",
+   "lean": [
+    "Float.CrownNet.tighten"
+   ],
+   "theorems": [
+    "Float.CrownNet.tighten_layerBounds_hold"
+   ],
+   "limits": "chains of dense and convolution layers with ReLU between them; no other activation, no products, no softmax, no residuals"
+  },
+  "neuralNetwork.windowBounds": {
+   "status": "proven",
+   "reason": "the handler builds the chain of the convolutions' matrices at the given bounds and runs `Float.CrownNet.windowBounds` per window; `Float.CrownNet.windowBounds_holds`: for a point of the box whose layer inputs lie in the given bounds, every neuron of a window lies in its bounds, for any slots; a window that misses an input that it reads is refused",
+   "lean": [
+    "Float.CrownNet.windowBounds"
+   ],
+   "theorems": [
+    "Float.CrownNet.windowBounds_holds"
+   ],
+   "limits": "chains of convolutions with ReLU between them; no other activation, no products, no softmax, no residuals"
+  },
   "neuralNetwork.evaluatePoint": {
    "status": "proven",
    "reason": "the handler runs `Float.NamedNet.evaluateBox` on the box of the point; `Float.NamedNet.evaluateBox_encloses`: the exact value of the network is in the box of the reply",
@@ -2936,7 +2958,11 @@
   "contSet/zonoBundle/polyZonotope": "relative to the vertices of the polytope, computed without a certificate",
   "contSet/conPolyZono/minkDiff": "an enclosure, the difference itself for a convex minuend only; for a polytope, constrained zonotope or bundle relative to its computed vertices",
   "contSet/conPolyZono/isIntersecting_": "only the answer false is certified (disjoint); against sets other than polytopes and intervals the verdicts of the linear programs are compared",
-  "contSet/taylm/representsa": "'emptySet' and 'point'"
+  "contSet/taylm/representsa": "'emptySet' and 'point'",
+  "coracpp/neuralNetwork/crown_bounds": "chains of dense and convolution layers with ReLU between them; no other activation, no products, no softmax, no residuals",
+  "coracpp/neuralNetwork/slope_steps": "chains of dense and convolution layers with ReLU between them; no other activation, no products, no softmax, no residuals",
+  "coracpp/neuralNetwork/crown_windows": "chains of convolutions with ReLU between them, the only ones with windows; no other activation, no products, no softmax, no residuals",
+  "coracpp/neuralNetwork/conv_windows": "the windows of convolutions, in chains with ReLU between them; not those of a gather"
  },
  "rows": {
   "coracpp/global/linprog_simplex": "the solver only suggests: test_lean_linprog compares its answers (`linprogFloat`, no theorem); what is proven is linprog's check of them",
