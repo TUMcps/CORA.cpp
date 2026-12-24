@@ -3,7 +3,7 @@
 
 # Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 # Written:       30-November-2026
-# Last update:   09-December-2026
+# Last update:   24-December-2026
 # Reviewed:      ---
 
 # CORA authors: Manuel Wendl
@@ -43,6 +43,7 @@ except ImportError:  # numpy-only build
     raise unittest.SkipTest("needs torch") from None
 
 import cora
+import numpy as np
 from cora.nn import Linear, NeuralNetwork, ReLU, Tanh
 
 
@@ -231,6 +232,14 @@ class Agents(unittest.TestCase):
             cora.nn.rl.DdpgAgent(actor, critic, actor_method="fgsm")
         with self.assertRaises(cora.errors.OutOfDomain):
             cora.nn.rl.DdpgAgent(actor, critic, gamma=2.0)
+        # a layer that has no matrix, as the first of the actor
+        for first in (
+            cora.nn.Gather([0], 1, np.zeros(1)),
+            cora.nn.Conv2d(np.ones((1, 1, 1, 1)), np.zeros(1), [1, 1, 1]),
+        ):
+            plan = NeuralNetwork([first, ReLU(), Linear(np.ones((1, 1)), np.zeros(1))])
+            with self.assertRaisesRegex(cora.errors.NotSupported, "dense layers in a chain"):
+                cora.nn.rl.DdpgAgent(plan, critic)
 
     # a misspelled name is no silent default: it is refused and the closest name is suggested
     def test_a_misspelled_string_option_is_refused(self):
