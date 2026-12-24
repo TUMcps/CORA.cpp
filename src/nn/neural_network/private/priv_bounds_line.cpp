@@ -4,8 +4,8 @@
 // s(l) s(-u) <= s'(x) <= s(u) s(-l) (on a point the lower end); s(x) - m x is extreme at the ends
 // or where s'(x) = m, offset and radius are the middle and half of its range, and the radius grows
 // by (1 + |m| max(|l|, |u|)) 16 eps for the rounding. tanh x = 2 s(2 x) - 1 takes the sigmoid's
-// line on [2 l, 2 u]. Its derivatives in l and
-// u are in priv_zono_line_jacobians.cpp.
+// line on [2 l, 2 u]. Its derivatives in l and u are in
+// priv_zono_line_jacobians.cpp.
 //
 // Syntax:
 //           PrivLine line = priv_bounds_line(activation, l, u);
