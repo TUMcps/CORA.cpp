@@ -1457,6 +1457,12 @@ PROOF_OP("matZonotope.transpose", proven, "", "CORALean.Float.Zonotope.transpose
 PROOF_OP("matZonotope.vertices", proven, "", "CORALean.Float.Zonotope.matPolytope_contains", "")
 PROOF_OP("matZonotope.zonotope", proven, "", "CORALean.Float.Zonotope.vec_exact", "")
 PROOF_OP(
+    "neurNetContrSys.checkReach",
+    proven,
+    "",
+    "CORALean.NeurNetContrSys.checkReachFloat_sound",
+    "")
+PROOF_OP(
     "neurNetContrSys.reach",
     proven,
     "",
@@ -5414,14 +5420,18 @@ PROOF_ROW("specification/rtl/rtl", "", "rtl.rtl", "")
 PROOF_ROW(
     "specification/specification/check",
     "",
-    "specification.check",
+    "neurNetContrSys.checkReach specification.check",
     "of a specification given by a function only what that function shows; for a polytope "
     "against a zonotope the limit of polytope/isIntersecting_")
 PROOF_ROW("specification/specification/eq", "", "interval.isequal interval.project stl.isequal", "")
 PROOF_ROW("specification/specification/isequal", "", "interval.isequal stl.isequal", "")
 PROOF_ROW("specification/specification/ne", "", "interval.isequal interval.project stl.isequal", "")
 PROOF_ROW("specification/specification/project", "", "interval.project", "")
-PROOF_ROW("specification/specification/specification", "", "specification.check", "")
+PROOF_ROW(
+    "specification/specification/specification",
+    "",
+    "neurNetContrSys.checkReach specification.check",
+    "")
 PROOF_ROW("specification/stl/and", "", "stl.and", "")
 PROOF_ROW("specification/stl/assignIdentifiers", "", "stl.assignIdentifiers", "")
 PROOF_ROW("specification/stl/combineNext", "", "stl.combineNext", "")

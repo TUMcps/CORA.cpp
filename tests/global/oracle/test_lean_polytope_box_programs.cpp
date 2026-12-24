@@ -111,6 +111,13 @@ int main() {
             }
         }
     });
+    // an offset -Inf has no point: the answers of the oracle's empty set x <= -1, -x <= -1
+    test::oracle::run("polytope.boxPrograms", [](Random &rnd) {
+        const Row x = axis_row(2, 0, 1.0), back = axis_row(2, 0, -1.0);
+        PolytopeCase c = test::oracle::polytope_case(2, {x, back}, {-1.0, -1.0});
+        c.H.b[0] = -kInf;
+        aux_box_programs(rnd, c, Row(2, -3.0), Row(2, 3.0));
+    });
     return test::finish("lean polytope box programs");
 }
 

@@ -144,6 +144,17 @@ int main() {
             check(priv_is_empty(c.H), theirs.is_empty == true);
         }
     });
+    // an offset without a point answers as the oracle's empty set x <= -1, -x <= -1
+    test::oracle::run("polytope.programs", [](Random &rnd) {
+        const Row x = test::oracle::axis_row(2, 0, 1.0), back = test::oracle::axis_row(2, 0, -1.0);
+        PolytopeCase c = test::oracle::polytope_case(2, {x, back}, {-1.0, -1.0});
+        c.H.b[0] = -kInf;
+        aux_programs(rnd, c);
+        c.H.b[0] = -1.0;
+        c.H.Ae = {x};
+        c.H.be = {kInf};
+        check(priv_is_empty(c.H), true);
+    });
     // an empty set with a coordinate that no row names is bounded
     test::oracle::run("polytope.programs", [](Random &) {
         const Row x = test::oracle::axis_row(2, 0, 1.0), back = test::oracle::axis_row(2, 0, -1.0);
