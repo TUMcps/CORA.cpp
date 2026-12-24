@@ -12,7 +12,7 @@
 // Last update:   ---
 // Reviewed:      ---
 
-// CORA.cpp: coracpp/linearSys/block_ops
+// ORACLE: coracpp/linearSys/block_ops
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
@@ -143,7 +143,7 @@ int main() {
     if (!oracle::available()) {
         return 0;
     }
-    oracle::run("zonotope.cartProd", [](oracle::Random &rnd) {
+    oracle::run("blockOps", [](oracle::Random &rnd) {
         // one block, then partitions into blocks of unequal sizes
         aux_compare(rnd, 3, priv_one_block(3), " one block");
         aux_compare(rnd, 4, {{0, 1}, {2, 3}}, " 2+2");

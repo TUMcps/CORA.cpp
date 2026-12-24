@@ -338,8 +338,9 @@ class NeuralNetwork {
 
     // Verification --------------------------------------------------------------------------------
 
-    /// Verifies a VNN-COMP property within timeout seconds: "sat" with a counterexample
-    /// that confirm accepts (unset: the float64 output check), "unsat" or "unknown" (verify.h).
+    /// Verifies a VNN-COMP property within timeout seconds: "sat" with a counterexample that
+    /// confirm accepts (unset: a point of [lo, hi] by its float64 output), "unsat" or "unknown"
+    /// (verify.h).
     NnVerifyResult verify(const NnProperty &property, double timeout,
                           const NnVerifyOptions &options = {}, const ConfirmFn &confirm = {}) const;
 };

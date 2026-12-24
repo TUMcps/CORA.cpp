@@ -9,7 +9,7 @@
 
 // Authors:       Claude Sonnet 5.6
 // Written:       23-December-2026
-// Last update:   ---
+// Last update:   24-December-2026
 // Reviewed:      ---
 
 // ORACLE: coracpp/expr/substitute
@@ -37,10 +37,9 @@ using test::expr::Program;
 
 namespace {
 
-/// Compares substitute of the steps `f` with the steps `values`; `exact` is what is expected of
-/// the oracle's flag for each f.
+/// Compares substitute of the steps `f` with the steps `values`.
 void aux_compare(const std::string &name, const Program &p, const std::vector<int> &f,
-                 const std::vector<int> &values, const std::vector<bool> &exact) {
+                 const std::vector<int> &values) {
     Json fs = Json::array(), vs = Json::array();
     std::vector<Expr> mine, theirs_values;
     for (const int k : f) {
@@ -58,7 +57,7 @@ void aux_compare(const std::string &name, const Program &p, const std::vector<in
         .set("f", fs)
         .set("values", vs);
     const Json reply = cora::lean::call(request);
-    // each expression alone: the tree, whether it raises and the flag
+    // each expression alone: the tree and whether it raises
     for (std::size_t i = 0; i < mine.size(); ++i) {
         const std::string tag = name + " " + std::to_string(i);
         bool raised = false;
@@ -73,7 +72,6 @@ void aux_compare(const std::string &name, const Program &p, const std::vector<in
             test::check(tree == reply.at("trees")[i].text,
                         tag + ": the oracle's tree " + reply.at("trees")[i].text);
         }
-        test::check(reply.at("exact")[i].boolean == exact[i], tag + ": the flag exact");
     }
     // all at once, where none raises
     bool any_raised = false;
@@ -108,7 +106,7 @@ int main() {
             const int b = p.rdivide(p.neg(y), p.pow(x, 3));
             const int s = p.fn(ExprOp::sin, p.plus(p.rpow(x, 0.5), p.fn(ExprOp::exp, y)));
             const int u = p.var(4), v = p.var(3);
-            aux_compare("renamed", p, {a, b, s, p.plus(a, s)}, {u, v}, {true, true, true, true});
+            aux_compare("renamed", p, {a, b, s, p.plus(a, s)}, {u, v});
         }
         // 2. composition with expressions and constants: folds that are exact
         {
@@ -117,23 +115,23 @@ int main() {
             const int f = p.plus(p.times(x, y), p.times(p.c(2.0), x));
             const int g = p.minus(p.pow(y, 2), x);
             const int zero = p.c(0.0), one = p.c(1.0), two = p.c(2.0), half = p.c(0.5);
-            aux_compare("zero", p, {f, g}, {zero, one}, {true, true});
-            aux_compare("exact folds", p, {f, g}, {two, half}, {true, true});
+            aux_compare("zero", p, {f, g}, {zero, one});
+            aux_compare("exact folds", p, {f, g}, {two, half});
             const int w = p.var(2), h = p.times(w, w);
-            aux_compare("composed", p, {f, g}, {h, p.plus(w, one)}, {true, true});
+            aux_compare("composed", p, {f, g}, {h, p.plus(w, one)});
         }
-        // 3. a fold that rounds: the same tree, flagged as not exact
+        // 3. a fold that would round: a node
         {
             Program p;
             const int x = p.var(0), y = p.var(1);
             const int f = p.times(x, y);
-            aux_compare("rounded", p, {f, x}, {p.c(0.1), p.c(0.3)}, {false, true});
+            aux_compare("rounded", p, {f, x}, {p.c(0.1), p.c(0.3)});
         }
         // 4. a variable without a value
         {
             Program p;
             const int x = p.var(0), y = p.var(1);
-            aux_compare("no value", p, {p.plus(x, y), x}, {p.var(2)}, {false, true});
+            aux_compare("no value", p, {p.plus(x, y), x}, {p.var(2)});
         }
     });
     return test::finish("lean expr substitute");

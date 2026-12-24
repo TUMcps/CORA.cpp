@@ -17,7 +17,7 @@
 
 // Authors:       Claude Opus 5.5
 // Written:       23-November-2026
-// Last update:   23-December-2026
+// Last update:   24-December-2026
 // Reviewed:      ---
 
 // CORA.cpp only: CORA's verify takes the zonotope's own bounds
@@ -352,7 +352,7 @@ ZonoBounds priv_crown_bounds(const ZonoPropagation &out, const ZonoNet &net, con
             at = to;
         }
         if (!same.empty()) {
-            // the copies' bounds: the bounded one's, 8 ulps wider (the forms' own rounding)
+            // the copies' bounds: the bounded one's, 8 ulps wider (their size is not proven)
             const Tensor wide = (l.abs() + u.abs()).take(same, -1) * (8.0 * machine_eps(l.dtype()));
             l = (l.take(same, -1) - wide).maximum(rec.l);
             u = (u.take(same, -1) + wide).minimum(rec.u);

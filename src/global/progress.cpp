@@ -791,7 +791,7 @@ Progress::Progress(std::optional<std::size_t> total, std::string unit,
     // 3. shown: a node in the tree of loops
     if (shown) {
         impl_ =
-            std::make_unique<Impl>(count_, total_, unit_, options, detail::calls.innermost, call);
+            std::make_unique<Impl>(count_, total_, unit_, options, detail::calls().innermost, call);
     }
 }
 

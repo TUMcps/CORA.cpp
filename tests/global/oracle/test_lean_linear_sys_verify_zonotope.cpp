@@ -17,8 +17,9 @@
 // Last update:   22-December-2026
 // Reviewed:      ---
 
+// CORA authors: Niklas Kochdumper, Mark Wetzlinger
+// CORA: contDynamics/@linearSys/private/priv_verifyRA_zonotope.m
 // ORACLE: contDynamics/@linearSys/verify.m
-// ORACLE: contDynamics/@linearSys/private/priv_verifyRA_zonotope.m
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 

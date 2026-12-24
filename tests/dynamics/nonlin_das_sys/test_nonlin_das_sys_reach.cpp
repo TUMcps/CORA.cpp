@@ -18,6 +18,7 @@
 // PROPERTY: contDynamics/@nonlinDASys/initReach.m
 // PROPERTY: contDynamics/@nonlinDASys/linReach.m
 // PROPERTY: contDynamics/@nonlinDASys/post.m
+// PROPERTY: coracpp/nonlinDASys/reach
 // CORA: contDynamics/@nonlinDASys/private/priv_linError_mixed_noInt.m
 // CORA: contDynamics/@nonlinDASys/private/priv_linError_mixed_noInt_comp.m
 // PROPERTY: contDynamics/@nonlinDASys/private/priv_linError_mixed_noInt.m

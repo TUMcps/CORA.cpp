@@ -1,7 +1,7 @@
 // from_interval - the Taylor models of the coordinates of an interval
 //
-// Coordinate i is the model mid_i + rad_i a_i of its center and its radius: one variable per
-// coordinate. A zero center or radius adds no term.
+// Coordinate i is the model mid_i + rad_i a_i of its center and its radius, the distance to the
+// farther end: one variable per coordinate. A zero center or radius adds no term.
 //
 // Syntax:
 //           x = Taylm::from_interval(I);
@@ -18,12 +18,13 @@
 //
 // See also: from_zonotope, evaluate
 
-// Authors:       Claude Sonnet 5.5, Claude Opus 5.5
+// Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Claude Sonnet 5.6
 // Written:       11-November-2026
-// Last update:   02-December-2026
+// Last update:   24-December-2026
 // Reviewed:      ---
 
 // CORA.cpp only: a member of Taylm, split from taylm.cpp
+// CORALean: ContSet/Conversion/Float/Operations/Basic.lean
 // CORA.cpp: coracpp/taylm/from_sets
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
@@ -35,6 +36,7 @@
 #include "sets/taylm/private/priv_check_order.h"
 #include "sets/taylm/private/priv_unit.h"
 
+#include <algorithm>
 #include <cstddef>
 #include <cstdint>
 #include <map>
@@ -61,7 +63,8 @@ void aux_check_inputs(const Interval &I, int max_order) {
 /// linear term of the coordinate with the bounds lo and hi.
 std::map<Taylm::Monomial, double> aux_coordinate_terms(double lo, double hi, int64_t n, int64_t i) {
     std::map<Taylm::Monomial, double> terms;
-    const double mid = 0.5 * (lo + hi), rad = 0.5 * (hi - lo);
+    // the center is rounded: the radius reaches the farther end
+    const double mid = 0.5 * (lo + hi), rad = std::max(hi - mid, mid - lo);
     if (mid != 0.0) {
         terms[Taylm::Monomial(std::size_t(n), 0)] = mid;
     }

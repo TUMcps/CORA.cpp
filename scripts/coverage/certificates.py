@@ -120,8 +120,12 @@ def generate(lean, repo):
             names += variants_of(op, decisions, t["text"])
         names = sorted(names)
         rows = {k: {"ops": row_ops(k, names)} for k in rows_of.get(name, [])}
+        # a test whose operations the script cannot read certifies nothing
+        if rows and not names:
+            problems.append(f"{name}: no operation of the oracle found in this ORACLE test")
         for key, r in rows.items():
-            r["certified"] = key not in excluded and all(ops[o]["status"] in CERTIFIED for o in r["ops"])
+            proven = bool(r["ops"]) and all(ops[o]["status"] in CERTIFIED for o in r["ops"])
+            r["certified"] = key not in excluded and proven
         out_tests[name] = {"ops": names, "certified": all(ops[o]["status"] in CERTIFIED for o in names),
                            "rows": rows}
     # 5. the tests and rows of each operation
@@ -474,6 +478,12 @@ class Handlers:
             if h not in order:
                 order.append(h)
                 queue += [x for _, b in self.bodies.get(h, []) for x in re.findall(r"\bhandle\w+", b)]
+        # a match on the class and the op: `| "cls", "op" =>`
+        for h in order:
+            for f, body in self.bodies.get(h, []):
+                text = arm(body, f'{cls}", "{short}')
+                if text:
+                    return self._evaluate(h, f, text, short, cls)
         for default in (False, True):
             for h in order:
                 for f, body in self.bodies.get(h, []):
@@ -850,7 +860,13 @@ def client_functions(repo, known):
                 i += 1
                 continue
             name, j = (m.group(1) + "::" if m.group(1) else "") + m.group(2), i
-            while j < len(lines) and not lines[j].startswith("}"):
+            # the body ends where its braces close at the end of a line, a one-line function at its own
+            depth, seen = 0, False
+            while j < len(lines):
+                code = NOCODE.sub(" ", lines[j]).rstrip()
+                depth, seen = depth + code.count("{") - code.count("}"), seen or "{" in code
+                if seen and depth <= 0 and code.endswith("}"):
+                    break
                 j += 1
             body = "\n".join(lines[i:j + 1])
             funcs[name] |= {x for x in LITERAL.findall(body) if x in known}
@@ -865,6 +881,155 @@ def client_functions(repo, known):
                             funcs[n] |= funcs[n2]
         out[f.stem] = funcs
     return out
+
+
+# comments and literals, which hold no call; then the tokens of the rest
+NOCODE = re.compile(r'//[^\n]*|/\*.*?\*/|"(?:\\.|[^"\\\n])*"|\'(?:\\.|[^\'\\\n])+\'|^[ \t]*#[^\n]*', re.S | re.M)
+WORD = re.compile(r"[A-Za-z_]\w*|::|->|\d[\w.']*|\S")
+OPEN, CLOSE = {"(": ")", "[": "]", "{": "}", "<": ">"}, {")": "(", "]": "[", "}": "{"}
+# the methods of a client object whose result is CORA.cpp's
+TO_CORA = ("gather", "nominal")
+
+
+class Source:
+    """The tokens of a test and the names that are objects of the client (`lean::`) in each scope."""
+
+    def __init__(self, text):
+        self.t = WORD.findall(NOCODE.sub(" ", text))
+        self.calls = set()
+
+    def word(self, i):
+        return self.t[i] if 0 <= i < len(self.t) else ""
+
+    def ident(self, i):
+        return bool(re.match(r"[A-Za-z_]", self.word(i)))
+
+    def pair(self, i, step):
+        """The index of the bracket that closes (step 1) or opens (step -1) the one at `i`."""
+        end = self.word(i)
+        other = OPEN[end] if step > 0 else CLOSE[end]
+        depth = 0
+        while 0 <= i < len(self.t):
+            depth += {end: 1, other: -1}.get(self.t[i], 0)
+            if depth == 0:
+                return i
+            i += step
+        return i
+
+    def lean_at(self, i):
+        """The class of `lean::<Class>` or `cora::lean::<Class>` that starts at `i`, else None."""
+        i += 2 if self.word(i) == "cora" and self.word(i + 1) == "::" else 0
+        if self.word(i) == "lean" and self.word(i + 1) == "::" and self.ident(i + 2):
+            return self.word(i + 2)
+        return None
+
+    def root(self, dot):
+        """`(start, lost)` of the postfix expression that ends before the `.` at `dot`; `lost` if a method on
+        the way hands out CORA.cpp's object."""
+        i, lost = dot - 1, False
+        while i >= 0:
+            if self.t[i] in (")", "]", "}"):
+                i = self.pair(i, -1)
+                if self.ident(i - 1) and self.word(i - 1) != "return":
+                    i -= 1
+                    continue
+                break
+            if self.ident(i):
+                lost = lost or (self.t[i] in TO_CORA and self.word(i - 1) == ".")
+                if self.word(i - 1) in (".", "->", "::"):
+                    i -= 2
+                    continue
+            break
+        return max(i, 0), lost
+
+    def value(self, i, scopes):
+        """`(is a client object, its class or "")` of the expression that starts at `i`."""
+        while self.word(i) in ("(", "&", "*", "std", "::", "move"):
+            i += 1
+        cls = self.lean_at(i)
+        if cls is not None:
+            return True, cls
+        for scope in reversed(scopes):
+            if self.word(i) in scope:
+                return scope[self.word(i)]
+        return False, ""
+
+    def declare(self, i, scopes):
+        """Records what the declaration at `i` names, if `i` starts one."""
+        cls = self.lean_at(i)
+        if cls is not None:
+            j = i + (5 if self.word(i) == "cora" else 3)
+            # the closing brackets of a container, references and pointers
+            while self.word(j) in ("&", "*", ">", "const"):
+                j += 1
+            if self.ident(j):
+                scopes[-1][self.word(j)] = (True, cls)
+                # a constructor of the client's object
+                if self.word(j + 1) in ("(", "{"):
+                    self.calls.add((cls, cls))
+        elif self.word(i) == "auto":
+            j = i + 1
+            while self.word(j) in ("&", "*"):
+                j += 1
+            names, j = ([w for w in self.t[j + 1:self.pair(j, 1)] if w != ","], self.pair(j, 1) + 1) \
+                if self.word(j) == "[" else ([self.word(j)], j + 1)
+            if self.word(j) in ("=", ":", "{"):
+                found = self.value(j + 1, scopes)
+                scopes[-1].update({n: found for n in names})
+        elif self.ident(i) and self.ident(i + 1) and self.word(i + 2) in ("=", ";", "(", "{", ":", ",", ")") \
+                and re.match(r"[A-Z]|int|bool|double|auto", self.word(i)) and self.word(i - 1) != "::":
+            scopes[-1][self.word(i + 1)] = (False, "")
+
+    def call(self, i, scopes):
+        """Records the call of the method or function at `i`, if it is one of the client's."""
+        name, before = self.word(i), self.word(i - 1)
+        if before in (".", "->"):
+            start, lost = self.root(i - 1)
+            is_lean, cls = self.value(start, scopes)
+            if is_lean and not lost:
+                # the class is known if the method is called on the object itself
+                direct = i - start == 2 or (self.lean_at(start) is not None and self.word(i - 2) in (")", "}"))
+                self.calls.add((cls if direct else "", name))
+                return
+        elif before == "::":
+            start = i - 1
+            while self.word(start) == "::" and self.ident(start - 1):
+                start -= 2
+            cls = self.lean_at(start + 1)
+            if cls is not None:
+                self.calls.add((cls if cls != name else None, name))
+                return
+        # a method that takes a client object is the client's, however its receiver is typed
+        if before in (".", "->"):
+            j, end = i + 2, self.pair(i + 1, 1)
+            if j < end and self.value(j, scopes)[0]:
+                self.calls.add(("", name))
+
+    def scan(self):
+        """`{(class, method)}` of the client calls; the class is "" if unknown, None for a free function."""
+        scopes = [{}]
+        for i, w in enumerate(self.t):
+            if w == "{":
+                scopes.append({})
+            elif w == "}" and len(scopes) > 1:
+                scopes.pop()
+            elif self.ident(i):
+                self.declare(i, scopes)
+                if self.word(i + 1) == "(":
+                    self.call(i, scopes)
+        return self.calls
+
+
+def lean_calls(text):
+    """`{(class, method)}` that the test `text` calls on the client (see Source.scan)."""
+    return Source(text).scan()
+
+
+def client_called(calls, cls, meth, named):
+    """Whether `calls` holds the client's `cls::meth` (a free function if `cls` is empty)."""
+    if not cls:
+        return (None, meth) in calls
+    return (cls, meth) in calls or (("", meth) in calls and cls in named)
 
 
 def tests_of(repo, known):
@@ -885,12 +1050,13 @@ def tests_of(repo, known):
         for cls in re.findall(r'oracle::run\(\s*"(\w+)\."\s*\+', text):
             ops |= {f"{cls}.{re.sub(r'.m$', '', t.split(':')[-1] if ':' in t else t.split('/')[-1])}"
                     for t in tags} & known
-        # the client calls of the test: a method of a class the test names
-        called = set(re.findall(r"\b(\w+)\s*\(", text))
+        # the client calls of the test: a method called on an object of the client (`lean::`)
+        calls = lean_calls(text)
+        named_classes = set(re.findall(r"\blean::(\w+)\b", text))
         via = {op for stem_ in includes for n, s in client.get(stem_, {}).items()
                for cls, _, meth in [n.rpartition("::")]
-               if meth in called and meth not in ("ask", "main", "run", "check")
-               and (not cls or re.search(r"\b" + cls + r"\b", text)) for op in s}
+               if meth not in ("ask", "main", "run", "check") and client_called(calls, cls, meth, named_classes)
+               for op in s}
         labels = re.findall(r'oracle::run\(\s*"([^"]+)"', text)
         named = ops if labels and all(label in known for label in labels) else ops | via
         out[f.relative_to(repo).as_posix()] = {"tags": tags, "ops": sorted(named), "text": text}

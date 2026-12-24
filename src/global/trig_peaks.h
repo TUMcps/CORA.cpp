@@ -7,7 +7,7 @@
 // Last update:   ---
 // Reviewed:      ---
 
-// CORA.cpp: coracpp/expr/build
+// CORA.cpp: coracpp/expr/peak_ranges
 
 #pragma once
 

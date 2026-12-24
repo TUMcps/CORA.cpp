@@ -405,7 +405,8 @@ vertices, CORA's colors, the union of overlapping sets, z-order) and puts it int
 
 **Public headers and an installable package.**
 - The public headers live in `include/cora/`. `cora/cora.h` includes all of them, and
-  `cora/config.h` (written by CMake) records `CORACPP_CHECKS`. Private headers stay in `src/`.
+  `cora/config.h` (written by CMake) records `CORACPP_CHECKS` and `CORACPP_SHARED`. Private headers
+  stay in `src/`.
 - `cmake --install build --prefix P` installs the headers, the static library and
   `CORAConfig.cmake`, so a project writes `find_package(CORA)` and links `CORA::cora`. The
   package carries the dependencies: Eigen (bundled if it was fetched), OpenMP and libtorch.
@@ -502,6 +503,9 @@ Registering is only for names: an own algorithm passed as it is runs without it.
 
 **No measurable overhead.**
 - The guard is one thread-local increment and decrement, and nothing with `CORACPP_CHECKS=OFF`.
+  Its record is defined once, in `src/global/settings.cpp`: a second one in the Python module, whose
+  symbols are hidden, would make the library check again and lose the name of the user's call. With
+  a shared library (`CORACPP_SHARED`) the header therefore asks the library for it.
 - A setting is a thread-local load.
 - The registry is an array lookup.
 - The algorithm structs are passed by reference.

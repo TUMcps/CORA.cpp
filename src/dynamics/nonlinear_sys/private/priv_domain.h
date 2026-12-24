@@ -13,6 +13,8 @@
 //           model = priv_make_model(f, jacobian, hessian, r, d);
 //           priv_check_domain(sys, like, x, u);
 //           priv_check_domain(sys, x, u);
+//           priv_check_twice_derivable(sys, x, u);
+//           priv_check_twice_derivable(f, z);
 //
 // Inputs:
 //           f - the components of the dynamics
@@ -21,6 +23,7 @@
 //           r - the number of components
 //           d - the number of variables
 //           sys - the system
+//           z - the ranges of the variables of f
 //           like - a tensor that gives the backend
 //           x - the box of the states, as bounds or as a range of columns (n, 1)
 //           u - the box of the inputs, bounds or columns (m, 1); none without inputs
@@ -32,7 +35,7 @@
 
 // Authors:       Claude Sonnet 5.6
 // Written:       22-December-2026
-// Last update:   23-December-2026
+// Last update:   24-December-2026
 // Reviewed:      ---
 
 // CORA.cpp only: the declarations of the domain check of the dynamics.
@@ -62,6 +65,7 @@ struct PartialOperation {
     tensor::Expr argument; ///< the divisor of a division, else the argument of the operation
     int exponent;          ///< the exponent of a negative power
     bool variable;         ///< whether the argument depends on a state or an input
+    bool smooth = false;   ///< a real power above 2: it has two derivatives also at 0
 };
 
 /// What the steps of reach evaluate: the operations with a domain and the derivatives. For an f
@@ -129,6 +133,15 @@ void priv_check_domain(const NonlinearSys &sys, const tensor::Range &x,
 
 /// The same at the expansion point of a linearization, x (n) and u (m).
 void priv_check_domain_point(const NonlinearSys &sys, const Tensor &x_star, const Tensor &u_star);
+
+/// Raises Error::out_of_domain unless f is twice differentiable at every point of the box x (n) and
+/// u (m), as ranges of columns: a real power above 2 may reach 0, the other operations as above.
+void priv_check_twice_derivable(const NonlinearSys &sys, const tensor::Range &x,
+                                const std::optional<tensor::Range> &u);
+
+/// The same for the expressions f over the variables z, which the message numbers x1, x2, ...
+void priv_check_twice_derivable(const std::vector<tensor::Expr> &f,
+                                const std::vector<tensor::Range> &z);
 
 } // namespace cora::dynamics
 

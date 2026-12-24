@@ -20,7 +20,7 @@
 // Reviewed:      ---
 
 // CORA.cpp only: a member of Expr, split from expr.cpp
-// CORA.cpp: coracpp/expr/build
+// CORA.cpp: coracpp/expr/range_arithmetic
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 

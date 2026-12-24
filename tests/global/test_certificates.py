@@ -9,7 +9,9 @@ Checks:
           dtype branch in the handler and a rounding probe in the definition leave the operation
           undecided with a problem; an override must name a theorem about the definition, answer the
           flags, raise no stale one and be needed; a decision about an untested operation fails; a call
-          without a method runs the default variant of the decisions.
+          without a method runs the default variant of the decisions; an arm on the class and the op is
+          read, and a test without any operation is a problem and certifies no row; a method of the client's
+          name on a CORA.cpp object is not a call of the operation.
 
 Exit code:
           0 if all pass.
@@ -17,7 +19,7 @@ Exit code:
 
 # Authors:       Claude Sonnet 5.6
 # Written:       21-December-2026
-# Last update:   22-December-2026
+# Last update:   24-December-2026
 # Reviewed:      ---
 
 # -----------------------------------------  BEGIN CODE  ----------------------------------------- #
@@ -124,6 +126,16 @@ class Strict(unittest.TestCase):
         self.plant(decisions={"row_limits": {"contSet/zonotope/minus": "zonotopes only"}})
         self.assert_problem("`row_limits` names", cert.generate(self.lean, self.repo)[1])
 
+    # an arm that matches the class and the op, and a test whose operation the script cannot read
+    def test_a_test_without_an_operation_certifies_nothing(self):
+        op, problems = self.run_on(arm='  | "zonotope", "plus" => some (reply (Zonotope.plus Z W))')
+        self.assertEqual((op["status"], problems), ("proven", []))
+        self.plant(arm='  | "other" => none')
+        data, problems = cert.generate(self.lean, self.repo)
+        row = data["tests"]["tests/global/oracle/test_lean_plus.cpp"]["rows"]["contSet/zonotope/plus"]
+        self.assertFalse(row["certified"])
+        self.assert_problem("no operation of the oracle found", problems)
+
     # the variant that a call without a method runs counts, also next to a call that names a proven one
     def test_a_default_call_does_not_inherit_the_operation(self):
         variants = {"zonotope.plus": [{"literal": "fast", "status": "unproven", "reason": "no theorem"},
@@ -144,6 +156,23 @@ class Strict(unittest.TestCase):
         self.assert_problem("no `defaults` entry", cert.generate(self.lean, self.repo)[1])
         self.plant(decisions={"variants": variants, "defaults": {"zonotope.plus": "slow"}})
         self.assert_problem("is none of its variants", cert.generate(self.lean, self.repo)[1])
+
+    # only a call through the client counts, not a method of the same name of a CORA.cpp object
+    def test_a_method_of_the_same_name_is_not_the_operation(self):
+        write(self.repo, "src/global/oracle/zonotope.cpp", CLIENT)
+        include = '#include "cora/global/oracle/zonotope.h"\n// ORACLE: contSet/@zonotope/plus.m\n'
+        for body, counted in (("Zonotope Z; lean::Zonotope L(Z); check(Z.plus(Z), L);", False),
+                              ("lean::Zonotope L(Z); check(Z, L.gather().plus(Z));", False),
+                              ("lean::Zonotope L(Z); check(Z, L.plus(L));", True),
+                              ("check(Z, lean::Zonotope(Z).plus(Z));", True),
+                              ("const auto L = lean::Zonotope(Z); check(Z, L.scale(2).plus(L));", True),
+                              ("{ lean::Zonotope Z(c); } Zonotope Z; Z.plus(Z); lean::Zonotope(Z);", False),
+                              ('ask("zonotope.plus", {});', True)):
+            self.plant()
+            write(self.repo, "tests/global/oracle/test_lean_plus.cpp",
+                  include + 'int main() { oracle::run("sum", check); ' + body + " }\n")
+            data, _ = cert.generate(self.lean, self.repo)
+            self.assertEqual("zonotope.plus" in data["operations"], counted, body)
 
 
 # -----------------------------------------  AUXILIARY  ------------------------------------------ #
@@ -193,6 +222,11 @@ INVENTORY = {"cora_commit": "abc", "groups": {
 
 ORACLE_TEST = ("// test_lean_plus - against CORALean\n//\n// ORACLE: contSet/@zonotope/plus.m\n"
                '\nint main() { test::oracle::run("zonotope.plus", check); }\n')
+
+
+# the client's method of the operation
+CLIENT = ("Zonotope Zonotope::plus(const Zonotope &S) const {\n"
+          '    return ask("zonotope.plus", {{"Z", *this}, {"S", S}});\n}\n')
 
 
 def write(root, name, text):

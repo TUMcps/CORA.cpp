@@ -11,11 +11,12 @@
 // Reviewed:      ---
 
 // ORACLE: coracpp/nonlinearSys/enclosure
-// CORA.cpp: coracpp/nonlinearSys/hessian_enclosure
+// ORACLE: coracpp/nonlinearSys/hessian_enclosure
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/dynamics/nonlinear_sys/nonlinear_sys.h"
+#include "cora/global/error.h"
 #include "cora/global/expr.h"
 #include "cora/global/oracle/interval.h"
 #include "cora/global/tensor/tensor.h"
@@ -25,6 +26,7 @@
 
 #include <cstddef>
 #include <cstdint>
+#include <functional>
 #include <optional>
 #include <string>
 #include <vector>
@@ -105,6 +107,23 @@ void aux_box(const NonlinearSys &sys, const std::vector<double> &lo,
     test::check(!H[0].has_value() && !H[second + d].has_value(), "the zero entries have no range");
 }
 
+/// Whether the Hessians of the system of f over [lo, hi] are refused as out of the domain.
+bool aux_refused(const std::function<Expr(const Expr &)> &f, double lo, double hi) {
+    const NonlinearSys sys([&](const Vars &x, const Vars &) { return Vars{f(x[0])}; }, 1, 0);
+    const Range x(Tensor::from_data({lo}, {1, 1}), Tensor::from_data({hi}, {1, 1}));
+    return test::raises([&] { sys.hessian_enclosure(x); }, Error::out_of_domain);
+}
+
+/// A box on which f is not twice differentiable is refused; a power above 2 may reach 0.
+void aux_domain() {
+    test::check(aux_refused([](const Expr &a) { return atanh(a); }, 2.0, 3.0), "atanh above 1");
+    test::check(aux_refused([](const Expr &a) { return log(a); }, -2.0, -1.0), "log below 0");
+    test::check(aux_refused([](const Expr &a) { return pow(a, 1.5); }, 0.0, 1.0), "x^1.5 at 0");
+    test::check(aux_refused([](const Expr &a) { return 1.0 / a; }, -1.0, 1.0), "1/x over 0");
+    test::check(!aux_refused([](const Expr &a) { return pow(a, 2.5); }, 0.0, 1.0), "x^2.5 at 0");
+    test::check(!aux_refused([](const Expr &a) { return log(a); }, 0.5, 2.0), "log above 0");
+}
+
 } // namespace
 
 
@@ -114,6 +133,7 @@ int main() {
     if (!oracle::available()) {
         return 0;
     }
+    aux_domain();
     oracle::run("interval.times", [&](oracle::Random &rnd) {
         const NonlinearSys sys = system();
         for (const double width : {0.0, 0.125, 1.0, 4.0}) {

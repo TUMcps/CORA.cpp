@@ -419,7 +419,7 @@ class LinearSys : public ContDynamics {
                                              int taylor_terms) const;
 
     /// The first step of the algorithm "standard" or "wrapping_free" from Rinit with the input
-    /// set U and the constant input u_trans (m); post continues from its state.
+    /// set U and the constant input u_trans (m); the center of U joins it; post continues from it.
     ReachStep init_reach(const sets::Zonotope &R_init, const std::optional<sets::Zonotope> &U,
                          const std::optional<Tensor> &u_trans, const alg::LinearReach &alg) const;
 
@@ -427,7 +427,7 @@ class LinearSys : public ContDynamics {
     InputSolution input_solution(const sets::Zonotope &U, double time_step, int taylor_terms) const;
 
     /// One step of reach from X with the input set U and the constant input u (n); the state is
-    /// one block. Not a batch of systems.
+    /// one block, the center of U joins u. Not a batch of systems.
     OneStep one_step(const sets::Zonotope &X, const sets::Zonotope &U, const Tensor &u,
                      double time_step, int taylor_terms) const;
 

@@ -12,6 +12,7 @@
 // CORA authors: Dmitry Grebenyuk
 // CORA: contSet/@taylm/sin.m
 // PROPERTY: contSet/@taylm/sin.m
+// PROPERTY: coracpp/expr/peak_ranges
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 

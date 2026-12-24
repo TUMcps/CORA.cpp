@@ -17,7 +17,7 @@
 // Last update:   23-December-2026
 // Reviewed:      ---
 
-// ORACLE: coracpp/hybridAutomaton/reach_sound
+// CORA.cpp: coracpp/hybridAutomaton/reach_sound
 // ORACLE: hybridDynamics/@hybridAutomaton/reach.m
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //

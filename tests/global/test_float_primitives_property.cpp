@@ -12,6 +12,7 @@
 // Reviewed:      ---
 
 // PROPERTY: coracpp/global/float_primitives
+// PROPERTY: coracpp/global/scalar_interval
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
@@ -21,6 +22,7 @@
 #include "cora/sets/zonotope/zonotope.h"
 #include "dynamics/linear_sys/private/priv_float_scalars.h"
 #include "dynamics/linear_sys/private/priv_krylov_rounding.h"
+#include "global/directed_rounding.h"
 #include "global/scalar_interval.h"
 #include "testing.h"
 

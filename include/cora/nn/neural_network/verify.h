@@ -28,7 +28,8 @@
 //           timeout - the time budget in seconds
 //           options - the strategies and parameters, default NnVerifyOptions()
 //           confirm - the check that accepts a counterexample, x (in) to its output (out) or none;
-//             default: the float64 output check
+//             default: the point moved into a case's [lo, hi] has its float64 output in a polytope
+//             of that case
 //           category - the VNN-COMP benchmark, e.g. "acasxu_2023" (a year suffix is dropped)
 //           name - the name under which the strategy is registered
 //           factory - makes the attack or the bounding of a problem
@@ -87,7 +88,8 @@ struct NnProperty {
 };
 
 /// The check of a counterexample: its output if the point x (a float32 input as float64 values)
-/// passes it, else nothing. Unset: the network's float64 output lies in a polytope of a case.
+/// passes it, else nothing. Unset: x, moved into the interval [lo, hi] of a case, has its float64
+/// output in a polytope of that case, and the moved point is the counterexample.
 using ConfirmFn = std::function<std::optional<std::vector<double>>(const std::vector<double> &x)>;
 
 
@@ -129,7 +131,7 @@ class NnProblem {
     Tensor objective_gradient(const Tensor &x, const Tensor &cases, Tensor *loss = nullptr,
                               const Tensor *targets = nullptr, double sign_window = 1.0) const;
 
-    /// The confirm check of one point; the output if it is a counterexample.
+    /// The confirm check of one point; the output if it is a counterexample, which is `confirmed`.
     std::optional<std::vector<double>> confirm(const Tensor &x);
 
     /// How many points of the search fit into the memory budget.

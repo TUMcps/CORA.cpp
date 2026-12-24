@@ -2,9 +2,10 @@
 //
 // The symbolic derivative by the rules of sum, difference, product, quotient and chain: the
 // derivative of a constant is 0, of the variable i is 1 and of another variable 0; a power n a^(n -
-// 1) and a real power p a^(p - 1) times the derivative of a; the elementary functions as their own
-// files say. The result is built with the operators, so that constants fold (0 + x, 1 * x, 2 * 3)
-// and the result shares subtrees with the expression instead of copying them.
+// 1) and a real power p a^(p - 1) times the derivative of a (p a^p / a where p - 1 is no double);
+// the elementary functions as their own files say. The result is built with the operators, so that
+// constants fold (0 + x, 1 * x, 2 * 3) and the result shares subtrees with the expression instead
+// of copying them.
 //
 // Syntax:
 //           d = f.diff(i);
@@ -18,18 +19,22 @@
 //
 // See also: eval_tensor, enclose, is_zero
 
-// Authors:       Claude Sonnet 5.5, Claude Opus 5.5
+// Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Claude Sonnet 5.6
 // Written:       29-September-2026
-// Last update:   02-December-2026
+// Last update:   24-December-2026
 // Reviewed:      ---
 
 // CORA.cpp only: a member of Expr, split from expr.cpp
+// CORALean: Global/ExprFloat.lean
+// CORALean: Global/ExprDiffFloatHasDerivAt.lean
 // CORA.cpp: coracpp/expr/diff
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/global/error.h"
 #include "cora/global/expr.h"
+#include "global/directed_rounding.h"
+#include "global/expr/private/priv_expr_maker.h"
 #include "global/expr/private/priv_node.h"
 
 #include <cmath>
@@ -58,6 +63,16 @@ Expr aux_diff_binary(ExprOp op, const Expr &a, const Expr &b, int i, const Expr 
     CORA_FAIL(Error::report_to_dev, "an expression node of an unknown operation");
 }
 
+/// a^(p - 1) for a real power a^p; a^p / a where p - 1 is no double, so that the tree stays exact.
+Expr aux_power_below(const Expr &a, double p) {
+    if (detail::sub_up(p, 1) == detail::sub_down(p, 1)) {
+        return pow(a, p - 1);
+    }
+    // the nodes themselves: a base that is the constant 0 does not raise here
+    const Expr power = ExprMaker::make(ExprOp::rpow, a, ExprMaker::make(ExprOp::constant), p);
+    return ExprMaker::make(ExprOp::div, power, a);
+}
+
 /// The derivative of an operation of one argument by the chain rule, given the derivative da of
 /// the argument.
 Expr aux_diff_unary(ExprOp op, const Expr &a, int index, double value, const Expr &da) {
@@ -69,7 +84,7 @@ Expr aux_diff_unary(ExprOp op, const Expr &a, int index, double value, const Exp
     case ExprOp::pow:
         return Expr(double(index)) * pow(a, index - 1) * da;
     case ExprOp::rpow:
-        return Expr(value) * pow(a, value - 1) * da;
+        return Expr(value) * aux_power_below(a, value) * da;
     case ExprOp::sin:
         return cos(a) * da;
     case ExprOp::cos:
