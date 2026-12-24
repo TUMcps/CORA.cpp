@@ -4,7 +4,7 @@
 
 # Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 # Written:       01-October-2026
-# Last update:   09-December-2026
+# Last update:   23-December-2026
 # Reviewed:      ---
 
 # -----------------------------------------  BEGIN CODE  ----------------------------------------- #
@@ -139,7 +139,7 @@ add_custom_target(cora_progress DEPENDS ${previous})
 # the library is the union of the object libraries; it waits for the progress lines. Static, but shared
 # with CORACPP_SHARED (development and test builds, not MSVC): a change then relinks the library alone,
 # not each of the about 1100 programs that link it.
-if(CORACPP_SHARED AND NOT MSVC)
+if(CORACPP_SHARED_VALUE)
   add_library(cora SHARED ${object_expressions})
 else()
   add_library(cora STATIC ${object_expressions})

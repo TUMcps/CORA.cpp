@@ -1,7 +1,7 @@
 // config - how this CORA.cpp was configured (written by CMake into the build and the install)
 //
 // Syntax:   #include "cora/config.h"   (every public header includes it)
-// See also: CMakeLists.txt (the options CORACPP_CHECKS and CORACPP_TORCH)
+// See also: CMakeLists.txt (the options CORACPP_CHECKS, CORACPP_SHARED and CORACPP_TORCH)
 
 #pragma once
 
@@ -9,5 +9,9 @@
 
 /// 1 if the input checks are compiled in (CMake option CORACPP_CHECKS), 0 if they are compiled out.
 #define CORACPP_CHECKS @CORACPP_CHECKS_VALUE@
+
+/// 1 if libcora is a shared library (CMake option CORACPP_SHARED), 0 if it is a static one. With the
+/// other value a program does not link (detail::calls, global/settings.h).
+#define CORACPP_SHARED @CORACPP_SHARED_VALUE@
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //
