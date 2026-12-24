@@ -54,6 +54,7 @@
 // CORA authors: Laura Luetzow
 // CORA: global/classes/@trajectory/trajectory.m
 // CORA.cpp: coracpp/global/trajectory
+// CORALean: Global/TrajectoryFloat.lean: trajectoryMakeFloat
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 

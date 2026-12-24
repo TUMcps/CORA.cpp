@@ -29,6 +29,7 @@
 // CORA authors: Mark Wetzlinger
 // CORA: global/classes/verifyTime.m
 // CORA.cpp: coracpp/global/verify_time
+// CORALean: ContDynamics/LinearSys/Operations/VerifyTimeSetdiff.lean
 
 #pragma once
 
