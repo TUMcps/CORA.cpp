@@ -4485,7 +4485,8 @@ PROOF_ROW("coracpp/zonotope/separates", "", "zonotope.separates", "")
 PROOF_ROW(
     "hybridDynamics/hybridAutomaton/reach",
     "",
-    "hybridAutomaton.reach hybridAutomaton.reachSound hybridAutomaton.reachSoundNonlinear",
+    "hybridAutomaton.reach hybridAutomaton.reachSound hybridAutomaton.reachSoundNonlinear "
+    "hybridAutomaton.reachSoundPoly",
     "")
 PROOF_ROW(
     "hybridDynamics/linearReset/evaluate",
