@@ -5,9 +5,9 @@
 // layer "poly" at every poly_method (the largest set in the long tier), the neurons at one order or
 // at several; NeuralNetwork::evaluate with the orders of NnOptions (one for all neurons, one per
 // neuron, a count that fits neither: the largest). The fits and their errors are data to CORALean:
-// the test takes the range of every neuron itself and fits the activation on it (priv_approx_poly);
-// nothing of the layer's result reaches the oracle. The oracle keeps the generators that are zero,
-// CORA.cpp drops them: only the oracle's go before the comparison of a layer, with their exponents.
+// the oracle's own range of every neuron, compared with priv_bounds, is where the test fits it.
+// Proven is p(x) + e with |e| <= d; that the fit encloses the activation is assumed. The oracle's
+// zero generators, which CORA.cpp drops, go before the comparison of a layer, with their exponents.
 
 // Authors:       Claude Opus 5.5, Claude Opus 5.6
 // Written:       16-November-2026
@@ -234,28 +234,6 @@ PrivRows aux_rows(const PolyZonotope &X) {
     return r;
 }
 
-/// The range of row i of the set: a generator of only even exponents is in [0, 1] times its value,
-/// any other in [-1, 1]; each sum from its last term, as the oracle adds.
-std::pair<double, double> aux_range(const PolyZonotope &X, int64_t i) {
-    const std::vector<double> g = aux_row(X.generators().matrix_transpose(), i),
-                              gi = aux_row(X.independent_generators().matrix_transpose(), i);
-    double shift = 0.0, even = 0.0, odd = 0.0, free = 0.0;
-    for (std::size_t j = g.size(); j-- > 0;) {
-        const std::vector<int> &e = X.exponents()[j];
-        if (std::all_of(e.begin(), e.end(), [](int k) { return k % 2 == 0; })) {
-            shift = g[j] + shift;
-            even = std::abs(g[j]) + even;
-        } else {
-            odd = std::abs(g[j]) + odd;
-        }
-    }
-    for (std::size_t j = gi.size(); j-- > 0;) {
-        free = std::abs(gi[j]) + free;
-    }
-    const double middle = X.center().data()[std::size_t(i)] + shift * 0.5, reach = even * 0.5 + odd;
-    return {(middle - reach) - free, (middle + reach) + free};
-}
-
 /// The oracle's layer "poly" of the activation on the set: the fit of every neuron's order over
 /// its range, and the error of the fit.
 lean::NnLayer aux_fits(const PolyZonotope &X, Activation activation, const std::vector<int> &orders,
@@ -263,9 +241,10 @@ lean::NnLayer aux_fits(const PolyZonotope &X, Activation activation, const std::
     std::vector<std::vector<double>> coeffs;
     std::vector<double> d;
     int degree = 1;
+    const auto [lower, upper] = lean::input_range(lean::PolyZonotope(X));
+    const std::vector<double> l = lower.data(), u = upper.data();
     for (std::size_t i = 0; i < orders.size(); ++i) {
-        const auto [l, u] = aux_range(X, int64_t(i));
-        const PrivApprox fit = priv_approx_poly(activation, l, u, orders[i], method);
+        const PrivApprox fit = priv_approx_poly(activation, l[i], u[i], orders[i], method);
         coeffs.push_back(fit.coeffs);
         d.push_back(fit.d);
         degree = std::max(degree, int(fit.coeffs.size()) - 1);
@@ -279,6 +258,10 @@ void aux_check_layer(const PolyZonotope &X, Activation activation, const std::ve
                      PolyMethod method, const std::string &label) {
     const NnOptions options{.poly_method = method};
     PrivRows r = aux_rows(X);
+    const auto [l, u] = priv_bounds(r);
+    const auto [ref_l, ref_u] = lean::input_range(lean::PolyZonotope(X));
+    oracle::check(label + ", the lower ends of the ranges", l, ref_l);
+    oracle::check(label + ", the upper ends of the ranges", u, ref_u);
     std::vector<double> d;
     priv_layer_poly(r, activation, orders, true, options, &d);
     const PolyZonotope mine(r.c.squeeze(-1), r.G.matrix_transpose(), r.GI.matrix_transpose(), r.E,

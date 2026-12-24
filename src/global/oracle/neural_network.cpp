@@ -121,7 +121,7 @@ Json aux_layer(const NnLayer &layer, std::string &dtype) {
             j.set("k", int64_t(30));
         }
         j.set("p", int64_t(60));
-    } else if (layer.kind == "conv") {
+    } else if (layer.kind == "conv" || layer.kind == "convTranspose") {
         // the geometry, then the kernel and the bias
         const Tensor K(layer.W), b(layer.b);
         dtype = K.dtype();
@@ -150,6 +150,41 @@ Json aux_layer(const NnLayer &layer, std::string &dtype) {
         j.set("order", std::move(orders));
     }
     return j;
+}
+
+// The oracle's reply for the layer on the polynomial zonotope.
+Reply aux_poly_reply(const NnLayer &layer, const PolyZonotope &P) {
+    std::string dtype;
+    const Json j = aux_layer(layer, dtype);
+    return ask("nnLayer.evaluatePolyZonotope",
+               {{"layer", Wire(j, dtype)}, {"P", P}, {"errorForm", std::string("GI")}});
+}
+
+// A convolution or its transpose, whose image (channels, height, width) is the field `image`.
+NnLayer aux_conv(const std::string &kind, const cora::Tensor &kernel, const cora::Tensor &bias,
+                 const std::string &image, const std::vector<int64_t> &size,
+                 const Conv2dOptions &spec) {
+    NnLayer layer;
+    layer.kind = kind;
+    const std::vector<int64_t> &s = kernel.shape();
+    layer.W = kernel.reshape({s[0], s[1] * s[2] * s[3]});
+    layer.b = bias.reshape({bias.numel(), 1});
+    // the geometry as lists of integers
+    const auto ints = [](const auto &v) {
+        Json a = Json::array();
+        for (const int64_t x : v) {
+            a.push(x);
+        }
+        return a;
+    };
+    layer.geometry = Json::object();
+    layer.geometry.set("kshape", ints(std::vector<int64_t>{s[2], s[3]}))
+        .set(image, ints(size))
+        .set("stride", ints(spec.stride))
+        .set("dilation", ints(spec.dilation))
+        .set("pads", ints(spec.pads))
+        .set("groups", spec.groups);
+    return layer;
 }
 
 // A graph layer in wire form, and the dtype of its weights.
@@ -418,27 +453,13 @@ NnLayer NnLayer::square() {
 // a convolution: the kernel as a matrix (out, C / groups * kh * kw) and its geometry
 NnLayer NnLayer::conv(const cora::Tensor &kernel, const cora::Tensor &bias,
                       const std::vector<int64_t> &input, const Conv2dOptions &spec) {
-    NnLayer layer;
-    layer.kind = "conv";
-    const std::vector<int64_t> &s = kernel.shape();
-    layer.W = kernel.reshape({s[0], s[1] * s[2] * s[3]});
-    layer.b = bias.reshape({bias.numel(), 1});
-    // the geometry as lists of integers
-    const auto ints = [](const auto &v) {
-        Json a = Json::array();
-        for (const int64_t x : v) {
-            a.push(x);
-        }
-        return a;
-    };
-    layer.geometry = Json::object();
-    layer.geometry.set("kshape", ints(std::vector<int64_t>{s[2], s[3]}))
-        .set("input", ints(input))
-        .set("stride", ints(spec.stride))
-        .set("dilation", ints(spec.dilation))
-        .set("pads", ints(spec.pads))
-        .set("groups", spec.groups);
-    return layer;
+    return aux_conv("conv", kernel, bias, "input", input, spec);
+}
+
+// the transpose of ONNX's Conv, by the geometry of that Conv
+NnLayer NnLayer::conv_transpose(const cora::Tensor &kernel, const cora::Tensor &bias,
+                                const std::vector<int64_t> &output, const Conv2dOptions &spec) {
+    return aux_conv("convTranspose", kernel, bias, "output", output, spec);
 }
 
 // an activation with a line of its own: no weights, the line's depths on the wire
@@ -654,11 +675,13 @@ Zonotope evaluate_layer(const NnLayer &layer, const Zonotope &Z, const std::stri
 
 // the layer "poly" on the polynomial zonotope, its errors as independent generators
 PolyZonotope evaluate_layer(const NnLayer &layer, const PolyZonotope &P) {
-    std::string dtype;
-    const Json j = aux_layer(layer, dtype);
-    return ask("nnLayer.evaluatePolyZonotope",
-               {{"layer", Wire(j, dtype)}, {"P", P}, {"errorForm", std::string("GI")}})
-        .get<PolyZonotope>("P");
+    return aux_poly_reply(layer, P).get<PolyZonotope>("P");
+}
+
+// the range of the inputs, the same for every kind of activation
+std::pair<cora::Tensor, cora::Tensor> input_range(const PolyZonotope &P) {
+    const Reply r = aux_poly_reply(NnLayer::relu(), P);
+    return {r.get<Tensor>("l").gather(), r.get<Tensor>("u").gather()};
 }
 
 // the layers in order on the zonotope

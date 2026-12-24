@@ -1,16 +1,16 @@
 // test_lean_nn_batch - evaluate_zonotope_batch against the CORALean oracle
 //
 // The oracle's neuralNetwork.evaluate at poly_method "singh" on a zonotope, with the layer kinds
-// linear, conv, relu, sign and square: the batch of one zonotope through the network (an error
-// generator per neuron of every activation layer, in the order of the neurons) has the oracle's
-// center and generators, without the zero generators that the oracle's linear layers add. A
-// ConvTranspose of stride 1 is the conv kind with the flipped kernel and the pads k - 1 - p, a
-// reshape the linear kind of its permutation matrix. The maps themselves: W x, |W| x, W^T y and
-// |W|^T y of a matrix, a convolution (strides, pads, groups), its transpose and a gather (factors
-// of both signs, inputs read twice or never, outputs that read none) and of their windows are the
-// oracle's linear layer of the matrix that the test writes from the kernel or the index, also after
-// Layer::to; nonnegative() is the sign of that matrix's least entry. The tensors' own convolution
-// has the same products up to the rounding, its radii larger by the slack that it documents.
+// linear, conv, convTranspose, relu, sign and square: the batch of one zonotope through the network
+// (an error generator per neuron of every activation layer, in the order of the neurons) has the
+// oracle's center and generators, without the zero generators that the oracle's linear layers add.
+// A reshape is the linear kind of its permutation matrix. The maps themselves: W x, |W| x, W^T y
+// and |W|^T y of a matrix, a convolution (strides, pads, groups), its transpose and a gather
+// (factors of both signs, inputs read twice or never, outputs that read none) are the oracle's
+// layer of that kind at the same kernel, of a gather and of all windows its linear layer of the
+// matrix that the test writes, also after Layer::to; nonnegative() is the sign of that matrix's
+// least entry. The tensors' own convolution has the same products up to the rounding, its radii
+// larger by the slack that it documents.
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.6
 // Written:       23-November-2026
@@ -77,7 +77,8 @@ lean::Zonotope aux_without_bias(const lean::Zonotope &Y, int64_t m,
     }
     int64_t h = m;
     for (std::size_t k = 0; k < layers.size(); ++k) {
-        const bool affine = layers[k].kind == "linear" || layers[k].kind == "conv";
+        const bool affine = layers[k].kind == "linear" || layers[k].kind == "conv" ||
+                            layers[k].kind == "convTranspose";
         if (!affine) {
             for (int64_t i = 0; i < sizes[k]; ++i) {
                 keep.push_back(h + i);
@@ -168,26 +169,59 @@ Tensor aux_window(const Tensor &M, const std::vector<int64_t> &out, const std::v
 
 // The products ------------------------------------------------------------------------------------
 
-/// M X (columns) by the oracle: the generators X through its linear layer of the matrix M.
-Tensor aux_times(const Tensor &M, const Tensor &X) {
-    const lean::Zonotope Z(Zonotope(Tensor::zeros({M.shape()[1]}), X.matrix_transpose()));
-    const lean::NnLayer layer = lean::NnLayer::linear(M, Tensor::zeros({M.shape()[0]}));
+/// The oracle's layer of the map on the generators X (columns).
+Tensor aux_times(const lean::NnLayer &layer, const Tensor &X) {
+    const lean::Zonotope Z(Zonotope(Tensor::zeros({X.shape()[0]}), X.matrix_transpose()));
     // the layer adds the zero generators of its bias
     return lean::evaluate_layer(layer, Z).generators().gather().slice(-1, 0, X.shape()[1]);
 }
 
+/// M X by the oracle's linear layer of the matrix M.
+Tensor aux_times(const Tensor &M, const Tensor &X) {
+    return aux_times(lean::NnLayer::linear(M, Tensor::zeros({M.shape()[0]})), X);
+}
+
+/// The oracle's layers of a map: W, |W|, W^T and |W|^T.
+struct Reference {
+    lean::NnLayer map, radii, transposed, transposed_radii;
+
+    /// The linear layers of the matrix.
+    static Reference matrix(const Tensor &W) {
+        const auto linear = [](const Tensor &M) {
+            return lean::NnLayer::linear(M, Tensor::zeros({M.shape()[0]}));
+        };
+        const Tensor Wt = W.matrix_transpose();
+        return {linear(W), linear(W.abs()), linear(Wt), linear(Wt.abs())};
+    }
+
+    /// The conv layers and their convTranspose layers of the kernel, of `outputs` outputs.
+    static Reference convolution(const Tensor &K, const std::vector<int64_t> &input,
+                                 const Conv2dOptions &spec, int64_t outputs) {
+        const Tensor out = Tensor::zeros({outputs}),
+                     in = Tensor::zeros({input[0] * input[1] * input[2]});
+        return {lean::NnLayer::conv(K, out, input, spec),
+                lean::NnLayer::conv(K.abs(), out, input, spec),
+                lean::NnLayer::conv_transpose(K, in, input, spec),
+                lean::NnLayer::conv_transpose(K.abs(), in, input, spec)};
+    }
+
+    /// The map the other way.
+    Reference flipped() const { return {transposed, transposed_radii, map, radii}; }
+};
+
 /// The products of the rows with the map, its absolute values and their transposes against the
-/// oracle's with the matrix W; + 0.0: a negative factor times a zero is -0, the oracle's sum is 0.
+/// oracle's; + 0.0: a negative factor times a zero is -0, the oracle's sum is 0.
 void aux_check_products(oracle::Random &rnd, const std::string &what, const Layer &layer,
-                        const Tensor &W) {
-    const Tensor x = rnd.matrix(3, W.shape()[1]), y = rnd.matrix(3, W.shape()[0]);
-    const Tensor X = x.matrix_transpose(), Y = y.matrix_transpose(), Wt = W.matrix_transpose();
-    oracle::check(what + " W x", layer.rows(x).matrix_transpose() + 0.0, aux_times(W, X));
+                        const Reference &ref) {
+    const Tensor x = rnd.matrix(3, layer.inputs()), y = rnd.matrix(3, layer.outputs());
+    const Tensor X = x.matrix_transpose(), Y = y.matrix_transpose();
+    oracle::check(what + " W x", layer.rows(x).matrix_transpose() + 0.0, aux_times(ref.map, X));
     oracle::check(what + " |W| x", layer.abs_rows(x).matrix_transpose() + 0.0,
-                  aux_times(W.abs(), X));
-    oracle::check(what + " W^T y", layer.rows_t(y).matrix_transpose() + 0.0, aux_times(Wt, Y));
+                  aux_times(ref.radii, X));
+    oracle::check(what + " W^T y", layer.rows_t(y).matrix_transpose() + 0.0,
+                  aux_times(ref.transposed, Y));
     oracle::check(what + " |W|^T y", layer.abs_rows_t(y).matrix_transpose() + 0.0,
-                  aux_times(Wt.abs(), Y));
+                  aux_times(ref.transposed_radii, Y));
 }
 
 /// The same for the windows side by side, one matrix per window.
@@ -253,23 +287,24 @@ void aux_check_own_convolution(oracle::Random &rnd, const std::string &what, con
                      in);
 }
 
-/// The matrix of the layer, its products and those of its copy by Layer::to, and the sign of its
-/// least weight.
+/// The matrix of the layer, its products against the oracle's layers `ref` and those of its copy by
+/// Layer::to, and the sign of the least weight of its matrix W.
 void aux_check_map(oracle::Random &rnd, const std::string &what, const Layer &layer,
-                   const Tensor &W) {
+                   const Tensor &W, const Reference &ref) {
     test::check(layer.outputs() == W.shape()[0] && layer.inputs() == W.shape()[1],
                 what + ": the sizes");
-    oracle::check(what + " dense", layer.dense() + 0.0, aux_times(W, Tensor::eye(W.shape()[1])));
-    aux_check_products(rnd, what, layer, W);
+    oracle::check(what + " dense", layer.dense() + 0.0,
+                  aux_times(ref.map, Tensor::eye(W.shape()[1])));
+    aux_check_products(rnd, what, layer, ref);
     // the copy, its bias and the map of a residual
     Layer twice = layer;
     twice.residuals = {{-1, std::make_shared<const Layer>(layer)}};
     const Layer moved = twice.to(W.dtype());
-    aux_check_products(rnd, what + ", moved", moved, W);
+    aux_check_products(rnd, what + ", moved", moved, ref);
     test::check(moved.b.data() == layer.b.data(), what + ", moved: the bias");
     test::check(moved.residuals[0].map != nullptr, what + ", moved: the residual's map");
     if (moved.residuals[0].map) {
-        aux_check_products(rnd, what + ", moved residual", *moved.residuals[0].map, W);
+        aux_check_products(rnd, what + ", moved residual", *moved.residuals[0].map, ref);
     }
     const std::vector<double> w = W.data();
     const bool nonnegative = *std::min_element(w.begin(), w.end()) >= 0;
@@ -315,19 +350,20 @@ void aux_check_maps(oracle::Random &rnd) {
         return std::vector<Tensor>{w, w.abs(), Tensor::from_data(one, w.shape())};
     };
     for (const Tensor &W : signs(rnd.matrix(3, 5))) {
-        aux_check_map(rnd, "matrix", Layer{W, rnd.point(3)}, W);
+        aux_check_map(rnd, "matrix", Layer{W, rnd.point(3)}, W, Reference::matrix(W));
     }
     // two channels of 3 x 4 by three kernels
     for (const Tensor &K : signs(rnd.matrix(6, 4).reshape({3, 2, 2, 2}))) {
         for (const Conv2dOptions &spec : {Conv2dOptions(), padded}) {
             const Tensor W = aux_conv_matrix(K, {2, 3, 4}, spec);
             const Conv2d conv(K, rnd.point(W.shape()[0]), {2, 3, 4}, spec);
-            aux_check_map(rnd, "conv", conv, W);
+            const Reference ref = Reference::convolution(K, {2, 3, 4}, spec, W.shape()[0]);
+            aux_check_map(rnd, "conv", conv, W, ref);
             aux_check_pixels("conv", conv, W, 2, 3);
             aux_check_own_convolution(rnd, "conv", conv, K, W);
             aux_check_map(rnd, "convTranspose",
                           ConvTranspose2d(K, rnd.point(W.shape()[1]), {2, 3, 4}, spec),
-                          W.matrix_transpose());
+                          W.matrix_transpose(), ref.flipped());
         }
     }
     // stride 2, the upsampling of a generator network (kernel 4, pads 1)
@@ -337,31 +373,36 @@ void aux_check_maps(oracle::Random &rnd) {
     for (const Tensor &K : signs(rnd.matrix(6, 16).reshape({3, 2, 4, 4}))) {
         const Tensor W = aux_conv_matrix(K, {2, 4, 6}, doubled);
         const Conv2d conv(K, rnd.point(W.shape()[0]), {2, 4, 6}, doubled);
-        aux_check_map(rnd, "conv of stride 2", conv, W);
+        const Reference ref = Reference::convolution(K, {2, 4, 6}, doubled, W.shape()[0]);
+        aux_check_map(rnd, "conv of stride 2", conv, W, ref);
         aux_check_pixels("conv of stride 2", conv, W, 2, 3);
         aux_check_own_convolution(rnd, "conv of stride 2", conv, K, W);
         aux_check_map(rnd, "convTranspose of stride 2",
                       ConvTranspose2d(K, rnd.point(W.shape()[1]), {2, 4, 6}, doubled),
-                      W.matrix_transpose());
+                      W.matrix_transpose(), ref.flipped());
     }
     // the last row and column of the larger image unread: an output padding of 1
     const Tensor Kr = rnd.matrix(4, 9).reshape({2, 2, 3, 3});
     const Tensor Wr = aux_conv_matrix(Kr, {2, 6, 4}, rest);
     aux_check_map(rnd, "convTranspose with an output padding",
                   ConvTranspose2d(Kr, rnd.point(Wr.shape()[1]), {2, 6, 4}, rest),
-                  Wr.matrix_transpose());
+                  Wr.matrix_transpose(),
+                  Reference::convolution(Kr, {2, 6, 4}, rest, Wr.shape()[0]).flipped());
     // two groups of one channel each
     const Tensor K = rnd.matrix(4, 4).reshape({4, 1, 2, 2});
     const Tensor W = aux_conv_matrix(K, {2, 3, 3}, grouped);
-    aux_check_map(rnd, "conv of groups", Conv2d(K, rnd.point(W.shape()[0]), {2, 3, 3}, grouped), W);
+    aux_check_map(rnd, "conv of groups", Conv2d(K, rnd.point(W.shape()[0]), {2, 3, 3}, grouped), W,
+                  Reference::convolution(K, {2, 3, 3}, grouped, W.shape()[0]));
     // gathers: input 1 read by three outputs, input 0 by none, two outputs that read no input
     const std::vector<int64_t> index{1, -1, 3, 1, 2, -1, 1};
     for (const Tensor &f : signs(rnd.point(7))) {
-        aux_check_map(rnd, "gather", Gather(index, 4, rnd.point(7), f),
-                      aux_gather_matrix(index, 4, f.data()));
+        const Tensor reads = aux_gather_matrix(index, 4, f.data());
+        aux_check_map(rnd, "gather", Gather(index, 4, rnd.point(7), f), reads,
+                      Reference::matrix(reads));
     }
-    aux_check_map(rnd, "gather without factors", Gather(index, 4, rnd.point(7)),
-                  aux_gather_matrix(index, 4, std::vector<double>(7, 1.0)));
+    const Tensor ones = aux_gather_matrix(index, 4, std::vector<double>(7, 1.0));
+    aux_check_map(rnd, "gather without factors", Gather(index, 4, rnd.point(7)), ones,
+                  Reference::matrix(ones));
 }
 
 /// The windows of a convolution and of a gather against the parts of their matrices.
@@ -481,33 +522,26 @@ int main() {
         oracle::check("conv relu", aux_batch(cnn, X),
                       aux_without_bias(lean::evaluate_network(cl, lean::Zonotope(X), "singh"), 3,
                                        cl, {18, 18, 3}));
-        // a ConvTranspose (stride 1) is a padded convolution; small integers: the sums are exact
-        const auto whole = [](const Tensor &t) { return (t * 4.0).round(); };
-        const Zonotope T(whole(rnd.point(18)), whole(rnd.matrix(18, 3).matrix_transpose()));
-        const Tensor Kt = whole(rnd.matrix(2, 3 * 4)), bt = whole(rnd.point(48)),
-                     W5 = rnd.matrix(2, 48), b5 = rnd.point(2);
-        // the kernel flipped in both axes, its channel axes swapped
-        std::vector<double> flipped(3 * 2 * 4);
-        for (int64_t o = 0; o < 3; ++o) {
-            for (int64_t i = 0; i < 2; ++i) {
-                for (int64_t a = 0; a < 2; ++a) {
-                    for (int64_t c = 0; c < 2; ++c) {
-                        flipped[std::size_t(((o * 2 + i) * 2 + a) * 2 + c)] =
-                            Kt.data()[std::size_t(((i * 3 + o) * 2 + (1 - a)) * 2 + (1 - c))];
-                    }
-                }
+        // a ConvTranspose of 2 x 3 x 3: at stride 1 onto 4 x 4, and doubled (kernel 4, pads 1)
+        for (const int64_t stride : {1, 2}) {
+            const int64_t k = 2 * stride, side = stride == 1 ? 4 : 6, m = 3 * side * side;
+            Conv2dOptions spec;
+            spec.stride = {stride, stride};
+            if (stride == 2) {
+                spec.pads = {1, 1, 1, 1};
             }
+            const Zonotope T(rnd.point(18), rnd.matrix(18, 3).matrix_transpose());
+            const Tensor Kt = rnd.matrix(2, 3 * k * k).reshape({2, 3, k, k}), bt = rnd.point(m),
+                         W5 = rnd.matrix(2, m), b5 = rnd.point(2);
+            const NeuralNetwork ct(
+                {ConvTranspose2d(Kt, bt, {3, side, side}, spec), ReLU(), {W5, b5}});
+            const std::vector<lean::NnLayer> tl{
+                lean::NnLayer::conv_transpose(Kt, bt, {3, side, side}, spec), lean::NnLayer::relu(),
+                lean::NnLayer::linear(W5, b5)};
+            oracle::check("convTranspose relu, stride " + std::to_string(stride), aux_batch(ct, T),
+                          aux_without_bias(lean::evaluate_network(tl, lean::Zonotope(T), "singh"),
+                                           3, tl, {m, m, 2}));
         }
-        const NeuralNetwork ct(
-            {ConvTranspose2d(Kt.reshape({2, 3, 2, 2}), bt, {3, 4, 4}, {}), ReLU(), {W5, b5}});
-        Conv2dOptions pad1;
-        pad1.pads = {1, 1, 1, 1};
-        const std::vector<lean::NnLayer> tl{
-            lean::NnLayer::conv(Tensor::from_data(flipped, {3, 2, 2, 2}), bt, {2, 3, 3}, pad1),
-            lean::NnLayer::relu(), lean::NnLayer::linear(W5, b5)};
-        oracle::check("convTranspose relu", aux_batch(ct, T),
-                      aux_without_bias(lean::evaluate_network(tl, lean::Zonotope(T), "singh"), 3,
-                                       tl, {48, 48, 2}));
         // a reshape (a gather) is the linear layer of its permutation matrix
         const Zonotope S(rnd.point(6) * 2.0, rnd.matrix(6, 3).matrix_transpose());
         const std::vector<int64_t> index{0, 3, 1, 4, 2, 5};

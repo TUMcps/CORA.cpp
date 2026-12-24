@@ -63,7 +63,7 @@ namespace cora::lean {
 /// One layer of the oracle: a kind and its weights.
 struct NnLayer {
     /// The kind: "linear", "relu", "leakyRelu", "sigmoid", "tanh", "sign", "floor", "square",
-    /// "poly", "conv", or a line's (NnLayer::line).
+    /// "poly", "conv", "convTranspose", or a line's (NnLayer::line).
     std::string kind;
     /// The weights W: of a linear layer; of a poly layer the coefficients (n, k + 1, lowest first).
     cora::Tensor W;
@@ -73,7 +73,8 @@ struct NnLayer {
     double alpha = 0.01;
     /// The depth of the exponential's reduction of a sigmoid or tanh layer.
     int k = 3;
-    /// The geometry of a conv layer: kshape, input, stride, dilation, pads and groups.
+    /// The geometry of a conv layer: kshape, input, stride, dilation, pads and groups; of a
+    /// convTranspose layer with `output` for `input`.
     Json geometry;
     /// The activations that evaluate_taylm uses: none, one, or one per neuron.
     std::vector<int> order;
@@ -105,6 +106,12 @@ struct NnLayer {
     /// output (CORA.cpp's Layer::conv2d).
     static NnLayer conv(const cora::Tensor &kernel, const cora::Tensor &bias,
                         const std::vector<int64_t> &input, const nn::Conv2dOptions &spec);
+
+    /// The transpose of that Conv: from its outputs to `output` (C, H, W), its input image, one
+    /// bias per entry of it (CORA.cpp's ConvTranspose2d; an output padding only enlarges `output`).
+    static NnLayer conv_transpose(const cora::Tensor &kernel, const cora::Tensor &bias,
+                                  const std::vector<int64_t> &output,
+                                  const nn::Conv2dOptions &spec);
 
     /// A polynomial layer with the coefficients coeffs and the dimensions d.
     static NnLayer poly(const cora::Tensor &coeffs, const cora::Tensor &d);
@@ -242,6 +249,10 @@ Zonotope evaluate_network(const std::vector<NnLayer> &layers, const Zonotope &Z,
 /// The layer "poly" on the polynomial zonotope: each neuron's fit by the powers of its row, the
 /// equal exponents added, the errors as independent generators.
 PolyZonotope evaluate_layer(const NnLayer &layer, const PolyZonotope &P);
+
+/// The range [l, u], (n, 1) each, of the inputs of an activation layer on the polynomial zonotope:
+/// a generator of only even exponents is in [0, 1] times its value.
+std::pair<cora::Tensor, cora::Tensor> input_range(const PolyZonotope &P);
 
 /// The exact parts of a polynomial zonotope: the center, the dependent and independent generators.
 struct NnPolyResult {

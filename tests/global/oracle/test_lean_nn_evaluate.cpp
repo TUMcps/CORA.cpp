@@ -65,6 +65,7 @@
 #include "cora/nn/neural_network/verify.h"
 #include "cora/sets/poly_zonotope/poly_zonotope.h"
 #include "cora/sets/zonotope/zonotope.h"
+#include "nn/neural_network/private/priv_layers.h"
 #include "oracle_testing.h"
 #include "testing.h"
 
@@ -323,14 +324,24 @@ void aux_check_pairs(const std::string &label, const Pairs &net, const Zonotope 
 }
 
 /// One activation on a polynomial zonotope with squared and mixed factors, against the oracle's
-/// nnLayer.evaluatePolyZonotope. Every generator has an odd exponent: CORALean's layer takes the
-/// range without the tightening of an all-even generator.
+/// nnLayer.evaluatePolyZonotope: the range of its inputs, then its set.
 void aux_check_exponents(const std::string &name, const Tensor &c, const Tensor &G,
-                         const Tensor &GI) {
+                         const Tensor &GI, const Exponents &E) {
     const int64_t n = c.shape()[0];
     const Pairs net = aux_single(n, name);
     const std::vector<lean::NnLayer> layers = aux_lean_layers(net);
-    const PolyZonotope X(c, G, GI, {{2, 1}, {1, 1}, {0, 3}}, {1, 2});
+    const PolyZonotope X(c, G, GI, E, {1, 2});
+    // the range of the inputs: a generator of only even exponents is in [0, 1] times its value
+    PrivRows r;
+    r.c = c.reshape({n, 1});
+    r.G = G.matrix_transpose();
+    r.GI = GI.matrix_transpose();
+    r.even = priv_even_mask(r.c, E);
+    const auto [l, u] = priv_bounds(r);
+    const auto [ref_l, ref_u] = lean::input_range(lean::PolyZonotope(X));
+    oracle::check(name + " exponents l", l, ref_l);
+    oracle::check(name + " exponents u", u, ref_u);
+    // the set of the outputs
     const PolyZonotope out = aux_network(net).evaluate(X);
     const PolyZonotope ref = lean::evaluate_layer(layers[1], lean::PolyZonotope(X)).gather();
     oracle::check(name + " exponents c", out.center(), ref.center());
@@ -759,7 +770,12 @@ int main() {
             aux_check_factors(name + " factors", first, Z.center().expand_dims(-1), G, GI, "");
         }
         for (const std::string &name : all_kinds) {
-            aux_check_exponents(name, rnd.point(3), rnd.matrix(3, 3) * 0.4, rnd.matrix(2, 3) * 0.1);
+            // every exponent list with an odd one, then two generators in [0, 1] times their value
+            for (const Exponents &E :
+                 {Exponents{{2, 1}, {1, 1}, {0, 3}}, Exponents{{2, 0}, {1, 1}, {2, 4}}}) {
+                aux_check_exponents(name, rnd.point(3), rnd.matrix(3, 3) * 0.4,
+                                    rnd.matrix(2, 3) * 0.1, E);
+            }
         }
     });
 
