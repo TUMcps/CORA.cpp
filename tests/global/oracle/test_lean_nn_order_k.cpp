@@ -365,7 +365,12 @@ int main() {
     // the network with the orders of its options, every generator of an odd exponent
     oracle::run("nnLayer.evaluatePolyZonotope", [](oracle::Random &rnd) {
         const Exponents E{{2, 1}, {1, 1}, {0, 3}};
-        for (const Activation a : {Activation::sigmoid, Activation::tanh, Activation::relu}) {
+        // the other activations in the long tier (the oracle takes 5 s for a network)
+        std::vector<Activation> activations = {Activation::sigmoid};
+        if (test::long_tier()) {
+            activations = {Activation::sigmoid, Activation::tanh, Activation::relu};
+        }
+        for (const Activation a : activations) {
             const Tensor c = rnd.point(2), G = rnd.matrix(3, 2) * 0.4, GI = rnd.matrix(2, 2) * 0.1;
             const PolyZonotope X(c, G, GI, E, {1, 2});
             const auto check = [&](const std::vector<int> &given, const std::vector<int> &expected,
@@ -373,10 +378,12 @@ int main() {
                 aux_check_network(rnd, X, a, given, expected, m, label);
             };
             check({2}, {2, 2, 2}, PolyMethod::regression, "network of order 2");
-            check({2, 3, 4}, {2, 3, 4}, PolyMethod::regression, "network of orders 2 to 4");
             check({2, 3}, {3, 3, 3}, PolyMethod::regression, "network of the largest order");
             // a method that is not a line goes this way at order 1 as well
             check({}, {1, 1, 1}, PolyMethod::bernstein, "network of order 1");
+            if (test::long_tier()) {
+                check({2, 3, 4}, {2, 3, 4}, PolyMethod::regression, "network of orders 2 to 4");
+            }
         }
     });
     return test::finish("lean nn order k");
