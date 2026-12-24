@@ -1123,17 +1123,24 @@ PROOF_OP(
     "")
 PROOF_OP("linearReset.lift", unproven, "no theorem about `LinearReset.liftInput`", "", "")
 PROOF_OP(
-    "linearReset.nonlinearReset",
-    unproven,
-    "no theorem about `LinearReset.nonlinearResetCora`",
+    "linearReset.nonlinearResetBox",
+    proven,
     "",
+    "CORALean.Transition.toNonlinearResetFloat_encloses",
     "")
-PROOF_OP("linearReset.resolve", unproven, "no theorem about `LinearReset.resolveCora`", "", "")
+PROOF_OP("linearReset.resolveSound", proven, "", "CORALean.LinearReset.resolveFloat_outer", "")
 PROOF_OP(
     "linearReset.synchronize",
     unproven,
     "no theorem about `LinearReset.synchronizeCora`",
     "",
+    "")
+PROOF_OP(
+    "linearReset.synchronizeSound",
+    proven,
+    "",
+    "CORALean.LinearReset.synchronizeFloat_offset_outer;CORALean.LinearReset.synchronizeFloat_"
+    "outer",
     "")
 PROOF_OP(
     "linearSys.blockStep",
@@ -1703,7 +1710,19 @@ PROOF_OP(
     "reachFloatChecked_eq_some;CORALean.NonlinDASys.reachFloat_outer;CORALean.NonlinDASys."
     "reachLoopFloat_outer",
     "")
+PROOF_OP(
+    "nonlinearReset.evaluateBox",
+    proven,
+    "",
+    "CORALean.NonlinearReset.FloatModel.ofDynExpr_encloses",
+    "")
 PROOF_OP("nonlinearReset.lift", unproven, "no theorem about `NonlinearReset.liftCora`", "", "")
+PROOF_OP(
+    "nonlinearReset.liftBox",
+    proven,
+    "",
+    "CORALean.NonlinearReset.FloatModel.Encloses.lift",
+    "")
 PROOF_OP(
     "nonlinearReset.resolve",
     unproven,
@@ -1711,10 +1730,16 @@ PROOF_OP(
     "",
     "")
 PROOF_OP(
-    "nonlinearReset.synchronize",
-    unproven,
-    "no theorem about `NonlinearReset.synchronizeCora`",
+    "nonlinearReset.resolveBox",
+    proven,
     "",
+    "CORALean.NonlinearReset.FloatModel.Encloses.resolve",
+    "")
+PROOF_OP(
+    "nonlinearReset.synchronizeBox",
+    proven,
+    "",
+    "CORALean.NonlinearReset.FloatModel.Encloses.synchronize",
     "")
 PROOF_OP(
     "nonlinearSys.linReach",
@@ -2734,6 +2759,12 @@ PROOF_OP(
     "CORALean.Transition.jumpFloat_outer;CORALean.Transition.jumpFloat_outer_conZonotope;"
     "CORALean.Transition.jump_outer;CORALean.Transition.jump_outer_conZonotope;CORALean."
     "Transition.reset_image_subset",
+    "")
+PROOF_OP(
+    "transition.synchronizeSound",
+    proven,
+    "",
+    "CORALean.Transition.synchronizeFloat_encloses",
     "")
 PROOF_OP("zonoBundle.and", proven, "", "CORALean.Float.ZonoBundle.intersection_exact", "")
 PROOF_OP("zonoBundle.cartProd", proven, "", "CORALean.Float.ZonoBundle.cartProd_exact", "")
@@ -4324,23 +4355,26 @@ PROOF_ROW(
 PROOF_ROW(
     "hybridDynamics/linearReset/eye",
     "",
-    "global.expr hybridAutomaton.reach linearReset.lift linearReset.nonlinearReset linearReset."
-    "resolve linearReset.synchronize nonlinearReset.lift nonlinearReset.resolve nonlinearReset."
-    "synchronize parallelHybridAutomaton.mergeFlows parallelHybridAutomaton."
-    "mergeTransitionSets transition.jump",
+    "linearReset.nonlinearResetBox linearReset.resolveSound linearReset.synchronizeSound "
+    "nonlinearReset.evaluateBox nonlinearReset.liftBox nonlinearReset.resolveBox "
+    "nonlinearReset.synchronizeBox transition.synchronizeSound",
     "")
 PROOF_ROW("hybridDynamics/linearReset/lift", "", "linearReset.lift nonlinearReset.lift", "")
-PROOF_ROW("hybridDynamics/linearReset/nonlinearReset", "", "linearReset.nonlinearReset", "")
+PROOF_ROW(
+    "hybridDynamics/linearReset/nonlinearReset",
+    "",
+    "linearReset.nonlinearResetBox",
+    "its values at points, for resets without inputs")
 PROOF_ROW(
     "hybridDynamics/linearReset/resolve",
     "",
-    "linearReset.resolve nonlinearReset.resolve",
+    "linearReset.resolveSound nonlinearReset.resolveBox",
     "")
 PROOF_ROW(
     "hybridDynamics/linearReset/synchronize",
     "",
-    "linearReset.synchronize nonlinearReset.synchronize",
-    "")
+    "linearReset.synchronizeSound nonlinearReset.synchronizeBox transition.synchronizeSound",
+    "resets with as many states after the jump as before")
 PROOF_ROW("hybridDynamics/location/calcBasis", "", "location.calcBasis", "")
 PROOF_ROW("hybridDynamics/location/checkFlow", "", "location.checkFlow", "")
 PROOF_ROW("hybridDynamics/location/guardIntersect", "", "hybridAutomaton.reach", "")
@@ -4372,23 +4406,34 @@ PROOF_ROW(
     "benchmarks run the default options",
     "hybridAutomaton.reach",
     "")
-PROOF_ROW("hybridDynamics/nonlinearReset/lift", "", "linearReset.lift nonlinearReset.lift", "")
+PROOF_ROW(
+    "hybridDynamics/nonlinearReset/evaluate",
+    "",
+    "nonlinearReset.evaluateBox",
+    "at points, for expressions of sums, differences, products and quotients by a constant; "
+    "not for sets")
+PROOF_ROW(
+    "hybridDynamics/nonlinearReset/lift",
+    "",
+    "nonlinearReset.liftBox",
+    "its values at points, for expressions of sums, differences, products and quotients by a "
+    "constant")
 PROOF_ROW(
     "hybridDynamics/nonlinearReset/resolve",
     "",
-    "linearReset.resolve nonlinearReset.resolve",
-    "")
+    "linearReset.resolveSound nonlinearReset.resolveBox",
+    "its values at points, for expressions of sums, differences and products")
 PROOF_ROW(
     "hybridDynamics/nonlinearReset/synchronize",
     "",
-    "linearReset.synchronize nonlinearReset.synchronize",
-    "")
+    "linearReset.synchronizeSound nonlinearReset.synchronizeBox transition.synchronizeSound",
+    "its values at points, for expressions of sums, differences, products and quotients by a "
+    "constant")
 PROOF_ROW(
     "hybridDynamics/parallelHybridAutomaton/locationProduct",
     "",
-    "global.expr hybridAutomaton.reach linearReset.lift linearReset.nonlinearReset linearReset."
-    "resolve linearReset.synchronize nonlinearReset.lift nonlinearReset.resolve nonlinearReset."
-    "synchronize parallelHybridAutomaton.mergeFlows parallelHybridAutomaton."
+    "global.expr hybridAutomaton.reach linearReset.lift linearReset.synchronize nonlinearReset."
+    "lift nonlinearReset.resolve parallelHybridAutomaton.mergeFlows parallelHybridAutomaton."
     "mergeTransitionSets transition.jump",
     "")
 PROOF_ROW(
@@ -4399,9 +4444,8 @@ PROOF_ROW(
 PROOF_ROW(
     "hybridDynamics/parallelHybridAutomaton/mergeInvariants",
     "",
-    "global.expr hybridAutomaton.reach linearReset.lift linearReset.nonlinearReset linearReset."
-    "resolve linearReset.synchronize nonlinearReset.lift nonlinearReset.resolve nonlinearReset."
-    "synchronize parallelHybridAutomaton.mergeFlows parallelHybridAutomaton."
+    "global.expr hybridAutomaton.reach linearReset.lift linearReset.synchronize nonlinearReset."
+    "lift nonlinearReset.resolve parallelHybridAutomaton.mergeFlows parallelHybridAutomaton."
     "mergeTransitionSets transition.jump",
     "")
 PROOF_ROW(
@@ -4414,8 +4458,8 @@ PROOF_ROW("hybridDynamics/transition/lift", "", "linearReset.lift nonlinearReset
 PROOF_ROW(
     "hybridDynamics/transition/synchronize",
     "",
-    "linearReset.synchronize nonlinearReset.synchronize",
-    "")
+    "linearReset.synchronizeSound nonlinearReset.synchronizeBox transition.synchronizeSound",
+    "linear resets without inputs; the target is the caller's")
 PROOF_ROW(
     "nn/layers/backpropZonotopeBatch",
     "",

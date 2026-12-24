@@ -31,6 +31,7 @@
 
 #include <cstddef>
 #include <cstdint>
+#include <optional>
 #include <utility>
 #include <vector>
 
@@ -42,13 +43,24 @@ namespace cora::dynamics {
 
 namespace {
 
-/// The sum c + sum_j w[j] var(offset + j) over the nonzero weights w of one row.
-Expr aux_row(Expr e, const std::vector<double> &w, std::size_t at, int64_t len, int64_t offset) {
-    for (int64_t j = 0; j < len; ++j) {
+/// Puts the terms w[j] var(offset + j) of the nonzero weights of one row in front of the sum e,
+/// nested to the right.
+std::optional<Expr> aux_row(std::optional<Expr> e, const std::vector<double> &w, std::size_t at,
+                            int64_t len, int64_t offset) {
+    for (int64_t j = len - 1; j >= 0; --j) {
         const double v = w[at + std::size_t(j)];
-        e = v == 0.0 ? e : e + Expr(v) * Expr::var(int(offset + j));
+        if (v != 0.0) {
+            const Expr term = Expr(v) * Expr::var(int(offset + j));
+            e = e ? term + *e : term;
+        }
     }
     return e;
+}
+
+
+/// The sum plus the offset, the offset alone without terms.
+Expr aux_offset(const std::optional<Expr> &terms, double c) {
+    return terms ? *terms + Expr(c) : Expr(c);
 }
 
 } // namespace
@@ -64,10 +76,10 @@ NonlinearReset LinearReset::nonlinear_reset() const {
     // 2. the components
     std::vector<Expr> f;
     f.reserve(std::size_t(q));
-    // 3. each component: the offset, then the terms of the states and the inputs
+    // 3. each component: the sum of the terms of the states, then of the inputs, plus the offset
     for (int64_t i = 0; i < q; ++i) {
-        const Expr e = aux_row(Expr(c[std::size_t(i)]), a, std::size_t(i * n), n, 0);
-        f.push_back(aux_row(e, b, std::size_t(i * m), m, n));
+        const auto inputs = aux_row(std::nullopt, b, std::size_t(i * m), m, n);
+        f.push_back(aux_offset(aux_row(inputs, a, std::size_t(i * n), n, 0), c[std::size_t(i)]));
     }
     // 4. the nonlinear reset of the same map
     return NonlinearReset(std::move(f), n, m);

@@ -1,8 +1,8 @@
 // test_lean_parallel_hybrid_automaton - resets, transitions and parallel automata against CORALean
 //
-// The reset algebra of #622 is the oracle's in CORA.cpp's order: linearReset.lift (eye is the lift
-// of the empty reset), synchronize, resolve and nonlinearReset; nonlinearReset.lift, synchronize
-// and resolve tree for tree, and NonlinearReset::evaluate at points global.expr's values. A
+// linearReset.lift (eye is the lift of the empty reset) is the oracle's in CORA.cpp's order;
+// nonlinearReset.lift and resolve tree for tree, and NonlinearReset::evaluate at points
+// global.expr's values (the certificates of the other reset rows: test_lean_hybrid_resets). A
 // transition's lift and synchronize are polytope.lift and polytope.and of the guards with the
 // reset ops. Of a parallel automaton, merge_flows (linear), merge_transition_sets and
 // location_product are parallelHybridAutomaton.mergeFlows and mergeTransitionSets with the
@@ -17,21 +17,13 @@
 // Last update:   ---
 // Reviewed:      ---
 
-// ORACLE: hybridDynamics/@linearReset/eye.m
 // ORACLE: hybridDynamics/@linearReset/lift.m
-// ORACLE: hybridDynamics/@linearReset/nonlinearReset.m
-// ORACLE: hybridDynamics/@linearReset/resolve.m
-// ORACLE: hybridDynamics/@linearReset/synchronize.m
-// ORACLE: hybridDynamics/@nonlinearReset/lift.m
-// ORACLE: hybridDynamics/@nonlinearReset/resolve.m
-// ORACLE: hybridDynamics/@nonlinearReset/synchronize.m
 // ORACLE: hybridDynamics/@parallelHybridAutomaton/locationProduct.m
 // ORACLE: hybridDynamics/@parallelHybridAutomaton/mergeFlows.m
 // ORACLE: hybridDynamics/@parallelHybridAutomaton/mergeInvariants.m
 // ORACLE: hybridDynamics/@parallelHybridAutomaton/mergeTransitionSets.m
 // ORACLE: hybridDynamics/@parallelHybridAutomaton/reach.m
 // ORACLE: hybridDynamics/@transition/lift.m
-// ORACLE: hybridDynamics/@transition/synchronize.m
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
@@ -222,58 +214,7 @@ void aux_linear_lift(test::oracle::Random &rnd) {
     aux_check_reset("linearReset.eye", LinearReset::eye(3, 2), lean::call(req));
 }
 
-/// linearReset.synchronize of three resets, one without c.
-void aux_linear_synchronize(test::oracle::Random &rnd) {
-    const std::vector<LinearReset> resets{
-        LinearReset(rnd.matrix(3, 3), rnd.matrix(3, 2), rnd.point(3)),
-        LinearReset(rnd.matrix(3, 3), rnd.matrix(3, 2)),
-        LinearReset(rnd.matrix(3, 3), rnd.matrix(3, 2), rnd.point(3))};
-    for (const std::vector<int64_t> &ids : {std::vector<int64_t>{}, {0, 2}}) {
-        Json list = Json::array();
-        for (const LinearReset &r : resets) {
-            list.push(aux_reset(r));
-        }
-        Json req = aux_request("linearReset.synchronize");
-        req.set("resets", list).set("idStates", aux_ints(ids));
-        aux_check_reset("linearReset.synchronize", LinearReset::synchronize(resets, ids),
-                        lean::call(req));
-    }
-}
-
-/// linearReset.resolve: inputs bound to global inputs and to outputs of two components.
-void aux_linear_resolve(test::oracle::Random &rnd) {
-    const std::vector<Tensor> outputs{rnd.matrix(2, 4), rnd.matrix(1, 4)};
-    const std::vector<std::vector<std::vector<InputBind>>> cases{
-        {{{-1, 1}, {1, 0}}, {{0, 1}, {-1, 0}}},
-        {{{0, 0}}, {{1, 0}, {0, 1}, {-1, 2}}},
-        {{{0, 0}, {1, 0}}, {}}};
-    for (const auto &binds : cases) {
-        int64_t slots = 0;
-        for (const auto &comp : binds) {
-            slots += int64_t(comp.size());
-        }
-        const LinearReset r(rnd.matrix(4, 4), rnd.matrix(4, slots), rnd.point(4));
-        Json outs = Json::array();
-        for (const Tensor &C : outputs) {
-            outs.push(aux_wire(C));
-        }
-        Json req = aux_reset(r, aux_request("linearReset.resolve"));
-        req.set("outputs", outs).set("inputBinds", aux_binds(binds));
-        aux_check_reset("linearReset.resolve", r.resolve(outputs, binds), lean::call(req));
-    }
-}
-
-/// linearReset.nonlinearReset: the expressions A x + B u + c, a zero weight skipped.
-void aux_linear_nonlinear(test::oracle::Random &rnd) {
-    Tensor A = rnd.matrix(2, 3);
-    A = A.multiply(Tensor::from_data({1, 0, 1, 1, 1, 0}, {2, 3}));
-    const LinearReset r(A, rnd.matrix(2, 1), rnd.point(2));
-    Json req = aux_reset(r, aux_request("linearReset.nonlinearReset"));
-    aux_check_trees("linearReset.nonlinearReset", r.nonlinear_reset().expressions(),
-                    lean::call(req));
-}
-
-/// nonlinearReset.lift, synchronize and resolve tree for tree; evaluate at points.
+/// nonlinearReset.lift and resolve tree for tree; evaluate at points.
 void aux_nonlinear(test::oracle::Random &rnd) {
     // f(x, u) = (x0 u0 + x1, x1 - 2.5 x0) on two states and one input
     Program p;
@@ -288,20 +229,6 @@ void aux_nonlinear(test::oracle::Random &rnd) {
         aux_check_trees("nonlinearReset.lift", r.lift(4, 2, {2, 0}, {1}, identity).expressions(),
                         lean::call(req));
     }
-    // two resets of three states and one input, the identity on state 1
-    Program q;
-    const int y0 = q.var(0), y1 = q.var(1), y2 = q.var(2), v = q.var(3);
-    const std::vector<int> a{q.times(y0, y1), q.c(0.0), q.plus(y2, v)},
-        b{q.c(1.5), q.minus(y1, y0), q.times(v, v)};
-    const std::vector<NonlinearReset> two{NonlinearReset(aux_exprs(q, a), 3, 1),
-                                          NonlinearReset(aux_exprs(q, b), 3, 1)};
-    Json req = aux_request("nonlinearReset.synchronize");
-    req.set("program", q.steps)
-        .set("resets", Json::array().push(aux_steps(a)).push(aux_steps(b)))
-        .set("q", 3)
-        .set("idStates", aux_ints({1}));
-    aux_check_trees("nonlinearReset.synchronize",
-                    NonlinearReset::synchronize(two, {1}).expressions(), lean::call(req));
     // resolve: three slots, a global input and the outputs of two components on three states
     Program s;
     const int z0 = s.var(0), z1 = s.var(1), z2 = s.var(2), s0 = s.var(3), s1 = s.var(4),
@@ -587,9 +514,6 @@ int main() {
         return 0;
     }
     test::oracle::run("linearReset.lift", aux_linear_lift);
-    test::oracle::run("linearReset.synchronize", aux_linear_synchronize);
-    test::oracle::run("linearReset.resolve", aux_linear_resolve);
-    test::oracle::run("linearReset.nonlinearReset", aux_linear_nonlinear);
     test::oracle::run("nonlinearReset.lift", aux_nonlinear);
     test::oracle::run("transition.jump", aux_transitions);
     test::oracle::run("parallelHybridAutomaton.mergeFlows", aux_merges);

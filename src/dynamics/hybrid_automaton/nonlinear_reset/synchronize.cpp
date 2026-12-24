@@ -37,6 +37,7 @@
 
 #include <cstddef>
 #include <cstdint>
+#include <iterator>
 #include <utility>
 #include <vector>
 
@@ -58,11 +59,13 @@ std::vector<ResetShape> aux_shapes(const std::vector<NonlinearReset> &resets) {
     return shapes;
 }
 
-/// The q states: those of id_states keep their values, the others are 0.
-std::vector<Expr> aux_identity_part(int64_t q, const std::vector<int64_t> &id_states) {
-    std::vector<Expr> f(std::size_t(q), Expr(0.0));
-    for (const int64_t i : id_states) {
-        f[std::size_t(i)] = Expr::var(int(i));
+/// The sum of the resets component by component, nested to the right.
+std::vector<Expr> aux_sum(const std::vector<NonlinearReset> &resets) {
+    std::vector<Expr> f = resets.back().expressions();
+    for (auto r = std::next(resets.rbegin()); r != resets.rend(); ++r) {
+        for (std::size_t i = 0; i < f.size(); ++i) {
+            f[i] = r->expressions()[i] + f[i];
+        }
     }
     return f;
 }
@@ -80,13 +83,11 @@ NonlinearReset NonlinearReset::synchronize(const std::vector<NonlinearReset> &re
         priv_check_synchronize(aux_shapes(resets), id_states);
     }
 
-    // 1. the states that keep their values, the others 0
-    std::vector<Expr> f = aux_identity_part(resets.front().post_state_dim(), id_states);
-    // 2. plus every reset
-    for (const NonlinearReset &r : resets) {
-        for (std::size_t i = 0; i < f.size(); ++i) {
-            f[i] = f[i] + r.expressions()[i];
-        }
+    // 1. the sum of the resets
+    std::vector<Expr> f = aux_sum(resets);
+    // 2. the states that no component maps keep their values besides
+    for (const int64_t i : id_states) {
+        f[std::size_t(i)] = Expr::var(int(i)) + f[std::size_t(i)];
     }
     // 3. the joint reset
     return NonlinearReset(std::move(f), resets.front().pre_state_dim(), resets.front().input_dim());

@@ -2190,6 +2190,57 @@
    "theorems": [
     "Float.ZonoBundle.hPolytopeAll_contains"
    ]
+  },
+  "nonlinearReset.evaluateBox": {
+   "status": "proven",
+   "reason": "the handler runs `FloatModel.ofDynExpr`; `ofDynExpr_encloses` and `evaluate_mem_evaluateFloat` state that its box holds the reset over the boxes",
+   "lean": [
+    "NonlinearReset.FloatModel.ofDynExpr"
+   ],
+   "theorems": [
+    "NonlinearReset.FloatModel.ofDynExpr_encloses",
+    "NonlinearReset.evaluate_mem_evaluateFloat"
+   ]
+  },
+  "linearReset.nonlinearResetBox": {
+   "status": "proven",
+   "reason": "the handler runs `Transition.toNonlinearResetFloat`; `Transition.toNonlinearResetFloat_encloses` states that its box holds `A x + c` over the box",
+   "lean": [
+    "Transition.toNonlinearResetFloat"
+   ],
+   "theorems": [
+    "Transition.toNonlinearResetFloat_encloses"
+   ]
+  },
+  "nonlinearReset.liftBox": {
+   "status": "proven",
+   "reason": "the handler runs `NonlinearReset.FloatModel.lift`; `NonlinearReset.FloatModel.Encloses.lift` states that the composed float model encloses the composed reset",
+   "lean": [
+    "NonlinearReset.FloatModel.lift"
+   ],
+   "theorems": [
+    "NonlinearReset.FloatModel.Encloses.lift"
+   ]
+  },
+  "nonlinearReset.synchronizeBox": {
+   "status": "proven",
+   "reason": "the handler runs `NonlinearReset.FloatModel.synchronize`; `NonlinearReset.FloatModel.Encloses.synchronize` states that the composed float model encloses the composed reset",
+   "lean": [
+    "NonlinearReset.FloatModel.synchronize"
+   ],
+   "theorems": [
+    "NonlinearReset.FloatModel.Encloses.synchronize"
+   ]
+  },
+  "nonlinearReset.resolveBox": {
+   "status": "proven",
+   "reason": "the handler runs `NonlinearReset.FloatModel.resolve`; `NonlinearReset.FloatModel.Encloses.resolve` states that the composed float model encloses the composed reset",
+   "lean": [
+    "NonlinearReset.FloatModel.resolve"
+   ],
+   "theorems": [
+    "NonlinearReset.FloatModel.Encloses.resolve"
+   ]
   }
  },
  "trivial": {
@@ -2337,6 +2388,13 @@
   ]
  },
  "row_limits": {
+  "hybridDynamics/linearReset/synchronize": "resets with as many states after the jump as before",
+  "hybridDynamics/linearReset/nonlinearReset": "its values at points, for resets without inputs",
+  "hybridDynamics/nonlinearReset/evaluate": "at points, for expressions of sums, differences, products and quotients by a constant; not for sets",
+  "hybridDynamics/nonlinearReset/lift": "its values at points, for expressions of sums, differences, products and quotients by a constant",
+  "hybridDynamics/nonlinearReset/resolve": "its values at points, for expressions of sums, differences and products",
+  "hybridDynamics/nonlinearReset/synchronize": "its values at points, for expressions of sums, differences, products and quotients by a constant",
+  "hybridDynamics/transition/synchronize": "linear resets without inputs; the target is the caller's",
   "specification/fourValuedSignal/until": "the value at every time that is a double; a time of the until that is no double is stored as the double below it",
   "specification/kleeneSignal/until": "the value at every time that is a double; a time of the until that is no double is stored as the double below it",
   "specification/pointSegmentSignal/until": "the value at every time that is a double; a time of the until that is no double is stored as the double below it",

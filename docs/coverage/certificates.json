@@ -3978,7 +3978,6 @@
     "coracpp/expr/evalPoint",
     "coracpp/nonlinDASys/derivative_evaluation",
     "coracpp/nonlinearSys/derivative_evaluation",
-    "hybridDynamics/linearReset/eye",
     "hybridDynamics/parallelHybridAutomaton/locationProduct",
     "hybridDynamics/parallelHybridAutomaton/mergeInvariants"
    ]
@@ -4132,7 +4131,6 @@
    ],
    "rows": [
     "hybridDynamics/hybridAutomaton/reach",
-    "hybridDynamics/linearReset/eye",
     "hybridDynamics/location/guardIntersect",
     "hybridDynamics/location/reach",
     "hybridDynamics/parallelHybridAutomaton/locationProduct",
@@ -7765,51 +7763,52 @@
     "tests/global/oracle/test_lean_parallel_hybrid_automaton.cpp"
    ],
    "rows": [
-    "hybridDynamics/linearReset/eye",
     "hybridDynamics/linearReset/lift",
-    "hybridDynamics/nonlinearReset/lift",
     "hybridDynamics/parallelHybridAutomaton/locationProduct",
     "hybridDynamics/parallelHybridAutomaton/mergeInvariants",
     "hybridDynamics/transition/lift"
    ]
   },
-  "linearReset.nonlinearReset": {
-   "handler": "src/CORALean/Examples/Oracle/Ops/ResetOps.lean: handleLinearResetOp",
+  "linearReset.nonlinearResetBox": {
+   "handler": "src/CORALean/Examples/Oracle/Ops/ResetSoundOps.lean: handleLinearResetSoundOp",
    "lean": [
-    "LinearReset.nonlinearResetCora"
+    "Transition.toNonlinearResetFloat"
    ],
-   "theorems": [],
-   "status": "unproven",
-   "note": "no theorem about `LinearReset.nonlinearResetCora`",
-   "missing": "no theorem about `LinearReset.nonlinearResetCora`",
+   "theorems": [
+    {
+     "name": "CORALean.Transition.toNonlinearResetFloat_encloses",
+     "states": "encloses"
+    }
+   ],
+   "status": "proven",
+   "note": "the handler runs `Transition.toNonlinearResetFloat`; `Transition.toNonlinearResetFloat_encloses` states that its box holds `A x + c` over the box",
    "tests": [
-    "tests/global/oracle/test_lean_parallel_hybrid_automaton.cpp"
+    "tests/global/oracle/test_lean_hybrid_resets.cpp"
    ],
    "rows": [
     "hybridDynamics/linearReset/eye",
-    "hybridDynamics/linearReset/nonlinearReset",
-    "hybridDynamics/parallelHybridAutomaton/locationProduct",
-    "hybridDynamics/parallelHybridAutomaton/mergeInvariants"
+    "hybridDynamics/linearReset/nonlinearReset"
    ]
   },
-  "linearReset.resolve": {
-   "handler": "src/CORALean/Examples/Oracle/Ops/ResetOps.lean: handleLinearResetOp",
+  "linearReset.resolveSound": {
+   "handler": "src/CORALean/Examples/Oracle/Ops/ResetSoundOps.lean: handleLinearResetSoundOp",
    "lean": [
-    "LinearReset.resolveCora"
+    "LinearReset.resolveFloat"
    ],
-   "theorems": [],
-   "status": "unproven",
-   "note": "no theorem about `LinearReset.resolveCora`",
-   "missing": "no theorem about `LinearReset.resolveCora`",
+   "theorems": [
+    {
+     "name": "CORALean.LinearReset.resolveFloat_outer",
+     "states": "encloses (outer)"
+    }
+   ],
+   "status": "proven",
    "tests": [
-    "tests/global/oracle/test_lean_parallel_hybrid_automaton.cpp"
+    "tests/global/oracle/test_lean_hybrid_resets.cpp"
    ],
    "rows": [
     "hybridDynamics/linearReset/eye",
     "hybridDynamics/linearReset/resolve",
-    "hybridDynamics/nonlinearReset/resolve",
-    "hybridDynamics/parallelHybridAutomaton/locationProduct",
-    "hybridDynamics/parallelHybridAutomaton/mergeInvariants"
+    "hybridDynamics/nonlinearReset/resolve"
    ]
   },
   "linearReset.synchronize": {
@@ -7825,11 +7824,33 @@
     "tests/global/oracle/test_lean_parallel_hybrid_automaton.cpp"
    ],
    "rows": [
+    "hybridDynamics/parallelHybridAutomaton/locationProduct",
+    "hybridDynamics/parallelHybridAutomaton/mergeInvariants"
+   ]
+  },
+  "linearReset.synchronizeSound": {
+   "handler": "src/CORALean/Examples/Oracle/Ops/ResetSoundOps.lean: handleLinearResetSoundOp",
+   "lean": [
+    "LinearReset.synchronizeFloat"
+   ],
+   "theorems": [
+    {
+     "name": "CORALean.LinearReset.synchronizeFloat_offset_outer",
+     "states": "encloses (outer)"
+    },
+    {
+     "name": "CORALean.LinearReset.synchronizeFloat_outer",
+     "states": "encloses (outer)"
+    }
+   ],
+   "status": "proven",
+   "tests": [
+    "tests/global/oracle/test_lean_hybrid_resets.cpp"
+   ],
+   "rows": [
     "hybridDynamics/linearReset/eye",
     "hybridDynamics/linearReset/synchronize",
     "hybridDynamics/nonlinearReset/synchronize",
-    "hybridDynamics/parallelHybridAutomaton/locationProduct",
-    "hybridDynamics/parallelHybridAutomaton/mergeInvariants",
     "hybridDynamics/transition/synchronize"
    ]
   },
@@ -10288,6 +10309,31 @@
     "coracpp/nonlinDASys/reach"
    ]
   },
+  "nonlinearReset.evaluateBox": {
+   "handler": "src/CORALean/Examples/Oracle/Ops/ResetSoundOps.lean: handleNonlinearResetBoxOp",
+   "lean": [
+    "NonlinearReset.FloatModel.ofDynExpr"
+   ],
+   "theorems": [
+    {
+     "name": "CORALean.NonlinearReset.FloatModel.ofDynExpr_encloses",
+     "states": "encloses"
+    },
+    {
+     "name": "CORALean.NonlinearReset.evaluate_mem_evaluateFloat",
+     "states": "encloses (membership)"
+    }
+   ],
+   "status": "proven",
+   "note": "the handler runs `FloatModel.ofDynExpr`; `ofDynExpr_encloses` and `evaluate_mem_evaluateFloat` state that its box holds the reset over the boxes",
+   "tests": [
+    "tests/global/oracle/test_lean_hybrid_resets.cpp"
+   ],
+   "rows": [
+    "hybridDynamics/linearReset/eye",
+    "hybridDynamics/nonlinearReset/evaluate"
+   ]
+  },
   "nonlinearReset.lift": {
    "handler": "src/CORALean/Examples/Oracle/Ops/ResetOps.lean: handleNonlinearResetOp",
    "lean": [
@@ -10301,12 +10347,31 @@
     "tests/global/oracle/test_lean_parallel_hybrid_automaton.cpp"
    ],
    "rows": [
-    "hybridDynamics/linearReset/eye",
     "hybridDynamics/linearReset/lift",
-    "hybridDynamics/nonlinearReset/lift",
     "hybridDynamics/parallelHybridAutomaton/locationProduct",
     "hybridDynamics/parallelHybridAutomaton/mergeInvariants",
     "hybridDynamics/transition/lift"
+   ]
+  },
+  "nonlinearReset.liftBox": {
+   "handler": "src/CORALean/Examples/Oracle/Ops/ResetSoundOps.lean: handleNonlinearResetBoxOp",
+   "lean": [
+    "NonlinearReset.FloatModel.lift"
+   ],
+   "theorems": [
+    {
+     "name": "CORALean.NonlinearReset.FloatModel.Encloses.lift",
+     "states": "states the result"
+    }
+   ],
+   "status": "proven",
+   "note": "the handler runs `NonlinearReset.FloatModel.lift`; `NonlinearReset.FloatModel.Encloses.lift` states that the composed float model encloses the composed reset",
+   "tests": [
+    "tests/global/oracle/test_lean_hybrid_resets.cpp"
+   ],
+   "rows": [
+    "hybridDynamics/linearReset/eye",
+    "hybridDynamics/nonlinearReset/lift"
    ]
   },
   "nonlinearReset.resolve": {
@@ -10322,31 +10387,52 @@
     "tests/global/oracle/test_lean_parallel_hybrid_automaton.cpp"
    ],
    "rows": [
-    "hybridDynamics/linearReset/eye",
-    "hybridDynamics/linearReset/resolve",
-    "hybridDynamics/nonlinearReset/resolve",
     "hybridDynamics/parallelHybridAutomaton/locationProduct",
     "hybridDynamics/parallelHybridAutomaton/mergeInvariants"
    ]
   },
-  "nonlinearReset.synchronize": {
-   "handler": "src/CORALean/Examples/Oracle/Ops/ResetOps.lean: handleNonlinearResetOp",
+  "nonlinearReset.resolveBox": {
+   "handler": "src/CORALean/Examples/Oracle/Ops/ResetSoundOps.lean: handleNonlinearResetBoxOp",
    "lean": [
-    "NonlinearReset.synchronizeCora"
+    "NonlinearReset.FloatModel.resolve"
    ],
-   "theorems": [],
-   "status": "unproven",
-   "note": "no theorem about `NonlinearReset.synchronizeCora`",
-   "missing": "no theorem about `NonlinearReset.synchronizeCora`",
+   "theorems": [
+    {
+     "name": "CORALean.NonlinearReset.FloatModel.Encloses.resolve",
+     "states": "states the result"
+    }
+   ],
+   "status": "proven",
+   "note": "the handler runs `NonlinearReset.FloatModel.resolve`; `NonlinearReset.FloatModel.Encloses.resolve` states that the composed float model encloses the composed reset",
    "tests": [
-    "tests/global/oracle/test_lean_parallel_hybrid_automaton.cpp"
+    "tests/global/oracle/test_lean_hybrid_resets.cpp"
+   ],
+   "rows": [
+    "hybridDynamics/linearReset/eye",
+    "hybridDynamics/linearReset/resolve",
+    "hybridDynamics/nonlinearReset/resolve"
+   ]
+  },
+  "nonlinearReset.synchronizeBox": {
+   "handler": "src/CORALean/Examples/Oracle/Ops/ResetSoundOps.lean: handleNonlinearResetBoxOp",
+   "lean": [
+    "NonlinearReset.FloatModel.synchronize"
+   ],
+   "theorems": [
+    {
+     "name": "CORALean.NonlinearReset.FloatModel.Encloses.synchronize",
+     "states": "states the result"
+    }
+   ],
+   "status": "proven",
+   "note": "the handler runs `NonlinearReset.FloatModel.synchronize`; `NonlinearReset.FloatModel.Encloses.synchronize` states that the composed float model encloses the composed reset",
+   "tests": [
+    "tests/global/oracle/test_lean_hybrid_resets.cpp"
    ],
    "rows": [
     "hybridDynamics/linearReset/eye",
     "hybridDynamics/linearReset/synchronize",
     "hybridDynamics/nonlinearReset/synchronize",
-    "hybridDynamics/parallelHybridAutomaton/locationProduct",
-    "hybridDynamics/parallelHybridAutomaton/mergeInvariants",
     "hybridDynamics/transition/synchronize"
    ]
   },
@@ -10691,7 +10777,6 @@
     "tests/global/oracle/test_lean_parallel_hybrid_automaton.cpp"
    ],
    "rows": [
-    "hybridDynamics/linearReset/eye",
     "hybridDynamics/parallelHybridAutomaton/locationProduct",
     "hybridDynamics/parallelHybridAutomaton/mergeFlows",
     "hybridDynamics/parallelHybridAutomaton/mergeInvariants"
@@ -10710,7 +10795,6 @@
     "tests/global/oracle/test_lean_parallel_hybrid_automaton.cpp"
    ],
    "rows": [
-    "hybridDynamics/linearReset/eye",
     "hybridDynamics/parallelHybridAutomaton/locationProduct",
     "hybridDynamics/parallelHybridAutomaton/mergeInvariants",
     "hybridDynamics/parallelHybridAutomaton/mergeTransitionSets"
@@ -15992,10 +16076,31 @@
    ],
    "rows": [
     "hybridDynamics/linearReset/evaluate",
-    "hybridDynamics/linearReset/eye",
     "hybridDynamics/location/instantReset",
     "hybridDynamics/parallelHybridAutomaton/locationProduct",
     "hybridDynamics/parallelHybridAutomaton/mergeInvariants"
+   ]
+  },
+  "transition.synchronizeSound": {
+   "handler": "src/CORALean/Examples/Oracle/Ops/ResetSoundOps.lean: handleTransitionSoundOp",
+   "lean": [
+    "Transition.synchronizeFloat"
+   ],
+   "theorems": [
+    {
+     "name": "CORALean.Transition.synchronizeFloat_encloses",
+     "states": "encloses"
+    }
+   ],
+   "status": "proven",
+   "tests": [
+    "tests/global/oracle/test_lean_hybrid_resets.cpp"
+   ],
+   "rows": [
+    "hybridDynamics/linearReset/eye",
+    "hybridDynamics/linearReset/synchronize",
+    "hybridDynamics/nonlinearReset/synchronize",
+    "hybridDynamics/transition/synchronize"
    ]
   },
   "zonoBundle.and": {
@@ -20481,6 +20586,90 @@
     }
    }
   },
+  "tests/global/oracle/test_lean_hybrid_resets.cpp": {
+   "ops": [
+    "linearReset.nonlinearResetBox",
+    "linearReset.resolveSound",
+    "linearReset.synchronizeSound",
+    "nonlinearReset.evaluateBox",
+    "nonlinearReset.liftBox",
+    "nonlinearReset.resolveBox",
+    "nonlinearReset.synchronizeBox",
+    "transition.synchronizeSound"
+   ],
+   "certified": true,
+   "rows": {
+    "hybridDynamics/linearReset/eye": {
+     "ops": [
+      "linearReset.nonlinearResetBox",
+      "linearReset.resolveSound",
+      "linearReset.synchronizeSound",
+      "nonlinearReset.evaluateBox",
+      "nonlinearReset.liftBox",
+      "nonlinearReset.resolveBox",
+      "nonlinearReset.synchronizeBox",
+      "transition.synchronizeSound"
+     ],
+     "certified": true
+    },
+    "hybridDynamics/linearReset/nonlinearReset": {
+     "ops": [
+      "linearReset.nonlinearResetBox"
+     ],
+     "certified": true
+    },
+    "hybridDynamics/linearReset/resolve": {
+     "ops": [
+      "linearReset.resolveSound",
+      "nonlinearReset.resolveBox"
+     ],
+     "certified": true
+    },
+    "hybridDynamics/linearReset/synchronize": {
+     "ops": [
+      "linearReset.synchronizeSound",
+      "nonlinearReset.synchronizeBox",
+      "transition.synchronizeSound"
+     ],
+     "certified": true
+    },
+    "hybridDynamics/nonlinearReset/evaluate": {
+     "ops": [
+      "nonlinearReset.evaluateBox"
+     ],
+     "certified": true
+    },
+    "hybridDynamics/nonlinearReset/lift": {
+     "ops": [
+      "nonlinearReset.liftBox"
+     ],
+     "certified": true
+    },
+    "hybridDynamics/nonlinearReset/resolve": {
+     "ops": [
+      "linearReset.resolveSound",
+      "nonlinearReset.resolveBox"
+     ],
+     "certified": true
+    },
+    "hybridDynamics/nonlinearReset/synchronize": {
+     "ops": [
+      "linearReset.synchronizeSound",
+      "nonlinearReset.synchronizeBox",
+      "transition.synchronizeSound"
+     ],
+     "certified": true
+    },
+    "hybridDynamics/transition/synchronize": {
+     "ops": [
+      "linearReset.synchronizeSound",
+      "nonlinearReset.synchronizeBox",
+      "transition.synchronizeSound"
+     ],
+     "certified": true
+    }
+   }
+  },
   "tests/global/oracle/test_lean_interval_abs.cpp": {
    "ops": [
     "interval.abs"
@@ -24301,80 +24490,19 @@
     "global.expr",
     "hybridAutomaton.reach",
     "linearReset.lift",
-    "linearReset.nonlinearReset",
-    "linearReset.resolve",
     "linearReset.synchronize",
     "nonlinearReset.lift",
     "nonlinearReset.resolve",
-    "nonlinearReset.synchronize",
     "parallelHybridAutomaton.mergeFlows",
     "parallelHybridAutomaton.mergeTransitionSets",
     "transition.jump"
    ],
    "certified": false,
    "rows": {
-    "hybridDynamics/linearReset/eye": {
-     "ops": [
-      "global.expr",
-      "hybridAutomaton.reach",
-      "linearReset.lift",
-      "linearReset.nonlinearReset",
-      "linearReset.resolve",
-      "linearReset.synchronize",
-      "nonlinearReset.lift",
-      "nonlinearReset.resolve",
-      "nonlinearReset.synchronize",
-      "parallelHybridAutomaton.mergeFlows",
-      "parallelHybridAutomaton.mergeTransitionSets",
-      "transition.jump"
-     ],
-     "certified": false
-    },
     "hybridDynamics/linearReset/lift": {
      "ops": [
       "linearReset.lift",
       "nonlinearReset.lift"
-     ],
-     "certified": false
-    },
-    "hybridDynamics/linearReset/nonlinearReset": {
-     "ops": [
-      "linearReset.nonlinearReset"
-     ],
-     "certified": false
-    },
-    "hybridDynamics/linearReset/resolve": {
-     "ops": [
-      "linearReset.resolve",
-      "nonlinearReset.resolve"
-     ],
-     "certified": false
-    },
-    "hybridDynamics/linearReset/synchronize": {
-     "ops": [
-      "linearReset.synchronize",
-      "nonlinearReset.synchronize"
-     ],
-     "certified": false
-    },
-    "hybridDynamics/nonlinearReset/lift": {
-     "ops": [
-      "linearReset.lift",
-      "nonlinearReset.lift"
-     ],
-     "certified": false
-    },
-    "hybridDynamics/nonlinearReset/resolve": {
-     "ops": [
-      "linearReset.resolve",
-      "nonlinearReset.resolve"
-     ],
-     "certified": false
-    },
-    "hybridDynamics/nonlinearReset/synchronize": {
-     "ops": [
-      "linearReset.synchronize",
-      "nonlinearReset.synchronize"
      ],
      "certified": false
     },
@@ -24383,12 +24511,9 @@
       "global.expr",
       "hybridAutomaton.reach",
       "linearReset.lift",
-      "linearReset.nonlinearReset",
-      "linearReset.resolve",
       "linearReset.synchronize",
       "nonlinearReset.lift",
       "nonlinearReset.resolve",
-      "nonlinearReset.synchronize",
       "parallelHybridAutomaton.mergeFlows",
       "parallelHybridAutomaton.mergeTransitionSets",
       "transition.jump"
@@ -24406,12 +24531,9 @@
       "global.expr",
       "hybridAutomaton.reach",
       "linearReset.lift",
-      "linearReset.nonlinearReset",
-      "linearReset.resolve",
       "linearReset.synchronize",
       "nonlinearReset.lift",
       "nonlinearReset.resolve",
-      "nonlinearReset.synchronize",
       "parallelHybridAutomaton.mergeFlows",
       "parallelHybridAutomaton.mergeTransitionSets",
       "transition.jump"
@@ -24434,13 +24556,6 @@
      "ops": [
       "linearReset.lift",
       "nonlinearReset.lift"
-     ],
-     "certified": false
-    },
-    "hybridDynamics/transition/synchronize": {
-     "ops": [
-      "linearReset.synchronize",
-      "nonlinearReset.synchronize"
      ],
      "certified": false
     }
