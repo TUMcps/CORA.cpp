@@ -82,6 +82,10 @@ class ZonoBundle {
     std::pair<ZonoBundle, ZonoBundle> split(const Tensor &Lambda, const Interval &B,
                                             int64_t j) const;
 
+    /// CORA's reduceCombined "methC" and shrink (`zonoBundle.reduceCombined`, `.shrink`).
+    Zonotope reduce_combined() const;
+    ZonoBundle shrink() const;
+
     /// The bundle with the zonotope at the index replaced.
     ZonoBundle replace(int64_t index, const Zonotope &Z) const;
 

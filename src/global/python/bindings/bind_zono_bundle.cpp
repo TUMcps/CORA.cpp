@@ -258,6 +258,9 @@ void bind_zono_bundle(py::module_ &m) {
              docs::ZonoBundle_rand_point_int64t_string_Rng)
         .def("reduce", &aux_reduce, py::arg("order") = 1, py::arg("method") = "girard",
              docs::ZonoBundle_reduce)
+        .def("reduce_combined", &ZonoBundle::reduce_combined, py::arg("method") = "methC",
+             docs::ZonoBundle_reduce_combined)
+        .def("shrink", &ZonoBundle::shrink, docs::ZonoBundle_shrink)
         .def("replace", &ZonoBundle::replace, py::arg("index"), py::arg("Z"),
              docs::ZonoBundle_replace)
         .def("representsa", &ZonoBundle::representsa, py::arg("type"), py::arg("tol") = py::none(),
