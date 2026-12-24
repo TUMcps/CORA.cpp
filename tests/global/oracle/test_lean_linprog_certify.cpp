@@ -324,6 +324,30 @@ void aux_special() {
     aux_compare("crossed bounds", crossed, {{1.0, 1.0}});
     LinProg none;
     aux_compare("no variable", none, {{}});
+    // x = -3 by its bounds against the row x >= -2: the solver's point lies above the upper bound
+    LinProg beyond;
+    beyond.n = 1;
+    beyond.Aineq = {0.0, -1.0};
+    beyond.bineq = {1e8, 2.0};
+    beyond.lb = {-3.0};
+    beyond.ub = {-3.0};
+    aux_compare("a point above its upper bound only", beyond, {{1.0}});
+    // no point, and a Farkas value of exactly 0 proves nothing
+    LinProg farkas;
+    farkas.n = 2;
+    farkas.Aineq = {7.0, 7.0};
+    farkas.bineq = {0.0};
+    farkas.Aeq = {0.0, -3.0};
+    farkas.beq = {1.0};
+    farkas.lb = {1.0, -kInf};
+    farkas.ub = {kInf, kInf};
+    aux_compare("a Farkas value of 0", farkas, {{1.0, -0.080063779797710732}});
+    // the bounds 0.001 and 7 sum to no double: the rounded value must stay on its side
+    LinProg sum;
+    sum.n = 2;
+    sum.lb = {0.001, 7.0};
+    sum.ub = {kInf, 10.0};
+    aux_compare("a bound that is no double", sum, {{1.0, 1.0}, {-1.0, -1.0}});
 }
 
 /// The box programs of a polygon and a polytope of a zonotope (test_plot_cont_set) whose facets

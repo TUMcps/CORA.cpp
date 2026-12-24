@@ -117,6 +117,24 @@ int main() {
                                 .matrix_transpose());
             oracle::check(Zz.compact("zeros", 0.0), lean::Zonotope(Zz).compact("zeros", 0.0));
         }
+        // generators with a zero entry and a short one stay, at tolerance 0 and at the default
+        const Zonotope sparse(Tensor({0.0, 0.0}),
+                              Tensor({{1.0, 0.0}, {0.0, 0.0}, {0.0, 2.0}, {0.03, 0.04}}));
+        oracle::check(sparse.compact("zeros", 0.0), lean::Zonotope(sparse).compact("zeros", 0.0));
+        oracle::check(sparse.compact(), lean::Zonotope(sparse).compact("zeros", 0.0));
+        // a batch keeps a generator that one member has, the other member a zero there
+        const Zonotope full = rnd.zonotope(2, 2);
+        const Tensor &G = full.generators();
+        const Zonotope batch(
+            Tensor::concat({full.center().expand_dims(0), full.center().expand_dims(0)}, 0),
+            Tensor::concat(
+                {G.expand_dims(0),
+                 Tensor::concat({G.slice(0, 0, 1), G.slice(0, 1, 2) * 0.0}, 0).expand_dims(0)},
+                0));
+        const Zonotope kept = batch.compact("zeros", 0.0);
+        oracle::check(Zonotope(kept.center().slice(0, 0, 1).squeeze(0),
+                               kept.generators().slice(0, 0, 1).squeeze(0)),
+                      lean::Zonotope(full).compact("zeros", 0.0));
     });
     oracle::run("zonotope.constrSat", [&](oracle::Random &rnd) {
         for (const auto &[n, m] : sizes) {

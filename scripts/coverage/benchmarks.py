@@ -51,6 +51,7 @@ HERE = Path(__file__).resolve().parent
 
 sys.path.insert(0, str(HERE))
 
+import certified_lines  # noqa: E402
 import coverage as cov  # noqa: E402
 
 
@@ -276,7 +277,7 @@ def summarize(measured, status, groups, root, lean=None, apart=None):
     return out
 
 
-def line_counts(measured, status, groups, root, lean=None, apart=None):
+def line_counts(measured, status, groups, root, lean=None, apart=None, evidence=None):
     """`{status: lines, "suggestions": n, "left_out": n, "excluded": {kind: n}, "untagged": n}`: the executed lines
     (a line once) by the worst status of the rows that their file's tags name (`// CORA:`, `// CORA.cpp:`)."""
     # by kind: the files of an excluded kind; left_out: files with excluded rows only; untagged: files with none
@@ -290,7 +291,7 @@ def line_counts(measured, status, groups, root, lean=None, apart=None):
     implemented = implemented_rows(root, groups)
     executed = {key for name in union if name.endswith(".cpp") for key in file_rows(root, name, groups)}
     out = {s: 0 for s in cov.STATUSES}
-    out.update({"suggestions": 0, "untagged": 0, "left_out": 0, "excluded": {}})
+    out.update({"suggestions": 0, "untagged": 0, "left_out": 0, "excluded": {}, "not_run": 0, "open_miss": 0})
     for name, numbers in union.items():
         # a suggestion is in neither numerator nor denominator, whatever its status
         if name in suggested:
@@ -321,7 +322,13 @@ def line_counts(measured, status, groups, root, lean=None, apart=None):
             continue
         # the worst status: the first of `cov.STATUSES` (todo, ..., oracle)
         worst = min(states, key=cov.STATUSES.index)
-        out[worst] += len(numbers)
+        # a proven line without the `evidence` of certified_lines.py: "not_run" or "open_miss"
+        if worst == "oracle" and evidence:
+            for line in numbers:
+                state = evidence.state(name, line)
+                out["oracle" if state == "certified" else state] += 1
+        else:
+            out[worst] += len(numbers)
     out["excluded"] = dict(sorted(out["excluded"].items()))
     return out
 
@@ -358,37 +365,41 @@ def lines_by_category(root, measured, status, groups, lean=None, apart=None):
     """`{category: {"instances": n, **line_counts}}` for AFF, NLN, AINNCS (from the measured ARCH instances)
     and VNN-COMP (the instances of docs/coverage/vnncomp.json), the executed lines counted once per category."""
     which = categories(list(measured), root)
+    evidence = certified_lines.load(root)
     out = {}
     for category in CATEGORIES:
         done = {k: m for k, m in measured.items() if which[k] == category and "lines" in m}
-        out[category] = {"instances": len(done), **line_counts(done, status, groups, root, lean, apart)}
+        out[category] = {"instances": len(done), **line_counts(done, status, groups, root, lean, apart, evidence)}
     vnn = cov.load_json(Path(root) / cov.FOLDER / "vnncomp.json").get("instances", {})
     done = {k: m for k, m in vnn.items() if "lines" in m}
     if done:
-        out[VNN] = {"instances": len(done), **line_counts(done, status, groups, root, lean, apart)}
+        out[VNN] = {"instances": len(done), **line_counts(done, status, groups, root, lean, apart, evidence)}
     return out
 
 
 def render_lines(table):
     """The section of docs/coverage/benchmarks.md with the executed source lines per category."""
     # the counted lines by status, then the lines of the excluded kinds
-    head = ["category", "instances", "counted lines", "oracle", "property", "ported", "untested", "todo",
-            "suggestions", "left out"]
+    head = ["category", "instances", "counted lines", "certified", "proven, not run", "open miss", "property",
+            "ported", "untested", "todo", "suggestions", "left out"]
     lines = ["## Executed source lines, by status", "",
              "The lines of `src/` and `include/` that the instances of a category execute (a line once), by the "
              "worst status of the rows that their file's tags name (`// CORA:`, private functions of CORA "
              "included; `// CORA.cpp:`, the ledger of CORA.cpp's own algorithms and solvers). This is panel (b) "
-             "of the status figure of the paper. `suggestions`: files whose answers other code checks, property tested "
-             "and not counted ([coracpp-algorithms.md](coracpp-algorithms.md)). `left out`: files with only rows that "
+             "of the status figure of the paper. `certified`: a theorem covers the row, a bit-exact certificate test "
+             "on lean runs the line, and its function has no open known miss (`certified_lines.py`); `proven, not "
+             "run` and `open miss`: proven rows without the second or the third. `suggestions`: files whose answers "
+             "other code checks, property tested and not counted ([coracpp-algorithms.md](coracpp-algorithms.md)). "
+             "`left out`: files with only rows that "
              "are out of scope, plumbing or not comparable with CORALean. The kinds that are not counted are listed "
              "below.", "",
              "| " + " | ".join(head) + " |", "|" + "---|" * len(head)]
     # one line per category, then the table of the excluded kinds
     kinds = sorted({k for c in table.values() for k in c["excluded"]})
     for name, c in table.items():
-        counted = sum(c[s] for s in cov.STATUSES)
-        lines.append(f"| {name} | {c['instances']} | {counted} | " +
-                     " | ".join(str(c[s]) for s in ("oracle", "property", "ported", "untested", "todo")) +
+        # in the order of `head`
+        numbers = [c[s] for s in ("oracle", "not_run", "open_miss", "property", "ported", "untested", "todo")]
+        lines.append(f"| {name} | {c['instances']} | {sum(numbers)} | " + " | ".join(map(str, numbers)) +
                      f" | {c['suggestions']} | {c['left_out']} |")
     lines += ["", "### Lines that are not counted, by kind", "",
               "| category | " + " | ".join(kinds) + " | untagged |", "|" + "---|" * (len(kinds) + 2)]

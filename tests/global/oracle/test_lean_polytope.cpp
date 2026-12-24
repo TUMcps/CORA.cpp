@@ -169,6 +169,11 @@ int main() {
         oracle::check(P.contains(near), lean::Polytope(P).contains(near));
         // hulls
         oracle::check(P.contains(far), lean::Polytope(P).contains(far));
+        // the empty polytope holds no box but the empty one, which every polytope holds
+        const Polytope none = Polytope::empty(3);
+        const Interval empty = Interval::empty(3);
+        oracle::check(none.contains(inside), lean::Polytope(none).contains(inside));
+        oracle::check(P.contains(empty), lean::Polytope(P).contains(empty));
     });
     // points of the halfspace form, on a face of the box and one double to either side: exact
     oracle::run("polytope.containsPoint", [](oracle::Random &rnd) {

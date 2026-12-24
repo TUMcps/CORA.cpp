@@ -141,6 +141,11 @@ int main() {
         const Zonotope Z = rnd.zonotope(3, 4);
         aux_compare("a zero output", Z,
                     {rnd.matrix(3, 3), Tensor::zeros({3, 3}), rnd.matrix(3, 3)});
+        // nonzero matrices whose entries sum to 0
+        aux_compare("zero sums", Z,
+                    {Tensor({{1.0, 0.0, 0.0}, {0.0, -1.0, 0.0}, {0.0, 0.0, 0.0}}),
+                     Tensor({{0.0, 1.0, 0.0}, {-1.0, 0.0, 0.0}, {0.0, 0.0, 0.0}}),
+                     rnd.matrix(3, 3)});
         // a step of the traffic scenario (TRAF22) and of Robertson (ROBE25_1)
         aux_recorded("TRAF22");
         aux_recorded("ROBE25_1");

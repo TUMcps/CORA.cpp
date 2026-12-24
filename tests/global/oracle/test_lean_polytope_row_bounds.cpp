@@ -22,6 +22,7 @@
 #include "cora/global/oracle/con_poly_zono.h"
 #include "cora/global/oracle/interval.h"
 #include "cora/global/oracle/oracle.h"
+#include "cora/global/oracle/polytope.h"
 #include "cora/global/oracle/specification.h"
 #include "cora/global/oracle/tensor.h"
 #include "cora/global/oracle/zonotope.h"
@@ -203,6 +204,13 @@ int main() {
                                       "constrained polynomial zonotope " + at, proved, total);
                 }
             }
+        }
+        // an equality: a box on the hyperplane x1 = 1/2 lies on it, and on no other
+        const Interval flat(Tensor({0.5, 0.0}), Tensor({0.5, 1.0}));
+        for (const double at : {0.25, 0.5, 0.75}) {
+            const Polytope P(Tensor({{0.0, 1.0}}), Tensor::from_data({2.0}, {1}),
+                             Tensor({{1.0, 0.0}}), Tensor::from_data({at}, {1}));
+            oracle::check(P.contains(flat), lean::Polytope(P).contains(flat));
         }
         test::check(proved > 0 && proved < total, "the oracle proves some cases and not others");
     });

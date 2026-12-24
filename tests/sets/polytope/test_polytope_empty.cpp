@@ -48,6 +48,16 @@ void properties(const std::string &b) {
     check(P.interval().is_empty(), b + ": its interval enclosure is empty");
 }
 
+/// A zero row with a negative offset has no solution, however small the offset: below the solver's
+/// tolerances only the reading of the row finds it.
+void zero_rows(const std::string &b) {
+    const Polytope below(Tensor({{1.0, 0.0}, {0.0, 0.0}}), Tensor({1.0, -1e-300}));
+    check(below.representsa("emptySet"), b + ": 0 <= -1e-300 has no point");
+    const Polytope unequal(Tensor({{1.0, 0.0}}), Tensor::from_data({1.0}, {1}),
+                           Tensor({{0.0, 0.0}}), Tensor::from_data({-1e-300}, {1}));
+    check(unequal.representsa("emptySet"), b + ": 0 = -1e-300 has no point");
+}
+
 /// A negative dimension is refused; with the checks off the dimension is still valid.
 void refusals() {
     check(test::raises([] { Polytope::empty(-1); }, Error::wrong_value),
@@ -65,6 +75,7 @@ int main() {
     test::for_each_backend([](const std::string &b) {
         empty_set(b);
         properties(b);
+        zero_rows(b);
     });
     refusals();
     return test::finish("polytope empty");

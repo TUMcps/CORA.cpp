@@ -1,19 +1,17 @@
 // test_lean_nn_order_k - the layers of order k against the CORALean oracle, bit for bit
 //
-// The powers of one neuron (priv_eval_poly, priv_power_exponents) against the oracle's
-// polyZonotope.evalPowers on random rows of orders 1 to 5, with and without independent
-// generators and with repeated exponents; then the layer of order k (priv_layer_poly, the errors
-// as independent generators, no generator limit) against the oracle's layer "poly", given the fits
-// CORA.cpp computes (CORA's fits are data to CORALean, so is their error d): random sets through
-// sigmoid, tanh and ReLU at every poly_method (the largest set in the long tier), the neurons of
-// one layer at different orders. The oracle keeps the generators that are zero (the padded powers,
-// the merged columns that cancel, the errors of radius 0), CORA.cpp drops them: they are dropped
-// from its answer before the comparison, every other column is compared in its order. Only the
-// oracle's zero columns go (their exponents with them): a zero column of CORA.cpp fails.
+// The powers of one neuron (priv_eval_poly) against polyZonotope.evalPowers at orders 1 to 5; the
+// layer of order k (priv_layer_poly, the errors as independent generators) against the oracle's
+// layer "poly" at every poly_method (the largest set in the long tier), the neurons at one order or
+// at several; NeuralNetwork::evaluate with the orders of NnOptions (one for all neurons, one per
+// neuron, a count that fits neither: the largest). The fits and their errors are data to CORALean:
+// the test takes the range of every neuron itself and fits the activation on it (priv_approx_poly);
+// nothing of the layer's result reaches the oracle. The oracle keeps the generators that are zero,
+// CORA.cpp drops them: only the oracle's go before the comparison of a layer, with their exponents.
 
-// Authors:       Claude Opus 5.5
+// Authors:       Claude Opus 5.5, Claude Opus 5.6
 // Written:       16-November-2026
-// Last update:   09-December-2026
+// Last update:   24-December-2026
 // Reviewed:      ---
 
 // ORACLE: nn/layers/nonlinear/@nnActivationLayer/evaluatePolyZonotopeNeuron.m
@@ -25,6 +23,11 @@
 #include "cora/global/oracle/poly_zonotope.h"
 #include "cora/global/tensor/tensor.h"
 #include "cora/nn/layer/layer.h"
+#include "cora/nn/layer/linear/linear.h"
+#include "cora/nn/layer/nonlinear/relu.h"
+#include "cora/nn/layer/nonlinear/sigmoid.h"
+#include "cora/nn/layer/nonlinear/tanh.h"
+#include "cora/nn/neural_network/neural_network.h"
 #include "cora/nn/neural_network/options/nn_options.h"
 #include "cora/sets/poly_zonotope/poly_zonotope.h"
 #include "nn/neural_network/private/priv_activation_poly.h"
@@ -34,9 +37,12 @@
 #include "testing.h"
 
 #include <algorithm>
+#include <cmath>
 #include <cstddef>
 #include <cstdint>
+#include <numeric>
 #include <string>
+#include <utility>
 #include <vector>
 
 using namespace cora;
@@ -152,6 +158,23 @@ PolyZonotope aux_nonzero(const PolyZonotope &P) {
             cora::sets::detail::Verbatim{}};
 }
 
+/// The set without its zero generators, the dependent ones sorted by their exponents (evaluate puts
+/// those of the input first).
+PolyZonotope aux_by_exponents(const PolyZonotope &P) {
+    const PolyZonotope X = aux_nonzero(P);
+    std::vector<int64_t> order(X.exponents().size());
+    std::iota(order.begin(), order.end(), int64_t(0));
+    std::sort(order.begin(), order.end(), [&](int64_t a, int64_t b) {
+        return X.exponents()[std::size_t(a)] < X.exponents()[std::size_t(b)];
+    });
+    Exponents E;
+    for (const int64_t j : order) {
+        E.push_back(X.exponents()[std::size_t(j)]);
+    }
+    return {X.center(), aux_rows_kept(X.generators(), order), X.independent_generators(), E,
+            X.ids(),    cora::sets::detail::Verbatim{}};
+}
+
 /// CORA.cpp's powers of every row of the set, as one set: priv_eval_poly row by row.
 PolyZonotope aux_powers(const PolyZonotope &P, const std::vector<std::vector<double>> &coeffs) {
     const int64_t n = P.dim();
@@ -208,31 +231,80 @@ PrivRows aux_rows(const PolyZonotope &X) {
     return r;
 }
 
-/// The layer of order k on the set in CORA.cpp and in the oracle, given CORA.cpp's fits.
+/// The range of row i of the set: a generator of only even exponents is in [0, 1] times its value,
+/// any other in [-1, 1]; each sum from its last term, as the oracle adds.
+std::pair<double, double> aux_range(const PolyZonotope &X, int64_t i) {
+    const std::vector<double> g = aux_row(X.generators().matrix_transpose(), i),
+                              gi = aux_row(X.independent_generators().matrix_transpose(), i);
+    double shift = 0.0, even = 0.0, odd = 0.0, free = 0.0;
+    for (std::size_t j = g.size(); j-- > 0;) {
+        const std::vector<int> &e = X.exponents()[j];
+        if (std::all_of(e.begin(), e.end(), [](int k) { return k % 2 == 0; })) {
+            shift = g[j] + shift;
+            even = std::abs(g[j]) + even;
+        } else {
+            odd = std::abs(g[j]) + odd;
+        }
+    }
+    for (std::size_t j = gi.size(); j-- > 0;) {
+        free = std::abs(gi[j]) + free;
+    }
+    const double middle = X.center().data()[std::size_t(i)] + shift * 0.5, reach = even * 0.5 + odd;
+    return {(middle - reach) - free, (middle + reach) + free};
+}
+
+/// The oracle's layer "poly" of the activation on the set: the fit of every neuron's order over
+/// its range, and the error of the fit.
+lean::NnLayer aux_fits(const PolyZonotope &X, Activation activation, const std::vector<int> &orders,
+                       PolyMethod method) {
+    std::vector<std::vector<double>> coeffs;
+    std::vector<double> d;
+    int degree = 1;
+    for (std::size_t i = 0; i < orders.size(); ++i) {
+        const auto [l, u] = aux_range(X, int64_t(i));
+        const PrivApprox fit = priv_approx_poly(activation, l, u, orders[i], method);
+        coeffs.push_back(fit.coeffs);
+        d.push_back(fit.d);
+        degree = std::max(degree, int(fit.coeffs.size()) - 1);
+    }
+    return lean::NnLayer::poly(aux_lowest_first(coeffs, degree),
+                               Tensor::from_data(d, {int64_t(d.size()), 1}));
+}
+
+/// The layer of order k on the set in CORA.cpp and in the oracle.
 void aux_check_layer(const PolyZonotope &X, Activation activation, const std::vector<int> &orders,
                      PolyMethod method, const std::string &label) {
     const NnOptions options{.poly_method = method};
-    // the fits CORA.cpp makes: on the ranges of the rows, before the layer changes them
     PrivRows r = aux_rows(X);
-    const auto [lower, upper] = priv_bounds(r);
-    const std::vector<double> lo = lower.data(), hi = upper.data();
-    std::vector<std::vector<double>> coeffs;
-    int degree = 1;
-    for (std::size_t i = 0; i < orders.size(); ++i) {
-        coeffs.push_back(priv_approx_poly(activation, std::min(lo[i], hi[i]),
-                                          std::max(lo[i], hi[i]), orders[i], method)
-                             .coeffs);
-        degree = std::max(degree, int(coeffs.back().size()) - 1);
-    }
     std::vector<double> d;
     priv_layer_poly(r, activation, orders, true, options, &d);
     const PolyZonotope mine(r.c.squeeze(-1), r.G.matrix_transpose(), r.GI.matrix_transpose(), r.E,
                             r.ids, cora::sets::detail::Verbatim{});
-    // the oracle's layer on the same fits and errors
-    const lean::NnLayer layer = lean::NnLayer::poly(aux_lowest_first(coeffs, degree),
-                                                    Tensor::from_data(d, {int64_t(d.size()), 1}));
+    const lean::NnLayer layer = aux_fits(X, activation, orders, method);
     const PolyZonotope theirs = lean::evaluate_layer(layer, lean::PolyZonotope(X)).gather();
     oracle::check(label, mine, lean::PolyZonotope(aux_nonzero(theirs)));
+    oracle::check(label + ", the errors", Tensor::from_data(d, {int64_t(d.size()), 1}), layer.b);
+}
+
+/// NeuralNetwork::evaluate of one layer W x + b and the activation with the orders given in the
+/// options, against the oracle's layers at the orders `expected` of the neurons.
+void aux_check_network(oracle::Random &rnd, const PolyZonotope &X, Activation activation,
+                       const std::vector<int> &given, const std::vector<int> &expected,
+                       PolyMethod method, const std::string &label) {
+    const auto m = int64_t(expected.size());
+    const Tensor W = rnd.matrix(m, X.dim()) * 0.5, b = rnd.point(m);
+    const AnyLayer layer = activation == Activation::relu      ? AnyLayer(ReLU())
+                           : activation == Activation::sigmoid ? AnyLayer(Sigmoid())
+                                                               : AnyLayer(Tanh());
+    NnOptions options{.poly_method = method};
+    options.orders = {given};
+    const PolyZonotope mine = NeuralNetwork({Linear(W, b), layer}).evaluate(X, options);
+    // the oracle's set before the activation, without the zero generators of the bias
+    const PolyZonotope Y = aux_nonzero(
+        lean::evaluate_layer(lean::NnLayer::linear(W, b), lean::PolyZonotope(X)).gather());
+    const lean::NnLayer poly = aux_fits(Y, activation, expected, method);
+    const PolyZonotope theirs = lean::evaluate_layer(poly, lean::PolyZonotope(Y)).gather();
+    oracle::check(label, aux_by_exponents(mine), lean::PolyZonotope(aux_by_exponents(theirs)));
 }
 
 /// The shapes the ops are tried on.
@@ -287,6 +359,24 @@ int main() {
                     aux_check_layer(X, a, mixed, m, "orders 2 to 4");
                 }
             }
+        }
+    });
+
+    // the network with the orders of its options, every generator of an odd exponent
+    oracle::run("nnLayer.evaluatePolyZonotope", [](oracle::Random &rnd) {
+        const Exponents E{{2, 1}, {1, 1}, {0, 3}};
+        for (const Activation a : {Activation::sigmoid, Activation::tanh, Activation::relu}) {
+            const Tensor c = rnd.point(2), G = rnd.matrix(3, 2) * 0.4, GI = rnd.matrix(2, 2) * 0.1;
+            const PolyZonotope X(c, G, GI, E, {1, 2});
+            const auto check = [&](const std::vector<int> &given, const std::vector<int> &expected,
+                                   PolyMethod m, const std::string &label) {
+                aux_check_network(rnd, X, a, given, expected, m, label);
+            };
+            check({2}, {2, 2, 2}, PolyMethod::regression, "network of order 2");
+            check({2, 3, 4}, {2, 3, 4}, PolyMethod::regression, "network of orders 2 to 4");
+            check({2, 3}, {3, 3, 3}, PolyMethod::regression, "network of the largest order");
+            // a method that is not a line goes this way at order 1 as well
+            check({}, {1, 1, 1}, PolyMethod::bernstein, "network of order 1");
         }
     });
     return test::finish("lean nn order k");

@@ -18,7 +18,7 @@
 
 // Authors:       Claude Opus 5.5
 // Written:       21-November-2026
-// Last update:   23-December-2026
+// Last update:   24-December-2026
 // Reviewed:      ---
 
 // CORA authors: Lukas Koller, Tobias Ladner
@@ -43,6 +43,13 @@
 #include <vector>
 
 namespace cora::nn {
+
+class ZonoNet;
+struct ZonoBounds;
+struct ZonoPropagation;
+
+
+// The strategies and the parts of the verifier ----------------------------------------------------
 
 /// Registers the built-in strategies of each file (called once by the registries).
 void priv_register_attacks();
@@ -95,6 +102,9 @@ bool priv_check_points(NnProblem &problem, const Tensor &x, const Tensor &cases,
 Tensor priv_compute_heuristic(const std::string &name, const HeuristicInputs &in,
                               const Tensor &splits, int64_t first_id, bool only_unstable);
 
+
+// The records of the tests ------------------------------------------------------------------------
+
 /// The batches of the bounding "conzonotope", as its check saw them: per batch the centers x,
 /// radii r and cases of its sets, the lower bounds (B, P, K) of the polytopes' rows and which
 /// polytopes these exclude (B, P); the count of CORA's ReLU rows.
@@ -105,22 +115,50 @@ struct ZonotackTrace {
     NnVerifyChoices choices;
     /// The ReLU rows of the last prepare.
     int64_t relu_rows = 0;
+    /// One step on the slopes (zonotope-alpha): the sets of the batch still open (N) and the lower
+    /// bounds (N, P, K) of the polytopes' rows.
+    struct AlphaStep {
+        /// The sets, as indices into the batch.
+        std::vector<int64_t> sets;
+        /// Their lower bounds.
+        Tensor lower;
+    };
+    /// Per batch the steps on the slopes.
+    std::vector<std::vector<AlphaStep>> alpha;
 };
 
 /// The tests' record of the batches: every batch of the bounding "conzonotope" goes into trace
 /// from here on (nullptr: none).
 void priv_trace_zonotack(ZonotackTrace *trace);
+/// The record of priv_trace_zonotack.
+ZonotackTrace *priv_zonotack_trace();
+/// The lower bounds (N, P, K) of a step on the slopes into the last batch of that record.
+void priv_record_alpha(const std::vector<int64_t> &sets, const Tensor &lower);
 
 /// The tests' record of the searches of crown-bab and affine-bab: the numbers at which the steps in
 /// the search dtype end go into guides from here on (nullptr: none).
 void priv_trace_guides(std::vector<NnVerifyGuide> *guides);
 /// The record of priv_trace_guides.
 std::vector<NnVerifyGuide> *priv_guide_trace();
+/// The bounds of the root's rows, and of a batch of nodes (N, K), into the last search of it.
+void priv_record_root(const std::vector<double> &bounds, const std::vector<int64_t> &polytopes);
+void priv_record_bounds(const Tensor &bounds);
 
 /// The tests' record of relu-bab's searches: one guide each, from here on (nullptr: none).
 void priv_trace_relu_guides(std::vector<NnReluBabGuide> *guides);
 /// The record of priv_trace_relu_guides.
 std::vector<NnReluBabGuide> *priv_relu_guide_trace();
+
+/// The tests' record of the bounds of the layers' inputs that crown-bab and relu-bab start from:
+/// one entry an interval, from here on (nullptr: none).
+void priv_trace_layer_bounds(std::vector<NnLayerBounds> *boxes);
+/// The bounds in the ReLU layers of out into that record, as a new entry of the case; with cut
+/// (after CROWN's rounds) into the last entry: cut's bounds, a layer without any those of out.
+void priv_record_layer_bounds(const Tensor &box_case, const ZonoPropagation &out,
+                              const ZonoNet &net, const ZonoBounds *cut = nullptr);
+
+
+// The attacks -------------------------------------------------------------------------------------
 
 /// The polish of the attack "pgd": Adam's floor of the second moment's root, and the best loss
 /// within which it starts.

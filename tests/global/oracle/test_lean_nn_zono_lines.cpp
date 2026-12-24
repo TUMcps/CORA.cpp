@@ -13,7 +13,9 @@
 
 // CORA.cpp only: tests the choice of verify's lines (CORA has no zonotope line of these)
 // CORA.cpp: coracpp/neuralNetwork/zono_lines
+// CORA.cpp: coracpp/neuralNetwork/zono_bounds_line
 // ORACLE: coracpp/neuralNetwork/zono_lines
+// ORACLE: nn/layers/nonlinear/nnSigmoidLayer.m
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
