@@ -2,6 +2,41 @@
  "coralean_commit": "aaf8b0a54c5ce875742e6523eb3407f9b383c2bf",
  "rule": "A test certifies a row (status oracle) only if the oracle operations the row depends on are proven: the CORALean definition an operation evaluates has a theorem that it is sound (encloses, exact, inner, or a sound verdict) that names it and covers the path the nearest run takes, or the operation computes nothing to prove (trivial, reviewed). What the script cannot establish is not certified. #641",
  "operations": {
+  "atomicProposition.canBeFalse": {
+   "handler": "src/CORALean/Examples/Oracle/Ops/FiniteSignalOps.lean: handleAtomicPropositionOp",
+   "lean": [
+    "AtomicProposition.canBeFalse"
+   ],
+   "theorems": [
+    {
+     "name": "CORALean.AtomicProposition.canBeFalse_sound",
+     "states": "sound verdict"
+    },
+    {
+     "name": "CORALean.AtomicProposition.holds_of_canBeFalse_eq_false",
+     "states": "equals a proven definition"
+    },
+    {
+     "name": "CORALean.OnlineAnalyzerNode.apValue_spec",
+     "states": "meets its spec"
+    },
+    {
+     "name": "CORALean.ReachSetAnalyzer.analyzeKey_spec",
+     "states": "meets its spec"
+    },
+    {
+     "name": "aux_analyzeTimeInterval_loop (private, Specification/ReachSetAnalyzer/Theorems/AnalyzeTimeIntervalSpec.lean)",
+     "states": "states the result"
+    }
+   ],
+   "status": "proven",
+   "tests": [
+    "tests/global/oracle/test_lean_atomic_proposition.cpp"
+   ],
+   "rows": [
+    "specification/atomicProposition/canBeFalse"
+   ]
+  },
   "atomicProposition.containsLoc": {
    "handler": "src/CORALean/Examples/Oracle/Ops/FiniteSignalOps.lean: handleAtomicPropositionOp",
    "lean": [
@@ -23,6 +58,29 @@
    ],
    "rows": [
     "specification/atomicProposition/containsLoc"
+   ]
+  },
+  "atomicProposition.evaluatePoint": {
+   "handler": "src/CORALean/Examples/Oracle/Ops/FiniteSignalOps.lean: handleAtomicPropositionOp",
+   "lean": [
+    "AtomicProposition.evaluatePoint"
+   ],
+   "theorems": [
+    {
+     "name": "CORALean.AtomicProposition.evaluatePoint_sound",
+     "states": "sound verdict"
+    },
+    {
+     "name": "aux_analyzeInterval_loop (private, Specification/TrajectoryAnalyzer/Theorems/AnalyzeIntervalSpec.lean)",
+     "states": "states the result"
+    }
+   ],
+   "status": "proven",
+   "tests": [
+    "tests/global/oracle/test_lean_atomic_proposition.cpp"
+   ],
+   "rows": [
+    "specification/atomicProposition/evaluatePoint"
    ]
   },
   "capsule.center": {
@@ -18812,6 +18870,27 @@
   }
  },
  "tests": {
+  "tests/global/oracle/test_lean_atomic_proposition.cpp": {
+   "ops": [
+    "atomicProposition.canBeFalse",
+    "atomicProposition.evaluatePoint"
+   ],
+   "certified": true,
+   "rows": {
+    "specification/atomicProposition/canBeFalse": {
+     "ops": [
+      "atomicProposition.canBeFalse"
+     ],
+     "certified": true
+    },
+    "specification/atomicProposition/evaluatePoint": {
+     "ops": [
+      "atomicProposition.evaluatePoint"
+     ],
+     "certified": true
+    }
+   }
+  },
   "tests/global/oracle/test_lean_backend.cpp": {
    "ops": [
     "zonotope.linComb",

@@ -1450,9 +1450,10 @@ takes `sinRange` and `cosRange`, so that the `expr` ops agree with `Expr::enclos
   the op's order.
 - `zonotope.zonotopeNorm`, `zonotopeNormAt`: lower bounds; CORA.cpp's `zonotope_norm` is the minimum of a linear program, and it
   has no norm at a given direction.
-- `atomicProposition.evaluatePoint`, `canBeTrue`, `canBeFalse`: exact tests of boxes; CORA.cpp's `contains` and
-  `is_intersecting` carry a tolerance. `can_be_false` answers false for a set that leaves the box by up to the tolerance, which is
-  no proof.
+- `atomicProposition.canBeTrue`: CORA.cpp's `is_intersecting` of two boxes carries the repository tolerance, so boxes one double
+  apart meet there and not in the op (its 'false' is the stricter one). `evaluatePoint` and `canBeFalse` are exact on boxes and
+  certified; under a tolerance scope `can_be_false` answers false for a set that leaves the box by up to the tolerance, which is
+  no proof. Other set classes have no op.
 - `polytope.compact` `AtoAe` is bit for bit (`test_lean_polytope_maps`); the row `polytope/compact_` stays uncertified, the
   default method `all` has no op.
 

@@ -34,11 +34,11 @@
 \addlegendimage{fill=white}
 \addlegendentry{not ported}
 \begin{scope}\clip([yshift=-2.5pt]axis cs:0,1) [rounded corners=1.25pt] -- ([yshift=-2.5pt]axis cs:5,1) -- ([yshift=2.5pt]axis cs:5,1) [sharp corners] -- ([yshift=2.5pt]axis cs:0,1) -- cycle;
-\fill[CORAcolorReachSet] ([yshift=-2.5pt]axis cs:0,1) rectangle ([yshift=2.5pt]axis cs:1,1);
-\fill[CORAcolorReachSet2] ([yshift=-2.5pt]axis cs:1,1) rectangle ([yshift=2.5pt]axis cs:5,1);
+\fill[CORAcolorReachSet] ([yshift=-2.5pt]axis cs:0,1) rectangle ([yshift=2.5pt]axis cs:3,1);
+\fill[CORAcolorReachSet2] ([yshift=-2.5pt]axis cs:3,1) rectangle ([yshift=2.5pt]axis cs:5,1);
 \end{scope}
 \draw[black, line width=0.2pt] ([yshift=-2.5pt]axis cs:0,1) [rounded corners=1.25pt] -- ([yshift=-2.5pt]axis cs:5,1) -- ([yshift=2.5pt]axis cs:5,1) [sharp corners] -- ([yshift=2.5pt]axis cs:0,1) -- cycle;
-\node[anchor=west, font=\ttfamily\scriptsize, inner sep=3pt] at (axis cs:5,1) {20\%};
+\node[anchor=west, font=\ttfamily\scriptsize, inner sep=3pt] at (axis cs:5,1) {60\%};
 \begin{scope}\clip([yshift=-2.5pt]axis cs:0,2) [rounded corners=1.25pt] -- ([yshift=-2.5pt]axis cs:4,2) -- ([yshift=2.5pt]axis cs:4,2) [sharp corners] -- ([yshift=2.5pt]axis cs:0,2) -- cycle;
 \fill[CORAcolorReachSet2] ([yshift=-2.5pt]axis cs:0,2) rectangle ([yshift=2.5pt]axis cs:4,2);
 \end{scope}
@@ -142,7 +142,8 @@
 \end{axis}
 \begin{axis}[at={(classes.south west)}, anchor=south west, height=6.00cm, width=0.5\linewidth, xmax=60, hide axis, clip=false]
 \addplot[draw=none] coordinates {(0,0) (0,19)};
-\node[font=\ttfamily\scriptsize, text=black, inner sep=0pt] at (axis cs:3,1) {4};
+\node[font=\ttfamily\scriptsize, text=white, inner sep=0pt] at (axis cs:1.5,1) {3};
+\node[font=\ttfamily\scriptsize, text=black, inner sep=0pt] at (axis cs:4,1) {2};
 \node[font=\ttfamily\scriptsize, text=black, inner sep=0pt] at (axis cs:2,2) {4};
 \node[font=\ttfamily\scriptsize, text=white, inner sep=0pt] at (axis cs:4,3) {8};
 \node[font=\ttfamily\scriptsize, text=white, inner sep=0pt] at (axis cs:2.5,4) {5};

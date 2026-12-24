@@ -40,10 +40,23 @@ PROOF_COMMIT("aaf8b0a54c5ce875742e6523eb3407f9b383c2bf")
 
 // the oracle operations: name, status, reason, theorems, what a proven one is restricted to
 PROOF_OP(
+    "atomicProposition.canBeFalse",
+    proven,
+    "",
+    "CORALean.AtomicProposition.canBeFalse_sound;CORALean.AtomicProposition.holds_of_"
+    "canBeFalse_eq_false",
+    "")
+PROOF_OP(
     "atomicProposition.containsLoc",
     proven,
     "",
     "CORALean.AtomicProposition.canBeFalse_sound;CORALean.AtomicProposition.containsLoc_iff",
+    "")
+PROOF_OP(
+    "atomicProposition.evaluatePoint",
+    proven,
+    "",
+    "CORALean.AtomicProposition.evaluatePoint_sound",
     "")
 PROOF_OP(
     "capsule.center",
@@ -4722,7 +4735,19 @@ PROOF_ROW("others/matZonotope/representsa", "", "matZonotope.representsa", "")
 PROOF_ROW("others/matZonotope/transpose", "", "matZonotope.transpose", "")
 PROOF_ROW("others/matZonotope/vertices", "", "matZonotope.vertices", "")
 PROOF_ROW("others/matZonotope/zonotope", "", "matZonotope.zonotope", "")
+PROOF_ROW(
+    "specification/atomicProposition/canBeFalse",
+    "",
+    "atomicProposition.canBeFalse",
+    "a box as the proposition's set and box operands, without a tolerance scope: with a "
+    "tolerance a 'false' is no proof")
 PROOF_ROW("specification/atomicProposition/containsLoc", "", "atomicProposition.containsLoc", "")
+PROOF_ROW(
+    "specification/atomicProposition/evaluatePoint",
+    "",
+    "atomicProposition.evaluatePoint",
+    "a box as the proposition's set and box operands, without a tolerance scope: with a "
+    "tolerance a 'false' is no proof")
 PROOF_ROW("specification/finiteSignal/at", "", "finiteSignal.at", "")
 PROOF_ROW("specification/finiteSignal/combine", "", "finiteSignal.combine", "")
 PROOF_ROW("specification/finiteSignal/cutoff", "", "finiteSignal.cutoff", "")
