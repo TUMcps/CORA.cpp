@@ -413,7 +413,8 @@ Tensor aux_plain(const Tensor &t) { return t + 0.0; }
 
 /// CORA.cpp's verify at "relu-bab" against the oracle's at CORA.cpp's order of the splits, slopes
 /// and multipliers: the verdict, the bounds of the layers' inputs, the searches of the open
-/// polytopes and the bound of every node.
+/// polytopes and the bound of every node. A node's bound is that of its best row, the only one that
+/// decides the verdict: a change in another row is not seen here.
 [[maybe_unused]] void aux_check_relu_run(const std::string &what, const NeuralNetwork &nn,
                                          const NnProperty &p, const NnVerifyOptions &o,
                                          std::map<std::string, int> &seen) {
