@@ -777,6 +777,7 @@ void data_not_finite() {
         return q.lower == -kInf && q.upper == kInf && !q.feasible && !q.empty;
     };
     check(std::isfinite(linprog(box, {{1.0, 0.0}}, true).front().lower), "finite data: bounded");
+    // every part of the data in turn, with NaN and both infinities
     const double nan = std::numeric_limits<double>::quiet_NaN();
     for (const double bad : {nan, kInf, -kInf}) {
         for (std::vector<double> LinProg::*at :

@@ -70,18 +70,18 @@ int main() {
             test::oracle::check("reduce girard", over.reduce("girard", 1),
                                 lean::Zonotope(over).reduce(1));
         }
-        // a matrix zonotope times a matrix from either side, and a point set times one from the
-        // right
+        // a matrix zonotope times a matrix from either side, a point set times one from the right
         {
-            const Zonotope mZ =
+            const Zonotope set =
                 Zonotope::matrix(rnd.matrix(3, 3), rnd.matrix(6, 3).reshape({2, 3, 3}));
-            const Tensor K = rnd.matrix(3, 3);
-            const lean::MatZonotope lK(Zonotope::matrix(K, Tensor::zeros({0, 3, 3}))), lZ(mZ);
-            test::oracle::check("K mZ", mZ.linear_map(K), lK.matmul(lZ));
-            test::oracle::check("mZ K", mZ.matmul_right(K), lZ.matmul(lK));
+            const Tensor factor = rnd.matrix(3, 3);
+            const lean::MatZonotope theirs(set),
+                one(Zonotope::matrix(factor, Tensor::zeros({0, 3, 3})));
+            test::oracle::check("K mZ", set.linear_map(factor), one.matmul(theirs));
+            test::oracle::check("mZ K", set.matmul_right(factor), theirs.matmul(one));
             const Zonotope points = rnd.zonotope(3, 4);
-            test::oracle::check("x K", points.matmul_right(K),
-                                lean::Zonotope(points).linear_map(K.matrix_transpose()));
+            test::oracle::check("x K", points.matmul_right(factor),
+                                lean::Zonotope(points).linear_map(factor.matrix_transpose()));
         }
         // the sum with an interval, with a point, and of a batch with one zonotope member by member
         const Zonotope Z = rnd.zonotope(3, 4), Z2 = rnd.zonotope(3, 2);

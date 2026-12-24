@@ -142,8 +142,7 @@ int main() {
                             total);
             }
         }
-        // vertices of sets whose numbers round, and points on their faces: within rounding of a
-        // facet, the exact sign decides
+        // vertices and face points of sets whose numbers round: the exact sign decides
         for (const int n : {2, 3, 4}) {
             const Zonotope Z = aux_zonotope(rnd.matrix(1, n), rnd.matrix(n + 1, n));
             const Tensor &G = Z.generators();
