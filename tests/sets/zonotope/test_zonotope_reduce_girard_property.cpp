@@ -4,11 +4,13 @@
 // and boxes the others (CORA's priv_reduceGirard): the result has the center of Z, at most n order
 // generators and, in every sampled direction, the support of the reduction made by the same rule
 // on the host from the generators of Z. The reduction encloses Z (its support only grows), and a
-// zonotope with no more than n order generators keeps its support.
+// zonotope with no more than n order generators keeps its support. The split the reduction rests on
+// (Tensor::girard_split) is, index by index, that of a stable sort of the whole score list, in both
+// dtypes: for ties, scores that differ in their last bits, zeros, inf, subnormals and NaN.
 
-// Authors:       Claude Sonnet 5.5
+// Authors:       Claude Sonnet 5.5, Claude Sonnet 5.6
 // Written:       16-December-2026
-// Last update:   ---
+// Last update:   24-December-2026
 // Reviewed:      ---
 
 // PROPERTY: contSet/@zonotope/private/priv_reduceGirard.m
@@ -25,6 +27,7 @@
 #include <cmath>
 #include <cstddef>
 #include <cstdint>
+#include <limits>
 #include <numeric>
 #include <optional>
 #include <string>
@@ -166,6 +169,89 @@ void a_small_zonotope_and_zero_generators(const std::string &b) {
     }
 }
 
+/// The rows (m, n) of one kind of generators; the long lists take another path than the short.
+std::vector<double> split_data(Rng &rng, int kind, int64_t m, int64_t n) {
+    std::vector<double> d(size_t(m * n));
+    for (double &x : d) {
+        const double u = rng.uniform(-1.0, 1.0), v = rng.uniform(0.0, 1.0);
+        if (kind == 0) {
+            x = u; // distinct scores
+        } else if (kind == 1) {
+            x = std::round(2 * u); // ties, zeros of both signs
+        } else if (kind == 2) {
+            x = 1.0 + std::floor(8 * v) * 0x1p-45; // equal but for the last bits
+        } else if (kind == 3) {
+            x = v < 0.05 ? 1e308 : u * std::pow(10.0, std::floor(600 * v - 320)); // every size
+        } else {
+            x = v < 0.02 ? std::numeric_limits<double>::quiet_NaN() : std::round(2 * u);
+        }
+    }
+    return d;
+}
+
+/// The indices by a stable sort of the scores ||g||_1 - ||g||_inf in T, largest first.
+template <class T>
+std::vector<int64_t> full_sort(const std::vector<double> &d, int64_t m, int64_t n) {
+    std::vector<T> score(static_cast<size_t>(m));
+    for (int64_t i = 0; i < m; ++i) {
+        T sum = 0, most = 0;
+        for (int64_t j = 0; j < n; ++j) {
+            const T a = std::abs(static_cast<T>(d[size_t(i * n + j)]));
+            sum += a;
+            most = a > most ? a : most;
+        }
+        score[size_t(i)] = sum - most;
+    }
+    std::vector<int64_t> order(static_cast<size_t>(m));
+    std::iota(order.begin(), order.end(), int64_t{0});
+    std::stable_sort(order.begin(), order.end(),
+                     [&](int64_t a, int64_t b) { return score[size_t(a)] > score[size_t(b)]; });
+    return order;
+}
+
+/// Whether two lists hold the same numbers, NaN matching NaN.
+bool same_numbers(const std::vector<double> &a, const std::vector<double> &b) {
+    return std::equal(a.begin(), a.end(), b.begin(), b.end(), [](double x, double y) {
+        return x == y || (std::isnan(x) && std::isnan(y));
+    });
+}
+
+void the_split_is_the_full_sort(const std::string &b) {
+    Rng rng(83);
+    const int64_t n = 3;
+    // NaN has no order: what the sort makes of it is the eigen backend's own
+    const int kinds = b == "eigen" ? 5 : 4;
+    for (const int64_t m : {40, 4095, 4096, 9000}) {
+        for (int kind = 0; kind < kinds; ++kind) {
+            const std::vector<double> d = split_data(rng, kind, m, n);
+            for (const DType type : {DType::float64, DType::float32}) {
+                const Tensor G = Tensor::from_data(d, {m, n}).to(type);
+                const std::vector<int64_t> order =
+                    type == DType::float64 ? full_sort<double>(d, m, n) : full_sort<float>(d, m, n);
+                const int64_t keep = m / 3;
+                const auto [kept, rest] = G.girard_split(keep);
+                const std::string what = b + ": split of kind " + std::to_string(kind) + ", " +
+                                         std::to_string(m) + " rows, " + dtype_name(type);
+                std::vector<double> indices = kept.data();
+                const std::vector<double> others = rest.data();
+                indices.insert(indices.end(), others.begin(), others.end());
+                std::vector<double> expected(order.size());
+                std::transform(order.begin(), order.end(), expected.begin(),
+                               [](int64_t i) { return static_cast<double>(i); });
+                check(indices == expected, what);
+                // the rows taken by those indices
+                const std::vector<double> all = G.data();
+                std::vector<double> rows;
+                for (int64_t j = keep; j < m; ++j) {
+                    const auto from = all.begin() + order[size_t(j)] * n;
+                    rows.insert(rows.end(), from, from + n);
+                }
+                check(same_numbers(G.take_along_axis(rest, -2).data(), rows), what + ": the rows");
+            }
+        }
+    }
+}
+
 } // namespace
 
 
@@ -175,6 +261,7 @@ int main() {
     test::for_each_backend([](const std::string &b) {
         girard_follows_its_rule(b);
         a_small_zonotope_and_zero_generators(b);
+        the_split_is_the_full_sort(b);
     });
     return test::finish("zonotope reduce girard property");
 }

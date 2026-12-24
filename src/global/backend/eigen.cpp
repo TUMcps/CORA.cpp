@@ -4,9 +4,9 @@
 // last axis, the matrix exponential and the fused primitives are Eigen's kernels here, matrix by
 // matrix over the batch. Nothing else in the library includes Eigen for its own use.
 
-// Authors:       Claude Sonnet 5.5, Claude Opus 5.5
+// Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Claude Sonnet 5.6
 // Written:       01-October-2026
-// Last update:   22-December-2026
+// Last update:   24-December-2026
 // Reviewed:      ---
 
 // CORA.cpp only: the backends of Tensor replace MATLAB's matrices.
@@ -22,12 +22,16 @@
 #include "global/backend/host_tensor.h"
 
 #include <algorithm>
+#include <bit>
+#include <cmath>
+#include <cstddef>
 #include <cstdint>
 #include <memory>
 #include <numeric>
 #include <optional>
 #include <source_location>
 #include <string>
+#include <type_traits>
 #include <utility>
 #include <vector>
 
@@ -515,6 +519,54 @@ void aux_girard_scores(const T *g, int64_t m, int64_t n, T *score) {
     }
 }
 
+// Sorts `order` (0 .. m-1) by score, largest first, ties by index: radix passes on long lists.
+template <class T>
+void aux_sort_scores(const T *score, std::vector<int64_t> &order) {
+    using Bits = std::conditional_t<sizeof(T) == sizeof(uint32_t), uint32_t, uint64_t>;
+    constexpr int kWidth = 11, kPasses = 3;
+    constexpr int kSkipped = (8 * int{sizeof(T)} + kWidth - 1) / kWidth - kPasses; // lower digits
+    constexpr std::size_t kValues = std::size_t{1} << kWidth, kShort = 4096;
+    const std::size_t m = order.size();
+    // short lists cost fewer instructions this way; NaN has no place in the order of the bits
+    if (m < kShort || std::any_of(score, score + m, [](T s) { return std::isnan(s); })) {
+        std::stable_sort(order.begin(), order.end(),
+                         [&](int64_t a, int64_t b) { return score[a] > score[b]; });
+        return;
+    }
+    // scores are not negative: complemented bits order them (abs: -0 is 0); count every digit
+    const auto digit = [](Bits key, int d) {
+        return static_cast<std::size_t>(key >> ((kSkipped + d) * kWidth)) & (kValues - 1);
+    };
+    std::vector<std::pair<Bits, int64_t>> keyed(m), spare(m);
+    std::vector<std::size_t> counts(kPasses * kValues);
+    for (std::size_t i = 0; i < m; ++i) {
+        keyed[i] = {~std::bit_cast<Bits>(std::abs(score[i])), static_cast<int64_t>(i)};
+        for (int d = 0; d < kPasses; ++d) {
+            ++counts[d * kValues + digit(keyed[i].first, d)];
+        }
+    }
+    // one stable pass per digit, the lowest first
+    for (int d = 0; d < kPasses; ++d) {
+        std::size_t *place = counts.data() + d * kValues;
+        std::exclusive_scan(place, place + kValues, place, std::size_t{0});
+        for (const auto &e : keyed) {
+            spare[place[digit(e.first, d)]++] = e;
+        }
+        keyed.swap(spare);
+    }
+    // keys equal in the leading digits still stand by index: sort each such run
+    const auto leading = [](Bits key) { return key >> (kSkipped * kWidth); };
+    for (auto run = keyed.begin(), end = run; run != keyed.end(); run = end) {
+        end = std::find_if(run + 1, keyed.end(),
+                           [&](const auto &e) { return leading(e.first) != leading(run->first); });
+        if (end - run > 1) {
+            std::sort(run, end); // by key, then index: no two pairs are equal
+        }
+    }
+    std::transform(keyed.begin(), keyed.end(), order.begin(),
+                   [](const auto &e) { return e.second; });
+}
+
 // The scores of all rows at once, then a stable sort per matrix.
 template <class T>
 std::pair<Tensor::Ptr, Tensor::Ptr> girard_split(const HostTensor<T> &G, int64_t keep) {
@@ -532,8 +584,7 @@ std::pair<Tensor::Ptr, Tensor::Ptr> girard_split(const HostTensor<T> &G, int64_t
     for (int64_t z = 0; z < count; ++z) {
         aux_girard_scores(G.p + z * m * n, m, n, score);
         std::iota(order.begin(), order.end(), 0);
-        std::stable_sort(order.begin(), order.end(),
-                         [&](int64_t a, int64_t b) { return score[a] > score[b]; });
+        aux_sort_scores(score, order);
         for (int64_t j = 0; j < keep; ++j) {
             kept->p[z * keep + j] = T(order[j]);
         }
