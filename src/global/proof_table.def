@@ -4786,6 +4786,7 @@ PROOF_ROW(
     "",
     "hybridAutomaton.reach hybridAutomaton.reachSound hybridAutomaton.reachSoundNonlinear "
     "hybridAutomaton.reachSoundPoly",
+    "the sets, not whether the specifications hold; no automaton with an instant transition; "
     "with check_flow on, the runs that stay a positive time in a location before they jump (a "
     "jump at the moment of entry is left out); the queue loop up to one step before the horizon")
 PROOF_ROW(
