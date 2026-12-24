@@ -100,8 +100,9 @@ struct HybridReachSet {
     /// livelock, a visit that stopped early or a window outside the horizon. Without a
     /// specification there is nothing to violate: true, also for a run that was cut short.
     bool verified = true;
-    /// Whether the proven reach ran, whose sets, times and jumps hold every run with their
-    /// rounding errors; false: the guard intersections of guard_intersect, not proven.
+    /// Whether the formulas of a CORALean theorem computed the sets, times and jumps; the rounding
+    /// errors of this run at nearest are not covered. False: the guard intersections of
+    /// guard_intersect, not proven.
     bool proven = false;
 };
 

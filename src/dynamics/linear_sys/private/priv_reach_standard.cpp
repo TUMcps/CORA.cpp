@@ -1,7 +1,7 @@
 // priv_reach_standard - the steps of "standard" with an input, for the locations of hybrid automata
 //
-// These are the steps of alg::Standard with method = cora, without the rounding errors. The proven
-// ones of a location are in priv_sound_flow.cpp.
+// These are the steps of alg::Standard with method = cora, not proven. The proven ones of a
+// location are in priv_sound_flow.cpp.
 //
 // Every step propagates the time-point set X_k and encloses it again:
 //    X_{k+1} = e^{A dt} X_k;   H = linear_combination(X_k, X_{k+1});   C = F X_k;   R_k = H + C
