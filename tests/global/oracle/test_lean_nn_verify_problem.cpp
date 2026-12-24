@@ -238,9 +238,14 @@ void aux_check_points(oracle::Random &rnd) {
     }
     p.A = Tensor::like(p.lo, A, {P, 1, m});
     const Tensor index = p.lo.arange_like(C);
-    // each polytope alone at the loss `gap`, the others far from reached
+    // each polytope alone at the loss `gap`, the others far from reached; a point on the boundary
+    // on lean only (torch's products of one point and of a batch differ in the last bits)
+    std::vector<double> gaps = {0.25, -0.25};
+    if (oracle::pass() == "lean") {
+        gaps.push_back(0.0);
+    }
     for (int64_t q = 0; q < P; ++q) {
-        for (const double gap : {0.0, 0.25, -0.25}) {
+        for (const double gap : gaps) {
             std::vector<double> b;
             for (int64_t s = 0; s < P; ++s) {
                 const double at = y[std::size_t(2 * cases[std::size_t(s)] + s % 2)];
