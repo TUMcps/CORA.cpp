@@ -1273,8 +1273,7 @@ nn::NnLayerBounds aux_layer_bounds(const Reply &box) {
     return b;
 }
 
-// a node of affine-bab as CORA.cpp counts it: +inf where a side is empty, else the best of the
-// values, -inf without one
+// a node of affine-bab as CORA.cpp counts it: +inf empty, else its best value, -inf without one
 double aux_affine_bound(const Reply &node) {
     double best = -std::numeric_limits<double>::infinity();
     for (const double v : node.get<std::vector<double>>("values")) {
@@ -1321,6 +1320,9 @@ void aux_searches(const Reply &box, std::vector<nn::NnVerifyGuide> &searches) {
         }
     }
 }
+
+
+// The verifiers -----------------------------------------------------------------------------------
 
 // the run of the loop on the property, the options by CORA.cpp's names
 NnVerifyRun verify_zonotack(const NeuralNetwork &nn, const NnProperty &property,
@@ -1375,6 +1377,7 @@ NnVerifyRun verify_zonotack(const NeuralNetwork &nn, const NnProperty &property,
                             set.get<Tensor>("lower").gather().squeeze(-1),
                             set.get<int64_t>("case"),
                             {}});
+            // its bounds after each step on the slopes
             for (const Tensor &lower : set.get<std::vector<Tensor>>("alpha_lower")) {
                 sets.back().alpha_lower.push_back(lower.gather().squeeze(-1));
             }

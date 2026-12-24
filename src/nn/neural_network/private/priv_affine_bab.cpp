@@ -628,45 +628,46 @@ int priv_affine_bab(const AffineTable &t, const ZonoPropagation &out, const Zono
     // 5. and its offset, and the minimum
     const double c0 = (center - offset).item();
     const double root = c0 - d.abs().sum().item();
+    // 6. the tests' record of it
     if (priv_guide_trace()) {
         priv_record_root({root}, {});
     }
-    // 6. above the margin at the root: no split
+    // 7. the least of the roots so far
     stats["affine_bab_root_margin"] = std::min(
         stats.count("affine_bab_root_margin") ? stats["affine_bab_root_margin"] : kInf, root);
-    // 7. verified at the root
+    // 8. verified at the root
     if (root > o.margin) {
         return 1;
     }
-    // 8. no crossing neuron to split: not decided
+    // 9. no crossing neuron to split: not decided
     if (t.U == 0) {
         return 0;
     }
-    // 9. a batch: about twelve (N, n) tensors at once
+    // 10. a batch: about twelve (N, n) tensors at once
     const int64_t n = t.n0 + t.U;
     const int64_t batch =
         std::max<int64_t>(2, std::min(o.batch, o.max_bytes / std::max<int64_t>(1, 8 * 12 * n)));
-    // 10. the row's problem in the order of its splits
+    // 11. the row's problem in the order of its splits
     const Problem P = aux_problem(t, d, c0, batch);
-    // 11. the problem of the steps, in the search dtype
+    // 12. the problem of the steps, in the search dtype
     const Problem Ps = aux_problem_to(P, o.search_dtype.value_or(d.dtype()));
-    // 12. the batch and the factors in the statistics
+    // 13. the batch and the factors in the statistics
     stats["affine_bab_batch"] = double(batch);
     stats["affine_bab_factors"] = double(n);
-    // 13. the open nodes: parts of one depth each, the last part's children first
+    // 14. the open nodes: parts of one depth each, the last part's children first
     struct Part {
         Tensor sg, p, q;
     };
-    // 14. the root's two children: the first neuron of the order inactive and active
+    // 15. the root's two children: the first neuron of the order inactive and active
     const Tensor one = d.ones_like({1, 1});
     std::vector<Part> stack{
         {Tensor::concat({one, one.negative()}, 0), d.zeros_like({2, 1}), d.zeros_like({2, 1})}};
-    // 15. the nodes held, and the verdict: decided until a limit is hit
+    // 16. the nodes held, and the verdict: decided until a limit is hit
     int64_t held = 2;
     int res = 1;
-    // 16. the nodes bounded, counted by the progress line
+    // 17. the nodes bounded, counted by the progress line
     Progress regions(std::nullopt, "regions");
-    // 17. the nodes, a batch at a time
+    // 18. the nodes, a batch at a time
     while (!stack.empty()) {
         if (late()) {
             res = 0;
@@ -717,9 +718,9 @@ int priv_affine_bab(const AffineTable &t, const ZonoPropagation &out, const Zono
              Tensor::concat({Tensor::concat({p, p}, 0), none}, 1),
              Tensor::concat({Tensor::concat({q, q}, 0), none}, 1)});
     }
-    // 18. the time of the search
+    // 19. the time of the search
     stats["affine_bab_seconds"] += now_seconds() - started;
-    // 19. the verdict
+    // 20. the verdict
     return res;
 }
 

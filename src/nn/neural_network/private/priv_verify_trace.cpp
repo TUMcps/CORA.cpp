@@ -23,7 +23,6 @@
 
 #include <cstddef>
 #include <cstdint>
-#include <utility>
 #include <vector>
 
 namespace cora::nn {
@@ -46,6 +45,15 @@ Traces &aux_traces() {
     return traces;
 }
 
+/// The entry of an interval in the record: a new one of the case, or the last one.
+NnLayerBounds &aux_entry(std::vector<NnLayerBounds> &boxes, const Tensor &box_case, bool fresh) {
+    if (fresh) {
+        boxes.emplace_back();
+        boxes.back().box_case = int64_t(box_case.item());
+    }
+    return boxes.back();
+}
+
 } // namespace
 
 
@@ -53,21 +61,38 @@ Traces &aux_traces() {
 
 // The records of the tests ------------------------------------------------------------------------
 
-void priv_trace_zonotack(ZonotackTrace *trace) { aux_traces().zonotack = trace; }
+void priv_trace_zonotack(ZonotackTrace *trace) {
+    // 1. from here on
+    aux_traces().zonotack = trace;
+}
 
-ZonotackTrace *priv_zonotack_trace() { return aux_traces().zonotack; }
+ZonotackTrace *priv_zonotack_trace() {
+    // 1. the record, if one is set
+    return aux_traces().zonotack;
+}
 
-void priv_trace_guides(std::vector<NnVerifyGuide> *guides) { aux_traces().guides = guides; }
+void priv_trace_guides(std::vector<NnVerifyGuide> *guides) {
+    // 1. from here on
+    aux_traces().guides = guides;
+}
 
-std::vector<NnVerifyGuide> *priv_guide_trace() { return aux_traces().guides; }
+std::vector<NnVerifyGuide> *priv_guide_trace() {
+    // 1. the record, if one is set
+    return aux_traces().guides;
+}
 
 void priv_trace_relu_guides(std::vector<NnReluBabGuide> *guides) {
+    // 1. from here on
     aux_traces().relu_guides = guides;
 }
 
-std::vector<NnReluBabGuide> *priv_relu_guide_trace() { return aux_traces().relu_guides; }
+std::vector<NnReluBabGuide> *priv_relu_guide_trace() {
+    // 1. the record, if one is set
+    return aux_traces().relu_guides;
+}
 
 void priv_trace_layer_bounds(std::vector<NnLayerBounds> *boxes) {
+    // 1. from here on
     aux_traces().layer_bounds = boxes;
 }
 
@@ -75,16 +100,20 @@ void priv_trace_layer_bounds(std::vector<NnLayerBounds> *boxes) {
 // The bounds of the search ------------------------------------------------------------------------
 
 void priv_record_alpha(const std::vector<int64_t> &sets, const Tensor &lower) {
-    // 1. into the last batch, if one is recorded (relu-bab's root has none)
+    // 1. the record
     ZonotackTrace *trace = priv_zonotack_trace();
+
+    // 2. into its last batch, if there is one (relu-bab's root has none)
     if (trace && !trace->alpha.empty()) {
         trace->alpha.back().push_back({sets, lower});
     }
 }
 
 void priv_record_root(const std::vector<double> &bounds, const std::vector<int64_t> &polytopes) {
-    // 1. into the last search
+    // 1. the record
     std::vector<NnVerifyGuide> *guides = priv_guide_trace();
+
+    // 2. into its last search
     if (guides && !guides->empty()) {
         guides->back().root = bounds;
         guides->back().polytopes = polytopes;
@@ -92,13 +121,15 @@ void priv_record_root(const std::vector<double> &bounds, const std::vector<int64
 }
 
 void priv_record_bounds(const Tensor &bounds) {
-    // 1. nothing to do without a record of a search
+    // 1. the record
     std::vector<NnVerifyGuide> *guides = priv_guide_trace();
+
+    // 2. nothing to do without a search
     if (!guides || guides->empty()) {
         return;
     }
 
-    // 2. a list of rows per node
+    // 3. a list of rows per node
     for (int64_t i = 0; i < bounds.shape()[0]; ++i) {
         guides->back().bounds.push_back(bounds.slice(0, i, i + 1).data());
     }
@@ -106,21 +137,18 @@ void priv_record_bounds(const Tensor &bounds) {
 
 void priv_record_layer_bounds(const Tensor &box_case, const ZonoPropagation &out,
                               const ZonoNet &net, const ZonoBounds *cut) {
-    // 1. nothing to do without a record
+    // 1. the record
     std::vector<NnLayerBounds> *boxes = aux_traces().layer_bounds;
+
+    // 2. nothing to do without one
     if (!boxes) {
         return;
     }
 
-    // 2. the zonotope's bounds open the interval's entry
-    if (!cut) {
-        NnLayerBounds box;
-        box.box_case = int64_t(box_case.item());
-        boxes->push_back(std::move(box));
-    }
+    // 3. the zonotope's bounds open the interval's entry
+    NnLayerBounds &box = aux_entry(*boxes, box_case, !cut);
 
-    // 3. the bounds of every ReLU layer
-    NnLayerBounds &box = boxes->back();
+    // 4. the bounds of every ReLU layer
     for (const ZonoLayerRecord &rec : out.layers) {
         const auto k = std::size_t(rec.index);
         if (net.activations[k] == Activation::relu) {

@@ -28,10 +28,10 @@
 #include "testing.h"
 
 #include <algorithm>
+#include <bit>
 #include <cmath>
 #include <cstddef>
 #include <cstdint>
-#include <cstring>
 #include <map>
 #include <string>
 #include <utility>
@@ -51,7 +51,8 @@ NeuralNetwork aux_net(Rng &rng) {
     std::vector<Layer> layers;
     std::vector<Activation> acts;
     for (std::size_t k = 0; k + 1 < sizes.size(); ++k) {
-        std::vector<double> W(std::size_t(sizes[k + 1] * sizes[k])), b(std::size_t(sizes[k + 1]));
+        std::vector<double> W(static_cast<std::size_t>(sizes[k + 1] * sizes[k]));
+        std::vector<double> b(static_cast<std::size_t>(sizes[k + 1]));
         rng.normal(W.data(), W.size(), 1.0 / std::sqrt(double(sizes[k])));
         rng.normal(b.data(), b.size(), 0.3);
         layers.push_back(
@@ -113,7 +114,9 @@ std::vector<Setting> aux_settings() {
 }
 
 /// Whether two numbers have the same bits.
-bool aux_same(double a, double b) { return std::memcmp(&a, &b, sizeof(double)) == 0; }
+bool aux_same(double a, double b) {
+    return std::bit_cast<uint64_t>(a) == std::bit_cast<uint64_t>(b);
+}
 bool aux_same(const std::vector<double> &a, const std::vector<double> &b) {
     return std::equal(a.begin(), a.end(), b.begin(), b.end(),
                       [](double x, double y) { return aux_same(x, y); });

@@ -93,6 +93,7 @@ std::vector<lean::NnLayer> aux_lean_layers(const NeuralNetwork &nn) {
             layers.push_back(lean::NnLayer::sign());
             break;
         case Activation::floor:
+            // a line of its own
             layers.push_back(lean::NnLayer::floor());
             break;
         case Activation::square:

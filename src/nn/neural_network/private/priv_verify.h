@@ -48,6 +48,9 @@ class ZonoNet;
 struct ZonoBounds;
 struct ZonoPropagation;
 
+
+// The strategies and the parts of the verifier ----------------------------------------------------
+
 /// Registers the built-in strategies of each file (called once by the registries).
 void priv_register_attacks();
 void priv_register_heuristics();
@@ -98,6 +101,9 @@ bool priv_check_points(NnProblem &problem, const Tensor &x, const Tensor &cases,
 /// split before (its id in splits (B, s), the layer's ids from first_id; undefined: none).
 Tensor priv_compute_heuristic(const std::string &name, const HeuristicInputs &in,
                               const Tensor &splits, int64_t first_id, bool only_unstable);
+
+
+// The records of the tests ------------------------------------------------------------------------
 
 /// The batches of the bounding "conzonotope", as its check saw them: per batch the centers x,
 /// radii r and cases of its sets, the lower bounds (B, P, K) of the polytopes' rows and which
@@ -150,6 +156,9 @@ void priv_trace_layer_bounds(std::vector<NnLayerBounds> *boxes);
 /// (after CROWN's rounds) into the last entry: cut's bounds, a layer without any those of out.
 void priv_record_layer_bounds(const Tensor &box_case, const ZonoPropagation &out,
                               const ZonoNet &net, const ZonoBounds *cut = nullptr);
+
+
+// The attacks -------------------------------------------------------------------------------------
 
 /// The polish of the attack "pgd": Adam's floor of the second moment's root, and the best loss
 /// within which it starts.

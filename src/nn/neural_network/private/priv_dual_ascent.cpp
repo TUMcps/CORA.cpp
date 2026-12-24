@@ -37,8 +37,10 @@
 
 namespace cora::nn {
 
+
 // ===========================================  MAIN  =========================================== //
 
+// NOLINT(length): one loop, whose steps share the moments and the best multipliers
 Tensor priv_ascent_joint(Tensor lambda, const Tensor &lr, int64_t iterations,
                          const PrivDualAscent &both) {
     // 1. the moments, the best lambda, and the value and supergradient at the start

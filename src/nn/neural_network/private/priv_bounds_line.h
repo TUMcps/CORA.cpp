@@ -1,4 +1,4 @@
-// priv_bounds_line.h - the slope that the sigmoid's line and its derivatives share
+// priv_bounds_line - the slope that the sigmoid's line and its derivatives share
 //
 // Syntax:
 //           SigmoidSlope s = priv_sigmoid_slope(l, u);

@@ -20,6 +20,7 @@
 #include "cora/global/tensor/tensor.h"
 #include "cora/nn/layer/layer.h"
 #include "nn/neural_network/private/priv_bounds_line.h"
+#include "nn/neural_network/private/priv_layers.h"
 #include "nn/neural_network/private/priv_zono_batch.h"
 
 #include <string>
@@ -89,7 +90,7 @@ LineJacobian aux_tanh_jacobian(const LineJacobian &s) {
 }
 
 
-// The other lines ----------------------------------------------------------------------------------
+// The other lines ---------------------------------------------------------------------------------
 
 /// The sigmoid's Singh line: m = min(f'(l), f'(u)), lo = f(l) - m l, hi = f(u) - m u.
 LineJacobian aux_sigmoid_singh_jacobian(const Tensor &l, const Tensor &u) {

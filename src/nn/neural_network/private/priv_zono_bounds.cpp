@@ -40,7 +40,6 @@
 #include <exception>
 #include <map>
 #include <string>
-#include <utility>
 #include <vector>
 
 namespace cora::nn {

@@ -43,9 +43,11 @@ namespace cora::nn {
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
 namespace {
-// The bound of an open node ----------------------------------------------------------------------
 
 constexpr double kInf = std::numeric_limits<double>::infinity();
+
+
+// The searches of the record ----------------------------------------------------------------------
 
 /// A new search of the record: the neurons {l, i} and slopes of the splits in their order.
 void aux_record_search(const ZonoPropagation &out, const ZonoNet &net, const PrivSplitTable &table,
@@ -72,6 +74,9 @@ void aux_record_search(const ZonoPropagation &out, const ZonoNet &net, const Pri
     }
     priv_relu_guide_trace()->push_back(std::move(g));
 }
+
+
+// The nodes of the record -------------------------------------------------------------------------
 
 /// The nodes of signs s (N, d), their bounds low (N, K) and, of D > 0 neurons, the multipliers
 /// mu (N, K, 3 D) block by block, into the last search of the record.

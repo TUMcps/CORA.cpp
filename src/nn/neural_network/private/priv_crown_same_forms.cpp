@@ -14,11 +14,11 @@
 //           x - the centers of the inputs (their dtype and device)
 //           max_bytes - the most bytes the rows of the forms may hold
 //           rec - the zonotope's record of the layer
-//           l, u - the layer's bounds, those of the first copies done
+//           l - the layer's lower bounds, those of the first copies done
+//           u - its upper bounds, the same
 //
 // Outputs:
-//           same - per neuron of the layer's input the first one of its form (empty: not looked
-//           for)
+//           same - per neuron the first one of its form (empty: not looked for)
 //
 // See also: priv_zono_bounds.cpp, priv_zono_batch.h
 
@@ -57,12 +57,13 @@ Tensor aux_form_rows(const ZonoNet &net, std::size_t k, const Tensor &x, int64_t
     if (held > max_bytes) {
         return {};
     }
-    // the unit rows back through the linear layers, stopped at each activation's output
+    // the unit rows and their constants
     std::vector<Tensor> lams(k + 1), parts;
     Tensor constant = x.zeros_like({1, n});
     const Tensor eye = x.eye_like(n).expand_dims(0);
     constant = constant + eye.multiply(net.b[k]).sum(-1);
     net.linear_t(k, eye, lams);
+    // back through the linear layers, stopped at each activation's output
     for (std::size_t j = k; j-- > 0;) {
         Tensor lam = std::move(lams[j + 1]);
         if (!lam.defined()) {
@@ -100,6 +101,25 @@ std::vector<double> aux_row_sums(const Tensor &rows, const Tensor &x) {
     return rows.matmul(Tensor::like(x, weights, {m, 1})).squeeze(-1).data();
 }
 
+/// Per row the first one equal to it: equal sums are compared row by row.
+std::vector<int64_t> aux_first_equal(const Tensor &rows, const Tensor &x) {
+    // per sum its first row
+    const std::vector<double> sums = aux_row_sums(rows, x);
+    std::map<double, int64_t> first;
+    std::vector<int64_t> same(sums.size());
+    for (std::size_t i = 0; i < same.size(); ++i) {
+        same[i] = first.emplace(sums[i], int64_t(i)).first->second;
+    }
+    // a row that differs from its sum's first keeps itself
+    const std::vector<double> equal = rows.take(same, 0).equal(rows).min(-1).data();
+    for (std::size_t i = 0; i < same.size(); ++i) {
+        if (equal[i] <= 0) {
+            same[i] = int64_t(i);
+        }
+    }
+    return same;
+}
+
 } // namespace
 
 
@@ -107,32 +127,11 @@ std::vector<double> aux_row_sums(const Tensor &rows, const Tensor &x) {
 
 std::vector<int64_t> priv_same_forms(const ZonoNet &net, std::size_t k, const Tensor &x,
                                      int64_t max_bytes) {
-    // 1. the forms, a row per neuron; not looked for beyond the memory
+    // 1. the forms, a row per neuron
     const Tensor rows = aux_form_rows(net, k, x, max_bytes);
-    if (!rows.defined()) {
-        return {};
-    }
 
-    // 2. per sum its first row: equal sums are compared row by row below
-    const std::vector<double> sums = aux_row_sums(rows, x);
-    std::map<double, int64_t> first;
-    std::vector<int64_t> same(sums.size());
-
-    // 3. the first row of each sum
-    for (std::size_t i = 0; i < same.size(); ++i) {
-        same[i] = first.emplace(sums[i], int64_t(i)).first->second;
-    }
-
-    // 4. a row that differs from its sum's first keeps itself
-    const std::vector<double> equal = rows.take(same, 0).equal(rows).min(-1).data();
-    for (std::size_t i = 0; i < same.size(); ++i) {
-        if (equal[i] <= 0) {
-            same[i] = int64_t(i);
-        }
-    }
-
-    // 5. per neuron the first one of its form
-    return same;
+    // 2. per neuron the first one of its form; not looked for beyond the memory
+    return rows.defined() ? aux_first_equal(rows, x) : std::vector<int64_t>{};
 }
 
 void priv_copy_bounds(const std::vector<int64_t> &same, const ZonoLayerRecord &rec, Tensor &l,
