@@ -449,7 +449,7 @@ PROOF_OP(
     proven,
     "",
     "CORALean.FiniteSignal.set?_spec;CORALean.FiniteSignal.set?_mapTime",
-    "signals whose first time is positive")
+    "")
 PROOF_OP(
     "floatPrimitives.calls",
     proven,

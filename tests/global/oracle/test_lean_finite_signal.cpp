@@ -267,10 +267,6 @@ void aux_intervals_ops() {
     oracle::run("finiteSignal.set", [&](oracle::Random &) {
         for (std::size_t i = 0; i < signals.size(); ++i) {
             const FiniteSignal<V> &s = signals[i];
-            // a first cell of length 0 is not covered by the theorem and Lean's set refuses some
-            if (s.time().front() == 0) {
-                continue;
-            }
             for (const StlInterval &I : intervals) {
                 if (I.is_empty_object() ||
                     !(std::max(I.lower(), 0.0) < std::min(I.upper(), s.duration()))) {

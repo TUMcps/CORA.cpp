@@ -2154,8 +2154,7 @@
     "FiniteSignal.set?_spec",
     "FiniteSignal.set?_mapTime"
    ],
-   "flags": [],
-   "limits": "signals whose first time is positive"
+   "flags": []
   },
   "fourValuedSignal.or": {
    "status": "proven",
