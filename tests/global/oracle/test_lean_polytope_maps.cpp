@@ -36,6 +36,8 @@
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
+#include "cora/sets/con_zonotope/con_zonotope.h"
+#include "cora/global/oracle/con_zonotope.h"
 #include "cora/global/linprog.h"
 #include "cora/global/oracle/interval.h"
 #include "cora/global/oracle/polytope.h"
@@ -290,6 +292,20 @@ int main() {
         const Polytope slab(Tensor({{0.05, 0.0}}), Tensor({1.0}));
         test::check(slab.representsa("fullspace") == lean::Polytope(slab).represents_fullspace(),
                     "representsa: fullspace, a flat row");
+    });
+    // the exact test with a constrained zonotope: meeting, apart by 2^-11 and apart by far
+    oracle::run("polytope.isIntersectingExact", [](oracle::Random &) {
+        const ConZonotope cz(Tensor({0.0, 0.0}), Tensor({{1.0, 0.0}, {0.0, 1.0}, {1.0, 1.0}}),
+                             Tensor({{1.0, -1.0, 0.0}}), Tensor({0.0}));
+        // the set reaches x1 = 2 at most
+        for (const double at : {2.0 - 0x1p-11, 2.0 + 0x1p-11, 4.0}) {
+            const Polytope P(Tensor({{-1.0, 0.0}, {0.0, 1.0}}), Tensor({-at, 5.0}));
+            const lean::Reply reply = lean::ask(
+                "polytope.isIntersectingExact",
+                {{"P", lean::Polytope(P)}, {"cZ", lean::ConZonotope(cz)}});
+            test::check(P.is_intersecting(cz) == reply.get<bool>("value"),
+                        "isIntersectingExact: a constrained zonotope");
+        }
     });
     return test::finish("lean polytope maps");
 }
