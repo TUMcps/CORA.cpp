@@ -8,14 +8,15 @@
 //
 // Syntax:
 //           res = priv_point_in_vertices(vertices, n, x, tol);
-//           res = priv_contains_by_form(P, S, method, tol);
+//           res = priv_contains_by_form(P, S, venum, polymax, tol);
 //
 // Inputs:
 //           vertices - the vertices of a polytope of dimension n, as rows
 //           x - a point of dimension n
 //           P - a single polytope
 //           S - a set of the dimension of P with a support function
-//           method - "exact", "exact:venum", "exact:polymax" or "approx"
+//           venum - whether the vertices were asked for
+//           polymax - whether the rows were asked for
 //           tol - how far the point or the set may lie outside, absolute
 //
 // Outputs:
@@ -30,7 +31,7 @@
 // Reviewed:      ---
 
 // CORA authors: Niklas Kochdumper, Viktor Kotsev, Adrian Kulmburg, Mark Wetzlinger, Tobias Ladner
-// CORA.cpp only: the routes of CORA's polytope contains_ without a proof, apart from the proven
+// CORA: contSet/@polytope/contains_.m
 // CORA.cpp: coracpp/polytope/contains_solver
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
@@ -47,13 +48,15 @@
 
 #include <cstddef>
 #include <cstdint>
-#include <string>
+#include <optional>
 
 namespace cora::sets {
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
 namespace {
+// Routes ------------------------------------------------------------------------------------------
+
 /// Whether every entry of a 0/1 mask is 1 (true for none).
 bool aux_all(const Tensor &mask) { return mask.numel() == 0 || mask.min().item() == 1.0; }
 
@@ -114,6 +117,21 @@ const Polytope *aux_vertex_polytope(const ContSet &S) {
     return Q.is_v_rep() ? &Q : nullptr;
 }
 
+/// The answer by the vertices of P, where they are asked for and give one: all points of a vertex
+/// set, and false for an unbounded polytope, as all vertex polytopes are bounded.
+std::optional<bool> aux_decided_by_vertices(const Polytope &P, const ContSet &S,
+                                            const Polytope *vertex_set, bool asked, double tol) {
+    if (asked && vertex_set) {
+        const Rows vertices = priv_polytope_vertices(P);
+        return aux_points_in_vertices(vertices, P.dim(), vertex_set->V(), tol);
+    }
+    if (asked && S.class_id() == ClassId::polytope &&
+        !priv_polytope_solver_bounded(static_cast<const Polytope &>(S))) {
+        return false;
+    }
+    return std::nullopt;
+}
+
 } // namespace
 
 
@@ -122,6 +140,7 @@ const Polytope *aux_vertex_polytope(const ContSet &S) {
 /// Whether the point x is in the convex hull of the vertices of a single polytope: a vertex up to
 /// tol, or a convex combination of them.
 bool priv_point_in_vertices(const Rows &vertices, int64_t n, const Row &x, double tol) {
+    // 1. a vertex up to tol
     for (const Row &v : vertices) {
         bool same = true;
         for (int64_t i = 0; i < n; ++i) {
@@ -131,33 +150,32 @@ bool priv_point_in_vertices(const Rows &vertices, int64_t n, const Row &x, doubl
             return true;
         }
     }
+    // 2. else a convex combination, by a program
     return priv_in_hull(vertices, x);
 }
 
-/// Whether P contains S, by the form of P ('exact'), its vertices ('exact:venum') or its rows
-/// ('exact:polymax').
-bool priv_contains_by_form(const Polytope &P, const ContSet &S, const std::string &method,
+/// Whether P contains S, by its vertices (venum, or a polytope without halfspaces) or by its rows.
+bool priv_contains_by_form(const Polytope &P, const ContSet &S, bool venum, bool polymax,
                            double tol) {
-    // in 1D a set is its two bounds
+    // 1. in 1D a set is its two bounds
     if (P.dim() == 1) {
         return aux_contains_hull(P, S, tol);
     }
+    // 2. by the vertices of P, where the form or the method says so
     const Polytope *vertex_set = aux_vertex_polytope(S);
-    const bool by_vertices =
-        method == "exact:venum" || (method != "exact:polymax" && !P.is_h_rep());
-    if (by_vertices && vertex_set) {
-        const Rows vertices = priv_polytope_vertices(P);
-        return aux_points_in_vertices(vertices, P.dim(), vertex_set->V(), tol);
+    const std::optional<bool> decided =
+        aux_decided_by_vertices(P, S, vertex_set, venum || (!polymax && !P.is_h_rep()), tol);
+    // 3. the answer, if the vertices gave one
+    if (decided) {
+        return *decided;
     }
-    // all vertex polytopes are bounded, so an unbounded set is not in one
-    if (by_vertices && S.class_id() == ClassId::polytope &&
-        !priv_polytope_solver_bounded(static_cast<const Polytope &>(S))) {
-        return false;
-    }
+    // 4. else by the rows of P
     const Polytope::Constraints C = P.constraints();
+    // 5. the points of a vertex set
     if (vertex_set) {
         return aux_all(priv_flags_in_halfspaces(C, vertex_set->V(), tol));
     }
+    // 6. the support function of any other set
     return aux_set_in_halfspaces(C, S, tol);
 }
 

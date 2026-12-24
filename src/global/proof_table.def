@@ -6416,7 +6416,9 @@ PROOF_FILE(
     "contSet/polytope/priv_compact_toEquality contSet/polytope/priv_compact_zeros contSet/"
     "polytope/priv_equalityToInequality")
 PROOF_FILE("src/sets/polytope/private/priv_contains_exact.cpp", "coracpp/polytope/contains_exact")
-PROOF_FILE("src/sets/polytope/private/priv_contains_solver.cpp", "coracpp/polytope/contains_solver")
+PROOF_FILE(
+    "src/sets/polytope/private/priv_contains_solver.cpp",
+    "contSet/polytope/contains_ coracpp/polytope/contains_solver")
 PROOF_FILE("src/sets/polytope/private/priv_distance.cpp", "contSet/polytope/hausdorffDist")
 PROOF_FILE("src/sets/polytope/private/priv_full_dim.cpp", "coracpp/polytope/full_dim_tolerance")
 PROOF_FILE("src/sets/polytope/private/priv_halfspace_image.cpp", "coracpp/polytope/halfspace_image")
@@ -6429,7 +6431,7 @@ PROOF_FILE(
     "contSet/polytope/plus contSet/polytope/project")
 PROOF_FILE(
     "src/sets/polytope/private/priv_representsa_by_test.cpp",
-    "coracpp/polytope/representsa_by_test")
+    "contSet/polytope/representsa_ coracpp/polytope/representsa_by_test")
 PROOF_FILE("src/sets/polytope/private/priv_row_bounds.cpp", "coracpp/polytope/row_bounds")
 PROOF_FILE(
     "src/sets/polytope/private/priv_solver_programs.cpp",
@@ -6580,11 +6582,10 @@ PROOF_FILE("src/sets/zonotope/center.cpp", "contSet/zonotope/center others/matZo
 PROOF_FILE("src/sets/zonotope/compact.cpp", "contSet/contSet/compact contSet/zonotope/compact_")
 PROOF_FILE("src/sets/zonotope/con_poly_zono.cpp", "contSet/zonotope/conPolyZono")
 PROOF_FILE("src/sets/zonotope/constraints_satisfied.cpp", "contSet/zonotope/constrSat")
-PROOF_FILE("src/sets/zonotope/contains.cpp", "contSet/zonotope/contains_")
 PROOF_FILE(
-    "src/sets/zonotope/contains_points.cpp",
-    "contSet/zonotope/priv_zonotopeContainment_pointContainment coracpp/zonotope/contains_"
-    "points others/matZonotope/contains")
+    "src/sets/zonotope/contains.cpp",
+    "contSet/zonotope/contains_ contSet/zonotope/priv_zonotopeContainment_pointContainment "
+    "others/matZonotope/contains")
 PROOF_FILE("src/sets/zonotope/convex_hull.cpp", "contSet/zonotope/convHull_")
 PROOF_FILE("src/sets/zonotope/cubic_map.cpp", "contSet/zonotope/cubMap")
 PROOF_FILE(
@@ -6645,7 +6646,7 @@ PROOF_FILE(
 PROOF_FILE("src/sets/zonotope/private/priv_contains_facets.cpp", "contSet/zonotope/contains_")
 PROOF_FILE(
     "src/sets/zonotope/private/priv_contains_rounded.cpp",
-    "coracpp/zonotope/contains_rounded")
+    "contSet/zonotope/contains_ coracpp/zonotope/contains_rounded")
 PROOF_FILE("src/sets/zonotope/private/priv_cubic_map_problem.cpp", "contSet/zonotope/cubMap")
 PROOF_FILE("src/sets/zonotope/private/priv_full_dim.cpp", "coracpp/zonotope/full_dim_tolerance")
 PROOF_FILE("src/sets/zonotope/private/priv_gain_norm_gen.cpp", "contSet/zonotope/intersectStrip")

@@ -1,8 +1,8 @@
 // test_ellipsoid_is_bigger - Ellipsoid::is_bigger: E2 - q2 lies in E - q
 
-// Authors:       Claude Sonnet 5.5, Claude Opus 5.5
+// Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Claude Sonnet 5.6
 // Written:       04-November-2026
-// Last update:   19-November-2026
+// Last update:   23-December-2026
 // Reviewed:      ---
 
 // CORA authors: Victor Gassmann
@@ -12,6 +12,7 @@
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/global/error.h"
+#include "cora/global/linprog.h"
 #include "cora/global/rng.h"
 #include "cora/global/settings.h"
 #include "cora/global/tensor/tensor.h"
@@ -39,7 +40,8 @@ void is_bigger_known(const std::string &b) {
     check(!E.is_bigger(skewed) && !skewed.is_bigger(E), b + ": neither contains the other");
     check(E.is_bigger(Ellipsoid(vec({5.0, 5.0}), Q)), b + ": the centers do not matter");
     // the ratio 1 + 5e-7 is within the tolerance 1e-6, but not at the default one
-    check(Ellipsoid(Q, 1e-6).is_bigger(Ellipsoid(Q * (1.0 + 5e-7), 1e-6)), b + ": within tol");
+    check(Ellipsoid(Q, 1e-6).is_bigger(Ellipsoid(Q * (1.0 + 5e-7), 1e-6)) != linprog_checked(),
+          b + ": within tol, not proved");
     check(!E.is_bigger(Ellipsoid(Q * (1.0 + 5e-7))), b + ": beyond the default tolerance");
     // CORA answers true in dimension 1 without comparing; here the comparison is made
     check(!Ellipsoid(Tensor({{1.0}})).is_bigger(Ellipsoid(Tensor({{4.0}}))),
@@ -98,8 +100,11 @@ void checks_and_their_switch() {
 
 int main() {
     test::for_each_backend([](const std::string &b) {
-        is_bigger_known(b);
-        is_bigger_property(b);
+        for (const std::string check_name : {"on", "off"}) {
+            const LinProgCheckScope scope(check_name);
+            is_bigger_known(b + ", check " + check_name);
+            is_bigger_property(b + ", check " + check_name);
+        }
     });
     checks_and_their_switch();
     return test::finish("ellipsoid is_bigger");

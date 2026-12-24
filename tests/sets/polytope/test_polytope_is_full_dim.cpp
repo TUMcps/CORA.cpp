@@ -2,9 +2,9 @@
 //
 // Property: the random polytopes with the box |x| <= 3 have an interior, in both forms
 
-// Authors:       Claude Sonnet 5.5, Claude Opus 5.5
+// Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Claude Sonnet 5.6
 // Written:       06-November-2026
-// Last update:   22-December-2026
+// Last update:   23-December-2026
 // Reviewed:      ---
 
 // CORA authors: Viktor Kotsev, Mark Wetzlinger
@@ -14,6 +14,7 @@
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/global/error.h"
+#include "cora/global/linprog.h"
 #include "cora/global/rng.h"
 #include "cora/global/settings.h"
 #include "cora/global/tensor/tensor.h"
@@ -98,12 +99,15 @@ void properties(const std::string &b) {
 
 int main() {
     test::for_each_backend([](const std::string &b) {
-        interiors(b);
+        for (const std::string check_name : {"on", "off"}) {
+            const LinProgCheckScope scope(check_name);
+            interiors(b + ", check " + check_name);
+            subspaces(b + ", check " + check_name);
+            properties(b + ", check " + check_name);
+        }
         // without a bound on the slack: a cone, by a point with the slack 1
         check(Polytope(Tensor({{-1.0, 0.0}, {0.0, -1.0}}), test::vec({5.0, -3.0})).is_full_dim(),
               b + ": a quadrant");
-        subspaces(b);
-        properties(b);
     });
     // halfspaces of a batch need a program per member; a negative tolerance is refused
     check(

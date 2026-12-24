@@ -1,10 +1,10 @@
 // is_full_dim - whether a polytope has a nonempty interior
 //
-// Where the answers are checked (on the lean backend, or LinProgCheckScope("on")) true is proved:
-// for vertices by a right inverse of the bordered vertex matrix (no tolerance); for halfspaces by
-// half the slack of a linear program, which every row keeps at its point in exact arithmetic (tol
-// only refuses thin sets). False refutes nothing then. Elsewhere the answer is numerical
-// (is_full_dim_subspace.cpp, private/priv_full_dim.cpp). Not a batch.
+// Numerical (private/priv_full_dim.cpp): vertices and lines by their span, halfspaces by the slack
+// of a linear program. While the answers are checked (linprog_checked: by default on the lean
+// backend) a true must in addition be proved: for vertices by a right inverse of the bordered
+// vertex matrix; for halfspaces by half the slack, which every row keeps at the program's point in
+// exact arithmetic. A false then refutes nothing. Not a batch.
 //
 // Syntax:
 //           res = P.is_full_dim();
@@ -12,7 +12,7 @@
 //
 // Inputs:
 //           P - polytope of dimension n, not a batch
-//           tol - the rank tolerance (unchecked only) and that of flat opposite rows; optional,
+//           tol - the rank tolerance and that of flat opposite rows; optional,
 //             default: the repository tolerance
 //
 // Outputs:
@@ -22,7 +22,7 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Claude Sonnet 5.6
 // Written:       06-November-2026
-// Last update:   22-December-2026
+// Last update:   23-December-2026
 // Reviewed:      ---
 
 // CORA authors: Viktor Kotsev, Mark Wetzlinger
@@ -57,6 +57,18 @@ void aux_check_inputs(const Tol &tol_arg, const Tensor &like) {
     }
 }
 
+
+// The proof ---------------------------------------------------------------------------------------
+
+/// Whether an interior is proved: vertices by their right inverse, a line by the slack of its
+/// halfspaces; halfspaces of a higher dimension are proved within the test itself.
+bool aux_proved(const Polytope &P, double tol) {
+    if (P.is_v_rep()) {
+        return priv_vertex_full_dim_certificate(P.V());
+    }
+    return P.dim() != 1 || priv_polytope_full_dim_halfspaces(P, tol);
+}
+
 } // namespace
 
 
@@ -71,13 +83,10 @@ bool Polytope::is_full_dim(Tol tol_arg) const {
 
     // 1. tolerance
     const double tol = resolve_tol(tol_arg, (is_h_rep() ? A_ : V_).dtype());
-    // 2. checked: true only by a proof for the form the set holds
-    if (linprog_checked()) {
-        return is_v_rep() ? priv_vertex_full_dim_certificate(V_)
-                          : priv_polytope_full_dim_halfspaces(*this, tol);
-    }
-    // 3. else the numerical answer
-    return priv_polytope_full_dim_tolerance(*this, tol);
+    // 2. the numerical answer; for halfspaces of dimension above 1 it holds the proof if checked
+    const bool full = priv_polytope_full_dim_tolerance(*this, tol);
+    // 3. checked: a true only with the proof for the form the set holds
+    return full && (!linprog_checked() || aux_proved(*this, tol));
 }
 
 bool Polytope::is_full_dim_impl(Tol tol) const { return is_full_dim(tol); }
