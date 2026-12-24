@@ -155,6 +155,14 @@ int main() {
                               Tensor::from_data({0.05, 0.02}, {1, 2}), {{1, 0}, {1, 1}}, {1, 2});
         aux_compare("circle, factors", test::circle(0, 0, 0.6), pz);
         // a flat equation, a circle that misses the box, a square root outside its domain
+        // cubics with a wide remainder: the range of the solved state crosses binades, and its
+        // midpoint rounds
+        for (int k = 0; k < 100; ++k) {
+            const double a = rnd.uniform(0.1, 0.9), c = rnd.uniform(-0.2, 0.2);
+            const double m = rnd.uniform(-0.3, 0.3), w = rnd.uniform(0.2, 0.7);
+            aux_compare("cubic " + std::to_string(k), x2 - a * pow(x1, 3) - c, {m - w, -3},
+                        {m + w, 3});
+        }
         aux_compare("flat", pow(x1, 2) - 1.0, {-1}, {1});
         aux_compare("missed", test::circle(0, 0, 1), {3, 3}, {4, 4});
         aux_compare("irregular", x2 - sqrt(x1), {-1, -1}, {1, 1});

@@ -186,6 +186,10 @@ int main() {
         const PolyZonotope P0(fixture::X0());
         // falsified by a run, verified by the whole set, unknown without a split
         aux_compare("falsified", P0, aux_below(0, 1.0), 2, {});
+        // the earliest violating run is not the first: its start is the one reported
+        for (const int seed : {1, 3, 4, 7}) {
+            aux_compare("a later run first", P0, aux_below(0, 1.44), seed, {});
+        }
         aux_compare("verified", P0, aux_below(0, 10.0), 2, {});
         aux_compare("verified from a zonotope", fixture::X0(), aux_below(0, 10.0), 2, {});
         // a width in (0, 0.1) of x1 on [0.3, 0.5]: a run violates, its start's reach confirms not
