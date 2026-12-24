@@ -197,6 +197,9 @@
   "coracpp/neuralNetwork/backward_bounds": {
    "description": "CROWN's lower bounds of rows of the output or of a layer's input, back over a recorded zonotope"
   },
+  "coracpp/neuralNetwork/slope_steps": {
+   "description": "The lower slopes of the ReLUs' lines: their start, the line at a slope, the steps and the bound they return"
+  },
   "coracpp/neuralNetwork/crown_same_forms": {
    "description": "The copies among a product's operands, of which CROWN bounds one"
   },

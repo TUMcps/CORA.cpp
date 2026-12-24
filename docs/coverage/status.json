@@ -2131,6 +2131,7 @@
   "coracpp/neuralNetwork/product_planes": "oracle",
   "coracpp/neuralNetwork/reciprocal_layer": "oracle",
   "coracpp/neuralNetwork/sign_layer": "oracle",
+  "coracpp/neuralNetwork/slope_steps": "property",
   "coracpp/neuralNetwork/softmax_upper_line": "oracle",
   "coracpp/neuralNetwork/split_memory": "oracle",
   "coracpp/neuralNetwork/trig_layers": "ported",

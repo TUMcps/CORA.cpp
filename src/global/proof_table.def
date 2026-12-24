@@ -6762,6 +6762,9 @@ PROOF_FILE(
     "coracpp/neuralNetwork/zono_line_jacobians")
 PROOF_FILE("src/nn/neural_network/private/priv_zono_lines.cpp", "coracpp/neuralNetwork/zono_lines")
 PROOF_FILE(
+    "src/nn/neural_network/private/priv_zono_slopes.cpp",
+    "coracpp/neuralNetwork/slope_steps")
+PROOF_FILE(
     "src/nn/neural_network/private/priv_zono_split_memory.cpp",
     "coracpp/neuralNetwork/split_memory nn/neuralNetwork/verify")
 PROOF_FILE(
