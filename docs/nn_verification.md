@@ -23,12 +23,17 @@ NeuralNetwork (dense layers) + NnProperty (intervals, unsafe polytopes A y <= b)
   float32, float64; a set dtype is taken or refused) inside the float32 interval of each case (the
   smallest float32 at or above `lo`, the largest at or below `hi`); the bounds cover the float64
   interval that also holds `lo` and `hi` rounded to the nearest float32, since the scoring compares
-  a float32 input with the bound rounded to float32.
+  a float32 input with the bound rounded to float32. So `unsat` covers both rules below; a property
+  that only the rounding of `lo` or `hi` violates is `unknown` without a `confirm` callback.
 - **Counterexamples:** every candidate with a loss at most 0 goes through the `confirm` callback, the
   least loss first, at most `max_candidates` per step. From Python it is the scoring's check
   (onnxruntime, then VNN-COMP's checker of the written counterexample, then the robust check of
-  [Counterexamples and their check](#counterexamples-and-their-check)); in C++ without one, the
-  float64 output of the network. Only a confirmed point is `sat`.
+  [Counterexamples and their check](#counterexamples-and-their-check)), whose rule holds then: a
+  float32 point within the bounds rounded to float32. Without a callback (`NeuralNetwork::verify` in
+  C++, `network.verify` in Python) `sat` holds for the property as given: the point is moved into
+  the interval `[lo, hi]` of each case that it is at most one float32 rounding outside of, the
+  float64 network is evaluated at the moved point, and that point and its output are the
+  counterexample if the output lies in a polytope of that case. Only a confirmed point is `sat`.
 - **Backends:** everything is written on `Tensor`, so the verifier runs on every backend: lean (the
   oracle's arithmetic, float64 only: the oracle tests), eigen (the CPU) and torch (batched, any
   `device`). The gradients are written out (CORA's backprop), not taken from autograd: library code

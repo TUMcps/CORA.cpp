@@ -14,7 +14,7 @@
 // Last update:   ---
 // Reviewed:      ---
 
-// ORACLE: nn/@neuralNetwork/verify.m
+// ORACLE: coracpp/neuralNetwork/verify_loop
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 

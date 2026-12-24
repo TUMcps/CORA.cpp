@@ -1,10 +1,12 @@
-// priv_verify_heuristics - the ten split heuristics, and the look-ahead of the neuron splits
+// priv_verify_heuristics - the ten split heuristics, the look-ahead, the inputs with a generator
 //
 // A heuristic scores every neuron (or input dimension) from its bounds l, u, its approximation
 // error er, its sensitivity and the gradient of the output's F-radius; verify splits or constrains
 // the best ones; every split covers the set, so the choices only suggest and cannot change what a
 // verdict means.
-// The look-ahead split "fsb" (aux_look_ahead) scores by CROWN's bound of the children. The
+// The look-ahead split "fsb" (aux_look_ahead) scores by CROWN's bound of the children. The inputs
+// that get a generator of their own (aux_input_dims) are chosen the same way; the others stay in
+// the set as an error. The interval gradient (aux_interval_gradient) is a score as well. The
 // registries of the strategies are priv_verify_registry.cpp's.
 //
 // Syntax:
@@ -18,7 +20,7 @@
 
 // Authors:       Claude Opus 5.5
 // Written:       21-November-2026
-// Last update:   22-November-2026
+// Last update:   24-December-2026
 // Reviewed:      ---
 
 // CORA.cpp only: the split heuristics, suggestion code (from CORA's verify)
@@ -29,13 +31,16 @@
 #include "cora/global/error.h"
 #include "cora/global/tensor/tensor.h"
 #include "cora/global/tensor/tolerance.h"
+#include "cora/nn/layer/layer.h"
 #include "cora/nn/neural_network/options/nn_verify_options.h"
 #include "cora/nn/neural_network/verify.h"
+#include "nn/neural_network/private/priv_layers.h"
 #include "nn/neural_network/private/priv_verify.h"
 #include "nn/neural_network/private/priv_verify_zonotack.h"
 #include "nn/neural_network/private/priv_zono_batch.h"
 
 #include <algorithm>
+#include <cstddef>
 #include <cstdint>
 #include <functional>
 #include <limits>
@@ -51,6 +56,8 @@ namespace cora::nn {
 namespace {
 
 constexpr double kInf = std::numeric_limits<double>::infinity();
+/// The interval gradient's smallest input of 1 / x (a heuristic: 1 / x^2 stays finite in float32).
+constexpr double kInversePositive = numerics::kInverseFloor;
 
 
 // Heuristic parts ---------------------------------------------------------------------------------
@@ -75,6 +82,180 @@ Tensor aux_not_split(const Tensor &score, const Tensor &splits, int64_t first_id
     const Tensor ids = (score.arange_like(n) + double(first_id)).reshape({1, 1, n});
     const Tensor was = splits.abs().expand_dims(-1).equal(ids).any(1);
     return Tensor::where(was, none, score);
+}
+
+
+// The interval gradient ---------------------------------------------------------------------------
+
+/// The gradient of the output interval's F-radius with respect to the input radius r (B, n0),
+/// through the interval propagation of the network.
+Tensor aux_interval_gradient(const ZonoNet &net, const Tensor &x, const Tensor &r) {
+    // the intervals' centers and radii of each output (mids[j + 1]; 0: the input)
+    std::vector<Tensor> lo{x - r}, hi{x + r}, plo, phi, mids, rads;
+    for (std::size_t k = 0; k < net.W.size(); ++k) {
+        check_deadline(net.deadline);
+        mids.push_back((lo.back() + hi.back()) * 0.5);
+        rads.push_back((hi.back() - lo.back()) * 0.5);
+        const Tensor mid = net.linear(k, mids);
+        const Tensor rad = net.linear(k, rads, true);
+        plo.push_back(mid - rad);
+        phi.push_back(mid + rad);
+        // the interval after the activation (x^2: 0 where it crosses 0, else the nearer end's)
+        const Activation a = net.activations[k];
+        if (a == Activation::square) {
+            const Tensor sl = plo.back().square(), su = phi.back().square();
+            const Tensor zero = sl.zeros_like();
+            const Tensor cross = plo.back().less(zero).multiply(phi.back().greater(zero));
+            lo.push_back(Tensor::where(cross, sl.zeros_like(), sl.minimum(su)));
+            hi.push_back(sl.maximum(su));
+            continue;
+        }
+        if (a == Activation::product) {
+            // a b in a_m b_m +- (|a_m| r_b + |b_m| r_a + r_a r_b), then zeros
+            const Tensor pm = (plo.back() + phi.back()) * 0.5, pr = (phi.back() - plo.back()) * 0.5;
+            const auto [am, bm] = priv_halves(pm);
+            const auto [ar, br] = priv_halves(pr);
+            const Tensor ab = am.multiply(bm);
+            const Tensor ab_rad = am.abs().multiply(br) + bm.abs().multiply(ar) + ar.multiply(br);
+            lo.push_back(Tensor::concat({ab - ab_rad, ab.zeros_like()}, -1));
+            hi.push_back(Tensor::concat({ab + ab_rad, ab.zeros_like()}, -1));
+            continue;
+        }
+        if (a == Activation::reciprocal) {
+            // 1 / max(x, 1) falls: lo is the upper end's, hi the lower end's
+            lo.push_back(phi.back().ones_like().divide(phi.back().maximum(1.0)));
+            hi.push_back(plo.back().ones_like().divide(plo.back().maximum(1.0)));
+            continue;
+        }
+        if (a == Activation::inverse) {
+            // 1 / x falls (a heuristic's interval: an end below kInversePositive taken there)
+            lo.push_back(phi.back().ones_like().divide(phi.back().maximum(kInversePositive)));
+            hi.push_back(plo.back().ones_like().divide(plo.back().maximum(kInversePositive)));
+            continue;
+        }
+        if (a == Activation::sin || a == Activation::cos) {
+            // the range of the interval (a heuristic's: its gradient is the ends' derivatives)
+            const auto [blo, bhi] = priv_trig_box(plo.back(), phi.back(), a == Activation::cos);
+            lo.push_back(blo);
+            hi.push_back(bhi);
+            continue;
+        }
+        if (a == Activation::cube) {
+            // x^3 rises
+            lo.push_back(plo.back().square().multiply(plo.back()));
+            hi.push_back(phi.back().square().multiply(phi.back()));
+            continue;
+        }
+        lo.push_back(a == Activation::identity  ? plo.back()
+                     : a == Activation::exp     ? plo.back().exp()
+                     : a == Activation::sign    ? plo.back().sign()
+                     : a == Activation::floor   ? plo.back().floor()
+                     : a == Activation::relu    ? plo.back().maximum(0.0)
+                     : a == Activation::sigmoid ? plo.back().sigmoid()
+                                                : plo.back().tanh());
+        hi.push_back(a == Activation::identity  ? phi.back()
+                     : a == Activation::exp     ? phi.back().exp()
+                     : a == Activation::sign    ? phi.back().sign()
+                     : a == Activation::floor   ? phi.back().floor()
+                     : a == Activation::relu    ? phi.back().maximum(0.0)
+                     : a == Activation::sigmoid ? phi.back().sigmoid()
+                                                : phi.back().tanh());
+    }
+    // the F-radius of the output interval, back through the layers
+    const Tensor width = hi.back() - lo.back();
+    const Tensor frad = (width.square().sum(1, true) + numerics::kFradSmoothing).sqrt();
+    Tensor g_hi = width.divide(frad), g_lo = g_hi.negative();
+    // the gradients of each output's center and radius, summed over the layers that read it
+    std::vector<Tensor> g_mids(net.W.size() + 1), g_rads(net.W.size() + 1);
+    for (std::size_t k = net.W.size(); k-- > 0;) {
+        check_deadline(net.deadline);
+        // the bounds' gradients of output k (the last one's: the seeds)
+        if (k + 1 < net.W.size()) {
+            const Tensor g_mid = g_mids[k + 1] * 0.5, g_rad = g_rads[k + 1] * 0.5;
+            g_lo = g_mid - g_rad;
+            g_hi = g_mid + g_rad;
+        }
+        // the activation's derivative at the input interval's ends
+        const auto slope = [&](const Tensor &z) {
+            switch (net.activations[k]) {
+            case Activation::identity:
+                return z.ones_like();
+            case Activation::relu:
+                return z.greater(z.zeros_like());
+            case Activation::sigmoid:
+                return z.sigmoid().multiply(1.0 - z.sigmoid());
+            case Activation::tanh:
+                return 1.0 - z.tanh().square();
+            case Activation::square:
+                return z + z;
+            case Activation::sign:
+            case Activation::floor:
+                return z.zeros_like();
+            // a softmax's parts: exp, and -1 / x^2 above 1
+            case Activation::exp:
+                return z.exp();
+            case Activation::reciprocal: {
+                const Tensor y = z.ones_like().divide(z.maximum(1.0));
+                return Tensor::where(z.greater(z.ones_like()), y.square().negative(),
+                                     z.zeros_like());
+            }
+            case Activation::cube:
+                return z.square() * 3.0;
+            // sin's and cos' derivatives (the heuristic's)
+            case Activation::sin:
+                return z.cos();
+            case Activation::cos:
+                return z.sin().negative();
+            case Activation::inverse:
+                return z.ones_like().divide(z.maximum(kInversePositive)).square().negative();
+            // verify rejects the layers beyond its own up front
+            case Activation::softplus:
+            case Activation::root:
+            case Activation::inv_sqrt_root:
+            case Activation::group_sort:
+            case Activation::product:
+                break;
+            }
+            CORA_FAIL(Error::wrong_value, "an unknown activation");
+        };
+        if (net.activations[k] == Activation::square) {
+            // x^2 is not monotone: hi is the larger end's square, lo the smaller's (0 across 0)
+            const Tensor left = plo[k].square().greater(phi[k].square());
+            const Tensor zero = plo[k].zeros_like();
+            const Tensor open = 1.0 - plo[k].less(zero).multiply(phi[k].greater(zero));
+            const Tensor d_lo = slope(plo[k]), d_hi = slope(phi[k]);
+            const Tensor g_l = g_hi.multiply(left).multiply(d_lo) +
+                               g_lo.multiply(open).multiply(1.0 - left).multiply(d_lo);
+            g_hi = g_hi.multiply(1.0 - left).multiply(d_hi) +
+                   g_lo.multiply(open).multiply(left).multiply(d_hi);
+            g_lo = g_l;
+        } else if (net.activations[k] == Activation::product) {
+            // differentiated: the interval's middle a_m b_m, radius |a_m| r_b + |b_m| r_a + r_a r_b
+            const Tensor pm = (plo[k] + phi[k]) * 0.5, pr = (phi[k] - plo[k]) * 0.5;
+            const Activation p = Activation::product;
+            const Tensor g_pm = priv_slope_times_t(p, priv_derivative(p, pm), g_lo + g_hi);
+            const auto [am, bm] = priv_halves(pm);
+            const auto [ar, br] = priv_halves(pr);
+            const Tensor d_r = Tensor::concat({bm.abs() + br, am.abs() + ar}, -1);
+            const Tensor g_pr = priv_slope_times_t(p, d_r, g_hi - g_lo);
+            g_lo = (g_pm - g_pr) * 0.5;
+            g_hi = (g_pm + g_pr) * 0.5;
+        } else if (net.activations[k] == Activation::reciprocal ||
+                   net.activations[k] == Activation::inverse) {
+            // falling: the output's lo is the input's hi, and back
+            const Tensor g_l = g_hi.multiply(slope(plo[k]));
+            g_hi = g_lo.multiply(slope(phi[k]));
+            g_lo = g_l;
+        } else {
+            g_hi = g_hi.multiply(slope(phi[k]));
+            g_lo = g_lo.multiply(slope(plo[k]));
+        }
+        // lo = mid - rad, hi = mid + rad, mid and rad of the layer's input interval
+        net.linear_t(k, g_lo + g_hi, g_mids);
+        net.linear_t(k, g_hi - g_lo, g_rads, true);
+    }
+    const Tensor g_mid = g_mids[0] * 0.5, g_rad = g_rads[0] * 0.5;
+    return (g_mid + g_rad) - (g_mid - g_rad);
 }
 
 } // namespace
@@ -149,6 +330,25 @@ Tensor priv_compute_heuristic(const std::string &name, const HeuristicInputs &in
     }
     // 6. the scores
     return score;
+}
+
+
+// The input generators ----------------------------------------------------------------------------
+
+Tensor ConZonotopeBounding::aux_input_dims(const Tensor &xi, const Tensor &ri,
+                                           const Artifacts &art) const {
+    // 1. CORA's input_generator_heuristic and what it scores by
+    const std::string &name = o_.input_generator_heuristic;
+    HeuristicInputs in{xi - ri, xi + ri, ri, art.has_sens ? art.sens.input : Tensor(), Tensor()};
+
+    // 2. the gradient of the intervals where the heuristic reads it
+    if (heuristic(name).grad) {
+        in.grad = aux_interval_gradient(*net_, xi, ri);
+    }
+
+    // 3. the q0 input dimensions of the largest scores: they get a generator
+    const Tensor h = priv_compute_heuristic(name, in, Tensor(), 0, false);
+    return h.argsort(1, true).slice(1, 0, net_->q0);
 }
 
 
