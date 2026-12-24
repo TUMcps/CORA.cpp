@@ -149,7 +149,7 @@ int main() {
         const Expr cubic = x1 * x1 * x1 + x2 * x3 - 2.0 * x3 + 0.5 * x1 * x2 + 0.25;
         aux_compare("cubic", cubic, {-0.5, -0.25, -1}, {0.5, 0.75, 1});
         aux_compare("cubic, wide", cubic, {-2, -2, -2}, {2, 1, 3});
-        // a set with dependent and independent generators
+        // cubics with a wide remainder: the midpoint of the solved range rounds
         const PolyZonotope pz(test::vec({0.5, 0.25}),
                               Tensor::from_data({0.25, 0.1, 0.05, 0.3}, {2, 2}),
                               Tensor::from_data({0.05, 0.02}, {1, 2}), {{1, 0}, {1, 1}}, {1, 2});
