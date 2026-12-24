@@ -653,6 +653,14 @@ ConZonotopeBounding::Step ConZonotopeBounding::aux_iteration(const Tensor &xi_, 
             aux_backward_lower(out, xi_, ri_, ci_, si_, lower);
         }
         excluded_all = aux_excluded_lower(lower, ci_);
+        // the tests' record of the batch
+        if (ZonotackTrace *trace = aux_trace()) {
+            trace->x.push_back(xi_);
+            trace->r.push_back(ri_);
+            trace->cases.push_back(ci_);
+            trace->lower.push_back(lower);
+            trace->excluded.push_back(excluded_all);
+        }
         // such a set excludes every polytope that is left, its bounds stay
         if (sides) {
             const Tensor dropped = beyond.multiply(1.0 - excluded_all.min(1, true));
@@ -660,13 +668,6 @@ ConZonotopeBounding::Step ConZonotopeBounding::aux_iteration(const Tensor &xi_, 
             excluded_all = excluded_all.maximum(dropped);
         }
         open = priv_where(1.0 - excluded_all.min(1));
-        // the tests' record of the batch
-        if (ZonotackTrace *trace = aux_trace()) {
-            trace->x.push_back(xi_);
-            trace->r.push_back(ri_);
-            trace->cases.push_back(ci_);
-            trace->lower.push_back(lower);
-        }
         // the first batch's margin: its weakest polytope of its case, by the best row
         if (!stats_->count("check_root_margin")) {
             const Tensor other = ci_.expand_dims(1).not_equal(poly_case_.expand_dims(0));

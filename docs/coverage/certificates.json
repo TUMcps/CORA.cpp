@@ -10114,6 +10114,7 @@
    "status": "proven",
    "note": "the handler runs `Float.SetBasedNet.verify` with CORA.cpp's order of Fourier-Motzkin, splits (`split_choices`) and ReLU rows (`relu_row_choices`); `unsat` is `SetBasedNet.verify_encloseChain_verified` (bounding conzonotope) or `verify_crownBounding_verified` (`zonotope-alpha` / `backward_bound`), `sat` `verify_falsified`; any split covers (`verify_children_cover`). `dops.guaranteed` refuses a negative margin only, and the probe of `step_rescale` is the test whether a box stopped moving, which only ends the refinement.",
    "tests": [
+    "tests/global/oracle/test_lean_nn_verify_cases.cpp",
     "tests/global/oracle/test_lean_nn_verify_crown.cpp",
     "tests/global/oracle/test_lean_nn_verify_presets.cpp",
     "tests/global/oracle/test_lean_nn_verify_splits.cpp",
@@ -24524,6 +24525,20 @@
     "nn/neuralNetwork/evaluateZonotopeBatch_": {
      "ops": [
       "neuralNetwork.evaluate"
+     ],
+     "certified": true
+    }
+   }
+  },
+  "tests/global/oracle/test_lean_nn_verify_cases.cpp": {
+   "ops": [
+    "neuralNetwork.verifyZonotack"
+   ],
+   "certified": true,
+   "rows": {
+    "nn/neuralNetwork/verify": {
+     "ops": [
+      "neuralNetwork.verifyZonotack"
      ],
      "certified": true
     }

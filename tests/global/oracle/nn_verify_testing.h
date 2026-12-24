@@ -190,6 +190,26 @@ double aux_least_row(oracle::Random &rnd, const NeuralNetwork &nn, const NnPrope
 /// A value of CORA.cpp as the oracle prints it: a zero as +0.
 Tensor aux_plain(const Tensor &t) { return t + 0.0; }
 
+/// The polytopes that set j of batch i excluded, against the oracle's lower bounds of the set: one of
+/// another case, or one with a row above the margin.
+[[maybe_unused]] void aux_check_excluded(const std::string &at, const ZonotackTrace &trace,
+                                         std::size_t i, int64_t j, const lean::NnVerifySet &set,
+                                         const std::vector<int64_t> &poly_case, double margin) {
+    const std::vector<double> lower = set.lower.data();
+    const Tensor &excluded = trace.excluded[i];
+    const std::vector<double> mine = excluded.slice(0, j, j + 1).data();
+    const std::size_t P = poly_case.size(), K = lower.size() / P;
+    bool same = mine.size() == P;
+    for (std::size_t p = 0; p < P && same; ++p) {
+        bool out = poly_case[p] != set.box_case;
+        for (std::size_t r = 0; r < K; ++r) {
+            out = out || lower[p * K + r] > margin;
+        }
+        same = (mine[p] > 0) == out;
+    }
+    test::check(same, at + ": excludes the polytopes of the oracle's lower bounds");
+}
+
 /// The run of CORA.cpp against the oracle's: the verdict, the point, the batches, the counts.
 /// The oracle runs at `theirs_o` (default: o); `open_end`: a branch and bound that ended in an
 /// error has no count of its batches or its longest queue. Returns CORA.cpp's verdict.
@@ -233,6 +253,8 @@ Tensor aux_plain(const Tensor &t) { return t + 0.0; }
             oracle::check(at + " lower", row(trace.lower[i]), sets[std::size_t(j)].lower);
             test::check(int64_t(cases[std::size_t(j)]) == sets[std::size_t(j)].box_case,
                         at + ": the oracle's case");
+            aux_check_excluded(at, trace, i, j, sets[std::size_t(j)], p.poly_case,
+                               o.verified_margin);
         }
     }
     // the counts (the longest queue only of a run that ended open or verified)
