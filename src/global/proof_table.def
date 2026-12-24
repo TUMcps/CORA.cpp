@@ -3195,6 +3195,11 @@ PROOF_ROW(
     "",
     "linearSys.reachKrylovSound",
     "")
+PROOF_ROW(
+    "contDynamics/linearSys/priv_verifyRA_zonotope",
+    "",
+    "linearSys.verifyZonotopePass linearSys.verifyZonotopeRun",
+    "")
 PROOF_ROW("contDynamics/linearSys/reach", "", "linearSys.reachStandardSound", "")
 PROOF_ROW("contDynamics/linearSys/reachInner", "", "linearSys.reachInner", "")
 PROOF_ROW("contDynamics/linearSys/taylorMatrices", "", "linearSys.taylorMatrices", "")

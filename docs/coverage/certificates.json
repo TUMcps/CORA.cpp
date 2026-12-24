@@ -8688,6 +8688,7 @@
     "tests/global/oracle/test_lean_linear_sys_verify_zonotope.cpp"
    ],
    "rows": [
+    "contDynamics/linearSys/priv_verifyRA_zonotope",
     "contDynamics/linearSys/verify"
    ]
   },
@@ -8707,6 +8708,7 @@
     "tests/global/oracle/test_lean_linear_sys_verify_zonotope.cpp"
    ],
    "rows": [
+    "contDynamics/linearSys/priv_verifyRA_zonotope",
     "contDynamics/linearSys/verify"
    ]
   },
@@ -23366,6 +23368,13 @@
    ],
    "certified": true,
    "rows": {
+    "contDynamics/linearSys/priv_verifyRA_zonotope": {
+     "ops": [
+      "linearSys.verifyZonotopePass",
+      "linearSys.verifyZonotopeRun"
+     ],
+     "certified": true
+    },
     "contDynamics/linearSys/verify": {
      "ops": [
       "linearSys.verifyZonotopePass",
