@@ -293,8 +293,7 @@ void guards_with_rows(test::oracle::Random &rnd, Seen &seen) {
         aux_compare("rows " + std::to_string(k++), aux_linear(rnd, guard), problem,
                     {.time_step = {0.25}, .flow = {aux_steps(5)}, .guard_intersect = method}, seen);
     }
-    // a hyperplane that the sets cross with a slab through them: Girard's cut is tightened by
-    // its two halfspaces, which narrow the factors from above and from below
+    // a hyperplane crossed with a slab through it: both halfspaces narrow Girard's factors
     const Polytope crossed = aux_region({0, 1, 0, -1}, {0.65, -0.6}, {1, 0}, {1.0});
     for (const alg::Enclose method : {alg::Enclose::box, alg::Enclose::pca}) {
         aux_compare("crossed " + std::to_string(k++), aux_linear(rnd, crossed), problem,

@@ -138,6 +138,7 @@ void aux_same_passes(const std::string &name, const std::vector<VerifySupportPas
         test::oracle::check(at + " betaW", a.beta_w, b.beta_w);
         test::oracle::check(at + " betaG", a.beta_g, b.beta_g);
         test::oracle::check(at + " betaU", a.beta_u, b.beta_u);
+        // the values of every step
         aux_same_values(at + " E", a.E, b.E);
         aux_same_values(at + " up", a.up, b.up);
         aux_same_values(at + " curv", a.curv, b.curv);
@@ -191,8 +192,7 @@ void aux_verify(const std::string &name, const Tensor &A, const std::optional<Te
     priv_trace_verify_support(&passes);
     const VerifyResult mine = sys.verify({R0, B ? *U : none, t_final}, specs, options);
     priv_trace_verify_support(nullptr);
-    // verify tries the weight where the log norm leaves its run without an answer: the oracle gets
-    // it where verify took it, and lists the passes of that run alone
+    // the oracle gets the weight where verify took it, and lists the passes of that run alone
     const bool took_weight =
         std::any_of(passes.begin(), passes.end(), [](const auto &pass) { return pass.weighted; });
     std::erase_if(passes, [&](const auto &pass) { return pass.weighted != took_weight; });
@@ -419,8 +419,7 @@ int main() {
     if (!test::oracle::available()) {
         return 0;
     }
-    // first, so that a wrong logarithmic norm fails before it slows the cases below: it is that of
-    // the first row, with its off-diagonal entry
+    // first: a wrong log norm (the first row, with its off-diagonal) fails before later cases stall
     test::oracle::run("linearSys.verifySupportFunc", [](test::oracle::Random &) {
         const Zonotope R0(Tensor({1.0, 1.0}), Tensor::zeros({0, 2}));
         aux_verify("log norm", Tensor({{0.5, 0.25}, {0.25, -3.0}}), std::nullopt, R0,
@@ -537,8 +536,7 @@ int main() {
         aux_overflow("satisfied, Inf first", {-1.6e308, -1.7e308, 1.5e308, 1.5e308}, false);
     });
     test::oracle::run("linearSys.verifySupportFunc", [](test::oracle::Random &) {
-        // a point on the diagonal of a matrix that does not move it, against x_1 - x_2 <= 2^-30:
-        // the values cancel exactly, so the upper distances show the rounding errors
+        // x_1 - x_2 <= 2^-30 of a point that does not move: the upper distances are rounding errors
         const Zonotope R0(Tensor({1.0, 1.0}), Tensor::zeros({0, 2}));
         aux_verify("cancelling", Tensor({{-1.0, 1.0}, {1.0, -1.0}}), std::nullopt, R0,
                    {{{1, -1}, std::ldexp(1.0, -30), true}}, 1.0);
@@ -555,8 +553,7 @@ int main() {
         a[3] = std::nextafter(1.0, 2.0);
         aux_energy("one ulp off", Tensor::from_data(a, {7, 7}), 1.0);
         aux_energy("heat", aux_chain(4, 1.0), 1.0);
-        // the flow condition passes for a small coupling and fails for a large one; a factor of 2
-        // per step meets the boundary of its diagonal dominance
+        // couplings over factors of 2 meet the boundary of the check of the flow condition
         for (int k = 1; k <= 45; ++k) {
             aux_energy("skewed 2^-" + std::to_string(k), aux_skewed(std::ldexp(1.0, -k)), 4.0);
         }

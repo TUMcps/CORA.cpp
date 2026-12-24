@@ -167,6 +167,7 @@ Flags aux_pass_with(const std::string &name, const Problem &P,
             test::oracle::check(at + " G" + std::to_string(g), Tensor::from_data(a->Y.G[g], {q, 1}),
                                 b->G[g]);
         }
+        // its flag per specification
         for (std::size_t s = 0; s < a->flags.size() && s < b->flags.size(); ++s) {
             test::oracle::check(at + " flag " + std::to_string(s), bool(a->flags[s]),
                                 bool(b->flags[s]));
@@ -298,6 +299,7 @@ void aux_verify(const std::string &name, const Problem &P, double t_final) {
     test::oracle::check(name + " verified", mine.verified, theirs.value_or(false));
     test::oracle::check(name + " falsified", mine.falsification.has_value(),
                         theirs.has_value() && !*theirs);
+    // the rows of the specifications, and the cells the passes leave open
     aux_same_specs(name, trace.specs, P.specs);
     test::check(trace.open.size() == trace.passes.size(), name + ": open cells after every pass");
     std::vector<Cells> open(P.specs.size(), Cells{{0, int64_t(1) << 30}});

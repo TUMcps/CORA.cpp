@@ -153,6 +153,7 @@ VerifyKrylovTrace aux_verify(const std::string &name, const Problem &P) {
                     at + ": limit and group");
         e.plan = d.plan;
     }
+    // the weight CORA.cpp tried, for the oracle to check
     std::optional<lean::VerifyWeight> cert;
     if (!trace.P.empty()) {
         cert = lean::VerifyWeight{Tensor::from_data(trace.P, {n, n}),

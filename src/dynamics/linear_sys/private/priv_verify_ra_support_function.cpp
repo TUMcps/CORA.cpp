@@ -536,7 +536,7 @@ struct SoundPass {
     std::vector<std::vector<char>> hidden;
 };
 
-/// CORALean's name of an outcome of a pass; tooLarge and overflow are CORA.cpp's own.
+/// The name of an outcome of a pass in the record.
 std::string aux_outcome(SoundPass::Kind kind) {
     switch (kind) {
     case SoundPass::Kind::not_converged:
@@ -664,8 +664,7 @@ SoundPass aux_sound_pass(const Tensor &A, Expmat &E, const SoundRun &run, const 
         out.kind = SoundPass::Kind::no_bound;
         return out;
     }
-    // the growth f = e^{mu+ dt} of an error over one step (CORALean's expUp, which at nearest is
-    // the machine's exp), and Y = max(1, kappa)
+    // the growth f = e^{mu+ dt} of an error over one step, and Y = max(1, kappa)
     const double f = run.mu <= 0.0 ? 1.0 : std::exp(a);
     const double Y = lean_maximum(1.0, run.kappa);
     // the rows l_k (k * S + q), propagated by D
@@ -1116,6 +1115,7 @@ SoundVerdict aux_verify_sound(const Problem &problem, const Zonotope &U, double 
         ++res.iterations;
         res.time_step = dt;
         res.num_steps = N;
+        // the pass, in the tests' record if there is one
         std::vector<VerifySupportPassRecord> *record = aux_record();
         if (record) {
             record->push_back({});
@@ -1218,6 +1218,7 @@ VerifyResult aux_weighted_run(const Problem &problem, const Zonotope &U, double 
 // ===========================================  MAIN  =========================================== //
 
 void priv_trace_verify_support(std::vector<VerifySupportPassRecord> *record) {
+    // 1. the record of the passes to come
     aux_record() = record;
 }
 

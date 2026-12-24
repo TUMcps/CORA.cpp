@@ -64,10 +64,9 @@ VerifyResult priv_verify_ra_support_function(const LinearSys &sys, const sets::Z
                                              const std::vector<specification::Specification> &specs,
                                              const alg::ReachAvoidSupportFunction &options);
 
-/// One pass of priv_verify_ra_support_function as the oracle tests read it: CORALean's trace of
-/// LinearSys.verifySupportPassFloat. r rows of the visible system, `steps` steps of time_step; the
-/// matrices row-major, one row per step (E and up per time point). A falsifying pass lists the
-/// steps up to the falsification.
+/// One pass of priv_verify_ra_support_function for the oracle tests, as CORALean traces it: r rows,
+/// the matrices row-major with one row per step (E and up per time point); a falsifying pass lists
+/// the steps up to the falsification.
 struct VerifySupportPassRecord {
     double time_step = 0;
     int steps = 0;

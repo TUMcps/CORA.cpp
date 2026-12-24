@@ -71,8 +71,7 @@ int main() {
             }
         }
         test::check(kept > 0 && kept <= total, "location.checkFlow: some sets are kept");
-        // x_1' = x_2 on x_1 = 0: no flow at the center, and x_2 up to 0.25 crosses outward
-        // slowly, so the set on the plane is kept
+        // x_1' = x_2 on x_1 = 0: no flow at the center, x_2 up to 0.25 crosses slowly: kept
         const Tensor A({{0.0, 1.0}, {0.0, 0.0}}), B = Tensor::zeros({2, 2});
         const Tensor c = Tensor::zeros({2, 1}), normal({{1.0}, {0.0}});
         const Zonotope U(Tensor({0.0, 0.0}), Tensor::zeros({1, 2}));
