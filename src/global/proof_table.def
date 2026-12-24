@@ -1552,7 +1552,12 @@ PROOF_OP(
     "dtypes; no theorem)",
     "",
     "")
-PROOF_OP("neuralNetwork.crownBounds", unproven, "undecided: unmatched", "", "")
+PROOF_OP(
+    "neuralNetwork.crownBounds",
+    proven,
+    "",
+    "CORALean.Float.CrownNet.tighten_layerBounds_hold",
+    "")
 PROOF_OP(
     "neuralNetwork.evaluate",
     proven,
@@ -1751,7 +1756,7 @@ PROOF_OP(
     "normalization and average pooling layers with ReLU; no dual certificate, no folded "
     "bounding; a limited `num_init_gens` needs the input_split_heuristic zono-norm-gradient "
     "and a limited `num_init_gens` or `num_approx_err` the alpha_method \"crown\"")
-PROOF_OP("neuralNetwork.windowBounds", unproven, "undecided: unmatched", "", "")
+PROOF_OP("neuralNetwork.windowBounds", proven, "", "CORALean.Float.CrownNet.windowBounds_holds", "")
 PROOF_OP(
     "nnLayer.backpropZonotopeBatch",
     proven,

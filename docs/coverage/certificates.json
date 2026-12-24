@@ -9714,13 +9714,16 @@
   "neuralNetwork.crownBounds": {
    "handler": "src/CORALean/Examples/Oracle/Ops/NnOps.lean: handleNeuralNetworkOp",
    "lean": [
-    "Layer.linear",
-    "NeuralNetwork.enclose"
+    "Float.CrownNet.tighten"
    ],
-   "theorems": [],
-   "status": "unproven",
-   "note": "undecided: unmatched",
-   "missing": "undecided: unmatched",
+   "theorems": [
+    {
+     "name": "CORALean.Float.CrownNet.tighten_layerBounds_hold",
+     "states": "bound holds"
+    }
+   ],
+   "status": "proven",
+   "note": "the handler builds the chain at the given bounds of the ReLU layers' inputs and answers the `layerBounds` of `Float.CrownNet.tighten`; `Float.CrownNet.tighten_layerBounds_hold`: for a point of the box whose layer inputs lie in the given bounds, they lie in the new ones, for every number and size of the steps, with and without `windows`",
    "tests": [
     "tests/global/oracle/test_lean_nn_backward_steps.cpp",
     "tests/global/oracle/test_lean_nn_crown_windows.cpp"
@@ -10427,14 +10430,16 @@
   "neuralNetwork.windowBounds": {
    "handler": "src/CORALean/Examples/Oracle/Ops/NnOps.lean: handleNeuralNetworkOp",
    "lean": [
-    "Layer.linear",
-    "NeuralNetwork.enclose",
-    "NeuralNetwork.eval"
+    "Float.CrownNet.windowBounds"
    ],
-   "theorems": [],
-   "status": "unproven",
-   "note": "undecided: unmatched",
-   "missing": "undecided: unmatched",
+   "theorems": [
+    {
+     "name": "CORALean.Float.CrownNet.windowBounds_holds",
+     "states": "the verdict implies the property"
+    }
+   ],
+   "status": "proven",
+   "note": "the handler builds the chain of the convolutions' matrices at the given bounds and runs `Float.CrownNet.windowBounds` per window; `Float.CrownNet.windowBounds_holds`: for a point of the box whose layer inputs lie in the given bounds, every neuron of a window lies in its bounds, for any slots; a window that misses an input that it reads is refused",
    "tests": [
     "tests/global/oracle/test_lean_nn_crown_windows.cpp"
    ],
@@ -24594,7 +24599,7 @@
     "neuralNetwork.crownBounds",
     "nnLayer.productPlanes"
    ],
-   "certified": false,
+   "certified": true,
    "rows": {
     "coracpp/neuralNetwork/backward_bounds": {
      "ops": [
@@ -24602,7 +24607,7 @@
       "neuralNetwork.crownBounds",
       "nnLayer.productPlanes"
      ],
-     "certified": false
+     "certified": true
     },
     "coracpp/neuralNetwork/crown_bounds": {
      "ops": [
@@ -24610,7 +24615,7 @@
       "neuralNetwork.crownBounds",
       "nnLayer.productPlanes"
      ],
-     "certified": false
+     "certified": true
     },
     "coracpp/neuralNetwork/slope_steps": {
      "ops": [
@@ -24618,7 +24623,7 @@
       "neuralNetwork.crownBounds",
       "nnLayer.productPlanes"
      ],
-     "certified": false
+     "certified": true
     }
    }
   },
@@ -24678,21 +24683,21 @@
     "neuralNetwork.crownBounds",
     "neuralNetwork.windowBounds"
    ],
-   "certified": false,
+   "certified": true,
    "rows": {
     "coracpp/neuralNetwork/conv_windows": {
      "ops": [
       "neuralNetwork.crownBounds",
       "neuralNetwork.windowBounds"
      ],
-     "certified": false
+     "certified": true
     },
     "coracpp/neuralNetwork/crown_windows": {
      "ops": [
       "neuralNetwork.crownBounds",
       "neuralNetwork.windowBounds"
      ],
-     "certified": false
+     "certified": true
     }
    }
   },
