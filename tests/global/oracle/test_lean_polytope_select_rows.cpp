@@ -21,6 +21,7 @@
 #include <cstddef>
 #include <cstdint>
 #include <string>
+#include <limits>
 #include <vector>
 
 using namespace cora;
@@ -59,6 +60,23 @@ int main() {
                             oracle::agree(at + " be", a.be, c.be),
                         at + ": the rows");
         }
+    });
+    // the cached emptiness goes with a subset of the rows: none of the contradiction of empty(2)
+    oracle::run("polytope.selectRows", [](oracle::Random &) {
+        const Polytope none = Polytope::empty(2);
+        const Polytope theirs = lean::Polytope(none).select_rows({}, {}).gather();
+        test::check(!theirs.empty_mask().all() && !none.select_rows({}, {}).empty_mask().all(),
+                    "no row of the empty set: not empty");
+        // all inequalities, no equality, of a set empty by an infinite equality offset (no lean
+        // value: the oracle selects the rows of the finite one)
+        const double kInf = std::numeric_limits<double>::infinity();
+        const Tensor A({{1.0, 0.0}}), b({1.0}), Ae({{0.0, 1.0}});
+        const Polytope odd(A, b, Ae, Tensor({kInf})), finite(A, b, Ae, Tensor({0.0}));
+        const Polytope kept = odd.select_rows({0}, {});
+        const Polytope same = lean::Polytope(finite).select_rows({0}, {}).gather();
+        test::check(odd.empty_mask().all() && !kept.empty_mask().all() &&
+                        oracle::agree("rows", kept.A(), same.A()),
+                    "the inequalities without the equalities: not empty");
     });
     return test::finish("lean polytope select rows");
 }

@@ -86,6 +86,14 @@ int main() {
                       lean::Polytope(P).rescale_cols(c.zeros_like(), r).gather());
         }
     });
+    // an empty second polytope: the stack is empty
+    oracle::run("polytope.stackRows", [](oracle::Random &rnd) {
+        const Polytope P = aux_polytope(rnd, 2, 3, 1), none = Polytope::empty(2);
+        const Polytope both = P.stack_rows(none);
+        aux_check("stack_rows with the empty set", both,
+                  lean::Polytope(P).stack_rows(lean::Polytope(none)).gather());
+        test::check(both.empty_mask().all(), "stack_rows: empty");
+    });
     return test::finish("lean polytope factor rows");
 }
 

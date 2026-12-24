@@ -282,6 +282,15 @@ int main() {
         oracle::check(Q.is_intersecting(touching, "approx", 0.0),
                       lean::Polytope(Q).is_disjoint(touching));
     });
+    // a vertex form without vertices, and a flat halfspace row below the default tolerance 0.1
+    oracle::run("polytope.representsa", [](oracle::Random &) {
+        // (the oracle takes halfspaces only: the empty set is not R^2)
+        test::check(!Polytope(Tensor::zeros({0, 2})).representsa("fullspace"),
+                    "representsa: fullspace, no vertex");
+        const Polytope slab(Tensor({{0.05, 0.0}}), Tensor({1.0}));
+        test::check(slab.representsa("fullspace") == lean::Polytope(slab).represents_fullspace(),
+                    "representsa: fullspace, a flat row");
+    });
     return test::finish("lean polytope maps");
 }
 

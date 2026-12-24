@@ -214,6 +214,11 @@ int main() {
         const std::vector<int64_t> dims{2, 0, 1};
         oracle::check(a.lift(3, dims), lean::ZonoBundle(a).lift(3, dims));
     });
+    // nothing meets the empty interval
+    oracle::run("zonoBundle.isIntersectingExact", [](oracle::Random &rnd) {
+        const ZonoBundle a = rnd.zono_bundle(3, 2, 4);
+        test::check(!a.is_intersecting(Interval::empty(3)), "isIntersecting: the empty interval");
+    });
     return test::finish("lean zono bundle");
 }
 

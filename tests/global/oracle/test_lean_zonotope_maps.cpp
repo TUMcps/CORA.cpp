@@ -122,6 +122,11 @@ int main() {
                           lean::Zonotope(Z).split_longest_gen());
         }
     });
+    // a generator above the tolerance: not a point
+    oracle::run("zonotope.representsa", [](oracle::Random &) {
+        const Zonotope Z(Tensor({1.0, 2.0}), Tensor({{0.05, 0.0}}));
+        oracle::check(Z.representsa("point", 0x1p-10), lean::Zonotope(Z).representsa("point"));
+    });
     return test::finish("lean zonotope maps");
 }
 
