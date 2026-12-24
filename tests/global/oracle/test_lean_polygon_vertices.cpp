@@ -9,6 +9,8 @@
 // Reviewed:      ---
 
 // ORACLE: contSet/@polygon/vertices_.m
+// ORACLE: contSet/@contSet/vertices.m
+// ORACLE: contSet/@contSet/vertices_.m
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 

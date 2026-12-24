@@ -9,6 +9,9 @@
 // Last update:   ---
 // Reviewed:      ---
 
+// ORACLE: contSet/@interval/empty.m
+// ORACLE: contSet/@contSet/empty.m
+
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/global/oracle/interval.h"

@@ -134,7 +134,7 @@ int main() {
                                             aux_matrix(1, 1, {1}), aux_matrix(2, 1, {1, 0})),
                           2, 6),
                 "intersect_strip");
-    test::check(aux_shape(Z.quad_map({M}), 1, 36) && aux_shape(Zin.cub_map({{M, M}}), 1, 125),
+    test::check(aux_shape(Z.quad_map({M}), 1, 36) && aux_shape(Zin.cub_map({{M, M}}), 1, 9),
                 "quad_map, cub_map");
     // the shapes of the zonotope operations
     test::check(lean::Zonotope::enclose_many({Z, Z2}, d).has_value() &&

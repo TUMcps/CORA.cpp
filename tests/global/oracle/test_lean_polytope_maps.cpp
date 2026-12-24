@@ -27,6 +27,12 @@
 // ORACLE: contSet/@polytope/project.m
 // ORACLE: contSet/@polytope/supportFunc_.m
 // ORACLE: contSet/@polytope/isIntersecting_.m
+// ORACLE: contSet/@contSet/or.m
+// ORACLE: contSet/@contSet/origin.m
+// ORACLE: contSet/@contSet/project.m
+// ORACLE: contSet/@contSet/projectHighDim.m
+// ORACLE: contSet/@contSet/representsa.m
+// ORACLE: contSet/@contSet/representsa_.m
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 

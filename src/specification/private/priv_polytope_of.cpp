@@ -16,6 +16,8 @@
 // Last update:   ---
 // Reviewed:      ---
 
+// CORA authors: Niklas Kochdumper, Tobias Ladner
+// CORA: specification/@specification/check.m
 // CORA.cpp only: CORA's polytope constructor dispatches on the class of a contSet
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //

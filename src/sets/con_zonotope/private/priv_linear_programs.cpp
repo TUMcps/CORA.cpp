@@ -26,6 +26,7 @@
 
 // CORA.cpp only: MATLAB hands its matrices to CORAlinprog as they are
 // CORA.cpp: coracpp/conZonotope/factor_programs
+// CORALean: Global/LinProg/Certify/Operations/CertifyAffine.lean, Certify.lean
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 

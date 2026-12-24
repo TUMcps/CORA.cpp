@@ -6,6 +6,7 @@
 // Reviewed:      ---
 
 // ORACLE: contSet/@interval/Inf.m
+// ORACLE: contSet/@contSet/Inf.m
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 

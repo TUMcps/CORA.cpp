@@ -27,6 +27,9 @@
 // ORACLE: contSet/@polyZonotope/isFullDim.m
 // ORACLE: contSet/@polyZonotope/isequal.m
 // ORACLE: contSet/@polyZonotope/representsa_.m
+// ORACLE: contSet/@contSet/isequal.m
+// ORACLE: contSet/@contSet/representsa.m
+// ORACLE: contSet/@contSet/representsa_.m
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 

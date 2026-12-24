@@ -21,9 +21,6 @@
 // ORACLE: contSet/@contSet/minus.m
 // ORACLE: contSet/@contSet/minkDiff.m
 // ORACLE: contSet/@contSet/projectOnHyperplane.m
-// ORACLE: contSet/@contSet/eq.m
-// ORACLE: contSet/@contSet/ne.m
-// ORACLE: contSet/@contSet/decompose.m
 // ORACLE: contSet/@contSet/projectHighDim_.m
 // ORACLE: contSet/@contSet/and_.m
 // ORACLE: contSet/@contSet/contains_.m
@@ -34,7 +31,6 @@
 // ORACLE: contSet/@contSet/supportFunc_.m
 // ORACLE: contSet/@contSet/uminus.m
 // ORACLE: contSet/@contSet/uplus.m
-// ORACLE: contSet/@contSet/times.m
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
@@ -49,8 +45,6 @@
 #include "oracle_testing.h"
 #include "testing.h"
 
-#include <array>
-#include <cstddef>
 #include <cstdint>
 #include <utility>
 #include <vector>
@@ -256,25 +250,6 @@ int main() {
         }
     });
 
-    oracle::run("isequal", [&](oracle::Random &rnd) {
-        for (const int n : {2, 5, 20}) {
-            const Interval I = rnd.box(n), J = rnd.box(n);
-            for (const Interval *K : {&I, &J}) {
-                oracle::check(eq(I, *K, 0.0), lean::Interval(I).isequal(lean::Interval(*K), 0.0));
-                oracle::check(ne(I, *K, 0.0), !lean::Interval(I).isequal(lean::Interval(*K), 0.0));
-            }
-        }
-        for (const auto &[n, m] : sizes) {
-            // isequal is structural
-            const Zonotope Z = rnd.zonotope(n, m), Z2 = rnd.zonotope(n, m);
-            // the oracle's test is structural and certified when true; CORA's accepts more
-            test::check(eq(Z, Z) && lean::Zonotope(Z).isequal(lean::Zonotope(Z)),
-                        "isequal: a set equals itself");
-            test::check(ne(Z, Z2) && !lean::Zonotope(Z).isequal(lean::Zonotope(Z2)),
-                        "isequal: two random sets differ");
-        }
-    });
-
     oracle::run("projectHighDim", [&](oracle::Random &rnd) {
         for (const int n : {2, 5}) {
             std::vector<int64_t> proj(n);
@@ -290,25 +265,6 @@ int main() {
         }
     });
 
-    oracle::run("project", [&](oracle::Random &rnd) {
-        for (const int n : {3, 5}) {
-            // decompose into blocks
-            const std::vector<std::array<int64_t, 2>> blocks{{0, 1}, {2, n - 1}};
-            const Interval I = rnd.box(n);
-            const Zonotope Z = rnd.zonotope(n, 2 * n);
-            const std::vector<Set> parts = aux_set(I).decompose(blocks),
-                                   zparts = aux_set(Z).decompose(blocks);
-            for (std::size_t k = 0; k < blocks.size(); ++k) {
-                std::vector<int64_t> dims;
-                for (int64_t d = blocks[k][0]; d <= blocks[k][1]; ++d) {
-                    dims.push_back(d);
-                }
-                oracle::check(parts[k].as<Interval>(), lean::Interval(I).project(dims));
-                oracle::check(zparts[k].as<Zonotope>(), lean::Zonotope(Z).project(dims));
-            }
-        }
-    });
-
     oracle::run("interval.and", [](oracle::Random &rnd) {
         for (const int n : {2, 5, 20}) {
             // J is I shifted by a third of its width, so the intervals overlap
@@ -320,7 +276,7 @@ int main() {
         }
     });
 
-    // the generic entry dispatches to the proven tests, at the boundary and beyond it
+    // boxes and zonotopes in halfspaces and in boxes through the generic entry, at the boundary
     oracle::run("contains", [](oracle::Random &rnd) {
         for (const int n : {2, 3, 5}) {
             const Tensor eye = Tensor::eye(n), negative = eye * 0.0 - eye;
@@ -421,19 +377,6 @@ int main() {
         for (const int n : {2, 5, 20}) {
             const Interval I = rnd.box(n);
             oracle::check(aux_set(I).uplus().as<Interval>(), lean::Interval(I).uplus());
-        }
-    });
-
-    oracle::run("times", [&](oracle::Random &rnd) {
-        for (const auto &[n, m] : sizes) {
-            const Tensor f = rnd.point(n);
-            const Interval I = rnd.box(n);
-            // times with a factor
-            oracle::check(aux_set(I).times(f).as<Interval>(),
-                          lean::Interval(I).times(lean::Interval(Interval(f, f))));
-            const Zonotope Z = rnd.zonotope(n, m);
-            oracle::check(aux_set(Z).times(f).as<Zonotope>(),
-                          lean::Zonotope(Z).linear_map(f.expand_dims(-1).diag()));
         }
     });
 

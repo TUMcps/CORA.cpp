@@ -21,7 +21,15 @@
 // ORACLE: contSet/@polytope/contains_.m
 // ORACLE: contSet/@polytope/convHull_.m
 // ORACLE: contSet/@polytope/enclosePoints.m
+// ORACLE: contSet/@polytope/reduceOverDomain.m
 // ORACLE: contSet/@interval/polytope.m
+// ORACLE: contSet/@contSet/Inf.m
+// ORACLE: contSet/@contSet/cartProd.m
+// ORACLE: contSet/@contSet/cartProd_.m
+// ORACLE: contSet/@contSet/convHull.m
+// ORACLE: contSet/@contSet/convHull_.m
+// ORACLE: contSet/@contSet/empty.m
+// ORACLE: contSet/@contSet/polytope.m
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
@@ -110,6 +118,19 @@ int main() {
         const Polytope mine = Polytope::empty(3);
         // CORALean's empty set is the halfspace 0 <= -1, as CORA.cpp's rows
         oracle::check(Polytope(mine.A(), mine.b()), lean::Polytope::empty(3));
+    });
+    // one halfspace for all rows over a box, in both types
+    oracle::run("polytope.reduceOverDomain", [](oracle::Random &rnd) {
+        for (const int64_t n : {1, 2, 4}) {
+            const Tensor A = Tensor::concat({rnd.matrix(n + 3, n), Tensor::zeros({1, n})}, 0);
+            const Polytope P(A, rnd.matrix(n + 4, 1).squeeze(-1));
+            const Tensor lower = rnd.point(n) - 1.0;
+            const Interval dom(lower, lower + rnd.point(n).abs());
+            for (const char *type : {"outer", "inner"}) {
+                oracle::check(P.reduce_over_domain(dom, type),
+                              lean::Polytope(P).reduce_over_domain(lean::Interval(dom), type));
+            }
+        }
     });
     // the intersection of halfspace polytopes stacks their rows
     oracle::run("polytope.and", [](oracle::Random &rnd) {

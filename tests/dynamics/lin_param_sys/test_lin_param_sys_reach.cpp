@@ -9,7 +9,7 @@
 
 // Authors:       Claude Opus 5.5
 // Written:       09-November-2026
-// Last update:   22-December-2026
+// Last update:   24-December-2026
 // Reviewed:      ---
 
 // CORA authors: Matthias Althoff, Niklas Kochdumper, Mark Wetzlinger
@@ -189,6 +189,36 @@ void checks_and_their_switch() {
           "reach: the same with the checks off");
 }
 
+/// With all_times the sets hold at all times: K further sets, which hold a run beyond the horizon;
+/// a system that is not stable and constant parameters are refused.
+void all_times() {
+    const Tensor B({{0.0}, {1.0}});
+    const LinParamSys sys(aux_set(2), B, std::nullopt, ParamType::varying);
+    const Zonotope X0(vec({1.0, 0.0}), Tensor({{0.1, 0.0}})), U(vec({0.0}), Tensor({{0.1}}));
+    alg::LinParamStandard a;
+    a.time_step = kDt;
+    a.all_times = true;
+    const ReachSet<> R = sys.reach({X0, U, kTFinal}, a);
+    check(R.time_interval.size() > 20, "all times: further sets after the 20 of the horizon");
+    // a run of the center matrix, long after the horizon: in one of the later sets
+    const Tensor x = aux_exact(Tensor({{-1.0, 2.0}, {-2.0, -1.0}}), column({0.0, 0.1}),
+                               column({1.0, 0.0}), 37.3 * kTFinal);
+    bool found = false;
+    for (std::size_t k = 20; k < R.time_interval.size(); ++k) {
+        found = found || R.time_interval[k].contains(x.squeeze(-1));
+    }
+    check(found, "all times: a state at 37.3 t_final is in a later set");
+    // the sets of an unstable system do not return to the box
+    const LinParamSys grows(Zonotope::matrix(Tensor({{0.2, 0.0}, {0.0, 0.2}}),
+                                             Tensor({{0.01, 0.0}, {0.0, 0.0}}).expand_dims(0)),
+                            B, std::nullopt, ParamType::varying);
+    check(test::raises([&] { grows.reach({X0, U, kTFinal}, a); }, Error::reach_set_explosion),
+          "all times: an unstable system");
+    check(test::raises([&] { LinParamSys(aux_set(1), B).reach({X0, U, kTFinal}, a); },
+                       Error::not_supported),
+          "all times: constant parameters");
+}
+
 } // namespace
 
 
@@ -205,6 +235,7 @@ int main() {
     steps_cover_the_horizon();
     a_stiff_system_runs_in_balanced_states();
     checks_and_their_switch();
+    all_times();
     return test::finish("lin_param_sys reach");
 }
 

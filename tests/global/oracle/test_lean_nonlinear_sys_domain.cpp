@@ -16,8 +16,7 @@
 // ORACLE: contDynamics/@contDynamics/reach.m
 // ORACLE: contDynamics/@nonlinearSys/reach_adaptive.m
 // ORACLE: coracpp/expr/enclose
-// ORACLE: coracpp/expr/diff
-// ORACLE: coracpp/nonlinearSys/enclosure
+// ORACLE: coracpp/nonlinearSys/derivative_rules
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 

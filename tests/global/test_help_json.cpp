@@ -290,6 +290,11 @@ void proof_limits() {
               "the query shows the limits: " + r.dump());
     }
     check(help_json("Zonotope.plus")["proof"]["limits"].items.empty(), "no limits where none hold");
+    // the limit of a certified row stands beside proven
+    const Json cubic = help_json("Zonotope.cubic_map")["proof"];
+    check(cubic["status"].text == "proven" && !cubic["limits"].items.empty() &&
+              help_text("Zonotope.cubic_map").find("limits:") != std::string::npos,
+          "the limits of a row: " + cubic.dump());
     // a method that no decision, row or operation name ties to a certificate is not proven
     const Json reduce = help_json("Zonotope.reduce")["proof"];
     for (const Json &v : reduce["variants"].items) {

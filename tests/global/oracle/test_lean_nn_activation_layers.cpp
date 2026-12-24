@@ -5,12 +5,11 @@
 
 // Authors:       Claude Sonnet 5.6
 // Written:       23-December-2026
-// Last update:   ---
+// Last update:   24-December-2026
 // Reviewed:      ---
 
 // ORACLE: coracpp/neuralNetwork/sign_layer
 // ORACLE: coracpp/neuralNetwork/reciprocal_layer
-// ORACLE: coracpp/neuralNetwork/product_layer
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 

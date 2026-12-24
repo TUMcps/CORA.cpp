@@ -17,8 +17,8 @@
 // Reviewed:      ---
 
 // CORA.cpp only: CORALean's derivative rules (DynExpr.diff).
-// CORA.cpp: coracpp/expr/diff
-// CORA.cpp: coracpp/nonlinearSys/enclosure
+// CORA.cpp: coracpp/nonlinearSys/derivative_rules
+// CORALean: ContDynamics/NonlinearSys/Operations/DynExprDiff.lean, DynExprEncloseFloat.lean
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 

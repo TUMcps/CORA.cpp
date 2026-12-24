@@ -16,6 +16,13 @@
 //           intermediate_terms - the terms of the series kept as a matrix zonotope; >= 2; default:
 //             2
 //           comp_time_point - whether the sets at the step times are computed; default: true
+//           all_times - only for varying parameters: time_interval then has K further sets, and the
+//             state at every time after the last of them lies in one of those K sets. The library
+//             takes the interval hull of the sets up to t_final, enlarged about its center, and
+//             runs the steps from that box until they return to it; Error::reach_set_explosion is
+//             raised if they do not within max(t_final / time_step, 1000) steps (take a longer
+//             t_final, a smaller time_step or a higher zonotope_order). It takes more than
+//             twice the time of the reach to t_final; default: false
 //
 // See also: lin_param_sys.h, standard.h
 //
@@ -52,6 +59,7 @@ struct LinParamStandard {
     int zonotope_order = 50;     ///< the order the sets are reduced to per step
     int intermediate_terms = 2;  ///< the terms of the series kept as a matrix zonotope
     bool comp_time_point = true; ///< whether the sets at the step times are computed
+    bool all_times = false;      ///< varying parameters: sets that hold the states at all times
 
     /// The name of the algorithm, "standard".
     static constexpr const char *name = "standard";
@@ -69,7 +77,8 @@ struct LinParamStandard {
             field("zonotope_order", &LinParamStandard::zonotope_order, options::zonotope_order),
             field("intermediate_terms", &LinParamStandard::intermediate_terms,
                   options::intermediate_terms),
-            field("comp_time_point", &LinParamStandard::comp_time_point));
+            field("comp_time_point", &LinParamStandard::comp_time_point),
+            field("all_times", &LinParamStandard::all_times));
     }
 
     /// Refuses the rules across options only; the limits of each option are checked by

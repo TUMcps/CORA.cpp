@@ -120,6 +120,9 @@ class Strict(unittest.TestCase):
         data, problems = cert.generate(self.lean, self.repo)
         test = data["tests"]["tests/global/oracle/test_lean_plus.cpp"]
         self.assertEqual((test["rows"]["contSet/zonotope/plus"]["certified"], problems), (False, []))
+        # a limit needs a tagged row that is not excluded
+        self.plant(decisions={"row_limits": {"contSet/zonotope/minus": "zonotopes only"}})
+        self.assert_problem("`row_limits` names", cert.generate(self.lean, self.repo)[1])
 
     # the variant that a call without a method runs counts, also next to a call that names a proven one
     def test_a_default_call_does_not_inherit_the_operation(self):

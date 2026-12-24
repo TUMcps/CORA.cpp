@@ -38,12 +38,16 @@ namespace cora::sets {
 
 namespace {
 
-/// The product with a NaN from 0 * Inf taken as 0; a NaN operand stays.
+/// The product with a NaN taken as 0, as 0 * Inf is one; an element with a NaN operand is
+/// replaced by priv_times afterwards, whatever its corners are.
 Tensor aux_corner(const Tensor &a, const Tensor &b) {
     const Tensor product = a.multiply(b);
-    const Tensor operand = a.isnan().maximum(b.isnan());
-    return Tensor::where(product.isnan().multiply(operand.ones_like() - operand),
-                         product.zeros_like(), product);
+    return Tensor::where(product.isnan(), product.zeros_like(), product);
+}
+
+/// Where one of a, b, c or d is NaN.
+Tensor aux_any_nan(const Tensor &a, const Tensor &b, const Tensor &c, const Tensor &d) {
+    return a.isnan().maximum(b.isnan()).maximum(c.isnan().maximum(d.isnan()));
 }
 
 } // namespace
@@ -53,10 +57,8 @@ Tensor aux_corner(const Tensor &a, const Tensor &b) {
 
 Tensor priv_keep_nan(const Tensor &a, const Tensor &b, const Tensor &c, const Tensor &d,
                      const Tensor &r) {
-    // 1. where an operand is NaN
-    const Tensor bad = a.isnan().maximum(b.isnan()).maximum(c.isnan().maximum(d.isnan()));
-    // 2. there the sum of the operands, which is NaN; elsewhere the result
-    return Tensor::where(bad, a + b + c + d, r);
+    // 1. where an operand is NaN the sum of the operands, which is NaN; elsewhere the result
+    return Tensor::where(aux_any_nan(a, b, c, d), a + b + c + d, r);
 }
 
 std::pair<Tensor, Tensor> priv_times(const Tensor &a_inf, const Tensor &a_sup, const Tensor &b_inf,
@@ -69,8 +71,8 @@ std::pair<Tensor, Tensor> priv_times(const Tensor &a_inf, const Tensor &a_sup, c
     const Tensor lo = c1.minimum(c2).minimum(c3.minimum(c4));
     const Tensor hi = c1.maximum(c2).maximum(c3.maximum(c4));
     // 4. a NaN operand gives NaN, whatever the minimum of the backend does with it
-    return {priv_keep_nan(a_inf, a_sup, b_inf, b_sup, lo),
-            priv_keep_nan(a_inf, a_sup, b_inf, b_sup, hi)};
+    const Tensor bad = aux_any_nan(a_inf, a_sup, b_inf, b_sup), nan = a_inf + a_sup + b_inf + b_sup;
+    return {Tensor::where(bad, nan, lo), Tensor::where(bad, nan, hi)};
 }
 
 } // namespace cora::sets

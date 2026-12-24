@@ -102,8 +102,19 @@ Vec aux_matmul(const Vec &L, const Vec &R, int64_t a, int64_t n, int64_t b) {
 #pragma omp parallel for num_threads(threads) schedule(static) if (threads > 1)
     for (int64_t i = 0; i < a; ++i) {
         double *row = &out[std::size_t(i * b)];
-        for (int64_t k = n - 1; k >= 0; --k) {
-            const double x = L[std::size_t(i * n + k)];
+        const double *l = &L[std::size_t(i * n)];
+        int64_t k = n - 1;
+        // four terms per pass, nested so that they are added one by one in that order
+        for (; k >= 3; k -= 4) {
+            const double x0 = l[k], x1 = l[k - 1], x2 = l[k - 2], x3 = l[k - 3];
+            const double *r0 = &R[std::size_t(k * b)];
+            const double *r1 = r0 - b, *r2 = r1 - b, *r3 = r2 - b;
+            for (int64_t j = 0; j < b; ++j) {
+                row[j] = x3 * r3[j] + (x2 * r2[j] + (x1 * r1[j] + (x0 * r0[j] + row[j])));
+            }
+        }
+        for (; k >= 0; --k) {
+            const double x = l[k];
             const double *r = &R[std::size_t(k * b)];
             for (int64_t j = 0; j < b; ++j) {
                 row[j] = x * r[j] + row[j];
@@ -117,19 +128,6 @@ Vec aux_matmul(const Vec &L, const Vec &R, int64_t a, int64_t n, int64_t b) {
 std::pair<double, double> aux_mid(double lo, double hi) {
     const double mid = lo + lean_half_rounded(hi - lo);
     return {mid, lean_maximum(hi - mid, mid - lo)};
-}
-
-/// step_verifyMulVecFloat of a point product: the midpoints and half-widths of M x, M (q, n).
-std::pair<Vec, Vec> aux_mul_vec(const Vec &M, const Vec &x, int64_t q, int64_t n) {
-    Vec mid(q), half(q);
-    for (int64_t l = 0; l < q; ++l) {
-        double sum = 0;
-        for (int64_t k = n - 1; k >= 0; --k) {
-            sum = M[std::size_t(l * n + k)] * x[k] + sum;
-        }
-        std::tie(mid[l], half[l]) = aux_mid(sum, sum);
-    }
-    return {std::move(mid), std::move(half)};
 }
 
 
@@ -312,28 +310,40 @@ VerifyZono aux_of_boxes(const Vec &cen_lo, const Vec &cen_hi, const Vecs &cols_l
     return Z;
 }
 
-/// step_verifyZonoMapFloat: C T, the box of T as the generators C e_i r_i.
+/// step_verifyZonoMapFloat: C T, the box of T as the generators C e_i r_i. The center, the
+/// generators and the axes are the rows of X, their images those of X C^T.
 VerifyZono aux_map(const Vec &C, const VerifyZono &T, int64_t q, int64_t n) {
-    VerifyZono Y;
-    Vec halves;
-    auto [cm, ch] = aux_mul_vec(C, T.c, q, n);
-    Y.c = std::move(cm);
-    // C g for each generator, then the axes of the box as generators
-    Vec hsum(q, 0.0);
-    auto add = [&](const Vec &x) {
-        auto [gm, gh] = aux_mul_vec(C, x, q, n);
-        for (int64_t l = 0; l < q; ++l) {
-            hsum[l] = hsum[l] + gh[l];
-        }
-        Y.G.push_back(std::move(gm));
-    };
-    for (const Vec &g : T.G) {
-        add(g);
+    const auto m = int64_t(T.G.size()), rows = 1 + m + n;
+    Vec X(std::size_t(rows * n), 0.0), Ct(std::size_t(n * q));
+    std::copy(T.c.begin(), T.c.end(), X.begin());
+    for (int64_t g = 0; g < m; ++g) {
+        std::copy(T.G[std::size_t(g)].begin(), T.G[std::size_t(g)].end(), X.begin() + (1 + g) * n);
     }
     for (int64_t i = 0; i < n; ++i) {
-        Vec e(n, 0.0);
-        e[i] = T.r[i];
-        add(e);
+        X[std::size_t((1 + m + i) * n + i)] = T.r[i];
+    }
+    for (int64_t l = 0; l < q; ++l) {
+        for (int64_t k = 0; k < n; ++k) {
+            Ct[std::size_t(k * q + l)] = C[std::size_t(l * n + k)];
+        }
+    }
+    // entry (g, l) sums x_g[k] C[l, k] from the last k down, as C x_g does: factors commute
+    const Vec images = aux_matmul(X, Ct, rows, n, q);
+    // each entry is a point box: its midpoint, the half-widths summed (0, NaN on overflow)
+    VerifyZono Y;
+    Y.c.resize(std::size_t(q));
+    Y.G.assign(std::size_t(rows - 1), Vec(std::size_t(q)));
+    Vec ch(q), hsum(q, 0.0);
+    for (int64_t l = 0; l < q; ++l) {
+        std::tie(Y.c[l], ch[l]) = aux_mid(images[l], images[l]);
+    }
+    for (int64_t g = 1; g < rows; ++g) {
+        for (int64_t l = 0; l < q; ++l) {
+            const double x = images[std::size_t(g * q + l)];
+            const auto [mid, half] = aux_mid(x, x);
+            Y.G[std::size_t(g - 1)][l] = mid;
+            hsum[l] = hsum[l] + half;
+        }
     }
     Y.r.resize(q);
     for (int64_t l = 0; l < q; ++l) {

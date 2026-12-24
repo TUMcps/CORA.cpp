@@ -6,6 +6,8 @@
 // Reviewed:      ---
 
 // ORACLE: contSet/@interval/convHull_.m
+// ORACLE: contSet/@contSet/convHull.m
+// ORACLE: contSet/@contSet/convHull_.m
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 

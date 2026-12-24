@@ -14,7 +14,9 @@
 // Reviewed:      ---
 
 // ORACLE: contSet/@zonotope/vertices_.m
-// ORACLE: coracpp/contSet/vertex_tensor
+// CORA.cpp: coracpp/contSet/vertex_tensor
+// ORACLE: contSet/@contSet/vertices.m
+// ORACLE: contSet/@contSet/vertices_.m
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 

@@ -30,11 +30,17 @@
   "coracpp/expr/substitute": {
    "description": "Expression with every variable replaced by an expression (the composition of the flows and resets of a parallel hybrid automaton)"
   },
+  "coracpp/global/horizon_step": {
+   "description": "The least step size whose steps reach the time horizon in exact arithmetic"
+  },
   "coracpp/global/exact_time": {
    "description": "A time that is a sum of doubles, kept exactly (the adaptive algorithms compare the time left with a step size exactly)"
   },
   "coracpp/global/float_primitives": {
-   "description": "Rounded scalars, boxes and intervals of CORALean's float layer at nearest, the primitives of the sound ARCH algorithms"
+   "description": "Rounded scalars, boxes and matrices of CORALean's float layer at nearest, the primitives of the sound ARCH algorithms"
+  },
+  "coracpp/global/scalar_interval": {
+   "description": "The interval of two doubles: its operations and the directed rounding of sums, products and quotients (no theorem for the rounding)"
   },
   "coracpp/global/gram_schmidt": {
    "description": "An orthonormal basis that starts with a given direction",
@@ -53,6 +59,12 @@
   },
   "coracpp/global/linprog_certify": {
    "description": "The exact check of the solver's answers (CORALean's LinProg.certify): proved bounds by weak duality, exactly feasible points and Farkas certificates of emptiness; with its helper header of exact integers and rationals (exact_rational.h), on which every value it returns depends"
+  },
+  "coracpp/global/linprog_scale_rows": {
+   "description": "The rows of a linear program scaled by powers of two, exactly, for the absolute tolerances of the solver"
+  },
+  "coracpp/global/linprog_unchecked": {
+   "description": "The solver's answer of a linear program taken as bounds, point and emptiness without a check"
   },
   "coracpp/global/sparse_matrix": {
    "description": "Sparse matrix of doubles: products rounded from the last entry, bound of the quadratic form, transpose, column augmentation"
@@ -110,11 +122,14 @@
   "coracpp/linearSys/krylov_lyapunov": {
    "description": "The certificate of a Lyapunov weight P of a matrix (proposed by lyapunov_weight) and the error of Krylov windows in its norm; rests on the certificate (lyapunovCertificateFloat_sound), not on the Arnoldi relation"
   },
+  "coracpp/linearSys/krylov_scaling": {
+   "description": "The states S^-1 x of the Krylov algorithms: S of powers of two balances the matrix, and all data is scaled exactly or not at all"
+  },
   "coracpp/linearSys/krylov_windows": {
    "description": "A Krylov trajectory in restart windows, each with a certified error bound (CORA runs one subspace to the final time)"
   },
   "coracpp/linearSys/suggest_expm": {
-    "description": "An approximate matrix exponential on the host (scaled Taylor series): proposes the witnesses and distances of the zonotope verification on the lean backend"
+   "description": "An approximate matrix exponential on the host (scaled Taylor series): proposes the witnesses and distances of the zonotope verification on the lean backend"
   },
   "coracpp/linearSys/lyapunov_weight": {
    "description": "Proposal of a Lyapunov weight P of a stable matrix with a factor of P - aI (Bartels-Stewart, sign function iteration); the certificate checks it"
@@ -243,7 +258,16 @@
    ]
   },
   "coracpp/nonlinearSys/enclosure": {
-   "description": "Ranges of f and of its Hessian over a box of states and inputs, and the columns of the variables: the interval extension of CORALean's trees (DynExpr.encloseFloat_mem_of_isInDomain)",
+   "description": "Ranges of f over a box of states and inputs, and the columns of the variables: the interval extension of CORALean's trees (DynExpr.encloseFloat_mem_of_isInDomain)",
+   "cora": [
+    "contDynamics/@contDynamics/derivatives.m"
+   ]
+  },
+  "coracpp/nonlinearSys/derivative_rules": {
+   "description": "CORALean's derivative rules and enclosures of the steps of reach and of the third derivatives (DynExpr.diff, DynExpr.encloseFloat)"
+  },
+  "coracpp/nonlinearSys/hessian_enclosure": {
+   "description": "Ranges of the second derivatives of f over a box, the derivatives by Expr's rules (no theorem that those trees are the derivatives)",
    "cora": [
     "contDynamics/@contDynamics/derivatives.m"
    ]
@@ -318,6 +342,9 @@
   "coracpp/zonoBundle/linear_programs": {
    "description": "Linear programs of a zonotope bundle on the host (emptiness, ranges)"
   },
+  "coracpp/zonotope/around_interval": {
+   "description": "A zonotope that encloses an interval, the radius rounded up"
+  },
   "coracpp/ellipsoid/flat_enclosure": {
    "description": "Enclosing ellipsoid of a point cloud that does not span the space, or in one dimension"
   },
@@ -350,6 +377,9 @@
   },
   "coracpp/neuralNetwork/floor_line": {
    "description": "The line of floor over a range: slope 0, the middle and half of the values"
+  },
+  "coracpp/neuralNetwork/trig_layers": {
+   "description": "The sine and cosine layers of VNN-COMP's networks"
   },
   "coracpp/neuralNetwork/trig_lines": {
    "description": "The range and the line of sin and cos over a range (sine activations)"
@@ -556,6 +586,7 @@
    "paths": [
     "src/sets/zonotope/private/priv_check_box.cpp",
     "src/sets/zonotope/private/priv_check_zonotopes.cpp",
+    "src/dynamics/nonlinear_sys/private/priv_check_problem.h",
     "src/sets/cont_set/private/priv_check_data.cpp",
     "src/sets/cont_set/private/priv_check_finite.cpp",
     "include/cora/global/error.h",

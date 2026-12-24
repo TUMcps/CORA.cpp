@@ -12,9 +12,9 @@
 //           LinProgResult r = linprog(lp);
 //           LinProgResult r = linprog(lp, check);
 //           std::vector<LinProgResult> rs = linprog(lp, {f1, f2});
+//           std::vector<LinProgResult> rs = linprog(lp, {f1, f2}, check);
 //           std::vector<LinProgResult> rs = linprog(lp, G, c, directions);
-//           LinProg scaled = linprog_scale_rows(lp);
-//           LinProg scaled = linprog_scale_rows(lp, keep);
+//           std::vector<LinProgResult> rs = linprog(lp, G, c, directions, check);
 //
 // Inputs:
 //           lp - the program: cost, inequality and equality constraints, bounds
@@ -23,15 +23,13 @@
 //           G - matrix, one row per entry of c, n columns, row-major
 //           c - offset vector
 //           directions - the directions d (one entry per row of G)
-//           keep - rows with the largest coefficient in [1 / keep, keep] stay; default: 1
 //
 // Outputs:
 //           r - status (optimal, infeasible, unbounded), the minimizer x (n), the value fval, the
 //             multipliers, the bounds lower and upper, feasible and empty (LinProgResult)
 //           rs - one such result per cost or direction
-//           scaled - the program with every row of the constraints multiplied by a power of two
 //
-// See also: priv_linprog_certify, priv_linprog_simplex
+// See also: priv_linprog_certify, priv_linprog_simplex, priv_linprog_trust, linprog_scale_rows
 
 // Authors:       Claude Opus 5.5, Claude Sonnet 5.6
 // Written:       30-September-2026
@@ -41,6 +39,7 @@
 // CORA authors: Mark Wetzlinger
 // CORA: global/functions/matlab/converter/CORAlinprog.m
 // CORA.cpp: coracpp/global/linprog
+// CORALean: Global/LinProg/Certify/Operations/Certify.lean, CertifyAffine.lean: the checked answers
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
@@ -52,7 +51,6 @@
 #include <cmath>
 #include <cstddef>
 #include <functional>
-#include <limits>
 #include <utility>
 #include <vector>
 
@@ -61,8 +59,6 @@ namespace cora {
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
 namespace {
-
-constexpr double kInf = std::numeric_limits<double>::infinity();
 
 /// The change of the answers that a test sets (priv_tamper_linprog), usually none.
 std::function<void(const LinProg &, LinProgResult &)> aux_tamper;
@@ -80,17 +76,6 @@ std::vector<LinProgResult> aux_answers(const LinProg &lp,
         }
     }
     return rs;
-}
-
-/// The solver's answer taken as it is, plus the offset of its function: a finite optimal value as
-/// both bounds with its point, its verdict of infeasibility as emptiness.
-void aux_trust(LinProgResult &r, double offset) {
-    r.empty = r.status == LinProgResult::Status::infeasible;
-    if (r.status == LinProgResult::Status::optimal && std::isfinite(r.fval)) {
-        r.lower = offset + r.fval;
-        r.upper = offset + r.fval;
-        r.feasible = true;
-    }
 }
 
 
@@ -158,38 +143,6 @@ double aux_offset(const std::vector<double> &d, const std::vector<double> &c) {
 }
 
 
-// Scaling of the rows -----------------------------------------------------------------------------
-
-/// The rows of A x <= b (A row-major with n columns) whose largest coefficient is outside
-/// [1 / keep, keep], multiplied by powers of two, exactly.
-void aux_scale_rows(std::vector<double> &A, std::vector<double> &b, std::size_t n, double keep) {
-    for (std::size_t i = 0; i < b.size(); ++i) {
-        double coefficient = 0, largest = std::abs(b[i]), smallest = kInf;
-        const auto count = [&](double x) {
-            largest = std::max(largest, std::abs(x));
-            smallest = x != 0 ? std::min(smallest, std::abs(x)) : smallest;
-        };
-        count(b[i]);
-        for (std::size_t j = 0; j < n; ++j) {
-            coefficient = std::max(coefficient, std::abs(A[i * n + j]));
-            count(A[i * n + j]);
-        }
-        if (!(coefficient > 0) || !std::isfinite(largest) ||
-            (coefficient >= 1.0 / keep && coefficient <= keep)) {
-            continue;
-        }
-        // up: the largest value stays finite; down: the smallest one stays a normal number
-        const int wanted = -std::ilogb(coefficient);
-        const int e = wanted > 0 ? std::min(wanted, 1023 - std::ilogb(largest))
-                                 : std::max(wanted, std::min(0, -1022 - std::ilogb(smallest)));
-        b[i] = std::ldexp(b[i], e);
-        for (std::size_t j = 0; j < n; ++j) {
-            A[i * n + j] = std::ldexp(A[i * n + j], e);
-        }
-    }
-}
-
-
 // The affine form ---------------------------------------------------------------------------------
 
 /// Without variables the function is d'c: only its lower bound, rounded down.
@@ -207,7 +160,7 @@ void aux_shift(std::vector<LinProgResult> &rs, const std::vector<std::vector<dou
     for (std::size_t k = 0; k < rs.size(); ++k) {
         const double offset = aux_offset(directions[k], c);
         if (!check) {
-            aux_trust(rs[k], offset);
+            detail::priv_linprog_trust(rs[k], offset);
         }
         rs[k].fval += offset;
     }
@@ -239,7 +192,8 @@ std::vector<LinProgResult> linprog(const LinProg &lp, const std::vector<std::vec
     if (check) {
         detail::priv_linprog_certify(lp, costs, nullptr, nullptr, rs);
     } else {
-        std::for_each(rs.begin(), rs.end(), [](LinProgResult &r) { aux_trust(r, 0.0); });
+        std::for_each(rs.begin(), rs.end(),
+                      [](LinProgResult &r) { detail::priv_linprog_trust(r, 0.0); });
     }
     // 5. the results
     return rs;
@@ -272,17 +226,6 @@ std::vector<LinProgResult> linprog(const LinProg &lp, const std::vector<double> 
 void detail::priv_tamper_linprog(std::function<void(const LinProg &, LinProgResult &)> tamper) {
     // 1. the change of the answers, none to end it
     aux_tamper = std::move(tamper);
-}
-
-LinProg linprog_scale_rows(LinProg lp, double keep) {
-    // 1. the number of columns
-    const std::size_t n = std::size_t(lp.n);
-    // 2. the inequalities: a positive factor keeps their direction
-    aux_scale_rows(lp.Aineq, lp.bineq, n, keep);
-    // 3. the equalities
-    aux_scale_rows(lp.Aeq, lp.beq, n, keep);
-    // 4. the program with the same cost and bounds
-    return lp;
 }
 
 } // namespace cora

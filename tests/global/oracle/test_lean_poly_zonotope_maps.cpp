@@ -20,6 +20,9 @@
 // ORACLE: contSet/@polyZonotope/cubMap.m
 // ORACLE: contSet/@polyZonotope/partZonotope.m
 // ORACLE: contSet/@polyZonotope/outerApprox.m
+// ORACLE: contSet/@contSet/convHull.m
+// ORACLE: contSet/@contSet/convHull_.m
+// ORACLE: contSet/@contSet/cubMap.m
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 

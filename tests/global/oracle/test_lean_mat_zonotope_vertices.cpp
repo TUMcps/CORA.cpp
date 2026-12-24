@@ -11,6 +11,8 @@
 // Reviewed:      ---
 
 // ORACLE: matrixSet/@matZonotope/vertices.m
+// ORACLE: contSet/@contSet/vertices.m
+// ORACLE: contSet/@contSet/vertices_.m
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 

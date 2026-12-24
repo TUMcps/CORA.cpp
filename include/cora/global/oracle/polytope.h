@@ -178,6 +178,10 @@ class Polytope {
     /// (`polytope.normalizeConstraintsCora`).
     Polytope normalize_constraints_cora(const Interval &dom) const;
 
+    /// The one halfspace over dom that contains the set over dom ("outer") or lies in it
+    /// ("inner") (`polytope.reduceOverDomain`).
+    Polytope reduce_over_domain(const Interval &dom, const std::string &type) const;
+
     /// Vertex form: `mtimes`, `plus`, `or`, `project` and the bound of `supportFunc`.
     Polytope linear_map(const Tensor &M) const;
 

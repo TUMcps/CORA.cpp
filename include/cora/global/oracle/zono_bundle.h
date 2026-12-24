@@ -34,6 +34,7 @@
 
 #include <cstdint>
 #include <string>
+#include <utility>
 #include <vector>
 
 namespace cora::lean {
@@ -75,6 +76,11 @@ class ZonoBundle {
 
     /// The zonotope bundle reduced to at most the given order of generators.
     ZonoBundle reduce(int order) const;
+
+    /// The two halves of the zonotope Lambda B along its generator j, each added to the bundle
+    /// (`zonoBundle.split`).
+    std::pair<ZonoBundle, ZonoBundle> split(const Tensor &Lambda, const Interval &B,
+                                            int64_t j) const;
 
     /// The bundle with the zonotope at the index replaced.
     ZonoBundle replace(int64_t index, const Zonotope &Z) const;

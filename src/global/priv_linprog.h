@@ -6,6 +6,7 @@
 // Syntax:
 //           std::vector<LinProgResult> rs = detail::priv_linprog_simplex(lp, costs)
 //           detail::priv_linprog_certify(lp, directions, G, c, rs)
+//           detail::priv_linprog_trust(r, offset)
 //           detail::priv_tamper_linprog(tamper)
 //           detail::priv_tamper_linprog({})
 //
@@ -15,6 +16,8 @@
 //           directions - per answer its cost, or with G the direction d
 //           G - null, or the matrix of d'(c + G x)
 //           c - null, or its offset vector
+//           r - one answer
+//           offset - what is added to its value
 //           tamper - a change of every answer of the solver; none: the answers as solved
 //
 // Outputs:
@@ -48,6 +51,9 @@ std::vector<LinProgResult> priv_linprog_simplex(const LinProg &lp,
 void priv_linprog_certify(const LinProg &lp, const std::vector<std::vector<double>> &directions,
                           const std::vector<double> *G, const std::vector<double> *c,
                           std::vector<LinProgResult> &rs);
+
+/// The solver's answer taken as it is, unchecked, its value moved by offset.
+void priv_linprog_trust(LinProgResult &r, double offset);
 
 /// Sets the change of every answer of the solver, for all threads; not while programs run.
 void priv_tamper_linprog(std::function<void(const LinProg &, LinProgResult &)> tamper);

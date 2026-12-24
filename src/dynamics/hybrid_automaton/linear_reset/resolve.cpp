@@ -43,6 +43,7 @@
 #include <cstddef>
 #include <cstdint>
 #include <optional>
+#include <ranges>
 #include <string>
 #include <vector>
 
@@ -77,17 +78,36 @@ std::vector<int64_t> aux_counts(const std::vector<Tensor> &outputs) {
     return counts;
 }
 
-/// Adds the column of one slot: into A through the output it is bound to, or into its global
-/// input of Bg.
+/// The part of one slot: into A through the output it is bound to, or into its global input.
 void aux_add_slot(Tensor &A, Tensor &Bg, const Tensor &column, const InputBind &b,
                   const std::vector<Tensor> &outputs, int64_t G) {
     if (b.is_global()) {
         std::vector<double> unit(std::size_t(G), 0.0);
         unit[std::size_t(b.index)] = 1.0;
-        Bg = Bg + column.matmul(Tensor::like(column, unit, {1, G}));
+        Bg = column.matmul(Tensor::like(column, unit, {1, G})) + Bg;
         return;
     }
-    A = A + column.matmul(outputs[std::size_t(b.component)].slice(0, b.index, b.index + 1));
+    A = column.matmul(outputs[std::size_t(b.component)].slice(0, b.index, b.index + 1)) + A;
+}
+
+/// The sums of the parts of all slots, nested to the right over the slots of a component and
+/// then over the components. A and Bg are zero on entry; the slots are the columns of B.
+void aux_sum_slots(Tensor &A, Tensor &Bg, const std::optional<Tensor> &B,
+                   const std::vector<std::vector<InputBind>> &input_binds,
+                   const std::vector<Tensor> &outputs, int64_t G) {
+    int64_t slot = 0;
+    for (const auto &binds : input_binds) {
+        slot += int64_t(binds.size());
+    }
+    for (const std::vector<InputBind> &binds : std::views::reverse(input_binds)) {
+        Tensor A_part = A.zeros_like(), B_part = Bg.zeros_like();
+        for (const InputBind &b : std::views::reverse(binds)) {
+            --slot;
+            aux_add_slot(A_part, B_part, B->slice(1, slot, slot + 1), b, outputs, G);
+        }
+        A = A_part + A;
+        Bg = B_part + Bg;
+    }
 }
 
 } // namespace
@@ -106,15 +126,10 @@ LinearReset LinearReset::resolve(const std::vector<Tensor> &outputs,
 
     // 1. the global inputs and the matrices to add to
     const int64_t G = priv_global_inputs(input_binds);
-    Tensor A = A_, Bg = A_.zeros_like({post_state_dim(), G});
-    int64_t slot = 0;
-    // 2. every slot: into A through the output it is bound to, or into its global input
-    for (const auto &binds : input_binds) {
-        for (const InputBind &b : binds) {
-            aux_add_slot(A, Bg, B_->slice(1, slot, slot + 1), b, outputs, G);
-            ++slot;
-        }
-    }
+    Tensor A = A_.zeros_like(), Bg = A_.zeros_like({post_state_dim(), G});
+    // 2. the parts of all slots, into A through the outputs and into the global inputs
+    aux_sum_slots(A, Bg, B_, input_binds, outputs, G);
+    A = A_ + A;
     // 3. the reset with the global inputs, without B if there are none
     return LinearReset(A, G > 0 ? std::optional(Bg) : std::nullopt, c_);
 }

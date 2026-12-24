@@ -112,6 +112,8 @@ def generate(lean, repo):
     tagged = {k for t in tests for k in rows_of.get(t, [])}
     problems += [f"{DECISIONS}: `rows` names `{k}`, which no ORACLE test tags: remove the entry"
                  for k in sorted(set(excluded) - tagged)]
+    problems += [f"{DECISIONS}: `row_limits` names `{k}`, which no ORACLE test tags or `rows` excludes: remove it"
+                 for k in sorted(decisions.get("row_limits", {})) if k not in tagged or k in excluded]
     for name, t in sorted(tests.items()):
         names = []
         for op in t["ops"]:

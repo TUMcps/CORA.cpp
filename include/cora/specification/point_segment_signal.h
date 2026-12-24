@@ -176,7 +176,8 @@ class PointSegmentSignal {
     to_kleene_signal(std::optional<Kleene> map_inconclusive_to = std::nullopt) const;
 
     /// The until with rhs over I: at t, some t' with t' - t in I has rhs at t' and this signal true
-    /// strictly between t and t'.
+    /// strictly between t and t'. The shifts by I are exact, so the value is right at every time
+    /// that is a double; an end that is no double is stored as the double below it.
     PointSegmentSignal until(const StlInterval &I, const PointSegmentSignal &rhs) const;
 
   private:

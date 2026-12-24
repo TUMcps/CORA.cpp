@@ -115,23 +115,35 @@ Interval aux_box_product(const Tensor &lo, const Tensor &hi, const Interval &x) 
     return priv_matmul(Interval::matrix(lo, hi), x);
 }
 
+/// A boxed set whose blocks of generators are not yet joined: joining copies them, and they are
+/// long.
+struct Blocks {
+    Tensor c;
+    std::vector<Tensor> G;
+    Tensor lo, hi;
+};
+
 /// M X for a matrix zonotope M and a boxed set X: the generators [C g_j, G_l c, G_l g_j], and the
 /// box of the nominal matrix on X's box plus M's box on X's hull.
-LinParamBoxed aux_mat_times(const MatBoxed &M, const LinParamBoxed &X) {
-    const int64_t n = M.c.size(-1), h = M.G.size(-3);
-    const Tensor Mc = M.G.matmul(X.c.expand_dims(-1)).squeeze(-1);
-    const Tensor cg = X.G.matmul(M.c.matrix_transpose());
-    std::vector<Tensor> products;
-    products.reserve(std::size_t(h));
+Blocks aux_image(const MatBoxed &M, const LinParamBoxed &X) {
+    const int64_t h = M.G.size(-3);
+    std::vector<Tensor> G{X.G.matmul(M.c.matrix_transpose()),
+                          M.G.matmul(X.c.expand_dims(-1)).squeeze(-1)};
+    G.reserve(std::size_t(h) + 4); // two more for the callers
     for (int64_t l = 0; l < h; ++l) {
-        products.push_back(X.G.matmul(M.G.slice(-3, l, l + 1).squeeze(-3).matrix_transpose()));
+        G.push_back(X.G.matmul(M.G.slice(-3, l, l + 1).squeeze(-3).matrix_transpose()));
     }
-    const Tensor gg = h == 0 ? X.G.zeros_like({0, n}) : Tensor::concat(products, -2);
     const Interval a =
         aux_box_product(M.c - M.G.abs().sum(-3), M.c + M.G.abs().sum(-3), Interval(X.lo, X.hi));
     const Interval b = aux_box_product(M.lo, M.hi, aux_hull(X));
-    return {M.c.matmul(X.c.expand_dims(-1)).squeeze(-1), Tensor::concat({cg, Mc, gg}, -2),
-            a.inf() + b.inf(), a.sup() + b.sup()};
+    return {M.c.matmul(X.c.expand_dims(-1)).squeeze(-1), std::move(G), a.inf() + b.inf(),
+            a.sup() + b.sup()};
+}
+
+/// M X with its generators joined.
+LinParamBoxed aux_mat_times(const MatBoxed &M, const LinParamBoxed &X) {
+    Blocks Y = aux_image(M, X);
+    return {std::move(Y.c), Tensor::concat(Y.G, -2), std::move(Y.lo), std::move(Y.hi)};
 }
 
 /// [I] X for an interval matrix: the image of X by its center, one generator per coordinate for the
@@ -144,11 +156,14 @@ LinParamBoxed aux_interval_times(const Interval &I, const LinParamBoxed &X) {
     return {std::move(c), std::move(G), a.inf() + b.inf(), a.sup() + b.sup()};
 }
 
-/// The box turned into one generator per coordinate, appended last.
-LinParamBoxed aux_absorb(const LinParamBoxed &X) {
+/// The set X as one block.
+Blocks aux_blocks(const LinParamBoxed &X) { return {X.c, {X.G}, X.lo, X.hi}; }
+
+/// The box turned into one generator per coordinate, appended last, the blocks joined.
+LinParamBoxed aux_absorb(Blocks X) {
     const Tensor radius = (X.hi - X.lo) * 0.5;
-    return aux_boxed(X.c + (X.lo + X.hi) * 0.5,
-                     Tensor::concat({X.G, radius.expand_dims(-1).diag()}, -2));
+    X.G.push_back(radius.expand_dims(-1).diag());
+    return aux_boxed(X.c + (X.lo + X.hi) * 0.5, Tensor::concat(X.G, -2));
 }
 
 /// Girard's reduction to `order`, which keeps the box.
@@ -376,7 +391,7 @@ LinParamStep aux_step(const LinParamBoxed &X, std::optional<Zonotope> tp,
                       LinParamMappings mappings) {
     const Tensor d = mappings.one_param->scales;
     const bool box_free = aux_box_free(X);
-    const LinParamBoxed out = box_free ? X : aux_absorb(X);
+    const LinParamBoxed out = box_free ? X : aux_absorb(aux_blocks(X));
     std::shared_ptr<const LinParamOneWindow> window;
     if (!box_free) {
         window = std::make_shared<const LinParamOneWindow>(LinParamOneWindow{X});
@@ -605,9 +620,11 @@ bool priv_one_param_applies(const LinParamSys &sys) {
 
 Zonotope priv_one_param_map(const LinParamOneMaps &m, const LinParamBoxed &X, int order) {
     // 1. e^{A dt} X plus the input solution
-    const LinParamBoxed sum = aux_plus(aux_mat_times({m.c, m.G, m.lo, m.hi}, X), m.input);
+    Blocks sum = aux_image({m.c, m.G, m.lo, m.hi}, X);
+    sum = {sum.c + m.input.c, std::move(sum.G), sum.lo + m.input.lo, sum.hi + m.input.hi};
+    sum.G.push_back(m.input.G);
     // 2. the box absorbed, reduced
-    const LinParamBoxed next = aux_reduce(aux_absorb(sum), order);
+    const LinParamBoxed next = aux_reduce(aux_absorb(std::move(sum)), order);
     // 3. the box of the result is zero
     return Zonotope(next.c, next.G);
 }

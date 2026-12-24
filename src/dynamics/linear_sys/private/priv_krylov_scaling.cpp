@@ -30,6 +30,7 @@
 // Reviewed:      ---
 
 // CORA.cpp only: CORA runs the Krylov algorithms in the given states
+// CORA.cpp: coracpp/linearSys/krylov_scaling
 // CORALean: ContDynamics/LinearSys/Theorems/IsTrajectoryDiagScaling.lean
 // CORALean: ContDynamics/LinearSys/Theorems/InputReachDiagScaling.lean
 

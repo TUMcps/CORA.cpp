@@ -5,7 +5,8 @@
 // from the step before; the steps cover [0, t_final] in ceil(t_final / time_step - 1e-9) steps of
 // horizon_step, as those of the other systems. Sets that explode are not detected.
 // With comp_time_point false the sets at the end of the steps are not computed, which the steps of
-// the library do not allow: the algorithm computes its result with run.
+// the library do not allow: the algorithm computes its result with run. With all_times,
+// time_interval has further sets, which hold every later state (private/priv_all_times.cpp).
 //
 // Syntax:
 //           ReachSet<> R = alg.run(sys, problem);
@@ -114,14 +115,24 @@ void aux_check_horizon(const ReachProblem<> &problem, const LinParamStandard &op
     }
 }
 
+/// Raises if sets for all times are asked of constant parameters.
+void aux_check_all_times(const LinParamSys &sys, const LinParamStandard &options) {
+    if (options.all_times && sys.type() != ParamType::varying) {
+        CORA_FAIL(Error::not_supported,
+                  std::string("all_times supports parameters that vary in time"));
+    }
+}
+
 } // namespace
 
 
 // ===========================================  MAIN  =========================================== //
 
-void LinParamStandard::check(const LinParamSys &, const ReachProblem<> &problem) const {
+void LinParamStandard::check(const LinParamSys &sys, const ReachProblem<> &problem) const {
     // 1. the horizon holds a step
     aux_check_horizon(problem, *this);
+    // 2. sets for all times need varying parameters
+    aux_check_all_times(sys, *this);
 }
 
 ReachSet<> LinParamStandard::run(const LinParamSys &sys, const ReachProblem<> &problem) const {
@@ -135,7 +146,11 @@ ReachSet<> LinParamStandard::run(const LinParamSys &sys, const ReachProblem<> &p
     LinParamStep R = sys.init_reach(*problem.initial_set, U, u_trans, alg);
     // 4. the sets of each step
     aux_steps(out, R, alg, problem.t_final);
-    // 5. the reach set
+    // 5. if asked, the sets of all later times
+    if (alg.all_times) {
+        priv_all_times(sys, *problem.initial_set, U, u_trans, alg, out);
+    }
+    // 6. the reach set
     return out;
 }
 

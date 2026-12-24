@@ -17,6 +17,7 @@
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
+#include "cora/dynamics/dynamics/cont_dynamics.h"
 #include "cora/dynamics/lin_param_sys/algorithms/lin_param_standard.h"
 #include "cora/dynamics/lin_param_sys/lin_param_sys.h"
 #include "cora/global/tensor/tensor.h"
@@ -71,6 +72,11 @@ LinParamStep priv_first_step(const sets::Zonotope &R_init, const sets::Zonotope 
 
 /// The step after R (CORA's post without a time-varying input).
 LinParamStep priv_next_step(const LinParamStep &R, const alg::LinParamStandard &alg);
+
+/// Appends to the reach set of varying parameters the sets that, with it, hold every state at all
+/// times (priv_all_times.cpp). Raises if the sets from the box around it do not return to it.
+void priv_all_times(const LinParamSys &sys, const sets::Zonotope &R0, const sets::Zonotope &U,
+                    const Tensor &u_trans, const alg::LinParamStandard &alg, ReachSet<> &out);
 
 } // namespace cora::dynamics
 

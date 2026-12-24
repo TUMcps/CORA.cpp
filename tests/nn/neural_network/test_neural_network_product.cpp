@@ -8,14 +8,16 @@
 
 // Authors:       Claude Opus 5.5
 // Written:       23-November-2026
-// Last update:   ---
+// Last update:   24-December-2026
 // Reviewed:      ---
 
 // CORA.cpp only: verify's product of two values (no CORA layer)
+// PROPERTY: coracpp/neuralNetwork/product_layer
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/global/error.h"
+#include "cora/global/rng.h"
 #include "cora/global/tensor/tensor.h"
 #include "cora/nn/layer/layer.h"
 #include "cora/nn/layer/nonlinear/product.h"
@@ -33,7 +35,6 @@
 #include <cstddef>
 #include <cstdint>
 #include <limits>
-#include <random>
 #include <utility>
 #include <vector>
 
@@ -126,21 +127,20 @@ void points(const std::string &b) {
 /// Random products of random maps of an interval: verify's bounds hold 200 sampled points, with
 /// every input a generator and with one (the rest in the interval center).
 void enclosure_holds(const std::string &b) {
-    std::mt19937 rng(7);
-    std::uniform_real_distribution<double> U(-1.0, 1.0);
+    Rng rng(7);
     int violations = 0;
     for (int trial = 0; trial < 6; ++trial) {
         std::vector<double> w(12), c(4), x0(3), r0(3);
         // a random map, offsets and interval
         for (double &v : w) {
-            v = U(rng) * 2.0;
+            v = rng.uniform(-1.0, 1.0) * 2.0;
         }
         for (double &v : c) {
-            v = U(rng) * 3.0;
+            v = rng.uniform(-1.0, 1.0) * 3.0;
         }
         for (int i = 0; i < 3; ++i) {
-            x0[std::size_t(i)] = U(rng);
-            r0[std::size_t(i)] = 0.1 + 0.5 * (U(rng) + 1.0);
+            x0[std::size_t(i)] = rng.uniform(-1.0, 1.0);
+            r0[std::size_t(i)] = 0.1 + 0.5 * (rng.uniform(-1.0, 1.0) + 1.0);
         }
         const NeuralNetwork nn =
             aux_product_network(Tensor::from_data(w, {4, 3}), Tensor::from_data(c, {4}));
@@ -151,7 +151,8 @@ void enclosure_holds(const std::string &b) {
             for (int s = 0; s < 200; ++s) {
                 std::vector<double> p(3);
                 for (int i = 0; i < 3; ++i) {
-                    p[std::size_t(i)] = x0[std::size_t(i)] + r0[std::size_t(i)] * U(rng);
+                    p[std::size_t(i)] =
+                        x0[std::size_t(i)] + r0[std::size_t(i)] * rng.uniform(-1.0, 1.0);
                 }
                 const double y = nn.evaluate(Tensor::from_data(p, {1, 3})).reshape({1}).item();
                 violations += y < lo || y > hi;
@@ -272,8 +273,7 @@ void helpers(const std::string &b) {
 /// The interval center through a negative slope: (x0 + x1)^2 and 1 / max(x0 + x1, 1) with x1
 /// boxed (q0 = 1); the bounds hold sampled points (a negative slope times the radius was not one).
 void negative_slopes(const std::string &b) {
-    std::mt19937 rng(3);
-    std::uniform_real_distribution<double> U(-1.0, 1.0);
+    Rng rng(3);
     int violations = 0;
     for (const auto &[a, center] : std::vector<std::pair<Activation, double>>{
              {Activation::square, -3.0}, {Activation::reciprocal, 2.0}}) {
@@ -284,7 +284,8 @@ void negative_slopes(const std::string &b) {
         const Tensor x({{center, 0.0}}), r({{0.3, 0.4}});
         const auto [lo, hi] = aux_bounds(nn, x, r, 1.0);
         for (int s = 0; s < 400; ++s) {
-            const double p0 = center + 0.3 * U(rng), p1 = 0.4 * U(rng);
+            const double p0 = center + 0.3 * rng.uniform(-1.0, 1.0),
+                         p1 = 0.4 * rng.uniform(-1.0, 1.0);
             const double y = nn.evaluate(Tensor({{p0, p1}})).reshape({1}).item();
             violations += y < lo || y > hi;
         }

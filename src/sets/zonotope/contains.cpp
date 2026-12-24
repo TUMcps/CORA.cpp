@@ -1,8 +1,9 @@
 // contains - whether a zonotope contains a zonotope, an interval, points or matrices
 //
 // Without a tolerance a true is a proof, decided exactly (priv_contains_facets): if every generator
-// of Z lies on one axis, by rows; else for "exact:polymax", and for "exact" below dimension 4, by
-// the facet normals of Z. A zonotope that is not full-dimensional and no box holds nothing there.
+// of Z lies on one axis, by rows; else for "exact:polymax", and for "exact" where Z spans less than
+// 4 dimensions, by the facet normals of Z; a flat Z holds what lies in its affine hull and within
+// its facets there.
 // A given tol, "exact:venum", "exact" from dimension 4 on and "approx" (the sufficient test [1])
 // are decided in rounded arithmetic by priv_contains_rounded, outside the proof. Not for a batch.
 // A NaN, or an infinite entry other than the end of an interval, is Error::reach_set_explosion.
@@ -139,19 +140,14 @@ ContainsRoute aux_route(const std::string &method) {
     return ContainsRoute::approx;
 }
 
-/// Whether the exact test takes the facets: polymax on request, and below dimension 4.
-bool aux_by_facets(ContainsRoute route, int64_t n) {
-    return route == ContainsRoute::polymax || (route == ContainsRoute::exact && n < 4);
-}
-
 
 // Sets --------------------------------------------------------------------------------------------
 
 /// Whether the zonotope contains the zonotope S: at tol 0 by an exact test, where there is one.
 bool aux_contains_zonotope(const Zonotope &Z, const Zonotope &S, ContainsRoute route, double tol) {
     if (tol == 0) {
-        const std::optional<std::vector<double>> exact = priv_contains_exactly(
-            Z, {priv_host_zonotope(S.compact("zeros", 0.0))}, aux_by_facets(route, Z.dim()));
+        const std::optional<std::vector<double>> exact =
+            priv_contains_exactly(Z, {priv_host_zonotope(S.compact("zeros", 0.0))}, route);
         if (exact) {
             return (*exact)[0] != 0;
         }
@@ -199,8 +195,7 @@ Mask aux_contains_points(const Zonotope &Z, const Tensor &p, const std::string &
     batch.pop_back();
     const Tensor columns = p.reshape({p.numel() / Z.dim(), Z.dim()}).matrix_transpose();
     const std::optional<std::vector<double>> exact =
-        tol == 0 ? priv_contains_exactly(Z, aux_host_points(columns),
-                                         aux_by_facets(aux_route(method), Z.dim()))
+        tol == 0 ? priv_contains_exactly(Z, aux_host_points(columns), aux_route(method))
                  : std::nullopt;
     const std::vector<double> flags =
         exact ? *exact : priv_contains_points_rounded(Z, columns, tol);
@@ -218,7 +213,7 @@ bool aux_contains_interval(const Zonotope &Z, const Interval &I, const std::stri
     const ContainsRoute route = aux_route(method);
     if (tol == 0) {
         const std::optional<std::vector<double>> exact =
-            priv_contains_exactly(Z, {aux_around(I)}, aux_by_facets(route, Z.dim()));
+            priv_contains_exactly(Z, {aux_around(I)}, route);
         if (exact) {
             return (*exact)[0] != 0;
         }

@@ -11,6 +11,7 @@
 // Reviewed:      ---
 
 // CORA.cpp only: no counterpart in CORA v2026.1.0 (see priv_krylov_scaling.h)
+// PROPERTY: coracpp/linearSys/krylov_scaling
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 

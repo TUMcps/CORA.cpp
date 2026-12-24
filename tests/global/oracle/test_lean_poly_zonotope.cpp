@@ -28,6 +28,12 @@
 // ORACLE: contSet/@polyZonotope/quadMap.m
 // ORACLE: contSet/@interval/polyZonotope.m
 // ORACLE: contSet/@zonotope/polyZonotope.m
+// ORACLE: contSet/@contSet/cartProd.m
+// ORACLE: contSet/@contSet/cartProd_.m
+// ORACLE: contSet/@contSet/enclose.m
+// ORACLE: contSet/@contSet/polyZonotope.m
+// ORACLE: contSet/@contSet/quadMap.m
+// ORACLE: contSet/@contSet/zonotope.m
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
