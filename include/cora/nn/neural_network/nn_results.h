@@ -131,6 +131,8 @@ struct NnLayerBounds {
     std::vector<Tensor> zonotope_l, zonotope_u;
     /// Per ReLU layer the bounds after the rounds.
     std::vector<Tensor> l, u;
+    /// Per ReLU layer the bounds of the zonotope propagated at those, at which it takes its lines.
+    std::vector<Tensor> enclosed_l, enclosed_u;
 };
 
 } // namespace cora::nn

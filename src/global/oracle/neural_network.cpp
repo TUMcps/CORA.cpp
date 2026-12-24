@@ -1258,7 +1258,7 @@ Json aux_guides(const std::vector<nn::NnVerifyGuide> &guides) {
     return list;
 }
 
-// the bounds of the ReLU layers' inputs of an interval, before and after CROWN's rounds
+// the bounds of the ReLU layers' inputs of an interval: before and after CROWN's rounds, enclosed
 nn::NnLayerBounds aux_layer_bounds(const Reply &box) {
     nn::NnLayerBounds b;
     b.box_case = box.get<int64_t>("case");
@@ -1269,6 +1269,10 @@ nn::NnLayerBounds aux_layer_bounds(const Reply &box) {
     for (const Reply &layer : box.list("layer_bounds")) {
         b.l.push_back(layer.get<Tensor>("l").gather().squeeze(-1));
         b.u.push_back(layer.get<Tensor>("u").gather().squeeze(-1));
+    }
+    for (const Reply &layer : box.list("enclosed_bounds")) {
+        b.enclosed_l.push_back(layer.get<Tensor>("l").gather().squeeze(-1));
+        b.enclosed_u.push_back(layer.get<Tensor>("u").gather().squeeze(-1));
     }
     return b;
 }

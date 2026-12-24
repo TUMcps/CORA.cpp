@@ -54,6 +54,13 @@ NnLayerBounds &aux_entry(std::vector<NnLayerBounds> &boxes, const Tensor &box_ca
     return boxes.back();
 }
 
+/// The bounds l and u of one more layer.
+void aux_add_layer(std::vector<Tensor> &ls, std::vector<Tensor> &us, const Tensor &l,
+                   const Tensor &u) {
+    ls.push_back(l);
+    us.push_back(u);
+}
+
 } // namespace
 
 
@@ -153,8 +160,12 @@ void priv_record_layer_bounds(const Tensor &box_case, const ZonoPropagation &out
         const auto k = std::size_t(rec.index);
         if (net.activations[k] == Activation::relu) {
             const bool held = cut && k < cut->l.size() && cut->l[k].defined();
-            (cut ? box.l : box.zonotope_l).push_back(held ? cut->l[k] : rec.l);
-            (cut ? box.u : box.zonotope_u).push_back(held ? cut->u[k] : rec.u);
+            aux_add_layer(cut ? box.l : box.zonotope_l, cut ? box.u : box.zonotope_u,
+                          held ? cut->l[k] : rec.l, held ? cut->u[k] : rec.u);
+            // after the rounds `out` is the zonotope propagated at their bounds
+            if (cut) {
+                aux_add_layer(box.enclosed_l, box.enclosed_u, rec.l, rec.u);
+            }
         }
     }
 }
