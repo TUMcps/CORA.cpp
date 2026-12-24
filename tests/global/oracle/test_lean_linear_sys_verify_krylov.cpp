@@ -36,6 +36,7 @@
 #include "spec_testing.h"
 #include "testing.h"
 
+#include <algorithm>
 #include <cmath>
 #include <cstddef>
 #include <cstdint>
@@ -77,8 +78,45 @@ Specification aux_half(const std::vector<double> &a, double b, bool safe) {
     return safe ? Specification::safe_set(H) : Specification::unsafe_set(H);
 }
 
-/// verify by the Krylov algorithm, its last pass against the oracle's.
-void aux_verify(const std::string &name, const Problem &P) {
+/// The directions that the specifications stand for, in the states S^-1 x of the scales s.
+struct Directions {
+    std::vector<lean::VerifyKrylovDirection> list; ///< without their plans
+    int64_t groups = 0;
+};
+
+/// One direction per halfspace a'y <= b of a safe set, w = S C' a and the limit b, each a group of
+/// its own; per halfspace of an unsafe set, w = -S C' a, the strict limit -b, one group per set. An
+/// equality is its two halfspaces.
+Directions aux_directions(const Problem &P, const Tensor &row) {
+    Directions out;
+    for (const Specification &spec : P.specs) {
+        const bool unsafe = spec.type() == SpecType::unsafe_set;
+        const Polytope::Constraints C = spec.set().as<Polytope>().constraints();
+        const auto add = [&](const Tensor &A, const Tensor &b, double sign) {
+            if (A.numel() == 0) {
+                return;
+            }
+            const std::vector<double> offsets = b.data();
+            for (int64_t i = 0; i < int64_t(offsets.size()); ++i) {
+                const Tensor a = A.slice(0, i, i + 1) * (unsafe ? -sign : sign);
+                const Tensor w = a.matmul(P.C).multiply(row).matrix_transpose();
+                out.list.push_back(
+                    {w, {}, (unsafe ? -sign : sign) * offsets[std::size_t(i)], unsafe, out.groups});
+                out.groups += unsafe ? 0 : 1;
+            }
+        };
+        add(C.A, C.b, 1.0);
+        add(C.Ae, C.be, 1.0);
+        add(C.Ae, C.be, -1.0);
+        out.groups += unsafe ? 1 : 0;
+    }
+    return out;
+}
+
+/// verify by the Krylov algorithm, its last pass against the oracle's. The oracle gets the
+/// directions and the input from the problem; only the plans, the step sizes and the weight are
+/// CORA.cpp's, which the oracle checks or which are tuning.
+VerifyKrylovTrace aux_verify(const std::string &name, const Problem &P) {
     VerifyKrylovTrace trace;
     const LinearSys sys(P.A, P.B, P.C);
     alg::ReachAvoidKrylov alg;
@@ -97,13 +135,25 @@ void aux_verify(const std::string &name, const Problem &P) {
         inverse[i] = std::scalbn(1.0, -trace.scales[i]);
     }
     const Tensor row = Tensor::from_data(s, {1, n}), column = Tensor::from_data(inverse, {n, 1});
-    // the oracle's pass on the same directions, plans and weight
-    const CanonicalInput input = priv_canonical_input(sys, P.U);
-    std::vector<lean::VerifyKrylovDirection> dirs;
-    dirs.reserve(trace.dirs.size());
-    for (const VerifyKrylovTraceDirection &d : trace.dirs) {
-        dirs.push_back({Tensor::from_data(d.w, {n, 1}), d.plan, d.limit, d.strict, d.group});
+    // the steps cover the horizon
+    const double dt = std::ldexp(trace.dt0, -int(trace.halvings));
+    test::check(trace.dt0 == P.time_step && double(trace.steps) * dt >= P.t_final * (1 - 1e-12) &&
+                    double(trace.steps - 1) * dt < P.t_final,
+                name + ": the steps of the pass");
+    // the oracle's pass on the directions of the specifications
+    Directions expected = aux_directions(P, row);
+    test::check(expected.list.size() == trace.dirs.size() && expected.groups == trace.groups,
+                name + ": the directions of the specifications");
+    for (std::size_t i = 0; i < expected.list.size() && i < trace.dirs.size(); ++i) {
+        lean::VerifyKrylovDirection &e = expected.list[i];
+        const VerifyKrylovTraceDirection &d = trace.dirs[i];
+        const std::string at = name + " direction " + std::to_string(i);
+        test::check(e.w.data() == d.w, at + ": w");
+        test::check(e.limit == d.limit && e.strict == d.strict && e.group == d.group,
+                    at + ": limit and group");
+        e.plan = d.plan;
     }
+    // the weight CORA.cpp tried, for the oracle to check
     std::optional<lean::VerifyWeight> cert;
     if (!trace.P.empty()) {
         cert = lean::VerifyWeight{Tensor::from_data(trace.P, {n, n}),
@@ -112,9 +162,10 @@ void aux_verify(const std::string &name, const Problem &P) {
     const lean::LinearSys oracle(P.A.multiply(column).multiply(row));
     const lean::VerifyKrylovPass theirs = oracle.verify_krylov_pass(
         P.R0.center().expand_dims(-1).multiply(column),
-        P.R0.generators().matrix_transpose().multiply(column), input.u_trans.multiply(column),
-        input.GU.multiply(column), dirs, trace.groups, trace.dt0, trace.halvings, trace.steps,
-        machine_eps(), cert);
+        P.R0.generators().matrix_transpose().multiply(column),
+        P.B.matmul(P.U.center().expand_dims(-1)).multiply(column),
+        P.B.matmul(P.U.generators()).multiply(column), expected.list, expected.groups, trace.dt0,
+        trace.halvings, trace.steps, machine_eps(), cert);
     test::oracle::check(name + " verified", trace.verified, theirs.verified);
     test::check(theirs.dirs.size() == trace.dirs.size(), name + ": the same directions");
     // each direction: its windows, then its bounds, bit for bit
@@ -142,6 +193,7 @@ void aux_verify(const std::string &name, const Problem &P) {
             test::oracle::check(at + " bound " + std::to_string(j), (*a.bounds)[j], (*b.bounds)[j]);
         }
     }
+    return trace;
 }
 
 /// The damped rotation x' = [-0.5 2; -2 -0.5] x + [1; 0.5] u, y = x, from a box around (1, 0)
@@ -178,6 +230,26 @@ int main() {
             aux_verify("halved " + std::to_string(b),
                        aux_rotation(aux_half({1.0, 0.0}, b, true), 0.25));
         }
+        // a limit 5e-10 below the largest bound of the step size that a large limit runs
+        const VerifyKrylovTrace wide =
+            aux_verify("wide", aux_rotation(aux_half({1.0, 0.0}, 10.0, true), 0.02));
+        double largest = 0;
+        for (const double b : wide.dirs.at(0).bounds.value()) {
+            largest = std::max(largest, b);
+        }
+        aux_verify("just below", aux_rotation(aux_half({1.0, 0.0}, largest - 5e-10, true), 0.02));
+        // two safe sets and a safe set of two halfspaces, of which only one holds
+        Problem two = aux_rotation(aux_half({1.0, 0.0}, 1.5, true), 0.02);
+        two.specs.push_back(aux_half({1.0, 0.0}, 0.95, true));
+        aux_verify("two sets", two);
+        const Polytope rows = test::polytope({{Tensor::from_data({1.0, 0.0}, {2, 1}), 1.5},
+                                              {Tensor::from_data({1.0, 0.0}, {2, 1}), 0.95}});
+        aux_verify("two rows", aux_rotation(Specification::safe_set(rows), 0.02));
+        // unsafe sets of two halfspaces and of an equality x_1 = -1.6 with x_2 <= 3
+        aux_verify("unsafe two rows", aux_rotation(Specification::unsafe_set(rows), 0.02));
+        const Polytope line(Tensor::from_data({0.0, 1.0}, {1, 2}), Tensor::from_data({3.0}, {1}),
+                            Tensor::from_data({1.0, 0.0}, {1, 2}), Tensor::from_data({-1.6}, {1}));
+        aux_verify("unsafe equality", aux_rotation(Specification::unsafe_set(line), 0.02));
         // a stable but non-normal block: the Gershgorin carry grows, the weight is tried
         const Tensor A3({{-1.0, 8.0, 0.0}, {0.0, -1.0, 8.0}, {0.0, 0.0, -1.0}});
         const Tensor B3({{0.0}, {0.0}, {1.0}});

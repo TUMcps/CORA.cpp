@@ -48,6 +48,7 @@
 #include "dynamics/linear_sys/private/priv_krylov.h"
 #include "dynamics/linear_sys/private/priv_verify_zonotope_step.h"
 
+#include <array>
 #include <cstddef>
 #include <optional>
 #include <vector>
@@ -107,10 +108,14 @@ struct VerifyZonoWitness {
     std::vector<double> b, beta;
 };
 
-/// What priv_verify_ra_zonotope passed to the sound pass, for the oracle tests: the grids of its
-/// passes, the witnesses it tried and the weight it gave (P empty if none).
+/// What priv_verify_ra_zonotope passed to the sound pass, for the oracle tests: the specifications
+/// as it checks them, the grids of its passes, the cells still unverified after each pass, the
+/// witnesses it tried and the weight it gave (P empty if none).
 struct VerifyZonotopeTrace {
+    std::vector<VerifySpecSet> specs;
     std::vector<std::vector<VerifyGridStep>> passes;
+    /// per pass and specification, sorted stretches [first, end) of the 2^30 cells of the horizon
+    std::vector<std::vector<std::vector<std::array<int64_t, 2>>>> open;
     std::vector<VerifyZonoWitness> witnesses;
     LyapunovWeight weight;
     bool speed = false; ///< whether the curvature was bounded from the speed

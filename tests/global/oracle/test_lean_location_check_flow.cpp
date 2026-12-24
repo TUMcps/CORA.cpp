@@ -71,6 +71,19 @@ int main() {
             }
         }
         test::check(kept > 0 && kept <= total, "location.checkFlow: some sets are kept");
+        // x_1' = x_2 on x_1 = 0: no flow at the center, x_2 up to 0.25 crosses slowly: kept
+        const Tensor A({{0.0, 1.0}, {0.0, 0.0}}), B = Tensor::zeros({2, 2});
+        const Tensor c = Tensor::zeros({2, 1}), normal({{1.0}, {0.0}});
+        const Zonotope U(Tensor({0.0, 0.0}), Tensor::zeros({1, 2}));
+        const Location slow("l", Polytope::inf(2), {}, LinearSys(A, B), c.squeeze(-1));
+        const std::vector<Zonotope> on{Zonotope(Tensor({0.0, 0.0}), Tensor::eye(2) * 0.25)};
+        const std::vector<Set> one{Set(on.front())};
+        const bool mine =
+            !priv_check_flow_outward(slow, normal, 0.0, one, priv_state_input(slow, U)).empty();
+        const std::vector<int64_t> theirs =
+            lean::Location::check_flow({A, B, c, U}, normal, 0.0, on);
+        test::oracle::check(mine ? std::vector<int64_t>{0} : std::vector<int64_t>{}, theirs);
+        test::check(mine, "location.checkFlow: the slow crossing is kept");
     });
     return test::finish("lean location checkFlow");
 }

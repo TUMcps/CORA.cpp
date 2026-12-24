@@ -7,7 +7,7 @@
 % Krylov windows, linprog, ...); a line is certified if all rows of its file are bit-identical (files of
 % constructors, accessors and rows out of scope left out). Not counted: Python bindings, tensor operations
 % and backends, threads, options, errors, display, settings and class plumbing (coracpp-algorithms.json).
-% Suggestions, whose answers other code checks (property tested, in no bar), in lines: AFF 398, NLN 208, AINNCS 232, VNN-COMP 266.
+% Suggestions, whose answers other code checks (property tested, in no bar), in lines: AFF 437, NLN 208, AINNCS 232, VNN-COMP 266.
 % Sized in \linewidth; no \resizebox.
 \begin{tikzpicture}
 \footnotesize
@@ -118,20 +118,20 @@
 \addlegendentry{ported functionality}
 \addlegendimage{fill=white}
 \addlegendentry{not ported}
-\begin{scope}\clip[rounded corners=1.5pt] ([yshift=-5.5pt]axis cs:0,0) rectangle ([yshift=5.5pt]axis cs:100,0);
-\fill[CORAcolorReachSet] ([yshift=-5.5pt]axis cs:0,0) rectangle ([yshift=5.5pt]axis cs:55.1451,0);
-\fill[CORAcolorReachSet!50!CORAcolorReachSet2] ([yshift=-5.5pt]axis cs:55.1451,0) rectangle ([yshift=5.5pt]axis cs:71.2841,0);
-\fill[CORAcolorReachSet2] ([yshift=-5.5pt]axis cs:71.2841,0) rectangle ([yshift=5.5pt]axis cs:100,0);
+\begin{scope}\clip[rounded corners=1.5pt] ([yshift=-5.5pt]axis cs:0,0) rectangle ([yshift=5.5pt]axis cs:100.866,0);
+\fill[CORAcolorReachSet] ([yshift=-5.5pt]axis cs:0,0) rectangle ([yshift=5.5pt]axis cs:93.0267,0);
+\fill[CORAcolorReachSet!50!CORAcolorReachSet2] ([yshift=-5.5pt]axis cs:93.0267,0) rectangle ([yshift=5.5pt]axis cs:98.9828,0);
+\fill[CORAcolorReachSet2] ([yshift=-5.5pt]axis cs:98.9828,0) rectangle ([yshift=5.5pt]axis cs:100.866,0);
 \end{scope}
-\draw[black, line width=0.2pt] [rounded corners=1.5pt] ([yshift=-5.5pt]axis cs:0,0) rectangle ([yshift=5.5pt]axis cs:100,0);
-\node[anchor=west, font=\ttfamily\scriptsize, inner sep=3pt] at (axis cs:100,0) {3762/6822};
-\begin{scope}\clip[rounded corners=1.5pt] ([yshift=-5.5pt]axis cs:0,1) rectangle ([yshift=5.5pt]axis cs:100,1);
-\fill[CORAcolorReachSet] ([yshift=-5.5pt]axis cs:0,1) rectangle ([yshift=5.5pt]axis cs:77.664,1);
-\fill[CORAcolorReachSet!50!CORAcolorReachSet2] ([yshift=-5.5pt]axis cs:77.664,1) rectangle ([yshift=5.5pt]axis cs:97.7738,1);
-\fill[CORAcolorReachSet2] ([yshift=-5.5pt]axis cs:97.7738,1) rectangle ([yshift=5.5pt]axis cs:100,1);
+\draw[black, line width=0.2pt] [rounded corners=1.5pt] ([yshift=-5.5pt]axis cs:0,0) rectangle ([yshift=5.5pt]axis cs:100.866,0);
+\node[anchor=west, font=\ttfamily\scriptsize, inner sep=3pt] at (axis cs:100.866,0) {6310/6783};
+\begin{scope}\clip[rounded corners=1.5pt] ([yshift=-5.5pt]axis cs:0,1) rectangle ([yshift=5.5pt]axis cs:100.844,1);
+\fill[CORAcolorReachSet] ([yshift=-5.5pt]axis cs:0,1) rectangle ([yshift=5.5pt]axis cs:89.626,1);
+\fill[CORAcolorReachSet!50!CORAcolorReachSet2] ([yshift=-5.5pt]axis cs:89.626,1) rectangle ([yshift=5.5pt]axis cs:98.9611,1);
+\fill[CORAcolorReachSet2] ([yshift=-5.5pt]axis cs:98.9611,1) rectangle ([yshift=5.5pt]axis cs:100.844,1);
 \end{scope}
-\draw[black, line width=0.2pt] [rounded corners=1.5pt] ([yshift=-5.5pt]axis cs:0,1) rectangle ([yshift=5.5pt]axis cs:100,1);
-\node[anchor=west, font=\ttfamily\scriptsize, inner sep=3pt] at (axis cs:100,1) {5233/6738};
+\draw[black, line width=0.2pt] [rounded corners=1.5pt] ([yshift=-5.5pt]axis cs:0,1) rectangle ([yshift=5.5pt]axis cs:100.844,1);
+\node[anchor=west, font=\ttfamily\scriptsize, inner sep=3pt] at (axis cs:100.844,1) {6039/6738};
 \begin{scope}\clip[rounded corners=1.5pt] ([yshift=-5.5pt]axis cs:0,2) rectangle ([yshift=5.5pt]axis cs:100,2);
 \fill[CORAcolorReachSet] ([yshift=-5.5pt]axis cs:0,2) rectangle ([yshift=5.5pt]axis cs:96.5613,2);
 \fill[CORAcolorReachSet!50!CORAcolorReachSet2] ([yshift=-5.5pt]axis cs:96.5613,2) rectangle ([yshift=5.5pt]axis cs:100,2);
@@ -148,8 +148,8 @@
 \end{axis}
 \begin{axis}[at={(arch.south west)}, anchor=south west, height=2.12cm, width=2.12cm, xmax=100, hide axis, clip=false]
 \addplot[draw=none] coordinates {(0,0) (0,3)};
-\node[font=\ttfamily\scriptsize, text=white, inner sep=0pt] at (axis cs:27.5726,0) {55.1\%};
-\node[font=\ttfamily\scriptsize, text=white, inner sep=0pt] at (axis cs:38.832,1) {77.7\%};
+\node[font=\ttfamily\scriptsize, text=white, inner sep=0pt] at (axis cs:46.5133,0) {93.0\%};
+\node[font=\ttfamily\scriptsize, text=white, inner sep=0pt] at (axis cs:44.813,1) {89.6\%};
 \node[font=\ttfamily\scriptsize, text=white, inner sep=0pt] at (axis cs:48.2807,2) {96.6\%};
 \node[font=\ttfamily\scriptsize, text=white, inner sep=0pt] at (axis cs:16.832,3) {33.7\%};
 \end{axis}

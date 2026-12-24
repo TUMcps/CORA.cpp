@@ -249,7 +249,14 @@ void aux_matrices(Calls &c, oracle::Random &rnd, bool lean_pass) {
 
 /// CORALean's exact choices, halving and sums (priv_krylov_rounding.h).
 void aux_choices(Calls &c, oracle::Random &rnd) {
-    const double specials[] = {0.0, 1.0, -2.5, std::ldexp(1.0, -1022), 3e300};
+    // a NaN operand stays; the halves of the smallest normal and subnormal numbers underflow
+    const double specials[] = {0.0,
+                               1.0,
+                               -2.5,
+                               std::ldexp(1.0, -1022),
+                               std::ldexp(1.0, -1074),
+                               3e300,
+                               std::numeric_limits<double>::quiet_NaN()};
     for (double a : specials) {
         c.add(aux_call("absolute").set("a", aux_scalar(a)), {dyn::lean_absolute(a)}, "absolute");
         c.add(aux_call("half").set("a", aux_scalar(a)), {dyn::lean_half(a)}, "half");
@@ -264,6 +271,10 @@ void aux_choices(Calls &c, oracle::Random &rnd) {
         std::vector<double> x(static_cast<std::size_t>(n));
         for (double &v : x) {
             v = rnd.uniform(-1e3, 1e3);
+        }
+        // the last term is the largest once
+        if (n == 7) {
+            x.back() = 2e3;
         }
         const auto f = [&x](int64_t i) { return x[std::size_t(i)]; };
         c.add(aux_call("maximumOver").set("x", aux_scalars(x)), {dyn::lean_max_over(n, f)},

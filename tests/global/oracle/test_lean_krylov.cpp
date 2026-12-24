@@ -136,6 +136,18 @@ Tensor aux_hessenberg(const ArnoldiFloat &s, int64_t k) {
     return Tensor::from_data(H, {k + 1, k});
 }
 
+/// The first `cols` columns of the first `rows` rows of the oracle's matrix M.
+template <class Matrix>
+Tensor aux_leading(const Matrix &M, int64_t rows, int64_t cols) {
+    const int64_t width = M.shape()[1];
+    const std::vector<double> data = M.data();
+    std::vector<double> out;
+    for (int64_t i = 0; i < rows; ++i) {
+        out.insert(out.end(), data.begin() + i * width, data.begin() + i * width + cols);
+    }
+    return Tensor::from_data(out, {rows, cols});
+}
+
 /// CORA.cpp's set lies in the oracle's interval and is narrower by at most `gap` (relative).
 void aux_inside(const Zonotope &mine, const lean::Zonotope &theirs, double gap,
                 const std::string &what) {
@@ -319,6 +331,12 @@ int main() {
                 test::oracle::check("nu " + what, s.state.nu, r.nu);
                 test::oracle::check("V " + what, aux_basis(s.state, n, s.order), r.V);
                 test::oracle::check("H " + what, aux_hessenberg(s.state, s.order), r.H);
+                // the V (n, order) and H (order, order) that reach uses
+                const auto [V, H] = priv_krylov_basis(s.state, n, s.order);
+                test::oracle::check("basis V " + what, Tensor::from_data(V, {n, s.order}),
+                                    aux_leading(r.V, n, s.order));
+                test::oracle::check("basis H " + what, Tensor::from_data(H, {s.order, s.order}),
+                                    aux_leading(r.H, s.order, s.order));
             }
         }
     });

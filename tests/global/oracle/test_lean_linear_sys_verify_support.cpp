@@ -9,16 +9,16 @@
 // (one to four passes, falsified, unsafe rows, an output matrix); the energy weight of beams;
 // verify on a beam, on systems that grow (mu T > 1), and with inputs; systems with states that no
 // halfspace sees, also none at all (LinearSys.verifySupportReducedFloat). HEAT01 and the ARCH beams
-// are left out: the oracle takes over half an hour for HEAT01's 125 states.
+// are left out: the oracle takes over half an hour for HEAT01's 125 states. Every pass is compared
+// value by value with the oracle's trace (errors, curvature, inputs, distances, flags).
 
 // Authors:       Claude Opus 5.5
 // Written:       17-November-2026
 // Last update:   23-December-2026
 // Reviewed:      ---
 
-// CORA authors: Mark Wetzlinger
-// CORA: contDynamics/@linearSys/private/priv_verifyRA_supportFunc.m
 // ORACLE: contDynamics/@linearSys/verify.m
+// ORACLE: contDynamics/@linearSys/private/priv_verifyRA_supportFunc.m
 // ORACLE: coracpp/linearSys/verify_energy
 // ORACLE: coracpp/linearSys/verify_exp_ball
 
@@ -33,6 +33,7 @@
 #include "cora/sets/zonotope/zonotope.h"
 #include "cora/specification/specification.h"
 #include "dynamics/linear_sys/private/priv_output_states.h"
+#include "dynamics/linear_sys/private/priv_verify.h"
 #include "dynamics/linear_sys/private/priv_verify_correction.h"
 #include "dynamics/linear_sys/private/priv_verify_energy.h"
 #include "dynamics/linear_sys/private/priv_verify_exp_ball.h"
@@ -105,6 +106,58 @@ std::vector<lean::VerifyGrowthCandidate> aux_weight(const std::string &name, con
     return {{g->rate, Tensor::from_data(P, {n, n})}};
 }
 
+/// The values of a matrix of the oracle's trace against the first rows of CORA.cpp's.
+void aux_same_values(const std::string &name, const std::vector<double> &mine,
+                     const Tensor &theirs) {
+    const std::vector<double> t = theirs.data();
+    test::check(t.size() <= mine.size() && !t.empty(), name + ": the values are there");
+    const auto size = static_cast<int64_t>(std::min(t.size(), mine.size()));
+    test::oracle::check(name, Tensor::from_data({mine.begin(), mine.begin() + size}, {size}),
+                        Tensor::from_data({t.begin(), t.begin() + size}, {size}));
+}
+
+/// Every pass of verify, CORA.cpp's record against the oracle's trace, value by value.
+void aux_same_passes(const std::string &name, const std::vector<VerifySupportPassRecord> &mine,
+                     const std::vector<lean::VerifySupportPass> &theirs) {
+    test::check(mine.size() == theirs.size(), name + ": the same passes");
+    for (std::size_t i = 0; i < mine.size() && i < theirs.size(); ++i) {
+        const std::string at = name + " pass " + std::to_string(i);
+        const VerifySupportPassRecord &a = mine[i];
+        const lean::VerifySupportPass &b = theirs[i];
+        test::oracle::check(at + " step size", a.time_step, b.time_step);
+        test::oracle::check(at + " steps", int64_t(a.steps), b.num_steps);
+        test::check(a.outcome == b.outcome, at + ": " + a.outcome + " as " + b.outcome);
+        test::check(a.ran == b.ran, at + ": run by both or neither");
+        if (!a.ran || !b.ran) {
+            continue;
+        }
+        test::oracle::check(at + " rD", a.r_d, b.r_d);
+        test::oracle::check(at + " Y", a.Y, b.Y);
+        test::oracle::check(at + " f", a.f, b.f);
+        test::oracle::check(at + " betaF", a.beta_f, b.beta_f);
+        test::oracle::check(at + " betaW", a.beta_w, b.beta_w);
+        test::oracle::check(at + " betaG", a.beta_g, b.beta_g);
+        test::oracle::check(at + " betaU", a.beta_u, b.beta_u);
+        // the values of every step
+        aux_same_values(at + " E", a.E, b.E);
+        aux_same_values(at + " up", a.up, b.up);
+        aux_same_values(at + " curv", a.curv, b.curv);
+        aux_same_values(at + " inputG", a.input_g, b.input_g);
+        aux_same_values(at + " cw", a.cw, b.cw);
+        aux_same_values(at + " cwd", a.cwd, b.cwd);
+        aux_same_values(at + " cov", a.cov, b.cov);
+        aux_same_values(at + " cin", a.cin, b.cin);
+        aux_same_values(at + " low", a.low, b.low);
+        std::vector<bool> flags;
+        for (const std::vector<bool> &row : b.flag) {
+            flags.insert(flags.end(), row.begin(), row.end());
+        }
+        test::check(flags.size() <= a.flag.size() &&
+                        std::equal(flags.begin(), flags.end(), a.flag.begin()),
+                    at + ": the flags");
+    }
+}
+
 /// verify of x' = A x + B u, u in U (y = C x) from R0 against the rows, CORA.cpp's against the
 /// oracle's; no input without B. Weighted, the oracle gets the candidate of priv_verify_growth;
 /// with a grid both take its steps, else each its own defaults.
@@ -135,16 +188,23 @@ void aux_verify(const std::string &name, const Tensor &A, const std::optional<Te
         options.steps = static_cast<int>(grid->steps);
         options.shrink = grid->shrink;
     }
+    std::vector<VerifySupportPassRecord> passes;
+    priv_trace_verify_support(&passes);
     const VerifyResult mine = sys.verify({R0, B ? *U : none, t_final}, specs, options);
-    // verify tries the weight where the log norm leaves its run without an answer
+    priv_trace_verify_support(nullptr);
+    // the oracle gets the weight where verify took it, and lists the passes of that run alone
+    const bool took_weight =
+        std::any_of(passes.begin(), passes.end(), [](const auto &pass) { return pass.weighted; });
+    std::erase_if(passes, [&](const auto &pass) { return pass.weighted != took_weight; });
     std::vector<lean::VerifyGrowthCandidate> growth;
-    if (weighted) {
+    if (weighted && took_weight) {
         growth = aux_weight(name, sys, Cs, t_final);
     }
     const lean::VerifySupportRun theirs = lean::LinearSys(A, B, C).verify_support_func(
         R0.center().expand_dims(-1), R0.generators().matrix_transpose(),
         Tensor::from_data(Cs, {S, p}), Tensor::from_data(d, {S, 1}), t_final,
-        numerics::kMinTimeStep, kFuel, U, growth, grid);
+        numerics::kMinTimeStep, kFuel, U, growth, grid, true);
+    aux_same_passes(name, passes, theirs.trace);
     // the verdict and the passes
     test::oracle::check(name + " verified", mine.verified, theirs.verified);
     test::oracle::check(name + " falsified", mine.falsification.has_value(), theirs.falsified);
@@ -239,6 +299,21 @@ void aux_energy(const std::string &name, const Tensor &A, double t_final) {
     if (kappa && theirs.kappa) {
         test::oracle::check(name + " kappa", *kappa, *theirs.kappa);
     }
+}
+
+/// Three positions and velocities x'' = -K x - x' whose stiffness K_23 is off by delta, so no
+/// masses make M K symmetric and the positions couple with the velocities in the flow matrix.
+Tensor aux_skewed(double delta) {
+    const std::vector<double> K{4, -1, -1, -1, 4, -1 - delta, -1, -1, 4};
+    std::vector<double> a(36, 0.0);
+    for (std::size_t i = 0; i < 3; ++i) {
+        a[i * 6 + 3 + i] = 1.0;
+        a[(3 + i) * 6 + 3 + i] = -1.0;
+        for (std::size_t j = 0; j < 3; ++j) {
+            a[(3 + i) * 6 + j] = -K[i * 3 + j];
+        }
+    }
+    return Tensor::from_data(a, {6, 6});
 }
 
 /// A box about c of radius r in every coordinate.
@@ -344,6 +419,12 @@ int main() {
     if (!test::oracle::available()) {
         return 0;
     }
+    // first: a wrong log norm (the first row, with its off-diagonal) fails before later cases stall
+    test::oracle::run("linearSys.verifySupportFunc", [](test::oracle::Random &) {
+        const Zonotope R0(Tensor({1.0, 1.0}), Tensor::zeros({0, 2}));
+        aux_verify("log norm", Tensor({{0.5, 0.25}, {0.25, -3.0}}), std::nullopt, R0,
+                   {{{1, 0}, 100.0, true}}, 0.5);
+    });
     test::oracle::run("linearSys.expBall", [](test::oracle::Random &rnd) {
         for (const int64_t n : {2, 3, 5}) {
             for (const double dt : {0.01, 0.25, 2.0}) {
@@ -371,10 +452,9 @@ int main() {
         aux_verify("touching", A, std::nullopt, R0, {{{1, 0, 0, 0}, 1.05, true}}, 2.0);
         aux_verify("unsafe at the start", A, std::nullopt, R0, {{{-1, 0, 0, 0}, -0.3, false}}, 3.0);
         aux_verify("unsafe later", A, std::nullopt, R0, {{{-1, 0, 0, 0}, -0.4, false}}, 3.0);
-        if (test::long_tier()) {
-            aux_verify("two rows", A, std::nullopt, R0,
-                       {{{1, 0, 0, 0}, 1.2, true}, {last, 0.2205, true}}, 4.0);
-        }
+        // the first row is verified at once, the second in the next pass: each keeps its flags
+        aux_verify("two rows", A, std::nullopt, R0,
+                   {{{1, 0, 0, 0}, 1.2, true}, {last, 0.2205, true}}, 4.0);
         aux_verify("output", A, Tensor({{0.5, 0.5, 0.0, 0.0}}), R0, {{{1}, 0.85, true}}, 3.0);
         // a small growth (mu > 0, so a growth bound above 1)
         aux_verify("growing", A + Tensor::eye(4) * 0.05, std::nullopt, R0, {{last, 0.26, true}},
@@ -455,6 +535,12 @@ int main() {
         aux_overflow("satisfied, -Inf first", {1.5e308, 1.5e308, -1.7e308, -1.6e308}, true);
         aux_overflow("satisfied, Inf first", {-1.6e308, -1.7e308, 1.5e308, 1.5e308}, false);
     });
+    test::oracle::run("linearSys.verifySupportFunc", [](test::oracle::Random &) {
+        // x_1 - x_2 <= 2^-30 of a point that does not move: the upper distances are rounding errors
+        const Zonotope R0(Tensor({1.0, 1.0}), Tensor::zeros({0, 2}));
+        aux_verify("cancelling", Tensor({{-1.0, 1.0}, {1.0, -1.0}}), std::nullopt, R0,
+                   {{{1, -1}, std::ldexp(1.0, -30), true}}, 1.0);
+    });
     test::oracle::run("linearSys.energyGrowth", [](test::oracle::Random &) {
         const std::vector<double> m{1.0, 2.0, 1.0, 3.0};
         aux_energy("beam 3", aux_beam(3, 100.0, m, 0.1, 0.01, 1), 1.0);
@@ -467,6 +553,17 @@ int main() {
         a[3] = std::nextafter(1.0, 2.0);
         aux_energy("one ulp off", Tensor::from_data(a, {7, 7}), 1.0);
         aux_energy("heat", aux_chain(4, 1.0), 1.0);
+        // couplings over factors of 2 meet the boundary of the check of the flow condition
+        for (int k = 1; k <= 45; ++k) {
+            aux_energy("skewed 2^-" + std::to_string(k), aux_skewed(std::ldexp(1.0, -k)), 4.0);
+        }
+        // a negative stiffness: the weight is indefinite
+        aux_energy("negative stiffness",
+                   Tensor({{0.0, 0.0, 1.0, 0.0},
+                           {0.0, 0.0, 0.0, 1.0},
+                           {-1.0, 2.0, -1.0, 0.0},
+                           {2.0, -1.0, 0.0, -1.0}}),
+                   4.0);
     });
     test::oracle::run("linearSys.verifySupportFunc", [](test::oracle::Random &) {
         // long: a beam grows in no log norm; its energy weight bounds the growth

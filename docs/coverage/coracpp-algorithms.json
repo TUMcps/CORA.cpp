@@ -469,6 +469,12 @@
    "checked_by": "coracpp/global/linprog_certify",
    "while": "`linprog_checked()`"
   },
+    {
+      "rows": ["coracpp/linearSys/suggest_expm"],
+      "files": ["src/dynamics/linear_sys/private/priv_suggest_expm.cpp"],
+      "reason": "The exponential only proposes witnesses and chooses error bounds of the zonotope verification: the proven pass encloses the sets and checks every witness",
+      "checked_by": "contDynamics/linearSys/priv_verifyRA_zonotope"
+    },
   {
    "rows": [
     "coracpp/linearSys/lyapunov_weight"
