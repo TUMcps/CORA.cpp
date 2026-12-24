@@ -1,0 +1,76 @@
+// test_linear_sys_step_count - horizons that a run would cover by no step
+//
+// A run without a step would hold its initial set alone, which proves any safe set that holds the
+// start: x1' = 1 from 0 leaves x1 <= 0.5 before t = 1, whatever the step size.
+
+// Authors:       Claude Sonnet 5.6
+// Written:       24-December-2026
+// Last update:   ---
+// Reviewed:      ---
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
+#include "../hybrid_automaton/hybrid_testing.h"
+#include "cora/dynamics/dynamics/cont_dynamics.h"
+#include "cora/dynamics/linear_sys/linear_sys.h"
+#include "cora/dynamics/nonlinear_sys/nonlinear_sys.h"
+#include "cora/global/expr.h"
+#include "cora/global/tensor/tensor.h"
+#include "cora/sets/polytope/polytope.h"
+#include "cora/sets/zonotope/zonotope.h"
+#include "cora/specification/specification.h"
+#include "testing.h"
+
+#include <string>
+#include <vector>
+
+using namespace cora;
+using namespace cora::sets;
+using namespace cora::dynamics;
+
+// ===========================================  MAIN  =========================================== //
+
+int main() {
+    const Zonotope X0(Tensor({0.0, 0.0}), Tensor::eye(2) * 0.01);
+    const LinearSys sys(Tensor::zeros({2, 2}), Tensor::zeros({2, 1}));
+    const NonlinearSys non(
+        [](const std::vector<tensor::Expr> &x, const std::vector<tensor::Expr> &) {
+            return std::vector<tensor::Expr>{x[1] * 0.0 + 1.0, x[1] * 0.0};
+        },
+        2, 0);
+    const ReachProblem<> unit{.initial_set = X0, .t_final = 1.0};
+
+    // 1. 1e10 steps: an error of every algorithm, not a run of no step
+    const double dt = 1e-10;
+    alg::Decomposition blocks;
+    blocks.time_step = dt;
+    blocks.partition = {{0, 1}};
+    alg::Linearization lin;
+    lin.time_step = dt;
+    test::check(test::throws([&] { sys.reach(unit, alg::Standard{.time_step = dt}); }), "standard");
+    test::check(test::throws([&] { sys.reach(unit, alg::WrappingFree{.time_step = dt}); }),
+                "wrappingFree");
+    test::check(test::throws([&] { sys.reach(unit, alg::Krylov{.time_step = dt}); }), "krylov");
+    test::check(test::throws([&] { sys.reach(unit, blocks); }), "decomposition");
+    test::check(test::throws([&] { non.reach(unit, lin); }), "linearization");
+
+    // a hybrid automaton whose steps are not the proven ones counts the steps of a location
+    alg::HybridStandard hybrid;
+    hybrid.time_step = {dt};
+    hybrid.flow = {alg::WrappingFree{}};
+    hybrid.guard_intersect = alg::ZonoGirard{};
+    const HybridReachProblem drop{.initial_set = X0, .t_final = 1.0};
+    test::check(test::throws([&] { test::hybrid::ball().reach(drop, hybrid); }), "hybrid");
+
+    // 2. the adaptive algorithm ends at 1e-12: it raises instead of taking no step
+    const ReachProblem<> tiny{.initial_set = X0, .t_final = 1e-13};
+    test::check(test::throws([&] { non.reach(tiny, alg::LinearizationAdaptive{}); }), "adaptive");
+
+    // 3. a reach set without a set satisfies no specification
+    const specification::Specification safe =
+        specification::Specification::safe_set(Polytope(Tensor({{1.0, 0.0}}), Tensor({0.5})));
+    test::check(!safe.check(ReachSet<Zonotope>{}), "a reach set without a set");
+    return test::finish("linear sys step count");
+}
+
+// ---------------------------------------  END OF CODE  ---------------------------------------- //

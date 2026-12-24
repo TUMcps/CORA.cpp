@@ -173,6 +173,10 @@ Tensor aux_point(const Tensor &points, const std::vector<double> &data, std::siz
 /// Whether every set satisfies the specification, ok(set, window) deciding for one.
 template <class S, class F>
 bool aux_all_hold(const std::vector<S> &sets, const F &ok) {
+    // a reach set without a set says nothing
+    if (sets.empty()) {
+        return false;
+    }
     for (const S &set : sets) {
         if (!ok(set, std::nullopt)) {
             return false;
