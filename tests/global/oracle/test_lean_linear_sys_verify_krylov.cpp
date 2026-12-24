@@ -285,6 +285,22 @@ int main() {
                     {aux_half({1.0, 0.0}, 3.0, true), aux_half({0.0, 1.0}, -3.0, false)},
                     1.0,
                     0.02});
+        // eight stiff states at a tight tolerance: the window of a direction restarts
+        test::oracle::Random stiff(7);
+        const Tensor A8 = stiff.matrix(8, 8) * 2.0 - Tensor::eye(8) * 8.0;
+        std::vector<double> l8(8, 0.0);
+        l8[0] = 1.0;
+        const Problem V{A8,
+                        stiff.matrix(8, 1),
+                        Tensor::eye(8),
+                        aux_box(std::vector<double>(8, 0.1), 0.01),
+                        U1,
+                        {aux_half(l8, 3.0, true)},
+                        1.0,
+                        0.05,
+                        1e-14};
+        test::check(aux_verify("restarts", V).dirs.at(0).windows.size() > 1,
+                    "restarts: several windows");
         // the long tier: twenty states at a tight tolerance, restart windows (3 oracle minutes)
         if (test::long_tier()) {
             const Tensor A20 = rnd.matrix(20, 20) * 0.5 - Tensor::eye(20) * 2.0;
