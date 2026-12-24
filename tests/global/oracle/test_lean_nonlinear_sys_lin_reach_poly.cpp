@@ -34,9 +34,12 @@
 #include "cora/global/tensor/tensor.h"
 #include "cora/sets/poly_zonotope/poly_zonotope.h"
 #include "cora/sets/zonotope/zonotope.h"
+#include "dynamics/nonlinear_sys/private/priv.h"
 #include "oracle_testing.h"
 #include "testing.h"
 
+#include <algorithm>
+#include <cstddef>
 #include <cstdint>
 #include <optional>
 #include <string>
@@ -138,6 +141,7 @@ void aux_chain(const std::string &name, const NonlinearSys &sys, const PolyZonot
     PolyNonlinearStep mine{R, R, Tensor()};
     PolyZonotope from = R;
     std::optional<Tensor> error;
+    std::vector<lean::PolyZonotope> windows;
     for (int k = 0; k < steps; ++k) {
         const std::string tag = name + " step " + std::to_string(k);
         const std::optional<lean::PolyLinReachResult> theirs =
@@ -153,6 +157,14 @@ void aux_chain(const std::string &name, const NonlinearSys &sys, const PolyZonot
         oracle::check(tag + " error", mine.error, theirs->abstrerr);
         from = mine.time_point;
         error = mine.error;
+        windows.push_back(theirs->time_interval);
+    }
+    // reach carries the error from step to step as post does: its windows are those of the steps
+    const auto run = sys.reach({.initial_set = R, .input_set = U, .t_final = dt * steps}, alg);
+    test::check(run.time_interval.size() == windows.size(), name + ": the steps of reach");
+    for (std::size_t k = 0; k < std::min(windows.size(), run.time_interval.size()); ++k) {
+        oracle::check(name + " reach window " + std::to_string(k), run.time_interval[k],
+                      windows[k]);
     }
 }
 
@@ -188,6 +200,14 @@ int main() {
             mat(3, 6, {0.5, 0, 0, 0.25, 0, 0, 0, 0, 0, 0, 0, 0.125, 0, 0, 0, 0, 0, 0}),
             Tensor::zeros({0, 6}), {{1, 0}, {0, 1}, {1, 1}}, {1, 2});
         aux_chain("ACC", acc(), ac, Zonotope(Tensor({1.0}), Tensor({{0.25}})), 0x1p-4, 4, 2);
+        // two Taylor terms: the least order of the closed form
+        aux_chain("van der Pol, two Taylor terms", van_der_pol(), vdp, vdp_U, s5, 2, 2);
+        // one generator more than rho * n: reduced
+        const PolyZonotope five(vec({0.0, 0.0}), mat(3, 2, {1, 0, 0, 1, 0.5, 0.5}),
+                                mat(2, 2, {0.25, 0, 0, 0.25}), {{1, 0}, {0, 1}, {1, 1}}, {1, 2});
+        const PolyZonotope reduced = priv_poly_reduce_cora(five, 2);
+        test::check(reduced.num_dependent() + reduced.independent_generators().shape()[0] == 4,
+                    "rho n + 1 generators are reduced to rho n");
         // the reduction past rho * n generators: post boxes the shortest, as reduceCora does
         aux_chain("van der Pol rho 3", van_der_pol(), vdp, vdp_U, s5, 4, 4, 3);
         aux_chain("Lotka rho 2", lotka(), lv, std::nullopt, s6, 5, 3, 2);
