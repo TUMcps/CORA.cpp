@@ -52,7 +52,6 @@
 
 #include "cora/nn/neural_network/verify.h"
 #include "cora/global/error.h"
-#include "cora/global/progress.h"
 #include "cora/global/settings.h"
 #include "cora/global/tensor/tensor.h"
 #include "cora/nn/layer/layer.h"
@@ -76,35 +75,6 @@ namespace cora::nn {
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
 namespace {
-// The chunks of cases -----------------------------------------------------------------------------
-
-/// The rows of polytopes per chunk of cases at most (NnProblem::case_chunks).
-constexpr int64_t kCaseChunkRows = 256;
-
-/// The branch and bound of the cases chunk by chunk: unsat if every chunk is, sat if one is.
-std::string aux_chunks(NnProblem &problem, const std::vector<std::vector<int64_t>> &chunks,
-                       double deadline, std::map<std::string, double> &stats, AttackResult &found) {
-    const NnVerifyOptions &o = problem.options();
-    for (const std::vector<int64_t> &chunk : progress(chunks, "chunks")) {
-        check_deadline(deadline);
-        NnProblem sub = problem.subproblem(chunk);
-        sub.deadline = deadline;
-        const std::unique_ptr<Bounding> bounding = priv_make_bounding(o.bounding_method, o);
-        if (!bounding->prepare(sub)) {
-            return "unknown";
-        }
-        const std::string status = bounding->branch_and_bound(sub, deadline, stats, found);
-        problem.confirm_calls += sub.confirm_calls;
-        problem.confirmed = sub.confirmed;
-        stats["case_chunks"] += 1;
-        if (status != "unsat") {
-            return status;
-        }
-    }
-    return "unsat";
-}
-
-
 // The confirm check -------------------------------------------------------------------------------
 
 /// Whether the counterexample passed the confirm check. The built-in strategies return no other;
@@ -264,7 +234,7 @@ NnVerifyResult aux_verify(NnProblem &problem, double start, double timeout) {
             if (chunks.empty()) {
                 status = bounding->branch_and_bound(problem, deadline, result.stats, found);
             } else {
-                status = aux_chunks(problem, chunks, deadline, result.stats, found);
+                status = priv_verify_chunks(problem, chunks, deadline, result.stats, found);
             }
             // no counterexample without the check
             if (status == "sat" && !aux_confirmed(problem, found)) {

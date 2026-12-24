@@ -215,6 +215,9 @@
   "coracpp/neuralNetwork/verify_bounding": {
    "description": "Phase 2 of the verification bounding: memory budget, CROWN, slopes and the root of crown-bab"
   },
+  "coracpp/neuralNetwork/verify_case_chunks": {
+   "description": "A property of many cases verified a chunk of cases at a time"
+  },
   "coracpp/neuralNetwork/verify_dual_bound": {
    "description": "The dual certificate of verify's check, a bound under factor rows"
   },

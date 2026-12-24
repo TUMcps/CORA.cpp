@@ -74,6 +74,14 @@ void priv_inject_oom(const std::string &site, int64_t skip, int64_t count);
 bool priv_confirm_rows(NnProblem &problem, const Tensor &x, const Tensor &loss,
                        AttackResult &result);
 
+/// The rows of polytopes per chunk of cases at most (NnProblem::case_chunks).
+inline constexpr int64_t kCaseChunkRows = 256;
+
+/// The branch and bound of the cases chunk by chunk: unsat if every chunk is, sat if one is.
+std::string priv_verify_chunks(NnProblem &problem, const std::vector<std::vector<int64_t>> &chunks,
+                               double deadline, std::map<std::string, double> &stats,
+                               AttackResult &found);
+
 /// One sign step of size alpha (broadcast to x) against the gradient g: x - alpha sign(g). PGD
 /// and FGSM of verify take it, and so does NeuralNetwork::compute_fgsm_attack (alpha < 0 ascends).
 Tensor priv_sign_step(const Tensor &x, const Tensor &g, const Tensor &alpha);

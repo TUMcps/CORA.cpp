@@ -6706,6 +6706,9 @@ PROOF_FILE(
     "src/nn/neural_network/private/priv_verify_attacks.cpp",
     "nn/neuralNetwork/computeFGSMAttack nn/neuralNetwork/computePGDAttack")
 PROOF_FILE(
+    "src/nn/neural_network/private/priv_verify_case_chunks.cpp",
+    "coracpp/neuralNetwork/verify_case_chunks")
+PROOF_FILE(
     "src/nn/neural_network/private/priv_verify_dual.cpp",
     "coracpp/neuralNetwork/verify_dual_bound")
 PROOF_FILE(
