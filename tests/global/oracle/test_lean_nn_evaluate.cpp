@@ -74,8 +74,6 @@
 #include <utility>
 #include <vector>
 
-// the folder of the instance data, set before the benchmark header is read
-#define CORACPP_BENCHMARK_DATA "."
 #include "../../../examples/cpp/benchmarks/benchmark_data.h"
 #include "../../../examples/cpp/benchmarks/benchmark_neur_net.h"
 
