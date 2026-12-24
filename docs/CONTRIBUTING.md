@@ -23,6 +23,9 @@ Read first: [Algorithms and certificates](#algorithms-and-certificates), [Design
   both and the reason. A gradient that would be wrong is an error.
 - **Certified** means a soundness theorem in CORALean whose hypotheses the call meets, and a bit-exact test of the
   public call against the op of that theorem. A matching name is not enough: read both.
+- **A limit says what a test covers.** A certified row whose test covers only some classes, arguments or cases of the
+  public call gets an entry in `row_limits` of `docs/coverage/certificates-decisions.json`, which `help()` shows beside
+  "proven". Where the covered part does not carry the claim at all, the row is not certified (`rows`).
 - **No tolerance in a claim.** "Verified", "contained", "disjoint" and "empty" hold at tolerance 0 or with a stricter one.
   Linear programs go through `linprog`; rely on its checked `lower`, `upper`, `feasible` and `empty`, not on `x`.
 - **A run reaches `t_final` exactly**; times are compared exactly.
