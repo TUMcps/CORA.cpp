@@ -4597,15 +4597,19 @@ PROOF_ROW("nn/layers/nnActivationLayer", "", "neuralNetwork.evaluate", "")
 PROOF_ROW("nn/layers/nnAvgPool2DLayer", "", "neuralNetwork.evaluate", "")
 PROOF_ROW("nn/layers/nnBatchNormLayer", "", "neuralNetwork.evaluate", "")
 PROOF_ROW("nn/layers/nnCompositeLayer", "", "neuralNetwork.evaluateGraph", "")
-PROOF_ROW("nn/layers/nnConv2DLayer", "", "neuralNetwork.evaluate", "")
-PROOF_ROW("nn/layers/nnConvTranspose2DLayer", "", "neuralNetwork.evaluate", "")
+PROOF_ROW("nn/layers/nnConv2DLayer", "", "neuralNetwork.evaluate nnLayer.evaluateZonotope", "")
+PROOF_ROW(
+    "nn/layers/nnConvTranspose2DLayer",
+    "",
+    "neuralNetwork.evaluate nnLayer.evaluateZonotope",
+    "")
 PROOF_ROW("nn/layers/nnElementwiseAffineLayer", "", "neuralNetwork.evaluate", "")
 PROOF_ROW("nn/layers/nnExpLayer", "", "neuralNetwork.evaluate nnLayer.evaluateZonotope", "")
 PROOF_ROW("nn/layers/nnGeneratorReductionLayer", "", "nnLayer.generatorReduction", "")
 PROOF_ROW("nn/layers/nnGroupSortLayer", "", "nnLayer.groupSort", "")
 PROOF_ROW("nn/layers/nnIdentityLayer", "", "neuralNetwork.evaluate", "")
 PROOF_ROW("nn/layers/nnInvSqrtRootLayer", "", "neuralNetwork.evaluate nnLayer.evaluateZonotope", "")
-PROOF_ROW("nn/layers/nnLayer", "", "neuralNetwork.evaluate", "")
+PROOF_ROW("nn/layers/nnLayer", "", "neuralNetwork.evaluate nnLayer.evaluateZonotope", "")
 PROOF_ROW(
     "nn/layers/nnLeakyReLULayer",
     "no C++ layer is a leaky ReLU: the ONNX loader rewrites it into a ReLU and a linear map, "
@@ -4620,13 +4624,17 @@ PROOF_ROW(
 PROOF_ROW("nn/layers/nnLipConstrLinearLayer", "", "neuralNetwork.evaluate", "")
 PROOF_ROW("nn/layers/nnMaxPool2DLayer", "", "neuralNetwork.evaluateGraph", "")
 PROOF_ROW("nn/layers/nnReLULayer", "", "neuralNetwork.evaluate nnLayer.evaluateZonotope", "")
-PROOF_ROW("nn/layers/nnReshapeLayer", "", "neuralNetwork.evaluate", "")
+PROOF_ROW("nn/layers/nnReshapeLayer", "", "neuralNetwork.evaluate nnLayer.evaluateZonotope", "")
 PROOF_ROW("nn/layers/nnRootLayer", "", "neuralNetwork.evaluate nnLayer.evaluateZonotope", "")
 PROOF_ROW("nn/layers/nnSShapeLayer", "", "neuralNetwork.evaluate nnLayer.evaluateZonotope", "")
-PROOF_ROW("nn/layers/nnSigmoidLayer", "", "neuralNetwork.evaluate nnLayer.evaluateZonotope", "")
+PROOF_ROW(
+    "nn/layers/nnSigmoidLayer",
+    "",
+    "neuralNetwork.evaluate nnLayer.evaluateZonotope nnLayer.relaxation",
+    "")
 PROOF_ROW("nn/layers/nnSoftPlusLayer", "", "neuralNetwork.evaluate nnLayer.evaluateZonotope", "")
 PROOF_ROW("nn/layers/nnSoftmaxLayer", "", "neuralNetwork.evaluate nnLayer.evaluateZonotope", "")
-PROOF_ROW("nn/layers/nnSquareLayer", "", "neuralNetwork.evaluate", "")
+PROOF_ROW("nn/layers/nnSquareLayer", "", "neuralNetwork.evaluate nnLayer.evaluateZonotope", "")
 PROOF_ROW("nn/layers/nnTanhLayer", "", "neuralNetwork.evaluate nnLayer.evaluateZonotope", "")
 PROOF_ROW(
     "nn/neuralNetwork/backprop",
@@ -4658,13 +4666,21 @@ PROOF_ROW(
     "",
     "neuralNetwork.evaluate neuralNetwork.evaluateTaylm nnLayer.evaluateZonotope",
     "")
-PROOF_ROW("nn/neuralNetwork/evaluateZonotopeBatch", "", "neuralNetwork.evaluate", "")
+PROOF_ROW(
+    "nn/neuralNetwork/evaluateZonotopeBatch",
+    "",
+    "neuralNetwork.evaluate nnLayer.evaluateZonotope",
+    "")
 PROOF_ROW(
     "nn/neuralNetwork/evaluateZonotopeBatch_",
     "",
     "neuralNetwork.evaluate neuralNetwork.evaluateGraph",
     "")
-PROOF_ROW("nn/neuralNetwork/evaluate_", "", "neuralNetwork.evaluate nnLayer.evaluateZonotope", "")
+PROOF_ROW(
+    "nn/neuralNetwork/evaluate_",
+    "",
+    "neuralNetwork.evaluate neuralNetwork.evaluateGraph nnLayer.evaluateZonotope",
+    "")
 PROOF_ROW("nn/neuralNetwork/explain", "", "neuralNetwork.explain", "")
 PROOF_ROW("nn/neuralNetwork/generateRandom", "", "neuralNetwork.generateRandom", "")
 PROOF_ROW("nn/neuralNetwork/getInputNeuronOrder", "", "neuralNetwork.getInputNeuronOrder", "")
