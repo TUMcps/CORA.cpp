@@ -63,6 +63,13 @@ int main() {
             test::oracle::check("linComb" + size, Z.linear_combination(Z2),
                                 L.linear_combination(L2));
         }
+        // one generator more than the order allows, and the reduction asked for by its name
+        {
+            const Zonotope over = rnd.zonotope(2, 5);
+            test::oracle::check("reduce one over", over.reduce(2), lean::Zonotope(over).reduce(2));
+            test::oracle::check("reduce girard", over.reduce("girard", 1),
+                                lean::Zonotope(over).reduce(1));
+        }
         // a matrix zonotope times a matrix from either side, and a point set times one from the
         // right
         {
