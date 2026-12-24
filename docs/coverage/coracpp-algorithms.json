@@ -228,7 +228,7 @@
    "description": "The registries of verify's strategies by name and the clock of its deadlines"
   },
   "coracpp/neuralNetwork/verify_split_heuristics": {
-   "description": "The heuristics that choose verify's splits"
+   "description": "The heuristics that choose verify's splits and the inputs with a generator of their own"
   },
   "coracpp/neuralNetwork/verify_zonotope_bounding": {
    "description": "Verify's bounding by the output zonotope of evaluate with input splits (bounding \"zonotope\")"
@@ -483,7 +483,7 @@
    "files": [
     "src/nn/neural_network/private/priv_verify_heuristics.cpp"
    ],
-   "reason": "The heuristics only choose which inputs or neurons verify splits. The loop of verify cuts the set at the chosen places, and its pieces cover the set for any choice (theorem verify_children_cover), so a poor choice costs time and cannot make a verdict wrong",
+   "reason": "The heuristics only choose which inputs or neurons verify splits and which inputs get a generator of their own; the others stay in the set as an error. The loop of verify cuts the set at the chosen places, and its pieces cover the set for any choice (theorem verify_children_cover), so a poor choice costs time and cannot make a verdict wrong",
    "checked_by": "coracpp/neuralNetwork/verify_loop"
   },
   {
