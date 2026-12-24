@@ -55,6 +55,8 @@ import coverage as cov  # noqa: E402
 REPO = HERE.parents[1]
 DATA = "certified-lines.json"
 VERDICTS = ("K", "B", "G", "S")
+# the lists of deliberate errors: linear and hybrid systems, nonlinear systems, sets and programs, networks
+LISTS = ("A", "B", "C", "nn")
 
 
 def main():
@@ -91,10 +93,13 @@ class Evidence:
 
 
 def load(root):
-    """The evidence of the committed files, or None before the first measurement."""
+    """The evidence of the committed files, or None before the first measurement. A list that does not hold
+    is refused: a miss that is not read would raise the share."""
     data = cov.load_json(Path(root) / cov.FOLDER / DATA)
     if not data:
         return None
+    if problems := check(root):
+        raise ValueError("the deliberate errors do not hold:\n" + "\n".join(problems))
     return Evidence(data["files"], open_misses(root, mutations(root)))
 
 
@@ -138,7 +143,10 @@ def changed_files(root):
 
 def check(root):
     """What does not hold in the lists of deliberate errors, as lines of text."""
-    problems, seen = [], set()
+    folder = Path(root) / cov.FOLDER / "mutations"
+    problems = [f"{name}.jsonl: missing or empty" for name in LISTS
+                if not (folder / f"{name}.jsonl").is_file() or not (folder / f"{name}.jsonl").stat().st_size]
+    seen = set()
     for e in mutations(root):
         if e["id"] in seen:
             problems.append(f"{e['id']}: used twice")
