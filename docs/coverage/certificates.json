@@ -4400,7 +4400,6 @@
     "tests/global/oracle/test_lean_hybrid_automaton_reach_sound.cpp"
    ],
    "rows": [
-    "coracpp/hybridAutomaton/reach_sound",
     "hybridDynamics/hybridAutomaton/reach"
    ]
   },
@@ -4421,48 +4420,7 @@
     "tests/global/oracle/test_lean_hybrid_automaton_reach_sound.cpp"
    ],
    "rows": [
-    "coracpp/hybridAutomaton/reach_sound",
     "hybridDynamics/hybridAutomaton/reach"
-   ]
-  },
-  "hybridAutomaton.reachSoundPoly": {
-   "handler": "src/CORALean/Examples/Oracle/Ops/HybridOps.lean: handleHybridAutomatonOp",
-   "lean": [
-    "HybridAutomaton.reachFloat",
-    "Location.reachFloat"
-   ],
-   "theorems": [
-    {
-     "name": "CORALean.HybridAutomaton.reachFloatChecked_eq_some",
-     "states": "equals a proven definition"
-    },
-    {
-     "name": "CORALean.HybridAutomaton.reachFloat_outer",
-     "states": "encloses (outer)"
-    },
-    {
-     "name": "CORALean.HybridAutomaton.reachSetExact_subset_reachFloat",
-     "states": "exact"
-    },
-    {
-     "name": "CORALean.Location.IsTrajectory.reachFloat_outer",
-     "states": "encloses (outer)"
-    },
-    {
-     "name": "CORALean.Location.IsTrajectory.reachFloat_outer_window",
-     "states": "encloses (outer)"
-    },
-    {
-     "name": "CORALean.Location.reachFloatChecked_eq_some",
-     "states": "equals a proven definition"
-    }
-   ],
-   "status": "proven",
-   "tests": [
-    "tests/global/oracle/test_lean_hybrid_automaton_reach_sound_poly.cpp"
-   ],
-   "rows": [
-    "coracpp/hybridAutomaton/reach_sound"
    ]
   },
   "interval.Inf": {
@@ -8033,7 +7991,6 @@
     "tests/global/oracle/test_lean_linear_sys_verify_support.cpp"
    ],
    "rows": [
-    "contDynamics/linearSys/priv_verifyRA_supportFunc",
     "coracpp/linearSys/verify_energy",
     "coracpp/linearSys/verify_exp_ball"
    ]
@@ -8074,7 +8031,6 @@
     "tests/global/oracle/test_lean_linear_sys_verify_support.cpp"
    ],
    "rows": [
-    "contDynamics/linearSys/priv_verifyRA_supportFunc",
     "coracpp/linearSys/verify_energy",
     "coracpp/linearSys/verify_exp_ball"
    ]
@@ -8665,7 +8621,6 @@
     "tests/global/oracle/test_lean_linear_sys_verify_support.cpp"
    ],
    "rows": [
-    "contDynamics/linearSys/priv_verifyRA_supportFunc",
     "contDynamics/linearSys/verify",
     "coracpp/linearSys/verify_energy",
     "coracpp/linearSys/verify_exp_ball"
@@ -8691,7 +8646,6 @@
     "tests/global/oracle/test_lean_linear_sys_verify_zonotope.cpp"
    ],
    "rows": [
-    "contDynamics/linearSys/priv_verifyRA_zonotope",
     "contDynamics/linearSys/verify"
    ]
   },
@@ -8711,7 +8665,6 @@
     "tests/global/oracle/test_lean_linear_sys_verify_zonotope.cpp"
    ],
    "rows": [
-    "contDynamics/linearSys/priv_verifyRA_zonotope",
     "contDynamics/linearSys/verify"
    ]
   },
@@ -8930,7 +8883,6 @@
     "tests/global/oracle/test_lean_location_guard_intersect_polytope.cpp"
    ],
    "rows": [
-    "coracpp/location/box_cut",
     "hybridDynamics/location/guardIntersect_conZonotope"
    ]
   },
@@ -8956,7 +8908,6 @@
     "tests/global/oracle/test_lean_location_guard_intersect_polytope.cpp"
    ],
    "rows": [
-    "coracpp/location/box_cut",
     "hybridDynamics/location/guardIntersect_nondetGuard"
    ]
   },
@@ -10520,11 +10471,7 @@
    "rows": [
     "contDynamics/contDynamics/reach",
     "contDynamics/nonlinDASys/initReach",
-    "contDynamics/nonlinDASys/linReach",
-    "contDynamics/nonlinDASys/post",
-    "contDynamics/nonlinDASys/priv_linError_mixed_noInt",
-    "contDynamics/nonlinDASys/priv_linError_mixed_noInt_comp",
-    "coracpp/nonlinDASys/reach"
+    "contDynamics/nonlinDASys/post"
    ]
   },
   "nonlinearARX.computeGO": {
@@ -21188,31 +21135,10 @@
    ],
    "certified": true,
    "rows": {
-    "coracpp/hybridAutomaton/reach_sound": {
-     "ops": [
-      "hybridAutomaton.reachSound",
-      "hybridAutomaton.reachSoundNonlinear"
-     ],
-     "certified": true
-    },
     "hybridDynamics/hybridAutomaton/reach": {
      "ops": [
       "hybridAutomaton.reachSound",
       "hybridAutomaton.reachSoundNonlinear"
-     ],
-     "certified": true
-    }
-   }
-  },
-  "tests/global/oracle/test_lean_hybrid_automaton_reach_sound_poly.cpp": {
-   "ops": [
-    "hybridAutomaton.reachSoundPoly"
-   ],
-   "certified": true,
-   "rows": {
-    "coracpp/hybridAutomaton/reach_sound": {
-     "ops": [
-      "hybridAutomaton.reachSoundPoly"
      ],
      "certified": true
     }
@@ -23344,14 +23270,6 @@
    ],
    "certified": true,
    "rows": {
-    "contDynamics/linearSys/priv_verifyRA_supportFunc": {
-     "ops": [
-      "linearSys.energyGrowth",
-      "linearSys.expBall",
-      "linearSys.verifySupportFunc"
-     ],
-     "certified": true
-    },
     "contDynamics/linearSys/verify": {
      "ops": [
       "linearSys.verifySupportFunc"
@@ -23383,13 +23301,6 @@
    ],
    "certified": true,
    "rows": {
-    "contDynamics/linearSys/priv_verifyRA_zonotope": {
-     "ops": [
-      "linearSys.verifyZonotopePass",
-      "linearSys.verifyZonotopeRun"
-     ],
-     "certified": true
-    },
     "contDynamics/linearSys/verify": {
      "ops": [
       "linearSys.verifyZonotopePass",
@@ -23482,13 +23393,6 @@
    ],
    "certified": true,
    "rows": {
-    "coracpp/location/box_cut": {
-     "ops": [
-      "location.guardIntersect_conZonotope",
-      "location.guardIntersect_nondetGuard"
-     ],
-     "certified": true
-    },
     "hybridDynamics/location/guardIntersect_conZonotope": {
      "ops": [
       "location.guardIntersect_conZonotope"
@@ -24701,31 +24605,7 @@
      ],
      "certified": true
     },
-    "contDynamics/nonlinDASys/linReach": {
-     "ops": [
-      "nonlinDASys.reach"
-     ],
-     "certified": true
-    },
     "contDynamics/nonlinDASys/post": {
-     "ops": [
-      "nonlinDASys.reach"
-     ],
-     "certified": true
-    },
-    "contDynamics/nonlinDASys/priv_linError_mixed_noInt": {
-     "ops": [
-      "nonlinDASys.reach"
-     ],
-     "certified": true
-    },
-    "contDynamics/nonlinDASys/priv_linError_mixed_noInt_comp": {
-     "ops": [
-      "nonlinDASys.reach"
-     ],
-     "certified": true
-    },
-    "coracpp/nonlinDASys/reach": {
      "ops": [
       "nonlinDASys.reach"
      ],

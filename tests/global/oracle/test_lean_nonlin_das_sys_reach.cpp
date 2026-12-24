@@ -13,11 +13,11 @@
 
 // ORACLE: contDynamics/@contDynamics/reach.m
 // ORACLE: contDynamics/@nonlinDASys/initReach.m
-// ORACLE: contDynamics/@nonlinDASys/linReach.m
+// CORA: contDynamics/@nonlinDASys/linReach.m
 // ORACLE: contDynamics/@nonlinDASys/post.m
-// ORACLE: contDynamics/@nonlinDASys/private/priv_linError_mixed_noInt.m
-// ORACLE: contDynamics/@nonlinDASys/private/priv_linError_mixed_noInt_comp.m
-// ORACLE: coracpp/nonlinDASys/reach
+// CORA: contDynamics/@nonlinDASys/private/priv_linError_mixed_noInt.m
+// CORA: contDynamics/@nonlinDASys/private/priv_linError_mixed_noInt_comp.m
+// CORA.cpp: coracpp/nonlinDASys/reach
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 

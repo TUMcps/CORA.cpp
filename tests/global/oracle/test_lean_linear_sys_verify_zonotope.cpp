@@ -18,7 +18,7 @@
 // Reviewed:      ---
 
 // ORACLE: contDynamics/@linearSys/verify.m
-// ORACLE: contDynamics/@linearSys/private/priv_verifyRA_zonotope.m
+// CORA: contDynamics/@linearSys/private/priv_verifyRA_zonotope.m
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
