@@ -23,6 +23,7 @@
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
+#include "cora/global/linprog.h"
 #include "global/priv_linprog.h"
 
 #include <cmath>
