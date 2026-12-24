@@ -1,17 +1,10 @@
-// operators - the operators of ranges and expressions
+// operators - the operators of expressions
 //
-// For ranges [lo, hi] (the bounds are tensors of one shape): the sum adds the bounds, the
-// difference subtracts crosswise, the product takes the least and the greatest of the four products
-// of the ends, the product with a number scales and swaps the bounds if the number is negative. For
-// expressions every operator folds constants (0 + x, x - 0, 1 * x, 2 * 3, x / 1, -(3); two
-// constants only where the result is exact), which keeps derivatives small; a quotient by the
-// constant 0 raises Error::out_of_domain.
+// Every operator folds constants (0 + x, x - 0, 1 * x, 2 * 3, x / 1, -(3); two constants only where
+// the result is exact), which keeps derivatives small; a quotient by the constant 0 raises
+// Error::out_of_domain.
 //
 // Syntax:
-//           R = a + b;
-//           R = a - b;
-//           R = a * b;
-//           R = a * s;
 //           E = a + b;
 //           E = a - b;
 //           E = a * b;
@@ -19,12 +12,10 @@
 //           E = -a;
 //
 // Inputs:
-//           a - a range (...) or an expression
-//           b - a range (...) of the shape of a, or an expression
-//           s - the factor of a range
+//           a - an expression
+//           b - an expression
 //
 // Outputs:
-//           R - the range (...) of the result
 //           E - the expression of the result
 //
 // See also: plus, times, rdivide, square
@@ -36,63 +27,13 @@
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/global/expr.h"
-#include "cora/global/tensor/tensor.h"
 #include "global/expr/private/priv_expr_maker.h"
 #include "global/expr/private/priv_node.h"
-
-#include <cmath>
 
 namespace cora::tensor {
 
 
 // ===========================================  MAIN  =========================================== //
-
-// ========================================  operator+  ======================================= //
-// Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Claude Sonnet 5.6
-// Written:       29-September-2026
-// Last update:   24-December-2026
-// Reviewed:      ---
-
-/// The sum of two ranges.
-Range operator+(const Range &a, const Range &b) { return {a.lo + b.lo, a.hi + b.hi}; }
-
-
-// ========================================  operator-  ======================================= //
-// Authors:       Claude Sonnet 5.5, Claude Opus 5.5
-// Written:       29-September-2026
-// Last update:   24-November-2026
-// Reviewed:      ---
-
-/// The difference of two ranges.
-Range operator-(const Range &a, const Range &b) { return {a.lo - b.hi, a.hi - b.lo}; }
-
-
-// ========================================  operator*  ======================================= //
-// Authors:       Claude Sonnet 5.5, Claude Opus 5.5
-// Written:       29-September-2026
-// Last update:   24-November-2026
-// Reviewed:      ---
-
-/// The product of two ranges.
-Range operator*(const Range &a, const Range &b) {
-    const Tensor p[4] = {a.lo.multiply(b.lo), a.lo.multiply(b.hi), a.hi.multiply(b.lo),
-                         a.hi.multiply(b.hi)};
-    return {p[0].minimum(p[1]).minimum(p[2].minimum(p[3])),
-            p[0].maximum(p[1]).maximum(p[2].maximum(p[3]))};
-}
-
-
-// ========================================  operator*  ======================================= //
-// Authors:       Claude Sonnet 5.5, Claude Opus 5.5
-// Written:       29-September-2026
-// Last update:   24-November-2026
-// Reviewed:      ---
-
-/// The range scaled by a number.
-Range operator*(const Range &a, double s) {
-    return s >= 0 ? Range(a.lo * s, a.hi * s) : Range(a.hi * s, a.lo * s);
-}
-
 
 // ========================================  operator+  ======================================= //
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5

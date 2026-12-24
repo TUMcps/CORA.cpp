@@ -23,9 +23,9 @@ The lines of `src/` and `include/` that the instances of a category execute (a l
 | category | instances | counted lines | oracle | property | ported | untested | todo | suggestions | left out |
 |---|---|---|---|---|---|---|---|---|---|
 | AFF | 50 | 6783 | 6310 | 404 | 69 | 0 | 0 | 437 | 319 |
-| NLN | 12 | 6738 | 6381 | 287 | 70 | 0 | 0 | 208 | 398 |
-| AINNCS | 26 | 3236 | 3137 | 99 | 0 | 0 | 0 | 232 | 382 |
-| VNN-COMP | 79 | 4132 | 1391 | 2737 | 4 | 0 | 0 | 266 | 101 |
+| NLN | 12 | 6738 | 6369 | 299 | 70 | 0 | 0 | 208 | 398 |
+| AINNCS | 26 | 3228 | 3117 | 111 | 0 | 0 | 0 | 232 | 382 |
+| VNN-COMP | 79 | 4105 | 2259 | 1842 | 4 | 0 | 0 | 293 | 101 |
 
 ### Lines that are not counted, by kind
 
@@ -33,7 +33,7 @@ The lines of `src/` and `include/` that the instances of a category execute (a l
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
 | AFF | 0 | 1 | 104 | 178 | 199 | 505 | 94 | 72 | 42 | 1036 | 51 | 0 |
 | NLN | 0 | 0 | 132 | 178 | 193 | 496 | 136 | 72 | 42 | 1112 | 33 | 1 |
-| AINNCS | 0 | 0 | 75 | 181 | 64 | 484 | 66 | 76 | 55 | 1016 | 33 | 0 |
+| AINNCS | 0 | 0 | 75 | 181 | 64 | 492 | 66 | 76 | 55 | 1016 | 33 | 0 |
 | VNN-COMP | 3113 | 0 | 44 | 201 | 245 | 378 | 0 | 147 | 18 | 620 | 13 | 104 |
 
 The kinds, with their reasons (`coracpp-algorithms.json`, "excluded"):

@@ -25,7 +25,6 @@
 // Reviewed:      ---
 
 // CORA.cpp only: CORA prints its symbolic dynamics with MATLAB's symbolic toolbox.
-// CORA.cpp: coracpp/expr/build
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
