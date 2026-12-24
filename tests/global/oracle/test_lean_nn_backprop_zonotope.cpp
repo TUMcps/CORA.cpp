@@ -8,10 +8,11 @@
 // a linear layer as a network of that layer alone, a ReLU as one behind the identity map. CORA.cpp
 // keeps a batch in rows (B, n) and (B, q, n); one row per request, the oracle's columns transposed.
 // A zero of a sum of zero products has the sign of its order, so -0 and 0 are one value (x + 0).
+// The linear layer refuses weights that are no matrix and a bias without one entry per row.
 
-// Authors:       Claude Opus 5.5
+// Authors:       Claude Opus 5.5, Claude Opus 5.6
 // Written:       24-November-2026
-// Last update:   ---
+// Last update:   24-December-2026
 // Reviewed:      ---
 
 // ORACLE: nn/@neuralNetwork/backpropZonotopeBatch.m
@@ -21,6 +22,7 @@
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
+#include "cora/global/error.h"
 #include "cora/global/oracle/interval.h"
 #include "cora/global/oracle/neural_network.h"
 #include "cora/global/tensor/tensor.h"
@@ -188,6 +190,15 @@ int main() {
             aux_check_slopes(what, aux_slopes(nn, c, G).first, theirs.slopes);
         }
     });
+
+    // the shapes that a linear layer refuses: the bias of another size, the weights no matrix
+    const Tensor W = Tensor::eye(3);
+    const Error::Id wrong = Error::wrong_input_in_constructor;
+    test::check(test::raises([&] { Linear(W, Tensor::zeros({2})); }, wrong), "linear: the bias");
+    test::check(test::raises([&] { Linear(W, Tensor::zeros({3, 1})); }, wrong),
+                "linear: the bias as a column");
+    test::check(test::raises([&] { Linear(Tensor::zeros({3}), Tensor::zeros({3})); }, wrong),
+                "linear: the weights");
     return test::finish("lean nn backprop zonotope");
 }
 

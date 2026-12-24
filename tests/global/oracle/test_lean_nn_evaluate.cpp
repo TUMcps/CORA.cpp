@@ -1,21 +1,18 @@
 // test_lean_nn_evaluate - NeuralNetwork::evaluate on a zonotope against the CORALean oracle
 //
-// The oracle's nnLayer.evaluateZonotope and neuralNetwork.evaluate at poly_method "singh" (order
-// 1): a layer is the exact map by the slope and the interval enclosure of the offset and the error
-// added as a zonotope. Hand-made networks of every activation kind (CORA.cpp's lines of exp, 1 /
-// max(x, 1), x^3, 1 / x, softplus, root and inv_sqrt_root in their domains, a softmax as evaluate
-// lowers it), then the AINNCS networks ACC, TORA and Docking on their initial sets, the wide ones
-// by their first layers. The same at poly_method "regression" with CORALean's errors, "bracket" and
-// "extremum": hand-made layers on narrow, wide and one-point ranges, and (the long tier) the
-// networks of QUAD, NAV, CartPole and Docking. The polynomial zonotope in the GI form
-// (add_approx_error_to_GI) is checked on the same networks. The long tier also checks the extremum
-// on narrow intervals around 0 and on intervals whose end lies at the stationary point, a few ulps
-// inside and outside. Every activation with a line also in two layers: the pairs (x, N(x)) of
-// evaluate_with_input, the GI form, and single layers with other exponents.
+// The oracle's nnLayer.evaluateZonotope and neuralNetwork.evaluate at poly_method "singh" and
+// "regression" (errors "bracket" and "extremum") on zonotopes and, in the GI form, polynomial
+// zonotopes: single layers and networks of every activation with a line, a softmax as evaluate
+// lowers it, the AINNCS networks (the wide ones by their first layers), the pairs (x, N(x)), other
+// exponents. The test writes every matrix, bias and activation itself or reads them from the
+// network's file; both sides are made of these numbers. The errors as new factors
+// (add_approx_error_to_gi false) and approx_errors are the oracle's GI form layer by layer. What
+// has no line, no domain or no finite bound is refused. The long tier adds the networks at
+// regression, and the extremum on narrow intervals around 0 and at a stationary point on an end.
 
-// Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Claude Sonnet 5.6
+// Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Claude Sonnet 5.6, Claude Opus 5.6
 // Written:       12-November-2026
-// Last update:   23-December-2026
+// Last update:   24-December-2026
 // Reviewed:      ---
 
 // ORACLE: nn/@neuralNetwork/evaluate.m
@@ -35,12 +32,29 @@
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
+#include "cora/global/error.h"
+#include "cora/global/json.h"
 #include "cora/global/oracle/neural_network.h"
 #include "cora/global/oracle/poly_zonotope.h"
 #include "cora/global/oracle/zonotope.h"
+#include "cora/global/tensor/tensor.h"
 #include "cora/nn/layer/layer.h"
+#include "cora/nn/layer/linear/gather.h"
+#include "cora/nn/layer/linear/linear.h"
+#include "cora/nn/layer/nonlinear/cube.h"
 #include "cora/nn/layer/nonlinear/exp.h"
+#include "cora/nn/layer/nonlinear/group_sort.h"
+#include "cora/nn/layer/nonlinear/inv_sqrt_root.h"
+#include "cora/nn/layer/nonlinear/inverse.h"
+#include "cora/nn/layer/nonlinear/product.h"
 #include "cora/nn/layer/nonlinear/reciprocal.h"
+#include "cora/nn/layer/nonlinear/relu.h"
+#include "cora/nn/layer/nonlinear/root.h"
+#include "cora/nn/layer/nonlinear/sigmoid.h"
+#include "cora/nn/layer/nonlinear/sign.h"
+#include "cora/nn/layer/nonlinear/softplus.h"
+#include "cora/nn/layer/nonlinear/square.h"
+#include "cora/nn/layer/nonlinear/tanh.h"
 #include "cora/nn/neural_network/neural_network.h"
 #include "cora/nn/neural_network/options/nn_options.h"
 #include "cora/sets/poly_zonotope/poly_zonotope.h"
@@ -50,15 +64,17 @@
 
 #include <algorithm>
 #include <cmath>
+#include <cstddef>
 #include <cstdint>
 #include <cstdlib>
+#include <cstring>
 #include <filesystem>
 #include <stdexcept>
+#include <string>
 #include <utility>
 #include <vector>
 
-// the folder of the instance data, set before the benchmark header is read
-#define CORACPP_BENCHMARK_DATA "."
+#include "../../../examples/cpp/benchmarks/benchmark_data.h"
 #include "../../../examples/cpp/benchmarks/benchmark_neur_net.h"
 
 using namespace cora;
@@ -71,86 +87,108 @@ namespace oracle = test::oracle;
 
 namespace {
 
-/// The layers of a network as the oracle's: a linear layer, then its activation unless identity.
-std::vector<lean::NnLayer> aux_lean_layers(const NeuralNetwork &nn) {
-    std::vector<lean::NnLayer> layers;
-    for (std::size_t k = 0; k < nn.pairs().layers.size(); ++k) {
-        layers.push_back(lean::NnLayer::linear(nn.pairs().layers[k].W, nn.pairs().layers[k].b));
-        // the oracle's layer of the activation
-        switch (nn.pairs().activations[k]) {
-        case Activation::relu:
-            layers.push_back(lean::NnLayer::relu());
-            break;
-        case Activation::sigmoid:
-            layers.push_back(lean::NnLayer::sigmoid());
-            break;
-        case Activation::tanh:
-            layers.push_back(lean::NnLayer::tanh());
-            break;
-        case Activation::sign:
-            layers.push_back(lean::NnLayer::sign());
-            break;
-        case Activation::square:
-            layers.push_back(lean::NnLayer::square());
-            break;
-        case Activation::identity:
-            break;
-        // CORA.cpp's activations with a line of their own: one kind each
-        case Activation::exp:
-            layers.push_back(lean::NnLayer::line("exp"));
-            break;
-        case Activation::reciprocal:
-            layers.push_back(lean::NnLayer::line("reciprocal"));
-            break;
-        // x^3 and 1 / x
-        case Activation::cube:
-            layers.push_back(lean::NnLayer::line("cube"));
-            break;
-        case Activation::inverse:
-            layers.push_back(lean::NnLayer::line("inverse"));
-            break;
-        // the monotone lines
-        case Activation::softplus:
-            layers.push_back(lean::NnLayer::line("softplus"));
-            break;
-        case Activation::root:
-            layers.push_back(lean::NnLayer::line("root"));
-            break;
-        case Activation::inv_sqrt_root:
-            layers.push_back(lean::NnLayer::line("invSqrt"));
-            break;
-        // the activations CORALean has no layer of
-        case Activation::floor:
-        case Activation::sin:
-        case Activation::cos:
-        case Activation::product:
-        case Activation::group_sort:
-            throw std::invalid_argument("aux_lean_layers: the oracle has no product, floor, sin, "
-                                        "cos or group_sort layer");
+/// A linear layer and the name of its activation ("identity": none), as the test writes them.
+struct Pair {
+    Tensor W, b;
+    std::string activation;
+};
+
+/// A network as the list of its pairs.
+using Pairs = std::vector<Pair>;
+
+/// CORA.cpp's layer of the activation.
+AnyLayer aux_activation(const std::string &name) {
+    const std::vector<std::pair<std::string, AnyLayer>> layers{
+        {"relu", ReLU()},       {"sigmoid", Sigmoid()},
+        {"tanh", Tanh()},       {"sign", Sign()},
+        {"square", Square()},   {"exp", Exp()},
+        {"cube", Cube()},       {"reciprocal", Reciprocal()},
+        {"inverse", Inverse()}, {"softplus", Softplus()},
+        {"root", Root()},       {"invSqrt", InvSqrtRoot()}};
+    for (const auto &[text, layer] : layers) {
+        if (text == name) {
+            return layer;
         }
+    }
+    throw std::invalid_argument("aux_activation: no layer " + name);
+}
+
+/// CORA.cpp's network of the pairs, a list of its layer classes.
+NeuralNetwork aux_network(const Pairs &pairs) {
+    std::vector<AnyLayer> layers;
+    for (const Pair &p : pairs) {
+        layers.emplace_back(Linear(p.W, p.b));
+        if (p.activation != "identity") {
+            layers.push_back(aux_activation(p.activation));
+        }
+    }
+    return NeuralNetwork(layers);
+}
+
+/// The oracle's layers of the pairs: a linear layer, then its activation unless identity.
+std::vector<lean::NnLayer> aux_lean_layers(const Pairs &pairs) {
+    const std::vector<std::pair<std::string, lean::NnLayer>> own{
+        {"relu", lean::NnLayer::relu()},
+        {"sigmoid", lean::NnLayer::sigmoid()},
+        {"tanh", lean::NnLayer::tanh()},
+        {"sign", lean::NnLayer::sign()},
+        {"square", lean::NnLayer::square()}};
+    std::vector<lean::NnLayer> layers;
+    for (const Pair &p : pairs) {
+        layers.push_back(lean::NnLayer::linear(p.W, p.b));
+        if (p.activation == "identity") {
+            continue;
+        }
+        // CORA.cpp's activations with a line of their own: one kind each
+        const auto it = std::find_if(
+            own.begin(), own.end(), [&](const auto &entry) { return entry.first == p.activation; });
+        layers.push_back(it == own.end() ? lean::NnLayer::line(p.activation) : it->second);
     }
     return layers;
 }
 
-/// A random network of the layer sizes with the activation after each layer.
-NeuralNetwork aux_random_network(oracle::Random &rnd, const std::vector<int64_t> &sizes,
-                                 const std::vector<Activation> &activations) {
-    std::vector<Layer> layers;
-    for (std::size_t k = 0; k + 1 < sizes.size(); ++k) {
-        layers.push_back({rnd.matrix(sizes[k + 1], sizes[k]), rnd.point(sizes[k + 1])});
+/// The pairs of a benchmark network, read from its file.
+Pairs aux_load(const std::string &name) {
+    const std::string file =
+        std::string(std::getenv("CORACPP_BENCHMARK_DATA")) + "/networks/" + name + ".nn";
+    const Json meta = Json::parse(bench::read_file(file + ".json"));
+    const std::string bin = bench::read_file(file + ".bin");
+    std::vector<double> numbers(bin.size() / sizeof(double));
+    std::memcpy(numbers.data(), bin.data(), numbers.size() * sizeof(double));
+    const auto part = [&](const Json &at, int64_t size) {
+        const auto first = numbers.begin() + std::ptrdiff_t(at.integer());
+        return std::vector<double>(first, first + std::ptrdiff_t(size));
+    };
+    // W row by row and b at their places in the file, and the activation by name
+    Pairs pairs;
+    for (const Json &layer : meta["layers"].items) {
+        const int64_t rows = layer["out"].integer(), cols = layer["in"].integer();
+        pairs.push_back({Tensor::from_data(part(layer["W"], rows * cols), {rows, cols}),
+                         Tensor::from_data(part(layer["b"], rows), {rows}),
+                         layer["activation"].text});
     }
-    return {cora::nn::detail::Pairs{}, layers, activations};
+    return pairs;
+}
+
+/// A random network of the layer sizes with the activation after each layer.
+Pairs aux_random_network(oracle::Random &rnd, const std::vector<int64_t> &sizes,
+                         const std::vector<std::string> &activations) {
+    Pairs pairs;
+    for (std::size_t k = 0; k + 1 < sizes.size(); ++k) {
+        const Tensor W = rnd.matrix(sizes[k + 1], sizes[k]);
+        pairs.push_back({W, rnd.point(sizes[k + 1]), activations[k]});
+    }
+    return pairs;
 }
 
 /// A random network as aux_random_network whose first layer's bias puts every neuron's input at
 /// 0.5 or above on Z (the domain of root, inverse and inv_sqrt_root).
-NeuralNetwork aux_positive_network(oracle::Random &rnd, const std::vector<int64_t> &sizes,
-                                   const std::vector<Activation> &activations, const Zonotope &Z) {
-    const NeuralNetwork nn = aux_random_network(rnd, sizes, activations);
-    std::vector<Layer> layers = nn.pairs().layers;
+Pairs aux_positive_network(oracle::Random &rnd, const std::vector<int64_t> &sizes,
+                           const std::vector<std::string> &activations, const Zonotope &Z) {
+    Pairs pairs = aux_random_network(rnd, sizes, activations);
     // the interval enclosure of Z, then the lowest input of each neuron of the first layer
     const std::vector<double> c = Z.center().data(), G = Z.generators().data(),
-                              W = layers[0].W.data();
+                              W = pairs[0].W.data();
     const auto n = std::size_t(sizes[0]), h = G.size() / n;
     std::vector<double> b(static_cast<std::size_t>(sizes[1]));
     for (std::size_t i = 0; i < b.size(); ++i) {
@@ -165,8 +203,8 @@ NeuralNetwork aux_positive_network(oracle::Random &rnd, const std::vector<int64_
         // a multiple of 1/64, so that the bias is exact
         b[i] = std::ceil((0.75 - low) * 64.0) / 64.0;
     }
-    layers[0].b = Tensor::from_data(b, {sizes[1]});
-    return {cora::nn::detail::Pairs{}, layers, activations};
+    pairs[0].b = Tensor::from_data(b, {sizes[1]});
+    return pairs;
 }
 
 /// The oracle's set without the zero generators that its linear layers add (CORALean's plus of the
@@ -196,26 +234,26 @@ lean::Zonotope aux_without_bias_generators(const lean::Zonotope &Y,
 }
 
 /// The first k layers of the network (the oracle takes minutes for the wide layers).
-NeuralNetwork aux_prefix(const NeuralNetwork &nn, std::size_t k) {
-    return {cora::nn::detail::Pairs{},
-            std::vector<Layer>(nn.pairs().layers.begin(), nn.pairs().layers.begin() + k),
-            std::vector<Activation>(nn.pairs().activations.begin(),
-                                    nn.pairs().activations.begin() + k)};
+Pairs aux_prefix(const Pairs &net, std::size_t k) {
+    return Pairs(net.begin(), net.begin() + std::ptrdiff_t(k));
 }
 
 /// The first k layers with the hidden layers cut to their first `width` neurons (the oracle takes
 /// minutes for the 256 wide layers of Docking).
-NeuralNetwork aux_narrow(const NeuralNetwork &nn, std::size_t k, int64_t width) {
-    std::vector<Layer> layers;
-    for (std::size_t i = 0; i < k; ++i) {
-        const Layer &L = nn.pairs().layers[i];
-        const int64_t rows = std::min(width, L.W.shape()[0]),
-                      cols = std::min(width, L.W.shape()[1]);
-        layers.push_back({L.W.slice(0, 0, rows).slice(1, 0, cols), L.b.slice(0, 0, rows)});
+Pairs aux_narrow(const Pairs &net, std::size_t k, int64_t width) {
+    Pairs pairs = aux_prefix(net, k);
+    for (Pair &p : pairs) {
+        const int64_t rows = std::min(width, p.W.shape()[0]),
+                      cols = std::min(width, p.W.shape()[1]);
+        p.W = p.W.slice(0, 0, rows).slice(1, 0, cols);
+        p.b = p.b.slice(0, 0, rows);
     }
-    return {cora::nn::detail::Pairs{}, layers,
-            std::vector<Activation>(nn.pairs().activations.begin(),
-                                    nn.pairs().activations.begin() + k)};
+    return pairs;
+}
+
+/// One layer of the activation behind the identity map.
+Pairs aux_single(int64_t n, const std::string &activation) {
+    return {{Tensor::eye(n), Tensor::zeros({n}), activation}};
 }
 
 /// The options of a method: "" is singh, "bracket" and "extremum" are regression with CORALean's
@@ -229,11 +267,11 @@ NnOptions aux_options(const std::string &error) {
 }
 
 /// CORA.cpp's and the oracle's output set of the network on Z, at the method of the error name.
-void aux_check_network(const NeuralNetwork &nn, const Zonotope &Z, const std::string &error = "") {
-    const std::vector<lean::NnLayer> layers = aux_lean_layers(nn);
+void aux_check_network(const Pairs &net, const Zonotope &Z, const std::string &error = "") {
+    const std::vector<lean::NnLayer> layers = aux_lean_layers(net);
     const lean::Zonotope Y = lean::evaluate_network(layers, lean::Zonotope(Z),
                                                     error.empty() ? "singh" : "regression", error);
-    oracle::check(nn.evaluate(Z, aux_options(error)),
+    oracle::check(aux_network(net).evaluate(Z, aux_options(error)),
                   aux_without_bias_generators(Y, layers, Z.nr_generators()));
 }
 
@@ -256,16 +294,16 @@ Tensor aux_nonzero(const Tensor &M) {
 
 /// The pairs (x, N(x)) of evaluate_with_input on the zonotope Z: the input rows are Z's, the output
 /// rows the oracle's set of the network.
-void aux_check_pairs(const std::string &label, const NeuralNetwork &nn, const Zonotope &Z,
+void aux_check_pairs(const std::string &label, const Pairs &net, const Zonotope &Z,
                      const std::string &error) {
-    const std::vector<lean::NnLayer> layers = aux_lean_layers(nn);
+    const std::vector<lean::NnLayer> layers = aux_lean_layers(net);
     const Zonotope Y = aux_without_bias_generators(
                            lean::evaluate_network(layers, lean::Zonotope(Z),
                                                   error.empty() ? "singh" : "regression", error),
                            layers, Z.nr_generators())
                            .gather()
                            .first;
-    const Zonotope XY = nn.evaluate_with_input(Z, aux_options(error));
+    const Zonotope XY = aux_network(net).evaluate_with_input(Z, aux_options(error));
     const int64_t n = Z.dim(), m = Y.dim();
     const Tensor G = XY.generators().matrix_transpose(), GY = Y.generators().matrix_transpose();
     oracle::check(label + " pairs c", XY.center().slice(0, n, n + m), Y.center());
@@ -281,14 +319,13 @@ void aux_check_pairs(const std::string &label, const NeuralNetwork &nn, const Zo
 /// One activation on a polynomial zonotope with squared and mixed factors, against the oracle's
 /// nnLayer.evaluatePolyZonotope. Every generator has an odd exponent: CORALean's layer takes the
 /// range without the tightening of an all-even generator.
-void aux_check_exponents(const std::string &name, Activation activation, const Tensor &c,
-                         const Tensor &G, const Tensor &GI) {
+void aux_check_exponents(const std::string &name, const Tensor &c, const Tensor &G,
+                         const Tensor &GI) {
     const int64_t n = c.shape()[0];
-    const NeuralNetwork nn(cora::nn::detail::Pairs{}, {{Tensor::eye(n), Tensor::zeros({n})}},
-                           {activation});
-    const std::vector<lean::NnLayer> layers = aux_lean_layers(nn);
+    const Pairs net = aux_single(n, name);
+    const std::vector<lean::NnLayer> layers = aux_lean_layers(net);
     const PolyZonotope X(c, G, GI, {{2, 1}, {1, 1}, {0, 3}}, {1, 2});
-    const PolyZonotope out = nn.evaluate(X);
+    const PolyZonotope out = aux_network(net).evaluate(X);
     const PolyZonotope ref = lean::evaluate_layer(layers[1], lean::PolyZonotope(X)).gather();
     oracle::check(name + " exponents c", out.center(), ref.center());
     oracle::check(name + " exponents G", aux_nonzero(out.generators().matrix_transpose()),
@@ -298,16 +335,9 @@ void aux_check_exponents(const std::string &name, Activation activation, const T
                   aux_nonzero(ref.independent_generators().matrix_transpose()));
 }
 
-/// CORA.cpp's and the oracle's polynomial zonotope (c, G, GI) of the network, the errors as
-/// independent generators (the oracle's errorForm GI; its linear layers add zero generators).
-void aux_check_gi(const std::string &label, const NeuralNetwork &nn, const Tensor &c,
-                  const Tensor &G, const Tensor &GI, const std::string &error) {
-    NnOptions options = aux_options(error);
-    options.add_approx_error_to_gi = true;
-    const std::vector<lean::NnLayer> layers = aux_lean_layers(nn);
-    const lean::NnPolyResult Y = lean::evaluate_network_poly(
-        layers, c, G, GI, error.empty() ? "singh" : "regression", "GI", error);
-    // the factors 1..h with the identity exponents
+/// The polynomial zonotope of CORA's columns c (n, 1), G and GI, the factors 1..h of G with the
+/// identity exponents.
+PolyZonotope aux_set(const Tensor &c, const Tensor &G, const Tensor &GI) {
     const int64_t h = G.shape()[1];
     Exponents E(std::size_t(h), std::vector<int>(std::size_t(h), 0));
     std::vector<int64_t> ids;
@@ -315,8 +345,20 @@ void aux_check_gi(const std::string &label, const NeuralNetwork &nn, const Tenso
         E[std::size_t(j)][std::size_t(j)] = 1;
         ids.push_back(j + 1);
     }
-    // the set of the columns, as rows; the results are compared in CORA's columns again
-    const PolyZonotope X(c.squeeze(-1), G.matrix_transpose(), GI.matrix_transpose(), E, ids);
+    return {c.squeeze(-1), G.matrix_transpose(), GI.matrix_transpose(), E, ids};
+}
+
+/// CORA.cpp's and the oracle's polynomial zonotope (c, G, GI) of the network, the errors as
+/// independent generators (the oracle's errorForm GI; its linear layers add zero generators).
+void aux_check_gi(const std::string &label, const Pairs &net, const Tensor &c, const Tensor &G,
+                  const Tensor &GI, const std::string &error) {
+    NnOptions options = aux_options(error);
+    options.add_approx_error_to_gi = true;
+    const std::vector<lean::NnLayer> layers = aux_lean_layers(net);
+    const lean::NnPolyResult Y = lean::evaluate_network_poly(
+        layers, c, G, GI, error.empty() ? "singh" : "regression", "GI", error);
+    const NeuralNetwork nn = aux_network(net);
+    const PolyZonotope X = aux_set(c, G, GI);
     const auto columns = [](const Tensor &rows) { return rows.matrix_transpose(); };
     const PolyZonotope out = nn.evaluate(X, options);
     oracle::check(label + " c", out.center().expand_dims(-1), Y.c);
@@ -333,17 +375,130 @@ void aux_check_gi(const std::string &label, const NeuralNetwork &nn, const Tenso
                   aux_nonzero(Y.GI));
 }
 
+/// The errors of the activations as new factors, and approx_errors, against the oracle's GI form of
+/// one layer after the other: its last generators, the errors, join the dependent ones.
+void aux_check_factors(const std::string &label, const Pairs &net, const Tensor &c0,
+                       const Tensor &G0, const Tensor &GI0, const std::string &error) {
+    NnOptions options = aux_options(error);
+    options.add_approx_error_to_gi = false;
+    const NeuralNetwork nn = aux_network(net);
+    const PolyZonotope X = aux_set(c0, G0, GI0);
+    const std::vector<std::vector<double>> errors = nn.approx_errors(X, options);
+    test::check(errors.size() == net.size(), label + ": errors of every layer");
+    // the oracle's set, layer by layer
+    Tensor c = c0, G = G0, GI = GI0;
+    for (std::size_t k = 0; k < net.size(); ++k) {
+        const lean::NnPolyResult Y =
+            lean::evaluate_network_poly(aux_lean_layers({net[k]}), c, G, GI,
+                                        error.empty() ? "singh" : "regression", "GI", error);
+        const int64_t q = GI.shape()[1], m = Y.c.shape()[0], all = Y.GI.shape()[1];
+        c = Y.c;
+        G = Y.G;
+        GI = Y.GI.slice(-1, 0, q);
+        if (net[k].activation == "identity") {
+            test::check(errors[k].empty(), label + ": no error of the identity");
+            continue;
+        }
+        // the errors on the diagonal of the last columns
+        const Tensor D = Y.GI.slice(-1, all - m, all);
+        oracle::check(label + " errors of layer " + std::to_string(k),
+                      Tensor::from_data(errors[k], {m, 1}).diag(), D);
+        G = Tensor::concat({G, aux_nonzero(D)}, -1);
+    }
+    // the set of the network: the old factors, then one per error that is not zero
+    const PolyZonotope out = nn.evaluate(X, options);
+    const Tensor dependent = out.generators().matrix_transpose();
+    oracle::check(label + " c", out.center().expand_dims(-1), c);
+    oracle::check(label + " G", dependent, aux_nonzero(G));
+    oracle::check(label + " GI", out.independent_generators().matrix_transpose(), aux_nonzero(GI));
+    // each generator is linear in a factor of its own, in the order of the factors
+    std::size_t next = 0;
+    for (const std::vector<int> &column : out.exponents()) {
+        std::vector<int> unit(out.ids().size(), 0);
+        while (next < unit.size() && column[next] == 0) {
+            ++next;
+        }
+        test::check(next < unit.size(), label + ": a factor of its own");
+        if (next < unit.size()) {
+            unit[next] = 1;
+        }
+        test::check(column == unit, label + ": the exponents");
+        ++next;
+    }
+}
+
 /// CORA.cpp's and the oracle's output set of one layer of the activation on Z.
-void aux_check_layer(const std::string &name, Activation activation, const Zonotope &Z,
-                     const std::string &error) {
+void aux_check_layer(const std::string &name, const Zonotope &Z, const std::string &error) {
     const int64_t n = Z.center().expand_dims(-1).shape()[0];
-    const NeuralNetwork nn(cora::nn::detail::Pairs{}, {{Tensor::eye(n), Tensor::zeros({n})}},
-                           {activation});
-    const lean::NnLayer layer = name == "relu"      ? lean::NnLayer::relu()
-                                : name == "sigmoid" ? lean::NnLayer::sigmoid()
-                                                    : lean::NnLayer::tanh();
-    oracle::check(name + " " + error, nn.evaluate(Z, aux_options(error)),
-                  lean::evaluate_layer(layer, lean::Zonotope(Z), "regression", error));
+    const Pairs net = aux_single(n, name);
+    oracle::check(
+        name + " " + error, aux_network(net).evaluate(Z, aux_options(error)),
+        lean::evaluate_layer(aux_lean_layers(net)[1], lean::Zonotope(Z), "regression", error));
+}
+
+/// What evaluate refuses: a range outside the domain or the floats, a layer without a line, a
+/// network that is no chain of matrices, and wrong options.
+void aux_check_refusals() {
+    // one neuron on [middle - 1, middle + 1]
+    const auto refused = [](const std::string &name, double middle, const std::string &error,
+                            Error::Id id) {
+        const Zonotope Z(Tensor::from_data({middle}, {1}), Tensor::eye(1));
+        const NeuralNetwork nn = aux_network(aux_single(1, name));
+        test::check(test::raises([&] { nn.evaluate(Z, aux_options(error)); }, id),
+                    name + " at " + std::to_string(middle) + " " + error);
+    };
+    for (const std::string error : {"", "bracket"}) {
+        // 1 / x and x^(-1/2) need x > 0, sqrt x needs x >= 0
+        refused("inverse", 1.0, error, Error::out_of_float_range);
+        refused("inverse", -2.0, error, Error::out_of_float_range);
+        refused("invSqrt", 1.0, error, Error::out_of_domain);
+        refused("root", 0.5, error, Error::out_of_domain);
+        // the values beyond the largest double
+        refused("exp", 710.0, error, Error::out_of_float_range);
+        refused("cube", 1e103, error, Error::out_of_float_range);
+        refused("softplus", 710.0, error, Error::out_of_float_range);
+    }
+
+    // the layers without a line of their bounds, and those that are no matrix or no chain
+    const Tensor eye = Tensor::eye(2), zero = Tensor::zeros({2});
+    const Zonotope Z(zero, eye);
+    const Linear linear(eye, zero);
+    const Error::Id unsupported = Error::not_supported;
+    const auto on_set = [&](const NeuralNetwork &nn, const std::string &what, Error::Id id,
+                            const NnOptions &options = {}) {
+        test::check(test::raises([&] { nn.evaluate(Z, options); }, id), what);
+        const PolyZonotope P(zero, Z.generators(), Tensor::zeros({0, 2}), {{1, 0}, {0, 1}}, {1, 2});
+        test::check(test::raises([&] { nn.evaluate(P, options); }, id), what + ", polynomial");
+    };
+    on_set(NeuralNetwork({linear, Product()}), "a product", unsupported);
+    on_set(NeuralNetwork({linear, GroupSort(2)}), "a group sort", unsupported);
+    on_set(NeuralNetwork({Gather({1, 0}, 2, zero), ReLU()}), "a gather", unsupported);
+    // a layer that adds the input, and one that reads the input instead of the layer before
+    Layer first{eye, zero}, back{eye, zero}, plus{eye, zero}, join{eye, zero};
+    back.source = -1;
+    plus.residuals = {{-1, nullptr}};
+    join.residuals = {{0, nullptr}};
+    for (const std::vector<Layer> &layers :
+         {std::vector<Layer>{first, plus}, std::vector<Layer>{first, back, join}}) {
+        const std::vector<Activation> relus(layers.size(), Activation::relu);
+        on_set(NeuralNetwork(cora::nn::detail::Pairs{}, layers, relus), "a graph", unsupported);
+    }
+
+    // the options: the orders from 1, no negative number of generators; a set of the input's size
+    const NeuralNetwork relu({linear, ReLU()});
+    const PolyZonotope P(zero, eye, Tensor::zeros({0, 2}), {{1, 0}, {0, 1}}, {1, 2});
+    NnOptions order, generators, taylor;
+    order.orders = {{0}};
+    generators.num_generators = -1;
+    taylor.poly_method = PolyMethod::taylor;
+    test::check(test::raises([&] { relu.evaluate(P, order); }, Error::wrong_value), "an order 0");
+    test::check(test::raises([&] { relu.evaluate(P, generators); }, Error::wrong_value),
+                "a negative number of generators");
+    test::check(test::raises([&] { relu.evaluate(Z, taylor); }, unsupported),
+                "a zonotope by a Taylor polynomial");
+    const Zonotope small(Tensor::zeros({1}), Tensor::eye(1));
+    test::check(test::raises([&] { relu.evaluate(small); }, Error::dimension_mismatch),
+                "a zonotope of another dimension");
 }
 
 /// The upper end u of the interval [l, u] at which the stationary point t0 of the regression line
@@ -382,30 +537,25 @@ int main() {
     if (!oracle::available() || !oracle::serves("neuralNetwork.evaluate")) {
         return 0;
     }
-    const std::vector<std::pair<std::string, Activation>> kinds{
-        {"relu", Activation::relu}, {"sigmoid", Activation::sigmoid}, {"tanh", Activation::tanh}};
+    const std::vector<std::string> kinds{"relu", "sigmoid", "tanh"};
     // plus the lines of verify without a CORA layer: sign, and the square's chord-tangent band
-    std::vector<std::pair<std::string, Activation>> all_kinds = kinds;
-    all_kinds.insert(all_kinds.end(), {{"sign", Activation::sign}, {"square", Activation::square}});
+    std::vector<std::string> all_kinds = kinds;
+    all_kinds.insert(all_kinds.end(), {"sign", "square"});
 
     // one activation layer of every kind on zonotopes with neurons below, above and across 0
     oracle::run("nnLayer.evaluateZonotope", [&](oracle::Random &rnd) {
-        for (const auto &[name, activation] : all_kinds) {
+        for (const std::string &name : all_kinds) {
             for (const auto &[n, m] : std::vector<std::pair<int, int>>{{2, 3}, {5, 4}, {12, 12}}) {
                 const Zonotope Z(rnd.point(n) * 2.0, rnd.matrix(n, m).matrix_transpose());
-                const NeuralNetwork nn(cora::nn::detail::Pairs{},
-                                       {{Tensor::eye(n), Tensor::zeros({n})}}, {activation});
-                const lean::NnLayer layer = name == "relu"      ? lean::NnLayer::relu()
-                                            : name == "sigmoid" ? lean::NnLayer::sigmoid()
-                                            : name == "tanh"    ? lean::NnLayer::tanh()
-                                            : name == "sign"    ? lean::NnLayer::sign()
-                                                                : lean::NnLayer::square();
+                const Pairs net = aux_single(n, name);
+                const NeuralNetwork nn = aux_network(net);
                 NnOptions options;
                 options.poly_method = PolyMethod::singh;
-                oracle::check(name, nn.evaluate(Z, options),
-                              lean::evaluate_layer(layer, lean::Zonotope(Z), "singh"));
+                oracle::check(
+                    name, nn.evaluate(Z, options),
+                    lean::evaluate_layer(aux_lean_layers(net)[1], lean::Zonotope(Z), "singh"));
                 // CORA's ReLU is nnLeakyReLULayer at alpha 0, whose computeApproxPoly is this line
-                if (activation == Activation::relu) {
+                if (name == "relu") {
                     oracle::check("leaky relu 0", nn.evaluate(Z, options),
                                   lean::evaluate_layer(lean::NnLayer::leaky_relu(0.0),
                                                        lean::Zonotope(Z), "singh"));
@@ -416,14 +566,12 @@ int main() {
 
     // networks of several layers, mixed activations, and the last layer without one
     oracle::run("neuralNetwork.evaluate", [&](oracle::Random &rnd) {
-        for (const auto &[name, activation] : all_kinds) {
-            const NeuralNetwork nn = aux_random_network(
-                rnd, {3, 6, 5, 2}, {activation, activation, Activation::identity});
-            aux_check_network(nn,
+        for (const std::string &name : all_kinds) {
+            const Pairs net = aux_random_network(rnd, {3, 6, 5, 2}, {name, name, "identity"});
+            aux_check_network(net,
                               Zonotope(rnd.point(3), rnd.matrix(3, 4).matrix_transpose() * 0.3));
         }
-        const NeuralNetwork mixed = aux_random_network(
-            rnd, {4, 7, 7, 3}, {Activation::relu, Activation::tanh, Activation::sigmoid});
+        const Pairs mixed = aux_random_network(rnd, {4, 7, 7, 3}, {"relu", "tanh", "sigmoid"});
         aux_check_network(mixed, Zonotope(rnd.point(4), rnd.matrix(4, 9).matrix_transpose() * 0.2));
     });
 
@@ -435,40 +583,38 @@ int main() {
                                        .string();
         test::set_env("CORACPP_BENCHMARK_DATA", folder.c_str());
         using cora::bench::box_zonotope;
-        aux_check_network(bench::load_network("acc"),
+        aux_check_network(aux_load("acc"),
                           box_zonotope({90, 32, 0, 10, 30, 0}, {110, 32.2, 0, 11, 30.2, 0}));
         const Zonotope tora = box_zonotope({0.6, -0.7, -0.4, 0.5}, {0.7, -0.6, -0.3, 0.6});
-        aux_check_network(aux_prefix(bench::load_network("tora_relu"), 1), tora);
-        aux_check_network(bench::load_network("tora_tanh"), tora);
-        aux_check_network(bench::load_network("tora_sigmoid"), tora);
+        aux_check_network(aux_prefix(aux_load("tora_relu"), 1), tora);
+        aux_check_network(aux_load("tora_tanh"), tora);
+        aux_check_network(aux_load("tora_sigmoid"), tora);
         // the 256 wide layers of the docking network take the oracle minutes: its first two
-        aux_check_network(aux_prefix(bench::load_network("docking"), 2),
+        aux_check_network(aux_prefix(aux_load("docking"), 2),
                           box_zonotope({9.5, -4.5, 2.1, 1.5}, {9.55, -4.45, 2.11, 1.51}));
     });
     const std::vector<std::string> errors{"bracket", "extremum"};
 
     // the activations with a line of their own in networks, inputs in the domain, at both methods
     oracle::run("neuralNetwork.evaluate", [&](oracle::Random &rnd) {
-        for (const Activation a :
-             {Activation::exp, Activation::reciprocal, Activation::cube, Activation::inverse,
-              Activation::softplus, Activation::root, Activation::inv_sqrt_root}) {
+        for (const std::string name :
+             {"exp", "reciprocal", "cube", "inverse", "softplus", "root", "invSqrt"}) {
             const Zonotope Z(rnd.point(3), rnd.matrix(3, 4).matrix_transpose() * 0.3);
-            const NeuralNetwork nn =
-                aux_positive_network(rnd, {3, 6, 2}, {a, Activation::identity}, Z);
-            aux_check_network(nn, Z);
-            aux_check_network(nn, Z, "bracket");
+            const Pairs net = aux_positive_network(rnd, {3, 6, 2}, {name, "identity"}, Z);
+            aux_check_network(net, Z);
+            aux_check_network(net, Z, "bracket");
         }
         // two activation layers of the lines after one another
         const Zonotope Z(rnd.point(3), rnd.matrix(3, 5).matrix_transpose() * 0.2);
-        for (const auto &[first, second] : std::vector<std::pair<Activation, Activation>>{
-                 {Activation::softplus, Activation::cube},
-                 {Activation::root, Activation::softplus},
-                 {Activation::inv_sqrt_root, Activation::exp},
-                 {Activation::exp, Activation::reciprocal}}) {
-            const NeuralNetwork nn =
-                aux_positive_network(rnd, {3, 5, 4, 2}, {first, second, Activation::identity}, Z);
-            aux_check_network(nn, Z);
-            aux_check_network(nn, Z, "bracket");
+        for (const auto &[first, second] :
+             std::vector<std::pair<std::string, std::string>>{{"softplus", "cube"},
+                                                              {"root", "softplus"},
+                                                              {"invSqrt", "exp"},
+                                                              {"exp", "reciprocal"}}) {
+            const Pairs net =
+                aux_positive_network(rnd, {3, 5, 4, 2}, {first, second, "identity"}, Z);
+            aux_check_network(net, Z);
+            aux_check_network(net, Z, "bracket");
         }
     });
 
@@ -484,10 +630,8 @@ int main() {
                     S[std::size_t(q * n * n + row)] = 1.0;
                 }
             }
-            const NeuralNetwork dense({{Tensor::from_data(D, {n * n, n}), Tensor::zeros({n * n})},
-                                       Exp(),
-                                       {Tensor::from_data(S, {n, n * n}), Tensor::zeros({n})},
-                                       Reciprocal()});
+            const Pairs dense{{Tensor::from_data(D, {n * n, n}), Tensor::zeros({n * n}), "exp"},
+                              {Tensor::from_data(S, {n, n * n}), Tensor::zeros({n}), "reciprocal"}};
             const Zonotope Z(rnd.point(n), rnd.matrix(n, 3).matrix_transpose() * 0.4);
             aux_check_network(dense, Z);
         }
@@ -495,53 +639,40 @@ int main() {
 
     // regression with CORALean's errors: one layer on ranges from a point to 60 wide
     oracle::run("nnLayer.evaluateZonotope", [&](oracle::Random &rnd) {
-        for (const auto &[name, activation] : kinds) {
+        for (const std::string &name : kinds) {
             const int n = 8, m = 5;
             const Tensor widths =
                 Tensor::from_data({0.0, 1e-9, 1e-3, 0.05, 0.3, 3.0, 30.0, 0.7}, {n, 1});
             const Tensor G = widths.diag().matmul(rnd.matrix(n, m));
             const Zonotope Z = Zonotope(rnd.point(n) * 2.0, G.matrix_transpose());
             for (const std::string &error : errors) {
-                aux_check_layer(name, activation, Z, error);
+                aux_check_layer(name, Z, error);
             }
         }
     });
 
     // every activation with a line: pairs (x, N(x)), the GI form, single layers with exponents
     oracle::run("neuralNetwork.evaluate", [&](oracle::Random &rnd) {
-        for (const auto &[name, activation] : std::vector<std::pair<std::string, Activation>>{
-                 {"relu", Activation::relu},
-                 {"sigmoid", Activation::sigmoid},
-                 {"tanh", Activation::tanh},
-                 {"sign", Activation::sign},
-                 {"square", Activation::square},
-                 {"exp", Activation::exp},
-                 {"reciprocal", Activation::reciprocal},
-                 {"cube", Activation::cube},
-                 {"inverse", Activation::inverse},
-                 {"softplus", Activation::softplus},
-                 {"root", Activation::root},
-                 {"invSqrt", Activation::inv_sqrt_root}}) {
+        for (const std::string name :
+             {"relu", "sigmoid", "tanh", "sign", "square", "exp", "reciprocal", "cube", "inverse",
+              "softplus", "root", "invSqrt"}) {
             const Zonotope Z(rnd.point(3), rnd.matrix(3, 4).matrix_transpose() * 0.2);
             // the activation twice where any input stays in its domain and the floats, else once
-            const bool repeat = activation != Activation::exp && activation != Activation::cube &&
-                                activation != Activation::inverse &&
-                                activation != Activation::root &&
-                                activation != Activation::inv_sqrt_root;
-            const NeuralNetwork nn = aux_positive_network(
-                rnd, {3, 5, 4, 2},
-                {activation, repeat ? activation : Activation::sigmoid, Activation::identity}, Z);
+            const bool repeat = name != "exp" && name != "cube" && name != "inverse" &&
+                                name != "root" && name != "invSqrt";
+            const Pairs net = aux_positive_network(
+                rnd, {3, 5, 4, 2}, {name, repeat ? name : "sigmoid", "identity"}, Z);
             const Tensor G = rnd.matrix(3, 3) * 0.1, GI = rnd.matrix(3, 2) * 0.05;
-            aux_check_pairs(name, nn, Z, "");
-            aux_check_pairs(name + " bracket", nn, Z, "bracket");
+            aux_check_pairs(name, net, Z, "");
+            aux_check_pairs(name + " bracket", net, Z, "bracket");
             // the GI form on the first layer alone, whose inputs are in the domain of every kind
-            const NeuralNetwork first = aux_prefix(nn, 1);
+            const Pairs first = aux_prefix(net, 1);
             aux_check_gi(name + " GI", first, Z.center().expand_dims(-1), G, GI, "");
             aux_check_gi(name + " GI bracket", first, Z.center().expand_dims(-1), G, GI, "bracket");
+            aux_check_factors(name + " factors", first, Z.center().expand_dims(-1), G, GI, "");
         }
-        for (const auto &[name, activation] : all_kinds) {
-            aux_check_exponents(name, activation, rnd.point(3), rnd.matrix(3, 3) * 0.4,
-                                rnd.matrix(2, 3) * 0.1);
+        for (const std::string &name : all_kinds) {
+            aux_check_exponents(name, rnd.point(3), rnd.matrix(3, 3) * 0.4, rnd.matrix(2, 3) * 0.1);
         }
     });
 
@@ -549,8 +680,8 @@ int main() {
     if (test::long_tier()) {
         // narrow intervals around 0 (4 m near 1) and the stationary point at an end, a few ulps off
         oracle::run("nnLayer.evaluateZonotope", [&](oracle::Random &) {
-            for (const auto &[name, activation] : kinds) {
-                if (activation == Activation::relu) {
+            for (const std::string &name : kinds) {
+                if (name == "relu") {
                     continue;
                 }
                 std::vector<double> lo, hi;
@@ -562,7 +693,7 @@ int main() {
                 }
                 // the interval [l, u] whose stationary point t0 is u, then at its neighbours
                 for (const double l : {-0.3, -1.0, -3.0, -8.0, -20.0}) {
-                    const double u = aux_edge(l, activation == Activation::tanh);
+                    const double u = aux_edge(l, name == "tanh");
                     if (u <= l) {
                         continue;
                     }
@@ -578,7 +709,7 @@ int main() {
                 }
                 const Zonotope Z = cora::bench::box_zonotope(lo, hi);
                 for (const std::string &error : errors) {
-                    aux_check_layer(name, activation, Z, error);
+                    aux_check_layer(name, Z, error);
                 }
             }
         });
@@ -587,26 +718,30 @@ int main() {
     // networks of several layers at regression, and in the GI form of a polynomial zonotope
     oracle::run("neuralNetwork.evaluate", [&](oracle::Random &rnd) {
         // a random network of each activation kind with a random zonotope and its GI form
-        for (const auto &[name, activation] : kinds) {
-            const NeuralNetwork nn = aux_random_network(
-                rnd, {3, 6, 5, 2}, {activation, activation, Activation::identity});
+        for (const std::string &name : kinds) {
+            const Pairs net = aux_random_network(rnd, {3, 6, 5, 2}, {name, name, "identity"});
             const Zonotope Z(rnd.point(3), rnd.matrix(3, 4).matrix_transpose() * 0.3);
             const Tensor G = rnd.matrix(3, 3) * 0.2, GI = rnd.matrix(3, 2) * 0.1;
-            aux_check_gi(name + " singh", nn, Z.center().expand_dims(-1), G, GI, "");
+            aux_check_gi(name + " singh", net, Z.center().expand_dims(-1), G, GI, "");
             for (const std::string &error : errors) {
-                aux_check_network(nn, Z, error);
-                aux_check_gi(name + " " + error, nn, Z.center().expand_dims(-1), G, GI, error);
+                aux_check_network(net, Z, error);
+                aux_check_gi(name + " " + error, net, Z.center().expand_dims(-1), G, GI, error);
+                aux_check_factors(name + " factors " + error, net, Z.center().expand_dims(-1), G,
+                                  GI, error);
             }
         }
-        const NeuralNetwork mixed = aux_random_network(
-            rnd, {4, 7, 7, 3}, {Activation::relu, Activation::tanh, Activation::sigmoid});
+        const Pairs mixed = aux_random_network(rnd, {4, 7, 7, 3}, {"relu", "tanh", "sigmoid"});
         const Zonotope Z(rnd.point(4), rnd.matrix(4, 9).matrix_transpose() * 0.2);
         const Tensor c = rnd.vector(4), G = rnd.matrix(4, 3) * 0.2, GI = rnd.matrix(4, 2) * 0.1;
         for (const std::string &error : errors) {
             aux_check_network(mixed, Z, error);
             aux_check_gi("mixed " + error, mixed, c, G, GI, error);
+            aux_check_factors("mixed factors " + error, mixed, c, G, GI, error);
         }
     });
+
+    // what has no line, no finite bound or a wrong option
+    oracle::run("neuralNetwork.evaluate", [](oracle::Random &) { aux_check_refusals(); });
 
     // the long tier: the benchmark networks at regression (the oracle takes 50 s for them)
     if (test::long_tier()) {
@@ -630,20 +765,18 @@ int main() {
             // the first three layers cut to 32 neurons: the third's tanh is the first activation
             const Zonotope docking = box_zonotope({70, 70, -0.14, -0.14}, {106, 106, 0.14, 0.14});
             for (const std::string &error : errors) {
-                aux_check_network(aux_prefix(bench::load_network("quad"), 2), quad, error);
-                aux_check_gi("quad " + error, aux_prefix(bench::load_network("quad"), 2),
+                aux_check_network(aux_prefix(aux_load("quad"), 2), quad, error);
+                aux_check_gi("quad " + error, aux_prefix(aux_load("quad"), 2),
                              quad.center().expand_dims(-1), quad.generators().matrix_transpose(),
                              Tensor::zeros({12, 1}), error);
-                aux_check_network(bench::load_network("nav_point"), nav, error);
-                aux_check_gi("nav " + error, bench::load_network("nav_set"),
-                             nav.center().expand_dims(-1), nav.generators().matrix_transpose(),
-                             Tensor::zeros({4, 1}), error);
-                aux_check_network(bench::load_network("cartpole"), cart, error);
-                aux_check_gi("cartpole " + error, bench::load_network("cartpole"),
+                aux_check_network(aux_load("nav_point"), nav, error);
+                aux_check_gi("nav " + error, aux_load("nav_set"), nav.center().expand_dims(-1),
+                             nav.generators().matrix_transpose(), Tensor::zeros({4, 1}), error);
+                aux_check_network(aux_load("cartpole"), cart, error);
+                aux_check_gi("cartpole " + error, aux_load("cartpole"),
                              cart.center().expand_dims(-1), cart.generators().matrix_transpose(),
                              Tensor::zeros({4, 1}), error);
-                aux_check_network(aux_narrow(bench::load_network("docking"), 3, 32), docking,
-                                  error);
+                aux_check_network(aux_narrow(aux_load("docking"), 3, 32), docking, error);
             }
         });
     }
