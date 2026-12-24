@@ -26,6 +26,7 @@
 #include <chrono>
 #include <cstdint>
 #include <optional>
+#include <string>
 #include <vector>
 #if defined(__SSE2__) || defined(_M_X64)
 #include <xmmintrin.h>
@@ -62,6 +63,27 @@ VerifyResult priv_verify_ra_support_function(const LinearSys &sys, const sets::Z
                                              const sets::Zonotope &U, double t_final,
                                              const std::vector<specification::Specification> &specs,
                                              const alg::ReachAvoidSupportFunction &options);
+
+/// One pass of priv_verify_ra_support_function as the oracle tests read it: CORALean's trace of
+/// LinearSys.verifySupportPassFloat. r rows of the visible system, `steps` steps of time_step; the
+/// matrices row-major, one row per step (E and up per time point). A falsifying pass lists the
+/// steps up to the falsification.
+struct VerifySupportPassRecord {
+    double time_step = 0;
+    int steps = 0;
+    bool weighted = false; ///< a pass of the run with a weight of priv_verify_growth
+    std::string outcome;   ///< notConverged, noBound, tooLarge, overflow, falsified or decided
+    bool ran = false;      ///< whether the pass reached its steps: all below are its values
+    int rows = 0;          ///< r
+    double r_d = 0, Y = 0, f = 0, beta_f = 0, beta_w = 0, beta_g = 0, beta_u = 0;
+    std::vector<double> E, up;                                 ///< (listed + 1) x r
+    std::vector<double> curv, input_g, cw, cwd, cov, cin, low; ///< listed x r
+    std::vector<bool> flag;                                    ///< listed x r
+};
+
+/// The record the passes of priv_verify_ra_support_function are appended to (none: nullptr, the
+/// default), for the oracle tests; the verification is the same bit for bit with one.
+void priv_trace_verify_support(std::vector<VerifySupportPassRecord> *record);
 
 /// The algorithm "reachavoid:zonotope": adaptive zonotope reachable sets with a bound on their
 /// error to the exact sets, refined until the outer and inner approximations decide.

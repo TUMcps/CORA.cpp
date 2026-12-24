@@ -96,6 +96,15 @@ Tensor aux_center_column(const Zonotope &Z) { return Z.center().expand_dims(-1);
 Tensor aux_generator_columns(const Zonotope &Z) { return Z.generators().matrix_transpose(); }
 
 
+// The tests' record -------------------------------------------------------------------------------
+
+/// The tests' record of the passes (priv_trace_verify_support), none by default.
+std::vector<VerifySupportPassRecord> *&aux_record() {
+    static std::vector<VerifySupportPassRecord> *record = nullptr;
+    return record;
+}
+
+
 // Constants and types -----------------------------------------------------------------------------
 
 constexpr const char *kNotConverged = "the matrices of a step do not converge above the smallest "
@@ -396,20 +405,6 @@ SupportBounds aux_support_bounds(const std::vector<double> &ltc, const std::vect
     return b;
 }
 
-/// The upper bound e^a at nearest: (1 + h + 2h^2)^(2^30) for h = a / 2^30 (halvings exact).
-double aux_exp_up(double a) {
-    constexpr int kDepth = 30;
-    double h = a;
-    for (int i = 0; i < kDepth; ++i) {
-        h *= 0.5;
-    }
-    double u = (1.0 + h) + (h * h + h * h);
-    for (int i = 0; i < kDepth; ++i) {
-        u = u * u;
-    }
-    return u;
-}
-
 /// The smallest N with N dt >= tf, exactly; empty if an int does not hold it.
 std::optional<int> aux_steps_to(const ExactTime &tf, double dt) {
     const std::optional<int> estimate = aux_step_count(std::ceil(tf.nearest() / dt));
@@ -541,10 +536,79 @@ struct SoundPass {
     std::vector<std::vector<char>> hidden;
 };
 
+/// CORALean's name of an outcome of a pass; tooLarge and overflow are CORA.cpp's own.
+std::string aux_outcome(SoundPass::Kind kind) {
+    switch (kind) {
+    case SoundPass::Kind::not_converged:
+        return "notConverged";
+    case SoundPass::Kind::no_bound:
+        return "noBound";
+    case SoundPass::Kind::too_large:
+        return "tooLarge";
+    case SoundPass::Kind::overflow:
+        return "overflow";
+    case SoundPass::Kind::falsified:
+        return "falsified";
+    case SoundPass::Kind::decided:
+        break;
+    }
+    return "decided";
+}
+
+/// The values of every step of a pass, at k S + q, as the record takes them.
+struct PassValues {
+    const SupportBounds &sb;
+    const std::vector<double> &err, &curv, &g_up, &cw, &cwd, &cov, &cin, &d;
+    int S = 0;
+};
+
+/// The lower distance of halfspace q at the time point of the index r = k S + q.
+double aux_low(const PassValues &v, std::size_t r, int q) {
+    return ((v.sb.down[r] + v.cwd[r]) + v.cin[r]) - v.d[q];
+}
+
+/// The step k of halfspace q (r = k S + q): the upper distances a0, a1 at its ends, and `above`,
+/// their maximum with the curvature and the input; the step holds if it is below 0.
+struct StepBound {
+    double a0, a1, above;
+};
+StepBound aux_step_bound(const PassValues &v, std::size_t r, int q) {
+    const std::size_t next = r + v.S;
+    const double a0 = (v.sb.up[r] + v.cw[r]) - v.d[q];
+    const double a1 = (v.sb.up[next] + v.cw[next]) - v.d[q];
+    return {a0, a1, ((lean_maximum(a0, a1) + v.curv[r]) + v.g_up[r]) + v.cov[next]};
+}
+
+/// The first `listed` steps of a pass in the record.
+void aux_record_steps(VerifySupportPassRecord &out, const PassValues &v, int64_t listed) {
+    out.rows = v.S;
+    for (int64_t k = 0; k <= listed; ++k) {
+        for (int q = 0; q < v.S; ++q) {
+            const std::size_t r = std::size_t(k) * v.S + q;
+            out.E.push_back(v.err[r]);
+            out.up.push_back((v.sb.up[r] + v.cw[r]) - v.d[q]);
+        }
+    }
+    for (int64_t k = 0; k < listed; ++k) {
+        for (int q = 0; q < v.S; ++q) {
+            const std::size_t r = std::size_t(k) * v.S + q, next = r + v.S;
+            out.curv.push_back(v.curv[r]);
+            out.input_g.push_back(v.g_up[r]);
+            out.cw.push_back(v.cw[next]);
+            out.cwd.push_back(v.cwd[next]);
+            out.cov.push_back(v.cov[next]);
+            out.cin.push_back(v.cin[next]);
+            out.low.push_back(aux_low(v, next, q));
+            out.flag.push_back(aux_step_bound(v, r, q).above < 0);
+        }
+    }
+}
+
 /// LinearSys.verifySupportPassFloat: N steps of dt; falsification at k dt <= T only. An overflow
 /// in the matrices of the step counts as not converged, one in the distances ends the run.
 SoundPass aux_sound_pass(const Tensor &A, Expmat &E, const SoundRun &run, const Zonotope &R0,
-                         double dt, int N, const ExactTime &T, bool host_rows) {
+                         double dt, int N, const ExactTime &T, bool host_rows,
+                         VerifySupportPassRecord *record) {
     SoundPass out;
     const int64_t n = A.shape()[0];
     const int S = run.S;
@@ -600,8 +664,9 @@ SoundPass aux_sound_pass(const Tensor &A, Expmat &E, const SoundRun &run, const 
         out.kind = SoundPass::Kind::no_bound;
         return out;
     }
-    // the growth f >= e^{mu+ dt} of an error over one step, and Y = max(1, kappa)
-    const double f = run.mu <= 0.0 ? 1.0 : aux_exp_up(a);
+    // the growth f = e^{mu+ dt} of an error over one step (CORALean's expUp, which at nearest is
+    // the machine's exp), and Y = max(1, kappa)
+    const double f = run.mu <= 0.0 ? 1.0 : std::exp(a);
     const double Y = lean_maximum(1.0, run.kappa);
     // the rows l_k (k * S + q), propagated by D
     const Tensor &D = ball->D;
@@ -739,12 +804,29 @@ SoundPass aux_sound_pass(const Tensor &A, Expmat &E, const SoundRun &run, const 
             cin[next] = cin[r] + inner[r];
         }
     }
+    // the curvature of every step, with the error's share
+    std::vector<double> curv(steps);
+    for (std::size_t r = 0; r < steps; ++r) {
+        const double t2 = aux_sum_up(mw, [&](int64_t j) { return std::abs(lg1[r * mw + j]); });
+        curv[r] = ((lw[r] + t2) + lr[r]) + err[r] * beta_f;
+    }
+    if (record) {
+        record->ran = true;
+        record->r_d = ball->r;
+        record->Y = Y;
+        record->f = f;
+        record->beta_f = beta_f;
+        record->beta_w = inb->beta_w;
+        record->beta_g = inb->beta_g;
+        record->beta_u = inb->beta_u;
+    }
+    const PassValues values{sb, err, curv, g_up, cw, cwd, cov, cin, run.d, S};
     // falsification: the first time point k dt <= T, in order, whose lower distance is above 0
     const ExactTime step(dt);
     for (int64_t k = 1; k <= N; ++k) {
         for (int q = 0; q < S; ++q) {
             const std::size_t r = std::size_t(k) * S + q;
-            const double low = ((sb.down[r] + cwd[r]) + cin[r]) - run.d[q];
+            const double low = aux_low(values, r, q);
             if (!(0 < low)) {
                 continue;
             }
@@ -753,6 +835,9 @@ SoundPass aux_sound_pass(const Tensor &A, Expmat &E, const SoundRun &run, const 
                 out.hit = aux_falsification(*run.whole, ltg, r, t.nearest(), low);
             }
             if (out.hit) {
+                if (record) {
+                    aux_record_steps(*record, values, k);
+                }
                 out.kind = SoundPass::Kind::falsified;
                 return out;
             }
@@ -770,15 +855,14 @@ SoundPass aux_sound_pass(const Tensor &A, Expmat &E, const SoundRun &run, const 
         }
     }
     // the steps: the larger end, the curvature and the outer input; -Inf is no verdict
+    if (record) {
+        aux_record_steps(*record, values, N);
+    }
     out.flag.assign(S, std::vector<char>(N, 0));
     for (int64_t k = 0; k < N; ++k) {
         for (int q = 0; q < S; ++q) {
-            const std::size_t r = std::size_t(k) * S + q, next = r + S;
-            const double t2 = aux_sum_up(mw, [&](int64_t j) { return std::abs(lg1[r * mw + j]); });
-            const double cb = ((lw[r] + t2) + lr[r]) + err[r] * beta_f;
-            const double a0 = (sb.up[r] + cw[r]) - run.d[q];
-            const double a1 = (sb.up[next] + cw[next]) - run.d[q];
-            const double above = ((lean_maximum(a0, a1) + cb) + g_up[r]) + cov[next];
+            const std::size_t r = std::size_t(k) * S + q;
+            const auto [a0, a1, above] = aux_step_bound(values, r, q);
             if (!(std::isfinite(a0) && std::isfinite(a1) && std::isfinite(above))) {
                 out.kind = SoundPass::Kind::overflow;
                 return out;
@@ -1032,7 +1116,18 @@ SoundVerdict aux_verify_sound(const Problem &problem, const Zonotope &U, double 
         ++res.iterations;
         res.time_step = dt;
         res.num_steps = N;
-        const SoundPass pass = aux_sound_pass(A, E, run, R0, dt, N, T, E.sparse_a);
+        std::vector<VerifySupportPassRecord> *record = aux_record();
+        if (record) {
+            record->push_back({});
+            record->back().time_step = dt;
+            record->back().steps = N;
+            record->back().weighted = weight.has_value();
+        }
+        const SoundPass pass =
+            aux_sound_pass(A, E, run, R0, dt, N, T, E.sparse_a, record ? &record->back() : nullptr);
+        if (record) {
+            record->back().outcome = aux_outcome(pass.kind);
+        }
         if (pass.kind == SoundPass::Kind::not_converged) {
             if (!aux_shrink(dt, options.shrink)) {
                 aux_warn_undecided(kNotConverged);
@@ -1121,6 +1216,10 @@ VerifyResult aux_weighted_run(const Problem &problem, const Zonotope &U, double 
 
 
 // ===========================================  MAIN  =========================================== //
+
+void priv_trace_verify_support(std::vector<VerifySupportPassRecord> *record) {
+    aux_record() = record;
+}
 
 VerifyResult priv_verify_ra_support_function(const LinearSys &sys, const Zonotope &R0,
                                              const Zonotope &U, double t_final,

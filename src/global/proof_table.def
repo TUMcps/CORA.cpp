@@ -3196,6 +3196,11 @@ PROOF_ROW(
     "linearSys.reachKrylovSound",
     "")
 PROOF_ROW(
+    "contDynamics/linearSys/priv_verifyRA_supportFunc",
+    "",
+    "linearSys.energyGrowth linearSys.expBall linearSys.verifySupportFunc",
+    "")
+PROOF_ROW(
     "contDynamics/linearSys/priv_verifyRA_zonotope",
     "",
     "linearSys.verifyZonotopePass linearSys.verifyZonotopeRun",

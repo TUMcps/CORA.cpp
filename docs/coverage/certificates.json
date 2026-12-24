@@ -8034,6 +8034,7 @@
     "tests/global/oracle/test_lean_linear_sys_verify_support.cpp"
    ],
    "rows": [
+    "contDynamics/linearSys/priv_verifyRA_supportFunc",
     "coracpp/linearSys/verify_energy",
     "coracpp/linearSys/verify_exp_ball"
    ]
@@ -8074,6 +8075,7 @@
     "tests/global/oracle/test_lean_linear_sys_verify_support.cpp"
    ],
    "rows": [
+    "contDynamics/linearSys/priv_verifyRA_supportFunc",
     "coracpp/linearSys/verify_energy",
     "coracpp/linearSys/verify_exp_ball"
    ]
@@ -8664,6 +8666,7 @@
     "tests/global/oracle/test_lean_linear_sys_verify_support.cpp"
    ],
    "rows": [
+    "contDynamics/linearSys/priv_verifyRA_supportFunc",
     "contDynamics/linearSys/verify",
     "coracpp/linearSys/verify_energy",
     "coracpp/linearSys/verify_exp_ball"
@@ -23344,6 +23347,14 @@
    ],
    "certified": true,
    "rows": {
+    "contDynamics/linearSys/priv_verifyRA_supportFunc": {
+     "ops": [
+      "linearSys.energyGrowth",
+      "linearSys.expBall",
+      "linearSys.verifySupportFunc"
+     ],
+     "certified": true
+    },
     "contDynamics/linearSys/verify": {
      "ops": [
       "linearSys.verifySupportFunc"
