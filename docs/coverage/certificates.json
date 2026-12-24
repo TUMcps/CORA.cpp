@@ -4506,9 +4506,7 @@
    ],
    "status": "proven",
    "tests": [
-    "tests/global/oracle/test_lean_cont_set.cpp",
     "tests/global/oracle/test_lean_interval_abs.cpp",
-    "tests/global/oracle/test_lean_nn_forms.cpp",
     "tests/global/oracle/test_lean_tensor_ops.cpp"
    ],
    "rows": [
@@ -4576,19 +4574,11 @@
    "note": "the handler runs `Float.Interval.intersection`; `Float.Interval.intersection_exact` states what a sound result is",
    "tests": [
     "tests/global/oracle/test_lean_cont_set.cpp",
-    "tests/global/oracle/test_lean_interval_intersect.cpp",
-    "tests/global/oracle/test_lean_spec_analyzers.cpp",
-    "tests/global/oracle/test_lean_tensor_ops.cpp"
+    "tests/global/oracle/test_lean_interval_intersect.cpp"
    ],
    "rows": [
     "contSet/contSet/and_",
-    "contSet/interval/and_",
-    "specification/onlineReachSetAnalyzer/forcePropagation",
-    "specification/onlineReachSetAnalyzer/getVerdict",
-    "specification/onlineReachSetAnalyzer/observeSet",
-    "specification/onlineReachSetAnalyzer/onlineReachSetAnalyzer",
-    "specification/rtl/and",
-    "specification/trajectoryAnalyzer/trajectoryAnalyzer"
+    "contSet/interval/and_"
    ]
   },
   "interval.asin": {
@@ -4709,14 +4699,12 @@
    "status": "proven",
    "note": "the handler runs `Float.Interval.stackProd`; `Float.Interval.stackProd_exact` states what a sound result is",
    "tests": [
-    "tests/global/oracle/test_lean_block_ops.cpp",
     "tests/global/oracle/test_lean_interval_cart_prod.cpp"
    ],
    "rows": [
     "contSet/contSet/cartProd",
     "contSet/contSet/cartProd_",
-    "contSet/interval/cartProd_",
-    "coracpp/linearSys/block_ops"
+    "contSet/interval/cartProd_"
    ]
   },
   "interval.cat": {
@@ -4817,15 +4805,13 @@
    ],
    "status": "proven",
    "tests": [
-    "tests/global/oracle/test_lean_block_ops.cpp",
     "tests/global/oracle/test_lean_cont_set.cpp",
     "tests/global/oracle/test_lean_interval_center.cpp"
    ],
    "rows": [
     "contSet/contSet/center",
     "contSet/interval/center",
-    "contSet/zonotope/center",
-    "coracpp/linearSys/block_ops"
+    "contSet/zonotope/center"
    ]
   },
   "interval.conZonotope": {
@@ -4883,43 +4869,13 @@
    ],
    "status": "proven",
    "tests": [
-    "tests/global/oracle/test_lean_block_ops.cpp",
-    "tests/global/oracle/test_lean_interval_convex_hull.cpp",
-    "tests/global/oracle/test_lean_spec_analyzers.cpp",
-    "tests/global/oracle/test_lean_tensor_ops.cpp"
+    "tests/global/oracle/test_lean_interval_convex_hull.cpp"
    ],
    "rows": [
     "contSet/contSet/convHull",
     "contSet/contSet/convHull_",
-    "contSet/interval/convHull_",
-    "coracpp/linearSys/block_ops",
-    "specification/onlineReachSetAnalyzer/forcePropagation",
-    "specification/onlineReachSetAnalyzer/getVerdict",
-    "specification/onlineReachSetAnalyzer/observeSet",
-    "specification/onlineReachSetAnalyzer/onlineReachSetAnalyzer",
-    "specification/trajectoryAnalyzer/trajectoryAnalyzer"
+    "contSet/interval/convHull_"
    ]
-  },
-  "interval.cos": {
-   "handler": "src/CORALean/Examples/Oracle/Ops/IntervalOps.lean: handleIntervalOp",
-   "lean": [
-    "Float.Interval.cos"
-   ],
-   "theorems": [
-    {
-     "name": "Float.Capsule.aux_arcBox_mem (private, ContSet/Capsule/Float/Theorems/VerticesOuter.lean)",
-     "states": "encloses (membership)"
-    },
-    {
-     "name": "CORALean.Float.Interval.cos_outer",
-     "states": "encloses (outer)"
-    }
-   ],
-   "status": "proven",
-   "tests": [
-    "tests/global/oracle/test_lean_interval_elementary.cpp"
-   ],
-   "rows": []
   },
   "interval.cosh": {
    "handler": "src/CORALean/Examples/Oracle/Ops/IntervalOps.lean: handleIntervalOp",
@@ -4958,8 +4914,7 @@
    ],
    "status": "proven",
    "tests": [
-    "tests/global/oracle/test_lean_interval_ctranspose.cpp",
-    "tests/global/oracle/test_lean_tensor_ops.cpp"
+    "tests/global/oracle/test_lean_interval_ctranspose.cpp"
    ],
    "rows": [
     "contSet/interval/ctranspose"
@@ -5285,7 +5240,6 @@
     "contSet/contSet/eq",
     "contSet/contSet/isequal",
     "contSet/contSet/ne",
-    "contSet/contSet/times",
     "contSet/interval/isequal",
     "specification/specification/eq",
     "specification/specification/isequal",
@@ -5431,16 +5385,10 @@
    "status": "proven",
    "tests": [
     "tests/global/oracle/test_lean_interval_max.cpp",
-    "tests/global/oracle/test_lean_spec_analyzers.cpp",
     "tests/global/oracle/test_lean_tensor_ops.cpp"
    ],
    "rows": [
-    "contSet/interval/max",
-    "specification/onlineReachSetAnalyzer/forcePropagation",
-    "specification/onlineReachSetAnalyzer/getVerdict",
-    "specification/onlineReachSetAnalyzer/observeSet",
-    "specification/onlineReachSetAnalyzer/onlineReachSetAnalyzer",
-    "specification/trajectoryAnalyzer/trajectoryAnalyzer"
+    "contSet/interval/max"
    ]
   },
   "interval.min": {
@@ -5457,16 +5405,10 @@
    "status": "proven",
    "tests": [
     "tests/global/oracle/test_lean_interval_min.cpp",
-    "tests/global/oracle/test_lean_spec_analyzers.cpp",
     "tests/global/oracle/test_lean_tensor_ops.cpp"
    ],
    "rows": [
-    "contSet/interval/min",
-    "specification/onlineReachSetAnalyzer/forcePropagation",
-    "specification/onlineReachSetAnalyzer/getVerdict",
-    "specification/onlineReachSetAnalyzer/observeSet",
-    "specification/onlineReachSetAnalyzer/onlineReachSetAnalyzer",
-    "specification/trajectoryAnalyzer/trajectoryAnalyzer"
+    "contSet/interval/min"
    ]
   },
   "interval.minkDiff": {
@@ -5532,21 +5474,13 @@
    ],
    "status": "proven",
    "tests": [
-    "tests/global/oracle/test_lean_block_ops.cpp",
     "tests/global/oracle/test_lean_cont_set.cpp",
     "tests/global/oracle/test_lean_interval_minus.cpp",
-    "tests/global/oracle/test_lean_spec_analyzers.cpp",
     "tests/global/oracle/test_lean_tensor_ops.cpp"
    ],
    "rows": [
     "contSet/contSet/minus",
-    "contSet/interval/minus",
-    "coracpp/linearSys/block_ops",
-    "specification/onlineReachSetAnalyzer/forcePropagation",
-    "specification/onlineReachSetAnalyzer/getVerdict",
-    "specification/onlineReachSetAnalyzer/observeSet",
-    "specification/onlineReachSetAnalyzer/onlineReachSetAnalyzer",
-    "specification/trajectoryAnalyzer/trajectoryAnalyzer"
+    "contSet/interval/minus"
    ]
   },
   "interval.mpower": {
@@ -5666,19 +5600,12 @@
    ],
    "status": "proven",
    "tests": [
-    "tests/global/oracle/test_lean_block_ops.cpp",
     "tests/global/oracle/test_lean_cont_set.cpp",
-    "tests/global/oracle/test_lean_cont_set_generic.cpp",
     "tests/global/oracle/test_lean_tensor_ops.cpp"
    ],
    "rows": [
-    "contSet/contSet/decompose",
-    "contSet/contSet/eq",
     "contSet/contSet/mtimes",
-    "contSet/contSet/ne",
-    "contSet/contSet/times",
-    "contSet/interval/mtimes",
-    "coracpp/linearSys/block_ops"
+    "contSet/interval/mtimes"
    ]
   },
   "interval.norm": {
@@ -5727,21 +5654,11 @@
    ],
    "status": "proven",
    "tests": [
-    "tests/global/oracle/test_lean_block_ops.cpp",
-    "tests/global/oracle/test_lean_interval_unite.cpp",
-    "tests/global/oracle/test_lean_spec_analyzers.cpp",
-    "tests/global/oracle/test_lean_tensor_ops.cpp"
+    "tests/global/oracle/test_lean_interval_unite.cpp"
    ],
    "rows": [
     "contSet/contSet/or",
-    "contSet/interval/or",
-    "coracpp/linearSys/block_ops",
-    "specification/onlineReachSetAnalyzer/forcePropagation",
-    "specification/onlineReachSetAnalyzer/getVerdict",
-    "specification/onlineReachSetAnalyzer/observeSet",
-    "specification/onlineReachSetAnalyzer/onlineReachSetAnalyzer",
-    "specification/rtl/or",
-    "specification/trajectoryAnalyzer/trajectoryAnalyzer"
+    "contSet/interval/or"
    ]
   },
   "interval.origin": {
@@ -5836,17 +5753,11 @@
    "tests": [
     "tests/global/oracle/test_lean_block_ops.cpp",
     "tests/global/oracle/test_lean_interval_plus.cpp",
-    "tests/global/oracle/test_lean_spec_analyzers.cpp",
     "tests/global/oracle/test_lean_tensor_ops.cpp"
    ],
    "rows": [
     "contSet/interval/plus",
-    "coracpp/linearSys/block_ops",
-    "specification/onlineReachSetAnalyzer/forcePropagation",
-    "specification/onlineReachSetAnalyzer/getVerdict",
-    "specification/onlineReachSetAnalyzer/observeSet",
-    "specification/onlineReachSetAnalyzer/onlineReachSetAnalyzer",
-    "specification/trajectoryAnalyzer/trajectoryAnalyzer"
+    "coracpp/linearSys/block_ops"
    ]
   },
   "interval.polyZonotope": {
@@ -5948,7 +5859,6 @@
    ],
    "status": "proven",
    "tests": [
-    "tests/global/oracle/test_lean_block_ops.cpp",
     "tests/global/oracle/test_lean_cont_set_generic.cpp",
     "tests/global/oracle/test_lean_interval_project_vertices.cpp",
     "tests/global/oracle/test_lean_spec_specification.cpp"
@@ -5958,9 +5868,7 @@
     "contSet/contSet/eq",
     "contSet/contSet/ne",
     "contSet/contSet/project",
-    "contSet/contSet/times",
     "contSet/interval/project",
-    "coracpp/linearSys/block_ops",
     "specification/specification/eq",
     "specification/specification/ne",
     "specification/specification/project"
@@ -6170,37 +6078,12 @@
    ],
    "status": "proven",
    "tests": [
-    "tests/global/oracle/test_lean_cont_set.cpp",
     "tests/global/oracle/test_lean_interval_round.cpp",
-    "tests/global/oracle/test_lean_nn_forms.cpp",
     "tests/global/oracle/test_lean_tensor_ops.cpp"
    ],
    "rows": [
     "contSet/interval/round"
    ]
-  },
-  "interval.sign": {
-   "handler": "src/CORALean/Examples/Oracle/Ops/IntervalOps.lean: handleIntervalOp",
-   "lean": [
-    "Float.Interval.sign"
-   ],
-   "theorems": [
-    {
-     "name": "CORALean.Float.Interval.signCora_outer",
-     "states": "encloses (outer)"
-    },
-    {
-     "name": "CORALean.Float.Interval.sign_outer",
-     "states": "encloses (outer)"
-    }
-   ],
-   "status": "proven",
-   "tests": [
-    "tests/global/oracle/test_lean_cont_set.cpp",
-    "tests/global/oracle/test_lean_nn_forms.cpp",
-    "tests/global/oracle/test_lean_tensor_ops.cpp"
-   ],
-   "rows": []
   },
   "interval.signCora": {
    "handler": "src/CORALean/Examples/Oracle/Ops/IntervalOps.lean: handleIntervalOp",
@@ -6215,35 +6098,11 @@
    ],
    "status": "proven",
    "tests": [
-    "tests/global/oracle/test_lean_cont_set.cpp",
-    "tests/global/oracle/test_lean_interval_sign_support_function.cpp",
-    "tests/global/oracle/test_lean_nn_forms.cpp",
-    "tests/global/oracle/test_lean_tensor_ops.cpp"
+    "tests/global/oracle/test_lean_interval_sign_support_function.cpp"
    ],
    "rows": [
     "contSet/interval/sign"
    ]
-  },
-  "interval.sin": {
-   "handler": "src/CORALean/Examples/Oracle/Ops/IntervalOps.lean: handleIntervalOp",
-   "lean": [
-    "Float.Interval.sin"
-   ],
-   "theorems": [
-    {
-     "name": "Float.Capsule.aux_arcBox_mem (private, ContSet/Capsule/Float/Theorems/VerticesOuter.lean)",
-     "states": "encloses (membership)"
-    },
-    {
-     "name": "CORALean.Float.Interval.sin_outer",
-     "states": "encloses (outer)"
-    }
-   ],
-   "status": "proven",
-   "tests": [
-    "tests/global/oracle/test_lean_interval_elementary.cpp"
-   ],
-   "rows": []
   },
   "interval.sinh": {
    "handler": "src/CORALean/Examples/Oracle/Ops/IntervalOps.lean: handleIntervalOp",
@@ -6305,9 +6164,7 @@
    ],
    "status": "proven",
    "tests": [
-    "tests/global/oracle/test_lean_cont_set.cpp",
-    "tests/global/oracle/test_lean_nn_forms.cpp",
-    "tests/global/oracle/test_lean_tensor_ops.cpp"
+    "tests/global/oracle/test_lean_expr_elementary.cpp"
    ],
    "rows": []
   },
@@ -6324,10 +6181,7 @@
    ],
    "status": "proven",
    "tests": [
-    "tests/global/oracle/test_lean_cont_set.cpp",
-    "tests/global/oracle/test_lean_interval_sqrt.cpp",
-    "tests/global/oracle/test_lean_nn_forms.cpp",
-    "tests/global/oracle/test_lean_tensor_ops.cpp"
+    "tests/global/oracle/test_lean_interval_sqrt.cpp"
    ],
    "rows": [
     "contSet/interval/sqrt"
@@ -6490,24 +6344,21 @@
    ],
    "status": "proven",
    "tests": [
-    "tests/global/oracle/test_lean_block_ops.cpp",
+    "tests/global/oracle/test_lean_cont_set_generic.cpp",
     "tests/global/oracle/test_lean_interval_times.cpp",
     "tests/global/oracle/test_lean_nonlin_das_sys_box.cpp",
     "tests/global/oracle/test_lean_nonlinear_sys_box.cpp",
-    "tests/global/oracle/test_lean_spec_analyzers.cpp",
     "tests/global/oracle/test_lean_tensor_ops.cpp"
    ],
    "rows": [
+    "contSet/contSet/decompose",
+    "contSet/contSet/eq",
+    "contSet/contSet/ne",
+    "contSet/contSet/times",
     "contSet/interval/times",
-    "coracpp/linearSys/block_ops",
     "coracpp/nonlinDASys/hessian_enclosure",
     "coracpp/nonlinearSys/enclosure",
-    "coracpp/nonlinearSys/hessian_enclosure",
-    "specification/onlineReachSetAnalyzer/forcePropagation",
-    "specification/onlineReachSetAnalyzer/getVerdict",
-    "specification/onlineReachSetAnalyzer/observeSet",
-    "specification/onlineReachSetAnalyzer/onlineReachSetAnalyzer",
-    "specification/trajectoryAnalyzer/trajectoryAnalyzer"
+    "coracpp/nonlinearSys/hessian_enclosure"
    ]
   },
   "interval.transpose": {
@@ -6589,7 +6440,6 @@
    "tests": [
     "tests/global/oracle/test_lean_cont_set.cpp",
     "tests/global/oracle/test_lean_interval_structure.cpp",
-    "tests/global/oracle/test_lean_nn_forms.cpp",
     "tests/global/oracle/test_lean_tensor_ops.cpp"
    ],
    "rows": [
@@ -6611,9 +6461,7 @@
    "status": "proven",
    "tests": [
     "tests/global/oracle/test_lean_cont_set.cpp",
-    "tests/global/oracle/test_lean_interval_structure.cpp",
-    "tests/global/oracle/test_lean_nn_forms.cpp",
-    "tests/global/oracle/test_lean_tensor_ops.cpp"
+    "tests/global/oracle/test_lean_interval_structure.cpp"
    ],
    "rows": [
     "contSet/contSet/uplus",
@@ -6747,25 +6595,11 @@
    ],
    "status": "proven",
    "tests": [
-    "tests/global/oracle/test_lean_block_ops.cpp",
-    "tests/global/oracle/test_lean_cont_set.cpp",
-    "tests/global/oracle/test_lean_cont_set_generic.cpp",
-    "tests/global/oracle/test_lean_interval_structure.cpp",
-    "tests/global/oracle/test_lean_spec_analyzers.cpp"
+    "tests/global/oracle/test_lean_interval_structure.cpp"
    ],
    "rows": [
-    "contSet/contSet/decompose",
-    "contSet/contSet/eq",
-    "contSet/contSet/ne",
-    "contSet/contSet/times",
     "contSet/contSet/zonotope",
-    "contSet/interval/zonotope",
-    "coracpp/linearSys/block_ops",
-    "specification/onlineReachSetAnalyzer/forcePropagation",
-    "specification/onlineReachSetAnalyzer/getVerdict",
-    "specification/onlineReachSetAnalyzer/observeSet",
-    "specification/onlineReachSetAnalyzer/onlineReachSetAnalyzer",
-    "specification/trajectoryAnalyzer/trajectoryAnalyzer"
+    "contSet/interval/zonotope"
    ]
   },
   "intervalMatrix.abs": {
@@ -11053,6 +10887,7 @@
     "contDynamics/nonlinearSys/linReach_adaptive",
     "contDynamics/nonlinearSys/priv_abstractionError_adaptive",
     "contDynamics/nonlinearSys/priv_precompStatError_adaptive",
+    "contDynamics/nonlinearSys/reach_adaptive",
     "contSet/polyZonotope/priv_reduceAdaptive"
    ]
   },
@@ -11126,21 +10961,16 @@
    "note": "the theorem has no hypothesis on the dynamics' trees: the run checks on every box the proof reads that each operation is defined and smooth there, and refuses otherwise",
    "tests": [
     "tests/global/oracle/test_lean_nonlinear_sys_domain.cpp",
-    "tests/global/oracle/test_lean_nonlinear_sys_lin_reach.cpp",
-    "tests/global/oracle/test_lean_nonlinear_sys_poly_adaptive.cpp"
+    "tests/global/oracle/test_lean_nonlinear_sys_lin_reach.cpp"
    ],
    "rows": [
     "contDynamics/contDynamics/priv_abstrerr_lin",
     "contDynamics/contDynamics/reach",
     "contDynamics/nonlinearSys/initReach",
-    "contDynamics/nonlinearSys/linReach_adaptive",
     "contDynamics/nonlinearSys/linearize",
     "contDynamics/nonlinearSys/nonlinearSys",
     "contDynamics/nonlinearSys/post",
-    "contDynamics/nonlinearSys/priv_abstractionError_adaptive",
-    "contDynamics/nonlinearSys/priv_precompStatError_adaptive",
     "contDynamics/nonlinearSys/reach_adaptive",
-    "contSet/polyZonotope/priv_reduceAdaptive",
     "coracpp/expr/enclose",
     "coracpp/nonlinearSys/derivative_rules"
    ]
@@ -11199,6 +11029,7 @@
     "contDynamics/nonlinearSys/linReach_adaptive",
     "contDynamics/nonlinearSys/priv_abstractionError_adaptive",
     "contDynamics/nonlinearSys/priv_precompStatError_adaptive",
+    "contDynamics/nonlinearSys/reach_adaptive",
     "contSet/polyZonotope/priv_reduceAdaptive"
    ]
   },
@@ -11942,16 +11773,11 @@
    ],
    "status": "proven",
    "tests": [
-    "tests/global/oracle/test_lean_nonlinear_sys_poly_adaptive.cpp",
     "tests/global/oracle/test_lean_poly_zonotope.cpp",
     "tests/global/oracle/test_lean_poly_zonotope_exponents.cpp"
    ],
    "rows": [
-    "contDynamics/nonlinearSys/linReach_adaptive",
-    "contDynamics/nonlinearSys/priv_abstractionError_adaptive",
-    "contDynamics/nonlinearSys/priv_precompStatError_adaptive",
     "contSet/polyZonotope/priv_multiply",
-    "contSet/polyZonotope/priv_reduceAdaptive",
     "coracpp/polyZonotope/exponents"
    ]
   },
@@ -12008,15 +11834,10 @@
    "status": "trivial",
    "note": "an accessor: the dimension of the parsed set",
    "tests": [
-    "tests/global/oracle/test_lean_nonlinear_sys_poly_adaptive.cpp",
     "tests/global/oracle/test_lean_poly_zonotope.cpp"
    ],
    "rows": [
-    "contDynamics/nonlinearSys/linReach_adaptive",
-    "contDynamics/nonlinearSys/priv_abstractionError_adaptive",
-    "contDynamics/nonlinearSys/priv_precompStatError_adaptive",
-    "contSet/polyZonotope/dim",
-    "contSet/polyZonotope/priv_reduceAdaptive"
+    "contSet/polyZonotope/dim"
    ]
   },
   "polyZonotope.enclose": {
@@ -13250,7 +13071,6 @@
    "status": "proven",
    "note": "the handler runs `Float.HPolytope.fullspace`; `Float.HPolytope.mem_fullspace` states what a sound result is",
    "tests": [
-    "tests/global/oracle/test_lean_cont_set.cpp",
     "tests/global/oracle/test_lean_polytope.cpp"
    ],
    "rows": [
@@ -13372,13 +13192,10 @@
    ],
    "status": "proven",
    "tests": [
-    "tests/global/oracle/test_lean_cont_set.cpp",
     "tests/global/oracle/test_lean_polytope.cpp"
    ],
    "rows": [
-    "contSet/contSet/center",
-    "contSet/polytope/center",
-    "contSet/zonotope/center"
+    "contSet/polytope/center"
    ]
   },
   "polytope.compact": {
@@ -13572,7 +13389,6 @@
    ],
    "status": "proven",
    "tests": [
-    "tests/global/oracle/test_lean_cont_set.cpp",
     "tests/global/oracle/test_lean_polytope.cpp"
    ],
    "rows": [
@@ -16069,8 +15885,7 @@
    "status": "proven",
    "note": "the handler runs `Interval.taylm`, whose models contain the box",
    "tests": [
-    "tests/global/oracle/test_lean_taylm_from_sets.cpp",
-    "tests/global/oracle/test_lean_taylm_functions.cpp"
+    "tests/global/oracle/test_lean_taylm_from_sets.cpp"
    ],
    "rows": [
     "coracpp/taylm/from_sets"
@@ -16186,8 +16001,7 @@
    ],
    "status": "proven",
    "tests": [
-    "tests/global/oracle/test_lean_taylm.cpp",
-    "tests/global/oracle/test_lean_taylm_functions.cpp"
+    "tests/global/oracle/test_lean_taylm.cpp"
    ],
    "rows": [
     "contSet/taylm/minus",
@@ -16248,8 +16062,7 @@
    ],
    "status": "proven",
    "tests": [
-    "tests/global/oracle/test_lean_taylm.cpp",
-    "tests/global/oracle/test_lean_taylm_functions.cpp"
+    "tests/global/oracle/test_lean_taylm.cpp"
    ],
    "rows": [
     "contSet/taylm/mpower",
@@ -16288,8 +16101,7 @@
    "status": "proven",
    "note": "the handler runs `Float.Taylm.powBinary`; `Float.Taylm.powBinary_outer` states what a sound result is",
    "tests": [
-    "tests/global/oracle/test_lean_taylm.cpp",
-    "tests/global/oracle/test_lean_taylm_functions.cpp"
+    "tests/global/oracle/test_lean_taylm.cpp"
    ],
    "rows": [
     "contSet/taylm/mpower",
@@ -16495,8 +16307,7 @@
    "status": "proven",
    "tests": [
     "tests/global/oracle/test_lean_taylm.cpp",
-    "tests/global/oracle/test_lean_taylm_evaluate.cpp",
-    "tests/global/oracle/test_lean_taylm_functions.cpp"
+    "tests/global/oracle/test_lean_taylm_evaluate.cpp"
    ],
    "rows": [
     "contSet/taylm/mpower",
@@ -17322,36 +17133,10 @@
    ],
    "status": "proven",
    "tests": [
-    "tests/global/oracle/test_lean_cont_set.cpp",
-    "tests/global/oracle/test_lean_linear_reset_evaluate.cpp",
-    "tests/global/oracle/test_lean_nn_forms.cpp",
     "tests/global/oracle/test_lean_zonotope_set_operations.cpp"
    ],
    "rows": [
-    "contSet/zonotope/abs",
-    "hybridDynamics/linearReset/evaluate"
-   ]
-  },
-  "zonotope.and": {
-   "handler": "src/CORALean/Examples/Oracle/Ops/ZonotopeMethods.lean: handleZonotopeOp",
-   "lean": [
-    "Float.Zonotope.and_"
-   ],
-   "theorems": [
-    {
-     "name": "CORALean.Float.Zonotope.and_outer",
-     "states": "encloses (outer)"
-    }
-   ],
-   "status": "proven",
-   "tests": [
-    "tests/global/oracle/test_lean_cont_set.cpp",
-    "tests/global/oracle/test_lean_linear_reset_evaluate.cpp",
-    "tests/global/oracle/test_lean_nn_forms.cpp"
-   ],
-   "rows": [
-    "contSet/contSet/and_",
-    "hybridDynamics/linearReset/evaluate"
+    "contSet/zonotope/abs"
    ]
   },
   "zonotope.box": {
@@ -17492,13 +17277,10 @@
    ],
    "status": "proven",
    "tests": [
-    "tests/global/oracle/test_lean_cont_set.cpp",
     "tests/global/oracle/test_lean_zonotope_contains_witness.cpp",
     "tests/global/oracle/test_lean_zonotope_set_operations.cpp"
    ],
    "rows": [
-    "contSet/contSet/contains_",
-    "contSet/interval/contains_",
     "contSet/zonotope/contains_",
     "contSet/zonotope/priv_reduceScale"
    ]
@@ -17705,12 +17487,10 @@
    ],
    "status": "proven",
    "tests": [
-    "tests/global/oracle/test_lean_block_ops.cpp",
     "tests/global/oracle/test_lean_cont_set.cpp"
    ],
    "rows": [
-    "contSet/contSet/enlarge",
-    "coracpp/linearSys/block_ops"
+    "contSet/contSet/enlarge"
    ]
   },
   "zonotope.exactPlus": {
@@ -17837,27 +17617,6 @@
     "contSet/zonotope/isFullDim"
    ]
   },
-  "zonotope.isIntersecting": {
-   "handler": "src/CORALean/Examples/Oracle/Ops/ZonotopeMethods.lean: handleZonotopeOp",
-   "lean": [
-    "Float.step_disjointBox"
-   ],
-   "theorems": [
-    {
-     "name": "CORALean.Float.step_disjointBox_sound",
-     "states": "sound verdict"
-    }
-   ],
-   "status": "proven",
-   "note": "through the interface instance, whose verdict is `Float.step_disjointBox`; `Float.step_disjointBox_sound` states what a sound result is",
-   "tests": [
-    "tests/global/oracle/test_lean_cont_set.cpp"
-   ],
-   "rows": [
-    "contSet/contSet/isIntersecting",
-    "contSet/contSet/isIntersecting_"
-   ]
-  },
   "zonotope.isIntersectingApprox": {
    "handler": "src/CORALean/Examples/Oracle/Ops/ZonotopeMethods.lean: handleZonotopeOp",
    "lean": [
@@ -17918,7 +17677,6 @@
     "contSet/contSet/eq",
     "contSet/contSet/isequal",
     "contSet/contSet/ne",
-    "contSet/contSet/times",
     "contSet/zonotope/isequal"
    ]
   },
@@ -18167,7 +17925,6 @@
     "contSet/contSet/eq",
     "contSet/contSet/mtimes",
     "contSet/contSet/ne",
-    "contSet/contSet/times",
     "contSet/zonotope/mtimes",
     "coracpp/linearSys/block_ops",
     "hybridDynamics/linearReset/evaluate"
@@ -18290,7 +18047,6 @@
     "contSet/contSet/eq",
     "contSet/contSet/mtimes",
     "contSet/contSet/ne",
-    "contSet/contSet/times",
     "contSet/zonotope/mtimes",
     "coracpp/linearSys/block_ops",
     "hybridDynamics/linearReset/evaluate"
@@ -18588,7 +18344,6 @@
     "contSet/contSet/eq",
     "contSet/contSet/ne",
     "contSet/contSet/project",
-    "contSet/contSet/times",
     "contSet/zonotope/project",
     "coracpp/linearSys/block_ops"
    ]
@@ -19107,19 +18862,9 @@
   },
   "tests/global/oracle/test_lean_block_ops.cpp": {
    "ops": [
-    "interval.cartProd",
-    "interval.center",
-    "interval.convHull",
-    "interval.minus",
-    "interval.mtimes",
-    "interval.or",
     "interval.plus",
-    "interval.project",
-    "interval.times",
-    "interval.zonotope",
     "zonotope.cartProd",
     "zonotope.encloseCut",
-    "zonotope.enlarge",
     "zonotope.mtimes",
     "zonotope.mtimesInterval",
     "zonotope.origin",
@@ -19131,19 +18876,9 @@
    "rows": {
     "coracpp/linearSys/block_ops": {
      "ops": [
-      "interval.cartProd",
-      "interval.center",
-      "interval.convHull",
-      "interval.minus",
-      "interval.mtimes",
-      "interval.or",
       "interval.plus",
-      "interval.project",
-      "interval.times",
-      "interval.zonotope",
       "zonotope.cartProd",
       "zonotope.encloseCut",
-      "zonotope.enlarge",
       "zonotope.mtimes",
       "zonotope.mtimesInterval",
       "zonotope.origin",
@@ -20194,7 +19929,6 @@
   },
   "tests/global/oracle/test_lean_cont_set.cpp": {
    "ops": [
-    "interval.abs",
     "interval.and",
     "interval.center",
     "interval.contains",
@@ -20208,20 +19942,11 @@
     "interval.projectHighDim",
     "interval.projectOnHyperplane",
     "interval.reduce",
-    "interval.round",
-    "interval.sign",
-    "interval.signCora",
-    "interval.sqrt",
-    "interval.sqrtCora",
     "interval.supportFunc",
     "interval.uminus",
     "interval.uplus",
-    "interval.zonotope",
-    "polytope.Inf",
     "polytope.and",
-    "polytope.center",
     "polytope.contains",
-    "polytope.empty",
     "polytope.interval",
     "polytope.isBounded",
     "polytope.isFullDim",
@@ -20229,15 +19954,11 @@
     "polytope.mtimes",
     "polytope.projectHighDim",
     "polytope.supportFunc",
-    "zonotope.abs",
-    "zonotope.and",
     "zonotope.box",
     "zonotope.center",
-    "zonotope.contains",
     "zonotope.enlarge",
     "zonotope.isBounded",
     "zonotope.isFullDim",
-    "zonotope.isIntersecting",
     "zonotope.minus",
     "zonotope.mtimes",
     "zonotope.mtimesInterval",
@@ -20251,15 +19972,13 @@
     "contSet/contSet/and_": {
      "ops": [
       "interval.and",
-      "polytope.and",
-      "zonotope.and"
+      "polytope.and"
      ],
      "certified": true
     },
     "contSet/contSet/center": {
      "ops": [
       "interval.center",
-      "polytope.center",
       "zonotope.center"
      ],
      "certified": true
@@ -20267,8 +19986,7 @@
     "contSet/contSet/contains_": {
      "ops": [
       "interval.contains",
-      "polytope.contains",
-      "zonotope.contains"
+      "polytope.contains"
      ],
      "certified": true
     },
@@ -20303,15 +20021,13 @@
     },
     "contSet/contSet/isIntersecting": {
      "ops": [
-      "interval.isIntersecting",
-      "zonotope.isIntersecting"
+      "interval.isIntersecting"
      ],
      "certified": true
     },
     "contSet/contSet/isIntersecting_": {
      "ops": [
-      "interval.isIntersecting",
-      "zonotope.isIntersecting"
+      "interval.isIntersecting"
      ],
      "certified": true
     },
@@ -20391,15 +20107,13 @@
     "contSet/interval/contains_": {
      "ops": [
       "interval.contains",
-      "polytope.contains",
-      "zonotope.contains"
+      "polytope.contains"
      ],
      "certified": true
     },
     "contSet/zonotope/center": {
      "ops": [
       "interval.center",
-      "polytope.center",
       "zonotope.center"
      ],
      "certified": true
@@ -20409,9 +20123,8 @@
   "tests/global/oracle/test_lean_cont_set_generic.cpp": {
    "ops": [
     "interval.isequal",
-    "interval.mtimes",
     "interval.project",
-    "interval.zonotope",
+    "interval.times",
     "zonotope.isequal",
     "zonotope.mtimes",
     "zonotope.mtimesInterval",
@@ -20422,9 +20135,8 @@
     "contSet/contSet/decompose": {
      "ops": [
       "interval.isequal",
-      "interval.mtimes",
       "interval.project",
-      "interval.zonotope",
+      "interval.times",
       "zonotope.isequal",
       "zonotope.mtimes",
       "zonotope.mtimesInterval",
@@ -20435,9 +20147,8 @@
     "contSet/contSet/eq": {
      "ops": [
       "interval.isequal",
-      "interval.mtimes",
       "interval.project",
-      "interval.zonotope",
+      "interval.times",
       "zonotope.isequal",
       "zonotope.mtimes",
       "zonotope.mtimesInterval",
@@ -20448,9 +20159,8 @@
     "contSet/contSet/ne": {
      "ops": [
       "interval.isequal",
-      "interval.mtimes",
       "interval.project",
-      "interval.zonotope",
+      "interval.times",
       "zonotope.isequal",
       "zonotope.mtimes",
       "zonotope.mtimesInterval",
@@ -20460,14 +20170,7 @@
     },
     "contSet/contSet/times": {
      "ops": [
-      "interval.isequal",
-      "interval.mtimes",
-      "interval.project",
-      "interval.zonotope",
-      "zonotope.isequal",
-      "zonotope.mtimes",
-      "zonotope.mtimesInterval",
-      "zonotope.project"
+      "interval.times"
      ],
      "certified": true
     }
@@ -21020,6 +20723,7 @@
     "interval.power",
     "interval.rdivide",
     "interval.sinh",
+    "interval.sqrt",
     "interval.tanh"
    ],
    "certified": true,
@@ -21769,11 +21473,9 @@
     "interval.asin",
     "interval.asinh",
     "interval.atan",
-    "interval.cos",
     "interval.cosh",
     "interval.exp",
     "interval.log",
-    "interval.sin",
     "interval.sinh",
     "interval.tan",
     "interval.tanh"
@@ -23184,8 +22886,6 @@
   "tests/global/oracle/test_lean_linear_reset_evaluate.cpp": {
    "ops": [
     "transition.jump",
-    "zonotope.abs",
-    "zonotope.and",
     "zonotope.mtimes",
     "zonotope.mtimesInterval",
     "zonotope.plus",
@@ -23196,8 +22896,6 @@
     "hybridDynamics/linearReset/evaluate": {
      "ops": [
       "transition.jump",
-      "zonotope.abs",
-      "zonotope.and",
       "zonotope.mtimes",
       "zonotope.mtimesInterval",
       "zonotope.plus",
@@ -24392,14 +24090,6 @@
   },
   "tests/global/oracle/test_lean_nn_forms.cpp": {
    "ops": [
-    "interval.abs",
-    "interval.round",
-    "interval.sign",
-    "interval.signCora",
-    "interval.sqrt",
-    "interval.sqrtCora",
-    "interval.uminus",
-    "interval.uplus",
     "neuralNetwork.backprop",
     "neuralNetwork.backpropIntervalBatch",
     "neuralNetwork.normalForm",
@@ -24407,9 +24097,7 @@
     "neuralNetwork.sensitivity",
     "nnLayer.generatorReduction",
     "nnLayer.groupSort",
-    "nnLayer.mergeBuckets",
-    "zonotope.abs",
-    "zonotope.and"
+    "nnLayer.mergeBuckets"
    ],
    "certified": false,
    "rows": {
@@ -25272,56 +24960,42 @@
   "tests/global/oracle/test_lean_nonlinear_sys_poly_adaptive.cpp": {
    "ops": [
     "nonlinearSys.linReachPolyAdaptivePass",
-    "nonlinearSys.reach",
-    "nonlinearSys.reachPolyAdaptive",
-    "polyZonotope.constructor",
-    "polyZonotope.dim"
+    "nonlinearSys.reachPolyAdaptive"
    ],
    "certified": true,
    "rows": {
     "contDynamics/nonlinearSys/linReach_adaptive": {
      "ops": [
       "nonlinearSys.linReachPolyAdaptivePass",
-      "nonlinearSys.reach",
-      "nonlinearSys.reachPolyAdaptive",
-      "polyZonotope.constructor",
-      "polyZonotope.dim"
+      "nonlinearSys.reachPolyAdaptive"
      ],
      "certified": true
     },
     "contDynamics/nonlinearSys/priv_abstractionError_adaptive": {
      "ops": [
       "nonlinearSys.linReachPolyAdaptivePass",
-      "nonlinearSys.reach",
-      "nonlinearSys.reachPolyAdaptive",
-      "polyZonotope.constructor",
-      "polyZonotope.dim"
+      "nonlinearSys.reachPolyAdaptive"
      ],
      "certified": true
     },
     "contDynamics/nonlinearSys/priv_precompStatError_adaptive": {
      "ops": [
       "nonlinearSys.linReachPolyAdaptivePass",
-      "nonlinearSys.reach",
-      "nonlinearSys.reachPolyAdaptive",
-      "polyZonotope.constructor",
-      "polyZonotope.dim"
+      "nonlinearSys.reachPolyAdaptive"
      ],
      "certified": true
     },
     "contDynamics/nonlinearSys/reach_adaptive": {
      "ops": [
-      "nonlinearSys.reach"
+      "nonlinearSys.linReachPolyAdaptivePass",
+      "nonlinearSys.reachPolyAdaptive"
      ],
      "certified": true
     },
     "contSet/polyZonotope/priv_reduceAdaptive": {
      "ops": [
       "nonlinearSys.linReachPolyAdaptivePass",
-      "nonlinearSys.reach",
-      "nonlinearSys.reachPolyAdaptive",
-      "polyZonotope.constructor",
-      "polyZonotope.dim"
+      "nonlinearSys.reachPolyAdaptive"
      ],
      "certified": true
     }
@@ -27450,15 +27124,6 @@
   },
   "tests/global/oracle/test_lean_spec_analyzers.cpp": {
    "ops": [
-    "interval.and",
-    "interval.convHull",
-    "interval.max",
-    "interval.min",
-    "interval.minus",
-    "interval.or",
-    "interval.plus",
-    "interval.times",
-    "interval.zonotope",
     "reachSetAnalyzer.analyze",
     "reachSetAnalyzer.analyzeSingle",
     "reachSetAnalyzer.analyzeTimeInterval",
@@ -27477,15 +27142,6 @@
    "rows": {
     "specification/onlineReachSetAnalyzer/forcePropagation": {
      "ops": [
-      "interval.and",
-      "interval.convHull",
-      "interval.max",
-      "interval.min",
-      "interval.minus",
-      "interval.or",
-      "interval.plus",
-      "interval.times",
-      "interval.zonotope",
       "reachSetAnalyzer.analyze",
       "reachSetAnalyzer.analyzeSingle",
       "reachSetAnalyzer.analyzeTimeInterval",
@@ -27504,15 +27160,6 @@
     },
     "specification/onlineReachSetAnalyzer/getVerdict": {
      "ops": [
-      "interval.and",
-      "interval.convHull",
-      "interval.max",
-      "interval.min",
-      "interval.minus",
-      "interval.or",
-      "interval.plus",
-      "interval.times",
-      "interval.zonotope",
       "reachSetAnalyzer.analyze",
       "reachSetAnalyzer.analyzeSingle",
       "reachSetAnalyzer.analyzeTimeInterval",
@@ -27531,15 +27178,6 @@
     },
     "specification/onlineReachSetAnalyzer/observeSet": {
      "ops": [
-      "interval.and",
-      "interval.convHull",
-      "interval.max",
-      "interval.min",
-      "interval.minus",
-      "interval.or",
-      "interval.plus",
-      "interval.times",
-      "interval.zonotope",
       "reachSetAnalyzer.analyze",
       "reachSetAnalyzer.analyzeSingle",
       "reachSetAnalyzer.analyzeTimeInterval",
@@ -27558,15 +27196,6 @@
     },
     "specification/onlineReachSetAnalyzer/onlineReachSetAnalyzer": {
      "ops": [
-      "interval.and",
-      "interval.convHull",
-      "interval.max",
-      "interval.min",
-      "interval.minus",
-      "interval.or",
-      "interval.plus",
-      "interval.times",
-      "interval.zonotope",
       "reachSetAnalyzer.analyze",
       "reachSetAnalyzer.analyzeSingle",
       "reachSetAnalyzer.analyzeTimeInterval",
@@ -27622,7 +27251,6 @@
     },
     "specification/rtl/and": {
      "ops": [
-      "interval.and",
       "rtl.and"
      ],
      "certified": true
@@ -27635,7 +27263,6 @@
     },
     "specification/rtl/or": {
      "ops": [
-      "interval.or",
       "rtl.or"
      ],
      "certified": true
@@ -27675,15 +27302,6 @@
     },
     "specification/trajectoryAnalyzer/trajectoryAnalyzer": {
      "ops": [
-      "interval.and",
-      "interval.convHull",
-      "interval.max",
-      "interval.min",
-      "interval.minus",
-      "interval.or",
-      "interval.plus",
-      "interval.times",
-      "interval.zonotope",
       "reachSetAnalyzer.analyze",
       "reachSetAnalyzer.analyzeSingle",
       "reachSetAnalyzer.analyzeTimeInterval",
@@ -28366,12 +27984,8 @@
     "taylm.cosh",
     "taylm.det",
     "taylm.exp",
-    "taylm.fromInterval",
     "taylm.log",
-    "taylm.minus",
     "taylm.mrdivide",
-    "taylm.plus",
-    "taylm.power",
     "taylm.prod",
     "taylm.rdivide",
     "taylm.sin",
@@ -28380,7 +27994,6 @@
     "taylm.sum",
     "taylm.tan",
     "taylm.tanh",
-    "taylm.times",
     "taylm.trace"
    ],
    "certified": false,
@@ -28534,9 +28147,6 @@
   "tests/global/oracle/test_lean_tensor_ops.cpp": {
    "ops": [
     "interval.abs",
-    "interval.and",
-    "interval.convHull",
-    "interval.ctranspose",
     "interval.diag",
     "interval.horzcat",
     "interval.kron",
@@ -28544,21 +28154,15 @@
     "interval.min",
     "interval.minus",
     "interval.mtimes",
-    "interval.or",
     "interval.plus",
     "interval.prod",
     "interval.round",
-    "interval.sign",
-    "interval.signCora",
-    "interval.sqrt",
-    "interval.sqrtCora",
     "interval.sum",
     "interval.times",
     "interval.transpose",
     "interval.tril",
     "interval.triu",
     "interval.uminus",
-    "interval.uplus",
     "interval.vertcat"
    ],
    "certified": true,
