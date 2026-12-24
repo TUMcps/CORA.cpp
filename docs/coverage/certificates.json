@@ -14485,7 +14485,8 @@
     "tests/global/oracle/test_lean_zonotope_contains_exact.cpp"
    ],
    "rows": [
-    "contSet/zonotope/contains_"
+    "contSet/zonotope/contains_",
+    "others/matZonotope/contains"
    ]
   },
   "zonotope.containsFacets": {
@@ -14505,7 +14506,8 @@
     "tests/global/oracle/test_lean_zonotope_contains_exact.cpp"
    ],
    "rows": [
-    "contSet/zonotope/contains_"
+    "contSet/zonotope/contains_",
+    "others/matZonotope/contains"
    ]
   },
   "zonotope.convHull": {
@@ -24173,6 +24175,13 @@
    "certified": true,
    "rows": {
     "contSet/zonotope/contains_": {
+     "ops": [
+      "zonotope.containsBox",
+      "zonotope.containsFacets"
+     ],
+     "certified": true
+    },
+    "others/matZonotope/contains": {
      "ops": [
       "zonotope.containsBox",
       "zonotope.containsFacets"
