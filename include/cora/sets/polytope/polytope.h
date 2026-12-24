@@ -82,6 +82,7 @@
 
 namespace cora::sets {
 
+class ConPolyZono;
 class ConZonotope;
 class EmptySet;
 class Fullspace;
@@ -234,6 +235,13 @@ class Polytope : public ContSet {
     /// Error::special_error.
     ConZonotope con_zonotope(const std::string &method = "exact:supportFunc",
                              const std::optional<Interval> &box = std::nullopt) const;
+
+    /// The same set as a constrained polynomial zonotope: that of con_zonotope(). Not a batch.
+    ConPolyZono con_poly_zono() const;
+
+    /// The same bounded set as a polynomial zonotope: the hull of its vertices, formed pair by
+    /// pair. The empty set is Error::empty_set. Not a batch.
+    PolyZonotope poly_zonotope() const;
 
     /// An ellipsoid that encloses the bounded set: "outer" (default; the
     /// covariance ellipsoid of the vertices); "outer:min-vol" and "inner" are Error::not_supported

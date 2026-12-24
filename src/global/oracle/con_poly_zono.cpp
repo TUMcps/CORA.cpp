@@ -32,8 +32,10 @@
 #include "cora/sets/con_poly_zono/con_poly_zono.h"
 #include "cora/sets/con_zonotope/con_zonotope.h"
 #include "cora/sets/ellipsoid/ellipsoid.h"
+#include "cora/sets/interval/interval.h"
 #include "cora/sets/poly_level_set/poly_level_set.h"
 #include "cora/sets/poly_zonotope/poly_zonotope.h"
+#include "cora/sets/polytope/polytope.h"
 #include "cora/sets/zonotope/zonotope.h"
 
 #include <array>
@@ -121,6 +123,11 @@ ConPolyZono ConPolyZono::from_poly_zonotope(const cora::sets::PolyZonotope &P) {
 
 ConPolyZono ConPolyZono::from_con_zonotope(const cora::sets::ConZonotope &cz) {
     return of_reply(ask("conPolyZono.ofConZonotope", {{"cZ", ConZonotope(cz)}}));
+}
+
+ConPolyZono ConPolyZono::from_polytope(const cora::sets::Polytope &P,
+                                       const cora::sets::Interval &box) {
+    return of_reply(ask("polytope.conPolyZono", {{"P", Polytope(P)}, {"B", Interval(box)}}), "cPZ");
 }
 
 ConPolyZono ConPolyZono::from_taylm(const std::vector<Taylm> &T) {

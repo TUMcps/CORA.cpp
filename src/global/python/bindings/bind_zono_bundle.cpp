@@ -222,6 +222,7 @@ void bind_zono_bundle(py::module_ &m) {
 
     cls.def("con_poly_zono", &ZonoBundle::con_poly_zono, docs::ZonoBundle_con_poly_zono)
         .def("con_zonotope", &ZonoBundle::con_zonotope, docs::ZonoBundle_con_zonotope)
+        .def("poly_zonotope", &ZonoBundle::poly_zonotope, docs::ZonoBundle_poly_zonotope)
         .def("polytope", &ZonoBundle::polytope, docs::ZonoBundle_polytope)
         .def("zonotope", &ZonoBundle::zonotope, docs::ZonoBundle_zonotope);
 

@@ -65,6 +65,7 @@ namespace cora::sets {
 
 class ConPolyZono;
 class ConZonotope;
+class PolyZonotope;
 class Polytope;
 
 /// The zonotope bundle: the intersection of several zonotopes.
@@ -108,6 +109,9 @@ class ZonoBundle : public ContSet {
     /// The same set as a constrained zonotope: the first member intersected exactly with the others
     /// in order.
     ConZonotope con_zonotope() const;
+
+    /// The same set as a polynomial zonotope: Polytope::poly_zonotope of polytope(). Not a batch.
+    PolyZonotope poly_zonotope() const;
 
     /// The halfspace form: the intersection of the polytopes of the members.
     Polytope polytope() const;

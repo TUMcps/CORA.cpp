@@ -218,6 +218,7 @@ void bind_con_poly_zono(py::module_ &m) {
         .def(py::init<const ConZonotope &>(), py::arg("cz"),
              docs::ConPolyZono_ConPolyZono_ConZonotope)
         .def(py::init<const Ellipsoid &>(), py::arg("E"), docs::ConPolyZono_ConPolyZono_Ellipsoid)
+        .def(py::init<const Polytope &>(), py::arg("P"), docs::ConPolyZono_ConPolyZono_Polytope)
         .def(py::init<const Interval &>(), py::arg("I"), docs::ConPolyZono_ConPolyZono_Interval)
         .def(py::init<const std::vector<Taylm> &>(), py::arg("T"),
              docs::ConPolyZono_ConPolyZono_vectorTaylm)

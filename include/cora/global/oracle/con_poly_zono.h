@@ -36,7 +36,9 @@
 #include "cora/sets/con_poly_zono/con_poly_zono.h"
 #include "cora/sets/con_zonotope/con_zonotope.h"
 #include "cora/sets/ellipsoid/ellipsoid.h"
+#include "cora/sets/interval/interval.h"
 #include "cora/sets/poly_zonotope/poly_zonotope.h"
+#include "cora/sets/polytope/polytope.h"
 #include "cora/sets/zonotope/zonotope.h"
 
 #include <cstdint>
@@ -63,6 +65,11 @@ class ConPolyZono {
 
     /// The set of a constrained zonotope of CORA.cpp.
     static ConPolyZono from_con_zonotope(const cora::sets::ConZonotope &cz);
+
+    /// The set of a polytope with the box that holds it (`polytope.conPolyZono`): encloses their
+    /// intersection.
+    static ConPolyZono from_polytope(const cora::sets::Polytope &P,
+                                     const cora::sets::Interval &box);
 
     /// The set of the Taylor models, one per coordinate (`taylm.conPolyZono`): their polynomial
     /// zonotope without rows.

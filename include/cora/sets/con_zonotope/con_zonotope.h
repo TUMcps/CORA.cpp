@@ -80,6 +80,7 @@ class Rng;
 namespace cora::sets {
 
 class ConPolyZono;
+class PolyZonotope;
 class ZonoBundle;
 
 /// The constrained zonotope {c + G b | |b|_inf <= 1, A b = b'}: a zonotope cut by linear
@@ -238,6 +239,9 @@ class ConZonotope : public ContSet {
     /// The set as a constrained polynomial zonotope: the generators are dependent with the identity
     /// as exponents, and the rows A x = b stand on the monomials of degree 1. Not a batch.
     ConPolyZono con_poly_zono() const;
+
+    /// The same set as a polynomial zonotope: Polytope::poly_zonotope of polytope(). Not a batch.
+    PolyZonotope poly_zonotope() const;
 
     /// The same set in halfspace form: the facets of the zonotope [c; -b],
     /// [G; A], cut at 0 in the last coordinates. Not a batch.

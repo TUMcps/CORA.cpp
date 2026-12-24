@@ -191,8 +191,8 @@ class PolyZonotope : public ContSet {
     /// The interval as a polynomial zonotope: the one of its zonotope.
     explicit PolyZonotope(const Interval &I);
 
-    /// Refused with Error::not_supported: the conversion goes through the vertices.
-    explicit PolyZonotope(const ConZonotope &);
+    /// The set of a constrained zonotope: ConZonotope::poly_zonotope.
+    explicit PolyZonotope(const ConZonotope &cz);
 
     /// Refused with Error::not_supported: the conversion needs a Taylor model.
     explicit PolyZonotope(const Capsule &);
@@ -200,11 +200,11 @@ class PolyZonotope : public ContSet {
     /// The polynomial zonotope of an ellipsoid, which holds it: Ellipsoid::poly_zonotope.
     explicit PolyZonotope(const Ellipsoid &E);
 
-    /// Refused with Error::not_supported: the conversion goes through the vertices.
-    explicit PolyZonotope(const Polytope &);
+    /// The set of a bounded polytope: Polytope::poly_zonotope.
+    explicit PolyZonotope(const Polytope &P);
 
-    /// Refused with Error::not_supported: the conversion goes through the vertices.
-    explicit PolyZonotope(const ZonoBundle &);
+    /// The set of a zonotope bundle: ZonoBundle::poly_zonotope.
+    explicit PolyZonotope(const ZonoBundle &bundle);
 
     /// The set of a list of Taylor models, one per coordinate (Taylm::poly_zonotope).
     explicit PolyZonotope(const std::vector<Taylm> &T);

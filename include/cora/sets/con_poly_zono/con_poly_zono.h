@@ -160,6 +160,9 @@ class ConPolyZono : public ContSet {
     /// The set of an ellipsoid: exact, generators on n factors and an extra one in the constraint.
     explicit ConPolyZono(const Ellipsoid &E);
 
+    /// The set of a bounded polytope: Polytope::con_poly_zono.
+    explicit ConPolyZono(const Polytope &P);
+
     /// The set of an interval: its zonotope with a generator per side, no constraint.
     explicit ConPolyZono(const Interval &I);
 

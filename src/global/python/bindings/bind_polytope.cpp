@@ -287,6 +287,8 @@ void bind_polytope(py::module_ &m) {
 
     cls.def("con_zonotope", &aux_con_zonotope, py::arg("method") = "exact:supportFunc",
             py::arg("box") = py::none(), docs::Polytope_con_zonotope)
+        .def("con_poly_zono", &Polytope::con_poly_zono, docs::Polytope_con_poly_zono)
+        .def("poly_zonotope", &Polytope::poly_zonotope, docs::Polytope_poly_zonotope)
         .def("ellipsoid", &Polytope::ellipsoid, py::arg("method") = "outer",
              docs::Polytope_ellipsoid)
         .def("zono_bundle", &Polytope::zono_bundle, docs::Polytope_zono_bundle)

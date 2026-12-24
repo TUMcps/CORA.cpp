@@ -1,5 +1,5 @@
 {
- "coralean_commit": "aaf8b0a54c5ce875742e6523eb3407f9b383c2bf",
+ "coralean_commit": "ff0f9e9fdb681b86ebb17839a7d7ae895c6e508c",
  "rule": "A test certifies a row (status oracle) only if the oracle operations the row depends on are proven: the CORALean definition an operation evaluates has a theorem that it is sound (encloses, exact, inner, or a sound verdict) that names it and covers the path the nearest run takes, or the operation computes nothing to prove (trivial, reviewed). What the script cannot establish is not certified. #641",
  "operations": {
   "atomicProposition.canBeFalse": {
@@ -764,7 +764,8 @@
    ],
    "status": "proven",
    "tests": [
-    "tests/global/oracle/test_lean_con_poly_zono.cpp"
+    "tests/global/oracle/test_lean_con_poly_zono.cpp",
+    "tests/global/oracle/test_lean_polytope_conversions.cpp"
    ],
    "rows": [
     "contSet/conPolyZono/center",
@@ -1124,6 +1125,23 @@
     "contSet/conPolyZono/splitLongestGen"
    ]
   },
+  "conPolyZono.zonotope": {
+   "handler": "src/CORALean/Examples/Oracle/Ops/ConPolyZonoOps.lean: handleConPolyZonoOp",
+   "lean": [
+    "Float.ConPolyZono.zonotope"
+   ],
+   "theorems": [
+    {
+     "name": "CORALean.Float.ConPolyZono.zonotope_contains",
+     "states": "encloses (contains)"
+    }
+   ],
+   "status": "proven",
+   "tests": [
+    "tests/global/oracle/test_lean_polytope_conversions.cpp"
+   ],
+   "rows": []
+  },
   "conZonotope.A": {
    "handler": "src/CORALean/Examples/Oracle/Ops/ConZonotopeOps.lean: handleConZonotopeOp",
    "lean": [],
@@ -1411,6 +1429,31 @@
    "rows": [
     "contSet/conZonotope/intersectStrip"
    ]
+  },
+  "conZonotope.interval": {
+   "handler": "src/CORALean/Examples/Oracle/Ops/ConZonotopeOps.lean: handleConZonotopeOp",
+   "lean": [
+    "Float.ConZonotope.interval"
+   ],
+   "theorems": [
+    {
+     "name": "CORALean.Float.ConZonotope.interval_contains",
+     "states": "encloses (contains)"
+    },
+    {
+     "name": "instance field `contains_sound` (Specification/Instances.lean)",
+     "states": "sound verdict"
+    },
+    {
+     "name": "instance field `isDisjoint_sound` (Specification/Instances.lean)",
+     "states": "sound verdict"
+    }
+   ],
+   "status": "proven",
+   "tests": [
+    "tests/global/oracle/test_lean_polytope_conversions.cpp"
+   ],
+   "rows": []
   },
   "conZonotope.intervalCert": {
    "handler": "src/CORALean/Examples/Oracle/Ops/ConZonotopeOps.lean: handleConZonotopeOp",
@@ -6603,6 +6646,7 @@
     "tests/global/oracle/test_lean_cont_set.cpp",
     "tests/global/oracle/test_lean_cont_set_generic.cpp",
     "tests/global/oracle/test_lean_interval_structure.cpp",
+    "tests/global/oracle/test_lean_polytope_conversions.cpp",
     "tests/global/oracle/test_lean_spec_analyzers.cpp"
    ],
    "rows": [
@@ -11796,7 +11840,8 @@
    "tests": [
     "tests/global/oracle/test_lean_nonlinear_sys_poly_adaptive.cpp",
     "tests/global/oracle/test_lean_poly_zonotope.cpp",
-    "tests/global/oracle/test_lean_poly_zonotope_exponents.cpp"
+    "tests/global/oracle/test_lean_poly_zonotope_exponents.cpp",
+    "tests/global/oracle/test_lean_polytope_conversions.cpp"
    ],
    "rows": [
     "contDynamics/nonlinearSys/linReach_adaptive",
@@ -11861,7 +11906,8 @@
    "note": "an accessor: the dimension of the parsed set",
    "tests": [
     "tests/global/oracle/test_lean_nonlinear_sys_poly_adaptive.cpp",
-    "tests/global/oracle/test_lean_poly_zonotope.cpp"
+    "tests/global/oracle/test_lean_poly_zonotope.cpp",
+    "tests/global/oracle/test_lean_polytope_conversions.cpp"
    ],
    "rows": [
     "contDynamics/nonlinearSys/linReach_adaptive",
@@ -12001,7 +12047,8 @@
    ],
    "status": "proven",
    "tests": [
-    "tests/global/oracle/test_lean_poly_zonotope.cpp"
+    "tests/global/oracle/test_lean_poly_zonotope.cpp",
+    "tests/global/oracle/test_lean_polytope_conversions.cpp"
    ],
    "rows": [
     "contSet/polyZonotope/interval"
@@ -12662,7 +12709,8 @@
    ],
    "status": "proven",
    "tests": [
-    "tests/global/oracle/test_lean_poly_zonotope.cpp"
+    "tests/global/oracle/test_lean_poly_zonotope.cpp",
+    "tests/global/oracle/test_lean_polytope_conversions.cpp"
    ],
    "rows": [
     "contSet/contSet/zonotope",
@@ -13346,6 +13394,46 @@
     "contSet/polytope/priv_normalizeConstraints"
    ]
   },
+  "polytope.conPolyZono": {
+   "handler": "src/CORALean/Examples/Oracle/Ops/PolytopeOps.lean: handlePolytopeOp",
+   "lean": [
+    "Float.HPolytope.conZonotopeBox"
+   ],
+   "theorems": [
+    {
+     "name": "CORALean.Float.HPolytope.conPolyZonoBox_contains",
+     "states": "encloses (contains)"
+    }
+   ],
+   "status": "proven",
+   "note": "The constrained polynomial zonotope holds the intersection of the polytope and the box.",
+   "tests": [
+    "tests/global/oracle/test_lean_polytope_conversions.cpp"
+   ],
+   "rows": [
+    "contSet/polytope/conPolyZono"
+   ]
+  },
+  "polytope.conZonotopeBox": {
+   "handler": "src/CORALean/Examples/Oracle/Ops/PolytopeOps.lean: handlePolytopeOp",
+   "lean": [
+    "Float.HPolytope.conZonotopeBox"
+   ],
+   "theorems": [
+    {
+     "name": "CORALean.Float.HPolytope.conZonotopeBox_contains",
+     "states": "encloses (contains)"
+    }
+   ],
+   "status": "proven",
+   "note": "The constrained zonotope holds the intersection of the polytope and the box.",
+   "tests": [
+    "tests/global/oracle/test_lean_polytope_conversions.cpp"
+   ],
+   "rows": [
+    "contSet/polytope/conZonotope"
+   ]
+  },
   "polytope.contains": {
    "handler": "src/CORALean/Examples/Oracle/Ops/PolytopeOps.lean: handlePolytopeOp",
    "lean": [
@@ -13514,7 +13602,8 @@
    "status": "proven",
    "tests": [
     "tests/global/oracle/test_lean_cont_set.cpp",
-    "tests/global/oracle/test_lean_polytope.cpp"
+    "tests/global/oracle/test_lean_polytope.cpp",
+    "tests/global/oracle/test_lean_polytope_conversions.cpp"
    ],
    "rows": [
     "contSet/contSet/interval",
@@ -13805,6 +13894,25 @@
    ],
    "rows": [
     "contSet/polytope/plus"
+   ]
+  },
+  "polytope.polyZonotope": {
+   "handler": "src/CORALean/Examples/Oracle/Ops/PolytopeOps.lean: handlePolytopeOp",
+   "lean": [
+    "Float.VPolytope.polyZonotopeHull"
+   ],
+   "theorems": [
+    {
+     "name": "CORALean.Float.VPolytope.polyZonotopeHull_contains",
+     "states": "encloses (contains)"
+    }
+   ],
+   "status": "proven",
+   "tests": [
+    "tests/global/oracle/test_lean_polytope_conversions.cpp"
+   ],
+   "rows": [
+    "contSet/polytope/polyZonotope"
    ]
   },
   "polytope.programs": {
@@ -26318,6 +26426,43 @@
     "coracpp/polytope/contains_exact": {
      "ops": [
       "polytope.containsPoint"
+     ],
+     "certified": true
+    }
+   }
+  },
+  "tests/global/oracle/test_lean_polytope_conversions.cpp": {
+   "ops": [
+    "conPolyZono.interval",
+    "conPolyZono.zonotope",
+    "conZonotope.interval",
+    "interval.zonotope",
+    "polyZonotope.constructor",
+    "polyZonotope.dim",
+    "polyZonotope.interval",
+    "polyZonotope.zonotope",
+    "polytope.conPolyZono",
+    "polytope.conZonotopeBox",
+    "polytope.interval",
+    "polytope.polyZonotope"
+   ],
+   "certified": true,
+   "rows": {
+    "contSet/polytope/conPolyZono": {
+     "ops": [
+      "polytope.conPolyZono"
+     ],
+     "certified": true
+    },
+    "contSet/polytope/conZonotope": {
+     "ops": [
+      "polytope.conZonotopeBox"
+     ],
+     "certified": true
+    },
+    "contSet/polytope/polyZonotope": {
+     "ops": [
+      "polytope.polyZonotope"
      ],
      "certified": true
     }

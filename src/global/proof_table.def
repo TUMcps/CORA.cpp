@@ -36,7 +36,7 @@
 #define PROOF_ALGORITHM(...)
 #endif
 
-PROOF_COMMIT("aaf8b0a54c5ce875742e6523eb3407f9b383c2bf")
+PROOF_COMMIT("ff0f9e9fdb681b86ebb17839a7d7ae895c6e508c")
 
 // the oracle operations: name, status, reason, theorems, what a proven one is restricted to
 PROOF_OP(
@@ -2206,6 +2206,20 @@ PROOF_OP(
     "the rounded divisions tilt the halfspaces: no theorem",
     "",
     "")
+PROOF_OP(
+    "polytope.conPolyZono",
+    proven,
+    "",
+    "CORALean.Float.HPolytope.conPolyZonoBox_contains",
+    "encloses P with the box B; a certificate for P when B holds P, which the theorem does not "
+    "check")
+PROOF_OP(
+    "polytope.conZonotopeBox",
+    proven,
+    "",
+    "CORALean.Float.HPolytope.conZonotopeBox_contains",
+    "encloses P with the box B; a certificate for P when B holds P, which the theorem does not "
+    "check")
 PROOF_OP("polytope.contains", proven, "", "CORALean.Float.step_containsRows_sound", "")
 PROOF_OP("polytope.containsPoint", proven, "", "CORALean.Float.HPolytope.containsPoint_sound", "")
 PROOF_OP("polytope.convHull", proven, "", "CORALean.Float.VPolytope.convHull_outer", "")
@@ -2265,6 +2279,12 @@ PROOF_OP(
     "",
     "CORALean.Float.VPolytope.plus_outer;instance field `plus_outer` (ContSet/VPolytope/Float/"
     "Instances.lean)",
+    "")
+PROOF_OP(
+    "polytope.polyZonotope",
+    proven,
+    "",
+    "CORALean.Float.VPolytope.polyZonotopeHull_contains",
     "")
 PROOF_OP("polytope.programs", proven, "", "CORALean.LinProg.certify_sound", "")
 PROOF_OP("polytope.project", proven, "", "CORALean.Float.VPolytope.project_outer", "")
@@ -4064,6 +4084,17 @@ PROOF_ROW("contSet/polytope/and_", "", "conZonotope.and polytope.and", "")
 PROOF_ROW("contSet/polytope/box", "", "polytope.box", "")
 PROOF_ROW("contSet/polytope/cartProd_", "", "polytope.cartProd", "")
 PROOF_ROW("contSet/polytope/center", "", "polytope.center", "")
+PROOF_ROW(
+    "contSet/polytope/conPolyZono",
+    "",
+    "polytope.conPolyZono",
+    "with the interval hull as box; the constrained zonotope of \"exact:supportFunc\"")
+PROOF_ROW(
+    "contSet/polytope/conZonotope",
+    "",
+    "polytope.conZonotopeBox",
+    "method \"exact:supportFunc\" (the default) with the interval hull as box; "
+    "\"exact:vertices\" has no certificate")
 PROOF_ROW("contSet/polytope/constraints", "", "interval.polytope polytope.and", "")
 PROOF_ROW("contSet/polytope/contains_", "", "polytope.contains polytope.containsPoint", "")
 PROOF_ROW("contSet/polytope/convHull_", "", "polytope.convHull", "")
@@ -4083,6 +4114,12 @@ PROOF_ROW("contSet/polytope/not", "", "polytope.not", "")
 PROOF_ROW("contSet/polytope/or", "", "polytope.or", "")
 PROOF_ROW("contSet/polytope/origin", "", "polytope.origin", "")
 PROOF_ROW("contSet/polytope/plus", "", "polytope.plus", "")
+PROOF_ROW(
+    "contSet/polytope/polyZonotope",
+    "",
+    "polytope.polyZonotope",
+    "for a vertex form (relative to its vertices); the vertices of a halfspace form are "
+    "computed without a certificate")
 PROOF_ROW("contSet/polytope/polytope", "", "interval.polytope", "")
 PROOF_ROW("contSet/polytope/priv_compact_2D", "", "polytope.keepRows", "")
 PROOF_ROW("contSet/polytope/priv_compact_nD", "", "polytope.keepRows", "")
@@ -6948,6 +6985,7 @@ PROOF_FILE("src/sets/con_zonotope/linear_map.cpp", "contSet/conZonotope/mtimes")
 PROOF_FILE("src/sets/con_zonotope/mink_diff.cpp", "contSet/conZonotope/minkDiff")
 PROOF_FILE("src/sets/con_zonotope/origin.cpp", "contSet/conZonotope/origin")
 PROOF_FILE("src/sets/con_zonotope/plus.cpp", "contSet/conZonotope/plus")
+PROOF_FILE("src/sets/con_zonotope/poly_zonotope.cpp", "contSet/conZonotope/polyZonotope")
 PROOF_FILE("src/sets/con_zonotope/polytope.cpp", "contSet/conZonotope/polytope")
 PROOF_FILE(
     "src/sets/con_zonotope/private/priv_fourier_motzkin.cpp",
@@ -7468,6 +7506,7 @@ PROOF_FILE(
     "contSet/polytope/compact_ contSet/polytope/priv_compact_V contSet/polytope/priv_"
     "copyProperties")
 PROOF_FILE("src/sets/polytope/complement.cpp", "contSet/polytope/not")
+PROOF_FILE("src/sets/polytope/con_poly_zono.cpp", "contSet/polytope/conPolyZono")
 PROOF_FILE(
     "src/sets/polytope/con_zonotope.cpp",
     "contSet/polytope/conZonotope contSet/polytope/priv_conZonotope_supportFunc contSet/"
@@ -7512,6 +7551,7 @@ PROOF_FILE("src/sets/polytope/origin.cpp", "contSet/polytope/origin")
 PROOF_FILE(
     "src/sets/polytope/plus.cpp",
     "contSet/polytope/plus contSet/polytope/priv_plus_minus_vector")
+PROOF_FILE("src/sets/polytope/poly_zonotope.cpp", "contSet/polytope/polyZonotope")
 PROOF_FILE("src/sets/polytope/polytope.cpp", "contSet/polytope/polytope")
 PROOF_FILE(
     "src/sets/polytope/private/priv_compact.cpp",
@@ -7661,6 +7701,7 @@ PROOF_FILE("src/sets/zono_bundle/lift.cpp", "contSet/zonoBundle/lift_")
 PROOF_FILE("src/sets/zono_bundle/linear_map.cpp", "contSet/zonoBundle/mtimes")
 PROOF_FILE("src/sets/zono_bundle/origin.cpp", "contSet/zonoBundle/origin")
 PROOF_FILE("src/sets/zono_bundle/plus.cpp", "contSet/zonoBundle/plus")
+PROOF_FILE("src/sets/zono_bundle/poly_zonotope.cpp", "contSet/zonoBundle/polyZonotope")
 PROOF_FILE("src/sets/zono_bundle/polytope.cpp", "contSet/zonoBundle/polytope")
 PROOF_FILE("src/sets/zono_bundle/private/priv_common_point.cpp", "coracpp/zonoBundle/common_point")
 PROOF_FILE(

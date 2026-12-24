@@ -2479,6 +2479,28 @@
     "dtype:dops.guaranteed"
    ],
    "limits": "lists as CORA's options.list: every ordered triple of generators once, one column per unordered triple"
+  },
+  "polytope.conZonotopeBox": {
+   "status": "proven",
+   "reason": "The constrained zonotope holds the intersection of the polytope and the box.",
+   "lean": [
+    "Float.HPolytope.conZonotopeBox"
+   ],
+   "theorems": [
+    "Float.HPolytope.conZonotopeBox_contains"
+   ],
+   "limits": "encloses P with the box B; a certificate for P when B holds P, which the theorem does not check"
+  },
+  "polytope.conPolyZono": {
+   "status": "proven",
+   "reason": "The constrained polynomial zonotope holds the intersection of the polytope and the box.",
+   "lean": [
+    "Float.HPolytope.conZonotopeBox"
+   ],
+   "theorems": [
+    "Float.HPolytope.conPolyZonoBox_contains"
+   ],
+   "limits": "encloses P with the box B; a certificate for P when B holds P, which the theorem does not check"
   }
  },
  "trivial": {
@@ -2670,7 +2692,10 @@
   "contDynamics/nonlinearARX/nonlinearSysDT": "expressions of sums, products, sin, cos and exp are compared; the trees must be certified smooth on the run",
   "contSet/polytope/representsa_": "'emptySet' and 'fullspace'; the other types are structural tests without a proof ('conHyperplane' answers as the proven test for one equality row and exactly opposite rows, and also accepts rows within tol)",
   "specification/atomicProposition/evaluatePoint": "a box as the proposition's set and box operands, without a tolerance scope: with a tolerance a 'false' is no proof",
-  "specification/atomicProposition/canBeFalse": "a box as the proposition's set and box operands, without a tolerance scope: with a tolerance a 'false' is no proof"
+  "specification/atomicProposition/canBeFalse": "a box as the proposition's set and box operands, without a tolerance scope: with a tolerance a 'false' is no proof",
+  "contSet/polytope/conZonotope": "method \"exact:supportFunc\" (the default) with the interval hull as box; \"exact:vertices\" has no certificate",
+  "contSet/polytope/conPolyZono": "with the interval hull as box; the constrained zonotope of \"exact:supportFunc\"",
+  "contSet/polytope/polyZonotope": "for a vertex form (relative to its vertices); the vertices of a halfspace form are computed without a certificate"
  },
  "rows": {
   "coracpp/global/linprog_simplex": "the solver only suggests: test_lean_linprog compares its answers (`linprogFloat`, no theorem); what is proven is linprog's check of them",
