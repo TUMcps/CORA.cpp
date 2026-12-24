@@ -26,6 +26,7 @@
 
 // CORA.cpp only: a member of NonlinearSys, split from nonlinear_sys.cpp
 // CORA.cpp: coracpp/nonlinearSys/enclosure
+// CORALean: ContDynamics/NonlinearSys/Operations/DynExprEncloseFloat.lean
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 

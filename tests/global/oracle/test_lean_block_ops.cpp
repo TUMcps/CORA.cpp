@@ -12,7 +12,7 @@
 // Last update:   ---
 // Reviewed:      ---
 
-// ORACLE: coracpp/linearSys/block_ops
+// CORA.cpp: coracpp/linearSys/block_ops
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 

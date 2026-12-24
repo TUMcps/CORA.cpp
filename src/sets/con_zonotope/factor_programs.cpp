@@ -22,6 +22,7 @@
 
 // CORA.cpp only: a member of ConZonotope, split from con_zonotope.cpp
 // CORA.cpp: coracpp/conZonotope/factor_programs
+// CORALean: Global/LinProg/Certify/Operations/Certify.lean: the program of the factors
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 

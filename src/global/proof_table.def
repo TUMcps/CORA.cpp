@@ -4189,14 +4189,6 @@ PROOF_ROW("coracpp/conZonotope/cut", "", "conZonotope.cut", "")
 PROOF_ROW("coracpp/conZonotope/factor_programs", "", "conZonotope.factorPrograms", "")
 PROOF_ROW("coracpp/conZonotope/interval_cert", "", "conZonotope.intervalCert", "")
 PROOF_ROW("coracpp/conZonotope/interval_tight", "", "conZonotope.intervalTight", "")
-PROOF_ROW("coracpp/contSet/vertex_tensor", "", "zonotope.vertices", "")
-PROOF_ROW("coracpp/expr/build", "", "global.expr nonlinearSys.linReach", "")
-PROOF_ROW(
-    "coracpp/expr/diff",
-    "",
-    "global.expr nonlinearSys.linReach nonlinearSys.linReachAdaptivePass nonlinearSys."
-    "linReachPoly nonlinearSys.reach nonlinearSys.reachAdaptive",
-    "")
 PROOF_ROW(
     "coracpp/expr/enclose",
     "",
@@ -4233,7 +4225,6 @@ PROOF_ROW(
     "")
 PROOF_ROW("coracpp/levelSet/functions", "", "levelSet.decideBox levelSet.tightenDomain", "")
 PROOF_ROW("coracpp/linParamSys/time_points", "", "linParamSys.reachZono", "")
-PROOF_ROW("coracpp/linearSys/block_ops", "", "zonotope.cartProd", "")
 PROOF_ROW(
     "coracpp/linearSys/krylov_lyapunov",
     "",
@@ -4294,15 +4285,15 @@ PROOF_ROW("coracpp/neuralNetwork/trig_lines", "", "nnLayer.relaxation", "")
 PROOF_ROW("coracpp/neuralNetwork/verify_split_heuristics", "", "neuralNetwork.verifyHeuristic", "")
 PROOF_ROW("coracpp/neuralNetwork/zono_lines", "", "nnLayer.relaxation", "")
 PROOF_ROW("coracpp/nonlinDASys/derivative_evaluation", "", "global.expr", "")
-PROOF_ROW("coracpp/nonlinDASys/hessian_enclosure", "", "interval.times", "")
 PROOF_ROW("coracpp/nonlinDASys/reach", "", "nonlinDASys.reach", "")
 PROOF_ROW("coracpp/nonlinearSys/derivative_evaluation", "", "global.expr", "")
 PROOF_ROW(
-    "coracpp/nonlinearSys/enclosure",
+    "coracpp/nonlinearSys/derivative_rules",
     "",
-    "interval.times nonlinearSys.linReach nonlinearSys.linReachAdaptivePass nonlinearSys."
-    "linReachPoly nonlinearSys.reach nonlinearSys.reachAdaptive",
+    "nonlinearSys.linReach nonlinearSys.linReachAdaptivePass nonlinearSys.linReachPoly "
+    "nonlinearSys.reach nonlinearSys.reachAdaptive nonlinearSys.thirdOrder",
     "")
+PROOF_ROW("coracpp/nonlinearSys/enclosure", "", "interval.times", "")
 PROOF_ROW("coracpp/nonlinearSys/third_order_enclosure", "", "nonlinearSys.thirdOrder", "")
 PROOF_ROW("coracpp/polyZonotope/compact_gens", "", "polyZonotope.compact", "")
 PROOF_ROW(
@@ -4326,11 +4317,6 @@ PROOF_ROW(
     "conZonotope.factorPrograms polytope.boxPrograms polytope.programs",
     "")
 PROOF_ROW("coracpp/taylm/evaluate", "", "taylm.times", "")
-PROOF_ROW(
-    "coracpp/taylm/from_sets",
-    "",
-    "taylm.interval taylm.minus taylm.plus taylm.power taylm.times taylm.uminus taylm.uplus",
-    "")
 PROOF_ROW(
     "coracpp/zonoBundle/common_point",
     "",
@@ -6198,7 +6184,9 @@ PROOF_FILE(
     "coracpp/nonlinearSys/derivative_evaluation")
 PROOF_FILE("src/dynamics/nonlinear_sys/enclosure.cpp", "coracpp/nonlinearSys/enclosure")
 PROOF_FILE("src/dynamics/nonlinear_sys/hessian.cpp", "coracpp/nonlinearSys/derivative_evaluation")
-PROOF_FILE("src/dynamics/nonlinear_sys/hessian_enclosure.cpp", "coracpp/nonlinearSys/enclosure")
+PROOF_FILE(
+    "src/dynamics/nonlinear_sys/hessian_enclosure.cpp",
+    "coracpp/nonlinearSys/hessian_enclosure")
 PROOF_FILE(
     "src/dynamics/nonlinear_sys/identify.cpp",
     "contDynamics/nonlinearSys/identify contDynamics/nonlinearSys/priv_identifyDMD "
@@ -6230,7 +6218,7 @@ PROOF_FILE(
     "contDynamics/contDynamics/linReach")
 PROOF_FILE(
     "src/dynamics/nonlinear_sys/private/priv_derivative.cpp",
-    "coracpp/expr/diff coracpp/nonlinearSys/enclosure")
+    "coracpp/nonlinearSys/derivative_rules")
 PROOF_FILE("src/dynamics/nonlinear_sys/private/priv_domain.cpp", "coracpp/expr/enclose")
 PROOF_FILE("src/dynamics/nonlinear_sys/private/priv_domain.h", "coracpp/expr/enclose")
 PROOF_FILE(
@@ -6424,17 +6412,19 @@ PROOF_FILE("src/global/expr/variable_columns.cpp", "coracpp/expr/build")
 PROOF_FILE("src/global/gram_schmidt.cpp", "coracpp/global/gram_schmidt")
 PROOF_FILE("src/global/horizon_step.h", "coracpp/global/horizon_step")
 PROOF_FILE("src/global/linprog.cpp", "coracpp/global/linprog")
+PROOF_FILE("src/global/linprog_scale_rows.cpp", "coracpp/global/linprog_scale_rows")
 PROOF_FILE("src/global/nearest_interval.cpp", "coracpp/expr/enclose")
 PROOF_FILE("src/global/nearest_interval.h", "coracpp/expr/enclose")
 PROOF_FILE("src/global/plot/plot.cpp", "specification/specification/plot")
 PROOF_FILE("src/global/print.cpp", "contSet/contSet/printSet")
 PROOF_FILE("src/global/priv_linprog_certify.cpp", "coracpp/global/linprog_certify")
 PROOF_FILE("src/global/priv_linprog_simplex.cpp", "coracpp/global/linprog_simplex")
+PROOF_FILE("src/global/priv_linprog_trust.cpp", "coracpp/global/linprog_unchecked")
 PROOF_FILE("src/global/python/bindings/bind_display.cpp", "contSet/contSet/printSet")
 PROOF_FILE(
     "src/global/python/bindings/bind_rl.cpp",
     "nn/agentDDPG/saveobj nn/agentRL/agentRL nn/agentTD3/saveobj")
-PROOF_FILE("src/global/scalar_interval.h", "coracpp/global/float_primitives")
+PROOF_FILE("src/global/scalar_interval.h", "coracpp/global/scalar_interval")
 PROOF_FILE("src/global/sparse_matrix/augment_column.cpp", "coracpp/global/sparse_matrix")
 PROOF_FILE("src/global/sparse_matrix/basic.cpp", "coracpp/global/sparse_matrix")
 PROOF_FILE("src/global/sparse_matrix/host_dense.cpp", "coracpp/global/sparse_matrix")

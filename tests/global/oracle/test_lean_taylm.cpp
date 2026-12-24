@@ -20,7 +20,7 @@
 // ORACLE: contSet/@taylm/power.m
 // ORACLE: contSet/@taylm/mpower.m
 // ORACLE: contSet/@taylm/interval.m
-// ORACLE: coracpp/taylm/from_sets
+// CORA.cpp: coracpp/taylm/from_sets
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 

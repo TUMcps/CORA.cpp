@@ -29,7 +29,7 @@
 // Reviewed:      ---
 
 // CORA.cpp only: CORA computes these with its interval class; here a host type serves the callers
-// CORA.cpp: coracpp/global/float_primitives
+// CORA.cpp: coracpp/global/scalar_interval
 
 #pragma once
 

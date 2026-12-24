@@ -11,7 +11,7 @@
 // Last update:   ---
 // Reviewed:      ---
 
-// ORACLE: coracpp/nonlinDASys/hessian_enclosure
+// CORA.cpp: coracpp/nonlinDASys/hessian_enclosure
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 

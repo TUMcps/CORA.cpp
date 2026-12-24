@@ -12,8 +12,9 @@
 // Last update:   ---
 // Reviewed:      ---
 
-// ORACLE: coracpp/expr/build
-// ORACLE: coracpp/expr/diff
+// CORA.cpp: coracpp/expr/build
+// CORA.cpp: coracpp/expr/diff
+// ORACLE: coracpp/nonlinearSys/derivative_rules
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 

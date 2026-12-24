@@ -27,6 +27,7 @@
 
 // CORA.cpp only: CORA substitutes with MATLAB's symbolic subs
 // CORA.cpp: coracpp/expr/substitute
+// CORALean: Global/ExprSubstituteFloat.lean: the composition where no fold rounds
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 

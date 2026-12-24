@@ -14,6 +14,7 @@
 
 // CORA.cpp only: the float definitions of CORALean's MatExp.
 // CORA.cpp: coracpp/global/float_primitives
+// CORALean: ContDynamics/LinearSys/MatExp/Operations, ContSet/Interval/Float/Operations
 
 #pragma once
 

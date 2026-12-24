@@ -28,6 +28,7 @@
 
 // CORA.cpp only: CORA applies the function handle of the dynamics to the taylm objects directly
 // CORA.cpp: coracpp/taylm/evaluate
+// CORALean: ContDynamics/NonlinearSys/Operations/DynExprEvalTaylm.lean
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
