@@ -212,7 +212,7 @@ std::pair<Vec, Vec> aux_map_rows(const Mat &C, const Mat &R, const Vec &reach, c
     const auto dot = [&](std::size_t i, auto column) {
         double sum = 0;
         for (std::size_t k = n; k-- > 0;) {
-            sum = priv_float_mul(C[i * n + k], column(k)) + sum;
+            sum = C[i * n + k] * column(k) + sum;
         }
         return sum;
     };
@@ -224,7 +224,7 @@ std::pair<Vec, Vec> aux_map_rows(const Mat &C, const Mat &R, const Vec &reach, c
         }
         double box = 0;
         for (std::size_t k = n; k-- > 0;) {
-            box = priv_float_mul(R[i * n + k], reach[k]) + box;
+            box = R[i * n + k] * reach[k] + box;
         }
         G_out[(h + i) * m + i] = box;
     }

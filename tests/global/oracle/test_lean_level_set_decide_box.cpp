@@ -133,6 +133,12 @@ int main() {
         for (const LevelSet &s : {LevelSet::empty(2), LevelSet::inf(2)}) {
             aux_compare("empty or all", s.equations(), s.comp_ops(), {-1, 2}, {0, 3});
         }
+        // a constraint of a state that the set has not
+        test::check(test::throws([] {
+                        LevelSet(std::vector<Expr>{Expr::var(2) - 1.0}, 2,
+                                 std::vector<CompOp>{CompOp::le});
+                    }),
+                    "a state beyond the states");
         // not defined on the box: no range
         aux_compare("log of 0", {log(x) - y}, {CompOp::le}, {-1, -1}, {1, 1});
         aux_compare("divisor of 0", {y / x}, {CompOp::le}, {-1, -1}, {1, 1});

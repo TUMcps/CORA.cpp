@@ -194,6 +194,15 @@
   "coracpp/neuralNetwork/crown_bounds": {
    "description": "CROWN bounds of the inputs of the activation layers, for the zonotope"
   },
+  "coracpp/neuralNetwork/backward_bounds": {
+   "description": "CROWN's lower bounds of rows of the output or of a layer's input, back over a recorded zonotope"
+  },
+  "coracpp/neuralNetwork/slope_steps": {
+   "description": "The lower slopes of the ReLUs' lines: their start, the line at a slope, the steps and the bound they return"
+  },
+  "coracpp/neuralNetwork/zonotope_gradients": {
+   "description": "The gradients of a recorded zonotope and the sensitivity, which verify's choices read"
+  },
   "coracpp/neuralNetwork/crown_same_forms": {
    "description": "The copies among a product's operands, of which CROWN bounds one"
   },
@@ -538,6 +547,16 @@
    ],
    "reason": "The choice of the cut only decides where verify splits: CORALean's verifySplitFloat is sound for any dimension, so a poor choice costs time",
    "checked_by": "contDynamics/neurNetContrSys/verify"
+  },
+  {
+   "rows": [
+    "coracpp/neuralNetwork/verify_split_heuristics"
+   ],
+   "files": [
+    "src/nn/neural_network/private/priv_verify_heuristics.cpp"
+   ],
+   "reason": "The heuristics only choose which inputs or neurons verify splits and which inputs get a generator of their own; the others stay in the set as an error. The loop of verify cuts the set at the chosen places, and its pieces cover the set for any choice (theorem verify_children_cover), so a poor choice costs time and cannot make a verdict wrong",
+   "checked_by": "coracpp/neuralNetwork/verify_loop"
   }
  ],
  "excluded": [

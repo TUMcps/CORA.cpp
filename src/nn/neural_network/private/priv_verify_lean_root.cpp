@@ -94,6 +94,7 @@ bool ConZonotopeBounding::aux_lean_root(const NnProblem &problem,
             stats["lean_root_factors"] = double(out.G.shape()[1]);
             // every polytope of the interval's case excluded by the zonotope's margins
             const Tensor lower = aux_margins(out);
+            priv_record_lean_root(ci, lower);
             stats["lean_root_margin"] = lower.max(2).min().item();
             if (!(aux_excluded_lower(lower, ci).min().item() > 0)) {
                 return false;

@@ -2,8 +2,8 @@
 //
 // At nearest the interval matrices of the series are points: a box scaled by a point, a product of
 // points and a sum of points have equal bounds. So the powers and the series are computed on plain
-// (n, n) arrays, each product as the corner hull of the interval product would be (a NaN corner,
-// 0 * Inf, is 0), and the boxes are formed where the bounds differ. [e^{A dt}] is the exception:
+// (n, n) arrays, each product as the corner hull of the interval product would be, but that a NaN
+// corner (0 * Inf) stays, and the boxes are formed where the bounds differ. [e^{A dt}] differs:
 // its squarings multiply true intervals (the remainder box), as interval matrix products.
 //
 // The step is the closed form of the one that evaluates the matrix exponential and A^-1.
@@ -77,7 +77,7 @@ int aux_small_tail_order(double x, int eta) {
 Mat aux_magnitude_scaled(const Tensor &A, double dt) {
     Mat B = A.abs().data();
     for (double &x : B) {
-        x = priv_float_mul(dt, x);
+        x = dt * x;
     }
     return B;
 }

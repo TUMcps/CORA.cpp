@@ -28,6 +28,8 @@
 
 // CORA.cpp only: relu-bab (CORA has none)
 // CORA.cpp: coracpp/neuralNetwork/verify_relu_bab
+// CORALean: NN/Theorems/WeakDualBoundLe.lean (weakDualBound_le), FrozenNetReluBabVerified.lean
+// CORALean: (reluBab_verified), at any slopes and multipliers
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 

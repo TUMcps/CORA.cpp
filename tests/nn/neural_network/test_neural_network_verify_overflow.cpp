@@ -5,8 +5,8 @@
 // one that is not a number. The networks are dense, residual, max pooling and convolutional ones;
 // the strategies include the presets' remembered splits, relu-bab and CROWN's windows. The
 // conzonotope refinement counts such children (nonfinite_children) instead of taking them as empty,
-// and it ends. The same networks with small weights, and an unsafe set out of reach, are still
-// verified.
+// and it ends. A set that has no lines (exp) and a batch cut off by the time stay open. The same
+// networks with small weights, and an unsafe set out of reach, are still verified.
 
 // Authors:       Claude Opus 5.6
 // Written:       22-December-2026
@@ -20,6 +20,7 @@
 #include "cora/global/tensor/tensor.h"
 #include "cora/nn/layer/layer.h"
 #include "cora/nn/layer/linear/conv2d.h"
+#include "cora/nn/layer/nonlinear/exp.h"
 #include "cora/nn/layer/nonlinear/max_pool2d.h"
 #include "cora/nn/layer/nonlinear/relu.h"
 #include "cora/nn/neural_network/neural_network.h"
@@ -247,6 +248,66 @@ void nonfinite_children() {
     }
 }
 
+/// Children cut into eight pieces, where a row of the unsafe set is infinite: it bounds nothing. At
+/// d / inf = 0 it would leave the pieces beside x = 0 only, and the set at x in [1, 1.7] is lost.
+void infinite_rows() {
+    const Case c{"rows",           {{{1e308}, 1, 1, Activation::identity}}, {-4}, {4}, {-1, 1},
+                 {-1e308, 1.7e308}};
+    for (const std::string order : {"cora", "coralean"}) {
+        NnVerifyOptions o = cora_vnncomp_options("overflow");
+        o.fourier_motzkin_order = order;
+        o.falsification_order = "bound-first";
+        o.bab_falsification_method = "center";
+        o.max_verif_iter = kIterations;
+        o.num_splits = 8;
+        o.num_dimensions = 1;
+        const NnVerifyResult r = aux_network(c).verify(aux_property(c), 1.0, o);
+        check(r.status != "unsat", order + ": an infinite row bounds nothing");
+    }
+}
+
+/// A set whose propagation has no lines, exp beyond the float range, stays open: not verified,
+/// though no set is left in the queue.
+void out_of_range() {
+    const NeuralNetwork net(
+        {{Tensor({{1.0}}), Tensor({0.0})}, Exp(), {Tensor({{1.0}}), Tensor({0.0})}});
+    // y = exp(x) <= 2 is reached at x = 0, and by no center of the interval
+    const Case c{"exp", {}, {-1000}, {1001}, {1, -1}, {2, -0.5}};
+    NnVerifyOptions o = cora_vnncomp_options("overflow");
+    o.falsification_order = "bound-first";
+    o.max_verif_iter = kIterations;
+    const NnVerifyResult r = net.verify(aux_property(c), kOpen, o);
+    check(r.stats.count("out_of_range_sets") > 0, "exp: a set beyond the float range is counted");
+    check(r.status != "unsat", "exp: such a set is not verified");
+}
+
+/// A run that ends within a batch verifies nothing: at every time limit up to that of a full batch
+/// an unsafe set that is reached is not "unsat".
+void out_of_time() {
+    // y = |x_1| + ... + |x_n| by 2 n ReLUs and more of them that cancel: slow, and open at the root
+    const int64_t n = 60, m = 8 * n;
+    Vec W(std::size_t(m * n), 0.0), w(std::size_t(m), 0.0);
+    for (int64_t i = 0; i < m; ++i) {
+        W[std::size_t(i * n + i % n)] = (i / n) % 2 == 0 ? 1.0 : -1.0;
+        w[std::size_t(i)] = i < 2 * n ? 1.0 : (i / n) % 4 < 2 ? 0.5 : -0.5;
+    }
+    const NeuralNetwork net({{Tensor::from_data(W, {m, n}), Tensor::zeros({m})},
+                             ReLU(),
+                             {Tensor::from_data(w, {1, m}), Tensor::zeros({1})}});
+    const Case c{"time", {}, Vec(std::size_t(n), -1.0), Vec(std::size_t(n), 1.1), {1}, {0.5}};
+    NnVerifyOptions o = cora_vnncomp_options("overflow");
+    o.falsification_order = "bound-first";
+    o.bab_falsification_method = "center";
+    o.max_verif_iter = 2;
+    const double start = now_seconds();
+    net.verify(aux_property(c), kDecided, o);
+    const double full = now_seconds() - start;
+    for (int i = 1; i <= 40; ++i) {
+        const NnVerifyResult r = net.verify(aux_property(c), full * double(i) / 40.0, o);
+        check(r.status != "unsat", "a run out of time verifies nothing");
+    }
+}
+
 /// The affine forms of the crossing neurons: not applicable where a center overflows.
 void affine_table() {
     for (const double big : {1.0, 1e308}) {
@@ -298,6 +359,9 @@ int main() {
     test::for_each_backend([](const std::string &) {
         overflowing_cases();
         nonfinite_children();
+        infinite_rows();
+        out_of_range();
+        out_of_time();
         affine_table();
         finite_cases();
     });

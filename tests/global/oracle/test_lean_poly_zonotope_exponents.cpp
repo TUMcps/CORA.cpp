@@ -107,6 +107,11 @@ int main() {
     if (!oracle::available()) {
         return 0;
     }
+    // two exponent columns with one hash are still two columns
+    const MergedColumns two = priv_merge_columns(
+        Tensor({{1.0, 0.0}, {0.0, 1.0}}), {{636, 1798263957, 0}, {186, 1798267537, 76980662}});
+    test::check(two.G.shape()[0] == 2 && two.E.size() == 2,
+                "a collision of the hash merges nothing");
 
     // the merge of equal columns in the order of the hash, on every branch
     oracle::run("polyZonotope.constructor", [](oracle::Random &rnd) {

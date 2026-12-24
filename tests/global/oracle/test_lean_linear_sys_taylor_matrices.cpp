@@ -19,9 +19,12 @@
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/dynamics/linear_sys/linear_sys.h"
+#include "cora/dynamics/nonlinear_sys/nonlinear_sys.h"
+#include "cora/global/expr.h"
 #include "cora/global/oracle/linear_sys.h"
 #include "cora/global/tensor/tensor.h"
 #include "dynamics/linear_sys/private/priv_closed_form_step.h"
+#include "dynamics/linear_sys/private/priv_float_step.h"
 #include "oracle_testing.h"
 #include "testing.h"
 
@@ -88,6 +91,53 @@ void aux_compare_cora(const std::string &name, const Tensor &A, double dt, int e
                         theirs->G);
 }
 
+/// A dt = -1 as for A = -1, dt = 1, but A^2 overflows and dt^2 underflows: the order-2 terms are
+/// 0 * Inf, NaN as in CORALean; read as 0 they left [F] too small.
+void aux_overflow() {
+    const Tensor A({{-1e200}});
+    const std::optional<EntrywiseCorrections> mine = priv_squaring_corrections(A, 1e-200, 4);
+    test::check(mine.has_value(), "overflow: admissible");
+    const auto nan = [](const Tensor &T) { return std::isnan(T.data().at(0)); };
+    test::check(nan(mine->F.inf()) && nan(mine->F.sup()), "overflow: [F] is NaN");
+    test::check(nan(mine->G.inf()) && nan(mine->G.sup()), "overflow: [G] is NaN");
+    test::check(nan(LinearSys(A).correction_matrix_state(1e-200, 4).inf()),
+                "overflow: correction_matrix_state is NaN");
+    // the oracle's entries are no numbers, which the comparison refuses
+    bool refused = false;
+    try {
+        const auto theirs = lean::LinearSys(A).taylor_matrices_cora(1e-200, 4);
+        test::oracle::check("overflow F", mine->F, theirs->F);
+    } catch (const Error &) {
+        refused = true;
+    }
+    test::check(refused, "overflow: the oracle's [F] holds no number");
+    // the float step of the linearization takes its terms from the same products
+    const cora::sets::Zonotope V(Tensor({1.0}), Tensor::zeros({1, 1})),
+        R(Tensor({1.0}), Tensor({{0.5}}));
+    const FloatStep step = FloatStepper(A, 1e-200, 4).step(Tensor({0.0}), V, R, 10);
+    test::check(nan(step.first.center()), "overflow: the float step is NaN");
+    // and no run returns a set
+    test::check(test::throws([&] {
+                    LinearSys(A).reach(ReachProblem<>{.initial_set = R, .t_final = 1e-200},
+                                       alg::Standard{.time_step = 1e-200});
+                }),
+                "overflow: the reach of the linear system fails");
+    const NonlinearSys f(
+        [](const std::vector<tensor::Expr> &x, const std::vector<tensor::Expr> &) {
+            return std::vector<tensor::Expr>{x[0] * -1e200};
+        },
+        1, 0);
+    for (const auto linear_step : {alg::LinearStep::coralean, alg::LinearStep::closed_form}) {
+        alg::Linearization options;
+        options.time_step = 1e-200;
+        options.linear_step = linear_step;
+        test::check(test::throws([&] {
+                        f.reach(ReachProblem<>{.initial_set = R, .t_final = 1e-200}, options);
+                    }),
+                    "overflow: the reach of the nonlinear system fails");
+    }
+}
+
 /// The sizes of the sweeps: two to four states, and six in the long tier (the oracle takes most of
 /// the test's two minutes for them).
 std::vector<int64_t> aux_sizes() {
@@ -121,6 +171,7 @@ int main() {
         aux_compare_cora("cora self-test", Tensor({{-1.0, 0.0}, {0.5, -2.0}}), 0.25, 4);
         aux_compare_cora("cora nilpotent",
                          Tensor({{0.0, 1.0, 0.0}, {0.0, 0.0, 1.0}, {0.0, 0.0, 0.0}}), 0.125, 2);
+        aux_overflow();
         aux_compare_cora("cora zero", Tensor({{0.0, 0.0}, {0.0, 0.0}}), 0.1, 3);
         aux_compare_cora("cora fixture 9003", Tensor({{-1000.0, 0.0}, {0.5, -2.0}}), 0.015625, 4);
         // stiff: |A| dt up to about 40 (beyond about 700 e^{|A| dt} is out of the doubles' range)

@@ -242,6 +242,7 @@ PROOF_OP(
     "nothing to prove: an accessor or a query of the stored data: nothing computed",
     "",
     "")
+PROOF_OP("conZonotope.dualBound", proven, "", "CORALean.Float.ConZonotope.dualBound_le", "")
 PROOF_OP(
     "conZonotope.empty",
     proven,
@@ -1518,6 +1519,12 @@ PROOF_OP(
     "CORALean.Float.HeldChain.backprop_toReal_outer",
     "")
 PROOF_OP(
+    "neuralNetwork.backwardBound",
+    proven,
+    "",
+    "CORALean.Float.CrownNet.withNode_backwardBound_le",
+    "")
+PROOF_OP(
     "neuralNetwork.castWeights",
     unproven,
     "the handler rounds the weights to the dtype inline; no definition or theorem",
@@ -1567,6 +1574,12 @@ PROOF_OP(
     "CORALean.Float.GraphNet.evaluateGraph_containsAt;CORALean.Float.GraphNet.evaluateGraph_"
     "encloses;CORALean.Float.GraphNet.maxPool_encloses;CORALean.Float.GraphNet.productSum_"
     "encloses",
+    "")
+PROOF_OP(
+    "neuralNetwork.evaluatePoint",
+    proven,
+    "",
+    "CORALean.Float.NamedNet.evaluateBox_encloses",
     "")
 PROOF_OP(
     "neuralNetwork.evaluateTaylm",
@@ -1630,6 +1643,12 @@ PROOF_OP(
     "",
     "")
 PROOF_OP(
+    "neuralNetwork.isCounterexample",
+    proven,
+    "",
+    "CORALean.Float.NamedNet.violatesAt_sound",
+    "")
+PROOF_OP(
     "neuralNetwork.normalForm",
     conditional,
     "`Float.WeightNetwork.normalForm_encloses` assumes `N.Encloses N'`; `WeightLayer.Encloses` "
@@ -1671,6 +1690,13 @@ PROOF_OP(
     "`aux_reluSlope`); the theorem assumes `c.Encloses r`, whose `act` case needs "
     "`EnclosesScalar` for those boxes, which no proof gives; ReLU is not smooth",
     "",
+    "")
+PROOF_OP(
+    "neuralNetwork.verifyCases",
+    proven,
+    "",
+    "CORALean.Float.SetBasedNet.holdsOnBoxes_of_outerBox;CORALean.Float.SetBasedNet."
+    "holdsOnBoxes_of_caseChunks",
     "")
 PROOF_OP(
     "neuralNetwork.verifyCrownBab",
@@ -1759,6 +1785,12 @@ PROOF_OP(
     "CORALean.groupSortFloat_perm;CORALean.groupSortFloat_sorted",
     "")
 PROOF_OP("nnLayer.mergeBuckets", proven, "", "CORALean.ActivationKind.mergeValues_iff", "")
+PROOF_OP(
+    "nnLayer.productBackward",
+    proven,
+    "",
+    "CORALean.productLineBackward_le;CORALean.productSetPlaneBackward_le",
+    "")
 PROOF_OP("nnLayer.productLine", proven, "", "CORALean.productLine_encloses", "")
 PROOF_OP("nnLayer.productPlanes", proven, "", "CORALean.productSetPlane_holds", "")
 PROOF_OP(
@@ -1773,6 +1805,7 @@ PROOF_OP(
     "reluRelaxation_encloses;CORALean.floorRelaxation_encloses;CORALean."
     "sigmoidSecantRelaxation_encloses;CORALean.tanhSecantRelaxation_encloses",
     "")
+PROOF_OP("nnLayer.softmaxSumBounds", proven, "", "CORALean.softmaxSumBounds_encloses", "")
 PROOF_OP("nnLayer.softmaxUpperLine", proven, "", "CORALean.softmaxUpperLine_holds", "")
 PROOF_OP(
     "nonlinDASys.reach",
@@ -4603,12 +4636,29 @@ PROOF_ROW("coracpp/neurNetContrSys/time_grid", "", "neurNetContrSys.reach", "")
 PROOF_ROW(
     "coracpp/neuralNetwork/activation_slopes",
     "",
-    "neuralNetwork.backprop neuralNetwork.evaluateGraph",
+    "neuralNetwork.backprop neuralNetwork.evaluateGraph neuralNetwork.evaluatePoint nnLayer."
+    "softmaxSumBounds",
+    "")
+PROOF_ROW(
+    "coracpp/neuralNetwork/backward_bounds",
+    "",
+    "conZonotope.dualBound neuralNetwork.backwardBound nnLayer.evaluateZonotope nnLayer."
+    "productLine nnLayer.relaxation nnLayer.softmaxSumBounds",
+    "")
+PROOF_ROW(
+    "coracpp/neuralNetwork/crown_bab",
+    "",
+    "neuralNetwork.verifyCrownBab neuralNetwork.verifyZonotack",
     "")
 PROOF_ROW(
     "coracpp/neuralNetwork/evaluate_points",
     "",
-    "neuralNetwork.backprop neuralNetwork.evaluateGraph",
+    "neuralNetwork.backprop neuralNetwork.evaluateGraph neuralNetwork.evaluatePoint",
+    "")
+PROOF_ROW(
+    "coracpp/neuralNetwork/floor_line",
+    "",
+    "neuralNetwork.evaluate nnLayer.evaluateZonotope nnLayer.relaxation",
     "")
 PROOF_ROW("coracpp/neuralNetwork/layer_pairs", "", "neuralNetwork.evaluate", "")
 PROOF_ROW(
@@ -4619,7 +4669,8 @@ PROOF_ROW(
 PROOF_ROW(
     "coracpp/neuralNetwork/product_planes",
     "",
-    "nnLayer.productPlanes nnLayer.softmaxUpperLine",
+    "neuralNetwork.backwardBound nnLayer.productBackward nnLayer.productPlanes nnLayer."
+    "softmaxUpperLine",
     "")
 PROOF_ROW(
     "coracpp/neuralNetwork/reciprocal_layer",
@@ -4630,7 +4681,8 @@ PROOF_ROW("coracpp/neuralNetwork/sign_layer", "", "neuralNetwork.evaluate nnLaye
 PROOF_ROW(
     "coracpp/neuralNetwork/softmax_upper_line",
     "",
-    "nnLayer.productPlanes nnLayer.softmaxUpperLine",
+    "neuralNetwork.backwardBound nnLayer.productBackward nnLayer.productPlanes nnLayer."
+    "softmaxUpperLine",
     "")
 PROOF_ROW(
     "coracpp/neuralNetwork/split_memory",
@@ -4638,7 +4690,34 @@ PROOF_ROW(
     "neuralNetwork.verifyCrownBab neuralNetwork.verifyReluBab neuralNetwork.verifyZonotack",
     "")
 PROOF_ROW("coracpp/neuralNetwork/trig_lines", "", "nnLayer.relaxation", "")
+PROOF_ROW(
+    "coracpp/neuralNetwork/verify_bounding",
+    "",
+    "neuralNetwork.verifyCrownBab neuralNetwork.verifyZonotack",
+    "")
+PROOF_ROW(
+    "coracpp/neuralNetwork/verify_case_chunks",
+    "",
+    "neuralNetwork.isCounterexample neuralNetwork.verifyCases",
+    "")
+PROOF_ROW(
+    "coracpp/neuralNetwork/verify_loop",
+    "",
+    "neuralNetwork.isCounterexample neuralNetwork.verifyCrownBab neuralNetwork.verifyZonotack",
+    "")
+PROOF_ROW(
+    "coracpp/neuralNetwork/verify_points",
+    "",
+    "neuralNetwork.isCounterexample neuralNetwork.verifyCases",
+    "")
+PROOF_ROW(
+    "coracpp/neuralNetwork/verify_problem",
+    "",
+    "neuralNetwork.isCounterexample neuralNetwork.verifyCases",
+    "")
+PROOF_ROW("coracpp/neuralNetwork/verify_relu_bab", "", "neuralNetwork.verifyReluBab", "")
 PROOF_ROW("coracpp/neuralNetwork/verify_split_heuristics", "", "neuralNetwork.verifyHeuristic", "")
+PROOF_ROW("coracpp/neuralNetwork/zono_bounds_line", "", "nnLayer.relaxation", "")
 PROOF_ROW("coracpp/neuralNetwork/zono_lines", "", "nnLayer.relaxation", "")
 PROOF_ROW(
     "coracpp/nonlinDASys/derivative_evaluation",
@@ -4835,8 +4914,8 @@ PROOF_ROW(
 PROOF_ROW(
     "nn/layers/computeApproxPoly",
     "",
-    "neuralNetwork.evaluate neuralNetwork.evaluateTaylm nnLayer.evaluateZonotope taylm."
-    "constant taylm.fromRange",
+    "neuralNetwork.evaluate neuralNetwork.evaluateTaylm nnLayer.evaluateZonotope nnLayer."
+    "relaxation taylm.constant taylm.fromRange",
     "")
 PROOF_ROW("nn/layers/evaluateConZonotope", "", "neuralNetwork.evaluateConZonotope", "")
 PROOF_ROW(
@@ -4849,14 +4928,18 @@ PROOF_ROW("nn/layers/evaluateTaylm", "", "neuralNetwork.evaluateTaylm", "")
 PROOF_ROW(
     "nn/layers/evaluateZonotopeBatch",
     "",
-    "neuralNetwork.evaluate neuralNetwork.evaluateGraph",
+    "neuralNetwork.evaluate neuralNetwork.evaluateGraph nnLayer.softmaxSumBounds",
     "")
 PROOF_ROW("nn/layers/findRegionPolys", "", "nnLayer.findRegionPolys", "")
 PROOF_ROW("nn/layers/getMergeBuckets", "", "nnLayer.mergeBuckets", "")
 PROOF_ROW("nn/layers/nnActivationLayer", "", "neuralNetwork.evaluate", "")
 PROOF_ROW("nn/layers/nnAvgPool2DLayer", "", "neuralNetwork.evaluate", "")
 PROOF_ROW("nn/layers/nnBatchNormLayer", "", "neuralNetwork.evaluate", "")
-PROOF_ROW("nn/layers/nnCompositeLayer", "", "neuralNetwork.evaluateGraph", "")
+PROOF_ROW(
+    "nn/layers/nnCompositeLayer",
+    "",
+    "neuralNetwork.evaluateGraph nnLayer.softmaxSumBounds",
+    "")
 PROOF_ROW("nn/layers/nnConv2DLayer", "", "neuralNetwork.evaluate nnLayer.evaluateZonotope", "")
 PROOF_ROW(
     "nn/layers/nnConvTranspose2DLayer",
@@ -4864,17 +4947,25 @@ PROOF_ROW(
     "neuralNetwork.evaluate nnLayer.evaluateZonotope",
     "")
 PROOF_ROW("nn/layers/nnElementwiseAffineLayer", "", "neuralNetwork.evaluate", "")
-PROOF_ROW("nn/layers/nnExpLayer", "", "neuralNetwork.evaluate nnLayer.evaluateZonotope", "")
+PROOF_ROW(
+    "nn/layers/nnExpLayer",
+    "",
+    "neuralNetwork.evaluate nnLayer.evaluateZonotope nnLayer.relaxation",
+    "")
 PROOF_ROW("nn/layers/nnGeneratorReductionLayer", "", "nnLayer.generatorReduction", "")
 PROOF_ROW("nn/layers/nnGroupSortLayer", "", "nnLayer.groupSort", "")
 PROOF_ROW("nn/layers/nnIdentityLayer", "", "neuralNetwork.evaluate", "")
-PROOF_ROW("nn/layers/nnInvSqrtRootLayer", "", "neuralNetwork.evaluate nnLayer.evaluateZonotope", "")
+PROOF_ROW(
+    "nn/layers/nnInvSqrtRootLayer",
+    "",
+    "neuralNetwork.evaluate nnLayer.evaluateZonotope nnLayer.relaxation",
+    "")
 PROOF_ROW("nn/layers/nnLayer", "", "neuralNetwork.evaluate nnLayer.evaluateZonotope", "")
 PROOF_ROW(
     "nn/layers/nnLeakyReLULayer",
     "no C++ layer is a leaky ReLU: the ONNX loader rewrites it into a ReLU and a linear map, "
     "priv_activation_poly.cpp holds the order-k fit of the ReLU only",
-    "neuralNetwork.evaluate nnLayer.evaluateZonotope",
+    "neuralNetwork.evaluate nnLayer.evaluateZonotope nnLayer.relaxation",
     "")
 PROOF_ROW(
     "nn/layers/nnLinearLayer",
@@ -4882,20 +4973,48 @@ PROOF_ROW(
     "neuralNetwork.backpropZonotopeBatch neuralNetwork.evaluate nnLayer.backpropZonotopeBatch",
     "")
 PROOF_ROW("nn/layers/nnLipConstrLinearLayer", "", "neuralNetwork.evaluate", "")
-PROOF_ROW("nn/layers/nnMaxPool2DLayer", "", "neuralNetwork.evaluateGraph", "")
-PROOF_ROW("nn/layers/nnReLULayer", "", "neuralNetwork.evaluate nnLayer.evaluateZonotope", "")
+PROOF_ROW(
+    "nn/layers/nnMaxPool2DLayer",
+    "",
+    "neuralNetwork.evaluateGraph nnLayer.softmaxSumBounds",
+    "")
+PROOF_ROW(
+    "nn/layers/nnReLULayer",
+    "",
+    "neuralNetwork.evaluate nnLayer.evaluateZonotope nnLayer.relaxation",
+    "")
 PROOF_ROW("nn/layers/nnReshapeLayer", "", "neuralNetwork.evaluate nnLayer.evaluateZonotope", "")
-PROOF_ROW("nn/layers/nnRootLayer", "", "neuralNetwork.evaluate nnLayer.evaluateZonotope", "")
-PROOF_ROW("nn/layers/nnSShapeLayer", "", "neuralNetwork.evaluate nnLayer.evaluateZonotope", "")
+PROOF_ROW(
+    "nn/layers/nnRootLayer",
+    "",
+    "neuralNetwork.evaluate nnLayer.evaluateZonotope nnLayer.relaxation",
+    "")
+PROOF_ROW(
+    "nn/layers/nnSShapeLayer",
+    "",
+    "neuralNetwork.evaluate nnLayer.evaluateZonotope nnLayer.relaxation",
+    "")
 PROOF_ROW(
     "nn/layers/nnSigmoidLayer",
     "",
     "neuralNetwork.evaluate nnLayer.evaluateZonotope nnLayer.relaxation",
     "")
-PROOF_ROW("nn/layers/nnSoftPlusLayer", "", "neuralNetwork.evaluate nnLayer.evaluateZonotope", "")
-PROOF_ROW("nn/layers/nnSoftmaxLayer", "", "neuralNetwork.evaluate nnLayer.evaluateZonotope", "")
+PROOF_ROW(
+    "nn/layers/nnSoftPlusLayer",
+    "",
+    "neuralNetwork.evaluate nnLayer.evaluateZonotope nnLayer.relaxation",
+    "")
+PROOF_ROW(
+    "nn/layers/nnSoftmaxLayer",
+    "",
+    "neuralNetwork.evaluate nnLayer.evaluateZonotope nnLayer.relaxation",
+    "")
 PROOF_ROW("nn/layers/nnSquareLayer", "", "neuralNetwork.evaluate nnLayer.evaluateZonotope", "")
-PROOF_ROW("nn/layers/nnTanhLayer", "", "neuralNetwork.evaluate nnLayer.evaluateZonotope", "")
+PROOF_ROW(
+    "nn/layers/nnTanhLayer",
+    "",
+    "neuralNetwork.evaluate nnLayer.evaluateZonotope nnLayer.relaxation",
+    "")
 PROOF_ROW(
     "nn/neuralNetwork/backprop",
     "",
@@ -4924,7 +5043,8 @@ PROOF_ROW("nn/neuralNetwork/computeReducedNetwork", "", "neuralNetwork.computeRe
 PROOF_ROW(
     "nn/neuralNetwork/evaluate",
     "",
-    "neuralNetwork.evaluate neuralNetwork.evaluateTaylm nnLayer.evaluateZonotope",
+    "neuralNetwork.evaluate neuralNetwork.evaluateGraph neuralNetwork.evaluatePoint "
+    "neuralNetwork.evaluateTaylm nnLayer.evaluateZonotope",
     "")
 PROOF_ROW(
     "nn/neuralNetwork/evaluateZonotopeBatch",
@@ -4934,7 +5054,7 @@ PROOF_ROW(
 PROOF_ROW(
     "nn/neuralNetwork/evaluateZonotopeBatch_",
     "",
-    "neuralNetwork.evaluate neuralNetwork.evaluateGraph",
+    "neuralNetwork.evaluate neuralNetwork.evaluateGraph nnLayer.softmaxSumBounds",
     "")
 PROOF_ROW(
     "nn/neuralNetwork/evaluate_",
@@ -7009,6 +7129,9 @@ PROOF_FILE(
     "src/nn/neural_network/private/priv_verify_zonotack.h",
     "coracpp/neuralNetwork/verify_loop")
 PROOF_FILE(
+    "src/nn/neural_network/private/priv_zono_backward.cpp",
+    "coracpp/neuralNetwork/backward_bounds")
+PROOF_FILE(
     "src/nn/neural_network/private/priv_zono_batch.cpp",
     "nn/layers/computeApproxPoly nn/layers/evaluateZonotopeBatch nn/neuralNetwork/"
     "evaluateZonotopeBatch_ nn/neuralNetwork/prepareForZonoBatchEval")
@@ -7020,9 +7143,15 @@ PROOF_FILE(
     "src/nn/neural_network/private/priv_zono_bounds.cpp",
     "coracpp/neuralNetwork/crown_bounds")
 PROOF_FILE(
+    "src/nn/neural_network/private/priv_zono_gradients.cpp",
+    "coracpp/neuralNetwork/zonotope_gradients nn/neuralNetwork/backpropZonotopeBatch")
+PROOF_FILE(
     "src/nn/neural_network/private/priv_zono_line_jacobians.cpp",
     "coracpp/neuralNetwork/zono_line_jacobians")
 PROOF_FILE("src/nn/neural_network/private/priv_zono_lines.cpp", "coracpp/neuralNetwork/zono_lines")
+PROOF_FILE(
+    "src/nn/neural_network/private/priv_zono_slopes.cpp",
+    "coracpp/neuralNetwork/slope_steps")
 PROOF_FILE(
     "src/nn/neural_network/private/priv_zono_split_memory.cpp",
     "coracpp/neuralNetwork/split_memory nn/neuralNetwork/verify")

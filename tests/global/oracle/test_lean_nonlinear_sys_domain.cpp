@@ -32,6 +32,7 @@
 #include "cora/sets/poly_zonotope/poly_zonotope.h"
 #include "cora/sets/zonotope/zonotope.h"
 #include "dynamics/nonlinear_sys/private/priv_adaptive.h"
+#include "dynamics/nonlinear_sys/private/priv_domain.h"
 #include "oracle_testing.h"
 #include "testing.h"
 
@@ -243,6 +244,14 @@ void aux_into_pole() {
                 "a run into the pole fails at the oracle's step");
 }
 
+/// The box [lo, hi] of the one state is refused.
+void aux_refused_box(const std::string &name, const NonlinearSys &sys, double lo, double hi) {
+    const tensor::Range x(Tensor::from_data({lo}, {1, 1}), Tensor::from_data({hi}, {1, 1}));
+    test::check(
+        test::raises([&] { priv_check_domain(sys, x, std::nullopt); }, Error::out_of_domain),
+        name + ": refused");
+}
+
 } // namespace
 
 
@@ -252,6 +261,14 @@ int main() {
     if (!oracle::available()) {
         return 0;
     }
+    // the ends at which a derivative's divisor underflows, and at which a logarithm is not defined
+    aux_refused_box(
+        "x^-4 next to 0",
+        NonlinearSys([](const Vars &x, const Vars &) { return Vars{pow(x[0], -4)}; }, 1, 0), 1e-100,
+        2e-100);
+    aux_refused_box("log from 0",
+                    NonlinearSys([](const Vars &x, const Vars &) { return Vars{log(x[0])}; }, 1, 0),
+                    0.0, 1.0);
     oracle::run("nonlinearSys.linReach", [&](oracle::Random &) {
         aux_step("tan and a division", tan_div(), start(), input(), 0x1p-7);
         aux_step("log, atan, sqrt and x^-2", log_sqrt(), start(), input(), 0x1p-6);

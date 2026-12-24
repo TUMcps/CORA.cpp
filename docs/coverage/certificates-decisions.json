@@ -2598,6 +2598,62 @@
    "theorems": [
     "Float.HPolytope.levelSet_exact"
    ]
+  },
+  "neuralNetwork.backwardBound": {
+   "status": "proven",
+   "reason": "the handler builds a chain of matrices and `crownReluLines` and runs `Float.CrownNet.backwardBound`; `Float.CrownNet.withNode_backwardBound_le`: for a chain traced from a point of the box the bound of a row is at most the row at the output, at any lower slope",
+   "lean": [
+    "Float.CrownNet.backwardBound",
+    "crownReluLines"
+   ],
+   "theorems": [
+    "Float.CrownNet.withNode_backwardBound_le",
+    "crownReluLines_holds"
+   ]
+  },
+  "neuralNetwork.evaluatePoint": {
+   "status": "proven",
+   "reason": "the handler runs `Float.NamedNet.evaluateBox` on the box of the point; `Float.NamedNet.evaluateBox_encloses`: the exact value of the network is in the box of the reply",
+   "lean": [
+    "Float.NamedNet.evaluateBox"
+   ],
+   "theorems": [
+    "Float.NamedNet.evaluateBox_encloses"
+   ]
+  },
+  "neuralNetwork.isCounterexample": {
+   "status": "proven",
+   "reason": "the handler runs `Float.NamedNet.violatesAt`; `Float.NamedNet.violatesAt_sound`: where it is true the point lies in the box of a case and the exact output of the network in a polytope of that case",
+   "lean": [
+    "Float.NamedNet.violatesAt"
+   ],
+   "theorems": [
+    "Float.NamedNet.violatesAt_sound"
+   ]
+  },
+  "neuralNetwork.verifyCases": {
+   "status": "proven",
+   "reason": "the handler runs `Float.SetBasedNet.outerBox` and `Float.SetBasedNet.caseChunks`; `holdsOnBoxes_of_outerBox`: a property proven on the boxes of the reply holds on those of the request, `holdsOnBoxes_of_caseChunks`: one proven on every chunk holds on all cases. `Float.SetBasedNet.innerBox` only says where points are searched: a point counts by `neuralNetwork.isCounterexample`",
+   "lean": [
+    "Float.SetBasedNet.outerBox",
+    "Float.SetBasedNet.caseChunks"
+   ],
+   "theorems": [
+    "Float.SetBasedNet.holdsOnBoxes_of_outerBox",
+    "Float.SetBasedNet.holdsOnBoxes_of_caseChunks"
+   ]
+  },
+  "nnLayer.productBackward": {
+   "status": "proven",
+   "reason": "the handler runs `productLineBackward` per row, with `mix` and `side` `productSetPlaneBackward`; `productLineBackward_le` and `productSetPlaneBackward_le`: the row on the operands with its constant is at most the row on the products, for operands of the zonotope within the bounds `l`, `u` of the request",
+   "lean": [
+    "productLineBackward",
+    "productSetPlaneBackward"
+   ],
+   "theorems": [
+    "productLineBackward_le",
+    "productSetPlaneBackward_le"
+   ]
   }
  },
  "trivial": {

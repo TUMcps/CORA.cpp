@@ -72,6 +72,10 @@ int main() {
         return 0;
     }
     test::oracle::run("global.timeSetdiff", [](Random &rnd) {
+        // a pair of width 0 at the end of the removed times: it stays
+        ExactIntervals point = {{ExactTime(1.0), ExactTime(1.0)}};
+        Times doubles = {{1.0, 1.0}};
+        aux_remove(point, doubles, 0.0, 1.0);
         for (int rep = 0; rep < 4; ++rep) {
             // 1. times on a grid: removals that touch the ends of the pairs
             aux_run(4.0, [&] { return std::floor(rnd.uniform(0.0, 33.0)) * 0.125; });
