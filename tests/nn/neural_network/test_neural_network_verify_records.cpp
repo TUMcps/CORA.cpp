@@ -6,8 +6,9 @@
 // crown-bab with affine-bab (in float64 and with its steps in float32), and relu-bab, whose dual
 // bound returns its multipliers for the record only.
 //
-// On the backend torch, in builds that have it: on eigen two runs without any record already differ
-// in the last bits, so there is nothing to compare.
+// On the backend torch, in builds that have it. On eigen the order of a vectorised sum depends on
+// the alignment of its memory, so the same sum of the same numbers rounds differently from call to
+// call: two runs without any record already differ, and there is nothing to compare.
 
 // Authors:       Claude Opus 5.6
 // Written:       24-December-2026
