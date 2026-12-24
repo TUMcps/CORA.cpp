@@ -174,23 +174,23 @@ void aux_check_crown(oracle::Random &rnd) {
 }
 
 /// affine-bab where a neuron's side is empty by less than its slack (kEmptySide): the second
-/// layer's z = relu(x1) + relu(-x1) + 5e-7 is at least 5e-7 on its affine form, but below 0 on the
-/// bounds of the zonotope, which has no generator of x1. The node of z <= 0 stays then.
+/// layer's z = relu(x2) + relu(-x2) + 5e-7 is at least 5e-7 on its affine form, but below 0 on the
+/// bounds of the zonotope, which has no generator of x2. The node of z <= 0 stays then.
 void aux_check_empty_side() {
     const std::vector<Layer> layers = {
-        {Tensor({{1, 0}, {-1, 0}, {0, 1}}), Tensor({0, 0, 0})},
+        {Tensor({{0, 1}, {0, -1}, {1, 0}}), Tensor({0, 0, 0})},
         {Tensor({{1, 1, 0}, {0, 0, 1}}), Tensor({5e-7, 0.5})},
         {Tensor({{1, 0.5}}), Tensor({0})},
     };
     const NeuralNetwork nn(cora::nn::detail::Pairs{}, layers,
                            {Activation::relu, Activation::relu, Activation::identity});
     NnProperty p;
-    p.lo = Tensor({{-1, -2}});
-    p.hi = Tensor({{1, 2}});
+    p.lo = Tensor({{-2, -1}});
+    p.hi = Tensor({{2, 1}});
     p.poly_case = {0};
     p.A = Tensor({1.0}).reshape({1, 1, 1});
     p.b = Tensor({{0.2}});
-    // the zonotope's bounds, the chords, every node evaluated; one generator, of the wider x2
+    // the zonotope's bounds, the chords, every node evaluated; one generator, of x1
     NnVerifyOptions o = aux_crown_options();
     o.relu_bab_crown_rounds = 0;
     o.affine_bab = true;
