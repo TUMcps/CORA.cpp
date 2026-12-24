@@ -15,6 +15,8 @@
 #include "cora/global/error.h"
 #include "cora/global/rng.h"
 #include "cora/global/settings.h"
+#include "cora/global/tensor/tensor.h"
+#include "cora/global/tensor/tolerance.h"
 #include "cora/sets/ellipsoid/ellipsoid.h"
 #include "cora/sets/polytope/polytope.h"
 #include "testing.h"
@@ -41,8 +43,11 @@ void polytope_known(const std::string &b) {
     check(Capsule(vec({1.0, 2.0})).polytope().contains(vec({1.0, 2.0})), b + ": a point");
     const Capsule segment(vec({1.0, 1.0}), vec({1.0, 1.0}), 0.0);
     const Polytope S = segment.polytope();
-    check(S.contains(vec({1.0, 1.0})) && S.contains(vec({1.9, 1.9})) &&
-              !S.contains(vec({1.0, 1.5})) && !S.contains(vec({2.2, 2.2})),
+    // the rows of the segment are rounded: a point on it is held within a tolerance
+    const double tol = default_tol(DType::float64);
+    check(S.contains(vec({1.0, 1.0}), "exact", tol) && S.contains(vec({1.9, 1.9}), "exact", tol) &&
+              !S.contains(vec({1.0, 1.5}), "exact", tol) &&
+              !S.contains(vec({2.2, 2.2}), "exact", tol),
           b + ": a segment");
     check(!Capsule::empty(2).polytope().contains(vec({0.0, 0.0})), b + ": empty");
 }

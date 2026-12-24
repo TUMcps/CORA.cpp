@@ -58,6 +58,16 @@ class Verify(unittest.TestCase):
             self.assertIsNotNone(res.falsification, alg)
             self.assertEqual(np.shape(res.falsification.x0), (1,), alg)
 
+    def test_the_options_choose_the_steps(self):
+        res = self.sys.verify(**self.problem, specs=self.specs, alg="reach_avoid_support_function")
+        self.assertEqual(res.num_steps, 128)
+        res = self.sys.verify(
+            **self.problem, specs=self.specs, alg="reach_avoid_support_function", steps=16, shrink=0.5
+        )
+        self.assertEqual(res.num_steps, 16)
+        with self.assertRaisesRegex(ValueError, "shrink"):
+            self.sys.verify(**self.problem, specs=self.specs, alg="reach_avoid_support_function", shrink=1.0)
+
     def test_the_result_names_the_loop_that_decided(self):
         loops = cora.dynamics.VerifyLoop
         res = self.sys.verify(**self.problem, specs=self.specs)
@@ -65,8 +75,8 @@ class Verify(unittest.TestCase):
         # the certificate is of the lean backend only
         self.assertIn("a certificate on the lean backend only", str(res))
         self.assertEqual(repr(res), "<VerifyResult (verified)>")
-        # y' = -y, y <= 5, beside z' = 800 z from 0: the growth bound overflows, and lean has no other loop
-        for backend, loop in (("eigen", loops.second), ("lean", None)):
+        # y' = -y, y <= 5, beside z' = 800 z from 0, whose growth bound overflows: no wrong verdict
+        for backend in ("eigen", "lean"):
             with cora.backend(backend), warnings.catch_warnings():
                 warnings.simplefilter("ignore")
                 none = cora.sets.Zonotope(np.array([0.0]), np.zeros((0, 1)))
@@ -76,8 +86,8 @@ class Verify(unittest.TestCase):
                                               np.array([[1.0, 0.0]]))
                 res = sys.verify(initial_set=start, input_set=none, t_final=1.0,
                                  specs=[cora.specification.Specification.safe_set(below)])
-                self.assertEqual(res.decided_by, loop, backend)
-                self.assertEqual(res.verified, loop is not None, backend)
+                self.assertIsNone(res.falsification, backend)
+                self.assertEqual(res.decided_by, loops.certified if res.verified else None, backend)
 
     def test_a_missing_specification_list_is_described(self):
         # verify needs the specifications

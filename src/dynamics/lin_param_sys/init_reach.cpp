@@ -47,6 +47,7 @@
 #include "cora/global/tensor/tensor.h"
 #include "cora/sets/zonotope/zonotope.h"
 #include "dynamics/lin_param_sys/private/priv.h"
+#include "dynamics/lin_param_sys/private/priv_one_param.h"
 #include "global/format.h"
 
 #include <cstdint>
@@ -100,11 +101,15 @@ LinParamStep LinParamSys::init_reach(const Zonotope &R_init, const Zonotope &U,
 
     // 1. the algorithm of the standard form
     const auto &a = std::get<alg::LinParamStandard>(alg);
-    // 2. the mappings of the step
+    // 2. one constant parameter: the steps that keep the entries of A dependent
+    if (priv_one_param_applies(*this)) {
+        return priv_one_param_first(*this, R_init, U, u_trans, a);
+    }
+    // 3. else the mappings of the step
     LinParamMappings mappings = priv_mappings(*this, U, u_trans, a);
-    // 3. the curvature of the initial set
+    // 4. the curvature of the initial set
     const Zonotope curvature = mappings.correction * R_init;
-    // 4. the first step
+    // 5. the first step
     return priv_first_step(R_init, curvature, std::move(mappings), a);
 }
 

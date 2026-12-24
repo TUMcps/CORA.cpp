@@ -115,7 +115,14 @@ int main() {
             for (const char *type : {"point", "origin"}) {
                 for (const Zonotope &A : {random, point, origin}) {
                     check(A.representsa(type, 0.0), lean::MatZonotope(A).representsa(type));
+                    check(A.representsa(type), lean::MatZonotope(A).representsa(type));
                 }
+            }
+            // without a tolerance a generator of any size counts, one whose square underflows too
+            const Tensor tiny = Tensor::ones({h, r, c}) * 0x1p-600;
+            const Zonotope small = Zonotope::matrix(C.zeros_like(), tiny);
+            for (const char *type : {"point", "origin"}) {
+                check(small.representsa(type), lean::MatZonotope(small).representsa(type));
             }
         }
     });

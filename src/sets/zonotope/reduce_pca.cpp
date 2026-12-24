@@ -3,7 +3,10 @@
 // A zonotope with more nonzero generators than dimensions becomes the box of its generators in
 // their principal axes: the axes are the left singular vectors of G G' (the covariance of the
 // points [G, -G] up to its scale), the generators the box of G in them, rotated back. With at most
-// n nonzero generators the zonotope stays. The center stays.
+// n nonzero generators the zonotope stays. The center stays. The computed axes U are orthogonal
+// only up to rounding: with q_k the row sum of |1 - U' U| each half-width r_k is widened by q_k 2
+// max(r), which keeps the box outer (for every U); axes with a q_k
+// above 1/2 leave the zonotope as it is.
 //
 // Syntax:
 //           Zred = Z.reduce_pca();
@@ -33,12 +36,13 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       11-November-2026
-// Last update:   02-December-2026
+// Last update:   23-December-2026
 // Reviewed:      ---
 
 // CORA authors: Matthias Althoff
 // CORA: contSet/@zonotope/reduce.m
 // CORA: contSet/@zonotope/private/priv_reducePCA.m
+// CORALean: ContSet/Zonotope/Float/Operations/ReducePCA.lean
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
@@ -49,6 +53,7 @@
 
 #include <cstddef>
 #include <cstdint>
+#include <optional>
 #include <string>
 #include <vector>
 
@@ -81,6 +86,22 @@ void aux_check_inputs(const Tensor &c, const Tensor &G) {
     }
 }
 
+/// The half-widths r of the rows of G along the axes U, widened by q times twice the largest, q the
+/// row sums of |1 - U' U|; none if a q is above 1/2.
+std::optional<Tensor> aux_half_widths(const Tensor &G, const Tensor &U) {
+    // the reach of the generators along every axis
+    const Tensor r = G.matmul(U).abs().sum(-2);
+    // how far the axes are from orthogonal
+    const Tensor gram = U.matrix_transpose().matmul(U);
+    const Tensor q = (gram.eye_like() - gram).abs().sum(-1);
+    if (!(q.max().item() <= 0.5)) {
+        return std::nullopt;
+    }
+    // the widened half-widths
+    const Tensor B = r.max(-1, true);
+    return (r + q.multiply(B + B)).expand_dims(-1);
+}
+
 } // namespace
 
 
@@ -103,10 +124,14 @@ Zonotope Zonotope::reduce_pca() const {
     const Tensor G = G_.take(keep, -2);
     // 4. the axes: the covariance of the points [G, -G] has them; its scale does not matter
     const Tensor U = G.matrix_transpose().matmul(G).svd()[0];
-    // 5. the box of the generators in those axes
-    const Tensor box = G.matmul(U).abs().sum(-2).expand_dims(-1);
-    // 6. zonotope: the generators U diag(box) as rows diag(box) U'
-    return {c_, box.diag().matmul(U.matrix_transpose())};
+    // 5. the half-widths along the axes
+    const std::optional<Tensor> widths = aux_half_widths(G, U);
+    // 6. axes that are not orthogonal enough leave the set as is
+    if (!widths) {
+        return *this;
+    }
+    // 7. zonotope: the generators U diag(box) as rows diag(box) U'
+    return {c_, widths->diag().matmul(U.matrix_transpose())};
 }
 
 } // namespace cora::sets

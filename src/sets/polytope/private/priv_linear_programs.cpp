@@ -225,36 +225,28 @@ Support priv_support(const HostH &H, const Row &direction, bool upper) {
 // Emptiness and boundedness -----------------------------------------------------------------------
 
 bool priv_is_empty(const HostH &H) {
-    // 1. unchecked in 1D the vertices tell, within their tolerance
-    if (H.n == 1 && !linprog_checked()) {
-        return priv_empty_1d(H);
-    }
-    // 2. without rows the set is R^n
+    // 1. without rows the set is R^n
     if (H.b.empty() && H.be.empty()) {
         return false;
     }
-    // 3. a row 0 <= b with b < 0 or 0 = b with b != 0 has no solution
+    // 2. a row 0 <= b with b < 0 or 0 = b with b != 0 has no solution
     if (priv_infeasible_offset(H.b, H.be) || aux_infeasible_zero_row(H)) {
         return true;
     }
-    // 4. without coordinates the rows are trivial
+    // 3. without coordinates the rows are trivial
     if (H.n == 0) {
         return false;
     }
-    // 5. else a Farkas certificate of the program with the zero objective
+    // 4. else a Farkas certificate of the program with the zero objective
     return aux_certify(H, {Row(std::size_t(H.n), 0.0)}).front().empty;
 }
 
 bool priv_is_bounded(const HostH &H) {
-    // 1. unchecked in 1D no vertex is infinite
-    if (H.n == 1 && !linprog_checked()) {
-        return priv_bounded_1d(H);
-    }
-    // 2. a coordinate that no row restricts is free
+    // 1. a coordinate that no row restricts is free
     if (!priv_all_restricted(H)) {
         return false;
     }
-    // 3. every coordinate has a proved bound at both ends
+    // 2. every coordinate has a proved bound at both ends
     return aux_bounds_proved(H);
 }
 

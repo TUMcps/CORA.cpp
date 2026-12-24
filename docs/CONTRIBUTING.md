@@ -1,770 +1,185 @@
 # Contributing
 
-How CORA.cpp is laid out, written, documented and tested: the folders and the layout of a file, the
-conventions, coverage, the build, CI and the CORALean oracle.
+How CORA.cpp is written and tested. Most rules below are checked, and the check names the file, the line and
+the repair; this guide says what they are for and what no check can see.
 
-## Layout
+Read first: [Algorithms and certificates](#algorithms-and-certificates), [Design principles](#design-principles) and
+[Before you push](#before-you-push).
 
-```
-include/cora/              the public headers (cora/cora.h includes them all; cora/config.h is written by CMake)
-  sets/                set.h (Set), registry.h (the binary operations)
-    cont_set/ (ContSet)  zonotope/  con_zonotope/  zono_bundle/  polytope/  ellipsoid/  interval/  ...   the class in its header
-  matrix_set/              mat_zonotope/ (CORA's matrixSet; an interval matrix is an Interval)
-  dynamics/           algorithms.h (includes every algorithm, for users)
-    dynamics/            dynamics.h (Dynamics, ContDynamics, DiscDynamics), cont_dynamics.h (ReachSet, the problems),
-                         algorithms/ (the framework and the algorithms several classes share)
-    linear_sys/ (mat_exp/: the matrix exponential; algorithms/: one header per alg:: struct)  nonlinear_sys/ ...
-    hybrid_automaton/    location/  transition/  linear_reset/  region.h  algorithms/
-  nn/neural_network/  specification/  global/ (tensor, backends, errors, settings, plot, oracle)
-src/                       the implementation, one operation per file, mirroring include/cora/
-  sets/cont_set/       the checked entries of ContSet; sets/registry.cpp the binary registry
-  sets/zonotope/ ...   the _impl of each operation; private/ holds priv_* algorithms
-  global/python/           bindings.cpp, convert.h and the cora/ package (no math)
-tests/  examples/          mirror src/; tests/install/consumer builds against the install tree
-scripts/gen_docs.cpp       the program that writes the help and the docstrings from the headers during the build (Hover and help)
-scripts/ci/  tests/performance/micro/   the CI helpers (test selection, instruction counts) and the micro-benchmarks they run
-scripts/check_local.py     the local check before a push (Before you push); its checks are listed in scripts/ci/checks.txt
-scripts/coverage/          the coverage tables of CORA (inventory, CORALean import, the checker)
-docs/coverage/             the generated tables, the inventory, status.json, out-of-scope.md
-docs/                      architecture.md (the decisions), naming.md (CORA -> C++ -> Python), CONTRIBUTING.md (this file)
-docs/paper/generated/      the data of the paper's figures and tables, written by scripts/paper/
-examples/vnncomp/          VNN-COMP: the tool interface (install_tool.sh, prepare_instance.sh, run_instance.sh), the dev sets, the results
-```
+## Algorithms and certificates
 
-The library is namespace `cora`, split into modules (next section).
+- **CORALean first.** Where CORALean has an algorithm, compute what its definition says, in the same order of
+  operations. Never port a formula of CORA that CORALean refutes: take the repaired form, name it in
+  `docs/cora-differences.md`, and make the counterexample a test.
+- **One name, one algorithm, on every backend.** The backend changes the arithmetic only; no branch on the backend, the
+  device or the dtype chooses an algorithm, and no option `automatic` hides one. Only the
+  extra check that a certificate needs may run on `lean` alone (the exact check of `linprog`; optional elsewhere): it
+  confirms the answer of the same steps.
+- **No second version of the same algorithm.** The proven one replaces the other under the same name if it is as good.
+  Different algorithms (`standard`, `wrapping_free`, `krylov`, ...) all stay, proven or not.
+- **An unproven algorithm says so** (`ReachSet::proven`, the `proof` of a help page). It needs a clear advantage and no known
+  counterexample.
+- **A replacement is visible.** Where a method cannot take a problem and another one runs, the result or a warning names
+  both and the reason. A gradient that would be wrong is an error.
+- **Certified** means a soundness theorem in CORALean whose hypotheses the call meets, and a bit-exact test of the
+  public call against the op of that theorem. A matching name is not enough: read both.
+- **No tolerance in a claim.** "Verified", "contained", "disjoint" and "empty" hold at tolerance 0 or with a stricter one.
+  Linear programs go through `linprog`; rely on its checked `lower`, `upper`, `feasible` and `empty`, not on `x`.
+- **A run reaches `t_final` exactly**; times are compared exactly.
+- **Benchmark settings** may change where that helps: keep them simple (a rule computed at run time, no hand-made
+  partition of the initial set) and show verdicts and times before and after. A lost verdict or a much slower run is a
+  decision of the maintainers.
 
-## File layout
+**Every ported function has both kinds of tests:**
 
-Every C++ and Python file has the same shape; `tests/global/test_coding_conventions.py`
-checks it for all of them (rules in `scripts/ci/layout.py`, tests in `tests/global/test_layout.py`).
-
-1. The header is three comment blocks, each separated from the next by one empty line (Python: the
-   module docstring, then two `#` blocks):
-   - the docstring starts `<file> - <summary>` (`__init__.py` is named by its folder), then an empty
-     line and the description (at most 12 lines of prose). The sections follow, each after an empty
-     line: `Syntax`, `Inputs`, `Outputs` (a label stands on its own line, no space after it; its
-     content starts on the next line, indented by 10 spaces, one line per form and per parameter),
-     the optional `Guarantee: exact | outer | inner` (one line after the label, below),
-     `See also: a, b` (one line after the label), and the optional `References` (the label alone,
-     the papers numbered `   [1] A. Author et al. "Title", Venue Year`, at most 3 lines each; a
-     file whose CORA original cites papers has the block, or `References: none (reason)` when none
-     can be confirmed; cite the original paper, never a thesis that reproduces it;
-     `scripts/ci/cora_references.txt` lists CORA's files with references, regenerated by
-     `scripts/ci/cora_references.py <CORA>`, compared with `--check`). Other sections (`Options`, ...) follow
-     the rule of `Syntax`; there is no `Operations:` section (the declarations and the file names say it).
-     The docstring ends after `See also` or `References`.
-   - `Guarantee:` says how the result of a set operation relates to the true set in exact
-     arithmetic: `exact` (equal to it), `outer` (contains it, an enclosure) or `inner` (lies in it);
-     rounding is not part of it. Write it only where the code establishes it for every form and
-     method of the file (a CORALean `_exact` theorem for `exact`); leave it out otherwise. An
-     enclosure is never `exact`: `scripts/ci/docstring_rules.py` refuses `exact` where an output is
-     described as containing the set, and `--guarantees` counts the tags. Differentiability is
-     measured (#428; `ops.def` for Tensor), never a hand-written `Differentiable:` line.
-     `help()` shows the line, `help_json` gives it as the field `guarantee`.
-   - the `Syntax` block lists every overload, one line per form. The first overload drops its optional
-     arguments in turn (the shortest form first); a further overload with the same optional arguments
-     has one line, the full call. Every optional argument says `optional` in its entry under `Inputs`, with
-     the default where it is a value (`tol - what counts as zero; optional, default: ...`).
-     `Inputs` names every argument a form uses. Example: `src/sets/zonotope/unite.cpp`.
-     `scripts/ci/syntax_forms.py` counts the forms of the declarations in the headers and reports a
-     file that lists fewer or repeats them; `scripts/ci/generate_syntax_forms.py` adds them. The count skips what the
-     declarations do not give reliably (`generate_syntax_forms.py --skipped` lists each file with its
-     reason): the constructors, `basic.cpp`, `operators.cpp`, `conversions.cpp`, templates, variadic
-     functions, Python modules and names that other classes declare.
-   - The content of the sections, for a reader who has never seen CORA
-     (`scripts/ci/docstring_rules.py`, called by `layout.py`; example: `src/sets/capsule/contains.cpp`,
-     models: the folders `sets/capsule` and `sets/zonotope`):
-     - `Syntax`: one call per line. A call too long for a line breaks after a comma, the continuation
-       indented deeper; no line is only `=` or starts with an operator.
-     - `Inputs` and `Outputs`: every line is one `name - text` entry (or a deeper continuation of it),
-       the first line included; never `a, b - text`, never two entries on a line, never an entry that is only a type.
-       An output has the name of what it is (`Q`, `R`), not `res` where the function returns a pair or a struct.
-     - A `Tensor` input or output states its shape right after the noun it belongs to,
-       `c - center (batch..., n)`; scalars, options and sets take none.
-     - A string input lists its admissible values, one per line, two spaces deeper, the meanings in one
-       column, the default marked; a string without a fixed list says `any string`. Where the code holds the
-       list, `tests/global/test_coding_conventions.py` compares the two:
-
-       ```cpp
-       // Inputs:
-       //           p - points (..., N, n), or one point (n)
-       //           method - how containment is decided:
-       //             "exact" (default)   decided exactly
-       //             "approx"            the same as "exact": the capsule has one algorithm
-       //           tol - how far a point may lie outside, absolute or relative to r
-       ```
-
-     - A set states its definition and a system its state and output equation on a line of its own below the
-       first line (indented like the sections, an empty line above and below), in the class header and in
-       `<class>.cpp`, the same line. These two files also have the same `Syntax`, `Inputs` and `Outputs`: every way
-       to build the class, with its conversions from other sets and its factories (`empty`, `origin`, `matrix`). The
-       options of a conversion are in `conversions.cpp`. An abstract class has no `Syntax`.
-     - The first line says what the file is or does. It is no `<name> - the <name> of <Class>`, an entry does
-       not only repeat the type (`x - a Tensor`), and neither the docstring nor a `///` comment
-       describes the code as "CORA's ..." or "CORALean's ...": the provenance is in the
-       `CORA:` tags (and `// CORALean: <path>` for a statement that rests on a proof or a definition there)
-       and in `docs/cora-differences.md`. The oracle and the `test_lean_*` tests are about CORALean.
-     - An object of the class `Interval` is an interval, in docstrings, comments, error messages and docs
-       alike (`docstring_rules.py` refuses `box` in the entry of an input or output of that type and in
-       the `///` comment of a function that returns one; the folders of the dynamics are exempt until
-       their texts follow):
-
-       | Meaning | Wording |
-       |---|---|
-       | an object of the class `Interval` | interval |
-       | the result of `S.interval()` | the interval enclosure of `S` (the tightest one where that holds) |
-       | an `Interval` of shape (r, c) | interval matrix |
-       | the axis-aligned shape in another representation | box: `Zonotope::box()`, the box generators of `reduce`, the unit box [-1, 1]^p of the factors |
-       | names of methods and their values | unchanged: `"outer:box"`, `"inner:box"` |
-
-       A mathematical term of a paper (box constraints) stays.
-     - `scripts/ci/docstring_unconverted.txt` lists the library files that do not follow these rules yet; a file
-       on it is exempt, any other file follows them. The list may only shrink: a listed file that follows all
-       rules leaves it (`python scripts/ci/docstring_rules.py --shrink`), a new file is never added, and a
-       file you touch is converted. `python scripts/ci/docstring_rules.py` prints the number per folder.
-   - the author block: `Authors`, `Written`, `Last update`, `Reviewed`, the values from column 15.
-     `Authors` names the model(s) that wrote the code, e.g. `Claude Opus 5.5`, not a model that only
-     reviewed it, and not a person who only reviewed it; a person's name goes in `Reviewed`
-     (`<date> (<name>)`). A person who wrote the code themselves is listed in `Authors`.
-     `scripts/ci/fix_authors.py` removes a human name from `Authors` lines and names the model of
-     the commit that added the file instead (idempotent; run it again after a rebase).
-   - the CORA block: `CORA authors:` first (where the file names a CORA file), then `CORA: <path>.m`
-     (one line per file), or `CORA.cpp only: <reason>`, `CORALean: <path>`, `PROPERTY: <path>.m` and `ORACLE: <path>.m`
-     of the tests.
-   Example: `src/sets/zonotope/zonotope.cpp`. `scripts/ci/convert_docstring_layout.py` converts
-   a file from the older layouts (idempotent; run it again after a rebase) and keeps every word.
-2. Markers, per language (checked by `scripts/ci/layout.py`):
-   - C++: `BEGIN CODE` comes right after the header (`#pragma once` of a header may stand between
-     them), then the includes and `using` declarations, then `AUXILIARY` (only if code sits above
-     the operation; it holds the `aux_*` helpers; it is the first marker after the includes, the
-     `using` lines and the `namespace` opening), then `MAIN` with two empty lines above it, the
-     operation or the test cases, and `END OF CODE`. A C++ header has only `BEGIN CODE` and
-     `END OF CODE`. Above `BEGIN CODE` stand the header and `#pragma once`, nothing else.
-   - Python follows CORA's MATLAB order and has no `MAIN`: `BEGIN CODE`, the imports, the operation or
-     the test cases, then `AUXILIARY` (only if there are helpers; two empty lines above it) with the
-     helpers below, then `END OF CODE`. An `if __name__ == "__main__":` block stands last, under the
-     helpers. A definition that the operation needs while the module loads (a decorator, a default
-     value, a base class, a statement of a script) stands above the operation, not under `AUXILIARY`.
-     Above `BEGIN CODE` stand the three header blocks. `scripts/ci/convert_python_layout.py`
-     moves a file from the old order and checks that its AST is unchanged.
-   - Imports in Python: examples import the names they use, each from its module (README.md,
-     "Modules"): `from cora import Tensor`, `from cora.sets import Zonotope`; never `import *`. Tests,
-     scripts and library code write `import cora` and use `cora.sets.Zonotope`, so that `plot` and
-     `Tensor` stay apart from matplotlib's and torch's names.
-3. Section lines: a comment such as `// Parameters ---...` or `# Reachability ---...` (a name, a space and
-   at least ten dashes) has two empty lines above and one below it, in C++, Python, shell and CMake.
-   Exceptions: at the start of a block (after a `{`, an access specifier such as `public:`, or a Python
-   line ending in `:`) it has no empty line above; right after a marker line (or a function banner and
-   its author block) the marker rule decides the spacing above; right below another section line it
-   has the one empty line of that line. Checked by `scripts/ci/layout.py`;
-   `scripts/ci/convert_section_spacing.py` sets the spacing (idempotent; run it again after a rebase).
-   Python: `ruff.toml` ignores E303, because the two empty lines stand inside functions too.
-4. Empty lines structure the code, and are encouraged wherever they help the reader, beyond the
-   places the checks enforce. Separate the steps of a function by an empty line, each step with its
-   one-line comment, so that a function reads as a short list of steps; separate the groups of a
-   file (types, helpers, overloads of one operation) the same way. Dense code without gaps is
-   harder to review than the same code in paragraphs. Never more than two empty lines in a row
-   (clang-format's limit).
-5. Comments: one line each, saying why (a longer explanation goes into the header); at least one
-   comment per 20 lines of code (a line of closing brackets only is no code); a `///` doc comment of a
-   function is at most 3 lines.
-6. Names: classes PascalCase; functions, arguments, variables and files snake_case (docs/naming.md).
-
-**Reviews.** `Reviewed:` records human reviews only: `---`, or one line per review
-`DD-Month-YYYY (Name)` (never a model; checked by `scripts/ci/layout.py`). `python scripts/review.py`
-picks a random file still to review, opens it in VS Code and asks: [g]ood stamps the review with the
-git user's name, [w]rong prints a pre-filled GitHub issue link, [m]inor does both (`--in src/sets`
-restricts it, `--kind cpp|python|other` picks a kind, `--main` only the main types (the file of `src/` or
-`include/` named as its folder, as `zonotope.cpp` and `zonotope.h`), `--updated` shows the files changed since their
-review with the diff, `--commit` commits each stamp). Unit tests (`tests/`) are picked only with
-`--tests`, and then only they. `python scripts/review.py --status` prints the share reviewed: overall and
-toward the 5% goal without the unit tests, the unit tests on a line of their own, and per folder; the
-workflow `review-status` shows it on every pull request and on main. Each function of a `basic.cpp` and `operators.cpp` is its
-own item (its banner and author block, shown alone, stamped alone, counted alone).
-A reviewer also checks that the change is AI-native (docs/architecture.md): what it prints comes
-from a record or a table with a JSON form, through `cora/global/terminal.h` (never `std::cout` or
-`print` of its own), with ids and descriptions from their one source, never written a second time.
-
-## Namespaces
-
-The folders of `include/cora/` and `src/` give the namespaces (#435); Python has the same modules. A file
-opens the namespace of its folder, and `scripts/ci/layout.py` checks it:
-
-| Folders | Namespace | Python module |
-|---|---|---|
-| `sets/` | `cora::sets` | `cora.sets` |
-| `dynamics/` | `cora::dynamics` (a class folder adds nothing; every `algorithms/` folder adds `alg`: `cora::dynamics::alg`; `mat_exp` is `cora::dynamics::mat_exp`) | `cora.dynamics` (`cora.dynamics.alg`) |
-| `nn/` | `cora::nn` | `cora.nn` |
-| `nn/rl/` | `cora::nn::rl` | `cora.nn.rl` |
-| `specification/` | `cora::specification` | `cora.specification` |
-| `global/plot/` | `cora::plotting` | `cora.plotting` |
-| `global/expr/` | `cora::tensor` | `cora.tensor` |
-| the rest of `global/` | `cora` (Tensor, backends, settings, `Rng`, errors); `cora::lean`, `cora::python`, `cora::host` for the oracle, the bindings, the host backends | `cora` |
-
-- A name has one home. `cora::Tensor` is the only exception: it stays in `cora` and `cora::tensor::Tensor` is a
-  using-declaration of it (`include/cora/global/tensor/tensor.h`). Its factories (`Tensor::eye`, `zeros`,
-  `ones`, `randn`) stand on the class; there are no free functions of these names.
-- A header writes the module of every type of another module: `sets::Zonotope`, `dynamics::ReachSet`,
-  `cora::sets::Zonotope` outside the library. A header declares nothing of another module: where it needs
-  a forward declaration, it stands above the namespace, as `namespace cora::sets { class Zonotope; }`.
-  `using namespace` stands in `.cpp` files only, never in a header.
-- A `.cpp` file lists the modules it uses as `using namespace cora::<module>;` lines, below the includes and
-  above the first `namespace`, `AUXILIARY` or `MAIN` (tests and examples: after `using namespace cora;`),
-  in this order: `sets`, `dynamics`, `nn`, `nn::rl`, `tensor`, `specification`, `plotting`. Only the modules
-  the file uses get a line; the code of a module needs no line for its own.
-- A function of another module that no argument names (a factory, a function of numbers) is written with
-  its module, `plotting::hull_faces(...)`, or has the module's `using` line.
-- `cora::detail` holds the helpers of the library, `cora::sets::detail` those of the sets, and so on; write
-  `cora::detail::x` in a module that has a `detail` of its own.
-- Each Python name's module is the namespace of its C++ declaration; `tests/global/test_coding_conventions.py`
-  compares the two (`check_namespaces_match_python`).
-
-## One purpose per file
-
-As in CORA's `@class` folders, a file of a class (every folder of `src/`, `src/global/tensor`,
-`src/global/expr`, `src/global/rng` and `src/global/sparse_matrix` included) has one purpose, named by the file
-(`tests/global/test_coding_conventions.py` checks it, `scripts/ci/layout.py` checks the per-function blocks):
-
-- `<class>.cpp` (the main file, named as its folder) holds only the constructors, the named
-  constructors (`static`) and the destructor. In a folder of several classes (`nn/layer/`) a `.cpp` named as its
-  class, lower-cased without underscores, declared in the header of the same stem (`relu.cpp`: `ReLU`) is a main file too.
-- `basic.cpp` holds the very small functions: accessors, shape and dimension queries and other
-  functions of at most 5 statements (a loop or a branch counts one more) without an algorithm of
-  their own; an operation of CORA (`cart_prod`, `contains`) and a conversion to another set class
-  have their own files, however short.
-- `conversions.cpp` holds the conversions that only call the matching method of the other set
-  representation (such as `Zonotope::Zonotope(const Interval &I) : Zonotope(I.zonotope()) {}`); a
-  conversion with its own algorithm keeps its own file (`zonotope/polytope.cpp`).
-- `operators.cpp` holds every operator (`operator+`, `operator*`, `operator&`, `operator==`,
-  `operator<<`, ...) of the class, apart from `operator=`; the header declares them, it does not
-  define them inline. An operator forwards to the named function in its own file (`operator+` to
-  `plus`), as CORA's `plus.m` and `mtimes.m` do, and has at most 5 statements.
-- Every other function gets its own file, named as the function (an operation with its `_impl`
-  forms and its overloads shares one; a second class in the folder, as `StlExpr` in `stl/`,
-  prefixes its functions: `stl_expr_plus.cpp`). A free function used by several files of the class
-  is a `priv_<name>` of `private/`.
-- The file of a function that CORA has no file for says `CORA.cpp only: <reason>`; it needs no
-  `InputChecks` guard (the files of a class named by a CORA operation keep it). It still needs a
-  test: `TESTS_OWED` in `tests/global/test_coding_conventions.py` lists the files that have none today
-  (issue #385); the list may only shrink, and a new file without a test fails the check.
-- A main function (the operation under `MAIN` in `src/`, `private/` included, outside the bindings, the oracle's
-  translation `src/global/oracle` and the tensor backends `src/global/backend`) has at
-  most 10 statements, counted as `layout.small_statements` does (semicolons, a `for` header once, a loop
-  or branch one more; the input-check block does not count). Its steps stand in named `aux_<what>`
-  helpers of the `AUXILIARY` section (`priv_<what>` when files share one), each helper a real step
-  that returns what it computes. The main function still shows the idea of the algorithm: a helper
-  holds a real sub-algorithm, never a few trivial lines moved out to pass the count. Every statement
-  after the input checks is a step (`return` too) with a numbered comment above it, `// 1. center:
-  given or randomly drawn` (`// 2.a`, `// 2.b` for the parts of one statement such as `if`/`else`); the
-  comment gives the intuition, the formulas and constants stand in the file's description. One comment
-  covers the trivial statements right below it, up to the next numbered comment or empty line, at most 3
-  and no loop or branch among them (`// 1. the coordinates, with room for all of them`, then the
-  declaration and two `reserve` calls); every statement still counts toward the 10. A loop or branch
-  body takes no comments when it has one idea; with several real steps they are numbered with the
-  number of the enclosing step and the letters `a`, `b`, ... in the body (`// 3.a`, `// 3.b` inside the
-  loop of step 3), each body starting again at `a`; a body with many steps becomes an `aux_<what>`
-  helper. `python3 scripts/ci/main_steps.py --fix PATH` renumbers the steps, including those in
-  bodies, and drops a numbered comment that repeats the one above it for statements that
-  comment covers. `// NOLINT(length): <reason>`
-  waives the limit for a function that is clearer in one piece. Every main function meets the
-  rules; `main_steps.py` lists the largest by size. The `priv_<what>` functions of `private/` are main
-  functions too: their steps show the algorithm (a function of the shared helpers, not one `aux_`
-  that holds it all). `scripts/ci/steps_unconverted.txt` lists the private files that do not follow
-  the rules yet; a file on it is exempt, any other file follows them. The list may only shrink: a
-  listed file that follows the rules leaves it (`python3 scripts/ci/main_steps.py --shrink`), a new
-  file is never added, and a file you touch is converted.
-- Not covered, each for its reason (`CLASS_EXEMPT` in the convention check, the one list): the backends
-  (`src/global/backend`: one backend per file), the oracle (`src/global/oracle`: one request or reply
-  per file), the plot files (`src/global/plot`) and the bindings (below).
-- Generated code stays generated: the Tensor operations expanded from `ops.def` stay in `ops.cpp`;
-  the plumbing `fused.cpp` and `device_memory.cpp` is one purpose each.
-- The Python bindings: `src/global/python/bindings.cpp` holds `PYBIND11_MODULE` and the calls of the
-  binders; `src/global/python/bindings/bind_<x>.cpp` binds one class or module with `bind_<x>(m)`;
-  `bindings/bindings.h` holds what they share. The Python package (`src/global/python/cora`) holds at
-  most one public class per module; the modules that hold a family are listed in `PY_MULTI_CLASS`
-  with the reason. The public names stand in the modules `cora.sets`, `cora.dynamics`, `cora.nn`,
-  `cora.nn.rl`, `cora.tensor`, `cora.specification` and `cora.plotting`, each name in one of them
-  (`check_python_modules` of the convention check, `tests/python/test_modules.py`).
-  A binder reads like the header it binds (#453): `py::class_<...> cls(...)`, then one statement
-  `cls.def(...)...;` per section of the header (the same divider, the same order), each name under the
-  section of its declaration; a lambda of more than one line is a named `aux_<what>` of the `AUXILIARY`
-  section; every docstring is a `docs::` constant; the dividers are its only comments. The binders of a
-  module or of several classes have dividers by topic. `scripts/ci/header_sections.py` checks it
-  (`check_binding`); the bindings of `src/nn` are listed in `BINDINGS_UNCONVERTED` until they follow it.
-- Reinforcement learning stands one level deeper, as CORA's `nn/rl/@class`: a class folder is
-  `src/nn/rl/<class>/` (`NESTED_GROUPS` in the convention check), its tests `tests/nn/rl/<class>/`; the
-  free functions of a header (`losses.h`, `evaluate.h`, the `validate` of `options.h`) have a folder of
-  the header's name with one file per function (`src/nn/rl/losses/td_target.cpp`).
-- `scripts/ci/split_class_files.py` and `scripts/ci/split_bindings.py` do the split; both are
-  idempotent and are re-run after a rebase.
-
-The header of a class has the same sections in the same order (#400), so that the reader finds an
-operation where the folder listing of its class puts it. The rule covers the set classes
-(`include/cora/sets/<class>/<class>.h`) and the dynamics classes
-(`include/cora/dynamics/<class>/<class>.h`); each section stands under a marker line `    // Name ---...` up to column 100:
-
-| Section | Holds | Source file |
-|---|---|---|
-| `Data` (private) | the data members, one per line, each with a `///<` comment saying what it holds | none |
-| (no marker) | nested types and constants (`kClassId`), which the declarations below may name | none |
-| `Construction` | the constructors, the named constructors, the destructor | `<class>.cpp` |
-| `Basic` | accessors, shape queries, very small functions (inline ones too) | `basic.cpp` |
-| `Conversions` | the conversions to and from other set classes (sets only) | `conversions.cpp`, then the files named as the other class |
-| `Operators` | the operators of the class | `operators.cpp` |
-| `Operations` | every other operation, **alphabetical by the name of its source file** | one file each |
-| `Implementation of <Base>` (protected) | the `_impl` overrides of the base class, in the order of the base | none |
-| `Private` | the private constructors, friends and helpers, last | none |
-
-The dynamics classes have no `Conversions`; their operations are split by use, each section
-alphabetical by file name: `Operations` (what no other section holds), `Simulation` (`simulate*`),
-`Reachability` (`reach`, `post`, `init_reach`, the steps and their building blocks), `Verification`
-(`verify*`) and `Conformance and identification` (`conform`, `identify`, ...); the patterns are
-`DYNAMICS_USES` in `scripts/ci/header_sections.py`. A section that has no member is left out.
-
-- The data members come first because CORA's `classdef` opens with `properties`. A private nested
-  type or a constant that a member names stands above them, without a marker.
-- A declaration stands under the section its definition implies: a function defined in `basic.cpp`
-  under `Basic`, one in `plus.cpp` under `Operations`, whatever its theme. There are no thematic
-  sections (`Arithmetic`, `Measures`): they are what made two sections overlap.
-- A doc comment stands on its declaration, with no empty line between them; every overload has a
-  comment of its own (an editor shows the comment of the declaration under the cursor, and shows
-  nothing for an overload that has none).
-- `scripts/ci/layout.py` checks all this for every header of a covered class
-  (`scripts/ci/header_sections.py`): the data first with a comment each, the sections in this order,
-  each declaration under the section of its file, `Operations` and the sections of the dynamics
-  sorted by file name. `scripts/ci/sort_header_sections.py` rewrites a header into this order by
-  script (idempotent, `--check` lists what would change; it keeps every doc comment with its
-  declaration, reports a declaration without a definition in the class folder and leaves the member
-  comments alone, which are handwritten). It is re-run after a rebase that touches a header.
-- Not covered, each for its reason: the headers outside `sets` and `dynamics`
-  (`include/cora/global`, `nn`, `specification`, ...) have no folder of one file per
-  operation to mirror: `Tensor` is generated from `ops.def`, the oracle and the plot headers are
-  one request or figure per file, the learning classes (`nn/rl`, `nn/train`) group by role, and the base
-  classes `ContSet` and `Set` declare virtual interfaces. Nested classes and structs (`Polytope::
-  LinearPrograms`, the option structs) keep the order of their own header.
-
-`basic.cpp` and `operators.cpp` have no author block in the file's docstring (only the CORA block).
-Each function stands under its own banner and author block, as in CORALean's `Basic.lean`, so that
-each is reviewed on its own, with two empty lines between the functions:
-
-```cpp
-// =======================================  elem_shape  ======================================= //
-// Authors:       Claude Opus 5.5
-// Written:       02-November-2026
-// Last update:   ---
-// Reviewed:      ---
-
-// the element and the batch dims of the center
-Shape Zonotope::elem_shape() const { ... }
-```
-
-The banner is 98 characters wide with the name centered (`layout.banner(name)`).
-
-Shell scripts (`.sh`), CMake files (`.cmake`, `CMakeLists.txt`) and `.def` tables follow 1 to 3 with
-three differences: the header is the comment blocks at the top (after a shebang) and has no CORA block,
-there is only `BEGIN CODE` and `END OF CODE` (no `AUXILIARY` or `MAIN`: they split functions from
-the operation, which these files do not have), and a comment block may run to several lines, since
-the reason for a build flag takes them. A `.def` table needs no comment per 20 rows.
-
-There is no list of exempt files or names. A rule that needs an exception takes a structural
-property of the code, or a waiver in the file with its reason: `// NOLINT(rule): reason`, or
-`NOLINTBEGIN(rule): reason` to `NOLINTEND(rule)` (`#` in Python), for the rules `naming`,
-`backend`, `tolerance` and `clones`. A waiver without a reason waives nothing.
-
-## Conventions
-
-`tests/global/test_coding_conventions.py` checks all of these; it runs first in `ctest`, after the coverage check.
-
-- One operation per file, named after the operation in snake_case (`rand_point.cpp` for CORA's
-  `randPoint`); internals in `private/priv_*`. The layout of every file is below.
-- Classes PascalCase; functions, arguments, variables, files snake_case; see docs/naming.md.
-- Every public operation checks its input in a helper and begins like this:
-
-  ```cpp
-  // check inputs
-  InputChecks checks;
-  if (checks.on()) aux_check_inputs(*this, Z.dim(), method);
-
-  // 1. the first step
-  ```
-
-  `InputChecks` (and `Validation`, for the `validate_across()` of an option struct) is for the library's own
-  entry points: a user must not construct one, since it changes which call counts as the outermost
-  one; a user switches the checks with `ChecksScope`. Only the outermost operation on a thread
-  checks, so operations that the library calls internally never validate again (CORA's `and`/`and_`
-  split), and it checks everything it can up front. `checks.hand_over()` is allowed only where a
-  function passes its arguments on to the same operation of another class (`ContSet::contains` to
-  `Zonotope::contains`, a specification's set) and only that class knows its limits: from there on
-  the called functions check their own inputs, as if the user had called them. A message never
-  names its function by hand (`"reach: ..."`, a `const char *operation` parameter): the names of
-  the user's call are put in front automatically (`LinearSys.reach: ...`), and
-  test_coding_conventions refuses a message that starts with a name. The calls to the unchecked implementation (`<operation>_impl`, or private code) follow.
-- The checks are a helper, never inline: a free function of the file's AUXILIARY section,
-  `aux_check_inputs`, or `aux_check_<what>` where the file has several; a helper that several files
-  share is `priv_check_<what>` in `private/`. It returns `void` and raises, with
-  `if (!(cond)) CORA_FAIL(Error::<id>, message);`, and does not compute
-  anything that its caller uses. The call is the only place where `checks.on()` stands, so with the
-  checks off no condition is evaluated (issue #388). All inputs are checked in the one call right
-  under the guard; there are no late checks. A check that needs a derived value (the dimension, the
-  number of runs or steps) computes it itself; a failure that only shows after real computation is
-  not an input check and is raised by the step that finds it.
-  The helper reads the class by its public accessors (`const Zonotope &self` for `*this`); where a
-  check needs private data, the value is an argument (`c_`, `G_`). Its messages name the public
-  operation, as `"contains: ..."` (a helper that serves several takes `const char *operation`).
-  `layout.py` checks the shape (`scripts/ci/input_checks_helpers.py` makes it for a new file).
-- Every option switch handles all options and ends in `CORA_FAIL`; a test covers each option.
-- The tests of an operation call it with an invalid input (`test::raises(f, Error::<id>)`) and
-  once with the checks off (`ChecksScope off(false);`).
-- Tolerances: where CORA's function has a `tol`, ours has it too, as the last argument of type
-  `Tol` (Python `tol=None`), unset by default. The entry resolves it with
-  `resolve_tol(tol, dtype)` (its helper has `check_tol(tol, dtype, "name")`), the comparison goes through `within_tol(a, b, tol)`,
-  and the docstring says what `tol` relaxes, "default: the repository tolerance
-  (docs/architecture.md)". No literal like `1e-8` or `epsilon()` outside `tolerance.h`: use
-  `default_tol`, `machine_eps` or a `numerics::k...` threshold there.
-- One code path: library code never asks which backend, device or dtype it runs on (only
-  `global/backend/` and `global/tensor/` do), makes new tensors `like` an input, and is not
-  duplicated (the conventions test fails on a clone of 100 tokens).
-
-## Coverage
-
-`docs/coverage/` says per CORA method how far CORA.cpp is ([README](coverage/README.md), one table per CORA
-class). It is computed from the tags and never edited: `python scripts/coverage/coverage.py` rewrites
-it, and `ctest` (`coverage`, the first test) fails when it is stale.
-
-- A source names its CORA file (`// CORA: <path>.m`; `// CORA: <path>.m:method` for a method of a
-  single-file class). The tests declare what they test with the same line (`// CORA:` in C++, `# CORA:`
-  in Python), after the first comment line.
-- CORA's private functions are rows too (`contDynamics/linearSys/priv_verifyRA_zonotope`, tag
-  `// CORA: contDynamics/@linearSys/private/priv_verifyRA_zonotope.m`). A file that has no CORA function
-  but runs in an ARCH-COMP or VNN-COMP instance names a row of the ledger `docs/coverage/coracpp-algorithms.json`
-  (`// CORA.cpp: coracpp/<area>/<name>`), or lies in one of its excluded kinds (bindings, tensor and backends,
-  threads, options, errors, display, settings, plumbing); `coverage.py --check` fails for an executed file that is
-  neither. The generated `docs/coverage/coracpp-algorithms.md` lists the rows with their status.
-- Code that only suggests, and whose every answer other code checks (an attack's point), needs no proof: list its
-  rows and files under `suggestions` in the same ledger, with `checked_by` (a certified row) or
-  `"affects": "falsified"` and the `evaluation`. Its lines leave panel (b)'s count and have their own number. The
-  rows must be `property` tested, and the files must carry no other row (`coverage.py --check`). Read every caller
-  before you list a file; one that uses an answer unchecked keeps the file in the count (`docs/coverage/README.md`).
-- Status, low to high: `todo`, `untested` (a source, but not both tests), `ported` (a C++ and a Python
-  test), `property` (`// PROPERTY:` a test of a stated property on random inputs with fixed seeds),
-  `oracle` (`// ORACLE:` a test against CORALean, in `tests/**/oracle/` or `test_lean*`), `out-of-scope`
-  (a row with its reason in `docs/coverage/out-of-scope.md`).
-- Coverage only goes up: a row below its status in `docs/coverage/status.json` fails the check
-  (`--accept-drop <row>` records a drop). No row may become oracle debt, `ported` or `property`
-  while CORALean has it (`docs/coverage/coralean-status.json`), unless `--accept-debt`.
-- No committed file holds totals, so PRs on different classes do not conflict; `coverage.py
-  --summary` prints them, and CI shows them in the job summary.
-- `scripts/coverage/inventory.py` regenerates the rows from a CORA checkout (`~/CORA` or `CORA_DIR`);
-  `scripts/coverage/import_coralean.py <CORALean>` refreshes what CORALean has. Both run on demand.
-- `tests/global/test_coverage.py` tests the checker.
-- A change passes `lines.py changed` with 90% of its added executable lines covered **or at most 3 of them not covered** (`MISSED_ALLOWED`: what 90% allows at 30 lines, so a small change with one unreachable `default:` passes); the summary still lists the uncovered lines.
-- `scripts/coverage/lines.py` measures the line coverage of `src/` and `include/` by the labels `unit` and
-  `oracle` (preset `coverage`, gcov; the benchmarks and examples are not measured). A pull request that
-  changes the library must cover 90% of the executable lines it adds (the job `line-coverage` of
-  ci.yml, in the merge queue: only the translation units that are or include a changed file get counters,
-  `affected_tests.py --units`, and only the affected tests run); the nightly measures everything and compares the totals of the unit tests and of both suites with
-  `docs/coverage/lines.json`: the percentage of lines only rises, the share of files below 70% only falls
-  (`lines.py ratchet --update` after a night that improved them). The oracle suite alone has no baseline,
-  since its share falls with every feature that CORALean does not have.
-- Two limits, one per scope. Per PR (merge queue): 90% of the added executable lines covered, or at most 3 not
-  covered. Globally (nightly only, `lines.py ratchet`, besides the baseline; `check_local.py --coverage` checks
-  them before a push): 90% of the library's lines by both suites, 90% of the library without
-  `src/global/oracle/` (the oracle client, which only the oracle suite runs) by the unit suite alone, and 70% of
-  each file of 10 lines or more by both suites. The files below 70% when the floor was set are the
-  `exceptions` of `docs/coverage/lines.json`: a listed file may rise and then leaves the list (`--update`), never fall
-  further, and a new file below 70% fails. Every executable line counts; nothing is marked as unreachable.
-- `scripts/coverage/benchmarks.py` records which rows each ARCH-COMP instance executes (gcov, preset
-  `coverage`) and how many are `oracle`: `docs/coverage/benchmarks.md` and a table in `examples/benchmarks/README.md`.
-  After a change of a status run `python scripts/coverage/benchmarks.py --render-only`; the nightly
-  runs `--check`, which renders the committed measurement (no build) and fails on a stale report or a
-  measured file that is gone. `--check --remeasure` runs every instance again (hours; on demand).
-- `scripts/coverage/vnncomp.py` does the same for VNN-COMP: the instances of
-  `docs/coverage/vnncomp-instances.json` (up to four per benchmark, each with the reason it was taken;
-  `--first`: one per benchmark) run through `examples/vnncomp/run_instance.py` on a coverage build of the Python
-  package with torch (`--coverage`, `-O0`), on the torch backend and the GPU (`--device cpu`: Eigen), into
-  `docs/coverage/vnncomp.json` with the device, the backend and the time limit of each instance;
-  `status_figure.py` shows it as the VNN-COMP row of the paper's figure. Both json files store, per instance and
-  file, the executed line numbers; panel (b) of the figure counts, per category, the union of these lines (a
-  line once) and certifies those of a file all of whose rows are `oracle`. Measure with `--sets DIR --build DIR
-  [--device D] [--only NAME]`; CI runs `--files`.
-- `scripts/paper/arch_table.py` writes `docs/paper/generated/arch-comp-table.tex`, the paper's table of the ARCH-COMP26
-  times: CORA.cpp's verdicts and times from the tables of `examples/benchmarks/README.md`, the other tools' times
-  from `examples/data/benchmarks/arch26_tool_times.csv` (with the report table of each), the system dimensions from
-  `arch26_dimensions.csv` (the states of each model, clocks and constant states not counted). Run it after a change of
-  any of them; `--check` (in `checks` of ci.yml) fails on a stale file.
-- `scripts/paper/vnn_table.py` writes `docs/paper/generated/vnn-comp-table.tex` and `vnn-comp-summary.tex`, the paper's
-  VNN-COMP 2026 tables, from `examples/vnncomp/results/final_results.csv` (the official counts and score per
-  benchmark and tool). Run it after a change of the CSV; `--check` (in `checks` of ci.yml) fails on a stale file.
-- The generated files hold the data only; the captions are the paper's own. `scripts/paper/sync_paper.py PAPER`
-  copies them into the paper repository and keeps the caption that the paper has.
-
-## Examples
-
-CMake compiles every C++ example with `-include cora/global/banner.h`, which prints a
-`CORA info (example):` block before `main` and another after it; an example does not include or
-call it. Both are verbose output of the kind `banner` (`CORA_VERBOSE=banner=0` switches them off).
-
-## Terminal output
-
-Everything the library prints goes through `cora/global/terminal.h`: errors, warnings, infos and
-results as records (`message.h`), tables as `Table` (`table.h`); no `std::cout`, `printf` or
-`print` of a feature's own. Verbose output (infos, tables, progress, results, the banner) is
-switched per call, per function (`set_verbose("LinearSys.reach", false)`), per kind
-(`set_verbose(Output::progress, false)`), globally, in a scope (`VerboseScope`), or with
-`CORA_VERBOSE` (`0`, or `progress=0,LinearSys.reach=0,LinearSys.reach:info=0`); the most specific
-setting wins, the environment last. `CORA_OUTPUT=json` (or `set_output("json")`) prints every
-message and table row as one JSON object per line. A warning has a kind of `warnings.def`. A
-message's help line is a call to paste (`cora.help("Zonotope.plus")`); every call name a message
-carries resolves in help (`test_help_call_names`). An uncaught error prints the same block in both
-languages (Python: `sys.excepthook`, frames of the cora package hidden unless `CORA_TRACEBACK=full`;
-C++: a terminate handler with the user's frames, named when the program exports its symbols, which
-the programs of this build do and a user's program does with `-rdynamic`, `CORA_TRACEBACK=full` for
-all); `test_output_parity` compares the blocks of C++ and Python. A duration in running
-text is `format_duration(seconds)` ("1 min 12 s"); table columns keep `time` (HH:mm:ss). Every
-colour is a name of `cora_color` (`plot/color.cpp`), never a literal elsewhere (checked).
-
-A loop that may take seconds shows its progress (`cora/global/progress.h`), on standard error (Python:
-`sys.stderr`; stdout stays clean for results and CSV), in both languages:
-`for (std::size_t k : progress(n, "steps"))` and `for (const auto &x : progress(container, "regions"))`
-(Python: `cora.progress(n, "steps")`, the same C++ counter), `Progress p(n, "regions"); p.step();` in a
-parallel loop, `progress(std::nullopt, "iterations")` for a length that is not known. A library loop
-wraps only its loop line, and a numbered step of the main function still says what the loop does. A
-loop inside another one's loop is a level under it (at most `CORA_PROGRESS_DEPTH`, default 3), shown
-only after the first second; `keep` leaves an inner level's final line; without a terminal only the
-outermost level writes a line every `CORA_PROGRESS_INTERVAL` seconds (default 10), and under
-`CORA_OUTPUT=json` every level writes a record. It is the kind `progress` of the verbose switches. A
-training loop that prints a CORA table shows no progress line. `test_progress` sets the clock and
-the writers of both streams (`detail::set_progress_clock`, `terminal::set_writer`), so a test takes no real time.
-
-An object prints from one list of its fields, `record()` (`display.h`): the class, a summary and the
-fields in the order of its constructor, each with flags (derived, hidden, transposed for MATLAB).
-From it come the block of `operator<<` and `str()` (large values cut to their first and last rows
-with the shape), `repr` (the header), Jupyter's `_repr_html_`, `to_json` (printed instead under
-`CORA_OUTPUT=json`) and `print(obj, Format::python)` (`print_code` in Python), the code that builds
-the object again with the shortest numbers that read back exactly. A set or system lists its fields
-in `record_impl` (`display.cpp`), any other class in `record`; `def_display` binds all forms. Every
-shape a block shows goes through `shown_shape` (in parentheses, muted); a table shows at most
-`max_rows` rows (`DisplayOptions`, `set_display_options`, the count of the others and the option on a
-line between). A record with a graph (a network: the nodes `inputs`, `layers`, `outputs` and the
-`edges`) is drawn in the terminal by `graph` and printed as `Format::mermaid` or `Format::dot`
-(`print_code(net, "mermaid")` in Python), all from the same nodes and edges.
+1. without the oracle: values checked by hand, the edge cases (empty, a point, unbounded, one dimension), the errors, a
+   batch, a gradient, and CORA's counterexample where CORA has a bug;
+2. bit for bit against CORALean ([Oracle tests](#oracle-tests)). If CORALean has no op yet, the function lands with 1 and the op
+   goes on the list in `docs/oracle-requests.md`.
 
 ## Design principles
 
 Any system, any algorithm, any set representation, without changing the code around it.
 
-- **One result type.** Every system's `reach` returns `ReachSet<S>`, and every `simulate`
-  returns `Trajectory`. Results that are specific to a system or algorithm (linearization
-  errors, algebraic sets, flags) are extra fields, not a new result type. `plot`,
-  `Specification::check` and Python work on every result.
-- **Dense output by default.** `simulate` and `simulate_random` return every integration step
-  (steps of at most `max_step`, ending at `t_final`, as ode45 of MATLAB CORA does), so a plot is
-  smooth. A `time_step` samples at its multiples instead; whatever needs the states at fixed
-  times (conformance, identification, falsification, checks against a reach set) passes one.
-- **One problem type.** `ReachProblem` and `SimulationProblem` serve every system. A field is
-  added there when a system needs it, rather than a new problem type.
-- **No silent conversion of the set.** An algorithm propagates the set in the representation it
-  is given: a `PolyZonotope` stays a `PolyZonotope`. The algorithm is a template over the set
-  type, constrained to the operations it uses. A class without such an operation is rejected
-  with an error naming it, and the user converts explicitly if they want an
-  over-approximation.
-- **The Python API mirrors the C++ API.** Same classes, same return types, same results. It
-  differs only where Python's conventions require it: snake_case, properties instead of
-  getters, keyword arguments, numpy and torch arrays in and out, and a tuple where C++ returns a
-  `std::pair`. A template instance is named by its set type: `ReachSet` (the default),
-  `ReachSetPolyZonotope`, `ReachSetSet`.
-- **No backward compatibility before the first release.** CORA.cpp is not released: change the
-  API where it is wrong, and change the call sites, tests, examples and docs with it. No
-  aliases, shims or old return types are kept.
-- **No wrapper structs for plain pairs.** Two results are returned as a `std::pair` and read
-  with structured bindings. A struct is for results with meaning beyond its parts.
+- **`Tensor` operations and set classes**, not loops over `std::vector<double>`: batches, gradients and the GPU then need no
+  code of their own. New tensors are made `like` an input. Layout is `(..., rows, cols)`.
+- **Sets are composed from sets**, and each operation is written once.
+- **As simple as possible:** reuse before you write, no option, class or layer without a second real use, dependencies one
+  way (dynamics use sets, sets use `Tensor`), and delete what a change makes unnecessary.
+- **One result and one problem type:** every `reach` returns `ReachSet<S>`, every `simulate` a `Trajectory`; `ReachProblem` and
+  `SimulationProblem` serve every system. What is special to one is an extra field. Two plain results are a `std::pair`.
+- **No silent conversion of a set:** a `PolyZonotope` stays one. A missing operation is an error that names it.
+- **Dense output:** `simulate` returns every integration step; a `time_step` samples instead.
+- **Python mirrors C++:** same names, arguments and results; only the conventions of the language differ.
+- **No backward compatibility before the first release:** change the call sites, tests and docs; no aliases or shims.
+- **AI-native output:** what is printed comes from a record or table with a JSON form (docs/architecture.md).
+
+## Layout
+
+`src/`, `tests/` and `examples/` mirror `include/cora/`; the folders give the namespaces and the Python modules.
+
+| Folder | Namespace, module | Holds |
+|---|---|---|
+| `sets/<class>/` | `cora::sets` | the set classes; `sets/registry.cpp`: the binary operations |
+| `dynamics/<class>/`, `algorithms/` | `cora::dynamics`, `cora::dynamics::alg` | systems and their algorithms |
+| `nn/`, `nn/rl/` | `cora::nn`, `cora::nn::rl` | networks, training, reinforcement learning |
+| `specification/` | `cora::specification` | specifications, STL |
+| `global/plot/`, `global/expr/` | `cora::plotting`, `cora::tensor` | plots, expressions |
+| `global/` | `cora` | tensor, backends, errors, settings, oracle client, `python/` (bindings and the package) |
+
+Also: `scripts/ci/` (the checks), `scripts/coverage/`, `scripts/paper/`, `docs/coverage/` and `docs/paper/generated/`
+(generated), `examples/vnncomp/` (the VNN-COMP tool).
+
+- A name has one home; only `Tensor` is also in `cora::tensor`.
+- A header writes the module of every foreign type (`sets::Zonotope`) and has no `using namespace`; a `.cpp` file lists the
+  modules it uses below its includes.
+
+## File layout
+
+Every C++ and Python file has the same shape (`scripts/ci/layout.py`; model: `src/sets/zonotope/zonotope.cpp`):
+
+1. **Docstring:** `<file> - <what it does>`, a description of at most 12 lines, then `Syntax`, `Inputs`, `Outputs`, `Guarantee`,
+   `See also`, `References`.
+   - One `name - text` entry per line; a tensor states its shape; a string lists its values; an optional argument
+     its default. `Syntax` lists every overload.
+   - `Guarantee: exact | outer | inner` is the relation to the true set in exact arithmetic; only where the code
+     establishes it for every form of the file.
+   - Written for a reader who has never seen CORA. Provenance stands in the tags, not in the text.
+   - References are the original papers, never a thesis.
+2. **Author block:** `Authors` names the models or persons that wrote the code, `Reviewed` the persons that reviewed it.
+3. **CORA block:** `CORA: <path>.m`, or `CORA.cpp only: <reason>`; tests add `PROPERTY:` or `ORACLE:`.
+4. **Code** between `BEGIN CODE` and `END OF CODE`. C++: `AUXILIARY` (the `aux_*` helpers), then `MAIN`. Python: the operation
+   first, `AUXILIARY` below it, no `MAIN`.
+
+Comments are one line each and say why, at least one per 20 lines of code; a `///` comment has at most 3 lines. Empty lines
+separate the steps of a function. Classes are PascalCase, all else snake_case (docs/naming.md).
+
+Examples import names from their module (`from cora.sets import Zonotope`); library, tests and scripts write `import cora`.
+
+A waiver is `// NOLINT(rule): reason` in the file; there are no lists of exempt files, except the lists of files
+not converted yet, which only shrink: convert a listed file when you touch it.
+
+**Reviews:** `python scripts/review.py` picks a file, opens it and stamps `Reviewed`; `--status` prints the share.
+
+## One purpose per file
+
+- `<class>.cpp` holds the constructors, `basic.cpp` the accessors and other tiny functions, `operators.cpp` the operators (each
+  forwards to its named function), `conversions.cpp` the conversions that only call the other class. Every other function has a
+  file of its own, named after it. What several files share is `private/priv_<name>`.
+- **A main function shows its algorithm:** the input check, then at most 10 statements, each a numbered step with a
+  comment that gives the idea. A real sub-step is a named `aux_<what>`, never a few lines moved out to pass the count.
+- The header of a set or dynamics class has fixed sections, `Operations` in the order of the file names
+  (`scripts/ci/header_sections.py`); every declaration has a comment of its own.
+- A binding file reads like the header it binds. Bindings hold no math.
+
+The scripts in `scripts/ci/` that write a layout (`sort_header_sections.py`, `main_steps.py --fix`, `fix_authors.py`, ...) can be run
+again after a rebase.
+
+## Conventions
+
+- **Input checks** stand in one helper at the top of every public operation:
+
+  ```cpp
+  // check inputs
+  InputChecks checks;
+  if (checks.on()) aux_check_inputs(*this, Z.dim(), method);
+  ```
+
+  Only the outermost call checks, everything at once. A message does not name its function; that is added.
+- Every switch over an option handles all values and ends in `CORA_FAIL`; a test covers each value.
+- Tests call an operation with an invalid input and once with the checks off (`ChecksScope off(false)`).
+- **Tolerances:** `tol` is the last argument, unset by default, resolved with `resolve_tol` and compared with `within_tol`. No
+  literal tolerance outside `tolerance.h`.
+- **Output** goes through `cora/global/terminal.h` (records and tables), progress through `cora/global/progress.h`; colours are
+  names of `cora_color`.
 
 ## Adding things
 
-**An operation** of a set class (say `Zonotope::volume`):
+**An operation** (`Zonotope::volume`): declare it in the class header (for every set: in `cont_set.h` with a protected
+`volume_impl`), write `src/sets/zonotope/volume.cpp`, bind it in `bind_<class>.cpp` with its `docs::` constant, and add
+[both kinds of tests](#algorithms-and-certificates).
 
-1. Declare the checked entry in the class header. For an operation of every set, declare the
-   non-virtual entry in `include/cora/sets/cont_set/cont_set.h` and a protected pure
-   `volume_impl` that each class overrides.
-2. Write `src/sets/zonotope/volume.cpp` (or `src/sets/cont_set/volume.cpp` for the
-   entry of every set). The header names the CORA file. The function begins with
-   `// check inputs`, `InputChecks checks;` and the call of its `aux_check_inputs`,
-   then the computation against `Tensor`. CMake
-   finds the file.
-3. Bind it in `src/global/python/bindings/bind_<class>.cpp` (`.def("volume", &Zonotope::volume)`).
-4. Test it in `tests/sets/zonotope/test_zonotope_volume.cpp`: the results, an invalid input
-   with `test::raises`, and a call under `ChecksScope off(false)`. Add a Python test if the
-   binding does more than forward.
+**A set class:** derive it from `ContSet` with a `ClassId`, write the `_impl` overrides, and add it to `convert.h`.
 
-**A set class** (say `Ellipsoid`):
+**A binary pair:** the function and one line in `aux_build()` of `src/sets/registry.cpp`, the lower class first.
 
-1. Derive it from `ContSet` with `ClassId::ellipsoid` (the ids are in CORA's precedence order).
-2. Write the `_impl` overrides, one file each, and the constructor with its checks in
-   `ellipsoid.cpp`.
-3. Add it to `set_of`/`object_of` in `src/global/python/convert.h` and bind it.
+**An algorithm:** a struct of its options in `include/cora/dynamics/<class>/algorithms/<name>.h` with `name`, `fields()` and
+either `run(sys, problem)` or `start(sys, problem)` (step by step; the state lives in the `.cpp`), and its registration line in
+`<class>_<operation>.cpp`. See [adding_an_algorithm.md](adding_an_algorithm.md).
 
-**A binary pair** (say `plus(Ellipsoid, Zonotope)`): write the function and add one line to
-`aux_build()` in `src/sets/registry.cpp`:
-`aux_add_set<BinaryOp::plus, Ellipsoid, Zonotope>(table, [](const Ellipsoid &E, const Zonotope &Z) { ... })`.
-The lower-precedence class comes first, and a `static_assert` says so. The entry checks the
-dimensions for every pair. From Python, `cora.sets.register_binary("plus", MySet, cora.sets.Zonotope, fn)`
-adds a pair at run time.
+**A backend:** [backend.md](backend.md). Only `global/backend/` and `global/tensor/` know which backend runs.
 
-**An algorithm** (say a new `reach` of `LinearSys`):
+**A plot option:** the field in `PlotOptions` or `TikzOptions`, its use in the core (`plot.cpp`, `svg.cpp`, `tikz.cpp`), never in a wrapper,
+then `bind_plot.cpp`. A new set is plotted once it has `project`, `interval` and `vertices`. After a wanted change of a
+plot, run its test with `CORACPP_UPDATE_SNAPSHOTS=1` and read the diff.
 
-1. Add `include/cora/dynamics/<class>/algorithms/<name>.h` with a struct of its options (their
-   defaults, a `static constexpr const char *name`, `fields()`, and `validate_across()` for the rules
-   across options only). The struct says what it computes in one of two ways, never both: a function
-   `run(sys, problem)` that returns the result (an algorithm that does not go step by step, such as
-   one in discrete time), or `Steps<> start(sys, problem) const;` (an algorithm that goes step by
-   step), whose comment says that `sys` and `problem` must outlive the steps. An option check that
-   needs the system or the problem (a partition against the dimension) is an optional
-   `check(sys, problem) const`, which `reach` calls with its other checks: a check inside `run` or
-   `start` would not run, because only the outermost public call checks its inputs.
-2. Write `src/dynamics/<class>/algorithms/<name>.cpp`. For an algorithm with steps, the
-   class with the state and `next()` lives in the anonymous namespace of that file (`initial()`,
-   `time_step()` and `std::optional<Step<>> next()`, which returns none after the last step), and
-   `start` is one statement: `return Steps<>(MySteps(sys, problem, *this));`. `Steps<S>` erases the
-   class (move-only, one virtual call per step), so no header shows its state.
-3. Nothing else: the system has one `reach(problem, alg::ReachOf<LinearSys>)`, which checks the
-   problem and the options and runs any algorithm that converts to it, built-in or one's own. An
-   algorithm of another system (a `Linearization` for a `LinearSys`) does not compile; the error
-   names the deleted overload. The overload is chosen by the problem type, so a braced problem
-   with a polynomial-zonotope algorithm needs its type: `sys.reach(ReachProblem<PolyZonotope>{...},
-   alg)`. To make Python find it by name, add the struct to the variant
-   (`alg::LinearReach`); Python then gets its fields as keywords with no binding code.
-4. Return `ReachSet<S>`, take the shared problem type (`ReachProblem`), and be a template over
-   the set type where the algorithm allows it.
-5. Register its name with one line in `src/dynamics/<class>/algorithms/<class>_<operation>.cpp`:
-   `register_algorithm<alg::MyAlg>(&LinearSys::reach, "my_alg");` (the overloads it fits are
-   found from its `run` or `start`; the first line of a file is the default). `cora.choices`,
-   `cora.help` and their C++ twins then list it with its options; the conventions test checks that
-   every algorithm struct has its line.
+## Coverage
 
-To prototype in Python first, decorate a function with
-`@register_algorithm(LinearSys.reach, "my_alg")` (`from cora.dynamics import LinearSys, register_algorithm`).
-`sys.reach(X0, t_final=..., alg="my_alg")` then checks the problem and calls it (see
-`src/global/python/cora/dynamics/extend.py`).
+`docs/coverage/` says per CORA function how far CORA.cpp is ([README](coverage/README.md)). It is computed from the tags
+by `python scripts/coverage/coverage.py`, never edited.
 
-**A backend:** implement `Tensor::Impl` and `Tensor::Backend` (`src/global/backend/eigen.cpp` is
-the model) and register it with `register_backend`; a built-in one is added to the table in
-`src/global/tensor/private/priv_backend_registry.cpp`. `docs/backend.md` says how, and how to run
-`test_tensor_equivalence` and `test_tensor_overrides` on it. Only the backend and tensor folders may
-know it.
+- **Status:** `todo`, `untested`, `ported` (a C++ and a Python test), `property` (a property on random inputs), `oracle` (bit for
+  bit), `out-of-scope` with a reason. A status only rises (`--accept-drop`, `--accept-debt` record an exception).
+- **An executed file without a CORA function** names a row of `docs/coverage/coracpp-algorithms.json`.
+- **Suggestions:** code whose every answer other code checks (the simplex, an attack) needs no proof. List it under
+  `suggestions` there with the row that checks it, after reading every caller; it leaves the count and is property tested.
+- **Certified lines** (`benchmarks.py`, `vnncomp.py`): the lines that the instances execute, ARCH-COMP on `eigen`, VNN-COMP on `torch` and a
+  GPU with the instances of `vnncomp-instances.json`. A file counts if all its rows are `oracle`. After a change of a status
+  run `benchmarks.py --render-only`.
+- **Lines:** a pull request covers 90% of the executable lines it adds, or misses at most 3 (`lines.py changed`); the nightly holds
+  the floors of the library and of each file.
+- `scripts/paper/` writes the data of the paper's tables and figures; captions and text are the paper's own.
 
 ## Hover and help
 
-Hovering a name in an editor and `help()` in Python show the description of a class or function, never
-its author block (#384). Everything below is checked, not only written down. The rules follow what
-clangd and libclang attach as the comment of a declaration; VS Code's C/C++ extension (IntelliSense) could not be
-run when the rules were written, so its differences are not recorded.
-
-How clang picks the text (measured with libclang on `-fparse-all-comments`):
-
-| Before a declaration | Attached (hover) |
-|---|---|
-| `///` or `//` directly above | the comment |
-| comment, empty line, declaration | the comment |
-| docstring, empty line, author block, declaration | only the author block |
-| banner and author block, empty line, comment, declaration (`basic.cpp`) | only the comment |
-| `class C` with no comment directly above | nothing |
-| divider `// Name ----`, empty line, own `///`, declaration | the own comment |
-| divider directly above the own comment | divider and comment, merged |
-| divider above a declaration without a comment of its own | the divider |
-
-An empty line splits comment blocks, and only the block nearest the declaration is attached. The file
-docstring is never attached: `BEGIN CODE`, the includes and `namespace` stand between it and the first
-declaration.
-
-1. **Headers:** every class, struct, enum and every public declaration (member functions, constructors,
-   data members, enumerators, aliases, free functions) in `include/` has a comment directly above it,
-   with no empty line between. Each overload has its own, which says what differs. The first sentence
-   works as a summary on its own, and the comment of a class says what the object is; the details stay in
-   the file docstring. Private and protected members need none.
-2. **No author block:** no attached comment contains `Authors:`, `Written:`, `Last update:`, `Reviewed:`,
-   `CORA:` or a divider line. In `basic.cpp` and `operators.cpp` every function has its own comment
-   between its author block and its code.
-3. **Dividers:** the `// Name ----` lines of a class stay. Each has an empty line below it, and the
-   first declaration under it has its own comment, so a divider never becomes the hover text.
-4. **`help()` and the docstrings:** both are the comments of the headers, written during the build by the
-   program `scripts/gen_docs.cpp` (below), never a second text and never committed. The docstring
-   of a bound class, constructor and method is the constant `docs::<Class>_<name>` (a constructor is named
-   as the class), which a binding takes as its last argument: `.def("rotate", &Zonotope::rotate,
-   docs::Zonotope_rotate)`. The name of an overloaded declaration ends with its parameter types, without
-   const, references and namespaces, joined by `_` (`none` for no parameter; `_const` for a const member
-   with the parameters of a non-const one): `.def("plus", ..., docs::Zonotope_plus_Zonotope)`. A
-   binding names the overload it documents, and a `py::init<A>` or `py::overload_cast<A>` that spells its
-   types must use the constant of these types, else the build stops. Add the constant when you add the
-   binding; a `docs::` name without a commented declaration stops the build, and
-   `tests/python/test_docstrings.py` refuses a binding that keeps a text of its own where a header has a
-   comment (the names that keep one are Python-only: operators such as `__add__`, helpers without a header
-   declaration). `help(cora.X)`, the stubs and Pylance then show the header comment. The Python API mirrors
-   the C++ API, so a name has the same comment in both.
-5. **Python modules:** the author block stands after the module docstring as `#` comments, never inside
-   it, so `help(module)` and the `argparse` descriptions show only the description.
-
-The checks: `python scripts/ci/hover_comments.py --build <build dir>` parses every header with libclang
-(the pip package `libclang`, pinned in `scripts/requirements-quality.txt`) and reports a missing, merged
-or detached comment. It runs in the CI job `tidy`, which has the compile database;
-`tests/global/test_layout.py` tests the rules on small fake headers, `layout.py` checks the dividers and
-the functions of `basic.cpp`, and `tests/python/test_docstrings.py` checks that the docstrings reach
-`help()`.
-
-### How the documentation reaches `help()`
-
-`scripts/gen_docs.cpp` is a program of the standard library only (no libclang, no Python), so every
-build has it. CMake (`scripts/cmake/docs.cmake`) builds it first and runs it when a header, a source file or a
-binding changes; it writes into `<build>/generated/` and a file whose text did not change is left alone, so
-a comment in the code recompiles nothing:
-
-| File | What | Compiled into |
-|---|---|---|
-| `global/doc_records.cpp` | the records of `help`: every documented class, constructor, method, property, operator and free function with its comment, module, base classes and the documentation block of its source file (`src/global/doc_index.h` declares them) | the library |
-| `global/python/docstrings.{h,cpp}` | the constants `docs::<Class>_<name>` that the bindings use | the Python module |
-| `documented_names.txt` | the qualified names that have a comment | read by the tests |
-
-Each record also carries the parts of its block as JSON (summary, description, syntax, inputs with their
-values and fields, outputs, guarantee, see also, references, the CORA tags of its file and the examples
-that use it), which `help_json` (`src/global/help_json.cpp`) returns with the choices of the registries;
-the binary carries it, so an installation without sources answers.
-
-The program reads the comment format that the checks above enforce, not C++: a `///` block directly above a
-declaration (or `///<` after it, which wins), the access labels of a class, the namespaces, and the file
-documentation block (the first `//` block of `src/<folder>/<operation>.cpp`). Keep a declaration on the
-shape the headers use (one declaration per statement, the name before the first parenthesis); a macro that
-declares a class is unknown to it, except `TORCH_MODULE(Name);`. When a result looks wrong, read
-`<build>/generated/global/doc_records.cpp`.
-
-The stubs (`.pyi`) are written during the Python build by `scripts/stubs.py`, which has Python anyway.
+Hovering a name, `help()` and `cora.help` show the comment above the declaration in the header. So every public
+declaration, each overload too, has a `///` comment directly above it whose first sentence stands on its own.
+`scripts/gen_docs.cpp` turns them into the constants `docs::<Class>_<name>` during the build; a binding takes its constant, never a
+text of its own. Check: `python scripts/ci/hover_comments.py --build <dir>`.
 
 ## Python stubs
 
-The build writes the type stubs of the compiled module into the package (`cora/_cora/__init__.pyi`,
-`cora/_cora/lean.pyi`, and `py.typed`, PEP 561), so editors complete and type-check `cora`. The compiled
-module is flat; the Python files `cora/sets.py`, `cora/dynamics/`, ... import their names from it and
-list them in `__all__`, so the editor finds `cora.sets.Zonotope` through them, while `cora/_home.py`
-sets the `__module__` of each class and function to its public module. The stubs are made from the
-bindings themselves by `scripts/stubs.py` (standard library only), which parses the
-signatures pybind11 prints: an argument without `py::arg` or a function without a docstring is
-reported by `stubs.py --lacking` and fails `tests/python/test_stubs.py`, so give every binding both.
-`Array` is a numpy float64 array or a torch tensor, which is what the module takes and returns
-(`cora.Tensor(...)` is annotated to return it); a `py::object` parameter is `Any`, and a parameter that
-takes arrays should be typed `Array` in the binding. The test also checks that the shipped stubs equal
-fresh ones and, with `mypy` installed, that `mypy --strict` accepts
-`examples/python/example_linear_reach_09_prototype.py` and refuses wrong calls.
-
-## Tensor
-
-Sets and dynamics are written once against `Tensor`, a runtime type-erased wrapper of Eigen
-(double, CPU, unbatched) or libtorch (batched, GPU, autograd).
-- Layout is `(..., rows, cols)`; generic code broadcasts the leading dimensions, which is the
-  automatic batching.
-- The backend of new tensors made from numbers is a per-thread scope: `BackendScope s("torch")`
-  in C++, `with cora.backend("torch"):` in Python. Otherwise it is the process default
-  (`set_default_backend`, `CORACPP_BACKEND`).
-- Everything else stays where its data is, and a tensor can live on its own device
-  (`Tensor(data, "gpu")`, `t.to("cpu")`).
-- Runtime dispatch costs about 17 ms over 250 steps of the 5-dim example.
+The build writes the stubs from the bindings (`scripts/stubs.py`): give every binding `py::arg` names and a docstring.
 
 ## Build and test
 
@@ -772,282 +187,73 @@ Sets and dynamics are written once against `Tensor`, a runtime type-erased wrapp
 scripts/setup_local.sh                                       # once
 scripts/with_env.sh scripts/build.sh                          # everything (or: a target, --debug, --eigen)
 scripts/with_env.sh scripts/test.sh -j4                        # conventions, C++ tests, examples, Python
-scripts/with_env.sh scripts/build.sh example_zonotope_01      # one target, e.g. a C++ example
-scripts/with_env.sh python -m unittest discover -s tests/python
-scripts/with_env.sh cmake --install build --prefix /tmp/cora   # the package of find_package(CORA)
+cmake --preset dev && cmake --build --preset dev --target <test>    # C++ alone: ccache, a shared library, a fast linker
 ```
 
-For the C++ alone, `cmake --preset dev && cmake --build --preset dev --target <test>` builds into `build/dev` with
-Ninja, the compiler cache (`CORACPP_CCACHE`: ccache or sccache when found), a shared `libcora`
-(`CORACPP_SHARED`; static everywhere else) and the fastest linker found (`CORACPP_LINKER=auto`: mold, lld, gold). A
-fresh worktree then compiles almost nothing (the cache is shared; with `base_dir=/` across worktrees), and linking
-dominates: measured on 115 test programs (2026-12-09, `-j5`), a warm fresh build took 22 s with the static library and
-GNU ld, 7 s shared; after a change of one library source, 13-15 s static (every program relinks), 9 s static with
-gold, 2 s shared (the library alone relinks). Over the about 1100 test programs a library change thus relinks for
-minutes with the static library and for about a second with the shared one.
+The suites are ctest labels: `unit`, `oracle` (lean, bit for bit), `backend-eigen`, `backend-torch` (the same tests within
+the tolerance), `gradcheck`, `python` (the bindings only), `example`, `benchmark` (nightly; locally `ctest -LE benchmark`) and `long`.
 
-The suites are ctest labels (`ctest --preset core -L oracle`; docs/architecture.md, "Test suites"):
-`unit` (the C++ and script tests), `oracle` (lean bit for bit against CORALean), `backend-eigen`,
-`backend-torch` (an oracle test's body on that backend against lean, within tol), `gradcheck`, `python`
-(the bindings only) and `example`. The default backend is Eigen in every build; torch is chosen explicitly.
-`benchmark` holds one test per ARCH-COMP instance (examples/benchmarks/README.md), each checking MATLAB CORA's
-verdict; it runs nightly only, so skip it locally with `ctest -LE benchmark`. Pull requests run one fast
-instance per family as an `example` test.
-
-**The long tier** (label `long`, as CORA's `testLong`): the extra sizes, horizons and cases of a slow test stand
-inside `if (test::long_tier()) { ... }` (tests/testing.h). CMake then adds the test a second time as `<name>:long`
-with `CORACPP_TEST_LONG=1`, which runs them too; only the nightly runs that label (`ctest -L long` locally). The
-main path of every operation stays short, with its oracle comparison where it has one: only further sizes,
-horizons and cases move, and the conventions test refuses a file in which every check is inside a long block. The
-changed-line coverage counts the short tier only, so a new line needs a short test.
-
-`with_env.sh` enters the conda environment and puts the built `cora` package on `PYTHONPATH`.
-Options (`scripts/build.sh -D...`, see `CMakeLists.txt`): `CORACPP_CHECKS` (OFF compiles the input checks out), `CORACPP_TORCH`, `CORACPP_TORCH_DIR`, `CORACPP_NATIVE`,
-`CORACPP_BLAS`, `CORACPP_SHARED`, `CORACPP_CCACHE`, `CORACPP_LINKER`; `.coracpp-build` names another build directory. Tests run on every backend and the GPU;
-the `_torch` ones need libtorch.
+**The long tier:** further sizes and horizons of a slow test stand inside `if (test::long_tier()) { ... }` and run nightly
+(`ctest -L long`). The main path of every operation stays in the short test.
 
 ## Code quality
 
-Three tools, pinned in `scripts/requirements-quality.txt` (`scripts/setup_local.sh` installs them); one script runs them,
-on the files you changed since `origin/main` (`--base REV` another base, `--all` every file; CI: the changed files of a
-pull request, everything every night):
-
 ```bash
-scripts/with_env.sh python scripts/ci/check_quality.py format        # clang-format (.clang-format)
-scripts/with_env.sh python scripts/ci/check_quality.py lint          # ruff (ruff.toml) on scripts/, tests/ and cora/
-scripts/with_env.sh python scripts/ci/check_quality.py tidy          # clang-tidy (.clang-tidy); needs cmake --preset python and
-#   cmake --build build/python --target generated_docs (the bindings include the generated docstrings)
+scripts/with_env.sh python scripts/ci/check_quality.py format|lint|tidy [--fix]
 ```
 
-- **Warnings are errors.** The presets set `CORACPP_WERROR=ON` (`-Werror`, MSVC `/W4 /WX`); fix the warning, or opt out
-  of a local build with `-DCORACPP_WERROR=OFF`. GCC builds also use `-Wshadow=local`, which finds a local that hides
-  another one (MSVC's C4456, an error under `/WX`): rename the inner variable.
-- **clang-format** checks the layout of every C++ file; `format --fix` rewrites it. Never format by hand. Every loop and
-  branch body stands on its own lines in braces (`AllowShortLoopsOnASingleLine: false`, `InsertBraces: true`).
-- **clang-tidy** checks bugprone-*, performance-* and a few modernize-*/readability-* (`.clang-tidy` says what is left out
-  and why). A header is checked through one source that includes it. `tidy --fix` applies the repairs it has; a
-  suppression is `// NOLINT(check): reason` on the line, never bare (the conventions test fails on a bare one).
-- **Includes** (`misc-include-cleaner`): a file includes the header of every name it uses and no other, so a header
-  that is not used is removed and a header that only came transitively is added (the standard header of every
-  `std::` name too: MSVC and libc++ do not include what libstdc++ does). The project headers (`"..."`) stand in one
-  block and the system and library headers (`<...>`) in the next, each sorted by clang-format. An include that only
-  a conditional block needs (`#ifdef CORACPP_TORCH`, `_WIN32`) stands inside that block: the check sees one
-  configuration. The umbrella headers of Eigen, libtorch and pybind11 (`IgnoreHeaders` in `.clang-tidy`) are never
-  reported; `cora/cora.h` re-exports every public header with `// IWYU pragma: begin_exports`, so a program
-  that includes it uses all of them. `// IWYU pragma: keep` keeps an include that is needed for its effect.
-- **ruff** checks pyflakes, pycodestyle errors, bugbear and import order at 120 columns; `lint --fix` repairs most findings.
+Warnings are errors. A file includes the header of every name it uses and no other. A local must not hide a member or
+another local (an error on MSVC), and MSVC also refuses implicit narrowing, such as a `std::vector<double>` from integers.
 
 ## Before you push
 
-One command runs what CI would find, in minutes instead of a queue (`scripts/with_env.sh` enters the environment):
-
 ```bash
-scripts/with_env.sh python scripts/check_local.py [--base origin/main] [--build build/python] [--full] [--coverage] [--skip STEP]
+scripts/with_env.sh python scripts/check_local.py [--full] [--coverage] [--skip STEP]
 ```
 
-It prints OK or FAIL (with the failing output) per step and stops after the first failing step:
-
-1. **checks**: the commands of CI's `checks` job, from `scripts/ci/checks.txt`: the one list that `ci.yml` and the script both read. Add a check there and both run it. They run in parallel; `conventions` takes about two minutes.
-2. **tests**: the tests the change affects (`scripts/ci/affected_tests.py` on the committed, uncommitted and untracked files since `--base`), without the tests of 10 s or more (`SLOW_SECONDS`, from `scripts/ci/test_times.txt`; `affected_tests.py --quick` prints their regex for `ctest -E`) and without the label `benchmark`. It builds `--build` first. `--full` runs the whole selection.
-3. **tidy**: clang-tidy on the changed sources, whole files, as the merge queue does (`check_quality.py tidy`). GCC's `omp.h` is linked into a temporary folder and passed with `-isystem` automatically; never pass GCC's whole include folder (clang aborts and reports nothing).
-4. **shadow**: the changed `.cpp` files compiled with `-fsyntax-only -Wshadow`, from `compile_commands.json`; a "shadows a member" warning fails (MSVC's C4458 is an error on Windows CI).
-5. **coverage** (only with `--coverage`; needs a build of the preset `coverage`, `build/coverage`): the lines the change adds, with the limit of the merge queue (`lines.py changed`: at least 90% of the added lines covered, or at most 3 not covered; commit first, the lines come from `git diff`). The global floors of #560 are checked in this step too (`lines.py ratchet` on the same measurement, which is of the whole build anyway).
-
-A missing tool or build folder is a FAIL that names the command which fixes it, never a silent pass. `--skip tidy` skips a step, `--skip clang-format` one named check. Only CI runs the full suite (the tests of 10 s or more are 90% of its time), the other platforms and the nightly matrix (sanitizers). The VS Code task `check before push` runs the script. `scripts/setup_local.sh` offers an optional git `pre-push` hook (off by default) that runs step 1 alone (`check_local.py --only checks`).
+It runs what CI would find: the checks (`scripts/ci/checks.txt`), the affected quick tests, tidy, shadowing and, on request, the
+coverage of the changed lines.
 
 ## CI
 
-Run what `checks` and the merge queue can find yourself first: [Before you push](#before-you-push).
+- **Every push** (about 2 minutes to `ci-gate`): the checks. The affected tests run beside them as feedback.
+- **The merge queue:** every test on Linux, torch, Python and Windows, tidy, the changed-line coverage and the
+  instruction counts. A failure takes the pull request out of the queue. Torch and Windows run only here, so test them
+  before you queue a change that touches them.
+- **Every night:** all platforms, sanitizers, the long tier, the whole tree. A failure opens an issue `nightly`.
 
-Three tiers (`.github/workflows/`); the one check to require in the ruleset is `ci-gate`.
-- **Every push to a pull request** (`ci.yml`, about 2 minutes to `ci-gate`): `checks` (its commands are the lines of `scripts/ci/checks.txt`, which `scripts/check_local.py` runs too: whitespace, clang-format,
-  ruff, conventions, coverage when `scripts/coverage/coverage.py` exists, `benchmarks.py --files`: no file listed in `docs/coverage/benchmarks.json` is gone, else measure the named instances again with `--only`; `arch_table.py --check`, `status_figure.py --check` and `vnn_table.py --check`: the paper's table and figures in `docs/paper/generated/` are current) is the only job `ci-gate` waits for,
-  so a pull request can be queued as soon as it is green. Beside it, as feedback that blocks nothing, `feedback-core`
-  (labels `unit`, `oracle`, `backend-eigen`, `example`) and `feedback-python` (`python`) build and run the tests the
-  change can affect, with the CORALean oracle. A new push cancels the older run.
-- **The merge queue** (`ci.yml` again, the full set, once per merge): on the tree that lands, `checks`, `tidy`
-  (clang-tidy on the changed sources), `linux-core` and `linux-python` (every test of those labels, one step per
-  label, with the CORALean oracle; `linux-core` in four shards balanced by `scripts/ci/test_times.txt`, which
-  `scripts/ci/shard_tests.py --update <ctest logs>` refreshes), `torch-syntax`, `line-coverage` (the lines the change adds; four shards, united by one job) and
-  `instructions` (fails when a micro-benchmark of `tests/performance/micro` runs more than 3% more instructions than
-  at the base commit); `ci-gate` waits for all of them, and a failure takes the pull request out of the queue. A
-  documentation-only change skips the builds. `backend-torch` and `gradcheck` (job `torch-tests`), the Python tests on
-  libtorch (job `python-torch-tests`, preset `python-torch`) and `windows-core` (MSVC) are in `ci-gate` as well (a Windows-only break once reached main, #170),
-  the libtorch ones on every change but documentation, `tests/performance/`, `scripts/ci/`,
-  `scripts/coverage/`, `tests/global/test_*.py` or the MATLAB examples (`python3 scripts/ci/affected_tests.py
-  --torch origin/main HEAD` prints `true` or `false`; a new or unknown file runs them): a change of the library, of the
-  Python layer or of a test helper can break them without any other job noticing (#196, #203).
-- **Every night** (`nightly.yml`): the full matrix of three operating systems, ASan and UBSan, the long tier
-  (job `oracle`), clang-format, ruff and clang-tidy over the whole tree; skipped when `main` has not moved since the last successful night. A failed
-  night opens an issue labelled `nightly`. A breakage that only another platform or preset shows
-  lands on `main` and is fixed from that issue the next day.
-
-Which tests a change affects, from the `#include` graph (`ALL` after a change to the tensor, the
-backends, the global headers, the build or CI; `NONE` for documentation):
-
-```bash
-python3 scripts/ci/affected_tests.py origin/main HEAD          # a regex for ctest -R
-ctest --preset core -R "$(python3 scripts/ci/affected_tests.py origin/main HEAD)"
-scripts/ci/instruction_counts.sh origin/main                    # the instruction counts (needs valgrind)
-```
-
-A full run by hand, for a change to the build or a platform fix: Actions > `merge` > Run workflow (or `gh workflow run merge.yml --ref <branch>`);
-`nightly` can be started the same way and then never skips.
+`python3 scripts/ci/affected_tests.py origin/main HEAD` prints the tests a change affects.
 
 ## VS Code
 
-`scripts/setup_local.sh` writes `.vscode/settings.json` and `c_cpp_properties.json` (git-ignored:
-they hold this machine's paths); `tasks.json` and `launch.json` are shared and read those paths
-(`${config:coracpp.*}`). Rerun `scripts/with_env.sh python scripts/setup_vscode.py` after moving
-the checkout or recreating the environment. On Windows, `WSL: Reopen Folder in WSL` first.
-
-- `F5` runs the open example, C++ or Python, through `scripts/run_example.py` (the first entry of
-  the Run and Debug dropdown): a Python one runs under the Python debugger, so breakpoints in it
-  work; a C++ one is built and run. Both run in `build/examples`, as ctest does, so the figures they write
-  (`example_*.svg`) stay out of the repository root. Choose `C++: debug current example` (gdb, `-O0 -g` build) to
-  step through C++; it needs the C/C++ extension installed *in WSL* (extensions view >
-  `Install in WSL`), else VS Code says "debug type 'cppdbg' not supported".
-- `Ctrl+Shift+B`: build and run the open C++ example.
-- `Terminal > Run Task`: `test (conventions and C++)`, `test (python)`, `build python package`.
-- The Python configurations run the environment's interpreter (`coracpp.envPrefix`), whatever the
-  editor has selected; for IntelliSense pick it once with `Python: Select Interpreter` (`coracpp`).
-  "The minimum Python version for the debugger is 3.9" means the system Python was used.
+`scripts/setup_local.sh` writes the settings (on Windows `scripts/setup_vscode.py`). `F5` runs the open example, `Ctrl+Shift+B` builds it;
+for C++ breakpoints choose `C++: debug current example`.
 
 ## CORALean oracle
 
-`cora::lean` (C++) and `cora.lean` (Python) compute sound floating-point sets with the
-[CORALean](https://gitlab.lrz.de/cps/coralean) project: a nominal zonotope plus an error interval
-that encloses every rounding error, in `binary64`, `ieee:<format>`, `dyadic:<p>` or
-`fixedpoint:<f>`. The computation runs in a separate process, the CORALean `oracle`, that CORA.cpp
-starts and talks to with one JSON line per request.
+[CORALean](https://github.com/TUMcps/CORALean) serves its float definitions through a program, the `oracle`, one JSON line per
+request; `cora::lean` and `cora.lean` are its client (`src/global/oracle/`). CORA.cpp runs `oracle-unsound`, which also has the dtype
+`nearest` (round to nearest): the `lean` backend must match it bit for bit.
 
-CORA.cpp runs one executable, CORALean's `oracle-unsound`: it serves every dtype above and `nearest`
-(round-to-nearest, no guarantees). `nearest` is what the `lean` Tensor backend (`BackendScope s("lean")`)
-must match bit for bit; `tests/global/oracle/test_lean_backend.cpp` checks that. CORA.cpp certifies no
-floating-point enclosures: that is CORALean's job.
+A bit-exact test shows that CORA.cpp computes CORALean's definition; with the theorem about that definition the algorithm
+is sound and implemented as proven. A single run at `nearest` still does not enclose its own rounding errors.
 
-**What this backs.** A bit-exact `oracle` test shows that CORA.cpp computes CORALean's float definition of an
-operation, on that test's inputs, at the deliberately unsound `nearest` rounding. That pins the algorithm; it
-does not make a result sound. Eigen and torch agree with lean within `tol`. A benchmark verdict is not a proof;
-the `sound_verdict/*` tests (`benchmark` label, nightly) ask the oracle's sound dtype for the same verdict
-of one instance per family: RAND01 so far; hybrid and nonlinear skip, with the reason they print.
-
-Use a local build (CORALean needs Lean via elan, leanprover.github.io):
-
-```bash
-git clone https://gitlab.lrz.de/cps/coralean.git && cd coralean
-lake exe cache get && lake build oracle-unsound      # .lake/build/bin/oracle-unsound (.exe on Windows)
-cmake --preset core -DCORACPP_ORACLE=/path/to/coralean/.lake/build/bin/oracle-unsound
-cmake --build --preset core && ctest --preset core -R lean
-```
-
-`CORACPP_ORACLE` is a CMake cache value (an environment variable of that name
-is read only by a test binary run by hand, outside CMake), and is OFF, `DOWNLOAD`, or the executable or a shell
-command that starts it (`cd /path/to/coralean && lake exe oracle-unsound`); without an oracle the tests and
-examples named `*lean*` skip, unless the environment variable `CORACPP_REQUIRE_ORACLE` is set (to anything but
-`0`; every CI job that downloads the oracle sets it): a missing or unreachable oracle, or an op it does not
-serve, then fails the test instead. Outside CMake, set the environment variable of the same name. From WSL,
-the Windows `oracle.exe` works over its pipes. `DOWNLOAD` fetches the oracle pinned in
-`scripts/coralean.cmake` (Linux x86_64) and checks its hash. Protocol and operations:
-`experiments/oracle/README.md` in CORALean; the C++ side is `src/global/oracle/`. A dtype is set with
-`lean::DTypeScope s("ieee:binary32")` (Python: `with cora.lean.dtype("ieee:binary32"):`); values cross into CORA.cpp only when they are exact doubles.
-
-**A newer oracle.** CORALean grows by batches of ops; point the build at a newer one and rerun the
-tests (`cmake --preset core -DCORACPP_ORACLE=<dir>/oracle-unsound`, then build and `ctest --preset core -L oracle`;
-the path is a local cache value, never committed). `echo '{"op":"ping"}' | <dir>/oracle-unsound` lists what it serves (`ops`) and its `version`.
-A test of an op the running oracle does not serve skips it and names the op on stderr
-(`lean::serves(op)`, `cora.lean.serves(op)`), so an older oracle still passes; a check that depends on
-newer behaviour (`test::oracle::nearest_is_strict()`) skips the same way.
+`-DCORACPP_ORACLE=DOWNLOAD` fetches the version pinned in `scripts/coralean.cmake`; a path takes a local build
+(`lake build oracle-unsound`). Without an oracle these tests skip, unless `CORACPP_REQUIRE_ORACLE=1`. A new pin is a commit of its own,
+with the regenerated certificates (`scripts/coverage/certificates.py`).
 
 ### Oracle tests
 
-An operation CORALean has gets an oracle test (`// ORACLE: <path>.m`, in `tests/global/oracle/` or
-`test_lean*`). `lean::Zonotope` and `lean::Interval` have one method per oracle op, named as
-CORA.cpp names CORA's (`support_function`, `is_intersecting`). The helper `oracle_testing.h` draws
-seeded operands and runs the body once per pass, the oracle at `nearest`:
-- `lean`: CORA.cpp on the lean backend, the same bits as the oracle (ctest label `oracle`);
-- `eigen`, `torch` (where built): the same body on that backend, within the repository tolerance of the
-  same answer (`within_tol`, labels `backend-eigen` and `backend-torch`): a sanity check of the backend.
-  A body that needs another tolerance passes it with its reason: `run(op, body, Tolerance{1e-10, "why"})`.
-
 ```cpp
-if (!test::oracle::available()) return 0;                  // skips without CORACPP_ORACLE
 test::oracle::run("zonotope.supportFunc", [](test::oracle::Random &rnd) {
     const Zonotope Z = rnd.zonotope(5, 30);  const Tensor d = rnd.direction(5);
     test::oracle::check(Z.support_function(d), lean::Zonotope(Z).support_function(d));
 });
 ```
 
-`run` skips an op the oracle does not serve; a name without a dot (`"isBounded"`) labels a test of several ops
-and is never skipped. A result that CORA.cpp computes in another order than CORALean (a few ulp) is
-compared by `check_hull`, and one CORALean gives as a wider set or a bound (`quadMap`, `zonotopeNorm`,
-`boundaryPoint`) by `check_inside` or a bound, in files named `*_agreement`, `*_enclosure`, `*_bound`
-(label `unit`): neither is bit-exact, so their `// CORA:` tags count as `property`, never ORACLE, and the
-conventions test refuses `check_hull`, `check_inside` and `within_tol` in the other oracle tests.
-
-The Python suite tests the bindings only; `tests/python/test_lean_oracle.py` crosses each wrapper to
-the oracle and back once. Example: `tests/global/oracle/test_lean_zonotope_support_function.cpp`. The
-coverage check requires the helper and the skip guard in every ORACLE test. An op without a method is one line of `ask(op, operands)` in
-`src/global/oracle/{interval,zonotope,con_zonotope,zono_bundle,polytope,ellipsoid}.cpp`.
-
-### The oracle in CI
-
-Pull requests run the affected `oracle` and `backend-eigen` tests on the feedback job `feedback-core`, the merge
-queue all of them; the nightly runs every test against the oracle on python-torch, `backend-torch` included.
-`-DCORACPP_ORACLE=DOWNLOAD` fetches the pinned archive (about 50 MB) once per version into
-`build/<preset>/coralean/` and runs its `oracle-unsound`. CORALean's CI publishes it: its job
-`github-oracle` links and self-tests both executables on main and pushes them to the public mirror as
-the tag `oracle-<yyyymmdd>-<sha>` (https://github.com/TUMcps/CORALean/tags). To take a newer oracle, set
-`CORALEAN_VERSION` and `CORALEAN_ARCHIVE_SHA256` in `scripts/coralean.cmake` to that tag and the hash in
-its `oracle-linux-x86_64.tar.xz.sha256`, in a pull request of their own. The nightly (`oracle-pin`,
-`scripts/ci/check_oracle_pin.py`) fails, and so opens its issue, when a newer tag than the pin is published.
-
-Not done yet: compare `ping`'s `version` (CORALean's commit, with a `dirty` flag) with the pinned tag,
-so that a mismatched local oracle is refused.
-
-Later, without Lean and without a binary: CORALean releases the generated C of the oracle with
-`lean.h` and the runtime sources, and CORA.cpp compiles it as a library. It needs a JSON codec of the
-oracle's own (`Lean.Data.Json` pulls the Lean elaborator in, 107 MB); that reaches about 5 MB.
-
-## Plotting
-
-`global/plot/plot.h` decides everything about a plot: the projection, the vertices, the color
-scheme (`use_cora_colors`), the next color of CORA's order, widths, the union of overlapping sets
-and what lies on top (`zorder`). It puts resolved layers into a `Figure` (one pair of axes); a
-`FigureGrid` holds several. The writers only draw what is in the layers:
-- `Figure::svg()` for C++ and Jupyter (`cora.plotting.Figure._repr_svg_`);
-- `Figure::tikz()` (pgfplots, one `\addplot` per layer, a `groupplot` for a grid), for both languages;
-- `python/cora/plotting/plot.py` takes the layers out (`Figure.layers()`) and draws them with matplotlib.
-
-A new frontend or a new plot option is added to the core, never to a wrapper.
-
-**The edge overlay** is the plot option `edge_overlay` (off by default, for every set, reachable set
-and specification region). The layer is drawn as without it; the option adds a copy of its edge as a
-layer of its own (`zorder` 5, dashed, same color and width, no label, so no legend entry; for a
-region `Kind::region_edge`, along its rows only, in pgfplots a last `\addplot` with `forget plot`),
-which plots made later cannot cover. `Figure::edge_overlay_layers` makes the copies.
-
-**A paper's look** is given to the export, not written into the library: `TikzOptions` passes
-pgfplots keys through (`axis_options` for every axes and inset, e.g. cora-macs' `rounded axis`;
-`legend_options`; `legend_at`; `font`; `horizontal_sep`), `axis_on_top` lets opaque sets cover the
-ticks, and the figure holds its ticks (`Figure::xticks`, `Zoom::xticks`) and the legend's columns
-(`FigureGrid::legend_ncols`). Paths are cut to the axes before they are thinned (`clip`), so long
-runs keep only what shows. `scripts/paper/arch_figure.py` is an example.
-
-**A new set gets plotted** by implementing `project`, `interval` (one dimension) and `vertices` (a
-tensor (batch..., p, n), exact or an enclosure); `plot(S, dims)` then works in 1-D, 2-D and 3-D, in a
-reach plot and in TikZ. In two dimensions `vertices` is an ordered outline, counter-clockwise and
-non-convex for a non-convex set, which the plot draws as given and `Polygon(S)` turns into a
-polygon; in three the plot draws the faces of the convex hull of the vertices (`hull_faces`).
-
-**A plot option** (say `{.dashed = true}`):
-1. add the field to `PlotOptions` in `plot.h` and use it in `plot.cpp`, so that it ends up in a layer;
-2. if it needs a new layer field, add it to `Figure::Layer` and write it in `svg.cpp`, `tikz.cpp` and
-   `_draw_*` of `python/cora/plotting/plot.py`;
-3. name it in `options_of` (`src/global/python/bindings/bind_plot.cpp`) and test it in `tests/global/plot/` and
-   `tests/python/test_plot.py`. A TikZ option goes into `TikzOptions` and `tikz_options_of`.
-
-**Snapshots** (`tests/global/plot/snapshots/`) hold the layers of four figures (geometry compared
-within 1e-9) and their TikZ text (exact). After a change that is meant, run the test with
-`CORACPP_UPDATE_SNAPSHOTS=1`, read `git diff` of the snapshots, and commit them with the change.
-`tests/python/test_tikz.py` compiles standalone files with `pdflatex` when it and pgfplots exist.
+- `run` draws seeded operands and repeats the body: on `lean` bit for bit, on `eigen` and `torch` within the tolerance.
+- The test calls the public operation, carries `// ORACLE: <path>.m`, and stands in `tests/global/oracle/` or `test_lean*`.
+- A comparison that is not bit-exact (`check_hull`, `check_inside`) counts as `property`; its file ends in `*_agreement`,
+  `*_enclosure` or `*_bound`.
+- An op without a client method is one line of `ask(op, operands)` in `src/global/oracle/`.
+- A slow oracle may check a prefix of the horizon; the test says so.

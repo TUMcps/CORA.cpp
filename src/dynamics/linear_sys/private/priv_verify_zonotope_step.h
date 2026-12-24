@@ -161,8 +161,9 @@ class VerifyZonotopeStepper {
     const LyapunovWeight &weight() const { return weight_; }
 
     /// The enclosures of the step size dt, computed on first use (F for a full step only); none if
-    /// dt is not positive or one of them is not computed.
-    const VerifyZonoStepCache *level(double dt, bool full);
+    /// dt is not positive or one of them is not computed, directly or, with substeps, from
+    /// substeps of dt.
+    const VerifyZonoStepCache *level(double dt, bool full, bool substeps = true);
 
     /// The state at t = 0: <x0, G0>, Phi = I, no errors, no input.
     VerifyZonoState initial_state() const;
@@ -199,12 +200,15 @@ class VerifyZonotopeStepper {
     /// The enclosures of a step size for the first time: the ball, the input and G u0.
     void build_level(VerifyZonoStepCache &L);
     void build_curvature(VerifyZonoStepCache &L);
+    const VerifyZonoStepCache *substep_level(double dt, bool full);
+    std::optional<VerifyZonoStepCache> build_substeps(double dt, bool full);
 
     VerifyZonoSystem sys_;
     std::vector<double> s_, u0_, MU_; // the scales, [B uc] and [B GU] (n, p)
     bool scales_ok_ = true, has_u_ = false, has_m_ = false, speed_ = false;
     VerifyPowers powers_;
     std::map<double, VerifyZonoStepCache> levels_;
+    std::map<std::pair<double, bool>, std::optional<VerifyZonoStepCache>> substeps_;
     LyapunovWeight weight_;
     std::optional<LyapunovCertificate> cert_;
 };

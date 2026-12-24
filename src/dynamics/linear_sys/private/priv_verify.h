@@ -3,7 +3,7 @@
 // Not for callers of the class: verify uses them.
 //
 // Syntax:
-//           priv_verify_ra_support_function(sys, params, specs);
+//           priv_verify_ra_support_function(sys, params, specs, options);
 //           priv_verify_ra_zonotope(sys, ...);
 //
 // See also: linear_sys.h, verify.cpp
@@ -58,10 +58,10 @@ std::vector<SpecRow> priv_spec_rows(const specification::Specification &spec);
 
 /// The algorithm "reachavoid:supportFunc": the support function of the affine solution along
 /// the specification directions, with an adaptive step size. The inputs are checked by verify.
-VerifyResult
-priv_verify_ra_support_function(const LinearSys &sys, const sets::Zonotope &R0,
-                                const sets::Zonotope &U, double t_final,
-                                const std::vector<specification::Specification> &specs);
+VerifyResult priv_verify_ra_support_function(const LinearSys &sys, const sets::Zonotope &R0,
+                                             const sets::Zonotope &U, double t_final,
+                                             const std::vector<specification::Specification> &specs,
+                                             const alg::ReachAvoidSupportFunction &options);
 
 /// The algorithm "reachavoid:zonotope": adaptive zonotope reachable sets with a bound on their
 /// error to the exact sets, refined until the outer and inner approximations decide.

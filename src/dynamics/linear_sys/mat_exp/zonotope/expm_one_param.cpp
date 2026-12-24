@@ -4,12 +4,15 @@
 //
 // The set K is a matrix zonotope in b: its l-th generator is sum_{k >= l} r^k / k! times the
 // coefficient of b^l in M(b)^k, halved for even l, which moves the other half to the center (b^l
-// lies in [0, 1] there). With an input u(b) = c + b g in the same b, constant_input is the zonotope
-// of sum_{k=1}^{max_order} r^k M(b)^(k-1) u(b) / k! in the same form. The remainder box is that of
-// the interval matrix around A r. The start of the sum of a generator differs from MATLAB CORA
-// (docs/cora-differences.md). Raises Error::dimension_mismatch if A is not square, or the input is
-// not of dimension n; Error::wrong_value if A has not exactly one generator, max_order < 1, or the
-// input has more than one generator.
+// lies in [0, 1] there). The remainder box is that of r times the interval matrix around A. The
+// enclosure and the remainder are CORALean's MatExp.expmOneParam, operation by operation (theorem
+// MatExp.exp_mem_expmOneParam); the powers and the input terms are computed apart
+// (priv_expm_one_param_terms). With an input u(b) = c + b g in the same b, constant_input is the
+// zonotope of sum_{k=1}^{max_order} r^k M(b)^(k-1) u(b) / k! in the same form. The start of the sum
+// of a generator differs from MATLAB CORA (docs/cora-differences.md). Raises
+// Error::dimension_mismatch if A is not square, or the input is not of dimension n;
+// Error::wrong_value if A has not exactly one generator, max_order < 1, or the input has more than
+// one generator.
 //
 // Syntax:
 //           auto R = mat_exp::expm_one_param(A, r, max_order);
@@ -38,6 +41,7 @@
 
 // CORA authors: Matthias Althoff
 // CORA: matrixSet/@matZonotope/expmOneParam.m
+// CORALean: ContDynamics/LinearSys/MatExp/Operations/ExpmOneParamFloat.lean
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
@@ -45,11 +49,11 @@
 #include "cora/global/error.h"
 #include "cora/global/settings.h"
 #include "cora/global/tensor/tensor.h"
+#include "cora/sets/interval/interval.h"
 #include "cora/sets/zonotope/zonotope.h"
-#include "dynamics/linear_sys/mat_exp/private/priv_factorial.h"
+#include "dynamics/linear_sys/mat_exp/private/priv_expm_one_param_terms.h"
+#include "dynamics/linear_sys/private/priv_float_scalars.h"
 
-#include <cmath>
-#include <cstddef>
 #include <cstdint>
 #include <optional>
 #include <string>
@@ -63,105 +67,45 @@ namespace cora::dynamics {
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
 namespace {
-// The coefficients of the powers ------------------------------------------------------------------
+// The series of the theorem ----------------------------------------------------------------------
 
-/// T[k][i] for k = 0 to N and i = 0 to k: the coefficient of b^i in (C + b G)^k.
-std::vector<std::vector<Tensor>> aux_coefficients(const Tensor &C, const Tensor &G, int64_t N) {
-    std::vector<std::vector<Tensor>> T(N + 1);
-    T[0] = {C.eye_like(C.size(-1)) + C.zeros_like()};
-    for (int64_t k = 1; k <= N; ++k) {
-        for (int64_t i = 0; i <= k; ++i) {
-            // the power one lower, times G (one more b) or times C
-            Tensor term;
-            if (i >= 1) {
-                term = T[k - 1][i - 1].matmul(G);
-            }
-            if (i <= k - 1) {
-                const Tensor with_center = T[k - 1][i].matmul(C);
-                term = term.defined() ? term + with_center : with_center;
-            }
-            T[k].push_back(term);
-        }
+/// The sum over k = l to N of r^k / k! times the coefficient of b^l in M(b)^k, from 0 upwards.
+Tensor aux_coefficient(const std::vector<std::vector<Tensor>> &T, double r, int64_t l) {
+    Tensor sum = T[0][0].zeros_like();
+    for (int64_t k = l; k < static_cast<int64_t>(T.size()); ++k) {
+        sum = sum + T[k][l] * priv_float_taylor_coeff(r, static_cast<int>(k)).second;
     }
-    return T;
+    return sum;
 }
 
-/// The coefficients of b^i in M(b)^(k-1) u(b) for u(b) = c + b g, as aux_coefficients: [k][i].
-std::vector<std::vector<Tensor>> aux_input_coefficients(const std::vector<std::vector<Tensor>> &T,
-                                                        const Tensor &c, const Tensor &g) {
-    std::vector<std::vector<Tensor>> U(T.size());
-    for (std::size_t k = 1; k < T.size(); ++k) {
-        for (std::size_t i = 0; i <= k; ++i) {
-            Tensor term;
-            if (i >= 1) {
-                term = T[k - 1][i - 1].matmul(g);
-            }
-            if (i <= k - 1) {
-                const Tensor with_center = T[k - 1][i].matmul(c);
-                term = term.defined() ? term + with_center : with_center;
-            }
-            U[k].push_back(term);
-        }
-    }
-    return U;
-}
-
-
-// The sums of the series --------------------------------------------------------------------------
-
-/// The sum of r^k / k! T[k] over the orders k = 1 to N with the leading term of each b^l: the
-/// center (plus `start`, the identity for the state) with the halves of the even ones added,
-/// and the generators for l = 1 to N.
-std::pair<Tensor, Tensor> aux_taylor_terms(const std::vector<std::vector<Tensor>> &T, double r,
-                                           int64_t N, const Tensor &start) {
-    const auto factor = [&](int64_t k) { return std::pow(r, double(k)) / priv_factorial(k); };
-    Tensor center = T[1][0] * r;
-    if (start.defined()) {
-        center = start + center;
-    }
-    for (int64_t k = 2; k <= N; ++k) {
-        center = center + T[k][0] * factor(k);
-    }
+/// The center v_0 plus the halves of the even coefficients, and the generators v_l (l odd) and
+/// v_l / 2 (l even), in the order of the theorem.
+std::pair<Tensor, Tensor> aux_enclosure(const std::vector<std::vector<Tensor>> &T, double r,
+                                        int64_t N) {
+    Tensor halves = T[0][0].zeros_like();
     std::vector<Tensor> generators;
     for (int64_t l = 1; l <= N; ++l) {
-        Tensor sum = T[l][l] * factor(l);
-        for (int64_t k = l + 1; k <= N; ++k) {
-            sum = sum + T[k][l] * factor(k);
-        }
+        Tensor v = aux_coefficient(T, r, l);
         if (l % 2 == 0) {
-            sum = sum * 0.5;
-            center = center + sum;
+            v = v * 0.5;
+            halves = halves + v;
         }
-        generators.push_back(sum);
+        generators.push_back(std::move(v));
     }
-    return {center, Tensor::stack(generators, -3)};
+    return {aux_coefficient(T, r, 0) + halves, Tensor::stack(generators, -3)};
 }
 
 /// The result for the set (C, G) and the input u, if there is one.
 mat_exp::ExpmOneParamResult aux_expm(const Zonotope &A, double r, int64_t N, const Zonotope *u) {
     const Tensor &C = A.center();
     const Tensor G = A.generators().slice(-3, 0, 1).squeeze(-3);
-    const auto T = aux_coefficients(C, G, N);
-    const auto [center, generators] = aux_taylor_terms(T, r, N, C.eye_like(C.size(-1)));
-    std::vector<Zonotope> powers{A * r};
-    for (int64_t k = 2; k <= N; ++k) {
-        const std::vector<Tensor> terms(T[k].begin() + 1, T[k].end());
-        powers.push_back(Zonotope::matrix(T[k][0], Tensor::stack(terms, -3)) *
-                         std::pow(r, double(k)));
-    }
-    std::optional<Zonotope> constant_input;
-    if (u) {
-        const Tensor &c = u->center().expand_dims(-1);
-        const Tensor g =
-            u->nr_generators() == 0 ? c.zeros_like() : u->generators().matrix_transpose();
-        const auto [input_center, input_generators] =
-            aux_taylor_terms(aux_input_coefficients(T, c, g), r, N, Tensor());
-        // the n x 1 matrices of the input terms are the columns of the zonotope
-        constant_input = Zonotope(input_center.squeeze(-1), input_generators.squeeze(-1));
-    }
-    return {Zonotope::matrix(center, generators),
-            mat_exp::exponential_remainder((A * r).interval(), N), std::move(powers),
-            std::move(constant_input)};
+    const auto T = priv_expm_one_param_coefficients(C, G, N);
+    const auto [center, generators] = aux_enclosure(T, r, N);
+    // the remainder of the interval matrix r [C - |G|, C + |G|]
+    const Tensor radius = G.abs();
+    const Interval box = priv_float_smul(Interval::matrix(C - radius, C + radius), r, r);
+    return {Zonotope::matrix(center, generators), mat_exp::exponential_remainder(box, N),
+            priv_expm_one_param_powers(A, T, r), priv_expm_one_param_input(T, r, u)};
 }
 
 

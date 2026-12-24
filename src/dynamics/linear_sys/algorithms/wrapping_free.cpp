@@ -47,6 +47,7 @@
 #include "cora/sets/poly_zonotope/poly_zonotope.h"
 #include "cora/sets/zonotope/zonotope.h"
 #include "dynamics/linear_sys/private/priv_wrapping_free_steps.h"
+#include "global/horizon_step.h"
 
 
 using namespace cora::sets;
@@ -58,13 +59,14 @@ namespace cora::dynamics::alg {
 
 Steps<> WrappingFree::start(const LinearSys &sys, const ReachProblem<> &problem) const {
     // 1. the matrices of the step and the input solution, once for every step
-    return Steps<>(WrappingFreeSteps<Zonotope>(sys, problem, *this));
+    return Steps<>(WrappingFreeSteps<Zonotope>(sys, problem, on_horizon(*this, problem.t_final)));
 }
 
 Steps<PolyZonotope> WrappingFree::start(const LinearSys &sys,
                                         const ReachProblem<PolyZonotope> &problem) const {
     // 1. the same steps on the polynomial zonotope
-    return Steps<PolyZonotope>(WrappingFreeSteps<PolyZonotope>(sys, problem, *this));
+    return Steps<PolyZonotope>(
+        WrappingFreeSteps<PolyZonotope>(sys, problem, on_horizon(*this, problem.t_final)));
 }
 
 } // namespace cora::dynamics::alg

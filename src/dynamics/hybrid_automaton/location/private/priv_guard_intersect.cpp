@@ -3,10 +3,9 @@
 // The hits are grouped by guard, and each group is split where its set indices have a gap, so
 // that one group is one crossing of a guard (a split-off part goes to the front of the list).
 // A hyperplane guard crossed by time-interval sets keeps only the sets whose flow may point into
-// it (priv_check_flow; a failure keeps them all; `certified`: the strict filter that drops a set
-// only where the flow is certified inward). The method then encloses the intersection per basis
-// of priv_calc_basis; empty intersections are dropped. A level set guard has one method of its own
-// (priv_guard_intersect_level_set).
+// it (priv_check_flow; a failure keeps them all). The method then encloses the intersection per
+// basis of priv_calc_basis; empty intersections are dropped. A level set guard has one method of
+// its own (priv_guard_intersect_level_set).
 //
 // Syntax:
 //           std::vector<GuardIntersection> G = priv_guard_intersect(loc, hits, R, U, method);
@@ -14,8 +13,6 @@
 //             check_flow);
 //           std::vector<GuardIntersection> G = priv_guard_intersect(loc, hits, R, U, method,
 //             check_flow, dense);
-//           std::vector<GuardIntersection> G = priv_guard_intersect(loc, hits, R, U, method,
-//             check_flow, dense, certified);
 //           std::vector<GuardGroup> groups = priv_guard_groups(hits);
 //
 // Inputs:
@@ -26,7 +23,6 @@
 //           method - alg::ZonoGirard, alg::NondetGuard or alg::ConZonotopeGuard
 //           check_flow - false: no flow check of the sets of a crossing; optional, default true
 //           dense - true: a generator per axis in every interval; optional, default false
-//           certified - true: strict flow check; optional, default true
 //
 // Outputs:
 //           G - per crossing the transition, the first and the last set index, and the set
@@ -91,9 +87,9 @@ namespace {
 
 /// The sets whose flow may point into the guard (priv_check_flow), all of them if the check fails.
 std::vector<Set> aux_check_flow(const Location &loc, const Polytope &guard, std::vector<Set> P,
-                                const Zonotope &U_state, bool certified) {
+                                const Zonotope &U_state) {
     try {
-        return priv_check_flow(loc, guard, P, U_state, certified);
+        return priv_check_flow(loc, guard, P, U_state);
     } catch (const Error &) {
         return P; // the sets stay if the check fails
     }
@@ -172,7 +168,7 @@ void aux_split_at_gap(std::vector<GuardGroup> &groups, std::size_t counter) {
 std::optional<Set> aux_enclose_crossing(const Location &loc, const GuardGroup &group,
                                         const std::vector<Set> &sets, const Zonotope &U_state,
                                         const alg::GuardIntersect &method, bool check_flow,
-                                        bool dense, bool certified) {
+                                        bool dense) {
     const Region &region = loc.transitions()[std::size_t(group.transition)].guard();
     std::vector<Set> P;
     P.reserve(group.sets.size());
@@ -192,7 +188,7 @@ std::optional<Set> aux_enclose_crossing(const Location &loc, const GuardGroup &g
     const Polytope &guard = std::get<Polytope>(region);
     // a hyperplane is crossed only where the flow points into it
     if (check_flow && priv_is_hyperplane(guard)) {
-        P = aux_check_flow(loc, guard, std::move(P), U_state, certified);
+        P = aux_check_flow(loc, guard, std::move(P), U_state);
         if (P.empty()) {
             return std::nullopt;
         }
@@ -228,7 +224,7 @@ std::vector<GuardGroup> priv_guard_groups(const GuardHits &hits) {
 std::vector<GuardIntersection> priv_guard_intersect(const Location &loc, const GuardHits &hits,
                                                     const ReachSet<Set> &R, const Zonotope &U_state,
                                                     const alg::GuardIntersect &method,
-                                                    bool check_flow, bool dense, bool certified) {
+                                                    bool check_flow, bool dense) {
     // 1. the enclosures
     std::vector<GuardIntersection> out;
     // 2. the sets that the hits index
@@ -236,8 +232,8 @@ std::vector<GuardIntersection> priv_guard_intersect(const Location &loc, const G
     // 3. every crossing of a guard
     for (const GuardGroup &group : priv_guard_groups(hits)) {
         // 3.a its enclosure, where the flow check applies to time-interval sets only
-        const std::optional<Set> S = aux_enclose_crossing(
-            loc, group, sets, U_state, method, check_flow && !hits.time_point, dense, certified);
+        const std::optional<Set> S = aux_enclose_crossing(loc, group, sets, U_state, method,
+                                                          check_flow && !hits.time_point, dense);
         // 3.b kept where it is not empty
         if (S) {
             out.push_back({group.transition, group.sets.front(), group.sets.back(), *S});

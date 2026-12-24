@@ -52,10 +52,14 @@ struct SoundVisit {
     std::vector<FloatBundle> sets;
 };
 
-/// Whether the reach takes the proven steps: for the data of the lean backend, wherever the
-/// theorems cover the problem and the steps can read it.
+/// Whether the reach takes the proven steps: wherever the theorems cover the problem and the steps
+/// can read its data.
 bool priv_takes_sound(const std::vector<Location> &locations, const HybridReachProblem &problem,
                       const alg::HybridStandard &a);
+
+/// Whether every specification holds in the last window of the sets at its times.
+bool priv_sound_specs_hold(const std::vector<specification::Specification> &specs,
+                           const ReachSet<sets::Set> &R);
 
 /// Why the theorems do not cover the problem with the options; empty if they do.
 std::string priv_sound_refusal(const std::vector<Location> &locations,

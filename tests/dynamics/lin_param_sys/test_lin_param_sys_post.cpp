@@ -22,8 +22,10 @@
 #include "cora/sets/zonotope/zonotope.h"
 #include "testing.h"
 
+#include <cstddef>
 #include <optional>
 #include <string>
+#include <tuple>
 
 using namespace cora;
 using namespace cora::sets;
@@ -86,28 +88,58 @@ void checks_and_their_switch() {
           "post: the same with the checks off");
 }
 
-/// x' = a x with a in 800 +- 1e-3 overflows after eight steps: reach and post returned sets with
-/// NaN or infinity, with the sets at the ends of the steps or without them.
+/// x' = a x with a in 800 +- 1e-3 overflows: reach and post refuse sets with NaN or infinity, on
+/// the proven steps (varying, one constant parameter, order 6) and the mappings (two constant ones,
+/// order 8), all at dt 0.005.
 void sets_that_are_not_finite_are_refused() {
-    const LinParamSys sys(Zonotope::matrix(Tensor({{800.0}}), Tensor({{1e-3}}).expand_dims(0)));
+    const Zonotope A = Zonotope::matrix(Tensor({{800.0}}), Tensor({{1e-3}}).expand_dims(0));
     const Zonotope R0(vec({1.0}), Tensor({{0.1}})), zero(vec({0.0}), Tensor::zeros({0, 1}));
-    for (const bool points : {true, false}) {
-        alg::LinParamStandard a;
-        a.time_step = 0.1;
-        a.taylor_terms = 100;
-        a.comp_time_point = points;
-        const std::string name = points ? "with time points" : "without time points";
-        check(sys.reach({R0, std::nullopt, 0.8}, a).time_interval.size() == 8, "finite: " + name);
-        check(test::raises([&] { (void)sys.reach({R0, std::nullopt, 1.0}, a); },
-                           Error::reach_set_explosion, "lower the time_step"),
-              "reach, not finite: " + name);
-        LinParamStep s = sys.init_reach(R0, zero, vec({0.0}), a);
-        for (int k = 1; k < 8; ++k) {
-            s = sys.post(s, a);
+    const Zonotope two =
+        Zonotope::matrix(Tensor({{800.0}}), Tensor({{5e-4}, {5e-4}}).expand_dims(-1));
+    const LinParamSys varying(A, std::nullopt, std::nullopt, ParamType::varying);
+    for (const auto &[sys, one, kind] :
+         {std::tuple{LinParamSys(A), true, "one constant "}, std::tuple{varying, true, "varying "},
+          std::tuple{LinParamSys(two), false, "two constant "}}) {
+        for (const bool points : {true, false}) {
+            alg::LinParamStandard a;
+            a.time_step = 0.005;
+            a.taylor_terms = one ? 4 : 8;
+            a.zonotope_order = 2;
+            a.comp_time_point = points;
+            const int steps = 160;
+            const std::string name =
+                std::string(kind) + (points ? "with time points" : "without time points");
+            // finite up to t = 0.8, refused beyond, by reach and by post
+            check(sys.reach({R0, std::nullopt, 0.8}, a).time_interval.size() == std::size_t(steps),
+                  "finite: " + name);
+            check(test::raises([&] { (void)sys.reach({R0, std::nullopt, 1.0}, a); },
+                               Error::reach_set_explosion, "lower the time_step"),
+                  "reach, not finite: " + name);
+            LinParamStep s = sys.init_reach(R0, zero, vec({0.0}), a);
+            check(test::raises(
+                      [&] {
+                          for (int k = 1; k < 2 * steps; ++k) {
+                              s = sys.post(s, a);
+                          }
+                      },
+                      Error::reach_set_explosion),
+                  "post, not finite: " + name);
         }
-        check(test::raises([&] { (void)sys.post(s, a); }, Error::reach_set_explosion),
-              "post, not finite: " + name);
     }
+}
+
+/// Parameters that vary in time: the order is raised until admissible, up to 20; beyond that the
+/// step is too long. (One constant parameter takes the general path there:
+/// test_lin_param_sys_reach.)
+void steps_too_long_are_refused() {
+    const LinParamSys one = aux_sys();
+    const LinParamSys sys(one.A(), one.B(), one.c(), ParamType::varying);
+    const Zonotope R0(vec({1.0, 0.5}), Tensor({{0.05, 0.0}}));
+    alg::LinParamStandard a;
+    a.time_step = 10.0;
+    check(test::raises([&] { (void)sys.reach({R0, std::nullopt, 10.0}, a); },
+                       Error::reach_set_explosion, "Taylor order"),
+          "reach: the admissible order is beyond 20");
 }
 
 } // namespace
@@ -118,6 +150,7 @@ void sets_that_are_not_finite_are_refused() {
 int main() {
     second_step();
     sets_that_are_not_finite_are_refused();
+    steps_too_long_are_refused();
     checks_and_their_switch();
     return test::finish("lin_param_sys post");
 }

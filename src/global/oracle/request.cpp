@@ -15,6 +15,7 @@
 #include "cora/global/error.h"
 #include "cora/global/json.h"
 #include "cora/global/oracle/capsule.h"
+#include "cora/global/oracle/con_poly_zono.h"
 #include "cora/global/oracle/con_zonotope.h"
 #include "cora/global/oracle/ellipsoid.h"
 #include "cora/global/oracle/interval.h"
@@ -346,6 +347,7 @@ Wire::Wire(const Polytope &P) : json(P.to_json()), dtype(P.dtype()) {}
 Wire::Wire(const Polygon &pgon) : json(pgon.to_json()), dtype(pgon.dtype()) {}
 Wire::Wire(const Ellipsoid &E) : json(E.to_json()), dtype(E.dtype()) {}
 Wire::Wire(const Capsule &C) : json(C.to_json()), dtype(C.dtype()) {}
+Wire::Wire(const ConPolyZono &S) : json(S.to_json()), dtype(S.dtype()) {}
 Wire::Wire(const std::vector<Tensor> &Ts) : Wire(aux_list(Ts)) {}
 Wire::Wire(const std::vector<Zonotope> &Zs) : Wire(aux_list(Zs)) {}
 Wire::Wire(const std::vector<Polytope> &Ps) : Wire(aux_list(Ps)) {}

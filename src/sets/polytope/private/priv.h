@@ -129,6 +129,9 @@ bool priv_compact_2d(HostH &H, double tol);
 bool priv_compact_nd(HostH &H, double tol);
 bool priv_compact_all(HostH &H, double tol, bool &minimal);
 
+/// Whether a'x <= b is proved to follow from the rows and equalities of H, without a tolerance.
+bool priv_row_follows(const HostH &H, const Row &a, double b);
+
 
 // Linear programs ---------------------------------------------------------------------------------
 
@@ -157,10 +160,7 @@ bool priv_is_bounded(const HostH &H);
 /// checks before an enumeration; a proof only while the programs are checked.
 bool priv_solver_bounded(const HostH &H);
 
-/// Whether a one-dimensional set is empty or has no infinite vertex, by its vertices (the
-/// unchecked answers), and whether every coordinate of a set is restricted by some row.
-bool priv_empty_1d(const HostH &H);
-bool priv_bounded_1d(const HostH &H);
+/// Whether every coordinate of a set is restricted by some row.
 bool priv_all_restricted(const HostH &H);
 
 /// The point of a maximum: the certificate's that holds exactly, else the solver's, else NaN (n
@@ -181,6 +181,32 @@ std::optional<Row> priv_chebyshev_center(const HostH &H);
 /// Whether exact weights on the points at the positions `support` prove x in the hull of the
 /// points.
 bool priv_hull_weights(const Rows &points, const Row &x, const std::vector<std::size_t> &support);
+
+/// Whether S is a zonotope, interval, capsule or (constrained) polynomial zonotope: a set with
+/// directed row bounds.
+bool priv_takes_row_bounds(const ContSet &S);
+
+/// Whether the rows of H prove the set S inside: its bound, rounded up, along every row.
+bool priv_rows_hold(const HostH &H, const ContSet &S);
+
+/// Whether one row of H proves S disjoint from H: S lies strictly beyond it.
+bool priv_row_separates(const HostH &H, const ContSet &S);
+
+/// The flags of the points (N, n), one per row, against the halfspaces up to tol: 1 where held, at
+/// tol 0 decided in exact arithmetic.
+Tensor priv_flags_in_halfspaces(const Polytope::Constraints &C, const Tensor &points, double tol);
+
+/// Whether x (n) is a vertex up to tol or a convex combination of the vertices (by a program).
+bool priv_point_in_vertices(const Rows &vertices, int64_t n, const Row &x, double tol);
+
+/// Whether P contains S on the routes without a proof: vertices, support functions, 1D bounds.
+bool priv_contains_by_form(const Polytope &P, const ContSet &S, bool venum, bool polymax,
+                           double tol);
+
+/// The structural tests of representsa, without a proof: "interval", "conHyperplane", ... up to
+/// tol.
+bool priv_representsa_by_test(const Polytope &P, const std::string &type, double tol,
+                              const Tol &tol_arg);
 
 /// Per point 1 if the halfspaces H hold it, decided in exact arithmetic, else 0.
 std::vector<double> priv_contains_exact(const HostH &H, const Rows &points);

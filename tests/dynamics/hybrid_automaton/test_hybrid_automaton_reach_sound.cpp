@@ -1,7 +1,7 @@
 // test_hybrid_automaton_reach_sound - the hybrid reach with proven steps and jumps
 //
-// For the data of the lean backend HybridAutomaton::reach takes CORALean's proven algorithm, for a
-// linear and for a nonlinear flow, wherever its theorems cover the problem. The
+// HybridAutomaton::reach takes CORALean's proven algorithm on every backend, for a linear and for a
+// nonlinear flow, wherever its theorems cover the problem. The
 // states of the exact runs of the bouncing ball (all guard intersections and boxes of a cut, both
 // flows) and of simulated runs of the room heating with inputs lie in the sets of their times. The
 // specifications are checked at an instant and over a step; a final location is not entered; a
@@ -19,6 +19,7 @@
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/dynamics/algorithms.h"
+#include "cora/dynamics/dynamics/algorithms/flow.h"
 #include "cora/dynamics/dynamics/cont_dynamics.h"
 #include "cora/dynamics/hybrid_automaton/hybrid_automaton.h"
 #include "cora/dynamics/hybrid_automaton/linear_reset/linear_reset.h"
@@ -28,6 +29,7 @@
 #include "cora/dynamics/trajectory/trajectory.h"
 #include "cora/global/error.h"
 #include "cora/global/expr.h"
+#include "cora/global/message.h"
 #include "cora/global/rng.h"
 #include "cora/global/tensor/tensor.h"
 #include "cora/sets/interval/interval.h"
@@ -46,6 +48,7 @@
 #include <cmath>
 #include <cstddef>
 #include <cstdint>
+#include <iostream>
 #include <optional>
 #include <string>
 #include <utility>
@@ -219,6 +222,163 @@ void rooms_are_covered() {
 }
 
 
+// The degenerate cut ------------------------------------------------------------------------------
+
+/// The van der Pol oscillators of the CORALean fixtures 14992 (two, coupled by x5) and 14993 (one),
+/// left at the plane n'x = d into a location with the invariant n'x <= d. In the principal axes the
+/// cut is a point along the normal, whose two ends cross by an ulp at nearest: no lost branch.
+void degenerate_cut_keeps_the_crossing() {
+    const BackendScope lean("lean");
+    const auto plane = [](const std::vector<double> &n, double d) {
+        const Tensor A = vec(n).expand_dims(0);
+        const Tensor none = Tensor::zeros({0, int64_t(n.size())});
+        return Polytope(none, Tensor::zeros({0}), A, vec({d}));
+    };
+    const auto below = [](const std::vector<double> &n, double d) {
+        return Polytope(vec(n).expand_dims(0), vec({d}));
+    };
+    alg::HybridStandard a = aux_options(alg::ZonoGirard{{alg::Enclose::pca}}, true);
+    a.time_step = {0.02};
+    a.flow = {alg::Linearization{.taylor_terms = 3,
+                                 .zonotope_order = 10,
+                                 .tensor_order = 2,
+                                 .linear_step = alg::LinearStep::closed_form,
+                                 .error_bound = alg::ErrorBound::loop}};
+    // 14993: one oscillator, the velocity halved and shifted by the jump
+    const NonlinearSys pol(
+        [](const std::vector<Expr> &x) {
+            return std::vector<Expr>{x[1], (1.0 - pow(x[0], 2)) * x[1] - x[0]};
+        },
+        2);
+    const HybridAutomaton one("vanDerPol",
+                              {Location("before", below({-0.98, -0.73}, -0.55),
+                                        {Transition(plane({0.98, 0.73}, 0.55),
+                                                    LinearReset(Tensor({{1.0, 0.0}, {0.0, -0.5}}),
+                                                                std::nullopt, vec({0.0, 0.25})),
+                                                    1)},
+                                        pol),
+                               Location("after", below({1.0, 0.0}, 9.0), {}, pol)});
+    const HybridReachSet R =
+        one.reach({.initial_set = Zonotope(vec({1.5, -1.2}), Tensor::eye(2) * 0.010000000000000009),
+                   .t_final = 0.08},
+                  a);
+    check(R.branches.size() == 2, "degenerate cut: the crossing of one oscillator");
+    // 14992: two coupled oscillators, two planes one after the other
+    const NonlinearSys two(
+        [](const std::vector<Expr> &x) {
+            return std::vector<Expr>{
+                x[1], (1.0 - pow(x[0], 2)) * x[1] + x[4] * (x[2] - x[0]) - x[0], x[3],
+                (1.0 - pow(x[2], 2)) * x[3] - x[4] * (x[2] - x[0]) - x[2], Expr(0.0)};
+        },
+        5);
+    // the planes, one after the other
+    const std::vector<double> n{0.9808, 0.7286, 0.9808, 0.7286, 0.0};
+    const std::vector<double> m{-0.9808, -0.7286, -0.9808, -0.7286, 0.0};
+    const LinearReset I(Tensor::eye(5));
+    const HybridAutomaton coupled(
+        "coupled",
+        {Location("first", below(m, -0.9811), {Transition(plane(m, -0.9811), I, 1)}, two),
+         Location("second", below(n, 0.9811), {Transition(plane(n, 0.9811), I, 2)}, two),
+         Location("third", below({1.0, 0.0, 0.0, 0.0, 0.0}, 1000.0), {}, two)});
+    // the start box of the fixture
+    Tensor G = vec({0.010000000000000009, 0.010000000000000009, 0.010000000000000009,
+                    0.010000000000000009, 0.050000000000000044})
+                   .expand_dims(-1)
+                   .diag();
+    const HybridReachSet C = coupled.reach(
+        {.initial_set = Zonotope(vec({1.5, -1.2, 1.5, -1.2, 1.05}), G), .t_final = 0.14}, a);
+    std::cout << "  degenerate cut: " << R.branches.size() << " and " << C.branches.size()
+              << " branches\n";
+    check(C.branches.size() == 3, "degenerate cut: both crossings of the coupled oscillators");
+}
+
+
+// Level sets and polynomial steps -----------------------------------------------------------------
+
+/// Whether the zonotope of a set of some branch at the time t holds the point.
+bool aux_poly_covered(const HybridReachSet &R, double t, const Tensor &p) {
+    for (const ReachSet<Set> &b : R.branches) {
+        for (std::size_t k = 0; k < b.time_interval.size(); ++k) {
+            const TimeRange &range = b.time_interval_times[k];
+            if (range[0] <= t && t <= range[1] &&
+                aux_inside(Set(b.time_interval[k].as<PolyZonotope>().zonotope()), p)) {
+                return true;
+            }
+        }
+    }
+    return false;
+}
+
+/// The Lotka-Volterra system outside and inside of a ring (level sets, the same flow and the
+/// identity reset): the solutions of the flow are in the sets of their time, with both steps.
+void level_sets_are_covered() {
+    const NonlinearSys sys(
+        [](const std::vector<Expr> &x) {
+            return std::vector<Expr>{3.0 * x[0] - 3.0 * x[0] * x[1], x[0] * x[1] - x[1]};
+        },
+        2);
+    const Expr ring = pow(Expr::var(0) - 1.0, 2) + pow(Expr::var(1) - 1.0, 2) - 0.025921;
+    const LinearReset I(Tensor::eye(2));
+    const HybridAutomaton HA("ring",
+                             {Location("outside", LevelSet(-ring, 2, CompOp::le),
+                                       {Transition(LevelSet(-ring, 2, CompOp::eq), I, 1)}, sys),
+                              Location("inside", LevelSet(ring, 2, CompOp::le), {}, sys)});
+    // the two steps
+    const std::vector<alg::FlowAlgorithm> steps{
+        alg::Linearization{.taylor_terms = 3,
+                           .zonotope_order = 20,
+                           .tensor_order = 3,
+                           .error_order = 5,
+                           .intermediate_order = 20},
+        alg::Polynomialization{.taylor_terms = 3, .zonotope_order = 20}};
+    for (const alg::FlowAlgorithm &flow : steps) {
+        const alg::HybridStandard a{.time_step = {0.02}, .flow = {flow}};
+        const Zonotope X0(vec({1.05, 1.155}), Tensor({{0.005, 0.0}}));
+        const HybridReachSet R =
+            HA.reach({.initial_poly_set = PolyZonotope(X0), .t_final = 0.1}, a);
+        check(R.branches.size() == 2, "ring: a jump");
+        // float32 data: the proven steps do not read it, the other ones run
+        const Zonotope single(X0.center().to(DType::float32), X0.generators().to(DType::float32));
+        const LinearReset J(Tensor::eye(2).to(DType::float32));
+        const HybridAutomaton coarse(
+            "ring32", {Location("outside", LevelSet(-ring, 2, CompOp::le),
+                                {Transition(LevelSet(-ring, 2, CompOp::eq), J, 1)}, sys),
+                       Location("inside", LevelSet(ring, 2, CompOp::le), {}, sys)});
+        std::vector<std::string> told;
+        const WarningHandler previous =
+            set_warning_handler([&](const Message &m) { told.push_back(m.text); });
+        const HybridReachSet other =
+            coarse.reach({.initial_poly_set = PolyZonotope(single), .t_final = 0.04}, a);
+        set_warning_handler(previous);
+        check(!other.branches.empty(), "ring: float32 data runs without the proven steps");
+        check(R.proven && !other.proven, "ring: only the float64 run is proven");
+        // once per process: the first of the two flows
+        check(&flow != &steps.front() || !told.empty(), "ring: the fallback warns");
+        // the solutions of the flow from the ends and the middle of the start set, RK4 at 1e-4
+        int missed = 0;
+        for (const double x0 : {1.045, 1.05, 1.055}) {
+            double x = x0, y = 1.155;
+            const auto f = [](double u, double v) {
+                return std::pair{3.0 * u - 3.0 * u * v, u * v - v};
+            };
+            for (int k = 1; k <= 1000; ++k) {
+                const double h = 1e-4;
+                const auto [a1, b1] = f(x, y);
+                const auto [a2, b2] = f(x + 0.5 * h * a1, y + 0.5 * h * b1);
+                const auto [a3, b3] = f(x + 0.5 * h * a2, y + 0.5 * h * b2);
+                const auto [a4, b4] = f(x + h * a3, y + h * b3);
+                x += h / 6 * (a1 + 2 * a2 + 2 * a3 + a4);
+                y += h / 6 * (b1 + 2 * b2 + 2 * b3 + b4);
+                if (k % 50 == 0) {
+                    missed += aux_poly_covered(R, double(k) * h, vec({x, y})) ? 0 : 1;
+                }
+            }
+        }
+        check(missed == 0, "ring: " + std::to_string(missed) + " simulated states missed");
+    }
+}
+
+
 // The clock ---------------------------------------------------------------------------------------
 
 /// The clock jumps at its step; a last step is shorter; a final location is not entered; a jump at
@@ -319,8 +479,6 @@ void refusals() {
     b.time_point_swap = false;
     aux_refused("time_point_swap", HA, p, b);
     b = a;
-    b.flow = {alg::Standard{.linear_step = alg::LinearStep::coralean}};
-    aux_refused("linear_step coralean", HA, p, b);
     b.flow = {alg::Linearization{.taylor_terms = 4, .zonotope_order = 10}};
     aux_refused("error_bound loop", aux_nonlinear_ball(), aux_drop(), b);
     // the automaton: its regions, resets and flows
@@ -342,24 +500,24 @@ void refusals() {
                 HybridAutomaton("two", {on, aux_nonlinear_ball().locations().front()}), p, a);
 }
 
-/// The proven reach runs for the data of the lean backend wherever the theorems cover the problem,
-/// else CORA's guard intersections; the result says which.
+/// The proven reach runs on every backend wherever the theorems cover the problem, else CORA's
+/// steps and guard intersections; the result says which.
 void the_choice() {
     alg::HybridStandard a = aux_options();
     const HybridAutomaton HA = aux_clock();
-    check(!priv_takes_sound(HA.locations(), aux_clock_start(), a), "choice: not for eigen data");
+    check(priv_takes_sound(HA.locations(), aux_clock_start(), a), "choice: by default");
     const HybridReachSet R = HA.reach(aux_clock_start(), a);
-    check(!R.proven && aux_covered(R, 1.2, vec({std::exp(-1.2), 1.2})),
-          "choice: CORA's guard intersections on the default backend");
+    check(R.proven && R.branches.size() == 2 && aux_covered(R, 1.2, vec({std::exp(-1.2), 1.2})),
+          "choice: the proven steps on the default backend");
+    a.time_point_swap = false;
+    check(!HA.reach(aux_clock_start(), a).proven, "choice: CORA's for what is not covered");
     // on lean
     const BackendScope lean("lean");
     alg::HybridStandard b = aux_options();
-    check(aux_clock().reach(aux_clock_start(), b).proven, "choice: the proven reach on lean");
     b.time_point_swap = false;
     check(!aux_clock().reach(aux_clock_start(), b).proven, "choice: not covered on lean");
-    b.flow = {alg::Standard{.taylor_terms = 6, .linear_step = alg::LinearStep::coralean}};
     check(aux_clock().reach(aux_clock_start(), b).branches.size() == 2,
-          "choice: linear_step = coralean on lean");
+          "choice: the guard intersections on lean");
     // the option of the curvature: the automatic choice is the speed with a constant input
     using alg::Curvature;
     for (const auto &[option, speed] :
@@ -419,6 +577,8 @@ void errors() {
 int main() {
     balls_are_covered();
     rooms_are_covered();
+    degenerate_cut_keeps_the_crossing();
+    level_sets_are_covered();
     clock_jumps_at_its_step();
     no_jump_back_through_the_same_guard();
     specifications();

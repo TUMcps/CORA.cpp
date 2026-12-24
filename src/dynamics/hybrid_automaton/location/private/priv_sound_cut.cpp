@@ -27,7 +27,7 @@
 
 // Authors:       Claude Opus 5.6
 // Written:       22-December-2026
-// Last update:   ---
+// Last update:   23-December-2026
 // Reviewed:      ---
 
 // CORA.cpp only: CORA's steps and guard intersections have no bound of the rounding errors
@@ -48,6 +48,7 @@
 #include "dynamics/hybrid_automaton/location/private/priv_sound_crossing.h"
 #include "dynamics/linear_sys/private/priv_krylov_rounding.h"
 
+#include <array>
 #include <cstddef>
 #include <cstdint>
 #include <functional>
@@ -85,7 +86,28 @@ HostVec aux_basis(alg::Enclose method, const Cut &cut, const std::optional<HostP
             generators.insert(generators.end(), Z.G.begin(), Z.G.end());
         }
     }
-    return priv_pca_basis(std::move(generators), plane ? plane->normal : HostVec{}, int64_t(n));
+    // the generators on the guard's equality, also where it has inequality rows as well
+    const HostVec normal = !cut.guard.Ae.empty() ? cut.guard.Ae.front()
+                           : plane               ? plane->normal
+                                                 : HostVec{};
+    return priv_pca_basis(std::move(generators), normal, int64_t(n));
+}
+
+/// The box whose ends cross by no more than 2^-40 of its largest entry with these ends swapped: at
+/// rounding to nearest a degenerate direction may end so, and must not make the cut empty.
+Box aux_close(Box I) {
+    const std::size_t n = I.first.size();
+    const double tol =
+        0x1p-40 * lean_max_over(int64_t(n), [&](int64_t i) {
+            const auto k = std::size_t(i);
+            return lean_maximum(lean_absolute(I.first[k]), lean_absolute(I.second[k]));
+        });
+    for (std::size_t i = 0; i < n; ++i) {
+        if (I.second[i] < I.first[i] && I.first[i] - I.second[i] <= tol) {
+            std::swap(I.first[i], I.second[i]);
+        }
+    }
+    return I;
 }
 
 /// The boxes of the sets joined, those that are certainly empty left out; none if all are.
@@ -93,7 +115,7 @@ std::optional<Box> aux_joined(const std::vector<FloatBundle> &sets,
                               const std::function<Box(const FloatBundle &)> &box) {
     std::optional<Box> out;
     for (const FloatBundle &B : sets) {
-        const Box I = box(B);
+        const Box I = aux_close(box(B));
         if (priv_float_empty(I)) {
             continue;
         }
@@ -141,6 +163,36 @@ FloatZono aux_member(const HostVec &B, const Cut &cut, const Box &box) {
 }
 
 
+// The support of a set in the plane ---------------------------------------------------------------
+
+/// A set of two rows with the rows of each generator side by side: Girard's cut asks for its
+/// support once per generator, so the generators are read from one block.
+struct PlaneZono {
+    const FloatZono &S;
+    std::vector<std::array<double, 2>> G;
+
+    explicit PlaneZono(const FloatZono &Z) : S(Z) {
+        G.reserve(S.G.size());
+        for (const HostVec &g : S.G) {
+            G.push_back({g[0], g[1]});
+        }
+    }
+
+    /// priv_float_support(S, {m, 1}), the same operations in the same order.
+    double support(double m) const {
+        double spread = 0.0;
+        for (std::size_t j = G.size(); j-- > 0;) {
+            const double x = m * G[j][0] + (1.0 * G[j][1] + 0.0);
+            spread = lean_maximum(x, -x) + spread;
+        }
+        const double center = m * S.c[0] + (1.0 * S.c[1] + 0.0);
+        double error = lean_maximum(1.0 * S.e.second[1], 1.0 * S.e.first[1]) + 0.0;
+        error = lean_maximum(m * S.e.second[0], m * S.e.first[0]) + error;
+        return center + spread + error;
+    }
+};
+
+
 // Girard's cut ------------------------------------------------------------------------------------
 
 /// An upper bound of l'x over the states x of Z on the plane (Location.zonoGirardUpperFloat): the
@@ -149,9 +201,8 @@ double aux_upper(const FloatZono &Z, const HostPlane &plane, const HostVec &l) {
     HostVec M = plane.normal;
     M.insert(M.end(), l.begin(), l.end());
     const FloatZono S = priv_float_map(M, Z);
-    const auto dual = [&](double mu) {
-        return priv_float_support(S, {-mu, 1.0}) + mu * plane.offset;
-    };
+    const PlaneZono P(S);
+    const auto dual = [&](double mu) { return P.support(-mu) + mu * plane.offset; };
     double least = dual(0.0);
     for (const HostVec &g : S.G) {
         const double a = g[1], b = g[0];
@@ -209,7 +260,7 @@ std::optional<FloatZono> aux_part(const alg::NondetGuard &method, const Cut &cut
         return std::nullopt;
     }
     const FloatConZono K = priv_float_cut(priv_float_all({aux_member(B, cut, *box)}), cut.guard);
-    const Box I = priv_float_box(priv_float_map(Bt, K), method.box, method.fm_passes);
+    const Box I = aux_close(priv_float_box(priv_float_map(Bt, K), method.box, method.fm_passes));
     return priv_float_empty(I) ? std::nullopt : std::optional(aux_member(B, cut, I));
 }
 

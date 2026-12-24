@@ -167,6 +167,22 @@ Polytope Polytope::enclose_points(const Tensor &points) {
 
 Polytope Polytope::origin(int64_t n) { return aux_set(ask("polytope.origin", {{"n", n}})); }
 
+Polytope Polytope::stack_rows(const Polytope &P2) const {
+    return aux_set(ask("polytope.stackRows", {{"P", *this}, {"P2", P2}}));
+}
+
+Polytope Polytope::rescale_cols(const cora::Tensor &c, const cora::Tensor &r) const {
+    return aux_set(ask("polytope.rescaleCols", {{"P", *this}, {"c", Tensor(c)}, {"r", Tensor(r)}}));
+}
+
+Polytope Polytope::select_cols(const std::vector<int64_t> &cols) const {
+    Json c = Json::array();
+    for (const int64_t j : cols) {
+        c.push(j);
+    }
+    return aux_set(ask("polytope.selectCols", {{"P", *this}, {"cols", Wire(c, "")}}));
+}
+
 Polytope Polytope::select_rows(const std::vector<int64_t> &rows,
                                const std::vector<int64_t> &eq_rows) const {
     // the positions as lists of numbers

@@ -84,19 +84,6 @@ constexpr double kInf = std::numeric_limits<double>::infinity();
 constexpr double kNaN = std::numeric_limits<double>::quiet_NaN();
 
 
-// Tuning ------------------------------------------------------------------------------------------
-
-/// e^M of the row-major (N, N) matrix M, for the witnesses and the distances only, which tune: a
-/// witness counts only where the proven pass checks it, and the distances choose error bounds.
-/// On the lean backend, which has no expm, the suggestion priv_suggest_expm.
-std::vector<double> aux_tuning_expm(const Tensor &like, const std::vector<double> &M, int64_t N) {
-    if (like.computes_as_lean()) {
-        return priv_suggest_expm(M, N);
-    }
-    return Tensor::like(like, M, {N, N}).expm().data();
-}
-
-
 // Sets on the host --------------------------------------------------------------------------------
 
 /// A zonotope c + G [-1,1]^m on the host (G row-major, n x m).
@@ -815,13 +802,13 @@ double aux_init_error(const Tensor &A, const std::optional<Tensor> &C, const Ten
         }
         return y;
     };
-    // The exact trajectory through x0, at time t, as an output.
+    // The trajectory through x0 at time t as an output, a suggestion: it chooses error bounds.
     auto output_at = [&](const std::vector<double> &x0, double t) {
         std::vector<double> Mt(Aaug);
         for (double &v : Mt) {
             v *= t;
         }
-        const std::vector<double> E = aux_tuning_expm(A, Mt, N);
+        const std::vector<double> E = priv_suggest_expm(Mt, N);
         std::vector<double> x(n);
         for (int i = 0; i < n; ++i) {
             x[i] = E[i * N + n];
@@ -983,8 +970,8 @@ std::vector<double> aux_signs(const std::vector<double> &v) {
 }
 
 /// Candidates of a violation of S at t, an initial point and a constant input: the trajectory map
-/// y = y0 + Mb b + Mu beta from expm of [A B; 0 0], then the extreme point along each row of a safe
-/// set, or the point deepest inside an unsafe set by a linear program.
+/// y = y0 + Mb b + Mu beta from a suggested exponential of [A B; 0 0] t, then the extreme point
+/// along each row of a safe set, or by a linear program the point deepest inside an unsafe set.
 std::vector<std::pair<std::vector<double>, std::vector<double>>>
 aux_witness_candidates(const VerifyZonoSystem &S, const VerifySpecSet &spec, double t) {
     const int64_t n = S.n, m = S.m, k = S.k, p = S.p, q = S.q, N = n + k;
@@ -998,7 +985,7 @@ aux_witness_candidates(const VerifyZonoSystem &S, const VerifySpecSet &spec, dou
             aug[std::size_t(i * N + n + j)] = S.B[std::size_t(i * k + j)] * t;
         }
     }
-    const std::vector<double> E = aux_tuning_expm(S.A, aug, N);
+    const std::vector<double> E = priv_suggest_expm(aug, N);
     // y0 = C (Phi x0 + Gamma uc), Mb = C Phi G0, Mu = C Gamma GU
     std::vector<double> x(n, 0.0), Xb(std::size_t(n * m), 0.0), Xu(std::size_t(n * p), 0.0);
     for (int64_t i = 0; i < n; ++i) {

@@ -44,6 +44,7 @@
 #include "cora/global/oracle/tensor.h"
 #include "cora/global/oracle/zonotope.h"
 #include "cora/global/tensor/tensor.h"
+#include "dynamics/neur_net_contr_sys/private/priv_time_grid.h"
 
 #include <cmath>
 #include <cstdint>
@@ -97,6 +98,17 @@ ClosedLoopReachVerdict aux_verdict(const Reply &r) {
     return out;
 }
 
+/// The period, the horizon and the step sizes of the loop up to it: as CORA.cpp takes them.
+std::vector<Operand> aux_grid(double dt, double t_final, double h) {
+    const cora::dynamics::PeriodSteps grid = cora::dynamics::priv_period_steps(dt, t_final, h);
+    std::vector<Operand> request = {
+        {"dt", dt}, {"tFinal", t_final}, {"timeSteps", aux_column(grid.step)}};
+    if (!grid.rest.empty()) {
+        request.push_back({"lastSteps", aux_column(grid.rest)});
+    }
+    return request;
+}
+
 } // namespace
 
 
@@ -131,10 +143,10 @@ std::optional<ClosedLoopReach> NeurNetContrSys::reach(const Zonotope &X0,
         request.push_back({"U", *U});
     }
     // the period, the horizon and the options of the plant's steps, with every step's sets
-    for (const Operand &o : std::vector<Operand>{{"dt", dt_},
-                                                 {"tFinal", t_final},
-                                                 {"timeStep", alg.time_step},
-                                                 {"taylorTerms", alg.taylor_terms},
+    for (const Operand &o : aux_grid(dt_, t_final, alg.time_step)) {
+        request.push_back(o);
+    }
+    for (const Operand &o : std::vector<Operand>{{"taylorTerms", alg.taylor_terms},
                                                  {"zonotopeOrder", alg.zonotope_order},
                                                  {"sets", true}}) {
         request.push_back(o);
@@ -158,8 +170,8 @@ std::optional<ClosedLoopReach> NeurNetContrSys::reach(const Zonotope &X0,
 
 std::optional<ClosedLoopPolyReach>
 NeurNetContrSys::reach_poly(const PolyZonotope &X0, const std::optional<Zonotope> &U,
-                            const std::vector<double> &time_steps, int periods,
-                            const alg::Linearization &alg, const std::string &poly_method,
+                            double t_final, const alg::Linearization &alg,
+                            const std::string &poly_method,
                             const std::string &regression_error) const {
     // the network in wire form, then the plant, the sets and the options of the run
     std::string dtype;
@@ -178,11 +190,11 @@ NeurNetContrSys::reach_poly(const PolyZonotope &X0, const std::optional<Zonotope
     if (U) {
         request.push_back({"U", *U});
     }
-    // the step sizes of a period, their number and the options of the plant's steps
-    const Tensor steps = aux_column(time_steps);
-    for (const Operand &o : std::vector<Operand>{{"timeSteps", steps},
-                                                 {"periods", periods},
-                                                 {"taylorTerms", alg.taylor_terms},
+    // the step sizes up to the horizon and the options of the plant's steps
+    for (const Operand &o : aux_grid(dt_, t_final, alg.time_step)) {
+        request.push_back(o);
+    }
+    for (const Operand &o : std::vector<Operand>{{"taylorTerms", alg.taylor_terms},
                                                  {"zonotopeOrder", alg.zonotope_order},
                                                  {"tensorOrder", alg.tensor_order}}) {
         request.push_back(o);
@@ -243,10 +255,10 @@ ClosedLoopReachVerdict NeurNetContrSys::verify(const Zonotope &X0, const std::op
     std::vector<Operand> request =
         verify_request(U, specs, depth, cuts, poly_method, layers, dtype);
     // the initial set and the options of the run
+    for (const Operand &o : aux_grid(dt_, t_final, alg.time_step)) {
+        request.push_back(o);
+    }
     for (const Operand &o : std::vector<Operand>{{"X0", X0},
-                                                 {"dt", dt_},
-                                                 {"tFinal", t_final},
-                                                 {"timeStep", alg.time_step},
                                                  {"taylorTerms", alg.taylor_terms},
                                                  {"zonotopeOrder", alg.zonotope_order}}) {
         request.push_back(o);
@@ -257,11 +269,13 @@ ClosedLoopReachVerdict NeurNetContrSys::verify(const Zonotope &X0, const std::op
     return aux_verdict(ask("neurNetContrSys.verifyReach", request));
 }
 
-ClosedLoopReachVerdict NeurNetContrSys::verify_poly(
-    const PolyZonotope &X0, const std::optional<Zonotope> &U, const std::vector<double> &time_steps,
-    int periods, const alg::Linearization &alg, const std::vector<ClosedLoopSpec> &specs,
-    int64_t depth, const std::vector<int64_t> &cuts, const std::string &poly_method,
-    const std::string &regression_error) const {
+ClosedLoopReachVerdict NeurNetContrSys::verify_poly(const PolyZonotope &X0,
+                                                    const std::optional<Zonotope> &U,
+                                                    double t_final, const alg::Linearization &alg,
+                                                    const std::vector<ClosedLoopSpec> &specs,
+                                                    int64_t depth, const std::vector<int64_t> &cuts,
+                                                    const std::string &poly_method,
+                                                    const std::string &regression_error) const {
     // the network in wire form, then the common operands
     std::string dtype;
     const Json layers = layers_json(layers_, dtype);
@@ -271,10 +285,10 @@ ClosedLoopReachVerdict NeurNetContrSys::verify_poly(
         request.push_back({"regression_error", regression_error});
     }
     // the initial set, the steps and the orders of the run
-    const Tensor steps = aux_column(time_steps);
+    for (const Operand &o : aux_grid(dt_, t_final, alg.time_step)) {
+        request.push_back(o);
+    }
     for (const Operand &o : std::vector<Operand>{{"X0", X0},
-                                                 {"timeSteps", steps},
-                                                 {"periods", periods},
                                                  {"taylorTerms", alg.taylor_terms},
                                                  {"zonotopeOrder", alg.zonotope_order},
                                                  {"tensorOrder", alg.tensor_order}}) {

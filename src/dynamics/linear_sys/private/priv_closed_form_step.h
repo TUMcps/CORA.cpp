@@ -64,6 +64,11 @@ struct ClosedFormStep {
 /// normUpperBound, at most (order + 2) / 2; none if there is none.
 std::optional<int> priv_closed_form_order(const Tensor &A, double time_step, int taylor_terms);
 
+/// The order of the step of a NonlinDASys: priv_closed_form_order raised until the tail of the
+/// series of e^{||dt |A|||} is at most 1e-2 min(||dt |A|||, 1). There only: DAEs in per-unit form
+/// are large and stiff, and at the admissible order the tail is too wide (TSPS25).
+std::optional<int> priv_dae_step_order(const Tensor &A, double time_step, int taylor_terms);
+
 /// The first count s below 128 with ||dt A / 2^s||, bounded as CORALean's normUpperBound, at most
 /// 1/2 (LinearSys.halvingsFloat); none if there is none.
 std::optional<int> priv_closed_form_halvings(const Tensor &A, double time_step);
@@ -108,6 +113,8 @@ class ClosedFormStepper {
     ~ClosedFormStepper();
     ClosedFormStepper(ClosedFormStepper &&) noexcept;
     bool admissible() const;
+    /// The order eta_e of the series; 0 if not admissible.
+    int order() const;
     /// One step from X under the input set U and the constant input u (n, 1).
     ClosedFormStep step(const sets::Zonotope &X, const sets::Zonotope &U, const Tensor &u) const;
 

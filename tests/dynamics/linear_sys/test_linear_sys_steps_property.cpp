@@ -23,6 +23,7 @@
 #include "cora/dynamics/linear_sys/linear_sys.h"
 #include "cora/global/rng.h"
 #include "cora/global/tensor/tensor.h"
+#include "cora/global/tensor/tolerance.h"
 #include "cora/sets/zonotope/zonotope.h"
 #include "dynamics/linear_sys/linear_sys_steps_testing.h"
 #include "testing.h"
@@ -103,29 +104,40 @@ void the_solutions_enclose_the_flow(const std::string &b) {
         for (int64_t j = 0; j < kPoints; ++j) {
             const Tensor x0 = column_of(c.points, j), w = c.u + column_of(c.inputs, j);
             const Tensor homogeneous = exact_state(A, x0, A.zeros_like({3, 1}), kStep);
-            check(H.time_point.contains(homogeneous), b + ": homogeneous end");
-            check(Pu.time_point.contains(exact_state(A, A.zeros_like({3, 1}), c.u, kStep)),
+            check(H.time_point.contains(homogeneous, "exact", default_tol(DType::float64)),
+                  b + ": homogeneous end");
+            check(Pu.time_point.contains(exact_state(A, A.zeros_like({3, 1}), c.u, kStep), "exact",
+                                         default_tol(DType::float64)),
                   b + ": constant input end");
-            check(PU.contains(exact_state(A, A.zeros_like({3, 1}), column_of(c.inputs, j), kStep)),
+            check(PU.contains(exact_state(A, A.zeros_like({3, 1}), column_of(c.inputs, j), kStep),
+                              "exact", default_tol(DType::float64)),
                   b + ": time-varying input end");
-            check(affine.time_point.contains(exact_state(A, x0, c.u, kStep)), b + ": affine end");
+            check(affine.time_point.contains(exact_state(A, x0, c.u, kStep), "exact",
+                                             default_tol(DType::float64)),
+                  b + ": affine end");
             // the end of the step and the states inside it, under the input u plus a sample
             const Tensor end = exact_state(A, x0, w, kStep);
-            check(one.time_point.contains(end) && first.time_point.contains(end) &&
-                      wf.time_point.contains(end),
+            check(one.time_point.contains(end, "exact", default_tol(DType::float64)) &&
+                      first.time_point.contains(end, "exact", default_tol(DType::float64)) &&
+                      wf.time_point.contains(end, "exact", default_tol(DType::float64)),
                   b + ": end of the step");
             for (const double t : {0.0, 0.3 * kStep, 0.7 * kStep, kStep}) {
                 const Tensor inside = exact_state(A, x0, w, t);
-                check(one.time_interval.contains(inside) && first.time_interval.contains(inside) &&
-                          wf.time_interval.contains(inside),
+                check(one.time_interval.contains(inside, "exact", default_tol(DType::float64)) &&
+                          first.time_interval.contains(inside, "exact",
+                                                       default_tol(DType::float64)) &&
+                          wf.time_interval.contains(inside, "exact", default_tol(DType::float64)),
                       b + ": inside the step");
-                check(H.time_interval.contains(exact_state(A, x0, A.zeros_like({3, 1}), t)),
+                check(H.time_interval.contains(exact_state(A, x0, A.zeros_like({3, 1}), t), "exact",
+                                               default_tol(DType::float64)),
                       b + ": homogeneous inside");
             }
             // the step after: from the same start and a constant input held over two steps
-            check(second.time_point.contains(exact_state(A, x0, w, 2 * kStep)),
+            check(second.time_point.contains(exact_state(A, x0, w, 2 * kStep), "exact",
+                                             default_tol(DType::float64)),
                   b + ": second step");
-            check(second.time_interval.contains(exact_state(A, x0, w, 1.5 * kStep)),
+            check(second.time_interval.contains(exact_state(A, x0, w, 1.5 * kStep), "exact",
+                                                default_tol(DType::float64)),
                   b + ": inside the second step");
         }
     }

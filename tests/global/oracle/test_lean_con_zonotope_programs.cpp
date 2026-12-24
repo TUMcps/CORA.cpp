@@ -8,6 +8,9 @@
 // with constraints that a factor vector satisfies, without constraints, and empty (a constraint no
 // factor in the unit box meets); the directions are random, an axis and zero. A result is the
 // oracle's up to the sign of a zero.
+//
+// ConZonotope.interval: with constraints the certified range of every axis over the compacted set
+// (the same programs), without constraints the interval of the zonotope.
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       17-December-2026
@@ -15,13 +18,18 @@
 // Reviewed:      ---
 
 // ORACLE: coracpp/conZonotope/factor_programs
+// ORACLE: contSet/@conZonotope/interval.m
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/global/linprog.h"
 #include "cora/global/oracle/con_zonotope_programs.h"
+#include "cora/global/oracle/interval.h"
+#include "cora/global/oracle/zonotope.h"
 #include "cora/global/tensor/tensor.h"
 #include "cora/sets/con_zonotope/con_zonotope.h"
+#include "cora/sets/interval/interval.h"
+#include "cora/sets/zonotope/zonotope.h"
 #include "oracle_testing.h"
 #include "sets/con_zonotope/private/priv.h"
 #include "testing.h"
@@ -105,6 +113,37 @@ void aux_agree(Random &rnd, const ConZonotope &cz) {
     }
 }
 
+/// ConZonotope.interval of a set with points: every axis range of the programs of the compacted
+/// set, or the interval of the zonotope without constraints.
+void aux_interval(const ConZonotope &cz) {
+    const Interval mine = cz.interval();
+    const std::vector<double> lo = mine.inf().data(), hi = mine.sup().data();
+    // 1. without constraints the oracle's zonotope interval
+    if (cz.A().size(-2) == 0) {
+        const auto [inf, sup] =
+            lean::Zonotope(Zonotope(cz.c(), cz.generators())).interval().gather();
+        check("interval inf", mine.inf(), inf);
+        check("interval sup", mine.sup(), sup);
+        return;
+    }
+    // 2. with constraints the programs along the axes
+    const HostConZonotope H = priv_host_con_zonotope(cz.compact());
+    const lean::ConZonotopeData Z{H.n, H.m, H.c, aux_rows(H.G, H.m), aux_rows(H.A(), H.m), H.b()};
+    std::vector<std::vector<double>> axes(std::size_t(H.n),
+                                          std::vector<double>(std::size_t(H.n), 0.0));
+    for (std::size_t i = 0; i < axes.size(); ++i) {
+        axes[i][i] = 1.0;
+    }
+    const lean::ConZonotopePrograms theirs = lean::con_zonotope_programs(Z, axes, true);
+    for (std::size_t i = 0; i < axes.size(); ++i) {
+        check(theirs.directions[i].range.has_value(), true);
+        if (theirs.directions[i].range) {
+            aux_bound(lo[i], theirs.directions[i].range->first, false, "an interval bound");
+            aux_bound(hi[i], theirs.directions[i].range->second, true, "an interval bound");
+        }
+    }
+}
+
 } // namespace
 
 
@@ -123,6 +162,8 @@ int main() {
                 aux_agree(rnd, rnd.con_zonotope(n, m, 1));
                 aux_agree(rnd, rnd.con_zonotope(n, m, 2));
                 aux_agree(rnd, ConZonotope(rnd.point(n), rnd.matrix(n, m).matrix_transpose()));
+                aux_interval(rnd.con_zonotope(n, m, 1));
+                aux_interval(ConZonotope(rnd.point(n), rnd.matrix(n, m).matrix_transpose()));
             }
         }
         // 2. empty: the constraint x_1 = 5 has no factor vector in the unit box

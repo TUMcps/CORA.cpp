@@ -363,16 +363,16 @@ class Zonotope : public ContSet {
     /// Always true: a zonotope is bounded.
     bool is_bounded() const;
 
-    /// Whether the set has an interior. While answers are checked (linprog_checked) true is
-    /// a proof and tol plays no role; else the generators have rank n, singular values up
-    /// to tol times the largest counting as zero. Not a batch.
+    /// Whether the set has an interior: the generators have rank n, singular values up to tol
+    /// times the largest counting as zero. While answers are checked (linprog_checked) a true is
+    /// in addition proved. Not a batch.
     bool is_full_dim(Tol tol = std::nullopt) const;
 
     /// Whether the zonotope lies in a lower-dimensional subspace, and a basis of the span if so.
     std::pair<bool, Tensor> is_full_dim_subspace(Tol tol = std::nullopt) const;
 
     /// Whether the zonotope and a zonotope, an interval or points (..., n) (one flag per point)
-    /// intersect, S enlarged by tol (default: the repository tolerance). "exact": a linear program,
+    /// intersect, S enlarged by tol (default: 0; points: as contains). "exact": a linear program,
     /// if linprog_checked false only with a proof; "approx": the boxes. Not a batch.
     bool is_intersecting(const Zonotope &S, const std::string &method = "exact",
                          Tol tol = std::nullopt) const;
@@ -569,7 +569,7 @@ class Zonotope : public ContSet {
     Zonotope reduce_valero(int order = 1) const;
 
     /// Whether the zonotope is also a set of the class ("origin", "point", "interval",
-    /// "capsule", ...), judged after dropping the zero generators. Not a batch.
+    /// "capsule", ...), judged after dropping the zero generators; tol default 0. Not a batch.
     bool representsa(const std::string &type, Tol tol = std::nullopt) const;
 
     /// The rotation by angle (radians) in the plane of the two states dims (0-based, different):

@@ -12,8 +12,10 @@
 //
 // Syntax:
 //           auto series = PolySeries::make(A, dt, taylor_terms);
-//           auto [Rti, Rdiff] = priv_poly_window(*series, V, X0, zeta_z);
-//           PolyZonotope Rtp = priv_poly_point(*series, V, X0, Vs, zeta_z);
+//           PolyStart start = priv_poly_start(*series, X0, zeta_z);
+//           PolyZonotope Rti = priv_poly_window(*series, V, start, zeta_z);
+//           PolyZonotope Rdiff = priv_poly_differences(*series, V, start, zeta_z);
+//           PolyZonotope Rtp = priv_poly_point(*series, V, start, Vs, zeta_z);
 //
 // Inputs:
 //           series - the matrices of A at dt
@@ -23,14 +25,16 @@
 //           Vs - the static error, a polynomial zonotope (priv_poly_point)
 //
 // Outputs:
-//           window - the window over the step and the differences to its start
+//           start - what the step computes of X0 alone
+//           Rti - the window over the step
+//           Rdiff - its differences to the start of the step
 //           Rtp - the set at the end of the step
 //
 // See also: priv_lin_reach_poly_adaptive_pass.cpp, priv_poly_ops.cpp
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Claude Sonnet 5.6
 // Written:       12-November-2026
-// Last update:   22-December-2026
+// Last update:   23-December-2026
 // Reviewed:      ---
 
 // CORA authors: Mark Wetzlinger
@@ -44,6 +48,7 @@
 #include "cora/sets/zonotope/zonotope.h"
 #include "dynamics/linear_sys/private/priv_closed_form_step.h"
 #include "dynamics/linear_sys/private/priv_float_scalars.h"
+#include "dynamics/nonlinear_sys/private/priv.h"
 #include "dynamics/nonlinear_sys/private/priv_adaptive.h"
 #include "dynamics/nonlinear_sys/private/priv_poly_adaptive.h"
 
@@ -322,31 +327,50 @@ Zonotope PolySeries::input_solution(const Zonotope &Z) const {
 
 // The steps ---------------------------------------------------------------------------------------
 
-std::pair<PolyZonotope, PolyZonotope> priv_poly_window(const PolySeries &series, const Zonotope &V,
-                                                       const PolyZonotope &X0, double zeta_z) {
+PolyStart priv_poly_start(const PolySeries &series, const PolyZonotope &X0, double zeta_z) {
     // 1. the number of states, and a zero of the backend
     const int64_t n = X0.dim();
     const Tensor zero = X0.center().zeros_like();
-    // 2. the solutions of the input: its center held through hull(0, u), and the varying part
-    const auto [PuR, PU] = aux_window_inputs(series, V, zero, n, zeta_z);
-    // 3. [F] X0
-    const PolyZonotope FX = priv_poly_interval_map(series.F(), X0);
-    // 4. [e^{A dt}] X0
-    const PolyZonotope e_adt_x = priv_poly_interval_map(series.e_adt(), X0);
-    // 5. the hull of X0 and [e^{A dt}] X0, plus [F] X0, reduced
-    const PolyZonotope hom =
-        priv_reduce_adaptive_poly(priv_poly_plus(priv_poly_lin_comb(X0, e_adt_x), FX), zeta_z);
-    // 6. the hull of {0} and ([e^{A dt}] - I) X0, plus [F] X0, reduced
-    const PolyZonotope dhom = aux_difference_hull(series, X0, FX, zero, n, zeta_z);
-    // 7. the window, and the differences to its start
-    return {priv_poly_plus(priv_poly_plus(hom, PuR), PU), priv_poly_plus(dhom, PuR.plus(PU))};
+    // 2. [F] X0
+    PolyZonotope FX = priv_poly_interval_map(series.F(), X0);
+    // 3. [e^{A dt}] X0
+    PolyZonotope e_adt_x = priv_poly_interval_map(series.e_adt(), X0);
+    // 4. the hull of {0} and ([e^{A dt}] - I) X0, plus [F] X0, reduced
+    PolyZonotope spread = aux_difference_hull(series, X0, FX, zero, n, zeta_z);
+    // 5. the parts
+    return {X0, std::move(FX), std::move(e_adt_x), std::move(spread)};
 }
 
-PolyZonotope priv_poly_point(const PolySeries &series, const Zonotope &V, const PolyZonotope &X0,
+PolyZonotope priv_poly_window(const PolySeries &series, const Zonotope &V, const PolyStart &start,
+                              double zeta_z) {
+    // 1. the number of states, and a zero of the backend
+    const int64_t n = start.X0.dim();
+    const Tensor zero = start.X0.center().zeros_like();
+    // 2. the solutions of the input: its center held through hull(0, u), and the varying part
+    const auto [PuR, PU] = aux_window_inputs(series, V, zero, n, zeta_z);
+    // 3. the segments between X0 and [e^{A dt}] X0 at the same factors, plus [F] X0, reduced
+    const PolyZonotope hom = priv_reduce_adaptive_poly(
+        priv_poly_plus(priv_poly_enclose_columns(start.X0, start.e_adt), start.FX), zeta_z);
+    // 4. the window
+    return priv_poly_plus(priv_poly_plus(hom, PuR), PU);
+}
+
+PolyZonotope priv_poly_differences(const PolySeries &series, const Zonotope &V,
+                                   const PolyStart &start, double zeta_z) {
+    // 1. the number of states, and a zero of the backend
+    const int64_t n = start.X0.dim();
+    const Tensor zero = start.X0.center().zeros_like();
+    // 2. the solutions of the input
+    const auto [PuR, PU] = aux_window_inputs(series, V, zero, n, zeta_z);
+    // 3. the differences to the start
+    return priv_poly_plus(start.spread, PuR.plus(PU));
+}
+
+PolyZonotope priv_poly_point(const PolySeries &series, const Zonotope &V, const PolyStart &start,
                              const PolyZonotope &Vs, double zeta_z) {
     // 1. the number of states, and a zero of the backend
-    const int64_t n = X0.dim();
-    const Tensor zero = X0.center().zeros_like();
+    const int64_t n = start.X0.dim();
+    const Tensor zero = start.X0.center().zeros_like();
     // 2. the input: V with the time-varying (independent) part of Vs, its center held
     const Zonotope Vt = V.plus(Zonotope(zero, Vs.independent_generators()));
     const Zonotope point_u(Vt.center(), zero.zeros_like({n, n}));
@@ -355,8 +379,7 @@ PolyZonotope priv_poly_point(const PolySeries &series, const Zonotope &V, const 
     const Zonotope PU =
         series.input_solution(Zonotope(zero, Vt.generators())).reduce_adaptive(zeta_z);
     // 4. [e^{A dt}] X0 reduced
-    const PolyZonotope e_adt_red =
-        priv_reduce_adaptive_poly(priv_poly_interval_map(series.e_adt(), X0), zeta_z);
+    const PolyZonotope e_adt_red = priv_reduce_adaptive_poly(start.e_adt, zeta_z);
     // 5. the dependent part of Vs, its dependency on X0 kept
     const PolyZonotope dep(Vs.center(), Vs.generators(), zero.zeros_like({0, n}), Vs.exponents(),
                            Vs.ids(), sets::detail::Verbatim{});

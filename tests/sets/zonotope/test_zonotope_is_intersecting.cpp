@@ -16,6 +16,7 @@
 #include "cora/global/rng.h"
 #include "cora/global/settings.h"
 #include "cora/global/tensor/tensor.h"
+#include "cora/global/tensor/tolerance.h"
 #include "cora/sets/interval/interval.h"
 #include "cora/sets/registry.h"
 #include "cora/sets/zonotope/zonotope.h"
@@ -102,6 +103,18 @@ void intersecting_property(const std::string &b) {
         if (res) {
             check(Z1.is_intersecting(Z2, "approx"), b + ": approx never misses an intersection");
         }
+    }
+}
+
+/// Without a tolerance sets that are 1e-15 apart do not meet, by either method; tol relaxes.
+void no_default_tolerance(const std::string &b) {
+    const Zonotope Z(test::vec({0.0}), test::column({1.0}));
+    const Zonotope S(test::vec({2.0 + 1e-15}), test::column({1.0}));
+    for (const std::string method : {"exact", "approx"}) {
+        test::check(!Z.is_intersecting(S, method), b + " " + method + ": apart without tol");
+        test::check(Z.is_intersecting(S, method, 1e-12), b + " " + method + ": an explicit tol");
+        ToleranceScope loose(1e-12);
+        test::check(Z.is_intersecting(S, method), b + " " + method + ": the scope's tol");
     }
 }
 
@@ -316,6 +329,7 @@ int main() {
         zonotopes_around_intervals(b);
         intersecting_known(b);
         intersecting_property(b);
+        no_default_tolerance(b);
     });
     checks_and_their_switch();
     directions();

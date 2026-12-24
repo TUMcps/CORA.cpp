@@ -192,16 +192,16 @@ void proof_fields() {
           "a proven operation: " + plus.dump());
     // one proven method does not make reduce proven: each method on its own
     const Json reduce = help_json("Zonotope.reduce")["proof"];
-    const auto status_of = [&reduce](const std::string &name) {
-        for (const Json &v : reduce["variants"].items) {
+    const auto status_of = [](const Json &proof, const std::string &name) {
+        for (const Json &v : proof["variants"].items) {
             if (v["name"].text == name) {
                 return v["status"].text;
             }
         }
         return std::string("missing");
     };
-    check(reduce["status"].text != "proven" && status_of("girard") == "proven" &&
-              status_of("scott") == "none" && status_of("combastel") == "proven",
+    check(reduce["status"].text != "proven" && status_of(reduce, "girard") == "proven" &&
+              status_of(reduce, "scott") == "none" && status_of(reduce, "combastel") == "proven",
           "a partly proven operation by method: " + reduce.dump());
     bool listed = false;
     for (const Json &row : reduce["rows"].items) {
@@ -210,10 +210,19 @@ void proof_fields() {
     }
     check(listed, "its rows and their operations");
     // a private helper without a test of its own is listed and does not weaken the status
-    check(aux_any(reduce["rows"], "status", "none"), "the helper of reduce: " + reduce.dump());
-    // contains of the zonotope: tested, no method is proven
+    bool helper = false;
+    for (const std::string &name : help_names()) {
+        const Json page = help_json(name);
+        const Json *proof = page.find("proof");
+        helper = helper ||
+                 (proof != nullptr && (*proof)["status"].text == "proven" &&
+                  proof->find("rows") != nullptr && aux_any((*proof)["rows"], "status", "none"));
+    }
+    check(helper, "a proven operation lists its helper without a test");
+    // contains of the zonotope: the exact method is proven, the others are not
     const Json contains = help_json("Zonotope.contains")["proof"];
-    check(contains["status"].text != "proven" && !aux_any(contains["variants"], "status", "proven"),
+    check(contains["status"].text != "proven" && status_of(contains, "exact") == "proven" &&
+              status_of(contains, "exact:venum") == "none",
           "contains of the zonotope: " + contains.dump());
     // conditional: the condition is the reason
     const Json order = help_json("NeuralNetwork.sensitivity")["proof"];

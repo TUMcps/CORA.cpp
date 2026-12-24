@@ -60,7 +60,7 @@ int main() {
                 std::vector<int64_t> mine, theirs;
                 // the steps of one set at a time: a hyperplane through the set carries its flow
                 for (std::size_t k = 0; k < sets.size(); ++k) {
-                    if (!priv_check_flow_outward(loc, normal, d, {reach[k]}, V, true).empty()) {
+                    if (!priv_check_flow_outward(loc, normal, d, {reach[k]}, V).empty()) {
                         mine.push_back(int64_t(k));
                     }
                 }

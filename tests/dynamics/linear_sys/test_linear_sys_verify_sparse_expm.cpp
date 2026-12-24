@@ -17,6 +17,7 @@
 #include "cora/dynamics/algorithms.h"
 #include "cora/dynamics/linear_sys/linear_sys.h"
 #include "cora/global/tensor/tensor.h"
+#include "cora/global/tensor/tolerance.h"
 #include "cora/sets/zonotope/zonotope.h"
 #include "cora/specification/specification.h"
 #include "spec_testing.h"
@@ -82,6 +83,7 @@ void check_system(const std::string &name, const std::vector<double> &A) {
     const double peak = aux_peak(sys);
     const Zonotope none(Tensor::from_data(std::vector<double>{0}, {1}),
                         Tensor::from_data(std::vector<double>{}, {1, 0}).matrix_transpose());
+    // a bound above the peak is verified, one below it is falsified from a point of R0
     for (double factor : {1.25, 0.75}) {
         const double bound = factor * peak;
         const VerifyResult r =
@@ -92,7 +94,9 @@ void check_system(const std::string &name, const std::vector<double> &A) {
         check(r.verified == (factor > 1), w + "the verdict of the exponentials");
         if (!r.verified && r.falsification) {
             const Tensor x0 = r.falsification->x0;
-            check(aux_initial_set().contains(x0.reshape({1, kN})).all(),
+            check(aux_initial_set()
+                      .contains(x0.reshape({1, kN}), "exact", default_tol(DType::float64))
+                      .all(),
                   w + "the counterexample starts in R0");
             const double y =
                 (sys.A() * r.falsification->time).expm().matmul(x0.reshape({kN, 1})).data()[0];

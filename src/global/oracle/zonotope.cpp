@@ -340,6 +340,12 @@ bool Zonotope::representsa(const std::string &type, double tol) const {
 Certified Zonotope::contains(const Zonotope &Z2, double tol) const {
     return aux_contains("zonotope.contains", {{"Z", *this}, {"Z2", Z2}, {"tol", number(tol)}});
 }
+bool Zonotope::contains_box(const Zonotope &Z2) const {
+    return ask("zonotope.containsBox", {{"Z", *this}, {"Z2", Z2}}).get<bool>("contains");
+}
+bool Zonotope::contains_facets(const Zonotope &Z2) const {
+    return ask("zonotope.containsFacets", {{"Z", *this}, {"Z2", Z2}}).get<bool>("contains");
+}
 Certified Zonotope::is_intersecting(const Zonotope &Z2, double tol) const {
     return aux_disjoint("zonotope.isIntersecting",
                         {{"Z", *this}, {"Z2", Z2}, {"tol", number(tol)}});
@@ -348,6 +354,13 @@ Certified Zonotope::is_intersecting(const Zonotope &Z2, double tol) const {
 bool Zonotope::separates(const Zonotope &Z2, const Tensor &y, double tol) const {
     return ask("zonotope.separates", {{"Z", *this}, {"Z2", Z2}, {"y", y}, {"tol", tol}})
         .get<bool>("disjoint");
+}
+
+bool Zonotope::is_intersecting_exact(const Zonotope &Z2, double tol, double norm, const Tensor &y1,
+                                     const Tensor &y2) const {
+    return ask("zonotope.isIntersectingExact",
+               {{"Z", *this}, {"Z2", Z2}, {"tol", tol}, {"norm", norm}, {"y1", y1}, {"y2", y2}})
+        .get<bool>("value");
 }
 
 // the test of the interval enclosures in the approx mode, against a zonotope or an interval

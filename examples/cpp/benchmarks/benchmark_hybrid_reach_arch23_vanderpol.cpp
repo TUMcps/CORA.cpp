@@ -6,8 +6,8 @@
 // hybrid automaton has three locations on both sides of the plane c'x = d (the dynamics are the
 // same in all of them, the plane only splits the analysis); the initial set is split into 13
 // intervals, each a polynomial zonotope, and the specification is x2 < 2.75 and x4 < 2.75 for all
-// of them. Algorithm "poly" with tensor order 3, guards by zonoGirard and PCA; the settings differ
-// from the script (aux_alg): a third of the work, the same verdict. The 13 runs are independent:
+// of them. Algorithm "poly" (the proven step), guards by zonoGirard and PCA; the settings differ
+// from the script (aux_alg). The 13 runs are independent:
 // they run on one thread each, all 13 at once, timed together; MATLAB CORA runs them in sequence.
 //
 // Syntax:
@@ -20,7 +20,7 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       11-November-2026
-// Last update:   10-December-2026
+// Last update:   23-December-2026
 // Reviewed:      ---
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
@@ -122,14 +122,12 @@ std::vector<HybridSpecification> aux_specs() {
         {Specification::unsafe_set(Polytope(matrix(1, 5, {0, 0, 0, -1, 0}), vec({-2.75}))), {}}};
 }
 
-/// The options of the script, except three that only cost time here: the time step 0.007 (the
-/// script: 0.005), the error order 4 (10) and the intermediate order 10 (50); all 13 intervals
-/// still verify (0.0075, error order 3 or intermediate order 5 lose one).
+/// The options of the script, except the time step 0.007 (the script: 0.005) and the zonotope order
+/// 30 (the script: 100). The step has no third derivatives: no error or intermediate order.
 alg::HybridStandard aux_alg() {
     alg::HybridStandard a;
     a.time_step = {0.007};
-    a.flow = {alg::Polynomialization{
-        .taylor_terms = 3, .zonotope_order = 100, .error_order = 4, .intermediate_order = 10}};
+    a.flow = {alg::Polynomialization{.taylor_terms = 3, .zonotope_order = 30}};
     a.guard_intersect = alg::ZonoGirard{{alg::Enclose::pca}};
     return a;
 }
@@ -213,8 +211,9 @@ bool aux_run(const std::string &name) {
     }
     const std::chrono::duration<double> wall = std::chrono::steady_clock::now() - start;
     cora::bench::print_line("CVDP23", "", all_verified, wall.count());
-    std::cerr << "  differs from the script: time step 0.007, error order 4, intermediate order 10"
-                 " (the script: 0.005, 10, 50)\n";
+    std::cerr
+        << "  differs from the script: time step 0.007 (the script: 0.005), zonotope order 30 "
+           "(the script: 100)\n";
     return all_verified;
 }
 

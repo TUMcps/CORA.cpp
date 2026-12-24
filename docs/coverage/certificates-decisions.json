@@ -44,6 +44,44 @@
   }
  },
  "overrides": {
+  "zonotope.containsBox": {
+   "status": "proven",
+   "reason": "the handler runs `Zonotope.containsZonotopeBox`: true means the box holds the set, decided exactly",
+   "lean": [
+    "Float.Zonotope.containsZonotopeBox"
+   ],
+   "theorems": [
+    "Float.Zonotope.containsZonotopeBox_sound"
+   ]
+  },
+  "zonotope.containsFacets": {
+   "status": "proven",
+   "reason": "the handler runs `Zonotope.containsZonotopeFacets`: true means the zonotope holds the set, decided exactly by its facet normals",
+   "lean": [
+    "Float.Zonotope.containsZonotopeFacets"
+   ],
+   "theorems": [
+    "Float.Zonotope.containsZonotopeFacets_sound"
+   ]
+  },
+  "levelSet.decideBox": {
+   "status": "proven",
+   "reason": "the handler runs `LevelSet.funHanFloat`, `containsBoxFloat` and `isIntersectingBoxFloat`: the range of a constraint holds its values, contained is certain and disjoint is certain",
+   "lean": [
+    "Float.LevelSet.funHanFloat",
+    "Float.LevelSet.containsBoxFloat",
+    "Float.LevelSet.isIntersectingBoxFloat"
+   ],
+   "theorems": [
+    "Float.LevelSet.funHanFloat_mem",
+    "Float.LevelSet.containsBoxFloat_sound",
+    "Float.LevelSet.isIntersectingBoxFloat_outer"
+   ]
+  },
+  "global.exactTime": {
+   "status": "trivial",
+   "reason": "exact arithmetic on integer multiples of 2^-1074, that is in Q: sums, differences, multiples and comparisons of times round nothing. `ratUp` and `nearest` only turn an exact time into a step size or a reported number, and no caller needs a direction: the loop adds the step it takes exactly and ends on the exact time left, so any step covers what it states"
+  },
   "nnLayer.relaxation": {
    "status": "proven",
    "reason": "the handler runs one relaxation per `kind` at each neuron's box, each with its theorem; those of exp and softplus hold where `u` is at most 2^k / 2, which this op does not check: CORA.cpp's test asks them with k = 30 at `u` far below 2^29, above every `u` whose exponential is finite (`trigRelaxation_encloses` holds on every box)",
@@ -58,7 +96,10 @@
     "rootLineRelaxation",
     "invSqrtRootLineRelaxation",
     "trigRelaxation",
-    "reluRelaxation"
+    "reluRelaxation",
+    "floorRelaxation",
+    "sigmoidSecantRelaxation",
+    "tanhSecantRelaxation"
    ],
    "theorems": [
     "signRelaxation_encloses",
@@ -71,7 +112,30 @@
     "rootLineRelaxation_enclosesWhere",
     "invSqrtRootLineRelaxation_enclosesWhere",
     "trigRelaxation_encloses",
-    "reluRelaxation_encloses"
+    "reluRelaxation_encloses",
+    "floorRelaxation_encloses",
+    "sigmoidSecantRelaxation_encloses",
+    "tanhSecantRelaxation_encloses"
+   ]
+  },
+  "nnLayer.productPlanes": {
+   "status": "proven",
+   "reason": "the handler runs `productSetPlane` per pair; `productSetPlane_holds` states that the plane is above (below) the product for every mix and side, for operands of the zonotope within the bounds `l`, `u` of the request",
+   "lean": [
+    "productSetPlane"
+   ],
+   "theorems": [
+    "productSetPlane_holds"
+   ]
+  },
+  "neuralNetwork.rootCheck": {
+   "status": "proven",
+   "reason": "the handler runs `Float.GraphNet.rootSafe` on the graph of the request; `Float.GraphNet.rootSafe_sound`: where it is true, every input of the box has a row of the polytope above the margin",
+   "lean": [
+    "Float.GraphNet.rootSafe"
+   ],
+   "theorems": [
+    "Float.GraphNet.rootSafe_sound"
    ]
   },
   "capsule.center": {
@@ -1193,10 +1257,6 @@
     "Float.PolyZonotope.isFullDim_sound"
    ]
   },
-  "polyZonotope.isIntersecting": {
-   "status": "unproven",
-   "reason": "the row-box test is written inline in the oracle handler; no theorem states its verdict"
-  },
   "polyZonotope.lift": {
    "status": "proven",
    "reason": "the handler runs `Float.PolyZonotope.reindex`; `Float.PolyZonotope.reindex_exact` states what a sound result is",
@@ -1720,8 +1780,14 @@
    ]
   },
   "zonotope.isIntersectingApprox": {
-   "status": "unproven",
-   "reason": "the box test is written inline in the oracle handler (its docstring cites `Zonotope.interval_contains`); no theorem states the handler's verdict"
+   "status": "proven",
+   "reason": "the box test: disjoint is certain",
+   "lean": [
+    "Float.Zonotope.isIntersectingBox"
+   ],
+   "theorems": [
+    "Float.Zonotope.isIntersectingBox_sound"
+   ]
   },
   "zonotope.lift": {
    "status": "proven",
@@ -1914,6 +1980,61 @@
     "dtype:dops.guaranteed",
     "refusal"
    ]
+  },
+  "global.exprSubstitute": {
+   "status": "proven",
+   "reason": "substituteFloat folds constants at nearest; the substituted tree evaluates as the original at the substituted states where no fold of two constants rounds",
+   "lean": [
+    "ExprData.substituteFloat",
+    "ExprData.substituteExact"
+   ],
+   "theorems": [
+    "ExprData.eval_substituteFloat"
+   ],
+   "flags": [
+    "dtype:dops.guaranteed"
+   ],
+   "limits": "where no fold of two constants rounds"
+  },
+  "nonlinearSys.thirdOrder": {
+   "status": "proven",
+   "reason": "the enclosures of the third derivative trees hold their values",
+   "lean": [
+    "DynExpr.thirdEncloseFloat"
+   ],
+   "theorems": [
+    "DynExpr.thirdEncloseFloat_mem"
+   ]
+  },
+  "global.timeSetdiff": {
+   "status": "proven",
+   "reason": "the handler runs `verifyTimeSetdiff` on the doubles as rationals: a time of U that no part of the result holds lies in [t0, t1]",
+   "lean": [
+    "LinearSys.verifyTimeSetdiff"
+   ],
+   "theorems": [
+    "LinearSys.mem_Icc_of_not_mem_verifyTimeSetdiff"
+   ]
+  },
+  "taylm.fromZonotope": {
+   "status": "proven",
+   "reason": "the handler runs `Zonotope.taylm`: the set of the models is the set of the zonotope",
+   "lean": [
+    "Float.Zonotope.taylm"
+   ],
+   "theorems": [
+    "Float.Zonotope.taylm_exact"
+   ]
+  },
+  "linearSys.verifySupportFunc": {
+   "status": "proven",
+   "reason": "the handler runs `verifySupportReducedFloat` (tFinal >= 0, which CORA.cpp checks): \"verified\" holds every run, \"falsified\" names one that leaves",
+   "lean": [
+    "LinearSys.verifySupportReducedFloat"
+   ],
+   "theorems": [
+    "LinearSys.verifySupportReducedFloat_sound"
+   ]
   }
  },
  "trivial": {
@@ -2056,31 +2177,16 @@
   ]
  },
  "rows": {
-  "contSet/zonotope/isIntersecting_": "\"apart\" of the checked exact method is proved by priv_separates (row coracpp/zonotope/separates); the approx box test has no theorem, and \"intersecting\" is the solver's answer",
-  "contSet/polytope/contains_": "a set is inside, and a point at a positive tolerance, if it is violated by at most the tolerance, which no theorem takes; the verdicts of the hybrid and neural-network benchmarks rest on it (points at tolerance 0 are the row coracpp/polytope/contains_exact)",
-  "coracpp/neuralNetwork/lean_root_check": "the output set is `GraphNet.evaluateGraph`'s, but no theorem states yet that a positive margin of A y - b over it proves the property",
   "coracpp/global/linprog_simplex": "the solver only suggests: test_lean_linprog compares its answers (`linprogFloat`, no theorem); what is proven is linprog's check of them",
   "contSet/polytope/priv_feasiblePoint": "the feasible point is the solver's raw answer (`chebyshevCenterFloat`, no theorem)",
   "coracpp/polytope/solver_programs": "the answers no theorem covers (Chebyshev center, points of maxima and supports): the solver's",
-  "contSet/contSet/contains_": "of zonotopes the test calls the default \"exact\", which is not proven: its \"inside\" is not checked",
-  "contSet/interval/contains_": "of zonotopes the test calls the default \"exact\", which is not proven: its \"inside\" is not checked; what the test asks of the interval itself is for points only",
-  "contSet/zonotope/contains_": "no method is proven: an \"inside\" is the word of the solver or of a tolerance and is not checked",
   "contSet/zonotope/priv_reduceScale": "what is proven is the check that the scaled template contains the zonotope, and only while the programs are checked; the scales are the solver's",
   "contSet/zonotope/enclosePoints": "the theorem needs an exactly orthogonal frame, which the svd of 'stursberg' does not give, the default 'maiga' has no theorem, and no caller in the library passes an exact frame",
   "nn/layers/nnLeakyReLULayer": "no C++ layer is a leaky ReLU: the ONNX loader rewrites it into a ReLU and a linear map, priv_activation_poly.cpp holds the order-k fit of the ReLU only",
-  "contDynamics/contDynamics/reach": "the test runs NonlinearSys::reach, the executed files are the reach of parametric and DAE systems, without a theorem",
   "contDynamics/contDynamics/priv_abstrerr_lin": "no proven path calls it and the test does not execute it",
-  "contDynamics/contDynamics/priv_abstrerr_poly": "only alg::Polynomialization calls it, which has no theorem",
-  "contSet/polytope/and_": "the row names con_zonotope/intersect.cpp, the test compares polytope with polytope",
-  "contSet/conZonotope/and_": "the benchmarks intersect with a polytope, the theorem and the test cover two constrained zonotopes",
   "contDynamics/linearSys/errorSolution_adaptive": "only a radius that the tuning reads is compared",
-  "contDynamics/nonlinDASys/initReach": "the test compares the library with itself; the step has no theorem",
-  "contDynamics/nonlinDASys/post": "the test compares the library with itself; the step has no theorem",
-  "contSet/polytope/representsa_": "proven for fullspace only, the benchmarks ask other types",
-  "others/matZonotope/representsa": "compared at tolerance 0 only, the default has another",
   "contDynamics/nonlinearSys/linearize": "only unproven steps call it, no test compares its result",
-  "hybridDynamics/hybridAutomaton/reach": "compared only with linear_step coralean and time_point_swap false; the benchmarks run the default options",
-  "hybridDynamics/location/reach": "compared only with linear_step coralean and time_point_swap false; the benchmarks run the default options",
+  "hybridDynamics/location/reach": "compared only with CORALean's float steps as the flow and time_point_swap false; the benchmarks run the default options",
   "hybridDynamics/location/potInt": "the time-triggered branch, on by default, keeps one time point by a tolerance and is not proven"
  }
 }

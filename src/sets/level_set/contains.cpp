@@ -1,13 +1,14 @@
 // contains - whether a level set contains points or an interval
 //
-// Points: every point must satisfy every constraint, the value v of f_i being compared with tol:
-// '<' needs v < tol, '<=' needs v < tol or v within the repository tolerance of tol, '==' needs |v|
-// < tol or |v| within that tolerance of tol. An interval: f_i is evaluated over it, so true is
-// certain and false says nothing; '<' needs the upper bound below 0, '<=' needs it below 0 up to
-// tol, '==' needs both bounds within tol of 0 (docs/cora-differences.md). The empty interval is
-// contained. Each point has a flag of its own. Raises Error::dimension_mismatch if the last
-// dimension of the points is not n, or if the interval is not a single interval of dimension n.
-// Data that is not finite is refused (Error::reach_set_explosion, priv_check_data).
+// A constraint is compared with 0 over the whole box: '<' needs the upper bound of f_i below tol,
+// '<=' needs it at most tol, and '==' needs both bounds within tol of 0. A point is the box with
+// equal ends. Without a tol of the caller it is 0: the proven test, where
+// true is certain and false says nothing. A tol of the caller relaxes the comparisons, for points
+// and boxes that meet a row only up to rounding; the proof does not cover that. A box on which f_i
+// is not certainly defined is not contained (fun_han). The empty interval is contained. Each point
+// has a flag of its own. Raises Error::dimension_mismatch if the last dimension of the points is
+// not n, or if the interval is not a single interval of dimension n. Data that is not finite is
+// refused (Error::reach_set_explosion, priv_check_data).
 //
 // Syntax:
 //           mask = L.contains(points);
@@ -23,8 +24,7 @@
 //           method - how containment is decided (optional):
 //             "exact" (default)   decided exactly
 //             "approx"            the same as "exact": the level set has one algorithm
-//           tol - the tolerance of the comparisons, as above; optional, default: the repository
-//             tolerance (docs/architecture.md)
+//           tol - the relaxation of the comparisons; optional, default: 0, the proven test
 //
 // Outputs:
 //           mask - one flag per point (..., N), or one flag (...) for a point (n): whether it
@@ -40,6 +40,7 @@
 
 // CORA authors: Niklas Kochdumper, Mark Wetzlinger
 // CORA: contSet/@levelSet/contains_.m
+// CORALean: HybridDynamics/Operations/LevelSetContainsBoxFloat.lean
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
@@ -47,14 +48,13 @@
 #include "cora/global/settings.h"
 #include "cora/global/tensor/tensor.h"
 #include "cora/global/tensor/tolerance.h"
-#include "cora/global/within_tol.h"
 #include "cora/sets/interval/interval.h"
 #include "cora/sets/level_set/level_set.h"
 #include "cora/sets/mask.h"
 #include "global/format.h"
 #include "sets/cont_set/private/priv_check_data.h"
+#include "sets/level_set/private/priv_bounds.h"
 
-#include <cmath>
 #include <cstddef>
 #include <string>
 #include <vector>
@@ -65,62 +65,44 @@ namespace cora::sets {
 
 namespace {
 
-/// Whether the value v of a constraint with the comparison op holds at a point.
-bool aux_point_holds(CompOp op, double v, double tol) {
+/// Whether the values [lo, hi] of a constraint over a box all satisfy the comparison, relaxed by
+/// tol: 0 is the proven test.
+bool aux_box_holds(CompOp op, double lo, double hi, double tol) {
     switch (op) {
     case CompOp::le:
-        return v < tol || within_tol(v, tol);
+        return hi <= tol;
     case CompOp::lt:
-        return v < tol;
+        return hi < tol;
     case CompOp::eq:
-        return std::abs(v) < tol || within_tol(std::abs(v), tol);
+        return hi <= tol && lo >= -tol;
     }
     CORA_FAIL(Error::report_to_dev, "an unknown comparison");
 }
 
-/// Whether the values [lo, hi] of a constraint over an interval all satisfy the comparison.
-bool aux_box_holds(CompOp op, double lo, double hi, double tol) {
-    switch (op) {
-    case CompOp::le:
-        return hi < 0 || within_tol(hi, 0.0, tol);
-    case CompOp::lt:
-        return hi < 0;
-    case CompOp::eq:
-        return within_tol(lo, 0.0, tol) && within_tol(hi, 0.0, tol);
+/// Whether every constraint holds, its bounds the entries of lo and hi from `first` on.
+bool aux_all_hold(const std::vector<CompOp> &ops, const std::vector<double> &lo,
+                  const std::vector<double> &hi, std::size_t first, double tol) {
+    for (std::size_t i = 0; i < ops.size(); ++i) {
+        if (!aux_box_holds(ops[i], lo[first + i], hi[first + i], tol)) {
+            return false;
+        }
     }
-    CORA_FAIL(Error::report_to_dev, "an unknown comparison");
+    return true;
 }
 
 
 // Points ------------------------------------------------------------------------------------------
 
 /// The flags of the points (..., n) of the level set L, one per point: 1 where every constraint
-/// holds at it.
+/// holds at it. A point is the box with equal ends.
 std::vector<double> aux_point_flags(const LevelSet &L, const Tensor &points, double tol) {
-    // the values per point (rows) and constraint (columns), row-major
-    const Tensor values = L.fun_han(points);
-    priv_check_points(values);
-    const std::vector<double> v = values.data();
-    // number of points and of constraints
+    const auto [lo, hi] = priv_point_level_bounds(L.equations(), points, L.dim());
     const std::size_t m = L.comp_ops().size(), count = std::size_t(points.numel() / L.dim());
-    std::vector<double> flags(count, 1.0);
-    // every constraint at every point
+    std::vector<double> flags(count, 0.0);
     for (std::size_t j = 0; j < count; ++j) {
-        for (std::size_t i = 0; i < m; ++i) {
-            if (!aux_point_holds(L.comp_ops()[i], v[j * m + i], tol)) {
-                flags[j] = 0.0;
-            }
-        }
+        flags[j] = aux_all_hold(L.comp_ops(), lo, hi, j * m, tol) ? 1.0 : 0.0;
     }
     return flags;
-}
-
-
-/// The values of the constraints over I, refused where they are NaN.
-Interval aux_finite_values(const LevelSet &L, const Interval &I) {
-    const Interval F = L.fun_han(I);
-    priv_check_data(F);
-    return F;
 }
 
 
@@ -157,8 +139,9 @@ Mask LevelSet::contains(const Tensor &points, Tol tol_arg) const {
         aux_check_inputs(*this, tol_arg, points);
     }
 
-    // 1. the tolerance, of finite data only
-    const double tol = priv_finite_tol(tol_arg, points.dtype(), points);
+    // 1. the points are finite; without a tolerance of the caller the test is the proven one
+    priv_finite_tol(tol_arg, points.dtype(), points);
+    const double tol = tol_arg.value_or(0.0);
     // 2. the shape of the flags: that of the points
     Shape batch = points.shape();
     // 3. without the entries of a point
@@ -176,25 +159,17 @@ bool LevelSet::contains(const Interval &I, Tol tol_arg) const {
         aux_check_inputs(*this, tol_arg, I);
     }
 
-    // 1. the tolerance, of finite data only
-    const double tol = priv_finite_tol(tol_arg, I.inf().dtype(), I);
+    // 1. the bounds are finite; without a tolerance of the caller the test is the proven one
+    priv_finite_tol(tol_arg, I.inf().dtype(), I);
+    const double tol = tol_arg.value_or(0.0);
 
     // 2. empty: contained
     if (I.is_empty()) {
         return true;
     }
-    // 3. the values of the constraints over the interval, per row
-    const Interval F = aux_finite_values(*this, I);
-    // 4. the bounds of the constraints
-    const std::vector<double> lo = F.inf().data(), hi = F.sup().data();
-    // 5. every constraint
-    for (std::size_t i = 0; i < eq_.size(); ++i) {
-        if (!aux_box_holds(ops_[i], lo[i], hi[i], tol)) {
-            return false;
-        }
-    }
-    // 6. contained
-    return true;
+    // 3. every constraint over the whole box
+    const auto [lo, hi] = priv_finite_level_bounds(eq_, I);
+    return aux_all_hold(ops_, lo, hi, 0, tol);
 }
 
 Mask LevelSet::contains_points_impl(const Tensor &p, const std::string &method, Tol tol) const {

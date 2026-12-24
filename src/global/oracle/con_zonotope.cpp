@@ -15,10 +15,12 @@
 #include "cora/global/error.h"
 #include "cora/global/json.h"
 #include "cora/global/oracle/interval.h"
+#include "cora/global/oracle/polytope.h"
 #include "cora/global/oracle/tensor.h"
 #include "cora/global/oracle/zonotope.h"
 #include "cora/global/tensor/tensor.h"
 #include "cora/sets/con_zonotope/con_zonotope.h"
+#include "cora/sets/polytope/polytope.h"
 
 #include "cora/global/oracle/request.h"
 
@@ -193,6 +195,15 @@ bool ConZonotope::is_full_dim(double tol) const {
 
 ConZonotope ConZonotope::intersect(const ConZonotope &cz2) const {
     return aux_set(ask("conZonotope.and", {{"cZ", *this}, {"cZ2", cz2}}));
+}
+
+std::optional<ConZonotope> ConZonotope::intersect_factors(const cora::sets::Polytope &P) const {
+    const Reply r =
+        ask("conZonotope.intersectHPolytopeFactors", {{"cZ", *this}, {"P", Polytope(P)}});
+    if (r.get<bool>("isEmpty")) {
+        return std::nullopt;
+    }
+    return aux_set(r);
 }
 
 // each of these sends the operands as {cZ, cZ2, ...} and reads the set `cZ` back

@@ -220,10 +220,10 @@ void sets_that_are_not_finite_are_refused(const std::string &b) {
     const auto refused = [&](const std::string &name, const NonlinDASys &sys, double x) {
         const ReachProblem<> p = problem(x, 1);
         const alg::DaeLinearization a{.time_step = 1};
-        check(test::raises([&] { (void)sys.reach(p, a); }, Error::reach_set_explosion,
-                           "lower the time_step") &&
-                  test::raises([&] { (void)sys.init_reach(p, a); }, Error::reach_set_explosion),
-              b + ": " + name);
+        check(
+            test::raises([&] { (void)sys.reach(p, a); }, Error::reach_set_explosion, "time_step") &&
+                test::raises([&] { (void)sys.init_reach(p, a); }, Error::reach_set_explosion),
+            b + ": " + name);
     };
     refused("x' = 800 x", scaled_system(800, 1, 1), 1);
     refused("x' = -1000 x", scaled_system(-1000, 1, 1), 1);

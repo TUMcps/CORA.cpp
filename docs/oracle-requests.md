@@ -145,7 +145,7 @@ from the derivative `A x + u` instead of `x` (`alg::Standard::curvature`, also o
 
 `hybridAutomaton.reachSound` serves `HybridAutomaton.reachSoundFloat` (linear flows) and
 `hybridAutomaton.reachSoundNonlinear` serves `ExprAutomaton.reachSoundFloat` (nonlinear flows), both
-proven to hold every run up to `tFinal`. `HybridAutomaton::reach` runs them at nearest on the lean backend wherever the theorems cover the
+proven to hold every run up to `tFinal`. `HybridAutomaton::reach` runs them at nearest on every backend wherever the theorems cover the
 problem (`priv_sound_reach.cpp`, the row `coracpp/hybridAutomaton/reach_sound`), and says so in
 `HybridReachSet::proven`.
 `test_lean_hybrid_automaton_reach_sound` compares every branch, its parent, the members of its sets
@@ -155,9 +155,8 @@ and both ends of its times, bit for bit.
   `cert`. The weights of CORA.cpp are sent along. The oracle finds its own multipliers with rational
   arithmetic, so the end-to-end test boxes the cuts with `fm`; the bound of given multipliers is
   compared in `test_lean_con_zonotope_interval_cert`.
-- Not covered, so other steps and other rows: level set guards and invariants, polynomial zonotopes,
-  `LinParamSys`, instant transitions, resets with inputs, parallel automata, `time_point_swap` or
-  `check_flow_certified` off. With `check_flow` the theorem covers the runs that stay for a positive
+- Not covered, so other steps and other rows: linear flows with level sets or polynomial zonotopes,
+  `LinParamSys`, instant transitions, resets with inputs, parallel automata, `time_point_swap` off. With `check_flow` the theorem covers the runs that stay for a positive
   time before each jump.
 - NaN and infinity: a set with such an entry is `reach_set_explosion`, where the oracle returns it.
 
@@ -410,7 +409,7 @@ follows CORA's `initReach`.
 | `NonlinDASys.FloatModel.steadyStateFloat` (`SteadyStateFloat.lean`) | the same loop on the stacked state `(x, y)` with `M = [A C; D F]` | yes, `steadyState.m`, with the same certificate |
 | `NonlinDASys.OutputFloatModel.outputSetLinearFloat` (`OutputSetLinearFloat.lean`) | the output set for a linear output | CORA.cpp ports no `outputSet` (the default output is the state) |
 | `NonlinDASys.reachFloat` (`ReachFloat.lean`) | the reduced ordinary system `x' = f(x, h(x, u), u)` run as `NonlinearSys.reachFloat`, `y` eliminated by a supplied `ReducedModel` | own: no `initReach`, no linearization of `g` |
-| `NonlinDASys.linReach`, `linError`, `initReach` (real layer, `Operations/`) | CORA's step with the sign and the coupling of the error corrected; the split decision an argument | CORA.cpp's `priv_dae_lin_reach` and `priv_dae_lin_error` follow these; `priv_dae_lin_error` has its float layer `NonlinDASys.linErrorFloat` (below) |
+| `NonlinDASys.linReach`, `linError`, `initReach` (real layer, `Operations/`) | CORA's step with the sign and the coupling of the error corrected; the split decision an argument | CORA.cpp's steps of `reach` are `NonlinDASys.reachLoopFloat` (below) |
 
 | op (proposed) | request fields | reply |
 |---|---|---|
@@ -418,24 +417,17 @@ follows CORA's `initReach`.
 | `nonlinDASys.steadyState` | `f`, `g`, `x0`, `y0`, `u0`, `tol` | `x`, `y` (vectors) or `null` |
 
 The coverage rows `consistentInitialState` and `steadyState` are oracle debt until then; `initReach`,
-`linReach` and `post` have no float layer and stay `property`.
+`linReach` and `post` are the steps of `reach` (below).
 
-### The linearization error of a step (CORA.cpp#602)
+### The steps of a differential-algebraic system
 
-`nonlinDASys.linError` serves `NonlinDASys.linErrorFloat`, the steps of `priv_dae_lin_error` at
-nearest, for the whole system and for a decomposition. Its inputs are the linearization (`x*`,
-`y*`, `u*`, `g*`, `D`, `E`, `F^-1`, `C F^-1`), the sets `R`, `V_y` and `U0`, the decomposition, the
-orders, and the second derivatives that `hessian_enclosure` returned. Those come from the system's
-symbolic derivatives, another file's work; `test_lean_nonlin_das_sys_lin_error` records them with
-`priv_trace_dae_hessians`. The oracle forms the boxes they are asked for (compared with the recorded
-ones), the set of `(x, y, u)` and its reduction, the midpoints and radii, the quadratic map, the
-combination by `C F^-1`, the subsystems' sums, and the algebraic variables. Every set and bound
-agrees bit for bit on the lean backend. `linReach` (`priv_dae_lin_reach`) stays `property`: its
-affine step is `priv_affine_step`'s, which has no bit-exact mirror. `initReach` and `post`
-(`reach.cpp`) take that step as an input: `test_lean_nonlin_das_sys_steps` checks what they pass it
-(the first input row, `u* = c_U + u_trans` against the oracle, the consistent `y`, the errors) and
-post's reductions against the oracle's Girard reduction, with eigen's exponential through
-`priv_affine_step_set_expm`.
+`nonlinDASys.reach` serves `NonlinDASys.reachLoopFloat`, the steps of `priv_dae_step` at nearest:
+`x' = f - M g` with `y` about its linearization, bounded by Krawczyk's operator, as an input of the
+step of the ordinary system. The request carries the trees of `f` and `g` over `(x, y)` and `u`, the
+start set and relation, the input set, and the points and matrices of every step (plain doubles
+that CORA.cpp proposes). `test_lean_nonlin_das_sys_reach` agrees bit for bit on the lean backend:
+the sets over and at the end of every step, the algebraic variables, their boxes and both bounds.
+
 ## Level set guards (PR "nln-levelset-c")
 
 CORALean states the unsolvable-case enclosure of a level set and a polynomial zonotope as a real
@@ -548,7 +540,9 @@ ISS) runs CORALean's sound `LinearSys.verifySupportFuncFloat`, bit-exact on the 
 (`e^{AΔt}` and its balanced radius), `linearSys.energyGrowth` (the energy weight of a second-order
 system and its growth factor) and `linearSys.verifySupportFunc` (the verdict, the passes, the last
 step and the falsifying time; with an input `B`, `uc`, `GU`: the constant input's solution, the outer
-support of the varying input and its inner support for falsification). Departures from CORA, for
+support of the varying input and its inner support for falsification). Since
+`oracle-20261223-b2e241b6b` that op runs `LinearSys.verifySupportReducedFloat`: the same on the states
+that the halfspaces see (`LinearSys.outputStates`). Departures from CORA, for
 soundness: the step's horizon also shrinks with an input set, and no unverified time is dropped.
 Every system runs it first. Off the lean backend, and only beyond `mu tFinal = 1`, the step size is
 moved by a rounding error so that a step ends at the horizon: CORALean's pass is proven for any step
@@ -643,7 +637,7 @@ oracle serves the op: the batched zonotope with a slot per error at a point cent
 | `zonotope.zonotackFactors` | `Zonotope.zonotackFactors` (`ContSet/Zonotope/Real/Operations/ZonotackFactors.lean`; no float definition yet) | `Z`, `a` (row) | `beta` (vector) |
 | `neuralNetwork.encloseUnsafeInputs` | `SetBasedNet.encloseUnsafeInputs` (`NN/Operations/EncloseUnsafeInputs.lean`; no float definition yet) | `layers`, `Z` (input), `A`, `b` | `C`, `d` (the rows on the input's factors) |
 | `neuralNetwork.evaluateZonotopeBatch` | none: CORA's slots (`num_init_gens`, `num_approx_err`), the interval center and the clamps of split neurons | `layers`, `Z`, `dr`, `slots`, `order`, `splits` | `Z`, `dr` |
-| `nnLayer.evaluateZonotope` at `poly_method` `"bounds"` | none: CORA's secant line of sigmoid and tanh with the errors at the extreme points of `f(x) - m x` (CORALean has Singh's and the regression lines) | `layer`, `Z` | `Z` |
+| `nnLayer.evaluateZonotope` at `poly_method` `"bounds"` | served: `sigmoidSecantRelaxation`, `tanhSecantRelaxation` (`nnLayer.relaxation` kinds `sigmoid` and `tanh` with `method` `bounds`; `test_lean_nn_zono_lines` bit for bit) | `layer`, `Z` | `Z` |
 | `neuralNetwork.verify` | `SetBasedNet.verify` (`NN/Operations/Verify.lean`) with a logged split sequence | `layers`, `X`, `A`, `b`, `splits` | the verdict and the queued sets |
 | `conZonotope.dualBound` | none: weak duality at given multipliers (the study's `dualCertificate`) | `C`, `d`, `G`, `lambda` | `h` |
 | `neuralNetwork.fradGradient` | none: the gradient of the output's F-radius in each generator's value through the lines' slopes, offsets and errors (CORA's `backpropZonotopeBatch` with `exact_backprop`); CORA.cpp checks it against the central difference | `layers`, `Z`, `dr`, `slots`, `splits` | the gradients |
@@ -681,7 +675,7 @@ Phase 3 (convolutional networks) adds layers no CORALean op serves on a zonotope
 |---|---|---|---|
 | `nnLayer.evaluateZonotope` of a `MaxPoolLayer` | served: `Real.GraphNet.maxPool` (`neuralNetwork.evaluateGraph`, `Float.GraphNet.maxPool_encloses`; `test_lean_nn_graph` bit for bit). Before, none on a zonotope (CORALean's `MaxPoolLayer` enclosure is of intervals). CORA.cpp's front end lowers a max pool to `max(a, b) = b + relu(a - b)`, pairwise over the window, round by round: a grouped convolution of the differences, its ReLU (the existing line and error), then a gather of the ReLUs plus the second item of each pair as a residual. Request: the same composition at `nearest`, and `maxPool_encloses` (the composition of exact affine maps and the ReLU enclosure contains every `maxpool(x)`, `x` in `Z`) | `kernel`, `stride`, `dilation`, `Z` | `Z` |
 | a MatMul of two values (cGAN's self-attention, vit_2023) | served: `Real.GraphNet.productSum` (`neuralNetwork.evaluateGraph`, `Float.GraphNet.productSum_encloses`; `test_lean_nn_graph` bit for bit on dot products). CORA.cpp lowers `sum_t a_t b_t` to two gathers into one product layer and a 1 x 1 convolution of ones over its first half. Request: `matmul_encloses` for that composition (as `mul_encloses`) | the two branches' `Z` | `Z` |
-| `nnLayer.evaluateZonotope` of a floor layer (no CORA layer; ml4acopf's `linear-residual` networks count the turns of an angle, `x - 2 pi floor(x / (2 pi))`) | none. CORA.cpp's line: slope 0, offset `(floor l + floor u) / 2`, radius `(floor u - floor l) / 2` (exact in floats: integers and their halves); no polynomial (a step at every integer). Request: `floorRelaxation` with `encloses` | `l`, `u` | `slope`, `offset`, `radius` |
+| `nnLayer.evaluateZonotope` of a floor layer (no CORA layer; ml4acopf's `linear-residual` networks count the turns of an angle, `x - 2 pi floor(x / (2 pi))`) | served: `floorRelaxation` (`nnLayer.relaxation` kind `floor`; `test_lean_nn_zono_lines` bit for bit). CORA.cpp's line: slope 0, offset `(floor l + floor u) / 2`, radius `(floor u - floor l) / 2` (exact in floats: integers and their halves); no polynomial (a step at every integer). Request: `floorRelaxation` with `encloses` | `l`, `u` | `slope`, `offset`, `radius` |
 | `nnLayer.evaluateZonotope` of a cube layer (no CORA layer; nn4sys' pensieve_parallel, `Pow(x, 3)`) | served: `cubeRelaxation` (`nnLayer.relaxation` kind `cube`; `test_lean_nn_relaxation` bit for bit). CORA.cpp's `priv_cube_line`: slope `m = l^2 + l u + u^2` (the chord's), offset and radius the middle and half of the range of `x^3 - m x` over `{l, u, clamp(+-sqrt(m / 3), l, u)}`, the radius widened by `64 eps max(|l|, |u|)^3`; `max(|l|, |u|)^3` beyond the float range fails as out of range. Request: `cubeRelaxation` with `encloses` (for every `x` in `[l, u]`, `x^3` lies in `m x + offset +- radius`) at every `FloatOps` | `l`, `u` | `slope`, `offset`, `radius` |
 | `nnLayer.evaluateZonotope` of an inverse layer (`1 / x` for `x > 0`; pensieve's `x^3 / sum x^3` as a product with it) | served: `inverseRelaxation` (`nnLayer.relaxation` kind `inverse`; `test_lean_nn_relaxation` bit for bit). CORA.cpp's `priv_inverse_line`: fails as out of range unless `l > 0`; slope `m = -(1 / l)(1 / u)`, offset and radius the middle and half of `[2 sqrt(-m), max(g(l), g(u))]` (the closed-form minimum) with `g(x) = 1 / x - m x` (convex), the radius widened by `32 eps / l`. An inverse layer that reads a cube, exp or ReLU layer alone also bounds its input by the image of that layer's interval (`[l^3, u^3]`, `[e^l, e^u]`, `[max(l, 0), max(u, 0)]`; `aux_box_image`). Request: `inverseRelaxation` with `encloses` for `0 < l <= u`, and `quotient_encloses` for the composition `x^3 / sum x^3` (the product line of `[x^3; 1 / s]`) | `l`, `u` | `slope`, `offset`, `radius` |
 | `nnLayer.evaluateZonotope` of a sin or cos layer (no CORA layer; ml4acopf's power flows `cos(t_i - t_j)`, `sin(t_i - t_j)`) | served: `trigRelaxation` (`nnLayer.relaxation` kinds `sin` and `cos`; `test_lean_nn_relaxation` bit for bit). CORA.cpp's `priv_trig_line`: the tangent at the middle `c` (slope `f'(c)`, offset `f(c) - f'(c) c`, radius `d^2 / 2` with `d` the larger half width times `1 + 4 eps`, widened by `16 eps (1 + |m| max(|l|, |u|) + d)`), or slope 0 over `priv_trig_box` where narrower: the ends' values `+-16 eps`, 1 (-1) where a maximum (minimum) `a + 2 pi k` may lie in `[l, u]` (`ceil` and `floor` of the widened quotients `(l - a) / 2 pi`, `(u - a) / 2 pi`), clamped to `[-1, 1]`. Request: `sinRelaxation`, `cosRelaxation` with `encloses` at every `FloatOps` | `l`, `u` | `slope`, `offset`, `radius` |
@@ -736,7 +730,7 @@ hops or polish) is compared bit for bit, the starts taken from its own generator
 
 `verify`: the run is not served; its parts are (above: the batched zonotope at a point center,
 Fourier-Motzkin in CORALean's order). The latent-space bounding has steps no CORALean definition has
-(an interval center, the clamps, the "bounds" line, the zonotack candidates), and VNN-COMP's preset
+(an interval center, the clamps, the zonotack candidates), and VNN-COMP's preset
 adds Phase 2: the slopes, CROWN's backward bound, the dual certificate, crown-bab and relu-bab are
 not CORA's algorithm. CORALean has some of their bounds (`neuralNetwork.backwardBound`,
 `conZonotope.dualBound`, bit for bit in `test_lean_nn_relaxation`) but no branch and bound over
@@ -791,7 +785,7 @@ The rows below keep the original proposals; read `id` as `ids` and `pZ` as `P`.
 | `polyZonotope.cubMap` | `PolyZonotope.cubMap`, `cubMapDep`, `cubMapGDown`, `Zonotope.cubContractDown` (`Float/Operations/CubMap*.lean`) | `pZ`, `T` | after `absorbRounding`, the generator of the triple `(a, b, c)` is `sum_k a_k (b' T[i][k] c)` with the sums nested to the right; center 0 |
 | `polyZonotope.partZonotope` | `PolyZonotope.partZonotope`, `partPatterns` (`Float/Operations/PartZonotope.lean`) | `pZ`, `id` | the groups in the order of `List.dedup` (the last occurrence of each pattern, not the first as the docstring says); the halved block, then its copy |
 | `polyZonotope.polyMap` | `PolyZonotope.evalPoly` models the univariate case only | `pZ`, `coeff`, `E` | the general polynomial map has no float definition; the request is for the multivariate term product with `mul` after `absorbRounding` |
-| `polyZonotope.convHull` | `PolyZonotope.convHull` (`Float/Operations/ConvHull.lean`) | `pZ1`, `pZ2` | `linComb(linComb(pZ1', pZ1'), linComb(pZ2', pZ2'))` of the sets without independent generators, the independent block `pairSum` then `pairDiff` then one zero column From dimension 3 on this is not the hull (`PolyZonotope.convHull_cora_counterexample`); CORA.cpp takes the segments again and is compared up to dimension 2 |
+| `polyZonotope.convHull` | `PolyZonotope.convHull` (`Float/Operations/ConvHull.lean`) | `pZ1`, `pZ2` | the hull of the combinations of each set: `linComb` of the set without independent generators with itself `ceil(log2 points)` times, `points = max(n, 2)` (`n + 1` for one set), the independent block `pairSum` then `pairDiff` then one zero column (`PolyZonotope.convHull_outer`) |
 | `polyZonotope.jacobian` | `PolyZonotope.jacobian` (`Float/Operations/Jacobian.lean`) | `pZ`, `k` | every column kept, `E k i` copies added from the right, the exponent of `k` lowered (not below 0), center 0 |
 | `polyZonotope.outerApprox` | `PolyZonotope.outerApprox`, `boxOut` (`Float/Operations/OuterApprox.lean`, `BoxOut.lean`) | `pZ`, `tol`, `id` | the dependent generators left, then the independent ones with the diagonal of the box appended; the box radius the removed magnitudes plus the taken ones, each sum added up |
 

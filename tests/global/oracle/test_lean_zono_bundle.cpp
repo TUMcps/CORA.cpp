@@ -13,7 +13,7 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       04-November-2026
-// Last update:   22-December-2026
+// Last update:   23-December-2026
 // Reviewed:      ---
 
 // ORACLE: contSet/@zonoBundle/and_.m
@@ -26,12 +26,14 @@
 // ORACLE: contSet/@zonoBundle/isIntersecting_.m
 // ORACLE: contSet/@zonoBundle/isequal.m
 // ORACLE: contSet/@zonoBundle/lift_.m
+// ORACLE: coracpp/zonoBundle/common_point
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/global/oracle/con_zonotope.h"
 #include "cora/global/oracle/zono_bundle.h"
 #include "cora/global/tensor/tensor.h"
+#include "cora/sets/interval/interval.h"
 #include "cora/sets/zono_bundle/zono_bundle.h"
 #include "cora/sets/zonotope/zonotope.h"
 #include "oracle_testing.h"
@@ -143,6 +145,24 @@ int main() {
         agree(box(0.0, 1.0), box(2.0, 1.0));
         agree(box(0.0, 1.0), box(2.0 + 0x1p-51, 1.0));
         agree(box(0.0, 1.0), ZonoBundle::empty(2));
+        // a zonotope and an interval join the bundle as one more member
+        const auto member = [](const ZonoBundle &x, const Zonotope &Z) {
+            oracle::check(x.is_intersecting(Z), lean::ZonoBundle(x).is_intersecting_exact(
+                                                    ZonoBundle(std::vector<Zonotope>{Z})));
+        };
+        for (const double at : {0.0, 2.0, 2.0 + 0x1p-51, 100.0}) {
+            const Interval I(Tensor({at - 1.0, -1.0}), Tensor({at + 1.0, 1.0}));
+            oracle::check(
+                box(0.0, 1.0).is_intersecting(I),
+                lean::ZonoBundle(box(0.0, 1.0))
+                    .is_intersecting_exact(ZonoBundle(std::vector<Zonotope>{I.zonotope()})));
+            member(box(0.0, 1.0), I.zonotope());
+        }
+        for (int k = 0; k < 4; ++k) {
+            const ZonoBundle a = rnd.zono_bundle(3, 2, 4);
+            member(a, rnd.zonotope(3, 3));
+            member(a, rnd.zonotope(3, 3) + Tensor({100.0, 100.0, 100.0}));
+        }
     });
     oracle::run("zonoBundle.isequal", [](oracle::Random &rnd) {
         const ZonoBundle a = rnd.zono_bundle(3, 2, 4), b = rnd.zono_bundle(3, 2, 4);

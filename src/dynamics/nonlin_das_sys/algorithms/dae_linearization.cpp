@@ -1,27 +1,29 @@
-// dae_linearization - the steps of the algorithm "linearization" of NonlinDASys::reach
+// dae_linearization - the steps of the "linearization" algorithm of NonlinDASys::reach
 //
-// The first step starts at the initial set with the algebraic variables y made consistent with its
-// center and the errors 0; each later step from the set at the end of the step before, its
-// algebraic variables and the errors of its step. Each step has its own constant input (a row of
-// problem.input, or the one given), and both its sets are reduced to zonotope_order.
+// Each step adds the constraint to the flow and bounds what is left of y about its linearization by
+// Krawczyk's operator, whose box enters the proven step of the nonlinear reach as an input
+// (priv_dae_reach). The first step finds y consistent with the center of the initial set and the
+// relation that holds it over the set; later steps start from the set at the end of the step before
+// with its relation and bounds. Both sets of every step are reduced to zonotope_order. A
+// decomposition into subsystems is accepted and not used: the proven step skips the zeros of the
+// Hessians instead.
 //
 // Syntax:
 //           alg::Steps<> steps = alg.start(sys, problem, decomposition);
-//           std::optional<alg::Step<>> step = steps.next();
 //
 // Inputs:
 //           sys - the system
 //           problem - initial_set, y0_guess, input_set, input, t_start and t_final
-//           decomposition - the subsystems, or none
+//           decomposition - the subsystems, not used
 //
 // Outputs:
-//           step - the sets over the step and at its end, and the algebraic variables over it
+//           step - the set at the end of the step, the set over it and y over the step
 //
-// See also: dae_linearization.h, steps.h, priv_dae_lin_reach, NonlinDASys::reach
+// See also: dae_linearization.h, steps.h, priv_dae_reach, NonlinDASys::reach
 //
 // References:
 //    [1] M. Althoff, B. H. Krogh. "Reachability analysis of nonlinear differential-algebraic
-//        systems", IEEE TAC 59(2), 2014, pp. 371-383.
+//        systems", IEEE Transactions on Automatic Control 59(2), 2014, pp. 371-383.
 
 // Authors:       Claude Sonnet 5.5
 // Written:       08-December-2026
@@ -41,10 +43,9 @@
 #include "cora/sets/zonotope/zonotope.h"
 #include "dynamics/linear_sys/private/priv.h"
 #include "dynamics/nonlin_das_sys/private/priv.h"
-#include "sets/cont_set/private/priv_check_finite.h"
+#include "global/horizon_step.h"
 
 #include <optional>
-#include <utility>
 
 using namespace cora::sets;
 
@@ -63,8 +64,8 @@ int aux_num_steps(const ReachProblem<> &problem, double time_step) {
 class DaeLinearizationSteps {
   public:
     DaeLinearizationSteps(const NonlinDASys &sys, const ReachProblem<> &problem,
-                          const DaeLinearization &options, const DaeDecomposition *decomposition)
-        : sys_(&sys), problem_(problem), options_(options), decomposition_(decomposition),
+                          const DaeLinearization &options)
+        : sys_(&sys), problem_(problem), options_(options),
           steps_(aux_num_steps(problem, options.time_step)) {}
 
     /// The initial set.
@@ -96,32 +97,24 @@ class DaeLinearizationSteps {
         const Tensor u_star = problem_.input_set ? problem_.input_set->center() + u_trans : u_trans;
         const Tensor y0 =
             sys_->consistent_initial_state(R0.center(), *problem_.y0_guess, u_star).expand_dims(-1);
-        last_ = priv_dae_lin_reach(*sys_, R0, y0, R0.center().expand_dims(-1).zeros_like(),
-                                   y0.zeros_like(), problem_.input_set, u_trans, decomposition_,
-                                   options_);
+        last_ =
+            priv_dae_reach_step(*sys_, R0, y0, nullptr, R0.center().expand_dims(-1).zeros_like(),
+                                y0.zeros_like(), problem_.input_set, u_trans, options_);
     }
 
-    /// A later step: from the set at the end of the step before, with its y and errors, and both
-    /// sets reduced.
+    /// A later step: from the set at the end of the step before, with its y and bounds.
     void later() {
         const DaeStep &before = *last_;
         const Tensor u_trans =
             priv_dae_input(problem_, before.time_point.center(), sys_->input_dim(), k_);
-        DaeStep after = priv_dae_lin_reach(
-            *sys_, before.time_point, before.algebraic.center().expand_dims(-1), before.error_x,
-            before.error_y, problem_.input_set, u_trans, decomposition_, options_);
-        after.time_point = after.time_point.reduce(options_.zonotope_order);
-        after.time_interval = after.time_interval.reduce(options_.zonotope_order);
-        // the sums of the reduction may overflow
-        priv_check_finite(after.time_point);
-        priv_check_finite(after.time_interval);
-        last_ = std::move(after);
+        last_ = priv_dae_reach_step(
+            *sys_, before.time_point, before.algebraic.center().expand_dims(-1), &before.relation,
+            before.error_x, before.error_y, problem_.input_set, u_trans, options_);
     }
 
     const NonlinDASys *sys_;
     ReachProblem<> problem_;
     DaeLinearization options_;
-    const DaeDecomposition *decomposition_;
     int steps_;
     int k_ = 0;
     std::optional<DaeStep> last_;
@@ -133,9 +126,10 @@ class DaeLinearizationSteps {
 // ===========================================  MAIN  =========================================== //
 
 Steps<> DaeLinearization::start(const NonlinDASys &sys, const ReachProblem<> &problem,
-                                const DaeDecomposition *decomposition) const {
-    // 1. the number of steps and the problem
-    return Steps<>(DaeLinearizationSteps(sys, problem, *this, decomposition));
+                                const DaeDecomposition * /*decomposition*/) const {
+    // 1. the number of steps and the problem; the steps reach t_final
+    return Steps<>(
+        DaeLinearizationSteps(sys, problem, on_horizon(*this, problem.t_final, problem.t_start)));
 }
 
 } // namespace cora::dynamics::alg

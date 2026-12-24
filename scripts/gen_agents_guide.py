@@ -132,7 +132,7 @@ def rules(cora, overview):
             "theorems and commit, per row and per variant (algorithm, `method` or `type` value). "
             '`cora.proofs("proven", "Zonotope", "outer")` (C++: `cora::proofs`) lists operations by status, '
             "class and guarantee, as does the MCP tool `search` with `proof`. What the statuses mean: "
-            '`help_json()["proof"]`.\n'
+            '`help_json()["proof"]`. A reach set says for its own run: `R.proven`; a warning names the reason if not.\n'
             # algorithms and their choices
             "2. **Algorithms are chosen through `alg`.** An operation with several algorithms takes one argument "
             "`alg`: a struct of `cora::dynamics::alg` with its options in C++, its name and options as keywords in "

@@ -291,11 +291,11 @@ class Polytope : public ContSet {
     Constraints constraints() const;
 
     /// Whether the set contains each point of p (..., N, n), or the one point (n): a mask (..., N);
-    /// method "exact" (default), "exact:venum" or "exact:polymax", up to tol. Not a batch.
+    /// method "exact" (default), "exact:venum" or "exact:polymax"; tol default 0. Not a batch.
     Mask contains(const Tensor &p, const std::string &method = "exact",
                   Tol tol = std::nullopt) const;
 
-    /// Whether the polytope contains the set S, by the method.
+    /// Whether the polytope contains the set S, by the method: exactly, or within the tol given.
     bool contains(const ContSet &S, const std::string &method = "exact",
                   Tol tol = std::nullopt) const;
 
@@ -374,8 +374,8 @@ class Polytope : public ContSet {
     /// The intersection with a point, as a polytope.
     Polytope intersect(const Tensor &p, Tol tol = std::nullopt) const;
 
-    /// Whether the set has a nonempty interior. While answers are checked (linprog_checked) true
-    /// is a certificate's and tol plays no role; else the answer is numerical. Not a batch.
+    /// Whether the set has a nonempty interior, numerically within tol. While answers are
+    /// checked (linprog_checked) a true is in addition proved. Not a batch.
     bool is_full_dim(Tol tol = std::nullopt) const;
 
     /// Whether the polytope lies in a lower-dimensional subspace, and a basis of the span if so.

@@ -44,6 +44,7 @@
 #include "dynamics/linear_sys/private/priv.h"
 #include "dynamics/nonlinear_sys/private/priv.h"
 #include "dynamics/nonlinear_sys/private/priv_poly_steps.h"
+#include "global/horizon_step.h"
 
 #include <optional>
 #include <utility>
@@ -122,21 +123,20 @@ PolyNonlinearStep aux_reduce_poly(const PolyNonlinearStep &next, const Lineariza
 
 Steps<> Linearization::start(const NonlinearSys &sys, const ReachProblem<> &problem) const {
     // 1. the first step is computed at the first call of next
-    return Steps<>(LinearizationStepper(sys, problem, *this));
+    return Steps<>(LinearizationStepper(sys, problem, on_horizon(*this, problem.t_final)));
 }
 
 Steps<PolyZonotope> Linearization::start(const NonlinearSys &sys,
                                          const ReachProblem<PolyZonotope> &problem) const {
-    // 1. the steps of a fixed size on polynomial zonotopes
-    const auto step = [this](const NonlinearSys &s, const PolyZonotope &X, const Tensor &error,
-                             const std::optional<Zonotope> &U) {
-        return priv_lin_reach_poly(s, X, error, U, *this);
+    // 1. the steps of a fixed size on polynomial zonotopes, which reach t_final
+    const Linearization alg = on_horizon(*this, problem.t_final);
+    const auto step = [alg](const NonlinearSys &s, const PolyZonotope &X, const Tensor &error,
+                            const std::optional<Zonotope> &U) {
+        return priv_lin_reach_poly(s, X, error, U, alg);
     };
-    const auto reduce = [this](const PolyNonlinearStep &next) {
-        return aux_reduce_poly(next, *this);
-    };
+    const auto reduce = [alg](const PolyNonlinearStep &next) { return aux_reduce_poly(next, alg); };
     // 2. the first step is computed at the first call of next
-    return Steps<PolyZonotope>(PolyFixedSteps(sys, problem, *this, step, reduce));
+    return Steps<PolyZonotope>(PolyFixedSteps(sys, problem, alg, step, reduce));
 }
 
 } // namespace cora::dynamics::alg

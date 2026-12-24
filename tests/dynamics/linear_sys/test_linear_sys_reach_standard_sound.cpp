@@ -21,7 +21,6 @@
 
 #include "adaptive_sound_testing.h"
 #include "cora/dynamics/dynamics/cont_dynamics.h"
-#include "cora/dynamics/linear_sys/algorithms/linear_step.h"
 #include "cora/dynamics/linear_sys/algorithms/standard.h"
 #include "cora/dynamics/linear_sys/linear_sys.h"
 #include "cora/global/error.h"
@@ -39,6 +38,7 @@
 #include <cmath>
 #include <cstddef>
 #include <cstdint>
+#include <exception>
 #include <iostream>
 #include <optional>
 #include <string>
@@ -159,6 +159,34 @@ void proven_steps_on_every_backend(const std::string &b) {
     }
 }
 
+/// A step whose series are refused (||A|| dt = 80) takes substeps; one that 2^16 substeps do not
+/// reach raises.
+void stiff_steps_take_substeps(const std::string &b) {
+    const LinearSys sys(Tensor({{-800.0}}));
+    ReachProblem<> p;
+    p.initial_set = Zonotope(Tensor({1.0}), Tensor({{0.1}}));
+    p.t_final = 0.1;
+    const ReachSet<> R = sys.reach(p, alg::Standard{.time_step = 0.1});
+    const Zonotope &end = R.time_point.back();
+    const double c = end.center().data()[0];
+    double radius = 0;
+    for (const double g : end.generators().data()) {
+        radius += std::abs(g);
+    }
+    check(R.proven && std::isfinite(c) && std::isfinite(radius) &&
+              std::abs(c - std::exp(-80.0)) <= radius,
+          b + ": the substeps enclose e^-80");
+    // ||A|| time_step = 80000 is above 2^16: refused
+    p.t_final = 100.0;
+    bool raised = false;
+    try {
+        sys.reach(p, alg::Standard{.time_step = 100.0});
+    } catch (const std::exception &) {
+        raised = true;
+    }
+    check(raised, b + ": a step past the substeps raises");
+}
+
 /// What the proven steps cannot read takes CORA's recurrence, bit for bit the steps of its stepper.
 void recurrence_for_single_precision(const std::string &b) {
     const LinearSys sys = aux_system();
@@ -245,16 +273,13 @@ void aux_refuses(const std::vector<test::Refusal> &calls) {
     }
 }
 
-/// A polynomial zonotope takes CORA's recurrence, and linear_step = coralean refuses it.
+/// A polynomial zonotope takes CORA's recurrence.
 void polynomial_zonotopes(const std::string &b) {
     const LinearSys sys = aux_system();
     const ReachProblem<PolyZonotope> poly{.initial_set = PolyZonotope(*aux_problem().initial_set),
                                           .t_final = 1.0};
-    alg::Standard options{.time_step = 0.05};
+    const alg::Standard options{.time_step = 0.05};
     check(sys.reach(poly, options).time_interval.size() == 20, b + ": a polynomial zonotope");
-    options.linear_step = alg::LinearStep::coralean;
-    aux_refuses({{b + ": linear_step = coralean", [&] { sys.reach(poly, options); },
-                  Error::not_supported, "zonotopes only"}});
 }
 
 /// On the lean backend a step size without an enclosure and a state that overflows are refused.
@@ -275,9 +300,9 @@ void refuses_on_lean() {
     aux_refuses({
         {"a step size without an enclosure",
          [&] { fast.reach(one, alg::Standard{.time_step = 1.0}); }, Error::reach_set_explosion,
-         "time step"},
+         "time_step"},
         {"a state that overflows", [&] { grows.reach(late, step); }, Error::reach_set_explosion,
-         "coralean"},
+         "t_final"},
     });
 }
 
@@ -353,6 +378,7 @@ int main() {
     the_recurrence_warns_once();
     sets_hold_the_solutions();
     test::for_each_backend([](const std::string &b) {
+        stiff_steps_take_substeps(b);
         proven_steps_on_every_backend(b);
         recurrence_for_single_precision(b);
         polynomial_zonotopes(b);

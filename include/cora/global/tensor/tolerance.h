@@ -126,14 +126,12 @@ inline constexpr double kTimeStepMatch = 1e-9; ///< adaptive reach: step sizes t
 inline constexpr double kTimeRound = 1e-14;    ///< times this close are the same instant
 /// STL: a window bound this near a multiple of the step is that multiple.
 inline constexpr double kStepMultiple = 1e-10;
-inline constexpr double kAtMaxStep = 1e-12;   ///< a step this close to the maximum is the maximum
 inline constexpr double kMinTimeStep = 1e-12; ///< below this step size an adaptive pass gives up
 inline constexpr double kMinWindow = 1e-6;    ///< verify: the shortest time window over the horizon
 inline constexpr double kKrylovMinTimeStep = 1e-10; ///< Krylov verify: below this step it gives up
 /// Krylov verify: no halving to a pass of more steps (the ARCH instances need up to 1 024 000).
 inline constexpr double kKrylovMaxSteps = 2e7;
 inline constexpr double kKrylovError = 1e-10;     ///< Krylov: default tolerance of the bound
-inline constexpr double kTaylorStepMatch = 1e-10; ///< step sizes this close share a cache entry
 inline constexpr double kBatchNormEpsilon = 1e-5; ///< nnBatchNormLayer: the variance's offset
 inline constexpr double kVertexMatch = 1e-10;     ///< images of a set this close are one vertex
 inline constexpr double kHullMatch = 1e-8;        ///< a hull vertex this close to a candidate is it
@@ -160,7 +158,6 @@ inline constexpr double kHorizonEnd = 1e-12; ///< nonlinear adaptive: the time l
 
 // Series and iterations ---------------------------------------------------------------------------
 
-inline constexpr double kExpmTermRatio = 1e-18; ///< a term below this part of the sum ends a series
 inline constexpr double kJacobiOffDiagonal = 1e-30; ///< squared off-diagonal part that ends Jacobi
 inline constexpr double kPowerIteration = 1e-15;    ///< relative change that ends a power iteration
 inline constexpr double kTiny = 1e-300;             ///< keeps a denominator or a range off zero

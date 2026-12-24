@@ -196,7 +196,7 @@ PolyZonotope priv_poly_construct(const PolyZonotope &Z) {
             std::move(m.E), Z.ids(),        sets::detail::Verbatim{}};
 }
 
-PolyZonotope priv_poly_enclose_shared(const PolyZonotope &A, const PolyZonotope &B) {
+PolyZonotope priv_poly_enclose_columns(const PolyZonotope &A, const PolyZonotope &B) {
     // 1. the midpoints and half-differences of the generators and of the centers
     const Tensor G = Tensor::concat({(A.generators() + B.generators()) * 0.5,
                                      (A.generators() - B.generators()) * 0.5,
@@ -208,9 +208,14 @@ PolyZonotope priv_poly_enclose_shared(const PolyZonotope &A, const PolyZonotope 
     std::vector<int64_t> id = aux_enclose_ids(A);
     // 4. the independent parts, combined
     const Tensor GI = aux_enclose_independent(A, B);
-    // 5. the enclosure, constructed
-    return priv_poly_construct({(A.center() + B.center()) * 0.5, G, GI, std::move(E), std::move(id),
-                                sets::detail::Verbatim{}});
+    // 5. the enclosure, its columns as they are
+    return {(A.center() + B.center()) * 0.5, G, GI, std::move(E), std::move(id),
+            sets::detail::Verbatim{}};
+}
+
+PolyZonotope priv_poly_enclose_shared(const PolyZonotope &A, const PolyZonotope &B) {
+    // 1. the enclosure, constructed
+    return priv_poly_construct(priv_poly_enclose_columns(A, B));
 }
 
 

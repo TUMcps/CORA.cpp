@@ -95,8 +95,10 @@ int main() {
                 shifted ? std::array<double, 2>{0.3, 0.2} : std::array<double, 2>{0.0, 0.0};
             const double r = 0.1;
             const Zonotope V(Tensor({center[0], center[1]}), Tensor({{r, 0.0}, {0.0, r}}));
-            const auto [window, diff] = priv_poly_window(*series, V, X0, 1e-4);
-            const PolyZonotope end = priv_poly_point(*series, V, X0, Vs, 1e-4);
+            const PolyStart start = priv_poly_start(*series, X0, 1e-4);
+            const PolyZonotope window = priv_poly_window(*series, V, start, 1e-4);
+            const PolyZonotope diff = priv_poly_differences(*series, V, start, 1e-4);
+            const PolyZonotope end = priv_poly_point(*series, V, start, Vs, 1e-4);
             bool inside = true, ends = true, diffs = true;
             // the corners, the center and 12 starts drawn from the box (a fixed seed)
             std::vector<std::array<double, 2>> starts;

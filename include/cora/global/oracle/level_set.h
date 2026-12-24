@@ -31,9 +31,11 @@
 #include "cora/global/expr.h"
 #include "cora/global/oracle/poly_zonotope.h"
 #include "cora/sets/interval/interval.h"
+#include "cora/sets/level_set/level_set.h"
 #include "cora/sets/poly_zonotope/poly_zonotope.h"
 
 #include <optional>
+#include <utility>
 #include <variant>
 #include <vector>
 
@@ -50,6 +52,20 @@ LevelSetIntersection level_set_intersect_sound(const cora::tensor::Expr &f,
 std::optional<cora::sets::Interval>
 level_set_tighten_domain(const std::vector<cora::tensor::Expr> &constraints,
                          const cora::sets::Interval &I);
+
+/// The reply of levelSet.decideBox: a range per constraint (none where it is not certainly defined
+/// on the box), and the two verdicts.
+struct LevelSetBoxDecision {
+    std::vector<std::optional<std::pair<cora::Tensor, cora::Tensor>>> values; ///< (lo, hi) each
+    bool contains = false;        ///< every constraint certainly holds on the box
+    bool is_intersecting = false; ///< no constraint is certain to fail on the box
+};
+
+/// levelSet.decideBox: CORALean's LevelSet.funHanFloat, containsBoxFloat and isIntersectingBoxFloat
+/// of the constraints f_i(x) ops_i 0 on I.
+LevelSetBoxDecision level_set_decide_box(const std::vector<cora::tensor::Expr> &constraints,
+                                         const std::vector<cora::sets::CompOp> &ops,
+                                         const cora::sets::Interval &I, double tol);
 
 } // namespace cora::lean
 

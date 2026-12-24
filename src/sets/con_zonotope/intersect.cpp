@@ -4,9 +4,8 @@
 // per dimension makes the points agree, c + G x = c2 + G2 x2; the factors of both sets stay, each
 // with its constraints, and the result has no zero rows and generators (compact). A polytope adds
 // its equalities as constraints, and each inequality a'x <= b the constraint a'(c + G x) + s r = m
-// with a new factor s, where [m - r, m + r] = [min a'x, b]; a halfspace that holds the set is
-// skipped for a constrained hyperplane. The result keeps the new factors. Not a batch for a
-// polytope.
+// with a new factor s, where [m - r, m + r] = [lb, b] and lb bounds a'x below over the set within
+// the equalities. The result keeps the new factors. Not a batch for a polytope.
 //
 // Syntax:
 //           cZres = cz.intersect(S);
@@ -30,9 +29,9 @@
 //    [1] J. K. Scott, D. M. Raimondo, G. R. Marseglia, R. D. Braatz. "Constrained zonotopes: a new
 //        tool for set-based estimation and fault detection", Automatica 69, 2016, pp. 126-136.
 
-// Authors:       Claude Sonnet 5.5, Claude Opus 5.5
+// Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Claude Sonnet 5.6
 // Written:       04-November-2026
-// Last update:   08-December-2026
+// Last update:   23-December-2026
 // Reviewed:      ---
 
 // CORA authors: Dmitry Grebenyuk, Niklas Kochdumper, Viktor Kotsev, Mark Wetzlinger
@@ -44,15 +43,17 @@
 #include "cora/global/error.h"
 #include "cora/global/settings.h"
 #include "cora/global/tensor/tensor.h"
-#include "cora/global/tensor/tolerance.h"
 #include "cora/sets/interval/interval.h"
 #include "cora/sets/polytope/polytope.h"
 #include "cora/sets/zonotope/zonotope.h"
 #include "global/blocks.h"
 #include "sets/con_zonotope/private/priv.h"
 
+#include <algorithm>
+#include <cmath>
 #include <cstddef>
 #include <cstdint>
+#include <optional>
 #include <string>
 #include <vector>
 
@@ -86,52 +87,92 @@ std::vector<double> aux_rows(const Tensor &R) {
 
 // A polytope --------------------------------------------------------------------------------------
 
-/// The intersection with {x | A x <= b, Ae x = be}: the equalities as constraints, then each
-/// inequality with a factor of its own (bounds as in the docstring of the file).
-ConZonotope aux_intersection(const ConZonotope &cz, const Polytope &P) {
-    const Polytope::Constraints H = P.constraints();
-    const bool hyperplane = P.representsa("conHyperplane", numerics::kGuardHyperplane);
-    const int64_t n = cz.dim();
-    ConZonotope out = cz;
-    if (H.Ae.shape()[0] > 0) {
-        // Ae (c + G x) = be for the factors x, below the rows of the set
-        const Polytope rows = Polytope::equalities(
-            H.Ae.matmul(cz.generators().matrix_transpose()),
-            (H.be.expand_dims(-1) - H.Ae.matmul(cz.c().expand_dims(-1))).squeeze(-1));
-        out = ConZonotope(cz.c(), cz.generators(), cz.factor_polytope().stack_rows(rows));
+/// The set within Ae (c + G x) = be: rows on the factors, below those of the set.
+ConZonotope aux_with_equalities(const ConZonotope &cz, const Polytope::Constraints &H) {
+    if (H.Ae.shape()[0] == 0) {
+        return cz;
     }
-    // a constrained hyperplane takes the bounds from the set so far, else from the set after Ae
-    const HostConZonotope base = priv_host_con_zonotope(out);
-    const std::vector<double> rows = aux_rows(H.A), offsets = aux_rows(H.b);
+    const Polytope rows = Polytope::equalities(
+        H.Ae.matmul(cz.generators().matrix_transpose()),
+        (H.be.expand_dims(-1) - H.Ae.matmul(cz.c().expand_dims(-1))).squeeze(-1));
+    return ConZonotope(cz.c(), cz.generators(), cz.factor_polytope().stack_rows(rows));
+}
+
+/// The least value of a'(c + G x) over the box of the factors, each sum from its last term.
+double aux_box_minimum(const HostConZonotope &H, const std::vector<double> &a) {
+    const auto n = std::size_t(H.n), m = std::size_t(H.m);
+    double at_center = 0, reach = 0;
+    for (std::size_t k = n; k-- > 0;) {
+        at_center = a[k] * H.c[k] + at_center;
+    }
+    for (std::size_t j = m; j-- > 0;) {
+        double along = 0;
+        for (std::size_t k = n; k-- > 0;) {
+            along = a[k] * H.G[k * m + j] + along;
+        }
+        reach = std::abs(along) + reach;
+    }
+    return at_center - reach;
+}
+
+/// A lower bound of a'x for each inequality over the set, from the checked program, else from the
+/// box of the factors; none if an inequality misses the set.
+std::optional<std::vector<double>> aux_lower_bounds(const HostConZonotope &H,
+                                                    const std::vector<double> &rows,
+                                                    const std::vector<double> &offsets) {
+    const auto n = std::size_t(H.n);
+    std::vector<double> lower;
     for (std::size_t i = 0; i < offsets.size(); ++i) {
         const std::vector<double> a(rows.begin() + std::ptrdiff_t(i * n),
                                     rows.begin() + std::ptrdiff_t((i + 1) * n));
-        const auto range = priv_range(hyperplane ? priv_host_con_zonotope(out) : base, a);
+        const auto range = priv_range(H, a);
         if (!range) {
-            return ConZonotope::empty(n); // the set is already empty
+            return std::nullopt; // no factors satisfy the rows of the set
         }
-        const double lb = range->first, ub = offsets[i];
-        if (lb > ub) {
-            return ConZonotope::empty(n); // beyond the halfspace (CORA would keep lb)
+        const double lb = std::isfinite(range->first) ? range->first : aux_box_minimum(H, a);
+        if (offsets[i] < lb) {
+            return std::nullopt; // beyond the halfspace
         }
-        if (hyperplane && range->second <= ub + numerics::kGuardContains) {
-            continue; // it holds
-        }
-        // a'(c + G x) + s (lb - ub) / 2 = (ub + lb) / 2 with the new factor s in [-1, 1]
-        const Tensor a_row = Tensor::like(out.c().expand_dims(-1), a, {1, n});
-        const Tensor slack = out.c().expand_dims(-1).full_like({1, 1}, 0.5 * (lb - ub));
-        const Polytope row = Polytope::equalities(
-            Tensor::concat({a_row.matmul(out.generators().matrix_transpose()), slack}, -1),
-            (out.c().expand_dims(-1).full_like({1, 1}, 0.5 * (ub + lb)) -
-             a_row.matmul(out.c().expand_dims(-1)))
-                .squeeze(-1));
-        // the new factor s scales no generator and is free in the rows of the set
-        const Tensor G =
-            Tensor::concat({out.generators(), zeros_block(out.generators(), 1, n)}, -2);
-        const Polytope F = out.factor_polytope();
-        out = ConZonotope(out.c(), G, F.lift(F.dim() + 1).stack_rows(row));
+        lower.push_back(std::min(lb, offsets[i]));
     }
-    return out;
+    return lower;
+}
+
+/// The rows a'(c + G x) + s (lb - b) / 2 = (b + lb) / 2, each with a new factor s in [-1, 1] that
+/// scales no generator.
+ConZonotope aux_with_cuts(const ConZonotope &cz, const Polytope::Constraints &H,
+                          const std::vector<double> &offsets, const std::vector<double> &lower) {
+    const auto q = int64_t(offsets.size());
+    std::vector<double> slopes(std::size_t(q * q), 0.0), middles;
+    for (std::size_t i = 0; i < offsets.size(); ++i) {
+        slopes[i * std::size_t(q) + i] = 0.5 * (lower[i] - offsets[i]);
+        middles.push_back(0.5 * (offsets[i] + lower[i]));
+    }
+    const Polytope rows = Polytope::equalities(
+        Tensor::concat(
+            {H.A.matmul(cz.generators().matrix_transpose()), Tensor::like(cz.c(), slopes, {q, q})},
+            -1),
+        Tensor::like(cz.c(), middles, {q}) - H.A.matmul(cz.c().expand_dims(-1)).squeeze(-1));
+    const Tensor G =
+        Tensor::concat({cz.generators(), zeros_block(cz.generators(), q, cz.dim())}, -2);
+    const Polytope &F = cz.factor_polytope();
+    return ConZonotope(cz.c(), G, F.lift(F.dim() + q).stack_rows(rows));
+}
+
+/// The intersection with {x | A x <= b, Ae x = be}: the equalities as constraints, then each
+/// inequality with a factor of its own, its bounds taken over the set within the equalities.
+ConZonotope aux_intersection(const ConZonotope &cz, const Polytope &P) {
+    const Polytope::Constraints H = P.constraints();
+    const ConZonotope E = aux_with_equalities(cz, H);
+    if (H.A.shape()[0] == 0) {
+        return E;
+    }
+    const std::vector<double> offsets = aux_rows(H.b);
+    const auto lower = aux_lower_bounds(priv_host_con_zonotope(E), aux_rows(H.A), offsets);
+    if (!lower) {
+        return ConZonotope::empty(cz.dim());
+    }
+    return aux_with_cuts(E, H, offsets, *lower);
 }
 
 

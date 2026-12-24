@@ -3,12 +3,12 @@
 // The sets enclose the states of the closed loop for x(0) in X0 and u_ext(t) in U, for t in [0,
 // t_final]. Per control period [t, t + dt]: the network is enclosed over the current set X together
 // with its input, the set of the pairs (x, N(x)) (NeuralNetwork::evaluate_with_input), and the
-// extended system is reached from that set with the init_reach and post of the plant's algorithm,
-// the step size cut to the period (the last step of a period may be shorter). The sets are
-// projected to the plant's states; the set at the end of the period starts the next. After every
-// step the set over it is checked against the specifications, and the run stops at a violation
-// (R.violated), or when the sets of a step explode or leave the domain of the dynamics' functions
-// (R.exploded), returning the sets so far.
+// extended system is reached from it with the plant's algorithm (init_reach, post). The horizon is
+// cut into whole periods and what is left, and each into steps of about time_step whose sizes add
+// up exactly (a last step may be shorter). The sets are projected to the plant's states; the set at
+// the end of the period starts the next. After every step the set over it is checked against the
+// specifications, and the run stops at a violation (R.violated), or when the sets of a step explode
+// or leave the domain of the dynamics' functions (R.exploded), returning the sets so far.
 //
 // Raises Error::wrong_value if t_final is not positive and finite, an option is out of range, or U
 // is given for a plant without external inputs or missing for one with them;

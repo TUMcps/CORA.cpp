@@ -155,12 +155,16 @@ class ReachSet(unittest.TestCase):
     @unittest.skipUnless(torch.cuda.is_available(), "no CUDA device")
     def test_gpu_agrees_with_cpu(self):
         A, c, G = system()
-        cpu = cora.dynamics.LinearSys(A).reach(cora.sets.Zonotope(c, G), time_step=0.1, t_final=1.0)
+        # the recurrence on both: a batch of one on the CPU, as the GPU does not take the proven steps
+        cpu = cora.dynamics.LinearSys(A).reach(
+            cora.sets.Zonotope(c[None], G[None]), time_step=0.1, t_final=1.0
+        )
         gpu = cora.dynamics.LinearSys(A.cuda()).reach(
             cora.sets.Zonotope(c.cuda(), G.cuda()), time_step=0.1, t_final=1.0
         )
         self.assertEqual(gpu.time_interval[0].generators.device.type, "cuda")
-        torch.testing.assert_close(cpu.time_interval[-1].generators, gpu.time_interval[-1].generators.cpu())
+        torch.testing.assert_close(cpu.time_interval[-1].generators[0],
+                                   gpu.time_interval[-1].generators.cpu())
 
 
 # the custom and the autograd derivative of reach must agree for every algorithm

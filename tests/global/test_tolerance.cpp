@@ -116,11 +116,13 @@ void within_tol_of_numbers_and_tensors() {
     }
     check(!within_tol(1.0, 1.0 + 1e-9), "... and only in its block");
 
+    // the tensor form marks every entry, on every backend
     for (const std::string &b : test::backends()) {
         BackendScope scope(b);
         const Tensor x = Tensor({{1.0, inf, -inf, 5.0}}), y = Tensor({{1.0 + 1e-9, inf, inf, 6.0}});
         check(test::close(within_tol(x, y, 1e-8), std::vector<double>{1, 1, 0, 0}), b + ": mask");
         check(test::close(within_tol(x, y, 1e-10), std::vector<double>{0, 1, 0, 0}), b + ": tight");
+        // a scope sets the tolerance of the tensor form too
         ToleranceScope loose(1e-8);
         check(test::close(within_tol(x, y), std::vector<double>{1, 1, 0, 0}), b + ": scope");
     }
@@ -137,14 +139,17 @@ void operations_resolve_at_the_entry() {
         check(I.contains(p), "a scope relaxes it");
         check(!I.contains(p, 0.0), "an argument of 0 beats the scope");
     }
+    // then the process-wide default
     set_default_tolerance(1e-9);
     check(I.contains(p), "the process default relaxes it");
     set_default_tolerance(std::nullopt);
 
     const Interval J = Interval(test::vec({0.0, 0.0}).to(f32), test::vec({1.0, 1.0}).to(f32));
     const Tensor q = test::vec({1.0 + 1e-6, 0.5}).to(f32);
-    check(J.contains(q) && !I.contains(test::vec({1.0 + 1e-6, 0.5})),
-          "1e-6 outside: inside for float32, outside for float64, both by default");
+    const Tensor q64 = test::vec({1.0 + 1e-6, 0.5});
+    check(!J.contains(q) && !I.contains(q64), "a point outside is outside by default");
+    check(J.contains(q, default_tol(f32)) && !I.contains(q64, default_tol(DType::float64)),
+          "1e-6 outside: inside at the tolerance of float32, outside at that of float64");
     check(I.isequal(I), "isequal with the default");
     const Interval K = Interval(test::vec({0.0, 0.0}), test::vec({1.0 + 1e-10, 1.0}));
     check(!I.isequal(K) && I.isequal(K, 1e-9), "isequal: the argument relaxes it");

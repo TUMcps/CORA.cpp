@@ -41,9 +41,11 @@
 #include "cora/global/settings.h"
 #include "cora/global/tensor/tensor.h"
 #include "cora/sets/zonotope/zonotope.h"
+#include "dynamics/lin_param_sys/private/priv_one_param.h"
 #include "global/format.h"
 
 #include <cstdint>
+#include <memory>
 #include <optional>
 #include <string>
 #include <utility>
@@ -99,7 +101,10 @@ LinParamSys::LinParamSys(Zonotope A, std::optional<Tensor> B, std::optional<Tens
 
     // 1. the offset c: given or zero
     c_ = c ? *c : A_.center().zeros_like({A_.center().size(-2)});
+    // 2. no series of a step size yet
+    one_param_cache_ = std::make_shared<LinParamOneCache>();
 }
+
 
 } // namespace cora::dynamics
 

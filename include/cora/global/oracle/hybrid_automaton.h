@@ -31,6 +31,7 @@
 #include "cora/dynamics/hybrid_automaton/algorithms/hybrid_standard.h"
 #include "cora/dynamics/hybrid_automaton/hybrid_automaton.h"
 #include "cora/global/oracle/location.h"
+#include "cora/global/oracle/poly_zonotope.h"
 #include "cora/global/tensor/tensor.h"
 #include "cora/sets/polytope/polytope.h"
 #include "cora/sets/zonotope/zonotope.h"
@@ -105,6 +106,18 @@ struct HybridSoundBranch {
     std::vector<std::array<double, 2>> times;
 };
 
+/// A stay of the proven reach over polynomial zonotopes, its sets and their times.
+struct HybridPolyBranch {
+    /// The index of the location that was visited.
+    int64_t location;
+    /// The index of the visit that this one follows.
+    std::optional<int64_t> parent;
+    /// The set over each step.
+    std::vector<PolyZonotope> sets;
+    /// The times of the sets.
+    std::vector<std::array<double, 2>> times;
+};
+
 /// The reach loop of a hybrid automaton of CORALean.
 struct HybridAutomaton {
     /// The branches in the order of analysis, from R0 in start_loc at t_start up to t_final; the
@@ -132,6 +145,14 @@ struct HybridAutomaton {
                 const cora::dynamics::alg::HybridStandard &alg,
                 const std::vector<std::optional<HybridWeight>> &weights = {}, bool speed = false,
                 int64_t fuel = 1000);
+
+    /// CORALean's RegionAutomaton.reachFloat for the automaton, the problem and the one algorithm
+    /// of all flows (alg::Linearization or alg::Polynomialization): nonlinear flows, polytopes and
+    /// level sets as regions; at most `fuel` branches.
+    static std::vector<HybridPolyBranch>
+    reach_sound_poly(const cora::dynamics::HybridAutomaton &HA,
+                     const cora::dynamics::HybridReachProblem &problem,
+                     const cora::dynamics::alg::HybridStandard &alg, int64_t fuel = 100);
 };
 
 } // namespace cora::lean

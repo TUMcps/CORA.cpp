@@ -261,12 +261,24 @@ class Zonotope {
     /// Whether the zonotope contains another zonotope, with a certificate.
     Certified contains(const Zonotope &Z2, double tol = 0) const;
 
+    /// Whether this box holds Z2, decided exactly (containsZonotopeBox).
+    bool contains_box(const Zonotope &Z2) const;
+
+    /// Whether this zonotope holds Z2 by its facet normals, decided exactly
+    /// (containsZonotopeFacets).
+    bool contains_facets(const Zonotope &Z2) const;
+
     /// Whether the zonotope intersects another set.
     Certified is_intersecting(const Zonotope &Z2, double tol = 0) const;
 
     /// Whether the direction y (n, 1) proves that no point of this set is within tol of a point of
     /// Z2 in every coordinate (`zonotope.separates`); false refutes nothing.
     bool separates(const Zonotope &Z2, const Tensor &y, double tol) const;
+
+    /// The answer of the exact test at the solver's norm and directions y1, y2 (n, 1): true if
+    /// norm <= 1, else unless one of them separates (`zonotope.isIntersectingExact`).
+    bool is_intersecting_exact(const Zonotope &Z2, double tol, double norm, const Tensor &y1,
+                               const Tensor &y2) const;
 
     /// CORA's isIntersecting_(Z, S, 'approx', tol): false (certain) if the interval enclosures are
     /// apart.

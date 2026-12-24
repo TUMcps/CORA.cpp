@@ -40,14 +40,18 @@
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/dynamics/nonlinear_sys/algorithms/inner_minkdiff.h"
+#include "cora/dynamics/dynamics/algorithms/algorithm.h"
 #include "cora/dynamics/dynamics/cont_dynamics.h"
 #include "cora/dynamics/nonlinear_sys/nonlinear_sys.h"
 #include "cora/global/error.h"
+#include "cora/global/settings.h"
 #include "cora/global/tensor/tensor.h"
 #include "cora/sets/polytope/polytope.h"
 #include "cora/sets/set.h"
 #include "dynamics/linear_sys/private/priv.h"
+#include "dynamics/nonlinear_sys/private/priv_check_problem.h"
 #include "dynamics/nonlinear_sys/private/priv_inner.h"
+#include "global/horizon_step.h"
 
 #include <optional>
 #include <string>
@@ -110,16 +114,37 @@ void InnerMinkdiff::check(const NonlinearSys &sys, const ReachProblem<Polytope> 
 
 ReachSet<Set> InnerMinkdiff::run(const NonlinearSys &sys,
                                  const ReachProblem<Polytope> &problem) const {
-    // 1. the start set is the first set at a step time
+    // 1. the step whose steps reach t_final
+    const InnerMinkdiff alg = on_horizon(*this, problem.t_final);
+    // 2. the start set is the first set at a step time
     ReachSet<Set> R;
-    R.time_step = time_step;
+    R.time_step = alg.time_step;
     R.time_point.emplace_back(*problem.initial_set);
-    // 2. the steps
-    aux_steps(R, sys, problem, *this);
-    // 3. the sets
+    // 3. the steps
+    aux_steps(R, sys, problem, alg);
+    // 4. the sets
     return R;
 }
 
 } // namespace cora::dynamics::alg
+
+namespace cora::dynamics {
+// The reach from a polytope -----------------------------------------------------------------------
+
+ReachSet<Set> NonlinearSys::reach(const ReachProblem<Polytope> &problem,
+                                  const alg::InnerReachOf &alg) const {
+    // check inputs
+    InputChecks checks;
+    if (checks.on()) {
+        priv_check_reach_problem(problem);
+        validate_options(alg, problem);
+        alg.check(*this, problem);
+    }
+
+    // 1. the inner approximation, computed by the algorithm
+    return alg.run(*this, problem);
+}
+
+} // namespace cora::dynamics
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

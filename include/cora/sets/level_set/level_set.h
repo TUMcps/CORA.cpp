@@ -121,8 +121,8 @@ class LevelSet : public detail::DimensionSet {
     /// The complement of a single constraint with '<' or '<=': -f < 0 or -f <= 0.
     LevelSet complement() const;
 
-    /// Whether each point of points (..., N, n), or the one point (n), satisfies every constraint:
-    /// f_i < tol for '<' and '<=' (up to within_tol), |f_i| <= tol for '=='. A mask (..., N).
+    /// Whether each point of points (..., N, n), or the one point (n), satisfies every constraint,
+    /// as the box with equal ends; a given tol relaxes the comparisons (unproven). (..., N).
     Mask contains(const Tensor &points, Tol tol = std::nullopt) const;
 
     /// Whether the level set contains each of the points, by the method.
@@ -132,8 +132,8 @@ class LevelSet : public detail::DimensionSet {
     }
 
     /// Whether the interval I is in the set by the interval evaluation of f over it: the upper
-    /// bound of f_i below 0, for '==' both bounds within tol of 0. True is certain, false says
-    /// nothing.
+    /// bound of f_i below 0, for '==' both bounds at 0. Without tol true is certain, false says
+    /// nothing; a given tol relaxes the comparisons, which the proof does not cover.
     bool contains(const Interval &I, Tol tol = std::nullopt) const;
 
     /// Whether the level set contains the interval I, by the method.
@@ -157,7 +157,7 @@ class LevelSet : public detail::DimensionSet {
     std::optional<PolyZonotope> intersect(const PolyZonotope &S) const;
 
     /// Whether the set may meet S: the interval evaluation of f over the interval enclosure of S.
-    /// False is certain, true says nothing.
+    /// Without tol false is certain, true says nothing; a given tol relaxes the comparisons.
     bool is_intersecting(const ContSet &S, Tol tol = std::nullopt) const;
 
     /// Whether the level set intersects the set S, by the method.

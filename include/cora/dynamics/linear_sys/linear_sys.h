@@ -91,8 +91,6 @@ enum class VerifyLoop {
     /// The loop whose "verified" CORALean proves: a certificate on the lean backend only, on the
     /// others the same computation with their rounding.
     certified,
-    /// The loop without a proof, for systems that grow too much over the horizon; never on lean.
-    second,
 };
 
 /// The outcome of verify.
@@ -100,7 +98,7 @@ struct VerifyResult {
     /// Whether the specification holds for every reachable state.
     bool verified = false;
     double computation_time = 0; ///< seconds spent
-    int iterations = 0;          ///< passes of the adaptive loops
+    int iterations = 0;          ///< passes of the adaptive loop
     double time_step = 0;        ///< the step size of the last pass
     int num_steps = 0;           ///< the number of steps of the last pass
     /// A counterexample, if the specification was violated.

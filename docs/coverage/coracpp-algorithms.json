@@ -85,10 +85,16 @@
    ]
   },
   "coracpp/hybridAutomaton/reach_sound": {
-   "description": "The hybrid reach with every rounding error included: linear flows by the sound steps of alg::Standard, nonlinear ones by alg::Linearization with the error loop, polytope guards and invariants (method = sound; automatic on the lean backend)"
+   "description": "The hybrid reach with every rounding error included: linear flows by the sound steps of alg::Standard and nonlinear ones by alg::Linearization with the error loop, with polytope guards and invariants (method = sound; automatic on the lean backend); automata with level sets, polynomial steps or a polynomial start set over polynomial zonotopes on every backend"
   },
   "coracpp/levelSet/functions": {
    "description": "Values of the constraints of a level set at points or over an interval, and their partial derivatives"
+  },
+  "coracpp/linParamSys/mapping_steps": {
+   "description": "The steps with mapping matrices of a linear parametric system: varying parameters, more than one generator, and the locations of a hybrid automaton"
+  },
+  "coracpp/linParamSys/time_points": {
+   "description": "The sets at the step times of a linear parametric system with one constant parameter"
   },
   "coracpp/linearSys/block_ops": {
    "description": "Sets of a partitioned state: decompose, recompose, products and sums by block",
@@ -146,6 +152,9 @@
     "contDynamics/@neurNetContrSys/reach.m"
    ]
   },
+  "coracpp/matZonotope/expm_one_param_terms": {
+   "description": "The powers and the input terms of the series of a matrix zonotope with one generator"
+  },
   "coracpp/neurNetContrSys/falsify_runs": {
    "description": "A violating sample of the random runs, confirmed by a reach from its start: the verdict falsified carries no guarantee",
    "cora": [
@@ -177,7 +186,7 @@
    "description": "The derivatives of the activations' lines in their bounds, for the reverse pass"
   },
   "coracpp/neuralNetwork/zono_bounds_line": {
-   "description": "The line of the sigmoid and tanh by the secant and the extreme points, with its derivatives"
+   "description": "The line of the sigmoid and tanh by the clamped secant and the extremum, with its derivatives"
   },
   "coracpp/neuralNetwork/softmax_upper_line": {
    "description": "The upper line of a softmax on the inputs of its exponentials (the backward pass)"
@@ -212,20 +221,35 @@
     "contDynamics/@contDynamics/derivatives.m"
    ]
   },
+  "coracpp/nonlinDASys/hessian_enclosure": {
+   "description": "Ranges of the second derivatives of f and g of a differential-algebraic system over a box, and the columns of its variables: the interval extension of CORALean's trees (DynExpr.encloseFloat_mem_of_isInDomain)",
+   "cora": [
+    "contDynamics/@contDynamics/derivatives.m"
+   ]
+  },
   "coracpp/nonlinDASys/newton_algebraic": {
    "description": "Newton's method for the algebraic variables at columns, unchecked (the loop of CORA's consistentInitialState)",
    "cora": [
     "contDynamics/@nonlinDASys/consistentInitialState.m"
    ]
   },
+  "coracpp/nonlinDASys/reach": {
+   "description": "The steps of a differential-algebraic system that hold every given solution: the constraint added to the flow and what is left of y, bounded by Krawczyk's operator, an input of the proven step"
+  },
   "coracpp/nonlinearSys/derivative_evaluation": {
-   "description": "Values of f, its Jacobian and its Hessian at points of a nonlinear system, and the third derivatives and their ranges, which have no CORALean theorem (CORA calls the handles that derivatives.m writes)",
+   "description": "Values of f, its Jacobian and its Hessian at points of a nonlinear system, (CORA calls the handles that derivatives.m writes)",
    "cora": [
     "contDynamics/@contDynamics/derivatives.m"
    ]
   },
   "coracpp/nonlinearSys/enclosure": {
    "description": "Ranges of f and of its Hessian over a box of states and inputs, and the columns of the variables: the interval extension of CORALean's trees (DynExpr.encloseFloat_mem_of_isInDomain)",
+   "cora": [
+    "contDynamics/@contDynamics/derivatives.m"
+   ]
+  },
+  "coracpp/nonlinearSys/third_order_enclosure": {
+   "description": "Ranges of the third derivatives of f over a box of states and inputs: CORALean's trees and enclosures (DynExpr.diff, thirdEncloseFloat)",
    "cora": [
     "contDynamics/@contDynamics/derivatives.m"
    ]
@@ -246,8 +270,14 @@
   "coracpp/polytope/factor_rows": {
    "description": "Polytope in the coordinates of an interval: rescale, scale, select and stack columns and rows"
   },
+  "coracpp/polytope/select_cols": {
+   "description": "The selection of columns of the factor rows of a polytope"
+  },
   "coracpp/polytope/select_rows": {
    "description": "The rows of a polytope at the given positions: any choice is a superset (CORALean's selectRows)"
+  },
+  "coracpp/zonotope/contains_rounded": {
+   "description": "Zonotope containment on the routes without a theorem: the linear program of the norm, the vertex search, rounded facets, the Sadraddini-Tedrake test"
   },
   "coracpp/zonotope/separates": {
    "description": "Whether a direction proves two zonotopes apart (CORALean's Zonotope.separates): what lets the checked exact is_intersecting answer false"
@@ -255,8 +285,17 @@
   "coracpp/polytope/contains_exact": {
    "description": "Which points a polytope in halfspace form holds at the tolerance 0, decided in exact arithmetic (CORALean's HPolytope.containsPoint)"
   },
+  "coracpp/polytope/contains_solver": {
+   "description": "Containment in a polytope on the routes without a theorem: points in vertices, sets by their support functions, 1D bounds"
+  },
+  "coracpp/polytope/representsa_by_test": {
+   "description": "The structural tests of representsa on a polytope, up to a tolerance: interval, conHyperplane, halfspace, point, origin, ..."
+  },
   "coracpp/polytope/hull": {
    "description": "Membership in a hull of points and its extreme points, CORALean's on every backend; while the programs are checked (linprog_checked), proved by exact weights (inHullCertified, extremePointsCertified)"
+  },
+  "coracpp/polytope/row_bounds": {
+   "description": "A zonotope, interval, capsule or (constrained) polynomial zonotope inside halfspaces, or apart from them by one row, at the tolerance 0 with bounds rounded outward (CORALean's Specification.check)"
   },
   "coracpp/polytope/solver_programs": {
    "description": "The programs' answers without a certificate: Chebyshev center, the points of maxima and supports, the boundedness check before an enumeration, programs without variables"
@@ -267,8 +306,14 @@
   "coracpp/taylm/evaluate": {
    "description": "An expression evaluated on Taylor models"
   },
+  "coracpp/taylm/evaluate_range": {
+   "description": "The operations of an expression that Taylm::evaluate takes on the ranges of the models (functions, real and negative powers, a division by a model)"
+  },
   "coracpp/taylm/from_sets": {
    "description": "Taylor models of the coordinates of an interval, a zonotope, or a zonotope and an input box"
+  },
+  "coracpp/zonoBundle/common_point": {
+   "description": "The program of a common point of the members of a zonotope bundle, its emptiness certified"
   },
   "coracpp/zonoBundle/linear_programs": {
    "description": "Linear programs of a zonotope bundle on the host (emptiness, ranges)"
@@ -304,7 +349,7 @@
    "description": "A network on a polynomial zonotope with the errors as new factors, or with layers of order above 1"
   },
   "coracpp/neuralNetwork/floor_line": {
-   "description": "The line of floor over a range, for which CORALean has no layer"
+   "description": "The line of floor over a range: slope 0, the middle and half of the values"
   },
   "coracpp/neuralNetwork/trig_lines": {
    "description": "The range and the line of sin and cos over a range (sine activations)"
@@ -357,7 +402,7 @@
    "files": [
     "src/global/priv_linprog_simplex.cpp"
    ],
-   "reason": "The solver is called by linprog only, which while linprog_checked() (by default on the lean backend only) sets of the answer only what LinProg.certify proves. A caller that takes a candidate passes check = false and relies on a check of its own or claims nothing; on the other backends the answers are relied on within the solver's tolerances",
+   "reason": "Checked by linprog_certify wherever a certificate is made (on lean); on eigen and torch the same steps run without it. A caller that takes a candidate passes check = false and checks it itself or claims nothing",
    "checked_by": "coracpp/global/linprog_certify",
    "while": "`linprog_checked()`"
   },

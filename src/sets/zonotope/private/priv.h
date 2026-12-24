@@ -238,6 +238,18 @@ ZonotopeNorm priv_zonotope_norm_minimizer(const HostZonotope &Z, const std::vect
 /// The value of priv_zonotope_norm_minimizer.
 double priv_zonotope_norm(const HostZonotope &Z, const std::vector<double> &p);
 
+/// What the exact test of is_intersecting asks its solver: the norm of c2 - c1 and the two
+/// directions that may separate the sets.
+struct PrivOverlap {
+    double norm = 0;        ///< the norm of the difference of the centers, infinity if none
+    std::vector<double> y1; ///< the normal of that program
+    std::vector<double> y2; ///< the direction of the widest gap
+};
+
+/// The solver's suggestions for Z and S, S enlarged by tol: false is answered only where norm > 1
+/// and priv_separates holds for y1 or y2.
+PrivOverlap priv_overlap_certificate(const Zonotope &Z, const Zonotope &S, double tol);
+
 /// Whether the zonotope `inner` lies in `outer` (plus tol in the norm of outer), by the
 /// depth-first search over the vertices of `inner` (Kulmburg et al. 2024).
 bool priv_containment_vertex_enumeration(const HostZonotope &inner, const HostZonotope &outer,
@@ -290,6 +302,37 @@ std::vector<int64_t> priv_zonotope_subsets(int64_t m, int64_t k);
 /// Whether the single zonotope Z (without zero generators, spanning the space) contains each of the
 /// points p (n, N) as columns, as 0/1 flags: certificates first, the linear program for the rest.
 std::vector<double> priv_contains_points(const Zonotope &Z, const Tensor &p, double tol);
+
+
+// Containment -------------------------------------------------------------------------------------
+
+/// How contains decides: by the dimension ("exact"), by the vertices, by the facets, or by the
+/// sufficient test.
+enum class ContainsRoute { exact, venum, polymax, approx };
+
+/// The flags of the inner zonotopes in Z by an exact test at tolerance 0: the box, or the facets
+/// if asked for; nothing where neither is to be taken.
+std::optional<std::vector<double>>
+priv_contains_exactly(const Zonotope &Z, const std::vector<HostZonotope> &inners, bool facets);
+
+/// The flags of the points (n, N) by the rounded routes: certificates and the linear program.
+std::vector<double> priv_contains_points_rounded(const Zonotope &Z, const Tensor &p, double tol);
+
+/// Whether Z holds the zonotope S by the rounded routes, up to tol; no proof.
+bool priv_contains_set_rounded(const Zonotope &Z, const Zonotope &S, ContainsRoute route,
+                               double tol);
+
+/// Whether every generator of Z has at most one nonzero entry, decided exactly.
+bool priv_is_axis_box(const HostZonotope &Z);
+
+/// Per inner zonotope 1 if the box `outer` holds it, decided exactly.
+std::vector<double> priv_contains_in_box(const HostZonotope &outer,
+                                         const std::vector<HostZonotope> &inners);
+
+/// Per inner zonotope 1 if `outer` holds it by its facet normals, decided exactly: 0 also where
+/// the generators of outer do not span the space.
+std::vector<double> priv_contains_in_facets(const HostZonotope &outer,
+                                            const std::vector<HostZonotope> &inners);
 
 /// The switch of the tests of priv_contains_points on this thread: false sends every point to the
 /// linear program. True by default.

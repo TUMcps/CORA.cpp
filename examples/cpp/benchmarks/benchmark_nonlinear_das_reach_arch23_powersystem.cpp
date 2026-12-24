@@ -61,7 +61,6 @@ alg::DaeLinearization aux_options(double time_step) {
     a.time_step = time_step;
     a.taylor_terms = 6;
     a.zonotope_order = 400;
-    a.error_order = 3;
     a.max_error_x.assign(15, 0.0);
     for (int i = 5; i < 10; ++i) {
         a.max_error_x[std::size_t(i)] = 0.6;

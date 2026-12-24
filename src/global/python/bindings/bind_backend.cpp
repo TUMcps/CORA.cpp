@@ -26,6 +26,7 @@
 #include "cora/global/error.h"
 #include "cora/global/tensor/backend_registry.h"
 #include "cora/global/tensor/tensor.h"
+#include "cora/global/threads.h"
 #include "global/python/bindings/bindings.h"
 #include "global/python/python_backend.h"
 
@@ -42,7 +43,6 @@
 #include <ranges>
 #include <span>
 #include <string>
-#include <thread>
 #include <utility>
 #include <vector>
 
@@ -601,14 +601,7 @@ auto aux_add_in_threads(const py::object &a, const py::object &b, int n) {
     std::vector<Tensor> results(static_cast<std::size_t>(n));
     {
         const py::gil_scoped_release release;
-        std::vector<std::thread> pool;
-        pool.reserve(results.size());
-        for (int i = 0; i < n; ++i) {
-            pool.emplace_back([&, i] { results[static_cast<std::size_t>(i)] = x + y; });
-        }
-        for (std::thread &t : pool) {
-            t.join();
-        }
+        run_threads(results.size(), [&](std::size_t i) { results[i] = x + y; });
     }
     py::list out;
     for (const Tensor &r : results) {

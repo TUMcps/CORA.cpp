@@ -8,6 +8,7 @@
 // CORA authors: Viktor Kotsev, Mark Wetzlinger, Adrian Kulmburg
 // CORA: contSet/@polytope/representsa_.m
 // PROPERTY: contSet/@polytope/representsa_.m
+// PROPERTY: coracpp/polytope/representsa_by_test
 // CORA: contSet/@polytope/isemptyobject.m
 // CORA: contSet/@contSet/representsa_emptyObject.m
 // CORA: contSet/@polytope/private/priv_representsa_emptySet.m
@@ -70,6 +71,18 @@ void shapes(const std::string &b) {
           b + ": hyperplane");
     check(plane.representsa("conHyperplane") && !test::square_h().representsa("conHyperplane"),
           b + ": conHyperplane");
+    // one equality of zeros is no hyperplane: all of R^n, or nothing
+    const Tensor open(Tensor::zeros({0, 2})), none(Tensor::zeros({0}));
+    const Tensor zero(Tensor::zeros({1, 2}));
+    check(!Polytope(open, none, zero, vec({0.0})).representsa("conHyperplane") &&
+              !Polytope(open, none, zero, vec({1.0})).representsa("conHyperplane"),
+          b + ": 0'x = b is no hyperplane");
+    check(!Polytope(open, none, Tensor({{1.0, 0.0}, {1.0, 0.0}}), vec({0.0, 1.0}))
+               .representsa("conHyperplane"),
+          b + ": two equalities that contradict each other");
+    check(Polytope(open, none, Tensor({{0.0, 0.0}, {1.0, 0.0}}), vec({0.0, 1.0}))
+              .representsa("conHyperplane"),
+          b + ": a row of zeros beside the equality says nothing");
     // the bounded sets are constrained zonotopes and bundles
     for (const char *type : {"conZonotope", "zonoBundle", "polyZonotope", "conPolyZono"}) {
         check(test::square_h().representsa(type) && !halfspace.representsa(type),

@@ -27,6 +27,7 @@
 #include "testing.h"
 
 #include <cmath>
+#include <cstddef>
 #include <cstdint>
 #include <utility>
 #include <vector>
@@ -74,6 +75,20 @@ int main() {
                 for (const Zonotope &Z : {random, point, origin}) {
                     oracle::check(Z.representsa(type, 0.0), lean::Zonotope(Z).representsa(type));
                 }
+            }
+            // an interval: a box with a zero generator, one with a tiny entry off the axis, a point
+            std::vector<double> axis(static_cast<std::size_t>((m + 1) * n), 0.0);
+            for (int64_t i = 0; i < m; ++i) {
+                axis[static_cast<std::size_t>(i * n + i % n)] = 1.0 + double(i);
+            }
+            std::vector<double> skew = axis;
+            skew[1] = n > 1 ? 0x1p-1000 : skew[1];
+            const Zonotope aligned(c, Tensor::from_data(axis, {m + 1, n})),
+                tiny(c, Tensor::from_data(skew, {m + 1, n}));
+            for (const Zonotope &Z : {random, point, aligned, tiny}) {
+                const bool theirs = lean::Zonotope(Z).representsa("interval");
+                oracle::check(Z.representsa("interval"), theirs);
+                oracle::check(Z.representsa("interval", 0.0), theirs);
             }
         }
     });

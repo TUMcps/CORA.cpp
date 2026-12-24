@@ -101,7 +101,7 @@ void aux_check_finite(const VerifyZono &Z) {
     if (!finite(Z.c) || !finite(Z.r) || !std::all_of(Z.G.begin(), Z.G.end(), finite)) {
         CORA_FAIL(Error::reach_set_explosion,
                   "a set of the step is not finite: the state or the bound of its rounding errors "
-                  "overflowed; shorten the horizon or take linear_step = coralean");
+                  "overflowed; take a smaller t_final");
     }
 }
 
@@ -182,7 +182,8 @@ StandardSoundSteps::StandardSoundSteps(const LinearSys &sys, const Zonotope &X0,
     // 2. none: the step is too large for the series of e^{A dt}
     if (level_ == nullptr) {
         CORA_FAIL(Error::reach_set_explosion,
-                  "e^{A dt} has no enclosure for this step size; shorten the time step");
+                  "e^{A dt} has no enclosure for this step size: take a smaller time_step "
+                  "(||A|| time_step is too large for the series)");
     }
     // 3. a Lyapunov weight of A where the errors could grow over the horizon
     priv_verify_attach_weight(*stepper_, t_final);

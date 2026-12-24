@@ -1,8 +1,8 @@
 // representsa - whether a zonotope is also a set of another class
 //
-// The zonotope is judged without its zero generators, whose norm is up to the machine epsilon. The
-// converted set is not returned: use the conversions. A matrix zonotope is judged as the zonotope
-// of its stacked matrices. Not a batch.
+// The zonotope is judged without its zero generators: exactly zero ones, and with a tol those of
+// norm up to the machine epsilon. The converted set is not returned: use the conversions. A matrix
+// zonotope is judged as the zonotope of its stacked matrices. Not a batch.
 // Data that is not finite is refused (Error::reach_set_explosion, priv_check_data).
 //
 // Syntax:
@@ -12,8 +12,8 @@
 // Inputs:
 //           Z - a zonotope of dimension n, not a batch
 //           type - the class to compare with:
-//             "origin"         no generators and center 0, or a box of norm <= tol
-//             "point"          no generators, or radius of norm <= tol
+//             "origin"         no generators and center 0; a tol > 0: also a box of norm <= tol
+//             "point"          no generators; a tol > 0: also a radius of norm <= tol
 //             "interval"       every generator lies on one axis
 //             "capsule"        dimension 1, or at most one generator
 //             "parallelotope"  dimension 1, or n generators and full-dimensional
@@ -33,8 +33,7 @@
 //             "conHyperplane"  Error::not_supported
 //             "ellipsoid"      Error::not_supported
 //             "polygon"        Error::not_supported
-//           tol - what counts as zero; optional, default: the repository tolerance
-//             (docs/architecture.md)
+//           tol - what counts as zero; optional, default 0: "origin" and "point" are exact
 //
 // Outputs:
 //           res - whether the zonotope is exactly such a set
@@ -123,12 +122,13 @@ bool aux_is_point(const Zonotope &Z, const std::string &type, double tol) {
             .vector_norm(Tensor::Norm::two, -2, true)
             .item();
     };
+    // at tol 0 no norm: the square of a tiny entry would underflow to 0
     if (type == "origin") {
         return (gens == 0 && aux_all(within_tol(Z.center().expand_dims(-1),
                                                 Z.center().expand_dims(-1).zeros_like(), tol))) ||
-               Z.interval().norm().item() <= tol;
+               (tol > 0 && Z.interval().norm().item() <= tol);
     }
-    return gens == 0 || norm_of_radius() <= tol;
+    return gens == 0 || (tol > 0 && norm_of_radius() <= tol);
 }
 
 /// Whether the zonotope is the set of the type, for the types its dimension and number of
@@ -162,14 +162,15 @@ bool Zonotope::representsa(const std::string &type, Tol tol_arg) const {
         aux_check_inputs(type, tol_arg, c_, elem_rank_);
     }
 
-    // 1. the tolerance, of finite data only
-    const double tol = priv_finite_tol(tol_arg, c_.dtype(), *this);
+    // 1. the tolerance, of finite data only; a type holds exactly unless the caller says else
+    const Tol given = tol_arg || current_tolerance() ? tol_arg : Tol(0.0);
+    const double tol = priv_finite_tol(given, c_.dtype(), *this);
     // 2. a matrix zonotope as the zonotope of its stacked matrices
     if (elem_rank_ == 2) {
         return stacked().representsa(type, tol);
     }
     // 3. the zonotope is judged without its zero generators
-    const Zonotope Z = compact("zeros", machine_eps(c_.dtype()));
+    const Zonotope Z = compact("zeros", tol > 0 ? machine_eps(c_.dtype()) : 0.0);
     // 4. the special types first: the origin and a point
     if (type == "origin" || type == "point") {
         return aux_is_point(Z, type, tol);
