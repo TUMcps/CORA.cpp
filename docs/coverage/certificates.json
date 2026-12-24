@@ -1,5 +1,5 @@
 {
- "coralean_commit": "ebc4970e9c7a49b9d4fe94455f1fa08173d41e99",
+ "coralean_commit": "5423a261848a0b3260d78c9b22966122ca58b665",
  "rule": "A test certifies a row (status oracle) only if the oracle operations the row depends on are proven: the CORALean definition an operation evaluates has a theorem that it is sound (encloses, exact, inner, or a sound verdict) that names it and covers the path the nearest run takes, or the operation computes nothing to prove (trivial, reviewed). What the script cannot establish is not certified. #641",
  "operations": {
   "atomicProposition.canBeFalse": {
@@ -9714,24 +9714,31 @@
   "neuralNetwork.crownBounds": {
    "handler": "src/CORALean/Examples/Oracle/Ops/NnOps.lean: handleNeuralNetworkOp",
    "lean": [
-    "Float.CrownNet.tighten"
+    "Float.CrownNet.tighten",
+    "Float.CrownChain.tighten"
    ],
    "theorems": [
     {
      "name": "CORALean.Float.CrownNet.tighten_layerBounds_hold",
      "states": "bound holds"
+    },
+    {
+     "name": "CORALean.Float.CrownChain.tighten_traces",
+     "states": "states the result"
     }
    ],
    "status": "proven",
-   "note": "the handler builds the chain at the given bounds of the ReLU layers' inputs and answers the `layerBounds` of `Float.CrownNet.tighten`; `Float.CrownNet.tighten_layerBounds_hold`: for a point of the box whose layer inputs lie in the given bounds, they lie in the new ones, for every number and size of the steps, with and without `windows`",
+   "note": "the handler builds the chain at the given bounds of the ReLU layers' inputs and answers the `layerBounds` of `Float.CrownNet.tighten`; `Float.CrownNet.tighten_layerBounds_hold`: for a point of the box whose layer inputs lie in the given bounds, they lie in the new ones, for every number and size of the steps, with and without `windows`; chains with other layers than ReLU run `Float.CrownChain.tighten`, with the same statement (`Float.CrownChain.tighten_traces`)",
    "tests": [
     "tests/global/oracle/test_lean_nn_backward_steps.cpp",
-    "tests/global/oracle/test_lean_nn_crown_windows.cpp"
+    "tests/global/oracle/test_lean_nn_crown_windows.cpp",
+    "tests/global/oracle/test_lean_nn_same_forms.cpp"
    ],
    "rows": [
     "coracpp/neuralNetwork/backward_bounds",
     "coracpp/neuralNetwork/conv_windows",
     "coracpp/neuralNetwork/crown_bounds",
+    "coracpp/neuralNetwork/crown_same_forms",
     "coracpp/neuralNetwork/crown_windows",
     "coracpp/neuralNetwork/slope_steps"
    ]
@@ -10247,15 +10254,44 @@
     "coracpp/neuralNetwork/lean_root_check"
    ]
   },
+  "neuralNetwork.sameForms": {
+   "handler": "src/CORALean/Examples/Oracle/Ops/NnOps.lean: handleNeuralNetworkOp",
+   "lean": [
+    "Float.CrownNet.sameForm"
+   ],
+   "theorems": [
+    {
+     "name": "CORALean.Float.CrownNet.sameForm_traces",
+     "states": "states the result"
+    }
+   ],
+   "status": "proven",
+   "note": "the handler builds the chain of the linear layers and gives per neuron the first one with `Float.CrownNet.sameForm`; `Float.CrownNet.sameForm_traces`: two such neurons have the same value for every input of the chain",
+   "tests": [
+    "tests/global/oracle/test_lean_nn_same_forms.cpp"
+   ],
+   "rows": [
+    "coracpp/neuralNetwork/crown_same_forms"
+   ]
+  },
   "neuralNetwork.sensitivity": {
    "handler": "src/CORALean/Examples/Oracle/Ops/NnOps.lean: handleNeuralNetworkOp",
    "lean": [
-    "Float.IntervalChain.sensitivity"
+    "Float.IntervalChain.ofReluLayers",
+    "Float.IntervalChain.sensitivityStack"
    ],
-   "theorems": [],
-   "status": "conditional",
-   "note": "`Float.IntervalChain.sensitivity_outer` assumes `c.Encloses r` and `r.IsSmooth`: the oracle builds the chain with its private activation boxes (`aux_chain`, `aux_reluBox`, `aux_reluSlope`); the theorem assumes `c.Encloses r`, whose `act` case needs `EnclosesScalar` for those boxes, which no proof gives; ReLU is not smooth",
-   "missing": "`Float.IntervalChain.sensitivity_outer` assumes `c.Encloses r` and `r.IsSmooth`: the oracle builds the chain with its private activation boxes (`aux_chain`, `aux_reluBox`, `aux_reluSlope`); the theorem assumes `c.Encloses r`, whose `act` case needs `EnclosesScalar` for those boxes, which no proof gives; ReLU is not smooth",
+   "theorems": [
+    {
+     "name": "CORALean.Float.IntervalChain.sensitivityStack_outer",
+     "states": "encloses (outer)"
+    },
+    {
+     "name": "CORALean.Float.IntervalChain.ofReluLayers_encloses",
+     "states": "encloses"
+    }
+   ],
+   "status": "proven",
+   "note": "the oracle builds the chain with `IntervalChain.ofReluLayers` and answers `IntervalChain.sensitivityStack`; `sensitivityStack_outer`: the Jacobian and those of the layers lie in the boxes for a chain that `Encloses` its real one, without smoothness, and `ofReluLayers_encloses` gives that for every such chain. `input`, `layer_sum` and `layer_max`, answered with a `floor`, order verify's splits and have no theorem",
    "tests": [
     "tests/global/oracle/test_lean_nn_forms.cpp"
    ],
@@ -24934,7 +24970,7 @@
      "ops": [
       "neuralNetwork.sensitivity"
      ],
-     "certified": false
+     "certified": true
     },
     "nn/neuralNetwork/getNormalForm": {
      "ops": [
@@ -25259,6 +25295,22 @@
       "nnLayer.productLine",
       "nnLayer.relaxation",
       "nnLayer.softmaxSumBounds"
+     ],
+     "certified": true
+    }
+   }
+  },
+  "tests/global/oracle/test_lean_nn_same_forms.cpp": {
+   "ops": [
+    "neuralNetwork.crownBounds",
+    "neuralNetwork.sameForms"
+   ],
+   "certified": true,
+   "rows": {
+    "coracpp/neuralNetwork/crown_same_forms": {
+     "ops": [
+      "neuralNetwork.crownBounds",
+      "neuralNetwork.sameForms"
      ],
      "certified": true
     }

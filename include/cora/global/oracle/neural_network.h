@@ -398,6 +398,22 @@ Interval backprop(const nn::NeuralNetwork &nn, const cora::Tensor &x, const cora
 /// neuralNetwork.sensitivity: the interval enclosure of the Jacobian (out, in) at the point x (in).
 Interval sensitivity(const nn::NeuralNetwork &nn, const cora::Tensor &x);
 
+/// The sensitivities of verify's splits: per input the largest |S| over the outputs, and per
+/// activation layer the sums and the largest of |S| over the outputs.
+struct NnMagnitudes {
+    /// Per input (in) the largest |S|, at least the floor.
+    Interval input;
+    /// Per activation layer the sums of |S| (width).
+    std::vector<Interval> layer_sum;
+    /// Per activation layer the largest |S| (width), at least the floor.
+    std::vector<Interval> layer_max;
+};
+
+/// neuralNetwork.sensitivity with a floor: what verify's splits read of the Jacobians at the point
+/// x (in). They order the splits and have no theorem.
+NnMagnitudes sensitivity_magnitudes(const nn::NeuralNetwork &nn, const cora::Tensor &x,
+                                    double floor);
+
 // The zonotope batch's gradients and the structure ------------------------------------------------
 
 /// The gradients at an input zonotope's center (n) and generators (n, h), and the slopes of each

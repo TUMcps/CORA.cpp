@@ -965,6 +965,22 @@ Interval sensitivity(const NeuralNetwork &nn, const cora::Tensor &x) {
         .get<Interval>("J");
 }
 
+NnMagnitudes sensitivity_magnitudes(const NeuralNetwork &nn, const cora::Tensor &x, double floor) {
+    std::string dtype;
+    const Json chain = aux_chain(nn, dtype);
+    const Reply r = ask("neuralNetwork.sensitivity",
+                        {{"layers", Wire(chain, dtype)}, {"x", aux_column(x)}, {"floor", floor}});
+    // a list of intervals, one per activation layer
+    const auto intervals = [&](const char *key) {
+        std::vector<Interval> out;
+        for (const Json &j : r.get<Json>(key).items) {
+            out.push_back(Reply(dtype, Json::object().set("I", j)).get<Interval>("I"));
+        }
+        return out;
+    };
+    return {r.get<Interval>("input"), intervals("layer_sum"), intervals("layer_max")};
+}
+
 
 // The zonotope batch's gradients ------------------------------------------------------------------
 

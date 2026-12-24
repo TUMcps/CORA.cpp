@@ -968,10 +968,16 @@
    "lean": []
   },
   "neuralNetwork.sensitivity": {
-   "status": "conditional",
-   "reason": "`Float.IntervalChain.sensitivity_outer` assumes `c.Encloses r` and `r.IsSmooth`: the oracle builds the chain with its private activation boxes (`aux_chain`, `aux_reluBox`, `aux_reluSlope`); the theorem assumes `c.Encloses r`, whose `act` case needs `EnclosesScalar` for those boxes, which no proof gives; ReLU is not smooth",
+   "status": "proven",
+   "reason": "the oracle builds the chain with `IntervalChain.ofReluLayers` and answers `IntervalChain.sensitivityStack`; `sensitivityStack_outer`: the Jacobian and those of the layers lie in the boxes for a chain that `Encloses` its real one, without smoothness, and `ofReluLayers_encloses` gives that for every such chain. `input`, `layer_sum` and `layer_max`, answered with a `floor`, order verify's splits and have no theorem",
+   "limits": "networks of linear layers with ReLU or identity activation",
    "lean": [
-    "Float.IntervalChain.sensitivity"
+    "Float.IntervalChain.ofReluLayers",
+    "Float.IntervalChain.sensitivityStack"
+   ],
+   "theorems": [
+    "Float.IntervalChain.sensitivityStack_outer",
+    "Float.IntervalChain.ofReluLayers_encloses"
    ]
   },
   "neuralNetwork.verifyCrownBab": {
@@ -2611,16 +2617,28 @@
     "crownReluLines_holds"
    ]
   },
-  "neuralNetwork.crownBounds": {
+  "neuralNetwork.sameForms": {
    "status": "proven",
-   "reason": "the handler builds the chain at the given bounds of the ReLU layers' inputs and answers the `layerBounds` of `Float.CrownNet.tighten`; `Float.CrownNet.tighten_layerBounds_hold`: for a point of the box whose layer inputs lie in the given bounds, they lie in the new ones, for every number and size of the steps, with and without `windows`",
+   "reason": "the handler builds the chain of the linear layers and gives per neuron the first one with `Float.CrownNet.sameForm`; `Float.CrownNet.sameForm_traces`: two such neurons have the same value for every input of the chain",
    "lean": [
-    "Float.CrownNet.tighten"
+    "Float.CrownNet.sameForm"
    ],
    "theorems": [
-    "Float.CrownNet.tighten_layerBounds_hold"
+    "Float.CrownNet.sameForm_traces"
+   ]
+  },
+  "neuralNetwork.crownBounds": {
+   "status": "proven",
+   "reason": "the handler builds the chain at the given bounds of the ReLU layers' inputs and answers the `layerBounds` of `Float.CrownNet.tighten`; `Float.CrownNet.tighten_layerBounds_hold`: for a point of the box whose layer inputs lie in the given bounds, they lie in the new ones, for every number and size of the steps, with and without `windows`; chains with other layers than ReLU run `Float.CrownChain.tighten`, with the same statement (`Float.CrownChain.tighten_traces`)",
+   "lean": [
+    "Float.CrownNet.tighten",
+    "Float.CrownChain.tighten"
    ],
-   "limits": "chains of dense and convolution layers with ReLU between them; no other activation, no products, no softmax, no residuals"
+   "theorems": [
+    "Float.CrownNet.tighten_layerBounds_hold",
+    "Float.CrownChain.tighten_traces"
+   ],
+   "limits": "chains of linear layers with ReLU, exp, reciprocal, cube, product and softmax layers between them"
   },
   "neuralNetwork.windowBounds": {
    "status": "proven",

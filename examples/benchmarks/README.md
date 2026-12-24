@@ -12,7 +12,7 @@ tools, the programs and how to run them, and the rows that CORALean backs bit-ex
 | AINNCS | 27 | 23 of 23 in ARCH26 (24 of 25 equal CORA's; the two new rows verify what no tool did) | 21 of 23 | 19.1 / 13.8 | 39 / 25 (23 instances) |
 
 <!-- BEGIN overall -->
-Over the 88 instances, 2048 of 2196 rows (93.3%) that they execute and that can be bit-exact are bit-exact against CORALean's `nearest` oracle (the rows summed per instance, CORA's private functions included; constructors and accessors are left out, see `docs/coverage/README.md`).
+Over the 88 instances, 2052 of 2196 rows (93.4%) that they execute and that can be bit-exact are bit-exact against CORALean's `nearest` oracle (the rows summed per instance, CORA's private functions included; constructors and accessors are left out, see `docs/coverage/README.md`).
 <!-- END overall -->
 
 The speedups are over the instances where CORA.cpp's verdict is the expected one and the ARCH26 report
@@ -628,7 +628,7 @@ point does not verify, `U` is UNKNOWN, `V` VERIFIED.
 | TORA reach-tanh | V | V | 0.136 | 45/46 bit-exact, 1 property | 2.28 | 2.356 | 0.115 (JuliaReach) [a] | 0.845 |
 | TORA reach-sigmoid | V | V | 0.256 | 46/47 bit-exact, 1 property | 5.09 | 4.73 | 0.146 (JuliaReach) [a] | 0.570 |
 | Single Pendulum reach | V | V | 0.0385 | 45/46 bit-exact, 1 property | 4.03 | 4.083 | 4.083 (CORA) [b] | 106 |
-| Double Pendulum less-robust | V (CORA: U) | V | 40.2 | 41/43 bit-exact, 2 property | - | 5.604 (U) | 67.334 (CROWN-Reach) [d] | 1.68 |
+| Double Pendulum less-robust | V (CORA: U) | V | 40.2 | 42/43 bit-exact, 1 property | - | 5.604 (U) | 67.334 (CROWN-Reach) [d] | 1.68 |
 | Double Pendulum less-robust, the script (no splitting) | U (script) | U | 0.127 | 36/37 bit-exact, 1 property | 5.06 | 5.604 | - | - |
 | Double Pendulum more-robust | F | F | 0.112 | 45/46 bit-exact, 1 property | 4.76 | 5.589 | 0.394 (JuliaReach) | 3.52 |
 | Airplane continuous | F | F | 0.517 | 45/46 bit-exact, 1 property | 6.78 | 6.809 | 1.923 (JuliaReach) | 3.72 |
@@ -641,13 +641,13 @@ point does not verify, `U` is UNKNOWN, `V` VERIFIED.
 | VCAS worst-25.5 | F | F | 0.000816 | 12/12 bit-exact, 0 property | 0.047 | 0.042 | 0.030 (CROWN-Reach) | 36.8 |
 | VCAS worst-28.5 | F | F | 0.000815 | 12/12 bit-exact, 0 property | 0.047 | 0.032 | 0.032 (CORA) | 39.3 |
 | Attitude Control avoid | V | V | 0.383 | 42/43 bit-exact, 1 property | 5.71 | 5.226 | 5.226 (CORA) [c] | 13.6 |
-| QUAD reach | V | V | 1.98 | 54/56 bit-exact, 2 property | 34.7 | 33.415 | 33.415 (CORA) | 16.9 |
+| QUAD reach | V | V | 1.98 | 55/56 bit-exact, 1 property | 34.7 | 33.415 | 33.415 (CORA) | 16.9 |
 | Docking constraint | U | U | 4.49 | 46/47 bit-exact, 1 property | 594 [m] | 95.038 | - [f] | - |
 | Docking constraint, polytope and splitting | U (script) | V | 145 | 27/60 bit-exact, 8 property | - | 95.038 (U) | - [f] | - |
-| NAV standard | V | V | 4.76 | 48/50 bit-exact, 2 property | 514 [m] | 411.641 | 134.850 (CROWN-Reach) | 28.3 |
+| NAV standard | V | V | 4.76 | 49/50 bit-exact, 1 property | 514 [m] | 411.641 | 134.850 (CROWN-Reach) | 28.3 |
 | NAV robust | V | V | 0.300 | 43/44 bit-exact, 1 property | 8.71 | 2.271 | 2.271 (CORA) | 7.57 |
 | CartPole reach, the script's set | V | V | 1.52 | 48/49 bit-exact, 1 property | 249 [m] | 227.216 | 227.216 (CORA) [g] | 150 |
-| CartPole reach, the report's set | - | V | 28.5 | 54/56 bit-exact, 2 property | - | - | - [g] | - |
+| CartPole reach, the report's set | - | V | 28.5 | 55/56 bit-exact, 1 property | - | - | - [g] | - |
 
 [a] ACC, TORA reach-tanh and reach-sigmoid: immrax (0.120, 0.040 and 0.043 s) analyses continuous feedback, as the report states (p. 89), instead of sample-and-hold control.
 
@@ -886,7 +886,7 @@ of scope cannot be, and is left out of the denominator (`docs/coverage/benchmark
 | CBF03 | 6/7 | 1 | 27 |
 | CVDP23 | 63/67 | 4 | 39 |
 | CartPole-reach | 48/49 | 1 | 42 |
-| CartPole-reach-report | 54/56 | 2 | 42 |
+| CartPole-reach-report | 55/56 | 1 | 42 |
 | DTN01 | 8/11 | 3 | 31 |
 | DTN02 | 8/11 | 3 | 31 |
 | DTN03 | 8/11 | 3 | 31 |
@@ -895,7 +895,7 @@ of scope cannot be, and is left out of the denominator (`docs/coverage/benchmark
 | DTN06 | 8/11 | 3 | 31 |
 | Docking-constraint | 46/47 | 1 | 38 |
 | Docking-constraint-polygon | - | not measured | - |
-| Double_Pendulum-less-robust | 41/43 | 2 | 42 |
+| Double_Pendulum-less-robust | 42/43 | 1 | 42 |
 | Double_Pendulum-less-robust-script | 36/37 | 1 | 42 |
 | Double_Pendulum-more-robust | 45/46 | 1 | 42 |
 | GRBX01 | 20/23 | 3 | 36 |
@@ -914,13 +914,13 @@ of scope cannot be, and is left out of the denominator (`docs/coverage/benchmark
 | LOVO25 | 61/64 | 3 | 44 |
 | LOVO25-script | 77/80 | 3 | 47 |
 | NAV-robust | 43/44 | 1 | 45 |
-| NAV-standard | 48/50 | 2 | 45 |
+| NAV-standard | 49/50 | 1 | 45 |
 | PLAA01_BND42 | 28/29 | 1 | 29 |
 | PLAA01_BND50 | 28/29 | 1 | 29 |
 | PLAD01_BND30 | 12/13 | 1 | 28 |
 | PLAD01_BND42 | 12/13 | 1 | 28 |
 | PLAN01 | 28/30 | 2 | 29 |
-| QUAD-reach | 54/56 | 2 | 42 |
+| QUAD-reach | 55/56 | 1 | 42 |
 | RAND01 | 7/8 | 1 | 27 |
 | RAND02 | 7/8 | 1 | 27 |
 | RND01 | 7/8 | 1 | 27 |
