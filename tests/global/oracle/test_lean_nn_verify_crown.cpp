@@ -8,7 +8,9 @@
 // each step on the slopes, and the counts.
 // refinement_method "crown-bab" with and without affine_bab against
 // neuralNetwork.verifyCrownBab: the verdict, the counterexample, the open polytopes, and the bounds
-// of the layers' inputs, of the roots and of every node. The long tier runs more margins.
+// of the layers' inputs (those of the zonotope at CROWN's bounds only through the polytopes it
+// leaves open: the oracle does not return them), of the roots and of every node. The long tier runs
+// more margins.
 
 // Authors:       Claude Opus 5.5
 // Written:       22-December-2026
@@ -173,6 +175,28 @@ void aux_check_crown(oracle::Random &rnd) {
     test::check(seen["unsat"] > 0 && seen["sat"] > 0, "crown-bab: a proof and a counterexample");
 }
 
+/// One interval with two polytopes: the roots of the open ones' rows are bounded at once.
+void aux_check_polytopes(oracle::Random &rnd) {
+    std::map<std::string, int> seen;
+    const NeuralNetwork deep = aux_net(rnd, {3, 5, 5, 3}, 0.8);
+    for (const int64_t K : {1, 2}) {
+        // the second polytope of another offset, both of the first case
+        NnProperty p = aux_property(rnd, 3, 3, 2, 0.5, K, 0.0);
+        const double low = aux_least_row(rnd, deep, p);
+        p.lo = p.lo.slice(0, 0, 1);
+        p.hi = p.hi.slice(0, 0, 1);
+        p.poly_case = {0, 0};
+        for (const double gap : {-1.5, -0.3}) {
+            p.b = Tensor::concat(
+                {p.b.full_like({1, K}, low + gap), p.b.full_like({1, K}, low + 0.9 * gap)}, 0);
+            NnVerifyOptions o = aux_crown_options();
+            o.affine_bab = true;
+            aux_check_crown_run("polytopes " + std::to_string(K) + " " + std::to_string(gap), deep,
+                                p, o, seen);
+        }
+    }
+}
+
 /// affine-bab where a neuron's side is empty by less than its slack (kEmptySide): the second
 /// layer's z = relu(x2) + relu(-x2) + 5e-7 is at least 5e-7 on its affine form, but below 0 on the
 /// bounds of the zonotope, which has no generator of x2. The node of z <= 0 stays then.
@@ -219,6 +243,7 @@ int main() {
     oracle::run("neuralNetwork.verifyCrownBab", [&](oracle::Random &rnd) {
         if (oracle::pass() == "lean") {
             aux_check_crown(rnd);
+            aux_check_polytopes(rnd);
             aux_check_empty_side();
         }
     });
