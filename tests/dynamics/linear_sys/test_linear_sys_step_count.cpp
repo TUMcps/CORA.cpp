@@ -14,6 +14,7 @@
 #include "cora/dynamics/dynamics/cont_dynamics.h"
 #include "cora/dynamics/linear_sys/linear_sys.h"
 #include "cora/dynamics/nonlinear_sys/nonlinear_sys.h"
+#include "cora/dynamics/trajectory/trajectory.h"
 #include "cora/global/expr.h"
 #include "cora/global/tensor/tensor.h"
 #include "cora/sets/polytope/polytope.h"
@@ -21,6 +22,7 @@
 #include "cora/specification/specification.h"
 #include "testing.h"
 
+#include <optional>
 #include <string>
 #include <vector>
 
@@ -62,6 +64,18 @@ int main() {
     hybrid.guard_intersect = alg::ZonoGirard{};
     const HybridReachProblem drop{.initial_set = X0, .t_final = 1.0};
     test::check(test::throws([&] { test::hybrid::ball().reach(drop, hybrid); }), "hybrid");
+
+    // max_step past int or far above time_step, and a too fine grid: each once kept the start
+    const auto simulate = [&](double max_step) {
+        alg::RungeKutta4 rk4;
+        rk4.time_step = 0.5;
+        rk4.max_step = max_step;
+        return non.simulate({.initial_state = Tensor({{0.0, 0.0}}), .t_final = 1.0}, rk4);
+    };
+    test::check(test::throws([&] { simulate(1e-10); }), "simulate: too many substeps");
+    test::check(simulate(1e10).x()->data().at(4) == 1.0, "simulate: a large max_step");
+    const Trajectory line(std::nullopt, Tensor({{0.0}, {1.0}}), std::nullopt, {0.0, 1.0});
+    test::check(test::throws([&] { line.uniform_time_step(1e-19); }), "uniform_time_step");
 
     // 2. the adaptive algorithm ends at 1e-12: it raises instead of taking no step
     const ReachProblem<> tiny{.initial_set = X0, .t_final = 1e-13};

@@ -25,6 +25,7 @@
 #include "cora/sets/poly_zonotope/poly_zonotope.h"
 #include "cora/sets/zonotope/zonotope.h"
 
+#include <algorithm>
 #include <cmath>
 #include <cstdint>
 #include <optional>
@@ -39,7 +40,8 @@ inline int priv_num_steps(double t_final, double time_step) {
     const double count = std::ceil(t_final / time_step - numerics::kStepCount);
     // past an int the conversion wraps: a run of no step, whose sets would prove any safe set
     if (!(count < 2147483647.0)) {
-        CORA_FAIL(Error::wrong_value, std::to_string(t_final) + " / time_step are too many steps");
+        CORA_FAIL(Error::wrong_value,
+                  "the steps of " + std::to_string(t_final) + " are more than an int counts");
     }
     return static_cast<int>(count);
 }
@@ -58,11 +60,11 @@ struct SimulationGrid {
 /// t_final.
 inline SimulationGrid priv_simulation_grid(double t_final, double time_step, double max_step) {
     if (time_step > 0) {
-        const int substeps =
-            static_cast<int>(std::ceil(time_step / max_step - numerics::kStepCount));
+        // at least one: a max_step far above time_step still takes the step
+        const int substeps = std::max(1, priv_num_steps(time_step, max_step));
         return {priv_num_steps(t_final, time_step), substeps, time_step / substeps, time_step};
     }
-    const int steps = priv_num_steps(t_final, max_step);
+    const int steps = std::max(1, priv_num_steps(t_final, max_step));
     return {steps, 1, t_final / steps, t_final / steps};
 }
 
