@@ -49,13 +49,14 @@ constexpr double kInf = std::numeric_limits<double>::infinity();
 
 // Matrix Exponential ------------------------------------------------------------------------------
 
-/// `e^A` with a hand-written backward pass: the gradient of `<G, e^A>` with respect to `A`
-/// is the upper-right block of `exp([[Aᵀ, G], [0, Aᵀ]])`, so nothing is stored per Taylor
-/// term or squaring.
+/// `value`, which is `e^A`, with a hand-written backward pass: the gradient of `<G, e^A>` with
+/// respect to `A` is the upper-right block of `exp([[Aᵀ, G], [0, Aᵀ]])`, so nothing is stored per
+/// Taylor term or squaring.
 struct ExpmFunction : torch::autograd::Function<ExpmFunction> {
-    static torch::Tensor forward(torch::autograd::AutogradContext *ctx, const torch::Tensor &a) {
+    static torch::Tensor forward(torch::autograd::AutogradContext *ctx, const torch::Tensor &a,
+                                 const torch::Tensor &value) {
         ctx->save_for_backward({a});
-        return torch::matrix_exp(a);
+        return value.detach().clone();
     }
 
     static torch::autograd::tensor_list backward(torch::autograd::AutogradContext *ctx,
@@ -66,7 +67,7 @@ struct ExpmFunction : torch::autograd::Function<ExpmFunction> {
         const torch::Tensor top = torch::cat({at, grad[0]}, -1);
         const torch::Tensor bottom = torch::cat({torch::zeros_like(at), at}, -1);
         const torch::Tensor big = torch::matrix_exp(torch::cat({top, bottom}, -2));
-        return {big.narrow(-2, 0, n).narrow(-1, n, n)};
+        return {big.narrow(-2, 0, n).narrow(-1, n, n), torch::Tensor()};
     }
 };
 
@@ -129,11 +130,15 @@ Device aux_device(const torch::Device &d) {
     return {device_type(c10::DeviceTypeName(d.type(), true)), index};
 }
 
-/// A host buffer of doubles on a device in a dtype: copied first, cast there (a host cast of a
-/// large buffer is a threaded loop, slow on a busy machine).
+/// Whether float32 is cast to float64 and back on the device: a host cast of a large buffer is a
+/// threaded loop, slow on a busy machine, but another device ("mps") may have no float64.
+bool aux_casts(const torch::Device &d) { return d.is_cpu() || d.is_cuda(); }
+
+/// A copy of a host buffer of doubles on a device in a dtype.
 torch::Tensor aux_upload(const torch::Tensor &host, const torch::Device &device,
                          torch::ScalarType dtype) {
-    return host.to(device, torch::kDouble, false, true).to(dtype);
+    return aux_casts(device) ? host.to(device, torch::kDouble, false, true).to(dtype)
+                             : host.to(dtype).to(device, dtype, false, true);
 }
 
 /// A floating tensor: float64 and float32 stay, anything else becomes float64.
@@ -162,8 +167,8 @@ struct TorchTensor : Tensor::Impl {
 
     // Construction and access
     std::vector<double> data() const override {
-        // the cast on the tensor's device: a host cast of a large tensor is a threaded loop
-        const torch::Tensor host = t.detach().to(torch::kDouble).to(torch::kCPU).contiguous();
+        const torch::Tensor own = aux_casts(t.device()) ? t.detach() : t.detach().cpu();
+        const torch::Tensor host = own.to(torch::kDouble).cpu().contiguous();
         return std::vector<double>(host.data_ptr<double>(), host.data_ptr<double>() + host.numel());
     }
     Ptr to(Device d) const override {
@@ -389,7 +394,13 @@ struct TorchTensor : Tensor::Impl {
 
     // Native versions of derived operations
     Ptr expm() const override {
-        return wrap(custom_backward ? ExpmFunction::apply(t) : torch::matrix_exp(t));
+        return custom_backward && t.requires_grad()
+                   ? expm_value(wrap(torch::matrix_exp(t.detach())))
+                   : wrap(torch::matrix_exp(t));
+    }
+    Ptr expm_value(const Ptr &value) const override {
+        return custom_backward && t.requires_grad() ? wrap(ExpmFunction::apply(t, of(*value)))
+                                                    : value;
     }
     Ptr sort(int axis, bool descending) const override {
         return wrap(std::get<0>(torch::sort(t, /*stable=*/true, axis, descending)));

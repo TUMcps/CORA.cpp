@@ -453,8 +453,8 @@ class Tensor {
         using Ptr = Tensor::Ptr;
 
         /// The implementation of the given shape, type, device and backend.
-        Impl(const Shape &shape_, DType dtype_, Device device_, uint8_t backend_)
-            : shape(shape_), dtype(dtype_), device(device_), backend(backend_) {}
+        Impl(const Shape &size, DType type, Device place, uint8_t owner)
+            : shape(size), dtype(type), device(place), backend(owner) {}
 
         /// Deletes an implementation through a pointer to the base.
         virtual ~Impl() = default;
@@ -616,6 +616,13 @@ class Tensor {
 
         /// The sum of the absolute values of every row.
         virtual Ptr abs_sum_rows() const;
+
+
+        // The matrix exponential ------------------------------------------------------------------
+
+        /// `value`, which is the matrix exponential of this tensor computed elsewhere, with the
+        /// hand-written backward pass of expm if the backend uses one, else as it is.
+        virtual Ptr expm_value(const Ptr &value) const { return value; }
     };
 
 
