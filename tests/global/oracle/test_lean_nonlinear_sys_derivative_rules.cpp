@@ -20,6 +20,7 @@
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
+#include "cora/dynamics/dynamics/cont_dynamics.h"
 #include "cora/dynamics/nonlinear_sys/nonlinear_sys.h"
 #include "cora/global/expr.h"
 #include "cora/global/json.h"
@@ -29,11 +30,12 @@
 #include "cora/global/oracle/tensor.h"
 #include "cora/global/tensor/tensor.h"
 #include "cora/sets/interval/interval.h"
+#include "dynamics/nonlinear_sys/private/priv_adaptive.h"
 #include "dynamics/nonlinear_sys/private/priv_domain.h"
 #include "oracle_testing.h"
 #include "testing.h"
 
-#include <array>
+#include <algorithm>
 #include <cstddef>
 #include <cstdint>
 #include <optional>
