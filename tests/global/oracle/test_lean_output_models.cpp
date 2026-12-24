@@ -61,6 +61,7 @@ namespace {
 
 using Numbers = std::vector<double>;
 
+
 // The requests ------------------------------------------------------------------------------------
 
 /// The matrix (r, c) of the numbers, row by row, in wire form.
@@ -102,12 +103,12 @@ Json aux_request(const std::string &op) {
 Json aux_trees(const std::vector<Expr> &f, int64_t states) {
     Json out = Json::array();
     for (const Expr &e : f) {
-        out.push(Json::parse(e.to_json(int(states), [](double v) {
-            return cora::lean::Tensor::encode(v);
-        })));
+        out.push(Json::parse(
+            e.to_json(int(states), [](double v) { return cora::lean::Tensor::encode(v); })));
     }
     return out;
 }
+
 
 // The replies -------------------------------------------------------------------------------------
 
@@ -164,9 +165,8 @@ void aux_check_nested(const std::string &what, const Numbers &mine, const Json &
 }
 
 /// The entry `run` of the leading dimension of a batch.
-Numbers aux_run_of(const Tensor &batch, int64_t run) {
-    return batch.slice(0, run, run + 1).data();
-}
+Numbers aux_run_of(const Tensor &batch, int64_t run) { return batch.slice(0, run, run + 1).data(); }
+
 
 // Linear systems ----------------------------------------------------------------------------------
 
@@ -178,16 +178,19 @@ void aux_linear_sys_dt(oracle::Random &rnd, int64_t n, int64_t m, bool noise) {
     const Tensor B = m > 0 ? rnd.matrix(n, m) : Tensor(), D = m > 0 ? rnd.matrix(q, m) : Tensor();
     const Tensor c = rnd.matrix(n, 1), k = rnd.matrix(q, 1);
     const Tensor E = noise ? rnd.matrix(n, r) : Tensor(), F = noise ? rnd.matrix(q, s) : Tensor();
+    // 1. the system with offsets, noise and input matrices where asked for
     const auto opt = [](bool some, const Tensor &t) {
         return some ? std::optional<Tensor>(t) : std::nullopt;
     };
     const LinearSysDT sys(A, opt(m > 0, B), c.squeeze(-1), C, opt(m > 0, D), k.squeeze(-1),
                           opt(noise, E), opt(noise, F), dt);
+    // 2. its runs, against the op run by run
     const Tensor u = m > 0 ? rnd.matrix(K, m) : Tensor();
     const Tensor w = noise ? rnd.matrix(K - 1, r) : Tensor();
     const Tensor v = noise ? rnd.matrix(K, s) : Tensor();
-    const Trajectory T = sys.simulate(x0, double(K - 1) * dt, opt(m > 0, u), opt(noise, w),
-                                      opt(noise, v));
+    const Trajectory T =
+        sys.simulate(x0, double(K - 1) * dt, opt(m > 0, u), opt(noise, w), opt(noise, v));
+    // the fields that simulate and computeGO share
     const auto request = [&](const std::string &op) {
         Json j = aux_request(op);
         j.set("A", aux_matrix(A)).set("C", aux_matrix(C)).set("K", K);
@@ -213,8 +216,9 @@ void aux_linear_sys_dt(oracle::Random &rnd, int64_t n, int64_t m, bool noise) {
     }
     // the nominal runs of the model: those of the oracle without disturbances and noise
     const GeneralOutputModel N = sys.general_output_model(
-        K, x0, m > 0 ? std::optional<Tensor>(u.expand_dims(0).broadcast_to(Shape{M, K, m}))
-                     : std::nullopt);
+        K, x0,
+        m > 0 ? std::optional<Tensor>(u.expand_dims(0).broadcast_to(Shape{M, K, m}))
+              : std::nullopt);
     for (int64_t run = 0; run < M; ++run) {
         Json j = request("linearSysDT.simulate");
         j.set("c", aux_column(c)).set("k", aux_column(k));
@@ -222,8 +226,7 @@ void aux_linear_sys_dt(oracle::Random &rnd, int64_t n, int64_t m, bool noise) {
         if (m > 0) {
             j.set("u", aux_matrix(u));
         }
-        aux_check_boxes("linearSysDT G.y" + at, aux_run_of(*N.y, run),
-                        cora::lean::call(j).at("y"));
+        aux_check_boxes("linearSysDT G.y" + at, aux_run_of(*N.y, run), cora::lean::call(j).at("y"));
         // CORA.cpp's states end one step later, the last input held
         if (m > 0) {
             Numbers rows = u.data();
@@ -254,6 +257,7 @@ void aux_linear_arx(oracle::Random &rnd, int64_t p, int64_t q, int64_t m) {
     const Tensor y0 = rnd.matrix(M * p, q).reshape(Shape{M, p, q});
     const Tensor u = rnd.matrix(M * K, m).reshape(Shape{M, K, m});
     const Trajectory T = sys.simulate(y0, double(K - 1) * dt, u);
+    // the matrices lag by lag, as the op reads them
     const auto request = [&](const std::string &op) {
         Json As = Json::array(), Bs = Json::array();
         for (int64_t i = 0; i < p; ++i) {
@@ -315,6 +319,7 @@ void aux_linear_nonlinear_sys(oracle::Random &rnd, int64_t n) {
     aux_check_box("nonlinear_sys J" + at, sys.jacobian(x.squeeze(-1)).x.data(), reply.at("J"));
 }
 
+
 // Nonlinear systems -------------------------------------------------------------------------------
 
 using Vars = std::vector<Expr>;
@@ -335,6 +340,7 @@ void aux_nonlinear_sys_dt(oracle::Random &rnd) {
     const InputVectorField g = [](const Vars &x, const Vars &u) {
         return Vars{x[0] * x[0] + cos(x[1]) * u[0]};
     };
+    // one input, one output, K time points
     const int64_t n = 2, m = 1, K = 5;
     const double dt = 0.1;
     const NonlinearSysDT sys(f, n, m, dt, g, 1);
@@ -347,6 +353,7 @@ void aux_nonlinear_sys_dt(oracle::Random &rnd) {
         j.set("x0", aux_column(x0)).set("u", aux_matrix(u));
         return j;
     };
+    // one run with one input per step
     SimulationProblem problem;
     problem.initial_state = x0;
     problem.t_final = double(K - 1) * dt;
@@ -363,8 +370,7 @@ void aux_nonlinear_sys_dt(oracle::Random &rnd) {
 
     const GeneralOutputModel G = sys.general_output_model(K, x0.squeeze(0), u);
     const Json reply = cora::lean::call(request("nonlinearSysDT.computeGO"));
-    // CORA.cpp's x also has the state after the K-th step: the run of K + 1 time points, whose last
-    // input the states do not read
+    // CORA.cpp's x has one state more, that of K + 1 time points, whose last input no state reads
     Json longer = request("nonlinearSysDT.simulate");
     Numbers rows = u.data();
     rows.resize(std::size_t((K + 1) * m), 0.0);
@@ -386,8 +392,8 @@ Numbers aux_entry(const Tensor &T, int64_t k, int64_t j) {
 }
 
 /// The maps of NonlinearARX's model against the oracle's, entry t at the time point p - 1 + t.
-void aux_arx_model(const std::string &at, const GeneralOutputModel &G, const Json &reply,
-                   int64_t p, int64_t q, int64_t m, int64_t K) {
+void aux_arx_model(const std::string &at, const GeneralOutputModel &G, const Json &reply, int64_t p,
+                   int64_t q, int64_t m, int64_t K) {
     const int64_t n = p * q;
     // the given time points: selections of the given outputs, and zeros
     for (int64_t k = 0; k < p; ++k) {
@@ -404,13 +410,15 @@ void aux_arx_model(const std::string &at, const GeneralOutputModel &G, const Jso
     for (int64_t k = 0; k + 1 < p; ++k) {
         aux_check("nonlinearARX early A" + at, aux_entry(G.A, k), Numbers(std::size_t(n * n), 0.0));
     }
+    // the later time points: the window, its maps and their last blocks
     for (const std::string end : {"inf", "sup"}) {
         for (int64_t t = 0; t <= K - p; ++t) {
             const int64_t k = p - 1 + t;
             const std::size_t s = std::size_t(t);
             const Numbers W = aux_numbers(reply.at("W")[s].at(end));
             const Numbers A = aux_numbers(reply.at("A")[s].at(end));
-            aux_check("nonlinearARX W" + at + " " + end, aux_entry(*G.y, 0).empty()
+            aux_check("nonlinearARX W" + at + " " + end,
+                      aux_entry(*G.y, 0).empty()
                           ? Numbers{}
                           : aux_part(G.y->data(), std::size_t((k + 1 - p) * q), std::size_t(n)),
                       W);
@@ -420,6 +428,7 @@ void aux_arx_model(const std::string &at, const GeneralOutputModel &G, const Jso
                 aux_check("nonlinearARX G.C" + at + " " + end, aux_entry(G.C, k),
                           aux_part(A, std::size_t((n - q) * n), std::size_t(q * n)));
             }
+            // the maps of the inputs, D their last block
             for (int64_t j = 0; j < K; ++j) {
                 const Numbers B = aux_numbers(reply.at("B")[s][std::size_t(j)].at(end));
                 aux_check("nonlinearARX G.B" + at + " " + end, aux_entry(G.B, k, j), B);
@@ -456,6 +465,7 @@ void aux_nonlinear_arx(oracle::Random &rnd, int64_t q) {
         }
         return y;
     };
+    // order 2 with one input
     const int64_t p = 2, m = 1, K = 6, n = p * q;
     const double dt = 0.1;
     const NonlinearARX sys(f, q, m, p, dt);

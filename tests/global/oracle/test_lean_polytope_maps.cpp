@@ -187,10 +187,9 @@ int main() {
             {"no hyperplane", Polytope(A, b)},
             {"a zero equality", Polytope(A, b, a * 0.0, e * 0.0)}};
         for (const auto &[name, P] : cases) {
-            const lean::Reply reply = lean::ask("polytope.representsa",
-                                                {{"P", lean::Polytope(P)},
-                                                 {"type", "conHyperplane"},
-                                                 {"tol", lean::number(0.0)}});
+            const lean::Reply reply = lean::ask(
+                "polytope.representsa",
+                {{"P", lean::Polytope(P)}, {"type", "conHyperplane"}, {"tol", lean::number(0.0)}});
             test::check(P.representsa("conHyperplane", 0.0) == reply.get<bool>("value"),
                         "representsa: conHyperplane, " + name);
         }
@@ -203,12 +202,11 @@ int main() {
             const Polytope P(Tensor::concat({a, A, a.negative()}, 0),
                              Tensor::concat({e, b, e.negative()}, 0));
             const sets::Interval dom(Tensor::zeros({n}) - 1.0, Tensor::zeros({n}) + 1.0);
-            const lean::Reply reply = lean::ask("polytope.compact",
-                                                {{"P", lean::Polytope(P)},
-                                                 {"method", "AtoAe"},
-                                                 {"dom", lean::Interval(dom)},
-                                                 {"p", int64_t(8)},
-                                                 {"tol", lean::number(0.0)}});
+            const lean::Reply reply = lean::ask("polytope.compact", {{"P", lean::Polytope(P)},
+                                                                     {"method", "AtoAe"},
+                                                                     {"dom", lean::Interval(dom)},
+                                                                     {"p", int64_t(8)},
+                                                                     {"tol", lean::number(0.0)}});
             oracle::check(P.compact("AtoAe"), reply.get<lean::Polytope>("P"));
         }
     });

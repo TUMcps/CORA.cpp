@@ -124,7 +124,8 @@ def generate(lean, repo):
         if rows and not names:
             problems.append(f"{name}: no operation of the oracle found in this ORACLE test")
         for key, r in rows.items():
-            r["certified"] = key not in excluded and bool(r["ops"]) and all(ops[o]["status"] in CERTIFIED for o in r["ops"])
+            proven = bool(r["ops"]) and all(ops[o]["status"] in CERTIFIED for o in r["ops"])
+            r["certified"] = key not in excluded and proven
         out_tests[name] = {"ops": names, "certified": all(ops[o]["status"] in CERTIFIED for o in names),
                            "rows": rows}
     # 5. the tests and rows of each operation

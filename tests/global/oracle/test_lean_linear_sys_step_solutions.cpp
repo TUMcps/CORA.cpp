@@ -81,15 +81,12 @@ void aux_compare(oracle::Random &rnd, const Tensor &A, const Zonotope &U, const 
 
     // CORA.cpp's exponential and, where it takes it, its integral
     TaylorLinSys taylor(A);
-    const Tensor eAdt = taylor.e_adt(dt);
+    const Tensor e_at = taylor.e_adt(dt);
     const std::optional<Tensor> integral = taylor.closed_integral(dt);
     const auto ask = [&](const Zonotope &P) {
-        std::vector<lean::Operand> fields{{"A", lean::Tensor(A)},
-                                          {"X", lean::Zonotope(X)},
-                                          {"V", lean::Zonotope(U)},
-                                          {"P", lean::Zonotope(P)},
-                                          {"eAdt", lean::Tensor(eAdt)},
-                                          {"timeStep", dt},
+        std::vector<lean::Operand> fields{{"A", lean::Tensor(A)},       {"X", lean::Zonotope(X)},
+                                          {"V", lean::Zonotope(U)},     {"P", lean::Zonotope(P)},
+                                          {"eAdt", lean::Tensor(e_at)}, {"timeStep", dt},
                                           {"taylorTerms", terms}};
         if (integral) {
             fields.push_back({"integral", lean::Tensor(*integral)});
@@ -103,10 +100,8 @@ void aux_compare(oracle::Random &rnd, const Tensor &A, const Zonotope &U, const 
     const HomogeneousSolution H = sys.homogeneous_solution(X, dt, terms);
     const lean::Reply h = S.member("homogeneous");
     aux_check("homogeneous time point" + at, H.time_point, h.get<lean::Zonotope>("timePoint"));
-    aux_check("homogeneous interval" + at, H.time_interval,
-              h.get<lean::Zonotope>("timeInterval"));
-    aux_check("homogeneous curvature" + at, H.state_curvature,
-              h.get<lean::Zonotope>("curvature"));
+    aux_check("homogeneous interval" + at, H.time_interval, h.get<lean::Zonotope>("timeInterval"));
+    aux_check("homogeneous curvature" + at, H.state_curvature, h.get<lean::Zonotope>("curvature"));
     // 2. the time-varying input
     aux_check("time varying" + at, sys.particular_solution_time_varying(U, dt, terms),
               S.get<lean::Zonotope>("timeVarying"));
