@@ -29,7 +29,7 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       30-November-2026
-// Last update:   02-December-2026
+// Last update:   24-December-2026
 // Reviewed:      ---
 
 // CORA authors: Manuel Wendl
@@ -67,11 +67,11 @@ namespace {
 
 /// The dtype and device of the agent: the options' device, the network's dtype.
 torch::TensorOptions aux_tensor_options(const AgentOptions &options, const NeuralNetwork &actor) {
-    // the network's own dtype and device unless the options say
-    const Tensor &W = actor.pairs().layers.front().W;
+    // the network's own unless the options say, from the bias: a convolution has no matrix
+    const Tensor &b = actor.pairs().layers.front().b;
     // NOLINTNEXTLINE(backend): the agent lives on libtorch, a network of another backend is moved
-    const bool on_torch = is_torch(W);
-    const torch::Tensor w = on_torch ? to_torch(W) : torch::Tensor();
+    const bool on_torch = is_torch(b);
+    const torch::Tensor w = on_torch ? to_torch(b) : torch::Tensor();
     const torch::Device home = on_torch ? w.device() : torch::Device(torch::kCPU);
     const torch::Device device = options.device.empty() ? home : torch_device(options.device);
     return torch::TensorOptions()

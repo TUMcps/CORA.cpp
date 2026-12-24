@@ -19,6 +19,7 @@
 // Reviewed:      ---
 
 // ORACLE: nn/@neuralNetwork/evaluateZonotopeBatch_.m
+// ORACLE: nn/@neuralNetwork/evaluate_.m
 // ORACLE: nn/layers/nonlinear/@nnActivationLayer/evaluateZonotopeBatch.m
 // ORACLE: coracpp/neuralNetwork/activation_slopes
 // ORACLE: nn/layers/nonlinear/nnMaxPool2DLayer.m

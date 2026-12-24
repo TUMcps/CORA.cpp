@@ -6,7 +6,7 @@
 // center and generators, without the zero generators that the oracle's linear layers add. A
 // ConvTranspose of stride 1 is the conv kind with the flipped kernel and the pads k - 1 - p, a
 // reshape the linear kind of its permutation matrix. The maps themselves: W x, |W| x, W^T y and
-// |W|^T y of a matrix, a convolution (pads, dilation, groups), its transpose and a gather (factors
+// |W|^T y of a matrix, a convolution (strides, pads, groups), its transpose and a gather (factors
 // of both signs, inputs read twice or never, outputs that read none) and of their windows are the
 // oracle's linear layer of the matrix that the test writes from the kernel or the index, also after
 // Layer::to; nonnegative() is the sign of that matrix's least entry.
@@ -98,24 +98,27 @@ Zonotope aux_batch(const NeuralNetwork &nn, const Zonotope &Z) {
 
 // The matrices of the maps, written from the kernel or the index ----------------------------------
 
-/// The matrix (out, in) of ONNX's Conv of the input (C, H, W) at stride 1 by the kernel (out
-/// channels, C / groups, kh, kw).
+/// The matrix (out, in) of ONNX's Conv of the input (C, H, W) by the kernel (out channels,
+/// C / groups, kh, kw).
 Tensor aux_conv_matrix(const Tensor &kernel, const std::vector<int64_t> &input,
                        const Conv2dOptions &spec) {
     const std::vector<double> k = kernel.data();
     const std::vector<int64_t> &s = kernel.shape();
     const int64_t H = input[1], W = input[2], per_group = s[0] / spec.groups;
-    const int64_t Ho = H + spec.pads[0] + spec.pads[2] - spec.dilation[0] * (s[2] - 1),
-                  Wo = W + spec.pads[1] + spec.pads[3] - spec.dilation[1] * (s[3] - 1);
+    // the last place of the kernel in the padded input, then the strides up to it
+    const int64_t down = H + spec.pads[0] + spec.pads[2] - spec.dilation[0] * (s[2] - 1) - 1,
+                  across = W + spec.pads[1] + spec.pads[3] - spec.dilation[1] * (s[3] - 1) - 1;
+    const int64_t Ho = down / spec.stride[0] + 1, Wo = across / spec.stride[1] + 1;
     const int64_t rows = s[0] * Ho * Wo, cols = input[0] * H * W;
     std::vector<double> M(std::size_t(rows * cols), 0.0);
-    // the output (o, y, x) reads the input (i, y + dy, x + dx) at each entry of its kernel
+    // the output (o, y, x) reads the input (i, s y + dy, s x + dx) at each entry of its kernel
     for (int64_t row = 0; row < rows; ++row) {
         const int64_t o = row / (Ho * Wo), y = row / Wo % Ho, x = row % Wo;
         for (int64_t e = 0; e < s[1] * s[2] * s[3]; ++e) {
             const int64_t i = (o / per_group) * s[1] + e / (s[2] * s[3]);
-            const int64_t v = y - spec.pads[0] + spec.dilation[0] * (e / s[3] % s[2]),
-                          h = x - spec.pads[1] + spec.dilation[1] * (e % s[3]);
+            const int64_t v = y * spec.stride[0] - spec.pads[0] +
+                              spec.dilation[0] * (e / s[3] % s[2]),
+                          h = x * spec.stride[1] - spec.pads[1] + spec.dilation[1] * (e % s[3]);
             // the padding is zero
             if (v >= 0 && v < H && h >= 0 && h < W) {
                 M[std::size_t(row * cols + (i * H + v) * W + h)] =
@@ -271,7 +274,7 @@ void aux_check_maps(oracle::Random &rnd) {
     for (const Tensor &W : signs(rnd.matrix(3, 5))) {
         aux_check_map(rnd, "matrix", Layer{W, rnd.point(3)}, W);
     }
-    // two channels of 3 x 4 by three kernels, then two groups of one channel each
+    // two channels of 3 x 4 by three kernels
     for (const Tensor &K : signs(rnd.matrix(6, 4).reshape({3, 2, 2, 2}))) {
         for (const Conv2dOptions &spec : {Conv2dOptions(), padded}) {
             const Tensor W = aux_conv_matrix(K, {2, 3, 4}, spec);
@@ -283,6 +286,26 @@ void aux_check_maps(oracle::Random &rnd) {
                           W.matrix_transpose());
         }
     }
+    // stride 2, the upsampling of a generator network (kernel 4, pads 1)
+    Conv2dOptions doubled, rest;
+    doubled.stride = rest.stride = {2, 2};
+    doubled.pads = {1, 1, 1, 1};
+    for (const Tensor &K : signs(rnd.matrix(6, 16).reshape({3, 2, 4, 4}))) {
+        const Tensor W = aux_conv_matrix(K, {2, 4, 6}, doubled);
+        const Conv2d conv(K, rnd.point(W.shape()[0]), {2, 4, 6}, doubled);
+        aux_check_map(rnd, "conv of stride 2", conv, W);
+        aux_check_pixels("conv of stride 2", conv, W, 2, 3);
+        aux_check_map(rnd, "convTranspose of stride 2",
+                      ConvTranspose2d(K, rnd.point(W.shape()[1]), {2, 4, 6}, doubled),
+                      W.matrix_transpose());
+    }
+    // the last row and column of the larger image unread: an output padding of 1
+    const Tensor Kr = rnd.matrix(4, 9).reshape({2, 2, 3, 3});
+    const Tensor Wr = aux_conv_matrix(Kr, {2, 6, 4}, rest);
+    aux_check_map(rnd, "convTranspose with an output padding",
+                  ConvTranspose2d(Kr, rnd.point(Wr.shape()[1]), {2, 6, 4}, rest),
+                  Wr.matrix_transpose());
+    // two groups of one channel each
     const Tensor K = rnd.matrix(4, 4).reshape({4, 1, 2, 2});
     const Tensor W = aux_conv_matrix(K, {2, 3, 3}, grouped);
     aux_check_map(rnd, "conv of groups", Conv2d(K, rnd.point(W.shape()[0]), {2, 3, 3}, grouped), W);
