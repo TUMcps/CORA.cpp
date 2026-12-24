@@ -223,8 +223,7 @@ int main() {
         oracle::check(Z.cart_prod(p), lean::Zonotope(Z).cart_prod(lean::Zonotope(point)));
         oracle::check(Zonotope::cart_prod(p, Z),
                       lean::Zonotope(point).cart_prod(lean::Zonotope(Z)));
-        oracle::check(Z.cart_prod(I),
-                      lean::Zonotope(Z).cart_prod(lean::Interval(I).zonotope()));
+        oracle::check(Z.cart_prod(I), lean::Zonotope(Z).cart_prod(lean::Interval(I).zonotope()));
     });
     return test::finish("lean zonotope set operations");
 }

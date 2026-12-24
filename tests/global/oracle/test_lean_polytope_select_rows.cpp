@@ -20,8 +20,8 @@
 
 #include <cstddef>
 #include <cstdint>
-#include <string>
 #include <limits>
+#include <string>
 #include <vector>
 
 using namespace cora;
@@ -67,8 +67,7 @@ int main() {
         const Polytope theirs = lean::Polytope(none).select_rows({}, {}).gather();
         test::check(!theirs.empty_mask().all() && !none.select_rows({}, {}).empty_mask().all(),
                     "no row of the empty set: not empty");
-        // all inequalities, no equality, of a set empty by an infinite equality offset (no lean
-        // value: the oracle selects the rows of the finite one)
+        // all inequalities of a set empty by an infinite equality offset (no lean value)
         const double kInf = std::numeric_limits<double>::infinity();
         const Tensor A({{1.0, 0.0}}), b({1.0}), Ae({{0.0, 1.0}});
         const Polytope odd(A, b, Ae, Tensor({kInf})), finite(A, b, Ae, Tensor({0.0}));

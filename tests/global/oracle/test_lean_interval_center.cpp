@@ -9,13 +9,14 @@
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
-#include <vector>
-#include <limits>
-#include <cmath>
 #include "cora/global/oracle/interval.h"
+#include "cora/global/tensor/tensor.h"
 #include "cora/sets/interval/interval.h"
 #include "oracle_testing.h"
 #include "testing.h"
+#include <cmath>
+#include <limits>
+#include <vector>
 
 using namespace cora;
 using namespace cora::sets;
@@ -37,7 +38,8 @@ int main() {
     const double kInf = std::numeric_limits<double>::infinity();
     const Tensor whole = Interval::unbounded(2).center();
     test::check(whole.data() == std::vector<double>{0.0, 0.0}, "center: the whole space");
-    const std::vector<double> up = Interval(Tensor({0.0, -kInf}), Tensor({kInf, kInf})).center().data();
+    const std::vector<double> up =
+        Interval(Tensor({0.0, -kInf}), Tensor({kInf, kInf})).center().data();
     test::check(std::isnan(up[0]) && std::isnan(up[1]), "center: a half line has none");
     const std::vector<double> down =
         Interval(Tensor({-kInf, -kInf}), Tensor({0.0, kInf})).center().data();

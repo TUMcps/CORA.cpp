@@ -14,6 +14,7 @@
 #include "cora/sets/interval/interval.h"
 #include "oracle_testing.h"
 #include "testing.h"
+#include <vector>
 
 using namespace cora;
 using namespace cora::sets;
@@ -34,8 +35,7 @@ int main() {
             test::oracle::check(I.intersect(J), lean::Interval(I).intersect(lean::Interval(J)));
         }
     });
-    // a second interval that ends first, and one behind a gap of 2^-12: the oracle leaves crossed
-    // bounds, the empty set
+    // a second interval that ends first, and a gap of 2^-12: crossed bounds are the empty set
     test::oracle::run("interval.and", [](test::oracle::Random &) {
         const Interval I(Tensor({0.0, 0.0}), Tensor({1.0, 4.0}));
         const Interval J(Tensor({-1.0, -1.0}), Tensor({0.5, 2.0}));
@@ -44,8 +44,7 @@ int main() {
         const lean::Interval none = lean::Interval(I).intersect(lean::Interval(gap));
         test::check(I.intersect(gap).is_empty() && none.representsa("emptySet"),
                     "and: a gap is the empty set");
-        // crossed by one machine epsilon: empty in CORALean, CORA's tolerance keeps the ordered
-        // bounds (a superset)
+        // crossed by one epsilon: empty in CORALean, CORA keeps the ordered bounds (a superset)
         const Interval eps(Tensor({1.0 + 0x1p-52, 0.0}), Tensor({2.0, 1.0}));
         const Interval X = I.intersect(eps);
         test::check(lean::Interval(I).intersect(lean::Interval(eps)).representsa("emptySet"),

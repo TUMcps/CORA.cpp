@@ -113,10 +113,10 @@ int main() {
         const Tensor A = Tensor::from_data({-1, 1, 0, -1}, {1, 2, 2});
         const Tensor b = Tensor::from_data({0.0, 1.0 - 0x1p-40}, {1, 2});
         const Tensor one = A.ones_like({1, 2});
-        const auto [bl, bu] = priv_fourier_motzkin(A, b, -one, one, 8, FmOrder::coralean,
-                                                   numerics::kBoundTighter);
-        const lean::Interval I = lean::fourier_motzkin_bounds(
-            A.squeeze(0), b.squeeze(0).expand_dims(-1), 1);
+        const auto [bl, bu] =
+            priv_fourier_motzkin(A, b, -one, one, 8, FmOrder::coralean, numerics::kBoundTighter);
+        const lean::Interval I =
+            lean::fourier_motzkin_bounds(A.squeeze(0), b.squeeze(0).expand_dims(-1), 1);
         oracle::check("stopped inf", bl.reshape({2, 1}), I.inf());
         oracle::check("stopped sup", bu.reshape({2, 1}), I.sup());
     });

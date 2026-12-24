@@ -431,7 +431,7 @@ int main() {
         const Interval J(Tensor({-1.0, -1.0}), Tensor({2.0, 1.0}));
         const Tensor below({1.0 - 0x1p-40, 0.5});
         oracle::check(I.contains(below, 0.0),
-                            lean::Interval(I).contains(lean::Interval(Interval(below, below)), 0.0));
+                      lean::Interval(I).contains(lean::Interval(Interval(below, below)), 0.0));
         // the origin: inside the stored bounds (zeros) of the empty member
         const Tensor p({0.0, 0.0});
         const Tensor got = Interval::stack({J, none}).contains(p, 0.0).tensor();

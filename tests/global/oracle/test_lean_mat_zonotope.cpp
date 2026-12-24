@@ -32,6 +32,7 @@
 #include "cora/sets/zonotope/zonotope.h"
 #include "oracle_testing.h"
 #include "testing.h"
+#include <cstddef>
 
 #include <algorithm>
 #include <array>
@@ -139,15 +140,13 @@ int main() {
             }
         }
     });
-    // a matrix zonotope times a vector zonotope: the oracle's product with the n x 1 matrix
-    // zonotope has the same generators, in another order
+    // times a vector zonotope: the generators of the n x 1 product, in another order
     test::oracle::run("matZonotope.mtimes", [](Random &rnd) {
         const auto rows = [](const Tensor &G, int64_t r) {
             const std::vector<double> v = G.data();
             std::vector<std::vector<double>> out;
             for (std::size_t k = 0; k < v.size(); k += std::size_t(r)) {
-                out.emplace_back(v.begin() + std::ptrdiff_t(k),
-                                 v.begin() + std::ptrdiff_t(k) + r);
+                out.emplace_back(v.begin() + std::ptrdiff_t(k), v.begin() + std::ptrdiff_t(k) + r);
             }
             std::sort(out.begin(), out.end());
             std::vector<double> sorted;
@@ -156,11 +155,12 @@ int main() {
             }
             return Tensor::from_data(sorted, {int64_t(out.size()), r});
         };
+        // one generator and several on each side
         for (const int64_t h : {1, 3}) {
             for (const int64_t k : {1, 4}) {
                 const Zonotope A = rnd.mat_zonotope(2, 3, h), Z = rnd.zonotope(3, k);
-                const Zonotope B = Zonotope::matrix(Z.center().expand_dims(-1),
-                                                    Z.generators().expand_dims(-1));
+                const Zonotope B =
+                    Zonotope::matrix(Z.center().expand_dims(-1), Z.generators().expand_dims(-1));
                 const Zonotope mine = A.matmul(Z);
                 const Zonotope theirs =
                     lean::MatZonotope(A).matmul(lean::MatZonotope(B)).gather().first;

@@ -20,11 +20,11 @@
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
-#include "global/priv_linprog.h"
 #include "cora/global/json.h"
 #include "cora/global/linprog.h"
 #include "cora/global/oracle/oracle.h"
 #include "cora/global/oracle/tensor.h"
+#include "global/priv_linprog.h"
 #include "oracle_testing.h"
 #include "testing.h"
 

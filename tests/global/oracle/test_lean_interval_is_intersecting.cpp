@@ -10,6 +10,7 @@
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/global/oracle/interval.h"
+#include "cora/global/tensor/tensor.h"
 #include "cora/sets/interval/interval.h"
 #include "oracle_testing.h"
 #include "testing.h"
@@ -35,7 +36,7 @@ int main() {
                                 lean::Interval(I).is_intersecting(lean::Interval(I), 0.0));
         }
     });
-    // apart by 2^-40, a second interval wholly below the first, one that starts below and reaches in
+    // apart by 2^-40, wholly below the first, and starting below but reaching in
     test::oracle::run("interval.isIntersecting", [](test::oracle::Random &) {
         const Interval I(Tensor({2.0, 0.0}), Tensor({3.0, 1.0}));
         const Interval near(Tensor({3.0 + 0x1p-40, 0.0}), Tensor({4.0, 1.0}));

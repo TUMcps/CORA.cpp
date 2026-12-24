@@ -36,14 +36,14 @@
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
-#include "cora/sets/con_zonotope/con_zonotope.h"
-#include "cora/global/oracle/polytope_programs.h"
-#include "cora/global/oracle/con_zonotope.h"
 #include "cora/global/linprog.h"
+#include "cora/global/oracle/con_zonotope.h"
 #include "cora/global/oracle/interval.h"
 #include "cora/global/oracle/polytope.h"
+#include "cora/global/oracle/polytope_programs.h"
 #include "cora/global/oracle/request.h"
 #include "cora/global/tensor/tensor.h"
+#include "cora/sets/con_zonotope/con_zonotope.h"
 #include "cora/sets/interval/interval.h"
 #include "cora/sets/polytope/polytope.h"
 #include "oracle_testing.h"
@@ -304,9 +304,9 @@ int main() {
         // the set reaches x1 = 2 at most
         for (const double at : {2.0 - 0x1p-11, 2.0 + 0x1p-11, 4.0}) {
             const Polytope P(Tensor({{-1.0, 0.0}, {0.0, 1.0}}), Tensor({-at, 5.0}));
-            const lean::Reply reply = lean::ask(
-                "polytope.isIntersectingExact",
-                {{"P", lean::Polytope(P)}, {"cZ", lean::ConZonotope(cz)}});
+            const lean::Reply reply =
+                lean::ask("polytope.isIntersectingExact",
+                          {{"P", lean::Polytope(P)}, {"cZ", lean::ConZonotope(cz)}});
             test::check(P.is_intersecting(cz) == reply.get<bool>("value"),
                         "isIntersectingExact: a constrained zonotope");
         }
@@ -331,9 +331,9 @@ int main() {
         const ConZonotope cz(Tensor({0.0, 0.0}), Tensor({{1.0, 0.0}, {0.0, 1.0}}),
                              Tensor({{1.0, 0.0}}), Tensor({0.5}));
         const Polytope P(Tensor({{1.0, 0.0}, {0.0, 1.0}}), Tensor({0.25, 5.0}));
-        const lean::Reply reply = lean::ask(
-            "polytope.isIntersectingExact",
-            {{"P", lean::Polytope(P)}, {"cZ", lean::ConZonotope(cz)}});
+        const lean::Reply reply =
+            lean::ask("polytope.isIntersectingExact",
+                      {{"P", lean::Polytope(P)}, {"cZ", lean::ConZonotope(cz)}});
         test::check(P.is_intersecting(cz) == reply.get<bool>("value"),
                     "isIntersectingExact: a constraint offset");
         // (no op for vertices or the empty set: apart by construction)

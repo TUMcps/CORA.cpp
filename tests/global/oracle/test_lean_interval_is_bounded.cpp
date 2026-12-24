@@ -9,11 +9,12 @@
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
-#include <limits>
 #include "cora/global/oracle/interval.h"
+#include "cora/global/tensor/tensor.h"
 #include "cora/sets/interval/interval.h"
 #include "oracle_testing.h"
 #include "testing.h"
+#include <limits>
 
 using namespace cora;
 using namespace cora::sets;
@@ -39,12 +40,12 @@ int main() {
         const Tensor wide =
             Interval::stack({I, none}).plus(Interval::unbounded(3)).is_bounded().tensor();
         test::check(wide.data()[0] == 0 &&
-                        (wide.data()[1] != 0) == bool(lean::Interval(none).is_bounded()),
+                        (wide.data()[1] != 0) == lean::Interval(none).is_bounded(),
                     "isBounded: an empty member on infinite bounds");
-        test::check((got.data()[0] != 0) == bool(lean::Interval(I).is_bounded()), "isBounded: a box");
-        test::check((got.data()[1] != 0) == bool(lean::Interval(none).is_bounded()), "isBounded: empty");
+        test::check((got.data()[0] != 0) == lean::Interval(I).is_bounded(), "isBounded: a box");
+        test::check((got.data()[1] != 0) == lean::Interval(none).is_bounded(), "isBounded: empty");
     });
-    // one infinite bound each; infinities are no lean values, the answers follow from the definition
+    // one infinite bound each (no lean values): the answers follow from the definition
     const double kInf = std::numeric_limits<double>::infinity();
     test::check(!Interval(Tensor({-kInf, 0.0}), Tensor({1.0, 1.0})).is_bounded().all(),
                 "isBounded: an infinite lower bound");

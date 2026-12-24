@@ -110,8 +110,8 @@ int main() {
     // from a dense matrix with a negative entry: every nonzero is kept
     test::oracle::run("sparseMatrix.ops", [](Random &) {
         const SparseMatrix A = SparseMatrix::from_dense(Tensor({{-1.0, 0.0}, {0.0, 2.0}}));
-        const lean::SparseMatrixAnswer theirs = lean::sparse_matrix_ops(
-            2, 2, {0, 1}, {0, 1}, {-1.0, 2.0}, {1.0, 1.0}, {1.0, 1.0});
+        const lean::SparseMatrixAnswer theirs =
+            lean::sparse_matrix_ops(2, 2, {0, 1}, {0, 1}, {-1.0, 2.0}, {1.0, 1.0}, {1.0, 1.0});
         aux_same(A, theirs.matrix);
         test::check(A.nnz() == 2, "sparse_matrix: the number of entries");
     });

@@ -9,13 +9,14 @@
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
-#include <vector>
-#include <limits>
-#include <cmath>
 #include "cora/global/oracle/interval.h"
+#include "cora/global/tensor/tensor.h"
 #include "cora/sets/interval/interval.h"
 #include "oracle_testing.h"
 #include "testing.h"
+#include <cmath>
+#include <limits>
+#include <vector>
 
 using namespace cora;
 using namespace cora::sets;
@@ -33,16 +34,15 @@ int main() {
             test::oracle::check(I.times(J), lean::Interval(I).times(lean::Interval(J)));
         }
     });
-    // the empty set as second factor: CORA.cpp keeps it empty (CORALean's times of its empty box
-    // is a box of corner products, a superset)
+    // an empty factor: CORA.cpp keeps it empty, CORALean returns a box (a superset)
     test::oracle::run("interval.times", [](test::oracle::Random &rnd) {
         const Interval I = rnd.box(3);
         test::check(I.times(Interval::empty(3)).is_empty(), "times: the empty set");
     });
     // infinite and NaN bounds are no lean values: 0 * Inf is 0, a NaN bound stays NaN
     const double kInf = std::numeric_limits<double>::infinity();
-    const Interval zero = Interval(Tensor({0.0}), Tensor({0.0}))
-                              .times(Interval(Tensor({-kInf}), Tensor({kInf})));
+    const Interval zero =
+        Interval(Tensor({0.0}), Tensor({0.0})).times(Interval(Tensor({-kInf}), Tensor({kInf})));
     test::check(zero.inf().data() == std::vector<double>{0.0} &&
                     zero.sup().data() == std::vector<double>{0.0},
                 "times: 0 * Inf");
