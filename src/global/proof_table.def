@@ -3942,7 +3942,11 @@ PROOF_ROW("contSet/levelSet/and_", "", "levelSet.intersectSound", "")
 PROOF_ROW("contSet/levelSet/contains_", "", "levelSet.decideBox", "")
 PROOF_ROW("contSet/levelSet/empty", "", "levelSet.decideBox", "")
 PROOF_ROW("contSet/levelSet/isIntersecting_", "", "levelSet.decideBox", "")
-PROOF_ROW("contSet/levelSet/tightenDomain", "", "levelSet.tightenDomain", "")
+PROOF_ROW(
+    "contSet/levelSet/tightenDomain",
+    "",
+    "levelSet.tightenDomain",
+    "ranges that overflow are tested on the CORA.cpp side only: the oracle cuts to NaN there")
 PROOF_ROW("contSet/polyZonotope/cartProd_", "", "polyZonotope.cartProd", "")
 PROOF_ROW("contSet/polyZonotope/center", "", "polyZonotope.center", "")
 PROOF_ROW("contSet/polyZonotope/compact_", "", "polyZonotope.compact", "")
@@ -4296,7 +4300,7 @@ PROOF_ROW(
     "interval.enclose levelSet.intersectSound levelSet.tightenDomain nonlinearSys.linReach "
     "nonlinearSys.linReachAdaptivePass nonlinearSys.linReachPoly nonlinearSys.reach "
     "nonlinearSys.reachAdaptive",
-    "")
+    "ranges that overflow are tested on the CORA.cpp side only: the oracle cuts to NaN there")
 PROOF_ROW(
     "coracpp/expr/evalPoint",
     "",

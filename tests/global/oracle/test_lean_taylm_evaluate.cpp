@@ -19,6 +19,7 @@
 #include "cora/global/expr.h"
 #include "cora/global/oracle/interval.h"
 #include "cora/global/oracle/taylm.h"
+#include "cora/global/tensor/tensor.h"
 #include "cora/sets/interval/interval.h"
 #include "cora/sets/taylm/taylm.h"
 #include "oracle_testing.h"

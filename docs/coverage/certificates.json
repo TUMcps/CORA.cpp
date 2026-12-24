@@ -6303,6 +6303,7 @@
    "status": "proven",
    "tests": [
     "tests/global/oracle/test_lean_cont_set_generic.cpp",
+    "tests/global/oracle/test_lean_expr_elementary.cpp",
     "tests/global/oracle/test_lean_interval_times.cpp",
     "tests/global/oracle/test_lean_nonlin_das_sys_box.cpp",
     "tests/global/oracle/test_lean_nonlinear_sys_box.cpp",
@@ -20677,7 +20678,8 @@
     "interval.rdivide",
     "interval.sinh",
     "interval.sqrt",
-    "interval.tanh"
+    "interval.tanh",
+    "interval.times"
    ],
    "certified": true,
    "rows": {
