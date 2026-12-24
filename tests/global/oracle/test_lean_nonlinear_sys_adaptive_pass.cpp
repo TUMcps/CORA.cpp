@@ -1,10 +1,10 @@
 // test_lean_nonlinear_sys_adaptive_pass - one linearization of lin-adaptive against the oracle
 //
 // A pass at a fixed step size is CORALean's linReachAdaptivePassFloat bit for bit at nearest on
-// the lean backend, at the tensor orders 2 and 3 (van der Pol with an input, the Robertson
-// reaction), with the linear step of CORALean's reachFloatInput (coralean) and of the closed form
-// (the default): the point of linearization, the matrix A, the sets (Rmax, the window, the end
-// set), the error the loop accepts, the radius of its solution that the tuning reads
+// the lean backend, at the tensor orders 2 and 3 (a square root, van der Pol with an input, the
+// Robertson reaction), with the linear step of CORALean's reachFloatInput (coralean) and of the
+// closed form (the default): the point of linearization, the matrix A, the sets (Rmax, the window,
+// the end set), the error the loop accepts, the radius of its solution that the tuning reads
 // (priv_error_radius_float, errorSolutionAdaptiveFloat) and the zero generators. The error over
 // Rmax is the oracle's at both orders: at order 3 the quadratic map is CORA's of a zonotope
 // (quadMapCora). The orders of its terms agree for every pattern of zero-width dimensions.
@@ -12,9 +12,9 @@
 // Short horizon: the closed-form step runs on van der Pol only; the oracle needs 25 minutes for it
 // on Robertson's three states (the code does not depend on the dimension).
 
-// Authors:       Claude Sonnet 5.5, Claude Opus 5.5
+// Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Claude Sonnet 5.6
 // Written:       10-November-2026
-// Last update:   18-November-2026
+// Last update:   24-December-2026
 // Reviewed:      ---
 
 // ORACLE: contDynamics/@nonlinearSys/linReach_adaptive.m
@@ -67,6 +67,15 @@ NonlinearSys robertson() {
         3, 1);
 }
 
+/// A square root: a Jacobian at a point is no point there, so the remainder has a slope term.
+NonlinearSys square_root() {
+    return NonlinearSys(
+        [](const std::vector<Expr> &x, const std::vector<Expr> &u) {
+            return std::vector<Expr>{x[1], sqrt(x[0]) + u[0]};
+        },
+        2, 1);
+}
+
 /// A system with its start set and input set.
 struct Case {
     const char *name;
@@ -76,7 +85,11 @@ struct Case {
 };
 
 std::vector<Case> cases() {
-    return {{"van der Pol", van_der_pol(),
+    // sqrt(3) and 3 / sqrt(3) round apart, so the slope term at x1 = 3 is not 0
+    return {{"square root", square_root(),
+             Zonotope(Tensor({3.0, 0.0}), Tensor({{0.03125, 0.0}, {0.0, 0.03125}})),
+             Zonotope(Tensor({0.0}), Tensor({{0.015625}})), 1.0 / 1024},
+            {"van der Pol", van_der_pol(),
              Zonotope(Tensor({1.4, 2.3}), Tensor({{0.05, 0.0}, {0.01, 0.05}, {0.002, 0.003}})),
              Zonotope(Tensor({0.0}), Tensor({{0.1}})), 0.02},
             {"Robertson", robertson(),
@@ -142,9 +155,8 @@ int main() {
                         c.sys.jacobian(priv_column(like, mine->xs).squeeze(-1), c.U.center());
                     const Zonotope V = priv_abstr_err_adaptive(c.sys, kappa, J.x, J.u, mine->xs,
                                                                mine->Rmax, U, alg.zeta_z);
-                    const auto err =
-                        oracle.abstr_err_adaptive(lean_input, priv_column(like, mine->xs),
-                                                  lean::Zonotope(mine->Rmax), kappa, alg.zeta_z);
+                    const auto err = oracle.abstr_err_adaptive(lean_input, theirs->xs, theirs->Rmax,
+                                                               kappa, alg.zeta_z);
                     test::oracle::check(b + " VerrorDyn", V, err.V);
                     test::oracle::check(b + " true error of V",
                                         priv_column(like, priv_norm_mag(priv_zonotope_box(V))),
