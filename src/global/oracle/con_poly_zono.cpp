@@ -23,6 +23,7 @@
 #include "cora/global/oracle/con_poly_zono.h"
 #include "cora/global/error.h"
 #include "cora/global/json.h"
+#include "cora/global/oracle/capsule.h"
 #include "cora/global/oracle/con_zonotope.h"
 #include "cora/global/oracle/ellipsoid.h"
 #include "cora/global/oracle/oracle.h"
@@ -30,6 +31,7 @@
 #include "cora/global/oracle/request.h"
 #include "cora/global/oracle/taylm.h"
 #include "cora/global/oracle/zonotope.h"
+#include "cora/sets/capsule/capsule.h"
 #include "cora/sets/con_poly_zono/con_poly_zono.h"
 #include "cora/sets/con_zonotope/con_zonotope.h"
 #include "cora/sets/ellipsoid/ellipsoid.h"
@@ -129,6 +131,30 @@ ConPolyZono ConPolyZono::from_con_zonotope(const cora::sets::ConZonotope &cz) {
 ConPolyZono ConPolyZono::from_polytope(const cora::sets::Polytope &P,
                                        const cora::sets::Interval &box) {
     return of_reply(ask("polytope.conPolyZono", {{"P", Polytope(P)}, {"B", Interval(box)}}), "cPZ");
+}
+
+// a capsule, the queries and the differences ------------------------------------------------
+
+ConPolyZono ConPolyZono::from_capsule(const cora::sets::Capsule &C) {
+    return of_reply(ask("capsule.conPolyZono", {{"C", Capsule(C)}}), "cPZ");
+}
+
+bool ConPolyZono::is_intersecting(const cora::sets::Polytope &P) const {
+    return ask("conPolyZono.isIntersecting", {{"cPZ", *this}, {"P", Polytope(P)}})
+        .get<bool>("value");
+}
+
+bool ConPolyZono::is_intersecting(const cora::sets::Interval &I) const {
+    return ask("conPolyZono.isIntersecting", {{"cPZ", *this}, {"I", Interval(I)}})
+        .get<bool>("value");
+}
+
+ConPolyZono ConPolyZono::mink_diff(const cora::sets::Zonotope &Z) const {
+    return of_reply(ask("conPolyZono.minkDiff", {{"cPZ", *this}, {"Z", Zonotope(Z)}}), "cPZ");
+}
+
+ConPolyZono ConPolyZono::mink_diff_v(const Tensor &V) const {
+    return of_reply(ask("conPolyZono.minkDiffV", {{"cPZ", *this}, {"V", V}}), "cPZ");
 }
 
 ConPolyZono ConPolyZono::from_taylm(const std::vector<Taylm> &T) {

@@ -1,5 +1,5 @@
 {
- "coralean_commit": "ff0f9e9fdb681b86ebb17839a7d7ae895c6e508c",
+ "coralean_commit": "7179630d6a78614e39ba24becadf2999ce61c93f",
  "rule": "A test certifies a row (status oracle) only if the oracle operations the row depends on are proven: the CORALean definition an operation evaluates has a theorem that it is sound (encloses, exact, inner, or a sound verdict) that names it and covers the path the nearest run takes, or the operation computes nothing to prove (trivial, reviewed). What the script cannot establish is not certified. #641",
  "operations": {
   "atomicProposition.canBeFalse": {
@@ -96,6 +96,25 @@
    ],
    "rows": [
     "contSet/capsule/center"
+   ]
+  },
+  "capsule.conPolyZono": {
+   "handler": "src/CORALean/Examples/Oracle/Ops/CapsuleOps.lean: handleCapsuleOp",
+   "lean": [
+    "Float.Capsule.conPolyZono"
+   ],
+   "theorems": [
+    {
+     "name": "CORALean.Float.Capsule.conPolyZono_contains",
+     "states": "encloses (contains)"
+    }
+   ],
+   "status": "proven",
+   "tests": [
+    "tests/global/oracle/test_lean_con_poly_zono_queries.cpp"
+   ],
+   "rows": [
+    "contSet/capsule/conPolyZono"
    ]
   },
   "capsule.contains": {
@@ -781,6 +800,35 @@
     "contSet/zonotope/conPolyZono"
    ]
   },
+  "conPolyZono.isIntersecting": {
+   "handler": "src/CORALean/Examples/Oracle/Ops/ConPolyZonoOps.lean: handleConPolyZonoOp",
+   "lean": [
+    "Float.step_disjointRows",
+    "Float.step_zonoBound"
+   ],
+   "theorems": [
+    {
+     "name": "CORALean.Float.step_disjointRows_sound",
+     "states": "sound verdict"
+    },
+    {
+     "name": "CORALean.Float.step_zonoBound_le",
+     "states": "bound holds"
+    },
+    {
+     "name": "CORALean.Float.ConPolyZono.polyZonotope_contains",
+     "states": "encloses (contains)"
+    }
+   ],
+   "status": "proven",
+   "note": "false proves the sets disjoint: the rows against the zonotope of the set without its constraint.",
+   "tests": [
+    "tests/global/oracle/test_lean_con_poly_zono_queries.cpp"
+   ],
+   "rows": [
+    "contSet/conPolyZono/isIntersecting_"
+   ]
+  },
   "conPolyZono.isequal": {
    "handler": "src/CORALean/Examples/Oracle/Ops/ConPolyZonoOps.lean: handleConPolyZonoOp",
    "lean": [
@@ -838,6 +886,49 @@
     "contSet/conZonotope/conPolyZono",
     "contSet/interval/conPolyZono",
     "contSet/zonotope/conPolyZono"
+   ]
+  },
+  "conPolyZono.minkDiff": {
+   "handler": "src/CORALean/Examples/Oracle/Ops/ConPolyZonoOps.lean: handleConPolyZonoOp",
+   "lean": [
+    "Float.ConPolyZono.minkDiff"
+   ],
+   "theorems": [
+    {
+     "name": "CORALean.Float.ConPolyZono.minkDiff_outer",
+     "states": "encloses (outer)"
+    }
+   ],
+   "status": "proven",
+   "tests": [
+    "tests/global/oracle/test_lean_con_poly_zono_queries.cpp"
+   ],
+   "rows": [
+    "contSet/conPolyZono/minkDiff"
+   ]
+  },
+  "conPolyZono.minkDiffV": {
+   "handler": "src/CORALean/Examples/Oracle/Ops/ConPolyZonoOps.lean: handleConPolyZonoOp",
+   "lean": [
+    "Float.ConPolyZono.minkDiff",
+    "Float.ConPolyZono.minkDiffV"
+   ],
+   "theorems": [
+    {
+     "name": "CORALean.Float.ConPolyZono.minkDiffV_outer",
+     "states": "encloses (outer)"
+    },
+    {
+     "name": "CORALean.Float.ConPolyZono.minkDiff_outer",
+     "states": "encloses (outer)"
+    }
+   ],
+   "status": "proven",
+   "tests": [
+    "tests/global/oracle/test_lean_con_poly_zono_queries.cpp"
+   ],
+   "rows": [
+    "contSet/conPolyZono/minkDiff"
    ]
   },
   "conPolyZono.mtimes": {
@@ -1138,6 +1229,7 @@
    ],
    "status": "proven",
    "tests": [
+    "tests/global/oracle/test_lean_con_poly_zono_queries.cpp",
     "tests/global/oracle/test_lean_polytope_conversions.cpp"
    ],
    "rows": []
@@ -6549,7 +6641,8 @@
    "status": "proven",
    "note": "the handler runs `Float.Interval.vPolytope`; `Float.Interval.vPolytope_contains` states what a sound result is",
    "tests": [
-    "tests/global/oracle/test_lean_interval_project_vertices.cpp"
+    "tests/global/oracle/test_lean_interval_project_vertices.cpp",
+    "tests/global/oracle/test_lean_polytope_conversions.cpp"
    ],
    "rows": [
     "contSet/contSet/vertices",
@@ -13912,7 +14005,9 @@
     "tests/global/oracle/test_lean_polytope_conversions.cpp"
    ],
    "rows": [
-    "contSet/polytope/polyZonotope"
+    "contSet/conZonotope/polyZonotope",
+    "contSet/polytope/polyZonotope",
+    "contSet/zonoBundle/polyZonotope"
    ]
   },
   "polytope.programs": {
@@ -19778,6 +19873,37 @@
     "contSet/contSet/quadMap": {
      "ops": [
       "conPolyZono.quadMap"
+     ],
+     "certified": true
+    }
+   }
+  },
+  "tests/global/oracle/test_lean_con_poly_zono_queries.cpp": {
+   "ops": [
+    "capsule.conPolyZono",
+    "conPolyZono.isIntersecting",
+    "conPolyZono.minkDiff",
+    "conPolyZono.minkDiffV",
+    "conPolyZono.zonotope"
+   ],
+   "certified": true,
+   "rows": {
+    "contSet/capsule/conPolyZono": {
+     "ops": [
+      "capsule.conPolyZono"
+     ],
+     "certified": true
+    },
+    "contSet/conPolyZono/isIntersecting_": {
+     "ops": [
+      "conPolyZono.isIntersecting"
+     ],
+     "certified": true
+    },
+    "contSet/conPolyZono/minkDiff": {
+     "ops": [
+      "conPolyZono.minkDiff",
+      "conPolyZono.minkDiffV"
      ],
      "certified": true
     }
@@ -26436,6 +26562,7 @@
     "conPolyZono.interval",
     "conPolyZono.zonotope",
     "conZonotope.interval",
+    "interval.vertices",
     "interval.zonotope",
     "polyZonotope.constructor",
     "polyZonotope.dim",
@@ -26448,6 +26575,12 @@
    ],
    "certified": true,
    "rows": {
+    "contSet/conZonotope/polyZonotope": {
+     "ops": [
+      "polytope.polyZonotope"
+     ],
+     "certified": true
+    },
     "contSet/polytope/conPolyZono": {
      "ops": [
       "polytope.conPolyZono"
@@ -26461,6 +26594,12 @@
      "certified": true
     },
     "contSet/polytope/polyZonotope": {
+     "ops": [
+      "polytope.polyZonotope"
+     ],
+     "certified": true
+    },
+    "contSet/zonoBundle/polyZonotope": {
      "ops": [
       "polytope.polyZonotope"
      ],

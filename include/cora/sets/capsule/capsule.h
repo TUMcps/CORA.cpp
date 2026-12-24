@@ -68,6 +68,7 @@ class Rng;
 
 namespace cora::sets {
 
+class ConPolyZono;
 class Ellipsoid;
 class Polytope;
 
@@ -123,6 +124,9 @@ class Capsule : public ContSet {
     /// The capsule that holds a zonotope: the interval enclosure of the zonotope in the basis of
     /// the left singular vectors of [-G, G], as a capsule, rotated back. Not a batch.
     explicit Capsule(const Zonotope &Z);
+
+    /// The same set as a constrained polynomial zonotope: the segment plus the ball. Not a batch.
+    ConPolyZono con_poly_zono() const;
 
     /// The ellipsoid of the capsule without a generator, the ball of radius r around c; a generator
     /// needs the union of two ellipsoids, Error::no_exact_alg ("exact") or Error::not_supported

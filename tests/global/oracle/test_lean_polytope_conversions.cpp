@@ -5,7 +5,8 @@
 // zonotope of a vertex form, bit for bit at nearest. The conversions are called by their
 // constructors, which are the methods con_zonotope, con_poly_zono and poly_zonotope. Random
 // polytopes with equality rows too; vertex forms of one to seven vertices in convex position, so
-// that every vertex is extreme. The oracle's factors are numbered anew.
+// that every vertex is extreme. A constrained zonotope and a bundle are compared through the
+// vertices CORA.cpp computes for them. The oracle's factors are numbered anew.
 
 // Authors:       Claude Sonnet 5.6
 // Written:       24-December-2026
@@ -15,6 +16,8 @@
 // ORACLE: contSet/@polytope/conZonotope.m
 // ORACLE: contSet/@polytope/conPolyZono.m
 // ORACLE: contSet/@polytope/polyZonotope.m
+// ORACLE: contSet/@conZonotope/polyZonotope.m
+// ORACLE: contSet/@zonoBundle/polyZonotope.m
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
@@ -30,6 +33,8 @@
 #include "cora/sets/interval/interval.h"
 #include "cora/sets/poly_zonotope/poly_zonotope.h"
 #include "cora/sets/polytope/polytope.h"
+#include "cora/sets/zono_bundle/zono_bundle.h"
+#include "cora/sets/zonotope/zonotope.h"
 #include "oracle_testing.h"
 #include "testing.h"
 
@@ -78,6 +83,14 @@ void aux_vertices(const Tensor &V) {
     oracle::check_renamed(PolyZonotope(P), reply.get<lean::PolyZonotope>("P"));
 }
 
+/// The polynomial zonotope of a set that goes through its vertices: the oracle's of the vertices
+/// CORA.cpp computes.
+void aux_through_vertices(const PolyZonotope &pz, const Polytope &P) {
+    const lean::Reply reply =
+        lean::ask("polytope.polyZonotope", {{"P", lean::Polytope(Polytope(P.vertices()))}});
+    oracle::check_renamed(pz, reply.get<lean::PolyZonotope>("P"));
+}
+
 } // namespace
 
 
@@ -109,6 +122,16 @@ int main() {
                 circle.push_back(std::sin(angle));
             }
             aux_vertices(Tensor::from_data(circle, {k, 2}));
+        }
+    });
+    oracle::run("throughVerticesConversions", [](oracle::Random &rnd) {
+        for (int64_t n = 1; n <= 3; ++n) {
+            const ConZonotope cz(rnd.matrix(1, n).squeeze(0), rnd.matrix(n + 2, n),
+                                 rnd.matrix(1, n + 2), Tensor::zeros({1}));
+            aux_through_vertices(PolyZonotope(cz), cz.polytope());
+            const Zonotope Z(Tensor::zeros({n}), rnd.matrix(n + 1, n));
+            const ZonoBundle bundle({Z, Z + rnd.matrix(1, n).squeeze(0) * 0.1});
+            aux_through_vertices(PolyZonotope(bundle), bundle.polytope());
         }
     });
     return test::finish("lean polytope conversions");

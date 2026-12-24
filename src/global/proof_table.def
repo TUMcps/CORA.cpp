@@ -36,7 +36,7 @@
 #define PROOF_ALGORITHM(...)
 #endif
 
-PROOF_COMMIT("ff0f9e9fdb681b86ebb17839a7d7ae895c6e508c")
+PROOF_COMMIT("7179630d6a78614e39ba24becadf2999ce61c93f")
 
 // the oracle operations: name, status, reason, theorems, what a proven one is restricted to
 PROOF_OP(
@@ -65,6 +65,7 @@ PROOF_OP(
     "toSet_iff` is about the field, not a computation",
     "",
     "")
+PROOF_OP("capsule.conPolyZono", proven, "", "CORALean.Float.Capsule.conPolyZono_contains", "")
 PROOF_OP("capsule.contains", proven, "", "CORALean.Float.Capsule.containsPoint_sound", "")
 PROOF_OP(
     "capsule.convHull",
@@ -147,8 +148,22 @@ PROOF_OP(
     "outer",
     "")
 PROOF_OP("conPolyZono.interval", proven, "", "CORALean.Float.ConPolyZono.interval_contains", "")
+PROOF_OP(
+    "conPolyZono.isIntersecting",
+    proven,
+    "",
+    "CORALean.Float.step_disjointRows_sound;CORALean.Float.step_zonoBound_le;CORALean.Float."
+    "ConPolyZono.polyZonotope_contains",
+    "only the answer false is a proof")
 PROOF_OP("conPolyZono.isequal", proven, "", "CORALean.Float.ConPolyZono.isequal_sound", "")
 PROOF_OP("conPolyZono.linComb", proven, "", "CORALean.Float.ConPolyZono.linComb_outer", "")
+PROOF_OP("conPolyZono.minkDiff", proven, "", "CORALean.Float.ConPolyZono.minkDiff_outer", "")
+PROOF_OP(
+    "conPolyZono.minkDiffV",
+    proven,
+    "",
+    "CORALean.Float.ConPolyZono.minkDiffV_outer;CORALean.Float.ConPolyZono.minkDiff_outer",
+    "")
 PROOF_OP(
     "conPolyZono.mtimes",
     proven,
@@ -2211,15 +2226,15 @@ PROOF_OP(
     proven,
     "",
     "CORALean.Float.HPolytope.conPolyZonoBox_contains",
-    "encloses P with the box B; a certificate for P when B holds P, which the theorem does not "
-    "check")
+    "certified for P and B, the caller's box; CORA.cpp takes B = Polytope::interval, whose row "
+    "contSet/polytope/interval certifies that B holds P")
 PROOF_OP(
     "polytope.conZonotopeBox",
     proven,
     "",
     "CORALean.Float.HPolytope.conZonotopeBox_contains",
-    "encloses P with the box B; a certificate for P when B holds P, which the theorem does not "
-    "check")
+    "certified for P and B, the caller's box; CORA.cpp takes B = Polytope::interval, whose row "
+    "contSet/polytope/interval certifies that B holds P")
 PROOF_OP("polytope.contains", proven, "", "CORALean.Float.step_containsRows_sound", "")
 PROOF_OP("polytope.containsPoint", proven, "", "CORALean.Float.HPolytope.containsPoint_sound", "")
 PROOF_OP("polytope.convHull", proven, "", "CORALean.Float.VPolytope.convHull_outer", "")
@@ -3408,6 +3423,7 @@ PROOF_ROW(
     "smooth on the run")
 PROOF_ROW("contSet/affine/affine", "", "taylm.affine", "")
 PROOF_ROW("contSet/capsule/center", "", "capsule.center", "")
+PROOF_ROW("contSet/capsule/conPolyZono", "", "capsule.conPolyZono", "")
 PROOF_ROW("contSet/capsule/contains_", "", "capsule.contains", "")
 PROOF_ROW("contSet/capsule/convHull_", "", "capsule.convHull", "")
 PROOF_ROW("contSet/capsule/empty", "", "capsule.empty", "")
@@ -3462,6 +3478,11 @@ PROOF_ROW(
 PROOF_ROW("contSet/conPolyZono/exactPlus", "", "conPolyZono.exactPlus", "")
 PROOF_ROW("contSet/conPolyZono/getSubset", "", "conPolyZono.getSubset", "")
 PROOF_ROW("contSet/conPolyZono/interval", "", "conPolyZono.interval", "")
+PROOF_ROW(
+    "contSet/conPolyZono/isIntersecting_",
+    "",
+    "conPolyZono.isIntersecting",
+    "only the answer false is certified (disjoint)")
 PROOF_ROW("contSet/conPolyZono/isequal", "", "conPolyZono.isequal", "")
 PROOF_ROW(
     "contSet/conPolyZono/lift_",
@@ -3472,6 +3493,12 @@ PROOF_ROW(
     "conPolyZono.reduce",
     "")
 PROOF_ROW("contSet/conPolyZono/linComb", "", "conPolyZono.linComb", "")
+PROOF_ROW(
+    "contSet/conPolyZono/minkDiff",
+    "",
+    "conPolyZono.minkDiff conPolyZono.minkDiffV",
+    "an enclosure, the difference itself for a convex minuend only; for a polytope, "
+    "constrained zonotope or bundle relative to its computed vertices")
 PROOF_ROW("contSet/conPolyZono/mtimes", "", "conPolyZono.mtimes", "")
 PROOF_ROW(
     "contSet/conPolyZono/origin",
@@ -3545,6 +3572,11 @@ PROOF_ROW("contSet/conZonotope/lift_", "", "conZonotope.lift", "")
 PROOF_ROW("contSet/conZonotope/mtimes", "", "conZonotope.mtimes", "")
 PROOF_ROW("contSet/conZonotope/origin", "", "conZonotope.origin", "")
 PROOF_ROW("contSet/conZonotope/plus", "", "conZonotope.plus", "")
+PROOF_ROW(
+    "contSet/conZonotope/polyZonotope",
+    "",
+    "polytope.polyZonotope",
+    "relative to the vertices of the polytope, computed without a certificate")
 PROOF_ROW(
     "contSet/conZonotope/priv_ksi_iterative",
     "",
@@ -4088,13 +4120,15 @@ PROOF_ROW(
     "contSet/polytope/conPolyZono",
     "",
     "polytope.conPolyZono",
-    "with the interval hull as box; the constrained zonotope of \"exact:supportFunc\"")
+    "the certificate is for P and the box B = Polytope::interval, which contSet/polytope/"
+    "interval certifies to hold P")
 PROOF_ROW(
     "contSet/polytope/conZonotope",
     "",
     "polytope.conZonotopeBox",
-    "method \"exact:supportFunc\" (the default) with the interval hull as box; "
-    "\"exact:vertices\" has no certificate")
+    "method \"exact:supportFunc\" (the default; \"exact:vertices\" has no certificate): the "
+    "certificate is for P and the box B = Polytope::interval, which contSet/polytope/interval "
+    "certifies to hold P")
 PROOF_ROW("contSet/polytope/constraints", "", "interval.polytope polytope.and", "")
 PROOF_ROW("contSet/polytope/contains_", "", "polytope.contains polytope.containsPoint", "")
 PROOF_ROW("contSet/polytope/convHull_", "", "polytope.convHull", "")
@@ -4118,7 +4152,7 @@ PROOF_ROW(
     "contSet/polytope/polyZonotope",
     "",
     "polytope.polyZonotope",
-    "for a vertex form (relative to its vertices); the vertices of a halfspace form are "
+    "relative to the vertices: those of a vertex form; the vertices of a halfspace form are "
     "computed without a certificate")
 PROOF_ROW("contSet/polytope/polytope", "", "interval.polytope", "")
 PROOF_ROW("contSet/polytope/priv_compact_2D", "", "polytope.keepRows", "")
@@ -4239,6 +4273,11 @@ PROOF_ROW("contSet/zonoBundle/lift_", "", "zonoBundle.lift", "")
 PROOF_ROW("contSet/zonoBundle/mtimes", "", "zonoBundle.mtimes", "")
 PROOF_ROW("contSet/zonoBundle/origin", "", "zonoBundle.origin", "")
 PROOF_ROW("contSet/zonoBundle/plus", "", "zonoBundle.plus", "")
+PROOF_ROW(
+    "contSet/zonoBundle/polyZonotope",
+    "",
+    "polytope.polyZonotope",
+    "relative to the vertices of the polytope, computed without a certificate")
 PROOF_ROW("contSet/zonoBundle/polytope", "", "zonoBundle.polytope", "")
 PROOF_ROW("contSet/zonoBundle/project", "", "zonoBundle.project", "")
 PROOF_ROW("contSet/zonoBundle/quadMap", "", "zonoBundle.quadMapCora", "")
@@ -6867,6 +6906,7 @@ PROOF_FILE("src/nn/train/train.cpp", "nn/neuralNetwork/train")
 PROOF_FILE("src/sets/capsule/ball_radius.cpp", "contSet/capsule/radius")
 PROOF_FILE("src/sets/capsule/capsule.cpp", "contSet/capsule/capsule")
 PROOF_FILE("src/sets/capsule/center.cpp", "contSet/capsule/center")
+PROOF_FILE("src/sets/capsule/con_poly_zono.cpp", "contSet/capsule/conPolyZono")
 PROOF_FILE("src/sets/capsule/contains.cpp", "contSet/capsule/contains_")
 PROOF_FILE("src/sets/capsule/convex_hull.cpp", "contSet/capsule/convHull_")
 PROOF_FILE(
@@ -6923,12 +6963,14 @@ PROOF_FILE(
     "src/sets/con_poly_zono/interval.cpp",
     "contSet/conPolyZono/interval contSet/conPolyZono/supportFunc_")
 PROOF_FILE("src/sets/con_poly_zono/is_full_dim.cpp", "contSet/conPolyZono/isFullDim")
+PROOF_FILE("src/sets/con_poly_zono/is_intersecting.cpp", "contSet/conPolyZono/isIntersecting_")
 PROOF_FILE("src/sets/con_poly_zono/isequal.cpp", "contSet/conPolyZono/isequal")
 PROOF_FILE(
     "src/sets/con_poly_zono/lift.cpp",
     "contSet/conPolyZono/lift_ contSet/conPolyZono/project")
 PROOF_FILE("src/sets/con_poly_zono/linear_combination.cpp", "contSet/conPolyZono/linComb")
 PROOF_FILE("src/sets/con_poly_zono/linear_map.cpp", "contSet/conPolyZono/mtimes")
+PROOF_FILE("src/sets/con_poly_zono/mink_diff.cpp", "contSet/conPolyZono/minkDiff")
 PROOF_FILE("src/sets/con_poly_zono/origin.cpp", "contSet/conPolyZono/origin")
 PROOF_FILE("src/sets/con_poly_zono/plus.cpp", "contSet/conPolyZono/plus")
 PROOF_FILE("src/sets/con_poly_zono/polytope.cpp", "contSet/conPolyZono/polytope")
