@@ -121,7 +121,7 @@ Json aux_layer(const NnLayer &layer, std::string &dtype) {
             j.set("k", int64_t(30));
         }
         j.set("p", int64_t(60));
-    } else if (layer.kind == "conv") {
+    } else if (layer.kind == "conv" || layer.kind == "convTranspose") {
         // the geometry, then the kernel and the bias
         const Tensor K(layer.W), b(layer.b);
         dtype = K.dtype();
@@ -152,8 +152,43 @@ Json aux_layer(const NnLayer &layer, std::string &dtype) {
     return j;
 }
 
-// A graph layer in wire form, and the dtype of its weights.
-Json aux_graph_layer(const NnGraphLayer &layer, std::string &dtype) {
+// The oracle's reply for the layer on the polynomial zonotope.
+Reply aux_poly_reply(const NnLayer &layer, const PolyZonotope &P) {
+    std::string dtype;
+    const Json j = aux_layer(layer, dtype);
+    return ask("nnLayer.evaluatePolyZonotope",
+               {{"layer", Wire(j, dtype)}, {"P", P}, {"errorForm", std::string("GI")}});
+}
+
+// A convolution or its transpose, whose image (channels, height, width) is the field `image`.
+NnLayer aux_conv(const std::string &kind, const cora::Tensor &kernel, const cora::Tensor &bias,
+                 const std::string &image, const std::vector<int64_t> &size,
+                 const Conv2dOptions &spec) {
+    NnLayer layer;
+    layer.kind = kind;
+    const std::vector<int64_t> &s = kernel.shape();
+    layer.W = kernel.reshape({s[0], s[1] * s[2] * s[3]});
+    layer.b = bias.reshape({bias.numel(), 1});
+    // the geometry as lists of integers
+    const auto ints = [](const auto &v) {
+        Json a = Json::array();
+        for (const int64_t x : v) {
+            a.push(x);
+        }
+        return a;
+    };
+    layer.geometry = Json::object();
+    layer.geometry.set("kshape", ints(std::vector<int64_t>{s[2], s[3]}))
+        .set(image, ints(size))
+        .set("stride", ints(spec.stride))
+        .set("dilation", ints(spec.dilation))
+        .set("pads", ints(spec.pads))
+        .set("groups", spec.groups);
+    return layer;
+}
+
+// A graph layer in wire form, and the dtype of its weights; at a point it has no error to place.
+Json aux_graph_layer(const NnGraphLayer &layer, std::string &dtype, bool point) {
     const Tensor W(layer.W);
     dtype = W.dtype();
     Json j = Json::object();
@@ -174,7 +209,11 @@ Json aux_graph_layer(const NnGraphLayer &layer, std::string &dtype) {
         }
         j.set("residuals", residuals);
     }
-    j.set("activation", layer.activation).set("slots", layer.slots);
+    j.set("activation", layer.activation);
+    if (point) {
+        return j;
+    }
+    j.set("slots", layer.slots);
     // a product's line takes CORA.cpp's square root (the precision of nnLayer.productLine)
     if (layer.activation == "product") {
         j.set("p", int64_t(60));
@@ -183,11 +222,11 @@ Json aux_graph_layer(const NnGraphLayer &layer, std::string &dtype) {
 }
 
 // The layers of a graph network on the wire.
-Wire aux_graph(const std::vector<NnGraphLayer> &layers) {
+Wire aux_graph(const std::vector<NnGraphLayer> &layers, bool point = false) {
     std::string dtype;
     Json list = Json::array();
     for (const NnGraphLayer &layer : layers) {
-        list.push(aux_graph_layer(layer, dtype));
+        list.push(aux_graph_layer(layer, dtype, point));
     }
     return {list, dtype};
 }
@@ -249,12 +288,42 @@ Json aux_chain(const NeuralNetwork &nn, std::string &dtype, bool graph = false) 
     return list;
 }
 
-// The network and the property (A flat by polytope) as the verify ops take them.
+// The rows of each polytope: all but those of an infinite b, which fill up the shorter polytopes.
+std::vector<std::vector<int64_t>> aux_real_rows(const NnProperty &property) {
+    const int64_t P = property.b.shape()[0], K = property.b.shape()[1];
+    const std::vector<double> b = property.b.data();
+    std::vector<std::vector<int64_t>> rows(static_cast<std::size_t>(P));
+    for (int64_t j = 0; j < P * K; ++j) {
+        if (std::isfinite(b[std::size_t(j)])) {
+            rows[std::size_t(j / K)].push_back(j % K);
+        }
+    }
+    return rows;
+}
+
+// The network and the property as the verify ops take them; own_rows: each polytope's rows alone.
 std::vector<Operand> aux_problem(const NeuralNetwork &nn, const NnProperty &property,
-                                 std::string &dtype) {
+                                 std::string &dtype, bool own_rows = false) {
     const Json chain = aux_chain(nn, dtype, true);
     const int64_t P = property.A.shape()[0], K = property.A.shape()[1];
     const int64_t m = property.A.shape()[2];
+    // the rows one after the other
+    std::vector<int64_t> counts, flat;
+    for (const std::vector<int64_t> &rows : aux_real_rows(property)) {
+        for (const int64_t k : rows) {
+            flat.push_back(int64_t(counts.size()) * K + k);
+        }
+        counts.push_back(int64_t(rows.size()));
+    }
+    if (own_rows && int64_t(flat.size()) < P * K) {
+        return {{"layers", Wire(chain, dtype)},
+                {"lo", Tensor(property.lo)},
+                {"hi", Tensor(property.hi)},
+                {"A", Tensor(property.A.reshape({P * K, m}).take(flat, 0))},
+                {"b", aux_column(property.b.reshape({P * K}).take(flat, 0))},
+                {"K", counts},
+                {"cases", property.poly_case}};
+    }
     return {{"layers", Wire(chain, dtype)}, {"lo", Tensor(property.lo)},
             {"hi", Tensor(property.hi)},    {"A", Tensor(property.A.reshape({P * K, m}))},
             {"b", aux_column(property.b)},  {"K", K},
@@ -265,7 +334,9 @@ std::vector<Operand> aux_problem(const NeuralNetwork &nn, const NnProperty &prop
 // Guides on the wire ------------------------------------------------------------------------------
 
 // relu-bab's guides, an object per search.
-CORA_FROM_NUMBERS Json aux_relu_guides(const std::vector<nn::NnReluBabGuide> &guides) {
+CORA_FROM_NUMBERS Json aux_relu_guides(const std::vector<nn::NnReluBabGuide> &guides,
+                                       const NnProperty &property) {
+    const std::vector<std::vector<int64_t>> real = aux_real_rows(property);
     const auto column = [](const std::vector<double> &v) {
         return Tensor(cora::Tensor::from_data(v, {int64_t(v.size()), 1})).to_json();
     };
@@ -285,8 +356,8 @@ CORA_FROM_NUMBERS Json aux_relu_guides(const std::vector<nn::NnReluBabGuide> &gu
             for (const bool side : n.path) {
                 path.push(Json(side));
             }
-            for (const std::vector<double> &row : n.rows) {
-                rows.push(column(row));
+            for (const int64_t k : real[std::size_t(g.polytope)]) {
+                rows.push(column(n.rows[std::size_t(k)]));
             }
             nodes.push(Json::object().set("path", path).set("rows", rows));
         }
@@ -418,27 +489,13 @@ NnLayer NnLayer::square() {
 // a convolution: the kernel as a matrix (out, C / groups * kh * kw) and its geometry
 NnLayer NnLayer::conv(const cora::Tensor &kernel, const cora::Tensor &bias,
                       const std::vector<int64_t> &input, const Conv2dOptions &spec) {
-    NnLayer layer;
-    layer.kind = "conv";
-    const std::vector<int64_t> &s = kernel.shape();
-    layer.W = kernel.reshape({s[0], s[1] * s[2] * s[3]});
-    layer.b = bias.reshape({bias.numel(), 1});
-    // the geometry as lists of integers
-    const auto ints = [](const auto &v) {
-        Json a = Json::array();
-        for (const int64_t x : v) {
-            a.push(x);
-        }
-        return a;
-    };
-    layer.geometry = Json::object();
-    layer.geometry.set("kshape", ints(std::vector<int64_t>{s[2], s[3]}))
-        .set("input", ints(input))
-        .set("stride", ints(spec.stride))
-        .set("dilation", ints(spec.dilation))
-        .set("pads", ints(spec.pads))
-        .set("groups", spec.groups);
-    return layer;
+    return aux_conv("conv", kernel, bias, "input", input, spec);
+}
+
+// the transpose of ONNX's Conv, by the geometry of that Conv
+NnLayer NnLayer::conv_transpose(const cora::Tensor &kernel, const cora::Tensor &bias,
+                                const std::vector<int64_t> &output, const Conv2dOptions &spec) {
+    return aux_conv("convTranspose", kernel, bias, "output", output, spec);
 }
 
 // an activation with a line of its own: no weights, the line's depths on the wire
@@ -550,6 +607,26 @@ NnPlanes product_planes(const cora::Tensor &c, const cora::Tensor &G, const cora
     return {r.get<Tensor>("slopeA"), r.get<Tensor>("slopeB"), r.get<Tensor>("offset")};
 }
 
+std::pair<Tensor, Tensor> product_backward(const cora::Tensor &c, const cora::Tensor &G,
+                                           const cora::Tensor &dr, const cora::Tensor &l,
+                                           const cora::Tensor &u, const cora::Tensor &Lambda,
+                                           const cora::Tensor &mix, const cora::Tensor &side) {
+    // the zonotope and the root's steps as product_line, the constant zero
+    std::vector<Operand> args{
+        {"Z", Zonotope(c, G)},      {"p", int64_t(60)},
+        {"l", Tensor(l)},           {"u", Tensor(u)},
+        {"Lambda", Tensor(Lambda)}, {"c", Tensor(c.zeros_like({Lambda.shape()[0], 1}))}};
+    if (dr.defined()) {
+        args.push_back({"dr", Tensor(dr)});
+    }
+    if (mix.defined()) {
+        args.push_back({"mix", Tensor(mix)});
+        args.push_back({"side", Tensor(side)});
+    }
+    const Reply r = ask("nnLayer.productBackward", args);
+    return {r.get<Tensor>("Lambda"), r.get<Tensor>("c")};
+}
+
 NnSoftmaxLine softmax_upper_line(const cora::Tensor &W, const cora::Tensor &b,
                                  const cora::Tensor &l, const cora::Tensor &u,
                                  const cora::Tensor &ld, const cora::Tensor &ud) {
@@ -654,11 +731,13 @@ Zonotope evaluate_layer(const NnLayer &layer, const Zonotope &Z, const std::stri
 
 // the layer "poly" on the polynomial zonotope, its errors as independent generators
 PolyZonotope evaluate_layer(const NnLayer &layer, const PolyZonotope &P) {
-    std::string dtype;
-    const Json j = aux_layer(layer, dtype);
-    return ask("nnLayer.evaluatePolyZonotope",
-               {{"layer", Wire(j, dtype)}, {"P", P}, {"errorForm", std::string("GI")}})
-        .get<PolyZonotope>("P");
+    return aux_poly_reply(layer, P).get<PolyZonotope>("P");
+}
+
+// the range of the inputs, the same for every kind of activation
+std::pair<cora::Tensor, cora::Tensor> input_range(const PolyZonotope &P) {
+    const Reply r = aux_poly_reply(NnLayer::relu(), P);
+    return {r.get<Tensor>("l").gather(), r.get<Tensor>("u").gather()};
 }
 
 // the layers in order on the zonotope
@@ -729,6 +808,16 @@ Zonotope evaluate_graph(const std::vector<NnGraphLayer> &layers, const Zonotope 
         .get<Zonotope>("Z");
 }
 
+
+// The networks at a point -------------------------------------------------------------------------
+
+// the outputs at the point as an interval
+Interval evaluate_point(const std::vector<NnGraphLayer> &layers, const cora::Tensor &x) {
+    return ask("neuralNetwork.evaluatePoint",
+               {{"layers", aux_graph(layers, true)}, {"x", aux_column(x)}})
+        .get<Interval>("Y");
+}
+
 // the box checked by one zonotope of its moved inputs
 bool root_check(const std::vector<NnGraphLayer> &layers, const cora::Tensor &lo,
                 const cora::Tensor &hi, const cora::Tensor &A, const cora::Tensor &b, int64_t K,
@@ -741,6 +830,33 @@ bool root_check(const std::vector<NnGraphLayer> &layers, const cora::Tensor &lo,
                                            {"K", K},
                                            {"verified_margin", margin}})
         .get<bool>("verified");
+}
+
+// the check of a point: its box and its output's polytope
+bool is_counterexample(const std::vector<NnGraphLayer> &layers, const cora::Tensor &x,
+                       const cora::Tensor &lo, const cora::Tensor &hi, const cora::Tensor &A,
+                       const cora::Tensor &b, int64_t K, const std::vector<int64_t> &cases) {
+    return ask("neuralNetwork.isCounterexample", {{"layers", aux_graph(layers, true)},
+                                                  {"x", aux_column(x)},
+                                                  {"lo", Tensor(lo)},
+                                                  {"hi", Tensor(hi)},
+                                                  {"A", Tensor(A)},
+                                                  {"b", Tensor(b)},
+                                                  {"K", K},
+                                                  {"cases", cases}})
+        .get<bool>("value");
+}
+
+// the boxes of the bounds and of the search, and the chunks
+NnCases verify_cases(const cora::Tensor &lo, const cora::Tensor &hi, int64_t K,
+                     const std::vector<int64_t> &cases, int64_t max_rows) {
+    const Reply r = ask("neuralNetwork.verifyCases", {{"lo", Tensor(lo)},
+                                                      {"hi", Tensor(hi)},
+                                                      {"K", K},
+                                                      {"cases", cases},
+                                                      {"max_rows", max_rows}});
+    return {r.get<Tensor>("lo"), r.get<Tensor>("hi"), r.get<Tensor>("search_lo"),
+            r.get<Tensor>("search_hi"), r.get<std::vector<std::vector<int64_t>>>("chunks")};
 }
 
 
@@ -1400,7 +1516,7 @@ NnReluBabRun verify_relu_bab(const NeuralNetwork &nn, const NnProperty &property
                              const std::vector<nn::NnReluBabGuide> &guides) {
     // the network, the property and the options of relu-bab and of CROWN's bounds at the root
     std::string dtype;
-    std::vector<Operand> args = aux_problem(nn, property, dtype);
+    std::vector<Operand> args = aux_problem(nn, property, dtype, true);
     const int64_t steps = std::max<int64_t>(1, o.relu_bab_crown_iterations);
     args.insert(args.end(), {{"verified_margin", o.verified_margin},
                              {"backward_bound", o.backward_bound},
@@ -1415,7 +1531,7 @@ NnReluBabRun verify_relu_bab(const NeuralNetwork &nn, const NnProperty &property
     if (std::isfinite(gens)) {
         args.push_back({"relu_bab_init_gens", int64_t(gens)});
     }
-    args.push_back({"guides", Wire(aux_relu_guides(guides), dtype)});
+    args.push_back({"guides", Wire(aux_relu_guides(guides, property), dtype)});
     args.push_back({"trace", true});
     // the verdict, the counts and the bound of every node
     const Reply r = ask("neuralNetwork.verifyReluBab", args);

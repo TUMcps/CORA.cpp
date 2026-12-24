@@ -197,7 +197,6 @@ struct Layer {
 
   private:
     Tensor aux_product(const Tensor &x, bool absolute, bool transposed) const;
-    Tensor aux_windows(const Tensor &x, bool absolute, bool transposed) const;
 };
 
 /// The pairs (linear map, activation) that a network stores: the layers with their activations,

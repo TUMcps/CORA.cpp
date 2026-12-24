@@ -18,7 +18,7 @@
 // Last update:   21-December-2026
 // Reviewed:      ---
 
-// CORA.cpp: coracpp/neuralNetwork/verify_loop
+// ORACLE: coracpp/neuralNetwork/verify_loop
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 

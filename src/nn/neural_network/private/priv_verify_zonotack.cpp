@@ -430,7 +430,7 @@ std::string ConZonotopeBounding::branch_and_bound(NnProblem &problem, double dea
     stats["queue_peak"] = double(queue_peak);
     stats["iterations"] = double(iteration);
     // the verdict: no set left (nor one beyond the float range, dropped unresolved) is unsat
-    stats["verified_sets"] = double(verified);
+    stats["verified_sets"] += double(verified);
     if (unresolved > 0) {
         stats["out_of_range_sets"] = double(unresolved);
     }
@@ -1243,12 +1243,6 @@ std::vector<int64_t> priv_rows_of(const std::vector<int64_t> &flat, int64_t cols
     }
     // 3. the rows
     return rows;
-}
-
-// the one-hot rows (..., k, n) of the indices idx (..., k).
-Tensor priv_onehot(const Tensor &idx, int64_t n) {
-    // 1. the indices equal to each column index
-    return idx.expand_dims(-1).equal(idx.arange_like(n).reshape({1, 1, n}));
 }
 
 
