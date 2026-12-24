@@ -38,7 +38,7 @@
 
 // Authors:       Claude Opus 5.5
 // Written:       22-November-2026
-// Last update:   14-December-2026
+// Last update:   24-December-2026
 // Reviewed:      ---
 
 // CORA authors: Tobias Ladner, Lukas Koller
@@ -112,6 +112,7 @@ Tensor aux_conv_t(const Tensor &Y, const LinearPlan &p, const Tensor &K) {
         return Y.matmul(
             aux_conv(Y.eye_like(p.cin * p.pixels_in), p, K.matrix_transpose()).matrix_transpose());
     }
+    // eigen and torch: fewer products, a sum in another order
     const Tensor cols = K.matmul(Y.reshape({N, p.cout, P})).reshape({N, p.cin, KK * P});
     return aux_gather(cols, p.col2im)
         .reshape({N, p.cin, p.pixels_in, p.fold})
@@ -196,17 +197,6 @@ void aux_check_inputs(const Tensor &bias, const std::vector<int64_t> &output) {
 void aux_check_inputs(const Layer &self) {
     if (!(self.conv_pixels(true) > 0)) {
         CORA_FAIL(Error::wrong_value, std::string("the layer is no convolution"));
-    }
-}
-
-/// Raises if the inputs of Layer::aux_windows are wrong.
-void aux_check_inputs(const std::vector<int64_t> &shape, const LinearPlan &p, bool transposed) {
-    const int64_t B = p.windows, from = transposed ? p.out : p.in;
-    if (!((shape.size() == 2 || shape.size() == 3) && shape[0] == B && shape.back() == from)) {
-        CORA_FAIL(Error::dimension_mismatch, "the rows of " + std::to_string(B) +
-                                                 " windows need the shape (" + std::to_string(B) +
-                                                 ", ..., " + std::to_string(from) + "), got " +
-                                                 shape_text(shape));
     }
 }
 
@@ -617,18 +607,7 @@ Tensor Layer::aux_product(const Tensor &x, bool absolute, bool transposed_) cons
 }
 
 
-// The products of the windows ---------------------------------------------------------------------
-
-Tensor Layer::aux_windows(const Tensor &x, bool absolute, bool transposed) const {
-    // check inputs
-    InputChecks checks;
-    if (checks.on()) {
-        aux_check_inputs(x.shape(), *plan, transposed);
-    }
-
-    // 1. the rows of each window through the convolution or the gather of all windows
-    return aux_windows_product(*plan, x, absolute, transposed);
-}
+// The copy on another dtype or device -------------------------------------------------------------
 
 Layer Layer::to(DType dtype, const std::string &device) const {
     // check inputs
