@@ -137,17 +137,6 @@ class Taylm {
     /// The model itself.
     Taylm uplus() const { return *this; }
 
-    /// n empty models in n variables: no terms, the remainder [1, 0].
-    static std::vector<Taylm> empty(int64_t n);
-
-    /// Whether the models are proven to be "emptySet" or "point" (tol, default 0).
-    static bool representsa(const std::vector<Taylm> &T, const std::string &type,
-                            Tol tol = std::nullopt);
-
-    /// An "upper" (default) or "lower" bound of dir' x over the models.
-    static double support_function(const std::vector<Taylm> &T, const Tensor &dir,
-                                   const std::string &type = "upper");
-
 
     // Conversions ---------------------------------------------------------------------------------
 
@@ -192,6 +181,9 @@ class Taylm {
 
     /// The value of the expression f on the models x (one per variable of f): an enclosure of
     /// its range over the variables' box, where the dependency stays as far as f is
+    /// n empty models in n variables: no terms, the remainder [1, 0].
+    static std::vector<Taylm> empty(int64_t n);
+
     /// polynomial.
     static Taylm evaluate(const tensor::Expr &f, const std::vector<Taylm> &x);
 
@@ -258,6 +250,10 @@ class Taylm {
     /// substitution a_i = mid_i + rad_i b_i.
     Taylm reexpand(const Interval &I) const;
 
+    /// Whether the models are proven to be "emptySet" or "point" (tol, default 0).
+    static bool representsa(const std::vector<Taylm> &T, const std::string &type,
+                            Tol tol = std::nullopt);
+
     /// The sine, an enclosure.
     Taylm sin() const;
 
@@ -269,6 +265,10 @@ class Taylm {
 
     /// The sum of models of the same variables.
     static Taylm sum(const std::vector<Taylm> &T);
+
+    /// An "upper" (default) or "lower" bound of dir' x over the models.
+    static double support_function(const std::vector<Taylm> &T, const Tensor &dir,
+                                   const std::string &type = "upper");
 
     /// The tangent, an enclosure; the range of the model holds no pole of the tangent.
     Taylm tan() const;

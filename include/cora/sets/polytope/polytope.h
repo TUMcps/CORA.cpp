@@ -240,13 +240,13 @@ class Polytope : public ContSet {
     ConZonotope con_zonotope(const std::string &method = "exact:supportFunc",
                              const std::optional<Interval> &box = std::nullopt) const;
 
-    /// The same set as a level set of its rows (two for an equality row). Not a batch.
-    LevelSet level_set() const;
-
     /// An ellipsoid that encloses the bounded set: "outer" (default; the
     /// covariance ellipsoid of the vertices); "outer:min-vol" and "inner" are Error::not_supported
     /// (semidefinite programs). Not a batch.
     Ellipsoid ellipsoid(const std::string &method = "outer") const;
+
+    /// The same set as a level set of its rows (two for an equality row). Not a batch.
+    LevelSet level_set() const;
 
     /// The same bounded set as a polynomial zonotope: the hull of its vertices, formed pair by
     /// pair. The empty set is Error::empty_set. Not a batch.

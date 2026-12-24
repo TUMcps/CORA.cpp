@@ -2,7 +2,7 @@
 //
 // The models scaled by the entries of the direction are added (times, sum) and the bounds of the
 // sum taken (bounds). 'upper' is its upper end; 'lower' is minus the upper end in the direction
-// -dir. CORA's 'upper' raises an error (its value is never assigned).
+// -dir.
 //
 // Syntax:
 //           double val = Taylm::support_function(T, dir);
@@ -55,6 +55,14 @@ double aux_upper(const std::vector<Taylm> &T, const std::vector<double> &d) {
     return Taylm::sum(scaled).bounds()[1];
 }
 
+/// The lower bound: minus the upper bound in the opposite direction.
+double aux_lower(const std::vector<Taylm> &T, std::vector<double> d) {
+    for (double &x : d) {
+        x = -x;
+    }
+    return -aux_upper(T, d);
+}
+
 /// Raises if the inputs of Taylm::support_function are wrong.
 void aux_check_inputs(const std::vector<Taylm> &T, const Tensor &dir, const std::string &type) {
     if (T.empty() || dir.ndim() != 1 || std::size_t(dir.shape()[0]) != T.size()) {
@@ -79,16 +87,9 @@ double Taylm::support_function(const std::vector<Taylm> &T, const Tensor &dir,
     }
 
     // 1. the entries of the direction
-    std::vector<double> d = dir.data();
-    // 2. the upper bound
-    if (type == "upper") {
-        return aux_upper(T, d);
-    }
-    // 3. the lower bound, from the upper bound in the opposite direction
-    for (double &x : d) {
-        x = -x;
-    }
-    return -aux_upper(T, d);
+    const std::vector<double> d = dir.data();
+    // 2. the bound
+    return type == "upper" ? aux_upper(T, d) : aux_lower(T, d);
 }
 
 } // namespace cora::sets

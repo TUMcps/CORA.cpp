@@ -84,9 +84,9 @@ class ConPolyZono {
     bool is_intersecting(const cora::sets::Interval &I) const;
     bool is_intersecting(const cora::sets::Zonotope &Z) const;
     bool is_intersecting(const cora::sets::ConZonotope &cz) const;
-    bool is_intersecting(const cora::sets::ZonoBundle &zB) const;
-    bool is_intersecting(const cora::sets::PolyZonotope &pZ) const;
-    bool is_intersecting(const cora::sets::ConPolyZono &cPZ2) const;
+    bool is_intersecting(const cora::sets::ZonoBundle &bundle) const;
+    bool is_intersecting(const cora::sets::PolyZonotope &poly) const;
+    bool is_intersecting(const cora::sets::ConPolyZono &other) const;
     bool is_intersecting(const cora::sets::Capsule &C) const;
 
     /// The difference with a zonotope (`conPolyZono.minkDiff`) and with the hull of the vertex

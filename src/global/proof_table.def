@@ -36,7 +36,7 @@
 #define PROOF_ALGORITHM(...)
 #endif
 
-PROOF_COMMIT("f6022de06cbdcc9e9088212adbee745e10dbaad1")
+PROOF_COMMIT("0cde8aa77ad520c180629611a059a451e5d98b90")
 
 // the oracle operations: name, status, reason, theorems, what a proven one is restricted to
 PROOF_OP(

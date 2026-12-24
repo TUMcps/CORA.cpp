@@ -151,6 +151,8 @@ bool ConPolyZono::is_intersecting(const cora::sets::Interval &I) const {
         .get<bool>("value");
 }
 
+// the other partners ----------------------------------------------------------------------
+
 bool ConPolyZono::is_intersecting(const cora::sets::Zonotope &S) const {
     return ask("conPolyZono.isIntersecting", {{"cPZ", *this}, {"Z", Zonotope(S)}})
         .get<bool>("value");
@@ -161,18 +163,19 @@ bool ConPolyZono::is_intersecting(const cora::sets::ConZonotope &S) const {
         .get<bool>("value");
 }
 
-bool ConPolyZono::is_intersecting(const cora::sets::ZonoBundle &S) const {
-    return ask("conPolyZono.isIntersecting", {{"cPZ", *this}, {"zB", ZonoBundle(S)}})
+bool ConPolyZono::is_intersecting(const cora::sets::ZonoBundle &bundle) const {
+    return ask("conPolyZono.isIntersecting", {{"cPZ", *this}, {"zB", ZonoBundle(bundle)}})
         .get<bool>("value");
 }
 
-bool ConPolyZono::is_intersecting(const cora::sets::PolyZonotope &S) const {
-    return ask("conPolyZono.isIntersecting", {{"cPZ", *this}, {"pZ", PolyZonotope(S)}})
+// a partner with factors of its own enters by the zonotope of its polynomial part
+bool ConPolyZono::is_intersecting(const cora::sets::PolyZonotope &poly) const {
+    return ask("conPolyZono.isIntersecting", {{"cPZ", *this}, {"pZ", PolyZonotope(poly)}})
         .get<bool>("value");
 }
 
-bool ConPolyZono::is_intersecting(const cora::sets::ConPolyZono &S) const {
-    return ask("conPolyZono.isIntersecting", {{"cPZ", *this}, {"cPZ2", ConPolyZono(S)}})
+bool ConPolyZono::is_intersecting(const cora::sets::ConPolyZono &other) const {
+    return ask("conPolyZono.isIntersecting", {{"cPZ", *this}, {"cPZ2", ConPolyZono(other)}})
         .get<bool>("value");
 }
 

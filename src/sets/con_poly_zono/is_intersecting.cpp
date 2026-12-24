@@ -107,14 +107,15 @@ bool ConPolyZono::is_intersecting(const ContSet &S, Tol tol) const {
     // check inputs
     InputChecks checks;
 
-    // 1. a polytope or an interval row by row
+    // 1. a polytope row by row
     if (S.class_id() == ClassId::polytope) {
         return is_intersecting(static_cast<const Polytope &>(S), tol);
     }
+    // 2. an interval row by row
     if (S.class_id() == ClassId::interval) {
         return is_intersecting(static_cast<const Interval &>(S), tol);
     }
-    // 2. every other set by the linear program of two constrained zonotopes
+    // 3. every other set by the linear program of two constrained zonotopes
     return aux_relaxed(*this).is_intersecting(aux_partner(S), "exact", tol);
 }
 

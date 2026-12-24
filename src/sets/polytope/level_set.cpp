@@ -35,7 +35,6 @@
 #include "cora/sets/polytope/polytope.h"
 
 #include <cstddef>
-#include <cstdint>
 #include <vector>
 
 namespace cora::sets {
@@ -55,6 +54,15 @@ void aux_add_rows(std::vector<tensor::Expr> &eq, const Tensor &A, const Tensor &
         }
         eq.push_back(f);
     }
+}
+
+/// The functions of the inequalities, then of each equality from both sides.
+std::vector<tensor::Expr> aux_functions(const Polytope::Constraints &H) {
+    std::vector<tensor::Expr> eq;
+    aux_add_rows(eq, H.A, H.b, 1.0);
+    aux_add_rows(eq, H.Ae, H.be, 1.0);
+    aux_add_rows(eq, H.Ae, H.be, -1.0);
+    return eq;
 }
 
 /// Raises if the rows of the polytope are a batch or there is none.
@@ -79,13 +87,10 @@ LevelSet Polytope::level_set() const {
     // 1. the rows, computed from the vertices if only they are held
     const Constraints H = constraints();
     aux_check_rows(H.A, H.Ae);
-    // 2. the inequalities, then each equality from both sides
-    std::vector<tensor::Expr> eq;
-    aux_add_rows(eq, H.A, H.b, 1.0);
-    aux_add_rows(eq, H.Ae, H.be, 1.0);
-    aux_add_rows(eq, H.Ae, H.be, -1.0);
-    // 3. the set
+    // 2. their functions, each compared with <= 0
+    const std::vector<tensor::Expr> eq = aux_functions(H);
     const std::vector<CompOp> ops(eq.size(), CompOp::le);
+    // 3. the set
     return {eq, dim(), ops};
 }
 
