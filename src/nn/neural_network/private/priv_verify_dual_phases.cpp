@@ -12,7 +12,7 @@
 //           const PrivSplitTable t = priv_split_table(out, net);
 //           Tensor low = priv_dual_lower_phases(w, t, signs, 20, 0.1, DType::float64);
 //
-// See also: priv_verify_relu_bab.cpp, priv_verify_dual.cpp
+// See also: priv_verify_relu_bab.cpp, priv_dual_ascent.cpp, priv_verify_dual.cpp
 //
 // References:
 //    [1] S. Wang, H. Zhang, K. Xu, X. Lin, S. Jana, C.-J. Hsieh, J. Z. Kolter. "Beta-CROWN:
@@ -23,7 +23,7 @@
 
 // Authors:       Claude Opus 5.5, Claude Sonnet 5.6
 // Written:       22-December-2026
-// Last update:   ---
+// Last update:   24-December-2026
 // Reviewed:      ---
 
 // CORA.cpp only: relu-bab (CORA has none)
@@ -37,47 +37,12 @@
 #include "nn/neural_network/private/priv_zono_batch.h"
 
 #include <array>
-#include <cmath>
 #include <cstddef>
 #include <cstdint>
 #include <utility>
 #include <vector>
 
 namespace cora::nn {
-
-
-// ----------------------------------------  AUXILIARY  ----------------------------------------- //
-
-namespace {
-
-/// priv_ascent_joint.
-Tensor aux_ascent_joint(Tensor lambda, const Tensor &lr, int64_t iterations,
-                        const PrivDualAscent &both) {
-    // the moments, the best lambda, and the value and supergradient at the start
-    Tensor m1 = lambda.zeros_like(), m2 = m1, best = lambda;
-    auto [best_value, g] = both(lambda, iterations > 0);
-    constexpr double kB1 = 0.9, kB2 = 0.999;
-
-    // projected Adam steps of lr per row from lambda
-    for (int64_t t = 1; t <= iterations; ++t) {
-        m1 = m1 * kB1 + g * (1.0 - kB1);
-        m2 = m2 * kB2 + g.square() * (1.0 - kB2);
-        const double c1 = 1.0 - std::pow(kB1, double(t)), c2 = 1.0 - std::pow(kB2, double(t));
-        const Tensor move = (m1 / c1).divide((m2 / c2).sqrt() + numerics::kAdamEpsilon);
-        lambda = (lambda + move.multiply(lr)).maximum(0.0);
-        // the best lambda of each row so far, and the next step's supergradient
-        const auto [v, next] = both(lambda, t < iterations);
-        const Tensor better = v.greater(best_value);
-        best_value = Tensor::where(better, v, best_value);
-        best = Tensor::where(better.expand_dims(-1), lambda, best);
-        g = next;
-    }
-
-    // the best lambda of each row
-    return best;
-}
-
-} // namespace
 
 
 // ===========================================  MAIN  =========================================== //
@@ -96,15 +61,6 @@ Tensor priv_dual_value(const Tensor &w, const Tensor &C, const Tensor &d, const 
 
     // 3. -|w + lambda C|_1 - lambda d
     return s.abs().sum(-1).negative() - lambda.multiply(d.expand_dims(1)).sum(-1);
-}
-
-
-// The ascent --------------------------------------------------------------------------------------
-
-Tensor priv_ascent_joint(Tensor lambda, const Tensor &lr, int64_t iterations,
-                         const PrivDualAscent &both) {
-    // 1. the best lambda of each row by projected Adam
-    return aux_ascent_joint(std::move(lambda), lr, iterations, both);
 }
 
 

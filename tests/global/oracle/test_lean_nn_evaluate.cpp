@@ -29,6 +29,7 @@
 // ORACLE: nn/layers/nonlinear/nnInvSqrtRootLayer.m
 // ORACLE: nn/layers/nonlinear/@nnActivationLayer/evaluatePolyZonotope.m
 // ORACLE: nn/layers/nonlinear/@nnActivationLayer/computeApproxPoly.m
+// CORA.cpp: coracpp/neuralNetwork/floor_line
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
@@ -43,6 +44,7 @@
 #include "cora/nn/layer/linear/linear.h"
 #include "cora/nn/layer/nonlinear/cube.h"
 #include "cora/nn/layer/nonlinear/exp.h"
+#include "cora/nn/layer/nonlinear/floor.h"
 #include "cora/nn/layer/nonlinear/group_sort.h"
 #include "cora/nn/layer/nonlinear/inv_sqrt_root.h"
 #include "cora/nn/layer/nonlinear/inverse.h"
@@ -104,7 +106,8 @@ AnyLayer aux_activation(const std::string &name) {
         {"square", Square()},   {"exp", Exp()},
         {"cube", Cube()},       {"reciprocal", Reciprocal()},
         {"inverse", Inverse()}, {"softplus", Softplus()},
-        {"root", Root()},       {"invSqrt", InvSqrtRoot()}};
+        {"root", Root()},       {"invSqrt", InvSqrtRoot()},
+        {"floor", Floor()}};
     for (const auto &[text, layer] : layers) {
         if (text == name) {
             return layer;
@@ -128,11 +131,9 @@ NeuralNetwork aux_network(const Pairs &pairs) {
 /// The oracle's layers of the pairs: a linear layer, then its activation unless identity.
 std::vector<lean::NnLayer> aux_lean_layers(const Pairs &pairs) {
     const std::vector<std::pair<std::string, lean::NnLayer>> own{
-        {"relu", lean::NnLayer::relu()},
-        {"sigmoid", lean::NnLayer::sigmoid()},
-        {"tanh", lean::NnLayer::tanh()},
-        {"sign", lean::NnLayer::sign()},
-        {"square", lean::NnLayer::square()}};
+        {"relu", lean::NnLayer::relu()},     {"sigmoid", lean::NnLayer::sigmoid()},
+        {"tanh", lean::NnLayer::tanh()},     {"sign", lean::NnLayer::sign()},
+        {"square", lean::NnLayer::square()}, {"floor", lean::NnLayer::floor()}};
     std::vector<lean::NnLayer> layers;
     for (const Pair &p : pairs) {
         layers.push_back(lean::NnLayer::linear(p.W, p.b));
@@ -615,6 +616,22 @@ int main() {
                 aux_positive_network(rnd, {3, 5, 4, 2}, {first, second, "identity"}, Z);
             aux_check_network(net, Z);
             aux_check_network(net, Z, "bracket");
+        }
+    });
+
+    // the layer Floor of a network, over ranges inside one integer step and across several
+    oracle::run("neuralNetwork.evaluate", [&](oracle::Random &rnd) {
+        test::check(NeuralNetwork({Linear(Tensor::eye(4), Tensor::zeros({4})), Floor(4)})
+                            .pairs()
+                            .activations == std::vector<Activation>{Activation::floor},
+                    "the activation of a Floor with its size");
+        for (const double scale : {0.05, 1.0, 40.0}) {
+            const Pairs net = aux_random_network(rnd, {3, 6, 4, 2}, {"floor", "floor", "identity"});
+            const Zonotope Z(rnd.point(3) * scale, rnd.matrix(3, 4).matrix_transpose() * scale);
+            aux_check_network(net, Z);
+            aux_check_pairs("floor", net, Z, "");
+            aux_check_gi("floor GI", net, Z.center().expand_dims(-1), rnd.matrix(3, 3) * scale,
+                         rnd.matrix(3, 2) * scale, "");
         }
     });
 

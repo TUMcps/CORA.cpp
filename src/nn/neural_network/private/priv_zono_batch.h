@@ -523,6 +523,17 @@ PrivLine priv_verify_line(Activation activation, const Tensor &l, const Tensor &
 
 // CROWN's layer bounds ----------------------------------------------------------------------------
 
+/// Per neuron of layer k's input the first neuron with the same affine form of the earlier
+/// activations' outputs and the input (a gather's copies: a product's operands); empty: not
+/// looked for (the rows beyond max_bytes).
+std::vector<int64_t> priv_same_forms(const ZonoNet &net, std::size_t k, const Tensor &x,
+                                     int64_t max_bytes);
+
+/// The bounds l and u of the copies (priv_same_forms): the bounded one's, 8 ulps wider, within the
+/// record's.
+void priv_copy_bounds(const std::vector<int64_t> &same, const ZonoLayerRecord &rec, Tensor &l,
+                      Tensor &u);
+
 /// The best lower bounds (B, R) of the rows (R, n) times layer top's input over `iterations`
 /// projected Adam steps of size `step` on the ReLU layers' lower slopes per row from CROWN's
 /// (start: per layer, (B, n)), the lines at `bounds`; none after the deadline.

@@ -48,6 +48,7 @@ The kinds, with their reasons (`coracpp-algorithms.json`, "excluded"):
 - **display**: numbers, shapes and matrices as text, for the display of sets
 - **output**: JSON, the progress line, the terminal and the verbose output, and the tables of the choices by name: no CORA counterpart, no algorithm
 - **settings**: the switches of the input checks, per process and per thread
+- **test-records**: the records that tests set before a run and read after it (none by default): they copy numbers of the run, and no number of a result comes from them
 - **plumbing**: class plumbing: accessors and shape queries, forwarding operators, batch masks, the wrapper of a set of unknown class, the declarations of the private helpers
 
 ## Per instance

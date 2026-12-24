@@ -302,7 +302,7 @@ vnnlib file ─> cora.nn.vnnlib.Property: cases = input interval + union of poly
   `crown_product_step` from `crown_product_start`, 1: McCormick's planes; each row keeps the
   planes of its best bound) and every node's pass reads them. With them CROWN's layer bounds
   also bound each product layer's operands (one of the copies of the same affine form of the
-  earlier activations' outputs, `aux_same_forms`; the copies take its bounds 8 ulps wider) and step the
+  earlier activations' outputs, `priv_same_forms`; the copies take its bounds 8 ulps wider) and step the
   earlier products' planes per row (`relu_bab_crown_iterations`; `relu_bab_crown_time_share`
   of the time left for the steps, then plain passes). **Soundness:** McCormick's planes hold on
   the operands' interval (`(a - l_a)(b - l_b) >= 0` and the three like it), the set's line on the
