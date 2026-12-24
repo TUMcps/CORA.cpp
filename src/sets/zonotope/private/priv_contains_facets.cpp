@@ -245,6 +245,7 @@ bool aux_within(const Normal &N, const HostZonotope &outer, const HostZonotope &
                             : aux_sign_exact(N, outer, inner)) >= 0;
 }
 
+
 // The span of the generators ----------------------------------------------------------------------
 
 /// A basis of the span of the generators: every vector is one at its own pivot coordinate and zero

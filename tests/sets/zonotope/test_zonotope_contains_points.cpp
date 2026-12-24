@@ -1,4 +1,4 @@
-// test_zonotope_contains_points - whether a zonotope contains points, by hand values
+// test_zonotope_contains_points - points in a zonotope, by hand and in random sets
 
 // Authors:       Claude Sonnet 5.6
 // Written:       23-December-2026
@@ -12,6 +12,7 @@
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/global/error.h"
+#include "cora/global/rng.h"
 #include "cora/global/settings.h"
 #include "cora/global/tensor/tensor.h"
 #include "cora/global/tensor/tolerance.h"
@@ -119,6 +120,27 @@ void on_a_plane(const std::string &b) {
     }
 }
 
+/// Stated property: in random sets of dimension 2 to 5 the points c + G x with |x_i| <= 0.9 are in,
+/// and the points beyond the support value along a direction are not.
+void on_random_sets(const std::string &b) {
+    cora::Rng rng(19);
+    for (int64_t n = 2; n <= 5; ++n) {
+        const int64_t m = n + 2;
+        const Tensor c = Tensor::from_data(rng.normal(std::size_t(n), 1.0), {n});
+        const Tensor G = Tensor::from_data(rng.normal(std::size_t(m * n), 1.0), {m, n});
+        const Zonotope Z(c, G);
+        const Tensor x = Tensor::from_data(rng.normal(std::size_t(20 * m), 1.0), {20, m});
+        const Tensor inside = c + (x.divide(x.abs().max(-1, true)) * 0.9).matmul(G);
+        check(Z.contains(inside).all(), b + ": points inside, dimension " + std::to_string(n));
+        // along the first axis, beyond the half-width there
+        const double beyond = 1.01 * G.abs().sum(0).data()[0];
+        std::vector<double> step(std::size_t(n), 0.0);
+        step[0] = beyond;
+        const Tensor outside = c + Tensor::from_data(step, {n});
+        check(!Z.contains(outside).any(), b + ": a point outside, dimension " + std::to_string(n));
+    }
+}
+
 /// Stated property: operands of two dtypes are refused, for points and sets, although the exact
 /// tests read the numbers on the host; also inside another operation, where inputs are not checked.
 void operands_that_do_not_mix(const std::string &b) {
@@ -144,6 +166,7 @@ int main() {
         on_a_hexagon(b);
         on_a_segment(b);
         on_a_plane(b);
+        on_random_sets(b);
         operands_that_do_not_mix(b);
     });
     return test::finish("zonotope contains points");

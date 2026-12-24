@@ -478,13 +478,14 @@ VerifyPowers::VerifyPowers(std::vector<double> A, int64_t n) : n_(n), A_(std::mo
 }
 
 const std::vector<double> &VerifyPowers::power(int i) {
-    // 1. the powers up to i, each from the one before, divided by its order
+    // 1. the nonzeros of A
     const SparseRows rows{row_ptr_, col_idx_, val_, priv_verify_all_finite(val_)};
+    // 2. the powers up to i, each from the one before, divided by its order
     while (static_cast<int>(powers_.size()) < i) {
         const int next = static_cast<int>(powers_.size()) + 1;
         powers_.push_back(aux_times_a(powers_.back(), A_, rows, n_, next));
     }
-    // 2. the power i
+    // 3. the power i
     return powers_[i - 1];
 }
 
