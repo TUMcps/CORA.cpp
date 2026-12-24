@@ -21,8 +21,8 @@
 //             takes the interval hull of the sets up to t_final, enlarged about its center, and
 //             runs the steps from that box until they return to it; Error::reach_set_explosion is
 //             raised if they do not within max(t_final / time_step, 1000) steps (take a longer
-//             t_final, a smaller time_step or a higher zonotope_order). It takes more than twice the
-//             time of the reach to t_final; default: false
+//             t_final, a smaller time_step or a higher zonotope_order). It takes more than
+//             twice the time of the reach to t_final; default: false
 //
 // See also: lin_param_sys.h, standard.h
 //
