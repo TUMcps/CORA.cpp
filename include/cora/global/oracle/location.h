@@ -29,6 +29,7 @@
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
+#include "cora/dynamics/nonlinear_sys/nonlinear_sys.h"
 #include "cora/global/oracle/zono_bundle.h"
 #include "cora/global/oracle/zonotope.h"
 #include "cora/global/tensor/tensor.h"
@@ -40,10 +41,6 @@
 #include <string>
 #include <utility>
 #include <vector>
-
-namespace cora::dynamics {
-class NonlinearSys;
-}
 
 namespace cora::lean {
 

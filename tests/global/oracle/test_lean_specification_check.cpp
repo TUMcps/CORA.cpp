@@ -164,8 +164,7 @@ int main() {
                 }
             }
         }
-        // two rows of an unsafe set that no single row separates from the set: the oracle's row
-        // test proves nothing there, the checked linear program does
+        // two unsafe rows apart from the set only jointly: no single row separates them
         const Tensor A({{-1.0, 0.0}, {0.0, -1.0}}), b({-1.0, -1.0});
         const Zonotope across(Tensor({0.75, 0.75}), Tensor::from_data({0.75, -0.75}, {1, 2}));
         test::check(Specification::unsafe_set(Polytope(A, b)).check(across),

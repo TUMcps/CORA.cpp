@@ -168,6 +168,9 @@ std::vector<int64_t> Location::check_flow(const Flow &flow, const cora::Tensor &
     return ask("location.checkFlow", operands).get<std::vector<int64_t>>("keep");
 }
 
+
+// The guards of checkFlow ------------------------------------------------------------------------
+
 // The trees of the flow, the two polytopes and the sets as polynomial zonotopes.
 std::vector<bool> Location::guard_inward(const cora::dynamics::NonlinearSys &sys,
                                          const cora::sets::Polytope &invariant,
@@ -178,6 +181,7 @@ std::vector<bool> Location::guard_inward(const cora::dynamics::NonlinearSys &sys
     for (const cora::tensor::Expr &e : sys.expressions()) {
         f.push(Json::parse(e.to_json(int(sys.dim()), [](double x) { return Tensor::encode(x); })));
     }
+    // the sets as polynomial zonotopes, and the regions
     std::vector<PolyZonotope> sets;
     sets.reserve(R.size());
     for (const cora::sets::Zonotope &Z : R) {
@@ -196,6 +200,7 @@ std::vector<bool> Location::guard_inward(const cora::dynamics::NonlinearSys &sys
         .get<std::vector<bool>>("inward");
 }
 
+// The invariant and the hyperplane; a null normal where no side is certified.
 std::optional<std::pair<cora::Tensor, double>>
 Location::guard_orient(const cora::sets::Polytope &invariant, const cora::Tensor &normal,
                        double d) {
