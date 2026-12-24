@@ -68,7 +68,10 @@ class CertifiedLines(unittest.TestCase):
         (self.root / "src").mkdir()
         (self.root / "docs" / "coverage" / "mutations").mkdir(parents=True)
         (self.root / "src" / "plus.cpp").write_text(SOURCE, encoding="utf-8")
+        (self.root / "tests").mkdir()
+        (self.root / "tests" / "test_plus.cpp").write_text("", encoding="utf-8")
         self.write_measurement([3, 4, 5, 7, 9])
+        self.write_errors(error(verdict="G"))
 
     def tearDown(self):
         self.dir.cleanup()
@@ -80,8 +83,10 @@ class CertifiedLines(unittest.TestCase):
             json.dumps({"tests": 1, "files": {"src/plus.cpp": entry}}), encoding="utf-8")
 
     def write_errors(self, *errors):
-        (self.root / "docs" / "coverage" / "mutations" / "a.jsonl").write_text(
-            "".join(json.dumps(e) + "\n" for e in errors), encoding="utf-8")
+        # the same errors in every list, under ids of their own
+        for name in cl.LISTS:
+            (self.root / "docs" / "coverage" / "mutations" / f"{name}.jsonl").write_text(
+                "".join(json.dumps({**e, "id": name + e["id"]}) + "\n" for e in errors), encoding="utf-8")
 
     def states(self):
         evidence = cl.load(self.root)
@@ -98,7 +103,7 @@ class CertifiedLines(unittest.TestCase):
         self.assertEqual(self.states(), ["open_miss", "open_miss", "certified", "not_run"])
 
     def test_other_verdicts_take_out_nothing(self):
-        self.write_errors(*(error(id=v, verdict=v, reason="x") for v in "KGS"))
+        self.write_errors(*(error(id=v, verdict=v, reason="x", tests=["test_plus"]) for v in "KGS"))
         self.assertEqual(self.states(), ["certified", "certified", "certified", "not_run"])
 
     def test_the_place_is_where_the_text_changes(self):
@@ -118,6 +123,12 @@ class CertifiedLines(unittest.TestCase):
         # a file without a proof keeps its status
         self.assertEqual([count["property"][k] for k in ("property", "open_miss", "not_run")], [4, 0, 0])
 
+    # a list that is gone would hide its misses
+    def test_a_missing_list_is_refused(self):
+        (self.root / "docs" / "coverage" / "mutations" / f"{cl.LISTS[0]}.jsonl").unlink()
+        self.assertEqual(len(cl.check(self.root)), 1)
+        self.assertRaises(ValueError, cl.load, self.root)
+
     # the lists themselves
     def test_check(self):
         self.write_errors(error())
@@ -125,8 +136,8 @@ class CertifiedLines(unittest.TestCase):
         self.write_errors(error(), error(old="gone"), error(id="A-2", verdict="X"), error(id="A-3", verdict="S"),
                           error(id="A-4", old="return"), error(id="A-5", verdict="K"),
                           error(id="A-6", tests=["global/gone:eigen"]))
-        self.assertEqual(len(cl.check(self.root)), 7)
-        self.write_errors()
+        self.assertEqual(len(cl.check(self.root)), 7 * len(cl.LISTS))
+        self.write_errors(error())
         (self.root / "src" / "plus.cpp").write_text(SOURCE + "\n", encoding="utf-8")
         self.assertEqual((len(cl.check(self.root)), len(cl.changed_files(self.root))), (0, 1))
 
