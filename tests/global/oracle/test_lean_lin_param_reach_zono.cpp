@@ -25,6 +25,7 @@
 #include "cora/dynamics/dynamics/cont_dynamics.h"
 #include "cora/dynamics/lin_param_sys/lin_param_sys.h"
 #include "cora/global/json.h"
+#include "cora/global/oracle/interval.h"
 #include "cora/global/oracle/mat_zonotope.h"
 #include "cora/global/oracle/request.h"
 #include "cora/global/oracle/tensor.h"
@@ -112,6 +113,64 @@ void aux_agree(const std::string &name, const Zonotope &A, const Tensor &B, cons
     }
 }
 
+/// The sets for all times of a box, bit for bit, and a box that the sets do not return to.
+void aux_all_times(Random &rnd) {
+    const Zonotope A = Zonotope::matrix(Tensor({{-1.0, 0.5}, {0.0, -2.0}}),
+                                        (rnd.matrix(2, 2) * 0.05).expand_dims(0));
+    const Tensor B({{1.0}, {0.5}}), c = Tensor::zeros({2});
+    const Zonotope X0 = rnd.zonotope(2, 2) * 0.1, U = rnd.zonotope(1, 1) * 0.1;
+    const double dt = 0.0625;
+    const int steps = 3, K = 40, order = 3;
+    for (const double wide : {10.0, 0x1p-20}) {
+        const Tensor box({{-wide, -wide}, {wide, wide}});
+        alg::LinParamStandard a;
+        a.time_step = dt;
+        a.zonotope_order = order;
+        a.invariant_box = box;
+        a.invariant_steps = K;
+        const auto text = [](double v) { return lean::Wire(Json(lean::Tensor::encode(v)), ""); };
+        // the oracle's request with the box
+        const auto theirs = [&] {
+            return lean::ask("linParamSys.reachZono",
+                             {{"A", lean::MatZonotope(A)},
+                              {"B", lean::Tensor(B)},
+                              {"c", lean::Tensor(c)},
+                              {"X0", lean::Zonotope(X0)},
+                              {"U", lean::Zonotope(U)},
+                              {"tFinal", text(steps * dt)},
+                              {"timeStep", text(dt)},
+                              {"taylorTerms", a.taylor_terms},
+                              {"zonotopeOrder", order},
+                              {"type", varying(ParamType::varying)},
+                              {"box", lean::Interval(Interval(box.slice(0, 0, 1).squeeze(0),
+                                                              box.slice(0, 1, 2).squeeze(0)))},
+                              {"boxSteps", K}});
+        };
+        const LinParamSys sys(A, B, c, ParamType::varying);
+        // the narrow box does not hold X0
+        if (wide < 1) {
+            test::check(
+                test::raises([&] { sys.reach({X0, U, steps * dt}, a); }, Error::wrong_value) &&
+                    test::raises([&] { theirs(); }, Error::special_error),
+                "all times: a box that does not hold X0 is refused by both");
+            continue;
+        }
+        const ReachSet<> mine = sys.reach({X0, U, steps * dt}, a);
+        const lean::Reply r = theirs();
+        const auto later = r.get<std::vector<lean::Zonotope>>("later");
+        test::check(later.size() == std::size_t(K) &&
+                        mine.time_interval.size() == std::size_t(steps + K),
+                    "all times: the number of sets");
+        for (std::size_t k = 0; k < later.size(); ++k) {
+            const Zonotope expected = aux_absorbed(later[k]);
+            const std::string at = "all times, later step " + std::to_string(k);
+            check(at + " center", mine.time_interval[steps + k].center(), expected.center());
+            check(at + " generators", mine.time_interval[steps + k].generators(),
+                  expected.generators());
+        }
+    }
+}
+
 /// Random systems, a point and a zonotope as the initial set, with and without an offset.
 void aux_random(Random &rnd) {
     for (const auto &[n, m] : {std::pair<int64_t, int64_t>{2, 1}, {3, 2}, {4, 3}}) {
@@ -188,6 +247,7 @@ int main() {
     test::oracle::run("linParamSys.reachZono", [](Random &rnd) {
         aux_random(rnd);
         aux_varying(rnd);
+        aux_all_times(rnd);
         aux_platoon();
     });
     return test::finish("lean lin param reach zono");
