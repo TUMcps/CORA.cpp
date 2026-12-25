@@ -219,7 +219,8 @@ def end_session(leader):
 def outcome_of(output, code, late):
     """"passed", "failed" or "timeout" of a test program; "timeout" is also a test out of memory or ended
     from outside."""
-    memory = r"bad_alloc|out of memory"
+    # the oracle's own words, as some checks are about a program out of memory
+    memory = r"bad_alloc|INTERNAL PANIC: out of memory"
     stopped = late or code in (-signal.SIGKILL, -signal.SIGTERM) or re.search(memory, output)
     # a check that failed before has noticed the error
     if stopped and not re.search(rf"^FAIL: (?!.*(?:{memory}))", output, re.M):

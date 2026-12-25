@@ -164,7 +164,9 @@ class CertifiedLines(unittest.TestCase):
                  ("a\nFAIL: lower\n", -9, True, "failed"), ("", -11, False, "failed"),
                  # ended from outside, or out of memory
                  ("", -15, False, "timeout"), ("FAIL: std::bad_alloc\n", 1, False, "timeout"),
-                 ("INTERNAL PANIC: out of memory\n", 1, False, "timeout")]
+                 ("INTERNAL PANIC: out of memory\n", 1, False, "timeout"),
+                 # a check whose name speaks of memory
+                 ("FAIL: small out of memory: the verdict\n", 1, False, "failed")]
         for output, code, late, expected in cases:
             self.assertEqual(replay.outcome_of(output, code, late), expected)
 
