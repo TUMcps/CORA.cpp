@@ -12,9 +12,9 @@
 // step sizes are the oracle's bit for bit too. The runs with a small ratio of independent to
 // dependent part and a small order of the dependent generators restructure and reduce them.
 
-// Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Claude Sonnet 5.6
+// Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Claude Sonnet 5.6, Claude Opus 5.6
 // Written:       12-November-2026
-// Last update:   24-December-2026
+// Last update:   25-December-2026
 // Reviewed:      ---
 
 // CORA authors: Mark Wetzlinger
@@ -282,6 +282,25 @@ void aux_choices() {
                        0x1p-7,
                        0x1p-3},
                       12, true);
+    // the radius of the start set tunes the step size, not that of the last set over a step
+    aux_compare_first("radius",
+                      {{1, 1},
+                       {1.5, 0.625},
+                       {0x1p-6, 0x1p-6},
+                       {{{-1.125, Term::aab, 0, 0}, {0.5, Term::aa, 0}}, {{1.0, Term::aab, 0, 1}}},
+                       0,
+                       0,
+                       0x1p-2},
+                      3, false);
+    aux_compare_first("radius, quadratic",
+                      {{1, 1},
+                       {1.25, 1.125},
+                       {0x1p-5, 0x1p-3},
+                       {{{-1.25, Term::aa, 1}}, {{-1.75, Term::ab, 1, 1}}},
+                       0,
+                       0,
+                       0x1p-2},
+                      4, true);
 }
 
 /// The body at nearest on the default backend, for the oracle op `op` (skipped if it lacks it).

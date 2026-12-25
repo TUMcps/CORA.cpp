@@ -12,9 +12,9 @@
 // zero column, CORA.cpp's drops it (docs/cora-differences.md). priv_find_id and priv_is_even are
 // compared through the oracle tests of replaceId, rmId, onlyId, getSubset and reduce.
 
-// Authors:       Claude Sonnet 5.5
+// Authors:       Claude Sonnet 5.5, Claude Opus 5.6
 // Written:       16-December-2026
-// Last update:   ---
+// Last update:   25-December-2026
 // Reviewed:      ---
 
 // ORACLE: coracpp/polyZonotope/exponents
@@ -170,6 +170,46 @@ int main() {
             oracle::check("zero columns at the ends", aux_set(r), aux_lean(r));
             const Raw one = aux_raw(rnd, 2, {aux_unit(3, 1, 2)}, oracle::poly_ids(3));
             oracle::check("one column", aux_set(one), aux_lean(one));
+        }
+    });
+
+    // rows by their indices: all in order, a part, another order without and with a fixed row
+    const Tensor three({{1.0, 2.0}, {3.0, 4.0}, {5.0, 6.0}});
+    for (const auto &[index, rows] :
+         std::vector<std::pair<std::vector<int64_t>, std::vector<double>>>{
+             {{0, 1, 2}, {1, 2, 3, 4, 5, 6}},
+             {{2, 0, 1}, {5, 6, 1, 2, 3, 4}},
+             {{2, 1, 0}, {5, 6, 3, 4, 1, 2}},
+             {{1, 0, 2}, {3, 4, 1, 2, 5, 6}},
+             {{0, 1}, {1, 2, 3, 4}},
+             {{1, 1, 2}, {3, 4, 3, 4, 5, 6}},
+             {{2}, {5, 6}},
+             {{}, {}}}) {
+        const Tensor got = priv_rows(three, index);
+        test::check(got.shape() == std::vector<int64_t>{int64_t(index.size()), 2} &&
+                        got.data() == rows,
+                    "priv_rows: " + std::to_string(index.size()) + " rows");
+    }
+
+    // every dependent generator boxed, the longest first: each goes with its own exponents
+    oracle::run("polyZonotope.reduce", [](oracle::Random &rnd) {
+        for (const std::vector<double> &length : std::vector<std::vector<double>>{
+                 {1, 8}, {8, 1}, {1, 64, 8}, {8, 1, 64}, {64, 8, 1}, {1, 8, 64, 512}}) {
+            const std::size_t h = length.size();
+            // the exponents 2, 1, 4, 3: even and odd in turn
+            Exponents E;
+            for (std::size_t l = 0; l < h; ++l) {
+                E.push_back(aux_unit(h, l, l % 2 == 0 ? 2 + int(l) : int(l)));
+            }
+            for (const int64_t q : {0, 2}) {
+                for (const int order : {1, 2}) {
+                    Raw r = aux_raw(rnd, 1, E, oracle::poly_ids(int64_t(h)), q);
+                    r.G = Tensor::from_data(length, {1, int64_t(h)}) + r.G * 0x1p-4;
+                    oracle::check("boxed by length, h = " + std::to_string(h) + ", order " +
+                                      std::to_string(order),
+                                  aux_set(r).reduce(order), aux_lean(r).reduce(order));
+                }
+            }
         }
     });
 
