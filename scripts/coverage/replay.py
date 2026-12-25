@@ -193,8 +193,7 @@ class Build:
                        "CORACPP_REQUIRE_ORACLE": "1"}
         if library:
             environment["LD_LIBRARY_PATH"] = f"{library}:{environment.get('LD_LIBRARY_PATH', '')}"
-        # in a session of its own: a test over its time leaves its oracle running
-        # an error can make a search split without end: `prlimit` bounds the memory of the test and its oracle
+        # a session of its own (a late test leaves its oracle running), memory bounded by `prlimit`
         limited = ["prlimit", f"--data={MEMORY}", str(program or command[0]), *command[1:]]
         process = subprocess.Popen(limited, text=True, errors="replace", stdout=subprocess.PIPE,
                                    stderr=subprocess.STDOUT, env=environment,
@@ -219,7 +218,8 @@ def end_session(leader):
 def outcome_of(output, code, late):
     """"passed", "failed" or "timeout" of a test program; "timeout" is also a test out of memory or ended
     from outside."""
-    memory = r"bad_alloc|out of memory"
+    # the oracle's own words, as some checks are about a program out of memory
+    memory = r"bad_alloc|INTERNAL PANIC: out of memory"
     stopped = late or code in (-signal.SIGKILL, -signal.SIGTERM) or re.search(memory, output)
     # a check that failed before has noticed the error
     if stopped and not re.search(rf"^FAIL: (?!.*(?:{memory}))", output, re.M):
