@@ -114,11 +114,15 @@ void aux_without_a_pass(const alg::LinearizationAdaptive &alg) {
     for (const Case &c : none) {
         const std::vector<double> adm(std::size_t(c.sys.dim()), 0.0);
         const std::optional<Zonotope> in = c.U;
-        const auto mine = priv_lin_reach_adaptive_pass(c.sys, 2, in, alg, c.dt, c.R, adm);
+        // no pass of CORA.cpp's is none returned, or the range of a box that overflows, raised
+        std::optional<AdaptivePass> mine;
+        const bool raised = test::raises(
+            [&] { mine = priv_lin_reach_adaptive_pass(c.sys, 2, in, alg, c.dt, c.R, adm); },
+            Error::reach_set_explosion);
         const auto theirs = lean::NonlinearSys(c.sys).lin_reach_adaptive_pass(
             lean::Zonotope(c.U), lean::Zonotope(c.R), c.dt, 2,
             priv_column(c.R.center().expand_dims(-1), adm), alg);
-        test::check(!mine && !theirs, std::string(c.name) + ": no pass on either side");
+        test::check((raised || !mine) && !theirs, std::string(c.name) + ": no pass on either side");
     }
 }
 
