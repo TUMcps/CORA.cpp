@@ -70,6 +70,7 @@ std::optional<Point> aux_highest(const FloatZono &Z, const HostRows &H, const Ho
         }
         return r;
     };
+    // maximize l' x, the rows of H over the factors beta and e
     const HostVec cost = row(l);
     for (std::size_t j = 0; j < m + n; ++j) {
         lp.f[j] = -cost[j];
@@ -84,6 +85,7 @@ std::optional<Point> aux_highest(const FloatZono &Z, const HostRows &H, const Ho
         lp.Aeq.insert(lp.Aeq.end(), r.begin(), r.end());
         lp.beq.push_back(H.be[k] - dot(H.Ae[k], Z.c));
     }
+    // the optimal factors give the point
     const LinProgResult res = linprog(lp, false);
     if (res.status != LinProgResult::Status::optimal) {
         return std::nullopt;
@@ -127,6 +129,7 @@ FloatZono aux_set(Rng &rng, std::size_t n, std::size_t m, double center, double 
         }
         Z.G.push_back(g);
     }
+    // the error box between two draws, so off center
     const HostVec a = draw(n), b = draw(n);
     for (std::size_t i = 0; i < n; ++i) {
         Z.e.first[i] = error * std::min(a[i], b[i]);
@@ -281,6 +284,7 @@ void holds_the_points() {
             H.A = {row()};
             H.b = {dot(H.A[0], Z.c) - (trial % 7 == 2 ? 40.0 : 0.2)};
         }
+        // whether some point of the set is on the guard
         const bool meets = aux_highest(Z, H, HostVec(n, 0.0)).has_value();
         for (std::size_t k = 0; k < methods.size(); ++k) {
             const bool girard = std::holds_alternative<alg::ZonoGirard>(methods[k]);
@@ -296,6 +300,7 @@ void holds_the_points() {
                 continue;
             }
             ++cut;
+            // the axes and four other directions
             for (std::size_t d = 0; d < 2 * n + 4; ++d) {
                 const HostVec l = d < 2 * n ? aux_axis(n, d / 2, d % 2 == 0 ? 1.0 : -1.0) : row();
                 const double exact = aux_highest(Z, H, l)->value;

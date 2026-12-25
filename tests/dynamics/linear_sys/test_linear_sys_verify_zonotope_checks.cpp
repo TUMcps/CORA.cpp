@@ -72,6 +72,7 @@ void safe_sets() {
         for (std::size_t i = 0; i < q; ++i) {
             Z.r[i] = std::abs(r[i]);
         }
+        // the support value of three rows, exact in integers
         VerifySpecSet S;
         Vec h;
         for (std::size_t row = 0; row < 3; ++row) {

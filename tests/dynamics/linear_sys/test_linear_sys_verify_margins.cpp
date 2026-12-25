@@ -116,6 +116,7 @@ Vec aux_reach(const System &S, const std::vector<Vec> &rows, const std::optional
             }
             before = now;
         }
+        // a constant input takes one vertex for all of [0, t]
         double input = constant ? held[0] : varying;
         for (std::size_t e = 1; constant && e < held.size(); ++e) {
             input += std::abs(held[e]);
@@ -229,8 +230,7 @@ void decides(const System &S, const Vec &l, Form form, const alg::LinearVerify &
             check(r.verified && !r.falsification, at + ": verified");
             continue;
         }
-        // reachavoid:zonotope gives up at the first violation of its inner sets, which may take an
-        // input that varies: there it need not reach a later violation by a constant input
+        // zonotope gives up at the first violation of its inner sets, which may take a varying input
         const bool must = !zonotope || (S.name != "input" && S.name != "growing, long");
         check(!r.verified && (!must || r.falsification.has_value()), at + ": falsified");
         if (!r.falsification) {
@@ -239,24 +239,29 @@ void decides(const System &S, const Vec &l, Form form, const alg::LinearVerify &
         const double t = r.falsification->time;
         check(t >= t0 - 1e-9 && t <= t1 + 1e-9, at + ": a time of the window");
         check(aux_initial(S, r.falsification->x0), at + ": a state of the initial set");
+        // the largest value at the time, from that state: the neighbouring samples too
         const Vec h = aux_reach(S, aux_rows(S, l), r.falsification->x0.data());
         const auto k = std::size_t(std::llround(t / S.t_final * kSamples));
         const double slack = 1e-2 * margin * scale;
+        // the time lies between two samples
         const std::size_t first = k > 0 ? k - 1 : 0, last = std::min<std::size_t>(k + 1, kSamples);
         double reached = -1e300;
         for (std::size_t j = first; j <= last; ++j) {
             reached = std::max(reached, h[j]);
         }
+        // the offset is passed
         check(reached >= d - slack, at + ": from the state some input passes the offset");
     }
 }
 
+/// A damped rotation with two inputs and the output (x1, x1 / 2 + x2).
 System aux_turn(const std::string &name, const Vec &c, const Vec &G, const Vec &uc,
                 const Vec &GU) {
     return {name, 2, G.size() / 2, 2, {-0.3, 2.0, -2.0, -0.3}, {1.0, 0.0, 0.5, 1.0},
             {1.0, 0.0, 0.0, 1.0}, c, G, uc, GU, 2.0};
 }
 
+/// Two states moved by the state, the input or both, four states and a growing one.
 std::vector<System> aux_systems() {
     const Vec box{0.1, 0.0, 0.0, 0.1}, none{0.0, 0.0};
     return {
