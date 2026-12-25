@@ -10528,6 +10528,36 @@
     "nn/neuralNetwork/backpropZonotopeBatch_"
    ]
   },
+  "nnLayer.derivative": {
+   "handler": "src/CORALean/Examples/Oracle/Ops/NnOps.lean: handleNnLayerOp",
+   "lean": [
+    "ActivationName.derivRange",
+    "productDerivative"
+   ],
+   "theorems": [
+    {
+     "name": "CORALean.ActivationName.derivRange_mem",
+     "states": "encloses (membership)"
+    },
+    {
+     "name": "CORALean.ActivationName.fn_hasDerivAt",
+     "states": "states the result"
+    },
+    {
+     "name": "CORALean.productDerivative_hasDerivAt",
+     "states": "states the result"
+    }
+   ],
+   "status": "proven",
+   "note": "the handler runs `ActivationName.derivRange` at each neuron's interval, or `productDerivative` at both ends; `ActivationName.derivRange_mem`: the derivative at every point of the interval is in the reply, `ActivationName.fn_hasDerivAt`: that number is the derivative where the function is smooth (at a kink it is the value the definition chooses), `productDerivative_hasDerivAt`: a product's are its partial derivatives",
+   "tests": [
+    "tests/global/oracle/test_lean_nn_points.cpp"
+   ],
+   "rows": [
+    "coracpp/neuralNetwork/activation_slopes",
+    "coracpp/neuralNetwork/evaluate_points"
+   ]
+  },
   "nnLayer.evaluatePolyZonotope:poly": {
    "handler": "src/CORALean/Examples/Oracle/Ops/NnOps.lean: handleNnLayerOp",
    "lean": [
@@ -25256,7 +25286,8 @@
    "ops": [
     "neuralNetwork.backprop",
     "neuralNetwork.evaluateGraph",
-    "neuralNetwork.evaluatePoint"
+    "neuralNetwork.evaluatePoint",
+    "nnLayer.derivative"
    ],
    "certified": true,
    "rows": {
@@ -25264,7 +25295,8 @@
      "ops": [
       "neuralNetwork.backprop",
       "neuralNetwork.evaluateGraph",
-      "neuralNetwork.evaluatePoint"
+      "neuralNetwork.evaluatePoint",
+      "nnLayer.derivative"
      ],
      "certified": true
     },
@@ -25272,7 +25304,8 @@
      "ops": [
       "neuralNetwork.backprop",
       "neuralNetwork.evaluateGraph",
-      "neuralNetwork.evaluatePoint"
+      "neuralNetwork.evaluatePoint",
+      "nnLayer.derivative"
      ],
      "certified": true
     },

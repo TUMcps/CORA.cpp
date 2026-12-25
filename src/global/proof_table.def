@@ -1777,6 +1777,12 @@ PROOF_OP(
     "CORALean.Float.HeldChain.backprop_toReal_outer",
     "")
 PROOF_OP(
+    "nnLayer.derivative",
+    proven,
+    "",
+    "CORALean.ActivationName.derivRange_mem;CORALean.ActivationName.fn_hasDerivAt",
+    "")
+PROOF_OP(
     "nnLayer.evaluatePolyZonotope:poly",
     conditional,
     "layer kind `poly`: `Layer.activationPowers_encloses` assumes `hP : ∀ i, (P i).Encloses σ` "
@@ -4669,7 +4675,7 @@ PROOF_ROW(
     "coracpp/neuralNetwork/activation_slopes",
     "",
     "neuralNetwork.backprop neuralNetwork.evaluateGraph neuralNetwork.evaluatePoint nnLayer."
-    "softmaxSumBounds",
+    "derivative nnLayer.softmaxSumBounds",
     "")
 PROOF_ROW(
     "coracpp/neuralNetwork/backward_bounds",
@@ -4708,7 +4714,8 @@ PROOF_ROW(
 PROOF_ROW(
     "coracpp/neuralNetwork/evaluate_points",
     "",
-    "neuralNetwork.backprop neuralNetwork.evaluateGraph neuralNetwork.evaluatePoint",
+    "neuralNetwork.backprop neuralNetwork.evaluateGraph neuralNetwork.evaluatePoint nnLayer."
+    "derivative",
     "")
 PROOF_ROW(
     "coracpp/neuralNetwork/floor_line",

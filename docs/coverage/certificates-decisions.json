@@ -82,6 +82,19 @@
    "status": "trivial",
    "reason": "exact arithmetic on integer multiples of 2^-1074, that is in Q: sums, differences, multiples and comparisons of times round nothing. `ratUp` and `nearest` only turn an exact time into a step size or a reported number, and no caller needs a direction: the loop adds the step it takes exactly and ends on the exact time left, so any step covers what it states"
   },
+  "nnLayer.derivative": {
+   "status": "proven",
+   "reason": "the handler runs `ActivationName.derivRange` at each neuron's interval, or `productDerivative` at both ends; `ActivationName.derivRange_mem`: the derivative at every point of the interval is in the reply, `ActivationName.fn_hasDerivAt`: that number is the derivative where the function is smooth (at a kink it is the value the definition chooses), `productDerivative_hasDerivAt`: a product's are its partial derivatives",
+   "lean": [
+    "ActivationName.derivRange",
+    "productDerivative"
+   ],
+   "theorems": [
+    "ActivationName.derivRange_mem",
+    "ActivationName.fn_hasDerivAt",
+    "productDerivative_hasDerivAt"
+   ]
+  },
   "nnLayer.relaxation": {
    "status": "proven",
    "reason": "the handler runs one relaxation per `kind` at each neuron's box, each with its theorem; those of exp and softplus hold where `u` is at most 2^k / 2, which this op does not check: CORA.cpp's test asks them with k = 30 at `u` far below 2^29, above every `u` whose exponential is finite (`trigRelaxation_encloses` holds on every box)",
