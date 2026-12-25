@@ -60,8 +60,17 @@ LinParamInputAnswer lin_param_input(const LinParamInputProblem &problem) {
     return aux_answer(ask("linParamSys.inputSeries", operands));
 }
 
+LinParamInputAnswer lin_param_input_varying(const LinParamVaryingProblem &problem) {
+    std::vector<Operand> operands = aux_operands(problem.inputs);
+    operands.push_back({"A", Wire(MatZonotope(problem.A).to_json(), "")});
+    operands.push_back({"taylorTerms", problem.taylor_terms});
+    operands.push_back({"intermediateTerms", problem.intermediate_terms});
+    return aux_answer(ask("linParamSys.inputSeriesVarying", operands));
+}
+
 LinParamInputAnswer lin_param_input_supplied(const LinParamSuppliedProblem &problem) {
     std::vector<Operand> operands = aux_operands(problem.inputs);
+    // the series as it is supplied: powers, remainder and norm
     Json zono_powers = Json::array(), int_powers = Json::array();
     for (const cora::sets::Zonotope &P : problem.zono_powers) {
         zono_powers.push(MatZonotope(P).to_json());

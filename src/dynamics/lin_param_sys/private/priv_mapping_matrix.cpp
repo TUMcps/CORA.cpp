@@ -77,7 +77,11 @@ LinParamSeries priv_mapping_matrix(const LinParamSys &sys, double r, int taylor_
         sys.type() == ParamType::constant
             ? mat_exp::expm_mixed(A * r, r, intermediate_terms, taylor_terms)
             : mat_exp::expm_independent_mixed(A * r, intermediate_terms, taylor_terms);
-    // 4. the series
+    // 4. varying: no interval power past the Taylor order (CORA's expmIndMixed returns one)
+    if (sys.type() == ParamType::varying && intermediate_terms >= taylor_terms) {
+        e.powers2.clear();
+    }
+    // 5. the series
     return {std::move(e.enclosure), e.enclosure_rest, std::move(e.powers), std::move(e.powers2),
             e.remainder};
 }

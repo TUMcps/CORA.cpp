@@ -1,5 +1,5 @@
 {
- "coralean_commit": "abf4bd98a46d40a43ccc0db6f7592f4c14766a30",
+ "coralean_commit": "ec084f1d1b6cdfe2b91c0f426c4df30d2bec148e",
  "rule": "A test certifies a row (status oracle) only if the oracle operations the row depends on are proven: the CORALean definition an operation evaluates has a theorem that it is sound (encloses, exact, inner, or a sound verdict) that names it and covers the path the nearest run takes, or the operation computes nothing to prove (trivial, reviewed). What the script cannot establish is not certified. #641",
  "operations": {
   "atomicProposition.canBeFalse": {
@@ -7962,6 +7962,27 @@
    ],
    "rows": [
     "contDynamics/linParamSys/priv_inputSolution",
+    "contDynamics/linParamSys/priv_tie"
+   ]
+  },
+  "linParamSys.inputSeriesVarying": {
+   "handler": "src/CORALean/Examples/Oracle/Ops/LinParamSysOps.lean: handleLinParamSysOp",
+   "lean": [
+    "LinParamSys.inputSeriesVaryingFloat"
+   ],
+   "theorems": [
+    {
+     "name": "CORALean.LinParamSys.mem_inputSeriesVaryingFloat",
+     "states": "encloses (membership)"
+    }
+   ],
+   "status": "proven",
+   "tests": [
+    "tests/global/oracle/test_lean_lin_param_input_varying.cpp"
+   ],
+   "rows": [
+    "contDynamics/linParamSys/priv_inputSolution",
+    "contDynamics/linParamSys/priv_inputTie",
     "contDynamics/linParamSys/priv_tie"
    ]
   },
@@ -23779,6 +23800,32 @@
       "linParamSys.inputSeriesSupplied"
      ],
      "certified": false
+    }
+   }
+  },
+  "tests/global/oracle/test_lean_lin_param_input_varying.cpp": {
+   "ops": [
+    "linParamSys.inputSeriesVarying"
+   ],
+   "certified": true,
+   "rows": {
+    "contDynamics/linParamSys/priv_inputSolution": {
+     "ops": [
+      "linParamSys.inputSeriesVarying"
+     ],
+     "certified": true
+    },
+    "contDynamics/linParamSys/priv_inputTie": {
+     "ops": [
+      "linParamSys.inputSeriesVarying"
+     ],
+     "certified": true
+    },
+    "contDynamics/linParamSys/priv_tie": {
+     "ops": [
+      "linParamSys.inputSeriesVarying"
+     ],
+     "certified": true
     }
    }
   },

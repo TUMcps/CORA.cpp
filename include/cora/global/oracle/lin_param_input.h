@@ -59,6 +59,19 @@ struct LinParamInputProblem {
     int taylor_terms;
 };
 
+/// A matrix zonotope A of time-varying parameters, whose mixed series CORALean computes (every
+/// dtype).
+struct LinParamVaryingProblem {
+    /// The inputs, the step and the order.
+    LinParamInputs inputs;
+    /// The system matrix.
+    cora::sets::Zonotope A;
+    /// The Taylor order of the series of A.
+    int taylor_terms;
+    /// The number of matrix-zonotope powers.
+    int intermediate_terms;
+};
+
 /// A series that is supplied (no guaranteed dtype).
 struct LinParamSuppliedProblem {
     /// The inputs, the step and the order.
@@ -88,6 +101,9 @@ struct LinParamInputAnswer {
 
 /// The input solution of one step of CORALean, the series computed from A.
 LinParamInputAnswer lin_param_input(const LinParamInputProblem &problem);
+
+/// The input solution of one step of CORALean for time-varying parameters.
+LinParamInputAnswer lin_param_input_varying(const LinParamVaryingProblem &problem);
 
 /// The input solution of one step of CORALean on a supplied series.
 LinParamInputAnswer lin_param_input_supplied(const LinParamSuppliedProblem &problem);

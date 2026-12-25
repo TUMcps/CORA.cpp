@@ -36,7 +36,7 @@
 #define PROOF_ALGORITHM(...)
 #endif
 
-PROOF_COMMIT("abf4bd98a46d40a43ccc0db6f7592f4c14766a30")
+PROOF_COMMIT("ec084f1d1b6cdfe2b91c0f426c4df30d2bec148e")
 
 // the oracle operations: name, status, reason, theorems, what a proven one is restricted to
 PROOF_OP(
@@ -1176,6 +1176,12 @@ PROOF_OP(
     "served at nearest only (requireUnguaranteed): its theorem assumes the model `Encloses` "
     "the system, which no proof discharges for the model built from the request",
     "",
+    "")
+PROOF_OP(
+    "linParamSys.inputSeriesVarying",
+    proven,
+    "",
+    "CORALean.LinParamSys.mem_inputSeriesVaryingFloat",
     "")
 PROOF_OP(
     "linParamSys.reachZono",
@@ -3303,21 +3309,24 @@ PROOF_ROW("contDynamics/linParamSys/post", "", "linParamSys.reachZono", "")
 PROOF_ROW(
     "contDynamics/linParamSys/priv_inputSolution",
     "",
-    "linParamSys.inputSeries linParamSys.inputSeriesSupplied",
-    "a matrix zonotope A with one generator at constant parameters; the powers of varying "
-    "parameters have no theorem yet")
+    "linParamSys.inputSeries linParamSys.inputSeriesSupplied linParamSys.inputSeriesVarying",
+    "at constant parameters a matrix zonotope A with one generator (the dependent series of "
+    "several has no theorem); at time-varying parameters any A with intermediate_terms up to "
+    "taylor_terms")
 PROOF_ROW(
     "contDynamics/linParamSys/priv_inputTie",
     "",
-    "linParamSys.inputSeries",
-    "a matrix zonotope A with one generator at constant parameters; the powers of varying "
-    "parameters have no theorem yet")
+    "linParamSys.inputSeries linParamSys.inputSeriesVarying",
+    "at constant parameters a matrix zonotope A with one generator (the dependent series of "
+    "several has no theorem); at time-varying parameters any A with intermediate_terms up to "
+    "taylor_terms")
 PROOF_ROW(
     "contDynamics/linParamSys/priv_tie",
     "",
-    "linParamSys.inputSeries linParamSys.inputSeriesSupplied",
-    "a matrix zonotope A with one generator at constant parameters; the powers of varying "
-    "parameters have no theorem yet")
+    "linParamSys.inputSeries linParamSys.inputSeriesSupplied linParamSys.inputSeriesVarying",
+    "at constant parameters a matrix zonotope A with one generator (the dependent series of "
+    "several has no theorem); at time-varying parameters any A with intermediate_terms up to "
+    "taylor_terms")
 PROOF_ROW(
     "contDynamics/linearARX/computeGO",
     "",

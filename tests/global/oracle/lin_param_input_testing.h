@@ -6,7 +6,8 @@
 //           test::oracle::Inputs in = test::oracle::lin_param_inputs(rnd, n, m, centered, with_B);
 //           test::oracle::check_lin_param_input(name, sys, series, in, r, eta, order, theirs);
 //
-// See also: test_lean_lin_param_input.cpp, test_lean_lin_param_input_supplied.cpp
+// See also: test_lean_lin_param_input.cpp, test_lean_lin_param_input_varying.cpp,
+//           test_lean_lin_param_input_supplied.cpp
 
 // Authors:       Claude Sonnet 5.6
 // Written:       25-December-2026
