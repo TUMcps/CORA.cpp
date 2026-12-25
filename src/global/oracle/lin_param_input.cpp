@@ -4,7 +4,7 @@
 
 // Authors:       Claude Sonnet 5.5
 // Written:       17-December-2026
-// Last update:   ---
+// Last update:   25-December-2026
 // Reviewed:      ---
 
 // CORA.cpp only: the client of the CORALean oracle; CORA has no counterpart.
@@ -29,13 +29,23 @@ namespace cora::lean {
 
 namespace {
 
-/// A list of doubles on the wire, each as its exact text.
-Json aux_list(const std::vector<double> &values) {
-    Json list = Json::array();
-    for (const double x : values) {
-        list.push(Json(Tensor::encode(x)));
+/// The operands of the inputs, the step and the order.
+std::vector<Operand> aux_operands(const LinParamInputs &in) {
+    std::vector<Operand> operands{{"c", Tensor(in.c.expand_dims(-1))},
+                                  {"U", Zonotope(in.U)},
+                                  {"uTrans", Tensor(in.u_trans.expand_dims(-1))},
+                                  {"r", Wire(Json(Tensor::encode(in.r)), "")},
+                                  {"order", in.order}};
+    if (in.B) {
+        operands.push_back({"B", Tensor(*in.B)});
     }
-    return list;
+    return operands;
+}
+
+/// The three sets and the mapping of a reply.
+LinParamInputAnswer aux_answer(const Reply &r) {
+    return {r.get<Zonotope>("Z"), r.get<Zonotope>("trans"), r.get<Zonotope>("correction"),
+            r.get<Interval>("F")};
 }
 
 } // namespace
@@ -44,7 +54,14 @@ Json aux_list(const std::vector<double> &values) {
 // ===========================================  MAIN  =========================================== //
 
 LinParamInputAnswer lin_param_input(const LinParamInputProblem &problem) {
-    // 1. the powers of the series
+    std::vector<Operand> operands = aux_operands(problem.inputs);
+    operands.push_back({"A", Wire(MatZonotope(problem.A).to_json(), "")});
+    operands.push_back({"taylorTerms", problem.taylor_terms});
+    return aux_answer(ask("linParamSys.inputSeries", operands));
+}
+
+LinParamInputAnswer lin_param_input_supplied(const LinParamSuppliedProblem &problem) {
+    std::vector<Operand> operands = aux_operands(problem.inputs);
     Json zono_powers = Json::array(), int_powers = Json::array();
     for (const cora::sets::Zonotope &P : problem.zono_powers) {
         zono_powers.push(MatZonotope(P).to_json());
@@ -52,26 +69,11 @@ LinParamInputAnswer lin_param_input(const LinParamInputProblem &problem) {
     for (const cora::sets::Interval &P : problem.int_powers) {
         int_powers.push(Interval(P).to_json());
     }
-    // 2. the request: the system, the inputs, the series and the weights
-    std::vector<Operand> operands{{"c", Tensor(problem.c.expand_dims(-1))},
-                                  {"U", Zonotope(problem.U)},
-                                  {"uTrans", Tensor(problem.u_trans.expand_dims(-1))},
-                                  {"zonoPowers", Wire(zono_powers, "")},
-                                  {"intPowers", Wire(int_powers, "")},
-                                  {"rem", Interval(problem.remainder)},
-                                  {"r", Wire(Json(Tensor::encode(problem.r)), "")},
-                                  {"fact", Wire(aux_list(problem.fact), "")},
-                                  {"lowers", Wire(aux_list(problem.lowers), "")},
-                                  {"phi", Wire(Json(Tensor::encode(problem.phi)), "")},
-                                  {"normA", Wire(Json(Tensor::encode(problem.norm_A)), "")},
-                                  {"holds", problem.holds},
-                                  {"order", problem.order}};
-    if (problem.B) {
-        operands.push_back({"B", Tensor(*problem.B)});
-    }
-    // 3. the three sets
-    const Reply r = ask("linParamSys.inputSeries", operands);
-    return {r.get<Zonotope>("Z"), r.get<Zonotope>("trans"), r.get<Zonotope>("correction")};
+    operands.push_back({"zonoPowers", Wire(zono_powers, "")});
+    operands.push_back({"intPowers", Wire(int_powers, "")});
+    operands.push_back({"rem", Interval(problem.remainder)});
+    operands.push_back({"normA", Wire(Json(Tensor::encode(problem.norm_A)), "")});
+    return aux_answer(ask("linParamSys.inputSeriesSupplied", operands));
 }
 
 } // namespace cora::lean

@@ -36,7 +36,7 @@
 #define PROOF_ALGORITHM(...)
 #endif
 
-PROOF_COMMIT("be1a3d24d1f3c1ab767a342634fa3e5be30e65d4")
+PROOF_COMMIT("abf4bd98a46d40a43ccc0db6f7592f4c14766a30")
 
 // the oracle operations: name, status, reason, theorems, what a proven one is restricted to
 PROOF_OP(
@@ -763,8 +763,9 @@ PROOF_OP(
     "",
     "CORALean.HybridAutomaton.reachFloatChecked_eq_some;CORALean.HybridAutomaton.reachFloat_"
     "outer;CORALean.HybridAutomaton.reachSetExact_subset_reachFloat;CORALean.HybridAutomaton."
-    "reachSoundFloat_outer;CORALean.Location.IsTrajectory.reachFloat_outer;CORALean.Location."
-    "IsTrajectory.reachFloat_outer_window;CORALean.Location.reachFloatChecked_eq_some",
+    "reachSoundFloat_outer;CORALean.HybridAutomaton.reachSoundFloat_verified;CORALean.Location."
+    "IsTrajectory.reachFloat_outer;CORALean.Location.IsTrajectory.reachFloat_outer_window;"
+    "CORALean.Location.reachFloatChecked_eq_some",
     "")
 PROOF_OP(
     "hybridAutomaton.reachSoundNonlinear",
@@ -1012,7 +1013,8 @@ PROOF_OP(
     "intervalMatrix.exponentialRemainder",
     proven,
     "",
-    "CORALean.Float.MatExp.exponentialRemainder_outer",
+    "CORALean.Float.MatExp.exponentialRemainder_outer;CORALean.Float.MatExp."
+    "exponentialRemainder_subset",
     "")
 PROOF_OP("intervalMatrix.infNorm", proven, "", "CORALean.Float.Interval.infNorm_le", "")
 PROOF_OP("intervalMatrix.infimum", proven, "", "CORALean.Float.Interval.infimum_mem_toSet", "")
@@ -1164,9 +1166,15 @@ PROOF_OP(
     "")
 PROOF_OP(
     "linParamSys.inputSeries",
-    unproven,
-    "no theorem about `LinParamSys.inputSeriesFloat`; served at nearest only "
-    "(requireUnguaranteed)",
+    proven,
+    "",
+    "CORALean.LinParamSys.mem_inputSeriesOneParamFloat",
+    "")
+PROOF_OP(
+    "linParamSys.inputSeriesSupplied",
+    conditional,
+    "served at nearest only (requireUnguaranteed): its theorem assumes the model `Encloses` "
+    "the system, which no proof discharges for the model built from the request",
     "",
     "")
 PROOF_OP(
@@ -3292,8 +3300,24 @@ PROOF_ROW(
     "")
 PROOF_ROW("contDynamics/linParamSys/initReach", "", "linParamSys.reachZono", "")
 PROOF_ROW("contDynamics/linParamSys/post", "", "linParamSys.reachZono", "")
-PROOF_ROW("contDynamics/linParamSys/priv_inputSolution", "", "linParamSys.inputSeries", "")
-PROOF_ROW("contDynamics/linParamSys/priv_inputTie", "", "linParamSys.inputSeries", "")
+PROOF_ROW(
+    "contDynamics/linParamSys/priv_inputSolution",
+    "",
+    "linParamSys.inputSeries linParamSys.inputSeriesSupplied",
+    "a matrix zonotope A with one generator at constant parameters; the powers of varying "
+    "parameters have no theorem yet")
+PROOF_ROW(
+    "contDynamics/linParamSys/priv_inputTie",
+    "",
+    "linParamSys.inputSeries",
+    "a matrix zonotope A with one generator at constant parameters; the powers of varying "
+    "parameters have no theorem yet")
+PROOF_ROW(
+    "contDynamics/linParamSys/priv_tie",
+    "",
+    "linParamSys.inputSeries linParamSys.inputSeriesSupplied",
+    "a matrix zonotope A with one generator at constant parameters; the powers of varying "
+    "parameters have no theorem yet")
 PROOF_ROW(
     "contDynamics/linearARX/computeGO",
     "",

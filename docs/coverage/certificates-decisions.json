@@ -2918,6 +2918,9 @@
   ]
  },
  "row_limits": {
+  "contDynamics/linParamSys/priv_inputSolution": "a matrix zonotope A with one generator at constant parameters; the powers of varying parameters have no theorem yet",
+  "contDynamics/linParamSys/priv_inputTie": "a matrix zonotope A with one generator at constant parameters; the powers of varying parameters have no theorem yet",
+  "contDynamics/linParamSys/priv_tie": "a matrix zonotope A with one generator at constant parameters; the powers of varying parameters have no theorem yet",
   "nn/layers/computeApproxPoly": "order above 1: the error of relu, sigmoid and tanh is CORALean's formula evaluated at nearest, so it bounds the difference up to the rounding of the operations",
   "contSet/zonotope/contains_": "points with a tolerance: the answer is numerical and not proven",
   "contSet/zonotope/cubMap": "the map of one zonotope with every column in every output (no ind); the map of three zonotopes has no theorem",
