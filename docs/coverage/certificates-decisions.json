@@ -2854,7 +2854,7 @@
   ]
  },
  "row_limits": {
-  "coracpp/hybridAutomaton/reach_sound": "the sets, and `verified` of reachSound and reachSoundNonlinear for halfspace safe sets, unsafe sets and invariants; runs into a final location are not followed; with check_flow on (linear flows), the runs that stay a positive time before they jump; not the reach over polynomial zonotopes (reachSoundPoly)",
+  "coracpp/hybridAutomaton/reach_sound": "the sets, and `verified` of reachSound and reachSoundNonlinear for halfspace safe sets, unsafe sets and invariants; runs into a final location are not followed; with check_flow on (linear flows), the runs that stay a positive time before they jump; not the reach over polynomial zonotopes (reachSoundPoly); a safe set on a bundle is decided by CORA.cpp's own linear program, not by the certified one",
   "contSet/zonotope/cubMap": "the map of one zonotope with every column in every output (no ind); the map of three zonotopes has no theorem",
   "hybridDynamics/linearReset/synchronize": "resets with as many states after the jump as before",
   "hybridDynamics/linearReset/nonlinearReset": "its values at points, for resets without inputs",

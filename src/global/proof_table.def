@@ -4609,7 +4609,8 @@ PROOF_ROW(
     "the sets, and `verified` of reachSound and reachSoundNonlinear for halfspace safe sets, "
     "unsafe sets and invariants; runs into a final location are not followed; with check_flow "
     "on (linear flows), the runs that stay a positive time before they jump; not the reach "
-    "over polynomial zonotopes (reachSoundPoly)")
+    "over polynomial zonotopes (reachSoundPoly); a safe set on a bundle is decided by CORA."
+    "cpp's own linear program, not by the certified one")
 PROOF_ROW("coracpp/levelSet/functions", "", "levelSet.decideBox levelSet.tightenDomain", "")
 PROOF_ROW(
     "coracpp/linParamSys/time_points",
