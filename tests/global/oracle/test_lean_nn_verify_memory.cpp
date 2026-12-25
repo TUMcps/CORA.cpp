@@ -531,8 +531,9 @@ void aux_check_rootless(oracle::Random &rnd) {
     }
 }
 
-/// Polytopes of one row and of two: affine-bab takes those of one row. Out of memory at its slopes
-/// or its table the run is that of crown-bab alone, at the roots it is the same with fewer rows.
+/// Polytopes of one row (two are the same) and of two: affine-bab takes those of one row. Out of
+/// memory at its slopes or its table the run is that of crown-bab alone, at the roots it is the
+/// same with fewer rows.
 void aux_check_affine(oracle::Random &rnd) {
     std::map<std::string, int> seen;
     std::map<std::string, int> ran;
@@ -541,9 +542,9 @@ void aux_check_affine(oracle::Random &rnd) {
         const NnProperty one = aux_property(rnd, 3, 3, 1, 0.6, 2, 0.0);
         const double far = aux_least_row(rnd, nn, one) - (trial % 2 == 0 ? 0.3 : 1.0);
         NnProperty p = one;
-        p.poly_case = {0, 0, 0};
-        p.A = Tensor::concat({one.A, one.A, one.A * 0.5}, 0);
-        p.b = Tensor({{far, INFINITY}, {far, far}, {far, INFINITY}});
+        p.poly_case = {0, 0, 0, 0};
+        p.A = Tensor::concat({one.A, one.A, one.A * 0.5, one.A}, 0);
+        p.b = Tensor({{far, INFINITY}, {far, far}, {far, INFINITY}, {far, INFINITY}});
         NnVerifyOptions o = aux_crown_options();
         o.affine_bab = true;
         NnVerifyOptions alone = o;
