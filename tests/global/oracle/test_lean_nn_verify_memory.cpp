@@ -198,6 +198,60 @@ void aux_check_root() {
     }
 }
 
+/// The root's four generators halved for its set, and out of memory while its crossing neurons are
+/// counted: on a network of four inputs whose errors do not meet before the output.
+void aux_check_generators() {
+    const Tensor eye({{1.0, 0, 0, 0}, {0, 1.0, 0, 0}, {0, 0, 1.0, 0}, {0, 0, 0, 1.0}});
+    const NeuralNetwork nn(
+        cora::nn::detail::Pairs{},
+        {{eye.multiply(Tensor({{1.0}, {0.5}, {0.75}, {0.625}})), Tensor({0.0, 0.0, 0.0, 0.0})},
+         {eye, Tensor({-0.25, -0.125, -0.125, -0.25})},
+         {Tensor({{1.0, 1.0, 1.0, 1.0}}), Tensor({0.0})}},
+        {Activation::relu, Activation::relu, Activation::identity});
+    NnProperty p;
+    p.lo = Tensor({{-1.0, -1.0, -1.0, -1.0}});
+    p.hi = Tensor({{1.0, 1.0, 1.0, 1.0}});
+    p.A = Tensor({1.0}).reshape({1, 1, 1});
+    p.b = Tensor({{-0.01}});
+    p.poly_case = {0};
+    std::map<std::string, int> seen;
+    NnVerifyOptions o = aux_crown_options();
+    o.relu_bab_crown_rounds = 0;
+    o.num_init_gens = 1;
+    o.relu_bab_init_gens = 4;
+    o.batch_memory_budget = o.relu_bab_memory_budget = kAll;
+    // the run whose root has these slots and generators
+    const auto run = [&](const std::string &what, const NnVerifyOptions &mine, int64_t slots,
+                         int64_t gens) {
+        NnVerifyOptions theirs = o;
+        theirs.relu_bab_init_gens = double(gens);
+        const NnVerifyResult r = aux_check_crown_run(what, nn, p, mine, seen, &theirs);
+        test::check(aux_stat(r, "relu_bab_slots") == double(slots) &&
+                        aux_stat(r, "relu_bab_init_gens") == double(gens),
+                    what + ": the root's slots and generators");
+        return r;
+    };
+    // the factors of the budget, the slots and the generators that fit (0: not one fits)
+    const std::vector<std::vector<int64_t>> budgets{
+        {12, 8, 4}, {4, 0, 4}, {3, 0, 2}, {1, 0, 1}, {0, 0, 1}};
+    for (const std::vector<int64_t> &budget : budgets) {
+        NnVerifyOptions mine = o;
+        mine.relu_bab_memory_budget =
+            std::max<int64_t>(1, aux_set_bytes(budget[0], aux_elements(nn)));
+        run("a root's set of " + std::to_string(budget[0]) + " factors", mine, budget[1],
+            budget[2]);
+    }
+    // the count after the first one: fewer generators, then no slots
+    const std::vector<std::vector<int64_t>> tries{{1, 8, 2}, {2, 8, 1}, {3, 8, 1}, {1000, 0, 1}};
+    for (const std::vector<int64_t> &left : tries) {
+        priv_inject_oom("relu_bab_crossing", 1, left[0]);
+        const std::string what = "a count out of memory " + std::to_string(left[0]) + " times";
+        const NnVerifyResult r = run(what, o, left[1], left[2]);
+        priv_inject_oom("relu_bab_crossing", 0, 0);
+        test::check(aux_stat(r, "fallback_root_oom") > 0, what + ": a smaller root");
+    }
+}
+
 
 // The second round of CROWN's bounds --------------------------------------------------------------
 
@@ -585,6 +639,7 @@ int main() {
         if (oracle::pass() == "lean") {
             test::run_case("a pass", [&] { aux_check_pass(rnd); });
             test::run_case("a root", aux_check_root);
+            test::run_case("a root's generators", aux_check_generators);
             test::run_case("no root", [&] { aux_check_rootless(rnd); });
             test::run_case("the planes", [&] { aux_check_planes(rnd); });
             test::run_case("nodes", [&] { aux_check_nodes(rnd); });
