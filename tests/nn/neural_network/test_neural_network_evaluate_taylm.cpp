@@ -244,8 +244,8 @@ void order_two(const std::string &b) {
 void error_not_a_number(const std::string &b) {
     const double inf = std::numeric_limits<double>::infinity();
     for (const Activation a : {Activation::relu, Activation::sigmoid, Activation::tanh}) {
-        check(!std::isfinite(priv_approx_error(a, {0.5, 0.0}, -1.0, inf).d) &&
-                  !std::isfinite(priv_approx_error(a, {0.5, 0.0}, -inf, 1.0).d),
+        check(!std::isfinite(priv_region_error(a, {0.5, 0.0}, -1.0, inf).d) &&
+                  !std::isfinite(priv_region_error(a, {0.5, 0.0}, -inf, 1.0).d),
               b + ": no finite error of a line over an unbounded interval");
     }
     // the first neuron's bounds overflow, the second one's do not

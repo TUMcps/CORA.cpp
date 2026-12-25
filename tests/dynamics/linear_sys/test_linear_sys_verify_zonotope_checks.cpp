@@ -5,8 +5,8 @@
 // value (center, generators and error box each dominating once); a polytope is apart from a
 // zonotope on one side of a gap of 2^-20 and not on the other, where it touches each facet of a
 // hexagon and no row of it separates alone; and a witness holds exactly where the trajectory of its
-// initial state and input, computed here by a matrix exponential, violates the specification (by more
-// than the 1e-3 that the witness encloses it to).
+// initial state and input, computed here by a matrix exponential, violates the specification (by
+// more than the 1e-3 that the witness encloses it to).
 
 // Authors:       Claude Sonnet 5.6
 // Written:       25-December-2026
