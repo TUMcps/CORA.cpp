@@ -1413,7 +1413,8 @@ PROOF_OP(
     "",
     "CORALean.Location.guardCutFloat_outer",
     "polytope guards (the op's cut of a level-set region is not covered by this theorem), "
-    "zonoGirard only with an equality, the bases box and pca")
+    "zonoGirard only with an equality, the bases box and pca; the op replies the parts per "
+    "basis, their join is CORA.cpp's")
 PROOF_OP(
     "location.guardIntersect_conZonotope",
     proven,
