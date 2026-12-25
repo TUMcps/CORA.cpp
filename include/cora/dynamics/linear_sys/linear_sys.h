@@ -80,7 +80,8 @@ namespace cora::dynamics {
 
 /// A trajectory that violates a specification: the state at time 0 and the time it is violated.
 struct Falsification {
-    /// The initial state of the counterexample.
+    /// The initial state c + G b of the counterexample, rounded: in a box it lies in the set, in
+    /// another zonotope it may lie ulps outside of it.
     Tensor x0;
     /// The time at which the counterexample violates the specification.
     double time;
