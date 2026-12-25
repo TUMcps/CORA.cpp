@@ -10,7 +10,7 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       06-November-2026
-// Last update:   19-November-2026
+// Last update:   25-December-2026
 // Reviewed:      ---
 
 // ORACLE: contSet/@polytope/origin.m
@@ -88,6 +88,49 @@ Polytope aux_halfspaces(oracle::Random &rnd, int64_t n, int64_t m) {
     const Tensor eye = Tensor::eye(n), negative = eye * 0.0 - eye;
     return {Tensor::concat({eye, negative, rnd.matrix(m, n)}, 0),
             Tensor::concat({Tensor::ones({2 * n}) * 2.0, Tensor::ones({m}) * 3.0}, 0)};
+}
+
+/// CORA.cpp's verdict on two polytopes in halfspace form against CORALean's Farkas certificate.
+void aux_meet(const std::string &what, const Polytope &P, const Polytope &S) {
+    const lean::Certified theirs = lean::Polytope(P).is_disjoint(S);
+    const bool mine = P.is_intersecting(S, "exact", 0.0);
+    test::check(mine == theirs.value, what + ": " + std::to_string(mine) + " against CORALean's " +
+                                          std::to_string(theirs.value));
+}
+
+/// Two polytopes: apart, overlapping and touching, by the program over both, by the halfspace of a
+/// single row and in one dimension; with an equality.
+void aux_polytope_pairs(oracle::Random &rnd) {
+    // the square [-1, 1]^2, and a square moved along x1 with its corner cut
+    const Tensor A({{1.0, 0.0}, {-1.0, 0.0}, {0.0, 1.0}, {0.0, -1.0}, {1.0, 1.0}});
+    const Polytope Q(A.slice(0, 0, 4), Tensor({1.0, 1.0, 1.0, 1.0}));
+    for (const double at : {0.0, 1.5, 2.0, 2.0 + 0x1p-20, 5.0}) {
+        const Polytope S(A, Tensor({1.0 + at, 1.0 - at, 1.0, 1.0, 1.5 + at}));
+        aux_meet("squares at " + std::to_string(at), Q, S);
+    }
+    // one row against the square, on its face and beyond it
+    for (const double b : {-0.5, -1.0, -1.0 - 0x1p-20, -3.0}) {
+        aux_meet("a halfspace x1 <= " + std::to_string(b),
+                 Polytope(Tensor({{1.0, 0.0}}), Tensor::from_data({b}, {1})), Q);
+    }
+    // a line x1 = d against the square
+    for (const double d : {0.5, 1.0, 1.5}) {
+        const Polytope line(Tensor::zeros({0, 2}), Tensor::zeros({0}), Tensor({{1.0, 0.0}}),
+                            Tensor::from_data({d}, {1}));
+        aux_meet("a line x1 = " + std::to_string(d), Q, line);
+    }
+    // segments of the line
+    for (const double at : {0.5, 2.0, 2.5}) {
+        const Tensor ends({{1.0}, {-1.0}});
+        aux_meet("segments at " + std::to_string(at), Polytope(ends, Tensor({1.0, 1.0})),
+                 Polytope(ends, Tensor({1.0 + at, 1.0 - at})));
+    }
+    // random pairs of three dimensions
+    for (int k = 0; k < 6; ++k) {
+        const Polytope P = aux_halfspaces(rnd, 3, 3);
+        const Polytope S(rnd.matrix(4, 3), rnd.matrix(4, 1).squeeze(-1) * 2.0);
+        aux_meet("random pair " + std::to_string(k), P, S);
+    }
 }
 
 /// The vertices of a result, reduced to the extreme ones as CORA.cpp keeps them.
@@ -284,6 +327,7 @@ int main() {
         const Interval touching(Tensor({-0.5, 1.0}), Tensor({0.5, 2.0}));
         oracle::check(Q.is_intersecting(touching, "approx", 0.0),
                       lean::Polytope(Q).is_disjoint(touching));
+        aux_polytope_pairs(rnd);
     });
     // a vertex form without vertices, and a flat halfspace row below the default tolerance 0.1
     oracle::run("polytope.representsa", [](oracle::Random &) {

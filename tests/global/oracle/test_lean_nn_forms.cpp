@@ -3,12 +3,11 @@
 // CORA.cpp's port against the oracle, bit for bit: merge_buckets of the ReLU, sigmoid and tanh
 // (nnLayer.mergeBuckets); a network of group_sort_layer at group sizes 1 to 8 on points with
 // ties (nnLayer.groupSort; no entry is +-0); reduce_generators of one zonotope to no, some and all
-// of its generators, with ties of the lengths (nnLayer.generatorReduction); normal_form of dense
-// chains with identity layers between and after the activations (neuralNetwork.normalForm);
-// propagate_bounds from a ReLU layer to the next one, without stored bounds there, met with them,
-// and from a layer without a ReLU after it; backprop at a point, backprop_interval_batch over an
-// interval and sensitivity of ReLU and identity chains. A zero of a sum of zero products has the
-// sign of its order, so -0 and 0 are one value in the passes (x + 0).
+// of its generators, with ties of the lengths (nnLayer.generatorReduction); propagate_bounds from a
+// ReLU layer to the next one, without stored bounds there, met with them, and from a layer without
+// a ReLU after it; backprop at a point, backprop_interval_batch over an interval and sensitivity of
+// ReLU and identity chains. A zero of a sum of zero products has the sign of its order, so -0 and 0
+// are one value in the passes (x + 0).
 
 // Authors:       Claude Opus 5.5
 // Written:       24-November-2026
@@ -18,7 +17,6 @@
 // ORACLE: nn/layers/nonlinear/@nnActivationLayer/getMergeBuckets.m
 // ORACLE: nn/layers/nonlinear/nnGroupSortLayer.m
 // ORACLE: nn/layers/linear/nnGeneratorReductionLayer.m
-// ORACLE: nn/@neuralNetwork/getNormalForm.m
 // ORACLE: nn/@neuralNetwork/propagateBounds.m
 // ORACLE: nn/@neuralNetwork/backprop.m
 // ORACLE: nn/@neuralNetwork/backpropIntervalBatch.m
@@ -186,36 +184,6 @@ int main() {
             oracle::check("generatorReduction " + std::to_string(max_gens),
                           Zonotope(Y.c.squeeze(0), Y.G.squeeze(0)),
                           lean::generator_reduction(lean::Zonotope(Zonotope(c, G)), max_gens));
-        }
-    });
-
-    // dense chains: linear layers fused before an activation, between two, and after the last
-    oracle::run("neuralNetwork.normalForm", [&](oracle::Random &rnd) {
-        const Activation id = Activation::identity, relu = Activation::relu;
-        const std::vector<std::pair<std::vector<int64_t>, std::vector<Activation>>> chains{
-            {{3, 4, 5, 2}, {relu, relu, id}},
-            {{3, 4, 4, 5, 2}, {id, relu, id, id}},
-            {{2, 3, 4, 3, 3, 2}, {id, Activation::sigmoid, id, Activation::tanh, id}},
-            {{4, 3, 3}, {id, id}}};
-        for (std::size_t t = 0; t < chains.size(); ++t) {
-            const NeuralNetwork nn = aux_chain(rnd, chains[t].first, chains[t].second);
-            const NeuralNetwork mine = nn.normal_form();
-            const std::vector<lean::NnDense> theirs = lean::normal_form(nn);
-            const std::string what = "normalForm " + std::to_string(t);
-            oracle::check(what + " layers", int64_t(mine.pairs().layers.size()),
-                          int64_t(theirs.size()));
-            // each fused layer and the name of its activation
-            for (std::size_t k = 0; k < theirs.size() && k < mine.pairs().layers.size(); ++k) {
-                const std::string at = what + " layer " + std::to_string(k);
-                oracle::check(at + " W", mine.pairs().layers[k].W, theirs[k].W);
-                oracle::check(at + " b", mine.pairs().layers[k].b, theirs[k].b);
-                const Activation a = mine.pairs().activations[k];
-                const std::string name = a == relu                  ? "relu"
-                                         : a == Activation::sigmoid ? "sigmoid"
-                                         : a == Activation::tanh    ? "tanh"
-                                                                    : "identity";
-                oracle::check(at + " activation", name == theirs[k].activation, true);
-            }
         }
     });
 

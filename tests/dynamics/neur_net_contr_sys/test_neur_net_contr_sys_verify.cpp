@@ -96,6 +96,26 @@ void verify_decides(const std::string &b) {
           b + ": no run from a zonotope");
 }
 
+/// The certificate of a falsified run does not check the external input, so a run counts only
+/// with an input that is in U as numbers: in a box, not beside a flat U, where the drawn points
+/// are rounded off its line.
+void the_input_of_a_witness_is_in_its_set(const std::string &b) {
+    const NonlinearSys two(
+        [](const std::vector<Expr> &x, const std::vector<Expr> &u) {
+            return std::vector<Expr>{x[1] + u[1] + u[2], (1 - x[0] * x[0]) * x[1] - x[0] + u[0]};
+        },
+        2, 3);
+    const NeurNetContrSys sys(two, network(), 0.05);
+    const Polytope never(Tensor({{1.0, 0.0}}), Tensor::from_data({1.0}, {1}));
+    const TimedSpecification spec{Specification::safe_set(never)};
+    const Zonotope box(Tensor({0.0, 0.0}), Tensor({{0.01, 0.0}, {0.0, 0.03}}));
+    check(sys.verify(X0(), box, 0.5, options(), spec, 10).verdict == Verdict::falsified,
+          b + ": falsified with the input of a box");
+    const Zonotope line(Tensor({0.0, 0.0}), Tensor({{0.01, 0.03}}));
+    check(sys.verify(X0(), line, 0.5, options(), spec, 10).verdict != Verdict::falsified,
+          b + ": no witness with an input off the line");
+}
+
 /// A specification at an instant is checked on the set at the start of a step, at its end, or on
 /// the set over the step that holds it: a loose half-space is verified at each, and the runs stay
 /// in it.
@@ -456,6 +476,7 @@ int main() {
         an_explosion_does_not_falsify(b);
         a_confirming_reach_that_overflows_is_unknown(b);
         a_hard_specification_is_unknown(b);
+        the_input_of_a_witness_is_in_its_set(b);
         the_falsifying_start_is_in_the_box(b);
         the_pieces_cover_the_initial_set(b);
         splitting_verifies(b);

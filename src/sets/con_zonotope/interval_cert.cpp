@@ -382,6 +382,9 @@ Interval ConZonotope::Cut::interval_cert(const Certificate &w) const {
 Interval ConZonotope::Cut::interval_cert() const {
     // check inputs
     InputChecks checks;
+    if (checks.on()) {
+        aux_check_inputs(c);
+    }
 
     // 1. the multipliers
     const std::optional<Certificate> w = certificate();
@@ -392,6 +395,9 @@ Interval ConZonotope::Cut::interval_cert() const {
 Interval ConZonotope::Cut::interval_cert_tight(int passes) const {
     // check inputs
     InputChecks checks;
+    if (checks.on()) {
+        aux_check_inputs(c);
+    }
 
     // 1. the two intervals
     const Interval cert = interval_cert(), tight = interval_tight(passes);

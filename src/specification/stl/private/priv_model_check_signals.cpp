@@ -42,6 +42,7 @@
 #include "specification/private/priv_step_interval.h"
 
 #include <algorithm>
+#include <cmath>
 #include <limits>
 #include <string>
 #include <vector>

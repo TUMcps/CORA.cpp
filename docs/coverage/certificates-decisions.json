@@ -82,6 +82,19 @@
    "status": "trivial",
    "reason": "exact arithmetic on integer multiples of 2^-1074, that is in Q: sums, differences, multiples and comparisons of times round nothing. `ratUp` and `nearest` only turn an exact time into a step size or a reported number, and no caller needs a direction: the loop adds the step it takes exactly and ends on the exact time left, so any step covers what it states"
   },
+  "nnLayer.derivative": {
+   "status": "proven",
+   "reason": "the handler runs `ActivationName.derivRange` at each neuron's interval, or `productDerivative` at both ends; `ActivationName.derivRange_mem`: the derivative at every point of the interval is in the reply, `ActivationName.fn_hasDerivAt`: that number is the derivative where the function is smooth (at a kink it is the value the definition chooses), `productDerivative_hasDerivAt`: a product's are its partial derivatives",
+   "lean": [
+    "ActivationName.derivRange",
+    "productDerivative"
+   ],
+   "theorems": [
+    "ActivationName.derivRange_mem",
+    "ActivationName.fn_hasDerivAt",
+    "productDerivative_hasDerivAt"
+   ]
+  },
   "nnLayer.relaxation": {
    "status": "proven",
    "reason": "the handler runs one relaxation per `kind` at each neuron's box, each with its theorem; those of exp and softplus hold where `u` is at most 2^k / 2, which this op does not check: CORA.cpp's test asks them with k = 30 at `u` far below 2^29, above every `u` whose exponential is finite (`trigRelaxation_encloses` holds on every box)",
@@ -968,10 +981,16 @@
    "lean": []
   },
   "neuralNetwork.sensitivity": {
-   "status": "conditional",
-   "reason": "`Float.IntervalChain.sensitivity_outer` assumes `c.Encloses r` and `r.IsSmooth`: the oracle builds the chain with its private activation boxes (`aux_chain`, `aux_reluBox`, `aux_reluSlope`); the theorem assumes `c.Encloses r`, whose `act` case needs `EnclosesScalar` for those boxes, which no proof gives; ReLU is not smooth",
+   "status": "proven",
+   "reason": "the oracle builds the chain with `IntervalChain.ofReluLayers` and answers `IntervalChain.sensitivityStack`; `sensitivityStack_outer`: the Jacobian and those of the layers lie in the boxes for a chain that `Encloses` its real one, without smoothness, and `ofReluLayers_encloses` gives that for every such chain. At a kink the ReLU has no derivative: there the Jacobian is the one with the derivative 0, the value of `reluReal`. The numbers answered with a `floor` are a variant of their own",
+   "limits": "networks of linear layers with ReLU or identity activation",
    "lean": [
-    "Float.IntervalChain.sensitivity"
+    "Float.IntervalChain.ofReluLayers",
+    "Float.IntervalChain.sensitivityStack"
+   ],
+   "theorems": [
+    "Float.IntervalChain.sensitivityStack_outer",
+    "Float.IntervalChain.ofReluLayers_encloses"
    ]
   },
   "neuralNetwork.verifyCrownBab": {
@@ -1423,12 +1442,14 @@
   },
   "polytope.isIntersecting": {
    "status": "proven",
-   "reason": "through the interface instance, whose verdict is `Float.step_disjointRows`; `Float.step_disjointRows_sound` states what a sound result is",
+   "reason": "through the interface instance, whose verdict is `Float.step_disjointRows` (`step_disjointRows_sound`); for a second polytope `HPolytope.isDisjointHPolytope`, a Farkas certificate over the rows of both checked in Q (`isDisjointHPolytope_sound`: a true answer proves no common point)",
    "lean": [
-    "Float.step_disjointRows"
+    "Float.step_disjointRows",
+    "Float.HPolytope.isDisjointHPolytope"
    ],
    "theorems": [
-    "Float.step_disjointRows_sound"
+    "Float.step_disjointRows_sound",
+    "Float.HPolytope.isDisjointHPolytope_sound"
    ]
   },
   "polytope.minkDiffCora": {
@@ -1845,7 +1866,17 @@
     "Float.ZonoBundle.disjointExact_intersection"
    ]
   },
-  "neurNetContrSys.falsifyReach": {"status": "proven", "reason": "the handler checks that `x0` lies in the initial box and runs `NeurNetContrSys.falsifyTreesFloat` from it; `falsifyTreesFloat_sound` gives for every time it returns a run of the loop from `x0` under `u` that violates a specification active then", "limits": "zonotope sets, alg lin with the error loop, tensor order 2; the sampling time is the sum of the step sizes of a period and times are those exact sums; specifications are halfspace polytopes of the kinds safeSet, unsafeSet, invariant (no level sets, no unions), an unsafe set without equalities; dynamics as neurNetContrSys.reach; one violating step end per call, none says nothing", "lean": ["NeurNetContrSys.falsifyTreesFloat"], "theorems": ["NeurNetContrSys.falsifyTreesFloat_sound"]},
+  "neurNetContrSys.falsifyReach": {
+   "status": "proven",
+   "reason": "the handler checks that `x0` lies in the initial box and runs `NeurNetContrSys.falsifyTreesFloat` from it; `falsifyTreesFloat_sound` gives for every time it returns a run of the loop from `x0` under `u` that violates a specification active then",
+   "limits": "zonotope sets, alg lin with the error loop, tensor order 2; the sampling time is the sum of the step sizes of a period and times are those exact sums; specifications are halfspace polytopes of the kinds safeSet, unsafeSet, invariant (no level sets, no unions), an unsafe set without equalities; dynamics as neurNetContrSys.reach; one violating step end per call, none says nothing; that the held external input `u` lies in U is checked by CORA.cpp, not by the op",
+   "lean": [
+    "NeurNetContrSys.falsifyTreesFloat"
+   ],
+   "theorems": [
+    "NeurNetContrSys.falsifyTreesFloat_sound"
+   ]
+  },
   "neurNetContrSys.reach": {
    "status": "proven",
    "reason": "the handler runs `NeurNetContrSys.reachTreesFloat` on the plant's trees and the network's layers; `NeurNetContrSys.reachTreesFloat_outer` covers the sets over and at the end of every step, with no hypothesis on the trees",
@@ -2612,6 +2643,40 @@
     "crownReluLines_holds"
    ]
   },
+  "neuralNetwork.sameForms": {
+   "status": "proven",
+   "reason": "the handler builds the chain of the linear layers and gives per neuron the first one with `Float.CrownNet.sameForm`; `Float.CrownNet.sameForm_traces`: two such neurons have the same value for every input of the chain",
+   "lean": [
+    "Float.CrownNet.sameForm"
+   ],
+   "theorems": [
+    "Float.CrownNet.sameForm_traces"
+   ]
+  },
+  "neuralNetwork.crownBounds": {
+   "status": "proven",
+   "reason": "the handler builds the chain at the given bounds of the ReLU layers' inputs and answers the `layerBounds` of `Float.CrownNet.tighten`; `Float.CrownNet.tighten_layerBounds_hold`: for a point of the box whose layer inputs lie in the given bounds, they lie in the new ones, for every number and size of the steps, with and without `windows`; chains with other layers than ReLU run `Float.CrownChain.tighten`, with the same statement (`Float.CrownChain.tighten_traces`)",
+   "lean": [
+    "Float.CrownNet.tighten",
+    "Float.CrownChain.tighten"
+   ],
+   "theorems": [
+    "Float.CrownNet.tighten_layerBounds_hold",
+    "Float.CrownChain.tighten_traces"
+   ],
+   "limits": "chains of linear layers with ReLU, exp, reciprocal, cube, product and softmax layers between them"
+  },
+  "neuralNetwork.windowBounds": {
+   "status": "proven",
+   "reason": "the handler builds the chain of the convolutions' matrices at the given bounds and runs `Float.CrownNet.windowBounds` per window; `Float.CrownNet.windowBounds_holds`: for a point of the box whose layer inputs lie in the given bounds, every neuron of a window lies in its bounds, for any slots; a window that misses an input that it reads is refused",
+   "lean": [
+    "Float.CrownNet.windowBounds"
+   ],
+   "theorems": [
+    "Float.CrownNet.windowBounds_holds"
+   ],
+   "limits": "chains of convolutions with ReLU between them; no other activation, no products, no softmax, no residuals"
+  },
   "neuralNetwork.evaluatePoint": {
    "status": "proven",
    "reason": "the handler runs `Float.NamedNet.evaluateBox` on the box of the point; `Float.NamedNet.evaluateBox_encloses`: the exact value of the network is in the box of the reply",
@@ -2654,6 +2719,16 @@
    "theorems": [
     "productLineBackward_le",
     "productSetPlaneBackward_le"
+   ]
+  },
+  "global.drawIds": {
+   "status": "proven",
+   "reason": "the handler runs `PolyZonotope.drawIds`, CORA.cpp's counter: `drawIds_fresh` states that no identifier is drawn twice and none that was reserved before",
+   "lean": [
+    "Float.PolyZonotope.drawIds"
+   ],
+   "theorems": [
+    "Float.PolyZonotope.drawIds_fresh"
    ]
   }
  },
@@ -2702,12 +2777,23 @@
  "defaults": {
   "global.trajectory": null,
   "neuralNetwork.evaluate": null,
+  "neuralNetwork.sensitivity": null,
   "nnLayer.evaluatePolyZonotope": null,
   "nnLayer.evaluateZonotope": null,
   "polytope.compactRows": null,
   "global.expr": null
  },
  "variants": {
+  "neuralNetwork.sensitivity": [
+   {
+    "literal": "floor",
+    "status": "unproven",
+    "reason": "`input`, `layer_sum` and `layer_max`, the sums and the largest of |S|, order verify's splits and have no theorem",
+    "lean": [
+     "Float.IntervalChain.sensitivityStack"
+    ]
+   }
+  ],
   "global.trajectory": [
    {
     "literal": "uniform",
@@ -2829,10 +2915,15 @@
    },
    {
     "literal": "points",
-    "status": "unproven",
-    "reason": "values at points and matrices: `evalMatrixFloat`, `jacobianFloat`, `secondDerivativesFloat`, `thirdDerivativesFloat` have no theorem",
+    "status": "proven",
+    "reason": "values at points and matrices: `evalFloat` and `evalMatrixFloat` return the value of the expression where the operations are exact (`evalFloat_exact`, `evalMatrixFloat_exact`), in the order CORA.cpp evaluates them",
     "lean": [
+     "ExprData.evalFloat",
      "ExprData.evalMatrixFloat"
+    ],
+    "theorems": [
+     "ExprData.evalFloat_exact",
+     "ExprData.evalMatrixFloat_exact"
     ]
    },
    {
@@ -2854,6 +2945,8 @@
   ]
  },
  "row_limits": {
+  "coracpp/hybridAutomaton/reach_sound": "the sets, and `verified` of reachSound and reachSoundNonlinear for halfspace safe sets, unsafe sets and invariants; runs into a final location are not followed; with check_flow on (linear flows), the runs that stay a positive time before they jump; not the reach over polynomial zonotopes (reachSoundPoly); a safe set on a bundle is decided by CORA.cpp's own linear program, not by the certified one",
+  "nn/layers/computeApproxPoly": "order above 1: the error of relu, sigmoid and tanh is CORALean's formula evaluated at nearest, so it bounds the difference up to the rounding of the operations",
   "contSet/zonotope/contains_": "points with a tolerance: the answer is numerical and not proven",
   "contSet/zonotope/cubMap": "the map of one zonotope with every column in every output (no ind); the map of three zonotopes has no theorem",
   "hybridDynamics/linearReset/synchronize": "resets with as many states after the jump as before",
@@ -2920,7 +3013,7 @@
   "coracpp/global/trajectory": "`points_at` only copies stored entries and has no theorem; simulation only, no enclosure rests on it",
   "contSet/zonotope/vertices_": "the corners are computed at nearest without the error box of the theorem (`polygon_contains`)",
   "contDynamics/neurNetContrSys/verify": "'verified' is proven; 'falsified' is a simulated run whose reach from its start point does not verify, which proves no violation",
-  "hybridDynamics/hybridAutomaton/reach": "the sets, not whether the specifications hold; no automaton with an instant transition; with check_flow on, the runs that stay a positive time in a location before they jump (a jump at the moment of entry is left out); the queue loop up to one step before the horizon",
+  "hybridDynamics/hybridAutomaton/reach": "the sets; `verified` only by reachSound and reachSoundNonlinear (halfspace specifications, runs into a final location not followed), not by the reach over polynomial zonotopes (reachSoundPoly); no automaton with an instant transition; with check_flow on, the runs that stay a positive time in a location before they jump (a jump at the moment of entry is left out); the queue loop up to one step before the horizon",
   "hybridDynamics/location/checkFlow": "the lines that run in the benchmarks are the test by trees inside the reach over polynomial zonotopes (op hybridAutomaton.reachSoundPoly, `inwardFloat_sound`); the linear test of location.checkFlow runs in no benchmark",
   "hybridDynamics/location/guardIntersect": "in the benchmarks only the grouping of the hits runs (`guardGroups_mem`, `guardGroups_chain`)",
   "others/matZonotope/expmOneParam": "the series has no theorem of its own; the reach over it has (`reachZonoFloat_outer`)",
@@ -2938,9 +3031,15 @@
   "contSet/zonoBundle/polyZonotope": "relative to the vertices of the polytope, computed without a certificate",
   "contSet/conPolyZono/minkDiff": "an enclosure, the difference itself for a convex minuend only; for a polytope, constrained zonotope or bundle relative to its computed vertices",
   "contSet/conPolyZono/isIntersecting_": "only the answer false is certified (disjoint); against sets other than polytopes and intervals the verdicts of the linear programs are compared",
-  "contSet/taylm/representsa": "'emptySet' and 'point'"
+  "contSet/taylm/representsa": "'emptySet' and 'point'",
+  "coracpp/neuralNetwork/crown_bounds": "chains of dense and convolution layers with ReLU between them; no other activation, no products, no softmax, no residuals",
+  "coracpp/neuralNetwork/slope_steps": "chains of dense and convolution layers with ReLU between them; no other activation, no products, no softmax, no residuals",
+  "coracpp/neuralNetwork/crown_windows": "chains of convolutions with ReLU between them, the only ones with windows; no other activation, no products, no softmax, no residuals",
+  "coracpp/neuralNetwork/conv_windows": "the windows of convolutions, in chains with ReLU between them; not those of a gather",
+  "coracpp/expr/evalPoint": "points: a real power other than 1/2 and atanh are refused by CORALean and not compared; the ranges over boxes are not certified"
  },
  "rows": {
+  "coracpp/neuralNetwork/zonotope_gradients": "the sums and the largest of the sensitivities, which order verify's splits, have no theorem",
   "coracpp/global/linprog_simplex": "the solver only suggests: test_lean_linprog compares its answers (`linprogFloat`, no theorem); what is proven is linprog's check of them",
   "contSet/polytope/priv_feasiblePoint": "the feasible point is the solver's raw answer (`chebyshevCenterFloat`, no theorem)",
   "coracpp/polytope/solver_programs": "the answers no theorem covers (Chebyshev center, points of maxima and supports): the solver's",
