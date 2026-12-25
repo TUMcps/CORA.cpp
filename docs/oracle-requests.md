@@ -959,6 +959,29 @@ and 1 rows are unchanged. Not served: sigmoid and tanh in `findRegionPolys` (the
 | `neuralNetwork.initWeights` | `layers`, `method` `shi`, `which`, `normals` (per layer the `m n` standard normals) | `layers` |
 | `nnLayer.findRegionPolys` | `activation` (`relu`), `tol`, `order`, `lMax`, `uMax` | `regions` (`l`, `u`, `p`, `d`) |
 
+### The slope steps with fewer slots than neurons (nn/case-tests)
+
+`neuralNetwork.verifyZonotack` refuses the `alpha_method` `zonotope` unless every neuron has a slot
+("needs every generator, its gradient reads them"). relu-bab's root has a slot per crossing neuron,
+so its slope steps (`relu_bab_alpha_iterations` above 0, which no preset sets) are compared only where
+every neuron crosses. Without steps the root is compared with the check at the same number of slots
+(`test_lean_nn_verify_settings`).
+
+| op | request fields | reply |
+|---|---|---|
+| `neuralNetwork.verifyZonotack` with `alpha_method` `zonotope` | `num_approx_err` below the number of neurons, best one number per layer, `approx_error_order` `length` | as now, the gradient's terms of the errors without a slot from the interval center |
+
+### The dual certificate in verify's check (nn/case-tests)
+
+The bound itself is served (`conZonotope.dualBound`), the check that uses it is not: with
+`dual_certificate`, the check of `verify` takes for each row the dual bound under the split rows and
+the ReLU faces' rows. A run is compared only where that bound is the zonotope's, without a row or
+with multipliers at 0 (`test_lean_nn_verify_checks`).
+
+| op | request fields | reply |
+|---|---|---|
+| `neuralNetwork.verifyZonotack` with `dual_certificate` | `dual_relu_rows`, and per batch, set and row the multipliers `lambda` at which the steps ended | as now, `lower` the bound at `lambda` |
+
 ### Discrete-time nonlinear systems (port batch nlsdt)
 
 CORALean has `NonlinearSysDT.reach`, `simulate` and `linearize` (generic over the scalar and the set

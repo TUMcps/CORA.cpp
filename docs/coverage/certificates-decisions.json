@@ -2918,6 +2918,7 @@
   ]
  },
  "row_limits": {
+  "coracpp/neuralNetwork/verify_relu_bab": "without slope steps at the root (relu_bab_alpha_iterations 0, as in every preset), or with a slot for every neuron: the oracle does not take these steps with fewer slots",
   "contSet/zonotope/cubMap": "the map of one zonotope with every column in every output (no ind); the map of three zonotopes has no theorem",
   "hybridDynamics/linearReset/synchronize": "resets with as many states after the jump as before",
   "hybridDynamics/linearReset/nonlinearReset": "its values at points, for resets without inputs",
