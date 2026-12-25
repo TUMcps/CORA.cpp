@@ -34,6 +34,7 @@
 #include "cora/global/tensor/tensor.h"
 #include "cora/sets/zonotope/zonotope.h"
 
+#include <array>
 #include <cstdint>
 #include <initializer_list>
 #include <optional>
@@ -132,6 +133,17 @@ struct VerifySupportPass {
     std::vector<std::vector<bool>> flag;
 };
 
+/// The witness of a falsification by verify_support_func: the initial point and the constant
+/// input, rounded, and whether CORALean's witness check shows the violation at their exact values.
+struct VerifySupportWitness {
+    /// The initial point.
+    std::vector<double> x0;
+    /// The input.
+    std::vector<double> u;
+    /// Whether the violation is proven there.
+    bool proven = false;
+};
+
 /// verify_support_func: the verdict of CORALean's LinearSys.verifySupportFuncFloat and CORA's
 /// statistics; a falsification at the time point fals_step * time_step of halfspace fals_spec.
 struct VerifySupportRun {
@@ -151,6 +163,10 @@ struct VerifySupportRun {
     std::optional<int64_t> fals_spec;
     /// The passes, if they are asked for.
     std::vector<VerifySupportPass> trace;
+    /// The growth bound kappa e^{t mu}, if the values are asked for.
+    double kappa = 0, mu = 0;
+    /// The witness of a falsification, if the values are asked for.
+    std::optional<VerifySupportWitness> witness;
 };
 
 /// A candidate for the growth bound of verify_support_func: a rate, and the weight that is checked
@@ -203,6 +219,14 @@ struct VerifyZonotopeStep {
     std::vector<Tensor> G;
     /// The flags that mark the generators that are used.
     std::vector<bool> flags;
+    /// Per specification and row the support of the set, rounded up, if the values are asked for.
+    std::vector<std::vector<double>> support;
+};
+
+/// The boxes a witness check computes: the initial point, the input, the output at its time.
+struct VerifyWitnessBoxes {
+    /// The ends of the boxes of x0, u0 and y.
+    std::vector<double> x0_lo, x0_hi, u0_lo, u0_hi, y_lo, y_hi;
 };
 
 /// A Lyapunov weight P of A - growth I, the factor L of P - a I and a
@@ -423,13 +447,15 @@ class LinearSys {
     /// CORALean's LinearSys.verifySupportFuncFloat, u in U (none without B), from <x0, G0>: (Cs C
     /// x)_q <= d_q over [0, t_final], at most `fuel` passes, by the growth of the first accepted
     /// candidate (none given: the rate 1 / t_final), else of the log norm; first `grid`'s steps.
-    VerifySupportRun verify_support_func(const cora::Tensor &x0, const cora::Tensor &G0,
-                                         const cora::Tensor &Cs, const cora::Tensor &d,
-                                         double t_final, double min_step, int fuel,
-                                         const std::optional<Zonotope> &U = std::nullopt,
-                                         const std::vector<VerifyGrowthCandidate> &growth = {},
-                                         const std::optional<VerifyStepGrid> &grid = std::nullopt,
-                                         bool trace = false) const;
+    VerifySupportRun
+    verify_support_func(const cora::Tensor &x0, const cora::Tensor &G0, const cora::Tensor &Cs,
+                        const cora::Tensor &d, double t_final, double min_step, int fuel,
+                        const std::optional<Zonotope> &U = std::nullopt,
+                        const std::vector<VerifyGrowthCandidate> &growth = {},
+                        const std::optional<VerifyStepGrid> &grid = std::nullopt,
+                        bool trace = false,
+                        const std::vector<std::optional<std::array<double, 2>>> &window = {},
+                        bool values = false) const;
 
     /// CORALean's LinearSys.verifyZonotopePassFloat of x' = A x + B u, y = C x from <x0, G0>, u in
     /// <uc, GU> (none without B) on the grid, errors also in an accepted weight: per step none
@@ -439,7 +465,7 @@ class LinearSys {
                          const cora::Tensor &GU, const std::vector<VerifyZonotopeSpec> &specs,
                          const std::vector<VerifyZonotopeGridStep> &grid,
                          const std::optional<VerifyWeight> &weight = std::nullopt,
-                         bool speed = false) const;
+                         bool speed = false, bool values = false) const;
 
     /// CORALean's LinearSys.reachAdaptiveSoundFloat of x' = A x + B u, y = C x from <x0, G0>, u in
     /// <uc, GU> (none without B), errors also in an accepted weight: the steps in order; none if a
@@ -464,7 +490,8 @@ class LinearSys {
                         const std::vector<std::vector<VerifyZonotopeGridStep>> &passes,
                         const std::vector<VerifyZonotopeWitness> &witnesses, double t_final,
                         const std::optional<VerifyWeight> &weight = std::nullopt,
-                        bool speed = false) const;
+                        bool speed = false,
+                        std::vector<std::optional<VerifyWitnessBoxes>> *boxes = nullptr) const;
 
     /// CORALean's LinearSys.verifyKrylovPassFloat of x' = A x + u, u in <uc, GU> (state space) from
     /// <x0, G0>: the directions' windows on steps of dt0, their bounds on `steps` steps of dt0 /

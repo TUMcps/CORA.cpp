@@ -55,6 +55,7 @@
 #include "cora/global/error.h"
 #include "cora/global/expr.h"
 #include "cora/global/json.h"
+#include "cora/global/oracle/location.h"
 #include "cora/global/oracle/poly_zonotope.h"
 #include "cora/global/oracle/polytope.h"
 #include "cora/global/oracle/request.h"
@@ -184,39 +185,6 @@ std::vector<HybridLocation> aux_locations(const cora::dynamics::HybridAutomaton 
 
 
 // The proven reach --------------------------------------------------------------------------------
-
-/// The guard intersection and its bases as the fields of the proven reach.
-void aux_guard_fields(const cora::dynamics::alg::GuardIntersect &method,
-                      std::vector<Operand> &fields) {
-    namespace alg = cora::dynamics::alg;
-    const auto boxed = [&](alg::CutBox box, int passes) {
-        fields.push_back({"box", box == alg::CutBox::fm     ? "fm"
-                                 : box == alg::CutBox::cert ? "cert"
-                                                            : "both"});
-        fields.push_back({"fmPasses", passes});
-    };
-    const char *name = "zonoGirard";
-    if (const auto *nondet = std::get_if<alg::NondetGuard>(&method)) {
-        name = "nondetGuard";
-        boxed(nondet->box, nondet->fm_passes);
-    } else if (const auto *cut = std::get_if<alg::ConZonotopeGuard>(&method)) {
-        name = "conZonotope";
-        fields.push_back({"guardOrder", cut->guard_order});
-        boxed(cut->box, cut->fm_passes);
-    }
-    fields.push_back({"guardIntersect", name});
-    // the bases, one name each
-    Json enclose = Json::array();
-    std::visit(
-        [&](const auto &m) {
-            for (const alg::Enclose e : m.enclose) {
-                aux_require(e != alg::Enclose::flow, "lean reach: the bases box and pca");
-                enclose.push(Json(e == alg::Enclose::box ? "box" : "pca"));
-            }
-        },
-        method);
-    fields.push_back({"enclose", Wire(std::move(enclose), "")});
-}
 
 /// The location of a nonlinear flow: its trees, its input set, the regions and the step size.
 Wire aux_expr_location(const cora::dynamics::NonlinearSys &sys, const HybridLocation &loc) {
@@ -504,7 +472,7 @@ std::vector<HybridSoundBranch> HybridAutomaton::reach_sound(
     if (!problem.final_locations.empty()) {
         fields.push_back({"finalLoc", problem.final_locations.front()});
     }
-    aux_guard_fields(steps.guard_intersect, fields);
+    guard_method_fields(steps.guard_intersect, fields);
     // the steps: of the linearization, or of alg::Standard
     if (nonlinear) {
         const auto *lin = steps.flow.empty()
@@ -561,7 +529,7 @@ HybridAutomaton::reach_sound_poly(const cora::dynamics::HybridAutomaton &HA,
     if (!problem.final_locations.empty()) {
         fields.push_back({"finalLoc", problem.final_locations.front()});
     }
-    aux_guard_fields(steps.guard_intersect, fields);
+    guard_method_fields(steps.guard_intersect, fields);
     aux_step_fields(steps, fields);
     if (steps.guard_split != 0) {
         fields.push_back({"guardSplit", steps.guard_split});

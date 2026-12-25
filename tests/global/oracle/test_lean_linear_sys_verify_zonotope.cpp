@@ -45,6 +45,7 @@
 #include <cmath>
 #include <cstddef>
 #include <cstdint>
+#include <limits>
 #include <optional>
 #include <string>
 #include <utility>
@@ -469,6 +470,115 @@ void aux_witness_edges(const std::string &name, const Problem &P, double t,
 }
 
 
+// The values behind a flag and a witness ---------------------------------------------------------
+
+/// The pass's flag at the support that the oracle computes: a safe halfspace holds above it and not
+/// at it.
+void aux_support_edges(const std::string &name, const Problem &P,
+                       const std::vector<VerifyGridStep> &grid) {
+    VerifyZonotopePass pass(aux_system(P));
+    const auto mine = pass.run(P.specs, grid);
+    const Lean L = aux_lean(P);
+    const auto theirs = L.sys.verify_zonotope_pass(L.x0, L.G0, L.uc, L.GU, L.specs,
+                                                   aux_lean_grid(grid), {}, pass.speed(), true);
+    // per full step and safe halfspace: the flag at the support and just above it
+    test::check(mine && theirs && mine->size() == theirs->size(), name + ": the same steps");
+    for (std::size_t j = 0; mine && theirs && j < mine->size() && j < theirs->size(); ++j) {
+        if (!(*mine)[j] || !(*theirs)[j]) {
+            continue;
+        }
+        const auto &support = (*theirs)[j]->support;
+        for (std::size_t s = 0; s < P.specs.size() && s < support.size(); ++s) {
+            for (std::size_t r = 0; P.specs[s].safe && r < support[s].size(); ++r) {
+                VerifySpecSet at;
+                at.a = {P.specs[s].a[r]};
+                at.b = {support[s][r]};
+                const std::string what = name + " step " + std::to_string(j);
+                test::check(!priv_verify_spec_holds((*mine)[j]->Y, at), what + ": not at it");
+                at.b = {std::nextafter(support[s][r], std::numeric_limits<double>::infinity())};
+                test::check(priv_verify_spec_holds((*mine)[j]->Y, at), what + ": above it");
+            }
+        }
+    }
+}
+
+/// CORA.cpp's witness at the ends of the oracle's box of the output: a halfspace x_i <= b is
+/// violated below the lower end and not at it, and so for -x_i and the upper end.
+void aux_box_edges(const std::string &name, const Problem &P, double t,
+                   const std::vector<double> &b, const std::vector<double> &beta) {
+    const Lean L = aux_lean(P);
+    const lean::VerifyZonotopeWitness w{0, t, Tensor::from_data(b, {int64_t(b.size()), 1}),
+                                        Tensor::from_data(beta, {int64_t(beta.size()), 1})};
+    std::vector<std::optional<lean::VerifyWitnessBoxes>> boxes;
+    L.sys.verify_zonotope_run(L.x0, L.G0, L.uc, L.GU, L.specs, {}, {w}, 2.0 * t, {}, false, &boxes);
+    test::check(boxes.size() == 1 && boxes[0].has_value(), name + ": the boxes");
+    if (boxes.size() != 1 || !boxes[0]) {
+        return;
+    }
+    const lean::VerifyWitnessBoxes &box = *boxes[0];
+    VerifyZonotopePass pass(aux_system(P));
+    const std::size_t q = box.y_lo.size();
+    for (std::size_t i = 0; i < q; ++i) {
+        for (const double sign : {1.0, -1.0}) {
+            VerifySpecSet safe;
+            safe.a = {std::vector<double>(q, 0.0)};
+            safe.a[0][i] = sign;
+            // the least value of sign x_i over the box
+            const double least = sign > 0 ? box.y_lo[i] : -box.y_hi[i];
+            const std::string what = name + " output " + std::to_string(i);
+            safe.b = {least};
+            test::check(!pass.witness(safe, t, b, beta), what + ": not at the end");
+            safe.b = {std::nextafter(least, -std::numeric_limits<double>::infinity())};
+            test::check(pass.witness(safe, t, b, beta), what + ": below the end");
+        }
+    }
+}
+
+/// Supports and boxes of the rotation and a dense system with three states and two outputs; the
+/// supports also of a chain whose far state the input reaches by a small term only.
+void values_of_the_oracle() {
+    VerifySpecSet safe;
+    safe.a = {{1.0, 0.0}, {0.0, 1.0}, {-0.6, -0.8}, {1e-9, -1.0}};
+    safe.b = {2.0, 2.0, 2.0, 2.0};
+    const Problem turn = aux_rotation({safe});
+    const Problem skew{Tensor({{-0.5, 4.0, 0.0}, {0.0, -1.0, 2.0}, {0.25, 0.0, -2.0}}),
+                       Tensor({{0.0}, {0.0}, {1.0}}),
+                       Tensor({{1.0, 0.0, 0.0}, {0.5, -1.0, 0.25}}),
+                       aux_box({1.0, -0.5, 0.25}, 0.0625),
+                       Zonotope(Tensor({0.3}), Tensor({{0.1}})),
+                       {safe}};
+    const Problem chain{Tensor({{0.0, 1.0}, {0.0, 0.0}}),
+                        Tensor({{0.0}, {1e-6}}),
+                        Tensor::eye(2),
+                        aux_box({1.0, 0.0}, 1e-9),
+                        Zonotope(Tensor({1.0}), Tensor({{0.5}})),
+                        {safe}};
+    // the flags at the supports, then the witnesses at the ends of their boxes
+    test::oracle::run("linearSys.verifyZonotopePass", [&](test::oracle::Random &) {
+        const std::vector<VerifyGridStep> grid(6, {0.05, true, 0.0});
+        std::vector<VerifyGridStep> reduced(6, {0.125, true, 1.0});
+        reduced[2].full = false;
+        for (const Problem *P : {&turn, &skew, &chain}) {
+            aux_support_edges("support", *P, grid);
+            aux_support_edges("support, reduced", *P, reduced);
+        }
+    });
+    test::oracle::run("linearSys.verifyZonotopeRun", [&](test::oracle::Random &) {
+        Problem id = skew, quiet = skew;
+        id.C = Tensor::eye(3);
+        quiet.U = Zonotope(Tensor({0.0}), Tensor({{0.0}}));
+        VerifySpecSet three;
+        three.a = {{1.0, 0.0, 0.0}};
+        three.b = {2.0};
+        id.specs = {three};
+        for (const double t : {0.001, 0.75, 3.0}) {
+            aux_box_edges("turn", turn, t, {1.0, -1.0}, {1.0});
+            aux_box_edges("skew", skew, t, {-1.0, 0.5, 1.0}, {-0.5});
+        }
+    });
+}
+
+
 // State kept between the passes -------------------------------------------------------------------
 
 /// The pass of a stepper that ran other grids before, against the oracle, which keeps nothing.
@@ -543,8 +653,8 @@ Problem aux_swapped(const Problem &P) {
     Q.A = J.matmul(P.A).matmul(J);
     Q.B = J.matmul(P.B);
     Q.C = P.C.matmul(J);
-    Q.R0 = Zonotope(J.matmul(P.R0.center().expand_dims(-1)).squeeze(-1),
-                    P.R0.generators().matmul(J));
+    Q.R0 =
+        Zonotope(J.matmul(P.R0.center().expand_dims(-1)).squeeze(-1), P.R0.generators().matmul(J));
     return Q;
 }
 
@@ -571,17 +681,23 @@ void aux_first_coordinate() {
     VerifySpecSet box = aux_unsafe_box({5.0, 5.0}, {6.0, 6.0});
     const Zonotope R0 = aux_box({1.0, 0.0}, 0.1);
     const Zonotope U(Tensor::from_data({0.0}, {1}), Tensor::zeros({1, 1}));
-    const Problem blows{Tensor({{800.0, 0.0}, {0.0, -1.0}}), Tensor::zeros({2, 1}), Tensor::eye(2),
-                        R0, U, {box}};
-    const Problem huge{Tensor::eye(2) * -1.0, Tensor({{1e308}, {0.0}}), Tensor::eye(2), R0,
-                       Zonotope(Tensor::from_data({10.0}, {1}), Tensor::zeros({1, 1})), {box}};
+    const Problem blows{
+        Tensor({{800.0, 0.0}, {0.0, -1.0}}), Tensor::zeros({2, 1}), Tensor::eye(2), R0, U, {box}};
+    const Problem huge{Tensor::eye(2) * -1.0,
+                       Tensor({{1e308}, {0.0}}),
+                       Tensor::eye(2),
+                       R0,
+                       Zonotope(Tensor::from_data({10.0}, {1}), Tensor::zeros({1, 1})),
+                       {box}};
     for (const auto &[name, P] : {std::pair{"blows up", blows}, std::pair{"huge input", huge}}) {
         aux_out_of_range(std::string(name) + " first", P, 1.0);
         aux_out_of_range(std::string(name) + " second", aux_swapped(P), 1.0);
     }
     // the first state alone needs small steps
-    const Problem stiff{Tensor({{-30.0, 0.0}, {0.0, -0.1}}), Tensor({{4.0}, {0.0}}),
-                        Tensor::eye(2), R0,
+    const Problem stiff{Tensor({{-30.0, 0.0}, {0.0, -0.1}}),
+                        Tensor({{4.0}, {0.0}}),
+                        Tensor::eye(2),
+                        R0,
                         Zonotope(Tensor::from_data({1.0}, {1}), Tensor::from_data({0.5}, {1, 1})),
                         {box}};
     std::vector<std::vector<double>> sizes;
@@ -742,6 +858,7 @@ int main() {
         aux_reused("reused", P);
         aux_first_coordinate();
     });
+    values_of_the_oracle();
     return test::finish("lean linearSys verify zonotope");
 }
 
