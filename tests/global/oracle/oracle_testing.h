@@ -712,7 +712,8 @@ inline std::vector<std::string> passes() {
 }
 
 /// Calls body(Random&) once per pass with the same seed, the oracle at dtype nearest: on the
-/// lean backend, and on each other backend of `passes()` within `tol` of the oracle's answer.
+/// lean backend, and on each other backend of `passes()` within `tol` of the oracle's answer. An
+/// error that leaves the body is a failed check.
 template <class F>
 void run(const std::string &op, F body, cora::Tol tol = std::nullopt) {
     // a name with a dot is an op of the oracle (`zonotope.enlarge`); one without is a generic test
@@ -726,7 +727,7 @@ void run(const std::string &op, F body, cora::Tol tol = std::nullopt) {
         const cora::BackendScope backend(name);
         const cora::lean::DTypeScope dtype("nearest");
         Random rnd(7);
-        body(rnd);
+        run_case(op + " on " + name, [&] { body(rnd); });
     }
     pass() = "lean";
 }

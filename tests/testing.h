@@ -186,13 +186,16 @@ bool throws(F f) {
     return false;
 }
 
-/// Runs a test case; an error that leaves it is a failed check with the case's name.
+/// Runs a test case, which must end without an error: one that leaves it is a failed check with the
+/// case's name and the error on one line.
 template <class F>
 void run_case(const std::string &what, F f) {
     try {
         f();
     } catch (const std::exception &e) {
-        check(false, what + ": ends with the error " + e.what());
+        std::string error = e.what();
+        std::replace(error.begin(), error.end(), '\n', ' ');
+        check(false, what + ": ends without an error, but there is " + error);
     }
 }
 
