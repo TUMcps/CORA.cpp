@@ -17,8 +17,8 @@
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/global/json.h"
-#include "cora/global/oracle/neural_network.h"
 #include "cora/global/oracle/request.h"
+#include "cora/global/oracle/zonotope.h"
 #include "cora/global/tensor/tensor.h"
 #include "cora/global/tensor/tolerance.h"
 #include "cora/nn/layer/layer.h"

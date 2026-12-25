@@ -31,6 +31,7 @@
 #include "testing.h"
 
 #include <cmath>
+#include <cstddef>
 #include <cstdint>
 #include <functional>
 #include <limits>
@@ -280,6 +281,7 @@ void aux_check_errors(const NnProperty &p) {
         test::check(count.empty() || aux_count(r, count) > 0, what + ": counted as " + count);
     };
     for (const Failure &f : aux_failures()) {
+        // the steps that raise it: the bounding, the attack and the preparation
         const auto bound = [&](Vec &x) -> std::string {
             x = kSafe;
             f.raise();
@@ -428,6 +430,7 @@ void aux_check_chunks() {
         found = AttackResult();
         return priv_verify_chunks(*problem, chunks, deadline, stats, found);
     };
+    // chunks that leave out the last case prove nothing of it
     const std::vector<std::vector<std::vector<int64_t>>> missing{
         {}, {{}}, {{0, 1}}, {{0}, {1}}, {{1}, {}, {0}}, {{0}, {0}, {1}}};
     for (const auto &chunks : missing) {
