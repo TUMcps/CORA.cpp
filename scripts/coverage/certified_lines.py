@@ -57,7 +57,7 @@ REPO = HERE.parents[1]
 DATA = "certified-lines.json"
 VERDICTS = ("K", "B", "G", "S")
 # the lists of deliberate errors by topic, and what an independent random sample found unnoticed
-LISTS = ("A", "B", "C", "nn", "fresh")
+LISTS = ("A", "B", "C", "nn", "fresh", "gaps", "nan")
 # the tests that compare with CORALean bit for bit
 CERTIFICATE_TESTS = "global/oracle/test_lean_"
 

@@ -25,6 +25,7 @@
 #include "cora/dynamics/algorithms.h"
 #include "cora/dynamics/dynamics/cont_dynamics.h"
 #include "cora/dynamics/nonlinear_sys/nonlinear_sys.h"
+#include "cora/global/error.h"
 #include "cora/global/expr.h"
 #include "cora/global/oracle/nonlinear_sys.h"
 #include "cora/global/oracle/zonotope.h"
@@ -114,7 +115,15 @@ void aux_without_a_pass(const alg::LinearizationAdaptive &alg) {
     for (const Case &c : none) {
         const std::vector<double> adm(std::size_t(c.sys.dim()), 0.0);
         const std::optional<Zonotope> in = c.U;
-        const auto mine = priv_lin_reach_adaptive_pass(c.sys, 2, in, alg, c.dt, c.R, adm);
+        // an overflowing range is raised, which the adaptive step takes as no pass
+        std::optional<decltype(priv_lin_reach_adaptive_pass(c.sys, 2, in, alg, c.dt, c.R,
+                                                            adm))::value_type>
+            mine;
+        try {
+            mine = priv_lin_reach_adaptive_pass(c.sys, 2, in, alg, c.dt, c.R, adm);
+        } catch (const Error &e) {
+            test::check(e.id() == Error::reach_set_explosion, std::string(c.name) + ": the error");
+        }
         const auto theirs = lean::NonlinearSys(c.sys).lin_reach_adaptive_pass(
             lean::Zonotope(c.U), lean::Zonotope(c.R), c.dt, 2,
             priv_column(c.R.center().expand_dims(-1), adm), alg);
