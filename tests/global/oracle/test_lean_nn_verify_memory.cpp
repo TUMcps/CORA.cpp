@@ -615,6 +615,7 @@ void aux_check_rootless(oracle::Random &rnd) {
 void aux_check_affine(oracle::Random &rnd) {
     std::map<std::string, int> seen;
     std::map<std::string, int> ran;
+    int two_rows = 0;
     for (int trial = 0; trial < 8; ++trial) {
         const NeuralNetwork nn = aux_net(rnd, {3, 5, 5, 3}, 0.8);
         const NnProperty one = aux_property(rnd, 3, 3, 1, 0.6, 2, 0.0);
@@ -636,11 +637,14 @@ void aux_check_affine(oracle::Random &rnd) {
                                     nn, p, o, seen, affine ? &o : &alone);
             priv_inject_oom(site.c_str(), 0, 0);
             ran[site] += aux_stat(r, affine ? "affine_bab_verified" : "fallback_affine_oom") > 0;
+            // the polytope of two rows has no affine form (the check has no oracle number)
+            two_rows += site.empty() && aux_stat(r, "fallback_affine_inapplicable") == 1;
         }
     }
     for (const auto &[site, runs] : ran) {
         test::check(runs > 0, "no run out of memory at '" + site + "'");
     }
+    test::check(two_rows > 0, "a polytope of two rows is counted as one without an affine form");
 }
 
 } // namespace

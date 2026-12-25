@@ -507,6 +507,19 @@ void aux_check_signs(const Chain &c) {
     for (const std::vector<Tensor> &list : aux_lists(sign)) {
         oracle::check("a list of signs", pass(list, nullptr, nullptr), expected(list));
     }
+    // no gradient in multipliers that the pass does not have (the checks have no oracle number)
+    std::vector<Tensor> unasked;
+    oracle::check("signs without multipliers", pass(sign, nullptr, &unasked), expected(sign));
+    test::check(unasked.empty(), "signs without multipliers: no gradient in them");
+    ZonoBackward unsigned_;
+    unsigned_.beta = &beta;
+    unsigned_.g_beta = &unasked;
+    oracle::check(
+        "multipliers without signs",
+        aux_zero(priv_backward_lower(c.out, c.net, Tensor(), c.x, c.r, c.rows, nullptr, &unsigned_)
+                     .squeeze(0)),
+        aux_zero(aux_lower(c, 0, false, c.rows)));
+    test::check(unasked.empty(), "multipliers without signs: no gradient in them");
     // the multipliers left out, one of a layer that is no ReLU too
     const std::vector<Tensor> none = aux_first(beta, 0);
     oracle::check("no multiplier in the list", pass(sign, &none, nullptr), expected(sign));
@@ -522,6 +535,37 @@ void aux_check_signs(const Chain &c) {
         std::vector<Tensor> g_zeros, g_gap;
         oracle::check("a list of multipliers with gaps", pass(sign, &gap, &g_gap),
                       pass(sign, &zeros, &g_zeros));
+    }
+}
+
+/// The affine rows at chosen neurons: those of the layers in the list alone, for a list of any
+/// length (the check has no oracle number).
+void aux_check_affine_at(const Chain &c) {
+    const std::size_t L = c.act.size();
+    // four neurons of each ReLU layer
+    std::vector<std::vector<int64_t>> all(L);
+    for (std::size_t k = 0; k < L; ++k) {
+        if (c.act[k] == Activation::relu) {
+            all[k] = {0, 1, 2, 3};
+        }
+    }
+    for (std::size_t entries = 0; entries <= L; ++entries) {
+        std::vector<std::vector<int64_t>> at = all;
+        at.resize(entries);
+        // the pass with the list, which leaves its bound as it is
+        ZonoAffineRows rows;
+        ZonoBackward opt;
+        opt.affine_at = &at;
+        opt.affine = &rows;
+        oracle::check(
+            "a list of affine rows",
+            aux_zero(priv_backward_lower(c.out, c.net, Tensor(), c.x, c.r, c.rows, nullptr, &opt)
+                         .squeeze(0)),
+            aux_zero(aux_lower(c, 0, false, c.rows)));
+        for (std::size_t k = 0; k < L; ++k) {
+            test::check(rows.lambda[k].defined() == (k < entries && !all[k].empty()),
+                        "affine rows at the layers of the list alone");
+        }
     }
 }
 
@@ -552,6 +596,27 @@ void aux_check_mixes(oracle::Random &rnd, const Chain &c) {
 
 // The refusals ------------------------------------------------------------------------------------
 
+/// The oracle's best bounds (R) of set 0 after 0, 1, ..., `steps` steps on the slopes.
+std::vector<Tensor> aux_ascents(const Chain &c, int64_t steps) {
+    const int64_t R = c.rows.shape()[0];
+    std::vector<Tensor> best{aux_lower(c, 0, false, c.rows)};
+    std::vector<lean::Operand> args = aux_request(c, 0, false, steps);
+    args.push_back({"C", lean::Tensor(c.rows)});
+    const std::vector<Json> theirs =
+        lean::ask("neuralNetwork.backwardBound", args).get<Json>("steps").items;
+    const std::string dtype = lean::Tensor(c.x).dtype();
+    // a row's bound after each step, and the best so far
+    for (int64_t t = 0; t < steps; ++t) {
+        std::vector<double> at;
+        for (int64_t i = 0; i < R; ++i) {
+            const Json &step = theirs[std::size_t(i)].items[std::size_t(t)];
+            at.push_back(lean::Reply(dtype, step).get<double>("lower"));
+        }
+        best.push_back(best.back().maximum(Tensor::from_data(at, {R})));
+    }
+    return best;
+}
+
 /// Beyond the net's deadline no pass gives a bound.
 void aux_check_deadline(const Chain &c) {
     Chain late = c;
@@ -564,6 +629,53 @@ void aux_check_deadline(const Chain &c) {
     refused("the ascent", [&] {
         priv_backward_alpha(late.out, late.net, Tensor(), late.x, late.r, late.rows, 2, kStep);
     });
+}
+
+/// The ascent's two deadlines: beyond its own it gives the bound of the first pass, beyond the
+/// net's before the first pass none, and at any later moment the best bound so far.
+void aux_check_ascent_deadlines(const Chain &c) {
+    constexpr int64_t kSteps = 60;
+    constexpr int kMoments = 40;
+    const std::vector<Tensor> best = aux_ascents(c, kSteps);
+    const auto ascent = [&](int64_t steps, double net_deadline, double deadline) {
+        Chain at = c;
+        at.net.deadline = net_deadline;
+        return aux_zero(priv_backward_alpha(at.out, at.net, Tensor(), at.x, at.r, at.rows, steps,
+                                            kStep, deadline)
+                            .squeeze(0));
+    };
+    for (const int64_t steps : {0, 1, 3}) {
+        const std::string what = "the ascent of " + std::to_string(steps) + " steps";
+        oracle::check(what, ascent(steps, kInf, kInf), aux_zero(best[std::size_t(steps)]));
+        oracle::check(what + " beyond its deadline", ascent(steps, kInf, -kInf), aux_zero(best[0]));
+        test::check(test::raises([&] { ascent(steps, -kInf, kInf); }, Error::deadline),
+                    what + " beyond the net's deadline is refused");
+    }
+    // the net's deadline at moments of the ascent, in a pass or in its reverse
+    double started = now_seconds();
+    ascent(kSteps, kInf, kInf);
+    const double whole = now_seconds() - started;
+    int refused = 0, stopped = 0;
+    for (int m = 1; m <= kMoments; ++m) {
+        Tensor bound;
+        started = now_seconds();
+        const double end = started + whole * m / (kMoments + 1);
+        if (test::raises([&] { bound = ascent(kSteps, end, kInf); }, Error::deadline)) {
+            ++refused;
+            continue;
+        }
+        // the oracle's best bound after some number of steps
+        std::size_t t = 0;
+        while (t < best.size() && bound.data() != aux_zero(best[t]).data()) {
+            ++t;
+        }
+        test::check(t < best.size(), "stopped in the ascent: the best bound of the steps so far");
+        stopped += t + 1 < best.size() ? 1 : 0;
+    }
+    // a busy machine may reach the first moments before the first pass ends
+    test::check(refused <= kMoments / 8, "stopped in the ascent: a bound, not a refusal, but " +
+                                             std::to_string(refused) + " refusals");
+    test::check(stopped > 0, "the deadline stops the ascent");
 }
 
 } // namespace
@@ -597,7 +709,9 @@ int main() {
                 const Chain c = aux_chain(rnd, kinds, 1);
                 aux_check_slopes(rnd, c);
                 aux_check_signs(c);
+                aux_check_affine_at(c);
                 aux_check_deadline(c);
+                aux_check_ascent_deadlines(c);
             });
         }
         for (const std::string kinds : {"pp", "prp", "ipi"}) {

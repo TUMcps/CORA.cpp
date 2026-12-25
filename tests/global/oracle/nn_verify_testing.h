@@ -430,6 +430,22 @@ Tensor aux_plain(const Tensor &t) { return t + 0.0; }
     return mine.status;
 }
 
+/// The bounds of the roots against those of the oracle's own steps on the slopes: `own` is a run
+/// without the guides, so a guide's slopes that the steps do not reach show here.
+[[maybe_unused]] void aux_check_own_roots(const std::string &what,
+                                          const std::vector<NnVerifyGuide> &mine,
+                                          const lean::NnCrownBabRun &own) {
+    test::check(mine.size() == own.searches.size(), what + ": the searches of the oracle's steps");
+    for (std::size_t i = 0; i < std::min(mine.size(), own.searches.size()); ++i) {
+        const std::vector<double> &a = mine[i].root, &b = own.searches[i].root;
+        const std::string at = what + ": the root of search " + std::to_string(i);
+        test::check(a.size() == b.size(), at + ": the rows of the oracle's steps");
+        for (std::size_t k = 0; k < std::min(a.size(), b.size()); ++k) {
+            oracle::check(at + " at the oracle's steps", a[k] + 0.0, b[k] + 0.0);
+        }
+    }
+}
+
 /// CORA.cpp's verify at "crown-bab" against the oracle's: the verdict, the point, the counts, the
 /// bounds of the layers' inputs, of the roots and of every node. An oracle's "unknown" leaves the
 /// closing attack, which the oracle does not run. The oracle runs at `theirs_o`, default o.
@@ -452,6 +468,8 @@ Tensor aux_plain(const Tensor &t) { return t + 0.0; }
     ++seen[theirs.status];
     aux_check_layer_bounds(what, layers, theirs.layer_bounds);
     aux_check_searches(what, guides, theirs.searches);
+    aux_check_own_roots(what, guides,
+                        lean::verify_crown_bab(nn, p, theirs_o ? *theirs_o : o, nullptr, frontier));
     test::check(mine.status == theirs.status ||
                     (theirs.status == "unknown" && mine.status == "sat"),
                 what + ": the verdict " + mine.status + " is the oracle's " + theirs.status);

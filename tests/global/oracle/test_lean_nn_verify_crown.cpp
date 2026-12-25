@@ -288,6 +288,53 @@ void aux_check_verdicts(oracle::Random &rnd) {
     test::check(seen["unknown"] == 16, "a polytope within the margin stays open");
 }
 
+/// The number of the crown searches' slopes, and of those that are no binary32 number.
+std::pair<int, int> aux_slopes(const std::vector<NnVerifyGuide> &guides) {
+    int all = 0, wide = 0;
+    for (const NnVerifyGuide &g : guides) {
+        for (const auto &node : g.alpha) {
+            for (const auto &row : node) {
+                for (const std::vector<double> &layer : row) {
+                    for (const double a : layer) {
+                        ++all;
+                        wide += double(float(a)) != a ? 1 : 0;
+                    }
+                }
+            }
+        }
+    }
+    return {all, wide};
+}
+
+/// Which number type the steps on the slopes run in, with the search dtype float32: float64 as the
+/// oracle's, or with crown_bab_search binary32, whose steps the oracle does not take. Not on lean,
+/// which has no float32.
+void aux_check_search_dtype(oracle::Random &rnd) {
+    const NeuralNetwork nn = aux_net(rnd, {3, 5, 5, 3}, 0.8);
+    NnProperty p = aux_property(rnd, 3, 3, 1, 0.5, 1, 0.0);
+    p.b = p.b.full_like(p.b.shape(), aux_least_row(rnd, nn, p) - 0.02);
+    for (const bool search : {false, true}) {
+        NnVerifyOptions o = aux_crown_options();
+        o.dtype = DType::float32;
+        o.crown_bab_search = search;
+        // the slopes at which the nodes are bounded
+        std::vector<NnVerifyGuide> guides;
+        priv_trace_guides(&guides);
+        nn.verify(p, 1e6, o);
+        priv_trace_guides(nullptr);
+        const auto [all, wide] = aux_slopes(guides);
+        test::check(all > 100, "the search has slopes");
+        if (search) {
+            // the check has no oracle number
+            test::check(wide == 0, "crown_bab_search: every slope is a binary32 number");
+        } else {
+            test::check(wide > 0, "without crown_bab_search the steps run in float64");
+            aux_check_own_roots("steps in float64", guides,
+                                lean::verify_crown_bab(nn, p, o, nullptr, int64_t(1) << 30));
+        }
+    }
+}
+
 } // namespace
 
 
@@ -308,6 +355,8 @@ int main() {
             aux_check_crown(rnd);
             aux_check_polytopes(rnd);
             aux_check_empty_side();
+        } else {
+            aux_check_search_dtype(rnd);
         }
     });
     // a run of its own: its numbers do not move those of the cases above

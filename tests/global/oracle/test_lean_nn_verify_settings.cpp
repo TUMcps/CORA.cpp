@@ -422,6 +422,55 @@ void aux_check_kept(oracle::Random &rnd) {
     test::check(higher > 0, "slopes above the start at CROWN's bounds");
 }
 
+/// Which step's slopes the root keeps, read from the order of the splits, the largest error of the
+/// lines first (the checks have no oracle number: the oracle does not serve these steps). Two ReLUs
+/// of x1 in [-1, 1] and x2 in [-3/4, 3/4]: the first has the larger error at the chords, the second
+/// after a step on its slope, which only a row of the second output asks for.
+void aux_check_kept_ties() {
+    const std::vector<Layer> layers = {
+        {Tensor({{1, 0}, {0, 1}, {0.5, 0}}), Tensor({0, 0, 1})},
+        {Tensor({{1, 0, 0}, {0, 1, 0}, {0, 0, 1}}), Tensor({0, 0, 0})}};
+    const NeuralNetwork nn(cora::nn::detail::Pairs{}, layers,
+                           {Activation::relu, Activation::identity});
+    NnVerifyOptions o = aux_options();
+    o.bounding_method = "zonotope-alpha";
+    o.alpha_method = "zonotope";
+    o.alpha_step_size = 0.25;
+    o.refinement_method = "relu-bab";
+    o.falsification_method = "center";
+    o.relu_bab_order = "error";
+    o.relu_bab_crown_rounds = 0;
+    o.relu_bab_faces = 0;
+    o.relu_bab_dual_steps = 0;
+    o.relu_bab_witnesses = 0;
+    // the layer's neuron that the root splits first, for the polytopes' rows A and offsets b
+    const auto first = [&](const Tensor &A, const std::vector<double> &b, int64_t steps) {
+        const int64_t P = A.shape()[0];
+        NnProperty p;
+        p.lo = Tensor({{-1, -0.75}});
+        p.hi = Tensor({{1, 0.75}});
+        p.A = A.reshape({P, 1, 3});
+        p.b = Tensor::from_data(b, {P, 1});
+        p.poly_case.assign(std::size_t(P), 0);
+        o.relu_bab_alpha_iterations = steps;
+        std::vector<NnReluBabGuide> guides;
+        priv_trace_relu_guides(&guides);
+        nn.verify(p, 1e6, o);
+        priv_trace_relu_guides(nullptr);
+        test::check(!guides.empty() && guides[0].order.size() == 2, "a search of two neurons");
+        return guides.empty() || guides[0].order.empty() ? -1 : guides[0].order[0][1];
+    };
+    // the second output alone: the step raises its bound, so its slopes stay
+    const Tensor second({{0, 1, 0}});
+    test::check(first(second, {-0.05}, 0) == 0, "at the chords the first neuron's error is larger");
+    test::check(first(second, {-0.05}, 1) == 1, "after the step the second neuron's error is");
+    // the third output, the weakest, has no crossing neuron: its bound is the same at both slopes
+    const Tensor both({{0, 1, 0}, {0, 0, 1}});
+    test::check(first(both, {-0.05, 0.9}, 1) == 0, "of two steps with the same bound the first");
+    // without a finite bound there is no best step: the last slopes
+    test::check(first(second, {INFINITY}, 1) == 1, "without a finite bound the last step's slopes");
+}
+
 // The slots of relu-bab's root --------------------------------------------------------------------
 
 /// relu-bab's root without slope steps: a slot per crossing neuron of a layer, the largest errors
@@ -585,6 +634,7 @@ int main() {
             test::run_case("the naive refinement", [&] { aux_check_naive(rnd); });
             test::run_case("naive near the unsafe set", [&] { aux_check_naive_near(rnd); });
             test::run_case("the slopes that the root keeps", [&] { aux_check_kept(rnd); });
+            test::run_case("steps with the same bound", aux_check_kept_ties);
             test::run_case("the slots of the root", [&] { aux_check_root_slots(rnd); });
             test::run_case("the near sets", aux_check_gap);
             test::run_case("no ReLU", [&] { aux_check_no_relu(rnd); });
