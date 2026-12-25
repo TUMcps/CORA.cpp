@@ -262,9 +262,11 @@ void aux_check_bounds(oracle::Random &rnd, int64_t steps, bool cut) {
                                                 two.G_in.squeeze(0).matrix_transpose())
                                      .to_json())
                        .set("p", int64_t(60));
+    // the radii of the operands' interval center
     if (two.dr_in.defined()) {
         product.set("dr", aux_wire(two.dr_in.squeeze(0)));
     }
+    // the chain of the three layers
     Json layers = Json::array();
     layers.push(linear(W1, b1));
     layers.push(Json::object()

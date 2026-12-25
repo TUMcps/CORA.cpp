@@ -1681,10 +1681,9 @@ void crown_bounds(const std::string &b) {
         const ZonoBounds plain = priv_crown_bounds(out, net, x, r, 4, 0.25, int64_t(1) << 30, inf,
                                                    false, nullptr, true, 0.3, now_seconds() - 1);
         if (nn == &copies) {
-            copied = (planes.u[5].slice(1, 0, 1) - planes.u[5].slice(1, 1, 2)).abs().max().item() ==
-                         0 &&
-                     (planes.l[5].slice(1, 2, 3) - planes.l[5].slice(1, 3, 4)).abs().max().item() ==
-                         0;
+            copied =
+                (planes.u[5].slice(1, 0, 1) - planes.u[5].slice(1, 1, 2)).abs().max().item() == 0 &&
+                (planes.l[5].slice(1, 2, 3) - planes.l[5].slice(1, 3, 4)).abs().max().item() == 0;
         }
         const ZonoPropagation with =
             net.forward(in.c, in.dr, in.G, x.zeros_like({2, 0}), nullptr, true, nullptr, &crown);

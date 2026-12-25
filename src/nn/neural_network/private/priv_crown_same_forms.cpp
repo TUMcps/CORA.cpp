@@ -51,9 +51,7 @@ namespace cora::nn {
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
 namespace {
-
-/// Neurons of layer k in their order, each with the neuron of an earlier layer that it picks.
-using Picks = std::map<int64_t, int64_t>;
+// Equal rows --------------------------------------------------------------------------------------
 
 /// Per row the input that it picks: its only entry is a one and its bias zero; else -1.
 std::vector<int64_t> aux_picks(const Tensor &rows, const Tensor &bias) {
@@ -105,6 +103,91 @@ std::vector<int64_t> aux_first_equal(const Tensor &rows, const Tensor &x) {
     return same;
 }
 
+
+// The layers --------------------------------------------------------------------------------------
+
+/// Per earlier layer, the last one first, the neurons of layer k that pick a neuron of it, in their
+/// order, each with that neuron.
+using Picks = std::map<int64_t, std::map<int64_t, int64_t>, std::greater<>>;
+
+/// The stored rows and biases of some neurons of a layer. The columns are the outputs that the
+/// layer reads, side by side: those of the layers `sources` (-1: the input), `sizes` columns each.
+struct Stored {
+    Tensor rows, bias;
+    std::vector<int64_t> sources, sizes;
+};
+
+/// The rows and biases of the neurons `picks` of layer j; none (undefined) beyond max_bytes.
+Stored aux_stored(const ZonoNet &net, std::size_t j, const std::vector<int64_t> &picks,
+                  const Tensor &x, int64_t max_bytes) {
+    // the outputs that the layer reads
+    Stored out;
+    out.sources.push_back(net.sources[j]);
+    for (const Residual &r : net.residuals[j]) {
+        out.sources.push_back(r.source);
+    }
+    const int64_t width = net.widths[j];
+    int64_t entries = width;
+    for (const int64_t s : out.sources) {
+        out.sizes.push_back(s < 0 ? net.n0 : net.widths[std::size_t(s)]);
+        entries += out.sizes.back();
+    }
+    if (8 * int64_t(picks.size()) * entries > max_bytes) {
+        return out;
+    }
+    // the unit rows of the neurons through the layer's maps, a part per output
+    const Tensor hot = x.eye_like(width).take(picks, 0);
+    std::vector<Tensor> parts{net.map_t(j, hot)};
+    for (std::size_t i = 0; i < net.residuals[j].size(); ++i) {
+        parts.push_back(net.residual(j, i, hot, false, true));
+    }
+    out.rows = Tensor::concat(parts, -1);
+    out.bias = net.b[j].reshape({width}).take(picks, 0);
+    return out;
+}
+
+/// The neurons whose stored row picks an entry of a linear layer's output, added to todo.
+void aux_follow(const ZonoNet &net, const Stored &stored, const std::vector<int64_t> &neurons,
+                Picks &todo) {
+    const std::vector<int64_t> input = aux_picks(stored.rows, stored.bias);
+    for (std::size_t i = 0; i < input.size(); ++i) {
+        int64_t entry = input[i];
+        for (std::size_t s = 0; s < stored.sources.size() && entry >= 0; ++s) {
+            const int64_t size = stored.sizes[s], from = stored.sources[s];
+            if (entry < size && from >= 0 &&
+                net.activations[std::size_t(from)] == Activation::identity) {
+                todo[from][neurons[i]] = entry;
+            }
+            entry -= size;
+        }
+    }
+}
+
+/// The last layer of todo: per neuron there the first one of the same stored row and bias into
+/// `same`, and those that pick an entry of an earlier linear layer back into todo.
+void aux_step(const ZonoNet &net, const Tensor &x, int64_t max_bytes, Picks &todo,
+              std::vector<int64_t> &same) {
+    // the neurons and what they pick
+    const auto j = std::size_t(todo.begin()->first);
+    std::vector<int64_t> neurons, picks;
+    for (const auto &[neuron, pick] : todo.begin()->second) {
+        neurons.push_back(neuron);
+        picks.push_back(pick);
+    }
+    todo.erase(todo.begin());
+    const Stored stored = aux_stored(net, j, picks, x, max_bytes);
+    if (!stored.rows.defined()) {
+        return;
+    }
+    // the rows with their biases as one more column
+    const std::vector<int64_t> first =
+        aux_first_equal(Tensor::concat({stored.rows, stored.bias.expand_dims(-1)}, -1), x);
+    for (std::size_t i = 0; i < first.size(); ++i) {
+        same[std::size_t(neurons[i])] = neurons[std::size_t(first[i])];
+    }
+    aux_follow(net, stored, neurons, todo);
+}
+
 } // namespace
 
 
@@ -112,70 +195,19 @@ std::vector<int64_t> aux_first_equal(const Tensor &rows, const Tensor &x) {
 
 std::vector<int64_t> priv_same_forms(const ZonoNet &net, std::size_t k, const Tensor &x,
                                      int64_t max_bytes) {
-    // 1. every neuron is the same as itself, and picks itself at layer k
+    // 1. the first equal neurons, and what is still to look at
     std::vector<int64_t> same(static_cast<std::size_t>(net.widths[k]));
-    std::map<int64_t, Picks, std::greater<>> todo;
+    Picks todo;
+    // 2. at first every neuron is its own, and picks itself at layer k
     for (std::size_t i = 0; i < same.size(); ++i) {
         same[i] = int64_t(i);
         todo[int64_t(k)][int64_t(i)] = int64_t(i);
     }
-
-    // 2. down through the linear layers, the last one first
+    // 3. down through the linear layers, the last one first
     while (!todo.empty()) {
-        const std::size_t j = std::size_t(todo.begin()->first);
-        std::vector<int64_t> neurons, picks;
-        for (const auto &[neuron, pick] : todo.begin()->second) {
-            neurons.push_back(neuron);
-            picks.push_back(pick);
-        }
-        todo.erase(todo.begin());
-
-        // 3. the outputs that the layer reads; not looked for beyond the memory
-        const int64_t width = net.widths[j];
-        std::vector<int64_t> sources{net.sources[j]};
-        for (const Residual &r : net.residuals[j]) {
-            sources.push_back(r.source);
-        }
-        int64_t entries = width;
-        for (const int64_t s : sources) {
-            entries += s < 0 ? net.n0 : net.widths[std::size_t(s)];
-        }
-        if (8 * int64_t(neurons.size()) * entries > max_bytes) {
-            continue;
-        }
-
-        // 4. the stored rows of the picked neurons, a part per output
-        const Tensor hot = x.eye_like(width).take(picks, 0);
-        std::vector<Tensor> parts{net.map_t(j, hot)};
-        for (std::size_t i = 0; i < net.residuals[j].size(); ++i) {
-            parts.push_back(net.residual(j, i, hot, false, true));
-        }
-
-        // 5. the first neuron of the same rows and bias
-        const Tensor bias = net.b[j].reshape({width}).take(picks, 0);
-        const Tensor rows = Tensor::concat(parts, -1);
-        const std::vector<int64_t> first =
-            aux_first_equal(Tensor::concat({rows, bias.expand_dims(-1)}, -1), x);
-        for (std::size_t i = 0; i < first.size(); ++i) {
-            same[std::size_t(neurons[i])] = neurons[std::size_t(first[i])];
-        }
-
-        // 6. on with those that pick an entry of a linear layer's output
-        const std::vector<int64_t> input = aux_picks(rows, bias);
-        for (std::size_t i = 0; i < input.size(); ++i) {
-            int64_t entry = input[i];
-            for (std::size_t s = 0; s < parts.size() && entry >= 0; ++s) {
-                const int64_t size = parts[s].shape()[1], from = sources[s];
-                if (entry < size && from >= 0 &&
-                    net.activations[std::size_t(from)] == Activation::identity) {
-                    todo[from][neurons[i]] = entry;
-                }
-                entry -= size;
-            }
-        }
+        aux_step(net, x, max_bytes, todo, same);
     }
-
-    // 7. per neuron the first one
+    // 4. per neuron the first one
     return same;
 }
 
