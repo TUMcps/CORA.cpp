@@ -14,7 +14,7 @@ The rows are CORA's public functions and its private ones (`private/priv_*.m`, r
 algorithms of CORA.cpp without a CORA function are rows of their own (`coracpp-algorithms.md`) and are
 counted in the lines, not in these row numbers.
 
-Over the 88 instances, 2048 of 2196 rows (93.3%) that they execute and that can be bit-exact are bit-exact against CORALean's `nearest` oracle (the rows summed per instance, CORA's private functions included; constructors and accessors are left out, see `docs/coverage/README.md`).
+Over the 88 instances, 2052 of 2196 rows (93.4%) that they execute and that can be bit-exact are bit-exact against CORALean's `nearest` oracle (the rows summed per instance, CORA's private functions included; constructors and accessors are left out, see `docs/coverage/README.md`).
 
 ## Executed source lines, by status
 
@@ -24,7 +24,7 @@ The lines of `src/` and `include/` that the instances of a category execute (a l
 |---|---|---|---|---|---|---|---|---|---|---|---|
 | AFF | 50 | 6783 | 6310 | 0 | 0 | 404 | 69 | 0 | 0 | 437 | 319 |
 | NLN | 12 | 6738 | 6369 | 0 | 0 | 299 | 70 | 0 | 0 | 208 | 398 |
-| AINNCS | 26 | 3228 | 3117 | 0 | 0 | 111 | 0 | 0 | 0 | 232 | 382 |
+| AINNCS | 26 | 3228 | 3151 | 0 | 0 | 77 | 0 | 0 | 0 | 232 | 382 |
 | VNN-COMP | 79 | 4105 | 3948 | 0 | 0 | 153 | 4 | 0 | 0 | 293 | 101 |
 
 ### Lines that are not counted, by kind
@@ -71,7 +71,7 @@ The kinds, with their reasons (`coracpp-algorithms.json`, "excluded"):
 | CBF03 | 34 | 20 | 6 | 7 | 1 | 0 | 0 | 21 | 6 | 6/7 |
 | CVDP23 | 106 | 81 | 9 | 14 | 2 | 0 | 0 | 26 | 13 | 63/67 |
 | CartPole-reach | 91 | 68 | 7 | 14 | 2 | 0 | 0 | 32 | 10 | 48/49 |
-| CartPole-reach-report | 98 | 74 | 8 | 14 | 2 | 0 | 0 | 32 | 10 | 54/56 |
+| CartPole-reach-report | 98 | 75 | 7 | 14 | 2 | 0 | 0 | 32 | 10 | 55/56 |
 | DTN01 | 42 | 21 | 7 | 13 | 1 | 0 | 0 | 22 | 9 | 8/11 |
 | DTN02 | 42 | 21 | 7 | 13 | 1 | 0 | 0 | 22 | 9 | 8/11 |
 | DTN03 | 42 | 21 | 7 | 13 | 1 | 0 | 0 | 22 | 9 | 8/11 |
@@ -80,7 +80,7 @@ The kinds, with their reasons (`coracpp-algorithms.json`, "excluded"):
 | DTN06 | 42 | 21 | 7 | 13 | 1 | 0 | 0 | 22 | 9 | 8/11 |
 | Docking-constraint | 85 | 64 | 7 | 13 | 1 | 0 | 0 | 30 | 8 | 46/47 |
 | Docking-constraint-polygon | not measured: failed or over 1800 s | | | | | | | | | |
-| Double_Pendulum-less-robust | 85 | 61 | 8 | 14 | 2 | 0 | 0 | 32 | 10 | 41/43 |
+| Double_Pendulum-less-robust | 85 | 62 | 7 | 14 | 2 | 0 | 0 | 32 | 10 | 42/43 |
 | Double_Pendulum-less-robust-script | 79 | 56 | 7 | 14 | 2 | 0 | 0 | 32 | 10 | 36/37 |
 | Double_Pendulum-more-robust | 88 | 65 | 7 | 14 | 2 | 0 | 0 | 32 | 10 | 45/46 |
 | GRBX01 | 59 | 34 | 8 | 16 | 1 | 0 | 0 | 25 | 11 | 20/23 |
@@ -99,13 +99,13 @@ The kinds, with their reasons (`coracpp-algorithms.json`, "excluded"):
 | LOVO25 | 108 | 80 | 8 | 19 | 1 | 0 | 0 | 30 | 14 | 61/64 |
 | LOVO25-script | 127 | 96 | 8 | 22 | 1 | 0 | 0 | 32 | 15 | 77/80 |
 | NAV-robust | 89 | 64 | 7 | 16 | 2 | 0 | 0 | 34 | 11 | 43/44 |
-| NAV-standard | 95 | 69 | 8 | 16 | 2 | 0 | 0 | 34 | 11 | 48/50 |
+| NAV-standard | 95 | 70 | 7 | 16 | 2 | 0 | 0 | 34 | 11 | 49/50 |
 | PLAA01_BND42 | 58 | 42 | 7 | 8 | 1 | 0 | 0 | 23 | 6 | 28/29 |
 | PLAA01_BND50 | 58 | 42 | 7 | 8 | 1 | 0 | 0 | 23 | 6 | 28/29 |
 | PLAD01_BND30 | 41 | 25 | 7 | 8 | 1 | 0 | 0 | 23 | 5 | 12/13 |
 | PLAD01_BND42 | 41 | 25 | 7 | 8 | 1 | 0 | 0 | 23 | 5 | 12/13 |
 | PLAN01 | 59 | 42 | 8 | 8 | 1 | 0 | 0 | 24 | 5 | 28/30 |
-| QUAD-reach | 98 | 74 | 8 | 14 | 2 | 0 | 0 | 32 | 10 | 54/56 |
+| QUAD-reach | 98 | 75 | 7 | 14 | 2 | 0 | 0 | 32 | 10 | 55/56 |
 | RAND01 | 35 | 21 | 6 | 7 | 1 | 0 | 0 | 21 | 6 | 7/8 |
 | RAND02 | 35 | 21 | 6 | 7 | 1 | 0 | 0 | 21 | 6 | 7/8 |
 | RND01 | 35 | 21 | 6 | 7 | 1 | 0 | 0 | 21 | 6 | 7/8 |
@@ -165,7 +165,6 @@ The to-do list for CORALean batches: `CORALean` is what CORALean has for the row
 | `contDynamics/contDynamics/simulateRandom` | ported | out-of-scope | 18 | ACC-safe-distance, Airplane-continuous, Attitude_Control-avoid, CartPole-reach, CartPole-reach-report, Docking-constraint, Double_Pendulum-less-robust, Double_Pendulum-less-robust-script, Double_Pendulum-more-robust, NAV-robust, NAV-standard, QUAD-reach, Single_Pendulum-reach, TORA-reach-sigmoid, TORA-reach-tanh, TORA-remain, Unicycle-reach, Unicycle-reach-disturbance |
 | `contDynamics/neurNetContrSys/simulate` | ported | float | 18 | ACC-safe-distance, Airplane-continuous, Attitude_Control-avoid, CartPole-reach, CartPole-reach-report, Docking-constraint, Double_Pendulum-less-robust, Double_Pendulum-less-robust-script, Double_Pendulum-more-robust, NAV-robust, NAV-standard, QUAD-reach, Single_Pendulum-reach, TORA-reach-sigmoid, TORA-reach-tanh, TORA-remain, Unicycle-reach, Unicycle-reach-disturbance |
 | `contSet/zonotope/randPoint_` | ported | out-of-scope | 18 | ACC-safe-distance, Airplane-continuous, Attitude_Control-avoid, CartPole-reach, CartPole-reach-report, Docking-constraint, Double_Pendulum-less-robust, Double_Pendulum-less-robust-script, Double_Pendulum-more-robust, NAV-robust, NAV-standard, QUAD-reach, Single_Pendulum-reach, TORA-reach-sigmoid, TORA-reach-tanh, TORA-remain, Unicycle-reach, Unicycle-reach-disturbance |
-| `nn/neuralNetwork/calcSensitivity` | property | float | 4 | CartPole-reach-report, Double_Pendulum-less-robust, NAV-standard, QUAD-reach |
 | `contSet/zonotope/priv_zonotopeContainment_pointContainment` | property | - | 2 | PLAN01, TSPS25 |
 | `contDynamics/linParamSys/priv_inputSolution` | property | - | 1 | BRKNP01 |
 | `contDynamics/linParamSys/priv_inputTie` | property | - | 1 | BRKNP01 |
@@ -606,9 +605,9 @@ No CORA function of their own (`coracpp-algorithms.json`, [coracpp-algorithms.md
 
 </details>
 
-<details><summary>CartPole-reach-report: 54/56</summary>
+<details><summary>CartPole-reach-report: 55/56</summary>
 
-`contDynamics/contDynamics/contDynamics` (untested), `contDynamics/contDynamics/derivatives` (ported), `contDynamics/contDynamics/simulateRandom` (ported), `contDynamics/neurNetContrSys/neurNetContrSys` (ported), `contDynamics/neurNetContrSys/simulate` (ported), `contDynamics/nonlinearSys/simulate` (ported), `contSet/contSet/capsule` (property), `contSet/contSet/contSet` (ported), `contSet/contSet/dim` (ported), `contSet/contSet/ellipsoid` (property), `contSet/contSet/enclosePoints` (property), `contSet/contSet/polygon` (property), `contSet/contSet/randPoint_` (property), `contSet/contSet/reorder` (untested), `contSet/interval/interval` (ported), `contSet/polytope/dim` (ported), `contSet/zonotope/dim` (ported), `contSet/zonotope/generators` (ported), `contSet/zonotope/randPoint_` (ported), `contSet/zonotope/zonotope` (ported), `nn/neuralNetwork/calcSensitivity` (property), `others/intervalMatrix/interval` (property), `others/matZonotope/matZonotope` (property), `others/matZonotope/numgens` (ported)
+`contDynamics/contDynamics/contDynamics` (untested), `contDynamics/contDynamics/derivatives` (ported), `contDynamics/contDynamics/simulateRandom` (ported), `contDynamics/neurNetContrSys/neurNetContrSys` (ported), `contDynamics/neurNetContrSys/simulate` (ported), `contDynamics/nonlinearSys/simulate` (ported), `contSet/contSet/capsule` (property), `contSet/contSet/contSet` (ported), `contSet/contSet/dim` (ported), `contSet/contSet/ellipsoid` (property), `contSet/contSet/enclosePoints` (property), `contSet/contSet/polygon` (property), `contSet/contSet/randPoint_` (property), `contSet/contSet/reorder` (untested), `contSet/interval/interval` (ported), `contSet/polytope/dim` (ported), `contSet/zonotope/dim` (ported), `contSet/zonotope/generators` (ported), `contSet/zonotope/randPoint_` (ported), `contSet/zonotope/zonotope` (ported), `others/intervalMatrix/interval` (property), `others/matZonotope/matZonotope` (property), `others/matZonotope/numgens` (ported)
 
 </details>
 
@@ -654,9 +653,9 @@ No CORA function of their own (`coracpp-algorithms.json`, [coracpp-algorithms.md
 
 </details>
 
-<details><summary>Double_Pendulum-less-robust: 41/43</summary>
+<details><summary>Double_Pendulum-less-robust: 42/43</summary>
 
-`contDynamics/contDynamics/contDynamics` (untested), `contDynamics/contDynamics/derivatives` (ported), `contDynamics/contDynamics/simulateRandom` (ported), `contDynamics/neurNetContrSys/neurNetContrSys` (ported), `contDynamics/neurNetContrSys/simulate` (ported), `contDynamics/nonlinearSys/simulate` (ported), `contSet/contSet/capsule` (property), `contSet/contSet/contSet` (ported), `contSet/contSet/dim` (ported), `contSet/contSet/ellipsoid` (property), `contSet/contSet/enclosePoints` (property), `contSet/contSet/polygon` (property), `contSet/contSet/randPoint_` (property), `contSet/contSet/reorder` (untested), `contSet/interval/interval` (ported), `contSet/polytope/dim` (ported), `contSet/zonotope/dim` (ported), `contSet/zonotope/generators` (ported), `contSet/zonotope/randPoint_` (ported), `contSet/zonotope/zonotope` (ported), `nn/neuralNetwork/calcSensitivity` (property), `others/intervalMatrix/interval` (property), `others/matZonotope/matZonotope` (property), `others/matZonotope/numgens` (ported)
+`contDynamics/contDynamics/contDynamics` (untested), `contDynamics/contDynamics/derivatives` (ported), `contDynamics/contDynamics/simulateRandom` (ported), `contDynamics/neurNetContrSys/neurNetContrSys` (ported), `contDynamics/neurNetContrSys/simulate` (ported), `contDynamics/nonlinearSys/simulate` (ported), `contSet/contSet/capsule` (property), `contSet/contSet/contSet` (ported), `contSet/contSet/dim` (ported), `contSet/contSet/ellipsoid` (property), `contSet/contSet/enclosePoints` (property), `contSet/contSet/polygon` (property), `contSet/contSet/randPoint_` (property), `contSet/contSet/reorder` (untested), `contSet/interval/interval` (ported), `contSet/polytope/dim` (ported), `contSet/zonotope/dim` (ported), `contSet/zonotope/generators` (ported), `contSet/zonotope/randPoint_` (ported), `contSet/zonotope/zonotope` (ported), `others/intervalMatrix/interval` (property), `others/matZonotope/matZonotope` (property), `others/matZonotope/numgens` (ported)
 
 </details>
 
@@ -762,9 +761,9 @@ No CORA function of their own (`coracpp-algorithms.json`, [coracpp-algorithms.md
 
 </details>
 
-<details><summary>NAV-standard: 48/50</summary>
+<details><summary>NAV-standard: 49/50</summary>
 
-`contDynamics/contDynamics/contDynamics` (untested), `contDynamics/contDynamics/derivatives` (ported), `contDynamics/contDynamics/simulateRandom` (ported), `contDynamics/neurNetContrSys/neurNetContrSys` (ported), `contDynamics/neurNetContrSys/simulate` (ported), `contDynamics/nonlinearSys/simulate` (ported), `contSet/conZonotope/conZonotope` (ported), `contSet/conZonotope/generators` (ported), `contSet/contSet/capsule` (property), `contSet/contSet/contSet` (ported), `contSet/contSet/dim` (ported), `contSet/contSet/ellipsoid` (property), `contSet/contSet/enclosePoints` (property), `contSet/contSet/polygon` (property), `contSet/contSet/randPoint_` (property), `contSet/contSet/reorder` (untested), `contSet/interval/interval` (ported), `contSet/polytope/dim` (ported), `contSet/zonotope/dim` (ported), `contSet/zonotope/generators` (ported), `contSet/zonotope/randPoint_` (ported), `contSet/zonotope/zonotope` (ported), `nn/neuralNetwork/calcSensitivity` (property), `others/intervalMatrix/interval` (property), `others/matZonotope/matZonotope` (property), `others/matZonotope/numgens` (ported)
+`contDynamics/contDynamics/contDynamics` (untested), `contDynamics/contDynamics/derivatives` (ported), `contDynamics/contDynamics/simulateRandom` (ported), `contDynamics/neurNetContrSys/neurNetContrSys` (ported), `contDynamics/neurNetContrSys/simulate` (ported), `contDynamics/nonlinearSys/simulate` (ported), `contSet/conZonotope/conZonotope` (ported), `contSet/conZonotope/generators` (ported), `contSet/contSet/capsule` (property), `contSet/contSet/contSet` (ported), `contSet/contSet/dim` (ported), `contSet/contSet/ellipsoid` (property), `contSet/contSet/enclosePoints` (property), `contSet/contSet/polygon` (property), `contSet/contSet/randPoint_` (property), `contSet/contSet/reorder` (untested), `contSet/interval/interval` (ported), `contSet/polytope/dim` (ported), `contSet/zonotope/dim` (ported), `contSet/zonotope/generators` (ported), `contSet/zonotope/randPoint_` (ported), `contSet/zonotope/zonotope` (ported), `others/intervalMatrix/interval` (property), `others/matZonotope/matZonotope` (property), `others/matZonotope/numgens` (ported)
 
 </details>
 
@@ -798,9 +797,9 @@ No CORA function of their own (`coracpp-algorithms.json`, [coracpp-algorithms.md
 
 </details>
 
-<details><summary>QUAD-reach: 54/56</summary>
+<details><summary>QUAD-reach: 55/56</summary>
 
-`contDynamics/contDynamics/contDynamics` (untested), `contDynamics/contDynamics/derivatives` (ported), `contDynamics/contDynamics/simulateRandom` (ported), `contDynamics/neurNetContrSys/neurNetContrSys` (ported), `contDynamics/neurNetContrSys/simulate` (ported), `contDynamics/nonlinearSys/simulate` (ported), `contSet/contSet/capsule` (property), `contSet/contSet/contSet` (ported), `contSet/contSet/dim` (ported), `contSet/contSet/ellipsoid` (property), `contSet/contSet/enclosePoints` (property), `contSet/contSet/polygon` (property), `contSet/contSet/randPoint_` (property), `contSet/contSet/reorder` (untested), `contSet/interval/interval` (ported), `contSet/polytope/dim` (ported), `contSet/zonotope/dim` (ported), `contSet/zonotope/generators` (ported), `contSet/zonotope/randPoint_` (ported), `contSet/zonotope/zonotope` (ported), `nn/neuralNetwork/calcSensitivity` (property), `others/intervalMatrix/interval` (property), `others/matZonotope/matZonotope` (property), `others/matZonotope/numgens` (ported)
+`contDynamics/contDynamics/contDynamics` (untested), `contDynamics/contDynamics/derivatives` (ported), `contDynamics/contDynamics/simulateRandom` (ported), `contDynamics/neurNetContrSys/neurNetContrSys` (ported), `contDynamics/neurNetContrSys/simulate` (ported), `contDynamics/nonlinearSys/simulate` (ported), `contSet/contSet/capsule` (property), `contSet/contSet/contSet` (ported), `contSet/contSet/dim` (ported), `contSet/contSet/ellipsoid` (property), `contSet/contSet/enclosePoints` (property), `contSet/contSet/polygon` (property), `contSet/contSet/randPoint_` (property), `contSet/contSet/reorder` (untested), `contSet/interval/interval` (ported), `contSet/polytope/dim` (ported), `contSet/zonotope/dim` (ported), `contSet/zonotope/generators` (ported), `contSet/zonotope/randPoint_` (ported), `contSet/zonotope/zonotope` (ported), `others/intervalMatrix/interval` (property), `others/matZonotope/matZonotope` (property), `others/matZonotope/numgens` (ported)
 
 </details>
 

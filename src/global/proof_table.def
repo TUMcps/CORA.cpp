@@ -1567,9 +1567,9 @@ PROOF_OP(
     "neuralNetwork.crownBounds",
     proven,
     "",
-    "CORALean.Float.CrownNet.tighten_layerBounds_hold",
-    "chains of dense and convolution layers with ReLU between them; no other activation, no "
-    "products, no softmax, no residuals")
+    "CORALean.Float.CrownNet.tighten_layerBounds_hold;CORALean.Float.CrownChain.tighten_traces",
+    "chains of linear layers with ReLU, exp, reciprocal, cube, product and softmax layers "
+    "between them")
 PROOF_OP(
     "neuralNetwork.evaluate",
     proven,
@@ -1706,13 +1706,19 @@ PROOF_OP(
     "",
     "")
 PROOF_OP("neuralNetwork.rootCheck", proven, "", "CORALean.Float.GraphNet.rootSafe_sound", "")
+PROOF_OP("neuralNetwork.sameForms", proven, "", "CORALean.Float.CrownNet.sameForm_traces", "")
 PROOF_OP(
     "neuralNetwork.sensitivity",
-    conditional,
-    "`Float.IntervalChain.sensitivity_outer` assumes `c.Encloses r` and `r.IsSmooth`: the "
-    "oracle builds the chain with its private activation boxes (`aux_chain`, `aux_reluBox`, "
-    "`aux_reluSlope`); the theorem assumes `c.Encloses r`, whose `act` case needs "
-    "`EnclosesScalar` for those boxes, which no proof gives; ReLU is not smooth",
+    proven,
+    "",
+    "CORALean.Float.IntervalChain.sensitivityStack_outer;CORALean.Float.IntervalChain."
+    "ofReluLayers_encloses",
+    "networks of linear layers with ReLU or identity activation")
+PROOF_OP(
+    "neuralNetwork.sensitivity:floor",
+    unproven,
+    "`input`, `layer_sum` and `layer_max`, the sums and the largest of |S|, order verify's "
+    "splits and have no theorem",
     "",
     "")
 PROOF_OP(
@@ -1780,6 +1786,12 @@ PROOF_OP(
     proven,
     "",
     "CORALean.Float.HeldChain.backprop_toReal_outer",
+    "")
+PROOF_OP(
+    "nnLayer.derivative",
+    proven,
+    "",
+    "CORALean.ActivationName.derivRange_mem;CORALean.ActivationName.fn_hasDerivAt",
     "")
 PROOF_OP(
     "nnLayer.evaluatePolyZonotope:poly",
@@ -4675,7 +4687,7 @@ PROOF_ROW(
     "coracpp/neuralNetwork/activation_slopes",
     "",
     "neuralNetwork.backprop neuralNetwork.evaluateGraph neuralNetwork.evaluatePoint nnLayer."
-    "softmaxSumBounds",
+    "derivative nnLayer.softmaxSumBounds",
     "")
 PROOF_ROW(
     "coracpp/neuralNetwork/backward_bounds",
@@ -4701,6 +4713,11 @@ PROOF_ROW(
     "chains of dense and convolution layers with ReLU between them; no other activation, no "
     "products, no softmax, no residuals")
 PROOF_ROW(
+    "coracpp/neuralNetwork/crown_same_forms",
+    "",
+    "neuralNetwork.crownBounds neuralNetwork.sameForms",
+    "")
+PROOF_ROW(
     "coracpp/neuralNetwork/crown_windows",
     "",
     "neuralNetwork.crownBounds neuralNetwork.windowBounds",
@@ -4709,7 +4726,8 @@ PROOF_ROW(
 PROOF_ROW(
     "coracpp/neuralNetwork/evaluate_points",
     "",
-    "neuralNetwork.backprop neuralNetwork.evaluateGraph neuralNetwork.evaluatePoint",
+    "neuralNetwork.backprop neuralNetwork.evaluateGraph neuralNetwork.evaluatePoint nnLayer."
+    "derivative",
     "")
 PROOF_ROW(
     "coracpp/neuralNetwork/floor_line",
@@ -4783,9 +4801,10 @@ PROOF_ROW("coracpp/neuralNetwork/zono_bounds_line", "", "nnLayer.relaxation", ""
 PROOF_ROW("coracpp/neuralNetwork/zono_lines", "", "nnLayer.relaxation", "")
 PROOF_ROW(
     "coracpp/neuralNetwork/zonotope_gradients",
-    "",
+    "the sums and the largest of the sensitivities, which order verify's splits, have no "
+    "theorem",
     "neuralNetwork.backpropZonotopeBatch neuralNetwork.evaluatePoint neuralNetwork."
-    "slopeGradient",
+    "sensitivity:floor neuralNetwork.slopeGradient",
     "")
 PROOF_ROW(
     "coracpp/nonlinDASys/derivative_evaluation",
@@ -5615,6 +5634,12 @@ PROOF_VARIANT(
     conditional,
     "layer kind `poly`: `Layer.activationPowers_encloses` assumes `hP : ∀ i, (P i).Encloses σ` "
     "for the fits given in the request, which no proof discharges")
+PROOF_VARIANT(
+    "neuralNetwork.sensitivity",
+    "floor",
+    unproven,
+    "`input`, `layer_sum` and `layer_max`, the sums and the largest of |S|, order verify's "
+    "splits and have no theorem")
 PROOF_VARIANT(
     "nnLayer.evaluateZonotope",
     "poly",

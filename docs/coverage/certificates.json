@@ -9651,6 +9651,7 @@
    "status": "proven",
    "note": "the handler builds a chain of matrices and `crownReluLines` and runs `Float.CrownNet.backwardBound`; `Float.CrownNet.withNode_backwardBound_le`: for a chain traced from a point of the box the bound of a row is at most the row at the output, at any lower slope",
    "tests": [
+    "tests/global/oracle/test_lean_nn_backward_chains.cpp",
     "tests/global/oracle/test_lean_nn_backward_lines.cpp",
     "tests/global/oracle/test_lean_nn_backward_steps.cpp",
     "tests/global/oracle/test_lean_nn_relaxation.cpp"
@@ -9734,24 +9735,32 @@
   "neuralNetwork.crownBounds": {
    "handler": "src/CORALean/Examples/Oracle/Ops/NnOps.lean: handleNeuralNetworkOp",
    "lean": [
-    "Float.CrownNet.tighten"
+    "Float.CrownNet.tighten",
+    "Float.CrownChain.tighten"
    ],
    "theorems": [
     {
      "name": "CORALean.Float.CrownNet.tighten_layerBounds_hold",
      "states": "bound holds"
+    },
+    {
+     "name": "CORALean.Float.CrownChain.tighten_traces",
+     "states": "states the result"
     }
    ],
    "status": "proven",
-   "note": "the handler builds the chain at the given bounds of the ReLU layers' inputs and answers the `layerBounds` of `Float.CrownNet.tighten`; `Float.CrownNet.tighten_layerBounds_hold`: for a point of the box whose layer inputs lie in the given bounds, they lie in the new ones, for every number and size of the steps, with and without `windows`",
+   "note": "the handler builds the chain at the given bounds of the ReLU layers' inputs and answers the `layerBounds` of `Float.CrownNet.tighten`; `Float.CrownNet.tighten_layerBounds_hold`: for a point of the box whose layer inputs lie in the given bounds, they lie in the new ones, for every number and size of the steps, with and without `windows`; chains with other layers than ReLU run `Float.CrownChain.tighten`, with the same statement (`Float.CrownChain.tighten_traces`)",
    "tests": [
+    "tests/global/oracle/test_lean_nn_backward_chains.cpp",
     "tests/global/oracle/test_lean_nn_backward_steps.cpp",
-    "tests/global/oracle/test_lean_nn_crown_windows.cpp"
+    "tests/global/oracle/test_lean_nn_crown_windows.cpp",
+    "tests/global/oracle/test_lean_nn_same_forms.cpp"
    ],
    "rows": [
     "coracpp/neuralNetwork/backward_bounds",
     "coracpp/neuralNetwork/conv_windows",
     "coracpp/neuralNetwork/crown_bounds",
+    "coracpp/neuralNetwork/crown_same_forms",
     "coracpp/neuralNetwork/crown_windows",
     "coracpp/neuralNetwork/slope_steps"
    ]
@@ -10158,7 +10167,8 @@
    "note": "the handler runs `Float.NamedNet.violatesAt`; `Float.NamedNet.violatesAt_sound`: where it is true the point lies in the box of a case and the exact output of the network in a polytope of that case",
    "tests": [
     "tests/global/oracle/test_lean_nn_verify_open.cpp",
-    "tests/global/oracle/test_lean_nn_verify_problem.cpp"
+    "tests/global/oracle/test_lean_nn_verify_problem.cpp",
+    "tests/global/oracle/test_lean_nn_verify_strategies.cpp"
    ],
    "rows": [
     "coracpp/neuralNetwork/verify_case_chunks",
@@ -10177,7 +10187,7 @@
    "note": "`Float.WeightNetwork.normalForm_encloses` assumes `N.Encloses N'`; `WeightLayer.Encloses` needs `EnclosesScalar` for the activations the oracle's `aux_build` makes, which no lemma discharges",
    "missing": "`Float.WeightNetwork.normalForm_encloses` assumes `N.Encloses N'`; `WeightLayer.Encloses` needs `EnclosesScalar` for the activations the oracle's `aux_build` makes, which no lemma discharges",
    "tests": [
-    "tests/global/oracle/test_lean_nn_forms.cpp"
+    "tests/global/oracle/test_lean_nn_normal_form.cpp"
    ],
    "rows": [
     "nn/neuralNetwork/getNormalForm"
@@ -10267,20 +10277,65 @@
     "coracpp/neuralNetwork/lean_root_check"
    ]
   },
+  "neuralNetwork.sameForms": {
+   "handler": "src/CORALean/Examples/Oracle/Ops/NnOps.lean: handleNeuralNetworkOp",
+   "lean": [
+    "Float.CrownNet.sameForm"
+   ],
+   "theorems": [
+    {
+     "name": "CORALean.Float.CrownNet.sameForm_traces",
+     "states": "states the result"
+    }
+   ],
+   "status": "proven",
+   "note": "the handler builds the chain of the linear layers and gives per neuron the first one with `Float.CrownNet.sameForm`; `Float.CrownNet.sameForm_traces`: two such neurons have the same value for every input of the chain",
+   "tests": [
+    "tests/global/oracle/test_lean_nn_same_forms.cpp"
+   ],
+   "rows": [
+    "coracpp/neuralNetwork/crown_same_forms"
+   ]
+  },
   "neuralNetwork.sensitivity": {
    "handler": "src/CORALean/Examples/Oracle/Ops/NnOps.lean: handleNeuralNetworkOp",
    "lean": [
-    "Float.IntervalChain.sensitivity"
+    "Float.IntervalChain.ofReluLayers",
+    "Float.IntervalChain.sensitivityStack"
    ],
-   "theorems": [],
-   "status": "conditional",
-   "note": "`Float.IntervalChain.sensitivity_outer` assumes `c.Encloses r` and `r.IsSmooth`: the oracle builds the chain with its private activation boxes (`aux_chain`, `aux_reluBox`, `aux_reluSlope`); the theorem assumes `c.Encloses r`, whose `act` case needs `EnclosesScalar` for those boxes, which no proof gives; ReLU is not smooth",
-   "missing": "`Float.IntervalChain.sensitivity_outer` assumes `c.Encloses r` and `r.IsSmooth`: the oracle builds the chain with its private activation boxes (`aux_chain`, `aux_reluBox`, `aux_reluSlope`); the theorem assumes `c.Encloses r`, whose `act` case needs `EnclosesScalar` for those boxes, which no proof gives; ReLU is not smooth",
+   "theorems": [
+    {
+     "name": "CORALean.Float.IntervalChain.sensitivityStack_outer",
+     "states": "encloses (outer)"
+    },
+    {
+     "name": "CORALean.Float.IntervalChain.ofReluLayers_encloses",
+     "states": "encloses"
+    }
+   ],
+   "status": "proven",
+   "note": "the oracle builds the chain with `IntervalChain.ofReluLayers` and answers `IntervalChain.sensitivityStack`; `sensitivityStack_outer`: the Jacobian and those of the layers lie in the boxes for a chain that `Encloses` its real one, without smoothness, and `ofReluLayers_encloses` gives that for every such chain. At a kink the ReLU has no derivative: there the Jacobian is the one with the derivative 0, the value of `reluReal`. The numbers answered with a `floor` are a variant of their own",
    "tests": [
     "tests/global/oracle/test_lean_nn_forms.cpp"
    ],
    "rows": [
     "nn/neuralNetwork/calcSensitivity"
+   ]
+  },
+  "neuralNetwork.sensitivity:floor": {
+   "handler": "src/CORALean/Examples/Oracle/Ops/NnOps.lean: handleNeuralNetworkOp",
+   "lean": [
+    "Float.IntervalChain.sensitivityStack"
+   ],
+   "theorems": [],
+   "status": "unproven",
+   "note": "`input`, `layer_sum` and `layer_max`, the sums and the largest of |S|, order verify's splits and have no theorem",
+   "missing": "`input`, `layer_sum` and `layer_max`, the sums and the largest of |S|, order verify's splits and have no theorem",
+   "tests": [
+    "tests/global/oracle/test_lean_nn_sensitivities.cpp"
+   ],
+   "rows": [
+    "coracpp/neuralNetwork/zonotope_gradients"
    ]
   },
   "neuralNetwork.slopeGradient": {
@@ -10345,6 +10400,7 @@
    "note": "the handler runs `Float.SetBasedNet.verifyCrownBab`; `unsat` is `SetBasedNet.verifyCrownBab_verified` at any slopes, multipliers and next neurons (`guides`: CORA.cpp's steps in the search dtype), `sat` `verifyCrownBab_falsified`.",
    "tests": [
     "tests/global/oracle/test_lean_nn_verify_crown.cpp",
+    "tests/global/oracle/test_lean_nn_verify_memory.cpp",
     "tests/global/oracle/test_lean_nn_verify_splits.cpp"
    ],
    "rows": [
@@ -10436,6 +10492,7 @@
    "tests": [
     "tests/global/oracle/test_lean_nn_verify_cases.cpp",
     "tests/global/oracle/test_lean_nn_verify_crown.cpp",
+    "tests/global/oracle/test_lean_nn_verify_memory.cpp",
     "tests/global/oracle/test_lean_nn_verify_presets.cpp",
     "tests/global/oracle/test_lean_nn_verify_splits.cpp",
     "tests/global/oracle/test_lean_nn_verify_zonotack.cpp"
@@ -10489,6 +10546,36 @@
     "nn/layers/nnLinearLayer",
     "nn/neuralNetwork/backpropZonotopeBatch",
     "nn/neuralNetwork/backpropZonotopeBatch_"
+   ]
+  },
+  "nnLayer.derivative": {
+   "handler": "src/CORALean/Examples/Oracle/Ops/NnOps.lean: handleNnLayerOp",
+   "lean": [
+    "ActivationName.derivRange",
+    "productDerivative"
+   ],
+   "theorems": [
+    {
+     "name": "CORALean.ActivationName.derivRange_mem",
+     "states": "encloses (membership)"
+    },
+    {
+     "name": "CORALean.ActivationName.fn_hasDerivAt",
+     "states": "states the result"
+    },
+    {
+     "name": "CORALean.productDerivative_hasDerivAt",
+     "states": "states the result"
+    }
+   ],
+   "status": "proven",
+   "note": "the handler runs `ActivationName.derivRange` at each neuron's interval, or `productDerivative` at both ends; `ActivationName.derivRange_mem`: the derivative at every point of the interval is in the reply, `ActivationName.fn_hasDerivAt`: that number is the derivative where the function is smooth (at a kink it is the value the definition chooses), `productDerivative_hasDerivAt`: a product's are its partial derivatives",
+   "tests": [
+    "tests/global/oracle/test_lean_nn_points.cpp"
+   ],
+   "rows": [
+    "coracpp/neuralNetwork/activation_slopes",
+    "coracpp/neuralNetwork/evaluate_points"
    ]
   },
   "nnLayer.evaluatePolyZonotope:poly": {
@@ -24615,6 +24702,22 @@
     }
    }
   },
+  "tests/global/oracle/test_lean_nn_backward_chains.cpp": {
+   "ops": [
+    "neuralNetwork.backwardBound",
+    "neuralNetwork.crownBounds"
+   ],
+   "certified": true,
+   "rows": {
+    "coracpp/neuralNetwork/backward_bounds": {
+     "ops": [
+      "neuralNetwork.backwardBound",
+      "neuralNetwork.crownBounds"
+     ],
+     "certified": true
+    }
+   }
+  },
   "tests/global/oracle/test_lean_nn_backward_lines.cpp": {
    "ops": [
     "neuralNetwork.backwardBound",
@@ -24940,14 +25043,13 @@
    "ops": [
     "neuralNetwork.backprop",
     "neuralNetwork.backpropIntervalBatch",
-    "neuralNetwork.normalForm",
     "neuralNetwork.propagateBounds",
     "neuralNetwork.sensitivity",
     "nnLayer.generatorReduction",
     "nnLayer.groupSort",
     "nnLayer.mergeBuckets"
    ],
-   "certified": false,
+   "certified": true,
    "rows": {
     "nn/layers/getMergeBuckets": {
      "ops": [
@@ -24985,13 +25087,7 @@
      "ops": [
       "neuralNetwork.sensitivity"
      ],
-     "certified": false
-    },
-    "nn/neuralNetwork/getNormalForm": {
-     "ops": [
-      "neuralNetwork.normalForm"
-     ],
-     "certified": false
+     "certified": true
     },
     "nn/neuralNetwork/propagateBounds": {
      "ops": [
@@ -25202,6 +25298,20 @@
     }
    }
   },
+  "tests/global/oracle/test_lean_nn_normal_form.cpp": {
+   "ops": [
+    "neuralNetwork.normalForm"
+   ],
+   "certified": false,
+   "rows": {
+    "nn/neuralNetwork/getNormalForm": {
+     "ops": [
+      "neuralNetwork.normalForm"
+     ],
+     "certified": false
+    }
+   }
+  },
   "tests/global/oracle/test_lean_nn_order_k.cpp": {
    "ops": [
     "nnLayer.evaluatePolyZonotope:poly",
@@ -25229,7 +25339,8 @@
    "ops": [
     "neuralNetwork.backprop",
     "neuralNetwork.evaluateGraph",
-    "neuralNetwork.evaluatePoint"
+    "neuralNetwork.evaluatePoint",
+    "nnLayer.derivative"
    ],
    "certified": true,
    "rows": {
@@ -25237,7 +25348,8 @@
      "ops": [
       "neuralNetwork.backprop",
       "neuralNetwork.evaluateGraph",
-      "neuralNetwork.evaluatePoint"
+      "neuralNetwork.evaluatePoint",
+      "nnLayer.derivative"
      ],
      "certified": true
     },
@@ -25245,7 +25357,8 @@
      "ops": [
       "neuralNetwork.backprop",
       "neuralNetwork.evaluateGraph",
-      "neuralNetwork.evaluatePoint"
+      "neuralNetwork.evaluatePoint",
+      "nnLayer.derivative"
      ],
      "certified": true
     },
@@ -25314,6 +25427,36 @@
       "nnLayer.softmaxSumBounds"
      ],
      "certified": true
+    }
+   }
+  },
+  "tests/global/oracle/test_lean_nn_same_forms.cpp": {
+   "ops": [
+    "neuralNetwork.crownBounds",
+    "neuralNetwork.sameForms"
+   ],
+   "certified": true,
+   "rows": {
+    "coracpp/neuralNetwork/crown_same_forms": {
+     "ops": [
+      "neuralNetwork.crownBounds",
+      "neuralNetwork.sameForms"
+     ],
+     "certified": true
+    }
+   }
+  },
+  "tests/global/oracle/test_lean_nn_sensitivities.cpp": {
+   "ops": [
+    "neuralNetwork.sensitivity:floor"
+   ],
+   "certified": false,
+   "rows": {
+    "coracpp/neuralNetwork/zonotope_gradients": {
+     "ops": [
+      "neuralNetwork.sensitivity:floor"
+     ],
+     "certified": false
     }
    }
   },
@@ -25407,6 +25550,22 @@
       "neuralNetwork.verifyHeuristic"
      ],
      "certified": false
+    }
+   }
+  },
+  "tests/global/oracle/test_lean_nn_verify_memory.cpp": {
+   "ops": [
+    "neuralNetwork.verifyCrownBab",
+    "neuralNetwork.verifyZonotack"
+   ],
+   "certified": true,
+   "rows": {
+    "coracpp/neuralNetwork/verify_bounding": {
+     "ops": [
+      "neuralNetwork.verifyCrownBab",
+      "neuralNetwork.verifyZonotack"
+     ],
+     "certified": true
     }
    }
   },
@@ -25509,6 +25668,26 @@
       "neuralNetwork.verifyCrownBab",
       "neuralNetwork.verifyReluBab",
       "neuralNetwork.verifyZonotack"
+     ],
+     "certified": true
+    }
+   }
+  },
+  "tests/global/oracle/test_lean_nn_verify_strategies.cpp": {
+   "ops": [
+    "neuralNetwork.isCounterexample"
+   ],
+   "certified": true,
+   "rows": {
+    "coracpp/neuralNetwork/verify_case_chunks": {
+     "ops": [
+      "neuralNetwork.isCounterexample"
+     ],
+     "certified": true
+    },
+    "coracpp/neuralNetwork/verify_loop": {
+     "ops": [
+      "neuralNetwork.isCounterexample"
      ],
      "certified": true
     }
