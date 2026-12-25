@@ -1845,6 +1845,7 @@
     "Float.ZonoBundle.disjointExact_intersection"
    ]
   },
+  "neurNetContrSys.falsifyReach": {"status": "proven", "reason": "the handler checks that `x0` lies in the initial box and runs `NeurNetContrSys.falsifyTreesFloat` from it; `falsifyTreesFloat_sound` gives for every time it returns a run of the loop from `x0` under `u` that violates a specification active then", "limits": "zonotope sets, alg lin with the error loop, tensor order 2; the sampling time is the sum of the step sizes of a period and times are those exact sums; specifications are halfspace polytopes of the kinds safeSet, unsafeSet, invariant (no level sets, no unions), an unsafe set without equalities; dynamics as neurNetContrSys.reach; one violating step end per call, none says nothing", "lean": ["NeurNetContrSys.falsifyTreesFloat"], "theorems": ["NeurNetContrSys.falsifyTreesFloat_sound"]},
   "neurNetContrSys.reach": {
    "status": "proven",
    "reason": "the handler runs `NeurNetContrSys.reachTreesFloat` on the plant's trees and the network's layers; `NeurNetContrSys.reachTreesFloat_outer` covers the sets over and at the end of every step, with no hypothesis on the trees",

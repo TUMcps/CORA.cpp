@@ -36,7 +36,7 @@
 #define PROOF_ALGORITHM(...)
 #endif
 
-PROOF_COMMIT("ebc4970e9c7a49b9d4fe94455f1fa08173d41e99")
+PROOF_COMMIT("be1a3d24d1f3c1ab767a342634fa3e5be30e65d4")
 
 // the oracle operations: name, status, reason, theorems, what a proven one is restricted to
 PROOF_OP(
@@ -1462,6 +1462,16 @@ PROOF_OP(
     "",
     "CORALean.NeurNetContrSys.checkReachFloat_sound",
     "")
+PROOF_OP(
+    "neurNetContrSys.falsifyReach",
+    proven,
+    "",
+    "CORALean.NeurNetContrSys.falsifyTreesFloat_sound",
+    "zonotope sets, alg lin with the error loop, tensor order 2; the sampling time is the sum "
+    "of the step sizes of a period and times are those exact sums; specifications are "
+    "halfspace polytopes of the kinds safeSet, unsafeSet, invariant (no level sets, no "
+    "unions), an unsafe set without equalities; dynamics as neurNetContrSys.reach; one "
+    "violating step end per call, none says nothing")
 PROOF_OP(
     "neurNetContrSys.reach",
     proven,
@@ -4637,6 +4647,7 @@ PROOF_ROW(
 PROOF_ROW("coracpp/location/defect", "", "location.guardIntersect_zonoGirard", "")
 PROOF_ROW("coracpp/location/guard_test", "", "polytope.isIntersecting", "")
 PROOF_ROW("coracpp/matZonotope/expm_one_param_terms", "", "matZonotope.expmOneParamSeries", "")
+PROOF_ROW("coracpp/neurNetContrSys/falsify", "", "neurNetContrSys.falsifyReach", "")
 PROOF_ROW("coracpp/neurNetContrSys/reach_poly", "", "neurNetContrSys.reachPoly", "")
 PROOF_ROW("coracpp/neurNetContrSys/time_grid", "", "neurNetContrSys.reach", "")
 PROOF_ROW(

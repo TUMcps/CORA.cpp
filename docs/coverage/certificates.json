@@ -1,5 +1,5 @@
 {
- "coralean_commit": "ebc4970e9c7a49b9d4fe94455f1fa08173d41e99",
+ "coralean_commit": "be1a3d24d1f3c1ab767a342634fa3e5be30e65d4",
  "rule": "A test certifies a row (status oracle) only if the oracle operations the row depends on are proven: the CORALean definition an operation evaluates has a theorem that it is sound (encloses, exact, inner, or a sound verdict) that names it and covers the path the nearest run takes, or the operation computes nothing to prove (trivial, reviewed). What the script cannot establish is not certified. #641",
  "operations": {
   "atomicProposition.canBeFalse": {
@@ -9421,6 +9421,26 @@
    "rows": [
     "specification/specification/check",
     "specification/specification/specification"
+   ]
+  },
+  "neurNetContrSys.falsifyReach": {
+   "handler": "src/CORALean/Examples/Oracle/Ops/NeurNetContrSysOps.lean: handleNeurNetContrSysOp",
+   "lean": [
+    "NeurNetContrSys.falsifyTreesFloat"
+   ],
+   "theorems": [
+    {
+     "name": "CORALean.NeurNetContrSys.falsifyTreesFloat_sound",
+     "states": "sound verdict"
+    }
+   ],
+   "status": "proven",
+   "note": "the handler checks that `x0` lies in the initial box and runs `NeurNetContrSys.falsifyTreesFloat` from it; `falsifyTreesFloat_sound` gives for every time it returns a run of the loop from `x0` under `u` that violates a specification active then",
+   "tests": [
+    "tests/global/oracle/test_lean_nncs_falsify.cpp"
+   ],
+   "rows": [
+    "coracpp/neurNetContrSys/falsify"
    ]
   },
   "neurNetContrSys.reach": {
@@ -25390,6 +25410,20 @@
     "nn/layers/nnSigmoidLayer": {
      "ops": [
       "nnLayer.relaxation"
+     ],
+     "certified": true
+    }
+   }
+  },
+  "tests/global/oracle/test_lean_nncs_falsify.cpp": {
+   "ops": [
+    "neurNetContrSys.falsifyReach"
+   ],
+   "certified": true,
+   "rows": {
+    "coracpp/neurNetContrSys/falsify": {
+     "ops": [
+      "neurNetContrSys.falsifyReach"
      ],
      "certified": true
     }

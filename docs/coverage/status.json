@@ -2108,7 +2108,7 @@
   "coracpp/location/guard_test": "oracle",
   "coracpp/location/pin_crossing": "property",
   "coracpp/matZonotope/expm_one_param_terms": "property",
-  "coracpp/neurNetContrSys/falsify": "ported",
+  "coracpp/neurNetContrSys/falsify": "oracle",
   "coracpp/neurNetContrSys/falsify_runs": "property",
   "coracpp/neurNetContrSys/reach_poly": "oracle",
   "coracpp/neurNetContrSys/split_rule": "property",
