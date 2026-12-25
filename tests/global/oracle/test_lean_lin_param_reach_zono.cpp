@@ -78,7 +78,7 @@ lean::Wire varying(ParamType type) {
 /// The public init_reach and post give the first two sets of reach, compared above.
 void aux_public_steps(const std::string &name, const LinParamSys &sys, const Zonotope &X0,
                       const Zonotope &U, const alg::LinParamStandard &a, const ReachSet<> &mine) {
-    const Tensor u_trans = U.center();
+    const Tensor &u_trans = U.center();
     const LinParamStep first = sys.init_reach(X0, U - u_trans, u_trans, a);
     check(name + " init_reach", first.time_interval.generators(),
           mine.time_interval[0].generators());
