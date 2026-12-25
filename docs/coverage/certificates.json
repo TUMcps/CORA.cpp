@@ -9631,6 +9631,7 @@
    "status": "proven",
    "note": "the handler builds a chain of matrices and `crownReluLines` and runs `Float.CrownNet.backwardBound`; `Float.CrownNet.withNode_backwardBound_le`: for a chain traced from a point of the box the bound of a row is at most the row at the output, at any lower slope",
    "tests": [
+    "tests/global/oracle/test_lean_nn_backward_chains.cpp",
     "tests/global/oracle/test_lean_nn_backward_lines.cpp",
     "tests/global/oracle/test_lean_nn_backward_steps.cpp",
     "tests/global/oracle/test_lean_nn_relaxation.cpp"
@@ -9730,6 +9731,7 @@
    "status": "proven",
    "note": "the handler builds the chain at the given bounds of the ReLU layers' inputs and answers the `layerBounds` of `Float.CrownNet.tighten`; `Float.CrownNet.tighten_layerBounds_hold`: for a point of the box whose layer inputs lie in the given bounds, they lie in the new ones, for every number and size of the steps, with and without `windows`; chains with other layers than ReLU run `Float.CrownChain.tighten`, with the same statement (`Float.CrownChain.tighten_traces`)",
    "tests": [
+    "tests/global/oracle/test_lean_nn_backward_chains.cpp",
     "tests/global/oracle/test_lean_nn_backward_steps.cpp",
     "tests/global/oracle/test_lean_nn_crown_windows.cpp",
     "tests/global/oracle/test_lean_nn_same_forms.cpp"
@@ -10378,6 +10380,7 @@
    "note": "the handler runs `Float.SetBasedNet.verifyCrownBab`; `unsat` is `SetBasedNet.verifyCrownBab_verified` at any slopes, multipliers and next neurons (`guides`: CORA.cpp's steps in the search dtype), `sat` `verifyCrownBab_falsified`.",
    "tests": [
     "tests/global/oracle/test_lean_nn_verify_crown.cpp",
+    "tests/global/oracle/test_lean_nn_verify_memory.cpp",
     "tests/global/oracle/test_lean_nn_verify_splits.cpp"
    ],
    "rows": [
@@ -10469,6 +10472,7 @@
    "tests": [
     "tests/global/oracle/test_lean_nn_verify_cases.cpp",
     "tests/global/oracle/test_lean_nn_verify_crown.cpp",
+    "tests/global/oracle/test_lean_nn_verify_memory.cpp",
     "tests/global/oracle/test_lean_nn_verify_presets.cpp",
     "tests/global/oracle/test_lean_nn_verify_splits.cpp",
     "tests/global/oracle/test_lean_nn_verify_zonotack.cpp"
@@ -24617,6 +24621,22 @@
     }
    }
   },
+  "tests/global/oracle/test_lean_nn_backward_chains.cpp": {
+   "ops": [
+    "neuralNetwork.backwardBound",
+    "neuralNetwork.crownBounds"
+   ],
+   "certified": true,
+   "rows": {
+    "coracpp/neuralNetwork/backward_bounds": {
+     "ops": [
+      "neuralNetwork.backwardBound",
+      "neuralNetwork.crownBounds"
+     ],
+     "certified": true
+    }
+   }
+  },
   "tests/global/oracle/test_lean_nn_backward_lines.cpp": {
    "ops": [
     "neuralNetwork.backwardBound",
@@ -25444,6 +25464,22 @@
       "neuralNetwork.verifyHeuristic"
      ],
      "certified": false
+    }
+   }
+  },
+  "tests/global/oracle/test_lean_nn_verify_memory.cpp": {
+   "ops": [
+    "neuralNetwork.verifyCrownBab",
+    "neuralNetwork.verifyZonotack"
+   ],
+   "certified": true,
+   "rows": {
+    "coracpp/neuralNetwork/verify_bounding": {
+     "ops": [
+      "neuralNetwork.verifyCrownBab",
+      "neuralNetwork.verifyZonotack"
+     ],
+     "certified": true
     }
    }
   },
