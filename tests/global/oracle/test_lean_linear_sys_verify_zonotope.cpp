@@ -304,7 +304,10 @@ int main() {
         half.a = {{1.0, 0.0}};
         half.b = {1.25};
         aux_verify("verified", aux_rotation({missed, half}), 3.0);
-        aux_verify("falsified", aux_rotation({entered}), 3.0);
+        // an unsafe box entered: many passes, the long tier's
+        if (test::long_tier()) {
+            aux_verify("falsified", aux_rotation({entered}), 3.0);
+        }
         VerifySpecSet tight = half;
         tight.b = {1.05};
         aux_verify("safe falsified", aux_rotation({tight}), 3.0);
