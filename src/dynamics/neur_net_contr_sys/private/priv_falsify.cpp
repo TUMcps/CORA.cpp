@@ -2,7 +2,9 @@
 //
 // The first sample of the simulated runs (the steps first, then the specifications, then the runs)
 // whose state the specification refuses, in a window up to 1e-9. It is confirmed if the reach from
-// its start point does not explode and does not verify the specifications. A sample of a float
+// its start point shows the violation (priv_confirmed); a specification that priv_confirmed does
+// not cover (custom, logic) is confirmed by a reach from the point that does not verify it
+// (priv_unverified). A sample of a float
 // simulation and a reach that fails to verify prove no violation: the verdict falsified carries no
 // guarantee, and only verified does.
 //
@@ -37,15 +39,15 @@
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "dynamics/neur_net_contr_sys/private/priv_falsify.h"
+#include "cora/dynamics/dynamics/cont_dynamics.h"
 #include "cora/dynamics/neur_net_contr_sys/neur_net_contr_sys.h"
 #include "cora/dynamics/trajectory/trajectory.h"
 #include "cora/global/tensor/tensor.h"
-#include "cora/specification/specification.h"
-
-#include "cora/dynamics/dynamics/cont_dynamics.h"
-#include "cora/global/tensor/tolerance.h"
 #include "cora/sets/poly_zonotope/poly_zonotope.h"
+#include "cora/specification/specification.h"
 #include "dynamics/neur_net_contr_sys/private/priv_verified.h"
+
+#include "cora/global/tensor/tolerance.h"
 #include "sets/cont_set/private/priv_check_finite.h"
 
 #include <cstddef>
@@ -103,9 +105,9 @@ std::pair<int64_t, std::size_t> priv_violating_run(const TimedSpecifications &sp
     return {-1, 0};
 }
 
-bool priv_confirmed(const NeurNetContrSys &sys, const Tensor &start,
-                    const std::optional<Zonotope> &U, double t_final,
-                    const ClosedLoopOptions &options, const TimedSpecifications &specs) {
+bool priv_unverified(const NeurNetContrSys &sys, const Tensor &start,
+                     const std::optional<Zonotope> &U, double t_final,
+                     const ClosedLoopOptions &options, const TimedSpecifications &specs) {
     // 1. the reach from the point
     const PolyZonotope point{Zonotope(start, start.zeros_like({0, sys.dim()}))};
     const ReachSet<PolyZonotope> R = sys.reach(point, U, t_final, options);

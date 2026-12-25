@@ -6609,6 +6609,12 @@ PROOF_FILE(
     "src/dynamics/neur_net_contr_sys/private/priv_closed_loop.h",
     "contDynamics/neurNetContrSys/reach coracpp/neurNetContrSys/reach_poly")
 PROOF_FILE(
+    "src/dynamics/neur_net_contr_sys/private/priv_confirmed.cpp",
+    "coracpp/neurNetContrSys/falsify")
+PROOF_FILE(
+    "src/dynamics/neur_net_contr_sys/private/priv_confirmed.h",
+    "coracpp/neurNetContrSys/falsify")
+PROOF_FILE(
     "src/dynamics/neur_net_contr_sys/private/priv_falsify.cpp",
     "coracpp/neurNetContrSys/falsify_runs")
 PROOF_FILE(
