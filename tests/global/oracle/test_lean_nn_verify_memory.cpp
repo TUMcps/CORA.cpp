@@ -174,6 +174,28 @@ void aux_check_root() {
                         aux_stat(r, "fallback_root_budget") == (budget[0] < 6 ? 1.0 : 0.0),
                     what + ": the root's slots and generators");
     }
+    // out of memory: fewer generators, then fewer slots, then no CROWN bounds
+    const std::vector<std::vector<int64_t>> tries{{4, 2}, {4, 1}, {2, 1}, {0, 1}, {0, 1}};
+    for (int64_t times = 0; times < int64_t(tries.size()); ++times) {
+        NnVerifyOptions o = aux_crown_options();
+        o.relu_bab_crown_rounds = times == 4 ? 1 : 0;
+        o.num_init_gens = 1;
+        o.relu_bab_init_gens = 2;
+        o.batch_memory_budget = o.relu_bab_memory_budget = kAll;
+        const std::vector<int64_t> &left = tries[std::size_t(times)];
+        NnVerifyOptions theirs = o;
+        theirs.relu_bab_crown_rounds = 0;
+        theirs.relu_bab_init_gens = double(left[1]);
+        priv_inject_oom("crown_bab_root", 0, times);
+        const std::string what = "a root out of memory " + std::to_string(times) + " times";
+        const NnVerifyResult r = aux_check_crown_run(what, nn, p, o, seen, &theirs);
+        priv_inject_oom("crown_bab_root", 0, 0);
+        test::check(aux_stat(r, "crown_bab_root_oom") == double(times) &&
+                        aux_stat(r, "relu_bab_slots") == double(left[0]) &&
+                        aux_stat(r, "relu_bab_init_gens") == double(left[1]) &&
+                        aux_stat(r, "fallback_layer_bounds") == (times == 4 ? 1.0 : 0.0),
+                    what + ": the root's slots and generators");
+    }
 }
 
 
@@ -509,6 +531,39 @@ void aux_check_rootless(oracle::Random &rnd) {
     }
 }
 
+/// Polytopes of one row and of two: affine-bab takes those of one row. Out of memory at its slopes
+/// or its table the run is that of crown-bab alone, at the roots it is the same with fewer rows.
+void aux_check_affine(oracle::Random &rnd) {
+    std::map<std::string, int> seen;
+    std::map<std::string, int> ran;
+    for (int trial = 0; trial < 8; ++trial) {
+        const NeuralNetwork nn = aux_net(rnd, {3, 5, 5, 3}, 0.8);
+        const NnProperty one = aux_property(rnd, 3, 3, 1, 0.6, 2, 0.0);
+        const double far = aux_least_row(rnd, nn, one) - (trial % 2 == 0 ? 0.3 : 1.0);
+        NnProperty p = one;
+        p.poly_case = {0, 0, 0};
+        p.A = Tensor::concat({one.A, one.A, one.A * 0.5}, 0);
+        p.b = Tensor({{far, INFINITY}, {far, far}, {far, INFINITY}});
+        NnVerifyOptions o = aux_crown_options();
+        o.affine_bab = true;
+        NnVerifyOptions alone = o;
+        alone.affine_bab = false;
+        for (const std::string site :
+             {"", "affine_bab_slopes", "affine_bab_table", "crown_bab_roots"}) {
+            const bool affine = site.empty() || site == "crown_bab_roots";
+            priv_inject_oom(site.c_str(), 0, site.empty() ? 0 : 1);
+            const NnVerifyResult r =
+                aux_check_crown_run("polytopes of one row and two, out of memory at '" + site + "'",
+                                    nn, p, o, seen, affine ? &o : &alone);
+            priv_inject_oom(site.c_str(), 0, 0);
+            ran[site] += aux_stat(r, affine ? "affine_bab_verified" : "fallback_affine_oom") > 0;
+        }
+    }
+    for (const auto &[site, runs] : ran) {
+        test::check(runs > 0, "no run out of memory at '" + site + "'");
+    }
+}
+
 } // namespace
 
 
@@ -535,6 +590,7 @@ int main() {
             test::run_case("the frontier", [&] { aux_check_frontier(rnd); });
             test::run_case("the children", [&] { aux_check_children(rnd); });
             test::run_case("tables", [&] { aux_check_table(rnd); });
+            test::run_case("affine forms", [&] { aux_check_affine(rnd); });
         }
     });
     return test::finish("verify within a memory budget against the oracle");
