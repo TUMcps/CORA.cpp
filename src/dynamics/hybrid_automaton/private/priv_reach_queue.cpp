@@ -203,9 +203,11 @@ bool aux_all_completed(const HybridReachSet &R) {
 }
 
 /// Whether the time window of every specification meets the horizon; the behavior in a window
-/// outside it is not known, so such a specification is not verified (Specification::check).
-bool aux_windows_meet(const std::vector<HybridSpecification> &specs, double t0, double t1) {
-    const double tol = resolve_tol(std::nullopt);
+/// outside it is not known, so such a specification is not verified (Specification::check). A
+/// proven run compares them exactly.
+bool aux_windows_meet(const std::vector<HybridSpecification> &specs, double t0, double t1,
+                      bool proven) {
+    const double tol = proven ? 0.0 : resolve_tol(std::nullopt);
     return std::all_of(specs.begin(), specs.end(), [&](const HybridSpecification &s) {
         const std::optional<TimeSpan> &window = s.spec.time();
         return !window || (window->first <= t1 + tol && t0 <= window->second + tol);
@@ -240,7 +242,8 @@ HybridReachSet priv_reach_queue(const LocationAt &at, const HybridReachProblem &
     }
     // 4. a time window outside the horizon is not verified
     q.out.verified = q.out.verified && (specs.empty() || aux_all_completed(q.out));
-    q.out.verified = q.out.verified && aux_windows_meet(specs, problem.t_start, problem.t_final);
+    q.out.verified = q.out.verified &&
+                     aux_windows_meet(specs, problem.t_start, problem.t_final, sound != nullptr);
     // 5. the branches
     return q.out;
 }

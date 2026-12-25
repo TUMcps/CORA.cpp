@@ -57,7 +57,8 @@ struct SoundVisit {
 bool priv_takes_sound(const std::vector<Location> &locations, const HybridReachProblem &problem,
                       const alg::HybridStandard &a);
 
-/// Whether every specification holds in the last window of the sets at its times.
+/// Whether every specification holds on the last set over a step: a window meets its times
+/// exactly, and an unsafe set of halfspaces is apart by one row from a member of the set.
 bool priv_sound_specs_hold(const std::vector<specification::Specification> &specs,
                            const ReachSet<sets::Set> &R);
 

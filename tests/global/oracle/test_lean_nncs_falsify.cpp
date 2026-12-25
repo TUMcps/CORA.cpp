@@ -94,11 +94,13 @@ bool aux_compare(const std::string &what, const Tensor &x0, const Tensor &u,
             {c.unsafe ? Specification::unsafe_set(P) : Specification::safe_set(P), c.window});
         theirs.push_back({A, r, c.unsafe ? "unsafeSet" : "safeSet", c.window});
     }
+    // the same input and specifications for both, the input box around u
     const std::optional<double> at = priv_confirmed(sys, x0, u, kHorizon, options, mine);
     const lean::NeurNetContrSys loop(fixture::plant(), aux_layers(), 1, kPeriod);
     const Tensor half = x0.full_like(x0.shape(), 0.125);
     const lean::ClosedLoopFalsification proof =
-        loop.falsify(x0 - half, x0 + half, x0, u, kHorizon, options.plant, theirs);
+        loop.falsify(x0 - half, x0 + half, x0, u, kHorizon, options.plant, theirs, "singh",
+                     std::make_pair(u - 0.001, u + 0.001));
     test::check(at.has_value() == proof.falsified, what + ": shown");
     if (at && proof.falsified) {
         // the oracle's exact sum of the steps, as a double

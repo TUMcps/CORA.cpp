@@ -433,8 +433,8 @@ void no_jump_back_through_the_same_guard() {
     }
 }
 
-/// A specification for an instant is checked on the set at the time point, one over time on the
-/// sets over the steps; the analysis ends at a violation, without the jumps.
+/// A specification for an instant and one over time are checked on the sets over the steps that
+/// hold their times; the analysis ends at a violation, without the jumps.
 void specifications() {
     const BackendScope lean("lean");
     const auto below = [](double b, const std::optional<TimeSpan> &time) {
@@ -445,8 +445,9 @@ void specifications() {
         return aux_clock(0).reach(aux_clock_start(0.95), aux_options(), {{s, {}}});
     };
     // the clock is 0.5 at t = 0.5 and up to 0.55 in the step after it
-    check(holds(below(0.51, TimeSpan{0.5, 0.5})).verified, "spec: at the instant");
-    check(!holds(below(0.49, TimeSpan{0.5, 0.5})).verified, "spec: violated at the instant");
+    check(holds(below(0.56, TimeSpan{0.5, 0.5})).verified, "spec: at the instant");
+    check(!holds(below(0.51, TimeSpan{0.5, 0.5})).verified,
+          "spec: violated on the step after the instant");
     check(!holds(below(0.51, TimeSpan{0.5, 0.52})).verified, "spec: over a time");
     const HybridReachSet R = holds(below(0.51, std::nullopt));
     check(!R.verified && R.branches.size() == 1 && R.branches[0].time_interval.size() == 11,
