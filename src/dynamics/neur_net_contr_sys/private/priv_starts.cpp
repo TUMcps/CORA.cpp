@@ -33,7 +33,7 @@
 // Last update:   ---
 // Reviewed:      ---
 
-// CORA.cpp only: CORA simulates the samples as they are.
+// CORA.cpp: coracpp/neurNetContrSys/falsify_runs
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
