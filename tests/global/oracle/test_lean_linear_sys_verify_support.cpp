@@ -110,7 +110,9 @@ std::vector<lean::VerifyGrowthCandidate> aux_weight(const std::string &name, con
 void aux_same_values(const std::string &name, const std::vector<double> &mine,
                      const Tensor &theirs) {
     const std::vector<double> t = theirs.data();
-    test::check(t.size() <= mine.size() && !t.empty(), name + ": the values are there");
+    test::check(t.size() == mine.size() && !t.empty(),
+                name + ": " + std::to_string(mine.size()) + " values, the oracle's " +
+                    std::to_string(t.size()));
     const auto size = static_cast<int64_t>(std::min(t.size(), mine.size()));
     test::oracle::check(name, Tensor::from_data({mine.begin(), mine.begin() + size}, {size}),
                         Tensor::from_data({t.begin(), t.begin() + size}, {size}));
@@ -152,8 +154,7 @@ void aux_same_passes(const std::string &name, const std::vector<VerifySupportPas
         for (const std::vector<bool> &row : b.flag) {
             flags.insert(flags.end(), row.begin(), row.end());
         }
-        test::check(flags.size() <= a.flag.size() &&
-                        std::equal(flags.begin(), flags.end(), a.flag.begin()),
+        test::check(flags == a.flag,
                     at + ": the flags");
     }
 }

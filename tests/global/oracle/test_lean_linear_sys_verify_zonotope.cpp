@@ -168,6 +168,7 @@ Flags aux_pass_with(const std::string &name, const Problem &P,
                                 b->G[g]);
         }
         // its flag per specification
+        test::check(a->flags.size() == b->flags.size(), at + ": a flag per specification");
         for (std::size_t s = 0; s < a->flags.size() && s < b->flags.size(); ++s) {
             test::oracle::check(at + " flag " + std::to_string(s), bool(a->flags[s]),
                                 bool(b->flags[s]));
@@ -250,6 +251,7 @@ void aux_same_specs(const std::string &name, const std::vector<VerifySpecSet> &m
 void aux_remove_flagged(std::vector<Cells> &open, const std::vector<VerifyGridStep> &grid,
                         const Flags &flags, double t_final) {
     int64_t start = 0;
+    test::check(flags.size() == grid.size(), "flags for every step of the grid");
     for (std::size_t j = 0; j < grid.size() && j < flags.size(); ++j) {
         const auto width = int64_t(std::llround(std::ldexp(grid[j].dt / t_final, 30)));
         for (std::size_t s = 0; s < open.size() && s < flags[j].size(); ++s) {
