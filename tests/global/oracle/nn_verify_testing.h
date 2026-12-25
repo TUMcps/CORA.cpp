@@ -435,6 +435,43 @@ Tensor aux_plain(const Tensor &t) { return t + 0.0; }
     return mine.status;
 }
 
+/// CORA.cpp's crown-bab, its steps in any dtype, against the oracle's nodes at its slopes: the
+/// verdict, the layers' bounds (into `starts`), the roots and the nodes, up to the pass's rounding.
+[[maybe_unused]] void aux_check_guided_run(const std::string &what, const NeuralNetwork &nn,
+                                           const NnProperty &p, const NnVerifyOptions &o,
+                                           std::vector<NnLayerBounds> *starts = nullptr) {
+    std::vector<NnVerifyGuide> guides;
+    std::vector<NnLayerBounds> layers;
+    priv_trace_guides(&guides);
+    priv_trace_layer_bounds(&layers);
+    const NnVerifyResult mine = nn.verify(p, 1e6, o);
+    priv_trace_guides(nullptr);
+    priv_trace_layer_bounds(nullptr);
+    test::check(!guides.empty() && !guides[0].bounds.empty(), what + ": a search with nodes");
+    const lean::NnCrownBabRun theirs = lean::verify_crown_bab(nn, p, o, &guides);
+    aux_check_layer_bounds(what, layers, theirs.layer_bounds);
+    test::check(guides.size() == theirs.searches.size(), what + ": the oracle's searches");
+    // the nodes of each search, its root behind them
+    for (std::size_t i = 0; i < std::min(guides.size(), theirs.searches.size()); ++i) {
+        std::vector<std::vector<double>> a = guides[i].bounds, b = theirs.searches[i].bounds;
+        a.push_back(guides[i].root);
+        b.push_back(theirs.searches[i].root);
+        test::check(a.size() == b.size(), what + ": the oracle's number of nodes");
+        for (std::size_t k = 0; k < std::min(a.size(), b.size()); ++k) {
+            test::check(a[k].size() == b[k].size(), what + ": the oracle's rows");
+            for (std::size_t r = 0; r < std::min(a[k].size(), b[k].size()); ++r) {
+                oracle::check(what + ": the bounds of a node", a[k][r] + 0.0, b[k][r] + 0.0);
+            }
+        }
+    }
+    test::check(mine.status == theirs.status ||
+                    (theirs.status == "unknown" && mine.status == "sat"),
+                what + ": the verdict " + mine.status + " is the oracle's " + theirs.status);
+    if (starts) {
+        *starts = layers;
+    }
+}
+
 /// The bounds of the roots against those of the oracle's own steps on the slopes: `own` is a run
 /// without the guides, so a guide's slopes that the steps do not reach show here.
 [[maybe_unused]] void aux_check_own_roots(const std::string &what,

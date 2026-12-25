@@ -132,13 +132,17 @@ void aux_check_rows(oracle::Random &rnd) {
     }
     o.crown_bab_memory_budget = 8 * 32 * entries;
     o.affine_bab = true;
-    // the run with all its memory: the roots of the oracle's own steps
-    std::vector<NnVerifyGuide> all;
-    priv_trace_guides(&all);
-    c.nn.verify(c.p, 1e6, o);
-    priv_trace_guides(nullptr);
-    aux_check_own_roots("rows of a pass", all,
-                        lean::verify_crown_bab(c.nn, c.p, o, nullptr, int64_t(1) << 30));
+    // the roots by the oracle's own steps, for the rows that have a bound
+    const std::vector<double> theirs =
+        lean::verify_crown_bab(c.nn, c.p, o, nullptr, int64_t(1) << 30).searches.at(0).root;
+    const auto same = [&](const std::string &what, const std::vector<double> &root) {
+        test::check(root.size() == theirs.size(), what + ": the oracle's rows");
+        for (std::size_t k = 0; k < std::min(root.size(), theirs.size()); ++k) {
+            if (std::isfinite(root[k])) {
+                oracle::check(what + ": the root of a row", root[k] + 0.0, theirs[k] + 0.0);
+            }
+        }
+    };
     std::vector<NnVerifyGuide> guides;
     priv_trace_guides(&guides);
     priv_inject_oom("crown_bab_bound", 1, 1);
@@ -148,11 +152,16 @@ void aux_check_rows(oracle::Random &rnd) {
     test::check(root.size() == 3 && std::isfinite(root[0]) && std::isinf(root[1]) &&
                     std::isfinite(root[2]),
                 "memory ends in the second pass of the roots: the second row has no bound");
+    same("memory ends at the roots", root);
     test::check(roots.status == "unknown", "a margin out of reach stays open");
     // three passes of the roots, then the second of the slopes
     priv_inject_oom("crown_bab_bound", 4, 1);
+    guides.clear();
+    priv_trace_guides(&guides);
     const NnVerifyResult slopes = c.nn.verify(c.p, 1e6, o);
+    priv_trace_guides(nullptr);
     priv_inject_oom("crown_bab_bound", 0, 0);
+    same("memory ends at the slopes", guides.at(0).root);
     test::check(aux_stat(slopes, "affine_bab_oom") == 1 &&
                     slopes.stats.count("affine_bab_crossing") == 0,
                 "memory ends in the second pass of the slopes: no table");
@@ -275,9 +284,15 @@ void aux_check_children(oracle::Random &rnd) {
     aux_check_crown_run("no look-ahead", c.nn, c.p, o, seen);
     priv_inject_oom("crown_bab_look_ahead", 0, 0);
     for (const int64_t before : {1, 2, 3}) {
+        // the root against the oracle's; the splits of a look-ahead are not the oracle's
+        std::vector<NnVerifyGuide> guides;
+        priv_trace_guides(&guides);
         priv_inject_oom("crown_bab_bound", before, 1);
         const NnVerifyResult r = c.nn.verify(c.p, 1e6, o);
         priv_inject_oom("crown_bab_bound", 0, 0);
+        priv_trace_guides(nullptr);
+        aux_check_own_roots("memory ends in pass " + std::to_string(before + 1), guides,
+                            lean::verify_crown_bab(c.nn, c.p, o, nullptr, int64_t(1) << 30));
         test::check(aux_stat(r, "fallback_look_ahead") == (before < 3 ? 1 : 0),
                     "two passes of the look-ahead after the root's: memory ends in pass " +
                         std::to_string(before + 1));

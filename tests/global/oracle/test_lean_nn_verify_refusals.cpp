@@ -30,6 +30,7 @@
 #include "oracle_testing.h"
 #include "testing.h"
 
+#include <cstddef>
 #include <cstdint>
 #include <functional>
 #include <limits>
@@ -282,6 +283,40 @@ void aux_check_property(const NeuralNetwork &nn, const NnProperty &p) {
 
 // The bounds of one interval ----------------------------------------------------------------------
 
+/// The root bounds of priv_crown_bab_slopes on the interval (x, r) against the oracle's backward
+/// bound at the slopes it returns. The oracle refuses two intervals too.
+void aux_check_root_slopes(const NeuralNetwork &nn, const ZonoPropagation &out,
+                           const std::vector<Tensor> &slopes, const Tensor &root, const Tensor &x,
+                           const Tensor &r, const Tensor &rows) {
+    const int64_t K = rows.shape()[0];
+    for (int64_t k = 0; k < K; ++k) {
+        // the layers with row k's slopes; -1 (a chord) stands where no lower line is read
+        std::vector<lean::CrownLayer> layers;
+        for (std::size_t i = 0; i < nn.pairs().layers.size(); ++i) {
+            const Layer &map = nn.pairs().layers[i];
+            layers.push_back(lean::CrownLayer::linear(map.W, map.b.expand_dims(-1)));
+            if (nn.pairs().activations[i] == Activation::relu) {
+                const Tensor a = slopes.at(i).slice(0, k, k + 1).matrix_transpose();
+                layers.push_back(lean::CrownLayer::relu(out.layers[i].l.matrix_transpose(),
+                                                        out.layers[i].u.matrix_transpose(),
+                                                        a.maximum(a.zeros_like())));
+            }
+        }
+        const Tensor row = rows.slice(0, k, k + 1), xc = x.matrix_transpose(),
+                     rc = r.matrix_transpose();
+        oracle::check("the root at the returned slopes, row " + std::to_string(k),
+                      root.reshape({K, 1}).slice(0, k, k + 1),
+                      lean::backward_bound(layers, xc, rc, row));
+        test::check(test::raises(
+                        [&] {
+                            lean::backward_bound(layers, Tensor::concat({xc, xc}, 1),
+                                                 Tensor::concat({rc, rc}, 1), row);
+                        },
+                        Error::special_error),
+                    "the oracle refuses two intervals");
+    }
+}
+
 /// crown-bab and affine-bab on two intervals and on none: refused, on one of them not.
 void aux_check_intervals(const NeuralNetwork &nn, const NnProperty &p) {
     const double inf = std::numeric_limits<double>::infinity();
@@ -317,6 +352,12 @@ void aux_check_intervals(const NeuralNetwork &nn, const NnProperty &p) {
                                            offsets.slice(0, 0, 1), o, stats);
                  priv_affine_table(out, net, bounds, x, r, slopes, int64_t(1) << 30);
              }}};
+        if (sets == 1) {
+            Tensor root;
+            const std::vector<Tensor> slopes = priv_crown_bab_slopes(
+                out, net, bounds, x, r, rows, offsets.zeros_like(), o, stats, &root);
+            aux_check_root_slopes(nn, out, slopes, root, x, r, rows);
+        }
         for (const auto &[name, call] : calls) {
             const std::string what = name + " of " + std::to_string(sets) + " intervals";
             if (sets == 1) {

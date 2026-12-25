@@ -423,9 +423,9 @@ void aux_check_kept(oracle::Random &rnd) {
 }
 
 /// Which step's slopes the root keeps, read from the order of the splits, the largest error of the
-/// lines first (the checks have no oracle number: the oracle does not serve these steps). Two ReLUs
-/// of x1 in [-1, 1] and x2 in [-3/4, 3/4]: the first has the larger error at the chords, the second
-/// after a step on its slope, which only a row of the second output asks for.
+/// lines first. Two ReLUs of x1 in [-1, 1] and x2 in [-3/4, 3/4]: the first has the larger error at
+/// the chords, the second after a step on its slope, which only a row of the second output asks
+/// for.
 void aux_check_kept_ties() {
     const std::vector<Layer> layers = {
         {Tensor({{1, 0}, {0, 1}, {0.5, 0}}), Tensor({0, 0, 1})},
@@ -443,8 +443,10 @@ void aux_check_kept_ties() {
     o.relu_bab_faces = 0;
     o.relu_bab_dual_steps = 0;
     o.relu_bab_witnesses = 0;
+    std::map<std::string, int> seen;
     // the layer's neuron that the root splits first, for the polytopes' rows A and offsets b
-    const auto first = [&](const Tensor &A, const std::vector<double> &b, int64_t steps) {
+    const auto first = [&](const Tensor &A, const std::vector<double> &b, int64_t steps,
+                           bool at_start) {
         const int64_t P = A.shape()[0];
         NnProperty p;
         p.lo = Tensor({{-1, -0.75}});
@@ -453,6 +455,10 @@ void aux_check_kept_ties() {
         p.b = Tensor::from_data(b, {P, 1});
         p.poly_case.assign(std::size_t(P), 0);
         o.relu_bab_alpha_iterations = steps;
+        if (at_start) {
+            // the oracle's root has the slopes of the start: the verdict and every node's bound
+            aux_check_relu_run("the start's slopes", nn, p, o, seen);
+        }
         std::vector<NnReluBabGuide> guides;
         priv_trace_relu_guides(&guides);
         nn.verify(p, 1e6, o);
@@ -462,13 +468,18 @@ void aux_check_kept_ties() {
     };
     // the second output alone: the step raises its bound, so its slopes stay
     const Tensor second({{0, 1, 0}});
-    test::check(first(second, {-0.05}, 0) == 0, "at the chords the first neuron's error is larger");
-    test::check(first(second, {-0.05}, 1) == 1, "after the step the second neuron's error is");
+    test::check(first(second, {-0.05}, 0, true) == 0,
+                "at the chords the first neuron's error is larger");
+    test::check(first(second, {-0.05}, 1, false) == 1,
+                "after the step the second neuron's error is");
     // the third output, the weakest, has no crossing neuron: its bound is the same at both slopes
     const Tensor both({{0, 1, 0}, {0, 0, 1}});
-    test::check(first(both, {-0.05, 0.9}, 1) == 0, "of two steps with the same bound the first");
-    // without a finite bound there is no best step: the last slopes
-    test::check(first(second, {INFINITY}, 1) == 1, "without a finite bound the last step's slopes");
+    test::check(first(both, {-0.05, 0.9}, 1, true) == 0,
+                "of two steps with the same bound the first");
+    // without a finite bound there is no best step: the last slopes (the oracle refuses a polytope
+    // without a row, so this check has no oracle number)
+    test::check(first(second, {INFINITY}, 1, false) == 1,
+                "without a finite bound the last step's slopes");
 }
 
 // The slots of relu-bab's root --------------------------------------------------------------------

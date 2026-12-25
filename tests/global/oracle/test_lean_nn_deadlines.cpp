@@ -301,20 +301,23 @@ void aux_check_one_polytope(oracle::Random &rnd) {
     };
     test::check(search(kInf, kInf) == 1, "in time the search proves the row");
     test::check(search(-kInf, kInf) == 0, "past its own deadline the search is open");
-    // the root by verify, which has the same record, against the oracle's
+    // the search of the same row by verify, which has the same record, against the oracle's
     NnProperty p;
     p.lo = x - r;
     p.hi = x + r;
     p.A = row.expand_dims(0);
-    p.b = root.expand_dims(0);
+    p.b = (root + 1e-6).expand_dims(0);
     p.poly_case = {0};
     NnVerifyOptions same = aux_crown_options();
     same.crown_bab_root_steps = 0;
-    same.verified_margin = 1e3;
     same.relu_bab_crown_rounds = 0;
     std::map<std::string, int> seen;
-    const NnVerifyResult r0 = aux_check_crown_run("the root of the row", nn, p, same, seen);
-    test::check(std::abs(r0.stats.at("crown_bab_root_margin")) < 1e-9, "the same root by verify");
+    aux_check_crown_run("the row in time", nn, p, same, seen);
+    test::check(seen["unsat"] == 1, "in time the oracle's search proves the row too");
+    // out of reach, without corners of open nodes
+    same.verified_margin = 1e3;
+    same.crown_bab_witnesses = 0;
+    aux_check_crown_run("the row out of reach", nn, p, same, seen);
     // the slopes of the row's affine form: a list with every layer, the ReLUs' given
     const std::vector<Tensor> slopes =
         priv_crown_bab_slopes(out, net, bounds, x, r, row, x.zeros_like({1}), o, stats);
@@ -323,8 +326,9 @@ void aux_check_one_polytope(oracle::Random &rnd) {
     int64_t asked = 0;
     o.deadline = kInf;
     o.witnesses = 0;
+    o.margin = 1e3;
     priv_crown_bab(
-        out, net, bounds, x, r, row, root + 1e3, o,
+        out, net, bounds, x, r, row, root + 1e-6, o,
         [&](const Tensor &) {
             ++asked;
             return false;
@@ -395,6 +399,10 @@ void aux_check_rounds(oracle::Random &rnd) {
     };
     o.check_crown_rounds = 0;
     aux_check_run("no round of CROWN's bounds", nn, p, o);
+    // the oracle's check has no round of CROWN's bounds: with one the verdict alone is compared
+    o.check_crown_rounds = 1;
+    test::check(nn.verify(p, 1e6, o).status == lean::verify_zonotack(nn, p, o, nullptr).status,
+                "one round of CROWN's bounds: the oracle's verdict");
     const int64_t none = reads(0), one = reads(1), two = reads(2);
     test::check(one > none && two - one == one - none,
                 "as many rounds of CROWN's bounds in the check as asked for");
@@ -408,7 +416,11 @@ void aux_check_one_candidate(oracle::Random &rnd) {
     NnVerifyOptions o = aux_crown_options();
     o.verified_margin = 1e3;
     std::map<std::string, int> seen;
-    aux_check_crown_run("no look-ahead", nn, p, o, seen);
+    for (const int64_t candidates : {0, 1}) {
+        // without a look-ahead the splits are the oracle's
+        o.crown_bab_fsb = candidates;
+        aux_check_crown_run(std::to_string(candidates) + " candidates", nn, p, o, seen);
+    }
     const auto reads = [&](int64_t candidates) {
         o.crown_bab_fsb = candidates;
         const test::StepClock clock;
@@ -429,13 +441,6 @@ void aux_check_exact_passes(oracle::Random &rnd) {
     p.b = p.b.full_like(p.b.shape(), aux_least_row(rnd, nn, p) - 0.02);
     NnVerifyOptions o = aux_crown_options();
     o.dtype = DType::float32;
-    // the steps in float64: the roots against the oracle's
-    std::vector<NnVerifyGuide> guides;
-    priv_trace_guides(&guides);
-    nn.verify(p, 1e6, o);
-    priv_trace_guides(nullptr);
-    aux_check_own_roots("steps in float64", guides,
-                        lean::verify_crown_bab(nn, p, o, nullptr, int64_t(1) << 30));
     o.crown_bab_search = true;
     o.crown_bab_batch = 8;
     // the bytes of a node in float64: 16 per entry of the layers, 12 per crossing neuron
@@ -455,6 +460,11 @@ void aux_check_exact_passes(oracle::Random &rnd) {
     const std::map<std::string, double> all = counts;
     const auto node = int64_t(8 * (16 * double(entries) + 12 * all.at("crown_bab_crossing")));
     test::check(all.at("crown_bab_nodes") >= 8, "a search with batches of several nodes");
+    // both budgets' nodes against the oracle's at the slopes of the steps in float32
+    for (const int64_t nodes : {8, 4}) {
+        o.crown_bab_memory_budget = nodes * node;
+        aux_check_guided_run(std::to_string(nodes) + " nodes a pass", nn, p, o);
+    }
     test::check(run(8 * node) == whole, "a budget of the whole batch takes no other pass");
     const int64_t halves = run(4 * node);
     test::check(counts == all, "the budget changes no number of the search");

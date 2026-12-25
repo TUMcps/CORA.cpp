@@ -29,6 +29,7 @@
 #include "oracle_testing.h"
 #include "testing.h"
 
+#include <algorithm>
 #include <cstddef>
 #include <cstdint>
 #include <limits>
@@ -336,7 +337,7 @@ void aux_check_search_dtype(oracle::Random &rnd) {
 }
 
 /// The search's copies: a network's maps of its residuals, and every bound, in the search's dtype
-/// (these checks have no oracle number).
+/// (a dtype has no oracle number), and the search on them with every node's bound the oracle's.
 void aux_check_copies(oracle::Random &rnd) {
     std::vector<Layer> layers = {{rnd.matrix(3, 3), rnd.point(3)},
                                  {rnd.matrix(3, 3), rnd.point(3)}};
@@ -353,7 +354,17 @@ void aux_check_copies(oracle::Random &rnd) {
         }
     }
     test::check(maps == 1, "the copy keeps the residual");
-    const ZonoBounds bounds{{rnd.matrix(1, 3)}, {rnd.matrix(1, 3)}};
+    // a search of this network with its steps in binary32
+    NnProperty p = aux_property(rnd, 3, 3, 1, 0.5, 1, 0.0);
+    p.b = p.b.full_like(p.b.shape(), aux_least_row(rnd, nn, p) - 0.5);
+    NnVerifyOptions o = aux_crown_options();
+    o.dtype = DType::float32;
+    o.crown_bab_search = true;
+    o.verified_margin = 1e3; // no bound closes a node
+    std::vector<NnLayerBounds> starts;
+    aux_check_guided_run("the copies", nn, p, o, &starts);
+    // the bounds of that search, copied
+    const ZonoBounds bounds{starts.at(0).l, starts.at(0).u};
     const ZonoBounds narrow = priv_bounds_to(bounds, DType::float32);
     test::check(narrow.l[0].dtype() == DType::float32 && narrow.u[0].dtype() == DType::float32,
                 "the bounds in the search's dtype");
@@ -380,8 +391,8 @@ int main() {
             aux_check_polytopes(rnd);
             aux_check_empty_side();
         } else {
-            aux_check_copies(rnd);
             aux_check_search_dtype(rnd);
+            aux_check_copies(rnd);
         }
     });
     // a run of its own: its numbers do not move those of the cases above
