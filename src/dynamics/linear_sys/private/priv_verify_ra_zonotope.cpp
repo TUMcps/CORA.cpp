@@ -36,7 +36,7 @@
 
 // Authors:       Claude Opus 5.5
 // Written:       02-November-2026
-// Last update:   22-December-2026
+// Last update:   25-December-2026
 // Reviewed:      ---
 
 // CORA authors: Niklas Kochdumper, Mark Wetzlinger
@@ -1154,10 +1154,38 @@ struct RaRun {
         decided = true;
     }
 
-    /// The specifications are violated: a witness checked by the sound pass, else undecided.
-    void falsify(const Poly &P, std::size_t j) {
-        res.falsification = aux_falsify(pass, sound_specs, P.spec, time(steps[j].start),
-                                        time(steps[j].start + steps[j].width), t_final, trace);
+    /// The witness of step j, checked by the sound pass.
+    std::optional<Falsification> witness_of(const Poly &P, std::size_t j) {
+        return aux_falsify(pass, sound_specs, P.spec, time(steps[j].start),
+                           time(steps[j].start + steps[j].width), t_final, trace);
+    }
+
+    /// The step other than j whose outer approximation leaves the safe set P furthest.
+    std::optional<std::size_t> furthest_step(const Poly &P, std::size_t j) const {
+        std::optional<std::size_t> far;
+        double most = 0;
+        for (std::size_t k = 0; k < steps.size(); ++k) {
+            if (k == j || !steps[k].sets || !aux_meets(asked[P.spec], steps[k])) {
+                continue;
+            }
+            const double d = aux_containment_check_zono(aux_zhost(steps[k].sets->first), P);
+            if (d - steps[k].error > most) {
+                most = d - steps[k].error, far = k;
+            }
+        }
+        return far;
+    }
+
+    /// The specifications are violated: a witness checked by the sound pass, else undecided. The
+    /// inner approximation also sees inputs that vary, which the witness does not take: a safe set
+    /// without a witness in step j gets one more try where it is left furthest.
+    void falsify(const Poly &P, std::size_t j, bool safe = false) {
+        res.falsification = witness_of(P, j);
+        const std::optional<std::size_t> far =
+            safe && !res.falsification ? furthest_step(P, j) : std::nullopt;
+        if (far) {
+            res.falsification = witness_of(P, *far);
+        }
         res.verified = false;
         finish();
     }
@@ -1278,13 +1306,13 @@ struct RaRun {
                 }
                 // One halfspace perpendicular to an axis: no need for the inner approximation.
                 if (P.fast_inner && d > err) {
-                    falsify(P, j);
+                    falsify(P, j, true);
                     return true;
                 }
                 if (d > err) {
                     d = aux_containment_check_inner(inner_of(j), P);
                     if (d > 0) {
-                        falsify(P, j);
+                        falsify(P, j, true);
                         return true;
                     }
                 } else {

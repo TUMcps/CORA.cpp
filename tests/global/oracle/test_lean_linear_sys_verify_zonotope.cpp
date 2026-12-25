@@ -726,6 +726,19 @@ int main() {
                         Zonotope(Tensor::from_data({0.1, -0.1}, {2}), Tensor::eye(2) * 0.05),
                         {far}};
         aux_verify("four states", Q, 2.0);
+        // x_2 passes 0.368 near t = 1.8 by inputs that vary, by a constant one only near t = 2
+        VerifySpecSet low;
+        low.a = {{0.0, 1.0}};
+        low.b = {0.368089};
+        const Problem late{Tensor({{-0.3, 2.0}, {-2.0, -0.3}}),
+                           Tensor({{1.0, 0.0}, {0.5, 1.0}}),
+                           Tensor::eye(2),
+                           aux_box({1.0, 0.0}, 0.1),
+                           Zonotope(Tensor::from_data({0.2, 0.1}, {2}), Tensor::eye(2) * 0.1),
+                           {low}};
+        VerifyZonotopeTrace seen;
+        test::check(aux_public(late, 2.0, seen).falsification.has_value(), "late: falsified");
+        aux_verify("late", late, 2.0);
     });
     test::oracle::run("linearSys.verifyZonotopePass", [](test::oracle::Random &) {
         VerifySpecSet half;
