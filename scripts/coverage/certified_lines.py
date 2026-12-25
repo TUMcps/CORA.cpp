@@ -55,8 +55,7 @@ import coverage as cov  # noqa: E402
 REPO = HERE.parents[1]
 DATA = "certified-lines.json"
 VERDICTS = ("K", "B", "G", "S")
-# the lists of deliberate errors: linear and hybrid systems, nonlinear systems, sets and programs,
-# networks, and what an independent random sample found unnoticed
+# deliberate errors: linear and hybrid, nonlinear, sets and programs, networks, random sample
 LISTS = ("A", "B", "C", "nn", "fresh")
 
 
