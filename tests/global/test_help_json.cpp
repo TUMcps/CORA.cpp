@@ -45,7 +45,7 @@ const std::vector<std::vector<std::string>> kParityNames = {{""},
                                                             {"Zonotope", "methods"},
                                                             {"Tensor.add"},
                                                             {"reduce"},
-                                                            {"NeuralNetwork.sensitivity"},
+                                                            {"NeuralNetwork.compute_fgsm_attack"},
                                                             {"NeuralNetwork.evaluate"},
                                                             {"LinearSys.reach", "alg", "krylov"}};
 
@@ -225,7 +225,7 @@ void proof_fields() {
               status_of(contains, "exact:venum") == "none",
           "contains of the zonotope: " + contains.dump());
     // conditional: the condition is the reason
-    const Json order = help_json("NeuralNetwork.sensitivity")["proof"];
+    const Json order = help_json("NeuralNetwork.compute_fgsm_attack")["proof"];
     check(order["status"].text == "conditional" &&
               order["reason"].text.find("assumes") != std::string::npos,
           "a conditional operation: " + order.dump());
@@ -330,7 +330,7 @@ void the_query() {
     }
     check(counted == all["count"].integer() && all["counts"]["conditional"].integer() > 0,
           "the counts by status");
-    check(aux_any(proofs("conditional")["results"], "name", "NeuralNetwork.sensitivity"),
+    check(aux_any(proofs("conditional")["results"], "name", "NeuralNetwork.compute_fgsm_attack"),
           "a conditional operation is found");
     check(test::raises([] { proofs("maybe"); }, Error::wrong_value, "status"), "a wrong status");
     check(test::raises([] { proofs("", "", "upper"); }, Error::wrong_value, "guarantee"),
