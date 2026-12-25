@@ -647,6 +647,46 @@ void aux_check_affine(oracle::Random &rnd) {
     test::check(two_rows > 0, "a polytope of two rows is counted as one without an affine form");
 }
 
+
+// The loops that make a net smaller ---------------------------------------------------------------
+
+/// A budget that no size fits ends the halving at the smallest size, by each budget in turn: a set
+/// of the batch, a pass over relu-bab's and crown-bab's root, the root set, a row of the roots.
+void aux_check_ends() {
+    oracle::Random rnd(7);
+    const NeuralNetwork nn = aux_net(rnd, {4, 4, 3}, 0.8);
+    NnProperty p = aux_property(rnd, 4, 3, 2, 0.5, 1, 0.0);
+    p.lo = p.lo.slice(0, 0, 1);
+    p.hi = p.hi.slice(0, 0, 1);
+    p.poly_case = {0, 0};
+    p.b = p.b.full_like(p.b.shape(), aux_least_row(rnd, nn, p) - 0.5);
+    NnVerifyOptions all = aux_crown_options();
+    all.num_init_gens = 1;
+    all.relu_bab_init_gens = 4;
+    all.memory_budget = all.batch_memory_budget = all.relu_bab_memory_budget = kAll;
+    all.max_verif_iter = 2;
+    const std::string status = nn.verify(p, 1e6, all).status;
+    // the budgets of one byte
+    NnVerifyOptions set = all, pass = all, root = all;
+    set.refinement_method = "zonotack";
+    set.num_init_gens = 4;
+    set.memory_budget = 1;
+    pass.batch_memory_budget = 1;
+    root.relu_bab_memory_budget = 1;
+    for (const auto &[what, o] : std::map<std::string, NnVerifyOptions>{
+             {"a set of a byte", set}, {"a pass of a byte", pass}, {"a root of a byte", root}}) {
+        const oracle::Watchdog guard(what);
+        const NnVerifyResult r = nn.verify(p, 1e6, o);
+        test::check(r.status == "unknown" || r.status == status, what + ": no other verdict");
+    }
+    // no memory for any pass over the rows of the two roots
+    const oracle::Watchdog guard("roots out of memory");
+    priv_inject_oom("crown_bab_roots", 0, int64_t(1) << 40);
+    const NnVerifyResult r = nn.verify(p, 1e6, all);
+    priv_inject_oom("crown_bab_roots", 0, 0);
+    test::check(aux_stat(r, "crown_bab_oom") >= 3, "roots out of memory: both rows, then one each");
+}
+
 } // namespace
 
 
@@ -658,6 +698,7 @@ int main() {
     }
     oracle::run("neuralNetwork.verifyZonotack", [&](oracle::Random &rnd) {
         if (oracle::pass() == "lean") {
+            test::run_case("ends", aux_check_ends);
             test::run_case("sets", [&] { aux_check_sets(rnd); });
             test::run_case("batches", [&] { aux_check_batch(rnd); });
             test::run_case("smaller batches", [&] { aux_check_back_off(rnd); });

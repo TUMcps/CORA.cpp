@@ -25,6 +25,9 @@
 //           another op, nearest_is_strict() for a check that needs the strict order at nearest.
 //           With CORACPP_REQUIRE_ORACLE (every CI job with the oracle) each skip is a failure
 //
+// Endless runs:
+//           Watchdog guard("case") fails and ends the program where the case does not end
+//
 // See also: testing.h, cora/global/oracle/request.h
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
@@ -64,18 +67,22 @@
 #include "cora/sets/zono_bundle/zono_bundle.h"
 #include "testing.h"
 
+#include <chrono>
 #include <cmath>
+#include <condition_variable>
 #include <cstdint>
 #include <cstdlib>
 #include <cstring>
 #include <exception>
 #include <iostream>
 #include <limits>
+#include <mutex>
 #include <optional>
 #include <random>
 #include <set>
 #include <sstream>
 #include <string>
+#include <thread>
 #include <utility>
 #include <vector>
 
@@ -285,6 +292,39 @@ class Random {
   private:
     std::mt19937_64 gen_;
     std::normal_distribution<double> normal_;
+};
+
+
+// Runs that end ------------------------------------------------------------------------------
+
+/// Fails and ends the program if it lives longer than `limit` seconds: for a case that ends in
+/// milliseconds, at least a thousand times fewer, where an error would let it run for ever.
+class Watchdog {
+  public:
+    explicit Watchdog(const std::string &what, int limit = 60)
+        : thread_([this, what, limit] {
+              std::unique_lock<std::mutex> lock(mutex_);
+              if (!ended_.wait_for(lock, std::chrono::seconds(limit), [this] { return done_; })) {
+                  std::cerr << "FAIL: " << what << ": does not end" << std::endl;
+                  std::_Exit(1);
+              }
+          }) {}
+    ~Watchdog() {
+        {
+            const std::lock_guard<std::mutex> lock(mutex_);
+            done_ = true;
+        }
+        ended_.notify_one();
+        thread_.join();
+    }
+    Watchdog(const Watchdog &) = delete;
+    Watchdog &operator=(const Watchdog &) = delete;
+
+  private:
+    std::mutex mutex_;
+    std::condition_variable ended_;
+    bool done_ = false;
+    std::thread thread_; ///< started last: it reads the members above
 };
 
 
