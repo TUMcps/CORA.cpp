@@ -7,15 +7,15 @@
 
 # Authors:       Claude Sonnet 5.5
 # Written:       30-September-2026
-# Last update:   24-December-2026
+# Last update:   25-December-2026
 # Reviewed:      04-December-2026 (Tobias Ladner)
 
 # -----------------------------------------  BEGIN CODE  ----------------------------------------- #
 
-set(CORALEAN_VERSION "oracle-20261224-be1a3d24d")
+set(CORALEAN_VERSION "oracle-20261225-5d76af25f")
 set(CORALEAN_URL "https://github.com/TUMcps/CORALean/raw/${CORALEAN_VERSION}")
 set(CORALEAN_ARCHIVE "oracle-linux-x86_64.tar.xz")
-set(CORALEAN_ARCHIVE_SHA256 "970c44b74c8e64b251198b26f96025cc2939c10dc78dfd6ca1263fb590d56267")
+set(CORALEAN_ARCHIVE_SHA256 "acaefc2493a2e9e4bc581293715b86b96a514da51bbe881420f892e2514947c0")
 # the executable inside the archive that CORACPP_ORACLE runs
 set(CORALEAN_ORACLE_ASSET "oracle-unsound-linux-x86_64")
 
