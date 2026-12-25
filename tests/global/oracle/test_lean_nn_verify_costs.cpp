@@ -30,6 +30,7 @@
 
 #include <cstdint>
 #include <limits>
+#include <map>
 #include <string>
 #include <utility>
 
@@ -91,6 +92,38 @@ void aux_check_records(oracle::Random &rnd) {
                                          std::to_string(recorded));
 }
 
+/// CROWN's bound of the rows takes the real rows alone: where 1023 more only fill a polytope up, it
+/// adds less to the memory of the check than one copy of these rows over a layer.
+void aux_check_filled_rows(oracle::Random &rnd) {
+    const int64_t width = 32, K = 1024;
+    const NeuralNetwork nn = aux_net(rnd, {3, width, width, width, 3}, 0.4);
+    const NnProperty p = [&] {
+        NnProperty q = aux_property(rnd, 3, 3, 1, 0.1, 1, 0.0);
+        q.b = q.b.full_like(q.b.shape(), aux_least_row(rnd, nn, q) - 0.05);
+        return q;
+    }();
+    NnVerifyOptions o = aux_options();
+    o.max_verif_iter = 1;
+    o.num_approx_err = 0; // few factors: the rows of the pass are the largest numbers held
+    // the row, and rows without an offset
+    NnProperty filled = p;
+    filled.A = p.A.tile({1, K, 1});
+    filled.b = Tensor::concat(
+        {p.b, p.b.full_like({1, K - 1}, std::numeric_limits<double>::infinity())}, 1);
+    // the bytes held by the check without CROWN's bound and with it
+    std::string verdict;
+    std::map<bool, int64_t> held;
+    for (const bool backward : {false, true}) {
+        o.backward_bound = backward;
+        held[backward] = test::peak_bytes([&] { verdict = nn.verify(filled, 1e6, o).status; });
+    }
+    test::check(verdict == lean::verify_zonotack(nn, p, o, nullptr).status,
+                "filled rows: the verdict " + verdict + " is the oracle's of the row alone");
+    const int64_t added = held[true] - held[false];
+    test::check(added < 8 * (K - 1) * width,
+                "filled rows: CROWN's bound adds " + std::to_string(added) + " bytes");
+}
+
 } // namespace
 
 #endif
@@ -112,9 +145,10 @@ int main() {
         p.b = p.b.full_like(p.b.shape(), aux_least_row(rnd, nn, p) - 0.3);
         test::run_case("the unread sensitivity", [&] { aux_check_unread_sensitivity(nn, p); });
         test::run_case("no records", [&] { aux_check_records(rnd); });
+        test::run_case("filled rows", [&] { aux_check_filled_rows(rnd); });
     });
 #else
-    printf("skipped outside Linux: the unread sensitivity, no records\n");
+    printf("skipped outside Linux: the unread sensitivity, no records, filled rows\n");
 #endif
     return test::finish("what verify computes without a reader");
 }
