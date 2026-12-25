@@ -67,7 +67,8 @@ namespace {
 struct Cut {
     const std::vector<FloatBundle> &sets;
     const HostRows &guard;
-    Box hull; ///< the box of all sets
+    Box hull;       ///< the box of all sets
+    CutSets *cuts; ///< where the constrained zonotopes of the basis go, if asked for
 };
 
 /// The basis of the method (n, n): the identity, or the principal axes of all generators.
@@ -126,6 +127,17 @@ std::optional<Box> aux_joined(const std::vector<FloatBundle> &sets,
         }
     }
     return out;
+}
+
+
+// The cuts ----------------------------------------------------------------------------------------
+
+/// K, recorded as a set of the current basis where the caller asks for them.
+FloatConZono aux_recorded(const Cut &cut, FloatConZono K) {
+    if (cut.cuts) {
+        cut.cuts->back().push_back(K);
+    }
+    return K;
 }
 
 
@@ -260,7 +272,8 @@ std::optional<FloatZono> aux_part(const alg::NondetGuard &method, const Cut &cut
         return std::nullopt;
     }
     const FloatConZono K = priv_float_cut(priv_float_all({aux_member(B, cut, *box)}), cut.guard);
-    const Box I = aux_close(priv_float_box(priv_float_map(Bt, K), method.box, method.fm_passes));
+    const FloatConZono mapped = aux_recorded(cut, priv_float_map(Bt, K));
+    const Box I = aux_close(priv_float_box(mapped, method.box, method.fm_passes));
     return priv_float_empty(I) ? std::nullopt : std::optional(aux_member(B, cut, I));
 }
 
@@ -274,7 +287,8 @@ std::optional<FloatZono> aux_part(const alg::ConZonotopeGuard &method, const Cut
             reduced.push_back(priv_float_reduce(Z, method.guard_order));
         }
         const FloatConZono K = priv_float_cut(priv_float_all(reduced), cut.guard);
-        return priv_float_box(priv_float_map(Bt, K), method.box, method.fm_passes);
+        const FloatConZono mapped = aux_recorded(cut, priv_float_map(Bt, K));
+        return priv_float_box(mapped, method.box, method.fm_passes);
     });
     return box ? std::optional(aux_member(B, cut, *box)) : std::nullopt;
 }
@@ -302,13 +316,16 @@ const std::vector<alg::Enclose> &priv_enclose_of(const alg::GuardIntersect &meth
 std::optional<FloatBundle> priv_sound_cut(const std::vector<FloatBundle> &sets,
                                           const HostRows &guard,
                                           const std::optional<HostPlane> &plane,
-                                          const alg::GuardIntersect &method) {
+                                          const alg::GuardIntersect &method, CutSets *cuts) {
     // 1. the sets with their box, for the defect of the bases
-    const Cut cut{sets, guard, aux_hull(sets)};
+    const Cut cut{sets, guard, aux_hull(sets), cuts};
     FloatBundle out;
     // 2. one member per basis; one that is certainly empty: no state of the sets is in the guard
     for (const alg::Enclose enclose : priv_enclose_of(method)) {
         const HostVec B = aux_basis(enclose, cut, plane);
+        if (cuts) {
+            cuts->emplace_back();
+        }
         std::optional<FloatZono> part =
             std::visit([&](const auto &m) { return aux_part(m, cut, B); }, method);
         if (!part) {

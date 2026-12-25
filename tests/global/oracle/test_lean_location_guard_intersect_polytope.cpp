@@ -8,7 +8,9 @@
 // the dual solution of each program is unique and exact in binary (sets and guard of dyadic
 // numbers), since CORA.cpp's simplex and the oracle's exact one then agree; random sets are in the
 // test `_agreement`. The cut of the proven reach is `location.guardCut`, also where a set, a bundle
-// or all of them miss the guard.
+// or all of them miss the guard: every constrained zonotope that is boxed is the oracle's, value for
+// value, and its box of the certificates is conZonotope.intervalCert at the multipliers of
+// CORA.cpp's linear programs.
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       10-November-2026
@@ -109,6 +111,73 @@ std::vector<Tensor> aux_bases(test::oracle::Random &rnd, int64_t n) {
 // The certified cut -------------------------------------------------------------------------------
 
 /// priv_sound_cut against location.guardCut: empty in both, else member by member.
+/// The values of a matrix of a reply, row-major.
+std::vector<double> aux_values(const std::string &dtype, const Json &j) {
+    return lean::Tensor::from_json(dtype, j).gather().data();
+}
+
+/// The rows one after the other.
+std::vector<double> aux_joined_rows(const std::vector<HostVec> &rows) {
+    std::vector<double> out;
+    for (const HostVec &row : rows) {
+        out.insert(out.end(), row.begin(), row.end());
+    }
+    return out;
+}
+
+/// The constrained zonotope K is the oracle's, value for value, and the box of the multipliers of
+/// CORA.cpp's linear programs is the oracle's intervalCert at them, widened by the error box.
+void aux_same_cut(const std::string &name, const FloatConZono &K, const lean::ConZonotope &theirs) {
+    // 1. the parts of the set, the generators as columns on the wire
+    const Json j = theirs.to_json();
+    const Json &P = j.at("P");
+    const std::string &dt = theirs.dtype();
+    std::vector<double> G;
+    for (std::size_t i = 0; i < K.c.size(); ++i) {
+        for (const HostVec &g : K.G) {
+            G.push_back(g[i]);
+        }
+    }
+    test::check(aux_values(dt, j.at("c")) == K.c && aux_values(dt, j.at("G")) == G,
+                name + ": c and G");
+    test::check(aux_values(dt, P.at("A")) == aux_joined_rows(K.P.A) &&
+                    aux_values(dt, P.at("b")) == K.P.b &&
+                    aux_values(dt, P.at("b_error")) == K.slack,
+                name + ": the inequalities and their slack");
+    test::check(aux_values(dt, P.at("Ae")) == aux_joined_rows(K.P.Ae) &&
+                    aux_values(dt, P.at("be")) == K.P.be,
+                name + ": the equalities");
+    test::check(aux_values(dt, j.at("E").at("inf")) == K.e.first &&
+                    aux_values(dt, j.at("E").at("sup")) == K.e.second,
+                name + ": the error box");
+    // 2. the box of the multipliers
+    const auto matrix = [](const std::vector<HostVec> &rows, std::size_t cols) {
+        return Tensor::from_data(aux_joined_rows(rows), {int64_t(rows.size()), int64_t(cols)});
+    };
+    const auto vector = [](const HostVec &v) {
+        return Tensor::from_data(v, {int64_t(v.size())});
+    };
+    HostVec widened = K.P.b;
+    for (std::size_t i = 0; i < widened.size(); ++i) {
+        widened[i] += std::abs(K.slack[i]);
+    }
+    const ConZonotope::Cut cut{vector(K.c),       matrix(K.G, K.c.size()),
+                               matrix(K.P.Ae, K.G.size()), vector(K.P.be),
+                               matrix(K.P.A, K.G.size()),  vector(widened)};
+    const std::optional<ConZonotope::Certificate> w = cut.certificate();
+    if (!w) {
+        return;
+    }
+    const Box mine = priv_float_box(K, alg::CutBox::cert, 0);
+    const lean::ConZonotope::Cert at_w = lean::ConZonotope(cut).interval_cert(*w);
+    std::vector<double> lo = at_w.I.inf().gather().data(), hi = at_w.I.sup().gather().data();
+    for (std::size_t i = 0; i < lo.size() && i < K.e.first.size(); ++i) {
+        lo[i] += K.e.first[i];
+        hi[i] += K.e.second[i];
+    }
+    test::check(mine.first == lo && mine.second == hi, name + ": the box of the certificates");
+}
+
 void aux_certified(const std::string &name, const std::vector<std::vector<Zonotope>> &sets,
                    const Polytope &guard, const alg::GuardIntersect &method) {
     // 1. the bundles and the rows as the proven reach holds them
@@ -125,10 +194,20 @@ void aux_certified(const std::string &name, const std::vector<std::vector<Zonoto
             ? std::optional(HostPlane{rows.Ae.front(), rows.be.front()})
             : std::nullopt;
     // 2. both cuts
-    const std::optional<FloatBundle> mine = priv_sound_cut(bundles, rows, plane, method);
+    CutSets cuts;
+    const std::optional<FloatBundle> mine = priv_sound_cut(bundles, rows, plane, method, &cuts);
     const auto theirs = lean::guard_cut(sets, guard, method);
     const bool none = std::any_of(theirs.begin(), theirs.end(),
-                                  [](const auto &member) { return !member.has_value(); });
+                                  [](const auto &basis) { return !basis.member.has_value(); });
+    // the sets that are boxed, up to the first basis that has no member
+    test::check(cuts.size() <= theirs.size(), name + ": the bases");
+    for (std::size_t i = 0; i < cuts.size() && i < theirs.size(); ++i) {
+        const std::string at = name + " basis " + std::to_string(i);
+        test::check(cuts[i].size() == theirs[i].cuts.size(), at + ": a set per boxed cut");
+        for (std::size_t k = 0; k < cuts[i].size() && k < theirs[i].cuts.size(); ++k) {
+            aux_same_cut(at + " cut " + std::to_string(k), cuts[i][k], theirs[i].cuts[k]);
+        }
+    }
     test::check(mine.has_value() == !none, name + ": empty in both or in neither");
     if (!mine || none) {
         return;
@@ -136,7 +215,7 @@ void aux_certified(const std::string &name, const std::vector<std::vector<Zonoto
     test::check(mine->size() == theirs.size(), name + ": a member per basis");
     for (std::size_t i = 0; i < mine->size() && i < theirs.size(); ++i) {
         const Set Z = priv_float_set({(*mine)[i]}, sets.front().front().center());
-        test::oracle::check(Z.as<Zonotope>(), theirs[i]->Z);
+        test::oracle::check(Z.as<Zonotope>(), theirs[i].member->Z);
     }
 }
 

@@ -299,7 +299,7 @@ void guard_method_fields(const cora::dynamics::alg::GuardIntersect &method,
 }
 
 
-std::vector<std::optional<GuardCutMember>>
+std::vector<GuardCutBasis>
 guard_cut(const std::vector<std::vector<cora::sets::Zonotope>> &sets,
           const cora::sets::Polytope &guard, const cora::dynamics::alg::GuardIntersect &method) {
     // 1. the bundles, each {Zs}, and the dtype of their values
@@ -319,19 +319,18 @@ guard_cut(const std::vector<std::vector<cora::sets::Zonotope>> &sets,
                                 {"guard", Polytope(guard)},
                                 {"R", Wire(std::move(bundles), dtype)}};
     guard_method_fields(method, fields);
-    // 3. per basis its box and member, or none
-    std::vector<std::optional<GuardCutMember>> out;
+    // 3. per basis its cuts, and its box and member or none
+    std::vector<GuardCutBasis> out;
     for (const Reply &m : ask("location.guardCut", fields).list("members")) {
-        if (m.has("empty")) {
-            out.emplace_back(std::nullopt);
-            continue;
+        out.push_back({m.get<std::vector<ConZonotope>>("cuts"), std::nullopt});
+        if (!m.has("empty")) {
+            out.back().member.emplace(GuardCutMember{m.get<Tensor>("lo").gather().data(),
+                                                     m.get<Tensor>("hi").gather().data(),
+                                                     m.get<Zonotope>("Z")});
         }
-        out.emplace_back(GuardCutMember{m.get<Tensor>("lo").gather().data(),
-                                        m.get<Tensor>("hi").gather().data(), m.get<Zonotope>("Z")});
     }
     return out;
 }
-
 
 // The reset ---------------------------------------------------------------------------------
 
