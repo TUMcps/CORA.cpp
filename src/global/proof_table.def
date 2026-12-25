@@ -6843,6 +6843,9 @@ PROOF_FILE(
     "src/dynamics/neur_net_contr_sys/private/priv_holds.h",
     "specification/specification/check")
 PROOF_FILE(
+    "src/dynamics/neur_net_contr_sys/private/priv_starts.cpp",
+    "coracpp/neurNetContrSys/falsify_runs")
+PROOF_FILE(
     "src/dynamics/neur_net_contr_sys/private/priv_time_grid.h",
     "coracpp/neurNetContrSys/time_grid")
 PROOF_FILE(
