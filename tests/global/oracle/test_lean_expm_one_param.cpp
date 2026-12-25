@@ -73,7 +73,7 @@ void aux_agree(const std::string &name, const Tensor &C, const Tensor &G, double
     const int64_t n = C.size(-1);
     std::vector<double> rp, fk;
     for (int k = 1; k <= N; ++k) {
-        rp.push_back(priv_float_power(static_cast<int>(k), r));
+        rp.push_back(priv_float_power(k, r));
         fk.push_back(std::pow(r, double(k)) / priv_factorial(k));
     }
     const Tensor c = rnd.matrix(n, 1), g = rnd.matrix(n, 1);

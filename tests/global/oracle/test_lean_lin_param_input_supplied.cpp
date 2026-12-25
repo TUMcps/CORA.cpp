@@ -14,6 +14,11 @@
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
+#include "cora/dynamics/lin_param_sys/lin_param_sys.h"
+#include "cora/global/oracle/lin_param_input.h"
+#include "cora/sets/interval/interval.h"
+#include "cora/sets/zonotope/zonotope.h"
+#include "dynamics/lin_param_sys/private/priv.h"
 #include "lin_param_input_testing.h"
 #include "oracle_testing.h"
 #include "testing.h"
