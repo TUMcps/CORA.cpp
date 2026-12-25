@@ -10,7 +10,7 @@
 
 // Authors:       Claude Opus 5.5, Claude Sonnet 5.6
 // Written:       17-December-2026
-// Last update:   22-December-2026
+// Last update:   25-December-2026
 // Reviewed:      ---
 
 // ORACLE: coracpp/global/trajectory
@@ -54,6 +54,8 @@ void aux_check_points(const std::string &what, const Trajectory &T, const Json &
         aux_flatten(theirs.at(outputs ? "y" : "x"), all);
         const std::vector<int64_t> shape = (outputs ? *T.y() : *T.x()).shape();
         const int64_t S = shape[1], K = shape[2], n = shape[3];
+        const std::vector<Tensor> points = T.points(outputs);
+        test::check(int64_t(points.size()) == K, what + " points: one per time point");
         for (int64_t k = 0; k < K; ++k) {
             std::vector<double> at;
             for (int64_t m = 0; m < T.num_trajectories(); ++m) {
@@ -61,6 +63,8 @@ void aux_check_points(const std::string &what, const Trajectory &T, const Json &
                 at.insert(at.end(), first, first + std::ptrdiff_t(n));
             }
             aux_check(what + " " + std::to_string(k), T.points_at(k, outputs),
+                      cora::lean::wire_scalars(at));
+            aux_check(what + " points " + std::to_string(k), points.at(std::size_t(k)),
                       cora::lean::wire_scalars(at));
         }
     }

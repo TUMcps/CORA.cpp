@@ -1,16 +1,14 @@
 // priv_contains_points - whether a zonotope contains points, by certificates and the LP
 //
 // A point is in the zonotope iff its norm s w.r.t. the generators (min |beta|_inf with G beta =
-// p - c) is at most 1 + tol, which priv_zonotope_norm decides by a linear program. A certificate in
-// float64 settles most points first, and only the others go to the program:
+// p - c) is at most 1 + tol. A certificate in float64 with the margin m = 1e-6 settles most points:
 //   inside   beta with G beta = x and |beta|_inf plus the rounding over sigma_min(G) at most 1 - m
 //   outside  h with h'x > (1 + tol + m) |G'h|_1, the weak duality: s >= h'x / |G'h|_1
-// The margin m = 1e-6 is far above tol (default 100 eps) and the error of the simplex, and the
-// rounding of a certificate is counted into its test, so it decides what the program decides.
-// Few facets (dimension up to 8, at most 300, and as many points): the facet normals are the h,
-// one matrix product for all points. Otherwise alternating projections between {G beta = x} and
-// the box [-0.9, 0.9]^m give beta, and the gap of the last step gives h. The helpers state the
-// bounds.
+// With a tolerance a point left open is decided by a linear program, numerically and not proven. At
+// tol 0 it needs a proof: the exact facets where they are few, else the beta of the program as a
+// witness in directed rounding, which fails on the boundary. The certificates take h from the facet
+// normals (dimension up to 8, at most 300 facets), else beta and h from alternating projections
+// between {G beta = x} and the box [-0.9, 0.9]^m.
 //
 // Syntax:
 //           std::vector<double> flags = priv_contains_points(Z, p, tol);
@@ -24,12 +22,18 @@
 //           flags - 1 where Z contains the point, else 0, one per column
 //
 // See also: Zonotope::contains, priv_contains_certificates, priv_zonotope_norm
+//
+// References:
+//    [1] A. Kulmburg, M. Althoff. "On the co-NP-completeness of the zonotope containment problem",
+//        European Journal of Control, 2021.
 
-// Authors:       Claude Sonnet 5.5
+// Authors:       Claude Sonnet 5.5, Claude Sonnet 5.6
 // Written:       09-December-2026
-// Last update:   ---
+// Last update:   25-December-2026
 // Reviewed:      ---
 
+// CORA authors: Adrian Kulmburg
+// CORA: contSet/@zonotope/private/priv_zonotopeContainment_pointContainment.m
 // CORA.cpp only: CORA's contains_ solves a linear program for every point
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
@@ -44,6 +48,8 @@
 #include <cmath>
 #include <cstddef>
 #include <cstdint>
+#include <optional>
+#include <utility>
 #include <vector>
 
 namespace cora::sets {
@@ -76,6 +82,11 @@ int64_t aux_binomial(int64_t m, int64_t k) {
         c = c * (m - i) / (i + 1);
     }
     return c;
+}
+
+/// Whether the facets of Z are few enough to be taken one by one.
+bool aux_few_facets(int64_t n, int64_t m) {
+    return n <= kMaxFacetDim && aux_binomial(m, n - 1) <= kMaxFacets;
 }
 
 /// The thin SVD of the generators G (n, m) with n <= m.
@@ -222,28 +233,79 @@ std::vector<int8_t> aux_by_projection(const Frame &F, const Tensor &x, double to
 
 // Program -----------------------------------------------------------------------------------------
 
-/// The flags of the points p (n, N): the settled ones by the status, the open ones by the program
-/// of priv_zonotope_norm on the point relative to the center.
+/// The open points (columns of p) as zonotopes without generators.
+std::vector<HostZonotope> aux_open_points(const Tensor &p, const std::vector<int64_t> &open) {
+    const std::vector<double> x = p.data();
+    const int64_t n = p.shape()[0], N = p.shape()[1];
+    std::vector<HostZonotope> points;
+    points.reserve(open.size());
+    for (const int64_t k : open) {
+        HostZonotope point{n, 0, std::vector<double>(std::size_t(n)), {}};
+        for (int64_t i = 0; i < n; ++i) {
+            point.c[i] = x[i * N + k];
+        }
+        points.push_back(std::move(point));
+    }
+    return points;
+}
+
+/// Whether the norm that the program finds for the point (relative to the center of Z) is within
+/// 1 + tol; beta are its coefficients.
+bool aux_within(const HostZonotope &Z, const HostZonotope &point, double tol,
+                std::vector<double> &beta) {
+    std::vector<double> shifted(std::size_t(Z.n));
+    for (int64_t i = 0; i < Z.n; ++i) {
+        shifted[i] = point.c[i] - Z.c[i];
+    }
+    ZonotopeNorm s = priv_zonotope_norm_minimizer(Z, shifted);
+    beta = std::move(s.minimizer);
+    return s.value <= 1 || within_tol(s.value, 1, tol);
+}
+
+/// Whether the point is proved in Z with the beta of the program as a witness, checked in directed
+/// rounding: the program only suggests. False on the boundary.
+bool aux_by_witness(const HostZonotope &Z, const HostZonotope &point) {
+    std::vector<double> beta;
+    return aux_within(Z, point, 0.0, beta) && priv_contains_witness(Z, point, beta);
+}
+
+/// The flags of the points p (n, N): the settled ones by the status. With a tolerance the open ones
+/// by the program. At tol 0 they need a proof: the exact facets where they are few, else a witness.
 std::vector<double> aux_settle(const Zonotope &Z, const Tensor &p,
                                const std::vector<int8_t> &status, double tol) {
+    // 1. the settled points
+    std::vector<double> flags(status.size(), 0.0);
+    for (std::size_t k = 0; k < status.size(); ++k) {
+        flags[k] = status[k] == kInside ? 1.0 : 0.0;
+    }
+    // 2. the open ones
+    const std::vector<int64_t> open = aux_open(status);
+    if (open.empty()) {
+        return flags;
+    }
     const HostZonotope H = priv_host_zonotope(Z);
-    const std::vector<double> x = p.data();
-    const int64_t N = p.shape().back();
-    std::vector<double> flags(std::size_t(N), 1.0);
-    for (int64_t k = 0; k < N; ++k) {
-        if (status[k] != kOpen) {
-            flags[k] = status[k] == kInside ? 1.0 : 0.0;
-            continue;
+    const std::vector<HostZonotope> points = aux_open_points(p, open);
+    // 3. few facets decide exactly
+    if (tol == 0 && aux_few_facets(H.n, H.m)) {
+        const std::optional<std::vector<double>> exact =
+            priv_contains_exactly(Z, points, ContainsRoute::polymax);
+        for (std::size_t j = 0; j < open.size(); ++j) {
+            flags[open[j]] = (*exact)[j];
         }
-        std::vector<double> shifted(std::size_t(H.n));
-        for (int64_t i = 0; i < H.n; ++i) {
-            shifted[i] = x[i * N + k] - H.c[i];
-        }
-        const double scaling = priv_zonotope_norm(H, shifted);
-        flags[k] = (scaling <= 1 || within_tol(scaling, 1, tol)) ? 1.0 : 0.0;
+        return flags;
+    }
+    // 4. else each point by the program: with a tolerance its value, without one its witness
+    for (std::size_t j = 0; j < open.size(); ++j) {
+        std::vector<double> beta;
+        const bool in =
+            tol > 0 ? aux_within(H, points[j], tol, beta) : aux_by_witness(H, points[j]);
+        flags[open[j]] = in ? 1.0 : 0.0;
     }
     return flags;
 }
+
+
+// Certificates ------------------------------------------------------------------------------------
 
 /// The status of each column of x (n, N) by the certificates, a chunk of columns at a time: the
 /// facets where there are few and G is well conditioned, else the projections; open for all if G
@@ -253,7 +315,7 @@ std::vector<int8_t> aux_certify(const Tensor &G, const Tensor &x, double tol) {
     std::vector<int8_t> status(std::size_t(N), kOpen);
     // 1. few facets: computing them pays off from as many points as facets
     const int64_t facet_count = aux_binomial(m, n - 1);
-    const bool few = n <= kMaxFacetDim && facet_count <= kMaxFacets;
+    const bool few = aux_few_facets(n, m);
     if (few && N < facet_count) {
         return status;
     }

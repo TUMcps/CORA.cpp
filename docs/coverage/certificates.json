@@ -7963,6 +7963,7 @@
     "contDynamics/linParamSys/initReach",
     "contDynamics/linParamSys/post",
     "coracpp/linParamSys/time_points",
+    "coracpp/matZonotope/expm_one_param_terms",
     "others/matZonotope/expmOneParam"
    ]
   },
@@ -8114,6 +8115,22 @@
     "hybridDynamics/linearReset/synchronize",
     "hybridDynamics/nonlinearReset/synchronize",
     "hybridDynamics/transition/synchronize"
+   ]
+  },
+  "linearSys.balanceScale": {
+   "handler": "src/CORALean/Examples/Oracle/Ops/LinearSysOps.lean: handleLinearSysOp",
+   "lean": [
+    "Krylov.balanceScaleFloat"
+   ],
+   "theorems": [],
+   "status": "unproven",
+   "note": "served at nearest only: CORA.cpp rounds to nearest (refused at guaranteed dtypes; no theorem)",
+   "missing": "served at nearest only: CORA.cpp rounds to nearest (refused at guaranteed dtypes; no theorem)",
+   "tests": [
+    "tests/global/oracle/test_lean_krylov_scaling.cpp"
+   ],
+   "rows": [
+    "coracpp/linearSys/krylov_scaling"
    ]
   },
   "linearSys.blockStep": {
@@ -18424,7 +18441,8 @@
     "tests/global/oracle/test_lean_zonotope_is_intersecting.cpp"
    ],
    "rows": [
-    "contSet/zonotope/isIntersecting_"
+    "contSet/zonotope/isIntersecting_",
+    "coracpp/zonotope/around_interval"
    ]
   },
   "zonotope.isequal": {
@@ -23495,6 +23513,20 @@
     }
    }
   },
+  "tests/global/oracle/test_lean_krylov_scaling.cpp": {
+   "ops": [
+    "linearSys.balanceScale"
+   ],
+   "certified": false,
+   "rows": {
+    "coracpp/linearSys/krylov_scaling": {
+     "ops": [
+      "linearSys.balanceScale"
+     ],
+     "certified": false
+    }
+   }
+  },
   "tests/global/oracle/test_lean_level_set_decide_box.cpp": {
    "ops": [
     "levelSet.decideBox"
@@ -23708,6 +23740,12 @@
      "certified": true
     },
     "coracpp/linParamSys/time_points": {
+     "ops": [
+      "linParamSys.reachZono"
+     ],
+     "certified": true
+    },
+    "coracpp/matZonotope/expm_one_param_terms": {
      "ops": [
       "linParamSys.reachZono"
      ],
@@ -29975,6 +30013,12 @@
    "certified": true,
    "rows": {
     "contSet/zonotope/isIntersecting_": {
+     "ops": [
+      "zonotope.isIntersectingExact"
+     ],
+     "certified": true
+    },
+    "coracpp/zonotope/around_interval": {
      "ops": [
       "zonotope.isIntersectingExact"
      ],

@@ -2919,6 +2919,7 @@
  },
  "row_limits": {
   "nn/layers/computeApproxPoly": "order above 1: the error of relu, sigmoid and tanh is CORALean's formula evaluated at nearest, so it bounds the difference up to the rounding of the operations",
+  "contSet/zonotope/contains_": "points with a tolerance: the answer is numerical and not proven",
   "contSet/zonotope/cubMap": "the map of one zonotope with every column in every output (no ind); the map of three zonotopes has no theorem",
   "hybridDynamics/linearReset/synchronize": "resets with as many states after the jump as before",
   "hybridDynamics/linearReset/nonlinearReset": "its values at points, for resets without inputs",

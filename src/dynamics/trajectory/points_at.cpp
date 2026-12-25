@@ -17,9 +17,9 @@
 //
 // See also: from_points, trajectory
 
-// Authors:       Claude Sonnet 5.5
+// Authors:       Claude Sonnet 5.5, Claude Sonnet 5.6
 // Written:       01-December-2026
-// Last update:   ---
+// Last update:   25-December-2026
 // Reviewed:      ---
 
 // CORA.cpp only: a member of Trajectory, split from trajectory.cpp
@@ -82,8 +82,9 @@ std::vector<Tensor> Trajectory::points(bool outputs) const {
     // check inputs
     InputChecks checks;
 
-    // 1.a the number of time points
-    const int64_t K = num_steps();
+    // 1.a the number of time points of the array asked for: the outputs may end a step earlier
+    const std::optional<Tensor> &a = outputs ? y_ : x_;
+    const int64_t K = a ? a->shape()[2] : num_steps();
 
     // 1.b the points, none yet
     std::vector<Tensor> all;
