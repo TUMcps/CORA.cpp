@@ -40,6 +40,7 @@
 #include "dynamics/linear_sys/private/priv_krylov_rounding.h"
 #include "dynamics/linear_sys/private/priv_verify_correction.h"
 
+#include <algorithm>
 #include <cmath>
 #include <cstddef>
 #include <cstdint>
@@ -59,6 +60,17 @@ constexpr int kFirstOrder = 6;  // the Taylor orders tried: 6 (so nu / (K + 2) <
 constexpr int kOrders = 60;
 constexpr double kTheta = 4.0; // the balanced norm of A dt / 2^sigma at most
 constexpr int kTolExp = -80;   // the remainder bound sought, 2^-80
+constexpr int64_t kTerms = 64; // the terms of a sum in one block of the dense product
+constexpr int64_t kCols = 512; // the columns in one block of the dense product
+
+// the blocks of the dense product also for AVX2, chosen at run time: the same operations per entry
+// (AVX2 has no fused multiply-add), twice as many at once
+#if defined(__x86_64__) && defined(__linux__) && !defined(__SANITIZE_ADDRESS__) &&                 \
+    !defined(__SANITIZE_THREAD__)
+#define CORA_CLONES __attribute__((target_clones("avx2", "default")))
+#else
+#define CORA_CLONES
+#endif
 
 
 // Sparse products ---------------------------------------------------------------------------------
@@ -107,13 +119,82 @@ std::vector<double> aux_rows_times(const Rows &X, const std::vector<double> &P, 
     return out;
 }
 
-/// X P with every sum from the last term down: the backend's dense product sums in an order of its
-/// own, so it is taken only for a P that is not finite (a skipped zero
+/// Whether the rows of nonzeros are fewer than a tenth of the entries.
+bool aux_sparse(const Rows &r, int64_t n) {
+    return double(r.val.size()) < 0.1 * double(n) * double(n);
+}
+
+
+// Dense products ----------------------------------------------------------------------------------
+
+/// Two rows r, s of X P with the rows x, y of X: the terms k1 - 1 down to k0 of their columns
+/// [j0, j1), four terms per pass over the columns.
+CORA_CLONES
+void aux_two_rows(const double *x, const double *y, const double *P, double *__restrict r,
+                  double *__restrict s, int64_t n, int64_t k0, int64_t k1, int64_t j0, int64_t j1) {
+    int64_t k = k1;
+    for (; k - 4 >= k0; k -= 4) {
+        const double a3 = x[k - 1], a2 = x[k - 2], a1 = x[k - 3], a0 = x[k - 4];
+        const double b3 = y[k - 1], b2 = y[k - 2], b1 = y[k - 3], b0 = y[k - 4];
+        const double *__restrict p3 = P + (k - 1) * n, *__restrict p2 = p3 - n,
+                                 *__restrict p1 = p2 - n, *__restrict p0 = p1 - n;
+        for (int64_t j = j0; j < j1; ++j) {
+            r[j] = a0 * p0[j] + (a1 * p1[j] + (a2 * p2[j] + (a3 * p3[j] + r[j])));
+            s[j] = b0 * p0[j] + (b1 * p1[j] + (b2 * p2[j] + (b3 * p3[j] + s[j])));
+        }
+    }
+    for (; k > k0; --k) {
+        const double a = x[k - 1], b = y[k - 1], *__restrict p = P + (k - 1) * n;
+        for (int64_t j = j0; j < j1; ++j) {
+            r[j] = a * p[j] + r[j];
+            s[j] = b * p[j] + s[j];
+        }
+    }
+}
+
+/// The rows [i0, i1) of X P in blocks that stay in the cache: the blocks of terms from the last
+/// down, so that each entry sums x_ik p_kj over k from the last down.
+void aux_block_rows(const std::vector<double> &X, const std::vector<double> &P,
+                    std::vector<double> &out, int64_t n, int64_t i0, int64_t i1) {
+    // the second row of a last single one is computed into a row of its own and dropped
+    std::vector<double> spare(std::size_t(n), 0.0);
+    for (int64_t k1 = n; k1 > 0; k1 -= kTerms) {
+        const int64_t k0 = std::max<int64_t>(0, k1 - kTerms);
+        for (int64_t j0 = 0; j0 < n; j0 += kCols) {
+            const int64_t j1 = std::min(n, j0 + kCols);
+            for (int64_t i = i0; i < i1; i += 2) {
+                const bool two = i + 1 < i1;
+                aux_two_rows(&X[std::size_t(i * n)], &X[std::size_t((two ? i + 1 : i) * n)],
+                             P.data(), &out[std::size_t(i * n)],
+                             two ? &out[std::size_t((i + 1) * n)] : spare.data(), n, k0, k1, j0,
+                             j1);
+            }
+        }
+    }
+}
+
+/// X P for dense X, each entry summed as by aux_rows_times; the rows in pairs over the threads.
+std::vector<double> aux_dense_times(const std::vector<double> &X, const std::vector<double> &P,
+                                    int64_t n) {
+    constexpr long long kFlopsPerWork = 256; // as in aux_rows_times
+    std::vector<double> out(std::size_t(n) * n, 0.0);
+    [[maybe_unused]] const int threads = threads_for(n, n * n * n / kFlopsPerWork);
+    const int64_t pairs = (n + 1) / 2;
+#pragma omp parallel for num_threads(threads) schedule(static) if (threads > 1)
+    for (int64_t t = 0; t < threads; ++t) {
+        aux_block_rows(X, P, out, n, std::min(n, 2 * (t * pairs / threads)),
+                       std::min(n, 2 * ((t + 1) * pairs / threads)));
+    }
+    return out;
+}
+
+/// X P with every sum from the last term down, sparse rows or blocks: the backend's dense product
+/// sums in an order of its own, so it is taken only for a P that is not finite (a skipped zero
 /// times Inf is NaN).
 std::vector<double> aux_times(const Tensor &like, const std::vector<double> &X, const Rows &rows,
                               const std::vector<double> &P, int64_t n) {
     if (priv_verify_all_finite(P)) {
-        return aux_rows_times(rows, P, n);
+        return aux_sparse(rows, n) ? aux_rows_times(rows, P, n) : aux_dense_times(X, P, n);
     }
     return Tensor::like(like, X, {n, n}).matmul(Tensor::like(like, P, {n, n})).data();
 }

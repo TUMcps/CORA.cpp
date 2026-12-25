@@ -690,6 +690,9 @@ int main() {
                          rnd.matrix(n, n) - Tensor::eye(n) * 2.0, dt);
             }
         }
+        // dense products by blocks: a single last row, and more terms than one block has
+        aux_ball("n7", rnd.matrix(7, 7) - Tensor::eye(7) * 2.0, 2.0);
+        aux_ball("n67", rnd.matrix(67, 67) * 0.125 - Tensor::eye(67), 0.25);
         aux_ball("chain", aux_chain(6, 3.0), 0.4);
         aux_ball("stiff", Tensor({{-1000.0, 1.0}, {0.0, -0.5}}), 0.125);
     });
