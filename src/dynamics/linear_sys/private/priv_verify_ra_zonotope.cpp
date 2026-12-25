@@ -727,7 +727,7 @@ struct RaRun {
             if (k == j || !steps[k].sets || !aux_meets(asked[P.spec], steps[k])) {
                 continue;
             }
-            const double d = aux_containment_check_zono(aux_zhost(steps[k].sets->first), P);
+            const double d = priv_ra_containment_check_zono(aux_zhost(steps[k].sets->first), P);
             if (d - steps[k].error > most) {
                 most = d - steps[k].error, far = k;
             }
