@@ -31,10 +31,10 @@
 #include "specification/stl/private/priv_model_check_signals.h"
 #include "cora/dynamics/dynamics/cont_dynamics.h"
 #include "cora/global/error.h"
+#include "cora/global/tensor/tolerance.h"
 #include "cora/sets/poly_zonotope/poly_zonotope.h" // IWYU pragma: keep
 #include "cora/sets/set.h"                         // IWYU pragma: keep
 #include "cora/sets/zonotope/zonotope.h"           // IWYU pragma: keep
-#include "cora/global/tensor/tolerance.h"
 #include "cora/specification/kleene.h"
 #include "cora/specification/reach_set_analyzer.h"
 #include "cora/specification/stl.h"
