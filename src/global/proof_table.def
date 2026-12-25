@@ -1471,7 +1471,8 @@ PROOF_OP(
     "of the step sizes of a period and times are those exact sums; specifications are "
     "halfspace polytopes of the kinds safeSet, unsafeSet, invariant (no level sets, no "
     "unions), an unsafe set without equalities; dynamics as neurNetContrSys.reach; one "
-    "violating step end per call, none says nothing")
+    "violating step end per call, none says nothing; that the held external input `u` lies in "
+    "U is checked by CORA.cpp, not by the op")
 PROOF_OP(
     "neurNetContrSys.reach",
     proven,
