@@ -30,6 +30,7 @@
 #include <limits>
 #include <map>
 #include <string>
+#include <utility>
 #include <vector>
 
 using namespace cora;
@@ -140,9 +141,9 @@ void aux_check_pass(oracle::Random &rnd) {
     }
 }
 
-/// A budget of the root's set, on a network whose errors do not meet before the output: two ReLU
-/// layers of two neurons that cross on [-1, 1]^2, each with one input.
-void aux_check_root() {
+/// A network whose errors do not meet before the output, and its property: two ReLU layers of two
+/// neurons that cross on [-1, 1]^2, each with one input.
+std::pair<NeuralNetwork, NnProperty> aux_apart() {
     const Tensor both({{1.0, 0.0}, {0.0, 0.5}});
     const NeuralNetwork nn(cora::nn::detail::Pairs{},
                            {{both, Tensor({0.0, 0.0})},
@@ -155,6 +156,12 @@ void aux_check_root() {
     p.A = Tensor({1.0}).reshape({1, 1, 1});
     p.b = Tensor({{-0.01}});
     p.poly_case = {0};
+    return {nn, p};
+}
+
+/// A budget of the root's set, and a root out of memory.
+void aux_check_root() {
+    const auto [nn, p] = aux_apart();
     std::map<std::string, int> seen;
     // the factors of the budget; the slots of both layers and the generators that fit
     const std::vector<std::vector<int64_t>> budgets{{6, 4, 2}, {5, 2, 2}, {3, 0, 2}, {1, 0, 1}};
@@ -196,6 +203,26 @@ void aux_check_root() {
                         aux_stat(r, "fallback_layer_bounds") == (times == 4 ? 1.0 : 0.0),
                     what + ": the root's slots and generators");
     }
+}
+
+/// A root that fits at no size, on a batch of 2 generators without slots: the batch's net stays, so
+/// that out of memory nothing is left to shrink but the bounds of the layers. Its
+/// errors do not meet before the output, so that slots change nothing.
+void aux_check_batch_net() {
+    const auto [nn, p] = aux_apart();
+    std::map<std::string, int> seen;
+    NnVerifyOptions o = aux_crown_options();
+    o.num_init_gens = o.relu_bab_init_gens = 2;
+    o.num_approx_err = 0;
+    o.batch_memory_budget = kAll;
+    o.relu_bab_memory_budget = 1;
+    NnVerifyOptions theirs = o;
+    theirs.relu_bab_crown_rounds = 0;
+    priv_inject_oom("crown_bab_root", 0, 1);
+    const NnVerifyResult r = aux_check_crown_run("the batch's net", nn, p, o, seen, &theirs);
+    priv_inject_oom("crown_bab_root", 0, 0);
+    test::check(aux_stat(r, "fallback_layer_bounds") == 1 && aux_stat(r, "fallback_root_oom") == 0,
+                "a root of the batch's size is the batch's net");
 }
 
 /// The root's four generators halved for its set, and out of memory while its crossing neurons are
@@ -476,11 +503,7 @@ void aux_check_table(oracle::Random &rnd) {
                 for (const int64_t less : {0, 1}) {
                     const int64_t bytes = budget - less;
                     o.crown_bab_memory_budget = bytes;
-                    NnVerifyOptions theirs = o;
-                    theirs.affine_bab = bytes >= table;
-                    theirs.affine_bab_batch = std::max<int64_t>(2, bytes / (96 * n));
-                    theirs.crown_bab_batch =
-                        std::max<int64_t>(1, bytes / (8 * (16 * element + 12 * U)));
+                    const NnVerifyOptions theirs = aux_budget_options(nn, o, U);
                     const NnVerifyResult r = aux_check_crown_run(
                         at + ", " + std::to_string(bytes) + " bytes", nn, p, o, seen, &theirs);
                     test::check((aux_stat(r, "fallback_affine_inapplicable") > 0) !=
@@ -728,6 +751,7 @@ int main() {
         if (oracle::pass() == "lean") {
             test::run_case("a pass", [&] { aux_check_pass(rnd); });
             test::run_case("a root", aux_check_root);
+            test::run_case("the batch's net", aux_check_batch_net);
             test::run_case("a root's generators", aux_check_generators);
             test::run_case("no root", [&] { aux_check_rootless(rnd); });
             test::run_case("the planes", [&] { aux_check_planes(rnd); });

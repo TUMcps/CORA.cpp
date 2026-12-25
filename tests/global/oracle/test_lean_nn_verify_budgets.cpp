@@ -1,8 +1,8 @@
 // test_lean_nn_verify_budgets - what verify does where memory ends, told by its counts
 //
 // The parts of a run that no bound shows, as every bound holds either way: how many rows a pass
-// takes (memory ends in the second pass, so the second row is without a bound), which net is left
-// where the root does not fit, which budgets were cut, and what the statistics say of the products'
+// takes (memory ends in the second pass, so the second row is without a bound), which budgets were
+// cut, and what the statistics say of the products'
 // planes. These checks have no oracle number. Against CORALean, bit for bit on lean: the root's
 // steps where a margin is met exactly, and the search where the look-ahead runs out of memory,
 // whose splits are those of the score.
@@ -94,10 +94,17 @@ void aux_check_cut(oracle::Random &rnd) {
     }
     elements += work;
     NnVerifyOptions o = aux_options();
+    o.input_split_heuristic = o.input_generator_heuristic = "zono-norm-gradient";
+    o.approx_error_order = "length";
     o.max_verif_iter = 1;
     o.batch_memory_budget = int64_t(1) << 30;
     const auto cut = [&](int64_t factors, bool slots, bool gens) {
+        // the oracle's run at the slots and generators that are left
+        NnVerifyOptions theirs = o;
+        theirs.num_approx_err = gens ? 0 : slots ? 6 : o.num_approx_err;
+        theirs.num_init_gens = gens ? 2 : o.num_init_gens;
         o.memory_budget = 8 * 4 * factors * elements;
+        aux_check_run(std::to_string(factors) + " factors", nn, p, o, &theirs);
         const NnVerifyResult r = nn.verify(p, 1e6, o);
         const std::string at = std::to_string(factors) + " factors: ";
         test::check((r.stats.count("slot_budget") > 0) == slots, at + "the slots cut or not");
@@ -125,6 +132,13 @@ void aux_check_rows(oracle::Random &rnd) {
     }
     o.crown_bab_memory_budget = 8 * 32 * entries;
     o.affine_bab = true;
+    // the run with all its memory: the roots of the oracle's own steps
+    std::vector<NnVerifyGuide> all;
+    priv_trace_guides(&all);
+    c.nn.verify(c.p, 1e6, o);
+    priv_trace_guides(nullptr);
+    aux_check_own_roots("rows of a pass", all,
+                        lean::verify_crown_bab(c.nn, c.p, o, nullptr, int64_t(1) << 30));
     std::vector<NnVerifyGuide> guides;
     priv_trace_guides(&guides);
     priv_inject_oom("crown_bab_bound", 1, 1);
@@ -147,6 +161,7 @@ void aux_check_rows(oracle::Random &rnd) {
 /// The bounds of three roots, one pass each, in lists with room for four: what lies in the memory
 /// behind the third bound, a bound of polytope 1 above the margin, verifies nothing.
 void aux_check_behind(oracle::Random &rnd) {
+    std::map<std::string, int> seen;
     int open = 0;
     for (int trial = 0; trial < 20; ++trial) {
         Problem c = aux_problem(rnd, 3);
@@ -167,27 +182,15 @@ void aux_check_behind(oracle::Random &rnd) {
             continue;
         }
         ++open;
+        const NnVerifyOptions theirs =
+            aux_budget_options(c.nn, o, int64_t(aux_stat(r, "crown_bab_crossing")));
+        aux_check_crown_run("behind the bounds", c.nn, c.p, o, seen, &theirs);
         const auto verified = double(std::count_if(guides[0].root.begin(), guides[0].root.end(),
                                                    [](double low) { return low > 0; }));
         test::check(aux_stat(r, "crown_bab_roots_verified") == verified,
                     "the roots verified are those of a bound above the margin");
     }
     test::check(open > 0, "a run leaves polytope 1 open at its root");
-}
-
-/// A root that fits at no size, on a batch of 2 generators without slots: the batch's net stays, so
-/// that out of memory nothing is left to shrink but the bounds of the layers.
-void aux_check_batch_net(oracle::Random &rnd) {
-    const Problem c = aux_problem(rnd, 1);
-    NnVerifyOptions o = aux_crown_options();
-    o.num_init_gens = 2;
-    o.num_approx_err = 0;
-    o.relu_bab_memory_budget = 1;
-    priv_inject_oom("crown_bab_root", 0, 1);
-    const NnVerifyResult r = c.nn.verify(c.p, 1e6, o);
-    priv_inject_oom("crown_bab_root", 0, 0);
-    test::check(aux_stat(r, "fallback_layer_bounds") == 1 && aux_stat(r, "fallback_root_oom") == 0,
-                "a root of the batch's size is the batch's net");
 }
 
 /// The root's first bound is the margin itself: it does not verify, and the steps go on.
@@ -226,6 +229,11 @@ void aux_check_products(oracle::Random &rnd) {
         test::check(r.stats.count("crown_product_planes") == 1, "CROWN's rounds ran");
         return aux_stat(r, "fallback_product_planes");
     };
+    // the network without a product against the oracle, which has crown-bab for ReLUs alone
+    std::map<std::string, int> seen;
+    NnVerifyOptions plain = aux_crown_options();
+    plain.verified_margin = 1e3;
+    aux_check_crown_run("no product", relu.nn, relu.p, plain, seen);
     test::check(left_out(product, 2, 0.0) == 1, "a product, steps and no time: left out");
     test::check(left_out(product, 0, 0.0) == 0, "a product without steps: nothing left out");
     test::check(left_out(product, 2, 1.0) == 0, "a product, steps and time: not left out");
@@ -261,6 +269,11 @@ void aux_check_children(oracle::Random &rnd) {
     o.verified_margin = 1e3;
     o.crown_bab_fsb = 2;
     o.crown_bab_batch = 2;
+    // the run whose splits are the score's, the oracle's
+    std::map<std::string, int> seen;
+    priv_inject_oom("crown_bab_look_ahead", 0, int64_t(1) << 40);
+    aux_check_crown_run("no look-ahead", c.nn, c.p, o, seen);
+    priv_inject_oom("crown_bab_look_ahead", 0, 0);
     for (const int64_t before : {1, 2, 3}) {
         priv_inject_oom("crown_bab_bound", before, 1);
         const NnVerifyResult r = c.nn.verify(c.p, 1e6, o);
@@ -304,7 +317,6 @@ int main() {
         test::run_case("rows of a pass", [&] { aux_check_rows(rnd); });
         test::run_case("behind the bounds", [&] { aux_check_behind(rnd); });
         test::run_case("the children of the look-ahead", [&] { aux_check_children(rnd); });
-        test::run_case("the batch's net", [&] { aux_check_batch_net(rnd); });
         test::run_case("the margin", [&] { aux_check_margin(rnd); });
         test::run_case("products", [&] { aux_check_products(rnd); });
         test::run_case("the look-ahead", [&] { aux_check_look_ahead(rnd); });

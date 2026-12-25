@@ -180,6 +180,16 @@ void aux_check_ascent(oracle::Random &rnd) {
 
 // The runs of verify ------------------------------------------------------------------------------
 
+/// crown-bab in the oracle's scope with one step a node.
+NnVerifyOptions aux_crown_options() {
+    NnVerifyOptions o = aux_options();
+    o.bounding_method = "zonotope-alpha";
+    o.refinement_method = "crown-bab";
+    o.falsification_method = "center";
+    o.crown_bab_steps = o.crown_bab_root_steps = 1;
+    return o;
+}
+
 /// The statistics that hold no time.
 std::map<std::string, double> aux_counts(const NnVerifyResult &r) {
     std::map<std::string, double> out;
@@ -291,6 +301,20 @@ void aux_check_one_polytope(oracle::Random &rnd) {
     };
     test::check(search(kInf, kInf) == 1, "in time the search proves the row");
     test::check(search(-kInf, kInf) == 0, "past its own deadline the search is open");
+    // the root by verify, which has the same record, against the oracle's
+    NnProperty p;
+    p.lo = x - r;
+    p.hi = x + r;
+    p.A = row.expand_dims(0);
+    p.b = root.expand_dims(0);
+    p.poly_case = {0};
+    NnVerifyOptions same = aux_crown_options();
+    same.crown_bab_root_steps = 0;
+    same.verified_margin = 1e3;
+    same.relu_bab_crown_rounds = 0;
+    std::map<std::string, int> seen;
+    const NnVerifyResult r0 = aux_check_crown_run("the root of the row", nn, p, same, seen);
+    test::check(std::abs(r0.stats.at("crown_bab_root_margin")) < 1e-9, "the same root by verify");
     // the slopes of the row's affine form: a list with every layer, the ReLUs' given
     const std::vector<Tensor> slopes =
         priv_crown_bab_slopes(out, net, bounds, x, r, row, x.zeros_like({1}), o, stats);
@@ -336,6 +360,21 @@ void aux_check_table_rows(oracle::Random &rnd) {
         return clock.reads();
     };
     const int64_t two = 2 * 8 * 32 * entries;
+    // verify with tables of these rows a pass against the oracle
+    std::map<std::string, int> seen;
+    NnProperty p = aux_property(rnd, 9, 3, 1, 0.5, 1, 0.0);
+    p.b = p.b.full_like(p.b.shape(), aux_least_row(rnd, nn, p) - 0.1);
+    NnVerifyOptions o = aux_crown_options();
+    o.verified_margin = 1e3;
+    o.num_init_gens = 1;
+    o.affine_bab = true;
+    const auto U = int64_t(nn.verify(p, 1e6, o).stats.at("affine_bab_crossing"));
+    for (const int64_t bytes : {two, two - 1}) {
+        o.crown_bab_memory_budget = bytes;
+        const NnVerifyOptions theirs = aux_budget_options(nn, o, U);
+        const std::string what = "a table by " + std::to_string(bytes) + " bytes a pass";
+        aux_check_crown_run(what, nn, p, o, seen, &theirs);
+    }
     test::check(reads(two) < reads(two - 1), "two rows of a pass fit into their bytes, not less");
 }
 
@@ -354,6 +393,8 @@ void aux_check_rounds(oracle::Random &rnd) {
         nn.verify(p, 1e6, o);
         return clock.reads();
     };
+    o.check_crown_rounds = 0;
+    aux_check_run("no round of CROWN's bounds", nn, p, o);
     const int64_t none = reads(0), one = reads(1), two = reads(2);
     test::check(one > none && two - one == one - none,
                 "as many rounds of CROWN's bounds in the check as asked for");
@@ -364,11 +405,10 @@ void aux_check_one_candidate(oracle::Random &rnd) {
     const NeuralNetwork nn = aux_net(rnd, {2, 4, 4, 3}, 0.8);
     NnProperty p = aux_property(rnd, 2, 3, 1, 0.5, 1, 0.0);
     p.b = p.b.full_like(p.b.shape(), aux_least_row(rnd, nn, p) - 0.05);
-    NnVerifyOptions o = aux_options();
-    o.bounding_method = "zonotope-alpha";
-    o.refinement_method = "crown-bab";
-    o.falsification_method = "center";
-    o.crown_bab_steps = o.crown_bab_root_steps = 1;
+    NnVerifyOptions o = aux_crown_options();
+    o.verified_margin = 1e3;
+    std::map<std::string, int> seen;
+    aux_check_crown_run("no look-ahead", nn, p, o, seen);
     const auto reads = [&](int64_t candidates) {
         o.crown_bab_fsb = candidates;
         const test::StepClock clock;
@@ -387,13 +427,16 @@ void aux_check_exact_passes(oracle::Random &rnd) {
     const NeuralNetwork nn = aux_net(rnd, {2, 4, 4, 3}, 0.8);
     NnProperty p = aux_property(rnd, 2, 3, 1, 0.5, 1, 0.0);
     p.b = p.b.full_like(p.b.shape(), aux_least_row(rnd, nn, p) - 0.02);
-    NnVerifyOptions o = aux_options();
-    o.bounding_method = "zonotope-alpha";
-    o.refinement_method = "crown-bab";
-    o.falsification_method = "center";
+    NnVerifyOptions o = aux_crown_options();
     o.dtype = DType::float32;
+    // the steps in float64: the roots against the oracle's
+    std::vector<NnVerifyGuide> guides;
+    priv_trace_guides(&guides);
+    nn.verify(p, 1e6, o);
+    priv_trace_guides(nullptr);
+    aux_check_own_roots("steps in float64", guides,
+                        lean::verify_crown_bab(nn, p, o, nullptr, int64_t(1) << 30));
     o.crown_bab_search = true;
-    o.crown_bab_steps = o.crown_bab_root_steps = 1;
     o.crown_bab_batch = 8;
     // the bytes of a node in float64: 16 per entry of the layers, 12 per crossing neuron
     int64_t entries = 2;

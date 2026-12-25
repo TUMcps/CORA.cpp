@@ -455,6 +455,25 @@ Tensor aux_plain(const Tensor &t) { return t + 0.0; }
     }
 }
 
+/// The oracle's options for a run whose searches have o.crown_bab_memory_budget bytes, on polytopes
+/// of one row over a root with U crossing neurons: the batches that fit, and the affine forms where
+/// their table does.
+[[maybe_unused]] NnVerifyOptions aux_budget_options(const NeuralNetwork &nn,
+                                                    const NnVerifyOptions &o, int64_t U) {
+    int64_t entries = nn.input_dim();
+    for (const Layer &layer : nn.pairs().layers) {
+        entries += layer.outputs() + layer.work();
+    }
+    const int64_t bytes = o.crown_bab_memory_budget, n = nn.input_dim() + U;
+    NnVerifyOptions theirs = o;
+    theirs.affine_bab = o.affine_bab && bytes >= 32 * U * n;
+    theirs.affine_bab_batch =
+        std::min(o.affine_bab_batch, std::max<int64_t>(2, bytes / std::max<int64_t>(1, 96 * n)));
+    theirs.crown_bab_batch =
+        std::min(o.crown_bab_batch, std::max<int64_t>(1, bytes / (8 * (16 * entries + 12 * U))));
+    return theirs;
+}
+
 /// CORA.cpp's verify at "crown-bab" against the oracle's: the verdict, the point, the counts, the
 /// bounds of the layers' inputs, of the roots and of every node. An oracle's "unknown" leaves the
 /// closing attack, which the oracle does not run. The oracle runs at `theirs_o`, default o.
