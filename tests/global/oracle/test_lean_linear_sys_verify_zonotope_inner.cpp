@@ -44,20 +44,24 @@ using namespace cora::specification;
 
 namespace {
 
-/// Halfspaces cos(angle) x_1 + sin(angle) x_2 <= b, as a safe or an unsafe set.
+/// Halfspaces cos(angle) x_1 + sin(angle) x_2 <= b, as a safe or an unsafe set, each written with
+/// both sides times `scale`.
 struct Spec {
     std::vector<double> angles, b;
     bool safe;
+    double scale = 1.0;
 
     /// The rows as a matrix, and the offsets.
     Tensor rows() const {
         std::vector<double> a;
+        // a normal along an axis has one entry
+        const auto entry = [&](double x) { return std::abs(x) < 1e-12 ? 0.0 : scale * x; };
         for (const double angle : angles) {
-            a.insert(a.end(), {std::cos(angle), std::sin(angle)});
+            a.insert(a.end(), {entry(std::cos(angle)), entry(std::sin(angle))});
         }
         return Tensor::from_data(a, {int64_t(angles.size()), 2});
     }
-    Tensor offsets() const { return Tensor::from_data(b, {int64_t(b.size())}); }
+    Tensor offsets() const { return Tensor::from_data(b, {int64_t(b.size())}) * scale; }
 };
 
 /// The largest value of cos(angle) x_1 + sin(angle) x_2 up to t_final over the runs of the rotation
@@ -126,6 +130,14 @@ int main() {
             const std::string at = " at " + std::to_string(k);
             aux_violated("safe" + at, {{{angle}, {b}, true}}, T);
             aux_violated("unsafe" + at, {{{angle + pi}, {-b}, false}}, T);
+        }
+        // along the axes, also in rows that are not of length 1
+        for (const double scale : {1.0, 100.0}) {
+            const std::string at = " times " + std::to_string(int(scale));
+            aux_violated("safe along x_1" + at,
+                         {{{0.0}, {aux_support(0.0, T) - 0.01}, true, scale}}, T);
+            aux_violated("unsafe along x_2" + at,
+                         {{{-pi / 2}, {0.01 - aux_support(pi / 2, T)}, false, scale}}, T);
         }
         // unsafe corners that some runs enter
         for (const int k : {0, 1, 6, 7, 8, 14, 15}) {
