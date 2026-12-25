@@ -18,12 +18,13 @@ Exit code:
 
 # Authors:       Claude Opus 5.6
 # Written:       24-December-2026
-# Last update:   ---
+# Last update:   25-December-2026
 # Reviewed:      ---
 
 # -----------------------------------------  BEGIN CODE  ----------------------------------------- #
 
 import json
+import os
 import sys
 import tempfile
 import unittest
@@ -150,6 +151,7 @@ class CertifiedLines(unittest.TestCase):
         self.assertEqual(cl.read_gcov(json.dumps(document) * 2, self.root), {"src/plus.cpp": ({5}, {(3, 8)})})
 
     # replay.py: the build files, the outcome of a test
+    @unittest.skipIf(os.name == "nt", "replay.py rebuilds libcora.so, on Linux only")
     def test_the_objects_of_the_replay(self):
         (self.root / "build.ninja").write_text(
             "build x.o: CXX x.cpp\n\nbuild libcora.so: LINK a.o $\n  b.o | /l/libz.so || order\n"
@@ -159,6 +161,7 @@ class CertifiedLines(unittest.TestCase):
         self.assertEqual(replay.readers(deps, "/build"), {"/r/a.cpp": ["a.o"], "/r/a.h": ["a.o", "t.o"]})
 
     # a failed check before the time limit has noticed the error
+    @unittest.skipIf(os.name == "nt", "replay.py rebuilds libcora.so, on Linux only")
     def test_the_outcome_of_a_replayed_test(self):
         cases = [("", 0, False, "passed"), ("FAIL: lower\n", 1, False, "failed"), ("", -9, True, "timeout"),
                  ("a\nFAIL: lower\n", -9, True, "failed"), ("", -11, False, "failed"),
