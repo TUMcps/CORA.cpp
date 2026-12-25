@@ -137,12 +137,14 @@ void aux_level_sets(test::oracle::Random &rnd) {
         flipped(-g, 2, CompOp::eq);
     const auto input = [](double r) { return Zonotope(Tensor({0.0}), Tensor({{r}})); };
     const Polytope half(Tensor({{1.0, 0.0}}), Tensor::from_data({1.0}, {1}));
+    // the invariant is the disc
     for (const RegionCase &c : std::vector<RegionCase>{
              {"disc, in", in, disc, circle, Z, true},
              {"disc, out", out, disc, circle, Z, false},
              {"disc, along", along, disc, circle, Z, false},
              {"disc, the circle negated", in, disc, flipped, Z, true},
              {"disc, the guard an inequality", in, disc, outside, Z, true},
+             // the invariant outside of the circle, and the circle itself
              {"outside, out", out, outside, circle, Z, true},
              {"outside, in", in, outside, circle, Z, false},
              {"outside, the circle negated", out, outside, flipped, Z, true},

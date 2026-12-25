@@ -684,6 +684,7 @@ void every_problem_is_checked() {
     const Zonotope U(vec({0.0}), Tensor({{0.1}}));
     using Change = std::function<void(HybridReachProblem &)>;
     const std::vector<std::tuple<std::string, Error::Id, Change>> problems = {
+        // the initial set
         {"no initial set", Error::wrong_value, [](auto &p) { p.initial_set.reset(); }},
         {"two initial sets", Error::wrong_value,
          [&](auto &p) { p.initial_poly_set = PolyZonotope(drop); }},
@@ -699,6 +700,7 @@ void every_problem_is_checked() {
         {"a negative start location", Error::wrong_value, [](auto &p) { p.start_location = -1; }},
         {"a start location past the last", Error::wrong_value,
          [](auto &p) { p.start_location = 1; }},
+        // the horizon, then the inputs
         {"an infinite end", Error::wrong_value, [&](auto &p) { p.t_final = inf; }},
         {"an infinite start", Error::wrong_value, [&](auto &p) { p.t_start = -inf; }},
         {"no end", Error::wrong_value, [](auto &p) { p.t_final = std::nan(""); }},

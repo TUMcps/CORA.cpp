@@ -8,7 +8,8 @@ This file measures 2 and reads 3; `benchmarks.line_counts` applies the rule to t
 The deliberate errors are in docs/coverage/mutations/*.jsonl, one object per line: "id", "file", "function",
 "old" (text that occurs once in the file), "new", "tests" (ctest names), "what", "reason" and "verdict": K a
 test fails, B run and not noticed (an open miss), G run by no certificate test, S harmless, for the reason
-given. replay.py tests these verdicts.
+given. replay.py tests these verdicts. An error counts as caught (K) only by a certificate test; an error in a
+refusal of inputs is marked "input_check": true, and any test may catch it.
 
 Syntax:
           python scripts/coverage/certified_lines.py measure --build-dir <dir> [--jobs N]
@@ -57,6 +58,8 @@ DATA = "certified-lines.json"
 VERDICTS = ("K", "B", "G", "S")
 # the lists of deliberate errors: linear and hybrid systems, nonlinear systems, sets and programs, networks
 LISTS = ("A", "B", "C", "nn")
+# the tests that compare with CORALean bit for bit
+CERTIFICATE_TESTS = "global/oracle/test_lean_"
 
 
 def main():
@@ -153,8 +156,11 @@ def check(root):
         seen.add(e["id"])
         if e["verdict"] not in VERDICTS:
             problems.append(f"{e['id']}: verdict {e['verdict']}, expected one of {', '.join(VERDICTS)}")
+        # a caught error names the tests that catch it, one of them a certificate test
         if e["verdict"] == "K" and not e["tests"]:
             problems.append(f"{e['id']}: caught, but by no test")
+        elif e["verdict"] == "K" and not e.get("input_check") and not any(map(is_certificate_test, e["tests"])):
+            problems.append(f"{e['id']}: caught, but by no certificate test ({CERTIFICATE_TESTS}*)")
         problems += [f"{e['id']}: there is no test {t}" for t in e["tests"]
                      if not (Path(root) / "tests" / (t.split(":")[0] + ".cpp")).is_file()]
         if e["verdict"] == "S" and not e.get("reason"):
@@ -165,6 +171,11 @@ def check(root):
 
 
 # -----------------------------------------  AUXILIARY  ------------------------------------------ #
+
+def is_certificate_test(name):
+    """Whether the ctest name is that of a certificate test."""
+    return name.startswith(CERTIFICATE_TESTS)
+
 
 def digest(path):
     """The hash of a source file, the same for both kinds of line ends."""

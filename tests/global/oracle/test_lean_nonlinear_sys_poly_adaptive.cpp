@@ -282,8 +282,7 @@ void aux_choices() {
                        0x1p-7,
                        0x1p-3},
                       12, true);
-    // the radius of the start set, not that of the last set over a step, tunes the step size: with
-    // third derivatives at the second step, without them at the third
+    // the radius of the start set tunes the step size, not that of the last set over a step
     aux_compare_first("radius",
                       {{1, 1},
                        {1.5, 0.625},

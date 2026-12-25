@@ -191,8 +191,7 @@ int main() {
                     "priv_rows: " + std::to_string(index.size()) + " rows");
     }
 
-    // every dependent generator boxed, the longest first: each goes with its own exponents, of
-    // which the even ones are halved
+    // every dependent generator boxed, the longest first: each goes with its own exponents
     oracle::run("polyZonotope.reduce", [](oracle::Random &rnd) {
         for (const std::vector<double> &length : std::vector<std::vector<double>>{
                  {1, 8}, {8, 1}, {1, 64, 8}, {8, 1, 64}, {64, 8, 1}, {1, 8, 64, 512}}) {
