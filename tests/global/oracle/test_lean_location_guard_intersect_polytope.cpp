@@ -25,6 +25,8 @@
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/dynamics/algorithms.h"
+#include "cora/global/json.h"
+#include "cora/global/oracle/con_zonotope.h"
 #include "cora/global/oracle/location.h"
 #include "cora/global/oracle/zono_bundle.h"
 #include "cora/global/tensor/tensor.h"
@@ -162,6 +164,7 @@ void aux_same_cut(const std::string &name, const FloatConZono &K, const lean::Co
     const ConZonotope::Cut cut{
         vector(K.c),    matrix(K.G, K.c.size()),   matrix(K.P.Ae, K.G.size()),
         vector(K.P.be), matrix(K.P.A, K.G.size()), vector(widened)};
+    // the multipliers of the linear programs
     const std::optional<ConZonotope::Certificate> w = cut.certificate();
     if (!w) {
         return;
@@ -266,8 +269,7 @@ void aux_certified_cuts() {
                 }
             }
         }
-        // sets of more generators than the order keeps, their entries not exact in binary, by the
-        // passes alone, which agree bit for bit on any numbers
+        // more generators than the order keeps, inexact in binary: the passes agree bit for bit
         const auto many = [](double x, double y) {
             return Zonotope(
                 Tensor::from_data({x, y}, {2}),

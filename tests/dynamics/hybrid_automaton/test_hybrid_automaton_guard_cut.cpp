@@ -17,16 +17,25 @@
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
-#include "cora/dynamics/hybrid_automaton/algorithms/hybrid_standard.h"
+#include "cora/dynamics/hybrid_automaton/algorithms/con_zonotope_guard.h"
+#include "cora/dynamics/hybrid_automaton/algorithms/cut_box.h"
+#include "cora/dynamics/hybrid_automaton/algorithms/enclose.h"
+#include "cora/dynamics/hybrid_automaton/algorithms/guard_intersect.h"
+#include "cora/dynamics/hybrid_automaton/algorithms/nondet_guard.h"
+#include "cora/dynamics/hybrid_automaton/algorithms/zono_girard.h"
 #include "cora/global/linprog.h"
 #include "cora/global/rng.h"
+#include "dynamics/hybrid_automaton/location/private/priv_float_con_zonotope.h"
+#include "dynamics/hybrid_automaton/location/private/priv_float_zonotope.h"
 #include "dynamics/hybrid_automaton/location/private/priv_sound_crossing.h"
 #include "testing.h"
 
+#include <algorithm>
 #include <cmath>
 #include <cstddef>
 #include <optional>
 #include <string>
+#include <variant>
 #include <vector>
 
 using namespace cora;

@@ -9,12 +9,14 @@
 //
 // Syntax:
 //           std::optional<FloatBundle> R = priv_sound_cut(sets, guard, plane, method);
+//           std::optional<FloatBundle> R = priv_sound_cut(sets, guard, plane, method, cuts);
 //
 // Inputs:
 //           sets - the bundles that may meet the guard
 //           guard - the rows of the guard
 //           plane - the plane of a guard that is a hyperplane alone
 //           method - the guard intersection with its options
+//           cuts - filled with the constrained zonotopes that are boxed, per basis; optional
 //
 // Outputs:
 //           R - the enclosure, none if it is certainly empty

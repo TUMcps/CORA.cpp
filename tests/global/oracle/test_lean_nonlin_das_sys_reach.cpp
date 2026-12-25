@@ -45,6 +45,7 @@
 
 #include <cstddef>
 #include <cstdint>
+#include <exception>
 #include <functional>
 #include <iostream>
 #include <optional>
@@ -328,14 +329,19 @@ void aux_check_decomposition() {
             const Tensor Xi = aux_matrix(X[i], 1, 2), Yi = aux_matrix(Y[i], 1, 2),
                          Uv = aux_matrix({0.0}, 1, 1), Uy = aux_matrix({0.0, 1.0}, 1, 2),
                          Uu = aux_matrix({0.0}, 1, 1);
+            // CORA.cpp's subsystem
             dec.subsystems.push_back({part.sys, Xi, Yi, Uv, Uy, Uu});
             subsystems.push(Json::object()
+                                // the same selections on the wire
                                 .set("X", aux_wire(Xi))
                                 .set("Y", aux_wire(Yi))
+                                // the states and constraints
                                 .set("Uv", aux_wire(Uv))
                                 .set("Uy", aux_wire(Uy))
+                                // the inputs
                                 .set("Uu", aux_wire(Uu)));
         }
+        // the request of the whole system
         const Json request =
             Json::object()
                 .set("op", "nonlinDASys.checkDecomposition")

@@ -27,8 +27,11 @@
 #include <algorithm>
 #include <cmath>
 #include <cstddef>
+#include <cstdint>
 #include <optional>
 #include <string>
+#include <utility>
+#include <variant>
 #include <vector>
 
 using namespace cora;
@@ -230,8 +233,7 @@ void decides(const System &S, const Vec &l, Form form, const alg::LinearVerify &
             check(r.verified && !r.falsification, at + ": verified");
             continue;
         }
-        // zonotope gives up at the first violation of its inner sets, which may take a varying
-        // input
+        // zonotope gives up at a first violation of its inner sets, which may take a varying input
         const bool must = !zonotope || (S.name != "input" && S.name != "growing, long");
         check(!r.verified && (!must || r.falsification.has_value()), at + ": falsified");
         if (!r.falsification) {
@@ -275,6 +277,7 @@ System aux_turn(const std::string &name, const Vec &c, const Vec &G, const Vec &
 std::vector<System> aux_systems() {
     const Vec box{0.1, 0.0, 0.0, 0.1}, none{0.0, 0.0};
     return {
+        // each system with its set, inputs and horizon
         aux_turn("state", {1.0, 0.5}, box, none, {0.0, 0.0}),
         aux_turn("input", {0.0, 0.0}, {0.0, 0.0}, {0.5, -0.25}, {0.5, 0.0, 0.25, 0.75}),
         aux_turn("both", {1.0, 0.0}, box, {0.2, 0.1}, {0.1, 0.0, 0.0, 0.1}),
@@ -286,6 +289,7 @@ std::vector<System> aux_systems() {
          {-1.0, 1.0, 0.0, 0.0, 0.0, -1.0, 1.0, 0.0, 0.0, 0.0, -1.0, 1.0, 0.5, 0.0, 0.0, -1.0},
          {0.0, 0.0, 0.0, 1.0},
          {1.0, -1.0, 0.0, 0.0, 0.0, 0.5, 0.0, -2.0},
+         // the systems of four states
          {1.0, 0.5, 0.0, -0.5},
          {0.1, 0.0, 0.1, 0.0, 0.0, 0.1, 0.0, 0.1},
          {0.3},
