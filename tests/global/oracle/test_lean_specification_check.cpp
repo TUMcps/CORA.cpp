@@ -183,6 +183,7 @@ void aux_reach_and_points() {
         {"a later set violates", "safeSet", 2.0, std::nullopt, false},
         {"every set holds", "safeSet", 3.0, std::nullopt, true},
         {"the last step violates", "safeSet", 2.0, TimeSpan{1.25, 1.4}, false},
+        {"only the last step of a window violates", "safeSet", 2.0, TimeSpan{0.75, 1.4}, false},
         {"the first step holds", "safeSet", 1.5, TimeSpan{0.0, 0.25}, true},
         {"an instant takes the time point", "safeSet", 1.2, TimeSpan{0.5, 0.5}, true},
         {"apart from an unsafe set", "unsafeSet", 2.875, std::nullopt, true},
