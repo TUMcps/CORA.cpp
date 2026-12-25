@@ -25,9 +25,11 @@
 
 #include <algorithm>
 #include <cmath>
+#include <cstddef>
 #include <cstdint>
-#include <limits>
+#include <cstdlib>
 #include <map>
+#include <new>
 #include <string>
 #include <vector>
 
@@ -37,6 +39,13 @@ using namespace cora::nn;
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
 namespace {
+
+/// Whether the memory that new gives holds the integer 1 in every eight bytes; as a double that is
+/// the least number above 0.
+bool &aux_fresh_ones() {
+    static bool ones = false;
+    return ones;
+}
 
 /// Of a result's statistics the count of the name, 0 if it is not there.
 double aux_stat(const NnVerifyResult &r, const std::string &name) {
@@ -103,13 +112,18 @@ void aux_check_cut(oracle::Random &rnd) {
                 "no slot and 2 generators are left");
 }
 
-/// A budget of a byte bounds the rows of three polytopes one by one: where memory ends in the
-/// second pass, the second row alone has no bound, and no form has its slopes.
+/// A budget of one row's pass (32 numbers per entry of the layers) bounds the rows of three
+/// polytopes one by one: where memory ends in the second pass, the second row alone has no bound,
+/// and no form has its slopes.
 void aux_check_rows(oracle::Random &rnd) {
     const Problem c = aux_problem(rnd, 3);
     NnVerifyOptions o = aux_crown_options();
     o.verified_margin = 1e3;
-    o.crown_bab_memory_budget = 1;
+    int64_t entries = 2;
+    for (const Layer &layer : c.nn.pairs().layers) {
+        entries += layer.outputs() + layer.work();
+    }
+    o.crown_bab_memory_budget = 8 * 32 * entries;
     o.affine_bab = true;
     std::vector<NnVerifyGuide> guides;
     priv_trace_guides(&guides);
@@ -125,8 +139,40 @@ void aux_check_rows(oracle::Random &rnd) {
     priv_inject_oom("crown_bab_bound", 4, 1);
     const NnVerifyResult slopes = c.nn.verify(c.p, 1e6, o);
     priv_inject_oom("crown_bab_bound", 0, 0);
-    test::check(aux_stat(slopes, "affine_bab_oom") == 1,
-                "memory ends in the second pass of the slopes");
+    test::check(aux_stat(slopes, "affine_bab_oom") == 1 &&
+                    slopes.stats.count("affine_bab_crossing") == 0,
+                "memory ends in the second pass of the slopes: no table");
+}
+
+/// The bounds of three roots, one pass each, in lists with room for four: what lies in the memory
+/// behind the third bound, a bound of polytope 1 above the margin, verifies nothing.
+void aux_check_behind(oracle::Random &rnd) {
+    int open = 0;
+    for (int trial = 0; trial < 20; ++trial) {
+        Problem c = aux_problem(rnd, 3);
+        c.p.b = c.p.b + 0.29;
+        NnVerifyOptions o = aux_crown_options();
+        o.crown_bab_root_steps = 0;
+        o.relu_bab_crown_rounds = 0;
+        o.crown_bab_memory_budget = 1;
+        o.verified_margin = 0;
+        std::vector<NnVerifyGuide> guides;
+        priv_trace_guides(&guides);
+        aux_fresh_ones() = true;
+        const NnVerifyResult r = c.nn.verify(c.p, 1e6, o);
+        aux_fresh_ones() = false;
+        priv_trace_guides(nullptr);
+        // the runs that bound all three roots, polytope 1 below the margin
+        if (guides.empty() || guides[0].root.size() != 3 || guides[0].root[1] > 0) {
+            continue;
+        }
+        ++open;
+        const auto verified = double(std::count_if(guides[0].root.begin(), guides[0].root.end(),
+                                                   [](double low) { return low > 0; }));
+        test::check(aux_stat(r, "crown_bab_roots_verified") == verified,
+                    "the roots verified are those of a bound above the margin");
+    }
+    test::check(open > 0, "a run leaves polytope 1 open at its root");
 }
 
 /// A root that fits at no size, on a batch of 2 generators without slots: the batch's net stays, so
@@ -194,17 +240,54 @@ void aux_check_look_ahead(oracle::Random &rnd) {
         const Problem c = aux_problem(rnd, 1);
         NnVerifyOptions o = aux_crown_options();
         o.crown_bab_fsb = 3;
+        o.crown_bab_witnesses = trial % 2; // no corner of an open node, or one
         priv_inject_oom("crown_bab_look_ahead", 0, int64_t(1) << 40);
         const NnVerifyResult r = aux_check_crown_run("no memory to look ahead", c.nn, c.p, o, seen);
         priv_inject_oom("crown_bab_look_ahead", 0, 0);
         nodes += aux_stat(r, "crown_bab_nodes");
+        test::check((aux_stat(r, "crown_bab_nodes") > 0) == (aux_stat(r, "crown_bab_depth") >= 1),
+                    "the depth of the nodes is in the statistics");
         test::check(aux_stat(r, "crown_bab_nodes") == 0 || aux_stat(r, "fallback_look_ahead") > 0,
                     "a look-ahead without memory is in the statistics");
     }
     test::check(nodes > 0, "the runs split neurons");
 }
 
+/// The look-ahead's two candidates of the root have four children, two a batch: its passes are the
+/// second and the third, and the fourth is the search's.
+void aux_check_children(oracle::Random &rnd) {
+    const Problem c = aux_problem(rnd, 1);
+    NnVerifyOptions o = aux_crown_options();
+    o.verified_margin = 1e3;
+    o.crown_bab_fsb = 2;
+    o.crown_bab_batch = 2;
+    for (const int64_t before : {1, 2, 3}) {
+        priv_inject_oom("crown_bab_bound", before, 1);
+        const NnVerifyResult r = c.nn.verify(c.p, 1e6, o);
+        priv_inject_oom("crown_bab_bound", 0, 0);
+        test::check(aux_stat(r, "fallback_look_ahead") == (before < 3 ? 1 : 0),
+                    "two passes of the look-ahead after the root's: memory ends in pass " +
+                        std::to_string(before + 1));
+    }
+}
+
 } // namespace
+
+// memory from new that holds ones where a test asks for it (elsewhere the checks hold as well)
+#if defined(__linux__)
+[[gnu::noinline]] void *operator new(std::size_t bytes) {
+    void *at = std::malloc(std::max<std::size_t>(bytes, 1));
+    if (!at) {
+        throw std::bad_alloc();
+    }
+    if (aux_fresh_ones()) {
+        std::fill_n(static_cast<std::int64_t *>(at), bytes / sizeof(std::int64_t), 1);
+    }
+    return at;
+}
+[[gnu::noinline]] void operator delete(void *at) noexcept { std::free(at); }
+[[gnu::noinline]] void operator delete(void *at, std::size_t) noexcept { std::free(at); }
+#endif
 
 
 // ===========================================  MAIN  =========================================== //
@@ -219,6 +302,8 @@ int main() {
         }
         test::run_case("the budgets cut", [&] { aux_check_cut(rnd); });
         test::run_case("rows of a pass", [&] { aux_check_rows(rnd); });
+        test::run_case("behind the bounds", [&] { aux_check_behind(rnd); });
+        test::run_case("the children of the look-ahead", [&] { aux_check_children(rnd); });
         test::run_case("the batch's net", [&] { aux_check_batch_net(rnd); });
         test::run_case("the margin", [&] { aux_check_margin(rnd); });
         test::run_case("products", [&] { aux_check_products(rnd); });

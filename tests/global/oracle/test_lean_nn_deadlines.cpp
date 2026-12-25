@@ -154,7 +154,8 @@ void aux_check_ascent(oracle::Random &rnd) {
         const std::string what = "the ascent of " + std::to_string(steps) + " steps";
         const End whole = ascent(steps, kInf, kInf);
         test::check(whole.steps == steps, what + ": the oracle's best bound");
-        // a pass reads the clock at each of its three layers
+        // a pass reads the clock at each of its three layers, a step once more and at each layer
+        test::check(whole.reads == 7 * steps + 3, what + ": no work after the last bound");
         int64_t last = -1;
         for (int64_t d = 1; d <= whole.reads + 1; ++d) {
             const std::string at = what + ", deadline " + std::to_string(d);
@@ -365,6 +366,7 @@ void aux_check_exact_passes(oracle::Random &rnd) {
     const std::map<std::string, double> all = counts;
     const auto node = int64_t(8 * (16 * double(entries) + 12 * all.at("crown_bab_crossing")));
     test::check(all.at("crown_bab_nodes") >= 8, "a search with batches of several nodes");
+    test::check(run(8 * node) == whole, "a budget of the whole batch takes no other pass");
     const int64_t halves = run(4 * node);
     test::check(counts == all, "the budget changes no number of the search");
     test::check(halves > whole, "a batch beyond the budget in float64 takes more passes");

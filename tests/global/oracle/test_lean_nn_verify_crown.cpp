@@ -335,6 +335,25 @@ void aux_check_search_dtype(oracle::Random &rnd) {
     }
 }
 
+/// The search's copy of a network: the maps of its residuals in the search's dtype too.
+void aux_check_residual_copy(oracle::Random &rnd) {
+    std::vector<Layer> layers = {{rnd.matrix(3, 3), rnd.point(3)},
+                                 {rnd.matrix(3, 3), rnd.point(3)}};
+    layers[1].residuals = {{-1, std::make_shared<const Layer>(Layer{rnd.matrix(3, 3), Tensor()})}};
+    const NeuralNetwork nn(cora::nn::detail::Pairs{}, layers,
+                           {Activation::relu, Activation::identity});
+    const ZonoNet net(nn, 1, 1, "singh", "length"), copy = priv_zono_net_to(net, DType::float32);
+    int maps = 0;
+    for (const std::vector<Residual> &residuals : copy.residuals) {
+        for (const Residual &residual : residuals) {
+            ++maps;
+            test::check(residual.map->dense().dtype() == DType::float32,
+                        "a residual's map in the search's dtype");
+        }
+    }
+    test::check(maps == 1, "the copy keeps the residual");
+}
+
 } // namespace
 
 
@@ -357,6 +376,7 @@ int main() {
             aux_check_empty_side();
         } else {
             aux_check_search_dtype(rnd);
+            aux_check_residual_copy(rnd);
         }
     });
     // a run of its own: its numbers do not move those of the cases above

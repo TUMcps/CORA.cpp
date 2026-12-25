@@ -336,6 +336,11 @@ Tensor aux_plain(const Tensor &t) { return t + 0.0; }
                         a.polytopes == b.polytopes,
                     at + ": the oracle's search");
         test::check(a.root == b.root, at + ": the oracle's bounds of the root");
+        // the slopes at which the nodes are bounded: a list per row of the polytope
+        for (const auto &rows : a.alpha) {
+            test::check(a.polytope < 0 || rows.size() == a.root.size(),
+                        at + ": slopes of each row, and of no other");
+        }
         test::check(a.bounds == b.bounds, at + ": the oracle's bounds of its " +
                                               std::to_string(b.bounds.size()) + " nodes, " +
                                               std::to_string(a.bounds.size()) + " in CORA.cpp");
