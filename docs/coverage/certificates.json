@@ -1,5 +1,5 @@
 {
- "coralean_commit": "be1a3d24d1f3c1ab767a342634fa3e5be30e65d4",
+ "coralean_commit": "5d76af25f21e83557c8d66b974de30248a41dfa4",
  "rule": "A test certifies a row (status oracle) only if the oracle operations the row depends on are proven: the CORALean definition an operation evaluates has a theorem that it is sound (encloses, exact, inner, or a sound verdict) that names it and covers the path the nearest run takes, or the operation computes nothing to prove (trivial, reviewed). What the script cannot establish is not certified. #641",
  "operations": {
   "atomicProposition.canBeFalse": {
@@ -4514,6 +4514,10 @@
     {
      "name": "CORALean.HybridAutomaton.reachSoundFloat_outer",
      "states": "encloses (outer)"
+    },
+    {
+     "name": "CORALean.HybridAutomaton.reachSoundFloat_verified",
+     "states": "sound verdict"
     },
     {
      "name": "CORALean.Location.IsTrajectory.reachFloat_outer",

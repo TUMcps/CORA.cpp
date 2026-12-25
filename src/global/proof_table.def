@@ -36,7 +36,7 @@
 #define PROOF_ALGORITHM(...)
 #endif
 
-PROOF_COMMIT("be1a3d24d1f3c1ab767a342634fa3e5be30e65d4")
+PROOF_COMMIT("5d76af25f21e83557c8d66b974de30248a41dfa4")
 
 // the oracle operations: name, status, reason, theorems, what a proven one is restricted to
 PROOF_OP(
@@ -763,8 +763,9 @@ PROOF_OP(
     "",
     "CORALean.HybridAutomaton.reachFloatChecked_eq_some;CORALean.HybridAutomaton.reachFloat_"
     "outer;CORALean.HybridAutomaton.reachSetExact_subset_reachFloat;CORALean.HybridAutomaton."
-    "reachSoundFloat_outer;CORALean.Location.IsTrajectory.reachFloat_outer;CORALean.Location."
-    "IsTrajectory.reachFloat_outer_window;CORALean.Location.reachFloatChecked_eq_some",
+    "reachSoundFloat_outer;CORALean.HybridAutomaton.reachSoundFloat_verified;CORALean.Location."
+    "IsTrajectory.reachFloat_outer;CORALean.Location.IsTrajectory.reachFloat_outer_window;"
+    "CORALean.Location.reachFloatChecked_eq_some",
     "")
 PROOF_OP(
     "hybridAutomaton.reachSoundNonlinear",
