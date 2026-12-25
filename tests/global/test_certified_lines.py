@@ -18,7 +18,7 @@ Exit code:
 
 # Authors:       Claude Opus 5.6
 # Written:       24-December-2026
-# Last update:   ---
+# Last update:   25-December-2026
 # Reviewed:      ---
 
 # -----------------------------------------  BEGIN CODE  ----------------------------------------- #
@@ -161,7 +161,13 @@ class CertifiedLines(unittest.TestCase):
     # a failed check before the time limit has noticed the error
     def test_the_outcome_of_a_replayed_test(self):
         cases = [("", 0, False, "passed"), ("FAIL: lower\n", 1, False, "failed"), ("", -9, True, "timeout"),
-                 ("a\nFAIL: lower\n", -9, True, "failed"), ("", -11, False, "failed"),
+                 ("a\nFAIL: lower\n", -9, True, "failed"), ("", -11, False, "crashed"),
+                 ("cannot open shared object file\n", 127, False, "no failed check"),
+                 # the oracle did not start, or died: also where a check prints it
+                 ("FAILED: CORACPP_REQUIRE_ORACLE is set, but it is off\n", 1, False, "no oracle"),
+                 ("what():  the oracle process ended without answering\n", -6, False, "no oracle"),
+                 ("FAIL: the oracle failed: no field c\n", 1, False, "no oracle"),
+                 ("FAIL: lower\nthe oracle failed: x\n", -6, False, "failed"),
                  # ended from outside, or out of memory
                  ("", -15, False, "timeout"), ("FAIL: std::bad_alloc\n", 1, False, "timeout"),
                  ("INTERNAL PANIC: out of memory\n", 1, False, "timeout"),

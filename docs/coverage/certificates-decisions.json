@@ -739,6 +739,17 @@
     "Location.calcBasisPcaFloat_zonoGirardMember_mem"
    ]
   },
+    "location.guardCut": {
+      "status": "proven",
+      "reason": "of a polytope guard the handler takes the parts of `Location.guardCutFloat`, per basis the cut set of `step_cutBasis` over the box of all sets; `Location.guardCutFloat_outer` gives that a state in one of the sets and in the guard lies in the answer",
+      "limits": "polytope guards (the op's cut of a level-set region is not covered by this theorem), zonoGirard only with an equality, the bases box and pca; the op replies the parts per basis, their join is CORA.cpp's; the constrained zonotopes that are boxed are replied as `cuts` and compared value for value, their boxes of certificates through conZonotope.intervalCert",
+      "lean": [
+        "Location.guardCutFloat"
+      ],
+      "theorems": [
+        "Location.guardCutFloat_outer"
+      ]
+    },
   "location.guardIntersect_conZonotope": {
    "status": "proven",
    "reason": "the handler runs `Location.guardIntersectPolytopeFloat`, `Location.guardIntersectPolytopeHFloat`; `Location.guardIntersectPolytopeFloat_outer`, `Location.guardIntersectPolytopeHFloat_outer` state what a sound result is",
@@ -2729,16 +2740,6 @@
    ],
    "theorems": [
     "Float.PolyZonotope.drawIds_fresh"
-   ]
-  },
-  "location.guardCut": {
-   "status": "proven",
-   "reason": "guardCutFloat_outer: every state of the bundles that is in the polytope guard is in every member of the cut, for any list of bases and any guard method; the constrained zonotopes that are boxed are replied too, and their boxes of certificates are compared through conZonotope.intervalCert",
-   "lean": [
-    "Location.guardCutFloat"
-   ],
-   "theorems": [
-    "Location.guardCutFloat_outer"
    ]
   },
   "nonlinDASys.checkDecomposition": {

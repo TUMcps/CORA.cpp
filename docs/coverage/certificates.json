@@ -9101,7 +9101,7 @@
     }
    ],
    "status": "proven",
-   "note": "guardCutFloat_outer: every state of the bundles that is in the polytope guard is in every member of the cut, for any list of bases and any guard method; the constrained zonotopes that are boxed are replied too, and their boxes of certificates are compared through conZonotope.intervalCert",
+   "note": "of a polytope guard the handler takes the parts of `Location.guardCutFloat`, per basis the cut set of `step_cutBasis` over the box of all sets; `Location.guardCutFloat_outer` gives that a state in one of the sets and in the guard lies in the answer",
    "tests": [
     "tests/global/oracle/test_lean_location_guard_intersect_polytope.cpp"
    ],

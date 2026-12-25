@@ -374,6 +374,7 @@ Box priv_slope(const NonlinearSys &sys, const Tensor &like, const Box &X,
     const std::vector<Range> J = priv_enclose(
         priv_model(sys).jacobian,
         priv_range_variables(Range(priv_column(like, x_star)), aux_point_of(like, u_star)));
+    priv_check_finite(J);
     // 3. its rows times the deviations of the states and of the inputs
     return aux_slope(J, X, U, x_star, u_star, sys.output_dim());
 }
@@ -383,6 +384,7 @@ Range priv_field_enclosure(const NonlinearSys &sys, const Range &x, const std::o
     const std::vector<Range> z = priv_range_variables(x, u);
     const std::vector<Range> F = priv_model(sys).rounded ? priv_enclose(sys.expressions(), z)
                                                          : Expr::enclose(sys.expressions(), z);
+    priv_check_finite(F);
     // 2. joined into a column
     return aux_column(F);
 }
@@ -394,7 +396,9 @@ Hessians priv_hessian_enclosure(const NonlinearSys &sys, const Range &x,
     const std::vector<Range> z = priv_range_variables(x, u);
     const std::vector<Range> ranges = priv_model(sys).rounded ? priv_enclose(aux_nonzero(H), z)
                                                               : Expr::enclose(aux_nonzero(H), z);
-    // 2. one entry per expression, none for a zero
+    // 2. which must be finite
+    priv_check_finite(ranges);
+    // 3. one entry per expression, none for a zero
     return aux_spread(H, ranges);
 }
 
@@ -403,6 +407,7 @@ Jacobians priv_jacobians(const NonlinearSys &sys, const Tensor &x, const std::op
     const std::optional<Range> u_point = aux_point(u);
     const std::vector<Range> J = priv_enclose(
         priv_model(sys).jacobian, priv_range_variables(Range(x.expand_dims(-1)), u_point));
+    priv_check_finite(J);
     // 2. the midpoints: by the states, then by the inputs
     const int64_t n = sys.dim(), m = sys.input_dim(), r = sys.output_dim();
     return {aux_midpoints(J, n + m, 0, r, n, x), aux_midpoints(J, n + m, n, r, m, x), Tensor()};

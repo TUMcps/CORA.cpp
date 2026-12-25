@@ -233,7 +233,7 @@ void decides(const System &S, const Vec &l, Form form, const alg::LinearVerify &
             check(r.verified && !r.falsification, at + ": verified");
             continue;
         }
-        // zonotope gives up at a first violation of its inner sets, which may take a varying input
+        // zonotope gives up at the first inner violation, which may take a varying input
         const bool must = !zonotope || (S.name != "input" && S.name != "growing, long");
         check(!r.verified && (!must || r.falsification.has_value()), at + ": falsified");
         if (!r.falsification) {
@@ -273,6 +273,7 @@ System aux_turn(const std::string &name, const Vec &c, const Vec &G, const Vec &
             2.0};
 }
 
+// clang-format off
 /// Two states moved by the state, the input or both, four states and a growing one.
 std::vector<System> aux_systems() {
     const Vec box{0.1, 0.0, 0.0, 0.1}, none{0.0, 0.0};
@@ -309,6 +310,7 @@ std::vector<System> aux_systems() {
          8.0},
     };
 }
+// clang-format on
 
 /// Every system, every algorithm and form, on two rows of the output.
 void margins() {

@@ -277,6 +277,14 @@ std::string aux_message(const PartialOperation &p, double lo, double hi, int64_t
     return text.str();
 }
 
+/// The message where a range of the dynamics or of a derivative is not finite.
+std::string aux_overflow_message(double lo, double hi) {
+    std::ostringstream text;
+    text << "over a box of the run the dynamics or a derivative overflows: its range is [" << lo
+         << ", " << hi << "]; lower t_final or the time_step, or start from a smaller set";
+    return text.str();
+}
+
 
 // The check ---------------------------------------------------------------------------------------
 
@@ -311,6 +319,16 @@ void aux_check_boxes(const std::vector<PartialOperation> &operations, const Tens
         return Range(priv_column(like, b.lo), priv_column(like, b.hi));
     };
     aux_check_ranges(operations, range(x), u ? std::optional<Range>(range(*u)) : std::nullopt, n);
+}
+
+/// Raises unless both ends of the range are finite.
+void aux_check_finite(const Range &r) {
+    const Vec lo = r.lo.data(), hi = r.hi.data();
+    for (std::size_t i = 0; i < lo.size(); ++i) {
+        if (!std::isfinite(lo[i]) || !std::isfinite(hi[i])) {
+            CORA_FAIL(Error::reach_set_explosion, aux_overflow_message(lo[i], hi[i]));
+        }
+    }
 }
 
 /// The box of U joined with its center, none without inputs (m = 0).
@@ -381,6 +399,22 @@ void priv_check_domain(const NonlinearSys &sys, const Tensor &like, const Box &x
                        const std::optional<Box> &u) {
     // 1. without a partial operation every box is regular: no ranges are built
     aux_check_boxes(priv_model(sys).partial, like, x, u, sys.dim());
+}
+
+void priv_check_finite(const std::vector<Range> &ranges) {
+    // 1. every range
+    for (const Range &r : ranges) {
+        aux_check_finite(r);
+    }
+}
+
+void priv_check_finite(const Hessians &ranges) {
+    // 1. every entry that is not the constant 0
+    for (const std::optional<Range> &r : ranges) {
+        if (r) {
+            aux_check_finite(*r);
+        }
+    }
 }
 
 void priv_check_twice_derivable(const NonlinearSys &sys, const Range &x,
