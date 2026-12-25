@@ -155,6 +155,31 @@ void nothing_measured() {
           "isconform: every measured output NaN raises");
 }
 
+/// A point with one of two outputs not measured: the measured one is still checked.
+void one_output_missing() {
+    const Tensor I = Tensor::eye(2), zero = test::vec({0.0, 0.0});
+    const LinearSysDT sys(I * 0.5, Tensor({{1.0}, {0.0}}), zero, I, Tensor({{0.0}, {0.0}}), zero, I,
+                          I, 0.1);
+    ReachProblem<> sets;
+    sets.initial_set = Zonotope(zero, I * 0.1);
+    sets.input_set = Zonotope(test::vec({0.0}), Tensor({{0.1}}));
+    sets.disturbance_set = Zonotope(zero, I * 0.01);
+    sets.noise_set = Zonotope(zero, I * 0.01);
+    // one test case of three points at rest, but for the outputs (first, second) of the second one
+    const auto conform = [&](double first, double second) {
+        const std::vector<double> y{0.0, 0.0, first, second, 0.0, 0.0};
+        const Trajectory suite(Tensor::zeros({1, 3, 1}), Tensor::zeros({1, 1, 1, 2}),
+                               Tensor::from_data(y, {1, 1, 3, 2}), {}, 0.1);
+        const bool brute = sys.isconform(suite, sets, alg::IsconformBruteForce{}).conform;
+        check(sys.isconform(suite, sets).conform == brute, "isconform: dyn as brute force");
+        return brute;
+    };
+    const double nan = std::numeric_limits<double>::quiet_NaN();
+    check(conform(0.0, 0.0) && conform(nan, 0.0) && conform(0.0, nan) && conform(nan, nan),
+          "isconform: an output not measured excuses itself");
+    check(!conform(nan, 50.0) && !conform(50.0, nan), "isconform: and not the other output");
+}
+
 } // namespace
 
 
@@ -167,6 +192,7 @@ int main() {
     });
     by_name();
     nothing_measured();
+    one_output_missing();
     return test::finish("linearSysDT isconform brute force");
 }
 
