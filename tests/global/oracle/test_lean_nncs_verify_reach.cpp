@@ -9,9 +9,9 @@
 // either rule. The times are powers of two, so that the steps and periods are exact. Falsification
 // is no verdict of CORALean's and is not compared (test_lean_nncs_verify).
 
-// Authors:       Claude Sonnet 5.6
+// Authors:       Claude Sonnet 5.6, Claude Opus 5.6
 // Written:       23-December-2026
-// Last update:   ---
+// Last update:   25-December-2026
 // Reviewed:      ---
 
 // ORACLE: contDynamics/@neurNetContrSys/verify.m
@@ -160,6 +160,37 @@ Verdict aux_compare(const std::string &what, const Set &X0, const std::vector<Bo
     return mine.verdict;
 }
 
+/// Bounds at one instant, a time of the grid, that the set there keeps and the set one step before
+/// (at the start: after) does not, or the reverse: the set at the instant alone decides.
+template <class Set>
+void aux_instants(const std::string &kind, const Set &X0) {
+    const NeurNetContrSys sys(fixture::plant(), fixture::network(), kPeriod);
+    const auto R = sys.reach(X0, fixture::U(), kHorizon, aux_options());
+    // the largest value of x_d over the set at the time j kStep
+    const auto top = [&](std::size_t j, std::size_t d) {
+        return R.time_point[j].interval().sup().data()[d];
+    };
+    const std::size_t last = R.time_point.size() - 1;
+    test::check(last == std::size_t(kHorizon / kStep), kind + ": the times of the grid");
+    bool falls = false, rises = false;
+    for (const std::size_t d : {0, 1}) {
+        // the start, the end of the first step, of the first period and of the horizon
+        for (const std::size_t j : {std::size_t(0), std::size_t(1), std::size_t(4), last}) {
+            const double here = top(j, d), other = top(j == 0 ? 1 : j - 1, d),
+                         at = double(j) * kStep;
+            // half way to a larger value, just below a value that is larger itself
+            const double c = here + (here < other ? 0.5 : 0x1p-6) * (other - here);
+            const std::string what =
+                "x" + std::to_string(d + 1) + " at " + std::to_string(at) + " " + kind;
+            const Verdict v = aux_compare(what, X0, {{int64_t(d), c, false, std::pair{at, at}}});
+            test::check((v == Verdict::verified) == (here < other), what + ": this set decides");
+            falls = falls || (j > 0 && here < other);
+            rises = rises || (j > 0 && here > other && v == Verdict::unknown);
+        }
+    }
+    test::check(falls && rises, kind + ": a bound that begins to hold and one that ends");
+}
+
 /// The bounds on one kind of initial set: that hold or not, with windows and splits.
 template <class Set>
 void aux_cases(const std::string &kind, const Set &X0) {
@@ -195,6 +226,7 @@ void aux_cases(const std::string &kind, const Set &X0) {
         }
     }
     test::check(split_seen == 2, kind + ": two bounds that only a split can show");
+    aux_instants(kind, X0);
 }
 
 } // namespace
