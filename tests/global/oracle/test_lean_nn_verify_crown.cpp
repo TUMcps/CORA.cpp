@@ -335,7 +335,8 @@ void aux_check_search_dtype(oracle::Random &rnd) {
     }
 }
 
-/// The search's copy of a network: the maps of its residuals in the search's dtype too.
+/// The search's copies: a network's maps of its residuals, and every bound, in the search's dtype
+/// (these checks have no oracle number).
 void aux_check_residual_copy(oracle::Random &rnd) {
     std::vector<Layer> layers = {{rnd.matrix(3, 3), rnd.point(3)},
                                  {rnd.matrix(3, 3), rnd.point(3)}};
@@ -352,6 +353,10 @@ void aux_check_residual_copy(oracle::Random &rnd) {
         }
     }
     test::check(maps == 1, "the copy keeps the residual");
+    const ZonoBounds bounds{{rnd.matrix(1, 3)}, {rnd.matrix(1, 3)}};
+    const ZonoBounds narrow = priv_bounds_to(bounds, DType::float32);
+    test::check(narrow.l[0].dtype() == DType::float32 && narrow.u[0].dtype() == DType::float32,
+                "the bounds in the search's dtype");
 }
 
 } // namespace

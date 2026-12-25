@@ -59,11 +59,10 @@ void aux_tune_planes(const ZonoNet &net, const Tensor &x, int64_t K, const Tenso
     Tensor best;
     for (int64_t t = 0; t <= o.product_steps; ++t) {
         // one root pass at these planes and slopes; each row keeps the planes of its best bound
-        Tensor g_a1;
         std::vector<Tensor> gm, gs;
         const bool more = t < o.product_steps && !late();
-        const Tensor value = pass(mix, side, a1[0], more ? &g_a1 : nullptr, more ? &gm : nullptr,
-                                  more ? &gs : nullptr);
+        const auto [value, g_a1] =
+            pass(mix, side, a1[0], more ? &gm : nullptr, more ? &gs : nullptr);
         const Tensor up = best.defined() ? value.greater(best).reshape({1, K, 1}) : Tensor();
         if (t == 0) {
             stats["crown_bab_planes_before"] = value.max(1).item();

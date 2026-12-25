@@ -96,7 +96,8 @@ CrossingSpace aux_space(const ZonoPropagation &out, const ZonoNet &net, const Zo
     CrossingSpace s;
     s.pos.resize(net.W.size());
     s.idx.resize(net.W.size());
-    std::vector<Tensor> ls, us;
+    // (none: bounds of no neuron)
+    std::vector<Tensor> ls{net.b.back().zeros_like({0})}, us = ls;
     // per ReLU layer the neurons crossing 0 at its bounds, numbered in order
     for (const ZonoLayerRecord &rec : out.layers) {
         const auto k = std::size_t(rec.index);
@@ -130,10 +131,8 @@ CrossingSpace aux_space(const ZonoPropagation &out, const ZonoNet &net, const Zo
             }
         }
     }
-    if (!ls.empty()) {
-        s.l = Tensor::concat(ls, 0);
-        s.u = Tensor::concat(us, 0);
-    }
+    s.l = Tensor::concat(ls, 0);
+    s.u = Tensor::concat(us, 0);
     return s;
 }
 
@@ -287,11 +286,8 @@ class CrownBab {
     Tensor root_slopes() const {
         // CROWN's lower slopes: 1 where u > -l
         const int64_t U = space_.U;
-        return U > 0 ? space_.u.greater(space_.l.negative())
-                               .reshape({1, 1, U})
-                               .broadcast_to({1, K_, U}) +
-                           0.0
-                     : x_.zeros_like({1, K_, 0});
+        return space_.u.greater(space_.l.negative()).reshape({1, 1, U}).broadcast_to({1, K_, U}) +
+               0.0;
     }
 
     const ZonoNet &net_;
@@ -350,17 +346,13 @@ void CrownBab::tune_planes() const {
     const Tensor S = root_nodes(), beta = root_slopes() * 0.0;
     const std::vector<Tensor> signs = aux_expand(space_, S);
     const auto pass = [&](const std::vector<Tensor> &mix, const std::vector<Tensor> &side,
-                          const Tensor &slopes, Tensor *g_slopes, std::vector<Tensor> *gm,
-                          std::vector<Tensor> *gs) {
+                          const Tensor &slopes, std::vector<Tensor> *gm, std::vector<Tensor> *gs) {
         mix_ = mix;
         side_ = side;
-        std::vector<Tensor> ga;
-        const Tensor value = evaluate(exact_, signs, slopes, beta, g_slopes ? &ga : nullptr,
-                                      nullptr, nullptr, nullptr, gm, gs);
-        if (g_slopes) {
-            *g_slopes = aux_gather(space_, ga, slopes);
-        }
-        return value;
+        std::vector<Tensor> ga(net_.W.size());
+        const Tensor value = evaluate(exact_, signs, slopes, beta, gm ? &ga : nullptr, nullptr,
+                                      nullptr, nullptr, gm, gs);
+        return std::pair{value, aux_gather(space_, ga, slopes)};
     };
     priv_tune_planes(
         net_, x_, K_, root_slopes(), o_, [&] { return late(); }, pass, mix_, side_, stats_);
