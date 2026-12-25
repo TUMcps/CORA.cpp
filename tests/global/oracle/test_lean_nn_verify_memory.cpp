@@ -665,26 +665,46 @@ void aux_check_ends() {
     all.relu_bab_init_gens = 4;
     all.memory_budget = all.batch_memory_budget = all.relu_bab_memory_budget = kAll;
     all.max_verif_iter = 2;
-    const std::string status = nn.verify(p, 1e6, all).status;
-    // the budgets of one byte
-    NnVerifyOptions set = all, pass = all, root = all;
-    set.refinement_method = "zonotack";
-    set.num_init_gens = 4;
+    std::map<std::string, int> seen;
+    // a set of a byte: no slot and one generator, the oracle's run at these
+    NnVerifyOptions set = aux_options();
+    set.input_split_heuristic = set.input_generator_heuristic = "zono-norm-gradient";
+    set.approx_error_order = "length";
+    set.max_verif_iter = 2;
+    set.batch_memory_budget = kAll;
+    NnVerifyOptions least = set;
+    least.num_init_gens = 1;
+    least.num_approx_err = 0;
     set.memory_budget = 1;
+    {
+        const oracle::Watchdog guard("a set of a byte");
+        nn.verify(p, 1e6, set);
+    }
+    aux_check_run("a set of a byte", nn, p, set, &least);
+    // a pass and a root of a byte: one generator, the oracle's run at that
+    NnVerifyOptions pass = all, root = all, one = all;
     pass.batch_memory_budget = 1;
     root.relu_bab_memory_budget = 1;
+    one.relu_bab_init_gens = 1;
     for (const auto &[what, o] : std::map<std::string, NnVerifyOptions>{
-             {"a set of a byte", set}, {"a pass of a byte", pass}, {"a root of a byte", root}}) {
-        const oracle::Watchdog guard(what);
-        const NnVerifyResult r = nn.verify(p, 1e6, o);
-        test::check(r.status == "unknown" || r.status == status, what + ": no other verdict");
+             {"a pass of a byte", pass}, {"a root of a byte", root}}) {
+        {
+            const oracle::Watchdog guard(what);
+            nn.verify(p, 1e6, o);
+        }
+        aux_check_crown_run(what, nn, p, o, seen, &one);
     }
-    // no memory for any pass over the rows of the two roots
+    // no memory for any pass over the rows of the two roots: open, as at the oracle's margin
+    all.verified_margin = 1e3;
+    all.crown_bab_steps = all.crown_bab_root_steps = 0;
+    aux_check_crown_run("two roots at a margin out of reach", nn, p, all, seen);
     const oracle::Watchdog guard("roots out of memory");
     priv_inject_oom("crown_bab_roots", 0, int64_t(1) << 40);
     const NnVerifyResult r = nn.verify(p, 1e6, all);
     priv_inject_oom("crown_bab_roots", 0, 0);
     test::check(aux_stat(r, "crown_bab_oom") >= 3, "roots out of memory: both rows, then one each");
+    test::check(r.status == "unknown" && seen["unknown"] > 0,
+                "roots out of memory: the verdict is the oracle's unknown");
 }
 
 } // namespace

@@ -36,6 +36,7 @@
 #include <cstddef>
 #include <cstdint>
 #include <limits>
+#include <map>
 #include <string>
 #include <vector>
 
@@ -593,6 +594,39 @@ void aux_check_mixes(oracle::Random &rnd, const Chain &c) {
     oracle::check("undefined mixes", pass(std::vector<Tensor>(L)), line);
 }
 
+/// crown-bab's roots of the rows: without steps on the products' planes the oracle's bounds at the
+/// set's lines, with steps the bounds at the planes, below every sample (no oracle number).
+void aux_check_planes(oracle::Random &rnd, const Chain &c) {
+    ZonoBounds bounds;
+    bounds.l.resize(c.act.size());
+    bounds.u.resize(c.act.size());
+    std::size_t next = 0;
+    for (std::size_t k = 0; k < c.act.size(); ++k) {
+        if (c.act[k] != Activation::identity) {
+            bounds.l[k] = c.out.layers[next].l;
+            bounds.u[k] = c.out.layers[next++].u;
+        }
+    }
+    // the rows' least values on points of the interval
+    const NeuralNetwork nn(cora::nn::detail::Pairs{}, c.layers, c.act);
+    const Tensor t = rnd.matrix(200, 3).maximum(-1.0).minimum(1.0);
+    const Tensor y = nn.evaluate(c.x + c.r.multiply(t)).matmul(c.rows.matrix_transpose());
+    const Tensor least = y.negative().max(0).negative(), line = aux_lower(c, 0, false, c.rows);
+    CrownBabOptions o;
+    o.root_steps = 0;
+    o.margin = 1e3;
+    const auto roots = [&](int64_t steps) {
+        o.product_steps = steps;
+        std::map<std::string, double> stats;
+        return priv_crown_bab_roots(c.out, c.net, bounds, c.x, c.r, c.rows,
+                                    c.x.zeros_like({c.rows.shape()[0]}), o, stats);
+    };
+    oracle::check("roots without steps on the planes", aux_zero(roots(0)), aux_zero(line));
+    const Tensor stepped = roots(3);
+    test::check(stepped.not_equal(line).sum().item() > 0, "the planes change the roots");
+    test::check(stepped.less_equal(least).all(0).item() == 1, "the planes' bounds hold");
+}
+
 
 // The refusals ------------------------------------------------------------------------------------
 
@@ -648,6 +682,10 @@ int main() {
         for (const std::string kinds : {"pp", "prp", "ipi"}) {
             test::run_case("the mixes of " + kinds,
                            [&] { aux_check_mixes(rnd, aux_chain(rnd, kinds, 1)); });
+        }
+        for (const std::string kinds : {"pp", "prp", "rpr"}) {
+            test::run_case("the roots of " + kinds,
+                           [&] { aux_check_planes(rnd, aux_chain(rnd, kinds, 1)); });
         }
     });
     oracle::run("neuralNetwork.crownBounds", [&](oracle::Random &rnd) {

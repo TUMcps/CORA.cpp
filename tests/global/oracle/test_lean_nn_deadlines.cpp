@@ -264,6 +264,112 @@ void aux_check_searches(oracle::Random &rnd) {
     aux_check_timeouts("naive", nn, p, o, "unsat");
 }
 
+/// crown-bab's search of one polytope within its own deadline and the net's: past either it is
+/// open, though the property holds.
+void aux_check_two_deadlines(oracle::Random &rnd) {
+    const NeuralNetwork nn = aux_net(rnd, {2, 4, 3}, 0.8);
+    const Tensor x = rnd.matrix(1, 2) * 0.5, r = x.full_like({1, 2}, 0.5), row({{1, 0, 0}});
+    ZonoNet net(nn, kInf, kInf, "singh", "length");
+    const ZonoInput in = net.input_zonotope(x, r);
+    const ZonoPropagation out = net.forward(in.c, in.dr, in.G, Tensor(), nullptr, true);
+    ZonoBounds bounds;
+    bounds.l = {out.layers[0].l, Tensor()};
+    bounds.u = {out.layers[0].u, Tensor()};
+    // the row's bound over the whole box, and an offset that only the splits can prove
+    CrownBabOptions o;
+    o.root_steps = 0;
+    std::map<std::string, double> stats;
+    const Tensor root =
+        priv_crown_bab_roots(out, net, bounds, x, r, row, x.zeros_like({1}), o, stats);
+    const auto search = [&](double own, double its) {
+        o.deadline = own;
+        net.deadline = its;
+        return priv_crown_bab(
+            out, net, bounds, x, r, row, root + 1e-6, o, [](const Tensor &) { return false; },
+            stats);
+    };
+    test::check(search(kInf, kInf) == 1, "in time the search proves the row");
+    test::check(search(-kInf, kInf) == 0, "past its own deadline the search is open");
+}
+
+/// Each round of CROWN's bounds in the check reads the clock as often as the one before.
+void aux_check_rounds(oracle::Random &rnd) {
+    const NeuralNetwork nn = aux_net(rnd, {2, 4, 4, 3}, 0.8);
+    const NnProperty p = aux_property(rnd, 2, 3, 1, 0.5, 1, 0.0);
+    NnVerifyOptions o = aux_options();
+    o.falsification_method = "center";
+    o.verified_margin = 1e3;
+    o.max_verif_iter = 1;
+    o.check_crown_iterations = 1;
+    const auto reads = [&](int64_t rounds) {
+        o.check_crown_rounds = rounds;
+        const test::StepClock clock;
+        nn.verify(p, 1e6, o);
+        return clock.reads();
+    };
+    const int64_t none = reads(0), one = reads(1), two = reads(2);
+    test::check(one > none && two - one == one - none,
+                "as many rounds of CROWN's bounds in the check as asked for");
+}
+
+/// One candidate leaves nothing to look ahead for: no pass more than without the look-ahead.
+void aux_check_one_candidate(oracle::Random &rnd) {
+    const NeuralNetwork nn = aux_net(rnd, {2, 4, 4, 3}, 0.8);
+    NnProperty p = aux_property(rnd, 2, 3, 1, 0.5, 1, 0.0);
+    p.b = p.b.full_like(p.b.shape(), aux_least_row(rnd, nn, p) - 0.05);
+    NnVerifyOptions o = aux_options();
+    o.bounding_method = "zonotope-alpha";
+    o.refinement_method = "crown-bab";
+    o.falsification_method = "center";
+    o.crown_bab_steps = o.crown_bab_root_steps = 1;
+    const auto reads = [&](int64_t candidates) {
+        o.crown_bab_fsb = candidates;
+        const test::StepClock clock;
+        const NnVerifyResult r = nn.verify(p, 1e6, o);
+        test::check(r.stats.at("crown_bab_nodes") > 0, "a search that splits");
+        return clock.reads();
+    };
+    const int64_t none = reads(0);
+    test::check(reads(1) == none, "one candidate takes no pass");
+    test::check(reads(2) > none, "two candidates take passes");
+}
+
+/// The nodes that the record's passes hold: where the steps in float32 bound a batch at once, a
+/// budget of half of it gives two passes on the record, which read the clock more often than one.
+void aux_check_exact_passes(oracle::Random &rnd) {
+    const NeuralNetwork nn = aux_net(rnd, {2, 4, 4, 3}, 0.8);
+    NnProperty p = aux_property(rnd, 2, 3, 1, 0.5, 1, 0.0);
+    p.b = p.b.full_like(p.b.shape(), aux_least_row(rnd, nn, p) - 0.02);
+    NnVerifyOptions o = aux_options();
+    o.bounding_method = "zonotope-alpha";
+    o.refinement_method = "crown-bab";
+    o.falsification_method = "center";
+    o.dtype = DType::float32;
+    o.crown_bab_search = true;
+    o.crown_bab_steps = o.crown_bab_root_steps = 1;
+    o.crown_bab_batch = 8;
+    // the bytes of a node in float64: 16 per entry of the layers, 12 per crossing neuron
+    int64_t entries = 2;
+    for (const Layer &layer : nn.pairs().layers) {
+        entries += layer.outputs() + layer.work();
+    }
+    std::map<std::string, double> counts;
+    const auto run = [&](int64_t bytes) {
+        o.crown_bab_memory_budget = bytes;
+        const test::StepClock clock;
+        const NnVerifyResult r = nn.verify(p, 1e6, o);
+        counts = aux_counts(r);
+        return clock.reads();
+    };
+    const int64_t whole = run(int64_t(1) << 30);
+    const std::map<std::string, double> all = counts;
+    const auto node = int64_t(8 * (16 * double(entries) + 12 * all.at("crown_bab_crossing")));
+    test::check(all.at("crown_bab_nodes") >= 8, "a search with batches of several nodes");
+    const int64_t halves = run(4 * node);
+    test::check(counts == all, "the budget changes no number of the search");
+    test::check(halves > whole, "a batch beyond the budget in float64 takes more passes");
+}
+
 } // namespace
 
 
@@ -288,6 +394,11 @@ int main() {
     oracle::run("neuralNetwork.verifyCrownBab", [&](oracle::Random &rnd) {
         if (oracle::pass() == "lean") {
             aux_check_searches(rnd);
+            aux_check_two_deadlines(rnd);
+            aux_check_rounds(rnd);
+            aux_check_one_candidate(rnd);
+        } else {
+            aux_check_exact_passes(rnd);
         }
     });
     return test::finish("the deadlines at every read of the clock");
@@ -298,7 +409,8 @@ int main() {
 #include <iostream>
 
 int main() {
-    std::cerr << "skipped: the clock of the C library is replaced on Linux only\n";
+    std::cerr
+        << "test_lean_nn_deadlines skipped: the clock of the C library is replaced on Linux only\n";
     return 0;
 }
 

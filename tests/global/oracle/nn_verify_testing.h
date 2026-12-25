@@ -514,6 +514,18 @@ Tensor aux_plain(const Tensor &t) { return t + 0.0; }
                             " is the number at the oracle's bounds " + std::to_string(crossing));
         }
     }
+    // the crossing neurons before CROWN's rounds, at the oracle's bounds of the zonotope
+    if (theirs.layer_bounds.size() == 1 && o.relu_bab_crown_rounds > 0) {
+        const NnLayerBounds &at = theirs.layer_bounds[0];
+        double before = 0;
+        for (std::size_t k = 0; k < at.zonotope_l.size(); ++k) {
+            before += (priv_crossing(at.zonotope_l[k], at.zonotope_u[k]) + 0.0).sum().item();
+        }
+        test::check(mine.stats.count("relu_bab_crown_crossing_before") == 0 ||
+                        stat("relu_bab_crown_crossing_before") == before,
+                    what + ": the crossing neurons before the rounds, the oracle's " +
+                        std::to_string(before));
+    }
     // the least root of the affine forms among the oracle's searches
     double affine = INFINITY;
     for (const NnVerifyGuide &g : theirs.searches) {
