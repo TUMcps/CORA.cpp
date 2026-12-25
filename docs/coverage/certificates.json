@@ -9423,6 +9423,26 @@
     "specification/specification/specification"
    ]
   },
+  "neurNetContrSys.falsifyReach": {
+   "handler": "src/CORALean/Examples/Oracle/Ops/NeurNetContrSysOps.lean: handleNeurNetContrSysOp",
+   "lean": [
+    "NeurNetContrSys.falsifyTreesFloat"
+   ],
+   "theorems": [
+    {
+     "name": "CORALean.NeurNetContrSys.falsifyTreesFloat_sound",
+     "states": "sound verdict"
+    }
+   ],
+   "status": "proven",
+   "note": "the handler checks that `x0` lies in the initial box and runs `NeurNetContrSys.falsifyTreesFloat` from it; `falsifyTreesFloat_sound` gives for every time it returns a run of the loop from `x0` under `u` that violates a specification active then",
+   "tests": [
+    "tests/global/oracle/test_lean_nncs_falsify.cpp"
+   ],
+   "rows": [
+    "coracpp/neurNetContrSys/falsify"
+   ]
+  },
   "neurNetContrSys.reach": {
    "handler": "src/CORALean/Examples/Oracle/Ops/NeurNetContrSysOps.lean: handleNeurNetContrSysOp",
    "lean": [
@@ -25717,6 +25737,20 @@
     "nn/layers/nnSigmoidLayer": {
      "ops": [
       "nnLayer.relaxation"
+     ],
+     "certified": true
+    }
+   }
+  },
+  "tests/global/oracle/test_lean_nncs_falsify.cpp": {
+   "ops": [
+    "neurNetContrSys.falsifyReach"
+   ],
+   "certified": true,
+   "rows": {
+    "coracpp/neurNetContrSys/falsify": {
+     "ops": [
+      "neurNetContrSys.falsifyReach"
      ],
      "certified": true
     }

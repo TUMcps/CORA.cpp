@@ -1463,6 +1463,16 @@ PROOF_OP(
     "CORALean.NeurNetContrSys.checkReachFloat_sound",
     "")
 PROOF_OP(
+    "neurNetContrSys.falsifyReach",
+    proven,
+    "",
+    "CORALean.NeurNetContrSys.falsifyTreesFloat_sound",
+    "zonotope sets, alg lin with the error loop, tensor order 2; the sampling time is the sum "
+    "of the step sizes of a period and times are those exact sums; specifications are "
+    "halfspace polytopes of the kinds safeSet, unsafeSet, invariant (no level sets, no "
+    "unions), an unsafe set without equalities; dynamics as neurNetContrSys.reach; one "
+    "violating step end per call, none says nothing")
+PROOF_OP(
     "neurNetContrSys.reach",
     proven,
     "",
@@ -4669,6 +4679,7 @@ PROOF_ROW(
 PROOF_ROW("coracpp/location/defect", "", "location.guardIntersect_zonoGirard", "")
 PROOF_ROW("coracpp/location/guard_test", "", "polytope.isIntersecting", "")
 PROOF_ROW("coracpp/matZonotope/expm_one_param_terms", "", "matZonotope.expmOneParamSeries", "")
+PROOF_ROW("coracpp/neurNetContrSys/falsify", "", "neurNetContrSys.falsifyReach", "")
 PROOF_ROW("coracpp/neurNetContrSys/reach_poly", "", "neurNetContrSys.reachPoly", "")
 PROOF_ROW("coracpp/neurNetContrSys/time_grid", "", "neurNetContrSys.reach", "")
 PROOF_ROW(
@@ -4855,6 +4866,7 @@ PROOF_ROW(
     "",
     "hybridAutomaton.reach hybridAutomaton.reachSound hybridAutomaton.reachSoundNonlinear "
     "hybridAutomaton.reachSoundPoly",
+    "the sets, not whether the specifications hold; no automaton with an instant transition; "
     "with check_flow on, the runs that stay a positive time in a location before they jump (a "
     "jump at the moment of entry is left out); the queue loop up to one step before the horizon")
 PROOF_ROW(
@@ -6682,6 +6694,12 @@ PROOF_FILE(
 PROOF_FILE(
     "src/dynamics/neur_net_contr_sys/private/priv_closed_loop.h",
     "contDynamics/neurNetContrSys/reach coracpp/neurNetContrSys/reach_poly")
+PROOF_FILE(
+    "src/dynamics/neur_net_contr_sys/private/priv_confirmed.cpp",
+    "coracpp/neurNetContrSys/falsify")
+PROOF_FILE(
+    "src/dynamics/neur_net_contr_sys/private/priv_confirmed.h",
+    "coracpp/neurNetContrSys/falsify")
 PROOF_FILE(
     "src/dynamics/neur_net_contr_sys/private/priv_falsify.cpp",
     "coracpp/neurNetContrSys/falsify_runs")

@@ -70,7 +70,23 @@ void verify_decides(const std::string &b) {
                                                    {Specification::safe_set(never)}, 10, rng);
     check(falsified.verdict == Verdict::falsified && falsified.violating_start.has_value(),
           b + ": falsified with the start of a run");
-    check(falsified.violation_time == 0.0, b + ": violated at the start");
+    // the reach from the start shows it at the end of the first step
+    check(falsified.violation_time == 0.025, b + ": violated at the first step end");
+    // only a step end in the window shows a violation: none at the instant 0
+    const TimedSpecification at_start{Specification::safe_set(never),
+                                      std::pair<double, double>{0.0, 0.0}};
+    check(sys.verify(X0(), U(), 0.5, options(), at_start, 10, rng).verdict != Verdict::falsified,
+          b + ": no step end at 0");
+    // an uncovered specification, alone or beside a covered one: violated at the sample's time
+    const Specification custom =
+        Specification::custom([](const ContSet &S) { return S.interval().sup().data()[0] <= 1.0; });
+    for (const TimedSpecifications &specs :
+         {TimedSpecifications{{custom}}, TimedSpecifications{safe, {custom}}}) {
+        const ClosedLoopVerdict v = sys.verify(X0(), U(), 0.5, options(), specs, 10, rng);
+        check(v.verdict == Verdict::falsified && v.violation_time == 0.0 &&
+                  v.violating_start.has_value(),
+              b + ": a custom specification is violated at the start");
+    }
     // no simulated run is refused, from either start set
     check(test::raises([&] { sys.verify(PolyZonotope(X0()), U(), 0.5, options(), safe, 0, rng); },
                        Error::wrong_value),

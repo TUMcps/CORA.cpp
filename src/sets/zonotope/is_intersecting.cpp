@@ -3,11 +3,10 @@
 // "approx" can say true for disjoint sets. A point meets Z if it lies in Z, as decided by an exact
 // contains with the tolerance tol, whatever the method. Not a batch.
 //
-// "exact" is a linear program. While its answers are checked (linprog_checked: by default on the
-// lean backend), false comes only with a proof: a direction y with y'(c2 - c1) > |[G1 G2 tol
-// I]'y|_1, which the program suggests and priv_separates checks in directed rounding. Without one
-// the answer is true: sets closer than the solver's tolerances can be called intersecting.
-// Unchecked, both answers are the solver's within its tolerance.
+// "exact" is a linear program. On every backend false comes only with a proof: a direction y with
+// y'(c2 - c1) > |[G1 G2 tol I]'y|_1, which the program suggests and priv_separates checks in
+// directed rounding. Without one the answer is true: sets closer than the solver's tolerances can
+// be called intersecting.
 //
 // NaN or an infinite entry in a center, a generator or a point is Error::reach_set_explosion, a NaN
 // in an interval too. The infinite ends of an interval are meant.
@@ -39,7 +38,7 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Claude Sonnet 5.6
 // Written:       03-November-2026
-// Last update:   23-December-2026
+// Last update:   24-December-2026
 // Reviewed:      ---
 
 // CORA authors: Niklas Kochdumper
@@ -51,7 +50,6 @@
 #include "cora/global/settings.h"
 #include "cora/global/tensor/tensor.h"
 #include "cora/global/tensor/tolerance.h"
-#include "cora/global/within_tol.h"
 #include "cora/sets/interval/interval.h"
 #include "cora/sets/mask.h"
 #include "cora/sets/zonotope/zonotope.h"
@@ -148,19 +146,18 @@ Difference aux_difference(const Zonotope &Z, const Zonotope &S, double tol) {
 }
 
 /// Whether c1 + G1 a = c2 + G2 b + e, |a|, |b| <= 1, |e| <= tol has a solution: the point c2 - c1
-/// is in the zonotope with the generators [G1 G2 tol I], a linear program. False is proved
-/// while its answers are checked.
+/// is in the zonotope with the generators [G1 G2 tol I], a linear program. False is proved.
 bool aux_overlap_exact(const Zonotope &Z, const Zonotope &S, double tol) {
     // 1. the sum of the sets about c1, and the point c2 - c1
     const Difference D = aux_difference(Z, S, tol);
     const HostZonotope Z1 = priv_host_zonotope(Z), Z2 = priv_host_zonotope(S);
-    // 2. the sets meet if the solver's norm of the point is at most 1, or 1 within tol
+    // 2. the sets meet if the solver's norm of the point is at most 1: tol is in the generators
     const ZonotopeNorm norm = priv_zonotope_norm_minimizer(D.sum, D.p);
-    if (norm.value <= 1 || within_tol(norm.value, 1, tol)) {
+    if (norm.value <= 1) {
         return true;
     }
-    // 3. checked, apart only with a direction that separates them: the program's, or the widest gap
-    return linprog_checked() && !priv_separates(Z1, Z2, tol, norm.normal) &&
+    // 3. apart only with a direction that separates them: the program's, or the widest gap
+    return !priv_separates(Z1, Z2, tol, norm.normal) &&
            !priv_separates(Z1, Z2, tol, aux_widest_gap(D.sum, D.p));
 }
 

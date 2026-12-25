@@ -351,8 +351,14 @@ PolyAdaptiveRun NonlinearSys::reach_poly_adaptive(const PolyZonotope &R0,
         request.push_back(o);
     }
     const Reply r = ask("nonlinearSys.reachPolyAdaptive", request);
-    return {r.get<std::vector<double>>("steps"), r.get<double>("t"),
-            r.get<PolyZonotope>("timePoint"), r.get<std::vector<PolyZonotope>>("timeInterval")};
+    // as for lin-adaptive: the exact sum of the steps, rounded
+    const std::vector<double> steps = r.get<std::vector<double>>("steps");
+    ExactTime t;
+    for (const double h : steps) {
+        t = t + h;
+    }
+    return {steps, t.nearest(), r.get<PolyZonotope>("timePoint"),
+            r.get<std::vector<PolyZonotope>>("timeInterval")};
 }
 
 std::optional<PolyAdaptivePassResult>

@@ -171,6 +171,28 @@ int main() {
         }
         test::check(proved > 0 && proved < total, "the oracle proves some cases and not others");
     });
+    // a flat set within tol holds what the oracle finds in the set widened by tol
+    oracle::run("zonotope.containsFacets", [](oracle::Random &) {
+        const double tol = 0.125;
+        const Zonotope flat(test::vec({0.0, 0.0}), Tensor({{1.0, 1.0}}));
+        const Zonotope wide(flat.center(), Tensor({{1.0, 1.0}, {tol, 0.0}, {0.0, tol}}));
+        for (const double g : {0.5, 1.25, 1.5, 1.75, 2.5}) {
+            for (const double side : {1.0, -1.0}) {
+                const Tensor p = test::vec(
+                    {side > 0 ? 1.0 + g * tol : g * tol, side > 0 ? 1.0 + g * tol : -g * tol});
+                const Zonotope point(p, Tensor::zeros({0, 2}));
+                const bool theirs = lean::Zonotope(wide).contains_facets(lean::Zonotope(point));
+                const std::string what = "contains within tol, gap " + std::to_string(g);
+                test::check(theirs == (g < 1.0), what + ": the oracle");
+                test::check(flat.contains(p, "exact", tol).all() == theirs, what + ": a point");
+                for (const char *method : {"exact", "exact:venum", "exact:polymax", "approx"}) {
+                    test::check(flat.contains(point, method, tol) == theirs, what + ": " + method);
+                }
+                test::check(flat.contains(Interval(p, p), "exact", tol) == theirs,
+                            what + ": an interval");
+            }
+        }
+    });
     oracle::run("zonotope.containsBox", [](oracle::Random &rnd) {
         int proved = 0, total = 0;
         for (const int n : {1, 2, 5, 15}) {

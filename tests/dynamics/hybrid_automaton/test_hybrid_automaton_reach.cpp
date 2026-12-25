@@ -495,6 +495,11 @@ void flows_of_every_class() {
     check(!aux_ball().reach(aux_drop(), early, {{high, {}}}).verified &&
               aux_ball().reach(aux_drop(), aux_alg(alg::ZonoGirard{}), {{high, {}}}).verified,
           "flows: a flow that ends before the horizon verifies nothing");
+    // also with an unsafe set that the location itself never checks: it lies outside the invariant
+    const Specification below =
+        Specification::unsafe_set(test::halfspace(column({1.0, 0.0}), -5.0));
+    check(!aux_ball().reach(aux_drop(), early, {{below, {}}}).verified,
+          "flows: a stopped run is not verified for an unsafe set outside the invariant");
 }
 
 /// What a location refuses of a flow: no steps for the class of the system, steps without sets
