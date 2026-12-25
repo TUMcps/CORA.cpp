@@ -464,6 +464,36 @@ void aux_check_root_slots(oracle::Random &rnd) {
 
 // The near sets -----------------------------------------------------------------------------------
 
+/// ReLU rows at a network without a ReLU: there are none, so the run is the one without them. The
+/// check has no oracle number, whose rows are those of ReLUs only.
+void aux_check_no_relu(oracle::Random &rnd) {
+    for (const Activation act : {Activation::tanh, Activation::sigmoid}) {
+        const NeuralNetwork nn{cora::nn::detail::Pairs{},
+                               std::vector<Layer>{{rnd.matrix(5, 3), rnd.point(5) * 0.1},
+                                                  {rnd.matrix(3, 5), rnd.point(3) * 0.1}},
+                               std::vector<Activation>{act, Activation::identity}};
+        const NnProperty p = aux_property(rnd, 3, 3, 1, 0.5, 1, -9.0);
+        // the sets of every batch, at no rows and at all
+        std::vector<ZonotackTrace> traces(2);
+        for (const std::size_t rows : {0, 1}) {
+            NnVerifyOptions o = aux_options();
+            o.poly_method = "bounds";
+            o.verified_margin = 1e3; // no set is verified
+            o.max_verif_iter = 4;
+            o.num_relu_constraints = rows == 0 ? 0 : kInf;
+            priv_trace_zonotack(&traces[rows]);
+            nn.verify(p, 1e6, o);
+            priv_trace_zonotack(nullptr);
+        }
+        test::check(traces[0].x.size() > 1 && traces[0].x.size() == traces[1].x.size(),
+                    "the number of batches without a ReLU");
+        for (std::size_t i = 0; i < std::min(traces[0].x.size(), traces[1].x.size()); ++i) {
+            oracle::check("the sets without a ReLU", traces[1].x[i], traces[0].x[i]);
+            oracle::check("the radii without a ReLU", traces[1].r[i], traces[0].r[i]);
+        }
+    }
+}
+
 /// optimize_gap: a set takes steps on its slopes where the row's bound is below 0 by at most this
 /// share of the row's width. y = x1 + relu(x2) on [-1, 1]^2: the row is -1.5 to 2, so at the offset
 /// -0.5 its bound is -1, 1 / 3.5 of the width below 0.
@@ -548,6 +578,7 @@ int main() {
             test::run_case("the slopes that the root keeps", [&] { aux_check_kept(rnd); });
             test::run_case("the slots of the root", [&] { aux_check_root_slots(rnd); });
             test::run_case("the near sets", aux_check_gap);
+            test::run_case("no ReLU", [&] { aux_check_no_relu(rnd); });
             test::run_case("bounds of 0", [&] {
                 for (int trial = 0; trial < 4; ++trial) {
                     aux_check_touching(rnd);

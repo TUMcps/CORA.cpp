@@ -28,6 +28,7 @@
 #include "cora/nn/neural_network/options/nn_verify_options.h"
 #include "cora/nn/neural_network/verify.h"
 #include "nn/neural_network/private/priv_verify.h"
+#include "nn/neural_network/private/priv_zono_batch.h"
 #include "oracle_testing.h"
 #include "testing.h"
 
@@ -62,12 +63,17 @@ using cora::nn::NnReluBabGuide;
 using cora::nn::NnVerifyGuide;
 using cora::nn::NnVerifyOptions;
 using cora::nn::NnVerifyResult;
+using cora::nn::priv_crossing;
 using cora::nn::priv_trace_guides;
 using cora::nn::priv_trace_layer_bounds;
 using cora::nn::priv_trace_relu_guides;
 using cora::nn::priv_trace_zonotack;
 using cora::nn::ReLU;
 using cora::nn::vnncomp_options;
+using cora::nn::ZonoInput;
+using cora::nn::ZonoLayerRecord;
+using cora::nn::ZonoNet;
+using cora::nn::ZonoPropagation;
 using cora::nn::ZonotackTrace;
 
 // The networks and properties of the tests
@@ -195,6 +201,46 @@ double aux_least_row(oracle::Random &rnd, const NeuralNetwork &nn, const NnPrope
 /// A value of CORA.cpp as the oracle prints it: a zero as +0.
 Tensor aux_plain(const Tensor &t) { return t + 0.0; }
 
+/// The number of neurons with ReLU rows and of split neurons of each open set, as many as asked for
+/// and at most those that cross 0: the oracle takes our choices, one left out shows in no bound.
+/// Only for the sets that hold no split neuron yet, with a generator for every error.
+[[maybe_unused]] void aux_check_choices(const std::string &what, const NeuralNetwork &nn,
+                                        const NnVerifyOptions &o, const ZonotackTrace &trace) {
+    if (std::isfinite(o.num_init_gens) || std::isfinite(o.num_approx_err)) {
+        return;
+    }
+    const ZonoNet net(nn, o.num_init_gens, o.num_approx_err, o.poly_method, o.approx_error_order);
+    const std::size_t batches = o.num_neuron_splits > 0 ? 1 : trace.choices.relu_neurons.size();
+    for (std::size_t i = 0; i < std::min(batches, trace.excluded.size()); ++i) {
+        const auto &relus = trace.choices.relu_neurons[i], &splits = trace.choices.splits[i];
+        const std::vector<int64_t> open = (1.0 - trace.excluded[i].min(1)).nonzero();
+        // the steps on the slopes may close more sets, or a point ends the batch
+        if (splits.size() != open.size()) {
+            continue;
+        }
+        // the crossing neurons of each open set
+        const ZonoInput in = net.input_zonotope(trace.x[i].take(open, 0), trace.r[i].take(open, 0));
+        const ZonoPropagation out = net.forward(in.c, in.dr, in.G, Tensor(), nullptr, true);
+        std::vector<int64_t> crossing(open.size(), 0);
+        for (const ZonoLayerRecord &rec : out.layers) {
+            const std::vector<double> n = (priv_crossing(rec.l, rec.u) + 0.0).sum(1).data();
+            for (std::size_t j = 0; j < open.size(); ++j) {
+                crossing[j] += int64_t(n[j]);
+            }
+        }
+        for (std::size_t j = 0; j < open.size(); ++j) {
+            const auto rows = j < relus.size() ? int64_t(relus[j].size()) : 0;
+            test::check(rows == std::min(trace.relu_rows, crossing[j]),
+                        what + ": a set's neurons with ReLU rows");
+            const auto neurons =
+                std::count_if(splits[j].begin(), splits[j].end(),
+                              [](const std::vector<int64_t> &split) { return split.size() == 2; });
+            const int64_t asked = o.num_splits > 1 ? o.num_neuron_splits : 0;
+            test::check(neurons == std::min(asked, crossing[j]), what + ": a set's split neurons");
+        }
+    }
+}
+
 /// The polytopes that set j of batch i excluded, against the oracle's lower bounds of the set: one
 /// of another case, or one with a row above the margin.
 [[maybe_unused]] void aux_check_excluded(const std::string &at, const ZonotackTrace &trace,
@@ -308,6 +354,9 @@ Tensor aux_plain(const Tensor &t) { return t + 0.0; }
     priv_trace_zonotack(&trace);
     const NnVerifyResult mine = nn.verify(p, 1e6, o);
     priv_trace_zonotack(nullptr);
+    if (o.refinement_method != "naive") {
+        aux_check_choices(what, nn, o, trace);
+    }
     const lean::NnVerifyRun theirs =
         lean::verify_zonotack(nn, theirs_p ? *theirs_p : p, theirs_o ? *theirs_o : o,
                               o.refinement_method == "naive" ? nullptr : &trace.choices);
