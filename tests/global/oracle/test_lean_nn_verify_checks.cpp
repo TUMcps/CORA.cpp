@@ -91,15 +91,17 @@ void aux_check_dual(oracle::Random &rnd) {
             ++seen[aux_check_run("two polytopes, the dual bound of " + std::to_string(faces) +
                                      " faces",
                                  nn, p, o, &theirs)];
-            // the check has no oracle number: the bound is taken wherever a set stays open
+            // no oracle number: one batch that nothing verifies, where the bound is to be taken
+            o.max_verif_iter = 1;
+            o.verified_margin = 1e3;
+            o.falsification_method = o.bab_falsification_method = "center";
             const NnVerifyResult r = nn.verify(p, 1e6, o);
             const bool taken = r.stats.count("dual_seconds") > 0;
-            test::check(taken || r.status == "unsat" || r.status == "sat",
-                        "an open set without the dual bound");
+            test::check(taken || r.status == "sat", "an open set without the dual bound");
             duals += taken ? 1 : 0;
         }
     }
-    test::check(duals > 3, std::to_string(duals) + " runs with the dual bound");
+    test::check(duals > 8, std::to_string(duals) + " runs with the dual bound");
     test::check(seen["unsat"] > 3 && seen["unknown"] + seen["sat"] > 3,
                 "runs that close every set (" + std::to_string(seen["unsat"]) + "), and not");
 }
@@ -251,6 +253,7 @@ void aux_check_margin(oracle::Random &rnd) {
 void aux_check_root_margin(oracle::Random &rnd) {
     std::map<std::string, int> seen;
     std::map<std::string, int> searched;
+    int together = 0;
     for (int trial = 0; trial < 40; ++trial) {
         const NeuralNetwork nn = aux_net(rnd, {3, 5, 5, 3}, 0.9);
         NnProperty p = aux_property(rnd, 3, 3, 1, 0.8, 1, 0.0);
@@ -260,6 +263,28 @@ void aux_check_root_margin(oracle::Random &rnd) {
         o.falsification_method = "center";
         o.crown_bab_steps = o.crown_bab_root_steps = o.crown_bab_witnesses = 0;
         o.crown_bab_batch = 4;
+        // two polytopes, their roots at once: at the least bound one stays open, just below it none
+        NnProperty two = p;
+        two.poly_case = {0, 0};
+        two.A = Tensor::concat({p.A, p.A}, 0);
+        two.b = Tensor::concat({p.b, p.b - 0.25}, 0);
+        o.verified_margin = 1e3;
+        std::vector<NnVerifyGuide> guides;
+        priv_trace_guides(&guides);
+        nn.verify(two, 1e6, o);
+        priv_trace_guides(nullptr);
+        const std::vector<double> roots = guides.empty() ? std::vector<double>() : guides[0].root;
+        if (roots.size() == 2 && roots[0] > 0) {
+            for (const double margin : {roots[0], std::nextafter(roots[0], 0.0)}) {
+                o.verified_margin = margin;
+                const NnVerifyResult r =
+                    aux_check_crown_run("two roots at the margin", nn, two, o, seen);
+                const auto at = r.stats.find("crown_bab_roots_verified");
+                // the zonotope or the roots exclude the second one
+                together += at != r.stats.end() && at->second == 2 ? 1 : 0;
+            }
+        }
+        // one polytope, by each search
         for (const std::string method : {"crown_bab", "affine_bab"}) {
             o.affine_bab = method == "affine_bab";
             o.verified_margin = 1e3;
@@ -279,6 +304,7 @@ void aux_check_root_margin(oracle::Random &rnd) {
             }
         }
     }
+    test::check(together >= 5, std::to_string(together) + " roots of two polytopes at a margin");
     for (const std::string method : {"crown_bab", "affine_bab"}) {
         test::check(searched[method] >= 10, std::to_string(searched[method]) + " searches of " +
                                                 method + " at the margin of their root");
