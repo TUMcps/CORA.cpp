@@ -229,12 +229,16 @@ Bracket aux_activation_bracket(Activation activation, const std::vector<double> 
 
 // ===========================================  MAIN  =========================================== //
 
+int priv_poly_cells(Activation activation, int order) {
+    // 1. few for the ReLU of a low order
+    return activation == Activation::relu && order <= kReluOrder ? kReluCells : kCells;
+}
+
 PrivApprox priv_poly_error(Activation activation, std::vector<double> coeffs, double l, double u,
                            int cells) {
     // 1. the cells of the activation and the order, unless given
     if (cells == 0) {
-        const bool low = int(coeffs.size()) <= kReluOrder + 1;
-        cells = activation == Activation::relu && low ? kReluCells : kCells;
+        cells = priv_poly_cells(activation, int(coeffs.size()) - 1);
     }
     // 2. the least and the largest of the activation minus the fit
     const auto [lo, hi] = aux_activation_bracket(activation, coeffs, l, u, cells);

@@ -558,9 +558,9 @@ NnConZono evaluate_con_zonotope(const nn::NeuralNetwork &nn, const cora::Tensor 
                                 const cora::Tensor &G);
 
 /// nnLayer.findRegionPolys of a ReLU (nearest only): the regions between the two outer ones, each
-/// with its polynomial (highest power first) and radius, sorted by l.
-std::vector<nn::RegionPoly> find_region_polys(double tol, int64_t order, double l_max,
-                                              double u_max);
+/// with its polynomial (highest power first) and radius, sorted by l; the radius over `cells`.
+std::vector<nn::RegionPoly> find_region_polys(double tol, int64_t order, double l_max, double u_max,
+                                              int64_t cells);
 
 
 // The verification --------------------------------------------------------------------------------
