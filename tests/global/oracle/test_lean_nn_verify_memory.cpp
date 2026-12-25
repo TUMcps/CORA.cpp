@@ -1,13 +1,14 @@
 // test_lean_nn_verify_memory - verify within a memory budget against CORALean
 //
-// NeuralNetwork::verify where a set, or crown-bab's root set, does not fit the budget and
-// ConZonotopeBounding halves the error slots and then the input generators, bit for bit against
-// neuralNetwork.verifyZonotack and verifyCrownBab at the numbers that the halving must reach. The
-// oracle's crown-bab has a slot for every error of the root; so a root of fewer slots is compared
-// on a network where no error meets another one before the output: there an error in the interval
-// center gives the same bounds, exactly so for numbers of few digits. Also CROWN's second round of
-// layer bounds for the products' planes, on a network without products, against the bounds at
-// that round's number of steps.
+// NeuralNetwork::verify where a set, or crown-bab's root set, does not fit the budget and the slots
+// and then the generators are halved, bit for bit against neuralNetwork.verifyZonotack and
+// verifyCrownBab at the numbers that the halving must reach. The oracle's root has a slot for every
+// error; a root of fewer is compared on a network where an error in the interval center gives the
+// same bounds. CROWN's second round of layer bounds for the products' planes at its steps. The
+// budgets of a batch: the sets and the nodes that a budget holds, and one byte less, with more
+// inputs than factors and with fewer; affine-bab's table where it just fits and where not; the
+// rows of a pass, whose number changes no bound. A root that fits at no size leaves the verdict
+// open.
 
 // Authors:       Claude Opus 5.6
 // Written:       25-December-2026
@@ -26,6 +27,7 @@
 
 #include <algorithm>
 #include <cstdint>
+#include <limits>
 #include <map>
 #include <string>
 #include <vector>
@@ -39,6 +41,8 @@ namespace {
 
 /// A budget that no set of a test reaches.
 constexpr int64_t kAll = int64_t(1) << 30;
+/// Every generator or slot.
+constexpr double kEvery = std::numeric_limits<double>::infinity();
 
 /// The numbers that a set of the network holds per factor: the input's, each layer's outputs and
 /// the work of the largest map.
@@ -196,6 +200,287 @@ void aux_check_planes(oracle::Random &rnd) {
     }
 }
 
+
+// The batches of a budget -------------------------------------------------------------------------
+
+/// The numbers that a pass of the network holds per row or factor, the maps' work of all layers.
+int64_t aux_pass_elements(const NeuralNetwork &nn) {
+    int64_t elements = nn.pairs().layers.front().inputs();
+    for (const Layer &layer : nn.pairs().layers) {
+        elements += layer.outputs() + layer.work();
+    }
+    return elements;
+}
+
+/// The sets of a batch: `sets` times a set's bytes hold them, one byte less holds one set less. The
+/// network with more inputs than the set has factors, with as many, and with fewer; polytopes of
+/// two rows and a convolution's patches count too.
+void aux_check_batch(oracle::Random &rnd) {
+    struct Setting {
+        std::string what;
+        NeuralNetwork nn;
+        int64_t n, m, neurons; ///< inputs, outputs, ReLU neurons per layer
+        double gens, slots;
+    };
+    const std::vector<Setting> settings{
+        {"9 inputs, 2 factors", aux_net(rnd, {9, 4, 3}, 0.5), 9, 3, 4, 2, 0},
+        {"9 inputs, 3 factors", aux_net(rnd, {9, 4, 3}, 0.5), 9, 3, 4, 1, 2},
+        {"3 inputs, 11 factors", aux_net(rnd, {3, 8, 3}, 0.5), 3, 3, 8, kEvery, kEvery},
+        {"3 inputs, 2 factors", aux_net(rnd, {3, 8, 3}, 0.5), 3, 3, 8, 2, 0},
+        {"49 inputs, 5 factors", aux_conv_net(rnd, 7, 1, 3), 49, 3, 0, 5, 0}};
+    std::map<std::string, int> seen;
+    for (const Setting &s : settings) {
+        for (const int64_t rows : {1, 2}) {
+            NnProperty p = aux_property(rnd, s.n, s.m, 2, 0.2, rows, 0.0);
+            // no set is verified: every batch is full, with points of the attacks and without
+            const double least = aux_least_row(rnd, s.nn, p);
+            NnVerifyOptions o = aux_options();
+            o.verified_margin = 1e3;
+            o.input_split_heuristic = o.input_generator_heuristic = "zono-norm-gradient";
+            o.approx_error_order = "length";
+            o.num_init_gens = s.gens;
+            o.num_approx_err = s.slots;
+            o.mini_batch_size = 100;
+            o.max_verif_iter = 5;
+            o.memory_budget = kAll;
+            const int64_t factors =
+                std::min<int64_t>(s.n, s.gens < 100 ? int64_t(s.gens) : s.n) +
+                std::min<int64_t>(s.neurons, s.slots < 100 ? int64_t(s.slots) : s.neurons);
+            // the two cases' polytopes of `rows` rows count for every set
+            const int64_t set = aux_set_bytes(factors, aux_elements(s.nn) + 2 * rows);
+            for (const int64_t sets : {1, 2, 3}) {
+                for (const int64_t less : {0, 1}) {
+                    NnVerifyOptions theirs = o;
+                    theirs.mini_batch_size = std::max<int64_t>(1, sets - less);
+                    o.batch_memory_budget = sets * set - less;
+                    const std::string what = s.what + ", " + std::to_string(rows) + " rows, " +
+                                             std::to_string(sets) + " sets less " +
+                                             std::to_string(less) + " bytes";
+                    for (const double gap : {-9.0, -0.02, 0.05}) {
+                        p.b = p.b.full_like(p.b.shape(), least + gap);
+                        ++seen[aux_check_run(what, s.nn, p, o, &theirs)];
+                    }
+                }
+            }
+        }
+    }
+    test::check(seen["sat"] > 9 && seen["unknown"] > 9, "budgets with a point found, and without");
+}
+
+/// A batch that runs out of memory: half of it, rounded up, goes on from the same sets, so the run
+/// is the oracle's at that batch from the start.
+void aux_check_back_off(oracle::Random &rnd) {
+    for (int trial = 0; trial < 4; ++trial) {
+        const NeuralNetwork nn = aux_net(rnd, {3, 4, 3}, 0.6);
+        // six cases, so that the first batch is full; no set is verified, no point is found
+        const NnProperty p = aux_property(rnd, 3, 3, 6, 0.2, 1, -9.0);
+        NnVerifyOptions o = aux_options();
+        o.verified_margin = 1e3;
+        o.mini_batch_size = 5;
+        o.max_verif_iter = 5;
+        for (const int64_t times : {1, 2}) {
+            NnVerifyOptions theirs = o;
+            theirs.mini_batch_size = times == 1 ? 3 : 2;
+            priv_inject_oom("zonotack_batch", 0, times);
+            aux_check_run("out of memory " + std::to_string(times) + " times", nn, p, o, &theirs);
+            priv_inject_oom("zonotack_batch", 0, 0);
+        }
+    }
+}
+
+/// The nodes of crown-bab's batch, 8 bytes for 16 numbers per row and element of a pass and 12 per
+/// crossing neuron, on more inputs than factors and on fewer.
+void aux_check_nodes(oracle::Random &rnd) {
+    for (const int64_t n : {2, 9}) {
+        int batches = 0;
+        const NeuralNetwork nn = aux_net(rnd, {n, 5, 5, 3}, 0.8);
+        for (const int64_t rows : {1, 2}) {
+            std::map<std::string, int> seen;
+            NnProperty p = aux_property(rnd, n, 3, 1, 0.5, rows, 0.0);
+            p.b = p.b.full_like(p.b.shape(), aux_least_row(rnd, nn, p) - (rows == 1 ? 0.05 : 0.01));
+            // the bytes of a node, from a run without a limit
+            NnVerifyOptions o = aux_crown_options();
+            o.num_init_gens = 1;
+            o.relu_bab_init_gens = 2;
+            o.crown_bab_batch = 100;
+            o.batch_memory_budget = o.relu_bab_memory_budget = kAll;
+            const std::string at = std::to_string(n) + " inputs, " + std::to_string(rows) + " rows";
+            const NnVerifyResult all = aux_check_crown_run(at + ", any batch", nn, p, o, seen);
+            const auto crossing = int64_t(aux_stat(all, "crown_bab_crossing"));
+            const int64_t node = 8 * rows * (16 * aux_pass_elements(nn) + 12 * crossing);
+            // so many nodes just fit, or one byte too few
+            for (const int64_t nodes : {1, 2, 4, 5}) {
+                for (const int64_t less : {0, 1}) {
+                    NnVerifyOptions theirs = o;
+                    theirs.crown_bab_batch = std::max<int64_t>(1, nodes - less);
+                    o.crown_bab_memory_budget = nodes * node - less;
+                    const NnVerifyResult r =
+                        aux_check_crown_run(at + ", " + std::to_string(nodes) + " nodes less " +
+                                                std::to_string(less) + " bytes",
+                                            nn, p, o, seen, &theirs);
+                    // a run that ends at the root has no batch
+                    const double batch = aux_stat(r, "crown_bab_batch");
+                    test::check(batch == 0 || batch == double(theirs.crown_bab_batch),
+                                at + ": the batch of the statistics");
+                    batches += batch > 0;
+                }
+            }
+        }
+        test::check(batches >= 8, std::to_string(n) + " inputs: crown-bab searches in " +
+                                      std::to_string(batches) + " runs");
+    }
+}
+
+/// affine-bab: its table of U crossing neurons takes 32 U n bytes for n factors; where it does not
+/// fit, crown-bab alone searches. A batch holds as many nodes as fit at 96 n bytes, at least two.
+/// The table's rows come from passes of one row or of several.
+void aux_check_table(oracle::Random &rnd) {
+    int tables = 0, passes = 0;
+    for (const int64_t inputs : {2, 9}) {
+        const NeuralNetwork nn = aux_net(rnd, {inputs, 6, 5, 3}, 0.8);
+        for (const std::string slopes : {"crown", "chord"}) {
+            std::map<std::string, int> seen;
+            NnProperty p = aux_property(rnd, inputs, 3, 1, 0.5, 1, 0.0);
+            p.b = p.b.full_like(p.b.shape(), aux_least_row(rnd, nn, p) - 0.1);
+            NnVerifyOptions o = aux_crown_options();
+            o.num_init_gens = 1;
+            o.relu_bab_init_gens = 2;
+            o.affine_bab = true;
+            o.affine_bab_slopes = slopes;
+            o.crown_bab_batch = o.affine_bab_batch = 100;
+            o.batch_memory_budget = o.relu_bab_memory_budget = kAll;
+            const std::string at = std::to_string(inputs) + " inputs, " + slopes;
+            const NnVerifyResult all = aux_check_crown_run(at + ", any batch", nn, p, o, seen);
+            const auto U = int64_t(aux_stat(all, "affine_bab_crossing"));
+            const int64_t n = inputs + U, table = 32 * U * n, element = aux_pass_elements(nn);
+            test::check(U > 3, at + ": the table has rows");
+            // the least budget of the table, then budgets of a number of nodes, and a byte less
+            std::vector<int64_t> budgets{table};
+            for (int64_t nodes = U / 3 + 1; nodes < U / 3 + 4; ++nodes) {
+                budgets.push_back(96 * n * nodes);
+            }
+            for (const int64_t budget : budgets) {
+                for (const int64_t less : {0, 1}) {
+                    const int64_t bytes = budget - less;
+                    o.crown_bab_memory_budget = bytes;
+                    NnVerifyOptions theirs = o;
+                    theirs.affine_bab = bytes >= table;
+                    theirs.affine_bab_batch = std::max<int64_t>(2, bytes / (96 * n));
+                    theirs.crown_bab_batch =
+                        std::max<int64_t>(1, bytes / (8 * (16 * element + 12 * U)));
+                    const NnVerifyResult r = aux_check_crown_run(
+                        at + ", " + std::to_string(bytes) + " bytes", nn, p, o, seen, &theirs);
+                    test::check((aux_stat(r, "fallback_affine_inapplicable") > 0) !=
+                                    theirs.affine_bab,
+                                at + ": the table fits as computed");
+                    tables += int(theirs.affine_bab);
+                    passes += int(bytes / (256 * element) < 5);
+                }
+            }
+        }
+    }
+    test::check(tables > 16 && passes > 8, "tables, and layers whose rows take several passes");
+}
+
+/// The open nodes of crown-bab and affine-bab: as many as the search holds at most just fit, and
+/// with one byte less it ends open, at the oracle's node.
+void aux_check_frontier(oracle::Random &rnd) {
+    int cut = 0, whole = 0;
+    for (int trial = 0; trial < 8; ++trial) {
+        const NeuralNetwork nn = aux_net(rnd, {3, 5, 5, 3}, 0.8);
+        const int64_t rows = 1 + trial % 2;
+        NnProperty p = aux_property(rnd, 3, 3, 1, 0.5, rows, 0.0);
+        p.b = p.b.full_like(p.b.shape(), aux_least_row(rnd, nn, p) - 0.03);
+        NnVerifyOptions o = aux_crown_options();
+        o.crown_bab_witnesses = 0;
+        o.affine_bab = trial % 4 >= 2;
+        std::map<std::string, int> seen;
+        const NnVerifyResult all = aux_check_crown_run("any frontier", nn, p, o, seen);
+        // a node of crown-bab: its splits, slopes, multipliers and two numbers
+        const auto crossing = int64_t(aux_stat(all, "crown_bab_crossing"));
+        const int64_t node = 8 * (crossing + 2 * rows * crossing + 2);
+        std::vector<int64_t> limits;
+        if (const auto peak = int64_t(aux_stat(all, "crown_bab_frontier_peak")); peak > 0) {
+            limits.push_back(peak * node);
+        }
+        // a node of affine-bab at depth d takes 24 (d + 1) bytes
+        const auto held = int64_t(aux_stat(all, "affine_bab_frontier_peak"));
+        for (int64_t d = 1; held > 0 && d <= int64_t(aux_stat(all, "affine_bab_depth")); ++d) {
+            limits.push_back(held * 24 * (d + 1));
+        }
+        for (const int64_t limit : limits) {
+            for (const int64_t less : {0, 1}) {
+                o.relu_bab_frontier_bytes = limit - less;
+                const NnVerifyResult r = aux_check_crown_run(
+                    "a frontier of " + std::to_string(limit - less) + " bytes", nn, p, o, seen,
+                    nullptr, (limit - less) / std::max<int64_t>(1, node));
+                (aux_stat(r, "crown_bab_frontier_cut") > 0 ? cut : whole) += 1;
+            }
+        }
+    }
+    test::check(cut >= 3 && whole >= 3, "searches that the frontier ends (" + std::to_string(cut) +
+                                            "), and not (" + std::to_string(whole) + ")");
+}
+
+/// A batch of children that runs out of memory: its parents again, half the batch at a time, as
+/// the oracle at that batch; one node alone leaves the verdict open.
+void aux_check_children(oracle::Random &rnd) {
+    int halved = 0, open = 0;
+    for (int trial = 0; trial < 8; ++trial) {
+        const NeuralNetwork nn = aux_net(rnd, {3, 5, 5, 3}, 0.8);
+        NnProperty p = aux_property(rnd, 3, 3, 1, 0.5, 1, 0.0);
+        p.b = p.b.full_like(p.b.shape(), aux_least_row(rnd, nn, p) - 0.03);
+        NnVerifyOptions o = aux_crown_options();
+        o.crown_bab_witnesses = 0;
+        std::map<std::string, int> seen;
+        const NnVerifyResult all = aux_check_crown_run("no limit", nn, p, o, seen);
+        if (aux_stat(all, "crown_bab_nodes") < 8) {
+            continue;
+        }
+        // the first pass is the root's; batches of 8 nodes, then of 4
+        NnVerifyOptions theirs = o;
+        o.crown_bab_batch = 8;
+        theirs.crown_bab_batch = 4;
+        priv_inject_oom("crown_bab_bound", 1, 1);
+        const NnVerifyResult r =
+            aux_check_crown_run("children out of memory", nn, p, o, seen, &theirs);
+        priv_inject_oom("crown_bab_bound", 0, 0);
+        halved += aux_stat(r, "crown_bab_batch") == 4 ? 1 : 0;
+        // the search's root, or its children, at no size: open, whatever the oracle verifies
+        for (const int64_t passes : {0, 1}) {
+            priv_inject_oom("crown_bab_bound", passes, 1000);
+            const NnVerifyResult none = nn.verify(p, 1e6, o);
+            priv_inject_oom("crown_bab_bound", 0, 0);
+            test::check(none.status == "unknown" && aux_stat(none, "crown_bab_oom") > 0,
+                        "the search leaves open what fits at no size: " + none.status);
+        }
+        open += all.status == "unsat" ? 1 : 0;
+    }
+    test::check(halved >= 3 && open >= 1, "searches at half the batch (" + std::to_string(halved) +
+                                              "), and verified ones left open (" +
+                                              std::to_string(open) + ")");
+}
+
+/// crown-bab without a root at any size: nothing is bounded, the verdict stays open. The oracle has
+/// no missing root: compared is its verdict, with its root, at a margin that no bound reaches.
+void aux_check_rootless(oracle::Random &rnd) {
+    for (const int64_t cases : {1, 2}) {
+        const NeuralNetwork nn = aux_net(rnd, {2, 4, 3}, 0.5);
+        const NnProperty p = aux_property(rnd, 2, 3, cases, 0.3, 1, -9.0);
+        NnVerifyOptions o = aux_crown_options();
+        o.verified_margin = 1e3;
+        std::map<std::string, int> seen;
+        aux_check_crown_run("a margin out of reach", nn, p, o, seen);
+        test::check(seen["unknown"] == 1, "the oracle's verdict stays open");
+        // every pass of the root runs out of memory
+        priv_inject_oom("crown_bab_root", 0, 1000);
+        const NnVerifyResult r = nn.verify(p, 1e6, o);
+        priv_inject_oom("crown_bab_root", 0, 0);
+        test::check(aux_stat(r, "crown_bab_root_oom") > 1 && r.status == "unknown",
+                    "without a root the verdict " + r.status + " is the oracle's unknown");
+    }
+}
+
 } // namespace
 
 
@@ -207,14 +492,21 @@ int main() {
     }
     oracle::run("neuralNetwork.verifyZonotack", [&](oracle::Random &rnd) {
         if (oracle::pass() == "lean") {
-            aux_check_sets(rnd);
+            test::run_case("sets", [&] { aux_check_sets(rnd); });
+            test::run_case("batches", [&] { aux_check_batch(rnd); });
+            test::run_case("smaller batches", [&] { aux_check_back_off(rnd); });
         }
     });
     oracle::run("neuralNetwork.verifyCrownBab", [&](oracle::Random &rnd) {
         if (oracle::pass() == "lean") {
-            aux_check_pass(rnd);
-            aux_check_root();
-            aux_check_planes(rnd);
+            test::run_case("a pass", [&] { aux_check_pass(rnd); });
+            test::run_case("a root", aux_check_root);
+            test::run_case("no root", [&] { aux_check_rootless(rnd); });
+            test::run_case("the planes", [&] { aux_check_planes(rnd); });
+            test::run_case("nodes", [&] { aux_check_nodes(rnd); });
+            test::run_case("the frontier", [&] { aux_check_frontier(rnd); });
+            test::run_case("the children", [&] { aux_check_children(rnd); });
+            test::run_case("tables", [&] { aux_check_table(rnd); });
         }
     });
     return test::finish("verify within a memory budget against the oracle");

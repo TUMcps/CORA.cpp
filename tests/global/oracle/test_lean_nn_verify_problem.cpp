@@ -5,11 +5,12 @@
 // (neuralNetwork.verifyCases) and the default check of a counterexample
 // (neuralNetwork.isCounterexample), also at points that the search dtype rounds out of the box, in
 // the box of another case, and outside; the points of many cases at once, clamped into their
-// boxes. A chunk's problem holds its cases' boxes and polytopes.
+// boxes, and the order in which they are asked at any memory. A chunk's problem holds its cases'
+// boxes and polytopes.
 
 // Authors:       Claude Opus 5.6
 // Written:       24-December-2026
-// Last update:   ---
+// Last update:   25-December-2026
 // Reviewed:      ---
 
 // CORA.cpp only: CORA's verify takes the tensors of one interval as arguments
@@ -36,6 +37,7 @@
 #include <cmath>
 #include <cstddef>
 #include <cstdint>
+#include <limits>
 #include <optional>
 #include <string>
 #include <utility>
@@ -269,6 +271,79 @@ void aux_check_points(oracle::Random &rnd) {
     }
 }
 
+/// Points that the memory evaluates at once, some at a time or one by one: the least losses of all
+/// of them are asked in the same order, equal ones as given (also in two chunks), at most
+/// max_candidates of the call. Past the deadline only the evaluated ones are.
+void aux_check_budgets() {
+    // y = |x_1| for the first input alone, exact at its quarters; the loss is y - 1/2
+    const NeuralNetwork nn(
+        {{Tensor({{1, 0}, {-1, 0}}), Tensor({0, 0})}, ReLU(), {Tensor({{1, 1}}), Tensor({0})}});
+    NnProperty p;
+    p.lo = Tensor({{-1, -1}});
+    p.hi = Tensor({{1, 1}});
+    p.poly_case = {0};
+    p.A = Tensor({{1}}).reshape({1, 1, 1});
+    p.b = Tensor({{0.5}});
+    // the second input numbers the points; 1 and 6 have the least loss, then 2, 5 and 9
+    const std::vector<double> first{0.5, 0, 0.25, 1, 0.75, -0.25, 0, -1, -0.5, 0.25};
+    const auto S = int64_t(first.size());
+    std::vector<double> points;
+    for (int64_t i = 0; i < S; ++i) {
+        points.insert(points.end(), {first[std::size_t(i)], double(i) / 16.0});
+    }
+    const Tensor x = Tensor::like(p.lo, points, {S, 2});
+    using Rows = std::vector<int64_t>;
+    // the points asked and the one found when `takes` is the first that passes (-1: none does)
+    const auto run = [&](int64_t rows, int64_t max, int64_t takes, double deadline, Rows &asked) {
+        NnVerifyOptions o;
+        o.max_candidates = max;
+        const auto confirm =
+            [&](const std::vector<double> &at) -> std::optional<std::vector<double>> {
+            asked.push_back(std::llround(at[1] * 16.0));
+            return asked.back() == takes ? std::optional(std::vector<double>{std::abs(at[0])})
+                                         : std::nullopt;
+        };
+        NnProblem problem(nn, p, o, confirm);
+        // the memory of `rows` points at once
+        problem.batch_memory_budget = 1;
+        while (problem.attack_batch() < 4 * rows) {
+            problem.batch_memory_budget *= 2;
+        }
+        while (problem.attack_batch() / 4 > rows) {
+            problem.batch_memory_budget -= 8;
+        }
+        // the answer and its point
+        problem.deadline = deadline;
+        AttackResult found;
+        const bool hit = priv_check_points(problem, x, p.lo.zeros_like({S}), found);
+        test::check(hit == (takes >= 0 && !asked.empty() && asked.back() == takes) &&
+                        found.candidates == int64_t(asked.size()),
+                    "the point that passes is found");
+        test::check(!hit || (found.x == std::vector<double>{first[std::size_t(takes)],
+                                                            double(takes) / 16.0} &&
+                             found.y == std::vector<double>{std::abs(first[std::size_t(takes)])}),
+                    "its input and its output");
+    };
+    const double late = 0.0, never = std::numeric_limits<double>::infinity();
+    for (const int64_t rows : {S, int64_t(4), int64_t(3), int64_t(1)}) {
+        const std::string what = ", " + std::to_string(rows) + " points at once";
+        Rows all, some, one, stopped;
+        run(rows, 100, -1, never, all);
+        test::check(all == Rows{1, 6, 2, 5, 9, 0, 8}, "every point of a loss at most zero" + what);
+        run(rows, 3, -1, never, some);
+        test::check(some == Rows{1, 6, 2}, "max_candidates points of the call" + what);
+        run(rows, 100, 6, never, one);
+        test::check(one == Rows{1, 6}, "none after the point that passes" + what);
+        // the deadline: the first chunk alone is evaluated
+        run(rows, 100, -1, late, stopped);
+        test::check(stopped == (rows == S   ? all
+                                : rows == 4 ? Rows{1, 2, 0}
+                                : rows == 3 ? Rows{1, 2, 0}
+                                            : Rows{0}),
+                    "the evaluated points past the deadline" + what);
+    }
+}
+
 } // namespace
 
 
@@ -285,6 +360,7 @@ int main() {
     oracle::run("neuralNetwork.isCounterexample", [](oracle::Random &rnd) {
         aux_check_confirm(rnd);
         aux_check_points(rnd);
+        aux_check_budgets();
     });
     return test::finish("verify's problem against the oracle");
 }

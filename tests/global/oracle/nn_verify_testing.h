@@ -308,8 +308,9 @@ Tensor aux_plain(const Tensor &t) { return t + 0.0; }
     priv_trace_zonotack(&trace);
     const NnVerifyResult mine = nn.verify(p, 1e6, o);
     priv_trace_zonotack(nullptr);
-    const lean::NnVerifyRun theirs = lean::verify_zonotack(
-        nn, theirs_p ? *theirs_p : p, theirs_o ? *theirs_o : o, &trace.choices);
+    const lean::NnVerifyRun theirs =
+        lean::verify_zonotack(nn, theirs_p ? *theirs_p : p, theirs_o ? *theirs_o : o,
+                              o.refinement_method == "naive" ? nullptr : &trace.choices);
     test::check(mine.status == theirs.status,
                 what + ": the verdict " + mine.status + " is the oracle's " + theirs.status);
     if (mine.status == "sat" && theirs.status == "sat") {
@@ -366,6 +367,9 @@ Tensor aux_plain(const Tensor &t) { return t + 0.0; }
         if (open_end && (key == "queue_peak" || key == "iterations")) {
             continue;
         }
+        if (key == "refined_children" && o.refinement_method == "naive") {
+            continue; // the pieces are not refined
+        }
         if (key == "relu_rows") {
             test::check(double(trace.relu_rows) == value, what + ": the oracle's ReLU rows");
             continue;
@@ -384,7 +388,8 @@ Tensor aux_plain(const Tensor &t) { return t + 0.0; }
                                                     const NeuralNetwork &nn, const NnProperty &p,
                                                     const NnVerifyOptions &o,
                                                     std::map<std::string, int> &seen,
-                                                    const NnVerifyOptions *theirs_o = nullptr) {
+                                                    const NnVerifyOptions *theirs_o = nullptr,
+                                                    int64_t frontier = int64_t(1) << 30) {
     // the numbers at which the steps in the search dtype end go to the oracle
     std::vector<NnVerifyGuide> guides;
     std::vector<NnLayerBounds> layers;
@@ -394,7 +399,7 @@ Tensor aux_plain(const Tensor &t) { return t + 0.0; }
     priv_trace_guides(nullptr);
     priv_trace_layer_bounds(nullptr);
     const lean::NnCrownBabRun theirs =
-        lean::verify_crown_bab(nn, p, theirs_o ? *theirs_o : o, &guides);
+        lean::verify_crown_bab(nn, p, theirs_o ? *theirs_o : o, &guides, frontier);
     ++seen[theirs.status];
     aux_check_layer_bounds(what, layers, theirs.layer_bounds);
     aux_check_searches(what, guides, theirs.searches);
@@ -429,6 +434,13 @@ Tensor aux_plain(const Tensor &t) { return t + 0.0; }
         test::check(stat("crown_bab_root_margin") == *theirs.root_margin,
                     what + ": the oracle's root margin");
     }
+    // the least root of the affine forms among the oracle's searches
+    double affine = INFINITY;
+    for (const NnVerifyGuide &g : theirs.searches) {
+        affine = g.affine ? std::min(affine, g.root.at(0)) : affine;
+    }
+    test::check(!std::isfinite(affine) || stat("affine_bab_root_margin") == affine,
+                what + ": the least root of the affine forms");
     return mine;
 }
 
