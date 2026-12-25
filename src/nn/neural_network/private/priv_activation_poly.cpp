@@ -10,7 +10,7 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       13-November-2026
-// Last update:   25-November-2026
+// Last update:   25-December-2026
 // Reviewed:      ---
 
 // CORA authors: Tobias Ladner, Niklas Kochdumper, Sebastian Sigl
@@ -107,6 +107,11 @@ std::vector<double> aux_roots(Poly p, double a, double b) {
     return out;
 }
 
+/// The smaller and the larger of two values, NaN if one of them is (std::min and std::max may drop
+/// it, and an error that is not a number would become a finite one).
+double aux_smaller(double a, double b) { return std::isnan(b) || b < a ? b : a; }
+double aux_larger(double a, double b) { return std::isnan(b) || a < b ? b : a; }
+
 /// The least and largest value of p at the ends and at the roots of its derivative.
 std::pair<double, double> aux_range(const Poly &p, double a, double b) {
     std::vector<double> points{a, b};
@@ -115,8 +120,8 @@ std::pair<double, double> aux_range(const Poly &p, double a, double b) {
     }
     double lo = std::numeric_limits<double>::infinity(), hi = -lo;
     for (const double x : points) {
-        lo = std::min(lo, priv_polyval(p, x));
-        hi = std::max(hi, priv_polyval(p, x));
+        lo = aux_smaller(lo, priv_polyval(p, x));
+        hi = aux_larger(hi, priv_polyval(p, x));
     }
     return {lo, hi};
 }
@@ -345,30 +350,6 @@ std::pair<double, double> aux_der_bounds(Activation a, double l, double u) {
 }
 
 
-// The error ---------------------------------------------------------------------------------------
-
-/// The least and largest value of p1 - p2 over [a, b].
-std::pair<double, double> aux_min_max_diff(const Poly &p1, const Poly &p2, double a, double b) {
-    Poly p(std::max(p1.size(), p2.size()), 0.0);
-    for (std::size_t i = 0; i < p1.size(); ++i) {
-        p[p.size() - p1.size() + i] = p1[i];
-    }
-    for (std::size_t i = 0; i < p2.size(); ++i) {
-        p[p.size() - p2.size() + i] -= p2[i];
-    }
-    return aux_range(p, a, b);
-}
-
-/// The ReLU's error: p - relu on the two linear pieces, exact; the polynomial moves by the middle.
-double aux_relu_error(Poly &coeffs, double l, double u) {
-    const auto [lo1, hi1] = aux_min_max_diff(coeffs, {0.0, 0.0}, l, 0.0);
-    const auto [lo2, hi2] = aux_min_max_diff(coeffs, {1.0, 0.0}, 0.0, u);
-    const double lo = std::min(lo1, lo2), hi = std::max(hi1, hi2), mid = (hi + lo) / 2;
-    coeffs.back() -= mid;
-    return hi - mid;
-}
-
-
 // The parabola of the ReLU ------------------------------------------------------------------------
 
 /// The least and largest value of q(x) = (a x + b) x + c over [x0, x1] for a > 0: the ends by
@@ -376,11 +357,11 @@ double aux_relu_error(Poly &coeffs, double l, double u) {
 /// [x0, x1] (closed form: the largest of a convex q on a piece is at an end).
 std::pair<double, double> aux_parabola_range(double a, double b, double c, double x0, double x1) {
     const double v0 = priv_polyval({a, b, c}, x0), v1 = priv_polyval({a, b, c}, x1);
-    double lo = std::min(v0, v1);
-    const double hi = std::max(v0, v1);
+    double lo = aux_smaller(v0, v1);
+    const double hi = aux_larger(v0, v1);
     const double vertex = -b / (a * 2.0);
     if (x0 <= vertex && vertex <= x1) {
-        lo = std::min(lo, c - b * b / a * 0.25);
+        lo = aux_smaller(lo, c - b * b / a * 0.25);
     }
     return {lo, hi};
 }
@@ -392,28 +373,32 @@ double aux_relu_quad_error(Poly &coeffs, double l, double u) {
     const double a = coeffs[0], b = coeffs[1], c = coeffs[2];
     const auto [lo1, hi1] = aux_parabola_range(a, b, c, l, 0.0);
     const auto [lo2, hi2] = aux_parabola_range(a, b - 1.0, c, 0.0, u);
-    const double lo = std::min(lo1, lo2), hi = std::max(hi1, hi2), mid = (hi + lo) / 2;
+    const double lo = aux_smaller(lo1, lo2), hi = aux_larger(hi1, hi2), mid = (hi + lo) / 2;
     coeffs.back() = c - mid;
     return std::max(hi - mid, mid - lo);
 }
 
-/// The error of a sigmoid or tanh: the grid maximum of a - p widened by
+
+// The error of the other fits ---------------------------------------------------------------------
+
+/// The error of an activation without cells: the grid maximum of a - p widened by
 /// the Lipschitz bound of the grid; the polynomial moves by the middle. The derivative of a - p
 /// is bounded by a' - p' (see docs/cora-differences.md).
 double aux_sampled_error(Activation a, Poly &coeffs, double l, double u) {
     const auto [d1l, d1u] = aux_der_bounds(a, l, u);
     const auto [d2l, d2u] = aux_range(aux_derivative(coeffs), l, u);
-    const double der = std::max(
-        {std::abs(d1l - d2l), std::abs(d1l - d2u), std::abs(d1u - d2l), std::abs(d1u - d2u)});
+    const double der = aux_larger(aux_larger(std::abs(d1l - d2l), std::abs(d1l - d2u)),
+                                  aux_larger(std::abs(d1u - d2l), std::abs(d1u - d2u)));
+    // the number of points (the fewest where der is NaN: tol then is, too)
     const double count = std::min(
-        std::max(std::ceil((u - l) * der / numerics::kActivationFitTol), kMinPoints), kMaxPoints);
+        std::max(kMinPoints, std::ceil((u - l) * der / numerics::kActivationFitTol)), kMaxPoints);
     const double tol = der * ((u - l) / count);
     // the grid, with both ends in any case
     double lo = std::numeric_limits<double>::infinity(), hi = -lo;
     const auto visit = [&](double x) {
         const double diff = aux_f(a, x) - priv_polyval(coeffs, x);
-        lo = std::min(lo, diff);
-        hi = std::max(hi, diff);
+        lo = aux_smaller(lo, diff);
+        hi = aux_larger(hi, diff);
     };
     visit(l);
     visit(u);
@@ -424,6 +409,16 @@ double aux_sampled_error(Activation a, Poly &coeffs, double l, double u) {
     hi += tol;
     coeffs.back() += (lo + hi) / 2;
     return hi - (lo + hi) / 2;
+}
+
+
+/// The error of the fit and the fit moved by it: the cells of priv_poly_error, else the grid.
+PrivApprox aux_error(Activation a, Poly coeffs, double l, double u, int cells) {
+    if (a == Activation::relu || a == Activation::sigmoid || a == Activation::tanh) {
+        return priv_poly_error(a, std::move(coeffs), l, u, cells);
+    }
+    const double radius = aux_sampled_error(a, coeffs, l, u);
+    return {coeffs, radius};
 }
 
 
@@ -527,6 +522,9 @@ Poly aux_fit(Activation a, double l, double u, int order, double ridge) {
     return aux_least_squares(x, y, order, ridge);
 }
 
+
+// The fit of a method -----------------------------------------------------------------------------
+
 /// The line of a range on which the activation is linear, or of one point (the tangent); none
 /// for any other range.
 std::optional<PrivApprox> aux_exact_line(Activation a, double l, double u, bool relu) {
@@ -540,8 +538,11 @@ std::optional<PrivApprox> aux_exact_line(Activation a, double l, double u, bool 
         return PrivApprox{{1.0, 0.0}, 0.0};
     }
     if (l == u) {
+        // the tangent at the point, its rounding in the error where there are cells
         const double slope = aux_df(a, 1, l);
-        return PrivApprox{{slope, aux_f(a, l) - slope * l}, 0.0};
+        const Poly tangent{slope, aux_f(a, l) - slope * l};
+        return a == Activation::sigmoid || a == Activation::tanh ? priv_poly_error(a, tangent, l, u)
+                                                                 : PrivApprox{tangent, 0.0};
     }
     return std::nullopt;
 }
@@ -549,7 +550,7 @@ std::optional<PrivApprox> aux_exact_line(Activation a, double l, double u, bool 
 /// The polynomial of the method over [l, u], and its error where the method gives it, else the
 /// radius of the polynomial's difference to the activation.
 PrivApprox aux_method_poly(Activation a, double l, double u, int order, PolyMethod method,
-                           bool relu) {
+                           bool relu, int cells) {
     // the polynomial of the method, and the error where the method gives it
     Poly coeffs;
     std::optional<double> d;
@@ -605,8 +606,7 @@ PrivApprox aux_method_poly(Activation a, double l, double u, int order, PolyMeth
         return {coeffs, *d};
     }
     // the error of the polynomial, which moves by the middle of the difference
-    const double radius = relu ? aux_relu_error(coeffs, l, u) : aux_sampled_error(a, coeffs, l, u);
-    return {coeffs, radius};
+    return aux_error(a, std::move(coeffs), l, u, cells);
 }
 
 } // namespace
@@ -635,15 +635,14 @@ CORA_FROM_NUMBERS PrivApprox priv_line_fit(Activation a, double l, double u,
     return {{line.slope.item(), line.offset.item()}, line.radius.item()};
 }
 
-PrivApprox priv_approx_error(Activation a, std::vector<double> coeffs, double l, double u) {
+PrivApprox priv_approx_error(Activation a, std::vector<double> coeffs, double l, double u,
+                             int cells) {
     // 1. the error of the polynomial, which moves by the middle of the difference
-    const double radius =
-        a == Activation::relu ? aux_relu_error(coeffs, l, u) : aux_sampled_error(a, coeffs, l, u);
-    // 2. the polynomial and its error
-    return {coeffs, radius};
+    return aux_error(a, std::move(coeffs), l, u, cells);
 }
 
-PrivApprox priv_approx_poly(Activation a, double l, double u, int order, PolyMethod method) {
+PrivApprox priv_approx_poly(Activation a, double l, double u, int order, PolyMethod method,
+                            int cells) {
     // 1. refused: an empty range
     if (!(l <= u)) {
         CORA_FAIL(Error::wrong_value, "the range must have l <= u");
@@ -655,7 +654,7 @@ PrivApprox priv_approx_poly(Activation a, double l, double u, int order, PolyMet
         return *exact;
     }
     // 4. the polynomial of the method, and the error of it
-    return aux_method_poly(a, l, u, order, method, relu);
+    return aux_method_poly(a, l, u, order, method, relu, cells);
 }
 
 } // namespace cora::nn

@@ -2,9 +2,9 @@
 //
 // set
 
-// Authors:       Claude Sonnet 5.5, Claude Opus 5.5
+// Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Claude Opus 5.6
 // Written:       03-November-2026
-// Last update:   19-November-2026
+// Last update:   25-December-2026
 // Reviewed:      ---
 
 // CORA authors: Tobias Ladner
@@ -58,8 +58,13 @@ void reduce_keeps_the_class_and_encloses(const std::string &b) {
 void errors_and_their_switch() {
     const Interval I(vec({0.0}), vec({1.0}));
     const ContSet &S = I;
-    check(test::raises([&] { S.reduce(0); }, Error::wrong_value), "order 0");
+    check(test::raises([&] { S.reduce(0); }, Error::wrong_value) &&
+              test::raises([&] { S.reduce(-1); }, Error::wrong_value),
+          "an order below 1");
     check(test::raises([] { test::UnregisteredSet().reduce(1); }, Error::noops), "noops");
+    // the order is refused before the class is asked
+    check(test::raises([] { test::UnregisteredSet().reduce(0); }, Error::wrong_value),
+          "order 0 of a class without reduce");
     ChecksScope off(false);
     check(S.reduce(0).is<Interval>(), "the checks off skip the order");
 }

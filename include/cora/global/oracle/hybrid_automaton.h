@@ -43,6 +43,7 @@
 #include <vector>
 
 namespace cora::lean {
+// The parts of an automaton and a reach -----------------------------------------------------------
 
 /// A transition: the hyperplane guard, the reset x -> W x + w and the target location.
 struct HybridTransition {
@@ -118,6 +119,9 @@ struct HybridPolyBranch {
     std::vector<std::array<double, 2>> times;
 };
 
+
+// The operations ----------------------------------------------------------------------------------
+
 /// The reach loop of a hybrid automaton of CORALean.
 struct HybridAutomaton {
     /// The branches in the order of analysis, from R0 in start_loc at t_start up to t_final; the
@@ -145,6 +149,15 @@ struct HybridAutomaton {
                 const cora::dynamics::alg::HybridStandard &alg,
                 const std::vector<std::optional<HybridWeight>> &weights = {}, bool speed = false,
                 int64_t fuel = 1000);
+
+    /// `verified` of reach_sound with specifications (HybridSoundBranch.checkFloat): every set of
+    /// every branch against every specification of its location whose window meets its times.
+    static bool verified_sound(const cora::dynamics::HybridAutomaton &HA,
+                               const cora::dynamics::HybridReachProblem &problem,
+                               const cora::dynamics::alg::HybridStandard &alg,
+                               const std::vector<cora::dynamics::HybridSpecification> &specs,
+                               const std::vector<std::optional<HybridWeight>> &weights = {},
+                               bool speed = false, int64_t fuel = 1000);
 
     /// CORALean's RegionAutomaton.reachFloat for the automaton, the problem and the one algorithm
     /// of all flows (alg::Linearization or alg::Polynomialization): nonlinear flows, polytopes and

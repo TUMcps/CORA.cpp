@@ -5,9 +5,9 @@
 // projected on a hyperplane guard), bit for bit; the oracle has no float definition of `flow`,
 // which stays CORA's.
 
-// Authors:       Claude Sonnet 5.5, Claude Opus 5.5
+// Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Claude Sonnet 5.6
 // Written:       09-November-2026
-// Last update:   19-November-2026
+// Last update:   25-December-2026
 // Reviewed:      ---
 
 // ORACLE: hybridDynamics/@location/calcBasis.m
@@ -82,6 +82,23 @@ int main() {
                 lean::Location::calc_basis(n, {"pca"}, sets, normal);
             test::oracle::check(mine_h[0], theirs_h[0]);
         }
+    });
+    // more than the 500 generators that the pca takes: the longest, ties in their order
+    test::oracle::run("location.calcBasis", [](test::oracle::Random &rnd) {
+        const int64_t n = 3;
+        const Location loc("l", Polytope::inf(n), {}, LinearSys(rnd.matrix(n, n)));
+        const Zonotope U(loc.c(), loc.c().zeros_like({0, n}));
+        const Zonotope many = rnd.zonotope(n, 300);
+        // every generator twice, scaled so that lengths repeat
+        const Zonotope twice(many.center(),
+                             Tensor::concat({many.generators(), many.generators()}, 0));
+        const std::vector<Zonotope> sets{twice};
+        const std::vector<Set> R = {twice};
+        const std::vector<Tensor> mine =
+            priv_calc_basis(loc, R, Polytope::inf(n), {alg::Enclose::pca}, U);
+        const std::vector<Tensor> theirs =
+            lean::Location::calc_basis(n, {"pca"}, sets, std::nullopt);
+        test::oracle::check(mine[0], theirs[0]);
     });
     return test::finish("lean location calcBasis");
 }

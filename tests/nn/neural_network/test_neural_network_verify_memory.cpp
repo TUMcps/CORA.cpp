@@ -187,7 +187,7 @@ void injected(const std::string &b) {
          "affine-bab"}, // the forms' nodes: the search alone
     };
     Rng rng(41);
-    int wrong = 0, answered = 0, proved = 0;
+    int wrong = 0, answered = 0, proved = 0, open = 0;
     std::vector<int> counted(sites.size(), 0); // per site: the runs that backed off there
     std::vector<int> told = counted;           // and those whose result names what was replaced
     for (int net_i = 0; net_i < 1; ++net_i) {
@@ -222,6 +222,9 @@ void injected(const std::string &b) {
                 counted[si] += !threw && r.stats.count(site.stat) ? 1 : 0;
                 told[si] += !site.fallback || aux_tells(r, site.fallback) ? 1 : 0;
                 proved += !threw && r.status == "unsat" ? 1 : 0;
+                // no root at any size: nothing is bounded
+                const bool rootless = std::string(site.name) == "crown_bab_root" && site.count > 1;
+                open += rootless && r.status == "unknown" ? 1 : 0;
                 if (!threw && r.status == "unsat") {
                     for (std::size_t i = 0; i < 20000; ++i) {
                         wrong += y[i * 2] <= t || (two && y[i * 2] >= far) ? 1 : 0;
@@ -242,6 +245,7 @@ void injected(const std::string &b) {
     check(sites_hit == int(sites.size()), b + ": each site's out of memory backs off, counted");
     check(wrong == 0, b + ": no unsat out of memory where a sample violates the property");
     check(proved > 0, b + ": a back-off that completes still proves");
+    check(open == 2, b + ": without a root the verdict stays open");
 }
 
 /// The lean root check out of memory: the usual search answers, the back-off counted.

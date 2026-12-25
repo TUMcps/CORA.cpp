@@ -1,8 +1,8 @@
 // test_zono_bundle_is_intersecting - ZonoBundle::is_intersecting: whether it meets a set or points
 
-// Authors:       Claude Sonnet 5.5, Claude Opus 5.5
+// Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Claude Opus 5.6
 // Written:       04-November-2026
-// Last update:   08-December-2026
+// Last update:   25-December-2026
 // Reviewed:      ---
 
 // CORA authors: Niklas Kochdumper
@@ -16,9 +16,13 @@
 #include "cora/sets/registry.h"
 #include "cora/sets/set.h"
 #include "cora/sets/zono_bundle/zono_bundle.h"
+#include "sets/zono_bundle/private/priv.h"
 #include "testing.h"
 
+#include <cmath>
+#include <limits>
 #include <string>
+#include <vector>
 
 using namespace cora;
 using namespace cora::sets;
@@ -52,7 +56,8 @@ void exact_test(const std::string &b) {
     check(!bundle.is_intersecting(Interval::empty(2)), b + ": the empty interval meets nothing");
     // a bundle, and points
     check(bundle.is_intersecting(ZonoBundle({inside, inside})), b + ": a bundle");
-    check(!bundle.is_intersecting(ZonoBundle({in_one})), b + ": a bundle that misses");
+    check(!bundle.is_intersecting(ZonoBundle(std::vector<Zonotope>{in_one})),
+          b + ": a bundle that misses");
     check(bundle.is_intersecting(vec({0.5, 0.5})).all() &&
               !bundle.is_intersecting(vec({-0.5, -0.5})).all(),
           b + ": a point");
@@ -80,7 +85,40 @@ void approximate_test(const std::string &b) {
           b + ": approx: the interval enlarged by tol");
     check(!bundle.is_intersecting(Interval(vec({1.0001, 0.0}), vec({2.0, 1.0})), "approx", 0.0),
           b + ": approx: not without it");
-    check(bundle.is_intersecting(ZonoBundle({off_diagonal}), "approx"), b + ": approx: a bundle");
+    check(bundle.is_intersecting(ZonoBundle(std::vector<Zonotope>{off_diagonal}), "approx"),
+          b + ": approx: a bundle");
+}
+
+/// The proof that the members have no common point: a number that is not finite, in any member,
+/// proves nothing, though the finite members alone are apart; so do members that touch. A single
+/// member, one without generators and three of which each two meet are decided too.
+void proved_disjoint() {
+    const double inf = std::numeric_limits<double>::infinity();
+    const Tensor I2({{0.5, 0.0}, {0.0, 0.5}});
+    const Zonotope here(vec({0.0, 0.0}), I2), far(vec({5.0, 5.0}), I2);
+    const auto proved = [](const std::vector<Zonotope> &Z) {
+        return priv_bundle_proved_disjoint(ZonoBundle(Z));
+    };
+    check(proved({here, far}) && !proved({here, here}) && !proved({here}), "proof: two boxes");
+    check(!proved({here, Zonotope(vec({1.0, 0.0}), I2)}), "proof: members that touch");
+    for (const double bad : {inf, -inf, std::nan("")}) {
+        const Zonotope center(vec({0.0, bad}), I2),
+            generator(vec({0.0, 0.0}), Tensor({{0.5, 0.0}, {bad, 0.5}}));
+        for (const Zonotope &Z : {center, generator}) {
+            check(!proved({Z, here, far}) && !proved({here, far, Z}) && !proved({Z}),
+                  "proof: a member that is not finite");
+        }
+    }
+    // points, and the sides of a triangle: each two meet, the three do not
+    const Tensor none = Tensor::zeros({0, 2});
+    check(proved({here, Zonotope(vec({0.75, 0.0}), none)}) &&
+              !proved({here, Zonotope(vec({0.25, 0.0}), none)}),
+          "proof: a member without generators");
+    const Zonotope bottom(vec({0.0, 0.0}), Tensor({{1.0, 0.0}})),
+        left(vec({-0.5, 0.5}), Tensor({{0.5, 0.5}})), right(vec({0.5, 0.5}), Tensor({{0.5, -0.5}}));
+    check(proved({bottom, left, right}) && !proved({bottom, left}) && !proved({left, right}) &&
+              !proved({bottom, right}),
+          "proof: three members of which each two meet");
 }
 
 /// A type that is neither, a batch and sets of another size are refused; the same call with the
@@ -112,6 +150,7 @@ int main() {
         exact_test(b);
         approximate_test(b);
     });
+    proved_disjoint();
     checks_and_their_switch();
     return test::finish("zono_bundle is_intersecting");
 }

@@ -2,7 +2,7 @@
 
 // Authors:       Claude Opus 5.5
 // Written:       02-November-2026
-// Last update:   09-December-2026
+// Last update:   25-December-2026
 // Reviewed:      ---
 
 // CORA authors: Matthias Althoff, Niklas Kochdumper, Daniel Heß
@@ -90,12 +90,14 @@ void vertices_in_other_dimensions(const std::string &b) {
     check(reaches_the_support(Z, V, rng), b + ": corners reach the support function in 4D");
 }
 
-/// Without generators the zonotope is a point; parallel generators add no corners.
+/// Without generators the zonotope is a point; parallel generators leave points on an edge.
 void vertices_of_degenerate_zonotopes(const std::string &b) {
     const Zonotope point(test::vec({1, 2}), Tensor::zeros({1, 2}));
     check(point.vertices().size(-2) == 1, b + ": a point has one vertex");
     const Zonotope segment(test::vec({0, 0}), Tensor({{1, 0}, {2, 0}}));
-    check(segment.vertices().size(-2) == 2, b + ": parallel generators make a segment");
+    // as CORA: the ends -3 and 3 of the segment, and the points -1 and 1 between them
+    check(close(segment.vertices(), {-3, 0, -1, 0, 3, 0, 1, 0}, 0),
+          b + ": parallel generators make a segment");
     // short and almost parallel generators are neither dropped nor merged
     const Zonotope thin(test::vec({0, 0}), Tensor({{1.0, 0.0}, {0.0, 0x1p-60}}));
     check(thin.vertices().size(-2) == 4, b + ": a generator of length 2^-60 counts");
@@ -114,7 +116,7 @@ void vertices_of_a_batch(const std::string &b) {
     const Tensor V = Z.vertices();
     check(V.shape() == Shape{2, 4, 2}, b + ": (batch, p, n) with p the larger count");
     const std::vector<std::vector<double>> second = test::vertex_rows(V, 1);
-    check(second[1] == second[2] && second[2] == second[3], b + ": the segment repeats its last");
+    check(second[0] != second[1] && second.size() == 4, b + ": the segment with its inner points");
 }
 
 /// A matrix zonotope is refused; with the checks off the vertices are the same.

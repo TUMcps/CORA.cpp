@@ -15,7 +15,7 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       12-November-2026
-// Last update:   22-December-2026
+// Last update:   25-December-2026
 // Reviewed:      ---
 
 // ORACLE: hybridDynamics/@hybridAutomaton/reach.m
@@ -37,6 +37,7 @@
 #include "cora/sets/polytope/polytope.h"
 #include "cora/sets/set.h"
 #include "cora/sets/zonotope/zonotope.h"
+#include "cora/specification/specification.h"
 #include "dynamics/hybrid_automaton/float_steps_flow.h"
 #include "oracle_testing.h"
 #include "testing.h"
@@ -225,6 +226,18 @@ std::vector<Spec> aux_flow_specs(double flow, bool bounded) {
     return specs;
 }
 
+/// A specification that names a location the automaton does not have is an error.
+void aux_unknown_location() {
+    const HybridAutomaton HA = aux_build(aux_flow_specs(-1.0, false));
+    const Zonotope R0(Tensor::from_data({0.25, 0.0}, {2}), Tensor::zeros({0, 2}));
+    const alg::HybridStandard alg{.time_step = {0.25}};
+    const HybridSpecification spec{
+        specification::Specification::safe_set(aux_halfspace({1, 0}, 1.0)),
+        {static_cast<int64_t>(HA.locations().size())}};
+    test::check(test::throws([&] { HA.reach({.initial_set = R0, .t_final = 1.0}, alg, {spec}); }),
+                "hybridAutomaton.reach: an unknown location");
+}
+
 /// reach with a step size per location and flows that name the step of their location.
 void aux_steps_per_location() {
     const HybridAutomaton HA = aux_build(aux_flow_specs(-1.0, false));
@@ -272,6 +285,7 @@ int main() {
         return 0;
     }
     test::oracle::run("hybridAutomaton.reach", [](test::oracle::Random &rnd) {
+        aux_unknown_location();
         aux_steps_per_location();
         aux_halfspace_guard();
         std::size_t stays = 0, sets = 0;

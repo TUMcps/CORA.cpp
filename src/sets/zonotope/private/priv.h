@@ -330,6 +330,10 @@ bool priv_contains_set_rounded(const Zonotope &Z, const Zonotope &S, ContainsRou
 /// Whether every generator of Z has at most one nonzero entry, decided exactly.
 bool priv_is_axis_box(const HostZonotope &Z);
 
+/// The finite point x (n) moved into the axis box Z, decided exactly: an entry outside
+/// c_i -+ sum_k |G_ik| goes to the nearest double inside.
+void priv_into_box(const HostZonotope &Z, std::vector<double> &x);
+
 /// Per inner zonotope 1 if the box `outer` holds it, decided exactly.
 std::vector<double> priv_contains_in_box(const HostZonotope &outer,
                                          const std::vector<HostZonotope> &inners);

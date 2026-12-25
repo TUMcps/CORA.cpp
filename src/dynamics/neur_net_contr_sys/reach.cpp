@@ -52,46 +52,16 @@
 
 #include "cora/dynamics/dynamics/cont_dynamics.h"
 #include "cora/dynamics/neur_net_contr_sys/neur_net_contr_sys.h"
-#include "cora/dynamics/nonlinear_sys/algorithms/linearization.h"
-#include "cora/dynamics/nonlinear_sys/nonlinear_sys.h"
 #include "cora/global/options.h"
 #include "cora/global/settings.h"
 #include "cora/sets/zonotope/zonotope.h"
 #include "dynamics/neur_net_contr_sys/private/priv_closed_loop.h"
 
-#include <cstdint>
 #include <optional>
 
 using namespace cora::sets;
 
 namespace cora::dynamics {
-
-// ----------------------------------------  AUXILIARY  ----------------------------------------- //
-
-namespace {
-/// What the loop does with zonotopes.
-struct ZonotopeLoop {
-    using Step = NonlinearStep;
-
-    /// The first step, with both sets reduced to zonotope_order.
-    static Step first(const NonlinearSys &sys, const Zonotope &R0, const std::optional<Zonotope> &U,
-                      const alg::Linearization &alg) {
-        Step step = sys.init_reach(R0, U, alg);
-        step.time_interval = step.time_interval.reduce(alg.zonotope_order);
-        step.time_point = step.time_point.reduce(alg.zonotope_order);
-        return step;
-    }
-
-    /// The first n states of a set of the extended system.
-    static Zonotope project(const Zonotope &Z, int64_t n) {
-        return Zonotope((Z.center().expand_dims(-1).slice(-2, 0, n)).squeeze(-1),
-                        (Z.generators().matrix_transpose().slice(-2, 0, n)).matrix_transpose());
-    }
-
-    /// The enclosing zonotope, for the checks.
-    static Zonotope enclosure(const Zonotope &Z) { return Z; }
-};
-} // namespace
 
 
 // ===========================================  MAIN  =========================================== //

@@ -2,7 +2,7 @@
 
 // Authors:       Claude Sonnet 5.6
 // Written:       23-December-2026
-// Last update:   ---
+// Last update:   25-December-2026
 // Reviewed:      ---
 
 // CORA authors: Matthias Althoff, Niklas Kochdumper, Adrian Kulmburg, Ivan Brkan
@@ -155,6 +155,49 @@ void operands_that_do_not_mix(const std::string &b) {
     check(test::raises([&] { Z.contains(S); }, Error::wrong_value), b + ": a nested call");
 }
 
+/// Stated property: a point that is beyond a facet by 1.8e-15, exactly, is not in a zonotope of
+/// dimension 4, and one inside is (the facet has the integer normal (-4, 45, 36,
+/// 24), on which the generators reach 82 and the point more).
+void beyond_a_facet_in_four_dimensions(const std::string &b) {
+    const Zonotope Z(vec({0.0, 0.0, 0.0, 0.0}), Tensor({{-3.0, 4.0, -4.0, -2.0},
+                                                        {-3.0, 0.0, 1.0, -2.0},
+                                                        {0.0, -4.0, 3.0, 3.0},
+                                                        {-4.0, 1.0, -3.0, 0.0},
+                                                        {-1.0, 1.0, -1.0, -2.0}}));
+    check(!Z.contains(vec({3.4999999999999996, -2.0, 4.0, 1.75})).all(), b + ": beyond the facet");
+    check(Z.contains(vec({3.75, -2.0, 4.0, 1.75})).all(), b + ": inside");
+}
+
+/// Stated property: with so many facets that none is taken, a point outside is not in, one well
+/// inside is, and one on the boundary may read either way.
+void with_many_facets(const std::string &b) {
+    cora::Rng rng(5);
+    const int64_t n = 4, m = 30;
+    std::vector<double> G(std::size_t(n * m));
+    rng.uniform(G.data(), n * m, -1.0, 1.0);
+    const Zonotope Z(Tensor::zeros({n}), Tensor::from_data(G, {m, n}));
+    for (int k = 0; k < 20; ++k) {
+        const auto size = static_cast<std::size_t>(n);
+        std::vector<double> h(size);
+        rng.uniform(h.data(), n, -1.0, 1.0);
+        // the vertex of the direction h
+        std::vector<double> v(size, 0.0);
+        for (int64_t j = 0; j < m; ++j) {
+            double d = 0;
+            for (int64_t i = 0; i < n; ++i) {
+                d += h[std::size_t(i)] * G[std::size_t(j * n + i)];
+            }
+            for (int64_t i = 0; i < n; ++i) {
+                v[std::size_t(i)] += (d > 0 ? 1.0 : -1.0) * G[std::size_t(j * n + i)];
+            }
+        }
+        const Tensor vertex = Tensor::from_data(v, {n});
+        check(!Z.contains(vertex * (1.0 + 1e-13)).all(), b + ": beyond a vertex");
+        check(!Z.contains(vertex * aux_out(1.0)).all(), b + ": one ulp beyond a vertex");
+        check(Z.contains(vertex * (1.0 - 1e-9)).all(), b + ": short of a vertex");
+    }
+}
+
 } // namespace
 
 
@@ -167,6 +210,8 @@ int main() {
         on_a_segment(b);
         on_a_plane(b);
         on_random_sets(b);
+        beyond_a_facet_in_four_dimensions(b);
+        with_many_facets(b);
         operands_that_do_not_mix(b);
     });
     return test::finish("zonotope contains points");

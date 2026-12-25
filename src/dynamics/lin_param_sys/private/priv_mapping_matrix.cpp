@@ -23,7 +23,7 @@
 
 // Authors:       Claude Opus 5.5
 // Written:       09-November-2026
-// Last update:   19-November-2026
+// Last update:   25-December-2026
 // Reviewed:      ---
 
 // CORA authors: Matthias Althoff
@@ -39,8 +39,8 @@
 #include "cora/sets/zonotope/zonotope.h"
 #include "dynamics/lin_param_sys/private/priv.h"
 #include "dynamics/linear_sys/mat_exp/private/priv_factorial.h"
+#include "dynamics/linear_sys/private/priv_float_scalars.h"
 
-#include <cmath>
 #include <cstddef>
 #include <utility>
 
@@ -77,7 +77,11 @@ LinParamSeries priv_mapping_matrix(const LinParamSys &sys, double r, int taylor_
         sys.type() == ParamType::constant
             ? mat_exp::expm_mixed(A * r, r, intermediate_terms, taylor_terms)
             : mat_exp::expm_independent_mixed(A * r, intermediate_terms, taylor_terms);
-    // 4. the series
+    // 4. varying: no interval power past the Taylor order (CORA's expmIndMixed returns one)
+    if (sys.type() == ParamType::varying && intermediate_terms >= taylor_terms) {
+        e.powers2.clear();
+    }
+    // 5. the series
     return {std::move(e.enclosure), e.enclosure_rest, std::move(e.powers), std::move(e.powers2),
             e.remainder};
 }
@@ -95,11 +99,14 @@ Interval priv_power(const LinParamSeries &series, int i) {
 
 Interval priv_tie(const LinParamSeries &series, int taylor_terms) {
     // 1. the second order with the box [-1/4, 0]
-    Interval sum = aux_times_box(-0.25, priv_power(series, 2)) * (1 / priv_factorial(2));
+    const auto term = [&](int i) {
+        const double lower = priv_float_corr_coeff_low_tight(i);
+        return aux_times_box(lower, priv_power(series, i)) * (1 / priv_factorial(i));
+    };
+    Interval sum = term(2);
     // 2. the orders 3..taylor_terms
     for (int i = 3; i <= taylor_terms; ++i) {
-        const double lower = std::pow(i, -double(i) / (i - 1)) - std::pow(i, -1.0 / (i - 1));
-        sum = sum + aux_times_box(lower, priv_power(series, i)) * (1 / priv_factorial(i));
+        sum = sum + term(i);
     }
     // 3. the remainder is added
     return sum + series.remainder;

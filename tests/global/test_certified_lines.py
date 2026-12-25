@@ -18,12 +18,13 @@ Exit code:
 
 # Authors:       Claude Opus 5.6
 # Written:       24-December-2026
-# Last update:   ---
+# Last update:   25-December-2026
 # Reviewed:      ---
 
 # -----------------------------------------  BEGIN CODE  ----------------------------------------- #
 
 import json
+import os
 import sys
 import tempfile
 import unittest
@@ -68,8 +69,9 @@ class CertifiedLines(unittest.TestCase):
         (self.root / "src").mkdir()
         (self.root / "docs" / "coverage" / "mutations").mkdir(parents=True)
         (self.root / "src" / "plus.cpp").write_text(SOURCE, encoding="utf-8")
-        (self.root / "tests").mkdir()
-        (self.root / "tests" / "test_plus.cpp").write_text("", encoding="utf-8")
+        (self.root / "tests" / "global" / "oracle").mkdir(parents=True)
+        for test in ("test_plus", "global/oracle/test_lean_plus"):
+            (self.root / "tests" / f"{test}.cpp").write_text("", encoding="utf-8")
         self.write_measurement([3, 4, 5, 7, 9])
         self.write_errors(error(verdict="G"))
 
@@ -103,7 +105,7 @@ class CertifiedLines(unittest.TestCase):
         self.assertEqual(self.states(), ["open_miss", "open_miss", "certified", "not_run"])
 
     def test_other_verdicts_take_out_nothing(self):
-        self.write_errors(*(error(id=v, verdict=v, reason="x", tests=["test_plus"]) for v in "KGS"))
+        self.write_errors(*(error(id=v, verdict=v, reason="x", tests=["global/oracle/test_lean_plus"]) for v in "KGS"))
         self.assertEqual(self.states(), ["certified", "certified", "certified", "not_run"])
 
     def test_the_place_is_where_the_text_changes(self):
@@ -141,6 +143,14 @@ class CertifiedLines(unittest.TestCase):
         (self.root / "src" / "plus.cpp").write_text(SOURCE + "\n", encoding="utf-8")
         self.assertEqual((len(cl.check(self.root)), len(cl.changed_files(self.root))), (0, 1))
 
+    # a unit test may catch an error in an input check only
+    def test_a_caught_error_needs_a_certificate_test(self):
+        for changes, problems in ((dict(tests=["test_plus"]), 1),
+                                  (dict(tests=["test_plus"], input_check=True), 0),
+                                  (dict(tests=["test_plus", "global/oracle/test_lean_plus:eigen"]), 0)):
+            self.write_errors(error(verdict="K", **changes))
+            self.assertEqual(len(cl.check(self.root)), problems * len(cl.LISTS), changes)
+
     # what the scripts read from other programs
     def test_gcov(self):
         document = {"current_working_directory": self.root.as_posix(), "files": [
@@ -150,6 +160,7 @@ class CertifiedLines(unittest.TestCase):
         self.assertEqual(cl.read_gcov(json.dumps(document) * 2, self.root), {"src/plus.cpp": ({5}, {(3, 8)})})
 
     # replay.py: the build files, the outcome of a test
+    @unittest.skipIf(os.name == "nt", "replay.py rebuilds libcora.so, on Linux only")
     def test_the_objects_of_the_replay(self):
         (self.root / "build.ninja").write_text(
             "build x.o: CXX x.cpp\n\nbuild libcora.so: LINK a.o $\n  b.o | /l/libz.so || order\n"
@@ -159,12 +170,21 @@ class CertifiedLines(unittest.TestCase):
         self.assertEqual(replay.readers(deps, "/build"), {"/r/a.cpp": ["a.o"], "/r/a.h": ["a.o", "t.o"]})
 
     # a failed check before the time limit has noticed the error
+    @unittest.skipIf(os.name == "nt", "replay.py rebuilds libcora.so, on Linux only")
     def test_the_outcome_of_a_replayed_test(self):
         cases = [("", 0, False, "passed"), ("FAIL: lower\n", 1, False, "failed"), ("", -9, True, "timeout"),
-                 ("a\nFAIL: lower\n", -9, True, "failed"), ("", -11, False, "failed"),
+                 ("a\nFAIL: lower\n", -9, True, "failed"), ("", -11, False, "crashed"),
+                 ("cannot open shared object file\n", 127, False, "no failed check"),
+                 # the oracle did not start, or died: also where a check prints it
+                 ("FAILED: CORACPP_REQUIRE_ORACLE is set, but it is off\n", 1, False, "no oracle"),
+                 ("what():  the oracle process ended without answering\n", -6, False, "no oracle"),
+                 ("FAIL: the oracle failed: no field c\n", 1, False, "no oracle"),
+                 ("FAIL: lower\nthe oracle failed: x\n", -6, False, "failed"),
                  # ended from outside, or out of memory
                  ("", -15, False, "timeout"), ("FAIL: std::bad_alloc\n", 1, False, "timeout"),
-                 ("INTERNAL PANIC: out of memory\n", 1, False, "timeout")]
+                 ("INTERNAL PANIC: out of memory\n", 1, False, "timeout"),
+                 # a check whose name speaks of memory
+                 ("FAIL: small out of memory: the verdict\n", 1, False, "failed")]
         for output, code, late, expected in cases:
             self.assertEqual(replay.outcome_of(output, code, late), expected)
 

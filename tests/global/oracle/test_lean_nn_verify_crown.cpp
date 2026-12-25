@@ -9,8 +9,9 @@
 // refinement_method "crown-bab" with and without affine_bab against
 // neuralNetwork.verifyCrownBab: the verdict, the counterexample, the open polytopes, and the bounds
 // of the layers' inputs (those of the zonotope at CROWN's bounds only through the polytopes it
-// leaves open: the oracle does not return them), of the roots and of every node. The long tier runs
-// more margins.
+// leaves open: the oracle does not return them), of the roots and of every node; also where the
+// verdict rests on the second interval or on a polytope within the margin. The long tier runs more
+// margins.
 
 // Authors:       Claude Opus 5.5
 // Written:       22-December-2026
@@ -28,6 +29,7 @@
 #include "oracle_testing.h"
 #include "testing.h"
 
+#include <cstddef>
 #include <cstdint>
 #include <limits>
 #include <map>
@@ -229,6 +231,63 @@ void aux_check_empty_side() {
     aux_check_crown_run("empty side", nn, p, o, seen);
 }
 
+/// Verdicts that rest on one interval or one polytope alone: the second case has the
+/// counterexample, or a polytope between the others stays open by less than the margin.
+void aux_check_verdicts(oracle::Random &rnd) {
+    std::map<std::string, int> seen;
+    const NeuralNetwork deep = aux_net(rnd, {3, 5, 5, 3}, 0.8);
+    // two cases of one polytope each: the first holds by 0.4, the second fails
+    NnProperty two = aux_property(rnd, 3, 3, 2, 0.3, 1, 0.0);
+    std::vector<double> least;
+    least.reserve(2);
+    for (int64_t k = 0; k < 2; ++k) {
+        NnProperty one = two;
+        one.lo = two.lo.slice(0, k, k + 1);
+        one.hi = two.hi.slice(0, k, k + 1);
+        one.A = two.A.slice(0, k, k + 1);
+        least.push_back(aux_least_row(rnd, deep, one));
+    }
+    two.b = Tensor::from_data({least[0] - 0.4, least[1] + 0.15}, {2, 1});
+    for (const bool affine : {false, true}) {
+        NnVerifyOptions o = aux_crown_options();
+        o.affine_bab = affine;
+        aux_check_crown_run("the second case fails", deep, two, o, seen);
+    }
+    test::check(seen["sat"] == 2, "the second case has a counterexample");
+    // of three polytopes two hold by more than the margin 0.3, one by less: open by it alone
+    const NeuralNetwork small = aux_net(rnd, {2, 4, 3, 3}, 0.8);
+    for (const bool wide : {false, true}) { // wide: the roots leave several open
+        NnProperty three = aux_property(rnd, 2, 3, 1, wide ? 0.5 : 0.1, 1, 0.0);
+        three.A = Tensor({{1, -1, 0}, {-1, 0, 1}, {0, 1, 0.5}}).reshape({3, 1, 3});
+        three.poly_case = {0, 0, 0};
+        const double within = wide ? 0.1 : 0.28, beyond = wide ? 0.5 : 0.35;
+        std::vector<double> low;
+        low.reserve(3);
+        for (int64_t k = 0; k < 3; ++k) {
+            NnProperty one = three;
+            one.A = three.A.slice(0, k, k + 1);
+            low.push_back(aux_least_row(rnd, small, one));
+        }
+        for (const std::size_t open : {0, 1, 2, 3}) { // 3: all of them
+            std::vector<double> b;
+            b.reserve(3);
+            for (std::size_t k = 0; k < 3; ++k) {
+                b.push_back(low[k] - (k == open || open == 3 ? within : beyond));
+            }
+            three.b = Tensor::from_data(b, {3, 1});
+            for (const bool affine : {false, true}) {
+                NnVerifyOptions o = aux_crown_options();
+                o.affine_bab = affine;
+                o.verified_margin = 0.3;
+                aux_check_crown_run((wide ? "wide, polytope " : "polytope ") +
+                                        std::to_string(open) + " within the margin",
+                                    small, three, o, seen);
+            }
+        }
+    }
+    test::check(seen["unknown"] == 16, "a polytope within the margin stays open");
+}
+
 } // namespace
 
 
@@ -249,6 +308,12 @@ int main() {
             aux_check_crown(rnd);
             aux_check_polytopes(rnd);
             aux_check_empty_side();
+        }
+    });
+    // a run of its own: its numbers do not move those of the cases above
+    oracle::run("neuralNetwork.verifyCrownBab", [&](oracle::Random &rnd) {
+        if (oracle::pass() == "lean") {
+            aux_check_verdicts(rnd);
         }
     });
     return test::finish("verify with CROWN's bounds against the oracle");

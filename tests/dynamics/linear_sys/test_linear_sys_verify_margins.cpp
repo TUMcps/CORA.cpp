@@ -27,8 +27,11 @@
 #include <algorithm>
 #include <cmath>
 #include <cstddef>
+#include <cstdint>
 #include <optional>
 #include <string>
+#include <utility>
+#include <variant>
 #include <vector>
 
 using namespace cora;
@@ -230,7 +233,7 @@ void decides(const System &S, const Vec &l, Form form, const alg::LinearVerify &
             check(r.verified && !r.falsification, at + ": verified");
             continue;
         }
-        // zonotope gives up at the first violation of its inner sets, which may take a varying input
+        // zonotope gives up at the first inner violation, which may take a varying input
         const bool must = !zonotope || (S.name != "input" && S.name != "growing, long");
         check(!r.verified && (!must || r.falsification.has_value()), at + ": falsified");
         if (!r.falsification) {
@@ -255,33 +258,59 @@ void decides(const System &S, const Vec &l, Form form, const alg::LinearVerify &
 }
 
 /// A damped rotation with two inputs and the output (x1, x1 / 2 + x2).
-System aux_turn(const std::string &name, const Vec &c, const Vec &G, const Vec &uc,
-                const Vec &GU) {
-    return {name, 2, G.size() / 2, 2, {-0.3, 2.0, -2.0, -0.3}, {1.0, 0.0, 0.5, 1.0},
-            {1.0, 0.0, 0.0, 1.0}, c, G, uc, GU, 2.0};
+System aux_turn(const std::string &name, const Vec &c, const Vec &G, const Vec &uc, const Vec &GU) {
+    return {name,
+            2,
+            G.size() / 2,
+            2,
+            {-0.3, 2.0, -2.0, -0.3},
+            {1.0, 0.0, 0.5, 1.0},
+            {1.0, 0.0, 0.0, 1.0},
+            c,
+            G,
+            uc,
+            GU,
+            2.0};
 }
 
+// clang-format off
 /// Two states moved by the state, the input or both, four states and a growing one.
 std::vector<System> aux_systems() {
     const Vec box{0.1, 0.0, 0.0, 0.1}, none{0.0, 0.0};
     return {
+        // each system with its set, inputs and horizon
         aux_turn("state", {1.0, 0.5}, box, none, {0.0, 0.0}),
         aux_turn("input", {0.0, 0.0}, {0.0, 0.0}, {0.5, -0.25}, {0.5, 0.0, 0.25, 0.75}),
         aux_turn("both", {1.0, 0.0}, box, {0.2, 0.1}, {0.1, 0.0, 0.0, 0.1}),
         aux_turn("generators", {0.0, 0.0}, {1.0, 0.25, -0.5, 0.75}, none, {0.0, 0.0}),
-        {"four states, two outputs", 4, 2, 2,
+        {"four states, two outputs",
+         4,
+         2,
+         2,
          {-1.0, 1.0, 0.0, 0.0, 0.0, -1.0, 1.0, 0.0, 0.0, 0.0, -1.0, 1.0, 0.5, 0.0, 0.0, -1.0},
          {0.0, 0.0, 0.0, 1.0},
          {1.0, -1.0, 0.0, 0.0, 0.0, 0.5, 0.0, -2.0},
+         // the systems of four states
          {1.0, 0.5, 0.0, -0.5},
          {0.1, 0.0, 0.1, 0.0, 0.0, 0.1, 0.0, 0.1},
          {0.3},
          {0.2},
          3.0},
-        {"growing, long", 2, 1, 2, {0.2, 1.0, -1.0, 0.2}, {0.0, 1.0}, {1.0, 0.0, 0.0, 1.0},
-         {0.5, 0.0}, {0.05, 0.05}, {0.0}, {0.05}, 8.0},
+        {"growing, long",
+         2,
+         1,
+         2,
+         {0.2, 1.0, -1.0, 0.2},
+         {0.0, 1.0},
+         {1.0, 0.0, 0.0, 1.0},
+         {0.5, 0.0},
+         {0.05, 0.05},
+         {0.0},
+         {0.05},
+         8.0},
     };
 }
+// clang-format on
 
 /// Every system, every algorithm and form, on two rows of the output.
 void margins() {
@@ -308,8 +337,8 @@ void margins() {
 void windows() {
     const alg::LinearVerify alg = alg::ReachAvoidSupportFunction{};
     for (const System &S : aux_systems()) {
-        for (const auto &[from, to] : {std::pair{0.1, 0.35}, std::pair{0.4, 0.7},
-                                       std::pair{0.75, 1.0}}) {
+        for (const auto &[from, to] :
+             {std::pair{0.1, 0.35}, std::pair{0.4, 0.7}, std::pair{0.75, 1.0}}) {
             const TimeSpan window{from * S.t_final, to * S.t_final};
             decides(S, {0.8, 0.6}, Form::safe, alg, "window " + std::to_string(from), 0.02, window);
             decides(S, {-0.8, 0.6}, Form::unsafe, alg, "window " + std::to_string(from), 0.02,

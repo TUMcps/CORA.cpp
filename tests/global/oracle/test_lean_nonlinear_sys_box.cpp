@@ -3,11 +3,11 @@
 // NonlinearSys::enclosure and hessian_enclosure over a box of states and inputs, against the same
 // expressions composed of CORALean's interval operations (times, plus, sin, cos, exp, power), bit
 // for bit at nearest: the ranges of the trees of f and of its derivatives by Expr::diff's rules,
-// over the columns of the variables.
+// over the columns of the variables, and f at several points at once.
 
-// Authors:       Claude Sonnet 5.6
+// Authors:       Claude Sonnet 5.6, Claude Opus 5.6
 // Written:       23-December-2026
-// Last update:   ---
+// Last update:   25-December-2026
 // Reviewed:      ---
 
 // ORACLE: coracpp/nonlinearSys/enclosure
@@ -107,6 +107,37 @@ void aux_box(const NonlinearSys &sys, const std::vector<double> &lo,
     test::check(!H[0].has_value() && !H[second + d].has_value(), "the zero entries have no range");
 }
 
+/// f at three points at once, with one input vector for all of them or one each: every row is the
+/// oracle's range of f over the point.
+void aux_points(const NonlinearSys &sys, oracle::Random &rnd) {
+    constexpr std::size_t N = 3;
+    const Tensor x = rnd.matrix(int64_t(N), 2), each = rnd.matrix(int64_t(N), 1);
+    const std::vector<double> z = x.data();
+    for (const Tensor &u : {each, rnd.point(1)}) {
+        const bool shared = u.numel() == 1;
+        const std::vector<double> f = sys.dynamics(x, u).data(), in = u.data();
+        test::check(f.size() == 2 * N, "points: one row per point");
+        for (std::size_t j = 0; j < N && f.size() == 2 * N; ++j) {
+            const std::string point =
+                (shared ? "one input, point " : "an input each, point ") + std::to_string(j);
+            const lean::Interval x1 = aux_const(z[2 * j]), x2 = aux_const(z[2 * j + 1]),
+                                 w = aux_const(in[shared ? 0 : j]);
+            const Tensor f1 = test::vec({f[2 * j]}), f2 = test::vec({f[2 * j + 1]});
+            oracle::check(point + " f1", Interval(f1, f1), x1.times(x2).plus(x2.exp(kTerms)));
+            oracle::check(point + " f2", Interval(f2, f2),
+                          x1.sin(kTerms).plus(x2.power(3).uminus()).plus(w));
+        }
+        // a component that is the input alone still has a row per point
+        const NonlinearSys alone([](const Vars &a, const Vars &b) { return Vars{a[1], b[0]}; }, 2,
+                                 1);
+        std::vector<double> rows;
+        for (std::size_t j = 0; j < N; ++j) {
+            rows.insert(rows.end(), {z[2 * j + 1], in[shared ? 0 : j]});
+        }
+        test::check(alone.dynamics(x, u).data() == rows, "points: the input alone");
+    }
+}
+
 /// Whether the Hessians of the system of f over [lo, hi] are refused as out of the domain.
 bool aux_refused(const std::function<Expr(const Expr &)> &f, double lo, double hi) {
     const NonlinearSys sys([&](const Vars &x, const Vars &) { return Vars{f(x[0])}; }, 1, 0);
@@ -144,6 +175,7 @@ int main() {
             }
             aux_box(sys, lo, hi);
         }
+        aux_points(sys, rnd);
     });
     return test::finish("lean nonlinearSys enclosure");
 }

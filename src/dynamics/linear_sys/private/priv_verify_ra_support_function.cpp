@@ -65,6 +65,7 @@
 #include "dynamics/linear_sys/private/priv_verify_pass_memory.h"
 #include "dynamics/linear_sys/private/priv_verify_time.h"
 #include "global/exact_time.h"
+#include "sets/zonotope/private/priv.h"
 
 #include <algorithm>
 #include <array>
@@ -281,7 +282,14 @@ std::optional<Falsification> aux_falsification(const Zonotope &R0, const std::ve
     if (!std::isfinite(distance) || !aux_all_finite(x0.data())) {
         return std::nullopt;
     }
-    return Falsification{x0, t};
+    // c + G sign(l'G) is rounded: the point of a box is moved back into it
+    const sets::HostZonotope Z = sets::priv_host_zonotope(R0);
+    if (!sets::priv_is_axis_box(Z)) {
+        return Falsification{x0, t};
+    }
+    std::vector<double> point = x0.data();
+    sets::priv_into_box(Z, point);
+    return Falsification{Tensor::like(x0, point, x0.shape()), t};
 }
 
 

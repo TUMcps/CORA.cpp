@@ -271,6 +271,45 @@ NonlinearSys::lin_reach_poly(const std::optional<Zonotope> &U, const PolyZonotop
     }
 }
 
+std::optional<std::vector<PolyLinReachResult>>
+NonlinearSys::reach_poly(const std::optional<Zonotope> &U, const PolyZonotope &X0,
+                         const alg::Linearization &alg, int steps) const {
+    // the start set, the input set and the options of the steps
+    std::vector<Operand> request = system();
+    request.push_back({"X0", X0});
+    if (U) {
+        request.push_back({"U", *U});
+    }
+    for (const Operand &o : std::vector<Operand>{{"steps", steps},
+                                                 {"timeStep", alg.time_step},
+                                                 {"taylorTerms", alg.taylor_terms},
+                                                 {"zonotopeOrder", alg.zonotope_order},
+                                                 {"enlarge", 1.1}}) {
+        request.push_back(o);
+    }
+    // the orders of the error at tensor order 3 (the oracle's default is 2)
+    if (alg.tensor_order == 3) {
+        for (const Operand &o :
+             std::vector<Operand>{{"tensorOrder", alg.tensor_order},
+                                  {"errorOrder", alg.error_order},
+                                  {"intermediateOrder", alg.intermediate_order}}) {
+            request.push_back(o);
+        }
+    }
+    // a failed step is an error of the oracle: no steps
+    try {
+        std::vector<PolyLinReachResult> out;
+        for (const Reply &step : ask("nonlinearSys.reachPoly", request).list("steps")) {
+            out.push_back({step.get<PolyZonotope>("timeInterval"),
+                           step.get<PolyZonotope>("timePoint"),
+                           step.get<Tensor>("abstrerr").gather()});
+        }
+        return out;
+    } catch (const std::runtime_error &) {
+        return std::nullopt;
+    }
+}
+
 std::optional<LinReachResult> NonlinearSys::lin_reach(const std::optional<Zonotope> &U,
                                                       const Zonotope &R,
                                                       const alg::Linearization &alg,

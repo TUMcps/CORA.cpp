@@ -15,7 +15,7 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       12-November-2026
-// Last update:   18-November-2026
+// Last update:   25-December-2026
 // Reviewed:      ---
 
 // ORACLE: contDynamics/@contDynamics/linReach.m
@@ -31,10 +31,12 @@
 #include "cora/dynamics/algorithms.h"
 #include "cora/dynamics/dynamics/cont_dynamics.h"
 #include "cora/dynamics/nonlinear_sys/nonlinear_sys.h"
+#include "cora/dynamics/trajectory/trajectory.h"
 #include "cora/global/expr.h"
 #include "cora/global/oracle/nonlinear_sys.h"
 #include "cora/global/oracle/zonotope.h"
 #include "cora/global/tensor/tensor.h"
+#include "cora/sets/interval/interval.h"
 #include "cora/sets/zonotope/zonotope.h"
 #include "oracle_testing.h"
 #include "testing.h"
@@ -230,6 +232,29 @@ void aux_chain(const std::string &name, const NonlinearSys &sys, const Zonotope 
     }
 }
 
+/// The run from the center, its integration step far above the output step, lies in the oracle's
+/// window over every step at both of its ends.
+void aux_simulated(const std::string &name, const NonlinearSys &sys, const Zonotope &R, double dt,
+                   int steps) {
+    const alg::Linearization alg =
+        aux_alg(dt, 4, 1000, alg::LinearStep::coralean, alg::ErrorBound::loop);
+    const std::optional<std::vector<lean::Zonotope>> theirs =
+        lean::NonlinearSys(sys).reach(lean::Zonotope(R), std::nullopt, dt * steps, alg);
+    const Trajectory run =
+        sys.simulate({.initial_state = R.center().expand_dims(0), .t_final = dt * steps},
+                     alg::RungeKutta4{.time_step = dt, .max_step = 1e12});
+    test::check(theirs.has_value() && int(theirs->size()) == steps && run.num_steps() == steps + 1,
+                name + ": the oracle's run");
+    for (int k = 0; theirs && k < steps; ++k) {
+        const Interval box = (*theirs)[std::size_t(k)].interval().gather_box();
+        for (const int at : {k, k + 1}) {
+            const Tensor x = run.points_at(at).squeeze(0);
+            test::check(box.contains(x), name + ": the point " + std::to_string(at) +
+                                             " in the window " + std::to_string(k));
+        }
+    }
+}
+
 /// What a recorded step carries besides its sets: the dimensions, the options, the parameters.
 struct OracleCase {
     int64_t n = 0, m = 0;
@@ -334,6 +359,9 @@ int main() {
             aux_chain(bound == alg::ErrorBound::loop ? "van der Pol loop" : "van der Pol",
                       van_der_pol(), vdp_R(), vdp_U(), 0.015625, 5, bound);
         }
+        // x' = x^2 from 1.5 leaves its small initial set in the first step
+        aux_simulated("x' = x^2", square(), Zonotope(Tensor({1.5}), Tensor({{0x1p-10}})), 0.03125,
+                      4);
     });
     return test::finish("lean nonlinearSys lin reach");
 }

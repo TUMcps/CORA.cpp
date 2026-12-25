@@ -182,8 +182,8 @@ class Trajectory {
     /// inverse of from_points for the states (and the outputs, if outputs).
     Tensor points_at(int64_t k, bool outputs = false) const;
 
-    /// The points of every time point, points_at(0), ..., points_at(K - 1) (the outputs if
-    /// `outputs`), one tensor per time point.
+    /// points_at at every time point of the states (of the outputs if `outputs`, which may have
+    /// fewer), one tensor per time point.
     std::vector<Tensor> points(bool outputs = false) const;
 
     /// The trajectories resampled at the multiples of time_step (default: the mean step) by linear

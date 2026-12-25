@@ -11,8 +11,18 @@
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "../hybrid_automaton/hybrid_testing.h"
+#include "cora/dynamics/dynamics/algorithms/runge_kutta4.h"
 #include "cora/dynamics/dynamics/cont_dynamics.h"
+#include "cora/dynamics/hybrid_automaton/algorithms/hybrid_standard.h"
+#include "cora/dynamics/hybrid_automaton/algorithms/zono_girard.h"
+#include "cora/dynamics/hybrid_automaton/hybrid_automaton.h"
+#include "cora/dynamics/linear_sys/algorithms/decomposition.h"
+#include "cora/dynamics/linear_sys/algorithms/krylov.h"
+#include "cora/dynamics/linear_sys/algorithms/standard.h"
+#include "cora/dynamics/linear_sys/algorithms/wrapping_free.h"
 #include "cora/dynamics/linear_sys/linear_sys.h"
+#include "cora/dynamics/nonlinear_sys/algorithms/linearization.h"
+#include "cora/dynamics/nonlinear_sys/algorithms/linearization_adaptive.h"
 #include "cora/dynamics/nonlinear_sys/nonlinear_sys.h"
 #include "cora/dynamics/trajectory/trajectory.h"
 #include "cora/global/expr.h"

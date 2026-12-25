@@ -2,13 +2,15 @@
 //
 // Without a tolerance a true is a proof, decided exactly (priv_contains_facets): if every generator
 // of Z lies on one axis, by rows; else for "exact:polymax", and for "exact" where Z spans less than
-// 4 dimensions, by the facet normals of Z; a flat Z holds what lies in its affine hull and within
-// its facets there.
+// 4 dimensions, by its facet normals; a flat Z holds what lies in its affine hull and facets there.
 // A given tol, "exact:venum", "exact" from dimension 4 on and "approx" (the sufficient test [1])
 // are decided in rounded arithmetic by priv_contains_rounded, outside the proof. Not for a batch.
 // A NaN, or an infinite entry other than the end of an interval, is Error::reach_set_explosion.
 // A point is held by the exact tests in the same cases; else, and with a given tol, if its norm
-// relative to the center is at most 1 + tol, by certificates and a linear program. A matrix
+// relative to the center is at most 1 + tol, by certificates and a linear program; a Z that is not
+// full-dimensional is enlarged by tol in every coordinate instead. With a tolerance the answer is
+// numerical and not proven. Without one a point left open needs a proof (the exact facets, else a
+// witness in directed rounding), so a boundary point of many facets can read as outside. A matrix
 // zonotope holds the matrices of its shape as the stacked points.
 //
 // Syntax:
@@ -55,13 +57,12 @@
 
 // Authors:       Claude Opus 5.5, Claude Sonnet 5.6
 // Written:       03-November-2026
-// Last update:   23-December-2026
+// Last update:   25-December-2026
 // Reviewed:      ---
 
 // CORA authors: Matthias Althoff, Niklas Kochdumper, Adrian Kulmburg, Ivan Brkan
 // CORA: contSet/@zonotope/contains_.m
 // CORA: matrixSet/@matZonotope/contains.m
-// CORA: contSet/@zonotope/private/priv_zonotopeContainment_pointContainment.m
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
@@ -72,7 +73,6 @@
 #include "cora/sets/interval/interval.h"
 #include "cora/sets/mask.h"
 #include "cora/sets/zonotope/zonotope.h"
-#include "global/directed_rounding.h"
 #include "global/format.h"
 #include "global/tensor/derived.h"
 #include "sets/cont_set/private/priv_check_data.h"
@@ -81,7 +81,6 @@
 #include "sets/zonotope/private/priv_stacking.h"
 #include <utility>
 
-#include <algorithm>
 #include <cstddef>
 #include <cstdint>
 #include <optional>
@@ -93,29 +92,6 @@ namespace cora::sets {
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
 namespace {
-
-/// A zonotope that contains the bounded interval I: its radius rounded up to reach both ends.
-HostZonotope aux_around(const Interval &I) {
-    const std::vector<double> c = I.center().data(), lo = I.inf().data(), hi = I.sup().data();
-    std::vector<std::size_t> axes;
-    std::vector<double> radius;
-    for (std::size_t i = 0; i < c.size(); ++i) {
-        const double r =
-            std::max(cora::detail::sub_up(hi[i], c[i]), cora::detail::sub_up(c[i], lo[i]));
-        if (r > 0) {
-            axes.push_back(i);
-            radius.push_back(r);
-        }
-    }
-    HostZonotope Z{int64_t(c.size()), int64_t(axes.size()), c, {}};
-    Z.G.assign(c.size() * axes.size(), 0.0);
-    for (std::size_t j = 0; j < axes.size(); ++j) {
-        Z.G[axes[j] * axes.size() + j] = radius[j];
-    }
-    return Z;
-}
-
-
 // Methods -----------------------------------------------------------------------------------------
 
 /// The route of a method for sets; raises for one that is not known or not supported.
@@ -213,7 +189,7 @@ bool aux_contains_interval(const Zonotope &Z, const Interval &I, const std::stri
     const ContainsRoute route = aux_route(method);
     if (tol == 0) {
         const std::optional<std::vector<double>> exact =
-            priv_contains_exactly(Z, {aux_around(I)}, route);
+            priv_contains_exactly(Z, {priv_host_zonotope(priv_zonotope_around(I))}, route);
         if (exact) {
             return (*exact)[0] != 0;
         }
