@@ -50,9 +50,11 @@
 #include <cstddef>
 #include <cstdint>
 #include <exception>
+#include <functional>
 #include <limits>
 #include <map>
 #include <memory>
+#include <numeric>
 #include <string>
 #include <tuple>
 #include <utility>
@@ -163,20 +165,11 @@ Tensor aux_cat_splits(const Tensor &a, const Tensor &b, bool side_by_side) {
         };
         joined = Tensor::concat({pad(a), pad(b)}, 0);
     }
-    // nonzero ids first, then the columns that hold one
-    if (joined.shape()[0] == 0 || joined.shape()[1] == 0) {
-        return joined.zeros_like({joined.shape()[0], 0});
-    }
+    // nonzero ids first, then the columns that hold one: the first ones
     const Tensor zero = joined.equal(joined.zeros_like());
     joined = joined.take_along_axis(zero.argsort(1, false), 1);
-    const std::vector<double> used = joined.not_equal(joined.zeros_like()).any(0).data();
-    int64_t width = 0;
-    for (std::size_t i = 0; i < used.size(); ++i) {
-        if (used[i] > 0) {
-            width = int64_t(i) + 1;
-        }
-    }
-    return joined.slice(1, 0, width);
+    const Tensor used = joined.not_equal(joined.zeros_like()).any(0);
+    return joined.slice(1, 0, int64_t(used.sum().item()));
 }
 
 /// The offsets (..., pieces - 1), relative to the center, of a
@@ -226,13 +219,12 @@ bool ConZonotopeBounding::prepare(NnProblem &problem) {
     poly_case_ = problem.poly_case;
     real_row_ = b_.isfinite();
     // the ReLU rows: every ReLU neuron for inf
-    n_relu_ = 0;
     if (std::isinf(o_.num_relu_constraints)) {
-        for (std::size_t k = 0; k < net_->W.size(); ++k) {
-            if (net_->activations[k] == Activation::relu) {
-                n_relu_ += net_->widths[k];
-            }
-        }
+        n_relu_ = std::transform_reduce(net_->widths.begin(), net_->widths.end(),
+                                        net_->activations.begin(), int64_t(0), std::plus<>(),
+                                        [](int64_t width, Activation activation) {
+                                            return activation == Activation::relu ? width : 0;
+                                        });
     } else {
         n_relu_ = int64_t(o_.num_relu_constraints);
     }
@@ -385,9 +377,7 @@ std::string ConZonotopeBounding::branch_and_bound(NnProblem &problem, double dea
             if (!is_deadline(error) && (!priv_is_oom(error) || !aux_back_off())) {
                 std::rethrow_exception(std::current_exception());
             }
-            if (priv_is_oom(error)) {
-                free_device_cache(xi.device_id());
-            }
+            free_device_cache(xi.device_id());
             xs = Tensor::concat({xi, xs}, 0);
             rs = Tensor::concat({ri, rs}, 0);
             cases = Tensor::concat({ci, cases}, 0);
@@ -458,7 +448,7 @@ ConZonotopeBounding::Step ConZonotopeBounding::aux_iteration(const Tensor &xi_, 
         // the output zonotope, recorded for the backward bound
         const ZonoInput in = net.input_zonotope(xi_, ri_);
         const bool crown = o_.check_crown_rounds > 0;
-        const bool sides = si_.defined() && si_.shape()[1] > 0;
+        const bool sides = si_.shape()[1] > 0;
         ZonoPropagation out =
             net.forward(in.c, in.dr, in.G, si_, nullptr, o_.backward_bound || crown || sides);
         // the sets without an input on the sides they hold
@@ -536,7 +526,7 @@ ConZonotopeBounding::Step ConZonotopeBounding::aux_iteration(const Tensor &xi_, 
         return step;
     }
     if (o_.refinement_method == "naive") {
-        step.children = aux_naive_children(xi, ri, ci, si, art);
+        step.children = aux_naive_children(xi, ri, ci, art);
         return step;
     }
     // 3. the split and ReLU constraints, 4. the refinement of every child
@@ -582,13 +572,11 @@ Artifacts ConZonotopeBounding::aux_artifacts(const Tensor &xi, const Tensor &ri,
         aux_heuristic_or_none(o_.relu_constraint_heuristic, n_relu_ > 0),
         aux_heuristic_or_none(o_.input_generator_heuristic, net.q0 < net.n0)};
     // the sensitivity orders the slots of a layer with some but not all neurons in one
-    bool orders = false;
-    for (std::size_t k = 0; k < net.slots.size(); ++k) {
-        orders = orders || (net.slots[k] > 0 && net.slots[k] < net.widths[k]);
-    }
-    bool need_sens =
-        o_.bab_falsification_method == "fgsm" ||
-        (o_.approx_error_order == "sensitivity*length" && net.interval_center && orders);
+    const bool orders = std::transform_reduce(
+        net.slots.begin(), net.slots.end(), net.widths.begin(), false, std::logical_or<>(),
+        [](int64_t slots, int64_t width) { return slots > 0 && slots < width; });
+    bool need_sens = o_.bab_falsification_method == "fgsm" ||
+                     (o_.approx_error_order == "sensitivity*length" && orders);
     bool need_grad = false;
     for (const std::string &name : names) {
         if (name.empty()) {
@@ -741,8 +729,8 @@ SplitRows ConZonotopeBounding::aux_split_constraints(const Tensor &xi, const Ten
     }
     // no split: no rows
     if (rows.empty()) {
-        return {xi.zeros_like({B, 0, q}), xi.zeros_like({B, 0, std::max<int64_t>(pieces - 1, 1)}),
-                xi.zeros_like({B, 0}), xi.zeros_like({B, 0}), xi.zeros_like({B, 0})};
+        return {xi.zeros_like({B, 0, q}), xi.zeros_like({B, 0, pieces - 1}), xi.zeros_like({B, 0}),
+                xi.zeros_like({B, 0}), xi.zeros_like({B, 0})};
     }
     return {Tensor::concat(rows, 1), Tensor::concat(offsets, 1), Tensor::concat(ids, 1),
             Tensor::concat(dummy, 1), Tensor::concat(raises, 1)};
@@ -881,7 +869,7 @@ ConZonotopeBounding::aux_refine(const Tensor &ci, const Tensor &si, const Artifa
         idss.push_back(split.ids.multiply(sides));
         const Tensor later =
             Tensor::like(split.dummy, t, {1, ps}).greater(split.dummy.zeros_like({1, ps}));
-        dups.push_back(ps > 0 ? split.dummy.multiply(later).any(1) : split.dummy.zeros_like({B}));
+        dups.push_back(split.dummy.multiply(later).any(1));
     }
     const Tensor C_all = Tensor::stack(Cs, 1).reshape({B * H, 2 * ps, q});
     const Tensor d_all = Tensor::stack(ds, 1).reshape({B * H, 2 * ps});
@@ -919,7 +907,6 @@ ConZonotopeBounding::aux_refine(const Tensor &ci, const Tensor &si, const Artifa
     std::vector<double> state(static_cast<std::size_t>(n_ch), 0.0);
     Tensor cx_all = cx, Gx_all = Gx;
     Tensor splits_a = splits, drx_a = drx;
-    const bool has_rows = C.shape()[1] > 0;
     for (int64_t it = 1; it < o_.refinement_max_iter && !act.empty(); ++it) {
         if (aux_late()) {
             return {};
@@ -938,22 +925,18 @@ ConZonotopeBounding::aux_refine(const Tensor &ci, const Tensor &si, const Artifa
         const Tensor bc0 = bc.slice(1, 0, q0), br0 = br.slice(1, 0, q0);
         cx = cx + bc0.expand_dims(1).matmul(Gx).squeeze(1);
         Gx = Gx.multiply(br0.expand_dims(-1));
-        if (has_rows) {
-            // d - C beta_c over all factors (the error factors' rows are real at the first pass)
-            d = d - C.matmul(bc.expand_dims(-1)).squeeze(-1);
-            C = C.multiply(br.expand_dims(1));
-            if (q > q0) {
-                // every pass: the rows keep the input factors, the error factors' share in d
-                d = d + C.slice(2, q0, q).abs().sum(2);
-                C = Tensor::concat({C.slice(2, 0, q0), C.slice(2, q0, q).zeros_like()}, 2);
-            }
+        // d - C beta_c over all factors (the error factors' rows are real at the first pass)
+        d = d - C.matmul(bc.expand_dims(-1)).squeeze(-1);
+        C = C.multiply(br.expand_dims(1));
+        if (q > q0) {
+            // every pass: the rows keep the input factors, the error factors' share in d
+            d = d + C.slice(2, q0, q).abs().sum(2);
+            C = Tensor::concat({C.slice(2, 0, q0), C.slice(2, q0, q).zeros_like()}, 2);
         }
-        // an empty child is verified, one that is not a number stays open, whatever comes later
+        // an empty child is verified, one that is not a number stays open: both end here
         const std::vector<double> gone = child_state.data();
         for (std::size_t i = 0; i < act.size(); ++i) {
-            if (gone[i] > 0) {
-                state[std::size_t(act[i])] = gone[i];
-            }
+            state[std::size_t(act[i])] = gone[i];
         }
         if (it + 1 >= o_.refinement_max_iter) {
             break;
@@ -1002,10 +985,8 @@ ConZonotopeBounding::aux_refine(const Tensor &ci, const Tensor &si, const Artifa
             act = next;
             cx = cx.take(stay, 0);
             Gx = Gx.take(stay, 0);
-            if (has_rows) {
-                C = C.take(stay, 0);
-                d = d.take(stay, 0);
-            }
+            C = C.take(stay, 0);
+            d = d.take(stay, 0);
             splits_a = splits_a.take(stay, 0);
             if (drx_a.defined()) {
                 drx_a = drx_a.take(stay, 0);
@@ -1018,6 +999,7 @@ ConZonotopeBounding::aux_refine(const Tensor &ci, const Tensor &si, const Artifa
         }
         // the refined input set through the network again
         const StepTimer timer(stats_, "refine_forward_seconds");
+        priv_oom_site("zonotack_refine");
         const ZonoPropagation prop =
             net.forward(cx, drx_a, Gx, splits_a, art.has_sens ? &layer_sens : nullptr, false);
         cy = prop.c;
@@ -1037,13 +1019,13 @@ ConZonotopeBounding::aux_refine(const Tensor &ci, const Tensor &si, const Artifa
     const Tensor lo = cx_all - rad, hi = cx_all + rad;
     const std::vector<double> crossed = lo.greater(hi).any(1).data(),
                               finite = lo.isfinite().multiply(hi.isfinite()).all(1).data();
-    // empty or crossed: verified; not finite: open, and dropped, its parent would give it again
+    // empty or crossed: verified; not finite (state 2: all its bounds are NaN): open, and dropped
     std::vector<int64_t> live;
     int64_t n_empty = 0, n_nonfinite = 0;
     for (std::size_t i = 0; i < state.size(); ++i) {
         if (state[i] == 1 || crossed[i] > 0) {
             ++n_empty;
-        } else if (state[i] > 0 || finite[i] == 0) {
+        } else if (finite[i] == 0) {
             ++n_nonfinite;
         } else {
             live.push_back(int64_t(i));
@@ -1123,8 +1105,7 @@ ConZonotopeBounding::aux_bound_children(const Tensor &cy, const Tensor &Gy, cons
 // The naive refinement ----------------------------------------------------------------------------
 
 Children ConZonotopeBounding::aux_naive_children(const Tensor &xi, const Tensor &ri,
-                                                 const Tensor &ci, const Tensor &si,
-                                                 const Artifacts &art) const {
+                                                 const Tensor &ci, const Artifacts &art) const {
     // CORA's 'naive': each interval split along num_dimensions dimensions into num_splits pieces
     Tensor x = xi, r = ri, cases = ci;
     Tensor sens = art.has_sens ? art.sens.input : Tensor(), grad;
@@ -1161,14 +1142,8 @@ Children ConZonotopeBounding::aux_naive_children(const Tensor &xi, const Tensor 
             grad = grad.take(each, 0);
         }
     }
-    const int64_t n = x.shape()[0] / std::max<int64_t>(1, xi.shape()[0]);
-    std::vector<int64_t> each;
-    for (int64_t i = 0; i < xi.shape()[0]; ++i) {
-        for (int64_t p = 0; p < n; ++p) {
-            each.push_back(i);
-        }
-    }
-    return {x, r, cases, si.take(each, 0)};
+    // it splits no neuron: no split ids
+    return {x, r, cases, x.zeros_like({x.shape()[0], 0})};
 }
 
 
