@@ -1558,7 +1558,7 @@ NnCrownBabRun verify_crown_bab(const NeuralNetwork &nn, const NnProperty &proper
                                const std::vector<nn::NnVerifyGuide> *guides, int64_t frontier) {
     // the network, the property and the options of crown-bab and of CROWN's bounds at the root
     std::string dtype;
-    std::vector<Operand> args = aux_problem(nn, property, dtype);
+    std::vector<Operand> args = aux_problem(nn, property, dtype, true);
     const int64_t most =
         std::max({o.relu_bab_crown_iterations, o.crown_bab_steps, o.crown_bab_root_steps});
     args.insert(args.end(), {{"verified_margin", o.verified_margin},
