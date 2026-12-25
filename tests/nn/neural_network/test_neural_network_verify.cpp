@@ -1748,6 +1748,32 @@ void crown_bounds(const std::string &b) {
           b + ": the check with CROWN's bounds is unsat far below the outputs, sat around them");
 }
 
+/// The optional checks of a set on y = -max(x, 0), x in [-1, 1]: the bound -1 is reached, so just
+/// above it the property fails, also beside a polytope that the zonotope excludes.
+void optional_checks(const std::string &b) {
+    const Tensor one = Tensor::ones({1, 1}), zero = Tensor::zeros({1});
+    // max(x + 2, 0) - 2 is x: CROWN cuts the bounds of the layers after the first alone
+    const NeuralNetwork nn(cora::nn::detail::Pairs{},
+                           {{one, zero + 2.0}, {one, zero - 2.0}, {one * -1.0, zero}},
+                           {Activation::relu, Activation::relu, Activation::identity});
+    NnProperty p = aux_below(1, 1, -1.0, 1.0, -0.97);
+    p.A = Tensor::ones({2, 1, 1});
+    p.b = Tensor::from_data({-5.0, -0.97}, {2, 1});
+    p.poly_case = {0, 0};
+    // CROWN's bounds of the layers in the check, or the dual certificate
+    for (const bool dual : {false, true}) {
+        NnVerifyOptions o = aux_options("conzonotope", b);
+        o.falsification_order = "bound-first";
+        o.dual_certificate = dual;
+        o.check_crown_rounds = dual ? 0 : 1;
+        const NnVerifyResult r = nn.verify(p, 20, o);
+        check(r.status == "sat" &&
+                  r.stats.count(dual ? "dual_seconds" : "check_crown_seconds") == 1,
+              b + (dual ? ": the dual certificate" : ": the check with CROWN's bounds") +
+                  " leaves a polytope open that is reached");
+    }
+}
+
 /// The dual certificate holds the sampled outputs under the splits, is at least the zonotope's
 /// bound, and on a small program reaches its optimum.
 void dual_bounds(const std::string &b) {
@@ -2609,6 +2635,7 @@ int main() {
         crown_bounds(b);
         softmax_lse(b);
         // the dual certificates, on rows of very different norms too
+        optional_checks(b);
         dual_bounds(b);
         dual_unscaled_rows(b);
         relu_chord_both_ends(b);

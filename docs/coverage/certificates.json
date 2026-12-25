@@ -9621,9 +9621,11 @@
    "status": "proven",
    "note": "`HeldChain.backprop_toReal_outer` (CORALean !1017): any float held chain's real backprop lies in its float box, no hypothesis",
    "tests": [
-    "tests/global/oracle/test_lean_nn_backprop_zonotope.cpp"
+    "tests/global/oracle/test_lean_nn_backprop_zonotope.cpp",
+    "tests/global/oracle/test_lean_nn_gradients.cpp"
    ],
    "rows": [
+    "coracpp/neuralNetwork/zonotope_gradients",
     "nn/layers/backpropZonotopeBatch",
     "nn/layers/nnLinearLayer",
     "nn/neuralNetwork/backpropZonotopeBatch",
@@ -9650,11 +9652,14 @@
    "note": "the handler builds a chain of matrices and `crownReluLines` and runs `Float.CrownNet.backwardBound`; `Float.CrownNet.withNode_backwardBound_le`: for a chain traced from a point of the box the bound of a row is at most the row at the output, at any lower slope",
    "tests": [
     "tests/global/oracle/test_lean_nn_backward_lines.cpp",
+    "tests/global/oracle/test_lean_nn_backward_steps.cpp",
     "tests/global/oracle/test_lean_nn_relaxation.cpp"
    ],
    "rows": [
     "coracpp/neuralNetwork/backward_bounds",
+    "coracpp/neuralNetwork/crown_bounds",
     "coracpp/neuralNetwork/product_planes",
+    "coracpp/neuralNetwork/slope_steps",
     "coracpp/neuralNetwork/softmax_upper_line"
    ]
   },
@@ -9724,6 +9729,31 @@
    ],
    "rows": [
     "nn/neuralNetwork/computeReducedNetwork"
+   ]
+  },
+  "neuralNetwork.crownBounds": {
+   "handler": "src/CORALean/Examples/Oracle/Ops/NnOps.lean: handleNeuralNetworkOp",
+   "lean": [
+    "Float.CrownNet.tighten"
+   ],
+   "theorems": [
+    {
+     "name": "CORALean.Float.CrownNet.tighten_layerBounds_hold",
+     "states": "bound holds"
+    }
+   ],
+   "status": "proven",
+   "note": "the handler builds the chain at the given bounds of the ReLU layers' inputs and answers the `layerBounds` of `Float.CrownNet.tighten`; `Float.CrownNet.tighten_layerBounds_hold`: for a point of the box whose layer inputs lie in the given bounds, they lie in the new ones, for every number and size of the steps, with and without `windows`",
+   "tests": [
+    "tests/global/oracle/test_lean_nn_backward_steps.cpp",
+    "tests/global/oracle/test_lean_nn_crown_windows.cpp"
+   ],
+   "rows": [
+    "coracpp/neuralNetwork/backward_bounds",
+    "coracpp/neuralNetwork/conv_windows",
+    "coracpp/neuralNetwork/crown_bounds",
+    "coracpp/neuralNetwork/crown_windows",
+    "coracpp/neuralNetwork/slope_steps"
    ]
   },
   "neuralNetwork.evaluate": {
@@ -9938,11 +9968,13 @@
    "status": "proven",
    "note": "the handler runs `Float.NamedNet.evaluateBox` on the box of the point; `Float.NamedNet.evaluateBox_encloses`: the exact value of the network is in the box of the reply",
    "tests": [
+    "tests/global/oracle/test_lean_nn_gradients.cpp",
     "tests/global/oracle/test_lean_nn_points.cpp"
    ],
    "rows": [
     "coracpp/neuralNetwork/activation_slopes",
     "coracpp/neuralNetwork/evaluate_points",
+    "coracpp/neuralNetwork/zonotope_gradients",
     "nn/neuralNetwork/evaluate"
    ]
   },
@@ -10251,6 +10283,22 @@
     "nn/neuralNetwork/calcSensitivity"
    ]
   },
+  "neuralNetwork.slopeGradient": {
+   "handler": "src/CORALean/Examples/Oracle/Ops/NnOps.lean: handleNeuralNetworkOp",
+   "lean": [
+    "Float.ReluLayer.slopeGradient"
+   ],
+   "theorems": [],
+   "status": "unproven",
+   "note": "no theorem about `Float.ReluLayer.slopeGradient`",
+   "missing": "no theorem about `Float.ReluLayer.slopeGradient`",
+   "tests": [
+    "tests/global/oracle/test_lean_nn_gradients.cpp"
+   ],
+   "rows": [
+    "coracpp/neuralNetwork/zonotope_gradients"
+   ]
+  },
   "neuralNetwork.verifyCases": {
    "handler": "src/CORALean/Examples/Oracle/Ops/NnOps.lean: handleNeuralNetworkOp",
    "lean": [
@@ -10397,6 +10445,27 @@
     "coracpp/neuralNetwork/split_memory",
     "coracpp/neuralNetwork/verify_bounding",
     "coracpp/neuralNetwork/verify_loop"
+   ]
+  },
+  "neuralNetwork.windowBounds": {
+   "handler": "src/CORALean/Examples/Oracle/Ops/NnOps.lean: handleNeuralNetworkOp",
+   "lean": [
+    "Float.CrownNet.windowBounds"
+   ],
+   "theorems": [
+    {
+     "name": "CORALean.Float.CrownNet.windowBounds_holds",
+     "states": "the verdict implies the property"
+    }
+   ],
+   "status": "proven",
+   "note": "the handler builds the chain of the convolutions' matrices at the given bounds and runs `Float.CrownNet.windowBounds` per window; `Float.CrownNet.windowBounds_holds`: for a point of the box whose layer inputs lie in the given bounds, every neuron of a window lies in its bounds, for any slots; a window that misses an input that it reads is refused",
+   "tests": [
+    "tests/global/oracle/test_lean_nn_crown_windows.cpp"
+   ],
+   "rows": [
+    "coracpp/neuralNetwork/conv_windows",
+    "coracpp/neuralNetwork/crown_windows"
    ]
   },
   "nnLayer.backpropZonotopeBatch": {
@@ -10743,10 +10812,14 @@
    "status": "proven",
    "note": "the handler runs `productSetPlane` per pair; `productSetPlane_holds` states that the plane is above (below) the product for every mix and side, for operands of the zonotope within the bounds `l`, `u` of the request",
    "tests": [
-    "tests/global/oracle/test_lean_nn_backward_lines.cpp"
+    "tests/global/oracle/test_lean_nn_backward_lines.cpp",
+    "tests/global/oracle/test_lean_nn_backward_steps.cpp"
    ],
    "rows": [
+    "coracpp/neuralNetwork/backward_bounds",
+    "coracpp/neuralNetwork/crown_bounds",
     "coracpp/neuralNetwork/product_planes",
+    "coracpp/neuralNetwork/slope_steps",
     "coracpp/neuralNetwork/softmax_upper_line"
    ]
   },
@@ -24571,6 +24644,40 @@
     }
    }
   },
+  "tests/global/oracle/test_lean_nn_backward_steps.cpp": {
+   "ops": [
+    "neuralNetwork.backwardBound",
+    "neuralNetwork.crownBounds",
+    "nnLayer.productPlanes"
+   ],
+   "certified": true,
+   "rows": {
+    "coracpp/neuralNetwork/backward_bounds": {
+     "ops": [
+      "neuralNetwork.backwardBound",
+      "neuralNetwork.crownBounds",
+      "nnLayer.productPlanes"
+     ],
+     "certified": true
+    },
+    "coracpp/neuralNetwork/crown_bounds": {
+     "ops": [
+      "neuralNetwork.backwardBound",
+      "neuralNetwork.crownBounds",
+      "nnLayer.productPlanes"
+     ],
+     "certified": true
+    },
+    "coracpp/neuralNetwork/slope_steps": {
+     "ops": [
+      "neuralNetwork.backwardBound",
+      "neuralNetwork.crownBounds",
+      "nnLayer.productPlanes"
+     ],
+     "certified": true
+    }
+   }
+  },
   "tests/global/oracle/test_lean_nn_batch.cpp": {
    "ops": [
     "neuralNetwork.evaluate",
@@ -24617,6 +24724,29 @@
      "ops": [
       "neuralNetwork.evaluate",
       "nnLayer.evaluateZonotope"
+     ],
+     "certified": true
+    }
+   }
+  },
+  "tests/global/oracle/test_lean_nn_crown_windows.cpp": {
+   "ops": [
+    "neuralNetwork.crownBounds",
+    "neuralNetwork.windowBounds"
+   ],
+   "certified": true,
+   "rows": {
+    "coracpp/neuralNetwork/conv_windows": {
+     "ops": [
+      "neuralNetwork.crownBounds",
+      "neuralNetwork.windowBounds"
+     ],
+     "certified": true
+    },
+    "coracpp/neuralNetwork/crown_windows": {
+     "ops": [
+      "neuralNetwork.crownBounds",
+      "neuralNetwork.windowBounds"
      ],
      "certified": true
     }
@@ -24868,6 +24998,24 @@
       "neuralNetwork.propagateBounds"
      ],
      "certified": true
+    }
+   }
+  },
+  "tests/global/oracle/test_lean_nn_gradients.cpp": {
+   "ops": [
+    "neuralNetwork.backpropZonotopeBatch",
+    "neuralNetwork.evaluatePoint",
+    "neuralNetwork.slopeGradient"
+   ],
+   "certified": false,
+   "rows": {
+    "coracpp/neuralNetwork/zonotope_gradients": {
+     "ops": [
+      "neuralNetwork.backpropZonotopeBatch",
+      "neuralNetwork.evaluatePoint",
+      "neuralNetwork.slopeGradient"
+     ],
+     "certified": false
     }
    }
   },
