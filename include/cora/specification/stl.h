@@ -510,9 +510,9 @@ class Stl {
     bool model_check_reach_set(const std::vector<dynamics::ReachSet<S>> &R,
                                const std::string &method = "signals") const;
 
-    /// Whether the uniformly sampled trace satisfies the formula at its first time: x is (m, n),
-    /// one state per row (column k holds the k-th variable), t the m times. Not uniform:
-    /// Error::not_supported.
+    /// Whether the uniformly sampled trace x (m, n) at the times t satisfies the formula at its
+    /// first time. A window is read over the samples alone: over none, globally holds, also past
+    /// the end of a short trace. Not uniform: Error::not_supported; NaN: reach_set_explosion.
     bool model_check_trace(const Tensor &x, const std::vector<double> &t) const;
 
     /// The robustness of the trace x at the times t: positive if it satisfies the

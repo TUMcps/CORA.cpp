@@ -171,6 +171,12 @@ Tensor aux_point(const Tensor &points, const std::vector<double> &data, std::siz
 }
 
 /// Whether every set satisfies the specification, ok(set, window) deciding for one.
+/// Whether the K sets of R reach the time t.
+template <class S>
+bool aux_reaches(const ReachSet<S> &R, std::size_t K, double t, double tol) {
+    return K > 0 && t <= aux_step_time(R, !R.time_interval.empty() ? K : K - 1) + tol;
+}
+
 template <class S, class F>
 bool aux_all_hold(const std::vector<S> &sets, const F &ok) {
     // a reach set without a set says nothing
@@ -197,6 +203,7 @@ bool aux_window_holds(const ReachSet<S> &R, const std::vector<S> &sets, const Ti
     if (K == 0 || !aux_overlap(window, {time_at(0), time_at(intervals ? K : K - 1)}, tol)) {
         return false;
     }
+    bool checked = false;
     for (std::size_t j = 0; j < K; ++j) {
         const TimeSpan step{time_at(j), intervals ? time_at(j + 1) : time_at(j)};
         if (!aux_overlap(window, step, tol)) {
@@ -217,8 +224,10 @@ bool aux_window_holds(const ReachSet<S> &R, const std::vector<S> &sets, const Ti
         if (!ok(*set, at)) {
             return false;
         }
+        checked = true;
     }
-    return true;
+    // a window between the time points of a reach set without sets over time meets no set
+    return checked;
 }
 
 
@@ -235,6 +244,10 @@ void aux_check_inputs(SpecType type, const Tensor &points, const std::vector<dou
     }
     if (!(times.size() <= 1 || times.size() == static_cast<std::size_t>(points.shape()[0]))) {
         CORA_FAIL(Error::special_error, std::string("the times are empty, one, or one per point"));
+    }
+    // a NaN time lies in no window, so its point would not be checked
+    if (std::any_of(times.begin(), times.end(), [](double t) { return std::isnan(t); })) {
+        CORA_FAIL(Error::wrong_value, std::string("a time is NaN"));
     }
     if (!(!time || !times.empty())) {
         CORA_FAIL(Error::special_error,
@@ -365,11 +378,15 @@ bool Specification::check(const ReachSet<S> &R, Tol tol_arg) const {
     };
     // 3. the sets of the steps: the time intervals if there are any
     const std::vector<S> &sets = !R.time_interval.empty() ? R.time_interval : R.time_point;
-    // 4. without window, every set must satisfy it
+    // 4. a run that stopped says nothing about the time after its last set
+    if (!R.completed && !(time_ && aux_reaches(R, sets.size(), time_->second, tol))) {
+        return false;
+    }
+    // 5. without window, every set must satisfy it
     if (!time_) {
         return aux_all_hold(sets, ok);
     }
-    // 5. with window, the steps that meet it
+    // 6. with window, the steps that meet it
     return aux_window_holds(R, sets, *time_, tol, ok);
 }
 
