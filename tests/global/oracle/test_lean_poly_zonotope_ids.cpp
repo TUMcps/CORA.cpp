@@ -12,9 +12,10 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Sonnet 5.6
 // Written:       23-November-2026
-// Last update:   21-December-2026
+// Last update:   25-December-2026
 // Reviewed:      ---
 
+// ORACLE: coracpp/polyZonotope/ids
 // ORACLE: contSet/@polyZonotope/replaceId.m
 // ORACLE: contSet/@polyZonotope/restoreId.m
 // ORACLE: contSet/@polyZonotope/rmId.m
@@ -33,11 +34,14 @@
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
+#include "cora/global/json.h"
+#include "cora/global/oracle/oracle.h"
 #include "cora/global/oracle/poly_zonotope.h"
 #include "cora/global/tensor/tensor.h"
 #include "cora/sets/poly_zonotope/poly_zonotope.h"
 #include "global/oracle/oracle_testing.h"
 #include "poly_zonotope_oracle_testing.h"
+#include "sets/poly_zonotope/private/priv.h"
 #include "testing.h"
 
 #include <cstddef>
@@ -65,6 +69,61 @@ std::vector<PolyDims> aux_dims() {
     return dims;
 }
 
+/// The identifiers of the oracle for the requests from the counter `top` on, per request.
+std::vector<std::vector<int64_t>> aux_drawn(const Json &requests, int64_t top) {
+    const Json reply = lean::call(Json::object()
+                                      .set("op", "global.drawIds")
+                                      .set("dtype", lean::dtype())
+                                      .set("requests", requests)
+                                      .set("top", top));
+    std::vector<std::vector<int64_t>> out;
+    for (std::size_t k = 0; k < reply.at("ids").size(); ++k) {
+        const Json &ids = reply.at("ids")[k];
+        out.emplace_back();
+        for (std::size_t i = 0; i < ids.size(); ++i) {
+            out.back().push_back(ids[i].integer());
+        }
+    }
+    return out;
+}
+
+/// priv_draw_ids, priv_reserve_ids and fresh_ids against CORALean's counter, from where CORA.cpp's
+/// stands; priv_ids is its first draw.
+void aux_identifiers() {
+    // where the counter stands: the oracle starts there
+    const int64_t top = priv_draw_ids(1)[0];
+    std::vector<std::vector<int64_t>> mine;
+    Json requests = Json::array();
+    const auto draw = [&](int64_t n, bool by_set) {
+        mine.push_back(by_set ? PolyZonotope::fresh_ids(n) : priv_draw_ids(n));
+        requests.push(Json::object().set("draw", n));
+    };
+    const auto reserve = [&](const std::vector<int64_t> &id) {
+        priv_reserve_ids(id);
+        mine.push_back({});
+        Json ids = Json::array();
+        for (const int64_t i : id) {
+            ids.push(i);
+        }
+        requests.push(Json::object().set("reserve", ids));
+    };
+    // draws, and reservations above the counter, below it and of none
+    draw(3, false);
+    reserve({top + 40, 2, top + 10});
+    draw(2, true);
+    reserve({1, 2});
+    reserve({});
+    draw(0, false);
+    draw(4, true);
+    test::check(mine == aux_drawn(requests, top), "global.drawIds: the identifiers of the oracle");
+    for (const int64_t p : {0, 1, 5}) {
+        Json first = Json::array();
+        first.push(Json::object().set("draw", p));
+        test::check(priv_ids(p) == aux_drawn(first, 0)[0],
+                    "global.drawIds: the identifiers 1, ..., p");
+    }
+}
+
 /// A vector (n) of n numbers in [-1, 1).
 Tensor aux_values(oracle::Random &rnd, std::size_t n) {
     std::vector<double> v(n);
@@ -83,6 +142,8 @@ int main() {
     if (!oracle::available()) {
         return 0;
     }
+
+    oracle::run("global.drawIds", [](oracle::Random &) { aux_identifiers(); });
 
     // identifiers renamed: two factors to one (they merge), then all of them
     oracle::run("polyZonotope.replaceId", [](oracle::Random &rnd) {

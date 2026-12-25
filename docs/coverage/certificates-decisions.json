@@ -1442,12 +1442,14 @@
   },
   "polytope.isIntersecting": {
    "status": "proven",
-   "reason": "through the interface instance, whose verdict is `Float.step_disjointRows`; `Float.step_disjointRows_sound` states what a sound result is",
+   "reason": "through the interface instance, whose verdict is `Float.step_disjointRows` (`step_disjointRows_sound`); for a second polytope `HPolytope.isDisjointHPolytope`, a Farkas certificate over the rows of both checked in Q (`isDisjointHPolytope_sound`: a true answer proves no common point)",
    "lean": [
-    "Float.step_disjointRows"
+    "Float.step_disjointRows",
+    "Float.HPolytope.isDisjointHPolytope"
    ],
    "theorems": [
-    "Float.step_disjointRows_sound"
+    "Float.step_disjointRows_sound",
+    "Float.HPolytope.isDisjointHPolytope_sound"
    ]
   },
   "polytope.minkDiffCora": {
@@ -1864,7 +1866,17 @@
     "Float.ZonoBundle.disjointExact_intersection"
    ]
   },
-  "neurNetContrSys.falsifyReach": {"status": "proven", "reason": "the handler checks that `x0` lies in the initial box and runs `NeurNetContrSys.falsifyTreesFloat` from it; `falsifyTreesFloat_sound` gives for every time it returns a run of the loop from `x0` under `u` that violates a specification active then", "limits": "zonotope sets, alg lin with the error loop, tensor order 2; the sampling time is the sum of the step sizes of a period and times are those exact sums; specifications are halfspace polytopes of the kinds safeSet, unsafeSet, invariant (no level sets, no unions), an unsafe set without equalities; dynamics as neurNetContrSys.reach; one violating step end per call, none says nothing; that the held external input `u` lies in U is checked by CORA.cpp, not by the op", "lean": ["NeurNetContrSys.falsifyTreesFloat"], "theorems": ["NeurNetContrSys.falsifyTreesFloat_sound"]},
+  "neurNetContrSys.falsifyReach": {
+   "status": "proven",
+   "reason": "the handler checks that `x0` lies in the initial box and runs `NeurNetContrSys.falsifyTreesFloat` from it; `falsifyTreesFloat_sound` gives for every time it returns a run of the loop from `x0` under `u` that violates a specification active then",
+   "limits": "zonotope sets, alg lin with the error loop, tensor order 2; the sampling time is the sum of the step sizes of a period and times are those exact sums; specifications are halfspace polytopes of the kinds safeSet, unsafeSet, invariant (no level sets, no unions), an unsafe set without equalities; dynamics as neurNetContrSys.reach; one violating step end per call, none says nothing; that the held external input `u` lies in U is checked by CORA.cpp, not by the op",
+   "lean": [
+    "NeurNetContrSys.falsifyTreesFloat"
+   ],
+   "theorems": [
+    "NeurNetContrSys.falsifyTreesFloat_sound"
+   ]
+  },
   "neurNetContrSys.reach": {
    "status": "proven",
    "reason": "the handler runs `NeurNetContrSys.reachTreesFloat` on the plant's trees and the network's layers; `NeurNetContrSys.reachTreesFloat_outer` covers the sets over and at the end of every step, with no hypothesis on the trees",
@@ -2708,6 +2720,16 @@
     "productLineBackward_le",
     "productSetPlaneBackward_le"
    ]
+  },
+  "global.drawIds": {
+   "status": "proven",
+   "reason": "the handler runs `PolyZonotope.drawIds`, CORA.cpp's counter: `drawIds_fresh` states that no identifier is drawn twice and none that was reserved before",
+   "lean": [
+    "Float.PolyZonotope.drawIds"
+   ],
+   "theorems": [
+    "Float.PolyZonotope.drawIds_fresh"
+   ]
   }
  },
  "trivial": {
@@ -2893,10 +2915,15 @@
    },
    {
     "literal": "points",
-    "status": "unproven",
-    "reason": "values at points and matrices: `evalMatrixFloat`, `jacobianFloat`, `secondDerivativesFloat`, `thirdDerivativesFloat` have no theorem",
+    "status": "proven",
+    "reason": "values at points and matrices: `evalFloat` and `evalMatrixFloat` return the value of the expression where the operations are exact (`evalFloat_exact`, `evalMatrixFloat_exact`), in the order CORA.cpp evaluates them",
     "lean": [
+     "ExprData.evalFloat",
      "ExprData.evalMatrixFloat"
+    ],
+    "theorems": [
+     "ExprData.evalFloat_exact",
+     "ExprData.evalMatrixFloat_exact"
     ]
    },
    {
@@ -3008,7 +3035,8 @@
   "coracpp/neuralNetwork/crown_bounds": "chains of dense and convolution layers with ReLU between them; no other activation, no products, no softmax, no residuals",
   "coracpp/neuralNetwork/slope_steps": "chains of dense and convolution layers with ReLU between them; no other activation, no products, no softmax, no residuals",
   "coracpp/neuralNetwork/crown_windows": "chains of convolutions with ReLU between them, the only ones with windows; no other activation, no products, no softmax, no residuals",
-  "coracpp/neuralNetwork/conv_windows": "the windows of convolutions, in chains with ReLU between them; not those of a gather"
+  "coracpp/neuralNetwork/conv_windows": "the windows of convolutions, in chains with ReLU between them; not those of a gather",
+  "coracpp/expr/evalPoint": "points: a real power other than 1/2 and atanh are refused by CORALean and not compared; the ranges over boxes are not certified"
  },
  "rows": {
   "coracpp/neuralNetwork/zonotope_gradients": "the sums and the largest of the sensitivities, which order verify's splits, have no theorem",

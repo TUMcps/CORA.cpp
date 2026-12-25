@@ -1,5 +1,5 @@
 {
- "coralean_commit": "be1a3d24d1f3c1ab767a342634fa3e5be30e65d4",
+ "coralean_commit": "b34580a682e76fb77bd62f63c52f8b30c4037c11",
  "rule": "A test certifies a row (status oracle) only if the oracle operations the row depends on are proven: the CORALean definition an operation evaluates has a theorem that it is sound (encloses, exact, inner, or a sound verdict) that names it and covers the path the nearest run takes, or the operation computes nothing to prove (trivial, reviewed). What the script cannot establish is not certified. #641",
  "operations": {
   "atomicProposition.canBeFalse": {
@@ -4176,6 +4176,26 @@
     "contSet/fullspace/volume_"
    ]
   },
+  "global.drawIds": {
+   "handler": "src/CORALean/Examples/Oracle/Ops/GlobalOps.lean: handleGlobalOp",
+   "lean": [
+    "Float.PolyZonotope.drawIds"
+   ],
+   "theorems": [
+    {
+     "name": "CORALean.Float.PolyZonotope.drawIds_fresh",
+     "states": "states the result"
+    }
+   ],
+   "status": "proven",
+   "note": "the handler runs `PolyZonotope.drawIds`, CORA.cpp's counter: `drawIds_fresh` states that no identifier is drawn twice and none that was reserved before",
+   "tests": [
+    "tests/global/oracle/test_lean_poly_zonotope_ids.cpp"
+   ],
+   "rows": [
+    "coracpp/polyZonotope/ids"
+   ]
+  },
   "global.exactTime": {
    "handler": "src/CORALean/Examples/Oracle/Ops/GlobalOps.lean: handleGlobalOp",
    "lean": [
@@ -4210,11 +4230,9 @@
    "note": "the ranges over boxes are taken by ExprData's own rules",
    "missing": "the ranges over boxes are taken by ExprData's own rules",
    "tests": [
-    "tests/global/oracle/test_lean_expr.cpp",
     "tests/global/oracle/test_lean_system_derivatives.cpp"
    ],
    "rows": [
-    "coracpp/expr/evalPoint",
     "coracpp/nonlinDASys/derivative_evaluation",
     "coracpp/nonlinearSys/derivative_evaluation"
    ]
@@ -4222,14 +4240,24 @@
   "global.expr:points": {
    "handler": "src/CORALean/Examples/Oracle/Ops/GlobalOps.lean: handleGlobalOp",
    "lean": [
+    "ExprData.evalFloat",
     "ExprData.evalMatrixFloat"
    ],
-   "theorems": [],
-   "status": "unproven",
-   "note": "values at points and matrices: `evalMatrixFloat`, `jacobianFloat`, `secondDerivativesFloat`, `thirdDerivativesFloat` have no theorem",
-   "missing": "values at points and matrices: `evalMatrixFloat`, `jacobianFloat`, `secondDerivativesFloat`, `thirdDerivativesFloat` have no theorem",
+   "theorems": [
+    {
+     "name": "CORALean.ExprData.evalFloat_exact",
+     "states": "exact"
+    },
+    {
+     "name": "CORALean.ExprData.evalMatrixFloat_exact",
+     "states": "exact"
+    }
+   ],
+   "status": "proven",
+   "note": "values at points and matrices: `evalFloat` and `evalMatrixFloat` return the value of the expression where the operations are exact (`evalFloat_exact`, `evalMatrixFloat_exact`), in the order CORA.cpp evaluates them",
+   "missing": "values at points and matrices: `evalFloat` and `evalMatrixFloat` return the value of the expression where the operations are exact (`evalFloat_exact`, `evalMatrixFloat_exact`), in the order CORA.cpp evaluates them",
    "tests": [
-    "tests/global/oracle/test_lean_expr.cpp",
+    "tests/global/oracle/test_lean_expr_points.cpp",
     "tests/global/oracle/test_lean_parallel_hybrid_automaton.cpp",
     "tests/global/oracle/test_lean_system_derivatives.cpp"
    ],
@@ -4308,13 +4336,11 @@
    "note": "the trees of the program: every constructor has the value of its operation and `diffFloat` is the derivative where the expression is regular",
    "missing": "the trees of the program: every constructor has the value of its operation and `diffFloat` is the derivative where the expression is regular",
    "tests": [
-    "tests/global/oracle/test_lean_expr.cpp",
     "tests/global/oracle/test_lean_expr_trees.cpp"
    ],
    "rows": [
     "coracpp/expr/build",
-    "coracpp/expr/diff",
-    "coracpp/expr/evalPoint"
+    "coracpp/expr/diff"
    ]
   },
   "global.exprSubstitute": {
@@ -4514,6 +4540,10 @@
     {
      "name": "CORALean.HybridAutomaton.reachSoundFloat_outer",
      "states": "encloses (outer)"
+    },
+    {
+     "name": "CORALean.HybridAutomaton.reachSoundFloat_verified",
+     "states": "sound verdict"
     },
     {
      "name": "CORALean.Location.IsTrajectory.reachFloat_outer",
@@ -10738,20 +10768,6 @@
     "nn/neuralNetwork/evaluate_"
    ]
   },
-  "nnLayer.evaluateZonotope:poly": {
-   "handler": "src/CORALean/Examples/Oracle/Ops/NnOps.lean: handleNnLayerOp",
-   "lean": [
-    "Layer.activationPowers"
-   ],
-   "theorems": [],
-   "status": "conditional",
-   "note": "layer kind `poly`: `Layer.activationPowers_encloses` assumes `hP : ∀ i, (P i).Encloses σ` for the fits given in the request, which no proof discharges",
-   "missing": "layer kind `poly`: `Layer.activationPowers_encloses` assumes `hP : ∀ i, (P i).Encloses σ` for the fits given in the request, which no proof discharges",
-   "tests": [
-    "tests/global/oracle/test_lean_nn_order_k.cpp"
-   ],
-   "rows": []
-  },
   "nnLayer.findRegionPolys": {
    "handler": "src/CORALean/Examples/Oracle/Ops/NnRegionOps.lean: handleNnRegionOp",
    "lean": [
@@ -12528,7 +12544,8 @@
     "tests/global/oracle/test_lean_poly_zonotope_ids.cpp"
    ],
    "rows": [
-    "contSet/polyZonotope/getSubset"
+    "contSet/polyZonotope/getSubset",
+    "coracpp/polyZonotope/ids"
    ]
   },
   "polyZonotope.interval": {
@@ -12572,7 +12589,8 @@
     "tests/global/oracle/test_lean_poly_zonotope_ids.cpp"
    ],
    "rows": [
-    "contSet/polyZonotope/isBounded"
+    "contSet/polyZonotope/isBounded",
+    "coracpp/polyZonotope/ids"
    ]
   },
   "polyZonotope.isFullDim": {
@@ -12592,7 +12610,8 @@
     "tests/global/oracle/test_lean_poly_zonotope_ids.cpp"
    ],
    "rows": [
-    "contSet/polyZonotope/isFullDim"
+    "contSet/polyZonotope/isFullDim",
+    "coracpp/polyZonotope/ids"
    ]
   },
   "polyZonotope.isIntersecting": {
@@ -12631,7 +12650,8 @@
    ],
    "rows": [
     "contSet/contSet/isequal",
-    "contSet/polyZonotope/isequal"
+    "contSet/polyZonotope/isequal",
+    "coracpp/polyZonotope/ids"
    ]
   },
   "polyZonotope.jacobian": {
@@ -12674,7 +12694,8 @@
     "tests/global/oracle/test_lean_poly_zonotope_ids.cpp"
    ],
    "rows": [
-    "contSet/polyZonotope/lift_"
+    "contSet/polyZonotope/lift_",
+    "coracpp/polyZonotope/ids"
    ]
   },
   "polyZonotope.linComb": {
@@ -12800,7 +12821,8 @@
     "tests/global/oracle/test_lean_poly_zonotope_ids.cpp"
    ],
    "rows": [
-    "contSet/polyZonotope/noIndep"
+    "contSet/polyZonotope/noIndep",
+    "coracpp/polyZonotope/ids"
    ]
   },
   "polyZonotope.onlyId": {
@@ -12819,7 +12841,8 @@
     "tests/global/oracle/test_lean_poly_zonotope_ids.cpp"
    ],
    "rows": [
-    "contSet/polyZonotope/onlyId"
+    "contSet/polyZonotope/onlyId",
+    "coracpp/polyZonotope/ids"
    ]
   },
   "polyZonotope.outerApprox": {
@@ -12970,7 +12993,8 @@
     "tests/global/oracle/test_lean_poly_zonotope_ids.cpp"
    ],
    "rows": [
-    "contSet/polyZonotope/replaceId"
+    "contSet/polyZonotope/replaceId",
+    "coracpp/polyZonotope/ids"
    ]
   },
   "polyZonotope.representsa": {
@@ -12991,7 +13015,8 @@
    "rows": [
     "contSet/contSet/representsa",
     "contSet/contSet/representsa_",
-    "contSet/polyZonotope/representsa_"
+    "contSet/polyZonotope/representsa_",
+    "coracpp/polyZonotope/ids"
    ]
   },
   "polyZonotope.resolve": {
@@ -13013,7 +13038,8 @@
     "tests/global/oracle/test_lean_poly_zonotope_ids.cpp"
    ],
    "rows": [
-    "contSet/polyZonotope/resolve"
+    "contSet/polyZonotope/resolve",
+    "coracpp/polyZonotope/ids"
    ]
   },
   "polyZonotope.restoreId": {
@@ -13033,7 +13059,8 @@
     "tests/global/oracle/test_lean_poly_zonotope_ids.cpp"
    ],
    "rows": [
-    "contSet/polyZonotope/restoreId"
+    "contSet/polyZonotope/restoreId",
+    "coracpp/polyZonotope/ids"
    ]
   },
   "polyZonotope.restructure": {
@@ -13078,7 +13105,8 @@
     "tests/global/oracle/test_lean_poly_zonotope_ids.cpp"
    ],
    "rows": [
-    "contSet/polyZonotope/rmId"
+    "contSet/polyZonotope/rmId",
+    "coracpp/polyZonotope/ids"
    ]
   },
   "polyZonotope.split": {
@@ -14166,16 +14194,21 @@
   "polytope.isIntersecting": {
    "handler": "src/CORALean/Examples/Oracle/Ops/PolytopeOps.lean: handlePolytopeOp",
    "lean": [
-    "Float.step_disjointRows"
+    "Float.step_disjointRows",
+    "Float.HPolytope.isDisjointHPolytope"
    ],
    "theorems": [
     {
      "name": "CORALean.Float.step_disjointRows_sound",
      "states": "sound verdict"
+    },
+    {
+     "name": "CORALean.Float.HPolytope.isDisjointHPolytope_sound",
+     "states": "sound verdict"
     }
    ],
    "status": "proven",
-   "note": "through the interface instance, whose verdict is `Float.step_disjointRows`; `Float.step_disjointRows_sound` states what a sound result is",
+   "note": "through the interface instance, whose verdict is `Float.step_disjointRows` (`step_disjointRows_sound`); for a second polytope `HPolytope.isDisjointHPolytope`, a Farkas certificate over the rows of both checked in Q (`isDisjointHPolytope_sound`: a true answer proves no common point)",
    "tests": [
     "tests/global/oracle/test_lean_location_guard_test.cpp",
     "tests/global/oracle/test_lean_polytope_maps.cpp"
@@ -21541,24 +21574,6 @@
     }
    }
   },
-  "tests/global/oracle/test_lean_expr.cpp": {
-   "ops": [
-    "global.expr:boxes",
-    "global.expr:points",
-    "global.expr:trees"
-   ],
-   "certified": false,
-   "rows": {
-    "coracpp/expr/evalPoint": {
-     "ops": [
-      "global.expr:boxes",
-      "global.expr:points",
-      "global.expr:trees"
-     ],
-     "certified": false
-    }
-   }
-  },
   "tests/global/oracle/test_lean_expr_elementary.cpp": {
    "ops": [
     "interval.acos",
@@ -21639,6 +21654,20 @@
     "coracpp/expr/enclose": {
      "ops": [
       "interval.enclose"
+     ],
+     "certified": true
+    }
+   }
+  },
+  "tests/global/oracle/test_lean_expr_points.cpp": {
+   "ops": [
+    "global.expr:points"
+   ],
+   "certified": true,
+   "rows": {
+    "coracpp/expr/evalPoint": {
+     "ops": [
+      "global.expr:points"
      ],
      "certified": true
     }
@@ -25353,7 +25382,6 @@
   "tests/global/oracle/test_lean_nn_order_k.cpp": {
    "ops": [
     "nnLayer.evaluatePolyZonotope:poly",
-    "nnLayer.evaluateZonotope:poly",
     "nnLayer.polyError",
     "polyZonotope.evalPowers"
    ],
@@ -26778,6 +26806,7 @@
   },
   "tests/global/oracle/test_lean_poly_zonotope_ids.cpp": {
    "ops": [
+    "global.drawIds",
     "polyZonotope.getSubset",
     "polyZonotope.isBounded",
     "polyZonotope.isFullDim",
@@ -26879,6 +26908,24 @@
     },
     "contSet/polyZonotope/rmId": {
      "ops": [
+      "polyZonotope.rmId"
+     ],
+     "certified": true
+    },
+    "coracpp/polyZonotope/ids": {
+     "ops": [
+      "global.drawIds",
+      "polyZonotope.getSubset",
+      "polyZonotope.isBounded",
+      "polyZonotope.isFullDim",
+      "polyZonotope.isequal",
+      "polyZonotope.lift",
+      "polyZonotope.noIndep",
+      "polyZonotope.onlyId",
+      "polyZonotope.replaceId",
+      "polyZonotope.representsa",
+      "polyZonotope.resolve",
+      "polyZonotope.restoreId",
       "polyZonotope.rmId"
      ],
      "certified": true

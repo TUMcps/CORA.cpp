@@ -10,7 +10,7 @@
 
 // Authors:       Claude Opus 5.5, Claude Opus 5.6, Claude Sonnet 5.6
 // Written:       16-November-2026
-// Last update:   24-December-2026
+// Last update:   25-December-2026
 // Reviewed:      ---
 
 // ORACLE: nn/layers/nonlinear/@nnActivationLayer/evaluatePolyZonotopeNeuron.m
@@ -435,8 +435,8 @@ int main() {
         }
     });
 
-    // nnLayer.polyError, orders 1 to 5; no dot in the name, as ping does not list the served op
-    oracle::run("poly error of relu sigmoid tanh", [](oracle::Random &rnd) {
+    // orders 1 to 5
+    oracle::run("nnLayer.polyError", [](oracle::Random &rnd) {
         for (int k = 1; k <= 5; ++k) {
             aux_check_errors(rnd, Activation::relu, "relu", k);
             aux_check_errors(rnd, Activation::sigmoid, "sigmoid", k);

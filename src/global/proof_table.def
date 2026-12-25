@@ -36,7 +36,7 @@
 #define PROOF_ALGORITHM(...)
 #endif
 
-PROOF_COMMIT("be1a3d24d1f3c1ab767a342634fa3e5be30e65d4")
+PROOF_COMMIT("b34580a682e76fb77bd62f63c52f8b30c4037c11")
 
 // the oracle operations: name, status, reason, theorems, what a proven one is restricted to
 PROOF_OP(
@@ -694,6 +694,7 @@ PROOF_OP(
     "",
     "")
 PROOF_OP("fullspace.volume", proven, "", "CORALean.Real.Fullspace.volume_eq", "")
+PROOF_OP("global.drawIds", proven, "", "CORALean.Float.PolyZonotope.drawIds_fresh", "")
 PROOF_OP(
     "global.exactTime",
     proven,
@@ -712,10 +713,9 @@ PROOF_OP(
     "")
 PROOF_OP(
     "global.expr:points",
-    unproven,
-    "values at points and matrices: `evalMatrixFloat`, `jacobianFloat`, "
-    "`secondDerivativesFloat`, `thirdDerivativesFloat` have no theorem",
+    proven,
     "",
+    "CORALean.ExprData.evalFloat_exact;CORALean.ExprData.evalMatrixFloat_exact",
     "")
 PROOF_OP(
     "global.expr:system",
@@ -763,8 +763,9 @@ PROOF_OP(
     "",
     "CORALean.HybridAutomaton.reachFloatChecked_eq_some;CORALean.HybridAutomaton.reachFloat_"
     "outer;CORALean.HybridAutomaton.reachSetExact_subset_reachFloat;CORALean.HybridAutomaton."
-    "reachSoundFloat_outer;CORALean.Location.IsTrajectory.reachFloat_outer;CORALean.Location."
-    "IsTrajectory.reachFloat_outer_window;CORALean.Location.reachFloatChecked_eq_some",
+    "reachSoundFloat_outer;CORALean.HybridAutomaton.reachSoundFloat_verified;CORALean.Location."
+    "IsTrajectory.reachFloat_outer;CORALean.Location.IsTrajectory.reachFloat_outer_window;"
+    "CORALean.Location.reachFloatChecked_eq_some",
     "")
 PROOF_OP(
     "hybridAutomaton.reachSoundNonlinear",
@@ -2389,7 +2390,12 @@ PROOF_OP(
     "",
     "")
 PROOF_OP("polytope.isFullDim", proven, "", "CORALean.Float.VPolytope.isFullDim_sound", "")
-PROOF_OP("polytope.isIntersecting", proven, "", "CORALean.Float.step_disjointRows_sound", "")
+PROOF_OP(
+    "polytope.isIntersecting",
+    proven,
+    "",
+    "CORALean.Float.step_disjointRows_sound;CORALean.Float.HPolytope.isDisjointHPolytope_sound",
+    "")
 PROOF_OP(
     "polytope.isIntersectingExact",
     proven,
@@ -4606,8 +4612,9 @@ PROOF_ROW(
 PROOF_ROW(
     "coracpp/expr/evalPoint",
     "",
-    "global.expr:boxes global.expr:points global.expr:trees",
-    "")
+    "global.expr:points",
+    "points: a real power other than 1/2 and atanh are refused by CORALean and not compared; "
+    "the ranges over boxes are not certified")
 PROOF_ROW("coracpp/expr/substitute", "", "global.exprSubstitute", "")
 PROOF_ROW("coracpp/global/directed_rounding", "", "floatPrimitives.directed", "")
 PROOF_ROW("coracpp/global/exact_time", "", "global.exactTime", "")
@@ -4851,6 +4858,14 @@ PROOF_ROW(
     "polyZonotope.compact polyZonotope.compactGens polyZonotope.constructor polyZonotope."
     "exactPlus polyZonotope.linComb polyZonotope.matMap polyZonotope.mul polyZonotope."
     "restructure",
+    "")
+PROOF_ROW(
+    "coracpp/polyZonotope/ids",
+    "",
+    "global.drawIds polyZonotope.getSubset polyZonotope.isBounded polyZonotope.isFullDim "
+    "polyZonotope.isequal polyZonotope.lift polyZonotope.noIndep polyZonotope.onlyId "
+    "polyZonotope.replaceId polyZonotope.representsa polyZonotope.resolve polyZonotope."
+    "restoreId polyZonotope.rmId",
     "")
 PROOF_ROW("coracpp/polytope/box_programs", "", "polytope.boxPrograms", "")
 PROOF_ROW("coracpp/polytope/contains_exact", "", "polytope.containsPoint", "")
