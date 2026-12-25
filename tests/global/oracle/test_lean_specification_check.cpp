@@ -14,7 +14,7 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       04-November-2026
-// Last update:   22-December-2026
+// Last update:   25-December-2026
 // Reviewed:      ---
 
 // ORACLE: specification/@specification/check.m
@@ -209,6 +209,28 @@ void aux_reach_and_points() {
                 "a run without a set");
     test::check(!aux_oracle_run(none, "safeSet", 3.0, std::nullopt),
                 "a run without a set: as the oracle");
+    // the beginning of a run that stopped shows no more than the whole run does: x1 rises on
+    dynamics::ReachSet<Zonotope> stopped = aux_run();
+    stopped.time_interval.pop_back();
+    stopped.time_point.pop_back();
+    stopped.completed = false;
+    const Specification rise =
+        Specification::safe_set(Polytope(Tensor({{1.0, 0.0}}), Tensor({1.5})));
+    for (const std::optional<TimeSpan> &window :
+         {std::optional<TimeSpan>(), std::optional(TimeSpan{0.0, 0.75})}) {
+        const Specification spec = window ? rise.with_time(window->first, window->second) : rise;
+        test::check(spec.check(stopped) == aux_oracle_run(aux_run(), "safeSet", 1.5, window),
+                    "a run that stopped: as the oracle on the whole run");
+    }
+    // nor do the sets at the time points alone, in a window between two of them
+    dynamics::ReachSet<Zonotope> instants = aux_run();
+    instants.time_interval.clear();
+    const TimeSpan between{0.625, 0.875};
+    const Specification half =
+        Specification::safe_set(Polytope(Tensor({{1.0, 0.0}}), Tensor({1.0})));
+    test::check(half.with_time(between.first, between.second).check(instants) ==
+                    aux_oracle_run(aux_run(), "safeSet", 1.0, between),
+                "a window between two time points: as the oracle on the sets over the steps");
     // points: only the second leaves x1 <= 2, at the end of the window
     const Polytope P(Tensor({{1.0, 0.0}}), Tensor({2.0}));
     const Specification spec = Specification::safe_set(P).with_time(0.0, 1.0);

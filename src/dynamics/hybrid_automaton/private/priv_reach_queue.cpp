@@ -129,12 +129,10 @@ struct Queue {
     bool livelock = false;
 };
 
-/// Whether every specification of the location holds for the set of an instant jump; none does
-/// where a livelock ends the analysis, as what follows is not computed.
-bool aux_instant_verified(const std::vector<Specification> &specs, const Pending &next,
-                          bool livelock) {
+/// Whether every specification of the location holds for the set of an instant jump.
+bool aux_instant_verified(const std::vector<Specification> &specs, const Pending &next) {
     return std::all_of(specs.begin(), specs.end(), [&](const Specification &spec) {
-        return !livelock && spec.check(*next.set, TimeSpan{next.time[0], next.time[1]});
+        return spec.check(*next.set, TimeSpan{next.time[0], next.time[1]});
     });
 }
 
@@ -170,7 +168,7 @@ void aux_analyse_next(const LocationAt &at, const HybridReachProblem &problem,
         q.livelock = std::find(next.instant.begin(), next.instant.end(), next.location) !=
                      next.instant.end();
         q.out.branches.push_back(aux_instant_branch(next, q.livelock));
-        q.out.verified = aux_instant_verified(aux_specs_of(specs, next.location), next, q.livelock);
+        q.out.verified = aux_instant_verified(aux_specs_of(specs, next.location), next);
         if (!q.livelock) {
             const std::optional<Zonotope> Uj = reset_input_dim(t->reset()) > 0 ? U : std::nullopt;
             std::vector<int64_t> chain = next.instant;
@@ -195,8 +193,8 @@ void aux_analyse_next(const LocationAt &at, const HybridReachProblem &problem,
     }
 }
 
-/// Whether every visit of a location ran to its end; after one that stopped, the jumps and the
-/// time it did not compute are unknown, for the specifications of every location.
+/// Whether every visit of a location ran to its end; after one that stopped, or a livelock, the
+/// jumps and the time not computed are unknown, for the specifications of every location.
 bool aux_all_completed(const HybridReachSet &R) {
     return std::all_of(R.branches.begin(), R.branches.end(),
                        [](const ReachSet<Set> &b) { return b.completed; });
