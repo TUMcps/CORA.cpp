@@ -285,6 +285,24 @@ void aux_check_back_off(oracle::Random &rnd) {
             aux_check_run("out of memory " + std::to_string(times) + " times", nn, p, o, &theirs);
             priv_inject_oom("zonotack_batch", 0, 0);
         }
+        // 150 ReLU rows that do not fit: 100, 10, 1 and none, the batches as without
+        NnVerifyOptions rows = o;
+        rows.num_relu_constraints = 150;
+        ZonotackTrace fewer, none;
+        aux_check_run("no ReLU rows", nn, p, o);
+        priv_trace_zonotack(&none);
+        nn.verify(p, 1e6, o);
+        priv_trace_zonotack(&fewer);
+        priv_inject_oom("zonotack_batch", 0, 4);
+        const NnVerifyResult back = nn.verify(p, 1e6, rows);
+        priv_inject_oom("zonotack_batch", 0, 0);
+        priv_trace_zonotack(nullptr);
+        test::check(aux_stat(back, "fallback_relu_rows") == 4, "four times fewer ReLU rows");
+        test::check(fewer.lower.size() == none.lower.size(), "the batches of no ReLU rows");
+        for (std::size_t i = 0; i < std::min(fewer.lower.size(), none.lower.size()); ++i) {
+            oracle::check("a batch after four times fewer ReLU rows", fewer.lower[i],
+                          none.lower[i]);
+        }
         // one set that never fits: open, where the oracle verifies every set
         NnProperty far = p;
         far.b = p.b.full_like(p.b.shape(), -50.0);
