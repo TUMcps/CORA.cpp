@@ -1408,6 +1408,13 @@ PROOF_OP(
     "")
 PROOF_OP("location.checkFlow", proven, "", "CORALean.Location.mem_checkFlowFloat_of_jump", "")
 PROOF_OP(
+    "location.guardCut",
+    proven,
+    "",
+    "CORALean.Location.guardCutFloat_outer",
+    "polytope guards (the op's cut of a level-set region is not covered by this theorem), "
+    "zonoGirard only with an equality, the bases box and pca")
+PROOF_OP(
     "location.guardIntersect_conZonotope",
     proven,
     "",
@@ -4587,8 +4594,8 @@ PROOF_ROW(
 PROOF_ROW(
     "coracpp/conZonotope/interval_cert",
     "",
-    "conZonotope.intervalCert location.guardIntersect_conZonotope location.guardIntersect_"
-    "nondetGuard",
+    "conZonotope.intervalCert location.guardCut location.guardIntersect_conZonotope location."
+    "guardIntersect_nondetGuard",
     "")
 PROOF_ROW("coracpp/conZonotope/interval_tight", "", "conZonotope.intervalTight", "")
 PROOF_ROW("coracpp/contSet/vertex_tensor", "", "global.vertexTensor", "")
@@ -4694,7 +4701,7 @@ PROOF_ROW("coracpp/linearSys/verify_ra_krylov", "", "linearSys.verifyKrylovPass"
 PROOF_ROW(
     "coracpp/location/box_cut",
     "",
-    "location.guardIntersect_conZonotope location.guardIntersect_nondetGuard",
+    "location.guardCut location.guardIntersect_conZonotope location.guardIntersect_nondetGuard",
     "")
 PROOF_ROW("coracpp/location/defect", "", "location.guardIntersect_zonoGirard", "")
 PROOF_ROW("coracpp/location/guard_test", "", "polytope.isIntersecting", "")
