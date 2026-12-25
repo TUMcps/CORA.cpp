@@ -7,7 +7,8 @@
 // system; a system without one is regular on every box, so its check is skipped. The derivative
 // trees divide by the divisors and arguments of f alone (and by powers of the base of a negative
 // power), so they are decided from the boxes of the arguments of f.
-// A check returns nothing and raises Error::out_of_domain where a box leaves the domain.
+// A check returns nothing and raises Error::out_of_domain where a box leaves the domain, and
+// Error::reach_set_explosion where a range over it is not finite.
 //
 // Syntax:
 //           model = priv_make_model(f, jacobian, hessian, r, d);
@@ -133,6 +134,11 @@ void priv_check_domain(const NonlinearSys &sys, const tensor::Range &x,
 
 /// The same at the expansion point of a linearization, x (n) and u (m).
 void priv_check_domain_point(const NonlinearSys &sys, const Tensor &x_star, const Tensor &u_star);
+
+/// Raises Error::reach_set_explosion where a range of f or of a derivative has a NaN or infinite
+/// end: it bounds nothing.
+void priv_check_finite(const std::vector<tensor::Range> &ranges);
+void priv_check_finite(const Hessians &ranges);
 
 /// Raises Error::out_of_domain unless f is twice differentiable at every point of the box x (n) and
 /// u (m), as ranges of columns: a real power above 2 may reach 0, the other operations as above.
