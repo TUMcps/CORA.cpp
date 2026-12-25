@@ -157,6 +157,9 @@ class Polytope {
     /// Whether the polytope is disjoint from a zonotope.
     Certified is_disjoint(const Zonotope &Z) const;
 
+    /// Whether two polytopes share no point: a proof when true.
+    Certified is_disjoint(const Polytope &P2) const;
+
     /// Halfspace form: `minus` by a point, `lift`; both forms: `projectHighDim`.
     Polytope minus(const Tensor &v) const;
 

@@ -123,14 +123,15 @@ class NeurNetContrSys {
                                   const std::vector<int64_t> &cuts,
                                   const std::string &poly_method = "singh") const;
 
-    /// The proof of a violating run from the state x0 of the initial box [lo, hi] under the
-    /// constant external input u (neurNetContrSys.falsifyReach): the zonotope steps of about
-    /// alg.time_step, the first step end whose set lies wholly in violation of a specification.
-    ClosedLoopFalsification falsify(const cora::Tensor &lo, const cora::Tensor &hi,
-                                    const cora::Tensor &x0, const std::optional<cora::Tensor> &u,
-                                    double t_final, const dynamics::alg::Linearization &alg,
-                                    const std::vector<ClosedLoopSpec> &specs,
-                                    const std::string &poly_method = "singh") const;
+    /// The proof of a violating run from x0 of the initial box [lo, hi] under the input u (zero
+    /// without one; refused outside of u_box = (lo, hi)) by neurNetContrSys.falsifyReach: the first
+    /// step end, of steps of about alg.time_step, whose set lies wholly in violation.
+    ClosedLoopFalsification
+    falsify(const cora::Tensor &lo, const cora::Tensor &hi, const cora::Tensor &x0,
+            const std::optional<cora::Tensor> &u, double t_final,
+            const dynamics::alg::Linearization &alg, const std::vector<ClosedLoopSpec> &specs,
+            const std::string &poly_method = "singh",
+            const std::optional<std::pair<cora::Tensor, cora::Tensor>> &u_box = std::nullopt) const;
 
     /// verify's verdict from the polynomial zonotope X0 (neurNetContrSys.verifyReachPoly).
     ClosedLoopReachVerdict verify_poly(const PolyZonotope &X0, const std::optional<Zonotope> &U,

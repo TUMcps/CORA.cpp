@@ -22,9 +22,9 @@
 //
 // See also: priv_mapping_matrix, init_reach
 
-// Authors:       Claude Opus 5.5
+// Authors:       Claude Opus 5.5, Claude Sonnet 5.6
 // Written:       09-November-2026
-// Last update:   19-November-2026
+// Last update:   25-December-2026
 // Reviewed:      ---
 
 // CORA authors: Matthias Althoff
@@ -62,12 +62,8 @@ namespace {
 bool aux_origin_contained(const Zonotope &V, const Tensor &v_trans) {
     const Zonotope full = V + v_trans.squeeze(-1);
     const Tensor origin = full.center().zeros_like();
-    // within the tolerance, as the center V + v_trans is computed with rounding
-    const double tol = resolve_tol(std::nullopt, origin.dtype());
-    if (full.representsa("interval", machine_eps())) {
-        return full.interval().contains(origin, tol).all();
-    }
-    return full.contains(origin, "exact", tol).all();
+    // a proof: a false only adds the curvature of the constant input, which is sound either way
+    return full.contains(origin, "exact", Tol(0.0)).all();
 }
 
 /// The interval matrix whose every entry is [-v, v].

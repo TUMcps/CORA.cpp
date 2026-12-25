@@ -269,12 +269,12 @@ ClosedLoopReachVerdict NeurNetContrSys::verify(const Zonotope &X0, const std::op
     return aux_verdict(ask("neurNetContrSys.verifyReach", request));
 }
 
-ClosedLoopFalsification NeurNetContrSys::falsify(const cora::Tensor &lo, const cora::Tensor &hi,
-                                                 const cora::Tensor &x0,
-                                                 const std::optional<cora::Tensor> &u,
-                                                 double t_final, const alg::Linearization &alg,
-                                                 const std::vector<ClosedLoopSpec> &specs,
-                                                 const std::string &poly_method) const {
+ClosedLoopFalsification
+NeurNetContrSys::falsify(const cora::Tensor &lo, const cora::Tensor &hi, const cora::Tensor &x0,
+                         const std::optional<cora::Tensor> &u, double t_final,
+                         const alg::Linearization &alg, const std::vector<ClosedLoopSpec> &specs,
+                         const std::string &poly_method,
+                         const std::optional<std::pair<cora::Tensor, cora::Tensor>> &u_box) const {
     // the network in wire form, then the plant, the states as columns and the options
     std::string dtype;
     const Json layers = layers_json(layers_, dtype);
@@ -292,6 +292,11 @@ ClosedLoopFalsification NeurNetContrSys::falsify(const cora::Tensor &lo, const c
     // the input, the grid of the steps and the options of the reach
     if (u) {
         request.push_back({"u", Tensor(u->expand_dims(-1))});
+    }
+    // the box of the input set, which the input must lie in
+    if (u_box) {
+        request.push_back({"u_lo", Tensor(u_box->first.expand_dims(-1))});
+        request.push_back({"u_hi", Tensor(u_box->second.expand_dims(-1))});
     }
     for (const Operand &o : aux_grid(dt_, t_final, alg.time_step)) {
         request.push_back(o);

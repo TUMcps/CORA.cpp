@@ -643,6 +643,18 @@ NnSoftmaxLine softmax_upper_line(const cora::Tensor &W, const cora::Tensor &b,
             r.get<Tensor>("e")};
 }
 
+std::pair<Tensor, Tensor> poly_error(const std::string &activation, const cora::Tensor &coeffs,
+                                     const cora::Tensor &l, const cora::Tensor &u, int64_t cells) {
+    // the depth of exp is unused at nearest
+    const Reply r = ask("nnLayer.polyError", {{"activation", activation},
+                                              {"coeffs", Tensor(coeffs)},
+                                              {"l", Tensor(l)},
+                                              {"u", Tensor(u)},
+                                              {"cells", cells},
+                                              {"k", int64_t(30)}});
+    return {r.get<Tensor>("coeffs"), r.get<Tensor>("d")};
+}
+
 std::pair<Tensor, Tensor> softmax_sum_bounds(const cora::Tensor &W, const cora::Tensor &b,
                                              const cora::Tensor &l, const cora::Tensor &u) {
     const Reply r = ask("nnLayer.softmaxSumBounds", {{"W", Tensor(W)},

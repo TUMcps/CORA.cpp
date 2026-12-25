@@ -4,7 +4,7 @@
 
 # Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 # Written:       01-October-2026
-# Last update:   23-December-2026
+# Last update:   25-December-2026
 # Reviewed:      ---
 
 # -----------------------------------------  BEGIN CODE  ----------------------------------------- #
@@ -151,6 +151,10 @@ target_link_libraries(cora PUBLIC cora_flags)
 if(CORACPP_HAS_TORCH)
   # installed, libtorch is CORA::torch, which CORAConfig.cmake defines from the recorded torch path
   target_link_libraries(cora PUBLIC "$<BUILD_INTERFACE:cora_torch>" "$<INSTALL_INTERFACE:CORA::torch>")
+  # a shared library finds libtorch once installed, too: CMake drops the build RPATH on installing
+  if(CORACPP_SHARED_VALUE AND CORACPP_TORCH_LIB)
+    set_target_properties(cora PROPERTIES INSTALL_RPATH "${CORACPP_TORCH_LIB}")
+  endif()
 endif()
 
 # ----------------------------------------  END OF CODE  ----------------------------------------- #

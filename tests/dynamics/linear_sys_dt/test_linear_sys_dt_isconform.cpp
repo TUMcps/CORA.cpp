@@ -3,11 +3,12 @@
 // A suite simulated with initial states in R0, inputs in u_nom + U, disturbances in W and noise in
 // V (fixed seed) conforms to these sets; a moved measurement is flagged where it is; without U the
 // same suite does not conform (CORA's isconform_dyn leaves U out); for the infinite horizon the
-// first step decides (Corollary 1 of Liu et al.); wrong problems are refused.
+// first step decides (Corollary 1 of Liu et al.); wrong problems are refused. Measurements exactly
+// on the boundary of a set with many facets conform, as an identified set touches them.
 
-// Authors:       Claude Opus 5.5
+// Authors:       Claude Opus 5.5, Claude Sonnet 5.6
 // Written:       30-November-2026
-// Last update:   ---
+// Last update:   25-December-2026
 // Reviewed:      ---
 
 // CORA authors: Matthias Althoff
@@ -26,8 +27,11 @@
 #include "cora/global/rng.h"
 #include "cora/global/settings.h"
 #include "cora/global/tensor/tensor.h"
+#include "cora/sets/zonotope/zonotope.h"
+#include "dynamics/linear_sys_dt/private/priv.h"
 #include "testing.h"
 
+#include <cmath>
 #include <cstddef>
 #include <cstdint>
 #include <limits>
@@ -125,6 +129,53 @@ void the_infinite_horizon(const std::string &b) {
     check(!sys.isconform(T, forever, 1e-9).conform, b + ": a smaller W does not");
 }
 
+/// Stated property: vertices and points of faces of a zonotope of 20 generators in 4 dimensions
+/// (more than 300 facets), exact in the dtype, conform to it; a point twice as far does not.
+void measurements_on_the_boundary(const std::string &b) {
+    Rng rng(3);
+    const int64_t n = 4, m = 20, N = 40;
+    std::vector<double> G(std::size_t(n * m)), h(std::size_t(n * N));
+    rng.uniform(G.data(), n * m, -8.0, 8.0);
+    rng.uniform(h.data(), n * N, -1.0, 1.0);
+    for (double &g : G) {
+        g = std::round(g);
+    }
+    std::vector<double> points(std::size_t(N * n), 0.0);
+    // every other direction is orthogonal to the first generator, so that its face holds it
+    double length = 0;
+    for (int64_t i = 0; i < n; ++i) {
+        length += G[std::size_t(i)] * G[std::size_t(i)];
+    }
+    for (int64_t k = 1; k < N; k += 2) {
+        double first = 0;
+        for (int64_t i = 0; i < n; ++i) {
+            first += h[std::size_t(k * n + i)] * G[std::size_t(i)];
+        }
+        for (int64_t i = 0; i < n; ++i) {
+            h[std::size_t(k * n + i)] -= first / length * G[std::size_t(i)];
+        }
+    }
+    for (int64_t k = 0; k < N; ++k) {
+        for (int64_t j = 0; j < m; ++j) {
+            double d = 0;
+            for (int64_t i = 0; i < n; ++i) {
+                d += h[std::size_t(k * n + i)] * G[std::size_t(j * n + i)];
+            }
+            // on that face the first generator may stand anywhere: halfway
+            const double factor = k % 2 == 1 && j == 0 ? 0.5 : d > 0 ? 1.0 : -1.0;
+            for (int64_t i = 0; i < n; ++i) {
+                points[std::size_t(k * n + i)] += factor * G[std::size_t(j * n + i)];
+            }
+        }
+    }
+    const Zonotope Z(Tensor::zeros({n}), Tensor::from_data(G, {m, n}));
+    const Tensor measured = Tensor::from_data(points, {N, n});
+    check(priv_conform_contains(Z, measured, std::nullopt).min().item() == 1.0, b + ": boundary");
+    check(priv_conform_contains(Z, measured * 2.0, std::nullopt).max().item() == 0.0,
+          b + ": outside");
+}
+
+
 /// Wrong problems are refused.
 void wrong_problems_are_refused(const std::string &b) {
     const LinearSysDT sys = aux_system();
@@ -152,6 +203,7 @@ int main() {
     test::for_each_backend([](const std::string &b) {
         known_sets_conform(b);
         the_infinite_horizon(b);
+        measurements_on_the_boundary(b);
         wrong_problems_are_refused(b);
     });
     return test::finish("linearSysDT isconform");
