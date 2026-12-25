@@ -36,7 +36,7 @@
 #define PROOF_ALGORITHM(...)
 #endif
 
-PROOF_COMMIT("45f97a20708e53c6974cdd66c240eacdb1d685dd")
+PROOF_COMMIT("ec084f1d1b6cdfe2b91c0f426c4df30d2bec148e")
 
 // the oracle operations: name, status, reason, theorems, what a proven one is restricted to
 PROOF_OP(
@@ -737,6 +737,12 @@ PROOF_OP("global.exprSubstitute", proven, "", "CORALean.ExprData.eval_substitute
 PROOF_OP("global.linprog", proven, "", "CORALean.LinProg.certify_sound", "")
 PROOF_OP("global.linprogScale", proven, "", "CORALean.LinProg.scaleRows_feasible", "")
 PROOF_OP(
+    "global.scalarInterval",
+    proven,
+    "",
+    "CORALean.scalarPlusFloat_mem;CORALean.scalarTimesFloat_mem",
+    "")
+PROOF_OP(
     "global.timeSetdiff",
     proven,
     "",
@@ -1013,7 +1019,8 @@ PROOF_OP(
     "intervalMatrix.exponentialRemainder",
     proven,
     "",
-    "CORALean.Float.MatExp.exponentialRemainder_outer",
+    "CORALean.Float.MatExp.exponentialRemainder_outer;CORALean.Float.MatExp."
+    "exponentialRemainder_subset",
     "")
 PROOF_OP("intervalMatrix.infNorm", proven, "", "CORALean.Float.Interval.infNorm_le", "")
 PROOF_OP("intervalMatrix.infimum", proven, "", "CORALean.Float.Interval.infimum_mem_toSet", "")
@@ -1165,10 +1172,22 @@ PROOF_OP(
     "")
 PROOF_OP(
     "linParamSys.inputSeries",
-    unproven,
-    "no theorem about `LinParamSys.inputSeriesFloat`; served at nearest only "
-    "(requireUnguaranteed)",
+    proven,
     "",
+    "CORALean.LinParamSys.mem_inputSeriesOneParamFloat",
+    "")
+PROOF_OP(
+    "linParamSys.inputSeriesSupplied",
+    conditional,
+    "served at nearest only (requireUnguaranteed): its theorem assumes the model `Encloses` "
+    "the system, which no proof discharges for the model built from the request",
+    "",
+    "")
+PROOF_OP(
+    "linParamSys.inputSeriesVarying",
+    proven,
+    "",
+    "CORALean.LinParamSys.mem_inputSeriesVaryingFloat",
     "")
 PROOF_OP(
     "linParamSys.reachZono",
@@ -3323,8 +3342,27 @@ PROOF_ROW(
     "")
 PROOF_ROW("contDynamics/linParamSys/initReach", "", "linParamSys.reachZono", "")
 PROOF_ROW("contDynamics/linParamSys/post", "", "linParamSys.reachZono", "")
-PROOF_ROW("contDynamics/linParamSys/priv_inputSolution", "", "linParamSys.inputSeries", "")
-PROOF_ROW("contDynamics/linParamSys/priv_inputTie", "", "linParamSys.inputSeries", "")
+PROOF_ROW(
+    "contDynamics/linParamSys/priv_inputSolution",
+    "",
+    "linParamSys.inputSeries linParamSys.inputSeriesSupplied linParamSys.inputSeriesVarying",
+    "at constant parameters a matrix zonotope A with one generator (the dependent series of "
+    "several has no theorem); at time-varying parameters any A with intermediate_terms up to "
+    "taylor_terms")
+PROOF_ROW(
+    "contDynamics/linParamSys/priv_inputTie",
+    "",
+    "linParamSys.inputSeries linParamSys.inputSeriesVarying",
+    "at constant parameters a matrix zonotope A with one generator (the dependent series of "
+    "several has no theorem); at time-varying parameters any A with intermediate_terms up to "
+    "taylor_terms")
+PROOF_ROW(
+    "contDynamics/linParamSys/priv_tie",
+    "",
+    "linParamSys.inputSeries linParamSys.inputSeriesSupplied linParamSys.inputSeriesVarying",
+    "at constant parameters a matrix zonotope A with one generator (the dependent series of "
+    "several has no theorem); at time-varying parameters any A with intermediate_terms up to "
+    "taylor_terms")
 PROOF_ROW(
     "contDynamics/linearARX/computeGO",
     "",
@@ -4675,6 +4713,7 @@ PROOF_ROW(
     "theorem); what is proven is linprog's check of them",
     "global.linprog",
     "")
+PROOF_ROW("coracpp/global/scalar_interval", "", "global.scalarInterval", "")
 PROOF_ROW("coracpp/global/sparse_matrix", "", "sparseMatrix.ops", "")
 PROOF_ROW(
     "coracpp/global/taylor_lin_sys",

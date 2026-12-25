@@ -2979,6 +2979,9 @@
  },
  "row_limits": {
   "coracpp/hybridAutomaton/reach_sound": "the sets, and `verified` of reachSound and reachSoundNonlinear for halfspace safe sets, unsafe sets and invariants; runs into a final location are not followed; with check_flow on (linear flows), the runs that stay a positive time before they jump; not the reach over polynomial zonotopes (reachSoundPoly); a safe set on a bundle is decided by CORA.cpp's own linear program, not by the certified one",
+  "contDynamics/linParamSys/priv_inputSolution": "at constant parameters a matrix zonotope A with one generator (the dependent series of several has no theorem); at time-varying parameters any A with intermediate_terms up to taylor_terms",
+  "contDynamics/linParamSys/priv_inputTie": "at constant parameters a matrix zonotope A with one generator (the dependent series of several has no theorem); at time-varying parameters any A with intermediate_terms up to taylor_terms",
+  "contDynamics/linParamSys/priv_tie": "at constant parameters a matrix zonotope A with one generator (the dependent series of several has no theorem); at time-varying parameters any A with intermediate_terms up to taylor_terms",
   "nn/layers/computeApproxPoly": "order above 1: the error of relu, sigmoid and tanh is CORALean's formula evaluated at nearest, so it bounds the difference up to the rounding of the operations",
   "contSet/zonotope/contains_": "points with a tolerance: the answer is numerical and not proven",
   "contSet/zonotope/cubMap": "the map of one zonotope with every column in every output (no ind); the map of three zonotopes has no theorem",
