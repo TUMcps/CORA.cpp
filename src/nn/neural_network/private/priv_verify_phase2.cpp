@@ -348,17 +348,18 @@ Tensor ConZonotopeBounding::aux_alpha_excluded(const Tensor &xi_, const Tensor &
     const Tensor open0 = 1.0 - excluded_;
     double best_score = -kInf;
     const auto consider = [&]() {
-        if (!slopes || out.c.shape()[0] != 1) {
+        if (!slopes) {
             return;
         }
         const Tensor best_rows = aux_margins(out).max(2);
         const Tensor masked = Tensor::where(open0.greater(open0.zeros_like()), best_rows,
                                             best_rows.full_like({1}, kInf));
         const double score = masked.min().item();
-        if (score > best_score) {
-            best_score = score;
+        if (slopes->empty() || score > best_score) {
             *slopes = alpha;
         }
+        // a score that is not a number is no best one
+        best_score = std::fmax(best_score, score);
     };
 
     // 8. the start's slopes as first candidate; the count of excluded polytopes for the patience
@@ -433,12 +434,7 @@ Tensor ConZonotopeBounding::aux_alpha_excluded(const Tensor &xi_, const Tensor &
         out = net.forward(in.c, in.dr, in.G, si, nullptr, true, &alpha, bounds);
     }
 
-    // 11. several sets: the slopes of the last step
-    if (slopes && (best_score == -kInf || in.c.shape()[0] != 1)) {
-        *slopes = alpha;
-    }
-
-    // 12. the polytopes excluded
+    // 11. the polytopes excluded
     return result;
 }
 

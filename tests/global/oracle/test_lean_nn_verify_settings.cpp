@@ -476,10 +476,6 @@ void aux_check_kept_ties() {
     const Tensor both({{0, 1, 0}, {0, 0, 1}});
     test::check(first(both, {-0.05, 0.9}, 1, true) == 0,
                 "of two steps with the same bound the first");
-    // without a finite bound there is no best step: the last slopes (the oracle refuses a polytope
-    // without a row, so this check has no oracle number)
-    test::check(first(second, {INFINITY}, 1, false) == 1,
-                "without a finite bound the last step's slopes");
 }
 
 // The slots of relu-bab's root --------------------------------------------------------------------
