@@ -36,7 +36,7 @@
 #define PROOF_ALGORITHM(...)
 #endif
 
-PROOF_COMMIT("ebc4970e9c7a49b9d4fe94455f1fa08173d41e99")
+PROOF_COMMIT("be1a3d24d1f3c1ab767a342634fa3e5be30e65d4")
 
 // the oracle operations: name, status, reason, theorems, what a proven one is restricted to
 PROOF_OP(
@@ -1200,6 +1200,13 @@ PROOF_OP(
     "outer",
     "")
 PROOF_OP(
+    "linearSys.balanceScale",
+    unproven,
+    "served at nearest only: CORA.cpp rounds to nearest (refused at guaranteed dtypes; no "
+    "theorem)",
+    "",
+    "")
+PROOF_OP(
     "linearSys.blockStep",
     unproven,
     "no theorem about `LinearSys.blockStepFloat`; served at nearest only (requireUnguaranteed)",
@@ -1462,6 +1469,13 @@ PROOF_OP(
     "",
     "CORALean.NeurNetContrSys.checkReachFloat_sound",
     "")
+PROOF_OP(
+    "neurNetContrSys.falsifyReach",
+    proven,
+    "",
+    "CORALean.NeurNetContrSys.falsifyTreesFloat_sound",
+    "the sampling time is the sum of the step sizes of a period; specifications are halfspace "
+    "polytopes; only the falsification is covered")
 PROOF_OP(
     "neurNetContrSys.reach",
     proven,
@@ -4615,6 +4629,7 @@ PROOF_ROW(
     "krylov.arnoldi krylov.errorBound krylov.lyapunovCertificate krylov.restartedBound krylov."
     "subspace krylov.windowBound krylov.windows",
     "")
+PROOF_ROW("coracpp/linearSys/krylov_scaling", "", "linearSys.balanceScale", "")
 PROOF_ROW("coracpp/linearSys/krylov_windows", "", "linearSys.verifyKrylovPass", "")
 PROOF_ROW("coracpp/linearSys/reach_standard_sound", "", "linearSys.reachStandardSound", "")
 PROOF_ROW(
@@ -4636,7 +4651,12 @@ PROOF_ROW(
     "")
 PROOF_ROW("coracpp/location/defect", "", "location.guardIntersect_zonoGirard", "")
 PROOF_ROW("coracpp/location/guard_test", "", "polytope.isIntersecting", "")
-PROOF_ROW("coracpp/matZonotope/expm_one_param_terms", "", "matZonotope.expmOneParamSeries", "")
+PROOF_ROW(
+    "coracpp/matZonotope/expm_one_param_terms",
+    "",
+    "linParamSys.reachZono matZonotope.expmOneParamSeries",
+    "")
+PROOF_ROW("coracpp/neurNetContrSys/falsify", "", "neurNetContrSys.falsifyReach", "")
 PROOF_ROW("coracpp/neurNetContrSys/reach_poly", "", "neurNetContrSys.reachPoly", "")
 PROOF_ROW("coracpp/neurNetContrSys/time_grid", "", "neurNetContrSys.reach", "")
 PROOF_ROW(
@@ -4780,6 +4800,7 @@ PROOF_ROW(
     "zonoBundle.split",
     "'apart' is proven where the linear programs are checked (backend lean or the check "
     "switched on), else it is the solver's answer")
+PROOF_ROW("coracpp/zonotope/around_interval", "", "zonotope.isIntersectingExact", "")
 PROOF_ROW("coracpp/zonotope/separates", "", "zonotope.separates", "")
 PROOF_ROW(
     "hybridDynamics/hybridAutomaton/reach",
@@ -8129,8 +8150,7 @@ PROOF_FILE("src/sets/zonotope/con_poly_zono.cpp", "contSet/zonotope/conPolyZono"
 PROOF_FILE("src/sets/zonotope/constraints_satisfied.cpp", "contSet/zonotope/constrSat")
 PROOF_FILE(
     "src/sets/zonotope/contains.cpp",
-    "contSet/zonotope/contains_ contSet/zonotope/priv_zonotopeContainment_pointContainment "
-    "others/matZonotope/contains")
+    "contSet/zonotope/contains_ others/matZonotope/contains")
 PROOF_FILE("src/sets/zonotope/convex_hull.cpp", "contSet/zonotope/convHull_")
 PROOF_FILE("src/sets/zonotope/cubic_map.cpp", "contSet/zonotope/cubMap")
 PROOF_FILE(
@@ -8189,6 +8209,9 @@ PROOF_FILE(
     "src/sets/zonotope/private/priv_containment_vertex_enumeration.cpp",
     "contSet/zonotope/priv_zonotopeContainment_vertexEnumeration")
 PROOF_FILE("src/sets/zonotope/private/priv_contains_facets.cpp", "contSet/zonotope/contains_")
+PROOF_FILE(
+    "src/sets/zonotope/private/priv_contains_points.cpp",
+    "contSet/zonotope/priv_zonotopeContainment_pointContainment")
 PROOF_FILE(
     "src/sets/zonotope/private/priv_contains_rounded.cpp",
     "contSet/zonotope/contains_ coracpp/zonotope/contains_rounded")

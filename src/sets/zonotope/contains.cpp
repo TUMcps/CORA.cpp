@@ -63,7 +63,6 @@
 // CORA authors: Matthias Althoff, Niklas Kochdumper, Adrian Kulmburg, Ivan Brkan
 // CORA: contSet/@zonotope/contains_.m
 // CORA: matrixSet/@matZonotope/contains.m
-// CORA: contSet/@zonotope/private/priv_zonotopeContainment_pointContainment.m
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 

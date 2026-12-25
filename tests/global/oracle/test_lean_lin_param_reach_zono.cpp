@@ -7,10 +7,11 @@
 // same here on the oracle's set; the later windows have none. The sets at the ends of the steps are
 // the reply's timePoint (the same theorem). The last case is a prefix (4 steps, order 20) of the
 // platoon of PLAA01, as the oracle takes seconds per step at the benchmark's order 400.
+// Inside it run the terms of e^{A dt}, |beta| <= 1 (MatExp.exp_mem_expmOneParam).
 
 // Authors:       Claude Sonnet 5.6
 // Written:       23-December-2026
-// Last update:   ---
+// Last update:   25-December-2026
 // Reviewed:      ---
 
 // ORACLE: contDynamics/@contDynamics/reach.m
@@ -18,6 +19,7 @@
 // ORACLE: contDynamics/@linParamSys/post.m
 // ORACLE: matrixSet/@matZonotope/expmOneParam.m
 // ORACLE: coracpp/linParamSys/time_points
+// ORACLE: coracpp/matZonotope/expm_one_param_terms
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
