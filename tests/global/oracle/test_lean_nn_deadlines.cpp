@@ -265,9 +265,9 @@ void aux_check_searches(oracle::Random &rnd) {
     aux_check_timeouts("naive", nn, p, o, "unsat");
 }
 
-/// crown-bab's search of one polytope within its own deadline and the net's: past either it is
-/// open, though the property holds.
-void aux_check_two_deadlines(oracle::Random &rnd) {
+/// crown-bab's search of one polytope, called by itself: past its own deadline it is open, though
+/// the property holds; the list of its slopes, and the corners it asks the network about.
+void aux_check_one_polytope(oracle::Random &rnd) {
     const NeuralNetwork nn = aux_net(rnd, {2, 4, 3}, 0.8);
     const Tensor x = rnd.matrix(1, 2) * 0.5, r = x.full_like({1, 2}, 0.5), row({{1, 0, 0}});
     ZonoNet net(nn, kInf, kInf, "singh", "length");
@@ -291,6 +291,52 @@ void aux_check_two_deadlines(oracle::Random &rnd) {
     };
     test::check(search(kInf, kInf) == 1, "in time the search proves the row");
     test::check(search(-kInf, kInf) == 0, "past its own deadline the search is open");
+    // the slopes of the row's affine form: a list with every layer, the ReLUs' given
+    const std::vector<Tensor> slopes =
+        priv_crown_bab_slopes(out, net, bounds, x, r, row, x.zeros_like({1}), o, stats);
+    test::check(slopes.size() == 2 && slopes[0].defined(), "a list of slopes has every layer");
+    // without corners of open nodes the network is asked at the root's alone
+    int64_t asked = 0;
+    o.deadline = kInf;
+    o.witnesses = 0;
+    priv_crown_bab(
+        out, net, bounds, x, r, row, root + 1e3, o,
+        [&](const Tensor &) {
+            ++asked;
+            return false;
+        },
+        stats);
+    test::check(asked == 1, "no witnesses: the corners of the root alone are checked");
+}
+
+/// The rows of a pass over a table's neurons: 32 numbers of 8 bytes per entry of the layers, the
+/// inputs too where the net has fewer factors. The clock is read more often one byte below two
+/// rows.
+void aux_check_table_rows(oracle::Random &rnd) {
+    const NeuralNetwork nn = aux_net(rnd, {9, 5, 5, 3}, 0.8);
+    const Tensor x = rnd.matrix(1, 9) * 0.3, r = x.full_like({1, 9}, 0.5);
+    const ZonoNet net(nn, 1, kInf, "singh", "length");
+    const ZonoInput in = net.input_zonotope(x, r);
+    const ZonoPropagation out = net.forward(in.c, in.dr, in.G, Tensor(), nullptr, true);
+    ZonoBounds bounds;
+    for (const ZonoLayerRecord &rec : out.layers) {
+        bounds.l.push_back(rec.l);
+        bounds.u.push_back(rec.u);
+    }
+    bounds.l.emplace_back();
+    bounds.u.emplace_back();
+    int64_t entries = 9;
+    for (const Layer &layer : nn.pairs().layers) {
+        entries += layer.outputs() + layer.work();
+    }
+    const auto reads = [&](int64_t bytes) {
+        const test::StepClock clock;
+        const AffineTable t = priv_affine_table(out, net, bounds, x, r, {}, bytes);
+        test::check(t.applicable && t.U > 2, "a table of several neurons");
+        return clock.reads();
+    };
+    const int64_t two = 2 * 8 * 32 * entries;
+    test::check(reads(two) < reads(two - 1), "two rows of a pass fit into their bytes, not less");
 }
 
 /// Each round of CROWN's bounds in the check reads the clock as often as the one before.
@@ -396,8 +442,9 @@ int main() {
     oracle::run("neuralNetwork.verifyCrownBab", [&](oracle::Random &rnd) {
         if (oracle::pass() == "lean") {
             aux_check_searches(rnd);
-            aux_check_two_deadlines(rnd);
+            aux_check_one_polytope(rnd);
             aux_check_rounds(rnd);
+            aux_check_table_rows(rnd);
             aux_check_one_candidate(rnd);
         } else {
             aux_check_exact_passes(rnd);

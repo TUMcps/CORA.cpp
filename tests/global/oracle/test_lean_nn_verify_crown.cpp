@@ -337,7 +337,7 @@ void aux_check_search_dtype(oracle::Random &rnd) {
 
 /// The search's copies: a network's maps of its residuals, and every bound, in the search's dtype
 /// (these checks have no oracle number).
-void aux_check_residual_copy(oracle::Random &rnd) {
+void aux_check_copies(oracle::Random &rnd) {
     std::vector<Layer> layers = {{rnd.matrix(3, 3), rnd.point(3)},
                                  {rnd.matrix(3, 3), rnd.point(3)}};
     layers[1].residuals = {{-1, std::make_shared<const Layer>(Layer{rnd.matrix(3, 3), Tensor()})}};
@@ -380,8 +380,8 @@ int main() {
             aux_check_polytopes(rnd);
             aux_check_empty_side();
         } else {
+            aux_check_copies(rnd);
             aux_check_search_dtype(rnd);
-            aux_check_residual_copy(rnd);
         }
     });
     // a run of its own: its numbers do not move those of the cases above

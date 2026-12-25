@@ -441,6 +441,10 @@ Tensor aux_plain(const Tensor &t) { return t + 0.0; }
                                           const std::vector<NnVerifyGuide> &mine,
                                           const lean::NnCrownBabRun &own) {
     test::check(mine.size() == own.searches.size(), what + ": the searches of the oracle's steps");
+    // The roots only. CORALean takes the slopes, multipliers and splits of a run as an input (its
+    // guide), with which every node is compared (aux_check_searches). Without it CORALean takes
+    // corners and split scores at the last step, CORA.cpp at the best one: 17 searches of
+    // test_lean_nn_verify_crown (13 on affine forms, 4 by CROWN) then split other neurons.
     for (std::size_t i = 0; i < std::min(mine.size(), own.searches.size()); ++i) {
         const std::vector<double> &a = mine[i].root, &b = own.searches[i].root;
         const std::string at = what + ": the root of search " + std::to_string(i);
