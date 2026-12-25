@@ -1353,10 +1353,14 @@ NnConZono evaluate_con_zonotope(const NeuralNetwork &nn, const cora::Tensor &c,
 // The regions of a ReLU polynomial ----------------------------------------------------------------
 
 // the regions between the outer two, each polynomial a column of the reply
-std::vector<RegionPoly> find_region_polys(double tol, int64_t order, double l_max, double u_max) {
-    const Reply r = ask(
-        "nnLayer.findRegionPolys",
-        {{"activation", "relu"}, {"tol", tol}, {"order", order}, {"lMax", l_max}, {"uMax", u_max}});
+std::vector<RegionPoly> find_region_polys(double tol, int64_t order, double l_max, double u_max,
+                                          int64_t cells) {
+    const Reply r = ask("nnLayer.findRegionPolys", {{"activation", "relu"},
+                                                    {"tol", tol},
+                                                    {"order", order},
+                                                    {"lMax", l_max},
+                                                    {"uMax", u_max},
+                                                    {"cells", cells}});
     std::vector<RegionPoly> out;
     for (const Reply &g : r.list("regions")) {
         out.push_back({g.get<double>("l"), g.get<double>("u"), g.get<Tensor>("p").gather().data(),

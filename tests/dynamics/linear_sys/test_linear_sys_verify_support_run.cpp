@@ -19,6 +19,7 @@
 
 #include "cora/dynamics/algorithms.h"
 #include "cora/dynamics/linear_sys/linear_sys.h"
+#include "cora/global/error.h"
 #include "cora/global/message.h"
 #include "cora/global/sparse_matrix.h"
 #include "cora/global/tensor/tensor.h"
@@ -36,6 +37,8 @@
 #include <cstdint>
 #include <optional>
 #include <string>
+#include <tuple>
+#include <utility>
 #include <vector>
 
 using namespace cora;

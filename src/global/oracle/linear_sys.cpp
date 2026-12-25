@@ -27,6 +27,7 @@
 #include "cora/global/tensor/tolerance.h"
 #include "global/horizon_step.h"
 
+#include <array>
 #include <cmath>
 #include <cstddef>
 #include <cstdint>

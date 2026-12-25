@@ -20,12 +20,12 @@
 #include "cora/global/rng.h"
 #include "cora/global/tensor/tensor.h"
 #include "dynamics/linear_sys/private/priv_verify_zonotope_pass.h"
+#include "dynamics/linear_sys/private/priv_verify_zonotope_step.h"
 #include "testing.h"
 
-#include <algorithm>
-#include <array>
 #include <cmath>
 #include <cstddef>
+#include <cstdint>
 #include <string>
 #include <vector>
 
@@ -107,7 +107,7 @@ void apart_at_facets() {
     const Vec center{5, -7};
     for (std::size_t k = 0; k < generators.size(); ++k) {
         for (const double side : {1.0, -1.0}) {
-            const Vec g = generators[k];
+            const Vec &g = generators[k];
             const Vec normal{side * -g[1], side * g[0]};
             // the middle of the facet: the center and every other generator towards the normal
             Vec middle = center;

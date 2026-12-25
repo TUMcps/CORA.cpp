@@ -5,11 +5,11 @@
 // between the outer two (its ends, the regression polynomial and its radius) is compared, and a
 // domain the halving cannot close fails on both sides (CORA's notConverged). The fit takes only
 // arithmetic and sqrt (the Vandermonde powers are repeated products), so no libm is compared.
-// The test fails unless at least 4 of the 5 fixed and 30 of the 40 random cases are compared.
+// The test fails unless at least 4 of the 7 fixed and 30 of the 40 random cases are compared.
 
 // Authors:       Claude Opus 5.5
 // Written:       25-November-2026
-// Last update:   ---
+// Last update:   25-December-2026
 // Reviewed:      ---
 
 // ORACLE: nn/layers/nonlinear/@nnActivationLayer/findRegionPolys.m
@@ -22,6 +22,7 @@
 #include "cora/nn/layer/nonlinear/relu.h"
 #include "cora/nn/neural_network/neural_network.h"
 #include "cora/nn/neural_network/nn_results.h"
+#include "nn/neural_network/private/priv_activation_poly.h"
 #include "oracle_testing.h"
 #include "testing.h"
 
@@ -66,7 +67,8 @@ bool aux_check(const Case &c) {
     std::vector<RegionPoly> theirs;
     bool refused = false;
     try {
-        theirs = lean::find_region_polys(c.tol, c.order, c.l_max, c.u_max);
+        theirs = lean::find_region_polys(c.tol, c.order, c.l_max, c.u_max,
+                                         priv_poly_cells(Activation::relu, c.order));
     } catch (const std::exception &) {
         refused = true;
     }
@@ -105,7 +107,9 @@ int main() {
         int fixed = 0, random = 0;
         for (const Case &c :
              {Case{0.125, 3, -3.0, 2.5}, Case{0.25, 4, -0.125, 0.375}, Case{0.5, 2, -1.0, 2.0},
-              Case{0.125, 1, -3.0, 1.0}, Case{0.0625, 2, -1.0, 2.0}}) {
+              Case{0.125, 1, -3.0, 1.0}, Case{0.0625, 2, -1.0, 2.0},
+              // past the order of the few cells: every fit of the call takes the many
+              Case{0.03125, 8, -2.0, 1.5}, Case{0.25, 9, -1.0, 1.0}}) {
             fixed += aux_check(c) ? 1 : 0;
         }
         // random tolerances, orders and domains around 0
@@ -116,7 +120,7 @@ int main() {
             random += aux_check({tol, order, l, u}) ? 1 : 0;
         }
         // the cases compared, not only failed on both sides
-        std::cout << "findRegionPolys: " << fixed << " of 5 fixed and " << random
+        std::cout << "findRegionPolys: " << fixed << " of 7 fixed and " << random
                   << " of 40 random cases compared\n";
         test::check(fixed >= 4, "findRegionPolys: at least 4 fixed cases compared");
         // 37 of 40 converge at seed 7; 30 leaves room and still fails a test that compares little

@@ -49,21 +49,22 @@ struct PrivApprox {
     double d = 0.0;
 };
 
-/// The polynomial of the method and order over [l, u] for the activation, and its error radius.
-PrivApprox priv_approx_poly(Activation activation, double l, double u, int order,
-                            PolyMethod method);
+/// The polynomial of the method and order over [l, u] for the activation, and its error radius,
+/// over `cells` cells where priv_poly_error bounds it (0: those of the fit's order).
+PrivApprox priv_approx_poly(Activation activation, double l, double u, int order, PolyMethod method,
+                            int cells = 0);
 
 /// The line of evaluate (priv_line at the options' method) over [l, u] as a fit of order 1: the
 /// coefficients {slope, offset} and the radius, as they are.
 PrivApprox priv_line_fit(Activation activation, double l, double u, const NnOptions &options);
 
-/// CORA's computeApproxError of a given polynomial as find_region_polys takes it: p moved by the
-/// middle of its difference to the activation over [l, u], and the radius of what is left. Of the
-/// ReLU the extrema on its two pieces (CORALean's findRegionPolys), not priv_poly_error's cells.
-PrivApprox priv_region_error(Activation activation, std::vector<double> coeffs, double l, double u);
+/// CORA's computeApproxError of a given polynomial: p moved by the middle of its difference to
+/// the activation over [l, u], and the radius of what is left.
+PrivApprox priv_approx_error(Activation activation, std::vector<double> coeffs, double l, double u,
+                             int cells = 0);
 
-/// The regression fit of a region of find_region_polys over [l, u], with priv_region_error's error.
-PrivApprox priv_region_fit(Activation activation, double l, double u, int order);
+/// The cells priv_poly_error takes for a fit of the activation of the order.
+int priv_poly_cells(Activation activation, int order);
 
 /// CORALean's polyErrorFit for relu, sigmoid and tanh (priv_poly_error.cpp): the constant of the
 /// fit moved, and d with |f - p| <= d on [l, u] up to rounding, over `cells` cells (0: default).

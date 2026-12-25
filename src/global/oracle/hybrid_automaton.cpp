@@ -35,12 +35,8 @@
 
 #include "cora/global/oracle/hybrid_automaton.h"
 #include "cora/dynamics/dynamics/algorithms/flow.h"
-#include "cora/dynamics/hybrid_automaton/algorithms/con_zonotope_guard.h"
-#include "cora/dynamics/hybrid_automaton/algorithms/cut_box.h"
 #include "cora/dynamics/hybrid_automaton/algorithms/enclose.h"
-#include "cora/dynamics/hybrid_automaton/algorithms/guard_intersect.h"
 #include "cora/dynamics/hybrid_automaton/algorithms/hybrid_standard.h"
-#include "cora/dynamics/hybrid_automaton/algorithms/nondet_guard.h"
 #include "cora/dynamics/hybrid_automaton/algorithms/zono_girard.h"
 #include "cora/dynamics/hybrid_automaton/hybrid_automaton.h"
 #include "cora/dynamics/hybrid_automaton/linear_reset/linear_reset.h"
@@ -67,6 +63,7 @@
 #include "cora/sets/poly_zonotope/poly_zonotope.h"
 #include "cora/sets/polytope/polytope.h"
 #include "cora/sets/zonotope/zonotope.h"
+#include "cora/specification/specification.h"
 #include "global/horizon_step.h"
 #include "specification/private/priv_polytope_of.h"
 
