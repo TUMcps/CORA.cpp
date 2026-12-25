@@ -144,9 +144,8 @@ RegionPoly aux_region_from_above(Activation activation, double tol, int order, d
             }
         }
         // the polynomial, then its error again (CORA calls computeApproxError on it)
-        const PrivApprox fit =
-            priv_approx_error(activation, aux_fit(activation, l_i, u, order, cells).coeffs, l_i, u,
-                              cells);
+        const PrivApprox fit = priv_approx_error(
+            activation, aux_fit(activation, l_i, u, order, cells).coeffs, l_i, u, cells);
         p = fit.coeffs;
         d = fit.d;
     }

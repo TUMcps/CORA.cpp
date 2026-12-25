@@ -299,9 +299,9 @@ void guard_method_fields(const cora::dynamics::alg::GuardIntersect &method,
 }
 
 
-std::vector<GuardCutBasis>
-guard_cut(const std::vector<std::vector<cora::sets::Zonotope>> &sets,
-          const cora::sets::Polytope &guard, const cora::dynamics::alg::GuardIntersect &method) {
+std::vector<GuardCutBasis> guard_cut(const std::vector<std::vector<cora::sets::Zonotope>> &sets,
+                                     const cora::sets::Polytope &guard,
+                                     const cora::dynamics::alg::GuardIntersect &method) {
     // 1. the bundles, each {Zs}, and the dtype of their values
     Json bundles = Json::array();
     std::string dtype;

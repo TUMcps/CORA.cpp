@@ -5,7 +5,7 @@
 // between the outer two (its ends, the regression polynomial and its radius) is compared, and a
 // domain the halving cannot close fails on both sides (CORA's notConverged). The fit takes only
 // arithmetic and sqrt (the Vandermonde powers are repeated products), so no libm is compared.
-// The test fails unless at least 4 of the 6 fixed and 30 of the 40 random cases are compared.
+// The test fails unless at least 4 of the 7 fixed and 30 of the 40 random cases are compared.
 
 // Authors:       Claude Opus 5.5
 // Written:       25-November-2026
@@ -109,7 +109,7 @@ int main() {
              {Case{0.125, 3, -3.0, 2.5}, Case{0.25, 4, -0.125, 0.375}, Case{0.5, 2, -1.0, 2.0},
               Case{0.125, 1, -3.0, 1.0}, Case{0.0625, 2, -1.0, 2.0},
               // past the order of the few cells: every fit of the call takes the many
-              Case{0.03125, 8, -2.0, 1.5}}) {
+              Case{0.03125, 8, -2.0, 1.5}, Case{0.25, 9, -1.0, 1.0}}) {
             fixed += aux_check(c) ? 1 : 0;
         }
         // random tolerances, orders and domains around 0
@@ -120,7 +120,7 @@ int main() {
             random += aux_check({tol, order, l, u}) ? 1 : 0;
         }
         // the cases compared, not only failed on both sides
-        std::cout << "findRegionPolys: " << fixed << " of 6 fixed and " << random
+        std::cout << "findRegionPolys: " << fixed << " of 7 fixed and " << random
                   << " of 40 random cases compared\n";
         test::check(fixed >= 4, "findRegionPolys: at least 4 fixed cases compared");
         // 37 of 40 converge at seed 7; 30 leaves room and still fails a test that compares little

@@ -8,8 +8,8 @@
 // the dual solution of each program is unique and exact in binary (sets and guard of dyadic
 // numbers), since CORA.cpp's simplex and the oracle's exact one then agree; random sets are in the
 // test `_agreement`. The cut of the proven reach is `location.guardCut`, also where a set, a bundle
-// or all of them miss the guard: every constrained zonotope that is boxed is the oracle's, value for
-// value, and its box of the certificates is conZonotope.intervalCert at the multipliers of
+// or all of them miss the guard: every constrained zonotope that is boxed is the oracle's, value
+// for value, and its box of the certificates is conZonotope.intervalCert at the multipliers of
 // CORA.cpp's linear programs.
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
@@ -154,16 +154,14 @@ void aux_same_cut(const std::string &name, const FloatConZono &K, const lean::Co
     const auto matrix = [](const std::vector<HostVec> &rows, std::size_t cols) {
         return Tensor::from_data(aux_joined_rows(rows), {int64_t(rows.size()), int64_t(cols)});
     };
-    const auto vector = [](const HostVec &v) {
-        return Tensor::from_data(v, {int64_t(v.size())});
-    };
+    const auto vector = [](const HostVec &v) { return Tensor::from_data(v, {int64_t(v.size())}); };
     HostVec widened = K.P.b;
     for (std::size_t i = 0; i < widened.size(); ++i) {
         widened[i] += std::abs(K.slack[i]);
     }
-    const ConZonotope::Cut cut{vector(K.c),       matrix(K.G, K.c.size()),
-                               matrix(K.P.Ae, K.G.size()), vector(K.P.be),
-                               matrix(K.P.A, K.G.size()),  vector(widened)};
+    const ConZonotope::Cut cut{
+        vector(K.c),    matrix(K.G, K.c.size()),   matrix(K.P.Ae, K.G.size()),
+        vector(K.P.be), matrix(K.P.A, K.G.size()), vector(widened)};
     const std::optional<ConZonotope::Certificate> w = cut.certificate();
     if (!w) {
         return;
@@ -267,6 +265,23 @@ void aux_certified_cuts() {
                     aux_certified(at + " none", {{far}}, guard, method);
                 }
             }
+        }
+        // sets of more generators than the order keeps, their entries not exact in binary, by the
+        // passes alone, which agree bit for bit on any numbers
+        const auto many = [](double x, double y) {
+            return Zonotope(
+                Tensor::from_data({x, y}, {2}),
+                Tensor::from_data({0.3, 0.1, -0.07, 0.2, 0.11, -0.13, 0.05, 0.09, 0.021, 0.017},
+                                  {5, 2}));
+        };
+        const Polytope slant(Tensor::from_data({1.0, 0.3}, {1, 2}), Tensor::from_data({0.1}, {1}));
+        for (const auto &[what, method] : aux_methods(false)) {
+            if (what == "nondet, certificates" || what == "con zonotope, certificates") {
+                continue;
+            }
+            aux_certified(what + " many", {{many(0.1, 0.2)}}, slant, method);
+            aux_certified(what + " many bundle", {{many(0.1, 0.2), many(0.15, 0.1)}}, slant,
+                          method);
         }
         // rows that each reach the box of the set but not together: the factors have no range
         const Polytope corner(Tensor::from_data({1.0, 1.0, -1.0, 1.0}, {2, 2}),

@@ -67,7 +67,7 @@ namespace {
 struct Cut {
     const std::vector<FloatBundle> &sets;
     const HostRows &guard;
-    Box hull;       ///< the box of all sets
+    Box hull;      ///< the box of all sets
     CutSets *cuts; ///< where the constrained zonotopes of the basis go, if asked for
 };
 

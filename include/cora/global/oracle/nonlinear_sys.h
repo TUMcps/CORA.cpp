@@ -241,8 +241,9 @@ class NonlinearSys {
                    const dynamics::alg::Linearization &alg,
                    const std::optional<cora::Tensor> &abstrerr = {}, bool reduce = false) const;
 
-    /// The loop of `steps` steps of alg lin from the polynomial zonotope X0 (nonlinearSys.reachPoly):
-    /// the first from X0 at error zero and not reduced, every later one reduced. None if one fails.
+    /// The loop of `steps` steps of alg lin from the polynomial zonotope X0
+    /// (nonlinearSys.reachPoly): the first from X0 at error zero and not reduced, every later one
+    /// reduced. None if one fails.
     std::optional<std::vector<PolyLinReachResult>>
     reach_poly(const std::optional<Zonotope> &U, const PolyZonotope &X0,
                const dynamics::alg::Linearization &alg, int steps) const;

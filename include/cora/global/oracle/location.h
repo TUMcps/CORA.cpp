@@ -33,9 +33,7 @@
 #include "cora/dynamics/nonlinear_sys/nonlinear_sys.h"
 #include "cora/global/oracle/con_zonotope.h"
 #include "cora/global/oracle/request.h"
-#include "cora/global/oracle/con_zonotope.h"
 #include "cora/global/oracle/zono_bundle.h"
-#include "cora/global/oracle/con_zonotope.h"
 #include "cora/global/oracle/zonotope.h"
 #include "cora/global/tensor/tensor.h"
 #include "cora/sets/polytope/polytope.h"
@@ -148,9 +146,9 @@ void guard_method_fields(const cora::dynamics::alg::GuardIntersect &method,
 
 /// CORALean's Location.guardCutFloat on a polytope guard (`location.guardCut`): the bundles `sets`
 /// cut by `method`, per basis of its enclose.
-std::vector<GuardCutBasis>
-guard_cut(const std::vector<std::vector<cora::sets::Zonotope>> &sets,
-          const cora::sets::Polytope &guard, const cora::dynamics::alg::GuardIntersect &method);
+std::vector<GuardCutBasis> guard_cut(const std::vector<std::vector<cora::sets::Zonotope>> &sets,
+                                     const cora::sets::Polytope &guard,
+                                     const cora::dynamics::alg::GuardIntersect &method);
 
 /// A transition between two locations: guard, reset and target.
 struct Transition {

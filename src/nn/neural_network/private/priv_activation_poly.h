@@ -51,8 +51,8 @@ struct PrivApprox {
 
 /// The polynomial of the method and order over [l, u] for the activation, and its error radius,
 /// over `cells` cells where priv_poly_error bounds it (0: those of the fit's order).
-PrivApprox priv_approx_poly(Activation activation, double l, double u, int order,
-                            PolyMethod method, int cells = 0);
+PrivApprox priv_approx_poly(Activation activation, double l, double u, int order, PolyMethod method,
+                            int cells = 0);
 
 /// The line of evaluate (priv_line at the options' method) over [l, u] as a fit of order 1: the
 /// coefficients {slope, offset} and the radius, as they are.

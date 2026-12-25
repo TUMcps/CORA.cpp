@@ -2730,6 +2730,26 @@
    "theorems": [
     "Float.PolyZonotope.drawIds_fresh"
    ]
+  },
+  "location.guardCut": {
+   "status": "proven",
+   "reason": "guardCutFloat_outer: every state of the bundles that is in the polytope guard is in every member of the cut, for any list of bases and any guard method; the constrained zonotopes that are boxed are replied too, and their boxes of certificates are compared through conZonotope.intervalCert",
+   "lean": [
+    "Location.guardCutFloat"
+   ],
+   "theorems": [
+    "Location.guardCutFloat_outer"
+   ]
+  },
+  "nonlinDASys.checkDecomposition": {
+   "status": "proven",
+   "reason": "ownsAll_owns: an accepted decomposition has for every state and every algebraic variable a subsystem that selects it with a nonzero entry",
+   "lean": [
+    "NonlinDASys.DecompositionIn.ownsAll"
+   ],
+   "theorems": [
+    "NonlinDASys.DecompositionIn.ownsAll_owns"
+   ]
   }
  },
  "trivial": {

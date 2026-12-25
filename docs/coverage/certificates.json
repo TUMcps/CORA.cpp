@@ -1,5 +1,5 @@
 {
- "coralean_commit": "5d76af25f21e83557c8d66b974de30248a41dfa4",
+ "coralean_commit": "45f97a20708e53c6974cdd66c240eacdb1d685dd",
  "rule": "A test certifies a row (status oracle) only if the oracle operations the row depends on are proven: the CORALean definition an operation evaluates has a theorem that it is sound (encloses, exact, inner, or a sound verdict) that names it and covers the path the nearest run takes, or the operation computes nothing to prove (trivial, reviewed). What the script cannot establish is not certified. #641",
  "operations": {
   "atomicProposition.canBeFalse": {
@@ -9089,6 +9089,27 @@
     "hybridDynamics/location/checkFlow"
    ]
   },
+  "location.guardCut": {
+   "handler": "src/CORALean/Examples/Oracle/Ops/HybridOps.lean: handleLocationOp",
+   "lean": [
+    "Location.guardCutFloat"
+   ],
+   "theorems": [
+    {
+     "name": "CORALean.Location.guardCutFloat_outer",
+     "states": "encloses (outer)"
+    }
+   ],
+   "status": "proven",
+   "note": "guardCutFloat_outer: every state of the bundles that is in the polytope guard is in every member of the cut, for any list of bases and any guard method; the constrained zonotopes that are boxed are replied too, and their boxes of certificates are compared through conZonotope.intervalCert",
+   "tests": [
+    "tests/global/oracle/test_lean_location_guard_intersect_polytope.cpp"
+   ],
+   "rows": [
+    "coracpp/conZonotope/interval_cert",
+    "coracpp/location/box_cut"
+   ]
+  },
   "location.guardIntersect_conZonotope": {
    "handler": "src/CORALean/Examples/Oracle/Ops/HybridOps.lean: handleLocationOp",
    "lean": [
@@ -11091,6 +11112,30 @@
     "coracpp/neuralNetwork/softmax_upper_line"
    ]
   },
+  "nonlinDASys.checkDecomposition": {
+   "handler": "src/CORALean/Examples/Oracle/Ops/NonlinDASysOps.lean: handleNonlinDASysOp",
+   "lean": [
+    "NonlinDASys.DecompositionIn.ownsAll"
+   ],
+   "theorems": [
+    {
+     "name": "CORALean.NonlinDASys.DecompositionIn.ownsAll_owns",
+     "states": "states the result"
+    }
+   ],
+   "status": "proven",
+   "note": "ownsAll_owns: an accepted decomposition has for every state and every algebraic variable a subsystem that selects it with a nonzero entry",
+   "tests": [
+    "tests/global/oracle/test_lean_nonlin_das_sys_reach.cpp"
+   ],
+   "rows": [
+    "contDynamics/nonlinDASys/initReach",
+    "contDynamics/nonlinDASys/linReach",
+    "contDynamics/nonlinDASys/post",
+    "contDynamics/nonlinDASys/priv_linError_mixed_noInt",
+    "contDynamics/nonlinDASys/priv_linError_mixed_noInt_comp"
+   ]
+  },
   "nonlinDASys.reach": {
    "handler": "src/CORALean/Examples/Oracle/Ops/NonlinDASysOps.lean: handleNonlinDASysOp",
    "lean": [
@@ -11451,16 +11496,10 @@
    "status": "proven",
    "note": "the theorem has no hypothesis on the dynamics' trees: the run checks on every box the proof reads that each operation is defined and smooth there, and refuses otherwise",
    "tests": [
-    "tests/global/oracle/test_lean_nonlinear_sys_domain.cpp",
-    "tests/global/oracle/test_lean_nonlinear_sys_lin_reach_poly.cpp"
+    "tests/global/oracle/test_lean_nonlinear_sys_domain.cpp"
    ],
    "rows": [
     "contDynamics/contDynamics/linReach",
-    "contDynamics/contDynamics/priv_abstrerr_poly",
-    "contDynamics/nonlinearSys/initReach",
-    "contDynamics/nonlinearSys/post",
-    "contSet/polyZonotope/enclose",
-    "contSet/polyZonotope/zonotope",
     "coracpp/expr/enclose",
     "coracpp/nonlinearSys/derivative_rules"
    ]
@@ -11605,6 +11644,40 @@
     "coracpp/expr/enclose",
     "coracpp/global/taylor_lin_sys",
     "coracpp/nonlinearSys/derivative_rules"
+   ]
+  },
+  "nonlinearSys.reachPoly": {
+   "handler": "src/CORALean/Examples/Oracle/Ops/NonlinearSysOps.lean: handleNonlinearSysOp",
+   "lean": [
+    "NonlinearSys.FloatHessModel.reachPolyStepsFloat",
+    "NonlinearSys.FloatModel.reachFloat"
+   ],
+   "theorems": [
+    {
+     "name": "CORALean.NonlinearSys.FloatHessModel.Encloses.reachPolyStepsFloat_outer",
+     "states": "encloses (outer)"
+    },
+    {
+     "name": "CORALean.NonlinearSys.FloatModel.Encloses.reachFloat_outer",
+     "states": "encloses (outer)"
+    },
+    {
+     "name": "CORALean.NonlinearSys.FloatModel.reachFloatChecked_eq_some",
+     "states": "equals a proven definition"
+    }
+   ],
+   "status": "proven",
+   "tests": [
+    "tests/global/oracle/test_lean_nonlinear_sys_lin_reach_poly.cpp"
+   ],
+   "rows": [
+    "contDynamics/contDynamics/linReach",
+    "contDynamics/contDynamics/priv_abstrerr_poly",
+    "contDynamics/nonlinearSys/initReach",
+    "contDynamics/nonlinearSys/post",
+    "contSet/polyZonotope/enclose",
+    "contSet/polyZonotope/zonotope",
+    "coracpp/nonlinearSys/poly_steps"
    ]
   },
   "nonlinearSys.reachPolyAdaptive": {
@@ -24382,6 +24455,7 @@
   },
   "tests/global/oracle/test_lean_location_guard_intersect_polytope.cpp": {
    "ops": [
+    "location.guardCut",
     "location.guardIntersect_conZonotope",
     "location.guardIntersect_nondetGuard"
    ],
@@ -24389,6 +24463,7 @@
    "rows": {
     "coracpp/conZonotope/interval_cert": {
      "ops": [
+      "location.guardCut",
       "location.guardIntersect_conZonotope",
       "location.guardIntersect_nondetGuard"
      ],
@@ -24396,6 +24471,7 @@
     },
     "coracpp/location/box_cut": {
      "ops": [
+      "location.guardCut",
       "location.guardIntersect_conZonotope",
       "location.guardIntersect_nondetGuard"
      ],
@@ -26006,6 +26082,7 @@
   },
   "tests/global/oracle/test_lean_nonlin_das_sys_reach.cpp": {
    "ops": [
+    "nonlinDASys.checkDecomposition",
     "nonlinDASys.reach"
    ],
    "certified": true,
@@ -26018,30 +26095,35 @@
     },
     "contDynamics/nonlinDASys/initReach": {
      "ops": [
+      "nonlinDASys.checkDecomposition",
       "nonlinDASys.reach"
      ],
      "certified": true
     },
     "contDynamics/nonlinDASys/linReach": {
      "ops": [
+      "nonlinDASys.checkDecomposition",
       "nonlinDASys.reach"
      ],
      "certified": true
     },
     "contDynamics/nonlinDASys/post": {
      "ops": [
+      "nonlinDASys.checkDecomposition",
       "nonlinDASys.reach"
      ],
      "certified": true
     },
     "contDynamics/nonlinDASys/priv_linError_mixed_noInt": {
      "ops": [
+      "nonlinDASys.checkDecomposition",
       "nonlinDASys.reach"
      ],
      "certified": true
     },
     "contDynamics/nonlinDASys/priv_linError_mixed_noInt_comp": {
      "ops": [
+      "nonlinDASys.checkDecomposition",
       "nonlinDASys.reach"
      ],
      "certified": true
@@ -26236,43 +26318,49 @@
   },
   "tests/global/oracle/test_lean_nonlinear_sys_lin_reach_poly.cpp": {
    "ops": [
-    "nonlinearSys.linReachPoly"
+    "nonlinearSys.reachPoly"
    ],
    "certified": true,
    "rows": {
     "contDynamics/contDynamics/linReach": {
      "ops": [
-      "nonlinearSys.linReachPoly"
+      "nonlinearSys.reachPoly"
      ],
      "certified": true
     },
     "contDynamics/contDynamics/priv_abstrerr_poly": {
      "ops": [
-      "nonlinearSys.linReachPoly"
+      "nonlinearSys.reachPoly"
      ],
      "certified": true
     },
     "contDynamics/nonlinearSys/initReach": {
      "ops": [
-      "nonlinearSys.linReachPoly"
+      "nonlinearSys.reachPoly"
      ],
      "certified": true
     },
     "contDynamics/nonlinearSys/post": {
      "ops": [
-      "nonlinearSys.linReachPoly"
+      "nonlinearSys.reachPoly"
      ],
      "certified": true
     },
     "contSet/polyZonotope/enclose": {
      "ops": [
-      "nonlinearSys.linReachPoly"
+      "nonlinearSys.reachPoly"
      ],
      "certified": true
     },
     "contSet/polyZonotope/zonotope": {
      "ops": [
-      "nonlinearSys.linReachPoly"
+      "nonlinearSys.reachPoly"
+     ],
+     "certified": true
+    },
+    "coracpp/nonlinearSys/poly_steps": {
+     "ops": [
+      "nonlinearSys.reachPoly"
      ],
      "certified": true
     }

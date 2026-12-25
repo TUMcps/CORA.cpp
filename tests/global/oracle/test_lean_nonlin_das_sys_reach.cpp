@@ -300,8 +300,7 @@ bool aux_taken(const DaeDecomposition &dec) {
     problem.initial_set = Zonotope(Tensor::from_data({0.3, 0.5}, {2}),
                                    Tensor::from_data({0.02, 0.0, 0.0, 0.01}, {2, 2}));
     problem.y0_guess = Tensor::from_data({0.2, 0.1}, {2});
-    problem.input_set =
-        Zonotope(Tensor::from_data({0.1}, {1}), Tensor::from_data({0.02}, {1, 1}));
+    problem.input_set = Zonotope(Tensor::from_data({0.1}, {1}), Tensor::from_data({0.02}, {1, 1}));
     problem.input = Tensor::from_data({0.25}, {1});
     problem.t_final = 0.01;
     try {
