@@ -4613,7 +4613,11 @@ PROOF_ROW(
     "",
     "hybridAutomaton.reachSound hybridAutomaton.reachSoundNonlinear hybridAutomaton."
     "reachSoundPoly",
-    "")
+    "the sets, and `verified` of reachSound and reachSoundNonlinear for halfspace safe sets, "
+    "unsafe sets and invariants; runs into a final location are not followed; with check_flow "
+    "on (linear flows), the runs that stay a positive time before they jump; not the reach "
+    "over polynomial zonotopes (reachSoundPoly); a safe set on a bundle is decided by CORA."
+    "cpp's own linear program, not by the certified one")
 PROOF_ROW("coracpp/levelSet/functions", "", "levelSet.decideBox levelSet.tightenDomain", "")
 PROOF_ROW(
     "coracpp/linParamSys/time_points",
@@ -4810,9 +4814,11 @@ PROOF_ROW(
     "",
     "hybridAutomaton.reach hybridAutomaton.reachSound hybridAutomaton.reachSoundNonlinear "
     "hybridAutomaton.reachSoundPoly",
-    "the sets, not whether the specifications hold; no automaton with an instant transition; "
-    "with check_flow on, the runs that stay a positive time in a location before they jump (a "
-    "jump at the moment of entry is left out); the queue loop up to one step before the horizon")
+    "the sets; `verified` only by reachSound and reachSoundNonlinear (halfspace "
+    "specifications, runs into a final location not followed), not by the reach over "
+    "polynomial zonotopes (reachSoundPoly); no automaton with an instant transition; with "
+    "check_flow on, the runs that stay a positive time in a location before they jump (a jump "
+    "at the moment of entry is left out); the queue loop up to one step before the horizon")
 PROOF_ROW(
     "hybridDynamics/linearReset/evaluate",
     "",
