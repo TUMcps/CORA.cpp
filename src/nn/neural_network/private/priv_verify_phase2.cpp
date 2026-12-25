@@ -1057,12 +1057,8 @@ std::unique_ptr<ZonoNet> ConZonotopeBounding::aux_root_net(double gens,
 
 // NOLINT(length): the halving of the root's net by its two budgets
 bool ConZonotopeBounding::aux_shrink_root() {
-    // 1. nothing to shrink while no root net was fitted
-    if (root_gens_ < 0) {
-        return false;
-    }
-
-    // 2. half the input generators down to the floor, then half the slots; false when none is left
+    // 1. half the input generators down to the floor, then half the slots; false when none is left
+    // (and while no root net was fitted, which has no slots)
     if (root_gens_ > root_floor_) {
         root_gens_ = std::max(root_floor_, std::floor(root_gens_ / 2));
     } else {
@@ -1076,12 +1072,12 @@ bool ConZonotopeBounding::aux_shrink_root() {
         }
     }
 
-    // 3. the smaller net keeps the old net's deadline
+    // 2. the smaller net keeps the old net's deadline
     const double deadline = net_->deadline;
     net_ = aux_root_net(root_gens_, root_per_);
     net_->deadline = deadline;
 
-    // 4. the generators and slots of the new net in the statistics
+    // 3. the generators and slots of the new net in the statistics
     if (stats_) {
         (*stats_)["relu_bab_init_gens"] = double(net_->q0);
         double slots = 0;
@@ -1091,7 +1087,7 @@ bool ConZonotopeBounding::aux_shrink_root() {
         (*stats_)["relu_bab_slots"] = slots;
     }
 
-    // 5. the net is smaller
+    // 4. the net is smaller
     return true;
 }
 

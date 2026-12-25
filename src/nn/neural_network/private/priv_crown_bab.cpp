@@ -676,13 +676,11 @@ int CrownBab::run(const std::function<bool(const Tensor &)> &check) {
         const Tensor next_low = next.best.max(1);
         stats_["crown_bab_open_margin"] = next_low.min().item();
         // the corners of the weakest open nodes: every row's minimizer, checked on the network
-        if (o_.witnesses > 0) {
-            const int64_t W = std::min<int64_t>(o_.witnesses, int64_t(open.size()));
-            const Tensor pick = next_low.negative().topk(W, 0).second;
-            const Tensor corners = b.corner.take(open, 0).take(pick, 0);
-            if (check(corners.reshape({W * K_, x_.shape()[1]}))) {
-                return 2;
-            }
+        const int64_t W = std::min<int64_t>(o_.witnesses, int64_t(open.size()));
+        const Tensor pick = next_low.negative().topk(W, 0).second;
+        const Tensor corners = b.corner.take(open, 0).take(pick, 0);
+        if (check(corners.reshape({W * K_, x_.shape()[1]}))) {
+            return 2;
         }
         held += next.S.shape()[0];
         stack.push_back(next);
