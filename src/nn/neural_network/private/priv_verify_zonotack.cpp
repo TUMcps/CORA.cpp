@@ -21,7 +21,7 @@
 
 // Authors:       Claude Opus 5.5
 // Written:       21-November-2026
-// Last update:   24-December-2026
+// Last update:   25-December-2026
 // Reviewed:      ---
 
 // CORA.cpp only: the loop of CORA's verify, apart from its entry and its problem
@@ -1181,10 +1181,10 @@ bool ConZonotopeBounding::zonotack_attack(NnProblem &problem, AttackResult &foun
     const Tensor x = (problem.outer_lo + problem.outer_hi) * 0.5;
     const Tensor r = (problem.outer_hi - problem.outer_lo) * 0.5;
     const Tensor cases = problem.box_case;
-    const ZonoInput in = net_->input_zonotope(x, r);
-    const ZonoPropagation out = net_->forward(in.c, in.dr, in.G, Tensor(), nullptr, false);
+    // the sets as the batches' falsification takes them: the generators' inputs and the slots
+    const Artifacts art = aux_artifacts(x, r, x.zeros_like({x.shape()[0], 0}));
     const auto [cand, ccase] =
-        aux_zonotack_candidates(in.c, in.G, out, cases, aux_excluded(out, cases));
+        aux_zonotack_candidates(art.in.c, art.in.G, art.out, cases, aux_excluded(art.out, cases));
     found.iterations = 1;
     found.evaluations = cand.shape()[0];
     return priv_check_points(problem, cand, ccase, found);
@@ -1195,7 +1195,10 @@ namespace {
 /// The falsification method 'zonotack' as an attack: the unrefined candidates, one round.
 class ZonotackAttack : public Attack {
   public:
-    explicit ZonotackAttack(const NnVerifyOptions &o) : o_(o) {}
+    explicit ZonotackAttack(const NnVerifyOptions &o) : o_(o) {
+        // it splits nothing: no score of a split
+        o_.num_dimensions = o_.num_neuron_splits = 0;
+    }
     AttackResult run(NnProblem &problem, double, int64_t) override {
         AttackResult result;
         ConZonotopeBounding(o_).zonotack_attack(problem, result);
