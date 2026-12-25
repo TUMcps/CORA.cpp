@@ -4935,7 +4935,8 @@ PROOF_ROW(
     "",
     "neuralNetwork.evaluate neuralNetwork.evaluateTaylm nnLayer.evaluateZonotope nnLayer."
     "relaxation taylm.constant taylm.fromRange",
-    "")
+    "order above 1: the error of relu, sigmoid and tanh is CORALean's formula evaluated at "
+    "nearest, so it bounds the difference up to the rounding of the operations")
 PROOF_ROW("nn/layers/evaluateConZonotope", "", "neuralNetwork.evaluateConZonotope", "")
 PROOF_ROW(
     "nn/layers/evaluatePolyZonotope",
@@ -7095,6 +7096,7 @@ PROOF_FILE(
     "src/nn/neural_network/private/priv_merge_buckets.cpp",
     "nn/layers/getMergeBuckets nn/layers/nnReLULayer")
 PROOF_FILE("src/nn/neural_network/private/priv_merge_buckets.h", "nn/layers/getMergeBuckets")
+PROOF_FILE("src/nn/neural_network/private/priv_poly_error.cpp", "nn/layers/computeApproxPoly")
 PROOF_FILE(
     "src/nn/neural_network/private/priv_poly_layer.cpp",
     "coracpp/neuralNetwork/evaluate_factors nn/layers/evaluatePolyZonotope")
