@@ -104,6 +104,8 @@ struct Script {
     std::vector<double> deadlines = {}, problems = {};
     /// The calls of each kind so far.
     std::size_t prepared = 0, bounded = 0, attacked = 0;
+    /// The boxes of the problem that each preparation got.
+    std::vector<int64_t> boxes = {};
 };
 
 /// The entry of the call number n.
@@ -115,7 +117,10 @@ const F &aux_entry(const std::vector<F> &all, std::size_t n) {
 /// The bounding of a script.
 struct Scripted : Bounding {
     Scripted(Script &of, int64_t max_iter) : script(of), iterations(max_iter) {}
-    bool prepare(NnProblem &) override { return aux_entry(script.prepare, script.prepared++)(); }
+    bool prepare(NnProblem &problem) override {
+        script.boxes.push_back(problem.box_case.shape()[0]);
+        return aux_entry(script.prepare, script.prepared++)();
+    }
     std::string branch_and_bound(NnProblem &problem, double deadline,
                                  std::map<std::string, double> &, AttackResult &found) override {
         script.steps.push_back("bound " + std::to_string(iterations));
@@ -350,7 +355,7 @@ void aux_check_refusals(const NnProperty &p) {
     for (const std::string order : {"attack-first", "bound-first"}) {
         Script s{{aux_takes(false)}, {aux_says("unsat")}, {aux_finds({})}};
         const NnVerifyResult r = aux_run(s, p, aux_options(order, true));
-        test::check(r.status == "unknown" && s.bounded == 0 &&
+        test::check(r.status == "unknown" && s.bounded == 0 && s.prepared == 1 &&
                         aux_count(r, "fallback_attack_alone") == 1 && !r.fallbacks.empty(),
                     order + ": a bounding that does not take the network is not asked");
     }
@@ -447,6 +452,32 @@ void aux_check_chunks() {
     test::check(late, "no chunk after the deadline");
 }
 
+/// A property of more cases than a chunk holds: verify asks the bounding chunk by chunk.
+void aux_check_many_cases() {
+    // no case has a counterexample
+    const NnProperty p = aux_property(Vec(std::size_t(kCaseChunkRows) + 1, -1.0));
+    test::check(!aux_accepts(p, kUnsafe), "the point is none of the many safe sets");
+    // the first chunk tells whether the bounding takes the network
+    const std::vector<int64_t> boxes{kCaseChunkRows, kCaseChunkRows, 1};
+    for (const bool all : {true, false}) {
+        Script s{{aux_takes(true)},
+                 {aux_says("unsat"), aux_says(all ? "unsat" : "unknown")},
+                 {aux_finds({})}};
+        const NnVerifyResult r = aux_run(s, p, aux_options("bound-first", false));
+        test::check(r.status == (all ? "unsat" : "unknown") && s.boxes == boxes,
+                    "many cases: a proof needs every chunk");
+    }
+    // a chunk without a proof ends the search: its bounding refuses it, or leaves it open
+    for (const bool takes : {false, true}) {
+        Script s{{aux_takes(true), aux_takes(takes), aux_takes(true)},
+                 {aux_says(takes ? "unknown" : "unsat"), aux_says("unsat")},
+                 {aux_finds({})}};
+        const NnVerifyResult r = aux_run(s, p, aux_options("bound-first", false));
+        test::check(r.status == "unknown" && s.bounded == (takes ? 1U : 0U),
+                    "many cases: no chunk after one without a proof");
+    }
+}
+
 /// The inputs that verify refuses: no verdict at all.
 void aux_check_inputs(const NnProperty &p) {
     const NnVerifyOptions o = aux_options("bound-first", false);
@@ -518,6 +549,7 @@ int main() {
             aux_check_order(p);
             aux_check_proofs();
             aux_check_chunks();
+            aux_check_many_cases();
             aux_check_inputs(p);
         }
     });
