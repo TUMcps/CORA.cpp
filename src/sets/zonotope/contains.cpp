@@ -74,7 +74,6 @@
 #include "cora/sets/interval/interval.h"
 #include "cora/sets/mask.h"
 #include "cora/sets/zonotope/zonotope.h"
-#include "global/directed_rounding.h"
 #include "global/format.h"
 #include "global/tensor/derived.h"
 #include "sets/cont_set/private/priv_check_data.h"
@@ -83,7 +82,6 @@
 #include "sets/zonotope/private/priv_stacking.h"
 #include <utility>
 
-#include <algorithm>
 #include <cstddef>
 #include <cstdint>
 #include <optional>
@@ -95,29 +93,6 @@ namespace cora::sets {
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
 namespace {
-
-/// A zonotope that contains the bounded interval I: its radius rounded up to reach both ends.
-HostZonotope aux_around(const Interval &I) {
-    const std::vector<double> c = I.center().data(), lo = I.inf().data(), hi = I.sup().data();
-    std::vector<std::size_t> axes;
-    std::vector<double> radius;
-    for (std::size_t i = 0; i < c.size(); ++i) {
-        const double r =
-            std::max(cora::detail::sub_up(hi[i], c[i]), cora::detail::sub_up(c[i], lo[i]));
-        if (r > 0) {
-            axes.push_back(i);
-            radius.push_back(r);
-        }
-    }
-    HostZonotope Z{int64_t(c.size()), int64_t(axes.size()), c, {}};
-    Z.G.assign(c.size() * axes.size(), 0.0);
-    for (std::size_t j = 0; j < axes.size(); ++j) {
-        Z.G[axes[j] * axes.size() + j] = radius[j];
-    }
-    return Z;
-}
-
-
 // Methods -----------------------------------------------------------------------------------------
 
 /// The route of a method for sets; raises for one that is not known or not supported.
@@ -215,7 +190,7 @@ bool aux_contains_interval(const Zonotope &Z, const Interval &I, const std::stri
     const ContainsRoute route = aux_route(method);
     if (tol == 0) {
         const std::optional<std::vector<double>> exact =
-            priv_contains_exactly(Z, {aux_around(I)}, route);
+            priv_contains_exactly(Z, {priv_host_zonotope(priv_zonotope_around(I))}, route);
         if (exact) {
             return (*exact)[0] != 0;
         }
