@@ -16,7 +16,7 @@
 
 // Authors:       Claude Opus 5.6
 // Written:       22-December-2026
-// Last update:   ---
+// Last update:   25-December-2026
 // Reviewed:      ---
 
 // CORA.cpp only: the host sets of the proven guard cuts
@@ -43,7 +43,6 @@
 
 #include <cstddef>
 #include <cstdint>
-#include <limits>
 #include <optional>
 #include <utility>
 #include <vector>
@@ -333,9 +332,9 @@ Box aux_box_cert(const FloatConZono &K) {
                                aux_matrix(K.P.Ae, h), aux_vector(K.P.be),
                                aux_matrix(K.P.A, h),  aux_vector(aux_widened(K))};
     const std::optional<ConZonotope::Certificate> w = cut.certificate();
+    // no certificate: the empty box [1, 0]; ends at infinity would be swapped to the whole space
     if (!w) {
-        const double inf = std::numeric_limits<double>::infinity();
-        return {HostVec(n, inf), HostVec(n, -inf)};
+        return {HostVec(n, 1.0), HostVec(n, 0.0)};
     }
     const Interval nominal = cut.interval_cert(*w);
     Box I{nominal.inf().data(), nominal.sup().data()};
