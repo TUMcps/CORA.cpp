@@ -6,9 +6,9 @@
 //   outside  h with h'x > (1 + tol + m) |G'h|_1, the weak duality: s >= h'x / |G'h|_1
 // With a tolerance a point left open is decided by a linear program, numerically and not proven. At
 // tol 0 it needs a proof: the exact facets where they are few, else the beta of the program as a
-// witness in directed rounding, which fails on the boundary. The certificates take h from the facet normals (dimension
-// up to 8, at most 300 facets), else beta and h from alternating projections between
-// {G beta = x} and the box [-0.9, 0.9]^m.
+// witness in directed rounding, which fails on the boundary. The certificates take h from the facet
+// normals (dimension up to 8, at most 300 facets), else beta and h from alternating projections
+// between {G beta = x} and the box [-0.9, 0.9]^m.
 //
 // Syntax:
 //           std::vector<double> flags = priv_contains_points(Z, p, tol);
@@ -297,7 +297,8 @@ std::vector<double> aux_settle(const Zonotope &Z, const Tensor &p,
     // 4. else each point by the program: with a tolerance its value, without one its witness
     for (std::size_t j = 0; j < open.size(); ++j) {
         std::vector<double> beta;
-        const bool in = tol > 0 ? aux_within(H, points[j], tol, beta) : aux_by_witness(H, points[j]);
+        const bool in =
+            tol > 0 ? aux_within(H, points[j], tol, beta) : aux_by_witness(H, points[j]);
         flags[open[j]] = in ? 1.0 : 0.0;
     }
     return flags;

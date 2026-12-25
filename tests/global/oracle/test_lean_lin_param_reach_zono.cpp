@@ -75,6 +75,17 @@ lean::Wire varying(ParamType type) {
     return lean::Wire(Json(type == ParamType::varying ? "varying" : "constant"), "");
 }
 
+/// The public init_reach and post give the first two sets of reach, compared above.
+void aux_public_steps(const std::string &name, const LinParamSys &sys, const Zonotope &X0,
+                      const Zonotope &U, const alg::LinParamStandard &a, const ReachSet<> &mine) {
+    const Tensor u_trans = U.center();
+    const LinParamStep first = sys.init_reach(X0, U - u_trans, u_trans, a);
+    check(name + " init_reach", first.time_interval.generators(),
+          mine.time_interval[0].generators());
+    const LinParamStep second = sys.post(first, a);
+    check(name + " post", second.time_interval.generators(), mine.time_interval[1].generators());
+}
+
 /// Reach of CORA.cpp and of the oracle over `steps` steps, bit for bit.
 void aux_agree(const std::string &name, const Zonotope &A, const Tensor &B, const Tensor &c,
                const Zonotope &X0, const Zonotope &U, double dt, int steps, int terms, int order,
@@ -106,6 +117,9 @@ void aux_agree(const std::string &name, const Zonotope &A, const Tensor &B, cons
         const std::string at = name + ", step " + std::to_string(k);
         check(at + " center", mine.time_interval[k].center(), expected.center());
         check(at + " generators", mine.time_interval[k].generators(), expected.generators());
+    }
+    if (type == ParamType::constant && steps > 1) {
+        aux_public_steps(name, LinParamSys(A, B, c, type), X0, U, a, mine);
     }
     // 3. the sets at the step times, from the initial set on
     const std::vector<lean::Zonotope> ends = r.get<std::vector<lean::Zonotope>>("timePoint");
@@ -193,6 +207,30 @@ void aux_all_times(Random &rnd) {
     }
 }
 
+/// Without the time points the sets over the steps stay the same, on both paths.
+void aux_without_time_points(Random &rnd) {
+    const Zonotope one =
+        Zonotope::matrix(rnd.matrix(2, 2) * 0.5, (rnd.matrix(2, 2) * 0.25).expand_dims(0));
+    const Tensor B = rnd.matrix(2, 1), c = Tensor::zeros({2});
+    const Zonotope X0 = rnd.zonotope(2, 2) * 0.1, U = rnd.zonotope(1, 1) * 0.1;
+    for (const ParamType type : {ParamType::constant, ParamType::varying}) {
+        const LinParamSys sys(one, B, c, type);
+        alg::LinParamStandard a;
+        a.time_step = 0.03125;
+        a.comp_time_point = true;
+        const ReachSet<> with = sys.reach({X0, U, 3 * a.time_step}, a);
+        a.comp_time_point = false;
+        const ReachSet<> without = sys.reach({X0, U, 3 * a.time_step}, a);
+        test::check(without.time_point.empty(), "no time points: none");
+        test::check(without.time_interval.size() == with.time_interval.size(),
+                    "no time points: the number of steps");
+        for (std::size_t k = 0; k < without.time_interval.size(); ++k) {
+            check("no time points", without.time_interval[k].generators(),
+                  with.time_interval[k].generators());
+        }
+    }
+}
+
 /// Random systems, a point and a zonotope as the initial set, with and without an offset.
 void aux_random(Random &rnd) {
     for (const auto &[n, m] : {std::pair<int64_t, int64_t>{2, 1}, {3, 2}, {4, 3}}) {
@@ -272,6 +310,7 @@ int main() {
         aux_varying(rnd);
         aux_all_times(rnd);
         aux_platoon();
+        aux_without_time_points(rnd);
     });
     return test::finish("lean lin param reach zono");
 }

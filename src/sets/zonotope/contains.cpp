@@ -10,10 +10,10 @@
 // A point is held by the exact tests in the same cases; else, and with a given tol, if its norm
 // relative to the center is at most 1 + tol, by certificates and a linear program; a Z that is not
 // full-dimensional is enlarged by tol in every coordinate instead, so tol counts once. With a
-// tolerance the answer is numerical and not proven. Without one a point left open needs a proof (the
-// exact facets where they are few, else the program's coefficients as a witness in directed
-// rounding), so that on the boundary of a zonotope with many facets it can read as outside. A matrix
-// zonotope holds the matrices of its shape as the stacked points.
+// tolerance the answer is numerical and not proven. Without one a point left open needs a proof
+// (the exact facets where they are few, else the program's coefficients as a witness in directed
+// rounding), so that on the boundary of a zonotope with many facets it can read as outside. A
+// matrix zonotope holds the matrices of its shape as the stacked points.
 //
 // Syntax:
 //           res = Z.contains(p);

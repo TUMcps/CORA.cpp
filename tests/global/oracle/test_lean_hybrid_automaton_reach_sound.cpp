@@ -14,7 +14,7 @@
 
 // Authors:       Claude Opus 5.6, Claude Sonnet 5.6
 // Written:       22-December-2026
-// Last update:   24-December-2026
+// Last update:   25-December-2026
 // Reviewed:      ---
 
 // ORACLE: coracpp/hybridAutomaton/reach_sound
@@ -37,6 +37,7 @@
 #include "cora/sets/set.h"
 #include "cora/sets/zono_bundle/zono_bundle.h"
 #include "cora/sets/zonotope/zonotope.h"
+#include "cora/specification/specification.h"
 #include "dynamics/hybrid_automaton/private/priv_sound_reach.h"
 #include "dynamics/linear_sys/private/priv_krylov.h"
 #include "oracle_testing.h"
@@ -54,6 +55,8 @@
 using namespace cora;
 using namespace cora::sets;
 using namespace cora::dynamics;
+using cora::specification::Specification;
+using cora::specification::TimeSpan;
 using cora::tensor::Expr;
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
@@ -419,6 +422,32 @@ void rendezvous_docking(Seen &seen) {
     }
 }
 
+/// The verdicts on specifications: x1 grows from [-0.1, 0.1] at speed 1 to t = 1, so a safe set
+/// x1 >= 0.8 holds at the instant 1, on the set at the time point, and not over the last step.
+void checked_sets(Seen &seen) {
+    const LinearSys flow(Tensor::zeros({2, 2}), Tensor::zeros({2, 1}));
+    const HybridAutomaton HA("drift",
+                             {Location("l", Polytope::inf(2), {}, flow, aux_vec({1.0, 0.0}))});
+    const HybridReachProblem problem{
+        .initial_set = Zonotope(aux_vec({0.0, 0.0}), Tensor::from_data({0.1, 0.0}, {1, 2})),
+        .t_final = 1.0};
+    const alg::HybridStandard alg{.time_step = {0.25}, .flow = {aux_steps(6)}};
+    aux_compare("drift", HA, problem, alg, seen);
+    const auto verified = [&](const std::vector<double> &a, double b,
+                              const std::optional<TimeSpan> &window) {
+        Specification spec = Specification::safe_set(aux_region(a, {b}));
+        if (window) {
+            spec = spec.with_time(window->first, window->second);
+        }
+        return HA.reach(problem, alg, {{spec, {0}}}).verified;
+    };
+    test::check(verified({1, 0}, 2.0, std::nullopt), "specification: holds at all times");
+    test::check(!verified({1, 0}, 0.5, std::nullopt), "specification: violated");
+    test::check(verified({-1, 0}, -0.8, TimeSpan{1.0, 1.0}), "specification: at the last instant");
+    test::check(!verified({-1, 0}, -0.8, TimeSpan{0.75, 1.0}), "specification: over a window");
+    test::check(!verified({-1, 0}, -1.0, TimeSpan{1.0, 1.0}), "specification: not at the instant");
+}
+
 } // namespace
 
 
@@ -437,6 +466,7 @@ int main() {
         ball_on_the_principal_axes(seen);
         one_way(seen);
         rendezvous_docking(seen);
+        checked_sets(seen);
         // what the runs contained
         test::check(seen.bundles > 0 && seen.weights > 0 && seen.late > 0,
                     "bundles, weights and uncertain start times");
