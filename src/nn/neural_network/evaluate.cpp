@@ -739,6 +739,11 @@ Tensor priv_even_mask(const Tensor &like, const Exponents &E) {
 
 // The sigmoid -------------------------------------------------------------------------------------
 
+Tensor priv_sigmoid_lower(const Tensor &x) {
+    // 1. the value from below
+    return aux_sigmoid_lo(x);
+}
+
 Tensor priv_sigmoid_upper(const Tensor &x) {
     // 1. the value from above
     return aux_sigmoid_hi(x);

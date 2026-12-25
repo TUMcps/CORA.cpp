@@ -1478,7 +1478,8 @@ PROOF_OP(
     "of the step sizes of a period and times are those exact sums; specifications are "
     "halfspace polytopes of the kinds safeSet, unsafeSet, invariant (no level sets, no "
     "unions), an unsafe set without equalities; dynamics as neurNetContrSys.reach; one "
-    "violating step end per call, none says nothing")
+    "violating step end per call, none says nothing; that the held external input `u` lies in "
+    "U is checked by CORA.cpp, not by the op")
 PROOF_OP(
     "neurNetContrSys.reach",
     proven,
@@ -1569,6 +1570,13 @@ PROOF_OP(
     "dtypes; no theorem)",
     "",
     "")
+PROOF_OP(
+    "neuralNetwork.crownBounds",
+    proven,
+    "",
+    "CORALean.Float.CrownNet.tighten_layerBounds_hold;CORALean.Float.CrownChain.tighten_traces",
+    "chains of linear layers with ReLU, exp, reciprocal, cube, product and softmax layers "
+    "between them")
 PROOF_OP(
     "neuralNetwork.evaluate",
     proven,
@@ -1705,13 +1713,25 @@ PROOF_OP(
     "",
     "")
 PROOF_OP("neuralNetwork.rootCheck", proven, "", "CORALean.Float.GraphNet.rootSafe_sound", "")
+PROOF_OP("neuralNetwork.sameForms", proven, "", "CORALean.Float.CrownNet.sameForm_traces", "")
 PROOF_OP(
     "neuralNetwork.sensitivity",
-    conditional,
-    "`Float.IntervalChain.sensitivity_outer` assumes `c.Encloses r` and `r.IsSmooth`: the "
-    "oracle builds the chain with its private activation boxes (`aux_chain`, `aux_reluBox`, "
-    "`aux_reluSlope`); the theorem assumes `c.Encloses r`, whose `act` case needs "
-    "`EnclosesScalar` for those boxes, which no proof gives; ReLU is not smooth",
+    proven,
+    "",
+    "CORALean.Float.IntervalChain.sensitivityStack_outer;CORALean.Float.IntervalChain."
+    "ofReluLayers_encloses",
+    "networks of linear layers with ReLU or identity activation")
+PROOF_OP(
+    "neuralNetwork.sensitivity:floor",
+    unproven,
+    "`input`, `layer_sum` and `layer_max`, the sums and the largest of |S|, order verify's "
+    "splits and have no theorem",
+    "",
+    "")
+PROOF_OP(
+    "neuralNetwork.slopeGradient",
+    unproven,
+    "no theorem about `Float.ReluLayer.slopeGradient`",
     "",
     "")
 PROOF_OP(
@@ -1762,10 +1782,23 @@ PROOF_OP(
     "bounding; a limited `num_init_gens` needs the input_split_heuristic zono-norm-gradient "
     "and a limited `num_init_gens` or `num_approx_err` the alpha_method \"crown\"")
 PROOF_OP(
+    "neuralNetwork.windowBounds",
+    proven,
+    "",
+    "CORALean.Float.CrownNet.windowBounds_holds",
+    "chains of convolutions with ReLU between them; no other activation, no products, no "
+    "softmax, no residuals")
+PROOF_OP(
     "nnLayer.backpropZonotopeBatch",
     proven,
     "",
     "CORALean.Float.HeldChain.backprop_toReal_outer",
+    "")
+PROOF_OP(
+    "nnLayer.derivative",
+    proven,
+    "",
+    "CORALean.ActivationName.derivRange_mem;CORALean.ActivationName.fn_hasDerivAt",
     "")
 PROOF_OP(
     "nnLayer.evaluatePolyZonotope:poly",
@@ -4670,23 +4703,47 @@ PROOF_ROW(
     "coracpp/neuralNetwork/activation_slopes",
     "",
     "neuralNetwork.backprop neuralNetwork.evaluateGraph neuralNetwork.evaluatePoint nnLayer."
-    "softmaxSumBounds",
+    "derivative nnLayer.softmaxSumBounds",
     "")
 PROOF_ROW(
     "coracpp/neuralNetwork/backward_bounds",
     "",
-    "conZonotope.dualBound neuralNetwork.backwardBound nnLayer.evaluateZonotope nnLayer."
-    "productLine nnLayer.relaxation nnLayer.softmaxSumBounds",
+    "conZonotope.dualBound neuralNetwork.backwardBound neuralNetwork.crownBounds nnLayer."
+    "evaluateZonotope nnLayer.productLine nnLayer.productPlanes nnLayer.relaxation nnLayer."
+    "softmaxSumBounds",
     "")
+PROOF_ROW(
+    "coracpp/neuralNetwork/conv_windows",
+    "",
+    "neuralNetwork.crownBounds neuralNetwork.windowBounds",
+    "the windows of convolutions, in chains with ReLU between them; not those of a gather")
 PROOF_ROW(
     "coracpp/neuralNetwork/crown_bab",
     "",
     "neuralNetwork.verifyCrownBab neuralNetwork.verifyZonotack",
     "")
 PROOF_ROW(
+    "coracpp/neuralNetwork/crown_bounds",
+    "",
+    "neuralNetwork.backwardBound neuralNetwork.crownBounds nnLayer.productPlanes",
+    "chains of dense and convolution layers with ReLU between them; no other activation, no "
+    "products, no softmax, no residuals")
+PROOF_ROW(
+    "coracpp/neuralNetwork/crown_same_forms",
+    "",
+    "neuralNetwork.crownBounds neuralNetwork.sameForms",
+    "")
+PROOF_ROW(
+    "coracpp/neuralNetwork/crown_windows",
+    "",
+    "neuralNetwork.crownBounds neuralNetwork.windowBounds",
+    "chains of convolutions with ReLU between them, the only ones with windows; no other "
+    "activation, no products, no softmax, no residuals")
+PROOF_ROW(
     "coracpp/neuralNetwork/evaluate_points",
     "",
-    "neuralNetwork.backprop neuralNetwork.evaluateGraph neuralNetwork.evaluatePoint",
+    "neuralNetwork.backprop neuralNetwork.evaluateGraph neuralNetwork.evaluatePoint nnLayer."
+    "derivative",
     "")
 PROOF_ROW(
     "coracpp/neuralNetwork/floor_line",
@@ -4711,6 +4768,12 @@ PROOF_ROW(
     "neuralNetwork.evaluate nnLayer.productLine",
     "")
 PROOF_ROW("coracpp/neuralNetwork/sign_layer", "", "neuralNetwork.evaluate nnLayer.productLine", "")
+PROOF_ROW(
+    "coracpp/neuralNetwork/slope_steps",
+    "",
+    "neuralNetwork.backwardBound neuralNetwork.crownBounds nnLayer.productPlanes",
+    "chains of dense and convolution layers with ReLU between them; no other activation, no "
+    "products, no softmax, no residuals")
 PROOF_ROW(
     "coracpp/neuralNetwork/softmax_upper_line",
     "",
@@ -4752,6 +4815,13 @@ PROOF_ROW("coracpp/neuralNetwork/verify_relu_bab", "", "neuralNetwork.verifyRelu
 PROOF_ROW("coracpp/neuralNetwork/verify_split_heuristics", "", "neuralNetwork.verifyHeuristic", "")
 PROOF_ROW("coracpp/neuralNetwork/zono_bounds_line", "", "nnLayer.relaxation", "")
 PROOF_ROW("coracpp/neuralNetwork/zono_lines", "", "nnLayer.relaxation", "")
+PROOF_ROW(
+    "coracpp/neuralNetwork/zonotope_gradients",
+    "the sums and the largest of the sensitivities, which order verify's splits, have no "
+    "theorem",
+    "neuralNetwork.backpropZonotopeBatch neuralNetwork.evaluatePoint neuralNetwork."
+    "sensitivity:floor neuralNetwork.slopeGradient",
+    "")
 PROOF_ROW(
     "coracpp/nonlinDASys/derivative_evaluation",
     "",
@@ -4953,7 +5023,8 @@ PROOF_ROW(
     "",
     "neuralNetwork.evaluate neuralNetwork.evaluateTaylm nnLayer.evaluateZonotope nnLayer."
     "relaxation taylm.constant taylm.fromRange",
-    "")
+    "order above 1: the error of relu, sigmoid and tanh is CORALean's formula evaluated at "
+    "nearest, so it bounds the difference up to the rounding of the operations")
 PROOF_ROW("nn/layers/evaluateConZonotope", "", "neuralNetwork.evaluateConZonotope", "")
 PROOF_ROW(
     "nn/layers/evaluatePolyZonotope",
@@ -5582,6 +5653,12 @@ PROOF_VARIANT(
     conditional,
     "layer kind `poly`: `Layer.activationPowers_encloses` assumes `hP : ∀ i, (P i).Encloses σ` "
     "for the fits given in the request, which no proof discharges")
+PROOF_VARIANT(
+    "neuralNetwork.sensitivity",
+    "floor",
+    unproven,
+    "`input`, `layer_sum` and `layer_max`, the sums and the largest of |S|, order verify's "
+    "splits and have no theorem")
 PROOF_VARIANT(
     "nnLayer.evaluateZonotope",
     "poly",
@@ -7113,6 +7190,7 @@ PROOF_FILE(
     "src/nn/neural_network/private/priv_merge_buckets.cpp",
     "nn/layers/getMergeBuckets nn/layers/nnReLULayer")
 PROOF_FILE("src/nn/neural_network/private/priv_merge_buckets.h", "nn/layers/getMergeBuckets")
+PROOF_FILE("src/nn/neural_network/private/priv_poly_error.cpp", "nn/layers/computeApproxPoly")
 PROOF_FILE(
     "src/nn/neural_network/private/priv_poly_layer.cpp",
     "coracpp/neuralNetwork/evaluate_factors nn/layers/evaluatePolyZonotope")

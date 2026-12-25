@@ -148,7 +148,7 @@ void nothing_measured() {
     Rng rng(3);
     Trajectory suite = aux_suite(rng, 1, 1, 3);
     const Tensor y = *suite.y() + std::numeric_limits<double>::quiet_NaN();
-    const Trajectory blank(*suite.u(), *suite.x(), y, {}, 0.1);
+    const Trajectory blank(suite.u(), suite.x(), y, {}, 0.1);
     check(test::raises([&] { sys.isconform(blank, aux_sets()); }, Error::empty_set) &&
               test::raises([&] { sys.isconform(blank, aux_sets(), alg::IsconformBruteForce{}); },
                            Error::empty_set),

@@ -84,7 +84,8 @@ bool priv_confirm_rows(NnProblem &problem, const Tensor &x, const Tensor &loss,
 /// The rows of polytopes per chunk of cases at most (NnProblem::case_chunks).
 inline constexpr int64_t kCaseChunkRows = 256;
 
-/// The branch and bound of the cases chunk by chunk: unsat if every chunk is, sat if one is.
+/// The branch and bound of the cases chunk by chunk: sat if one chunk is, unsat if every case of
+/// the problem was in an unsat chunk, else unknown.
 std::string priv_verify_chunks(NnProblem &problem, const std::vector<std::vector<int64_t>> &chunks,
                                double deadline, std::map<std::string, double> &stats,
                                AttackResult &found);

@@ -206,6 +206,11 @@ NnSoftmaxLine softmax_upper_line(const cora::Tensor &W, const cora::Tensor &b,
                                  const cora::Tensor &l, const cora::Tensor &u,
                                  const cora::Tensor &ld, const cora::Tensor &ud);
 
+/// nnLayer.polyError: the fits coeffs (n, k + 1), the constant first, of relu, sigmoid or tanh over
+/// [l, u] (columns): the coefficients with the constant moved, and d (n, 1), over `cells` cells.
+std::pair<Tensor, Tensor> poly_error(const std::string &activation, const cora::Tensor &coeffs,
+                                     const cora::Tensor &l, const cora::Tensor &u, int64_t cells);
+
 /// nnLayer.softmaxSumBounds: the interval (inf, sup) of W exp(d) + b for l <= d <= u (columns).
 std::pair<Tensor, Tensor> softmax_sum_bounds(const cora::Tensor &W, const cora::Tensor &b,
                                              const cora::Tensor &l, const cora::Tensor &u);
