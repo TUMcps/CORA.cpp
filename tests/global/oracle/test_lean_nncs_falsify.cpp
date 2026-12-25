@@ -3,7 +3,9 @@
 // priv_confirmed, the step end at which the reach from a start state lies wholly in violation of a
 // specification, against neurNetContrSys.falsifyReach (falsifyTreesFloat, proved by
 // falsifyTreesFloat_sound): whether it is shown, and at which time. The unsafe and safe sets are
-// half-planes placed at the ends of the box of a step's set, so that one ulp decides.
+// half-planes placed at the ends of the box of a step's set, so that one ulp decides. The other
+// backends round the sets an ulp apart from the oracle: there the half-planes stand kBeside off the
+// ends, within which both decide alike.
 
 // Authors:       Claude Sonnet 5.6
 // Written:       24-December-2026
@@ -52,6 +54,8 @@ namespace {
 constexpr double kPeriod = 0.125;
 constexpr double kStep = 0.03125;
 constexpr double kHorizon = 0.5;
+/// The distance of the half-planes from a box's end on a backend that is not bit-exact.
+constexpr double kBeside = 1e-9;
 
 /// The plant's network in the oracle's layers.
 std::vector<lean::NnLayer> aux_layers() {
@@ -128,6 +132,12 @@ int main() {
                       kHorizon, aux_options());
         // the ends of the boxes least (greatest) so far: there one ulp of b decides the step
         int shown = 0;
+        // on lean the end itself and one ulp below it decide, elsewhere kBeside to either side
+        const bool exact = oracle::pass() == "lean";
+        const auto at_end = [exact](double end) { return exact ? end : end + kBeside; };
+        const auto below = [exact](double end) {
+            return exact ? std::nextafter(end, -1e30) : end - kBeside;
+        };
         for (const int64_t d : {int64_t(0), int64_t(1)}) {
             for (const double s : {1.0, -1.0}) {
                 double least = 1e30, greatest = -1e30;
@@ -138,18 +148,17 @@ int main() {
                                  hi = s > 0 ? I.sup().data()[i] : -I.inf().data()[i];
                     const std::string at = "step " + std::to_string(k) + ", x" + std::to_string(d) +
                                            (s > 0 ? "" : " negated");
-                    // unsafe x <= b at the upper end, safe at the lower, and one ulp beside
+                    // unsafe x <= b at the upper end, safe at the lower, and beside each
                     if (hi < least) {
                         least = hi;
-                        shown += aux_compare(at + " unsafe", x0, u, {{d, s, hi, true}}) ? 1 : 0;
-                        aux_compare(at + " unsafe, an ulp less", x0, u,
-                                    {{d, s, std::nextafter(hi, -1e30), true}});
+                        shown +=
+                            aux_compare(at + " unsafe", x0, u, {{d, s, at_end(hi), true}}) ? 1 : 0;
+                        aux_compare(at + " unsafe, an ulp less", x0, u, {{d, s, below(hi), true}});
                     }
                     if (lo > greatest) {
                         greatest = lo;
-                        aux_compare(at + " safe", x0, u, {{d, s, lo, false}});
-                        aux_compare(at + " safe, an ulp less", x0, u,
-                                    {{d, s, std::nextafter(lo, -1e30), false}});
+                        aux_compare(at + " safe", x0, u, {{d, s, at_end(lo), false}});
+                        aux_compare(at + " safe, an ulp less", x0, u, {{d, s, below(lo), false}});
                     }
                 }
             }
