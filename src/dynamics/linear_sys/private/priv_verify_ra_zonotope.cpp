@@ -56,6 +56,7 @@
 #include "dynamics/linear_sys/private/priv_reach_adaptive_sound.h"
 #include "dynamics/linear_sys/private/priv_suggest_expm.h"
 #include "dynamics/linear_sys/private/priv_verify.h"
+#include "dynamics/linear_sys/private/priv_verify_ra_geometry.h"
 #include "dynamics/linear_sys/private/priv_verify_time.h"
 #include "dynamics/linear_sys/private/priv_verify_zonotope_pass.h"
 #include "dynamics/linear_sys/private/priv_verify_zonotope_step.h"
@@ -86,30 +87,6 @@ constexpr double kNaN = std::numeric_limits<double>::quiet_NaN();
 
 // Sets on the host --------------------------------------------------------------------------------
 
-/// A zonotope c + G [-1,1]^m on the host (G row-major, n x m).
-struct ZHost {
-    int n = 0, m = 0;
-    std::vector<double> c, G;
-};
-
-/// A polytope {x | A x <= b} with unit row normals (A row-major, rows x dim), and what is
-/// precomputed for specifications: whether it is bounded and its interval hull, and whether it is
-/// one halfspace perpendicular to an axis.
-struct Poly {
-    int rows = 0, dim = 0;
-    std::vector<double> A, b;
-    std::size_t spec = 0; ///< the specification it comes from
-    bool is_bounded = false, fast_inner = false;
-    std::vector<double> lo, hi;
-};
-
-/// An inner approximation: the Minkowski difference of the zonotope Z and the cross polytope of
-/// radius rho (the ball of the 1-norm), {x | x + v in Z for every vertex v = +-rho e_i}.
-struct InnerSet {
-    ZHost Z;
-    double rho = 0;
-};
-
 /// The output set as one zonotope: its generators, then its box where that has a width.
 ZHost aux_zhost(const VerifyZono &Z) {
     ZHost h;
@@ -135,296 +112,8 @@ ZHost aux_zhost(const VerifyZono &Z) {
     return h;
 }
 
-/// The vertices of the cross polytope of radius rho in q dimensions, flattened (2q x q).
-std::vector<std::vector<double>> aux_cross_vertices(int q, double rho) {
-    std::vector<std::vector<double>> v;
-    for (int i = 0; i < q; ++i) {
-        for (double s : {1.0, -1.0}) {
-            std::vector<double> x(q, 0.0);
-            x[i] = s * rho;
-            v.push_back(x);
-        }
-    }
-    return v;
-}
-
-/// Row i of G times the vector of generator factors: sum_j |C_i G_j| is the support value.
-double aux_row_abs_sum(const Poly &P, int row, const ZHost &Z) {
-    double s = 0;
-    for (int j = 0; j < Z.m; ++j) {
-        double v = 0;
-        for (int k = 0; k < Z.n; ++k) {
-            v += P.A[row * P.dim + k] * Z.G[k * Z.m + j];
-        }
-        s += std::abs(v);
-    }
-    return s;
-}
-
-double aux_row_dot(const Poly &P, int row, const std::vector<double> &x) {
-    double v = 0;
-    for (int k = 0; k < P.dim; ++k) {
-        v += P.A[row * P.dim + k] * x[k];
-    }
-    return v;
-}
-
-
-// Containment and intersection --------------------------------------------------------------------
-
-/// The distance of a zonotope from being inside the polytope: max(-d + C c + sum |C G|), which
-/// is <= 0 iff it is contained.
-double aux_containment_check_zono(const ZHost &Z, const Poly &P) {
-    double dist = -kInf;
-    for (int i = 0; i < P.rows; ++i) {
-        dist = std::max(dist, -P.b[i] + aux_row_dot(P, i, Z.c) + aux_row_abs_sum(P, i, Z));
-    }
-    return dist;
-}
-
-/// The constraints that tie the generator factors of the vertex copies of an inner set together:
-/// the same point x = c - v_k + G a_k for every vertex v_k. Variable block k of the LP starts at
-/// offset(k) and has m entries; the rows are appended to Aeq/beq (n_vars wide).
-void aux_inner_equalities(const InnerSet &R, const std::vector<std::vector<double>> &V, int n_vars,
-                          const std::function<int(int)> &offset, LinProg &lp) {
-    const int n = R.Z.n, m = R.Z.m;
-    for (std::size_t k = 1; k < V.size(); ++k) {
-        for (int r = 0; r < n; ++r) {
-            std::vector<double> row(n_vars, 0.0);
-            for (int j = 0; j < m; ++j) {
-                row[offset(static_cast<int>(k)) + j] = R.Z.G[r * m + j];
-                row[offset(0) + j] = -R.Z.G[r * m + j];
-            }
-            lp.Aeq.insert(lp.Aeq.end(), row.begin(), row.end());
-            lp.beq.push_back(V[k][r] - V[0][r]);
-        }
-    }
-}
-
-/// The distance of the inner set from being inside the polytope: max over the rows of
-/// max_{x in R} (C_i x - d_i); NaN if the inner set is empty.
-double aux_containment_check_inner(const InnerSet &R, const Poly &P) {
-    std::vector<std::vector<double>> V = aux_cross_vertices(R.Z.n, R.rho);
-    // Without a ball there is one copy of the zonotope.
-    if (R.rho <= 0) {
-        V.resize(1);
-    }
-    const int n = R.Z.n, m = R.Z.m, n_v = static_cast<int>(V.size());
-    // The point is c - v_0 + G a_0.
-    std::vector<double> c0(n);
-    for (int i = 0; i < n; ++i) {
-        c0[i] = R.Z.c[i] - V[0][i];
-    }
-    double dist = -kInf;
-    for (int i = 0; i < P.rows; ++i) {
-        LinProg lp;
-        lp.n = n_v * m;
-        lp.f.assign(lp.n, 0.0);
-        for (int j = 0; j < m; ++j) {
-            double v = 0;
-            for (int k = 0; k < n; ++k) {
-                v += P.A[i * P.dim + k] * R.Z.G[k * m + j];
-            }
-            lp.f[j] = -v;
-        }
-        lp.lb.assign(lp.n, -1.0);
-        lp.ub.assign(lp.n, 1.0);
-        aux_inner_equalities(R, V, lp.n, [&](int k) { return k * m; }, lp);
-        const LinProgResult r = linprog(lp, false);
-        if (r.status != LinProgResult::Status::optimal) {
-            return kNaN;
-        }
-        dist = std::max(dist, aux_row_dot(P, i, c0) - P.b[i] - r.fval);
-    }
-    // no program failed (that returned NaN above): the distance is the largest row violation
-    return dist;
-}
-
-/// The 1-norm distance between the inner set and the polytope (0 iff they intersect), by the
-/// linear program over the slack a >= |z - x|, the generator factors and the polytope point x;
-/// NaN if the inner set is empty.
-double aux_intersection_check_inner(const InnerSet &R, const Poly &P) {
-    const std::vector<std::vector<double>> V = aux_cross_vertices(R.Z.n, R.rho);
-    const int n = R.Z.n, m = R.Z.m;
-    const int n_v = R.rho > 0 ? static_cast<int>(V.size()) : 1;
-    // Variables: slack a (n), generator factors of each vertex copy (n_v m), polytope point x (n).
-    const int n_vars = n + n_v * m + n;
-    const int x_off = n + n_v * m;
-    LinProg lp;
-    lp.n = n_vars;
-    lp.f.assign(n_vars, 0.0);
-    for (int i = 0; i < n; ++i) {
-        lp.f[i] = 1.0;
-    }
-    lp.lb.assign(n_vars, -kInf);
-    lp.ub.assign(n_vars, kInf);
-    for (int i = 0; i < n; ++i) {
-        lp.lb[i] = 0.0;
-    }
-    for (int i = n; i < x_off; ++i) {
-        lp.lb[i] = -1.0, lp.ub[i] = 1.0;
-    }
-    // The polytope contains x.
-    for (int i = 0; i < P.rows; ++i) {
-        std::vector<double> row(n_vars, 0.0);
-        for (int k = 0; k < n; ++k) {
-            row[x_off + k] = P.A[i * P.dim + k];
-        }
-        lp.Aineq.insert(lp.Aineq.end(), row.begin(), row.end());
-        lp.bineq.push_back(P.b[i]);
-    }
-    // |c_0 + G a_0 - x| <= a with the point c_0 = c - v_0 of the inner set.
-    for (int r = 0; r < n; ++r) {
-        for (double s : {1.0, -1.0}) {
-            std::vector<double> row(n_vars, 0.0);
-            row[r] = -1.0;
-            for (int j = 0; j < m; ++j) {
-                row[n + j] = s * R.Z.G[r * m + j];
-            }
-            row[x_off + r] = -s;
-            lp.Aineq.insert(lp.Aineq.end(), row.begin(), row.end());
-            lp.bineq.push_back(-s * (R.Z.c[r] - V[0][r]));
-        }
-    }
-    if (n_v > 1) {
-        const std::vector<std::vector<double>> &all = V;
-        aux_inner_equalities(R, all, n_vars, [&](int k) { return n + k * m; }, lp);
-    }
-    const LinProgResult r = linprog(lp, false);
-    return r.status == LinProgResult::Status::optimal ? r.fval : kNaN;
-}
-
-/// The interval hull of the intersection of a zonotope and a polytope by 2n linear programs
-/// over the generator factors; false if they do not intersect.
-bool aux_intersection_hull(const ZHost &Z, const Poly &P, std::vector<double> &lo,
-                           std::vector<double> &hi) {
-    const int n = Z.n, m = Z.m;
-    LinProg base;
-    base.n = m;
-    base.lb.assign(m, -1.0);
-    base.ub.assign(m, 1.0);
-    for (int i = 0; i < P.rows; ++i) {
-        for (int j = 0; j < m; ++j) {
-            double v = 0;
-            for (int k = 0; k < n; ++k) {
-                v += P.A[i * P.dim + k] * Z.G[k * m + j];
-            }
-            base.Aineq.push_back(v);
-        }
-        base.bineq.push_back(P.b[i] - aux_row_dot(P, i, Z.c));
-    }
-    lo.assign(n, 0.0);
-    hi.assign(n, 0.0);
-    for (int d = 0; d < n; ++d) {
-        for (double s : {1.0, -1.0}) {
-            LinProg lp = base;
-            // a linear program per direction and sign
-            lp.f.assign(m, 0.0);
-            for (int j = 0; j < m; ++j) {
-                lp.f[j] = s * Z.G[d * m + j];
-            }
-            const LinProgResult r = linprog(lp, false);
-            if (r.status != LinProgResult::Status::optimal) {
-                return false;
-            }
-            // min of s x_d: the lower bound for s = 1, minus the upper bound for s = -1.
-            (s > 0 ? lo[d] : hi[d]) = s > 0 ? Z.c[d] + r.fval : Z.c[d] - r.fval;
-        }
-    }
-    return true;
-}
-
-/// The maximum distance between a zonotope and a polytope that intersect: twice the 2-norm of
-/// the radius of the interval hull of their intersection.
-double aux_distance_intersection_zono(const ZHost &Z, const Poly &P) {
-    std::vector<double> lo, hi;
-    if (!aux_intersection_hull(Z, P, lo, hi)) {
-        return kNaN;
-    }
-    double s = 0;
-    for (int i = 0; i < Z.n; ++i) {
-        s += 0.25 * (hi[i] - lo[i]) * (hi[i] - lo[i]);
-    }
-    return 2 * std::sqrt(s);
-}
-
-/// A quick hierarchical test whether a zonotope intersects the unsafe set: a separating
-/// halfspace, then the interval hulls, then the linear program.
-bool aux_intersection_check_fast(const ZHost &Z, const Poly &F) {
-    for (int i = 0; i < F.rows; ++i) {
-        if (aux_row_dot(F, i, Z.c) - aux_row_abs_sum(F, i, Z) - F.b[i] > 0) {
-            return false;
-        }
-    }
-    if (F.is_bounded) {
-        // The hull of the zonotope must meet the hull of the polytope.
-        for (int d = 0; d < Z.n; ++d) {
-            double rad = 0;
-            for (int j = 0; j < Z.m; ++j) {
-                rad += std::abs(Z.G[d * Z.m + j]);
-            }
-            if (Z.c[d] - rad > F.hi[d] || Z.c[d] + rad < F.lo[d]) {
-                return false;
-            }
-        }
-    }
-    // The LP distance is zero iff they intersect (up to the solver accuracy).
-    const InnerSet Z0{Z, 0.0};
-    const double d = aux_intersection_check_inner(Z0, F);
-    return d <= numerics::kLpDistanceZero;
-}
-
 
 // Specifications ----------------------------------------------------------------------------------
-
-/// The polytope of the halfspaces of a specification with unit normals (scaling does not change
-/// the set), for outputs of dimension p.
-Poly aux_polytope(const std::vector<SpecRow> &halfspaces, int64_t p, double sign) {
-    Poly P;
-    P.dim = static_cast<int>(p);
-    for (const SpecRow &h : halfspaces) {
-        const std::vector<double> &a = h.a; // a nonzero row of p entries (checked by verify)
-        double norm = 0;
-        for (double v : a) {
-            norm += v * v;
-        }
-        norm = std::sqrt(norm);
-        for (double v : a) {
-            P.A.push_back(sign * v / norm);
-        }
-        P.b.push_back(sign * h.b / norm);
-        ++P.rows;
-    }
-    return P;
-}
-
-/// The interval hull of the polytope by 2p linear programs; false if it is unbounded.
-bool aux_polytope_hull(Poly &P) {
-    LinProg lp;
-    lp.n = P.dim;
-    lp.Aineq = P.A;
-    lp.bineq = P.b;
-    lp.lb.assign(P.dim, -kInf);
-    lp.ub.assign(P.dim, kInf);
-    P.lo.assign(P.dim, 0.0);
-    P.hi.assign(P.dim, 0.0);
-    for (int d = 0; d < P.dim; ++d) {
-        for (double s : {1.0, -1.0}) {
-            lp.f.assign(P.dim, 0.0);
-            lp.f[d] = s;
-            const LinProgResult r = linprog(lp, false);
-            if (r.status == LinProgResult::Status::unbounded) {
-                return false;
-            }
-            if (r.status == LinProgResult::Status::infeasible) {
-                CORA_FAIL(Error::wrong_value, "an unsafe set is empty");
-            }
-            (s > 0 ? P.lo[d] : P.hi[d]) = s * r.fval;
-        }
-    }
-    // the bounds are those of the linear programs
-    return true;
-}
 
 /// The safe sets and the unsafe sets of the specifications. An unsafe set of one halfspace is
 /// turned into the safe set of its complement; the others stay polytopes that must not be
@@ -437,17 +126,17 @@ void aux_get_sets_from_spec(const std::vector<Specification> &specs, int64_t p,
         // a safe set as it is; an unsafe one of one halfspace as the safe complement
         switch (spec.type()) {
         case SpecType::safe_set:
-            safe_sets.push_back(aux_polytope(rows, p, 1.0));
+            safe_sets.push_back(priv_ra_polytope(rows, p, 1.0));
             safe_sets.back().spec = i;
             break;
         case SpecType::unsafe_set:
             if (rows.size() == 1) {
-                safe_sets.push_back(aux_polytope(rows, p, -1.0));
+                safe_sets.push_back(priv_ra_polytope(rows, p, -1.0));
                 safe_sets.back().spec = i;
             } else {
-                unsafe_sets.push_back(aux_polytope(rows, p, 1.0));
+                unsafe_sets.push_back(priv_ra_polytope(rows, p, 1.0));
                 unsafe_sets.back().spec = i;
-                unsafe_sets.back().is_bounded = aux_polytope_hull(unsafe_sets.back());
+                unsafe_sets.back().is_bounded = priv_ra_polytope_hull(unsafe_sets.back());
             }
             break;
         default:
@@ -464,127 +153,6 @@ void aux_get_sets_from_spec(const std::vector<Specification> &specs, int64_t p,
             P.fast_inner = P.rows == 1 && nnz == 1;
         }
     }
-}
-
-
-// Distances of points -----------------------------------------------------------------------------
-
-/// Whether the point is in the polytope (up to kPolytopeContains).
-bool aux_contains(const Poly &P, const std::vector<double> &y) {
-    for (int i = 0; i < P.rows; ++i) {
-        if (aux_row_dot(P, i, y) > P.b[i] + numerics::kPolytopeContains) {
-            return false;
-        }
-    }
-    return true;
-}
-
-/// The 1-norm distance of the point p to the interval [lo, hi], counted negative inside it.
-/// The distance of a point inside P to the nearest of its halfspace boundaries.
-double aux_distance_to_boundary(const Poly &P, const std::vector<double> &y) {
-    double est = kInf;
-    for (int r = 0; r < P.rows; ++r) {
-        est = std::min(est, std::abs(aux_row_dot(P, r, y) - P.b[r]));
-    }
-    return est;
-}
-
-double aux_distance_interval_point(const Poly &P, const std::vector<double> &p) {
-    double d = 0;
-    for (int i = 0; i < P.dim; ++i) {
-        if (p[i] > P.hi[i]) {
-            d += P.hi[i] - p[i];
-        } else if (p[i] < P.lo[i]) {
-            d += P.lo[i] - p[i];
-        }
-    }
-    return d;
-}
-
-/// The distance of the point p to the polytope: to the halfspace if only one is violated, to
-/// the vertex of the violated halfspaces if there are dim of them, else the 1-norm by a program.
-double aux_distance_poly_point(const Poly &P, const std::vector<double> &p) {
-    const int n = P.dim;
-    std::vector<int> violated;
-    std::vector<double> offset(P.rows);
-    for (int i = 0; i < P.rows; ++i) {
-        offset[i] = aux_row_dot(P, i, p) - P.b[i];
-        if (offset[i] > 0) {
-            violated.push_back(i);
-        }
-    }
-    if (violated.size() == 1) {
-        return offset[violated[0]];
-    }
-    if (static_cast<int>(violated.size()) == n) {
-        // The vertex of the violated halfspaces: solve C_ind v = d_ind by Gauss elimination.
-        std::vector<std::vector<double>> M(n, std::vector<double>(n + 1));
-        for (int r = 0; r < n; ++r) {
-            for (int c = 0; c < n; ++c) {
-                M[r][c] = P.A[violated[r] * n + c];
-            }
-            M[r][n] = P.b[violated[r]];
-        }
-        for (int c = 0; c < n; ++c) {
-            int piv = c;
-            for (int r = c + 1; r < n; ++r) {
-                if (std::abs(M[r][c]) > std::abs(M[piv][c])) {
-                    piv = r;
-                }
-            }
-            std::swap(M[c], M[piv]);
-            for (int r = c + 1; r < n; ++r) {
-                const double f = M[r][c] / M[c][c];
-                for (int k = c; k <= n; ++k) {
-                    M[r][k] -= f * M[c][k];
-                }
-            }
-        }
-        std::vector<double> v(n);
-        for (int r = n - 1; r >= 0; --r) {
-            double s = M[r][n];
-            for (int c = r + 1; c < n; ++c) {
-                s -= M[r][c] * v[c];
-            }
-            // back substitution, then the distance to the point p
-            v[r] = s / M[r][r];
-        }
-        double s = 0;
-        for (int i = 0; i < n; ++i) {
-            s += (v[i] - p[i]) * (v[i] - p[i]);
-        }
-        return std::sqrt(s);
-    }
-    // min |p - x|_1 s.t. C x <= d, with x + u - w = p and u, w >= 0.
-    LinProg lp;
-    lp.n = 3 * n;
-    lp.f.assign(lp.n, 0.0);
-    for (int i = n; i < 3 * n; ++i) {
-        lp.f[i] = 1.0;
-    }
-    lp.lb.assign(lp.n, 0.0);
-    for (int i = 0; i < n; ++i) {
-        lp.lb[i] = -kInf;
-    }
-    lp.ub.assign(lp.n, kInf);
-    // the rows of P bound x
-    for (int i = 0; i < P.rows; ++i) {
-        std::vector<double> row(lp.n, 0.0);
-        for (int k = 0; k < n; ++k) {
-            row[k] = P.A[i * n + k];
-        }
-        lp.Aineq.insert(lp.Aineq.end(), row.begin(), row.end());
-        lp.bineq.push_back(P.b[i]);
-    }
-    for (int i = 0; i < n; ++i) {
-        std::vector<double> row(lp.n, 0.0);
-        row[i] = 1.0, row[n + i] = 1.0, row[2 * n + i] = -1.0;
-        lp.Aeq.insert(lp.Aeq.end(), row.begin(), row.end());
-        lp.beq.push_back(p[i]);
-    }
-    const LinProgResult r = linprog(lp, false);
-    // the optimal value of the linear program, else NaN
-    return r.status == LinProgResult::Status::optimal ? r.fval : kNaN;
 }
 
 
@@ -731,15 +299,6 @@ void aux_ode45(const std::vector<double> &A, int n, const std::vector<double> &b
 
 // Initial error -----------------------------------------------------------------------------------
 
-/// The smallest value of the error scale 10 - 9 t / t_end over the time points.
-double aux_scale_min(const std::vector<double> &t) {
-    double lo = kInf;
-    for (double v : t) {
-        lo = std::min(lo, 10 - 9 / t.back() * v);
-    }
-    return lo;
-}
-
 /// An estimate of the maximum allowed error from trajectories sampled from points on the facets
 /// of the interval hull of R0, weighted to be strictest at the end of the horizon.
 double aux_init_error(const Tensor &A, const std::optional<Tensor> &C, const Tensor &u_offset,
@@ -834,7 +393,7 @@ double aux_init_error(const Tensor &A, const std::optional<Tensor> &C, const Ten
                 t.push_back(j * dt);
             }
         }
-        const double scale_min = aux_scale_min(t);
+        const double scale_min = priv_ra_scale_min(t);
         std::vector<std::vector<double>> y;
         y.reserve(t.size());
         for (std::size_t j = 0; j < t.size(); ++j) {
@@ -848,17 +407,17 @@ double aux_init_error(const Tensor &A, const std::optional<Tensor> &C, const Ten
                     continue;
                 }
                 double est;
-                if (aux_contains(P, y[j])) {
-                    est = aux_distance_to_boundary(P, y[j]);
+                if (priv_ra_contains(P, y[j])) {
+                    est = priv_ra_distance_to_boundary(P, y[j]);
                 } else if (P.is_bounded) {
                     // The distance to the interval hull is counted negative: always smaller.
-                    if (!(aux_distance_interval_point(P, y[j]) < err)) {
+                    if (!(priv_ra_distance_interval_point(P, y[j]) < err)) {
                         continue;
                     }
-                    est = aux_distance_poly_point(P, y[j]);
+                    est = priv_ra_distance_poly_point(P, y[j]);
                 } else {
-                    est = P.rows == 1 ? aux_row_dot(P, 0, y[j]) - P.b[0]
-                                      : aux_distance_poly_point(P, y[j]);
+                    est = P.rows == 1 ? priv_ra_row_dot(P, 0, y[j]) - P.b[0]
+                                      : priv_ra_distance_poly_point(P, y[j]);
                 }
                 if (!std::isnan(est)) {
                     err = std::min(err, est * scale_min);
@@ -873,12 +432,12 @@ double aux_init_error(const Tensor &A, const std::optional<Tensor> &C, const Ten
                     continue;
                 }
                 double est;
-                if (aux_contains(P, y[j])) {
-                    est = aux_distance_to_boundary(P, y[j]);
+                if (priv_ra_contains(P, y[j])) {
+                    est = priv_ra_distance_to_boundary(P, y[j]);
                 } else if (P.rows == 1) {
-                    est = aux_row_dot(P, 0, y[j]) - P.b[0];
+                    est = priv_ra_row_dot(P, 0, y[j]) - P.b[0];
                 } else {
-                    est = aux_distance_poly_point(P, y[j]);
+                    est = priv_ra_distance_poly_point(P, y[j]);
                 }
                 // Each point is weighted by the scale at its own time (unlike the unsafe sets).
                 if (!std::isnan(est)) {
@@ -1300,7 +859,7 @@ struct RaRun {
                 }
                 const ZHost Z = aux_zhost(steps[j].sets->first);
                 const double err = steps[j].error;
-                double d = aux_containment_check_zono(Z, P);
+                double d = priv_ra_containment_check_zono(Z, P);
                 if (d > d_go) {
                     d_go = d, ind_go = static_cast<int>(j);
                 }
@@ -1310,7 +869,7 @@ struct RaRun {
                     return true;
                 }
                 if (d > err) {
-                    d = aux_containment_check_inner(inner_of(j), P);
+                    d = priv_ra_containment_check_inner(inner_of(j), P);
                     if (d > 0) {
                         falsify(P, j, true);
                         return true;
@@ -1335,10 +894,10 @@ struct RaRun {
                     continue;
                 }
                 const ZHost Z = aux_zhost(steps[j].sets->first);
-                if (!aux_intersection_check_fast(Z, P)) {
+                if (!priv_ra_intersection_check_fast(Z, P)) {
                     continue;
                 }
-                double d = aux_distance_intersection_zono(Z, P);
+                double d = priv_ra_distance_intersection_zono(Z, P);
                 if (d > d_fo) {
                     d_fo = d, ind_fo = static_cast<int>(j);
                 }
@@ -1346,7 +905,7 @@ struct RaRun {
                     falsify(P, j);
                     return true;
                 }
-                d = aux_intersection_check_inner(inner_of(j), P);
+                d = priv_ra_intersection_check_inner(inner_of(j), P);
                 // The program returns 0 for an intersection up to its accuracy.
                 if (d <= numerics::kLpDistanceZero) {
                     d = 0;

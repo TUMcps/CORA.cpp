@@ -29,7 +29,9 @@
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
+#include "cora/dynamics/hybrid_automaton/algorithms/guard_intersect.h"
 #include "cora/dynamics/nonlinear_sys/nonlinear_sys.h"
+#include "cora/global/oracle/request.h"
 #include "cora/global/oracle/zono_bundle.h"
 #include "cora/global/oracle/zonotope.h"
 #include "cora/global/tensor/tensor.h"
@@ -120,6 +122,24 @@ struct Location {
                                                    int64_t guard_order, int64_t fm_passes,
                                                    const std::string &box = "fm");
 };
+
+/// The member of one basis of a guard cut: the box of the cut in the basis and the zonotope.
+struct GuardCutMember {
+    /// The ends of the box.
+    std::vector<double> lo, hi;
+    /// The member of the bundle.
+    Zonotope Z;
+};
+
+/// The fields of a request that name a guard intersection: the method, its box and its bases.
+void guard_method_fields(const cora::dynamics::alg::GuardIntersect &method,
+                         std::vector<Operand> &fields);
+
+/// CORALean's Location.guardCutFloat on a polytope guard (`location.guardCut`): the bundles `sets`
+/// cut by `method`, per basis of its enclose the member, none where that basis certainly has none.
+std::vector<std::optional<GuardCutMember>>
+guard_cut(const std::vector<std::vector<cora::sets::Zonotope>> &sets,
+          const cora::sets::Polytope &guard, const cora::dynamics::alg::GuardIntersect &method);
 
 /// A transition between two locations: guard, reset and target.
 struct Transition {
