@@ -93,8 +93,7 @@ def main():
                     print(f"do not pass on the unchanged library ({name}):\n  " + "\n  ".join(broken))
                     return 1
         print(f"control: {len(tests)} tests pass on the unchanged library, the build's and linked again")
-        # every error, and whether the file's verdict holds
-        # printed as they come, in the order of the entries, so that a long run shows its state
+        # every error and whether the file's verdict holds, printed as they come in the order of the entries
         outcomes, wrong = [], 0
         for e, outcome in zip(entries, pool.map(build.replay, entries), strict=True):
             holds = outcome.startswith("caught") if e["verdict"] == "K" else outcome == "missed"

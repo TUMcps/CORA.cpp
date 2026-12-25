@@ -742,7 +742,7 @@
     "location.guardInward": {
       "status": "proven",
       "reason": "the handler runs `GuardRegion.inwardFloat` per set; `GuardRegion.inwardFloat_sound` gives that it is false for a set in which a stay of positive length in the invariant ends on the guard",
-      "limits": "flows given as expression trees; a stay of length zero is not covered",
+      "limits": "flows given as expression trees; a stay of length zero is not covered; with an input set U; without one the origin",
       "lean": [
         "GuardRegion.inwardFloat"
       ],
