@@ -50,7 +50,6 @@
 #include "cora/global/settings.h"
 #include "cora/sets/con_zonotope/con_zonotope.h"
 #include "cora/sets/interval/interval.h"
-#include "cora/sets/polytope/polytope.h"
 #include "global/blocks.h"
 #include "sets/con_zonotope/private/priv.h"
 
@@ -90,6 +89,8 @@ Host aux_host_cut(const ConZonotope::Cut &K) {
     H.G = priv_host_rows(K.G.matrix_transpose()); // columns (n, h), row-major
     H.C = priv_host_rows(K.C);
     H.d = priv_host_rows(K.d);
+    // a row that overflowed bounds nothing: no bound, no proof of emptiness from it
+    priv_free_rows(H.C, H.d, H.h);
     H.A = priv_host_rows(K.A);
     H.b = priv_host_rows(K.b);
     return H;
@@ -131,30 +132,21 @@ ConZonotope::CertWeights aux_clamped(const ConZonotope::CertWeights &w) {
 double aux_bound(const Host &H, const Vec &a, const ConZonotope::CertWeights &weights) {
     const ConZonotope::CertWeights w = aux_clamped(weights);
     const std::ptrdiff_t h = H.h;
-    // a row of offset +Inf bounds nothing: taken out with its multiplier (0 * Inf is NaN)
-    Vec y, C, bs;
-    for (int64_t k = 0; k < H.m; ++k) {
-        const double d = H.d[std::size_t(k)];
-        if (std::isinf(d) && d > 0) {
-            continue;
-        }
-        y.push_back(w.y[std::size_t(k)]);
-        C.insert(C.end(), H.C.begin() + k * h, H.C.begin() + (k + 1) * h);
-        bs.push_back(d + 0.0);
-    }
-    const int64_t m = int64_t(bs.size());
     // the residual of each factor (its up and down ends agree at nearest): R_j = max(r, -r)
     Vec R(std::size_t(H.h));
     for (int64_t j = 0; j < H.h; ++j) {
         const double ga = aux_dot(a.data(), 1, H.G.data() + j, h, H.n);
-        const double cy = aux_dot(y.data(), 1, C.data() + j, h, m);
+        const double cy = aux_dot(w.y.data(), 1, H.C.data() + j, h, H.m);
         const double azu = aux_dot(w.zu.data(), 1, H.A.data() + j, h, H.p);
         const double azl = aux_dot(w.zl.data(), 1, H.A.data() + j, h, H.p);
         const double r = ga + (-cy + (-azu + azl));
         R[std::size_t(j)] = priv_float_max(r, -r);
     }
     // the right-hand sides, each with its slack (zero) rounded up
-    Vec beu(std::size_t(H.p)), bel(std::size_t(H.p));
+    Vec bs(std::size_t(H.m)), beu(std::size_t(H.p)), bel(std::size_t(H.p));
+    for (int64_t k = 0; k < H.m; ++k) {
+        bs[std::size_t(k)] = H.d[std::size_t(k)] + 0.0;
+    }
     for (int64_t k = 0; k < H.p; ++k) {
         beu[std::size_t(k)] = H.b[std::size_t(k)] + 0.0;
         bel[std::size_t(k)] = -H.b[std::size_t(k)] + 0.0;
@@ -165,7 +157,7 @@ double aux_bound(const Host &H, const Vec &a, const ConZonotope::CertWeights &we
         sum = R[j] + sum;
     }
     const double val = aux_dot(a.data(), 1, H.c.data(), 1, H.n) +
-                       (aux_dot(y.data(), 1, bs.data(), 1, m) +
+                       (aux_dot(w.y.data(), 1, bs.data(), 1, H.m) +
                         (aux_dot(w.zu.data(), 1, beu.data(), 1, H.p) +
                          (aux_dot(w.zl.data(), 1, bel.data(), 1, H.p) + sum)));
     // the error interval's reach, a zero sum
@@ -204,16 +196,9 @@ ConZonotope::Cut aux_cut(const ConZonotope &cz) {
 
 // The programs ------------------------------------------------------------------------------------
 
-/// The program min f'x over the rows, the equalities and the unit box; its cost is set per call.
-/// The factor programs of the cut set: its rows C y <= d and A y = b in the box [-1, 1]^h, asked of
-/// Polytope's programs; by hand if d holds +Inf, which the Polytope drops with its multiplier.
-LinProg aux_program(const ConZonotope::Cut &K, const Host &H) {
-    const bool all_finite =
-        std::none_of(H.d.begin(), H.d.end(), [](double x) { return std::isinf(x) && x > 0; });
-    if (all_finite) {
-        const std::vector<double> lb(std::size_t(H.h), -1.0), ub(std::size_t(H.h), 1.0);
-        return Polytope::LinearPrograms(Polytope(K.C, K.d, K.A, K.b), lb, ub).program();
-    }
+/// The factor program of the cut set: its rows C y <= d and A y = b in the box [-1, 1]^h; its
+/// cost is set per call.
+LinProg aux_program(const Host &H) {
     LinProg lp;
     lp.n = int(H.h);
     lp.Aineq = H.C;
@@ -269,7 +254,7 @@ std::optional<ConZonotope::CertWeights> aux_dual(const Host &H, const LinProgRes
 
 /// The solutions of the programs for both ends of every coordinate (the costs differ only); none
 /// without factors.
-std::vector<LinProgResult> aux_solve_ends(const ConZonotope::Cut &K, const Host &H) {
+std::vector<LinProgResult> aux_solve_ends(const Host &H) {
     if (H.h == 0) {
         return {};
     }
@@ -278,17 +263,17 @@ std::vector<LinProgResult> aux_solve_ends(const ConZonotope::Cut &K, const Host 
         costs.push_back(aux_cost(H, i, 1.0));
         costs.push_back(aux_cost(H, i, -1.0));
     }
-    return linprog(aux_program(K, H), costs, false);
+    return linprog(aux_program(H), costs, false);
 }
 
 /// Whether the set is proved empty: a Farkas certificate of its factor program.
-bool aux_proved_empty(const ConZonotope::Cut &K, const Host &H) {
-    return H.h > 0 && linprog(aux_program(K, H), {{}}).front().empty;
+bool aux_proved_empty(const Host &H) {
+    return H.h > 0 && linprog(aux_program(H), {{}}).front().empty;
 }
 
 /// The multipliers of each end, in the order of the costs, zero where a program has no solution;
 /// none if the set is proved empty.
-std::optional<ConZonotope::Certificate> aux_multipliers(const ConZonotope::Cut &K, const Host &H,
+std::optional<ConZonotope::Certificate> aux_multipliers(const Host &H,
                                                         const std::vector<LinProgResult> &solved) {
     ConZonotope::Certificate w;
     const ConZonotope::CertWeights zero{std::vector<double>(std::size_t(H.m), 0.0),
@@ -299,7 +284,7 @@ std::optional<ConZonotope::Certificate> aux_multipliers(const ConZonotope::Cut &
         auto up = aux_dual(H, H.h > 0 ? solved[k] : LinProgResult{});
         auto lo = aux_dual(H, H.h > 0 ? solved[k + 1] : LinProgResult{});
         // no solution: empty only if proved, else the zero multipliers (the zonotope's bound)
-        if ((!up || !lo) && aux_proved_empty(K, H)) {
+        if ((!up || !lo) && aux_proved_empty(H)) {
             return std::nullopt;
         }
         w.up.push_back(up.value_or(zero));
@@ -376,9 +361,9 @@ std::optional<ConZonotope::Certificate> ConZonotope::Cut::certificate() const {
     // 1. the cut on the host
     const Host H = aux_host_cut(*this);
     // 2. a program per end of each coordinate
-    const std::vector<LinProgResult> solved = aux_solve_ends(*this, H);
+    const std::vector<LinProgResult> solved = aux_solve_ends(H);
     // 3. the multipliers of each end
-    return aux_multipliers(*this, H, solved);
+    return aux_multipliers(H, solved);
 }
 
 Interval ConZonotope::Cut::interval_cert(const Certificate &w) const {

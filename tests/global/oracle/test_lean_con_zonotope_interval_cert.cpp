@@ -20,14 +20,17 @@
 #include "cora/global/oracle/interval.h"
 #include "cora/global/tensor/tensor.h"
 #include "cora/sets/con_zonotope/con_zonotope.h"
+#include "cora/sets/interval/interval.h"
 #include "cora/sets/polytope/polytope.h"
 #include "oracle_testing.h"
 #include "testing.h"
 
+#include <cmath>
 #include <cstddef>
 #include <cstring>
 #include <limits>
 #include <optional>
+#include <utility>
 #include <vector>
 
 using namespace cora;
@@ -129,6 +132,31 @@ int main() {
             }
         }
         test::oracle::check(far.interval_cert(*w), theirs);
+    });
+    // rows that overflow in cut, to a NaN or a -Inf offset, bound nothing: not empty, not NaN
+    test::oracle::run("conZonotope.intervalCert", [](test::oracle::Random &) {
+        const ConZonotope product(Tensor({1e200}), Tensor({{1e200}}), Tensor::zeros({0, 1}),
+                                  Tensor::zeros({0}));
+        const ConZonotope offset(Tensor({1.7e308}), Tensor({{1.0}}), Tensor::zeros({0, 1}),
+                                 Tensor::zeros({0}));
+        const std::pair<ConZonotope, Polytope> cases[] = {
+            {product, Polytope(Tensor({{1e200}}), Tensor({0.0}))},
+            {offset, Polytope(Tensor({{1.0}}), Tensor({-1.7e308}))}};
+        for (const auto &[cz, guard] : cases) {
+            const ConZonotope::Cut K = cz.cut(guard);
+            test::check(!std::isfinite(K.d.data()[0]), "intervalCert: the offset overflows");
+            const auto [lower, upper] = lean::ConZonotope(cz).interval_cert().I.gather();
+            const Interval box = cz.interval();
+            const Interval cert = K.interval_cert();
+            // equal in value: a zero may differ in its sign
+            test::check(cert.inf().data() == lower.data() && cert.sup().data() == upper.data(),
+                        "intervalCert: the oracle's box of the set");
+            for (const Interval &I : {K.interval_tight(3), K.interval_cert_tight(3)}) {
+                test::check(!I.is_empty() && I.inf().data() == box.inf().data() &&
+                                I.sup().data() == box.sup().data(),
+                            "intervalTight: the box of the set, not empty");
+            }
+        }
     });
     // x1 + x2 = 3/2: a unique dyadic dual, so our multipliers give the box of the oracle
     test::oracle::run("conZonotope.intervalCert", [](test::oracle::Random &) {

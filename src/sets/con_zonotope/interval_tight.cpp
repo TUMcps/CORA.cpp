@@ -24,7 +24,7 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       10-November-2026
-// Last update:   02-December-2026
+// Last update:   24-December-2026
 // Reviewed:      ---
 
 // CORA.cpp only: a floating-point interval by Fourier-Motzkin passes instead of linear programs
@@ -40,6 +40,8 @@
 #include "global/blocks.h"
 #include "sets/con_zonotope/private/priv.h"
 
+#include <algorithm>
+#include <cmath>
 #include <cstddef>
 #include <cstdint>
 #include <cstring>
@@ -62,8 +64,10 @@ using Vec = std::vector<double>;
 FactorRows aux_rows(const ConZonotope::Cut &cut) {
     FactorRows rows;
     rows.h = cut.G.shape()[0];
-    const Vec C = priv_host_rows(cut.C), d = priv_host_rows(cut.d), A = priv_host_rows(cut.A),
-              b = priv_host_rows(cut.b);
+    Vec C = priv_host_rows(cut.C), d = priv_host_rows(cut.d);
+    const Vec A = priv_host_rows(cut.A), b = priv_host_rows(cut.b);
+    // a row that overflowed bounds nothing
+    priv_free_rows(C, d, rows.h);
     rows.a = C;
     for (const double x : d) {
         rows.r.push_back(x + 0.0);
@@ -175,6 +179,21 @@ void aux_check_inputs(const Tensor &c, int passes) {
 
 
 // ===========================================  MAIN  =========================================== //
+
+void priv_free_rows(std::vector<double> &C, std::vector<double> &d, int64_t h) {
+    // 1. row by row
+    for (std::size_t k = 0; k < d.size(); ++k) {
+        // 1.a whether the offset and the coefficients of the row are finite numbers
+        double *row = C.data() + std::ptrdiff_t(k) * h;
+        const bool numbers = std::isfinite(d[k]) &&
+                             std::all_of(row, row + h, [](double x) { return std::isfinite(x); });
+        // 1.b else the row holds always
+        if (!numbers) {
+            std::fill(row, row + h, 0.0);
+            d[k] = 0.0;
+        }
+    }
+}
 
 /// The passes from the unit box of the factors; a pass that changes nothing is the last.
 FactorBox priv_contract_factors(const FactorRows &rows, int passes) {
