@@ -36,7 +36,7 @@
 #define PROOF_ALGORITHM(...)
 #endif
 
-PROOF_COMMIT("5d76af25f21e83557c8d66b974de30248a41dfa4")
+PROOF_COMMIT("45f97a20708e53c6974cdd66c240eacdb1d685dd")
 
 // the oracle operations: name, status, reason, theorems, what a proven one is restricted to
 PROOF_OP(
@@ -1407,6 +1407,7 @@ PROOF_OP(
     "CORALean.Location.calcBasisPcaFloat_zonoGirardMember_mem",
     "")
 PROOF_OP("location.checkFlow", proven, "", "CORALean.Location.mem_checkFlowFloat_of_jump", "")
+PROOF_OP("location.guardCut", proven, "", "CORALean.Location.guardCutFloat_outer", "")
 PROOF_OP(
     "location.guardIntersect_conZonotope",
     proven,
@@ -1865,6 +1866,12 @@ PROOF_OP(
 PROOF_OP("nnLayer.softmaxSumBounds", proven, "", "CORALean.softmaxSumBounds_encloses", "")
 PROOF_OP("nnLayer.softmaxUpperLine", proven, "", "CORALean.softmaxUpperLine_holds", "")
 PROOF_OP(
+    "nonlinDASys.checkDecomposition",
+    proven,
+    "",
+    "CORALean.NonlinDASys.DecompositionIn.ownsAll_owns",
+    "")
+PROOF_OP(
     "nonlinDASys.reach",
     proven,
     "",
@@ -1988,6 +1995,14 @@ PROOF_OP(
     "CORALean.NonlinearSys.FloatHessModel.Encloses.reachAdaptiveFloat_outer",
     "dynamics of +, -, *, /, integer powers, sqrt, exp, log, sin, cos, tan and atan (no other "
     "real powers, inverse sine and cosine or hyperbolic functions)")
+PROOF_OP(
+    "nonlinearSys.reachPoly",
+    proven,
+    "",
+    "CORALean.NonlinearSys.FloatHessModel.Encloses.reachPolyStepsFloat_outer;CORALean."
+    "NonlinearSys.FloatModel.Encloses.reachFloat_outer;CORALean.NonlinearSys.FloatModel."
+    "reachFloatChecked_eq_some",
+    "")
 PROOF_OP(
     "nonlinearSys.reachPolyAdaptive",
     proven,
@@ -3282,14 +3297,15 @@ PROOF_OP("zonotope.zonoBundle", proven, "", "CORALean.Float.Zonotope.zonoBundle_
 PROOF_ROW(
     "contDynamics/contDynamics/linReach",
     "",
-    "nonlinearSys.linReach nonlinearSys.linReachAdaptivePass nonlinearSys.linReachPoly",
+    "nonlinearSys.linReach nonlinearSys.linReachAdaptivePass nonlinearSys.linReachPoly "
+    "nonlinearSys.reachPoly",
     "")
 PROOF_ROW(
     "contDynamics/contDynamics/priv_abstrerr_lin",
     "no proven path calls it and the test does not execute it",
     "nonlinearSys.linReach nonlinearSys.reach",
     "")
-PROOF_ROW("contDynamics/contDynamics/priv_abstrerr_poly", "", "nonlinearSys.linReachPoly", "")
+PROOF_ROW("contDynamics/contDynamics/priv_abstrerr_poly", "", "nonlinearSys.reachPoly", "")
 PROOF_ROW("contDynamics/contDynamics/priv_precompStatError", "", "neurNetContrSys.reachPoly", "")
 PROOF_ROW(
     "contDynamics/contDynamics/reach",
@@ -3484,11 +3500,31 @@ PROOF_ROW(
     "neurNetContrSys.verify neurNetContrSys.verifyReach neurNetContrSys.verifyReachPoly",
     "'verified' is proven; 'falsified' is a simulated run whose reach from its start point "
     "does not verify, which proves no violation")
-PROOF_ROW("contDynamics/nonlinDASys/initReach", "", "nonlinDASys.reach", "")
-PROOF_ROW("contDynamics/nonlinDASys/linReach", "", "nonlinDASys.reach", "")
-PROOF_ROW("contDynamics/nonlinDASys/post", "", "nonlinDASys.reach", "")
-PROOF_ROW("contDynamics/nonlinDASys/priv_linError_mixed_noInt", "", "nonlinDASys.reach", "")
-PROOF_ROW("contDynamics/nonlinDASys/priv_linError_mixed_noInt_comp", "", "nonlinDASys.reach", "")
+PROOF_ROW(
+    "contDynamics/nonlinDASys/initReach",
+    "",
+    "nonlinDASys.checkDecomposition nonlinDASys.reach",
+    "")
+PROOF_ROW(
+    "contDynamics/nonlinDASys/linReach",
+    "",
+    "nonlinDASys.checkDecomposition nonlinDASys.reach",
+    "")
+PROOF_ROW(
+    "contDynamics/nonlinDASys/post",
+    "",
+    "nonlinDASys.checkDecomposition nonlinDASys.reach",
+    "")
+PROOF_ROW(
+    "contDynamics/nonlinDASys/priv_linError_mixed_noInt",
+    "",
+    "nonlinDASys.checkDecomposition nonlinDASys.reach",
+    "")
+PROOF_ROW(
+    "contDynamics/nonlinDASys/priv_linError_mixed_noInt_comp",
+    "",
+    "nonlinDASys.checkDecomposition nonlinDASys.reach",
+    "")
 PROOF_ROW(
     "contDynamics/nonlinearARX/computeGO",
     "",
@@ -3510,8 +3546,8 @@ PROOF_ROW(
 PROOF_ROW(
     "contDynamics/nonlinearSys/initReach",
     "",
-    "neurNetContrSys.reach neurNetContrSys.reachPoly nonlinearSys.linReach nonlinearSys."
-    "linReachPoly nonlinearSys.reach",
+    "neurNetContrSys.reach neurNetContrSys.reachPoly nonlinearSys.linReach nonlinearSys.reach "
+    "nonlinearSys.reachPoly",
     "")
 PROOF_ROW(
     "contDynamics/nonlinearSys/linReach_adaptive",
@@ -3533,8 +3569,8 @@ PROOF_ROW(
 PROOF_ROW(
     "contDynamics/nonlinearSys/post",
     "",
-    "neurNetContrSys.reach neurNetContrSys.reachPoly nonlinearSys.linReach nonlinearSys."
-    "linReachPoly nonlinearSys.reach",
+    "neurNetContrSys.reach neurNetContrSys.reachPoly nonlinearSys.linReach nonlinearSys.reach "
+    "nonlinearSys.reachPoly",
     "")
 PROOF_ROW(
     "contDynamics/nonlinearSys/priv_abstractionError_adaptive",
@@ -4184,7 +4220,7 @@ PROOF_ROW("contSet/polyZonotope/conPolyZono", "", "conPolyZono.ofPolyZonotope", 
 PROOF_ROW("contSet/polyZonotope/convHull_", "", "polyZonotope.convHull", "")
 PROOF_ROW("contSet/polyZonotope/cubMap", "", "polyZonotope.cubMap", "")
 PROOF_ROW("contSet/polyZonotope/dim", "", "polyZonotope.dim", "")
-PROOF_ROW("contSet/polyZonotope/enclose", "", "nonlinearSys.linReachPoly polyZonotope.enclose", "")
+PROOF_ROW("contSet/polyZonotope/enclose", "", "nonlinearSys.reachPoly polyZonotope.enclose", "")
 PROOF_ROW("contSet/polyZonotope/exactPlus", "", "polyZonotope.exactPlus", "")
 PROOF_ROW("contSet/polyZonotope/getSubset", "", "polyZonotope.getSubset", "")
 PROOF_ROW("contSet/polyZonotope/interval", "", "polyZonotope.interval", "")
@@ -4239,11 +4275,7 @@ PROOF_ROW(
     "",
     "taylm.conPolyZono taylm.fromPolyZonotope taylm.polyZonotope",
     "")
-PROOF_ROW(
-    "contSet/polyZonotope/zonotope",
-    "",
-    "nonlinearSys.linReachPoly polyZonotope.zonotope",
-    "")
+PROOF_ROW("contSet/polyZonotope/zonotope", "", "nonlinearSys.reachPoly polyZonotope.zonotope", "")
 PROOF_ROW("contSet/polygon/contains_", "", "polygon.contains", "")
 PROOF_ROW("contSet/polygon/convHull_", "", "polygon.convHull", "")
 PROOF_ROW("contSet/polygon/empty", "", "polygon.empty", "")
@@ -4587,8 +4619,8 @@ PROOF_ROW(
 PROOF_ROW(
     "coracpp/conZonotope/interval_cert",
     "",
-    "conZonotope.intervalCert location.guardIntersect_conZonotope location.guardIntersect_"
-    "nondetGuard",
+    "conZonotope.intervalCert location.guardCut location.guardIntersect_conZonotope location."
+    "guardIntersect_nondetGuard",
     "")
 PROOF_ROW("coracpp/conZonotope/interval_tight", "", "conZonotope.intervalTight", "")
 PROOF_ROW("coracpp/contSet/vertex_tensor", "", "global.vertexTensor", "")
@@ -4694,7 +4726,7 @@ PROOF_ROW("coracpp/linearSys/verify_ra_krylov", "", "linearSys.verifyKrylovPass"
 PROOF_ROW(
     "coracpp/location/box_cut",
     "",
-    "location.guardIntersect_conZonotope location.guardIntersect_nondetGuard",
+    "location.guardCut location.guardIntersect_conZonotope location.guardIntersect_nondetGuard",
     "")
 PROOF_ROW("coracpp/location/defect", "", "location.guardIntersect_zonoGirard", "")
 PROOF_ROW("coracpp/location/guard_test", "", "polytope.isIntersecting", "")
@@ -4850,6 +4882,7 @@ PROOF_ROW(
     "proven reach refuses a flow with one (SPRE22 writes D*sqrt(D))")
 PROOF_ROW("coracpp/nonlinearSys/enclosure", "", "interval.times", "")
 PROOF_ROW("coracpp/nonlinearSys/hessian_enclosure", "", "interval.times", "")
+PROOF_ROW("coracpp/nonlinearSys/poly_steps", "", "nonlinearSys.reachPoly", "")
 PROOF_ROW("coracpp/nonlinearSys/third_order_enclosure", "", "nonlinearSys.thirdOrder", "")
 PROOF_ROW("coracpp/polyZonotope/compact_gens", "", "polyZonotope.compact", "")
 PROOF_ROW(

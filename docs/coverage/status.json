@@ -2160,7 +2160,7 @@
   "coracpp/nonlinearSys/derivative_rules": "oracle",
   "coracpp/nonlinearSys/enclosure": "oracle",
   "coracpp/nonlinearSys/hessian_enclosure": "oracle",
-  "coracpp/nonlinearSys/poly_steps": "property",
+  "coracpp/nonlinearSys/poly_steps": "oracle",
   "coracpp/nonlinearSys/third_order_enclosure": "oracle",
   "coracpp/polyZonotope/compact_gens": "oracle",
   "coracpp/polyZonotope/exponents": "oracle",
