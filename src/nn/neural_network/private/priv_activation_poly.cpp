@@ -10,7 +10,7 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       13-November-2026
-// Last update:   25-November-2026
+// Last update:   25-December-2026
 // Reviewed:      ---
 
 // CORA authors: Tobias Ladner, Niklas Kochdumper, Sebastian Sigl
@@ -107,6 +107,11 @@ std::vector<double> aux_roots(Poly p, double a, double b) {
     return out;
 }
 
+/// The smaller and the larger of two values, NaN if one of them is (std::min and std::max may drop
+/// it, and an error that is not a number would become a finite one).
+double aux_smaller(double a, double b) { return std::isnan(b) || b < a ? b : a; }
+double aux_larger(double a, double b) { return std::isnan(b) || a < b ? b : a; }
+
 /// The least and largest value of p at the ends and at the roots of its derivative.
 std::pair<double, double> aux_range(const Poly &p, double a, double b) {
     std::vector<double> points{a, b};
@@ -115,8 +120,8 @@ std::pair<double, double> aux_range(const Poly &p, double a, double b) {
     }
     double lo = std::numeric_limits<double>::infinity(), hi = -lo;
     for (const double x : points) {
-        lo = std::min(lo, priv_polyval(p, x));
-        hi = std::max(hi, priv_polyval(p, x));
+        lo = aux_smaller(lo, priv_polyval(p, x));
+        hi = aux_larger(hi, priv_polyval(p, x));
     }
     return {lo, hi};
 }
@@ -364,7 +369,7 @@ std::pair<double, double> aux_min_max_diff(const Poly &p1, const Poly &p2, doubl
 double aux_relu_error(Poly &coeffs, double l, double u) {
     const auto [lo1, hi1] = aux_min_max_diff(coeffs, {0.0, 0.0}, l, 0.0);
     const auto [lo2, hi2] = aux_min_max_diff(coeffs, {1.0, 0.0}, 0.0, u);
-    const double lo = std::min(lo1, lo2), hi = std::max(hi1, hi2), mid = (hi + lo) / 2;
+    const double lo = aux_smaller(lo1, lo2), hi = aux_larger(hi1, hi2), mid = (hi + lo) / 2;
     coeffs.back() -= mid;
     return hi - mid;
 }
@@ -377,11 +382,11 @@ double aux_relu_error(Poly &coeffs, double l, double u) {
 /// [x0, x1] (closed form: the largest of a convex q on a piece is at an end).
 std::pair<double, double> aux_parabola_range(double a, double b, double c, double x0, double x1) {
     const double v0 = priv_polyval({a, b, c}, x0), v1 = priv_polyval({a, b, c}, x1);
-    double lo = std::min(v0, v1);
-    const double hi = std::max(v0, v1);
+    double lo = aux_smaller(v0, v1);
+    const double hi = aux_larger(v0, v1);
     const double vertex = -b / (a * 2.0);
     if (x0 <= vertex && vertex <= x1) {
-        lo = std::min(lo, c - b * b / a * 0.25);
+        lo = aux_smaller(lo, c - b * b / a * 0.25);
     }
     return {lo, hi};
 }
@@ -393,7 +398,7 @@ double aux_relu_quad_error(Poly &coeffs, double l, double u) {
     const double a = coeffs[0], b = coeffs[1], c = coeffs[2];
     const auto [lo1, hi1] = aux_parabola_range(a, b, c, l, 0.0);
     const auto [lo2, hi2] = aux_parabola_range(a, b - 1.0, c, 0.0, u);
-    const double lo = std::min(lo1, lo2), hi = std::max(hi1, hi2), mid = (hi + lo) / 2;
+    const double lo = aux_smaller(lo1, lo2), hi = aux_larger(hi1, hi2), mid = (hi + lo) / 2;
     coeffs.back() = c - mid;
     return std::max(hi - mid, mid - lo);
 }
@@ -407,17 +412,18 @@ double aux_relu_quad_error(Poly &coeffs, double l, double u) {
 double aux_sampled_error(Activation a, Poly &coeffs, double l, double u) {
     const auto [d1l, d1u] = aux_der_bounds(a, l, u);
     const auto [d2l, d2u] = aux_range(aux_derivative(coeffs), l, u);
-    const double der = std::max(
-        {std::abs(d1l - d2l), std::abs(d1l - d2u), std::abs(d1u - d2l), std::abs(d1u - d2u)});
+    const double der = aux_larger(aux_larger(std::abs(d1l - d2l), std::abs(d1l - d2u)),
+                                  aux_larger(std::abs(d1u - d2l), std::abs(d1u - d2u)));
+    // the number of points (the fewest where der is NaN: tol then is, too)
     const double count = std::min(
-        std::max(std::ceil((u - l) * der / numerics::kActivationFitTol), kMinPoints), kMaxPoints);
+        std::max(kMinPoints, std::ceil((u - l) * der / numerics::kActivationFitTol)), kMaxPoints);
     const double tol = der * ((u - l) / count);
     // the grid, with both ends in any case
     double lo = std::numeric_limits<double>::infinity(), hi = -lo;
     const auto visit = [&](double x) {
         const double diff = aux_f(a, x) - priv_polyval(coeffs, x);
-        lo = std::min(lo, diff);
-        hi = std::max(hi, diff);
+        lo = aux_smaller(lo, diff);
+        hi = aux_larger(hi, diff);
     };
     visit(l);
     visit(u);
