@@ -23,7 +23,8 @@
 //           time_step - step size
 //           taylor_terms - order of the series eta (raised to the admissible order eta_e)
 //           X - start set
-//           U - time-varying input set
+//           U - time-varying input set that holds 0 (a caller moves its center into u), else the
+//               set over the step does not hold the earlier times
 //           u - constant input (n, 1)
 //
 // Outputs:
@@ -33,7 +34,7 @@
 
 // Authors:       Claude Sonnet 5.5
 // Written:       11-November-2026
-// Last update:   16-November-2026
+// Last update:   24-December-2026
 // Reviewed:      ---
 
 // CORA authors: Matthias Althoff, Mark Wetzlinger

@@ -41,7 +41,7 @@
 
 // Authors:       Claude Opus 5.5
 // Written:       24-November-2026
-// Last update:   23-December-2026
+// Last update:   24-December-2026
 // Reviewed:      ---
 
 // CORA.cpp only: CORA's verify splits on the zonotope
@@ -588,6 +588,9 @@ int CrownBab::run(const std::function<bool(const Tensor &)> &check) {
         return 0;
     }
     const double margin = root.best.max(1).item();
+    if (priv_guide_trace()) {
+        priv_record_root(root.best.data(), {});
+    }
     stats_["crown_bab_root_margin"] = std::min(
         stats_.count("crown_bab_root_margin") ? stats_["crown_bab_root_margin"] : kInf, margin);
     if (margin > o_.margin) {
@@ -657,6 +660,7 @@ int CrownBab::run(const std::function<bool(const Tensor &)> &check) {
         // a parent's bound holds on its children's inputs too (a subset of its own)
         b.best = b.best.maximum(Tensor::concat({p.best, p.best}, 0));
         const Tensor low = b.best.max(1);
+        priv_record_bounds(b.best);
         // open unless its bound is above the margin (not a number: open)
         const std::vector<int64_t> open =
             (1.0 - low.greater(low.full_like({1}, o_.margin))).nonzero();
@@ -709,27 +713,12 @@ ZonoLayerRecord aux_record_in(const ZonoLayerRecord &rec, DType dtype) {
     return r;
 }
 
-// The tests' record of the searches --------------------------------------------------------------
-
-/// The record of priv_trace_guides, none by default.
-std::vector<NnVerifyGuide> *&aux_guides() {
-    static std::vector<NnVerifyGuide> *guides = nullptr;
-    return guides;
-}
-
 } // namespace
 
 
 // ===========================================  MAIN  =========================================== //
 
 // The entries -------------------------------------------------------------------------------------
-
-// The tests' record of the searches --------------------------------------------------------------
-
-void priv_trace_guides(std::vector<NnVerifyGuide> *guides) { aux_guides() = guides; }
-
-std::vector<NnVerifyGuide> *priv_guide_trace() { return aux_guides(); }
-
 
 // The searches ------------------------------------------------------------------------------------
 

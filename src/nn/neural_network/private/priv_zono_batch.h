@@ -502,6 +502,26 @@ Tensor priv_dual_lower_phases(const Tensor &w, const PrivSplitTable &t, const Te
 Tensor priv_dual_lower(const Tensor &w, const Tensor &C, const Tensor &d, int64_t iterations,
                        double step, DType dtype);
 
+/// The rows G (B, q, n) times M (n, m) as one product of a (B q, n) matrix, not B of them.
+Tensor priv_rows_times(const Tensor &G, const Tensor &M);
+
+/// The one-hot rows (..., k, n) of the indices idx (..., k).
+Tensor priv_onehot(const Tensor &idx, int64_t n);
+
+/// The line of layer k over its input set (c, G, dr) at the clamped bounds [lc, uc]: a product's
+/// from the set itself, the others' from the bounds.
+PrivLine priv_layer_line(const ZonoNet &net, std::size_t k, const Tensor &c, const Tensor &G,
+                         const Tensor &dr, const Tensor &lc, const Tensor &uc);
+
+/// The slopes' absolute values as a map of radii (the sign of a negative slope does not flip one).
+Tensor priv_abs_slope(const Tensor &m);
+
+/// Where a ReLU crosses zero at the (clamped) bounds.
+Tensor priv_crossing(const Tensor &l, const Tensor &u);
+
+/// The slopes of layer k, if alpha holds them and the layer is a ReLU.
+const Tensor *priv_alpha_of(const ZonoNet &net, const std::vector<Tensor> *alpha, std::size_t k);
+
 /// The offset of a crossing ReLU's chord above at the stored slope `chord`: max(-chord l,
 /// u - chord u), so that the line holds at both ends (CORALean !971).
 Tensor priv_relu_chord_offset(const Tensor &l, const Tensor &u, const Tensor &chord);
@@ -522,6 +542,17 @@ PrivLine priv_verify_line(Activation activation, const Tensor &l, const Tensor &
 
 
 // CROWN's layer bounds ----------------------------------------------------------------------------
+
+/// Per neuron of layer k's input the first neuron with the same affine form of the earlier
+/// activations' outputs and the input (a gather's copies: a product's operands); empty: not
+/// looked for (the rows beyond max_bytes).
+std::vector<int64_t> priv_same_forms(const ZonoNet &net, std::size_t k, const Tensor &x,
+                                     int64_t max_bytes);
+
+/// The bounds l and u of the copies (priv_same_forms): the bounded one's, 8 ulps wider, within the
+/// record's.
+void priv_copy_bounds(const std::vector<int64_t> &same, const ZonoLayerRecord &rec, Tensor &l,
+                      Tensor &u);
 
 /// The best lower bounds (B, R) of the rows (R, n) times layer top's input over `iterations`
 /// projected Adam steps of size `step` on the ReLU layers' lower slopes per row from CROWN's

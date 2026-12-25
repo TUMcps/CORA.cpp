@@ -17,6 +17,7 @@
 // Reviewed:      ---
 
 // ORACLE: nn/@neuralNetwork/neuralNetwork.m
+// ORACLE: nn/layers/nnLayer.m
 // ORACLE: nn/layers/linear/nnLinearLayer.m
 // ORACLE: nn/layers/linear/nnIdentityLayer.m
 // ORACLE: nn/layers/linear/nnElementwiseAffineLayer.m
@@ -125,11 +126,12 @@ struct WrittenList {
     int64_t n; ///< the outputs so far
 };
 
-/// Appends a layer of the kind: "linear" (to 2 to 4 outputs), "relu", "sigmoid", "tanh", or
+/// Appends a layer of the kind: "linear" (to 2 to 4 outputs), "same size" (linear, as many outputs
+/// as inputs), "relu", "sigmoid", "tanh", or
 /// "composite", a composite of the one path linear, relu, linear, which is that path.
 void aux_append(oracle::Random &rnd, WrittenList &list, const std::string &kind) {
     const auto linear = [&] {
-        const int64_t m = 2 + int64_t(rnd.uniform(0.0, 3.0));
+        const int64_t m = kind == "same size" ? list.n : 2 + int64_t(rnd.uniform(0.0, 3.0));
         const Tensor W = rnd.matrix(m, list.n) * 0.5, b = rnd.point(m) * 0.5;
         list.theirs.push_back(lean::NnLayer::linear(W, b));
         list.sizes.push_back(m);
@@ -143,7 +145,7 @@ void aux_append(oracle::Random &rnd, WrittenList &list, const std::string &kind)
         list.sizes.push_back(list.n);
         return mine;
     };
-    if (kind == "linear") {
+    if (kind == "linear" || kind == "same size") {
         list.mine.push_back(linear());
     } else if (kind == "relu") {
         list.mine.push_back(activation(ReLU(size), lean::NnLayer::relu()));
@@ -237,6 +239,9 @@ int main() {
             {"linear", "composite", "relu"},
             {"composite", "linear"},
             {"linear", "composite", "linear"},
+            // the layer before the last one has the size that the composite reads
+            {"same size", "same size", "composite"},
+            {"same size", "relu", "same size", "composite", "relu"},
             {"relu", "composite", "composite", "tanh"}};
         for (const std::vector<std::string> &kinds : cases) {
             aux_check_list(rnd, kinds);

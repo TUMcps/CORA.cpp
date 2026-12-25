@@ -13,6 +13,7 @@
 #include "cora/global/expr.h"
 #include "cora/global/json.h"
 #include "cora/global/oracle/oracle.h"
+#include "cora/global/tensor/tensor.h"
 #include "expr_program.h"
 #include "oracle_testing.h"
 #include "testing.h"
@@ -104,6 +105,9 @@ int main() {
         }
         aux_operations();
         aux_folds();
+        // a constant at a batch of points has one value per point
+        const std::vector<Tensor> x{Tensor::from_data({1.0, 2.0, 3.0}, {3, 1})};
+        test::check(Expr(2.0).eval_tensor(x).shape() == x[0].shape(), "a constant per point");
     });
     return test::finish("lean expr trees");
 }

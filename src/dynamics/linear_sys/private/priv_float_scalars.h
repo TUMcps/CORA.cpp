@@ -23,11 +23,13 @@
 #include "cora/sets/interval/interval.h"
 #include "cora/sets/zonotope/zonotope.h"
 #include "dynamics/linear_sys/private/priv_krylov_rounding.h"
+#include "sets/interval/private/priv_times.h"
 
 #include <algorithm>
 #include <cmath>
 #include <cstddef>
 #include <cstdint>
+#include <iterator>
 #include <limits>
 #include <utility>
 #include <vector>
@@ -105,10 +107,13 @@ inline double priv_float_norm_upper_bound(const sets::Interval &M) {
     return nrm;
 }
 
-/// The box scaled by a number within [lo, hi], the hull of the corner products.
+/// The box scaled by a number within [lo, hi], the hull of the corner products; a NaN corner
+/// (0 * Inf: an underflowed factor times an overflowed one) stays.
 inline sets::Interval priv_float_smul(const sets::Interval &M, double lo, double hi) {
     const Tensor a = Tensor::like(M.inf(), {lo}, {1, 1}), b = Tensor::like(M.inf(), {hi}, {1, 1});
-    return M.times(sets::Interval::matrix(a, b));
+    // a zero factor here may be a rounded-down coefficient, no exact zero: 0 * Inf stays NaN
+    const auto [inf, sup] = sets::priv_times_nan(M.inf(), M.sup(), a, b);
+    return sets::Interval::matrix(inf, sup);
 }
 
 /// The interval matrix of the shape of `like` with every entry [-w, w].
@@ -124,12 +129,6 @@ inline sets::Interval priv_float_symmetric(const Tensor &like, double w) {
 /// A row-major (n, n) matrix of doubles.
 using DenseMat = std::vector<double>;
 
-/// a * b, the NaN of 0 * Inf taken as 0; a NaN operand stays.
-inline double priv_float_mul(double a, double b) {
-    const double p = a * b;
-    return std::isnan(p) && !std::isnan(a) && !std::isnan(b) ? 0.0 : p;
-}
-
 /// L R, each sum over the inner index nested to the right, a(0) + (a(1) + ... + 0).
 inline DenseMat priv_float_dense_matmul(const DenseMat &L, const DenseMat &R, std::size_t n) {
     DenseMat out(n * n);
@@ -137,7 +136,7 @@ inline DenseMat priv_float_dense_matmul(const DenseMat &L, const DenseMat &R, st
         for (std::size_t j = 0; j < n; ++j) {
             double sum = 0;
             for (std::size_t k = n; k-- > 0;) {
-                sum = priv_float_mul(L[i * n + k], R[k * n + j]) + sum;
+                sum = L[i * n + k] * R[k * n + j] + sum;
             }
             out[i * n + j] = sum;
         }
@@ -157,7 +156,7 @@ inline DenseMat priv_float_dense_identity(std::size_t n) {
 inline DenseMat priv_float_dense_scale(double c, const DenseMat &M) {
     DenseMat out(M.size());
     for (std::size_t e = 0; e < M.size(); ++e) {
-        out[e] = priv_float_mul(c, M[e]);
+        out[e] = c * M[e];
     }
     return out;
 }
@@ -181,7 +180,7 @@ inline std::pair<DenseMat, DenseMat> priv_float_dense_box_scale(double lo, doubl
                                                                 const DenseMat &M) {
     DenseMat inf(M.size()), sup(M.size());
     for (std::size_t e = 0; e < M.size(); ++e) {
-        const double a = priv_float_mul(lo, M[e]), b = priv_float_mul(hi, M[e]);
+        const double a = lo * M[e], b = hi * M[e];
         // std::min and std::max keep a NaN only in their first argument
         inf[e] = std::isnan(b) ? b : std::min(a, b);
         sup[e] = std::isnan(b) ? b : std::max(a, b);
@@ -201,10 +200,10 @@ priv_float_interval_matmul(const DenseMat &Llo, const DenseMat &Lhi, const Dense
             for (std::size_t k = n; k-- > 0;) {
                 const double a = Llo[i * n + k], b = Lhi[i * n + k];
                 const double c = Rlo[k * n + j], d = Rhi[k * n + j];
-                const double p[4] = {priv_float_mul(a, c), priv_float_mul(a, d),
-                                     priv_float_mul(b, c), priv_float_mul(b, d)};
-                // a NaN entry stays: std::min and std::max would drop it
-                const bool bad = std::isnan(a) || std::isnan(b) || std::isnan(c) || std::isnan(d);
+                const double p[4] = {a * c, a * d, b * c, b * d};
+                // a NaN entry or product (0 * Inf) stays: std::min and std::max would drop it
+                const bool bad =
+                    std::any_of(std::begin(p), std::end(p), [](double x) { return std::isnan(x); });
                 sum_lo = (bad ? std::numeric_limits<double>::quiet_NaN()
                               : std::min(std::min(p[0], p[1]), std::min(p[2], p[3]))) +
                          sum_lo;

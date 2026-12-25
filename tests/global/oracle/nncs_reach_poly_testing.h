@@ -38,6 +38,7 @@
 #include "cora/nn/neural_network/neural_network.h"
 #include "cora/nn/neural_network/options/nn_options.h"
 #include "cora/sets/poly_zonotope/poly_zonotope.h"
+#include "nncs_times_testing.h"
 #include "oracle_testing.h"
 #include "testing.h"
 
@@ -273,6 +274,7 @@ inline void aux_compare(const Instance &in) {
     test::check(mine.completed && theirs->time_interval.size() == mine.time_interval.size() &&
                     theirs->time_point.size() + 1 == mine.time_point.size(),
                 in.name + ": the run and its steps");
+    check_times(in.name, mine.time, in.dt, t_final, h);
     for (std::size_t k = 0; k < std::min(theirs->time_interval.size(), mine.time_interval.size());
          ++k) {
         const std::string step = in.name + " step " + std::to_string(k + 1);

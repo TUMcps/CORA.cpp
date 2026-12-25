@@ -25,6 +25,7 @@
 #include "cora/sets/zonotope/zonotope.h"
 
 #include <cstdint>
+#include <utility>
 #include <vector>
 
 namespace cora::sets {
@@ -43,6 +44,21 @@ void priv_check_operand(const ZonoBundle &bundle, int64_t n, const Tensor &like,
 /// Why a linear program per set cannot run on a set whose tensors are like `like` (a batch), if it
 /// cannot: Error::not_supported.
 void priv_check_batch(const Tensor &like);
+
+
+// Parallelotopes ----------------------------------------------------------------------------------
+
+/// The n longest generators (rows, by the 2-norm; equal lengths in their order) of G (h, n) as the
+/// rows of (n, n), longest first; zero rows where h < n.
+Tensor priv_longest_rows(const Tensor &G);
+
+/// A parallelotope in the directions of the rows of `rows` (n, n) (the axes where they have no
+/// certified inverse) around the intersection of the members.
+Zonotope priv_enclosing_parallelotope(const std::vector<Zonotope> &members, const Tensor &rows);
+
+/// The inverse of A (n, n) by priv_basis_inverse, and whether the largest row sum of |I - A inv| is
+/// at most 1/2 (the check of a basis; `left` checks inv A instead).
+std::pair<Tensor, bool> priv_checked_inverse(const Tensor &A, bool left);
 
 
 // Linear programs ---------------------------------------------------------------------------------

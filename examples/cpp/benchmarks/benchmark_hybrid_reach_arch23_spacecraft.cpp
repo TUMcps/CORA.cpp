@@ -59,11 +59,13 @@ using cora::bench::matrix;
 using cora::bench::vec;
 
 /// The gravity of the target's orbit in the equations of vx and vy: mu (x + r) / D^(3/2) and
-/// mu y / D^(3/2) with D = (x + r)^2 - y^2, as the model files write them.
+/// mu y / D^(3/2) with D = (x + r)^2 - y^2, as the model files write them; D^(3/2) is D sqrt(D),
+/// which CORALean's theorems cover, a real power they do not.
 std::array<Expr, 2> aux_gravity(const std::vector<Expr> &x) {
     const Expr r = x[0] + 42164000;
-    const Expr D = pow(pow(r, 2) - pow(x[1], 2), 1.5);
-    return {1434960000000000000.0 * r / D, 1434960000000000000.0 * x[1] / D};
+    const Expr D = pow(r, 2) - pow(x[1], 2);
+    const Expr cube = D * sqrt(D);
+    return {1434960000000000000.0 * r / cube, 1434960000000000000.0 * x[1] / cube};
 }
 
 /// The flow of a mode: x' = vx, y' = vy, vx' and vy' by the coefficients a (of x, y, vx, vy in

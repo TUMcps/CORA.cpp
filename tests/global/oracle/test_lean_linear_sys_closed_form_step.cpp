@@ -15,7 +15,7 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       11-November-2026
-// Last update:   09-December-2026
+// Last update:   24-December-2026
 // Reviewed:      ---
 
 // ORACLE: contSet/@zonotope/mtimes.m
@@ -46,9 +46,12 @@ using namespace cora::dynamics;
 
 namespace {
 
-/// One step of the system A from X under U and u, CORA.cpp's against the oracle's.
-void aux_compare(const std::string &name, const Tensor &A, const Zonotope &X, const Zonotope &U,
-                 const Tensor &u, double dt, int eta) {
+/// One step of the system A from X under V and v, CORA.cpp's against the oracle's; the center of V
+/// is moved into v as every caller does, for the input set has to hold 0.
+void aux_compare(const std::string &name, const Tensor &A, const Zonotope &X, const Zonotope &V,
+                 const Tensor &v, double dt, int eta) {
+    const Zonotope U = V - V.center();
+    const Tensor u = v + V.center().expand_dims(-1);
     const ClosedFormStepper stepper(A, dt, eta);
     // the oracle takes the order that the stepper chose, its options' eta
     const std::optional<lean::Step> theirs = lean::LinearSys(A).one_step_closed_form(

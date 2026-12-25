@@ -21,6 +21,10 @@
 // CORA: nn/@neuralNetwork/computePGDAttack.m
 // CORA: nn/@neuralNetwork/computeFGSMAttack.m
 // PROPERTY: nn/@neuralNetwork/evaluateZonotopeBatch_.m
+// PROPERTY: coracpp/neuralNetwork/backward_bounds
+// PROPERTY: coracpp/neuralNetwork/slope_steps
+// PROPERTY: coracpp/neuralNetwork/zonotope_gradients
+// PROPERTY: coracpp/neuralNetwork/crown_same_forms
 // PROPERTY: coracpp/neuralNetwork/crown_windows
 // PROPERTY: coracpp/neuralNetwork/crown_product_planes
 // PROPERTY: coracpp/neuralNetwork/product_planes
@@ -1309,6 +1313,71 @@ void crown_bab_verdicts(const std::string &b) {
     check(affine > 0, b + ": crown-bab's polytopes are verified on their affine forms first");
 }
 
+/// A step on the slopes stays in [0, 1] for gradients of any size, where every slope bounds the
+/// sampled outputs. A gradient that is not a number, or infinite, never proves anything: the bound
+/// at its slopes is above no margin, in the propagation and in the backward pass.
+void slope_steps(const std::string &b) {
+    // 1. a network, two sets and what the outputs reach
+    Rng rng(31);
+    const double inf = std::numeric_limits<double>::infinity(),
+                 nan = std::numeric_limits<double>::quiet_NaN();
+    const Tensor x = Tensor({{0.1, -0.2, 0.3}, {0.0, 0.5, -0.1}}),
+                 r = Tensor({{0.4, 0.3, 0.5}, {0.25, 0.4, 0.3}}), a = Tensor({{1.0}, {-0.7}});
+    const NeuralNetwork nn = aux_network(rng, {3, 6, 5, 2}, Activation::relu);
+    const ZonoNet net(nn, 3, inf, "bounds", "length");
+    const ZonoInput in = net.input_zonotope(x, r);
+    const ZonoPropagation out = net.forward(in.c, in.dr, in.G, Tensor(), nullptr, true);
+    std::vector<double> pts(std::size_t(2000 * 3)), least;
+    rng.uniform(pts.data(), pts.size(), -1.0, 1.0);
+    for (int64_t i = 0; i < 2; ++i) {
+        const Tensor xs =
+            Tensor::from_data(pts, {2000, 3}).multiply(r.slice(0, i, i + 1)) + x.slice(0, i, i + 1);
+        least.push_back(nn.evaluate(xs).matmul(a).min().item());
+    }
+
+    // 2. one step with the gradient g in every slope of layer `at`, zero in the others
+    const std::vector<Tensor> start = priv_alpha_start(out, net, Tensor());
+    const auto stepped = [&](double g, std::size_t at) {
+        std::vector<Tensor> alpha = start, m1(start.size()), m2(start.size()), grad(start.size());
+        for (std::size_t k = 0; k < start.size(); ++k) {
+            if (start[k].defined()) {
+                grad[k] = start[k].full_like(start[k].shape(), k == at ? g : 0.0);
+            }
+        }
+        priv_adam_slopes(alpha, m1, m2, grad, 1, 3.0);
+        return alpha;
+    };
+
+    // 3. finite gradients: slopes in [0, 1], bounds below the samples; the others: no bound at all
+    bool inside = true, holds = true, none = true;
+    for (std::size_t k = 0; k < start.size(); ++k) {
+        if (!start[k].defined()) {
+            continue;
+        }
+        for (const double g : {1e-3, -1e-3, 1e6, -1e6, nan, inf, -inf}) {
+            const std::vector<Tensor> alpha = stepped(g, k);
+            const Tensor back =
+                priv_backward_lower(out, net, Tensor(), x, r, a.matrix_transpose(), &alpha);
+            for (int64_t i = 0; i < 2; ++i) {
+                const double forward = aux_alpha_lower(net, in, Tensor(), alpha, a, i),
+                             backward = back.data()[std::size_t(i)];
+                if (std::isfinite(g)) {
+                    inside = inside && alpha[k].min().item() >= 0 && alpha[k].max().item() <= 1;
+                    holds = holds && forward <= least[std::size_t(i)] &&
+                            backward <= least[std::size_t(i)];
+                } else {
+                    // above no margin, not even one below every output
+                    none = none && !(forward > least[std::size_t(i)]) &&
+                           !(backward > least[std::size_t(i)]);
+                }
+            }
+        }
+    }
+    check(inside, b + ": a step on the slopes stays in [0, 1]");
+    check(holds, b + ": the bounds at the stepped slopes hold the sampled outputs");
+    check(none, b + ": a gradient that is not finite proves nothing");
+}
+
 /// CROWN's backward bound holds the sampled outputs of the intervals, with splits, for every
 /// activation and with given ReLU slopes; on an interval around a point it is close to the output.
 void backward_bounds(const std::string &b) {
@@ -1677,6 +1746,32 @@ void crown_bounds(const std::string &b) {
     check(safe.status == "unsat" && unsafe.status == "sat" &&
               safe.stats.count("check_crown_seconds") == 1,
           b + ": the check with CROWN's bounds is unsat far below the outputs, sat around them");
+}
+
+/// The optional checks of a set on y = -max(x, 0), x in [-1, 1]: the bound -1 is reached, so just
+/// above it the property fails, also beside a polytope that the zonotope excludes.
+void optional_checks(const std::string &b) {
+    const Tensor one = Tensor::ones({1, 1}), zero = Tensor::zeros({1});
+    // max(x + 2, 0) - 2 is x: CROWN cuts the bounds of the layers after the first alone
+    const NeuralNetwork nn(cora::nn::detail::Pairs{},
+                           {{one, zero + 2.0}, {one, zero - 2.0}, {one * -1.0, zero}},
+                           {Activation::relu, Activation::relu, Activation::identity});
+    NnProperty p = aux_below(1, 1, -1.0, 1.0, -0.97);
+    p.A = Tensor::ones({2, 1, 1});
+    p.b = Tensor::from_data({-5.0, -0.97}, {2, 1});
+    p.poly_case = {0, 0};
+    // CROWN's bounds of the layers in the check, or the dual certificate
+    for (const bool dual : {false, true}) {
+        NnVerifyOptions o = aux_options("conzonotope", b);
+        o.falsification_order = "bound-first";
+        o.dual_certificate = dual;
+        o.check_crown_rounds = dual ? 0 : 1;
+        const NnVerifyResult r = nn.verify(p, 20, o);
+        check(r.status == "sat" &&
+                  r.stats.count(dual ? "dual_seconds" : "check_crown_seconds") == 1,
+              b + (dual ? ": the dual certificate" : ": the check with CROWN's bounds") +
+                  " leaves a polytope open that is reached");
+    }
 }
 
 /// The dual certificate holds the sampled outputs under the splits, is at least the zonotope's
@@ -2525,6 +2620,7 @@ int main() {
         batched_zonotopes(b);
         frad_gradients(b);
         alpha_gradients(b);
+        slope_steps(b);
         backward_bounds(b);
         backward_bit_identical(b);
         crown_split_nodes(b);
@@ -2539,6 +2635,7 @@ int main() {
         crown_bounds(b);
         softmax_lse(b);
         // the dual certificates, on rows of very different norms too
+        optional_checks(b);
         dual_bounds(b);
         dual_unscaled_rows(b);
         relu_chord_both_ends(b);

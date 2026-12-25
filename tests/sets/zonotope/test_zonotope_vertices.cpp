@@ -96,6 +96,11 @@ void vertices_of_degenerate_zonotopes(const std::string &b) {
     check(point.vertices().size(-2) == 1, b + ": a point has one vertex");
     const Zonotope segment(test::vec({0, 0}), Tensor({{1, 0}, {2, 0}}));
     check(segment.vertices().size(-2) == 2, b + ": parallel generators make a segment");
+    // short and almost parallel generators are neither dropped nor merged
+    const Zonotope thin(test::vec({0, 0}), Tensor({{1.0, 0.0}, {0.0, 0x1p-60}}));
+    check(thin.vertices().size(-2) == 4, b + ": a generator of length 2^-60 counts");
+    const Zonotope narrow(test::vec({0, 0}), Tensor({{1.0, 0.0}, {1.0, 0x1p-45}}));
+    check(narrow.vertices().size(-2) == 4, b + ": directions 2^-45 apart are two");
     const Zonotope bar(test::vec({0, 0, 0}), Tensor({{1, 0, 0}, {0, 1, 0}, {0, 0, 1}, {1, 1, 0}}));
     check(bar.vertices().size(-2) == 12, b + ": a cube with a diagonal bar has 12 corners");
     const Zonotope flat(test::vec({0, 0, 0}), Tensor({{1, 0, 0}, {0, 1, 0}}));

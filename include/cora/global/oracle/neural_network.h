@@ -23,7 +23,7 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       12-November-2026
-// Last update:   25-November-2026
+// Last update:   24-December-2026
 // Reviewed:      ---
 
 #pragma once
@@ -62,8 +62,8 @@ namespace cora::lean {
 
 /// One layer of the oracle: a kind and its weights.
 struct NnLayer {
-    /// The kind: "linear", "relu", "leakyRelu", "sigmoid", "tanh", "sign", "square", "poly",
-    /// "conv", or a line's (NnLayer::line).
+    /// The kind: "linear", "relu", "leakyRelu", "sigmoid", "tanh", "sign", "floor", "square",
+    /// "poly", "conv", "convTranspose", or a line's (NnLayer::line).
     std::string kind;
     /// The weights W: of a linear layer; of a poly layer the coefficients (n, k + 1, lowest first).
     cora::Tensor W;
@@ -73,7 +73,8 @@ struct NnLayer {
     double alpha = 0.01;
     /// The depth of the exponential's reduction of a sigmoid or tanh layer.
     int k = 3;
-    /// The geometry of a conv layer: kshape, input, stride, dilation, pads and groups.
+    /// The geometry of a conv layer: kshape, input, stride, dilation, pads and groups; of a
+    /// convTranspose layer with `output` for `input`.
     Json geometry;
     /// The activations that evaluate_taylm uses: none, one, or one per neuron.
     std::vector<int> order;
@@ -96,12 +97,21 @@ struct NnLayer {
     /// A sign layer.
     static NnLayer sign();
 
+    /// A floor layer.
+    static NnLayer floor();
+
     /// A square layer.
     static NnLayer square();
     /// ONNX's Conv of the input (C, H, W): the kernel (out, C / groups, kh, kw), one bias per
     /// output (CORA.cpp's Layer::conv2d).
     static NnLayer conv(const cora::Tensor &kernel, const cora::Tensor &bias,
                         const std::vector<int64_t> &input, const nn::Conv2dOptions &spec);
+
+    /// The transpose of that Conv: from its outputs to `output` (C, H, W), its input image, one
+    /// bias per entry of it (CORA.cpp's ConvTranspose2d; an output padding only enlarges `output`).
+    static NnLayer conv_transpose(const cora::Tensor &kernel, const cora::Tensor &bias,
+                                  const std::vector<int64_t> &output,
+                                  const nn::Conv2dOptions &spec);
 
     /// A polynomial layer with the coefficients coeffs and the dimensions d.
     static NnLayer poly(const cora::Tensor &coeffs, const cora::Tensor &d);
@@ -168,6 +178,15 @@ struct NnPlanes {
 NnPlanes product_planes(const cora::Tensor &c, const cora::Tensor &G, const cora::Tensor &dr,
                         const cora::Tensor &l, const cora::Tensor &u, const cora::Tensor &mix,
                         const cora::Tensor &side, bool up);
+
+/// nnLayer.productBackward: the rows Lambda (R, 2 n) on the outputs of the products, a constant of
+/// zero, through the planes of product_planes (mix, side (R, n)) or, without mix, through the line
+/// of product_line: the rows (R, 2 n) on the operands and the constants (R, 1).
+std::pair<Tensor, Tensor> product_backward(const cora::Tensor &c, const cora::Tensor &G,
+                                           const cora::Tensor &dr, const cora::Tensor &l,
+                                           const cora::Tensor &u, const cora::Tensor &Lambda,
+                                           const cora::Tensor &mix = cora::Tensor(),
+                                           const cora::Tensor &side = cora::Tensor());
 
 /// The lines above 1 / s_i, s = W exp(d) + b: offset_i - scale_i sum_t W_it e_t d_t.
 struct NnSoftmaxLine {
@@ -240,6 +259,10 @@ Zonotope evaluate_network(const std::vector<NnLayer> &layers, const Zonotope &Z,
 /// equal exponents added, the errors as independent generators.
 PolyZonotope evaluate_layer(const NnLayer &layer, const PolyZonotope &P);
 
+/// The range [l, u], (n, 1) each, of the inputs of an activation layer on the polynomial zonotope:
+/// a generator of only even exponents is in [0, 1] times its value.
+std::pair<cora::Tensor, cora::Tensor> input_range(const PolyZonotope &P);
+
 /// The exact parts of a polynomial zonotope: the center, the dependent and independent generators.
 struct NnPolyResult {
     /// The center c of the zonotope.
@@ -300,11 +323,36 @@ struct NnGraphLayer {
 /// radii of its interval center in the error interval.
 Zonotope evaluate_graph(const std::vector<NnGraphLayer> &layers, const Zonotope &Z);
 
+/// The graph network at the point x (n) as an interval, one point at nearest
+/// (neuralNetwork.evaluatePoint); the layers' slots are not read.
+Interval evaluate_point(const std::vector<NnGraphLayer> &layers, const cora::Tensor &x);
+
 /// neuralNetwork.rootCheck: whether one zonotope of the box [lo, hi] (n, 1) excludes every polytope
 /// A_p y <= b_p of K rows (A (P K, m), b (P K, 1)) by a row above `margin`.
 bool root_check(const std::vector<NnGraphLayer> &layers, const cora::Tensor &lo,
                 const cora::Tensor &hi, const cora::Tensor &A, const cora::Tensor &b, int64_t K,
                 double margin);
+
+/// neuralNetwork.isCounterexample: whether the point x (n) lies in the box [lo, hi] (C, n) of a
+/// case and its output in a polytope A_p y <= b_p of K rows (A (P K, m), b (P K, 1)) of that case.
+bool is_counterexample(const std::vector<NnGraphLayer> &layers, const cora::Tensor &x,
+                       const cora::Tensor &lo, const cora::Tensor &hi, const cora::Tensor &A,
+                       const cora::Tensor &b, int64_t K, const std::vector<int64_t> &cases);
+
+/// The boxes and the chunks that verify takes for the cases of a property.
+struct NnCases {
+    /// The boxes of the bounds (C, n): each end with its nearest binary32 number.
+    Tensor lo, hi;
+    /// The boxes of the search (C, n): the binary32 numbers of the boxes.
+    Tensor search_lo, search_hi;
+    /// The cases of each chunk.
+    std::vector<std::vector<int64_t>> chunks;
+};
+
+/// neuralNetwork.verifyCases: the boxes [lo, hi] (C, n), `cases` the case of each polytope of K
+/// rows, at most max_rows rows a chunk.
+NnCases verify_cases(const cora::Tensor &lo, const cora::Tensor &hi, int64_t K,
+                     const std::vector<int64_t> &cases, int64_t max_rows);
 
 
 // The forms and passes ----------------------------------------------------------------------------
@@ -523,6 +571,8 @@ struct NnVerifySet {
     cora::Tensor lower;
     /// The case of the interval.
     int64_t box_case = 0;
+    /// The rows' lower bounds (P K) after each step on the slopes in which the set was open.
+    std::vector<cora::Tensor> alpha_lower;
 };
 
 /// The run of neuralNetwork.verifyZonotack: "sat", "unsat" or "unknown", the counterexample and
@@ -558,6 +608,11 @@ struct NnCrownBabRun {
     std::map<std::string, double> counts;
     /// The least root margin of a search, if there was one.
     std::optional<double> root_margin;
+    /// Per interval the bounds of the ReLU layers' inputs.
+    std::vector<nn::NnLayerBounds> layer_bounds;
+    /// The searches in their order (polytope -1: the roots of all open rows), of each only its case
+    /// and polytope and the bounds of its root and nodes.
+    std::vector<nn::NnVerifyGuide> searches;
 };
 
 /// The run of neuralNetwork.verifyReluBab: the verdict, the counts of open polytopes and nodes and
@@ -567,8 +622,19 @@ struct NnReluBabRun {
     std::string status;
     /// The number of polytopes left open and of bounded nodes.
     double open_polytopes = 0, nodes = 0;
-    /// The bound of each node.
+    /// The bound of each node, search by search.
     std::vector<double> bounds;
+    /// Per interval the bounds of the ReLU layers' inputs.
+    std::vector<nn::NnLayerBounds> layer_bounds;
+    /// A search: the case of its interval, its polytope and the number of its nodes.
+    struct Search {
+        /// The case of the interval and the polytope.
+        int64_t box_case = 0, polytope = 0;
+        /// The number of bounded nodes.
+        int64_t nodes = 0;
+    };
+    /// The searches in their order.
+    std::vector<Search> searches;
 };
 /// neuralNetwork.verifyReluBab (nearest only): CORALean's Float.SetBasedNet.verifyReluBab,
 /// CORA.cpp's verify at refinement_method "relu-bab" at the guides' order, slopes and multipliers.

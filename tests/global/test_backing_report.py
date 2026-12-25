@@ -189,7 +189,7 @@ class BackingReport(unittest.TestCase):
         self.assertEqual((counts["suggestions"], counts["oracle"], counts["property"]), (3, 1, 0))
         # the same number in the table of benchmarks.md and in the data of panel (b)
         table = {"AFF": {"instances": 2, **counts}}
-        self.assertIn("| AFF | 2 | 1 | 1 | 0 | 0 | 0 | 0 | 3 | 0 |", bench.render_lines(table))
+        self.assertIn("| AFF | 2 | 1 | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 3 | 0 |", bench.render_lines(table))
         self.assertEqual(figure.tally(table["AFF"])["suggestions"], 3)
 
     # panel (b): the lines per category, from the instances of each

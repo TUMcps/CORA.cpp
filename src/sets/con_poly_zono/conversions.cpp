@@ -35,11 +35,13 @@
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
+#include "cora/sets/capsule/capsule.h"
 #include "cora/sets/con_poly_zono/con_poly_zono.h"
 #include "cora/sets/con_zonotope/con_zonotope.h"
 #include "cora/sets/ellipsoid/ellipsoid.h"
 #include "cora/sets/interval/interval.h"
 #include "cora/sets/poly_zonotope/poly_zonotope.h"
+#include "cora/sets/polytope/polytope.h"
 #include "cora/sets/taylm/taylm.h"
 #include "cora/sets/zonotope/zonotope.h"
 
@@ -55,6 +57,10 @@ ConPolyZono::ConPolyZono(const Zonotope &Z) : ConPolyZono(Z.con_poly_zono()) {}
 ConPolyZono::ConPolyZono(const PolyZonotope &poly) : ConPolyZono(poly.con_poly_zono()) {}
 
 ConPolyZono::ConPolyZono(const ConZonotope &cz) : ConPolyZono(cz.con_poly_zono()) {}
+
+ConPolyZono::ConPolyZono(const Polytope &P) : ConPolyZono(P.con_poly_zono()) {}
+
+ConPolyZono::ConPolyZono(const Capsule &C) : ConPolyZono(C.con_poly_zono()) {}
 
 ConPolyZono::ConPolyZono(const Ellipsoid &E) : ConPolyZono(E.con_poly_zono()) {}
 

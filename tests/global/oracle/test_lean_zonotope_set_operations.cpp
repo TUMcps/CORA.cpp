@@ -117,6 +117,24 @@ int main() {
                                 .matrix_transpose());
             oracle::check(Zz.compact("zeros", 0.0), lean::Zonotope(Zz).compact("zeros", 0.0));
         }
+        // generators with a zero entry and a short one stay, at tolerance 0 and at the default
+        const Zonotope sparse(Tensor({0.0, 0.0}),
+                              Tensor({{1.0, 0.0}, {0.0, 0.0}, {0.0, 2.0}, {0.03, 0.04}}));
+        oracle::check(sparse.compact("zeros", 0.0), lean::Zonotope(sparse).compact("zeros", 0.0));
+        oracle::check(sparse.compact(), lean::Zonotope(sparse).compact("zeros", 0.0));
+        // a batch keeps a generator that one member has, the other member a zero there
+        const Zonotope full = rnd.zonotope(2, 2);
+        const Tensor &G = full.generators();
+        const Zonotope batch(
+            Tensor::concat({full.center().expand_dims(0), full.center().expand_dims(0)}, 0),
+            Tensor::concat(
+                {G.expand_dims(0),
+                 Tensor::concat({G.slice(0, 0, 1), G.slice(0, 1, 2) * 0.0}, 0).expand_dims(0)},
+                0));
+        const Zonotope kept = batch.compact("zeros", 0.0);
+        oracle::check(Zonotope(kept.center().slice(0, 0, 1).squeeze(0),
+                               kept.generators().slice(0, 0, 1).squeeze(0)),
+                      lean::Zonotope(full).compact("zeros", 0.0));
     });
     oracle::run("zonotope.constrSat", [&](oracle::Random &rnd) {
         for (const auto &[n, m] : sizes) {
@@ -195,6 +213,17 @@ int main() {
                             aux_sorted_columns(theirs->gather().data(), n, n),
                         "dominantDirections: the same generators");
         }
+    });
+    // products with a point and an interval: their zonotopes
+    oracle::run("zonotope.cartProd", [](oracle::Random &rnd) {
+        const Zonotope Z = rnd.zonotope(2, 4);
+        const Tensor p = rnd.point(3);
+        const Zonotope point(p, Tensor::zeros({0, 3}));
+        const Interval I = rnd.box(3);
+        oracle::check(Z.cart_prod(p), lean::Zonotope(Z).cart_prod(lean::Zonotope(point)));
+        oracle::check(Zonotope::cart_prod(p, Z),
+                      lean::Zonotope(point).cart_prod(lean::Zonotope(Z)));
+        oracle::check(Z.cart_prod(I), lean::Zonotope(Z).cart_prod(lean::Interval(I).zonotope()));
     });
     return test::finish("lean zonotope set operations");
 }

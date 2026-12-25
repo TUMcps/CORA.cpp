@@ -1,5 +1,8 @@
 // nn_verify_testing - the networks, properties and the comparison of the verify oracle tests
 //
+// relu-bab's bound of a node is that of its best row, the only one that decides the verdict: a
+// change in another row is not seen.
+//
 // Syntax:
 //           NeuralNetwork nn = aux_net(rnd, {2, 8, 8, 3}, 0.6);
 //           NnProperty p = aux_property(rnd, 2, 3, 1, 0.25, 1, 0.0);
@@ -9,7 +12,7 @@
 
 // Authors:       Claude Opus 5.5
 // Written:       22-December-2026
-// Last update:   ---
+// Last update:   24-December-2026
 // Reviewed:      ---
 
 #pragma once
@@ -53,12 +56,14 @@ using cora::nn::Conv2dOptions;
 using cora::nn::HeuristicInputs;
 using cora::nn::Layer;
 using cora::nn::NeuralNetwork;
+using cora::nn::NnLayerBounds;
 using cora::nn::NnProperty;
 using cora::nn::NnReluBabGuide;
 using cora::nn::NnVerifyGuide;
 using cora::nn::NnVerifyOptions;
 using cora::nn::NnVerifyResult;
 using cora::nn::priv_trace_guides;
+using cora::nn::priv_trace_layer_bounds;
 using cora::nn::priv_trace_relu_guides;
 using cora::nn::priv_trace_zonotack;
 using cora::nn::ReLU;
@@ -210,19 +215,101 @@ Tensor aux_plain(const Tensor &t) { return t + 0.0; }
     test::check(same, at + ": excludes the polytopes of the oracle's lower bounds");
 }
 
+/// The rows' lower bounds of set j of batch i after each step on the slopes, against the oracle's.
+/// CROWN's bound (`crown`) takes the open rows of the whole batch at once, the oracle those of the
+/// set: compared are the rows of the polytopes that the check left open for this set.
+[[maybe_unused]] void aux_check_alpha_lower(const std::string &at, const ZonotackTrace &trace,
+                                            std::size_t i, int64_t j,
+                                            const std::vector<Tensor> &theirs, bool crown) {
+    const std::vector<double> closed = trace.excluded[i].slice(0, j, j + 1).data();
+    std::size_t step = 0;
+    for (const ZonotackTrace::AlphaStep &mine : trace.alpha[i]) {
+        const auto set = std::find(mine.sets.begin(), mine.sets.end(), j);
+        if (set == mine.sets.end()) {
+            continue;
+        }
+        const std::string what = at + " slope step " + std::to_string(step);
+        if (step < theirs.size()) {
+            // the set's rows, CROWN's only of the polytopes still open
+            const int64_t k = set - mine.sets.begin(), K = mine.lower.shape()[2];
+            const Tensor row = mine.lower.slice(0, k, k + 1);
+            std::vector<int64_t> rows;
+            for (int64_t r = 0; r < row.numel(); ++r) {
+                if (!crown || closed[std::size_t(r / K)] == 0) {
+                    rows.push_back(r);
+                }
+            }
+            oracle::check(what, aux_plain(row.reshape({row.numel()}).take(rows, 0)),
+                          theirs[step].take(rows, 0));
+        }
+        ++step;
+    }
+    test::check(step == theirs.size(), at + ": " + std::to_string(step) +
+                                           " steps on the slopes, the oracle's " +
+                                           std::to_string(theirs.size()));
+}
+
+/// The bounds of the layers' inputs of every interval, before and after CROWN's rounds, and those
+/// of the zonotope propagated at the latter.
+[[maybe_unused]] void aux_check_layer_bounds(const std::string &what,
+                                             const std::vector<NnLayerBounds> &mine,
+                                             const std::vector<NnLayerBounds> &theirs) {
+    const auto layers = [&](const std::string &at, const std::vector<Tensor> &a,
+                            const std::vector<Tensor> &b) {
+        test::check(a.size() == b.size(), at + ": the oracle's number of ReLU layers");
+        for (std::size_t k = 0; k < std::min(a.size(), b.size()); ++k) {
+            oracle::check(at + " layer " + std::to_string(k),
+                          aux_plain(a[k].reshape({a[k].numel()})), b[k]);
+        }
+    };
+    test::check(mine.size() == theirs.size(), what + ": the oracle's number of intervals");
+    for (std::size_t i = 0; i < std::min(mine.size(), theirs.size()); ++i) {
+        const std::string at = what + " interval " + std::to_string(i);
+        test::check(mine[i].box_case == theirs[i].box_case, at + ": the oracle's case");
+        layers(at + " zonotope l", mine[i].zonotope_l, theirs[i].zonotope_l);
+        layers(at + " zonotope u", mine[i].zonotope_u, theirs[i].zonotope_u);
+        layers(at + " l", mine[i].l, theirs[i].l);
+        layers(at + " u", mine[i].u, theirs[i].u);
+        layers(at + " enclosed l", mine[i].enclosed_l, theirs[i].enclosed_l);
+        layers(at + " enclosed u", mine[i].enclosed_u, theirs[i].enclosed_u);
+    }
+}
+
+/// The bounds of the roots and of every node, search by search.
+[[maybe_unused]] void aux_check_searches(const std::string &what,
+                                         const std::vector<NnVerifyGuide> &mine,
+                                         const std::vector<NnVerifyGuide> &theirs) {
+    test::check(mine.size() == theirs.size(), what + ": " + std::to_string(mine.size()) +
+                                                  " searches, the oracle's " +
+                                                  std::to_string(theirs.size()));
+    for (std::size_t i = 0; i < std::min(mine.size(), theirs.size()); ++i) {
+        const NnVerifyGuide &a = mine[i], &b = theirs[i];
+        const std::string at = what + (a.affine ? " affine" : " crown") + " search " +
+                               std::to_string(i) + " of polytope " + std::to_string(a.polytope);
+        test::check(a.box_case == b.box_case && a.polytope == b.polytope && a.affine == b.affine &&
+                        a.polytopes == b.polytopes,
+                    at + ": the oracle's search");
+        test::check(a.root == b.root, at + ": the oracle's bounds of the root");
+        test::check(a.bounds == b.bounds, at + ": the oracle's bounds of its " +
+                                              std::to_string(b.bounds.size()) + " nodes, " +
+                                              std::to_string(a.bounds.size()) + " in CORA.cpp");
+    }
+}
+
 /// The run of CORA.cpp against the oracle's: the verdict, the point, the batches, the counts.
-/// The oracle runs at `theirs_o` (default: o); `open_end`: a branch and bound that ended in an
-/// error has no count of its batches or its longest queue. Returns CORA.cpp's verdict.
+/// The oracle runs at `theirs_o` and `theirs_p` (every b finite), default o and p; `open_end`: an
+/// error ended the search, the batches and the queue have no count. Returns CORA.cpp's verdict.
 [[maybe_unused]] std::string aux_check_run(const std::string &what, const NeuralNetwork &nn,
                                            const NnProperty &p, const NnVerifyOptions &o,
                                            const NnVerifyOptions *theirs_o = nullptr,
-                                           bool open_end = false) {
+                                           bool open_end = false,
+                                           const NnProperty *theirs_p = nullptr) {
     ZonotackTrace trace;
     priv_trace_zonotack(&trace);
     const NnVerifyResult mine = nn.verify(p, 1e6, o);
     priv_trace_zonotack(nullptr);
-    const lean::NnVerifyRun theirs =
-        lean::verify_zonotack(nn, p, theirs_o ? *theirs_o : o, &trace.choices);
+    const lean::NnVerifyRun theirs = lean::verify_zonotack(
+        nn, theirs_p ? *theirs_p : p, theirs_o ? *theirs_o : o, &trace.choices);
     test::check(mine.status == theirs.status,
                 what + ": the verdict " + mine.status + " is the oracle's " + theirs.status);
     if (mine.status == "sat" && theirs.status == "sat") {
@@ -234,6 +321,7 @@ Tensor aux_plain(const Tensor &t) { return t + 0.0; }
     test::check(trace.x.size() == theirs.batches.size(),
                 what + ": " + std::to_string(trace.x.size()) + " batches, the oracle's " +
                     std::to_string(theirs.batches.size()));
+    const std::vector<int64_t> real = p.b.reshape({p.b.numel()}).isfinite().nonzero();
     for (std::size_t i = 0; i < std::min(trace.x.size(), theirs.batches.size()); ++i) {
         const std::vector<lean::NnVerifySet> &sets = theirs.batches[i];
         const int64_t B = trace.x[i].shape()[0];
@@ -250,12 +338,25 @@ Tensor aux_plain(const Tensor &t) { return t + 0.0; }
             };
             oracle::check(at + " x", row(trace.x[i]), sets[std::size_t(j)].x);
             oracle::check(at + " r", row(trace.r[i]), sets[std::size_t(j)].r);
-            oracle::check(at + " lower", row(trace.lower[i]), sets[std::size_t(j)].lower);
+            // a row of an infinite b fills up a shorter polytope: it excludes nothing
+            oracle::check(at + " lower", row(trace.lower[i]).take(real, 0),
+                          sets[std::size_t(j)].lower.take(real, 0));
             test::check(int64_t(cases[std::size_t(j)]) == sets[std::size_t(j)].box_case,
                         at + ": the oracle's case");
             aux_check_excluded(at, trace, i, j, sets[std::size_t(j)], p.poly_case,
                                o.verified_margin);
+            aux_check_alpha_lower(at, trace, i, j, sets[std::size_t(j)].alpha_lower,
+                                  o.alpha_method == "crown");
         }
+    }
+    const auto stat = [&](const std::string &key) {
+        const auto it = mine.stats.find(key);
+        return it == mine.stats.end() ? 0.0 : it->second;
+    };
+    // the verified sets of a search that ended: those of the check and the empty children
+    if (mine.stats.count("verified_sets") > 0) {
+        test::check(stat("verified_sets") == stat("check_verified") + stat("empty_children"),
+                    what + ": the number of the verified sets");
     }
     // the counts (the longest queue only of a run that ended open or verified)
     for (const auto &[key, value] : theirs.counts) {
@@ -269,26 +370,31 @@ Tensor aux_plain(const Tensor &t) { return t + 0.0; }
             test::check(double(trace.relu_rows) == value, what + ": the oracle's ReLU rows");
             continue;
         }
-        const auto it = mine.stats.find(key);
-        const double count = it == mine.stats.end() ? 0.0 : it->second;
+        const double count = stat(key);
         test::check(count == value, what + ": " + key + " " + std::to_string(count) +
                                         " is the oracle's " + std::to_string(value));
     }
     return mine.status;
 }
 
-/// CORA.cpp's verify at "crown-bab" against the oracle's: the verdict, the point, the counts. An
-/// oracle's "unknown" leaves the closing attack, which the oracle does not run.
+/// CORA.cpp's verify at "crown-bab" against the oracle's: the verdict, the point, the counts, the
+/// bounds of the layers' inputs, of the roots and of every node. An oracle's "unknown" leaves the
+/// closing attack, which the oracle does not run.
 [[maybe_unused]] void aux_check_crown_run(const std::string &what, const NeuralNetwork &nn,
                                           const NnProperty &p, const NnVerifyOptions &o,
                                           std::map<std::string, int> &seen) {
     // the numbers at which the steps in the search dtype end go to the oracle
     std::vector<NnVerifyGuide> guides;
+    std::vector<NnLayerBounds> layers;
     priv_trace_guides(&guides);
+    priv_trace_layer_bounds(&layers);
     const NnVerifyResult mine = nn.verify(p, 1e6, o);
     priv_trace_guides(nullptr);
+    priv_trace_layer_bounds(nullptr);
     const lean::NnCrownBabRun theirs = lean::verify_crown_bab(nn, p, o, &guides);
     ++seen[theirs.status];
+    aux_check_layer_bounds(what, layers, theirs.layer_bounds);
+    aux_check_searches(what, guides, theirs.searches);
     test::check(mine.status == theirs.status ||
                     (theirs.status == "unknown" && mine.status == "sat"),
                 what + ": the verdict " + mine.status + " is the oracle's " + theirs.status);
@@ -322,21 +428,33 @@ Tensor aux_plain(const Tensor &t) { return t + 0.0; }
     }
 }
 
-/// CORA.cpp's verify at "relu-bab" against the oracle's at CORA.cpp's order of the splits, slopes
-/// and multipliers: the verdict, the open polytopes and the bound of every node.
+/// CORA.cpp's "relu-bab" against the oracle's at CORA.cpp's order of the splits, slopes and
+/// multipliers: the verdict, the bounds of the layers' inputs, the searches and every node's bound.
 [[maybe_unused]] void aux_check_relu_run(const std::string &what, const NeuralNetwork &nn,
                                          const NnProperty &p, const NnVerifyOptions &o,
                                          std::map<std::string, int> &seen) {
     std::vector<NnReluBabGuide> guides;
+    std::vector<NnLayerBounds> layers;
     priv_trace_relu_guides(&guides);
+    priv_trace_layer_bounds(&layers);
     const NnVerifyResult mine = nn.verify(p, 1e6, o);
     priv_trace_relu_guides(nullptr);
+    priv_trace_layer_bounds(nullptr);
     const lean::NnReluBabRun theirs = lean::verify_relu_bab(nn, p, o, guides);
     ++seen[theirs.status];
     // the oracle leaves out the points CORA.cpp checks on the way
     test::check(mine.status == theirs.status ||
                     (theirs.status == "unknown" && mine.status == "sat"),
                 what + ": the verdict " + mine.status + " is the oracle's " + theirs.status);
+    aux_check_layer_bounds(what, layers, theirs.layer_bounds);
+    // the searches: each one's interval and polytope, and its number of nodes
+    bool same = guides.size() == theirs.searches.size();
+    for (std::size_t i = 0; i < guides.size() && same; ++i) {
+        const lean::NnReluBabRun::Search &search = theirs.searches[i];
+        same = guides[i].box_case == search.box_case && guides[i].polytope == search.polytope &&
+               int64_t(guides[i].nodes.size()) == search.nodes;
+    }
+    test::check(same, what + ": the oracle's searches");
     // the bounds in the oracle's order: a node before its children, at most zero first
     std::vector<double> bounds;
     for (NnReluBabGuide &g : guides) {

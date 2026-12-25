@@ -4,7 +4,9 @@
 // isBounded, isIntersecting ("approx": the oracle tests the intervals; "exact": the certificate
 // of a common point's linear program, op isIntersectingExact), isequal (members)
 // lift and split (at a coordinate: CORALean cuts the box Lambda B along a generator, with Lambda =
-// I and B the bundle's interval this is CORA.cpp's cut). The constrained zonotope is checked as
+// I and B the bundle's interval this is CORA.cpp's cut), reduceCombined and shrink (small bundles,
+// one with fewer generators than dimensions, whose basis has no inverse). The constrained zonotope
+// is checked as
 // CORALean's form of the same set (inequality rows for the agreement of the points, as for
 // conZonotope.and). enclose is not compared here: the oracle's `zonoBundle.enclose` is the generic
 // route (all combinations of members), CORA's is member by member, so the sets differ; the
@@ -14,7 +16,7 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       04-November-2026
-// Last update:   23-December-2026
+// Last update:   24-December-2026
 // Reviewed:      ---
 
 // ORACLE: contSet/@zonoBundle/and_.m
@@ -28,6 +30,8 @@
 // ORACLE: contSet/@zonoBundle/isequal.m
 // ORACLE: contSet/@zonoBundle/lift_.m
 // ORACLE: contSet/@zonoBundle/split.m
+// ORACLE: contSet/@zonoBundle/reduceCombined.m
+// ORACLE: contSet/@zonoBundle/shrink.m
 // ORACLE: coracpp/zonoBundle/common_point
 // ORACLE: contSet/@contSet/cartProd.m
 // ORACLE: contSet/@contSet/cartProd_.m
@@ -53,6 +57,7 @@
 #include "testing.h"
 
 #include <cstdint>
+#include <string>
 #include <utility>
 #include <vector>
 
@@ -94,6 +99,12 @@ void aux_check_con_zonotope(const ConZonotope &mine, const lean::ConZonotope &th
                   aux_rows(b_ineq, n, 2 * n).squeeze(-1));
 }
 
+/// A bundle of two members of dimension n with m1 and m2 generators.
+ZonoBundle aux_uneven(oracle::Random &rnd, int64_t n, int64_t m1, int64_t m2) {
+    const Zonotope first = rnd.zonotope(n, m1);
+    return ZonoBundle({first, rnd.zonotope(n, m2)});
+}
+
 } // namespace
 
 
@@ -106,6 +117,12 @@ int main() {
     oracle::run("zonoBundle.and", [](oracle::Random &rnd) {
         const ZonoBundle a = rnd.zono_bundle(3, 2, 4), b = rnd.zono_bundle(3, 3, 2);
         oracle::check(a.intersect(b), lean::ZonoBundle(a).intersect(b));
+        // an interval joins as the box's zonotope, written out in numbers without rounding
+        const Interval I(Tensor({-1.0, -2.0, 0.0}), Tensor({1.0, 4.0, 0.5}));
+        const Zonotope box(Tensor({0.0, 1.0, 0.25}),
+                           Tensor({{1.0, 0.0, 0.0}, {0.0, 3.0, 0.0}, {0.0, 0.0, 0.25}}));
+        oracle::check(a.intersect(I),
+                      lean::ZonoBundle(a).intersect(ZonoBundle(std::vector<Zonotope>{box})));
     });
     oracle::run("zonoBundle.cartProd", [](oracle::Random &rnd) {
         const ZonoBundle a = rnd.zono_bundle(3, 2, 4), b = rnd.zono_bundle(2, 3, 2);
@@ -147,6 +164,20 @@ int main() {
                 oracle::check(bundle.split(d),
                               lean::ZonoBundle(bundle).split(Tensor::eye(3), lean::Interval(I), d));
             }
+        }
+    });
+    // tiny bundles (the oracle's time grows steeply with the sizes), the last without an inverse
+    oracle::run("zonoBundle.reduceCombined", [](oracle::Random &rnd) {
+        for (const ZonoBundle &bundle : {rnd.zono_bundle(1, 3, 4), aux_uneven(rnd, 2, 3, 2),
+                                         rnd.zono_bundle(3, 2, 2), rnd.zono_bundle(3, 2, 1)}) {
+            oracle::check(bundle.reduce_combined(), lean::ZonoBundle(bundle).reduce_combined());
+        }
+    });
+    // members with more generators than dimensions (reduced: n = 1 and 2) and not
+    oracle::run("zonoBundle.shrink", [](oracle::Random &rnd) {
+        for (const ZonoBundle &bundle : {rnd.zono_bundle(1, 3, 4), aux_uneven(rnd, 2, 3, 1),
+                                         aux_uneven(rnd, 3, 3, 2), rnd.zono_bundle(3, 2, 1)}) {
+            oracle::check(bundle.shrink(), lean::ZonoBundle(bundle).shrink());
         }
     });
     oracle::run("zonoBundle.isBounded", [](oracle::Random &rnd) {
@@ -207,6 +238,11 @@ int main() {
         const ZonoBundle a = rnd.zono_bundle(3, 2, 4);
         const std::vector<int64_t> dims{2, 0, 1};
         oracle::check(a.lift(3, dims), lean::ZonoBundle(a).lift(3, dims));
+    });
+    // nothing meets the empty interval
+    oracle::run("zonoBundle.isIntersectingExact", [](oracle::Random &rnd) {
+        const ZonoBundle a = rnd.zono_bundle(3, 2, 4);
+        test::check(!a.is_intersecting(Interval::empty(3)), "isIntersecting: the empty interval");
     });
     return test::finish("lean zono bundle");
 }

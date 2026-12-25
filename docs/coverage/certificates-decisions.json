@@ -2512,6 +2512,170 @@
     "Float.widenNear_outer"
    ],
    "limits": "finite operands, no overflow"
+  },
+  "polytope.isIntersectingExact": {
+   "status": "proven",
+   "reason": "the handler runs `ConZonotope.isDisjointHPolytopeLP`, CORA.cpp's program over a polytope and a (constrained) zonotope: `isDisjointHPolytopeLP_sound` states that a true answer (disjoint) proves no common point, for both row forms",
+   "lean": [
+    "Float.ConZonotope.isDisjointHPolytopeLP"
+   ],
+   "theorems": [
+    "Float.ConZonotope.isDisjointHPolytopeLP_sound"
+   ],
+   "flags": [
+    "dtype:dops.guaranteed"
+   ],
+   "limits": "apart is proven; 'they meet' is the answer without a proof"
+  },
+  "linParamSys.reachZono": {
+   "status": "proven",
+   "reason": "the handler runs `reachZonoFloat`, `reachZonoVaryingFloat` for varying parameters, or `reachZonoUnboundedFloat`, each with its outer theorem",
+   "lean": [
+    "LinParamSys.reachZonoFloat",
+    "LinParamSys.reachZonoVaryingFloat",
+    "LinParamSys.reachZonoUnboundedFloat"
+   ],
+   "theorems": [
+    "LinParamSys.reachZonoFloat_outer",
+    "LinParamSys.reachZonoVaryingFloat_outer",
+    "LinParamSys.reachZonoUnboundedFloat_outer"
+   ]
+  },
+  "hybridAutomaton.reach": {
+   "status": "proven",
+   "reason": "the handler runs `HybridAutomaton.reachQueueFloat`, CORA's loop with a queue; `reachQueueFloat_outer` encloses the trajectories up to one step before the horizon",
+   "lean": [
+    "HybridAutomaton.reachQueueFloat"
+   ],
+   "theorems": [
+    "HybridAutomaton.reachQueueFloat_outer"
+   ]
+  },
+  "polytope.conZonotopeBox": {
+   "status": "proven",
+   "reason": "The constrained zonotope holds the intersection of the polytope and the box.",
+   "lean": [
+    "Float.HPolytope.conZonotopeBox"
+   ],
+   "theorems": [
+    "Float.HPolytope.conZonotopeBox_contains"
+   ],
+   "limits": "certified for P and B, the caller's box; CORA.cpp takes B = Polytope::interval, whose row contSet/polytope/interval certifies that B holds P"
+  },
+  "polytope.conPolyZono": {
+   "status": "proven",
+   "reason": "The constrained polynomial zonotope holds the intersection of the polytope and the box.",
+   "lean": [
+    "Float.HPolytope.conZonotopeBox"
+   ],
+   "theorems": [
+    "Float.HPolytope.conPolyZonoBox_contains"
+   ],
+   "limits": "certified for P and B, the caller's box; CORA.cpp takes B = Polytope::interval, whose row contSet/polytope/interval certifies that B holds P"
+  },
+  "conPolyZono.isIntersecting": {
+   "status": "proven",
+   "reason": "false proves the sets disjoint: rows against the zonotope of the set without its constraint; the other partners by a verified separating direction.",
+   "lean": [
+    "Float.step_disjointRows",
+    "Float.step_zonoBound",
+    "Float.ConZonotope.isDisjointLP"
+   ],
+   "theorems": [
+    "Float.step_disjointRows_sound",
+    "Float.step_zonoBound_le",
+    "Float.ConPolyZono.polyZonotope_contains",
+    "Float.ConZonotope.isDisjointLP_sound"
+   ],
+   "limits": "only the answer false is a proof"
+  },
+  "polytope.levelSet": {
+   "status": "proven",
+   "reason": "the rows of the polytope as the constraints A x - b <= 0, each equality row from both sides; the set is the polytope.",
+   "lean": [
+    "Float.HPolytope.levelSet"
+   ],
+   "theorems": [
+    "Float.HPolytope.levelSet_exact"
+   ]
+  },
+  "neuralNetwork.backwardBound": {
+   "status": "proven",
+   "reason": "the handler builds a chain of matrices and `crownReluLines` and runs `Float.CrownNet.backwardBound`; `Float.CrownNet.withNode_backwardBound_le`: for a chain traced from a point of the box the bound of a row is at most the row at the output, at any lower slope",
+   "lean": [
+    "Float.CrownNet.backwardBound",
+    "crownReluLines"
+   ],
+   "theorems": [
+    "Float.CrownNet.withNode_backwardBound_le",
+    "crownReluLines_holds"
+   ]
+  },
+  "neuralNetwork.crownBounds": {
+   "status": "proven",
+   "reason": "the handler builds the chain at the given bounds of the ReLU layers' inputs and answers the `layerBounds` of `Float.CrownNet.tighten`; `Float.CrownNet.tighten_layerBounds_hold`: for a point of the box whose layer inputs lie in the given bounds, they lie in the new ones, for every number and size of the steps, with and without `windows`",
+   "lean": [
+    "Float.CrownNet.tighten"
+   ],
+   "theorems": [
+    "Float.CrownNet.tighten_layerBounds_hold"
+   ],
+   "limits": "chains of dense and convolution layers with ReLU between them; no other activation, no products, no softmax, no residuals"
+  },
+  "neuralNetwork.windowBounds": {
+   "status": "proven",
+   "reason": "the handler builds the chain of the convolutions' matrices at the given bounds and runs `Float.CrownNet.windowBounds` per window; `Float.CrownNet.windowBounds_holds`: for a point of the box whose layer inputs lie in the given bounds, every neuron of a window lies in its bounds, for any slots; a window that misses an input that it reads is refused",
+   "lean": [
+    "Float.CrownNet.windowBounds"
+   ],
+   "theorems": [
+    "Float.CrownNet.windowBounds_holds"
+   ],
+   "limits": "chains of convolutions with ReLU between them; no other activation, no products, no softmax, no residuals"
+  },
+  "neuralNetwork.evaluatePoint": {
+   "status": "proven",
+   "reason": "the handler runs `Float.NamedNet.evaluateBox` on the box of the point; `Float.NamedNet.evaluateBox_encloses`: the exact value of the network is in the box of the reply",
+   "lean": [
+    "Float.NamedNet.evaluateBox"
+   ],
+   "theorems": [
+    "Float.NamedNet.evaluateBox_encloses"
+   ]
+  },
+  "neuralNetwork.isCounterexample": {
+   "status": "proven",
+   "reason": "the handler runs `Float.NamedNet.violatesAt`; `Float.NamedNet.violatesAt_sound`: where it is true the point lies in the box of a case and the exact output of the network in a polytope of that case",
+   "lean": [
+    "Float.NamedNet.violatesAt"
+   ],
+   "theorems": [
+    "Float.NamedNet.violatesAt_sound"
+   ]
+  },
+  "neuralNetwork.verifyCases": {
+   "status": "proven",
+   "reason": "the handler runs `Float.SetBasedNet.outerBox` and `Float.SetBasedNet.caseChunks`; `holdsOnBoxes_of_outerBox`: a property proven on the boxes of the reply holds on those of the request, `holdsOnBoxes_of_caseChunks`: one proven on every chunk holds on all cases. `Float.SetBasedNet.innerBox` only says where points are searched: a point counts by `neuralNetwork.isCounterexample`",
+   "lean": [
+    "Float.SetBasedNet.outerBox",
+    "Float.SetBasedNet.caseChunks"
+   ],
+   "theorems": [
+    "Float.SetBasedNet.holdsOnBoxes_of_outerBox",
+    "Float.SetBasedNet.holdsOnBoxes_of_caseChunks"
+   ]
+  },
+  "nnLayer.productBackward": {
+   "status": "proven",
+   "reason": "the handler runs `productLineBackward` per row, with `mix` and `side` `productSetPlaneBackward`; `productLineBackward_le` and `productSetPlaneBackward_le`: the row on the operands with its constant is at most the row on the products, for operands of the zonotope within the bounds `l`, `u` of the request",
+   "lean": [
+    "productLineBackward",
+    "productSetPlaneBackward"
+   ],
+   "theorems": [
+    "productLineBackward_le",
+    "productSetPlaneBackward_le"
+   ]
   }
  },
  "trivial": {
@@ -2760,7 +2924,45 @@
   "contSet/contSet/center": "sets of Interval and Zonotope",
   "contSet/contSet/contains_": "points and intervals in intervals; intervals and zonotopes in polytopes",
   "contSet/contSet/isIntersecting": "two intervals",
-  "contSet/contSet/isIntersecting_": "two intervals"
+  "contSet/contSet/isIntersecting_": "two intervals",
+  "coracpp/expr/enclose": "ranges that overflow are tested on the CORA.cpp side only: the oracle cuts to NaN there",
+  "contSet/levelSet/tightenDomain": "ranges that overflow are tested on the CORA.cpp side only: the oracle cuts to NaN there",
+  "contSet/polytope/priv_supportFunc": "the bounds, feasible points and emptiness are proven where the linear programs are checked (backend lean or the check switched on); else the solver's answers, which the recorded benchmark runs take in all but NAV-standard and NAV-robust",
+  "coracpp/global/linprog": "the bounds, feasible points and emptiness are proven where the linear programs are checked (backend lean or the check switched on); else the solver's answers, which the recorded benchmark runs take in all but NAV-standard and NAV-robust",
+  "contSet/polytope/priv_representsa_emptySet": "the bounds, feasible points and emptiness are proven where the linear programs are checked (backend lean or the check switched on); else the solver's answers, which the recorded benchmark runs take in all but NAV-standard and NAV-robust",
+  "coracpp/conZonotope/factor_programs": "the bounds, feasible points and emptiness are proven where the linear programs are checked (backend lean or the check switched on); else the solver's answers, which the recorded benchmark runs take in all but NAV-standard and NAV-robust",
+  "contSet/conZonotope/interval": "the bounds are proven where the linear programs are checked (backend lean or the check switched on)",
+  "coracpp/zonoBundle/common_point": "'apart' is proven where the linear programs are checked (backend lean or the check switched on), else it is the solver's answer",
+  "contSet/zonoBundle/isIntersecting_": "'apart' is proven where the linear programs are checked (backend lean or the check switched on), else it is the solver's answer",
+  "contSet/zonotope/isIntersecting_": "'apart' is proven where the linear programs are checked (backend lean or the check switched on), else it is the solver's answer; 'the sets meet' has no proof",
+  "contSet/polytope/isIntersecting_": "one row of a polytope against the support of a set, and the linear program over a polytope and a (constrained) zonotope: 'apart' is proven where the programs are checked, 'they meet' is not; vertex forms and two polytopes of several rows have no proof",
+  "specification/specification/check": "of a specification given by a function only what that function shows; for a polytope against a zonotope the limit of polytope/isIntersecting_",
+  "coracpp/global/trajectory": "`points_at` only copies stored entries and has no theorem; simulation only, no enclosure rests on it",
+  "contSet/zonotope/vertices_": "the corners are computed at nearest without the error box of the theorem (`polygon_contains`)",
+  "contDynamics/neurNetContrSys/verify": "'verified' is proven; 'falsified' is a simulated run whose reach from its start point does not verify, which proves no violation",
+  "hybridDynamics/hybridAutomaton/reach": "with check_flow on, the runs that stay a positive time in a location before they jump (a jump at the moment of entry is left out); the queue loop up to one step before the horizon",
+  "hybridDynamics/location/checkFlow": "the lines that run in the benchmarks are the test by trees inside the reach over polynomial zonotopes (op hybridAutomaton.reachSoundPoly, `inwardFloat_sound`); the linear test of location.checkFlow runs in no benchmark",
+  "hybridDynamics/location/guardIntersect": "in the benchmarks only the grouping of the hits runs (`guardGroups_mem`, `guardGroups_chain`)",
+  "others/matZonotope/expmOneParam": "the series has no theorem of its own; the reach over it has (`reachZonoFloat_outer`)",
+  "coracpp/linParamSys/time_points": "the series has no theorem of its own; the reach over it has (`reachZonoFloat_outer`)",
+  "coracpp/expr/build": "where the expression is regular; checked by the domain test of the reach",
+  "coracpp/expr/diff": "where the expression is regular; checked by the domain test of the reach",
+  "coracpp/nonlinearSys/derivative_rules": "the trees have integer powers and the square root: a real power has no theorem, and the proven reach refuses a flow with one (SPRE22 writes D*sqrt(D))",
+  "contSet/interval/times": "an empty factor: CORA.cpp returns the empty set, CORALean a box (a superset)",
+  "contSet/interval/and_": "bounds crossed by one machine epsilon: CORA.cpp keeps the ordered bounds by CORA's tolerance, CORALean is empty",
+  "contSet/polytope/interval": "a zero row with an offset below the solver tolerance: the emptiness test proves the set empty, the box programs still return a box (a superset)",
+  "contSet/polytope/conZonotope": "method \"exact:supportFunc\" (the default; \"exact:vertices\" has no certificate): the certificate is for P and the box B = Polytope::interval, which contSet/polytope/interval certifies to hold P",
+  "contSet/polytope/conPolyZono": "the certificate is for P and the box B = Polytope::interval, which contSet/polytope/interval certifies to hold P",
+  "contSet/polytope/polyZonotope": "relative to the vertices: those of a vertex form; the vertices of a halfspace form are computed without a certificate",
+  "contSet/conZonotope/polyZonotope": "relative to the vertices of the polytope, computed without a certificate",
+  "contSet/zonoBundle/polyZonotope": "relative to the vertices of the polytope, computed without a certificate",
+  "contSet/conPolyZono/minkDiff": "an enclosure, the difference itself for a convex minuend only; for a polytope, constrained zonotope or bundle relative to its computed vertices",
+  "contSet/conPolyZono/isIntersecting_": "only the answer false is certified (disjoint); against sets other than polytopes and intervals the verdicts of the linear programs are compared",
+  "contSet/taylm/representsa": "'emptySet' and 'point'",
+  "coracpp/neuralNetwork/crown_bounds": "chains of dense and convolution layers with ReLU between them; no other activation, no products, no softmax, no residuals",
+  "coracpp/neuralNetwork/slope_steps": "chains of dense and convolution layers with ReLU between them; no other activation, no products, no softmax, no residuals",
+  "coracpp/neuralNetwork/crown_windows": "chains of convolutions with ReLU between them, the only ones with windows; no other activation, no products, no softmax, no residuals",
+  "coracpp/neuralNetwork/conv_windows": "the windows of convolutions, in chains with ReLU between them; not those of a gather"
  },
  "rows": {
   "coracpp/global/linprog_simplex": "the solver only suggests: test_lean_linprog compares its answers (`linprogFloat`, no theorem); what is proven is linprog's check of them",

@@ -80,6 +80,7 @@
 
 namespace cora::sets {
 
+class Capsule;
 class Ellipsoid;
 class Polytope;
 class Taylm;
@@ -160,6 +161,12 @@ class ConPolyZono : public ContSet {
     /// The set of an ellipsoid: exact, generators on n factors and an extra one in the constraint.
     explicit ConPolyZono(const Ellipsoid &E);
 
+    /// The set of a capsule: Capsule::con_poly_zono.
+    explicit ConPolyZono(const Capsule &C);
+
+    /// The set of a bounded polytope: Polytope::con_poly_zono.
+    explicit ConPolyZono(const Polytope &P);
+
     /// The set of an interval: its zonotope with a generator per side, no constraint.
     explicit ConPolyZono(const Interval &I);
 
@@ -236,6 +243,17 @@ class ConPolyZono : public ContSet {
     /// The independent generators as dependent ones on new factors.
     ConPolyZono dependent() const;
 
+    /// Whether the set may meet a polytope or an interval: false is certain, true says nothing.
+    /// tol (default: 0) widens the equalities.
+    bool is_intersecting(const Polytope &P, Tol tol = std::nullopt) const;
+    /// The same against an interval.
+    bool is_intersecting(const Interval &I, Tol tol = std::nullopt) const;
+
+    /// The same against a zonotope, constrained zonotope, bundle, (constrained) polynomial
+    /// zonotope or capsule, by a linear program; false is certain. Also polytope and interval.
+    bool is_intersecting(const ContSet &S, Tol tol = std::nullopt) const;
+
+
     /// Whether the stored data agree within tol, field by field.
     bool isequal(const ConPolyZono &S, Tol tol = std::nullopt) const;
 
@@ -247,6 +265,12 @@ class ConPolyZono : public ContSet {
 
     /// M * cPZ for a matrix M (k, n): exact, the constraint stays.
     ConPolyZono linear_map(const Tensor &M) const;
+
+    using ContSet::mink_diff;
+
+    /// The Minkowski difference {x | x + S2 in this set}, enclosed: the set methods, and the
+    /// shift by -p for a point.
+    ConPolyZono mink_diff(const Tensor &p) const;
 
     /// The set {0} of n dimensions.
     static ConPolyZono origin(int64_t n);
@@ -325,6 +349,7 @@ class ConPolyZono : public ContSet {
     Tensor rand_point_impl(int64_t num_samples, Rng &rng) const override;
     Set project_impl(const std::vector<int64_t> &dims) const override;
     Tensor vertices_impl() const override;
+    Set mink_diff_impl(const ContSet &S2, const std::optional<std::string> &method) const override;
     bool representsa_impl(const std::string &type, Tol tol) const override {
         return representsa(type, tol);
     }

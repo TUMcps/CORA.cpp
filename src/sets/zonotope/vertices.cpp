@@ -4,8 +4,9 @@
 // of the walk from c - sum(g), parallel ones merged: the corners counter-clockwise, each once. In
 // space every pair of generators that are not parallel spans two faces, whose corners are found in
 // their planes. In any other dimension the sum grows by one generator at a time and keeps only its
-// extreme points (Polytope::vertices). Generators shorter than numerics::kGeneratorZero are
-// dropped. The members of a batch with fewer vertices repeat their last (ContSet::vertices).
+// extreme points (Polytope::vertices). Only generators that are zero are dropped, and in the plane
+// only exactly parallel ones are merged, so that the hull misses no point of the set. The members
+// of a batch with fewer vertices repeat their last (ContSet::vertices).
 //
 // Syntax:
 //           V = Z.vertices();
@@ -20,7 +21,7 @@
 
 // Authors:       Claude Opus 5.5
 // Written:       02-November-2026
-// Last update:   09-December-2026
+// Last update:   24-December-2026
 // Reviewed:      ---
 
 // CORA authors: Matthias Althoff, Niklas Kochdumper, Daniel Heß
@@ -48,12 +49,21 @@ namespace cora::sets {
 namespace {
 // The plane ---------------------------------------------------------------------------------------
 
+/// The sign of a_x b_y - a_y b_x in exact arithmetic: 1, 0 or -1 (Kahan's difference of products,
+/// whose error is below the difference unless that is 0; no product underflows or overflows for
+/// generators of ordinary size).
+int aux_turn(const Point &a, const Point &b) {
+    const double second = a[1] * b[0];
+    const double difference = std::fma(a[0], b[1], -second) + std::fma(-a[1], b[0], second);
+    return (difference > 0) - (difference < 0);
+}
+
 // The generators, in the upper half-plane by angle, are the edges of the walk from c - sum(g).
 Outline aux_polygon(const double *c, const double *G, int64_t m) {
     std::vector<Point> g; // the generators (G is row-major (2, m))
     for (int64_t j = 0; j < m; ++j) {
         Point p = {G[j], G[m + j]};
-        if (std::hypot(p[0], p[1]) <= numerics::kGeneratorZero) {
+        if (p[0] == 0 && p[1] == 0) {
             continue;
         }
         if (p[1] < 0 || (p[1] == 0 && p[0] < 0)) {
@@ -64,16 +74,15 @@ Outline aux_polygon(const double *c, const double *G, int64_t m) {
     if (g.empty()) {
         return {{c[0], c[1]}};
     }
-    std::sort(g.begin(), g.end(), [](const Point &a, const Point &b) {
-        return std::atan2(a[1], a[0]) < std::atan2(b[1], b[0]);
-    });
+    // by angle, decided exactly: a comes first if b lies to its left
+    std::sort(g.begin(), g.end(),
+              [](const Point &a, const Point &b) { return aux_turn(a, b) > 0; });
     // Parallel generators point the same way here and act as their sum: no repeated corners.
     std::vector<Point> merged = {g[0]};
     for (std::size_t i = 1; i < g.size(); ++i) {
         Point &last = merged.back();
-        const double cross = last[0] * g[i][1] - last[1] * g[i][0];
-        const double lengths = std::hypot(last[0], last[1]) * std::hypot(g[i][0], g[i][1]);
-        if (std::abs(cross) <= numerics::kParallel2d * lengths) {
+        // (equal directions are neighbors in the sorted list; the sum itself may be rounded)
+        if (aux_turn(g[i - 1], g[i]) == 0) {
             last = {last[0] + g[i][0], last[1] + g[i][1]};
         } else {
             merged.push_back(g[i]);
@@ -196,7 +205,7 @@ std::vector<Point3> aux_nonzero_generators(const double *G, int64_t m) {
     std::vector<Point3> g;
     for (int64_t j = 0; j < m; ++j) {
         const Point3 p = {G[j], G[m + j], G[2 * m + j]};
-        if (cora::norm(p) > numerics::kGeneratorZero) {
+        if (p != Point3{0, 0, 0}) {
             g.push_back(p);
         }
     }
@@ -212,11 +221,11 @@ std::vector<double> aux_corners_nd(const double *c, const double *G, int64_t n, 
                                    const Tensor &like) {
     std::vector<double> V(c, c + n);
     for (int64_t j = 0; j < m; ++j) {
-        double length = 0;
+        bool zero = true;
         for (int64_t i = 0; i < n; ++i) {
-            length = std::hypot(length, G[i * m + j]);
+            zero = zero && G[i * m + j] == 0;
         }
-        if (length <= numerics::kGeneratorZero) {
+        if (zero) {
             continue;
         }
         // every corner so far moved by +g_j and by -g_j

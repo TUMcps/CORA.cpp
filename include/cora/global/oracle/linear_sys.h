@@ -37,6 +37,7 @@
 #include <cstdint>
 #include <initializer_list>
 #include <optional>
+#include <string>
 #include <utility>
 #include <vector>
 
@@ -111,6 +112,26 @@ struct VerifyEnergyGrowth {
     std::optional<double> kappa;
 };
 
+/// A pass of verify_support_func as CORALean records it (the reply's `trace`): the matrices have
+/// one row per step, `E` and `up` one per time point; a falsifying pass lists the steps up to the
+/// falsification. All from r_d on only if the pass ran (`ran`).
+struct VerifySupportPass {
+    /// The step size of the pass.
+    double time_step = 0;
+    /// The number of steps up to the final time.
+    int64_t num_steps = 0;
+    /// The verdict of the pass, as the oracle writes it.
+    std::string outcome;
+    /// Whether the pass ran over its steps.
+    bool ran = false;
+    /// The scalars of the pass by the names of the trace.
+    double r_d = 0, Y = 0, f = 0, beta_f = 0, beta_w = 0, beta_g = 0, beta_u = 0;
+    /// The matrices of the trace.
+    cora::Tensor E, up, curv, input_g, cw, cwd, cov, cin, low;
+    /// The flags of the trace, one row per step.
+    std::vector<std::vector<bool>> flag;
+};
+
 /// verify_support_func: the verdict of CORALean's LinearSys.verifySupportFuncFloat and CORA's
 /// statistics; a falsification at the time point fals_step * time_step of halfspace fals_spec.
 struct VerifySupportRun {
@@ -128,6 +149,8 @@ struct VerifySupportRun {
     std::optional<int64_t> fals_step;
     /// The specification that was falsified, if one was.
     std::optional<int64_t> fals_spec;
+    /// The passes, if they are asked for.
+    std::vector<VerifySupportPass> trace;
 };
 
 /// A candidate for the growth bound of verify_support_func: a rate, and the weight that is checked
@@ -400,12 +423,13 @@ class LinearSys {
     /// CORALean's LinearSys.verifySupportFuncFloat, u in U (none without B), from <x0, G0>: (Cs C
     /// x)_q <= d_q over [0, t_final], at most `fuel` passes, by the growth of the first accepted
     /// candidate (none given: the rate 1 / t_final), else of the log norm; first `grid`'s steps.
-    VerifySupportRun
-    verify_support_func(const cora::Tensor &x0, const cora::Tensor &G0, const cora::Tensor &Cs,
-                        const cora::Tensor &d, double t_final, double min_step, int fuel,
-                        const std::optional<Zonotope> &U = std::nullopt,
-                        const std::vector<VerifyGrowthCandidate> &growth = {},
-                        const std::optional<VerifyStepGrid> &grid = std::nullopt) const;
+    VerifySupportRun verify_support_func(const cora::Tensor &x0, const cora::Tensor &G0,
+                                         const cora::Tensor &Cs, const cora::Tensor &d,
+                                         double t_final, double min_step, int fuel,
+                                         const std::optional<Zonotope> &U = std::nullopt,
+                                         const std::vector<VerifyGrowthCandidate> &growth = {},
+                                         const std::optional<VerifyStepGrid> &grid = std::nullopt,
+                                         bool trace = false) const;
 
     /// CORALean's LinearSys.verifyZonotopePassFloat of x' = A x + B u, y = C x from <x0, G0>, u in
     /// <uc, GU> (none without B) on the grid, errors also in an accepted weight: per step none

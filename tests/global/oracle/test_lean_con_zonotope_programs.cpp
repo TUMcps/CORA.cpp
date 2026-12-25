@@ -18,6 +18,7 @@
 // Reviewed:      ---
 
 // ORACLE: coracpp/conZonotope/factor_programs
+// ORACLE: coracpp/global/linprog
 // ORACLE: contSet/@conZonotope/interval.m
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
@@ -170,6 +171,17 @@ int main() {
         aux_agree(rnd, ConZonotope(rnd.point(2), rnd.matrix(2, 3).matrix_transpose(),
                                    Tensor::from_data({1.0, 0.0, 0.0}, {1, 3}),
                                    Tensor::from_data({5.0}, {1})));
+        // 3. no factors, one constraint 0 = 5: the set is empty
+        const ConZonotope none(rnd.point(2), Tensor::zeros({0, 2}), Tensor::zeros({1, 0}),
+                               Tensor::from_data({5.0}, {1}));
+        const HostConZonotope H = priv_host_con_zonotope(none);
+        // (the checked programs of the oracle need a factor)
+        test::check(!priv_range(H, {1.0, 0.0}).has_value(), "no factors, no solution: no range");
+        // 4. the factor polytope keeps the constraint rows as given
+        const Tensor A({{1.0, 0.0, 0.5}}), b({1.0 / 3.0});
+        const ConZonotope kept(rnd.point(2), rnd.matrix(2, 3).matrix_transpose(), A, b);
+        test::check(kept.A().data() == A.data() && kept.b().data() == b.data(),
+                    "factor polytope: the rows");
     });
     return test::finish("lean con_zonotope programs");
 }

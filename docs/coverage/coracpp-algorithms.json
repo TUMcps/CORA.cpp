@@ -194,6 +194,18 @@
   "coracpp/neuralNetwork/crown_bounds": {
    "description": "CROWN bounds of the inputs of the activation layers, for the zonotope"
   },
+  "coracpp/neuralNetwork/backward_bounds": {
+   "description": "CROWN's lower bounds of rows of the output or of a layer's input, back over a recorded zonotope"
+  },
+  "coracpp/neuralNetwork/slope_steps": {
+   "description": "The lower slopes of the ReLUs' lines: their start, the line at a slope, the steps and the bound they return"
+  },
+  "coracpp/neuralNetwork/zonotope_gradients": {
+   "description": "The gradients of a recorded zonotope and the sensitivity, which verify's choices read"
+  },
+  "coracpp/neuralNetwork/crown_same_forms": {
+   "description": "The copies among a product's operands, of which CROWN bounds one"
+  },
   "coracpp/neuralNetwork/crown_windows": {
    "description": "CROWN's layer bounds of a convolution chain on the windows of the receptive fields"
   },
@@ -210,7 +222,7 @@
    "description": "The derivatives of the activations' lines in their bounds, for the reverse pass"
   },
   "coracpp/neuralNetwork/zono_bounds_line": {
-   "description": "The line of the sigmoid and tanh by the clamped secant and the extremum, with its derivatives"
+   "description": "The line of the sigmoid and tanh by the clamped secant and the extremum"
   },
   "coracpp/neuralNetwork/softmax_upper_line": {
    "description": "The upper line of a softmax on the inputs of its exponentials (the backward pass)"
@@ -226,6 +238,9 @@
   },
   "coracpp/neuralNetwork/verify_case_chunks": {
    "description": "A property of many cases verified a chunk of cases at a time"
+  },
+  "coracpp/neuralNetwork/dual_ascent": {
+   "description": "The steps on the multipliers of the dual bounds, which relu-bab and verify's check then evaluate"
   },
   "coracpp/neuralNetwork/verify_dual_bound": {
    "description": "The dual certificate of verify's check, a bound under factor rows"
@@ -463,6 +478,12 @@
    "checked_by": "coracpp/global/linprog_certify",
    "while": "`linprog_checked()`"
   },
+    {
+      "rows": ["coracpp/linearSys/suggest_expm"],
+      "files": ["src/dynamics/linear_sys/private/priv_suggest_expm.cpp"],
+      "reason": "The exponential only proposes witnesses and chooses error bounds of the zonotope verification: the proven pass encloses the sets and checks every witness",
+      "checked_by": "contDynamics/linearSys/priv_verifyRA_zonotope"
+    },
   {
    "rows": [
     "coracpp/linearSys/lyapunov_weight"
@@ -526,6 +547,16 @@
    ],
    "reason": "The choice of the cut only decides where verify splits: CORALean's verifySplitFloat is sound for any dimension, so a poor choice costs time",
    "checked_by": "contDynamics/neurNetContrSys/verify"
+  },
+  {
+   "rows": [
+    "coracpp/neuralNetwork/verify_split_heuristics"
+   ],
+   "files": [
+    "src/nn/neural_network/private/priv_verify_heuristics.cpp"
+   ],
+   "reason": "The heuristics only choose which inputs or neurons verify splits and which inputs get a generator of their own; the others stay in the set as an error. The loop of verify cuts the set at the chosen places, and its pieces cover the set for any choice (theorem verify_children_cover), so a poor choice costs time and cannot make a verdict wrong",
+   "checked_by": "coracpp/neuralNetwork/verify_loop"
   }
  ],
  "excluded": [
@@ -659,6 +690,13 @@
     "src/global/linprog_check.cpp",
     "include/cora/global/settings.h",
     "src/global/settings.cpp"
+   ]
+  },
+  {
+   "kind": "test-records",
+   "reason": "the records that tests set before a run and read after it (none by default): they copy numbers of the run, and no number of a result comes from them",
+   "paths": [
+    "src/nn/neural_network/private/priv_verify_trace.cpp"
    ]
   },
   {

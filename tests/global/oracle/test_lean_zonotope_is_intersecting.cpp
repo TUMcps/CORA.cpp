@@ -15,9 +15,11 @@
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
+#include "cora/global/linprog.h"
 #include "cora/global/oracle/oracle.h"
 #include "cora/global/oracle/zonotope.h"
 #include "cora/global/tensor/tensor.h"
+#include "cora/sets/interval/interval.h"
 #include "cora/sets/zonotope/zonotope.h"
 #include "oracle_testing.h"
 #include "sets/zonotope/private/priv.h"
@@ -51,6 +53,17 @@ bool aux_compare(const std::string &what, const Zonotope &Z, const Zonotope &S, 
     return !mine;
 }
 
+/// The public answer with the oracle's for suggestions of the test's own: the direction y1 in place
+/// of the program's normal, y2 in place of the widest gap.
+void aux_compare_own(const std::string &what, const Zonotope &Z, const Zonotope &S, double tol,
+                     double norm, const std::vector<double> &y1, const std::vector<double> &y2) {
+    const bool mine = Z.is_intersecting(S, "exact", tol);
+    const bool theirs = cora::lean::Zonotope(Z).is_intersecting_exact(
+        cora::lean::Zonotope(S), tol, norm, Tensor::from_data(y1, {Z.dim(), 1}),
+        Tensor::from_data(y2, {Z.dim(), 1}));
+    test::check(theirs == mine, what + ": the oracle's answer");
+}
+
 } // namespace
 
 
@@ -80,6 +93,30 @@ int main() {
             apart += aux_compare("touching", Z, S, 0.0);
         }
         test::check(apart > 0, "some sets are apart");
+        // apart by little, where one of CORA.cpp's two directions separates and the other does not
+        const Zonotope normal(test::vec({0.0, 0.0}), Tensor::from_data({-2.0, 2.0}, {1, 2}));
+        aux_compare_own(
+            "separated by the normal only", normal,
+            Zonotope(test::vec({0x1p-42, 3.0}), Tensor::from_data({2.0, 0.0, -2.0, 3.0}, {2, 2})),
+            0.0, 2.0, {1.0, 1.0}, {0.0, 0.0});
+        const Zonotope gap(test::vec({0.0, 0.0}), Tensor::from_data({-2.0, 0.0}, {1, 2}));
+        aux_compare_own("separated by the widest gap only", gap,
+                        Zonotope(test::vec({-0x1.000000008p+0, 1.0}),
+                                 Tensor::from_data({0.0, 0.0, -2.0, 0.0}, {2, 2})),
+                        0.0, 2.0, {0.0, 0.0}, {0.0, 1.0});
+        // apart by less than the tolerance: they meet, checked or not
+        const Zonotope point(test::vec({0.0}), test::column({0.01}));
+        aux_compare_own("apart by less than the tolerance", point,
+                        Zonotope(test::vec({0.5}), test::column({0.01})), 0.5, 0.96, {0.0}, {0.0});
+        // unchecked, the program alone answers: its generators of the tolerance make them meet
+        const cora::LinProgCheckScope off("off");
+        aux_compare_own("within the tolerance, unchecked", point,
+                        Zonotope(test::vec({0.5}), test::column({0.01})), 0.5, 0.96, {0.0}, {0.0});
+    });
+    // nothing meets the empty interval
+    test::oracle::run("zonotope.isIntersectingExact", [](test::oracle::Random &rnd) {
+        test::check(!rnd.zonotope(3, 5).is_intersecting(cora::sets::Interval::empty(3)),
+                    "isIntersecting: the empty interval");
     });
     return test::finish("lean zonotope is_intersecting");
 }

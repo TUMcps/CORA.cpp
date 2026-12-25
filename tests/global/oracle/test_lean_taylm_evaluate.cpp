@@ -9,7 +9,7 @@
 
 // Authors:       Claude Sonnet 5.6
 // Written:       23-December-2026
-// Last update:   ---
+// Last update:   24-December-2026
 // Reviewed:      ---
 
 // ORACLE: coracpp/taylm/evaluate
@@ -17,11 +17,15 @@
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/global/expr.h"
+#include "cora/global/oracle/interval.h"
 #include "cora/global/oracle/taylm.h"
+#include "cora/global/tensor/tensor.h"
+#include "cora/sets/interval/interval.h"
 #include "cora/sets/taylm/taylm.h"
 #include "oracle_testing.h"
 #include "testing.h"
 
+#include <array>
 #include <cstddef>
 #include <string>
 #include <vector>
@@ -92,6 +96,17 @@ int main() {
             aux_check(tag + "constant term", eval(a + 2.0), A.plus(number(2.0)));
             aux_check(tag + "by a half", eval((a + b) / 2.0), A.plus(B).times(0.5));
             aux_check(tag + "by three", eval((a + b) / 3.0), A.plus(B).times(1.0 / 3.0));
+            // a model as divisor, here of two terms: the quotient of the ranges as a constant
+            const std::vector<sets::Taylm> y = sets::Taylm::from_interval(
+                sets::Interval(Tensor::ones({1}), Tensor::ones({1}) * 2.0), order);
+            const std::array<double, 2> d = lean::Taylm(y[0]).bounds();
+            const lean::Interval one(sets::Interval(Tensor::ones({1}), Tensor::ones({1})));
+            const auto [lo, hi] =
+                one.rdivide(lean::Interval(sets::Interval(Tensor::from_data({d[0]}, {1}),
+                                                          Tensor::from_data({d[1]}, {1}))))
+                    .gather();
+            aux_check(tag + "by a model", sets::Taylm::evaluate(1.0 / a, y),
+                      lean::taylm_from_range(lo.data()[0], hi.data()[0], y[0].num_vars(), order));
         }
     });
     return test::finish("lean taylm evaluate");

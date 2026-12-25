@@ -16,14 +16,18 @@
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
+#include "cora/global/oracle/interval.h"
+#include "cora/global/oracle/mat_zonotope.h"
 #include "cora/global/oracle/oracle.h"
 #include "cora/global/oracle/zonotope.h"
 #include "cora/global/tensor/tensor.h"
+#include "cora/sets/interval/interval.h"
 #include "cora/sets/zonotope/zonotope.h"
 #include "oracle_testing.h"
 #include "testing.h"
 
 #include <cmath>
+#include <cstdint>
 #include <string>
 #include <utility>
 
@@ -59,6 +63,45 @@ int main() {
             test::oracle::check("reduce" + size, Z.reduce(2), L.reduce(2));
             test::oracle::check("linComb" + size, Z.linear_combination(Z2),
                                 L.linear_combination(L2));
+        }
+        // one generator more than the order allows, and the reduction asked for by its name
+        {
+            const Zonotope over = rnd.zonotope(2, 5);
+            test::oracle::check("reduce one over", over.reduce(2), lean::Zonotope(over).reduce(2));
+            test::oracle::check("reduce girard", over.reduce("girard", 1),
+                                lean::Zonotope(over).reduce(1));
+        }
+        // a matrix zonotope times a matrix from either side, a point set times one from the right
+        {
+            const Zonotope set =
+                Zonotope::matrix(rnd.matrix(3, 3), rnd.matrix(6, 3).reshape({2, 3, 3}));
+            const Tensor factor = rnd.matrix(3, 3);
+            const lean::MatZonotope theirs(set),
+                one(Zonotope::matrix(factor, Tensor::zeros({0, 3, 3})));
+            test::oracle::check("K mZ", set.linear_map(factor), one.matmul(theirs));
+            test::oracle::check("mZ K", set.matmul_right(factor), theirs.matmul(one));
+            const Zonotope points = rnd.zonotope(3, 4);
+            test::oracle::check("x K", points.matmul_right(factor),
+                                lean::Zonotope(points).linear_map(factor.matrix_transpose()));
+        }
+        // the sum with an interval, with a point, and of a batch with one zonotope member by member
+        const Zonotope Z = rnd.zonotope(3, 4), Z2 = rnd.zonotope(3, 2);
+        // (its bounds in quarters: center and radius are exact, however they are formed)
+        const Interval I(Tensor({-1.0, 0.25, 2.0}), Tensor({0.5, 1.25, 4.0}));
+        test::oracle::check("plus interval", Z.plus(I),
+                            lean::Zonotope(Z).plus(lean::Interval(I).zonotope()));
+        const Tensor v = rnd.point(3);
+        test::oracle::check("plus point", Z.plus(v), lean::Zonotope(Z).minus(-v));
+        const Zonotope other = rnd.zonotope(3, 4);
+        const Zonotope batch(
+            Tensor::concat({Z.center().expand_dims(0), other.center().expand_dims(0)}, 0),
+            Tensor::concat({Z.generators().expand_dims(0), other.generators().expand_dims(0)}, 0));
+        const Zonotope sum = batch.plus(Z2);
+        for (int64_t b = 0; b < 2; ++b) {
+            const Zonotope member(sum.center().slice(0, b, b + 1).squeeze(0),
+                                  sum.generators().slice(0, b, b + 1).squeeze(0));
+            test::oracle::check("plus batch", member,
+                                lean::Zonotope(b == 0 ? Z : other).plus(lean::Zonotope(Z2)));
         }
     }
     return test::finish("lean backend");

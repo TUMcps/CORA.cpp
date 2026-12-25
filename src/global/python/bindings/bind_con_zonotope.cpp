@@ -308,6 +308,7 @@ void bind_con_zonotope(py::module_ &m) {
     // Conversions ---------------------------------------------------------------------------------
 
     cls.def("con_poly_zono", &ConZonotope::con_poly_zono, docs::ConZonotope_con_poly_zono)
+        .def("poly_zonotope", &ConZonotope::poly_zonotope, docs::ConZonotope_poly_zonotope)
         .def("polytope", &ConZonotope::polytope, docs::ConZonotope_polytope)
         .def("zono_bundle", &ConZonotope::zono_bundle, docs::ConZonotope_zono_bundle)
         .def("zonotope", &ConZonotope::zonotope, py::arg("method") = "nullSpace",

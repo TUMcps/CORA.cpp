@@ -5,14 +5,18 @@
 // residuals, convolution, pools): exact zeros and integers, and points and biases scaled by
 // 2^300 and 2^-300 (the results are scaled back, which is exact). The theorem behind the op
 // (GraphNet.evaluateGraph_encloses) bounds the network's value by this center and the error
-// interval; it states nothing about the center alone. Then backprop at points of ReLU chains
-// against the oracle's bounds. The oracle has no -0, so both sides read it as 0.
+// interval; it states nothing about the center alone. The values of the named activations (exp,
+// 1 / x, sin, cos, x^3, sigmoid, tanh and those above) against the box of
+// neuralNetwork.evaluatePoint, which contains the exact value (NamedNet.evaluateBox_encloses) and
+// at nearest is one point. Then backprop at points of ReLU chains against the oracle's bounds. The
+// oracle has no -0, so both sides read it as 0.
 
 // Authors:       Claude Opus 5.6
 // Written:       24-December-2026
 // Last update:   ---
 // Reviewed:      ---
 
+// ORACLE: nn/@neuralNetwork/evaluate.m
 // ORACLE: coracpp/neuralNetwork/evaluate_points
 // ORACLE: coracpp/neuralNetwork/activation_slopes
 
@@ -131,6 +135,30 @@ void aux_check_activations(oracle::Random &rnd, int k) {
     }
 }
 
+/// Every activation that neuralNetwork.evaluatePoint names, as a chain and as a graph: both ends of
+/// the oracle's box are the value (at nearest a point).
+void aux_check_named(oracle::Random &rnd) {
+    for (const Activation a :
+         {Activation::identity, Activation::relu, Activation::square, Activation::sign,
+          Activation::floor, Activation::product, Activation::sigmoid, Activation::tanh,
+          Activation::exp, Activation::sin, Activation::cos, Activation::reciprocal,
+          Activation::cube}) {
+        for (int trial = 0; trial < kDraws; ++trial) {
+            const NeuralNetwork nn = aux_net(rnd, a, 0, 0, trial % 2 == 1);
+            const std::vector<lean::NnGraphLayer> layers = aux_graph(nn, {true, true});
+            const Tensor x = aux_points(rnd, 3, 1.0), y = nn.evaluate(x);
+            for (int64_t i = 0; i < x.shape()[0]; ++i) {
+                const auto [lo, hi] =
+                    lean::evaluate_point(layers, x.slice(0, i, i + 1).squeeze(0)).gather();
+                const Tensor mine = aux_zero(y.slice(0, i, i + 1).matrix_transpose());
+                const std::string what = "at a point: " + aux_activation(a);
+                oracle::check(what + " inf", mine, aux_zero(lo));
+                oracle::check(what + " sup", mine, aux_zero(hi));
+            }
+        }
+    }
+}
+
 /// The maps with a plan (convolution, pools), and three layers with the input itself as residual.
 void aux_check_maps(oracle::Random &rnd) {
     Conv2dOptions spec;
@@ -192,6 +220,7 @@ int main() {
         aux_check_maps(rnd);
     };
     oracle::run("neuralNetwork.evaluateGraph", points, rounding);
+    oracle::run("neuralNetwork.evaluatePoint", aux_check_named, rounding);
     const auto gradients = [&](oracle::Random &rnd) {
         for (int trial = 0; trial < kDraws; ++trial) {
             aux_check_gradient(rnd, {3, 4, 2});

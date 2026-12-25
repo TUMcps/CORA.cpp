@@ -11,6 +11,7 @@
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/global/oracle/interval.h"
+#include "cora/global/tensor/tensor.h"
 #include "cora/sets/interval/interval.h"
 #include "oracle_testing.h"
 #include "testing.h"
@@ -30,6 +31,12 @@ int main() {
             const Interval I = rnd.box(n), J = rnd.box(n);
             test::oracle::check(I.unite(J), lean::Interval(I).unite(lean::Interval(J)));
         }
+    });
+    // the hull with a point outside the box
+    test::oracle::run("interval.or", [](test::oracle::Random &rnd) {
+        const Interval I = rnd.box(3);
+        const Tensor p = I.sup() + 1.0;
+        test::oracle::check(I.unite(p), lean::Interval(I).unite(lean::Interval(Interval(p, p))));
     });
     return test::finish("lean interval unite");
 }

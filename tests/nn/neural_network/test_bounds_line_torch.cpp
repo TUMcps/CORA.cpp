@@ -13,6 +13,7 @@
 // Last update:   ---
 // Reviewed:      ---
 
+// PROPERTY: coracpp/neuralNetwork/zono_line_jacobians
 // PROPERTY: coracpp/neuralNetwork/zono_bounds_line
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //

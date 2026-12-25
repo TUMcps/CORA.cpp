@@ -180,6 +180,45 @@ void aux_check_inputs(const std::optional<Tensor> &B, double t_final, const alg:
     }
 }
 
+/// A pass of the reply's `trace`.
+VerifySupportPass aux_support_pass(const Reply &p) {
+    VerifySupportPass out;
+    out.time_step = p.get<double>("timeStep");
+    out.num_steps = p.get<int64_t>("nrSteps");
+    out.outcome = p.get<std::string>("outcome");
+    out.ran = p.has("flag");
+    if (!out.ran) {
+        return out;
+    }
+    // the constants of the run
+    out.r_d = p.get<double>("rD");
+    out.Y = p.get<double>("Y");
+    out.f = p.get<double>("f");
+    out.beta_f = p.get<double>("betaF");
+    out.beta_w = p.get<double>("betaW");
+    out.beta_g = p.get<double>("betaG");
+    out.beta_u = p.get<double>("betaU");
+    // a matrix per quantity, a row per step, and the flags
+    out.E = p.get<Tensor>("E").gather();
+    out.up = p.get<Tensor>("up").gather();
+    out.curv = p.get<Tensor>("curv").gather();
+    out.input_g = p.get<Tensor>("inputG").gather();
+    out.cw = p.get<Tensor>("cw").gather();
+    out.cwd = p.get<Tensor>("cwd").gather();
+    out.cov = p.get<Tensor>("cov").gather();
+    out.cin = p.get<Tensor>("cin").gather();
+    out.low = p.get<Tensor>("low").gather();
+    for (const Json &row : p.get<Json>("flag").items) {
+        std::vector<bool> flags;
+        flags.reserve(row.items.size());
+        for (const Json &b : row.items) {
+            flags.push_back(b.boolean);
+        }
+        out.flag.push_back(std::move(flags));
+    }
+    return out;
+}
+
 } // namespace
 
 
@@ -421,7 +460,8 @@ VerifySupportRun LinearSys::verify_support_func(const cora::Tensor &x0, const co
                                                 double t_final, double min_step, int fuel,
                                                 const std::optional<Zonotope> &U,
                                                 const std::vector<VerifyGrowthCandidate> &growth,
-                                                const std::optional<VerifyStepGrid> &grid) const {
+                                                const std::optional<VerifyStepGrid> &grid,
+                                                bool trace) const {
     // the output matrix, the identity without one
     const int64_t n = A_.rows();
     std::vector<double> eye(std::size_t(n) * n, 0.0);
@@ -456,15 +496,23 @@ VerifySupportRun LinearSys::verify_support_func(const cora::Tensor &x0, const co
         fields.push_back({"steps", grid->steps});
         fields.push_back({"shrink", grid->shrink});
     }
+    if (trace) {
+        fields.push_back({"trace", true});
+    }
     const Reply r = ask("linearSys.verifySupportFunc", fields);
     // the reply's fields in VerifySupportRun's order
-    return VerifySupportRun{r.get<bool>("verified"),
-                            r.get<bool>("falsified"),
-                            r.get<int64_t>("iterations"),
-                            r.get<int64_t>("nrSteps"),
-                            r.get<double>("timeStep"),
-                            r.get<std::optional<int64_t>>("falsStep"),
-                            r.get<std::optional<int64_t>>("falsSpec")};
+    VerifySupportRun out{r.get<bool>("verified"),
+                         r.get<bool>("falsified"),
+                         r.get<int64_t>("iterations"),
+                         r.get<int64_t>("nrSteps"),
+                         r.get<double>("timeStep"),
+                         r.get<std::optional<int64_t>>("falsStep"),
+                         r.get<std::optional<int64_t>>("falsSpec"),
+                         {}};
+    for (const Reply &p : trace ? r.list("trace") : std::vector<Reply>{}) {
+        out.trace.push_back(aux_support_pass(p));
+    }
+    return out;
 }
 
 Step LinearSys::post(const Zonotope &X, double time_step, int taylor_terms) const {

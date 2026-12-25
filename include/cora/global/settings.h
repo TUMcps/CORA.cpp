@@ -82,6 +82,7 @@ struct Calls {
 /// The calls of this thread; a worker thread starts with none. The library defines them once: an
 /// inline variable would be a second record in a module with hidden symbols (the Python module).
 #if CORACPP_SHARED
+/// The calls of this thread.
 Calls &calls() noexcept;
 #else
 // two forms: a DLL cannot export a thread_local, and in one module the call costs time for nothing

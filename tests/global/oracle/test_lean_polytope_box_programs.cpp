@@ -57,9 +57,6 @@ void aux_bound(double mine, const std::optional<double> &theirs, bool upper,
 
 /// The checked programs of `Polytope::linear_programs` against the oracle's.
 void aux_box_programs(Random &rnd, const PolytopeCase &c, const Row &lb, const Row &ub) {
-    if (c.H.A.empty()) {
-        return; // a Polytope of no halfspace has no matrix to build here
-    }
     const Polytope P = box_polytope(c.H);
     // the programs of CORA.cpp, and the oracle's for the same costs
     const Polytope::LinearPrograms mine = P.linear_programs(lb, ub);
@@ -113,6 +110,13 @@ int main() {
                 aux_box_programs(rnd, c, lo, hi);
             }
         }
+    });
+    // an offset -Inf has no point: the answers of the oracle's empty set x <= -1, -x <= -1
+    test::oracle::run("polytope.boxPrograms", [](Random &rnd) {
+        const Row x = axis_row(2, 0, 1.0), back = axis_row(2, 0, -1.0);
+        PolytopeCase c = test::oracle::polytope_case(2, {x, back}, {-1.0, -1.0});
+        c.H.b[0] = -kInf;
+        aux_box_programs(rnd, c, Row(2, -3.0), Row(2, 3.0));
     });
     return test::finish("lean polytope box programs");
 }

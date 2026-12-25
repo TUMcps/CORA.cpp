@@ -29,6 +29,7 @@
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
+#include "cora/dynamics/nonlinear_sys/nonlinear_sys.h"
 #include "cora/global/oracle/zono_bundle.h"
 #include "cora/global/oracle/zonotope.h"
 #include "cora/global/tensor/tensor.h"
@@ -38,6 +39,7 @@
 #include <cstdint>
 #include <optional>
 #include <string>
+#include <utility>
 #include <vector>
 
 namespace cora::lean {
@@ -78,6 +80,19 @@ struct Location {
     /// hyperplane normal'x = d (`location.checkFlow`).
     static std::vector<int64_t> check_flow(const Flow &flow, const cora::Tensor &normal, double d,
                                            const std::vector<cora::sets::Zonotope> &R);
+
+    /// Per set of R, whether no stay of positive length leaves through the guard of a location with
+    /// the flow of sys (`location.guardInward`); the sets split `split` times.
+    static std::vector<bool> guard_inward(const cora::dynamics::NonlinearSys &sys,
+                                          const cora::sets::Polytope &invariant,
+                                          const cora::sets::Polytope &guard,
+                                          const std::vector<cora::sets::Zonotope> &R,
+                                          int64_t split = 0);
+
+    /// The normal of the guard hyperplane normal'x = d out of the invariant and its offset
+    /// (`location.guardOrient`); none where neither side is certified.
+    static std::optional<std::pair<cora::Tensor, double>>
+    guard_orient(const cora::sets::Polytope &invariant, const cora::Tensor &normal, double d);
 
     /// The bundle with one box per basis of the cut of R0 and R by the hyperplane normal'x =
     /// gamma (`location.guardIntersect_zonoGirard`).

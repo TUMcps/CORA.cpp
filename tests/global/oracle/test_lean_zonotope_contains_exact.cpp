@@ -142,6 +142,29 @@ int main() {
                             total);
             }
         }
+        // vertices and face points of sets whose numbers round: the exact sign decides
+        for (const int n : {2, 3, 4}) {
+            const Zonotope Z = aux_zonotope(rnd.matrix(1, n), rnd.matrix(n + 1, n));
+            const Tensor &G = Z.generators();
+            for (int64_t skip = 0; skip < n + 1; ++skip) {
+                const Tensor face =
+                    Z.center() + G.sum(0) - G.slice(0, skip, skip + 1).sum(0) * 0.25;
+                aux_compare(Z, aux_zonotope(face, G.slice(0, 0, 0)), false, proved, total);
+                aux_compare(Z, aux_zonotope(Z.center() + G.sum(0), G.slice(0, 0, 0)), false, proved,
+                            total);
+            }
+        }
+        // flat sets of four and five dimensions, spanning two or three: "exact" decides them too
+        for (const auto &[n, rank] : {std::pair{4, 2}, {4, 3}, {5, 3}}) {
+            const Tensor G = aux_eighths(rnd, n + 2, rank).matmul(aux_eighths(rnd, rank, n));
+            const Zonotope F = aux_zonotope(aux_eighths(rnd, 1, n), G);
+            for (const double k : {0.5, 1.0, 2.0}) {
+                const Zonotope S = aux_zonotope(F.center(), G * k);
+                test::check(F.contains(S, "exact") ==
+                                lean::Zonotope(F).contains_facets(lean::Zonotope(S)),
+                            "containsFacets: a flat set of four or more dimensions");
+            }
+        }
         // matrices, by their stacked columns
         for (const auto &[rows, cols] : {std::pair{1, 3}, {3, 1}, {2, 1}}) {
             aux_matrices(rnd, rows, cols, proved, total);

@@ -48,6 +48,35 @@ void properties(const std::string &b) {
     check(P.interval().is_empty(), b + ": its interval enclosure is empty");
 }
 
+/// A zero row with a negative offset has no solution, however small the offset: below the solver's
+/// tolerances only the reading of the row finds it.
+void zero_rows(const std::string &b) {
+    const Polytope below(Tensor({{1.0, 0.0}, {0.0, 0.0}}), Tensor({1.0, -1e-300}));
+    check(below.representsa("emptySet"), b + ": 0 <= -1e-300 has no point");
+    const Polytope unequal(Tensor({{1.0, 0.0}}), Tensor::from_data({1.0}, {1}),
+                           Tensor({{0.0, 0.0}}), Tensor::from_data({-1e-300}, {1}));
+    check(unequal.representsa("emptySet"), b + ": 0 = -1e-300 has no point");
+}
+
+/// The empty set is bounded, also with a coordinate that no row names.
+void free_columns(const std::string &b) {
+    const Polytope P(Tensor({{1.0, 0.0}, {-1.0, 0.0}}), Tensor({-1.0, -1.0}));
+    check(P.is_bounded(), b + ": x1 <= -1 and -x1 <= -1 in R^2 is bounded");
+    check(Polytope::empty(2).is_bounded(), b + ": Polytope::empty(2) is bounded");
+    check(!Polytope(Tensor({{1.0, 0.0}}), Tensor::from_data({1.0}, {1})).is_bounded(),
+          b + ": a halfspace is not");
+}
+
+/// The one point of R^0 is in a polytope unless a row excludes it.
+void no_coordinates(const std::string &b) {
+    const Polytope none(Tensor::zeros({1, 0}), Tensor::from_data({-1.0}, {1}));
+    check(!none.contains(Tensor::zeros({0})), b + ": 0 <= -1 holds no point of R^0");
+    check(close(none.contains(Tensor::zeros({2, 0})).tensor(), {0.0, 0.0}),
+          b + ": nor any of two points");
+    const Polytope all(Tensor::zeros({1, 0}), Tensor::from_data({1.0}, {1}));
+    check(bool(all.contains(Tensor::zeros({0}))), b + ": 0 <= 1 holds it");
+}
+
 /// A negative dimension is refused; with the checks off the dimension is still valid.
 void refusals() {
     check(test::raises([] { Polytope::empty(-1); }, Error::wrong_value),
@@ -65,6 +94,9 @@ int main() {
     test::for_each_backend([](const std::string &b) {
         empty_set(b);
         properties(b);
+        zero_rows(b);
+        free_columns(b);
+        no_coordinates(b);
     });
     refusals();
     return test::finish("polytope empty");
