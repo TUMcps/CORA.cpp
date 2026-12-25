@@ -9089,6 +9089,27 @@
     "hybridDynamics/location/checkFlow"
    ]
   },
+  "location.guardCut": {
+   "handler": "src/CORALean/Examples/Oracle/Ops/HybridOps.lean: handleLocationOp",
+   "lean": [
+    "Location.guardCutFloat"
+   ],
+   "theorems": [
+    {
+     "name": "CORALean.Location.guardCutFloat_outer",
+     "states": "encloses (outer)"
+    }
+   ],
+   "status": "proven",
+   "note": "of a polytope guard the handler takes the parts of `Location.guardCutFloat`, per basis the cut set of `step_cutBasis` over the box of all sets; `Location.guardCutFloat_outer` gives that a state in one of the sets and in the guard lies in the answer",
+   "tests": [
+    "tests/global/oracle/test_lean_location_guard_intersect_polytope.cpp"
+   ],
+   "rows": [
+    "coracpp/conZonotope/interval_cert",
+    "coracpp/location/box_cut"
+   ]
+  },
   "location.guardIntersect_conZonotope": {
    "handler": "src/CORALean/Examples/Oracle/Ops/HybridOps.lean: handleLocationOp",
    "lean": [
@@ -24382,6 +24403,7 @@
   },
   "tests/global/oracle/test_lean_location_guard_intersect_polytope.cpp": {
    "ops": [
+    "location.guardCut",
     "location.guardIntersect_conZonotope",
     "location.guardIntersect_nondetGuard"
    ],
@@ -24389,6 +24411,7 @@
    "rows": {
     "coracpp/conZonotope/interval_cert": {
      "ops": [
+      "location.guardCut",
       "location.guardIntersect_conZonotope",
       "location.guardIntersect_nondetGuard"
      ],
@@ -24396,6 +24419,7 @@
     },
     "coracpp/location/box_cut": {
      "ops": [
+      "location.guardCut",
       "location.guardIntersect_conZonotope",
       "location.guardIntersect_nondetGuard"
      ],

@@ -3,7 +3,8 @@
 // Evaluates every component of f in interval arithmetic over the box, so the result contains f(x,
 // u) for all x and u in the box.
 //
-// Raises Error::dimension_mismatch if x or u is no column of the system's dimension.
+// Raises Error::dimension_mismatch if x or u is no column of the system's dimension, and
+// Error::reach_set_explosion where f overflows over the box: a range with a NaN or infinite end.
 //
 // Syntax:
 //           F = sys.enclosure(x);
@@ -34,6 +35,7 @@
 #include "cora/global/expr.h"
 #include "cora/global/settings.h"
 #include "cora/global/tensor/tensor.h"
+#include "dynamics/nonlinear_sys/private/priv_domain.h"
 
 #include <optional>
 #include <vector>
@@ -54,14 +56,17 @@ Range NonlinearSys::enclosure(const Range &x, const std::optional<Range> &u) con
         validate_point(x.lo, u ? std::optional<Tensor>(u->lo) : std::nullopt);
     }
 
-    // 1. the enclosures: lower and upper bounds
+    // 1. the enclosure of each component, which must be finite
+    const std::vector<Range> F = Expr::enclose(f_, variables(x, u));
+    priv_check_finite(F);
+    // 2. their lower and upper bounds
     std::vector<Tensor> lo, hi;
-    // 2. the enclosure of each component
-    for (const Range &r : Expr::enclose(f_, variables(x, u))) {
+    // 3. of each component
+    for (const Range &r : F) {
         lo.push_back(r.lo);
         hi.push_back(r.hi);
     }
-    // 3. the bounds of all components
+    // 4. the bounds of all components
     return {Tensor::concat(lo, -2), Tensor::concat(hi, -2)};
 }
 

@@ -47,6 +47,7 @@
 #include "cora/sets/zonotope/zonotope.h"
 #include "dynamics/nonlinear_sys/private/priv_adaptive.h"
 #include "dynamics/nonlinear_sys/private/priv_domain.h"
+#include "global/nearest_interval.h"
 
 #include <algorithm>
 #include <cmath>
@@ -101,7 +102,7 @@ Vec aux_deviation(const Box &X, const std::optional<Box> &U, const Vec &xs, cons
         const Box &B = a < n ? X : *U;
         const auto k = std::size_t(a < n ? a : a - n);
         const double s = a < n ? xs[k] : us[k];
-        dz[std::size_t(a)] = std::max(std::abs(B.lo[k] - s), std::abs(B.hi[k] - s));
+        dz[std::size_t(a)] = priv_max(std::abs(B.lo[k] - s), std::abs(B.hi[k] - s));
     }
     return dz;
 }
@@ -115,7 +116,7 @@ double aux_row_remainder(const Hessian &H, const Vec &Hp, const Vec &dz, int64_t
         for (int64_t b = 0; b < d; ++b) {
             const auto k = std::size_t((i * d + a) * d + b);
             const double shift = Hp.empty() ? 0.0 : Hp[k];
-            const double mag = std::max(std::abs(H.lo[k] - shift), std::abs(H.hi[k] - shift));
+            const double mag = priv_max(std::abs(H.lo[k] - shift), std::abs(H.hi[k] - shift));
             inner[std::size_t(b)] = mag * dz[std::size_t(b)];
         }
         outer[std::size_t(a)] = dz[std::size_t(a)] * priv_sum_up(inner);
@@ -199,8 +200,8 @@ Box priv_hull(const Box &b, const Vec &p) {
     Box out = b;
     // 2. every coordinate reaches the point
     for (std::size_t i = 0; i < p.size(); ++i) {
-        out.lo[i] = std::min(b.lo[i], p[i]);
-        out.hi[i] = std::max(b.hi[i], p[i]);
+        out.lo[i] = priv_min(b.lo[i], p[i]);
+        out.hi[i] = priv_max(b.hi[i], p[i]);
     }
     // 3. the joined box
     return out;
@@ -293,7 +294,7 @@ Zonotope priv_box_zonotope(const Tensor &like, const Box &b) {
     // 2. each from the ends
     for (std::size_t i = 0; i < b.lo.size(); ++i) {
         center[i] = 0.5 * (b.lo[i] + b.hi[i]);
-        radius[i] = std::max(b.hi[i] - center[i], center[i] - b.lo[i]);
+        radius[i] = priv_max(b.hi[i] - center[i], center[i] - b.lo[i]);
     }
     // 3. the zonotope of the box
     return Zonotope(priv_column(like, center).squeeze(-1), priv_column(like, radius).diag());
@@ -332,7 +333,7 @@ Vec priv_norm_mag(const Box &b) {
     Vec out(b.lo.size());
     // 2. of every coordinate
     for (std::size_t i = 0; i < out.size(); ++i) {
-        out[i] = std::max(std::abs(b.lo[i]), std::abs(b.hi[i]));
+        out[i] = priv_max(std::abs(b.lo[i]), std::abs(b.hi[i]));
     }
     // 3. the magnitudes
     return out;

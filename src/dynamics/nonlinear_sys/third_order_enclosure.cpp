@@ -10,7 +10,8 @@
 // whole box.
 //
 // Raises Error::dimension_mismatch if x or u is no column of the system's dimension, and
-// Error::out_of_domain if the box leaves the domain of f.
+// Error::out_of_domain if the box leaves the domain of f;
+// Error::reach_set_explosion where a third derivative overflows over it.
 //
 // Syntax:
 //           T = sys.third_order_enclosure(x);
@@ -100,6 +101,7 @@ std::vector<std::optional<Range>> aux_enclose(const std::vector<Expr> &T,
         }
     }
     const std::vector<Range> ranges = priv_enclose(nonzero, z);
+    priv_check_finite(ranges);
     std::vector<std::optional<Range>> out;
     out.reserve(T.size());
     std::size_t next = 0;
