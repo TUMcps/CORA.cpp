@@ -24,7 +24,7 @@
 
 // Authors:       Claude Opus 5.5
 // Written:       17-November-2026
-// Last update:   22-December-2026
+// Last update:   25-December-2026
 // Reviewed:      ---
 
 // CORA.cpp only: the float computation of the exponential ball of the Krylov verification
@@ -107,16 +107,12 @@ std::vector<double> aux_rows_times(const Rows &X, const std::vector<double> &P, 
     return out;
 }
 
-/// Whether the rows of nonzeros are fewer than a tenth of the entries: then the host product.
-bool aux_sparse(const Rows &r, int64_t n) {
-    return double(r.val.size()) < 0.1 * double(n) * double(n);
-}
-
-/// X P, as host rows of nonzeros if X is sparse and P finite (a skipped zero times Inf is NaN),
-/// else as the backend's product.
+/// X P with every sum from the last term down: the backend's dense product sums in an order of its
+/// own, so it is taken only for a P that is not finite (a skipped zero
+/// times Inf is NaN).
 std::vector<double> aux_times(const Tensor &like, const std::vector<double> &X, const Rows &rows,
                               const std::vector<double> &P, int64_t n) {
-    if (aux_sparse(rows, n) && priv_verify_all_finite(P)) {
+    if (priv_verify_all_finite(P)) {
         return aux_rows_times(rows, P, n);
     }
     return Tensor::like(like, X, {n, n}).matmul(Tensor::like(like, P, {n, n})).data();

@@ -182,14 +182,15 @@ StepLoop<State, Pass> priv_finish_run(const Tune &c, const StepLoop<State, Pass>
 
 // The failures ------------------------------------------------------------------------------------
 
-/// The pass, or none where a box of it leaves the domain of the dynamics: then `domain` says why
-/// (CORALean repeats such a pass at half the step size, as one that does not converge).
+/// The pass, or none where a box of it leaves the domain of the dynamics or they overflow over it:
+/// then `domain` says why (CORALean repeats such a pass at half the step size, as one that does not
+/// converge).
 template <class Pass, class Run>
 std::optional<Pass> priv_run_in_domain(const Run &run, std::string &domain) {
     try {
         return run();
     } catch (const Error &e) {
-        if (e.id() != Error::out_of_domain) {
+        if (e.id() != Error::out_of_domain && e.id() != Error::reach_set_explosion) {
             std::rethrow_exception(std::current_exception());
         }
         domain = e.record().text;

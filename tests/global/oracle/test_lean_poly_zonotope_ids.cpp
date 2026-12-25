@@ -100,7 +100,7 @@ void aux_identifiers() {
     };
     const auto reserve = [&](const std::vector<int64_t> &id) {
         priv_reserve_ids(id);
-        mine.push_back({});
+        mine.emplace_back();
         Json ids = Json::array();
         for (const int64_t i : id) {
             ids.push(i);

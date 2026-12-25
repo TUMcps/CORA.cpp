@@ -28,9 +28,7 @@
 #include <cstddef>
 #include <cstdint>
 #include <exception>
-#include <optional>
 #include <string>
-#include <utility>
 #include <vector>
 
 using cora::Json;
