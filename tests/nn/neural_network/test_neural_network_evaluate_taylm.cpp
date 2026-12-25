@@ -243,10 +243,10 @@ void order_two(const std::string &b) {
 /// independent generators or new factors.
 void error_not_a_number(const std::string &b) {
     const double inf = std::numeric_limits<double>::infinity();
-    // the cells of sigmoid and tanh refuse such a range, the two pieces of the ReLU say no number
+    // the cells refuse such a range, where they do not the error is no finite number
     const auto bounds_nothing = [inf](Activation a, double l, double u) {
         try {
-            return !std::isfinite(priv_region_error(a, {0.5, 0.0}, l, u).d);
+            return !std::isfinite(priv_approx_error(a, {0.5, 0.0}, l, u).d);
         } catch (const Error &e) {
             return e.id() == Error::out_of_float_range;
         }

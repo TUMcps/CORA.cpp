@@ -93,13 +93,13 @@ def main():
                     print(f"do not pass on the unchanged library ({name}):\n  " + "\n  ".join(broken))
                     return 1
         print(f"control: {len(tests)} tests pass on the unchanged library, the build's and linked again")
-        # every error, and whether the file's verdict holds
-        outcomes = list(pool.map(build.replay, entries))
-    wrong = 0
-    for e, outcome in zip(entries, outcomes, strict=True):
-        holds = outcome.startswith("caught") if e["verdict"] == "K" else outcome == "missed"
-        wrong += not holds
-        print(f"{e['id']}  {e['verdict']}  {outcome}{'' if holds else '   <- the file says otherwise'}")
+        # every error and whether the file's verdict holds, printed as they come in the order of the entries
+        outcomes, wrong = [], 0
+        for e, outcome in zip(entries, pool.map(build.replay, entries), strict=True):
+            holds = outcome.startswith("caught") if e["verdict"] == "K" else outcome == "missed"
+            wrong += not holds
+            outcomes.append(outcome)
+            print(f"{e['id']}  {e['verdict']}  {outcome}{'' if holds else '   <- the file says otherwise'}", flush=True)
     crashed = sum(o.startswith("caught (crash)") for o in outcomes)
     caught, missed = sum(o.startswith("caught") for o in outcomes), outcomes.count("missed")
     print(f"replay: {caught} of {len(entries)} errors caught ({crashed} of them by a crash without a failed "

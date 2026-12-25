@@ -739,17 +739,28 @@
     "Location.calcBasisPcaFloat_zonoGirardMember_mem"
    ]
   },
-    "location.guardCut": {
-      "status": "proven",
-      "reason": "of a polytope guard the handler takes the parts of `Location.guardCutFloat`, per basis the cut set of `step_cutBasis` over the box of all sets; `Location.guardCutFloat_outer` gives that a state in one of the sets and in the guard lies in the answer",
-      "limits": "polytope guards (the op's cut of a level-set region is not covered by this theorem), zonoGirard only with an equality, the bases box and pca; the op replies the parts per basis, their join is CORA.cpp's",
-      "lean": [
-        "Location.guardCutFloat"
-      ],
-      "theorems": [
-        "Location.guardCutFloat_outer"
-      ]
-    },
+  "location.guardInward": {
+   "status": "proven",
+   "reason": "the handler runs `GuardRegion.inwardFloat` per set; `GuardRegion.inwardFloat_sound` gives that it is false for a set in which a stay of positive length in the invariant ends on the guard",
+   "limits": "flows given as expression trees; a stay of length zero is not covered; with an input set U; without one the origin",
+   "lean": [
+    "GuardRegion.inwardFloat"
+   ],
+   "theorems": [
+    "GuardRegion.inwardFloat_sound"
+   ]
+  },
+  "location.guardCut": {
+   "status": "proven",
+   "reason": "of a polytope guard the handler takes the parts of `Location.guardCutFloat`, per basis the cut set of `step_cutBasis` over the box of all sets; `Location.guardCutFloat_outer` gives that a state in one of the sets and in the guard lies in the answer",
+   "limits": "polytope guards (the op's cut of a level-set region is not covered by this theorem), zonoGirard only with an equality, the bases box and pca; the op replies the parts per basis, their join is CORA.cpp's; the constrained zonotopes that are boxed are replied as `cuts` and compared value for value, their boxes of certificates through conZonotope.intervalCert",
+   "lean": [
+    "Location.guardCutFloat"
+   ],
+   "theorems": [
+    "Location.guardCutFloat_outer"
+   ]
+  },
   "location.guardIntersect_conZonotope": {
    "status": "proven",
    "reason": "the handler runs `Location.guardIntersectPolytopeFloat`, `Location.guardIntersectPolytopeHFloat`; `Location.guardIntersectPolytopeFloat_outer`, `Location.guardIntersectPolytopeHFloat_outer` state what a sound result is",
@@ -2688,6 +2699,19 @@
    ],
    "limits": "chains of convolutions with ReLU between them; no other activation, no products, no softmax, no residuals"
   },
+  "neuralNetwork.combineVerdicts": {
+   "status": "proven",
+   "reason": "the handler runs `Float.NamedNet.combineVerdicts` on the answers of the steps, a step of chunks joined by `Float.SetBasedNet.chunksVerdict`; `Float.NamedNet.combineVerdicts_sound`: `sat` comes with a point in the box of a case whose exact output lies in a polytope of that case, and `unsat` holds if every step that answered it proved it; `Float.SetBasedNet.chunksVerdict_verified`: the same for the chunks",
+   "lean": [
+    "Float.NamedNet.combineVerdicts",
+    "Float.SetBasedNet.chunksVerdict"
+   ],
+   "theorems": [
+    "Float.NamedNet.combineVerdicts_sound",
+    "Float.SetBasedNet.chunksVerdict_verified"
+   ],
+   "limits": "the proof of a step is its hypothesis: `unsat` of a bounding that the caller registered is assumed; `sat` is proven for the default check of the point, at a dtype with guaranteed rounding, and means what the check of the caller accepts where one is given; a point that the problem has already confirmed is not checked a second time, so of several cases another one that accepts it can be reported"
+  },
   "neuralNetwork.evaluatePoint": {
    "status": "proven",
    "reason": "the handler runs `Float.NamedNet.evaluateBox` on the box of the point; `Float.NamedNet.evaluateBox_encloses`: the exact value of the network is in the box of the reply",
@@ -2740,6 +2764,28 @@
    ],
    "theorems": [
     "Float.PolyZonotope.drawIds_fresh"
+   ]
+  },
+  "nonlinDASys.checkDecomposition": {
+   "status": "proven",
+   "reason": "ownsAll_owns: an accepted decomposition has for every state and every algebraic variable a subsystem that selects it with a nonzero entry",
+   "lean": [
+    "NonlinDASys.DecompositionIn.ownsAll"
+   ],
+   "theorems": [
+    "NonlinDASys.DecompositionIn.ownsAll_owns"
+   ]
+  },
+  "global.scalarInterval": {
+   "status": "proven",
+   "reason": "scalarPlusFloat_mem and scalarTimesFloat_mem: the sum and the product of members lie in the replied intervals, each end rounded outward",
+   "lean": [
+    "scalarPlusFloat",
+    "scalarTimesFloat"
+   ],
+   "theorems": [
+    "scalarPlusFloat_mem",
+    "scalarTimesFloat_mem"
    ]
   }
  },
@@ -2958,6 +3004,9 @@
  "row_limits": {
   "coracpp/neuralNetwork/verify_relu_bab": "without slope steps at the root (relu_bab_alpha_iterations 0, as in every preset), or with a slot for every neuron: the oracle does not take these steps with fewer slots",
   "coracpp/hybridAutomaton/reach_sound": "the sets, and `verified` of reachSound and reachSoundNonlinear for halfspace safe sets, unsafe sets and invariants; runs into a final location are not followed; with check_flow on (linear flows), the runs that stay a positive time before they jump; not the reach over polynomial zonotopes (reachSoundPoly); a safe set on a bundle is decided by CORA.cpp's own linear program, not by the certified one",
+  "contDynamics/linParamSys/priv_inputSolution": "at constant parameters a matrix zonotope A with one generator (the dependent series of several has no theorem); at time-varying parameters any A with intermediate_terms up to taylor_terms",
+  "contDynamics/linParamSys/priv_inputTie": "at constant parameters a matrix zonotope A with one generator (the dependent series of several has no theorem); at time-varying parameters any A with intermediate_terms up to taylor_terms",
+  "contDynamics/linParamSys/priv_tie": "at constant parameters a matrix zonotope A with one generator (the dependent series of several has no theorem); at time-varying parameters any A with intermediate_terms up to taylor_terms",
   "nn/layers/computeApproxPoly": "order above 1: the error of relu, sigmoid and tanh is CORALean's formula evaluated at nearest, so it bounds the difference up to the rounding of the operations",
   "contSet/zonotope/contains_": "points with a tolerance: the answer is numerical and not proven",
   "contSet/zonotope/cubMap": "the map of one zonotope with every column in every output (no ind); the map of three zonotopes has no theorem",

@@ -4,13 +4,13 @@
 // MatExp.expmOneParam, compared through reach (test_lean_lin_param_reach_zono), and beside them the
 // powers (rM)^k and the input terms for u(b) = c + b g, which no theorem covers. CORALean's
 // expmOneParamSeriesFloat runs the same operations for those in its matrix-zonotope float layer, in
-// the same order. The step's powers r^k and weights r^k / k! (libm's std::pow) are inputs of both
-// sides; every other operation is compared bit for bit at nearest, with and without an input, for
-// the orders 1 to 6.
+// the same order. The step's powers r^k (repeated multiplication) and weights r^k / k! (libm's
+// std::pow) are inputs of both sides; every other operation is compared bit for bit at nearest,
+// with and without an input, for the orders 1 to 6.
 
 // Authors:       Claude Sonnet 5.5, Claude Sonnet 5.6
 // Written:       17-December-2026
-// Last update:   23-December-2026
+// Last update:   25-December-2026
 // Reviewed:      ---
 
 // ORACLE: matrixSet/@matZonotope/expmOneParam.m
@@ -25,6 +25,7 @@
 #include "cora/sets/interval/interval.h"
 #include "cora/sets/zonotope/zonotope.h"
 #include "dynamics/linear_sys/mat_exp/private/priv_factorial.h"
+#include "dynamics/linear_sys/private/priv_float_scalars.h"
 #include "oracle_testing.h"
 #include "testing.h"
 
@@ -72,7 +73,7 @@ void aux_agree(const std::string &name, const Tensor &C, const Tensor &G, double
     const int64_t n = C.size(-1);
     std::vector<double> rp, fk;
     for (int k = 1; k <= N; ++k) {
-        rp.push_back(std::pow(r, double(k)));
+        rp.push_back(priv_float_power(k, r));
         fk.push_back(std::pow(r, double(k)) / priv_factorial(k));
     }
     const Tensor c = rnd.matrix(n, 1), g = rnd.matrix(n, 1);

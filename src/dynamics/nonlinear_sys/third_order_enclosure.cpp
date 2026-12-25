@@ -6,7 +6,7 @@
 // identically 0 is skipped (none).
 //
 // The derivatives are taken and enclosed by the rules of the proven derivatives (priv_diff,
-// priv_enclose), so an entry has its range only where f and its derivatives are defined on the
+// Expr::enclose), so an entry has its range only where f and its derivatives are defined on the
 // whole box.
 //
 // Raises Error::dimension_mismatch if x or u is no column of the system's dimension, and
@@ -90,27 +90,6 @@ void aux_third_derivatives(std::vector<Expr> &T, const std::vector<Expr> &f, int
     }
 }
 
-/// The ranges of the entries of T that are not identically 0 over the variables z, by the proven
-/// enclosure (DynExpr.encloseFloat); none for the others.
-std::vector<std::optional<Range>> aux_enclose(const std::vector<Expr> &T,
-                                              const std::vector<Range> &z) {
-    std::vector<Expr> nonzero;
-    for (const Expr &e : T) {
-        if (!e.is_zero()) {
-            nonzero.push_back(e);
-        }
-    }
-    const std::vector<Range> ranges = priv_enclose(nonzero, z);
-    priv_check_finite(ranges);
-    std::vector<std::optional<Range>> out;
-    out.reserve(T.size());
-    std::size_t next = 0;
-    for (const Expr &e : T) {
-        out.push_back(e.is_zero() ? std::nullopt : std::optional<Range>(ranges[next++]));
-    }
-    return out;
-}
-
 } // namespace
 
 
@@ -131,8 +110,10 @@ NonlinearSys::third_order_enclosure(const Range &x, const std::optional<Range> &
     const int64_t d = n_ + m_;
     // 3. the third derivatives, once
     std::call_once(third_->once, [&] { aux_third_derivatives(third_->T, f_, d); });
-    // 4. the enclosure of the nonzero ones
-    return aux_enclose(third_->T, priv_range_variables(x, u));
+    // 4. the enclosure of the nonzero ones, which must be finite
+    std::vector<std::optional<Range>> T = Expr::enclose_nonzero(third_->T, variables(x, u));
+    priv_check_finite(T);
+    return T;
 }
 
 } // namespace cora::dynamics
