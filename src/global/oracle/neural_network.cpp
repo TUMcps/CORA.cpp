@@ -1555,7 +1555,7 @@ NnReluBabRun verify_relu_bab(const NeuralNetwork &nn, const NnProperty &property
 
 NnCrownBabRun verify_crown_bab(const NeuralNetwork &nn, const NnProperty &property,
                                const NnVerifyOptions &o,
-                               const std::vector<nn::NnVerifyGuide> *guides) {
+                               const std::vector<nn::NnVerifyGuide> *guides, int64_t frontier) {
     // the network, the property and the options of crown-bab and of CROWN's bounds at the root
     std::string dtype;
     std::vector<Operand> args = aux_problem(nn, property, dtype);
@@ -1572,8 +1572,8 @@ NnCrownBabRun verify_crown_bab(const NeuralNetwork &nn, const NnProperty &proper
                              {"relu_bab_crown_iterations", o.relu_bab_crown_iterations},
                              {"relu_bab_crown_step", o.relu_bab_crown_step},
                              {"max_candidates", o.max_candidates},
-                             // the open nodes and the batches: no limit a test reaches
-                             {"frontier", int64_t(1) << 30},
+                             // the open nodes at most; the batches: no limit a test reaches
+                             {"frontier", frontier},
                              {"batches", int64_t(1) << 30},
                              {"beta1_pow", aux_powers(0.9, most)},
                              {"beta2_pow", aux_powers(0.999, most)},
@@ -1584,15 +1584,17 @@ NnCrownBabRun verify_crown_bab(const NeuralNetwork &nn, const NnProperty &proper
         args.push_back({"relu_bab_init_gens", int64_t(gens)});
     }
     if (o.affine_bab) {
-        args.insert(args.end(), {{"affine_bab", true},
-                                 {"affine_bab_slopes", o.affine_bab_slopes},
-                                 {"affine_bab_polyak", o.affine_bab_polyak},
-                                 {"affine_bab_batch", o.affine_bab_batch},
-                                 {"affine_target", o.verified_margin + numerics::kVerifiedMargin},
-                                 {"frontier_bytes", int64_t(1) << 40},
-                                 {"machine_eps", machine_eps()},
-                                 {"empty_side", numerics::kEmptySide},
-                                 {"tiny", numerics::kTiny}});
+        args.insert(args.end(),
+                    {{"affine_bab", true},
+                     {"affine_bab_slopes", o.affine_bab_slopes},
+                     {"affine_bab_polyak", o.affine_bab_polyak},
+                     {"affine_bab_batch", o.affine_bab_batch},
+                     {"affine_target", o.verified_margin + numerics::kVerifiedMargin},
+                     {"frontier_bytes",
+                      o.relu_bab_frontier_bytes > 0 ? o.relu_bab_frontier_bytes : int64_t(1) << 40},
+                     {"machine_eps", machine_eps()},
+                     {"empty_side", numerics::kEmptySide},
+                     {"tiny", numerics::kTiny}});
     }
     if (guides) {
         args.push_back({"guides", Wire(aux_guides(*guides), dtype)});
