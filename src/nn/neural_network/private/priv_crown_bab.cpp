@@ -163,7 +163,7 @@ Tensor aux_gather(const CrossingSpace &s, const std::vector<Tensor> &layers, con
         if (s.pos[k].empty()) {
             continue;
         }
-        if (k < layers.size() && layers[k].defined()) {
+        if (layers[k].defined()) {
             parts.push_back(layers[k].take(s.pos[k], -1));
         } else {
             std::vector<int64_t> shape = like.shape();
@@ -500,7 +500,7 @@ Tensor CrownBab::look_ahead(const Tensor &S, const Tensor &alpha, const Tensor &
     const Tensor pick = choose(S, b);
     const int64_t N = S.shape()[0], U = space_.U;
     const int64_t k = std::min<int64_t>(o_.fsb, U);
-    if (k <= 1 || N == 0) {
+    if (k <= 1) {
         return pick;
     }
     const Tensor hot = aux_onehot(b.best.argmax(1), K_).expand_dims(-1);
@@ -538,9 +538,6 @@ Tensor CrownBab::look_ahead(const Tensor &S, const Tensor &alpha, const Tensor &
 
 Tensor CrownBab::branch(const Tensor &S, const Tensor &alpha, const Tensor &beta, const Bounded &b,
                         int64_t batch) const {
-    if (std::min<int64_t>(o_.fsb, space_.U) <= 1) {
-        return choose(S, b);
-    }
     try {
         priv_oom_site("crown_bab_look_ahead");
         return look_ahead(S, alpha, beta, b, batch);

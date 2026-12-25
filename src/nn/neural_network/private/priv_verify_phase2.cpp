@@ -1036,7 +1036,7 @@ void ConZonotopeBounding::aux_relu_bab_slots(NnProblem &problem, const Tensor &x
     }
 
     // 21. the deadline of the net
-    net_->deadline = std::min(deadline_, problem.deadline);
+    net_->deadline = deadline_;
 }
 
 std::unique_ptr<ZonoNet> ConZonotopeBounding::aux_root_net(double gens,
@@ -1174,7 +1174,7 @@ void ConZonotopeBounding::aux_relu_bab_crown(const Tensor &xi, const Tensor &ri,
         std::count(net.activations.begin(), net.activations.end(), Activation::product) > 0;
 
     // 8. their planes, where the time of a round ruled them out
-    if (products && o_.crown_product_steps > 0 && o_.relu_bab_crown_rounds > 0 && !planes_) {
+    if (products && o_.crown_product_steps > 0 && !planes_) {
         stats["fallback_product_planes"] += 1;
     }
 

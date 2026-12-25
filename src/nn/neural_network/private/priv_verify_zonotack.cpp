@@ -328,7 +328,7 @@ std::string ConZonotopeBounding::branch_and_bound(NnProblem &problem, double dea
                                                   std::map<std::string, double> &stats,
                                                   AttackResult &found) {
     deadline_ = deadline;
-    net_->deadline = std::min(deadline, problem.deadline);
+    net_->deadline = deadline;
     found_ = &found;
     stats_ = &stats;
     if (ZonotackTrace *trace = priv_zonotack_trace()) {
