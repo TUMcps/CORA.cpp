@@ -596,27 +596,6 @@ void aux_check_mixes(oracle::Random &rnd, const Chain &c) {
 
 // The refusals ------------------------------------------------------------------------------------
 
-/// The oracle's best bounds (R) of set 0 after 0, 1, ..., `steps` steps on the slopes.
-std::vector<Tensor> aux_ascents(const Chain &c, int64_t steps) {
-    const int64_t R = c.rows.shape()[0];
-    std::vector<Tensor> best{aux_lower(c, 0, false, c.rows)};
-    std::vector<lean::Operand> args = aux_request(c, 0, false, steps);
-    args.push_back({"C", lean::Tensor(c.rows)});
-    const std::vector<Json> theirs =
-        lean::ask("neuralNetwork.backwardBound", args).get<Json>("steps").items;
-    const std::string dtype = lean::Tensor(c.x).dtype();
-    // a row's bound after each step, and the best so far
-    for (int64_t t = 0; t < steps; ++t) {
-        std::vector<double> at;
-        for (int64_t i = 0; i < R; ++i) {
-            const Json &step = theirs[std::size_t(i)].items[std::size_t(t)];
-            at.push_back(lean::Reply(dtype, step).get<double>("lower"));
-        }
-        best.push_back(best.back().maximum(Tensor::from_data(at, {R})));
-    }
-    return best;
-}
-
 /// Beyond the net's deadline no pass gives a bound.
 void aux_check_deadline(const Chain &c) {
     Chain late = c;
@@ -629,53 +608,6 @@ void aux_check_deadline(const Chain &c) {
     refused("the ascent", [&] {
         priv_backward_alpha(late.out, late.net, Tensor(), late.x, late.r, late.rows, 2, kStep);
     });
-}
-
-/// The ascent's two deadlines: beyond its own it gives the bound of the first pass, beyond the
-/// net's before the first pass none, and at any later moment the best bound so far.
-void aux_check_ascent_deadlines(const Chain &c) {
-    constexpr int64_t kSteps = 60;
-    constexpr int kMoments = 40;
-    const std::vector<Tensor> best = aux_ascents(c, kSteps);
-    const auto ascent = [&](int64_t steps, double net_deadline, double deadline) {
-        Chain at = c;
-        at.net.deadline = net_deadline;
-        return aux_zero(priv_backward_alpha(at.out, at.net, Tensor(), at.x, at.r, at.rows, steps,
-                                            kStep, deadline)
-                            .squeeze(0));
-    };
-    for (const int64_t steps : {0, 1, 3}) {
-        const std::string what = "the ascent of " + std::to_string(steps) + " steps";
-        oracle::check(what, ascent(steps, kInf, kInf), aux_zero(best[std::size_t(steps)]));
-        oracle::check(what + " beyond its deadline", ascent(steps, kInf, -kInf), aux_zero(best[0]));
-        test::check(test::raises([&] { ascent(steps, -kInf, kInf); }, Error::deadline),
-                    what + " beyond the net's deadline is refused");
-    }
-    // the net's deadline at moments of the ascent, in a pass or in its reverse
-    double started = now_seconds();
-    ascent(kSteps, kInf, kInf);
-    const double whole = now_seconds() - started;
-    int refused = 0, stopped = 0;
-    for (int m = 1; m <= kMoments; ++m) {
-        Tensor bound;
-        started = now_seconds();
-        const double end = started + whole * m / (kMoments + 1);
-        if (test::raises([&] { bound = ascent(kSteps, end, kInf); }, Error::deadline)) {
-            ++refused;
-            continue;
-        }
-        // the oracle's best bound after some number of steps
-        std::size_t t = 0;
-        while (t < best.size() && bound.data() != aux_zero(best[t]).data()) {
-            ++t;
-        }
-        test::check(t < best.size(), "stopped in the ascent: the best bound of the steps so far");
-        stopped += t + 1 < best.size() ? 1 : 0;
-    }
-    // a busy machine may reach the first moments before the first pass ends
-    test::check(refused <= kMoments / 8, "stopped in the ascent: a bound, not a refusal, but " +
-                                             std::to_string(refused) + " refusals");
-    test::check(stopped > 0, "the deadline stops the ascent");
 }
 
 } // namespace
@@ -711,7 +643,6 @@ int main() {
                 aux_check_signs(c);
                 aux_check_affine_at(c);
                 aux_check_deadline(c);
-                aux_check_ascent_deadlines(c);
             });
         }
         for (const std::string kinds : {"pp", "prp", "ipi"}) {

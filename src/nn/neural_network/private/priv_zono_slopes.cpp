@@ -145,12 +145,12 @@ Tensor priv_backward_alpha(const ZonoPropagation &out, const ZonoNet &net, const
         acc.back() = lam0;
         Tensor constant = x.zeros_like({B, R});
         for (std::size_t k = net.W.size(); k-- > 0;) {
-            // late: the best bound so far, none before the first pass
-            if (best.defined() && now_seconds() >= std::min(deadline, net.deadline)) {
-                // the best bound
+            // late: the best bound so far, none before the end of the first pass
+            if (!best.defined()) {
+                check_deadline(net.deadline);
+            } else if (now_seconds() >= std::min(deadline, net.deadline)) {
                 return best;
             }
-            check_deadline(net.deadline);
             Tensor lam = std::move(acc[k + 1]);
             if (net.activations[k] != Activation::identity) {
                 const Lines &L = lines[k];
