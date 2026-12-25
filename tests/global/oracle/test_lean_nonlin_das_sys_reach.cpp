@@ -4,11 +4,12 @@
 // the points and matrices that CORA.cpp proposed for its steps, the relation of the first one and
 // the same start set, it computes the sets over and at the end of every step, the algebraic
 // variables of both, the boxes and the two bounds. NonlinDASys::init_reach, post and reach are
-// those steps bit for bit.
+// those steps bit for bit. A decomposition is taken or refused as by the oracle's
+// nonlinDASys.checkDecomposition.
 
 // Authors:       Claude Sonnet 5.6
 // Written:       23-December-2026
-// Last update:   ---
+// Last update:   25-December-2026
 // Reviewed:      ---
 
 // CORA authors: Matthias Althoff, Mark Wetzlinger
@@ -292,6 +293,73 @@ System flow_system() {
     });
 }
 
+/// Whether CORA.cpp takes the decomposition: its check raises before anything is computed.
+bool aux_taken(const DaeDecomposition &dec) {
+    const System s = input_system();
+    ReachProblem<> problem;
+    problem.initial_set = Zonotope(Tensor::from_data({0.3, 0.5}, {2}),
+                                   Tensor::from_data({0.02, 0.0, 0.0, 0.01}, {2, 2}));
+    problem.y0_guess = Tensor::from_data({0.2, 0.1}, {2});
+    problem.input_set =
+        Zonotope(Tensor::from_data({0.1}, {1}), Tensor::from_data({0.02}, {1, 1}));
+    problem.input = Tensor::from_data({0.25}, {1});
+    problem.t_final = 0.01;
+    try {
+        s.sys.init_reach(problem, alg::DaeLinearization{.time_step = 0.01}, &dec);
+    } catch (const std::exception &error) {
+        const std::string what = error.what();
+        return what.find("owned by no subsystem") == std::string::npos &&
+               what.find("needs subsystems") == std::string::npos;
+    }
+    return true;
+}
+
+/// The check of a decomposition is the oracle's (nonlinDASys.checkDecomposition): the same
+/// selections are taken and refused (the wire carries no NaN and no infinity).
+void aux_check_decomposition() {
+    // one equation per subsystem; the selections X of the states and Y of the constraints are given
+    const System part = aux_system(1, 1, 1, [](const Vars &x, const Vars &y, const Vars &u) {
+        return std::pair{Vars{y[0]}, Vars{y[0] - x[0] * u[0]}};
+    });
+    const auto compare = [&](const std::string &what, const std::vector<std::vector<double>> &X,
+                             const std::vector<std::vector<double>> &Y) {
+        DaeDecomposition dec{{}, Tensor::zeros({1})};
+        Json subsystems = Json::array();
+        for (std::size_t i = 0; i < X.size(); ++i) {
+            const Tensor Xi = aux_matrix(X[i], 1, 2), Yi = aux_matrix(Y[i], 1, 2),
+                         Uv = aux_matrix({0.0}, 1, 1), Uy = aux_matrix({0.0, 1.0}, 1, 2),
+                         Uu = aux_matrix({0.0}, 1, 1);
+            dec.subsystems.push_back({part.sys, Xi, Yi, Uv, Uy, Uu});
+            subsystems.push(Json::object()
+                                .set("X", aux_wire(Xi))
+                                .set("Y", aux_wire(Yi))
+                                .set("Uv", aux_wire(Uv))
+                                .set("Uy", aux_wire(Uy))
+                                .set("Uu", aux_wire(Uu)));
+        }
+        const Json request =
+            Json::object()
+                .set("op", "nonlinDASys.checkDecomposition")
+                .set("dtype", cora::lean::dtype())
+                .set("n", int64_t(2))
+                .set("p", int64_t(2))
+                .set("m", int64_t(1))
+                .set("decomposition", Json::object()
+                                          .set("vGen", aux_wire(aux_column({0.0})))
+                                          .set("subsystems", std::move(subsystems)));
+        const cora::lean::Reply reply{cora::lean::dtype(), cora::lean::call(request)};
+        test::check(aux_taken(dec) == reply.get<bool>("accepted"), what);
+    };
+    const std::vector<std::vector<double>> own{{1.0, 0.0}, {0.0, 1.0}};
+    compare("each owns one", own, own);
+    compare("negative and tiny entries", {{-1.0, 0.0}, {0.0, 0x1p-1074}}, own);
+    compare("one owns both", {{1.0, 1.0}}, {{0.5, -0.5}});
+    compare("a state unowned", {{1.0, 0.0}, {1.0, -0.0}}, own);
+    compare("a constraint unowned", own, {{0.0, 1.0}, {0.0, 1.0}});
+    compare("the first constraint unowned", own, {{-0.0, 1.0}, {0.0, 2.0}});
+    compare("no subsystem", {}, {});
+}
+
 } // namespace
 
 
@@ -301,6 +369,8 @@ int main() {
     if (!oracle::available()) {
         return 0;
     }
+    oracle::run("nonlinDASys.checkDecomposition",
+                [](oracle::Random &) { aux_check_decomposition(); });
     oracle::run("nonlinDASys.reach", [](oracle::Random &) {
         aux_compare("square", square_system(),
                     Zonotope(Tensor::from_data({0.4}, {1}),
