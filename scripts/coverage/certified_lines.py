@@ -55,7 +55,7 @@ import coverage as cov  # noqa: E402
 REPO = HERE.parents[1]
 DATA = "certified-lines.json"
 VERDICTS = ("K", "B", "G", "S")
-# linear and hybrid systems; nonlinear systems; sets and programs; networks; an independent sample
+# linear and hybrid systems, nonlinear systems, sets and programs, networks, an independent random sample
 LISTS = ("A", "B", "C", "nn", "fresh")
 
 
