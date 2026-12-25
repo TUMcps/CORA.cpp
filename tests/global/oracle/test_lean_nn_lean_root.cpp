@@ -7,7 +7,8 @@
 // neuralNetwork.rootCheck: at a margin of zero the check proves nothing, at the next number above
 // zero it answers "unsat". With several boxes and polytopes every row of every box is compared, and
 // one polytope that does not hold keeps the check from proving the property. A box that is a point
-// has no generator and is left to the search. Not served: slots limited by the memory.
+// has no generator and is left to the search, as one whose generators do not fit the memory. Not
+// served: slots limited by the memory.
 
 // Authors:       Claude Opus 5.6
 // Written:       23-December-2026
@@ -40,13 +41,18 @@ using namespace cora::nn;
 
 namespace {
 
-/// verify with the first check, which alone can prove: no iteration of the search follows.
-NnVerifyResult aux_first_check(const NeuralNetwork &nn, const NnProperty &p) {
+/// The options of the first check, which alone can prove: no iteration of the search follows.
+NnVerifyOptions aux_first_options() {
     NnVerifyOptions o = aux_options();
     o.lean_root_check = true;
     o.verified_margin = 0.0;
     o.max_verif_iter = 1;
-    return nn.verify(p, 1e6, o);
+    return o;
+}
+
+/// verify with the first check.
+NnVerifyResult aux_first_check(const NeuralNetwork &nn, const NnProperty &p) {
+    return nn.verify(p, 1e6, aux_first_options());
 }
 
 /// The property with the first `fixed` inputs at their center.
@@ -222,6 +228,40 @@ void aux_check_net(oracle::Random &rnd, const std::string &what, const NeuralNet
                 what + ": a point is left to the search");
 }
 
+/// The first check at a memory of its generators, 2 times 8 bytes per moved input and neuron of the
+/// widest layer: it runs with the oracle's margin, and with one byte less the search is left alone.
+void aux_check_memory(oracle::Random &rnd) {
+    // as many neurons as inputs: every error has its slot at this memory too
+    const int64_t n = 4;
+    const NeuralNetwork nn = aux_net(rnd, {n, n, 2}, 0.8);
+    for (const double offset : {-20.0, 20.0}) {
+        for (int64_t fixed = 0; fixed < n; ++fixed) {
+            const NnProperty p = aux_fix(aux_property(rnd, n, 2, 1, 0.25, 1, offset), fixed);
+            const std::string what = "memory, offset " + std::to_string(offset) + ", fixed " +
+                                     std::to_string(fixed) + ": ";
+            const int64_t bytes = 8 * 2 * (n - fixed) * n;
+            for (const int64_t less : {0, 1}) {
+                NnVerifyOptions o = aux_first_options();
+                o.batch_memory_budget = 4 * (bytes - less);
+                const NnVerifyResult r = nn.verify(p, 1e6, o);
+                // it ran or was left out, and proved only what holds
+                test::check(int64_t(r.stats.count("lean_root_margin")) == 1 - less,
+                            what + "the check runs exactly where its generators fit");
+                test::check(int64_t(r.stats.count("fallback_lean_root")) == less,
+                            what + "a check left out is counted");
+                test::check((r.stats.count("lean_root_verified") > 0) == (less == 0 && offset < 0),
+                            what + "only a check that ran proves");
+                test::check(offset < 0 || r.status != "unsat", what + "a broken property is open");
+                if (less == 0 && fixed == 0) {
+                    oracle::check(what + "margin",
+                                  Tensor::like(p.lo, {r.stats.at("lean_root_margin")}, {1, 1}),
+                                  aux_oracle_margins(nn, p));
+                }
+            }
+        }
+    }
+}
+
 } // namespace
 
 
@@ -245,6 +285,7 @@ int main() {
         each(rnd, [&](const std::string &what, const NeuralNetwork &nn) {
             aux_check_net(rnd, what, nn);
         });
+        aux_check_memory(rnd);
     });
     // the verdicts at the edge
     oracle::run("neuralNetwork.rootCheck", [&](oracle::Random &rnd) {
