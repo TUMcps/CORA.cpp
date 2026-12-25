@@ -8,6 +8,7 @@
 // Error::out_of_domain unless f is twice differentiable on the whole box: a divisor and the base of
 // a negative power exclude 0, the argument of log, sqrt and a real power below 2 is above 0, that
 // of asin, acos and atanh lies in (-1, 1), that of acosh is above 1, and tan has no pole.
+// Raises Error::reach_set_explosion where a second derivative overflows over the box.
 //
 // Syntax:
 //           H = sys.hessian_enclosure(x);
@@ -63,8 +64,10 @@ NonlinearSys::hessian_enclosure(const Range &x, const std::optional<Range> &u) c
 
     // 1. f must be twice differentiable on the whole box
     priv_check_twice_derivable(*this, x, u);
-    // 2. the enclosure of the nonzero Hessian entries
-    return Expr::enclose_nonzero(hessian_, variables(x, u));
+    // 2. the enclosure of the nonzero Hessian entries, which must be finite
+    std::vector<std::optional<Range>> H = Expr::enclose_nonzero(hessian_, variables(x, u));
+    priv_check_finite(H);
+    return H;
 }
 
 } // namespace cora::dynamics
