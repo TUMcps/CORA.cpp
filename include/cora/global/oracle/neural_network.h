@@ -344,6 +344,30 @@ bool is_counterexample(const std::vector<NnGraphLayer> &layers, const cora::Tens
                        const cora::Tensor &lo, const cora::Tensor &hi, const cora::Tensor &A,
                        const cora::Tensor &b, int64_t K, const std::vector<int64_t> &cases);
 
+/// The answer of one step of verify: "sat" with a point x (n), "unsat" or "unknown".
+struct NnAnswer {
+    /// The answer.
+    std::string status = "unknown";
+    /// The point of "sat".
+    cora::Tensor x = {};
+};
+
+/// One step of verify: its answer, or the answers of the chunks of cases that it goes through.
+struct NnStep {
+    /// The answer of a step without chunks.
+    NnAnswer answer;
+    /// The cases of every chunk and its answer.
+    std::vector<std::pair<std::vector<int64_t>, NnAnswer>> chunks = {};
+    /// Whether the step goes through chunks, also through none.
+    bool chunked = false;
+};
+
+/// neuralNetwork.combineVerdicts: verify's verdict from the answers of its steps in their order,
+/// for "sat" with the point that was checked; the property as for is_counterexample.
+NnAnswer combine_verdicts(const std::vector<NnGraphLayer> &layers, const std::vector<NnStep> &steps,
+                          const cora::Tensor &lo, const cora::Tensor &hi, const cora::Tensor &A,
+                          const cora::Tensor &b, int64_t K, const std::vector<int64_t> &cases);
+
 /// The boxes and the chunks that verify takes for the cases of a property.
 struct NnCases {
     /// The boxes of the bounds (C, n): each end with its nearest binary32 number.

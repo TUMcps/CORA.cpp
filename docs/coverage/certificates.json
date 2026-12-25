@@ -9746,6 +9746,32 @@
     "nn/neuralNetwork/castWeights"
    ]
   },
+  "neuralNetwork.combineVerdicts": {
+   "handler": "src/CORALean/Examples/Oracle/Ops/NnOps.lean: handleNeuralNetworkOp",
+   "lean": [
+    "Float.NamedNet.combineVerdicts",
+    "Float.SetBasedNet.chunksVerdict"
+   ],
+   "theorems": [
+    {
+     "name": "CORALean.Float.NamedNet.combineVerdicts_sound",
+     "states": "sound verdict"
+    },
+    {
+     "name": "CORALean.Float.SetBasedNet.chunksVerdict_verified",
+     "states": "states the result"
+    }
+   ],
+   "status": "proven",
+   "note": "the handler runs `Float.NamedNet.combineVerdicts` on the answers of the steps, a step of chunks joined by `Float.SetBasedNet.chunksVerdict`; `Float.NamedNet.combineVerdicts_sound`: `sat` comes with a point in the box of a case whose exact output lies in a polytope of that case, and `unsat` holds if every step that answered it proved it; `Float.SetBasedNet.chunksVerdict_verified`: the same for the chunks",
+   "tests": [
+    "tests/global/oracle/test_lean_nn_verify_verdicts.cpp"
+   ],
+   "rows": [
+    "coracpp/neuralNetwork/verify_case_chunks",
+    "nn/neuralNetwork/verify"
+   ]
+  },
   "neuralNetwork.computeFGSMAttack": {
    "handler": "src/CORALean/Examples/Oracle/Ops/NnOps.lean: handleNeuralNetworkOp",
    "lean": [
@@ -25778,6 +25804,26 @@
     "coracpp/neuralNetwork/verify_loop": {
      "ops": [
       "neuralNetwork.isCounterexample"
+     ],
+     "certified": true
+    }
+   }
+  },
+  "tests/global/oracle/test_lean_nn_verify_verdicts.cpp": {
+   "ops": [
+    "neuralNetwork.combineVerdicts"
+   ],
+   "certified": true,
+   "rows": {
+    "coracpp/neuralNetwork/verify_case_chunks": {
+     "ops": [
+      "neuralNetwork.combineVerdicts"
+     ],
+     "certified": true
+    },
+    "nn/neuralNetwork/verify": {
+     "ops": [
+      "neuralNetwork.combineVerdicts"
      ],
      "certified": true
     }
