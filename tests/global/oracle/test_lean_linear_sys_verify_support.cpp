@@ -196,7 +196,13 @@ void aux_verify(const std::string &name, const Tensor &A, const std::optional<Te
     // the oracle gets the weight where verify took it, and lists the passes of that run alone
     const bool took_weight =
         std::any_of(passes.begin(), passes.end(), [](const auto &pass) { return pass.weighted; });
-    std::erase_if(passes, [&](const auto &pass) { return pass.weighted != took_weight; });
+    std::vector<VerifySupportPassRecord> plain;
+    if (took_weight) {
+        // the passes before the run with a weight are those of the oracle's run without one
+        std::copy_if(passes.begin(), passes.end(), std::back_inserter(plain),
+                     [](const auto &pass) { return !pass.weighted; });
+        std::erase_if(passes, [](const auto &pass) { return !pass.weighted; });
+    }
     std::vector<lean::VerifyGrowthCandidate> growth;
     if (weighted && took_weight) {
         growth = aux_weight(name, sys, Cs, t_final);
@@ -206,6 +212,13 @@ void aux_verify(const std::string &name, const Tensor &A, const std::optional<Te
         Tensor::from_data(Cs, {S, p}), Tensor::from_data(d, {S, 1}), t_final,
         numerics::kMinTimeStep, kFuel, U, growth, grid, true);
     aux_same_passes(name, passes, theirs.trace);
+    if (!plain.empty()) {
+        const lean::VerifySupportRun before = lean::LinearSys(A, B, C).verify_support_func(
+            R0.center().expand_dims(-1), R0.generators().matrix_transpose(),
+            Tensor::from_data(Cs, {S, p}), Tensor::from_data(d, {S, 1}), t_final,
+            numerics::kMinTimeStep, static_cast<int64_t>(plain.size()), U, {}, grid, true);
+        aux_same_passes(name + " unweighted", plain, before.trace);
+    }
     // the verdict and the passes
     test::oracle::check(name + " verified", mine.verified, theirs.verified);
     test::oracle::check(name + " falsified", mine.falsification.has_value(), theirs.falsified);
