@@ -47,6 +47,7 @@
 #include <vector>
 
 namespace cora::lean {
+// Locations ---------------------------------------------------------------------------------------
 
 /// The flow of a location: x' = A x + B u + c, u in U (B, c and U are optional).
 struct Flow {
@@ -127,6 +128,9 @@ struct Location {
                                                    int64_t guard_order, int64_t fm_passes,
                                                    const std::string &box = "fm");
 };
+
+
+// Guard cuts and transitions ----------------------------------------------------------------------
 
 /// The member of one basis of a guard cut: the box of the cut in the basis and the zonotope.
 struct GuardCutMember {
