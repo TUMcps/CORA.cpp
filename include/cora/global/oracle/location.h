@@ -18,9 +18,9 @@
 //
 // See also: lean/zonotope.h, lean/polytope.h, dynamics/hybrid_automaton/location/location.h
 
-// Authors:       Claude Sonnet 5.5
+// Authors:       Claude Sonnet 5.5, Claude Opus 5.6
 // Written:       09-November-2026
-// Last update:   ---
+// Last update:   25-December-2026
 // Reviewed:      ---
 
 // CORA.cpp only: the wrapper of the oracle, CORA has no such class
@@ -30,6 +30,7 @@
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/dynamics/hybrid_automaton/algorithms/guard_intersect.h"
+#include "cora/dynamics/hybrid_automaton/region.h"
 #include "cora/dynamics/nonlinear_sys/nonlinear_sys.h"
 #include "cora/global/oracle/request.h"
 #include "cora/global/oracle/zono_bundle.h"
@@ -83,13 +84,16 @@ struct Location {
     static std::vector<int64_t> check_flow(const Flow &flow, const cora::Tensor &normal, double d,
                                            const std::vector<cora::sets::Zonotope> &R);
 
+    /// A guard or an invariant of n states on the wire: a polytope, or the constraints of a level
+    /// set (without an element type).
+    static Wire region(const cora::dynamics::Region &region, int64_t n);
+
     /// Per set of R, whether no stay of positive length leaves through the guard of a location with
-    /// the flow of sys (`location.guardInward`); the sets split `split` times.
-    static std::vector<bool> guard_inward(const cora::dynamics::NonlinearSys &sys,
-                                          const cora::sets::Polytope &invariant,
-                                          const cora::sets::Polytope &guard,
-                                          const std::vector<cora::sets::Zonotope> &R,
-                                          int64_t split = 0);
+    /// the flow of sys and the input set U (`location.guardInward`); the sets split `split` times.
+    static std::vector<bool>
+    guard_inward(const cora::dynamics::NonlinearSys &sys, const cora::dynamics::Region &invariant,
+                 const cora::dynamics::Region &guard, const std::vector<cora::sets::Zonotope> &R,
+                 int64_t split = 0, const std::optional<cora::sets::Zonotope> &U = {});
 
     /// The normal of the guard hyperplane normal'x = d out of the invariant and its offset
     /// (`location.guardOrient`); none where neither side is certified.

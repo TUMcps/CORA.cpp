@@ -24,6 +24,8 @@
 
 #include "../../../examples/cpp/benchmarks/benchmark_rendezvous_model.h"
 #include "cora/dynamics/algorithms.h"
+#include "cora/dynamics/dynamics/algorithms/common_options.h"
+#include "cora/dynamics/dynamics/algorithms/steps.h"
 #include "cora/dynamics/dynamics/cont_dynamics.h"
 #include "cora/dynamics/hybrid_automaton/hybrid_automaton.h"
 #include "cora/dynamics/hybrid_automaton/linear_reset/linear_reset.h"
@@ -38,6 +40,7 @@
 #include "cora/sets/zono_bundle/zono_bundle.h"
 #include "cora/sets/zonotope/zonotope.h"
 #include "cora/specification/specification.h"
+#include "cora/specification/stl.h"
 #include "dynamics/hybrid_automaton/private/priv_sound_reach.h"
 #include "dynamics/linear_sys/private/priv_krylov.h"
 #include "oracle_testing.h"
@@ -48,6 +51,7 @@
 #include <iostream>
 #include <optional>
 #include <string>
+#include <tuple>
 #include <utility>
 #include <variant>
 #include <vector>
@@ -56,6 +60,10 @@ using namespace cora;
 using namespace cora::sets;
 using namespace cora::dynamics;
 using cora::specification::Specification;
+using cora::specification::Stl;
+using cora::specification::StlCmp;
+using cora::specification::StlExpr;
+using cora::specification::StlInterval;
 using cora::tensor::Expr;
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
@@ -540,6 +548,121 @@ void nonlinear_verdicts(Seen &seen) {
                 {{Specification::safe_set(aux_region({1, 0}, {1.25})), {1}}}, false, seen);
 }
 
+
+// The instant jumps and the visits that stop ------------------------------------------------------
+
+/// x' = 0 from x1 = x0 in "a", which jumps to `target` with x1 + by; "b" stays. The guard is that
+/// of CORA.cpp's instant jump (the whole space), or the halfspace x1 <= 1000 that every set meets.
+HybridAutomaton aux_jumping(double by, int64_t target, bool instant) {
+    const LinearSys still(Tensor::zeros({2, 2}), Tensor::zeros({2, 1}));
+    const Polytope full = Polytope::inf(2), guard = instant ? full : aux_region({1, 0}, {1000.0});
+    return HybridAutomaton(
+        "jumping",
+        {Location("a", full, {Transition(guard, aux_reset(Tensor::eye(2), {by, 0.0}), target)},
+                  still, aux_vec({0.0, 0.0})),
+         Location("b", full, {}, still, aux_vec({0.0, 0.0}))});
+}
+
+/// The verdict on instant jumps, by reach and by the formula on its sets, against the oracle's on
+/// the automaton that may jump at every time, whose runs include them.
+void instant_jumps(Seen &seen) {
+    const alg::HybridStandard alg{.time_step = {0.5},
+                                  .flow = {aux_steps(4)},
+                                  .guard_intersect =
+                                      alg::NondetGuard{{alg::Enclose::box}, alg::CutBox::fm, 4}};
+    const Polytope low = aux_region({1, 0}, {5.0});
+    const std::vector<HybridSpecification> specs{{Specification::safe_set(low)}};
+    const Stl always = Stl::compare(StlCmp::lt, StlExpr::variables("x", 2)[0], StlExpr(5.0))
+                           .globally(StlInterval(0.0, 1.0));
+    struct Case {
+        std::string name;
+        double x0, by;
+        int64_t target;
+        bool expected;
+    };
+    // a livelock is an endless queue of the oracle, cut by its fuel: no verdict of the jumps
+    for (const Case &c : {Case{"between safe sets", 0.0, 1.0, 1, true},
+                          Case{"from an unsafe set", 10.0, -10.0, 1, false},
+                          Case{"into an unsafe set", 0.0, 10.0, 1, false},
+                          Case{"a livelock", 0.0, 0.0, 0, false}}) {
+        const HybridReachProblem problem{
+            .initial_set = Zonotope(aux_vec({c.x0, 0.0}), Tensor::eye(2) * 0.125), .t_final = 1.0};
+        const HybridAutomaton may = aux_jumping(c.by, c.target, false);
+        const auto [weights, speed] = aux_choices(may, problem, alg);
+        const bool theirs =
+            lean::HybridAutomaton::verified_sound(may, problem, alg, specs, weights, speed, 20);
+        const HybridAutomaton must = aux_jumping(c.by, c.target, true);
+        test::oracle::check("instant jump " + c.name + " verified",
+                            int64_t(must.reach(problem, alg, specs).verified), int64_t(theirs));
+        test::check(theirs == c.expected, "instant jump " + c.name + ": the expected verdict");
+        // the sets of a livelock end at its instant, which is no run for a formula
+        if (c.target == 1) {
+            test::check(always.model_check_reach_set(must.reach(problem, alg).branches) == theirs,
+                        "instant jump " + c.name + ": the formula on the sets");
+        }
+        ++seen.runs;
+    }
+}
+
+/// The first steps of alg::Standard: a flow of one's own that ends before the horizon.
+struct FirstSteps {
+    alg::Steps<> steps;
+    int left;
+
+    Zonotope initial() const { return steps.initial(); }
+
+    std::optional<alg::Step<>> next() { return left-- > 0 ? steps.next() : std::nullopt; }
+};
+
+struct FirstStepsFlow {
+    double time_step = 0; ///< the step size, that of the location
+    int count = 1;        ///< the number of steps
+
+    static constexpr const char *name = "first_steps";
+
+    static constexpr auto fields() {
+        return std::make_tuple(
+            field("time_step", &FirstStepsFlow::time_step, alg::options::time_step));
+    }
+
+    alg::Steps<> start(const LinearSys &sys, const ReachProblem<> &problem) const {
+        const alg::Standard all{.time_step = time_step, .taylor_terms = 4, .zonotope_order = 20};
+        return alg::Steps<>(FirstSteps{all.start(sys, problem), count});
+    }
+};
+
+/// A flow that ends before the horizon shows no more than the oracle's, which goes on: x1' = 1 from
+/// 0 reaches 1.5 after the third of eight steps. It is unsafe there, or in the location it jumps
+/// to.
+void stopped_visits(Seen &seen) {
+    const LinearSys still(Tensor::zeros({2, 2}), Tensor::zeros({2, 1}));
+    const Transition jump(aux_region({}, {}, {1, 0}, {1.5}), aux_reset(Tensor::eye(2), {0.0, 0.0}),
+                          1);
+    const HybridAutomaton HA("clock",
+                             {Location("a", Polytope::inf(2), {jump}, still, aux_vec({1.0, 0.0})),
+                              Location("b", Polytope::inf(2), {}, still, aux_vec({0.0, 0.0}))});
+    const HybridReachProblem problem{
+        .initial_set = Zonotope(aux_vec({0.0, 0.0}), Tensor::eye(2) * 0.125), .t_final = 2.0};
+    const alg::HybridStandard all{.time_step = {0.25}, .flow = {aux_steps(4)}};
+    // the same steps, but the first three alone
+    alg::HybridStandard first = all;
+    first.flow = {FirstStepsFlow{.count = 3}};
+    const auto [weights, speed] = aux_choices(HA, problem, all);
+    const Specification late = Specification::unsafe_set(aux_region({-1, 0}, {-1.5}));
+    for (const int64_t location : {0, 1}) {
+        const std::vector<HybridSpecification> specs{{late, {location}}};
+        const std::string name = "a visit that stops, unsafe in " + std::to_string(location);
+        const bool theirs =
+            lean::HybridAutomaton::verified_sound(HA, problem, all, specs, weights, speed);
+        test::oracle::check(name, int64_t(HA.reach(problem, first, specs).verified),
+                            int64_t(theirs));
+        // the whole run reaches the sets of both locations
+        test::check(HA.reach(problem, all, specs).verified == theirs && !theirs,
+                    name + ": and the whole run");
+        ++seen.runs;
+    }
+}
+
 } // namespace
 
 
@@ -561,6 +684,8 @@ int main() {
         verdicts(seen);
         unsafe_by_rows(seen);
         bundle_verdicts(rnd, seen);
+        instant_jumps(seen);
+        stopped_visits(seen);
         // what the runs contained
         test::check(seen.bundles > 0 && seen.weights > 0 && seen.late > 0,
                     "bundles, weights and uncertain start times");

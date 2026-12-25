@@ -26,7 +26,7 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.6
 // Written:       12-November-2026
-// Last update:   22-December-2026
+// Last update:   25-December-2026
 // Reviewed:      ---
 
 // CORA.cpp only: the wrapper of the oracle, CORA has no such class
@@ -205,29 +205,17 @@ Wire aux_expr_location(const cora::dynamics::NonlinearSys &sys, const HybridLoca
     return {std::move(json), invariant.dtype};
 }
 
-/// A guard or an invariant: a polytope, or the constraints of a level set.
-Json aux_region(const cora::dynamics::Region &region, int64_t n, std::string &dtype) {
-    if (const auto *P = std::get_if<cora::sets::Polytope>(&region)) {
-        const Wire w = Polytope(*P);
-        dtype = w.dtype;
-        return w.json;
-    }
-    const auto &G = std::get<cora::sets::LevelSet>(region);
-    Json constraints = Json::array();
-    for (std::size_t i = 0; i < G.equations().size(); ++i) {
-        Json c = Json::object();
-        c.set("f", Json::parse(G.equations()[i].to_json(
-                       int(n), [](double x) { return Tensor::encode(x); })))
-            .set("op", Json(G.comp_ops()[i] == cora::sets::CompOp::eq ? "eq" : "le"));
-        constraints.push(std::move(c));
-    }
-    Json out = Json::object();
-    out.set("constraints", std::move(constraints));
-    return out;
-}
-
 
 // A location of the reach over polynomial zonotopes -----------------------------------------------
+
+/// A guard or an invariant; a polytope gives the element type.
+Json aux_region(const cora::dynamics::Region &region, int64_t n, std::string &dtype) {
+    const Wire w = Location::region(region, n);
+    if (!w.dtype.empty()) {
+        dtype = w.dtype;
+    }
+    return w.json;
+}
 
 /// A location of the reach over polynomial zonotopes.
 Json aux_region_location(const cora::dynamics::Location &loc,

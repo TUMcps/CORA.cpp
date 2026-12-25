@@ -124,7 +124,7 @@ bool aux_is_partial(ExprOp op, int exponent) {
 struct Collector {
     std::vector<PartialOperation> found;
     std::unordered_map<const void *, bool> seen;
-    bool rounded = false, slope = false, divides = false; // as ProvenModel
+    bool slope = false, divides = false; // as ProvenModel
 
     bool visit(const Expr &e) {
         const auto done = seen.find(e.id());
@@ -142,8 +142,6 @@ struct Collector {
             divides = divides || divisor;
             const bool by_constant = divisor && v.b.view().op == ExprOp::constant &&
                                      aux_away_from_zero(v.b.view().value, v.b.view().value, 1);
-            rounded = rounded || (v.op == ExprOp::rpow && v.value == 0.5) ||
-                      (v.op == ExprOp::pow && std::abs(v.index) >= 4);
             slope = slope || (v.op == ExprOp::rpow && v.value == 0.5);
             if (aux_is_partial(v.op, v.index) && !by_constant) {
                 const bool smooth = v.op == ExprOp::rpow && v.value > 2;
@@ -230,8 +228,7 @@ ProvenModel aux_collect(const std::vector<Expr> &f, const std::vector<Expr> &jac
     for (const Expr &e : f) {
         collect.visit(e);
     }
-    return {std::move(collect.found), jacobian,      hessian,
-            collect.rounded,          collect.slope, collect.divides};
+    return {std::move(collect.found), jacobian, hessian, collect.slope, collect.divides};
 }
 
 
@@ -293,7 +290,7 @@ std::string aux_overflow_message(double lo, double hi) {
 void aux_check(const std::vector<PartialOperation> &operations, const std::vector<Range> &z,
                int64_t n) {
     for (const PartialOperation &p : operations) {
-        const Range r = priv_enclose({p.argument}, z).front();
+        const Range r = Expr::enclose({p.argument}, z).front();
         const double lo = r.lo.item(), hi = r.hi.item();
         if (!aux_regular(p, lo, hi)) {
             CORA_FAIL(Error::out_of_domain, aux_message(p, lo, hi, n));

@@ -5,9 +5,9 @@
 // pieces of the split initial set cover it, and splitting verifies a specification that the
 // reach of the whole set cannot, with the same verdict on one thread and on several.
 
-// Authors:       Claude Sonnet 5.5, Claude Opus 5.5
+// Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Claude Opus 5.6
 // Written:       11-November-2026
-// Last update:   23-December-2026
+// Last update:   25-December-2026
 // Reviewed:      ---
 
 // CORA authors: Tobias Ladner
@@ -34,6 +34,7 @@
 
 #include <cmath>
 #include <cstddef>
+#include <cstdint>
 #include <optional>
 #include <string>
 #include <utility>
@@ -454,12 +455,17 @@ void refusals() {
               },
               Error::dimension_mismatch),
           "split_pieces: a box of the wrong dimension");
-    check(test::raises([&] { sys.verify(PolyZonotope(X0()), U(), 0.5, options(), specs, 0, rng); },
-                       Error::wrong_value),
-          "verify: no simulated run, a polynomial zonotope and several specifications");
-    check(test::raises([&] { sys.verify(X0(), U(), 0.5, options(), specs, 0, rng); },
-                       Error::wrong_value),
-          "verify: no simulated run, a zonotope and several specifications");
+    // by verify itself, not by the draw of no start points
+    const std::string why = "at least one simulated run";
+    for (const int64_t runs : {0, -1}) {
+        check(test::raises(
+                  [&] { sys.verify(PolyZonotope(X0()), U(), 0.5, options(), specs, runs, rng); },
+                  Error::wrong_value, why),
+              "verify: no simulated run, a polynomial zonotope and several specifications");
+        check(test::raises([&] { sys.verify(X0(), U(), 0.5, options(), specs, runs, rng); },
+                           Error::wrong_value, why),
+              "verify: no simulated run, a zonotope and several specifications");
+    }
 }
 
 } // namespace
