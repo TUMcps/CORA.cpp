@@ -97,7 +97,7 @@ void aux_agree(const std::string &name, const Zonotope &A, const Tensor &B, cons
     a.zonotope_order = order;
     a.comp_time_point = true;
     const ReachSet<> mine = LinParamSys(A, B, c, type).reach({X0, U, steps * dt}, a);
-    // 2. the oracle
+    // 2. the oracle, on the same numbers
     const auto text = [](double v) { return lean::Wire(Json(lean::Tensor::encode(v)), ""); };
     const lean::Reply r = lean::ask("linParamSys.reachZono", {{"A", lean::MatZonotope(A)},
                                                               {"B", lean::Tensor(B)},
@@ -109,6 +109,7 @@ void aux_agree(const std::string &name, const Zonotope &A, const Tensor &B, cons
                                                               {"taylorTerms", terms},
                                                               {"zonotopeOrder", order},
                                                               {"type", varying(type)}});
+    // the sets over the steps
     const std::vector<lean::Zonotope> theirs = r.get<std::vector<lean::Zonotope>>("timeInterval");
     test::check(mine.time_interval.size() == theirs.size() && theirs.size() == std::size_t(steps),
                 name + ": the number of steps");

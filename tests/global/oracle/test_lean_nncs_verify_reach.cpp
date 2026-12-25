@@ -176,6 +176,7 @@ void aux_on_threads(const std::string &what, const Set &X0, const std::vector<Bo
     const NeurNetContrSys sys(fixture::plant(), fixture::network(), kPeriod);
     const ClosedLoopOptions options = aux_options();
     const auto [specs, wire] = aux_specs(bounds);
+    // 1. one thread, its cuts recorded for the oracle
     split.max_threads = 1;
     VerifyTrace trace;
     Rng rng{uint64_t(2)};
@@ -184,10 +185,12 @@ void aux_on_threads(const std::string &what, const Set &X0, const std::vector<Bo
         sys.verify(X0, fixture::U(), kHorizon, options, specs, 1, rng, split);
     priv_trace_verify(nullptr);
     test::check(one.verdict == Verdict::verified, what + ": verified");
+    // 2. three threads
     split.max_threads = 3;
     Rng again{uint64_t(2)};
     ClosedLoopVerdict mine =
         sys.verify(X0, fixture::U(), kHorizon, options, specs, 1, again, split);
+    // 3. the oracle with the cuts of the first run
     const lean::NeurNetContrSys loop(fixture::plant(), aux_layers(), 1, kPeriod);
     lean::ClosedLoopReachVerdict theirs;
     if constexpr (std::is_same_v<Set, Zonotope>) {
@@ -197,6 +200,7 @@ void aux_on_threads(const std::string &what, const Set &X0, const std::vector<Bo
         theirs = loop.verify_poly(X0, fixture::U(), kHorizon, options.plant, wire, split.depth,
                                   trace.cuts);
     }
+    // 4. the same leaves, both sorted
     mine.verified_pieces = aux_sorted(std::move(mine.verified_pieces),
                                       [](const Interval &I) { return I.inf().data(); });
     theirs.leaves =
