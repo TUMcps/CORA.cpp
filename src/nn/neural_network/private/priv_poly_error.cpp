@@ -3,7 +3,10 @@
 // On each cell [a, b] the difference g = f - p lies between its values at the ends, widened by
 // (b - a)^2 / 8 times g'' over the cell (f'' over the cell minus p'' by interval Horner). The
 // ReLU's two linear pieces are bracketed apart, so 0 is a border. The constant then moves by the
-// middle of the bracket and the radius covers the rounding of that move.
+// middle of the bracket, and the radius counts that move as it rounded.
+//
+// The arithmetic rounds to nearest, with the machine's exp, on every backend, while the formula is
+// proven for outward rounding: |f - p| <= d holds up to the rounding of the operations.
 //
 // Syntax:
 //           PrivApprox a = priv_poly_error(Activation::tanh, coeffs, l, u);
@@ -14,10 +17,11 @@
 //           coeffs - the fit, highest power first
 //           l - the lower end of the range
 //           u - the upper end, at least l
-//           cells - optional, the number of cells (per piece of the ReLU), default 1024
+//           cells - optional, the number of cells (per piece of the ReLU); 0, the default, is 64
+//               for the ReLU up to order 7, else 1024
 //
 // Outputs:
-//           a - coeffs with the constant moved, and d with |f - p| <= d on [l, u]
+//           a - coeffs with the constant moved, and d with |f - p| <= d on [l, u] up to rounding
 //
 // See also: priv_activation_poly.h
 //
@@ -64,6 +68,10 @@ enum class Piece { zero, identity, sigmoid, tanh };
 
 /// The least and largest of g = f - p over a range.
 using Bracket = std::pair<double, double>;
+
+/// The cells of the error. The ReLU's g is a polynomial on each side of 0, so the second-order
+/// term of a cell is small: kReluCells stay within 0.3 % of the true error up to kReluOrder.
+constexpr int kCells = 1024, kReluCells = 64, kReluOrder = 7;
 
 
 // Intervals ---------------------------------------------------------------------------------------
@@ -222,18 +230,23 @@ Bracket aux_activation_bracket(Activation activation, const std::vector<double> 
 
 PrivApprox priv_poly_error(Activation activation, std::vector<double> coeffs, double l, double u,
                            int cells) {
-    // 1. the least and the largest of the activation minus the fit
+    // 1. the cells of the activation and the order, unless given
+    if (cells == 0) {
+        const bool low = int(coeffs.size()) <= kReluOrder + 1;
+        cells = activation == Activation::relu && low ? kReluCells : kCells;
+    }
+    // 2. the least and the largest of the activation minus the fit
     const auto [lo, hi] = aux_activation_bracket(activation, coeffs, l, u, cells);
-    // 2. the constant moves to the middle
+    // 3. the constant moves to the middle
     const double c0 = coeffs.back(), moved = c0 + (lo + hi) * 0.5;
     coeffs.back() = moved;
-    // 3. the radius from the move as it rounded
+    // 4. the radius from the move as it rounded
     const double d = std::max(hi - (moved - c0), (moved - c0) - lo);
-    // 4. refused: an error that bounds nothing
+    // 5. refused: an error that bounds nothing
     if (!std::isfinite(d) || !std::isfinite(moved)) {
         CORA_FAIL(Error::out_of_float_range, "the error of the fit left the float range");
     }
-    // 5. the fit and its radius
+    // 6. the fit and its radius
     return {coeffs, d};
 }
 

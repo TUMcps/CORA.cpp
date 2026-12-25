@@ -1,5 +1,5 @@
 {
- "coralean_commit": "ebc4970e9c7a49b9d4fe94455f1fa08173d41e99",
+ "coralean_commit": "be1a3d24d1f3c1ab767a342634fa3e5be30e65d4",
  "rule": "A test certifies a row (status oracle) only if the oracle operations the row depends on are proven: the CORALean definition an operation evaluates has a theorem that it is sound (encloses, exact, inner, or a sound verdict) that names it and covers the path the nearest run takes, or the operation computes nothing to prove (trivial, reviewed). What the script cannot establish is not certified. #641",
  "operations": {
   "atomicProposition.canBeFalse": {
@@ -10545,6 +10545,20 @@
     "nn/neuralNetwork/evaluate_"
    ]
   },
+  "nnLayer.evaluateZonotope:poly": {
+   "handler": "src/CORALean/Examples/Oracle/Ops/NnOps.lean: handleNnLayerOp",
+   "lean": [
+    "Layer.activationPowers"
+   ],
+   "theorems": [],
+   "status": "conditional",
+   "note": "layer kind `poly`: `Layer.activationPowers_encloses` assumes `hP : ∀ i, (P i).Encloses σ` for the fits given in the request, which no proof discharges",
+   "missing": "layer kind `poly`: `Layer.activationPowers_encloses` assumes `hP : ∀ i, (P i).Encloses σ` for the fits given in the request, which no proof discharges",
+   "tests": [
+    "tests/global/oracle/test_lean_nn_order_k.cpp"
+   ],
+   "rows": []
+  },
   "nnLayer.findRegionPolys": {
    "handler": "src/CORALean/Examples/Oracle/Ops/NnRegionOps.lean: handleNnRegionOp",
    "lean": [
@@ -10629,6 +10643,23 @@
    "rows": [
     "nn/layers/getMergeBuckets"
    ]
+  },
+  "nnLayer.polyError": {
+   "handler": "src/CORALean/Examples/Oracle/Ops/NnOps.lean: handleNnLayerOp",
+   "lean": [
+    "polyErrorFit"
+   ],
+   "theorems": [
+    {
+     "name": "CORALean.polyErrorFit_encloses",
+     "states": "encloses"
+    }
+   ],
+   "status": "proven",
+   "tests": [
+    "tests/global/oracle/test_lean_nn_order_k.cpp"
+   ],
+   "rows": []
   },
   "nnLayer.productBackward": {
    "handler": "src/CORALean/Examples/Oracle/Ops/NnOps.lean: handleNnLayerOp",
@@ -25006,6 +25037,8 @@
   "tests/global/oracle/test_lean_nn_order_k.cpp": {
    "ops": [
     "nnLayer.evaluatePolyZonotope:poly",
+    "nnLayer.evaluateZonotope:poly",
+    "nnLayer.polyError",
     "polyZonotope.evalPowers"
    ],
    "certified": false,

@@ -24,6 +24,7 @@
 #include <cmath>
 #include <limits>
 #include <string>
+#include <utility>
 #include <vector>
 
 using namespace cora;
@@ -104,6 +105,13 @@ void edges(const std::string &b) {
     check(below.d == 0.0 && above.d == 0.0, b + ": a ReLU on one side of 0 has no error");
     const PrivApprox both = priv_poly_error(Activation::relu, {0.0, 0.0}, -1.0, 2.0, 1);
     check(both.d == 1.0 && both.coeffs.back() == 1.0, b + ": the constant to 0, x in the middle");
+    // the cells left out: 64 for the ReLU, 1024 for the smooth activations
+    const std::vector<double> parabola{0.3, 0.4, 0.1};
+    for (const auto &[a, cells] : {std::pair{Activation::relu, 64}, {Activation::tanh, 1024}}) {
+        check(priv_poly_error(a, parabola, -1.0, 2.0).d ==
+                  priv_poly_error(a, parabola, -1.0, 2.0, cells).d,
+              b + ": the cells of the activation");
+    }
     // more cells do not widen a smooth activation's error by more than rounding
     const PrivApprox coarse = priv_poly_error(Activation::tanh, {0.5, 0.0}, -2.0, 2.0, 16);
     const PrivApprox fine = priv_poly_error(Activation::tanh, {0.5, 0.0}, -2.0, 2.0, 4096);
