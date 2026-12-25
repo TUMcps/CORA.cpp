@@ -277,7 +277,8 @@ void a_parallel_automaton() {
 // The time windows --------------------------------------------------------------------------------
 
 /// The unsafe set x1 >= 0.5 is reached at t = 0.49: a window before it holds, one after it does
-/// not; an instant at a step is checked on the time-point set there, inside a step on the step.
+/// not; an instant at a step is checked on the time-point set there, inside a step on the step. The
+/// proven run of the closed form checks the sets over both steps that hold the instant.
 void specifications_hold_outside_their_window(Clock kind, const std::string &name) {
     const HybridAutomaton HA = aux_clock(kind);
     const HybridReachProblem p = aux_problem(kind, 1.0);
@@ -288,7 +289,8 @@ void specifications_hold_outside_their_window(Clock kind, const std::string &nam
     check(verified(0.6, 0.0, 0.4), name + ": a window before the violation");
     check(!verified(0.6, 0.0, 0.7) && !verified(0.6, 0.9, 1.0) && !verified(0.95, 1.0, 1.0),
           name + ": a window that meets the violation");
-    check(verified(0.6, 0.5, 0.5) && !verified(0.6, 0.55, 0.55) && !verified(0.4, 0.5, 0.5),
+    check(verified(0.6, 0.5, 0.5) == (kind != Clock::closed_form) && verified(0.8, 0.5, 0.5) &&
+              !verified(0.6, 0.55, 0.55) && !verified(0.4, 0.5, 0.5),
           name + ": the window of one instant");
     // the behavior after the horizon is not known
     check(!verified(5.0, 2.0, 3.0) && verified(5.0, 0.5, 3.0),
