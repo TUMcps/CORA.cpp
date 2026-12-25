@@ -424,6 +424,129 @@ void all_visible_sizes() {
     });
 }
 
+
+// Knife edges -------------------------------------------------------------------------------------
+
+/// x' = A x + B u against one halfspace a'x <= d, in one pass of 8 steps.
+struct Edge {
+    Tensor A, B;
+    Zonotope R0, U;
+    std::vector<double> a;
+    double t_final;
+};
+
+/// verify of the edge case with the offset d, one pass.
+VerifyResult aux_one_pass(const Edge &E, double d) {
+    alg::ReachAvoidSupportFunction options;
+    options.steps = 8;
+    options.shrink = std::ldexp(1.0, -45);
+    const Specification spec =
+        Specification::safe_set(test::halfspace(test::column(E.a), d));
+    return LinearSys(E.A, E.B).verify({E.R0, E.U, E.t_final}, {spec}, options);
+}
+
+/// The offsets on either side of the edge where verify stops to verify, and of the one where it
+/// starts to falsify: whatever term of the distances is off by one unit in the last place, a flag
+/// or a falsification differs from the oracle's.
+void aux_edge_cases(const std::string &name, const Edge &E) {
+    for (const bool falsify : {false, true}) {
+        const auto holds = [&](double d) {
+            const VerifyResult r = aux_one_pass(E, d);
+            return falsify ? r.falsification.has_value() : !r.verified;
+        };
+        double yes = -1e3, no = 1e3;
+        const bool sides = holds(yes) && !holds(no);
+        test::check(sides, name + ": both sides of the edge");
+        for (int i = 0; sides && i < 100; ++i) {
+            const double mid = yes + 0.5 * (no - yes);
+            if (mid == yes || mid == no) {
+                break;
+            }
+            (holds(mid) ? yes : no) = mid;
+        }
+        for (const double d : {yes, no}) {
+            if (sides) {
+                aux_verify(name + (falsify ? " falsify" : " verify"), E.A, std::nullopt, E.R0,
+                           {{E.a, d, true}}, E.t_final, E.B, E.U, false,
+                           lean::VerifyStepGrid{8, std::ldexp(1.0, -45)});
+            }
+        }
+    }
+}
+
+/// The edges with the state, a constant input, a varying one and all of them moving the row.
+void knife_edges() {
+    const Tensor turn({{-0.25, 2.0}, {-2.0, -0.25}}), B({{1.0, 0.0}, {0.5, 1.0}});
+    const Zonotope rest(Tensor({0.0, 0.0}), Tensor::zeros({0, 2}));
+    const Zonotope moving = aux_box({1.0, 0.25}, 0.125);
+    const Zonotope none(Tensor({0.0, 0.0}), Tensor::zeros({0, 2}));
+    const Zonotope steady(Tensor({0.7, -0.3}), Tensor::zeros({0, 2}));
+    const Zonotope varying(Tensor({0.0, 0.0}), Tensor({{0.5, 0.125}, {0.0, 0.25}}));
+    const Zonotope both(Tensor({0.7, -0.3}), Tensor({{0.5, 0.125}, {0.0, 0.25}}));
+    test::oracle::run("linearSys.verifySupportFunc", [&](test::oracle::Random &) {
+        aux_edge_cases("state", {turn, B, moving, none, {0.6, 0.8}, 1.5});
+        aux_edge_cases("constant input", {turn, B, rest, steady, {0.6, 0.8}, 1.5});
+        aux_edge_cases("varying input", {turn, B, rest, varying, {-1.0, 0.5}, 1.5});
+        aux_edge_cases("all", {turn, B, moving, both, {0.6, -0.8}, 1.5});
+    });
+}
+
+
+// State kept between the passes -------------------------------------------------------------------
+
+/// Several passes where the rows are verified in different ones, with an input; then the runs with
+/// a weight, taken where an error hides a distance, on either side.
+void kept_between_passes() {
+    test::oracle::run("linearSys.verifySupportFunc", [](test::oracle::Random &) {
+        const Tensor A = aux_chain(4, 1.0), B({{0.0}, {0.0}, {0.0}, {1.0}});
+        const Zonotope R0 = aux_box({1.0, 0.5, 0.0, 0.0}, 0.05);
+        const Zonotope U(Tensor({0.05}), Tensor({{0.025}}));
+        alg::ReachAvoidSupportFunction coarse;
+        coarse.steps = 4;
+        // the first row is clear at once, the second needs smaller steps near its peak
+        double low = 0, high = 2;
+        for (int i = 0; i < 12; ++i) {
+            const double d = 0.5 * (low + high);
+            const VerifyResult r = LinearSys(A, B).verify(
+                {R0, U, 4.0},
+                {Specification::safe_set(test::halfspace(test::column({0, 0, 0, 1}), d))}, coarse);
+            (r.verified ? high : low) = d;
+        }
+        aux_verify("two rows in passes", A, std::nullopt, R0,
+                   {{{1, 0, 0, 0}, 1.5, true}, {{0, 0, 0, 1}, high + 1e-3, true}}, 4.0, B, U, false,
+                   lean::VerifyStepGrid{4, 0.25});
+    });
+    test::oracle::run("linearSys.verifySupportFunc", [](test::oracle::Random &) {
+        // the shear's errors grow like e^{7 t}: they hide a distance from above and from below
+        const Tensor A({{-1.0, 8.0}, {0.0, -1.0}});
+        const Zonotope R0(Tensor({1.0, 1.0}), Tensor::zeros({0, 2}));
+        aux_verify("shear long, held", A, std::nullopt, R0, {{{1, 0}, 3.55, true}}, 20.0,
+                   std::nullopt, std::nullopt, true);
+        aux_verify("shear long, violated late", A, std::nullopt, R0, {{{-1, 0}, -1e-6, true}},
+                   20.0, std::nullopt, std::nullopt, true);
+    });
+}
+
+
+// The first coordinate ----------------------------------------------------------------------------
+
+/// One state alone overflows the matrices of a step or needs small steps, first or second.
+void first_coordinate() {
+    test::oracle::run("linearSys.verifySupportFunc", [](test::oracle::Random &) {
+        const Zonotope R0 = aux_box({1.0, 1.0}, 0.0625);
+        aux_verify("overflowing first", Tensor({{800.0, 0.0}, {0.0, -1.0}}), std::nullopt, R0,
+                   {{{1, 1}, 100.0, true}}, 1.0);
+        aux_verify("overflowing second", Tensor({{-1.0, 0.0}, {0.0, 800.0}}), std::nullopt, R0,
+                   {{{1, 1}, 100.0, true}}, 1.0);
+        for (const double d : {2.2, 1.9}) {
+            aux_verify("stiff first", Tensor({{-200.0, 0.0}, {0.0, 0.1}}), std::nullopt, R0,
+                       {{{1, 1}, d, true}}, 1.0);
+            aux_verify("stiff second", Tensor({{0.1, 0.0}, {0.0, -200.0}}), std::nullopt, R0,
+                       {{{1, 1}, d, true}}, 1.0);
+        }
+    });
+}
+
 } // namespace
 
 
@@ -652,6 +775,10 @@ int main() {
         aux_verify("seen through a derivative", chain, std::nullopt,
                    aux_box({0.0, 1.0, 0.0}, 0.0625), {{{1, 0, 0}, 0.4, true}}, 2.0);
     });
+    // flags and falsifications one unit in the last place decides, the passes, the first state
+    knife_edges();
+    kept_between_passes();
+    first_coordinate();
     if (test::long_tier()) {
         all_visible_sizes();
     }
