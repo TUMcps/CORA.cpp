@@ -224,8 +224,7 @@ void two_sets_and_pca() {
         const std::string at = "two sets " + std::to_string(trial);
         HostRows H{{}, {}, {rng.uniform(n, -1.0, 1.0)}, {0.0}};
         H.be[0] = dot(H.Ae[0], sets[std::size_t(trial % 2)][0].c);
-        const auto out =
-            aux_cut(sets, H, alg::ZonoGirard{{alg::Enclose::box, alg::Enclose::pca}});
+        const auto out = aux_cut(sets, H, alg::ZonoGirard{{alg::Enclose::box, alg::Enclose::pca}});
         check(out && out->size() == 2, at + ": one member per enclosure");
         if (!out || out->size() != 2) {
             continue;
@@ -324,8 +323,8 @@ void guard_order() {
         const FloatZono Z = aux_set(rng, 3, 12, 0.5, 0.7, 0.0);
         HostRows H{{}, {}, {rng.uniform(3, -1.0, 1.0)}, {0.0}};
         H.be[0] = dot(H.Ae[0], Z.c) + 0.1;
-        const auto all = aux_cut(
-            {{Z}}, H, alg::ConZonotopeGuard{{alg::Enclose::box}, 100, alg::CutBox::fm, 4});
+        const auto all =
+            aux_cut({{Z}}, H, alg::ConZonotopeGuard{{alg::Enclose::box}, 100, alg::CutBox::fm, 4});
         const auto one =
             aux_cut({{Z}}, H, alg::ConZonotopeGuard{{alg::Enclose::box}, 1, alg::CutBox::fm, 4});
         check(all && one, "order: both cut");

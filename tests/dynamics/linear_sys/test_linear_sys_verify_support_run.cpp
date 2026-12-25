@@ -73,8 +73,7 @@ Run aux_run(const LinearSys &sys, const Zonotope &R0, double t_final, const std:
     const int64_t m = sys.B() ? sys.B()->shape()[1] : 1;
     const Zonotope U(Tensor::zeros({m}), Tensor::zeros({0, m}));
     Run out;
-    const WarningHandler before =
-        set_warning_handler([&](const Message &) { ++out.warnings; });
+    const WarningHandler before = set_warning_handler([&](const Message &) { ++out.warnings; });
     priv_trace_verify_support(&out.passes);
     out.res = sys.verify({R0, U, t_final}, specs, options);
     priv_trace_verify_support(nullptr);
@@ -170,8 +169,7 @@ void growth_bounds() {
     for (const auto &[name, A, T] :
          {std::tuple{"decay", Vec{-1, 0.5, 0.25, -2}, 3.0},
           std::tuple{"mild growth", Vec{0.1, 0.05, 0.02, 0.1}, 2.0},
-          std::tuple{"shear", Vec{-1, 8, 0, -1}, 2.0},
-          std::tuple{"turn", Vec{0, 1, -1, 0}, 1.0},
+          std::tuple{"shear", Vec{-1, 8, 0, -1}, 2.0}, std::tuple{"turn", Vec{0, 1, -1, 0}, 1.0},
           std::tuple{"growing", Vec{2, 1, 0, -1}, 1.5}}) {
         // no energy form here: the balanced log norm
         aux_growth(name, A, 2, T, std::max(0.0, aux_log_norm(A, 2)));
@@ -205,7 +203,10 @@ std::string aux_shape(const Run &run) {
             out += weighted ? "weighted, " : "plain, ";
         }
     }
-    return out + (run.res.verified ? "verified" : run.res.falsification ? "falsified" : "open") +
+    return out +
+           (run.res.verified        ? "verified"
+            : run.res.falsification ? "falsified"
+                                    : "open") +
            ", warnings " + std::to_string(run.warnings);
 }
 
@@ -218,8 +219,7 @@ void which_bound() {
     is(aux_shear(1.0, {1, 0}, 1.05 * peak), "plain, verified, warnings 0", "short, held");
     is(aux_shear(1.0, {1, 0}, 0.95 * peak), "plain, falsified, warnings 0", "short, violated");
     // T = 20: the upper distance at late times is below its error
-    is(aux_shear(20.0, {1, 0}, 1.05 * peak), "plain, weighted, verified, warnings 0",
-       "long, held");
+    is(aux_shear(20.0, {1, 0}, 1.05 * peak), "plain, weighted, verified, warnings 0", "long, held");
     // x_1 >= 1e-6 is violated near t = 20 alone, where the lower distance is below its error
     is(aux_shear(20.0, {-1, 0}, -1e-6), "plain, weighted, falsified, warnings 0",
        "long, violated late");
@@ -250,8 +250,8 @@ bool aux_same(const VerifySupportPassRecord &a, const VerifySupportPassRecord &b
 /// The states 1 and 3 of five, which read one another, against the system of these two; 0, 2 and 4
 /// read them and are read by none. The two generators move state 0 by 7 and state 4 by 9 as much.
 void unseen_states() {
-    const Vec full{-9, 1, 0, 0, 0,  0, -1, 0, 2,   0, 0, 0, 50, 1, 0,
-                   0, -2, 0, -0.5, 0, 0, 3, 0, -1, 70};
+    const Vec full{-9, 1, 0, 0,  0, 0,    -1, 0, 2, 0, 0,  0, 50,
+                   1,  0, 0, -2, 0, -0.5, 0,  0, 3, 0, -1, 70};
     const Vec part{-1, 2, -2, -0.5};
     const Vec c{5, 1, 6, 0.5, 7};
     const Zonotope R0(Tensor::from_data(c, {5}),
@@ -259,17 +259,18 @@ void unseen_states() {
     const Zonotope R0_part(Tensor({1.0, 0.5}), Tensor({{0.125, 0.0}, {0.0, 0.25}}));
     for (const bool output : {false, true}) {
         const std::optional<Tensor> C =
-            output ? std::optional<Tensor>(Tensor({{0.0, 1.0, 0.0, 0.0, 0.0},
-                                                   {0.0, 0.0, 0.0, 1.0, 0.0}}))
+            output ? std::optional<Tensor>(
+                         Tensor({{0.0, 1.0, 0.0, 0.0, 0.0}, {0.0, 0.0, 0.0, 1.0, 0.0}}))
                    : std::nullopt;
         const LinearSys sys = aux_system(full, 5, C);
         const LinearSys sparse(SparseMatrix::from_dense(sys.A()), Tensor::zeros({5, 1}), C);
         // two rows over the outputs, or over the states
         const std::vector<Vec> rows = output ? std::vector<Vec>{{0, 1}, {-1, 0}}
                                              : std::vector<Vec>{{0, 0, 0, 1, 0}, {0, -1, 0, 0, 0}};
-        for (const auto &[d0, d1] : {std::pair{3.0, 3.0}, std::pair{0.6, 3.0},
-                                     std::pair{3.0, 1.0}}) {
-            const Run want = aux_run(aux_system(part, 2), R0_part, 2.0, {{0, 1}, {-1, 0}}, {d0, d1});
+        for (const auto &[d0, d1] :
+             {std::pair{3.0, 3.0}, std::pair{0.6, 3.0}, std::pair{3.0, 1.0}}) {
+            const Run want =
+                aux_run(aux_system(part, 2), R0_part, 2.0, {{0, 1}, {-1, 0}}, {d0, d1});
             for (const LinearSys *S : {&sys, &sparse}) {
                 const Run got = aux_run(*S, R0, 2.0, rows, {d0, d1});
                 const std::string at = std::string(output ? "outputs " : "states ") +
@@ -381,7 +382,8 @@ void banded() {
         const std::string at = "banded " + std::to_string(side);
         const Run one = aux_run(sys, R0, 2.0, {ones}, {side * peak});
         const Run two = aux_run(sys, R0, 2.0, {ones, ones}, {side * peak, side * peak});
-        check(side > 1 ? one.res.verified : one.res.falsification.has_value(), at + ": the verdict");
+        check(side > 1 ? one.res.verified : one.res.falsification.has_value(),
+              at + ": the verdict");
         check(one.res.verified == two.res.verified && one.res.iterations == two.res.iterations &&
                   one.res.num_steps == two.res.num_steps && one.passes.size() == two.passes.size(),
               at + ": the run of the dense products");
