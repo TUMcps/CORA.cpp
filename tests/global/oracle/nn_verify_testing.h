@@ -483,6 +483,19 @@ Tensor aux_plain(const Tensor &t) { return t + 0.0; }
         test::check(stat("crown_bab_root_margin") == *theirs.root_margin,
                     what + ": the oracle's root margin");
     }
+    // the crossing neurons of a search's splits, at the oracle's bounds of the one interval
+    if (theirs.layer_bounds.size() == 1) {
+        const NnLayerBounds &at = theirs.layer_bounds[0];
+        double crossing = 0;
+        for (std::size_t k = 0; k < at.l.size(); ++k) {
+            crossing += (priv_crossing(at.l[k], at.u[k]) + 0.0).sum().item();
+        }
+        for (const std::string name : {"crown_bab_crossing", "affine_bab_crossing"}) {
+            test::check(mine.stats.count(name) == 0 || stat(name) == crossing,
+                        what + ": " + name + " " + std::to_string(stat(name)) +
+                            " is the number at the oracle's bounds " + std::to_string(crossing));
+        }
+    }
     // the least root of the affine forms among the oracle's searches
     double affine = INFINITY;
     for (const NnVerifyGuide &g : theirs.searches) {
