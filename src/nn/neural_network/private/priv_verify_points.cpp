@@ -79,6 +79,23 @@ std::vector<int64_t> aux_candidate_rows(const std::vector<double> &values, int64
     return rows;
 }
 
+/// The losses of the points x of the cases, in chunks of a quarter of the attack's batch. Only here
+/// the clock decides: past the deadline no further chunk is evaluated, and the rows without a loss
+/// (the last ones, left out) are not asked, which can lose a point and says nothing about the sets.
+Tensor aux_losses(const NnProblem &problem, const Tensor &x, const Tensor &cases) {
+    const int64_t S = x.shape()[0], chunk = std::max<int64_t>(1, problem.attack_batch() / 4);
+    std::vector<Tensor> losses;
+    int64_t done = 0;
+    // the first chunk always
+    while (done < S && (done == 0 || now_seconds() < problem.deadline)) {
+        const int64_t stop = std::min(S, done + chunk);
+        losses.push_back(problem.loss(problem.search_net().evaluate(x.slice(0, done, stop)),
+                                      cases.slice(0, done, stop)));
+        done = stop;
+    }
+    return Tensor::concat(losses, 0);
+}
+
 } // namespace
 
 
@@ -179,20 +196,10 @@ bool priv_check_points(NnProblem &problem, const Tensor &x, const Tensor &cases,
     const Tensor x32 = x.to(problem.lo.dtype())
                            .maximum(problem.lo.take(index, 0))
                            .minimum(problem.hi.take(index, 0));
-    // 3. the losses, evaluated in chunks of a quarter of the attack's batch
-    const int64_t S = x32.shape()[0], chunk = std::max<int64_t>(1, problem.attack_batch() / 4);
-    std::vector<Tensor> losses;
-    int64_t done = 0;
-    // 4. only here the clock decides: past the deadline no further chunk is evaluated, and the
-    // rows without a loss are not asked, which can lose a point and says nothing about the sets
-    while (done < S && (done == 0 || now_seconds() < problem.deadline)) {
-        const int64_t stop = std::min(S, done + chunk);
-        losses.push_back(problem.loss(problem.search_net().evaluate(x32.slice(0, done, stop)),
-                                      index.slice(0, done, stop)));
-        done = stop;
-    }
-    // 5. one order over all the rows, whatever the memory holds: the least losses are confirmed
-    return priv_confirm_rows(problem, x32.slice(0, 0, done), Tensor::concat(losses, 0), result);
+    // 3. the losses, as many points at once as the memory holds
+    const Tensor loss = aux_losses(problem, x32, index);
+    // 4. one order over all the rows with a loss, whatever the memory holds
+    return priv_confirm_rows(problem, x32.slice(0, 0, loss.shape()[0]), loss, result);
 }
 
 } // namespace cora::nn
