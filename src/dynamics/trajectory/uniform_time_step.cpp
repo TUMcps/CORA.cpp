@@ -78,6 +78,10 @@ bool aux_is_uniform(const std::vector<double> &t, double dt) {
 /// The uniform grid 0, dt, 2 dt, ... up to the last time point t_end.
 std::vector<double> aux_grid(double t_end, double dt) {
     std::vector<double> q;
+    // past an int the grid would not fit in memory, and past 2^63 the conversion wraps to none
+    if (!(t_end / dt < 2147483647.0)) {
+        CORA_FAIL(Error::wrong_value, std::string("the time step is too small for the times"));
+    }
     const auto count = int64_t(std::floor(t_end / dt));
     for (int64_t i = 0; i <= count; ++i) {
         q.push_back(double(i) * dt);

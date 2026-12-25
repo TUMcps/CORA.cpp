@@ -1845,6 +1845,7 @@
     "Float.ZonoBundle.disjointExact_intersection"
    ]
   },
+  "neurNetContrSys.falsifyReach": {"status": "proven", "reason": "the handler checks that `x0` lies in the initial box and runs `NeurNetContrSys.falsifyTreesFloat` from it; `falsifyTreesFloat_sound` gives for every time it returns a run of the loop from `x0` under `u` that violates a specification active then", "limits": "zonotope sets, alg lin with the error loop, tensor order 2; the sampling time is the sum of the step sizes of a period and times are those exact sums; specifications are halfspace polytopes of the kinds safeSet, unsafeSet, invariant (no level sets, no unions), an unsafe set without equalities; dynamics as neurNetContrSys.reach; one violating step end per call, none says nothing", "lean": ["NeurNetContrSys.falsifyTreesFloat"], "theorems": ["NeurNetContrSys.falsifyTreesFloat_sound"]},
   "neurNetContrSys.reach": {
    "status": "proven",
    "reason": "the handler runs `NeurNetContrSys.reachTreesFloat` on the plant's trees and the network's layers; `NeurNetContrSys.reachTreesFloat_outer` covers the sets over and at the end of every step, with no hypothesis on the trees",
@@ -1858,7 +1859,6 @@
     "ControlNet.enclose_tracks"
    ]
   },
-  "neurNetContrSys.falsifyReach": {"status": "proven", "reason": "the handler runs `NeurNetContrSys.falsifyTreesFloat` from the state x0; at a time it returns, the run from x0 violates a specification (`falsifyTreesFloat_sound`)", "limits": "the sampling time is the sum of the step sizes of a period; specifications are halfspace polytopes; only the falsification is covered", "lean": ["NeurNetContrSys.falsifyTreesFloat"], "theorems": ["NeurNetContrSys.falsifyTreesFloat_sound"]},
   "neurNetContrSys.verifyReach": {
    "status": "proven",
    "reason": "the handler computes the reach of the initial set and of every piece and checks the specifications itself; `verifyTreesFloat_sound` covers every run of the loop from a point of X0",
@@ -2920,7 +2920,7 @@
   "coracpp/global/trajectory": "`points_at` only copies stored entries and has no theorem; simulation only, no enclosure rests on it",
   "contSet/zonotope/vertices_": "the corners are computed at nearest without the error box of the theorem (`polygon_contains`)",
   "contDynamics/neurNetContrSys/verify": "'verified' is proven; 'falsified' is a simulated run whose reach from its start point does not verify, which proves no violation",
-  "hybridDynamics/hybridAutomaton/reach": "with check_flow on, the runs that stay a positive time in a location before they jump (a jump at the moment of entry is left out); the queue loop up to one step before the horizon",
+  "hybridDynamics/hybridAutomaton/reach": "the sets, not whether the specifications hold; no automaton with an instant transition; with check_flow on, the runs that stay a positive time in a location before they jump (a jump at the moment of entry is left out); the queue loop up to one step before the horizon",
   "hybridDynamics/location/checkFlow": "the lines that run in the benchmarks are the test by trees inside the reach over polynomial zonotopes (op hybridAutomaton.reachSoundPoly, `inwardFloat_sound`); the linear test of location.checkFlow runs in no benchmark",
   "hybridDynamics/location/guardIntersect": "in the benchmarks only the grouping of the hits runs (`guardGroups_mem`, `guardGroups_chain`)",
   "others/matZonotope/expmOneParam": "the series has no theorem of its own; the reach over it has (`reachZonoFloat_outer`)",

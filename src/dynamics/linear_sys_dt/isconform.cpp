@@ -124,6 +124,14 @@ ConformCheck aux_infinite_horizon(const LinearSysDT &sys, const Trajectory &suit
     return c;
 }
 
+/// Raises for measured outputs that are NaN throughout: NaN counts as not measured, so no point of
+/// the suite would be checked.
+void aux_check_measured(const Trajectory &suite) {
+    if (suite.y() && suite.y()->numel() > 0 && suite.y()->isnan().min().item() > 0) {
+        CORA_FAIL(Error::empty_set, "every measured output of the test suite is NaN");
+    }
+}
+
 } // namespace
 
 
@@ -133,6 +141,9 @@ ConformCheck LinearSysDT::isconform(const Trajectory &test_suite, const ReachPro
                                     Tol tol) const {
     // check inputs
     InputChecks checks;
+    if (checks.on()) {
+        aux_check_measured(test_suite);
+    }
 
     // 1. infinite horizon: its own check
     if (std::isinf(problem.t_final)) {
@@ -160,6 +171,7 @@ ConformCheck LinearSysDT::isconform(const Trajectory &test_suite, const ReachPro
     InputChecks checks;
     if (checks.on()) {
         validate_options(alg);
+        aux_check_measured(test_suite);
     }
 
     // 1. the check of the algorithm: the closed form, or the reachable sets of every test case

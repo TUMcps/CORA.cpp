@@ -373,7 +373,7 @@ class Zonotope : public ContSet {
 
     /// Whether the zonotope and a zonotope, an interval or points (..., n) (one flag per point)
     /// intersect, S enlarged by tol (default: 0; points: as contains). "exact": a linear program,
-    /// if linprog_checked false only with a proof; "approx": the boxes. Not a batch.
+    /// false only with a proof; "approx": the boxes. Not a batch.
     bool is_intersecting(const Zonotope &S, const std::string &method = "exact",
                          Tol tol = std::nullopt) const;
 

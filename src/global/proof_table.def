@@ -1474,8 +1474,11 @@ PROOF_OP(
     proven,
     "",
     "CORALean.NeurNetContrSys.falsifyTreesFloat_sound",
-    "the sampling time is the sum of the step sizes of a period; specifications are halfspace "
-    "polytopes; only the falsification is covered")
+    "zonotope sets, alg lin with the error loop, tensor order 2; the sampling time is the sum "
+    "of the step sizes of a period and times are those exact sums; specifications are "
+    "halfspace polytopes of the kinds safeSet, unsafeSet, invariant (no level sets, no "
+    "unions), an unsafe set without equalities; dynamics as neurNetContrSys.reach; one "
+    "violating step end per call, none says nothing")
 PROOF_OP(
     "neurNetContrSys.reach",
     proven,
@@ -4445,7 +4448,7 @@ PROOF_ROW(
     "contSet/zonotope/contains_",
     "",
     "zonotope.contains zonotope.containsBox zonotope.containsFacets",
-    "")
+    "points with a tolerance: the answer is numerical and not proven")
 PROOF_ROW("contSet/zonotope/convHull_", "", "zonotope.convHull", "")
 PROOF_ROW(
     "contSet/zonotope/cubMap",
@@ -4807,6 +4810,7 @@ PROOF_ROW(
     "",
     "hybridAutomaton.reach hybridAutomaton.reachSound hybridAutomaton.reachSoundNonlinear "
     "hybridAutomaton.reachSoundPoly",
+    "the sets, not whether the specifications hold; no automaton with an instant transition; "
     "with check_flow on, the runs that stay a positive time in a location before they jump (a "
     "jump at the moment of entry is left out); the queue loop up to one step before the horizon")
 PROOF_ROW(

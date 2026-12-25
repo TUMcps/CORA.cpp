@@ -161,7 +161,10 @@ class CertifiedLines(unittest.TestCase):
     # a failed check before the time limit has noticed the error
     def test_the_outcome_of_a_replayed_test(self):
         cases = [("", 0, False, "passed"), ("FAIL: lower\n", 1, False, "failed"), ("", -9, True, "timeout"),
-                 ("a\nFAIL: lower\n", -9, True, "failed"), ("", -11, False, "failed")]
+                 ("a\nFAIL: lower\n", -9, True, "failed"), ("", -11, False, "failed"),
+                 # ended from outside, or out of memory
+                 ("", -15, False, "timeout"), ("FAIL: std::bad_alloc\n", 1, False, "timeout"),
+                 ("INTERNAL PANIC: out of memory\n", 1, False, "timeout")]
         for output, code, late, expected in cases:
             self.assertEqual(replay.outcome_of(output, code, late), expected)
 

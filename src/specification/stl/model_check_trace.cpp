@@ -5,8 +5,10 @@
 // finally, globally and until over the samples of the window; a release is the negation of an until
 // of the negations, with the last idx + 1 samples set to false (idx: the 0-based index of the first
 // sample at or after the window end; all samples if there is none). The verdict is the value at the
-// first sample. Error::not_supported for a trace that is not uniformly sampled, Error::wrong_value
-// if x is not (m, n) with one time per row and enough columns.
+// first sample. A window is read over the samples of the trace alone: over none, globally holds and
+// finally does not. Error::not_supported for a trace that is not uniformly sampled,
+// Error::wrong_value if x is not (m, n) with one time per row and enough columns,
+// Error::reach_set_explosion for a NaN entry.
 //
 // Syntax:
 //           res = phi.model_check_trace(x, t);
@@ -25,7 +27,7 @@
 
 // Authors:       Claude Sonnet 5.5
 // Written:       24-November-2026
-// Last update:   02-December-2026
+// Last update:   25-December-2026
 // Reviewed:      ---
 
 // CORA authors: Niklas Kochdumper, Benedikt Seidl
@@ -188,6 +190,13 @@ Bools aux_recursive(const Stl &phi, const StlTrace &tr) {
 // Checks ------------------------------------------------------------------------------------------
 
 /// Raises if the inputs of Stl::model_check_trace are wrong.
+/// Raises for a value that is NaN: every comparison with it is false, so its negation true.
+void aux_check_trace(const Tensor &x) {
+    if (x.isnan().any(0).any(0).item() != 0) {
+        CORA_FAIL(Error::reach_set_explosion, std::string("the trace has NaN entries"));
+    }
+}
+
 void aux_check_inputs(const std::vector<double> &t) {
     // only uniformly sampled traces
     if (t.size() >= 2) {
@@ -218,6 +227,7 @@ bool Stl::model_check_trace(const Tensor &x, const std::vector<double> &t) const
 
     // 1. the trace as a matrix, one row per time
     const StlTrace tr = priv_trace(*this, x, t);
+    aux_check_trace(x);
     // 2. the values of the formula at the samples, the first is the verdict
     return aux_recursive(*this, tr)[0] != 0;
 }

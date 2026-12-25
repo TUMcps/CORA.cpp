@@ -103,7 +103,9 @@ class LinearizationAdaptiveSteps {
 // ===========================================  MAIN  =========================================== //
 
 Steps<> LinearizationAdaptive::start(const NonlinearSys &sys, const ReachProblem<> &problem) const {
-    // 1. the state before the first step (linReachAdaptiveInit)
+    // 1. a horizon that the loop can step over
+    priv_check_adaptive_horizon(problem.t_final);
+    // 2. the state before the first step (linReachAdaptiveInit)
     return Steps<>(LinearizationAdaptiveSteps(sys, problem, *this));
 }
 

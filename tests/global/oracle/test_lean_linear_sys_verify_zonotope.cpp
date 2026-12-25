@@ -359,6 +359,22 @@ int main() {
     if (!test::oracle::available()) {
         return 0;
     }
+    // a box at rest whose side alone reaches the unsafe box: a check of the center passes it over
+    test::oracle::run("linearSys.verifyZonotopeRun", [](test::oracle::Random &) {
+        const VerifySpecSet beyond = aux_unsafe_box({0.4, -1.0}, {2.0, 1.0});
+        const Problem rest{Tensor::zeros({2, 2}),
+                           Tensor::zeros({2, 1}),
+                           Tensor::eye(2),
+                           aux_box({0.0, 0.0}, 0.5),
+                           Zonotope(Tensor({0.0}), Tensor::zeros({1, 1})),
+                           {beyond}};
+        VerifyZonotopeTrace trace;
+        test::check(aux_public(rest, 1.0, trace).falsification.has_value(),
+                    "a box that only its side reaches: falsified");
+    });
+    if (test::failures > 0) {
+        return test::finish("lean linearSys verifyZonotope");
+    }
     // first: the verdicts alone; a verify that loses them fails here before a later case stalls
     test::oracle::run("linearSys.verifyZonotopeRun", [](test::oracle::Random &) {
         VerifySpecSet half;

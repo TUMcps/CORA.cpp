@@ -9452,7 +9452,7 @@
     }
    ],
    "status": "proven",
-   "note": "the handler runs `NeurNetContrSys.falsifyTreesFloat` from the state x0; at a time it returns, the run from x0 violates a specification (`falsifyTreesFloat_sound`)",
+   "note": "the handler checks that `x0` lies in the initial box and runs `NeurNetContrSys.falsifyTreesFloat` from it; `falsifyTreesFloat_sound` gives for every time it returns a run of the loop from `x0` under `u` that violates a specification active then",
    "tests": [
     "tests/global/oracle/test_lean_nncs_falsify.cpp"
    ],

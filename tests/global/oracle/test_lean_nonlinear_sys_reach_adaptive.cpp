@@ -34,6 +34,7 @@
 #include "dynamics/nonlinear_sys/private/priv_adaptive.h"
 #include "global/exact_time.h"
 #include "oracle_testing.h"
+#include "small_systems.h"
 #include "testing.h"
 
 #include <cmath>
@@ -132,6 +133,40 @@ void aux_closed_form() {
     test::oracle::check("end time", mine.time[K], theirs.t);
 }
 
+/// The first four steps on a system whose two equations are nonlinear: the tensor order is chosen
+/// at the first step and re-tested within them.
+void aux_orders() {
+    using test::small_systems::Term;
+    const test::small_systems::Small c{
+        {1, 1},
+        {0.625, 0},
+        {0x1p-9, 0x1p-9},
+        {{{1.625, Term::aa, 0}, {1.875, Term::aab, 0, 1}},
+         {{1.25, Term::ab, 1, 1}, {0.125, Term::a, 1}, {1.25, Term::aab, 1, 1}}},
+        1,
+        0x1p-8,
+        0x1p-2};
+    // the options of the search, then both runs
+    alg::LinearizationAdaptive alg;
+    alg.taylor_terms = 6;
+    const NonlinearSys sys = c.sys();
+    const ReachSet<> mine = sys.reach(ReachProblem<>{c.start(), c.input(), c.horizon}, alg);
+    const std::size_t K = 4;
+    const lean::AdaptiveRun theirs = lean::NonlinearSys(sys).reach_adaptive(
+        lean::Zonotope(c.start()), lean::Zonotope(*c.input()), c.horizon, alg, int(K));
+    test::check(theirs.steps.size() == K && mine.time_interval.size() >= K, "orders: the steps");
+    if (theirs.steps.size() != K || mine.time_interval.size() < K) {
+        return;
+    }
+    ExactTime t;
+    for (std::size_t k = 0; k < K; ++k) {
+        const std::string at = "orders " + std::to_string(k);
+        t = t + theirs.steps[k];
+        test::oracle::check(at + " time", mine.time[k + 1], t.nearest());
+        test::oracle::check(at + " interval", mine.time_interval[k], theirs.time_interval[k]);
+    }
+}
+
 /// The state of CORA.cpp before a step, for the oracle.
 lean::AdaptiveStepState aux_lean_state(const AdaptiveState &st) {
     const Tensor &like = st.R.center().expand_dims(-1);
@@ -189,8 +224,10 @@ int main() {
     if (!test::oracle::available()) {
         return 0;
     }
-    test::oracle::run("nonlinearSys.reachAdaptive",
-                      [](test::oracle::Random &) { aux_closed_form(); });
+    test::oracle::run("nonlinearSys.reachAdaptive", [](test::oracle::Random &) {
+        aux_closed_form();
+        aux_orders();
+    });
     test::oracle::run("nonlinearSys.linReachAdaptive",
                       [](test::oracle::Random &) { aux_last_step(); });
     // the long tier: linear_step = cora (the oracle takes 40 s for its ten steps)

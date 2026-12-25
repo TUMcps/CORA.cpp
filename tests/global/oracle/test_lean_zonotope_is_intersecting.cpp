@@ -151,10 +151,27 @@ int main() {
         const Zonotope point(test::vec({0.0}), test::column({0.01}));
         aux_compare_own("apart by less than the tolerance", point,
                         Zonotope(test::vec({0.5}), test::column({0.01})), 0.5, 0.96, {0.0}, {0.0});
-        // unchecked, the program alone answers: its generators of the tolerance make them meet
+        // the answer does not depend on the check of the linear programs
         const cora::LinProgCheckScope off("off");
         aux_compare_own("within the tolerance, unchecked", point,
                         Zonotope(test::vec({0.5}), test::column({0.01})), 0.5, 0.96, {0.0}, {0.0});
+    });
+    // a tolerance counts once: [9, 11] and [0, 7.5] are 1.5 apart, more than the tolerance 1
+    oracle::run("zonotope.isIntersectingExact", [](oracle::Random &) {
+        const cora::lean::DTypeScope binary64("binary64");
+        const Zonotope Z(test::vec({10.0, 0.0}), Tensor({{1.0, 0.0}, {0.0, 1.0}}));
+        const Zonotope below(test::vec({3.75, 0.0}), Tensor({{3.75, 0.0}, {0.0, 1.0}}));
+        const cora::sets::Interval open(test::vec({-std::numeric_limits<double>::infinity(), -1.0}),
+                                        test::vec({7.5, 1.0}));
+        test::check(aux_compare("1.5 apart at tol 1", Z, below, 1.0), "isIntersecting: apart");
+        test::check(!aux_compare("1.5 apart at tol 2", Z, below, 2.0), "isIntersecting: meet");
+        test::check(!Z.is_intersecting(open, "exact", 1.0), "isIntersecting: apart, open");
+        const cora::LinProgCheckScope off("off");
+        test::check(!Z.is_intersecting(below, "exact", 1.0), "isIntersecting: apart, unchecked");
+        // small boxes (1.5, 0.5) apart: only the program with tol in its generators looks along x1
+        const Zonotope small(test::vec({0.0, 0.0}), Tensor({{0.01, 0.0}, {0.0, 0.001}}));
+        const Zonotope off_x(test::vec({1.5, 0.5}), small.generators());
+        test::check(aux_compare("apart along x1", small, off_x, 1.0), "isIntersecting: apart, x1");
     });
     // nothing meets the empty interval
     test::oracle::run("zonotope.isIntersectingExact", [](test::oracle::Random &rnd) {
