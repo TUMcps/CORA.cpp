@@ -250,6 +250,15 @@ void aux_check_generators() {
         priv_inject_oom("relu_bab_crossing", 0, 0);
         test::check(aux_stat(r, "fallback_root_oom") > 0, what + ": a smaller root");
     }
+    // the root's pass: half the generators each time, then half the slots
+    const std::vector<std::vector<int64_t>> passes{{1, 8, 2}, {2, 8, 1}, {3, 4, 1}, {5, 0, 1}};
+    for (const std::vector<int64_t> &left : passes) {
+        priv_inject_oom("crown_bab_root", 0, left[0]);
+        const std::string what = "a root's pass out of memory " + std::to_string(left[0]);
+        const NnVerifyResult r = run(what, o, left[1], left[2]);
+        priv_inject_oom("crown_bab_root", 0, 0);
+        test::check(aux_stat(r, "crown_bab_root_oom") == double(left[0]), what + ": each time");
+    }
 }
 
 
