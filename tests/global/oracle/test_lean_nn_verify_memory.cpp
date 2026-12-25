@@ -591,6 +591,21 @@ void aux_check_rootless(oracle::Random &rnd) {
         priv_inject_oom("crown_bab_root", 0, 0);
         test::check(aux_stat(r, "crown_bab_root_oom") > 1 && r.status == "unknown",
                     "without a root the verdict " + r.status + " is the oracle's unknown");
+        // two polytopes, and every pass of their roots out of memory, down to one row: no bound
+        NnProperty two = p;
+        two.poly_case.insert(two.poly_case.end(), p.poly_case.begin(), p.poly_case.end());
+        two.A = Tensor::concat({p.A, p.A}, 0);
+        two.b = Tensor::concat({p.b, p.b}, 0);
+        o.crown_bab_steps = o.crown_bab_root_steps = 0;
+        aux_check_crown_run("two at a margin out of reach", nn, two, o, seen);
+        test::check(seen["unknown"] == 2, "the oracle's verdict of two stays open");
+        priv_inject_oom("crown_bab_roots", 0, 1000);
+        const NnVerifyResult none = nn.verify(two, 1e6, o);
+        priv_inject_oom("crown_bab_roots", 0, 0);
+        test::check(aux_stat(none, "crown_bab_oom") > 1 && none.status == "unknown" &&
+                        aux_stat(none, "crown_bab_roots_verified") == 0,
+                    "without the roots' bounds the verdict " + none.status +
+                        " is the oracle's unknown");
     }
 }
 
