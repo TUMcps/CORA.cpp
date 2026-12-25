@@ -29,6 +29,7 @@
 #include <cstddef>
 #include <cstdint>
 #include <optional>
+#include <limits>
 #include <string>
 #include <vector>
 
@@ -141,6 +142,19 @@ void by_name() {
           "a negative order is refused");
 }
 
+/// Measured outputs that are NaN throughout leave nothing to check.
+void nothing_measured() {
+    const LinearSysDT sys = aux_system();
+    Rng rng(3);
+    Trajectory suite = aux_suite(rng, 1, 1, 3);
+    const Tensor y = *suite.y() + std::numeric_limits<double>::quiet_NaN();
+    const Trajectory blank(*suite.u(), *suite.x(), y, {}, 0.1);
+    check(test::raises([&] { sys.isconform(blank, aux_sets()); }, Error::empty_set) &&
+              test::raises([&] { sys.isconform(blank, aux_sets(), alg::IsconformBruteForce{}); },
+                           Error::empty_set),
+          "isconform: every measured output NaN raises");
+}
+
 } // namespace
 
 
@@ -152,6 +166,7 @@ int main() {
         synthesized_sets_conform(b);
     });
     by_name();
+    nothing_measured();
     return test::finish("linearSysDT isconform brute force");
 }
 

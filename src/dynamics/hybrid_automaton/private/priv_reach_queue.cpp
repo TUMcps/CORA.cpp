@@ -195,6 +195,13 @@ void aux_analyse_next(const LocationAt &at, const HybridReachProblem &problem,
     }
 }
 
+/// Whether every visit of a location ran to its end; after one that stopped, the jumps and the
+/// time it did not compute are unknown, for the specifications of every location.
+bool aux_all_completed(const HybridReachSet &R) {
+    return std::all_of(R.branches.begin(), R.branches.end(),
+                       [](const ReachSet<Set> &b) { return b.completed; });
+}
+
 /// Whether the time window of every specification meets the horizon; the behavior in a window
 /// outside it is not known, so such a specification is not verified (Specification::check).
 bool aux_windows_meet(const std::vector<HybridSpecification> &specs, double t0, double t1) {
@@ -232,6 +239,7 @@ HybridReachSet priv_reach_queue(const LocationAt &at, const HybridReachProblem &
         branches.step();
     }
     // 4. a time window outside the horizon is not verified
+    q.out.verified = q.out.verified && (specs.empty() || aux_all_completed(q.out));
     q.out.verified = q.out.verified && aux_windows_meet(specs, problem.t_start, problem.t_final);
     // 5. the branches
     return q.out;

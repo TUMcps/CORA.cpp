@@ -184,6 +184,9 @@ std::vector<double> aux_values(const Specification &spec, const Tensor &points,
     if (spec.time() && times.size() != static_cast<std::size_t>(points.shape()[0])) {
         CORA_FAIL(Error::special_error, "a timed specification needs one time per point");
     }
+    if (std::any_of(times.begin(), times.end(), [](double t) { return std::isnan(t); })) {
+        CORA_FAIL(Error::wrong_value, "a time is NaN, which lies in no window");
+    }
     const Polytope P = priv_polytope_of(spec.set());
     const Halfspaces H = aux_halfspaces(P);
     std::vector<std::size_t> active;
