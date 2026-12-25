@@ -66,6 +66,7 @@ double aux_least(oracle::Random &rnd, const NeuralNetwork &nn, const NnProperty 
 /// the zonotope's closes no set of which a polytope is open.
 void aux_check_dual(oracle::Random &rnd) {
     std::map<std::string, int> seen;
+    int duals = 0;
     for (int trial = 0; trial < 12; ++trial) {
         const NeuralNetwork nn = aux_net(rnd, {3, 5, 4, 3}, 0.6);
         // the polytope of a case twice, at two offsets
@@ -90,8 +91,15 @@ void aux_check_dual(oracle::Random &rnd) {
             ++seen[aux_check_run("two polytopes, the dual bound of " + std::to_string(faces) +
                                      " faces",
                                  nn, p, o, &theirs)];
+            // the check has no oracle number: the bound is taken wherever a set stays open
+            const NnVerifyResult r = nn.verify(p, 1e6, o);
+            const bool taken = r.stats.count("dual_seconds") > 0;
+            test::check(taken || r.status == "unsat" || r.status == "sat",
+                        "an open set without the dual bound");
+            duals += taken ? 1 : 0;
         }
     }
+    test::check(duals > 3, std::to_string(duals) + " runs with the dual bound");
     test::check(seen["unsat"] > 3 && seen["unknown"] + seen["sat"] > 3,
                 "runs that close every set (" + std::to_string(seen["unsat"]) + "), and not");
 }

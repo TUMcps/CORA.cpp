@@ -373,6 +373,7 @@ void aux_check_naive_near(oracle::Random &rnd) {
 /// long steps, so that the best one comes at the start, in the middle or last.
 void aux_check_kept(oracle::Random &rnd) {
     std::map<std::string, int> best;
+    int higher = 0;
     for (int trial = 0; trial < 24; ++trial) {
         const NeuralNetwork nn = aux_net(rnd, {3, 5, 4, 3}, 0.8);
         const NnProperty p = aux_property(rnd, 3, 3, 1, 0.5, 1, 0.0);
@@ -408,9 +409,17 @@ void aux_check_kept(oracle::Random &rnd) {
             oracle::check("the slopes that the root keeps", aux_stat(r, "relu_bab_root_margin"),
                           *top);
         }
+        // at CROWN's bounds (the check has no oracle number): the start is a candidate
+        mine.relu_bab_crown_rounds = 1;
+        const double stepped = aux_stat(nn.verify(p, 1e6, mine), "relu_bab_root_margin");
+        mine.relu_bab_alpha_iterations = 0;
+        const double start = aux_stat(nn.verify(p, 1e6, mine), "relu_bab_root_margin");
+        test::check(stepped >= start, "the slopes kept at CROWN's bounds: not below the start");
+        higher += stepped > start ? 1 : 0;
     }
     test::check(best["start"] > 0 && best["middle"] > 0 && best["last"] > 0,
                 "the best slopes at the start, in the middle and at the end");
+    test::check(higher > 0, "slopes above the start at CROWN's bounds");
 }
 
 // The slots of relu-bab's root --------------------------------------------------------------------
