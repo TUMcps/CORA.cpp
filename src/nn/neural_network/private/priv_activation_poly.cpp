@@ -345,30 +345,6 @@ std::pair<double, double> aux_der_bounds(Activation a, double l, double u) {
 }
 
 
-// The error ---------------------------------------------------------------------------------------
-
-/// The least and largest value of p1 - p2 over [a, b].
-std::pair<double, double> aux_min_max_diff(const Poly &p1, const Poly &p2, double a, double b) {
-    Poly p(std::max(p1.size(), p2.size()), 0.0);
-    for (std::size_t i = 0; i < p1.size(); ++i) {
-        p[p.size() - p1.size() + i] = p1[i];
-    }
-    for (std::size_t i = 0; i < p2.size(); ++i) {
-        p[p.size() - p2.size() + i] -= p2[i];
-    }
-    return aux_range(p, a, b);
-}
-
-/// The ReLU's error: p - relu on the two linear pieces, exact; the polynomial moves by the middle.
-double aux_relu_error(Poly &coeffs, double l, double u) {
-    const auto [lo1, hi1] = aux_min_max_diff(coeffs, {0.0, 0.0}, l, 0.0);
-    const auto [lo2, hi2] = aux_min_max_diff(coeffs, {1.0, 0.0}, 0.0, u);
-    const double lo = std::min(lo1, lo2), hi = std::max(hi1, hi2), mid = (hi + lo) / 2;
-    coeffs.back() -= mid;
-    return hi - mid;
-}
-
-
 // The parabola of the ReLU ------------------------------------------------------------------------
 
 /// The least and largest value of q(x) = (a x + b) x + c over [x0, x1] for a > 0: the ends by
@@ -397,7 +373,10 @@ double aux_relu_quad_error(Poly &coeffs, double l, double u) {
     return std::max(hi - mid, mid - lo);
 }
 
-/// The error of a sigmoid or tanh: the grid maximum of a - p widened by
+
+// The error of the other fits ---------------------------------------------------------------------
+
+/// The error of an activation without cells: the grid maximum of a - p widened by
 /// the Lipschitz bound of the grid; the polynomial moves by the middle. The derivative of a - p
 /// is bounded by a' - p' (see docs/cora-differences.md).
 double aux_sampled_error(Activation a, Poly &coeffs, double l, double u) {
@@ -424,6 +403,16 @@ double aux_sampled_error(Activation a, Poly &coeffs, double l, double u) {
     hi += tol;
     coeffs.back() += (lo + hi) / 2;
     return hi - (lo + hi) / 2;
+}
+
+
+/// The error of the fit and the fit moved by it: the cells of priv_poly_error, else the grid.
+PrivApprox aux_error(Activation a, Poly coeffs, double l, double u) {
+    if (a == Activation::relu || a == Activation::sigmoid || a == Activation::tanh) {
+        return priv_poly_error(a, std::move(coeffs), l, u);
+    }
+    const double radius = aux_sampled_error(a, coeffs, l, u);
+    return {coeffs, radius};
 }
 
 
@@ -527,6 +516,9 @@ Poly aux_fit(Activation a, double l, double u, int order, double ridge) {
     return aux_least_squares(x, y, order, ridge);
 }
 
+
+// The fit of a method -----------------------------------------------------------------------------
+
 /// The line of a range on which the activation is linear, or of one point (the tangent); none
 /// for any other range.
 std::optional<PrivApprox> aux_exact_line(Activation a, double l, double u, bool relu) {
@@ -540,8 +532,11 @@ std::optional<PrivApprox> aux_exact_line(Activation a, double l, double u, bool 
         return PrivApprox{{1.0, 0.0}, 0.0};
     }
     if (l == u) {
+        // the tangent at the point, its rounding in the error where there are cells
         const double slope = aux_df(a, 1, l);
-        return PrivApprox{{slope, aux_f(a, l) - slope * l}, 0.0};
+        const Poly tangent{slope, aux_f(a, l) - slope * l};
+        return a == Activation::sigmoid || a == Activation::tanh ? priv_poly_error(a, tangent, l, u)
+                                                                 : PrivApprox{tangent, 0.0};
     }
     return std::nullopt;
 }
@@ -605,8 +600,7 @@ PrivApprox aux_method_poly(Activation a, double l, double u, int order, PolyMeth
         return {coeffs, *d};
     }
     // the error of the polynomial, which moves by the middle of the difference
-    const double radius = relu ? aux_relu_error(coeffs, l, u) : aux_sampled_error(a, coeffs, l, u);
-    return {coeffs, radius};
+    return aux_error(a, std::move(coeffs), l, u);
 }
 
 } // namespace
@@ -637,10 +631,7 @@ CORA_FROM_NUMBERS PrivApprox priv_line_fit(Activation a, double l, double u,
 
 PrivApprox priv_approx_error(Activation a, std::vector<double> coeffs, double l, double u) {
     // 1. the error of the polynomial, which moves by the middle of the difference
-    const double radius =
-        a == Activation::relu ? aux_relu_error(coeffs, l, u) : aux_sampled_error(a, coeffs, l, u);
-    // 2. the polynomial and its error
-    return {coeffs, radius};
+    return aux_error(a, std::move(coeffs), l, u);
 }
 
 PrivApprox priv_approx_poly(Activation a, double l, double u, int order, PolyMethod method) {

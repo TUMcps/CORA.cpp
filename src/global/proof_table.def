@@ -7076,6 +7076,7 @@ PROOF_FILE(
     "src/nn/neural_network/private/priv_merge_buckets.cpp",
     "nn/layers/getMergeBuckets nn/layers/nnReLULayer")
 PROOF_FILE("src/nn/neural_network/private/priv_merge_buckets.h", "nn/layers/getMergeBuckets")
+PROOF_FILE("src/nn/neural_network/private/priv_poly_error.cpp", "nn/layers/computeApproxPoly")
 PROOF_FILE(
     "src/nn/neural_network/private/priv_poly_layer.cpp",
     "coracpp/neuralNetwork/evaluate_factors nn/layers/evaluatePolyZonotope")
