@@ -739,6 +739,17 @@
     "Location.calcBasisPcaFloat_zonoGirardMember_mem"
    ]
   },
+    "location.guardInward": {
+      "status": "proven",
+      "reason": "the handler runs `GuardRegion.inwardFloat` per set; `GuardRegion.inwardFloat_sound` gives that it is false for a set in which a stay of positive length in the invariant ends on the guard",
+      "limits": "flows given as expression trees; a stay of length zero is not covered",
+      "lean": [
+        "GuardRegion.inwardFloat"
+      ],
+      "theorems": [
+        "GuardRegion.inwardFloat_sound"
+      ]
+    },
     "location.guardCut": {
       "status": "proven",
       "reason": "of a polytope guard the handler takes the parts of `Location.guardCutFloat`, per basis the cut set of `step_cutBasis` over the box of all sets; `Location.guardCutFloat_outer` gives that a state in one of the sets and in the guard lies in the answer",

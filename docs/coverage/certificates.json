@@ -8843,10 +8843,13 @@
    "status": "proven",
    "note": "the handler runs `verifySupportReducedFloat` (tFinal >= 0, which CORA.cpp checks): \"verified\" holds every run, \"falsified\" names one that leaves",
    "tests": [
-    "tests/global/oracle/test_lean_linear_sys_verify_support.cpp"
+    "tests/global/oracle/test_lean_linear_sys_verify_rows.cpp",
+    "tests/global/oracle/test_lean_linear_sys_verify_support.cpp",
+    "tests/global/oracle/test_lean_linear_sys_verify_support_hidden.cpp"
    ],
    "rows": [
     "contDynamics/linearSys/priv_verifyRA_supportFunc",
+    "contDynamics/linearSys/priv_verifyRA_zonotope",
     "contDynamics/linearSys/verify",
     "coracpp/linearSys/verify_energy",
     "coracpp/linearSys/verify_exp_ball"
@@ -8889,9 +8892,12 @@
    ],
    "status": "proven",
    "tests": [
-    "tests/global/oracle/test_lean_linear_sys_verify_zonotope.cpp"
+    "tests/global/oracle/test_lean_linear_sys_verify_rows.cpp",
+    "tests/global/oracle/test_lean_linear_sys_verify_zonotope.cpp",
+    "tests/global/oracle/test_lean_linear_sys_verify_zonotope_inner.cpp"
    ],
    "rows": [
+    "contDynamics/linearSys/priv_verifyRA_supportFunc",
     "contDynamics/linearSys/priv_verifyRA_zonotope",
     "contDynamics/linearSys/verify"
    ]
@@ -9103,11 +9109,13 @@
    "status": "proven",
    "note": "of a polytope guard the handler takes the parts of `Location.guardCutFloat`, per basis the cut set of `step_cutBasis` over the box of all sets; `Location.guardCutFloat_outer` gives that a state in one of the sets and in the guard lies in the answer",
    "tests": [
+    "tests/global/oracle/test_lean_location_guard_cut_rows.cpp",
     "tests/global/oracle/test_lean_location_guard_intersect_polytope.cpp"
    ],
    "rows": [
     "coracpp/conZonotope/interval_cert",
-    "coracpp/location/box_cut"
+    "coracpp/location/box_cut",
+    "hybridDynamics/location/guardIntersect_zonoGirard"
    ]
   },
   "location.guardIntersect_conZonotope": {
@@ -9184,6 +9192,24 @@
     "coracpp/location/defect",
     "hybridDynamics/location/guardIntersect_zonoGirard"
    ]
+  },
+  "location.guardInward": {
+   "handler": "src/CORALean/Examples/Oracle/Ops/HybridOps.lean: handleLocationOp",
+   "lean": [
+    "GuardRegion.inwardFloat"
+   ],
+   "theorems": [
+    {
+     "name": "CORALean.GuardRegion.inwardFloat_sound",
+     "states": "sound verdict"
+    }
+   ],
+   "status": "proven",
+   "note": "the handler runs `GuardRegion.inwardFloat` per set; `GuardRegion.inwardFloat_sound` gives that it is false for a set in which a stay of positive length in the invariant ends on the guard",
+   "tests": [
+    "tests/global/oracle/test_lean_location_check_flow.cpp"
+   ],
+   "rows": []
   },
   "location.potInt": {
    "handler": "src/CORALean/Examples/Oracle/Ops/HybridOps.lean: handleLocationOp",
@@ -13014,10 +13040,13 @@
    ],
    "status": "proven",
    "tests": [
-    "tests/global/oracle/test_lean_poly_zonotope.cpp"
+    "tests/global/oracle/test_lean_poly_zonotope.cpp",
+    "tests/global/oracle/test_lean_poly_zonotope_exponents.cpp"
    ],
    "rows": [
-    "contSet/polyZonotope/reduce"
+    "contSet/polyZonotope/priv_multiply",
+    "contSet/polyZonotope/reduce",
+    "coracpp/polyZonotope/exponents"
    ]
   },
   "polyZonotope.replaceId": {
@@ -18167,6 +18196,7 @@
    "status": "proven",
    "note": "the handler runs `Zonotope.containsZonotopeBox`: true means the box holds the set, decided exactly",
    "tests": [
+    "tests/global/oracle/test_lean_output_models.cpp",
     "tests/global/oracle/test_lean_zonotope_contains_exact.cpp"
    ],
    "rows": [
@@ -24288,6 +24318,29 @@
     }
    }
   },
+  "tests/global/oracle/test_lean_linear_sys_verify_rows.cpp": {
+   "ops": [
+    "linearSys.verifySupportFunc",
+    "linearSys.verifyZonotopeRun"
+   ],
+   "certified": true,
+   "rows": {
+    "contDynamics/linearSys/priv_verifyRA_supportFunc": {
+     "ops": [
+      "linearSys.verifySupportFunc",
+      "linearSys.verifyZonotopeRun"
+     ],
+     "certified": true
+    },
+    "contDynamics/linearSys/priv_verifyRA_zonotope": {
+     "ops": [
+      "linearSys.verifySupportFunc",
+      "linearSys.verifyZonotopeRun"
+     ],
+     "certified": true
+    }
+   }
+  },
   "tests/global/oracle/test_lean_linear_sys_verify_support.cpp": {
    "ops": [
     "linearSys.energyGrowth",
@@ -24328,6 +24381,20 @@
     }
    }
   },
+  "tests/global/oracle/test_lean_linear_sys_verify_support_hidden.cpp": {
+   "ops": [
+    "linearSys.verifySupportFunc"
+   ],
+   "certified": true,
+   "rows": {
+    "contDynamics/linearSys/priv_verifyRA_supportFunc": {
+     "ops": [
+      "linearSys.verifySupportFunc"
+     ],
+     "certified": true
+    }
+   }
+  },
   "tests/global/oracle/test_lean_linear_sys_verify_zonotope.cpp": {
    "ops": [
     "linearSys.verifyZonotopePass",
@@ -24345,6 +24412,20 @@
     "contDynamics/linearSys/verify": {
      "ops": [
       "linearSys.verifyZonotopePass",
+      "linearSys.verifyZonotopeRun"
+     ],
+     "certified": true
+    }
+   }
+  },
+  "tests/global/oracle/test_lean_linear_sys_verify_zonotope_inner.cpp": {
+   "ops": [
+    "linearSys.verifyZonotopeRun"
+   ],
+   "certified": true,
+   "rows": {
+    "contDynamics/linearSys/priv_verifyRA_zonotope": {
+     "ops": [
       "linearSys.verifyZonotopeRun"
      ],
      "certified": true
@@ -24415,13 +24496,28 @@
   },
   "tests/global/oracle/test_lean_location_check_flow.cpp": {
    "ops": [
-    "location.checkFlow"
+    "location.checkFlow",
+    "location.guardInward"
    ],
    "certified": true,
    "rows": {
     "hybridDynamics/location/checkFlow": {
      "ops": [
       "location.checkFlow"
+     ],
+     "certified": true
+    }
+   }
+  },
+  "tests/global/oracle/test_lean_location_guard_cut_rows.cpp": {
+   "ops": [
+    "location.guardCut"
+   ],
+   "certified": true,
+   "rows": {
+    "hybridDynamics/location/guardIntersect_zonoGirard": {
+     "ops": [
+      "location.guardCut"
      ],
      "certified": true
     }
@@ -26467,7 +26563,8 @@
     "nonlinearARX.nonlinearSysDT",
     "nonlinearARX.simulate",
     "nonlinearSysDT.computeGO",
-    "nonlinearSysDT.simulate"
+    "nonlinearSysDT.simulate",
+    "zonotope.containsBox"
    ],
    "certified": true,
    "rows": {
@@ -26836,6 +26933,7 @@
     "polyZonotope.linComb",
     "polyZonotope.matMap",
     "polyZonotope.mul",
+    "polyZonotope.reduce",
     "polyZonotope.restructure"
    ],
    "certified": true,
@@ -26849,6 +26947,7 @@
       "polyZonotope.linComb",
       "polyZonotope.matMap",
       "polyZonotope.mul",
+      "polyZonotope.reduce",
       "polyZonotope.restructure"
      ],
      "certified": true
@@ -26868,6 +26967,7 @@
       "polyZonotope.linComb",
       "polyZonotope.matMap",
       "polyZonotope.mul",
+      "polyZonotope.reduce",
       "polyZonotope.restructure"
      ],
      "certified": true

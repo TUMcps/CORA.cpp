@@ -3384,12 +3384,13 @@ PROOF_ROW(
 PROOF_ROW(
     "contDynamics/linearSys/priv_verifyRA_supportFunc",
     "",
-    "linearSys.energyGrowth linearSys.expBall linearSys.verifySupportFunc",
+    "linearSys.energyGrowth linearSys.expBall linearSys.verifySupportFunc linearSys."
+    "verifyZonotopeRun",
     "")
 PROOF_ROW(
     "contDynamics/linearSys/priv_verifyRA_zonotope",
     "",
-    "linearSys.verifyZonotopePass linearSys.verifyZonotopeRun",
+    "linearSys.verifySupportFunc linearSys.verifyZonotopePass linearSys.verifyZonotopeRun",
     "")
 PROOF_ROW("contDynamics/linearSys/reach", "", "linearSys.reachStandardSound", "")
 PROOF_ROW("contDynamics/linearSys/reachInner", "", "linearSys.reachInner", "")
@@ -4230,8 +4231,8 @@ PROOF_ROW(
     "contSet/polyZonotope/priv_multiply",
     "",
     "polyZonotope.compact polyZonotope.compactGens polyZonotope.constructor polyZonotope."
-    "exactPlus polyZonotope.linComb polyZonotope.matMap polyZonotope.mul polyZonotope."
-    "restructure",
+    "exactPlus polyZonotope.linComb polyZonotope.matMap polyZonotope.mul polyZonotope.reduce "
+    "polyZonotope.restructure",
     "")
 PROOF_ROW(
     "contSet/polyZonotope/priv_reduceAdaptive",
@@ -4875,8 +4876,8 @@ PROOF_ROW(
     "coracpp/polyZonotope/exponents",
     "",
     "polyZonotope.compact polyZonotope.compactGens polyZonotope.constructor polyZonotope."
-    "exactPlus polyZonotope.linComb polyZonotope.matMap polyZonotope.mul polyZonotope."
-    "restructure",
+    "exactPlus polyZonotope.linComb polyZonotope.matMap polyZonotope.mul polyZonotope.reduce "
+    "polyZonotope.restructure",
     "")
 PROOF_ROW(
     "coracpp/polyZonotope/ids",
@@ -4978,7 +4979,7 @@ PROOF_ROW(
 PROOF_ROW(
     "hybridDynamics/location/guardIntersect_zonoGirard",
     "",
-    "location.guardIntersect_zonoGirard",
+    "location.guardCut location.guardIntersect_zonoGirard",
     "")
 PROOF_ROW("hybridDynamics/location/instantReset", "", "transition.jump", "")
 PROOF_ROW(
