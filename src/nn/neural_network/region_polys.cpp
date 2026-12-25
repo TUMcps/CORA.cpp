@@ -67,11 +67,6 @@ namespace {
 
 constexpr double kInfinity = std::numeric_limits<double>::infinity();
 
-/// The polynomial of the regression fit of the order over [l, u], with its error.
-PrivApprox aux_fit(Activation a, double l, double u, int order) {
-    return priv_approx_poly(a, l, u, order, PolyMethod::regression);
-}
-
 
 // Checks ------------------------------------------------------------------------------------------
 
@@ -112,13 +107,13 @@ RegionPoly aux_region_from_below(Activation activation, double tol, int order, d
                                                     std::to_string(u_i));
             }
         }
-        const PrivApprox fit = aux_fit(activation, l, u_i, order);
+        const PrivApprox fit = priv_region_fit(activation, l, u_i, order);
         p = fit.coeffs;
         d = fit.d;
     }
     // a lower order while it stays within tol
     for (int o = order - 1; o >= 0; --o) {
-        const PrivApprox lower = aux_fit(activation, l, u_i, o);
+        const PrivApprox lower = priv_region_fit(activation, l, u_i, o);
         if (lower.d >= tol) {
             break;
         }
@@ -142,8 +137,8 @@ RegionPoly aux_region_from_above(Activation activation, double tol, int order, d
             }
         }
         // the polynomial, then its error again (CORA calls computeApproxError on it)
-        const PrivApprox fit =
-            priv_approx_error(activation, aux_fit(activation, l_i, u, order).coeffs, l_i, u);
+        const PrivApprox fit = priv_region_error(
+            activation, priv_region_fit(activation, l_i, u, order).coeffs, l_i, u);
         p = fit.coeffs;
         d = fit.d;
     }

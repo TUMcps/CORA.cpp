@@ -345,6 +345,31 @@ std::pair<double, double> aux_der_bounds(Activation a, double l, double u) {
 }
 
 
+// The error of findRegionPolys ----------------------------------------------------------------
+
+/// The least and largest value of p1 - p2 over [a, b].
+std::pair<double, double> aux_min_max_diff(const Poly &p1, const Poly &p2, double a, double b) {
+    Poly p(std::max(p1.size(), p2.size()), 0.0);
+    for (std::size_t i = 0; i < p1.size(); ++i) {
+        p[p.size() - p1.size() + i] = p1[i];
+    }
+    for (std::size_t i = 0; i < p2.size(); ++i) {
+        p[p.size() - p2.size() + i] -= p2[i];
+    }
+    return aux_range(p, a, b);
+}
+
+/// The ReLU's error: p - relu on the two linear pieces; the polynomial moves by the middle.
+// for find_region_polys alone: goes with the pin whose findRegionPolys takes polyErrorFit
+double aux_relu_error(Poly &coeffs, double l, double u) {
+    const auto [lo1, hi1] = aux_min_max_diff(coeffs, {0.0, 0.0}, l, 0.0);
+    const auto [lo2, hi2] = aux_min_max_diff(coeffs, {1.0, 0.0}, 0.0, u);
+    const double lo = std::min(lo1, lo2), hi = std::max(hi1, hi2), mid = (hi + lo) / 2;
+    coeffs.back() -= mid;
+    return hi - mid;
+}
+
+
 // The parabola of the ReLU ------------------------------------------------------------------------
 
 /// The least and largest value of q(x) = (a x + b) x + c over [x0, x1] for a > 0: the ends by
@@ -629,9 +654,23 @@ CORA_FROM_NUMBERS PrivApprox priv_line_fit(Activation a, double l, double u,
     return {{line.slope.item(), line.offset.item()}, line.radius.item()};
 }
 
-PrivApprox priv_approx_error(Activation a, std::vector<double> coeffs, double l, double u) {
-    // 1. the error of the polynomial, which moves by the middle of the difference
+PrivApprox priv_region_error(Activation a, std::vector<double> coeffs, double l, double u) {
+    // 1. of the ReLU the extrema on its two pieces, as CORALean's findRegionPolys takes them
+    if (a == Activation::relu) {
+        const double radius = aux_relu_error(coeffs, l, u);
+        return {coeffs, radius};
+    }
+    // 2. of the others the error of every other fit
     return aux_error(a, std::move(coeffs), l, u);
+}
+
+PrivApprox priv_region_fit(Activation a, double l, double u, int order) {
+    // 1. a ReLU on a range with a kink: the regression, its error on the two pieces
+    if (a == Activation::relu && l < 0 && 0 < u) {
+        return priv_region_error(a, aux_fit(a, l, u, order, 0.0), l, u);
+    }
+    // 2. else the regression fit of evaluate
+    return priv_approx_poly(a, l, u, order, PolyMethod::regression);
 }
 
 PrivApprox priv_approx_poly(Activation a, double l, double u, int order, PolyMethod method) {
