@@ -12,9 +12,9 @@
 // CORA.cpp; the sets here have none that small. Every other operation is compared bit for bit at
 // nearest.
 
-// Authors:       Claude Sonnet 5.5
+// Authors:       Claude Sonnet 5.5, Claude Sonnet 5.6
 // Written:       17-December-2026
-// Last update:   ---
+// Last update:   25-December-2026
 // Reviewed:      ---
 
 // ORACLE: contDynamics/@linParamSys/private/priv_inputSolution.m
@@ -54,11 +54,7 @@ namespace {
 bool aux_origin_contained(const Zonotope &V, const Tensor &v_trans) {
     const Zonotope full = V + v_trans.squeeze(-1);
     const Tensor origin = full.center().zeros_like();
-    const double tol = resolve_tol(std::nullopt, origin.dtype());
-    if (full.representsa("interval", machine_eps())) {
-        return full.interval().contains(origin, tol).all();
-    }
-    return full.contains(origin, "exact", tol).all();
+    return full.contains(origin, "exact", Tol(0.0)).all();
 }
 
 /// The input solution of CORA.cpp and of the oracle for a synthetic series.

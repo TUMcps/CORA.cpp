@@ -248,9 +248,9 @@ class Zonotope : public ContSet {
     /// and d (..., k). For a batch, whether it holds for every member.
     bool constraints_satisfied(const Tensor &C, const Tensor &d) const;
 
-    /// Whether the zonotope contains the points p (..., n), a zonotope or an interval, up to tol,
-    /// by "exact", "exact:venum", "approx" or "approx:st": a mask (...) for points; not a batch. On
-    /// the boundary of a zonotope with many facets a point can read as outside (no proof there).
+    /// Whether the zonotope contains points (..., n) (a mask), a zonotope or an interval, by
+    /// "exact", "exact:venum", "approx" or "approx:st"; not a batch. With a tolerance the answer is
+    /// numerical and not proven; without one a boundary point of many facets can read as outside.
     Mask contains(const Tensor &p, const std::string &method = "exact",
                   Tol tol = std::nullopt) const;
 

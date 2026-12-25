@@ -4,9 +4,9 @@
 // p - c) is at most 1 + tol. A certificate in float64 with the margin m = 1e-6 settles most points:
 //   inside   beta with G beta = x and |beta|_inf plus the rounding over sigma_min(G) at most 1 - m
 //   outside  h with h'x > (1 + tol + m) |G'h|_1, the weak duality: s >= h'x / |G'h|_1
-// A point left open is decided by the exact facets where they are few. Else the beta of a linear
-// program is checked as a witness in directed rounding, which fails on the boundary; a point
-// without a proof is taken as outside. The certificates take h from the facet normals (dimension
+// With a tolerance a point left open is decided by a linear program, numerically and not proven. At
+// tol 0 it needs a proof: the exact facets where they are few, else the beta of the program as a
+// witness in directed rounding, which fails on the boundary. The certificates take h from the facet normals (dimension
 // up to 8, at most 300 facets), else beta and h from alternating projections between
 // {G beta = x} and the box [-0.9, 0.9]^m.
 //
@@ -249,27 +249,28 @@ std::vector<HostZonotope> aux_open_points(const Tensor &p, const std::vector<int
     return points;
 }
 
-/// Whether the point is proved in H (the set with its generators enlarged by 1 + tol) with the beta
-/// of the program as a witness, checked in directed rounding: the program only suggests. False on
-/// the boundary.
-bool aux_by_witness(const HostZonotope &Z, const HostZonotope &H, const HostZonotope &point,
-                    double tol) {
+/// Whether the norm that the program finds for the point (relative to the center of Z) is within
+/// 1 + tol; beta are its coefficients.
+bool aux_within(const HostZonotope &Z, const HostZonotope &point, double tol,
+                std::vector<double> &beta) {
     std::vector<double> shifted(std::size_t(Z.n));
     for (int64_t i = 0; i < Z.n; ++i) {
         shifted[i] = point.c[i] - Z.c[i];
     }
     ZonotopeNorm s = priv_zonotope_norm_minimizer(Z, shifted);
-    if (!(s.value <= 1 || within_tol(s.value, 1, tol))) {
-        return false;
-    }
-    for (double &b : s.minimizer) {
-        b /= 1.0 + tol;
-    }
-    return priv_contains_witness(H, point, s.minimizer);
+    beta = std::move(s.minimizer);
+    return s.value <= 1 || within_tol(s.value, 1, tol);
 }
 
-/// The flags of the points p (n, N): the settled ones by the status, the open ones in Z with its
-/// generators enlarged by 1 + tol, by its exact facets where they are few, else by a witness.
+/// Whether the point is proved in Z with the beta of the program as a witness, checked in directed
+/// rounding: the program only suggests. False on the boundary.
+bool aux_by_witness(const HostZonotope &Z, const HostZonotope &point) {
+    std::vector<double> beta;
+    return aux_within(Z, point, 0.0, beta) && priv_contains_witness(Z, point, beta);
+}
+
+/// The flags of the points p (n, N): the settled ones by the status. With a tolerance the open ones
+/// by the program. At tol 0 they need a proof: the exact facets where they are few, else a witness.
 std::vector<double> aux_settle(const Zonotope &Z, const Tensor &p,
                                const std::vector<int8_t> &status, double tol) {
     // 1. the settled points
@@ -282,23 +283,22 @@ std::vector<double> aux_settle(const Zonotope &Z, const Tensor &p,
     if (open.empty()) {
         return flags;
     }
-    // 3. the set that they are tested in
-    const Zonotope wide(Z.center(), Z.generators() * (1.0 + tol));
-    const HostZonotope H = priv_host_zonotope(wide);
+    const HostZonotope H = priv_host_zonotope(Z);
     const std::vector<HostZonotope> points = aux_open_points(p, open);
-    // 4. few facets decide exactly
-    if (aux_few_facets(H.n, H.m)) {
+    // 3. few facets decide exactly
+    if (tol == 0 && aux_few_facets(H.n, H.m)) {
         const std::optional<std::vector<double>> exact =
-            priv_contains_exactly(wide, points, ContainsRoute::polymax);
+            priv_contains_exactly(Z, points, ContainsRoute::polymax);
         for (std::size_t j = 0; j < open.size(); ++j) {
             flags[open[j]] = (*exact)[j];
         }
         return flags;
     }
-    // 5. else each point by the witness that the program suggests
-    const HostZonotope given = priv_host_zonotope(Z);
+    // 4. else each point by the program: with a tolerance its value, without one its witness
     for (std::size_t j = 0; j < open.size(); ++j) {
-        flags[open[j]] = aux_by_witness(given, H, points[j], tol) ? 1.0 : 0.0;
+        std::vector<double> beta;
+        const bool in = tol > 0 ? aux_within(H, points[j], tol, beta) : aux_by_witness(H, points[j]);
+        flags[open[j]] = in ? 1.0 : 0.0;
     }
     return flags;
 }

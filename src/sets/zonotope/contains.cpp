@@ -8,10 +8,11 @@
 // are decided in rounded arithmetic by priv_contains_rounded, outside the proof. Not for a batch.
 // A NaN, or an infinite entry other than the end of an interval, is Error::reach_set_explosion.
 // A point is held by the exact tests in the same cases; else, and with a given tol, if its norm
-// relative to the center is at most 1 + tol, by certificates; a point that these leave open by the
-// exact facets where they are few, else by the coefficients of a linear program as a witness,
-// checked in directed rounding: a point on the boundary of a zonotope with many facets can read as
-// outside. A matrix zonotope holds the matrices of its shape as the stacked points.
+// relative to the center is at most 1 + tol, by certificates and a linear program. With a tolerance
+// the answer is numerical and not proven. Without one a point left open needs a proof (the exact
+// facets where they are few, else the program's coefficients as a witness in directed rounding), so
+// that on the boundary of a zonotope with many facets it can read as outside. A matrix zonotope
+// holds the matrices of its shape as the stacked points.
 //
 // Syntax:
 //           res = Z.contains(p);
