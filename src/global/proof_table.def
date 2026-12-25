@@ -6497,6 +6497,12 @@ PROOF_FILE(
     "src/dynamics/linear_sys/private/priv_verify_pass_memory.cpp",
     "coracpp/linearSys/verify_pass_memory")
 PROOF_FILE(
+    "src/dynamics/linear_sys/private/priv_verify_ra_geometry.cpp",
+    "contDynamics/linearSys/priv_verifyRA_zonotope")
+PROOF_FILE(
+    "src/dynamics/linear_sys/private/priv_verify_ra_geometry.h",
+    "contDynamics/linearSys/priv_verifyRA_zonotope")
+PROOF_FILE(
     "src/dynamics/linear_sys/private/priv_verify_ra_krylov.cpp",
     "coracpp/linearSys/verify_ra_krylov")
 PROOF_FILE(
