@@ -268,7 +268,7 @@ void aux_check_batch(oracle::Random &rnd) {
 }
 
 /// A batch that runs out of memory: half of it, rounded up, goes on from the same sets, so the run
-/// is the oracle's at that batch from the start.
+/// is the oracle's at that batch from the start. A set that does not fit alone stays open.
 void aux_check_back_off(oracle::Random &rnd) {
     for (int trial = 0; trial < 4; ++trial) {
         const NeuralNetwork nn = aux_net(rnd, {3, 4, 3}, 0.6);
@@ -285,6 +285,16 @@ void aux_check_back_off(oracle::Random &rnd) {
             aux_check_run("out of memory " + std::to_string(times) + " times", nn, p, o, &theirs);
             priv_inject_oom("zonotack_batch", 0, 0);
         }
+        // one set that never fits: open, where the oracle verifies every set
+        NnProperty far = p;
+        far.b = p.b.full_like(p.b.shape(), -50.0);
+        o.verified_margin = 0;
+        o.max_verif_iter = 20;
+        test::check(aux_check_run("sets far away", nn, far, o) == "unsat", "all sets verified");
+        priv_inject_oom("zonotack_batch", 0, 1000);
+        const NnVerifyResult r = nn.verify(far, 1e6, o);
+        priv_inject_oom("zonotack_batch", 0, 0);
+        test::check(r.status == "unknown", "a set that never fits: " + r.status);
     }
 }
 
