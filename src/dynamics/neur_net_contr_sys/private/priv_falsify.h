@@ -34,11 +34,11 @@ bool priv_sampled_in_window(const TimedSpecification &spec, double t);
 std::pair<int64_t, std::size_t> priv_violating_run(const TimedSpecifications &specs,
                                                    const Trajectory &traj);
 
-/// Whether the reach from the start of a violating run, without the specification, does not verify
-/// them either.
-bool priv_confirmed(const NeurNetContrSys &sys, const Tensor &start,
-                    const std::optional<sets::Zonotope> &U, double t_final,
-                    const ClosedLoopOptions &options, const TimedSpecifications &specs);
+/// Whether the reach from the start of a violating run does not verify the specifications (and did
+/// not explode): the confirmation of those that priv_confirmed does not cover.
+bool priv_unverified(const NeurNetContrSys &sys, const Tensor &start,
+                     const std::optional<sets::Zonotope> &U, double t_final,
+                     const ClosedLoopOptions &options, const TimedSpecifications &specs);
 
 } // namespace cora::dynamics
 

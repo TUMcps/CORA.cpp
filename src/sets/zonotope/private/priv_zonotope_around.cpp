@@ -1,8 +1,9 @@
 // priv_zonotope_around - a zonotope that encloses an interval, whatever the rounding
 //
 // Interval::zonotope() rounds the radius to nearest: [-1e-20, 1] becomes [0, 1], which is smaller
-// than the interval, so that a proof for the zonotope is none for the interval. Here the radius is
-// rounded up in the dtype of the interval, so that it reaches both ends from the rounded center.
+// than the interval, so that a proof for the zonotope is none for the interval. Here the center is
+// the sum of the ends rounded up and halved, and the radius is rounded up, so that it reaches both
+// ends from that center.
 //
 // Syntax:
 //           Zonotope Z = priv_zonotope_around(I);
@@ -11,16 +12,17 @@
 //           I - interval of dimension n with finite ends, not empty, no batch
 //
 // Outputs:
-//           Z - zonotope with the center of I and a generator per axis with a radius: I is in Z
+//           Z - zonotope with a generator per axis with a radius: I is in Z
 //
 // See also: Interval::zonotope, Zonotope::is_intersecting
 
-// Authors:       Claude Opus 5.6
+// Authors:       Claude Opus 5.6, Claude Sonnet 5.6
 // Written:       22-December-2026
-// Last update:   ---
+// Last update:   25-December-2026
 // Reviewed:      ---
 
 // CORA.cpp only: MATLAB CORA rounds the radius to nearest.
+// CORALean: ContSet/Conversion/Float/Operations/Interval_to_Zonotope.lean
 // CORA.cpp: coracpp/zonotope/around_interval
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
@@ -33,8 +35,10 @@
 #include "sets/zonotope/private/priv.h"
 
 #include <algorithm>
+#include <cmath>
 #include <cstddef>
 #include <cstdint>
+#include <limits>
 #include <vector>
 
 namespace cora::sets {
@@ -42,6 +46,18 @@ namespace cora::sets {
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
 namespace {
+
+/// The center of every axis, the sum of the ends rounded up and halved; NaN if that overflows.
+Tensor aux_center(const Interval &I) {
+    const std::vector<double> low = I.inf().data(), high = I.sup().data();
+    std::vector<double> mid;
+    mid.reserve(low.size());
+    for (std::size_t i = 0; i < low.size(); ++i) {
+        const double m = cora::detail::add_up(low[i], high[i]) * 0.5;
+        mid.push_back(std::isfinite(m) ? m : std::numeric_limits<double>::quiet_NaN());
+    }
+    return Tensor::like(I.inf(), mid, I.inf().shape());
+}
 
 /// The radius of every axis from the center c: it reaches both ends, rounded up to the dtype of c.
 /// An axis whose center overflows has the radius NaN.
@@ -82,8 +98,8 @@ Tensor aux_axes(const std::vector<double> &r, const Tensor &c) {
 // ===========================================  MAIN  =========================================== //
 
 Zonotope priv_zonotope_around(const Interval &I) {
-    // 1. the center, rounded
-    const Tensor c = I.center();
+    // 1. the center, rounded up
+    const Tensor c = aux_center(I);
     // 2. the radius from it, rounded up, as generators
     return {c, aux_axes(aux_radius(I, c), c)};
 }

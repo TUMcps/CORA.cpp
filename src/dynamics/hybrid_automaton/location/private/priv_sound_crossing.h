@@ -89,12 +89,16 @@ std::optional<SoundPin> priv_sound_pin(const HostVec &A, const FloatZono &V, con
                                        double dt, const FloatBundle &P0, const FloatWindow *first,
                                        const FloatWindow *last);
 
+/// The constrained zonotopes that a guard cut boxes, per basis.
+using CutSets = std::vector<std::vector<FloatConZono>>;
+
 /// The part of the union of the sets in the guard, one member per basis; none if it is certainly
 /// empty. The plane is that of a guard that is a hyperplane alone.
 std::optional<FloatBundle> priv_sound_cut(const std::vector<FloatBundle> &sets,
                                           const HostRows &guard,
                                           const std::optional<HostPlane> &plane,
-                                          const alg::GuardIntersect &method);
+                                          const alg::GuardIntersect &method,
+                                          CutSets *cuts = nullptr);
 
 /// The bases that the method encloses in.
 const std::vector<alg::Enclose> &priv_enclose_of(const alg::GuardIntersect &method);

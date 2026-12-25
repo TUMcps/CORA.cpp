@@ -9,9 +9,9 @@
 // either rule. The times are powers of two, so that the steps and periods are exact. Falsification
 // is no verdict of CORALean's and is not compared (test_lean_nncs_verify).
 
-// Authors:       Claude Sonnet 5.6
+// Authors:       Claude Sonnet 5.6, Claude Opus 5.6
 // Written:       23-December-2026
-// Last update:   ---
+// Last update:   25-December-2026
 // Reviewed:      ---
 
 // ORACLE: contDynamics/@neurNetContrSys/verify.m
@@ -36,6 +36,7 @@
 #include "oracle_testing.h"
 #include "testing.h"
 
+#include <algorithm>
 #include <cstddef>
 #include <cstdint>
 #include <optional>
@@ -160,6 +161,84 @@ Verdict aux_compare(const std::string &what, const Set &X0, const std::vector<Bo
     return mine.verdict;
 }
 
+/// The leaves in the order of their lower bounds, as threads reach them in any order.
+template <class Leaf, class Lower>
+std::vector<Leaf> aux_sorted(std::vector<Leaf> leaves, const Lower &lower) {
+    std::sort(leaves.begin(), leaves.end(),
+              [&](const Leaf &a, const Leaf &b) { return lower(a) < lower(b); });
+    return leaves;
+}
+
+/// verify on three threads verifies the same leaves as the oracle.
+template <class Set>
+void aux_on_threads(const std::string &what, const Set &X0, const std::vector<Bound> &bounds,
+                    VerifySplit split) {
+    const NeurNetContrSys sys(fixture::plant(), fixture::network(), kPeriod);
+    const ClosedLoopOptions options = aux_options();
+    const auto [specs, wire] = aux_specs(bounds);
+    // 1. one thread, its cuts recorded for the oracle
+    split.max_threads = 1;
+    VerifyTrace trace;
+    Rng rng{uint64_t(2)};
+    priv_trace_verify(&trace);
+    const ClosedLoopVerdict one =
+        sys.verify(X0, fixture::U(), kHorizon, options, specs, 1, rng, split);
+    priv_trace_verify(nullptr);
+    test::check(one.verdict == Verdict::verified, what + ": verified");
+    // 2. three threads
+    split.max_threads = 3;
+    Rng again{uint64_t(2)};
+    ClosedLoopVerdict mine =
+        sys.verify(X0, fixture::U(), kHorizon, options, specs, 1, again, split);
+    // 3. the oracle with the cuts of the first run
+    const lean::NeurNetContrSys loop(fixture::plant(), aux_layers(), 1, kPeriod);
+    lean::ClosedLoopReachVerdict theirs;
+    if constexpr (std::is_same_v<Set, Zonotope>) {
+        theirs =
+            loop.verify(X0, fixture::U(), kHorizon, options.plant, wire, split.depth, trace.cuts);
+    } else {
+        theirs = loop.verify_poly(X0, fixture::U(), kHorizon, options.plant, wire, split.depth,
+                                  trace.cuts);
+    }
+    // 4. the same leaves, both sorted
+    mine.verified_pieces = aux_sorted(std::move(mine.verified_pieces),
+                                      [](const Interval &I) { return I.inf().data(); });
+    theirs.leaves =
+        aux_sorted(std::move(theirs.leaves), [](const auto &leaf) { return leaf.first.data(); });
+    aux_same(what, mine, theirs);
+}
+
+/// Bounds at one instant, a time of the grid, that the set there keeps and the set one step before
+/// (at the start: after) does not, or the reverse: the set at the instant alone decides.
+template <class Set>
+void aux_instants(const std::string &kind, const Set &X0) {
+    const NeurNetContrSys sys(fixture::plant(), fixture::network(), kPeriod);
+    const auto R = sys.reach(X0, fixture::U(), kHorizon, aux_options());
+    // the largest value of x_d over the set at the time j kStep
+    const auto top = [&](std::size_t j, std::size_t d) {
+        return R.time_point[j].interval().sup().data()[d];
+    };
+    const std::size_t last = R.time_point.size() - 1;
+    test::check(last == std::size_t(kHorizon / kStep), kind + ": the times of the grid");
+    bool falls = false, rises = false;
+    for (const std::size_t d : {0, 1}) {
+        // the start, the end of the first step, of the first period and of the horizon
+        for (const std::size_t j : {std::size_t(0), std::size_t(1), std::size_t(4), last}) {
+            const double here = top(j, d), other = top(j == 0 ? 1 : j - 1, d),
+                         at = double(j) * kStep;
+            // half way to a larger value, just below a value that is larger itself
+            const double c = here + (here < other ? 0.5 : 0x1p-6) * (other - here);
+            const std::string what =
+                "x" + std::to_string(d + 1) + " at " + std::to_string(at) + " " + kind;
+            const Verdict v = aux_compare(what, X0, {{int64_t(d), c, false, std::pair{at, at}}});
+            test::check((v == Verdict::verified) == (here < other), what + ": this set decides");
+            falls = falls || (j > 0 && here < other);
+            rises = rises || (j > 0 && here > other && v == Verdict::unknown);
+        }
+    }
+    test::check(falls && rises, kind + ": a bound that begins to hold and one that ends");
+}
+
 /// The bounds on one kind of initial set: that hold or not, with windows and splits.
 template <class Set>
 void aux_cases(const std::string &kind, const Set &X0) {
@@ -180,6 +259,7 @@ void aux_cases(const std::string &kind, const Set &X0) {
     compare("two bounds", {{0, 10.0}, {1, 10.0, false, std::pair{0.0, 0.0}}});
     // two bounds of x2 that only a split shows, searched with verify alone
     int split_seen = 0;
+    bool threaded = false;
     for (double c = 2.45; c > 2.2 && split_seen < 2; c -= 0.005) {
         const std::vector<Bound> bounds{{1, c}};
         const std::string at = "x2 <= " + std::to_string(c);
@@ -191,10 +271,17 @@ void aux_cases(const std::string &kind, const Set &X0) {
         for (const VerifySplit::Rule rule :
              {VerifySplit::Rule::sensitivity, VerifySplit::Rule::widest}) {
             const std::string r = rule == VerifySplit::Rule::widest ? " widest" : " sens";
-            compare(at + r + " depth 4", bounds, {.depth = 4, .rule = rule});
+            if (compare(at + r + " depth 4", bounds, {.depth = 4, .rule = rule}) ==
+                    Verdict::verified &&
+                !threaded) {
+                aux_on_threads(at + " threads " + kind, X0, bounds, {.depth = 4, .rule = rule});
+                threaded = true;
+            }
         }
     }
     test::check(split_seen == 2, kind + ": two bounds that only a split can show");
+    test::check(threaded, kind + ": a split that verified on threads");
+    aux_instants(kind, X0);
 }
 
 } // namespace

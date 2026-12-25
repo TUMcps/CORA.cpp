@@ -8,8 +8,9 @@
 // interval; it states nothing about the center alone. The values of the named activations (exp,
 // 1 / x, sin, cos, x^3, sigmoid, tanh and those above) against the box of
 // neuralNetwork.evaluatePoint, which contains the exact value (NamedNet.evaluateBox_encloses) and
-// at nearest is one point. Then backprop at points of ReLU chains against the oracle's bounds. The
-// oracle has no -0, so both sides read it as 0.
+// at nearest is one point; their derivatives there against nnLayer.derivative, which holds the
+// exact one (ActivationName.derivRange_mem). Then backprop at points of ReLU chains against the
+// oracle's bounds. The oracle has no -0, so both sides read it as 0.
 
 // Authors:       Claude Opus 5.6
 // Written:       24-December-2026
@@ -24,6 +25,8 @@
 
 #include "cora/global/oracle/interval.h"
 #include "cora/global/oracle/neural_network.h"
+#include "cora/global/oracle/request.h"
+#include "cora/global/oracle/tensor.h"
 #include "cora/global/oracle/zonotope.h"
 #include "cora/global/tensor/tensor.h"
 #include "cora/nn/layer/layer.h"
@@ -33,6 +36,7 @@
 #include "cora/nn/layer/nonlinear/relu.h"
 #include "cora/nn/neural_network/neural_network.h"
 #include "cora/sets/zonotope/zonotope.h"
+#include "nn/neural_network/private/priv_layers.h"
 #include "nn_graph_testing.h"
 #include "oracle_testing.h"
 #include "testing.h"
@@ -185,6 +189,30 @@ void aux_check_maps(oracle::Random &rnd) {
 
 // Gradients ---------------------------------------------------------------------------------------
 
+/// The derivative of every named activation at points, a product's in both operands, also at the
+/// kinks 0 and 1, against its range on the box of the point alone.
+void aux_check_derivatives(oracle::Random &rnd) {
+    for (const Activation a :
+         {Activation::identity, Activation::relu, Activation::square, Activation::sign,
+          Activation::floor, Activation::product, Activation::sigmoid, Activation::tanh,
+          Activation::exp, Activation::sin, Activation::cos, Activation::reciprocal,
+          Activation::cube}) {
+        for (int trial = 0; trial < kDraws; ++trial) {
+            const Tensor x = Tensor::concat({rnd.matrix(1, 4) * 3.0, Tensor({{0.0, 1.0}})}, 1);
+            const lean::Tensor at(x.matrix_transpose());
+            const auto [lo, hi] =
+                lean::ask("nnLayer.derivative",
+                          {{"activation", aux_activation(a)}, {"l", at}, {"u", at}})
+                    .get<lean::Interval>("slope")
+                    .gather();
+            const Tensor mine = aux_zero(priv_derivative(a, x).matrix_transpose() + 0.0);
+            const std::string what = "the derivative at a point: " + aux_activation(a);
+            oracle::check(what + " inf", mine, aux_zero(lo));
+            oracle::check(what + " sup", mine, aux_zero(hi));
+        }
+    }
+}
+
 /// The gradient at a point of a chain of the sizes, a ReLU after each layer but the last, against
 /// both bounds of the oracle's.
 void aux_check_gradient(oracle::Random &rnd, const std::vector<int64_t> &sizes) {
@@ -228,6 +256,7 @@ int main() {
         }
     };
     oracle::run("neuralNetwork.backprop", gradients, rounding);
+    oracle::run("nnLayer.derivative", aux_check_derivatives, rounding);
     return test::finish("lean nn points");
 }
 

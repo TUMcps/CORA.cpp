@@ -17,6 +17,7 @@
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
+#include "cora/dynamics/linear_sys/linear_sys.h"
 #include "cora/global/tensor/tensor.h"
 #include "cora/sets/polytope/polytope.h"
 #include "cora/sets/zonotope/zonotope.h"
@@ -27,6 +28,7 @@
 
 #include <cmath>
 #include <cstddef>
+#include <cstdint>
 #include <cstdio>
 #include <string>
 #include <vector>
@@ -108,6 +110,7 @@ Vec aux_record(const VerifyResult &r, const VerifyZonotopeTrace &trace) {
     return out;
 }
 
+// clang-format off
 /// Runs of one to many passes, verified, falsified and with unsafe boxes.
 std::vector<Case> aux_cases() {
     const Vec c{1.0, 0.0}, box{0.1, 0.0, 0.0, 0.1}, skew{0.2, 0.05, -0.05, 0.1}, zero{0.0, 0.0},
@@ -134,7 +137,9 @@ std::vector<Case> aux_cases() {
         {"no input", {safe(0.0, 1.0, 0.80)}, c, skew, 0.0, 1e-9, 3.0},
     };
 }
+// clang-format on
 
+// clang-format off
 /// Cases drawn at random and kept for their several passes.
 std::vector<Case> aux_swept_cases() {
     return {
@@ -343,7 +348,9 @@ std::vector<Case> aux_swept_cases() {
          2.0},
     };
 }
+// clang-format on
 
+// clang-format off
 /// The pinned record of every case, in the order of the cases. A safe set without a witness in the
 /// first violating step also has the witnesses of the step furthest outside (swept 270).
 std::vector<std::vector<double>> aux_expected() {
@@ -715,6 +722,7 @@ std::vector<std::vector<double>> aux_expected() {
          82, 1, 90.53125, 0.00375887204065},
     };
 }
+// clang-format on
 
 } // namespace
 

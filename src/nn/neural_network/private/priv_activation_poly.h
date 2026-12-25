@@ -2,9 +2,10 @@
 //
 // CORA's computeApproxPoly of an activation layer for the order k of a neuron: the polynomial p of
 // the poly_method over [l, u] (coefficients from the highest power down) and the radius d with
-// |a(x) - p(x)| <= d on the range. The error is CORA's computeApproxError: the ReLU's is exact (the
-// extrema of p - a on the two linear pieces), that of a sigmoid or tanh the maximum over a grid
-// widened by a Lipschitz bound (minMaxDiffOrder), in place of CORA's tables of region polynomials.
+// |a(x) - p(x)| <= d on the range. The error is CORA's computeApproxError: of the ReLU, the sigmoid
+// and tanh by priv_poly_error (there the bound holds up to the rounding of the operations), of the
+// others the maximum over a grid widened by a Lipschitz bound (minMaxDiffOrder), in place of CORA's
+// tables of region polynomials.
 //
 // Syntax:
 //           PrivApprox a = priv_approx_poly(Activation::sigmoid, l, u, 3, PolyMethod::regression);
@@ -48,9 +49,10 @@ struct PrivApprox {
     double d = 0.0;
 };
 
-/// The polynomial of the method and order over [l, u] for the activation, and its error radius.
-PrivApprox priv_approx_poly(Activation activation, double l, double u, int order,
-                            PolyMethod method);
+/// The polynomial of the method and order over [l, u] for the activation, and its error radius,
+/// over `cells` cells where priv_poly_error bounds it (0: those of the fit's order).
+PrivApprox priv_approx_poly(Activation activation, double l, double u, int order, PolyMethod method,
+                            int cells = 0);
 
 /// The line of evaluate (priv_line at the options' method) over [l, u] as a fit of order 1: the
 /// coefficients {slope, offset} and the radius, as they are.
@@ -58,7 +60,16 @@ PrivApprox priv_line_fit(Activation activation, double l, double u, const NnOpti
 
 /// CORA's computeApproxError of a given polynomial: p moved by the middle of its difference to
 /// the activation over [l, u], and the radius of what is left.
-PrivApprox priv_approx_error(Activation activation, std::vector<double> coeffs, double l, double u);
+PrivApprox priv_approx_error(Activation activation, std::vector<double> coeffs, double l, double u,
+                             int cells = 0);
+
+/// The cells priv_poly_error takes for a fit of the activation of the order.
+int priv_poly_cells(Activation activation, int order);
+
+/// CORALean's polyErrorFit for relu, sigmoid and tanh (priv_poly_error.cpp): the constant of the
+/// fit moved, and d with |f - p| <= d on [l, u] up to rounding, over `cells` cells (0: default).
+PrivApprox priv_poly_error(Activation activation, std::vector<double> coeffs, double l, double u,
+                           int cells = 0);
 
 /// The values of p (highest power first) at x.
 double priv_polyval(const std::vector<double> &p, double x);

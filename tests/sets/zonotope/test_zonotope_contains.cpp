@@ -510,6 +510,14 @@ void not_finite(const std::string &b) {
 } // namespace
 
 
+/// A tolerance counts once: the segment (1, 1) holds no point farther than tol beyond its end.
+void contains_flat_within(const std::string &b) {
+    const Zonotope segment(vec({0.0, 0.0}), Tensor({{1.0, 1.0}}));
+    check(segment.contains(vec({1.08, 1.08}), "exact", 0.1).all(), b + ": within tol of the end");
+    check(!segment.contains(vec({1.18, 1.18}), "exact", 0.1).all(), b + ": farther than tol");
+}
+
+
 // ===========================================  MAIN  =========================================== //
 
 int main() {
@@ -523,6 +531,7 @@ int main() {
         large_zonogon(b);
         certificates_agree_with_the_program(b);
         flat_zonotopes_and_tolerances(b);
+        contains_flat_within(b);
         batches_and_float32(b);
         witnesses(b);
         wrong_witnesses(b);

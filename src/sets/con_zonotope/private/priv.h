@@ -180,6 +180,10 @@ struct FactorBox {
 /// lo > hi proves that no point satisfies the rows.
 FactorBox priv_contract_factors(const FactorRows &rows, int passes);
 
+/// Makes every row C_i x <= d_i (C row-major, h columns) whose offset or coefficients are no
+/// finite numbers, as after an overflow in cut, the row 0 x <= 0: it then bounds nothing.
+void priv_free_rows(std::vector<double> &C, std::vector<double> &d, int64_t h);
+
 
 // Checks ------------------------------------------------------------------------------------------
 

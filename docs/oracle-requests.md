@@ -597,10 +597,11 @@ oracle tests (`test_lean_conversions`, `test_lean_interval_project_vertices`), b
 
 The powers of a neuron and the layer of order k are served (`polyZonotope.evalPowers`, the layer
 `poly` of `nnLayer.evaluatePolyZonotope`, PR "oracle/order-k") and tested bit for bit by
-`test_lean_nn_order_k`, so `evaluatePolyZonotopeNeuron` is `oracle`. Still not formalized, so still
-oracle debt: the fits of order k (`regression`, `ridgeregression`, `bernstein`, `taylor`, `bounds`,
-`throw-catch`) and their errors (`minMaxDiffOrder`), which the oracle takes as data from CORA.cpp
-(row `nnActivationLayer`, `property`); `reducePolyZono` (the reduction at `num_generators`, with the
+`test_lean_nn_order_k`, so `evaluatePolyZonotopeNeuron` is `oracle`. The errors of the fits of relu,
+sigmoid and tanh are served too (`nnLayer.polyError`, `polyErrorFit`, sound for any fit in outward arithmetic; CORA.cpp evaluates it at
+nearest). Still not
+formalized, so still oracle debt: the errors of the other activations' fits (`minMaxDiffOrder`), which
+the oracle takes as data from CORA.cpp (row `nnActivationLayer`, `property`); `reducePolyZono` (the reduction at `num_generators`, with the
 shift `g / 2` of an all-even generator); CORA's `refine` (CORALean has `Schedule.refineLayer`) and
 `getRefinableLayers`.
 

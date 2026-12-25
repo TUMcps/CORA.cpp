@@ -11,7 +11,7 @@
 
 // Authors:       Claude Sonnet 5.5
 // Written:       12-November-2026
-// Last update:   ---
+// Last update:   25-December-2026
 // Reviewed:      ---
 
 #pragma once
@@ -144,6 +144,15 @@ class Krylov {
                                           const cora::Tensor &eps, double g, double length = 0,
                                           double growth = 0);
 };
+
+
+// Scaling -----------------------------------------------------------------------------------------
+
+/// The exponents of CORA.cpp's scaling S of the states for the Krylov algorithms, empty where none
+/// is taken (`linearSys.balanceScale`): A (n, n), the start vectors (k, n) and the rows C (q, n).
+/// The values only steer: every diagonal scaling is sound (`LinearSys.IsTrajectory.diagScaling`).
+std::vector<int64_t> balance_scale(const cora::Tensor &A, const cora::Tensor &vectors,
+                                   const cora::Tensor &C, double horizon);
 
 } // namespace cora::lean
 

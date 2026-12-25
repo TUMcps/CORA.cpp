@@ -6,7 +6,7 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Claude Sonnet 5.6
 // Written:       04-November-2026
-// Last update:   23-December-2026
+// Last update:   25-December-2026
 // Reviewed:      ---
 
 // ORACLE: contSet/@conZonotope/and_.m
@@ -101,6 +101,8 @@ int main() {
         aux_check_polytope(a, Polytope(A, b), "two halfspaces");
         aux_check_polytope(a, Polytope(A, b, Ae, be), "an equality first");
         aux_check_polytope(a, Polytope(A, b - 100.0), "beyond the halfspaces");
+        aux_check_polytope(a, Polytope(A.slice(0, 0, 0), b.slice(0, 0, 0), Ae, be),
+                           "an equality alone");
     });
     // the product stacks both sets
     oracle::run("conZonotope.cartProd", [](oracle::Random &rnd) {

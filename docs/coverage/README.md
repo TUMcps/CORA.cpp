@@ -43,6 +43,8 @@ another backend: the share then says that the algorithm is proven, not that the 
 holds only for the lean backend. Where another backend takes another path than lean, only the lines that really run
 count: `alg::Standard` takes its proven steps on lean and those of CORA on eigen, so a benchmark on eigen gets nothing
 for the proven ones. Such paths therefore have files and rows of their own.
+A function with an open known miss, a deliberate error that no certificate test notices, does not count; a unit test is
+enough only for an error in a refusal of inputs (`certified_lines.py`).
 
 **CORA.cpp's own algorithms.** The algorithms and solvers that the ARCH-COMP and VNN-COMP instances run and
 that have no CORA function (energy, exp-ball, Lyapunov, Krylov windows, linprog, ...) are rows `coracpp/<area>/<name>`

@@ -18,9 +18,9 @@
 //
 // See also: lean/zonotope.h, lean/polytope.h, dynamics/hybrid_automaton/location/location.h
 
-// Authors:       Claude Sonnet 5.5
+// Authors:       Claude Sonnet 5.5, Claude Opus 5.6
 // Written:       09-November-2026
-// Last update:   ---
+// Last update:   25-December-2026
 // Reviewed:      ---
 
 // CORA.cpp only: the wrapper of the oracle, CORA has no such class
@@ -30,7 +30,9 @@
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/dynamics/hybrid_automaton/algorithms/guard_intersect.h"
+#include "cora/dynamics/hybrid_automaton/region.h"
 #include "cora/dynamics/nonlinear_sys/nonlinear_sys.h"
+#include "cora/global/oracle/con_zonotope.h"
 #include "cora/global/oracle/request.h"
 #include "cora/global/oracle/zono_bundle.h"
 #include "cora/global/oracle/zonotope.h"
@@ -45,6 +47,7 @@
 #include <vector>
 
 namespace cora::lean {
+// Locations ---------------------------------------------------------------------------------------
 
 /// The flow of a location: x' = A x + B u + c, u in U (B, c and U are optional).
 struct Flow {
@@ -83,13 +86,16 @@ struct Location {
     static std::vector<int64_t> check_flow(const Flow &flow, const cora::Tensor &normal, double d,
                                            const std::vector<cora::sets::Zonotope> &R);
 
+    /// A guard or an invariant of n states on the wire: a polytope, or the constraints of a level
+    /// set (without an element type).
+    static Wire region(const cora::dynamics::Region &region, int64_t n);
+
     /// Per set of R, whether no stay of positive length leaves through the guard of a location with
-    /// the flow of sys (`location.guardInward`); the sets split `split` times.
-    static std::vector<bool> guard_inward(const cora::dynamics::NonlinearSys &sys,
-                                          const cora::sets::Polytope &invariant,
-                                          const cora::sets::Polytope &guard,
-                                          const std::vector<cora::sets::Zonotope> &R,
-                                          int64_t split = 0);
+    /// the flow of sys and the input set U (`location.guardInward`); the sets split `split` times.
+    static std::vector<bool>
+    guard_inward(const cora::dynamics::NonlinearSys &sys, const cora::dynamics::Region &invariant,
+                 const cora::dynamics::Region &guard, const std::vector<cora::sets::Zonotope> &R,
+                 int64_t split = 0, const std::optional<cora::sets::Zonotope> &U = {});
 
     /// The normal of the guard hyperplane normal'x = d out of the invariant and its offset
     /// (`location.guardOrient`); none where neither side is certified.
@@ -123,6 +129,9 @@ struct Location {
                                                    const std::string &box = "fm");
 };
 
+
+// Guard cuts and transitions ----------------------------------------------------------------------
+
 /// The member of one basis of a guard cut: the box of the cut in the basis and the zonotope.
 struct GuardCutMember {
     /// The ends of the box.
@@ -131,15 +140,23 @@ struct GuardCutMember {
     Zonotope Z;
 };
 
+/// What a guard cut computes in one basis.
+struct GuardCutBasis {
+    /// The constrained zonotopes in the basis that the box is taken of (none for ZonoGirard).
+    std::vector<ConZonotope> cuts;
+    /// The member, none where the basis certainly has none.
+    std::optional<GuardCutMember> member;
+};
+
 /// The fields of a request that name a guard intersection: the method, its box and its bases.
 void guard_method_fields(const cora::dynamics::alg::GuardIntersect &method,
                          std::vector<Operand> &fields);
 
 /// CORALean's Location.guardCutFloat on a polytope guard (`location.guardCut`): the bundles `sets`
-/// cut by `method`, per basis of its enclose the member, none where that basis certainly has none.
-std::vector<std::optional<GuardCutMember>>
-guard_cut(const std::vector<std::vector<cora::sets::Zonotope>> &sets,
-          const cora::sets::Polytope &guard, const cora::dynamics::alg::GuardIntersect &method);
+/// cut by `method`, per basis of its enclose.
+std::vector<GuardCutBasis> guard_cut(const std::vector<std::vector<cora::sets::Zonotope>> &sets,
+                                     const cora::sets::Polytope &guard,
+                                     const cora::dynamics::alg::GuardIntersect &method);
 
 /// A transition between two locations: guard, reset and target.
 struct Transition {

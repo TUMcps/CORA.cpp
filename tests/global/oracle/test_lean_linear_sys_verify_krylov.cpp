@@ -12,7 +12,7 @@
 
 // Authors:       Claude Opus 5.5
 // Written:       19-November-2026
-// Last update:   23-December-2026
+// Last update:   25-December-2026
 // Reviewed:      ---
 
 // ORACLE: contDynamics/@linearSys/verify.m
@@ -25,6 +25,7 @@
 #include "cora/dynamics/algorithms.h"
 #include "cora/dynamics/linear_sys/linear_sys.h"
 #include "cora/global/oracle/linear_sys.h"
+#include "cora/global/sparse_matrix.h"
 #include "cora/global/tensor/tensor.h"
 #include "cora/global/tensor/tolerance.h"
 #include "cora/sets/polytope/polytope.h"
@@ -210,6 +211,23 @@ Problem aux_rotation(const Specification &spec, double time_step) {
             time_step};
 }
 
+/// A sparse A is used as it is: the bounds of the dense one, which goes through the same kernel and
+/// is compared with the oracle above.
+void aux_sparse(const Problem &P, const VerifyKrylovTrace &dense) {
+    const LinearSys sys(SparseMatrix::from_dense(P.A), P.B, P.C);
+    alg::ReachAvoidKrylov alg;
+    alg.time_step = P.time_step;
+    alg.krylov_error = P.krylov_error;
+    alg.krylov_step = 2;
+    VerifyKrylovTrace trace;
+    priv_verify_ra_krylov(sys, P.R0, P.U, P.t_final, P.specs, alg, &trace);
+    bool same = trace.verified == dense.verified && trace.dirs.size() == dense.dirs.size();
+    for (std::size_t i = 0; same && i < trace.dirs.size(); ++i) {
+        same = trace.dirs[i].bounds == dense.dirs[i].bounds;
+    }
+    test::check(same, "sparse: the bounds of the dense matrix");
+}
+
 } // namespace
 
 
@@ -222,7 +240,8 @@ int main() {
     test::oracle::run("linearSys.verifyKrylovPass", [](test::oracle::Random &rnd) {
         // a damped rotation, y = x: a safe halfspace that holds and one the start leaves
         const Zonotope U1(Tensor::from_data({0.2}, {1}), Tensor::from_data({0.1}, {1, 1}));
-        aux_verify("holds", aux_rotation(aux_half({1.0, 0.0}, 1.5, true), 0.02));
+        const Problem held = aux_rotation(aux_half({1.0, 0.0}, 1.5, true), 0.02);
+        aux_sparse(held, aux_verify("holds", held));
         aux_verify("fails", aux_rotation(aux_half({1.0, 0.0}, 0.95, true), 0.02));
         aux_verify("unsafe", aux_rotation(aux_half({-1.0, 0.0}, -1.6, false), 0.02));
         // a limit that a finer step reaches: the step is halved

@@ -17,16 +17,20 @@
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/global/oracle/con_zonotope.h"
+#include "cora/global/oracle/interval.h"
 #include "cora/global/tensor/tensor.h"
 #include "cora/sets/con_zonotope/con_zonotope.h"
+#include "cora/sets/interval/interval.h"
 #include "cora/sets/polytope/polytope.h"
 #include "oracle_testing.h"
 #include "testing.h"
 
+#include <cmath>
 #include <cstddef>
 #include <cstring>
 #include <limits>
 #include <optional>
+#include <utility>
 #include <vector>
 
 using namespace cora;
@@ -103,7 +107,7 @@ int main() {
         const lean::ConZonotope::Cert theirs = lean::ConZonotope(cz).interval_cert();
         test::oracle::check(cz.interval_cert(theirs.weights), theirs.I);
     });
-    // an overflowed offset +Inf stays in the programs, each multiplier at its row
+    // an overflowed offset +Inf bounds nothing: the oracle's box of the cut without that row
     test::oracle::run("conZonotope.intervalCert", [](test::oracle::Random &) {
         const Tensor G({{1.0, 0.0}, {0.0, 1.0}}), no_rows = Tensor::zeros({0, 2}),
                                                   none = Tensor::zeros({0});
@@ -114,6 +118,9 @@ int main() {
                                    Tensor({{1.0, 0.0}, {0.0, 1.0}}),
                                    Tensor({std::numeric_limits<double>::infinity(), 0.5})};
         const ConZonotope::Cut kept{far.c, G, no_rows, none, Tensor({{0.0, 1.0}}), Tensor({0.5})};
+        const lean::Interval theirs = lean::ConZonotope(kept).interval_cert().I;
+        test::oracle::check(far.interval_cert(), theirs);
+        // and at any multiplier of that row
         std::optional<ConZonotope::Certificate> w = far.certificate();
         test::check(w.has_value(), "intervalCert: the programs have a solution");
         if (!w) {
@@ -121,10 +128,35 @@ int main() {
         }
         for (auto *ends : {&w->up, &w->lo}) {
             for (ConZonotope::CertWeights &e : *ends) {
-                e.y.erase(e.y.begin());
+                e.y.at(0) = 3.0;
             }
         }
-        test::oracle::check(kept.interval_cert(*w), lean::ConZonotope(kept).interval_cert().I);
+        test::oracle::check(far.interval_cert(*w), theirs);
+    });
+    // rows that overflow in cut, to a NaN or a -Inf offset, bound nothing: not empty, not NaN
+    test::oracle::run("conZonotope.intervalCert", [](test::oracle::Random &) {
+        const ConZonotope product(Tensor({1e200}), Tensor({{1e200}}), Tensor::zeros({0, 1}),
+                                  Tensor::zeros({0}));
+        const ConZonotope offset(Tensor({1.7e308}), Tensor({{1.0}}), Tensor::zeros({0, 1}),
+                                 Tensor::zeros({0}));
+        const std::pair<ConZonotope, Polytope> cases[] = {
+            {product, Polytope(Tensor({{1e200}}), Tensor({0.0}))},
+            {offset, Polytope(Tensor({{1.0}}), Tensor({-1.7e308}))}};
+        for (const auto &[cz, guard] : cases) {
+            const ConZonotope::Cut K = cz.cut(guard);
+            test::check(!std::isfinite(K.d.data()[0]), "intervalCert: the offset overflows");
+            const auto [lower, upper] = lean::ConZonotope(cz).interval_cert().I.gather();
+            const Interval box = cz.interval();
+            const Interval cert = K.interval_cert();
+            // equal in value: a zero may differ in its sign
+            test::check(cert.inf().data() == lower.data() && cert.sup().data() == upper.data(),
+                        "intervalCert: the oracle's box of the set");
+            for (const Interval &I : {K.interval_tight(3), K.interval_cert_tight(3)}) {
+                test::check(!I.is_empty() && I.inf().data() == box.inf().data() &&
+                                I.sup().data() == box.sup().data(),
+                            "intervalTight: the box of the set, not empty");
+            }
+        }
     });
     // x1 + x2 = 3/2: a unique dyadic dual, so our multipliers give the box of the oracle
     test::oracle::run("conZonotope.intervalCert", [](test::oracle::Random &) {

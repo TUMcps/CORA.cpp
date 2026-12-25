@@ -4,14 +4,13 @@
 // layer of order k (priv_layer_poly, the errors as independent generators) against the oracle's
 // layer "poly" at every poly_method (the largest set in the long tier), the neurons at one order or
 // at several; NeuralNetwork::evaluate with the orders of NnOptions (one for all neurons, one per
-// neuron, a count that fits neither: the largest). The fits and their errors are data to CORALean:
-// the oracle's own range of every neuron, compared with priv_bounds, is where the test fits it.
-// Proven is p(x) + e with |e| <= d; that the fit encloses the activation is assumed. The oracle's
-// zero generators, which CORA.cpp drops, go before the comparison of a layer, with their exponents.
+// neuron, a count that fits neither: the largest). The fits and their errors are data to the
+// layer: the oracle's own range of every neuron, compared with priv_bounds, is where the test fits
+// it. The errors of relu, sigmoid and tanh (priv_poly_error) against nnLayer.polyError.
 
-// Authors:       Claude Opus 5.5, Claude Opus 5.6
+// Authors:       Claude Opus 5.5, Claude Opus 5.6, Claude Sonnet 5.6
 // Written:       16-November-2026
-// Last update:   24-December-2026
+// Last update:   25-December-2026
 // Reviewed:      ---
 
 // ORACLE: nn/layers/nonlinear/@nnActivationLayer/evaluatePolyZonotopeNeuron.m
@@ -316,6 +315,30 @@ void aux_check_line_then_order(oracle::Random &rnd, const PolyZonotope &X) {
                   lean::PolyZonotope(aux_by_exponents(theirs)));
 }
 
+/// priv_poly_error of random fits of the order over random ranges, each at its own cells, against
+/// the oracle's op; every sign of the range, and a point.
+void aux_check_errors(oracle::Random &rnd, Activation activation, const std::string &name,
+                      int order) {
+    const std::vector<std::pair<double, double>> ends = {
+        {-1.0 - rnd.uniform(0, 2), 1.0 + rnd.uniform(0, 2)},
+        {rnd.uniform(0.1, 1.0), rnd.uniform(1.5, 3.0)},
+        {rnd.uniform(-3.0, -1.5), rnd.uniform(-1.0, -0.1)},
+        {0.5, 0.5}};
+    for (const auto &[l, u] : ends) {
+        for (const int cells : {1, 64, 1024}) {
+            const std::vector<double> fit = aux_coeffs(rnd, 1, order)[0];
+            const PrivApprox mine = priv_poly_error(activation, fit, l, u, cells);
+            const auto [coeffs, d] = lean::poly_error(name, aux_lowest_first({fit}, order),
+                                                      Tensor::from_data({l}, {1, 1}),
+                                                      Tensor::from_data({u}, {1, 1}), cells);
+            const std::string label = name + " order " + std::to_string(order);
+            oracle::check(label + ", the fit moved", aux_lowest_first({mine.coeffs}, order),
+                          coeffs);
+            oracle::check(label + ", the error", Tensor::from_data({mine.d}, {1, 1}), d);
+        }
+    }
+}
+
 /// The error of a bound beyond the floats is recognized, and no other.
 void aux_check_out_of_range() {
     const auto recognized = [](const auto &throwing) {
@@ -409,6 +432,15 @@ int main() {
             // a method that is not a line goes this way at order 1 as well
             check({}, {1, 1, 1}, PolyMethod::bernstein, "network of order 1");
             check({2, 3, 4}, {2, 3, 4}, PolyMethod::regression, "network of an order per neuron");
+        }
+    });
+
+    // orders 1 to 5
+    oracle::run("nnLayer.polyError", [](oracle::Random &rnd) {
+        for (int k = 1; k <= 5; ++k) {
+            aux_check_errors(rnd, Activation::relu, "relu", k);
+            aux_check_errors(rnd, Activation::sigmoid, "sigmoid", k);
+            aux_check_errors(rnd, Activation::tanh, "tanh", k);
         }
     });
 

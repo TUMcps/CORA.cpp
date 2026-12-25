@@ -12,7 +12,7 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       10-November-2026
-// Last update:   09-December-2026
+// Last update:   25-December-2026
 // Reviewed:      ---
 
 // ORACLE: contDynamics/@nonlinearSys/reach_adaptive.m
@@ -167,6 +167,31 @@ void aux_orders() {
     }
 }
 
+/// Far out on the Van der Pol field the abstraction error falls faster than the step size at the
+/// first steps, so the horizon is shortened again before the step is taken: bit for bit.
+void aux_shortened_horizon() {
+    const NonlinearSys sys = van_der_pol();
+    const alg::LinearizationAdaptive alg;
+    const Zonotope X0(Tensor({3.0, 3.0}), Tensor({{0.01, 0.0}, {0.0, 0.01}}));
+    constexpr double kLong = 0.3;
+    const ReachSet<> mine = sys.reach(ReachProblem<>{X0, input(), kLong}, alg);
+    const auto K = static_cast<std::size_t>(kClosedSteps);
+    const lean::AdaptiveRun theirs = lean::NonlinearSys(sys).reach_adaptive(
+        lean::Zonotope(X0), lean::Zonotope(input()), kLong, alg, kClosedSteps);
+    test::check(theirs.steps.size() == K && mine.time_interval.size() >= K, "shortened: the steps");
+    if (theirs.steps.size() != K || mine.time_interval.size() < K) {
+        return;
+    }
+    ExactTime t;
+    for (std::size_t k = 0; k < K; ++k) {
+        const std::string at = "shortened " + std::to_string(k);
+        t = t + theirs.steps[k];
+        test::oracle::check(at + " time", mine.time[k + 1], t.nearest());
+        test::oracle::check(at + " interval", mine.time_interval[k], theirs.time_interval[k]);
+    }
+    test::oracle::check("shortened time point", mine.time_point[K], theirs.time_point);
+}
+
 /// The state of CORA.cpp before a step, for the oracle.
 lean::AdaptiveStepState aux_lean_state(const AdaptiveState &st) {
     const Tensor &like = st.R.center().expand_dims(-1);
@@ -227,6 +252,7 @@ int main() {
     test::oracle::run("nonlinearSys.reachAdaptive", [](test::oracle::Random &) {
         aux_closed_form();
         aux_orders();
+        aux_shortened_horizon();
     });
     test::oracle::run("nonlinearSys.linReachAdaptive",
                       [](test::oracle::Random &) { aux_last_step(); });

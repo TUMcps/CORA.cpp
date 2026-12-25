@@ -22,6 +22,7 @@
 #include "cora/specification/stl.h"
 #include "testing.h"
 
+#include <cstdint>
 #include <limits>
 #include <vector>
 

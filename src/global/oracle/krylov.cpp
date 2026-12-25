@@ -191,6 +191,17 @@ KrylovWindowBound Krylov::window_bound(const cora::Tensor &A, const cora::Tensor
     return out;
 }
 
+
+// Scaling -----------------------------------------------------------------------------------------
+
+std::vector<int64_t> balance_scale(const cora::Tensor &A, const cora::Tensor &vectors,
+                                   const cora::Tensor &C, double horizon) {
+    const Reply r = ask(
+        "linearSys.balanceScale",
+        {{"A", Tensor(A)}, {"vectors", Tensor(vectors)}, {"C", Tensor(C)}, {"horizon", horizon}});
+    return r.get<std::vector<int64_t>>("exponents");
+}
+
 } // namespace cora::lean
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

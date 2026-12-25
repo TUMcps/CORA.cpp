@@ -10,7 +10,7 @@
 
 // Authors:       Claude Sonnet 5.5
 // Written:       17-December-2026
-// Last update:   22-December-2026
+// Last update:   25-December-2026
 // Reviewed:      ---
 
 // CORA authors: Niklas Kochdumper
@@ -111,6 +111,13 @@ FalsifyRun random_run(Rng &rng, int64_t N) {
     return {Tensor::from_data(x0, {2}), Tensor::from_data(w, {N, 2}), Tensor::from_data(tu, {N})};
 }
 
+/// Whether the initial state and the inputs of a run without a nominal input lie in their sets,
+/// without a tolerance.
+bool in_sets(const FalsifyProblem &p, const FalsifyRun &run) {
+    return (*p.initial_set)->contains(run.x0.reshape({1, 2}), "exact", 0.0).all() &&
+           (*p.input_set)->contains(run.u, "exact", 0.0).all();
+}
+
 /// A reachable state is falsified by an unsafe box around it, a far box is not.
 void unsafe_box(const std::string &b) {
     const LinearSys sys = rotation();
@@ -127,6 +134,7 @@ void unsafe_box(const std::string &b) {
     const Specification hit = Specification::unsafe_set(Set(around)).with_time(1.0, 1.0);
     const FalsifyResult r = falsify(sys, p, {hit}, o);
     check(r.falsified && r.robustness < 0, b + ": a box around a reachable state is hit");
+    check(in_sets(p, r.run), b + ": the counterexample lies in the sets");
     // the run, simulated on its own, has the robustness
     const std::vector<double> end = flow(sys, r.run, 1.0);
     check(std::abs(box_robustness(end, {y[0] - 0.3, y[1] - 0.3}, {y[0] + 0.3, y[1] + 0.3}) -
@@ -168,6 +176,7 @@ void safe_box_and_windows(const std::string &b) {
     const Interval small(test::vec({-0.1, -0.1}), test::vec({0.1, 0.1}));
     const FalsifyResult unsafe = falsify(sys, p, {Specification::safe_set(Set(small))}, o);
     check(unsafe.falsified, b + ": a small safe set is left");
+    check(in_sets(p, unsafe.run), b + ": and from within the sets");
     // a window that holds no grid point of the five intervals gets its centre
     const Specification narrow = Specification::unsafe_set(Set(small)).with_time(0.31, 0.33);
     FalsifyOptions five;
@@ -249,6 +258,24 @@ void set_classes(const std::string &b) {
     ball.initial_set = Set(Ellipsoid(test::vec({10.0, 10.0}), Tensor::eye(2) * 0.01));
     check(test::raises([&] { falsify(sys, ball, {far}, o); }, Error::not_supported),
           b + ": an ellipsoid");
+}
+
+/// The programs' points lie on the boundary of their sets, where the rounded numbers of slanted
+/// sets leave them outside: a counterexample is moved inside and still counts.
+void slanted_sets(const std::string &b) {
+    const LinearSys sys = rotation();
+    FalsifyProblem p = problem();
+    const Tensor G({{0.1, 0.03}, {-0.07, 0.11}, {0.013, 0.09}});
+    p.initial_set = Set(Zonotope(test::vec({10.0, 10.0}), G));
+    p.input_set = Set(Zonotope(test::vec({-0.5, -0.5}), G * 3.0));
+    FalsifyOptions o;
+    o.n_const_inp = 4;
+    const Interval small(test::vec({-0.1, -0.1}), test::vec({0.1, 0.1}));
+    for (const double t : {0.25, 0.4, 0.6, 0.75, 1.0}) {
+        const FalsifyResult r =
+            falsify(sys, p, {Specification::safe_set(Set(small)).with_time(t, t)}, o);
+        check(r.falsified && in_sets(p, r.run), b + ": slanted sets, t = " + std::to_string(t));
+    }
 }
 
 /// A nominal input in two pieces cuts the input intervals; the run attains the robustness.
@@ -376,6 +403,7 @@ int main() {
         refinement(b);
         output_matrix(b);
         set_classes(b);
+        slanted_sets(b);
         nominal_pieces(b);
         replay(b);
         refusals(b);

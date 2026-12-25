@@ -69,6 +69,20 @@ void aux_both_sides(double rate, double a, double c, double r) {
     }
 }
 
+/// The counterexample of a box starts in it: c + g = 0.1 + 0.2 rounds above the exact sum, so the
+/// point is moved to the double 0.3, which is below it.
+template <class Alg>
+void aux_start_in_box(const std::string &w, Alg alg) {
+    const Zonotope X0(Tensor({0.1, 0.0}), Tensor({{0.2, 0.0}}));
+    const Zonotope U(Tensor({0.0}), Tensor::zeros({0, 1}));
+    const VerifyResult r =
+        LinearSys(Tensor::zeros({2, 2}), Tensor({{1.0}, {0.0}}))
+            .verify({X0, U, 1.0},
+                    {Specification::safe_set(test::halfspace(test::column({1.0, 0.0}), 0.15))},
+                    alg);
+    check(r.falsification && r.falsification->x0.data()[0] <= 0.3, w + "the start in the box");
+}
+
 } // namespace
 
 
@@ -79,6 +93,8 @@ int main() {
     // x_1(1) = 1 violates x_1 <= 0.5
     const VerifyResult r = aux_verify(2.0, 1e-14, 1.0, 0.0, 0.5);
     check(!r.verified && r.falsification.has_value(), "a = 1e-14, x_1 <= 0.5: falsified");
+    aux_start_in_box("support function: ", alg::ReachAvoidSupportFunction{});
+    aux_start_in_box("zonotope: ", alg::ReachAvoidZonotope{});
     const WarningHandler before = set_warning_handler([](const Message &) {});
     for (const double rate : {2.0, 800.0}) {
         for (const double a :

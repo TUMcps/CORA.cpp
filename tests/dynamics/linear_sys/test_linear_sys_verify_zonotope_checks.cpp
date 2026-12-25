@@ -5,8 +5,8 @@
 // value (center, generators and error box each dominating once); a polytope is apart from a
 // zonotope on one side of a gap of 2^-20 and not on the other, where it touches each facet of a
 // hexagon and no row of it separates alone; and a witness holds exactly where the trajectory of its
-// initial state and input, computed here by a matrix exponential, violates the specification (by more
-// than the 1e-3 that the witness encloses it to).
+// initial state and input, computed here by a matrix exponential, violates the specification (by
+// more than the 1e-3 that the witness encloses it to).
 
 // Authors:       Claude Sonnet 5.6
 // Written:       25-December-2026
@@ -20,12 +20,12 @@
 #include "cora/global/rng.h"
 #include "cora/global/tensor/tensor.h"
 #include "dynamics/linear_sys/private/priv_verify_zonotope_pass.h"
+#include "dynamics/linear_sys/private/priv_verify_zonotope_step.h"
 #include "testing.h"
 
-#include <algorithm>
-#include <array>
 #include <cmath>
 #include <cstddef>
+#include <cstdint>
 #include <string>
 #include <vector>
 
@@ -107,7 +107,7 @@ void apart_at_facets() {
     const Vec center{5, -7};
     for (std::size_t k = 0; k < generators.size(); ++k) {
         for (const double side : {1.0, -1.0}) {
-            const Vec g = generators[k];
+            const Vec &g = generators[k];
             const Vec normal{side * -g[1], side * g[0]};
             // the middle of the facet: the center and every other generator towards the normal
             Vec middle = center;

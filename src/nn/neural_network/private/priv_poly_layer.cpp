@@ -4,7 +4,7 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       13-November-2026
-// Last update:   16-November-2026
+// Last update:   25-December-2026
 // Reviewed:      ---
 
 // CORA authors: Tobias Ladner, Lukas Koller
@@ -134,10 +134,11 @@ void aux_restructure(Host &h) {
     h.gi_src.clear();
 }
 
-/// The columns of diag(d) with a positive entry as independent generators (all with keep_zero).
+/// The columns of diag(d) as independent generators, without keep_zero only those whose entry is
+/// not known to be zero (NaN stays: it is no error of zero).
 void aux_add_diagonal(Host &h, const Column &d, bool keep_zero) {
     for (std::size_t i = 0; i < d.size(); ++i) {
-        if (!keep_zero && !(d[i] > 0)) {
+        if (!keep_zero && d[i] <= 0) {
             continue;
         }
         Column column(std::size_t(h.n), 0.0);
@@ -438,11 +439,11 @@ void aux_add_errors(Host &h, const Column &d, bool errors_in_gi, const NnOptions
     }
     std::size_t count = 0;
     for (const double v : d) {
-        count += v > 0 ? 1 : 0;
+        count += v <= 0 ? 0 : 1; // NaN stays
     }
     aux_new_factors(h, count);
     for (std::size_t i = 0; i < d.size(); ++i) {
-        if (!(d[i] > 0)) {
+        if (d[i] <= 0) {
             continue;
         }
         Column column(std::size_t(h.n), 0.0);

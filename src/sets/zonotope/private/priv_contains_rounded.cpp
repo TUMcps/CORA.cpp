@@ -15,7 +15,8 @@
 //           p - points as columns (n, N)
 //           S - a zonotope of dimension n
 //           route - by the vertices of S, the facets of Z, the sufficient test or the dimension
-//           tol - how far a point or a set may lie outside, and how flat Z may be
+//           tol - how far a point or a set may lie outside, and how flat Z may be; counted once: in
+//             the norm of a full-dimensional Z, as a margin in every coordinate around a flat one
 //
 // Outputs:
 //           flags - 1 where the point is taken to lie in Z, else 0
@@ -31,7 +32,7 @@
 
 // Authors:       Claude Opus 5.5, Claude Sonnet 5.6
 // Written:       23-December-2026
-// Last update:   ---
+// Last update:   24-December-2026
 // Reviewed:      ---
 
 // CORA authors: Matthias Althoff, Niklas Kochdumper, Adrian Kulmburg, Ivan Brkan
@@ -65,17 +66,24 @@ Zonotope aux_compact(const Zonotope &Z, double tol) {
     return Z.compact("zeros", std::min(tol, default_tol(Z.center().dtype())));
 }
 
-/// The zonotope as the containment tests need it: without zero generators, and enlarged by tol if
-/// it is not full-dimensional.
-Zonotope aux_prepared(const Zonotope &Z, double tol) {
+/// A zonotope as the containment tests need it, and the tolerance that is left for them.
+struct Prepared {
+    Zonotope set;
+    double tol;
+};
+
+/// Z without zero generators. One that is not full-dimensional is enlarged by tol in every
+/// coordinate; the tolerance is then in the set, and the tests keep at most the default one, for
+/// their rounding.
+Prepared aux_prepared(const Zonotope &Z, double tol) {
     const Zonotope compacted = aux_compact(Z, tol);
     const int64_t m = compacted.nr_generators();
     if (m > 0 && compacted.generators().matrix_rank(tol) == Z.dim()) {
-        return compacted;
+        return {compacted, tol};
     }
     const Tensor &c = compacted.center();
     const Tensor r = c.full_like(c.shape(), tol);
-    return compacted.plus(Interval(r.negative(), r));
+    return {compacted.plus(Interval(r.negative(), r)), std::min(tol, default_tol(c.dtype()))};
 }
 
 /// Generators of the size one up to this factor stay for the exact methods: beyond it, the products
@@ -132,7 +140,8 @@ std::vector<double> aux_contains_matrix(const Zonotope &Z, const Tensor &p, doub
         }
         return flags;
     }
-    return priv_contains_points(aux_prepared(Z, tol), p, tol);
+    const Prepared P = aux_prepared(Z, tol);
+    return priv_contains_points(P.set, p, P.tol);
 }
 
 
@@ -176,19 +185,19 @@ bool aux_contains_zonotope(const Zonotope &Z, const Zonotope &S, ContainsRoute r
         return box.contains(around.inf(), tol).all() && box.contains(around.sup(), tol).all();
     }
     // 3. the sufficient test
-    const Zonotope outer = aux_prepared(Z, tol);
+    const Prepared outer = aux_prepared(Z, tol);
     if (approx) {
         return priv_containment_sadraddini_tedrake(priv_host_zonotope(inner),
-                                                   priv_host_zonotope(outer)) <= 1 + tol;
+                                                   priv_host_zonotope(outer.set)) <= 1 + outer.tol;
     }
     // 4. the exact methods: "exact" is the vertex search from dimension 4 on
     const bool polymax =
         route == ContainsRoute::polymax || (route == ContainsRoute::exact && Z.dim() < 4);
     if (polymax) {
-        return aux_contains_polymax(outer, inner, tol);
+        return aux_contains_polymax(outer.set, inner, outer.tol);
     }
-    return priv_containment_vertex_enumeration(priv_host_zonotope(inner), priv_host_zonotope(outer),
-                                               tol);
+    return priv_containment_vertex_enumeration(priv_host_zonotope(inner),
+                                               priv_host_zonotope(outer.set), outer.tol);
 }
 
 } // namespace

@@ -26,14 +26,14 @@
 //           y - the start points moved into the set (N, n)
 //           ok - whether the point is in the set
 //
-// See also: priv_falsify, verify.cpp
+// See also: priv_falsify, priv_confirmed, verify.cpp
 
 // Authors:       Claude Sonnet 5.6
 // Written:       24-December-2026
 // Last update:   ---
 // Reviewed:      ---
 
-// CORA.cpp only: CORA simulates the samples as they are.
+// CORA.cpp: coracpp/neurNetContrSys/falsify_runs
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 

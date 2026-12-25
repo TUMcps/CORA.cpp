@@ -26,8 +26,6 @@
 
 #include "dynamics/nonlinear_sys/private/priv.h"
 #include "dynamics/nonlinear_sys/private/priv_adaptive.h"
-#include "global/expr/private/priv_div.h"
-#include "global/expr/private/priv_evaluator.h"
 
 #include "cora/dynamics/dynamics/cont_dynamics.h"
 #include "cora/dynamics/nonlinear_sys/nonlinear_sys.h"
@@ -39,7 +37,6 @@
 #include <cstdint>
 #include <optional>
 #include <tuple>
-#include <unordered_set>
 #include <utility>
 #include <vector>
 
@@ -118,56 +115,6 @@ Expr aux_other(const ExprView &v, const Expr &da) {
 }
 
 
-// The enclosure -----------------------------------------------------------------------------------
-
-/// The range of a power of the range a: the bounds multiplied out factor by factor.
-Range aux_power(const Range &a, int n) {
-    const auto factors = [n](const Tensor &b) {
-        Tensor out = b;
-        for (int k = 1; k < n; ++k) {
-            out = out.multiply(b);
-        }
-        return out;
-    };
-    const Tensor p = factors(a.lo), q = factors(a.hi);
-    if (n % 2 == 1) {
-        return {p, q};
-    }
-    const bool straddles = a.lo.item() <= 0 && a.hi.item() >= 0;
-    return {straddles ? a.lo.zeros_like() : p.minimum(q), p.maximum(q)};
-}
-
-/// The range of the square root of the range a >= 0: below a / sqrt(a), 0 at 0.
-Range aux_sqrt(const Range &a) {
-    const Tensor lo = a.lo.item() > 0 ? a.lo.divide(a.lo.sqrt()) : a.lo.zeros_like();
-    return {lo, a.hi.sqrt()};
-}
-
-/// Encloses the powers and the square roots of the tree into the memo of the evaluator, the inner
-/// ones first: the evaluator does the rest as Expr::enclose.
-void aux_enclose_nodes(const Expr &e, Evaluator<Range> &evaluate,
-                       std::unordered_set<const void *> &seen) {
-    const ExprView v = e.view();
-    if (v.op == ExprOp::constant || v.op == ExprOp::var || !seen.insert(e.id()).second) {
-        return;
-    }
-    aux_enclose_nodes(v.a, evaluate, seen);
-    if (v.op == ExprOp::add || v.op == ExprOp::sub || v.op == ExprOp::mul || v.op == ExprOp::div) {
-        aux_enclose_nodes(v.b, evaluate, seen);
-        return;
-    }
-    const auto *node = static_cast<const Expr::Node *>(e.id());
-    if (v.op == ExprOp::rpow && v.value == 0.5) {
-        evaluate.memo.emplace(node, aux_sqrt(evaluate(v.a)));
-    } else if (v.op == ExprOp::pow && v.index > 0) {
-        evaluate.memo.emplace(node, aux_power(evaluate(v.a), v.index));
-    } else if (v.op == ExprOp::pow) {
-        const Range one(v.a.is_zero() ? evaluate(v.a).lo : evaluate(v.a).lo.ones_like());
-        evaluate.memo.emplace(node, priv_div(one, aux_power(evaluate(v.a), -v.index)));
-    }
-}
-
-
 // The variables -----------------------------------------------------------------------------------
 
 /// The entries of a range of columns as ranges (1, 1).
@@ -196,13 +143,6 @@ std::optional<Range> aux_point(const std::optional<Tensor> &u) {
         return std::nullopt;
     }
     return Range(u->expand_dims(-1));
-}
-
-/// The range of one expression.
-Range aux_enclose_one(const Expr &e, Evaluator<Range> &evaluate,
-                      std::unordered_set<const void *> &seen) {
-    aux_enclose_nodes(e, evaluate, seen);
-    return evaluate(e);
 }
 
 
@@ -261,29 +201,6 @@ Range aux_column(const std::vector<Range> &F) {
     return {Tensor::concat(lo, -2), Tensor::concat(hi, -2)};
 }
 
-/// The expressions that are not the constant 0.
-std::vector<Expr> aux_nonzero(const std::vector<Expr> &exprs) {
-    std::vector<Expr> out;
-    for (const Expr &e : exprs) {
-        if (!e.is_zero()) {
-            out.push_back(e);
-        }
-    }
-    return out;
-}
-
-/// One entry per expression: its range, none for the constant 0.
-Hessians aux_spread(const std::vector<Expr> &exprs, const std::vector<Range> &ranges) {
-    Hessians out;
-    out.reserve(exprs.size());
-    std::size_t next = 0;
-    for (const Expr &e : exprs) {
-        out.push_back(e.is_zero() ? std::nullopt : std::optional<Range>(ranges[next++]));
-    }
-    return out;
-}
-
-
 /// The midpoints of the enclosures of the columns `first`, ..., `first + cols - 1` of the rows of
 /// the Jacobian J of d variables, (rows, cols).
 Tensor aux_midpoints(const std::vector<Range> &J, int64_t d, int64_t first, int64_t rows,
@@ -340,21 +257,6 @@ Expr priv_diff(const Expr &e, int i) {
     return own ? *own : aux_other(v, da);
 }
 
-std::vector<Range> priv_enclose(const std::vector<Expr> &exprs, const std::vector<Range> &z) {
-    // 1. one evaluator for all, so that shared nodes are enclosed once
-    Evaluator<Range> evaluate{z, z.front().lo};
-    std::unordered_set<const void *> seen;
-    // 2. the ranges, powers and square roots first
-    std::vector<Range> out;
-    out.reserve(exprs.size());
-    // 3. each expression
-    for (const Expr &e : exprs) {
-        out.push_back(aux_enclose_one(e, evaluate, seen));
-    }
-    // 4. the ranges
-    return out;
-}
-
 std::vector<Range> priv_range_variables(const Range &x, const std::optional<Range> &u) {
     // 1. the entries of x
     std::vector<Range> z = aux_entries(x);
@@ -371,38 +273,38 @@ Box priv_slope(const NonlinearSys &sys, const Tensor &like, const Box &X,
         return {};
     }
     // 2. the Jacobian over the point
-    const std::vector<Range> J = priv_enclose(
+    const std::vector<Range> J = Expr::enclose(
         priv_model(sys).jacobian,
         priv_range_variables(Range(priv_column(like, x_star)), aux_point_of(like, u_star)));
+    priv_check_finite(J);
     // 3. its rows times the deviations of the states and of the inputs
     return aux_slope(J, X, U, x_star, u_star, sys.output_dim());
 }
 
 Range priv_field_enclosure(const NonlinearSys &sys, const Range &x, const std::optional<Range> &u) {
-    // 1. the ranges of the components; Expr's enclosure where nothing rounds differently
+    // 1. the ranges of the components
     const std::vector<Range> z = priv_range_variables(x, u);
-    const std::vector<Range> F = priv_model(sys).rounded ? priv_enclose(sys.expressions(), z)
-                                                         : Expr::enclose(sys.expressions(), z);
+    const std::vector<Range> F = Expr::enclose(sys.expressions(), z);
+    priv_check_finite(F);
     // 2. joined into a column
     return aux_column(F);
 }
 
 Hessians priv_hessian_enclosure(const NonlinearSys &sys, const Range &x,
                                 const std::optional<Range> &u) {
-    // 1. the entries that are not the constant 0, enclosed in one pass
-    const std::vector<Expr> &H = priv_model(sys).hessian;
-    const std::vector<Range> z = priv_range_variables(x, u);
-    const std::vector<Range> ranges = priv_model(sys).rounded ? priv_enclose(aux_nonzero(H), z)
-                                                              : Expr::enclose(aux_nonzero(H), z);
-    // 2. one entry per expression, none for a zero
-    return aux_spread(H, ranges);
+    // 1. one entry per second derivative, none for a constant 0; the ranges must be finite
+    Hessians H = Expr::enclose_nonzero(priv_model(sys).hessian, priv_range_variables(x, u));
+    priv_check_finite(H);
+    // 2. the entries
+    return H;
 }
 
 Jacobians priv_jacobians(const NonlinearSys &sys, const Tensor &x, const std::optional<Tensor> &u) {
     // 1. the enclosures over the point: a / b is a * (1 / b) there, not the value of the quotient
     const std::optional<Range> u_point = aux_point(u);
-    const std::vector<Range> J = priv_enclose(
+    const std::vector<Range> J = Expr::enclose(
         priv_model(sys).jacobian, priv_range_variables(Range(x.expand_dims(-1)), u_point));
+    priv_check_finite(J);
     // 2. the midpoints: by the states, then by the inputs
     const int64_t n = sys.dim(), m = sys.input_dim(), r = sys.output_dim();
     return {aux_midpoints(J, n + m, 0, r, n, x), aux_midpoints(J, n + m, n, r, m, x), Tensor()};

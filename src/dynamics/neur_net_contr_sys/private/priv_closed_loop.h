@@ -101,6 +101,33 @@ inline std::vector<ExactTime> priv_closed_loop_times(double period, double h, do
 
 // The loop ----------------------------------------------------------------------------------------
 
+// Zonotopes ---------------------------------------------------------------------------------------
+
+/// What the loop does with zonotopes.
+struct ZonotopeLoop {
+    using Step = NonlinearStep;
+
+    /// The first step, with both sets reduced to zonotope_order.
+    static Step first(const NonlinearSys &sys, const sets::Zonotope &R0,
+                      const std::optional<sets::Zonotope> &U, const alg::Linearization &alg) {
+        Step step = sys.init_reach(R0, U, alg);
+        step.time_interval = step.time_interval.reduce(alg.zonotope_order);
+        step.time_point = step.time_point.reduce(alg.zonotope_order);
+        return step;
+    }
+
+    /// The first n states of a set of the extended system.
+    static sets::Zonotope project(const sets::Zonotope &Z, int64_t n) {
+        return sets::Zonotope(
+            (Z.center().expand_dims(-1).slice(-2, 0, n)).squeeze(-1),
+            (Z.generators().matrix_transpose().slice(-2, 0, n)).matrix_transpose());
+    }
+
+    /// The enclosing zonotope, for the checks.
+    static sets::Zonotope enclosure(const sets::Zonotope &Z) { return Z; }
+};
+
+
 /// One control period from `start` to `end`: the network over X together with its input, then
 /// the steps of the sizes `steps`, each projected to the plant's states and checked. Returns false
 /// at a violation.

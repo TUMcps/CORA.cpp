@@ -7,7 +7,8 @@
 // system; a system without one is regular on every box, so its check is skipped. The derivative
 // trees divide by the divisors and arguments of f alone (and by powers of the base of a negative
 // power), so they are decided from the boxes of the arguments of f.
-// A check returns nothing and raises Error::out_of_domain where a box leaves the domain.
+// A check returns nothing and raises Error::out_of_domain where a box leaves the domain, and
+// Error::reach_set_explosion where a range over it is not finite.
 //
 // Syntax:
 //           model = priv_make_model(f, jacobian, hessian, r, d);
@@ -74,8 +75,7 @@ struct ProvenModel {
     std::vector<PartialOperation> partial; ///< the inner operations before the outer ones
     std::vector<tensor::Expr> jacobian;    ///< row-major (i, j) over z = (x, u)
     std::vector<tensor::Expr> hessian;     ///< row-major (i, j, k)
-    bool rounded = false; ///< a square root or a power from 4 on: enclosed by priv_enclose
-    bool slope = false;   ///< a square root: a Jacobian at a point is no point
+    bool slope = false;                    ///< a square root: a Jacobian at a point is no point
     bool divides = false; ///< a division: its derivative is priv_diff's, not Expr::diff's
 };
 
@@ -93,11 +93,6 @@ const ProvenModel &priv_model(const NonlinearSys &sys);
 /// The derivative of e by variable i with the rules of the proven derivatives (DynExpr.diff).
 tensor::Expr priv_diff(const tensor::Expr &e, int i);
 
-/// The ranges of the expressions over the variables z, rounded as the proven enclosures: the lower
-/// end of a square root is a / sqrt(a), a power of a bound is multiplied out factor by factor.
-std::vector<tensor::Range> priv_enclose(const std::vector<tensor::Expr> &exprs,
-                                        const std::vector<tensor::Range> &z);
-
 /// The variables as ranges of single entries: those of the columns x (n, 1), then of u (m, 1).
 std::vector<tensor::Range> priv_range_variables(const tensor::Range &x,
                                                 const std::optional<tensor::Range> &u);
@@ -112,7 +107,7 @@ Box priv_slope(const NonlinearSys &sys, const Tensor &like, const Box &X,
                const std::optional<Box> &U, const Vec &x_star, const Vec &u_star);
 
 /// sys.enclosure and sys.hessian_enclosure as the steps of reach take them: by the trees of the
-/// model, rounded as priv_enclose.
+/// model.
 tensor::Range priv_field_enclosure(const NonlinearSys &sys, const tensor::Range &x,
                                    const std::optional<tensor::Range> &u);
 Hessians priv_hessian_enclosure(const NonlinearSys &sys, const tensor::Range &x,
@@ -133,6 +128,11 @@ void priv_check_domain(const NonlinearSys &sys, const tensor::Range &x,
 
 /// The same at the expansion point of a linearization, x (n) and u (m).
 void priv_check_domain_point(const NonlinearSys &sys, const Tensor &x_star, const Tensor &u_star);
+
+/// Raises Error::reach_set_explosion where a range of f or of a derivative has a NaN or infinite
+/// end: it bounds nothing.
+void priv_check_finite(const std::vector<tensor::Range> &ranges);
+void priv_check_finite(const Hessians &ranges);
 
 /// Raises Error::out_of_domain unless f is twice differentiable at every point of the box x (n) and
 /// u (m), as ranges of columns: a real power above 2 may reach 0, the other operations as above.

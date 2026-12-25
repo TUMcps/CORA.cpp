@@ -49,6 +49,7 @@
 #include <cmath>
 #include <cstddef>
 #include <cstdint>
+#include <limits>
 #include <numeric>
 #include <optional>
 #include <utility>
@@ -411,6 +412,25 @@ std::vector<double> aux_contains_flat(const HostZonotope &outer,
 /// The zonotope without its zero generators, on the host.
 HostZonotope aux_host(const Zonotope &Z) { return priv_host_zonotope(Z.compact("zeros", 0.0)); }
 
+/// The entry x of row i moved to the nearest double within the box's row.
+double aux_into_row(const HostZonotope &Z, int64_t i, double x) {
+    const double c = Z.c[std::size_t(i)];
+    ExactRational lo = ExactRational::from_double(c), hi = lo;
+    for (int64_t k = 0; k < Z.m; ++k) {
+        const double g = std::abs(Z.G[std::size_t(i * Z.m + k)]);
+        lo = lo + ExactRational::from_double(-g);
+        hi = hi + ExactRational::from_double(g);
+    }
+    // the center is a double inside, so both loops end
+    while (hi < ExactRational::from_double(x)) {
+        x = std::nextafter(x, -std::numeric_limits<double>::infinity());
+    }
+    while (ExactRational::from_double(x) < lo) {
+        x = std::nextafter(x, std::numeric_limits<double>::infinity());
+    }
+    return x;
+}
+
 } // namespace
 
 
@@ -429,6 +449,13 @@ bool priv_is_axis_box(const HostZonotope &Z) {
     }
     // 2. no generator has two
     return true;
+}
+
+void priv_into_box(const HostZonotope &Z, std::vector<double> &x) {
+    // 1. each coordinate on its own
+    for (int64_t i = 0; i < Z.n; ++i) {
+        x[std::size_t(i)] = aux_into_row(Z, i, x[std::size_t(i)]);
+    }
 }
 
 std::vector<double> priv_contains_in_box(const HostZonotope &outer,

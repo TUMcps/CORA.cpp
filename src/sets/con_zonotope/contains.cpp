@@ -24,7 +24,8 @@
 //             "exact:venum"       the same as "exact"
 //             "exact:polymax", "approx", "approx:st", "sampling", "sampling:primal",
 //             "sampling:dual"     Error::not_supported
-//           tol - how far a point may lie outside, in the norm of the set; optional, default: the
+//           tol - how far a point may lie outside, in the norm of the set, or in every coordinate
+//             where the extended set is flat (the rows stay exact); optional, default: the
 //             repository tolerance
 //
 // Outputs:
@@ -43,7 +44,7 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Claude Sonnet 5.6
 // Written:       04-November-2026
-// Last update:   22-December-2026
+// Last update:   24-December-2026
 // Reviewed:      ---
 
 // CORA authors: Niklas Kochdumper, Mark Wetzlinger, Matthias Althoff, Adrian Kulmburg, Ivan Brkan
@@ -65,6 +66,7 @@
 #include "sets/con_zonotope/private/priv.h"
 #include "sets/cont_set/private/priv_check_data.h"
 
+#include <algorithm>
 #include <cstdint>
 #include <string>
 
@@ -149,11 +151,21 @@ Tensor aux_flags_points(const ConZonotope &cz, const Tensor &P, double tol) {
     }
     const Tensor extended_center = Tensor::concat(
         {compacted.c().expand_dims(-1), zeros_block(compacted.c().expand_dims(-1), p, 1)}, -2);
-    const Tensor extended_generators =
+    Tensor extended_generators =
         Tensor::concat({compacted.generators().matrix_transpose(), compacted.A()}, -2);
+    // a flat extended set is enlarged by tol in the point's coordinates only, never in the rows
+    const double rounding = std::min(tol, default_tol(compacted.c().dtype()));
+    double left = tol;
+    if (tol > rounding && extended_generators.matrix_rank(tol) < cz.dim() + p) {
+        const Tensor column = compacted.c().expand_dims(-1);
+        const Tensor margin =
+            Tensor::concat({column.eye_like(cz.dim()) * tol, zeros_block(column, p, cz.dim())}, -2);
+        extended_generators = Tensor::concat({extended_generators, margin}, -1);
+        left = rounding;
+    }
     const Tensor offsets = priv_b_column(compacted).broadcast_to({p, N});
     return Zonotope(extended_center.squeeze(-1), extended_generators.matrix_transpose())
-        .contains(Tensor::concat({P, offsets}, -2).matrix_transpose(), "exact", tol)
+        .contains(Tensor::concat({P, offsets}, -2).matrix_transpose(), "exact", left)
         .tensor();
 }
 

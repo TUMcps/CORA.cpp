@@ -9,9 +9,9 @@
 // the optimum. N starts at 5 and doubles until the optimum has converged, a violation is found,
 // or max_time seconds have passed; with n_const_inp the grid is solved once. The programs only
 // suggest a run: a violation is one that its own simulation confirms, with the initial state and
-// the inputs in their sets up to the tolerance of the solver. Rows are normalized, so a
-// robustness is a distance. The sets may be an Interval, Zonotope, Polytope, ConZonotope or
-// ZonoBundle (a specification's set also any other bounded set, by its vertices).
+// the inputs in their sets without a tolerance (a program's point is moved inside first). Rows are
+// normalized, so a robustness is a distance. The sets may be an Interval, Zonotope, Polytope,
+// ConZonotope or ZonoBundle (a specification's set also any other bounded set, by its vertices).
 //
 // Syntax:
 //           FalsifyResult r = falsify(sys, problem, specs);
@@ -40,9 +40,9 @@
 //
 // References: none (the method is a linear program per grid point)
 
-// Authors:       Claude Sonnet 5.5
+// Authors:       Claude Sonnet 5.5, Claude Sonnet 5.6
 // Written:       17-December-2026
-// Last update:   22-December-2026
+// Last update:   25-December-2026
 // Reviewed:      ---
 
 // CORA authors: Niklas Kochdumper
@@ -57,11 +57,13 @@
 #include "cora/global/tensor/tensor.h"
 #include "cora/global/tensor/tolerance.h"
 #include "cora/sets/mask.h"
+#include "cora/sets/set.h"
 #include "cora/specification/specification.h"
 #include "dynamics/linear_sys/falsify/private/priv_falsify.h"
 
 #include <chrono>
 #include <cmath>
+#include <cstddef>
 #include <cstdint>
 #include <limits>
 #include <string>
@@ -153,21 +155,74 @@ struct Candidate {
     FalsifyRun run;
 };
 
-/// Whether the initial state and the deviations of the input in z lie in their sets, up to the
-/// tolerance to which the solver meets a constraint.
+
+// The admissible counterexample -------------------------------------------------------------------
+
+/// Whether the initial state and the deviations of the input in z lie in their sets, without a
+/// tolerance; with a nominal input also the deviations as the run has them, (u + w) - u.
 CORA_FROM_NUMBERS bool aux_admissible(const LinearSys &sys, const FalsifyProblem &p,
                                       const std::vector<double> &z, int64_t N) {
     const int64_t n = sys.dim(), m = sys.B() ? sys.B()->shape()[1] : 0;
-    const auto part = [&](int64_t first, int64_t rows, int64_t cols) {
-        return Tensor::from_data(
-            std::vector<double>(z.begin() + first, z.begin() + first + rows * cols),
-            Shape{rows, cols});
+    const auto inside = [](const sets::Set &S, const std::vector<double> &x, int64_t cols) {
+        const Shape shape{int64_t(x.size()) / cols, cols};
+        return S->contains(Tensor::from_data(x, shape), "exact", Tol(0.0)).all();
     };
-    const double tol = numerics::kSimplexFeasible;
-    if (!(*p.initial_set)->contains(part(0, 1, n), "exact", tol).all()) {
+    if (!inside(*p.initial_set, {z.begin(), z.begin() + n}, n)) {
         return false;
     }
-    return m == 0 || !p.input_set || (*p.input_set)->contains(part(n, N, m), "exact", tol).all();
+    if (m == 0 || !p.input_set) {
+        return true;
+    }
+    std::vector<double> w(z.begin() + n, z.begin() + n + N * m);
+    const std::vector<double> nominal = p.input ? p.input->data() : std::vector<double>();
+    for (std::size_t k = 0; k < nominal.size(); k += std::size_t(m)) {
+        for (std::size_t i = 0; i < std::size_t(N * m); ++i) {
+            const double base = nominal[k + i % std::size_t(m)];
+            const double sum = base + z[std::size_t(n) + i];
+            w.push_back(sum - base);
+        }
+    }
+    return inside(*p.input_set, w, m);
+}
+
+/// The unknowns z with the initial state and the deviations moved by the factor s of their way to
+/// the centers of their sets: a program's optimum lies on their boundaries.
+CORA_FROM_NUMBERS std::vector<double> aux_moved_in(const LinearSys &sys, const FalsifyProblem &p,
+                                                   std::vector<double> z, int64_t N, double s) {
+    const int64_t n = sys.dim(), m = sys.B() ? sys.B()->shape()[1] : 0;
+    const std::vector<double> x = (*p.initial_set)->center().data();
+    for (int64_t i = 0; i < n; ++i) {
+        z[std::size_t(i)] += s * (x[std::size_t(i)] - z[std::size_t(i)]);
+    }
+    if (m == 0 || !p.input_set) {
+        return z;
+    }
+    const std::vector<double> u = (*p.input_set)->center().data();
+    for (int64_t i = 0; i < N * m; ++i) {
+        double &w = z[std::size_t(n + i)];
+        w += s * (u[std::size_t(i % m)] - w);
+    }
+    return z;
+}
+
+/// The candidate with a violation that counts: the run of z, or of z moved into the sets by the
+/// least of the factors, violates and has its initial state and inputs in them exactly. Without one
+/// the candidate is returned as it is, not violating.
+Candidate aux_confirm(const LinearSys &sys, const FalsifyProblem &p,
+                      const std::vector<FalsifySpec> &specs, const FalsifyGrid &grid,
+                      const std::vector<double> &z, int64_t N, Candidate out) {
+    for (const double s : {0.0, 0x1p-40, 0x1p-30, 0x1p-20}) {
+        const std::vector<double> inner = s == 0 ? z : aux_moved_in(sys, p, z, N, s);
+        if (!aux_admissible(sys, p, inner, N)) {
+            continue;
+        }
+        const FalsifyRun run = priv_falsify_run(sys, p, inner, N);
+        const double robustness = priv_falsify_replay(sys, p, run, specs, grid);
+        if (robustness < 0) {
+            return {true, true, robustness, run};
+        }
+    }
+    return out;
 }
 
 /// The candidate of the grid of N input intervals: one solve, then the simulation of its run.
@@ -184,8 +239,7 @@ Candidate aux_solve_grid(const LinearSys &sys, const FalsifyProblem &p,
     out.found = true;
     out.run = priv_falsify_run(sys, p, s.z, N);
     out.robustness = priv_falsify_replay(sys, p, out.run, specs, grid);
-    out.violates = out.robustness < 0 && aux_admissible(sys, p, s.z, N);
-    return out;
+    return out.robustness < 0 ? aux_confirm(sys, p, specs, grid, s.z, N, out) : out;
 }
 
 /// The candidate of the finest grid and the number of its input intervals.

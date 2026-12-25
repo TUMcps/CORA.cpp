@@ -9,8 +9,9 @@
 // constraints y >= 0, y >= g x + c, y <= up / (up - lo) (g x + c - lo). The star set returns to a
 // constrained zonotope: rows that bound one factor become its box, the others equalities with a
 // slack factor each (docs/cora-differences.md). A set proved infeasible is the empty set. Raises
-// Error::dimension_mismatch for a wrong input dimension and Error::not_supported for a batch of
-// sets, a graph of layers or an activation other than the identity and the ReLU.
+// Error::dimension_mismatch for a wrong input dimension, Error::not_supported for a batch of
+// sets, a graph of layers or an activation other than the identity and the ReLU, and
+// Error::out_of_float_range where the star set or the bounds of a neuron overflow.
 //
 // Syntax:
 //           ConZonotope Y = nn.evaluate_con_zonotope(X);
@@ -31,9 +32,9 @@
 //    [1] S. Bak, H.-D. Tran, K. Hobbs, T. T. Johnson. "Improved geometric path enumeration for
 //        verifying ReLU neural networks", CAV 2020.
 
-// Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Claude Sonnet 5.6
+// Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Claude Sonnet 5.6, Claude Opus 5.6
 // Written:       23-November-2026
-// Last update:   22-December-2026
+// Last update:   25-December-2026
 // Reviewed:      ---
 
 // CORA authors: Niklas Kochdumper, Tobias Ladner
@@ -56,6 +57,7 @@
 #include <cmath>
 #include <cstddef>
 #include <cstdint>
+#include <initializer_list>
 #include <limits>
 #include <string>
 #include <vector>
@@ -75,6 +77,18 @@ struct Star {
     std::vector<double> c, G, C, d, l, u;
     std::size_t rows() const { return d.size(); }
 };
+
+/// Raises if an entry is Inf or NaN: neither proves an empty set or bounds a neuron.
+void aux_check_finite(std::initializer_list<const std::vector<double> *> values) {
+    for (const std::vector<double> *entries : values) {
+        for (const double v : *entries) {
+            if (!std::isfinite(v)) {
+                CORA_FAIL(Error::out_of_float_range,
+                          "the constrained zonotope left the float range");
+            }
+        }
+    }
+}
 
 /// Whether row a of C has one nonzero entry, equal to sign (at column col).
 bool aux_unit_row(const Star &S, std::size_t a, double sign, std::size_t &col) {
@@ -113,7 +127,7 @@ LinProg aux_bounds_program(const Star &S) {
 }
 
 /// A proved lower bound of f'x over C x <= d (x free; linprog): NaN if the set is proved
-/// empty, -Inf where no bound is proved.
+/// empty (only then), -Inf where no bound is proved.
 double aux_minimum(const std::vector<double> &f, const Star &S) {
     if (S.k == 0) {
         return 0.0;
@@ -130,7 +144,7 @@ double aux_minimum(const std::vector<double> &f, const Star &S) {
     if (q.empty) {
         return std::numeric_limits<double>::quiet_NaN();
     }
-    return q.lower;
+    return std::isnan(q.lower) ? -std::numeric_limits<double>::infinity() : q.lower;
 }
 
 /// The star set of a constrained zonotope; false if its factors have no point (empty set).
@@ -181,6 +195,7 @@ bool aux_star(const ConZonotope &X, Star &S) {
     }
     S.c = (X.c().expand_dims(-1) + Gt.matmul(p)).squeeze(-1).data();
     S.G = Gt.matmul(T).data();
+    aux_check_finite({&S.c, &S.G, &S.C, &S.d});
     // the range of every factor
     S.l.resize(S.k);
     S.u.resize(S.k);
@@ -231,6 +246,7 @@ Star aux_affine(const Layer &L, const Star &S) {
         }
         R.c[i] = acc + b[i];
     }
+    aux_check_finite({&R.c, &R.G});
     return R;
 }
 
@@ -246,6 +262,10 @@ void aux_relu(Star &S, std::size_t j, bool bound_approx) {
         rad += std::abs(0.5 * g[i] * (S.u[i] - S.l[i]));
     }
     double lo = mid - rad, up = mid + rad;
+    // the slope up / (up - lo) of the triangle would be 0 or NaN
+    if (!std::isfinite(up - lo)) {
+        CORA_FAIL(Error::out_of_float_range, "the bounds of a neuron left the float range");
+    }
     if (!bound_approx) {
         std::vector<double> minus(k);
         for (std::size_t i = 0; i < k; ++i) {

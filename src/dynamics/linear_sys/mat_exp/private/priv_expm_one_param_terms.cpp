@@ -4,7 +4,7 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Claude Sonnet 5.6
 // Written:       23-December-2026
-// Last update:   ---
+// Last update:   25-December-2026
 // Reviewed:      ---
 
 // CORA.cpp: coracpp/matZonotope/expm_one_param_terms
@@ -15,6 +15,7 @@
 #include "cora/global/tensor/tensor.h"
 #include "cora/sets/zonotope/zonotope.h"
 #include "dynamics/linear_sys/mat_exp/private/priv_factorial.h"
+#include "dynamics/linear_sys/private/priv_float_scalars.h"
 
 #include <cmath>
 #include <cstddef>
@@ -113,7 +114,7 @@ priv_expm_one_param_powers(const Zonotope &A, const std::vector<std::vector<Tens
     for (int64_t k = 2; k < static_cast<int64_t>(T.size()); ++k) {
         const std::vector<Tensor> terms(T[k].begin() + 1, T[k].end());
         powers.push_back(Zonotope::matrix(T[k][0], Tensor::stack(terms, -3)) *
-                         std::pow(r, double(k)));
+                         priv_float_power(static_cast<int>(k), r));
     }
     // 3. the powers
     return powers;

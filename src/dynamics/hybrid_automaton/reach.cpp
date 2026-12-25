@@ -5,7 +5,7 @@
 // with their uncertain times, and its sets are one branch. The analysis stops when the queue is
 // empty or a specification is violated; a specification with a time window is checked on the sets
 // whose times meet it, and one outside the horizon is not verified. An instant transition fires at
-// once.
+// once. A proven run takes windows exactly and an unsafe set by one of its rows.
 //
 // Raises Error::wrong_value for not exactly one initial set, another dimension than n, a flow
 // alg::Polynomialization without a polynomial initial set, a wrong start_location, horizon, option

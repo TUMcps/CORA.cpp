@@ -150,6 +150,17 @@ struct Decode<std::vector<Polytope>> {
         return out;
     }
 };
+template <>
+struct Decode<std::vector<ConZonotope>> {
+    static std::vector<ConZonotope> of(const std::string &dt, const Json &j) {
+        std::vector<ConZonotope> out;
+        out.reserve(j.items.size());
+        for (const Json &cz : j.items) {
+            out.push_back(ConZonotope::from_json(dt, cz));
+        }
+        return out;
+    }
+};
 // An ellipsoid is {Q, q} and its error interval.
 template <>
 struct Decode<Ellipsoid> {
@@ -417,6 +428,7 @@ template PolyZonotope Reply::get<PolyZonotope>(const char *) const;
 template Polytope Reply::get<Polytope>(const char *) const;
 template Polygon Reply::get<Polygon>(const char *) const;
 template std::vector<Polytope> Reply::get<std::vector<Polytope>>(const char *) const;
+template std::vector<ConZonotope> Reply::get<std::vector<ConZonotope>>(const char *) const;
 template Ellipsoid Reply::get<Ellipsoid>(const char *) const;
 template Capsule Reply::get<Capsule>(const char *) const;
 template EmptySet Reply::get<EmptySet>(const char *) const;

@@ -6,9 +6,9 @@
 // ways to bound a neuron). CORALean serves no op for it (docs/oracle-requests.md), so these are
 // property tests.
 
-// Authors:       Claude Sonnet 5.5, Claude Sonnet 5.6
+// Authors:       Claude Sonnet 5.5, Claude Sonnet 5.6, Claude Opus 5.6
 // Written:       23-November-2026
-// Last update:   22-December-2026
+// Last update:   25-December-2026
 // Reviewed:      ---
 
 // CORA authors: Niklas Kochdumper, Tobias Ladner
@@ -201,6 +201,45 @@ void tiny_generators(const std::string &b) {
     check(inside, b + ": tiny generators: the sampled outputs lie in the set");
 }
 
+/// Whether the call raises Error::out_of_float_range.
+template <class F>
+bool leaves_float_range(F call) {
+    try {
+        call();
+    } catch (const cora::Error &e) {
+        return e.id() == cora::Error::out_of_float_range;
+    }
+    return false;
+}
+
+/// Values beyond the float range raise; they are not the empty set.
+void beyond_float_range(const std::string &b) {
+    const Tensor eye({{1.0, 0.0}, {0.0, 1.0}}), zero({0.0, 0.0});
+    const NeuralNetwork nn(cora::nn::detail::Pairs{}, {{eye, zero}}, {Activation::relu});
+    // the constraint a x1 = 0 leaves x2 free: the set is not empty, but 1 / a overflows
+    const ConZonotope thin(zero, eye, Tensor({{1e-310, 0.0}}), Tensor({0.0}));
+    bool kept = false;
+    const bool raised = leaves_float_range([&] {
+        const ConZonotope Y = nn.evaluate_con_zonotope(thin);
+        kept = Y.contains(Tensor({0.0, 0.9}), "exact", 1e-9);
+    });
+    check(raised || kept, b + ": a tiny constraint does not empty the set");
+    // the bounds +-1.5e308 of a neuron are doubles, their distance is not
+    const ConZonotope wide(zero, Tensor({{1.5e308, 0.0}, {0.0, 1.0}}));
+    check(leaves_float_range([&] { nn.evaluate_con_zonotope(wide); }),
+          b + ": a neuron whose range overflows raises");
+    // a layer that overflows
+    const NeuralNetwork steep(cora::nn::detail::Pairs{},
+                              {{Tensor({{1e200, 0.0}, {0.0, 1.0}}), zero}}, {Activation::identity});
+    const ConZonotope large(zero, Tensor({{1e200, 0.0}, {0.0, 1.0}}));
+    check(leaves_float_range([&] { steep.evaluate_con_zonotope(large); }),
+          b + ": a layer that overflows raises");
+    // constraints that exclude each other are still the empty set
+    const ConZonotope none(zero, eye, Tensor({{1.0, 0.0}}), Tensor({2.0}));
+    check(nn.evaluate_con_zonotope(none).representsa("emptySet"),
+          b + ": an empty input stays empty");
+}
+
 } // namespace
 
 
@@ -210,6 +249,7 @@ int main() {
     test::for_each_backend([](const std::string &b) {
         con_zonotope(b);
         tiny_generators(b);
+        beyond_float_range(b);
     });
     return test::finish("neuralNetwork evaluate on constrained zonotopes");
 }
