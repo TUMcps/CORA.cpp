@@ -2,15 +2,14 @@
 //
 // CORALean's polygon lists the 2 (h + 1) corners of the sorted walk, the first and the last corner
 // of its second half repeated (they are the last and the first of the first half); CORA.cpp lists
-// each corner once. The 2 h corners are compared bit for bit, in order, with those repeats dropped.
-// The generators here are in general position, so that no two are parallel (CORA.cpp merges them,
-// CORALean keeps both) and none vanishes. A batch whose members have different numbers of corners
-// is compared member by member: the oracle's corners of each, then the last one repeated up to the
-// count of the largest (priv_vertex_tensor).
+// each corner once. The 2 h corners are compared bit for bit, in order, with those repeats dropped,
+// also where generators are parallel (both lists keep the points on an edge). None vanishes. A
+// batch whose members have different numbers of corners is compared member by member: the oracle's
+// corners of each, then the last one repeated up to the count of the largest (priv_vertex_tensor).
 
-// Authors:       Claude Sonnet 5.5, Claude Opus 5.5
+// Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Claude Sonnet 5.6
 // Written:       12-November-2026
-// Last update:   09-December-2026
+// Last update:   25-December-2026
 // Reviewed:      ---
 
 // ORACLE: contSet/@zonotope/vertices_.m
@@ -92,7 +91,10 @@ int main() {
         // a generator along -x, one of length 2^-60 and two directions 2^-45 apart
         for (const Tensor &G :
              {Tensor({{-2.0, 0.0}, {1.0, 1.0}}), Tensor({{1.0, 0.0}, {0.0, 0x1p-60}, {1.0, 1.0}}),
-              Tensor({{1.0, 0x1p-45}, {1.0, 0.0}, {0.0, 1.0}})}) {
+              Tensor({{1.0, 0x1p-45}, {1.0, 0.0}, {0.0, 1.0}}),
+              // parallel generators, also opposite ones, in the order given
+              Tensor({{1.0, 0.5}, {2.0, 1.0}, {0.0, 1.0}}),
+              Tensor({{2.0, 1.0}, {0.0, 1.0}, {-1.0, -0.5}, {0.0, 3.0}})}) {
             const Zonotope Z(Tensor({0.5, -1.0}), G);
             oracle::check(Z.vertices().matrix_transpose(),
                           aux_without_repeats(lean::Zonotope(Z).vertices().V.gather(), G.size(-2)));

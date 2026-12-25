@@ -14,7 +14,7 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Claude Sonnet 5.6
 // Written:       10-November-2026
-// Last update:   24-December-2026
+// Last update:   25-December-2026
 // Reviewed:      ---
 
 // ORACLE: contDynamics/@nonlinearSys/linReach_adaptive.m
@@ -98,6 +98,30 @@ std::vector<Case> cases() {
              Zonotope(Tensor({0.0}), Tensor::zeros({0, 1})), 0.001}};
 }
 
+/// The passes without a result, as the oracle's: a step size beyond every Taylor order, and an
+/// error of the window that overflows.
+void aux_without_a_pass(const alg::LinearizationAdaptive &alg) {
+    const NonlinearSys cube(
+        [](const std::vector<Expr> &x, const std::vector<Expr> &u) {
+            return std::vector<Expr>{x[0] * x[0] * x[0] + u[0]};
+        },
+        1, 1);
+    const Zonotope U(Tensor({0.0}), Tensor({{0.1}}));
+    const std::vector<Case> none{
+        {"a long step", van_der_pol(),
+         Zonotope(Tensor({1.4, 2.3}), Tensor({{0.05, 0.0}, {0.0, 0.05}})), U, 1e6},
+        {"an overflow", cube, Zonotope(Tensor({0x1p300}), Tensor({{0x1p299}})), U, 0x1p-700}};
+    for (const Case &c : none) {
+        const std::vector<double> adm(std::size_t(c.sys.dim()), 0.0);
+        const std::optional<Zonotope> in = c.U;
+        const auto mine = priv_lin_reach_adaptive_pass(c.sys, 2, in, alg, c.dt, c.R, adm);
+        const auto theirs = lean::NonlinearSys(c.sys).lin_reach_adaptive_pass(
+            lean::Zonotope(c.U), lean::Zonotope(c.R), c.dt, 2,
+            priv_column(c.R.center().expand_dims(-1), adm), alg);
+        test::check(!mine && !theirs, std::string(c.name) + ": no pass on either side");
+    }
+}
+
 } // namespace
 
 
@@ -164,6 +188,8 @@ int main() {
                 }
             }
         });
+        test::oracle::run("nonlinearSys.linReachAdaptivePass",
+                          [&](test::oracle::Random &) { aux_without_a_pass(alg); });
         // the orders of the error terms, for the dimensions of zero width and not
         test::oracle::run("nonlinearSys.ordersAdaptive", [&](test::oracle::Random &) {
             for (Case &c : cases()) {
