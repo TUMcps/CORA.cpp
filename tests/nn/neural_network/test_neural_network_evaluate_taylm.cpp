@@ -243,9 +243,16 @@ void order_two(const std::string &b) {
 /// independent generators or new factors.
 void error_not_a_number(const std::string &b) {
     const double inf = std::numeric_limits<double>::infinity();
+    // the cells of sigmoid and tanh refuse such a range, the two pieces of the ReLU say no number
+    const auto bounds_nothing = [inf](Activation a, double l, double u) {
+        try {
+            return !std::isfinite(priv_region_error(a, {0.5, 0.0}, l, u).d);
+        } catch (const Error &e) {
+            return e.id() == Error::out_of_float_range;
+        }
+    };
     for (const Activation a : {Activation::relu, Activation::sigmoid, Activation::tanh}) {
-        check(!std::isfinite(priv_region_error(a, {0.5, 0.0}, -1.0, inf).d) &&
-                  !std::isfinite(priv_region_error(a, {0.5, 0.0}, -inf, 1.0).d),
+        check(bounds_nothing(a, -1.0, inf) && bounds_nothing(a, -inf, 1.0),
               b + ": no finite error of a line over an unbounded interval");
     }
     // the first neuron's bounds overflow, the second one's do not
