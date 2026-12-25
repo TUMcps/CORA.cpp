@@ -41,6 +41,8 @@
 #include <cmath>
 #include <cstddef>
 #include <cstdint>
+#include <numeric>
+#include <utility>
 #include <vector>
 
 namespace cora::sets {
@@ -76,8 +78,18 @@ Outline aux_polygon(const double *c, const double *G, int64_t m) {
         return {{c[0], c[1]}};
     }
     // by angle, decided exactly (a first if b lies to its left); parallel ones keep their order
-    std::stable_sort(g.begin(), g.end(),
-                     [](const Point &a, const Point &b) { return aux_turn(a, b) > 0; });
+    std::vector<std::size_t> order(g.size());
+    std::iota(order.begin(), order.end(), std::size_t{0});
+    std::sort(order.begin(), order.end(), [&g](std::size_t i, std::size_t j) {
+        const int turn = aux_turn(g[i], g[j]);
+        return turn > 0 || (turn == 0 && i < j);
+    });
+    std::vector<Point> sorted;
+    sorted.reserve(g.size());
+    for (const std::size_t i : order) {
+        sorted.push_back(g[i]);
+    }
+    g = std::move(sorted);
     // a corner summed in this order: c + (s_0 g_0 + (... + (s_(h-1) g_(h-1) + 0)))
     const auto corner = [&](std::size_t stop, double before) {
         Point v = {0.0, 0.0};
