@@ -859,6 +859,52 @@ bool is_counterexample(const std::vector<NnGraphLayer> &layers, const cora::Tens
         .get<bool>("value");
 }
 
+// the verdict from the steps' answers
+NnAnswer combine_verdicts(const std::vector<NnGraphLayer> &layers, const std::vector<NnStep> &steps,
+                          const cora::Tensor &lo, const cora::Tensor &hi, const cora::Tensor &A,
+                          const cora::Tensor &b, int64_t K, const std::vector<int64_t> &cases) {
+    // an answer, with its point where it has one
+    const auto answer = [](const NnAnswer &a) {
+        Json out = Json::object();
+        out.set("status", a.status);
+        if (a.status == "sat") {
+            out.set("x", aux_column(a.x).to_json());
+        }
+        return out;
+    };
+    // the steps in their order, a step in chunks with the cases of each
+    Json sent = Json::array();
+    for (const NnStep &step : steps) {
+        if (!step.chunked) {
+            sent.push(answer(step.answer));
+            continue;
+        }
+        Json chunks = Json::array();
+        for (const auto &[held, said] : step.chunks) {
+            Json numbers = Json::array();
+            for (const int64_t k : held) {
+                numbers.push(k);
+            }
+            chunks.push(answer(said).set("cases", numbers));
+        }
+        sent.push(Json::object().set("chunks", chunks));
+    }
+    const Reply r = ask("neuralNetwork.combineVerdicts", {{"layers", aux_graph(layers, true)},
+                                                          {"steps", Wire(sent, Tensor(lo).dtype())},
+                                                          {"lo", Tensor(lo)},
+                                                          {"hi", Tensor(hi)},
+                                                          {"A", Tensor(A)},
+                                                          {"b", Tensor(b)},
+                                                          {"K", K},
+                                                          {"cases", cases}});
+    // the verdict, with the point that was checked
+    NnAnswer out{r.get<std::string>("status")};
+    if (out.status == "sat") {
+        out.x = r.get<Tensor>("x").gather();
+    }
+    return out;
+}
+
 // the boxes of the bounds and of the search, and the chunks
 NnCases verify_cases(const cora::Tensor &lo, const cora::Tensor &hi, int64_t K,
                      const std::vector<int64_t> &cases, int64_t max_rows) {

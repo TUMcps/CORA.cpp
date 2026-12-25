@@ -2688,6 +2688,19 @@
    ],
    "limits": "chains of convolutions with ReLU between them; no other activation, no products, no softmax, no residuals"
   },
+  "neuralNetwork.combineVerdicts": {
+   "status": "proven",
+   "reason": "the handler runs `Float.NamedNet.combineVerdicts` on the answers of the steps, a step of chunks joined by `Float.SetBasedNet.chunksVerdict`; `Float.NamedNet.combineVerdicts_sound`: `sat` comes with a point in the box of a case whose exact output lies in a polytope of that case, and `unsat` holds if every step that answered it proved it; `Float.SetBasedNet.chunksVerdict_verified`: the same for the chunks",
+   "lean": [
+    "Float.NamedNet.combineVerdicts",
+    "Float.SetBasedNet.chunksVerdict"
+   ],
+   "theorems": [
+    "Float.NamedNet.combineVerdicts_sound",
+    "Float.SetBasedNet.chunksVerdict_verified"
+   ],
+   "limits": "the proof of a step is its hypothesis: `unsat` of a bounding that the caller registered is assumed; `sat` is proven for the default check of the point, at a dtype with guaranteed rounding, and means what the check of the caller accepts where one is given; a point that the problem has already confirmed is not checked a second time, so of several cases another one that accepts it can be reported"
+  },
   "neuralNetwork.evaluatePoint": {
    "status": "proven",
    "reason": "the handler runs `Float.NamedNet.evaluateBox` on the box of the point; `Float.NamedNet.evaluateBox_encloses`: the exact value of the network is in the box of the reply",

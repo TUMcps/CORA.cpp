@@ -1564,6 +1564,17 @@ PROOF_OP(
     "",
     "")
 PROOF_OP(
+    "neuralNetwork.combineVerdicts",
+    proven,
+    "",
+    "CORALean.Float.NamedNet.combineVerdicts_sound;CORALean.Float.SetBasedNet.chunksVerdict_"
+    "verified",
+    "the proof of a step is its hypothesis: `unsat` of a bounding that the caller registered "
+    "is assumed; `sat` is proven for the default check of the point, at a dtype with "
+    "guaranteed rounding, and means what the check of the caller accepts where one is given; a "
+    "point that the problem has already confirmed is not checked a second time, so of several "
+    "cases another one that accepts it can be reported")
+PROOF_OP(
     "neuralNetwork.computeFGSMAttack",
     conditional,
     "`Float.IntervalChain.fgsmAttack_outer` assumes `c.Encloses r` and `r.IsSmooth`: the "
@@ -4809,7 +4820,7 @@ PROOF_ROW(
 PROOF_ROW(
     "coracpp/neuralNetwork/verify_case_chunks",
     "",
-    "neuralNetwork.isCounterexample neuralNetwork.verifyCases",
+    "neuralNetwork.combineVerdicts neuralNetwork.isCounterexample neuralNetwork.verifyCases",
     "")
 PROOF_ROW(
     "coracpp/neuralNetwork/verify_loop",
@@ -5210,6 +5221,7 @@ PROOF_ROW(
 PROOF_ROW("nn/neuralNetwork/propagateBounds", "", "neuralNetwork.propagateBounds", "")
 PROOF_ROW("nn/neuralNetwork/refine", "", "neuralNetwork.refine", "")
 PROOF_ROW("nn/neuralNetwork/resetApproxOrder", "", "neuralNetwork.resetApproxOrder", "")
+PROOF_ROW("nn/neuralNetwork/verify", "", "neuralNetwork.combineVerdicts", "")
 PROOF_ROW("others/intervalMatrix/abs", "", "intervalMatrix.abs", "")
 PROOF_ROW("others/intervalMatrix/center", "", "intervalMatrix.center", "")
 PROOF_ROW("others/intervalMatrix/contains", "", "intervalMatrix.contains", "")
