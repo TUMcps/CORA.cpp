@@ -83,7 +83,7 @@ double priv_ra_intersection_check_inner(const InnerSet &R, const Poly &P);
 /// The interval hull of the intersection of a zonotope and a polytope by 2n linear programs
 /// over the generator factors; false if they do not intersect.
 bool priv_ra_intersection_hull(const ZHost &Z, const Poly &P, std::vector<double> &lo,
-                           std::vector<double> &hi);
+                               std::vector<double> &hi);
 
 /// The maximum distance between a zonotope and a polytope that intersect: twice the 2-norm of
 /// the radius of the interval hull of their intersection.
