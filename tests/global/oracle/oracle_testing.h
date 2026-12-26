@@ -309,6 +309,7 @@ class Watchdog {
                   std::_Exit(1);
               }
           }) {}
+    // the case ended in time
     ~Watchdog() {
         {
             const std::lock_guard<std::mutex> lock(mutex_);

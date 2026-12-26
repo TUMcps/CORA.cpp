@@ -85,8 +85,7 @@ Problem aux_problem(oracle::Random &rnd, int64_t count) {
 void aux_check_cut(oracle::Random &rnd) {
     const NeuralNetwork nn = aux_net(rnd, {4, 12, 12, 3}, 0.5);
     const NnProperty p = aux_property(rnd, 4, 3, 1, 0.5, 1, 0.0);
-    // the numbers of a set per factor: the input's, the layers' outputs, the largest map's work
-    // and the property's row
+    // the numbers of a set per factor: input, layers' outputs, largest map's work, property's row
     int64_t elements = 4 + 1, work = 0;
     for (const Layer &layer : nn.pairs().layers) {
         elements += layer.outputs();

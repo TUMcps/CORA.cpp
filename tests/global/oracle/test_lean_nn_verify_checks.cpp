@@ -231,6 +231,7 @@ void aux_check_margin(oracle::Random &rnd) {
             priv_trace_guides(&steps);
             nn.verify(p, 1e6, crown);
             priv_trace_guides(nullptr);
+            // the margin at each of the oracle's bounds
             const lean::NnCrownBabRun run = lean::verify_crown_bab(nn, p, crown, &steps);
             for (const NnVerifyGuide &search : run.searches) {
                 std::vector<double> bounds = search.root;

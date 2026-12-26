@@ -21,9 +21,6 @@
 #include "cora/global/oracle/neural_network.h"
 #include "cora/global/tensor/tensor.h"
 #include "cora/nn/layer/layer.h"
-#include "cora/nn/neural_network/neural_network.h"
-#include "cora/nn/neural_network/options/nn_verify_options.h"
-#include "cora/nn/neural_network/verify.h"
 #include "nn/neural_network/private/priv_verify.h"
 #include "nn/neural_network/private/priv_zono_batch.h"
 #include "nn_verify_testing.h"
@@ -125,6 +122,7 @@ std::vector<Case> aux_counts() {
         aux_count("relu_bab_root_steps", &O::relu_bab_root_steps, 0),
         aux_count("relu_bab_farkas_steps", &O::relu_bab_farkas_steps, 0),
         aux_count("relu_bab_alpha_iterations", &O::relu_bab_alpha_iterations, 0),
+        // the steps and batches of crown-bab and affine-bab
         aux_count("crown_bab_steps", &O::crown_bab_steps, 0),
         aux_count("crown_bab_root_steps", &O::crown_bab_root_steps, 0),
         aux_count("crown_bab_batch", &O::crown_bab_batch, 1),
@@ -137,6 +135,7 @@ std::vector<Case> aux_counts() {
         aux_count("affine_bab_batch", &O::affine_bab_batch, 1),
         aux_count("affine_bab_bisections", &O::affine_bab_bisections, 0),
         aux_count("affine_bab_polyak", &O::affine_bab_polyak, 0),
+        // the rounds of CROWN's bounds, the refinement and the attack's points
         aux_count("relu_bab_crown_rounds", &O::relu_bab_crown_rounds, 0),
         aux_count("relu_bab_crown_iterations", &O::relu_bab_crown_iterations, 0),
         aux_count("check_crown_rounds", &O::check_crown_rounds, 0),
@@ -173,6 +172,7 @@ std::vector<Case> aux_numbers() {
             aux_number("crown_product_step", &O::crown_product_step, -0.1, 0),
             aux_number("affine_bab_time_share", &O::affine_bab_time_share, -0.1, 0),
             aux_number("relu_bab_crown_step", &O::relu_bab_crown_step, -0.1, 0),
+            // those of the refinement and the attack
             aux_number("refinement_min_move", &O::refinement_min_move, nan, 0),
             aux_number("optimize_gap", &O::optimize_gap, -0.1, 0),
             aux_number("pgd_step_decay", &O::pgd_step_decay, 1.1, 1),
@@ -352,6 +352,7 @@ void aux_check_intervals(const NeuralNetwork &nn, const NnProperty &p) {
                                            offsets.slice(0, 0, 1), o, stats);
                  priv_affine_table(out, net, bounds, x, r, slopes, int64_t(1) << 30);
              }}};
+        // the valid interval: the slopes' bound is the oracle's
         if (sets == 1) {
             Tensor root;
             const std::vector<Tensor> slopes = priv_crown_bab_slopes(
