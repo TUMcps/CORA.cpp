@@ -385,9 +385,9 @@ void wrong_witnesses(const std::string &b) {
     }
 }
 
-/// Stated property: "approx" answers up to tol, relative to the size of the sets, on every backend
-/// and whether the programs are checked or not: a set that touches the boundary is in Z, also in a
-/// flat one, and one that is a relative distance of 1e-10 outside only with a larger tol.
+/// "approx" on every backend, checked or not: at the default tol (relative to the size of the sets)
+/// a set that touches the boundary is in Z, also in a flat one, and one that is a relative 1e-10
+/// outside is not; a given tol is a distance and holds it.
 void touching_sets(const std::string &b, const std::string &setting) {
     const LinProgCheckScope scope(setting);
     cora::Rng rng(7);

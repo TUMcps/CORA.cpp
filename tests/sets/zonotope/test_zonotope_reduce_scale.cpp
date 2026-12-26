@@ -61,7 +61,12 @@ int main() {
                 const auto reduced = [&](const std::string &setting) {
                     const LinProgCheckScope scope(setting);
                     const Zonotope Yred = Ys.reduce_scale(2);
-                    check(Yred.contains(Ys, "approx", 1e-9), b + ": contains it, check " + setting);
+                    // at the size one: a tol is a distance, and these sets span 1e-200 to 1e200
+                    const auto unit = [&](const Zonotope &A) {
+                        return Zonotope(A.center() * (1 / s), A.generators() * (1 / s));
+                    };
+                    check(unit(Yred).contains(unit(Ys), "approx", 1e-9),
+                          b + ": contains it, check " + setting);
                     return Yred;
                 };
                 const Zonotope Yr = reduced("on"), Yo = reduced("off");

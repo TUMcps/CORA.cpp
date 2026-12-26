@@ -190,6 +190,12 @@ int main() {
                 }
                 test::check(flat.contains(Interval(p, p), "exact", tol) == theirs,
                             what + ": an interval");
+                // a segment, which the facets of the widened set decide
+                const Zonotope segment(p, Tensor({{tol / 4, tol / 4}}));
+                const bool facets = lean::Zonotope(wide).contains_facets(lean::Zonotope(segment));
+                for (const char *method : {"exact", "exact:polymax"}) {
+                    test::check(flat.contains(segment, method, tol) == facets, what + ": segment");
+                }
             }
         }
     });
