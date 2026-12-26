@@ -102,8 +102,7 @@ std::vector<Case> aux_names() {
             aux_name("conzonotope_bounding_method", &O::conzonotope_bounding_method, "dual-iter"),
             aux_name("neuron_split_position", &O::neuron_split_position, "middle"),
             aux_name("fourier_motzkin_order", &O::fourier_motzkin_order, "coralean", true),
-            aux_name("alpha_method", &O::alpha_method, "crown", true),
-            aux_name("relu_constraint_faces", &O::relu_constraint_faces, "triangle")};
+            aux_name("alpha_method", &O::alpha_method, "crown", true)};
 }
 
 /// The counts and the budgets.

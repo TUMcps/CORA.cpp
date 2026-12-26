@@ -153,12 +153,10 @@ struct NnVerifyOptions {
     /// The number of neurons that are split.
     int64_t num_neuron_splits = 0;
     std::string neuron_split_position = "zero"; ///< or "middle"
-    /// The number of ReLU constraints.
+    /// The number of ReLU constraints (each ReLU(x) >= 0 and ReLU(x) >= x).
     double num_relu_constraints = 0;
     /// The heuristic that picks the ReLU constraints.
     std::string relu_constraint_heuristic = "most-sensitive-approx-error";
-    /// The faces of a ReLU row: "cora" (ReLU(x) >= 0, >= x) or "triangle" (also <= its chord).
-    std::string relu_constraint_faces = "cora";
     /// The heuristic that picks the generators of the input.
     std::string input_generator_heuristic = "most-sensitive-input-radius";
     /// The size of the mini-batch.

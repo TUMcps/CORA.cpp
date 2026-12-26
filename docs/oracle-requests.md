@@ -649,7 +649,6 @@ Phase 2 (CORA.cpp#227, #228) adds steps no CORALean op covers yet:
 |---|---|---|---|
 | `nnLayer.evaluateZonotope` with ReLU slopes | none: the ReLU line `a x + h / 2 +- h / 2`, `h = max(-a l, (1 - a) u)`, `a` in [0, 1] (`zonotope-alpha`); soundness: `relu(x) - a x` in `[0, h]` on `[l, u]` | `layer`, `Z`, `alpha` | `Z` |
 | `neuralNetwork.backwardBound` | none: CROWN's backward linear bound of rows of the output over an interval, at given pre-activation bounds (chord above, slope below; the zonotope line's parallels for sigmoid/tanh) | `layers`, `x`, `r`, `l`, `u`, `rows`, `alpha` | the lower bounds |
-| `neuralNetwork.reluChordRow` | none: the row `ReLU(x) <= u (x - l) / (u - l)` on the factors of a layer's input and output sets (`relu_constraint_faces` `triangle`) | `Zin`, `Zout`, `l`, `u`, `j` | `a`, `b` |
 
 The dual certificate (`dual_certificate`) is the `conZonotope.dualBound` row above, applied to the
 specification rows: its request fields are the rows `C`, `d` of the factors (the splits and the
@@ -983,15 +982,12 @@ with multipliers at 0 (`test_lean_nn_verify_checks`).
 |---|---|---|
 | `neuralNetwork.verifyZonotack` with `dual_certificate` | `dual_relu_rows`, and per batch, set and row the multipliers `lambda` at which the steps ended | as now, `lower` the bound at `lambda` |
 
-### Two options of verify's refinement (nn/case-tests)
+### An option of verify's refinement (nn/case-tests)
 
-`neuralNetwork.verifyZonotack` serves neither option, so no certificate test runs their lines
-(loop-1809; loop-1826 to loop-1829 and loop-1857 in `docs/coverage/mutations/nn.jsonl`). Both only
-choose the pieces and rows; a set is verified by its own bound.
+`neuralNetwork.verifyZonotack` does not serve this option, so no certificate test runs its line
+(loop-1809 in `docs/coverage/mutations/nn.jsonl`). It only chooses the pieces; a set is verified by
+its own bound.
 
-- `relu_constraint_faces` "triangle": for each chosen neuron with bounds `l < 0 < u` a third row
-  `ReLU(x) <= s x + o` with `s = u / (u - l)` and `o` the offset of the chord, beside `ReLU(x) >= 0`
-  and `ReLU(x) >= x`. Request: the field `relu_constraint_faces` ("cora", "triangle").
 - `neuron_split_position` "middle": the cuts of a neuron split at `-1 + 2 i / num_splits`
   (`0 < i < num_splits`) of the half width around the middle of `[l, u]`, instead of the pieces of
   `[l, 0]` and `[0, u]`. Request: the field `neuron_split_position` ("zero", "middle").
