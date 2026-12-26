@@ -23,7 +23,6 @@
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
-#include "cora/dynamics/linear_sys/algorithms/curvature.h"
 #include "cora/dynamics/linear_sys/linear_sys.h"
 #include "cora/global/oracle/linear_sys.h"
 #include "cora/global/sparse_matrix.h"
@@ -32,10 +31,8 @@
 #include "cora/sets/zonotope/zonotope.h"
 #include "cora/specification/specification.h"
 #include "dynamics/linear_sys/private/priv_krylov.h"
-#include "dynamics/linear_sys/private/priv_reach_adaptive_sound.h"
 #include "dynamics/linear_sys/private/priv_verify.h"
 #include "dynamics/linear_sys/private/priv_verify_zonotope_pass.h"
-#include "dynamics/linear_sys/private/priv_verify_zonotope_step.h"
 #include "linear_sys_verify_zonotope_testing.h"
 #include "oracle_testing.h"
 #include "spec_testing.h"
@@ -46,7 +43,6 @@
 #include <cmath>
 #include <cstddef>
 #include <cstdint>
-#include <limits>
 #include <optional>
 #include <string>
 #include <utility>
