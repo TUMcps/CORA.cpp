@@ -10,6 +10,8 @@ Steps:
                     untracked files against --base) without the tests of SLOW_SECONDS or more and the label
                     `benchmark`; --full: the whole selection
           tidy      clang-tidy on the changed sources, whole files (check_quality.py tidy)
+          narrowing the changed sources with clang's warnings for an integer that silently becomes a shorter one or a
+                    floating-point number: errors on Windows CI (C4267, C4244), the most frequent reason there
           shadow    the changed .cpp files with -fsyntax-only -Wshadow: "shadows a member" is an error on Windows CI
           coverage  only with --coverage: the lines the change adds (lines.py changed) and the global
                     floors of the nightly (lines.py ratchet, #560)
@@ -96,6 +98,9 @@ def main():
 ROOT = affected_tests.ROOT
 
 CHECKS = os.path.join(ROOT, "scripts", "ci", "checks.txt")
+
+# clang's names of the conversions that MSVC reports as C4267 and C4244
+NARROWING = ("shorten-64-to-32", "implicit-int-float-conversion")
 
 PYTHON_BUILD_HINT = "cmake --preset python && cmake --build build/python --target generated_docs"
 
@@ -239,6 +244,37 @@ def step_tidy(args):
     return [("tidy", ok, output)]
 
 
+def step_narrowing(args):
+    """The changed sources with clang's warnings for the conversions that MSVC's C4267 and C4244 report; a warning
+    in a changed file fails."""
+    if (missing := missing_build(args.build, PYTHON_BUILD_HINT)) is not None:
+        return missing
+    if shutil.which("clang-tidy") is None:
+        return [("narrowing", False, f"clang-tidy not found; {check_quality.INSTALL}")]
+    changed = [f for f in affected_tests.changed_since(args.base) if f.endswith(check_quality.CPP)]
+    build = os.path.join(ROOT, args.build)
+    units = check_quality.tidy_units(changed, False,
+                                     check_quality.translation_units(os.path.join(build, "compile_commands.json")))
+    folder = omp_folder()
+    # clang-tidy refuses to run on compiler warnings alone: one cheap check of its own comes along
+    command = ["clang-tidy", "-p", build, "--quiet", "--warnings-as-errors=",
+               "--checks=-*,bugprone-swapped-arguments," + ",".join(f"clang-diagnostic-{w}" for w in NARROWING),
+               *([f"--extra-arg=-isystem{folder}"] if folder else []), "--extra-arg=-fno-openmp",
+               "--extra-arg=-Wno-error",
+               *[f"--extra-arg=-W{w}" for w in NARROWING]]
+
+    def one(unit):
+        return run([*command, unit], env=library_path(False))[1]
+
+    try:
+        with ThreadPoolExecutor(args.jobs) as pool:
+            found = {line for output in pool.map(one, units) for line in narrowed(output, set(changed))}
+    finally:
+        if folder:
+            shutil.rmtree(folder, ignore_errors=True)
+    return [(f"narrowing: {len(units)} files", not found, "\n".join(sorted(found)))]
+
+
 def syntax_command(entry):
     """The compile command of a compile_commands.json entry as a syntax-only run with -Wshadow: no -c, no
     `-o x`, no ccache launcher word."""
@@ -257,7 +293,20 @@ def syntax_command(entry):
 def shadowing(output, files=None):
     """The warnings of a compiler's output that say a name hides a member (MSVC's C4458); with `files`
     (relative to ROOT), only those that point into one of them."""
-    found = [line for line in output.split("\n") if "shadows a member" in line]
+    return in_files([line for line in output.split("\n") if "shadows a member" in line], files)
+
+
+def narrowed(output, files=None):
+    """The warnings of clang's output about a silent narrowing (NARROWING), with `files` only those that point
+    into one of them, and every error: after one clang no longer looks."""
+    lines = output.split("\n")
+    marks = [f"clang-diagnostic-{w}" for w in NARROWING]
+    return (in_files([line for line in lines if any(m in line for m in marks)], files)
+            + [line for line in lines if "[clang-diagnostic-error" in line])
+
+
+def in_files(found, files):
+    """The lines `<path>:<line>:<column>: ...` that point into one of `files` (None: all lines)."""
     if files is None:
         return found
     # the path ends at the ":<line>:<column>:" (a Windows path has a drive colon before it)
@@ -323,8 +372,8 @@ def step_coverage(args):
         shutil.rmtree(out, ignore_errors=True)
 
 
-STEPS = {"checks": step_checks, "tests": step_tests, "tidy": step_tidy, "shadow": step_shadow,
-         "coverage": step_coverage}
+STEPS = {"checks": step_checks, "tests": step_tests, "tidy": step_tidy, "narrowing": step_narrowing,
+         "shadow": step_shadow, "coverage": step_coverage}
 
 
 if __name__ == "__main__":

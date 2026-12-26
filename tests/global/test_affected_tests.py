@@ -244,6 +244,14 @@ class ShadowCommandTest(unittest.TestCase):
         self.assertEqual(check_local.shadowing(mine + "\n" + other, {"src/a.cpp"}), [mine])
         self.assertEqual(check_local.shadowing(other, {"src/a.cpp"}), [])
 
+    def test_a_narrowing_counts_in_the_changed_files_an_error_anywhere(self):
+        # a warning in a changed file, one in an untouched header, and an error outside the repository
+        root = check_local.ROOT
+        mine = f"{root}/src/a.cpp:3:5: warning: loses precision [clang-diagnostic-shorten-64-to-32]"
+        other = f"{root}/include/b.h:1:5: warning: loses precision [clang-diagnostic-shorten-64-to-32]"
+        error = "/usr/include/c.h:1:5: error: 'd.h' file not found [clang-diagnostic-error]"
+        self.assertEqual(check_local.narrowed("\n".join([mine, other, error]), {"src/a.cpp"}), [mine, error])
+
 
 # -----------------------------------------  AUXILIARY  ------------------------------------------ #
 
