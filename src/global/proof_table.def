@@ -4819,7 +4819,8 @@ PROOF_ROW(
 PROOF_ROW(
     "coracpp/neuralNetwork/crown_bab",
     "",
-    "neuralNetwork.verifyCrownBab neuralNetwork.verifyZonotack",
+    "neuralNetwork.backwardBound neuralNetwork.crownBounds neuralNetwork.verifyCrownBab "
+    "neuralNetwork.verifyZonotack",
     "")
 PROOF_ROW(
     "coracpp/neuralNetwork/crown_bounds",
@@ -4870,7 +4871,8 @@ PROOF_ROW("coracpp/neuralNetwork/sign_layer", "", "neuralNetwork.evaluate nnLaye
 PROOF_ROW(
     "coracpp/neuralNetwork/slope_steps",
     "",
-    "neuralNetwork.backwardBound neuralNetwork.crownBounds nnLayer.productPlanes",
+    "neuralNetwork.backwardBound neuralNetwork.crownBounds neuralNetwork.verifyCrownBab "
+    "nnLayer.productPlanes",
     "chains of dense and convolution layers with ReLU between them; no other activation, no "
     "products, no softmax, no residuals")
 PROOF_ROW(
@@ -4888,7 +4890,7 @@ PROOF_ROW("coracpp/neuralNetwork/trig_lines", "", "nnLayer.relaxation", "")
 PROOF_ROW(
     "coracpp/neuralNetwork/verify_bounding",
     "",
-    "neuralNetwork.verifyCrownBab neuralNetwork.verifyZonotack",
+    "neuralNetwork.verifyCrownBab neuralNetwork.verifyReluBab neuralNetwork.verifyZonotack",
     "")
 PROOF_ROW(
     "coracpp/neuralNetwork/verify_case_chunks",
@@ -4898,7 +4900,8 @@ PROOF_ROW(
 PROOF_ROW(
     "coracpp/neuralNetwork/verify_loop",
     "",
-    "neuralNetwork.isCounterexample neuralNetwork.verifyCrownBab neuralNetwork.verifyZonotack",
+    "neuralNetwork.backwardBound neuralNetwork.isCounterexample neuralNetwork.verifyCrownBab "
+    "neuralNetwork.verifyZonotack",
     "")
 PROOF_ROW(
     "coracpp/neuralNetwork/verify_points",
@@ -4910,7 +4913,12 @@ PROOF_ROW(
     "",
     "neuralNetwork.isCounterexample neuralNetwork.verifyCases",
     "")
-PROOF_ROW("coracpp/neuralNetwork/verify_relu_bab", "", "neuralNetwork.verifyReluBab", "")
+PROOF_ROW(
+    "coracpp/neuralNetwork/verify_relu_bab",
+    "",
+    "neuralNetwork.verifyReluBab",
+    "without slope steps at the root (relu_bab_alpha_iterations 0, as in every preset), or "
+    "with a slot for every neuron: the oracle does not take these steps with fewer slots")
 PROOF_ROW("coracpp/neuralNetwork/verify_split_heuristics", "", "neuralNetwork.verifyHeuristic", "")
 PROOF_ROW("coracpp/neuralNetwork/zono_bounds_line", "", "nnLayer.relaxation", "")
 PROOF_ROW("coracpp/neuralNetwork/zono_lines", "", "nnLayer.relaxation", "")
