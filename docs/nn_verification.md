@@ -855,9 +855,6 @@ slope steps for 0.15 of the time close none of the other three (root margins -2.
     `1e-6`. CORALean's `CrownNet.affineBab_verified` proves the search in directed rounding for an
     allowance and a slack of any size; that these sizes cover the rounding to nearest is not proven,
     and an absolute slack cannot for forms of any size.
-- **relu_constraint_faces:** `triangle` adds the chord above each chosen crossing ReLU as a third row
-  (CORA's `num_relu_constraints` rows are the two lower faces), so the factor system holds the
-  triangle relaxation.
 - **fsb:** the neuron split heuristic filters `look_ahead_candidates` neurons by zono-norm-gradient,
   then splits the one whose worse child has the best backward bound (FSB's look-ahead).
 - **dual-iter:** `conzonotope_bounding_method` `dual-iter` tightens only the interval of
@@ -897,7 +894,6 @@ Beyond CORA (Phase 2), every step sound for any choice it optimizes:
 | ReLU slope `alpha` in `[0, 1]` (`zonotope-alpha`) | yes, in the reals | `relu(x) - a x` lies in `[0, max(-a l, (1 - a) u)]` on `[l, u]` for `a` in `[0, 1]` (convex, 0 at 0); CORALean `SetBasedNet.crownBounding_keepsReached` for ReLU networks, in directed rounding, at every slope | every iteration's bound is a bound; a polytope excluded once stays excluded |
 | alpha-CROWN slopes (`alpha_method` `crown`) | yes, in the reals | any lower slope in `[0, 1]` through 0 bounds a crossing ReLU from below; every step's bound is a bound, the best is kept; CORALean `SetBasedNet.crownBounding_keepsReached` for ReLU networks, in directed rounding, at every slope | float64, `verified_margin`, the clamped bounds of the zonotope |
 | CROWN backward bound (`backward_bound`) | yes, in the reals | the chord above and a slope in `[0, 1]` through 0 below a crossing ReLU; the zonotope line's parallels for sigmoid/tanh; CORALean `CrownNet.backwardBound_le` for ReLU networks, in directed rounding; for the other activations not formalized | float64, `verified_margin`, the clamped bounds of the zonotope |
-| chord rows `ReLU(x) <= u (x - l) / (u - l)` (`relu_constraint_faces` `triangle`) | yes (the true factors satisfy them on the clamped `[l, u]`) | the chord bounds a ReLU on `[l, u]` from above; the offsets add `dr_out + s dr_in`; not formalized | with the other ReLU rows, projected to the input factors after every iteration |
 | dual certificate (`dual_certificate`) | yes, for any `lambda >= 0` | weak duality: `w^T beta >= w^T beta + lambda^T (C beta - d)` on the feasible factors, whose least value over the box is `-\|w + C^T lambda\|_1 - lambda^T d`; the rows hold the true factors (splits on the clamped bounds, the ReLU faces with `dr` at its worst); not formalized | the bound of the best `lambda`, evaluated again in float64, and never below the zonotope's (`lambda = 0`) |
 | FSB look-ahead (`fsb`) | no claim (it only picks the neuron) | the children are as for any neuron split | the backward bound of both children, the other bounds held |
 

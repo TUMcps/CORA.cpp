@@ -157,10 +157,7 @@ std::vector<Strategy> aux_strategies() {
         o.neuron_split_position = "middle";
         o.num_splits = 4;
     });
-    add("ReLU rows, triangle faces", [](NnVerifyOptions &o) {
-        o.num_relu_constraints = 6;
-        o.relu_constraint_faces = "triangle";
-    });
+    add("ReLU rows", [](NnVerifyOptions &o) { o.num_relu_constraints = 6; });
     add("the dual certificate", [](NnVerifyOptions &o) { o.dual_certificate = true; });
     // Phase 2: the ReLU-split branch and bound and its bounds
     const NnVerifyOptions phase2 = vnncomp_options("property");

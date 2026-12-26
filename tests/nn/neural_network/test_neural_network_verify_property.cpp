@@ -317,7 +317,6 @@ std::vector<std::pair<std::string, NnVerifyOptions>> aux_strategies() {
     NnVerifyOptions phase2 = vnncomp_options("property");
     phase2.backward_bound = true;
     phase2.dual_certificate = true;
-    phase2.relu_constraint_faces = "triangle";
     phase2.num_relu_constraints = 8;
     s.emplace_back("phase 2", phase2);
     // the ReLU-split branch and bounds
