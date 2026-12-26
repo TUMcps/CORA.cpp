@@ -312,6 +312,10 @@ std::vector<int64_t> priv_zonotope_subsets(int64_t m, int64_t k);
 /// points p (n, N) as columns, as 0/1 flags: certificates first, the linear program for the rest.
 std::vector<double> priv_contains_points(const Zonotope &Z, const Tensor &p, double tol);
 
+/// What the certificates of priv_contains_points say without the program, per point: 1 inside, 0
+/// outside, -1 open.
+std::vector<int8_t> priv_point_certificates(const Zonotope &Z, const Tensor &p, double tol);
+
 
 // Containment -------------------------------------------------------------------------------------
 

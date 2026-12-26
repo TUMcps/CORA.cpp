@@ -433,7 +433,7 @@ are shown by simulated trajectories (x1 = 1.2891 and 1.288). The CORA time colum
 | LALO20 W001 | width of x4 0.00380 (CORA 0.004, JuliaReach 0.003) |
 | LALO20 W005 | width of x4 0.0395 (CORA 0.042, JuliaReach 0.019) |
 | LALO20 W01 | width of x4 0.0575 (CORA 0.060, JuliaReach 0.031) |
-| LOVO25 | area 2.24e-3 (CORA 8.9e-3, JuliaReach 9e-5; the flow alone from the whole box 3.04e-5) |
+| LOVO25 | area 1.67e-3 (CORA 8.9e-3, JuliaReach 9e-5; the flow alone from the whole box 3.04e-5) |
 
 **TRAF22** reads the controls from `examples/data/benchmarks/BEL_Putte-4_2_T-1_controls.csv` (copied from CORA): 33
 segments of 0.1 s, each reached in 20 steps from the end of the one before. CORA's script uses a

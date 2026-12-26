@@ -22,6 +22,7 @@
 #include "cora/global/settings.h"
 #include "cora/global/tensor/tensor.h"
 #include "cora/global/tensor/tolerance.h"
+#include "cora/sets/con_zonotope/con_zonotope.h"
 #include "cora/sets/interval/interval.h"
 #include "cora/sets/registry.h"
 #include "cora/sets/zonotope/zonotope.h"
@@ -213,6 +214,27 @@ Tensor mixed_points(const Zonotope &Z, cora::Rng &rng) {
     const std::vector<double> far = rng.normal(std::size_t(4 * n), 10.0);
     rows.insert(rows.end(), far.begin(), far.end());
     return Tensor::like(Z.center(), rows, {int64_t(rows.size()) / n, n});
+}
+
+/// At a distance the certificates of the widened set settle points as the program does, also with
+/// the rows of a constrained zonotope: near, on either side of the distance, and far points.
+void certificates_agree_at_a_distance(const std::string &b) {
+    cora::Rng rng(62);
+    for (const auto &[n, m] : {std::pair{2, 6}, {3, 12}, {6, 20}, {9, 12}}) {
+        const Zonotope Z = Zonotope::generate_random(rng, n, std::nullopt, m);
+        // one row that couples the factors
+        const Tensor A = Tensor::like(Z.center(), rng.normal(std::size_t(m), 1.0), {1, m});
+        const ConZonotope C(Z.center(), Z.generators(), A, Tensor::like(Z.center(), {0.25}, {1}));
+        const Tensor p = mixed_points(Z, rng);
+        for (const double tol : {1e-9, 1e-3, 0.1}) {
+            const auto [fast, slow] = both_answers(Z, p, tol);
+            check(fast == slow, b + ": certificates and program at a distance");
+            const std::vector<double> quick = C.contains(p, "exact", tol).tensor().data();
+            const NoCertificates off;
+            check(quick == C.contains(p, "exact", tol).tensor().data(),
+                  b + ": the same with constraints");
+        }
+    }
 }
 
 /// The certificates answer as the linear program alone, on random zonotopes of the facet path (few
@@ -530,6 +552,7 @@ int main() {
         polymax_agrees_with_venum(b);
         large_zonogon(b);
         certificates_agree_with_the_program(b);
+        certificates_agree_at_a_distance(b);
         flat_zonotopes_and_tolerances(b);
         contains_flat_within(b);
         batches_and_float32(b);

@@ -275,6 +275,41 @@ std::pair<Row, Row> aux_offset(const Row &center, const Row &x, std::size_t k, s
     return {offset, radius};
 }
 
+/// The points that lie clearly inside or outside: those of priv_point_certificates for the set
+/// widened by the box of radius tol, with the rows Ae b = be as further coordinates that are not
+/// widened. A point so large that rounding allows it more than tol stays open.
+std::vector<int8_t> aux_clear_points(const Tensor &c, const Tensor &G, const Rows &Ae,
+                                     const Row &be, const Tensor &p, double tol) {
+    const std::size_t n = std::size_t(c.numel()), N = std::size_t(p.shape().back());
+    const std::size_t m = std::size_t(G.shape()[0]), dim = n + Ae.size();
+    const std::vector<double> g = G.detach().data();
+    // the generators as rows, (G, A') and (tol I, 0), and the points over the offsets be
+    std::vector<double> rows((m + n) * dim, 0.0), center = c.detach().data();
+    for (std::size_t j = 0; j < m; ++j) {
+        for (std::size_t i = 0; i < dim; ++i) {
+            rows[j * dim + i] = i < n ? g[j * n + i] : Ae[i - n][j];
+        }
+    }
+    for (std::size_t i = 0; i < n; ++i) {
+        rows[(m + i) * dim + i] = tol;
+    }
+    center.resize(dim, 0.0);
+    std::vector<double> x = p.detach().data();
+    for (const double b : be) {
+        x.insert(x.end(), N, b);
+    }
+    const auto k = int64_t(dim);
+    std::vector<int8_t> status = priv_point_certificates(
+        Zonotope(Tensor::from_data(center, {k}), Tensor::from_data(rows, {int64_t(m + n), k})),
+        Tensor::from_data(x, {k, int64_t(N)}), rounding_share(tol));
+    for (std::size_t i = 0; i < n * N; ++i) {
+        if (outside_reach(tol, std::abs(x[i])) > tol) {
+            status[i % N] = -1;
+        }
+    }
+    return status;
+}
+
 } // namespace
 
 
@@ -290,8 +325,13 @@ std::vector<double> priv_generators_within(const Tensor &c, const Tensor &G, con
     const std::vector<double> center = c.detach().data(), x = p.detach().data();
     // 4. a flag per point
     std::vector<double> flags(std::size_t(p.shape().back()), 0.0);
-    // 5. by the program of the max norm
+    // 5. most by a certificate, the others by the program of the max norm
+    const std::vector<int8_t> clear = aux_clear_points(c, G, Ae, be, p, tol);
     for (std::size_t k = 0; k < flags.size(); ++k) {
+        if (clear[k] >= 0) {
+            flags[k] = clear[k];
+            continue;
+        }
         const auto [offset, radius] = aux_offset(center, x, k, flags.size(), tol);
         flags[k] =
             priv_within_max_norm(upper, Row(upper.size(), 1.0), Ae, be, M, offset, -1.0, radius);
