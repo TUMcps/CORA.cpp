@@ -322,8 +322,7 @@ int main() {
                         Zonotope(Tensor::from_data({0.1, -0.1}, {2}), Tensor::eye(2) * 0.05),
                         {far}};
         aux_verify("four states", Q, 2.0);
-        // x_2 passes 0.368 near t = 1.8 by inputs that vary, by a constant one only near t = 2:
-        // the witness of the second step tried, in the oracle's check too (its passes are slow)
+        // x_2 passes 0.368 by a constant input only near t = 2: the second step tried has it
         VerifySpecSet low;
         low.a = {{0.0, 1.0}};
         low.b = {0.368089};
