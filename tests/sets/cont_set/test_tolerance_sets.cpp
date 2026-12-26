@@ -166,11 +166,13 @@ void the_default_forgives_rounding() {
 // ===========================================  MAIN  =========================================== //
 
 int main() {
-    points_beyond_every_class();
-    sets_beyond_a_set();
-    a_sharp_corner();
-    numbers_stay_relative();
-    the_default_forgives_rounding();
+    test::for_each_backend([](const std::string &) {
+        points_beyond_every_class();
+        sets_beyond_a_set();
+        a_sharp_corner();
+        numbers_stay_relative();
+        the_default_forgives_rounding();
+    });
     return test::finish("tolerance of the sets");
 }
 
