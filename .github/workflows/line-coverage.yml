@@ -1,6 +1,6 @@
-# line-coverage - line coverage of src/ and include/ by the unit and the oracle tests (called by ci.yml, nightly.yml, cache.yml)
+# line-coverage - line coverage of src/ and include/ by the unit and the oracle tests (called by nightly.yml)
 #
-# With `base` (the merge queue) only the change is measured: the translation units that are or include a
+# With `base` (the merge queue until December 2026; no caller now) only the change is measured: the translation units that are or include a
 # changed C++ file (scripts/ci/affected_tests.py --units) are compiled with gcov counters at -O0 into the
 # core build, whose other objects come from linux-core's compiler cache, and only the tests the change can
 # affect are built and run; the lines that the change adds must be covered by at least `min` percent. A
@@ -100,8 +100,8 @@ jobs:
           key: ${{ needs.select.outputs.preset == 'core' && 'core-ubuntu-24.04' || 'line-coverage' }}
           max-size: ${{ needs.select.outputs.preset == 'core' && '2G' || '750M' }}
           save: ${{ github.ref == 'refs/heads/main' && inputs.warm }}
-      # the oracle archive (about 50 MB), fetched once per pinned version
-      - uses: actions/cache@v4
+      # the oracle archive, fetched once per pinned version (build.yml saves it on main)
+      - uses: actions/cache/restore@v4
         with:
           path: build/${{ needs.select.outputs.preset }}/coralean
           key: coralean-${{ hashFiles('scripts/coralean.cmake') }}

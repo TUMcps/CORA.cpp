@@ -9,6 +9,22 @@
 
 # -----------------------------------------  BEGIN CODE  ----------------------------------------- #
 
+# With CORACPP_PREBUILT the target cora only passes on that file and the flags of a library built here: the
+# test jobs of CI share one build of the library. The file must come from the same sources and options.
+if(CORACPP_PREBUILT)
+  if(NOT EXISTS "${CORACPP_PREBUILT}")
+    message(FATAL_ERROR "CORACPP_PREBUILT: ${CORACPP_PREBUILT} does not exist")
+  endif()
+  add_library(cora INTERFACE)
+  target_include_directories(cora INTERFACE "$<BUILD_INTERFACE:${CMAKE_SOURCE_DIR}/include>"
+                             "$<BUILD_INTERFACE:${CMAKE_BINARY_DIR}/include>" "$<INSTALL_INTERFACE:include>")
+  target_link_libraries(cora INTERFACE "$<BUILD_INTERFACE:${CORACPP_PREBUILT}>" cora_flags)
+  if(CORACPP_HAS_TORCH)
+    target_link_libraries(cora INTERFACE "$<BUILD_INTERFACE:cora_torch>" "$<INSTALL_INTERFACE:CORA::torch>")
+  endif()
+  return()
+endif()
+
 # A folder of src/ is a group: src/<top>/<class>/ for a class folder, src/<top>/ otherwise. Each
 # group is an object library; once its objects are built, a stamp prints "ok <group>", and the top
 # folders that have class folders print a summary after their classes.
