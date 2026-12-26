@@ -155,15 +155,13 @@ Tensor priv_backward_lower(const ZonoPropagation &out, const ZonoNet &net, const
         ProductPlanes planes; // a product's planes per row (opt->product_mix)
     };
     std::vector<Lines> kept(reverse ? top : 0);
-    const bool split = splits.defined() && splits.shape()[1] > 0;
 
     // 10. the bounds of a layer's lines: given (opt->bounds), else the record's; a softmax's Lambda
     const auto bounds_of = [&](std::size_t k, const ZonoLayerRecord &rec) {
         const bool given =
             opt && opt->bounds && k < opt->bounds->l.size() && opt->bounds->l[k].defined();
-        return given   ? std::pair{opt->bounds->l[k], opt->bounds->u[k]}
-               : split ? net.clamp(rec.first_id, rec.l, rec.u, splits)
-                       : std::pair{rec.l, rec.u};
+        return given ? std::pair{opt->bounds->l[k], opt->bounds->u[k]}
+                     : net.clamp(rec.first_id, rec.l, rec.u, splits);
     };
     std::vector<Tensor> soft_lam(top);
 
@@ -220,8 +218,8 @@ Tensor priv_backward_lower(const ZonoPropagation &out, const ZonoNet &net, const
             } else {
                 // the parallel lines of the zonotope's line (an earlier pass's, if kept)
                 ZonoLineCache *kept_lines = opt ? opt->lines : nullptr;
-                if (kept_lines && kept_lines->line.size() < top) {
-                    kept_lines->line.resize(top);
+                if (kept_lines) {
+                    kept_lines->line.resize(net.W.size());
                 }
                 const bool known = kept_lines && kept_lines->line[k].slope.defined();
                 const PrivLine line =
@@ -241,8 +239,8 @@ Tensor priv_backward_lower(const ZonoPropagation &out, const ZonoNet &net, const
                 // a softmax's rows below 0 by its upper line on the exps' inputs, where it holds
                 const auto [ld, ud] = bounds_of(k - 1, out.layers[next - 1]);
                 ZonoLineCache *kept_lines = opt->lines;
-                if (kept_lines && kept_lines->soft.size() < top) {
-                    kept_lines->soft.resize(top);
+                if (kept_lines) {
+                    kept_lines->soft.resize(net.W.size());
                 }
                 if (kept_lines && !kept_lines->soft[k].empty()) {
                     const std::vector<Tensor> &v = kept_lines->soft[k];

@@ -14,6 +14,7 @@
 
 #include "dynamics/nonlinear_sys/private/priv_domain.h"
 
+#include "cora/dynamics/dynamics/cont_dynamics.h"
 #include "cora/dynamics/nonlinear_sys/nonlinear_sys.h"
 #include "cora/global/error.h"
 #include "cora/global/expr.h"
@@ -124,7 +125,7 @@ bool aux_is_partial(ExprOp op, int exponent) {
 struct Collector {
     std::vector<PartialOperation> found;
     std::unordered_map<const void *, bool> seen;
-    bool rounded = false, slope = false, divides = false; // as ProvenModel
+    bool slope = false, divides = false; // as ProvenModel
 
     bool visit(const Expr &e) {
         const auto done = seen.find(e.id());
@@ -142,8 +143,6 @@ struct Collector {
             divides = divides || divisor;
             const bool by_constant = divisor && v.b.view().op == ExprOp::constant &&
                                      aux_away_from_zero(v.b.view().value, v.b.view().value, 1);
-            rounded = rounded || (v.op == ExprOp::rpow && v.value == 0.5) ||
-                      (v.op == ExprOp::pow && std::abs(v.index) >= 4);
             slope = slope || (v.op == ExprOp::rpow && v.value == 0.5);
             if (aux_is_partial(v.op, v.index) && !by_constant) {
                 const bool smooth = v.op == ExprOp::rpow && v.value > 2;
@@ -230,8 +229,7 @@ ProvenModel aux_collect(const std::vector<Expr> &f, const std::vector<Expr> &jac
     for (const Expr &e : f) {
         collect.visit(e);
     }
-    return {std::move(collect.found), jacobian,      hessian,
-            collect.rounded,          collect.slope, collect.divides};
+    return {std::move(collect.found), jacobian, hessian, collect.slope, collect.divides};
 }
 
 
@@ -277,6 +275,14 @@ std::string aux_message(const PartialOperation &p, double lo, double hi, int64_t
     return text.str();
 }
 
+/// The message where a range of the dynamics or of a derivative is not finite.
+std::string aux_overflow_message(double lo, double hi) {
+    std::ostringstream text;
+    text << "over a box of the run the dynamics or a derivative overflows: its range is [" << lo
+         << ", " << hi << "]; lower t_final or the time_step, or start from a smaller set";
+    return text.str();
+}
+
 
 // The check ---------------------------------------------------------------------------------------
 
@@ -285,7 +291,7 @@ std::string aux_message(const PartialOperation &p, double lo, double hi, int64_t
 void aux_check(const std::vector<PartialOperation> &operations, const std::vector<Range> &z,
                int64_t n) {
     for (const PartialOperation &p : operations) {
-        const Range r = priv_enclose({p.argument}, z).front();
+        const Range r = Expr::enclose({p.argument}, z).front();
         const double lo = r.lo.item(), hi = r.hi.item();
         if (!aux_regular(p, lo, hi)) {
             CORA_FAIL(Error::out_of_domain, aux_message(p, lo, hi, n));
@@ -311,6 +317,16 @@ void aux_check_boxes(const std::vector<PartialOperation> &operations, const Tens
         return Range(priv_column(like, b.lo), priv_column(like, b.hi));
     };
     aux_check_ranges(operations, range(x), u ? std::optional<Range>(range(*u)) : std::nullopt, n);
+}
+
+/// Raises unless both ends of the range are finite.
+void aux_check_finite(const Range &r) {
+    const Vec lo = r.lo.data(), hi = r.hi.data();
+    for (std::size_t i = 0; i < lo.size(); ++i) {
+        if (!std::isfinite(lo[i]) || !std::isfinite(hi[i])) {
+            CORA_FAIL(Error::reach_set_explosion, aux_overflow_message(lo[i], hi[i]));
+        }
+    }
 }
 
 /// The box of U joined with its center, none without inputs (m = 0).
@@ -381,6 +397,22 @@ void priv_check_domain(const NonlinearSys &sys, const Tensor &like, const Box &x
                        const std::optional<Box> &u) {
     // 1. without a partial operation every box is regular: no ranges are built
     aux_check_boxes(priv_model(sys).partial, like, x, u, sys.dim());
+}
+
+void priv_check_finite(const std::vector<Range> &ranges) {
+    // 1. every range
+    for (const Range &r : ranges) {
+        aux_check_finite(r);
+    }
+}
+
+void priv_check_finite(const Hessians &ranges) {
+    // 1. every entry that is not the constant 0
+    for (const std::optional<Range> &r : ranges) {
+        if (r) {
+            aux_check_finite(*r);
+        }
+    }
 }
 
 void priv_check_twice_derivable(const NonlinearSys &sys, const Range &x,

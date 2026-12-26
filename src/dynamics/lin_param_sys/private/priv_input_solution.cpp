@@ -22,9 +22,9 @@
 //
 // See also: priv_mapping_matrix, init_reach
 
-// Authors:       Claude Opus 5.5
+// Authors:       Claude Opus 5.5, Claude Sonnet 5.6
 // Written:       09-November-2026
-// Last update:   19-November-2026
+// Last update:   25-December-2026
 // Reviewed:      ---
 
 // CORA authors: Matthias Althoff
@@ -37,11 +37,12 @@
 #include "cora/global/error.h"
 #include "cora/global/tensor/tensor.h"
 #include "cora/global/tensor/tolerance.h"
+#include "cora/sets/interval/interval.h"
 #include "cora/sets/zonotope/zonotope.h"
 #include "dynamics/lin_param_sys/private/priv.h"
 #include "dynamics/linear_sys/mat_exp/private/priv_factorial.h"
+#include "dynamics/linear_sys/private/priv_float_scalars.h"
 
-#include <cmath>
 #include <cstddef>
 #include <cstdint>
 #include <optional>
@@ -62,12 +63,8 @@ namespace {
 bool aux_origin_contained(const Zonotope &V, const Tensor &v_trans) {
     const Zonotope full = V + v_trans.squeeze(-1);
     const Tensor origin = full.center().zeros_like();
-    // within the tolerance, as the center V + v_trans is computed with rounding
-    const double tol = resolve_tol(std::nullopt, origin.dtype());
-    if (full.representsa("interval", machine_eps())) {
-        return full.interval().contains(origin, tol).all();
-    }
-    return full.contains(origin, "exact", tol).all();
+    // a proof: a false only adds the curvature of the constant input, which is sound either way
+    return full.contains(origin, "exact", Tol(0.0)).all();
 }
 
 /// The interval matrix whose every entry is [-v, v].
@@ -87,13 +84,17 @@ Interval aux_input_tie(const LinParamSys &sys, const LinParamSeries &series, dou
         const Tensor lo = M.center().full_like({1, 1}, lower);
         return M.times(Interval::matrix(lo, lo.zeros_like()));
     };
-    Interval sum = times_box(-0.25 * r, priv_power(series, 1)) * (1 / priv_factorial(2));
+    // CORALean's lower bound of i^(-i/(i-1)) - i^(-1/(i-1)), so that the box holds the coefficient
+    const auto term = [&](int i) {
+        const double lower = priv_float_corr_coeff_low_tight(i) * r;
+        return times_box(lower, priv_power(series, i - 1)) * (1 / priv_factorial(i));
+    };
+    Interval sum = term(2);
     for (int i = 3; i <= taylor_terms; ++i) {
-        const double lower = (std::pow(i, -double(i) / (i - 1)) - std::pow(i, -1.0 / (i - 1))) * r;
-        sum = sum + times_box(lower, priv_power(series, i - 1)) * (1 / priv_factorial(i));
+        sum = sum + term(i);
     }
     // the remainder of M. L. Liou (1966), with one power less for the constant input
-    const double norm_A = sys.A().interval().norm(Tensor::Norm::inf).item();
+    const double norm_A = priv_float_norm_upper_bound(sys.A().interval());
     const double epsilon = norm_A * r / (taylor_terms + 2);
     const int64_t n = sys.dim();
     if (epsilon >= 1) {
@@ -104,7 +105,8 @@ Interval aux_input_tie(const LinParamSys &sys, const LinParamSeries &series, dou
                       " >= 1); the curvature of the constant input is "
                       "unbounded");
     }
-    const double phi = std::pow(norm_A, taylor_terms + 1) * std::pow(r, taylor_terms + 1) /
+    const double phi = priv_float_power(taylor_terms + 1, norm_A) *
+                       priv_float_power(taylor_terms + 1, r) /
                        (priv_factorial(taylor_terms + 1) * (1 - epsilon));
     // without dynamics the remainder is 0, not 0 / 0
     return sum + aux_all(sum.center(), n, norm_A == 0 ? 0.0 : phi / norm_A);

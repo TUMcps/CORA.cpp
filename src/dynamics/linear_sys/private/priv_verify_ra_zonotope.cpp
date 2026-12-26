@@ -59,6 +59,7 @@
 #include "dynamics/linear_sys/private/priv_verify_time.h"
 #include "dynamics/linear_sys/private/priv_verify_zonotope_pass.h"
 #include "dynamics/linear_sys/private/priv_verify_zonotope_step.h"
+#include "sets/zonotope/private/priv.h"
 
 #include <algorithm>
 #include <chrono>
@@ -1090,6 +1091,11 @@ std::optional<Falsification> aux_falsify(VerifyZonotopePass &pass,
                 for (int64_t c = 0; c < S.m; ++c) {
                     x0[i] += S.G0[std::size_t(i * S.m + c)] * b[c];
                 }
+            }
+            // the point is rounded: that of a box is moved back into it
+            const sets::HostZonotope R0{S.n, S.m, S.x0, S.G0};
+            if (sets::priv_is_axis_box(R0)) {
+                sets::priv_into_box(R0, x0);
             }
             return Falsification{Tensor::like(S.A, x0, {S.n, 1}), t};
         }

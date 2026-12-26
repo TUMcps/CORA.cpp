@@ -348,17 +348,18 @@ Tensor ConZonotopeBounding::aux_alpha_excluded(const Tensor &xi_, const Tensor &
     const Tensor open0 = 1.0 - excluded_;
     double best_score = -kInf;
     const auto consider = [&]() {
-        if (!slopes || out.c.shape()[0] != 1) {
+        if (!slopes) {
             return;
         }
         const Tensor best_rows = aux_margins(out).max(2);
         const Tensor masked = Tensor::where(open0.greater(open0.zeros_like()), best_rows,
                                             best_rows.full_like({1}, kInf));
         const double score = masked.min().item();
-        if (score > best_score) {
-            best_score = score;
+        if (slopes->empty() || score > best_score) {
             *slopes = alpha;
         }
+        // a score that is not a number is no best one
+        best_score = std::fmax(best_score, score);
     };
 
     // 8. the start's slopes as first candidate; the count of excluded polytopes for the patience
@@ -433,12 +434,7 @@ Tensor ConZonotopeBounding::aux_alpha_excluded(const Tensor &xi_, const Tensor &
         out = net.forward(in.c, in.dr, in.G, si, nullptr, true, &alpha, bounds);
     }
 
-    // 11. several sets: the slopes of the last step
-    if (slopes && (best_score == -kInf || in.c.shape()[0] != 1)) {
-        *slopes = alpha;
-    }
-
-    // 12. the polytopes excluded
+    // 11. the polytopes excluded
     return result;
 }
 
@@ -1036,7 +1032,7 @@ void ConZonotopeBounding::aux_relu_bab_slots(NnProblem &problem, const Tensor &x
     }
 
     // 21. the deadline of the net
-    net_->deadline = std::min(deadline_, problem.deadline);
+    net_->deadline = deadline_;
 }
 
 std::unique_ptr<ZonoNet> ConZonotopeBounding::aux_root_net(double gens,
@@ -1057,12 +1053,7 @@ std::unique_ptr<ZonoNet> ConZonotopeBounding::aux_root_net(double gens,
 
 // NOLINT(length): the halving of the root's net by its two budgets
 bool ConZonotopeBounding::aux_shrink_root() {
-    // 1. nothing to shrink while no root net was fitted
-    if (root_gens_ < 0) {
-        return false;
-    }
-
-    // 2. half the input generators down to the floor, then half the slots; false when none is left
+    // 1. half the input generators down to the floor, then half the slots; false without either
     if (root_gens_ > root_floor_) {
         root_gens_ = std::max(root_floor_, std::floor(root_gens_ / 2));
     } else {
@@ -1076,12 +1067,12 @@ bool ConZonotopeBounding::aux_shrink_root() {
         }
     }
 
-    // 3. the smaller net keeps the old net's deadline
+    // 2. the smaller net keeps the old net's deadline
     const double deadline = net_->deadline;
     net_ = aux_root_net(root_gens_, root_per_);
     net_->deadline = deadline;
 
-    // 4. the generators and slots of the new net in the statistics
+    // 3. the generators and slots of the new net in the statistics
     if (stats_) {
         (*stats_)["relu_bab_init_gens"] = double(net_->q0);
         double slots = 0;
@@ -1091,7 +1082,7 @@ bool ConZonotopeBounding::aux_shrink_root() {
         (*stats_)["relu_bab_slots"] = slots;
     }
 
-    // 5. the net is smaller
+    // 4. the net is smaller
     return true;
 }
 
@@ -1174,7 +1165,7 @@ void ConZonotopeBounding::aux_relu_bab_crown(const Tensor &xi, const Tensor &ri,
         std::count(net.activations.begin(), net.activations.end(), Activation::product) > 0;
 
     // 8. their planes, where the time of a round ruled them out
-    if (products && o_.crown_product_steps > 0 && o_.relu_bab_crown_rounds > 0 && !planes_) {
+    if (products && o_.crown_product_steps > 0 && !planes_) {
         stats["fallback_product_planes"] += 1;
     }
 

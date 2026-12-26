@@ -269,6 +269,56 @@ ClosedLoopReachVerdict NeurNetContrSys::verify(const Zonotope &X0, const std::op
     return aux_verdict(ask("neurNetContrSys.verifyReach", request));
 }
 
+ClosedLoopFalsification
+NeurNetContrSys::falsify(const cora::Tensor &lo, const cora::Tensor &hi, const cora::Tensor &x0,
+                         const std::optional<cora::Tensor> &u, double t_final,
+                         const alg::Linearization &alg, const std::vector<ClosedLoopSpec> &specs,
+                         const std::string &poly_method,
+                         const std::optional<std::pair<cora::Tensor, cora::Tensor>> &u_box) const {
+    // the network in wire form, then the plant, the states as columns and the options
+    std::string dtype;
+    const Json layers = layers_json(layers_, dtype);
+    std::vector<Operand> request = {{"n", n_},
+                                    {"m", m_},
+                                    {"mExt", external_},
+                                    {"f", Wire(f_, "")},
+                                    {"p", 53},
+                                    {"layers", Wire(layers, dtype)},
+                                    {"poly_method", poly_method},
+                                    {"lo", Tensor(lo.expand_dims(-1))},
+                                    {"hi", Tensor(hi.expand_dims(-1))},
+                                    {"x0", Tensor(x0.expand_dims(-1))},
+                                    {"specs", aux_specs(specs)}};
+    // the input, the grid of the steps and the options of the reach
+    if (u) {
+        request.push_back({"u", Tensor(u->expand_dims(-1))});
+    }
+    // the box of the input set, which the input must lie in
+    if (u_box) {
+        request.push_back({"u_lo", Tensor(u_box->first.expand_dims(-1))});
+        request.push_back({"u_hi", Tensor(u_box->second.expand_dims(-1))});
+    }
+    for (const Operand &o : aux_grid(dt_, t_final, alg.time_step)) {
+        request.push_back(o);
+    }
+    // the orders and the linear step
+    for (const Operand &o : std::vector<Operand>{{"taylorTerms", alg.taylor_terms},
+                                                 {"zonotopeOrder", alg.zonotope_order}}) {
+        request.push_back(o);
+    }
+    if (alg.linear_step == alg::LinearStep::closed_form) {
+        request.push_back({"linearStep", "closedForm"});
+    }
+    // whether the violation is shown, and when
+    const Reply r = ask("neurNetContrSys.falsifyReach", request);
+    ClosedLoopFalsification out;
+    out.falsified = r.get<bool>("falsified");
+    if (out.falsified) {
+        out.time = r.get<std::string>("time");
+    }
+    return out;
+}
+
 ClosedLoopReachVerdict NeurNetContrSys::verify_poly(const PolyZonotope &X0,
                                                     const std::optional<Zonotope> &U,
                                                     double t_final, const alg::Linearization &alg,

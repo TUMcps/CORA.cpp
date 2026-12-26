@@ -97,6 +97,14 @@ inline bool priv_adaptive_continues(const Vec &steps, const ExactTime &t, double
            (steps.empty() || !(last.times(1000000000U) < left));
 }
 
+/// Raises for a horizon that the adaptive loop takes as reached before its first step.
+inline void priv_check_adaptive_horizon(double t_final) {
+    if (!(t_final > numerics::kHorizonEnd)) {
+        CORA_FAIL(Error::wrong_value, "the adaptive algorithms need t_final above 1e-12, got " +
+                                          std::to_string(t_final));
+    }
+}
+
 /// Raises if the main loop stopped with time left: the sets end before t_final, where they grow
 /// without bound, and a verdict on them would not cover the horizon (CORA only prints a message).
 inline void priv_check_horizon_reached(const ExactTime &t, double t_final) {

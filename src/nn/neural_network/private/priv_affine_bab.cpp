@@ -357,12 +357,10 @@ Tensor aux_ascent(const Problem &P, const Tensor &sg, Tensor &p, Tensor &q, cons
         }
         p = bp;
         q = bq;
-        if (steps > 0) {
-            r = base + sg.multiply(p - q).matmul(A);
-        }
         if (steps <= 0) {
             return Tensor::where(empty, inf, top);
         }
+        r = base + sg.multiply(p - q).matmul(A);
     }
     // without steps: these multipliers' value, and the one at 0; a step's value is no lower
     Tensor best = steps > 0 ? Tensor() : (c0 - base.abs().sum(-1) - sizes * ulps).maximum(value(r));
@@ -594,8 +592,7 @@ Tensor priv_affine_node_bounds(const AffineTable &t, const ZonoPropagation &out,
     // 1. the row as an affine form
     const auto [d, center] = priv_affine_rows(t, out, net, bounds, row);
     // 2. the row's problem
-    const Problem P =
-        aux_problem(t, d.squeeze(0), (center - offset).item(), std::max<int64_t>(1, t.U));
+    const Problem P = aux_problem(t, d.squeeze(0), (center - offset).item(), t.U);
     // 3. the order of its splits, if asked for
     if (order) {
         *order = P.order;

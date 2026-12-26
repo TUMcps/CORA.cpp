@@ -45,6 +45,7 @@
 #include <cmath>
 #include <cstddef>
 #include <cstdint>
+#include <map>
 #include <optional>
 #include <string>
 #include <utility>
@@ -364,6 +365,40 @@ Tensor aux_group_flags(const ConformData &data, int64_t k, int64_t mg, Tol tol) 
     return priv_conform_contains(Y, points, tol).reshape(Shape{count, S});
 }
 
+
+/// Whether each of the points (N, n) is in Z on its measured entries, those where nan is 0: Z is
+/// projected to them. A point without a measured entry counts as inside.
+Tensor aux_contains_measured(const Zonotope &Z, const Tensor &points, const Tensor &nan,
+                             double tol) {
+    const int64_t N = points.shape()[0], n = points.shape()[1];
+    const std::vector<double> missing = nan.data();
+    // the rows of every pattern of measured entries
+    std::map<std::vector<int64_t>, std::vector<int64_t>> rows;
+    for (int64_t i = 0; i < N; ++i) {
+        std::vector<int64_t> measured;
+        for (int64_t j = 0; j < n; ++j) {
+            if (missing[std::size_t(i * n + j)] == 0) {
+                measured.push_back(j);
+            }
+        }
+        rows[measured].push_back(i);
+    }
+    // each pattern against the set in its entries
+    std::vector<double> in(std::size_t(N), 1.0);
+    for (const auto &[dims, of] : rows) {
+        if (dims.empty()) {
+            continue;
+        }
+        const Zonotope P(Z.center().take(dims, 0), Z.generators().take(dims, 1));
+        const Tensor part = points.take(of, 0).take(dims, 1);
+        const std::vector<double> flags = P.contains(part, "exact", tol).tensor().data();
+        for (std::size_t k = 0; k < of.size(); ++k) {
+            in[std::size_t(of[k])] = flags[k];
+        }
+    }
+    return Tensor::like(points, in, {N});
+}
+
 } // namespace
 
 
@@ -519,17 +554,17 @@ GeneralOutputModel priv_general_output_time_varying(const Tensor &A, const std::
 // The Checks of the Data --------------------------------------------------------------------------
 
 Tensor priv_conform_contains(const Zonotope &Z, const Tensor &points, Tol tol) {
-    // 1. the number of points
+    // 1. the number of points and whether an entry was not measured (NaN)
     const int64_t N = points.shape()[0];
-    // 2. the points that are NaN count as inside
-    const Tensor nan = points.detach().isnan().any(1);
-    // 3. the other points
-    const Tensor clean = Tensor::where(points.detach().isnan(), points.zeros_like(), points);
-    // 4. whether they are in the set, up to a tolerance: an identified set touches its measurements
-    const double within = resolve_tol(tol, clean.dtype());
-    const Tensor in = Z.contains(clean, "exact", within).tensor().reshape(Shape{N});
-    // 5. NaN points are inside
-    return Tensor::where(nan, nan.ones_like(), in);
+    const Tensor nan = points.detach().isnan();
+    // 2. the tolerance: an identified set touches its measurements
+    const double within = resolve_tol(tol, points.dtype());
+    // 3. every entry measured: all points at once
+    if (nan.numel() == 0 || nan.max().item() == 0) {
+        return Z.contains(points, "exact", within).tensor().reshape(Shape{N});
+    }
+    // 4. else the points of one pattern of measured entries together, against the projected set
+    return aux_contains_measured(Z, points, nan, within);
 }
 
 Tensor priv_conform_inside(const ConformData &data, Tol tol) {

@@ -232,9 +232,9 @@ class NeurNetContrSys : public Dynamics {
 
     // Verification --------------------------------------------------------------------------------
 
-    /// Random simulations, a violating one is reached from its start (FALSIFIED if
-    /// that reach does not verify), else the whole set is reached with the specifications, and
-    /// split as `split` says if that does not verify (VERIFIED if every piece does).
+    /// Random simulations, a violating one reached from its start (FALSIFIED if that fails), else
+    /// the whole set reached and split as `split` says (VERIFIED if every piece verifies). Without
+    /// a specification there is nothing to violate: VERIFIED.
     ClosedLoopVerdict verify(const sets::PolyZonotope &X0, const std::optional<sets::Zonotope> &U,
                              double t_final, const ClosedLoopOptions &options,
                              const TimedSpecifications &specs, int64_t num_samples, Rng &rng,

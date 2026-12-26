@@ -259,7 +259,7 @@ void states_that_overflow_are_refused(const std::string &b) {
                                "lower t_final"),
                   name + ": a zonotope");
             check(test::raises([&] { (void)reach(PolyZonotope(X0), c.finite + 1); },
-                               Error::reach_set_explosion, "discrete-time"),
+                               Error::reach_set_explosion, "lower t_final"),
                   name + ": a polynomial zonotope");
         }
     }

@@ -219,12 +219,18 @@ bool Polytope::represents_fullspace() const {
     return ask("polytope.representsa", {{"P", *this}, {"type", "fullspace"}}).get<bool>("value");
 }
 
+// disjointness: a proof when true
+
 Certified Polytope::is_disjoint(const Interval &I) const {
     return ask("polytope.isIntersecting", {{"P", *this}, {"I", I}}).proved_disjoint();
 }
 
 Certified Polytope::is_disjoint(const Zonotope &Z) const {
     return ask("polytope.isIntersecting", {{"P", *this}, {"Z", Z}}).proved_disjoint();
+}
+
+Certified Polytope::is_disjoint(const Polytope &P2) const {
+    return ask("polytope.isIntersecting", {{"P", *this}, {"P2", P2}}).proved_disjoint();
 }
 
 // the maps of the halfspace form

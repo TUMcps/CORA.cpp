@@ -27,6 +27,7 @@
 #include "cora/global/tensor/tolerance.h"
 #include "global/horizon_step.h"
 
+#include <array>
 #include <cmath>
 #include <cstddef>
 #include <cstdint>
@@ -455,13 +456,12 @@ VerifyEnergyGrowth LinearSys::energy_growth(double t_final) const {
                               r.get<std::optional<double>>("kappa")};
 }
 
-VerifySupportRun LinearSys::verify_support_func(const cora::Tensor &x0, const cora::Tensor &G0,
-                                                const cora::Tensor &Cs, const cora::Tensor &d,
-                                                double t_final, double min_step, int fuel,
-                                                const std::optional<Zonotope> &U,
-                                                const std::vector<VerifyGrowthCandidate> &growth,
-                                                const std::optional<VerifyStepGrid> &grid,
-                                                bool trace) const {
+VerifySupportRun LinearSys::verify_support_func(
+    const cora::Tensor &x0, const cora::Tensor &G0, const cora::Tensor &Cs, const cora::Tensor &d,
+    double t_final, double min_step, int fuel, const std::optional<Zonotope> &U,
+    const std::vector<VerifyGrowthCandidate> &growth, const std::optional<VerifyStepGrid> &grid,
+    bool trace, const std::vector<std::optional<std::array<double, 2>>> &window,
+    bool values) const {
     // the output matrix, the identity without one
     const int64_t n = A_.rows();
     std::vector<double> eye(std::size_t(n) * n, 0.0);
@@ -499,6 +499,18 @@ VerifySupportRun LinearSys::verify_support_func(const cora::Tensor &x0, const co
     if (trace) {
         fields.push_back({"trace", true});
     }
+    // a closed window per halfspace, null for the whole horizon
+    if (!window.empty()) {
+        Json ws = Json::array();
+        for (const std::optional<std::array<double, 2>> &w : window) {
+            ws.push(w ? Json::object().set("lo", Wire((*w)[0]).json).set("hi", Wire((*w)[1]).json)
+                      : Json());
+        }
+        fields.push_back({"window", Wire(ws, "")});
+    }
+    if (values) {
+        fields.push_back({"values", true});
+    }
     const Reply r = ask("linearSys.verifySupportFunc", fields);
     // the reply's fields in VerifySupportRun's order
     VerifySupportRun out{r.get<bool>("verified"),
@@ -508,9 +520,23 @@ VerifySupportRun LinearSys::verify_support_func(const cora::Tensor &x0, const co
                          r.get<double>("timeStep"),
                          r.get<std::optional<int64_t>>("falsStep"),
                          r.get<std::optional<int64_t>>("falsSpec"),
-                         {}};
+                         {},
+                         0,
+                         0,
+                         std::nullopt};
     for (const Reply &p : trace ? r.list("trace") : std::vector<Reply>{}) {
         out.trace.push_back(aux_support_pass(p));
+    }
+    // the growth bound and, for a violation, its witness
+    if (values) {
+        out.kappa = r.get<double>("kappa");
+        out.mu = r.get<double>("mu");
+        const Reply w = r.member("witness");
+        if (!w.is_null()) {
+            out.witness =
+                VerifySupportWitness{w.get<Tensor>("x0").gather().data(),
+                                     w.get<Tensor>("u").gather().data(), w.get<bool>("proven")};
+        }
     }
     return out;
 }
@@ -551,8 +577,11 @@ Zonotope LinearSys::error_solution_adaptive(const Zonotope &Vdyn,
 std::optional<std::vector<std::optional<VerifyZonotopeStep>>> LinearSys::verify_zonotope_pass(
     const cora::Tensor &x0, const cora::Tensor &G0, const cora::Tensor &uc, const cora::Tensor &GU,
     const std::vector<VerifyZonotopeSpec> &specs, const std::vector<VerifyZonotopeGridStep> &grid,
-    const std::optional<VerifyWeight> &weight, bool speed) const {
+    const std::optional<VerifyWeight> &weight, bool speed, bool values) const {
     std::vector<Operand> fields = aux_zonotope_fields(A_, B_, C_, x0, G0, uc, GU, specs);
+    if (values) {
+        fields.push_back({"values", true});
+    }
     fields.push_back({"grid", Wire(aux_grid_json(grid), "")});
     aux_weight_fields(fields, weight);
     aux_curvature_field(fields, speed);
@@ -570,9 +599,21 @@ std::optional<std::vector<std::optional<VerifyZonotopeStep>>> LinearSys::verify_
             continue;
         }
         const Reply set = s.member("set");
-        out.emplace_back(VerifyZonotopeStep{set.get<Tensor>("c"), set.get<Tensor>("r"),
+        out.emplace_back(VerifyZonotopeStep{set.get<Tensor>("c"),
+                                            set.get<Tensor>("r"),
                                             set.get<std::vector<Tensor>>("G"),
-                                            s.get<std::vector<bool>>("flags")});
+                                            s.get<std::vector<bool>>("flags"),
+                                            {}});
+        // the supports, per specification and row
+        if (values) {
+            for (const std::vector<std::string> &spec :
+                 s.get<std::vector<std::vector<std::string>>>("support")) {
+                out.back()->support.emplace_back();
+                for (const std::string &v : spec) {
+                    out.back()->support.back().push_back(Tensor::decode(v));
+                }
+            }
+        }
     }
     return out;
 }
@@ -646,8 +687,12 @@ LinearSys::verify_zonotope_run(const cora::Tensor &x0, const cora::Tensor &G0,
                                const std::vector<VerifyZonotopeSpec> &specs,
                                const std::vector<std::vector<VerifyZonotopeGridStep>> &passes,
                                const std::vector<VerifyZonotopeWitness> &witnesses, double t_final,
-                               const std::optional<VerifyWeight> &weight, bool speed) const {
+                               const std::optional<VerifyWeight> &weight, bool speed,
+                               std::vector<std::optional<VerifyWitnessBoxes>> *boxes) const {
     std::vector<Operand> fields = aux_zonotope_fields(A_, B_, C_, x0, G0, uc, GU, specs);
+    if (boxes) {
+        fields.push_back({"values", true});
+    }
     // the passes' grids and the witnesses
     Json jp = Json::array();
     for (const std::vector<VerifyZonotopeGridStep> &grid : passes) {
@@ -668,6 +713,22 @@ LinearSys::verify_zonotope_run(const cora::Tensor &x0, const cora::Tensor &G0,
     aux_curvature_field(fields, speed);
     // true, false, or null for undecided
     const Reply r = ask("linearSys.verifyZonotopeRun", fields);
+    // per witness the boxes of its check, null where an enclosure is not computed
+    if (boxes) {
+        boxes->clear();
+        for (const Reply &w : r.list("witnesses")) {
+            if (w.is_null()) {
+                boxes->emplace_back(std::nullopt);
+                continue;
+            }
+            const auto end = [&](const char *box, const char *side) {
+                return w.member(box).get<Tensor>(side).gather().data();
+            };
+            boxes->emplace_back(VerifyWitnessBoxes{end("x0", "lo"), end("x0", "hi"),
+                                                   end("u0", "lo"), end("u0", "hi"), end("y", "lo"),
+                                                   end("y", "hi")});
+        }
+    }
     const Reply v = r.member("verdict");
     if (v.is_null()) {
         return std::nullopt;

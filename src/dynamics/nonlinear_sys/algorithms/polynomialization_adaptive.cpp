@@ -128,7 +128,9 @@ class PolynomializationAdaptiveSteps {
 Steps<PolyZonotope>
 PolynomializationAdaptive::start(const NonlinearSys &sys,
                                  const ReachProblem<PolyZonotope> &problem) const {
-    // 1. the state before the first step (linReachPolyAdaptiveInit)
+    // 1. a horizon that the loop can step over
+    priv_check_adaptive_horizon(problem.t_final);
+    // 2. the state before the first step (linReachPolyAdaptiveInit)
     return Steps<PolyZonotope>(PolynomializationAdaptiveSteps(sys, problem, *this));
 }
 

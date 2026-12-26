@@ -643,6 +643,18 @@ NnSoftmaxLine softmax_upper_line(const cora::Tensor &W, const cora::Tensor &b,
             r.get<Tensor>("e")};
 }
 
+std::pair<Tensor, Tensor> poly_error(const std::string &activation, const cora::Tensor &coeffs,
+                                     const cora::Tensor &l, const cora::Tensor &u, int64_t cells) {
+    // the depth of exp is unused at nearest
+    const Reply r = ask("nnLayer.polyError", {{"activation", activation},
+                                              {"coeffs", Tensor(coeffs)},
+                                              {"l", Tensor(l)},
+                                              {"u", Tensor(u)},
+                                              {"cells", cells},
+                                              {"k", int64_t(30)}});
+    return {r.get<Tensor>("coeffs"), r.get<Tensor>("d")};
+}
+
 std::pair<Tensor, Tensor> softmax_sum_bounds(const cora::Tensor &W, const cora::Tensor &b,
                                              const cora::Tensor &l, const cora::Tensor &u) {
     const Reply r = ask("nnLayer.softmaxSumBounds", {{"W", Tensor(W)},
@@ -845,6 +857,52 @@ bool is_counterexample(const std::vector<NnGraphLayer> &layers, const cora::Tens
                                                   {"K", K},
                                                   {"cases", cases}})
         .get<bool>("value");
+}
+
+// the verdict from the steps' answers
+NnAnswer combine_verdicts(const std::vector<NnGraphLayer> &layers, const std::vector<NnStep> &steps,
+                          const cora::Tensor &lo, const cora::Tensor &hi, const cora::Tensor &A,
+                          const cora::Tensor &b, int64_t K, const std::vector<int64_t> &cases) {
+    // an answer, with its point where it has one
+    const auto answer = [](const NnAnswer &a) {
+        Json out = Json::object();
+        out.set("status", a.status);
+        if (a.status == "sat") {
+            out.set("x", aux_column(a.x).to_json());
+        }
+        return out;
+    };
+    // the steps in their order, a step in chunks with the cases of each
+    Json sent = Json::array();
+    for (const NnStep &step : steps) {
+        if (!step.chunked) {
+            sent.push(answer(step.answer));
+            continue;
+        }
+        Json chunks = Json::array();
+        for (const auto &[held, said] : step.chunks) {
+            Json numbers = Json::array();
+            for (const int64_t k : held) {
+                numbers.push(k);
+            }
+            chunks.push(answer(said).set("cases", numbers));
+        }
+        sent.push(Json::object().set("chunks", chunks));
+    }
+    const Reply r = ask("neuralNetwork.combineVerdicts", {{"layers", aux_graph(layers, true)},
+                                                          {"steps", Wire(sent, Tensor(lo).dtype())},
+                                                          {"lo", Tensor(lo)},
+                                                          {"hi", Tensor(hi)},
+                                                          {"A", Tensor(A)},
+                                                          {"b", Tensor(b)},
+                                                          {"K", K},
+                                                          {"cases", cases}});
+    // the verdict, with the point that was checked
+    NnAnswer out{r.get<std::string>("status")};
+    if (out.status == "sat") {
+        out.x = r.get<Tensor>("x").gather();
+    }
+    return out;
 }
 
 // the boxes of the bounds and of the search, and the chunks
@@ -1295,10 +1353,14 @@ NnConZono evaluate_con_zonotope(const NeuralNetwork &nn, const cora::Tensor &c,
 // The regions of a ReLU polynomial ----------------------------------------------------------------
 
 // the regions between the outer two, each polynomial a column of the reply
-std::vector<RegionPoly> find_region_polys(double tol, int64_t order, double l_max, double u_max) {
-    const Reply r = ask(
-        "nnLayer.findRegionPolys",
-        {{"activation", "relu"}, {"tol", tol}, {"order", order}, {"lMax", l_max}, {"uMax", u_max}});
+std::vector<RegionPoly> find_region_polys(double tol, int64_t order, double l_max, double u_max,
+                                          int64_t cells) {
+    const Reply r = ask("nnLayer.findRegionPolys", {{"activation", "relu"},
+                                                    {"tol", tol},
+                                                    {"order", order},
+                                                    {"lMax", l_max},
+                                                    {"uMax", u_max},
+                                                    {"cells", cells}});
     std::vector<RegionPoly> out;
     for (const Reply &g : r.list("regions")) {
         out.push_back({g.get<double>("l"), g.get<double>("u"), g.get<Tensor>("p").gather().data(),
@@ -1555,10 +1617,10 @@ NnReluBabRun verify_relu_bab(const NeuralNetwork &nn, const NnProperty &property
 
 NnCrownBabRun verify_crown_bab(const NeuralNetwork &nn, const NnProperty &property,
                                const NnVerifyOptions &o,
-                               const std::vector<nn::NnVerifyGuide> *guides) {
+                               const std::vector<nn::NnVerifyGuide> *guides, int64_t frontier) {
     // the network, the property and the options of crown-bab and of CROWN's bounds at the root
     std::string dtype;
-    std::vector<Operand> args = aux_problem(nn, property, dtype);
+    std::vector<Operand> args = aux_problem(nn, property, dtype, true);
     const int64_t most =
         std::max({o.relu_bab_crown_iterations, o.crown_bab_steps, o.crown_bab_root_steps});
     args.insert(args.end(), {{"verified_margin", o.verified_margin},
@@ -1572,8 +1634,8 @@ NnCrownBabRun verify_crown_bab(const NeuralNetwork &nn, const NnProperty &proper
                              {"relu_bab_crown_iterations", o.relu_bab_crown_iterations},
                              {"relu_bab_crown_step", o.relu_bab_crown_step},
                              {"max_candidates", o.max_candidates},
-                             // the open nodes and the batches: no limit a test reaches
-                             {"frontier", int64_t(1) << 30},
+                             // the open nodes at most; the batches: no limit a test reaches
+                             {"frontier", frontier},
                              {"batches", int64_t(1) << 30},
                              {"beta1_pow", aux_powers(0.9, most)},
                              {"beta2_pow", aux_powers(0.999, most)},
@@ -1584,15 +1646,17 @@ NnCrownBabRun verify_crown_bab(const NeuralNetwork &nn, const NnProperty &proper
         args.push_back({"relu_bab_init_gens", int64_t(gens)});
     }
     if (o.affine_bab) {
-        args.insert(args.end(), {{"affine_bab", true},
-                                 {"affine_bab_slopes", o.affine_bab_slopes},
-                                 {"affine_bab_polyak", o.affine_bab_polyak},
-                                 {"affine_bab_batch", o.affine_bab_batch},
-                                 {"affine_target", o.verified_margin + numerics::kVerifiedMargin},
-                                 {"frontier_bytes", int64_t(1) << 40},
-                                 {"machine_eps", machine_eps()},
-                                 {"empty_side", numerics::kEmptySide},
-                                 {"tiny", numerics::kTiny}});
+        args.insert(args.end(),
+                    {{"affine_bab", true},
+                     {"affine_bab_slopes", o.affine_bab_slopes},
+                     {"affine_bab_polyak", o.affine_bab_polyak},
+                     {"affine_bab_batch", o.affine_bab_batch},
+                     {"affine_target", o.verified_margin + numerics::kVerifiedMargin},
+                     {"frontier_bytes",
+                      o.relu_bab_frontier_bytes > 0 ? o.relu_bab_frontier_bytes : int64_t(1) << 40},
+                     {"machine_eps", machine_eps()},
+                     {"empty_side", numerics::kEmptySide},
+                     {"tiny", numerics::kTiny}});
     }
     if (guides) {
         args.push_back({"guides", Wire(aux_guides(*guides), dtype)});

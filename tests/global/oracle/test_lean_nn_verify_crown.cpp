@@ -24,7 +24,9 @@
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
+#include "cora/global/oracle/neural_network.h"
 #include "cora/nn/layer/layer.h"
+#include "nn/neural_network/private/priv_zono_batch.h"
 #include "nn_verify_testing.h"
 #include "oracle_testing.h"
 #include "testing.h"
@@ -33,6 +35,7 @@
 #include <cstdint>
 #include <limits>
 #include <map>
+#include <memory>
 #include <string>
 #include <utility>
 #include <vector>
@@ -288,6 +291,90 @@ void aux_check_verdicts(oracle::Random &rnd) {
     test::check(seen["unknown"] == 16, "a polytope within the margin stays open");
 }
 
+/// The number of the crown searches' slopes, and of those that are no binary32 number.
+std::pair<int, int> aux_slopes(const std::vector<NnVerifyGuide> &guides) {
+    int all = 0, wide = 0;
+    for (const NnVerifyGuide &g : guides) {
+        for (const auto &node : g.alpha) {
+            for (const auto &row : node) {
+                for (const std::vector<double> &layer : row) {
+                    for (const double a : layer) {
+                        ++all;
+                        wide += double(float(a)) != a ? 1 : 0;
+                    }
+                }
+            }
+        }
+    }
+    return {all, wide};
+}
+
+/// Which number type the steps on the slopes run in, with the search dtype float32: float64 as the
+/// oracle's, or with crown_bab_search binary32, whose steps the oracle does not take. Not on lean,
+/// which has no float32.
+void aux_check_search_dtype(oracle::Random &rnd) {
+    const NeuralNetwork nn = aux_net(rnd, {3, 5, 5, 3}, 0.8);
+    NnProperty p = aux_property(rnd, 3, 3, 1, 0.5, 1, 0.0);
+    p.b = p.b.full_like(p.b.shape(), aux_least_row(rnd, nn, p) - 0.02);
+    for (const bool search : {false, true}) {
+        NnVerifyOptions o = aux_crown_options();
+        o.dtype = DType::float32;
+        o.crown_bab_search = search;
+        // the slopes at which the nodes are bounded
+        std::vector<NnVerifyGuide> guides;
+        priv_trace_guides(&guides);
+        nn.verify(p, 1e6, o);
+        priv_trace_guides(nullptr);
+        const auto [all, wide] = aux_slopes(guides);
+        test::check(all > 100, "the search has slopes");
+        if (search) {
+            // the check has no oracle number
+            test::check(wide == 0, "crown_bab_search: every slope is a binary32 number");
+        } else {
+            test::check(wide > 0, "without crown_bab_search the steps run in float64");
+            aux_check_own_roots("steps in float64", guides,
+                                lean::verify_crown_bab(nn, p, o, nullptr, int64_t(1) << 30));
+        }
+    }
+}
+
+/// The search's copy of a network's maps of its residuals in the search's dtype (a dtype has no
+/// oracle number), and the search on it with every node's bound the oracle's.
+void aux_check_copies(oracle::Random &rnd) {
+    std::vector<Layer> layers = {{rnd.matrix(3, 3), rnd.point(3)},
+                                 {rnd.matrix(3, 3), rnd.point(3)}};
+    layers[1].residuals = {{-1, std::make_shared<const Layer>(Layer{rnd.matrix(3, 3), Tensor()})}};
+    const NeuralNetwork nn(cora::nn::detail::Pairs{}, layers,
+                           {Activation::relu, Activation::identity});
+    const ZonoNet net(nn, 1, 1, "singh", "length"), copy = priv_zono_net_to(net, DType::float32);
+    int maps = 0;
+    for (const std::vector<Residual> &residuals : copy.residuals) {
+        for (const Residual &residual : residuals) {
+            ++maps;
+            test::check(residual.map->dense().dtype() == DType::float32,
+                        "a residual's map in the search's dtype");
+        }
+    }
+    test::check(maps == 1, "the copy keeps the residual");
+    // a search of this network with its steps in binary32
+    NnProperty p = aux_property(rnd, 3, 3, 1, 0.5, 1, 0.0);
+    p.b = p.b.full_like(p.b.shape(), aux_least_row(rnd, nn, p) - 0.5);
+    NnVerifyOptions o = aux_crown_options();
+    o.dtype = DType::float32;
+    o.crown_bab_search = true;
+    o.verified_margin = 1e3; // no bound closes a node
+    aux_check_guided_run("the copies", nn, p, o);
+}
+
+/// The copies of bounds in the search's dtype, before any search reads them (a dtype has no oracle
+/// number; the searches behind compare their bounds).
+void aux_check_bounds_copy() {
+    const ZonoBounds bounds{{Tensor({{-1.0, -0.5}})}, {Tensor({{1.0, 0.25}})}};
+    const ZonoBounds narrow = priv_bounds_to(bounds, DType::float32);
+    test::check(narrow.l[0].dtype() == DType::float32 && narrow.u[0].dtype() == DType::float32,
+                "the bounds in the search's dtype");
+}
+
 } // namespace
 
 
@@ -308,6 +395,10 @@ int main() {
             aux_check_crown(rnd);
             aux_check_polytopes(rnd);
             aux_check_empty_side();
+        } else {
+            aux_check_bounds_copy();
+            aux_check_search_dtype(rnd);
+            aux_check_copies(rnd);
         }
     });
     // a run of its own: its numbers do not move those of the cases above

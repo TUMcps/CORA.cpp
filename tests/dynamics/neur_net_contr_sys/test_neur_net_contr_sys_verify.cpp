@@ -5,9 +5,9 @@
 // pieces of the split initial set cover it, and splitting verifies a specification that the
 // reach of the whole set cannot, with the same verdict on one thread and on several.
 
-// Authors:       Claude Sonnet 5.5, Claude Opus 5.5
+// Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Claude Opus 5.6
 // Written:       11-November-2026
-// Last update:   23-December-2026
+// Last update:   25-December-2026
 // Reviewed:      ---
 
 // CORA authors: Tobias Ladner
@@ -34,6 +34,7 @@
 
 #include <cmath>
 #include <cstddef>
+#include <cstdint>
 #include <optional>
 #include <string>
 #include <utility>
@@ -70,7 +71,23 @@ void verify_decides(const std::string &b) {
                                                    {Specification::safe_set(never)}, 10, rng);
     check(falsified.verdict == Verdict::falsified && falsified.violating_start.has_value(),
           b + ": falsified with the start of a run");
-    check(falsified.violation_time == 0.0, b + ": violated at the start");
+    // the reach from the start shows it at the end of the first step
+    check(falsified.violation_time == 0.025, b + ": violated at the first step end");
+    // only a step end in the window shows a violation: none at the instant 0
+    const TimedSpecification at_start{Specification::safe_set(never),
+                                      std::pair<double, double>{0.0, 0.0}};
+    check(sys.verify(X0(), U(), 0.5, options(), at_start, 10, rng).verdict != Verdict::falsified,
+          b + ": no step end at 0");
+    // an uncovered specification, alone or beside a covered one: violated at the sample's time
+    const Specification custom =
+        Specification::custom([](const ContSet &S) { return S.interval().sup().data()[0] <= 1.0; });
+    for (const TimedSpecifications &specs :
+         {TimedSpecifications{{custom}}, TimedSpecifications{safe, {custom}}}) {
+        const ClosedLoopVerdict v = sys.verify(X0(), U(), 0.5, options(), specs, 10, rng);
+        check(v.verdict == Verdict::falsified && v.violation_time == 0.0 &&
+                  v.violating_start.has_value(),
+              b + ": a custom specification is violated at the start");
+    }
     // no simulated run is refused, from either start set
     check(test::raises([&] { sys.verify(PolyZonotope(X0()), U(), 0.5, options(), safe, 0, rng); },
                        Error::wrong_value),
@@ -78,6 +95,26 @@ void verify_decides(const std::string &b) {
     check(test::raises([&] { sys.verify(X0(), U(), 0.5, options(), safe, 0, rng); },
                        Error::wrong_value),
           b + ": no run from a zonotope");
+}
+
+/// The certificate of a falsified run does not check the external input, so a run counts only
+/// with an input that is in U as numbers: in a box, not beside a flat U, where the drawn points
+/// are rounded off its line.
+void the_input_of_a_witness_is_in_its_set(const std::string &b) {
+    const NonlinearSys two(
+        [](const std::vector<Expr> &x, const std::vector<Expr> &u) {
+            return std::vector<Expr>{x[1] + u[1] + u[2], (1 - x[0] * x[0]) * x[1] - x[0] + u[0]};
+        },
+        2, 3);
+    const NeurNetContrSys sys(two, network(), 0.05);
+    const Polytope never(Tensor({{1.0, 0.0}}), Tensor::from_data({1.0}, {1}));
+    const TimedSpecification spec{Specification::safe_set(never)};
+    const Zonotope box(Tensor({0.0, 0.0}), Tensor({{0.01, 0.0}, {0.0, 0.03}}));
+    check(sys.verify(X0(), box, 0.5, options(), spec, 10).verdict == Verdict::falsified,
+          b + ": falsified with the input of a box");
+    const Zonotope line(Tensor({0.0, 0.0}), Tensor({{0.01, 0.03}}));
+    check(sys.verify(X0(), line, 0.5, options(), spec, 10).verdict != Verdict::falsified,
+          b + ": no witness with an input off the line");
 }
 
 /// A specification at an instant is checked on the set at the start of a step, at its end, or on
@@ -418,12 +455,17 @@ void refusals() {
               },
               Error::dimension_mismatch),
           "split_pieces: a box of the wrong dimension");
-    check(test::raises([&] { sys.verify(PolyZonotope(X0()), U(), 0.5, options(), specs, 0, rng); },
-                       Error::wrong_value),
-          "verify: no simulated run, a polynomial zonotope and several specifications");
-    check(test::raises([&] { sys.verify(X0(), U(), 0.5, options(), specs, 0, rng); },
-                       Error::wrong_value),
-          "verify: no simulated run, a zonotope and several specifications");
+    // by verify itself, not by the draw of no start points
+    const std::string why = "at least one simulated run";
+    for (const int64_t runs : {0, -1}) {
+        check(test::raises(
+                  [&] { sys.verify(PolyZonotope(X0()), U(), 0.5, options(), specs, runs, rng); },
+                  Error::wrong_value, why),
+              "verify: no simulated run, a polynomial zonotope and several specifications");
+        check(test::raises([&] { sys.verify(X0(), U(), 0.5, options(), specs, runs, rng); },
+                           Error::wrong_value, why),
+              "verify: no simulated run, a zonotope and several specifications");
+    }
 }
 
 } // namespace
@@ -440,6 +482,7 @@ int main() {
         an_explosion_does_not_falsify(b);
         a_confirming_reach_that_overflows_is_unknown(b);
         a_hard_specification_is_unknown(b);
+        the_input_of_a_witness_is_in_its_set(b);
         the_falsifying_start_is_in_the_box(b);
         the_pieces_cover_the_initial_set(b);
         splitting_verifies(b);

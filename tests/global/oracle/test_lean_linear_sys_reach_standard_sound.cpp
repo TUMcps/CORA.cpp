@@ -11,7 +11,7 @@
 
 // Authors:       Claude Opus 5.6, Claude Sonnet 5.6
 // Written:       22-December-2026
-// Last update:   23-December-2026
+// Last update:   25-December-2026
 // Reviewed:      ---
 
 // ORACLE: coracpp/linearSys/reach_standard_sound
@@ -306,6 +306,24 @@ VerifyZono aux_state_set(const sets::Zonotope &Z) {
     return H;
 }
 
+/// The overload of sys.reach that hands each set over a step on and stores none, against the
+/// oracle's steps.
+template <class Theirs>
+void aux_check_callback(const StandardCase &c, const LinearSys &sys, const ReachProblem<> &p,
+                        const alg::Standard &standard, const Theirs &theirs, Seen &seen) {
+    const VerifyZonotopeStepper stepper(c.system);
+    std::size_t k = 0;
+    const ReachSet<> R = sys.reach(p, standard, [&](const sets::Zonotope &over) {
+        if (k < theirs.size()) {
+            aux_check_set(c.name + " callback step " + std::to_string(k),
+                          stepper.output(aux_state_set(over)), theirs[k].time_interval, seen);
+        }
+        ++k;
+    });
+    test::check(k == theirs.size() && R.time_interval.empty() && R.time_step == c.time_step,
+                c.name + ": the callback has the oracle's steps");
+}
+
 /// sys.reach with Standard against the oracle's steps: all states are outputs, no weight.
 void aux_check_public(StandardCase c, bool speed, Seen &seen) {
     const VerifyZonoSystem &S = c.system;
@@ -346,6 +364,7 @@ void aux_check_public(StandardCase c, bool speed, Seen &seen) {
                       (*theirs)[k].time_point, seen);
         ++seen.public_steps;
     }
+    aux_check_callback(c, sys, p, standard, *theirs, seen);
 }
 
 /// Random systems through sys.reach, with and without a varying input, orders 1 to 50.

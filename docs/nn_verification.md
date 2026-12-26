@@ -301,8 +301,9 @@ vnnlib file ─> cora.nn.vnnlib.Property: cases = input interval + union of poly
   at the root together with the lower slopes (`crown_product_steps` projected Adam steps of
   `crown_product_step` from `crown_product_start`, 1: McCormick's planes; each row keeps the
   planes of its best bound) and every node's pass reads them. With them CROWN's layer bounds
-  also bound each product layer's operands (one of the copies of the same affine form of the
-  earlier activations' outputs, `priv_same_forms`; the copies take its bounds 8 ulps wider) and step the
+  also bound each product layer's operands (one of its copies, `priv_same_forms`: operands for which
+  the linear layers above pick, by gathers, entries of a layer with exactly equal stored rows and
+  biases; the copies take its bounds as they are, CORALean's `CrownNet.sameForm_traces`) and step the
   earlier products' planes per row (`relu_bab_crown_iterations`; `relu_bab_crown_time_share`
   of the time left for the steps, then plain passes). **Soundness:** McCormick's planes hold on
   the operands' interval (`(a - l_a)(b - l_b) >= 0` and the three like it), the set's line on the
@@ -641,7 +642,8 @@ slope steps for 0.15 of the time close none of the other three (root margins -2.
 - **relu-bab (`refinement_method`):** a ReLU-split branch and bound on the frozen root zonotope.
   - **Root:** one propagation per input interval, its slopes optimized (`zonotope-alpha`,
     `relu_bab_alpha_iterations` steps without patience, default 0: on cifar100 CROWN's bounds
-    below proved as many without the 20 s of steps), with a generator for each input dimension
+    below proved as many without the 20 s of steps; with fewer slots than neurons these steps are
+    not compared with CORALean), with a generator for each input dimension
     (at most `relu_bab_init_gens`) and a slot for every crossing neuron's error, as
     `relu_bab_memory_budget` (0: 3/4 of the batch budget; the nodes' chunks take a quarter)
     allows: fewer slots first, then fewer generators. Two passes count the crossing neurons per layer (the second, of the tighter net,

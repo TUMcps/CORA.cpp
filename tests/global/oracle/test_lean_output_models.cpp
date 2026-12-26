@@ -9,7 +9,7 @@
 
 // Authors:       Claude Sonnet 5.6
 // Written:       24-December-2026
-// Last update:   ---
+// Last update:   25-December-2026
 // Reviewed:      ---
 
 // ORACLE: contDynamics/@linearSysDT/simulate.m
@@ -29,6 +29,7 @@
 #include "cora/dynamics/dynamics/cont_dynamics.h"
 #include "cora/dynamics/linear_arx/linear_arx.h"
 #include "cora/dynamics/linear_sys/linear_sys.h"
+#include "cora/dynamics/linear_sys_dt/algorithms/isconform_brute_force.h"
 #include "cora/dynamics/linear_sys_dt/linear_sys_dt.h"
 #include "cora/dynamics/nonlinear_arx/nonlinear_arx.h"
 #include "cora/dynamics/nonlinear_sys/nonlinear_sys.h"
@@ -39,12 +40,16 @@
 #include "cora/global/oracle/oracle.h"
 #include "cora/global/oracle/scalars.h"
 #include "cora/global/oracle/tensor.h"
+#include "cora/global/oracle/zonotope.h"
 #include "cora/global/tensor/tensor.h"
+#include "cora/sets/zonotope/zonotope.h"
 #include "oracle_testing.h"
 #include "testing.h"
 
+#include <cmath>
 #include <cstddef>
 #include <cstdint>
+#include <limits>
 #include <optional>
 #include <string>
 #include <utility>
@@ -245,6 +250,46 @@ void aux_linear_sys_dt(oracle::Random &rnd, int64_t n, int64_t m, bool noise) {
     aux_check_nested("linearSysDT G.B" + at, m > 0 ? G.B.data() : Numbers{}, reply.at("B"));
     aux_check_boxes("linearSysDT G.C" + at, G.C.data(), reply.at("C"));
     aux_check_nested("linearSysDT G.D" + at, m > 0 ? G.D.data() : Numbers{}, reply.at("D"));
+}
+
+/// isconform of a run at rest but for the two outputs at its second point, each measured or not:
+/// it conforms where the oracle finds every measured output in the box of the outputs there.
+void aux_isconform() {
+    const Tensor I = Tensor::eye(2), zero = Tensor::zeros({2});
+    const LinearSysDT sys(I * 0.5, Tensor({{1.0}, {0.0}}), zero, I, std::nullopt, zero, I, I, 0.1);
+    ReachProblem<> sets;
+    sets.initial_set = sets::Zonotope(zero, I * 0.1);
+    sets.input_set = sets::Zonotope(Tensor({0.0}), Tensor({{0.1}}));
+    sets.disturbance_set = sets::Zonotope(zero, I * 0.01);
+    sets.noise_set = sets::Zonotope(zero, I * 0.01);
+    // the radii at the second point: x0 halved, the input on the first state, disturbance and noise
+    const Numbers radius{0.05 + 0.1 + 0.01 + 0.01, 0.05 + 0.01 + 0.01};
+    const double nan = std::numeric_limits<double>::quiet_NaN();
+    for (const Numbers &y : {Numbers{0.0, 0.0},
+                             {0.1, 0.1},
+                             {0.1, nan},
+                             {nan, 0.1},
+                             {0.2, nan},
+                             {nan, 0.05},
+                             {nan, 50.0}}) {
+        // the oracle on each measured output, then the run with both
+        bool theirs = true;
+        for (std::size_t i = 0; i < y.size(); ++i) {
+            const cora::lean::Zonotope box(
+                sets::Zonotope(Tensor({0.0}), Tensor::from_data({radius[i]}, {1, 1})));
+            theirs = theirs && (std::isnan(y[i]) ||
+                                box.contains_box(cora::lean::Zonotope(sets::Zonotope(
+                                    Tensor::from_data({y[i]}, {1}), Tensor::zeros({0, 1})))));
+        }
+        // one test case of three points, at rest but for the second
+        const Trajectory suite(Tensor::zeros({1, 3, 1}), Tensor::zeros({1, 1, 1, 2}),
+                               Tensor::from_data({0.0, 0.0, y[0], y[1], 0.0, 0.0}, {1, 1, 3, 2}),
+                               {}, 0.1);
+        const std::string at = " " + std::to_string(y[0]) + ", " + std::to_string(y[1]);
+        test::check(sys.isconform(suite, sets).conform == theirs, "isconform dyn" + at);
+        test::check(sys.isconform(suite, sets, alg::IsconformBruteForce{}).conform == theirs,
+                    "isconform brute force" + at);
+    }
 }
 
 void aux_linear_arx(oracle::Random &rnd, int64_t p, int64_t q, int64_t m) {
@@ -514,6 +559,7 @@ int main() {
         return 0;
     }
     oracle::run("outputModels", [](oracle::Random &rnd) {
+        aux_isconform();
         for (int rep = 0; rep < 3; ++rep) {
             aux_linear_sys_dt(rnd, 3, 2, true);
             aux_linear_sys_dt(rnd, 2, 0, false);

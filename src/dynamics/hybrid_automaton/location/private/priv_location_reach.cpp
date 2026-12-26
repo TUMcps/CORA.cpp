@@ -404,7 +404,12 @@ struct StayGrid {
 
 /// The steps that cover [t0, t_final]; a rest of rounding size is none.
 StayGrid aux_grid(double t0, double t_final, double dt) {
-    const int whole = static_cast<int>(std::floor((t_final - t0) / dt + numerics::kStepCount));
+    const double count = std::floor((t_final - t0) / dt + numerics::kStepCount);
+    // past an int the conversion wraps: a run of no step, whose sets would prove any safe set
+    if (!(count < 2147483647.0)) {
+        CORA_FAIL(Error::wrong_value, std::string("the horizon holds too many steps of time_step"));
+    }
+    const int whole = static_cast<int>(count);
     const double rest = t_final - (t0 + static_cast<double>(whole) * dt);
     return {whole, rest > numerics::kStepCount * dt ? rest : 0.0};
 }

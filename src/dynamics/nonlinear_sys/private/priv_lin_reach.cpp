@@ -59,6 +59,7 @@
 #include "dynamics/nonlinear_sys/private/priv_adaptive.h"
 #include "dynamics/nonlinear_sys/private/priv_domain.h"
 #include "dynamics/nonlinear_sys/private/priv_lin_loop.h"
+#include "global/nearest_interval.h"
 
 #include <algorithm>
 #include <cmath>
@@ -131,11 +132,7 @@ class LeanStepper {
 double aux_bound(const Box &b) {
     double out = 0;
     for (std::size_t i = 0; i < b.lo.size(); ++i) {
-        const double v = std::max(std::abs(b.lo[i]), std::abs(b.hi[i]));
-        if (std::isnan(v)) {
-            return v;
-        }
-        out = std::max(out, v);
+        out = priv_max(out, priv_max(std::abs(b.lo[i]), std::abs(b.hi[i])));
     }
     return out;
 }
@@ -162,8 +159,8 @@ std::optional<Box> aux_region(const NonlinearSys &sys, const Tensor &like, const
         const Box F = priv_enclosure(sys, like, O, Ub);
         Box out = X;
         for (std::size_t i = 0; i < X.lo.size(); ++i) {
-            out.lo[i] = X.lo[i] + std::min(0.0, dt * F.lo[i]);
-            out.hi[i] = X.hi[i] + std::max(0.0, dt * F.hi[i]);
+            out.lo[i] = X.lo[i] + priv_min(0.0, dt * F.lo[i]);
+            out.hi[i] = X.hi[i] + priv_max(0.0, dt * F.hi[i]);
         }
         return out;
     };
