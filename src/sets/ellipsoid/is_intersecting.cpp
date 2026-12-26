@@ -2,8 +2,9 @@
 //
 // For points the answer is whether each lies in the ellipsoid (contains). For an ellipsoid an empty
 // one meets nothing, and if one is a point (up to tol) the other must contain it. Two proper
-// ellipsoids meet if the distance of the one to the other is at most the tolerance of E. Not a
-// batch.
+// ellipsoids meet if the distance of the one to the other is at most the tolerance of E: that
+// distance is the ellipsoid measure (x - q)' Q^-1 (x - q) - 1, dimensionless, so tol is no length
+// there. Not a batch.
 // Data that is not finite is refused (Error::reach_set_explosion, priv_check_data).
 //
 // A zonotope, an interval, a constrained zonotope, a zonotope bundle or a polynomial zonotope S has
@@ -50,7 +51,7 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Claude Sonnet 5.6
 // Written:       06-November-2026
-// Last update:   22-December-2026
+// Last update:   26-December-2026
 // Reviewed:      ---
 
 // CORA authors: Victor Gassmann, Mark Wetzlinger
