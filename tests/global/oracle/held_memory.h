@@ -2,13 +2,16 @@
 //
 // The global operator new counts for the libraries of the program too, so that a test sees memory
 // that no result shows. The bytes are those of malloc, so they depend on the machine: compare two
-// calls of one run, never with a fixed number. Linux alone.
+// calls of one run, never with a fixed number. On request new gives memory filled with ones.
+//
+// CORA_TEST_OWN_NEW is defined where the program has these operators: on Linux without
+// AddressSanitizer, which pairs its own new and delete. Elsewhere a test names what it leaves out.
 //
 // Syntax:
 //           const int64_t peak = test::peak_bytes([&] { nn.verify(p, 60, o); });
 //           const int64_t n = test::allocations([&] { nn.verify(p, 60, o); });
 //
-// See also: step_clock.h, test_lean_nn_verify_costs
+// See also: step_clock.h, test_lean_nn_verify_costs, test_lean_nn_verify_budgets
 
 // Authors:       Claude Opus 5.6
 // Written:       25-December-2026
@@ -19,9 +22,30 @@
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
-#if defined(__linux__)
+#if defined(__SANITIZE_ADDRESS__)
+#define CORA_TEST_ASAN
+#elif defined(__has_feature)
+#if __has_feature(address_sanitizer)
+#define CORA_TEST_ASAN
+#endif
+#endif
+#if defined(__linux__) && !defined(CORA_TEST_ASAN)
+#define CORA_TEST_OWN_NEW
+#endif
 
 #include <atomic>
+
+namespace test {
+
+/// Whether the memory that new gives holds the integer 1 in every eight bytes; as a double that is
+/// the least number above 0. Without effect where the program has no new of its own.
+inline std::atomic<bool> fresh_ones{false};
+
+} // namespace test
+
+#if defined(CORA_TEST_OWN_NEW)
+
+#include <algorithm>
 #include <cstddef>
 #include <cstdint>
 #include <cstdlib>
@@ -61,6 +85,9 @@ void *operator new(std::size_t n) {
     const int64_t held = test::held_bytes += int64_t(malloc_usable_size(at));
     int64_t peak = test::held_peak;
     while (held > peak && !test::held_peak.compare_exchange_weak(peak, held)) {
+    }
+    if (test::fresh_ones) {
+        std::fill_n(static_cast<int64_t *>(at), n / sizeof(int64_t), 1);
     }
     return at;
 }

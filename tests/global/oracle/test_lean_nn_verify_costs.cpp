@@ -23,7 +23,6 @@
 
 #include "cora/global/oracle/neural_network.h"
 #include "held_memory.h"
-#include "nn/neural_network/private/priv_zono_batch.h"
 #include "nn_verify_testing.h"
 #include "oracle_testing.h"
 #include "step_clock.h"
@@ -70,6 +69,8 @@ void aux_check_unread_sensitivity(const NeuralNetwork &nn, const NnProperty &p) 
                     what + ": " + std::to_string(mine) + " reads, not " + std::to_string(reads));
     }
 }
+
+#if defined(CORA_TEST_OWN_NEW)
 
 /// The first batch of a run without a bound that reads the layers keeps none of them: the proof of
 /// four intervals at once holds less than half of what their recorded propagation alone does.
@@ -124,6 +125,8 @@ void aux_check_filled_rows(oracle::Random &rnd) {
                 "filled rows: CROWN's bound adds " + std::to_string(added) + " bytes");
 }
 
+#endif
+
 } // namespace
 
 #endif
@@ -144,8 +147,12 @@ int main() {
         NnProperty p = aux_property(rnd, 2, 3, 1, 0.25, 1, 0.0);
         p.b = p.b.full_like(p.b.shape(), aux_least_row(rnd, nn, p) - 0.3);
         test::run_case("the unread sensitivity", [&] { aux_check_unread_sensitivity(nn, p); });
+#if defined(CORA_TEST_OWN_NEW)
         test::run_case("no records", [&] { aux_check_records(rnd); });
         test::run_case("filled rows", [&] { aux_check_filled_rows(rnd); });
+#else
+        printf("skipped, no bytes counted: no records, filled rows\n");
+#endif
     });
 #else
     printf("skipped outside Linux: the unread sensitivity, no records, filled rows\n");

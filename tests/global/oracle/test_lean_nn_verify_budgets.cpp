@@ -17,8 +17,11 @@
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
+#include "cora/global/oracle/neural_network.h"
 #include "cora/global/tensor/tensor.h"
 #include "cora/nn/layer/layer.h"
+#include "held_memory.h"
+#include "nn/neural_network/private/priv_verify.h"
 #include "nn_verify_testing.h"
 #include "oracle_testing.h"
 #include "testing.h"
@@ -27,9 +30,8 @@
 #include <cmath>
 #include <cstddef>
 #include <cstdint>
-#include <cstdlib>
+#include <cstdio>
 #include <map>
-#include <new>
 #include <string>
 #include <vector>
 
@@ -39,13 +41,6 @@ using namespace cora::nn;
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
 namespace {
-
-/// Whether the memory that new gives holds the integer 1 in every eight bytes; as a double that is
-/// the least number above 0.
-bool &aux_fresh_ones() {
-    static bool ones = false;
-    return ones;
-}
 
 /// Of a result's statistics the count of the name, 0 if it is not there.
 double aux_stat(const NnVerifyResult &r, const std::string &name) {
@@ -182,9 +177,9 @@ void aux_check_behind(oracle::Random &rnd) {
         o.verified_margin = 0;
         std::vector<NnVerifyGuide> guides;
         priv_trace_guides(&guides);
-        aux_fresh_ones() = true;
+        test::fresh_ones = true;
         const NnVerifyResult r = c.nn.verify(c.p, 1e6, o);
-        aux_fresh_ones() = false;
+        test::fresh_ones = false;
         priv_trace_guides(nullptr);
         // the runs that bound all three roots, polytope 1 below the margin
         if (guides.empty() || guides[0].root.size() != 3 || guides[0].root[1] > 0) {
@@ -200,6 +195,9 @@ void aux_check_behind(oracle::Random &rnd) {
                     "the roots verified are those of a bound above the margin");
     }
     test::check(open > 0, "a run leaves polytope 1 open at its root");
+#if !defined(CORA_TEST_OWN_NEW)
+    printf("not in memory that holds ones: behind the bounds\n");
+#endif
 }
 
 /// The root's first bound is the margin itself: it does not verify, and the steps go on.
@@ -300,22 +298,6 @@ void aux_check_children(oracle::Random &rnd) {
 }
 
 } // namespace
-
-// memory from new that holds ones where a test asks for it (elsewhere the checks hold as well)
-#if defined(__linux__)
-[[gnu::noinline]] void *operator new(std::size_t bytes) {
-    void *at = std::malloc(std::max<std::size_t>(bytes, 1));
-    if (!at) {
-        throw std::bad_alloc();
-    }
-    if (aux_fresh_ones()) {
-        std::fill_n(static_cast<std::int64_t *>(at), bytes / sizeof(std::int64_t), 1);
-    }
-    return at;
-}
-[[gnu::noinline]] void operator delete(void *at) noexcept { std::free(at); }
-[[gnu::noinline]] void operator delete(void *at, std::size_t) noexcept { std::free(at); }
-#endif
 
 
 // ===========================================  MAIN  =========================================== //
