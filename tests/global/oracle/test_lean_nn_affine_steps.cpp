@@ -94,8 +94,8 @@ std::vector<std::vector<double>> aux_own_nodes(const NeuralNetwork &nn, const Nn
     return {};
 }
 
-/// What a run of the search costs: its reads of the clock and its allocations (Linux alone, else
-/// 0).
+/// What a run of the search costs: its reads of the clock and its allocations, each 0 where
+/// the program does not count them (step_clock.h, held_memory.h).
 struct Cost {
     int64_t reads = 0, allocations = 0;
 };
@@ -121,9 +121,15 @@ Cost aux_check_search(const std::string &what, const NeuralNetwork &nn, const Nn
 #if defined(__linux__)
     {
         const test::StepClock clock;
+#if defined(CORA_TEST_OWN_NEW)
         cost.allocations = test::allocations(search);
+        test::check(cost.allocations > 0, what + ": the library's allocations are seen");
+#else
+        search();
+#endif
         cost.reads = clock.reads();
     }
+    test::check(cost.reads > 0, what + ": the library's reads are seen");
 #else
     search();
     printf("not counted outside Linux: %s\n", what.c_str());
@@ -388,6 +394,9 @@ void aux_check_order() {
     }
     test::check(counts[1] == counts[2], "the order: " + std::to_string(counts[1]) +
                                             " allocations, not " + std::to_string(counts[2]));
+#if !defined(CORA_TEST_OWN_NEW)
+    printf("allocations not counted: the order of the splits\n");
+#endif
 }
 
 } // namespace

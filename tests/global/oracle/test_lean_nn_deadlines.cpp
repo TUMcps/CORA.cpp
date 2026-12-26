@@ -19,13 +19,14 @@
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
+#if defined(__linux__)
+
 #include "cora/global/error.h"
 #include "cora/global/json.h"
 #include "cora/global/oracle/neural_network.h"
 #include "cora/global/oracle/request.h"
 #include "cora/global/tensor/tensor.h"
 #include "cora/global/tensor/tolerance.h"
-#include "cora/nn/neural_network/neural_network.h"
 #include "cora/nn/neural_network/verify.h"
 #include "nn/neural_network/private/priv_zono_batch.h"
 #include "nn_verify_testing.h"
@@ -41,8 +42,6 @@
 #include <map>
 #include <string>
 #include <vector>
-
-#if defined(__linux__)
 
 using namespace cora;
 using namespace cora::nn;
@@ -107,6 +106,7 @@ std::vector<Tensor> aux_ascents(const NeuralNetwork &nn, const ZonoPropagation &
     // a row's bound after each step, and the best so far
     for (int64_t t = 0; t < steps; ++t) {
         std::vector<double> at;
+        at.reserve(theirs.size());
         for (const Json &row : theirs) {
             at.push_back(lean::Reply(dtype, row.items[std::size_t(t)]).get<double>("lower"));
         }
