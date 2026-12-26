@@ -27,7 +27,7 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Claude Sonnet 5.6
 // Written:       23-December-2026
-// Last update:   ---
+// Last update:   26-December-2026
 // Reviewed:      ---
 
 // CORA authors: Niklas Kochdumper, Viktor Kotsev, Adrian Kulmburg, Mark Wetzlinger, Tobias Ladner
@@ -39,13 +39,16 @@
 #include "cora/global/error.h"
 #include "cora/global/linprog.h"
 #include "cora/global/tensor/tensor.h"
+#include "cora/global/tensor/tolerance.h"
 #include "cora/global/within_tol.h"
 #include "cora/sets/cont_set/cont_set.h"
 #include "cora/sets/interval/interval.h"
 #include "cora/sets/polytope/polytope.h"
+#include "cora/sets/zonotope/zonotope.h"
 #include "sets/cont_set/private/priv_check_data.h"
 #include "sets/polytope/private/priv.h"
 
+#include <cmath>
 #include <cstddef>
 #include <cstdint>
 #include <optional>
@@ -100,21 +103,56 @@ bool aux_set_in_halfspaces(const Polytope::Constraints &C, const ContSet &S, dou
     const auto [rows, offsets] = priv_equality_to_inequality(H);
     for (std::size_t i = 0; i < rows.size(); ++i) {
         const double bound = aux_support(S, C.A, rows[i]);
+        // at a distance, the halfspace is moved out
+        const double reach = priv_row_reach(rows[i], tol);
         // (written so that a NaN bound is not inside)
-        if (!(bound <= offsets[i]) && !within_tol(offsets[i], bound, tol)) {
+        if (!(bound <= offsets[i]) && !within_distance(offsets[i], bound, reach)) {
             return false;
         }
     }
     return true;
 }
 
-/// A polytope with vertices counts as the points of its vertices.
+
+// Sets --------------------------------------------------------------------------------------------
+
+/// The corners (N, n) of S, one per row, where they are cheap: a polygon's vertices, and the
+/// corners of an interval or a zonotope of few generators; nothing for the others.
+std::optional<Tensor> aux_cheap_corners(const ContSet &S) {
+    if (S.class_id() == ClassId::polygon) {
+        return S.vertices();
+    }
+    const bool box = S.class_id() == ClassId::interval;
+    if (box && !static_cast<const Interval &>(S).is_bounded().all()) {
+        return std::nullopt;
+    }
+    if (!box && S.class_id() != ClassId::zonotope) {
+        return std::nullopt;
+    }
+    const Zonotope Z =
+        (box ? static_cast<const Interval &>(S).zonotope() : static_cast<const Zonotope &>(S))
+            .compact();
+    if (Z.center().ndim() != 1 || Z.nr_generators() > Zonotope::kMaxCornerGenerators) {
+        return std::nullopt;
+    }
+    return Z.corners();
+}
+
 const Polytope *aux_vertex_polytope(const ContSet &S) {
     if (S.class_id() != ClassId::polytope) {
         return nullptr;
     }
     const Polytope &Q = static_cast<const Polytope &>(S);
     return Q.is_v_rep() ? &Q : nullptr;
+}
+
+/// The points that stand for S in the rows of P: its vertices if it is a vertex set, at a distance
+/// beyond rounding also its cheap corners; else nothing.
+std::optional<Tensor> aux_points_of(const Polytope *vertex_set, const ContSet &S, double tol) {
+    if (vertex_set) {
+        return vertex_set->V();
+    }
+    return distance_beyond_rounding(tol) > 0 ? aux_cheap_corners(S) : std::nullopt;
 }
 
 /// The answer by the vertices of P, where they are asked for and give one: all points of a vertex
@@ -137,21 +175,21 @@ std::optional<bool> aux_decided_by_vertices(const Polytope &P, const ContSet &S,
 
 // ===========================================  MAIN  =========================================== //
 
-/// Whether the point x is in the convex hull of the vertices of a single polytope: a vertex up to
-/// tol, or a convex combination of them.
+/// Whether the point x is at most tol from the convex hull of the vertices of a single polytope:
+/// a vertex up to tol, a convex combination of them, or by a program.
 bool priv_point_in_vertices(const Rows &vertices, int64_t n, const Row &x, double tol) {
     // 1. a vertex up to tol
     for (const Row &v : vertices) {
         bool same = true;
         for (int64_t i = 0; i < n; ++i) {
-            same = same && within_tol(x[i], v[i], tol);
+            same = same && within_distance(x[i], v[i], tol);
         }
         if (same) {
             return true;
         }
     }
-    // 2. else a convex combination, by a program
-    return priv_in_hull(vertices, x);
+    // 2. else a convex combination, or at a distance one at most tol away
+    return priv_in_hull(vertices, x) || priv_point_near_hull(vertices, x, tol);
 }
 
 /// Whether P contains S, by its vertices (venum, or a polytope without halfspaces) or by its rows.
@@ -171,9 +209,9 @@ bool priv_contains_by_form(const Polytope &P, const ContSet &S, bool venum, bool
     }
     // 4. else by the rows of P
     const Polytope::Constraints C = P.constraints();
-    // 5. the points of a vertex set
-    if (vertex_set) {
-        return aux_all(priv_flags_in_halfspaces(C, vertex_set->V(), tol));
+    // 5. the points of a vertex set, or at a distance the corners, decide exactly as points
+    if (const std::optional<Tensor> points = aux_points_of(vertex_set, S, tol)) {
+        return aux_all(priv_flags_in_halfspaces(C, *points, tol));
     }
     // 6. the support function of any other set
     return aux_set_in_halfspaces(C, S, tol);

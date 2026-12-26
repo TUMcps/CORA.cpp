@@ -2,11 +2,16 @@
 //
 // A halfspace polytope holds a point if every row holds, decided exactly (priv_contains_points),
 // and a set if the set's bound along every row (an equality both ways), rounded up, is at most the
-// offset (priv_rows_hold, a proof where priv_takes_row_bounds). A given tol relaxes both,
-// absolute, and is outside the proof. Every other form (vertices, other sets) is decided by
-// priv_contains_solver, without a proof. R^n holds everything and is held only by itself; the
-// empty set holds only the empty set. Points are decided one by one; only the verdict is returned.
-// Not a batch. Data that is not finite is refused.
+// offset (priv_rows_hold, a proof where priv_takes_row_bounds). A given tol is a distance in the
+// max norm and outside the proof: a point is held if some point of P is at most tol from it (a
+// halfspace moved out by tol * |a|_1 refuses at once, a linear program decides the rest), and so
+// are the corners of an interval, a zonotope of at most 12 generators, a polygon or a vertex
+// polytope. Any other set is held if it keeps within the moved halfspaces; near a sharp corner
+// this can accept more than tol. A tol of rounding size (at most 100 eps) keeps |a x - b| <= tol.
+// Every other form (vertices, other sets) is decided by priv_contains_solver, without a proof. R^n
+// holds everything and is held only by itself; the empty set holds only the empty set. Points are
+// decided one by one; only the verdict is returned. Not a batch. Data that is not finite is
+// refused.
 //
 // Syntax:
 //           mask = P.contains(p);
@@ -25,7 +30,7 @@
 //             "exact:polymax"     with the halfspaces of P
 //             "approx"            as "exact" for an interval or a zonotope, else
 //                                 Error::not_supported
-//           tol - how far a point or a set may lie outside, absolute; optional, default 0
+//           tol - how far a point or a set may lie outside, max norm; optional, default 0
 //
 // Outputs:
 //           mask - one flag per point (..., N), or one flag (...) for a point (n)
@@ -35,7 +40,7 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Claude Sonnet 5.6
 // Written:       04-November-2026
-// Last update:   23-December-2026
+// Last update:   26-December-2026
 // Reviewed:      ---
 
 // CORA authors: Niklas Kochdumper, Viktor Kotsev, Adrian Kulmburg, Mark Wetzlinger, Tobias Ladner
@@ -90,8 +95,10 @@ Tensor aux_flags_in_polytope(const Polytope &P, const Tensor &p, double tol) {
         return priv_flags_in_halfspaces({P.A(), P.b(), P.Ae(), P.be()}, p, tol);
     }
     if (P.dim() == 1) {
+        const Tensor out =
+            distance_beyond_rounding(tol) > 0 ? outside_reach(tol, p.abs()) : p.zeros_like();
         const Tensor lo = P.V().min(), hi = P.V().max();
-        return p.greater_equal(lo).multiply(p.less_equal(hi)).squeeze(-1);
+        return (p + out).greater_equal(lo).multiply((p - out).less_equal(hi)).squeeze(-1);
     }
     const Rows vertices = priv_host_points(P.V());
     std::vector<double> flags;
