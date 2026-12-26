@@ -67,9 +67,7 @@ std::vector<Tensor> priv_alpha_start(const ZonoPropagation &out, const ZonoNet &
         if (net.activations[k] != Activation::relu) {
             continue;
         }
-        const bool split = splits.defined() && splits.shape()[1] > 0;
-        const auto [lc, uc] =
-            split ? net.clamp(rec.first_id, rec.l, rec.u, splits) : std::pair{rec.l, rec.u};
+        const auto [lc, uc] = net.clamp(rec.first_id, rec.l, rec.u, splits);
         // the chord's slope if crossing, else 0 or 1, where a later step may make the neuron cross
         const Tensor cross = priv_crossing(lc, uc);
         const Tensor fixed = uc.greater(uc.zeros_like()).multiply(1.0 - cross);
@@ -87,9 +85,8 @@ std::vector<Tensor> priv_alpha_start(const ZonoPropagation &out, const ZonoNet &
 Tensor priv_backward_alpha(const ZonoPropagation &out, const ZonoNet &net, const Tensor &splits,
                            const Tensor &x, const Tensor &rad, const Tensor &rows,
                            int64_t iterations, double step, double deadline) {
-    // 1. the numbers of sets and rows, whether there are splits, and Adam's constants
+    // 1. the numbers of sets and rows, and Adam's constants
     const int64_t B = x.shape()[0], R = rows.shape()[0];
-    const bool split = splits.defined() && splits.shape()[1] > 0;
     constexpr double kB1 = 0.9, kB2 = 0.999;
 
     // 2. per activation layer the lines at the clamped bounds, a ReLU's lower slope free
@@ -108,8 +105,7 @@ Tensor priv_backward_alpha(const ZonoPropagation &out, const ZonoNet &net, const
             continue;
         }
         const ZonoLayerRecord &rec = out.layers[--next];
-        const auto [lc, uc] =
-            split ? net.clamp(rec.first_id, rec.l, rec.u, splits) : std::pair{rec.l, rec.u};
+        const auto [lc, uc] = net.clamp(rec.first_id, rec.l, rec.u, splits);
         Lines &L = lines[k];
         if (net.activations[k] == Activation::relu) {
             // the chord above where the neuron crosses zero, the identity or zero elsewhere
@@ -145,12 +141,12 @@ Tensor priv_backward_alpha(const ZonoPropagation &out, const ZonoNet &net, const
         acc.back() = lam0;
         Tensor constant = x.zeros_like({B, R});
         for (std::size_t k = net.W.size(); k-- > 0;) {
-            // late: the best bound so far, none before the first pass
-            if (best.defined() && now_seconds() >= std::min(deadline, net.deadline)) {
-                // the best bound
+            // late: the best bound so far, none before the end of the first pass
+            if (!best.defined()) {
+                check_deadline(net.deadline);
+            } else if (now_seconds() >= std::min(deadline, net.deadline)) {
                 return best;
             }
-            check_deadline(net.deadline);
             Tensor lam = std::move(acc[k + 1]);
             if (net.activations[k] != Activation::identity) {
                 const Lines &L = lines[k];

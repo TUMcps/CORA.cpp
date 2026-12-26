@@ -28,6 +28,7 @@
 #include "cora/nn/neural_network/options/nn_verify_options.h"
 #include "cora/nn/neural_network/verify.h"
 #include "nn/neural_network/private/priv_verify.h"
+#include "nn/neural_network/private/priv_zono_batch.h"
 #include "oracle_testing.h"
 #include "testing.h"
 
@@ -62,12 +63,17 @@ using cora::nn::NnReluBabGuide;
 using cora::nn::NnVerifyGuide;
 using cora::nn::NnVerifyOptions;
 using cora::nn::NnVerifyResult;
+using cora::nn::priv_crossing;
 using cora::nn::priv_trace_guides;
 using cora::nn::priv_trace_layer_bounds;
 using cora::nn::priv_trace_relu_guides;
 using cora::nn::priv_trace_zonotack;
 using cora::nn::ReLU;
 using cora::nn::vnncomp_options;
+using cora::nn::ZonoInput;
+using cora::nn::ZonoLayerRecord;
+using cora::nn::ZonoNet;
+using cora::nn::ZonoPropagation;
 using cora::nn::ZonotackTrace;
 
 // The networks and properties of the tests
@@ -195,6 +201,46 @@ double aux_least_row(oracle::Random &rnd, const NeuralNetwork &nn, const NnPrope
 /// A value of CORA.cpp as the oracle prints it: a zero as +0.
 Tensor aux_plain(const Tensor &t) { return t + 0.0; }
 
+/// The number of neurons with ReLU rows and of split neurons of each open set, as many as asked for
+/// and at most those that cross 0: the oracle takes our choices, one left out shows in no bound.
+/// Only for the sets that hold no split neuron yet, with a generator for every error.
+[[maybe_unused]] void aux_check_choices(const std::string &what, const NeuralNetwork &nn,
+                                        const NnVerifyOptions &o, const ZonotackTrace &trace) {
+    if (std::isfinite(o.num_init_gens) || std::isfinite(o.num_approx_err)) {
+        return;
+    }
+    const ZonoNet net(nn, o.num_init_gens, o.num_approx_err, o.poly_method, o.approx_error_order);
+    const std::size_t batches = o.num_neuron_splits > 0 ? 1 : trace.choices.relu_neurons.size();
+    for (std::size_t i = 0; i < std::min(batches, trace.excluded.size()); ++i) {
+        const auto &relus = trace.choices.relu_neurons[i], &splits = trace.choices.splits[i];
+        const std::vector<int64_t> open = (1.0 - trace.excluded[i].min(1)).nonzero();
+        // the steps on the slopes may close more sets, or a point ends the batch
+        if (splits.size() != open.size()) {
+            continue;
+        }
+        // the crossing neurons of each open set
+        const ZonoInput in = net.input_zonotope(trace.x[i].take(open, 0), trace.r[i].take(open, 0));
+        const ZonoPropagation out = net.forward(in.c, in.dr, in.G, Tensor(), nullptr, true);
+        std::vector<int64_t> crossing(open.size(), 0);
+        for (const ZonoLayerRecord &rec : out.layers) {
+            const std::vector<double> n = (priv_crossing(rec.l, rec.u) + 0.0).sum(1).data();
+            for (std::size_t j = 0; j < open.size(); ++j) {
+                crossing[j] += int64_t(n[j]);
+            }
+        }
+        for (std::size_t j = 0; j < open.size(); ++j) {
+            const auto rows = j < relus.size() ? int64_t(relus[j].size()) : 0;
+            test::check(rows == std::min(trace.relu_rows, crossing[j]),
+                        what + ": a set's neurons with ReLU rows");
+            const auto neurons =
+                std::count_if(splits[j].begin(), splits[j].end(),
+                              [](const std::vector<int64_t> &split) { return split.size() == 2; });
+            const int64_t asked = o.num_splits > 1 ? o.num_neuron_splits : 0;
+            test::check(neurons == std::min(asked, crossing[j]), what + ": a set's split neurons");
+        }
+    }
+}
+
 /// The polytopes that set j of batch i excluded, against the oracle's lower bounds of the set: one
 /// of another case, or one with a row above the margin.
 [[maybe_unused]] void aux_check_excluded(const std::string &at, const ZonotackTrace &trace,
@@ -290,6 +336,11 @@ Tensor aux_plain(const Tensor &t) { return t + 0.0; }
                         a.polytopes == b.polytopes,
                     at + ": the oracle's search");
         test::check(a.root == b.root, at + ": the oracle's bounds of the root");
+        // the slopes at which the nodes are bounded: a list per row of the polytope
+        for (const auto &rows : a.alpha) {
+            test::check(a.polytope < 0 || rows.size() == a.root.size(),
+                        at + ": slopes of each row, and of no other");
+        }
         test::check(a.bounds == b.bounds, at + ": the oracle's bounds of its " +
                                               std::to_string(b.bounds.size()) + " nodes, " +
                                               std::to_string(a.bounds.size()) + " in CORA.cpp");
@@ -308,8 +359,12 @@ Tensor aux_plain(const Tensor &t) { return t + 0.0; }
     priv_trace_zonotack(&trace);
     const NnVerifyResult mine = nn.verify(p, 1e6, o);
     priv_trace_zonotack(nullptr);
-    const lean::NnVerifyRun theirs = lean::verify_zonotack(
-        nn, theirs_p ? *theirs_p : p, theirs_o ? *theirs_o : o, &trace.choices);
+    if (o.refinement_method != "naive") {
+        aux_check_choices(what, nn, o, trace);
+    }
+    const lean::NnVerifyRun theirs =
+        lean::verify_zonotack(nn, theirs_p ? *theirs_p : p, theirs_o ? *theirs_o : o,
+                              o.refinement_method == "naive" ? nullptr : &trace.choices);
     test::check(mine.status == theirs.status,
                 what + ": the verdict " + mine.status + " is the oracle's " + theirs.status);
     if (mine.status == "sat" && theirs.status == "sat") {
@@ -366,6 +421,9 @@ Tensor aux_plain(const Tensor &t) { return t + 0.0; }
         if (open_end && (key == "queue_peak" || key == "iterations")) {
             continue;
         }
+        if (key == "refined_children" && o.refinement_method == "naive") {
+            continue; // the pieces are not refined
+        }
         if (key == "relu_rows") {
             test::check(double(trace.relu_rows) == value, what + ": the oracle's ReLU rows");
             continue;
@@ -377,6 +435,82 @@ Tensor aux_plain(const Tensor &t) { return t + 0.0; }
     return mine.status;
 }
 
+/// CORA.cpp's crown-bab, its steps in any dtype, against the oracle's nodes at its slopes: the
+/// verdict, the layers' bounds (into `starts`), the roots and the nodes, up to the pass's rounding.
+[[maybe_unused]] void aux_check_guided_run(const std::string &what, const NeuralNetwork &nn,
+                                           const NnProperty &p, const NnVerifyOptions &o,
+                                           std::vector<NnLayerBounds> *starts = nullptr) {
+    std::vector<NnVerifyGuide> guides;
+    std::vector<NnLayerBounds> layers;
+    priv_trace_guides(&guides);
+    priv_trace_layer_bounds(&layers);
+    const NnVerifyResult mine = nn.verify(p, 1e6, o);
+    priv_trace_guides(nullptr);
+    priv_trace_layer_bounds(nullptr);
+    test::check(!guides.empty() && !guides[0].bounds.empty(), what + ": a search with nodes");
+    const lean::NnCrownBabRun theirs = lean::verify_crown_bab(nn, p, o, &guides);
+    aux_check_layer_bounds(what, layers, theirs.layer_bounds);
+    test::check(guides.size() == theirs.searches.size(), what + ": the oracle's searches");
+    // the nodes of each search, its root behind them
+    for (std::size_t i = 0; i < std::min(guides.size(), theirs.searches.size()); ++i) {
+        std::vector<std::vector<double>> a = guides[i].bounds, b = theirs.searches[i].bounds;
+        a.push_back(guides[i].root);
+        b.push_back(theirs.searches[i].root);
+        test::check(a.size() == b.size(), what + ": the oracle's number of nodes");
+        for (std::size_t k = 0; k < std::min(a.size(), b.size()); ++k) {
+            test::check(a[k].size() == b[k].size(), what + ": the oracle's rows");
+            for (std::size_t r = 0; r < std::min(a[k].size(), b[k].size()); ++r) {
+                oracle::check(what + ": the bounds of a node", a[k][r] + 0.0, b[k][r] + 0.0);
+            }
+        }
+    }
+    test::check(mine.status == theirs.status ||
+                    (theirs.status == "unknown" && mine.status == "sat"),
+                what + ": the verdict " + mine.status + " is the oracle's " + theirs.status);
+    if (starts) {
+        *starts = layers;
+    }
+}
+
+/// The bounds of the roots against those of the oracle's own steps on the slopes: `own` is a run
+/// without the guides, so a guide's slopes that the steps do not reach show here.
+[[maybe_unused]] void aux_check_own_roots(const std::string &what,
+                                          const std::vector<NnVerifyGuide> &mine,
+                                          const lean::NnCrownBabRun &own) {
+    test::check(mine.size() == own.searches.size(), what + ": the searches of the oracle's steps");
+    // The roots only. CORALean takes the slopes, multipliers and splits of a run as an input (its
+    // guide), with which every node is compared (aux_check_searches). Without it CORALean takes
+    // corners and split scores at the last step, CORA.cpp at the best one: 17 searches of
+    // test_lean_nn_verify_crown (13 on affine forms, 4 by CROWN) then split other neurons.
+    for (std::size_t i = 0; i < std::min(mine.size(), own.searches.size()); ++i) {
+        const std::vector<double> &a = mine[i].root, &b = own.searches[i].root;
+        const std::string at = what + ": the root of search " + std::to_string(i);
+        test::check(a.size() == b.size(), at + ": the rows of the oracle's steps");
+        for (std::size_t k = 0; k < std::min(a.size(), b.size()); ++k) {
+            oracle::check(at + " at the oracle's steps", a[k] + 0.0, b[k] + 0.0);
+        }
+    }
+}
+
+/// The oracle's options for a run whose searches have o.crown_bab_memory_budget bytes, on polytopes
+/// of one row over a root with U crossing neurons: the batches that fit, and the affine forms where
+/// their table does.
+[[maybe_unused]] NnVerifyOptions aux_budget_options(const NeuralNetwork &nn,
+                                                    const NnVerifyOptions &o, int64_t U) {
+    int64_t entries = nn.input_dim();
+    for (const Layer &layer : nn.pairs().layers) {
+        entries += layer.outputs() + layer.work();
+    }
+    const int64_t bytes = o.crown_bab_memory_budget, n = nn.input_dim() + U;
+    NnVerifyOptions theirs = o;
+    theirs.affine_bab = o.affine_bab && bytes >= 32 * U * n;
+    theirs.affine_bab_batch =
+        std::min(o.affine_bab_batch, std::max<int64_t>(2, bytes / std::max<int64_t>(1, 96 * n)));
+    theirs.crown_bab_batch =
+        std::min(o.crown_bab_batch, std::max<int64_t>(1, bytes / (8 * (16 * entries + 12 * U))));
+    return theirs;
+}
+
 /// CORA.cpp's verify at "crown-bab" against the oracle's: the verdict, the point, the counts, the
 /// bounds of the layers' inputs, of the roots and of every node. An oracle's "unknown" leaves the
 /// closing attack, which the oracle does not run. The oracle runs at `theirs_o`, default o.
@@ -384,7 +518,8 @@ Tensor aux_plain(const Tensor &t) { return t + 0.0; }
                                                     const NeuralNetwork &nn, const NnProperty &p,
                                                     const NnVerifyOptions &o,
                                                     std::map<std::string, int> &seen,
-                                                    const NnVerifyOptions *theirs_o = nullptr) {
+                                                    const NnVerifyOptions *theirs_o = nullptr,
+                                                    int64_t frontier = int64_t(1) << 30) {
     // the numbers at which the steps in the search dtype end go to the oracle
     std::vector<NnVerifyGuide> guides;
     std::vector<NnLayerBounds> layers;
@@ -394,10 +529,12 @@ Tensor aux_plain(const Tensor &t) { return t + 0.0; }
     priv_trace_guides(nullptr);
     priv_trace_layer_bounds(nullptr);
     const lean::NnCrownBabRun theirs =
-        lean::verify_crown_bab(nn, p, theirs_o ? *theirs_o : o, &guides);
+        lean::verify_crown_bab(nn, p, theirs_o ? *theirs_o : o, &guides, frontier);
     ++seen[theirs.status];
     aux_check_layer_bounds(what, layers, theirs.layer_bounds);
     aux_check_searches(what, guides, theirs.searches);
+    aux_check_own_roots(what, guides,
+                        lean::verify_crown_bab(nn, p, theirs_o ? *theirs_o : o, nullptr, frontier));
     test::check(mine.status == theirs.status ||
                     (theirs.status == "unknown" && mine.status == "sat"),
                 what + ": the verdict " + mine.status + " is the oracle's " + theirs.status);
@@ -429,6 +566,38 @@ Tensor aux_plain(const Tensor &t) { return t + 0.0; }
         test::check(stat("crown_bab_root_margin") == *theirs.root_margin,
                     what + ": the oracle's root margin");
     }
+    // the crossing neurons of a search's splits, at the oracle's bounds of the one interval
+    if (theirs.layer_bounds.size() == 1) {
+        const NnLayerBounds &at = theirs.layer_bounds[0];
+        double crossing = 0;
+        for (std::size_t k = 0; k < at.l.size(); ++k) {
+            crossing += (priv_crossing(at.l[k], at.u[k]) + 0.0).sum().item();
+        }
+        for (const std::string name : {"crown_bab_crossing", "affine_bab_crossing"}) {
+            test::check(mine.stats.count(name) == 0 || stat(name) == crossing,
+                        what + ": " + name + " " + std::to_string(stat(name)) +
+                            " is the number at the oracle's bounds " + std::to_string(crossing));
+        }
+    }
+    // the crossing neurons before CROWN's rounds, at the oracle's bounds of the zonotope
+    if (theirs.layer_bounds.size() == 1 && o.relu_bab_crown_rounds > 0) {
+        const NnLayerBounds &at = theirs.layer_bounds[0];
+        double before = 0;
+        for (std::size_t k = 0; k < at.zonotope_l.size(); ++k) {
+            before += (priv_crossing(at.zonotope_l[k], at.zonotope_u[k]) + 0.0).sum().item();
+        }
+        test::check(mine.stats.count("relu_bab_crown_crossing_before") == 0 ||
+                        stat("relu_bab_crown_crossing_before") == before,
+                    what + ": the crossing neurons before the rounds, the oracle's " +
+                        std::to_string(before));
+    }
+    // the least root of the affine forms among the oracle's searches
+    double affine = INFINITY;
+    for (const NnVerifyGuide &g : theirs.searches) {
+        affine = g.affine ? std::min(affine, g.root.at(0)) : affine;
+    }
+    test::check(!std::isfinite(affine) || stat("affine_bab_root_margin") == affine,
+                what + ": the least root of the affine forms");
     return mine;
 }
 

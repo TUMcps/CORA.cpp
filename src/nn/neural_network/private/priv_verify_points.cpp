@@ -4,7 +4,8 @@
 // inside the unsafe set. A point with such a loss, the least first, is a candidate and goes to
 // NnProblem::confirm; only a point that passes there is a counterexample. What this file computes
 // decides which points are asked, never what the answer is: an error here can lose a counterexample
-// and cannot make a verdict wrong.
+// and cannot make a verdict wrong. The memory decides how many points are evaluated at once, not
+// which one is asked first.
 //
 // Syntax:
 //           Tensor l = problem.loss(y, cases);
@@ -18,7 +19,7 @@
 
 // Authors:       Claude Opus 5.5, Claude Opus 5.6
 // Written:       24-December-2026
-// Last update:   24-December-2026
+// Last update:   25-December-2026
 // Reviewed:      ---
 
 // CORA.cpp only: the candidates of CORA's verify in batches of cases, suggestion code
@@ -76,6 +77,23 @@ std::vector<int64_t> aux_candidate_rows(const std::vector<double> &values, int64
         rows.resize(std::size_t(max));
     }
     return rows;
+}
+
+/// The losses of the points x of the cases, in chunks of a quarter of the attack's batch. Only here
+/// the clock decides: past the deadline no further chunk is evaluated, and the rows without a loss
+/// (the last ones, left out) are not asked, which can lose a point and says nothing about the sets.
+Tensor aux_losses(const NnProblem &problem, const Tensor &x, const Tensor &cases) {
+    const int64_t S = x.shape()[0], chunk = std::max<int64_t>(1, problem.attack_batch() / 4);
+    std::vector<Tensor> losses;
+    int64_t done = 0;
+    // the first chunk always
+    while (done < S && (done == 0 || now_seconds() < problem.deadline)) {
+        const int64_t stop = std::min(S, done + chunk);
+        losses.push_back(problem.loss(problem.search_net().evaluate(x.slice(0, done, stop)),
+                                      cases.slice(0, done, stop)));
+        done = stop;
+    }
+    return Tensor::concat(losses, 0);
 }
 
 } // namespace
@@ -167,7 +185,6 @@ bool priv_confirm_rows(NnProblem &problem, const Tensor &x, const Tensor &loss,
     return false;
 }
 
-// NOLINT(length): the one-chunk case and the loop over the chunks
 bool priv_check_points(NnProblem &problem, const Tensor &x, const Tensor &cases,
                        AttackResult &result) {
     // 1. no point, no candidate
@@ -179,27 +196,10 @@ bool priv_check_points(NnProblem &problem, const Tensor &x, const Tensor &cases,
     const Tensor x32 = x.to(problem.lo.dtype())
                            .maximum(problem.lo.take(index, 0))
                            .minimum(problem.hi.take(index, 0));
-    // 3. chunks of a quarter of the attack's batch
-    const int64_t S = x32.shape()[0], chunk = std::max<int64_t>(1, problem.attack_batch() / 4);
-    // 4. one chunk: all at once
-    if (S <= chunk) {
-        const Tensor loss = problem.loss(problem.search_net().evaluate(x32), index);
-        return priv_confirm_rows(problem, x32, loss, result);
-    }
-    // 5. the chunks in turn, the deadline checked between them
-    for (int64_t start = 0; start < S; start += chunk) {
-        // the chunk's losses and its candidates
-        check_deadline(problem.deadline);
-        const int64_t stop = std::min(S, start + chunk);
-        const Tensor xs = x32.slice(0, start, stop);
-        const Tensor loss =
-            problem.loss(problem.search_net().evaluate(xs), index.slice(0, start, stop));
-        if (priv_confirm_rows(problem, xs, loss, result)) {
-            return true;
-        }
-    }
-    // 6. no candidate passes
-    return false;
+    // 3. the losses, as many points at once as the memory holds
+    const Tensor loss = aux_losses(problem, x32, index);
+    // 4. one order over all the rows with a loss, whatever the memory holds
+    return priv_confirm_rows(problem, x32.slice(0, 0, loss.shape()[0]), loss, result);
 }
 
 } // namespace cora::nn

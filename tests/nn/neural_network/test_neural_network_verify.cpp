@@ -2208,12 +2208,19 @@ void deadlines(const std::string &b) {
         check(priv_check_points(problem, pts, cases, found) == (t > 0),
               b + ": the candidates in chunks, a counterexample only below +1000");
     }
-    // and a passed deadline between them
-    NnProblem past(nn, aux_below(3, 2, -0.2, 0.2, -1000.0), tiny, ConfirmFn{});
-    past.deadline = now_seconds() - 1.0;
-    AttackResult none;
-    check(stops([&] { priv_check_points(past, pts, cases, none); }),
-          b + ": a passed deadline stops the chunks");
+    // past the deadline the first chunk alone is evaluated, and its point confirmed: no error
+    for (const double t : {-1000.0, 1000.0}) {
+        int64_t asked = 0;
+        const auto count = [&](const std::vector<double> &) -> std::optional<std::vector<double>> {
+            ++asked;
+            return std::nullopt;
+        };
+        NnProblem past(nn, aux_below(3, 2, -0.2, 0.2, t), tiny, count);
+        past.deadline = now_seconds() - 1.0;
+        AttackResult none;
+        check(!priv_check_points(past, pts, cases, none) && asked == (t > 0 ? 1 : 0),
+              b + ": a passed deadline stops the chunks, the evaluated point is asked");
+    }
     // PGD: a step past the deadline ends the search with its counts; too slow, fewer restarts
     NnVerifyOptions pgd = aux_options("conzonotope", b);
     NnProblem cut(nn, aux_below(3, 2, -0.2, 0.2, -1000.0), pgd, ConfirmFn{});

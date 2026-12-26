@@ -235,7 +235,7 @@ class ConZonotopeBounding : public Bounding {
     aux_bound_children(const Tensor &cy, const Tensor &Gy, const Tensor &dry, const Tensor &C,
                        const Tensor &d, const std::vector<int64_t> &member, int64_t children);
     Children aux_naive_children(const Tensor &xi, const Tensor &ri, const Tensor &ci,
-                                const Tensor &si, const Artifacts &art) const;
+                                const Artifacts &art) const;
     std::vector<int64_t> aux_pop(int64_t size) const;
     bool aux_back_off();
     /// A budget at most kFreeShare of what the device has free now (on the CPU: the budget).

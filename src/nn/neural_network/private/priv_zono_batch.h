@@ -629,10 +629,11 @@ ProductPlanes priv_product_planes(const Tensor &lc, const Tensor &uc, const Tens
 void priv_set_planes(ZonoBackward &opt, std::vector<Tensor> &mix, std::vector<Tensor> &side,
                      DType dtype, std::vector<Tensor> *gm, std::vector<Tensor> *gs);
 
-/// One root pass at the planes and slopes: the rows' bounds and, where asked, their gradients.
-using PrivPlanePass =
-    std::function<Tensor(const std::vector<Tensor> &, const std::vector<Tensor> &, const Tensor &,
-                         Tensor *, std::vector<Tensor> *, std::vector<Tensor> *)>;
+/// One root pass at the planes and slopes: the rows' bounds and, where the planes' gradients are
+/// asked for, the slopes' gradient (else 0).
+using PrivPlanePass = std::function<std::pair<Tensor, Tensor>(
+    const std::vector<Tensor> &, const std::vector<Tensor> &, const Tensor &, std::vector<Tensor> *,
+    std::vector<Tensor> *)>;
 
 /// The products' planes of each of the K rows by o.product_steps steps at the root, the best kept.
 void priv_tune_planes(const ZonoNet &net, const Tensor &x, int64_t K, const Tensor &slopes,

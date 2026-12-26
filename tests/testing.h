@@ -186,6 +186,19 @@ bool throws(F f) {
     return false;
 }
 
+/// Runs a test case, which must end without an error: one that leaves it is a failed check with the
+/// case's name and the error on one line.
+template <class F>
+void run_case(const std::string &what, F f) {
+    try {
+        f();
+    } catch (const std::exception &e) {
+        std::string error = e.what();
+        std::replace(error.begin(), error.end(), '\n', ' ');
+        check(false, what + ": ends without an error, but there is " + error);
+    }
+}
+
 /// Whether calling f raises a cora::Error with the identifier `id`.
 template <class F>
 bool raises(const F &f, cora::Error::Id id) {
