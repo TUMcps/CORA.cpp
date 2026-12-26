@@ -17,7 +17,7 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       06-November-2026
-// Last update:   ---
+// Last update:   26-December-2026
 // Reviewed:      ---
 
 // CORA authors: Niklas Kochdumper, Mark Wetzlinger
@@ -36,7 +36,7 @@ namespace cora::sets {
 
 Tensor priv_at_most(const Tensor &a, const Tensor &b, double tol) {
     // 1. a <= b, or a and b agree up to tol
-    return a.less_equal(b).maximum(within_tol(a, b, tol));
+    return a.less_equal(b).maximum(within_distance(a, b, tol));
 }
 
 } // namespace cora::sets

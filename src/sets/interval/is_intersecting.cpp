@@ -1,9 +1,9 @@
 // is_intersecting - whether an interval meets another interval or a point
 //
-// Two intervals meet if in every coordinate the bounds overlap, up to the tolerance (within_tol).
-// An empty member meets nothing. A point meets an interval if it is inside. Every entry of an
-// interval matrix counts. Both methods decide exactly.
-// Data that is not finite is refused (Error::reach_set_explosion, priv_check_data).
+// Two intervals meet if in every coordinate the bounds overlap, up to the distance tol
+// (within_distance). An empty member meets nothing. A point meets an interval if it is inside.
+// Every entry of an interval matrix counts. Both methods decide exactly. Data that is not finite is
+// refused (Error::reach_set_explosion, priv_check_data).
 //
 // Syntax:
 //           mask = I.is_intersecting(I2);
@@ -30,7 +30,7 @@
 
 // Authors:       Claude Opus 5.5, Claude Sonnet 5.6
 // Written:       03-November-2026
-// Last update:   22-December-2026
+// Last update:   26-December-2026
 // Reviewed:      ---
 
 // CORA authors: Matthias Althoff, Niklas Kochdumper
@@ -59,7 +59,7 @@ namespace {
 
 /// 1 where a <= b, or a and b agree up to tol.
 Tensor aux_below(const Tensor &a, const Tensor &b, double tol) {
-    return a.less_equal(b).maximum(within_tol(a, b, tol));
+    return a.less_equal(b).maximum(within_distance(a, b, tol));
 }
 
 

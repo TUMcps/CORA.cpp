@@ -1,7 +1,10 @@
 // contains - whether points lie in an interval
 //
 // A point is contained if every coordinate lies between the bounds: inf <= p <= sup, decided
-// exactly. A given tol relaxes to inf - tol <= p <= sup + tol. An empty member holds no point.
+// exactly. A given tol is a distance in the max norm:
+// inf - tol <= p <= sup + tol (within_distance). Of a matrix tol is no distance: a bound and an
+// entry also agree relative to the smaller magnitude.
+// An empty member holds no point.
 // Data that is not finite is refused (Error::reach_set_explosion, priv_check_data).
 //
 // Syntax:
@@ -17,7 +20,7 @@
 //           method - how containment is decided; any other string is Error::wrong_value:
 //             "exact" (default)   decided exactly
 //             "approx"            the same as "exact": the interval has one algorithm
-//           tol - how far a point may lie outside in each coordinate; optional, default 0
+//           tol - how far a point may lie outside, max norm; optional, default 0
 //
 // Outputs:
 //           mask - one flag per member of the batch of intervals and points (batch...)
@@ -26,7 +29,7 @@
 
 // Authors:       Claude Opus 5.5, Claude Sonnet 5.6
 // Written:       02-November-2026
-// Last update:   22-December-2026
+// Last update:   26-December-2026
 // Reviewed:      ---
 
 // CORA authors: Niklas Kochdumper, Mark Wetzlinger, Adrian Kulmburg
@@ -55,14 +58,20 @@ namespace cora::sets {
 
 namespace {
 
+/// Whether a bound and an entry lie at most tol apart; those of a matrix also agree relative to
+/// the smaller magnitude (tol is no distance there).
+Tensor aux_agree(const Tensor &a, const Tensor &b, double tol, bool matrix) {
+    return matrix ? within_tol(a, b, tol) : within_distance(a, b, tol);
+}
+
 /// 1 where the lower bound lo is below x + tol, or lo and x agree up to tol.
-Tensor aux_above(const Tensor &lo, const Tensor &x, double tol) {
-    return lo.less(x + tol).maximum(within_tol(lo, x, tol));
+Tensor aux_above(const Tensor &lo, const Tensor &x, double tol, bool matrix) {
+    return lo.less(x + tol).maximum(aux_agree(lo, x, tol, matrix));
 }
 
 /// 1 where the upper bound hi is above x - tol, or hi and x agree up to tol.
-Tensor aux_under(const Tensor &hi, const Tensor &x, double tol) {
-    return (x - tol).less(hi).maximum(within_tol(hi, x, tol));
+Tensor aux_under(const Tensor &hi, const Tensor &x, double tol, bool matrix) {
+    return (x - tol).less(hi).maximum(aux_agree(hi, x, tol, matrix));
 }
 
 
@@ -117,7 +126,9 @@ Mask Interval::contains(const Tensor &p, Tol tol_arg) const {
     // 3. the points
     const Tensor x = p + zero;
     // 4. coordinate by coordinate: inf - tol <= x <= sup + tol
-    const Tensor inside = aux_above(inf_ + zero, x, tol).minimum(aux_under(sup_ + zero, x, tol));
+    const bool matrix = elem_rank() == 2;
+    const Tensor inside =
+        aux_above(inf_ + zero, x, tol, matrix).minimum(aux_under(sup_ + zero, x, tol, matrix));
     // 5. the mask
     return Mask(priv_all_entries(inside, *this).minimum(priv_present(*this)));
 }
