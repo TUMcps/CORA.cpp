@@ -229,6 +229,7 @@ class ShadowCommandTest(unittest.TestCase):
         entry = {"command": "/usr/bin/ccache g++ -DX=1 -Iinc -O2 -c src/a.cpp -o a.o"}
         self.assertEqual(check_local.syntax_command(entry),
                          ["g++", "-DX=1", "-Iinc", "-O2", "src/a.cpp", "-fsyntax-only", "-Wshadow", "-Wno-error"])
+        # the same from a list of arguments
         entry = {"arguments": ["g++", "-c", "a.cpp", "-o", "a.o"]}
         self.assertEqual(check_local.syntax_command(entry),
                          ["g++", "a.cpp", "-fsyntax-only", "-Wshadow", "-Wno-error"])

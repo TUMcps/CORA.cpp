@@ -193,8 +193,7 @@ int main() {
                           lean::Polytope(P).contains_point(point.expand_dims(-1)));
         }
     });
-    // within tol as the oracle's widened offsets, for a distance and for a tol of rounding size
-    // (the residuals of the rows); off an equality out on either side
+    // within a tol, a distance or rounding, as the oracle's widened offsets; off an equality out
     oracle::run("polytope.containsPoint", [](oracle::Random &rnd) {
         const Polytope cube = aux_halfspaces(rnd, 3, 0);
         for (const double tol : {0x1p-20, 0x1p-46}) {

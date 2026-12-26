@@ -275,6 +275,9 @@ std::pair<Row, Row> aux_offset(const Row &center, const Row &x, std::size_t k, s
     return {offset, radius};
 }
 
+constexpr DType kDouble =
+    DType::float64; // NOLINT(backend): the certificates are computed in float64
+
 /// The points that lie clearly inside or outside: those of priv_point_certificates for the set
 /// widened by the box of radius tol, with the rows Ae b = be as further coordinates that are not
 /// widened. A point so large that rounding allows it more than tol stays open.
@@ -298,16 +301,34 @@ std::vector<int8_t> aux_clear_points(const Tensor &c, const Tensor &G, const Row
     for (const double b : be) {
         x.insert(x.end(), N, b);
     }
+    // the certificates compute in double, whatever the dtype of the set
     const auto k = int64_t(dim);
+    const Tensor like = c.detach().to(kDouble);
     std::vector<int8_t> status = priv_point_certificates(
-        Zonotope(Tensor::from_data(center, {k}), Tensor::from_data(rows, {int64_t(m + n), k})),
-        Tensor::from_data(x, {k, int64_t(N)}), rounding_share(tol));
+        Zonotope(Tensor::like(like, center, {k}), Tensor::like(like, rows, {int64_t(m + n), k})),
+        Tensor::like(like, x, {k, int64_t(N)}), rounding_share(tol));
     for (std::size_t i = 0; i < n * N; ++i) {
         if (outside_reach(tol, std::abs(x[i])) > tol) {
             status[i % N] = -1;
         }
     }
     return status;
+}
+
+/// The flags of the points that the certificates leave open, each by the program of the max norm.
+void aux_settle_open(const std::vector<int8_t> &clear, const Tensor &c, const Tensor &G,
+                     const Rows &Ae, const Row &be, const std::vector<double> &x, double tol,
+                     std::vector<double> &flags) {
+    // the generators as the columns of M, the factors in [-1, 1]: -1 their lower bound, I b <= 1
+    const Rows M = aux_columns(G, c.numel()), upper = aux_identity(std::size_t(G.shape()[0]));
+    const std::vector<double> center = c.detach().data();
+    for (std::size_t k = 0; k < flags.size(); ++k) {
+        if (clear[k] < 0) {
+            const auto [offset, radius] = aux_offset(center, x, k, flags.size(), tol);
+            flags[k] = priv_within_max_norm(upper, Row(upper.size(), 1.0), Ae, be, M, offset, -1.0,
+                                            radius);
+        }
+    }
 }
 
 } // namespace
@@ -317,26 +338,13 @@ std::vector<int8_t> aux_clear_points(const Tensor &c, const Tensor &G, const Row
 
 std::vector<double> priv_generators_within(const Tensor &c, const Tensor &G, const Rows &Ae,
                                            const Row &be, const Tensor &p, double tol) {
-    // 1. the generators as the columns of M, on the host
-    const Rows M = aux_columns(G, c.numel());
-    // 2. the factors in [-1, 1]: -1 their lower bound, and I b <= 1
-    const Rows upper = aux_identity(std::size_t(G.shape()[0]));
-    // 3. the center and the points
-    const std::vector<double> center = c.detach().data(), x = p.detach().data();
-    // 4. a flag per point
-    std::vector<double> flags(std::size_t(p.shape().back()), 0.0);
-    // 5. most by a certificate, the others by the program of the max norm
+    // 1. the points that a certificate settles
     const std::vector<int8_t> clear = aux_clear_points(c, G, Ae, be, p, tol);
-    for (std::size_t k = 0; k < flags.size(); ++k) {
-        if (clear[k] >= 0) {
-            flags[k] = clear[k];
-            continue;
-        }
-        const auto [offset, radius] = aux_offset(center, x, k, flags.size(), tol);
-        flags[k] =
-            priv_within_max_norm(upper, Row(upper.size(), 1.0), Ae, be, M, offset, -1.0, radius);
-    }
-    // 6. the flags
+    // 2. their flags
+    std::vector<double> flags(clear.begin(), clear.end());
+    // 3. the others by a program each
+    aux_settle_open(clear, c, G, Ae, be, p.detach().data(), tol, flags);
+    // 4. the flags
     return flags;
 }
 
