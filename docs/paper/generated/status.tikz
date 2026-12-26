@@ -140,19 +140,19 @@
 \draw[black, line width=0.2pt] [rounded corners=1.5pt] ([yshift=-5.5pt]axis cs:0,2) rectangle ([yshift=5.5pt]axis cs:100.032,2);
 \node[anchor=west, font=\ttfamily\scriptsize, inner sep=3pt] at (axis cs:100.032,2) {3206/3350};
 \begin{scope}\clip[rounded corners=1.5pt] ([yshift=-5.5pt]axis cs:0,3) rectangle ([yshift=5.5pt]axis cs:100,3);
-\fill[CORAcolorReachSet] ([yshift=-5.5pt]axis cs:0,3) rectangle ([yshift=5.5pt]axis cs:77.2773,3);
-\fill[CORAcolorReachSet!50!CORAcolorReachSet2] ([yshift=-5.5pt]axis cs:77.2773,3) rectangle ([yshift=5.5pt]axis cs:83.6984,3);
-\fill[CORAcolorReachSet2] ([yshift=-5.5pt]axis cs:83.6984,3) rectangle ([yshift=5.5pt]axis cs:100,3);
+\fill[CORAcolorReachSet] ([yshift=-5.5pt]axis cs:0,3) rectangle ([yshift=5.5pt]axis cs:89.1239,3);
+\fill[CORAcolorReachSet!50!CORAcolorReachSet2] ([yshift=-5.5pt]axis cs:89.1239,3) rectangle ([yshift=5.5pt]axis cs:95.545,3);
+\fill[CORAcolorReachSet2] ([yshift=-5.5pt]axis cs:95.545,3) rectangle ([yshift=5.5pt]axis cs:100,3);
 \end{scope}
 \draw[black, line width=0.2pt] [rounded corners=1.5pt] ([yshift=-5.5pt]axis cs:0,3) rectangle ([yshift=5.5pt]axis cs:100,3);
-\node[anchor=west, font=\ttfamily\scriptsize, inner sep=3pt] at (axis cs:100,3) {3105/4018};
+\node[anchor=west, font=\ttfamily\scriptsize, inner sep=3pt] at (axis cs:100,3) {3581/4018};
 \end{axis}
 \begin{axis}[at={(arch.south west)}, anchor=south west, height=2.12cm, width=2.12cm, xmax=100, hide axis, clip=false]
 \addplot[draw=none] coordinates {(0,0) (0,3)};
 \node[font=\ttfamily\scriptsize, text=white, inner sep=0pt] at (axis cs:45.0876,0) {90.2\%};
 \node[font=\ttfamily\scriptsize, text=white, inner sep=0pt] at (axis cs:47.5145,1) {95.0\%};
 \node[font=\ttfamily\scriptsize, text=white, inner sep=0pt] at (axis cs:47.8507,2) {95.7\%};
-\node[font=\ttfamily\scriptsize, text=white, inner sep=0pt] at (axis cs:38.6386,3) {77.3\%};
+\node[font=\ttfamily\scriptsize, text=white, inner sep=0pt] at (axis cs:44.562,3) {89.1\%};
 \end{axis}
 
 \node[anchor=north, inner sep=0pt] at ([xshift=-0.072cm, yshift=-0.4cm]arch.south)
