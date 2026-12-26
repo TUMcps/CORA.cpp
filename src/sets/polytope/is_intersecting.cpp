@@ -34,8 +34,7 @@
 //           method - how the sets are compared (optional):
 //             "exact" (default)   a linear program
 //             "approx"            a test along the rows of P
-//           tol - for points and a single row, as for contains; optional, default: the repository
-//             tolerance
+//           tol - max norm distance for points and a single row; optional, default: repository
 //
 // Outputs:
 //           res - whether the sets have a common point
@@ -45,7 +44,7 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Claude Sonnet 5.6
 // Written:       06-November-2026
-// Last update:   22-December-2026
+// Last update:   26-December-2026
 // Reviewed:      ---
 
 // CORA authors: Viktor Kotsev, Mark Wetzlinger, Niklas Kochdumper
@@ -304,8 +303,9 @@ bool aux_not_beyond(const Polytope &P, const ContSet &S, double tol) {
     for (std::size_t i = 0; i < H.Ae.size(); ++i) {
         const double low = aux_lowest(S, H.Ae[i], C.A);
         const double high = S.support_function(priv_vector_tensor(C.A, H.Ae[i])).item();
-        if ((H.be[i] < low || H.be[i] > high) && !within_tol(H.be[i], low, tol) &&
-            !within_tol(H.be[i], high, tol)) {
+        const double reach = priv_row_reach(H.Ae[i], tol);
+        if ((H.be[i] < low || H.be[i] > high) && !within_distance(H.be[i], low, reach) &&
+            !within_distance(H.be[i], high, reach)) {
             return false;
         }
     }
@@ -325,7 +325,7 @@ bool aux_halfspace_meets(const Polytope &P, const ContSet &S, double tol) {
     const Polytope::Constraints C = P.constraints();
     const HostH H = priv_host_h(C);
     const double bound = aux_lowest(S, H.A[0], C.A);
-    return bound <= H.b[0] || within_tol(bound, H.b[0], tol);
+    return bound <= H.b[0] || within_distance(bound, H.b[0], priv_row_reach(H.A[0], tol));
 }
 
 /// The answer for a set S that is not a polytope and not points, after the checks.

@@ -26,7 +26,8 @@
 //             "exact:polytope"    the polytope of the bundle decides
 //             "approx"            the same as "exact" for points; a set is Error::not_supported
 //             any other string is Error::no_specific_alg
-//           tol - how far a point or set may lie outside the bundle; optional, default: the
+//           tol - how far a point or set may lie outside the bundle (the intersection), max norm;
+//             "exact:polytope" moves its halfspaces (Polytope::contains); optional, default: the
 //             repository tolerance (docs/architecture.md)
 //
 // Outputs:
@@ -37,7 +38,7 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       04-November-2026
-// Last update:   02-December-2026
+// Last update:   26-December-2026
 // Reviewed:      ---
 
 // CORA authors: Niklas Kochdumper, Mark Wetzlinger, Adrian Kulmburg
@@ -99,12 +100,17 @@ void aux_check_points(const ZonoBundle &bundle, const Tensor &p) {
 /// Whether every member contains the set S (by the member's own exact test).
 template <class S>
 bool aux_all_members(const ZonoBundle &bundle, const S &set, double tol) {
+    // at a distance: every member at rounding, else the corners against the intersection
+    const bool distance = distance_beyond_rounding(tol) > 0;
+    const double member = distance ? default_tol(bundle.zonotopes().front().center().dtype()) : tol;
+    bool all = true;
     for (const Zonotope &Z : bundle.zonotopes()) {
-        if (!Z.contains(set, "exact", tol)) {
-            return false;
-        }
+        all = all && Z.contains(set, "exact", member);
     }
-    return true;
+    if (all || !distance) {
+        return all;
+    }
+    return bundle.con_zonotope().contains(set, "exact", tol);
 }
 
 /// The flags of the points p (..., n) against every member: 1 where all members contain the point.
@@ -171,8 +177,8 @@ Mask ZonoBundle::contains(const Tensor &p, const std::string &method, Tol tol_ar
     // 1. the tolerance
     const double tol = resolve_tol(tol_arg, Z_.front().center().dtype());
 
-    // 2. every member holds the points
-    if (method == "exact:zonotope") {
+    // 2. every member holds the points; at a distance that would not be one to the intersection
+    if (method == "exact:zonotope" && distance_beyond_rounding(tol) == 0) {
         return aux_members_points(*this, p, tol);
     }
     // 3. the polytope of the bundle decides
@@ -244,8 +250,10 @@ bool ZonoBundle::contains(const ZonoBundle &S, const std::string &method, Tol to
     const ConZonotope inner = S.con_zonotope();
     // 4. every member must contain it
     for (const Zonotope &Z : Z_) {
-        if (!priv_con_zonotope_in_zonotope(inner, Z, tol)) {
-            return false;
+        if (!priv_con_zonotope_in_zonotope(inner, Z, rounding_share(tol))) {
+            // at a distance beyond rounding: the vertices of S as points of the intersection
+            return distance_beyond_rounding(tol) > 0 &&
+                   con_zonotope().contains(S.vertices(), "exact", tol).all();
         }
     }
     // 5. contained

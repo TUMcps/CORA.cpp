@@ -18,7 +18,7 @@
 //           C - any other set of dimension n: an interval, a zonotope, a constrained zonotope, a
 //             bundle, the empty set, R^n
 //           p - point (n)
-//           tol - what counts as equal (as within_tol); optional, default: the repository tolerance
+//           tol - as within_tol (vertex sets: at least 1e-9); optional, default: repository
 //
 // Outputs:
 //           res - whether both describe the same set
@@ -27,7 +27,7 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       06-November-2026
-// Last update:   02-December-2026
+// Last update:   26-December-2026
 // Reviewed:      ---
 
 // CORA authors: Viktor Kotsev, Mark Wetzlinger, Adrian Kulmburg
@@ -217,8 +217,9 @@ std::optional<bool> aux_fullspace_cases(const Polytope &P, const Polytope &S) {
 /// their extreme vertices up to order, else by their rows if full-dimensional, else by containment.
 bool aux_equal_general(const Polytope &P, const Polytope &S, double tol) {
     if (P.is_v_rep() && S.is_v_rep()) {
+        // never closer than the merging of the vertices itself resolves
         return aux_same_columns(priv_polytope_vertices(P), priv_polytope_vertices(S),
-                                numerics::kPolytopeVertexMerge);
+                                std::max(tol, numerics::kPolytopeVertexMerge));
     }
     const bool full = priv_polytope_full_dim_tolerance(P),
                full_S = priv_polytope_full_dim_tolerance(S);

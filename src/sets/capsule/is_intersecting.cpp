@@ -19,8 +19,8 @@
 //           method - how the intersection is decided (optional):
 //             "exact" (default)   decided exactly
 //             "approx"            the same as "exact": the capsule has one algorithm
-//           tol - slack on the sum of the radii; optional, default: the repository tolerance
-//             (docs/architecture.md)
+//           tol - how far apart they may be, Euclidean distance; optional, default: the repository
+//             tolerance (docs/architecture.md)
 //
 // Outputs:
 //           mask - one flag per point (..., N), or one flag (...) for a point (n)
@@ -30,7 +30,7 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       06-November-2026
-// Last update:   02-December-2026
+// Last update:   26-December-2026
 // Reviewed:      ---
 
 // CORA authors: Niklas Kochdumper

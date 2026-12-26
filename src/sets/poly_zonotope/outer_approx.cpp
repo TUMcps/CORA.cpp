@@ -16,7 +16,7 @@
 // Inputs:
 //           pZ - a polynomial zonotope of dimension n
 //           tol - the size below which generators are boxed, relative to the largest magnitude per
-//             coordinate, nonnegative (Error::wrong_value otherwise)
+//             coordinate (a threshold, no distance), nonnegative (Error::wrong_value otherwise)
 //           ids - the identifiers of the factors that stay: a dependent generator that depends on
 //             these factors alone is no candidate
 //
@@ -30,7 +30,7 @@
 
 // Authors:       Claude Sonnet 5.5
 // Written:       23-November-2026
-// Last update:   02-December-2026
+// Last update:   26-December-2026
 // Reviewed:      ---
 
 // CORA authors: Niklas Kochdumper

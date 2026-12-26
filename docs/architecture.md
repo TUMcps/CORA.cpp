@@ -431,14 +431,36 @@ negative radius, an infeasible row). Files: `include/cora/sets/empty_mask.h`,
 - `default_tol(dtype)` is 100 machine epsilons of the dtype of the data: CORA's `contains` default,
   which absorbs the rounding between a set and its scaled copy. float32 gets 100 of its own
   epsilon, about 1.2e-5.
-- Every comparison with a tolerance goes through `cora::within_tol(a, b, tol)`, for numbers and
-  tensors. Like CORA's `withinTol`, it accepts an absolute or a relative difference, and equal
-  infinities agree, opposite ones do not.
+- Two kinds of comparison. **Numbers** (`isequal`, `representsa`, `compact`, symmetry, times, STL
+  interval ends, rows of constraints, matrix entries) go through `cora::within_tol(a, b, tol)`,
+  like CORA's `withinTol`: an absolute or a relative difference, equal infinities agree, opposite
+  ones do not. **How far a point or a set may lie outside a set** (`contains` and `is_intersecting`
+  of every set class, and `isconform` through them) is a distance: p is in S up to tol if a point
+  of S is at most tol away, S1 in S2 if every point of S1 is. The max norm for sets given by
+  coordinates or linear programs, the Euclidean distance for capsules and ellipsoids. The allowed
+  distance comes from `outside_reach` (tolerance.h) alone, through `cora::within_distance`: tol, or
+  the rounding `min(tol, 100 eps) * size`, so nothing set and tol 0 behave as before. The tests
+  that already took a distance (`is_intersecting` of zonotopes, constrained zonotopes and level
+  sets, `LevelSet::contains`) take tol itself.
+- A distance is exact where that is cheap: a linear program per point of a polytope, zonotope or
+  constrained zonotope (`min t` with `|p - q| <= t` over the points q of the set), and the corners
+  of small sets as such points. It is sufficient only (never farther than tol) for an ellipsoid in
+  an ellipsoid and for `"approx"` of a zonotope. The box of radius tol added to the generators is
+  used only where no program reads them (the facet route): tiny generators spoil a program.
+- **A distance that can be too large:** a set in a halfspace polytope without cheap corners (a
+  halfspace polytope, ellipsoid, capsule, zonotope of more than 12 generators, constrained
+  (polynomial) zonotope, bundle; and `exact:polytope` of a bundle) is tested against halfspaces
+  moved out by `tol * |a|_1`, which near a sharp corner accepts more than tol. With nothing set and
+  at tol 0 no halfspace moves beyond rounding.
+- Where tol is no distance: rank and flatness tests (relative to the largest singular value in
+  `Zonotope::is_full_dim`, `Ellipsoid::is_full_dim` and the vertex form of `Polytope::is_full_dim`);
+  `intervalMatrix.contains` (`Interval::contains` of a matrix: also relative, as CORALean);
+  `PolyZonotope::is_intersecting` (slack on a row) and `outer_approx` (relative threshold);
+  `is_intersecting` of two ellipsoids and `Ellipsoid::distance` (the ellipsoid measure); the entries
+  of an ellipsoid's shape matrix Q, compared in squared units.
 - Fixed numbers of an algorithm (pivot sizes, rounding slack, picture resolution) are not
   tolerances of the user: they are `numerics::k...` with a doc line. No other file has a literal
   like `1e-8` or `epsilon()`; `tests/global/test_coding_conventions.py` checks it.
-- Open point: CORA's `isIntersecting` documents `tol` without saying whether it is absolute or
-  relative for every pair. CORA.cpp reads it as absolute until a pair needs otherwise.
 - Files: `include/cora/global/tensor/tolerance.h`, `include/cora/global/within_tol.h`.
 
 **Extension from Python.**
