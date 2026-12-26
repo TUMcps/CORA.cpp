@@ -239,6 +239,7 @@ class ShadowCommandTest(unittest.TestCase):
                    r"/WX /FoCMakeFiles\a.obj /FdCMakeFiles\ /FS -c D:\a\a.cpp")
         self.assertEqual(msvc_syntax.syntax_command(command),
                          r"C:\VS\cl.exe /nologo /TP -ID:\a\include /W4 /WX D:\a\a.cpp /Zs")
+        # the warning counts, not the line that calls it an error
         output = "a.cpp\na.cpp(2): error C2220: a warning is an error\na.cpp(2): warning C4267: 'x': size_t to int\n"
         self.assertEqual(msvc_syntax.problems(output), ["a.cpp(2): warning C4267: 'x': size_t to int"])
 
