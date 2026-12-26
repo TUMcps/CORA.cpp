@@ -24,16 +24,18 @@
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
+#include "cora/global/oracle/neural_network.h"
 #include "cora/nn/layer/layer.h"
+#include "nn/neural_network/private/priv_zono_batch.h"
 #include "nn_verify_testing.h"
 #include "oracle_testing.h"
 #include "testing.h"
 
-#include <algorithm>
 #include <cstddef>
 #include <cstdint>
 #include <limits>
 #include <map>
+#include <memory>
 #include <string>
 #include <utility>
 #include <vector>

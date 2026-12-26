@@ -18,11 +18,6 @@
 
 #include "cora/global/oracle/neural_network.h"
 #include "cora/global/tensor/tensor.h"
-#include "cora/nn/neural_network/neural_network.h"
-#include "cora/nn/neural_network/nn_results.h"
-#include "cora/nn/neural_network/options/nn_verify_options.h"
-#include "cora/nn/neural_network/verify.h"
-#include "nn/neural_network/private/priv_verify.h"
 #include "nn_verify_testing.h"
 #include "oracle_testing.h"
 #include "testing.h"
