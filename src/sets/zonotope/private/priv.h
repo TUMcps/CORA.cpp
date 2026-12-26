@@ -255,10 +255,15 @@ PrivOverlap priv_overlap_certificate(const Zonotope &Z, const Zonotope &S, doubl
 bool priv_containment_vertex_enumeration(const HostZonotope &inner, const HostZonotope &outer,
                                          double tol);
 
-/// The scaling of the sufficient test of Sadraddini and Tedrake (CDC 2019, Thm. 3): the solver
-/// finds `inner` in that scaling of `outer` about its center, so in `outer` if it is at most 1;
-/// infinity if it finds none.
-double priv_containment_sadraddini_tedrake(const HostZonotope &inner, const HostZonotope &outer);
+/// Per point, a column of p (n, N), 1 if c + G' b with |b| <= 1 and Ae b = be comes at most tol (a
+/// distance beyond rounding, max norm) near it, G (m, n) one generator per row; by a program each.
+std::vector<double> priv_generators_within(const Tensor &c, const Tensor &G,
+                                           const std::vector<std::vector<double>> &Ae,
+                                           const std::vector<double> &be, const Tensor &p,
+                                           double tol);
+
+double priv_containment_sadraddini_tedrake(const HostZonotope &inner, const HostZonotope &outer,
+                                           const std::vector<double> &slack = {});
 
 /// Whether the suggested [Gamma beta] (outer.m x (inner.m + 1), row-major), G_in = G_out Gamma and
 /// c_in - c_out = G_out beta, proves that `inner` lies in `outer`, by priv_contains_zonotope on

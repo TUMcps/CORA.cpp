@@ -24,9 +24,8 @@
 //             "exact:venum"       the same as "exact"
 //             "exact:polymax", "approx", "approx:st", "sampling", "sampling:primal",
 //             "sampling:dual"     Error::not_supported
-//           tol - how far a point may lie outside, in the norm of the set, or in every coordinate
-//             where the extended set is flat (the rows stay exact); optional, default: the
-//             repository tolerance
+//           tol - how far a point may lie outside, max norm (outside_reach): a program over the
+//             factors, their constraints exact; optional, default: the repository tolerance
 //
 // Outputs:
 //           mask - one flag per point (..., N), or one flag (...) for a point (n)
@@ -44,7 +43,7 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Claude Sonnet 5.6
 // Written:       04-November-2026
-// Last update:   24-December-2026
+// Last update:   26-December-2026
 // Reviewed:      ---
 
 // CORA authors: Niklas Kochdumper, Mark Wetzlinger, Matthias Althoff, Adrian Kulmburg, Ivan Brkan
@@ -65,10 +64,12 @@
 #include "global/format.h"
 #include "sets/con_zonotope/private/priv.h"
 #include "sets/cont_set/private/priv_check_data.h"
+#include "sets/zonotope/private/priv.h"
 
-#include <algorithm>
+#include <cstddef>
 #include <cstdint>
 #include <string>
+#include <vector>
 
 namespace cora::sets {
 
@@ -145,27 +146,29 @@ Tensor aux_flags_points(const ConZonotope &cz, const Tensor &P, double tol) {
     }
     // a set that is a point: every point lies within tol of it
     const Interval box = compacted.interval();
-    if (within_tol(box.inf(), box.sup(), tol).min().item() == 1.0) {
+    if (within_distance(box.inf(), box.sup(), tol).min().item() == 1.0) {
         const Tensor point = compacted.center().expand_dims(-1);
-        return within_tol(P, point.broadcast_to(P.shape()), tol).min(-2);
+        return within_distance(P, point.broadcast_to(P.shape()), tol).min(-2);
+    }
+    // at a distance, a program per point over the factors with their constraints
+    if (distance_beyond_rounding(tol) > 0) {
+        const std::vector<double> A = compacted.A().detach().data();
+        const auto m = std::ptrdiff_t(compacted.A().shape()[1]);
+        std::vector<std::vector<double>> rows;
+        for (auto row = A.begin(); std::ptrdiff_t(rows.size()) < p; row += m) {
+            rows.emplace_back(row, row + m);
+        }
+        const std::vector<double> flags = priv_generators_within(
+            compacted.c(), compacted.generators(), rows, compacted.b().detach().data(), P, tol);
+        return Tensor::like(P, flags, Shape{N});
     }
     const Tensor extended_center = Tensor::concat(
         {compacted.c().expand_dims(-1), zeros_block(compacted.c().expand_dims(-1), p, 1)}, -2);
     Tensor extended_generators =
         Tensor::concat({compacted.generators().matrix_transpose(), compacted.A()}, -2);
-    // a flat extended set is enlarged by tol in the point's coordinates only, never in the rows
-    const double rounding = std::min(tol, default_tol(compacted.c().dtype()));
-    double left = tol;
-    if (tol > rounding && extended_generators.matrix_rank(tol) < cz.dim() + p) {
-        const Tensor column = compacted.c().expand_dims(-1);
-        const Tensor margin =
-            Tensor::concat({column.eye_like(cz.dim()) * tol, zeros_block(column, p, cz.dim())}, -2);
-        extended_generators = Tensor::concat({extended_generators, margin}, -1);
-        left = rounding;
-    }
     const Tensor offsets = priv_b_column(compacted).broadcast_to({p, N});
     return Zonotope(extended_center.squeeze(-1), extended_generators.matrix_transpose())
-        .contains(Tensor::concat({P, offsets}, -2).matrix_transpose(), "exact", left)
+        .contains(Tensor::concat({P, offsets}, -2).matrix_transpose(), "exact", tol)
         .tensor();
 }
 

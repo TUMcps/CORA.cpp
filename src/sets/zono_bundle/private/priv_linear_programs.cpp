@@ -21,7 +21,7 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       04-November-2026
-// Last update:   22-December-2026
+// Last update:   26-December-2026
 // Reviewed:      ---
 
 // CORA.cpp only: CORA asks the polytope of the bundle (isempty, contains); here the constrained
@@ -30,6 +30,7 @@
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/global/tensor/tensor.h"
+#include "cora/global/tensor/tolerance.h"
 #include "cora/global/within_tol.h"
 #include "cora/sets/polytope/polytope.h"
 #include "cora/sets/zono_bundle/zono_bundle.h"
@@ -51,7 +52,10 @@ namespace {
 bool aux_below_facet(const ConZonotope &A, const Tensor &C, std::size_t k, double d, double tol) {
     const Tensor row = C.slice(-2, int64_t(k), int64_t(k) + 1).squeeze(-2);
     const double largest = A.support_function_range(row).sup().item();
-    return largest <= d || within_tol(largest, d, tol);
+    // at a distance, the facet is moved out by sum |a_i| r_i
+    const double reach =
+        distance_beyond_rounding(tol) > 0 ? outside_reach(tol, 0.0) * row.abs().sum().item() : tol;
+    return largest <= d || within_distance(largest, d, reach);
 }
 
 } // namespace
