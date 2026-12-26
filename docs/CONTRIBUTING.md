@@ -222,8 +222,8 @@ hidden names that Windows refuses and, on request, the coverage of the changed l
 - **Every push:** the checks and clang-tidy, which `ci-gate` waits for. Beside them, as feedback, the affected tests on
   Linux, and MSVC reads the changed sources without building them (`feedback-windows`).
 - **The merge queue:** every test on Linux and in Python, and the tests the change can affect on libtorch and Windows. A
-  failure takes the pull request out of the queue. Each library is built once, and the test jobs link it
-  (`CORACPP_PREBUILT`).
+  failure takes the pull request out of the queue. The test jobs link one library (`CORACPP_PREBUILT`), the
+  one that the pull request built if the sources are the same.
 - **Every night:** all tests on all platforms, libtorch included, the sanitizers, the line coverage, the instruction
   counts, the long tier, the whole tree. A failure opens an issue `nightly`.
 

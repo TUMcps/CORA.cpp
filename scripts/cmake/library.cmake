@@ -18,7 +18,14 @@ if(CORACPP_PREBUILT)
   add_library(cora INTERFACE)
   target_include_directories(cora INTERFACE "$<BUILD_INTERFACE:${CMAKE_SOURCE_DIR}/include>"
                              "$<BUILD_INTERFACE:${CMAKE_BINARY_DIR}/include>" "$<INSTALL_INTERFACE:include>")
-  target_link_libraries(cora INTERFACE "$<BUILD_INTERFACE:${CORACPP_PREBUILT}>" cora_flags)
+  # installed, the file lies in the library folder like one that was built here (the test install/consumer)
+  include(GNUInstallDirs)
+  get_filename_component(prebuilt_name "${CORACPP_PREBUILT}" NAME)
+  install(FILES "${CORACPP_PREBUILT}" DESTINATION "${CMAKE_INSTALL_LIBDIR}")
+  target_link_libraries(cora INTERFACE "$<BUILD_INTERFACE:${CORACPP_PREBUILT}>"
+                        "$<INSTALL_INTERFACE:$<INSTALL_PREFIX>/${CMAKE_INSTALL_LIBDIR}/${prebuilt_name}>" cora_flags)
+  # the documentation generator, which the library waits for and a test runs
+  add_dependencies(cora gen_docs)
   if(CORACPP_HAS_TORCH)
     target_link_libraries(cora INTERFACE "$<BUILD_INTERFACE:cora_torch>" "$<INSTALL_INTERFACE:CORA::torch>")
   endif()

@@ -84,12 +84,16 @@ on:
         default: false
       library:
         description: >-
-          the artifact of a library that a `library_only` job of this run built with the same preset and options; the
-          programs link it (CORACPP_PREBUILT) and none of the library's files is compiled again
+          the artifact of a library of the same sources, preset and options (library.yml); the programs link it
+          (CORACPP_PREBUILT) and none of the library's files is compiled again
+        type: string
+        default: ""
+      library_run:
+        description: the run that has the artifact `library`
         type: string
         default: ""
       library_only:
-        description: build the library alone and upload it as the artifact of this name (one day), run nothing
+        description: build the library alone and upload it as the artifact of this name (two days), run nothing
         type: string
         default: ""
       python_packages:
@@ -132,6 +136,8 @@ jobs:
         if: inputs.library != ''
         with:
           name: ${{ inputs.library }}
+          run-id: ${{ inputs.library_run }}
+          github-token: ${{ github.token }}
           path: prebuilt
       # MSVC's environment (cl, and the Ninja and CMake of Visual Studio) for the Ninja build on Windows
       - uses: ilammy/msvc-dev-cmd@v1
@@ -192,7 +198,7 @@ jobs:
           path: |
             build/${{ inputs.preset }}/libcora.so
             build/${{ inputs.preset }}/cora.lib
-          retention-days: 1
+          retention-days: 2
           if-no-files-found: error
       - name: build
         id: build
