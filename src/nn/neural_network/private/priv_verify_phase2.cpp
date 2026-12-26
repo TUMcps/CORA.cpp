@@ -1053,8 +1053,7 @@ std::unique_ptr<ZonoNet> ConZonotopeBounding::aux_root_net(double gens,
 
 // NOLINT(length): the halving of the root's net by its two budgets
 bool ConZonotopeBounding::aux_shrink_root() {
-    // 1. half the input generators down to the floor, then half the slots; false when none is left
-    // (and while no root net was fitted, which has no slots)
+    // 1. half the input generators down to the floor, then half the slots; false without either
     if (root_gens_ > root_floor_) {
         root_gens_ = std::max(root_floor_, std::floor(root_gens_ / 2));
     } else {

@@ -672,9 +672,8 @@ NnReluBabRun verify_relu_bab(const nn::NeuralNetwork &nn, const nn::NnProperty &
                              const std::vector<nn::NnReluBabGuide> &guides);
 
 /// neuralNetwork.verifyCrownBab (nearest only): Float.SetBasedNet.verifyCrownBab, CORA.cpp's
-/// "crown-bab" (with affine_bab) on a ReLU chain without CROWN's windows or the closing attack.
-/// The steps in float32 only choose numbers: the oracle bounds the nodes at `guides`. `frontier`:
-/// the open nodes of crown-bab at most (affine-bab's limit is relu_bab_frontier_bytes).
+/// "crown-bab" (with affine_bab) on a ReLU chain without CROWN's windows or the closing attack, its
+/// nodes at `guides`. `frontier`: crown-bab's open nodes at most (not affine-bab's).
 NnCrownBabRun verify_crown_bab(const nn::NeuralNetwork &nn, const nn::NnProperty &property,
                                const nn::NnVerifyOptions &options,
                                const std::vector<nn::NnVerifyGuide> *guides = nullptr,
