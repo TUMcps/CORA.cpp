@@ -96,11 +96,13 @@ void aux_violated(const std::string &name, const std::vector<Spec> &specs, doubl
     std::vector<std::vector<lean::VerifyZonotopeGridStep>> passes;
     for (const std::vector<VerifyGridStep> &grid : trace.passes) {
         passes.emplace_back();
+        passes.back().reserve(grid.size());
         for (const VerifyGridStep &g : grid) {
             passes.back().push_back({g.dt, g.full, g.budget});
         }
     }
     std::vector<lean::VerifyZonotopeWitness> witnesses;
+    witnesses.reserve(trace.witnesses.size());
     for (const VerifyZonoWitness &w : trace.witnesses) {
         witnesses.push_back({int64_t(w.spec), w.t, Tensor::from_data(w.b, {int64_t(w.b.size()), 1}),
                              Tensor::from_data(w.beta, {int64_t(w.beta.size()), 1})});

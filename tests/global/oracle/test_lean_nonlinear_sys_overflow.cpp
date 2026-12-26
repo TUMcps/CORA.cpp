@@ -20,6 +20,7 @@
 #include "cora/sets/zonotope/zonotope.h"
 #include "dynamics/nonlinear_sys/overflow_testing.h"
 #include "oracle_testing.h"
+#include "testing.h"
 
 #include <optional>
 #include <string>

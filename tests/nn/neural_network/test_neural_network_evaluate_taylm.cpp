@@ -39,6 +39,7 @@
 #include <array>
 #include <cmath>
 #include <cstddef>
+#include <cstdint>
 #include <limits>
 #include <random>
 #include <string>
@@ -244,7 +245,7 @@ void order_two(const std::string &b) {
 void error_not_a_number(const std::string &b) {
     const double inf = std::numeric_limits<double>::infinity();
     // the cells refuse such a range, where they do not the error is no finite number
-    const auto bounds_nothing = [inf](Activation a, double l, double u) {
+    const auto bounds_nothing = [](Activation a, double l, double u) {
         try {
             return !std::isfinite(priv_approx_error(a, {0.5, 0.0}, l, u).d);
         } catch (const Error &e) {

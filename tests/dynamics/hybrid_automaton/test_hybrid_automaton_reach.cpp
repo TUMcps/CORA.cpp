@@ -38,6 +38,7 @@
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/dynamics/algorithms.h"
+#include "cora/dynamics/dynamics/algorithms/algorithm.h"
 #include "cora/dynamics/dynamics/algorithms/common_options.h"
 #include "cora/dynamics/dynamics/algorithms/flow.h"
 #include "cora/dynamics/dynamics/algorithms/steps.h"

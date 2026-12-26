@@ -259,7 +259,7 @@ void aux_verify(const std::string &name, const Tensor &A, const std::optional<Te
         const lean::VerifySupportRun before = lean::LinearSys(A, B, C).verify_support_func(
             R0.center().expand_dims(-1), R0.generators().matrix_transpose(),
             Tensor::from_data(Cs, {S, p}), Tensor::from_data(d, {S, 1}), t_final,
-            numerics::kMinTimeStep, static_cast<int64_t>(plain.size()), U, {}, grid, true, windows);
+            numerics::kMinTimeStep, static_cast<int>(plain.size()), U, {}, grid, true, windows);
         aux_same_passes(name + " unweighted", plain, before.trace);
     }
     // the verdict and the passes

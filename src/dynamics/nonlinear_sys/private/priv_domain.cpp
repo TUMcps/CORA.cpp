@@ -14,6 +14,7 @@
 
 #include "dynamics/nonlinear_sys/private/priv_domain.h"
 
+#include "cora/dynamics/dynamics/cont_dynamics.h"
 #include "cora/dynamics/nonlinear_sys/nonlinear_sys.h"
 #include "cora/global/error.h"
 #include "cora/global/expr.h"
