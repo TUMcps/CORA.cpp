@@ -25,7 +25,7 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       03-November-2026
-// Last update:   08-December-2026
+// Last update:   26-December-2026
 // Reviewed:      ---
 
 // CORA.cpp only: the tensor form of withinTol, which MATLAB gets by vectorization
@@ -58,6 +58,27 @@ Tensor within_tol(const Tensor &a, const Tensor &b, Tol tol) {
     const Tensor relative = difference.divide(a.abs().minimum(b.abs()));
     // 4. within the bound absolutely or relatively, or equal (also the equal infinities)
     return difference.less_equal(bound).maximum(relative.less_equal(bound)).maximum(a.equal(b));
+}
+
+Tensor within_distance(const Tensor &a, const Tensor &b, Tol tol) {
+    // check inputs
+    InputChecks checks;
+    if (checks.on()) {
+        check_tol(tol, a.dtype());
+    }
+
+    // 1. the tolerance
+    const double t = resolve_tol(tol, a.dtype());
+    // 2. a tol of rounding size is the comparison of numbers
+    if (distance_beyond_rounding(t) == 0) {
+        return within_tol(a, b, t);
+    }
+    // 3. the absolute difference
+    const Tensor difference = (a - b).abs();
+    // 4. how far the smaller value allows them to lie apart
+    const Tensor reach = outside_reach(t, a.abs().minimum(b.abs()));
+    // 5. within that and finite, or equal (also the equal infinities)
+    return difference.less_equal(reach).multiply(difference.isfinite()).maximum(a.equal(b));
 }
 
 } // namespace cora
