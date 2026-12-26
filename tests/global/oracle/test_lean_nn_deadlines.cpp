@@ -2,7 +2,7 @@
 //
 // Under a clock that moves one second per read (step_clock.h), on lean. The ascent of CROWN's
 // slopes on a chain of ReLUs with its own deadline or the net's at every read, bit for bit against
-// CORALean: the best bound after the steps that ended, and none where the net's deadline comes in
+// the oracle: the best bound after the steps that ended, and none where the net's deadline comes in
 // the first pass. NeuralNetwork::verify by every search with the timeout at every read: the verdict
 // is the oracle's or "unknown". The clock reaches a deadline d at the read d; the same run with the
 // deadline d - 1/2, which no read shows, has the same result after the same number of reads (these
@@ -19,13 +19,14 @@
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
+#if defined(__linux__)
+
 #include "cora/global/error.h"
 #include "cora/global/json.h"
 #include "cora/global/oracle/neural_network.h"
 #include "cora/global/oracle/request.h"
 #include "cora/global/tensor/tensor.h"
 #include "cora/global/tensor/tolerance.h"
-#include "cora/nn/neural_network/neural_network.h"
 #include "cora/nn/neural_network/verify.h"
 #include "nn/neural_network/private/priv_zono_batch.h"
 #include "nn_verify_testing.h"
@@ -41,8 +42,6 @@
 #include <map>
 #include <string>
 #include <vector>
-
-#if defined(__linux__)
 
 using namespace cora;
 using namespace cora::nn;
@@ -91,6 +90,7 @@ std::vector<Tensor> aux_ascents(const NeuralNetwork &nn, const ZonoPropagation &
                                            {"x", lean::Tensor(x.matrix_transpose())},
                                            {"r", lean::Tensor(r.matrix_transpose())},
                                            {"C", lean::Tensor(rows)}};
+    // the steps on the slopes are the oracle's own
     std::vector<lean::Operand> args = start;
     args.insert(args.end(), {{"steps", steps},
                              {"step", kStep},
@@ -106,6 +106,7 @@ std::vector<Tensor> aux_ascents(const NeuralNetwork &nn, const ZonoPropagation &
     // a row's bound after each step, and the best so far
     for (int64_t t = 0; t < steps; ++t) {
         std::vector<double> at;
+        at.reserve(theirs.size());
         for (const Json &row : theirs) {
             at.push_back(lean::Reply(dtype, row.items[std::size_t(t)]).get<double>("lower"));
         }
@@ -133,6 +134,7 @@ void aux_check_ascent(oracle::Random &rnd) {
     const std::vector<Tensor> best = aux_ascents(nn, out, x, r, rows, kSteps);
     test::check(best[0].data() != best[1].data() && best[1].data() != best[2].data(),
                 "each step moves the bound");
+    // an ascent under both deadlines, and how it ended
     const auto ascent = [&](int64_t steps, double net_deadline, double deadline) {
         End end;
         net.deadline = net_deadline;
@@ -216,6 +218,7 @@ void aux_check_timeouts(const std::string &what, const NeuralNetwork &nn, const 
     const std::string status = run(5000, reads).status;
     test::check(status == oracle, what + ": the verdict " + status + " is the oracle's " + oracle);
     test::check(reads < 2000, what + ": the search ends long before the deadline");
+    // the timeout at each of these reads
     int open = 0;
     for (int64_t d = 1; d <= std::min<int64_t>(reads, 2000); ++d) {
         int64_t at_read = 0, before = 0;
@@ -353,6 +356,7 @@ void aux_check_table_rows(oracle::Random &rnd) {
     }
     bounds.l.emplace_back();
     bounds.u.emplace_back();
+    // the entries of the layers, and the clock's reads of a table
     int64_t entries = 9;
     for (const Layer &layer : nn.pairs().layers) {
         entries += layer.outputs() + layer.work();
@@ -487,6 +491,7 @@ int main() {
         test::check(first == 1 && second == 2 && clock.reads() == 2,
                     "the library reads the clock of the test");
     }
+    // the bounds, then the searches
     oracle::run("neuralNetwork.backwardBound", [&](oracle::Random &rnd) {
         if (oracle::pass() == "lean") {
             aux_check_ascent(rnd);

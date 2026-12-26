@@ -22,11 +22,12 @@
 #include "cora/global/oracle/request.h"
 #include "cora/global/oracle/zonotope.h"
 #include "cora/global/tensor/tolerance.h"
+#include "cora/nn/layer/layer.h"
+#include "nn/neural_network/private/priv_zono_batch.h"
 #include "nn_verify_testing.h"
 #include "oracle_testing.h"
 #include "testing.h"
 
-#include <algorithm>
 #include <cmath>
 #include <cstddef>
 #include <cstdint>

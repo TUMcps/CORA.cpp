@@ -19,8 +19,10 @@
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
+#include "cora/global/oracle/neural_network.h"
 #include "cora/global/tensor/tensor.h"
 #include "cora/nn/layer/layer.h"
+#include "cora/nn/neural_network/verify.h"
 #include "nn_verify_testing.h"
 #include "oracle_testing.h"
 #include "testing.h"
@@ -35,6 +37,7 @@
 #include <limits>
 #include <map>
 #include <string>
+#include <type_traits>
 #include <vector>
 
 using namespace cora;
@@ -350,6 +353,7 @@ void aux_check_naive_near(oracle::Random &rnd) {
     p.lo = p.lo - Tensor({{0.5, 0, 0}});
     p.hi = p.hi + Tensor({{0.5, 0, 0}});
     aux_offset(p, aux_least_row(rnd, near, p) - 0.1);
+    // one split of one input, the oracle's margin alone out of reach
     for (const int64_t pieces : {2, 4}) {
         NnVerifyOptions o = aux_options();
         o.input_split_heuristic = "input-radius";
@@ -423,10 +427,9 @@ void aux_check_kept(oracle::Random &rnd) {
 }
 
 /// Which step's slopes the root keeps, read from the order of the splits, the largest error of the
-/// lines first. Two ReLUs of x1 in [-1, 1] and x2 in [-3/4, 3/4]: the first has the larger error at
-/// the chords, the second after a step on its slope, which only a row of the second output asks
-/// for.
+/// lines first: of two ReLUs the first has the larger one at the chords, the second after a step.
 void aux_check_kept_ties() {
+    // x1 in [-1, 1], x2 in [-3/4, 3/4]; only a row of the second output asks for the step
     const std::vector<Layer> layers = {
         {Tensor({{1, 0}, {0, 1}, {0.5, 0}}), Tensor({0, 0, 1})},
         {Tensor({{1, 0, 0}, {0, 1, 0}, {0, 0, 1}}), Tensor({0, 0, 0})}};
@@ -643,6 +646,7 @@ int main() {
             test::run_case("the slopes that the root keeps", [&] { aux_check_kept(rnd); });
             test::run_case("steps with the same bound", aux_check_kept_ties);
             test::run_case("the slots of the root", [&] { aux_check_root_slots(rnd); });
+            // the sets that the optimization takes, special networks and the attack
             test::run_case("the near sets", aux_check_gap);
             test::run_case("no ReLU", [&] { aux_check_no_relu(rnd); });
             test::run_case("bounds of 0", [&] {

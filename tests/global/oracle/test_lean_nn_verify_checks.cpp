@@ -18,11 +18,6 @@
 
 #include "cora/global/oracle/neural_network.h"
 #include "cora/global/tensor/tensor.h"
-#include "cora/nn/neural_network/neural_network.h"
-#include "cora/nn/neural_network/nn_results.h"
-#include "cora/nn/neural_network/options/nn_verify_options.h"
-#include "cora/nn/neural_network/verify.h"
-#include "nn/neural_network/private/priv_verify.h"
 #include "nn_verify_testing.h"
 #include "oracle_testing.h"
 #include "testing.h"
@@ -231,6 +226,7 @@ void aux_check_margin(oracle::Random &rnd) {
             priv_trace_guides(&steps);
             nn.verify(p, 1e6, crown);
             priv_trace_guides(nullptr);
+            // the margin at each of the oracle's bounds
             const lean::NnCrownBabRun run = lean::verify_crown_bab(nn, p, crown, &steps);
             for (const NnVerifyGuide &search : run.searches) {
                 std::vector<double> bounds = search.root;

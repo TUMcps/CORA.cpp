@@ -189,7 +189,7 @@ bool throws(F f) {
 /// Runs a test case, which must end without an error: one that leaves it is a failed check with the
 /// case's name and the error on one line.
 template <class F>
-void run_case(const std::string &what, F f) {
+void run_case(const std::string &what, const F &f) {
     try {
         f();
     } catch (const std::exception &e) {

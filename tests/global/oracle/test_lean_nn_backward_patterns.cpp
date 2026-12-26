@@ -293,6 +293,7 @@ int aux_check_steps(const std::string &what, const Chain &c, int64_t steps) {
         for (int64_t t = 1; t <= steps; ++t) {
             pass(&g);
             priv_adam_slopes(alpha, m1, m2, g, t, kStep);
+            // the bound after the step, set by set and row by row
             const Tensor bound = pass(nullptr);
             moved += int(bound.not_equal(before).sum().item());
             before = bound;
@@ -419,6 +420,7 @@ void aux_check_slopes(oracle::Random &rnd, const Chain &c) {
                 priv_backward_lower(c.out, c.net, Tensor(), c.x, c.r, c.rows, &list).squeeze(0)),
             aux_zero(aux_lower(c, 0, false, c.rows, given)));
     }
+    // a list of slopes per row: the oracle bounds each row by itself
     for (const std::vector<Tensor> &list : aux_lists(row_alpha)) {
         ZonoBackward opt;
         opt.row_alpha = &list;
@@ -433,6 +435,7 @@ void aux_check_slopes(oracle::Random &rnd, const Chain &c) {
                           aux_zero(aux_lower(c, 0, false, c.rows.slice(0, i, i + 1), given)));
         }
     }
+    // a list of bounds: the record's where it has none
     const std::vector<std::vector<Tensor>> lower = aux_lists(bounds.l), upper = aux_lists(bounds.u);
     for (std::size_t v = 0; v < lower.size(); ++v) {
         const ZonoBounds list{lower[v], upper[v]};
@@ -488,6 +491,7 @@ void aux_check_signs(const Chain &c) {
             }
             const ZonoLayerRecord &rec = c.out.layers[at++];
             const Tensor s = aux_entry(signs, k);
+            // a split neuron is on one side of zero
             if (s.defined()) {
                 const Tensor l = rec.l.squeeze(0), u = rec.u.squeeze(0), zero = l.zeros_like();
                 given.l[k] = Tensor::where(s.less(zero), zero, l);
@@ -679,6 +683,7 @@ int main() {
                 aux_check_deadline(c);
             });
         }
+        // the products: the mixes of their planes, and their roots
         for (const std::string kinds : {"pp", "prp", "ipi"}) {
             test::run_case("the mixes of " + kinds,
                            [&] { aux_check_mixes(rnd, aux_chain(rnd, kinds, 1)); });

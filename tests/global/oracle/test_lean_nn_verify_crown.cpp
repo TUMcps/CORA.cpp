@@ -24,16 +24,18 @@
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
+#include "cora/global/oracle/neural_network.h"
 #include "cora/nn/layer/layer.h"
+#include "nn/neural_network/private/priv_zono_batch.h"
 #include "nn_verify_testing.h"
 #include "oracle_testing.h"
 #include "testing.h"
 
-#include <algorithm>
 #include <cstddef>
 #include <cstdint>
 #include <limits>
 #include <map>
+#include <memory>
 #include <string>
 #include <utility>
 #include <vector>
@@ -336,8 +338,8 @@ void aux_check_search_dtype(oracle::Random &rnd) {
     }
 }
 
-/// The search's copies: a network's maps of its residuals, and every bound, in the search's dtype
-/// (a dtype has no oracle number), and the search on them with every node's bound the oracle's.
+/// The search's copy of a network's maps of its residuals in the search's dtype (a dtype has no
+/// oracle number), and the search on it with every node's bound the oracle's.
 void aux_check_copies(oracle::Random &rnd) {
     std::vector<Layer> layers = {{rnd.matrix(3, 3), rnd.point(3)},
                                  {rnd.matrix(3, 3), rnd.point(3)}};
@@ -361,10 +363,13 @@ void aux_check_copies(oracle::Random &rnd) {
     o.dtype = DType::float32;
     o.crown_bab_search = true;
     o.verified_margin = 1e3; // no bound closes a node
-    std::vector<NnLayerBounds> starts;
-    aux_check_guided_run("the copies", nn, p, o, &starts);
-    // the bounds of that search, copied
-    const ZonoBounds bounds{starts.at(0).l, starts.at(0).u};
+    aux_check_guided_run("the copies", nn, p, o);
+}
+
+/// The copies of bounds in the search's dtype, before any search reads them (a dtype has no oracle
+/// number; the searches behind compare their bounds).
+void aux_check_bounds_copy() {
+    const ZonoBounds bounds{{Tensor({{-1.0, -0.5}})}, {Tensor({{1.0, 0.25}})}};
     const ZonoBounds narrow = priv_bounds_to(bounds, DType::float32);
     test::check(narrow.l[0].dtype() == DType::float32 && narrow.u[0].dtype() == DType::float32,
                 "the bounds in the search's dtype");
@@ -391,6 +396,7 @@ int main() {
             aux_check_polytopes(rnd);
             aux_check_empty_side();
         } else {
+            aux_check_bounds_copy();
             aux_check_search_dtype(rnd);
             aux_check_copies(rnd);
         }

@@ -1,7 +1,7 @@
 // nn_verify_testing - the networks, properties and the comparison of the verify oracle tests
 //
-// relu-bab's bound of a node is that of its best row, the only one that decides the verdict: a
-// change in another row is not seen.
+// relu-bab's bound of a node is its best row's, so a change in another row is not seen. Without a
+// guide CORALean splits by the last step, CORA.cpp by the best: 17 searches of verify_crown differ.
 //
 // Syntax:
 //           NeuralNetwork nn = aux_net(rnd, {2, 8, 8, 3}, 0.6);
@@ -436,10 +436,9 @@ Tensor aux_plain(const Tensor &t) { return t + 0.0; }
 }
 
 /// CORA.cpp's crown-bab, its steps in any dtype, against the oracle's nodes at its slopes: the
-/// verdict, the layers' bounds (into `starts`), the roots and the nodes, up to the pass's rounding.
+/// verdict, the layers' bounds, the roots and the nodes, up to the pass's rounding.
 [[maybe_unused]] void aux_check_guided_run(const std::string &what, const NeuralNetwork &nn,
-                                           const NnProperty &p, const NnVerifyOptions &o,
-                                           std::vector<NnLayerBounds> *starts = nullptr) {
+                                           const NnProperty &p, const NnVerifyOptions &o) {
     std::vector<NnVerifyGuide> guides;
     std::vector<NnLayerBounds> layers;
     priv_trace_guides(&guides);
@@ -467,9 +466,6 @@ Tensor aux_plain(const Tensor &t) { return t + 0.0; }
     test::check(mine.status == theirs.status ||
                     (theirs.status == "unknown" && mine.status == "sat"),
                 what + ": the verdict " + mine.status + " is the oracle's " + theirs.status);
-    if (starts) {
-        *starts = layers;
-    }
 }
 
 /// The bounds of the roots against those of the oracle's own steps on the slopes: `own` is a run
@@ -478,10 +474,7 @@ Tensor aux_plain(const Tensor &t) { return t + 0.0; }
                                           const std::vector<NnVerifyGuide> &mine,
                                           const lean::NnCrownBabRun &own) {
     test::check(mine.size() == own.searches.size(), what + ": the searches of the oracle's steps");
-    // The roots only. CORALean takes the slopes, multipliers and splits of a run as an input (its
-    // guide), with which every node is compared (aux_check_searches). Without it CORALean takes
-    // corners and split scores at the last step, CORA.cpp at the best one: 17 searches of
-    // test_lean_nn_verify_crown (13 on affine forms, 4 by CROWN) then split other neurons.
+    // the roots only: without a guide the oracle's nodes can split other neurons (file description)
     for (std::size_t i = 0; i < std::min(mine.size(), own.searches.size()); ++i) {
         const std::vector<double> &a = mine[i].root, &b = own.searches[i].root;
         const std::string at = what + ": the root of search " + std::to_string(i);
@@ -538,6 +531,7 @@ Tensor aux_plain(const Tensor &t) { return t + 0.0; }
     test::check(mine.status == theirs.status ||
                     (theirs.status == "unknown" && mine.status == "sat"),
                 what + ": the verdict " + mine.status + " is the oracle's " + theirs.status);
+    // the counterexample and its output
     if (mine.status == "sat" && theirs.status == "sat") {
         const auto n = int64_t(mine.x.size()), m = int64_t(mine.y.size());
         oracle::check(what + " x", aux_plain(Tensor::like(p.lo, mine.x, {n})), theirs.x);

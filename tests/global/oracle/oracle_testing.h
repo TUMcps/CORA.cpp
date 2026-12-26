@@ -305,10 +305,11 @@ class Watchdog {
         : thread_([this, what, limit] {
               std::unique_lock<std::mutex> lock(mutex_);
               if (!ended_.wait_for(lock, std::chrono::seconds(limit), [this] { return done_; })) {
-                  std::cerr << "FAIL: " << what << ": does not end" << std::endl;
+                  std::cerr << "FAIL: " << what << ": does not end\n";
                   std::_Exit(1);
               }
           }) {}
+    // the case ended in time
     ~Watchdog() {
         {
             const std::lock_guard<std::mutex> lock(mutex_);

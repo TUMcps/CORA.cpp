@@ -21,11 +21,14 @@
 
 #include "cora/global/tensor/tensor.h"
 #include "cora/nn/layer/layer.h"
+#include "nn/neural_network/private/priv_verify.h"
 #include "nn_verify_testing.h"
 #include "oracle_testing.h"
 #include "testing.h"
 
 #include <algorithm>
+#include <cmath>
+#include <cstddef>
 #include <cstdint>
 #include <limits>
 #include <map>
@@ -647,6 +650,7 @@ void aux_check_affine(oracle::Random &rnd) {
         p.poly_case = {0, 0, 0, 0};
         p.A = Tensor::concat({one.A, one.A, one.A * 0.5, one.A}, 0);
         p.b = Tensor({{far, INFINITY}, {far, far}, {far, INFINITY}, {far, INFINITY}});
+        // the memory ends at each place that the affine forms need, or at none
         NnVerifyOptions o = aux_crown_options();
         o.affine_bab = true;
         NnVerifyOptions alone = o;
@@ -654,11 +658,11 @@ void aux_check_affine(oracle::Random &rnd) {
         for (const std::string site :
              {"", "affine_bab_slopes", "affine_bab_table", "crown_bab_roots"}) {
             const bool affine = site.empty() || site == "crown_bab_roots";
-            priv_inject_oom(site.c_str(), 0, site.empty() ? 0 : 1);
+            priv_inject_oom(site, 0, site.empty() ? 0 : 1);
             const NnVerifyResult r =
                 aux_check_crown_run("polytopes of one row and two, out of memory at '" + site + "'",
                                     nn, p, o, seen, affine ? &o : &alone);
-            priv_inject_oom(site.c_str(), 0, 0);
+            priv_inject_oom(site, 0, 0);
             ran[site] += aux_stat(r, affine ? "affine_bab_verified" : "fallback_affine_oom") > 0;
             // the polytope of two rows has no affine form (the check has no oracle number)
             two_rows += site.empty() && aux_stat(r, "fallback_affine_inapplicable") == 1;
@@ -747,6 +751,7 @@ int main() {
             test::run_case("smaller batches", [&] { aux_check_back_off(rnd); });
         }
     });
+    // the searches over the ReLU splits
     oracle::run("neuralNetwork.verifyCrownBab", [&](oracle::Random &rnd) {
         if (oracle::pass() == "lean") {
             test::run_case("a pass", [&] { aux_check_pass(rnd); });
