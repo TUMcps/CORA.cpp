@@ -11,7 +11,7 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Claude Sonnet 5.6
 // Written:       16-December-2026
-// Last update:   22-December-2026
+// Last update:   25-December-2026
 // Reviewed:      ---
 
 // ORACLE: contSet/@polytope/representsa_.m
@@ -98,6 +98,13 @@ void aux_programs(Random &rnd, const PolytopeCase &c) {
         aux_support(priv_support(c.H, directions[i], true), theirs.supports[i].upper, true, theirs);
         aux_support(priv_support(c.H, directions[i], false), theirs.supports[i].lower, false,
                     theirs);
+    }
+    // the public support function of halfspaces is the value of that program
+    for (std::size_t i = 0; i < directions.size() && !(c.H.A.empty() && c.H.Ae.empty()); ++i) {
+        const Tensor d = Tensor::from_data(directions[i], {int64_t(c.H.n)});
+        test::check(aux_polytope(c.H).support_function(d).item() ==
+                        priv_support(c.H, directions[i], true).value,
+                    "polytope programs: the support function");
     }
     check(priv_is_empty(c.H), theirs.is_empty == true);
     // the public question; a set without rows is R^n

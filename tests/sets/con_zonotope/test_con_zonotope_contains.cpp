@@ -67,6 +67,15 @@ void contains_known(const std::string &b) {
           b + ": a zonotope in a square");
     check(square.contains(vec({1.0 + 1e-9, 0.0}), "exact", 1e-6), b + ": a tolerance admits it");
     check(!square.contains(vec({1.001, 0.0})), b + ": and the default tolerance does not");
+    // a tolerance counts once: {x = beta, beta1 = beta2} is flat, and its row stays exact
+    const ConZonotope diagonal(vec({0.0, 0.0}), Tensor({{1.0, 0.0}, {0.0, 1.0}}),
+                               Tensor({{1.0, -1.0}}), vec({0.0}));
+    check(diagonal.contains(vec({0.08, -0.08}), "exact", 0.1) &&
+              diagonal.contains(vec({1.08, 1.08}), "exact", 0.1),
+          b + ": a flat set holds the points within tol");
+    check(!diagonal.contains(vec({0.12, -0.12}), "exact", 0.1) &&
+              !diagonal.contains(vec({1.12, 1.12}), "exact", 0.1),
+          b + ": and no point farther out");
     // a set that is a point: the points within tol
     const ConZonotope point(vec({2.0, 3.0}), Tensor({{0.0, 0.0}}));
     check(point.contains(vec({2.0, 3.0 + 1e-10}), "exact", 1e-8) &&

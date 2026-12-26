@@ -1,11 +1,12 @@
 // vertices - the vertices of a zonotope, exactly
 //
 // In the plane the generators, turned into the upper half-plane and sorted by angle, are the edges
-// of the walk from c - sum(g), parallel ones merged: the corners counter-clockwise, each once. In
+// of the walk from c - sum(g): the corners counter-clockwise, parallel generators (kept in their
+// order) leaving points on an edge. In
 // space every pair of generators that are not parallel spans two faces, whose corners are found in
 // their planes. In any other dimension the sum grows by one generator at a time and keeps only its
-// extreme points (Polytope::vertices). Only generators that are zero are dropped, and in the plane
-// only exactly parallel ones are merged, so that the hull misses no point of the set. The members
+// extreme points (Polytope::vertices). Only generators that are zero are dropped, so that the hull
+// misses no point of the set. The members
 // of a batch with fewer vertices repeat their last (ContSet::vertices).
 //
 // Syntax:
@@ -19,9 +20,9 @@
 //
 // See also: ContSet::vertices, Polytope::vertices, Interval::vertices
 
-// Authors:       Claude Opus 5.5
+// Authors:       Claude Opus 5.5, Claude Sonnet 5.6
 // Written:       02-November-2026
-// Last update:   24-December-2026
+// Last update:   25-December-2026
 // Reviewed:      ---
 
 // CORA authors: Matthias Althoff, Niklas Kochdumper, Daniel Heß
@@ -40,6 +41,8 @@
 #include <cmath>
 #include <cstddef>
 #include <cstdint>
+#include <numeric>
+#include <utility>
 #include <vector>
 
 namespace cora::sets {
@@ -74,21 +77,19 @@ Outline aux_polygon(const double *c, const double *G, int64_t m) {
     if (g.empty()) {
         return {{c[0], c[1]}};
     }
-    // by angle, decided exactly: a comes first if b lies to its left
-    std::sort(g.begin(), g.end(),
-              [](const Point &a, const Point &b) { return aux_turn(a, b) > 0; });
-    // Parallel generators point the same way here and act as their sum: no repeated corners.
-    std::vector<Point> merged = {g[0]};
-    for (std::size_t i = 1; i < g.size(); ++i) {
-        Point &last = merged.back();
-        // (equal directions are neighbors in the sorted list; the sum itself may be rounded)
-        if (aux_turn(g[i - 1], g[i]) == 0) {
-            last = {last[0] + g[i][0], last[1] + g[i][1]};
-        } else {
-            merged.push_back(g[i]);
-        }
+    // by angle, decided exactly (a first if b lies to its left); parallel ones keep their order
+    std::vector<std::size_t> order(g.size());
+    std::iota(order.begin(), order.end(), std::size_t{0});
+    std::sort(order.begin(), order.end(), [&g](std::size_t i, std::size_t j) {
+        const int turn = aux_turn(g[i], g[j]);
+        return turn > 0 || (turn == 0 && i < j);
+    });
+    std::vector<Point> sorted;
+    sorted.reserve(g.size());
+    for (const std::size_t i : order) {
+        sorted.push_back(g[i]);
     }
-    g = merged;
+    g = std::move(sorted);
     // a corner summed in this order: c + (s_0 g_0 + (... + (s_(h-1) g_(h-1) + 0)))
     const auto corner = [&](std::size_t stop, double before) {
         Point v = {0.0, 0.0};

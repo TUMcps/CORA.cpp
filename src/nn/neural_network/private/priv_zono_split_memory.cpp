@@ -45,11 +45,14 @@ std::pair<Tensor, Tensor> aux_split_masks(int64_t first_id, const Tensor &l, con
     return {lower, upper};
 }
 
+/// No neuron is held on a side.
+bool aux_unsplit(const Tensor &splits) { return !splits.defined() || splits.shape()[1] == 0; }
+
 /// The clamped bounds and their partial derivatives (priv_clamp_jacobian).
 ClampJacobian aux_clamp_jacobian(int64_t first_id, const Tensor &l, const Tensor &u,
                                  const Tensor &splits) {
     const Tensor zero = l.zeros_like(), one = l.ones_like(), none = one.negative();
-    if (!splits.defined() || splits.shape()[1] == 0) {
+    if (aux_unsplit(splits)) {
         return {l, u, one, zero, zero, one};
     }
     const auto [lower, upper] = aux_split_masks(first_id, l, splits);
@@ -102,10 +105,15 @@ ClampJacobian priv_clamp_jacobian(int64_t first_id, const Tensor &l, const Tenso
 
 std::pair<Tensor, Tensor> ZonoNet::clamp(int64_t first_id, const Tensor &l, const Tensor &u,
                                          const Tensor &splits) const {
-    // 1. the clamped bounds: held at least 0 the identity's line, at most 0 the zero line
+    // 1. no split: the bounds as they are
+    if (aux_unsplit(splits)) {
+        return {l, u};
+    }
+
+    // 2. the clamped bounds: held at least 0 the identity's line, at most 0 the zero line
     const ClampJacobian held = aux_clamp_jacobian(first_id, l, u, splits);
 
-    // 2. the bounds alone
+    // 3. the bounds alone
     return {held.lc, held.uc};
 }
 

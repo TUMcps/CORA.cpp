@@ -597,10 +597,11 @@ oracle tests (`test_lean_conversions`, `test_lean_interval_project_vertices`), b
 
 The powers of a neuron and the layer of order k are served (`polyZonotope.evalPowers`, the layer
 `poly` of `nnLayer.evaluatePolyZonotope`, PR "oracle/order-k") and tested bit for bit by
-`test_lean_nn_order_k`, so `evaluatePolyZonotopeNeuron` is `oracle`. Still not formalized, so still
-oracle debt: the fits of order k (`regression`, `ridgeregression`, `bernstein`, `taylor`, `bounds`,
-`throw-catch`) and their errors (`minMaxDiffOrder`), which the oracle takes as data from CORA.cpp
-(row `nnActivationLayer`, `property`); `reducePolyZono` (the reduction at `num_generators`, with the
+`test_lean_nn_order_k`, so `evaluatePolyZonotopeNeuron` is `oracle`. The errors of the fits of relu,
+sigmoid and tanh are served too (`nnLayer.polyError`, `polyErrorFit`, sound for any fit in outward arithmetic; CORA.cpp evaluates it at
+nearest). Still not
+formalized, so still oracle debt: the errors of the other activations' fits (`minMaxDiffOrder`), which
+the oracle takes as data from CORA.cpp (row `nnActivationLayer`, `property`); `reducePolyZono` (the reduction at `num_generators`, with the
 shift `g / 2` of an all-even generator); CORA's `refine` (CORALean has `Schedule.refineLayer`) and
 `getRefinableLayers`.
 
@@ -958,6 +959,42 @@ and 1 rows are unchanged. Not served: sigmoid and tanh in `findRegionPolys` (the
 |---|---|---|
 | `neuralNetwork.initWeights` | `layers`, `method` `shi`, `which`, `normals` (per layer the `m n` standard normals) | `layers` |
 | `nnLayer.findRegionPolys` | `activation` (`relu`), `tol`, `order`, `lMax`, `uMax` | `regions` (`l`, `u`, `p`, `d`) |
+
+### The slope steps with fewer slots than neurons (nn/case-tests)
+
+`neuralNetwork.verifyZonotack` refuses the `alpha_method` `zonotope` unless every neuron has a slot
+("needs every generator, its gradient reads them"). relu-bab's root has a slot per crossing neuron,
+so its slope steps (`relu_bab_alpha_iterations` above 0, which no preset sets) are compared only where
+every neuron crosses. Without steps the root is compared with the check at the same number of slots
+(`test_lean_nn_verify_settings`).
+
+| op | request fields | reply |
+|---|---|---|
+| `neuralNetwork.verifyZonotack` with `alpha_method` `zonotope` | `num_approx_err` below the number of neurons, best one number per layer, `approx_error_order` `length` | as now, the gradient's terms of the errors without a slot from the interval center |
+
+### The dual certificate in verify's check (nn/case-tests)
+
+The bound itself is served (`conZonotope.dualBound`), the check that uses it is not: with
+`dual_certificate`, the check of `verify` takes for each row the dual bound under the split rows and
+the ReLU faces' rows. A run is compared only where that bound is the zonotope's, without a row or
+with multipliers at 0 (`test_lean_nn_verify_checks`).
+
+| op | request fields | reply |
+|---|---|---|
+| `neuralNetwork.verifyZonotack` with `dual_certificate` | `dual_relu_rows`, and per batch, set and row the multipliers `lambda` at which the steps ended | as now, `lower` the bound at `lambda` |
+
+### Two options of verify's refinement (nn/case-tests)
+
+`neuralNetwork.verifyZonotack` serves neither option, so no certificate test runs their lines
+(loop-1809; loop-1826 to loop-1829 and loop-1857 in `docs/coverage/mutations/nn.jsonl`). Both only
+choose the pieces and rows; a set is verified by its own bound.
+
+- `relu_constraint_faces` "triangle": for each chosen neuron with bounds `l < 0 < u` a third row
+  `ReLU(x) <= s x + o` with `s = u / (u - l)` and `o` the offset of the chord, beside `ReLU(x) >= 0`
+  and `ReLU(x) >= x`. Request: the field `relu_constraint_faces` ("cora", "triangle").
+- `neuron_split_position` "middle": the cuts of a neuron split at `-1 + 2 i / num_splits`
+  (`0 < i < num_splits`) of the half width around the middle of `[l, u]`, instead of the pieces of
+  `[l, 0]` and `[0, u]`. Request: the field `neuron_split_position` ("zero", "middle").
 
 ### Discrete-time nonlinear systems (port batch nlsdt)
 

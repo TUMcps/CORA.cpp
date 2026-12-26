@@ -11,7 +11,7 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       23-November-2026
-// Last update:   24-November-2026
+// Last update:   25-December-2026
 // Reviewed:      ---
 
 // CORA authors: Niklas Kochdumper, Tobias Ladner
@@ -29,6 +29,7 @@
 #include "cora/nn/layer/nonlinear/relu.h"
 #include "cora/nn/neural_network/neural_network.h"
 #include "cora/nn/neural_network/options/nn_options.h"
+#include "cora/sets/poly_zonotope/poly_zonotope.h"
 #include "cora/sets/taylm/taylm.h"
 #include "nn/neural_network/private/priv_activation_poly.h"
 #include "nn/neural_network/private/priv_layers.h"
@@ -38,6 +39,7 @@
 #include <array>
 #include <cmath>
 #include <cstddef>
+#include <cstdint>
 #include <limits>
 #include <random>
 #include <string>
@@ -237,6 +239,38 @@ void order_two(const std::string &b) {
           b + ": an overflowing interval falls back to the line");
 }
 
+/// An error that is not a number does not become a finite one: a polynomial over an interval up to
+/// inf (0 inf in Horner's scheme), and a layer of order 2 over such a range, whose errors are
+/// independent generators or new factors.
+void error_not_a_number(const std::string &b) {
+    const double inf = std::numeric_limits<double>::infinity();
+    // the cells refuse such a range, where they do not the error is no finite number
+    const auto bounds_nothing = [](Activation a, double l, double u) {
+        try {
+            return !std::isfinite(priv_approx_error(a, {0.5, 0.0}, l, u).d);
+        } catch (const Error &e) {
+            return e.id() == Error::out_of_float_range;
+        }
+    };
+    for (const Activation a : {Activation::relu, Activation::sigmoid, Activation::tanh}) {
+        check(bounds_nothing(a, -1.0, inf) && bounds_nothing(a, -inf, 1.0),
+              b + ": no finite error of a line over an unbounded interval");
+    }
+    // the first neuron's bounds overflow, the second one's do not
+    const PolyZonotope X(Tensor({0.0, 0.0}), Tensor({{1.5e308, 0.0}, {1.5e308, 1.0}}),
+                         Tensor::zeros({0, 2}), {{1, 0}, {0, 1}}, {1, 2});
+    const NeuralNetwork net({Linear(Tensor::eye(2), Tensor::zeros({2})), ReLU()});
+    for (const bool in_gi : {true, false}) {
+        NnOptions options{.poly_method = PolyMethod::singh};
+        options.orders = {{2, 2}};
+        options.add_approx_error_to_gi = in_gi;
+        const PolyZonotope Y = net.evaluate(X, options);
+        const int64_t mine = in_gi ? Y.independent_generators().shape()[0]
+                                   : Y.generators().shape()[0] - 3; // 3: the parabolas' own
+        check(mine == 2, b + ": the error that is not a number keeps its generator");
+    }
+}
+
 } // namespace
 
 
@@ -247,6 +281,7 @@ int main() {
         taylm(b);
         order_one(b);
         order_two(b);
+        error_not_a_number(b);
     });
     return test::finish("neuralNetwork evaluate on Taylor models");
 }

@@ -67,9 +67,9 @@ namespace {
 
 constexpr double kInfinity = std::numeric_limits<double>::infinity();
 
-/// The polynomial of the regression fit of the order over [l, u], with its error.
-PrivApprox aux_fit(Activation a, double l, double u, int order) {
-    return priv_approx_poly(a, l, u, order, PolyMethod::regression);
+/// The polynomial of the regression fit of the order over [l, u], with its error over `cells`.
+PrivApprox aux_fit(Activation a, double l, double u, int order, int cells) {
+    return priv_approx_poly(a, l, u, order, PolyMethod::regression, cells);
 }
 
 
@@ -100,7 +100,8 @@ void aux_check_inputs(const AnyLayer &layer, double tol, int order, double l_max
 
 /// The region from l upward: the upper end is halved until the fit of the order is within tol, then
 /// a lower order on the region, down to a constant, while it stays within tol.
-RegionPoly aux_region_from_below(Activation activation, double tol, int order, double l, double u) {
+RegionPoly aux_region_from_below(Activation activation, double tol, int order, double l, double u,
+                                 int cells) {
     double u_i = u, d = kInfinity;
     std::vector<double> p{0.0, 0.0};
     while (d > tol) {
@@ -112,13 +113,13 @@ RegionPoly aux_region_from_below(Activation activation, double tol, int order, d
                                                     std::to_string(u_i));
             }
         }
-        const PrivApprox fit = aux_fit(activation, l, u_i, order);
+        const PrivApprox fit = aux_fit(activation, l, u_i, order, cells);
         p = fit.coeffs;
         d = fit.d;
     }
     // a lower order while it stays within tol
     for (int o = order - 1; o >= 0; --o) {
-        const PrivApprox lower = aux_fit(activation, l, u_i, o);
+        const PrivApprox lower = aux_fit(activation, l, u_i, o, cells);
         if (lower.d >= tol) {
             break;
         }
@@ -129,7 +130,8 @@ RegionPoly aux_region_from_below(Activation activation, double tol, int order, d
 }
 
 /// The region up to u: the lower end is halved the same way.
-RegionPoly aux_region_from_above(Activation activation, double tol, int order, double l, double u) {
+RegionPoly aux_region_from_above(Activation activation, double tol, int order, double l, double u,
+                                 int cells) {
     double l_i = l, d = kInfinity;
     std::vector<double> p{0.0, 0.0};
     while (d > tol) {
@@ -142,8 +144,8 @@ RegionPoly aux_region_from_above(Activation activation, double tol, int order, d
             }
         }
         // the polynomial, then its error again (CORA calls computeApproxError on it)
-        const PrivApprox fit =
-            priv_approx_error(activation, aux_fit(activation, l_i, u, order).coeffs, l_i, u);
+        const PrivApprox fit = priv_approx_error(
+            activation, aux_fit(activation, l_i, u, order, cells).coeffs, l_i, u, cells);
         p = fit.coeffs;
         d = fit.d;
     }
@@ -154,13 +156,15 @@ RegionPoly aux_region_from_above(Activation activation, double tol, int order, d
 void aux_fill_regions(std::vector<RegionPoly> &regions, Activation activation, double tol,
                       int order, double l_max, double u_max) {
     double l = l_max, u = u_max;
+    // one count of cells for every fit of the call, as CORALean's findRegionPolys takes it
+    const int cells = priv_poly_cells(activation, order);
     while (l < u) {
-        regions.push_back(aux_region_from_below(activation, tol, order, l, u));
+        regions.push_back(aux_region_from_below(activation, tol, order, l, u, cells));
         l = regions.back().u;
         if (l == u) {
             break;
         }
-        regions.push_back(aux_region_from_above(activation, tol, order, l, u));
+        regions.push_back(aux_region_from_above(activation, tol, order, l, u, cells));
         u = regions.back().l;
     }
 }

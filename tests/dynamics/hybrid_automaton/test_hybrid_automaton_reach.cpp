@@ -9,9 +9,9 @@
 // written as a NonlinearSys. A flow of one's own runs in the location like the built-in one, on
 // every class of flow; the flows a location cannot take are refused.
 
-// Authors:       Claude Opus 5.5
+// Authors:       Claude Opus 5.5, Claude Opus 5.6
 // Written:       09-November-2026
-// Last update:   22-December-2026
+// Last update:   25-December-2026
 // Reviewed:      ---
 
 // CORA authors: Matthias Althoff, Mark Wetzlinger, Niklas Kochdumper, Stefan Liu
@@ -38,6 +38,7 @@
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/dynamics/algorithms.h"
+#include "cora/dynamics/dynamics/algorithms/algorithm.h"
 #include "cora/dynamics/dynamics/algorithms/common_options.h"
 #include "cora/dynamics/dynamics/algorithms/flow.h"
 #include "cora/dynamics/dynamics/algorithms/steps.h"
@@ -65,6 +66,8 @@
 #include <array>
 #include <cmath>
 #include <cstddef>
+#include <cstdint>
+#include <functional>
 #include <limits>
 #include <optional>
 #include <string>
@@ -495,6 +498,11 @@ void flows_of_every_class() {
     check(!aux_ball().reach(aux_drop(), early, {{high, {}}}).verified &&
               aux_ball().reach(aux_drop(), aux_alg(alg::ZonoGirard{}), {{high, {}}}).verified,
           "flows: a flow that ends before the horizon verifies nothing");
+    // also with an unsafe set that the location itself never checks: it lies outside the invariant
+    const Specification below =
+        Specification::unsafe_set(test::halfspace(column({1.0, 0.0}), -5.0));
+    check(!aux_ball().reach(aux_drop(), early, {{below, {}}}).verified,
+          "flows: a stopped run is not verified for an unsafe set outside the invariant");
 }
 
 /// What a location refuses of a flow: no steps for the class of the system, steps without sets
@@ -630,18 +638,8 @@ void checks_and_their_switch() {
               },
               Error::wrong_input_in_constructor),
           "constructor: a target that is no location");
-    // reach: the start location and the time horizon
+    // the algorithm against the automaton
     const alg::HybridStandard a = aux_alg(alg::ZonoGirard{});
-    HybridReachProblem p = aux_drop();
-    p.start_location = 1;
-    check(test::raises([&] { HA.reach(p, a); }, Error::wrong_value), "reach: start location");
-    p = aux_drop();
-    p.t_final = 0;
-    check(test::raises([&] { HA.reach(p, a); }, Error::wrong_value), "reach: t_final");
-    p = aux_drop();
-    p.input_set = {Zonotope(vec({0.0, 0.0}), Tensor::eye(2))};
-    check(test::raises([&] { HA.reach(p, a); }, Error::dimension_mismatch), "reach: input set");
-    // the algorithm and the specifications against the automaton
     alg::HybridStandard two = a;
     two.time_step = {0.1, 0.1};
     check(test::raises([&] { HA.reach(aux_drop(), two); }, Error::wrong_value),
@@ -654,17 +652,81 @@ void checks_and_their_switch() {
               [&] { HA.reach(aux_drop(), aux_alg(alg::NondetGuard{{}, alg::CutBox::fm, -1})); },
               Error::wrong_value),
           "reach: NondetGuard fm_passes is not negative");
-    check(test::raises(
-              [&] {
-                  HA.reach(
-                      aux_drop(), a,
-                      {{Specification::safe_set(test::halfspace(column({1.0, 0.0}), 5)), {2}}});
-              },
-              Error::wrong_value),
-          "reach: a specification of a location that is not there");
     const std::size_t on = HA.reach(aux_drop(), a).branches.size();
     ChecksScope off(false);
     check(HA.reach(aux_drop(), a).branches.size() == on, "reach: the same with the checks off");
+}
+
+/// An algorithm of one's own that only counts its runs.
+struct CountedReach {
+    int *runs = nullptr; ///< the count
+
+    static constexpr const char *name = "counted";
+    static auto fields() { return std::tuple<>(); }
+
+    HybridReachSet run(const HybridAutomaton & /*HA*/, const HybridReachProblem & /*problem*/,
+                       const std::vector<HybridSpecification> & /*specs*/) const {
+        ++*runs;
+        return {};
+    }
+};
+
+/// Every refusal of a problem that does not fit the automaton, by the algorithm of the library and
+/// by one's own, which the problem reaches unchecked with the checks off.
+void every_problem_is_checked() {
+    const HybridAutomaton HA = aux_ball();
+    const double inf = std::numeric_limits<double>::infinity();
+    const alg::HybridStandard a = aux_alg(alg::ZonoGirard{});
+    using Reach = HybridReachSet(const HybridAutomaton &, const HybridReachProblem &,
+                                 const std::vector<HybridSpecification> &);
+    int runs = 0;
+    const alg::Algorithm<Reach> own(CountedReach{&runs});
+    const Zonotope line(vec({1.0}), Tensor({{0.1}})), drop = *aux_drop().initial_set;
+    const Zonotope U(vec({0.0}), Tensor({{0.1}}));
+    using Change = std::function<void(HybridReachProblem &)>;
+    const std::vector<std::tuple<std::string, Error::Id, Change>> problems = {
+        // the initial set
+        {"no initial set", Error::wrong_value, [](auto &p) { p.initial_set.reset(); }},
+        {"two initial sets", Error::wrong_value,
+         [&](auto &p) { p.initial_poly_set = PolyZonotope(drop); }},
+        {"a zonotope of another dimension", Error::wrong_value,
+         [&](auto &p) { p.initial_set = line; }},
+        {"a batch of zonotopes", Error::wrong_value,
+         [&](auto &p) { p.initial_set = Zonotope::stack({drop, drop}); }},
+        {"a polynomial zonotope of another dimension", Error::wrong_value,
+         [&](auto &p) {
+             p.initial_set.reset();
+             p.initial_poly_set = PolyZonotope(line);
+         }},
+        {"a negative start location", Error::wrong_value, [](auto &p) { p.start_location = -1; }},
+        {"a start location past the last", Error::wrong_value,
+         [](auto &p) { p.start_location = 1; }},
+        // the horizon, then the inputs
+        {"an infinite end", Error::wrong_value, [&](auto &p) { p.t_final = inf; }},
+        {"an infinite start", Error::wrong_value, [&](auto &p) { p.t_start = -inf; }},
+        {"no end", Error::wrong_value, [](auto &p) { p.t_final = std::nan(""); }},
+        {"an end at the start", Error::wrong_value, [](auto &p) { p.t_start = p.t_final; }},
+        {"two input sets of one location", Error::wrong_value,
+         [&](auto &p) { p.input_set = {U, U}; }},
+        {"an input set of another dimension", Error::dimension_mismatch,
+         [&](auto &p) { p.input_set = {drop}; }},
+        {"a batch of input sets", Error::dimension_mismatch,
+         [&](auto &p) { p.input_set = {Zonotope::stack({U, U})}; }}};
+    for (const auto &[name, id, change] : problems) {
+        HybridReachProblem p = aux_drop();
+        change(p);
+        check(test::raises([&] { HA.reach(p, a); }, id), "problem: " + name);
+        check(test::raises([&] { HA.reach(p, own); }, id), "problem, one's own: " + name);
+        ChecksScope off(false);
+        HA.reach(p, own);
+    }
+    check(runs == int(problems.size()), "problem: only the unchecked runs reach one's own");
+    // a specification of a location before the first and past the last
+    const Specification low = Specification::safe_set(test::halfspace(column({1.0, 0.0}), 5));
+    for (const int64_t at : {-1, 1}) {
+        check(test::raises([&] { HA.reach(aux_drop(), a, {{low, {0, at}}}); }, Error::wrong_value),
+              "problem: a specification of the location " + std::to_string(at));
+    }
 }
 
 /// The overload by name is the call with the struct of that name, set by set; an unknown name is
@@ -731,6 +793,7 @@ int main() {
     sets_that_are_not_finite_are_refused();
     infinite_offsets_and_a_left_location_are_not_refused();
     checks_and_their_switch();
+    every_problem_is_checked();
     return test::finish("hybrid_automaton reach");
 }
 

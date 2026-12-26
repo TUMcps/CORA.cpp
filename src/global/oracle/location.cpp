@@ -17,9 +17,9 @@
 //
 // See also: request.h
 
-// Authors:       Claude Sonnet 5.5
+// Authors:       Claude Sonnet 5.5, Claude Opus 5.6
 // Written:       09-November-2026
-// Last update:   ---
+// Last update:   25-December-2026
 // Reviewed:      ---
 
 // CORA.cpp only: the wrapper of the oracle, CORA has no such class
@@ -27,9 +27,17 @@
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/global/oracle/location.h"
+#include "cora/dynamics/hybrid_automaton/algorithms/con_zonotope_guard.h"
+#include "cora/dynamics/hybrid_automaton/algorithms/cut_box.h"
+#include "cora/dynamics/hybrid_automaton/algorithms/enclose.h"
+#include "cora/dynamics/hybrid_automaton/algorithms/guard_intersect.h"
+#include "cora/dynamics/hybrid_automaton/algorithms/nondet_guard.h"
+#include "cora/dynamics/hybrid_automaton/region.h"
 #include "cora/dynamics/nonlinear_sys/nonlinear_sys.h"
+#include "cora/global/error.h"
 #include "cora/global/expr.h"
 #include "cora/global/json.h"
+#include "cora/global/oracle/con_zonotope.h"
 #include "cora/global/oracle/poly_zonotope.h"
 #include "cora/global/oracle/polytope.h"
 #include "cora/global/oracle/request.h"
@@ -37,14 +45,17 @@
 #include "cora/global/oracle/zono_bundle.h"
 #include "cora/global/oracle/zonotope.h"
 #include "cora/global/tensor/tensor.h"
+#include "cora/sets/level_set/level_set.h"
 #include "cora/sets/poly_zonotope/poly_zonotope.h"
 #include "cora/sets/polytope/polytope.h"
 #include "cora/sets/zonotope/zonotope.h"
 
+#include <cstddef>
 #include <cstdint>
 #include <optional>
 #include <string>
 #include <utility>
+#include <variant>
 #include <vector>
 
 namespace cora::lean {
@@ -171,33 +182,54 @@ std::vector<int64_t> Location::check_flow(const Flow &flow, const cora::Tensor &
 
 // The guards of checkFlow ------------------------------------------------------------------------
 
-// The trees of the flow, the two polytopes and the sets as polynomial zonotopes.
+// A polytope, or one tree and its relation per constraint of a level set.
+Wire Location::region(const cora::dynamics::Region &region, int64_t n) {
+    if (const auto *P = std::get_if<cora::sets::Polytope>(&region)) {
+        return Polytope(*P);
+    }
+    const auto &G = std::get<cora::sets::LevelSet>(region);
+    Json constraints = Json::array();
+    for (std::size_t i = 0; i < G.equations().size(); ++i) {
+        Json c = Json::object();
+        c.set("f", Json::parse(G.equations()[i].to_json(
+                       int(n), [](double x) { return Tensor::encode(x); })))
+            .set("op", Json(G.comp_ops()[i] == cora::sets::CompOp::eq ? "eq" : "le"));
+        constraints.push(std::move(c));
+    }
+    Json out = Json::object();
+    out.set("constraints", std::move(constraints));
+    return {std::move(out), ""};
+}
+
+// The trees of the flow, the two regions and the sets as polynomial zonotopes.
 std::vector<bool> Location::guard_inward(const cora::dynamics::NonlinearSys &sys,
-                                         const cora::sets::Polytope &invariant,
-                                         const cora::sets::Polytope &guard,
-                                         const std::vector<cora::sets::Zonotope> &R,
-                                         int64_t split) {
+                                         const cora::dynamics::Region &invariant,
+                                         const cora::dynamics::Region &guard,
+                                         const std::vector<cora::sets::Zonotope> &R, int64_t split,
+                                         const std::optional<cora::sets::Zonotope> &U) {
     Json f = Json::array();
     for (const cora::tensor::Expr &e : sys.expressions()) {
         f.push(Json::parse(e.to_json(int(sys.dim()), [](double x) { return Tensor::encode(x); })));
     }
-    // the sets as polynomial zonotopes, and the regions
+    // the sets as polynomial zonotopes
     std::vector<PolyZonotope> sets;
     sets.reserve(R.size());
     for (const cora::sets::Zonotope &Z : R) {
         sets.emplace_back(cora::sets::PolyZonotope(Z));
     }
-    const Polytope inv(invariant), G(guard);
     // the elementary functions at precision 8, the default of the settings of roots
-    return ask("location.guardInward", {{"n", sys.dim()},
-                                        {"m", sys.input_dim()},
-                                        {"f", Wire(std::move(f), "")},
-                                        {"invariant", inv},
-                                        {"guard", G},
-                                        {"R", sets},
-                                        {"split", split},
-                                        {"p", int64_t(8)}})
-        .get<std::vector<bool>>("inward");
+    std::vector<Operand> operands = {{"n", sys.dim()},
+                                     {"m", sys.input_dim()},
+                                     {"f", Wire(std::move(f), "")},
+                                     {"invariant", region(invariant, sys.dim())},
+                                     {"guard", region(guard, sys.dim())},
+                                     {"R", sets},
+                                     {"split", split},
+                                     {"p", int64_t(8)}};
+    if (U) {
+        operands.push_back({"U", Zonotope(*U)});
+    }
+    return ask("location.guardInward", operands).get<std::vector<bool>>("inward");
 }
 
 // The invariant and the hyperplane; a null normal where no side is certified.
@@ -259,6 +291,76 @@ ZonoBundle Location::guard_intersect_con_zonotope(const std::vector<cora::Tensor
     std::vector<Operand> operands = aux_cut_operands(Bs, R0, R, guard, box, fm_passes);
     operands.push_back({"guardOrder", guard_order});
     return ask("location.guardIntersect_conZonotope", operands).get<ZonoBundle>("zB");
+}
+
+void guard_method_fields(const cora::dynamics::alg::GuardIntersect &method,
+                         std::vector<Operand> &fields) {
+    namespace alg = cora::dynamics::alg;
+    const auto boxed = [&](alg::CutBox box, int passes) {
+        fields.push_back({"box", box == alg::CutBox::fm     ? "fm"
+                                 : box == alg::CutBox::cert ? "cert"
+                                                            : "both"});
+        if (box != alg::CutBox::cert) {
+            fields.push_back({"fmPasses", passes});
+        }
+    };
+    const char *name = "zonoGirard";
+    if (const auto *nondet = std::get_if<alg::NondetGuard>(&method)) {
+        name = "nondetGuard";
+        boxed(nondet->box, nondet->fm_passes);
+    } else if (const auto *cut = std::get_if<alg::ConZonotopeGuard>(&method)) {
+        name = "conZonotope";
+        fields.push_back({"guardOrder", cut->guard_order});
+        boxed(cut->box, cut->fm_passes);
+    }
+    fields.push_back({"guardIntersect", name});
+    // the bases, one name each
+    Json enclose = Json::array();
+    std::visit(
+        [&](const auto &m) {
+            for (const alg::Enclose e : m.enclose) {
+                if (e == alg::Enclose::flow) {
+                    CORA_FAIL(Error::not_supported, "the guard bases are box and pca");
+                }
+                enclose.push(Json(e == alg::Enclose::box ? "box" : "pca"));
+            }
+        },
+        method);
+    fields.push_back({"enclose", Wire(std::move(enclose), "")});
+}
+
+
+std::vector<GuardCutBasis> guard_cut(const std::vector<std::vector<cora::sets::Zonotope>> &sets,
+                                     const cora::sets::Polytope &guard,
+                                     const cora::dynamics::alg::GuardIntersect &method) {
+    // 1. the bundles, each {Zs}, and the dtype of their values
+    Json bundles = Json::array();
+    std::string dtype;
+    for (const std::vector<cora::sets::Zonotope> &bundle : sets) {
+        Json members = Json::array();
+        for (const cora::sets::Zonotope &Z : bundle) {
+            const Wire w{Zonotope(Z)};
+            dtype = w.dtype;
+            members.push(w.json);
+        }
+        bundles.push(Json::object().set("Zs", std::move(members)));
+    }
+    // 2. the guard, the method and its bases
+    std::vector<Operand> fields{{"n", sets.front().front().dim()},
+                                {"guard", Polytope(guard)},
+                                {"R", Wire(std::move(bundles), dtype)}};
+    guard_method_fields(method, fields);
+    // 3. per basis its cuts, and its box and member or none
+    std::vector<GuardCutBasis> out;
+    for (const Reply &m : ask("location.guardCut", fields).list("members")) {
+        out.push_back({m.get<std::vector<ConZonotope>>("cuts"), std::nullopt});
+        if (!m.has("empty")) {
+            out.back().member.emplace(GuardCutMember{m.get<Tensor>("lo").gather().data(),
+                                                     m.get<Tensor>("hi").gather().data(),
+                                                     m.get<Zonotope>("Z")});
+        }
+    }
+    return out;
 }
 
 

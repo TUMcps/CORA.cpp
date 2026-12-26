@@ -70,6 +70,7 @@
 #include "cora/sets/interval/interval.h"
 #include "cora/sets/poly_zonotope/poly_zonotope.h"
 #include "cora/sets/zonotope/zonotope.h"
+#include "dynamics/neur_net_contr_sys/private/priv_confirmed.h"
 #include "dynamics/neur_net_contr_sys/private/priv_falsify.h"
 #include "dynamics/neur_net_contr_sys/private/priv_halves.h"
 #include "dynamics/neur_net_contr_sys/private/priv_starts.h"
@@ -77,6 +78,7 @@
 #include "dynamics/neur_net_contr_sys/private/priv_verify_trace.h"
 
 #include <algorithm>
+#include <cmath>
 #include <condition_variable>
 #include <cstddef>
 #include <cstdint>
@@ -249,6 +251,72 @@ void aux_run_tree(const NeurNetContrSys &sys, const S &X0, const std::optional<Z
 
 // The verdict -------------------------------------------------------------------------------------
 
+/// What the witness is taken from: the sampled runs and their inputs.
+struct Runs {
+    const Trajectory &traj;
+    const std::optional<Tensor> &inputs;
+    const Zonotope &sim_set;
+    bool sampled_is_set;
+};
+
+/// The row of run j.
+Tensor aux_row(const Tensor &x, int64_t j) { return x.slice(0, j, j + 1).squeeze(0); }
+
+/// The falsified verdict of run j: violated at time t, its state that of sample k.
+void aux_falsified(const Runs &runs, int64_t j, std::size_t k, double t, ClosedLoopVerdict &out) {
+    out.violation_time = t;
+    out.violating_state = aux_row(runs.traj.points_at(int64_t(k)), j);
+    out.violating_start = aux_row(runs.traj.points_at(0), j);
+    out.verdict = Verdict::falsified;
+}
+
+/// The first run that violates a covered specification, if the proven reach from its start shows
+/// it: the time is that of the step end, the state the run's sample nearest it.
+void aux_proven_witness(const NeurNetContrSys &sys, const Runs &runs,
+                        const std::optional<Zonotope> &U, double t_final,
+                        const ClosedLoopOptions &options, const TimedSpecifications &specs,
+                        ClosedLoopVerdict &out) {
+    const int64_t j = specs.empty() ? -1 : priv_violating_run(specs, runs.traj).first;
+    if (j < 0) {
+        return;
+    }
+    const Tensor start = aux_row(runs.traj.points_at(0), j);
+    const std::optional<Tensor> input =
+        runs.inputs ? std::optional<Tensor>(aux_row(*runs.inputs, j)) : std::nullopt;
+    // only a point that is certainly in the initial set, with an input of U, is a witness
+    if (!(runs.sampled_is_set && priv_in_initial_set(runs.sim_set, start) &&
+          (!input || priv_in_initial_set(*U, *input)))) {
+        return;
+    }
+    if (const std::optional<double> at =
+            priv_confirmed(sys, start, input, t_final, options, specs)) {
+        const std::vector<double> &t = runs.traj.t();
+        const auto nearest = std::min_element(t.begin(), t.end(), [&](double a, double b) {
+            return std::abs(a - *at) < std::abs(b - *at);
+        });
+        aux_falsified(runs, j, std::size_t(nearest - t.begin()), *at, out);
+    }
+}
+
+/// The same for the specifications that the proven reach does not cover: the reach from the start
+/// does not verify them; the time is that of the sample.
+void aux_unverified_witness(const NeurNetContrSys &sys, const Runs &runs,
+                            const std::optional<Zonotope> &U, double t_final,
+                            const ClosedLoopOptions &options, const TimedSpecifications &specs,
+                            ClosedLoopVerdict &out) {
+    if (specs.empty()) {
+        return;
+    }
+    const auto [j, k] = priv_violating_run(specs, runs.traj);
+    if (j >= 0) {
+        const Tensor start = aux_row(runs.traj.points_at(0), j);
+        if (runs.sampled_is_set && priv_in_initial_set(runs.sim_set, start) &&
+            priv_unverified(sys, start, U, t_final, options, specs)) {
+            aux_falsified(runs, j, k, runs.traj.t()[k], out);
+        }
+    }
+}
+
 template <class S>
 ClosedLoopVerdict aux_verify(const NeurNetContrSys &sys, const S &X0, const Zonotope &sim_set,
                              bool sampled_is_set, const std::optional<Zonotope> &U, double t_final,
@@ -259,21 +327,22 @@ ClosedLoopVerdict aux_verify(const NeurNetContrSys &sys, const S &X0, const Zono
     // random runs, sampled at the steps of the reach, their starts moved into the initial set
     const double time_step = std::min(sys.dt(), options.plant.time_step);
     const auto [x0, u] = priv_random_starts(sys, sim_set, U, num_samples, 0.5, rng);
-    const Trajectory traj = sys.simulate(priv_inward_starts(sim_set, x0), u, t_final, time_step);
-    const auto [violating, sample] = priv_violating_run(specs, traj);
-    if (violating >= 0) {
-        // the reach from the start of the violating run, without the specification, confirms it
-        const Tensor start = traj.points_at(0).slice(0, violating, violating + 1).squeeze(0);
-        // only a point that is certainly in the initial set is a witness
-        if (sampled_is_set && priv_in_initial_set(sim_set, start) &&
-            priv_confirmed(sys, start, U, t_final, options, specs)) {
-            out.violation_time = traj.t()[sample];
-            out.violating_state =
-                traj.points_at(int64_t(sample)).slice(0, violating, violating + 1).squeeze(0);
-            out.violating_start = start;
-            out.verdict = Verdict::falsified;
-            return out;
-        }
+    const std::optional<Tensor> inputs =
+        u ? std::optional<Tensor>(priv_inward_starts(*U, *u)) : std::nullopt;
+    const Trajectory traj =
+        sys.simulate(priv_inward_starts(sim_set, x0), inputs, t_final, time_step);
+    // a run that violates: the covered specifications by the proven reach, then the others
+    TimedSpecifications covered, others;
+    for (const TimedSpecification &spec : specs) {
+        (priv_covered(spec) ? covered : others).push_back(spec);
+    }
+    const Runs runs{traj, inputs, sim_set, sampled_is_set};
+    aux_proven_witness(sys, runs, U, t_final, options, covered, out);
+    if (out.verdict != Verdict::falsified) {
+        aux_unverified_witness(sys, runs, U, t_final, options, others, out);
+    }
+    if (out.verdict == Verdict::falsified) {
+        return out;
     }
     // the whole initial set, stopping at a violation (also where one start point does not confirm)
     const ReachSet<S> R = sys.reach(X0, U, t_final, options, specs);

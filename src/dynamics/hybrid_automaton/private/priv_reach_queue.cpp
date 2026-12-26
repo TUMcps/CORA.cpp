@@ -5,8 +5,8 @@
 // and its jumps join the end of the queue. A location with an instant transition (a guard that is
 // the whole space) is not analysed: the set jumps at once, its reset applied, and the branch holds
 // the set at that time alone. Instant jumps that come back to a location at one time are a
-// livelock: the analysis stops there, the last branch not completed. The analysis stops at the
-// first violated specification.
+// livelock: the analysis stops there, the last branch not completed and no specification of its
+// location verified. The analysis stops at the first violated specification.
 //
 // Syntax:
 //           R = priv_reach_queue(at, problem, alg, specs);
@@ -129,6 +129,13 @@ struct Queue {
     bool livelock = false;
 };
 
+/// Whether every specification of the location holds for the set of an instant jump.
+bool aux_instant_verified(const std::vector<Specification> &specs, const Pending &next) {
+    return std::all_of(specs.begin(), specs.end(), [&](const Specification &spec) {
+        return spec.check(*next.set, TimeSpan{next.time[0], next.time[1]});
+    });
+}
+
 /// The first pending set: jumped on at once by an instant transition, or analysed in its location
 /// until it leaves the invariant or reaches t_final; its jumps join the end of the queue.
 void aux_analyse_next(const LocationAt &at, const HybridReachProblem &problem,
@@ -161,6 +168,7 @@ void aux_analyse_next(const LocationAt &at, const HybridReachProblem &problem,
         q.livelock = std::find(next.instant.begin(), next.instant.end(), next.location) !=
                      next.instant.end();
         q.out.branches.push_back(aux_instant_branch(next, q.livelock));
+        q.out.verified = aux_instant_verified(aux_specs_of(specs, next.location), next);
         if (!q.livelock) {
             const std::optional<Zonotope> Uj = reset_input_dim(t->reset()) > 0 ? U : std::nullopt;
             std::vector<int64_t> chain = next.instant;
@@ -185,10 +193,19 @@ void aux_analyse_next(const LocationAt &at, const HybridReachProblem &problem,
     }
 }
 
+/// Whether every visit of a location ran to its end; after one that stopped, or a livelock, the
+/// jumps and the time not computed are unknown, for the specifications of every location.
+bool aux_all_completed(const HybridReachSet &R) {
+    return std::all_of(R.branches.begin(), R.branches.end(),
+                       [](const ReachSet<Set> &b) { return b.completed; });
+}
+
 /// Whether the time window of every specification meets the horizon; the behavior in a window
-/// outside it is not known, so such a specification is not verified (Specification::check).
-bool aux_windows_meet(const std::vector<HybridSpecification> &specs, double t0, double t1) {
-    const double tol = resolve_tol(std::nullopt);
+/// outside it is not known, so such a specification is not verified (Specification::check). A
+/// proven run compares them exactly.
+bool aux_windows_meet(const std::vector<HybridSpecification> &specs, double t0, double t1,
+                      bool proven) {
+    const double tol = proven ? 0.0 : resolve_tol(std::nullopt);
     return std::all_of(specs.begin(), specs.end(), [&](const HybridSpecification &s) {
         const std::optional<TimeSpan> &window = s.spec.time();
         return !window || (window->first <= t1 + tol && t0 <= window->second + tol);
@@ -222,7 +239,9 @@ HybridReachSet priv_reach_queue(const LocationAt &at, const HybridReachProblem &
         branches.step();
     }
     // 4. a time window outside the horizon is not verified
-    q.out.verified = q.out.verified && aux_windows_meet(specs, problem.t_start, problem.t_final);
+    q.out.verified = q.out.verified && (specs.empty() || aux_all_completed(q.out));
+    q.out.verified = q.out.verified &&
+                     aux_windows_meet(specs, problem.t_start, problem.t_final, sound != nullptr);
     // 5. the branches
     return q.out;
 }

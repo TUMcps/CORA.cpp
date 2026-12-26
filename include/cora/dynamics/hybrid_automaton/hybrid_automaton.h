@@ -96,7 +96,9 @@ struct HybridSpecification {
 struct HybridReachSet {
     /// The visits of the locations, each with its location and the branch that started it.
     std::vector<ReachSet<sets::Set>> branches;
-    /// Whether the specification holds on every branch.
+    /// Whether every specification holds on every set, those of instant jumps too; false after a
+    /// livelock, a visit that stopped early or a window outside the horizon. Without a
+    /// specification there is nothing to violate: true, also for a run that was cut short.
     bool verified = true;
     /// Whether the proven reach ran, whose sets, times and jumps hold every run with their
     /// rounding errors; false: the guard intersections of guard_intersect, not proven.

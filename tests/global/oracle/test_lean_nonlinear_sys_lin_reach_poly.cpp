@@ -9,17 +9,19 @@
 // on van der Pol with a cubic start set, an autonomous pendulum, TORA, ACC and a three-state system
 // with products, over one to four steps in a row; post reduces as CORA's reduce (the oracle's
 // reduce flag), also past rho * n generators. At tensor order 3 the step is the same at the default
-// error_bound, region.
+// error_bound, region. reach, the loop of fixed steps, is the oracle's reachPoly: every window and
+// end set.
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Claude Sonnet 5.6
 // Written:       13-November-2026
-// Last update:   23-December-2026
+// Last update:   25-December-2026
 // Reviewed:      ---
 
 // ORACLE: contDynamics/@contDynamics/linReach.m
 // ORACLE: contDynamics/@nonlinearSys/initReach.m
 // ORACLE: contDynamics/@nonlinearSys/post.m
 // ORACLE: contSet/@polyZonotope/enclose.m
+// ORACLE: coracpp/nonlinearSys/poly_steps
 // ORACLE: contSet/@polyZonotope/zonotope.m
 // ORACLE: contDynamics/@contDynamics/private/priv_abstrerr_poly.m
 
@@ -141,7 +143,6 @@ void aux_chain(const std::string &name, const NonlinearSys &sys, const PolyZonot
     PolyNonlinearStep mine{R, R, Tensor()};
     PolyZonotope from = R;
     std::optional<Tensor> error;
-    std::vector<lean::PolyZonotope> windows;
     for (int k = 0; k < steps; ++k) {
         const std::string tag = name + " step " + std::to_string(k);
         const std::optional<lean::PolyLinReachResult> theirs =
@@ -157,14 +158,22 @@ void aux_chain(const std::string &name, const NonlinearSys &sys, const PolyZonot
         oracle::check(tag + " error", mine.error, theirs->abstrerr);
         from = mine.time_point;
         error = mine.error;
-        windows.push_back(theirs->time_interval);
     }
-    // reach carries the error from step to step as post does: its windows are those of the steps
+    // reach is the oracle's loop of the fixed steps: the same windows and end sets, one per step
     const auto run = sys.reach({.initial_set = R, .input_set = U, .t_final = dt * steps}, alg);
-    test::check(run.time_interval.size() == windows.size(), name + ": the steps of reach");
-    for (std::size_t k = 0; k < std::min(windows.size(), run.time_interval.size()); ++k) {
-        oracle::check(name + " reach window " + std::to_string(k), run.time_interval[k],
-                      windows[k]);
+    const auto loop = lean::NonlinearSys(sys).reach_poly(lean_U, lean::PolyZonotope(R), alg, steps);
+    test::check(loop.has_value(), name + ": the oracle's loop");
+    if (!loop) {
+        return;
+    }
+    test::check(loop->size() == std::size_t(steps) && run.time_interval.size() == loop->size() &&
+                    run.time_point.size() >= loop->size(),
+                name + ": the steps of reach");
+    const std::size_t first = run.time_point.size() - std::min(run.time_point.size(), loop->size());
+    for (std::size_t k = 0; k < std::min(loop->size(), run.time_interval.size()); ++k) {
+        const std::string tag = name + " reach step " + std::to_string(k);
+        oracle::check(tag + " time interval", run.time_interval[k], (*loop)[k].time_interval);
+        oracle::check(tag + " time point", run.time_point[first + k], (*loop)[k].time_point);
     }
 }
 
@@ -177,7 +186,7 @@ int main() {
     if (!oracle::available()) {
         return 0;
     }
-    oracle::run("nonlinearSys.linReachPoly", [&](oracle::Random &) {
+    oracle::run("nonlinearSys.reachPoly", [&](oracle::Random &) {
         const double s5 = 0x1p-5, s6 = 0x1p-6, s7 = 0x1p-7;
         // van der Pol, a cubic start set with a generator on two factors
         const PolyZonotope vdp(vec({1.75, 1.25}), mat(3, 2, {s5, 0, s6, s6, 0, s5}),

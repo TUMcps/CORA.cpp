@@ -6,7 +6,8 @@
 //
 // Raises Error::dimension_mismatch if a box is no column of the right dimension, and
 // Error::out_of_domain unless f and g are twice differentiable on the whole box, as for
-// NonlinearSys::hessian_enclosure.
+// NonlinearSys::hessian_enclosure, and Error::reach_set_explosion where a second derivative
+// overflows over it.
 //
 // Syntax:
 //           [Hf, Hg] = sys.hessian_enclosure(x, y, u);
@@ -108,6 +109,7 @@ std::pair<Hessians, Hessians> NonlinDASys::hessian_enclosure(const Range &x, con
                    [&] { second_->H = aux_second_derivatives(jacobian_, n_ + p_, d); });
     // 4. their enclosures over the box
     const Hessians all = Expr::enclose_nonzero(second_->H, z);
+    priv_check_finite(all);
     // 5. the first n rows are those of f, the rest those of g
     const auto split = all.begin() + std::ptrdiff_t(n_ * d * d);
     // 6. the Hessians of f and of g

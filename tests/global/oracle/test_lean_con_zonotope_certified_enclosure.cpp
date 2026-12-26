@@ -7,11 +7,12 @@
 // around the center that is not the whole set, and a set with an equality row is never proved. So a
 // proof of the oracle must agree with CORA.cpp, and some are proved; the answers are not equal
 // otherwise (a point inside but far from the center is not proved), so there is no ORACLE tag. The
-// sets are zonotopes as constrained zonotopes.
+// sets are zonotopes as constrained zonotopes. A flat set with an equality row holds the points
+// within the tolerance, and none that the oracle separates from it by more.
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       04-November-2026
-// Last update:   18-November-2026
+// Last update:   25-December-2026
 // Reviewed:      ---
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
@@ -25,6 +26,7 @@
 #include "testing.h"
 
 #include <cstddef>
+#include <string>
 #include <utility>
 #include <vector>
 
@@ -76,6 +78,22 @@ int main() {
             }
         }
         test::check(proved > 0, "conZonotope.contains: the oracle proves some points");
+    });
+    // a flat set, x = beta with beta1 = beta2: the zonotope of the generator (1, 1)
+    oracle::run("zonotope.separates", [](oracle::Random &) {
+        const Tensor zero = Tensor::zeros({2});
+        const ConZonotope flat(zero, Tensor::eye(2), Tensor({{1.0, -1.0}}), Tensor({0.0}));
+        const lean::Zonotope line(Zonotope(zero, Tensor({{1.0, 1.0}})));
+        const lean::Tensor across(Tensor({{1.0}, {-1.0}}));
+        // points off the line by less and by more than the tolerance in each coordinate
+        for (const double off : {0.0625, 0.15625, 0.1875, 0.5}) {
+            const Tensor p({off, -off});
+            const lean::Zonotope point(Zonotope(p, Tensor::zeros({0, 2})));
+            test::check(static_cast<bool>(flat.contains(p, "exact", 0.125)) ==
+                            !line.separates(point, across, 0.125),
+                        "zonotope.separates: a flat set holds the points within tol, " +
+                            std::to_string(off));
+        }
     });
     oracle::run("conZonotope.isFullDim", [](oracle::Random &rnd) {
         int proved = 0;

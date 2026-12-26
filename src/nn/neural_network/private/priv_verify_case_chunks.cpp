@@ -3,7 +3,8 @@
 // A property of thousands of input intervals with few polytopes each (nn4sys' lindex) is verified
 // in chunks: each holds the intervals of some cases in order, at most kCaseChunkRows rows of
 // polytopes, and is a problem of its own on the same networks. The cases are independent, so the
-// property is unsat where every chunk is, and a counterexample of one chunk is one of the property.
+// property is unsat where every case was in an unsat chunk, and a counterexample of one chunk is
+// one of the property.
 //
 // Syntax:
 //           auto chunks = problem.case_chunks(kCaseChunkRows);
@@ -32,6 +33,7 @@
 #include "cora/nn/neural_network/verify.h"
 #include "nn/neural_network/private/priv_verify.h"
 
+#include <algorithm>
 #include <cstddef>
 #include <cstdint>
 #include <map>
@@ -151,7 +153,10 @@ std::string priv_verify_chunks(NnProblem &problem, const std::vector<std::vector
     // 1. the options of every chunk's bounding
     const NnVerifyOptions &o = problem.options();
 
-    // 2. chunk by chunk: its bounding, its branch and bound, the points and counts it adds
+    // 2. the cases verified so far
+    std::vector<bool> verified(std::size_t(problem.box_case.shape()[0]), false);
+
+    // 3. chunk by chunk: its bounding, its branch and bound, the points and counts it adds
     for (const std::vector<int64_t> &chunk : progress(chunks, "chunks")) {
         check_deadline(deadline);
         NnProblem sub = problem.subproblem(chunk);
@@ -167,10 +172,14 @@ std::string priv_verify_chunks(NnProblem &problem, const std::vector<std::vector
         if (status != "unsat") {
             return status;
         }
+        for (const int64_t c : chunk) {
+            verified[std::size_t(c)] = true;
+        }
     }
 
-    // 3. every chunk verified
-    return "unsat";
+    // 4. unsat only if every case was in a verified chunk
+    const bool all = std::find(verified.begin(), verified.end(), false) == verified.end();
+    return all ? "unsat" : "unknown";
 }
 
 } // namespace cora::nn

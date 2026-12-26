@@ -18,7 +18,7 @@
 
 // Authors:       Claude Opus 5.5
 // Written:       21-November-2026
-// Last update:   24-December-2026
+// Last update:   25-December-2026
 // Reviewed:      ---
 
 // CORA authors: Lukas Koller, Tobias Ladner
@@ -84,7 +84,8 @@ bool priv_confirm_rows(NnProblem &problem, const Tensor &x, const Tensor &loss,
 /// The rows of polytopes per chunk of cases at most (NnProblem::case_chunks).
 inline constexpr int64_t kCaseChunkRows = 256;
 
-/// The branch and bound of the cases chunk by chunk: unsat if every chunk is, sat if one is.
+/// The branch and bound of the cases chunk by chunk: sat if one chunk is, unsat if every case of
+/// the problem was in an unsat chunk, else unknown.
 std::string priv_verify_chunks(NnProblem &problem, const std::vector<std::vector<int64_t>> &chunks,
                                double deadline, std::map<std::string, double> &stats,
                                AttackResult &found);
@@ -93,7 +94,8 @@ std::string priv_verify_chunks(NnProblem &problem, const std::vector<std::vector
 /// and FGSM of verify take it, and so does NeuralNetwork::compute_fgsm_attack (alpha < 0 ascends).
 Tensor priv_sign_step(const Tensor &x, const Tensor &g, const Tensor &alpha);
 
-/// The candidates x (S, n) of the cases (S), clamped into their search intervals, checked.
+/// The candidates x (S, n) of the cases (S), clamped into their search intervals, checked: the
+/// least losses of all of them first, at most max_candidates.
 bool priv_check_points(NnProblem &problem, const Tensor &x, const Tensor &cases,
                        AttackResult &result);
 

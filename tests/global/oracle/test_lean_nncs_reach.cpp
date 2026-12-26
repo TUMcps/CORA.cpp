@@ -15,7 +15,7 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Claude Sonnet 5.6
 // Written:       13-November-2026
-// Last update:   23-December-2026
+// Last update:   25-December-2026
 // Reviewed:      ---
 
 // ORACLE: contDynamics/@neurNetContrSys/reach.m
@@ -127,6 +127,24 @@ Zonotope pendulum_X0() {
     return Zonotope(Tensor({1.0, 0.5}), Tensor({{0.125, 0.0}, {0.0625, 0.0625}, {0.0, 0.125}}));
 }
 
+/// A run that explodes: CORA.cpp says so where the oracle gives no sets.
+void aux_exploding(const Net &net) {
+    const NonlinearSys square(
+        [](const std::vector<Expr> &x, const std::vector<Expr> &u) {
+            return std::vector<Expr>{x[0] * x[0] + u[0]};
+        },
+        1, 1);
+    const Zonotope X0(Tensor({4.0}), Tensor({{1.0}}));
+    ClosedLoopOptions options;
+    options.plant = {.time_step = 0.25, .tensor_order = 2, .error_bound = alg::ErrorBound::loop};
+    const ReachSet<Zonotope> mine =
+        NeurNetContrSys(square, net.network(), 0.25).reach(X0, std::nullopt, 2.0, options);
+    test::check(mine.exploded && !mine.completed, "exploding: CORA.cpp says so");
+    test::check(!lean::NeurNetContrSys(square, net.lean_layers, 1, 0.25)
+                     .reach(X0, std::nullopt, 2.0, options.plant, "singh"),
+                "exploding: the oracle has no sets");
+}
+
 /// The state sets of every step and period, CORA.cpp's and the oracle's.
 void aux_compare(const std::string &name, const NonlinearSys &plant, const Net &net,
                  int64_t controls, const Zonotope &X0, const std::optional<Zonotope> &U, double dt,
@@ -202,6 +220,7 @@ int main() {
         net1.add(Tensor({{1.0}, {-0.5}}), Tensor({0.0, 0.25}), Activation::tanh);
         net1.add(Tensor({{0.5, 0.25}}), Tensor({0.0}), Activation::identity);
         const Zonotope X1(Tensor({0.5}), Tensor({{0.125}}));
+        aux_exploding(net1);
         aux_compare("decay, tanh", decay, net1, 1, X1, std::nullopt, 0.125, 0.125, 0.25);
         aux_compare("decay, two steps per period", decay, net1, 1, X1, std::nullopt, 0.125, 0.0625,
                     0.25);

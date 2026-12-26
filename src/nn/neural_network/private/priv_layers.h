@@ -62,6 +62,9 @@ std::pair<Tensor, Tensor> priv_activation_box(Activation a, const Tensor &l, con
 /// The activation at z and its derivative (CORA's getDf(1)); a group sort or a product has none.
 PrivDerivative priv_activation_derivative(Activation activation, const Tensor &z);
 
+/// The sigmoid at x from below, 1 - 1 / (1 + exp x).
+Tensor priv_sigmoid_lower(const Tensor &x);
+
 /// The sigmoid at x from above, 1 / (1 + exp(-x)).
 Tensor priv_sigmoid_upper(const Tensor &x);
 

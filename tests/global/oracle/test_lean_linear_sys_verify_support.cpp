@@ -43,11 +43,14 @@
 #include "testing.h"
 
 #include <algorithm>
+#include <array>
 #include <cmath>
 #include <cstddef>
 #include <cstdint>
+#include <iterator>
 #include <optional>
 #include <string>
+#include <utility>
 #include <vector>
 
 using namespace cora;
@@ -81,6 +84,8 @@ struct Row {
     std::vector<double> a;
     double b;
     bool safe;
+    /// The times at which the row is required, the whole horizon without them.
+    std::optional<std::array<double, 2>> window = std::nullopt;
 };
 
 /// The candidate that verify tries, a weight of the states that the rows see, on all states: the
@@ -110,7 +115,9 @@ std::vector<lean::VerifyGrowthCandidate> aux_weight(const std::string &name, con
 void aux_same_values(const std::string &name, const std::vector<double> &mine,
                      const Tensor &theirs) {
     const std::vector<double> t = theirs.data();
-    test::check(t.size() <= mine.size() && !t.empty(), name + ": the values are there");
+    test::check(t.size() == mine.size() && !t.empty(), name + ": " + std::to_string(mine.size()) +
+                                                           " values, the oracle's " +
+                                                           std::to_string(t.size()));
     const auto size = static_cast<int64_t>(std::min(t.size(), mine.size()));
     test::oracle::check(name, Tensor::from_data({mine.begin(), mine.begin() + size}, {size}),
                         Tensor::from_data({t.begin(), t.begin() + size}, {size}));
@@ -152,9 +159,33 @@ void aux_same_passes(const std::string &name, const std::vector<VerifySupportPas
         for (const std::vector<bool> &row : b.flag) {
             flags.insert(flags.end(), row.begin(), row.end());
         }
-        test::check(flags.size() <= a.flag.size() &&
-                        std::equal(flags.begin(), flags.end(), a.flag.begin()),
-                    at + ": the flags");
+        test::check(flags == a.flag, at + ": the flags");
+    }
+}
+
+/// The growth bound of the reply in the factors of the last pass, and its witness: CORA.cpp's
+/// initial state up to the rounding of c + G b.
+void aux_same_values_of_verdict(const std::string &name, const VerifyResult &mine,
+                                const std::vector<VerifySupportPassRecord> &passes,
+                                const Zonotope &R0, const lean::VerifySupportRun &theirs) {
+    if (!passes.empty() && passes.back().ran) {
+        const VerifySupportPassRecord &last = passes.back();
+        const double f = theirs.mu <= 0 ? 1.0 : std::exp(theirs.mu * last.time_step);
+        test::oracle::check(name + " Y of kappa", last.Y, std::max(1.0, theirs.kappa));
+        test::check(last.f == f, name + ": f of mu");
+    }
+    test::check(mine.falsification.has_value() == theirs.witness.has_value(),
+                name + ": a witness with a violation");
+    if (mine.falsification && theirs.witness) {
+        // proven witnesses only; CORA.cpp keeps the center for a generator the row does not see
+        const std::vector<double> x0 = mine.falsification->x0.data(), c = R0.center().data();
+        for (std::size_t i = 0; i < x0.size() && i < theirs.witness->x0.size(); ++i) {
+            const bool same =
+                std::abs(x0[i] - theirs.witness->x0[i]) <= 1e-12 * (1 + std::abs(x0[i]));
+            test::check(!theirs.witness->proven || same || x0[i] == c[i],
+                        name + ": the initial state of the witness");
+        }
+        test::check(x0.size() == theirs.witness->x0.size(), name + ": the size of the state");
     }
 }
 
@@ -171,9 +202,14 @@ void aux_verify(const std::string &name, const Tensor &A, const std::optional<Te
     // the rows as specifications, and as C_s y <= d_s
     std::vector<Specification> specs;
     std::vector<double> Cs, d;
+    std::vector<std::optional<std::array<double, 2>>> windows;
     for (const Row &r : rows) {
         const Polytope H = test::halfspace(test::column(r.a), r.b);
         specs.push_back(r.safe ? Specification::safe_set(H) : Specification::unsafe_set(H));
+        if (r.window) {
+            specs.back() = specs.back().with_time((*r.window)[0], (*r.window)[1]);
+        }
+        windows.push_back(r.window);
         for (double v : r.a) {
             Cs.push_back(r.safe ? v : -v);
         }
@@ -195,16 +231,37 @@ void aux_verify(const std::string &name, const Tensor &A, const std::optional<Te
     // the oracle gets the weight where verify took it, and lists the passes of that run alone
     const bool took_weight =
         std::any_of(passes.begin(), passes.end(), [](const auto &pass) { return pass.weighted; });
-    std::erase_if(passes, [&](const auto &pass) { return pass.weighted != took_weight; });
+    std::vector<VerifySupportPassRecord> plain;
+    if (took_weight) {
+        // the passes before the run with a weight are those of the oracle's run without one
+        std::copy_if(passes.begin(), passes.end(), std::back_inserter(plain),
+                     [](const auto &pass) { return !pass.weighted; });
+        std::erase_if(passes, [](const auto &pass) { return !pass.weighted; });
+    }
     std::vector<lean::VerifyGrowthCandidate> growth;
     if (weighted && took_weight) {
         growth = aux_weight(name, sys, Cs, t_final);
     }
+    // on the boundary verify makes no pass; CORALean would refine to the smallest step
+    const bool boundary = passes.empty() && plain.empty() && !mine.verified && !mine.falsification;
     const lean::VerifySupportRun theirs = lean::LinearSys(A, B, C).verify_support_func(
         R0.center().expand_dims(-1), R0.generators().matrix_transpose(),
         Tensor::from_data(Cs, {S, p}), Tensor::from_data(d, {S, 1}), t_final,
-        numerics::kMinTimeStep, kFuel, U, growth, grid, true);
+        numerics::kMinTimeStep, boundary ? 1 : kFuel, U, growth, grid, true, windows, true);
+    if (boundary) {
+        test::check(!theirs.verified && !theirs.falsified,
+                    name + ": CORALean decides nothing either");
+        return;
+    }
     aux_same_passes(name, passes, theirs.trace);
+    aux_same_values_of_verdict(name, mine, passes, R0, theirs);
+    if (!plain.empty()) {
+        const lean::VerifySupportRun before = lean::LinearSys(A, B, C).verify_support_func(
+            R0.center().expand_dims(-1), R0.generators().matrix_transpose(),
+            Tensor::from_data(Cs, {S, p}), Tensor::from_data(d, {S, 1}), t_final,
+            numerics::kMinTimeStep, static_cast<int>(plain.size()), U, {}, grid, true, windows);
+        aux_same_passes(name + " unweighted", plain, before.trace);
+    }
     // the verdict and the passes
     test::oracle::check(name + " verified", mine.verified, theirs.verified);
     test::oracle::check(name + " falsified", mine.falsification.has_value(), theirs.falsified);
@@ -410,6 +467,207 @@ void all_visible_sizes() {
     });
 }
 
+
+// Knife edges -------------------------------------------------------------------------------------
+
+/// x' = A x + B u against one halfspace a'x <= d, in one pass of 8 steps.
+struct Edge {
+    Tensor A, B;
+    Zonotope R0, U;
+    std::vector<double> a;
+    double t_final;
+    std::optional<std::array<double, 2>> window = std::nullopt;
+};
+
+/// verify of the edge case with the offset d, one pass.
+VerifyResult aux_one_pass(const Edge &E, double d) {
+    alg::ReachAvoidSupportFunction options;
+    options.steps = 8;
+    options.shrink = std::ldexp(1.0, -45);
+    Specification spec = Specification::safe_set(test::halfspace(test::column(E.a), d));
+    if (E.window) {
+        spec = spec.with_time((*E.window)[0], (*E.window)[1]);
+    }
+    return LinearSys(E.A, E.B).verify({E.R0, E.U, E.t_final}, {spec}, options);
+}
+
+/// The offsets on either side of the edge where verify stops to verify, and of the one where it
+/// starts to falsify: whatever term of the distances is off by one unit in the last place, a flag
+/// or a falsification differs from the oracle's.
+void aux_edge_cases(const std::string &name, const Edge &E) {
+    for (const bool falsify : {false, true}) {
+        const auto holds = [&](double d) {
+            const VerifyResult r = aux_one_pass(E, d);
+            return falsify ? r.falsification.has_value() : !r.verified;
+        };
+        double yes = -1e3, no = 1e3;
+        const bool sides = holds(yes) && !holds(no);
+        test::check(sides, name + ": both sides of the edge");
+        for (int i = 0; sides && i < 100; ++i) {
+            const double mid = yes + 0.5 * (no - yes);
+            if (mid == yes || mid == no) {
+                break;
+            }
+            (holds(mid) ? yes : no) = mid;
+        }
+        for (const double d : {yes, no}) {
+            if (sides) {
+                aux_verify(name + (falsify ? " falsify" : " verify"), E.A, std::nullopt, E.R0,
+                           {{E.a, d, true, E.window}}, E.t_final, E.B, E.U, false,
+                           lean::VerifyStepGrid{8, std::ldexp(1.0, -45)});
+            }
+        }
+    }
+}
+
+/// The edges with the state, a constant input, a varying one and all of them moving the row.
+void knife_edges() {
+    const Tensor turn({{-0.25, 2.0}, {-2.0, -0.25}}), B({{1.0, 0.0}, {0.5, 1.0}});
+    const Zonotope rest(Tensor({0.0, 0.0}), Tensor::zeros({0, 2}));
+    const Zonotope moving = aux_box({1.0, 0.25}, 0.125);
+    const Zonotope none(Tensor({0.0, 0.0}), Tensor::zeros({0, 2}));
+    const Zonotope steady(Tensor({0.7, -0.3}), Tensor::zeros({0, 2}));
+    const Zonotope varying(Tensor({0.0, 0.0}), Tensor({{0.5, 0.125}, {0.0, 0.25}}));
+    const Zonotope both(Tensor({0.7, -0.3}), Tensor({{0.5, 0.125}, {0.0, 0.25}}));
+    test::oracle::run("linearSys.verifySupportFunc", [&](test::oracle::Random &) {
+        aux_edge_cases("state", {turn, B, moving, none, {0.6, 0.8}, 1.5});
+        aux_edge_cases("constant input", {turn, B, rest, steady, {0.6, 0.8}, 1.5});
+        aux_edge_cases("varying input", {turn, B, rest, varying, {-1.0, 0.5}, 1.5});
+        aux_edge_cases("all", {turn, B, moving, both, {0.6, -0.8}, 1.5});
+    });
+}
+
+
+// Time windows ------------------------------------------------------------------------------------
+
+/// Halfspaces required in windows of their own: ends inside steps and on them, a violation before,
+/// in and after the window, with inputs, two rows, and a run with a weight.
+void time_windows() {
+    const Tensor turn({{-0.25, 2.0}, {-2.0, -0.25}}), B({{1.0, 0.0}, {0.5, 1.0}});
+    const Zonotope moving = aux_box({1.0, 0.25}, 0.125);
+    const Zonotope both(Tensor({0.2, -0.1}), Tensor({{0.25, 0.0625}, {0.0, 0.125}}));
+    test::oracle::run("linearSys.verifySupportFunc", [&](test::oracle::Random &) {
+        // ends on steps of 1/8, between them, at the start and at the horizon
+        for (const auto &[from, to] :
+             {std::pair{0.0, 0.75}, std::pair{0.25, 0.375}, std::pair{0.3, 0.7},
+              std::pair{0.8125, 1.5}, std::pair{1.1, 1.4}}) {
+            const std::array<double, 2> window{from, to};
+            for (const double d : {0.2, 0.7, 1.3}) {
+                aux_verify("window " + std::to_string(from) + " " + std::to_string(d), turn,
+                           std::nullopt, moving, {{{0.6, 0.8}, d, true, window}}, 1.5, B, both);
+            }
+        }
+        aux_verify("two windows", turn, std::nullopt, moving,
+                   {{{1, 0}, 2.0, true, std::array<double, 2>{0.1, 0.4}},
+                    {{0, 1}, 0.1, true, std::array<double, 2>{0.9, 1.25}}},
+                   1.5, B, both);
+        // a violation at the start that no window contains
+        aux_verify("after the start", turn, std::nullopt, moving,
+                   {{{1, 0}, 0.5, true, std::array<double, 2>{1.25, 1.5}}}, 1.5, B, both);
+        // x_1 = t: it passes the offset only after the window, or at its last time alone
+        const Zonotope one(Tensor({1.0}), Tensor({{0.0}}));
+        for (const double d : {0.499, 0.75}) {
+            aux_verify("ramp " + std::to_string(d), Tensor::zeros({2, 2}), std::nullopt,
+                       aux_box({0.0, 0.0}, 0.0),
+                       {{{1, 0}, d, true, std::array<double, 2>{0.25, 0.5}}}, 1.0,
+                       Tensor({{1.0}, {0.0}}), one);
+        }
+        aux_verify("weighted window", Tensor({{-1.0, 8.0}, {0.0, -1.0}}), std::nullopt,
+                   Zonotope(Tensor({1.0, 1.0}), Tensor::zeros({0, 2})),
+                   {{{1, 0}, 3.55, true, std::array<double, 2>{0.5, 18.0}}}, 20.0, std::nullopt,
+                   std::nullopt, true);
+    });
+    test::oracle::run("linearSys.verifySupportFunc", [&](test::oracle::Random &) {
+        // flags and falsifications at the edges of a window that ends inside a step
+        aux_edge_cases("windowed",
+                       {turn, B, moving, both, {0.6, -0.8}, 1.5, std::array<double, 2>{0.33, 0.9}});
+    });
+}
+
+
+// Unseen states -----------------------------------------------------------------------------------
+
+/// Rows that see some states or none: the oracle gets the whole system and cuts it itself. A row
+/// without a state is violated, holds or sits on the boundary, in a window and after it.
+void unseen_states() {
+    const Tensor A({{-0.25, 2.0, 0.0}, {-2.0, -0.25, 0.0}, {0.5, 0.25, -1.0}}),
+        B({{1.0}, {0.5}, {0.25}}), C({{1.0, 0.0, 0.0}, {0.0, 0.0, 0.0}});
+    const Zonotope R0 = aux_box({1.0, 0.25, 4.0}, 0.125);
+    const Zonotope U(Tensor({0.2}), Tensor({{0.25}}));
+    test::oracle::run("linearSys.verifySupportFunc", [&](test::oracle::Random &) {
+        for (const double d : {0.4, 1.2, 1.6}) {
+            aux_verify("unseen " + std::to_string(d), A, C, R0, {{{1, 0}, d, true}}, 1.5, B, U);
+        }
+        for (const double d : {-0.5, 0.0, 0.5}) {
+            const std::string name = "no state " + std::to_string(d);
+            aux_verify(name, A, C, R0, {{{0, 1}, d, true}}, 1.5, B, U);
+            // on the boundary a seen row would be refined to the smallest step
+            if (d != 0) {
+                aux_verify(name + " seen too", A, C, R0, {{{0, 1}, d, true}, {{1, 0}, 3.0, true}},
+                           1.5, B, U);
+            }
+            aux_verify(name + " late", A, C, R0,
+                       {{{0, 1}, d, true, std::array<double, 2>{0.5, 1.0}}}, 1.5, B, U);
+        }
+    });
+}
+
+
+// State kept between the passes -------------------------------------------------------------------
+
+/// Several passes where the rows are verified in different ones, with an input; then the runs with
+/// a weight, taken where an error hides a distance, on either side.
+void kept_between_passes() {
+    test::oracle::run("linearSys.verifySupportFunc", [](test::oracle::Random &) {
+        const Tensor A = aux_chain(4, 1.0), B({{0.0}, {0.0}, {0.0}, {1.0}});
+        const Zonotope R0 = aux_box({1.0, 0.5, 0.0, 0.0}, 0.05);
+        const Zonotope U(Tensor({0.05}), Tensor({{0.025}}));
+        alg::ReachAvoidSupportFunction coarse;
+        coarse.steps = 4;
+        // the first row is clear at once, the second needs smaller steps near its peak
+        double low = 0, high = 2;
+        for (int i = 0; i < 12; ++i) {
+            const double d = 0.5 * (low + high);
+            const VerifyResult r = LinearSys(A, B).verify(
+                {R0, U, 4.0},
+                {Specification::safe_set(test::halfspace(test::column({0, 0, 0, 1}), d))}, coarse);
+            (r.verified ? high : low) = d;
+        }
+        aux_verify("two rows in passes", A, std::nullopt, R0,
+                   {{{1, 0, 0, 0}, 1.5, true}, {{0, 0, 0, 1}, high + 1e-3, true}}, 4.0, B, U, false,
+                   lean::VerifyStepGrid{4, 0.25});
+    });
+    test::oracle::run("linearSys.verifySupportFunc", [](test::oracle::Random &) {
+        // the shear's errors grow like e^{7 t}: they hide a distance from above and from below
+        const Tensor A({{-1.0, 8.0}, {0.0, -1.0}});
+        const Zonotope R0(Tensor({1.0, 1.0}), Tensor::zeros({0, 2}));
+        aux_verify("shear long, held", A, std::nullopt, R0, {{{1, 0}, 3.55, true}}, 20.0,
+                   std::nullopt, std::nullopt, true);
+        aux_verify("shear long, violated late", A, std::nullopt, R0, {{{-1, 0}, -1e-6, true}}, 20.0,
+                   std::nullopt, std::nullopt, true);
+    });
+}
+
+
+// The first coordinate ----------------------------------------------------------------------------
+
+/// One state alone overflows the matrices of a step or needs small steps, first or second.
+void first_coordinate() {
+    test::oracle::run("linearSys.verifySupportFunc", [](test::oracle::Random &) {
+        const Zonotope R0 = aux_box({1.0, 1.0}, 0.0625);
+        aux_verify("overflowing first", Tensor({{800.0, 0.0}, {0.0, -1.0}}), std::nullopt, R0,
+                   {{{1, 1}, 100.0, true}}, 1.0);
+        aux_verify("overflowing second", Tensor({{-1.0, 0.0}, {0.0, 800.0}}), std::nullopt, R0,
+                   {{{1, 1}, 100.0, true}}, 1.0);
+        for (const double d : {2.2, 1.9}) {
+            aux_verify("stiff first", Tensor({{-200.0, 0.0}, {0.0, 0.1}}), std::nullopt, R0,
+                       {{{1, 1}, d, true}}, 1.0);
+            aux_verify("stiff second", Tensor({{0.1, 0.0}, {0.0, -200.0}}), std::nullopt, R0,
+                       {{{1, 1}, d, true}}, 1.0);
+        }
+    });
+}
+
 } // namespace
 
 
@@ -432,6 +690,9 @@ int main() {
                          rnd.matrix(n, n) - Tensor::eye(n) * 2.0, dt);
             }
         }
+        // dense products by blocks: a single last row, and more terms than one block has
+        aux_ball("n7", rnd.matrix(7, 7) - Tensor::eye(7) * 2.0, 2.0);
+        aux_ball("n67", rnd.matrix(67, 67) * 0.125 - Tensor::eye(67), 0.25);
         aux_ball("chain", aux_chain(6, 3.0), 0.4);
         aux_ball("stiff", Tensor({{-1000.0, 1.0}, {0.0, -0.5}}), 0.125);
     });
@@ -638,6 +899,12 @@ int main() {
         aux_verify("seen through a derivative", chain, std::nullopt,
                    aux_box({0.0, 1.0, 0.0}, 0.0625), {{{1, 0, 0}, 0.4, true}}, 2.0);
     });
+    // flags and falsifications one unit in the last place decides, the passes, the first state
+    knife_edges();
+    time_windows();
+    unseen_states();
+    kept_between_passes();
+    first_coordinate();
     if (test::long_tier()) {
         all_visible_sizes();
     }

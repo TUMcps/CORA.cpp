@@ -206,6 +206,11 @@ NnSoftmaxLine softmax_upper_line(const cora::Tensor &W, const cora::Tensor &b,
                                  const cora::Tensor &l, const cora::Tensor &u,
                                  const cora::Tensor &ld, const cora::Tensor &ud);
 
+/// nnLayer.polyError: the fits coeffs (n, k + 1), the constant first, of relu, sigmoid or tanh over
+/// [l, u] (columns): the coefficients with the constant moved, and d (n, 1), over `cells` cells.
+std::pair<Tensor, Tensor> poly_error(const std::string &activation, const cora::Tensor &coeffs,
+                                     const cora::Tensor &l, const cora::Tensor &u, int64_t cells);
+
 /// nnLayer.softmaxSumBounds: the interval (inf, sup) of W exp(d) + b for l <= d <= u (columns).
 std::pair<Tensor, Tensor> softmax_sum_bounds(const cora::Tensor &W, const cora::Tensor &b,
                                              const cora::Tensor &l, const cora::Tensor &u);
@@ -338,6 +343,30 @@ bool root_check(const std::vector<NnGraphLayer> &layers, const cora::Tensor &lo,
 bool is_counterexample(const std::vector<NnGraphLayer> &layers, const cora::Tensor &x,
                        const cora::Tensor &lo, const cora::Tensor &hi, const cora::Tensor &A,
                        const cora::Tensor &b, int64_t K, const std::vector<int64_t> &cases);
+
+/// The answer of one step of verify: "sat" with a point x (n), "unsat" or "unknown".
+struct NnAnswer {
+    /// The answer.
+    std::string status = "unknown";
+    /// The point of "sat".
+    cora::Tensor x = {};
+};
+
+/// One step of verify: its answer, or the answers of the chunks of cases that it goes through.
+struct NnStep {
+    /// The answer of a step without chunks.
+    NnAnswer answer;
+    /// The cases of every chunk and its answer.
+    std::vector<std::pair<std::vector<int64_t>, NnAnswer>> chunks = {};
+    /// Whether the step goes through chunks, also through none.
+    bool chunked = false;
+};
+
+/// neuralNetwork.combineVerdicts: verify's verdict from the answers of its steps in their order,
+/// for "sat" with the point that was checked; the property as for is_counterexample.
+NnAnswer combine_verdicts(const std::vector<NnGraphLayer> &layers, const std::vector<NnStep> &steps,
+                          const cora::Tensor &lo, const cora::Tensor &hi, const cora::Tensor &A,
+                          const cora::Tensor &b, int64_t K, const std::vector<int64_t> &cases);
 
 /// The boxes and the chunks that verify takes for the cases of a property.
 struct NnCases {
@@ -553,9 +582,9 @@ NnConZono evaluate_con_zonotope(const nn::NeuralNetwork &nn, const cora::Tensor 
                                 const cora::Tensor &G);
 
 /// nnLayer.findRegionPolys of a ReLU (nearest only): the regions between the two outer ones, each
-/// with its polynomial (highest power first) and radius, sorted by l.
-std::vector<nn::RegionPoly> find_region_polys(double tol, int64_t order, double l_max,
-                                              double u_max);
+/// with its polynomial (highest power first) and radius, sorted by l; the radius over `cells`.
+std::vector<nn::RegionPoly> find_region_polys(double tol, int64_t order, double l_max, double u_max,
+                                              int64_t cells);
 
 
 // The verification --------------------------------------------------------------------------------
@@ -643,11 +672,12 @@ NnReluBabRun verify_relu_bab(const nn::NeuralNetwork &nn, const nn::NnProperty &
                              const std::vector<nn::NnReluBabGuide> &guides);
 
 /// neuralNetwork.verifyCrownBab (nearest only): Float.SetBasedNet.verifyCrownBab, CORA.cpp's
-/// "crown-bab" (with affine_bab) on a ReLU chain without CROWN's windows or the closing attack.
-/// The steps in float32 only choose numbers: the oracle bounds the nodes at `guides`.
+/// "crown-bab" (with affine_bab) on a ReLU chain without CROWN's windows or the closing attack, its
+/// nodes at `guides`. `frontier`: crown-bab's open nodes at most (not affine-bab's).
 NnCrownBabRun verify_crown_bab(const nn::NeuralNetwork &nn, const nn::NnProperty &property,
                                const nn::NnVerifyOptions &options,
-                               const std::vector<nn::NnVerifyGuide> *guides = nullptr);
+                               const std::vector<nn::NnVerifyGuide> *guides = nullptr,
+                               int64_t frontier = int64_t(1) << 30);
 
 /// One descent of neuralNetwork.verifyPgd: per row its last point and best point (rows, n), its
 /// best loss and whether it has one (false: CORA.cpp's infinity, the loss then 0).

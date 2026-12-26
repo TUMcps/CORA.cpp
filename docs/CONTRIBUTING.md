@@ -214,8 +214,8 @@ another local (an error on MSVC), and MSVC also refuses implicit narrowing, such
 scripts/with_env.sh python scripts/check_local.py [--full] [--coverage] [--skip STEP]
 ```
 
-It runs what CI would find: the checks (`scripts/ci/checks.txt`), the affected quick tests, tidy, shadowing and, on request, the
-coverage of the changed lines.
+It runs what CI would find: the checks (`scripts/ci/checks.txt`), the affected quick tests, tidy, the narrowing conversions and the
+hidden names that Windows refuses and, on request, the coverage of the changed lines.
 
 ## CI
 

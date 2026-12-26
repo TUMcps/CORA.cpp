@@ -5,7 +5,9 @@
 // the sets. It covers automata of LinearSys or of NonlinearSys flows with polytope regions; the
 // reason why a problem is not one of them is given as text. The carried errors of a linear flow
 // need a Lyapunov weight of its matrix, or of the matrix less its growth where the flow does not
-// decay: without one they grow like the norm of the matrix.
+// decay: without one they grow like the norm of the matrix. A specification is checked on the set
+// over each step whose times meet its window exactly, an unsafe set of halfspaces by one row at a
+// time; a set of another kind keeps the check of Specification.
 //
 // Syntax:
 //           std::string why = priv_sound_refusal(locations, problem, a);
@@ -59,8 +61,11 @@
 #include "cora/global/error.h"
 #include "cora/global/expr.h"
 #include "cora/global/tensor/tensor.h"
+#include "cora/sets/interval/interval.h"
+#include "cora/sets/poly_zonotope/poly_zonotope.h"
 #include "cora/sets/polytope/polytope.h"
 #include "cora/sets/set.h"
+#include "cora/sets/zono_bundle/zono_bundle.h"
 #include "cora/sets/zonotope/zonotope.h"
 #include "cora/specification/specification.h"
 #include "dynamics/hybrid_automaton/location/private/priv.h"
@@ -69,6 +74,8 @@
 #include "dynamics/hybrid_automaton/location/private/priv_sound_crossing.h"
 #include "dynamics/hybrid_automaton/location/private/priv_sound_flow.h"
 #include "global/expr/private/priv_dyn_expr.h"
+#include "sets/polytope/private/priv.h"
+#include "specification/private/priv_polytope_of.h"
 
 #include <algorithm>
 #include <cstddef>
@@ -257,20 +264,52 @@ void aux_check_finite(const FloatBundle &B) {
     }
 }
 
-/// The set that the specification is checked on in the last window: the set at a time point if the
-/// specification is for this instant alone, else the set over the step.
-const Set &aux_checked_set(const ReachSet<Set> &R, const Specification &spec) {
+/// Whether the set over the last step of a reach over polynomial zonotopes satisfies the
+/// specification, where the steps have no proven verdict: a window of one instant takes the time
+/// point on the border of the step.
+bool aux_poly_holds(const Specification &spec, const ReachSet<Set> &R) {
     const std::optional<TimeSpan> &window = spec.time();
     const std::size_t k = R.time_interval.size() - 1;
+    const TimeRange &last = R.time_interval_times[k];
     if (window && window->first == window->second) {
         for (const std::size_t j : {k, k + 1}) {
             const TimeRange &t = R.time_point_times[j];
             if (t[0] == window->first && t[1] == window->first) {
-                return R.time_point[j];
+                return spec.check(R.time_point[j], TimeSpan{last[0], last[1]});
             }
         }
     }
-    return R.time_interval[k];
+    return spec.check(R.time_interval[k], TimeSpan{last[0], last[1]});
+}
+
+/// Whether an unsafe set of halfspaces lies apart from a bundle or zonotope: one row of it has a
+/// member strictly beyond; no linear program over several rows. None for a set of another kind, or
+/// of another dimension.
+std::optional<bool> aux_rows_apart(const Specification &spec, const Set &S) {
+    const bool halfspaces = spec.set().is<Polytope>() && spec.set().as<Polytope>().is_h_rep();
+    if (!halfspaces && !spec.set().is<Interval>()) {
+        return std::nullopt;
+    }
+    const HostH H = priv_host_h(priv_polytope_of(spec.set()).constraints());
+    if (H.n != S->dim()) {
+        return std::nullopt;
+    }
+    const std::vector<Zonotope> members =
+        S.is<ZonoBundle>() ? S.as<ZonoBundle>().zonotopes() : std::vector{S.as<Zonotope>()};
+    return std::any_of(members.begin(), members.end(),
+                       [&](const Zonotope &Z) { return priv_row_separates(H, Z); });
+}
+
+/// Whether the set over a step satisfies the specification at the times of the step: a window meets
+/// the step exactly, without a tolerance.
+bool aux_step_holds(const Specification &spec, const Set &S, const TimeRange &t) {
+    const std::optional<TimeSpan> &window = spec.time();
+    if (window && !(window->first <= t[1] && t[0] <= window->second)) {
+        return true;
+    }
+    const std::optional<bool> apart =
+        spec.type() == SpecType::unsafe_set ? aux_rows_apart(spec, S) : std::nullopt;
+    return apart ? *apart : spec.check(S, TimeSpan{t[0], t[1]});
 }
 
 
@@ -354,9 +393,10 @@ LocationResult aux_start(int64_t location, const FloatBundle &X0, const TimeRang
 
 bool priv_sound_specs_hold(const std::vector<Specification> &specs, const ReachSet<Set> &R) {
     // 1. every specification on the last set over time
-    const TimeRange &t = R.time_interval_times.back();
     return std::all_of(specs.begin(), specs.end(), [&](const Specification &spec) {
-        return spec.check(aux_checked_set(R, spec), TimeSpan{t[0], t[1]});
+        return R.time_interval.back().is<PolyZonotope>()
+                   ? aux_poly_holds(spec, R)
+                   : aux_step_holds(spec, R.time_interval.back(), R.time_interval_times.back());
     });
 }
 
@@ -438,8 +478,7 @@ SoundVisit SoundHybridReach::visit(int64_t location, const FloatBundle &X0, cons
     // 3. the windows, until a specification is violated or the sets leave the invariant
     Stay &s = stay(location);
     const std::vector<FloatWindow> windows =
-        aux_windows(*s.flow, s.location, X0, time, problem_->t_final, like,
-                    priv_active_specs((*locations_)[std::size_t(location)], specs), out.result);
+        aux_windows(*s.flow, s.location, X0, time, problem_->t_final, like, specs, out.result);
     // 4. the jumps, none after a violation
     if (out.result.verified) {
         aux_add_jumps(
