@@ -165,6 +165,9 @@ void the_default_forgives_rounding() {
 
 // ===========================================  MAIN  =========================================== //
 
+/// Trial only: a conversion that MSVC refuses and GCC accepts, to see feedback-windows find it.
+int narrowed(std::size_t n) { return n; }
+
 int main() {
     points_beyond_every_class();
     sets_beyond_a_set();
