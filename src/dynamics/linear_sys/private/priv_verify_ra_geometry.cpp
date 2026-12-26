@@ -20,13 +20,17 @@
 #include "cora/global/error.h"
 #include "cora/global/linprog.h"
 #include "cora/global/tensor/tolerance.h"
+#include "dynamics/linear_sys/private/priv_verify.h"
 
 #include <algorithm>
 #include <cmath>
+#include <cstddef>
+#include <cstdint>
 #include <functional>
 #include <limits>
 #include <optional>
 #include <utility>
+#include <vector>
 
 namespace cora::dynamics {
 

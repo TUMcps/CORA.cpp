@@ -16,12 +16,14 @@
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/global/rng.h"
+#include "dynamics/linear_sys/private/priv_verify.h"
 #include "dynamics/linear_sys/private/priv_verify_ra_geometry.h"
 #include "testing.h"
 
 #include <algorithm>
 #include <cmath>
 #include <cstddef>
+#include <cstdint>
 #include <limits>
 #include <string>
 #include <vector>
@@ -43,6 +45,7 @@ bool near(double a, double b) { return std::abs(a - b) <= kTol * (1.0 + std::abs
 /// The polytope of the rows a'y <= b, times sign, as a specification gives them.
 Poly aux_poly(const std::vector<Vec> &a, const Vec &b, double sign = 1.0) {
     std::vector<SpecRow> rows;
+    rows.reserve(a.size());
     for (std::size_t i = 0; i < a.size(); ++i) {
         rows.push_back({a[i], b[i]});
     }
