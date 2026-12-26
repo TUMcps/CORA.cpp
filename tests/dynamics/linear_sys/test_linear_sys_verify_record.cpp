@@ -10,7 +10,7 @@
 
 // Authors:       Claude Sonnet 5.6
 // Written:       25-December-2026
-// Last update:   ---
+// Last update:   26-December-2026
 // Reviewed:      ---
 
 // CORA.cpp only: CORA keeps no record of the passes
@@ -233,7 +233,8 @@ std::vector<Case> aux_swept_cases() {
 // clang-format on
 
 // clang-format off
-/// The pinned record of every case, in the order of the cases.
+/// The pinned record of every case, in the order of the cases. A safe set without a witness in the
+/// first violating step also has the witnesses of the step furthest outside (swept 270).
 std::vector<std::vector<double>> aux_expected() {
     return {
         // records 1 and on
@@ -257,7 +258,8 @@ std::vector<std::vector<double>> aux_expected() {
         {1, 1, 11, 0.1875, 11, 11, 20.4375, 0.0589428945103},
         {0, 2, 194, 0.0078125, 22, 22, 25.25, 0.0752149000475, 194, 97, 212.609375,
          0.00775545327363, 0, 1.546875, 1, -1, -1, 0, 1.5390625, 1, -1, -1, 0, 1.54296875, 1, -1,
-         -1, 0, 1.541015625, 1, -1, -1, 0, 1.544921875, 1, -1, -1},
+         -1, 0, 1.541015625, 1, -1, -1, 0, 1.544921875, 1, -1, -1, 0, 2, 1, 1, -1, 0, 1.984375, 1,
+         1, -1, 0, 1.9921875, 1, 1, -1, 0, 1.98828125, 1, 1, -1, 0, 1.99609375, 1, 1, -1},
         {0, 2, 31, 0.0625, 1.0625, -0.25, 0.05, 8, 8, 9, 0.0713849996509, 31, 24, 31.4375,
          0.0143580452545, 0, 1.0625, -1, 1, 1},
         {0, 2, 60, 0.03125, 0.65625, 0.1, 0.1, 9, 9, 10.875, 0.0559824193016, 60, 52, 59.875,
