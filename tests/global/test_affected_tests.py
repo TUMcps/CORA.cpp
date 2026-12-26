@@ -38,6 +38,7 @@ sys.path.insert(0, os.path.join(HERE, "..", "..", "scripts"))
 
 import affected_tests as at  # noqa: E402
 import check_local  # noqa: E402
+import msvc_syntax  # noqa: E402
 
 
 class SelectionTest(unittest.TestCase):
@@ -231,6 +232,14 @@ class ShadowCommandTest(unittest.TestCase):
         entry = {"arguments": ["g++", "-c", "a.cpp", "-o", "a.o"]}
         self.assertEqual(check_local.syntax_command(entry),
                          ["g++", "a.cpp", "-fsyntax-only", "-Wshadow", "-Wno-error"])
+
+    def test_the_syntax_check_of_cl_writes_nothing(self):
+        command = (r"C:\x\sccache.exe C:\VS\cl.exe /nologo /TP -ID:\a\include /W4 "
+                   r"/WX /FoCMakeFiles\a.obj /FdCMakeFiles\ /FS -c D:\a\a.cpp")
+        self.assertEqual(msvc_syntax.syntax_command(command),
+                         r"C:\VS\cl.exe /nologo /TP -ID:\a\include /W4 /WX D:\a\a.cpp /Zs")
+        output = "a.cpp\na.cpp(2): error C2220: a warning is an error\na.cpp(2): warning C4267: 'x': size_t to int\n"
+        self.assertEqual(msvc_syntax.problems(output), ["a.cpp(2): warning C4267: 'x': size_t to int"])
 
     def test_only_a_member_shadow_counts(self):
         output = "a.cpp:3:5: warning: declaration of 'x' shadows a member of 'this' [-Wshadow]\n" \
