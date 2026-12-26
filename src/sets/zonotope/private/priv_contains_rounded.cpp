@@ -120,8 +120,8 @@ double aux_size_factor(const Zonotope &Z, const Zonotope &S, double keep = kKeep
     return factor;
 }
 
-/// Whether the zonotope contains each point of the matrix p (n, N), as flags; `exact` picks the
-/// program.
+/// Whether the zonotope contains each point of the matrix p (n, N), as flags: by its bounds if
+/// it is a box, else by the certificates and the program.
 std::vector<double> aux_contains_matrix(const Zonotope &Z, const Tensor &p, double tol) {
     const int64_t N = p.shape().back();
     const Zonotope compacted = aux_compact(Z, tol);
