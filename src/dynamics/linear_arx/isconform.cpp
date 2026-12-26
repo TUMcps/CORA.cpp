@@ -15,7 +15,7 @@
 //           suite - the test cases with inputs u and outputs y
 //           problem - the sets: initial_set R0, the window of dimension p q, input_set U, noise_set
 //             V, and t_final (0: the whole suite), which must be finite
-//           tol - the tolerance of the containment, absolute or relative; optional, default: the
+//           tol - how far a measurement may lie outside, max norm; optional, default: the
 //             repository tolerance
 //
 // Outputs:
@@ -31,7 +31,7 @@
 
 // Authors:       Claude Opus 5.5
 // Written:       30-November-2026
-// Last update:   02-December-2026
+// Last update:   26-December-2026
 // Reviewed:      ---
 
 // CORA authors: Matthias Althoff, Laura Luetzow

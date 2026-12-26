@@ -206,8 +206,8 @@ class ContSet {
 
     // Queries and maps ----------------------------------------------------------------------------
 
-    /// Whether each point of p (..., N, n), or the one point (n), lies in the set up to tol: a
-    /// Mask of one flag per point, (..., N), 0-d for one point. method names a variant of the
+    /// Whether each point of p (..., N, n), or the one point (n), is in the set up to the distance
+    /// tol: a Mask of a flag per point, (..., N), 0-d for one point. method names a variant of the
     /// class ("exact" or "approx" at least); S.contains(p).all() asks for all points.
     Mask contains(const Tensor &p, const std::string &method = "exact",
                   Tol tol = std::nullopt) const;
