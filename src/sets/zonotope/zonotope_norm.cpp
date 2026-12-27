@@ -1,6 +1,7 @@
 // zonotope_norm - the norm of a point with the zonotope, centered at the origin, as unit ball
 //
-// The norm is a linear program; the center of Z is ignored. With a center other than the origin
+// The norm is a linear program; the center of Z is ignored. Where the programs are checked the
+// value is the largest double proved to be at most the norm. With a center other than the origin
 // beta is not a valid minimizer and a warning says so. Not a batch.
 //
 // Syntax:
@@ -22,9 +23,9 @@
 //    [1] A. Kulmburg, M. Althoff. "On the co-NP-completeness of the zonotope containment problem",
 //        European Journal of Control, 2021.
 
-// Authors:       Claude Sonnet 5.5, Claude Opus 5.5
+// Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Claude Opus 5.6
 // Written:       03-November-2026
-// Last update:   13-December-2026
+// Last update:   27-December-2026
 // Reviewed:      ---
 
 // CORA authors: Adrian Kulmburg
@@ -33,6 +34,7 @@
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/global/error.h"
+#include "cora/global/linprog.h"
 #include "cora/global/settings.h"
 #include "cora/global/tensor/tensor.h"
 #include "cora/global/tensor/tolerance.h"
@@ -67,7 +69,7 @@ void aux_check_inputs(const Zonotope &Z, const Tensor &p) {
 
 /// The norm and the minimizer on the host.
 ZonotopeNorm aux_solve(const Zonotope &Z, const Tensor &p) {
-    return priv_zonotope_norm_minimizer(priv_host_zonotope(Z), p.data());
+    return priv_zonotope_norm_minimizer(priv_host_zonotope(Z), p.data(), linprog_checked());
 }
 
 } // namespace

@@ -12,6 +12,10 @@
 // CORA: matrixSet/@intervalMatrix/private/priv_scalingSquaringHornerTaylorSeries.m
 // CORA: matrixSet/@intervalMatrix/private/priv_intervalMatrixRemainder.m
 // PROPERTY: matrixSet/@intervalMatrix/expmTaylorHornerScaling.m
+// PROPERTY: matrixSet/@intervalMatrix/private/priv_taylorSeries.m
+// PROPERTY: matrixSet/@intervalMatrix/private/priv_hornerTaylorSeries.m
+// PROPERTY: matrixSet/@intervalMatrix/private/priv_scalingSquaringHornerTaylorSeries.m
+// PROPERTY: matrixSet/@intervalMatrix/private/priv_intervalMatrixRemainder.m
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 

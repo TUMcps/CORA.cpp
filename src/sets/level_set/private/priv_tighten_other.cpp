@@ -31,10 +31,6 @@
 // CORA: specification/syntaxTree.m:asinh
 // CORA: specification/syntaxTree.m:acosh
 // CORA: specification/syntaxTree.m:atanh
-// CORA: specification/syntaxTree.m:mtimes
-// CORA: specification/syntaxTree.m:mpower
-// CORA: specification/syntaxTree.m:sum
-// CORA: specification/syntaxTree.m:prod
 // CORA: specification/syntaxTree.m:uplus
 // CORA.cpp: coracpp/levelSet/functions
 

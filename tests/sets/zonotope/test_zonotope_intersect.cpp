@@ -9,6 +9,7 @@
 // CORA: contSet/@zonotope/and_.m
 // CORA: contSet/@zonotope/private/priv_andAveraging.m
 // PROPERTY: contSet/@zonotope/and_.m
+// PROPERTY: contSet/@zonotope/private/priv_andAveraging.m
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 

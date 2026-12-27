@@ -12,6 +12,10 @@
 // CORA authors: Niklas Kochdumper
 // CORA: contDynamics/@linearSysDT/identify.m
 // PROPERTY: contDynamics/@linearSysDT/identify.m
+// CORA: contDynamics/@linearSysDT/private/priv_identifyDMD.m
+// CORA: contDynamics/@linearSysDT/private/priv_identifyOpt.m
+// PROPERTY: contDynamics/@linearSysDT/private/priv_identifyDMD.m
+// PROPERTY: contDynamics/@linearSysDT/private/priv_identifyOpt.m
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 

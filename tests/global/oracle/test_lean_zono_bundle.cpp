@@ -5,22 +5,19 @@
 // of a common point's linear program, op isIntersectingExact), isequal (members)
 // lift and split (at a coordinate: CORALean cuts the box Lambda B along a generator, with Lambda =
 // I and B the bundle's interval this is CORA.cpp's cut), reduceCombined and shrink (small bundles,
-// one with fewer generators than dimensions, whose basis has no inverse). The constrained zonotope
-// is checked as
-// CORALean's form of the same set (inequality rows for the agreement of the points, as for
-// conZonotope.and). enclose is not compared here: the oracle's `zonoBundle.enclose` is the generic
-// route (all combinations of members), CORA's is member by member, so the sets differ; the
-// member-wise `encloseCora` is in test_lean_zono_bundle_enclose.
-//
-// Ladner Authors:       Claude Sonnet 5.5 Written:       04-November-2026 Last update:   ---
+// one with fewer generators than dimensions, whose basis has no inverse). con_zonotope is compared
+// with CORALean's form of the same set, con_poly_zono with it as conPolyZono.ofConZonotope, and
+// representsa for the type "emptySet". enclose is in test_lean_zono_bundle_enclose: the oracle's
+// `zonoBundle.enclose` takes all combinations of members, CORA's goes member by member.
 
-// Authors:       Claude Sonnet 5.5, Claude Opus 5.5
+// Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Claude Opus 5.6
 // Written:       04-November-2026
-// Last update:   24-December-2026
+// Last update:   27-December-2026
 // Reviewed:      ---
 
 // ORACLE: contSet/@zonoBundle/and_.m
 // ORACLE: contSet/@zonoBundle/cartProd_.m
+// ORACLE: contSet/@zonoBundle/conPolyZono.m
 // ORACLE: contSet/@zonoBundle/conZonotope.m
 // ORACLE: contSet/@zonoBundle/empty.m
 // ORACLE: contSet/@zonoBundle/enlarge.m
@@ -28,6 +25,7 @@
 // ORACLE: contSet/@zonoBundle/isBounded.m
 // ORACLE: contSet/@zonoBundle/isIntersecting_.m
 // ORACLE: contSet/@zonoBundle/isequal.m
+// ORACLE: contSet/@zonoBundle/representsa_.m
 // ORACLE: contSet/@zonoBundle/lift_.m
 // ORACLE: contSet/@zonoBundle/split.m
 // ORACLE: contSet/@zonoBundle/reduceCombined.m
@@ -43,6 +41,7 @@
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
+#include "cora/global/oracle/con_poly_zono.h"
 #include "cora/global/oracle/con_zonotope.h"
 #include "cora/global/oracle/interval.h"
 #include "cora/global/oracle/polytope.h"
@@ -131,6 +130,37 @@ int main() {
     oracle::run("zonoBundle.conZonotope", [](oracle::Random &rnd) {
         const ZonoBundle a = rnd.zono_bundle(3, 2, 4);
         aux_check_con_zonotope(a.con_zonotope(), lean::ZonoBundle(a).con_zonotope());
+    });
+    // the constrained zonotope above, its factors as identifiers
+    oracle::run("conPolyZono.ofConZonotope", [](oracle::Random &rnd) {
+        for (const ZonoBundle &a :
+             {rnd.zono_bundle(3, 2, 4), rnd.zono_bundle(2, 3, 2), rnd.zono_bundle(1, 1, 3)}) {
+            oracle::check("conPolyZono", a.con_poly_zono(),
+                          lean::ConPolyZono::from_con_zonotope(a.con_zonotope()));
+        }
+    });
+    // members that meet, that are apart, that touch, and a flat one
+    oracle::run("zonoBundle.representsa", [](oracle::Random &rnd) {
+        const auto agree = [](const ZonoBundle &a) {
+            oracle::check(a.representsa("emptySet"),
+                          lean::ask("zonoBundle.representsa",
+                                    {{"zB", lean::ZonoBundle(a)}, {"type", "emptySet"}})
+                              .get<bool>("value"));
+        };
+        const auto square = [](double x) {
+            return Zonotope(Tensor({x, 0.0}), Tensor({{1.0, 0.0}, {0.0, 1.0}}));
+        };
+        for (int k = 0; k < 3; ++k) {
+            agree(rnd.zono_bundle(2, 2, 3));
+            const Zonotope Z = rnd.zonotope(2, 3);
+            agree(ZonoBundle({Z, rnd.zonotope(2, 3) + Tensor({100.0, 0.0})}));
+        }
+        agree(ZonoBundle(std::vector<Zonotope>{square(0.0)}));
+        agree(ZonoBundle({square(0.0), square(2.5)}));
+        agree(ZonoBundle({square(0.0), square(2.0)}));
+        agree(ZonoBundle({square(0.0), square(1.0), square(-1.5)}));
+        agree(ZonoBundle({square(0.0), Zonotope(Tensor({1.5, 0.0}), Tensor({{0.0, 1.0}}))}));
+        agree(ZonoBundle::empty(2));
     });
     oracle::run("zonoBundle.empty", [](oracle::Random &) {
         oracle::check(ZonoBundle::empty(3), lean::ZonoBundle::empty(3));

@@ -14,6 +14,14 @@
 // CORA authors: Niklas Kochdumper
 // CORA: contDynamics/@nonlinearSysDT/identify.m
 // PROPERTY: contDynamics/@nonlinearSysDT/identify.m
+// CORA: contDynamics/@nonlinearSysDT/private/priv_identifyDMD.m
+// CORA: contDynamics/@nonlinearSysDT/private/priv_identifyOpt.m
+// CORA: contDynamics/@nonlinearSysDT/private/priv_identifySparse.m
+// CORA: contDynamics/@nonlinearSysDT/private/priv_identifyNested.m
+// PROPERTY: contDynamics/@nonlinearSysDT/private/priv_identifyDMD.m
+// PROPERTY: contDynamics/@nonlinearSysDT/private/priv_identifyOpt.m
+// PROPERTY: contDynamics/@nonlinearSysDT/private/priv_identifySparse.m
+// PROPERTY: contDynamics/@nonlinearSysDT/private/priv_identifyNested.m
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 

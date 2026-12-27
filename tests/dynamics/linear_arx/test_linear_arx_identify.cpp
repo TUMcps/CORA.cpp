@@ -13,6 +13,10 @@
 // CORA authors: Niklas Kochdumper, Laura Luetzow
 // CORA: contDynamics/@linearARX/identify.m
 // PROPERTY: contDynamics/@linearARX/identify.m
+// CORA: contDynamics/@linearARX/private/priv_identifyDMD.m
+// CORA: contDynamics/@linearARX/private/priv_identifyOpt.m
+// PROPERTY: contDynamics/@linearARX/private/priv_identifyDMD.m
+// PROPERTY: contDynamics/@linearARX/private/priv_identifyOpt.m
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 

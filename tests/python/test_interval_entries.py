@@ -37,6 +37,9 @@ class IntervalEntries(unittest.TestCase):
         self.assertEqual(list(interval.elem_shape), [3])
         self.assertFalse(interval.is_scalar())
         self.assertEqual(len(interval.affine()), 3)
+        self.assertEqual(len(interval.affine(opt_method="int")), 3)
+        with self.assertRaises(cora.errors.NotSupported):
+            interval.affine(opt_method="bnb")
         with self.assertRaises(cora.errors.WrongValue):
             interval.take([3])
 
