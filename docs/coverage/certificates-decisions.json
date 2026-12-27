@@ -2787,6 +2787,74 @@
     "scalarPlusFloat_mem",
     "scalarTimesFloat_mem"
    ]
+  },
+  "linearSys.verifyZonotopeInitError": {
+   "status": "proven",
+   "reason": "the handler runs `LinearSys.verifyZonotopeInitErrorFloat`; a bound it returns is positive (`_pos`), all that the search needs of it: the verdict of verify is `verifyZonotopeRunFloat_sound`, for any passes and witnesses",
+   "lean": [
+    "LinearSys.verifyZonotopeInitErrorFloat"
+   ],
+   "theorems": [
+    "LinearSys.verifyZonotopeInitErrorFloat_pos",
+    "LinearSys.verifyZonotopeRunFloat_sound"
+   ],
+   "flags": [
+    "dtype:requireNearestSolver"
+   ],
+   "limits": "nothing is claimed of how near the bound is to the distance of the reachable outputs to the specifications: the simulation behind it is a suggestion"
+  },
+  "linearSys.verifyZonotopeRefine": {
+   "status": "proven",
+   "reason": "the handler runs `LinearSys.verifyZonotopeRefineFloat`; each next bound is positive and at most 0.9 of the last (`_next`), so the bounds fall geometrically (`_progress`); the verdict of verify is `verifyZonotopeRunFloat_sound`, for any passes and witnesses",
+   "lean": [
+    "LinearSys.verifyZonotopeRefineFloat"
+   ],
+   "theorems": [
+    "LinearSys.verifyZonotopeRefineFloat_next",
+    "LinearSys.verifyZonotopeRefineFloat_progress",
+    "LinearSys.verifyZonotopeRunFloat_sound"
+   ],
+   "flags": [
+    "dtype:requireNearestSolver"
+   ],
+   "limits": "the distances it chooses by are the solver's values; `linearSys.verifyZonotopeDistance` checks such values"
+  },
+  "linearSys.verifyZonotopeWitnesses": {
+   "status": "proven",
+   "reason": "the handler runs `LinearSys.verifyZonotopeWitnessesFloat`; every candidate has its time in the horizon and coefficients in [-1, 1] (`_mem`), and only the proven witness check makes it a verdict (`verifyZonotopeRunFloat_sound`)",
+   "lean": [
+    "LinearSys.verifyZonotopeWitnessesFloat"
+   ],
+   "theorems": [
+    "LinearSys.verifyZonotopeWitnessesFloat_mem",
+    "LinearSys.verifyZonotopeRunFloat_sound"
+   ],
+   "flags": [
+    "dtype:requireNearestSolver"
+   ]
+  },
+  "linearSys.verifyZonotopeDistance": {
+   "status": "proven",
+   "reason": "the containment distance bounds the excess of every point (`sub_le_verifyContainmentFloat`); the values of the programs over the inner approximation and the intersection lie within bounds that `IndexedProgram.certify` proves, and the programs mean what CORA computes (`_meaning`, over the reals)",
+   "lean": [
+    "LinearSys.verifyContainmentFloat",
+    "LinearSys.verifyReachProgramFloat",
+    "LinearSys.verifyGapProgramFloat",
+    "LinearSys.verifyHullProgramFloat",
+    "IndexedProgram.certify"
+   ],
+   "theorems": [
+    "LinearSys.sub_le_verifyContainmentFloat",
+    "LinearSys.verifyReachProgramFloat_meaning",
+    "LinearSys.verifyGapProgramFloat_meaning",
+    "LinearSys.verifyHullProgramFloat_meaning",
+    "IndexedProgram.certify_encloses"
+   ],
+   "flags": [
+    "dtype:certifyField",
+    "dtype:requireNearestSolver"
+   ],
+   "limits": "a bound of a program is proven only where the exact check finds one; `meets` is the solver's answer"
   }
  },
  "trivial": {
