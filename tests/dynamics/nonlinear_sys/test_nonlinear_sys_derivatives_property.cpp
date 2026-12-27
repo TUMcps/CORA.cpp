@@ -47,6 +47,7 @@ void jacobians(Rng &rng, const std::string &b) {
         return std::vector<double>{a[0] * z[0] * z[1] + std::sin(z[2]),
                                    std::exp(z[0] * a[1]) - z[1] * z[1] * a[2]};
     };
+    // every entry of the Jacobians at random points
     for (int k = 0; k < 10; ++k) {
         const std::vector<double> z = rng.uniform(3, -1.0, 1.0);
         const Jacobians J = sys.jacobian(test::vec({z[0], z[1]}), test::vec({z[2]}));

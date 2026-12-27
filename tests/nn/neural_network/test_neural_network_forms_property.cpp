@@ -72,6 +72,7 @@ void input_order(Rng &rng, const std::string &b) {
                       b + ": getInputNeuronOrder: snake moves to a neighbour");
             }
         }
+        // the Jacobian of a linear network is its weights
         if (method == "sensitivity" && order.size() == std::size_t(h * w)) {
             const std::vector<double> v = W.data();
             const auto weight = [&](int64_t i) {

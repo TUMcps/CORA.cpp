@@ -98,6 +98,7 @@ Formula draw(Rng &rng, const std::vector<std::vector<double>> &x, int depth) {
         }
         return over_window(rng, {v[i] <= c, margin});
     }
+    // an operator on one or two formulas
     Formula f = draw(rng, x, depth - 1);
     if (kind == 1) {
         for (double &m : f.margin) {
@@ -180,6 +181,7 @@ void boxes(Rng &rng, const std::string &b) {
         const double depth = std::min({x - lo[0], hi[0] - x, y - lo[1], hi[1] - y});
         inside_margin.push_back(dx > 0 || dy > 0 ? -std::hypot(dx, dy) : depth);
     }
+    // the library against the distances written out
     const Tensor points = Tensor::from_data(p, {100, 2});
     const std::vector<double> s = robustness(safe, points).data(),
                               u = robustness(unsafe, points).data();
@@ -225,6 +227,7 @@ void builders(Rng &rng, const std::string &b) {
             w % 2 == 0 ? builder.set_possibly_true(StlInterval(from, to))
                        : builder.set_possibly_false(StlInterval(from, to));
         }
+        // what may happen at random times
         const FiniteSignal<Kleene> signal = builder.kleene_signal();
         for (int i = 0; i < 100; ++i) {
             const double t = rng.uniform(0.0, duration - 0.01);

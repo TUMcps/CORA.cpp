@@ -94,6 +94,7 @@ void level_sets(Rng &rng, const std::string &b) {
     check(equalities && inequalities && equalities->num_equations() == 1 &&
               inequalities->num_equations() == 1,
           b + ": splitEquality: one of each");
+    // membership of random points against the constraints written out
     for (int k = 0; k < 100; ++k) {
         const std::vector<double> p = rng.uniform(2, -3.0, 3.0);
         const bool in_disc = g(p[0], p[1]) <= 0;
@@ -189,6 +190,7 @@ void bundles(Rng &rng, const std::string &b) {
                   Z2.contains(test::vec(v), "exact", 1e-8).all(),
               b + ": zonoBundle vertices lie in every member");
     }
+    // common points by rejection from the first member
     const Tensor points = Z1.rand_point(100, rng);
     int shared = 0;
     for (int k = 0; k < 100; ++k) {
@@ -240,6 +242,7 @@ void taylor_models(Rng &rng, const std::string &b) {
     const std::array<double, 2> rem = T[0].remainder();
     const Expr syms = T[0].get_syms();
     const Tensor V = Taylm::vertices(T);
+    // values of f at random points of the box
     for (int k = 0; k < 50; ++k) {
         const std::vector<double> s = rng.uniform(2, -1.0, 1.0);
         const double a = lo[0] + (s[0] + 1) / 2 * width[0], c = lo[1] + (s[1] + 1) / 2 * width[1];
