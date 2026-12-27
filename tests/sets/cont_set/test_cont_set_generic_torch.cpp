@@ -104,6 +104,11 @@ int main() {
             return Inputs{S(zonotope(x)).support_function(M, "lower"), I.inf(), I.sup()};
         },
         test::random_zonotope(3, 4));
+    // the point of the largest value of three functions
+    test::gradcheck(
+        "support_vector",
+        [&](const Inputs &x) { return Inputs{S(zonotope(x)).support_vector(M).x}; },
+        test::random_zonotope(3, 4));
     test::gradcheck(
         "reduce", [&](const Inputs &x) { return aux_parts(S(zonotope(x)).reduce(1)); },
         test::random_zonotope(2, 5));

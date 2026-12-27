@@ -436,6 +436,7 @@ class Ellipsoid : public ContSet {
     Set lift_impl(int64_t N, const std::vector<int64_t> &proj) const override;
     Tensor norm_impl(Tensor::Norm type, const std::string &method) const override;
     Tensor support_function_impl(const Tensor &d) const override;
+    SupportVector support_vector_impl(const Tensor &d) const override;
     Interval interval_impl() const override;
     Tensor rand_point_impl(int64_t num_samples, Rng &rng) const override;
     Tensor rand_point_type_impl(int64_t num_samples, const std::string &type,

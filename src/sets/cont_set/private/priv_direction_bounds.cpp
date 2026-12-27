@@ -68,6 +68,14 @@ Interval priv_range_of(const Tensor &lower, const Tensor &upper) {
     return {lower.expand_dims(-1), upper.expand_dims(-1)};
 }
 
+Tensor priv_infinite_point(const Tensor &d) {
+    // 1. infinite on the side of the direction, 0 in the coordinates that do not count
+    const Tensor zero = d.zeros_like();
+    const Tensor inf = d.full_like(d.shape(), std::numeric_limits<double>::infinity());
+    // 2. both signs
+    return Tensor::where(d.greater(zero), inf, Tensor::where(d.less(zero), -inf, zero));
+}
+
 void priv_check_directions(const Tensor &d, int64_t n, const std::string &type, int splits) {
     // 1. the direction
     if (!is_vector(d, n)) {

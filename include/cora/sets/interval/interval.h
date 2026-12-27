@@ -597,6 +597,7 @@ class Interval : public ContSet {
     int64_t dim_impl() const override { return inf_.size(-elem_rank_); }
     Tensor center_impl() const override;
     Tensor support_function_impl(const Tensor &d) const override;
+    SupportVector support_vector_impl(const Tensor &d) const override;
     Interval interval_impl() const override { return *this; }
     Tensor rand_point_impl(int64_t num_samples, Rng &rng) const override;
     Tensor rand_point_type_impl(int64_t num_samples, const std::string &type,

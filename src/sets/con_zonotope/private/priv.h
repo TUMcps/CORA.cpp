@@ -143,17 +143,17 @@ std::optional<std::pair<double, double>> priv_range(const HostConZonotope &H,
                                                     const std::vector<double> &d);
 
 /// A proved bound of the largest value of d'(c + G x) over the factors x with |x|_inf <= 1 and
-/// A x = b, rounded once, outward (+Inf where none is proved), and the point c + G x of the
-/// maximizer; none if there is proved to be no such x.
+/// A x = b, rounded once, outward (+Inf where none is proved), the point c + G x of the
+/// maximizer and the factors x; none if there is proved to be no such x.
 struct PrivSupport {
     double value;
-    std::vector<double> point;
+    std::vector<double> point, factors;
 };
 std::optional<PrivSupport> priv_support(const HostConZonotope &H, const std::vector<double> &d);
 
-/// The point c + G x of the maximizer of a certificate (priv_maximizer), summed in doubles; not
-/// certified.
-std::vector<double> priv_maximizer_point(const HostConZonotope &H, LinProgResult best);
+/// A support value with the maximizer of its certificate (priv_maximizer), the point c + G x
+/// summed in doubles and the factors x; neither is certified.
+PrivSupport priv_with_maximizer(const HostConZonotope &H, double value, LinProgResult best);
 
 /// Whether no x has |x|_inf <= 1 and A x = b.
 bool priv_is_empty(const HostConZonotope &H);

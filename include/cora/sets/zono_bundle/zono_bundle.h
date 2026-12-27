@@ -310,6 +310,7 @@ class ZonoBundle : public ContSet {
     int64_t dim_impl() const override { return Z_.front().dim(); }
     Tensor center_impl() const override;
     Tensor support_function_impl(const Tensor &d) const override;
+    SupportVector support_vector_impl(const Tensor &d) const override;
     Set linear_map_impl(const Tensor &M) const override;
     Set translate_impl(const Tensor &v) const override;
     Set reduce_impl(int order) const override;

@@ -135,6 +135,19 @@ constexpr int precedence(ClassId id) noexcept {
 }
 
 
+// Results -----------------------------------------------------------------------------------------
+
+/// The point where a linear function d'x is largest (or least) over a set (support_vector).
+struct SupportVector {
+    /// The value d'x (...), the one of support_function.
+    Tensor value;
+    /// The point (..., n); NaN for an empty member, infinite where no point attains the value.
+    Tensor x;
+    /// The factors of the generators (..., m) that give x, for a Zonotope and a ConZonotope.
+    std::optional<Tensor> factors;
+};
+
+
 // The Abstract Set --------------------------------------------------------------------------------
 
 /// The abstract set: what every set class offers.
@@ -168,6 +181,11 @@ class ContSet {
     /// The range of d'x over the set for a direction d (..., n): the interval (..., 1) from the
     /// lower to the upper value, empty for the empty set.
     Interval support_function_range(const Tensor &d) const;
+
+    /// The point where d'x is largest over the set for a direction d (..., n), with the value and,
+    /// for a zonotope, the factors of its generators; type "lower": where it is least. NaN for an
+    /// empty member; Error::noops for a class whose support function is an upper bound.
+    SupportVector support_vector(const Tensor &d, const std::string &type = "upper") const;
 
     /// The interval enclosure of the set, the tightest one where the class can compute it.
     Interval interval() const;
@@ -329,6 +347,9 @@ class ContSet {
     virtual int64_t dim_impl() const = 0;
     virtual Tensor center_impl() const = 0;
     virtual Tensor support_function_impl(const Tensor &d) const = 0;
+    /// The support vector of the largest value; noops for a class without it. The caller replaces
+    /// the point of a member with the value -Inf by NaN.
+    virtual SupportVector support_vector_impl(const Tensor &d) const;
     virtual Interval interval_impl() const = 0;
     virtual Tensor rand_point_impl(int64_t num_samples, Rng &rng) const = 0;
     /// The points of a type other than "standard"; not_supported for a class without the type.
