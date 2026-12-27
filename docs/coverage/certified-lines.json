@@ -198,7 +198,7 @@
   },
   "include/cora/global/expr.h": {
    "sha256": "f34d0499c7af737d3c777f3a48d5c025f429f04e70c38f0e616724baeb237ad0",
-   "lines": [ 43, 55, 58, 135 ],
+   "lines": [ 43, 53, 55, 58, 135 ],
    "functions": [ [ 55, 55 ], [ 58, 58 ], [ 61, 61 ] ]
   },
   "include/cora/global/json.h": {

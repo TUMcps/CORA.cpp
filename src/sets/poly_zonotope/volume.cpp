@@ -166,7 +166,8 @@ double aux_volume(const std::vector<double> &G, const Exponents &E, std::size_t 
     // the determinant, of one sign
     std::map<std::uint64_t, Poly> known = {
         {(std::uint64_t(1) << n) - 1, Poly{{std::vector<int>(n, 0), 1.0}}}};
-    const Poly &det = aux_det(aux_jacobian(G, E, n), 0, 0, known);
+    const std::vector<std::vector<Poly>> J = aux_jacobian(G, E, n);
+    const Poly &det = aux_det(J, 0, 0, known);
     if (aux_mixed_sign(det)) {
         CORA_FAIL(Error::not_supported,
                   std::string("the determinant of the Jacobian may change its sign"));
