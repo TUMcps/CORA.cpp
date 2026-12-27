@@ -11,8 +11,8 @@
 // leave the location, since readers take a missing one as the complement of the guards. A note
 // marks an automaton of one location without jumps, which else reads as a continuous system.
 //
-// Raises Error::not_supported for a location with a linear parametric flow; Error::config_file if
-// the file cannot be written.
+// Raises Error::not_supported for a location with a linear parametric flow and for a LinearSys with
+// a disturbance E or a noise F; Error::config_file if the file cannot be written.
 //
 // Syntax:
 //           cora2spaceex(system, xml_file);
@@ -68,6 +68,7 @@
 #include "cora/global/tensor/tensor.h"
 #include "cora/sets/level_set/level_set.h"
 #include "cora/sets/polytope/polytope.h"
+#include "dynamics/dynamics/private/priv_linear_terms.h"
 #include "dynamics/spaceex/private/priv.h"
 
 #include <algorithm>
@@ -420,6 +421,11 @@ std::vector<Location> aux_locations(const SpaceExModel &model) {
         return one(Location("always", Polytope::inf(f->dim()), {}, *f));
     }
     const auto &sys = std::get<LinearSys>(model.system);
+    if (!priv_zero_term(sys.E()) || !priv_zero_term(sys.F())) {
+        CORA_FAIL(Error::not_supported,
+                  "a file has no disturbance (E) and no noise (F); make them inputs, with the "
+                  "matrices [B E] and [D F]");
+    }
     return one(Location("always", Polytope::inf(sys.dim()), {}, sys));
 }
 

@@ -49,11 +49,12 @@ void the_dynamics_are_a_x(const std::string &b) {
           b + ": the same trajectory");
 }
 
-/// A system with inputs, or with an output matrix, does not convert; a batch neither.
-void inputs_and_outputs_are_refused(const std::string &b) {
-    check(test::raises([&] { LinearSys(diagonal(), Tensor::eye(2)).nonlinear_sys(); },
-                       Error::not_supported),
-          b + ": B");
+/// The inputs convert, also of a sparse A; a system with an output matrix does not, a batch
+/// neither.
+void inputs_convert_and_outputs_are_refused(const std::string &b) {
+    const Tensor x({{3.0, 5.0}}), u = test::vec({1.0, 2.0});
+    const LinearSys driven(diagonal(), Tensor::eye(2));
+    check(test::close(driven.nonlinear_sys().dynamics(x, u), driven.dynamics(x, u), 0), b + ": B");
     check(test::raises(
               [&] { LinearSys(diagonal(), Tensor::eye(2), Tensor({{1.0, 0.0}})).nonlinear_sys(); },
               Error::not_supported),
@@ -61,11 +62,11 @@ void inputs_and_outputs_are_refused(const std::string &b) {
     const Tensor batch = Tensor::concat({diagonal().expand_dims(0), diagonal().expand_dims(0)}, 0);
     check(test::raises([&] { LinearSys(batch).nonlinear_sys(); }, Error::not_supported),
           b + ": a batch");
-    // a system built from a sparse matrix needs inputs, so it is refused; its dense A is not stored
     const LinearSys sparse(SparseMatrix(2, 2, {0, 1}, {0, 1}, {-1.0, -2.0}),
                            Tensor({{0.0}, {1.0}}));
-    check(test::raises([&] { sparse.nonlinear_sys(); }, Error::not_supported),
-          b + ": a sparse A with B is refused, not read through its missing dense matrix");
+    check(test::close(sparse.nonlinear_sys().dynamics(x, test::vec({1.0})), Tensor({{-3.0, -9.0}}),
+                      1e-15),
+          b + ": a sparse A");
     ChecksScope off(false);
     check(LinearSys(diagonal()).nonlinear_sys().dim() == 2, b + ": with the checks off");
 }
@@ -78,7 +79,7 @@ void inputs_and_outputs_are_refused(const std::string &b) {
 int main() {
     test::for_each_backend([](const std::string &b) {
         the_dynamics_are_a_x(b);
-        inputs_and_outputs_are_refused(b);
+        inputs_convert_and_outputs_are_refused(b);
     });
     return test::finish("linear_sys nonlinear_sys");
 }

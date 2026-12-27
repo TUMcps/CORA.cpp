@@ -64,7 +64,7 @@ The MCP server (`cora-mcp`, `cora.mcp`) serves the project docs through its tool
 ### Dynamics: continuous (`cora.dynamics`, `cora::dynamics`)
 
 - `LinParamSys`: The linear system x' = A x + B u + c with A in a matrix set.
-- `LinearSys`: The linear system x' = A x + B u, y = C x.
+- `LinearSys`: The linear system x' = A x + B u + c + E w, y = C x + D u + k + F v.
 - `NonlinDASys`: The differential-algebraic system x' = f(x, y, u), 0 = g(x, y, u).
 - `NonlinearSys`: The nonlinear system x' = f(x, u).
 

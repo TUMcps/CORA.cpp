@@ -236,7 +236,8 @@ std::vector<const RecordField *> aux_arguments(const Record &record, Format form
 /// order in C++ and MATLAB (those without a value at the end left out).
 std::string aux_argument_list(const Record &record, Format format, Expression expression) {
     std::vector<const RecordField *> args = aux_arguments(record, format);
-    while (!args.empty() && std::holds_alternative<std::monostate>(args.back()->value)) {
+    while (!args.empty() && std::holds_alternative<std::monostate>(args.back()->value) &&
+           (args.back()->flags & RecordField::kept) == 0U) {
         args.pop_back();
     }
     std::string out;

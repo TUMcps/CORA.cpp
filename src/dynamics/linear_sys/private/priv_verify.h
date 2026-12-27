@@ -57,6 +57,12 @@ struct SpecRow {
 /// set that is not a Polytope, or a custom specification, is refused.
 std::vector<SpecRow> priv_spec_rows(const specification::Specification &spec);
 
+/// The specifications of the outputs C x + D u + k + F v as those of C x: with `outer` a "verified"
+/// carries over to the outputs, else a counterexample.
+std::vector<specification::Specification>
+priv_output_specs(const std::vector<specification::Specification> &specs, const LinearSys &sys,
+                  const ReachProblem<> &problem, bool outer);
+
 /// The algorithm "reachavoid:supportFunc": the support function of the affine solution along
 /// the specification directions, with an adaptive step size. The inputs are checked by verify.
 VerifyResult priv_verify_ra_support_function(const LinearSys &sys, const sets::Zonotope &R0,

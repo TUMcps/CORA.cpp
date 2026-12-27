@@ -19,13 +19,13 @@
 //           locations - a location tuple
 //
 // Outputs:
-//           merged - merged.flow the LinearSys (with merged.c) or NonlinearSys of the joint state
+//           merged - the LinearSys (with its offset c) or the NonlinearSys of the joint state
 //
 // See also: ParallelHybridAutomaton::location_product, merge_invariants, merge_transition_sets
 
 // Authors:       Claude Opus 5.5
 // Written:       17-December-2026
-// Last update:   ---
+// Last update:   27-December-2026
 // Reviewed:      ---
 
 // CORA authors: Johann Schoepfer, Niklas Kochdumper, Mark Wetzlinger
@@ -101,9 +101,9 @@ void aux_add_linear(Joint &J, const Location &loc, const std::vector<int64_t> &s
     }
 }
 
-/// The merged linear flow and its offset: every flow in its block, the outputs it reads in A.
-MergedFlow aux_linear(const ParallelHybridAutomaton &PHA, const std::vector<int64_t> &locations,
-                      const std::vector<Tensor> &outputs) {
+/// The merged linear flow with its offset: every flow in its block, the outputs it reads in A.
+LinearSys aux_linear(const ParallelHybridAutomaton &PHA, const std::vector<int64_t> &locations,
+                     const std::vector<Tensor> &outputs) {
     const int64_t N = PHA.dim(), G = PHA.input_dim();
     Joint J{N, G, std::vector<double>(std::size_t(N * N), 0.0),
             std::vector<double>(std::size_t(N * G), 0.0), std::vector<double>(std::size_t(N), 0.0)};
@@ -116,9 +116,9 @@ MergedFlow aux_linear(const ParallelHybridAutomaton &PHA, const std::vector<int6
     const Tensor &like = outputs.front();
     const Tensor A = Tensor::like(like, J.A, {N, N}), c = Tensor::like(like, J.c, {N});
     if (G == 0) {
-        return {LinearSys(A), c};
+        return LinearSys(A, std::nullopt, c, std::nullopt);
     }
-    return {LinearSys(A, Tensor::like(like, J.B, {N, G})), c};
+    return LinearSys(A, Tensor::like(like, J.B, {N, G}), c, std::nullopt);
 }
 
 
@@ -177,14 +177,14 @@ NonlinearSys aux_nonlinear(const ParallelHybridAutomaton &PHA,
 }
 
 /// An affine merged flow as the linear system it is.
-MergedFlow aux_linearized(const NonlinearSys &f, const Tensor &like) {
+LinearSys aux_linearized(const NonlinearSys &f, const Tensor &like) {
     const int64_t N = f.dim(), G = f.input_dim();
     const Tensor x = like.zeros_like({N});
     const std::optional<Tensor> u =
         G > 0 ? std::optional<Tensor>(like.zeros_like({G})) : std::nullopt;
     const Jacobians J = f.jacobian(x, u);
     const Tensor c = NonlinearReset(f.expressions(), N, G).evaluate(x, u);
-    return {G > 0 ? LinearSys(J.x, J.u) : LinearSys(J.x), c};
+    return LinearSys(J.x, G > 0 ? std::optional(J.u) : std::nullopt, c, std::nullopt);
 }
 
 
@@ -224,14 +224,13 @@ void aux_check_flows(const ParallelHybridAutomaton &PHA, const std::vector<int64
 }
 
 /// The merged flow by expressions; linear flows with affine outputs merge into a linear one.
-MergedFlow aux_by_expressions(const ParallelHybridAutomaton &PHA,
-                              const std::vector<int64_t> &locations,
-                              const std::vector<Tensor> &outputs) {
+Flow aux_by_expressions(const ParallelHybridAutomaton &PHA, const std::vector<int64_t> &locations,
+                        const std::vector<Tensor> &outputs) {
     const NonlinearSys f = aux_nonlinear(PHA, locations, outputs);
     if (aux_all_linear(PHA, locations) && f.is_affine()) {
         return aux_linearized(f, outputs.front());
     }
-    return {f, std::nullopt};
+    return f;
 }
 
 } // namespace
@@ -239,7 +238,7 @@ MergedFlow aux_by_expressions(const ParallelHybridAutomaton &PHA,
 
 // ===========================================  MAIN  =========================================== //
 
-MergedFlow ParallelHybridAutomaton::merge_flows(const std::vector<int64_t> &locations) const {
+Flow ParallelHybridAutomaton::merge_flows(const std::vector<int64_t> &locations) const {
     // check inputs
     InputChecks checks;
     if (checks.on()) {

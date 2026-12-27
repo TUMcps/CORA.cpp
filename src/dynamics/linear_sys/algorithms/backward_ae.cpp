@@ -44,6 +44,7 @@
 #include "cora/dynamics/linear_sys/linear_sys.h"
 #include "cora/global/error.h"
 #include "cora/sets/set.h"
+#include "dynamics/linear_sys/private/priv_canonical_problem.h"
 #include "dynamics/linear_sys/private/priv_reach_backward.h"
 
 
@@ -88,7 +89,8 @@ void BackwardAe::check(const LinearSys &sys, const BackwardProblem &problem) con
 }
 
 ReachSet<Set> BackwardAe::run(const LinearSys &sys, const BackwardProblem &problem) const {
-    // 1. the step size
+    // 1. the terms c and E are in the sets here; the step size
+    priv_require_canonical(sys);
     ReachSet<Set> R;
     R.time_step = time_step;
     // 2. the sets over the steps, or the set at -t_final

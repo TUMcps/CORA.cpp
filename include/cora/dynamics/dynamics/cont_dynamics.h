@@ -191,6 +191,9 @@ struct ReachProblem {
     }
 };
 
+
+// The fields a system uses ------------------------------------------------------------------------
+
 /// The fields of a ReachProblem a system uses, besides initial_set, input_set and t_final.
 enum class Uses : unsigned {
     /// No field besides the three always used.
@@ -238,15 +241,30 @@ struct SimulationProblem {
     /// The input of each step: input_signal[k] (N, m) or (m) at step k; a
     /// discrete-time system takes it instead of `input`.
     std::optional<std::vector<Tensor>> input_signal = std::nullopt;
-    bool with_output = false; ///< also the outputs y(k) of a system that has them
+    bool with_output = false; ///< also the outputs y of a system that has them
+    /// The disturbance w of a linear system with E, constant: one vector (r) or a row per run.
+    std::optional<Tensor> disturbance = std::nullopt;
+    /// The noise v of a linear system with F on its outputs, constant: (s) or a row per run.
+    std::optional<Tensor> noise = std::nullopt;
 
     /// The fields Python fills by keyword; the signal is given through the simulate of each system.
     static constexpr auto fields() {
         return std::make_tuple(field("initial_state", &SimulationProblem::initial_state),
                                field("input", &SimulationProblem::input),
-                               field("t_final", &SimulationProblem::t_final));
+                               field("t_final", &SimulationProblem::t_final),
+                               field("with_output", &SimulationProblem::with_output),
+                               field("disturbance", &SimulationProblem::disturbance),
+                               field("noise", &SimulationProblem::noise));
     }
 };
+
+/// Fails if the problem sets a disturbance or a noise, which only a linear system has.
+inline void reject_unused(const SimulationProblem &p) {
+    if (p.disturbance || p.noise) {
+        CORA_FAIL(Error::not_supported, std::string("the system does not use the field ") +
+                                            (p.disturbance ? "disturbance" : "noise"));
+    }
+}
 
 } // namespace cora::dynamics
 

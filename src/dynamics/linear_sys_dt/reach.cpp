@@ -84,12 +84,13 @@ void aux_check_inputs(const LinearSysDT &self, const ReachProblem<S> &problem,
         CORA_FAIL(Error::dimension_mismatch,
                   std::string("the initial set of the states is required"));
     }
-    if (!(!problem.input_set || (B && problem.input_set->dim() == self.input_dim()))) {
-        CORA_FAIL(Error::dimension_mismatch, std::string("U needs B and the input dimension"));
+    if (!(!problem.input_set ||
+          ((B || self.D()) && problem.input_set->dim() == self.input_dim()))) {
+        CORA_FAIL(Error::dimension_mismatch, std::string("U needs B or D and the input dimension"));
     }
     if (!(!problem.disturbance_set ||
           (E && problem.disturbance_set->dim() == self.disturbance_dim()))) {
-        CORA_FAIL(Error::dimension_mismatch, std::string("W needs E and its dimension"));
+        CORA_FAIL(Error::dimension_mismatch, std::string("W needs the matrix E and its dimension"));
     }
     // the horizon and the options of the algorithm
     if (!(problem.t_final > 0)) {

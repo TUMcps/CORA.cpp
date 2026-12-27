@@ -1,22 +1,21 @@
 // linear_sys - the continuous-time linear system that a discrete-time one samples
 //
-//           x' = A x + B u,   y = C x,   with   e^{[A B; 0 0] dt} = [A_d B_d; 0 I]
+//           x' = A x + B u + c + E w   with   e^{[A M; 0 0] dt} = [A_d M_d; 0 I],  M = [B c E]
 //
-// The inverse of LinearSys::linear_sys_dt: A and B are the first rows of the principal matrix
-// logarithm of [A_d B_d; 0 I], divided by dt (Van Loan's block exponential read backwards), so the
-// sampled system is this one up to rounding; C is kept. The logarithm is computed by inverse
-// scaling and squaring [1]: Denman-Beavers square roots until the matrix is near the identity, then
-// the series of log(I + X), multiplied back. It is real where A_d has no eigenvalue on the closed
-// negative real axis. LinearSys has no offsets, feedthrough, disturbance or noise. A single
-// system. Raises Error::not_supported if c, D, k, E or F is present and not zero, or A_d has no
-// real logarithm (an eigenvalue on the closed negative real axis: the square roots do not
+// The inverse of LinearSys::linear_sys_dt: A, B, c and E are the first rows of the principal matrix
+// logarithm of [A_d B_d c_d E_d; 0 I], divided by dt (Van Loan's block exponential read backwards),
+// so the sampled system is this one up to rounding; C, D, k and F are kept. The logarithm is
+// computed by inverse scaling and squaring [1]: Denman-Beavers square roots until the matrix is
+// near the identity, then the series of log(I + X), multiplied back. It is real where A_d has no
+// eigenvalue on the closed negative real axis. A single system. Raises Error::not_supported if A_d
+// has no real logarithm (an eigenvalue on the closed negative real axis: the square roots do not
 // converge).
 //
 // Syntax:
 //           LinearSys sys = sys_dt.linear_sys();
 //
 // Inputs:
-//           sys_dt - a linear discrete-time system, the matrices A_d and B_d sampled with dt
+//           sys_dt - a linear discrete-time system, the matrices sampled with dt
 //
 // Outputs:
 //           sys - the linear system whose sampling is sys_dt; without B_d, its B has no columns
@@ -29,7 +28,7 @@
 
 // Authors:       Claude Opus 5.5
 // Written:       17-December-2026
-// Last update:   ---
+// Last update:   27-December-2026
 // Reviewed:      ---
 
 // CORA authors: Niklas Kochdumper
@@ -43,6 +42,7 @@
 #include "cora/global/settings.h"
 #include "cora/global/tensor/tensor.h"
 #include "cora/global/tensor/tolerance.h"
+#include "dynamics/dynamics/private/priv_linear_terms.h"
 
 #include <cmath>
 #include <cstdint>
@@ -102,27 +102,29 @@ std::optional<Tensor> aux_logm(const Tensor &M) {
     return sum * std::ldexp(1.0, s);
 }
 
+/// The first rows (n, n + q) of the principal logarithm of [A M; 0 I] for the matrix [A M]
+/// (n, n + q), real only without eigenvalues on the closed negative real axis.
+Tensor aux_log_rows(const Tensor &top) {
+    const int64_t n = top.shape()[0], q = top.shape()[1] - n;
+    const Tensor bottom = Tensor::concat({top.zeros_like(Shape{q, n}), top.eye_like(q)}, 1);
+    const std::optional<Tensor> L = aux_logm(Tensor::concat({top, bottom}, 0));
+    // none: no continuous-time system samples to this one
+    if (!L) {
+        CORA_FAIL(Error::not_supported,
+                  std::string("A has no real matrix logarithm (an eigenvalue on the closed "
+                              "negative real axis): no continuous-time system samples to it"));
+    }
+    return L->slice(0, 0, n);
+}
+
 
 // Checks ------------------------------------------------------------------------------------------
-
-/// Raises if a part that LinearSys lacks is present and not zero.
-void aux_check_absent(const std::optional<Tensor> &part, const char *name) {
-    if (part && part->abs().sum().item() != 0.0) {
-        CORA_FAIL(Error::not_supported,
-                  std::string("LinearSys has no ") + name + ": the system must have none");
-    }
-}
 
 /// Raises if the inputs of LinearSysDT::linear_sys are wrong.
 void aux_check_inputs(const LinearSysDT &self) {
     if (!(self.A().ndim() == 2)) {
         CORA_FAIL(Error::not_supported, std::string("a single system, not a batch"));
     }
-    aux_check_absent(self.c(), "state offset c");
-    aux_check_absent(self.D(), "feedthrough D");
-    aux_check_absent(self.k(), "output offset k");
-    aux_check_absent(self.E(), "disturbance matrix E");
-    aux_check_absent(self.F(), "noise matrix F");
 }
 
 } // namespace
@@ -136,24 +138,16 @@ LinearSys LinearSysDT::linear_sys() const {
     if (checks.on()) {
         aux_check_inputs(*this);
     }
-    // 1. the numbers of states and inputs, and B_d ((n, 0) without inputs)
-    const int64_t n = dim(), m = B_ ? B_->shape()[1] : 0;
-    const Tensor B = B_ ? *B_ : A_.zeros_like(Shape{n, 0});
-    // 2. the block matrix [A_d B_d; 0 I] of the sampling
-    const Tensor top = Tensor::concat({A_, B}, 1);
-    const Tensor bottom = Tensor::concat({A_.zeros_like(Shape{m, n}), A_.eye_like(m)}, 1);
-    const Tensor M = Tensor::concat({top, bottom}, 0);
-    // 3. its principal logarithm, real only without eigenvalues on the closed negative real axis
-    const std::optional<Tensor> L = aux_logm(M);
-    // 4. none: no continuous-time system samples to this one
-    if (!L) {
-        CORA_FAIL(Error::not_supported,
-                  std::string("A has no real matrix logarithm (an eigenvalue on the closed "
-                              "negative real axis): no continuous-time system samples to it"));
-    }
-    // 5. the first rows over dt: A and B
-    const Tensor first = L->slice(0, 0, n) * (1.0 / time_step());
-    return LinearSys(first.slice(1, 0, n), first.slice(1, n, n + m), C_);
+
+    // 1. the terms of the state [A_d M_d] ((n, 0) for B without inputs)
+    const std::optional<Tensor> B = B_ ? B_ : std::optional(A_.zeros_like(Shape{dim(), 0}));
+    const LinearTerms terms{B, c_, C_, D_, k_, E_, F_};
+    // 2. the first rows of the principal logarithm of [A_d M_d; 0 I], over the sampling time
+    const Tensor first = aux_log_rows(priv_state_matrix(A_, terms)) * (1.0 / time_step());
+    // 3. the terms A, B, c and E
+    const StateTerms parts = priv_split_state_matrix(first, terms);
+    // 4. the continuous-time system
+    return LinearSys(parts.A, parts.B, parts.c, C_, D_, k_, parts.E, F_);
 }
 
 } // namespace cora::dynamics

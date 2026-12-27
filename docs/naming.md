@@ -235,7 +235,7 @@ changed, and the reasons are listed below.
 | `projectHighDim_(E, N, proj)`, `generateRandom('Dimension', n)` | `E.project_high_dim(N, proj)`, `EmptySet::generate_random(rng, n)` | `E.project_high_dim(N, proj)`, `cora.sets.EmptySet.generate_random(rng, n=None)` |
 | `intervalMatrix(I)` | `I.interval_matrix()` | `I.interval_matrix()` |
 | `boundaryPoint(I, dir, start)` | `I.boundary_point(dir, start)` | `I.boundary_point(dir, start)` |
-| `linearSys(A, B, c, C)` | `LinearSys(A, B, C)` | `cora.dynamics.LinearSys(A, B, C)` |
+| `linearSys(A, B, c, C, D, k, E, F)` | `LinearSys(A, B, c, C, D, k, E, F)`; three arguments are `LinearSys(A, B, C)` | `cora.dynamics.LinearSys(A, B, C, c=c, D=D, k=k, E=E, F=F)` |
 | `nonlinearSys(f)` | `NonlinearSys(f, n)` | `cora.dynamics.NonlinearSys(f, n)` |
 | `linParamSys(A, B, c, 'constParam')`, `'varParam'` | `LinParamSys(A, B, c, ParamType::constant)`, `ParamType::varying` | `cora.dynamics.LinParamSys(A, B, c, type="constant")`, `"varying"` |
 | `initReach(sys, Rinit, params, options)`, `post(sys, R, params, options)` (linParamSys) | `sys.init_reach(R_init, U, u_trans, alg)`, `sys.post(R, alg)` (`LinParamStep`) | — |

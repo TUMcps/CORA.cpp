@@ -75,8 +75,8 @@ bool aux_rows_hold(const Tensor &A, const Tensor &b, const std::vector<double> &
 /// one Runge-Kutta step of a nonlinear one.
 Tensor priv_flow_step(const Location &loc, const Tensor &x, const std::optional<Tensor> &u,
                       double tau) {
-    // 1. the flow of the system of the location, with the offset of the location
-    return loc.system().flow(x, u, tau, loc.c());
+    // 1. the flow of the system of the location
+    return loc.system().flow(x, u, tau);
 }
 
 

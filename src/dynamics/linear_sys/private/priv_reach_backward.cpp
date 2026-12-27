@@ -170,16 +170,18 @@ void aux_check_target(const LinearSys &sys, const BackwardProblem &problem) {
     }
 }
 
-/// Raises if the input set needs B and its columns, or the disturbance set the state dimension.
+/// Raises if the input set needs B and its columns, or the disturbance set the columns of E (the
+/// state dimension without E).
 void aux_check_sets(const LinearSys &sys, const BackwardProblem &problem) {
     if (problem.input_set && !(sys.B() && problem.input_set->dim() == sys.input_dim())) {
         CORA_FAIL(Error::dimension_mismatch,
                   "the input set needs B and its " + std::to_string(sys.input_dim()) +
                       " columns, got the dimension " + std::to_string(problem.input_set->dim()));
     }
-    if (problem.disturbance_set && !(problem.disturbance_set->dim() == sys.dim())) {
+    const int64_t r = sys.E() ? sys.disturbance_dim() : sys.dim();
+    if (problem.disturbance_set && !(problem.disturbance_set->dim() == r)) {
         CORA_FAIL(Error::dimension_mismatch, "the disturbance set needs the dimension " +
-                                                 std::to_string(sys.dim()) + ", got " +
+                                                 std::to_string(r) + ", got " +
                                                  std::to_string(problem.disturbance_set->dim()));
     }
 }

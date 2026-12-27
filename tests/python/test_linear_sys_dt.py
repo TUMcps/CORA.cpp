@@ -182,9 +182,9 @@ class Identify(unittest.TestCase):
         rng = np.random.default_rng(5)
         u = rng.uniform(-1, 1, (3, 30, 1))
         T = sampled.simulate(rng.uniform(-1, 1, (3, 2)), 2.9, u=u)
-        sys, c = cora.dynamics.LinearSys.identify(cora.dynamics.Trajectory(u=u, x=T.x, t=T.t), alg="opt")
+        sys = cora.dynamics.LinearSys.identify(cora.dynamics.Trajectory(u=u, x=T.x, t=T.t), alg="opt")
         np.testing.assert_allclose(np.asarray(sys.A), [[-0.5, 1.0], [-1.0, -0.3]], atol=1e-6)
-        np.testing.assert_allclose(np.asarray(c), [0.0, 0.0], atol=1e-6)
+        np.testing.assert_allclose(np.asarray(sys.c), [0.0, 0.0], atol=1e-6)
 
 
     # dmd recovers A of a continuous system from its own trajectories (central differences of 0.01)
@@ -194,9 +194,9 @@ class Identify(unittest.TestCase):
         rng = np.random.default_rng(4)
         u = np.zeros((5, 60, 1))
         T = sampled.simulate(rng.uniform(-1, 1, (5, 2)), 0.59, u=u)
-        sys, c = cora.dynamics.LinearSys.identify(cora.dynamics.Trajectory(u=u, x=T.x, t=T.t), alg="dmd")
+        sys = cora.dynamics.LinearSys.identify(cora.dynamics.Trajectory(u=u, x=T.x, t=T.t), alg="dmd")
         np.testing.assert_allclose(np.asarray(sys.A), [[-0.5, 1.0], [-1.0, -0.3]], atol=1e-2)
-        np.testing.assert_allclose(np.asarray(c), [0.0, 0.0], atol=1e-2)
+        np.testing.assert_allclose(np.asarray(sys.c), [0.0, 0.0], atol=1e-2)
 
 
 class Convert(unittest.TestCase):

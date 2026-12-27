@@ -47,6 +47,7 @@
 #include "cora/dynamics/linear_sys/linear_sys.h"
 #include "cora/global/settings.h"
 #include "cora/sets/set.h"
+#include "dynamics/linear_sys/private/priv_canonical_problem.h"
 
 namespace cora::dynamics {
 
@@ -74,8 +75,10 @@ ReachSet<sets::Set> LinearSys::reach_backward(const BackwardProblem &problem,
         aux_check_inputs(*this, problem, alg);
     }
 
-    // 1. the backward reachable sets, computed by the algorithm
-    return alg.run(*this, problem);
+    // 1. the offset c in the input set, the disturbance set in the state space
+    const auto canonical = priv_canonical_problem(*this, problem);
+    // 2. the backward reachable sets, computed by the algorithm
+    return canonical ? alg.run(canonical->sys, canonical->problem) : alg.run(*this, problem);
 }
 
 } // namespace cora::dynamics

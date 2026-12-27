@@ -46,6 +46,7 @@
 #include <cstddef>
 #include <cstdint>
 #include <limits>
+#include <optional>
 #include <utility>
 #include <vector>
 
@@ -102,9 +103,10 @@ std::vector<double> aux_cuts(const LinearSys &sys, const FalsifyProblem &p, doub
 
 // The pieces --------------------------------------------------------------------------------------
 
-/// The matrices of one piece: x+ = Ad x + Bd u, from the exponential of [A B; 0 0] dt.
+/// The matrices of one piece: x+ = Ad x + Bd u + cd, from the exponential of [A B c; 0 0 0] dt.
 struct Discrete {
     FalsifyMat Ad, Bd;
+    std::vector<double> cd; ///< empty without an offset
 };
 
 /// The matrices of the piece of length dt.
@@ -113,9 +115,11 @@ CORA_FROM_NUMBERS Discrete aux_discretize(const LinearSys &sys, double dt, int64
     const std::vector<double> A = sys.A().data();
     std::vector<double> B;
     if (m > 0) {
-        B = sys.B()->data();
+        // an input that enters by D alone does not move the state
+        B = sys.B() ? sys.B()->data() : std::vector<double>(size_t(n * m), 0.0);
     }
-    const int64_t d = n + m;
+    const std::vector<double> c = sys.c() ? sys.c()->data() : std::vector<double>();
+    const int64_t d = n + m + (c.empty() ? 0 : 1);
     std::vector<double> M(size_t(d * d), 0.0);
     for (int64_t i = 0; i < n; ++i) {
         for (int64_t j = 0; j < n; ++j) {
@@ -124,17 +128,23 @@ CORA_FROM_NUMBERS Discrete aux_discretize(const LinearSys &sys, double dt, int64
         for (int64_t j = 0; j < m; ++j) {
             M[size_t(i * d + n + j)] = B[size_t(i * m + j)] * dt;
         }
+        if (!c.empty()) {
+            M[size_t(i * d + n + m)] = c[size_t(i)] * dt;
+        }
     }
     // 2. its exponential
     const std::vector<double> E = Tensor::from_data(M, Shape{d, d}).expm().data();
     // 3. the blocks
-    Discrete out{FalsifyMat(n, n), FalsifyMat(n, m)};
+    Discrete out{FalsifyMat(n, n), FalsifyMat(n, m), {}};
     for (int64_t i = 0; i < n; ++i) {
         for (int64_t j = 0; j < n; ++j) {
             out.Ad.at(i, j) = E[size_t(i * d + j)];
         }
         for (int64_t j = 0; j < m; ++j) {
             out.Bd.at(i, j) = E[size_t(i * d + n + j)];
+        }
+        if (!c.empty()) {
+            out.cd.push_back(E[size_t(i * d + n + m)]);
         }
     }
     return out;
@@ -181,6 +191,7 @@ void aux_advance(State &x, const Discrete &D, const std::vector<double> &u_nom, 
             P.at(i, n + s * m + k) += D.Bd.at(i, k);
             c[size_t(i)] += D.Bd.at(i, k) * u_nom[size_t(k)];
         }
+        c[size_t(i)] += D.cd.empty() ? 0.0 : D.cd[size_t(i)];
     }
     x.P = std::move(P);
     x.c = std::move(c);
@@ -214,6 +225,33 @@ FalsifyOutput aux_output(const LinearSys &sys, const State &x, double t, int64_t
 
 // The outputs -------------------------------------------------------------------------------------
 
+/// The interval of the deviation that the time `mid` lies in, of N equal ones.
+int64_t aux_interval(const FalsifyProblem &p, int64_t N, double mid) {
+    const double T = p.t_final - p.t_start;
+    return std::clamp<int64_t>(int64_t(std::floor((mid - p.t_start) / T * double(N))), 0, N - 1);
+}
+
+/// Adds D u + k to the output, u the input of the piece with the midpoint `mid`.
+void aux_add_terms(FalsifyOutput &out, const LinearSys &sys, const FalsifyProblem &p, int64_t N,
+                   double mid) {
+    const std::vector<double> k = sys.k() ? sys.k()->data() : std::vector<double>();
+    for (size_t i = 0; i < k.size(); ++i) {
+        out.c[i] += k[i];
+    }
+    if (!sys.D()) {
+        return;
+    }
+    const int64_t n = sys.dim(), m = sys.input_dim(), s = aux_interval(p, N, mid);
+    const std::vector<double> D = sys.D()->data(), u_nom = aux_nominal(p, m, mid);
+    for (int64_t i = 0; i < out.P.rows; ++i) {
+        for (int64_t j = 0; j < m; ++j) {
+            const double w = D[size_t(i * m + j)];
+            out.P.at(i, n + s * m + j) += w;
+            out.c[size_t(i)] += w * u_nom[size_t(j)];
+        }
+    }
+}
+
 /// The state at t_start: x = x0.
 State aux_start(int64_t n, int64_t vars) {
     State x{FalsifyMat(n, vars), std::vector<double>(size_t(n), 0.0)};
@@ -226,14 +264,12 @@ State aux_start(int64_t n, int64_t vars) {
 /// The state advanced over [a, b], split where the nominal input switches.
 void aux_advance_interval(State &x, const LinearSys &sys, const FalsifyProblem &p, int64_t N,
                           double a, double b) {
-    const int64_t n = sys.dim(), m = sys.B() ? sys.B()->shape()[1] : 0;
-    const double T = p.t_final - p.t_start;
+    const int64_t n = sys.dim(), m = sys.input_dim();
     const std::vector<double> cuts = aux_cuts(sys, p, a, b);
     for (size_t i = 0; i + 1 < cuts.size(); ++i) {
         // 1. the piece's midpoint decides which deviation and nominal input hold on it
         const double mid = 0.5 * (cuts[i] + cuts[i + 1]);
-        const int64_t s =
-            std::clamp<int64_t>(int64_t(std::floor((mid - p.t_start) / T * double(N))), 0, N - 1);
+        const int64_t s = aux_interval(p, N, mid);
         // 2. the state after the piece
         aux_advance(x, aux_discretize(sys, cuts[i + 1] - cuts[i], n, m), aux_nominal(p, m, mid), n,
                     m, s);
@@ -243,12 +279,20 @@ void aux_advance_interval(State &x, const LinearSys &sys, const FalsifyProblem &
 /// The outputs at the times, the state advanced from one time to the next.
 FalsifyGrid aux_outputs(const LinearSys &sys, const FalsifyProblem &p, int64_t N,
                         const std::vector<double> &t) {
-    const int64_t n = sys.dim(), m = sys.B() ? sys.B()->shape()[1] : 0;
+    const int64_t n = sys.dim(), m = sys.input_dim();
     State x = aux_start(n, n + N * m);
     FalsifyGrid grid{{aux_output(sys, x, t.front(), n)}, n + N * m};
     for (size_t j = 0; j + 1 < t.size(); ++j) {
+        // the input at a grid time is that of the piece that starts there
+        const std::vector<double> cuts = aux_cuts(sys, p, t[j], t[j + 1]);
+        aux_add_terms(grid.outputs.back(), sys, p, N, 0.5 * (cuts[0] + cuts[1]));
         aux_advance_interval(x, sys, p, N, t[j], t[j + 1]);
         grid.outputs.push_back(aux_output(sys, x, t[j + 1], n));
+        // at the end of the horizon it is that of the last piece
+        if (j + 2 == t.size()) {
+            aux_add_terms(grid.outputs.back(), sys, p, N,
+                          0.5 * (cuts[cuts.size() - 2] + cuts.back()));
+        }
     }
     return grid;
 }
@@ -266,6 +310,7 @@ std::vector<double> aux_step(const Discrete &D, const std::vector<double> &x, co
         for (int64_t k = 0; k < D.Bd.cols; ++k) {
             next[size_t(i)] += D.Bd.at(i, k) * u[k];
         }
+        next[size_t(i)] += D.cd.empty() ? 0.0 : D.cd[size_t(i)];
     }
     return next;
 }
@@ -285,26 +330,49 @@ double aux_robustness(const FalsifySpec &spec, const std::vector<double> &y) {
     return r;
 }
 
-/// The output C x of a state.
-std::vector<double> aux_output_of(const LinearSys &sys, const std::vector<double> &x) {
-    if (!sys.C()) {
-        return x;
+/// Adds M x to y, row by row.
+void aux_add_product(std::vector<double> &y, const std::optional<Tensor> &M, const double *x) {
+    if (!M) {
+        return;
     }
-    const std::vector<double> C = sys.C()->data();
-    std::vector<double> y(size_t(sys.C()->shape()[0]), 0.0);
+    const std::vector<double> m = M->data();
+    const size_t cols = m.size() / y.size();
     for (size_t i = 0; i < y.size(); ++i) {
-        for (size_t k = 0; k < x.size(); ++k) {
-            y[i] += C[i * x.size() + k] * x[k];
+        for (size_t j = 0; j < cols; ++j) {
+            y[i] += m[i * cols + j] * x[j];
         }
     }
+}
+
+/// The output C x + D u + k of a state under the input u.
+std::vector<double> aux_output_of(const LinearSys &sys, const std::vector<double> &x,
+                                  const double *u) {
+    std::vector<double> y = sys.C() ? std::vector<double>(size_t(sys.output_dim()), 0.0) : x;
+    aux_add_product(y, sys.C(), x.data());
+    aux_add_product(y, sys.D(), u);
+    const std::vector<double> k = sys.k() ? sys.k()->data() : std::vector<double>();
+    for (size_t i = 0; i < k.size(); ++i) {
+        y[i] += k[i];
+    }
     return y;
+}
+
+/// The input of the run at the time t: that of the piece which starts there or holds it.
+std::vector<double> aux_input_at(const FalsifyRun &run, double t) {
+    const std::vector<double> tu = run.tu.data(), u = run.u.data();
+    const size_t m = u.size() / tu.size();
+    size_t piece = 0;
+    while (piece + 1 < tu.size() && tu[piece + 1] <= t) {
+        ++piece;
+    }
+    return {u.begin() + std::ptrdiff_t(piece * m), u.begin() + std::ptrdiff_t((piece + 1) * m)};
 }
 
 /// The state of the run x at the time t, simulated to the time `end`, cut where the input changes.
 std::vector<double> aux_simulate(const LinearSys &sys, const FalsifyRun &run, std::vector<double> x,
                                  double t, double end) {
     const std::vector<double> tu = run.tu.data(), u = run.u.data();
-    const int64_t n = sys.dim(), m = sys.B() ? sys.B()->shape()[1] : 0;
+    const int64_t n = sys.dim(), m = sys.input_dim();
     size_t piece = 0;
     while (t < end) {
         while (piece + 1 < tu.size() && tu[piece + 1] <= t) {
@@ -355,7 +423,9 @@ double priv_falsify_replay(const LinearSys &sys, const FalsifyProblem &problem,
         x = aux_simulate(sys, run, x, t, o.t);
         t = std::max(t, o.t);
         // b. the output there
-        least = std::min(least, aux_least_robustness(specs, o.t, eps, aux_output_of(sys, x)));
+        least = std::min(
+            least, aux_least_robustness(specs, o.t, eps,
+                                        aux_output_of(sys, x, aux_input_at(run, o.t).data())));
     }
     // 3. the least robustness
     return least;

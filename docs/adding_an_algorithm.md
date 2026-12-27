@@ -144,6 +144,10 @@ const ReachSet<> R = sys.reach(problem, "my_euler", {{"time_step", 0.05}});
 The overload of the method is picked by what the struct fits. A struct that fits no operation does
 not compile.
 
+The system that `run` gets has no offset c and no disturbance E w: the method has written them as
+inputs (`B' = [B E c]`), so an algorithm for x' = A x + B u is right for every `LinearSys`. An
+algorithm of `verify` gets the specifications of C x, the terms D u + k + F v moved into them.
+
 The checks are those of Python. A field with a common option (`alg::options::time_step`) gets its
 limits, its bound by the problem (`.at_most_problem = "t_final"`) and the rules across options of
 `common_options.h`, such as `requires_when(tensor_order == 3, {error_order, intermediate_order})`.

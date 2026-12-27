@@ -513,17 +513,7 @@ inline std::vector<std::string> compare_with_cora(const cora::dynamics::SpaceExM
     }
     const std::vector<std::string> outputs = Comparison::names(names[0]["outputs"]);
     if (const auto *HA = std::get_if<cora::dynamics::HybridAutomaton>(&model.system)) {
-        // the only component; a linear system with an offset is a location that holds it
-        if (cls == "linearSys") {
-            const cora::dynamics::Location &loc = HA->locations().front();
-            c.flow(loc.flow(), loc.c(), sys, model.name);
-            c.outputs(
-                model.components[0].outputs, outputs,
-                [&](const std::vector<double> &z) { return output_values(loc, z); }, loc.dim(),
-                loc.input_dim(), sys, model.name);
-            return c.differences;
-        }
-        // else both are automata
+        // the only component
         c.expect(cls == "hybridAutomaton", "the class is " + cls);
         if (c.differences.empty()) {
             c.automaton(*HA, model.components[0], outputs, sys, false, model.components[0].name);
@@ -535,7 +525,8 @@ inline std::vector<std::string> compare_with_cora(const cora::dynamics::SpaceExM
     c.expect(cls == (linear != nullptr ? "linearSys" : "nonlinearSys"), "the class is " + cls);
     if (c.differences.empty()) {
         const auto n = int64_t(model.states.size()), m = int64_t(model.inputs.size());
-        const cora::Tensor offset = cora::Tensor::zeros({n});
+        const cora::Tensor offset =
+            linear != nullptr && linear->c() ? *linear->c() : cora::Tensor::zeros({n});
         const cora::dynamics::Flow flow =
             linear != nullptr ? cora::dynamics::Flow(*linear)
                               : std::get<cora::dynamics::NonlinearSys>(model.system);

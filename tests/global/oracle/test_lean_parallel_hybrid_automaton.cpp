@@ -401,9 +401,9 @@ void aux_merges(test::oracle::Random &rnd) {
         Json req = aux_request("parallelHybridAutomaton.mergeFlows");
         req.set("N", P.dim()).set("components", comps);
         const Json flow = lean::call(req);
-        const MergedFlow mf = P.merge_flows(tuple);
-        const auto &sys = std::get<LinearSys>(mf.flow);
-        aux_check_reset("mergeFlows", LinearReset(sys.A(), sys.B(), mf.c), flow);
+        const Flow merged = P.merge_flows(tuple);
+        const auto &sys = std::get<LinearSys>(merged);
+        aux_check_reset("mergeFlows", LinearReset(sys.A(), sys.B(), sys.c()), flow);
         // the invariant
         const lean::Polytope inv = aux_invariant(P, tuple);
         test::oracle::check("mergeInvariants", std::get<Polytope>(P.merge_invariants(tuple)), inv);

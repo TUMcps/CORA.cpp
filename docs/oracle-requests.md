@@ -42,6 +42,17 @@ test compares its values at points only (`global.expr`).
 |---|---|---|---|
 | `nonlinearReset.evaluate` | `NonlinearResetEvaluateFloat.lean` | `f`, `n`, `m`, `X`, `U` (zonotopes) | `Z` (zonotope) |
 
+## The terms c, D, k, E and F of a linear system
+
+The canonical form and the output set with every term are bit for bit CORALean's (`linearSys.canonicalForm`,
+`linearSys.isCanonicalForm`, `linearSys.outputSet`). Two steps have no counterpart yet, so the first
+rests on an argument by hand and a verdict with the second is not certified:
+
+| op (proposed) | what it is | request fields | reply |
+|---|---|---|---|
+| none, a theorem | a trajectory of x' = A x + B u + c + E w is one of x' = A x + [B E c] u' with u' in U x W x {1} (`priv_canonical_problem.cpp`; no number is rounded), as `IsTrajectory.canonical` is for B = I | | |
+| `linearSys.outputSpecs` | the halfspaces of y = C x + D u + k + F v as those of C x, rounded outward for "verified" and inward for a counterexample (`priv_output_specs.cpp`) | the system, `U`, `V`, `P` (a polytope), `safe`, `outer` | `P` |
+
 ## Linear parametric systems (PR "platoon")
 
 CORALean's float definitions of `LinParamSys` (`src/CORALean/ContDynamics/LinParamSys/Operations/`
