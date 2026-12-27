@@ -327,6 +327,7 @@ changed, and the reasons are listed below.
 | `getCoef(tay)`, `getRem(tay)`, `getSyms(tay)` | `t.get_coef()` (the coefficient of every monomial), `t.remainder()`, `t.get_syms()` (an `Expr` of the variables) | `t.get_coef()` (a dict), `t.remainder` (a pair), `t.get_syms()` |
 | `sum(T)`, `prod(T)`, `det(T)`, `trace(T)` of an array of `taylm` | `Taylm::sum(list)`, `Taylm::prod(list)`, `Taylm::det(rows)`, `Taylm::trace(rows)` | the same, with lists |
 | `affine(lb, ub)` | `Taylm::affine(I)` (the models of order 1) | `cora.sets.Taylm.affine(I)` |
+| `zoo(I, methods, names, max_order, eps, tol)`, `interval(z)` | `Zoo::from_interval(I, methods, max_order, eps)` (one scalar `Zoo` per coordinate; the variables are positions), `z.interval()`, `Zoo::evaluate(f, x)` | `cora.sets.Zoo.from_interval(I, methods, max_order, eps)`, `z.interval()` |
 | `funHan(x)`, `ls.der.grad` | `ls.fun_han(x)`, `ls.gradient(i, j)` | - |
 | `location(name, inv, trans, sys)` (sys with c) | `Location(name, inv, trans, flow, c)` | `cora.dynamics.Location(name, inv, trans, flow, c)` |
 | `hybridAutomaton(name, loc)`, `reach(HA, params, options, spec)` | `HybridAutomaton(name, locs)`, `HA.reach(problem, alg, specs)` | `cora.dynamics.HybridAutomaton`, `HA.reach(X0, t_final=..., ...)` |

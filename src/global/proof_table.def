@@ -6251,6 +6251,7 @@ PROOF_FILE(
     "include/cora/sets/zonotope/zonotope.h",
     "contSet/zonotope/dim contSet/zonotope/generators contSet/zonotope/zonotope others/"
     "matZonotope/matZonotope others/matZonotope/numgens")
+PROOF_FILE("include/cora/sets/zoo/zoo.h", "contSet/zoo/uplus contSet/zoo/zoo")
 PROOF_FILE(
     "include/cora/specification/atomic_proposition.h",
     "specification/atomicProposition/atomicProposition")
@@ -8735,6 +8736,17 @@ PROOF_FILE("src/sets/zonotope/volume.cpp", "contSet/zonotope/volume_ others/matZ
 PROOF_FILE("src/sets/zonotope/volume_ratio.cpp", "contSet/zonotope/volumeRatio")
 PROOF_FILE("src/sets/zonotope/zonotope.cpp", "contSet/zonotope/zonotope")
 PROOF_FILE("src/sets/zonotope/zonotope_norm.cpp", "contSet/zonotope/zonotopeNorm")
+PROOF_FILE("src/sets/zoo/apply.cpp", "contSet/zoo/priv_zooComputation contSet/zoo/zoo")
+PROOF_FILE("src/sets/zoo/interval.cpp", "contSet/zoo/interval")
+PROOF_FILE("src/sets/zoo/minus.cpp", "contSet/zoo/minus contSet/zoo/uminus")
+PROOF_FILE("src/sets/zoo/plus.cpp", "contSet/zoo/plus")
+PROOF_FILE("src/sets/zoo/power.cpp", "contSet/zoo/zoo")
+PROOF_FILE(
+    "src/sets/zoo/private/priv_members.h",
+    "contSet/zoo/priv_combineZooObjects contSet/zoo/priv_zooComputation")
+PROOF_FILE("src/sets/zoo/rdivide.cpp", "contSet/zoo/mrdivide contSet/zoo/rdivide")
+PROOF_FILE("src/sets/zoo/times.cpp", "contSet/zoo/mtimes contSet/zoo/times")
+PROOF_FILE("src/sets/zoo/zoo.cpp", "contSet/zoo/zoo")
 PROOF_FILE("src/specification/add.cpp", "specification/specification/add")
 PROOF_FILE(
     "src/specification/atomic_proposition/atomic_proposition.cpp",

@@ -1562,3 +1562,16 @@ The float ops `supportFunc` take the `type` "upper" only: the tests compare the 
 | `zonotope.reduceAdaptive` with the error and the reduced generators | `Zonotope.reduceAdaptive` replies the zonotope only | as now | `Z`, `dHerror`, `gredIdx` |
 | `conZonotope.mtimesInterval`, `polytope.mtimesInterval` | none for an interval matrix: `Zonotope.mtimesInterval` on the generators is the first one | `cZ` or `P`, `M` | `cZ`, `P` |
 | `supportFunc` with the point `x` | the values are proven; the point is the solution of the solver, with the value `d'x` it could be checked | the set, `d`, `x` | `value` |
+
+## Several enclosures of one value (PR "port/classes")
+
+`Zoo` applies the operations of `Interval` and `Taylm` member by member, as CORALean's float `Zoo`
+(`src/CORALean/ContSet/Zoo/Float/Operations/`), whose members are one Taylor model and one interval; the operations of
+the members have oracle ops and bit-exact tests of their own. A zoo is `{"T": model, "I": interval}` in the encodings of
+`taylm.*` and `interval.*`.
+
+| op (proposed) | CORALean definition | request fields | reply |
+|---|---|---|---|
+| `zoo.plus`, `zoo.minus`, `zoo.times`, `zoo.rdivide` | `Zoo.plus`, `Zoo.minus`, `Zoo.times`, `Zoo.rdivide` (`Basic.lean`, `Plus.lean`) | `Z1`, `Z2` | `Z` |
+| `zoo.uminus` | `Zoo.uminus` (`Basic.lean`) | `Z` | `Z` |
+| `zoo.interval` | `Zoo.interval` (`Basic.lean`; the model by the bounds of its monomials, "taylm(int)") | `Z` | `I` |

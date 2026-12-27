@@ -92,6 +92,7 @@ CORA_FOLDER("sets/prob_zonotope", "ProbZonotope")
 CORA_FOLDER("sets/taylm", "Taylm")
 CORA_FOLDER("sets/zono_bundle", "ZonoBundle")
 CORA_FOLDER("sets/zonotope", "Zonotope")
+CORA_FOLDER("sets/zoo", "Zoo")
 // specification
 CORA_FOLDER("specification", "Specification")
 CORA_FOLDER("specification/atomic_proposition", "AtomicProposition")

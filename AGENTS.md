@@ -19,7 +19,7 @@ The MCP server (`cora-mcp`, `cora.mcp`) serves the project docs through its tool
 
 ## Rules
 
-1. **An enclosure is not an exact result.** Most set operations return a set that contains the true result (`guarantee: "outer"`); some are exact (`"exact"`), some lie inside it (`"inner"`). The guarantee is the relation in exact arithmetic; floating-point rounding is not part of it. A null `guarantee` is not stated: never assume `exact`. A safety verdict holds only through outer sets. Stated so far: 38 exact, 113 outer, 1 inner.
+1. **An enclosure is not an exact result.** Most set operations return a set that contains the true result (`guarantee: "outer"`); some are exact (`"exact"`), some lie inside it (`"inner"`). The guarantee is the relation in exact arithmetic; floating-point rounding is not part of it. A null `guarantee` is not stated: never assume `exact`. A safety verdict holds only through outer sets. Stated so far: 38 exact, 121 outer, 1 inner.
    **A guarantee is not a proof.** It is the docstring's claim; the `proof` field of a page says what is proven: its `status` (`proven`, `conditional`, `unproven`, `none`), the reason, the `limits` of a proven result (outside them nothing is proven), the CORALean theorems and commit, per row and per variant (algorithm, `method` or `type` value). `cora.proofs("proven", "Zonotope", "outer")` (C++: `cora::proofs`) lists operations by status, class and guarantee, as does the MCP tool `search` with `proof`. What the statuses mean: `help_json()["proof"]`. A reach set says for its own run: `R.proven`; a warning names the reason if not.
 2. **Algorithms are chosen through `alg`.** An operation with several algorithms takes one argument `alg`: a struct of `cora::dynamics::alg` with its options in C++, its name and options as keywords in Python. Its choices and their options are `help_json(name, "alg")`; an algorithm of one's own is registered (`help_json("register")`). The operations with `alg`: `HybridAutomaton.identify`, `HybridAutomaton.reach`, `LinParamSys.reach`, `LinearARX.conform`, `LinearARX.identify`, `LinearSys.identify`, `LinearSys.reach`, `LinearSys.reach_backward`, `LinearSys.simulate`, `LinearSys.simulate_random`, `LinearSys.verify`, `LinearSysDT.conform`, `LinearSysDT.identify`, `LinearSysDT.isconform`, `LinearSysDT.observe`, `LinearSysDT.reach`, `NonlinDASys.reach`, `NonlinDASys.simulate`, `NonlinearARX.conform`, `NonlinearARX.identify`, `NonlinearARX.reach`, `NonlinearSys.identify`, `NonlinearSys.reach`, `NonlinearSys.simulate`, `NonlinearSys.simulate_random`, `NonlinearSysDT.conform`, `NonlinearSysDT.identify`, `NonlinearSysDT.reach`.
 
@@ -62,6 +62,7 @@ The MCP server (`cora-mcp`, `cora.mcp`) serves the project docs through its tool
 - `Taylm`: A Taylor model: a polynomial in variables on the box [-1, 1]^vars, plus a remainder interval.
 - `ZonoBundle`: The zonotope bundle: the intersection of several zonotopes.
 - `Zonotope`: The set {c + G b | |b|_inf <= 1} of a center and generators, batched, or a set of matrices.
+- `Zoo`: One scalar value held by several enclosures at once; its range is their intersection.
 
 ### Dynamics: continuous (`cora.dynamics`, `cora::dynamics`)
 

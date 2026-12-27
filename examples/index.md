@@ -49,6 +49,7 @@ Each line: the file, then its summary. `cora.mcp` serves this list (the tool `ex
 - [python/example_stl_model_check_01.py](python/example_stl_model_check_01.py): model checking an STL formula on a reachable set
 - [python/example_usage_01_intervals.py](python/example_usage_01_intervals.py): two intervals, their intersection, a figure and its TikZ export
 - [python/example_zonotope_01.py](python/example_zonotope_01.py): a zonotope that is rotated and shrunk again and again
+- [python/example_zoo_01.py](python/example_zoo_01.py): a function bounded by several enclosures at once
 
 ## cpp
 
@@ -90,3 +91,4 @@ Each line: the file, then its summary. `cora.mcp` serves this list (the tool `ex
 - [cpp/example_stl_model_check_01.cpp](cpp/example_stl_model_check_01.cpp): model checking an STL formula on a reachable set
 - [cpp/example_usage_01_intervals.cpp](cpp/example_usage_01_intervals.cpp): two intervals, their intersection, a figure and its TikZ export
 - [cpp/example_zonotope_01.cpp](cpp/example_zonotope_01.cpp): a zonotope that is rotated and shrunk again and again
+- [cpp/example_zoo_01.cpp](cpp/example_zoo_01.cpp): a function bounded by several enclosures at once

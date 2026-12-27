@@ -87,6 +87,7 @@ PYBIND11_MODULE(_cora, m) {
     bind_identification(m);
     bind_level_set(m);
     bind_taylm(m);
+    bind_zoo(m);
     bind_prob_zonotope(m);
     bind_nonlin_das_sys(m);
     bind_lin_param_sys(m);
