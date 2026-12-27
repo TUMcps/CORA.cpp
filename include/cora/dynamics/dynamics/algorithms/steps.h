@@ -153,7 +153,7 @@ class Steps {
     /// How the run ended, if the algorithm ended by itself.
     Ending ending() const { return model_->ending(); }
 
-    /// Whether the sets are proven to hold every state with their rounding errors.
+    /// Whether the steps are proven to hold every state, up to the run's rounding to nearest.
     bool proven() const { return model_->proven(); }
 
   private:

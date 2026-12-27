@@ -55,12 +55,15 @@ void cart_prod_joins_rows(const std::string &b) {
           b + ": a row and a column of 2 entries");
 }
 
-/// An empty operand returns the other; a point is the interval [p, p], on either side.
+/// The product with an empty operand is empty, member by member; a point is the interval [p, p], on
+/// either side.
 void cart_prod_with_empty_and_with_a_point(const std::string &b) {
     const Interval I(vec({0.0, 1.0}), vec({1.0, 2.0}));
     const Interval E = Interval::empty(2);
-    check(close(E.cart_prod(I).inf(), I.inf()) && close(I.cart_prod(E).sup(), I.sup()),
-          b + ": the empty interval is neutral");
+    check(E.cart_prod(I).is_empty() && E.cart_prod(I).dim() == 4 && I.cart_prod(E).is_empty(),
+          b + ": the product with the empty interval is empty, of dimension n + m");
+    const Interval P = Interval::stack({I, E}).cart_prod(Interval::stack({I, I}));
+    check(P.empty_mask().flags({2}) == std::vector<uint8_t>({0, 1}), b + ": a batch, by member");
     const Tensor p = vec({7.0});
     check(close(I.cart_prod(p).inf(), std::vector<double>{0, 1, 7}) &&
               close(I.cart_prod(p).sup(), std::vector<double>{1, 2, 7}),

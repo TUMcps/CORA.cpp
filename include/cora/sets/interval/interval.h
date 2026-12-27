@@ -640,6 +640,7 @@ class Interval : public ContSet {
 
     // the empty interval and the operators build results of the private parts
     friend Interval priv_empty(const Interval &like);
+    friend Interval priv_join(const std::vector<Interval> &Is, int dim);
     friend Interval operator+(const Interval &I, const Tensor &v);
     friend Interval operator+(const Interval &I, double s);
     friend Interval operator*(double s, const Interval &I);

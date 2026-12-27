@@ -58,7 +58,7 @@ namespace cora::dynamics::alg {
 namespace {
 // The proven steps ------------------------------------------------------------------------
 
-/// The steps of one system from one zonotope, sound with their rounding.
+/// The proven steps of one system from one zonotope.
 class SoundSteps {
   public:
     SoundSteps(const LinearSys &sys, const ReachProblem<> &problem, const Standard &options)
@@ -76,7 +76,7 @@ class SoundSteps {
     /// The number of steps.
     int step_count() const { return steps_; }
 
-    /// The sets hold every state with their rounding errors.
+    /// The steps have a proof.
     bool proven() const { return true; }
 
     /// The next step, none after the last.

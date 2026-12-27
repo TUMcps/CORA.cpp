@@ -1,13 +1,13 @@
 // priv_sound_reach - the hybrid reach that is proven to hold every run
 //
 // Every branch is a stay in a location from a bundle and an uncertain start time to the horizon or
-// out of the invariant, with the jumps through the guards its sets meet. All rounding errors are in
-// the sets. It covers automata of LinearSys or of NonlinearSys flows with polytope regions; the
-// reason why a problem is not one of them is given as text. The carried errors of a linear flow
-// need a Lyapunov weight of its matrix, or of the matrix less its growth where the flow does not
-// decay: without one they grow like the norm of the matrix. A specification is checked on the set
-// over each step whose times meet its window exactly, an unsafe set of halfspaces by one row at a
-// time; a set of another kind keeps the check of Specification.
+// out of the invariant, with the jumps through the guards its sets meet. The proof
+// takes sums rounded outward. It covers automata of LinearSys or of NonlinearSys flows with
+// polytope regions; the reason why a problem is not one of them is given as text. The carried
+// errors of a linear flow need a Lyapunov weight of its matrix, or of the matrix less its growth
+// where the flow does not decay: without one they grow like the norm of the matrix. A specification
+// is checked on the set over each step whose times meet its window exactly, an unsafe set of
+// halfspaces by one row at a time; a set of another kind keeps the check of Specification.
 //
 // Syntax:
 //           std::string why = priv_sound_refusal(locations, problem, a);
