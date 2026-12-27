@@ -43,6 +43,7 @@
 #include <array>
 #include <cmath>
 #include <cstddef>
+#include <optional>
 #include <vector>
 
 namespace cora::sets {
@@ -53,12 +54,23 @@ namespace {
 
 using Bounds = cora::detail::ScalarInterval;
 
+/// The power x^e of e >= 1 by repeated squaring, the squares first multiplied where a bit is set.
+double aux_square_power(double x, int e) {
+    std::optional<double> out;
+    for (double b = x; e > 0; e /= 2, b = b * b) {
+        if (e % 2 == 1) {
+            out = out ? *out * b : b;
+        }
+    }
+    return *out;
+}
+
 /// The interval power x^e of an integer e >= 0: an even power of an interval around 0 starts at 0.
 Bounds aux_power(const Bounds &x, int e) {
     if (e == 0) {
         return {1.0, 1.0};
     }
-    const double a = std::pow(x.lo, e), b = std::pow(x.hi, e);
+    const double a = aux_square_power(x.lo, e), b = aux_square_power(x.hi, e);
     if (e % 2 == 1 || x.lo >= 0.0) {
         return {std::min(a, b), std::max(a, b)};
     }

@@ -76,9 +76,9 @@ std::vector<double> aux_map(std::size_t n) {
             W[j * w + l] = C[l * w + j] * double(std::size_t(1) << j) * sign;
         }
     }
-    // M = U W with U(i, j) = C(i, j) / C(n, j) for j <= i
+    // M = U W with U(i, j) = C(i, j) / C(n, j) for j <= i, summed from the last j on
     for (std::size_t i = 0; i <= n; ++i) {
-        for (std::size_t j = 0; j <= i; ++j) {
+        for (std::size_t j = i + 1; j-- > 0;) {
             for (std::size_t l = 0; l <= n; ++l) {
                 M[i * w + l] += C[i * w + j] / C[n * w + j] * W[j * w + l];
             }
