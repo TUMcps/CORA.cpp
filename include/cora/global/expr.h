@@ -49,8 +49,8 @@ struct Range {
     /// An empty range.
     Range() = default;
 
-    /// The range from the lower bound lo to the upper bound hi.
-    Range(Tensor lo, Tensor hi) : lo(std::move(lo)), hi(std::move(hi)) {}
+    /// The range from the lower to the upper bound.
+    Range(Tensor lower, Tensor upper) : lo(std::move(lower)), hi(std::move(upper)) {}
     /// The point range [p, p].
     explicit Range(const Tensor &p) : lo(p), hi(p) {}
 
