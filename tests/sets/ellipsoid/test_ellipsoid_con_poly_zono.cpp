@@ -1,7 +1,7 @@
 // test_ellipsoid_con_poly_zono - Ellipsoid::con_poly_zono and ConPolyZono(Ellipsoid)
 //
 // Hand case: a ball around (1, 0) has one factor per generator and the constraint
-// -beta / 2 + sum alpha^2 = 1 / 2. The stated property on random ellipsoids: the generators have
+// sum alpha^2 - beta / 2 = 1 / 2. The stated property on random ellipsoids: the generators have
 // the Gram matrix Q and the constructor forwards; an empty ellipsoid has none, and the answer is
 // the same with the checks off.
 
@@ -44,8 +44,8 @@ void con_poly_zono_hand_case(const std::string &b) {
     const ConPolyZono set = ball.con_poly_zono();
     check(set.exponents().size() == 2 && set.exponents()[1][1] == 1 && set.exponents()[1][2] == 0,
           b + ": one factor per generator");
-    check(close(set.A(), Tensor({{-0.5, 1.0, 1.0}}), 0) && close(set.b(), vec({0.5}), 0),
-          b + ": the constraint -beta / 2 + sum alpha^2 = 1 / 2");
+    check(close(set.A(), Tensor({{1.0, 1.0, -0.5}}), 0) && close(set.b(), vec({0.5}), 0),
+          b + ": the constraint sum alpha^2 - beta / 2 = 1 / 2");
     check(close(set.c(), ball.q(), 0), b + ": the center");
 }
 

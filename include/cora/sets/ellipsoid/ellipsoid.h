@@ -157,7 +157,7 @@ class Ellipsoid : public ContSet {
     /// The ellipsoid that holds or lies in a capsule, by the method.
     explicit Ellipsoid(const Capsule &C, const std::string &method = "exact");
 
-    /// The constrained polynomial zonotope of the ellipsoid: exact. Not a batch.
+    /// The constrained polynomial zonotope of the ellipsoid, which holds it. Not a batch.
     ConPolyZono con_poly_zono() const;
 
     /// The level set {x | (x - q)' Q^-1 (x - q) <= 1} of a full-dimensional ellipsoid: exact.
