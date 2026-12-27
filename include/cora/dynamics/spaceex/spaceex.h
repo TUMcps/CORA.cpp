@@ -100,8 +100,8 @@ struct SpaceExModel {
 
 /// The model of a SpaceEx file: the component `root_id` (default: that of the cfg file, else the
 /// last one) as parallel automata, or with parallel = false as one flat automaton (their product).
-/// In a location without an invariant a run may stay, as in SpaceEx; with urgent = true its jumps
-/// happen as soon as their guards hold, as in CORA.
+/// Without an invariant a run may stay (SpaceEx); urgent = true: it jumps once a guard holds
+/// (CORA).
 SpaceExModel spaceex2cora(const std::string &xml_file, bool parallel = true,
                           const std::string &root_id = "", const std::string &cfg_file = "",
                           const std::string &name = "", bool urgent = false);

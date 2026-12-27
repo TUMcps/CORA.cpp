@@ -334,6 +334,7 @@ void conditions_on_inputs() {
     const auto [all, guard] = invariant("u <= 1", "x >= 5");
     check(all.contains(test::vec({100})).all() && test::same_polytope(guard, from_5),
           "an invariant on the input is the whole space (CORA: x <= 5)");
+    // no invariant: urgent jumps leave the location where a guard on the states alone holds
     const auto [stay, larger] = invariant("", "x >= 5 & u >= 1");
     check(stay.contains(test::vec({100})).all() && test::same_polytope(larger, from_5),
           "a guard that also waits for the input forces no jump");
