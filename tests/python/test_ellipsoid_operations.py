@@ -161,14 +161,18 @@ class Operations(unittest.TestCase):
             self.assertTrue(F.is_intersecting(around))
 
     def test_conversions_and_samples(self):
-        # the parallelotope around the ellipsoid, and its refused norm modes
+        # the parallelotope around the ellipsoid, and the norm modes
         Z = self.E.zonotope()
         np.testing.assert_allclose(Z.generators, [[2, 0], [0, 1]], atol=1e-12)
         rng = np.random.default_rng(19)
         F = random_ellipsoid(rng, 3)
         self.assertTrue(np.all(F.zonotope().contains(boundary_points(F, rng, 10), tol=1e-8)))
+        self.assertTrue(np.all(F.zonotope("outer:norm", 7).contains(boundary_points(F, rng, 10), tol=1e-8)))
+        for method in ("inner:norm", "inner:norm_bnd"):
+            corners = F.zonotope(method, 7).rand_point(20, "extreme")
+            self.assertTrue(np.all(F.contains(corners, tol=1e-8)))
         with self.assertRaises(cora.errors.NotSupported):
-            F.zonotope("outer:norm")
+            F.zonotope("outer:norm_bnd", 7)
         # random points, conversions
         points = F.rand_point(20, rng=cora.Rng(7))
         self.assertTrue(np.all(F.contains(points, tol=1e-6)))
@@ -186,8 +190,9 @@ class Operations(unittest.TestCase):
         inner = cora.sets.Ellipsoid(many, "inner:exact")
         self.assertTrue(outer.contains(many, tol=1e-8))
         self.assertTrue(np.all(many.contains(inner.rand_point(50, "extreme"), tol=1e-8)))
-        with self.assertRaises(cora.errors.NotSupported):
-            cora.sets.Ellipsoid(many)
+        bound = cora.sets.Ellipsoid(many)
+        self.assertTrue(bound.contains(many, tol=1e-8))
+        self.assertLessEqual(outer.volume(), bound.volume() * (1 + 1e-6))
         # the circumscribed outline, the corners of a zonotope around a ball and a random ellipsoid
         outline = np.asarray(ellipsoid([[4.0, 0.0], [0.0, 1.0]]).vertices())
         self.assertEqual(outline.shape, (256, 2))

@@ -13,8 +13,8 @@
 // has interior points, and its multipliers at a positive t are the certificate.
 //
 // Syntax:
-//           detail::SemidefPoint r = detail::priv_semidefprog_path(core)
-//           detail::SemidefPoint r = detail::priv_semidefprog_phase_one(core)
+//           detail::SemidefPoint r = detail::priv_semidefprog_path(core);
+//           detail::SemidefPoint r = detail::priv_semidefprog_phase_one(core);
 //
 // Inputs:
 //           core - the reduced program: matrices of norm at most 1, independent per variable

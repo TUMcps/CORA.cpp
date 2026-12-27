@@ -19,8 +19,7 @@
 // Inputs:
 //           Z - a zonotope of dimension n, not a batch
 //           method - which ellipsoid is returned (optional):
-//             "outer:norm_bnd" (default)   by an upper bound of the norm; Error::not_supported for
-//                                          dependent generators
+//             "outer:norm_bnd" (default)   by the upper bound "ub_convex" of the norm
 //             "outer:exact"                of least volume
 //             "outer:norm"                 by the exact norm, at most 24 generators
 //             "inner:exact"                of greatest volume
@@ -88,15 +87,19 @@ Tensor aux_inverse_root(const Tensor &Q) {
 }
 
 /// The shape matrix of the norm-based ellipsoid ([1], Section 4) of the zonotope of the
-/// n-dimensional generators G (m, n), m > n spanning the space: the outer one if `outer`, else the
-/// inner one.
-Tensor aux_norm_ellipsoid(const Tensor &G, bool outer, double tol) {
+/// n-dimensional generators G (m, n), m > n spanning the space, by a method "...:norm...".
+Tensor aux_norm_ellipsoid(const Tensor &G, const std::string &method, double tol) {
     // 1. the ellipsoid E0 of the generators, the transformation that turns it into the unit ball
     const int64_t m = G.shape()[0];
+    const bool outer = method != "inner:norm";
     const Tensor E0 = G.matrix_transpose().matmul(G);
     const Tensor Q0 = outer ? E0 * double(m) : E0;
     const Tensor transformed = G.matmul(aux_inverse_root(Q0));
     // 2. outer: the largest norm of a point of it, the ball of that radius; inner: the largest ball
+    if (method == "outer:norm_bnd") {
+        const double lambda = priv_norm_ub(transformed);
+        return Q0 * (lambda * lambda);
+    }
     if (outer) {
         const double lambda =
             priv_norm_exact(
@@ -139,11 +142,7 @@ Tensor aux_shape(const Tensor &G, const std::string &method) {
     if (method == "inner:exact") {
         return aux_inscribed(G).Q();
     }
-    if (method == "outer:norm" || method == "inner:norm") {
-        return aux_norm_ellipsoid(G, outer, Ellipsoid::empty(1).tol());
-    }
-    CORA_FAIL(Error::not_supported,
-              "the method '" + method + "' needs independent generators; use 'outer:norm'");
+    return aux_norm_ellipsoid(G, method, Ellipsoid::empty(1).tol());
 }
 
 } // namespace

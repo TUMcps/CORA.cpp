@@ -171,8 +171,8 @@ class Ellipsoid : public ContSet {
     /// A polygon (the hull of N points of the boundary, default 1000) inside a planar ellipsoid.
     Polygon polygon(int64_t N = 1000) const;
 
-    /// A parallelotope that holds the ellipsoid ("outer:box") or lies in it ("inner:box"); the norm
-    /// modes need the equal-area partition of the sphere: Error::not_supported.
+    /// A parallelotope that holds the ellipsoid ("outer:box") or lies in it ("inner:box"), or a
+    /// zonotope of so many generators ("outer:norm", "inner:norm", "inner:norm_bnd").
     Zonotope zonotope(const std::string &method = "outer:box",
                       std::optional<int64_t> number_of_generators = std::nullopt) const;
 
@@ -308,8 +308,8 @@ class Ellipsoid : public ContSet {
     bool is_full_dim(Tol tol = std::nullopt) const;
 
     /// Whether the ellipsoid meets the points p (..., n) (a mask, as contains) or an
-    /// ellipsoid: exact when one is a point; else the distance of two
-    /// ellipsoids needs a solver, Error::not_supported. Not a batch.
+    /// ellipsoid: exact when one is a point; else by the distance of the two
+    /// ellipsoids. Not a batch.
     Mask is_intersecting(const Tensor &p, Tol tol = std::nullopt) const;
 
     /// Whether the ellipsoid intersects each point p, by the method.

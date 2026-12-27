@@ -244,8 +244,8 @@ class Ellipsoid(unittest.TestCase):
         self.assertTrue(np.all(cora.sets.contains(E, inner)))
         self.assertTrue(np.all(E.contains(cora.sets.Interval(np.array([0.0, 1.5]), np.array([2.0, 2.5])))))
         self.assertTrue(np.all(point.contains(ellipsoid(np.zeros((2, 2)), [1.0, 2.5]))))
-        with self.assertRaises(cora.errors.NotSupported):
-            E.contains(inner, method="approx")
+        self.assertTrue(np.all(E.contains(inner, method="approx")))
+        self.assertFalse(np.all(E.contains(outer, method="approx")))
         # an ellipsoid in an ellipsoid (the scaling of the quadratic program)
         self.assertTrue(np.all(E.contains(ellipsoid(0.25 * np.eye(2), [1.0, 2.0]))))
         self.assertFalse(np.all(E.contains(ellipsoid(0.25 * np.eye(2)))))

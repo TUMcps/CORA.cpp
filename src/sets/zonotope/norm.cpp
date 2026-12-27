@@ -1,6 +1,7 @@
 // norm - an upper bound on the norm of the points of a zonotope
 //
-// "ub" is the norm of the interval enclosure of the zonotope, so no point has a larger norm.
+// "ub" is the norm of the interval enclosure of the zonotope and "ub_convex" a bound at most
+// sqrt(pi / 2) times the largest norm, so no point has a larger norm.
 //
 // Syntax:
 //           val = Z.norm();
@@ -17,7 +18,7 @@
 //           method - how the bound is computed:
 //             "ub" (default)   the norm of the interval enclosure of the zonotope
 //             "exact"          the largest norm of a vertex, 2-norm only, at most 24 generators
-//             "ub_convex"      Error::not_supported, it needs a semidefinite solver
+//             "ub_convex"      by a semidefinite program (priv_norm_ub), 2-norm only, not a batch
 //
 // Outputs:
 //           val - the bound (...)
@@ -32,6 +33,7 @@
 // CORA authors: Victor Gassmann
 // CORA: contSet/@zonotope/norm_.m
 // CORA: contSet/@zonotope/private/priv_norm_exact.m
+// CORA: contSet/@zonotope/private/priv_norm_ub.m
 // CORA: contSet/@interval/norm_.m
 // CORA: matrixSet/@matZonotope/norm.m
 
@@ -103,9 +105,11 @@ Tensor Zonotope::norm_impl(Tensor::Norm type, const std::string &method) const {
     if (method == "exact") {
         return norm_maximizer(type).vector_norm(Tensor::Norm::two, -1);
     }
-    // 2. the convex bound needs a solver
-    if (method != "ub") {
-        CORA_FAIL(Error::not_supported, "the method '" + method + "' needs a semidefinite solver");
+    // 2. the convex bound, the center as one more generator
+    if (method == "ub_convex") {
+        aux_check_maximizer(type, c_, elem_rank_);
+        const Tensor all = Tensor::concat({c_.reshape({1, c_.size(-1)}), G_}, 0);
+        return Tensor::like(c_, {priv_norm_ub(all)}, {});
     }
     // 3. the upper bound: the norm of the interval enclosure
     return aux_bound(interval_impl(), type, elem_rank_);

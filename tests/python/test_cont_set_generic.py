@@ -256,8 +256,7 @@ class Generic(unittest.TestCase):
                      lambda: self.Z.norm(2, "bogus")):
             with self.assertRaises(cora.errors.WrongValue):
                 call()
-        with self.assertRaises(cora.errors.NotSupported):
-            self.Z.norm(2, "ub_convex")
+        self.assertAlmostEqual(float(self.Z.norm(2, "ub_convex")), 2.5 ** 0.5, places=6)
         with self.assertRaises(cora.errors.Noops):
             cora.sets.Fullspace(2).norm()
         with self.assertRaises(cora.errors.Noops):

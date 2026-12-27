@@ -2,9 +2,9 @@
 //
 // Method "outer:box" is the parallelotope q + sqrt(Q) [-1, 1]^n that contains the ellipsoid, taken
 // on the range of Q for a degenerate one. Method "inner:box" is the same scaled by 1 / sqrt(rank),
-// which lies in it. The norm methods need the equal-area partition of the sphere and the zonotope
-// norm: Error::not_supported. The empty ellipsoid is Error::empty_set, there is no empty zonotope.
-// Not a batch.
+// which lies in it. The norm methods scale a zonotope of directions spread over the sphere until it
+// touches the ellipsoid [1] (priv_norm_zonotope); for as many generators as the rank they are the
+// box methods. The empty ellipsoid is Error::empty_set, there is no empty zonotope. Not a batch.
 //
 // Syntax:
 //           Z = E.zonotope();
@@ -16,9 +16,12 @@
 //           method - how the zonotope is found (optional):
 //             "outer:box" (default)   the parallelotope that contains E
 //             "inner:box"             the parallelotope inside E
-//             "outer:norm", "outer:norm_bnd", "inner:norm", "inner:norm_bnd"
-//                                     Error::not_supported
-//           number_of_generators - positive integer, for the norm methods; optional, default none
+//             "outer:norm"            around E, by the distance to the boundary
+//             "outer:norm_bnd"        Error::not_supported, no lower bound of that distance is
+//             known "inner:norm"            inside E, by the exact norm, at most 24 generators
+//             "inner:norm_bnd"        inside E, by the bound "ub_convex" of the norm
+//           number_of_generators - positive integer, for the norm methods, at least the rank for
+//             "outer:norm"; optional, default: n
 //
 // Outputs:
 //           Z - the zonotope
@@ -29,15 +32,17 @@
 //    [1] V. Gassmann, M. Althoff. "Scalable zonotope-ellipsoid conversions using the Euclidean
 //        zonotope norm", ACC 2020.
 
-// Authors:       Claude Sonnet 5.5, Claude Opus 5.5
+// Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Claude Opus 5.6
 // Written:       06-November-2026
-// Last update:   02-December-2026
+// Last update:   27-December-2026
 // Reviewed:      ---
 
 // CORA authors: Victor Gassmann
 // CORA: contSet/@ellipsoid/zonotope.m
 // CORA: contSet/@ellipsoid/private/priv_encParallelotope.m
+// CORA: contSet/@ellipsoid/private/priv_encZonotope.m
 // CORA: contSet/@ellipsoid/private/priv_inscParallelotope.m
+// CORA: contSet/@ellipsoid/private/priv_inscZonotope.m
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
@@ -74,13 +79,34 @@ void aux_check_inputs(const Ellipsoid &self, const std::string &method,
         CORA_FAIL(Error::empty_set,
                   std::string("the ellipsoid is empty and CORA.cpp has no empty zonotope"));
     }
-    if (!(method == "outer:box" || method == "inner:box")) {
-        CORA_FAIL(Error::not_supported,
-                  "the method '" + method + "' needs the equal-area partition of the sphere");
-    }
     if (!(Q.ndim() == 2)) {
         CORA_FAIL(Error::not_supported, std::string("it supports a single ellipsoid, not a batch"));
     }
+}
+
+
+// Steps -------------------------------------------------------------------------------------------
+
+/// The symmetric root of Q, for a flat ellipsoid the range factor (n, r); one generator per column.
+Tensor aux_root(const Ellipsoid &E) {
+    const Tensor G = priv_range_factor(E);
+    return G.shape()[1] == E.dim() ? G.matmul(E.Q().svd()[0].matrix_transpose()) : G;
+}
+
+/// The scale of a norm method, none for a box method; "outer:norm_bnd" is refused.
+std::optional<NormScale> aux_scale(const std::string &method) {
+    if (method == "outer:norm_bnd") {
+        CORA_FAIL(Error::not_supported,
+                  std::string("the method 'outer:norm_bnd' needs a lower bound "
+                              "of the zonotope norm; use 'outer:norm'"));
+    }
+    if (method == "outer:norm") {
+        return NormScale::distance;
+    }
+    if (method == "inner:norm") {
+        return NormScale::norm;
+    }
+    return method == "inner:norm_bnd" ? std::optional(NormScale::norm_bound) : std::nullopt;
 }
 
 } // namespace
@@ -96,26 +122,20 @@ Zonotope Ellipsoid::zonotope(const std::string &method,
         aux_check_inputs(*this, method, number_of_generators, Q_);
     }
 
-    // 1. the range factor
-    const Tensor G = priv_range_factor(*this);
-    // 2. rank and dimension
-    const int64_t rank = G.shape().back(), n = dim();
-    // 3. no extent
-    if (rank == 0) {
-        return Zonotope(q_, G.matrix_transpose());
+    // 1. a root of the shape matrix, one generator per column
+    const Tensor R = aux_root(*this);
+    const int64_t rank = R.shape().back();
+    // 2. how a norm method scales
+    const std::optional<NormScale> scale = aux_scale(method);
+    const int64_t m = number_of_generators.value_or(dim());
+    // 3. more or fewer generators than a box
+    if (rank > 0 && scale && m != rank) {
+        return Zonotope(q_, priv_norm_zonotope(R, m, *scale));
     }
-    // 4. the generators: the range factor
-    Tensor generators = G;
-    // 5. the symmetric root if full rank
-    if (rank == n) {
-        generators = G.matmul(Q_.svd()[0].matrix_transpose());
-    }
-    // 6. a box inside
-    if (method == "inner:box") {
-        generators = generators / std::sqrt(static_cast<double>(rank));
-    }
-    // 7. the zonotope
-    return Zonotope(q_, generators.matrix_transpose());
+    // 4. the box, the one inside smaller
+    const bool inner = method.rfind("inner", 0) == 0 && rank > 0;
+    const double share = inner ? 1.0 / std::sqrt(static_cast<double>(rank)) : 1.0;
+    return Zonotope(q_, R.matrix_transpose() * share);
 }
 
 } // namespace cora::sets

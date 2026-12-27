@@ -103,7 +103,7 @@ void exact_volumes(const std::string &b) {
 /// off do not change a valid call.
 void checks_and_their_switch() {
     const Zonotope many(vec({0.0, 0.0}), Tensor({{1.0, 0.0}, {0.0, 1.0}, {1.0, 1.0}}));
-    check(test::raises([&] { many.ellipsoid(); }, Error::not_supported),
+    check(test::raises([&] { many.ellipsoid("outer:bnd"); }, Error::wrong_value),
           "ellipsoid: more generators, the default needs a norm bound");
     check(test::raises([&] { many.ellipsoid("outer"); }, Error::wrong_value), "ellipsoid: method");
     const Zonotope Z(vec({1.0, 2.0}), Tensor({{1.0, 0.0}, {0.0, 2.0}}));

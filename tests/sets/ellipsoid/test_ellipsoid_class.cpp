@@ -117,19 +117,16 @@ void from_zonotope(const std::string &b) {
           b + ": a point");
 }
 
-/// Intervals with a flat edge, the inner mode, zonotopes with more generators and a batch are
-/// refused.
+/// Intervals with a flat edge, the inner mode and zonotopes with more generators; an unknown mode
+/// and a batch are refused.
 void conversion_refusals() {
     const Interval flat(vec({0.0, 0.0}), vec({1.0, 0.0}));
-    check(test::raises([&] { Ellipsoid E(flat); }, Error::not_supported),
-          "Ellipsoid(I): a flat edge");
-    check(test::raises([&] { Ellipsoid E(flat, "inner"); }, Error::not_supported),
-          "Ellipsoid(I): inner");
+    check(close(Ellipsoid(flat).Q(), {0.25, 0, 0, 0}, 1e-14), "Ellipsoid(I): a flat edge");
+    check(close(Ellipsoid(flat, "inner").Q(), {0.25, 0, 0, 0}, 1e-14), "Ellipsoid(I): inner");
     check(test::raises([&] { Ellipsoid E(flat, "middle"); }, Error::wrong_value),
           "Ellipsoid(I): mode");
     const Zonotope many(vec({0.0, 0.0}), Tensor({{1.0, 0.0}, {0.0, 1.0}, {1.0, 1.0}}));
-    check(test::raises([&] { Ellipsoid E(many); }, Error::not_supported),
-          "Ellipsoid(Z): more generators");
+    check(Ellipsoid(many).contains(many), "Ellipsoid(Z): more generators");
     check(test::raises([&] { Ellipsoid E(many, "outer"); }, Error::wrong_value),
           "Ellipsoid(Z): mode");
     ChecksScope off(false);

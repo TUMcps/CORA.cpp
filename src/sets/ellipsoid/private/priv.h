@@ -171,6 +171,20 @@ struct HullFrame {
 /// The frame of the hull origin + span(columns), columns (n, m) not all zero.
 HullFrame priv_hull_frame(const Tensor &origin, const Tensor &columns);
 
+/// The points (total, n) of the equal-area partition of the sphere S^(n-1), one per row.
+Tensor priv_sphere_points(const Tensor &like, int64_t n, int64_t total);
+
+/// What a zonotope of unit vectors is divided by, to be around or inside the unit ball.
+enum class NormScale {
+    distance,  ///< the distance of its boundary to 0: around
+    norm,      ///< the largest norm of its points: inside
+    norm_bound ///< an upper bound of that norm: inside
+};
+
+/// The m generators (m, n) of a zonotope around or inside the ellipsoid of center 0 and the shape
+/// matrix R R', R (n, r) of rank r.
+Tensor priv_norm_zonotope(const Tensor &R, int64_t m, NormScale scale);
+
 /// The matrix inequality of { c + G u | |u| <= 1 } in the unit ball, for an affine center c
 /// (.., r, 1) and affine generators G (.., r, m): psd for some value of the scalar lambda.
 Tensor priv_ball_block(const SemidefVariables &v, const Tensor &c, const Tensor &G,
