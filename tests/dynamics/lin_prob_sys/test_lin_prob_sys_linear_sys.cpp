@@ -7,7 +7,8 @@
 // Last update:   ---
 // Reviewed:      ---
 
-// CORA.cpp only: CORA has no such conversion
+// CORA authors: Matthias Althoff
+// CORA: contDynamics/@linProbSys/getfcn.m
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 

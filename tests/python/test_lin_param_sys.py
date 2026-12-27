@@ -11,6 +11,10 @@
 # CORA: contDynamics/@linParamSys/initReach.m
 # CORA: contDynamics/@linParamSys/post.m
 # CORA: contDynamics/@contDynamics/reach.m
+# CORA: contDynamics/@linParamSys/errorSolution.m
+# CORA: contDynamics/@linParamSys/getfcn.m
+# CORA: contDynamics/@linParamSys/initReach_inputDependence.m
+# CORA: contDynamics/@linParamSys/simulate.m
 
 # -----------------------------------------  BEGIN CODE  ----------------------------------------- #
 

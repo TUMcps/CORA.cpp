@@ -12,6 +12,13 @@
 
 # CORA authors: Matthias Althoff
 # CORA: contDynamics/@linProbSys/linProbSys.m
+# CORA: contDynamics/@linProbSys/display.m
+# CORA: contDynamics/@linProbSys/getPrintSystemInfo.m
+# CORA: contDynamics/@linProbSys/getfcn.m
+# CORA: contDynamics/@linProbSys/initReach.m
+# CORA: contDynamics/@linProbSys/plot.m
+# CORA: contDynamics/@linProbSys/post.m
+# CORA: contDynamics/@linProbSys/simulate.m
 
 # -----------------------------------------  BEGIN CODE  ----------------------------------------- #
 
@@ -30,6 +37,7 @@ class LinProbSys(unittest.TestCase):
         self.assertEqual((sys.dim, sys.input_dim), (2, 1))
         np.testing.assert_allclose(sys.linear_sys().A, sys.A)
         self.assertEqual((sys.B.shape, sys.C.shape), ((2, 1), (2, 2)))
+        self.assertIn("2 states", str(sys))
         # x' = x + w: (e^2 - 1) / 2
         one = cora.dynamics.LinProbSys(np.array([[1.0]]))
         np.testing.assert_allclose(one.noise_covariance(1.0), [[(np.exp(2) - 1) / 2]])
@@ -56,12 +64,21 @@ class LinProbSys(unittest.TestCase):
         box = R.time_point[-1].interval()
         ends = np.asarray(T.x)[:, 0, -1]
         self.assertTrue(np.all(ends <= box.sup) and np.all(ends >= box.inf))
+        # the density of the laws, a shade per level
+        self.assertGreater(len(plot_density(R).tikz()), 100)
         S = sys.simulate(initial_state=np.array([[1.0, 0.0]]), input=np.array([0.1]), t_final=1.0,
                          time_step=0.25)
         self.assertEqual(np.asarray(S.x).shape, (1, 1, 5, 2))
 
 
 # -----------------------------------------  AUXILIARY  ------------------------------------------ #
+
+
+def plot_density(R):
+    """The figure with the density of the laws."""
+    fig = cora._cora.Figure()
+    fig.plot_density(R, [0, 1], 2.5)
+    return fig
 
 
 def spiral():

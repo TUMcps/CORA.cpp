@@ -109,6 +109,7 @@ PYBIND11_MODULE(_cora, m) {
     bind_analyzers(m);
     bind_hybrid(m);
     bind_partition(m);
+    bind_markov_chain(m);
     bind_spaceex(m);
     // the oracle and the other modules
     bind_lean(m);

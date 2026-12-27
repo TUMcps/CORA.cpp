@@ -12,6 +12,8 @@
 
 // CORA authors: Matthias Althoff
 // CORA: contDynamics/@linProbSys/initReach.m
+// CORA: contDynamics/@linProbSys/private/priv_pexpm.m
+// CORA: contDynamics/@linProbSys/private/priv_tie.m
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 

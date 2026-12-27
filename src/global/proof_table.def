@@ -6062,6 +6062,7 @@ PROOF_FILE(
 PROOF_FILE(
     "include/cora/dynamics/linear_sys_dt/linear_sys_dt.h",
     "contDynamics/linearSysDT/linearSysDT")
+PROOF_FILE("include/cora/dynamics/markov_chain/markov_chain.h", "others/markovchain/markovchain")
 PROOF_FILE(
     "include/cora/dynamics/neur_net_contr_sys/neur_net_contr_sys.h",
     "contDynamics/neurNetContrSys/neurNetContrSys")
@@ -6123,7 +6124,9 @@ PROOF_FILE("include/cora/dynamics/trajectory/trajectory.h", "coracpp/global/traj
 PROOF_FILE("include/cora/global/display.h", "contSet/contSet/printSet")
 PROOF_FILE("include/cora/global/expr.h", "coracpp/expr/build")
 PROOF_FILE("include/cora/global/linprog.h", "coracpp/global/linprog")
-PROOF_FILE("include/cora/global/plot/density.h", "contDynamics/linProbSys/plot")
+PROOF_FILE(
+    "include/cora/global/plot/density.h",
+    "contDynamics/linProbSys/plot others/markovchain/plotP")
 PROOF_FILE(
     "include/cora/global/plot/plot.h",
     "contSet/contSet/plot contSet/contSet/plot1D contSet/contSet/plot2D contSet/contSet/plot3D "
@@ -6982,6 +6985,34 @@ PROOF_FILE("src/dynamics/linear_sys_dt/simulate.cpp", "contDynamics/linearSysDT/
 PROOF_FILE(
     "src/dynamics/linear_sys_dt/simulate_constrained.cpp",
     "contDynamics/linearSysDT/simulateConstrained")
+PROOF_FILE("src/dynamics/markov_chain/basic.cpp", "others/markovchain/get")
+PROOF_FILE(
+    "src/dynamics/markov_chain/build.cpp",
+    "others/markovchain/build others/markovchain/priv_transitionProbability")
+PROOF_FILE(
+    "src/dynamics/markov_chain/build_reach.cpp",
+    "others/markovchain/build_reach others/markovchain/priv_transitionFraction others/"
+    "markovchain/priv_transitionProbability_reach")
+PROOF_FILE(
+    "src/dynamics/markov_chain/follow.cpp",
+    "others/simulation/priv_autonomousDriving others/simulation/priv_autonomousDrivingOptimized")
+PROOF_FILE(
+    "src/dynamics/markov_chain/initial_probability.cpp",
+    "others/simulation/initialProbability")
+PROOF_FILE("src/dynamics/markov_chain/joint.cpp", "others/markovchain/convertTransitionMatrix")
+PROOF_FILE("src/dynamics/markov_chain/marginal.cpp", "others/simulation/priv_project")
+PROOF_FILE("src/dynamics/markov_chain/markov_chain.cpp", "others/markovchain/markovchain")
+PROOF_FILE("src/dynamics/markov_chain/mean_along.cpp", "others/simulation/priv_avgVelocityOnPath")
+PROOF_FILE("src/dynamics/markov_chain/private/priv.cpp", "others/simulation/priv_gammaMatrix")
+PROOF_FILE("src/dynamics/markov_chain/private/priv.h", "others/simulation/priv_gammaMatrix")
+PROOF_FILE(
+    "src/dynamics/markov_chain/simulate.cpp",
+    "others/simulation/get others/simulation/priv_combine others/simulation/priv_"
+    "combineOptimized others/simulation/priv_driving others/simulation/priv_drivingOptimized "
+    "others/simulation/priv_freeDriving others/simulation/priv_freeDrivingOptimized others/"
+    "simulation/priv_normalize others/simulation/priv_singleStepDriving others/simulation/priv_"
+    "singleStepDrivingOptimized others/simulation/set others/simulation/simulation")
+PROOF_FILE("src/dynamics/markov_chain/stretch.cpp", "others/markovchain/stretch")
 PROOF_FILE(
     "src/dynamics/neur_net_contr_sys/algorithms/neur_net_contr_sys_reach_poly.cpp",
     "coracpp/neurNetContrSys/reach_poly")
@@ -7427,6 +7458,10 @@ PROOF_FILE("src/global/linprog_scale_rows.cpp", "coracpp/global/linprog_scale_ro
 PROOF_FILE("src/global/nearest_interval.cpp", "coracpp/expr/enclose")
 PROOF_FILE("src/global/nearest_interval.h", "coracpp/expr/enclose")
 PROOF_FILE("src/global/plot/density.cpp", "contDynamics/linProbSys/plot")
+PROOF_FILE(
+    "src/global/plot/markov_chain.cpp",
+    "others/markovchain/plot others/markovchain/plotP others/markovchain/plot_reach others/"
+    "simulation/plot")
 PROOF_FILE("src/global/plot/partition.cpp", "others/partition/plot")
 PROOF_FILE("src/global/plot/plot.cpp", "specification/specification/plot")
 PROOF_FILE("src/global/print.cpp", "contSet/contSet/printSet others/matrixSet/printSet")

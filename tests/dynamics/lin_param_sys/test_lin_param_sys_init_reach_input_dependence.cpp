@@ -12,6 +12,8 @@
 
 // CORA authors: Matthias Althoff
 // CORA: contDynamics/@linParamSys/initReach_inputDependence.m
+// CORA: contDynamics/@linParamSys/private/priv_dependentHomSol.m
+// CORA: contDynamics/@linParamSys/private/priv_highOrderMappingMatrix.m
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 

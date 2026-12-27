@@ -12,6 +12,7 @@
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/dynamics/dynamics/cont_dynamics.h"
+#include "cora/dynamics/markov_chain/markov_chain.h"
 #include "cora/dynamics/partition/partition.h"
 #include "cora/global/error.h"
 #include "cora/global/geometry.h"
@@ -323,6 +324,12 @@ auto aux_figure_plot_density(Figure &fig, const ReachSet<ProbZonotope> &R,
     plot_density(fig, R, dims, options_of(kwargs), m);
 }
 
+/// Figure `plot_probability` for Python.
+auto aux_figure_plot_probability(Figure &fig, const MarkovChain &chain, const py::object &p,
+                                 const std::vector<int64_t> &dims, const py::kwargs &kwargs) {
+    plot_probability(fig, chain, tensor_of(p, "p"), dims, options_of(kwargs));
+}
+
 /// Figure `plot_over_time` for Python.
 auto aux_figure_plot_over_time_reach_set(Figure &fig, const ReachSet<> &R, int64_t dim,
                                          const py::kwargs &kwargs) {
@@ -484,6 +491,8 @@ void bind_plot(py::module_ &m) {
              "Draws points (N, n)")
         .def("plot_density", &aux_figure_plot_density, py::arg("obj"), py::arg("dims"),
              py::arg("m") = 2.5, "Shades the density of reachable laws")
+        .def("plot_probability", &aux_figure_plot_probability, py::arg("obj"), py::arg("p"),
+             py::arg("dims"), "Shades the probability of the cells of a Markov chain")
         .def("plot_over_time", &aux_figure_plot_over_time_reach_set, py::arg("obj"), py::arg("dim"),
              "Draws a dimension of a reachable set over time")
         .def("plot_over_time", &aux_figure_plot_over_time_trajectory, py::arg("obj"),
@@ -525,6 +534,10 @@ void bind_plot(py::module_ &m) {
 
     py::class_<FigureGrid>(m, "FigureGrid", docs::FigureGrid)
         .def(py::init<int, int>(), py::arg("rows"), py::arg("cols"))
+        .def_static("plot_transitions", &plot_transitions, py::arg("chain"), py::arg("input"),
+                    py::arg("cell"), py::arg("runs") = std::vector<Trajectory>{},
+                    py::arg("R") = std::vector<ReachSet<>>{},
+                    "The runs and the transitions of a Markov chain from a cell, side by side")
         .def_readwrite("joint_legend", &FigureGrid::joint_legend, docs::FigureGrid_joint_legend)
         .def_readwrite("legend_ncols", &FigureGrid::legend_ncols, docs::FigureGrid_legend_ncols)
         .def_static("legend_columns", &FigureGrid::legend_columns, py::arg("labels"),
@@ -547,6 +560,11 @@ void bind_plot(py::module_ &m) {
         .def("save", &FigureGrid::save, py::arg("path"), docs::FigureGrid_save)
         .def("tikz", &aux_figure_grid_tikz, docs::FigureGrid_tikz)
         .def("save_tikz", &aux_figure_grid_save_tikz, py::arg("path"), docs::FigureGrid_save_tikz);
+
+
+    m.def("plot_transitions", &plot_transitions, py::arg("chain"), py::arg("input"),
+          py::arg("cell"), py::arg("runs") = std::vector<Trajectory>{},
+          py::arg("R") = std::vector<ReachSet<>>{}, docs::plot_transitions);
 
 
     // Colors --------------------------------------------------------------------------------------

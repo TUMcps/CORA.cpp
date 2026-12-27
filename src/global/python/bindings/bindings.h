@@ -799,6 +799,7 @@ void bind_atomic_proposition(py::module_ &m);
 void bind_analyzers(py::module_ &m);
 void bind_hybrid(py::module_ &m);
 void bind_partition(py::module_ &m);
+void bind_markov_chain(py::module_ &m);
 void bind_spaceex(py::module_ &m);
 void bind_lean(py::module_ &m);
 void bind_help(py::module_ &m);

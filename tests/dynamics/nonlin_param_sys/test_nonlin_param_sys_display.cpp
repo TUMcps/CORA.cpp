@@ -9,6 +9,7 @@
 
 // CORA authors: Mark Wetzlinger
 // CORA: contDynamics/@nonlinParamSys/display.m
+// CORA: contDynamics/@nonlinParamSys/getPrintSystemInfo.m
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 

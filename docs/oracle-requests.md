@@ -1594,3 +1594,10 @@ the lift too. CORALean has the adaptive reach of `NonlinDASys` over the reals on
 | op (proposed) | CORALean definition | request fields | reply |
 |---|---|---|---|
 | `linProbSys.noiseCovariance` | `noiseCovariance` (real layer; `noiseCovariance_add` and `LinProbSys.post_cov` prove the recursion that CORA.cpp's `reach` uses): a float definition with a proven bound of its error is wanted | `A`, `C`, `t` | `Sigma` |
+
+## Markov chains (PR "port/classes")
+
+| op (proposed) | CORALean definition | request fields | reply |
+|---|---|---|---|
+| `markovChain.convertTransitionMatrix` | `MarkovChain.convertTransitionMatrix` (over the reals; a float form is wanted) | the matrices per input, `gamma` | `T`, `OT`, `projMat`, `GammaFull` |
+| `markovChain.stretch` | `MarkovChain.stretch` (over the reals; a float form is wanted) | `T`, `OT`, `factor` | `T`, `OT` |

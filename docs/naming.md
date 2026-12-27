@@ -250,6 +250,10 @@ changed, and the reasons are listed below.
 | `getfcn(sys, params)` with `params.p` or a sampled matrix | `sys.at(p)` (`LinParamSys`: a `LinearSys`; `NonlinParamSys`: a `NonlinearSys`) | `sys.at(p)` |
 | `linProbSys(A, B, C)` | `LinProbSys(A, B, C)` | `cora.dynamics.LinProbSys(A, B, C)` |
 | `reach(sys, params, options)` with `options.gamma` (linProbSys), `simulateRandom`, `plot(R, dims, 'm', m)` | `sys.reach(problem, alg::ProbStandard{})` with the `gamma` of the initial `ProbZonotope`, `sys.simulate_random(problem, N)`, `plotting::plot_density(fig, R, dims, {}, m)` | `sys.reach(...)`, `sys.simulate_random(...)`, `plot_density(R, dims, m)` |
+| `markovchain(field)`, `build(MC, finalStates, iInput, iState)` | `MarkovChain(field)`, `chain.build(ends, during, input, cell)` (numbers from 0) | `cora.dynamics.MarkovChain(field)`, `chain.build(...)` |
+| `convertTransitionMatrix(MC, gamma)` | `chain.joint(gamma)` | `chain.joint(gamma)` |
+| `simulation(options, spec)`, `simulate(sim)` (freeDriving, autonomousDriving) | `chain.simulate({.initial_probability = p, ...})`, `chain.follow(points, radius, inputs)` | `chain.simulate(...)`, `chain.follow(...)` |
+| `plotP(MC, p, color)`, `plot(MC, traj, options, cell)`, `plot_reach` | `plotting::plot_probability(fig, chain, p)`, `plotting::plot_transitions(chain, input, cell, runs, R)` | `plot_probability(chain, p)` |
 | `nonlinParamSys(f)`, `params.paramInt`, `params.p` | `NonlinParamSys(f, n, m, q)`, `ReachProblem::parameter_set`, `SimulationProblem::parameter` | `cora.dynamics.NonlinParamSys(f, dim=n, params=q, inputs=m)`, `parameter_set`, `parameter` |
 | `options.alg = 'lin'`, `'linRem'` (nonlinParamSys) | `alg::ParamLinearization{}`, `{.linear_remainder = true}` | `alg="param_linearization"`, `linear_remainder=True` |
 | `estimateParameter(sys, traj, options)` | `sys.estimate_parameter(trajectories, alg::ParameterFit{})` | `sys.estimate_parameter(trajectories, multi_step=False)` |

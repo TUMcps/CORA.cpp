@@ -12,6 +12,14 @@
 
 # CORA authors: Matthias Althoff
 # CORA: contDynamics/@nonlinParamSys/nonlinParamSys.m
+# CORA: contDynamics/@nonlinParamSys/display.m
+# CORA: contDynamics/@nonlinParamSys/estimateParameter.m
+# CORA: contDynamics/@nonlinParamSys/getPrintSystemInfo.m
+# CORA: contDynamics/@nonlinParamSys/getfcn.m
+# CORA: contDynamics/@nonlinParamSys/initReach.m
+# CORA: contDynamics/@nonlinParamSys/linearize.m
+# CORA: contDynamics/@nonlinParamSys/post.m
+# CORA: contDynamics/@nonlinParamSys/simulate.m
 
 # -----------------------------------------  BEGIN CODE  ----------------------------------------- #
 
@@ -30,6 +38,7 @@ class NonlinParamSys(unittest.TestCase):
         self.assertEqual((sys.dim, sys.input_dim, sys.param_dim, sys.type, sys.has_output_equation),
                          (1, 1, 1, "constant", False))
         self.assertEqual(sys.joint.input_dim, 2)
+        self.assertIn("NonlinParamSys", str(sys))
         self.assertEqual(sys.nonlinear_sys().dim, 2)
         self.assertEqual(sys.at([2.0]).dim, 1)
         with self.assertRaises(cora.errors.WrongValue):

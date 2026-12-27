@@ -9,6 +9,7 @@
 
 // CORA authors: Mark Wetzlinger
 // CORA: contDynamics/@linProbSys/display.m
+// CORA: contDynamics/@linProbSys/getPrintSystemInfo.m
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
