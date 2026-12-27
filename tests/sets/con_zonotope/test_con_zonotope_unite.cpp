@@ -1,8 +1,8 @@
 // test_con_zonotope_unite - ConZonotope::unite: a set that encloses the union
 
-// Authors:       Claude Sonnet 5.5, Claude Opus 5.5
+// Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Claude Opus 5.6
 // Written:       04-November-2026
-// Last update:   19-November-2026
+// Last update:   27-December-2026
 // Reviewed:      ---
 
 // CORA authors: Niklas Kochdumper
@@ -57,6 +57,14 @@ void unite_property(const std::string &b) {
         check(u.contains(test::sample_points(p, rng, 15).matrix_transpose()).all() &&
                   u.contains(test::sample_points(q, rng, 15).matrix_transpose()).all(),
               b + ": both sets are inside");
+        // the iterative union reduced to an order first
+        for (const int order : {1, 2}) {
+            const ConZonotope r = p.unite(q, "linprog", order);
+            check(r.contains(test::sample_points(p, rng, 15).matrix_transpose()).all() &&
+                      r.contains(test::sample_points(q, rng, 15).matrix_transpose()).all(),
+                  b + ": both sets are inside, to an order");
+            check(r.generators().size(0) <= 2 * order, b + ": the order");
+        }
     }
 }
 
@@ -72,7 +80,7 @@ int main() {
     });
     const ConZonotope a(vec({0.0, 0.0}), Tensor({{1.0, 0.0}, {0.0, 1.0}}));
     check(test::raises([&] { a.unite(a, "tedrake"); }, Error::not_supported), "unite: tedrake");
-    check(test::raises([&] { a.unite(a, "linprog", 2); }, Error::not_supported), "unite: order");
+    check(test::raises([&] { a.unite(a, "linprog", 0); }, Error::wrong_value), "unite: order 0");
     check(test::raises([&] { a.unite(a, "other"); }, Error::wrong_value), "unite: method");
     check(test::raises([&] { a.unite(ConZonotope::origin(3)); }, Error::dimension_mismatch),
           "unite: dimension");

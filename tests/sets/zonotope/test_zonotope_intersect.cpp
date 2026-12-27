@@ -1,8 +1,8 @@
 // test_zonotope_intersect - zonotope intersect: boxes exactly, other zonotopes by averaging
 
-// Authors:       Claude Sonnet 5.5, Claude Opus 5.5
+// Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Claude Opus 5.6
 // Written:       03-November-2026
-// Last update:   19-November-2026
+// Last update:   27-December-2026
 // Reviewed:      ---
 
 // CORA authors: Matthias Althoff, Niklas Kochdumper, Amr Alanwar
@@ -18,6 +18,7 @@
 #include "cora/global/tensor/tensor.h"
 #include "cora/sets/interval/interval.h"
 #include "cora/sets/registry.h"
+#include "cora/sets/set.h"
 #include "cora/sets/zonotope/zonotope.h"
 #include "testing.h"
 
@@ -101,12 +102,43 @@ void averaging_contains_the_intersection(const std::string &b) {
     check(shared > 5, b + ": the property was exercised");
 }
 
-/// Refusals: a pair of zonotopes that are not boxes needs ConZonotope, disjoint boxes the
-/// empty set.
+/// The default method: every common point is in the result, which lies in no larger box than either
+/// set; the operator gives the same set.
+void by_constrained_zonotope(const std::string &b) {
+    Rng rng(11);
+    int shared = 0;
+    for (int round = 0; round < 10; ++round) {
+        const Zonotope Z1 = Zonotope::generate_random(rng, 2, std::nullopt, 4);
+        const Tensor c = Z1.center() + vec(rng.uniform(2, -0.5, 0.5));
+        const Zonotope Z2(c, Tensor({{1.0, 0.5}, {-0.3, 0.8}, {0.2, 0.1}}));
+        const Zonotope R = Z1.intersect(Z2);
+        const Tensor P = Z2.rand_point(60, rng);
+        for (int64_t k = 0; k < 60; ++k) {
+            const Tensor x = P.slice(0, k, k + 1).squeeze(0);
+            if (Z1.contains(x, "exact", 0.0).all()) {
+                ++shared;
+                check(R.contains(x, "exact", 1e-7).all(), b + ": a common point (conZonotope)");
+            }
+        }
+        const Set S = Set(Z1) & Set(Z2);
+        check(test::close(S.as<Zonotope>().generators(), R.generators(), 0), b + ": Z1 & Z2");
+    }
+    check(shared > 20, b + ": common points were drawn");
+    // diamonds around 0 and (1, 0): the common diamond has the x-range [0, 1]
+    const Tensor G = Tensor({{0.5, 0.5}, {0.5, -0.5}});
+    const Interval I =
+        Zonotope(vec({0.0, 0.0}), G).intersect(Zonotope(vec({1.0, 0.0}), G)).interval();
+    check(I.contains(vec({0.0, 0.0}), 1e-8).all() && I.contains(vec({1.0, 0.0}), 1e-8).all() &&
+              I.contains(vec({0.5, 0.5}), 1e-8).all(),
+          b + ": the corners of the common diamond");
+}
+
+/// Refusals: an unknown method, sets that do not meet, another dimension.
 void refusals_and_their_switch() {
     const Zonotope Z(vec({0.0, 0.0}), Tensor({{1.0, 1.0}, {1.0, -1.0}}));
     const Zonotope box(vec({5.0, 5.0}), Tensor({{1.0, 0.0}, {0.0, 1.0}}));
-    check(test::raises([&] { Z.intersect(Z); }, Error::not_supported), "intersect: conZonotope");
+    check(test::raises([&] { Z.intersect(Z + vec({9.0, 0.0})); }, Error::empty_set),
+          "intersect: disjoint diamonds");
     check(test::raises([&] { Z.intersect(Z, "exact"); }, Error::wrong_value),
           "intersect: unknown method");
     check(test::raises(
@@ -132,6 +164,7 @@ int main() {
         boxes_intersect_exactly(b);
         averaging_weights(b);
         averaging_contains_the_intersection(b);
+        by_constrained_zonotope(b);
     });
     refusals_and_their_switch();
     return test::finish("zonotope intersect");

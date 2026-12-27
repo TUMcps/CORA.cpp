@@ -268,8 +268,6 @@ class Unite(unittest.TestCase):
         for method in ("tedrake", "althoff"):
             with self.assertRaises(cora.errors.NotSupported):
                 A.unite(B, method)
-        with self.assertRaises(cora.errors.NotSupported):
-            A.unite(B, "linprog", 2)
         with self.assertRaises(cora.errors.WrongValue):
             A.unite(B, "convex")
         with self.assertRaises(cora.errors.DimensionMismatch):

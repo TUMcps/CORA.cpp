@@ -139,6 +139,10 @@ Tensor priv_nonzero_generators(const Tensor &G);
 /// n * order of them.
 std::pair<Tensor, Tensor> priv_picked_generators(const Tensor &G, int order);
 
+/// The zonotope Z (not a batch) reduced to the order by the principal axes: the generators that
+/// priv_picked_generators keeps, and the box of the others in their principal axes.
+Zonotope priv_reduce_pca(const Zonotope &Z, int order);
+
 /// The result of priv_scale_lp: the scale of every template generator, the distance and the matrix
 /// T (ny x nx, row-major) with Gx = Gy T and row sums of |T| at most the scales. The solver's word.
 struct ScaleResult {

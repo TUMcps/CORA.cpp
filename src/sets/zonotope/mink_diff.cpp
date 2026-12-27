@@ -2,11 +2,14 @@
 //
 // "inner" (the default) and "exact" solve linear programs for factors of the minuend's
 // generators such that Zres + S lies in Z (exact for two dimensions or when the generators of
-// both are aligned); "outer" contains the difference. There is no least squares method on the
-// facets: its result is not inner (docs/cora-differences.md). An interval is enclosed by a
-// zonotope. A difference that is empty raises Error::empty_set, and so does a minuend that is not
-// full-dimensional. The linear programs have no gradient: Error::not_supported where one is asked
-// for. Not a batch.
+// both are aligned); "outer" contains the difference. "inner:conZonotope" computes the difference
+// exactly as a constrained zonotope, the intersection of Z - c2 shifted by g and by -g for every
+// generator g of S in turn [2], and encloses a box of factors from inside; the number of factors
+// doubles with every generator of S. In two dimensions every method takes the exact one. There is
+// no least squares method on the facets: its result is not inner (docs/cora-differences.md). An
+// interval is enclosed by a zonotope. A difference that is empty raises Error::empty_set, and so
+// does a minuend that is not full-dimensional. The linear programs have no gradient:
+// Error::not_supported where one is asked for. Not a batch.
 //
 // Syntax:
 //           Zres = Z.mink_diff(S);
@@ -24,12 +27,13 @@
 //             "exact"                    the same linear program
 //             "outer"                    a zonotope that contains the difference
 //             "outer:coarse"             a coarser outer enclosure
-//             "inner:conZonotope"        needs a ConZonotope, else Error::not_supported
+//             "inner:conZonotope"        inside the exact difference as a constrained zonotope [2]
 //             "inner:RaghuramanKoeln"    Error::not_supported
 //             "outer:scaling"            Error::not_supported
 //
 // Outputs:
-//           Zres - the zonotope with center c - c2 and the generators of Z scaled
+//           Zres - the zonotope with center c - c2 and the generators of Z scaled; of
+//             "inner:conZonotope" one with another center and other generators
 //
 // See also: plus, contains
 //
@@ -38,9 +42,9 @@
 //    [2] V. Raghuraman, J. P. Koeln. "Set operations and order reductions for constrained
 //        zonotopes", Automatica 139, 2022, 110204.
 
-// Authors:       Claude Opus 5.5
+// Authors:       Claude Opus 5.5, Claude Opus 5.6
 // Written:       03-November-2026
-// Last update:   23-December-2026
+// Last update:   27-December-2026
 // Reviewed:      ---
 
 // CORA authors: Matthias Althoff, Niklas Kochdumper, Tobias Ladner
@@ -54,13 +58,16 @@
 #include "cora/global/tensor/tensor.h"
 #include "cora/global/tensor/tolerance.h"
 #include "cora/global/within_tol.h"
+#include "cora/sets/con_zonotope/con_zonotope.h"
 #include "cora/sets/cont_set/cont_set.h"
 #include "cora/sets/interval/interval.h"
 #include "cora/sets/set.h"
 #include "cora/sets/zonotope/zonotope.h"
+#include "global/blocks.h"
 #include "global/format.h"
 #include "sets/zonotope/private/priv.h"
 
+#include <cstddef>
 #include <cstdint>
 #include <optional>
 #include <string>
@@ -231,6 +238,49 @@ Zonotope aux_mink_diff_zono(const Zonotope &minuend, const Zonotope &subtrahend,
                     (priv_select_generators(scaled, kept.nonzero(), -1)).matrix_transpose());
 }
 
+/// A zonotope inside a constrained zonotope: of the factors p + T y that satisfy A x = b, the box
+/// of y inside [-1, 1]^m whose half-widths, weighted by the squared lengths of the generators G' T,
+/// have the largest sum.
+Zonotope aux_inner_zonotope(const ConZonotope &cz) {
+    const Tensor G = cz.generators().matrix_transpose(), b = cz.b().expand_dims(-1);
+    const Tensor p = cz.A().pinv().matmul(b), T = null_space(cz.A()), GT = G.matmul(T);
+    const int64_t k = T.shape()[1];
+    // the rows N y + |N| r <= 1 - [p; -p] and -r <= 0 of the program in (y, r)
+    const Tensor N = Tensor::concat({T, T.negative()}, 0), zero = T.zeros_like({k, k});
+    const Tensor rows = Tensor::concat(
+        {Tensor::concat({N, N.abs()}, -1), Tensor::concat({zero, T.eye_like(k).negative()}, -1)},
+        0);
+    const Tensor bound = Tensor::concat({1.0 - p, 1.0 + p, T.zeros_like({k, 1})}, 0);
+    const Tensor weight = GT.multiply(GT).sum(0);
+    std::vector<double> f = weight.negative().data();
+    f.insert(f.begin(), std::size_t(k), 0.0);
+    const std::optional<std::vector<double>> x = aux_solve(f, aux_host(rows), bound.data());
+    if (!x) {
+        aux_empty("the difference is empty");
+    }
+    // the center and the half-widths of the box, and its image
+    const Tensor solution = Tensor::like(G, *x, {2 * k, 1});
+    const Tensor y = solution.slice(0, 0, k), r = solution.slice(0, k, 2 * k);
+    const Tensor center = cz.c() + G.matmul(p + T.matmul(y)).squeeze(-1);
+    return Zonotope(center, GT.matrix_transpose().multiply(r.maximum(r.zeros_like())));
+}
+
+/// The difference as a constrained zonotope, enclosed from inside: (Z + g) n (Z - g) for every
+/// generator g of the subtrahend in turn.
+Zonotope aux_mink_diff_con_zonotope(const Zonotope &minuend, const Zonotope &subtrahend) {
+    if (minuend.center().requires_grad() || minuend.generators().requires_grad() ||
+        subtrahend.center().requires_grad() || subtrahend.generators().requires_grad()) {
+        CORA_FAIL(Error::not_supported,
+                  "the linear program of this method has no gradient; detach the sets");
+    }
+    ConZonotope cz = ConZonotope(minuend).plus(-subtrahend.center());
+    for (int64_t j = 0; j < subtrahend.nr_generators(); ++j) {
+        const Tensor g = subtrahend.generators().slice(0, j, j + 1).squeeze(0);
+        cz = cz.plus(g).intersect(cz.plus(-g));
+    }
+    return aux_inner_zonotope(cz);
+}
+
 
 // The options -------------------------------------------------------------------------------------
 
@@ -265,7 +315,7 @@ Zonotope aux_mink_diff(const Zonotope &minuend, const Zonotope &subtrahend,
     // two dimensions always take the exact algorithm
     const std::string used = minuend.dim() == 2 ? "exact" : method;
     if (used == "inner:conZonotope") {
-        CORA_FAIL(Error::not_supported, "the method 'inner:conZonotope' needs ConZonotope");
+        return aux_mink_diff_con_zonotope(minuend, subtrahend);
     }
     if (used == "inner:RaghuramanKoeln" || used == "outer:scaling") {
         CORA_FAIL(Error::not_supported, "the method '" + used + "' is not supported");

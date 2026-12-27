@@ -2,8 +2,9 @@
 //
 // Two boxes (zonotopes with at most one nonzero entry per generator, up to eps) are intersected
 // exactly whatever the method. "averaging" weights centers and generators by w_i / sum(w) with
-// w_i ~ 1 / trace(G_i G_i') [1]. "conZonotope" needs a ConZonotope
-// and raises not_supported for the other pairs.
+// w_i ~ 1 / trace(G_i G_i') [1]. "conZonotope" intersects the sets exactly as constrained zonotopes
+// and encloses the result by the box of its factors in the null space of the constraints
+// (ConZonotope::zonotope); it raises Error::empty_set if the sets do not meet and takes no batch.
 //
 // Syntax:
 //           Zres = Z.intersect(Z2);
@@ -29,9 +30,9 @@
 //    [1] A. Alanwar, J. J. Rath, H. Said, M. Althoff. "Distributed set-based observers using
 //        diffusion strategies", Journal of the Franklin Institute, 2023.
 
-// Authors:       Claude Opus 5.5
+// Authors:       Claude Opus 5.5, Claude Opus 5.6
 // Written:       03-November-2026
-// Last update:   02-December-2026
+// Last update:   27-December-2026
 // Reviewed:      ---
 
 // CORA authors: Matthias Althoff, Niklas Kochdumper, Amr Alanwar
@@ -44,6 +45,7 @@
 #include "cora/global/settings.h"
 #include "cora/global/tensor/tensor.h"
 #include "cora/global/tensor/tolerance.h"
+#include "cora/sets/con_zonotope/con_zonotope.h"
 #include "cora/sets/interval/interval.h"
 #include "cora/sets/zonotope/zonotope.h"
 #include "sets/zonotope/private/priv.h"
@@ -94,8 +96,7 @@ Zonotope aux_intersect(const Zonotope &Z1, const Zonotope &Z2, const std::string
     if (method == "averaging") {
         return aux_average(Z1, Z2);
     }
-    CORA_FAIL(Error::not_supported, "method 'conZonotope' for zonotopes that are not "
-                                    "boxes needs the class ConZonotope, which does not exist yet");
+    return Zonotope(ConZonotope(Z1).intersect(ConZonotope(Z2)));
 }
 
 

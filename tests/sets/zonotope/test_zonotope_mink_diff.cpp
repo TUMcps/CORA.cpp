@@ -1,8 +1,8 @@
 // test_zonotope_mink_diff - zonotope mink_diff: the Minkowski difference by scaling the generators
 
-// Authors:       Claude Sonnet 5.5, Claude Opus 5.5
+// Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Claude Opus 5.6
 // Written:       03-November-2026
-// Last update:   19-November-2026
+// Last update:   27-December-2026
 // Reviewed:      ---
 
 // CORA authors: Matthias Althoff, Niklas Kochdumper, Tobias Ladner
@@ -121,12 +121,36 @@ void mink_diff_counterexamples(const std::string &b) {
           b + ": a larger aligned subtrahend: empty (3D)");
 }
 
+/// "inner:conZonotope" in three dimensions: the sum with the subtrahend lies in the minuend, along
+/// its facet normals and many directions; a cube less a cube is the exact difference.
+void by_constrained_zonotope(const std::string &b) {
+    const Zonotope Z(vec({0.0, 0.0, 0.0}),
+                     Tensor({{2.0, 0.0, 0.0}, {0.0, 2.0, 0.0}, {0.0, 0.0, 2.0}, {1.0, 1.0, 0.5}}));
+    const Zonotope S(vec({0.1, 0.0, 0.0}), Tensor({{0.3, 0.1, 0.0}, {0.1, 0.2, 0.2}}));
+    const Zonotope D = Z.mink_diff(S, "inner:conZonotope");
+    const Zonotope sum = D.plus(S);
+    Rng rng(3);
+    for (int k = 0; k < 300; ++k) {
+        const std::vector<double> d = test::random_direction(rng, 3);
+        check(test::support(sum, d) <= test::support(Z, d) + 1e-8, b + ": inner:conZonotope");
+    }
+    check(D.volume().item() > 1.0, b + ": inner:conZonotope has an interior");
+    const Zonotope cube(vec({1.0, 0.0, 0.0}), Tensor::eye(3) * 2.0),
+        small(vec({0.0, 1.0, 0.0}), Tensor::eye(3) * 0.5);
+    const Interval box = cube.mink_diff(small, "inner:conZonotope").interval();
+    check(test::close(box.inf(), {-0.5, -2.5, -1.5}, 1e-8) &&
+              test::close(box.sup(), {2.5, 0.5, 1.5}, 1e-8),
+          b + ": a cube less a cube");
+    check(test::raises([&] { small.mink_diff(cube, "inner:conZonotope"); }, Error::empty_set),
+          b + ": inner:conZonotope of a larger set");
+}
+
 /// The refusals of CORA's unsupported options and the empty results, and the call with the checks
 /// off.
 void mink_diff_refuses() {
     const Zonotope cube(vec({0.0, 0.0, 0.0}), Tensor::eye(3));
     const Zonotope small(vec({0.0, 0.0, 0.0}), Tensor::eye(3) * 0.5);
-    for (const char *method : {"inner:conZonotope", "inner:RaghuramanKoeln", "outer:scaling"}) {
+    for (const char *method : {"inner:RaghuramanKoeln", "outer:scaling"}) {
         check(test::raises([&] { cube.mink_diff(small, method); }, Error::not_supported),
               std::string("mink_diff: ") + method);
     }
@@ -179,6 +203,7 @@ int main() {
         mink_diff_counterexamples(b);
         mink_diff_property(b);
         mink_diff_of_a_box(b);
+        by_constrained_zonotope(b);
     });
     mink_diff_refuses();
     return test::finish("zonotope mink_diff");

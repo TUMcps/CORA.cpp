@@ -1,8 +1,8 @@
 // test_zonotope_unite - zonotope unite: a zonotope that contains the union of zonotopes
 
-// Authors:       Claude Sonnet 5.5, Claude Opus 5.5
+// Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Claude Opus 5.6
 // Written:       03-November-2026
-// Last update:   19-November-2026
+// Last update:   27-December-2026
 // Reviewed:      ---
 
 // CORA authors: Matthias Althoff, Niklas Kochdumper
@@ -114,8 +114,26 @@ void union_contains_the_sets(const std::string &b) {
     check(U.contains(seg, "exact", 1e-8) && U.contains(pt, "exact", 1e-8), b + ": flat sets");
 }
 
-/// Unsupported and unknown methods, an order, other dimensions, an unbounded interval and a batch
-/// are refused; with the checks off the union is the same.
+/// With an order the union still contains the sets and has at most order * n generators; the
+/// parallelotope has order 1 whatever is asked.
+void to_an_order(const std::string &b) {
+    Rng rng(17);
+    for (int round = 0; round < 5; ++round) {
+        const Zonotope A = Zonotope::generate_random(rng, 2, std::nullopt, 5),
+                       B = Zonotope::generate_random(rng, 2, std::nullopt, 6);
+        for (const char *method : {"linprog", "iterative", "parallelotope"}) {
+            for (const int order : {1, 2}) {
+                const Zonotope U = A.unite(B, method, order);
+                check(U.contains(A, "exact", 1e-7) && U.contains(B, "exact", 1e-7),
+                      b + ": to an order: " + method);
+                check(U.nr_generators() <= 2 * order, b + ": the order: " + method);
+            }
+        }
+    }
+}
+
+/// Unsupported and unknown methods, an order of 0, other dimensions, an unbounded interval and a
+/// batch are refused; with the checks off the union is the same.
 void checks_and_their_switch() {
     const Zonotope A = box(0, 1, 0, 1), B = box(2, 3, 0, 1);
     for (const char *method : {"tedrake", "althoff"}) {
@@ -123,7 +141,7 @@ void checks_and_their_switch() {
               std::string("unite: ") + method);
     }
     check(test::raises([&] { A.unite(B, "convex"); }, Error::wrong_value), "unite: unknown method");
-    check(test::raises([&] { A.unite(B, "linprog", 2); }, Error::not_supported), "unite: an order");
+    check(test::raises([&] { A.unite(B, "linprog", 0); }, Error::wrong_value), "unite: order 0");
     check(test::raises([&] { A.unite(Zonotope::origin(3)); }, Error::dimension_mismatch),
           "unite: dimension");
     const double inf = std::numeric_limits<double>::infinity();
@@ -148,6 +166,7 @@ int main() {
         unions_by_hand(b);
         other_operands_and_odd_counts(b);
         union_contains_the_sets(b);
+        to_an_order(b);
     });
     checks_and_their_switch();
     return test::finish("zonotope unite");

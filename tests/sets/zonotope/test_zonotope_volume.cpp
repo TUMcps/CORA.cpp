@@ -1,8 +1,8 @@
 // test_zonotope_volume - zonotope volume: the volume of a zonotope
 
-// Authors:       Claude Sonnet 5.5, Claude Opus 5.5
+// Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Claude Opus 5.6
 // Written:       03-November-2026
-// Last update:   18-November-2026
+// Last update:   27-December-2026
 // Reviewed:      ---
 
 // CORA authors: Matthias Althoff
@@ -99,13 +99,31 @@ void a_batch(const std::string &b) {
     }
 }
 
-/// A wrong method or order is refused, 'reduce' is not supported; with the checks off the same
+/// 'reduce' is the exact volume after the reduction by the principal axes, the values as CORA gives
+/// them; the exact volume if the order is not reached. A batch is refused.
+void after_a_reduction(const std::string &b) {
+    const Zonotope Z(vec({0.0, 0.0, 0.0}),
+                     Tensor({{2.0, 0.0, 0.0}, {0.0, 1.5, 0.0}, {0.0, 0.0, 1.0}, {1.0, 1.0, 0.5}}));
+    check(close(Z.volume(), {64.0}), b + ": the exact volume");
+    check(close(Z.volume("reduce", 1), {149.152470313065}), b + ": reduce to order 1");
+    check(close(Z.volume("reduce"), {64.0}), b + ": the default order 5 is not reached");
+    const Zonotope P(vec({0.0, 0.0}),
+                     Tensor({{2.0, 0.0}, {0.0, 1.5}, {1.0, 1.0}, {0.3, -0.7}, {0.1, 0.9}}));
+    const std::vector<double> known = {75.217090223877, 56.420140573393, 49.76};
+    for (int order = 1; order <= 3; ++order) {
+        check(close(P.volume("reduce", order), {known[std::size_t(order - 1)]}),
+              b + ": reduce to order " + std::to_string(order));
+    }
+    check(test::raises([&] { Zonotope::stack({Z, Z}).volume("reduce"); }, Error::not_supported),
+          b + ": reduce of a batch");
+}
+
+/// A wrong method or order is refused; with the checks off the same
 /// call gives the same result.
 void checks_and_their_switch() {
     const Zonotope Z(vec({0.0, 0.0}), Tensor({{1.0, 0.0}, {0.0, 1.0}, {1.0, 1.0}}));
     check(test::raises([&] { Z.volume("fast"); }, Error::wrong_value), "volume: unknown method");
     check(test::raises([&] { Z.volume("exact", 0); }, Error::wrong_value), "volume: order 0");
-    check(test::raises([&] { Z.volume("reduce", 1); }, Error::not_supported), "volume: reduce");
     const Tensor on = Z.volume();
     ChecksScope off(false);
     check(close(Z.volume(), on, 0), "volume: same with checks off");
@@ -122,6 +140,7 @@ int main() {
         by_hand(b);
         the_volume_is_the_area(b);
         a_batch(b);
+        after_a_reduction(b);
     });
     checks_and_their_switch();
     return test::finish("zonotope volume");

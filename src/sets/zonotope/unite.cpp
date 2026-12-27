@@ -3,8 +3,9 @@
 // "linprog" encloses the sets pairwise, then rescales the generators and moves the center, by a
 // linear program, to the least that still covers every set along its facet normals. "iterative" is
 // the pairwise enclosure alone. "parallelotope" is the box around all of them in the
-// frame of the principal axes of their generators. An order reduction (order) is not supported. Not
-// a batch.
+// frame of the principal axes of their generators. With an order the pairwise enclosure is reduced
+// to it, by Method C for order 1 and by "pca" above; "parallelotope" has order 1 anyway. Not a
+// batch.
 //
 // Syntax:
 //           Zu = Z.unite({Z2, Z3});
@@ -26,7 +27,7 @@
 //             "parallelotope"       the box in the frame of the principal axes
 //             "tedrake"             Error::not_supported
 //             "althoff"             Error::not_supported
-//           order - the order to reduce to, an integer; optional, not supported
+//           order - the order to reduce to, a positive integer; optional, default none
 //
 // Outputs:
 //           Zu - a zonotope that contains the union
@@ -39,9 +40,9 @@
 //    [1] S. Sadraddini, R. Tedrake. "Linear encodings for polytope containment problems", CDC
 //        2019.
 
-// Authors:       Claude Sonnet 5.5, Claude Opus 5.5
+// Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Claude Opus 5.6
 // Written:       03-November-2026
-// Last update:   02-December-2026
+// Last update:   27-December-2026
 // Reviewed:      01-December-2026 (Tobias Ladner)
 //                08-December-2026 (Tobias Ladner)
 
@@ -70,8 +71,8 @@ namespace cora::sets {
 namespace {
 // The three methods -------------------------------------------------------------------------------
 
-/// The sets enclosed pairwise, level by level, until one is left.
-Zonotope aux_iterative(std::vector<Zonotope> Zs) {
+/// The sets enclosed pairwise, level by level, until one is left, which is reduced to the order.
+Zonotope aux_iterative(std::vector<Zonotope> Zs, std::optional<int> order) {
     while (Zs.size() > 1) {
         std::vector<Zonotope> next;
         for (std::size_t i = 0; i + 1 < Zs.size(); i += 2) {
@@ -82,12 +83,15 @@ Zonotope aux_iterative(std::vector<Zonotope> Zs) {
         }
         Zs = std::move(next);
     }
-    return Zs.front();
+    if (!order) {
+        return Zs.front();
+    }
+    return *order == 1 ? Zs.front().reduce_meth_c(1) : priv_reduce_pca(Zs.front(), *order);
 }
 
 /// The iterative enclosure with the least generator scalings and the center that cover every set
 /// along its facet normals.
-Zonotope aux_linprog(const std::vector<Zonotope> &Zs) {
+Zonotope aux_linprog(const std::vector<Zonotope> &Zs, std::optional<int> order) {
     // the support value of every set along every row of A, and the largest of them
     const auto support = [&](const Tensor &A) {
         const auto of = [&](const Zonotope &Z) {
@@ -100,7 +104,7 @@ Zonotope aux_linprog(const std::vector<Zonotope> &Zs) {
         }
         return d;
     };
-    return priv_union_linprog(aux_iterative(Zs), support);
+    return priv_union_linprog(aux_iterative(Zs, order), support);
 }
 
 /// The box around all sets in the frame of the principal axes of their generators.
@@ -135,10 +139,9 @@ void aux_check_inputs(const Zonotope &Z, const std::vector<Zonotope> &Zs, const 
     if (!(method != "tedrake" && method != "althoff")) {
         CORA_FAIL(Error::not_supported, "the method '" + method + "' is not supported");
     }
-    if (order) {
-        CORA_FAIL(Error::not_supported,
-                  std::string("reducing the order needs the reduction methods 'methC' and "
-                              "'pca', which are not supported"));
+    if (order && *order < 1) {
+        CORA_FAIL(Error::wrong_value,
+                  "the order must be a positive integer, got " + std::to_string(*order));
     }
     if (!(Z.center().ndim() == 1)) {
         CORA_FAIL(Error::not_supported, std::string("it supports a single zonotope, not a batch"));
@@ -182,12 +185,12 @@ Zonotope aux_unite(const Zonotope &Z, std::vector<Zonotope> Zs, const Interval *
         return Z;
     }
     if (method == "iterative") {
-        return aux_iterative(all);
+        return aux_iterative(all, order);
     }
     if (method == "parallelotope") {
         return aux_parallelotope(all);
     }
-    return aux_linprog(all);
+    return aux_linprog(all, order);
 }
 
 /// The entry points below forward here, so the checks run once; the point and the interval are
