@@ -6,9 +6,9 @@
 // hull of a box cut by a halfspace (each coordinate with the others at their cheapest), and the
 // distances of points. The linear programs are so held to the optimum, not only to a number.
 
-// Authors:       Claude Sonnet 5.6
+// Authors:       Claude Sonnet 5.6, Claude Opus 5.6
 // Written:       25-December-2026
-// Last update:   ---
+// Last update:   27-December-2026
 // Reviewed:      ---
 
 // CORA.cpp only: CORA tests verify as a whole
@@ -52,7 +52,7 @@ Poly aux_poly(const std::vector<Vec> &a, const Vec &b, double sign = 1.0) {
     return priv_ra_polytope(rows, static_cast<int64_t>(a.front().size()), sign);
 }
 
-/// The box lo <= x <= hi with its hull.
+/// The box lo <= x <= hi.
 Poly aux_box_poly(const Vec &lo, const Vec &hi) {
     std::vector<Vec> a;
     Vec b;
@@ -65,9 +65,7 @@ Poly aux_box_poly(const Vec &lo, const Vec &hi) {
         a.push_back(e);
         b.push_back(-lo[d]);
     }
-    Poly P = aux_poly(a, b);
-    P.is_bounded = priv_ra_polytope_hull(P);
-    return P;
+    return aux_poly(a, b);
 }
 
 /// The box c +- r as a zonotope.
@@ -112,13 +110,8 @@ void unit_rows() {
     check(P.rows == 2 && P.dim == 2 && P.A == Vec{0.6, 0.8, 0, -1} && P.b == Vec{2, 3}, "rows");
     const Poly Q = aux_poly({{3, 4}}, {10}, -1.0);
     check(Q.A == Vec{-0.6, -0.8} && Q.b == Vec{-2}, "the complement of a halfspace");
-    Poly triangle = aux_poly({{-1, 0}, {0, -1}, {1, 1}}, {0.5, 1, 2});
-    check(priv_ra_polytope_hull(triangle), "a triangle is bounded");
-    check(near(triangle.lo[0], -0.5) && near(triangle.lo[1], -1) && near(triangle.hi[0], 3) &&
-              near(triangle.hi[1], 2.5),
-          "the hull of the triangle");
-    Poly wedge = aux_poly({{-1, 0}, {0, -1}}, {0, 0});
-    check(!priv_ra_polytope_hull(wedge), "a wedge is unbounded");
+    check(!priv_ra_is_empty(aux_poly({{-1, 0}, {0, -1}}, {0, 0})), "a wedge has points");
+    check(priv_ra_is_empty(aux_poly({{1, 0}, {-1, 0}}, {-1, 0})), "x <= -1 and x >= 0: empty");
 }
 
 /// max over the rows of a'x - b over a zonotope, against its vertices.
@@ -267,21 +260,19 @@ void hulls_of_intersections() {
     check(met > 30 && met < 80, "both kinds: " + std::to_string(met));
 }
 
-/// The distances of points to a polytope, its boundary and its hull.
+/// The distances of points to a polytope and its boundary.
 void distances_of_points() {
     const Poly B = aux_box_poly({0, 0, 0}, {1, 2, 3});
     check(near(priv_ra_distance_to_boundary(B, {0.25, 1.0, 1.5}), 0.25), "inside");
     check(near(priv_ra_distance_to_boundary(B, {0.5, 2.5, 1.5}), 0.5), "nearest boundary");
-    // the hull, as CORA: the bound passed minus p, so negative above and positive below
-    check(priv_ra_distance_interval_point(B, {0.5, 1, 1}) == 0, "in the hull");
-    check(near(priv_ra_distance_interval_point(B, {1.5, -2, 4}), -0.5 + 2 - 1), "outside");
-    check(near(priv_ra_distance_poly_point(B, {1.5, 1, 1}), 0.5), "one row violated");
-    check(near(priv_ra_distance_poly_point(B, {1.5, 2.25, 1}), 0.75), "two of three: 1-norm");
-    check(near(priv_ra_distance_poly_point(B, {4, 6, 15}), std::hypot(3, 4, 12)),
-          "as many as dimensions: to the vertex");
+    check(near(priv_ra_distance_violated(B, {1.5, 1, 1}), 0.5), "one row exceeded");
+    check(near(priv_ra_distance_violated(B, {1.5, 2.25, 1}), 0.75), "two of a box: 1-norm");
     // a corner of slanted rows, the point beyond both
     const Poly corner = aux_poly({{3, 4}, {4, -3}}, {25, 0});
-    check(near(priv_ra_distance_poly_point(corner, {9, 7}), std::hypot(6, 3)), "slanted corner");
+    check(near(priv_ra_distance_violated(corner, {9, 7}), 6 + 3), "slanted corner");
+    // from inside the nearest plane, from outside the distance to the set
+    check(near(priv_ra_distance_point(B, {0.25, 1.0, 1.5}), 0.25), "a point inside");
+    check(near(priv_ra_distance_point(B, {1.5, 1, 1}), 0.5), "a point outside");
     // contained up to the tolerance of polytopes
     check(priv_ra_contains(B, {1, 2, 3}) && priv_ra_contains(B, {1 + 1e-13, 2, 3}), "on it");
     check(!priv_ra_contains(B, {1 + 1e-6, 2, 3}), "beyond it");
