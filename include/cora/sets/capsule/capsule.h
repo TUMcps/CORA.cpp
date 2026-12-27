@@ -69,6 +69,7 @@ class Rng;
 namespace cora::sets {
 
 class ConPolyZono;
+class PolyZonotope;
 class Ellipsoid;
 class Polytope;
 
@@ -132,6 +133,9 @@ class Capsule : public ContSet {
     /// needs the union of two ellipsoids, Error::no_exact_alg ("exact") or Error::not_supported
     /// ("outer", "inner"). The empty capsule gives the empty ellipsoid.
     Ellipsoid ellipsoid(const std::string &method = "exact") const;
+
+    /// A polynomial zonotope that contains the capsule: that of its interval enclosure.
+    PolyZonotope poly_zonotope() const;
 
     /// The polytope of the capsule: exact for a segment or a point, in one dimension, else method
     /// "outer" encloses it by the interval enclosure in the basis of the generator ("exact":

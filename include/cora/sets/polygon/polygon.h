@@ -5,9 +5,8 @@
 // A list of convex pieces, each a Polytope in vertex form (p, 2), whose union is the region. A
 // boundary is cut into convex pieces. The maps, sums and predicates act on the pieces and are
 // conservative where noted (convexity, equality); the Boolean operations, the area and the centroid
-// clip the pieces exactly up to rounding. Immutable and not a batch. Holes are not available (a
-// region inside another is refused), nor compact, removeCollinearPoints, minkDiff, quadMap,
-// hausdorffDist, enclosePoints, expandBoundaries and generateRandom.
+// clip the pieces exactly up to rounding. Immutable and not a batch. The constructor refuses a
+// region inside another; the holes that unions and differences leave are returned by get_holes.
 //
 // Syntax:
 //           Polygon pgon(pieces);
@@ -135,6 +134,9 @@ class Polygon : public ContSet {
     /// A random convex polygon: the hull of nr_points (at least 3, default 100) random points.
     static Polygon generate_random(Rng &rng, int64_t nr_points = 100);
 
+    /// The holes: the inner rings of the boundary, one polygon each.
+    std::vector<Polygon> get_holes() const;
+
     /// The groups of pieces that meet, one polygon each, in the order of their first piece.
     std::vector<Polygon> get_regions() const;
 
@@ -175,6 +177,12 @@ class Polygon : public ContSet {
 
     /// The polygon shifted by the point p.
     Polygon plus(const Tensor &p) const;
+
+    /// A polygon that holds {(x' Q_1 x, x' Q_2 x) : x in this}, see quad_map.cpp.
+    Polygon quad_map(const std::vector<Tensor> &Q) const;
+
+    /// A polygon that holds {(x1' Q_1 x2, x1' Q_2 x2) : x1 in this, x2 in S}.
+    Polygon quad_map(const Polygon &S, const std::vector<Tensor> &Q) const;
 
     /// The polygon without the vertices of its pieces that turn by an angle of sine at most tol.
     Polygon remove_collinear_points(double tol = 0.0) const;

@@ -49,6 +49,7 @@
 #include "cora/sets/zonotope/zonotope.h"
 #include "global/python/bindings/bindings.h"
 
+#include <array>
 #include <cstdint>
 #include <memory>
 #include <optional>
@@ -190,6 +191,21 @@ auto aux_linear_reset_resolve(const LinearReset &r, const std::vector<py::object
         C.push_back(matrix_of(o, "outputs"));
     }
     return r.resolve(C, input_binds);
+}
+
+/// Location `pot_out` for Python.
+auto aux_pot_out(const Location &loc, const py::list &R,
+                 const std::vector<std::array<int64_t, 2>> &ranges) {
+    std::vector<sets::Set> in;
+    in.reserve(R.size());
+    for (const py::handle &S : R) {
+        in.push_back(set_of(py::reinterpret_borrow<py::object>(S)));
+    }
+    py::list out;
+    for (const sets::Set &S : loc.pot_out(std::move(in), ranges)) {
+        out.append(object_of(S));
+    }
+    return out;
 }
 
 /// A Location from Python arguments.
@@ -647,7 +663,8 @@ void bind_hybrid(py::module_ &m) {
             "c", [](const Location &L) { return values(L.c()); }, docs::Location_c)
         .def_property_readonly("dim", &Location::dim, docs::Location_dim)
         .def_property_readonly("output", &Location::output, docs::Location_output)
-        .def("with_output", &Location::with_output, py::arg("g"), docs::Location_with_output);
+        .def("with_output", &Location::with_output, py::arg("g"), docs::Location_with_output)
+        .def("pot_out", &aux_pot_out, py::arg("R"), py::arg("ranges"), docs::Location_pot_out);
 
 
     // HybridReachSet ------------------------------------------------------------------------------

@@ -294,6 +294,8 @@ void bind_poly_zonotope(py::module_ &m) {
     cls.def("con_poly_zono", &PolyZonotope::con_poly_zono, docs::PolyZonotope_con_poly_zono)
         .def("ellipsoid", &PolyZonotope::ellipsoid, py::arg("method") = "bernstein",
              docs::PolyZonotope_ellipsoid)
+        .def("level_set", &PolyZonotope::level_set, py::arg("order") = 2,
+             docs::PolyZonotope_level_set)
         .def("polytope", &aux_polytope, py::arg("directions") = py::none(),
              docs::PolyZonotope_polytope_none)
         .def("zonotope", &PolyZonotope::zonotope, docs::PolyZonotope_zonotope);

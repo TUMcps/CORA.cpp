@@ -43,6 +43,7 @@
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/global/expr.h"
+#include "cora/global/rng.h"
 #include "cora/global/tensor/tensor.h"
 #include "cora/global/tensor/tolerance.h"
 #include "cora/sets/cont_set/cont_set.h"
@@ -142,11 +143,21 @@ class LevelSet : public detail::DimensionSet {
         return contains(I, tol);
     }
 
+    /// A level set that holds the points (N, n), see enclose_points.cpp.
+    static LevelSet enclose_points(const Tensor &points, const std::string &method = "multiple",
+                                   int order = 4);
+
     /// The constraints at the points x (..., n), one per row: the values (..., m) .
     Tensor fun_han(const Tensor &x) const;
 
     /// An interval (m) that holds the values of the constraints over the interval I (n).
     Interval fun_han(const Interval &I) const;
+
+    /// A random level set, see generate_random.cpp.
+    static LevelSet generate_random(Rng &rng, std::optional<int64_t> n = std::nullopt,
+                                    std::optional<int64_t> nr_equations = std::nullopt,
+                                    const std::vector<CompOp> &ops = {CompOp::le, CompOp::lt},
+                                    int max_exponent = 3);
 
     /// The derivative of constraint i with respect to state j.
     const tensor::Expr &gradient(int64_t i, int64_t j) const;
