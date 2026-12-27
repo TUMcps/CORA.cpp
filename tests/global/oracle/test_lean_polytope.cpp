@@ -193,20 +193,24 @@ int main() {
                           lean::Polytope(P).contains_point(point.expand_dims(-1)));
         }
     });
-    // within tol as the oracle's widened offsets; off an equality out on either side
+    // within a tol, a distance or rounding, as the oracle's widened offsets; off an equality out
     oracle::run("polytope.containsPoint", [](oracle::Random &rnd) {
         const Polytope cube = aux_halfspaces(rnd, 3, 0);
-        const Polytope wide(cube.A(), cube.b() + 0x1p-20);
-        for (const double x : {2.0 + 0x1p-30, 2.0 + 0x1p-20 + 0x1p-31}) {
-            const Tensor point = test::vec({x, 0.0, 0.0});
-            oracle::check(cube.contains(point, "exact", 0x1p-20).all(),
-                          lean::Polytope(wide).contains_point(point.expand_dims(-1)));
+        for (const double tol : {0x1p-20, 0x1p-46}) {
+            const Polytope wide(cube.A(), cube.b() + tol);
+            for (const double share : {0.5, 1.125}) {
+                const Tensor point = test::vec({2.0 + share * tol, 0.0, 0.0});
+                oracle::check(cube.contains(point, "exact", tol).all(),
+                              lean::Polytope(wide).contains_point(point.expand_dims(-1)));
+            }
         }
         const Polytope plane(cube.A(), cube.b(), Tensor({{1.0, 0.0, 0.0}}), test::vec({1.0}));
         for (const double x : {0.5, 1.5}) {
             const Tensor point = test::vec({x, 0.0, 0.0});
-            oracle::check(plane.contains(point, "exact", 0x1p-20).all(),
-                          lean::Polytope(plane).contains_point(point.expand_dims(-1)));
+            for (const double tol : {0x1p-20, 0x1p-46}) {
+                oracle::check(plane.contains(point, "exact", tol).all(),
+                              lean::Polytope(plane).contains_point(point.expand_dims(-1)));
+            }
         }
     });
     // points of a V-polytope as the oracle's halfspaces of the same segment and triangle

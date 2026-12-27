@@ -25,7 +25,7 @@
 //           alg - alg::IsconformDyn (the default) or alg::IsconformBruteForce, the reachable output
 //             sets of every test case
 //           name - the name of a registered algorithm, with its options by name
-//           tol - the tolerance of the containment, absolute or relative; optional, default: the
+//           tol - how far a measurement may lie outside, max norm; optional, default: the
 //             repository tolerance
 //           options - the options of the named algorithm; optional, default: none
 //
@@ -44,7 +44,7 @@
 
 // Authors:       Claude Opus 5.5
 // Written:       30-November-2026
-// Last update:   02-December-2026
+// Last update:   26-December-2026
 // Reviewed:      ---
 
 // CORA authors: Matthias Althoff

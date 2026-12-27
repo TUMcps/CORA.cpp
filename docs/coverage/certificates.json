@@ -8947,7 +8947,8 @@
    ],
    "status": "proven",
    "tests": [
-    "tests/global/oracle/test_lean_linear_sys_verify_zonotope.cpp"
+    "tests/global/oracle/test_lean_linear_sys_verify_zonotope.cpp",
+    "tests/global/oracle/test_lean_linear_sys_verify_zonotope_edges.cpp"
    ],
    "rows": [
     "contDynamics/linearSys/priv_verifyRA_zonotope",
@@ -8969,6 +8970,7 @@
    "tests": [
     "tests/global/oracle/test_lean_linear_sys_verify_rows.cpp",
     "tests/global/oracle/test_lean_linear_sys_verify_zonotope.cpp",
+    "tests/global/oracle/test_lean_linear_sys_verify_zonotope_edges.cpp",
     "tests/global/oracle/test_lean_linear_sys_verify_zonotope_inner.cpp"
    ],
    "rows": [
@@ -24617,6 +24619,22 @@
      "certified": true
     },
     "contDynamics/linearSys/verify": {
+     "ops": [
+      "linearSys.verifyZonotopePass",
+      "linearSys.verifyZonotopeRun"
+     ],
+     "certified": true
+    }
+   }
+  },
+  "tests/global/oracle/test_lean_linear_sys_verify_zonotope_edges.cpp": {
+   "ops": [
+    "linearSys.verifyZonotopePass",
+    "linearSys.verifyZonotopeRun"
+   ],
+   "certified": true,
+   "rows": {
+    "contDynamics/linearSys/priv_verifyRA_zonotope": {
      "ops": [
       "linearSys.verifyZonotopePass",
       "linearSys.verifyZonotopeRun"

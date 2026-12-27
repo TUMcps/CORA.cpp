@@ -3,7 +3,8 @@
 //                    d = (x - q)' Q^+ (x - q) - 1
 //
 // The measure is negative inside the ellipsoid and 0 on its boundary. In a direction in which Q is
-// degenerate a deviation counts 1 / tol, the tolerance of the ellipsoid. For an ellipsoid or a
+// degenerate a deviation counts 1 / tol, the tolerance of the ellipsoid (a weight of the measure,
+// no distance). For an ellipsoid or a
 // polytope it is the least measure of their points (negative where they meet), for an ellipsoid S
 // the least measure against S of the points of this ellipsoid (the points are taken from the
 // full-dimensional one of the two). The distance to a hyperplane is the signed Euclidean distance
@@ -31,7 +32,7 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       06-November-2026
-// Last update:   17-December-2026
+// Last update:   26-December-2026
 // Reviewed:      ---
 
 // CORA authors: Victor Gassmann

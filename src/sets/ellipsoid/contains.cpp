@@ -1,14 +1,13 @@
 // contains - whether an ellipsoid contains points, a zonotope, an interval or an ellipsoid
 //
-// A point x is contained if its ellipsoid norm (x - q)' Q^+ (x - q) is at most 1 + tol. A zonotope
-// (an interval is its zonotope) is contained if all its vertices are, found by a search over the
-// signs of the generators, longest first, that cuts a branch when no completion can exceed 1 + tol.
-// An unbounded set is not contained, an empty one is. An ellipsoid that is a point contains only
-// points within tol of it, an empty one only the empty set. A contained set that is a point is
-// compared with the tolerance (docs/cora-differences.md). Another ellipsoid is contained if the
-// greatest squared scaling of it against this one, a convex quadratic over a ball solved by its
-// secular equation, is at most 1 + tol; it is not contained if it reaches out of the affine hull
-// of a degenerate ellipsoid. Not a batch.
+// A point is contained if its ellipsoid norm (x - q)' Q^+ (x - q) is at most 1, up to rounding, or
+// for a given tol if it is at most tol from E (Euclidean distance). A zonotope (an interval is its
+// zonotope) is contained if its vertices are, found by a search over the signs of the generators,
+// longest first. An ellipsoid is contained if the greatest squared scaling s of it against this
+// one (a secular equation) is at most 1, or for a given tol if (sqrt(s) - 1) r_max <= tol, which
+// is sufficient only; not if it reaches out of the affine hull of a degenerate one. An unbounded
+// set is not contained, an empty one is; a point ellipsoid holds the points within tol of it, an
+// empty one only the empty set (docs/cora-differences.md). Not a batch.
 // Data that is not finite is refused (Error::reach_set_explosion, priv_check_data).
 //
 // Syntax:
@@ -28,8 +27,7 @@
 //           method - how containment is decided (optional):
 //             "exact" (default)   decided exactly
 //             "approx"            for points the same as "exact"; for a set Error::not_supported
-//           tol - allowed excess of the ellipsoid norm over 1; optional, default: the repository
-//             tolerance
+//           tol - Euclidean distance allowed outside; optional, default: the repository tolerance
 //
 // Outputs:
 //           m - mask with one flag per point (...): true if the point is contained
@@ -45,7 +43,7 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Claude Sonnet 5.6
 // Written:       04-November-2026
-// Last update:   22-December-2026
+// Last update:   26-December-2026
 // Reviewed:      ---
 
 // CORA authors: Victor Gassmann, Niklas Kochdumper, Adrian Kulmburg, Mark Wetzlinger
@@ -98,30 +96,86 @@ std::vector<double> aux_norms(const Ellipsoid &E, const Tensor &P) {
     return norms;
 }
 
+/// The Euclidean distance of the point p (n, 1) to E, never too small: in the axes of Q the
+/// nearest point is r_i^2 y_i / (r_i^2 + m), with the m >= 0 of the boundary found by bisection.
+double aux_distance(const Ellipsoid &E, const Tensor &p) {
+    // the squared radii d and the coordinates y in the axes; flat up to rounding is radius 0
+    const auto [values, axes] = E.Q().eigh();
+    const std::vector<double> d = values.data(),
+                              y = axes.matrix_transpose().matmul(p - aux_center(E)).data();
+    const double flat = default_tol(E.Q().dtype()) * *std::max_element(d.begin(), d.end());
+    const auto radius = [&](std::size_t i) { return d[i] > flat ? d[i] : 0.0; };
+    const auto beyond = [&](double m) {
+        double sum = 0;
+        for (std::size_t i = 0; i < d.size(); ++i) {
+            const double r = radius(i);
+            sum += r > 0 ? r * y[i] * y[i] / ((r + m) * (r + m)) : 0.0;
+        }
+        return sum > 1.0;
+    };
+    // bisection from the outside: high keeps the point inside E
+    double low = 0, high = 0;
+    for (std::size_t i = 0; i < d.size(); ++i) {
+        high += radius(i) * y[i] * y[i];
+    }
+    high = beyond(0.0) ? std::sqrt(high) : 0.0;
+    for (int step = 0; step < 100 && high > 0; ++step) {
+        const double middle = (low + high) / 2;
+        (beyond(middle) ? low : high) = middle;
+    }
+    // the distance to that point
+    double squared = 0;
+    for (std::size_t i = 0; i < d.size(); ++i) {
+        const double r = radius(i), off = r > 0 ? y[i] * high / (r + high) : y[i];
+        squared += off * off;
+    }
+    return std::sqrt(squared);
+}
+
+/// How far from E the point p (n, 1) may lie at tol: one number, of its largest coordinate.
+double aux_reach(const Tensor &p, double tol) { return outside_reach(tol, p.abs().max().item()); }
+
+/// Whether the point p (n, 1) of ellipsoid norm `norm` is in E: the norm at most 1 up to rounding,
+/// or, for a tol beyond rounding, the point at most tol from E.
+bool aux_holds(const Ellipsoid &E, const Tensor &p, double norm, double tol) {
+    return norm <= 1.0 + rounding_share(tol) ||
+           (distance_beyond_rounding(tol) > 0 && aux_distance(E, p) <= aux_reach(p, tol));
+}
+
 /// Whether every column of P (n, N) lies in the nondegenerate or degenerate ellipsoid E, up to tol.
 bool aux_contains_points(const Ellipsoid &E, const Tensor &P, double tol) {
     const std::vector<double> norms = aux_norms(E, P);
-    return std::all_of(norms.begin(), norms.end(), [&](double x) { return x <= 1.0 + tol; });
+    for (std::size_t j = 0; j < norms.size(); ++j) {
+        if (!aux_holds(E, P.slice(1, int64_t(j), int64_t(j) + 1), norms[j], tol)) {
+            return false;
+        }
+    }
+    return true;
 }
 
-/// Whether the zonotope with the generators G (n, m) lies in the ball of the ellipsoid norm of E,
-/// up to tol: a search over the signs of the generators, longest first.
+/// Whether the zonotope q + G [-1, 1]^m lies in E up to tol: a search over the signs of the
+/// generators, longest first. rest and length bound the ellipsoid norm and the Euclidean length of
+/// what the generators not yet signed add.
 bool aux_inside(const Ellipsoid &E, const Tensor &G, const std::vector<double> &norms,
                 const std::vector<int64_t> &order, std::size_t next, const Tensor &sum, double rest,
-                double tol) {
+                double length, double tol) {
     const double value = priv_ellipsoid_norm(E, sum).item();
     // a partial sum is a point of the set
-    if (value > 1.0 + tol) {
+    const Tensor point = sum + aux_center(E);
+    if (!aux_holds(E, point, value, tol)) {
         return false;
     }
-    if (next == order.size() || value + rest <= 1.0 + tol) {
+    if (next == order.size() || value + rest <= 1.0 + rounding_share(tol) ||
+        (distance_beyond_rounding(tol) > 0 &&
+         aux_distance(E, point) + length <= aux_reach(point, tol))) {
         return true;
     }
     const int64_t j = order[next];
     const double remaining = rest - norms[j];
     const Tensor column = G.slice(1, j, j + 1);
-    return aux_inside(E, G, norms, order, next + 1, sum + column, remaining, tol) &&
-           aux_inside(E, G, norms, order, next + 1, sum - column, remaining, tol);
+    const double left = length - column.square().sum().sqrt().item();
+    return aux_inside(E, G, norms, order, next + 1, sum + column, remaining, left, tol) &&
+           aux_inside(E, G, norms, order, next + 1, sum - column, remaining, left, tol);
 }
 
 /// Whether the zonotope c + G [-1, 1]^m lies in E up to tol (the offset c - q is a generator with
@@ -135,7 +189,19 @@ bool aux_contains_zonotope(const Ellipsoid &E, const Tensor &c, const Tensor &G,
         return norms[a] > norms[b] || (norms[a] == norms[b] && a < b);
     });
     const double total = std::accumulate(norms.begin(), norms.end(), 0.0);
-    return aux_inside(E, all, norms, order, 0, all.zeros_like({E.dim(), 1}), total, tol);
+    const double length = all.square().sum(0).sqrt().sum().item();
+    return aux_inside(E, all, norms, order, 0, all.zeros_like({E.dim(), 1}), total, length, tol);
+}
+
+/// Whether the ellipsoid S, neither empty nor a point, lies in E: the greatest squared scaling s of
+/// S against E is at most 1, or (sqrt(s) - 1) times the largest radius of E at most tol.
+bool aux_contains_ellipsoid(const Ellipsoid &E, const Ellipsoid &S, double tol) {
+    const double s = priv_contains_ellipsoid_scaling(E, S);
+    if (s <= 1.0 + rounding_share(tol) || distance_beyond_rounding(tol) == 0) {
+        return s <= 1.0 + rounding_share(tol);
+    }
+    const double radius = std::sqrt(E.Q().eigh().first.max().item());
+    return (std::sqrt(s) - 1.0) * radius <= aux_reach(S.q().expand_dims(-1), tol);
 }
 
 /// One flag per point of p (..., n), 1 if the ellipsoid E contains it up to tol; an empty
@@ -146,7 +212,7 @@ Tensor aux_point_flags(const Ellipsoid &E, const Tensor &p, double tol) {
     const int64_t n = E.dim(), N = n == 0 ? 0 : p.numel() / n;
     std::vector<double> flags(std::size_t(std::max<int64_t>(N, 0)), 0.0);
     if (N > 0 && !priv_is_empty(E)) {
-        // a point ellipsoid holds the points within tol of it, entry by entry
+        // a point ellipsoid holds the points within tol of it: rounding entry by entry
         if (priv_is_point(E)) {
             const std::vector<double> x = p.data(), c = E.q().data();
             for (int64_t k = 0; k < N; ++k) {
@@ -155,12 +221,21 @@ Tensor aux_point_flags(const Ellipsoid &E, const Tensor &p, double tol) {
                     far = std::max(far, std::abs(x[k * n + i] - c[i]));
                 }
                 flags[k] = far <= tol ? 1.0 : 0.0;
+                if (distance_beyond_rounding(tol) > 0) {
+                    double squared = 0;
+                    for (int64_t i = 0; i < n; ++i) {
+                        squared += (x[k * n + i] - c[i]) * (x[k * n + i] - c[i]);
+                    }
+                    const Tensor point = p.reshape({N, n}).slice(0, k, k + 1);
+                    flags[k] = std::sqrt(squared) <= aux_reach(point, tol) ? 1.0 : 0.0;
+                }
             }
         } else {
-            // else the ellipsoid norm of each point at most 1 + tol
-            const std::vector<double> norms = aux_norms(E, p.reshape({N, n}).matrix_transpose());
+            // else by the ellipsoid norm, and by the distance for a tol beyond rounding
+            const Tensor columns = p.reshape({N, n}).matrix_transpose();
+            const std::vector<double> norms = aux_norms(E, columns);
             for (int64_t k = 0; k < N; ++k) {
-                flags[k] = norms[k] <= 1.0 + tol ? 1.0 : 0.0;
+                flags[k] = aux_holds(E, columns.slice(1, k, k + 1), norms[k], tol) ? 1.0 : 0.0;
             }
         }
     }
@@ -201,7 +276,10 @@ std::optional<bool> aux_degenerate(const Ellipsoid &E, bool s_empty, const Tenso
         return std::nullopt;
     }
     if (s_point) {
-        return (*s_point - aux_center(E)).abs().max().item() <= tol;
+        const Tensor off = *s_point - aux_center(E);
+        return distance_beyond_rounding(tol) > 0
+                   ? off.square().sum().sqrt().item() <= aux_reach(*s_point, tol)
+                   : off.abs().max().item() <= tol;
     }
     return s_empty;
 }
@@ -343,8 +421,8 @@ bool Ellipsoid::contains(const Ellipsoid &S, const std::string &method, Tol tol_
     if (s_point) {
         return aux_contains_points(*this, c, tol);
     }
-    // 7. an ellipsoid in an ellipsoid: the greatest squared scaling of E2 against E1 is at most 1
-    return priv_contains_ellipsoid_scaling(*this, S) <= 1.0 + tol;
+    // 7. an ellipsoid in an ellipsoid
+    return aux_contains_ellipsoid(*this, S, tol);
 }
 
 Mask Ellipsoid::contains_points_impl(const Tensor &p, const std::string &method, Tol tol) const {

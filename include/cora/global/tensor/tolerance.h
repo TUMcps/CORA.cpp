@@ -1,5 +1,10 @@
 // tolerance - the one tolerance policy: what a `tol` argument means when it is left out
 //
+// A `tol` of contains and is_intersecting is a distance in the units of the set: a point is in S up
+// to tol if a point of S is at most tol away. With nothing set, tol is default_tol, no tolerance of
+// a user but the rounding allowance, a share of the size of the numbers (rounding_share). Numbers
+// compared with a `tol` (isequal, representsa) agree absolutely or relatively (within_tol).
+//
 // Every `tol` of the public API defaults to unset. An unset tol is resolved at the entry point,
 // in this order: the explicit argument, the innermost ToleranceScope of the thread, the process
 // default (set_default_tolerance), default_tol(dtype). No function has a number of its own.
@@ -9,19 +14,26 @@
 //           ToleranceScope loose(1e-10);
 //           set_default_tolerance(1e-10);
 //           set_default_tolerance(std::nullopt);
+//           double share = rounding_share(t);
+//           double d = distance_beyond_rounding(t);
+//           double r = outside_reach(t, size);
 //
 // Inputs:
 //           tol - an explicit tolerance or std::nullopt
 //           dtype - the dtype of the data compared
+//           size - the magnitude of a coordinate, a number or a tensor
 //
 // Outputs:
 //           t - the tolerance to compare with
+//           share - the rounding forgiven on top of the distance t, relative to the numbers
+//           d - t, or 0 if t asks for no more than rounding
+//           r - how far outside a set that coordinate may lie
 //
 // See also: global/within_tol.h, global/settings.h (the same scoping), docs/architecture.md
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       03-November-2026
-// Last update:   23-December-2026
+// Last update:   26-December-2026
 // Reviewed:      ---
 
 // CORA.cpp only: CORA has a default per function; CORA.cpp has one policy
@@ -30,6 +42,8 @@
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
+#include <algorithm>
+#include <cmath>
 #include <cstdint>
 #include <limits>
 #include <optional>
@@ -63,6 +77,30 @@ inline double machine_eps() noexcept { return machine_eps(DType::float64); }
 /// of the few operations between a set and its scaled copy (contains(Z, 1.0*Z) holds); float32
 /// gets the same multiple of its own, larger epsilon.
 inline double default_tol(DType dtype) noexcept { return 100 * machine_eps(dtype); }
+
+/// The rounding that a comparison at tol forgives besides the distance tol, as a share of the size
+/// of the numbers compared: tol if that is a default (tol = 0 forgives nothing), else the default
+/// of double.
+inline double rounding_share(double tol) noexcept {
+    return tol == default_tol(DType::float32) ? tol : std::min(tol, default_tol(DType::float64));
+}
+
+/// tol if it is a distance beyond rounding, else 0: where only an explicit tolerance widens a set.
+inline double distance_beyond_rounding(double tol) noexcept {
+    return tol > rounding_share(tol) ? tol : 0.0;
+}
+
+/// How far outside a set a coordinate of the magnitude `size` may lie at the distance tol: tol, or
+/// the rounding rounding_share(tol) * size where that is more. contains and is_intersecting of
+/// every set take the allowed distance from here.
+inline double outside_reach(double tol, double size) noexcept {
+    return std::fmax(tol, rounding_share(tol) * size);
+}
+
+/// outside_reach of every entry of `size`, the magnitudes of coordinates.
+inline Tensor outside_reach(double tol, const Tensor &size) {
+    return (size * rounding_share(tol)).maximum(size.full_like(size.shape(), tol));
+}
 
 /// The tolerance on this thread without an argument: its innermost ToleranceScope, else the
 /// process default; empty if both are unset.

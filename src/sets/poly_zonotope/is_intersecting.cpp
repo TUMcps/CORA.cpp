@@ -18,7 +18,8 @@
 //           method - how the intersection is decided:
 //             "exact" (default)   the test above
 //             "approx"            the same as "exact": the set has one algorithm
-//           tol - how far the range of an equality is widened; optional, default: 0, or the
+//           tol - how far the range of an equality's row c'x is widened (of the row, no distance in
+//             the max norm: not scaled by |c|_1); optional, default: 0, or the
 //             tolerance of an enclosing ToleranceScope. A positive tol relaxes
 //
 // Outputs:
@@ -29,7 +30,7 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       11-November-2026
-// Last update:   02-December-2026
+// Last update:   26-December-2026
 // Reviewed:      ---
 
 // CORA authors: Niklas Kochdumper

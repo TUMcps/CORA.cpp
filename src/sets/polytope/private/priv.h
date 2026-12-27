@@ -193,10 +193,29 @@ bool priv_rows_hold(const HostH &H, const ContSet &S);
 bool priv_row_separates(const HostH &H, const ContSet &S);
 
 /// The flags of the points (N, n), one per row, against the halfspaces up to tol: 1 where held, at
-/// tol 0 decided in exact arithmetic.
+/// tol 0 decided in exact arithmetic; at a distance tol beyond rounding, 1 where a point of the
+/// polytope is at most tol away in the max norm.
 Tensor priv_flags_in_halfspaces(const Polytope::Constraints &C, const Tensor &points, double tol);
 
-/// Whether x (n) is a vertex up to tol or a convex combination of the vertices (by a program).
+/// The flags of the points (N, n) that lie at most tol (beyond rounding) from the halfspaces C.
+Tensor priv_flags_within(const Polytope::Constraints &C, const Tensor &points, double tol);
+
+/// Whether x is at most tol (beyond rounding) from the convex hull of the vertices, by a program;
+/// false for a tol of rounding size.
+bool priv_point_near_hull(const Rows &vertices, const Row &x, double tol);
+
+/// How far the offset of the row a moves at the distance tol: sum |a_i| r_i with the reach r_i of
+/// the coordinates x (outside_reach; none: of the size 0), so that the max norm distance to the
+/// halfspace is at most tol; tol itself where it is only rounding.
+double priv_row_reach(const Row &a, double tol, const Row &x = {});
+
+/// Whether some y >= lower (k) with A y <= b and Ae y = be has |M y - p| <= radius in every
+/// coordinate, by the program min t of the max norm (M is n x k, p and radius > 0 of n numbers).
+bool priv_within_max_norm(const Rows &A, const Row &b, const Rows &Ae, const Row &be, const Rows &M,
+                          const Row &p, double lower, const Row &radius);
+
+/// Whether x (n) is at most tol from the convex hull of the vertices in the max norm (up to
+/// rounding: a vertex up to tol or a convex combination of them, by a program).
 bool priv_point_in_vertices(const Rows &vertices, int64_t n, const Row &x, double tol);
 
 /// Whether P contains S on the routes without a proof: vertices, support functions, 1D bounds.

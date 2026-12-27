@@ -72,6 +72,14 @@ void polytopes(const std::string &b) {
           b + ": 1D");
 }
 
+/// Two vertex sets 1e-3 apart are equal at a tol of 0.01 only.
+void vertex_sets_up_to_tol(const std::string &b) {
+    const Polytope V(Tensor({{0.0, 0.0}, {1.0, 0.0}, {0.0, 1.0}}));
+    const Polytope W(Tensor({{0.0, 0.0}, {1.001, 0.0}, {0.0, 1.0}}));
+    check(V.isequal(W, 0.01) && !V.isequal(W) && !V.isequal(W, 0.0) && !V.isequal(W, 1e-4),
+          b + ": vertex sets up to tol");
+}
+
 /// Points and other sets.
 void others(const std::string &b) {
     check(Polytope(Tensor({{1.0, 2.0}})).isequal(vec({1.0, 2.0})) &&
@@ -109,6 +117,7 @@ int main() {
     test::for_each_backend([](const std::string &b) {
         polytopes(b);
         doubled_row(b);
+        vertex_sets_up_to_tol(b);
         others(b);
         properties(b);
     });

@@ -220,6 +220,7 @@ hidden names that Windows refuses and, on request, the coverage of the changed l
 ## CI
 
 - **Every push** (about 2 minutes to `ci-gate`): the checks. The affected tests run beside them as feedback.
+  On Windows, MSVC reads the changed sources without building them (`feedback-windows`).
 - **The merge queue:** every test on Linux, torch, Python and Windows, tidy, the changed-line coverage and the
   instruction counts. A failure takes the pull request out of the queue. Torch and Windows run only here, so test them
   before you queue a change that touches them.

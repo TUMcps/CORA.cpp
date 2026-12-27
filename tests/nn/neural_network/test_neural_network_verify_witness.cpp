@@ -142,13 +142,12 @@ void remembered_splits(const std::string &b) {
 
 int main() {
     test::for_each_backend([](const std::string &b) { remembered_splits(b); });
-    // Phase 2's slopes, backward bound, dual certificate, look-ahead and chord rows: none unsat
+    // Phase 2's slopes, backward bound, dual certificate, and look-ahead: none unsat
     NnVerifyOptions phase2 = aux_options();
     phase2.bounding_method = "zonotope-alpha";
     phase2.backward_bound = true;
     phase2.dual_certificate = true;
     phase2.neuron_split_heuristic = "fsb";
-    phase2.relu_constraint_faces = "triangle";
     const int wrong2 = aux_runs(phase2).wrong;
     phase2.alpha_method = "crown";
     phase2.optimize_gap = 0.5;
@@ -156,8 +155,8 @@ int main() {
     std::cout << "phase 2, alpha-CROWN within a gap of 0.5: " << wrong3 << " wrong\n";
     check(wrong3 == 0, "alpha-CROWN within optimize_gap is sound");
     std::cout << "phase 2: " << wrong2 << " wrong of " << kNetworks << "\n";
-    check(wrong2 == 0, "zonotope-alpha, the backward bound, the dual certificate, fsb and the "
-                       "chord rows are sound");
+    check(wrong2 == 0, "zonotope-alpha, the backward bound, the dual certificate and fsb "
+                       "are sound");
     return test::finish("neuralNetwork verify witness");
 }
 

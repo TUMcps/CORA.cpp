@@ -6,9 +6,15 @@
 // lets only equal numbers agree; the operations check their tol (check_tol), and the tensor form
 // raises Error::wrong_value for a negative or NaN tol.
 //
+// within_tol compares numbers: entries, offsets, times. How far a point or a set may lie outside a
+// set is a distance: contains and is_intersecting compare by within_distance, |a - b| <= tol, which
+// forgives besides it only rounding (rounding_share: with nothing set 100 machine epsilons of the
+// size of the numbers, at tol = 0 nothing).
+//
 // Syntax:
 //           same = within_tol(a, b);
 //           same = within_tol(a, b, tol);
+//           same = within_distance(a, b, tol);
 //
 // Inputs:
 //           a - a number, or a tensor (batch..., n)
@@ -24,7 +30,7 @@
 
 // Authors:       Claude Opus 5.5
 // Written:       02-November-2026
-// Last update:   08-December-2026
+// Last update:   26-December-2026
 // Reviewed:      ---
 
 // CORA authors: Victor Gassmann
@@ -54,6 +60,25 @@ inline bool within_tol(double a, double b, Tol tol = std::nullopt) noexcept {
     const double difference = std::abs(a - b);
     return difference <= t || difference <= t * std::fmin(std::abs(a), std::abs(b));
 }
+
+/// Whether two coordinates of a set lie at most tol apart (outside_reach); a tol of rounding size,
+/// the default and 0, is within_tol. Equal infinities agree.
+inline bool within_distance(double a, double b, Tol tol = std::nullopt) noexcept {
+    if (a == b) {
+        return true; // includes the equal infinities
+    }
+    if (std::isinf(a) || std::isinf(b)) {
+        return false;
+    }
+    const double t = resolve_tol(tol);
+    if (distance_beyond_rounding(t) == 0) {
+        return within_tol(a, b, t);
+    }
+    return std::abs(a - b) <= outside_reach(t, std::fmin(std::abs(a), std::abs(b)));
+}
+
+/// within_distance of every entry, as a 0/1 mask; tol resolves for the dtype of a.
+Tensor within_distance(const Tensor &a, const Tensor &b, Tol tol = std::nullopt);
 
 /// within_tol of every entry, as a 0/1 mask; tol resolves for the dtype of a.
 Tensor within_tol(const Tensor &a, const Tensor &b, Tol tol = std::nullopt);

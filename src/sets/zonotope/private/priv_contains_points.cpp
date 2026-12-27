@@ -29,7 +29,7 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Sonnet 5.6
 // Written:       09-December-2026
-// Last update:   25-December-2026
+// Last update:   26-December-2026
 // Reviewed:      ---
 
 // CORA authors: Adrian Kulmburg
@@ -338,17 +338,21 @@ std::vector<int8_t> aux_certify(const Tensor &G, const Tensor &x, double tol) {
 
 // ===========================================  MAIN  =========================================== //
 
-std::vector<double> priv_contains_points(const Zonotope &Z, const Tensor &p, double tol) {
+std::vector<int8_t> priv_point_certificates(const Zonotope &Z, const Tensor &p, double tol) {
     // 1. the generators as columns (n, m), in float64
     const Tensor G = Z.generators().detach().to(kDouble).matrix_transpose();
     // 2. the points relative to the center (n, N)
     const Tensor c = Z.center().detach().to(kDouble).expand_dims(-1);
     const Tensor x = p.detach().to(kDouble) - c;
-    // 3. the certificates settle most points (none while the tests switch them off)
+    // 3. the certificates (none while the tests switch them off)
     const std::size_t N = std::size_t(x.shape()[1]);
-    const std::vector<int8_t> status =
-        priv_contains_certificates() ? aux_certify(G, x, tol) : std::vector<int8_t>(N, kOpen);
-    // 4. the program settles the rest
+    return priv_contains_certificates() ? aux_certify(G, x, tol) : std::vector<int8_t>(N, kOpen);
+}
+
+std::vector<double> priv_contains_points(const Zonotope &Z, const Tensor &p, double tol) {
+    // 1. the certificates settle most points
+    const std::vector<int8_t> status = priv_point_certificates(Z, p, tol);
+    // 2. the program settles the rest
     return aux_settle(Z, p, status, tol);
 }
 

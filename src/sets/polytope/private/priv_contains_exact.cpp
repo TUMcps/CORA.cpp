@@ -20,7 +20,7 @@
 
 // Authors:       Claude Sonnet 5.6
 // Written:       23-December-2026
-// Last update:   24-December-2026
+// Last update:   26-December-2026
 // Reviewed:      ---
 
 // CORA.cpp only: CORA decides in floating point, up to a tolerance
@@ -30,6 +30,7 @@
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/global/tensor/tensor.h"
+#include "cora/global/tensor/tolerance.h"
 #include "cora/sets/polytope/polytope.h"
 #include "global/exact_rational.h"
 #include "sets/polytope/private/priv.h"
@@ -73,13 +74,13 @@ bool aux_holds(const HostH &H, const Row &x, ExactSum &sum) {
 
 // ===========================================  MAIN  =========================================== //
 
-/// The flags of the points (N, n), one per row, against the halfspaces up to tol: 1 where the
-/// offsets of the rows are at most tol and those of the equalities at most tol in magnitude
-/// (A x on columns). At the tolerance 0 the rows are decided in exact arithmetic.
+/// The flags of the points (N, n) against the halfspaces up to tol: exact at 0, by
+/// priv_flags_within at a distance beyond rounding, else 1 where the offsets of the rows are at
+/// most tol and those of the equalities at most tol in magnitude.
 Tensor priv_flags_in_halfspaces(const Polytope::Constraints &C, const Tensor &points, double tol) {
-    // 1. without a tolerance the flags of the exact arithmetic
-    if (tol == 0) {
-        return priv_contains_points(C, points);
+    // 1. without a tolerance the exact arithmetic, at a distance beyond rounding the programs
+    if (tol == 0 || distance_beyond_rounding(tol) > 0) {
+        return tol == 0 ? priv_contains_points(C, points) : priv_flags_within(C, points, tol);
     }
     // 2. else the points as columns, each in until a row has it out
     const Tensor p = points.matrix_transpose();

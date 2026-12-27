@@ -6,12 +6,11 @@
 // A given tol, "exact:venum", "exact" from dimension 4 on and "approx" (the sufficient test [1])
 // are decided in rounded arithmetic by priv_contains_rounded, outside the proof. Not for a batch.
 // A NaN, or an infinite entry other than the end of an interval, is Error::reach_set_explosion.
-// A point is held by the exact tests in the same cases; else, and with a given tol, if its norm
-// relative to the center is at most 1 + tol, by certificates and a linear program; a Z that is not
-// full-dimensional is enlarged by tol in every coordinate instead. With a tolerance the answer is
-// numerical and not proven. Without one a point left open needs a proof (the exact facets, else a
-// witness in directed rounding), so a boundary point of many facets can read as outside. A matrix
-// zonotope holds the matrices of its shape as the stacked points.
+// A point is held by the exact tests in the same cases; else by certificates and a linear program.
+// A given tol is a distance in the max norm (outside_reach): p or S is held if it lies that near Z
+// (corners of S, facets of the widened Z, or a slack of "approx"); then nothing is proven. Without
+// one a point left open needs a proof (the exact facets, else a witness in directed rounding), so a
+// boundary point of many facets can read as outside. A matrix zonotope holds stacked points.
 //
 // Syntax:
 //           res = Z.contains(p);
@@ -36,7 +35,7 @@
 //             "sampling:primal"    Error::not_supported
 //             "sampling:dual"      Error::not_supported
 //             "opt"                Error::not_supported
-//           tol - how far a set may lie outside, and how flat Z may be; optional, default 0: a true
+//           tol - how far a point or set may lie outside, max norm; optional, default 0: a true
 //             is then a proof on the exact routes
 //
 // Outputs:
@@ -57,7 +56,7 @@
 
 // Authors:       Claude Opus 5.5, Claude Sonnet 5.6
 // Written:       03-November-2026
-// Last update:   25-December-2026
+// Last update:   26-December-2026
 // Reviewed:      ---
 
 // CORA authors: Matthias Althoff, Niklas Kochdumper, Adrian Kulmburg, Ivan Brkan
