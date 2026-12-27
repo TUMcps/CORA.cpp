@@ -2,9 +2,9 @@
 //
 // oracle
 
-// Authors:       Claude Sonnet 5.5, Claude Opus 5.5
+// Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Claude Opus 5.6
 // Written:       03-November-2026
-// Last update:   19-November-2026
+// Last update:   27-December-2026
 // Reviewed:      ---
 
 // ORACLE: contSet/@fullspace/Inf.m
@@ -123,6 +123,8 @@ int main() {
             const Tensor dir = rnd.direction(n), zero = dir.zeros_like();
             test::oracle::check(Fullspace(n).support_function(dir),
                                 lean::Fullspace(n).support_function(dir));
+            test::oracle::check(Fullspace(n).support_function(dir, "lower").item(),
+                                -lean::Fullspace(n).support_function(-dir));
             test::oracle::check(Fullspace(n).support_function(zero),
                                 lean::Fullspace(n).support_function(zero));
         }

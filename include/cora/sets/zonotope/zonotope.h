@@ -345,8 +345,8 @@ class Zonotope : public ContSet {
     Tensor hausdorff_distance_to_box(const std::optional<std::string> &method = std::nullopt) const;
 
     /// A zonotope that encloses the intersection with a zonotope. Two boxes intersect exactly
-    /// (an error if they do not meet, as the empty set is not a class yet). Otherwise "averaging"
-    /// weights the generators of both; "conZonotope" needs ConZonotope.
+    /// (an error if they do not meet, as there is no empty zonotope). Otherwise "averaging"
+    /// weights the generators of both; "conZonotope" encloses the exact intersection, not a batch.
     Zonotope intersect(const Zonotope &Z2, const std::string &method = "conZonotope") const;
 
     /// The intersection with an interval, by the method.
@@ -431,8 +431,8 @@ class Zonotope : public ContSet {
     Zonotope matmul(const Zonotope &B) const;
 
     /// The Minkowski difference with a zonotope, an interval or a point, by scaling the generators:
-    /// method "inner" (default), "exact" (two dimensions, or aligned generators), "outer",
-    /// "outer:coarse"; an empty result is an error (no empty set yet). Not a batch.
+    /// "inner" (default), "exact" (two dimensions, or aligned generators), "outer", "outer:coarse"
+    /// or "inner:conZonotope"; an empty result is an error (no empty zonotope). Not a batch.
     using ContSet::mink_diff;
 
     /// The Minkowski difference with a zonotope, by the method.
@@ -484,8 +484,8 @@ class Zonotope : public ContSet {
     using ContSet::rand_point;
 
     /// num_samples random points c + G b, rows (..., num_samples, n): b ~ U[-1, 1]^m for type
-    /// "standard", b from the corners {-1, 1}^m (points on the boundary) for "extreme". Those of a
-    /// matrix zonotope are matrices (..., num_samples, r, c).
+    /// "standard", b from the corners {-1, 1}^m for "extreme", which may give inner points. Those
+    /// of a matrix zonotope are matrices (..., num_samples, r, c).
     Tensor rand_point(int64_t num_samples, const std::string &type, Rng &rng) const;
     /// The same from a fresh Rng(kSeed).
     Tensor rand_point(int64_t num_samples, const std::string &type) const;
@@ -652,7 +652,8 @@ class Zonotope : public ContSet {
     Tensor underapproximate(const Tensor &S_rows) const;
 
     /// A zonotope that contains the union with the sets Zs: method "linprog" (default), "iterative"
-    /// or "parallelotope". Not a batch.
+    /// or "parallelotope". order: the pairwise enclosure of the first two reduced to it. Not a
+    /// batch.
     Zonotope unite(const std::vector<Zonotope> &Zs, const std::string &method = "linprog",
                    std::optional<int> order = std::nullopt) const;
 
@@ -673,7 +674,8 @@ class Zonotope : public ContSet {
     std::vector<Tensor> vertex_matrices() const;
 
     /// The volume (...): method "exact" (default) is 2^n times the sum of |det| over the
-    /// n-subsets of generators, "alamo" is a lower bound.
+    /// n-subsets of generators, "alamo" is a lower bound, "reduce" the exact volume after the
+    /// reduction "pca" to the order.
     Tensor volume(const std::string &method = "exact", int order = 5) const;
 
     /// The mean over the projections onto dims consecutive coordinates (default n) of the dims-th
@@ -697,6 +699,11 @@ class Zonotope : public ContSet {
     Tensor support_function_impl(const Tensor &d) const override;
     Interval interval_impl() const override;
     Tensor rand_point_impl(int64_t num_samples, Rng &rng) const override;
+    Tensor rand_point_type_impl(int64_t num_samples, const std::string &type,
+                                Rng &rng) const override {
+        return rand_point(num_samples, type, rng);
+    }
+    Tensor rand_point_all_impl() const override { return vertices_impl(); }
     Tensor rand_point_impl(int64_t num_samples, Rng &rng, const std::string &type) const;
     Set project_impl(const std::vector<int64_t> &dims) const override;
     Tensor vertices_impl() const override;

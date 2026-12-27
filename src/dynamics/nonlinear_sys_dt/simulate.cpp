@@ -118,6 +118,7 @@ void aux_check_steps(int steps, double time_step, const SimulationProblem &probl
 /// Raises if the inputs of NonlinearSysDT::simulate are wrong.
 void aux_check_inputs(const NonlinearSysDT &self, const Tensor &x0, int64_t m,
                       const SimulationProblem &problem, double time_step) {
+    reject_unused(problem);
     if (!(x0.defined() && x0.shape().size() == 2 && x0.shape()[1] == self.dim())) {
         CORA_FAIL(Error::dimension_mismatch,
                   "the start points must be rows (N, " + std::to_string(self.dim()) + ")");

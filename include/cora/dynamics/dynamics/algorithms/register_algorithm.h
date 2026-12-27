@@ -215,11 +215,11 @@ using LinearSysVerifyOwn = Operation<
 /// LinearSys.identify.
 using LinearSysIdentify =
     Operation<LinearSys, cls_linear_sys, op_identify, alg::LinearIdentify,
-              Static<LinearFit, const Trajectory &, const alg::LinearIdentify &>>;
+              Static<LinearSys, const Trajectory &, const alg::LinearIdentify &>>;
 /// LinearSys.identify, with an algorithm of one's own.
 using LinearSysIdentifyOwn =
-    Operation<LinearSys, cls_linear_sys, op_identify, Own<LinearFit, const Trajectory &>,
-              Static<LinearFit, const Trajectory &, const Own<LinearFit, const Trajectory &> &>>;
+    Operation<LinearSys, cls_linear_sys, op_identify, Own<LinearSys, const Trajectory &>,
+              Static<LinearSys, const Trajectory &, const Own<LinearSys, const Trajectory &> &>>;
 
 /// LinearSysDT.reach.
 using LinearSysDTReach = Operation<

@@ -49,8 +49,8 @@ void dmd_matches_matlab(const std::string &b) {
     const int64_t K = int64_t(ref::cont_t.size());
     const Trajectory T(std::nullopt, Tensor::from_data(ref::cont_x, {K, 2}), std::nullopt,
                        ref::cont_t);
-    const LinearFit fit = LinearSys::identify(T, alg::Dmd{});
-    check(test::close(fit.sys.A(), ref::cont_A, 1e-8) && test::close(fit.c, ref::cont_c, 1e-6),
+    const LinearSys fit = LinearSys::identify(T, alg::Dmd{});
+    check(test::close(fit.A(), ref::cont_A, 1e-8) && test::close(*fit.c(), ref::cont_c, 1e-6),
           b + ": the fit of MATLAB CORA");
 }
 
@@ -65,8 +65,8 @@ void dmd_recovers_the_system(const std::string &b) {
     const Tensor u = Tensor::zeros({M, K, 1});
     const Trajectory run = sampled.simulate(x0, double(K - 1) * 0.01, u);
     const Trajectory T(u, run.x(), std::nullopt, run.t());
-    const LinearFit fit = LinearSys::identify(T, alg::Dmd{});
-    check(test::close(fit.sys.A(), truth.A(), 1e-2) && test::close(fit.c, {0.0, 0.0}, 1e-2),
+    const LinearSys fit = LinearSys::identify(T, alg::Dmd{});
+    check(test::close(fit.A(), truth.A(), 1e-2) && test::close(*fit.c(), {0.0, 0.0}, 1e-2),
           b + ": dmd recovers A and c");
 }
 
@@ -82,16 +82,16 @@ void opt_recovers_the_system(const std::string &b) {
     const Trajectory run = sampled.simulate(x0, double(K - 1) * 0.1, u);
     // the states at their times, as measured
     const Trajectory T(u, run.x(), std::nullopt, run.t());
-    const LinearFit fit = LinearSys::identify(T, alg::SimulationFit{});
-    check(test::close(fit.sys.A(), truth.A(), 1e-6) &&
-              test::close(*fit.sys.B(), *truth.B(), 1e-6) && test::close(fit.c, {0.0, 0.0}, 1e-6),
+    const LinearSys fit = LinearSys::identify(T, alg::SimulationFit{});
+    check(test::close(fit.A(), truth.A(), 1e-6) && test::close(*fit.B(), *truth.B(), 1e-6) &&
+              test::close(*fit.c(), {0.0, 0.0}, 1e-6),
           b + ": opt recovers [A c B]");
     const Trajectory no_times(std::nullopt, Tensor({{0.0}, {1.0}}), std::nullopt);
     check(test::raises([&] { LinearSys::identify(no_times, alg::Dmd{}); }, Error::wrong_value),
           b + ": no times");
-    const Tensor on = LinearSys::identify(T, alg::Dmd{}).c;
+    const Tensor on = *LinearSys::identify(T, alg::Dmd{}).c();
     ChecksScope off(false);
-    check(test::close(LinearSys::identify(T, alg::Dmd{}).c, on, 0), b + ": the checks off");
+    check(test::close(*LinearSys::identify(T, alg::Dmd{}).c(), on, 0), b + ": the checks off");
 }
 
 } // namespace

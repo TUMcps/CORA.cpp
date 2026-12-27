@@ -110,8 +110,8 @@ class Combining(unittest.TestCase):
         M = A.intersect(B, "averaging")
         np.testing.assert_allclose(M.center, [2 / 3, 1 / 3])
         np.testing.assert_allclose(M.generators[:, 0], [2 / 3, 2 / 3, 2 / 3, 0])
-        with self.assertRaises(cora.errors.NotSupported):
-            A.intersect(A)
+        # the default holds the common points
+        self.assertTrue(A.intersect(B).contains(np.array([1.0, 0.5])))
         # an empty intersection
         with self.assertRaises(cora.errors.EmptySet):
             Z.intersect(zonotope([5, 5], [[1, 0], [0, 1]]))

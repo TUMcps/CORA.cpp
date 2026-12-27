@@ -1,6 +1,8 @@
-// verify - whether the outputs y = C x satisfy the specifications up to t_final
+// verify - whether the outputs y = C x + D u + k + F v satisfy the specifications up to t_final
 //
-// The states start in the initial set and are driven by every input u(t) in the input set. The
+// The states start in the initial set and are driven by every input u(t) in the input set and every
+// disturbance w(t) in the disturbance set. An output of D, k or F moves the halfspaces of the
+// specifications; the algorithm then decides C x, without a proof of the whole. The
 // specifications are safe sets and unsafe sets over the outputs; they are given by halfspaces whose
 // normals have the dimension of the output. A falsifying initial state is returned if a
 // specification is hit. The adaptive algorithms refine the step size until the outer and the inner
@@ -8,7 +10,8 @@
 // another type, or an unsafe set of more than one halfspace with alg::ReachAvoidSupportFunction;
 // Error::wrong_value if the initial set, the input set or the specifications are missing, t_final
 // is not positive and finite, a normal is zero or not of the output dimension, or the input set is
-// not zero without B; Error::dimension_mismatch if a set has the wrong dimension.
+// not zero without B and D, or a disturbance or noise set is given without its matrix;
+// Error::dimension_mismatch if a set has the wrong dimension.
 //
 // Syntax:
 //           VerifyResult res = sys.verify(problem, specs, alg);
@@ -21,7 +24,9 @@
 //           problem - the verification problem:
 //             initial_set - one zonotope of dimension n (required)
 //             input_set - one zonotope of the dimension m of the columns of B (required); zero
-//               without B
+//               without B and D
+//             disturbance_set - one zonotope of dimension r (needs E); default: no disturbance
+//             noise_set - one zonotope of dimension s (needs F); default: no noise
 //             t_final - the time horizon, positive and finite
 //           specs - the specifications over the outputs, safe sets and unsafe sets (at least one);
 //             custom specifications, logic and invariants raise Error::not_supported. One with a
@@ -47,7 +52,8 @@
 //           res.falsification - an initial state and the time at which the specification is hit, if
 //             found
 //           res.decided_by - certified if CORALean proves the algorithm (a certificate on the
-//             lean backend only), else none; "falsified" rests on its counterexample
+//             lean backend only), else none, also with D, k or F; "falsified" rests on its
+//             counterexample
 //           res.iterations - the passes of the adaptive loop
 //           res.time_step - the step size of the last pass
 //           res.num_steps - the number of steps of the last pass
@@ -63,7 +69,7 @@
 
 // Authors:       Claude Opus 5.5
 // Written:       02-November-2026
-// Last update:   23-December-2026
+// Last update:   27-December-2026
 // Reviewed:      ---
 
 // CORA authors: Tobias Ladner, Mark Wetzlinger, Niklas Kochdumper
@@ -86,6 +92,7 @@
 #include "cora/global/tensor/tolerance.h"
 #include "cora/sets/zonotope/zonotope.h"
 #include "cora/specification/specification.h"
+#include "dynamics/linear_sys/private/priv_canonical_problem.h"
 #include "dynamics/linear_sys/private/priv_verify.h"
 #include "global/format.h"
 
@@ -135,7 +142,6 @@ void aux_check_problem(const LinearSys &self, const ReachProblem<> &problem,
     // the sizes: the sets of the problem, the matrices of the system
     const int64_t n = self.dim();
     const Zonotope &R0 = *problem.initial_set, &U = *problem.input_set;
-    const std::optional<Tensor> &B = self.B(), &C = self.C();
     if (!(R0.center().shape() == Shape{n} && R0.generators().ndim() == 2)) {
         CORA_FAIL(Error::dimension_mismatch,
                   "the initial set must be one zonotope of the dimension " + std::to_string(n) +
@@ -145,14 +151,18 @@ void aux_check_problem(const LinearSys &self, const ReachProblem<> &problem,
         CORA_FAIL(Error::wrong_value,
                   "t_final must be positive and finite, got " + std::to_string(problem.t_final));
     }
-    // the input set: of the columns of B, and zero without B
-    const int64_t m = B ? B->shape()[1] : U.dim();
+    // the fields that verify uses, and the matrices of the disturbance and the noise
+    reject_unused(problem, Uses::disturbance_set | Uses::noise_set);
+    priv_check_uncertain_sets(self, problem.disturbance_set, problem.noise_set);
+    // the input set: of the columns of B or D, and zero without them
+    const bool has_input = self.input_dim() > 0;
+    const int64_t m = has_input ? self.input_dim() : U.dim();
     if (!(U.center().shape() == Shape{m} && U.generators().ndim() == 2)) {
         CORA_FAIL(Error::dimension_mismatch,
                   "the input set must be one zonotope of the dimension " + std::to_string(m) +
                       " of the columns of B, got the center " + shape_text(U.center().shape()));
     }
-    if (!(B || (aux_all_zero(U.center()) && aux_all_zero(U.generators())))) {
+    if (!(has_input || (aux_all_zero(U.center()) && aux_all_zero(U.generators())))) {
         CORA_FAIL(Error::wrong_value,
                   std::string("a nonzero input set needs B; use LinearSys(A, B)"));
     }
@@ -167,7 +177,7 @@ void aux_check_problem(const LinearSys &self, const ReachProblem<> &problem,
                                                         "specifications or invariants"));
         }
     }
-    const int64_t p = C ? C->shape()[0] : n;
+    const int64_t p = self.output_dim();
     for (const Specification &spec : specs) {
         for (const SpecRow &h : priv_spec_rows(spec)) {
             if (!(aux_normal_ok(h, p))) {
@@ -248,6 +258,60 @@ void aux_check_inputs(const LinearSys &self, const ReachProblem<> &problem,
     aux_check_problem(self, problem, specs);
 }
 
+
+// The algorithms ----------------------------------------------------------------------------------
+
+/// The verdict of a built-in algorithm on x' = A x + B u, y = C x.
+VerifyResult aux_run(const LinearSys &sys, const ReachProblem<> &problem,
+                     const std::vector<Specification> &specs, const alg::LinearVerify &alg) {
+    const Zonotope &R0 = *problem.initial_set, &U = *problem.input_set;
+    // the Krylov algorithm
+    if (const auto *krylov = std::get_if<alg::ReachAvoidKrylov>(&alg)) {
+        return priv_verify_ra_krylov(sys, R0, U, problem.t_final, specs, *krylov);
+    }
+    // the support function algorithm
+    if (const auto *supports = std::get_if<alg::ReachAvoidSupportFunction>(&alg)) {
+        return priv_verify_ra_support_function(sys, R0, U, problem.t_final, specs, *supports);
+    }
+    // the zonotope algorithm
+    return priv_verify_ra_zonotope(sys, R0, U, problem.t_final, specs);
+}
+
+/// The verdict that `run` gives for the system with all its terms: on the canonical system, with
+/// the specifications of C x if the outputs have more terms.
+template <class Run>
+VerifyResult aux_decide(const LinearSys &sys, const ReachProblem<> &problem,
+                        const std::vector<Specification> &specs, const Run &run) {
+    auto canonical = priv_canonical_problem(sys, problem);
+    if (!canonical) {
+        return run(sys, problem, specs);
+    }
+    // the outputs are C x: the same specifications
+    const bool more = canonical->problem.noise_set.has_value();
+    canonical->problem.noise_set = std::nullopt;
+    if (!canonical->problem.input_set) {
+        // an input that only D reads: the state has none
+        canonical->problem.input_set = Zonotope::origin(1);
+    }
+    if (!more) {
+        return run(canonical->sys, canonical->problem, specs);
+    }
+    // else those of C x; no theorem covers the move, so the verdict is not a certified one
+    const auto decide = [&](bool outer) {
+        VerifyResult res =
+            run(canonical->sys, canonical->problem, priv_output_specs(specs, sys, problem, outer));
+        res.decided_by = std::nullopt;
+        return res;
+    };
+    VerifyResult res = decide(true);
+    // a counterexample counts for the halfspaces moved to its side
+    if (res.falsification) {
+        res = decide(false);
+        res.verified = false;
+    }
+    return res;
+}
+
 } // namespace
 
 
@@ -262,19 +326,12 @@ VerifyResult LinearSys::verify(const ReachProblem<> &problem,
     if (checks.on()) {
         aux_check_inputs(*this, problem, specs, alg);
     }
-    // 1. the initial and the input set, the specifications with their time windows
-    const Zonotope &R0 = *problem.initial_set, &U = *problem.input_set;
+    // 1. the specifications with their time windows
     const std::vector<Specification> timed = aux_windows(specs, problem.t_final, alg);
-    // 2. the Krylov algorithm
-    if (const auto *krylov = std::get_if<alg::ReachAvoidKrylov>(&alg)) {
-        return priv_verify_ra_krylov(*this, R0, U, problem.t_final, timed, *krylov);
-    }
-    // 3. the support function algorithm
-    if (const auto *supports = std::get_if<alg::ReachAvoidSupportFunction>(&alg)) {
-        return priv_verify_ra_support_function(*this, R0, U, problem.t_final, timed, *supports);
-    }
-    // 4. the zonotope algorithm
-    return priv_verify_ra_zonotope(*this, R0, U, problem.t_final, timed);
+    // 2. the verdict of the algorithm
+    return aux_decide(*this, problem, timed,
+                      [&](const LinearSys &sys, const ReachProblem<> &p,
+                          const std::vector<Specification> &s) { return aux_run(sys, p, s, alg); });
 }
 
 
@@ -291,7 +348,9 @@ VerifyResult LinearSys::verify(
     }
 
     // 1. the verdict, computed by the algorithm of the user
-    return alg.run(*this, problem, specs);
+    return aux_decide(*this, problem, specs,
+                      [&](const LinearSys &sys, const ReachProblem<> &p,
+                          const std::vector<Specification> &s) { return alg.run(sys, p, s); });
 }
 
 } // namespace cora::dynamics

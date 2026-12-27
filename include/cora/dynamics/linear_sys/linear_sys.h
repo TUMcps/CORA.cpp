@@ -1,35 +1,45 @@
 // linear_sys - the class of linear systems
 //
-//           x' = A x + B u,   y = C x
+//           x' = A x + B u + c + E w,   y = C x + D u + k + F v
 //
-// A is a matrix (..., n, n); leading dimensions batch systems, and an operation that does not
-// support a batch of matrices raises Error::not_supported. B (n, m) and C (p, n) are single
-// matrices; without C the output is the state. A may be sparse (SparseMatrix): alg::Krylov uses its
-// products, every other operation its dense form. An operation takes the problem (the sets and the
-// horizon) and the algorithm (its options) apart. Raises Error::wrong_input_in_constructor if A is
-// not square, B has not the n rows of A, or C has not its n columns.
+// Every term but A is optional: the offsets c and k are zero, C is the identity, and without B, D,
+// E and F there is no input, no disturbance and no noise. A is a matrix (..., n, n); leading
+// dimensions batch systems, and an operation that does not support a batch of matrices raises
+// Error::not_supported. The others are single matrices. A may be sparse (SparseMatrix): alg::Krylov
+// uses its products, every other operation its dense form. An operation takes the problem (the sets
+// U of u, W of w and V of v, and the horizon) and the algorithm (its options) apart. Raises
+// Error::wrong_input_in_constructor if A is not square or a term does not fit it.
 //
 // Syntax:
 //           LinearSys sys(A);
 //           LinearSys sys(A, B);
 //           LinearSys sys(A, B, C);
+//           LinearSys sys(A, B, c, C);
+//           LinearSys sys(A, B, c, C, D, k, E, F);
 //           LinearSys sys(A_sparse, B);
 //           LinearSys sys(A_sparse, B, C);
+//           LinearSys sys(A_sparse, B, c, C, D, k, E, F);
 //
 // Inputs:
 //           A - state matrix (..., n, n); a batch of matrices is a batch of systems
 //           A_sparse - state matrix as a SparseMatrix (n, n), which needs B
-//           B - input matrix (n, m), a single matrix; default: none, x' = A x
-//           C - output matrix (p, n), a single matrix; optional, default: none, y = x
+//           B - input matrix (n, m); optional, default: no input of the state
+//           c - offset of the state (n), or a column (n, 1); optional, default: zero
+//           C - output matrix (p, n); optional, default: the identity
+//           D - feedthrough matrix (p, m); optional, default: zero
+//           k - offset of the output (p), or a column (p, 1); optional, default: zero
+//           E - disturbance matrix (n, r); optional, default: no disturbance
+//           F - noise matrix (p, s); optional, default: no noise
 //
 // Outputs:
-//           sys - the system x' = A x + B u, y = C x (without B: x' = A x; without C: y = x)
+//           sys - the system; an absent term stays absent and the operations read it as stated
+//             above
 //
 // See also: cora/dynamics/algorithms.h, cora/dynamics/dynamics/cont_dynamics.h
 
 // Authors:       Claude Opus 5.5
 // Written:       02-November-2026
-// Last update:   22-December-2026
+// Last update:   27-December-2026
 // Reviewed:      01-December-2026 (Tobias Ladner)
 
 // CORA authors: Matthias Althoff, Niklas Kochdumper, Mark Wetzlinger
@@ -123,8 +133,8 @@ struct InputSolution {
     sets::Zonotope Cinput; ///< curvature enlargement of the constant input
 };
 
-/// What canonical_form returns: the system with B = I, the centered input set B (U - c) and the
-/// constant input B (c + u_vec) (n, K).
+/// What canonical_form returns: the system with B = I, the sets of its input and of its noise and
+/// their constant parts.
 struct CanonicalForm;
 
 /// The homogeneous solution of one step: e^{A dt} X at the end of the
@@ -225,12 +235,11 @@ struct ReachStep {
 
 class NonlinearSys;
 class LinearSysDT;
-struct LinearFit;
 
 
 // The System --------------------------------------------------------------------------------------
 
-/// The linear system x' = A x + B u, y = C x.
+/// The linear system x' = A x + B u + c + E w, y = C x + D u + k + F v.
 class LinearSys : public ContDynamics {
   private:
     /// The dense A of a sparse system, formed once and shared by the copies of the system.
@@ -246,7 +255,12 @@ class LinearSys : public ContDynamics {
     std::shared_ptr<const SparseMatrix> A_sparse_; ///< the sparse A; null for a dense system
     std::shared_ptr<DenseA> dense_A_;              ///< the dense A of a sparse system, once formed
     std::optional<Tensor> B_; ///< the input matrix (n, m); none for an autonomous system
+    std::optional<Tensor> c_; ///< the constant offset of the state (n); none: zero
     std::optional<Tensor> C_; ///< the output matrix (p, n); none: the identity
+    std::optional<Tensor> D_; ///< the feedthrough matrix (p, m); none: zero
+    std::optional<Tensor> k_; ///< the constant offset of the output (p); none: zero
+    std::optional<Tensor> E_; ///< the disturbance matrix (n, r); none: no disturbance
+    std::optional<Tensor> F_; ///< the noise matrix (p, s); none: no noise
 
   public:
     // Construction --------------------------------------------------------------------------------
@@ -261,6 +275,16 @@ class LinearSys : public ContDynamics {
     /// vectors; any other operation forms the dense A (like B) once, when it first needs it.
     LinearSys(SparseMatrix A, Tensor B, std::optional<Tensor> C = std::nullopt);
 
+    /// The full system x' = A x + B u + c + E w, y = C x + D u + k + F v; none: as stated above.
+    LinearSys(Tensor A, std::optional<Tensor> B, std::optional<Tensor> c, std::optional<Tensor> C,
+              std::optional<Tensor> D = std::nullopt, std::optional<Tensor> k = std::nullopt,
+              std::optional<Tensor> E = std::nullopt, std::optional<Tensor> F = std::nullopt);
+
+    /// The full system with a sparse A (n, n), which needs B (zeros (n, 1) without an input).
+    LinearSys(SparseMatrix A, Tensor B, std::optional<Tensor> c, std::optional<Tensor> C,
+              std::optional<Tensor> D = std::nullopt, std::optional<Tensor> k = std::nullopt,
+              std::optional<Tensor> E = std::nullopt, std::optional<Tensor> F = std::nullopt);
+
 
     // Basic ---------------------------------------------------------------------------------------
 
@@ -272,8 +296,29 @@ class LinearSys : public ContDynamics {
     /// The input matrix B (n, m), if there is one.
     const std::optional<Tensor> &B() const noexcept { return B_; }
 
+    /// The constant offset c (n) of the state, if there is one.
+    const std::optional<Tensor> &c() const noexcept { return c_; }
+
     /// The output matrix C (p, n), if there is one.
     const std::optional<Tensor> &C() const noexcept { return C_; }
+
+    /// The feedthrough matrix D (p, m), if there is one.
+    const std::optional<Tensor> &D() const noexcept { return D_; }
+
+    /// The constant offset k (p) of the output, if there is one.
+    const std::optional<Tensor> &k() const noexcept { return k_; }
+
+    /// The disturbance matrix E (n, r), if there is one.
+    const std::optional<Tensor> &E() const noexcept { return E_; }
+
+    /// The noise matrix F (p, s), if there is one.
+    const std::optional<Tensor> &F() const noexcept { return F_; }
+
+    /// The number r of disturbances (0 without E).
+    int64_t disturbance_dim() const;
+
+    /// The number s of noise inputs (0 without F).
+    int64_t noise_dim() const;
 
 
     // Operators -----------------------------------------------------------------------------------
@@ -305,12 +350,12 @@ class LinearSys : public ContDynamics {
     /// tolerance); operator== and != use the default.
     bool isequal(const LinearSys &other, Tol tol = std::nullopt) const;
 
-    /// The system sampled with the step time_step, inputs held over a step:
-    /// e^{A dt} and the integral of e^{A s} B over the step, from one exponential of [A B; 0 0].
+    /// The system sampled with the step time_step, inputs and disturbances held over a step:
+    /// e^{A dt} and the integral of e^{A s} [B c E] over the step, from one exponential.
     LinearSysDT linear_sys_dt(double time_step) const;
 
-    /// The system as a NonlinearSys, x' = A x; NonlinearSys has no inputs
-    /// and no output map, so a system with B or a C other than the identity is refused with
+    /// The system as a NonlinearSys, x' = A x + B u + c; NonlinearSys has no output map and no
+    /// disturbance, so a system whose output is not the state, or with E or F, is refused with
     /// Error::not_supported. Not a batch of systems.
     NonlinearSys nonlinear_sys() const;
 
@@ -386,14 +431,18 @@ class LinearSys : public ContDynamics {
 
     // Reachability --------------------------------------------------------------------------------
 
-    /// The homogeneous solution plus the constant input u (n).
+    /// The homogeneous solution plus the constant input u (n) and the offset c; without E.
     AffineSolution affine_solution(const sets::Zonotope &X, const Tensor &u, double time_step,
                                    int taylor_terms) const;
 
-    /// The system with B = I, the centered input set B (U - c) and the constant input
-    /// B (c + u_vec); u_vec (m, K) is one constant input per step (default 0).
+    /// The system x' = A x + u, y = C x + v with u in B U + c + E W and v in D U + k + F V, each
+    /// set centered and its center apart; u_vec (m, K) is a constant input per step, v_vec (s, K +
+    /// 1) a constant noise per time point (default 0).
     CanonicalForm canonical_form(const sets::Zonotope &U,
-                                 const std::optional<Tensor> &u_vec = std::nullopt) const;
+                                 const std::optional<Tensor> &u_vec = std::nullopt,
+                                 const std::optional<sets::Zonotope> &W = std::nullopt,
+                                 const std::optional<sets::Zonotope> &V = std::nullopt,
+                                 const std::optional<Tensor> &v_vec = std::nullopt) const;
 
     /// The interval matrix G(A, time_step, taylor_terms) that encloses the curvature of the input
     /// solution: multiplied with u, it bounds what the input does between two time points.
@@ -420,20 +469,26 @@ class LinearSys : public ContDynamics {
                                              int taylor_terms) const;
 
     /// The first step of the algorithm "standard" or "wrapping_free" from Rinit with the input
-    /// set U and the constant input u_trans (m); the center of U joins it; post continues from it.
+    /// set U and the constant input u_trans (m); the center of U and the offset c join it; post
+    /// continues from it. Without E.
     ReachStep init_reach(const sets::Zonotope &R_init, const std::optional<sets::Zonotope> &U,
                          const std::optional<Tensor> &u_trans, const alg::LinearReach &alg) const;
 
-    /// What the input u(t) in U (needs B) adds over one step of reach.
+    /// What the input u(t) in U (needs B) and the offset c add over one step of reach; without E.
     InputSolution input_solution(const sets::Zonotope &U, double time_step, int taylor_terms) const;
 
-    /// One step of reach from X with the input set U and the constant input u (n); the state is
-    /// one block, the center of U joins u. Not a batch of systems.
+    /// One step of reach from X with the input set U and the constant input u (n) of the state
+    /// space; the offset c and the center of U join u. Not a batch of systems, and without E.
     OneStep one_step(const sets::Zonotope &X, const sets::Zonotope &U, const Tensor &u,
                      double time_step, int taylor_terms) const;
 
-    /// The output sets y = C x of every set of R (R itself without C).
+    /// The output sets y = C x + k of every set of R (R itself without C and k); a system with D or
+    /// F needs the problem.
     ReachSet<> output_set(const ReachSet<> &R) const;
+
+    /// The output sets C X + D U + k + F V of every set X of R, with the input set U and the noise
+    /// set V of the problem.
+    ReachSet<> output_set(const ReachSet<> &R, const ReachProblem<> &problem) const;
 
     /// The solution of one step for a constant input in U:
     /// A^-1 (e^{A dt} - I) U where that is accurate, else the truncated series. Not a batch.
@@ -449,9 +504,9 @@ class LinearSys : public ContDynamics {
     /// taylor_terms are those of init_reach.
     ReachStep post(const ReachState &state, const alg::LinearReach &alg) const;
 
-    /// The reachable sets from problem.initial_set to t_final, for every u(t) in
-    /// problem.input_set (needs B), by the algorithm (alg::Standard, alg::Krylov, one of one's
-    /// own); Krylov's sets are those of the output.
+    /// The reachable sets from problem.initial_set to t_final, for every u(t) in input_set and w(t)
+    /// in disturbance_set, by the algorithm (alg::Standard, alg::Krylov, one of one's own, which
+    /// gets c and E w as inputs); Krylov's and Inner's sets are those of the output, with noise.
     ReachSet<> reach(const ReachProblem<> &problem, const alg::ReachOf<LinearSys> &alg) const;
 
     /// The same with the algorithm named `name` (cora::choices("LinearSys.reach", "alg")) and its
@@ -519,8 +574,8 @@ class LinearSys : public ContDynamics {
 
     // Verification --------------------------------------------------------------------------------
 
-    /// Whether every specification holds for the outputs y = C x (+ B u reached from the initial
-    /// set and the input set) up to t_final. `specs` are over the output space.
+    /// Whether every specification holds up to t_final for the outputs, for every input,
+    /// disturbance and noise in the sets of the problem. `specs` are over the output space.
     VerifyResult verify(const ReachProblem<> &problem,
                         const std::vector<specification::Specification> &specs,
                         const alg::LinearVerify &alg) const;
@@ -542,30 +597,29 @@ class LinearSys : public ContDynamics {
 
     // Conformance and identification --------------------------------------------------------------
 
-    /// The system x' = A x + B u + c fit to trajectories, resampled at their mean
-    /// time step; c comes apart, as LinearSys has no constant input.
-    static LinearFit identify(const Trajectory &trajectories, const alg::LinearIdentify &alg);
+    /// The system x' = A x + B u + c fit to trajectories, resampled at their mean time step.
+    static LinearSys identify(const Trajectory &trajectories, const alg::LinearIdentify &alg);
 
     /// The same with the algorithm named `name` (cora::choices("LinearSys.identify", "alg")) and
     /// its options by name.
-    static LinearFit identify(const Trajectory &trajectories, std::string_view name,
+    static LinearSys identify(const Trajectory &trajectories, std::string_view name,
                               const Options &options = {});
 
     /// The same for an algorithm of one's own, whose run(trajectories) fits the system.
-    static LinearFit identify(const Trajectory &trajectories,
-                              const alg::Algorithm<LinearFit(const Trajectory &)> &alg);
+    static LinearSys identify(const Trajectory &trajectories,
+                              const alg::Algorithm<LinearSys(const Trajectory &)> &alg);
 
   protected:
     // Implementation of ContDynamics --------------------------------------------------------------
 
     int64_t dim_impl() const override { return A_sparse_ ? A_sparse_->rows() : A_.shape().back(); }
-    int64_t input_dim_impl() const override { return B_ ? B_->shape()[1] : 0; }
+    /// The number m of inputs (0 without B and D).
+    int64_t input_dim_impl() const override;
     int64_t output_dim_impl() const override { return C_ ? C_->shape()[0] : dim(); }
     Record record_impl() const override;
     Trajectory simulate_impl(const SimulationProblem &problem) const override;
     Tensor dynamics_impl(const Tensor &x, const std::optional<Tensor> &u) const override;
-    Tensor flow_impl(const Tensor &x, const std::optional<Tensor> &u, double tau,
-                     const Tensor &offset) const override;
+    Tensor flow_impl(const Tensor &x, const std::optional<Tensor> &u, double tau) const override;
 
   private:
     // Private -------------------------------------------------------------------------------------
@@ -591,20 +645,16 @@ void LinearSys::validate(const ReachProblem<sets::PolyZonotope> &problem) const;
 
 /// canonical_form's result; defined after LinearSys, which it holds.
 struct CanonicalForm {
-    /// The linear system of the reach-avoid problem.
+    /// The system x' = A x + u, y = C x + v.
     LinearSys sys;
-    /// The input set U.
+    /// The set of the input u around 0.
     sets::Zonotope U;
-    /// The constant input u.
+    /// The constant part of the input (n, K).
     Tensor u;
-};
-
-/// What identify returns: the system and its constant input c (n), x' = A x + B u + c.
-struct LinearFit {
-    /// The linear system of the sampled problem.
-    LinearSys sys;
-    /// The constant offset c.
-    Tensor c;
+    /// The set of the noise v; none for a system without D, k and F.
+    std::optional<sets::Zonotope> V = std::nullopt;
+    /// The constant part of the noise (p, K), for K > 1 steps (p, K + 1); none as V.
+    std::optional<Tensor> v = std::nullopt;
 };
 
 } // namespace cora::dynamics

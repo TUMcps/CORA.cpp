@@ -1,8 +1,9 @@
 // display - the fields of a linear system, its matrices, and of the result of its verify
 //
 // The system x' = A x + B u, y = C x has the fields A (n, n), B (n, m) and C (p, n), as
-// LinearSys(A, B, C) takes them; B is absent for an autonomous system, C for the output y = x.
-// MATLAB's linearSys(A, B, c, C) has the offset c between them, which a LinearSys does not have.
+// LinearSys(A, B, C) takes them; B is absent for an autonomous system, C for the output y = x. One
+// with another term has all eight, as LinearSys(A, B, c, C, D, k, E, F) takes them, an absent one
+// without a value.
 // The result of verify shows the verdict, the loop that decided it, the statistics and the time and
 // initial state of a counterexample; the certificate of the certified loop holds on lean only.
 //
@@ -18,13 +19,13 @@
 //
 // Outputs:
 //           text - the block "LinearSys (3 states, 1 input, 3 outputs):" and the matrices
-//           r - the class, the summary and the fields (A, B and C of a system)
+//           r - the class, the summary and the fields (the terms of a system)
 //
 // See also: Dynamics::display, cora/global/display.h
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       06-November-2026
-// Last update:   22-December-2026
+// Last update:   27-December-2026
 // Reviewed:      ---
 
 // CORA authors: Matthias Althoff, Mark Wetzlinger, Tobias Ladner
@@ -62,7 +63,22 @@ RecordValue aux_decided_by(const VerifyResult &res) {
 // ===========================================  MAIN  =========================================== //
 
 Record LinearSys::record_impl() const {
-    // 1. result: the matrices, B and C if the system has them; MATLAB's offset c is absent
+    // 1. all eight terms, C also where it is absent: with three arguments the third is C, not c
+    if (c_ || D_ || k_ || E_ || F_) {
+        return Record{.type = "LinearSys",
+                      .summary = dims_summary(),
+                      .fields = {{"A", A()},
+                                 {"B", optional_field(B_)},
+                                 {"c", optional_field(c_)},
+                                 {"C", optional_field(C_), RecordField::kept},
+                                 {"D", optional_field(D_)},
+                                 {"k", optional_field(k_)},
+                                 {"E", optional_field(E_)},
+                                 {"F", optional_field(F_)}},
+                      .matlab = "linearSys",
+                      .variable = "sys"};
+    }
+    // 2. result: else the matrices, B and C if the system has them
     return Record{.type = "LinearSys",
                   .summary = dims_summary(),
                   .fields = {{"A", A()}, {"B", optional_field(B_)}, {"C", optional_field(C_)}},

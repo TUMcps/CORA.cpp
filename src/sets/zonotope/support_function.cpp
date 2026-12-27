@@ -2,10 +2,14 @@
 //
 // Syntax:
 //           rho = Z.support_function(d);
+//           rho = Z.support_function(d, type);
 //
 // Inputs:
 //           Z - a zonotope of dimension n
 //           d - the direction (..., n)
+//           type - which end of the values, optional:
+//             "upper" (default)   the largest value
+//             "lower"             the least value
 //
 // Outputs:
 //           rho - the largest value of d'x over Z, d'c + sum_j |d'G_j| (...)

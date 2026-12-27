@@ -184,6 +184,12 @@ class ConPolyZono : public ContSet {
     /// axes, scaled by an upper bound of the quadratic form by the method (default "split").
     Ellipsoid ellipsoid(const std::string &method = "split") const;
 
+    using ContSet::interval;
+    /// The interval enclosure with the constraints (interval() ignores them): "conZonotope" by the
+    /// enclosing one, "interval" on the factor domain that they leave, "split" by 2^8 pieces; empty
+    /// if the set is proved empty.
+    Interval interval(const std::string &method) const;
+
     /// A polytope that contains the set: that of con_zonotope(method, contraction).
     Polytope polytope(const std::string &method = "all",
                       const std::string &contraction = "linearize") const;
@@ -317,6 +323,18 @@ class ConPolyZono : public ContSet {
     /// The halves along the factor of the largest summed squared length; a set without factors
     /// twice.
     std::pair<ConPolyZono, ConPolyZono> split_longest_gen() const;
+
+    using ContSet::support_function;
+    /// The largest ("upper") or least ("lower") value of d'x over the set for directions d (...,
+    /// n), bounded with the constraints by the method "conZonotope", "interval" or "split" (in
+    /// `splits` halvings).
+    Tensor support_function(const Tensor &d, const std::string &type, const std::string &method,
+                            int splits = 8) const;
+
+    using ContSet::support_function_range;
+    /// The interval (..., 1) of both bounds by the method; empty if the set is proved empty.
+    Interval support_function_range(const Tensor &d, const std::string &method,
+                                    int splits = 8) const;
 
     /// A set that contains the union of this set and S, a constrained polynomial zonotope or a set
     /// that converts to one.

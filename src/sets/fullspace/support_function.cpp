@@ -7,10 +7,14 @@
 //
 // Syntax:
 //           rho = F.support_function(d);
+//           rho = F.support_function(d, type);
 //
 // Inputs:
 //           F - the whole space of dimension n
 //           d - directions (..., n)
+//           type - which end of the values, optional:
+//             "upper" (default)   the largest value
+//             "lower"             the least value
 //
 // Outputs:
 //           rho - Inf along a nonzero direction, 0 along the zero one, (...)

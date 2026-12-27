@@ -2,9 +2,9 @@
 //
 // See also: lean/con_zonotope.h, lean/request.h
 
-// Authors:       Claude Sonnet 5.5, Claude Opus 5.5
+// Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Claude Opus 5.6
 // Written:       04-November-2026
-// Last update:   25-November-2026
+// Last update:   27-December-2026
 // Reviewed:      ---
 
 // CORA.cpp only: the client of the CORALean oracle; CORA has no counterpart.
@@ -165,6 +165,11 @@ Tensor Ellipsoid::center() const {
 
 bool Ellipsoid::is_full_dim() const {
     return ask("ellipsoid.isFullDim", {{"E", *this}}).get<bool>("value");
+}
+
+bool Ellipsoid::representsa(const std::string &type, double tol) const {
+    return ask("ellipsoid.representsa", {{"E", *this}, {"type", type}, {"tol", number(tol)}})
+        .get<bool>("value");
 }
 
 bool Ellipsoid::is_bounded() const {

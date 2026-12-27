@@ -143,9 +143,9 @@ class Parallel(unittest.TestCase):
         self.assertEqual((P.dim, P.input_dim, P.number_of_locations), (2, 1, 4))
         self.assertEqual(P.location_tuple(P.location_index([1, 0])), [1, 0])
         # the merged parts of the start tuple
-        sys, c = P.merge_flows([0, 0])
+        sys = P.merge_flows([0, 0])
         np.testing.assert_allclose(sys.A, [[-1.0, 0.0], [0.5, -1.0]])
-        np.testing.assert_allclose(c, [3.0, 4.0])
+        np.testing.assert_allclose(sys.c, [3.0, 4.0])
         self.assertTrue(P.merge_invariants([0, 0]).contains(np.array([1.0, 1.0])))
         self.assertEqual([t.target for t in P.merge_transition_sets([0, 0])], [1, 2])
         self.assertEqual(P.location_product([1, 1]).name, "off x off")

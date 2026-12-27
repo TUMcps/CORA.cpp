@@ -114,14 +114,14 @@ class LinearSysDT : public DiscDynamics {
     /// The input matrix B (n, m), if there is one.
     const std::optional<Tensor> &B() const noexcept { return B_; }
 
-    /// The constant offset c (n), if there is one.
-    const std::optional<Tensor> &c() const noexcept { return c_; }
-
     /// The output matrix C (p, n), if there is one.
     const std::optional<Tensor> &C() const noexcept { return C_; }
 
     /// The feedthrough matrix D (p, m), if there is one.
     const std::optional<Tensor> &D() const noexcept { return D_; }
+
+    /// The constant offset c (n), if there is one.
+    const std::optional<Tensor> &c() const noexcept { return c_; }
 
     /// The output offset k (p), if there is one.
     const std::optional<Tensor> &k() const noexcept { return k_; }
@@ -129,11 +129,11 @@ class LinearSysDT : public DiscDynamics {
     /// The disturbance matrix E (n, r), if there is one.
     const std::optional<Tensor> &E() const noexcept { return E_; }
 
-    /// The noise matrix F (p, s), if there is one.
-    const std::optional<Tensor> &F() const noexcept { return F_; }
-
     /// The number r of disturbances (0 without E).
     int64_t disturbance_dim() const;
+
+    /// The noise matrix F (p, s), if there is one.
+    const std::optional<Tensor> &F() const noexcept { return F_; }
 
     /// The number s of noise inputs (0 without F).
     int64_t noise_dim() const;

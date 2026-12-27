@@ -5,10 +5,14 @@
 //
 // Syntax:
 //           rho = bundle.support_function(d);
+//           rho = bundle.support_function(d, type);
 //
 // Inputs:
 //           bundle - a zonotope bundle of dimension n, not a batch
 //           d - the direction (n)
+//           type - which end of the values, optional:
+//             "upper" (default)   the largest value
+//             "lower"             the least value
 //
 // Outputs:
 //           rho - the maximum of d'x over the bundle, a number ()

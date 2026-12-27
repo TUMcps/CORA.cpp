@@ -194,6 +194,26 @@ auto aux_quad_map(const ConPolyZono &S, const std::vector<py::object> &Q) {
     return S.quad_map(matrices);
 }
 
+/// ConPolyZono `support_function` for Python; None as the method: the bound of support_function(d).
+auto aux_support_function(const ConPolyZono &S, const py::object &d, const std::string &type,
+                          const std::optional<std::string> &method, int splits) {
+    const Tensor dir = point_of(d, "the direction");
+    return values(method ? S.support_function(dir, type, *method, splits)
+                         : S.support_function(dir, type));
+}
+
+/// ConPolyZono `support_function_range` for Python.
+Interval aux_support_function_range(const ConPolyZono &S, const py::object &d,
+                                    const std::optional<std::string> &method, int splits) {
+    const Tensor dir = point_of(d, "the direction");
+    return method ? S.support_function_range(dir, *method, splits) : S.support_function_range(dir);
+}
+
+/// ConPolyZono `interval` for Python; None as the method: the closed form without the constraints.
+Interval aux_interval(const ConPolyZono &S, const std::optional<std::string> &method) {
+    return method ? S.interval(*method) : S.interval();
+}
+
 } // namespace
 
 
@@ -281,6 +301,7 @@ void bind_con_poly_zono(py::module_ &m) {
             py::arg("contraction") = "linearize", docs::ConPolyZono_con_zonotope)
         .def("ellipsoid", &ConPolyZono::ellipsoid, py::arg("method") = "split",
              docs::ConPolyZono_ellipsoid)
+        .def("interval", &aux_interval, py::arg("method") = py::none(), docs::ConPolyZono_interval)
         .def("polytope", &ConPolyZono::polytope, py::arg("method") = "all",
              py::arg("contraction") = "linearize", docs::ConPolyZono_polytope)
         .def("zonotope", &ConPolyZono::zonotope, py::arg("method") = "linearize",
@@ -331,6 +352,12 @@ void bind_con_poly_zono(py::module_ &m) {
              docs::ConPolyZono_split_dep_factor)
         .def("split_longest_gen", &ConPolyZono::split_longest_gen,
              docs::ConPolyZono_split_longest_gen)
+        .def("support_function", &aux_support_function, py::arg("d"), py::arg("type") = "upper",
+             py::arg("method") = py::none(), py::arg("splits") = 8,
+             docs::ConPolyZono_support_function)
+        .def("support_function_range", &aux_support_function_range, py::arg("d"),
+             py::arg("method") = py::none(), py::arg("splits") = 8,
+             docs::ConPolyZono_support_function_range)
         .def("unite", &aux_unite, py::arg("S"), docs::ConPolyZono_unite_ConPolyZono);
 }
 

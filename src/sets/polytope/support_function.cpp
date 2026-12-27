@@ -10,10 +10,14 @@
 //
 // Syntax:
 //           rho = P.support_function(d);
+//           rho = P.support_function(d, type);
 //
 // Inputs:
 //           P - polytope of dimension n
 //           d - direction (..., n)
+//           type - which end of the values, optional:
+//             "upper" (default)   the largest value
+//             "lower"             the least value
 //
 // Outputs:
 //           rho - the maximum (...)

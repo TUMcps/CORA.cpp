@@ -42,6 +42,17 @@ test compares its values at points only (`global.expr`).
 |---|---|---|---|
 | `nonlinearReset.evaluate` | `NonlinearResetEvaluateFloat.lean` | `f`, `n`, `m`, `X`, `U` (zonotopes) | `Z` (zonotope) |
 
+## The terms c, D, k, E and F of a linear system
+
+The canonical form and the output set with every term are bit for bit CORALean's (`linearSys.canonicalForm`,
+`linearSys.isCanonicalForm`, `linearSys.outputSet`). Two steps have no counterpart yet, so the first
+rests on an argument by hand and a verdict with the second is not certified:
+
+| op (proposed) | what it is | request fields | reply |
+|---|---|---|---|
+| none, a theorem | a trajectory of x' = A x + B u + c + E w is one of x' = A x + [B E c] u' with u' in U x W x {1} (`priv_canonical_problem.cpp`; no number is rounded), as `IsTrajectory.canonical` is for B = I | | |
+| `linearSys.outputSpecs` | the halfspaces of y = C x + D u + k + F v as those of C x, rounded outward for "verified" and inward for a counterexample (`priv_output_specs.cpp`) | the system, `U`, `V`, `P` (a polytope), `safe`, `outer` | `P` |
+
 ## Linear parametric systems (PR "platoon")
 
 CORALean's float definitions of `LinParamSys` (`src/CORALean/ContDynamics/LinParamSys/Operations/`
@@ -1525,3 +1536,17 @@ which the oracle does not serve. Request `partition`: `dividers` (one array per 
 | `gridPartition.cellSegments`, `.cellIndices`, `.nrOfCells` | the float definitions of the same names (integers only) | `dividers`, `cells` or `segments` | integers |
 
 `ofInterval`, `intersectingCells` and `exactIntersectingCells` have real definitions only, so they are property tests.
+
+## Options of the sets (PR "port/options-1")
+
+| op (proposed) | CORALean definition | request fields | reply |
+|---|---|---|---|
+| `levelSet.representsa` | `LevelSet.representsa_emptySet`, `LevelSet.representsa_fullspace` (`LevelSet/Float/Operations/`, sufficient only) | the constraints as in `levelSet.decideBox`, `type`, the bounds `lo`, `hi` of the rows over R^n | `value` |
+| `polygon.representsa` with `type` `point`, `origin` | none yet: `Polygon.representsaEmptySet` is the only one | `pgon`, `type` | `value` |
+| `conPolyZono.interval` with `method` | none: `ConPolyZono.interval` drops the constraint. CORA's 'conZonotope' (the box of `ConPolyZono.con_zonotope`), 'interval' (the zonotope on the contracted domain, served as `conPolyZono.rescale` at a given domain) and 'split' (the hull over `splitLongestGen`) | `cPZ`, `method`, the domain or the domains `D` that the contractor found | `I` |
+| `conZonotope.zonotope` with `method` `nullSpace` | none: `ConZonotope.zonotope` drops the constraint, so `zonotope.and` returns the first zonotope. With the null space and the ranges of its coordinates as certificates, the default `Zonotope::intersect` could be compared | `cZ`, `T`, `p`, the ranges | `Z` |
+| `zonotope.volume` with `method` `reduce` | none: `Zonotope.volume` is real only; the reduction is `Zonotope.reducePCA` at a rotation `U` | `Z`, `order`, `U` | `value`, an upper bound |
+| `conZonotope.innerZonotope` | none: the step of `zonotope.minkDiff` with 'inner:conZonotope' after the intersections (served as `conZonotope.and`) | `cZ`, `T`, `p`, the box of the program | `Z`, `null` where the check fails |
+
+The float ops `supportFunc` take the `type` "upper" only: the tests compare the lower value with
+`-h(-d)` of the op.

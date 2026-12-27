@@ -41,8 +41,9 @@ void a_linear_system_is_exact(const std::string &b) {
     // x' = -x + u + c from 1 under u = 0.5 and c = 0.25: x(t) = 0.75 + 0.25 e^{-t}
     const LinearSys lin(Tensor({{-1.0}}), Tensor({{1.0}}));
     const ContDynamics &sys = lin;
+    const LinearSys with_c(Tensor({{-1.0}}), Tensor({{1.0}}), test::vec({0.25}), std::nullopt);
     const double tau = 0.3;
-    check(test::close(sys.flow(test::vec({1.0}), test::vec({0.5}), tau, test::vec({0.25})),
+    check(test::close(with_c.flow(test::vec({1.0}), test::vec({0.5}), tau),
                       {0.75 + 0.25 * std::exp(-tau)}, 1e-12),
           b + ": with an offset");
     check(test::close(sys.flow(test::vec({1.0}), test::vec({0.5}), tau),

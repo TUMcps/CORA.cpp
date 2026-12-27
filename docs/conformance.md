@@ -148,8 +148,7 @@ trajectories:
   continuous system the derivative of the exponential by Van Loan's block formula), started at the
   `"dmd"` fit.
 
-LinearSys has no constant input, so `LinearSys.identify` returns the system and `c` apart
-(`LinearFit`; Python: a tuple).
+Both return the system with `B` (if the data has inputs) and `c`.
 
 ## Nonlinear identification
 

@@ -223,19 +223,32 @@ auto aux_generate_random(cora::Rng &rng, std::optional<int64_t> dimension,
 }
 
 /// ContSet `support_function` for Python.
-auto aux_cont_set_support_function(const ContSet &S, const py::object &d) {
-    return values(S.support_function(point_of(d, "the direction")));
+auto aux_cont_set_support_function(const ContSet &S, const py::object &d, const std::string &type) {
+    return values(S.support_function(point_of(d, "the direction"), type));
 }
 
-/// ContSet `rand_point` for Python.
-auto aux_cont_set_rand_point(const ContSet &S, int64_t num_samples, const std::string &type,
+/// ContSet `support_function_range` for Python.
+auto aux_cont_set_support_function_range(const ContSet &S, const py::object &d) {
+    return S.support_function_range(point_of(d, "the direction"));
+}
+
+/// ContSet `rand_point` for Python: a number of points, or "all" extreme ones.
+auto aux_cont_set_rand_point(const ContSet &S,
+                             const std::variant<int64_t, std::string> &num_samples,
+                             const std::optional<std::string> &type,
                              std::optional<std::reference_wrapper<cora::Rng>> rng) {
-    // a class with one sampler answers 'standard' only, as every class takes the type
-    if (type != "standard") {
-        CORA_FAIL(Error::not_supported,
-                  "this class samples with type 'standard' only, got '" + type + "'");
+    if (const auto *all = std::get_if<std::string>(&num_samples)) {
+        return values(S.rand_point(*all, type.value_or("extreme")));
     }
-    return values(rng ? S.rand_point(num_samples, rng->get()) : S.rand_point(num_samples));
+    cora::Rng fresh(kSeed);
+    return values(S.rand_point(std::get<int64_t>(num_samples), type.value_or("standard"),
+                               rng ? rng->get() : fresh));
+}
+
+/// ContSet `representsa_as` for Python: None if the set is not of the kind.
+py::object aux_cont_set_representsa_as(const ContSet &S, const std::string &type, Tol tol) {
+    const std::optional<Set> out = S.representsa_as(type, tol);
+    return out ? object_of(*out) : py::none();
 }
 
 /// ContSet `project` for Python.
@@ -422,11 +435,13 @@ void bind_cont_set(py::module_ &m) {
             "center", [](const ContSet &S) { return values(S.center()); }, docs::ContSet_center)
         .def_property_readonly("class_name", &ContSet::class_name, docs::ContSet_class_name)
         .def("support_function", &aux_cont_set_support_function, py::arg("d"),
-             docs::ContSet_support_function)
+             py::arg("type") = "upper", docs::ContSet_support_function)
+        .def("support_function_range", &aux_cont_set_support_function_range, py::arg("d"),
+             docs::ContSet_support_function_range)
         .def("interval", &ContSet::interval, docs::ContSet_interval)
         .def("rand_point", &aux_cont_set_rand_point, py::arg("num_samples") = 1,
-             py::arg("type") = "standard", py::arg("rng") = py::none(),
-             docs::ContSet_rand_point_int64t_Rng)
+             py::arg("type") = py::none(), py::arg("rng") = py::none(),
+             docs::ContSet_rand_point_int64t_string_Rng)
         .def("project", &aux_cont_set_project, py::arg("dims"), docs::ContSet_project)
         .def(
             "vertices", [](const ContSet &S) { return values(S.vertices()); },
@@ -436,6 +451,8 @@ void bind_cont_set(py::module_ &m) {
              docs::ContSet_volume)
         .def("representsa", &ContSet::representsa, py::arg("type"), py::arg("tol") = py::none(),
              docs::ContSet_representsa)
+        .def("representsa_as", &aux_cont_set_representsa_as, py::arg("type"),
+             py::arg("tol") = py::none(), docs::ContSet_representsa_as)
         .def("boundary_point", &aux_cont_set_boundary_point, py::arg("dir"),
              py::arg("start") = py::none(), docs::ContSet_boundary_point)
         .def("is_full_dim", &ContSet::is_full_dim, py::arg("tol") = py::none(),

@@ -25,8 +25,8 @@
 //           method - how the union is enclosed (optional):
 //             "linprog" (default)   the iterative union, rescaled by a linear program
 //             "tedrake"             Error::not_supported
-//           order - a reduction of the result; any value is Error::not_supported; optional, default
-//             none
+//           order - the order to which the iterative union is reduced before it is rescaled, a
+//             positive integer; optional, default none
 //
 // Outputs:
 //           cZu - a constrained zonotope without constraints that contains the union
@@ -39,9 +39,9 @@
 //    [1] S. Sadraddini, R. Tedrake. "Linear encodings for polytope containment problems", CDC
 //        2019.
 
-// Authors:       Claude Sonnet 5.5, Claude Opus 5.5
+// Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Claude Opus 5.6
 // Written:       04-November-2026
-// Last update:   02-December-2026
+// Last update:   27-December-2026
 // Reviewed:      ---
 
 // CORA authors: Niklas Kochdumper
@@ -85,10 +85,9 @@ void aux_check_inputs(const ConZonotope &cz, const std::vector<ConZonotope> &oth
         CORA_FAIL(Error::not_supported, std::string("the method 'tedrake' fails in CORA and is not "
                                                     "supported"));
     }
-    if (order) {
-        CORA_FAIL(Error::not_supported,
-                  std::string("reducing the order needs the reduction methods "
-                              "'methC' and 'pca', which are not supported"));
+    if (order && *order < 1) {
+        CORA_FAIL(Error::wrong_value,
+                  "the order must be a positive integer, got " + std::to_string(*order));
     }
     if (cz.c().ndim() != 1) {
         CORA_FAIL(Error::not_supported, std::string("it supports single sets, not a batch"));
@@ -107,7 +106,8 @@ ConZonotope aux_point(const Tensor &p) {
 // The union ---------------------------------------------------------------------------------------
 
 /// The union of cz and the sets (all valid) by "linprog".
-ConZonotope aux_unite(const ConZonotope &cz, const std::vector<ConZonotope> &others) {
+ConZonotope aux_unite(const ConZonotope &cz, const std::vector<ConZonotope> &others,
+                      std::optional<int> order) {
     std::vector<ConZonotope> sets{cz};
     sets.insert(sets.end(), others.begin(), others.end());
 
@@ -118,7 +118,7 @@ ConZonotope aux_unite(const ConZonotope &cz, const std::vector<ConZonotope> &oth
         zonotopes.emplace_back(r.c(), r.generators());
     }
     const Zonotope iterative = zonotopes.front().unite(
-        std::vector<Zonotope>(zonotopes.begin() + 1, zonotopes.end()), "iterative");
+        std::vector<Zonotope>(zonotopes.begin() + 1, zonotopes.end()), "iterative", order);
 
     // the support value of every set along every row of A, and the largest of them
     std::vector<HostConZonotope> hosts;
@@ -161,7 +161,7 @@ ConZonotope ConZonotope::unite(const std::vector<ConZonotope> &others, const std
     }
 
     // 1. the union
-    return aux_unite(*this, others);
+    return aux_unite(*this, others, order);
 }
 
 ConZonotope ConZonotope::unite(const ConZonotope &S, const std::string &method,
@@ -173,7 +173,7 @@ ConZonotope ConZonotope::unite(const ConZonotope &S, const std::string &method,
     }
 
     // 1. the union
-    return aux_unite(*this, {S});
+    return aux_unite(*this, {S}, order);
 }
 
 // a zonotope is a set without constraints
@@ -186,7 +186,7 @@ ConZonotope ConZonotope::unite(const Zonotope &Z, const std::string &method,
     }
 
     // 1. the union
-    return aux_unite(*this, {ConZonotope(Z)});
+    return aux_unite(*this, {ConZonotope(Z)}, order);
 }
 
 // and so is an interval
@@ -199,7 +199,7 @@ ConZonotope ConZonotope::unite(const Interval &I, const std::string &method,
     }
 
     // 1. the union
-    return aux_unite(*this, {ConZonotope(I)});
+    return aux_unite(*this, {ConZonotope(I)}, order);
 }
 
 // a point is a set without generators
@@ -214,7 +214,7 @@ ConZonotope ConZonotope::unite(const Tensor &p, const std::string &method,
     // 1. the point as a set
     const ConZonotope S = aux_point(p);
     // 2. the union
-    return aux_unite(*this, {S});
+    return aux_unite(*this, {S}, order);
 }
 
 } // namespace cora::sets

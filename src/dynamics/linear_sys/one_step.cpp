@@ -3,13 +3,14 @@
 //           Rtp = e^{A dt} X + Pu + PU
 //           Rti = enclose(X, e^{A dt} X + Pu) + F X + PU + G u
 //
-// The homogeneous solution of X is shifted by the solution Pu of the constant input u and added to
-// the solution PU of the time-varying input set U, whose center is moved into u first, as PU holds
-// the earlier times of the step only if 0 is in U (see homogeneous_solution,
-// particular_solution_constant, particular_solution_time_varying). F X and G u are the curvature
-// enlargements of the state and of the input. The state space is one block; a single system. Raises
-// Error::dimension_mismatch if X, U or u is not of dimension n; Error::wrong_value if time_step <=
-// 0 or taylor_terms < 1; Error::not_supported if A is a batch of matrices.
+// The offset c of the system joins the constant input u. The homogeneous solution of X is shifted
+// by the solution Pu of the constant input u and added to the solution PU of the time-varying input
+// set U, whose center is moved into u first, as PU holds the earlier times of the step only if 0 is
+// in U (see homogeneous_solution, particular_solution_constant, particular_solution_time_varying).
+// F X and G u are the curvature enlargements of the state and of the input. The state space is one
+// block; a single system. Raises Error::dimension_mismatch if X, U or u is not of dimension n;
+// Error::wrong_value if time_step <= 0 or taylor_terms < 1; Error::not_supported if A is a batch of
+// matrices or the system has a disturbance matrix E.
 //
 // Syntax:
 //           OneStep s = sys.one_step(X, U, u, time_step, taylor_terms);
@@ -37,7 +38,7 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Claude Sonnet 5.6
 // Written:       06-November-2026
-// Last update:   24-December-2026
+// Last update:   27-December-2026
 // Reviewed:      ---
 
 // CORA authors: Mark Wetzlinger
@@ -51,6 +52,7 @@
 #include "cora/global/tensor/tensor.h"
 #include "cora/sets/zonotope/zonotope.h"
 #include "dynamics/linear_sys/private/priv_block.h"
+#include "dynamics/linear_sys/private/priv_canonical_problem.h"
 #include "dynamics/linear_sys/private/priv_steps.h"
 #include "dynamics/linear_sys/private/priv_taylor_lin_sys.h"
 #include "global/format.h"
@@ -96,11 +98,12 @@ OneStep LinearSys::one_step(const Zonotope &X, const Zonotope &U, const Tensor &
     InputChecks checks;
     if (checks.on()) {
         aux_check_inputs(*this, X, U, u, time_step, taylor_terms);
+        priv_require_no_disturbance(*this);
     }
     // 1. the powers of A, shared by the solutions
     TaylorLinSys taylor(A());
-    // 2. the input set around 0, its center part of the constant input
-    const CenteredInput in = priv_center_input(U, u);
+    // 2. the input set around 0, its center and the offset c part of the constant input
+    const CenteredInput in = priv_center_input(U, c_ ? u + *c_ : u);
     // 3. the constant input as a point set
     const Zonotope point(*in.u, u.zeros_like({0, dim()}));
     // 4. the step on the one block

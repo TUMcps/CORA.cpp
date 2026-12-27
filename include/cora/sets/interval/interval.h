@@ -483,7 +483,8 @@ class Interval : public ContSet {
     using ContSet::rand_point;
 
     /// num_samples random points (..., num_samples, n) or matrices (..., num_samples, r, c):
-    /// "standard" uniform between the bounds, "extreme" every entry at a bound (matrices only).
+    /// "standard" uniform between the bounds; "extreme" different vertices, and once all are drawn
+    /// points of the boundary; of a matrix every entry at a bound.
     Tensor rand_point(int64_t num_samples, const std::string &type, Rng &rng) const;
 
     /// The entrywise quotient: an interval over numbers, numbers over an interval, or an interval
@@ -598,6 +599,11 @@ class Interval : public ContSet {
     Tensor support_function_impl(const Tensor &d) const override;
     Interval interval_impl() const override { return *this; }
     Tensor rand_point_impl(int64_t num_samples, Rng &rng) const override;
+    Tensor rand_point_type_impl(int64_t num_samples, const std::string &type,
+                                Rng &rng) const override {
+        return rand_point(num_samples, type, rng);
+    }
+    Tensor rand_point_all_impl() const override { return vertices_impl(); }
     Set project_impl(const std::vector<int64_t> &dims) const override;
     Tensor vertices_impl() const override;
     bool representsa_impl(const std::string &type, Tol tol) const override {

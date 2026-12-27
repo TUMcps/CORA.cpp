@@ -183,6 +183,9 @@ struct RecordField {
         /// A list of the nodes of a graph (inputs, layers, outputs): a line per input or output,
         /// the layers as a table with the paths of a composite nested under it.
         nodes = 1024,
+        /// Kept in the code without a value, also as the last argument: the number of arguments
+        /// picks the constructor.
+        kept = 2048,
     };
 
     /// The name.

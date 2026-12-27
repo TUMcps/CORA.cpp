@@ -97,13 +97,6 @@ auto aux_plus(const Capsule &C, const py::object &S) {
     return C.plus(point_of(S, "the vector"));
 }
 
-/// Capsule `rand_point` for Python.
-auto aux_rand_point(const Capsule &C, int64_t num_samples, const std::string &type,
-                    std::optional<std::reference_wrapper<cora::Rng>> rng) {
-    return matrix(rng ? C.rand_point(num_samples, type, rng->get())
-                      : C.rand_point(num_samples, type));
-}
-
 } // namespace
 
 
@@ -168,9 +161,6 @@ void bind_capsule(py::module_ &m) {
         .def("isnan", &Capsule::isnan, docs::Capsule_isnan)
         .def_static("origin", &Capsule::origin, py::arg("n"), docs::Capsule_origin)
         .def("plus", &aux_plus, py::arg("S"), docs::Capsule_plus_Capsule)
-        .def("rand_point", &aux_rand_point, py::arg("num_samples") = 1,
-             py::arg("type") = "standard", py::arg("rng") = py::none(),
-             docs::Capsule_rand_point_int64t_string_Rng)
         .def("representsa", &Capsule::representsa, py::arg("type"), py::arg("tol") = py::none(),
              docs::Capsule_representsa)
         .def(

@@ -297,7 +297,7 @@ class MinkDiff(unittest.TestCase):
 
     def test_errors(self):
         cube, small = zonotope(np.zeros(3), np.eye(3)), zonotope(np.zeros(3), 0.5 * np.eye(3))
-        for method in ("inner:conZonotope", "inner:RaghuramanKoeln", "outer:scaling"):
+        for method in ("inner:RaghuramanKoeln", "outer:scaling"):
             # unsupported methods
             with self.assertRaises(cora.errors.NotSupported):
                 cube.mink_diff(small, method)

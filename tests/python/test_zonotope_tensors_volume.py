@@ -102,9 +102,8 @@ class Volume(unittest.TestCase):
             Z.volume("fast")
         with self.assertRaises(cora.errors.WrongValue):
             Z.volume("exact", 0)
-        with self.assertRaises(cora.errors.NotSupported):
-            # reduce volumes
-            Z.volume("reduce", 1)
+        # an upper bound after the reduction
+        self.assertGreaterEqual(Z.volume("reduce", 1), Z.volume())
 
 
 class ZonotopeNorm(unittest.TestCase):

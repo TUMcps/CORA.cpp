@@ -63,9 +63,8 @@ void aux_extreme() {
     check(bounds && low && high, "extreme: every entry at a bound");
     check(raises([&] { aux_interval().rand_point(2, "uniform", rng); }, Error::wrong_value),
           "unknown type");
-    check(raises([&] { Interval(Tensor({0.0}), Tensor({1.0})).rand_point(2, "extreme", rng); },
-                 Error::not_supported),
-          "extreme of a vector interval");
+    const Tensor ends = Interval(Tensor({0.0}), Tensor({1.0})).rand_point(2, "extreme", rng);
+    check(ends.data()[0] + ends.data()[1] == 1.0, "extreme of a vector interval: both ends");
 }
 
 } // namespace

@@ -41,6 +41,7 @@
 #include "cora/sets/poly_zonotope/poly_zonotope.h"
 #include "cora/sets/zonotope/zonotope.h"
 #include "dynamics/linear_sys/private/priv.h"
+#include "dynamics/linear_sys/private/priv_canonical_problem.h"
 #include "dynamics/linear_sys/private/priv_reach_standard_recurrence.h"
 #include "dynamics/linear_sys/private/priv_reach_standard_sound.h"
 #include "global/horizon_step.h"
@@ -102,7 +103,8 @@ class SoundSteps {
 // ===========================================  MAIN  =========================================== //
 
 Steps<> Standard::start(const LinearSys &sys, const ReachProblem<> &problem) const {
-    // 1. the step whose steps reach t_final
+    // 1. the terms c and E are inputs here; the step whose steps reach t_final
+    priv_require_canonical(sys);
     const Standard alg = on_horizon(*this, problem.t_final);
     // 2. what keeps the proven steps from reading the problem
     const char *obstacle =
@@ -117,7 +119,9 @@ Steps<> Standard::start(const LinearSys &sys, const ReachProblem<> &problem) con
 
 Steps<PolyZonotope> Standard::start(const LinearSys &sys,
                                     const ReachProblem<PolyZonotope> &problem) const {
-    // 1. the proven steps take zonotopes only: the recurrence
+    // 1. the terms c and E are inputs here
+    priv_require_canonical(sys);
+    // 2. the proven steps take zonotopes only: the recurrence
     return priv_standard_recurrence(sys, problem, on_horizon(*this, problem.t_final));
 }
 

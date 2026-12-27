@@ -66,7 +66,7 @@ int main() {
 
     const LinearSysDT dmd = LinearSysDT::identify(data, alg::Dmd{});
     const LinearSysDT opt = LinearSysDT::identify(data, alg::SimulationFit{});
-    const LinearFit cont = LinearSys::identify(data, alg::SimulationFit{});
+    const LinearSys cont = LinearSys::identify(data, alg::SimulationFit{});
 
 
     // Evaluation ------------------------------------------------------------------------------
@@ -74,8 +74,8 @@ int main() {
     const auto error = [](const Tensor &a, const Tensor &b) { return (a - b).abs().max().item(); };
     std::cout << "discrete A, dmd: largest error " << error(dmd.A(), sampled.A()) << "\n";
     std::cout << "discrete A, opt: largest error " << error(opt.A(), sampled.A()) << "\n";
-    std::cout << "continuous A, opt: largest error " << error(cont.sys.A(), truth.A()) << "\n";
-    const std::vector<double> A = cont.sys.A().data();
+    std::cout << "continuous A, opt: largest error " << error(cont.A(), truth.A()) << "\n";
+    const std::vector<double> A = cont.A().data();
     std::cout << "identified continuous A: [" << A[0] << ", " << A[1] << "; " << A[2] << ", "
               << A[3] << "]\n";
 

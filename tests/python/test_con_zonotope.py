@@ -410,8 +410,10 @@ class ConZonotope(unittest.TestCase):
         for method, error in (("tedrake", cora.errors.NotSupported), ("other", cora.errors.WrongValue)):
             with self.assertRaises(error):
                 left.unite(right, method)
-        with self.assertRaises(cora.errors.NotSupported):
-            left.unite(right, order=2)
+        reduced = left.unite(right, order=2)
+        for d in np.array([[1.0, 0.0], [-1.0, 2.0], [0.5, -1.0]]):
+            bound = max(float(left.support_function(d)), float(right.support_function(d)))
+            self.assertGreaterEqual(float(reduced.support_function(d)), bound - 1e-9)
         big = con_zonotope([0.0, 0.0], 2.0 * np.eye(2))
         small = cora.sets.Interval(-np.ones(2), np.ones(2))
         expected = con_zonotope([0.0, 0.0], np.eye(2))

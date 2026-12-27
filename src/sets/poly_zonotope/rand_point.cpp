@@ -5,25 +5,32 @@
 //
 //           c + sum_j (prod_i a_i^E[j][i]) g_j + sum_k b_k gi_k
 //
+// The type "extreme" draws the factors from the extreme points of their interval [-1, 1]^(p + q),
+// and "all" takes every corner of it: images of the corners need not be vertices of the set, nor on
+// its boundary.
+//
 // Syntax:
 //           p = pZ.rand_point();
 //           p = pZ.rand_point(num_samples);
 //           p = pZ.rand_point(num_samples, rng);
+//           p = pZ.rand_point(num_samples, type, rng);
+//           p = pZ.rand_point("all");
 //
 // Inputs:
 //           pZ - a polynomial zonotope of dimension n
 //           num_samples - the number of points, optional (default 1)
 //           rng - the random number generator, optional (default: a fresh Rng(kSeed)); its
 //             seed makes the points repeatable
+//           type - "standard" (default) or "extreme"
 //
 // Outputs:
 //           p - the points, one per row (N, n), N = num_samples
 //
 // See also: zonotope
 
-// Authors:       Claude Sonnet 5.5, Claude Opus 5.5
+// Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Claude Opus 5.6
 // Written:       11-November-2026
-// Last update:   02-December-2026
+// Last update:   27-December-2026
 // Reviewed:      ---
 
 // CORA authors: Niklas Kochdumper
@@ -33,11 +40,14 @@
 
 #include "cora/global/rng.h"
 #include "cora/global/tensor/tensor.h"
+#include "cora/sets/cont_set/cont_set.h"
+#include "cora/sets/interval/interval.h"
 #include "cora/sets/poly_zonotope/poly_zonotope.h"
 
 #include <cmath>
 #include <cstddef>
 #include <cstdint>
+#include <string>
 #include <vector>
 
 namespace cora::sets {
@@ -71,6 +81,33 @@ std::vector<double> aux_monomials(const Exponents &E, const std::vector<double> 
     return mono;
 }
 
+/// The points of the set as rows (N, n) at the factors a (p, N) and the independent ones b (q, N).
+Tensor aux_points(const PolyZonotope &S, const std::vector<double> &a, const std::vector<double> &b,
+                  int64_t N) {
+    // the monomial of every dependent generator
+    const std::vector<double> mono = aux_monomials(S.exponents(), a, S.num_factors(), N);
+    // the points c + G mono + GI b on columns (n, N)
+    const Tensor c = S.center().expand_dims(-1);
+    const Tensor &G = S.generators(), &GI = S.independent_generators();
+    return (c + G.matrix_transpose().matmul(Tensor::like(c, mono, {G.shape()[0], N})) +
+            GI.matrix_transpose().matmul(Tensor::like(c, b, {GI.shape()[0], N})))
+        .matrix_transpose();
+}
+
+/// The points of the set at the points F (N, p + q) of the interval of all factors.
+Tensor aux_at_factors(const PolyZonotope &S, const Tensor &F) {
+    const std::vector<double> flat = F.matrix_transpose().data();
+    const int64_t N = F.shape()[0];
+    const auto split = flat.begin() + std::ptrdiff_t(S.num_factors() * N);
+    return aux_points(S, {flat.begin(), split}, {split, flat.end()}, N);
+}
+
+/// The interval [-1, 1]^(p + q) of the dependent and the independent factors.
+Interval aux_factor_interval(const PolyZonotope &S) {
+    const int64_t m = S.num_factors() + S.independent_generators().shape()[0];
+    return Interval(S.center().full_like({m}, -1.0), S.center().full_like({m}, 1.0));
+}
+
 } // namespace
 
 
@@ -81,15 +118,23 @@ Tensor PolyZonotope::rand_point_impl(int64_t num_samples, Rng &rng) const {
     const std::vector<double> a = aux_uniform(rng, num_factors() * num_samples);
     // 2. the independent factors of every point
     const std::vector<double> b = aux_uniform(rng, GI_.shape()[0] * num_samples);
-    // 3. the monomial of every dependent generator
-    const std::vector<double> mono = aux_monomials(E_, a, num_factors(), num_samples);
-    // 4. the center as a column
-    const Tensor c = c_.expand_dims(-1);
-    // 5. the points c + G mono + GI b on columns (n, num_samples), as rows (num_samples, n)
-    return (c +
-            G_.matrix_transpose().matmul(Tensor::like(c, mono, {num_dependent(), num_samples})) +
-            GI_.matrix_transpose().matmul(Tensor::like(c, b, {GI_.shape()[0], num_samples})))
-        .matrix_transpose();
+    // 3. the points
+    return aux_points(*this, a, b, num_samples);
+}
+
+Tensor PolyZonotope::rand_point_type_impl(int64_t num_samples, const std::string &type,
+                                          Rng &rng) const {
+    // 1. "extreme" is the only other type
+    if (type != "extreme") {
+        return ContSet::rand_point_type_impl(num_samples, type, rng);
+    }
+    // 2. the images of extreme points of the interval of the factors
+    return aux_at_factors(*this, aux_factor_interval(*this).rand_point(num_samples, type, rng));
+}
+
+Tensor PolyZonotope::rand_point_all_impl() const {
+    // 1. the images of the corners of the interval of the factors
+    return aux_at_factors(*this, aux_factor_interval(*this).vertices());
 }
 
 } // namespace cora::sets

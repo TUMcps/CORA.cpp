@@ -1,9 +1,10 @@
 // isequal - whether two linear systems have equal matrices
 //
-// The matrices A, B and C agree in their shape and entrywise up to tol; B must be present in both
-// or in neither. Without C the output is the state, so an absent C equals C = I. The columns are
-// compared in their order: two systems whose states are permuted are not equal
-// (docs/cora-differences.md). Raises Error::wrong_value if tol is negative or not a number.
+// The terms agree in their shape and entrywise up to tol; B, D, E and F must be present in both or
+// in neither. Without C the output is the state, so an absent C equals C = I, and an absent offset
+// c or k equals zero. The columns are compared in their order: two systems whose states are
+// permuted are not equal (docs/cora-differences.md). Raises Error::wrong_value if tol is negative
+// or not a number.
 //
 // Syntax:
 //           bool res = sys.isequal(other);
@@ -24,7 +25,7 @@
 
 // Authors:       Claude Sonnet 5.5
 // Written:       06-November-2026
-// Last update:   02-December-2026
+// Last update:   27-December-2026
 // Reviewed:      ---
 
 // CORA authors: Mark Wetzlinger
@@ -88,9 +89,16 @@ bool LinearSys::isequal(const LinearSys &other, Tol tol_arg) const {
     const auto output = [](const LinearSys &s) {
         return s.C_ ? s.C_ : std::optional(s.A().eye_like());
     };
-    // 3. all matrices agree
+    // 3. an absent offset is zero, where the other system has one
+    const auto offset = [](const std::optional<Tensor> &v, const std::optional<Tensor> &w) {
+        return v || !w ? v : std::optional(w->zeros_like());
+    };
+    // 4. the matrices of the states, those of the outputs and the offsets agree
     return aux_same(A(), other.A(), tol) && aux_same(B_, other.B_, tol) &&
-           aux_same(output(*this), output(other), tol);
+           aux_same(E_, other.E_, tol) && aux_same(output(*this), output(other), tol) &&
+           aux_same(D_, other.D_, tol) && aux_same(F_, other.F_, tol) &&
+           aux_same(offset(c_, other.c_), offset(other.c_, c_), tol) &&
+           aux_same(offset(k_, other.k_), offset(other.k_, k_), tol);
 }
 
 } // namespace cora::dynamics

@@ -4,10 +4,14 @@
 //
 // Syntax:
 //           rho = E.support_function(d);
+//           rho = E.support_function(d, type);
 //
 // Inputs:
 //           E - the empty set of dimension n
 //           d - directions (..., n)
+//           type - which end of the values, optional:
+//             "upper" (default)   the largest value
+//             "lower"             the least value
 //
 // Outputs:
 //           rho - -Inf for each direction, (...)

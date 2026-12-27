@@ -112,8 +112,9 @@ changed, and the reasons are listed below.
 | `Z.G`, `generators(Z)` | `Z.generators()` | `Z.generators` |
 | `dim(S)` | `S.dim()` | `S.dim` |
 | `I.inf`, `I.sup`, `rad(I)`, `radius(I)` | `I.inf()`, `I.sup()`, `I.half_width()`, `I.ball_radius()` | `I.inf`, `I.sup`, `I.half_width`, `I.ball_radius()` |
-| `supportFunc(S, d)` | `S.support_function(d)` | `S.support_function(d)` |
-| `randPoint(S, N, type)` | `S.rand_point(num_samples, rng)`, `Z.rand_point(num_samples, type, rng)`; `S.rand_point()` is one point of a fresh `Rng(kSeed)` | `S.rand_point(num_samples, type, rng=rng)`, `S.rand_point()` |
+| `supportFunc(S, d, type)` | `S.support_function(d, type)` with 'upper' (default) or 'lower', `S.support_function_range(d)`; `S.support_function(d, type, method, splits)` of the polynomial zonotopes | the same |
+| `randPoint(S, N, type)` | `S.rand_point(num_samples, rng)`, `Z.rand_point(num_samples, type, rng)`; `S.rand_point()` is one point of a fresh `Rng(kSeed)`; `S.rand_point("all")` | `S.rand_point(num_samples, type, rng=rng)`, `S.rand_point()`, `S.rand_point("all")` |
+| `[res, S2] = representsa(S, type, tol)` | `S.representsa(type, tol)`; `S.representsa_as(type, tol)` is `S2`, none where `res` is false | the same |
 | `interval(S)` | `S.interval()` | `S.interval()` |
 | `project(S, dims)` | `S.project(dims)` | `S.project(dims)` |
 | `vertices(S)` | `S.vertices()` | `S.vertices()` |
@@ -234,7 +235,7 @@ changed, and the reasons are listed below.
 | `projectHighDim_(E, N, proj)`, `generateRandom('Dimension', n)` | `E.project_high_dim(N, proj)`, `EmptySet::generate_random(rng, n)` | `E.project_high_dim(N, proj)`, `cora.sets.EmptySet.generate_random(rng, n=None)` |
 | `intervalMatrix(I)` | `I.interval_matrix()` | `I.interval_matrix()` |
 | `boundaryPoint(I, dir, start)` | `I.boundary_point(dir, start)` | `I.boundary_point(dir, start)` |
-| `linearSys(A, B, c, C)` | `LinearSys(A, B, C)` | `cora.dynamics.LinearSys(A, B, C)` |
+| `linearSys(A, B, c, C, D, k, E, F)` | `LinearSys(A, B, c, C, D, k, E, F)`; three arguments are `LinearSys(A, B, C)` | `cora.dynamics.LinearSys(A, B, C, c=c, D=D, k=k, E=E, F=F)` |
 | `nonlinearSys(f)` | `NonlinearSys(f, n)` | `cora.dynamics.NonlinearSys(f, n)` |
 | `linParamSys(A, B, c, 'constParam')`, `'varParam'` | `LinParamSys(A, B, c, ParamType::constant)`, `ParamType::varying` | `cora.dynamics.LinParamSys(A, B, c, type="constant")`, `"varying"` |
 | `initReach(sys, Rinit, params, options)`, `post(sys, R, params, options)` (linParamSys) | `sys.init_reach(R_init, U, u_trans, alg)`, `sys.post(R, alg)` (`LinParamStep`) | — |

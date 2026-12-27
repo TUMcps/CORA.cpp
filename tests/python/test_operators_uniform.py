@@ -142,8 +142,9 @@ class RandPoint(unittest.TestCase):
     def test_the_type_argument(self):
         I = cora.sets.Interval(np.zeros(2), np.ones(2))
         self.assertEqual(I.rand_point(3, "standard", rng=cora.Rng(1)).shape, (3, 2))
-        with self.assertRaises(cora.errors.NotSupported):
-            I.rand_point(3, "extreme", rng=cora.Rng(1))
+        # four vertices, each at most once
+        V = I.rand_point(4, "extreme", rng=cora.Rng(1))
+        self.assertEqual({tuple(v) for v in V}, {(0, 0), (0, 1), (1, 0), (1, 1)})
 
 
 # -----------------------------------------  AUXILIARY  ------------------------------------------ #

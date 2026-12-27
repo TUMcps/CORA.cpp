@@ -24,6 +24,7 @@
 #include "cora/global/oracle/zonotope.h"
 #include "cora/global/tensor/tensor.h"
 #include "cora/sets/zonotope/zonotope.h"
+#include "linear_sys_terms_testing.h"
 #include "oracle_testing.h"
 #include "testing.h"
 
@@ -94,6 +95,21 @@ int main() {
                 }
             }
         }
+    });
+    // a feedthrough, an offset and a noise in continuous time
+    test::oracle::run("linearSys.outputSet", [](test::oracle::Random &rnd) {
+        const LinearSys sys = test::oracle::random_linear_system(rnd);
+        const Zonotope R = rnd.zonotope(3, 5);
+        const ReachProblem<> problem{.input_set = rnd.zonotope(2, 4),
+                                     .noise_set = rnd.zonotope(3, 2)};
+        ReachSet<> set;
+        set.time_interval.push_back(R);
+        std::vector<lean::Operand> operands = test::oracle::operands_of(sys);
+        operands.push_back({"R", lean::Zonotope(R)});
+        operands.push_back({"U", lean::Zonotope(*problem.input_set)});
+        operands.push_back({"V", lean::Zonotope(*problem.noise_set)});
+        test::oracle::check(sys.output_set(set, problem).time_interval[0],
+                            lean::ask("linearSys.outputSet", operands).get<lean::Zonotope>("Z"));
     });
     return test::finish("lean linear_sys output_set");
 }

@@ -1,7 +1,8 @@
 // volume - the volume of a zonotope, exactly or by a bound
 //
 // "exact" is 2^n times the sum of |det G_S| over the n-subsets S of the generators, taken in
-// blocks. "alamo" is 2^n sqrt(det(G G')), a lower bound.
+// blocks. "alamo" is 2^n sqrt(det(G G')), a lower bound. "reduce" is the exact volume of the
+// zonotope after the order reduction "pca", which contains it: an upper bound with fewer subsets.
 //
 // Syntax:
 //           v = Z.volume();
@@ -13,8 +14,7 @@
 //           method - how the volume is computed (optional):
 //             "exact" (default)   the sum over the subsets of generators
 //             "alamo"             a lower bound
-//             "reduce"            Error::not_supported: the volume after an order reduction by the
-//               method pca
+//             "reduce"            an upper bound: the volume after the order reduction pca
 //           order - the order of "reduce"; optional, default 5
 //
 // Outputs:
@@ -28,9 +28,9 @@
 //    [2] J. M. Bravo, T. Alamo, E. F. Camacho. "Bounded error identification of systems with
 //        time-varying parameters", IEEE TAC 51(7), 2006, pp. 1144-1150.
 
-// Authors:       Claude Sonnet 5.5, Claude Opus 5.5
+// Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Claude Opus 5.6
 // Written:       03-November-2026
-// Last update:   02-December-2026
+// Last update:   27-December-2026
 // Reviewed:      ---
 
 // CORA authors: Matthias Althoff
@@ -110,7 +110,7 @@ Tensor aux_zero_volumes(const Tensor &c) {
 // Checks ------------------------------------------------------------------------------------------
 
 /// Raises if the inputs of Zonotope::volume are wrong.
-void aux_check_inputs(const std::string &method, int order) {
+void aux_check_inputs(const std::string &method, int order, bool batch) {
     if (!(method == "exact" || method == "reduce" || method == "alamo")) {
         CORA_FAIL(Error::wrong_value,
                   "the method must be 'exact', 'reduce' or 'alamo', got '" + method + "'");
@@ -119,10 +119,8 @@ void aux_check_inputs(const std::string &method, int order) {
         CORA_FAIL(Error::wrong_value,
                   "the order must be a positive integer, got " + std::to_string(order));
     }
-    if (!(method != "reduce")) {
-        CORA_FAIL(Error::not_supported,
-                  std::string("the method 'reduce' needs the order reduction 'pca', which "
-                              "reduce does not have"));
+    if (method == "reduce" && batch) {
+        CORA_FAIL(Error::not_supported, "the method 'reduce' takes one zonotope, not a batch");
     }
 }
 
@@ -135,12 +133,13 @@ Tensor Zonotope::volume(const std::string &method, int order) const {
     // check inputs
     InputChecks checks;
     if (checks.on()) {
-        aux_check_inputs(method, order);
+        aux_check_inputs(method, order, c_.ndim() > elem_rank_);
     }
 
-    // 1. a matrix zonotope as the zonotope of its stacked matrices
-    if (elem_rank_ == 2) {
-        return stacked().volume(method, order);
+    // 1. a matrix zonotope by its stacked matrices; "reduce" exactly after the reduction
+    if (elem_rank_ == 2 || method == "reduce") {
+        return elem_rank_ == 2 ? stacked().volume(method, order)
+                               : priv_reduce_pca(*this, order).volume();
     }
     // 2. dimension, and number of generators
     const int64_t n = dim(), m = nr_generators();

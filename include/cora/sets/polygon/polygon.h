@@ -171,8 +171,9 @@ class Polygon : public ContSet {
     /// The polygon without the vertices of its pieces that turn by an angle of sine at most tol.
     Polygon remove_collinear_points(double tol = 0.0) const;
 
-    /// Whether the polygon is also a set of the class type: "emptySet" (no piece has a vertex) or
-    /// "polygon".
+    /// Whether the polygon is also a set of the kind `type`: "emptySet" (no piece has a vertex),
+    /// "point" or "origin" (all vertices agree up to the distance tol, default 0), "polygon"
+    /// always and "fullspace" never.
     bool representsa(const std::string &type, Tol tol = std::nullopt) const;
 
     /// The difference: every piece cut by the pieces of S.
@@ -201,7 +202,11 @@ class Polygon : public ContSet {
     Set linear_map_impl(const Tensor &M) const override;
     Set translate_impl(const Tensor &v) const override;
     Interval interval_impl() const override;
+    // the random points, the vertices and the predicates
     Tensor rand_point_impl(int64_t num_samples, Rng &rng) const override;
+    Tensor rand_point_type_impl(int64_t num_samples, const std::string &type,
+                                Rng &rng) const override;
+    Tensor rand_point_all_impl() const override;
     Set project_impl(const std::vector<int64_t> &dims) const override;
     Tensor vertices_impl() const override;
     bool representsa_impl(const std::string &type, Tol tol) const override {
