@@ -125,6 +125,26 @@ class TestRead(unittest.TestCase):
         R = m.system.reach(S.Zonotope(m.initial_set), t_final=0.5, time_step=0.1, specs=m.specs)
         self.assertTrue(R.verified)
 
+    def test_urgent(self):
+        # a location without an invariant: a run may stay beyond the guard x >= 5, or has to jump there
+        with tempfile.TemporaryDirectory() as folder:
+            file = Path(folder) / "stay.xml"
+            file.write_text('<?xml version="1.0"?><sspaceex><component id="c">'
+                            '<param name="x" type="real" local="false" d1="1" d2="1" dynamics="any"/>'
+                            '<location id="1" name="a"><flow>x\' == 1</flow></location>'
+                            '<location id="2" name="b"><flow>x\' == -1</flow></location>'
+                            '<transition source="1" target="2"><guard>x &gt;= 5</guard></transition>'
+                            '</component></sspaceex>', encoding="utf-8")
+            for urgent in (False, True):
+                system = D.spaceex2cora(str(file), urgent=urgent).system
+                self.assertEqual(bool(system.locations[0].invariant.contains(np.array([6.0]))), not urgent)
+                # from x = 0 at rate 1: the jump is in the set in both cases, staying until x = 8 in one
+                R = system.reach(S.Zonotope(S.Interval([0.0], [0.1])), t_final=8.0, time_step=0.1,
+                                 guard_intersect="nondet_guard")
+                reached = max(float(np.max(R0.interval().sup)) for R0 in R.branches[0].time_interval)
+                self.assertGreater(len(R.branches), 1)
+                self.assertEqual(reached >= 8.0, not urgent)
+
     def test_offset(self):
         # x' = -x + 1: the set of the system as returned holds 1 + (x0 - 1) exp(-t)
         with tempfile.TemporaryDirectory() as folder:

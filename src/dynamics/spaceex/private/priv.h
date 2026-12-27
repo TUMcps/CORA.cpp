@@ -255,7 +255,7 @@ std::vector<Component> priv_classify(std::vector<Instance> instances, const Name
 
 /// The system of the components, with its names.
 SpaceExModel priv_formalize(const std::vector<Component> &components, const Names &names,
-                            const std::string &name);
+                            const std::string &name, bool urgent);
 
 
 // The cfg file ------------------------------------------------------------------------------------

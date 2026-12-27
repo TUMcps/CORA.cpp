@@ -5,20 +5,21 @@
 // ParallelHybridAutomaton whose inputs are bound by their names. A flow or a reset is linear if
 // every term is affine as written.
 //
-// An empty invariant would let a run stay for ever, and SpaceEx then only knows that it may jump.
-// As CORA, the converter makes such jumps happen: the invariant becomes the complement of the
-// guards, where each is one inequality; a transition with a label waits for the others instead.
+// Without an invariant a run may stay in the location, as in SpaceEx: the whole space. With
+// urgent, as in CORA, the jumps happen: the invariant is the complement of the guards, where each
+// is one inequality; a transition with a label waits for the others instead.
 // Conditions on inputs are dropped: that enlarges invariants and guards, and forces no jump.
 //
 // Raises Error::converter_issue if a component reads an output that some location does not define.
 //
 // Syntax:
-//           model = priv_formalize(components, names, name);
+//           model = priv_formalize(components, names, name, urgent);
 //
 // Inputs:
 //           components - the components, sorted by priv_classify
 //           names - the global variables
 //           name - the name of the model, any string
+//           urgent - whether the jumps of a location without an invariant happen at once
 //
 // Outputs:
 //           model - the system with its names, without the contents of a cfg file
@@ -206,17 +207,17 @@ std::vector<Condition> aux_on_states(const std::vector<Condition> &conditions, c
     return out;
 }
 
-/// The invariant of a location without conditions: the complement of the guards of the jumps that
-/// wait for no other component; empty if they cover the space.
-Region aux_empty_invariant(const std::vector<std::vector<Condition>> &guards, const Mode &mode,
-                           const Space &s, bool parallel) {
+/// How the jumps are read: whether beside other components, which a labelled jump waits for, and
+/// whether those of a location without an invariant happen at once.
+struct Jumps {
+    bool parallel, urgent;
+};
+
+/// The invariant that makes the jumps of a location without one happen: the complement of the
+/// guards of the jumps that wait for no other component; empty if they cover the space.
+Region aux_urgent_invariant(const std::vector<std::vector<Condition>> &guards, const Mode &mode,
+                            const Space &s, bool parallel) {
     std::vector<Condition> outside;
-    if (!guards.empty()) {
-        priv_warn(Warning::fallback, mode.place,
-                  "the location '" + mode.name +
-                      "' has no invariant: its jumps happen as soon as their guards hold, as in "
-                      "CORA; write the invariant 'true' if a run may stay");
-    }
     for (std::size_t j = 0; j < guards.size(); ++j) {
         // a jump that waits for others, or whose guard lost a condition, need not happen
         const Jump &jump = mode.jumps[j];
@@ -304,7 +305,7 @@ std::vector<Expr> aux_outputs(const Component &c, std::size_t l, const Names &na
 
 /// The location l of a component.
 Location aux_location(const Component &c, std::size_t l, const Space &s, const Names &names,
-                      bool parallel, const std::function<bool(int)> &read) {
+                      Jumps how, const std::function<bool(int)> &read) {
     const Mode &mode = c.automaton.modes[l];
     // the invariant and the guards on the states
     const std::vector<Condition> invariant = aux_on_states(mode.invariant, s, "the invariant");
@@ -313,9 +314,17 @@ Location aux_location(const Component &c, std::size_t l, const Space &s, const N
     for (const Jump &jump : mode.jumps) {
         guards.push_back(aux_on_states(jump.guard, s, "the guard"));
     }
-    // without a condition in the file the jumps happen; one that was dropped leaves the whole space
-    Region region = mode.invariant.empty() ? aux_empty_invariant(guards, mode, s, parallel)
-                                           : priv_region(invariant, s.index, s.n);
+    // no condition is the whole space; urgent jumps happen where the file has none
+    if (!how.urgent && mode.invariant.empty() && !guards.empty()) {
+        priv_warn(Warning::fallback, mode.place,
+                  "the location '" + mode.name +
+                      "' has no invariant: a run may stay although a guard holds, and a loop of "
+                      "such jumps never ends; with urgent = true the jumps happen at once, as in "
+                      "CORA");
+    }
+    Region region = how.urgent && mode.invariant.empty()
+                        ? aux_urgent_invariant(guards, mode, s, how.parallel)
+                        : priv_region(invariant, s.index, s.n);
     std::vector<Transition> jumps = aux_transitions(c, mode, s, invariant, guards);
     // the flow and the outputs, both linear or not
     const std::vector<Expr> f = aux_flow(c, mode, names), y = aux_outputs(c, l, names, read);
@@ -398,13 +407,13 @@ bool aux_is_continuous(const Component &c, const Names &names) {
 }
 
 /// The automaton of a component.
-HybridAutomaton aux_automaton(const Component &c, const Names &names, bool parallel,
+HybridAutomaton aux_automaton(const Component &c, const Names &names, Jumps how,
                               const std::function<bool(int)> &read, const std::string &name) {
     const Space s = aux_space(c, names.names.size());
     std::vector<Location> locations;
     locations.reserve(c.automaton.modes.size());
     for (std::size_t l = 0; l < c.automaton.modes.size(); ++l) {
-        locations.push_back(aux_location(c, l, s, names, parallel, read));
+        locations.push_back(aux_location(c, l, s, names, how, read));
     }
     return HybridAutomaton(name, std::move(locations));
 }
@@ -430,7 +439,7 @@ InputBind aux_input_bind(int v, std::size_t i, const std::vector<Component> &com
 
 /// The model of several components side by side.
 SpaceExModel aux_parallel(const std::vector<Component> &components, const Names &names,
-                          const std::string &name) {
+                          const std::string &name, bool urgent) {
     std::vector<HybridAutomaton> automata;
     std::vector<std::vector<InputBind>> binds;
     std::vector<int> states, inputs;
@@ -446,7 +455,7 @@ SpaceExModel aux_parallel(const std::vector<Component> &components, const Names 
             return false;
         };
         const Component &c = components[i];
-        automata.push_back(aux_automaton(c, names, true, read, c.automaton.name));
+        automata.push_back(aux_automaton(c, names, {true, urgent}, read, c.automaton.name));
         states.insert(states.end(), c.states.begin(), c.states.end());
         // the inputs by their names
         std::vector<InputBind> &mine = binds.emplace_back();
@@ -463,12 +472,14 @@ SpaceExModel aux_parallel(const std::vector<Component> &components, const Names 
 }
 
 /// The model of one component: a continuous system or a hybrid automaton.
-SpaceExModel aux_single(const Component &c, const Names &names, const std::string &name) {
+SpaceExModel aux_single(const Component &c, const Names &names, const std::string &name,
+                        bool urgent) {
     const auto unread = [](int) { return false; };
     SpaceExModel out =
         aux_is_continuous(c, names)
             ? aux_continuous(c, names, name)
-            : SpaceExModel{.name = name, .system = aux_automaton(c, names, false, unread, name)};
+            : SpaceExModel{.name = name,
+                           .system = aux_automaton(c, names, {false, urgent}, unread, name)};
     out.states = aux_names(c.states, names);
     out.inputs = aux_names(c.inputs, names);
     return out;
@@ -480,10 +491,10 @@ SpaceExModel aux_single(const Component &c, const Names &names, const std::strin
 // ===========================================  MAIN  =========================================== //
 
 SpaceExModel priv_formalize(const std::vector<Component> &components, const Names &names,
-                            const std::string &name) {
+                            const std::string &name, bool urgent) {
     // 1. the system of one component, or of several side by side
-    SpaceExModel out = components.size() == 1 ? aux_single(components.front(), names, name)
-                                              : aux_parallel(components, names, name);
+    SpaceExModel out = components.size() == 1 ? aux_single(components.front(), names, name, urgent)
+                                              : aux_parallel(components, names, name, urgent);
     // 2. the names of the file
     for (const Component &c : components) {
         out.components.push_back(aux_component_names(c, names));

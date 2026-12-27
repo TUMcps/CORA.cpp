@@ -147,7 +147,7 @@ void bind_spaceex(py::module_ &m) {
 
     m.def("spaceex2cora", &spaceex2cora, py::arg("xml_file"), py::arg("parallel") = true,
           py::arg("root_id") = "", py::arg("cfg_file") = "", py::arg("name") = "",
-          docs::spaceex2cora);
+          py::arg("urgent") = false, docs::spaceex2cora);
     m.def("cora2spaceex", &aux_write_model, py::arg("model"), py::arg("xml_file"),
           docs::cora2spaceex_SpaceExModel_string);
     m.def("cora2spaceex", &aux_write_system, py::arg("system"), py::arg("xml_file"),

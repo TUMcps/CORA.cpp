@@ -324,6 +324,9 @@ system.
 - The system is right by itself: a linear flow with an offset c is a `HybridAutomaton` with one
   `Location`, since a `LinearSys` has no c. Outputs y = g(x, u) of a continuous system stand in
   `SpaceExModel::output`; its sets and the forbidden states are those of the states x.
+- Without an invariant a run may stay in a location, as in SpaceEx. CORA makes its jumps happen as
+  soon as their guards hold, which leaves out runs of the model: `urgent = true` does the same. A
+  loop of jumps whose guards keep holding has no end without an invariant, and `reach` follows it.
 - Components read each other's outputs: `Location::with_output` gives a location the outputs
   y = g(x, u) where `C x` of its linear system is not enough.
 - `examples/cpp/example_spaceex_reach_01_bouncing_ball.cpp` loads a model and computes its reachable

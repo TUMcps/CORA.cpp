@@ -30,6 +30,7 @@
 #include "dynamics/linear_sys/private/priv_verify.h"
 #include "dynamics/linear_sys/private/priv_verify_ra_geometry.h"
 #include "dynamics/linear_sys/private/priv_verify_zonotope_pass.h"
+#include "dynamics/linear_sys/private/priv_verify_zonotope_step.h"
 #include "linear_sys_verify_zonotope_testing.h"
 #include "oracle_testing.h"
 #include "spec_testing.h"
@@ -353,6 +354,7 @@ std::array<int, 2> aux_distances(const std::string &at, const VerifyZono &Z, con
                                                        {"certify", certify}});
     // the same set and specification here
     std::vector<SpecRow> rows;
+    rows.reserve(S.b.size());
     for (std::size_t i = 0; i < S.b.size(); ++i) {
         rows.push_back({S.a[i], S.b[i]});
     }
