@@ -36,7 +36,7 @@
 #define PROOF_ALGORITHM(...)
 #endif
 
-PROOF_COMMIT("a2d2c9d7e06be19295d0f7d40b5b663b46997eb8")
+PROOF_COMMIT("7c54f9577b3516b7da3dd9af1383701050242512")
 
 // the oracle operations: name, status, reason, theorems, what a proven one is restricted to
 PROOF_OP(
@@ -133,7 +133,7 @@ PROOF_OP(
     "CORALean.Float.Capsule.representsa_origin_sound;CORALean.Float.Capsule.representsa_point_"
     "sound",
     "")
-PROOF_OP("capsule.supportFunc", unproven, "`Float.Capsule.boundDotUp` has no theorem", "", "")
+PROOF_OP("capsule.supportFunc", proven, "", "CORALean.Float.Capsule.boundDotUp_le", "")
 PROOF_OP("capsule.volume", proven, "", "CORALean.Float.Capsule.volume_le", "")
 PROOF_OP("capsule.zonotope", proven, "", "CORALean.Float.Capsule.zonotope_contains", "")
 PROOF_OP("conPolyZono.and", proven, "", "CORALean.Float.ConPolyZono.intersection_outer", "")
@@ -1507,24 +1507,21 @@ PROOF_OP(
 PROOF_OP("linearSysDT.computeGO", proven, "", "CORALean.LinearSysDT.generalOutputFloat_outer", "")
 PROOF_OP(
     "linearSysDT.observeInterval",
-    unproven,
-    "no theorem about `LinearSysDT.observeIntervalCoraFloat`; served at nearest only "
-    "(requireUnguaranteed)",
+    proven,
     "",
+    "CORALean.LinearSysDT.observeIntervalCoraFloat_outer",
     "")
 PROOF_OP(
     "linearSysDT.observePropagation",
-    unproven,
-    "no theorem about `LinearSysDT.observePropagationCoraFloat`; served at nearest only "
-    "(requireUnguaranteed)",
+    proven,
     "",
+    "CORALean.LinearSysDT.observePropagationCoraFloat_outer",
     "")
 PROOF_OP(
     "linearSysDT.observeStripBased",
-    unproven,
-    "no theorem about `LinearSysDT.observeStripBasedCoraFloat`; served at nearest only "
-    "(requireUnguaranteed)",
+    proven,
     "",
+    "CORALean.LinearSysDT.observeStripBasedCoraFloat_outer",
     "")
 PROOF_OP("linearSysDT.reach", proven, "", "CORALean.LinearSysDT.reach_one_outer", "")
 PROOF_OP("linearSysDT.simulate", proven, "", "CORALean.LinearSysDT.mem_simulateFloat", "")
@@ -3030,13 +3027,7 @@ PROOF_OP("taylm.acos", proven, "", "CORALean.Float.Taylm.elemLagrange_outer", ""
 PROOF_OP("taylm.affine", proven, "", "CORALean.Float.Taylm.affine_contains", "")
 PROOF_OP("taylm.asin", proven, "", "CORALean.Float.Taylm.elemLagrange_outer", "")
 PROOF_OP("taylm.atan", proven, "", "CORALean.Float.Taylm.elemLagrange_outer", "")
-PROOF_OP(
-    "taylm.conPolyZono",
-    conditional,
-    "served at nearest only (requireUnguaranteed): its theorem assumes the model `Encloses` "
-    "the system, which no proof discharges for the model built from the request",
-    "",
-    "")
+PROOF_OP("taylm.conPolyZono", proven, "", "CORALean.Float.PolyZonotope.conPolyZono_contains", "")
 PROOF_OP("taylm.constant", proven, "", "CORALean.Float.Taylm.constSparse_outer", "")
 PROOF_OP("taylm.cos", proven, "", "CORALean.Float.Taylm.elemLagrange_outer", "")
 PROOF_OP(
@@ -3054,13 +3045,7 @@ PROOF_OP(
     "CORALean.Float.Taylm.elemLagrange_outer",
     "arguments of magnitude at most 2^25")
 PROOF_OP("taylm.fromInterval", proven, "", "CORALean.Float.Interval.taylm_contains", "")
-PROOF_OP(
-    "taylm.fromPolyZonotope",
-    conditional,
-    "served at nearest only (requireUnguaranteed): its theorem assumes the model `Encloses` "
-    "the system, which no proof discharges for the model built from the request",
-    "",
-    "")
+PROOF_OP("taylm.fromPolyZonotope", proven, "", "CORALean.Float.PolyZonotope.taylmCora_contains", "")
 PROOF_OP("taylm.fromRange", proven, "", "CORALean.Float.Taylm.fromRange_outer", "")
 PROOF_OP("taylm.fromZonotope", proven, "", "CORALean.Float.Zonotope.taylm_exact", "")
 PROOF_OP("taylm.interval", proven, "", "CORALean.Float.Taylm.interval_contains", "")
@@ -3079,13 +3064,7 @@ PROOF_OP(
     "",
     "CORALean.Float.Taylm.plusMerged_outer;CORALean.Float.Taylm.plusScalar_outer",
     "")
-PROOF_OP(
-    "taylm.polyZonotope",
-    unproven,
-    "no theorem about `Float.Taylm.polyZonotopeCora`; served at nearest only "
-    "(requireUnguaranteed)",
-    "",
-    "")
+PROOF_OP("taylm.polyZonotope", proven, "", "CORALean.Float.Taylm.polyZonotopeCora_contains", "")
 PROOF_OP("taylm.power", proven, "", "CORALean.Float.Taylm.powBinary_outer", "")
 PROOF_OP("taylm.prod", proven, "", "CORALean.Float.Taylm.prodMerged_outer", "")
 PROOF_OP("taylm.rdivide", proven, "", "CORALean.Float.Taylm.rdivideLagrange_outer", "")
@@ -3505,6 +3484,12 @@ PROOF_ROW(
     "nonlinearSys.reachPoly",
     "")
 PROOF_ROW(
+    "contDynamics/contDynamics/observe_stripBased",
+    "",
+    "linearSysDT.observeInterval linearSysDT.observePropagation linearSysDT.observeStripBased",
+    "for linear systems: FRad-A and B, PRad-A to D and VolMin-B; not VolMin-A, whose gain is a "
+    "linear program's")
+PROOF_ROW(
     "contDynamics/contDynamics/priv_abstrerr_lin",
     "no proven path calls it and the test does not execute it",
     "nonlinearSys.linReach nonlinearSys.reach",
@@ -3644,7 +3629,9 @@ PROOF_ROW(
     "contDynamics/linearSysDT/executeObserver",
     "",
     "linearSysDT.observeInterval linearSysDT.observePropagation linearSysDT.observeStripBased",
-    "")
+    "the observers FRad-A to C, PRad-A to E, Nom-G, VolMin-B (over zonotopes) and Hinf-G (over "
+    "boxes); not VolMin-A, whose gain is a linear program's, nor those over ellipsoids and "
+    "constrained zonotopes")
 PROOF_ROW("contDynamics/linearSysDT/outputSet", "", "linearSys.outputSet", "")
 PROOF_ROW(
     "contDynamics/linearSysDT/post",

@@ -186,8 +186,14 @@
    ]
   },
   "capsule.supportFunc": {
-   "status": "unproven",
-   "reason": "`Float.Capsule.boundDotUp` has no theorem"
+   "status": "proven",
+   "reason": "the handler runs `Float.Capsule.boundDotUp`: no point of the capsule lies above it in the direction",
+   "lean": [
+    "Float.Capsule.boundDotUp"
+   ],
+   "theorems": [
+    "Float.Capsule.boundDotUp_le"
+   ]
   },
   "conPolyZono.and": {
    "status": "proven",
@@ -3042,6 +3048,16 @@
    "status": "trivial",
    "reason": "the constant `true`, nothing computed",
    "lean": []
+  },
+  "taylm.fromPolyZonotope": {
+   "status": "proven",
+   "reason": "the handler runs `PolyZonotope.taylmCora`, one model per coordinate over the factors: the models hold the set",
+   "lean": [
+    "Float.PolyZonotope.taylmCora"
+   ],
+   "theorems": [
+    "Float.PolyZonotope.taylmCora_contains"
+   ]
   }
  },
  "trivial": {
@@ -3400,7 +3416,9 @@
   "contDynamics/linearSysDT/post": "the step of reach, from a zonotope",
   "others/matPolytope/mtimes": "two matrix polytopes of fitting shapes; a 1x1 set is an interval of numbers here and is not compared",
   "others/matPolytope/mpower": "square matrices of two rows and more; a 1x1 set is kept as its two ends",
-  "contSet/polytope/matPolytope": "vertex form"
+  "contSet/polytope/matPolytope": "vertex form",
+  "contDynamics/linearSysDT/executeObserver": "the observers FRad-A to C, PRad-A to E, Nom-G, VolMin-B (over zonotopes) and Hinf-G (over boxes); not VolMin-A, whose gain is a linear program's, nor those over ellipsoids and constrained zonotopes",
+  "contDynamics/contDynamics/observe_stripBased": "for linear systems: FRad-A and B, PRad-A to D and VolMin-B; not VolMin-A, whose gain is a linear program's"
  },
  "rows": {
   "coracpp/global/linprog_simplex": "the solver only suggests: test_lean_linprog compares its answers (`linprogFloat`, no theorem); what is proven is linprog's check of them",

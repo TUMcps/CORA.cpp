@@ -1,5 +1,5 @@
 {
- "coralean_commit": "a2d2c9d7e06be19295d0f7d40b5b663b46997eb8",
+ "coralean_commit": "7c54f9577b3516b7da3dd9af1383701050242512",
  "rule": "A test certifies a row (status oracle) only if the oracle operations the row depends on are proven: the CORALean definition an operation evaluates has a theorem that it is sound (encloses, exact, inner, or a sound verdict) that names it and covers the path the nearest run takes, or the operation computes nothing to prove (trivial, reviewed). What the script cannot establish is not certified. #641",
  "operations": {
   "atomicProposition.canBeFalse": {
@@ -553,10 +553,14 @@
    "lean": [
     "Float.Capsule.boundDotUp"
    ],
-   "theorems": [],
-   "status": "unproven",
-   "note": "`Float.Capsule.boundDotUp` has no theorem",
-   "missing": "`Float.Capsule.boundDotUp` has no theorem",
+   "theorems": [
+    {
+     "name": "CORALean.Float.Capsule.boundDotUp_le",
+     "states": "bound holds"
+    }
+   ],
+   "status": "proven",
+   "note": "the handler runs `Float.Capsule.boundDotUp`: no point of the capsule lies above it in the direction",
    "tests": [
     "tests/global/oracle/test_lean_capsule_support_function.cpp"
    ],
@@ -6068,6 +6072,14 @@
      "states": "encloses (membership)"
     },
     {
+     "name": "LinearSysDT.aux_mem_mul (private, ContDynamics/LinearSysDT/Theorems/ObserveStripBasedCoraFloatOuter.lean)",
+     "states": "encloses (membership)"
+    },
+    {
+     "name": "LinearSysDT.aux_mulVec_mem (private, ContDynamics/LinearSysDT/Theorems/ObserveDataCoraFloatMem.lean)",
+     "states": "encloses (membership)"
+    },
+    {
      "name": "CORALean.NeuralNetwork.suffExplanation_of_neuronMerging",
      "states": "states the result"
     },
@@ -9541,14 +9553,18 @@
    "lean": [
     "LinearSysDT.observeIntervalCoraFloat"
    ],
-   "theorems": [],
-   "status": "unproven",
-   "note": "no theorem about `LinearSysDT.observeIntervalCoraFloat`; served at nearest only (requireUnguaranteed)",
-   "missing": "no theorem about `LinearSysDT.observeIntervalCoraFloat`; served at nearest only (requireUnguaranteed)",
+   "theorems": [
+    {
+     "name": "CORALean.LinearSysDT.observeIntervalCoraFloat_outer",
+     "states": "encloses (outer)"
+    }
+   ],
+   "status": "proven",
    "tests": [
     "tests/global/oracle/test_lean_linear_sys_dt_observe.cpp"
    ],
    "rows": [
+    "contDynamics/contDynamics/observe_stripBased",
     "contDynamics/linearSysDT/executeObserver",
     "contDynamics/linearSysDT/priv_observe_FRadA",
     "contDynamics/linearSysDT/priv_observe_FRadB",
@@ -9571,14 +9587,18 @@
    "lean": [
     "LinearSysDT.observePropagationCoraFloat"
    ],
-   "theorems": [],
-   "status": "unproven",
-   "note": "no theorem about `LinearSysDT.observePropagationCoraFloat`; served at nearest only (requireUnguaranteed)",
-   "missing": "no theorem about `LinearSysDT.observePropagationCoraFloat`; served at nearest only (requireUnguaranteed)",
+   "theorems": [
+    {
+     "name": "CORALean.LinearSysDT.observePropagationCoraFloat_outer",
+     "states": "encloses (outer)"
+    }
+   ],
+   "status": "proven",
    "tests": [
     "tests/global/oracle/test_lean_linear_sys_dt_observe.cpp"
    ],
    "rows": [
+    "contDynamics/contDynamics/observe_stripBased",
     "contDynamics/linearSysDT/executeObserver",
     "contDynamics/linearSysDT/priv_observe_FRadA",
     "contDynamics/linearSysDT/priv_observe_FRadB",
@@ -9601,14 +9621,18 @@
    "lean": [
     "LinearSysDT.observeStripBasedCoraFloat"
    ],
-   "theorems": [],
-   "status": "unproven",
-   "note": "no theorem about `LinearSysDT.observeStripBasedCoraFloat`; served at nearest only (requireUnguaranteed)",
-   "missing": "no theorem about `LinearSysDT.observeStripBasedCoraFloat`; served at nearest only (requireUnguaranteed)",
+   "theorems": [
+    {
+     "name": "CORALean.LinearSysDT.observeStripBasedCoraFloat_outer",
+     "states": "encloses (outer)"
+    }
+   ],
+   "status": "proven",
    "tests": [
     "tests/global/oracle/test_lean_linear_sys_dt_observe.cpp"
    ],
    "rows": [
+    "contDynamics/contDynamics/observe_stripBased",
     "contDynamics/linearSysDT/executeObserver",
     "contDynamics/linearSysDT/priv_observe_FRadA",
     "contDynamics/linearSysDT/priv_observe_FRadB",
@@ -14302,6 +14326,10 @@
    ],
    "theorems": [
     {
+     "name": "Float.PolyZonotope.aux_sum_encloses (private, ContSet/Conversion/Float/Theorems/PolyZonotopeTaylmCoraContains.lean)",
+     "states": "encloses"
+    },
+    {
      "name": "CORALean.Float.PolyZonotope.sum_outer",
      "states": "encloses (outer)"
     },
@@ -17605,10 +17633,13 @@
    "lean": [
     "Float.PolyZonotope.conPolyZono"
    ],
-   "theorems": [],
-   "status": "conditional",
-   "note": "served at nearest only (requireUnguaranteed): its theorem assumes the model `Encloses` the system, which no proof discharges for the model built from the request",
-   "missing": "served at nearest only (requireUnguaranteed): its theorem assumes the model `Encloses` the system, which no proof discharges for the model built from the request",
+   "theorems": [
+    {
+     "name": "CORALean.Float.PolyZonotope.conPolyZono_contains",
+     "states": "encloses (contains)"
+    }
+   ],
+   "status": "proven",
    "tests": [
     "tests/global/oracle/test_lean_taylm_poly_zonotope.cpp"
    ],
@@ -17758,13 +17789,16 @@
   "taylm.fromPolyZonotope": {
    "handler": "src/CORALean/Examples/Oracle/Ops/TaylmOps.lean: handleTaylmOp",
    "lean": [
-    "Float.Taylm.interval",
-    "Float.Taylm.polyZonotope"
+    "Float.PolyZonotope.taylmCora"
    ],
-   "theorems": [],
-   "status": "conditional",
-   "note": "served at nearest only (requireUnguaranteed): its theorem assumes the model `Encloses` the system, which no proof discharges for the model built from the request",
-   "missing": "served at nearest only (requireUnguaranteed): its theorem assumes the model `Encloses` the system, which no proof discharges for the model built from the request",
+   "theorems": [
+    {
+     "name": "CORALean.Float.PolyZonotope.taylmCora_contains",
+     "states": "encloses (contains)"
+    }
+   ],
+   "status": "proven",
+   "note": "the handler runs `PolyZonotope.taylmCora`, one model per coordinate over the factors: the models hold the set",
    "tests": [
     "tests/global/oracle/test_lean_taylm_poly_zonotope.cpp"
    ],
@@ -17916,6 +17950,10 @@
    ],
    "theorems": [
     {
+     "name": "Float.PolyZonotope.aux_sum_encloses (private, ContSet/Conversion/Float/Theorems/PolyZonotopeTaylmCoraContains.lean)",
+     "states": "encloses"
+    },
+    {
      "name": "CORALean.Float.Taylm.plusMerged_outer",
      "states": "encloses (outer)"
     },
@@ -17939,10 +17977,13 @@
    "lean": [
     "Float.Taylm.polyZonotopeCora"
    ],
-   "theorems": [],
-   "status": "unproven",
-   "note": "no theorem about `Float.Taylm.polyZonotopeCora`; served at nearest only (requireUnguaranteed)",
-   "missing": "no theorem about `Float.Taylm.polyZonotopeCora`; served at nearest only (requireUnguaranteed)",
+   "theorems": [
+    {
+     "name": "CORALean.Float.Taylm.polyZonotopeCora_contains",
+     "states": "encloses (contains)"
+    }
+   ],
+   "status": "proven",
    "tests": [
     "tests/global/oracle/test_lean_taylm_poly_zonotope.cpp"
    ],
@@ -18207,6 +18248,10 @@
     "Float.Taylm.timesMerged"
    ],
    "theorems": [
+    {
+     "name": "Float.PolyZonotope.aux_monomial_encloses (private, ContSet/Conversion/Float/Theorems/PolyZonotopeTaylmCoraContains.lean)",
+     "states": "encloses"
+    },
     {
      "name": "CORALean.Float.Taylm.timesMerged_outer",
      "states": "encloses (outer)"
@@ -21212,13 +21257,13 @@
    "ops": [
     "capsule.supportFunc"
    ],
-   "certified": false,
+   "certified": true,
    "rows": {
     "contSet/capsule/supportFunc_": {
      "ops": [
       "capsule.supportFunc"
      ],
-     "certified": false
+     "certified": true
     }
    }
   },
@@ -25303,15 +25348,23 @@
     "linearSysDT.observePropagation",
     "linearSysDT.observeStripBased"
    ],
-   "certified": false,
+   "certified": true,
    "rows": {
+    "contDynamics/contDynamics/observe_stripBased": {
+     "ops": [
+      "linearSysDT.observeInterval",
+      "linearSysDT.observePropagation",
+      "linearSysDT.observeStripBased"
+     ],
+     "certified": true
+    },
     "contDynamics/linearSysDT/executeObserver": {
      "ops": [
       "linearSysDT.observeInterval",
       "linearSysDT.observePropagation",
       "linearSysDT.observeStripBased"
      ],
-     "certified": false
+     "certified": true
     },
     "contDynamics/linearSysDT/priv_observe_FRadA": {
      "ops": [
@@ -25319,7 +25372,7 @@
       "linearSysDT.observePropagation",
       "linearSysDT.observeStripBased"
      ],
-     "certified": false
+     "certified": true
     },
     "contDynamics/linearSysDT/priv_observe_FRadB": {
      "ops": [
@@ -25327,7 +25380,7 @@
       "linearSysDT.observePropagation",
       "linearSysDT.observeStripBased"
      ],
-     "certified": false
+     "certified": true
     },
     "contDynamics/linearSysDT/priv_observe_FRadC": {
      "ops": [
@@ -25335,7 +25388,7 @@
       "linearSysDT.observePropagation",
       "linearSysDT.observeStripBased"
      ],
-     "certified": false
+     "certified": true
     },
     "contDynamics/linearSysDT/priv_observe_HinfG": {
      "ops": [
@@ -25343,7 +25396,7 @@
       "linearSysDT.observePropagation",
       "linearSysDT.observeStripBased"
      ],
-     "certified": false
+     "certified": true
     },
     "contDynamics/linearSysDT/priv_observe_NomG": {
      "ops": [
@@ -25351,7 +25404,7 @@
       "linearSysDT.observePropagation",
       "linearSysDT.observeStripBased"
      ],
-     "certified": false
+     "certified": true
     },
     "contDynamics/linearSysDT/priv_observe_PRadA": {
      "ops": [
@@ -25359,7 +25412,7 @@
       "linearSysDT.observePropagation",
       "linearSysDT.observeStripBased"
      ],
-     "certified": false
+     "certified": true
     },
     "contDynamics/linearSysDT/priv_observe_PRadB": {
      "ops": [
@@ -25367,7 +25420,7 @@
       "linearSysDT.observePropagation",
       "linearSysDT.observeStripBased"
      ],
-     "certified": false
+     "certified": true
     },
     "contDynamics/linearSysDT/priv_observe_PRadC": {
      "ops": [
@@ -25375,7 +25428,7 @@
       "linearSysDT.observePropagation",
       "linearSysDT.observeStripBased"
      ],
-     "certified": false
+     "certified": true
     },
     "contDynamics/linearSysDT/priv_observe_PRadD": {
      "ops": [
@@ -25383,7 +25436,7 @@
       "linearSysDT.observePropagation",
       "linearSysDT.observeStripBased"
      ],
-     "certified": false
+     "certified": true
     },
     "contDynamics/linearSysDT/priv_observe_PRadE": {
      "ops": [
@@ -25391,7 +25444,7 @@
       "linearSysDT.observePropagation",
       "linearSysDT.observeStripBased"
      ],
-     "certified": false
+     "certified": true
     },
     "contDynamics/linearSysDT/priv_observe_intersectionFree": {
      "ops": [
@@ -25399,7 +25452,7 @@
       "linearSysDT.observePropagation",
       "linearSysDT.observeStripBased"
      ],
-     "certified": false
+     "certified": true
     },
     "contDynamics/linearSysDT/priv_observe_intersectionFreeAdaptive": {
      "ops": [
@@ -25407,7 +25460,7 @@
       "linearSysDT.observePropagation",
       "linearSysDT.observeStripBased"
      ],
-     "certified": false
+     "certified": true
     },
     "contDynamics/linearSysDT/priv_observe_interval": {
      "ops": [
@@ -25415,7 +25468,7 @@
       "linearSysDT.observePropagation",
       "linearSysDT.observeStripBased"
      ],
-     "certified": false
+     "certified": true
     },
     "contDynamics/linearSysDT/priv_observe_volMinB": {
      "ops": [
@@ -25423,7 +25476,7 @@
       "linearSysDT.observePropagation",
       "linearSysDT.observeStripBased"
      ],
-     "certified": false
+     "certified": true
     }
    }
   },
@@ -31532,7 +31585,7 @@
     "taylm.fromPolyZonotope",
     "taylm.polyZonotope"
    ],
-   "certified": false,
+   "certified": true,
    "rows": {
     "contSet/polyZonotope/taylm": {
      "ops": [
@@ -31540,19 +31593,19 @@
       "taylm.fromPolyZonotope",
       "taylm.polyZonotope"
      ],
-     "certified": false
+     "certified": true
     },
     "contSet/taylm/conPolyZono": {
      "ops": [
       "taylm.conPolyZono"
      ],
-     "certified": false
+     "certified": true
     },
     "contSet/taylm/polyZonotope": {
      "ops": [
       "taylm.polyZonotope"
      ],
-     "certified": false
+     "certified": true
     }
    }
   },

@@ -1391,10 +1391,10 @@ formalization requests as well.
 
 ## Set-based observers (PR "observers", #615)
 
-Needs the oracle tag of the CORALean MR that adds `linearSysDT.observeStripBased`,
-`observePropagation` and `observeInterval` (`Ops/LinearSysDTOps.lean`, `nearest` only): CORALean
-definitions in CORA.cpp's order with `c`, `k`, `D`, `E`, `F` and a noise set off the origin
-(`LinearSysDT/Operations/Observe*CoraFloat.lean`, the data `ObserveDataCoraFloat`).
+`linearSysDT.observeStripBased`, `observePropagation` and `observeInterval` are CORALean's definitions in
+CORA.cpp's order with `c`, `k`, `D`, `E`, `F` and a noise set off the origin
+(`LinearSysDT/Operations/Observe*CoraFloat.lean`, the data `ObserveDataCoraFloat`); each has a soundness
+theorem (`observe*CoraFloat_outer`), for every gain and every choice.
 
 | observers | tested | against |
 |---|---|---|
