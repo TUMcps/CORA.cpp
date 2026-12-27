@@ -34,9 +34,9 @@
 //    [1] M. Wetzlinger et al. "Fully automated verification of linear systems using inner- and
 //        outer-approximations of reachable sets", IEEE TAC, 2023.
 
-// Authors:       Claude Opus 5.5
+// Authors:       Claude Opus 5.5, Claude Opus 5.6
 // Written:       02-November-2026
-// Last update:   25-December-2026
+// Last update:   27-December-2026
 // Reviewed:      ---
 
 // CORA authors: Niklas Kochdumper, Mark Wetzlinger
@@ -135,7 +135,9 @@ void aux_get_sets_from_spec(const std::vector<Specification> &specs, int64_t p,
             } else {
                 unsafe_sets.push_back(priv_ra_polytope(rows, p, 1.0));
                 unsafe_sets.back().spec = i;
-                unsafe_sets.back().is_bounded = priv_ra_polytope_hull(unsafe_sets.back());
+                if (priv_ra_is_empty(unsafe_sets.back())) {
+                    CORA_FAIL(Error::wrong_value, "an unsafe set is empty");
+                }
             }
             break;
         default:
@@ -159,12 +161,23 @@ void aux_get_sets_from_spec(const std::vector<Specification> &specs, int64_t p,
 
 // ode45 -------------------------------------------------------------------------------------------
 
-/// The time points and states MATLAB's ode45 returns for x' = A x + b from x0 on [0, t_final]
-/// with its default options; every accepted step adds three interpolated points and its end.
-void aux_ode45(const std::vector<double> &A, int n, const std::vector<double> &b,
-               std::vector<double> y, double t_final, std::vector<double> &times,
-               std::vector<std::vector<double>> &states) {
-    static const double c[7] = {0, 1.0 / 5, 3.0 / 10, 4.0 / 5, 8.0 / 9, 1, 1};
+/// The trials after which a simulation has failed.
+constexpr int kOdeTrials = 1000000;
+
+/// The fifth root of x in [0, 1] by Newton's method from 1; its steps reach it where it is above
+/// 0.1, and the step control cuts off below. Not std::pow, whose last bit depends on the platform.
+double aux_fifth_root(double x) {
+    double r = 1;
+    for (int i = 0; i < 16; ++i) {
+        r = (4 * r + x / (r * r * r * r)) / 5;
+    }
+    return r;
+}
+
+/// The time points and states MATLAB's ode45 returns for x' = A x from y on [0, t_final] with its
+/// default options; every accepted step adds three interpolated points and its end.
+void aux_ode45(const std::vector<double> &A, int n, std::vector<double> y, double t_final,
+               std::vector<double> &times, std::vector<std::vector<double>> &states) {
     // the Dormand-Prince tableau
     static const double a[7][6] = {
         {0, 0, 0, 0, 0, 0},
@@ -176,34 +189,7 @@ void aux_ode45(const std::vector<double> &A, int n, const std::vector<double> &b
         {35.0 / 384, 0, 500.0 / 1113, 125.0 / 192, -2187.0 / 6784, 11.0 / 84}};
     static const double E[7] = {71.0 / 57600,      0,          -71.0 / 16695, 71.0 / 1920,
                                 -17253.0 / 339200, 22.0 / 525, -1.0 / 40};
-    const double rtol = numerics::kOdeRelTol, pow5 = 1.0 / 5;
-    const double threshold = numerics::kOdeAbsTol / rtol;
-    auto f = [&](const std::vector<double> &x) {
-        std::vector<double> dx(b);
-        for (int i = 0; i < n; ++i) {
-            for (int j = 0; j < n; ++j) {
-                dx[i] += A[i * n + j] * x[j];
-            }
-        }
-        // the right-hand side of x' = A x
-        return dx;
-    };
-    // The largest step is a tenth of the horizon.
-    const double hmax = 0.1 * t_final;
-    double t = 0, absh = std::min(hmax, t_final);
-    std::vector<std::vector<double>> k(7);
-    k[0] = f(y);
-    // The initial step size from the size of the derivative.
-    double rh = 0;
-    for (int i = 0; i < n; ++i) {
-        rh = std::max(rh, std::abs(k[0][i]) / std::max(std::abs(y[i]), threshold));
-    }
-    rh /= 0.8 * std::pow(rtol, pow5);
-    if (absh * rh > 1) {
-        absh = 1 / rh;
-    }
-
-    // The coefficients of the dense output (MATLAB's ntrp45).
+    // the coefficients of the dense output (MATLAB's ntrp45)
     static const double BI[7][4] = {{1, -183.0 / 64, 37.0 / 12, -145.0 / 128},
                                     {0, 0, 0, 0},
                                     {0, 1500.0 / 371, -1000.0 / 159, 1000.0 / 371},
@@ -211,86 +197,94 @@ void aux_ode45(const std::vector<double> &A, int n, const std::vector<double> &b
                                     {0, 9477.0 / 3392, -729.0 / 106, 25515.0 / 6784},
                                     {0, -11.0 / 7, 11.0 / 3, -55.0 / 28},
                                     {0, 3.0 / 2, -4, 5.0 / 2}};
+    const double rtol = numerics::kOdeRelTol;
+    const double threshold = numerics::kOdeAbsTol / rtol;
+    // the right-hand side
+    auto f = [&](const std::vector<double> &x) {
+        std::vector<double> dx(n, 0.0);
+        for (int i = 0; i < n; ++i) {
+            for (int j = 0; j < n; ++j) {
+                dx[i] += A[i * n + j] * x[j];
+            }
+        }
+        return dx;
+    };
+    // the largest step is a tenth of the horizon, the first one follows the size of the derivative
+    const double hmax = 0.1 * t_final;
+    double t = 0, absh = hmax;
+    std::vector<std::vector<double>> k(7);
+    k[0] = f(y);
+    double rh = 0;
+    for (int i = 0; i < n; ++i) {
+        rh = std::max(rh, std::abs(k[0][i]) / std::max(std::abs(y[i]), threshold));
+    }
+    rh /= 0.8 * aux_fifth_root(rtol);
+    if (absh * rh > 1) {
+        absh = 1 / rh;
+    }
     times = {0.0};
     states = {y};
-    bool done = false;
-    while (!done) {
-        const double hmin = 16 * std::nextafter(t, kInf) - 16 * t;
+    bool failed = false; // whether a trial of the running step failed
+    for (int trial = 0; t < t_final; ++trial) {
+        if (trial == kOdeTrials) {
+            CORA_FAIL(Error::special_error, "the simulation for the first error bound stopped");
+        }
+        // the step within its bounds; one that gets within 10% of the end is stretched to it
+        const double hmin = std::ldexp(t, -48);
         absh = std::min(hmax, std::max(hmin, absh));
-        double h = absh;
-        // A step that gets within 10% of the end is stretched to it.
-        if (1.1 * absh >= t_final - t) {
-            h = t_final - t;
-            absh = h;
-            done = true;
-        }
-        bool nofailed = true, accept = false;
-        double err = 0, tnew = 0;
+        const bool last = 1.1 * absh >= t_final - t;
+        absh = last ? t_final - t : absh;
         std::vector<double> ynew(n);
-        while (true) {
-            for (int s = 1; s < 7; ++s) {
-                std::vector<double> ys(y);
-                for (int i = 0; i < n; ++i) {
-                    for (int q = 0; q < s; ++q) {
-                        ys[i] += h * a[s][q] * k[q][i];
-                    }
-                }
-                if (s == 6) {
-                    ynew = ys;
-                }
-                k[s] = f(ys);
-            }
-            tnew = done ? t_final : t + h * c[5];
-            h = tnew - t;
-            // The error estimate: the difference of the fourth and fifth order solutions.
-            err = 0;
+        for (int s = 1; s < 7; ++s) {
+            ynew = y;
             for (int i = 0; i < n; ++i) {
-                double fe = 0;
-                for (int s = 0; s < 7; ++s) {
-                    fe += k[s][i] * E[s];
+                for (int q = 0; q < s; ++q) {
+                    ynew[i] += absh * a[s][q] * k[q][i];
                 }
-                const double wt = std::max(std::max(std::abs(y[i]), std::abs(ynew[i])), threshold);
-                err = std::max(err, absh * std::abs(fe) / wt);
             }
-            accept = err <= rtol;
-            if (accept) {
-                break;
-            }
-            if (absh <= hmin) {
-                break;
-            }
-            if (nofailed) {
-                nofailed = false;
-                absh = std::max(hmin, absh * std::max(0.1, 0.8 * std::pow(rtol / err, pow5)));
-            } else {
-                absh = std::max(hmin, 0.5 * absh);
-            }
-            h = absh;
-            done = false;
+            k[s] = f(ynew);
         }
-        // Output: three interpolation points and the end of the step.
+        // the error estimate: the difference of the fourth and fifth order solutions
+        double err = 0;
+        for (int i = 0; i < n; ++i) {
+            double fe = 0;
+            for (int s = 0; s < 7; ++s) {
+                fe += k[s][i] * E[s];
+            }
+            const double wt = std::max(std::max(std::abs(y[i]), std::abs(ynew[i])), threshold);
+            err = std::max(err, absh * std::abs(fe) / wt);
+        }
+        if (!(err <= rtol) && absh > hmin) {
+            const double shrink = failed ? 0.5 : std::max(0.1, 0.8 * aux_fifth_root(rtol / err));
+            absh = shrink * absh;
+            failed = true;
+            continue;
+        }
+        // three interpolation points and the end of the step
+        const double tnew = last ? t_final : t + absh;
         for (int r = 1; r <= 3; ++r) {
             const double s = r / 4.0;
             std::vector<double> yi(y);
             for (int i = 0; i < n; ++i) {
                 for (int q = 0; q < 7; ++q) {
-                    yi[i] += h * k[q][i] *
+                    yi[i] += absh * k[q][i] *
                              (BI[q][0] * s + BI[q][1] * s * s + BI[q][2] * s * s * s +
                               BI[q][3] * s * s * s * s);
                 }
             }
-            times.push_back(t + (tnew - t) * r / 4.0);
+            times.push_back(t + (tnew - t) * s);
             states.push_back(yi);
         }
         times.push_back(tnew);
         states.push_back(ynew);
-        if (nofailed) {
-            const double temp = 1.25 * std::pow(err / rtol, pow5);
-            absh = temp > 0.2 ? absh / temp : 5.0 * absh;
+        if (!failed) {
+            const double grow = 1.25 * aux_fifth_root(err / rtol);
+            absh = grow > 0.2 ? absh / grow : 5.0 * absh;
         }
+        // the step is accepted: advance and reuse the last stage
+        failed = false;
         t = tnew;
         y = ynew;
-        // the step is accepted: advance and reuse the last stage
         k[0] = k[6];
     }
 }
@@ -298,22 +292,18 @@ void aux_ode45(const std::vector<double> &A, int n, const std::vector<double> &b
 
 // Initial error -----------------------------------------------------------------------------------
 
-/// An estimate of the maximum allowed error from trajectories sampled from points on the facets
-/// of the interval hull of R0, weighted to be strictest at the end of the horizon.
-double aux_init_error(const Tensor &A, const std::optional<Tensor> &C, const Tensor &u_offset,
-                      const Zonotope &R0, const std::vector<Poly> &safe_sets,
-                      const std::vector<Poly> &unsafe_sets, double t_final) {
-    const int n = static_cast<int>(A.shape()[0]);
+/// The points whose trajectories are sampled: the centers of the facets of the interval hull of R0,
+/// of the 10 longest edges at most; the center for a point.
+std::vector<std::vector<double>> aux_init_points(const Zonotope &R0) {
     const std::vector<double> c = R0.center().data(), Gd = R0.generators().data();
-    const int m0 = static_cast<int>(R0.nr_generators());
+    const int n = static_cast<int>(c.size()), m0 = static_cast<int>(R0.nr_generators());
     std::vector<double> rad(n, 0.0);
     for (int i = 0; i < n; ++i) {
         for (int j = 0; j < m0; ++j) {
             rad[i] += std::abs(Gd[j * n + i]);
         }
     }
-
-    // The points: centers of the facets of the interval hull (the 10 longest edges at most).
+    // the axes with a radius, the longest first where there are too many
     std::vector<int> dims;
     for (int i = 0; i < n; ++i) {
         if (rad[i] != 0) {
@@ -335,114 +325,69 @@ double aux_init_error(const Tensor &A, const std::optional<Tensor> &C, const Ten
             points.push_back(x);
         }
     }
+    return points;
+}
 
-    // The augmented system [x; 1]' = [A b; 0 0] [x; 1] gives the exact solution by expm.
-    const int N = n + 1;
-    std::vector<double> Aaug(N * N, 0.0);
-    const std::vector<double> Ad = A.data(), bd = u_offset.data();
-    for (int i = 0; i < n; ++i) {
-        for (int j = 0; j < n; ++j) {
-            Aaug[i * N + j] = Ad[i * n + j];
-        }
-        Aaug[i * N + n] = bd[i];
+/// The error bound after the output y at the time t of a trajectory that ends at t_end: at most the
+/// distance to an unsafe set times the smallest scale and the one to a safe set times the scale at
+/// t.
+double aux_smaller_error(double err, const std::vector<double> &y, double t, double t_end,
+                         double scale_min, const std::vector<Poly> &safe_sets,
+                         const std::vector<Poly> &unsafe_sets) {
+    for (const Poly &P : unsafe_sets) {
+        err = std::min(err, priv_ra_distance_point(P, y) * scale_min);
     }
-    auto to_output = [&](const std::vector<double> &x) {
-        if (!C) {
-            return x;
-        }
-        const std::vector<int64_t> cs = C->shape();
-        const std::vector<double> Cd = C->data();
-        std::vector<double> y(cs[0], 0.0);
-        for (int64_t i = 0; i < cs[0]; ++i) {
-            for (int64_t j = 0; j < cs[1]; ++j) {
-                y[i] += Cd[i * cs[1] + j] * x[j];
+    for (const Poly &P : safe_sets) {
+        err = std::min(err, priv_ra_distance_point(P, y) * (10 - 9 / t_end * t));
+    }
+    return err;
+}
+
+/// An estimate of the maximum allowed error of x' = A x, y = C x (C none: the states) from sampled
+/// trajectories, weighted to be strictest at the end of the horizon: a suggestion for the first
+/// pass.
+double aux_init_error(const Tensor &A, const std::optional<Tensor> &C, const Zonotope &R0,
+                      const std::vector<Poly> &safe_sets, const std::vector<Poly> &unsafe_sets,
+                      double t_final) {
+    const int n = static_cast<int>(A.shape()[0]);
+    const std::vector<double> Ad = A.data(), Cd = C ? C->data() : std::vector<double>();
+    const int q = C ? static_cast<int>(C->shape()[0]) : n;
+    auto times = [n](const std::vector<double> &M, int rows, const std::vector<double> &x) {
+        std::vector<double> y(rows, 0.0);
+        for (int i = 0; i < rows; ++i) {
+            for (int j = 0; j < n; ++j) {
+                y[i] += M[i * n + j] * x[j];
             }
         }
         return y;
     };
-    // The trajectory through x0 at time t as an output, a suggestion: it chooses error bounds.
-    auto output_at = [&](const std::vector<double> &x0, double t) {
-        std::vector<double> Mt(Aaug);
-        for (double &v : Mt) {
-            v *= t;
+    auto output = [&](const std::vector<double> &x) { return C ? times(Cd, q, x) : x; };
+    // the first point's trajectory at the steps of ode45
+    const std::vector<std::vector<double>> points = aux_init_points(R0);
+    std::vector<double> t;
+    std::vector<std::vector<double>> x;
+    aux_ode45(Ad, n, points[0], t_final, t, x);
+    double err = kInf, scale_min = priv_ra_scale_min(t);
+    for (std::size_t j = 0; j < t.size(); ++j) {
+        err =
+            aux_smaller_error(err, output(x[j]), t[j], t.back(), scale_min, safe_sets, unsafe_sets);
+    }
+    // the others at steps of twice the mean one, by a suggested exponential
+    const int steps = static_cast<int>(t.size() - 1) / 2;
+    t.clear();
+    for (int j = 0; j <= steps; ++j) {
+        t.push_back(j * (t_final / steps));
+    }
+    scale_min = priv_ra_scale_min(t);
+    for (const double tj : t) {
+        std::vector<double> At(Ad);
+        for (double &v : At) {
+            v *= tj;
         }
-        const std::vector<double> E = priv_suggest_expm(Mt, N);
-        std::vector<double> x(n);
-        for (int i = 0; i < n; ++i) {
-            x[i] = E[i * N + n];
-            for (int j = 0; j < n; ++j) {
-                x[i] += E[i * N + j] * x0[j];
-            }
-        }
-        return to_output(x);
-    };
-
-    double err = kInf, dt = 0;
-    for (std::size_t i = 0; i < points.size(); ++i) {
-        std::vector<double> t;
-        std::vector<std::vector<double>> x0states;
-        if (i == 0) {
-            aux_ode45(Ad, n, bd, points[0], t_final, t, x0states);
-            // The step of the discrete-time simulation: twice the mean step of the ode solver.
-            const double mean_step = (t.back() - t.front()) / double(t.size() - 1);
-            dt = t_final / std::ceil(t_final / (2 * mean_step));
-        } else {
-            const int steps = static_cast<int>(std::round(t_final / dt));
-            for (int j = 0; j <= steps; ++j) {
-                t.push_back(j * dt);
-            }
-        }
-        const double scale_min = priv_ra_scale_min(t);
-        std::vector<std::vector<double>> y;
-        y.reserve(t.size());
-        for (std::size_t j = 0; j < t.size(); ++j) {
-            y.push_back(i == 0 ? to_output(x0states[j]) : output_at(points[i], t[j]));
-        }
-
-        // The distance of the output trajectory to the unsafe sets.
-        for (const Poly &P : unsafe_sets) {
-            for (std::size_t j = 0; j < t.size(); ++j) {
-                if (!(t[j] <= t_final)) {
-                    continue;
-                }
-                double est;
-                if (priv_ra_contains(P, y[j])) {
-                    est = priv_ra_distance_to_boundary(P, y[j]);
-                } else if (P.is_bounded) {
-                    // The distance to the interval hull is counted negative: always smaller.
-                    if (!(priv_ra_distance_interval_point(P, y[j]) < err)) {
-                        continue;
-                    }
-                    est = priv_ra_distance_poly_point(P, y[j]);
-                } else {
-                    est = P.rows == 1 ? priv_ra_row_dot(P, 0, y[j]) - P.b[0]
-                                      : priv_ra_distance_poly_point(P, y[j]);
-                }
-                if (!std::isnan(est)) {
-                    err = std::min(err, est * scale_min);
-                }
-            }
-        }
-
-        // The distance to the safe sets.
-        for (const Poly &P : safe_sets) {
-            for (std::size_t j = 0; j < t.size(); ++j) {
-                if (!(t[j] <= t_final)) {
-                    continue;
-                }
-                double est;
-                if (priv_ra_contains(P, y[j])) {
-                    est = priv_ra_distance_to_boundary(P, y[j]);
-                } else if (P.rows == 1) {
-                    est = priv_ra_row_dot(P, 0, y[j]) - P.b[0];
-                } else {
-                    est = priv_ra_distance_poly_point(P, y[j]);
-                }
-                // Each point is weighted by the scale at its own time (unlike the unsafe sets).
-                if (!std::isnan(est)) {
-                    err = std::min(err, est * (10 - 9 / t.back() * t[j]));
-                }
-            }
+        const std::vector<double> E = priv_suggest_expm(At, n);
+        for (std::size_t i = 1; i < points.size(); ++i) {
+            err = aux_smaller_error(err, output(times(E, n, points[i])), tj, t.back(), scale_min,
+                                    safe_sets, unsafe_sets);
         }
     }
     return err;
@@ -680,13 +625,12 @@ struct RaRun {
     // the state of the running refinement
     std::vector<AdaptiveSoundStep> steps;
     std::vector<OpenCells> asked; ///< the unverified cells when the reach started
-    double d_go = -kInf, d_gi = -kInf, d_fo = -kInf, d_fi = kInf;
-    int ind_go = -1, ind_gi = -1, ind_fo = -1, ind_fi = -1;
+    VerifyZonotopeDistances dist;
     const Poly *poly_fi = nullptr;
     std::vector<std::optional<InnerSet>> inner;
 
     /// The run for the system: the specifications as polytopes and as the sound pass checks them,
-    /// and the first error bound, estimated from simulations (U centered).
+    /// and the first error bound, estimated from simulations without an input.
     RaRun(const LinearSys &sys, const Zonotope &R0, const Zonotope &U, double t_final_,
           const std::vector<Specification> &specs, VerifyZonotopeTrace *trace_)
         : t_final(t_final_), trace(trace_), start(std::chrono::steady_clock::now()),
@@ -701,8 +645,10 @@ struct RaRun {
         }
         // the estimate alone flushes denormal numbers: the sound steps run as they are proven
         [[maybe_unused]] const VerifyFlushDenormals flush; // a no-op off x86
-        const Tensor no_input = sys.A().zeros_like({pass.system().n, 1});
-        emax = aux_init_error(sys.A(), sys.C(), no_input, R0, safe_sets, unsafe_sets, t_final);
+        emax = aux_init_error(sys.A(), sys.C(), R0, safe_sets, unsafe_sets, t_final);
+        if (trace) {
+            trace->first_error = emax;
+        }
     }
 
     /// The time of a cell of the horizon.
@@ -784,17 +730,15 @@ struct RaRun {
     /// Forgets the distances of the outer (Go, Fo) and inner (Gi, Fi) approximations to the sets G
     /// and F.
     void reset_distances() {
-        d_go = d_gi = d_fo = -kInf;
-        d_fi = kInf;
-        ind_go = ind_gi = ind_fo = ind_fi = -1;
+        dist = {};
         poly_fi = nullptr;
         inner.assign(steps.size(), std::nullopt);
     }
 
     /// Whether the distances decide by a violation to witness; the witness search then runs.
     bool witnessed() {
-        if (d_fi == 0 && !(d_go <= 0 && d_fo <= 0)) {
-            falsify(*poly_fi, std::size_t(ind_fi));
+        if (dist.fi == 0 && !(dist.go <= 0 && dist.fo <= 0)) {
+            falsify(*poly_fi, std::size_t(dist.ind_fi));
             return true;
         }
         return false;
@@ -803,7 +747,7 @@ struct RaRun {
     /// Whether the outer approximations meet the sets everywhere, verified where the flags are not
     /// yet: the error bound is refined by a factor then.
     bool met_everywhere() {
-        if (d_go <= 0 && d_fo <= 0) {
+        if (dist.go <= 0 && dist.fo <= 0) {
             refine_by_factor();
             return true;
         }
@@ -864,8 +808,8 @@ struct RaRun {
                 const ZHost Z = aux_zhost(steps[j].sets->first);
                 const double err = steps[j].error;
                 double d = priv_ra_containment_check_zono(Z, P);
-                if (d > d_go) {
-                    d_go = d, ind_go = static_cast<int>(j);
+                if (d > dist.go) {
+                    dist.go = d, dist.ind_go = static_cast<int>(j);
                 }
                 // One halfspace perpendicular to an axis: no need for the inner approximation.
                 if (P.fast_inner && d > err) {
@@ -881,17 +825,16 @@ struct RaRun {
                 } else {
                     d = d - err;
                 }
-                if (d > d_gi) {
-                    d_gi = d, ind_gi = static_cast<int>(j);
+                if (d > dist.gi) {
+                    dist.gi = d, dist.ind_gi = static_cast<int>(j);
                 }
             }
         }
         return false;
     }
 
-    /// The outer approximation outside the unsafe sets, the inner one inside: unsafe. True if a
-    /// violation is witnessed (or the sound pass fails to).
-    bool check_unsafe_sets() {
+    /// The distances of the outer and the inner approximation to the unsafe sets.
+    void check_unsafe_sets() {
         for (const Poly &P : unsafe_sets) {
             for (std::size_t j = 0; j < steps.size(); ++j) {
                 if (!steps[j].sets || !aux_meets(asked[P.spec], steps[j])) {
@@ -902,28 +845,19 @@ struct RaRun {
                     continue;
                 }
                 double d = priv_ra_distance_intersection_zono(Z, P);
-                if (d > d_fo) {
-                    d_fo = d, ind_fo = static_cast<int>(j);
-                }
-                if (P.fast_inner && d > steps[j].error) {
-                    falsify(P, j);
-                    return true;
+                if (d > dist.fo) {
+                    dist.fo = d, dist.ind_fo = static_cast<int>(j);
                 }
                 d = priv_ra_intersection_check_inner(inner_of(j), P);
                 // The program returns 0 for an intersection up to its accuracy.
                 if (d <= numerics::kLpDistanceZero) {
                     d = 0;
                 }
-                if (d < 0) {
-                    falsify(P, j);
-                    return true;
-                }
-                if (d < d_fi) {
-                    d_fi = d, ind_fi = static_cast<int>(j), poly_fi = &P;
+                if (d < dist.fi) {
+                    dist.fi = d, dist.ind_fi = static_cast<int>(j), poly_fi = &P;
                 }
             }
         }
-        return false;
     }
 
     /// The distances have nothing to refine by: the bound is scaled by 0.1, until these refinements
@@ -943,24 +877,42 @@ struct RaRun {
     void refine_by_distance() {
         double d;
         int ind;
-        if (-d_gi < d_fi) {
-            d = -d_gi;
-            ind = ind_gi;
+        if (-dist.gi < dist.fi) {
+            d = -dist.gi;
+            ind = dist.ind_gi;
         } else {
-            d = d_fi;
-            ind = ind_fi;
+            d = dist.fi;
+            ind = dist.ind_fi;
         }
         // an outer distance counts only where some step met the set (else it is -Inf)
-        if (ind_fo >= 0 && d_fo != 0 && d_fo < d) {
-            d = d_fo, ind = ind_fo;
+        if (dist.ind_fo >= 0 && dist.fo != 0 && dist.fo < d) {
+            d = dist.fo, ind = dist.ind_fo;
         }
-        if (ind_go >= 0 && d_go >= 0 && d_go < d) {
-            d = d_go, ind = ind_go;
+        if (dist.ind_go >= 0 && dist.go >= 0 && dist.go < d) {
+            d = dist.go, ind = dist.ind_go;
         }
         if (ind < 0) {
             CORA_FAIL(Error::special_error, "no step to refine the error bound by");
         }
         emax = std::max(0.1 * emax, std::min(d * emax / steps[std::size_t(ind)].error, 0.9 * emax));
+    }
+
+    /// The distances of the outer (Go, Fo) and inner (Gi, Fi) approximations to the sets G and F,
+    /// then a witness of a violation, or a smaller error bound.
+    void refine() {
+        const double before = emax;
+        const int factors = sound_refinements;
+        reset_distances();
+        if (!check_safe_sets()) {
+            check_unsafe_sets();
+            // else by a factor where only the flags are left, or by the closest distance
+            if (!witnessed() && !met_everywhere()) {
+                refine_by_distance();
+            }
+        }
+        if (trace) {
+            trace->searches.push_back({before, factors, steps, asked, dist, decided ? 0 : emax});
+        }
     }
 };
 
@@ -989,22 +941,8 @@ VerifyResult priv_verify_ra_zonotope(const LinearSys &sys, const Zonotope &R0, c
         if (run.verified_everywhere()) {
             continue;
         }
-        // e. distances of the outer (Go, Fo) and inner (Gi, Fi) approximations to the sets G and F
-        run.reset_distances();
-        // f. a safe or an unsafe set decides
-        if (run.check_safe_sets() || run.check_unsafe_sets()) {
-            continue;
-        }
-        // g. decided by the distances: a violation to witness
-        if (run.witnessed()) {
-            continue;
-        }
-        // h. the approximations meet the sets everywhere: verified where the flags are not yet
-        if (run.met_everywhere()) {
-            continue;
-        }
-        // i. otherwise the error bound is updated by the distance closest to being decided
-        run.refine_by_distance();
+        // e. the distances of its sets to the specifications: a witness or a smaller error bound
+        run.refine();
     }
     // 3. the verdict, with its statistics
     return run.res;

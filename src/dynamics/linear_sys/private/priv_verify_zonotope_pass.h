@@ -32,9 +32,9 @@
 //    [1] M. Wetzlinger et al. "Fully automated verification of linear systems using inner- and
 //        outer-approximations of reachable sets", IEEE TAC, 2023.
 
-// Authors:       Claude Opus 5.5
+// Authors:       Claude Opus 5.5, Claude Opus 5.6
 // Written:       19-November-2026
-// Last update:   22-December-2026
+// Last update:   27-December-2026
 // Reviewed:      ---
 
 // CORA authors: Niklas Kochdumper, Mark Wetzlinger
@@ -46,10 +46,11 @@
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "dynamics/linear_sys/private/priv_krylov.h"
+#include "dynamics/linear_sys/private/priv_reach_adaptive_sound.h"
 #include "dynamics/linear_sys/private/priv_verify_zonotope_step.h"
 
-#include <array>
 #include <cstddef>
+#include <limits>
 #include <optional>
 #include <vector>
 
@@ -108,14 +109,34 @@ struct VerifyZonoWitness {
     std::vector<double> b, beta;
 };
 
-/// What priv_verify_ra_zonotope passed to the sound pass, for the oracle tests: the specifications
-/// as it checks them, the grids of its passes, the cells still unverified after each pass, the
-/// witnesses it tried and the weight it gave (P empty if none).
+/// The largest distances of the outer and the inner approximations to the safe sets (go, gi) and
+/// the largest and the smallest one to the unsafe sets (fo, fi), each with its step, -1 for none.
+struct VerifyZonotopeDistances {
+    double go = -std::numeric_limits<double>::infinity(), gi = go, fo = go, fi = -go;
+    int ind_go = -1, ind_gi = -1, ind_fo = -1, ind_fi = -1;
+};
+
+/// The search after a pass that leaves cells open: the error bound and the refinements by a factor
+/// before, the steps, the cells asked for, the distances and the next error bound (0 for none).
+struct VerifyZonotopeSearch {
+    double error = 0;
+    int factors = 0;
+    std::vector<AdaptiveSoundStep> steps;
+    std::vector<std::vector<CellStretch>> asked;
+    VerifyZonotopeDistances distances;
+    double next = 0;
+};
+
+/// What priv_verify_ra_zonotope computed, for the oracle tests: the specifications as the sound
+/// pass checks them, the first error bound, the grids of its passes, the cells still unverified
+/// after each pass, the searches, the witnesses it tried and the weight it gave (P empty if none).
 struct VerifyZonotopeTrace {
     std::vector<VerifySpecSet> specs;
+    double first_error = 0;
     std::vector<std::vector<VerifyGridStep>> passes;
+    std::vector<VerifyZonotopeSearch> searches;
     /// per pass and specification, sorted stretches [first, end) of the 2^30 cells of the horizon
-    std::vector<std::vector<std::vector<std::array<int64_t, 2>>>> open;
+    std::vector<std::vector<std::vector<CellStretch>>> open;
     std::vector<VerifyZonoWitness> witnesses;
     LyapunovWeight weight;
     bool speed = false; ///< whether the curvature was bounded from the speed
