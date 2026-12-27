@@ -7,10 +7,14 @@
 //
 // Syntax:
 //           val = E.support_function(d);
+//           val = E.support_function(d, type);
 //
 // Inputs:
 //           E - ellipsoid of dimension n
 //           d - direction (..., n)
+//           type - which end of the values, optional:
+//             "upper" (default)   the largest value
+//             "lower"             the least value
 //
 // Outputs:
 //           val - the maximum (...)

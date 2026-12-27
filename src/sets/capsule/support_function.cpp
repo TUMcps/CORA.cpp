@@ -4,10 +4,14 @@
 //
 // Syntax:
 //           val = C.support_function(d);
+//           val = C.support_function(d, type);
 //
 // Inputs:
 //           C - a capsule of dimension n
 //           d - the direction (..., n)
+//           type - which end of the values, optional:
+//             "upper" (default)   the largest value
+//             "lower"             the least value
 //
 // Outputs:
 //           val - the largest value of d'x (...)

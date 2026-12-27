@@ -162,7 +162,12 @@ class ContSet {
     Tensor center() const;
 
     /// max_{x in S} d'x for a direction d (..., n); returns (...).
-    Tensor support_function(const Tensor &d) const;
+    /// type "lower" is the least value, min_{x in S} d'x.
+    Tensor support_function(const Tensor &d, const std::string &type = "upper") const;
+
+    /// The range of d'x over the set for a direction d (..., n): the interval (..., 1) from the
+    /// lower to the upper value, empty for the empty set.
+    Interval support_function_range(const Tensor &d) const;
 
     /// The interval enclosure of the set, the tightest one where the class can compute it.
     Interval interval() const;

@@ -9,10 +9,14 @@
 //
 // Syntax:
 //           rho = I.support_function(d);
+//           rho = I.support_function(d, type);
 //
 // Inputs:
 //           I - an interval of dimension n with bounds (batch..., n)
 //           d - the direction (..., n)
+//           type - which end of the values, optional:
+//             "upper" (default)   the largest value
+//             "lower"             the least value
 //
 // Outputs:
 //           rho - the value of the support function (...)

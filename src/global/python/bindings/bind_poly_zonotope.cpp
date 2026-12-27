@@ -211,6 +211,22 @@ auto aux_resolve(const PolyZonotope &P, const py::object &x,
 /// PolyZonotope `sum` for Python.
 auto aux_sum(const PolyZonotope &P, const std::vector<PolyZonotope> &list) { return P.sum(list); }
 
+/// PolyZonotope `support_function` for Python; None as the method: the bound of
+/// support_function(d).
+auto aux_support_function(const PolyZonotope &S, const py::object &d, const std::string &type,
+                          const std::optional<std::string> &method, int splits) {
+    const Tensor dir = point_of(d, "the direction");
+    return values(method ? S.support_function(dir, type, *method, splits)
+                         : S.support_function(dir, type));
+}
+
+/// PolyZonotope `support_function_range` for Python.
+Interval aux_support_function_range(const PolyZonotope &S, const py::object &d,
+                                    const std::optional<std::string> &method, int splits) {
+    const Tensor dir = point_of(d, "the direction");
+    return method ? S.support_function_range(dir, *method, splits) : S.support_function_range(dir);
+}
+
 } // namespace
 
 
@@ -382,7 +398,13 @@ void bind_poly_zonotope(py::module_ &m) {
         .def_static("stack", &PolyZonotope::stack, py::arg("sets"), docs::PolyZonotope_stack)
         .def("subs", &PolyZonotope::subs, py::arg("pZin"), py::arg("id") = py::none(),
              docs::PolyZonotope_subs)
-        .def("sum", &aux_sum, py::arg("list"), docs::PolyZonotope_sum);
+        .def("sum", &aux_sum, py::arg("list"), docs::PolyZonotope_sum)
+        .def("support_function", &aux_support_function, py::arg("d"), py::arg("type") = "upper",
+             py::arg("method") = py::none(), py::arg("splits") = 8,
+             docs::PolyZonotope_support_function)
+        .def("support_function_range", &aux_support_function_range, py::arg("d"),
+             py::arg("method") = py::none(), py::arg("splits") = 8,
+             docs::PolyZonotope_support_function_range);
 }
 
 // NOLINTEND(backend,clones)

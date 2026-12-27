@@ -6,9 +6,9 @@
 // vertices and interval compare what the oracle has (no center, no vertex, CORALean's crossed empty
 // interval) with what CORA.cpp has (shape (n, 0)).
 
-// Authors:       Claude Sonnet 5.5, Claude Opus 5.5
+// Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Claude Opus 5.6
 // Written:       03-November-2026
-// Last update:   19-November-2026
+// Last update:   27-December-2026
 // Reviewed:      ---
 
 // ORACLE: contSet/@emptySet/and_.m
@@ -209,6 +209,8 @@ int main() {
         "emptySet.supportFunc", each_dimension([](Random &rnd, int64_t n) {
             const Tensor dir = rnd.direction(n);
             check(EmptySet(n).support_function(dir), lean::EmptySet(n).support_function(dir));
+            check(EmptySet(n).support_function(dir, "lower").item(),
+                  -lean::EmptySet(n).support_function(-dir));
             const Tensor zero = dir.zeros_like();
             check(EmptySet(n).support_function(zero), lean::EmptySet(n).support_function(zero));
         }));

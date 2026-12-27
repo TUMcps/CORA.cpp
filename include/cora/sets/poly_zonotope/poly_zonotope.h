@@ -501,6 +501,18 @@ class PolyZonotope : public ContSet {
     /// centers add, the generators join over the union of the identifiers.
     PolyZonotope sum(const std::vector<PolyZonotope> &list) const;
 
+    using ContSet::support_function;
+    /// The largest ("upper") or least ("lower") value of d'x over the set for directions d (...,
+    /// n), bounded by the method "interval" (the zonotope, as support_function(d)), "split" (in
+    /// `splits` halvings), "bnb", "bnbAdv" or "bernstein" (the last three by a Taylor model).
+    Tensor support_function(const Tensor &d, const std::string &type, const std::string &method,
+                            int splits = 8) const;
+
+    using ContSet::support_function_range;
+    /// The interval (..., 1) of both bounds by the method.
+    Interval support_function_range(const Tensor &d, const std::string &method,
+                                    int splits = 8) const;
+
   protected:
     // Implementation of ContSet -------------------------------------------------------------------
 

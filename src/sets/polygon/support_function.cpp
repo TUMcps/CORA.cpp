@@ -7,10 +7,14 @@
 //
 // Syntax:
 //           rho = pgon.support_function(d);
+//           rho = pgon.support_function(d, type);
 //
 // Inputs:
 //           pgon - a polygon
 //           d - the direction (2)
+//           type - which end of the values, optional:
+//             "upper" (default)   the largest value
+//             "lower"             the least value
 //
 // Outputs:
 //           rho - the support function value, a number ()

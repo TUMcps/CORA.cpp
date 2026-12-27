@@ -324,6 +324,18 @@ class ConPolyZono : public ContSet {
     /// twice.
     std::pair<ConPolyZono, ConPolyZono> split_longest_gen() const;
 
+    using ContSet::support_function;
+    /// The largest ("upper") or least ("lower") value of d'x over the set for directions d (...,
+    /// n), bounded with the constraints by the method "conZonotope", "interval" or "split" (in
+    /// `splits` halvings).
+    Tensor support_function(const Tensor &d, const std::string &type, const std::string &method,
+                            int splits = 8) const;
+
+    using ContSet::support_function_range;
+    /// The interval (..., 1) of both bounds by the method; empty if the set is proved empty.
+    Interval support_function_range(const Tensor &d, const std::string &method,
+                                    int splits = 8) const;
+
     /// A set that contains the union of this set and S, a constrained polynomial zonotope or a set
     /// that converts to one.
     ConPolyZono unite(const ConPolyZono &S) const;

@@ -24,6 +24,7 @@
 
 #include "cora/global/tensor/tensor.h"
 #include "cora/sets/cont_set/cont_set.h"
+#include "cora/sets/interval/interval.h"
 #include "cora/sets/zonotope/zonotope.h"
 #include "sets/zonotope/zonotope_gradients.h"
 #include "testing.h"
@@ -93,6 +94,14 @@ int main() {
                 }
             }
             return out;
+        },
+        test::random_zonotope(3, 4));
+    // the least value and the range of a linear function, for two directions
+    test::gradcheck(
+        "support_function lower",
+        [&](const Inputs &x) {
+            const Interval I = S(zonotope(x)).support_function_range(M);
+            return Inputs{S(zonotope(x)).support_function(M, "lower"), I.inf(), I.sup()};
         },
         test::random_zonotope(3, 4));
     test::gradcheck(

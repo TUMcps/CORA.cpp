@@ -223,8 +223,13 @@ auto aux_generate_random(cora::Rng &rng, std::optional<int64_t> dimension,
 }
 
 /// ContSet `support_function` for Python.
-auto aux_cont_set_support_function(const ContSet &S, const py::object &d) {
-    return values(S.support_function(point_of(d, "the direction")));
+auto aux_cont_set_support_function(const ContSet &S, const py::object &d, const std::string &type) {
+    return values(S.support_function(point_of(d, "the direction"), type));
+}
+
+/// ContSet `support_function_range` for Python.
+auto aux_cont_set_support_function_range(const ContSet &S, const py::object &d) {
+    return S.support_function_range(point_of(d, "the direction"));
 }
 
 /// ContSet `rand_point` for Python.
@@ -422,7 +427,9 @@ void bind_cont_set(py::module_ &m) {
             "center", [](const ContSet &S) { return values(S.center()); }, docs::ContSet_center)
         .def_property_readonly("class_name", &ContSet::class_name, docs::ContSet_class_name)
         .def("support_function", &aux_cont_set_support_function, py::arg("d"),
-             docs::ContSet_support_function)
+             py::arg("type") = "upper", docs::ContSet_support_function)
+        .def("support_function_range", &aux_cont_set_support_function_range, py::arg("d"),
+             docs::ContSet_support_function_range)
         .def("interval", &ContSet::interval, docs::ContSet_interval)
         .def("rand_point", &aux_cont_set_rand_point, py::arg("num_samples") = 1,
              py::arg("type") = "standard", py::arg("rng") = py::none(),
