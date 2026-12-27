@@ -21,6 +21,7 @@
 #include "cora/global/rng.h"
 #include "cora/global/tensor/tensor.h"
 #include "cora/sets/con_zonotope/con_zonotope.h"
+#include "cora/sets/cont_set/cont_set.h"
 #include "cora/sets/mask.h"
 #include "cora/sets/polytope/polytope.h"
 #include "cora/sets/set.h"
@@ -125,7 +126,7 @@ void operations(Rng &rng, const std::string &b) {
     // x is in P - S exactly if x + s is in P for every vertex s of S
     const Polytope S(random(rng, {4, 2}) * 0.05);
     const Set difference = P.mink_diff(S);
-    const Polytope D = difference.as<Polytope>();
+    const Polytope &D = difference.as<Polytope>();
     const std::vector<double> s = S.V().data();
     for (int k = 0; k < 200; ++k) {
         const std::vector<double> x = rng.uniform(2, -3.5, 3.5);
