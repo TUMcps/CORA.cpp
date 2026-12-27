@@ -1,21 +1,22 @@
 // test_lean_output_models - runs and general output models of discrete-time systems vs CORALean
 //
 // simulate and general_output_model of LinearSysDT, LinearARX, NonlinearSysDT and NonlinearARX,
-// NonlinearARX::nonlinear_sys_dt and LinearSys::nonlinear_sys against the oracle's ops, bit for bit
-// at nearest: every state, output and coefficient of seeded systems, with and without inputs. The
-// oracle's boxes are points at nearest; both ends are compared. CORA.cpp stacks the oracle's
-// matrices (the window of an ARX model, the blocks of the past outputs): the test builds the same
-// stacks, without arithmetic.
+// LinearARX::reach, NonlinearARX::nonlinear_sys_dt and LinearSys::nonlinear_sys against the
+// oracle's ops, bit for bit at nearest: every state, output and coefficient of seeded systems, with
+// and without inputs. The oracle's boxes are points at nearest; both ends are compared. CORA.cpp
+// stacks the oracle's matrices (the window of an ARX model, the blocks of the past outputs): the
+// test builds the same stacks, without arithmetic.
 
 // Authors:       Claude Sonnet 5.6
 // Written:       24-December-2026
-// Last update:   25-December-2026
+// Last update:   27-December-2026
 // Reviewed:      ---
 
 // ORACLE: contDynamics/@linearSysDT/simulate.m
 // ORACLE: contDynamics/@linearSysDT/computeGO.m
 // ORACLE: contDynamics/@linearARX/simulate.m
 // ORACLE: contDynamics/@linearARX/computeGO.m
+// ORACLE: contDynamics/@linearARX/reach.m
 // ORACLE: contDynamics/@nonlinearSysDT/simulate.m
 // ORACLE: contDynamics/@nonlinearSysDT/computeGO.m
 // ORACLE: contDynamics/@nonlinearARX/simulate.m
@@ -352,6 +353,45 @@ void aux_linear_arx(oracle::Random &rnd, int64_t p, int64_t q, int64_t m) {
     // the nominal outputs are those of the run
     Numbers nominal = G.y->data();
     aux_check("linearARX G.y" + at, nominal, T.y()->data());
+
+    // the reachable sets: with and without sets of the inputs and of the noise, and an input
+    for (const int kind : {0, 1, 2, 3}) {
+        Json j = request("linearARX.reach");
+        ReachProblem<> problem;
+        problem.t_final = double(K - 1) * dt;
+        const auto set = [&](std::optional<cora::sets::Zonotope> &field, const std::string &name,
+                             int64_t dim, int64_t gens) {
+            field = cora::sets::Zonotope(rnd.point(dim), rnd.matrix(gens, dim) * 0.25);
+            j.set(name, lean::Zonotope(*field).to_json());
+        };
+        set(problem.initial_set, "Y0", p * q, p * q + 1);
+        if (kind != 0) {
+            set(problem.input_set, "U", m, 2);
+        }
+        if (kind >= 2) {
+            set(problem.noise_set, "V", q, 1);
+            problem.input = rnd.matrix(K, m);
+            j.set("u", aux_matrix(*problem.input));
+        }
+        if (kind == 3) {
+            // one input for all time points
+            const Tensor one = rnd.point(m);
+            problem.input = one;
+            j.set("u", aux_matrix(one.expand_dims(0).broadcast_to(Shape{K, m})));
+        }
+        // every set of the run
+        const ReachSet<> R = sys.reach(problem);
+        const Json sets = cora::lean::call(j);
+        test::check(R.time_point.size() == sets.at("Y").size(), "linearARX reach length" + at);
+        for (std::size_t k = 0; k < R.time_point.size(); ++k) {
+            const std::string what =
+                "linearARX reach" + at + " kind " + std::to_string(kind) + " k" + std::to_string(k);
+            test::check(
+                oracle::agree(what, R.time_point[k],
+                              lean::Zonotope::from_json(cora::lean::dtype(), sets.at("Y")[k])),
+                what);
+        }
+    }
 }
 
 void aux_linear_nonlinear_sys(oracle::Random &rnd, int64_t n) {
