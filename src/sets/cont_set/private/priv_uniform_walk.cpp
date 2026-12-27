@@ -189,7 +189,13 @@ Vec aux_next(const WalkBody &body, const std::string &type, const Vec &x, Rng &r
     if (type == "uniform:hitAndRun") {
         return aux_hit_and_run(body, x, rng);
     }
-    return type == "uniform:ballWalk" ? aux_ball(body, x, rng) : aux_billiard(body, x, rng);
+    if (type == "uniform:ballWalk") {
+        return aux_ball(body, x, rng);
+    }
+    if (type == "uniform:billiardWalk") {
+        return aux_billiard(body, x, rng);
+    }
+    CORA_FAIL(Error::wrong_value, "unknown type '" + type + "'");
 }
 
 } // namespace
