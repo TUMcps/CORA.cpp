@@ -304,6 +304,25 @@ struct, as CORA separates `params` from `options`.
   `HybridAutomaton::reach` and the runs of `HybridAutomaton::simulate` (`priv_reach_queue`,
   `priv_simulate_runs`), not a copy of them.
 
+**SpaceEx models are read and written as systems.** `spaceex2cora` (`dynamics/spaceex/`) reads an
+xml file and returns the finished system, where CORA writes a MATLAB file: a `LinearSys`, a
+`NonlinearSys`, a `HybridAutomaton` or a `ParallelHybridAutomaton` (`parallel = false`: its product),
+in a `SpaceExModel` with the names of the variables and, from a cfg file, the initial set, the
+forbidden states as specifications of `reach`, and the time horizon. `cora2spaceex` writes such a
+system.
+- A file with an error raises `converterIssue` with the file and the line. A document type (entities),
+  vector parameters, alternatives (`|`) and ranges in flows raise `notSupported`.
+- The system is right by itself: a linear flow with an offset c is a `HybridAutomaton` with one
+  `Location`, since a `LinearSys` has no c. Outputs y = g(x, u) of a continuous system stand in
+  `SpaceExModel::output`; its sets and the forbidden states are those of the states x.
+- Without an invariant a run may stay in a location, as in SpaceEx. CORA makes its jumps happen as
+  soon as their guards hold, which leaves out runs of the model: `urgent = true` does the same. A
+  loop of jumps whose guards keep holding has no end without an invariant, and `reach` follows it.
+- Components read each other's outputs: `Location::with_output` gives a location the outputs
+  y = g(x, u) where `C x` of its linear system is not enough.
+- `examples/cpp/example_spaceex_reach_01_bouncing_ball.cpp` loads a model and computes its reachable
+  set, `examples/python/example_spaceex_reach_01_bouncing_ball.py` does the same in Python.
+
 **Sets are immutable values.**
 - An operation returns a new set, and the members are private behind accessors (`center()`,
   `generators()`), so a set cannot be changed after its checks.

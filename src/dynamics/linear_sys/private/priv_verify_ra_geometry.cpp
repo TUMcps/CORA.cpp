@@ -6,9 +6,9 @@
 //    [1] M. Wetzlinger et al. "Fully automated verification of linear systems using inner- and
 //        outer-approximations of reachable sets", IEEE TAC, 2023.
 
-// Authors:       Claude Opus 5.5
+// Authors:       Claude Opus 5.5, Claude Opus 5.6
 // Written:       25-December-2026
-// Last update:   ---
+// Last update:   27-December-2026
 // Reviewed:      ---
 
 // CORA authors: Niklas Kochdumper, Mark Wetzlinger
@@ -17,7 +17,6 @@
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "dynamics/linear_sys/private/priv_verify_ra_geometry.h"
-#include "cora/global/error.h"
 #include "cora/global/linprog.h"
 #include "cora/global/tensor/tolerance.h"
 #include "dynamics/linear_sys/private/priv_verify.h"
@@ -29,7 +28,6 @@
 #include <functional>
 #include <limits>
 #include <optional>
-#include <utility>
 #include <vector>
 
 namespace cora::dynamics {
@@ -165,17 +163,6 @@ std::optional<double> aux_hull_end(LinProg lp, const ZHost &Z, int d, double s) 
     return s > 0 ? Z.c[d] + r.fval : Z.c[d] - r.fval;
 }
 
-/// The points of the polytope as a program with free variables.
-LinProg aux_point_program(const Poly &P) {
-    LinProg lp;
-    lp.n = P.dim;
-    lp.Aineq = P.A;
-    lp.bineq = P.b;
-    lp.lb.assign(P.dim, -kInf);
-    lp.ub.assign(P.dim, kInf);
-    return lp;
-}
-
 /// The programs over the generator factors of Z for its points in the polytope.
 LinProg aux_factor_program(const ZHost &Z, const Poly &P) {
     LinProg base;
@@ -203,111 +190,6 @@ bool aux_separated(const ZHost &Z, const Poly &F) {
         }
     }
     return false;
-}
-
-/// Whether the interval hull of the zonotope misses the one of the bounded polytope F.
-bool aux_hulls_apart(const ZHost &Z, const Poly &F) {
-    for (int d = 0; d < Z.n; ++d) {
-        double rad = 0;
-        for (int j = 0; j < Z.m; ++j) {
-            rad += std::abs(Z.G[d * Z.m + j]);
-        }
-        if (Z.c[d] - rad > F.hi[d] || Z.c[d] + rad < F.lo[d]) {
-            return true;
-        }
-    }
-    return false;
-}
-
-/// min of s x_d over the polytope of lp; none if unbounded. Raises for an empty polytope.
-std::optional<double> aux_least(LinProg &lp, int d, double s) {
-    lp.f.assign(lp.n, 0.0);
-    lp.f[d] = s;
-    const LinProgResult r = linprog(lp, false);
-    if (r.status == LinProgResult::Status::unbounded) {
-        return std::nullopt;
-    }
-    if (r.status == LinProgResult::Status::infeasible) {
-        CORA_FAIL(Error::wrong_value, "an unsafe set is empty");
-    }
-    return r.fval;
-}
-
-/// The distance of p to the vertex of the violated halfspaces, dim of them: C_ind v = d_ind by
-/// Gauss elimination.
-double aux_vertex_distance(const Poly &P, const std::vector<int> &violated,
-                           const std::vector<double> &p) {
-    const int n = P.dim;
-    std::vector<std::vector<double>> M(n, std::vector<double>(n + 1));
-    for (int r = 0; r < n; ++r) {
-        for (int c = 0; c < n; ++c) {
-            M[r][c] = P.A[violated[r] * n + c];
-        }
-        M[r][n] = P.b[violated[r]];
-    }
-    for (int c = 0; c < n; ++c) {
-        int piv = c;
-        for (int r = c + 1; r < n; ++r) {
-            if (std::abs(M[r][c]) > std::abs(M[piv][c])) {
-                piv = r;
-            }
-        }
-        std::swap(M[c], M[piv]);
-        for (int r = c + 1; r < n; ++r) {
-            const double f = M[r][c] / M[c][c];
-            for (int k = c; k <= n; ++k) {
-                M[r][k] -= f * M[c][k];
-            }
-        }
-    }
-    // back substitution, then the distance to the point p
-    std::vector<double> v(n);
-    for (int r = n - 1; r >= 0; --r) {
-        double s = M[r][n];
-        for (int c = r + 1; c < n; ++c) {
-            s -= M[r][c] * v[c];
-        }
-        v[r] = s / M[r][r];
-    }
-    double s = 0;
-    for (int i = 0; i < n; ++i) {
-        s += (v[i] - p[i]) * (v[i] - p[i]);
-    }
-    return std::sqrt(s);
-}
-
-/// The 1-norm distance of p to the polytope by a program over x, u and w with x + u - w = p; NaN
-/// without one.
-double aux_program_distance(const Poly &P, const std::vector<double> &p) {
-    const int n = P.dim;
-    LinProg lp;
-    lp.n = 3 * n;
-    lp.f.assign(lp.n, 0.0);
-    for (int i = n; i < 3 * n; ++i) {
-        lp.f[i] = 1.0;
-    }
-    lp.lb.assign(lp.n, 0.0);
-    for (int i = 0; i < n; ++i) {
-        lp.lb[i] = -kInf;
-    }
-    lp.ub.assign(lp.n, kInf);
-    // the rows of the polytope bound x, then x + u - w = p
-    for (int i = 0; i < P.rows; ++i) {
-        std::vector<double> row(lp.n, 0.0);
-        for (int k = 0; k < n; ++k) {
-            row[k] = P.A[i * n + k];
-        }
-        lp.Aineq.insert(lp.Aineq.end(), row.begin(), row.end());
-        lp.bineq.push_back(P.b[i]);
-    }
-    for (int i = 0; i < n; ++i) {
-        std::vector<double> row(lp.n, 0.0);
-        row[i] = 1.0, row[n + i] = 1.0, row[2 * n + i] = -1.0;
-        lp.Aeq.insert(lp.Aeq.end(), row.begin(), row.end());
-        lp.beq.push_back(p[i]);
-    }
-    const LinProgResult r = linprog(lp, false);
-    return r.status == LinProgResult::Status::optimal ? r.fval : kNaN;
 }
 
 } // namespace
@@ -453,11 +335,10 @@ double priv_ra_distance_intersection_zono(const ZHost &Z, const Poly &P) {
     return 2 * std::sqrt(s);
 }
 
-/// A quick hierarchical test whether a zonotope intersects the unsafe set: a separating
-/// halfspace, then the interval hulls, then the linear program.
+/// Whether a zonotope intersects the unsafe set: a separating halfspace, then the linear program.
 bool priv_ra_intersection_check_fast(const ZHost &Z, const Poly &F) {
-    // 1. a row that separates, or the hulls of a bounded polytope apart
-    if (aux_separated(Z, F) || (F.is_bounded && aux_hulls_apart(Z, F))) {
+    // 1. a row that separates
+    if (aux_separated(Z, F)) {
         return false;
     }
     // 2. the linear program: distance 0 up to the solver's accuracy
@@ -491,25 +372,17 @@ Poly priv_ra_polytope(const std::vector<SpecRow> &halfspaces, int64_t p, double 
     return P;
 }
 
-/// The interval hull of the polytope by 2p linear programs; false if it is unbounded.
-bool priv_ra_polytope_hull(Poly &P) {
-    // 1. a program over the points of the polytope
-    LinProg lp = aux_point_program(P);
-    // 2. the bounds
-    P.lo.assign(P.dim, 0.0);
-    P.hi.assign(P.dim, 0.0);
-    // 3. the smallest and largest value of every axis
-    for (int d = 0; d < P.dim; ++d) {
-        for (double s : {1.0, -1.0}) {
-            const std::optional<double> least = aux_least(lp, d, s);
-            if (!least) {
-                return false;
-            }
-            (s > 0 ? P.lo[d] : P.hi[d]) = s * *least;
-        }
-    }
-    // 4. bounded
-    return true;
+/// Whether no point is in the polytope, by a program without a cost.
+bool priv_ra_is_empty(const Poly &P) {
+    // 1. the rows
+    LinProg lp;
+    lp.n = P.dim;
+    lp.Aineq = P.A, lp.bineq = P.b;
+    // 2. free variables
+    lp.lb.assign(P.dim, -kInf);
+    lp.ub.assign(P.dim, kInf);
+    // 3. empty without a feasible point
+    return linprog(lp, false).status == LinProgResult::Status::infeasible;
 }
 
 
@@ -539,44 +412,25 @@ double priv_ra_distance_to_boundary(const Poly &P, const std::vector<double> &y)
     return est;
 }
 
-/// Summed over the coordinates outside [lo, hi]: the bound that p passed minus p (negative above,
-/// positive below; 0 inside).
-double priv_ra_distance_interval_point(const Poly &P, const std::vector<double> &p) {
-    // 1. no axis yet
-    double d = 0;
-    // 2. the passed bound minus p on every axis outside
-    for (int i = 0; i < P.dim; ++i) {
-        if (p[i] > P.hi[i]) {
-            d += P.hi[i] - p[i];
-        } else if (p[i] < P.lo[i]) {
-            d += P.lo[i] - p[i];
-        }
+/// By how much a point exceeds the rows of P, summed: the distance to the plane if it is one row,
+/// the distance in the 1-norm if P is a box.
+double priv_ra_distance_violated(const Poly &P, const std::vector<double> &y) {
+    // 1. no row yet
+    double est = 0;
+    // 2. the rows that are exceeded
+    for (int r = 0; r < P.rows; ++r) {
+        est += std::max(0.0, priv_ra_row_dot(P, r, y) - P.b[r]);
     }
     // 3. the sum
-    return d;
+    return est;
 }
 
-/// The distance of the point p to the polytope: to the halfspace if only one is violated, to
-/// the vertex of the violated halfspaces if there are dim of them, else the 1-norm by a program.
-double priv_ra_distance_poly_point(const Poly &P, const std::vector<double> &p) {
-    // 1. no violated row yet
-    std::vector<int> violated;
-    double offset = 0;
-    // 2. the violated rows and by how much
-    for (int i = 0; i < P.rows; ++i) {
-        const double v = priv_ra_row_dot(P, i, p) - P.b[i];
-        if (v > 0) {
-            violated.push_back(i);
-            offset = v;
-        }
-    }
-    // 3. one: the distance to its plane
-    if (violated.size() == 1) {
-        return offset;
-    }
-    // 4. as many as dimensions: the distance to their vertex, else by a program
-    return static_cast<int>(violated.size()) == P.dim ? aux_vertex_distance(P, violated, p)
-                                                      : aux_program_distance(P, p);
+/// How far a point is from leaving or reaching P: the nearest plane from inside, the
+/// excess over the rows from outside.
+double priv_ra_distance_point(const Poly &P, const std::vector<double> &y) {
+    // 1. inside or outside
+    return priv_ra_contains(P, y) ? priv_ra_distance_to_boundary(P, y)
+                                  : priv_ra_distance_violated(P, y);
 }
 
 

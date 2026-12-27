@@ -143,6 +143,9 @@ coverage tables count them separately; a method that a source tags cannot be lis
 | `contDynamics/linearSys/full` | a storage conversion: a LinearSys holds A dense or as a SparseMatrix from its construction (the constructor of the other form), and B and C are dense tensors, so no operation converts the matrices |
 | `contDynamics/linearSys/sparse` | a storage conversion: see `contDynamics/linearSys/full`; build the system from a SparseMatrix to get a sparse A |
 | `contDynamics/linearSys/priv_checkSpecification` | CORA's reach checks the specification after every step and stops at the first violation; CORA.cpp's reach has no specification option, the specification is checked on the finished sets by `Specification::check`, and `verify` decides it |
+| `others/spaceex2cora/replaceImagVarnames` | MATLAB reads the names i and j as the imaginary unit; the formula parser of CORA.cpp has no complex numbers, so a variable may have these names |
+| `others/spaceex2cora/printDynamicsFile` | writes a MATLAB file with a nonlinear function: spaceex2cora returns the finished system and generates no file |
+| `others/spaceex2cora/printMatrixConverter` | prints a matrix as MATLAB code for the generated file: spaceex2cora generates no file |
 
 ## Not comparable with CORALean
 

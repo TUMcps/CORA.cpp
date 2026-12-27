@@ -49,12 +49,21 @@ priv_gather_transitions(const ParallelHybridAutomaton &PHA, const std::vector<in
                         const std::string &label, const LabelOccurrences &occurrences);
 
 /// The outputs of the components in the location tuple on the joint state: C (p_k, N) of a linear
-/// flow with an output matrix, else the states of the component.
+/// flow with an output matrix, else the states of the component; 0 where the location has an
+/// output g(x, u) of its own (priv_output_exprs has it).
 std::vector<Tensor> priv_outputs(const ParallelHybridAutomaton &PHA,
                                  const std::vector<int64_t> &locations);
 
-/// The same outputs as expressions of the joint state (the variables 0..N-1).
-std::vector<std::vector<tensor::Expr>> priv_output_exprs(const std::vector<Tensor> &outputs);
+/// The same outputs as expressions of the joint state (the variables 0..N-1) and, where a location
+/// has an output g(x, u), of the global inputs (from N on). An output that depends on itself
+/// through the inputs is refused.
+std::vector<std::vector<tensor::Expr>> priv_output_exprs(const ParallelHybridAutomaton &PHA,
+                                                         const std::vector<int64_t> &locations,
+                                                         const std::vector<Tensor> &outputs);
+
+/// Whether the location of component k in the tuple has an output g(x, u) of its own.
+bool priv_has_output(const ParallelHybridAutomaton &PHA, const std::vector<int64_t> &locations,
+                     std::size_t k);
 
 /// The location products built so far, by location index.
 using ProductCache = std::map<int64_t, Location>;

@@ -33,6 +33,7 @@
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
+#include "cora/dynamics/hybrid_automaton/input_bind.h"
 #include "cora/dynamics/hybrid_automaton/linear_reset/linear_reset.h"
 #include "cora/dynamics/hybrid_automaton/location/location.h"
 #include "cora/dynamics/hybrid_automaton/transition/transition.h"
@@ -87,6 +88,28 @@ Transition aux_lift(const Context &ctx, std::size_t i, const Transition &t) {
     return t.lift(ctx.N, ctx.M, ctx.PHA.state_binds()[i], input_bind, false);
 }
 
+/// Whether the linear reset of the slots reads an output g(x, u) of a location.
+bool aux_reads_output(const Context &ctx, const LinearReset &r) {
+    if (!r.B()) {
+        return false;
+    }
+    const std::vector<double> B = r.B()->data();
+    int64_t slot = 0;
+    for (const std::vector<InputBind> &binds : ctx.PHA.input_binds()) {
+        for (const InputBind &b : binds) {
+            const bool own =
+                !b.is_global() && priv_has_output(ctx.PHA, ctx.locations, std::size_t(b.component));
+            for (int64_t i = 0; own && i < ctx.N; ++i) {
+                if (B[std::size_t(i * ctx.M + slot)] != 0.0) {
+                    return true;
+                }
+            }
+            ++slot;
+        }
+    }
+    return false;
+}
+
 /// The joint transition of the participants (component, transition): synchronized, the states of
 /// the others kept, to the tuple of the targets, its reset resolved.
 Transition aux_joint(const Context &ctx,
@@ -112,6 +135,9 @@ Transition aux_joint(const Context &ctx,
     Reset resolved = std::visit(
         [&](const auto &r) -> Reset {
             if constexpr (std::is_same_v<std::decay_t<decltype(r)>, LinearReset>) {
+                if (aux_reads_output(ctx, r)) {
+                    return r.nonlinear_reset().resolve(ctx.exprs, ctx.PHA.input_binds());
+                }
                 return r.resolve(ctx.outputs, ctx.PHA.input_binds());
             } else {
                 return r.resolve(ctx.exprs, ctx.PHA.input_binds());
@@ -189,8 +215,13 @@ ParallelHybridAutomaton::merge_transition_sets(const std::vector<int64_t> &locat
     const std::vector<int64_t> offsets = priv_slot_offsets(input_binds_);
     const std::vector<Tensor> outputs = priv_outputs(*this, locations);
     // 2. what the transitions share
-    const Context ctx{
-        *this, locations, dim(), offsets.back(), offsets, outputs, priv_output_exprs(outputs)};
+    const Context ctx{*this,
+                      locations,
+                      dim(),
+                      offsets.back(),
+                      offsets,
+                      outputs,
+                      priv_output_exprs(*this, locations, outputs)};
     // 3. the transitions without label, each alone
     std::vector<Transition> out;
     aux_unlabeled(ctx, out);

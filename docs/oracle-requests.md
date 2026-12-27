@@ -124,8 +124,12 @@ from the exponents in the trace: no op changes, and that its outputs are those o
 every sound dtype (`reachAdaptiveSoundFloat_outer`), and `verify` with `alg::ReachAvoidZonotope`
 (`priv_reach_adaptive_sound.cpp`) runs it at nearest. `test_lean_linear_sys_reach_adaptive_sound`
 compares every step, bit for bit: its cells, step size, budget, errors and both sets, on the fixtures
-12700 to 12707, random systems and degenerate ones. The error bound of each run and the Lyapunov
-weight that is tried are CORA.cpp's tuning.
+12700 to 12707, random systems and degenerate ones. The Lyapunov weight that is tried is CORA.cpp's
+tuning. The search between the runs is CORALean's too, bit for bit
+(`test_lean_linear_sys_verify_zonotope_search`): `linearSys.verifyZonotopeInitError` is the first
+error bound, `verifyZonotopeRefine` the distances of a run's sets and the next bound,
+`verifyZonotopeWitnesses` the candidates of a violation. `verifyZonotopeDistance` has the distances
+one by one, with checked bounds of their linear programs. The verdict is sound for any choice.
 
 ### The sound steps of `alg::Standard` (CORA.cpp#641)
 

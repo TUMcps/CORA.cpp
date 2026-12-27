@@ -5,7 +5,7 @@
 
 # Authors:       Claude Sonnet 5.5
 # Written:       30-September-2026
-# Last update:   ---
+# Last update:   27-December-2026
 # Reviewed:      ---
 
 # -----------------------------------------  BEGIN CODE  ----------------------------------------- #
@@ -25,7 +25,7 @@ function(cora_oracle_command out)
     set(directory "${CMAKE_BINARY_DIR}/coralean/${CORALEAN_VERSION}")
     set(archive "${directory}/${CORALEAN_ARCHIVE}")
     # a failed transfer is tried again: the last one with the hash, which ends the configuration
-    foreach(wait 5 20)
+    foreach(wait 5 20 60 180)
       if(NOT EXISTS "${archive}")
         file(DOWNLOAD "${CORALEAN_URL}/${CORALEAN_ARCHIVE}" "${archive}" STATUS result SHOW_PROGRESS)
         list(GET result 0 status)
