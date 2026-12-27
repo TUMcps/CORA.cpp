@@ -185,7 +185,7 @@ Definitions aux_definitions(std::vector<Condition> &invariant,
             if (variables.contains(c.bare)) {
                 candidates.push_back(c.bare);
             }
-            candidates.insert(candidates.end(), variables.begin(), variables.end());
+            std::ranges::copy(variables, std::back_inserter(candidates));
         }
         std::optional<std::pair<int, Expr>> found;
         for (const int v : candidates) {
