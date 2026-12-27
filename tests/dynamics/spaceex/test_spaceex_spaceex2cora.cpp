@@ -174,13 +174,12 @@ void linear() {
         convert(component("c", params({"i", "j", "I", "k"}) +
                                    location(1, "i' == -(3*i - j)/4 + sin(0)*j && j' = 2*(I + 1) & ",
                                             "k == i + 2*j")));
-    const Location &loc = std::get<HybridAutomaton>(m.system).locations().at(0);
-    const auto &sys = std::get<LinearSys>(loc.flow());
+    const auto &sys = std::get<LinearSys>(m.system);
     check(m.states == std::vector<std::string>{"i", "j"} &&
               m.inputs == std::vector<std::string>{"I"},
           "states and inputs by the flow");
     check(close(sys.A(), {-0.75, 0.25, 0, 0}) && close(*sys.B(), {0, 2}), "A and B");
-    check(loc.transitions().empty() && close(loc.c(), {0, 2}), "the location holds the offset c");
+    check(close(*sys.c(), {0, 2}) && !sys.D() && !sys.k(), "the offset c");
     check(m.components[0].outputs == std::vector<std::string>{"k"} && sys.C() &&
               close(*sys.C(), {1, 2}),
           "the output k == i + 2 j");

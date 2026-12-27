@@ -3,9 +3,8 @@
 // SpaceEx keeps a model as a network of hybrid automata in an xml file, and the initial states,
 // the forbidden states and the time horizon in a cfg file. spaceex2cora returns the finished
 // system: a LinearSys or NonlinearSys if there is one location without transitions, a
-// HybridAutomaton for one component (also for x' = A x + B u + c, whose c a Location holds), a
-// ParallelHybridAutomaton for several; the names of the file stand beside it. cora2spaceex writes
-// any of them.
+// HybridAutomaton for one component, a ParallelHybridAutomaton for several; the names of the file
+// stand beside it. cora2spaceex writes any of them.
 //
 // Syntax:
 //           SpaceExModel model = spaceex2cora("bball.xml");
@@ -70,12 +69,11 @@ struct SpaceExComponent {
 struct SpaceExModel {
     /// The name of the model.
     std::string name;
-    /// The system, complete by itself but for `output`. A linear one with an offset c is an
-    /// automaton of one location. Its sets, runs and checks are those of the states x, as are
-    /// `specs`.
+    /// The system, complete by itself but for `output`. A LinearSys has the affine outputs of the
+    /// file, but none beside `specs`, which are sets of the states x.
     SpaceExSystem system;
-    /// The outputs y = g(x, u) of a LinearSys or NonlinearSys, on the variables x and then u, which
-    /// `system` does not compute (it has no C); the locations of an automaton hold theirs.
+    /// The outputs y = g(x, u) of a LinearSys or NonlinearSys, on the variables x and then u; the
+    /// locations of an automaton hold theirs.
     std::vector<tensor::Expr> output = {};
     /// The names of the states of the whole system.
     std::vector<std::string> states = {};
@@ -100,8 +98,7 @@ struct SpaceExModel {
 
 /// The model of a SpaceEx file: the component `root_id` (default: that of the cfg file, else the
 /// last one) as parallel automata, or with parallel = false as one flat automaton (their product).
-/// Without an invariant a run may stay (SpaceEx); urgent = true: it jumps once a guard holds
-/// (CORA).
+/// Without an invariant a run may stay; urgent = true: it jumps once a guard holds.
 SpaceExModel spaceex2cora(const std::string &xml_file, bool parallel = true,
                           const std::string &root_id = "", const std::string &cfg_file = "",
                           const std::string &name = "", bool urgent = false);

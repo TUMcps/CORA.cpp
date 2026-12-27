@@ -321,9 +321,10 @@ forbidden states as specifications of `reach`, and the time horizon. `cora2space
 system.
 - A file with an error raises `converterIssue` with the file and the line. A document type (entities),
   vector parameters, alternatives (`|`) and ranges in flows raise `notSupported`.
-- The system is right by itself: a linear flow with an offset c is a `HybridAutomaton` with one
-  `Location`, since a `LinearSys` has no c. Outputs y = g(x, u) of a continuous system stand in
-  `SpaceExModel::output`; its sets and the forbidden states are those of the states x.
+- The system is right by itself: a `LinearSys` holds its offset c and its affine outputs
+  y = C x + D u + k. The forbidden states of a cfg file are sets of the states x, while `verify` reads
+  a specification on y, so with them the system has no outputs. `SpaceExModel::output` has the
+  outputs of a continuous system in every case.
 - Without an invariant a run may stay in a location, as in SpaceEx. CORA makes its jumps happen as
   soon as their guards hold, which leaves out runs of the model: `urgent = true` does the same. A
   loop of jumps whose guards keep holding has no end without an invariant, and `reach` follows it.

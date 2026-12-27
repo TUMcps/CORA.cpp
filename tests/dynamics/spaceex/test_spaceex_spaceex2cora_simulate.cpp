@@ -14,12 +14,12 @@
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/dynamics/dynamics/cont_dynamics.h"
-#include "cora/dynamics/hybrid_automaton/algorithms/hybrid_standard.h"
 #include "cora/dynamics/hybrid_automaton/hybrid_automaton.h"
 #include "cora/dynamics/hybrid_automaton/linear_reset/linear_reset.h"
 #include "cora/dynamics/hybrid_automaton/location/location.h"
 #include "cora/dynamics/hybrid_automaton/transition/transition.h"
 #include "cora/dynamics/linear_sys/algorithms/reach_avoid_zonotope.h"
+#include "cora/dynamics/linear_sys/algorithms/standard.h"
 #include "cora/dynamics/linear_sys/linear_sys.h"
 #include "cora/dynamics/nonlinear_sys/nonlinear_sys.h"
 #include "cora/dynamics/parallel_hybrid_automaton/parallel_hybrid_automaton.h"
@@ -30,7 +30,6 @@
 #include "cora/global/message.h"
 #include "cora/global/tensor/tensor.h"
 #include "cora/sets/polytope/polytope.h"
-#include "cora/sets/set.h"
 #include "cora/sets/zonotope/zonotope.h"
 #include "cora/specification/specification.h"
 #include "spaceex_testing.h"
@@ -77,24 +76,23 @@ void offset() {
                       "local=\"false\"/><location id=\"1\"><flow>x' == -x + 1</flow></location>"
                       "</component></sspaceex>");
     const SpaceExModel model = spaceex2cora(file.path());
-    const auto &system = std::get<HybridAutomaton>(model.system);
+    const auto &system = std::get<LinearSys>(model.system);
     const Zonotope X0(vec({0.05}), Tensor::from_data({0.05}, {1, 1}));
-    alg::HybridStandard settings;
-    settings.time_step = {0.1};
-    const HybridReachSet R = system.reach({.initial_set = X0, .t_final = 2}, settings);
-    const std::vector<Set> &sets = R.branches.at(0).time_interval;
-    check(R.branches.size() == 1 && sets.size() == 20, "one stay over the horizon");
+    const std::vector<Zonotope> sets =
+        system.reach({.initial_set = X0, .t_final = 2}, alg::Standard{.time_step = 0.1})
+            .time_interval;
+    check(sets.size() == 20, "a set per step");
     for (std::size_t k = 0; k < sets.size(); ++k) {
         for (const double x0 : {0.0, 0.1}) {
             const double t = 0.1 * (double(k) + 0.5);
-            check(sets[k].as<Zonotope>().contains(vec({1 + (x0 - 1) * std::exp(-t)})).all(),
-                  "the solution");
+            check(sets[k].contains(vec({1 + (x0 - 1) * std::exp(-t)})).all(), "the solution");
         }
-        check(sets[k].as<Zonotope>().interval().sup().data()[0] < 1.01, "a tight set");
+        check(sets[k].interval().sup().data()[0] < 1.01, "a tight set");
     }
 }
 
-/// A forbidden set of a model with an output y = 10 x is checked on the state x.
+/// A forbidden set of a model with an output y = 10 x is checked on the state x: the system has no
+/// output then, else it has.
 void forbidden_states_with_output() {
     const test::TempFile xml(
         "output.xml", "<sspaceex><component id=\"c\"><param name=\"x\" type=\"real\" "
@@ -107,6 +105,8 @@ void forbidden_states_with_output() {
     const auto &system = std::get<LinearSys>(model.system);
     check(!system.C() && model.output.size() == 1 && close(model.output[0].eval({2}), 20.0),
           "the output stands beside the system");
+    check(close(*std::get<LinearSys>(spaceex2cora(xml.path()).system).C(), {10}),
+          "without forbidden states the system has it");
     const ReachProblem<Zonotope> problem{.initial_set = Zonotope(*model.initial_set),
                                          .input_set = Zonotope(vec({0}), Tensor::zeros({0, 1})),
                                          .t_final = *model.t_final};

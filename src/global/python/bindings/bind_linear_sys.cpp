@@ -398,16 +398,16 @@ void bind_linear_sys(py::module_ &m) {
         .def_readonly("n_const_inp", &FalsifyResult::n_const_inp, docs::FalsifyResult_n_const_inp)
         .def_readonly("run", &FalsifyResult::run, docs::FalsifyResult_run);
     py::class_<LinearSys, ContDynamics> cls(m, "LinearSys", docs::LinearSys);
-    canonical.def_readonly("sys", &CanonicalForm::sys, docs::CanonicalForm_sys);
+    canonical.def_readonly("sys", &CanonicalForm::sys, "The system with B = I");
 
 
     // Construction --------------------------------------------------------------------------------
 
     cls.def(
         py::init(&aux_from_matrices), py::arg("A"), py::arg("B") = py::none(),
-        py::arg("C") = py::none(), py::arg("custom_backward") = false, py::kw_only(),
-        py::arg("c") = py::none(), py::arg("D") = py::none(), py::arg("k") = py::none(),
-        py::arg("E") = py::none(), py::arg("F") = py::none(),
+        py::arg("C") = py::none(), py::arg("custom_backward") = false, py::arg("c") = py::none(),
+        py::arg("D") = py::none(), py::arg("k") = py::none(), py::arg("E") = py::none(),
+        py::arg("F") = py::none(),
         docs::
             LinearSys_LinearSys_Tensor_optionalTensor_optionalTensor_optionalTensor_optionalTensor_optionalTensor_optionalTensor_optionalTensor);
 

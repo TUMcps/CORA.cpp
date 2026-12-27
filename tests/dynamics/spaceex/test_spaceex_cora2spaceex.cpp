@@ -210,6 +210,17 @@ void linear_systems() {
         const auto back = std::get<LinearSys>(spaceex2cora(file.path()).system);
         check(back.A().data() == A.data(), "A digit for digit");
     }
+    // every term that a file can hold is a term of the system that comes back
+    const LinearSys full(matrix(rng, 2, 2), matrix(rng, 2, 1), vector(rng, 2), matrix(rng, 1, 2),
+                         matrix(rng, 1, 1), vector(rng, 1));
+    const test::TempFile file("full.xml");
+    cora2spaceex(full, file.path());
+    check(std::get<LinearSys>(spaceex2cora(file.path()).system) == full, "c, C, D and k");
+    const Tensor A = Tensor::eye(1);
+    const LinearSys disturbed(A, A, std::nullopt, std::nullopt, std::nullopt, std::nullopt, A);
+    check(
+        test::raises([&] { cora2spaceex(disturbed, file.path()); }, Error::not_supported, "[B E]"),
+        "a disturbance has no place in a file");
     // y = C x + D u + k stands in the field output
     SpaceExModel model{.name = "model", .system = LinearSys(matrix(rng, 2, 2), matrix(rng, 2, 1))};
     model.output = {Expr::var(0) * 2.5 - Expr::var(2) + 0.1, Expr::var(1)};
