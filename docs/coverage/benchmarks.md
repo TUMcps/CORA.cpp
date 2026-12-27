@@ -25,7 +25,7 @@ The lines of `src/` and `include/` that the instances of a category execute (a l
 | AFF | 51 | 7195 | 6618 | 40 | 193 | 271 | 73 | 0 | 0 | 437 | 319 |
 | NLN | 12 | 7099 | 6813 | 17 | 37 | 158 | 74 | 0 | 0 | 208 | 397 |
 | AINNCS | 26 | 3573 | 3475 | 4 | 12 | 82 | 0 | 0 | 0 | 227 | 376 |
-| VNN-COMP | 79 | 4043 | 3892 | 36 | 56 | 55 | 4 | 0 | 0 | 412 | 101 |
+| VNN-COMP | 79 | 4044 | 3915 | 7 | 63 | 55 | 4 | 0 | 0 | 412 | 101 |
 
 ### Lines that are not counted, by kind
 
@@ -34,7 +34,7 @@ The lines of `src/` and `include/` that the instances of a category execute (a l
 | AFF | 0 | 94 | 178 | 199 | 502 | 98 | 72 | 54 | 1042 | 0 | 86 | 0 |
 | NLN | 0 | 132 | 178 | 193 | 496 | 141 | 72 | 54 | 1145 | 0 | 66 | 1 |
 | AINNCS | 0 | 75 | 181 | 64 | 493 | 68 | 76 | 59 | 1047 | 0 | 66 | 0 |
-| VNN-COMP | 3129 | 44 | 201 | 244 | 378 | 0 | 147 | 20 | 620 | 23 | 13 | 105 |
+| VNN-COMP | 3129 | 44 | 201 | 244 | 378 | 0 | 147 | 20 | 618 | 23 | 13 | 105 |
 
 The kinds, with their reasons (`coracpp-algorithms.json`, "excluded"):
 

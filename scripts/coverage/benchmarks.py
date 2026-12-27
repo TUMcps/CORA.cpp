@@ -566,12 +566,12 @@ def dump(instances):
 
 def measure(root, build, names, timeout, committed):
     """`{instance: {"lines": {file: [...]}}}` or `{"skipped": reason}` from running each on its own. An
-    instance that the machine is too small for (ctest: Skipped) keeps its committed measurement."""
+    instance that the machine is too small for (ctest: Skipped) keeps its committed measurement. With one
+    thread: more wait for each other at every line's counter (RND06: hours instead of 38 minutes)."""
     measured = {}
     for name in names:
         for counter in Path(build).rglob("*.gcda"):
             counter.unlink()
-        # one thread: with more they wait for each other at every line's counter (RND06: hours, else 38 min);
         # its own process group, so that a timeout stops the program and not only ctest
         process = subprocess.Popen(["ctest", "--test-dir", str(build), "-R", f"^benchmark/{name}$",
                                     "--timeout", str(timeout)], text=True, stdout=subprocess.PIPE,
