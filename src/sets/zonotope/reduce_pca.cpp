@@ -1,21 +1,23 @@
 // reduce_pca - the reduction to the box of the principal axes of the generators
 //
-// A zonotope with more nonzero generators than dimensions becomes the box of its generators in
-// their principal axes: the axes are the left singular vectors of G G' (the covariance of the
-// points [G, -G] up to its scale), the generators the box of G in them, rotated back. With at most
-// n nonzero generators the zonotope stays. The center stays. The computed axes U are orthogonal
-// only up to rounding: with q_k the row sum of |1 - U' U| each half-width r_k is widened by q_k 2
-// max(r), which keeps the box outer (for every U); axes with a q_k
-// above 1/2 leave the zonotope as it is.
+// A zonotope with more than n * order nonzero generators keeps the n (order - 1) generators that
+// cost the most to box; the others become the box in their principal axes: the axes are the left
+// singular vectors of G G' (the covariance of the points [G, -G] up to its scale), the generators
+// the box of G in them, rotated back. With at most n * order nonzero generators the zonotope
+// stays. The center stays. The computed axes U are orthogonal only up to rounding: with q_k the
+// row sum of |1 - U' U| each half-width r_k is widened by q_k 2 max(r), which keeps the box outer
+// (for every U); axes with a q_k above 1/2 leave the zonotope as it is.
 //
 // Syntax:
 //           Zred = Z.reduce_pca();
+//           Zred = Z.reduce_pca(order);
 //
 // Inputs:
 //           Z - a zonotope of dimension n
+//           order - the largest number of generators per dimension, at least 1; optional, default 1
 //
 // Outputs:
-//           Zred - a zonotope with at most n generators that contains Z
+//           Zred - a zonotope with at most n * order generators that contains Z
 //
 // Guarantee: outer
 //
@@ -36,7 +38,7 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       11-November-2026
-// Last update:   23-December-2026
+// Last update:   27-December-2026
 // Reviewed:      ---
 
 // CORA authors: Matthias Althoff
@@ -50,11 +52,12 @@
 #include "cora/global/settings.h"
 #include "cora/global/tensor/tensor.h"
 #include "cora/sets/zonotope/zonotope.h"
+#include "sets/zonotope/private/priv.h"
 
-#include <cstddef>
 #include <cstdint>
 #include <optional>
 #include <string>
+#include <tuple>
 #include <vector>
 
 namespace cora::sets {
@@ -62,25 +65,14 @@ namespace cora::sets {
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
 namespace {
-// Steps -------------------------------------------------------------------------------------------
-
-/// The indices of the nonzero generators, the rows of G.
-std::vector<int64_t> aux_nonzero_rows(const Tensor &G) {
-    const std::vector<double> size = G.abs().sum(-1).data();
-    std::vector<int64_t> keep;
-    for (std::size_t j = 0; j < size.size(); ++j) {
-        if (size[j] > 0) {
-            keep.push_back(int64_t(j));
-        }
-    }
-    return keep;
-}
-
-
 // Checks ------------------------------------------------------------------------------------------
 
 /// Raises if the inputs of Zonotope::reduce_pca are wrong.
-void aux_check_inputs(const Tensor &c, const Tensor &G) {
+void aux_check_inputs(const Tensor &c, const Tensor &G, int order) {
+    if (!(order >= 1)) {
+        CORA_FAIL(Error::wrong_value,
+                  "the zonotope order must be at least 1, got " + std::to_string(order));
+    }
     if (!(c.ndim() == 1 && G.ndim() == 2)) {
         CORA_FAIL(Error::not_supported, std::string("not for a batch of zonotopes"));
     }
@@ -107,31 +99,33 @@ std::optional<Tensor> aux_half_widths(const Tensor &G, const Tensor &U) {
 
 // ===========================================  MAIN  =========================================== //
 
-Zonotope Zonotope::reduce_pca() const {
+Zonotope Zonotope::reduce_pca(int order) const {
     // check inputs
     InputChecks checks;
     if (checks.on()) {
-        aux_check_inputs(c_, G_);
+        aux_check_inputs(c_, G_, order);
     }
 
     // 1. the nonzero generators
-    const std::vector<int64_t> keep = aux_nonzero_rows(G_);
-    // 2. with at most n of them nothing is reduced
-    if (int64_t(keep.size()) <= dim()) {
+    Tensor G = priv_nonzero_generators(G_);
+    // 2. with at most n * order of them nothing is reduced
+    if (G.size(0) <= order * dim()) {
         return *this;
     }
-    // 3. the rows of the kept generators
-    const Tensor G = G_.take(keep, -2);
-    // 4. the axes: the covariance of the points [G, -G] has them; its scale does not matter
+    // 3. a higher order keeps the generators that cost the most to box, G are the others
+    Tensor kept = G.take(std::vector<int64_t>{}, -2);
+    // 4. which generators those are
+    if (order > 1) {
+        std::tie(kept, G) = priv_picked_generators(G_, order);
+    }
+    // 5. the axes: the covariance of the points [G, -G] has them; its scale does not matter
     const Tensor U = G.matrix_transpose().matmul(G).svd()[0];
-    // 5. the half-widths along the axes
+    // 6. the half-widths along the axes
     const std::optional<Tensor> widths = aux_half_widths(G, U);
-    // 6. axes that are not orthogonal enough leave the set as is
-    if (!widths) {
-        return *this;
-    }
-    // 7. zonotope: the generators U diag(box) as rows diag(box) U'
-    return {c_, widths->diag().matmul(U.matrix_transpose())};
+    // 7. the kept generators and U diag(box) as rows diag(box) U'; poor axes leave the set as is
+    return widths ? Zonotope(
+                        c_, Tensor::concat({kept, widths->diag().matmul(U.matrix_transpose())}, -2))
+                  : *this;
 }
 
 } // namespace cora::sets
