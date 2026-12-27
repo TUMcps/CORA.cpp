@@ -6031,6 +6031,7 @@ PROOF_FILE(
 PROOF_FILE(
     "include/cora/dynamics/parallel_hybrid_automaton/parallel_hybrid_automaton.h",
     "hybridDynamics/parallelHybridAutomaton/parallelHybridAutomaton")
+PROOF_FILE("include/cora/dynamics/spaceex/spaceex.h", "others/spaceex2cora/spaceex2cora")
 PROOF_FILE("include/cora/dynamics/trajectory/trajectory.h", "coracpp/global/trajectory")
 PROOF_FILE("include/cora/global/display.h", "contSet/contSet/printSet")
 PROOF_FILE("include/cora/global/expr.h", "coracpp/expr/build")
@@ -7133,6 +7134,53 @@ PROOF_FILE(
 PROOF_FILE(
     "src/dynamics/parallel_hybrid_automaton/simulate_random.cpp",
     "hybridDynamics/parallelHybridAutomaton/simulateRandom")
+PROOF_FILE(
+    "src/dynamics/spaceex/cora2spaceex.cpp",
+    "others/cora2spaceex/cora2spaceex others/cora2spaceex/priv_assignment_cora2spaceex others/"
+    "cora2spaceex/priv_flow_cora2spaceex others/cora2spaceex/priv_guard_cora2spaceex others/"
+    "cora2spaceex/priv_headline_cora2spaceex others/cora2spaceex/priv_hybrid_cora2spaceex "
+    "others/cora2spaceex/priv_invariant_cora2spaceex others/cora2spaceex/priv_levelSet_"
+    "cora2spaceex others/cora2spaceex/priv_location_cora2spaceex others/cora2spaceex/priv_"
+    "parameter_cora2spaceex others/cora2spaceex/priv_polytope_cora2spaceex others/cora2spaceex/"
+    "priv_transition_cora2spaceex")
+PROOF_FILE(
+    "src/dynamics/spaceex/private/priv_affine.cpp",
+    "others/spaceex2cora/eq2linSys others/spaceex2cora/eq2linSysFlat")
+PROOF_FILE(
+    "src/dynamics/spaceex/private/priv_classify.cpp",
+    "others/spaceex2cora/applySymMapping others/spaceex2cora/classifyVariablesFlat others/"
+    "spaceex2cora/classifyVariablesParallel")
+PROOF_FILE(
+    "src/dynamics/spaceex/private/priv_config.cpp",
+    "others/spaceex2cora/parseForbidden others/spaceex2cora/parseInitial others/spaceex2cora/"
+    "parseSpaceExConfig")
+PROOF_FILE(
+    "src/dynamics/spaceex/private/priv_formalize.cpp",
+    "others/spaceex2cora/FormalizeBaseComponent others/spaceex2cora/StructHA2file others/"
+    "spaceex2cora/data2NonLinSys others/spaceex2cora/data2ParallelHA others/spaceex2cora/"
+    "outputMatrices others/spaceex2cora/outputMatricesComp2Comp")
+PROOF_FILE(
+    "src/dynamics/spaceex/private/priv_instantiate.cpp",
+    "others/spaceex2cora/AssignTemplate others/spaceex2cora/InstantiateBC others/spaceex2cora/"
+    "InstantiateComponents others/spaceex2cora/InstantiateNC others/spaceex2cora/"
+    "applyMappingToCondition others/spaceex2cora/applyMappingToEquation others/spaceex2cora/"
+    "applyRenames others/spaceex2cora/createBClist others/spaceex2cora/resolveBinds")
+PROOF_FILE(
+    "src/dynamics/spaceex/private/priv_parse_formula.cpp",
+    "others/spaceex2cora/parseAssignment others/spaceex2cora/parseCondition others/"
+    "spaceex2cora/splitByAmpersand others/spaceex2cora/str2symbolic")
+PROOF_FILE(
+    "src/dynamics/spaceex/private/priv_product.cpp",
+    "others/spaceex2cora/ProductMerge others/spaceex2cora/automatonProduct")
+PROOF_FILE("src/dynamics/spaceex/private/priv_read_xml.cpp", "others/spaceex2cora/xml2struct")
+PROOF_FILE("src/dynamics/spaceex/private/priv_region.cpp", "others/spaceex2cora/eq2set")
+PROOF_FILE(
+    "src/dynamics/spaceex/private/priv_templates.cpp",
+    "others/spaceex2cora/CollectVariables others/spaceex2cora/ComputeBaseComponent others/"
+    "spaceex2cora/ComputeNetworkComponent others/spaceex2cora/ParseTemplates")
+PROOF_FILE(
+    "src/dynamics/spaceex/spaceex2cora.cpp",
+    "others/spaceex2cora/SX2structHA others/spaceex2cora/spaceex2cora")
 PROOF_FILE("src/dynamics/trajectory/concat.cpp", "coracpp/global/trajectory_data")
 PROOF_FILE("src/dynamics/trajectory/data_points.cpp", "coracpp/global/trajectory_data")
 PROOF_FILE("src/dynamics/trajectory/display.cpp", "coracpp/global/trajectory_data")

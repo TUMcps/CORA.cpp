@@ -32,6 +32,7 @@
 #include "cora/dynamics/nonlin_das_sys/nonlin_das_sys.h"
 #include "cora/dynamics/nonlinear_arx/nonlinear_arx.h"
 #include "cora/dynamics/nonlinear_sys/nonlinear_sys.h"
+#include "cora/dynamics/spaceex/spaceex.h"
 #include "cora/dynamics/trajectory/trajectory.h"
 // sets, the type-erased Set and the binary registry
 #include "cora/sets/capsule/capsule.h"

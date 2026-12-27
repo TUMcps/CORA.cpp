@@ -629,7 +629,9 @@ void bind_hybrid(py::module_ &m) {
         .def_property_readonly("flow", &aux_location_flow, docs::Location_flow)
         .def_property_readonly(
             "c", [](const Location &L) { return values(L.c()); }, docs::Location_c)
-        .def_property_readonly("dim", &Location::dim, docs::Location_dim);
+        .def_property_readonly("dim", &Location::dim, docs::Location_dim)
+        .def_property_readonly("output", &Location::output, docs::Location_output)
+        .def("with_output", &Location::with_output, py::arg("g"), docs::Location_with_output);
 
 
     // HybridReachSet ------------------------------------------------------------------------------

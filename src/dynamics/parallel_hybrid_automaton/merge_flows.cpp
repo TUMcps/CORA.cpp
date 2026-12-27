@@ -5,7 +5,8 @@
 // component that reads it), one bound to global input g adds B_j to column g of the joint B, and
 // the offsets c stack. If a flow is nonlinear, every flow becomes an expression of the joint state
 // and the global inputs (a linear one A x + B u + c), with its states and inputs substituted, and
-// the merged flow is a nonlinear system.
+// the merged flow is a nonlinear system. A location with an output g(x, u) of its own takes the
+// same way; linear flows whose outputs are affine then give a linear system again.
 //
 // Raises Error::not_supported for a linear parametric flow; Error::wrong_value for a location tuple
 // that names no location of each component.
@@ -32,9 +33,11 @@
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
+#include "cora/dynamics/dynamics/cont_dynamics.h"
 #include "cora/dynamics/hybrid_automaton/input_bind.h"
 #include "cora/dynamics/hybrid_automaton/linear_reset/linear_reset.h"
 #include "cora/dynamics/hybrid_automaton/location/location.h"
+#include "cora/dynamics/hybrid_automaton/nonlinear_reset/nonlinear_reset.h"
 #include "cora/dynamics/lin_param_sys/lin_param_sys.h"
 #include "cora/dynamics/linear_sys/linear_sys.h"
 #include "cora/dynamics/nonlinear_sys/nonlinear_sys.h"
@@ -127,6 +130,9 @@ std::vector<Expr> aux_local(const Location &loc) {
     if (const auto *nl = std::get_if<NonlinearSys>(&loc.flow())) {
         return nl->expressions();
     }
+    if (loc.dim() == 0) {
+        return {}; // a component without states only switches
+    }
     const auto &sys = std::get<LinearSys>(loc.flow());
     LinearReset as_map(sys.A(), sys.B(), loc.c());
     return as_map.nonlinear_reset().expressions();
@@ -137,7 +143,7 @@ NonlinearSys aux_nonlinear(const ParallelHybridAutomaton &PHA,
                            const std::vector<int64_t> &locations,
                            const std::vector<Tensor> &outputs) {
     const int64_t N = PHA.dim(), G = PHA.input_dim();
-    const std::vector<std::vector<Expr>> y = priv_output_exprs(outputs);
+    const std::vector<std::vector<Expr>> y = priv_output_exprs(PHA, locations, outputs);
     std::vector<Expr> f(std::size_t(N), Expr(0.0));
     for (std::size_t i = 0; i < PHA.components().size(); ++i) {
         const Location &loc = PHA.components()[i].locations()[std::size_t(locations[i])];
@@ -170,6 +176,17 @@ NonlinearSys aux_nonlinear(const ParallelHybridAutomaton &PHA,
     return NonlinearSys(field, N, G);
 }
 
+/// An affine merged flow as the linear system it is.
+MergedFlow aux_linearized(const NonlinearSys &f, const Tensor &like) {
+    const int64_t N = f.dim(), G = f.input_dim();
+    const Tensor x = like.zeros_like({N});
+    const std::optional<Tensor> u =
+        G > 0 ? std::optional<Tensor>(like.zeros_like({G})) : std::nullopt;
+    const Jacobians J = f.jacobian(x, u);
+    const Tensor c = NonlinearReset(f.expressions(), N, G).evaluate(x, u);
+    return {G > 0 ? LinearSys(J.x, J.u) : LinearSys(J.x), c};
+}
+
 
 // Checks ------------------------------------------------------------------------------------------
 
@@ -184,6 +201,15 @@ bool aux_all_linear(const ParallelHybridAutomaton &PHA, const std::vector<int64_
     return true;
 }
 
+/// Whether a location of the tuple has an output g(x, u) of its own.
+bool aux_any_output(const ParallelHybridAutomaton &PHA, const std::vector<int64_t> &locations) {
+    bool any = false;
+    for (std::size_t k = 0; k < locations.size(); ++k) {
+        any = any || priv_has_output(PHA, locations, k);
+    }
+    return any;
+}
+
 /// Raises if a flow of the tuple is neither linear nor nonlinear.
 void aux_check_flows(const ParallelHybridAutomaton &PHA, const std::vector<int64_t> &locations) {
     for (std::size_t i = 0; i < PHA.components().size(); ++i) {
@@ -195,6 +221,17 @@ void aux_check_flows(const ParallelHybridAutomaton &PHA, const std::vector<int64
                                                 std::to_string(i) + " is a LinParamSys");
         }
     }
+}
+
+/// The merged flow by expressions; linear flows with affine outputs merge into a linear one.
+MergedFlow aux_by_expressions(const ParallelHybridAutomaton &PHA,
+                              const std::vector<int64_t> &locations,
+                              const std::vector<Tensor> &outputs) {
+    const NonlinearSys f = aux_nonlinear(PHA, locations, outputs);
+    if (aux_all_linear(PHA, locations) && f.is_affine()) {
+        return aux_linearized(f, outputs.front());
+    }
+    return {f, std::nullopt};
 }
 
 } // namespace
@@ -212,9 +249,9 @@ MergedFlow ParallelHybridAutomaton::merge_flows(const std::vector<int64_t> &loca
 
     // 1. the outputs of the components on the joint state
     const std::vector<Tensor> outputs = priv_outputs(*this, locations);
-    // 2. a nonlinear flow makes the merged flow nonlinear
-    if (!aux_all_linear(*this, locations)) {
-        return {aux_nonlinear(*this, locations, outputs), std::nullopt};
+    // 2. a nonlinear flow or an output g(x, u) needs the flows as expressions
+    if (!aux_all_linear(*this, locations) || aux_any_output(*this, locations)) {
+        return aux_by_expressions(*this, locations, outputs);
     }
     // 3. else the linear flows in the joint matrices
     return aux_linear(*this, locations, outputs);
