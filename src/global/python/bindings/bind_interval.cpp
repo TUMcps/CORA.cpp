@@ -381,7 +381,9 @@ void bind_interval(py::module_ &m) {
         .def("assign", &Interval::assign, py::arg("indices"), py::arg("values"),
              py::arg("axis") = -1, docs::Interval_assign)
         .def("__getitem__", &aux_getitem)
-        .def("affine", &Interval::affine, docs::Interval_affine)
+        .def("affine", &Interval::affine, py::arg("name") = py::none(),
+             py::arg("opt_method") = "int", py::arg("eps") = py::none(),
+             py::arg("tolerance") = py::none(), docs::Interval_affine)
         .def("mat_polytope", &Interval::mat_polytope, docs::Interval_mat_polytope)
         .def("abs", &Interval::abs, docs::Interval_abs)
         .def("__abs__", &Interval::abs)

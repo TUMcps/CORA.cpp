@@ -163,8 +163,12 @@ class Interval : public ContSet {
     /// The inverse hyperbolic cosine of the interval, as an enclosing interval.
     Interval acosh() const;
 
-    /// The coordinates as affine models (Taylm::affine), see affine.cpp.
-    std::vector<Taylm> affine() const;
+    /// The coordinates as affine models (Taylm::affine); of the options only opt_method "int";
+    /// name, "bnb", "bnbAdv", eps and tolerance raise Error::not_supported, see affine.cpp.
+    std::vector<Taylm> affine(const std::optional<std::string> &name = std::nullopt,
+                              const std::string &opt_method = "int",
+                              std::optional<double> eps = std::nullopt,
+                              Tol tolerance = std::nullopt) const;
 
     /// The arcsine of the interval, as an enclosing interval.
     Interval asin() const;
