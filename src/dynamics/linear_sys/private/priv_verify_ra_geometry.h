@@ -13,9 +13,9 @@
 //    [1] M. Wetzlinger et al. "Fully automated verification of linear systems using inner- and
 //        outer-approximations of reachable sets", IEEE TAC, 2023.
 
-// Authors:       Claude Opus 5.5
+// Authors:       Claude Opus 5.5, Claude Opus 5.6
 // Written:       25-December-2026
-// Last update:   ---
+// Last update:   27-December-2026
 // Reviewed:      ---
 
 // CORA authors: Niklas Kochdumper, Mark Wetzlinger
@@ -40,15 +40,12 @@ struct ZHost {
     std::vector<double> c, G;
 };
 
-/// A polytope {x | A x <= b} with unit row normals (A row-major, rows x dim), and what is
-/// precomputed for specifications: whether it is bounded and its interval hull, and whether it is
-/// one halfspace perpendicular to an axis.
+/// A polytope {x | A x <= b} with unit row normals (A row-major, rows x dim).
 struct Poly {
     int rows = 0, dim = 0;
     std::vector<double> A, b;
-    std::size_t spec = 0; ///< the specification it comes from
-    bool is_bounded = false, fast_inner = false;
-    std::vector<double> lo, hi;
+    std::size_t spec = 0;    ///< the specification it comes from
+    bool fast_inner = false; ///< whether it is one halfspace perpendicular to an axis
 };
 
 /// An inner approximation: the Minkowski difference of the zonotope Z and the cross polytope of
@@ -89,16 +86,15 @@ bool priv_ra_intersection_hull(const ZHost &Z, const Poly &P, std::vector<double
 /// the radius of the interval hull of their intersection.
 double priv_ra_distance_intersection_zono(const ZHost &Z, const Poly &P);
 
-/// A quick hierarchical test whether a zonotope intersects the unsafe set: a separating
-/// halfspace, then the interval hulls, then the linear program.
+/// Whether a zonotope intersects the unsafe set: a separating halfspace, then the linear program.
 bool priv_ra_intersection_check_fast(const ZHost &Z, const Poly &F);
 
 /// The polytope of the halfspaces of a specification with unit normals (scaling does not change
 /// the set), for outputs of dimension p.
 Poly priv_ra_polytope(const std::vector<SpecRow> &halfspaces, int64_t p, double sign);
 
-/// The interval hull of the polytope by 2p linear programs; false if it is unbounded.
-bool priv_ra_polytope_hull(Poly &P);
+/// Whether no point is in the polytope, by a program without a cost.
+bool priv_ra_is_empty(const Poly &P);
 
 /// Whether the point is in the polytope (up to kPolytopeContains).
 bool priv_ra_contains(const Poly &P, const std::vector<double> &y);
@@ -106,13 +102,13 @@ bool priv_ra_contains(const Poly &P, const std::vector<double> &y);
 /// The distance of a point inside P to the nearest of its halfspace boundaries.
 double priv_ra_distance_to_boundary(const Poly &P, const std::vector<double> &y);
 
-/// Summed over the coordinates outside [lo, hi]: the bound that p passed minus p (negative above,
-/// positive below; 0 inside).
-double priv_ra_distance_interval_point(const Poly &P, const std::vector<double> &p);
+/// By how much a point exceeds the rows of P, summed: the distance to the plane if it is one row,
+/// the distance in the 1-norm if P is a box.
+double priv_ra_distance_violated(const Poly &P, const std::vector<double> &y);
 
-/// The distance of the point p to the polytope: to the halfspace if only one is violated, to
-/// the vertex of the violated halfspaces if there are dim of them, else the 1-norm by a program.
-double priv_ra_distance_poly_point(const Poly &P, const std::vector<double> &p);
+/// How far a point is from leaving or reaching P: the nearest plane from inside, the
+/// excess over the rows from outside.
+double priv_ra_distance_point(const Poly &P, const std::vector<double> &y);
 
 /// The smallest value of the error scale 10 - 9 t / t_end over the time points.
 double priv_ra_scale_min(const std::vector<double> &t);

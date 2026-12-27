@@ -1,5 +1,5 @@
 {
- "coralean_commit": "3e7e840b35054f7fbf45a9c899e503ab76982383",
+ "coralean_commit": "fa15f2118ae3e1df6dfd785070b39e4fbe530e2a",
  "rule": "A test certifies a row (status oracle) only if the oracle operations the row depends on are proven: the CORALean definition an operation evaluates has a theorem that it is sound (encloses, exact, inner, or a sound verdict) that names it and covers the path the nearest run takes, or the operation computes nothing to prove (trivial, reviewed). What the script cannot establish is not certified. #641",
  "operations": {
   "atomicProposition.canBeFalse": {
@@ -8930,6 +8930,70 @@
     "coracpp/linearSys/verify_exp_ball"
    ]
   },
+  "linearSys.verifyZonotopeDistance": {
+   "handler": "src/CORALean/Examples/Oracle/Ops/VerifySearchOps.lean: handleVerifySearchOp",
+   "lean": [
+    "LinearSys.verifyContainmentFloat",
+    "LinearSys.verifyReachProgramFloat",
+    "LinearSys.verifyGapProgramFloat",
+    "LinearSys.verifyHullProgramFloat",
+    "IndexedProgram.certify"
+   ],
+   "theorems": [
+    {
+     "name": "CORALean.LinearSys.sub_le_verifyContainmentFloat",
+     "states": "bound holds"
+    },
+    {
+     "name": "CORALean.LinearSys.verifyReachProgramFloat_meaning",
+     "states": "states the result"
+    },
+    {
+     "name": "CORALean.LinearSys.verifyGapProgramFloat_meaning",
+     "states": "states the result"
+    },
+    {
+     "name": "CORALean.LinearSys.verifyHullProgramFloat_meaning",
+     "states": "states the result"
+    },
+    {
+     "name": "CORALean.IndexedProgram.certify_encloses",
+     "states": "encloses"
+    }
+   ],
+   "status": "proven",
+   "note": "the containment distance bounds the excess of every point (`sub_le_verifyContainmentFloat`); the values of the programs over the inner approximation and the intersection lie within bounds that `IndexedProgram.certify` proves, and the programs mean what CORA computes (`_meaning`, over the reals)",
+   "tests": [
+    "tests/global/oracle/test_lean_linear_sys_verify_zonotope_search.cpp"
+   ],
+   "rows": [
+    "contDynamics/linearSys/priv_verifyRA_zonotope"
+   ]
+  },
+  "linearSys.verifyZonotopeInitError": {
+   "handler": "src/CORALean/Examples/Oracle/Ops/VerifySearchOps.lean: handleVerifySearchOp",
+   "lean": [
+    "LinearSys.verifyZonotopeInitErrorFloat"
+   ],
+   "theorems": [
+    {
+     "name": "CORALean.LinearSys.verifyZonotopeInitErrorFloat_pos",
+     "states": "states the result"
+    },
+    {
+     "name": "CORALean.LinearSys.verifyZonotopeRunFloat_sound",
+     "states": "sound verdict"
+    }
+   ],
+   "status": "proven",
+   "note": "the handler runs `LinearSys.verifyZonotopeInitErrorFloat`; a bound it returns is positive (`_pos`), all that the search needs of it: the verdict of verify is `verifyZonotopeRunFloat_sound`, for any passes and witnesses",
+   "tests": [
+    "tests/global/oracle/test_lean_linear_sys_verify_zonotope_search.cpp"
+   ],
+   "rows": [
+    "contDynamics/linearSys/priv_verifyRA_zonotope"
+   ]
+  },
   "linearSys.verifyZonotopePass": {
    "handler": "src/CORALean/Examples/Oracle/Ops/LinearSysOps.lean: handleLinearSysOp",
    "lean": [
@@ -8955,6 +9019,34 @@
     "contDynamics/linearSys/verify"
    ]
   },
+  "linearSys.verifyZonotopeRefine": {
+   "handler": "src/CORALean/Examples/Oracle/Ops/VerifySearchOps.lean: handleVerifySearchOp",
+   "lean": [
+    "LinearSys.verifyZonotopeRefineFloat"
+   ],
+   "theorems": [
+    {
+     "name": "CORALean.LinearSys.verifyZonotopeRefineFloat_next",
+     "states": "states the result"
+    },
+    {
+     "name": "CORALean.LinearSys.verifyZonotopeRefineFloat_progress",
+     "states": "states the result"
+    },
+    {
+     "name": "CORALean.LinearSys.verifyZonotopeRunFloat_sound",
+     "states": "sound verdict"
+    }
+   ],
+   "status": "proven",
+   "note": "the handler runs `LinearSys.verifyZonotopeRefineFloat`; each next bound is positive and at most 0.9 of the last (`_next`), so the bounds fall geometrically (`_progress`); the verdict of verify is `verifyZonotopeRunFloat_sound`, for any passes and witnesses",
+   "tests": [
+    "tests/global/oracle/test_lean_linear_sys_verify_zonotope_search.cpp"
+   ],
+   "rows": [
+    "contDynamics/linearSys/priv_verifyRA_zonotope"
+   ]
+  },
   "linearSys.verifyZonotopeRun": {
    "handler": "src/CORALean/Examples/Oracle/Ops/LinearSysOps.lean: handleLinearSysOp",
    "lean": [
@@ -8977,6 +9069,30 @@
     "contDynamics/linearSys/priv_verifyRA_supportFunc",
     "contDynamics/linearSys/priv_verifyRA_zonotope",
     "contDynamics/linearSys/verify"
+   ]
+  },
+  "linearSys.verifyZonotopeWitnesses": {
+   "handler": "src/CORALean/Examples/Oracle/Ops/VerifySearchOps.lean: handleVerifySearchOp",
+   "lean": [
+    "LinearSys.verifyZonotopeWitnessesFloat"
+   ],
+   "theorems": [
+    {
+     "name": "CORALean.LinearSys.verifyZonotopeWitnessesFloat_mem",
+     "states": "encloses (membership)"
+    },
+    {
+     "name": "CORALean.LinearSys.verifyZonotopeRunFloat_sound",
+     "states": "sound verdict"
+    }
+   ],
+   "status": "proven",
+   "note": "the handler runs `LinearSys.verifyZonotopeWitnessesFloat`; every candidate has its time in the horizon and coefficients in [-1, 1] (`_mem`), and only the proven witness check makes it a verdict (`verifyZonotopeRunFloat_sound`)",
+   "tests": [
+    "tests/global/oracle/test_lean_linear_sys_verify_zonotope_search.cpp"
+   ],
+   "rows": [
+    "contDynamics/linearSys/priv_verifyRA_zonotope"
    ]
   },
   "linearSys.wrappingFreeSteps": {
@@ -24736,6 +24852,26 @@
     "contDynamics/linearSys/priv_verifyRA_zonotope": {
      "ops": [
       "linearSys.verifyZonotopeRun"
+     ],
+     "certified": true
+    }
+   }
+  },
+  "tests/global/oracle/test_lean_linear_sys_verify_zonotope_search.cpp": {
+   "ops": [
+    "linearSys.verifyZonotopeDistance",
+    "linearSys.verifyZonotopeInitError",
+    "linearSys.verifyZonotopeRefine",
+    "linearSys.verifyZonotopeWitnesses"
+   ],
+   "certified": true,
+   "rows": {
+    "contDynamics/linearSys/priv_verifyRA_zonotope": {
+     "ops": [
+      "linearSys.verifyZonotopeDistance",
+      "linearSys.verifyZonotopeInitError",
+      "linearSys.verifyZonotopeRefine",
+      "linearSys.verifyZonotopeWitnesses"
      ],
      "certified": true
     }
