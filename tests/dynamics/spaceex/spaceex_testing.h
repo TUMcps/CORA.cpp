@@ -512,18 +512,29 @@ inline std::vector<std::string> compare_with_cora(const cora::dynamics::SpaceExM
     }
     const std::vector<std::string> outputs = Comparison::names(names[0]["outputs"]);
     if (const auto *HA = std::get_if<cora::dynamics::HybridAutomaton>(&model.system)) {
-        // the only component
+        // the only component; a linear system with an offset is a location that holds it
+        if (cls == "linearSys") {
+            const cora::dynamics::Location &loc = HA->locations().front();
+            c.flow(loc.flow(), loc.c(), sys, model.name);
+            c.outputs(
+                model.components[0].outputs, outputs,
+                [&](const std::vector<double> &z) { return output_values(loc, z); }, loc.dim(),
+                loc.input_dim(), sys, model.name);
+            return c.differences;
+        }
+        // else both are automata
         c.expect(cls == "hybridAutomaton", "the class is " + cls);
         if (c.differences.empty()) {
             c.automaton(*HA, model.components[0], outputs, sys, false, model.components[0].name);
         }
         return c.differences;
     }
+    // a continuous system by its flow and its outputs
     const auto *linear = std::get_if<cora::dynamics::LinearSys>(&model.system);
     c.expect(cls == (linear != nullptr ? "linearSys" : "nonlinearSys"), "the class is " + cls);
     if (c.differences.empty()) {
         const auto n = int64_t(model.states.size()), m = int64_t(model.inputs.size());
-        const cora::Tensor offset = model.c ? *model.c : cora::Tensor::zeros({n});
+        const cora::Tensor offset = cora::Tensor::zeros({n});
         const cora::dynamics::Flow flow =
             linear != nullptr ? cora::dynamics::Flow(*linear)
                               : std::get<cora::dynamics::NonlinearSys>(model.system);
@@ -626,14 +637,14 @@ inline bool same_system(const cora::dynamics::SpaceExModel &a,
         }
         return same;
     }
-    // a continuous system with its offset and its outputs
+    // a continuous system with its outputs
     const auto whole = [](const cora::dynamics::SpaceExModel &m) {
         const auto region = [](int64_t n) { return cora::sets::Polytope::inf(n); };
         if (const auto *f = std::get_if<cora::dynamics::NonlinearSys>(&m.system)) {
             return cora::dynamics::Location("", region(f->dim()), {}, *f);
         }
         const auto &sys = std::get<cora::dynamics::LinearSys>(m.system);
-        return cora::dynamics::Location("", region(sys.dim()), {}, sys, m.c);
+        return cora::dynamics::Location("", region(sys.dim()), {}, sys);
     };
     const cora::dynamics::Location p = whole(a), q = whole(b);
     const std::vector<double> z = sample_point(2, p.dim(), p.input_dim());

@@ -18,10 +18,8 @@
 #include "cora/dynamics/spaceex/spaceex.h"
 #include "cora/global/error.h"
 #include "cora/global/expr.h"
-#include "cora/global/tensor/tensor.h"
 #include "global/python/bindings/bindings.h"
 
-#include <optional>
 #include <string>
 #include <utility>
 #include <variant>
@@ -79,21 +77,15 @@ void aux_write_system(const py::object &system, const std::string &xml_file) {
 }
 
 /// A SpaceExModel from Python arguments: a system with its names.
-SpaceExModel aux_model(const py::object &system, std::string name, const py::object &c,
-                       std::vector<tensor::Expr> output, std::vector<std::string> states,
-                       std::vector<std::string> inputs, std::vector<SpaceExComponent> components) {
+SpaceExModel aux_model(const py::object &system, std::string name, std::vector<tensor::Expr> output,
+                       std::vector<std::string> states, std::vector<std::string> inputs,
+                       std::vector<SpaceExComponent> components) {
     SpaceExModel out{.name = std::move(name), .system = aux_system(system)};
-    out.c = c.is_none() ? std::nullopt : std::optional<Tensor>(point_of(c, "c"));
     out.output = std::move(output);
     out.states = std::move(states);
     out.inputs = std::move(inputs);
     out.components = std::move(components);
     return out;
-}
-
-/// The offset c of a model as an array, or None.
-py::object aux_offset(const SpaceExModel &model) {
-    return model.c ? py::object(values(*model.c)) : py::object(py::none());
 }
 
 /// The forbidden states as reach takes them: pairs of a specification and its locations.
@@ -131,13 +123,12 @@ void bind_spaceex(py::module_ &m) {
 
     py::class_<SpaceExModel>(m, "SpaceExModel", docs::SpaceExModel)
         .def(py::init(&aux_model), py::arg("system"), py::arg("name") = "model",
-             py::arg("c") = py::none(), py::arg("output") = std::vector<tensor::Expr>{},
+             py::arg("output") = std::vector<tensor::Expr>{},
              py::arg("states") = std::vector<std::string>{},
              py::arg("inputs") = std::vector<std::string>{},
              py::arg("components") = std::vector<SpaceExComponent>{}, docs::SpaceExModel)
         .def_readonly("name", &SpaceExModel::name, docs::SpaceExModel_name)
         .def_property_readonly("system", &aux_system_of, docs::SpaceExModel_system)
-        .def_property_readonly("c", &aux_offset, docs::SpaceExModel_c)
         .def_readonly("output", &SpaceExModel::output, docs::SpaceExModel_output)
         .def_readonly("states", &SpaceExModel::states, docs::SpaceExModel_states)
         .def_readonly("inputs", &SpaceExModel::inputs, docs::SpaceExModel_inputs)

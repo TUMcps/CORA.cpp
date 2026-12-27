@@ -93,7 +93,7 @@ class TestRead(unittest.TestCase):
         np.testing.assert_allclose(linear.system.A, [[2, 1], [4, -3]])
         np.testing.assert_allclose(linear.system.B, [[0.5], [-0.25]])
         self.assertEqual((linear.states, linear.inputs), (["x1", "x2"], ["u1"]))
-        self.assertIsNone(linear.c)
+        self.assertFalse(hasattr(linear, "c"))
         self.assertIsInstance(load("test_nonlinear1").system, D.NonlinearSys)
         self.assertIsInstance(load("test_hybrid_flat_fourloc").system, D.HybridAutomaton)
         network = load("test_hybrid_parallel_twocomp2")
@@ -125,6 +125,24 @@ class TestRead(unittest.TestCase):
         R = m.system.reach(S.Zonotope(m.initial_set), t_final=0.5, time_step=0.1, specs=m.specs)
         self.assertTrue(R.verified)
 
+    def test_offset(self):
+        # x' = -x + 1: the set of the system as returned holds 1 + (x0 - 1) exp(-t)
+        with tempfile.TemporaryDirectory() as folder:
+            file = Path(folder) / "offset.xml"
+            file.write_text(
+                '<sspaceex><component id="c"><param name="x" type="real" local="false"/>'
+                "<location id=\"1\"><flow>x' == -x + 1</flow></location></component></sspaceex>",
+                encoding="utf-8",
+            )
+            system = D.spaceex2cora(str(file)).system
+        self.assertIsInstance(system, D.HybridAutomaton)
+        R = system.reach(S.Zonotope([0.05], [[0.05]]), t_final=2.0, time_step=0.1)
+        sets = R.branches[0].time_interval
+        self.assertEqual(len(sets), 20)
+        for k, Z in enumerate(sets):
+            for x0 in (0.0, 0.1):
+                self.assertTrue(Z.contains([1 + (x0 - 1) * np.exp(-0.1 * (k + 0.5))]))
+
     def test_errors(self):
         # a missing file, a broken one, and an unknown root
         with self.assertRaisesRegex(cora.errors.FileNotFound, "missing.xml"):
@@ -154,10 +172,15 @@ class TestWrite(unittest.TestCase):
         # every digit of a random system, with its names
         rng = np.random.default_rng(4)
         A, B, c = rng.random((2, 2)), rng.random((2, 3)), rng.random(2)
-        back = self.again(D.SpaceExModel(D.LinearSys(A, B), c=c, states=["p", "v"], inputs=["a", "b", "d"]))
+        back = self.again(D.SpaceExModel(D.LinearSys(A, B), states=["p", "v"], inputs=["a", "b", "d"]))
         np.testing.assert_array_equal(back.system.A, A)
         np.testing.assert_array_equal(back.system.B, B)
-        np.testing.assert_array_equal(back.c, c)
+        # an offset stands in the one location of an automaton
+        whole = S.Polytope(np.zeros((0, 2)), np.zeros(0))
+        automaton = D.HybridAutomaton("m", [D.Location("a", whole, [], D.LinearSys(A, B), c)])
+        location = self.again(automaton).system.locations[0]
+        np.testing.assert_array_equal(location.c, c)
+        np.testing.assert_array_equal(location.flow.A, A)
         self.assertEqual(self.again(D.LinearSys(A, B)).states, ["x1", "x2"])
 
     def test_names(self):

@@ -3,8 +3,9 @@
 // SpaceEx keeps a model as a network of hybrid automata in an xml file, and the initial states,
 // the forbidden states and the time horizon in a cfg file. spaceex2cora returns the finished
 // system: a LinearSys or NonlinearSys if there is one location without transitions, a
-// HybridAutomaton for one component, a ParallelHybridAutomaton for several; the names of the file
-// stand beside it. cora2spaceex writes any of them.
+// HybridAutomaton for one component (also for x' = A x + B u + c, whose c a Location holds), a
+// ParallelHybridAutomaton for several; the names of the file stand beside it. cora2spaceex writes
+// any of them.
 //
 // Syntax:
 //           SpaceExModel model = spaceex2cora("bball.xml");
@@ -69,11 +70,12 @@ struct SpaceExComponent {
 struct SpaceExModel {
     /// The name of the model.
     std::string name;
-    /// The system: linear, nonlinear, a hybrid automaton or a parallel one.
+    /// The system, complete by itself but for `output`. A linear one with an offset c is an
+    /// automaton of one location. Its sets, runs and checks are those of the states x, as are
+    /// `specs`.
     SpaceExSystem system;
-    /// The offset c (n) of x' = A x + B u + c, which a LinearSys cannot hold itself; none if zero.
-    std::optional<Tensor> c = std::nullopt;
-    /// The outputs y = g(x, u) of a continuous system, on the variables x and then u.
+    /// The outputs y = g(x, u) of a LinearSys or NonlinearSys, on the variables x and then u, which
+    /// `system` does not compute (it has no C); the locations of an automaton hold theirs.
     std::vector<tensor::Expr> output = {};
     /// The names of the states of the whole system.
     std::vector<std::string> states = {};
@@ -88,7 +90,7 @@ struct SpaceExModel {
     std::optional<sets::Interval> input_set = std::nullopt;
     /// The initial location of each component (0-based), empty if the cfg file names none.
     std::vector<int64_t> start_locations = {};
-    /// The forbidden states: one unsafe set per alternative, with its locations.
+    /// The forbidden states x (never outputs): one unsafe set per alternative, with its locations.
     std::vector<HybridSpecification> specs = {};
     /// The time horizon.
     std::optional<double> t_final = std::nullopt;
@@ -105,7 +107,7 @@ SpaceExModel spaceex2cora(const std::string &xml_file, bool parallel = true,
 /// Writes a system as a SpaceEx file with the variables x1, x2, ..., u1, u2, ... and y1, y2, ...
 void cora2spaceex(const SpaceExSystem &system, const std::string &xml_file);
 
-/// Writes a model, with its names and its offset c.
+/// Writes a model, with its names and its outputs.
 void cora2spaceex(const SpaceExModel &model, const std::string &xml_file);
 
 } // namespace cora::dynamics

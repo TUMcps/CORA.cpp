@@ -117,6 +117,8 @@ void aux_add_element(const XmlNode &node, Template &t) {
                                node.text_of("flow"), node.text_of("invariant")});
     } else if (node.name == "bind") {
         t.binds.push_back(aux_bind(node));
+    } else if (node.name == "note") {
+        t.hybrid = aux_trim(node.text.text) == kHybridNote;
     }
 }
 

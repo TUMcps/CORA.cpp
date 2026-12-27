@@ -196,7 +196,15 @@ void linear_systems() {
         const int64_t n = 1 + k % 4, m = k % 3;
         const Tensor A = matrix(rng, n, n);
         const LinearSys sys = m == 0 ? LinearSys(A) : LinearSys(A, matrix(rng, n, m));
-        returns({.name = "model", .system = sys, .c = vector(rng, n)}, "a linear system");
+        returns({.name = "model", .system = sys}, "a linear system");
+        // with an offset, which a location holds; without one, or with an invariant, it stays one
+        for (const Tensor &c : {vector(rng, n), Tensor::zeros({n})}) {
+            const Location whole("a", Polytope::inf(n), {}, sys, c);
+            const Location bounded("a", polytope(rng, n, false), {}, sys, c);
+            returns({.name = "model", .system = HybridAutomaton("model", {whole})}, "one location");
+            returns({.name = "model", .system = HybridAutomaton("model", {bounded})},
+                    "one location with an invariant");
+        }
         const test::TempFile file("plain.xml");
         cora2spaceex(sys, file.path());
         const auto back = std::get<LinearSys>(spaceex2cora(file.path()).system);

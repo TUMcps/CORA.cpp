@@ -1,12 +1,14 @@
 // priv_formalize - the system of the sorted components
 //
-// One location without transitions is a LinearSys or a NonlinearSys, one component a
-// HybridAutomaton, several a ParallelHybridAutomaton whose inputs are bound by their names. A flow
-// or a reset is linear if every term is affine as written.
+// One location without transitions is a LinearSys or a NonlinearSys, or with an offset c a
+// HybridAutomaton whose Location holds c; else one component is a HybridAutomaton, several a
+// ParallelHybridAutomaton whose inputs are bound by their names. A flow or a reset is linear if
+// every term is affine as written.
 //
 // An empty invariant would let a run stay for ever, and SpaceEx then only knows that it may jump.
 // As CORA, the converter makes such jumps happen: the invariant becomes the complement of the
 // guards, where each is one inequality; a transition with a label waits for the others instead.
+// Conditions on inputs are dropped: that enlarges invariants and guards, and forces no jump.
 //
 // Raises Error::converter_issue if a component reads an output that some location does not define.
 //
@@ -209,8 +211,16 @@ std::vector<Condition> aux_on_states(const std::vector<Condition> &conditions, c
 Region aux_empty_invariant(const std::vector<std::vector<Condition>> &guards, const Mode &mode,
                            const Space &s, bool parallel) {
     std::vector<Condition> outside;
+    if (!guards.empty()) {
+        priv_warn(Warning::fallback, mode.place,
+                  "the location '" + mode.name +
+                      "' has no invariant: its jumps happen as soon as their guards hold, as in "
+                      "CORA; write the invariant 'true' if a run may stay");
+    }
     for (std::size_t j = 0; j < guards.size(); ++j) {
-        if (parallel && !mode.jumps[j].label.empty()) {
+        // a jump that waits for others, or whose guard lost a condition, need not happen
+        const Jump &jump = mode.jumps[j];
+        if ((parallel && !jump.label.empty()) || jump.guard.size() != guards[j].size()) {
             continue;
         }
         if (guards[j].empty()) {
@@ -303,8 +313,9 @@ Location aux_location(const Component &c, std::size_t l, const Space &s, const N
     for (const Jump &jump : mode.jumps) {
         guards.push_back(aux_on_states(jump.guard, s, "the guard"));
     }
-    Region region = invariant.empty() ? aux_empty_invariant(guards, mode, s, parallel)
-                                      : priv_region(invariant, s.index, s.n);
+    // without a condition in the file the jumps happen; one that was dropped leaves the whole space
+    Region region = mode.invariant.empty() ? aux_empty_invariant(guards, mode, s, parallel)
+                                           : priv_region(invariant, s.index, s.n);
     std::vector<Transition> jumps = aux_transitions(c, mode, s, invariant, guards);
     // the flow and the outputs, both linear or not
     const std::vector<Expr> f = aux_flow(c, mode, names), y = aux_outputs(c, l, names, read);
@@ -364,25 +375,26 @@ SpaceExModel aux_continuous(const Component &c, const Names &names, const std::s
                   "the condition '" + condition.source.text +
                       "' of the only location is ignored: a continuous system has no invariant");
     }
-    // nonlinear, or linear with the output matrix if that says all
-    const std::optional<Matrices> F = aux_matrices(f, s), Y = aux_matrices(y, s);
-    if (!F) {
-        SpaceExModel out{.name = name, .system = aux_nonlinear(aux_local(f, s), s)};
-        out.output = aux_local(y, s);
-        return out;
-    }
-    const bool plain = !y.empty() && Y && !Y->has_input && !Y->has_offset;
-    const std::optional<Tensor> C = plain ? std::optional<Tensor>(Y->A) : std::nullopt;
+    // the outputs stand beside the system: verify would read the forbidden states on y = C x
+    const std::optional<Matrices> F = aux_matrices(f, s);
     SpaceExModel out{.name = name,
-                     .system = s.m == 0 && !C ? LinearSys(F->A) : LinearSys(F->A, F->B, C)};
+                     .system = !F         ? SpaceExSystem(aux_nonlinear(aux_local(f, s), s))
+                               : s.m == 0 ? SpaceExSystem(LinearSys(F->A))
+                                          : SpaceExSystem(LinearSys(F->A, F->B))};
     out.output = aux_local(y, s);
-    if (F->has_offset) {
-        out.c = F->c;
-        priv_warn(Warning::fallback, mode.place,
-                  "the flow has a constant offset, which a LinearSys does not hold: it stands in "
-                  "the field c of the model and belongs into the input set");
-    }
     return out;
+}
+
+/// Whether the component is a LinearSys or a NonlinearSys: one location without jumps, no note that
+/// calls it an automaton, and no offset of a linear flow, which only a Location holds.
+bool aux_is_continuous(const Component &c, const Names &names) {
+    const std::vector<Mode> &modes = c.automaton.modes;
+    if (modes.size() != 1 || !modes.front().jumps.empty() || c.automaton.hybrid) {
+        return false;
+    }
+    const std::optional<Matrices> F =
+        aux_matrices(aux_assigned(modes.front().flow, c, false), aux_space(c, names.names.size()));
+    return !F || !F->has_offset;
 }
 
 /// The automaton of a component.
@@ -450,13 +462,11 @@ SpaceExModel aux_parallel(const std::vector<Component> &components, const Names 
     return out;
 }
 
-/// The model of one component: a continuous system if it has one location without jumps, else a
-/// hybrid automaton.
+/// The model of one component: a continuous system or a hybrid automaton.
 SpaceExModel aux_single(const Component &c, const Names &names, const std::string &name) {
-    const std::vector<Mode> &modes = c.automaton.modes;
     const auto unread = [](int) { return false; };
     SpaceExModel out =
-        modes.size() == 1 && modes.front().jumps.empty()
+        aux_is_continuous(c, names)
             ? aux_continuous(c, names, name)
             : SpaceExModel{.name = name, .system = aux_automaton(c, names, false, unread, name)};
     out.states = aux_names(c.states, names);

@@ -8,7 +8,8 @@
 // The outputs are written as equations y == g(x, u) in the invariants, resets with their inputs,
 // labels as elements of their own; CORA drops the first two and writes the third as attributes,
 // which its reader does not find. An invariant that is the whole space is written 0 <= 1 if jumps
-// leave the location, since readers take a missing one as the complement of the guards.
+// leave the location, since readers take a missing one as the complement of the guards. A note
+// marks an automaton of one location without jumps, which else reads as a continuous system.
 //
 // Raises Error::not_supported for a location with a linear parametric flow; Error::config_file if
 // the file cannot be written.
@@ -20,7 +21,7 @@
 // Inputs:
 //           system - a LinearSys, NonlinearSys, HybridAutomaton or ParallelHybridAutomaton
 //           model - a system with the names of its variables and components (where a name is no
-//             name of SpaceEx or not unique, x1, u1, y1, ... are used) and its offset c
+//             name of SpaceEx or not unique, x1, u1, y1, ... are used) and its outputs
 //           xml_file - the path of the file, any string; an existing file is replaced
 //
 // Outputs:
@@ -67,6 +68,7 @@
 #include "cora/global/tensor/tensor.h"
 #include "cora/sets/level_set/level_set.h"
 #include "cora/sets/polytope/polytope.h"
+#include "dynamics/spaceex/private/priv.h"
 
 #include <algorithm>
 #include <cctype>
@@ -328,13 +330,17 @@ std::string aux_transitions(const Location &loc, std::size_t id, const Variables
     return out;
 }
 
-/// A base component.
+/// A base component; `hybrid`: it is an automaton, whatever its size.
 std::string aux_component(const std::string &id, const std::vector<Location> &locations,
-                          const Variables &names) {
+                          const Variables &names, bool hybrid) {
     std::string out = "  <component id=\"" + aux_escape(id) + "\">\n" +
                       aux_parameters(aux_all(names), names.inputs, aux_labels(locations));
     for (std::size_t l = 0; l < locations.size(); ++l) {
         out += aux_location(locations[l], l, names);
+    }
+    // one location alone reads as a continuous system, unless a note says otherwise
+    if (hybrid && locations.size() == 1 && locations.front().transitions().empty()) {
+        out += "    <note>" + kHybridNote + "</note>\n";
     }
     for (std::size_t l = 0; l < locations.size(); ++l) {
         out += aux_transitions(locations[l], l, names);
@@ -414,7 +420,7 @@ std::vector<Location> aux_locations(const SpaceExModel &model) {
         return one(Location("always", Polytope::inf(f->dim()), {}, *f));
     }
     const auto &sys = std::get<LinearSys>(model.system);
-    return one(Location("always", Polytope::inf(sys.dim()), {}, sys, model.c));
+    return one(Location("always", Polytope::inf(sys.dim()), {}, sys));
 }
 
 /// The number of inputs of locations: the most that one has.
@@ -436,7 +442,8 @@ std::string aux_single(const SpaceExModel &model) {
     names.states = aux_choose(given.states, std::size_t(locations.front().dim()), "x", used);
     names.inputs = aux_choose(given.inputs, aux_inputs(locations), "u", used);
     names.outputs = aux_choose(given.outputs, aux_outputs(locations.front()).size(), "y", used);
-    return aux_component(aux_id(given.name, "model"), locations, names);
+    const bool hybrid = std::holds_alternative<HybridAutomaton>(model.system);
+    return aux_component(aux_id(given.name, "model"), locations, names, hybrid);
 }
 
 /// The state that output i of a component is in every location, or -1.
@@ -507,7 +514,7 @@ std::string aux_network(const ParallelHybridAutomaton &PHA, const SpaceExModel &
         // an id of its own for each component
         std::string id = aux_id(path, "comp" + std::to_string(k + 1));
         id += ids.insert(id).second ? "" : "_" + std::to_string(k + 1);
-        components += aux_component(id + "_template", all[k].locations(), names[k]);
+        components += aux_component(id + "_template", all[k].locations(), names[k], false);
         const std::vector<std::string> mine = aux_all(names[k]);
         const std::set<std::string> jumps = aux_labels(all[k].locations());
         std::vector<std::string> bound = mine;

@@ -2,13 +2,13 @@
 //
 // The xml file gives a network of hybrid automata; its base components become a parallel hybrid
 // automaton, or their product one flat automaton. One component is a hybrid automaton, one
-// location without transitions a linear or nonlinear system. CORA writes a MATLAB file that
-// builds the system; nothing is written here. A cfg file adds the initial set, the input set, the
-// forbidden states and the times.
+// location without transitions a linear or nonlinear system; a linear flow with an offset c is an
+// automaton of one location, which holds c. CORA writes a MATLAB file instead. A cfg file adds the
+// initial set, the input set, the forbidden states and the times.
 //
-// A condition that the system cannot hold (a bound of an input) and a missing derivative (taken as
-// 0) are warnings. Vectors, inequalities in flows and resets, and alternatives in the xml file are
-// refused.
+// Warnings: a dropped condition on an input (the sets get larger), a missing derivative (taken as
+// 0) and a missing invariant (jumps happen as soon as they can, as in CORA). Vectors, inequalities
+// in flows and resets, and alternatives in the xml file are refused.
 //
 // Raises Error::file_not_found for a missing file; Error::converter_issue for a broken one and
 // Error::not_supported for what CORA.cpp has no form of, both with the file and the line.

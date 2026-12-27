@@ -312,6 +312,9 @@ forbidden states as specifications of `reach`, and the time horizon. `cora2space
 system.
 - A file with an error raises `converterIssue` with the file and the line. A document type (entities),
   vector parameters, alternatives (`|`) and ranges in flows raise `notSupported`.
+- The system is right by itself: a linear flow with an offset c is a `HybridAutomaton` with one
+  `Location`, since a `LinearSys` has no c. Outputs y = g(x, u) of a continuous system stand in
+  `SpaceExModel::output`; its sets and the forbidden states are those of the states x.
 - Components read each other's outputs: `Location::with_output` gives a location the outputs
   y = g(x, u) where `C x` of its linear system is not enough.
 - `examples/cpp/example_spaceex_reach_01_bouncing_ball.cpp` loads a model and computes its reachable

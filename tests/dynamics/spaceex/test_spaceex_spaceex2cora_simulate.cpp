@@ -14,10 +14,12 @@
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/dynamics/dynamics/cont_dynamics.h"
+#include "cora/dynamics/hybrid_automaton/algorithms/hybrid_standard.h"
 #include "cora/dynamics/hybrid_automaton/hybrid_automaton.h"
 #include "cora/dynamics/hybrid_automaton/linear_reset/linear_reset.h"
 #include "cora/dynamics/hybrid_automaton/location/location.h"
 #include "cora/dynamics/hybrid_automaton/transition/transition.h"
+#include "cora/dynamics/linear_sys/algorithms/reach_avoid_zonotope.h"
 #include "cora/dynamics/linear_sys/linear_sys.h"
 #include "cora/dynamics/nonlinear_sys/nonlinear_sys.h"
 #include "cora/dynamics/parallel_hybrid_automaton/parallel_hybrid_automaton.h"
@@ -28,10 +30,14 @@
 #include "cora/global/message.h"
 #include "cora/global/tensor/tensor.h"
 #include "cora/sets/polytope/polytope.h"
+#include "cora/sets/set.h"
 #include "cora/sets/zonotope/zonotope.h"
+#include "cora/specification/specification.h"
 #include "spaceex_testing.h"
 #include "testing.h"
 
+#include <cmath>
+#include <cstddef>
 #include <string>
 #include <vector>
 
@@ -61,6 +67,52 @@ void bouncing_ball() {
     const Tensor y =
         *std::get<HybridAutomaton>(test::load("hybrid_bball").system).simulate(problem).x();
     check(close(x, y, 1e-9), "the bouncing ball");
+}
+
+/// x' = -x + 1 from [0, 0.1]: the reachable set of the system as returned holds the solutions
+/// 1 + (x0 - 1) e^-t, which a set without the offset (e^-t x0) does not.
+void offset() {
+    const test::TempFile file(
+        "offset.xml", "<sspaceex><component id=\"c\"><param name=\"x\" type=\"real\" "
+                      "local=\"false\"/><location id=\"1\"><flow>x' == -x + 1</flow></location>"
+                      "</component></sspaceex>");
+    const SpaceExModel model = spaceex2cora(file.path());
+    const auto &system = std::get<HybridAutomaton>(model.system);
+    const Zonotope X0(vec({0.05}), Tensor::from_data({0.05}, {1, 1}));
+    alg::HybridStandard settings;
+    settings.time_step = {0.1};
+    const HybridReachSet R = system.reach({.initial_set = X0, .t_final = 2}, settings);
+    const std::vector<Set> &sets = R.branches.at(0).time_interval;
+    check(R.branches.size() == 1 && sets.size() == 20, "one stay over the horizon");
+    for (std::size_t k = 0; k < sets.size(); ++k) {
+        for (const double x0 : {0.0, 0.1}) {
+            const double t = 0.1 * (double(k) + 0.5);
+            check(sets[k].as<Zonotope>().contains(vec({1 + (x0 - 1) * std::exp(-t)})).all(),
+                  "the solution");
+        }
+        check(sets[k].as<Zonotope>().interval().sup().data()[0] < 1.01, "a tight set");
+    }
+}
+
+/// A forbidden set of a model with an output y = 10 x is checked on the state x.
+void forbidden_states_with_output() {
+    const test::TempFile xml(
+        "output.xml", "<sspaceex><component id=\"c\"><param name=\"x\" type=\"real\" "
+                      "local=\"false\"/><param name=\"y\" type=\"real\" local=\"false\"/>"
+                      "<location id=\"1\"><invariant>y == 10*x</invariant><flow>x' == -x</flow>"
+                      "</location></component></sspaceex>");
+    const test::TempFile cfg("output.cfg", "initially = \"0.9 <= x <= 1\"\nforbidden = "
+                                           "\"x >= 1.5\"\ntime-horizon = 1\n");
+    const SpaceExModel model = spaceex2cora(xml.path(), true, "", cfg.path());
+    const auto &system = std::get<LinearSys>(model.system);
+    check(!system.C() && model.output.size() == 1 && close(model.output[0].eval({2}), 20.0),
+          "the output stands beside the system");
+    const ReachProblem<Zonotope> problem{.initial_set = Zonotope(*model.initial_set),
+                                         .input_set = Zonotope(vec({0}), Tensor::zeros({0, 1})),
+                                         .t_final = *model.t_final};
+    const std::vector<specification::Specification> specs = {model.specs[0].spec};
+    check(system.verify(problem, specs, alg::ReachAvoidZonotope{}).verified,
+          "x stays below 1.5, y does not");
 }
 
 /// The van der Pol oscillator with an input, through a file of its own.
@@ -122,6 +174,8 @@ int main() {
     bouncing_ball();
     van_der_pol();
     linear_system();
+    offset();
+    forbidden_states_with_output();
     network_with_discrete_component();
     return test::finish("spaceex2cora: simulation");
 }

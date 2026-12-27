@@ -171,6 +171,8 @@ struct Template {
     std::vector<LocationText> locations;
     std::vector<TransitionText> transitions;
     std::vector<Bind> binds;
+    bool hybrid =
+        false; // whether its note says that it is a hybrid automaton, as cora2spaceex does
 };
 
 /// The components of a model, in the order of the file.
@@ -222,7 +224,11 @@ struct Instance {
     std::vector<int> variables;
     std::vector<Mode> modes;
     std::set<int> declared_inputs; // inputs by declaration, whether a formula reads them or not
+    bool hybrid = false;           // a hybrid automaton, also with one location and no jumps
 };
+
+/// The note of a component that cora2spaceex writes for an automaton of one location.
+inline const std::string kHybridNote = "hybrid automaton";
 
 /// The base components of the network `root`, their variables bound; `names` gets the variables,
 /// those of the root first.

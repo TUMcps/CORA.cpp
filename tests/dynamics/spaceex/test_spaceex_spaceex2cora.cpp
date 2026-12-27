@@ -57,6 +57,7 @@
 #include "cora/global/error.h"
 #include "cora/global/message.h"
 #include "cora/global/settings.h"
+#include "cora/global/tensor/tensor.h"
 #include "cora/sets/level_set/level_set.h"
 #include "cora/sets/polytope/polytope.h"
 #include "spaceex_testing.h"
@@ -173,12 +174,13 @@ void linear() {
         convert(component("c", params({"i", "j", "I", "k"}) +
                                    location(1, "i' == -(3*i - j)/4 + sin(0)*j && j' = 2*(I + 1) & ",
                                             "k == i + 2*j")));
-    const auto &sys = std::get<LinearSys>(m.system);
+    const Location &loc = std::get<HybridAutomaton>(m.system).locations().at(0);
+    const auto &sys = std::get<LinearSys>(loc.flow());
     check(m.states == std::vector<std::string>{"i", "j"} &&
               m.inputs == std::vector<std::string>{"I"},
           "states and inputs by the flow");
     check(close(sys.A(), {-0.75, 0.25, 0, 0}) && close(*sys.B(), {0, 2}), "A and B");
-    check(m.c && close(*m.c, {0, 2}), "the offset c");
+    check(loc.transitions().empty() && close(loc.c(), {0, 2}), "the location holds the offset c");
     check(m.components[0].outputs == std::vector<std::string>{"k"} && sys.C() &&
               close(*sys.C(), {1, 2}),
           "the output k == i + 2 j");
@@ -315,6 +317,28 @@ void parallel_inputs() {
           "z' = 2 x + 3 u1 + 1 + 5 u2");
 }
 
+/// Conditions on inputs are dropped, which leaves the invariant and the guards larger and forces no
+/// jump: the set of a run may stay where the model lets it.
+void conditions_on_inputs() {
+    const auto invariant = [](const std::string &inv, const std::string &guard) {
+        const SpaceExModel m = convert(component(
+            "c", params({"x", "u"}) + location(1, "x' == u", inv) + transition(1, 1, guard)));
+        const Location &loc = std::get<HybridAutomaton>(m.system).locations().at(0);
+        return std::pair(std::get<Polytope>(loc.invariant()),
+                         std::get<Polytope>(loc.transitions()[0].guard()));
+    };
+    const Polytope from_5(Tensor::from_data({-1}, {1, 1}), test::vec({-5}));
+    const auto [all, guard] = invariant("u <= 1", "x >= 5");
+    check(all.contains(test::vec({100})).all() && test::same_polytope(guard, from_5),
+          "an invariant on the input is the whole space (CORA: x <= 5)");
+    const auto [stay, larger] = invariant("", "x >= 5 & u >= 1");
+    check(stay.contains(test::vec({100})).all() && test::same_polytope(larger, from_5),
+          "a guard that also waits for the input forces no jump");
+    check(!invariant("", "x >= 5").first.contains(test::vec({6})).all(),
+          "without an invariant, as CORA");
+    check(invariant("true", "x >= 5").first.contains(test::vec({6})).all(), "true lets a run stay");
+}
+
 /// A valid call without the checks gives the same.
 void checks_off() {
     ChecksScope off(false);
@@ -336,6 +360,7 @@ int main() {
     empty_invariants();
     synchronized_product();
     parallel_inputs();
+    conditions_on_inputs();
     checks_off();
     return test::finish("spaceex2cora: the parts of a model");
 }

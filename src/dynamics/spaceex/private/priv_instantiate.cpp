@@ -338,7 +338,7 @@ Instance aux_instance(const Template &t, Scope scope, Network &net) {
         }
         return aux_value(t, scope, name, place);
     };
-    Instance out{scope.path, {scope.path}, {{}}, {}, {}, {}};
+    Instance out{scope.path, {scope.path}, {{}}, {}, {}, {}, t.hybrid};
     // an input that the file declares, unless it is bound to a term
     for (const Parameter &p : t.parameters) {
         if (p.is_input && !p.is_label) {
