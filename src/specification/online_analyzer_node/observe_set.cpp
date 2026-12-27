@@ -40,7 +40,6 @@
 
 #include "cora/global/error.h"
 #include "cora/global/settings.h"
-#include "cora/global/tensor/tolerance.h"
 #include "cora/sets/set.h"
 #include "cora/specification/atomic_proposition.h"
 #include "cora/specification/four_valued.h"
@@ -48,7 +47,6 @@
 #include "cora/specification/online_analyzer_node.h"
 #include "cora/specification/stl_interval.h"
 
-#include <cmath>
 #include <cstdint>
 #include <string>
 #include <vector>
@@ -67,8 +65,7 @@ bool aux_conflicts(const std::vector<StlInterval> &prop, const StlInterval &I) {
             continue;
         }
         const StlEndpoint ub = p.supremum();
-        const bool tie = std::abs(ub.value - lb.value) <= machine_eps();
-        if (ub.value > lb.value || (tie && ub.closed && lb.closed)) {
+        if (ub.value > lb.value || (ub.value == lb.value && ub.closed && lb.closed)) {
             return true;
         }
     }

@@ -36,7 +36,7 @@
 #define PROOF_ALGORITHM(...)
 #endif
 
-PROOF_COMMIT("7c54f9577b3516b7da3dd9af1383701050242512")
+PROOF_COMMIT("967fbc5d7fbb8991337042904b12822df7cd369d")
 
 // the oracle operations: name, status, reason, theorems, what a proven one is restricted to
 PROOF_OP(
@@ -146,6 +146,7 @@ PROOF_OP(
     "nothing to prove: an accessor: the dimension of the parsed set",
     "",
     "")
+PROOF_OP("conPolyZono.enclose", proven, "", "CORALean.Float.ConPolyZono.encloseShared_outer", "")
 PROOF_OP("conPolyZono.exactPlus", proven, "", "CORALean.Float.ConPolyZono.exactPlus_outer", "")
 PROOF_OP(
     "conPolyZono.getSubset",
@@ -367,13 +368,7 @@ PROOF_OP(
     "CORALean.Float.Ellipsoid.cartProdVec_exact;CORALean.Float.Ellipsoid.cartProd_outer",
     "")
 PROOF_OP("ellipsoid.center", proven, "", "CORALean.Float.Ellipsoid.center_mem_toSet", "")
-PROOF_OP(
-    "ellipsoid.conPolyZono",
-    unproven,
-    "no theorem about `Float.Ellipsoid.conPolyZonoCora`; served at nearest only "
-    "(requireUnguaranteed)",
-    "",
-    "")
+PROOF_OP("ellipsoid.conPolyZono", proven, "", "CORALean.Float.Ellipsoid.conPolyZono_contains", "")
 PROOF_OP(
     "ellipsoid.dim",
     proven,
@@ -406,6 +401,7 @@ PROOF_OP("ellipsoid.lift", proven, "", "CORALean.Float.Ellipsoid.reindex_exact",
 PROOF_OP("ellipsoid.minkDiff", proven, "", "CORALean.Float.Ellipsoid.minkDiffPoint_outer", "")
 PROOF_OP("ellipsoid.mtimesCora", proven, "", "CORALean.Float.Ellipsoid.mtimesCora_outer", "")
 PROOF_OP("ellipsoid.origin", proven, "", "CORALean.Float.Ellipsoid.origin_exact", "")
+PROOF_OP("ellipsoid.plus", proven, "", "CORALean.Float.Ellipsoid.plusHalder_outer", "")
 PROOF_OP(
     "ellipsoid.polyZonotope",
     unproven,
@@ -1267,6 +1263,7 @@ PROOF_OP(
     "outer;CORALean.LinParamSys.reachZonoUnboundedFloat_outer",
     "")
 PROOF_OP("linearARX.computeGO", proven, "", "CORALean.LinearARX.generalOutputFloat_outer", "")
+PROOF_OP("linearARX.reach", proven, "", "CORALean.LinearARX.reachFloat_outer", "")
 PROOF_OP("linearARX.simulate", proven, "", "CORALean.LinearARX.mem_simulateFloat", "")
 PROOF_OP("linearReset.lift", unproven, "no theorem about `LinearReset.liftInput`", "", "")
 PROOF_OP(
@@ -2049,6 +2046,7 @@ PROOF_OP(
     "",
     "CORALean.NonlinearARX.eval_windowTrees;CORALean.NonlinearSysDT.mem_simulateDynExpr",
     "expressions certified smooth at the point")
+PROOF_OP("nonlinearARX.reach", proven, "", "CORALean.NonlinearARX.reachFloat_outer", "")
 PROOF_OP(
     "nonlinearARX.simulate",
     proven,
@@ -2176,11 +2174,41 @@ PROOF_OP(
     "CORALean.NonlinearSysDT.generalOutputDynExpr_outer",
     "expressions certified smooth on the boxes of the run")
 PROOF_OP(
+    "nonlinearSysDT.reach",
+    proven,
+    "",
+    "CORALean.NonlinearSysDT.confinement_of_subset;CORALean.NonlinearSysDT.confinement_of_"
+    "subset_on;CORALean.NonlinearSysDT.holds_of_check;CORALean.NonlinearSysDT.holds_of_reach;"
+    "CORALean.NonlinearSysDT.holds_of_reach_of_subset;CORALean.NonlinearSysDT.not_holds_of_"
+    "simulate;CORALean.NonlinearSysDT.reachFloat_outer;CORALean.NonlinearSysDT.reach_outer;"
+    "CORALean.NonlinearSysDT.reach_outer_of_subset;CORALean.NonlinearSysDT.reach_outer_on;"
+    "CORALean.NonlinearSysDT.simulate_mem_reach",
+    "")
+PROOF_OP(
+    "nonlinearSysDT.reachPoly",
+    proven,
+    "",
+    "CORALean.NonlinearSysDT.confinement_of_subset;CORALean.NonlinearSysDT.confinement_of_"
+    "subset_on;CORALean.NonlinearSysDT.holds_of_check;CORALean.NonlinearSysDT.holds_of_reach;"
+    "CORALean.NonlinearSysDT.holds_of_reach_of_subset;CORALean.NonlinearSysDT.not_holds_of_"
+    "simulate;CORALean.NonlinearSysDT.reachFloat_outer;CORALean.NonlinearSysDT.reachPolyFloat_"
+    "outer;CORALean.NonlinearSysDT.reach_outer;CORALean.NonlinearSysDT.reach_outer_of_subset;"
+    "CORALean.NonlinearSysDT.reach_outer_on;CORALean.NonlinearSysDT.simulate_mem_reach",
+    "")
+PROOF_OP(
     "nonlinearSysDT.simulate",
     proven,
     "",
     "CORALean.NonlinearSysDT.computeGOFloat_outer_of_enclosesAt;CORALean.NonlinearSysDT.mem_"
     "simulateDynExpr;CORALean.NonlinearSysDT.simulate_mem_simulateBoxFloat",
+    "")
+PROOF_OP(
+    "onlineReachSetAnalyzer.getVerdict",
+    proven,
+    "",
+    "CORALean.OnlineReachSetAnalyzer.mk?_spec;CORALean.OnlineReachSetAnalyzer.observeSetFloat_"
+    "sound;CORALean.OnlineReachSetAnalyzer.observeSet_correct;CORALean.OnlineReachSetAnalyzer."
+    "getVerdict_toRealAnalyzer",
     "")
 PROOF_OP(
     "parallelHybridAutomaton.mergeFlows",
@@ -2338,7 +2366,13 @@ PROOF_OP(
     "nothing to prove: an accessor: the dimension of the parsed set",
     "",
     "")
-PROOF_OP("polyZonotope.enclose", proven, "", "CORALean.Float.PolyZonotope.encloseShared_outer", "")
+PROOF_OP(
+    "polyZonotope.enclose",
+    proven,
+    "",
+    "CORALean.Float.PolyZonotope.encloseShared_fiber;CORALean.Float.PolyZonotope.encloseShared_"
+    "outer",
+    "")
 PROOF_OP("polyZonotope.exactPlus", proven, "", "CORALean.Float.PolyZonotope.exactPlus_outer", "")
 PROOF_OP(
     "polyZonotope.getSubset",
@@ -3068,6 +3102,7 @@ PROOF_OP("taylm.polyZonotope", proven, "", "CORALean.Float.Taylm.polyZonotopeCor
 PROOF_OP("taylm.power", proven, "", "CORALean.Float.Taylm.powBinary_outer", "")
 PROOF_OP("taylm.prod", proven, "", "CORALean.Float.Taylm.prodMerged_outer", "")
 PROOF_OP("taylm.rdivide", proven, "", "CORALean.Float.Taylm.rdivideLagrange_outer", "")
+PROOF_OP("taylm.reexpand", proven, "", "CORALean.Float.Taylm.reexpandMerged_outer", "")
 PROOF_OP(
     "taylm.representsa",
     proven,
@@ -3530,6 +3565,11 @@ PROOF_ROW(
     "linearARX.computeGO linearSysDT.computeGO nonlinearARX.computeGO nonlinearSysDT.computeGO",
     "")
 PROOF_ROW(
+    "contDynamics/linearARX/reach",
+    "",
+    "linearARX.reach",
+    "zonotopes as initial, input and noise sets")
+PROOF_ROW(
     "contDynamics/linearARX/simulate",
     "",
     "linearARX.simulate linearSysDT.simulate nonlinearARX.simulate nonlinearSysDT.simulate",
@@ -3768,6 +3808,11 @@ PROOF_ROW(
     "expressions of sums, products, sin, cos and exp are compared; the trees must be certified "
     "smooth on the run")
 PROOF_ROW(
+    "contDynamics/nonlinearARX/reach",
+    "",
+    "nonlinearARX.reach nonlinearSysDT.reach nonlinearSysDT.reachPoly",
+    "for the fields of nonlinearSysDT/reach; initial sets that are zonotopes")
+PROOF_ROW(
     "contDynamics/nonlinearARX/simulate",
     "",
     "linearARX.simulate linearSysDT.simulate nonlinearARX.simulate nonlinearSysDT.simulate",
@@ -3826,6 +3871,38 @@ PROOF_ROW(
     "expressions of sums, products, sin, cos and exp are compared; the trees must be certified "
     "smooth on the run")
 PROOF_ROW(
+    "contDynamics/nonlinearSysDT/linReach",
+    "",
+    "nonlinearARX.reach nonlinearSysDT.reach nonlinearSysDT.reachPoly",
+    "the step of reach, for the same sets and fields")
+PROOF_ROW(
+    "contDynamics/nonlinearSysDT/post",
+    "",
+    "nonlinearARX.reach nonlinearSysDT.reach nonlinearSysDT.reachPoly",
+    "the step of reach, for the same sets and fields")
+PROOF_ROW(
+    "contDynamics/nonlinearSysDT/priv_linError_mixed_noInt",
+    "",
+    "nonlinearARX.reach nonlinearSysDT.reach nonlinearSysDT.reachPoly",
+    "")
+PROOF_ROW(
+    "contDynamics/nonlinearSysDT/priv_linError_thirdOrder",
+    "",
+    "nonlinearARX.reach nonlinearSysDT.reach nonlinearSysDT.reachPoly",
+    "")
+PROOF_ROW(
+    "contDynamics/nonlinearSysDT/priv_linearize",
+    "",
+    "nonlinearARX.reach nonlinearSysDT.reach nonlinearSysDT.reachPoly",
+    "")
+PROOF_ROW(
+    "contDynamics/nonlinearSysDT/reach",
+    "",
+    "nonlinearARX.reach nonlinearSysDT.reach nonlinearSysDT.reachPoly",
+    "from zonotopes and polynomial zonotopes, for fields of sums, products, quotients, integer "
+    "powers, sqrt, exp, log, sin, cos, tan and atan; the states and the errors, not the output "
+    "sets of an output equation")
+PROOF_ROW(
     "contDynamics/nonlinearSysDT/simulate",
     "",
     "linearARX.simulate linearSysDT.simulate nonlinearARX.simulate nonlinearSysDT.simulate",
@@ -3862,18 +3939,18 @@ PROOF_ROW(
     "contSet/conPolyZono/center",
     "",
     "conPolyZono.and conPolyZono.cartProd conPolyZono.compact conPolyZono.convHull conPolyZono."
-    "dim conPolyZono.exactPlus conPolyZono.interval conPolyZono.isequal conPolyZono.linComb "
-    "conPolyZono.mtimes conPolyZono.ofZonotope conPolyZono.plus conPolyZono.project "
-    "conPolyZono.reduce",
+    "dim conPolyZono.enclose conPolyZono.exactPlus conPolyZono.interval conPolyZono.isequal "
+    "conPolyZono.linComb conPolyZono.mtimes conPolyZono.ofZonotope conPolyZono.plus "
+    "conPolyZono.project conPolyZono.reduce",
     "")
 PROOF_ROW("contSet/conPolyZono/compact_", "", "conPolyZono.compact", "")
 PROOF_ROW(
     "contSet/conPolyZono/conPolyZono",
     "",
     "conPolyZono.and conPolyZono.cartProd conPolyZono.compact conPolyZono.convHull conPolyZono."
-    "dim conPolyZono.exactPlus conPolyZono.interval conPolyZono.isequal conPolyZono.linComb "
-    "conPolyZono.mtimes conPolyZono.ofZonotope conPolyZono.plus conPolyZono.project "
-    "conPolyZono.reduce",
+    "dim conPolyZono.enclose conPolyZono.exactPlus conPolyZono.interval conPolyZono.isequal "
+    "conPolyZono.linComb conPolyZono.mtimes conPolyZono.ofZonotope conPolyZono.plus "
+    "conPolyZono.project conPolyZono.reduce",
     "")
 PROOF_ROW("contSet/conPolyZono/convHull_", "", "conPolyZono.convHull", "")
 PROOF_ROW("contSet/conPolyZono/dim", "", "conPolyZono.dim", "")
@@ -3881,10 +3958,16 @@ PROOF_ROW(
     "contSet/conPolyZono/empty",
     "",
     "conPolyZono.and conPolyZono.cartProd conPolyZono.compact conPolyZono.convHull conPolyZono."
-    "dim conPolyZono.exactPlus conPolyZono.interval conPolyZono.isequal conPolyZono.linComb "
-    "conPolyZono.mtimes conPolyZono.ofZonotope conPolyZono.plus conPolyZono.project "
-    "conPolyZono.reduce",
+    "dim conPolyZono.enclose conPolyZono.exactPlus conPolyZono.interval conPolyZono.isequal "
+    "conPolyZono.linComb conPolyZono.mtimes conPolyZono.ofZonotope conPolyZono.plus "
+    "conPolyZono.project conPolyZono.reduce",
     "")
+PROOF_ROW(
+    "contSet/conPolyZono/enclose",
+    "",
+    "conPolyZono.enclose",
+    "two sets with the same factors, exponents and constraints; an interval as the added set "
+    "is taken as its zonotope")
 PROOF_ROW("contSet/conPolyZono/exactPlus", "", "conPolyZono.exactPlus", "")
 PROOF_ROW("contSet/conPolyZono/getSubset", "", "conPolyZono.getSubset", "")
 PROOF_ROW("contSet/conPolyZono/interval", "", "conPolyZono.interval", "")
@@ -3900,9 +3983,9 @@ PROOF_ROW(
     "contSet/conPolyZono/lift_",
     "",
     "conPolyZono.and conPolyZono.cartProd conPolyZono.compact conPolyZono.convHull conPolyZono."
-    "dim conPolyZono.exactPlus conPolyZono.interval conPolyZono.isequal conPolyZono.linComb "
-    "conPolyZono.mtimes conPolyZono.ofZonotope conPolyZono.plus conPolyZono.project "
-    "conPolyZono.reduce",
+    "dim conPolyZono.enclose conPolyZono.exactPlus conPolyZono.interval conPolyZono.isequal "
+    "conPolyZono.linComb conPolyZono.mtimes conPolyZono.ofZonotope conPolyZono.plus "
+    "conPolyZono.project conPolyZono.reduce",
     "")
 PROOF_ROW("contSet/conPolyZono/linComb", "", "conPolyZono.linComb", "")
 PROOF_ROW(
@@ -3916,18 +3999,18 @@ PROOF_ROW(
     "contSet/conPolyZono/origin",
     "",
     "conPolyZono.and conPolyZono.cartProd conPolyZono.compact conPolyZono.convHull conPolyZono."
-    "dim conPolyZono.exactPlus conPolyZono.interval conPolyZono.isequal conPolyZono.linComb "
-    "conPolyZono.mtimes conPolyZono.ofZonotope conPolyZono.plus conPolyZono.project "
-    "conPolyZono.reduce",
+    "dim conPolyZono.enclose conPolyZono.exactPlus conPolyZono.interval conPolyZono.isequal "
+    "conPolyZono.linComb conPolyZono.mtimes conPolyZono.ofZonotope conPolyZono.plus "
+    "conPolyZono.project conPolyZono.reduce",
     "")
 PROOF_ROW("contSet/conPolyZono/plus", "", "conPolyZono.plus", "")
 PROOF_ROW(
     "contSet/conPolyZono/polyZonotope",
     "",
     "conPolyZono.and conPolyZono.cartProd conPolyZono.compact conPolyZono.convHull conPolyZono."
-    "dim conPolyZono.exactPlus conPolyZono.interval conPolyZono.isequal conPolyZono.linComb "
-    "conPolyZono.mtimes conPolyZono.ofZonotope conPolyZono.plus conPolyZono.project "
-    "conPolyZono.reduce",
+    "dim conPolyZono.enclose conPolyZono.exactPlus conPolyZono.interval conPolyZono.isequal "
+    "conPolyZono.linComb conPolyZono.mtimes conPolyZono.ofZonotope conPolyZono.plus "
+    "conPolyZono.project conPolyZono.reduce",
     "")
 PROOF_ROW("contSet/conPolyZono/project", "", "conPolyZono.project", "")
 PROOF_ROW("contSet/conPolyZono/quadMap", "", "conPolyZono.quadMap", "")
@@ -3936,9 +4019,9 @@ PROOF_ROW(
     "contSet/conPolyZono/representsa_",
     "",
     "conPolyZono.and conPolyZono.cartProd conPolyZono.compact conPolyZono.convHull conPolyZono."
-    "dim conPolyZono.exactPlus conPolyZono.interval conPolyZono.isequal conPolyZono.linComb "
-    "conPolyZono.mtimes conPolyZono.ofZonotope conPolyZono.plus conPolyZono.project "
-    "conPolyZono.reduce",
+    "dim conPolyZono.enclose conPolyZono.exactPlus conPolyZono.interval conPolyZono.isequal "
+    "conPolyZono.linComb conPolyZono.mtimes conPolyZono.ofZonotope conPolyZono.plus "
+    "conPolyZono.project conPolyZono.reduce",
     "")
 PROOF_ROW("contSet/conPolyZono/rescale", "", "conPolyZono.rescale", "")
 PROOF_ROW(
@@ -3969,9 +4052,9 @@ PROOF_ROW(
     "contSet/conZonotope/conPolyZono",
     "",
     "conPolyZono.and conPolyZono.cartProd conPolyZono.compact conPolyZono.convHull conPolyZono."
-    "dim conPolyZono.exactPlus conPolyZono.interval conPolyZono.isequal conPolyZono.linComb "
-    "conPolyZono.mtimes conPolyZono.ofZonotope conPolyZono.plus conPolyZono.project "
-    "conPolyZono.reduce",
+    "dim conPolyZono.enclose conPolyZono.exactPlus conPolyZono.interval conPolyZono.isequal "
+    "conPolyZono.linComb conPolyZono.mtimes conPolyZono.ofZonotope conPolyZono.plus "
+    "conPolyZono.project conPolyZono.reduce",
     "")
 PROOF_ROW(
     "contSet/conZonotope/convHull_",
@@ -4305,6 +4388,12 @@ PROOF_ROW("contSet/ellipsoid/lift_", "", "ellipsoid.lift", "")
 PROOF_ROW("contSet/ellipsoid/minkDiff", "", "ellipsoid.minkDiff", "")
 PROOF_ROW("contSet/ellipsoid/mtimes", "", "ellipsoid.mtimesCora", "")
 PROOF_ROW("contSet/ellipsoid/origin", "", "ellipsoid.origin", "")
+PROOF_ROW(
+    "contSet/ellipsoid/plus",
+    "",
+    "ellipsoid.plus",
+    "without directions; shape matrices that CORALean's Cholesky check certifies, or zero ones "
+    "(a matrix with nonzero entries below the machine precision counts as zero in CORA.cpp)")
 PROOF_ROW("contSet/ellipsoid/polyZonotope", "", "ellipsoid.polyZonotope", "")
 PROOF_ROW("contSet/ellipsoid/project", "", "ellipsoid.project", "")
 PROOF_ROW("contSet/ellipsoid/reduce", "", "ellipsoid.reduce", "")
@@ -4397,9 +4486,9 @@ PROOF_ROW(
     "contSet/interval/conPolyZono",
     "",
     "conPolyZono.and conPolyZono.cartProd conPolyZono.compact conPolyZono.convHull conPolyZono."
-    "dim conPolyZono.exactPlus conPolyZono.interval conPolyZono.isequal conPolyZono.linComb "
-    "conPolyZono.mtimes conPolyZono.ofZonotope conPolyZono.plus conPolyZono.project "
-    "conPolyZono.reduce",
+    "dim conPolyZono.enclose conPolyZono.exactPlus conPolyZono.interval conPolyZono.isequal "
+    "conPolyZono.linComb conPolyZono.mtimes conPolyZono.ofZonotope conPolyZono.plus "
+    "conPolyZono.project conPolyZono.reduce",
     "")
 PROOF_ROW("contSet/interval/conZonotope", "", "interval.conZonotope zonotope.conZonotope", "")
 PROOF_ROW("contSet/interval/contains_", "", "interval.contains polytope.contains", "")
@@ -4732,7 +4821,7 @@ PROOF_ROW(
     "contSet/taylm/interval",
     "",
     "taylm.interval",
-    "the method 'int'; 'bnb', 'bnbAdv', 'linQuad' and 'bernstein' are not compared bit for bit")
+    "the methods 'int', 'bnb', 'bnbAdv' and 'bernstein'; not 'linQuad'")
 PROOF_ROW("contSet/taylm/log", "", "taylm.log", "")
 PROOF_ROW("contSet/taylm/minus", "", "taylm.minus", "")
 PROOF_ROW(
@@ -4746,11 +4835,15 @@ PROOF_ROW(
     "",
     "taylm.interval taylm.minus taylm.plus taylm.power taylm.times taylm.uminus taylm.uplus",
     "")
+PROOF_ROW("contSet/taylm/optBernstein", "", "taylm.interval taylm.reexpand", "")
+PROOF_ROW("contSet/taylm/optBnb", "", "taylm.interval taylm.reexpand", "")
+PROOF_ROW("contSet/taylm/optBnbAdv", "", "taylm.interval taylm.reexpand", "")
 PROOF_ROW("contSet/taylm/plus", "", "taylm.plus", "")
 PROOF_ROW("contSet/taylm/polyZonotope", "", "taylm.polyZonotope", "")
 PROOF_ROW("contSet/taylm/power", "", "taylm.power", "")
 PROOF_ROW("contSet/taylm/prod", "", "taylm.prod", "")
 PROOF_ROW("contSet/taylm/rdivide", "", "taylm.rdivide", "")
+PROOF_ROW("contSet/taylm/reexpand", "", "taylm.reexpand", "")
 PROOF_ROW("contSet/taylm/representsa", "", "taylm.representsa", "'emptySet' and 'point'")
 PROOF_ROW("contSet/taylm/sin", "", "taylm.sin", "")
 PROOF_ROW("contSet/taylm/sinh", "", "taylm.sinh", "")
@@ -4821,9 +4914,9 @@ PROOF_ROW(
     "contSet/zonotope/conPolyZono",
     "",
     "conPolyZono.and conPolyZono.cartProd conPolyZono.compact conPolyZono.convHull conPolyZono."
-    "dim conPolyZono.exactPlus conPolyZono.interval conPolyZono.isequal conPolyZono.linComb "
-    "conPolyZono.mtimes conPolyZono.ofZonotope conPolyZono.plus conPolyZono.project "
-    "conPolyZono.reduce",
+    "dim conPolyZono.enclose conPolyZono.exactPlus conPolyZono.interval conPolyZono.isequal "
+    "conPolyZono.linComb conPolyZono.mtimes conPolyZono.ofZonotope conPolyZono.plus "
+    "conPolyZono.project conPolyZono.reduce",
     "")
 PROOF_ROW("contSet/zonotope/conZonotope", "", "interval.conZonotope zonotope.conZonotope", "")
 PROOF_ROW("contSet/zonotope/constrSat", "", "zonotope.constrSat", "")
@@ -5883,31 +5976,26 @@ PROOF_ROW(
     "")
 PROOF_ROW(
     "specification/onlineReachSetAnalyzer/forcePropagation",
-    "",
-    "reachSetAnalyzer.analyze reachSetAnalyzer.analyzeSingle reachSetAnalyzer."
-    "analyzeTimeInterval reachSetAnalyzer.reachSetAnalyzer reachSetAnalyzer.signals rtl.and "
-    "rtl.next rtl.or rtl.rtl stl.convert2set stl.in stl.polytope2stl trajectoryAnalyzer.analyze",
+    "a forced propagation ends the observations early: no theorem speaks of the verdict after "
+    "it (`observeSetFloat_sound` covers the observations alone)",
+    "onlineReachSetAnalyzer.getVerdict",
     "")
 PROOF_ROW(
     "specification/onlineReachSetAnalyzer/getVerdict",
     "",
-    "reachSetAnalyzer.analyze reachSetAnalyzer.analyzeSingle reachSetAnalyzer."
-    "analyzeTimeInterval reachSetAnalyzer.reachSetAnalyzer reachSetAnalyzer.signals rtl.and "
-    "rtl.next rtl.or rtl.rtl stl.convert2set stl.in stl.polytope2stl trajectoryAnalyzer.analyze",
-    "")
+    "onlineReachSetAnalyzer.getVerdict",
+    "as for observeSet")
 PROOF_ROW(
     "specification/onlineReachSetAnalyzer/observeSet",
     "",
-    "reachSetAnalyzer.analyze reachSetAnalyzer.analyzeSingle reachSetAnalyzer."
-    "analyzeTimeInterval reachSetAnalyzer.reachSetAnalyzer reachSetAnalyzer.signals rtl.and "
-    "rtl.next rtl.or rtl.rtl stl.convert2set stl.in stl.polytope2stl trajectoryAnalyzer.analyze",
-    "")
+    "onlineReachSetAnalyzer.getVerdict",
+    "observations of nonempty, pairwise disjoint times that are final, with a propagation "
+    "after every one; a verdict true or false (unknown is not claimed); propositions that are "
+    "boxes")
 PROOF_ROW(
     "specification/onlineReachSetAnalyzer/onlineReachSetAnalyzer",
     "",
-    "reachSetAnalyzer.analyze reachSetAnalyzer.analyzeSingle reachSetAnalyzer."
-    "analyzeTimeInterval reachSetAnalyzer.reachSetAnalyzer reachSetAnalyzer.signals rtl.and "
-    "rtl.next rtl.or rtl.rtl stl.convert2set stl.in stl.polytope2stl trajectoryAnalyzer.analyze",
+    "onlineReachSetAnalyzer.getVerdict",
     "")
 PROOF_ROW("specification/pointSegmentSignal/allTrue", "", "pointSegmentSignal.allTrue", "")
 PROOF_ROW("specification/pointSegmentSignal/anyTrue", "", "pointSegmentSignal.anyTrue", "")
@@ -8171,8 +8259,7 @@ PROOF_FILE("src/sets/ellipsoid/norm.cpp", "contSet/ellipsoid/norm_")
 PROOF_FILE("src/sets/ellipsoid/origin.cpp", "contSet/ellipsoid/origin")
 PROOF_FILE(
     "src/sets/ellipsoid/plus.cpp",
-    "contSet/ellipsoid/plus contSet/ellipsoid/priv_plusEllipsoid contSet/ellipsoid/priv_"
-    "plusEllipsoidOA_halder")
+    "contSet/ellipsoid/plus contSet/ellipsoid/priv_plusEllipsoid")
 PROOF_FILE("src/sets/ellipsoid/poly_zonotope.cpp", "contSet/ellipsoid/polyZonotope")
 PROOF_FILE("src/sets/ellipsoid/polygon.cpp", "contSet/ellipsoid/polygon")
 PROOF_FILE(
@@ -8181,6 +8268,9 @@ PROOF_FILE(
     "ellipsoid/priv_distanceHyperplane contSet/ellipsoid/priv_distancePolytope")
 PROOF_FILE("src/sets/ellipsoid/private/priv_ellipsoid_norm.cpp", "contSet/ellipsoid/ellipsoidNorm")
 PROOF_FILE("src/sets/ellipsoid/private/priv_flat_enclosure.cpp", "coracpp/ellipsoid/flat_enclosure")
+PROOF_FILE(
+    "src/sets/ellipsoid/private/priv_halder_weight.cpp",
+    "contSet/ellipsoid/priv_plusEllipsoidOA_halder")
 PROOF_FILE(
     "src/sets/ellipsoid/private/priv_intersection.cpp",
     "contSet/ellipsoid/priv_andEllipsoidOA contSet/ellipsoid/priv_andHyperplane contSet/"

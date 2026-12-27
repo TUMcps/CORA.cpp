@@ -1,7 +1,7 @@
 // priv_all_prop - the times that all parents of a node have taken from its signal
 //
 // The result runs from 0 to the smallest end of the intervals of the parents; of two equal ends
-// (up to machine epsilon) the open one counts. A parent that has taken nothing makes it empty;
+// (exactly) the open one counts. A parent that has taken nothing makes it empty;
 // without parents it is [0, inf).
 //
 // Syntax:
@@ -25,7 +25,6 @@
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "specification/online_analyzer_node/private/priv_all_prop.h"
-#include "cora/global/tensor/tolerance.h"
 #include "cora/specification/stl_interval.h"
 
 #include <cmath>
@@ -48,8 +47,7 @@ std::optional<StlEndpoint> aux_smallest_end(const std::vector<StlInterval> &prop
             return std::nullopt;
         }
         const StlEndpoint e = p.supremum();
-        const bool tie = std::abs(e.value - end.value) <= machine_eps();
-        if (e.value < end.value || (tie && !e.closed)) {
+        if (e.value < end.value || (e.value == end.value && !e.closed)) {
             end = e;
         }
     }
