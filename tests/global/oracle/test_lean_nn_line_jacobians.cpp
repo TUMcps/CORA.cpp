@@ -17,7 +17,8 @@
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/global/oracle/interval.h"
-#include "cora/global/oracle/neural_network.h"
+#include "cora/global/oracle/request.h"
+#include "cora/global/oracle/tensor.h"
 #include "cora/global/tensor/tensor.h"
 #include "cora/nn/layer/layer.h"
 #include "nn/neural_network/private/priv_zono_batch.h"
