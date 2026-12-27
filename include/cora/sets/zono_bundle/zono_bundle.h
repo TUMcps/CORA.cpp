@@ -265,8 +265,9 @@ class ZonoBundle : public ContSet {
     /// The same from a fresh Rng(kSeed).
     Tensor rand_point(int64_t num_samples, const std::string &type) const;
 
-    /// Every member reduced to at most order * n generators, method "girard".
-    ZonoBundle reduce(int order = 1, const std::string &method = "girard") const;
+    /// Every member reduced by the method of that name (Zonotope::reduce, default "girard") to at
+    /// most order * n generators; for "adaptive" order is the share diag_percent.
+    ZonoBundle reduce(double order = 1, const std::string &method = "girard") const;
 
     /// One zonotope with n generators around the bundle: the parallelotope in the directions of the
     /// n longest generators of all members (method "methC"). Not a batch.

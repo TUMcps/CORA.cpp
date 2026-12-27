@@ -59,9 +59,10 @@ changed, and the reasons are listed below.
 - **Constructors and factories:** `empty(n)`, `inf(n)` and `origin(n)` take the dimension, with no
   default; `Interval::unbounded(n)` is the unbounded interval (`inf` is its lower bound), and
   `generate_random(rng, dimension, center, ...)` takes the center third on every class.
-- **`reduce`:** `reduce(order, method)` takes CORA's method strings; the zonotope's
-  `reduce_adaptive`, `reduce_pca` and `reduce_under_approx` stay separate names because their
-  arguments are not a method of one signature (CORA's `reduce(Z, 'adaptive', ...)`).
+- **`reduce`:** `reduce(order, method)` of the constrained zonotope and the bundle, and
+  `reduce(method, order)` of the zonotope, take CORA's method strings; for 'adaptive' the order is the
+  share of the box. `reduce_idx`, `reduce_meth_e` and `reduce_under_approx` have other arguments or
+  results and are functions only.
 - **`norm`:** `norm(Tensor::Norm type, method)` on every class; Python takes 1, 2, inf or 'fro'.
 - **Python-only names:** `Interval.power_of`, `rdivide_of` and `Taylm.rdivide_of` (the static
   forms of `power` and `rdivide` with the operand first) and `Polytope.center_by` (C++ `center(method)`, as `center` is a property)
@@ -227,6 +228,7 @@ changed, and the reasons are listed below.
 | `quadMap(Z, Q)`, `quadMap(Z, Z2, Q)` | `Z.quad_map(Q)`, `Z.quad_map(Z2, Q)` | `Z.quad_map(Q)`, `Z.quad_map(Z2, Q)` |
 | `quadMap(I, Q)` | `I.quad_map(Q)`, `I.quad_map(I2, Q)` | `I.quad_map(Q)`, `I.quad_map(I2, Q)` |
 | `split(Z)`, `split(Z, N)`, `split(Z, N, maxOrder)`, `split(Z, dir)`, `split(Z, hs)` | `Z.split()`, `Z.split(N)`, `Z.split(N, max_order)`, `Z.split(dir)`, `Z.split(a, d)` | the same |
+| `[Z, dHerror, gredIdx] = reduce(Z, 'adaptive', pct)` | `Z.reduce_adaptive_report(pct)` with the fields `zonotope`, `error` and `reduced` | the same |
 | `splitFirstGen(Z)`, `splitLongestGen(Z)` | `Z.split_first_gen()`, `Z.split_longest_gen()` | the same |
 | `reduceUnderApprox(Z, method, order)` | `Z.reduce_under_approx(method, order)` | `Z.reduce_under_approx(method, order)` |
 | `or(Z, S, alg, order)` | `Z.unite(S, method, order)` | `Z.unite(S, method, order)`, `Z \| S` |

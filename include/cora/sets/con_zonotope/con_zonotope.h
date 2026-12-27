@@ -498,9 +498,10 @@ class ConZonotope : public ContSet {
     /// The same from a fresh Rng(kSeed).
     Tensor rand_point(int64_t num_samples, const std::string &type) const;
 
-    /// A set that encloses this one with at most about order * n generators (method
-    /// "girard") by Girard's rule on the lifted zonotope [G; A]. Not a batch.
-    ConZonotope reduce(int order = 1, const std::string &method = "girard") const;
+    /// A set that encloses this one with at most about order * n generators, by the method of that
+    /// name (Zonotope::reduce, default "girard") on the lifted zonotope [G; A]; for "adaptive"
+    /// order is the share diag_percent. Not a batch but with "girard".
+    ConZonotope reduce(double order = 1, const std::string &method = "girard") const;
 
     /// Whether the set is also a set of the CORA type ("origin", "point", "interval", "zonotope",
     /// "emptySet", ...); the converted set is not returned. Not a batch.

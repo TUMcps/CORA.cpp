@@ -172,7 +172,7 @@ auto aux_plus(const ZonoBundle &Z, const py::object &S) {
 }
 
 /// ZonoBundle `reduce` for Python.
-auto aux_reduce(const ZonoBundle &Z, int order, const std::string &method) {
+auto aux_reduce(const ZonoBundle &Z, double order, const std::string &method) {
     return Z.reduce(order, method);
 }
 

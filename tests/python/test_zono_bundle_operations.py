@@ -123,7 +123,7 @@ class MapsAndSums(unittest.TestCase):
         self.assertTrue(all(Z.generators.shape[0] <= 4 for Z in reduced.zonotopes))
         self.assertTrue(np.all(reduced.contains(x0)))
         with self.assertRaises(cora.errors.NotSupported):
-            big.reduce(1, "pca")
+            big.reduce(1, "sadraddini")
         W = zonotope([3.0, 3.0], [[1.0, 1.0]])
         replaced = zB.replace(1, W)
         np.testing.assert_array_equal(replaced.zonotopes[1].center, [3.0, 3.0])

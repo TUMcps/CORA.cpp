@@ -43,6 +43,7 @@ The MCP server (`cora-mcp`, `cora.mcp`) serves the project docs through its tool
 
 ### Sets (`cora.sets`, `cora::sets`)
 
+- `AdaptiveReduction`: What Zonotope::reduce_adaptive did (reduce_adaptive_report).
 - `Capsule`: The capsule {c + t g + r b | |t| <= 1, |b|_2 <= 1}: a segment thickened by a ball.
 - `ConPolyZono`: The constrained polynomial zonotope {c + G x^E + GI y | A x^R = b}: a polynomial zonotope cut by polynomial equalities.
 - `ConZonotope`: The constrained zonotope {c + G b | |b|_inf <= 1, A b = b'}: a zonotope cut by linear equalities.

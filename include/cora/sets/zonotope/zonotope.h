@@ -85,6 +85,7 @@ class ConZonotope;
 class Ellipsoid;
 class ZonoBundle;
 class PolyZonotope;
+struct AdaptiveReduction;
 
 /// The set {c + G b | |b|_inf <= 1} of a center and generators, batched, or a set of matrices.
 class Zonotope : public ContSet {
@@ -498,10 +499,10 @@ class Zonotope : public ContSet {
     /// Girard's method: the longest generators stay, the others become a box. Not a batch.
     Zonotope reduce(int order = 1) const;
 
-    /// The reduction by the method of that name (girard, pca, combastel, methA, methB, methC,
-    /// methF, redistribute, cluster, scott, valero, scale; "approxdep_" is ignored), see
-    /// reduce_<name>. Not a batch.
-    Zonotope reduce(const std::string &method, int order = 1,
+    /// The reduction by the method of that name (girard, pca, methA, scott, ..., see reduce_<name>
+    /// and reduce.cpp; "approxdep_" is ignored) to `order` generators per dimension; for "adaptive"
+    /// the order is the share diag_percent. Not a batch.
+    Zonotope reduce(const std::string &method, double order = 1,
                     std::optional<int> filter_length1 = std::nullopt,
                     std::optional<int> filter_length2 = std::nullopt, int option = 1) const;
 
@@ -509,6 +510,10 @@ class Zonotope : public ContSet {
     /// while the box's distance stays within diag_percent of ||box(Z)||; the others stay in
     /// order, then n box generators. Not a batch.
     Zonotope reduce_adaptive(double diag_percent) const;
+
+    /// What reduce_adaptive did: the zonotope, the bound of the Hausdorff distance to this one, and
+    /// which generators became the box.
+    AdaptiveReduction reduce_adaptive_report(double diag_percent) const;
 
     /// The picked generators clustered by direction (option 1: k-means), boxed in the cluster
     /// directions. Not a batch.
@@ -741,6 +746,16 @@ class Zonotope : public ContSet {
     Zonotope(Tensor c, Tensor G, int64_t elem_rank);
     friend Zonotope operator*(double s, const Zonotope &Z);
     friend Zonotope operator-(const Zonotope &Z);
+};
+
+/// What Zonotope::reduce_adaptive did (reduce_adaptive_report).
+struct AdaptiveReduction {
+    /// The reduced zonotope.
+    Zonotope zonotope;
+    /// A bound of the Hausdorff distance between the zonotope and the reduced one.
+    double error = 0;
+    /// The indices (0-based, ascending) of the generators that became the box.
+    std::vector<int64_t> reduced;
 };
 
 

@@ -350,6 +350,11 @@ auto aux_zonotope_norm_minimizer(const Zonotope &Z, const py::object &p) {
 // ===========================================  MAIN  =========================================== //
 
 void bind_zonotope(py::module_ &m) {
+    py::class_<AdaptiveReduction>(m, "AdaptiveReduction", docs::AdaptiveReduction)
+        .def_readonly("zonotope", &AdaptiveReduction::zonotope, docs::AdaptiveReduction_zonotope)
+        .def_readonly("error", &AdaptiveReduction::error, docs::AdaptiveReduction_error)
+        .def_readonly("reduced", &AdaptiveReduction::reduced, docs::AdaptiveReduction_reduced);
+
     py::class_<Zonotope, ContSet> cls(m, "Zonotope", docs::Zonotope);
 
 
@@ -487,11 +492,11 @@ void bind_zonotope(py::module_ &m) {
         .def("reduce", py::overload_cast<int>(&Zonotope::reduce, py::const_), py::arg("order") = 1,
              docs::Zonotope_reduce_int)
         .def("reduce",
-             py::overload_cast<const std::string &, int, std::optional<int>, std::optional<int>,
+             py::overload_cast<const std::string &, double, std::optional<int>, std::optional<int>,
                                int>(&Zonotope::reduce, py::const_),
              py::arg("method"), py::arg("order") = 1, py::arg("filter_length1") = py::none(),
              py::arg("filter_length2") = py::none(), py::arg("option") = 1,
-             docs::Zonotope_reduce_string_int_optionalint_optionalint_int)
+             docs::Zonotope_reduce_string_double_optionalint_optionalint_int)
         .def("reduce_combastel", &Zonotope::reduce_combastel, py::arg("order") = 1,
              docs::Zonotope_reduce_combastel)
         .def("reduce_idx", &Zonotope::reduce_idx, py::arg("idx"), docs::Zonotope_reduce_idx)
@@ -530,6 +535,8 @@ void bind_zonotope(py::module_ &m) {
              docs::Zonotope_reduce_scale_hausdorff)
         .def("reduce_adaptive", &Zonotope::reduce_adaptive, py::arg("diag_percent"),
              docs::Zonotope_reduce_adaptive)
+        .def("reduce_adaptive_report", &Zonotope::reduce_adaptive_report, py::arg("diag_percent"),
+             docs::Zonotope_reduce_adaptive_report)
         .def("reduce_pca", &Zonotope::reduce_pca, docs::Zonotope_reduce_pca)
         .def("reduce_under_approx", &Zonotope::reduce_under_approx, py::arg("method"),
              py::arg("order"), docs::Zonotope_reduce_under_approx)

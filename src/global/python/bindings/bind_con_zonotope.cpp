@@ -242,7 +242,7 @@ auto aux_quad_map(const ConZonotope &Z, const ConZonotope &Z2, const py::list &Q
 }
 
 /// ConZonotope `reduce` for Python.
-auto aux_reduce(const ConZonotope &Z, int order, const std::string &method) {
+auto aux_reduce(const ConZonotope &Z, double order, const std::string &method) {
     return Z.reduce(order, method);
 }
 
