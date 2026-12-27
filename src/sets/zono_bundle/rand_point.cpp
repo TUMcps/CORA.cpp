@@ -17,6 +17,8 @@
 //           type - how the points are drawn:
 //             "standard" (default)   a mixture of vertices of the set
 //             "extreme"              support points of random directions
+//             "uniform", "uniform:hitAndRun", "uniform:billiardWalk", "uniform:ballWalk"
+//                                    a walk of ConZonotope::rand_point
 //
 // Outputs:
 //           P - the points, one per row (N, n), N = num_samples
@@ -64,7 +66,9 @@ Tensor ZonoBundle::rand_point(int64_t num_samples, const std::string &type, Rng 
     // check inputs
     InputChecks checks;
     if (checks.on()) {
-        priv_check_rand_point(num_samples, type);
+        priv_check_rand_point(
+            num_samples, type,
+            {"uniform", "uniform:hitAndRun", "uniform:billiardWalk", "uniform:ballWalk"});
     }
 
     // 1. the points of the intersection of the members

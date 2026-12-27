@@ -77,8 +77,8 @@ void zonotope_property(const std::string &b) {
 /// The norm modes, the empty ellipsoid, a bad mode and a batch are refused; checks off works.
 void checks_and_their_switch() {
     const Ellipsoid E(Tensor::eye(2));
-    check(test::raises([&] { E.zonotope("outer:norm"); }, Error::not_supported),
-          "zonotope: norm mode");
+    check(test::raises([&] { E.zonotope("outer:norm_bnd"); }, Error::not_supported),
+          "zonotope: a mode that CORA does not have either");
     check(test::raises([&] { E.zonotope("outer:cube"); }, Error::wrong_value),
           "zonotope: unknown mode");
     check(test::raises([&] { E.zonotope("outer:box", 0); }, Error::wrong_value),

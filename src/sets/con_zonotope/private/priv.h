@@ -136,6 +136,10 @@ struct HostConZonotope {
 /// The values of a single (unbatched) constrained zonotope on the host.
 HostConZonotope priv_host_con_zonotope(const ConZonotope &cz);
 
+/// N points (N, n) of the uniform walk of that type from the point start of the set, not empty.
+Tensor priv_walk_points(const ConZonotope &cz, const Tensor &start, const std::string &type,
+                        int64_t N, Rng &rng);
+
 /// Proved bounds of the least and the largest value of d'(c + G x) over the factors x with
 /// |x|_inf <= 1 and A x = b, a program each, rounded once, outward (+-Inf where none is proved);
 /// none if there is proved to be no such x.

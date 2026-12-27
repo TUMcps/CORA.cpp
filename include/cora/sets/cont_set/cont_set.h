@@ -201,6 +201,12 @@ class ContSet {
     Tensor rand_point(int64_t num_samples, const std::string &type, Rng &rng) const;
     /// The same from a fresh Rng(kSeed).
     Tensor rand_point(int64_t num_samples, const std::string &type) const;
+    /// Normal draws inside a single Interval, Zonotope, Ellipsoid or Polytope (num_samples, n),
+    /// each with this probability in the ellipsoid around the set; those outside the set are drawn
+    /// again. The type "gaussian" of rand_point has the probability 0.7.
+    Tensor rand_point_gaussian(int64_t num_samples, double probability, Rng &rng) const;
+    /// The same from a fresh Rng(kSeed).
+    Tensor rand_point_gaussian(int64_t num_samples, double probability = 0.7) const;
     /// All extreme points as rows (p, n), for num_samples = "all" and the type "extreme", of a
     /// class with finitely many: the vertices; for a polynomial zonotope the images of the corners
     /// of the factor box, which need not be vertices.

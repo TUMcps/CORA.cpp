@@ -2,7 +2,8 @@
 //
 // Without constraints the points are those of the zonotope. With constraints "standard" mixes the
 // candidate vertices with random convex weights and "extreme" takes the support point of a random
-// direction. Not a batch if there are constraints. An empty set gives no points.
+// direction. The "uniform" types are walks from a "standard" point (priv_uniform_walk). Not a batch
+// if there are constraints. An empty set gives no points.
 //
 // Syntax:
 //           P = cz.rand_point();
@@ -17,8 +18,12 @@
 //           rng - the random number generator, optional (default: a fresh Rng(kSeed)); its
 //             seed makes the points repeatable
 //           type - which points are drawn:
-//             "standard" (default)   a random convex combination of the candidate vertices
-//             "extreme"              the support point in a random direction
+//             "standard" (default)     a random convex combination of the candidate vertices
+//             "extreme"                the support point in a random direction
+//             "uniform"                a hit-and-run walk
+//             "uniform:hitAndRun"      uniform on chords of random directions
+//             "uniform:billiardWalk"   paths that the boundary reflects
+//             "uniform:ballWalk"       small random steps
 //
 // Outputs:
 //           P - the points as rows (N, n); (0, n) for an empty set, N = num_samples
@@ -114,6 +119,14 @@ Tensor aux_extreme(const ConZonotope &cz, int64_t num_samples, Rng &rng) {
     return Tensor::like(cz.c().expand_dims(-1), columns, {H.n, num_samples});
 }
 
+/// num_samples points (num_samples, n) of the walk from a mixed point of the columns of V.
+Tensor aux_walk(const ConZonotope &cz, const Tensor &V, int64_t num_samples,
+                const std::string &type, Rng &rng) {
+    const Tensor start = aux_mixed(V, 1, rng).squeeze(-1);
+    return priv_walk_points(cz, start, type == "uniform" ? "uniform:hitAndRun" : type, num_samples,
+                            rng);
+}
+
 } // namespace
 
 
@@ -123,7 +136,9 @@ Tensor ConZonotope::rand_point(int64_t num_samples, const std::string &type, Rng
     // check inputs
     InputChecks checks;
     if (checks.on()) {
-        priv_check_rand_point(num_samples, type);
+        priv_check_rand_point(
+            num_samples, type,
+            {"uniform", "uniform:hitAndRun", "uniform:billiardWalk", "uniform:ballWalk"});
     }
 
     // 1. the points
@@ -156,8 +171,9 @@ Tensor ConZonotope::rand_point_impl(int64_t num_samples, Rng &rng, const std::st
     if (V.shape().back() == 0) {
         return V.matrix_transpose();
     }
-    // 5. mixed points
-    return aux_mixed(V, num_samples, rng).matrix_transpose();
+    // 5. mixed points, or a walk from one
+    return type == "standard" ? aux_mixed(V, num_samples, rng).matrix_transpose()
+                              : aux_walk(*this, V, num_samples, type, rng);
 }
 
 } // namespace cora::sets

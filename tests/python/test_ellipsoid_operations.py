@@ -146,14 +146,15 @@ class Operations(unittest.TestCase):
             self.assertTrue(F.is_intersecting(around))
 
     def test_conversions_and_samples(self):
-        # the parallelotope around the ellipsoid, and its refused norm modes
+        # the parallelotope around the ellipsoid, and the refused bound of the norm
         Z = self.E.zonotope()
         np.testing.assert_allclose(Z.generators, [[2, 0], [0, 1]], atol=1e-12)
         rng = np.random.default_rng(19)
         F = random_ellipsoid(rng, 3)
         self.assertTrue(np.all(F.zonotope().contains(boundary_points(F, rng, 10), tol=1e-8)))
         with self.assertRaises(cora.errors.NotSupported):
-            F.zonotope("outer:norm")
+            F.zonotope("outer:norm_bnd")
+        self.assertTrue(np.all(F.zonotope("outer:norm", 5).contains(boundary_points(F, rng, 10), tol=1e-6)))
         # random points, conversions
         points = F.rand_point(20, rng=cora.Rng(7))
         self.assertTrue(np.all(F.contains(points, tol=1e-6)))

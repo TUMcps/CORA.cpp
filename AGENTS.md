@@ -91,6 +91,7 @@ The MCP server (`cora-mcp`, `cora.mcp`) serves the project docs through its tool
 
 ### Algorithms (`cora.dynamics.alg`, `cora::dynamics::alg`)
 
+- `Adaptive`: The linear algorithm "adaptive": the steps and the reduction are tuned to an error bound.
 - `BackwardAe`: The backward algorithm "backward_ae": the states that cannot avoid the target: for every input some disturbance reaches it, outer or inner, at the end time or per step.
 - `BackwardEa`: The backward algorithm "backward_ea": the states from which some input reaches the target against every disturbance, outer or inner, at the end time or per step.
 - `ConformWhite`: The conformance algorithm "white" [3]: the generators of the uncertain sets are scaled by factors alpha in [a_min, a_max] and their centers moved by at most cp_lim, so that every measured output lies in the reachable output set (task "reg") or its class wins (task "class").

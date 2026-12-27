@@ -45,6 +45,9 @@
 //             alg::Krylov         the output sets from Krylov subspaces of the vectors of X0 and U
 //                                 (time_step, taylor_terms, zonotope_order, krylov_error,
 //                                 krylov_step)
+//             alg::Adaptive       the output sets, each at most `error` from the exact one: the
+//             steps
+//                                 and the reduction are tuned to it (error)
 //           on_time_interval - called with the time-interval set of each step of alg::Krylov, which
 //             then keeps no set
 //           custom - an algorithm of one's own, a struct with name, fields() and run; the checks

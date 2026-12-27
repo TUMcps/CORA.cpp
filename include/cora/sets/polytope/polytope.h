@@ -534,8 +534,8 @@ class Polytope : public ContSet {
     Polytope project_high_dim(int64_t N, const std::vector<int64_t> &dims) const;
 
     /// N random points (n, N) of the set: "standard" (default; a random convex
-    /// combination of extreme points), "extreme" or "uniform:hitAndRun" (full-dimensional sets);
-    /// the other uniform walks are Error::not_supported. Not a batch.
+    /// combination of extreme points), "extreme", "gaussian", or a walk that is uniform in the set:
+    /// "uniform" (the billiard walk), "uniform:hitAndRun", "uniform:ballWalk". Not a batch.
     using ContSet::rand_point;
 
     /// num_samples random points of the polytope as rows, of the given type.

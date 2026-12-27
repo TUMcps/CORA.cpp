@@ -491,9 +491,9 @@ class ConZonotope : public ContSet {
 
     using ContSet::rand_point;
 
-    /// num_samples random points as rows (num_samples, n): type "standard" is a random convex
-    /// combination of the candidate vertices (the set's zonotope formula without constraints),
-    /// "extreme" the support point in a random direction. Not a batch with constraints.
+    /// num_samples random points (num_samples, n): "standard" (a convex combination of candidate
+    /// vertices; of the generators without constraints), "extreme" (a support point) or a walk
+    /// "uniform[:hitAndRun|:billiardWalk|:ballWalk]". Not a batch with constraints.
     Tensor rand_point(int64_t num_samples, const std::string &type, Rng &rng) const;
     /// The same from a fresh Rng(kSeed).
     Tensor rand_point(int64_t num_samples, const std::string &type) const;

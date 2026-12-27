@@ -484,9 +484,9 @@ class Zonotope : public ContSet {
 
     using ContSet::rand_point;
 
-    /// num_samples random points c + G b, rows (..., num_samples, n): b ~ U[-1, 1]^m for type
-    /// "standard", b from the corners {-1, 1}^m for "extreme", which may give inner points. Those
-    /// of a matrix zonotope are matrices (..., num_samples, r, c).
+    /// num_samples random points (..., num_samples, n) of a type (rand_point.cpp): "standard",
+    /// "extreme" (corners of the factors, which may give inner points); not of a batch "boundary",
+    /// "radius", "gaussian" and the uniform walks.
     Tensor rand_point(int64_t num_samples, const std::string &type, Rng &rng) const;
     /// The same from a fresh Rng(kSeed).
     Tensor rand_point(int64_t num_samples, const std::string &type) const;

@@ -483,8 +483,8 @@ class Interval : public ContSet {
     using ContSet::rand_point;
 
     /// num_samples random points (..., num_samples, n) or matrices (..., num_samples, r, c):
-    /// "standard" uniform between the bounds; "extreme" different vertices, and once all are drawn
-    /// points of the boundary; of a matrix every entry at a bound.
+    /// "standard" or "uniform" between the bounds; "extreme" different vertices, then points of the
+    /// boundary, of a matrix every entry at a bound; "gaussian" of a single vector interval.
     Tensor rand_point(int64_t num_samples, const std::string &type, Rng &rng) const;
 
     /// The entrywise quotient: an interval over numbers, numbers over an interval, or an interval

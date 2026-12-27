@@ -255,6 +255,13 @@ auto aux_cont_set_rand_point(const ContSet &S,
                                rng ? rng->get() : fresh));
 }
 
+/// ContSet `rand_point_gaussian` for Python.
+auto aux_cont_set_rand_point_gaussian(const ContSet &S, int64_t num_samples, double probability,
+                                      std::optional<std::reference_wrapper<cora::Rng>> rng) {
+    return values(rng ? S.rand_point_gaussian(num_samples, probability, rng->get())
+                      : S.rand_point_gaussian(num_samples, probability));
+}
+
 /// ContSet `representsa_as` for Python: None if the set is not of the kind.
 py::object aux_cont_set_representsa_as(const ContSet &S, const std::string &type, Tol tol) {
     const std::optional<Set> out = S.representsa_as(type, tol);
@@ -465,6 +472,9 @@ void bind_cont_set(py::module_ &m) {
         .def("rand_point", &aux_cont_set_rand_point, py::arg("num_samples") = 1,
              py::arg("type") = py::none(), py::arg("rng") = py::none(),
              docs::ContSet_rand_point_int64t_string_Rng)
+        .def("rand_point_gaussian", &aux_cont_set_rand_point_gaussian, py::arg("num_samples") = 1,
+             py::arg("probability") = 0.7, py::arg("rng") = py::none(),
+             docs::ContSet_rand_point_gaussian_int64t_double_Rng)
         .def("project", &aux_cont_set_project, py::arg("dims"), docs::ContSet_project)
         .def(
             "vertices", [](const ContSet &S) { return values(S.vertices()); },
