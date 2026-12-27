@@ -17,6 +17,7 @@
 
 #include "cora/dynamics/hybrid_automaton/hybrid_automaton.h"
 #include "cora/dynamics/hybrid_automaton/input_bind.h"
+#include "cora/dynamics/hybrid_automaton/location/location.h"
 #include "cora/dynamics/lin_param_sys/lin_param_sys.h"
 #include "cora/dynamics/linear_sys/linear_sys.h"
 #include "cora/dynamics/nonlinear_sys/nonlinear_sys.h"
@@ -57,10 +58,10 @@ void cora_merge_flows() {
         "H2", {Location("l", test::half({1, 1, 1}, 1), {}, LinearSys(A21, B21, C21))});
     const ParallelHybridAutomaton P("p", {H1, H2},
                                     {{InputBind{1, 0}, InputBind{1, 1}}, {InputBind{0, 0}}});
-    const MergedFlow f = P.merge_flows({0, 0});
+    const Flow f = P.merge_flows({0, 0});
     const Tensor top = Tensor::concat({A11, B11.matmul(C21)}, 1);
     const Tensor bottom = Tensor::concat({B21.matmul(C11), A21}, 1);
-    check(close(std::get<LinearSys>(f.flow).A(), Tensor::concat({top, bottom}, 0), 1e-15) &&
+    check(close(std::get<LinearSys>(f).A(), Tensor::concat({top, bottom}, 0), 1e-15) &&
               P.input_dim() == 0,
           "mergeFlows: CORA's unit test 01");
 }
@@ -77,10 +78,10 @@ void nonlinear_merge() {
     const HybridAutomaton H2(
         "H2", {Location("l", test::half({1}, 5), {}, LinearSys(test::m1(-1), test::m1(1)))});
     const ParallelHybridAutomaton P("p", {H1, H2}, {{InputBind{-1, 0}}, {InputBind{0, 0}}});
-    const MergedFlow f = P.merge_flows({0, 0});
-    const auto &sys = std::get<NonlinearSys>(f.flow);
+    const Flow f = P.merge_flows({0, 0});
+    const auto &sys = std::get<NonlinearSys>(f);
     Rng rng(4);
-    bool same = !f.c;
+    bool same = true;
     // random states and inputs: x' = -x^2 + u, y' = -y + x
     for (int k = 0; k < 10; ++k) {
         const std::vector<double> x = rng.uniform(2, -2.0, 2.0), u = rng.uniform(1, -1.0, 1.0);
@@ -96,8 +97,8 @@ void nonlinear_merge() {
                                                      return std::vector<Expr>{Expr(-1.0) * x[0]};
                                                  },
                                                  1))});
-    const MergedFlow g = ParallelHybridAutomaton("r", {H3}, {{}}).merge_flows({0});
-    check(close(std::get<NonlinearSys>(g.flow).dynamics(vec({2.0})), vec({-2.0}), 0) &&
+    const Flow g = ParallelHybridAutomaton("r", {H3}, {{}}).merge_flows({0});
+    check(close(std::get<NonlinearSys>(g).dynamics(vec({2.0})), vec({-2.0}), 0) &&
               Q.input_dim() == 1,
           "mergeFlows: a nonlinear flow without inputs");
 }
@@ -117,9 +118,9 @@ void parametric_refused() {
 /// With the checks off a valid tuple gives the same flow.
 void checks_off() {
     const ParallelHybridAutomaton P = test::thermostats();
-    const Tensor A = std::get<LinearSys>(P.merge_flows({0, 1}).flow).A();
+    const Tensor A = std::get<LinearSys>(P.merge_flows({0, 1})).A();
     ChecksScope off(false);
-    check(close(std::get<LinearSys>(P.merge_flows({0, 1}).flow).A(), A, 0),
+    check(close(std::get<LinearSys>(P.merge_flows({0, 1})).A(), A, 0),
           "mergeFlows: the same with the checks off");
 }
 

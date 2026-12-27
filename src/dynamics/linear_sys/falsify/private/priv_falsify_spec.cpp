@@ -194,7 +194,7 @@ std::vector<double> aux_cuts(const FalsifyProblem &p, int64_t N) {
 /// The input of each piece of the cuts: the nominal plus the deviation, and the piece starts.
 CORA_FROM_NUMBERS FalsifyRun aux_pieces(const LinearSys &sys, const FalsifyProblem &p,
                                         const std::vector<double> &z, int64_t N) {
-    const int64_t n = sys.dim(), m = sys.B() ? sys.B()->shape()[1] : 0;
+    const int64_t n = sys.dim(), m = sys.input_dim();
     const double T = p.t_final - p.t_start;
     const int64_t K = p.input && p.input->shape().size() > 1 ? p.input->shape()[0] : 1;
     const std::vector<double> nominal = p.input ? p.input->data() : std::vector<double>();

@@ -1,15 +1,16 @@
 // input_solution - the set that the input u(t) in U adds over one step of reach
 //
-// With U = c + U0 and U0 centered, B c is held constant over the step and B U0 varies in time:
+// With U = c_U + U0 and U0 centered, u = B c_U + c is held constant over the step and B U0 varies
+// in time:
 //
 //           PU = sum_{j=0}^{k} A^j dt^(j+1)/(j+1)! B U0 + [-W, W] dt B U0
-//           Pu = sum_{j=0}^{inf} A^j dt^(j+1)/(j+1)! B c
-//           Cinput = G B c
+//           Pu = sum_{j=0}^{inf} A^j dt^(j+1)/(j+1)! u
+//           Cinput = G u
 //
 // k = taylor_terms; W is the remainder of expm_remainder. The result is not the solution of the
 // standard algorithm: reach adds the pieces to the step itself. Raises Error::wrong_value if the
 // system has no B, time_step <= 0 or taylor_terms < 1; Error::dimension_mismatch if U is not one
-// zonotope of dimension m.
+// zonotope of dimension m; Error::not_supported for a system with a disturbance matrix E.
 //
 // Syntax:
 //           InputSolution in = sys.input_solution(U, time_step, taylor_terms);
@@ -31,7 +32,7 @@
 
 // Authors:       Claude Opus 5.5
 // Written:       02-November-2026
-// Last update:   02-December-2026
+// Last update:   27-December-2026
 // Reviewed:      ---
 
 // CORA authors: Matthias Althoff
@@ -45,6 +46,7 @@
 #include "cora/global/tensor/tensor.h"
 #include "cora/sets/interval/interval.h"
 #include "cora/sets/zonotope/zonotope.h"
+#include "dynamics/linear_sys/private/priv_canonical_problem.h"
 #include "global/format.h"
 
 #include <cstdint>
@@ -117,12 +119,14 @@ InputSolution LinearSys::input_solution(const Zonotope &U, double time_step,
     InputChecks checks;
     if (checks.on()) {
         aux_check_inputs(B_, U, time_step, taylor_terms);
+        priv_require_no_disturbance(*this);
     }
 
     // 1. the generators of B U0 as columns
     const Tensor BG = B_->matmul(U.generators().matrix_transpose());
-    // 2. the constant input B c
-    const Tensor u = B_->matmul(U.center().expand_dims(-1));
+    // 2. the constant input B c_U + c
+    const Tensor Bc = B_->matmul(U.center().expand_dims(-1));
+    const Tensor u = c_ ? Bc + c_->expand_dims(-1) : Bc;
     // 3. the remainder of the series
     const Interval Edt = time_step * expm_remainder(time_step, taylor_terms);
     // 4. the time-varying part

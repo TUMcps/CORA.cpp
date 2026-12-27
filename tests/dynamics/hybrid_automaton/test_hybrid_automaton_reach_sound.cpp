@@ -486,8 +486,8 @@ void refusals() {
     const Location &on = HA.locations()[1];
     const LevelSet ring(Expr::var(0) - 1.0, 2, CompOp::eq);
     const auto one = [&](const Region &invariant, const std::vector<Transition> &trans) {
-        return HybridAutomaton(
-            "one", {Location("a", invariant, trans, std::get<LinearSys>(on.flow()), on.c())});
+        return HybridAutomaton("one",
+                               {Location("a", invariant, trans, std::get<LinearSys>(on.flow()))});
     };
     const LinearReset I(Tensor::eye(2));
     const Polytope all = Polytope::inf(2);
@@ -573,10 +573,10 @@ void errors() {
     // a slab has no plane
     const HybridAutomaton HA = aux_clock();
     const Polytope slab(Tensor({{0.0, 1.0}, {0.0, -1.0}}), vec({0.6, -0.5}));
-    const HybridAutomaton other(
-        "slab", {Location("run", HA.locations()[0].invariant(),
-                          {Transition(slab, LinearReset(Tensor::eye(2)), 0)},
-                          std::get<LinearSys>(HA.locations()[0].flow()), HA.locations()[0].c())});
+    const HybridAutomaton other("slab",
+                                {Location("run", HA.locations()[0].invariant(),
+                                          {Transition(slab, LinearReset(Tensor::eye(2)), 0)},
+                                          std::get<LinearSys>(HA.locations()[0].flow()))});
     check(
         test::raises([&] { other.reach(aux_clock_start(0.8), aux_options()); }, Error::wrong_value),
         "errors: ZonoGirard without a plane");

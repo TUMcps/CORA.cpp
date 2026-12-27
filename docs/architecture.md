@@ -269,7 +269,7 @@ The operations of a system take a `std::variant` of the structs it supports (`al
 struct, as CORA separates `params` from `options`.
 - One `ReachProblem<S>` serves every system, and a system refuses the fields it does not use
   (`reject_unused`): `initial_set`, `input_set` and `t_final` everywhere; `disturbance_set`,
-  `noise_set` and `input` (the nominal input) for `LinearSysDT` (`input` also for the ARX models
+  `noise_set` for `LinearSys` and `LinearSysDT`; `input` (the nominal input) for `LinearSysDT` (also for the ARX models
   and `NonlinDASys`, `noise_set` also for `LinearARX`); `y0_guess` and `t_start` for `NonlinDASys`.
   `ReachProblem<PolyZonotope>` is the problem of a polynomial zonotope as the initial set
   (`NonlinearSys`, `NonlinearSysDT`, `LinearSysDT`, and `LinearSys` with "standard" and
@@ -278,6 +278,15 @@ struct, as CORA separates `params` from `options`.
   `ReachProblem<>` converts to it, so one problem serves `reach` and `simulate_random`. The
   problems of `HybridAutomaton` and `NeurNetContrSys` stay their own (locations, a specification
   per window).
+- A `LinearSys` has all terms of CORA's `linearSys`: x' = A x + B u + c + E w, y = C x + D u + k + F v.
+  Its algorithms see x' = A x + B u only: `priv_canonical_problem` writes c and E w as inputs,
+  `B' = [B E c]` with `U' = U x W x {1}`, before `reach`, `reach_backward`, `verify`, `simulate` and
+  `simulate_random` start them. No number is rounded there, so a theorem about the run covers the
+  system, and an offset is the center of an input, which costs no width. A term that is absent or zero
+  leaves the problem as it is. The output terms D u + k + F v enter in `output_set(R, problem)`; for
+  `verify` they move the halfspaces (`priv_output_specs`, rounded outward), a step no theorem covers,
+  so such a verdict is not certified. The operations of one step (`one_step`, `init_reach`,
+  `input_solution`, `affine_solution`) take c, but refuse E w, which has no argument there.
 - A step propagates the set in the class it is given, never converting it: it is a template over
   the set class S, constrained to the operations it applies (`SetOperations<ops::HasLinearMap, ...>`
   in `set_operations.h`), and each class it runs for is a public overload. Where the class is

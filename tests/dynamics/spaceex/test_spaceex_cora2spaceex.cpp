@@ -272,7 +272,7 @@ void parallel_automata() {
                 const Location loc = location(rng, l, n, 2, {"", "go"}, l[1] == '1' ? 1 : 0, true);
                 const auto &sys = std::get<LinearSys>(loc.flow());
                 const Location with_C(l, loc.invariant(), loc.transitions(),
-                                      LinearSys(sys.A(), *sys.B(), C), loc.c());
+                                      LinearSys(sys.A(), sys.B(), sys.c(), C));
                 locations.push_back(matrix_output ? with_C
                                                   : loc.with_output({sin(Expr::var(0)) + 0.5,
                                                                      Expr::var(int(n) - 1) * 3.0}));

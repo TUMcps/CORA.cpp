@@ -1,21 +1,18 @@
 // flow - the state of a continuous-time system after a time under a constant input
 //
-// One step of length tau from x. The classical Runge-Kutta method steps x' = f(x, u) + offset, with
+// One step of length tau from x. The classical Runge-Kutta method steps x' = f(x, u), with
 // f the dynamics of the class; a class with a closed form (a linear system: the matrix exponential)
 // gives the exact state instead, and a system without a single vector field refuses it with
 // Error::not_supported. Raises Error::dimension_mismatch if x is not a vector (n).
 //
 // Syntax:
 //           Tensor x1 = sys.flow(x, u, tau);
-//           Tensor x1 = sys.flow(x, u, tau, offset);
 //
 // Inputs:
 //           sys - a continuous-time system with n states
 //           x - the state (n)
 //           u - the constant input (m); none: no input
 //           tau - the time, any number
-//           offset - the constant offset of the vector field (n), as a location of a hybrid
-//             automaton has one; optional, default: none
 //
 // Outputs:
 //           x1 - the state at the time tau (n)
@@ -24,7 +21,7 @@
 
 // Authors:       Claude Opus 5.5, Claude Sonnet 5.5
 // Written:       11-December-2026
-// Last update:   ---
+// Last update:   27-December-2026
 // Reviewed:      ---
 
 // CORA.cpp only: the steps behind CORA's simulate of a location (ode45 there)
@@ -61,8 +58,7 @@ void aux_check_inputs(const ContDynamics &self, const Tensor &x) {
 
 // ===========================================  MAIN  =========================================== //
 
-Tensor ContDynamics::flow(const Tensor &x, const std::optional<Tensor> &u, double tau,
-                          const Tensor &offset) const {
+Tensor ContDynamics::flow(const Tensor &x, const std::optional<Tensor> &u, double tau) const {
     // check inputs
     InputChecks checks;
     if (checks.on()) {
@@ -70,17 +66,14 @@ Tensor ContDynamics::flow(const Tensor &x, const std::optional<Tensor> &u, doubl
     }
 
     // 1. the flow of the class
-    return flow_impl(x, u, tau, offset);
+    return flow_impl(x, u, tau);
 }
 
 // The Runge-Kutta step ----------------------------------------------------------------------------
 
-Tensor ContDynamics::flow_impl(const Tensor &x, const std::optional<Tensor> &u, double tau,
-                               const Tensor &offset) const {
-    // 1. the vector field with its offset
-    const auto f = [&](const Tensor &z) {
-        return offset.defined() ? dynamics(z, u) + offset : dynamics(z, u);
-    };
+Tensor ContDynamics::flow_impl(const Tensor &x, const std::optional<Tensor> &u, double tau) const {
+    // 1. the vector field under the input
+    const auto f = [&](const Tensor &z) { return dynamics(z, u); };
     // 2. the four stages of the classical Runge-Kutta method
     const Tensor k1 = f(x), k2 = f(x + k1 * (tau / 2)), k3 = f(x + k2 * (tau / 2));
     const Tensor k4 = f(x + k3 * tau);

@@ -38,7 +38,8 @@
 #include "cora/global/error.h"
 #include "cora/global/settings.h"
 #include "cora/sets/poly_zonotope/poly_zonotope.h"
-#include "cora/sets/zonotope/zonotope.h"
+#include "dynamics/dynamics/private/priv_linear_terms.h"
+#include "dynamics/linear_sys/private/priv_canonical_problem.h"
 
 #include <string>
 
@@ -55,7 +56,7 @@ namespace {
 template <class S>
 void aux_check_inputs(const LinearSys &self, const ReachProblem<S> &problem) {
     // the fields the system uses
-    reject_unused(problem, Uses::nothing);
+    reject_unused(problem, Uses::disturbance_set | Uses::noise_set);
     // the initial set of the system's dimension and a positive, finite horizon
     if (!(problem.initial_set.has_value())) {
         CORA_FAIL(Error::wrong_value, std::string("the problem needs an initial_set"));
@@ -69,22 +70,25 @@ void aux_check_inputs(const LinearSys &self, const ReachProblem<S> &problem) {
         CORA_FAIL(Error::wrong_value,
                   "t_final must be positive and finite, got " + std::to_string(problem.t_final));
     }
-    // an input set: B, the dimension of its columns, and no batch
-    if (!problem.input_set) {
-        return;
-    }
-    const Zonotope &U = *problem.input_set;
-    if (!(self.B().has_value())) {
+    // the sets of the disturbance and of the noise: E and F
+    priv_check_uncertain_sets(self, problem.disturbance_set, problem.noise_set);
+    // an input set: B or D, and the dimension of their columns
+    if (problem.input_set && self.input_dim() == 0) {
         CORA_FAIL(Error::wrong_value, std::string("an input_set needs B; use LinearSys(A, B)"));
     }
-    if (!(U.dim() == self.B()->shape().back())) {
+    if (problem.input_set && problem.input_set->dim() != self.input_dim()) {
         CORA_FAIL(Error::dimension_mismatch,
-                  "the input set needs the dimension " + std::to_string(self.B()->shape().back()) +
-                      " of the columns of B, got " + std::to_string(U.dim()));
+                  "the input set needs the dimension " + std::to_string(self.input_dim()) +
+                      " of the columns of B, got " + std::to_string(problem.input_set->dim()));
+    }
+    // an input, a disturbance or an offset, which is an input too: no batch
+    if (!problem.input_set && !problem.disturbance_set && priv_zero_term(self.c())) {
+        return;
     }
     if (!((self.A_sparse() || self.A().ndim() == 2) && problem.initial_set->center().ndim() == 1)) {
         CORA_FAIL(Error::not_supported,
-                  std::string("with an input set, one system and one initial set"));
+                  std::string("with an input set, a disturbance or an offset, one system and "
+                              "one initial set"));
     }
 }
 

@@ -1,7 +1,8 @@
 // test_location_with_output - components that read y = g(x, u) of another location
 //
 // A linear component whose output has an offset and a feedthrough keeps the merged flow linear, a
-// nonlinear output makes it nonlinear; a reset reads the output too. Checked by hand.
+// nonlinear output makes it nonlinear; a reset reads the output too. A flow brings its offset and
+// its outputs. Checked by hand.
 
 // Authors:       Claude Opus 5.6
 // Written:       27-December-2026
@@ -31,6 +32,7 @@
 #include "testing.h"
 
 #include <cmath>
+#include <optional>
 #include <string>
 #include <vector>
 
@@ -66,11 +68,42 @@ ParallelHybridAutomaton network(const std::vector<Expr> &g, const InputBind &inp
 
 /// y = 4 x + 5 u + 6: z' = 8 x + 10 u + 13 stays linear.
 void affine_output() {
-    const MergedFlow f =
-        network({Expr::var(0) * 4.0 + Expr::var(1) * 5.0 + 6.0}).merge_flows({0, 0});
-    const auto &sys = std::get<LinearSys>(f.flow);
-    check(close(sys.A(), {-1, 0, 8, 0}) && close(*sys.B(), {1, 10}) && close(*f.c, {0, 13}),
+    const Flow f = network({Expr::var(0) * 4.0 + Expr::var(1) * 5.0 + 6.0}).merge_flows({0, 0});
+    const auto &sys = std::get<LinearSys>(f);
+    check(close(sys.A(), {-1, 0, 8, 0}) && close(*sys.B(), {1, 10}) && close(*sys.c(), {0, 13}),
           "an affine output");
+}
+
+/// The terms of the flow: c is that of the location, D and k are its outputs; E and F are refused.
+void terms_of_the_flow() {
+    const Tensor A({{-1.0}}), I({{1.0}});
+    const std::optional<Tensor> none;
+    const Location loc("a", Polytope::inf(1), {},
+                       LinearSys(A, I, vec({3.0}), Tensor({{4.0}}), Tensor({{5.0}}), vec({6.0})));
+    check(close(loc.c(), {3.0}, 0) && loc.output().size() == 1 &&
+              close(loc.output()[0].eval({2.0, 1.0}), 19.0),
+          "c, D and k of the flow");
+    // the offset beside the flow is the same location
+    const Location beside("a", Polytope::inf(1), {}, LinearSys(A, I), vec({3.0}));
+    check(close(beside.c(), {3.0}, 0) && close(*std::get<LinearSys>(beside.flow()).c(), {3.0}, 0),
+          "c beside the flow");
+    // an input that only the output reads
+    const Location only_D("a", Polytope::inf(1), {}, LinearSys(A, none, none, none, I));
+    check(only_D.input_dim() == 1, "D without B");
+    check(test::raises(
+              [&] {
+                  Location("a", Polytope::inf(1), {}, LinearSys(A, I, vec({3.0}), none),
+                           vec({1.0}));
+              },
+              Error::wrong_input_in_constructor, "given twice"),
+          "c twice");
+    check(test::raises(
+              [&] {
+                  Location("a", Polytope::inf(1), {},
+                           LinearSys(A, none, none, none, none, none, I));
+              },
+              Error::not_supported, "[B E]"),
+          "a disturbance");
 }
 
 /// y = sin(x): z' = 2 sin(x) + 1, and the jump z := 3 sin(x) keeps x.
@@ -113,6 +146,7 @@ void checks_off() {
 
 int main() {
     affine_output();
+    terms_of_the_flow();
     nonlinear_output();
     refused();
     checks_off();

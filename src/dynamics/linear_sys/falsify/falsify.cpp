@@ -1,17 +1,17 @@
 // falsify - an initial state and an input of a linear system that violate a specification
 //
-// The system x' = A x + B u, y = C x runs from a state of the initial set with the input
-// u(t) = u_nom(t) + w(t), w in the input set on each of N equal intervals of the horizon; the
-// output at the grid points must satisfy the specifications. The outputs are affine in the
-// initial state and the N values of w, so the least robustness of an unsafe set (the largest
-// value of a y - b over its rows, negative inside) or a safe set (the least b - a y over its
-// rows, negative outside) is one linear program per grid point (and row): the least value is
-// the optimum. N starts at 5 and doubles until the optimum has converged, a violation is found,
-// or max_time seconds have passed; with n_const_inp the grid is solved once. The programs only
-// suggest a run: a violation is one that its own simulation confirms, with the initial state and
-// the inputs in their sets without a tolerance (a program's point is moved inside first). Rows are
-// normalized, so a robustness is a distance. The sets may be an Interval, Zonotope, Polytope,
-// ConZonotope or ZonoBundle (a specification's set also any other bounded set, by its vertices).
+// The system x' = A x + B u + c, y = C x + D u + k runs from a state of the initial set with the
+// input u(t) = u_nom(t) + w(t), w in the input set on each of N equal intervals of the horizon; the
+// output at the grid points must satisfy the specifications. The outputs are affine in the state
+// and the N values of w, so the least robustness of an unsafe set (the largest value of a y - b
+// over its rows, negative inside) or a safe set (the least b - a y over its rows, negative outside)
+// is one linear program per grid point (and row): the least value is the optimum. N starts at 5 and
+// doubles until the optimum has converged, a violation is found, or max_time seconds have passed;
+// with n_const_inp the grid is solved once. The programs only suggest a run: a violation is one
+// that its own simulation confirms, with the initial state and the inputs in their sets without a
+// tolerance (a program's point is moved inside first). Rows are normalized: a robustness is a
+// distance. The sets may be an Interval, Zonotope, Polytope, ConZonotope or ZonoBundle (a
+// specification's set also any bounded set, by its vertices). With E or F it is not supported.
 //
 // Syntax:
 //           FalsifyResult r = falsify(sys, problem, specs);
@@ -42,7 +42,7 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Sonnet 5.6
 // Written:       17-December-2026
-// Last update:   25-December-2026
+// Last update:   27-December-2026
 // Reviewed:      ---
 
 // CORA authors: Niklas Kochdumper
@@ -59,6 +59,7 @@
 #include "cora/sets/mask.h"
 #include "cora/sets/set.h"
 #include "cora/specification/specification.h"
+#include "dynamics/dynamics/private/priv_linear_terms.h"
 #include "dynamics/linear_sys/falsify/private/priv_falsify.h"
 
 #include <chrono>
@@ -93,11 +94,17 @@ void aux_check_problem(const LinearSys &sys, const FalsifyProblem &p, const Fals
     if (!(o.max_time >= 0) || (o.n_const_inp && *o.n_const_inp < 1)) {
         CORA_FAIL(Error::wrong_value, "max_time must be >= 0 and n_const_inp >= 1");
     }
+    // a disturbance and a noise have no set here
+    if (!priv_zero_term(sys.E()) || !priv_zero_term(sys.F())) {
+        CORA_FAIL(Error::not_supported,
+                  "falsify has no set of a disturbance or a noise; make them inputs, with the "
+                  "matrices [B E] and [D F]");
+    }
     if ((*p.initial_set)->dim() != sys.dim()) {
         CORA_FAIL(Error::dimension_mismatch,
                   "the initial set must have " + std::to_string(sys.dim()) + " dimensions");
     }
-    const int64_t m = sys.B() ? sys.B()->shape()[1] : 0;
+    const int64_t m = sys.input_dim();
     if (p.input_set && m > 0 && (*p.input_set)->dim() != m) {
         CORA_FAIL(Error::dimension_mismatch,
                   "the input set must have " + std::to_string(m) + " dimensions");
@@ -112,7 +119,7 @@ void aux_check_problem(const LinearSys &sys, const FalsifyProblem &p, const Fals
 void aux_check_inputs(const LinearSys &sys, const FalsifyProblem &p,
                       const std::vector<Specification> &specs, const FalsifyOptions &o) {
     aux_check_problem(sys, p, o);
-    const int64_t q = sys.C() ? sys.C()->shape()[0] : sys.dim();
+    const int64_t q = sys.output_dim();
     for (const Specification &s : specs) {
         if (int64_t(priv_falsify_spec(s, p.t_start, p.t_final).rows.front().a.size()) != q) {
             CORA_FAIL(Error::dimension_mismatch, "a specification must have " + std::to_string(q) +
@@ -162,7 +169,7 @@ struct Candidate {
 /// tolerance; with a nominal input also the deviations as the run has them, (u + w) - u.
 CORA_FROM_NUMBERS bool aux_admissible(const LinearSys &sys, const FalsifyProblem &p,
                                       const std::vector<double> &z, int64_t N) {
-    const int64_t n = sys.dim(), m = sys.B() ? sys.B()->shape()[1] : 0;
+    const int64_t n = sys.dim(), m = sys.input_dim();
     const auto inside = [](const sets::Set &S, const std::vector<double> &x, int64_t cols) {
         const Shape shape{int64_t(x.size()) / cols, cols};
         return S->contains(Tensor::from_data(x, shape), "exact", Tol(0.0)).all();
@@ -189,7 +196,7 @@ CORA_FROM_NUMBERS bool aux_admissible(const LinearSys &sys, const FalsifyProblem
 /// the centers of their sets: a program's optimum lies on their boundaries.
 CORA_FROM_NUMBERS std::vector<double> aux_moved_in(const LinearSys &sys, const FalsifyProblem &p,
                                                    std::vector<double> z, int64_t N, double s) {
-    const int64_t n = sys.dim(), m = sys.B() ? sys.B()->shape()[1] : 0;
+    const int64_t n = sys.dim(), m = sys.input_dim();
     const std::vector<double> x = (*p.initial_set)->center().data();
     for (int64_t i = 0; i < n; ++i) {
         z[std::size_t(i)] += s * (x[std::size_t(i)] - z[std::size_t(i)]);

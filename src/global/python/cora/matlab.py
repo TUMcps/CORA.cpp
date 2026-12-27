@@ -63,22 +63,24 @@ class _LinearSys:
         self.sys = sys
 
     def reach(self, X0, timeStep, tFinal, taylorTerms=10, linAlg="standard", U=None,
-              zonotopeOrder=50):
+              zonotopeOrder=50, W=None, V=None):
         """reach - the reachable sets, as CORA's reach(sys, params, options) with these options."""
         names = {"wrapping-free": "wrapping_free", "wrappingFree": "wrapping_free"}
         alg = names.get(linAlg, linAlg)
-        return ReachSet(self.sys.reach(X0, input_set=U, t_final=float(tFinal), alg=alg,
+        return ReachSet(self.sys.reach(X0, input_set=U, disturbance_set=W, noise_set=V,
+                                       t_final=float(tFinal), alg=alg,
                                        time_step=float(timeStep), taylor_terms=int(taylorTerms),
                                        zonotope_order=int(zonotopeOrder)))
 
-    def outputSet(self, R):
-        """outputSet - the output sets y = C x of the reachable sets R."""
-        return ReachSet(self.sys.output_set(R.result))
+    def outputSet(self, R, U=None, V=None):
+        """outputSet - the output sets y = C x + D u + k + F v of the reachable sets R."""
+        return ReachSet(self.sys.output_set(R.result, input_set=U, noise_set=V))
 
 
-def linearSys(A, B=None, C=None):
-    """linearSys - the linear system x' = A x, or x' = A x + B u, y = C x with B (and C)."""
-    return _LinearSys(LinearSys(A) if B is None else LinearSys(A, B, C))
+def linearSys(A, B=None, C=None, **terms):
+    """linearSys - the linear system x' = A x + B u + c + E w, y = C x + D u + k + F v; c, D, k, E
+    and F by keyword."""
+    return _LinearSys(LinearSys(A, B, C, **terms))
 
 
 def zonotopes(sets):

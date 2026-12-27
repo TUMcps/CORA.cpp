@@ -249,7 +249,7 @@ Affine aux_block(int64_t vars, int64_t first, int64_t count) {
 
 /// The program of the initial set and the input set.
 Program aux_base(const LinearSys &sys, const FalsifyProblem &problem, int64_t vars, int64_t N) {
-    const int64_t n = sys.dim(), m = sys.B() ? sys.B()->shape()[1] : 0;
+    const int64_t n = sys.dim(), m = sys.input_dim();
     Program P;
     for (int64_t i = 0; i < vars; ++i) {
         P.add_var(-kInf, kInf);

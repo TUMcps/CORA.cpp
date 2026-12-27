@@ -69,12 +69,14 @@ void random_round_trips() {
     check(ct.B()->shape()[1] == 0, "no inputs: B has no columns");
 }
 
-/// An offset and a matrix without a real logarithm are refused.
+/// A matrix without a real logarithm is refused; an offset converts: x+ = 0.5 x + 1 rests at 2.
 void refusals() {
-    const Tensor one = Tensor::from_data({1.0}, {1, 1});
-    const LinearSysDT offset(one, one, Tensor::from_data({1.0}, {1}), std::nullopt, std::nullopt,
+    const Tensor one = Tensor::from_data({1.0}, {1, 1}), half = one * 0.5;
+    const LinearSysDT offset(half, one, Tensor::from_data({1.0}, {1}), std::nullopt, std::nullopt,
                              std::nullopt, std::nullopt, std::nullopt, 0.1);
-    check(test::raises([&] { (void)offset.linear_sys(); }, Error::not_supported), "offset c");
+    check(test::close(offset.linear_sys().dynamics(Tensor({{2.0}}), test::vec({0.0})),
+                      Tensor({{0.0}}), 1e-12),
+          "offset c");
     const LinearSysDT negative(Tensor::from_data({-1.0}, {1, 1}), 0.1);
     check(test::raises([&] { (void)negative.linear_sys(); }, Error::not_supported),
           "a negative eigenvalue");

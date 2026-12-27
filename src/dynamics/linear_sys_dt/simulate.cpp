@@ -105,6 +105,14 @@ struct Signals {
     std::optional<Tensor> u, w, v;
 };
 
+/// A constant signal, one vector or a row per run, held over `length` time points.
+std::optional<Tensor> aux_held(const std::optional<Tensor> &a, int64_t length) {
+    if (!a || a->ndim() != 2) {
+        return a;
+    }
+    return a->expand_dims(1).broadcast_to(Shape{a->shape()[0], length, a->shape()[1]});
+}
+
 /// The matrices of the system.
 struct Matrices {
     const Tensor &A;
@@ -209,8 +217,12 @@ Trajectory LinearSysDT::simulate(const Tensor &x0, double t_final, const std::op
 Trajectory LinearSysDT::simulate_impl(const SimulationProblem &problem) const {
     // 1. the input of the problem, as the signal simulate reads
     const std::optional<Tensor> u = priv_simulation_input(problem, time_step());
-    // 2. the runs, without disturbance and noise
-    return simulate(problem.initial_state, problem.t_final, u);
+    // 2. the constant disturbance at the steps and the constant noise at the time points
+    const int64_t steps = priv_steps(*this, problem.t_final);
+    const std::optional<Tensor> w = aux_held(problem.disturbance, steps),
+                                v = aux_held(problem.noise, steps + 1);
+    // 3. the runs
+    return simulate(problem.initial_state, problem.t_final, u, w, v);
 }
 
 } // namespace cora::dynamics

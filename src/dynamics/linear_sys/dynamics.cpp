@@ -1,6 +1,6 @@
-// dynamics - the vector field A x + B u of a linear system at points
+// dynamics - the vector field A x + B u + c of a linear system at points
 //
-// Evaluates f(x, u) = A x + B u at one point or at N points; a system without B takes no input. The
+// Evaluates f(x, u) = A x + B u + c at one point or at N points, the disturbance being zero. The
 // rows of the points are the columns of the matrix products, so the result is exact up to a
 // transposition. The entry point is ContDynamics::dynamics, which checks the shapes.
 //
@@ -15,13 +15,13 @@
 //             system without inputs
 //
 // Outputs:
-//           f - A x + B u, (N, n) for N points or (n) for one point
+//           f - A x + B u + c, (N, n) for N points or (n) for one point
 //
 // See also: flow, ContDynamics::dynamics
 
 // Authors:       Claude Sonnet 5.5
 // Written:       11-December-2026
-// Last update:   ---
+// Last update:   27-December-2026
 // Reviewed:      ---
 
 // CORA authors: Mark Wetzlinger
@@ -59,7 +59,11 @@ Tensor LinearSys::dynamics_impl(const Tensor &x, const std::optional<Tensor> &u)
     if (B_ && u) {
         f = f + B_->matmul(aux_columns(*u));
     }
-    // 4. the values in the shape of x
+    // 4. the constant offset
+    if (c_) {
+        f = f + c_->expand_dims(-1);
+    }
+    // 5. the values in the shape of x
     return vector ? f.squeeze(-1) : f.matrix_transpose();
 }
 

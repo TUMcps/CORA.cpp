@@ -1,32 +1,41 @@
 // linear_sys - the constructors of a linear system
 //
-//           x' = A x + B u,   y = C x
+//           x' = A x + B u + c + E w,   y = C x + D u + k + F v
 //
 // A sparse A is kept as it is; A() forms its dense matrix (like B) once, on first use, and the
-// copies of the system share it. Raises Error::wrong_input_in_constructor if A is not square, B has
-// not the n rows of A, or C has not its n columns.
+// copies of the system share it. Raises Error::wrong_input_in_constructor if A is not square or a
+// term does not fit it.
 //
 // Syntax:
 //           LinearSys sys(A);
 //           LinearSys sys(A, B);
 //           LinearSys sys(A, B, C);
+//           LinearSys sys(A, B, c, C);
+//           LinearSys sys(A, B, c, C, D, k, E, F);
 //           LinearSys sys(A_sparse, B);
 //           LinearSys sys(A_sparse, B, C);
+//           LinearSys sys(A_sparse, B, c, C, D, k, E, F);
 //
 // Inputs:
 //           A - state matrix (..., n, n); a batch of matrices is a batch of systems
 //           A_sparse - state matrix as a SparseMatrix (n, n), which needs B
-//           B - input matrix (n, m), a single matrix; default: none, x' = A x
-//           C - output matrix (p, n), a single matrix; optional, default: none, y = x
+//           B - input matrix (n, m); optional, default: no input of the state
+//           c - offset of the state (n), or a column (n, 1); optional, default: zero
+//           C - output matrix (p, n); optional, default: the identity
+//           D - feedthrough matrix (p, m); optional, default: zero
+//           k - offset of the output (p), or a column (p, 1); optional, default: zero
+//           E - disturbance matrix (n, r); optional, default: no disturbance
+//           F - noise matrix (p, s); optional, default: no noise
 //
 // Outputs:
-//           sys - the system x' = A x + B u, y = C x (without B: x' = A x; without C: y = x)
+//           sys - the system; an absent term stays absent and the operations read it as stated
+//             above
 //
 // See also: reach, simulate, verify
 
-// Authors:       Claude Opus 5.5
+// Authors:       Claude Opus 5.5, Claude Opus 5.6
 // Written:       02-November-2026
-// Last update:   02-December-2026
+// Last update:   27-December-2026
 // Reviewed:      ---
 
 // CORA authors: Matthias Althoff, Niklas Kochdumper, Mark Wetzlinger
@@ -40,6 +49,7 @@
 #include "cora/global/settings.h"
 #include "cora/global/sparse_matrix.h"
 #include "cora/global/tensor/tensor.h"
+#include "dynamics/dynamics/private/priv_linear_terms.h"
 #include "global/format.h"
 
 #include <cstdint>
@@ -55,29 +65,6 @@ namespace cora::dynamics {
 
 namespace {
 
-/// Raises if the inputs of aux_check_input_output are wrong.
-void aux_check_inputs(const Tensor &B, int64_t n, const std::optional<Tensor> &C) {
-    if (!(B.shape().size() == 2 && B.shape()[0] == n)) {
-        CORA_FAIL(Error::wrong_input_in_constructor,
-                  "B must be a matrix (n, m) with the n = " + std::to_string(n) +
-                      " rows of A, got the shape " + shape_text(B.shape()));
-    }
-    if (!(!C || (C->shape().size() == 2 && C->shape()[1] == n))) {
-        CORA_FAIL(Error::wrong_input_in_constructor,
-                  "C must be a matrix (p, n) with the n = " + std::to_string(n) +
-                      " columns of A, got the shape " + shape_text(C->shape()));
-    }
-}
-
-/// The checks of B (n, m) and C (p, n) against the n states.
-void aux_check_input_output(const Tensor &B, const std::optional<Tensor> &C, int64_t n) {
-    // check inputs
-    Validation checks;
-    if (checks.on()) {
-        aux_check_inputs(B, n, C);
-    }
-}
-
 /// Whether A is a square matrix (..., n, n).
 bool aux_square(const Tensor &A) {
     const std::vector<int64_t> s = A.shape();
@@ -88,29 +75,22 @@ bool aux_square(const Tensor &A) {
 // Checks ------------------------------------------------------------------------------------------
 
 /// Raises if the inputs of LinearSys::LinearSys are wrong.
-void aux_check_inputs(const Tensor &A_) {
-    if (!(A_.defined() && aux_square(A_))) {
+void aux_check_inputs(const Tensor &A, const LinearTerms &terms) {
+    if (!(A.defined() && aux_square(A))) {
         CORA_FAIL(Error::wrong_input_in_constructor,
-                  "A must be a square matrix (..., n, n), got the shape " + shape_text(A_.shape()));
+                  "A must be a square matrix (..., n, n), got the shape " + shape_text(A.shape()));
     }
+    priv_check_linear_terms(A.shape().back(), terms);
 }
 
-/// Raises if the inputs of LinearSys::LinearSys are wrong.
-void aux_check_system_matrices(const Tensor &A_) {
-    // A square, B with the rows of A, C with its columns
-    if (!(A_.defined() && aux_square(A_))) {
-        CORA_FAIL(Error::wrong_input_in_constructor,
-                  "A must be a square matrix (..., n, n), got the shape " + shape_text(A_.shape()));
-    }
-}
-
-/// Raises if the inputs of LinearSys::LinearSys are wrong.
-void aux_check_inputs(const std::shared_ptr<const SparseMatrix> &A_sparse) {
-    if (!(A_sparse->rows() == A_sparse->cols())) {
+/// Raises if the inputs of LinearSys::LinearSys with a sparse A are wrong.
+void aux_check_inputs(const SparseMatrix &A, const LinearTerms &terms) {
+    if (!(A.rows() == A.cols())) {
         CORA_FAIL(Error::wrong_input_in_constructor, "A must be square, got " +
-                                                         std::to_string(A_sparse->rows()) + " x " +
-                                                         std::to_string(A_sparse->cols()));
+                                                         std::to_string(A.rows()) + " x " +
+                                                         std::to_string(A.cols()));
     }
+    priv_check_linear_terms(A.rows(), terms);
 }
 
 } // namespace
@@ -118,38 +98,40 @@ void aux_check_inputs(const std::shared_ptr<const SparseMatrix> &A_sparse) {
 
 // ===========================================  MAIN  =========================================== //
 
-/// x' = A x: A square.
-LinearSys::LinearSys(Tensor A) : ContDynamics("LinearSys"), A_(std::move(A)) {
-    // check inputs
-    InputChecks checks;
-    if (checks.on()) {
-        aux_check_inputs(A_);
-    }
-}
+LinearSys::LinearSys(Tensor A)
+    : LinearSys(std::move(A), std::nullopt, std::nullopt, std::nullopt) {}
 
 LinearSys::LinearSys(Tensor A, Tensor B, std::optional<Tensor> C)
-    : ContDynamics("LinearSys"), A_(std::move(A)), B_(std::move(B)), C_(std::move(C)) {
-    // check inputs
-    InputChecks checks;
-    if (checks.on()) {
-        aux_check_system_matrices(A_);
-    }
-
-    // 1. the input and output matrices against the states
-    aux_check_input_output(*B_, C_, dim());
-}
+    : LinearSys(std::move(A), std::optional(std::move(B)), std::nullopt, std::move(C)) {}
 
 LinearSys::LinearSys(SparseMatrix A, Tensor B, std::optional<Tensor> C)
-    : ContDynamics("LinearSys"), A_sparse_(std::make_shared<const SparseMatrix>(std::move(A))),
-      dense_A_(std::make_shared<DenseA>()), B_(std::move(B)), C_(std::move(C)) {
+    : LinearSys(std::move(A), std::move(B), std::nullopt, std::move(C)) {}
+
+LinearSys::LinearSys(Tensor A, std::optional<Tensor> B, std::optional<Tensor> c,
+                     std::optional<Tensor> C, std::optional<Tensor> D, std::optional<Tensor> k,
+                     std::optional<Tensor> E, std::optional<Tensor> F)
+    : ContDynamics("LinearSys"), A_(std::move(A)), B_(std::move(B)), c_(priv_offset(std::move(c))),
+      C_(std::move(C)), D_(std::move(D)), k_(priv_offset(std::move(k))), E_(std::move(E)),
+      F_(std::move(F)) {
     // check inputs
     InputChecks checks;
     if (checks.on()) {
-        aux_check_inputs(A_sparse_);
+        aux_check_inputs(A_, {B_, c_, C_, D_, k_, E_, F_});
     }
+}
 
-    // 1. the input and output matrices against the states
-    aux_check_input_output(*B_, C_, dim());
+LinearSys::LinearSys(SparseMatrix A, Tensor B, std::optional<Tensor> c, std::optional<Tensor> C,
+                     std::optional<Tensor> D, std::optional<Tensor> k, std::optional<Tensor> E,
+                     std::optional<Tensor> F)
+    : ContDynamics("LinearSys"), A_sparse_(std::make_shared<const SparseMatrix>(std::move(A))),
+      dense_A_(std::make_shared<DenseA>()), B_(std::move(B)), c_(priv_offset(std::move(c))),
+      C_(std::move(C)), D_(std::move(D)), k_(priv_offset(std::move(k))), E_(std::move(E)),
+      F_(std::move(F)) {
+    // check inputs
+    InputChecks checks;
+    if (checks.on()) {
+        aux_check_inputs(*A_sparse_, {B_, c_, C_, D_, k_, E_, F_});
+    }
 }
 
 } // namespace cora::dynamics

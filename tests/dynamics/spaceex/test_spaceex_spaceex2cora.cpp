@@ -311,9 +311,9 @@ void parallel_inputs() {
                              bind("b", "b1", {{"z", "z"}, {"w", "y"}, {"v", "u2"}}));
     const SpaceExModel m = convert(a + b + net);
     check(m.inputs == std::vector<std::string>({"u1", "u2"}), "two global inputs (CORA: one)");
-    const MergedFlow f = std::get<ParallelHybridAutomaton>(m.system).merge_flows({0, 0});
-    const auto &sys = std::get<LinearSys>(f.flow);
-    check(close(sys.A(), {-1, 0, 2, 0}) && close(*sys.B(), {1, 0, 3, 5}) && close(*f.c, {0, 1}),
+    const Flow f = std::get<ParallelHybridAutomaton>(m.system).merge_flows({0, 0});
+    const auto &sys = std::get<LinearSys>(f);
+    check(close(sys.A(), {-1, 0, 2, 0}) && close(*sys.B(), {1, 0, 3, 5}) && close(*sys.c(), {0, 1}),
           "z' = 2 x + 3 u1 + 1 + 5 u2");
 }
 

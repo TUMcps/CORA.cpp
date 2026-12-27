@@ -8,16 +8,15 @@
 // alg::Dmd takes the candidate of every rank of the dynamic mode decomposition of the derivatives
 // [1] with the least error. alg::SimulationFit starts at that candidate and minimizes the squared
 // error of the simulated states by Levenberg-Marquardt, the Jacobian of the exponential from Van
-// Loan's block formula (docs/cora-differences.md). The system has no constant input, so c is
-// returned apart. Raises Error::wrong_value if the trajectories have no states or times, or fewer
-// than two time points, or an option of alg is invalid.
+// Loan's block formula (docs/cora-differences.md). Raises Error::wrong_value if the trajectories
+// have no states or times, or fewer than two time points, or an option of alg is invalid.
 //
 // Syntax:
-//           LinearFit fit = LinearSys::identify(trajectories, alg::Dmd{});
-//           LinearFit fit = LinearSys::identify(trajectories, alg::SimulationFit{});
-//           LinearFit fit = LinearSys::identify(trajectories, custom);
-//           LinearFit fit = LinearSys::identify(trajectories, name);
-//           LinearFit fit = LinearSys::identify(trajectories, name, options);
+//           LinearSys sys = LinearSys::identify(trajectories, alg::Dmd{});
+//           LinearSys sys = LinearSys::identify(trajectories, alg::SimulationFit{});
+//           LinearSys sys = LinearSys::identify(trajectories, custom);
+//           LinearSys sys = LinearSys::identify(trajectories, name);
+//           LinearSys sys = LinearSys::identify(trajectories, name, options);
 //
 // Inputs:
 //           trajectories - the trajectories with their times and states x, and the inputs u if the
@@ -30,8 +29,7 @@
 //             of the problem and the options are those of the built-in algorithms
 //
 // Outputs:
-//           fit.sys - the system x' = A x + B u (no B if the data has no inputs)
-//           fit.c - the constant offset c (n)
+//           sys - the system x' = A x + B u + c (no B if the data has no inputs)
 //
 // See also: LinearSysDT::identify, linear_sys_dt
 //
@@ -41,7 +39,7 @@
 
 // Authors:       Claude Opus 5.5
 // Written:       30-November-2026
-// Last update:   08-December-2026
+// Last update:   27-December-2026
 // Reviewed:      ---
 
 // CORA authors: Niklas Kochdumper
@@ -61,6 +59,7 @@
 
 #include <cstddef>
 #include <cstdint>
+#include <optional>
 #include <string>
 #include <variant>
 #include <vector>
@@ -137,7 +136,7 @@ void aux_check_inputs(const Trajectory &trajectories, const Alg &alg) {
 
 // ===========================================  MAIN  =========================================== //
 
-LinearFit LinearSys::identify(const Trajectory &trajectories, const alg::LinearIdentify &alg) {
+LinearSys LinearSys::identify(const Trajectory &trajectories, const alg::LinearIdentify &alg) {
     // check inputs
     InputChecks checks;
     if (checks.on()) {
@@ -156,17 +155,17 @@ LinearFit LinearSys::identify(const Trajectory &trajectories, const alg::LinearI
     const Tensor A = M.slice(1, 0, n), c = M.slice(1, n, n + 1).squeeze(1);
     // 6. a model without inputs
     if (q == n + 1) {
-        return LinearFit{LinearSys(A), c};
+        return LinearSys(A, std::nullopt, c, std::nullopt);
     }
     // 7. the model with inputs
-    return LinearFit{LinearSys(A, M.slice(1, n + 1, q)), c};
+    return LinearSys(A, M.slice(1, n + 1, q), c, std::nullopt);
 }
 
 
 // An algorithm of one's own -----------------------------------------------------------------------
 
-LinearFit LinearSys::identify(const Trajectory &trajectories,
-                              const alg::Algorithm<LinearFit(const Trajectory &)> &alg) {
+LinearSys LinearSys::identify(const Trajectory &trajectories,
+                              const alg::Algorithm<LinearSys(const Trajectory &)> &alg) {
     // check inputs
     InputChecks checks;
     if (checks.on()) {

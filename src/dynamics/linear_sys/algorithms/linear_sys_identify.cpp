@@ -47,7 +47,7 @@ void register_linear_sys_identify() {
 
 namespace cora::dynamics {
 
-LinearFit LinearSys::identify(const Trajectory &trajectories, std::string_view name,
+LinearSys LinearSys::identify(const Trajectory &trajectories, std::string_view name,
                               const Options &options) {
     // 1. result: the operation with the algorithm of the name, built in or one's own
     return call_by_name<op::LinearSysIdentify, op::LinearSysIdentifyOwn>(

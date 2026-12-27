@@ -58,6 +58,7 @@
 #include "cora/global/tensor/tensor.h"
 #include "cora/sets/zonotope/zonotope.h"
 #include "dynamics/linear_sys/private/priv.h"
+#include "dynamics/linear_sys/private/priv_canonical_problem.h"
 #include "dynamics/linear_sys/private/priv_krylov.h"
 #include "dynamics/linear_sys/private/priv_krylov_reach.h"
 #include "dynamics/linear_sys/private/priv_krylov_rounding.h"
@@ -170,7 +171,9 @@ class KrylovSteps {
   public:
     KrylovSteps(const LinearSys &sys, const ReachProblem<> &problem, const alg::Krylov &options)
         : sys_(sys), problem_(problem), options_(options),
-          initial_(sys.C() ? problem.initial_set->linear_map(*sys.C()) : *problem.initial_set),
+          output_(priv_output_inputs(sys, problem.input_set, problem.noise_set)),
+          initial_(
+              output(sys.C() ? problem.initial_set->linear_map(*sys.C()) : *problem.initial_set)),
           steps_(priv_num_steps(problem.t_final, options.time_step)),
           h_(problem.initial_set->nr_generators()) {
         // 1. the set before the first step
@@ -193,7 +196,8 @@ class KrylovSteps {
         }
         ++k_;
         // 2. the sets at the end of the step and over it
-        auto [time_point, time_interval] = advance();
+        const auto [at_end, over] = advance();
+        Zonotope time_point = output(at_end), time_interval = output(over);
         // 3. sets with NaN are no enclosure, and a test on them could answer "safe"
         const std::string step = "step " + std::to_string(k_);
         aux_check_finite(time_point, "the set at the end of " + step);
@@ -204,6 +208,10 @@ class KrylovSteps {
     }
 
   private:
+    /// The output C x + D u + k + F v of a set of C x: the input and the noise at a time are free
+    /// of the state then.
+    Zonotope output(const Zonotope &Z) const { return output_ ? Z + *output_ : Z; }
+
     /// The tracks and the sets before the first step; with `scaled` in the states S^-1 x where that
     /// is a gain, else with S = I.
     void start(bool scaled) {
@@ -282,7 +290,8 @@ class KrylovSteps {
     ReachProblem<> problem_;
     alg::Krylov options_;
     HostMatVec A_;
-    std::vector<int> scales_; ///< the exponents of S, empty for S = I
+    std::vector<int> scales_;        ///< the exponents of S, empty for S = I
+    std::optional<Zonotope> output_; ///< D U + k + F V, none if it is zero
     Zonotope initial_;
     int64_t steps_, h_, k_ = 0;
     std::optional<KrylovSets> sets_;
@@ -302,7 +311,9 @@ void Krylov::check(const LinearSys &sys, const ReachProblem<> &problem) const {
 }
 
 Steps<> Krylov::start(const LinearSys &sys, const ReachProblem<> &problem) const {
-    // 1. the tracks of the vectors and the sets formed from them
+    // 1. the terms c and E are inputs here
+    priv_require_canonical(sys);
+    // 2. the tracks of the vectors and the sets formed from them
     return Steps<>(KrylovSteps(sys, problem, on_horizon(*this, problem.t_final)));
 }
 
