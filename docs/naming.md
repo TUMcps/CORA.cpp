@@ -248,6 +248,8 @@ changed, and the reasons are listed below.
 | `linParamSys(A, B, c, 'constParam')`, `'varParam'` | `LinParamSys(A, B, c, ParamType::constant)`, `ParamType::varying` | `cora.dynamics.LinParamSys(A, B, c, type="constant")`, `"varying"` |
 | `initReach_inputDependence(sys, Rinit, params, options)`, `errorSolution(sys, options, V)` (linParamSys) | `sys.init_reach_input_dependence(R_init, U, u_const, alg)`, `sys.error_solution(V, alg)` | `sys.init_reach_input_dependence(R_init, U, u_const, time_step=h, ...)`, `sys.error_solution(V, time_step=h, ...)` |
 | `getfcn(sys, params)` with `params.p` or a sampled matrix | `sys.at(p)` (`LinParamSys`: a `LinearSys`; `NonlinParamSys`: a `NonlinearSys`) | `sys.at(p)` |
+| `linProbSys(A, B, C)` | `LinProbSys(A, B, C)` | `cora.dynamics.LinProbSys(A, B, C)` |
+| `reach(sys, params, options)` with `options.gamma` (linProbSys), `simulateRandom`, `plot(R, dims, 'm', m)` | `sys.reach(problem, alg::ProbStandard{})` with the `gamma` of the initial `ProbZonotope`, `sys.simulate_random(problem, N)`, `plotting::plot_density(fig, R, dims, {}, m)` | `sys.reach(...)`, `sys.simulate_random(...)`, `plot_density(R, dims, m)` |
 | `nonlinParamSys(f)`, `params.paramInt`, `params.p` | `NonlinParamSys(f, n, m, q)`, `ReachProblem::parameter_set`, `SimulationProblem::parameter` | `cora.dynamics.NonlinParamSys(f, dim=n, params=q, inputs=m)`, `parameter_set`, `parameter` |
 | `options.alg = 'lin'`, `'linRem'` (nonlinParamSys) | `alg::ParamLinearization{}`, `{.linear_remainder = true}` | `alg="param_linearization"`, `linear_remainder=True` |
 | `estimateParameter(sys, traj, options)` | `sys.estimate_parameter(trajectories, alg::ParameterFit{})` | `sys.estimate_parameter(trajectories, multi_step=False)` |

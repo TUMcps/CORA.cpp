@@ -175,6 +175,16 @@ def plot(obj, dims=(0, 1), ax=None, label=None, **style):
     return _show(ax, figure, style)
 
 
+def plot_density(obj, dims=(0, 1), m=2.5, ax=None, label=None, **style):
+    """Shades the largest density of the reachable laws of a LinProbSys over two dimensions, within
+    their `m`-sigma sets: the darker, the likelier."""
+    ax = _axes(ax, False)
+    options = _core_options(label, style)
+    figure = core_figure(ax)
+    figure.plot_density(obj, [int(d) for d in dims], float(m), **options)
+    return _show(ax, figure, style)
+
+
 def plot_over_time(obj, dim=0, ax=None, label=None, **style):
     """Draws dimension `dim` of a ReachSet (rectangles over its time intervals) or of a Trajectory,
     over time."""

@@ -48,6 +48,8 @@
 #include "cora/dynamics/hybrid_automaton/algorithms/zono_girard.h"
 #include "cora/dynamics/lin_param_sys/algorithms/lin_param_reach.h"
 #include "cora/dynamics/lin_param_sys/algorithms/lin_param_standard.h"
+#include "cora/dynamics/lin_prob_sys/algorithms/exact_noise.h"
+#include "cora/dynamics/lin_prob_sys/algorithms/prob_standard.h"
 #include "cora/dynamics/linear_sys/algorithms/backward_ae.h"
 #include "cora/dynamics/linear_sys/algorithms/backward_ea.h"
 #include "cora/dynamics/linear_sys/algorithms/curvature.h"

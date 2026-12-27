@@ -5948,6 +5948,15 @@ PROOF_FILE(
 PROOF_FILE(
     "include/cora/dynamics/lin_param_sys/lin_param_sys.h",
     "contDynamics/linParamSys/linParamSys")
+PROOF_FILE(
+    "include/cora/dynamics/lin_prob_sys/algorithms/exact_noise.h",
+    "contDynamics/linProbSys/simulate")
+PROOF_FILE(
+    "include/cora/dynamics/lin_prob_sys/algorithms/prob_standard.h",
+    "contDynamics/linProbSys/initReach")
+PROOF_FILE(
+    "include/cora/dynamics/lin_prob_sys/lin_prob_sys.h",
+    "contDynamics/linProbSys/linProbSys")
 PROOF_FILE("include/cora/dynamics/linear_arx/linear_arx.h", "contDynamics/linearARX/linearARX")
 PROOF_FILE(
     "include/cora/dynamics/linear_sys/algorithms/adaptive.h",
@@ -6114,6 +6123,7 @@ PROOF_FILE("include/cora/dynamics/trajectory/trajectory.h", "coracpp/global/traj
 PROOF_FILE("include/cora/global/display.h", "contSet/contSet/printSet")
 PROOF_FILE("include/cora/global/expr.h", "coracpp/expr/build")
 PROOF_FILE("include/cora/global/linprog.h", "coracpp/global/linprog")
+PROOF_FILE("include/cora/global/plot/density.h", "contDynamics/linProbSys/plot")
 PROOF_FILE(
     "include/cora/global/plot/plot.h",
     "contSet/contSet/plot contSet/contSet/plot1D contSet/contSet/plot2D contSet/contSet/plot3D "
@@ -6534,6 +6544,22 @@ PROOF_FILE(
 PROOF_FILE("src/dynamics/lin_param_sys/private/priv_steps.cpp", "coracpp/linParamSys/mapping_steps")
 PROOF_FILE("src/dynamics/lin_param_sys/reach.cpp", "contDynamics/contDynamics/reach")
 PROOF_FILE("src/dynamics/lin_param_sys/simulate.cpp", "contDynamics/linParamSys/simulate")
+PROOF_FILE("src/dynamics/lin_prob_sys/basic.cpp", "contDynamics/linProbSys/getfcn")
+PROOF_FILE(
+    "src/dynamics/lin_prob_sys/display.cpp",
+    "contDynamics/linProbSys/display contDynamics/linProbSys/getPrintSystemInfo")
+PROOF_FILE("src/dynamics/lin_prob_sys/init_reach.cpp", "contDynamics/linProbSys/initReach")
+PROOF_FILE("src/dynamics/lin_prob_sys/lin_prob_sys.cpp", "contDynamics/linProbSys/linProbSys")
+PROOF_FILE(
+    "src/dynamics/lin_prob_sys/noise_covariance.cpp",
+    "contDynamics/linProbSys/priv_inputSolution")
+PROOF_FILE("src/dynamics/lin_prob_sys/post.cpp", "contDynamics/linProbSys/post")
+PROOF_FILE(
+    "src/dynamics/lin_prob_sys/private/priv.cpp",
+    "contDynamics/linProbSys/initReach contDynamics/linProbSys/priv_pexpm contDynamics/"
+    "linProbSys/priv_tie")
+PROOF_FILE("src/dynamics/lin_prob_sys/reach.cpp", "contDynamics/contDynamics/reach")
+PROOF_FILE("src/dynamics/lin_prob_sys/simulate.cpp", "contDynamics/linProbSys/simulate")
 PROOF_FILE("src/dynamics/linear_arx/conform.cpp", "contDynamics/contDynamics/conform")
 PROOF_FILE(
     "src/dynamics/linear_arx/display.cpp",
@@ -7400,6 +7426,7 @@ PROOF_FILE("src/global/linprog.cpp", "coracpp/global/linprog")
 PROOF_FILE("src/global/linprog_scale_rows.cpp", "coracpp/global/linprog_scale_rows")
 PROOF_FILE("src/global/nearest_interval.cpp", "coracpp/expr/enclose")
 PROOF_FILE("src/global/nearest_interval.h", "coracpp/expr/enclose")
+PROOF_FILE("src/global/plot/density.cpp", "contDynamics/linProbSys/plot")
 PROOF_FILE("src/global/plot/partition.cpp", "others/partition/plot")
 PROOF_FILE("src/global/plot/plot.cpp", "specification/specification/plot")
 PROOF_FILE("src/global/print.cpp", "contSet/contSet/printSet others/matrixSet/printSet")
@@ -9096,6 +9123,7 @@ PROOF_ALGORITHM(
     "standard",
     "contDynamics/contDynamics/reach contDynamics/linParamSys/initReach contDynamics/"
     "linParamSys/post")
+PROOF_ALGORITHM("LinProbSys.reach", "prob_standard", "contDynamics/linProbSys/initReach")
 PROOF_ALGORITHM(
     "LinearARX.conform",
     "white",

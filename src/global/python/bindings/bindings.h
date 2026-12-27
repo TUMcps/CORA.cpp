@@ -20,6 +20,7 @@
 #include "cora/dynamics/dynamics/cont_dynamics.h"
 #include "cora/dynamics/hybrid_automaton/hybrid_automaton.h"
 #include "cora/dynamics/lin_param_sys/lin_param_sys.h"
+#include "cora/dynamics/lin_prob_sys/lin_prob_sys.h"
 #include "cora/dynamics/linear_arx/linear_arx.h"
 #include "cora/dynamics/linear_sys/krylov_subspace.h"
 #include "cora/dynamics/linear_sys/linear_sys.h"
@@ -780,6 +781,7 @@ void bind_zoo(py::module_ &m);
 void bind_prob_zonotope(py::module_ &m);
 void bind_nonlin_das_sys(py::module_ &m);
 void bind_lin_param_sys(py::module_ &m);
+void bind_lin_prob_sys(py::module_ &m);
 void bind_nonlin_param_sys(py::module_ &m);
 void bind_neural_network(py::module_ &m);
 // ... and the next ones, in the order of the module.

@@ -17,10 +17,12 @@
 #include "cora/global/geometry.h"
 #include "cora/global/options.h"
 #include "cora/global/plot/color.h"
+#include "cora/global/plot/density.h"
 #include "cora/global/plot/figure.h"
 #include "cora/global/plot/plot.h"
 #include "cora/global/plot/tikz.h"
 #include "cora/sets/cont_set/cont_set.h"
+#include "cora/sets/prob_zonotope/prob_zonotope.h"
 #include "global/python/bindings/bindings.h"
 
 #include <array>
@@ -315,6 +317,12 @@ auto aux_figure_plot_points(Figure &fig, const py::object &data, const std::vect
     plot(fig, tensor_of(data, "the points"), dims, options_of(kwargs));
 }
 
+/// Figure `plot_density` for Python.
+auto aux_figure_plot_density(Figure &fig, const ReachSet<ProbZonotope> &R,
+                             const std::vector<int64_t> &dims, double m, const py::kwargs &kwargs) {
+    plot_density(fig, R, dims, options_of(kwargs), m);
+}
+
 /// Figure `plot_over_time` for Python.
 auto aux_figure_plot_over_time_reach_set(Figure &fig, const ReachSet<> &R, int64_t dim,
                                          const py::kwargs &kwargs) {
@@ -474,6 +482,8 @@ void bind_plot(py::module_ &m) {
              "Draws the cells of a partition; cells picks them")
         .def("plot", &aux_figure_plot_points, py::arg("obj"), py::arg("dims"),
              "Draws points (N, n)")
+        .def("plot_density", &aux_figure_plot_density, py::arg("obj"), py::arg("dims"),
+             py::arg("m") = 2.5, "Shades the density of reachable laws")
         .def("plot_over_time", &aux_figure_plot_over_time_reach_set, py::arg("obj"), py::arg("dim"),
              "Draws a dimension of a reachable set over time")
         .def("plot_over_time", &aux_figure_plot_over_time_trajectory, py::arg("obj"),

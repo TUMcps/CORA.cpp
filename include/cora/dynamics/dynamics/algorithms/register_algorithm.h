@@ -54,6 +54,7 @@
 #include "cora/dynamics/hybrid_automaton/algorithms/hybrid_reach.h"
 #include "cora/dynamics/hybrid_automaton/hybrid_automaton.h"
 #include "cora/dynamics/lin_param_sys/lin_param_sys.h"
+#include "cora/dynamics/lin_prob_sys/lin_prob_sys.h"
 #include "cora/dynamics/linear_arx/linear_arx.h"
 #include "cora/dynamics/linear_sys/algorithms/linear_simulate.h"
 #include "cora/dynamics/linear_sys/algorithms/linear_verify.h"
@@ -132,6 +133,8 @@ inline constexpr char cls_nonlinear_sys[] = "NonlinearSys";
 inline constexpr char cls_nonlinear_sys_dt[] = "NonlinearSysDT";
 /// "LinParamSys", as the texts write it.
 inline constexpr char cls_lin_param_sys[] = "LinParamSys";
+/// "LinProbSys", as the texts write it.
+inline constexpr char cls_lin_prob_sys[] = "LinProbSys";
 /// "NonlinParamSys", as the texts write it.
 inline constexpr char cls_nonlin_param_sys[] = "NonlinParamSys";
 /// "NonlinearARX", as the texts write it.
@@ -312,6 +315,12 @@ using LinParamSysReach = Operation<
     LinParamSys, cls_lin_param_sys, op_reach, alg::ReachOf<LinParamSys>,
     Member<LinParamSys, ReachSet<>, const ReachProblem<> &, const alg::ReachOf<LinParamSys> &>>;
 
+/// LinProbSys.reach.
+using LinProbSysReach = Operation<
+    LinProbSys, cls_lin_prob_sys, op_reach, alg::ReachOf<LinProbSys, sets::ProbZonotope>,
+    Member<LinProbSys, ReachSet<sets::ProbZonotope>, const ReachProblem<sets::ProbZonotope> &,
+           const alg::ReachOf<LinProbSys, sets::ProbZonotope> &>>;
+
 /// NonlinParamSys.reach.
 using NonlinParamSysReach =
     Operation<NonlinParamSys, cls_nonlin_param_sys, op_reach, alg::ReachOf<NonlinParamSys>,
@@ -351,6 +360,9 @@ using NonlinDASysSimulate =
               Member<NonlinDASys, Trajectory, const Tensor &, const Tensor &, const Tensor &,
                      double, const alg::NonlinearSimulate &>>;
 
+
+// The operations of the hybrid automata -----------------------------------------------------------
+
 /// HybridAutomaton.reach.
 using HybridAutomatonReach =
     Operation<HybridAutomaton, cls_hybrid_automaton, op_reach, alg::HybridReach,
@@ -378,10 +390,10 @@ using Operations =
                op::NonlinearSysReachInner, op::NonlinearSysSimulate, op::NonlinearSysSimulateOwn,
                op::NonlinearSysSimulateRandom, op::NonlinearSysIdentify, op::NonlinearSysDTReach,
                op::NonlinearSysDTReachPoly, op::NonlinearSysDTConform, op::NonlinearSysDTIdentify,
-               op::LinParamSysReach, op::NonlinParamSysReach, op::NonlinearARXReach,
-               op::NonlinearARXConform, op::NonlinearARXIdentify, op::LinearARXConform,
-               op::LinearARXIdentify, op::NonlinDASysReach, op::NonlinDASysSimulate,
-               op::HybridAutomatonReach, op::HybridAutomatonIdentify>;
+               op::LinParamSysReach, op::LinProbSysReach, op::NonlinParamSysReach,
+               op::NonlinearARXReach, op::NonlinearARXConform, op::NonlinearARXIdentify,
+               op::LinearARXConform, op::LinearARXIdentify, op::NonlinDASysReach,
+               op::NonlinDASysSimulate, op::HybridAutomatonReach, op::HybridAutomatonIdentify>;
 
 
 // The registry ------------------------------------------------------------------------------------

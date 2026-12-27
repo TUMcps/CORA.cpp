@@ -1588,3 +1588,9 @@ the lift too. CORALean has the adaptive reach of `NonlinDASys` over the reals on
 | `nonlinParamSys.reach` | `NonlinParamSys.reachFloat` (`ContDynamics/NonlinParamSys/Operations/ReachFloat.lean`) | those of `nonlinearSys.reach`, the dynamics over `x`, `u`, `p`, and `P` (a zonotope) | those of `nonlinearSys.reach` |
 | `nonlinParamSys.linearize` | `NonlinParamSys.linearizeFloat` (`LinearizeFloat.lean`) | the dynamics, `R`, `U`, `P`, `timeStep` | the point, the value and the Jacobians |
 | `nonlinDASys.outputSet` | `NonlinDASys.OutputFloatModel.outputSetLinearFloat` (`OutputSetLinearFloat.lean`) | the output equation, `R`, `R_y`, `U` | `Y` |
+
+## Linear systems with white noise (PR "port/classes")
+
+| op (proposed) | CORALean definition | request fields | reply |
+|---|---|---|---|
+| `linProbSys.noiseCovariance` | `noiseCovariance` (real layer; `noiseCovariance_add` and `LinProbSys.post_cov` prove the recursion that CORA.cpp's `reach` uses): a float definition with a proven bound of its error is wanted | `A`, `C`, `t` | `Sigma` |

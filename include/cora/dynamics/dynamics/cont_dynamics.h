@@ -115,7 +115,12 @@ struct ReachSet {
         std::vector<Record> out;
         out.reserve(sets.size());
         for (const S &set : sets) {
-            out.push_back(static_cast<const sets::ContSet &>(set).record());
+            // a probabilistic zonotope is no ContSet, and has a record of its own
+            if constexpr (std::is_convertible_v<const S &, const sets::ContSet &>) {
+                out.push_back(static_cast<const sets::ContSet &>(set).record());
+            } else {
+                out.push_back(set.record());
+            }
         }
         return out;
     }

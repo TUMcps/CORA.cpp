@@ -24,12 +24,12 @@ See also: cora.sets, cora.dynamics
 from .._cora import cora_color, use_cora_colors
 from .._home import adopt
 from .figure import Figure, save_tikz, subplots
-from .plot import plot, plot_over_time, plot_rand_point, zoom
+from .plot import plot, plot_density, plot_over_time, plot_rand_point, zoom
 
 
 __all__ = [
-    "Figure", "cora_color", "plot", "plot_over_time", "plot_rand_point", "save_tikz", "subplots",
-    "use_cora_colors", "zoom",
+    "Figure", "cora_color", "plot", "plot_density", "plot_over_time", "plot_rand_point",
+    "save_tikz", "subplots", "use_cora_colors", "zoom",
 ]
 
 adopt(__name__)

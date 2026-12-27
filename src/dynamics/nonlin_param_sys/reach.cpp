@@ -50,12 +50,9 @@
 #include "cora/dynamics/dynamics/algorithms/algorithm.h"
 #include "cora/dynamics/dynamics/cont_dynamics.h"
 #include "cora/dynamics/nonlin_param_sys/nonlin_param_sys.h"
-#include "cora/global/error.h"
 #include "cora/global/settings.h"
+#include "dynamics/dynamics/private/priv_check_reach_sets.h"
 #include "dynamics/nonlin_param_sys/private/priv.h"
-
-#include <cmath>
-#include <string>
 
 namespace cora::dynamics {
 
@@ -71,17 +68,7 @@ void aux_check_inputs(const NonlinParamSys &self, const ReachProblem<> &problem,
     reject_unused(problem, Uses::parameter_set);
     // the sets and the horizon; the algorithm says whether it takes parameters per step
     priv_check_parameter_set(problem.parameter_set, self.param_dim(), true);
-    if (!problem.initial_set || problem.initial_set->dim() != self.dim() ||
-        (problem.input_set && problem.input_set->dim() != self.input_dim())) {
-        CORA_FAIL(Error::dimension_mismatch, "needs an initial_set of the " +
-                                                 std::to_string(self.dim()) +
-                                                 " states and, if any, an input_set of the " +
-                                                 std::to_string(self.input_dim()) + " inputs");
-    }
-    if (!(std::isfinite(problem.t_final) && problem.t_final > 0)) {
-        CORA_FAIL(Error::wrong_value,
-                  "t_final must be finite and positive, got " + std::to_string(problem.t_final));
-    }
+    priv_check_reach_sets(problem, self.dim(), self.input_dim());
     alg.check(self, problem);
 }
 

@@ -42,14 +42,14 @@
 \end{scope}
 \draw[black, line width=0.2pt] ([yshift=-5.5pt]axis cs:0,0) [rounded corners=1.5pt] -- ([yshift=-5.5pt]axis cs:859,0) -- ([yshift=5.5pt]axis cs:859,0) [sharp corners] -- ([yshift=5.5pt]axis cs:0,0) -- cycle;
 \node[anchor=west, font=\ttfamily\scriptsize, inner sep=3pt] at (axis cs:859,0) {57\%};
-\begin{scope}\clip([yshift=-5.5pt]axis cs:0,1) [rounded corners=1.5pt] -- ([yshift=-5.5pt]axis cs:152,1) -- ([yshift=5.5pt]axis cs:152,1) [sharp corners] -- ([yshift=5.5pt]axis cs:0,1) -- cycle;
+\begin{scope}\clip([yshift=-5.5pt]axis cs:0,1) [rounded corners=1.5pt] -- ([yshift=-5.5pt]axis cs:152.521,1) -- ([yshift=5.5pt]axis cs:152.521,1) [sharp corners] -- ([yshift=5.5pt]axis cs:0,1) -- cycle;
 \fill[CORAcolorReachSet] ([yshift=-5.5pt]axis cs:0,1) rectangle ([yshift=5.5pt]axis cs:37,1);
 \fill[CORAcolorReachSet!50!CORAcolorReachSet2] ([yshift=-5.5pt]axis cs:37,1) rectangle ([yshift=5.5pt]axis cs:73,1);
-\fill[CORAcolorReachSet2] ([yshift=-5.5pt]axis cs:73,1) rectangle ([yshift=5.5pt]axis cs:131,1);
-\fill[white] ([yshift=-5.5pt]axis cs:131,1) rectangle ([yshift=5.5pt]axis cs:152,1);
+\fill[CORAcolorReachSet2] ([yshift=-5.5pt]axis cs:73,1) rectangle ([yshift=5.5pt]axis cs:139,1);
+\fill[white] ([yshift=-5.5pt]axis cs:139,1) rectangle ([yshift=5.5pt]axis cs:152.521,1);
 \end{scope}
-\draw[black, line width=0.2pt] ([yshift=-5.5pt]axis cs:0,1) [rounded corners=1.5pt] -- ([yshift=-5.5pt]axis cs:152,1) -- ([yshift=5.5pt]axis cs:152,1) [sharp corners] -- ([yshift=5.5pt]axis cs:0,1) -- cycle;
-\node[anchor=west, font=\ttfamily\scriptsize, inner sep=3pt] at (axis cs:152,1) {24\%};
+\draw[black, line width=0.2pt] ([yshift=-5.5pt]axis cs:0,1) [rounded corners=1.5pt] -- ([yshift=-5.5pt]axis cs:152.521,1) -- ([yshift=5.5pt]axis cs:152.521,1) [sharp corners] -- ([yshift=5.5pt]axis cs:0,1) -- cycle;
+\node[anchor=west, font=\ttfamily\scriptsize, inner sep=3pt] at (axis cs:152.521,1) {24\%};
 \begin{scope}\clip([yshift=-5.5pt]axis cs:0,2) [rounded corners=1.5pt] -- ([yshift=-5.5pt]axis cs:79.5211,2) -- ([yshift=5.5pt]axis cs:79.5211,2) [sharp corners] -- ([yshift=5.5pt]axis cs:0,2) -- cycle;
 \fill[CORAcolorReachSet] ([yshift=-5.5pt]axis cs:0,2) rectangle ([yshift=5.5pt]axis cs:19,2);
 \fill[CORAcolorReachSet!50!CORAcolorReachSet2] ([yshift=-5.5pt]axis cs:19,2) rectangle ([yshift=5.5pt]axis cs:37,2);

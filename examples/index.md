@@ -12,6 +12,7 @@ Each line: the file, then its summary. `cora.mcp` serves this list (the tool `ex
 - [python/example_linear_arx_01.py](python/example_linear_arx_01.py): a linear ARX model: from a state-space system, from data, its reach sets
 - [python/example_linear_learn_01_dynamics.py](python/example_linear_learn_01_dynamics.py): learn a system matrix whose reachable sets contain measurements
 - [python/example_linear_learn_02_conformal.py](python/example_linear_learn_02_conformal.py): a learned linear model with a conformal guarantee on a nonlinear system
+- [python/example_linear_prob_01.py](python/example_linear_prob_01.py): the laws of a linear system driven by white noise
 - [python/example_linear_reach_01_5dim.py](python/example_linear_reach_01_5dim.py): reachability of a five-dimensional linear system
 - [python/example_linear_reach_02_algorithms.py](python/example_linear_reach_02_algorithms.py): the two algorithms of reach: standard and wrapping-free
 - [python/example_linear_reach_03_specification.py](python/example_linear_reach_03_specification.py): checking a reachable set against a specification
@@ -59,6 +60,7 @@ Each line: the file, then its summary. `cora.mcp` serves this list (the tool `ex
 - [cpp/example_lean_reach_01_oracle.cpp](cpp/example_lean_reach_01_oracle.cpp): reachable sets with CORALean as the oracle, in floating point
 - [cpp/example_linear_arx_01.cpp](cpp/example_linear_arx_01.cpp): a linear ARX model: from a state-space system, from data, its reach sets
 - [cpp/example_linear_conformal_01_pendulum.cpp](cpp/example_linear_conformal_01_pendulum.cpp): a linear model of a pendulum with a conformal guarantee
+- [cpp/example_linear_prob_01.cpp](cpp/example_linear_prob_01.cpp): the laws of a linear system driven by white noise
 - [cpp/example_linear_reach_01_5dim.cpp](cpp/example_linear_reach_01_5dim.cpp): reachability of a five-dimensional linear system
 - [cpp/example_linear_reach_02_algorithms.cpp](cpp/example_linear_reach_02_algorithms.cpp): the two algorithms of reach: standard and wrapping-free
 - [cpp/example_linear_reach_03_specification.cpp](cpp/example_linear_reach_03_specification.cpp): checking a reachable set against a specification
