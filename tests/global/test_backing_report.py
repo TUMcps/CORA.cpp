@@ -218,6 +218,16 @@ class BackingReport(unittest.TestCase):
         self.assertIn("benchmarks.py --only A --only D", text)
         self.assertEqual(bench.missing_files(self.root, {"B": measured["B"], "C": measured["C"]}), [])
 
+    # a line that is a comment today was measured before the file changed: it would count as not run
+    def test_a_moved_line_names_the_instances_to_measure_again(self):
+        (self.root / "src" / "moved.cpp").write_text("// a comment\n\nint f() { return 1; }\n", encoding="utf-8")
+        measured = {"A": {"lines": {"src/moved.cpp": [3]}}, "B": {"lines": {"src/moved.cpp": [1, 3]}},
+                    "C": {"lines": {"src/moved.cpp": [4000]}}, "D": {"skipped": "x"}}
+        text = "\n".join(bench.moved_lines(self.root, measured))
+        self.assertIn("src/moved.cpp: its lines moved after they were measured for B, C", text)
+        self.assertIn("benchmarks.py --only B --only C", text)
+        self.assertEqual(bench.moved_lines(self.root, {"A": measured["A"], "D": measured["D"]}), [])
+
     def test_files_flag_fails_on_a_benchmarks_json_with_a_missing_file(self):
         (self.root / "docs" / "coverage").mkdir(parents=True)
         (self.root / "docs" / "coverage" / "benchmarks.json").write_text(
