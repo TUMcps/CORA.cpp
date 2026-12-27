@@ -57,6 +57,15 @@
 #include <utility>
 #include <vector>
 
+namespace cora::sets {
+class ConPolyZono;
+class ConZonotope;
+class PolyZonotope;
+class Polytope;
+class ProbZonotope;
+class Taylm;
+} // namespace cora::sets
+
 namespace cora::plotting {
 // Options -----------------------------------------------------------------------------------------
 
@@ -163,6 +172,37 @@ void plot(Figure &fig, const sets::ContSet &S, const PlotDims &dims = {0, 1},
           const PlotOptions &options = {});
 
 /// The time-interval sets of R (two dimensions, one region; three, their faces).
+/// The set of Taylor models (one per coordinate) as their polynomial zonotope.
+void plot(Figure &fig, const std::vector<sets::Taylm> &T, const PlotDims &dims = {0, 1},
+          const PlotOptions &options = {});
+
+/// Every inequality of P as its own faint region, see halfspaces.cpp.
+void plot_halfspaces(Figure &fig, const sets::Polytope &P, const PlotDims &dims = {0, 1},
+                     const PlotOptions &options = {});
+
+/// The zonotope of the center and generators of cz, then cz, see zono.cpp.
+void plot_zono(Figure &fig, const sets::ConZonotope &cz, const PlotDims &dims = {0, 1},
+               const PlotOptions &zonotope = {.filled = false},
+               const PlotOptions &constrained = {});
+
+/// The set as the zonotopes of its pieces after `splits` halvings, see splits.cpp.
+void plot_splits(Figure &fig, const sets::PolyZonotope &pz, int splits,
+                 const PlotDims &dims = {0, 1}, const PlotOptions &options = {});
+
+void plot_splits(Figure &fig, const sets::ConPolyZono &cpz, int splits,
+                 const PlotDims &dims = {0, 1}, const PlotOptions &options = {});
+
+void plot_splits(Figure &fig, const sets::ConZonotope &cz, int splits,
+                 const PlotDims &dims = {0, 1}, const PlotOptions &options = {});
+
+/// The enclosing density of a probabilistic zonotope as a surface, see probability.cpp.
+void plot(Figure &fig, const sets::ProbZonotope &P, const PlotDims &dims = {0, 1},
+          const PlotOptions &options = {});
+
+/// The density of a probabilistic zonotope along its longest generator, see probability.cpp.
+void plot_single_gen(Figure &fig, const sets::ProbZonotope &P, const std::string &type = "solid",
+                     std::optional<double> m = std::nullopt, const PlotOptions &options = {});
+
 template <class S>
 void plot(Figure &fig, const dynamics::ReachSet<S> &R, const PlotDims &dims = {0, 1},
           const PlotOptions &options = {});
