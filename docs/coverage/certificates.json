@@ -1414,6 +1414,26 @@
     "contSet/conZonotope/conIntersect"
    ]
   },
+  "conZonotope.convHull": {
+   "handler": "src/CORALean/Examples/Oracle/Ops/ConZonotopeOps.lean: handleConZonotopeOp",
+   "lean": [
+    "Float.ConZonotope.linComb"
+   ],
+   "theorems": [
+    {
+     "name": "CORALean.Float.ConZonotope.convexHull_subset_linComb",
+     "states": "encloses (subset)"
+    }
+   ],
+   "status": "proven",
+   "note": "the handler runs `ConZonotope.linComb`: the set of the two sets' points on a line between them, which holds their convex hull",
+   "tests": [
+    "tests/global/oracle/test_lean_con_zonotope.cpp"
+   ],
+   "rows": [
+    "contSet/conZonotope/convHull_"
+   ]
+  },
   "conZonotope.cut": {
    "handler": "src/CORALean/Examples/Oracle/Ops/ConZonotopeProgramOps.lean: handleConZonotopeProgramOp",
    "lean": [
@@ -1514,7 +1534,9 @@
    ],
    "rows": [
     "contSet/conZonotope/interval",
+    "contSet/conZonotope/supportFunc_",
     "contSet/polytope/priv_feasiblePoint",
+    "contSet/zonoBundle/supportFunc_",
     "coracpp/conZonotope/factor_programs",
     "coracpp/global/linprog",
     "coracpp/polytope/solver_programs"
@@ -2291,6 +2313,25 @@
    ],
    "rows": [
     "contSet/ellipsoid/supportFunc_"
+   ]
+  },
+  "ellipsoid.vertices": {
+   "handler": "src/CORALean/Examples/Oracle/Ops/EllipsoidOps.lean: handleEllipsoidOp",
+   "lean": [
+    "Float.Ellipsoid.vertices"
+   ],
+   "theorems": [
+    {
+     "name": "CORALean.Float.Ellipsoid.vertices_outer",
+     "states": "encloses (outer)"
+    }
+   ],
+   "status": "proven",
+   "tests": [
+    "tests/global/oracle/test_lean_ellipsoid.cpp"
+   ],
+   "rows": [
+    "contSet/ellipsoid/vertices_"
    ]
   },
   "emptySet.and": {
@@ -4560,11 +4601,13 @@
    "tests": [
     "tests/global/oracle/test_lean_con_zonotope_rescale_ranges.cpp",
     "tests/global/oracle/test_lean_linprog.cpp",
-    "tests/global/oracle/test_lean_linprog_certify.cpp"
+    "tests/global/oracle/test_lean_linprog_certify.cpp",
+    "tests/global/oracle/test_lean_zonotope_zonotope_norm.cpp"
    ],
    "rows": [
     "contSet/conZonotope/priv_ksi_iterative",
     "contSet/conZonotope/priv_ksi_optimizer",
+    "contSet/zonotope/zonotopeNorm",
     "coracpp/global/linprog",
     "coracpp/global/linprog_certify",
     "coracpp/global/linprog_simplex"
@@ -5015,7 +5058,53 @@
     "tests/global/oracle/test_lean_interval_elementary.cpp"
    ],
    "rows": [
-    "contSet/interval/atan"
+    "contSet/interval/atan",
+    "contSet/interval/atan2",
+    "contSet/interval/atanh"
+   ]
+  },
+  "interval.atan2": {
+   "handler": "src/CORALean/Examples/Oracle/Ops/IntervalOps.lean: handleIntervalOp",
+   "lean": [
+    "Float.Interval.atan2"
+   ],
+   "theorems": [
+    {
+     "name": "CORALean.Float.Interval.atan2_outer",
+     "states": "encloses (outer)"
+    }
+   ],
+   "status": "proven",
+   "tests": [
+    "tests/global/oracle/test_lean_interval_elementary.cpp"
+   ],
+   "rows": [
+    "contSet/interval/atan",
+    "contSet/interval/atan2"
+   ]
+  },
+  "interval.atanh": {
+   "handler": "src/CORALean/Examples/Oracle/Ops/IntervalOps.lean: handleIntervalOp",
+   "lean": [
+    "Float.Interval.atanh"
+   ],
+   "theorems": [
+    {
+     "name": "CORALean.Float.Interval.atanh_outer",
+     "states": "encloses (outer)"
+    },
+    {
+     "name": "CORALean.SyntaxTree.isSound_atanhFloat",
+     "states": "sound verdict"
+    }
+   ],
+   "status": "proven",
+   "tests": [
+    "tests/global/oracle/test_lean_interval_elementary.cpp"
+   ],
+   "rows": [
+    "contSet/interval/atan",
+    "contSet/interval/atanh"
    ]
   },
   "interval.boundaryPoint": {
@@ -5344,6 +5433,29 @@
     "contSet/interval/dirac"
    ]
   },
+  "interval.ellipsoid": {
+   "handler": "src/CORALean/Examples/Oracle/Ops/ConversionOps.lean: handleIntervalConversion",
+   "lean": [
+    "Float.Interval.ellipsoid"
+   ],
+   "theorems": [
+    {
+     "name": "Float.Interval.aux_subset_nominal_ellipsoid (private, ContSet/Conversion/Float/Theorems/IntervalEllipsoidContains.lean)",
+     "states": "encloses (subset)"
+    },
+    {
+     "name": "CORALean.Float.Interval.ellipsoid_contains",
+     "states": "encloses (contains)"
+    }
+   ],
+   "status": "proven",
+   "tests": [
+    "tests/global/oracle/test_lean_interval_elementary.cpp"
+   ],
+   "rows": [
+    "contSet/interval/ellipsoid"
+   ]
+  },
   "interval.empty": {
    "handler": "src/CORALean/Examples/Oracle/Ops/IntervalOps.lean: handleIntervalOp",
    "lean": [
@@ -5357,6 +5469,7 @@
    ],
    "status": "proven",
    "tests": [
+    "tests/global/oracle/test_lean_interval_elementary.cpp",
     "tests/global/oracle/test_lean_interval_empty.cpp"
    ],
    "rows": [
@@ -8592,6 +8705,27 @@
     "contDynamics/linearSys/priv_verifyRA_supportFunc",
     "coracpp/linearSys/verify_energy",
     "coracpp/linearSys/verify_exp_ball"
+   ]
+  },
+  "linearSys.initReachPost": {
+   "handler": "src/CORALean/Examples/Oracle/Ops/LinearSysOps.lean: handleLinearSysOp",
+   "lean": [
+    "LinearSys.reachRunInput"
+   ],
+   "theorems": [
+    {
+     "name": "CORALean.LinearSys.IsCanonicalTrajectory.reachRunInput_outer",
+     "states": "encloses (outer)"
+    }
+   ],
+   "status": "proven",
+   "note": "the handler runs `LinearSys.reachRunInput`: `initReach` and the `post` steps of one input set and one constant input; the sets hold every trajectory of the canonical system",
+   "tests": [
+    "tests/global/oracle/test_lean_linear_sys_init_reach_post.cpp"
+   ],
+   "rows": [
+    "contDynamics/linearSys/initReach",
+    "contDynamics/linearSys/post"
    ]
   },
   "linearSys.isCanonicalForm": {
@@ -14767,6 +14901,7 @@
     "tests/global/oracle/test_lean_polytope.cpp"
    ],
    "rows": [
+    "contSet/polytope/enclose",
     "contSet/polytope/enclosePoints"
    ]
   },
@@ -19369,6 +19504,25 @@
     "contSet/zonotope/matZonotope"
    ]
   },
+  "zonotope.minnorm": {
+   "handler": "src/CORALean/Examples/Oracle/Ops/ZonotopeMethods.lean: handleZonotopeOp",
+   "lean": [
+    "Float.Zonotope.minnorm"
+   ],
+   "theorems": [
+    {
+     "name": "CORALean.Float.Zonotope.minnorm_le",
+     "states": "bound holds"
+    }
+   ],
+   "status": "proven",
+   "tests": [
+    "tests/global/oracle/test_lean_zonotope_minnorm.cpp"
+   ],
+   "rows": [
+    "contSet/zonotope/minnorm"
+   ]
+  },
   "zonotope.minus": {
    "handler": "src/CORALean/Examples/Oracle/Ops/ZonotopeMethods.lean: handleZonotopeOp",
    "lean": [
@@ -21255,6 +21409,7 @@
     "conZonotope.cartProd",
     "conZonotope.compact",
     "conZonotope.conIntersect",
+    "conZonotope.convHull",
     "conZonotope.empty",
     "conZonotope.intersectHPolytopeFactors",
     "conZonotope.isBounded",
@@ -21284,6 +21439,12 @@
     "contSet/conZonotope/conIntersect": {
      "ops": [
       "conZonotope.conIntersect"
+     ],
+     "certified": true
+    },
+    "contSet/conZonotope/convHull_": {
+     "ops": [
+      "conZonotope.convHull"
      ],
      "certified": true
     },
@@ -21514,6 +21675,18 @@
    "certified": true,
    "rows": {
     "contSet/conZonotope/interval": {
+     "ops": [
+      "conZonotope.factorPrograms"
+     ],
+     "certified": true
+    },
+    "contSet/conZonotope/supportFunc_": {
+     "ops": [
+      "conZonotope.factorPrograms"
+     ],
+     "certified": true
+    },
+    "contSet/zonoBundle/supportFunc_": {
      "ops": [
       "conZonotope.factorPrograms"
      ],
@@ -21965,7 +22138,8 @@
     "ellipsoid.mtimesCora",
     "ellipsoid.origin",
     "ellipsoid.project",
-    "ellipsoid.reduce"
+    "ellipsoid.reduce",
+    "ellipsoid.vertices"
    ],
    "certified": true,
    "rows": {
@@ -22068,6 +22242,12 @@
     "contSet/ellipsoid/reduce": {
      "ops": [
       "ellipsoid.reduce"
+     ],
+     "certified": true
+    },
+    "contSet/ellipsoid/vertices_": {
+     "ops": [
+      "ellipsoid.vertices"
      ],
      "certified": true
     }
@@ -23220,7 +23400,11 @@
     "interval.asin",
     "interval.asinh",
     "interval.atan",
+    "interval.atan2",
+    "interval.atanh",
     "interval.cosh",
+    "interval.ellipsoid",
+    "interval.empty",
     "interval.exp",
     "interval.log",
     "interval.sinh",
@@ -23259,13 +23443,35 @@
     },
     "contSet/interval/atan": {
      "ops": [
-      "interval.atan"
+      "interval.atan",
+      "interval.atan2",
+      "interval.atanh"
+     ],
+     "certified": true
+    },
+    "contSet/interval/atan2": {
+     "ops": [
+      "interval.atan",
+      "interval.atan2"
+     ],
+     "certified": true
+    },
+    "contSet/interval/atanh": {
+     "ops": [
+      "interval.atan",
+      "interval.atanh"
      ],
      "certified": true
     },
     "contSet/interval/cosh": {
      "ops": [
       "interval.cosh"
+     ],
+     "certified": true
+    },
+    "contSet/interval/ellipsoid": {
+     "ops": [
+      "interval.ellipsoid"
      ],
      "certified": true
     },
@@ -24981,6 +25187,26 @@
     "contSet/zonotope/mtimes": {
      "ops": [
       "zonotope.mtimesInterval"
+     ],
+     "certified": true
+    }
+   }
+  },
+  "tests/global/oracle/test_lean_linear_sys_init_reach_post.cpp": {
+   "ops": [
+    "linearSys.initReachPost"
+   ],
+   "certified": true,
+   "rows": {
+    "contDynamics/linearSys/initReach": {
+     "ops": [
+      "linearSys.initReachPost"
+     ],
+     "certified": true
+    },
+    "contDynamics/linearSys/post": {
+     "ops": [
+      "linearSys.initReachPost"
      ],
      "certified": true
     }
@@ -28785,6 +29011,12 @@
      ],
      "certified": true
     },
+    "contSet/polytope/enclose": {
+     "ops": [
+      "polytope.enclosePoints"
+     ],
+     "certified": true
+    },
     "contSet/polytope/enclosePoints": {
      "ops": [
       "polytope.enclosePoints"
@@ -31663,6 +31895,20 @@
     }
    }
   },
+  "tests/global/oracle/test_lean_zonotope_minnorm.cpp": {
+   "ops": [
+    "zonotope.minnorm"
+   ],
+   "certified": true,
+   "rows": {
+    "contSet/zonotope/minnorm": {
+     "ops": [
+      "zonotope.minnorm"
+     ],
+     "certified": true
+    }
+   }
+  },
   "tests/global/oracle/test_lean_zonotope_polytope.cpp": {
    "ops": [
     "zonotope.polytope"
@@ -32001,6 +32247,20 @@
     "contSet/zonotope/vertices_": {
      "ops": [
       "zonotope.vertices"
+     ],
+     "certified": true
+    }
+   }
+  },
+  "tests/global/oracle/test_lean_zonotope_zonotope_norm.cpp": {
+   "ops": [
+    "global.linprog"
+   ],
+   "certified": true,
+   "rows": {
+    "contSet/zonotope/zonotopeNorm": {
+     "ops": [
+      "global.linprog"
      ],
      "certified": true
     }

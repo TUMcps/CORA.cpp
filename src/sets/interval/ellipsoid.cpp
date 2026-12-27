@@ -2,10 +2,10 @@
 //
 // The center is the center of the interval, and the shape matrix of the radii r is
 //
-//           Q = n diag(r^2)
+//           Q = diag((s r)^2),  s^2 = n
 //
-// the ellipsoid through the corners of the interval. Radii below 5e-3 are widened to it, unless
-// they are 0: an interval that is a point gives Q = 0.
+// the ellipsoid through the corners of the interval, with s rounded up until s^2 >= n. Radii below
+// 5e-3 are widened to it, unless they are 0: an interval that is a point gives Q = 0.
 //
 // Syntax:
 //           E = I.ellipsoid();
@@ -23,13 +23,14 @@
 //
 // See also: zonotope, Ellipsoid::Ellipsoid
 
-// Authors:       Claude Sonnet 5.5
+// Authors:       Claude Sonnet 5.5, Claude Opus 5.6
 // Written:       07-December-2026
-// Last update:   ---
+// Last update:   27-December-2026
 // Reviewed:      ---
 
 // CORA authors: Victor Gassmann, Tobias Ladner
 // CORA: contSet/@interval/ellipsoid.m
+// CORALean: ContSet/Conversion/Float/Operations/Interval_to_Ellipsoid.lean
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
@@ -40,6 +41,7 @@
 #include "cora/global/tensor/tolerance.h"
 #include "cora/sets/interval/interval.h"
 
+#include <cmath>
 #include <string>
 
 namespace cora::sets {
@@ -47,6 +49,14 @@ namespace cora::sets {
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
 namespace {
+
+/// The square root of n, the next double where its square is below n.
+double aux_scaling(double n) {
+    const double s = std::sqrt(n);
+    return s * s < n ? std::nextafter(s, 2 * s) : s;
+}
+
+
 // Checks ------------------------------------------------------------------------------------------
 
 /// Raises if the inputs of Interval::ellipsoid are wrong.
@@ -86,8 +96,8 @@ Ellipsoid Interval::ellipsoid(const std::string &method) const {
         aux_check_inputs(*this, method);
     }
 
-    // 1. radii below the minimum are widened to it, unless they are 0
-    const Tensor rad = half_width();
+    // 1. radii that reach both ends; those below the minimum are widened to it, unless they are 0
+    const Tensor c = center(), rad = (sup_ - c).maximum(c - inf_);
     // 2. the radii that count
     const Tensor positive = rad.greater(rad.zeros_like());
     // 3. widened
@@ -95,10 +105,10 @@ Ellipsoid Interval::ellipsoid(const std::string &method) const {
         rad.less(rad.full_like(rad.shape(), numerics::kBoxRadiusMin)),
         Tensor::where(positive, rad.full_like(rad.shape(), numerics::kBoxRadiusMin), rad), rad);
 
-    // 4. dimension
-    const double n = static_cast<double>(dim());
+    // 4. the scaling that takes the corners in
+    const double s = aux_scaling(static_cast<double>(dim()));
     // 5. the ellipsoid
-    return Ellipsoid(center(), widened.expand_dims(-1).square().diag() * n);
+    return Ellipsoid(c, (widened * s).square().expand_dims(-1).diag());
 }
 
 } // namespace cora::sets

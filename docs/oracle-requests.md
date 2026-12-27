@@ -538,7 +538,6 @@ kept out of `oracle`; each stays until the named change.
 |---|---|---|---|
 | `zonotope/polytope` | `zonotope.polytope` (`Zonotope.hPolytopeFacets`) | the same facets, in the reverse order of `nchoosek`; sorted, the rows still differ in the last bits on random zonotopes (tested for 2 to 4 dimensions): CORA.cpp projects each cross product onto the orthogonal complement of its generators (`priv_zonotope_facet_normals`, kept for the gradient), CORALean normalizes the cross product itself | an oracle variant, or CORA.cpp dropping the projection (it costs the torch gradient) |
 | `zonotope/vertices_` | `zonotope.vertices` | CORA's `aux_vertices2Dfast` walks `V(:,i+1) = V(:,i) + 2 g_i` and shifts by the box, CORALean's `Zonotope.polygon` evaluates each corner as `c - sum g + 2 sum_{j<k} g`: another evaluation order, and for more than two dimensions `2^h` corners instead of the hull | `Zonotope.polygon` as a cumulative walk |
-| `conZonotope/supportFunc_`, `zonoBundle/supportFunc_` | `conZonotope.supportFunc`, `zonoBundle.supportFunc` | an upper bound from a checked dual certificate, CORA's value is the optimum of the linear program | none |
 | `conZonotope/isFullDim`, `conZonotope/rescale` | `conZonotope.isFullDim` | certified one way; `ConZonotope.rescale` takes the ranges of the factors as arguments, CORA finds them by linear programs or Gauss-Jordan | an op `conZonotope.rescale` with the ranges, to test the scaling alone |
 | `polytope/constraints`, `polytope/polytope` | none | `VPolytope.hPolytope` encloses the vertices along given directions `Aq`; CORA computes the facets of the hull | a facet enumeration in CORALean |
 | `linearSys/reach` | `linearSys.reach` | CORALean's step is the interval-matrix one (`reachFloat`), tested by tolerance in `test_lean_linear_sys_steps_agreement` | the closed-form step |
@@ -1488,11 +1487,10 @@ takes `sinRange` and `cosRange`, so that the `expr` ops agree with `Expr::enclos
 
 ## Served by oracle batch 15, but not what CORA.cpp computes
 
-- `conZonotope.supportFunc`, `zonoBundle.supportFunc` with `lambda` (`boundDotDual`): CORA.cpp's `support_function` returns the
-  value of its linear program (`priv_support`), not the bound at its dual vector. It would have to hand over the dual and add in
-  the op's order.
-- `zonotope.zonotopeNorm`, `zonotopeNormAt`: lower bounds; CORA.cpp's `zonotope_norm` is the minimum of a linear program, and it
-  has no norm at a given direction.
+- `conZonotope.supportFunc`, `zonoBundle.supportFunc` with `lambda` (`boundDotDual`): CORA.cpp's `support_function` is the proved
+  bound of its linear program, which `conZonotope.factorPrograms` with `certify` serves bit for bit.
+- `zonotope.zonotopeNorm`, `zonotopeNormAt`: lower bounds at directions; CORA.cpp's `zonotope_norm` is the proved bound of a
+  linear program (`global.linprog` with `certify`), and it has no norm at a given direction.
 - `atomicProposition.canBeTrue`: CORA.cpp's `is_intersecting` of two boxes carries the repository tolerance, so boxes one double
   apart meet there and not in the op; the two are compared in a tolerance scope of 0. `evaluatePoint` and `canBeFalse` are exact on boxes and
   certified; under a tolerance scope `can_be_false` answers false for a set that leaves the box by up to the tolerance, which is

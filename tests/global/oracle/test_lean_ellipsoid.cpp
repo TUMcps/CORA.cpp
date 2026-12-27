@@ -9,9 +9,9 @@
 // oracle op: ellipsoid-ellipsoid cartProd, contains, and, enclose, enclosePoints, generators,
 // intersectStrip, ellipsoidNorm, isBadDir.
 
-// Authors:       Claude Sonnet 5.5, Claude Opus 5.5
+// Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Claude Opus 5.6
 // Written:       04-November-2026
-// Last update:   21-November-2026
+// Last update:   27-December-2026
 // Reviewed:      ---
 
 // ORACLE: contSet/@ellipsoid/center.m
@@ -26,6 +26,7 @@
 // ORACLE: contSet/@ellipsoid/isequal.m
 // ORACLE: contSet/@ellipsoid/interval.m
 // ORACLE: contSet/@ellipsoid/mtimes.m
+// ORACLE: contSet/@ellipsoid/vertices_.m
 // ORACLE: contSet/@contSet/cartProd.m
 // ORACLE: contSet/@contSet/cartProd_.m
 // ORACLE: contSet/@contSet/isequal.m
@@ -36,6 +37,8 @@
 
 #include "cora/global/linprog.h"
 #include "cora/global/oracle/ellipsoid.h"
+#include "cora/global/oracle/request.h"
+#include "cora/global/oracle/tensor.h"
 #include "cora/global/tensor/tensor.h"
 #include "cora/sets/ellipsoid/ellipsoid.h"
 #include "oracle_testing.h"
@@ -92,6 +95,15 @@ int main() {
             const Ellipsoid mine = E.linear_map(M);
             oracle::check("mtimes.Q", mine.Q(), theirs.Q());
             oracle::check("mtimes.q", mine.q(), theirs.q());
+        }
+    });
+    // the two ends of an ellipsoid of one dimension, the only one CORA has vertices for
+    oracle::run("ellipsoid.vertices", [](oracle::Random &rnd) {
+        for (int k = 0; k < 6; ++k) {
+            const Ellipsoid E = aux_ellipsoid(rnd, 1);
+            const lean::Reply r =
+                lean::ask("ellipsoid.vertices", {{"E", lean::Ellipsoid(E)}, {"k", 60}});
+            oracle::check(E.vertices().matrix_transpose(), r.get<lean::Tensor>("V"));
         }
     });
     // the center, the product with a point and the predicates next

@@ -2947,6 +2947,26 @@
    "theorems": [
     "Float.Taylm.boundDot_le"
    ]
+  },
+  "conZonotope.convHull": {
+   "status": "proven",
+   "reason": "the handler runs `ConZonotope.linComb`: the set of the two sets' points on a line between them, which holds their convex hull",
+   "lean": [
+    "Float.ConZonotope.linComb"
+   ],
+   "theorems": [
+    "Float.ConZonotope.convexHull_subset_linComb"
+   ]
+  },
+  "linearSys.initReachPost": {
+   "status": "proven",
+   "reason": "the handler runs `LinearSys.reachRunInput`: `initReach` and the `post` steps of one input set and one constant input; the sets hold every trajectory of the canonical system",
+   "lean": [
+    "LinearSys.reachRunInput"
+   ],
+   "theorems": [
+    "LinearSys.IsCanonicalTrajectory.reachRunInput_outer"
+   ]
   }
  },
  "trivial": {
@@ -3289,7 +3309,18 @@
   "contSet/zonoBundle/representsa_": "the type emptySet",
   "contSet/contSet/and": "two intervals or two polytopes in halfspace form; the intersection of zonotopes is another algorithm than the oracle's",
   "contSet/contSet/contains": "intervals in intervals; intervals and zonotopes in polytopes",
-  "contSet/contSet/plus": "two intervals or two zonotopes"
+  "contSet/contSet/plus": "two intervals or two zonotopes",
+  "contDynamics/linearSys/initReach": "the time-interval and time-point sets and the state for the next step, for the standard and the wrapping-free algorithm; one system without disturbance",
+  "contDynamics/linearSys/post": "the time-interval and time-point sets and the state for the next step, for the standard and the wrapping-free algorithm; one system without disturbance",
+  "contSet/interval/atan2": "away from the branch cut, where the result is [-pi, pi], ours a few ulp wider",
+  "contSet/interval/ellipsoid": "the method outer; the box of least volume in a frame is not covered",
+  "contSet/conZonotope/convHull_": "the hull of two sets by the method exact (Raghuraman and Koeln), the bounds of the scaled factors as slack rows here and as inequalities there; not exact:Kochdumper, not a list of sets",
+  "contSet/conZonotope/supportFunc_": "the value for one direction, a bound of the linear program proved where the programs are checked (backend lean or the check switched on); not the maximizer",
+  "contSet/zonoBundle/supportFunc_": "the value for one direction, a bound of the linear program proved where the programs are checked (backend lean or the check switched on); not the maximizer",
+  "contSet/zonotope/zonotopeNorm": "the value, a lower bound proved where the linear programs are checked (backend lean or the check switched on); not the minimizer",
+  "contSet/zonotope/minnorm": "the distance of a set whose generators span the space; not the point on the boundary",
+  "contSet/ellipsoid/vertices_": "dimension 1, the only one that CORA has",
+  "contSet/polytope/enclose": "the form enclose(P2) for polytopes in vertex form; enclose(M, Pplus) is refused"
  },
  "rows": {
   "coracpp/global/linprog_simplex": "the solver only suggests: test_lean_linprog compares its answers (`linprogFloat`, no theorem); what is proven is linprog's check of them",
