@@ -315,6 +315,13 @@ Location aux_location(const Component &c, std::size_t l, const Space &s, const N
         guards.push_back(aux_on_states(jump.guard, s, "the guard"));
     }
     // no condition is the whole space; urgent jumps happen where the file has none
+    if (!how.urgent && mode.invariant.empty() && !guards.empty()) {
+        priv_warn(Warning::fallback, mode.place,
+                  "the location '" + mode.name +
+                      "' has no invariant: a run may stay although a guard holds, and a loop of "
+                      "such jumps never ends; with urgent = true the jumps happen at once, as in "
+                      "CORA");
+    }
     Region region = how.urgent && mode.invariant.empty()
                         ? aux_urgent_invariant(guards, mode, s, how.parallel)
                         : priv_region(invariant, s.index, s.n);

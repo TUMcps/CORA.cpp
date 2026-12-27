@@ -132,7 +132,8 @@ class TestRead(unittest.TestCase):
             file.write_text('<?xml version="1.0"?><sspaceex><component id="c">'
                             '<param name="x" type="real" local="false" d1="1" d2="1" dynamics="any"/>'
                             '<location id="1" name="a"><flow>x\' == 1</flow></location>'
-                            '<transition source="1" target="1"><guard>x &gt;= 5</guard></transition>'
+                            '<location id="2" name="b"><flow>x\' == -1</flow></location>'
+                            '<transition source="1" target="2"><guard>x &gt;= 5</guard></transition>'
                             '</component></sspaceex>', encoding="utf-8")
             for urgent in (False, True):
                 system = D.spaceex2cora(str(file), urgent=urgent).system

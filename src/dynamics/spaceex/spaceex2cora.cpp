@@ -9,8 +9,9 @@
 // In a location without an invariant a run may stay, as in SpaceEx. CORA makes its jumps happen as
 // soon as their guards hold, which leaves out runs of the model; urgent asks for that.
 //
-// Warnings: a dropped condition on an input (the sets get larger) and a missing derivative (taken
-// as 0). Vectors, inequalities in flows and resets, and alternatives in the xml file are refused.
+// Warnings: a location with jumps and no invariant, a dropped condition on an input (the sets get
+// larger) and a missing derivative (taken as 0). Vectors, inequalities in flows and resets, and
+// alternatives in the xml file are refused.
 //
 // Raises Error::file_not_found for a missing file; Error::converter_issue for a broken one and
 // Error::not_supported for what CORA.cpp has no form of, both with the file and the line.
