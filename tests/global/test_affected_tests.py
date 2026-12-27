@@ -38,6 +38,7 @@ sys.path.insert(0, os.path.join(HERE, "..", "..", "scripts"))
 
 import affected_tests as at  # noqa: E402
 import check_local  # noqa: E402
+import find_library  # noqa: E402
 import msvc_syntax  # noqa: E402
 
 
@@ -221,6 +222,17 @@ class ChangedSinceTest(unittest.TestCase):
                 self.assertEqual(at.changed_since("work"), ["edited.cpp", "gone.cpp", "untracked.cpp"])
             finally:
                 at.ROOT = old
+
+
+class FindLibraryTest(unittest.TestCase):
+    # the library of an earlier run: never one of a fork, whose pull request can upload anything
+    def test_only_this_repository_and_what_is_still_stored(self):
+        fork = {"expired": False, "workflow_run": {"id": 1, "repository_id": 7, "head_repository_id": 8}}
+        gone = {"expired": True, "workflow_run": {"id": 2, "repository_id": 7, "head_repository_id": 7}}
+        mine = {"expired": False, "workflow_run": {"id": 3, "repository_id": 7, "head_repository_id": 7}}
+        self.assertEqual(find_library.usable_run([fork, gone, mine]), 3)
+        # a run that says nothing about its origin is not used either
+        self.assertIsNone(find_library.usable_run([fork, gone, {"expired": False, "workflow_run": {"id": 4}}]))
 
 
 class ShadowCommandTest(unittest.TestCase):

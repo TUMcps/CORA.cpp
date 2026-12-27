@@ -1,24 +1,24 @@
-# CI, tier 1: the full run once per merge, in the merge queue; on a pull request only `checks` blocks
+# CI, tier 1: what every push and every merge needs; the rest runs every night (nightly.yml)
 #
-# Pull request: `checks` (no build: format, clang-format and ruff on the changed files, conventions, the
-# generated tables) is all that `ci-gate` waits for, so a pull request can be queued at once. Beside it, as
+# Pull request: `ci-gate` waits for `checks` (no build: format, clang-format and ruff on the changed files,
+# conventions, the generated tables) and `tidy` (clang-tidy on the changed translation units). Beside them, as
 # feedback that blocks nothing, `feedback-core` and `feedback-python` build and run the tests the change can
 # affect (scripts/ci/affected_tests.py) against the CORALean oracle, and `feedback-windows` has MSVC read
 # the changed sources without building them: the usual Windows errors, before the merge queue finds them.
-# Merge queue: every job below on the tree that lands, every test (a documentation-only change skips the
-# builds). `ci-gate` waits for `checks`, `tidy` (clang-tidy on the changed translation units), `linux-core`
-# (labels unit, oracle, backend-eigen, example), `linux-python` (python, torch through Python),
-# `torch-syntax` (every test parsed against libtorch's headers), `line-coverage` (the lines the change
-# adds, four shards united by one job),
-# `instructions` (the micro-benchmarks against the base commit), `torch-tests` (backend-torch,
-# gradcheck and the examples on libtorch), `python-torch-tests` (the Python tests on libtorch) and
-# `windows-core` (core with MSVC). The whole matrix (every preset, Windows, macOS, sanitizers) is tier 3
-# (nightly.yml), which opens an issue when it fails; merge.yml runs it on demand. Require `ci-gate`.
+# Merge queue, on the tree that lands (a documentation-only change skips the builds): every test on Linux,
+# `linux-core` (labels unit, oracle, backend-eigen, example) and `linux-python` (python, torch through Python);
+# `torch-syntax` (every test parsed against libtorch's headers); and the tests that the change can affect on
+# libtorch, `torch-tests` (backend-torch, gradcheck, the examples) and `python-torch-tests`, and with MSVC,
+# `windows-core`. The `library-*` jobs build each library once for the jobs that link it.
+# Every night: all tests on every preset and platform, the line coverage, the instruction counts and the
+# sanitizers (nightly.yml, which opens an issue when one fails); merge.yml runs the matrix on demand. Require
+# `ci-gate`.
 
 name: CI
 
 on:
   pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
   merge_group:
 
 concurrency:
@@ -28,6 +28,7 @@ concurrency:
 permissions:
   contents: read
   checks: read
+  actions: read  # the library of an earlier run (library.yml)
   pull-requests: read
 
 jobs:
@@ -82,9 +83,9 @@ jobs:
           echo "tests=$tests" >> "$GITHUB_OUTPUT"
           echo "affected=$affected" >> "$GITHUB_OUTPUT"
 
+  # on every push, not only in the queue: 34 of 72 failed queue runs in December 2026 failed here
   tidy:
     needs: checks
-    if: github.event_name == 'merge_group'
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v7
@@ -103,10 +104,46 @@ jobs:
           BASE: ${{ github.event.pull_request.base.sha || github.event.merge_group.base_sha }}
         run: python3 scripts/ci/check_quality.py tidy --base "$BASE" -j "$(nproc)"
 
+  # Each library once: the test jobs below link it, and a merge-queue run takes the one that its pull request built
+  # if the sources are the same (library.yml). Before, every shard compiled all of it, about 1800 of the 2230 files
+  # that a shard built. A pull request builds the libraries of libtorch and Windows once it is no draft.
+  library-core:
+    needs: checks
+    if: >-
+      (github.event_name == 'merge_group' && needs.checks.outputs.tests != 'NONE')
+      || (github.event_name == 'pull_request' && needs.checks.outputs.affected != 'NONE')
+    uses: ./.github/workflows/library.yml
+    with:
+      name: library-core
+      preset: core
+      shared: true
+
+  library-torch:
+    needs: checks
+    if: >-
+      needs.checks.outputs.affected != 'NONE' && needs.checks.outputs.torch == 'true'
+      && (github.event_name == 'merge_group' || !github.event.pull_request.draft)
+    uses: ./.github/workflows/library.yml
+    with:
+      name: library-torch
+      preset: torch
+      shared: true
+
+  library-windows:
+    needs: checks
+    if: >-
+      needs.checks.outputs.affected != 'NONE' && needs.checks.outputs.build == 'true'
+      && (github.event_name == 'merge_group' || !github.event.pull_request.draft)
+    uses: ./.github/workflows/library.yml
+    with:
+      name: library-windows
+      os: windows-latest
+      preset: core
+
   # four shards, balanced by the measured test times (scripts/ci/test_times.txt); the first also builds
   # the programs no label runs, so a compile error anywhere fails the gate
   linux-core:
-    needs: checks
+    needs: [checks, library-core]
     if: github.event_name == 'merge_group' && needs.checks.outputs.tests != 'NONE'
     strategy:
       fail-fast: false
@@ -115,6 +152,9 @@ jobs:
     uses: ./.github/workflows/build.yml
     with:
       preset: core
+      shared: true
+      library: ${{ needs.library-core.outputs.name }}
+      library_run: ${{ needs.library-core.outputs.run }}
       tests: ${{ needs.checks.outputs.tests }}
       oracle: true
       labels: unit oracle backend-eigen example
@@ -138,11 +178,14 @@ jobs:
   # Feedback on a pull request, not in `ci-gate`: the tests that the change can affect, on core and python.
   # The merge queue runs every test (linux-core, linux-python above).
   feedback-core:
-    needs: checks
+    needs: [checks, library-core]
     if: github.event_name == 'pull_request' && needs.checks.outputs.affected != 'NONE'
     uses: ./.github/workflows/build.yml
     with:
       preset: core
+      shared: true
+      library: ${{ needs.library-core.outputs.name }}
+      library_run: ${{ needs.library-core.outputs.run }}
       tests: ${{ needs.checks.outputs.affected }}
       oracle: true
       labels: unit oracle backend-eigen example
@@ -224,8 +267,8 @@ jobs:
   # scripts (scripts/ci/affected_tests.py --torch), because #196 and #203 broke tests that only a libtorch
   # run shows; the nightly runs the same tests.
   torch-tests:
-    needs: checks
-    if: github.event_name == 'merge_group' && needs.checks.outputs.tests != 'NONE' && needs.checks.outputs.torch == 'true'
+    needs: [checks, library-torch]
+    if: github.event_name == 'merge_group' && needs.checks.outputs.affected != 'NONE' && needs.checks.outputs.torch == 'true'
     strategy:
       fail-fast: false
       matrix:
@@ -233,7 +276,10 @@ jobs:
     uses: ./.github/workflows/build.yml
     with:
       preset: torch
-      tests: ${{ needs.checks.outputs.tests }}
+      tests: ${{ needs.checks.outputs.affected }}
+      shared: true
+      library: ${{ needs.library-torch.outputs.name }}
+      library_run: ${{ needs.library-torch.outputs.run }}
       labels: backend-torch gradcheck example
       build_labels: backend-torch gradcheck example
       shard: ${{ matrix.shard }}
@@ -242,85 +288,43 @@ jobs:
   # python-torch preset, built and run against the oracle, in parallel to torch-tests.
   python-torch-tests:
     needs: checks
-    if: github.event_name == 'merge_group' && needs.checks.outputs.tests != 'NONE' && needs.checks.outputs.torch == 'true'
+    if: github.event_name == 'merge_group' && needs.checks.outputs.affected != 'NONE' && needs.checks.outputs.torch == 'true'
     uses: ./.github/workflows/build.yml
     with:
       preset: python-torch
-      tests: ${{ needs.checks.outputs.tests }}
+      tests: ${{ needs.checks.outputs.affected }}
       oracle: true
       labels: python
       build_targets: python
 
   # The core preset with MSVC: a compile error that only MSVC reports (POSIX setenv in a test). The
-  # build took 27 to 50 minutes without a compiler cache; it has sccache since #517; cold it
-  # still takes 45 to 60 (17 for the library), so the test programs are dealt to shards: six, since with
-  # three it was the last job of every merge (31 to 62 minutes, the others done after 40 to 48).
+  # affected tests against the library of `library-windows`; every test runs in the nightly. When each of three
+  # shards built the library and its share of all programs, this was the last job of every merge (31 to 62 minutes).
   windows-core:
-    needs: checks
-    if: github.event_name == 'merge_group' && needs.checks.outputs.tests != 'NONE'
+    needs: [checks, library-windows]
+    if: github.event_name == 'merge_group' && needs.checks.outputs.affected != 'NONE'
     strategy:
       fail-fast: false
       matrix:
-        shard: [1/6, 2/6, 3/6, 4/6, 5/6, 6/6]
+        shard: [1/3, 2/3, 3/3]
     uses: ./.github/workflows/build.yml
     with:
       os: windows-latest
       preset: core
-      tests: ${{ needs.checks.outputs.tests }}
+      tests: ${{ needs.checks.outputs.affected }}
+      library: ${{ needs.library-windows.outputs.name }}
+      library_run: ${{ needs.library-windows.outputs.run }}
       labels: unit
       shard: ${{ matrix.shard }}
-      spread_programs: true
-
-  # the lines that the pull request adds must be covered by the unit and the oracle tests (90%). Four
-  # shards (each the library and a quarter of the tests, -O0 with counters), then one job unites them:
-  # cold (a shared header changed) the one job took 29 to 41 minutes, 21 to 32 of them the build.
-  line-coverage:
-    needs: checks
-    if: github.event_name == 'merge_group' && needs.checks.outputs.tests != 'NONE' && needs.checks.outputs.perf == 'true'
-    uses: ./.github/workflows/line-coverage.yml
-    with:
-      base: ${{ github.event.merge_group.base_sha }}
-
-  instructions:
-    needs: checks
-    if: github.event_name == 'merge_group' && needs.checks.outputs.perf == 'true'
-    runs-on: ubuntu-24.04
-    steps:
-      - uses: actions/checkout@v7
-        with:
-          fetch-depth: 0
-      - uses: hendrikmuhs/ccache-action@v1.2.24
-        continue-on-error: true
-        with:
-          key: instructions
-          max-size: 1G
-          # saved on main only (cache.yml builds the same two libraries after every merge): the entries of a
-          # merge-queue branch are visible to that branch alone, so the build ran cold (17 to 28 minutes,
-          # 5 when a cache was found)
-          save: false
-      # The runners' Ubuntu mirrors can fail to resolve; then valgrind comes from conda-forge.
-      # Base and head are counted by the same valgrind, so the version does not matter.
-      - name: install valgrind
-        timeout-minutes: 15
-        run: |
-          if ! (sudo apt-get update && sudo apt-get install -y valgrind); then
-            curl -fsSL https://micro.mamba.pm/api/micromamba/linux-64/latest | tar -xj -C "$RUNNER_TEMP" bin/micromamba
-            "$RUNNER_TEMP/bin/micromamba" create -y -q -p "$RUNNER_TEMP/vg" -c conda-forge valgrind
-            echo "$RUNNER_TEMP/vg/bin" >> "$GITHUB_PATH"
-          fi
-      - name: compare with the base commit
-        env:
-          BASE: ${{ github.event.merge_group.base_sha }}
-        run: scripts/ci/instruction_counts.sh "$BASE"
 
   # The one check to require: success when every job it needs succeeded or was skipped, a failure
-  # otherwise. On a pull request every job but `checks` is skipped (the feedback jobs are not needed), so
-  # the gate reports as soon as `checks` has; in the merge queue it waits for the full set (a
-  # documentation-only change skips the builds). Windows and the torch tests block as well: a
-  # Windows-only break once reached main because nothing checked it before the merge (#170).
+  # otherwise. On a pull request every job but `checks` and `tidy` is skipped (the feedback jobs are not
+  # needed); in the merge queue it waits for the full set. Windows and the torch tests block as well: a
+  # Windows-only break once reached main because nothing checked it before the merge (#170). The `library-*`
+  # jobs are listed because a job that needs a failed one is skipped, which here would count as success.
   ci-gate:
     if: always()
-    needs: [checks, tidy, linux-core, linux-python, line-coverage, instructions, torch-syntax,
+    needs: [checks, tidy, library-core, library-torch, library-windows, linux-core, linux-python, torch-syntax,
             windows-core, torch-tests, python-torch-tests]
     runs-on: ubuntu-24.04
     steps:

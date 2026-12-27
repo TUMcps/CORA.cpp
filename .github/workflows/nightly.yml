@@ -118,6 +118,29 @@ jobs:
     with:
       ratchet: true
 
+  # The instruction counts of the micro-benchmarks against main of a day ago (until December 2026 a job of the
+  # merge queue: 24 to 33 minutes for every merge).
+  instructions:
+    needs: changed
+    if: needs.changed.outputs.run == 'true'
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      # The runners' Ubuntu mirrors can fail to resolve; then valgrind comes from conda-forge.
+      # Base and head are counted by the same valgrind, so the version does not matter.
+      - name: install valgrind
+        timeout-minutes: 15
+        run: |
+          if ! (sudo apt-get update && sudo apt-get install -y valgrind); then
+            curl -fsSL https://micro.mamba.pm/api/micromamba/linux-64/latest | tar -xj -C "$RUNNER_TEMP" bin/micromamba
+            "$RUNNER_TEMP/bin/micromamba" create -y -q -p "$RUNNER_TEMP/vg" -c conda-forge valgrind
+            echo "$RUNNER_TEMP/vg/bin" >> "$GITHUB_PATH"
+          fi
+      - name: compare with main of a day ago
+        run: scripts/ci/instruction_counts.sh "$(git rev-list -1 --before='24 hours ago' HEAD)"
+
   # The oracle tests of an unoptimised build (-O0): a result must not depend on the optimisation level (#47).
   oracle-debug:
     needs: changed
@@ -176,7 +199,7 @@ jobs:
   # One issue per failed night: the open `nightly` issue gets a comment instead of a second issue.
   report:
     if: failure() && github.event_name == 'schedule'
-    needs: [changed, install, sanitizers, quality, oracle, oracle-debug, oracle-native, oracle-pin, line-coverage, backing-report, benchmarks]
+    needs: [changed, install, sanitizers, quality, oracle, oracle-debug, oracle-native, oracle-pin, line-coverage, instructions, backing-report, benchmarks]
     runs-on: ubuntu-24.04
     permissions:
       issues: write
