@@ -102,7 +102,7 @@ void a_method_by_name(const std::string &b) {
     };
     // every name
     same("girard", Z.reduce(2));
-    same("pca", Z.reduce_pca());
+    same("pca", Z.reduce_pca(2));
     same("combastel", Z.reduce_combastel(2));
     same("methA", Z.reduce_meth_a(2));
     same("methB", Z.reduce_meth_b(2));

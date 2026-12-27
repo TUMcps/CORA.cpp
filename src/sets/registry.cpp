@@ -6,7 +6,11 @@
 // (checked at compile time), and found for either order of operands. A pair that is not in the
 // table is looked up among those registered at run time by class name, else Error::noops. dispatch
 // checks the dimensions (Error::dimension_mismatch, except for cart_prod) and tol
-// (Error::wrong_value) first.
+// (Error::wrong_value) first. Many pairs convert the second operand to the class of the
+// first (aux_add_converted). A set lies in a zonotope, a constrained zonotope or a bundle if it
+// lies in the halfspaces of its facets, which are computed: this answer carries the tolerance of
+// the repository. A pair of an outer class that is not convex has no containment test, nor has a
+// polynomial zonotope as the inner set (its support function is only a bound): Error::noops.
 //
 // Syntax:
 //           Set S = detail::lookup(BinaryOp::plus, S1, S2);
@@ -76,6 +80,7 @@
 #include <source_location>
 #include <string>
 #include <tuple>
+#include <type_traits>
 #include <utility>
 #include <vector>
 
@@ -127,6 +132,119 @@ constexpr void aux_add_predicate(Table &table, F) {
 template <BinaryOp Op, class A, class... Bs, class F>
 constexpr void aux_add_predicates(Table &table, F f) {
     (aux_add_predicate<Op, A, Bs>(table, f), ...);
+}
+
+
+// Pairs by Conversion -----------------------------------------------------------------------------
+
+/// The set S in the class To, unchanged if it is one already.
+template <class To, class From>
+decltype(auto) aux_as(const From &S) {
+    if constexpr (std::is_same_v<To, From>) {
+        return (S);
+    } else if constexpr (std::is_same_v<To, ConPolyZono> && std::is_same_v<From, ZonoBundle>) {
+        return To(ConZonotope(S));
+    } else if constexpr (std::is_same_v<To, ZonoBundle>) {
+        return ZonoBundle::from(Zonotope(S));
+    } else {
+        return To(S);
+    }
+}
+
+/// The operation Op of two sets of one class.
+template <BinaryOp Op, class A>
+Set aux_apply(const A &S1, const A &S2) {
+    if constexpr (Op == BinaryOp::plus) {
+        return S1.plus(S2);
+    } else if constexpr (Op == BinaryOp::intersect) {
+        return S1.intersect(S2);
+    } else if constexpr (Op == BinaryOp::convex_hull) {
+        return S1.convex_hull(S2);
+    } else {
+        static_assert(Op == BinaryOp::cart_prod);
+        return S1.cart_prod(S2);
+    }
+}
+
+/// Registers Op for A and each class of Bs, which is converted to A, unless the pair has a function
+/// already; a product also with A as the second operand.
+template <BinaryOp Op, class A, class... Bs>
+constexpr void aux_add_converted(Table &table) {
+    constexpr int op = static_cast<int>(Op), a = static_cast<int>(A::kClassId);
+    const auto add = [&table]<class B>(std::type_identity<B>) {
+        constexpr int b = static_cast<int>(B::kClassId);
+        if (!table.set[op][a][b]) {
+            aux_add_set<Op, A, B>(
+                table, [](const A &S1, const B &S2) { return aux_apply<Op>(S1, aux_as<A>(S2)); });
+        }
+        if constexpr (Op == BinaryOp::cart_prod) {
+            if (!table.set[op][b][a]) {
+                aux_add_set<Op, B, A>(table, [](const B &S1, const A &S2) {
+                    return aux_apply<Op>(aux_as<A>(S1), S2);
+                });
+            }
+        }
+    };
+    (add(std::type_identity<Bs>{}), ...);
+}
+
+/// Registers the sum, the intersection, the hull and the containment of the empty set with each
+/// class of Bs.
+template <class... Bs>
+constexpr void aux_add_empty_pairs(Table &table) {
+    const auto add = [&table]<class B>(std::type_identity<B>) {
+        aux_add_set<BinaryOp::plus, EmptySet, B>(
+            table, [](const EmptySet &E, const B &S) { return E.plus(S); });
+        aux_add_set<BinaryOp::intersect, EmptySet, B>(
+            table, [](const EmptySet &E, const B &S) { return E.intersect(S); });
+        aux_add_set<BinaryOp::convex_hull, EmptySet, B>(
+            table, [](const EmptySet &E, const B &S) { return E.convex_hull(Set(S)); });
+        // the test, unless nothing decides whether the class is empty
+        if constexpr (!std::is_same_v<B, LevelSet>) {
+            aux_add_predicate<BinaryOp::contains, EmptySet, B>(
+                table, [](const EmptySet &E, const B &S, Tol tol) { return E.contains(S, tol); });
+        }
+    };
+    (add(std::type_identity<Bs>{}), ...);
+}
+
+/// Registers the same pairs of the whole space.
+template <class... Bs>
+constexpr void aux_add_fullspace_pairs(Table &table) {
+    const auto add = [&table]<class B>(std::type_identity<B>) {
+        aux_add_set<BinaryOp::plus, Fullspace, B>(
+            table, [](const Fullspace &F, const B &S) { return F.plus(S); });
+        aux_add_set<BinaryOp::intersect, Fullspace, B>(
+            table, [](const Fullspace &F, const B &S) { return F.intersect(Set(S)); });
+        aux_add_set<BinaryOp::convex_hull, Fullspace, B>(
+            table, [](const Fullspace &F, const B &S) { return F.convex_hull(S); });
+        aux_add_predicate<BinaryOp::contains, Fullspace, B>(
+            table, [](const Fullspace &F, const B &S, Tol tol) { return F.contains(S, tol); });
+    };
+    (add(std::type_identity<Bs>{}), ...);
+}
+
+/// Registers that a set of each class of As holds the empty set.
+template <class... As>
+constexpr void aux_add_empty_inside(Table &table) {
+    (aux_add_predicate<BinaryOp::contains, As, EmptySet>(
+         table, [](const As &, const EmptySet &, Tol) { return true; }),
+     ...);
+}
+
+/// Whether the facets of S1 hold S2. They are computed, so a tolerance not given is the one of the
+/// repository.
+template <class A>
+bool aux_facets_contain(const A &S1, const ContSet &S2, Tol tol) {
+    const Polytope P(S1);
+    return P.contains(S2, "exact", resolve_tol(tol, P.A().dtype()));
+}
+
+/// Whether the convex set S1, which is bounded, holds the polytopic set S2: its vertices decide.
+template <class A>
+bool aux_holds_vertices(const A &S1, const ContSet &S2, Tol tol) {
+    return S2.representsa("emptySet") ||
+           (S2.is_bounded() && S1.contains(S2.vertices(), "exact", tol).all());
 }
 
 
@@ -548,6 +666,8 @@ constexpr Table aux_build() {
     aux_add_predicate<BinaryOp::is_intersecting, Fullspace, Capsule>(
         t, [](const Fullspace &F, const Capsule &C, Tol tol) { return F.is_intersecting(C, tol); });
     // equality: the pair of the class of lower precedence, which the other converts to
+    aux_add_predicate<BinaryOp::isequal, LevelSet, LevelSet>(
+        t, [](const LevelSet &A, const LevelSet &B, Tol tol) { return A.isequal(B, tol); });
     aux_add_predicate<BinaryOp::isequal, Capsule, Capsule>(
         t, [](const Capsule &A, const Capsule &B, Tol tol) { return A.isequal(B, tol); });
     // the sum of a capsule with a capsule, an interval or a zonotope
@@ -617,6 +737,91 @@ constexpr Table aux_build() {
         t, [](const ConZonotope &A, const ZonoBundle &B, Tol tol) {
             return A.is_intersecting(ConZonotope(B), "exact", tol);
         });
+
+
+    // Pairs by Conversion -------------------------------------------------------------------------
+
+    // CORA gives the intersection with a constrained zonotope in that class, which adds the rows
+    aux_add_set<BinaryOp::intersect, Polytope, ConZonotope>(
+        t, [](const Polytope &P, const ConZonotope &Z) { return Z.intersect(P); });
+    // else the second operand becomes a set of the first class; a product takes either order
+    aux_add_converted<BinaryOp::intersect, Polytope, ZonoBundle, Zonotope>(t);
+    aux_add_converted<BinaryOp::plus, Polytope, ConZonotope, ZonoBundle, Zonotope>(t);
+    aux_add_converted<BinaryOp::convex_hull, Polytope, ConZonotope, ZonoBundle, Zonotope>(t);
+    aux_add_converted<BinaryOp::cart_prod, Polytope, ConZonotope, ZonoBundle, Zonotope, Interval>(
+        t);
+    // to a polynomial zonotope
+    aux_add_converted<BinaryOp::plus, PolyZonotope, Polytope, ConZonotope, ZonoBundle>(t);
+    aux_add_converted<BinaryOp::cart_prod, PolyZonotope, PolyZonotope, Polytope, ConZonotope,
+                      ZonoBundle, Zonotope, Interval>(t);
+    aux_add_converted<BinaryOp::convex_hull, PolyZonotope, PolyZonotope, Polytope, ConZonotope,
+                      ZonoBundle, Zonotope, Interval>(t);
+    // to a constrained polynomial zonotope
+    aux_add_converted<BinaryOp::plus, ConPolyZono, ConPolyZono, Ellipsoid, Capsule, PolyZonotope,
+                      Polytope, ConZonotope, ZonoBundle, Zonotope, Interval>(t);
+    aux_add_converted<BinaryOp::intersect, ConPolyZono, ConPolyZono, Ellipsoid, Capsule,
+                      PolyZonotope, Polytope, ConZonotope, ZonoBundle, Zonotope, Interval>(t);
+    aux_add_converted<BinaryOp::cart_prod, ConPolyZono, ConPolyZono, Ellipsoid, Capsule,
+                      PolyZonotope, Polytope, ConZonotope, ZonoBundle, Zonotope, Interval>(t);
+    aux_add_converted<BinaryOp::convex_hull, ConPolyZono, ConPolyZono, Ellipsoid, Capsule,
+                      PolyZonotope, Polytope, ConZonotope, ZonoBundle, Zonotope, Interval>(t);
+    // to a constrained zonotope, a bundle or a zonotope
+    aux_add_converted<BinaryOp::plus, ConZonotope, ZonoBundle>(t);
+    aux_add_converted<BinaryOp::intersect, ConZonotope, ZonoBundle>(t);
+    aux_add_converted<BinaryOp::cart_prod, ConZonotope, ZonoBundle, Zonotope, Interval>(t);
+    aux_add_converted<BinaryOp::convex_hull, ConZonotope, ZonoBundle>(t);
+    aux_add_converted<BinaryOp::cart_prod, ZonoBundle, Zonotope, Interval>(t);
+    aux_add_converted<BinaryOp::convex_hull, ZonoBundle, ZonoBundle, Zonotope, Interval>(t);
+    aux_add_converted<BinaryOp::cart_prod, Zonotope, Interval>(t);
+    // the sum with an ellipsoid is one that holds it: the ellipsoid around the box of the set
+    aux_add_set<BinaryOp::plus, Ellipsoid, Interval>(
+        t, [](const Ellipsoid &E, const Interval &I) { return E.plus(Ellipsoid(I)); });
+    aux_add_set<BinaryOp::plus, Ellipsoid, Zonotope>(
+        t, [](const Ellipsoid &E, const Zonotope &Z) { return E.plus(Ellipsoid(Z.interval())); });
+
+
+    // Containment by Facets or Vertices -----------------------------------------------------------
+
+    // the halfspaces of a box are its sides; the facets of the others are computed
+    aux_add_predicates<BinaryOp::contains, Interval, Ellipsoid, Capsule, Polytope, ConZonotope,
+                       ZonoBundle, Zonotope>(t, [](const Interval &I, const auto &S, Tol tol) {
+        return I.is_empty() ? S.representsa("emptySet") : Polytope(I).contains(S, "exact", tol);
+    });
+    aux_add_predicates<BinaryOp::contains, Zonotope, Ellipsoid, Capsule, Polytope, ConZonotope,
+                       ZonoBundle>(
+        t, [](const Zonotope &Z, const auto &S, Tol tol) { return aux_facets_contain(Z, S, tol); });
+    aux_add_predicates<BinaryOp::contains, ConZonotope, Ellipsoid, Capsule, Polytope, ConZonotope,
+                       ZonoBundle>(t, [](const ConZonotope &Z, const auto &S, Tol tol) {
+        return aux_facets_contain(Z, S, tol);
+    });
+    aux_add_predicates<BinaryOp::contains, ZonoBundle, Ellipsoid, Capsule, Polytope, ConZonotope>(
+        t,
+        [](const ZonoBundle &B, const auto &S, Tol tol) { return aux_facets_contain(B, S, tol); });
+    // an ellipsoid and a capsule are convex: the vertices decide
+    aux_add_predicates<BinaryOp::contains, Ellipsoid, Polytope, ConZonotope, ZonoBundle>(
+        t,
+        [](const Ellipsoid &E, const auto &S, Tol tol) { return aux_holds_vertices(E, S, tol); });
+    aux_add_predicates<BinaryOp::contains, Capsule, Polytope, ConZonotope, ZonoBundle, Polygon>(
+        t, [](const Capsule &C, const auto &S, Tol tol) { return aux_holds_vertices(C, S, tol); });
+    // a capsule is the hull of the balls at its ends
+    aux_add_predicate<BinaryOp::contains, Ellipsoid, Capsule>(
+        t, [](const Ellipsoid &E, const Capsule &C, Tol tol) {
+            const Tensor Q = C.center().eye_like(C.dim()).multiply(C.r().square());
+            return E.contains(Ellipsoid(C.center() + C.generator(), Q), "exact", tol) &&
+                   E.contains(Ellipsoid(C.center() - C.generator(), Q), "exact", tol);
+        });
+
+
+    // The Empty Set and the Whole Space -----------------------------------------------------------
+
+    // nothing is added to the empty set, nothing lies in it, and the hull is the other set
+    aux_add_empty_pairs<Polygon, LevelSet, ConPolyZono, Ellipsoid, Capsule, PolyZonotope, Polytope,
+                        ConZonotope, ZonoBundle>(t);
+    aux_add_fullspace_pairs<Polygon, LevelSet, ConPolyZono, Ellipsoid, Capsule, PolyZonotope,
+                            Polytope, ConZonotope, ZonoBundle>(t);
+    // every set holds the empty set
+    aux_add_empty_inside<Polygon, LevelSet, ConPolyZono, Ellipsoid, PolyZonotope, Polytope,
+                         ConZonotope, ZonoBundle, Zonotope, Interval>(t);
     return t;
 }
 

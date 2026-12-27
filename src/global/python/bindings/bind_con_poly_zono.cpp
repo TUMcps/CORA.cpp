@@ -350,6 +350,11 @@ void bind_con_poly_zono(py::module_ &m) {
              docs::ConPolyZono_split)
         .def("split_dep_factor", &ConPolyZono::split_dep_factor, py::arg("id"),
              docs::ConPolyZono_split_dep_factor)
+        .def("longest_gen_factor", &ConPolyZono::longest_gen_factor,
+             docs::ConPolyZono_longest_gen_factor)
+        .def("is_empty_by_contraction", &ConPolyZono::is_empty_by_contraction,
+             py::arg("method") = "linearize", py::arg("iterations") = 1, py::arg("splits") = 0,
+             docs::ConPolyZono_is_empty_by_contraction)
         .def("split_longest_gen", &ConPolyZono::split_longest_gen,
              docs::ConPolyZono_split_longest_gen)
         .def("support_function", &aux_support_function, py::arg("d"), py::arg("type") = "upper",

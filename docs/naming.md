@@ -59,9 +59,10 @@ changed, and the reasons are listed below.
 - **Constructors and factories:** `empty(n)`, `inf(n)` and `origin(n)` take the dimension, with no
   default; `Interval::unbounded(n)` is the unbounded interval (`inf` is its lower bound), and
   `generate_random(rng, dimension, center, ...)` takes the center third on every class.
-- **`reduce`:** `reduce(order, method)` takes CORA's method strings; the zonotope's
-  `reduce_adaptive`, `reduce_pca` and `reduce_under_approx` stay separate names because their
-  arguments are not a method of one signature (CORA's `reduce(Z, 'adaptive', ...)`).
+- **`reduce`:** `reduce(order, method)` of the constrained zonotope and the bundle, and
+  `reduce(method, order)` of the zonotope, take CORA's method strings; for 'adaptive' the order is the
+  share of the box. `reduce_idx`, `reduce_meth_e` and `reduce_under_approx` have other arguments or
+  results and are functions only.
 - **`norm`:** `norm(Tensor::Norm type, method)` on every class; Python takes 1, 2, inf or 'fro'.
 - **Python-only names:** `Interval.power_of`, `rdivide_of` and `Taylm.rdivide_of` (the static
   forms of `power` and `rdivide` with the operand first) and `Polytope.center_by` (C++ `center(method)`, as `center` is a property)
@@ -113,7 +114,8 @@ changed, and the reasons are listed below.
 | `dim(S)` | `S.dim()` | `S.dim` |
 | `I.inf`, `I.sup`, `rad(I)`, `radius(I)` | `I.inf()`, `I.sup()`, `I.half_width()`, `I.ball_radius()` | `I.inf`, `I.sup`, `I.half_width`, `I.ball_radius()` |
 | `supportFunc(S, d, type)` | `S.support_function(d, type)` with 'upper' (default) or 'lower', `S.support_function_range(d)`; `S.support_function(d, type, method, splits)` of the polynomial zonotopes | the same |
-| `randPoint(S, N, type)` | `S.rand_point(num_samples, rng)`, `Z.rand_point(num_samples, type, rng)`; `S.rand_point()` is one point of a fresh `Rng(kSeed)`; `S.rand_point("all")` | `S.rand_point(num_samples, type, rng=rng)`, `S.rand_point()`, `S.rand_point("all")` |
+| `[val, x, fac] = supportFunc(S, d, type)` | `S.support_vector(d, type)` with the fields `value`, `x` and `factors`; no polynomial zonotope | the same |
+| `randPoint(S, N, type)` | `S.rand_point(num_samples, rng)`, `Z.rand_point(num_samples, type, rng)`; `S.rand_point()` is one point of a fresh `Rng(kSeed)`; `S.rand_point("all")`; `randPoint(S, N, 'gaussian', pr)` is `S.rand_point_gaussian(num_samples, pr, rng)` | `S.rand_point(num_samples, type, rng=rng)`, `S.rand_point()`, `S.rand_point("all")`, `S.rand_point_gaussian(num_samples, pr)` |
 | `[res, S2] = representsa(S, type, tol)` | `S.representsa(type, tol)`; `S.representsa_as(type, tol)` is `S2`, none where `res` is false | the same |
 | `interval(S)` | `S.interval()` | `S.interval()` |
 | `project(S, dims)` | `S.project(dims)` | `S.project(dims)` |
@@ -226,6 +228,12 @@ changed, and the reasons are listed below.
 | `quadMap(Z, Q)`, `quadMap(Z, Z2, Q)` | `Z.quad_map(Q)`, `Z.quad_map(Z2, Q)` | `Z.quad_map(Q)`, `Z.quad_map(Z2, Q)` |
 | `quadMap(I, Q)` | `I.quad_map(Q)`, `I.quad_map(I2, Q)` | `I.quad_map(Q)`, `I.quad_map(I2, Q)` |
 | `split(Z)`, `split(Z, N)`, `split(Z, N, maxOrder)`, `split(Z, dir)`, `split(Z, hs)` | `Z.split()`, `Z.split(N)`, `Z.split(N, max_order)`, `Z.split(dir)`, `Z.split(a, d)` | the same |
+| `split(Z, dir, 'bundle')` | `Z.split_bundle(dir)` | the same |
+| `[P, comb] = polytope(Z)`, `polytope(Z, 'outer:tight')` | `Z.polytope()` and `Z.facet_generators()` for `comb`, `Z.polytope("outer:tight")` | the same |
+| `[Z, dHerror, gredIdx] = reduce(Z, 'adaptive', pct)` | `Z.reduce_adaptive_report(pct)` with the fields `zonotope`, `error` and `reduced` | the same |
+| `[pZ1, pZ2, factor] = splitLongestGen(pZ)` | `pZ.split_longest_gen()`, `pZ.longest_gen_factor()` | the same |
+| `representsa_(cPZ, 'emptySet', tol, method, iter, splits)` | `cPZ.is_empty_by_contraction(method, iterations, splits)` | the same |
+| `[res, indSpec, indObj] = check(spec, S)` | `first_violation(specs, S)` with the fields `specification`, `step`, `trajectory` and `sample` | `Specification.first_violation_of(specs, S)` |
 | `splitFirstGen(Z)`, `splitLongestGen(Z)` | `Z.split_first_gen()`, `Z.split_longest_gen()` | the same |
 | `reduceUnderApprox(Z, method, order)` | `Z.reduce_under_approx(method, order)` | `Z.reduce_under_approx(method, order)` |
 | `or(Z, S, alg, order)` | `Z.unite(S, method, order)` | `Z.unite(S, method, order)`, `Z \| S` |
@@ -283,6 +291,7 @@ changed, and the reasons are listed below.
 | `options.linAlg = 'wrapping-free'` | `alg::WrappingFree{...}` | `alg="wrapping_free"` |
 | `options.linAlg = 'fromStart'` | `alg::FromStart{...}` | `alg="from_start"` |
 | `options.linAlg = 'decomp'`, `options.partition` | `alg::Decomposition{...}`, `partition` (0-based blocks) | `alg="decomposition"`, `partition=[[0, 1], [2, 2]]` |
+| `options.linAlg = 'adaptive'` (linearSys), `options.error` | `alg::Adaptive{.error = ...}` | `alg="adaptive"`, `error` |
 | `options.verifyAlg = 'reachavoid:supportFunc'` | `alg::ReachAvoidSupportFunction{}`: `steps`, `shrink` (CORA's 100 and 0.2 are fixed) | `alg="reach_avoid_support_function"`, the same names |
 | `options.verifyAlg = 'reachavoid:zonotope'` | `alg::ReachAvoidZonotope{}` | `alg="reach_avoid_zonotope"` |
 | `options.verifyAlg = 'reachavoid:krylovSuppFunc'` (the ARCH26 competition's copy of CORA; its scripts call `reachSuppFuncsKrylov`) | `alg::ReachAvoidKrylov{...}`: `time_step` (`options.timeStep`, 0: `t_final / 1000`), `min_time_step`, `taylor_terms`, `krylov_error` (`krylovError`), `krylov_step` (`krylovStep`) | `alg="reach_avoid_krylov"`, the same names |

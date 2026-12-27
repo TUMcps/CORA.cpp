@@ -170,8 +170,9 @@ class Ellipsoid : public ContSet {
     /// A polygon (the hull of N points of the boundary, default 1000) inside a planar ellipsoid.
     Polygon polygon(int64_t N = 1000) const;
 
-    /// A parallelotope that holds the ellipsoid ("outer:box") or lies in it ("inner:box"); the norm
-    /// modes need the equal-area partition of the sphere: Error::not_supported.
+    /// A zonotope that holds the ellipsoid or lies in it: a parallelotope ("outer:box",
+    /// "inner:box") or number_of_generators (default: the rank) directions spread over the sphere
+    /// and scaled by the norm ("outer:norm", "inner:norm") or a bound of it ("inner:norm_bnd").
     Zonotope zonotope(const std::string &method = "outer:box",
                       std::optional<int64_t> number_of_generators = std::nullopt) const;
 
@@ -399,7 +400,8 @@ class Ellipsoid : public ContSet {
     using ContSet::rand_point;
 
     /// num_samples random points (n, num_samples) of one ellipsoid: "standard" (or "uniform") is
-    /// uniform in the volume, "extreme" uniform on the boundary. A point repeats its center.
+    /// uniform in the volume, "extreme" uniform on the boundary, "gaussian" normal draws inside. A
+    /// point repeats its center.
     Tensor rand_point(int64_t num_samples, const std::string &type, Rng &rng) const;
     /// The same from a fresh Rng(kSeed).
     Tensor rand_point(int64_t num_samples, const std::string &type) const;
@@ -436,6 +438,7 @@ class Ellipsoid : public ContSet {
     Set lift_impl(int64_t N, const std::vector<int64_t> &proj) const override;
     Tensor norm_impl(Tensor::Norm type, const std::string &method) const override;
     Tensor support_function_impl(const Tensor &d) const override;
+    SupportVector support_vector_impl(const Tensor &d) const override;
     Interval interval_impl() const override;
     Tensor rand_point_impl(int64_t num_samples, Rng &rng) const override;
     Tensor rand_point_type_impl(int64_t num_samples, const std::string &type,

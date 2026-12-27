@@ -186,6 +186,10 @@ class ReachSet(unittest.TestCase):
         R = Z.reduce_pca()
         self.assertEqual(np.asarray(R.generators).shape, (2, 2))
         np.testing.assert_allclose(np.abs(np.asarray(R.generators)).sum(axis=1), [4.0, 2.0], atol=1e-12)
+        # order 2: at most 2 n generators stay as they are
+        self.assertEqual(np.asarray(Z.reduce_pca(order=2).generators).shape, (3, 2))
+        with self.assertRaises(cora.errors.WrongValue):
+            Z.reduce_pca(order=0)
 
 
 # -----------------------------------------  AUXILIARY  ------------------------------------------ #

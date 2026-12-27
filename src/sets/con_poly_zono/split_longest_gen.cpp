@@ -34,6 +34,8 @@
 
 #include <algorithm>
 #include <cstddef>
+#include <cstdint>
+#include <optional>
 #include <utility>
 #include <vector>
 
@@ -117,15 +119,15 @@ std::size_t aux_longest_factor(const Exponents &E, const std::vector<bool> &alon
 
 // ===========================================  MAIN  =========================================== //
 
-std::pair<ConPolyZono, ConPolyZono> ConPolyZono::split_longest_gen() const {
+std::optional<int64_t> ConPolyZono::longest_gen_factor() const {
     // check inputs
     InputChecks checks;
 
     // 1. the exponents
     const Exponents &E = exponents();
-    // 2. no factor: nothing to split
+    // 2. no factor
     if (ids().empty()) {
-        return {*this, *this};
+        return std::nullopt;
     }
     // 3. the lone linear columns, which count only if every column is one
     const std::vector<bool> alone = aux_alone_columns(E, ids().size());
@@ -135,8 +137,18 @@ std::pair<ConPolyZono, ConPolyZono> ConPolyZono::split_longest_gen() const {
     const std::vector<double> len = aux_squared_lengths(E, generators().data(), std::size_t(dim()));
     // 6. the factor with the largest measure
     const std::size_t best = aux_longest_factor(E, alone, all, len, ids().size());
-    // 7. split along it
-    return split_dep_factor(ids()[best]);
+    // 7. its identifier
+    return ids()[best];
+}
+
+std::pair<ConPolyZono, ConPolyZono> ConPolyZono::split_longest_gen() const {
+    // check inputs
+    InputChecks checks;
+
+    // 1. the factor of the longest generators
+    const std::optional<int64_t> factor = longest_gen_factor();
+    // 2. split along it; without one there is nothing to split
+    return factor ? split_dep_factor(*factor) : std::pair<ConPolyZono, ConPolyZono>{*this, *this};
 }
 
 } // namespace cora::sets

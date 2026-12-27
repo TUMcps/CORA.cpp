@@ -154,6 +154,9 @@ py::object aux_is_intersecting(const ZonoBundle &Z, const py::object &S, const s
 
 /// ZonoBundle `linear_map` for Python.
 auto aux_linear_map(const ZonoBundle &Z, const py::object &M) {
+    if (py::isinstance<Interval>(M)) {
+        return Z.linear_map(py::cast<Interval>(M));
+    }
     return Z.linear_map(tensor_of(M, "the matrix"));
 }
 
@@ -172,7 +175,7 @@ auto aux_plus(const ZonoBundle &Z, const py::object &S) {
 }
 
 /// ZonoBundle `reduce` for Python.
-auto aux_reduce(const ZonoBundle &Z, int order, const std::string &method) {
+auto aux_reduce(const ZonoBundle &Z, double order, const std::string &method) {
     return Z.reduce(order, method);
 }
 
@@ -240,7 +243,7 @@ void bind_zono_bundle(py::module_ &m) {
              py::arg("tol") = py::none(), docs::ZonoBundle_is_intersecting_ZonoBundle_string_Tol)
         .def("isequal", &ZonoBundle::isequal, py::arg("S"), py::arg("tol") = py::none(),
              docs::ZonoBundle_isequal)
-        .def("linear_map", &aux_linear_map, py::arg("M"), docs::ZonoBundle_linear_map)
+        .def("linear_map", &aux_linear_map, py::arg("M"), docs::ZonoBundle_linear_map_Tensor)
         .def_static("origin", &ZonoBundle::origin, py::arg("n"), docs::ZonoBundle_origin)
         .def("plus", &aux_plus, py::arg("S"), docs::ZonoBundle_plus_Tensor)
         .def(

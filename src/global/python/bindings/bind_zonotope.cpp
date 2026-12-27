@@ -241,6 +241,11 @@ auto aux_linear_map(const Zonotope &Z, const py::object &M) {
     return Z.linear_map(tensor_of(M, "the matrix"));
 }
 
+/// Zonotope `split_bundle` for Python.
+auto aux_split_bundle(const Zonotope &Z, const py::object &dir) {
+    return Z.split_bundle(tensor_of(dir, "the direction"));
+}
+
 /// Zonotope `mink_diff` for Python.
 auto aux_mink_diff(const Zonotope &Z, const py::object &S2,
                    const std::optional<std::string> &method) {
@@ -350,6 +355,11 @@ auto aux_zonotope_norm_minimizer(const Zonotope &Z, const py::object &p) {
 // ===========================================  MAIN  =========================================== //
 
 void bind_zonotope(py::module_ &m) {
+    py::class_<AdaptiveReduction>(m, "AdaptiveReduction", docs::AdaptiveReduction)
+        .def_readonly("zonotope", &AdaptiveReduction::zonotope, docs::AdaptiveReduction_zonotope)
+        .def_readonly("error", &AdaptiveReduction::error, docs::AdaptiveReduction_error)
+        .def_readonly("reduced", &AdaptiveReduction::reduced, docs::AdaptiveReduction_reduced);
+
     py::class_<Zonotope, ContSet> cls(m, "Zonotope", docs::Zonotope);
 
 
@@ -392,7 +402,7 @@ void bind_zonotope(py::module_ &m) {
         .def("ellipsoid", &Zonotope::ellipsoid, py::arg("method") = "outer:norm_bnd",
              docs::Zonotope_ellipsoid)
         .def("poly_zonotope", &Zonotope::poly_zonotope, docs::Zonotope_poly_zonotope)
-        .def("polytope", &Zonotope::polytope, docs::Zonotope_polytope);
+        .def("polytope", &Zonotope::polytope, py::arg("method") = "exact", docs::Zonotope_polytope);
 
 
     // Operations ----------------------------------------------------------------------------------
@@ -487,11 +497,11 @@ void bind_zonotope(py::module_ &m) {
         .def("reduce", py::overload_cast<int>(&Zonotope::reduce, py::const_), py::arg("order") = 1,
              docs::Zonotope_reduce_int)
         .def("reduce",
-             py::overload_cast<const std::string &, int, std::optional<int>, std::optional<int>,
+             py::overload_cast<const std::string &, double, std::optional<int>, std::optional<int>,
                                int>(&Zonotope::reduce, py::const_),
              py::arg("method"), py::arg("order") = 1, py::arg("filter_length1") = py::none(),
              py::arg("filter_length2") = py::none(), py::arg("option") = 1,
-             docs::Zonotope_reduce_string_int_optionalint_optionalint_int)
+             docs::Zonotope_reduce_string_double_optionalint_optionalint_int)
         .def("reduce_combastel", &Zonotope::reduce_combastel, py::arg("order") = 1,
              docs::Zonotope_reduce_combastel)
         .def("reduce_idx", &Zonotope::reduce_idx, py::arg("idx"), docs::Zonotope_reduce_idx)
@@ -530,7 +540,9 @@ void bind_zonotope(py::module_ &m) {
              docs::Zonotope_reduce_scale_hausdorff)
         .def("reduce_adaptive", &Zonotope::reduce_adaptive, py::arg("diag_percent"),
              docs::Zonotope_reduce_adaptive)
-        .def("reduce_pca", &Zonotope::reduce_pca, docs::Zonotope_reduce_pca)
+        .def("reduce_adaptive_report", &Zonotope::reduce_adaptive_report, py::arg("diag_percent"),
+             docs::Zonotope_reduce_adaptive_report)
+        .def("reduce_pca", &Zonotope::reduce_pca, py::arg("order") = 1, docs::Zonotope_reduce_pca)
         .def("reduce_under_approx", &Zonotope::reduce_under_approx, py::arg("method"),
              py::arg("order"), docs::Zonotope_reduce_under_approx)
         .def("representsa", &Zonotope::representsa, py::arg("type"), py::arg("tol") = py::none(),
@@ -547,6 +559,8 @@ void bind_zonotope(py::module_ &m) {
              docs::Zonotope_split_Tensor_double)
         .def("split", &aux_split_along, py::arg("orig_dir"), py::arg("aux_dir"),
              docs::Zonotope_split_Tensor_Tensor)
+        .def("split_bundle", &aux_split_bundle, py::arg("dir"), docs::Zonotope_split_bundle)
+        .def("facet_generators", &Zonotope::facet_generators, docs::Zonotope_facet_generators)
         .def("split_first_gen", &Zonotope::split_first_gen, docs::Zonotope_split_first_gen)
         .def("split_longest_gen", &Zonotope::split_longest_gen, docs::Zonotope_split_longest_gen)
         .def_static("stack", &Zonotope::stack, py::arg("zonotopes"), docs::Zonotope_stack)

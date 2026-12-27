@@ -4,10 +4,11 @@
 // axis-aligned one); the others are replaced by the box that encloses them. The result contains the
 // zonotope and has at most order * n generators (n the dimension). A batch reduces member by
 // member. With a method, the reduction of that name: "girard", "pca", "combastel", "methA",
-// "methB", "methC", "methF", "redistribute", "cluster", "scott", "valero" or "scale" (see the
-// reduce_<name> functions; a prefix "approxdep_" is ignored). The methods that take other
-// arguments or give other results are called by name: reduce_idx, reduce_meth_e, reduce_adaptive,
-// reduce_scale_hausdorff and reduce_min_sub. A method does not reduce a batch.
+// "methB", "methC", "methF", "redistribute", "cluster", "scott", "valero", "scale" or
+// "scaleHausdorff" (see the reduce_<name> functions; a prefix "approxdep_" is ignored), "adaptive"
+// with a share of the box instead of the order, or a method of reduce_min_sub. The methods that
+// take other arguments or give several zonotopes are functions: reduce_idx and reduce_meth_e. A
+// method does not reduce a batch.
 //
 // Syntax:
 //           Zred = Z.reduce();
@@ -20,10 +21,12 @@
 //
 // Inputs:
 //           Z - a zonotope of dimension n
-//           order - the largest number of generators per dimension, at least 1; optional, default 1
+//           order - the largest number of generators per dimension, at least 1; optional, default
+//             1; for the method "adaptive" the share of the norm of the box that the Hausdorff
+//             distance may reach (diag_percent of reduce_adaptive)
 //           method - the reduction method; optional, default "girard"; "approxdep_" is ignored:
 //             "girard" (default)  Girard's method, the one of reduce(order)
-//             "pca"               the box in the principal axes
+//             "pca"               all but n (order - 1) generators as a box in principal axes
 //             "combastel"         the shortest generators become a box
 //             "methA"             the box of the n generators of least volume
 //             "methB"             as methA among the filter_length1 longest
@@ -34,6 +37,15 @@
 //             "scott"             the cheapest generators in volume are merged
 //             "valero"            the shortest generators are absorbed in n independent ones
 //             "scale"             Girard's template scaled by a linear program
+//             "scaleHausdorff"    the same for the least Hausdorff distance
+//             "adaptive"          as many generators boxed as the share `order` allows
+//             "minVolume"         generators removed one by one and the others rescaled for the
+//                                 least volume
+//             "VSF"               the same by the volume scaling factor
+//             "TSF"               the same by the total scaling factor
+//             "shortestGenVol"    the shortest generator goes, the least volume
+//             "shortestGenTSF"    the shortest generator goes, the least total scaling
+//             "scalingDet"        the same by the determinants
 //           filter_length1 - the length of the first filter (methB, methC); optional
 //           filter_length2 - the length of the second filter (methC); optional
 //           option - the cluster method (cluster), only 1 is supported; optional, default 1
@@ -77,6 +89,7 @@
 #include "sets/zonotope/private/priv.h"
 
 #include <algorithm>
+#include <cmath>
 #include <cstdint>
 #include <iterator>
 #include <optional>
@@ -111,7 +124,13 @@ std::string aux_bare_name(const std::string &method) {
     return method.compare(0, prefix.size(), prefix) == 0 ? method.substr(prefix.size()) : method;
 }
 
-/// The reduction of the zonotope by the method of that name.
+/// The names of the methods of reduce_min_sub.
+bool aux_is_min_sub(const std::string &name) {
+    return name == "minVolume" || name == "VSF" || name == "TSF" || name == "shortestGenVol" ||
+           name == "shortestGenTSF" || name == "scalingDet";
+}
+
+/// The reduction of the zonotope by the method of that name with a whole number as the order.
 Zonotope aux_reduce_by_name(const Zonotope &Z, const std::string &name, int order,
                             std::optional<int> filter_length1, std::optional<int> filter_length2,
                             int option) {
@@ -120,7 +139,7 @@ Zonotope aux_reduce_by_name(const Zonotope &Z, const std::string &name, int orde
         return Z.reduce(order);
     }
     if (name == "pca") {
-        return Z.reduce_pca();
+        return Z.reduce_pca(order);
     }
     if (name == "combastel") {
         return Z.reduce_combastel(order);
@@ -150,20 +169,41 @@ Zonotope aux_reduce_by_name(const Zonotope &Z, const std::string &name, int orde
     if (name == "valero") {
         return Z.reduce_valero(order);
     }
+    if (name == "scaleHausdorff") {
+        return Z.reduce_scale_hausdorff(order).first;
+    }
     return Z.reduce_scale(order);
 }
 
-/// Raises if the name is no reduction method.
+/// Raises if the name is no reduction method, or one that a string cannot call.
 void aux_check_name(const std::string &name) {
-    static const char *const known[] = {"girard",  "pca",   "combastel", "methA",
-                                        "methB",   "methC", "methF",     "redistribute",
-                                        "cluster", "scott", "valero",    "scale"};
-    if (std::none_of(std::begin(known), std::end(known),
-                     [&](const char *k) { return name == k; })) {
+    if (name == "idx" || name == "methE") {
+        CORA_FAIL(Error::wrong_value, "the method '" + name + "' has other arguments: use " +
+                                          (name == "idx" ? "reduce_idx" : "reduce_meth_e"));
+    }
+    if (name == "constOpt" || name == "sadraddini" || name == "adaptive-penven") {
+        CORA_FAIL(Error::not_supported, "the reduction method '" + name +
+                                            "' is not ported; use 'scale' or 'scaleHausdorff'");
+    }
+    static const char *const known[] = {"girard", "pca",   "combastel",      "methA",   "methB",
+                                        "methC",  "methF", "redistribute",   "cluster", "scott",
+                                        "valero", "scale", "scaleHausdorff", "adaptive"};
+    if (!aux_is_min_sub(name) && std::none_of(std::begin(known), std::end(known),
+                                              [&](const char *k) { return name == k; })) {
         CORA_FAIL(Error::wrong_value,
                   "unknown reduction method '" + name +
                       "'; use girard, pca, combastel, methA, methB, methC, methF, redistribute, "
-                      "cluster, scott, valero or scale");
+                      "cluster, scott, valero, scale, scaleHausdorff, adaptive, minVolume, VSF, "
+                      "TSF, shortestGenVol, shortestGenTSF or scalingDet");
+    }
+}
+
+/// Raises if the order is no whole number of generators per dimension.
+void aux_check_order(const std::string &name, double order) {
+    const bool whole = order >= 1 && order == std::floor(order) && order <= 1e9;
+    if (name != "adaptive" && !aux_is_min_sub(name) && !whole) {
+        CORA_FAIL(Error::wrong_value,
+                  "the zonotope order must be a whole number >= 1, got " + std::to_string(order));
     }
 }
 
@@ -198,17 +238,28 @@ Zonotope Zonotope::reduce(int order) const {
                   Z.generators().reshape({h, cols, rows}).matrix_transpose());
 }
 
-Zonotope Zonotope::reduce(const std::string &method, int order, std::optional<int> filter_length1,
-                          std::optional<int> filter_length2, int option) const {
+Zonotope Zonotope::reduce(const std::string &method, double order,
+                          std::optional<int> filter_length1, std::optional<int> filter_length2,
+                          int option) const {
     // check inputs
     InputChecks checks;
     if (checks.on()) {
         aux_check_name(aux_bare_name(method));
+        aux_check_order(aux_bare_name(method), order);
     }
 
-    // 1. the method of that name
-    return aux_reduce_by_name(*this, aux_bare_name(method), order, filter_length1, filter_length2,
-                              option);
+    // 1. the name without the prefix
+    const std::string name = aux_bare_name(method);
+    // 2. a share of the box instead of an order
+    if (name == "adaptive") {
+        return reduce_adaptive(order);
+    }
+    // 3. generators removed one by one, to an order that may be a fraction
+    if (aux_is_min_sub(name)) {
+        return reduce_min_sub(name, order).first;
+    }
+    // 4. the method of that name
+    return aux_reduce_by_name(*this, name, int(order), filter_length1, filter_length2, option);
 }
 
 Set Zonotope::reduce_impl(int order) const { return reduce(order); }

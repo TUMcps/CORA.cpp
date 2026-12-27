@@ -49,15 +49,6 @@ ConPolyZono priv_set(const Tensor &c, const Tensor &G, const Tensor &GI, Exponen
             std::move(cons)};
 }
 
-Tensor priv_block_rows(const Tensor &A, const Tensor &B) {
-    // 1. the sizes (h1, n1) of A and (h2, n2) of B
-    const int64_t h1 = A.shape()[0], n1 = A.shape()[1], h2 = B.shape()[0], n2 = B.shape()[1];
-    // 2. the top rows: A with zeros on the right
-    const Tensor top = Tensor::concat({A, A.zeros_like({h1, n2})}, 1);
-    // 3. the top rows above the bottom rows: zeros with B
-    return Tensor::concat({top, Tensor::concat({A.zeros_like({h2, n1}), B}, 1)}, 0);
-}
-
 Zonotope priv_box_zonotope(const Interval &I) {
     // 1. the center (inf + sup) / 2
     const Tensor c = (I.inf() + I.sup()) * 0.5;

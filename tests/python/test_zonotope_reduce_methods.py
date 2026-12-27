@@ -78,7 +78,7 @@ class Reductions(unittest.TestCase):
                     R = Z.reduce(name, order)
                     self.assertTrue(holds(Z, R, self.rng), f"{name}, n = {n}, order {order}")
                     np.testing.assert_allclose(R.center, Z.center, atol=1e-12)
-                    bound = n if name in ("pca", "methF") else order * n
+                    bound = n if name == "methF" else order * n
                     self.assertLessEqual(R.generators.shape[0], bound, name)
 
     def test_methods_by_name_are_the_methods(self):

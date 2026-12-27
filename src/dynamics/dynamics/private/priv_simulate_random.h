@@ -44,13 +44,6 @@ using ReachWithStep = std::function<ReachSet<>(const ReachProblem<> &problem, do
 /// N points of a set as rows (N, n): extreme points (on the boundary) or points inside it.
 Tensor priv_set_points(const sets::Set &S, int64_t N, bool extreme, Rng &rng);
 
-/// N normal draws inside a set as rows (N, n), with the covariance of its enclosing ellipsoid over
-/// the p_conf quantile of the chi-squared distribution; draws outside are drawn again.
-Tensor priv_gaussian_points(const sets::Set &S, int64_t N, double p_conf, Rng &rng);
-
-/// The quantile of the chi-squared distribution with k degrees of freedom at probability p.
-double priv_chi2_quantile(double p, int64_t k);
-
 /// The runs from x0 (N, n) through the pieces of equal length over t_final, piece b with the
 /// constant inputs inputs[b] (N, m; none without input), each starting where the last one ended.
 Trajectory priv_join_pieces(const Tensor &x0, const std::vector<std::optional<Tensor>> &inputs,

@@ -244,6 +244,9 @@ class PolyZonotope : public ContSet {
     /// The Cartesian product with a zonotope: its generators are independent.
     PolyZonotope cart_prod(const Zonotope &Z) const;
 
+    /// The Cartesian product with a polynomial zonotope: the factors of S get new identifiers.
+    PolyZonotope cart_prod(const PolyZonotope &S) const;
+
     /// The set without the constant and zero generators and the factors that no generator uses.
     /// The only method is "all" (the default); tol is checked and unused.
     PolyZonotope compact(const std::optional<std::string> &method = std::nullopt,
@@ -487,6 +490,9 @@ class PolyZonotope : public ContSet {
 
     /// The halves along the factor of the largest exponent in the longest dependent generator.
     std::pair<PolyZonotope, PolyZonotope> split_longest_gen() const;
+
+    /// The identifier of the factor that split_longest_gen halves.
+    int64_t longest_gen_factor() const;
 
     /// The sets one below the other, in pairs, over shared factors: equal identifiers
     /// stay one factor, so independent sets need different ones; cart_prod puts them side by side.

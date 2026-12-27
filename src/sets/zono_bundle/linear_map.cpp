@@ -1,14 +1,16 @@
 // linear_map - the image of a zonotope bundle under a matrix
 //
 // Every member is mapped on its own: an enclosure of the image of the intersection, exact when the
-// matrix is injective.
+// matrix is injective. An interval matrix maps every member by Zonotope::linear_map.
 //
 // Syntax:
 //           R = bundle.linear_map(M);
+//           R = bundle.linear_map(I);
 //
 // Inputs:
 //           bundle - a zonotope bundle of dimension n
 //           M - a matrix (..., k, n); Error::dimension_mismatch if it has not n columns
+//           I - an interval matrix: an Interval with bounds (k, n)
 //
 // Outputs:
 //           R - the bundle of the images of the members, of dimension k
@@ -32,6 +34,7 @@
 #include "cora/global/error.h"
 #include "cora/global/settings.h"
 #include "cora/global/tensor/tensor.h"
+#include "cora/sets/interval/interval.h"
 #include "cora/sets/set.h"
 #include "cora/sets/zono_bundle/zono_bundle.h"
 #include "cora/sets/zonotope/zonotope.h"
@@ -47,8 +50,9 @@ namespace cora::sets {
 
 namespace {
 
-/// Every member mapped by M.
-ZonoBundle aux_mapped(const std::vector<Zonotope> &members, const Tensor &M) {
+/// Every member mapped by the matrix or the interval matrix M.
+template <class Matrix>
+ZonoBundle aux_mapped(const std::vector<Zonotope> &members, const Matrix &M) {
     std::vector<Zonotope> mapped;
     mapped.reserve(members.size());
     for (const Zonotope &Z : members) {
@@ -83,6 +87,11 @@ ZonoBundle ZonoBundle::linear_map(const Tensor &M) const {
     }
 
     // 1. the map applies to every member
+    return aux_mapped(Z_, M);
+}
+
+ZonoBundle ZonoBundle::linear_map(const Interval &M) const {
+    // 1. the map applies to every member, which checks the matrix
     return aux_mapped(Z_, M);
 }
 

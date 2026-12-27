@@ -1,15 +1,18 @@
-// cart_prod - the Cartesian product of a polynomial zonotope with a zonotope
+// cart_prod - the Cartesian product of a polynomial zonotope with another set
 //
 // The centers stack, the dependent generators get zero columns for the new coordinates, and the
 // generators of the zonotope become independent generators, on the block diagonal below those of
-// the polynomial zonotope. The factors and exponents stay.
+// the polynomial zonotope. The factors and exponents stay. Of a polynomial zonotope pZ2 both blocks
+// stand on the diagonal, and its factors get new identifiers, as the sets are independent.
 //
 // Syntax:
 //           S = pZ.cart_prod(Z);
+//           S = pZ.cart_prod(pZ2);
 //
 // Inputs:
 //           pZ - a polynomial zonotope of dimension n
 //           Z - a zonotope of dimension n2, not a batch
+//           pZ2 - a polynomial zonotope of dimension n2
 //
 // Outputs:
 //           S - the product, exact, of dimension n + n2: center (n + n2), dependent generators (h,
@@ -32,11 +35,18 @@
 
 #include "cora/global/error.h"
 #include "cora/global/settings.h"
+#include "cora/global/tensor/tensor.h"
 #include "cora/sets/poly_zonotope/poly_zonotope.h"
 #include "cora/sets/zonotope/zonotope.h"
+#include "global/blocks.h"
+#include "sets/poly_zonotope/private/priv.h"
 
+#include <algorithm>
 #include <cstdint>
+#include <iterator>
 #include <string>
+#include <utility>
+#include <vector>
 
 
 namespace cora::sets {
@@ -57,6 +67,22 @@ void aux_check_inputs(const Zonotope &Z) {
 
 
 // ===========================================  MAIN  =========================================== //
+
+PolyZonotope PolyZonotope::cart_prod(const PolyZonotope &S) const {
+    // check inputs
+    InputChecks checks;
+
+    // 1. the factors of S get new identifiers
+    std::vector<int64_t> id = id_;
+    std::ranges::copy(fresh_ids(int64_t(S.id_.size())), std::back_inserter(id));
+    // 2. the blocks side by side
+    return {Tensor::concat({c_, S.c_}, -1),
+            diagonal_blocks(G_, S.G_),
+            diagonal_blocks(GI_, S.GI_),
+            priv_block_exponents(E_, int64_t(id_.size()), S.E_, int64_t(S.id_.size())),
+            std::move(id),
+            detail::Normalized{}};
+}
 
 PolyZonotope PolyZonotope::cart_prod(const Zonotope &Z) const {
     // check inputs

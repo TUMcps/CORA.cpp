@@ -34,6 +34,7 @@
 #include "cora/global/settings.h"
 #include "cora/global/tensor/tensor.h"
 #include "cora/sets/con_poly_zono/con_poly_zono.h"
+#include "global/blocks.h"
 #include "sets/con_poly_zono/private/priv.h"
 #include "sets/poly_zonotope/private/priv.h"
 
@@ -69,8 +70,8 @@ ConPolyZono ConPolyZono::cart_prod(const ConPolyZono &S) const {
     // 1. the number of factors of each set
     const int64_t p1 = int64_t(ids().size()), p2 = int64_t(S.ids().size());
     // 2. the product: the blocks side by side, the constraints of both
-    return priv_set(Tensor::concat({c(), S.c()}, 0), priv_block_rows(generators(), S.generators()),
-                    priv_block_rows(independent_generators(), S.independent_generators()),
+    return priv_set(Tensor::concat({c(), S.c()}, 0), diagonal_blocks(generators(), S.generators()),
+                    diagonal_blocks(independent_generators(), S.independent_generators()),
                     priv_block_exponents(exponents(), p1, S.exponents(), p2),
                     cons_.cart_prod(S.cons_));
 }

@@ -26,8 +26,10 @@
 // Last update:   02-December-2026
 // Reviewed:      ---
 
+// CORA authors: Matthias Althoff
 // CORA.cpp only: a member of NonlinearSys, split from nonlinear_sys.cpp
 // CORA.cpp: coracpp/nonlinearSys/derivative_evaluation
+// CORA: contDynamics/@nonlinearSys/getfcn.m
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 

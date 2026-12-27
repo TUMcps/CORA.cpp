@@ -49,8 +49,8 @@ struct Range {
     /// An empty range.
     Range() = default;
 
-    /// The range from the lower bound lo to the upper bound hi.
-    Range(Tensor lo, Tensor hi) : lo(std::move(lo)), hi(std::move(hi)) {}
+    /// The range from the lower to the upper bound.
+    Range(Tensor lower, Tensor upper) : lo(std::move(lower)), hi(std::move(upper)) {}
     /// The point range [p, p].
     explicit Range(const Tensor &p) : lo(p), hi(p) {}
 
@@ -296,6 +296,10 @@ Expr acosh(const Expr &a);
 
 /// The inverse hyperbolic tangent of an expression.
 Expr atanh(const Expr &a);
+
+/// Whether two lists of expressions describe the same functions: the same trees, else the same
+/// values at random points; tol is that of the constants and the values.
+bool isequal(const std::vector<Expr> &f, const std::vector<Expr> &g, double tol);
 
 /// f with variable i replaced by values[i]; the operations rebuilt, so constants fold again.
 Expr substitute(const Expr &f, const std::vector<Expr> &values);

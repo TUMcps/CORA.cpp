@@ -111,6 +111,14 @@ auto aux_vertex_matrices(const Polytope &P) { return matrix(P.vertex_matrices())
 /// Polytope `matrix` for Python.
 auto aux_matrix(const Array &W) { return Polytope::matrix(tensor_of(W, "the vertex matrices")); }
 
+/// Polytope `linear_map` for Python.
+auto aux_linear_map(const Polytope &P, const py::object &M) {
+    if (py::isinstance<Interval>(M)) {
+        return P.linear_map(py::cast<Interval>(M));
+    }
+    return P.linear_map(tensor_of(M, "the matrix"));
+}
+
 /// Polytope `matmul_right` for Python.
 auto aux_matmul_right(const Polytope &P, const Array &N) {
     return P.matmul_right(tensor_of(N, "the matrix"));
@@ -268,7 +276,8 @@ void bind_polytope(py::module_ &m) {
 
     // Construction --------------------------------------------------------------------------------
 
-    cls.def(py::init<const Zonotope &>(), py::arg("Z"), docs::Polytope_Polytope_Zonotope)
+    cls.def(py::init<const Zonotope &, const std::string &>(), py::arg("Z"),
+            py::arg("method") = "exact", docs::Polytope_Polytope_Zonotope_string)
         .def(py::init<const ConZonotope &>(), py::arg("cz"), docs::Polytope_Polytope_ConZonotope)
         .def(py::init<const ZonoBundle &>(), py::arg("zB"), docs::Polytope_Polytope_ZonoBundle)
         .def(py::init<const Capsule &, const std::string &>(), py::arg("C"),
@@ -312,6 +321,7 @@ void bind_polytope(py::module_ &m) {
 
     cls.def("vertex_matrices", &aux_vertex_matrices, docs::Polytope_vertex_matrices)
         .def("stacked", &Polytope::stacked, docs::Polytope_stacked)
+        .def("linear_map", &aux_linear_map, py::arg("M"), docs::Polytope_linear_map_Tensor)
         .def("matmul", &Polytope::matmul, py::arg("Q"), docs::Polytope_matmul)
         .def("matmul_right", &aux_matmul_right, py::arg("N"), docs::Polytope_matmul_right)
         .def("interval_matrix", &Polytope::interval_matrix, docs::Polytope_interval_matrix)

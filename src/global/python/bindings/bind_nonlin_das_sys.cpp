@@ -15,6 +15,7 @@
 #include "cora/dynamics/dynamics/cont_dynamics.h"
 #include "cora/dynamics/dynamics/dynamics.h"
 #include "cora/dynamics/nonlin_das_sys/algorithms/dae_reach.h"
+#include "cora/global/error.h"
 #include "cora/global/expr.h"
 #include "global/python/bindings/bindings.h"
 
@@ -78,6 +79,35 @@ auto aux_nonlin_da_sys_simulate(const NonlinDASys &sys, const py::object &x0,
                         alg::RungeKutta4{.time_step = time_step, .max_step = max_step});
 }
 
+/// The inputs of the points x: none are m = 0 values per point.
+Tensor aux_inputs(const py::object &u, const Tensor &x) {
+    if (!u.is_none()) {
+        return point_of(u, "the input");
+    }
+    Shape shape = x.shape();
+    shape.back() = 0;
+    return x.zeros_like(shape);
+}
+
+/// NonlinDASys `dynamics` for Python: f(x, y, u), with the arguments of ContDynamics first.
+auto aux_nonlin_da_sys_dynamics(const NonlinDASys &sys, const py::object &x, const py::object &u,
+                                const py::object &y) {
+    if (y.is_none()) {
+        CORA_FAIL(Error::wrong_value, "f(x, y, u) needs the algebraic variables y");
+    }
+    const Tensor states = point_of(x, "the states");
+    return values(
+        sys.dynamics(states, point_of(y, "the algebraic variables"), aux_inputs(u, states)));
+}
+
+/// NonlinDASys `constraints` for Python: g(x, y, u).
+auto aux_nonlin_da_sys_constraints(const NonlinDASys &sys, const py::object &x, const py::object &y,
+                                   const py::object &u) {
+    const Tensor states = point_of(x, "the states");
+    return values(
+        sys.constraints(states, point_of(y, "the algebraic variables"), aux_inputs(u, states)));
+}
+
 } // namespace
 
 
@@ -92,6 +122,10 @@ void bind_nonlin_das_sys(py::module_ &m) {
              py::arg("inputs") = 0, py::arg("constraints") = 1, docs::NonlinDASys_NonlinDASys)
         .def_property_readonly("constraint_dim", &NonlinDASys::constraint_dim,
                                docs::NonlinDASys_constraint_dim)
+        .def("dynamics", &aux_nonlin_da_sys_dynamics, py::arg("x"), py::arg("u") = py::none(),
+             py::arg("y") = py::none(), docs::NonlinDASys_dynamics)
+        .def("constraints", &aux_nonlin_da_sys_constraints, py::arg("x"), py::arg("y"),
+             py::arg("u") = py::none(), docs::NonlinDASys_constraints)
         .def("consistent_initial_state", &aux_nonlin_da_sys_consistent_initial_state, py::arg("x0"),
              py::arg("y0"), py::arg("u0") = py::list(), docs::NonlinDASys_consistent_initial_state)
         .def("steady_state", &aux_nonlin_da_sys_steady_state, py::arg("x0"), py::arg("y0"),

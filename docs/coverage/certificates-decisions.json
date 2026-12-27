@@ -3116,6 +3116,7 @@
   ]
  },
  "row_limits": {
+  "contSet/zonotope/priv_reducePCA": "order 1 (the default); a higher order keeps the generators that CORA.cpp selects beside the certified box of the others, and their sum is not compared",
   "coracpp/neuralNetwork/verify_relu_bab": "without slope steps at the root (relu_bab_alpha_iterations 0, as in every preset), or with a slot for every neuron: the oracle does not take these steps with fewer slots",
   "coracpp/hybridAutomaton/reach_sound": "the sets, and `verified` of reachSound and reachSoundNonlinear for halfspace safe sets, unsafe sets and invariants; runs into a final location are not followed; with check_flow on (linear flows), the runs that stay a positive time before they jump; not the reach over polynomial zonotopes (reachSoundPoly); a safe set on a bundle is decided by CORA.cpp's own linear program, not by the certified one",
   "contDynamics/linParamSys/priv_inputSolution": "at constant parameters a matrix zonotope A with one generator (the dependent series of several has no theorem); at time-varying parameters any A with intermediate_terms up to taylor_terms",

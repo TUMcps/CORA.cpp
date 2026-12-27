@@ -14,6 +14,7 @@
 //           ok = spec.check(R, {t0, t1});
 //           ok = spec.check(reach_set);
 //           ok = spec.check(reach_set, tol);
+//           ok = spec.check(trajectory);
 //           ok = spec.check_points(points);
 //           ok = spec.check_points(points, times);
 //
@@ -25,6 +26,8 @@
 //           reach_set - a ReachSet of sets; its time_interval sets if it has any, else its
 //             time_point sets
 //           tol - tolerance of the time comparisons, nonnegative; default: the repository tolerance
+//           trajectory - trajectories with states x of the dimension of the set: every point of
+//             every run, one without a point in the window is a violation
 //           points - the points (N, n), one per row
 //           times - the time of each point: none, one for all, or one per point (N); a timed
 //             specification needs them
@@ -46,6 +49,7 @@
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/dynamics/dynamics/cont_dynamics.h"
+#include "cora/dynamics/trajectory/trajectory.h"
 #include "cora/global/error.h"
 #include "cora/global/linprog.h"
 #include "cora/global/settings.h"
@@ -61,6 +65,7 @@
 #include "sets/cont_set/private/priv_check_finite.h"
 #include "sets/polytope/private/priv.h"
 #include "specification/private/priv_polytope_of.h"
+#include "specification/private/priv_runs.h"
 
 #include <algorithm>
 #include <cmath>
@@ -89,12 +94,6 @@ bool aux_overlap(const TimeSpan &a, const TimeSpan &b, double tol) {
 /// Whether the instant t lies in the window, up to tol.
 bool aux_contains(const TimeSpan &window, double t, double tol) {
     return window.first - tol <= t && t <= window.second + tol;
-}
-
-/// The time of step j of a reach set: stored with the step, else j times the time step.
-template <class S>
-double aux_step_time(const ReachSet<S> &R, std::size_t j) {
-    return R.time.empty() ? static_cast<double>(j) * R.time_step : R.time[j];
 }
 
 
@@ -170,13 +169,21 @@ Tensor aux_point(const Tensor &points, const std::vector<double> &data, std::siz
     return Tensor::like(points, row, {n});
 }
 
-/// Whether every set satisfies the specification, ok(set, window) deciding for one.
+/// Whether a point of the run lies in the window, if there is one: a window outside a run is a
+/// violation, as for a reach set.
+bool aux_reaches_window(const Run &run, const std::optional<TimeSpan> &window) {
+    const double tol = resolve_tol(std::nullopt);
+    return !window || std::any_of(run.times.begin(), run.times.end(),
+                                  [&](double t) { return aux_contains(*window, t, tol); });
+}
+
 /// Whether the K sets of R reach the time t.
 template <class S>
 bool aux_reaches(const ReachSet<S> &R, std::size_t K, double t, double tol) {
-    return K > 0 && t <= aux_step_time(R, !R.time_interval.empty() ? K : K - 1) + tol;
+    return K > 0 && t <= priv_step_time(R, !R.time_interval.empty() ? K : K - 1) + tol;
 }
 
+/// Whether every set satisfies the specification, ok(set, window) deciding for one.
 template <class S, class F>
 bool aux_all_hold(const std::vector<S> &sets, const F &ok) {
     // a reach set without a set says nothing
@@ -199,7 +206,7 @@ bool aux_window_holds(const ReachSet<S> &R, const std::vector<S> &sets, const Ti
                       double tol, const F &ok) {
     const bool intervals = !R.time_interval.empty();
     const std::size_t K = sets.size();
-    const auto time_at = [&](std::size_t j) { return aux_step_time(R, j); };
+    const auto time_at = [&](std::size_t j) { return priv_step_time(R, j); };
     if (K == 0 || !aux_overlap(window, {time_at(0), time_at(intervals ? K : K - 1)}, tol)) {
         return false;
     }
@@ -274,6 +281,13 @@ Polytope aux_polytope_of(const std::optional<sets::Set> &set) {
         CORA_FAIL(Error::not_supported, std::string("only a set specification has a points form"));
     }
     return priv_polytope_of(*set);
+}
+
+/// Raises if a trajectory has no states.
+void aux_check_inputs(const Trajectory &trajectory) {
+    if (!trajectory.x()) {
+        CORA_FAIL(Error::wrong_value, "the trajectory has no states x to check");
+    }
 }
 
 /// Raises if the time window [t0, t1] has t0 > t1.
@@ -360,6 +374,21 @@ bool Specification::check_points(const Tensor &points, const std::vector<double>
     }
     // 6. all satisfy it
     return true;
+}
+
+bool Specification::check(const Trajectory &trajectory) const {
+    // check inputs
+    InputChecks checks;
+    if (checks.on()) {
+        aux_check_inputs(trajectory);
+    }
+
+    // 1. the runs
+    const std::vector<Run> runs = priv_runs(*trajectory.x(), trajectory.t());
+    // 2. each has a point in the window, and every such point satisfies it
+    return std::all_of(runs.begin(), runs.end(), [&](const Run &run) {
+        return aux_reaches_window(run, time_) && check_points(run.points, run.times);
+    });
 }
 
 template <class S>

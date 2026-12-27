@@ -139,10 +139,6 @@ Tensor priv_nonzero_generators(const Tensor &G);
 /// n * order of them.
 std::pair<Tensor, Tensor> priv_picked_generators(const Tensor &G, int order);
 
-/// The zonotope Z (not a batch) reduced to the order by the principal axes: the generators that
-/// priv_picked_generators keeps, and the box of the others in their principal axes.
-Zonotope priv_reduce_pca(const Zonotope &Z, int order);
-
 /// The result of priv_scale_lp: the scale of every template generator, the distance and the matrix
 /// T (ny x nx, row-major) with Gx = Gy T and row sums of |T| at most the scales. The solver's word.
 struct ScaleResult {
@@ -297,6 +293,9 @@ Zonotope priv_tensor_multiplication(const Zonotope &Z, const Tensor &M,
 /// The unit normals of the facets of a full-dimensional zonotope as rows (k, n), in the
 /// order of the first half of the halfspaces; a single zonotope without zero generators.
 Tensor priv_zonotope_facet_normals(const Zonotope &Z);
+
+/// The n - 1 generators (0-based) behind each of these normals, as one flat list.
+std::vector<int64_t> priv_zonotope_facet_columns(const Zonotope &Z);
 
 /// The inverse of A (n x n, by rows) by Gauss-Jordan elimination without pivoting, rounded and
 /// not checked.

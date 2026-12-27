@@ -47,6 +47,13 @@ inline Tensor identity_block(const Tensor &like, int64_t k) {
     return like.eye_like(k).broadcast_to(shape);
 }
 
+/// The matrices A (h1, n1) and B (h2, n2) on the diagonal of a matrix (h1 + h2, n1 + n2), +0
+/// elsewhere.
+inline Tensor diagonal_blocks(const Tensor &A, const Tensor &B) {
+    const Tensor top = Tensor::concat({A, A.zeros_like({A.size(0), B.size(1)})}, 1);
+    return Tensor::concat({top, Tensor::concat({A.zeros_like({B.size(0), A.size(1)}), B}, 1)}, 0);
+}
+
 /// The columns of A (..., p, m) at the positions of `columns` kept, the others dropped.
 inline Tensor select_columns(const Tensor &A, const std::vector<int64_t> &columns) {
     if (columns.empty()) {

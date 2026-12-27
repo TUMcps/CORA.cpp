@@ -162,6 +162,14 @@ class Polygon : public ContSet {
     /// The convex hulls of every pair of pieces, one of each.
     Polygon linear_combination(const Polygon &S) const;
 
+    /// The points x with x + S inside the polygon, see mink_diff.cpp.
+    Polygon mink_diff(const Polygon &S) const;
+
+    /// The polygon shifted by -p.
+    Polygon mink_diff(const Tensor &p) const;
+
+    using ContSet::mink_diff;
+
     /// The Minkowski sum with a polygon (every pair of pieces, all vertex sums) or a point (2).
     Polygon plus(const Polygon &S) const;
 
@@ -199,6 +207,7 @@ class Polygon : public ContSet {
     int64_t dim_impl() const override { return 2; }
     Tensor center_impl() const override;
     Tensor support_function_impl(const Tensor &d) const override;
+    SupportVector support_vector_impl(const Tensor &d) const override;
     Set linear_map_impl(const Tensor &M) const override;
     Set translate_impl(const Tensor &v) const override;
     Interval interval_impl() const override;
@@ -208,6 +217,19 @@ class Polygon : public ContSet {
                                 Rng &rng) const override;
     Tensor rand_point_all_impl() const override;
     Set project_impl(const std::vector<int64_t> &dims) const override;
+
+    /// lift and project_high_dim: only into the plane, see lift.cpp.
+    Set lift_impl(int64_t N, const std::vector<int64_t> &proj) const override;
+    Set project_high_dim_impl(int64_t N, const std::vector<int64_t> &proj) const override;
+
+    /// compact's methods.
+    std::optional<std::vector<std::string>> compact_methods_impl() const override;
+
+    /// compact of the polygon.
+    Set compact_impl(const std::optional<std::string> &method, Tol tol) const override;
+
+    /// mink_diff by a set, as a polygon.
+    Set mink_diff_impl(const ContSet &S2, const std::optional<std::string> &method) const override;
     Tensor vertices_impl() const override;
     bool representsa_impl(const std::string &type, Tol tol) const override {
         return representsa(type, tol);

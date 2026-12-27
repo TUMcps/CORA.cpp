@@ -220,6 +220,12 @@ Tensor priv_zonotope_facet_normals(const Zonotope &Z) {
     return aux_normals(G, crosses, H.n, H.n - 1);
 }
 
+std::vector<int64_t> priv_zonotope_facet_columns(const Zonotope &Z) {
+    // 1. the generators of every normal, in the order of the normals
+    const HostZonotope H = priv_host_zonotope(Z);
+    return aux_nonzero_crosses(H, H.n - 1).columns;
+}
+
 
 // Shared with intersect_strip ---------------------------------------------------------------------
 

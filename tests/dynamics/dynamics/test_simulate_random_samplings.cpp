@@ -31,10 +31,11 @@
 #include "cora/sets/cont_set/cont_set.h"
 #include "cora/sets/ellipsoid/ellipsoid.h"
 #include "cora/sets/interval/interval.h"
+#include "cora/sets/poly_zonotope/poly_zonotope.h"
 #include "cora/sets/polytope/polytope.h"
 #include "cora/sets/set.h"
 #include "cora/sets/zonotope/zonotope.h"
-#include "dynamics/dynamics/private/priv_simulate_random.h"
+#include "sets/cont_set/private/priv_chi2_quantile.h"
 #include "testing.h"
 
 #include <cmath>
@@ -208,18 +209,18 @@ void gaussian_draws(const std::string &b) {
           b + ": the start points lie in the ellipsoid");
     cora::Rng rng(32);
     const Interval box(test::vec({-1.0, 2.0}), test::vec({1.0, 3.0}));
-    check(all_in(box, priv::priv_gaussian_points(Set(box), 100, 0.5, rng)),
+    check(all_in(box, Set(box)->rand_point_gaussian(100, 0.5, rng)),
           b + ": the draws in an interval lie in it");
     // a point repeats itself
     const Zonotope point(Tensor({1.0, 2.0}), Tensor({{0.0, 0.0}}));
-    check(test::close(priv::priv_gaussian_points(Set(point), 3, 0.8, rng),
+    check(test::close(Set(point)->rand_point_gaussian(3, 0.8, rng),
                       Tensor({{1.0, 2.0}, {1.0, 2.0}, {1.0, 2.0}}), 0.0),
           b + ": a point repeats");
     // the values of scipy.stats.chi2.ppf (as MATLAB's chi2inv; MATLAB is not installed here)
-    check(std::abs(priv::priv_chi2_quantile(0.8, 2) - 3.218875824868201) < 1e-12 &&
-              std::abs(priv::priv_chi2_quantile(0.95, 1) - 3.841458820694124) < 1e-12 &&
-              std::abs(priv::priv_chi2_quantile(0.7, 5) - 6.0644299841549) < 1e-12 &&
-              std::abs(priv::priv_chi2_quantile(0.01, 30) - 14.953456528455435) < 1e-11,
+    check(std::abs(sets::priv_chi2_quantile(0.8, 2) - 3.218875824868201) < 1e-12 &&
+              std::abs(sets::priv_chi2_quantile(0.95, 1) - 3.841458820694124) < 1e-12 &&
+              std::abs(sets::priv_chi2_quantile(0.7, 5) - 6.0644299841549) < 1e-12 &&
+              std::abs(sets::priv_chi2_quantile(0.01, 30) - 14.953456528455435) < 1e-11,
           b + ": the chi-squared quantile is chi2inv");
 }
 
@@ -293,11 +294,12 @@ void by_name_and_refusals() {
                      Tensor({1.0, 1.0, 1.0, 1.0}));
     check(test::raises(
               [&] {
-                  rotation().simulate_random({.initial_set = Set(P), .t_final = 0.5},
-                                             alg::RandomGaussian{}, 4, rng);
+                  rotation().simulate_random(
+                      {.initial_set = Set(PolyZonotope(Zonotope(P))), .t_final = 0.5},
+                      alg::RandomGaussian{}, 4, rng);
               },
               Error::not_supported),
-          "normal draws in a polytope are refused");
+          "normal draws in a polynomial zonotope are refused");
     check(test::raises(
               [&] {
                   rotation().simulate_random({.initial_set = Set(P), .t_final = 0.5},

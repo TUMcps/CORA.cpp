@@ -56,7 +56,7 @@ int main() {
     const ZonoBundle zono_bundle = test::two_zonotopes();
     check(test::raises([&] { zono_bundle.rand_point(-1, "standard", rng); }, Error::wrong_value),
           "rand_point: a negative number");
-    check(test::raises([&] { zono_bundle.rand_point(2, "uniform", rng); }, Error::wrong_value),
+    check(test::raises([&] { zono_bundle.rand_point(2, "other", rng); }, Error::wrong_value),
           "rand_point: another type");
     // without a generator the points are those of a fresh Rng(kSeed)
     Rng fresh(kSeed);

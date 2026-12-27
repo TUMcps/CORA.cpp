@@ -86,7 +86,8 @@ int main() {
     });
     const ConZonotope a(vec({0.0}), Tensor({{1.0}}));
     check(test::raises([&] { a.reduce(0); }, Error::wrong_value), "reduce: order < 1");
-    check(test::raises([&] { a.reduce(1, "pca"); }, Error::not_supported), "reduce: other methods");
+    check(test::raises([&] { a.reduce(1, "sadraddini"); }, Error::not_supported),
+          "reduce: other methods");
     ChecksScope off(false);
     check(a.reduce(1).dim() == 1, "reduce: the same with the checks off");
     return test::finish("con_zonotope reduce");

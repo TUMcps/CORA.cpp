@@ -167,6 +167,9 @@ class LevelSet : public detail::DimensionSet {
         return is_intersecting(S, tol);
     }
 
+    /// Whether the constraints are equal up to tol, see the file isequal.cpp.
+    bool isequal(const LevelSet &other, Tol tol = std::nullopt) const;
+
     /// Whether the set is the kind `type`: "levelSet" always, "probZonotope" never, "emptySet" and
     /// "fullspace" by the interval evaluation of f over R^n, where true is certain and false says
     /// nothing. Other types are Error::not_supported; tol is checked and unused.
@@ -185,6 +188,12 @@ class LevelSet : public detail::DimensionSet {
   protected:
     // Implementation of detail::DimensionSet ------------------------------------------------------
 
+    /// compact's method: "all".
+    std::optional<std::vector<std::string>> compact_methods_impl() const override;
+
+    /// compact of the level set.
+    Set compact_impl(const std::optional<std::string> &method, Tol tol) const override;
+
     Tensor center_impl() const override;
     Tensor support_function_impl(const Tensor &d) const override;
     Interval interval_impl() const override;
@@ -197,6 +206,9 @@ class LevelSet : public detail::DimensionSet {
     Record record_impl() const override;
     Mask contains_points_impl(const Tensor &p, const std::string &method, Tol tol) const override;
     Set lift_impl(int64_t N, const std::vector<int64_t> &proj) const override;
+
+    /// The level set without a redundant constraint (compact).
+    LevelSet compacted(double tol) const;
 };
 
 } // namespace cora::sets

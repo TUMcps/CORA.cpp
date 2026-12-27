@@ -71,6 +71,8 @@
 
 namespace cora::sets {
 
+class Taylm;
+
 class Capsule;
 class ConPolyZono;
 class Ellipsoid;
@@ -112,9 +114,6 @@ class Interval : public ContSet {
     /// The rank of the elements (1 for an interval, 2 for an interval matrix), their shape and the
     /// batch shape.
     int64_t elem_rank() const noexcept { return elem_rank_; }
-
-    /// The shape of one element: (n) for vectors, (r, c) for matrices.
-    Shape elem_shape() const;
 
     /// The shape of the batch of intervals, () for one interval.
     Shape batch_shape() const;
@@ -164,11 +163,18 @@ class Interval : public ContSet {
     /// The inverse hyperbolic cosine of the interval, as an enclosing interval.
     Interval acosh() const;
 
+    /// The coordinates as affine models (Taylm::affine), see affine.cpp.
+    std::vector<Taylm> affine() const;
+
     /// The arcsine of the interval, as an enclosing interval.
     Interval asin() const;
 
     /// The inverse hyperbolic sine of the interval, as an enclosing interval.
     Interval asinh() const;
+
+    /// A copy with the entries at the indices replaced by the values, see assign.cpp.
+    Interval assign(const std::vector<int64_t> &indices, const Interval &values,
+                    int axis = -1) const;
 
     /// The arctangent of the interval, as an enclosing interval.
     Interval atan() const;
@@ -247,6 +253,9 @@ class Interval : public ContSet {
     /// The interval divided by a number d: the hull of the quotients of the bounds. d = 0 gives
     /// (-Inf, Inf); Error::out_of_domain if a quotient is NaN.
     Interval divide(double d) const;
+
+    /// The shape of one element: (n) for vectors, (r, c) for matrices.
+    Shape elem_shape() const;
 
     /// The empty interval of n dimensions: bounds (n), flagged empty.
     static Interval empty(int64_t n);
@@ -341,6 +350,9 @@ class Interval : public ContSet {
         return is_intersecting(p, tol);
     }
 
+    /// Whether the elements are a single entry (MATLAB's isscalar of the bounds).
+    bool is_scalar() const;
+
     /// Whether the intervals have the same bounds, up to tol as within_tol; infinite bounds must
     /// agree exactly. Intervals of different shape are not equal. A point p is the interval [p, p].
     /// A mask of the batch shape (two empty members are equal). tol default: repository tolerance.
@@ -360,6 +372,9 @@ class Interval : public ContSet {
 
     /// The Kronecker product of a matrix A and an interval.
     static Interval kron(const Tensor &A, const Interval &I);
+
+    /// The largest size of the elements, 0 if one is 0 (MATLAB's length).
+    int64_t length() const;
 
     /// Whether this interval lies strictly in I2 (I < I2): inf2 < inf and sup < sup2.
     bool less(const Interval &I2) const;
@@ -483,8 +498,8 @@ class Interval : public ContSet {
     using ContSet::rand_point;
 
     /// num_samples random points (..., num_samples, n) or matrices (..., num_samples, r, c):
-    /// "standard" uniform between the bounds; "extreme" different vertices, and once all are drawn
-    /// points of the boundary; of a matrix every entry at a bound.
+    /// "standard" or "uniform" between the bounds; "extreme" different vertices, then points of the
+    /// boundary, of a matrix every entry at a bound; "gaussian" of a single vector interval.
     Tensor rand_point(int64_t num_samples, const std::string &type, Rng &rng) const;
 
     /// The entrywise quotient: an interval over numbers, numbers over an interval, or an interval
@@ -504,6 +519,9 @@ class Interval : public ContSet {
     /// "emptySet", "fullspace", "interval", "zonotope", "capsule", ... ; for a batch whether all
     /// members are. tol default: the repository tolerance. Not a returned set: convert instead.
     bool representsa(const std::string &type, Tol tol = std::nullopt) const;
+
+    /// The entries of the bounds as a vector or matrix of the shape, row-major.
+    Interval reshape(const Shape &shape) const;
 
     /// The bounds rounded to digits decimals; type
     /// "significant" is refused (Error::not_supported).
@@ -536,6 +554,9 @@ class Interval : public ContSet {
 
     /// The upper bound.
     Tensor supremum() const;
+
+    /// The entries (rows, columns) at the indices, see take.cpp.
+    Interval take(const std::vector<int64_t> &indices, int axis = -1) const;
 
     /// The image under tan: [tan(inf), tan(sup)] where the interval is narrower than pi and does
     /// not reach past a pole, else (-Inf, Inf).
@@ -597,6 +618,7 @@ class Interval : public ContSet {
     int64_t dim_impl() const override { return inf_.size(-elem_rank_); }
     Tensor center_impl() const override;
     Tensor support_function_impl(const Tensor &d) const override;
+    SupportVector support_vector_impl(const Tensor &d) const override;
     Interval interval_impl() const override { return *this; }
     Tensor rand_point_impl(int64_t num_samples, Rng &rng) const override;
     Tensor rand_point_type_impl(int64_t num_samples, const std::string &type,
@@ -639,6 +661,7 @@ class Interval : public ContSet {
 
     // the empty interval and the operators build results of the private parts
     friend Interval priv_empty(const Interval &like);
+    friend Interval priv_join(const std::vector<Interval> &Is, int dim);
     friend Interval operator+(const Interval &I, const Tensor &v);
     friend Interval operator+(const Interval &I, double s);
     friend Interval operator*(double s, const Interval &I);

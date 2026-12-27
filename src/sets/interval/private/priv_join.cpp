@@ -32,6 +32,7 @@
 
 #include "sets/interval/private/priv_join.h"
 #include "cora/global/tensor/tensor.h"
+#include "cora/sets/empty_mask.h"
 #include "cora/sets/interval/interval.h"
 
 #include <cstdint>
@@ -44,10 +45,12 @@ namespace cora::sets {
 
 namespace {
 
-/// The bounds of the intervals as matrices, and whether all are intervals, none a matrix.
+/// The bounds of the intervals as matrices, whether all are intervals, none a matrix, and the
+/// members where one of them is empty.
 struct Bounds {
     std::vector<Tensor> inf, sup;
     bool boxes = true;
+    EmptyMask empty;
 };
 
 Bounds aux_bounds(const std::vector<Interval> &Is) {
@@ -56,6 +59,7 @@ Bounds aux_bounds(const std::vector<Interval> &Is) {
         parts.inf.push_back(priv_matrix_bounds(I, false));
         parts.sup.push_back(priv_matrix_bounds(I, true));
         parts.boxes = parts.boxes && I.elem_rank() == 1;
+        parts.empty = parts.empty.either(I.empty_mask());
     }
     return parts;
 }
@@ -105,10 +109,10 @@ Interval priv_join(const std::vector<Interval> &Is, int dim) {
     Tensor lo = Tensor::concat(parts.inf, axis), hi = Tensor::concat(parts.sup, axis);
     // 5. intervals stacked are an interval
     if (parts.boxes && dim == 1) {
-        return {lo.squeeze(-1), hi.squeeze(-1)};
+        return {lo.squeeze(-1), hi.squeeze(-1), 1, parts.empty};
     }
     // 6. anything else is an interval matrix
-    return Interval::matrix(std::move(lo), std::move(hi));
+    return {std::move(lo), std::move(hi), 2, parts.empty};
 }
 
 } // namespace cora::sets

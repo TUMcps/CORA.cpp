@@ -40,8 +40,10 @@
 #include "cora/dynamics/hybrid_automaton/input_bind.h"
 #include "cora/dynamics/nonlinear_sys/nonlinear_sys.h"
 #include "cora/dynamics/nonlinear_sys_dt/nonlinear_sys_dt.h"
+#include "cora/global/display.h"
 #include "cora/global/expr.h"
 #include "cora/global/tensor/tensor.h"
+#include "cora/global/tensor/tolerance.h"
 #include "cora/sets/cont_set/cont_set.h"
 #include "cora/sets/zonotope/zonotope.h"
 
@@ -51,6 +53,8 @@
 #include <vector>
 
 namespace cora::dynamics {
+
+class LinearReset; // linear_reset.h
 
 /// A nonlinear reset x+ = f(x, u) of a transition.
 class NonlinearReset {
@@ -87,7 +91,19 @@ class NonlinearReset {
     int64_t input_dim() const noexcept { return m_; }
 
 
+    // Operators -----------------------------------------------------------------------------------
+
+    /// isequal at the default tolerance.
+    bool operator==(const NonlinearReset &other) const { return isequal(other); }
+
+    /// The negation of operator==.
+    bool operator!=(const NonlinearReset &other) const { return !isequal(other); }
+
+
     // Operations ----------------------------------------------------------------------------------
+
+    /// The record of display, repr and to_json, see the file display.cpp.
+    Record record() const;
 
     /// The images f(x, u) of the points x (..., n), with the inputs u (..., m) or one (m).
     Tensor evaluate(const Tensor &x, const std::optional<Tensor> &u = std::nullopt) const;
@@ -97,6 +113,12 @@ class NonlinearReset {
     sets::Zonotope evaluate(const sets::ContSet &X,
                             const std::optional<sets::Zonotope> &U = std::nullopt) const;
 
+    /// Whether the two are equal up to tol (the default tolerance), see the file isequal.cpp.
+    bool isequal(const NonlinearReset &other, Tol tol = std::nullopt) const;
+
+    /// The same against a linear reset, as functions.
+    bool isequal(const LinearReset &other, Tol tol = std::nullopt) const;
+
     /// The Jacobians of f at the point x (n) and the input u (m): x holds df/dx, u holds df/du.
     Jacobians jacobian(const Tensor &x, const std::optional<Tensor> &u = std::nullopt) const;
 
@@ -105,14 +127,14 @@ class NonlinearReset {
     NonlinearReset lift(int64_t N, int64_t M, const std::vector<int64_t> &state_bind,
                         const std::vector<int64_t> &input_bind, bool identity) const;
 
-    /// The sum of the resets of one shape, the identity added on the states id_states.
-    static NonlinearReset synchronize(const std::vector<NonlinearReset> &resets,
-                                      const std::vector<int64_t> &id_states = {});
-
     /// The reset with the local inputs bound: outputs[k] the outputs of component k on the joint
     /// state (variables 0..N-1), input_binds[i] the binds of component i's inputs.
     NonlinearReset resolve(const std::vector<std::vector<tensor::Expr>> &outputs,
                            const std::vector<std::vector<InputBind>> &input_binds) const;
+
+    /// The sum of the resets of one shape, the identity added on the states id_states.
+    static NonlinearReset synchronize(const std::vector<NonlinearReset> &resets,
+                                      const std::vector<int64_t> &id_states = {});
 };
 
 } // namespace cora::dynamics
