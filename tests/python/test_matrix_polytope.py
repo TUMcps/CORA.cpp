@@ -80,20 +80,24 @@ class MatrixPolytope(unittest.TestCase):
         # the second summand varies fastest
         self.assertEqual(S.vertex_matrices().shape, (4, 2, 2))
         np.testing.assert_allclose(S.vertex_matrices()[1], W[0] + W[1])
-        # products of the vertices of two sets
+        # the operators of two sets
         P = self.A @ self.A
         np.testing.assert_allclose(P.vertex_matrices()[1], W[0] @ W[1])
-        # matmul is @, and a polytope of vectors is no summand
+        # matmul is @
         np.testing.assert_allclose(self.A.matmul(self.A).vertex_matrices(), P.vertex_matrices())
+        # a polytope of vectors is no summand
         with self.assertRaises(cora.CORAError):
             self.A + Polytope(np.array([[1.0, 2.0]]))
 
+    # a polytope of vectors behaves as before
     def test_vectors_unchanged(self):
+        # maps of a vector polytope from both sides
         P = Polytope(np.array([[1.0, 2.0], [3.0, 4.0]]))
         M = np.array([[1.0, 1.0], [0.0, 1.0]])
         np.testing.assert_allclose((P @ M).V, P.V @ M)
         np.testing.assert_allclose((M @ P).V, P.V @ M.T)
 
+    # to the other matrix sets and back
     def test_conversions(self):
         Z = self.A.mat_zonotope()
         self.assertEqual(Z.elem_shape, [2, 2])
@@ -105,6 +109,7 @@ class MatrixPolytope(unittest.TestCase):
         box = Interval.matrix(np.array([[0.0]]), np.array([[1.0]])).mat_polytope()
         np.testing.assert_allclose(box.vertex_matrices(), [[[0]], [[1]]])
 
+    # powers and exponentials
     def test_exponential(self):
         np.testing.assert_allclose(
             mat_exp.matrix_power(self.A, 0).vertex_matrices(), [np.eye(2)]

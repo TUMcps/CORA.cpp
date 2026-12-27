@@ -290,6 +290,13 @@ auto aux_vertex_matrices(const Interval &A) {
     return matrices;
 }
 
+/// Interval `rand_point` for Python.
+auto aux_rand_point(const Interval &I, int64_t num_samples, const std::string &type,
+                    std::optional<std::reference_wrapper<cora::Rng>> rng) {
+    cora::Rng fresh(kSeed);
+    return matrix(I.rand_point(num_samples, type, rng ? rng->get() : fresh));
+}
+
 } // namespace
 
 
@@ -331,6 +338,8 @@ void bind_interval(py::module_ &m) {
     // Operations ----------------------------------------------------------------------------------
 
     cls.def("mat_polytope", &Interval::mat_polytope, docs::Interval_mat_polytope)
+        .def("rand_point", &aux_rand_point, py::arg("num_samples") = 1,
+             py::arg("type") = "standard", py::arg("rng") = py::none(), docs::Interval_rand_point)
         .def("abs", &Interval::abs, docs::Interval_abs)
         .def("__abs__", &Interval::abs)
         .def("acos", &Interval::acos, docs::Interval_acos)

@@ -480,6 +480,12 @@ class Interval : public ContSet {
     /// The image under the quadratic map with the matrices Q and a second interval I2.
     Interval quad_map(const Interval &I2, const std::vector<Tensor> &Q) const;
 
+    using ContSet::rand_point;
+
+    /// num_samples random points (..., num_samples, n) or matrices (..., num_samples, r, c):
+    /// "standard" uniform between the bounds, "extreme" every entry at a bound (matrices only).
+    Tensor rand_point(int64_t num_samples, const std::string &type, Rng &rng) const;
+
     /// The entrywise quotient: an interval over numbers, numbers over an interval, or an interval
     /// over an interval (I .* (1 ./ D)). Error::out_of_domain over [0, 0] or a NaN quotient.
     Interval rdivide(const Tensor &denominator) const;

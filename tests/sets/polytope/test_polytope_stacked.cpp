@@ -14,6 +14,7 @@
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
+#include "cora/global/error.h"
 #include "cora/global/plot/figure.h"
 #include "cora/global/plot/plot.h"
 #include "cora/global/rng.h"

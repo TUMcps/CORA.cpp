@@ -1,5 +1,6 @@
 // mat_polytope - an interval matrix as the matrix polytope of its corners
 //
+// plot(fig, I.mat_polytope()) draws an interval matrix, its entries stacked column by column.
 // The corner matrices of the interval matrix, without repetition (Interval::vertex_matrices); at
 // most 20 entries.
 //
@@ -21,6 +22,7 @@
 
 // CORA authors: Matthias Althoff, Tobias Ladner
 // CORA: matrixSet/@intervalMatrix/matPolytope.m
+// CORA: matrixSet/@intervalMatrix/plot.m
 // CORALean: ContSet/Conversion/Float/Operations/Interval_to_MatPolytope.lean
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //

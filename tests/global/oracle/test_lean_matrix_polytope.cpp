@@ -20,6 +20,8 @@
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
+#include "cora/global/oracle/interval_matrix.h"
+#include "cora/global/oracle/tensor.h"
 #include "cora/global/tensor/tensor.h"
 #include "cora/sets/interval/interval.h"
 #include "cora/sets/polytope/polytope.h"
@@ -27,11 +29,9 @@
 #include "oracle_testing.h"
 #include "testing.h"
 
-#include <algorithm>
 #include <cstddef>
 #include <cstdint>
 #include <set>
-#include <utility>
 #include <vector>
 
 using namespace cora;
@@ -46,6 +46,7 @@ namespace {
 /// A random matrix polytope of p vertices (r, c).
 Polytope aux_random(oracle::Random &rnd, int64_t p, int64_t r, int64_t c) {
     std::vector<Tensor> vertices;
+    vertices.reserve(std::size_t(p));
     for (int64_t k = 0; k < p; ++k) {
         vertices.push_back(rnd.matrix(r, c));
     }

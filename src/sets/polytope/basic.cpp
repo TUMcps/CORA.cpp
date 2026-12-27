@@ -12,7 +12,6 @@
 #include "cora/sets/polytope/polytope.h"
 
 #include <cmath>
-#include <cstdint>
 #include <string>
 
 namespace cora::sets {

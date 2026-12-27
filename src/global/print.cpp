@@ -28,6 +28,7 @@
 // CORA: global/functions/verbose/print/printStruct.m
 // CORA: global/functions/verbose/print/printInterval.m
 // CORA: contSet/@contSet/printSet.m
+// CORA: matrixSet/@matrixSet/printSet.m
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 

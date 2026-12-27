@@ -7,6 +7,8 @@
 
 // CORA authors: Mark Wetzlinger
 // CORA: matrixSet/@intervalMatrix/dim.m
+// CORA: matrixSet/@intervalMatrix/size.m
+// CORA: matrixSet/@intervalMatrix/isempty.m
 // CORA: contSet/@interval/dim.m
 // PROPERTY: matrixSet/@intervalMatrix/dim.m
 
