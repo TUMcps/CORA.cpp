@@ -91,6 +91,7 @@ PYBIND11_MODULE(_cora, m) {
     bind_prob_zonotope(m);
     bind_nonlin_das_sys(m);
     bind_lin_param_sys(m);
+    bind_nonlin_param_sys(m);
     bind_neural_network(m);
     bind_train(m);
 #ifdef CORACPP_PYTHON_TORCH // NOLINT(backend): reinforcement learning needs torch tensors

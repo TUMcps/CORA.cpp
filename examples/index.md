@@ -38,6 +38,7 @@ Each line: the file, then its summary. `cora.mcp` serves this list (the tool `ex
 - [python/example_neural_network_train_05_gpu.py](python/example_neural_network_train_05_gpu.py): training on the GPU
 - [python/example_neural_network_verify_01.py](python/example_neural_network_verify_01.py): certify a classifier against perturbations of its input
 - [python/example_nonlinear_arx_01.py](python/example_nonlinear_arx_01.py): a nonlinear ARX model: identified from data, its reachable outputs
+- [python/example_nonlinear_param_01.py](python/example_nonlinear_param_01.py): reachability of a nonlinear system with an uncertain parameter
 - [python/example_nonlinear_reach_01_van_der_pol.py](python/example_nonlinear_reach_01_van_der_pol.py): reachability of the van der Pol oscillator
 - [python/example_nonlinear_sys_dt_conform_01.py](python/example_nonlinear_sys_dt_conform_01.py): conformance synthesis of a pendulum, with outliers
 - [python/example_nonlinear_sys_dt_identify_01.py](python/example_nonlinear_sys_dt_identify_01.py): identification of nonlinear systems, discrete and continuous
@@ -80,6 +81,7 @@ Each line: the file, then its summary. `cora.mcp` serves this list (the tool `ex
 - [cpp/example_neural_network_train_05_gpu.cpp](cpp/example_neural_network_train_05_gpu.cpp): training on the GPU
 - [cpp/example_neural_network_verify_01.cpp](cpp/example_neural_network_verify_01.cpp): a set of inputs propagated through a ReLU network
 - [cpp/example_nonlinear_arx_01.cpp](cpp/example_nonlinear_arx_01.cpp): a nonlinear ARX model: identified from data, its reachable outputs
+- [cpp/example_nonlinear_param_01.cpp](cpp/example_nonlinear_param_01.cpp): reachability of a nonlinear system with an uncertain parameter
 - [cpp/example_nonlinear_reach_01_van_der_pol.cpp](cpp/example_nonlinear_reach_01_van_der_pol.cpp): reachability of the van der Pol oscillator
 - [cpp/example_nonlinear_sys_dt_conform_01.cpp](cpp/example_nonlinear_sys_dt_conform_01.cpp): conformance synthesis of a pendulum, with outliers
 - [cpp/example_nonlinear_sys_dt_identify_01.cpp](cpp/example_nonlinear_sys_dt_identify_01.cpp): identification of nonlinear systems

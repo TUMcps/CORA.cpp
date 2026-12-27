@@ -1575,3 +1575,16 @@ the members have oracle ops and bit-exact tests of their own. A zoo is `{"T": mo
 | `zoo.plus`, `zoo.minus`, `zoo.times`, `zoo.rdivide` | `Zoo.plus`, `Zoo.minus`, `Zoo.times`, `Zoo.rdivide` (`Basic.lean`, `Plus.lean`) | `Z1`, `Z2` | `Z` |
 | `zoo.uminus` | `Zoo.uminus` (`Basic.lean`) | `Z` | `Z` |
 | `zoo.interval` | `Zoo.interval` (`Basic.lean`; the model by the bounds of its monomials, "taylm(int)") | `Z` | `I` |
+
+## Systems with parameters and algebraic variables (PR "port/classes")
+
+CORA.cpp's `NonlinParamSys::reach` with `alg::Linearization` runs `NonlinearSys::reach` on the system with the
+parameters as states, as CORALean's proven `NonlinParamSys.reachFloat`: its sets are checked bit for bit against the
+lifted `NonlinearSys` (`test_nonlin_param_sys_reach.cpp`), whose steps have oracle ops. An op of its own would check
+the lift too. CORALean has the adaptive reach of `NonlinDASys` over the reals only.
+
+| op (proposed) | CORALean definition | request fields | reply |
+|---|---|---|---|
+| `nonlinParamSys.reach` | `NonlinParamSys.reachFloat` (`ContDynamics/NonlinParamSys/Operations/ReachFloat.lean`) | those of `nonlinearSys.reach`, the dynamics over `x`, `u`, `p`, and `P` (a zonotope) | those of `nonlinearSys.reach` |
+| `nonlinParamSys.linearize` | `NonlinParamSys.linearizeFloat` (`LinearizeFloat.lean`) | the dynamics, `R`, `U`, `P`, `timeStep` | the point, the value and the Jacobians |
+| `nonlinDASys.outputSet` | `NonlinDASys.OutputFloatModel.outputSetLinearFloat` (`OutputSetLinearFloat.lean`) | the output equation, `R`, `R_y`, `U` | `Y` |

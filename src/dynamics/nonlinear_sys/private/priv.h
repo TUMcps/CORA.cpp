@@ -104,12 +104,17 @@ AbstractionError priv_abstrerr_lin(const NonlinearSys &sys, const sets::Zonotope
 
 // The steps ---------------------------------------------------------------------------------------
 
-/// The loop of CORA's linReach that every algorithm shares: the error is guessed as 1.1 times
-/// `error`, error_over(R_guess) computes the error over the set that the guess allows (R_guess is
-/// the solution of the guess), and while it exceeds the guess somewhere it becomes the guess.
+/// The solution over a step of size dt from 0 for an error in a set around the origin, whose sets
+/// live on one block of the state; `taylor` must outlive it.
+std::function<sets::Zonotope(const sets::Zonotope &V)>
+priv_guess_solution(const LinearSys &sys, TaylorLinSys &taylor, double dt, int eta);
+
+/// The loop of CORA's linReach that every algorithm shares: 1.1 times `error` is the first guess,
+/// solution(V) what an error in V adds to the step, error_over(R_guess) the error over the set
+/// that a guess allows; while it exceeds the guess somewhere, it becomes the guess.
 AbstractionError
-priv_error_loop(const Linearized &lin, TaylorLinSys &taylor, const Tensor &error, double dt,
-                int eta,
+priv_error_loop(const Tensor &error,
+                const std::function<sets::Zonotope(const sets::Zonotope &V)> &solution,
                 const std::function<AbstractionError(const sets::Zonotope &R_guess)> &error_over);
 
 /// What the steps "lin" and "poly" from a polynomial zonotope share (CORA's linReach before the
@@ -193,6 +198,18 @@ std::vector<Tensor> priv_column_entries(const Tensor &column);
 /// Hessians H (row-major (i, j, k)) and the largest |z - z*| per coordinate dz, as a column (r, 1).
 Tensor priv_second_order_remainder(const std::vector<std::optional<tensor::Range>> &H,
                                    const std::vector<Tensor> &dz, int64_t r);
+
+/// The error of order 3 of an equation g(x, u) with r components over the set R of the states and
+/// the inputs U (none: no inputs), about the point (x*, u*): half the Hessian at the point over the
+/// set, and the third derivatives over its box.
+sets::Zonotope priv_output_error_third_order(const NonlinearSys &g, const Tensor &x_star,
+                                             const Tensor &u_star, const sets::Zonotope &R,
+                                             const std::optional<sets::Zonotope> &U);
+
+/// The set {g(x, u) | x in R, u in U} of an equation g of r components: its linearization at the
+/// centers and the remainder of the tensor order 2 or 3.
+sets::Zonotope priv_equation_set(const NonlinearSys &g, const sets::Zonotope &R,
+                                 const std::optional<sets::Zonotope> &U, int tensor_order);
 
 /// The box joined with the origin, which is the linearization point in coordinates relative to it:
 /// the region of a Lagrange remainder must contain the point it expands at (CORALean's repair).

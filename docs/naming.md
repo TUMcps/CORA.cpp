@@ -246,6 +246,12 @@ changed, and the reasons are listed below.
 | `linearSys(A, B, c, C, D, k, E, F)` | `LinearSys(A, B, c, C, D, k, E, F)`; three arguments are `LinearSys(A, B, C)` | `cora.dynamics.LinearSys(A, B, C, c=c, D=D, k=k, E=E, F=F)` |
 | `nonlinearSys(f)` | `NonlinearSys(f, n)` | `cora.dynamics.NonlinearSys(f, n)` |
 | `linParamSys(A, B, c, 'constParam')`, `'varParam'` | `LinParamSys(A, B, c, ParamType::constant)`, `ParamType::varying` | `cora.dynamics.LinParamSys(A, B, c, type="constant")`, `"varying"` |
+| `initReach_inputDependence(sys, Rinit, params, options)`, `errorSolution(sys, options, V)` (linParamSys) | `sys.init_reach_input_dependence(R_init, U, u_const, alg)`, `sys.error_solution(V, alg)` | `sys.init_reach_input_dependence(R_init, U, u_const, time_step=h, ...)`, `sys.error_solution(V, time_step=h, ...)` |
+| `getfcn(sys, params)` with `params.p` or a sampled matrix | `sys.at(p)` (`LinParamSys`: a `LinearSys`; `NonlinParamSys`: a `NonlinearSys`) | `sys.at(p)` |
+| `nonlinParamSys(f)`, `params.paramInt`, `params.p` | `NonlinParamSys(f, n, m, q)`, `ReachProblem::parameter_set`, `SimulationProblem::parameter` | `cora.dynamics.NonlinParamSys(f, dim=n, params=q, inputs=m)`, `parameter_set`, `parameter` |
+| `options.alg = 'lin'`, `'linRem'` (nonlinParamSys) | `alg::ParamLinearization{}`, `{.linear_remainder = true}` | `alg="param_linearization"`, `linear_remainder=True` |
+| `estimateParameter(sys, traj, options)` | `sys.estimate_parameter(trajectories, alg::ParameterFit{})` | `sys.estimate_parameter(trajectories, multi_step=False)` |
+| `nonlinDASys(f, g, h)`, `outputSet(sys, R, R_y, params, options)` | `NonlinDASys(f, g, n, m, p, h, r)`, `sys.output_set(R, problem, alg)` | `cora.dynamics.NonlinDASys(f, g, ..., h=h, outputs=r)`, `sys.output_set(R, ...)` |
 | `initReach(sys, Rinit, params, options)`, `post(sys, R, params, options)` (linParamSys) | `sys.init_reach(R_init, U, u_trans, alg)`, `sys.post(R, alg)` (`LinParamStep`) | — |
 | `options.intermediateTerms`, `options.compTimePoint` | `alg::LinParamStandard::intermediate_terms`, `comp_time_point` | `intermediate_terms`, `comp_time_point` |
 | `neuralNetwork` | `NeuralNetwork` | `cora.nn.NeuralNetwork` |

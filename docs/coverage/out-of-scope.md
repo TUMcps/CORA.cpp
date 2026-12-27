@@ -49,6 +49,8 @@ coverage tables count them separately; a method that a source tags cannot be lis
 | `contSet/taylm/setName` | names the variable of a model: the variables of a Taylm are positions (`Expr::var(i)` in `get_syms`), not names |
 | `contSet/taylm/subsasgn` | MATLAB indexing into the `taylm` object array: a vector of models is a `std::vector<Taylm>` (a Python list) |
 | `contSet/taylm/subsref` | MATLAB indexing into the `taylm` object array: a vector of models is a `std::vector<Taylm>` (a Python list) |
+| `contDynamics/linParamSys/preReach` | dead code: it calls `priv_mappingMatrix` without its third argument and always fails, and nothing calls it; `init_reach` computes the mappings of the step |
+| `contDynamics/linParamSys/postReach` | dead code: it reads what `preReach` stores, which always fails, and nothing calls it; `post` is the step |
 | `contSet/zoo/subsasgn` | MATLAB indexing into the `zoo` object array: a vector of zoos is a `std::vector<Zoo>` (a Python list) |
 | `contSet/zoo/subsref` | MATLAB indexing into the `zoo` object array: a vector of zoos is a `std::vector<Zoo>` (a Python list) |
 | `contSet/contSet/probZonotope` | the base class's conversion only raises `CORA:noops`: no set class converts to a probabilistic zonotope, and CORA.cpp's `ProbZonotope` is built from a zonotope and generators or a covariance |

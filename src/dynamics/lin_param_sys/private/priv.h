@@ -61,6 +61,10 @@ LinParamInput priv_input_solution(const LinParamSys &sys, const LinParamSeries &
                                   const sets::Zonotope &U, const Tensor &u_trans, double r,
                                   int taylor_terms, int zonotope_order);
 
+/// The input solution of one step of size r for every input v(t) in V, a set in the state space
+/// (CORA's errorSolution).
+sets::Zonotope priv_error_solution(const LinParamSeries &series, const sets::Zonotope &V, double r);
+
 /// The mappings of the step size of alg for the inputs U and u_trans.
 LinParamMappings priv_mappings(const LinParamSys &sys, const sets::Zonotope &U,
                                const Tensor &u_trans, const alg::LinParamStandard &alg);

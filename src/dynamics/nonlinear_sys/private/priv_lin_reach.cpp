@@ -44,6 +44,7 @@
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/dynamics/linear_sys/algorithms/linear_step.h"
+#include "cora/dynamics/linear_sys/linear_sys.h"
 #include "cora/dynamics/nonlinear_sys/algorithms/error_bound.h"
 #include "cora/dynamics/nonlinear_sys/algorithms/linearization.h"
 #include "cora/dynamics/nonlinear_sys/nonlinear_sys.h"
@@ -274,25 +275,29 @@ void priv_check_differentiable(const Zonotope &R, const std::optional<Zonotope> 
 
 // The loop and the step ---------------------------------------------------------------------------
 
+std::function<Zonotope(const Zonotope &V)>
+priv_guess_solution(const LinearSys &sys, TaylorLinSys &taylor, double dt, int eta) {
+    // 1. the solution of the time-varying input, on one block
+    return [&taylor, sys, dt, eta](const Zonotope &V) {
+        return priv_particular_time_varying(sys, taylor, priv_one_block(V.dim()), V, dt, eta)[0];
+    };
+}
+
 // NOLINT(length): the loop of the guess, one call per step
 AbstractionError
-priv_error_loop(const Linearized &lin, TaylorLinSys &taylor, const Tensor &error, double dt,
-                int eta,
+priv_error_loop(const Tensor &error, const std::function<Zonotope(const Zonotope &V)> &solution,
                 const std::function<AbstractionError(const Zonotope &R_guess)> &error_over) {
-    // 1. the sets of the guess live on one block of the state
-    const Blocks blocks = priv_one_block(error.shape()[0]);
-    // 2. the guess is the error of the step before; no error yet, no ratio
+    // 1. the guess is the error of the step before; no error yet, no ratio
     Tensor bound = error;
     std::optional<AbstractionError> err;
     double perf = std::numeric_limits<double>::infinity();
-    // 3. guess 1.1 times the last error, solve it over the step, check the error over that set
+    // 2. guess 1.1 times the last error, solve it over the step, check the error over that set
     while (perf > 1) {
         // a. the guess
         const Tensor applied = bound * 1.1;
         // b. its solution over the step
-        const Zonotope R_guess = priv_particular_time_varying(
-            lin.sys, taylor, blocks, Zonotope(applied.zeros_like().squeeze(-1), applied.diag()), dt,
-            eta)[0];
+        const Zonotope R_guess =
+            solution(Zonotope(applied.zeros_like().squeeze(-1), applied.diag()));
         // c. the error over that set
         err = error_over(R_guess);
         // d. its ratio to the guess
@@ -301,7 +306,7 @@ priv_error_loop(const Linearized &lin, TaylorLinSys &taylor, const Tensor &error
         bound = err->bound;
         priv_check_exploded(bound);
     }
-    // 4. the error that holds
+    // 3. the error that holds
     return *err;
 }
 
@@ -322,7 +327,8 @@ NonlinearStep priv_lin_reach(const NonlinearSys &sys, const Zonotope &R, const T
         priv_centered_inputs(R.center().expand_dims(-1), sys.input_dim(), U);
     // 5. the error: guessed, checked over the set it allows, and enlarged until it holds
     const AbstractionError err = priv_error_loop(
-        lin, step.taylor, error, alg.time_step, alg.taylor_terms, [&](const Zonotope &R_guess) {
+        error, priv_guess_solution(lin.sys, step.taylor, alg.time_step, alg.taylor_terms),
+        [&](const Zonotope &R_guess) {
             return priv_abstrerr_lin(sys, step.time_interval + R_guess, lin, U0, alg);
         });
     // 6. the solution of the error moves both sets

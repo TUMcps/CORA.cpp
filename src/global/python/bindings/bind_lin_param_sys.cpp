@@ -14,7 +14,9 @@
 #include "cora/dynamics/dynamics/cont_dynamics.h"
 #include "cora/dynamics/dynamics/dynamics.h"
 #include "cora/dynamics/lin_param_sys/algorithms/lin_param_reach.h"
+#include "cora/dynamics/lin_param_sys/algorithms/lin_param_standard.h"
 #include "cora/global/error.h"
+#include "cora/global/options.h"
 #include "cora/global/tensor/tensor.h"
 #include "cora/sets/zonotope/zonotope.h"
 #include "global/python/bindings/bindings.h"
@@ -55,6 +57,17 @@ auto aux_type(const LinParamSys &sys) {
     return std::string(sys.type() == ParamType::constant ? "constant" : "varying");
 }
 
+/// The options of LinParamStandard from the keywords.
+auto aux_options(const py::kwargs &kwargs) {
+    py::dict rest;
+    for (const auto &item : kwargs) {
+        rest[item.first] = item.second;
+    }
+    const auto alg = fill_checked(alg::LinParamStandard{}, rest);
+    refuse_leftovers(rest, field_names<alg::LinParamStandard>());
+    return alg;
+}
+
 /// LinParamSys `reach` for Python.
 auto aux_reach(const py::object &self, const py::args &args, const py::kwargs &kwargs) {
     const LinParamSys &sys = py::cast<const LinParamSys &>(self);
@@ -64,6 +77,21 @@ auto aux_reach(const py::object &self, const py::args &args, const py::kwargs &k
             return py::cast(sys.reach(p, a));
         });
 }
+
+/// LinParamSys `init_reach_input_dependence` for Python.
+auto aux_init_reach_input_dependence(const LinParamSys &sys, const Zonotope &R_init,
+                                     const Zonotope &U, const Zonotope &u_const,
+                                     const py::kwargs &kwargs) {
+    return sys.init_reach_input_dependence(R_init, U, u_const, aux_options(kwargs));
+}
+
+/// LinParamSys `error_solution` for Python.
+auto aux_error_solution(const LinParamSys &sys, const Zonotope &V, const py::kwargs &kwargs) {
+    return sys.error_solution(V, aux_options(kwargs));
+}
+
+/// LinParamSys `at` for Python.
+auto aux_at(const LinParamSys &sys, const py::object &p) { return sys.at(point_of(p, "p")); }
 
 } // namespace
 
@@ -86,9 +114,24 @@ void bind_lin_param_sys(py::module_ &m) {
         .def_property_readonly("type", &aux_type, docs::LinParamSys_type);
 
 
+    // Operations ----------------------------------------------------------------------------------
+
+    cls.def("at", &aux_at, py::arg("p"), docs::LinParamSys_at);
+
+
+    // Simulation ----------------------------------------------------------------------------------
+
+    cls.def("simulate", &simulate_parametric<LinParamSys>, docs::Dynamics_simulate)
+        .def("simulate_random", &simulate_random_parametric<LinParamSys>,
+             docs::LinParamSys_simulate_random_ReachProblemSet_int64t_Rng);
+
+
     // Reachability --------------------------------------------------------------------------------
 
-    cls.def("reach", &aux_reach, docs::LinParamSys_reach_ReachProblem_ReachOfLinParamSys);
+    cls.def("error_solution", &aux_error_solution, py::arg("V"), docs::LinParamSys_error_solution)
+        .def("init_reach_input_dependence", &aux_init_reach_input_dependence, py::arg("R_init"),
+             py::arg("U"), py::arg("u_const"), docs::LinParamSys_init_reach_input_dependence)
+        .def("reach", &aux_reach, docs::LinParamSys_reach_ReachProblem_ReachOfLinParamSys);
 }
 
 // NOLINTEND(backend,clones)

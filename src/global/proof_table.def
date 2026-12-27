@@ -6061,8 +6061,20 @@ PROOF_FILE(
     "contDynamics/contDynamics/reach contDynamics/nonlinDASys/initReach contDynamics/"
     "nonlinDASys/post")
 PROOF_FILE(
+    "include/cora/dynamics/nonlin_das_sys/algorithms/dae_linearization_adaptive.h",
+    "contDynamics/nonlinDASys/reach_adaptive")
+PROOF_FILE(
     "include/cora/dynamics/nonlin_das_sys/nonlin_das_sys.h",
     "contDynamics/nonlinDASys/nonlinDASys")
+PROOF_FILE(
+    "include/cora/dynamics/nonlin_param_sys/algorithms/param_linearization.h",
+    "contDynamics/nonlinParamSys/initReach")
+PROOF_FILE(
+    "include/cora/dynamics/nonlin_param_sys/algorithms/parameter_fit.h",
+    "contDynamics/nonlinParamSys/estimateParameter")
+PROOF_FILE(
+    "include/cora/dynamics/nonlin_param_sys/nonlin_param_sys.h",
+    "contDynamics/nonlinParamSys/nonlinParamSys")
 PROOF_FILE(
     "include/cora/dynamics/nonlinear_arx/nonlinear_arx.h",
     "contDynamics/nonlinearARX/nonlinearARX")
@@ -6485,16 +6497,28 @@ PROOF_FILE(
 PROOF_FILE(
     "src/dynamics/lin_param_sys/algorithms/lin_param_standard.cpp",
     "contDynamics/linParamSys/initReach contDynamics/linParamSys/post")
+PROOF_FILE("src/dynamics/lin_param_sys/at.cpp", "contDynamics/linParamSys/getfcn")
 PROOF_FILE(
     "src/dynamics/lin_param_sys/display.cpp",
     "contDynamics/linParamSys/display contDynamics/linParamSys/getPrintSystemInfo")
+PROOF_FILE(
+    "src/dynamics/lin_param_sys/error_solution.cpp",
+    "contDynamics/linParamSys/errorSolution")
 PROOF_FILE("src/dynamics/lin_param_sys/init_reach.cpp", "contDynamics/linParamSys/initReach")
+PROOF_FILE(
+    "src/dynamics/lin_param_sys/init_reach_input_dependence.cpp",
+    "contDynamics/linParamSys/initReach_inputDependence")
 PROOF_FILE("src/dynamics/lin_param_sys/lin_param_sys.cpp", "contDynamics/linParamSys/linParamSys")
 PROOF_FILE("src/dynamics/lin_param_sys/post.cpp", "contDynamics/linParamSys/post")
 PROOF_FILE("src/dynamics/lin_param_sys/private/priv_all_times.cpp", "contDynamics/linParamSys/post")
 PROOF_FILE(
+    "src/dynamics/lin_param_sys/private/priv_dependent.cpp",
+    "contDynamics/linParamSys/priv_dependentHomSol contDynamics/linParamSys/priv_"
+    "highOrderMappingMatrix")
+PROOF_FILE(
     "src/dynamics/lin_param_sys/private/priv_input_solution.cpp",
-    "contDynamics/linParamSys/priv_inputSolution contDynamics/linParamSys/priv_inputTie")
+    "contDynamics/linParamSys/errorSolution contDynamics/linParamSys/priv_inputSolution "
+    "contDynamics/linParamSys/priv_inputTie")
 PROOF_FILE(
     "src/dynamics/lin_param_sys/private/priv_mapping_matrix.cpp",
     "contDynamics/linParamSys/priv_mappingMatrix contDynamics/linParamSys/priv_tie")
@@ -6509,6 +6533,7 @@ PROOF_FILE(
     "coracpp/linParamSys/time_points")
 PROOF_FILE("src/dynamics/lin_param_sys/private/priv_steps.cpp", "coracpp/linParamSys/mapping_steps")
 PROOF_FILE("src/dynamics/lin_param_sys/reach.cpp", "contDynamics/contDynamics/reach")
+PROOF_FILE("src/dynamics/lin_param_sys/simulate.cpp", "contDynamics/linParamSys/simulate")
 PROOF_FILE("src/dynamics/linear_arx/conform.cpp", "contDynamics/contDynamics/conform")
 PROOF_FILE(
     "src/dynamics/linear_arx/display.cpp",
@@ -6982,6 +7007,10 @@ PROOF_FILE(
     "src/dynamics/nonlin_das_sys/algorithms/dae_linearization.cpp",
     "contDynamics/contDynamics/reach")
 PROOF_FILE(
+    "src/dynamics/nonlin_das_sys/algorithms/dae_linearization_adaptive.cpp",
+    "contDynamics/nonlinDASys/linReach_adaptive contDynamics/nonlinDASys/priv_abstractionError_"
+    "adaptive contDynamics/nonlinDASys/reach_adaptive")
+PROOF_FILE(
     "src/dynamics/nonlin_das_sys/consistent_initial_state.cpp",
     "contDynamics/nonlinDASys/consistentInitialState")
 PROOF_FILE(
@@ -7006,6 +7035,7 @@ PROOF_FILE(
 PROOF_FILE(
     "src/dynamics/nonlin_das_sys/nonlin_das_sys.cpp",
     "contDynamics/contDynamics/derivatives contDynamics/nonlinDASys/nonlinDASys")
+PROOF_FILE("src/dynamics/nonlin_das_sys/output_set.cpp", "contDynamics/nonlinDASys/outputSet")
 PROOF_FILE(
     "src/dynamics/nonlin_das_sys/private/priv_dae_reach.cpp",
     "contDynamics/nonlinDASys/linReach contDynamics/nonlinDASys/priv_linError_mixed_noInt "
@@ -7018,6 +7048,25 @@ PROOF_FILE(
 PROOF_FILE("src/dynamics/nonlin_das_sys/simulate.cpp", "contDynamics/nonlinDASys/simulate")
 PROOF_FILE("src/dynamics/nonlin_das_sys/steady_state.cpp", "contDynamics/nonlinDASys/steadyState")
 PROOF_FILE("src/dynamics/nonlin_das_sys/variables.cpp", "coracpp/nonlinDASys/hessian_enclosure")
+PROOF_FILE("src/dynamics/nonlin_param_sys/at.cpp", "contDynamics/nonlinParamSys/getfcn")
+PROOF_FILE(
+    "src/dynamics/nonlin_param_sys/display.cpp",
+    "contDynamics/nonlinParamSys/display contDynamics/nonlinParamSys/getPrintSystemInfo")
+PROOF_FILE(
+    "src/dynamics/nonlin_param_sys/estimate_parameter.cpp",
+    "contDynamics/nonlinParamSys/estimateParameter")
+PROOF_FILE("src/dynamics/nonlin_param_sys/init_reach.cpp", "contDynamics/nonlinParamSys/initReach")
+PROOF_FILE("src/dynamics/nonlin_param_sys/linearize.cpp", "contDynamics/nonlinParamSys/linearize")
+PROOF_FILE(
+    "src/dynamics/nonlin_param_sys/nonlin_param_sys.cpp",
+    "contDynamics/nonlinParamSys/nonlinParamSys")
+PROOF_FILE("src/dynamics/nonlin_param_sys/output_set.cpp", "contDynamics/contDynamics/outputSet")
+PROOF_FILE("src/dynamics/nonlin_param_sys/post.cpp", "contDynamics/nonlinParamSys/post")
+PROOF_FILE(
+    "src/dynamics/nonlin_param_sys/private/priv_param_step.cpp",
+    "contDynamics/contDynamics/linReach contDynamics/nonlinParamSys/initReach")
+PROOF_FILE("src/dynamics/nonlin_param_sys/reach.cpp", "contDynamics/contDynamics/reach")
+PROOF_FILE("src/dynamics/nonlin_param_sys/simulate.cpp", "contDynamics/nonlinParamSys/simulate")
 PROOF_FILE("src/dynamics/nonlinear_arx/conform.cpp", "contDynamics/contDynamics/conform")
 PROOF_FILE(
     "src/dynamics/nonlinear_arx/display.cpp",
@@ -7094,6 +7143,9 @@ PROOF_FILE(
     "coracpp/nonlinearSys/derivative_rules")
 PROOF_FILE("src/dynamics/nonlinear_sys/private/priv_domain.cpp", "coracpp/expr/enclose")
 PROOF_FILE("src/dynamics/nonlinear_sys/private/priv_domain.h", "coracpp/expr/enclose")
+PROOF_FILE(
+    "src/dynamics/nonlinear_sys/private/priv_equation_set.cpp",
+    "contDynamics/contDynamics/outputSet")
 PROOF_FILE(
     "src/dynamics/nonlinear_sys/private/priv_error_radius_float.cpp",
     "contDynamics/nonlinearSys/linReach_adaptive")
@@ -9142,7 +9194,25 @@ PROOF_ALGORITHM(
     "dae_linearization",
     "contDynamics/contDynamics/reach contDynamics/nonlinDASys/initReach contDynamics/"
     "nonlinDASys/post")
+PROOF_ALGORITHM(
+    "NonlinDASys.reach",
+    "dae_linearization_adaptive",
+    "contDynamics/nonlinDASys/linReach_adaptive contDynamics/nonlinDASys/priv_abstractionError_"
+    "adaptive contDynamics/nonlinDASys/reach_adaptive")
 PROOF_ALGORITHM("NonlinDASys.simulate", "runge_kutta4", "contDynamics/nonlinearSys/simulate")
+PROOF_ALGORITHM(
+    "NonlinParamSys.reach",
+    "linearization",
+    "contDynamics/contDynamics/reach contDynamics/nonlinearSys/initReach contDynamics/"
+    "nonlinearSys/post")
+PROOF_ALGORITHM(
+    "NonlinParamSys.reach",
+    "linearization_adaptive",
+    "contDynamics/nonlinearSys/reach_adaptive")
+PROOF_ALGORITHM(
+    "NonlinParamSys.reach",
+    "param_linearization",
+    "contDynamics/nonlinParamSys/initReach")
 PROOF_ALGORITHM(
     "NonlinearARX.conform",
     "white",

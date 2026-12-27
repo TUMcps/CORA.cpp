@@ -174,7 +174,8 @@ PolyNonlinearStep priv_lin_reach_poly(const NonlinearSys &sys, const PolyZonotop
     PolyStepPieces s(sys, R, U, alg.time_step, alg.taylor_terms);
     // 3. the error: guessed, checked over the set it allows, and enlarged until it holds
     const AbstractionError err = priv_error_loop(
-        s.lin, s.taylor, error, alg.time_step, alg.taylor_terms, [&](const Zonotope &R_guess) {
+        error, priv_guess_solution(s.lin.sys, s.taylor, alg.time_step, alg.taylor_terms),
+        [&](const Zonotope &R_guess) {
             return priv_abstrerr_lin(sys, s.R_ti.plus(R_guess).zonotope(), s.lin, s.U0, alg);
         });
     // 4. the solution of the error joins both sets as independent generators

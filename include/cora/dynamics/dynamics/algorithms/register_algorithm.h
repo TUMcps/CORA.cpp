@@ -62,6 +62,7 @@
 #include "cora/dynamics/linear_sys_dt/linear_sys_dt.h"
 #include "cora/dynamics/nonlin_das_sys/algorithms/dae_reach.h"
 #include "cora/dynamics/nonlin_das_sys/nonlin_das_sys.h"
+#include "cora/dynamics/nonlin_param_sys/nonlin_param_sys.h"
 #include "cora/dynamics/nonlinear_arx/nonlinear_arx.h"
 #include "cora/dynamics/nonlinear_sys/nonlinear_sys.h"
 #include "cora/dynamics/nonlinear_sys_dt/nonlinear_sys_dt.h"
@@ -131,6 +132,8 @@ inline constexpr char cls_nonlinear_sys[] = "NonlinearSys";
 inline constexpr char cls_nonlinear_sys_dt[] = "NonlinearSysDT";
 /// "LinParamSys", as the texts write it.
 inline constexpr char cls_lin_param_sys[] = "LinParamSys";
+/// "NonlinParamSys", as the texts write it.
+inline constexpr char cls_nonlin_param_sys[] = "NonlinParamSys";
 /// "NonlinearARX", as the texts write it.
 inline constexpr char cls_nonlinear_arx[] = "NonlinearARX";
 /// "LinearARX", as the texts write it.
@@ -309,6 +312,12 @@ using LinParamSysReach = Operation<
     LinParamSys, cls_lin_param_sys, op_reach, alg::ReachOf<LinParamSys>,
     Member<LinParamSys, ReachSet<>, const ReachProblem<> &, const alg::ReachOf<LinParamSys> &>>;
 
+/// NonlinParamSys.reach.
+using NonlinParamSysReach =
+    Operation<NonlinParamSys, cls_nonlin_param_sys, op_reach, alg::ReachOf<NonlinParamSys>,
+              Member<NonlinParamSys, ReachSet<>, const ReachProblem<> &,
+                     const alg::ReachOf<NonlinParamSys> &>>;
+
 /// NonlinearARX.reach.
 using NonlinearARXReach = Operation<
     NonlinearARX, cls_nonlinear_arx, op_reach, alg::ReachOf<NonlinearARX>,
@@ -369,10 +378,10 @@ using Operations =
                op::NonlinearSysReachInner, op::NonlinearSysSimulate, op::NonlinearSysSimulateOwn,
                op::NonlinearSysSimulateRandom, op::NonlinearSysIdentify, op::NonlinearSysDTReach,
                op::NonlinearSysDTReachPoly, op::NonlinearSysDTConform, op::NonlinearSysDTIdentify,
-               op::LinParamSysReach, op::NonlinearARXReach, op::NonlinearARXConform,
-               op::NonlinearARXIdentify, op::LinearARXConform, op::LinearARXIdentify,
-               op::NonlinDASysReach, op::NonlinDASysSimulate, op::HybridAutomatonReach,
-               op::HybridAutomatonIdentify>;
+               op::LinParamSysReach, op::NonlinParamSysReach, op::NonlinearARXReach,
+               op::NonlinearARXConform, op::NonlinearARXIdentify, op::LinearARXConform,
+               op::LinearARXIdentify, op::NonlinDASysReach, op::NonlinDASysSimulate,
+               op::HybridAutomatonReach, op::HybridAutomatonIdentify>;
 
 
 // The registry ------------------------------------------------------------------------------------

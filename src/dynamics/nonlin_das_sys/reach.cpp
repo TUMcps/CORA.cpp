@@ -77,6 +77,7 @@
 #include <cstdint>
 #include <cstdlib>
 #include <string>
+#include <variant>
 #include <vector>
 
 using namespace cora::sets;
@@ -209,6 +210,17 @@ void aux_validate_problem(const NonlinDASys &sys, const ReachProblem<> &problem,
 
 // Checks ------------------------------------------------------------------------------------------
 
+/// The options of the single steps, which have a fixed size.
+const alg::DaeLinearization &aux_fixed_step(const alg::DaeReach &alg) {
+    const auto *fixed = std::get_if<alg::DaeLinearization>(&alg);
+    if (fixed == nullptr) {
+        CORA_FAIL(Error::not_supported,
+                  std::string("a single step needs dae_linearization; "
+                              "dae_linearization_adaptive chooses its step sizes in reach"));
+    }
+    return *fixed;
+}
+
 /// Raises if the inputs of NonlinDASys::post are wrong.
 void aux_check_inputs(const NonlinDASys &self, const ReachProblem<> &problem,
                       const DaeDecomposition *decomposition, const alg::DaeReach &alg,
@@ -247,7 +259,7 @@ DaeStep NonlinDASys::init_reach(const ReachProblem<> &problem, const alg::DaeRea
     }
 
     // 1. the options of the algorithm
-    const alg::DaeLinearization &options = std::get<alg::DaeLinearization>(alg);
+    const alg::DaeLinearization &options = aux_fixed_step(alg);
     // 2. the initial set
     const Zonotope &R0 = *problem.initial_set;
     // 3. the constant input of the first step
@@ -272,7 +284,7 @@ DaeStep NonlinDASys::post(const DaeStep &step, const ReachProblem<> &problem, co
     }
 
     // 1. the options of the algorithm
-    const alg::DaeLinearization &options = std::get<alg::DaeLinearization>(alg);
+    const alg::DaeLinearization &options = aux_fixed_step(alg);
     // 2. the step from the end of the one before
     return priv_dae_reach_step(*this, step.time_point, step.algebraic.center().expand_dims(-1),
                                &step.relation, step.error_x, step.error_y, problem.input_set,

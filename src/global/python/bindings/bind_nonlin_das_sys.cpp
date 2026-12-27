@@ -15,15 +15,20 @@
 #include "cora/dynamics/dynamics/cont_dynamics.h"
 #include "cora/dynamics/dynamics/dynamics.h"
 #include "cora/dynamics/nonlin_das_sys/algorithms/dae_reach.h"
+#include "cora/dynamics/nonlin_das_sys/nonlin_das_sys.h"
+#include "cora/dynamics/nonlinear_sys_dt/algorithms/discrete_linearization.h"
 #include "cora/global/expr.h"
+#include "cora/sets/zonotope/zonotope.h"
 #include "global/python/bindings/bindings.h"
 
 #include <cstdint>
+#include <optional>
 #include <vector>
 
 using namespace cora;
 using namespace cora::python;
 using namespace cora::dynamics;
+using cora::sets::Zonotope;
 using namespace cora::tensor;
 
 // NOLINTBEGIN(backend,clones): numpy and torch arrays are converted to Tensor; .def rows repeat
@@ -34,13 +39,23 @@ namespace {
 
 /// A NonlinDASys from Python arguments.
 auto aux_from_functions(const py::function &f, const py::function &g, int64_t dim, int64_t inputs,
-                        int64_t constraints) {
+                        int64_t constraints, const std::optional<py::function> &h,
+                        int64_t outputs) {
     // f and g run once, here, on symbolic states, algebraic variables and inputs
     const auto rows = [](const py::function &fn) {
         return [fn](const std::vector<Expr> &x, const std::vector<Expr> &y,
                     const std::vector<Expr> &u) { return fn(x, y, u).cast<std::vector<Expr>>(); };
     };
-    return NonlinDASys(rows(f), rows(g), dim, inputs, constraints);
+    return h ? NonlinDASys(rows(f), rows(g), dim, inputs, constraints, rows(*h), outputs)
+             : NonlinDASys(rows(f), rows(g), dim, inputs, constraints);
+}
+
+/// NonlinDASys `output_set` for Python.
+auto aux_nonlin_da_sys_output_set(const NonlinDASys &sys, const ReachSet<> &R,
+                                  const std::optional<Zonotope> &input_set, const py::object &input,
+                                  int tensor_order_output) {
+    return sys.output_set(R, {.input_set = input_set, .input = optional_array(input, "input")},
+                          alg::DiscreteLinearization{.tensor_order_output = tensor_order_output});
 }
 
 /// NonlinDASys `consistent_initial_state` for Python.
@@ -89,13 +104,20 @@ void bind_nonlin_das_sys(py::module_ &m) {
 
     py::class_<NonlinDASys, ContDynamics>(m, "NonlinDASys", docs::NonlinDASys)
         .def(py::init(&aux_from_functions), py::arg("f"), py::arg("g"), py::arg("dim"),
-             py::arg("inputs") = 0, py::arg("constraints") = 1, docs::NonlinDASys_NonlinDASys)
+             py::arg("inputs") = 0, py::arg("constraints") = 1, py::arg("h") = py::none(),
+             py::arg("outputs") = 0,
+             docs::NonlinDASys_NonlinDASys_DaeDynamics_DaeDynamics_int64t_int64t_int64t)
+        .def_property_readonly("has_output_equation", &NonlinDASys::has_output_equation,
+                               docs::NonlinDASys_has_output_equation)
         .def_property_readonly("constraint_dim", &NonlinDASys::constraint_dim,
                                docs::NonlinDASys_constraint_dim)
         .def("consistent_initial_state", &aux_nonlin_da_sys_consistent_initial_state, py::arg("x0"),
              py::arg("y0"), py::arg("u0") = py::list(), docs::NonlinDASys_consistent_initial_state)
         .def("steady_state", &aux_nonlin_da_sys_steady_state, py::arg("x0"), py::arg("y0"),
              py::arg("u0") = py::list(), docs::NonlinDASys_steady_state)
+        .def("output_set", &aux_nonlin_da_sys_output_set, py::arg("R"),
+             py::arg("input_set") = py::none(), py::arg("input") = py::none(),
+             py::arg("tensor_order_output") = 2, docs::NonlinDASys_output_set)
         .def("reach", &aux_nonlin_da_sys_reach,
              docs::NonlinDASys_reach_ReachProblem_DaeReachOf_DaeDecomposition)
         .def("simulate", &aux_nonlin_da_sys_simulate, py::arg("x0"), py::arg("y_guess"),

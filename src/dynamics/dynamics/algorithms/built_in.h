@@ -69,6 +69,9 @@ void register_nonlinear_sys_dt_identify();
 /// Registers the built-in algorithms of LinParamSys.reach.
 void register_lin_param_sys_reach();
 
+/// Registers the built-in algorithms of NonlinParamSys.reach.
+void register_nonlin_param_sys_reach();
+
 /// Registers the built-in algorithms of NonlinearARX.reach.
 void register_nonlinear_arx_reach();
 

@@ -1,6 +1,6 @@
 // nonlin_das_sys - the class of nonlinear differential-algebraic systems
 //
-//           x' = f(x, y, u),   0 = g(x, y, u)
+//           x' = f(x, y, u),   0 = g(x, y, u),   z = h(x, y, u)
 //
 // f and g are written on symbolic states x, algebraic variables y and inputs u (global/expr.h); the
 // constructor differentiates them. The system has index 1: dg/dy is invertible along the reachable
@@ -11,6 +11,7 @@
 //
 // Syntax:
 //           NonlinDASys sys(f, g, n, m, p);
+//           NonlinDASys sys(f, g, n, m, p, h, r);
 //
 // Inputs:
 //           f - the dynamics of the states, written on symbolic states x[0..n-1], algebraic
@@ -20,6 +21,8 @@
 //           n - the number of states
 //           m - the number of inputs
 //           p - the number of algebraic variables, and of constraints
+//           h - the output equation, written on the same variables; default: the outputs are x
+//           r - the number of outputs, at least 1
 //
 // Outputs:
 //           sys - the differential-algebraic system x' = f(x, y, u), 0 = g(x, y, u) with n states,
@@ -45,6 +48,7 @@
 #include "cora/dynamics/dynamics/dynamics.h"
 #include "cora/dynamics/nonlin_das_sys/algorithms/dae_reach.h"
 #include "cora/dynamics/nonlinear_sys/nonlinear_sys.h"
+#include "cora/dynamics/nonlinear_sys_dt/algorithms/discrete_linearization.h"
 #include "cora/dynamics/trajectory/trajectory.h"
 #include "cora/global/expr.h"
 #include "cora/global/options_by_name.h"
@@ -113,6 +117,13 @@ class NonlinDASys : public ContDynamics {
     /// The system of n states, m inputs and p algebraic variables; f and g are called once, here.
     NonlinDASys(const DaeDynamics &f, const DaeDynamics &g, int64_t n, int64_t m, int64_t p);
 
+    /// The same with the output equation z = h(x, y, u) of r components.
+    NonlinDASys(const DaeDynamics &f, const DaeDynamics &g, int64_t n, int64_t m, int64_t p,
+                const DaeDynamics &h, int64_t r);
+
+    /// Whether the system has an output equation of its own (else the outputs are the states).
+    bool has_output_equation() const noexcept { return output_ != nullptr; }
+
     /// The number p of constraints.
     int64_t constraint_dim() const { return p_; }
 
@@ -169,6 +180,11 @@ class NonlinDASys : public ContDynamics {
     ReachSet<> reach(const ReachProblem<> &, const AlgorithmThatDoesNotFitThisSystem &,
                      const DaeDecomposition * = nullptr) const = delete;
 
+    /// The outputs h(x, y, u) of the sets of R and their algebraic variables, for the inputs of the
+    /// problem; alg gives the order of the remainder (tensor_order_output).
+    ReachSet<> output_set(const ReachSet<> &R, const ReachProblem<> &problem,
+                          const alg::DiscreteLinearization &alg = {}) const;
+
     /// The first step of reach from R0; post continues from it.
     DaeStep init_reach(const ReachProblem<> &problem, const alg::DaeReach &alg,
                        const DaeDecomposition *decomposition = nullptr) const;
@@ -224,8 +240,8 @@ class NonlinDASys : public ContDynamics {
 
     int64_t dim_impl() const override { return n_; }
     int64_t input_dim_impl() const override { return m_; }
-    /// The outputs are the states, as of every system without an output equation.
-    int64_t output_dim_impl() const override { return n_; }
+    /// The outputs are the states where the system has no output equation.
+    int64_t output_dim_impl() const override { return output_ ? output_->output_dim() : n_; }
     Record record_impl() const override;
     Trajectory simulate_impl(const SimulationProblem &problem) const override;
     Tensor dynamics_impl(const Tensor &x, const std::optional<Tensor> &u) const override;
@@ -245,6 +261,8 @@ class NonlinDASys : public ContDynamics {
     std::vector<tensor::Expr> f_, g_,
         jacobian_; ///< the rows of f then g; jacobian_ row-major (i, j)
     std::shared_ptr<Second> second_;
+    /// h with the states (x, y) and the inputs u; none: the outputs are the states
+    std::shared_ptr<const NonlinearSys> output_;
 };
 
 
