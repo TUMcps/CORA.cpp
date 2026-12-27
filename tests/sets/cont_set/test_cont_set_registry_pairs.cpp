@@ -87,7 +87,7 @@ void every_pair_runs(const std::string &b) {
         const ContSet &S1 = *sets.at(p.left), &S2 = *sets.at(p.right);
         const bool predicate = p.op == BinaryOp::contains || p.op == BinaryOp::is_intersecting ||
                                p.op == BinaryOp::isequal;
-        // the pair answers, or refuses as not supported (two ellipsoids need an SDP solver)
+        // the pair answers, or refuses as not supported (two flat ellipsoids)
         bool answers = true;
         try {
             if (predicate) {

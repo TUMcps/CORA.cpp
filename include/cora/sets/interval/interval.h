@@ -134,9 +134,9 @@ class Interval : public ContSet {
     /// matrix.
     ConPolyZono con_poly_zono() const;
 
-    /// The ellipsoid that holds the interval: the center of the interval and Q = k diag(r^2) for
-    /// the radii r, widened to 5e-3 unless they are 0, and the number k of nonzero radii. Method
-    /// "inner" and an interval with a flat edge need an SDP: Error::not_supported.
+    /// The ellipsoid of least volume around the interval ("outer"): its center and Q = k diag(r^2)
+    /// for the k nonzero radii r, widened to 5e-3; or the one of greatest volume inside it
+    /// ("inner"), Q = diag(r^2).
     Ellipsoid ellipsoid(const std::string &method = "outer") const;
 
     /// The polytope of the halfspaces x <= sup and -x <= -inf, without the rows of an infinite

@@ -7,6 +7,10 @@
 
 // CORA authors: Victor Gassmann, Matthias Althoff
 // CORA: contSet/@zonotope/ellipsoid.m
+// CORA: contSet/@zonotope/private/priv_MVEE.m
+// CORA: contSet/@zonotope/private/priv_MVIE.m
+// PROPERTY: contSet/@zonotope/private/priv_MVEE.m
+// PROPERTY: contSet/@zonotope/private/priv_MVIE.m
 // CORA: contSet/@zonotope/private/priv_encEllipsoid.m
 // CORA: contSet/@zonotope/private/priv_inscEllipsoid.m
 // PROPERTY: contSet/@zonotope/private/priv_encEllipsoid.m
@@ -23,6 +27,7 @@
 #include "cora/sets/zonotope/zonotope.h"
 #include "testing.h"
 
+#include <cmath>
 #include <cstdint>
 #include <optional>
 #include <string>
@@ -64,17 +69,42 @@ void norm_based(const std::string &b) {
         check(close(outer.q(), Z.center(), 0) && close(inner.q(), Z.center(), 0),
               b + ": the center");
     }
-    const Zonotope many(vec({0.0, 0.0}), Tensor({{1.0, 0.0}, {0.0, 1.0}, {1.0, 1.0}}));
-    check(test::raises([&] { many.ellipsoid("inner:exact"); }, Error::not_supported),
-          b + ": the minimal ellipsoids need an SDP");
 }
 
-/// More generators than n, an unknown method and a batch are refused; the checks off do not
-/// change a valid call.
+/// The exact methods for more generators than n: the octagon has circles; the others lie between
+/// the norm-based ones; a zonotope that spans less than the space.
+void exact_volumes(const std::string &b) {
+    const double s = std::sqrt(0.5), r = 1.0 + std::sqrt(2.0);
+    const Zonotope octagon(vec({1.0, 0.0}), Tensor({{1.0, 0.0}, {s, s}, {0.0, 1.0}, {-s, s}}));
+    const Tensor I = Tensor::eye(2);
+    check(close(octagon.ellipsoid("inner:exact").Q(), I * (r * r), 1e-5),
+          b + ": the circle in the octagon of edge length 2");
+    check(close(octagon.ellipsoid("outer:exact").Q(), I * (r * r + 1.0), 1e-5),
+          b + ": the circle through its corners");
+    Rng rng(2027);
+    for (const int64_t n : {2, 3}) {
+        const Zonotope Z = Zonotope::generate_random(rng, n, std::nullopt, n + 3);
+        const Ellipsoid outer = Z.ellipsoid("outer:exact"), inner = Z.ellipsoid("inner:exact");
+        check(outer.contains(Z, "exact", 1e-8) &&
+                  outer.volume().item() <= Z.ellipsoid("outer:norm").volume().item(),
+              b + ": outer: it holds the zonotope, not larger than by the norm");
+        check(Z.contains(inner.rand_point(80, "extreme", rng), "exact", 1e-8).all() &&
+                  inner.volume().item() >= Z.ellipsoid("inner:norm").volume().item(),
+              b + ": inner: it lies in the zonotope, not smaller than by the norm");
+    }
+    // the segment from (-3, -3) to (3, 3) by two parallel generators
+    const Zonotope flat(vec({0.0, 0.0}), Tensor({{1.0, 1.0}, {2.0, 2.0}, {0.0, 0.0}}));
+    for (const std::string method : {"outer:exact", "outer:norm", "inner:exact", "inner:norm"}) {
+        check(close(flat.ellipsoid(method).Q(), {9, 9, 9, 9}, 1e-5), b + ": flat, " + method);
+    }
+}
+
+/// The default with more generators than n, an unknown method and a batch are refused; the checks
+/// off do not change a valid call.
 void checks_and_their_switch() {
     const Zonotope many(vec({0.0, 0.0}), Tensor({{1.0, 0.0}, {0.0, 1.0}, {1.0, 1.0}}));
     check(test::raises([&] { many.ellipsoid(); }, Error::not_supported),
-          "ellipsoid: more generators, the default needs an SDP");
+          "ellipsoid: more generators, the default needs a norm bound");
     check(test::raises([&] { many.ellipsoid("outer"); }, Error::wrong_value), "ellipsoid: method");
     const Zonotope Z(vec({1.0, 2.0}), Tensor({{1.0, 0.0}, {0.0, 2.0}}));
     const Ellipsoid on = Z.ellipsoid();
@@ -91,6 +121,7 @@ int main() {
     test::for_each_backend([](const std::string &b) {
         shape_matrix(b);
         norm_based(b);
+        exact_volumes(b);
     });
     checks_and_their_switch();
     return test::finish("zonotope ellipsoid");

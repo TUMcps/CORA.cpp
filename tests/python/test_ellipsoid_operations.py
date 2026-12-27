@@ -88,8 +88,14 @@ class Operations(unittest.TestCase):
         A, B = ellipsoid(np.eye(2), [1.0, 0.0]), ellipsoid(4 * np.eye(2), [0.0, 1.0])
         np.testing.assert_allclose(A.plus(B).Q, 9 * np.eye(2), atol=1e-9)
         np.testing.assert_allclose((A + B).q, [1, 1])
-        with self.assertRaises(cora.errors.NotSupported):
-            A.plus(B, method="outer")
+        # the least ellipsoid of the family of sums, also of flat ellipsoids and of a list
+        np.testing.assert_allclose(A.plus(B, method="outer").Q, 9 * np.eye(2), atol=1e-6)
+        x, y = ellipsoid([[1.0, 0.0], [0.0, 0.0]]), ellipsoid([[0.0, 0.0], [0.0, 4.0]])
+        np.testing.assert_allclose(x.plus(y, method="outer").Q, np.diag([2.0, 8.0]), atol=1e-6)
+        np.testing.assert_allclose(A.plus([B, B]).Q, 25 * np.eye(2), atol=1e-8)
+        np.testing.assert_allclose(A.plus([B, B], method="outer").Q, 25 * np.eye(2), atol=1e-5)
+        with self.assertRaises(cora.errors.NoExactAlg):
+            A.plus(B, method="inner")
         # the difference with a vector and with a point
         np.testing.assert_array_equal(self.E.mink_diff(np.array([1.0, 1.0])).q, [0, 1])
         self.assertEqual(self.E.mink_diff(ellipsoid(np.zeros((2, 2)), [1.0, 1.0])).q.tolist(), [0.0, 1.0])
@@ -97,8 +103,17 @@ class Operations(unittest.TestCase):
         small = ellipsoid(0.01 * np.eye(2), [1.0, 2.0])
         self.assertTrue(self.E.unite(ellipsoid(np.zeros((2, 2)), [1.0, 2.0])).isequal(self.E))
         self.assertTrue(self.E.convex_hull(ellipsoid(np.zeros((2, 2)), [1.0, 2.0])).isequal(self.E))
-        with self.assertRaises(cora.errors.NotSupported):
-            self.E.unite(ellipsoid(0.01 * np.eye(2), [9.0, 9.0]))
+        # two unit circles at (+-1, 0), a point, a polytope and a list
+        right, left = ellipsoid(np.eye(2), [1.0, 0.0]), ellipsoid(np.eye(2), [-1.0, 0.0])
+        np.testing.assert_allclose(right.unite(left).Q, np.diag([4.5, 1.5]), atol=1e-5)
+        np.testing.assert_allclose(right.convex_hull(left).Q, np.diag([4.5, 1.5]), atol=1e-5)
+        self.assertTrue(np.all(right.unite(np.array([0.0, 3.0])).contains(np.array([0.0, 3.0]))))
+        corners = np.array([[2.0, 0.0], [3.0, 0.0], [2.0, 1.0]])
+        P = cora.sets.Polytope(corners)
+        self.assertTrue(np.all(right.unite(P).contains(corners, tol=1e-8)))
+        both = right.unite([left, P, np.array([0.0, 3.0])])
+        self.assertTrue(both.contains(left, tol=1e-9) and both.contains(right, tol=1e-9))
+        self.assertTrue(np.all(both.contains(np.array([0.0, 3.0]), tol=1e-9)))
         self.assertTrue(self.E.isequal(ellipsoid([[4.0, 0.0], [0.0, 1.0]], [1.0, 2.0])))
         self.assertFalse(self.E.isequal(small))
         # the sum holds the sums of points of the summands
@@ -165,8 +180,14 @@ class Operations(unittest.TestCase):
         square = cora.sets.Zonotope(np.array([1.0, 2.0]), np.array([[1.0, 0.0], [0.0, 2.0]]))
         np.testing.assert_allclose(cora.sets.Ellipsoid(square).Q, 2 * np.diag([1.0, 4.0]))
         np.testing.assert_allclose(cora.sets.Ellipsoid(square, "inner:norm").Q, np.diag([1.0, 4.0]))
+        # the ellipsoids of least and greatest volume of a zonotope with more generators
+        many = cora.sets.Zonotope(np.zeros(2), rng.standard_normal((4, 2)))
+        outer = cora.sets.Ellipsoid(many, "outer:exact")
+        inner = cora.sets.Ellipsoid(many, "inner:exact")
+        self.assertTrue(outer.contains(many, tol=1e-8))
+        self.assertTrue(np.all(many.contains(inner.rand_point(50, "extreme"), tol=1e-8)))
         with self.assertRaises(cora.errors.NotSupported):
-            cora.sets.Ellipsoid(cora.sets.Zonotope(np.zeros(2), rng.standard_normal((3, 2))))
+            cora.sets.Ellipsoid(many)
         # the circumscribed outline, the corners of a zonotope around a ball and a random ellipsoid
         outline = np.asarray(ellipsoid([[4.0, 0.0], [0.0, 1.0]]).vertices())
         self.assertEqual(outline.shape, (256, 2))
@@ -191,8 +212,9 @@ class Operations(unittest.TestCase):
         np.testing.assert_allclose(Z.ellipsoid().Q, [[2.0, 0.0], [0.0, 8.0]])
         np.testing.assert_allclose(Z.ellipsoid("inner:norm").Q, [[1.0, 0.0], [0.0, 4.0]])
         self.assertTrue(cora.sets.Ellipsoid(Z).isequal(Z.ellipsoid()))
-        with self.assertRaises(cora.errors.NotSupported):
-            I.ellipsoid("inner")
+        np.testing.assert_allclose(I.ellipsoid("inner").Q, np.diag([1.0, 0.25]))
+        flat = cora.sets.Interval(np.array([0.0, 1.0]), np.array([2.0, 1.0]))
+        np.testing.assert_allclose(flat.ellipsoid().Q, np.diag([1.0, 0.0]))
 
 
 # -----------------------------------------  AUXILIARY  ------------------------------------------ #

@@ -52,10 +52,15 @@ void intersect_known(const std::string &b) {
               Ellipsoid::empty(2).intersect(E).is_empty(),
           b + ": with the empty ellipsoid");
     check(E.intersect(point, "inner").q().numel() == 2, b + ": the mode 'inner' for a point");
-    // the inner approximation of two ellipsoids that are no points needs an SDP solver
-    check(test::raises([&] { E.intersect(Ellipsoid(Tensor({{1.0, 0.0}, {0.0, 1.0}})), "inner"); },
-                       Error::not_supported),
-          b + ": the inner approximation of two proper ellipsoids needs a solver");
+    // inner: an ellipsoid inside the other, a flat one across it, two that do not meet
+    const Ellipsoid small(vec({1.0, 2.0}), Tensor::eye(2) * 0.25);
+    const Ellipsoid nested = E.intersect(small, "inner");
+    check(close(nested.Q(), small.Q(), 1e-6) && close(nested.q(), small.q(), 1e-6),
+          b + ": inner, nested");
+    const Ellipsoid flat(vec({1.0, 2.0}), Tensor({{0.0, 0.0}, {0.0, 9.0}}));
+    check(close(E.intersect(flat, "inner").Q(), {0, 0, 0, 1}, 1e-6), b + ": inner, a segment");
+    const Ellipsoid away(vec({9.0, 9.0}), Tensor::eye(2));
+    check(E.intersect(away, "inner").is_empty(), b + ": inner, disjoint");
 }
 
 /// Stated property: the result is a subset of both operands, and a point of E stays.

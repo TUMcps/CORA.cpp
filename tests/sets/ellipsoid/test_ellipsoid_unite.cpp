@@ -14,23 +14,26 @@
 #include "cora/global/settings.h"
 #include "cora/global/tensor/tensor.h"
 #include "cora/sets/ellipsoid/ellipsoid.h"
+#include "cora/sets/polytope/polytope.h"
 #include "cora/sets/registry.h"
 #include "testing.h"
 
 #include <string>
+#include <vector>
 
 
 using namespace cora;
 using namespace cora::sets;
 using test::check;
+using test::close;
 using test::vec;
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
 namespace {
 
-/// Hand-computed: empty operands, a point inside either way, inner, a point; proper ones are
-/// refused.
+/// Hand-computed: empty operands, a point inside either way, inner; two equal balls, a ball and a
+/// point, flat ellipsoids on one line, a polytope, a list.
 void unite_known(const std::string &b) {
     const Ellipsoid E(vec({1.0, 2.0}), Tensor({{4.0, 0.0}, {0.0, 1.0}}));
     const Ellipsoid inside(vec({1.0, 2.0}), Tensor::zeros({2, 2}));
@@ -42,11 +45,28 @@ void unite_known(const std::string &b) {
     check(E.unite(far, "inner").isequal(E), b + ": inner is the ellipsoid itself");
     check(E.unite(vec({1.0, 2.0})).isequal(E), b + ": a point inside");
     check(unite(E, inside).is<Ellipsoid>(), b + ": registry");
-    check(test::raises([&] { E.unite(far); }, Error::not_supported),
-          b + ": two proper ones need an SDP");
-    check(test::raises([&] { E.unite(Ellipsoid(vec({9.0, 9.0}), Tensor::zeros({2, 2}))); },
-                       Error::not_supported),
-          b + ": a point outside needs an SDP");
+    // circles at (+-1, 0): x^2/A + y^2/B = 1 touches them if A = B^2/(B - 1), least area at B = 3/2
+    const Tensor unit = Tensor::eye(2);
+    const Ellipsoid right(vec({1.0, 0.0}), unit), left(vec({-1.0, 0.0}), unit);
+    const Ellipsoid both = right.unite(left);
+    check(close(both.q(), {0, 0}, 1e-6) && close(both.Q(), {4.5, 0, 0, 1.5}, 1e-5),
+          b + ": two circles");
+    check(both.contains(right, "exact", 1e-9) && both.contains(left, "exact", 1e-9),
+          b + ": it holds both");
+    // on a line: the interval [-1, 3]
+    const Ellipsoid flat(vec({0.0, 0.0}), Tensor({{1.0, 0.0}, {0.0, 0.0}}));
+    const Ellipsoid line = flat.unite(vec({3.0, 0.0}));
+    check(close(line.q(), {1, 0}, 1e-6) && close(line.Q(), {4, 0, 0, 0}, 1e-6),
+          b + ": a flat ellipsoid and a point on its line");
+    // the four corners of the square together: the circle through them
+    const std::vector<Ellipsoid> corners = {{vec({1.0, 1.0}), unit * 0.0},
+                                            {vec({1.0, -1.0}), unit * 0.0},
+                                            {vec({-1.0, 1.0}), unit * 0.0}};
+    check(close(Ellipsoid(vec({-1.0, -1.0}), unit * 0.0).unite(corners).Q(), {2, 0, 0, 2}, 1e-6),
+          b + ": a list of points");
+    const Polytope P(Tensor({{2.0, 0.0}, {3.0, 0.0}, {2.0, 1.0}}));
+    check(E.unite(P).contains(P.V(), "exact", 1e-8).all() && E.unite(P, "inner").isequal(E),
+          b + ": a polytope");
 }
 
 /// A dimension mismatch and a bad mode are refused; with the checks off a valid call is the same.
@@ -54,6 +74,8 @@ void checks_and_their_switch() {
     const Ellipsoid E(vec({1.0, 2.0}), Tensor({{4.0, 0.0}, {0.0, 1.0}}));
     check(test::raises([&] { E.unite(Ellipsoid(Tensor::eye(3))); }, Error::dimension_mismatch),
           "unite: dimension");
+    check(test::raises([&] { E.unite(Polytope(Tensor({{1.0}}))); }, Error::dimension_mismatch),
+          "unite: the dimension of a polytope");
     check(test::raises([&] { E.unite(E, "middle"); }, Error::wrong_value), "unite: mode");
     check(test::raises([&] { E.unite(vec({1.0})); }, Error::dimension_mismatch), "unite: point");
     ChecksScope off(false);

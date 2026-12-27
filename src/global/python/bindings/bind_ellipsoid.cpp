@@ -153,8 +153,32 @@ auto aux_generate_random(cora::Rng &rng, const std::optional<int64_t> &dimension
         is_degenerate);
 }
 
+/// The ellipsoids of a Python list; a polytope enters as the ellipsoid around it, else a point.
+std::vector<Ellipsoid> ellipsoids_of(const py::list &list) {
+    std::vector<Ellipsoid> out;
+    for (const py::handle &S : list) {
+        if (py::isinstance<Ellipsoid>(S)) {
+            out.push_back(ellipsoid_of(S));
+        } else if (py::isinstance<Polytope>(S)) {
+            out.emplace_back(py::cast<Polytope>(S));
+        } else {
+            const Tensor p = point_of(py::reinterpret_borrow<py::object>(S), "the point");
+            out.emplace_back(p, p.zeros_like({p.shape().back(), p.shape().back()}));
+        }
+    }
+    return out;
+}
+
+/// Whether the Python value is a list that starts with a set, not the coordinates of a point.
+bool is_list_of_sets(const py::object &S) {
+    return py::isinstance<py::list>(S) && py::len(S) > 0 && py::isinstance<ContSet>(py::list(S)[0]);
+}
+
 /// Ellipsoid `intersect` for Python.
 auto aux_intersect(const Ellipsoid &E, const py::object &S, const std::string &method) {
+    if (is_list_of_sets(S)) {
+        return E.intersect(ellipsoids_of(S), method);
+    }
     if (py::isinstance<Ellipsoid>(S)) {
         return E.intersect(ellipsoid_of(S), method);
     }
@@ -220,6 +244,9 @@ auto aux_lplus(const std::vector<Ellipsoid> &list, const py::object &L, const st
 /// Ellipsoid `plus` for Python.
 auto aux_plus(const Ellipsoid &E, const py::object &S, const std::string &method,
               const py::object &L) {
+    if (is_list_of_sets(S)) {
+        return E.plus(ellipsoids_of(S), method, L.is_none() ? Tensor() : tensor_of(L, "L"));
+    }
     if (py::isinstance<Ellipsoid>(S)) {
         return E.plus(ellipsoid_of(S), method, L.is_none() ? Tensor() : tensor_of(L, "L"));
     }
@@ -228,6 +255,12 @@ auto aux_plus(const Ellipsoid &E, const py::object &S, const std::string &method
 
 /// Ellipsoid `unite` for Python.
 auto aux_unite(const Ellipsoid &E, const py::object &S, const std::string &method) {
+    if (is_list_of_sets(S)) {
+        return E.unite(ellipsoids_of(S), method);
+    }
+    if (py::isinstance<Polytope>(S)) {
+        return E.unite(py::cast<Polytope>(S), method);
+    }
     if (py::isinstance<Ellipsoid>(S)) {
         return E.unite(ellipsoid_of(S), method);
     }

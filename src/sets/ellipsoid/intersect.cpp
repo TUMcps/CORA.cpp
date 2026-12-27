@@ -4,24 +4,27 @@
 // intersection with an ellipsoid that is a point is that point or empty, the same for either
 // operand; the empty ellipsoid is the result when one operand is empty. Two ellipsoids that are no
 // points give the ellipsoid of the family of Kurzhanski and Varaiya of least volume that contains
-// the intersection ("outer"); the inner approximation needs a semidefinite program and is
-// Error::not_supported. A hyperplane cuts an ellipsoid exactly. A polytope is intersected one
-// halfspace at a time, each cut an outer or an inner approximation (a cap of the ellipsoid).
+// the intersection ("outer"), or the one of greatest volume inside it ("inner", a semidefinite
+// program). A list is cut one after the other ("outer"), or gives one inner ellipsoid of all. A
+// hyperplane cuts an ellipsoid exactly; a polytope one halfspace at a time.
 //
 // Syntax:
 //           R = E.intersect(p);
 //           R = E.intersect(S);
 //           R = E.intersect(S, method);
 //           R = E.intersect(P, method);
+//           R = E.intersect(list, method);
 //
 // Inputs:
 //           E - ellipsoid of dimension n, not a batch
 //           p - point (n)
 //           S - ellipsoid of dimension n
 //           P - polytope of dimension n (a hyperplane or with halfspaces)
+//           list - ellipsoids of dimension n
 //           method - which approximation of the intersection is asked for (optional):
 //             "outer" (default)   an ellipsoid that contains the intersection
-//             "inner"             an ellipsoid inside it; for two ellipsoids Error::not_supported
+//             "inner"             an ellipsoid inside it; ellipsoids that only touch in a point
+//                                 are Error::solver_issue
 //
 // Outputs:
 //           R - the point as an ellipsoid (Q = 0) if the ellipsoid contains it, else the empty
@@ -35,9 +38,9 @@
 //    [1] A. Kurzhanski et al. "Ellipsoidal Toolbox manual", EECS Technical Report
 //        UCB/EECS-2006-46, 2006.
 
-// Authors:       Claude Sonnet 5.5, Claude Opus 5.5
+// Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Claude Opus 5.6
 // Written:       04-November-2026
-// Last update:   17-December-2026
+// Last update:   27-December-2026
 // Reviewed:      ---
 
 // CORA authors: Victor Gassmann
@@ -62,6 +65,7 @@
 #include <cstdint>
 #include <string>
 #include <utility>
+#include <vector>
 
 namespace cora::sets {
 
@@ -179,13 +183,35 @@ Ellipsoid Ellipsoid::intersect(const Ellipsoid &S, const std::string &method) co
     if (priv_is_point(S)) {
         return contains(S.q(), "exact", eps).all() ? aux_point(S, S.q()) : empty(dim());
     }
-    // 5. the inner approximation is a maximum-volume problem for an SDP solver
-    if (method == "inner") {
-        CORA_FAIL(Error::not_supported,
-                  "the inner approximation of two ellipsoids is an SDP, which is not available");
+    // 5. inner: that of greatest volume; outer: the least of the family of Kurzhanski and Varaiya
+    return method == "inner" ? priv_and_ellipsoid_ia({*this, S}) : priv_and_ellipsoid_oa(*this, S);
+}
+
+Ellipsoid Ellipsoid::intersect(const std::vector<Ellipsoid> &list,
+                               const std::string &method) const {
+    // check inputs
+    InputChecks checks;
+    if (checks.on()) {
+        for (const Ellipsoid &S : list) {
+            aux_check_inputs(*this, S, method);
+        }
     }
-    // 6. the outer one: the member of least volume of the family of Kurzhanski and Varaiya
-    return priv_and_ellipsoid_oa(*this, S);
+
+    // 1. all ellipsoids
+    std::vector<Ellipsoid> all = {*this};
+    all.insert(all.end(), list.begin(), list.end());
+    // 2. inner: one program for all
+    if (method == "inner") {
+        return priv_and_ellipsoid_ia(all);
+    }
+    // 3. outer: one after the other
+    Ellipsoid E = *this;
+    // 4. each cuts the last
+    for (const Ellipsoid &S : list) {
+        E = E.intersect(S, method);
+    }
+    // 5. what is left
+    return E;
 }
 
 Ellipsoid Ellipsoid::intersect(const Polytope &P, const std::string &method) const {

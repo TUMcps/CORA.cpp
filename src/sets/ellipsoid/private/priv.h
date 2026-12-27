@@ -18,12 +18,14 @@
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
+#include "cora/global/semidefprog.h"
 #include "cora/global/tensor/tensor.h"
 #include "cora/sets/ellipsoid/ellipsoid.h"
 #include "cora/sets/polytope/polytope.h"
 
 #include <string>
 #include <utility>
+#include <vector>
 
 namespace cora::sets {
 // Predicates --------------------------------------------------------------------------------------
@@ -50,9 +52,9 @@ void priv_check_unbatched(const Ellipsoid &E);
 Tensor priv_rank(const Tensor &Q, double tol);
 
 /// The enclosing ellipsoid of a cloud (centered (n, p), mean c (n, 1)) of the given rank >= 1 that
-/// is not a spanning cloud of method "cov" in dimension 2 and more; T its rotation.
+/// is not a spanning cloud in dimension 2 and more, or of least volume; T its rotation.
 Ellipsoid priv_ellipsoid_enclose_flat(const Tensor &c, const Tensor &centered, const Tensor &T,
-                                      int64_t rank, const std::string &method);
+                                      int64_t rank, bool least);
 
 /// Whether the ellipsoid (every member of a batch) is nonempty and Q has rank n up to the
 /// relative tolerance tol.
@@ -144,6 +146,54 @@ double priv_distance_polytope(const Ellipsoid &E, const Polytope &P);
 /// the ellipsoid E1 hold E2 (generators of E2 (n, m), offset (n)); E1 full-dimensional or the
 /// offset in its range.
 double priv_contains_ellipsoid_scaling(const Ellipsoid &E1, const Ellipsoid &E2);
+
+/// The greatest squared length of Theta b + theta (Theta (n, m), theta (n, 1)) over the unit ball
+/// of b.
+double priv_greatest_image(const Tensor &Theta, const Tensor &theta);
+
+
+// Extreme volumes ---------------------------------------------------------------------------------
+
+/// Affine coordinates y of the hull of points or ellipsoids: x = origin + M y, y = N (x - origin),
+/// in which their spread is about 1 in every direction.
+struct HullFrame {
+    /// A point of the hull (n, 1).
+    Tensor origin;
+    /// The directions of the hull (n, r), r its dimension.
+    Tensor M;
+    /// The inverse of M on the hull (r, n).
+    Tensor N;
+
+    /// The ellipsoid of the coordinates, center q (r, 1) and shape Q (r, r), in the space.
+    Ellipsoid lift(const Tensor &q, const Tensor &Q, double tol) const;
+};
+
+/// The frame of the hull origin + span(columns), columns (n, m) not all zero.
+HullFrame priv_hull_frame(const Tensor &origin, const Tensor &columns);
+
+/// The matrix inequality of { c + G u | |u| <= 1 } in the unit ball, for an affine center c
+/// (.., r, 1) and affine generators G (.., r, m): psd for some value of the scalar lambda.
+Tensor priv_ball_block(const SemidefVariables &v, const Tensor &c, const Tensor &G,
+                       const Tensor &lambda);
+
+/// The ellipsoid of least volume (in the hull of the list) that contains the nonempty ellipsoids.
+Ellipsoid priv_or_ellipsoid_oa(const std::vector<Ellipsoid> &list);
+
+/// The ellipsoid of least volume around the points (k, p), one per column, that span R^k with an
+/// offset: its shape matrix (k, k) and center (k, 1).
+std::pair<Tensor, Tensor> priv_min_volume(const Tensor &points);
+
+/// The ellipsoid of greatest volume (in the intersection of the hulls) inside all ellipsoids of the
+/// list; empty if they do not meet.
+Ellipsoid priv_and_ellipsoid_ia(const std::vector<Ellipsoid> &list);
+
+/// The ellipsoid of greatest volume inside the bounded polytope {x | A x <= b} (A (m, n), b (m)),
+/// with a frame of its affine hull.
+Ellipsoid priv_max_volume(const Tensor &A, const Tensor &b, const HullFrame &frame, double tol);
+
+/// The ellipsoid of least volume of the family sum_i Q_i / lambda_i, sum_i lambda_i = 1, that
+/// contains the Minkowski sum of the nonempty ellipsoids.
+Ellipsoid priv_plus_ellipsoid_oa(const std::vector<Ellipsoid> &list);
 
 } // namespace cora::sets
 

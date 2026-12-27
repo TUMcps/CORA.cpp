@@ -6118,6 +6118,7 @@ PROOF_FILE(
     "include/cora/global/plot/plot.h",
     "contSet/contSet/plot contSet/contSet/plot1D contSet/contSet/plot2D contSet/contSet/plot3D "
     "contSet/contSet/plotRandPoint contSet/contSet/projVertices")
+PROOF_FILE("include/cora/global/semidefprog.h", "coracpp/global/semidefprog")
 PROOF_FILE("include/cora/global/sparse_matrix.h", "coracpp/global/sparse_matrix")
 PROOF_FILE("include/cora/global/within_tol.h", "coracpp/global/within_tol")
 PROOF_FILE("include/cora/nn/layer/layer.h", "nn/layers/nnLayer")
@@ -7411,11 +7412,15 @@ PROOF_FILE("src/global/print.cpp", "contSet/contSet/printSet others/matrixSet/pr
 PROOF_FILE("src/global/priv_linprog_certify.cpp", "coracpp/global/linprog_certify")
 PROOF_FILE("src/global/priv_linprog_simplex.cpp", "coracpp/global/linprog_simplex")
 PROOF_FILE("src/global/priv_linprog_trust.cpp", "coracpp/global/linprog_unchecked")
+PROOF_FILE("src/global/priv_semidefprog.h", "coracpp/global/semidefprog")
+PROOF_FILE("src/global/priv_semidefprog_path.cpp", "coracpp/global/semidefprog")
 PROOF_FILE("src/global/python/bindings/bind_display.cpp", "contSet/contSet/printSet")
 PROOF_FILE(
     "src/global/python/bindings/bind_rl.cpp",
     "nn/agentDDPG/saveobj nn/agentRL/agentRL nn/agentTD3/saveobj")
 PROOF_FILE("src/global/scalar_interval.h", "coracpp/global/scalar_interval")
+PROOF_FILE("src/global/semidef_variables.cpp", "coracpp/global/semidefprog")
+PROOF_FILE("src/global/semidefprog.cpp", "coracpp/global/semidefprog")
 PROOF_FILE("src/global/sparse_matrix/augment_column.cpp", "coracpp/global/sparse_matrix")
 PROOF_FILE("src/global/sparse_matrix/basic.cpp", "coracpp/global/sparse_matrix")
 PROOF_FILE("src/global/sparse_matrix/host_dense.cpp", "coracpp/global/sparse_matrix")
@@ -7979,16 +7984,28 @@ PROOF_FILE(
 PROOF_FILE("src/sets/ellipsoid/poly_zonotope.cpp", "contSet/ellipsoid/polyZonotope")
 PROOF_FILE("src/sets/ellipsoid/polygon.cpp", "contSet/ellipsoid/polygon")
 PROOF_FILE(
+    "src/sets/ellipsoid/private/priv_and_ellipsoid_ia.cpp",
+    "contSet/ellipsoid/priv_andEllipsoidIA")
+PROOF_FILE(
     "src/sets/ellipsoid/private/priv_distance.cpp",
     "contSet/ellipsoid/priv_containsEllipsoid contSet/ellipsoid/priv_distanceEllipsoid contSet/"
     "ellipsoid/priv_distanceHyperplane contSet/ellipsoid/priv_distancePolytope")
 PROOF_FILE("src/sets/ellipsoid/private/priv_ellipsoid_norm.cpp", "contSet/ellipsoid/ellipsoidNorm")
 PROOF_FILE("src/sets/ellipsoid/private/priv_flat_enclosure.cpp", "coracpp/ellipsoid/flat_enclosure")
+PROOF_FILE("src/sets/ellipsoid/private/priv_hull_frame.cpp", "coracpp/ellipsoid/volume_programs")
 PROOF_FILE(
     "src/sets/ellipsoid/private/priv_intersection.cpp",
     "contSet/ellipsoid/priv_andEllipsoidOA contSet/ellipsoid/priv_andHyperplane contSet/"
     "ellipsoid/priv_andPolytope contSet/ellipsoid/priv_compIntersectionParam contSet/ellipsoid/"
     "priv_rootfnc")
+PROOF_FILE("src/sets/ellipsoid/private/priv_max_volume.cpp", "contSet/polytope/ellipsoid")
+PROOF_FILE("src/sets/ellipsoid/private/priv_min_volume.cpp", "coracpp/ellipsoid/volume_programs")
+PROOF_FILE(
+    "src/sets/ellipsoid/private/priv_or_ellipsoid_oa.cpp",
+    "contSet/ellipsoid/priv_orEllipsoidOA")
+PROOF_FILE(
+    "src/sets/ellipsoid/private/priv_plus_ellipsoid_oa.cpp",
+    "contSet/ellipsoid/priv_plusEllipsoidOA")
 PROOF_FILE("src/sets/ellipsoid/private/priv_predicates.cpp", "contSet/ellipsoid/representsa_")
 PROOF_FILE("src/sets/ellipsoid/private/priv_range_factor.cpp", "contSet/ellipsoid/zonotope")
 PROOF_FILE("src/sets/ellipsoid/private/priv_rank.cpp", "contSet/ellipsoid/rank")
@@ -8649,8 +8666,8 @@ PROOF_FILE(
 PROOF_FILE("src/sets/zonotope/dominant_directions.cpp", "contSet/zonotope/dominantDirections")
 PROOF_FILE(
     "src/sets/zonotope/ellipsoid.cpp",
-    "contSet/zonotope/ellipsoid contSet/zonotope/priv_encEllipsoid contSet/zonotope/priv_"
-    "inscEllipsoid")
+    "contSet/zonotope/ellipsoid contSet/zonotope/priv_MVEE contSet/zonotope/priv_MVIE contSet/"
+    "zonotope/priv_encEllipsoid contSet/zonotope/priv_inscEllipsoid")
 PROOF_FILE("src/sets/zonotope/enclose.cpp", "contSet/zonotope/enclose")
 PROOF_FILE("src/sets/zonotope/enclose_many.cpp", "contSet/zonotope/encloseMany")
 PROOF_FILE("src/sets/zonotope/enclose_points.cpp", "contSet/zonotope/enclosePoints")

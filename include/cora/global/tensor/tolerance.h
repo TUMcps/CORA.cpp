@@ -278,6 +278,18 @@ inline constexpr double kFixedFactor = 1e-9;       ///< a factor whose range is 
 inline constexpr double kBoundTighter = 1e-8; ///< Fourier-Motzkin: bounds that move less end it
 
 
+// Semidefinite programs ---------------------------------------------------------------------------
+
+inline constexpr double kSemidefGoal = 1e-10;  ///< the residuals and the gap at which it stops
+inline constexpr double kSemidefAccept = 1e-7; ///< relative residuals and gap of an optimal answer
+inline constexpr double kSemidefRay = 1e-8;    ///< the relative residual of a certificate
+/// A direction is read from points farther away than the inverse of this, in the scaled program.
+inline constexpr double kSemidefFarPoint = 1e-6;
+inline constexpr double kSemidefLeastMu = 1e-6;   ///< the least share of the barrier that is left
+inline constexpr double kSemidefShortStep = 1e-8; ///< a step this short ends the iteration
+inline constexpr double kSemidefRank = 1e-12;     ///< a pivot below this (relative) is 0
+
+
 // Ellipsoids --------------------------------------------------------------------------------------
 
 inline constexpr double kEllipsoidNormZero = 1e-10; ///< ellipsoid_norm: smaller values count as 0

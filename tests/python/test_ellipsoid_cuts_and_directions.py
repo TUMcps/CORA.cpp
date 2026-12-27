@@ -59,8 +59,8 @@ class CutsAndDirections(unittest.TestCase):
         inner_points = inner.rand_point(200, "extreme", rng=cora.Rng(6))
         self.assertTrue(np.all(self.E1.contains(inner_points, tol=1e-8)))
         self.assertTrue(np.all(inner_points.sum(axis=1) <= 3.5 + 1e-8))
-        with self.assertRaises(cora.errors.NotSupported):
-            self.E1.intersect(self.E2, "inner")
+        both = self.E1.intersect(self.E2, "inner")
+        self.assertTrue(self.E1.contains(both, tol=1e-9) and self.E2.contains(both, tol=1e-9))
 
     def test_distance_containment_and_intersection_test(self):
         # the distances: to an ellipsoid (CORA's values), a hyperplane and a polytope
