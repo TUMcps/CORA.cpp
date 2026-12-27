@@ -73,7 +73,7 @@
   },
   "include/cora/dynamics/hybrid_automaton/location/location.h": {
    "sha256": "3775c63dddfd4fc0377debdea2c5f348da67633b0b797d8beb84c97d9f11f4ff",
-   "lines": [ 112, 118, 126, 130 ],
+   "lines": [ 114, 120, 128, 136 ],
    "functions": []
   },
   "include/cora/dynamics/hybrid_automaton/nonlinear_reset/nonlinear_reset.h": {
@@ -238,7 +238,7 @@
   },
   "include/cora/global/oracle/ellipsoid.h": {
    "sha256": "66d4bacfc4c20d78b1f5ad006b6a709308aa38f2033ed9af22a0e0858f6278ce",
-   "lines": [ 135 ],
+   "lines": [ 139 ],
    "functions": []
   },
   "include/cora/global/oracle/empty_set.h": {
@@ -553,23 +553,23 @@
   },
   "include/cora/sets/capsule/capsule.h": {
    "sha256": "f10aeddfc85e22825ff04689a2835b3bc970abdb48b0d2a01ad25b670d0f04cc",
-   "lines": [ 109, 112, 115, 296, 330, 331, 332 ],
-   "functions": [ [ 296, 296 ], [ 305, 307 ], [ 308, 308 ], [ 332, 332 ] ]
+   "lines": [ 109, 112, 115, 296, 335, 336, 337 ],
+   "functions": [ [ 296, 296 ], [ 310, 312 ], [ 313, 313 ], [ 337, 337 ] ]
   },
   "include/cora/sets/con_poly_zono/con_poly_zono.h": {
    "sha256": "de8372f6bfb561d715ee286522e4b87141bd4039db7997467158c7b2cea2b317",
-   "lines": [ 117, 120, 147, 341, 342 ],
-   "functions": [ [ 341, 341 ], [ 342, 342 ], [ 343, 343 ], [ 344, 344 ], [ 345, 345 ], [ 353, 355 ], [ 358, 358 ], [ 361, 363 ], [ 364, 366 ] ]
+   "lines": [ 117, 120, 147, 359, 360 ],
+   "functions": [ [ 359, 359 ], [ 360, 360 ], [ 361, 361 ], [ 362, 362 ], [ 363, 363 ], [ 371, 373 ], [ 376, 376 ], [ 379, 381 ], [ 382, 384 ] ]
   },
   "include/cora/sets/con_zonotope/con_zonotope.h": {
    "sha256": "2266f097a610c3779505418a07d08c1397afe6b9193b6a6c92e35494450bb094",
    "lines": [ 103, 114, 206, 209, 212, 215, 218, 221, 550 ],
-   "functions": [ [ 550, 550 ], [ 558, 560 ] ]
+   "functions": [ [ 550, 550 ], [ 563, 565 ] ]
   },
   "include/cora/sets/cont_set/cont_set.h": {
    "sha256": "1f3bf041ff58f312e1aae682691c91d56dd67012fbe26c144867d3f8bc0d211a",
-   "lines": [ 144, 147, 155, 159, 299, 300, 302, 417 ],
-   "functions": [ [ 150, 152 ], [ 307, 307 ], [ 398, 401 ], [ 405, 410 ] ]
+   "lines": [ 144, 147, 155, 159, 318, 319, 321, 441 ],
+   "functions": [ [ 150, 152 ], [ 326, 326 ], [ 422, 425 ], [ 429, 434 ] ]
   },
   "include/cora/sets/dimension_set.h": {
    "sha256": "55a6f8267146192fc8839560b3596d0bf165afab4d620a77f8a45ece32bbc777",
@@ -578,8 +578,8 @@
   },
   "include/cora/sets/ellipsoid/ellipsoid.h": {
    "sha256": "72dae52399b3292e8f9624c25f9581e09cbfb2df83de3c897d26921308c45c6a",
-   "lines": [ 128, 131, 134, 426 ],
-   "functions": [ [ 426, 426 ], [ 440, 440 ] ]
+   "lines": [ 128, 131, 134, 430 ],
+   "functions": [ [ 430, 430 ], [ 451, 451 ] ]
   },
   "include/cora/sets/empty_mask.h": {
    "sha256": "f4a9b5091dd2c7460a39d2dd24bc8f177a64cd7c88d5dc450aea02e5a9bad8cc",
@@ -589,17 +589,17 @@
   "include/cora/sets/empty_set/empty_set.h": {
    "sha256": "1f46a567810e999fdbc3092655e041713dbc3e8706d0f8c7b56ce05b4c473455",
    "lines": [ 63 ],
-   "functions": [ [ 174, 176 ], [ 177, 179 ] ]
+   "functions": [ [ 178, 180 ], [ 181, 183 ] ]
   },
   "include/cora/sets/fullspace/fullspace.h": {
    "sha256": "93c72d80eb3310522fa84e2205aef4d4077f610699071343b4af432c0c5e91a2",
    "lines": [ 65 ],
-   "functions": [ [ 180, 182 ], [ 183, 185 ] ]
+   "functions": [ [ 183, 185 ], [ 186, 188 ] ]
   },
   "include/cora/sets/interval/interval.h": {
    "sha256": "385b2bd827956b6d123299d454ea37bcfe4123a25dc00520722a880028b87c51",
-   "lines": [ 107, 110, 114, 587, 590, 638, 639 ],
-   "functions": [ [ 587, 587 ], [ 590, 590 ], [ 594, 596 ], [ 597, 597 ], [ 598, 600 ], [ 638, 638 ], [ 639, 639 ] ]
+   "lines": [ 107, 110, 114, 597, 600, 653, 654 ],
+   "functions": [ [ 597, 597 ], [ 600, 600 ], [ 609, 611 ], [ 612, 612 ], [ 613, 615 ], [ 653, 653 ], [ 654, 654 ] ]
   },
   "include/cora/sets/level_set/level_set.h": {
    "sha256": "dd5d1664a31ac14ec5ff0499c0239e366757c85352646bff42b48975eef68878",
@@ -618,18 +618,18 @@
   },
   "include/cora/sets/poly_zonotope/poly_zonotope.h": {
    "sha256": "fbc59fc468aed60920f78735ce2d5a8a75df18e6719e2da29be76f9fc07be2b5",
-   "lines": [ 164, 167, 170, 173, 176, 508 ],
-   "functions": [ [ 508, 508 ], [ 518, 520 ] ]
+   "lines": [ 164, 167, 170, 173, 176, 520 ],
+   "functions": [ [ 520, 520 ], [ 533, 535 ] ]
   },
   "include/cora/sets/polygon/polygon.h": {
    "sha256": "c4f954e9ed15815615aaccbf22591dcf6c0a3714d561c8bf8e29a9840b6fd5be",
-   "lines": [ 103, 109, 198 ],
-   "functions": [ [ 198, 198 ], [ 207, 209 ], [ 210, 212 ] ]
+   "lines": [ 103, 109, 199 ],
+   "functions": [ [ 199, 199 ], [ 212, 214 ], [ 215, 217 ] ]
   },
   "include/cora/sets/polytope/polytope.h": {
    "sha256": "74cc5fb9d151b66cb4dab813b8ea6fa582fa2bf30ef7810ef3de99514e5edb36",
-   "lines": [ 124, 138, 158 ],
-   "functions": [ [ 572, 574 ], [ 575, 577 ] ]
+   "lines": [ 135, 149, 169 ],
+   "functions": [ [ 625, 627 ], [ 628, 630 ] ]
   },
   "include/cora/sets/prob_zonotope/prob_zonotope.h": {
    "sha256": "4148aedad35b8d4251fc59f27c2493e274c87dcff2fc1e5371b6cfdb1586d913",
@@ -654,12 +654,12 @@
   "include/cora/sets/zono_bundle/zono_bundle.h": {
    "sha256": "d59428393c01013d9315c1314034f46cef88378eb1b10c595fcdec04ecfeeba1",
    "lines": [ 72, 92, 310 ],
-   "functions": [ [ 310, 310 ], [ 320, 322 ] ]
+   "functions": [ [ 310, 310 ], [ 326, 328 ] ]
   },
   "include/cora/sets/zonotope/zonotope.h": {
    "sha256": "01fc1b6aeb95351746db7957c9c821be1efba42eb5d52e94b1d1c7c56b3206ec",
    "lines": [ 144, 147, 151, 160 ],
-   "functions": [ [ 690, 692 ], [ 693, 695 ], [ 696, 698 ] ]
+   "functions": [ [ 710, 712 ], [ 713, 715 ], [ 716, 718 ] ]
   },
   "include/cora/specification/finite_kleene_signal_builder.h": {
    "sha256": "9dc9e8cdcaef01cffc0c5def6aa101512d9625e2cafaeafbd39c02a598ba675f",
@@ -1088,8 +1088,8 @@
   },
   "src/dynamics/linear_sys/mat_exp/expm_independent.cpp": {
    "sha256": "f893d14c9d01bd271c4d2c48a74ec638456ccd84b795d07208dc6cbcfd9a9046",
-   "lines": [ 84, 88, 89, 94 ],
-   "functions": [ [ 73, 82 ], [ 84, 95 ] ]
+   "lines": [ 86, 90, 91, 96 ],
+   "functions": [ [ 75, 84 ], [ 86, 97 ] ]
   },
   "src/dynamics/linear_sys/mat_exp/exponential_remainder.cpp": {
    "sha256": "38728e8e6b6b1539c4bd3ae70d20e8e2e6f2aa378681b3e6a2d3010bb37996f3",
@@ -1123,8 +1123,8 @@
   },
   "src/dynamics/linear_sys/mat_exp/zonotope/expm_independent_mixed.cpp": {
    "sha256": "4cd7b5851a2dd5207f033817fef40fcfcbd765d03b86930233fd11b9c414b350",
-   "lines": [ 68, 69, 73, 77, 81, 89, 91, 92, 93, 97, 99, 101, 102, 105, 107, 110, 112, 113 ],
-   "functions": [ [ 68, 81 ], [ 89, 113 ] ]
+   "lines": [ 71, 72, 76, 80, 84, 92, 94, 95, 96, 100, 102, 104, 105, 108, 110, 113, 115, 116 ],
+   "functions": [ [ 71, 84 ], [ 92, 116 ] ]
   },
   "src/dynamics/linear_sys/mat_exp/zonotope/expm_one_param.cpp": {
    "sha256": "bfe3363b65edf41e02e63c635aa44b636e525792ed5c41fee6ee3dba002f989c",
@@ -1133,8 +1133,8 @@
   },
   "src/dynamics/linear_sys/mat_exp/zonotope/matrix_power.cpp": {
    "sha256": "4dd71ddcb35f81a3ba659ec5d8a46564413fb3bef622db42107c717a21bf0861",
-   "lines": [ 50, 51, 55, 59, 66, 68, 69, 70, 74, 75, 76, 79, 81, 82, 85, 86 ],
-   "functions": [ [ 50, 59 ], [ 66, 86 ] ]
+   "lines": [ 52, 53, 57, 61, 68, 70, 71, 72, 76, 77, 78, 81, 83, 84, 87, 88 ],
+   "functions": [ [ 52, 61 ], [ 68, 88 ] ]
   },
   "src/dynamics/linear_sys/mat_exp/zonotope/powers.cpp": {
    "sha256": "ae3d8a10deb83e7dbca28b813b6dc300122b592a5b37fea5a129fc1eb78b224e",
@@ -2308,8 +2308,8 @@
   },
   "src/global/oracle/ellipsoid.cpp": {
    "sha256": "5abe943405dbf01ed5b3e99ab0c315973676dca1584eb03b5d838a680a41086c",
-   "lines": [ 58, 59, 60, 61, 62, 63, 64, 66, 67, 68, 69, 72, 85, 86, 87, 89, 90, 91, 93, 94, 95, 101, 102, 103, 106, 107, 108, 109, 124, 125, 126, 133, 134, 135, 136, 138, 139, 141, 142, 144, 145, 146, 149, 150, 151, 153, 155, 157, 162, 163, 164, 166, 167, 168, 170, 171, 172, 174, 175, 176, 177, 179, 180, 181, 183, 184, 185 ],
-   "functions": [ [ 32, 50 ], [ 58, 64 ], [ 66, 73 ], [ 75, 78 ], [ 85, 87 ], [ 89, 91 ], [ 93, 95 ], [ 97, 99 ], [ 101, 103 ], [ 106, 109 ], [ 116, 118 ], [ 120, 122 ], [ 124, 126 ], [ 128, 130 ], [ 133, 136 ], [ 138, 142 ], [ 144, 146 ], [ 149, 151 ], [ 153, 153 ], [ 155, 155 ], [ 157, 157 ], [ 162, 164 ], [ 166, 168 ], [ 170, 172 ], [ 174, 177 ], [ 179, 181 ], [ 183, 185 ] ]
+   "lines": [ 58, 59, 60, 61, 62, 63, 64, 66, 67, 68, 69, 72, 85, 86, 87, 89, 90, 91, 93, 94, 95, 101, 102, 103, 106, 107, 108, 109, 124, 125, 126, 133, 134, 135, 136, 138, 139, 141, 142, 144, 145, 146, 149, 150, 151, 153, 155, 157, 162, 163, 164, 166, 167, 168, 175, 176, 177, 179, 180, 181, 182, 184, 185, 186, 188, 189, 190 ],
+   "functions": [ [ 32, 50 ], [ 58, 64 ], [ 66, 73 ], [ 75, 78 ], [ 85, 87 ], [ 89, 91 ], [ 93, 95 ], [ 97, 99 ], [ 101, 103 ], [ 106, 109 ], [ 116, 118 ], [ 120, 122 ], [ 124, 126 ], [ 128, 130 ], [ 133, 136 ], [ 138, 142 ], [ 144, 146 ], [ 149, 151 ], [ 153, 153 ], [ 155, 155 ], [ 157, 157 ], [ 162, 164 ], [ 166, 168 ], [ 175, 177 ], [ 179, 182 ], [ 184, 186 ], [ 188, 190 ] ]
   },
   "src/global/oracle/empty_set.cpp": {
    "sha256": "6ee2c2e78e50312a5c2fa8c148f90d44e93c3e05097864ba5fcbc22abd9a1b5d",
@@ -3553,8 +3553,8 @@
   },
   "src/sets/capsule/support_function.cpp": {
    "sha256": "62561fa3833d94d1f9226e83db5f3ac21cc47021769317750976d8762e523195",
-   "lines": [ 38, 40, 43, 45, 46, 47, 48 ],
-   "functions": [ [ 38, 49 ] ]
+   "lines": [ 42, 44, 47, 49, 50, 51, 52 ],
+   "functions": [ [ 42, 53 ] ]
   },
   "src/sets/capsule/volume.cpp": {
    "sha256": "f7c2ae3f31341f0ef5862c0d1e4d522a19e977cd24643933d692a7e0db10ea77",
@@ -3613,8 +3613,8 @@
   },
   "src/sets/con_poly_zono/interval.cpp": {
    "sha256": "d22148c6c15908190ef81a21b0a63f60485d657163a01a4e84232a9c7a9807c3",
-   "lines": [ 48, 50, 52 ],
-   "functions": [ [ 48, 53 ], [ 55, 58 ] ]
+   "lines": [ 86, 88, 90 ],
+   "functions": [ [ 86, 91 ], [ 114, 117 ] ]
   },
   "src/sets/con_poly_zono/is_intersecting.cpp": {
    "sha256": "05768d5923c756ceedb46adccb99aa94e0a4aaadd9c9363eb6adec73dbc2cf02",
@@ -3688,8 +3688,8 @@
   },
   "src/sets/con_poly_zono/zonotope.cpp": {
    "sha256": "2feb6f33cc77849832c68ff4808b872bd5a2b296b21aa003e92e9ef79f307b59",
-   "lines": [ 68, 70, 71, 74, 100, 102, 103, 104, 108, 109 ],
-   "functions": [ [ 68, 74 ], [ 80, 93 ], [ 100, 115 ] ]
+   "lines": [ 65, 67, 68, 71, 78, 80, 81, 82, 86, 87 ],
+   "functions": [ [ 65, 71 ], [ 78, 97 ] ]
   },
   "src/sets/con_zonotope/approximate_bounds.cpp": {
    "sha256": "ff5a08b471ed46f9d0a773c8f34e8141c9d5e2e12c0c21014a5ebbaad4b69617",
@@ -4063,8 +4063,8 @@
   },
   "src/sets/cont_set/support_function.cpp": {
    "sha256": "35904b49af5412346c89aa5194bbe657e2800962088043455823e2be9e9b6d8b",
-   "lines": [ 50, 57, 64, 66, 67, 68, 75 ],
-   "functions": [ [ 50, 57 ], [ 64, 76 ] ]
+   "lines": [ 58, 59, 71 ],
+   "functions": []
   },
   "src/sets/cont_set/times.cpp": {
    "sha256": "def5ef0db41debaa75a0148ea7bfeeff13a7d0477c2430d37665d636422eb4bc",
@@ -4188,8 +4188,8 @@
   },
   "src/sets/ellipsoid/support_function.cpp": {
    "sha256": "2660faf3e8a5e249e13c68d18344afb22cf7e9c3c8b35444c97881a22137f06b",
-   "lines": [ 47, 49, 51, 55, 59, 61, 64, 67, 69 ],
-   "functions": [ [ 47, 70 ] ]
+   "lines": [ 51, 53, 55, 59, 63, 65, 68, 71, 73 ],
+   "functions": [ [ 51, 74 ] ]
   },
   "src/sets/empty_set/ball_radius.cpp": {
    "sha256": "bb840d38c725b1d351367bbd444ca827a5a4042803f6fd1a1e0c8c1f1b99c5b4",
@@ -4298,8 +4298,8 @@
   },
   "src/sets/empty_set/support_function.cpp": {
    "sha256": "2cf6cc78e6a7adfb3ecc1d1d6d0bdd9fe6373648c34ac77c662826169df8e5be",
-   "lines": [ 37, 39, 43 ],
-   "functions": [ [ 37, 44 ] ]
+   "lines": [ 41, 43, 47 ],
+   "functions": [ [ 41, 48 ] ]
   },
   "src/sets/empty_set/vertices.cpp": {
    "sha256": "790f5961de4b799d20d581c1806ba8e0458aa203060918662c5f1215575d8725",
@@ -4393,8 +4393,8 @@
   },
   "src/sets/fullspace/support_function.cpp": {
    "sha256": "918681679e9a64c1fc71ead37be704a28886f5b26efb657539d848d15381dcf0",
-   "lines": [ 40, 42, 47, 48 ],
-   "functions": [ [ 40, 49 ] ]
+   "lines": [ 44, 46, 51, 52 ],
+   "functions": [ [ 44, 53 ] ]
   },
   "src/sets/fullspace/volume.cpp": {
    "sha256": "2543fa5de57ea78db46dded6a76b95f12fd53f41e75b0ec78461466371c14f78",
@@ -4498,8 +4498,8 @@
   },
   "src/sets/interval/dim.cpp": {
    "sha256": "94e5c5a340eab310d786df5d79dc1625f7b3ff7013afd3854fdf92bd93e7915f",
-   "lines": [ 57, 59, 60, 65, 66, 69 ],
-   "functions": [ [ 45, 50 ], [ 57, 70 ] ]
+   "lines": [ 59, 61, 62, 67, 68, 71 ],
+   "functions": [ [ 47, 52 ], [ 59, 72 ] ]
   },
   "src/sets/interval/dirac.cpp": {
    "sha256": "aba15f520cebe2c11079433590ffca2225bfecca13328a05e27b83d3ae66510a",
@@ -4833,8 +4833,8 @@
   },
   "src/sets/interval/support_function.cpp": {
    "sha256": "33d1a4e06093f632aa3450bdb4c707d33096c1a027ccf17b05254dde22b8f13a",
-   "lines": [ 55, 57, 58, 60, 62, 65, 66, 67, 69 ],
-   "functions": [ [ 43, 48 ], [ 55, 75 ] ]
+   "lines": [ 59, 61, 62, 64, 66, 69, 70, 71, 73 ],
+   "functions": [ [ 47, 52 ], [ 59, 79 ] ]
   },
   "src/sets/interval/supremum.cpp": {
    "sha256": "80d7e4b3b01927a3589e8388d9bc356ceacd89a33c7c1eeb604041c09c087c8e",
@@ -5328,8 +5328,8 @@
   },
   "src/sets/polygon/representsa.cpp": {
    "sha256": "4ea330ff97797d3b65684bc492bb9e26afe61e6e3287d675efcedb97e3968332",
-   "lines": [ 46, 48, 51, 55, 56, 57 ],
-   "functions": [ [ 46, 66 ] ]
+   "lines": [ 95, 105 ],
+   "functions": []
   },
   "src/sets/polygon/split_into_convex_sets.cpp": {
    "sha256": "31dbdba7281c61dc5a4df7a9e52dff42f2a7a2a917f38620d5ce29ae9dfda86c",
@@ -5338,8 +5338,8 @@
   },
   "src/sets/polygon/support_function.cpp": {
    "sha256": "165f01477a918f982e7fc2bad0e9490b58551cf5fa8b6bc4fc7101cd565795ef",
-   "lines": [ 44, 50, 51, 52, 54, 55, 56, 58, 60 ],
-   "functions": [ [ 44, 61 ] ]
+   "lines": [ 48, 54, 55, 56, 58, 59, 60, 62, 64 ],
+   "functions": [ [ 48, 65 ] ]
   },
   "src/sets/polygon/unite.cpp": {
    "sha256": "15a8594762504cb49a53bfde760e5fb8c707d75756d727b856316d6c2ef48e3c",
@@ -5368,8 +5368,8 @@
   },
   "src/sets/polytope/compact.cpp": {
    "sha256": "5eec789fcc109a188d2d421b4e42a6192584d5a0f261e92b2e1cab63a289fa4e",
-   "lines": [ 112, 119, 120, 121, 124, 125, 126, 130, 131, 132, 144, 151, 152, 153, 158, 161, 170, 172, 173, 174, 178, 180, 182, 184, 185, 188 ],
-   "functions": [ [ 67, 105 ], [ 119, 126 ], [ 130, 144 ], [ 151, 161 ], [ 170, 189 ], [ 194, 197 ], [ 199, 202 ] ]
+   "lines": [ 112, 119, 120, 121, 124, 125, 126, 130, 131, 132, 144, 151, 152, 153, 158, 161, 170, 172, 173, 174, 178, 180, 182, 184, 185, 193 ],
+   "functions": [ [ 67, 105 ], [ 119, 126 ], [ 130, 144 ], [ 151, 161 ], [ 170, 194 ], [ 199, 202 ], [ 204, 207 ] ]
   },
   "src/sets/polytope/complement.cpp": {
    "sha256": "d35f5f63f021572b4a88063fc9d06fd2d3beed06ce4cfe0f1294eeae26870bfb",
@@ -5408,8 +5408,8 @@
   },
   "src/sets/polytope/dim.cpp": {
    "sha256": "fa778efa06da70e7a583bec65ae86579167866279d78c3ab348de6c23302ba28",
-   "lines": [ 35 ],
-   "functions": [ [ 35, 35 ] ]
+   "lines": [ 61 ],
+   "functions": [ [ 61, 61 ] ]
   },
   "src/sets/polytope/empty.cpp": {
    "sha256": "a5daf8e3e2419a8c4dc277ddc7e91d5ef81e15981cbff72a5dcde10358ae92f9",
@@ -5468,8 +5468,8 @@
   },
   "src/sets/polytope/linear_map.cpp": {
    "sha256": "ceaf3725ae378a347454298a60c076af1a6bb2181d6abf382bc36219e360a480",
-   "lines": [ 50, 51, 57, 64, 66, 67, 68, 72, 76, 80, 83 ],
-   "functions": [ [ 50, 57 ], [ 64, 81 ], [ 83, 83 ] ]
+   "lines": [ 59, 60, 66, 110, 112, 113, 123, 127, 131, 160 ],
+   "functions": [ [ 59, 66 ], [ 110, 158 ], [ 160, 160 ] ]
   },
   "src/sets/polytope/linear_programs.cpp": {
    "sha256": "a3f9c49d901ffa3d971d1b4b4d32df84831769f57bb52df17625b09f2ab7e8af",
@@ -5488,8 +5488,8 @@
   },
   "src/sets/polytope/plus.cpp": {
    "sha256": "afdbd9a4239d1389673bef133cacdacd4b2ad96975dba2a25ef9b022e941683b",
-   "lines": [ 121, 123, 124, 125, 146, 147, 153, 183, 185, 186, 187, 191, 195, 196, 199, 203, 204, 206 ],
-   "functions": [ [ 62, 71 ], [ 75, 84 ], [ 88, 109 ], [ 115, 117 ], [ 121, 126 ], [ 132, 143 ], [ 146, 153 ], [ 162, 175 ], [ 177, 177 ], [ 183, 204 ], [ 206, 206 ] ]
+   "lines": [ 123, 125, 126, 127, 159, 160, 166, 214, 216, 217, 226, 230, 231, 234, 238, 239, 241 ],
+   "functions": [ [ 64, 73 ], [ 77, 86 ], [ 90, 111 ], [ 117, 119 ], [ 123, 128 ], [ 139, 156 ], [ 159, 166 ], [ 187, 206 ], [ 208, 208 ], [ 214, 239 ], [ 241, 241 ] ]
   },
   "src/sets/polytope/poly_zonotope.cpp": {
    "sha256": "34d7a9eaf9052e962d76a5d4eb6f6e9f0723e4059239ee2403758e7882d334d8",
@@ -5498,8 +5498,8 @@
   },
   "src/sets/polytope/polytope.cpp": {
    "sha256": "de2549ee1603550f3e0a024697ff659c221acc1b244f8e703bd70024f73ca0c8",
-   "lines": [ 84, 86, 90, 93, 96, 99, 103, 111, 116, 120, 124, 129, 130, 136, 140, 143, 147, 150, 156, 158, 159, 160, 161, 164, 168, 169, 170, 174, 175, 179, 187, 188, 191, 192, 203, 205, 206, 214, 216, 217, 243, 245, 246, 247, 251, 252, 255, 256, 258, 260, 261, 262, 264, 265, 266, 270, 272, 273, 274, 276, 278, 280, 281, 284, 286, 287, 292, 294, 295, 297, 299 ],
-   "functions": [ [ 84, 87 ], [ 93, 93 ], [ 96, 96 ], [ 99, 133 ], [ 100, 102 ], [ 136, 153 ], [ 137, 139 ], [ 156, 165 ], [ 168, 180 ], [ 187, 200 ], [ 203, 207 ], [ 214, 218 ], [ 221, 234 ], [ 243, 258 ], [ 260, 276 ], [ 278, 281 ], [ 284, 295 ], [ 297, 299 ] ]
+   "lines": [ 88, 90, 94, 97, 100, 103, 107, 115, 120, 124, 128, 133, 134, 140, 144, 147, 151, 154, 160, 162, 163, 164, 165, 168, 172, 173, 174, 178, 179, 183, 191, 192, 195, 196, 207, 209, 210, 218, 220, 221, 260, 262, 263, 264, 268, 269, 272, 273, 275, 277, 278, 279, 281, 282, 283, 287, 289, 290, 291, 293, 295, 297, 298, 317, 319, 320, 325, 327, 328, 330, 332 ],
+   "functions": [ [ 88, 91 ], [ 97, 97 ], [ 100, 100 ], [ 103, 137 ], [ 104, 106 ], [ 140, 157 ], [ 141, 143 ], [ 160, 169 ], [ 172, 184 ], [ 191, 204 ], [ 207, 211 ], [ 218, 222 ], [ 238, 251 ], [ 260, 275 ], [ 277, 293 ], [ 295, 298 ], [ 317, 328 ], [ 330, 332 ] ]
   },
   "src/sets/polytope/private/priv.h": {
    "sha256": "7d9d40b172fd12e3c577ad08a920e727859759b63e1f01ac11dd0a59a3cd526e",
@@ -5548,8 +5548,8 @@
   },
   "src/sets/polytope/private/priv_hull.cpp": {
    "sha256": "d64f1b0e0e72064b25084d7db776848833d7bb867350e3c44ebcddc14b7f231d",
-   "lines": [ 67, 69, 70, 71, 72, 73, 74, 76, 77, 78, 80, 82, 83, 85, 86, 87, 94, 95, 96, 97, 98, 101, 105, 106, 107, 108, 109, 112, 118, 119, 120, 121, 122, 123, 125, 127, 128, 129, 130, 134, 135, 136, 137, 138, 139, 142, 146, 154, 156, 161, 163, 165, 169, 171, 176, 178, 182, 183, 185, 188, 190, 191, 192, 195, 197 ],
-   "functions": [ [ 67, 88 ], [ 94, 102 ], [ 105, 113 ], [ 118, 130 ], [ 134, 147 ], [ 154, 167 ], [ 169, 183 ], [ 185, 198 ] ]
+   "lines": [ 68, 70, 71, 72, 73, 74, 75, 77, 78, 79, 81, 83, 84, 86, 87, 88, 95, 96, 97, 98, 99, 102, 106, 107, 108, 109, 110, 113, 119, 120, 121, 122, 123, 124, 126, 128, 129, 130, 131, 135, 136, 137, 138, 139, 140, 143, 147, 155, 157, 162, 164, 166, 170, 172, 177, 179, 183, 184, 197, 200, 202, 203, 204, 207, 209 ],
+   "functions": [ [ 68, 89 ], [ 95, 103 ], [ 106, 114 ], [ 119, 131 ], [ 135, 148 ], [ 155, 168 ], [ 170, 184 ], [ 197, 210 ] ]
   },
   "src/sets/polytope/private/priv_linear_programs.cpp": {
    "sha256": "d1f846e61ab6bcd5d03b68d0f8908efaca2c9658d87bfded8b5078048f722f80",
@@ -5598,8 +5598,8 @@
   },
   "src/sets/polytope/representsa.cpp": {
    "sha256": "13a3232c6917f3cf74e2fe5289aa9f04c05764a2c1bb230a7a583fbd3939d545",
-   "lines": [ 75, 76, 77, 78, 82, 84, 87, 90, 93, 96, 104, 105, 106, 108, 111, 114, 121, 123, 126, 127, 131, 138, 140, 141, 142, 146, 148, 150, 151, 154, 155, 158, 162 ],
-   "functions": [ [ 75, 79 ], [ 82, 97 ], [ 104, 115 ], [ 121, 131 ], [ 138, 163 ] ]
+   "lines": [ 76, 77, 78, 79, 83, 85, 88, 91, 94, 97, 105, 106, 107, 109, 112, 115, 122, 124, 127, 128, 132, 139, 141, 142, 143, 147, 149, 151, 152, 155, 156, 159, 163 ],
+   "functions": [ [ 76, 80 ], [ 83, 98 ], [ 105, 116 ], [ 122, 132 ], [ 139, 164 ] ]
   },
   "src/sets/polytope/rescale_cols.cpp": {
    "sha256": "2f358605475700ce192174f1c88c52b643e501b93764292f99a7e9968f257be1",
@@ -5628,8 +5628,8 @@
   },
   "src/sets/polytope/support_function.cpp": {
    "sha256": "5cce19ab323c3e77fc86a4f6bd4cc5dfc5cad644f4800c663cc0dfa4cb744b44",
-   "lines": [ 58, 59, 61, 62, 65, 69, 70, 74, 75, 76, 83, 85, 86, 88, 92, 93, 96 ],
-   "functions": [ [ 51, 55 ], [ 58, 66 ], [ 69, 76 ], [ 83, 97 ] ]
+   "lines": [ 62, 63, 65, 66, 69, 73, 74, 78, 79, 80, 87, 89, 90, 92, 96, 97, 100 ],
+   "functions": [ [ 55, 59 ], [ 62, 70 ], [ 73, 80 ], [ 87, 101 ] ]
   },
   "src/sets/polytope/v.cpp": {
    "sha256": "9394c707a43a8d9a635f897bb0a569abfad2209a9591a3ff2382d8bf630b334a",
@@ -6018,8 +6018,8 @@
   },
   "src/sets/zono_bundle/support_function.cpp": {
    "sha256": "fa73261223c0f75a3315fc9fc4acaa3cf12525342b6c084b54cc3d506932d49d",
-   "lines": [ 37, 39 ],
-   "functions": [ [ 37, 40 ] ]
+   "lines": [ 41, 43 ],
+   "functions": [ [ 41, 44 ] ]
   },
   "src/sets/zono_bundle/zono_bundle.cpp": {
    "sha256": "b77a0bbeadf2526f0e7f308e02dac661aebac59a9021bec3d7bb7151645bf73c",
@@ -6233,7 +6233,7 @@
   },
   "src/sets/zonotope/private/priv.h": {
    "sha256": "2fc9c529bc88b8a857b4631ce01ecd2db4b0a36ee61442731245e425b357a1bb",
-   "lines": [ 113, 144, 214 ],
+   "lines": [ 113, 148, 218 ],
    "functions": []
   },
   "src/sets/zonotope/private/priv_basis_inverse.cpp": {
@@ -6358,8 +6358,8 @@
   },
   "src/sets/zonotope/private/priv_stacking.cpp": {
    "sha256": "bcd2a4255947ed538bbf729eb3941c57533ff62b5f9c3c62adc519a029958cfe",
-   "lines": [ 25, 27, 29, 33, 37, 40, 42, 45, 47, 50, 52, 69, 71 ],
-   "functions": [ [ 25, 38 ], [ 40, 43 ], [ 45, 53 ], [ 56, 67 ], [ 69, 72 ] ]
+   "lines": [ 25, 27, 29, 33, 37, 40, 42, 51, 53, 56, 58, 75, 77 ],
+   "functions": [ [ 25, 38 ], [ 40, 43 ], [ 51, 59 ], [ 62, 73 ], [ 75, 78 ] ]
   },
   "src/sets/zonotope/private/priv_tensor_multiplication.cpp": {
    "sha256": "e3fd62ef3ec2eea666ca8ab935acb4395e7201b7e46e3c887dc6c27a6b118176",
@@ -6398,8 +6398,8 @@
   },
   "src/sets/zonotope/project.cpp": {
    "sha256": "86c5ed966bd5b77d52a34f048227b1dbfbdfad3e4041f067d8046d319b625369",
-   "lines": [ 45, 47, 49, 51, 52 ],
-   "functions": [ [ 45, 52 ] ]
+   "lines": [ 46, 52, 54, 56, 57 ],
+   "functions": [ [ 46, 57 ] ]
   },
   "src/sets/zonotope/project_high_dim.cpp": {
    "sha256": "5989ea5f1f2462f053146d6493716d0bbb5973cee04ea2040a4b804da2ab3abe",
@@ -6413,8 +6413,8 @@
   },
   "src/sets/zonotope/rand_point.cpp": {
    "sha256": "9b52266d5c3ef44f697ac5da902823f7dc72abae847f5437271bad2b9dbb79cc",
-   "lines": [ 65, 68, 69, 71, 72, 75, 76, 77, 78, 79, 82, 90, 92, 93, 98, 111, 113, 115, 116, 119, 120 ],
-   "functions": [ [ 65, 83 ], [ 90, 99 ], [ 101, 104 ], [ 106, 109 ], [ 111, 124 ] ]
+   "lines": [ 68, 71, 72, 74, 75, 78, 79, 80, 81, 82, 85, 93, 95, 96, 101, 114, 121, 123, 124, 127, 128 ],
+   "functions": [ [ 68, 86 ], [ 93, 102 ], [ 104, 107 ], [ 109, 112 ], [ 114, 132 ] ]
   },
   "src/sets/zonotope/reduce.cpp": {
    "sha256": "4d9840faae5f84b0592ac2b755e61a5c6ed6b3cdee487f7088b10cf385bc18da",
@@ -6473,8 +6473,8 @@
   },
   "src/sets/zonotope/support_function.cpp": {
    "sha256": "3bd64908896788a46152c840ebd96d1b037b9734b5a74a03b62fe8486cd8ec18",
-   "lines": [ 33, 35, 37, 39, 41, 47 ],
-   "functions": [ [ 33, 48 ] ]
+   "lines": [ 37, 39, 41, 43, 45, 51 ],
+   "functions": [ [ 37, 52 ] ]
   },
   "src/sets/zonotope/tensor_multiplication.cpp": {
    "sha256": "125c04988428b0d2ebbc8bc67b6f56bd4df51cc6c697adb8a7c7d6d827b1366b",

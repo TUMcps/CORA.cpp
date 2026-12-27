@@ -58,7 +58,11 @@ std::vector<Record> aux_dividers(const std::vector<std::vector<double>> &divider
 
 /// The numbers of segments as a tensor.
 Tensor aux_counts(const std::vector<int64_t> &segments, const Tensor &like) {
-    const std::vector<double> counts(segments.begin(), segments.end());
+    std::vector<double> counts;
+    counts.reserve(segments.size());
+    for (const int64_t s : segments) {
+        counts.push_back(static_cast<double>(s));
+    }
     return Tensor::like(like, counts, {static_cast<int64_t>(counts.size())});
 }
 

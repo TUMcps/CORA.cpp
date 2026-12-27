@@ -209,6 +209,11 @@ def read_gcov(text, root):
     return files
 
 
+def dump(data):
+    """The text of the measurement file: one line per list of numbers."""
+    return re.sub(r"\[[\d,\s\[\]]*\]", lambda m: re.sub(r"\s+", " ", m.group(0)), json.dumps(data, indent=1)) + "\n"
+
+
 def command_measure(root, build, jobs):
     """Runs the lean passes under gcov and writes what they executed; nothing if one of them fails."""
     tests = certificate_tests(root)
@@ -238,9 +243,7 @@ def command_measure(root, build, jobs):
     data = {"tests": len(tests), "files": {
         name: {"sha256": digest(root / name), "lines": sorted(lines), "functions": sorted(functions)}
         for name, (lines, functions) in sorted(files.items()) if lines}}
-    text = json.dumps(data, indent=1)
-    text = re.sub(r"\[[\d,\s\[\]]*\]", lambda m: re.sub(r"\s+", " ", m.group(0)), text)
-    (root / cov.FOLDER / DATA).write_text(text + "\n", encoding="utf-8")
+    (root / cov.FOLDER / DATA).write_text(dump(data), encoding="utf-8")
     print(f"certified_lines: {len(tests)} tests, {len(data['files'])} files")
     return 0
 
