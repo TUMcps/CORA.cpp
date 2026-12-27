@@ -9,7 +9,7 @@
 // error of its own, and the chord as a slope that moves with the bounds. Those cases take numbers
 // of few digits, so that both sides compute exactly and the order of a sum does not matter.
 //
-// Not compared: the lines of other activations; the gradients only steer, no theorem rests on them.
+// Not compared: the lines of other activations.
 
 // Authors:       Claude Opus 5.6
 // Written:       24-December-2026
@@ -88,7 +88,8 @@ Json aux_wire(const Tensor &T) {
 }
 
 /// neuralNetwork.slopeGradient over the interval (x, r) (n) at a slope vector per ReLU layer, from
-/// the derivatives gc (m) and g_gens (q, m) in the output's center and generators.
+/// the derivatives gc (m) and g_gens (q, m) in the output's center and generators: its boxes, for
+/// which there is a theorem.
 SlopeGradient aux_lean_gradient(const NeuralNetwork &nn, const Tensor &x, const Tensor &r,
                                 const std::vector<Tensor> &slopes, const Tensor &gc,
                                 const Tensor &g_gens) {
@@ -118,13 +119,18 @@ SlopeGradient aux_lean_gradient(const NeuralNetwork &nn, const Tensor &x, const 
                                                   {"r", lean::Wire(aux_wire(r), dtype)},
                                                   {"slopes", lean::Wire(lines, dtype)},
                                                   {"gc", lean::Wire(aux_wire(gc), dtype)},
-                                                  {"gG", lean::Tensor(g_gens.matrix_transpose())}});
+                                                  {"gG", lean::Tensor(g_gens.matrix_transpose())},
+                                                  {"box", true}});
     const lean::Reply Z = reply.member("Z");
     SlopeGradient out{Z.get<lean::Tensor>("c").gather().squeeze(-1),
                       Z.get<lean::Tensor>("G").gather().matrix_transpose(),
                       {}};
-    for (const lean::Tensor &g : reply.get<std::vector<lean::Tensor>>("gradient")) {
-        out.gradient.push_back(g.gather().squeeze(-1));
+    // the boxes that hold the real gradient, points at nearest
+    for (const Json &g : reply.get<Json>("gradient").items) {
+        const lean::Reply box(dtype, Json::object().set("I", g));
+        const auto [lo, hi] = box.get<lean::Interval>("I").gather();
+        oracle::check("the gradient's box is a point", aux_zero(lo), aux_zero(hi));
+        out.gradient.push_back(lo);
     }
     return out;
 }

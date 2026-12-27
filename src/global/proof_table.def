@@ -36,7 +36,7 @@
 #define PROOF_ALGORITHM(...)
 #endif
 
-PROOF_COMMIT("3499c829fec0c5769662db4c536a1a1e314c65d6")
+PROOF_COMMIT("d19028732fd596751fd4b55a7383aa3d5c691606")
 
 // the oracle operations: name, status, reason, theorems, what a proven one is restricted to
 PROOF_OP(
@@ -1764,16 +1764,18 @@ PROOF_OP(
     "networks of linear layers with ReLU or identity activation")
 PROOF_OP(
     "neuralNetwork.sensitivity:floor",
-    unproven,
-    "`input`, `layer_sum` and `layer_max`, the sums and the largest of |S|, order verify's "
-    "splits and have no theorem",
+    proven,
     "",
+    "CORALean.Float.IntervalChain.sensitivityMagnitudes_outer;CORALean.Float.IntervalChain."
+    "sensitivityStack_outer;CORALean.Float.IntervalChain.ofReluLayers_encloses",
     "")
 PROOF_OP(
-    "neuralNetwork.slopeGradient",
-    unproven,
-    "no theorem about `Float.ReluLayer.slopeGradient`",
+    "neuralNetwork.slopeGradient:box",
+    proven,
     "",
+    "CORALean.ReluChain.slopeGradientFloat_outer;CORALean.ReluChain.slopeGradient_hasDerivAt;"
+    "CORALean.Float.ReluLayer.encloseChain_real;CORALean.Float.ReluLayer.encloseChain_"
+    "enclosesSharing",
     "")
 PROOF_OP(
     "neuralNetwork.verifyCases",
@@ -4924,11 +4926,12 @@ PROOF_ROW("coracpp/neuralNetwork/zono_bounds_line", "", "nnLayer.relaxation", ""
 PROOF_ROW("coracpp/neuralNetwork/zono_lines", "", "nnLayer.relaxation", "")
 PROOF_ROW(
     "coracpp/neuralNetwork/zonotope_gradients",
-    "the sums and the largest of the sensitivities, which order verify's splits, have no "
-    "theorem",
+    "",
     "neuralNetwork.backpropZonotopeBatch neuralNetwork.evaluatePoint neuralNetwork."
-    "sensitivity:floor neuralNetwork.slopeGradient",
-    "")
+    "sensitivity:floor neuralNetwork.slopeGradient:box",
+    "networks of ReLUs; the gradient is the derivative away from the kinks of the lines: a "
+    "bound at zero, a chord's slope (both ends of the line's error equal), a generator's entry "
+    "passing through zero")
 PROOF_ROW(
     "coracpp/nonlinDASys/derivative_evaluation",
     "",
@@ -5773,9 +5776,11 @@ PROOF_VARIANT(
 PROOF_VARIANT(
     "neuralNetwork.sensitivity",
     "floor",
-    unproven,
-    "`input`, `layer_sum` and `layer_max`, the sums and the largest of |S|, order verify's "
-    "splits and have no theorem")
+    proven,
+    "`IntervalChain.sensitivityMagnitudes_outer`: the largest |S| per input and the sums and "
+    "the largest |S| per activation, each of the real Jacobians, lie in the float boxes, for a "
+    "chain that `Encloses` its real one; `ofReluLayers_encloses` gives that for every chain "
+    "the oracle builds; the Jacobian `J` by `sensitivityStack_outer`")
 PROOF_VARIANT(
     "nnLayer.evaluateZonotope",
     "poly",

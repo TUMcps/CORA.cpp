@@ -2838,16 +2838,24 @@
   "nnLayer.evaluatePolyZonotope": null,
   "nnLayer.evaluateZonotope": null,
   "polytope.compactRows": null,
-  "global.expr": null
+  "global.expr": null,
+  "neuralNetwork.slopeGradient": null
  },
  "variants": {
   "neuralNetwork.sensitivity": [
    {
     "literal": "floor",
-    "status": "unproven",
-    "reason": "`input`, `layer_sum` and `layer_max`, the sums and the largest of |S|, order verify's splits and have no theorem",
+    "status": "proven",
+    "reason": "`IntervalChain.sensitivityMagnitudes_outer`: the largest |S| per input and the sums and the largest |S| per activation, each of the real Jacobians, lie in the float boxes, for a chain that `Encloses` its real one; `ofReluLayers_encloses` gives that for every chain the oracle builds; the Jacobian `J` by `sensitivityStack_outer`",
     "lean": [
-     "Float.IntervalChain.sensitivityStack"
+     "Float.IntervalChain.ofReluLayers",
+     "Float.IntervalChain.sensitivityStack",
+     "Float.IntervalChain.sensitivityMagnitudes"
+    ],
+    "theorems": [
+     "Float.IntervalChain.sensitivityMagnitudes_outer",
+     "Float.IntervalChain.sensitivityStack_outer",
+     "Float.IntervalChain.ofReluLayers_encloses"
     ]
    }
   ],
@@ -2999,6 +3007,23 @@
      "ExprData.jacobianFloat"
     ]
    }
+  ],
+  "neuralNetwork.slopeGradient": [
+   {
+    "literal": "box",
+    "status": "proven",
+    "reason": "`ReluChain.slopeGradientFloat_outer`: the brackets hold the real reverse pass, forward pass included, with no hypothesis; `ReluChain.slopeGradient_hasDerivAt`: that is the derivative in each slope of the pairing with the output zonotope where no line has a kink; `ReluLayer.encloseChain_real`: that zonotope is `encloseChain`'s without rounding, at slopes in [0, 1]",
+    "lean": [
+     "ReluChain.slopeGradientFloat",
+     "Float.ReluLayer.encloseChain"
+    ],
+    "theorems": [
+     "ReluChain.slopeGradientFloat_outer",
+     "ReluChain.slopeGradient_hasDerivAt",
+     "Float.ReluLayer.encloseChain_real",
+     "Float.ReluLayer.encloseChain_enclosesSharing"
+    ]
+   }
   ]
  },
  "row_limits": {
@@ -3097,10 +3122,10 @@
   "coracpp/neuralNetwork/slope_steps": "chains of dense and convolution layers with ReLU between them; no other activation, no products, no softmax, no residuals",
   "coracpp/neuralNetwork/crown_windows": "chains of convolutions with ReLU between them, the only ones with windows; no other activation, no products, no softmax, no residuals",
   "coracpp/neuralNetwork/conv_windows": "the windows of convolutions, in chains with ReLU between them; not those of a gather",
-  "coracpp/expr/evalPoint": "points: a real power other than 1/2 and atanh are refused by CORALean and not compared; the ranges over boxes are not certified"
+  "coracpp/expr/evalPoint": "points: a real power other than 1/2 and atanh are refused by CORALean and not compared; the ranges over boxes are not certified",
+  "coracpp/neuralNetwork/zonotope_gradients": "networks of ReLUs; the gradient is the derivative away from the kinks of the lines: a bound at zero, a chord's slope (both ends of the line's error equal), a generator's entry passing through zero"
  },
  "rows": {
-  "coracpp/neuralNetwork/zonotope_gradients": "the sums and the largest of the sensitivities, which order verify's splits, have no theorem",
   "coracpp/global/linprog_simplex": "the solver only suggests: test_lean_linprog compares its answers (`linprogFloat`, no theorem); what is proven is linprog's check of them",
   "contSet/polytope/priv_feasiblePoint": "the feasible point is the solver's raw answer (`chebyshevCenterFloat`, no theorem)",
   "coracpp/polytope/solver_programs": "the answers no theorem covers (Chebyshev center, points of maxima and supports): the solver's",
