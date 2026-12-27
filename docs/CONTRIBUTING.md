@@ -219,12 +219,13 @@ hidden names that Windows refuses and, on request, the coverage of the changed l
 
 ## CI
 
-- **Every push** (about 2 minutes to `ci-gate`): the checks. The affected tests run beside them as feedback.
-  On Windows, MSVC reads the changed sources without building them (`feedback-windows`).
-- **The merge queue:** every test on Linux, torch, Python and Windows, tidy, the changed-line coverage and the
-  instruction counts. A failure takes the pull request out of the queue. Torch and Windows run only here, so test them
-  before you queue a change that touches them.
-- **Every night:** all platforms, sanitizers, the long tier, the whole tree. A failure opens an issue `nightly`.
+- **Every push:** the checks and clang-tidy, which `ci-gate` waits for. Beside them, as feedback, the affected tests on
+  Linux, and MSVC reads the changed sources without building them (`feedback-windows`).
+- **The merge queue:** every test on Linux and in Python, and the tests the change can affect on libtorch and Windows. A
+  failure takes the pull request out of the queue. The test jobs link one library (`CORACPP_PREBUILT`), the
+  one that the pull request built if the sources are the same.
+- **Every night:** all tests on all platforms, libtorch included, the sanitizers, the line coverage, the instruction
+  counts, the long tier, the whole tree. A failure opens an issue `nightly`.
 
 `python3 scripts/ci/affected_tests.py origin/main HEAD` prints the tests a change affects.
 

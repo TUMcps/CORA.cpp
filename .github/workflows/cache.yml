@@ -1,6 +1,6 @@
 # cache - fills the compiler cache from main after every merge, so a pull request compiles only what it changed
 #
-# The caches of build.yml are saved on main only, and PRs restore main's newest entry. Before, only the
+# The caches of build.yml are saved here only, and PRs restore main's newest entry. Before, only the
 # nightly saved them, so a PR started from a cache up to a day old and missed it after any change to a
 # widely included header (98% misses in the torch tests' build). This workflow builds, but does not
 # test, what the pull-request jobs build, on every push to main.
@@ -26,10 +26,12 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  # shared as the `library-*` jobs of ci.yml build it: another kind of library is another set of objects
   core:
     uses: ./.github/workflows/build.yml
     with:
       preset: core
+      shared: true
       oracle: true
       labels: ""
 
@@ -53,6 +55,7 @@ jobs:
     uses: ./.github/workflows/build.yml
     with:
       preset: torch
+      shared: true
       labels: ""
       build_labels: backend-torch gradcheck example
 
@@ -63,28 +66,3 @@ jobs:
       oracle: true
       labels: ""
       build_targets: python
-
-  # the preset `coverage` of the merge queue's `line-coverage` shards (its own compiler cache), built only
-  line-coverage:
-    uses: ./.github/workflows/line-coverage.yml
-    with:
-      warm: true
-
-  # the two libraries of the merge queue's `instructions` job (the commit and its parent, in the same
-  # directories, so the compiler cache hits), without valgrind and without comparing
-  instructions:
-    runs-on: ubuntu-24.04
-    steps:
-      - uses: actions/checkout@v7
-        with:
-          fetch-depth: 2
-      - uses: hendrikmuhs/ccache-action@v1.2.24
-        continue-on-error: true
-        with:
-          key: instructions
-          max-size: 1G
-          save: ${{ github.ref == 'refs/heads/main' }}
-      - name: build the libraries
-        env:
-          BUILD_ONLY: 1
-        run: scripts/ci/instruction_counts.sh "$(git rev-parse HEAD~1)"

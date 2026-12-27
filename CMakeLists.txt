@@ -71,6 +71,7 @@ option(CORACPP_WERROR "Warnings are errors (the presets and CI set it; -DCORACPP
 option(CORACPP_BLAS "Let Eigen call an external BLAS (changes which library does the arithmetic)" OFF)
 option(CORACPP_CHECKS "Compile the input checks of the public entry points in (OFF: compiled out)" ON)
 option(CORACPP_SHARED "libcora as a shared library: a change relinks it alone, not every program (not MSVC; the dev preset)" OFF)
+set(CORACPP_PREBUILT "" CACHE FILEPATH "A libcora that another build of the same sources and options made: the programs link it, no library is built (CI)")
 set(CORACPP_TORCH AUTO CACHE STRING "libtorch: AUTO (if the Python has torch), ON, OFF, DOWNLOAD (fetch a CPU libtorch)")
 set(CORACPP_TORCH_VERSION "2.14.0" CACHE STRING "The libtorch that CORACPP_TORCH=DOWNLOAD fetches")
 set(CORACPP_TORCH_VARIANT "cpu" CACHE STRING "cpu, or a CUDA variant such as cu126 (Linux and Windows)")

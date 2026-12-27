@@ -10,8 +10,8 @@
 # Needs:
 #           valgrind (or perf), cmake, a compiler; ccache is used when found. Work goes to build/ic-*.
 #           Each build uses its own commit's micro-benchmarks (an API change must not break the base build);
-#           the benchmarks are compared by name. BUILD_ONLY is for cache.yml: the same builds in the same
-#           directories fill the compiler cache that the merge queue's `instructions` job restores.
+#           the benchmarks are compared by name. BUILD_ONLY builds the two libraries in the same
+#           directories, to fill a compiler cache.
 
 # Authors:       Claude Sonnet 5.5
 # Written:       02-November-2026

@@ -1,0 +1,64 @@
+# library - one build of libcora for the test jobs that link it (called by ci.yml)
+#
+# `find` looks for a library that an earlier run of this repository built from the same sources (the pull
+# request, a few hours before its merge-queue run); `build` runs only if there is none. The name of the
+# artifact holds the hash of everything that goes into the library, so another source is another name.
+# A fork's run is never used: its artifact could hold anything.
+#
+# See also: build.yml (inputs `library_only`, `library`, `library_run`), scripts/ci/find_library.py
+
+# Authors:       Claude Opus 5.6
+# Written:       27-December-2026
+# Last update:   ---
+# Reviewed:      ---
+
+name: library
+
+on:
+  workflow_call:
+    inputs:
+      name:
+        description: the start of the artifact's name, one per configuration
+        type: string
+        required: true
+      os:
+        type: string
+        default: ubuntu-24.04
+      preset:
+        type: string
+        required: true
+      shared:
+        type: boolean
+        default: false
+    outputs:
+      name:
+        description: the artifact that holds the library
+        value: ${{ jobs.find.outputs.name }}
+      run:
+        description: the run it belongs to
+        value: ${{ jobs.find.outputs.run }}
+
+jobs:
+  find:
+    runs-on: ubuntu-24.04
+    outputs:
+      name: ${{ steps.find.outputs.name }}
+      run: ${{ steps.find.outputs.run }}
+      found: ${{ steps.find.outputs.found }}
+    steps:
+      - uses: actions/checkout@v7
+      - id: find
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          NAME: ${{ inputs.name }}
+        run: python3 scripts/ci/find_library.py "$NAME" >> "$GITHUB_OUTPUT"
+
+  build:
+    needs: find
+    if: needs.find.outputs.found != 'true'
+    uses: ./.github/workflows/build.yml
+    with:
+      os: ${{ inputs.os }}
+      preset: ${{ inputs.preset }}
+      shared: ${{ inputs.shared }}
+      library_only: ${{ needs.find.outputs.name }}
