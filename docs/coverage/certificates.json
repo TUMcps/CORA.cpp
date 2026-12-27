@@ -1,5 +1,5 @@
 {
- "coralean_commit": "97ced5c3a99d3bef8b6a204c279bdc0a153e8fed",
+ "coralean_commit": "a2d2c9d7e06be19295d0f7d40b5b663b46997eb8",
  "rule": "A test certifies a row (status oracle) only if the oracle operations the row depends on are proven: the CORALean definition an operation evaluates has a theorem that it is sound (encloses, exact, inner, or a sound verdict) that names it and covers the path the nearest run takes, or the operation computes nothing to prove (trivial, reviewed). What the script cannot establish is not certified. #641",
  "operations": {
   "atomicProposition.canBeFalse": {
@@ -832,6 +832,19 @@
     "contSet/conZonotope/conPolyZono",
     "contSet/interval/conPolyZono",
     "contSet/zonotope/conPolyZono"
+   ]
+  },
+  "conPolyZono.isBounded": {
+   "handler": "src/CORALean/Examples/Oracle/Ops/ConPolyZonoOps.lean: handleConPolyZonoOp",
+   "lean": [],
+   "theorems": [],
+   "status": "trivial",
+   "note": "the constant `true`, nothing computed",
+   "tests": [
+    "tests/global/oracle/test_lean_polynomial_set_constants.cpp"
+   ],
+   "rows": [
+    "contSet/conPolyZono/isBounded"
    ]
   },
   "conPolyZono.isIntersecting": {
@@ -9537,7 +9550,6 @@
    ],
    "rows": [
     "contDynamics/linearSysDT/executeObserver",
-    "contDynamics/linearSysDT/post",
     "contDynamics/linearSysDT/priv_observe_FRadA",
     "contDynamics/linearSysDT/priv_observe_FRadB",
     "contDynamics/linearSysDT/priv_observe_FRadC",
@@ -9568,7 +9580,6 @@
    ],
    "rows": [
     "contDynamics/linearSysDT/executeObserver",
-    "contDynamics/linearSysDT/post",
     "contDynamics/linearSysDT/priv_observe_FRadA",
     "contDynamics/linearSysDT/priv_observe_FRadB",
     "contDynamics/linearSysDT/priv_observe_FRadC",
@@ -9599,7 +9610,6 @@
    ],
    "rows": [
     "contDynamics/linearSysDT/executeObserver",
-    "contDynamics/linearSysDT/post",
     "contDynamics/linearSysDT/priv_observe_FRadA",
     "contDynamics/linearSysDT/priv_observe_FRadB",
     "contDynamics/linearSysDT/priv_observe_FRadC",
@@ -9614,6 +9624,27 @@
     "contDynamics/linearSysDT/priv_observe_intersectionFreeAdaptive",
     "contDynamics/linearSysDT/priv_observe_interval",
     "contDynamics/linearSysDT/priv_observe_volMinB"
+   ]
+  },
+  "linearSysDT.reach": {
+   "handler": "src/CORALean/Examples/Oracle/Ops/LinearSysDTOps.lean: handleLinearSysDTOp",
+   "lean": [
+    "LinearSysDT.reach"
+   ],
+   "theorems": [
+    {
+     "name": "CORALean.LinearSysDT.reach_one_outer",
+     "states": "encloses (outer)"
+    }
+   ],
+   "status": "proven",
+   "note": "the handler runs `LinearSysDT.reach` for one step per input set: every set holds the images of the last one under every input",
+   "tests": [
+    "tests/global/oracle/test_lean_linear_sys_dt_reach.cpp"
+   ],
+   "rows": [
+    "contDynamics/linearSysDT/post",
+    "contDynamics/linearSysDT/reach"
    ]
   },
   "linearSysDT.simulate": {
@@ -9810,6 +9841,88 @@
    ],
    "rows": [
     "hybridDynamics/location/potInt"
+   ]
+  },
+  "matPolytope.mpower": {
+   "handler": "src/CORALean/Examples/Oracle/Ops/MatPolytopeOps.lean: handleMatPolytopeOp",
+   "lean": [
+    "Float.VPolytope.mpower"
+   ],
+   "theorems": [
+    {
+     "name": "CORALean.Float.VPolytope.mpower_outer",
+     "states": "encloses (outer)"
+    }
+   ],
+   "status": "proven",
+   "tests": [
+    "tests/global/oracle/test_lean_mat_polytope_products.cpp"
+   ],
+   "rows": [
+    "contSet/polytope/matPolytope",
+    "others/matPolytope/mpower"
+   ]
+  },
+  "matPolytope.mtimes": {
+   "handler": "src/CORALean/Examples/Oracle/Ops/MatPolytopeOps.lean: handleMatPolytopeOp",
+   "lean": [
+    "Float.VPolytope.matMul"
+   ],
+   "theorems": [
+    {
+     "name": "CORALean.Float.VPolytope.matMul_outer",
+     "states": "encloses (outer)"
+    }
+   ],
+   "status": "proven",
+   "note": "the handler runs `VPolytope.matMul`: the hull of the products of the vertices holds every product",
+   "tests": [
+    "tests/global/oracle/test_lean_mat_polytope_products.cpp"
+   ],
+   "rows": [
+    "contSet/polytope/matPolytope",
+    "others/matPolytope/mtimes"
+   ]
+  },
+  "matPolytope.ofPolytope": {
+   "handler": "src/CORALean/Examples/Oracle/Ops/MatPolytopeOps.lean: handleMatPolytopeOp",
+   "lean": [
+    "Float.VPolytope.matPolytope"
+   ],
+   "theorems": [
+    {
+     "name": "CORALean.Float.VPolytope.matPolytope_exact",
+     "states": "exact"
+    }
+   ],
+   "status": "proven",
+   "note": "the handler runs `VPolytope.matPolytope`: every point as a matrix of one column",
+   "tests": [
+    "tests/global/oracle/test_lean_mat_polytope_products.cpp"
+   ],
+   "rows": [
+    "contSet/polytope/matPolytope"
+   ]
+  },
+  "matPolytope.polytope": {
+   "handler": "src/CORALean/Examples/Oracle/Ops/MatPolytopeOps.lean: handleMatPolytopeOp",
+   "lean": [
+    "Float.VPolytope.vec"
+   ],
+   "theorems": [
+    {
+     "name": "CORALean.Float.VPolytope.vec_exact",
+     "states": "exact"
+    }
+   ],
+   "status": "proven",
+   "note": "the handler runs `VPolytope.vec`: the same set with stacked columns",
+   "tests": [
+    "tests/global/oracle/test_lean_mat_polytope_products.cpp"
+   ],
+   "rows": [
+    "contSet/polytope/matPolytope",
+    "others/matPolytope/polytope"
    ]
   },
   "matZonotope.center": {
@@ -12562,6 +12675,146 @@
     "hybridDynamics/parallelHybridAutomaton/mergeTransitionSets"
    ]
   },
+  "partition.cellCenter": {
+   "handler": "src/CORALean/Examples/Oracle/Ops/PartitionOps.lean: handlePartitionOp",
+   "lean": [
+    "Float.GridPartition.cellCenter"
+   ],
+   "theorems": [
+    {
+     "name": "CORALean.Float.GridPartition.cellCenter_mem",
+     "states": "encloses (membership)"
+    }
+   ],
+   "status": "proven",
+   "tests": [
+    "tests/global/oracle/test_lean_partition.cpp"
+   ],
+   "rows": [
+    "others/partition/cellCenter"
+   ]
+  },
+  "partition.cellIndices": {
+   "handler": "src/CORALean/Examples/Oracle/Ops/PartitionOps.lean: handlePartitionOp",
+   "lean": [
+    "Float.GridPartition.cellIndices"
+   ],
+   "theorems": [
+    {
+     "name": "CORALean.Float.GridPartition.cellIndices_nominal",
+     "states": "states the result"
+    }
+   ],
+   "status": "proven",
+   "note": "the handler runs `GridPartition.cellIndices`: the answer is that of the grid of the reals the dividers are read as",
+   "tests": [
+    "tests/global/oracle/test_lean_partition.cpp"
+   ],
+   "rows": [
+    "others/partition/cellIndices"
+   ]
+  },
+  "partition.cellIntervals": {
+   "handler": "src/CORALean/Examples/Oracle/Ops/PartitionOps.lean: handlePartitionOp",
+   "lean": [
+    "Float.GridPartition.cellIntervals"
+   ],
+   "theorems": [
+    {
+     "name": "CORALean.Float.GridPartition.cellPolytopes_exact",
+     "states": "exact"
+    },
+    {
+     "name": "CORALean.Float.GridPartition.cellZonotopes_contains",
+     "states": "encloses (contains)"
+    }
+   ],
+   "status": "proven",
+   "tests": [
+    "tests/global/oracle/test_lean_partition.cpp"
+   ],
+   "rows": [
+    "others/partition/cellIntervals"
+   ]
+  },
+  "partition.cellPolytopes": {
+   "handler": "src/CORALean/Examples/Oracle/Ops/PartitionOps.lean: handlePartitionOp",
+   "lean": [
+    "Float.GridPartition.cellPolytopes"
+   ],
+   "theorems": [
+    {
+     "name": "CORALean.Float.GridPartition.cellPolytopes_exact",
+     "states": "exact"
+    }
+   ],
+   "status": "proven",
+   "tests": [
+    "tests/global/oracle/test_lean_partition.cpp"
+   ],
+   "rows": [
+    "others/partition/cellPolytopes"
+   ]
+  },
+  "partition.cellSegments": {
+   "handler": "src/CORALean/Examples/Oracle/Ops/PartitionOps.lean: handlePartitionOp",
+   "lean": [
+    "Float.GridPartition.cellSegments"
+   ],
+   "theorems": [
+    {
+     "name": "CORALean.Float.GridPartition.cellSegments_nominal",
+     "states": "states the result"
+    }
+   ],
+   "status": "proven",
+   "note": "the handler runs `GridPartition.cellSegments`: the answer is that of the grid of the reals the dividers are read as",
+   "tests": [
+    "tests/global/oracle/test_lean_partition.cpp"
+   ],
+   "rows": [
+    "others/partition/cellSegments"
+   ]
+  },
+  "partition.cellZonotopes": {
+   "handler": "src/CORALean/Examples/Oracle/Ops/PartitionOps.lean: handlePartitionOp",
+   "lean": [
+    "Float.GridPartition.cellZonotopes"
+   ],
+   "theorems": [
+    {
+     "name": "CORALean.Float.GridPartition.cellZonotopes_contains",
+     "states": "encloses (contains)"
+    }
+   ],
+   "status": "proven",
+   "tests": [
+    "tests/global/oracle/test_lean_partition.cpp"
+   ],
+   "rows": [
+    "others/partition/cellZonotopes"
+   ]
+  },
+  "partition.nrOfCells": {
+   "handler": "src/CORALean/Examples/Oracle/Ops/PartitionOps.lean: handlePartitionOp",
+   "lean": [
+    "Float.GridPartition.nrOfCells"
+   ],
+   "theorems": [
+    {
+     "name": "CORALean.Float.GridPartition.nrOfCells_nominal",
+     "states": "states the result"
+    }
+   ],
+   "status": "proven",
+   "note": "the handler runs `GridPartition.nrOfCells`: the answer is that of the grid of the reals the dividers are read as",
+   "tests": [
+    "tests/global/oracle/test_lean_partition.cpp"
+   ],
+   "rows": [
+    "others/partition/nrOfCells"
+   ]
+  },
   "pointSegmentSignal.allTrue": {
    "handler": "src/CORALean/Examples/Oracle/Ops/SignalOps.lean: handlePointSegmentSignalOp",
    "lean": [
@@ -13658,6 +13911,25 @@
    "rows": [
     "contSet/polyZonotope/onlyId",
     "coracpp/polyZonotope/ids"
+   ]
+  },
+  "polyZonotope.origin": {
+   "handler": "src/CORALean/Examples/Oracle/Ops/PolyZonotopeOps2.lean: handlePolyZonotopeOp2",
+   "lean": [
+    "Float.PolyZonotope.origin"
+   ],
+   "theorems": [
+    {
+     "name": "CORALean.Float.PolyZonotope.origin_exact",
+     "states": "exact"
+    }
+   ],
+   "status": "proven",
+   "tests": [
+    "tests/global/oracle/test_lean_polynomial_set_constants.cpp"
+   ],
+   "rows": [
+    "contSet/polyZonotope/origin"
    ]
   },
   "polyZonotope.outerApprox": {
@@ -25041,14 +25313,6 @@
      ],
      "certified": false
     },
-    "contDynamics/linearSysDT/post": {
-     "ops": [
-      "linearSysDT.observeInterval",
-      "linearSysDT.observePropagation",
-      "linearSysDT.observeStripBased"
-     ],
-     "certified": false
-    },
     "contDynamics/linearSysDT/priv_observe_FRadA": {
      "ops": [
       "linearSysDT.observeInterval",
@@ -25160,6 +25424,26 @@
       "linearSysDT.observeStripBased"
      ],
      "certified": false
+    }
+   }
+  },
+  "tests/global/oracle/test_lean_linear_sys_dt_reach.cpp": {
+   "ops": [
+    "linearSysDT.reach"
+   ],
+   "certified": true,
+   "rows": {
+    "contDynamics/linearSysDT/post": {
+     "ops": [
+      "linearSysDT.reach"
+     ],
+     "certified": true
+    },
+    "contDynamics/linearSysDT/reach": {
+     "ops": [
+      "linearSysDT.reach"
+     ],
+     "certified": true
     }
    }
   },
@@ -25856,6 +26140,44 @@
      "ops": [
       "fourValued.or",
       "kleene.or"
+     ],
+     "certified": true
+    }
+   }
+  },
+  "tests/global/oracle/test_lean_mat_polytope_products.cpp": {
+   "ops": [
+    "matPolytope.mpower",
+    "matPolytope.mtimes",
+    "matPolytope.ofPolytope",
+    "matPolytope.polytope"
+   ],
+   "certified": true,
+   "rows": {
+    "contSet/polytope/matPolytope": {
+     "ops": [
+      "matPolytope.mpower",
+      "matPolytope.mtimes",
+      "matPolytope.ofPolytope",
+      "matPolytope.polytope"
+     ],
+     "certified": true
+    },
+    "others/matPolytope/mpower": {
+     "ops": [
+      "matPolytope.mpower"
+     ],
+     "certified": true
+    },
+    "others/matPolytope/mtimes": {
+     "ops": [
+      "matPolytope.mtimes"
+     ],
+     "certified": true
+    },
+    "others/matPolytope/polytope": {
+     "ops": [
+      "matPolytope.polytope"
      ],
      "certified": true
     }
@@ -28156,6 +28478,62 @@
     }
    }
   },
+  "tests/global/oracle/test_lean_partition.cpp": {
+   "ops": [
+    "partition.cellCenter",
+    "partition.cellIndices",
+    "partition.cellIntervals",
+    "partition.cellPolytopes",
+    "partition.cellSegments",
+    "partition.cellZonotopes",
+    "partition.nrOfCells"
+   ],
+   "certified": true,
+   "rows": {
+    "others/partition/cellCenter": {
+     "ops": [
+      "partition.cellCenter"
+     ],
+     "certified": true
+    },
+    "others/partition/cellIndices": {
+     "ops": [
+      "partition.cellIndices"
+     ],
+     "certified": true
+    },
+    "others/partition/cellIntervals": {
+     "ops": [
+      "partition.cellIntervals"
+     ],
+     "certified": true
+    },
+    "others/partition/cellPolytopes": {
+     "ops": [
+      "partition.cellPolytopes"
+     ],
+     "certified": true
+    },
+    "others/partition/cellSegments": {
+     "ops": [
+      "partition.cellSegments"
+     ],
+     "certified": true
+    },
+    "others/partition/cellZonotopes": {
+     "ops": [
+      "partition.cellZonotopes"
+     ],
+     "certified": true
+    },
+    "others/partition/nrOfCells": {
+     "ops": [
+      "partition.nrOfCells"
+     ],
+     "certified": true
+    }
+   }
+  },
   "tests/global/oracle/test_lean_poly_zonotope.cpp": {
    "ops": [
     "interval.polyZonotope",
@@ -28891,6 +29269,27 @@
     "contSet/polygon/vertices_": {
      "ops": [
       "polygon.vertices"
+     ],
+     "certified": true
+    }
+   }
+  },
+  "tests/global/oracle/test_lean_polynomial_set_constants.cpp": {
+   "ops": [
+    "conPolyZono.isBounded",
+    "polyZonotope.origin"
+   ],
+   "certified": true,
+   "rows": {
+    "contSet/conPolyZono/isBounded": {
+     "ops": [
+      "conPolyZono.isBounded"
+     ],
+     "certified": true
+    },
+    "contSet/polyZonotope/origin": {
+     "ops": [
+      "polyZonotope.origin"
      ],
      "certified": true
     }

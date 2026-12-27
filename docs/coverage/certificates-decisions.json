@@ -2967,6 +2967,81 @@
    "theorems": [
     "LinearSys.IsCanonicalTrajectory.reachRunInput_outer"
    ]
+  },
+  "linearSysDT.reach": {
+   "status": "proven",
+   "reason": "the handler runs `LinearSysDT.reach` for one step per input set: every set holds the images of the last one under every input",
+   "lean": [
+    "LinearSysDT.reach"
+   ],
+   "theorems": [
+    "LinearSysDT.reach_one_outer"
+   ]
+  },
+  "matPolytope.mtimes": {
+   "status": "proven",
+   "reason": "the handler runs `VPolytope.matMul`: the hull of the products of the vertices holds every product",
+   "lean": [
+    "Float.VPolytope.matMul"
+   ],
+   "theorems": [
+    "Float.VPolytope.matMul_outer"
+   ]
+  },
+  "matPolytope.polytope": {
+   "status": "proven",
+   "reason": "the handler runs `VPolytope.vec`: the same set with stacked columns",
+   "lean": [
+    "Float.VPolytope.vec"
+   ],
+   "theorems": [
+    "Float.VPolytope.vec_exact"
+   ]
+  },
+  "matPolytope.ofPolytope": {
+   "status": "proven",
+   "reason": "the handler runs `VPolytope.matPolytope`: every point as a matrix of one column",
+   "lean": [
+    "Float.VPolytope.matPolytope"
+   ],
+   "theorems": [
+    "Float.VPolytope.matPolytope_exact"
+   ]
+  },
+  "partition.cellIndices": {
+   "status": "proven",
+   "reason": "the handler runs `GridPartition.cellIndices`: the answer is that of the grid of the reals the dividers are read as",
+   "lean": [
+    "Float.GridPartition.cellIndices"
+   ],
+   "theorems": [
+    "Float.GridPartition.cellIndices_nominal"
+   ]
+  },
+  "partition.cellSegments": {
+   "status": "proven",
+   "reason": "the handler runs `GridPartition.cellSegments`: the answer is that of the grid of the reals the dividers are read as",
+   "lean": [
+    "Float.GridPartition.cellSegments"
+   ],
+   "theorems": [
+    "Float.GridPartition.cellSegments_nominal"
+   ]
+  },
+  "partition.nrOfCells": {
+   "status": "proven",
+   "reason": "the handler runs `GridPartition.nrOfCells`: the answer is that of the grid of the reals the dividers are read as",
+   "lean": [
+    "Float.GridPartition.nrOfCells"
+   ],
+   "theorems": [
+    "Float.GridPartition.nrOfCells_nominal"
+   ]
+  },
+  "conPolyZono.isBounded": {
+   "status": "trivial",
+   "reason": "the constant `true`, nothing computed",
+   "lean": []
   }
  },
  "trivial": {
@@ -3320,7 +3395,12 @@
   "contSet/zonotope/zonotopeNorm": "the value, a lower bound proved where the linear programs are checked (backend lean or the check switched on); not the minimizer",
   "contSet/zonotope/minnorm": "the distance of a set whose generators span the space; not the point on the boundary",
   "contSet/ellipsoid/vertices_": "dimension 1, the only one that CORA has",
-  "contSet/polytope/enclose": "the form enclose(P2) for polytopes in vertex form; enclose(M, Pplus) is refused"
+  "contSet/polytope/enclose": "the form enclose(P2) for polytopes in vertex form; enclose(M, Pplus) is refused",
+  "contDynamics/linearSysDT/reach": "zonotopes; not polynomial zonotopes as the initial set",
+  "contDynamics/linearSysDT/post": "the step of reach, from a zonotope",
+  "others/matPolytope/mtimes": "two matrix polytopes of fitting shapes; a 1x1 set is an interval of numbers here and is not compared",
+  "others/matPolytope/mpower": "square matrices of two rows and more; a 1x1 set is kept as its two ends",
+  "contSet/polytope/matPolytope": "vertex form"
  },
  "rows": {
   "coracpp/global/linprog_simplex": "the solver only suggests: test_lean_linprog compares its answers (`linprogFloat`, no theorem); what is proven is linprog's check of them",

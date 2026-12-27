@@ -36,7 +36,7 @@
 #define PROOF_ALGORITHM(...)
 #endif
 
-PROOF_COMMIT("97ced5c3a99d3bef8b6a204c279bdc0a153e8fed")
+PROOF_COMMIT("a2d2c9d7e06be19295d0f7d40b5b663b46997eb8")
 
 // the oracle operations: name, status, reason, theorems, what a proven one is restricted to
 PROOF_OP(
@@ -155,6 +155,12 @@ PROOF_OP(
     "outer",
     "")
 PROOF_OP("conPolyZono.interval", proven, "", "CORALean.Float.ConPolyZono.interval_contains", "")
+PROOF_OP(
+    "conPolyZono.isBounded",
+    proven,
+    "nothing to prove: the constant `true`, nothing computed",
+    "",
+    "")
 PROOF_OP(
     "conPolyZono.isIntersecting",
     proven,
@@ -1520,6 +1526,7 @@ PROOF_OP(
     "(requireUnguaranteed)",
     "",
     "")
+PROOF_OP("linearSysDT.reach", proven, "", "CORALean.LinearSysDT.reach_one_outer", "")
 PROOF_OP("linearSysDT.simulate", proven, "", "CORALean.LinearSysDT.mem_simulateFloat", "")
 PROOF_OP(
     "location.calcBasis",
@@ -1559,6 +1566,10 @@ PROOF_OP(
     "CORALean.Location.guardIntersectZonoGirardFloat_outer",
     "")
 PROOF_OP("location.potInt", proven, "", "CORALean.Location.potInt_complete", "")
+PROOF_OP("matPolytope.mpower", proven, "", "CORALean.Float.VPolytope.mpower_outer", "")
+PROOF_OP("matPolytope.mtimes", proven, "", "CORALean.Float.VPolytope.matMul_outer", "")
+PROOF_OP("matPolytope.ofPolytope", proven, "", "CORALean.Float.VPolytope.matPolytope_exact", "")
+PROOF_OP("matPolytope.polytope", proven, "", "CORALean.Float.VPolytope.vec_exact", "")
 PROOF_OP(
     "matZonotope.center",
     proven,
@@ -2186,6 +2197,39 @@ PROOF_OP(
     "no theorem about `ParallelHybridAutomaton.mergeTransitionSetsCora`",
     "",
     "")
+PROOF_OP("partition.cellCenter", proven, "", "CORALean.Float.GridPartition.cellCenter_mem", "")
+PROOF_OP(
+    "partition.cellIndices",
+    proven,
+    "",
+    "CORALean.Float.GridPartition.cellIndices_nominal",
+    "")
+PROOF_OP(
+    "partition.cellIntervals",
+    proven,
+    "",
+    "CORALean.Float.GridPartition.cellPolytopes_exact;CORALean.Float.GridPartition."
+    "cellZonotopes_contains",
+    "")
+PROOF_OP(
+    "partition.cellPolytopes",
+    proven,
+    "",
+    "CORALean.Float.GridPartition.cellPolytopes_exact",
+    "")
+PROOF_OP(
+    "partition.cellSegments",
+    proven,
+    "",
+    "CORALean.Float.GridPartition.cellSegments_nominal",
+    "")
+PROOF_OP(
+    "partition.cellZonotopes",
+    proven,
+    "",
+    "CORALean.Float.GridPartition.cellZonotopes_contains",
+    "")
+PROOF_OP("partition.nrOfCells", proven, "", "CORALean.Float.GridPartition.nrOfCells_nominal", "")
 PROOF_OP(
     "pointSegmentSignal.allTrue",
     proven,
@@ -2340,6 +2384,7 @@ PROOF_OP(
 PROOF_OP("polyZonotope.mul", proven, "", "CORALean.Float.PolyZonotope.mul_outer", "")
 PROOF_OP("polyZonotope.noIndep", proven, "", "CORALean.Float.PolyZonotope.noIndep_subset", "")
 PROOF_OP("polyZonotope.onlyId", proven, "", "CORALean.Float.PolyZonotope.onlyId_outer", "")
+PROOF_OP("polyZonotope.origin", proven, "", "CORALean.Float.PolyZonotope.origin_exact", "")
 PROOF_OP(
     "polyZonotope.outerApprox",
     proven,
@@ -3604,8 +3649,8 @@ PROOF_ROW("contDynamics/linearSysDT/outputSet", "", "linearSys.outputSet", "")
 PROOF_ROW(
     "contDynamics/linearSysDT/post",
     "",
-    "linearSysDT.observeInterval linearSysDT.observePropagation linearSysDT.observeStripBased",
-    "")
+    "linearSysDT.reach",
+    "the step of reach, from a zonotope")
 PROOF_ROW(
     "contDynamics/linearSysDT/priv_observe_FRadA",
     "",
@@ -3676,6 +3721,11 @@ PROOF_ROW(
     "",
     "linearSysDT.observeInterval linearSysDT.observePropagation linearSysDT.observeStripBased",
     "")
+PROOF_ROW(
+    "contDynamics/linearSysDT/reach",
+    "",
+    "linearSysDT.reach",
+    "zonotopes; not polynomial zonotopes as the initial set")
 PROOF_ROW(
     "contDynamics/linearSysDT/simulate",
     "",
@@ -3851,6 +3901,7 @@ PROOF_ROW(
 PROOF_ROW("contSet/conPolyZono/exactPlus", "", "conPolyZono.exactPlus", "")
 PROOF_ROW("contSet/conPolyZono/getSubset", "", "conPolyZono.getSubset", "")
 PROOF_ROW("contSet/conPolyZono/interval", "", "conPolyZono.interval", "")
+PROOF_ROW("contSet/conPolyZono/isBounded", "", "conPolyZono.isBounded", "")
 PROOF_ROW(
     "contSet/conPolyZono/isIntersecting_",
     "",
@@ -4481,6 +4532,7 @@ PROOF_ROW("contSet/polyZonotope/matMap", "", "polyZonotope.matMap", "")
 PROOF_ROW("contSet/polyZonotope/mtimes", "", "polyZonotope.mtimes", "")
 PROOF_ROW("contSet/polyZonotope/noIndep", "", "polyZonotope.noIndep", "")
 PROOF_ROW("contSet/polyZonotope/onlyId", "", "polyZonotope.onlyId", "")
+PROOF_ROW("contSet/polyZonotope/origin", "", "polyZonotope.origin", "")
 PROOF_ROW("contSet/polyZonotope/outerApprox", "", "polyZonotope.outerApprox", "")
 PROOF_ROW("contSet/polyZonotope/partZonotope", "", "polyZonotope.partZonotope", "")
 PROOF_ROW("contSet/polyZonotope/plus", "", "polyZonotope.plus", "")
@@ -4589,6 +4641,11 @@ PROOF_ROW(
 PROOF_ROW("contSet/polytope/isequal", "", "polytope.isequal", "")
 PROOF_ROW("contSet/polytope/levelSet", "", "polytope.levelSet", "")
 PROOF_ROW("contSet/polytope/lift_", "", "polytope.lift", "")
+PROOF_ROW(
+    "contSet/polytope/matPolytope",
+    "",
+    "matPolytope.mpower matPolytope.mtimes matPolytope.ofPolytope matPolytope.polytope",
+    "vertex form")
 PROOF_ROW("contSet/polytope/minkDiff", "", "polytope.minkDiffCora", "")
 PROOF_ROW("contSet/polytope/minus", "", "polytope.minus", "")
 PROOF_ROW("contSet/polytope/mtimes", "", "polytope.mtimes", "")
@@ -5564,7 +5621,19 @@ PROOF_ROW("others/intervalMatrix/supremum", "", "intervalMatrix.supremum", "")
 PROOF_ROW("others/intervalMatrix/vertices", "", "intervalMatrix.vertices", "")
 PROOF_ROW("others/intervalMatrix/volume", "", "intervalMatrix.volume", "")
 PROOF_ROW("others/matPolytope/intervalMatrix", "", "polytope.interval", "")
+PROOF_ROW(
+    "others/matPolytope/mpower",
+    "",
+    "matPolytope.mpower",
+    "square matrices of two rows and more; a 1x1 set is kept as its two ends")
+PROOF_ROW(
+    "others/matPolytope/mtimes",
+    "",
+    "matPolytope.mtimes",
+    "two matrix polytopes of fitting shapes; a 1x1 set is an interval of numbers here and is "
+    "not compared")
 PROOF_ROW("others/matPolytope/plus", "", "polytope.plus", "")
+PROOF_ROW("others/matPolytope/polytope", "", "matPolytope.polytope", "")
 PROOF_ROW(
     "others/matPolytope/simplePlus",
     "",
@@ -5595,6 +5664,13 @@ PROOF_ROW("others/matZonotope/representsa", "", "matZonotope.representsa", "")
 PROOF_ROW("others/matZonotope/transpose", "", "matZonotope.transpose", "")
 PROOF_ROW("others/matZonotope/vertices", "", "matZonotope.vertices", "")
 PROOF_ROW("others/matZonotope/zonotope", "", "matZonotope.zonotope", "")
+PROOF_ROW("others/partition/cellCenter", "", "partition.cellCenter", "")
+PROOF_ROW("others/partition/cellIndices", "", "partition.cellIndices", "")
+PROOF_ROW("others/partition/cellIntervals", "", "partition.cellIntervals", "")
+PROOF_ROW("others/partition/cellPolytopes", "", "partition.cellPolytopes", "")
+PROOF_ROW("others/partition/cellSegments", "", "partition.cellSegments", "")
+PROOF_ROW("others/partition/cellZonotopes", "", "partition.cellZonotopes", "")
+PROOF_ROW("others/partition/nrOfCells", "", "partition.nrOfCells", "")
 PROOF_ROW(
     "specification/atomicProposition/canBeFalse",
     "",
@@ -7063,7 +7139,7 @@ PROOF_FILE(
     "zonotope contDynamics/linearSys/verify")
 PROOF_FILE(
     "src/dynamics/linear_sys_dt/algorithms/discrete_standard.cpp",
-    "contDynamics/linearSysDT/reach")
+    "contDynamics/linearSysDT/post contDynamics/linearSysDT/reach")
 PROOF_FILE("src/dynamics/linear_sys_dt/conform.cpp", "contDynamics/contDynamics/conform")
 PROOF_FILE(
     "src/dynamics/linear_sys_dt/display.cpp",
@@ -7114,11 +7190,11 @@ PROOF_FILE(
     "src/dynamics/linear_sys_dt/private/priv_observe_strip.cpp",
     "contDynamics/contDynamics/observe_stripBased contDynamics/contDynamics/priv_observe_"
     "intersectionMethod_I contDynamics/contDynamics/priv_observe_intersectionMethod_II "
-    "contDynamics/linearSysDT/post contDynamics/linearSysDT/priv_observe_FRadA contDynamics/"
-    "linearSysDT/priv_observe_FRadB contDynamics/linearSysDT/priv_observe_PRadA contDynamics/"
-    "linearSysDT/priv_observe_PRadB contDynamics/linearSysDT/priv_observe_PRadC contDynamics/"
-    "linearSysDT/priv_observe_PRadD contDynamics/linearSysDT/priv_observe_volMinA contDynamics/"
-    "linearSysDT/priv_observe_volMinB")
+    "contDynamics/linearSysDT/priv_observe_FRadA contDynamics/linearSysDT/priv_observe_FRadB "
+    "contDynamics/linearSysDT/priv_observe_PRadA contDynamics/linearSysDT/priv_observe_PRadB "
+    "contDynamics/linearSysDT/priv_observe_PRadC contDynamics/linearSysDT/priv_observe_PRadD "
+    "contDynamics/linearSysDT/priv_observe_volMinA contDynamics/linearSysDT/priv_observe_"
+    "volMinB")
 PROOF_FILE("src/dynamics/linear_sys_dt/reach.cpp", "contDynamics/linearSysDT/reach")
 PROOF_FILE("src/dynamics/linear_sys_dt/simulate.cpp", "contDynamics/linearSysDT/simulate")
 PROOF_FILE(
@@ -9295,7 +9371,10 @@ PROOF_ALGORITHM(
     "brute_force",
     "contDynamics/contDynamics/priv_isconform_BF")
 PROOF_ALGORITHM("LinearSysDT.isconform", "dyn", "contDynamics/linearSysDT/isconform_dyn")
-PROOF_ALGORITHM("LinearSysDT.reach", "standard", "contDynamics/linearSysDT/reach")
+PROOF_ALGORITHM(
+    "LinearSysDT.reach",
+    "standard",
+    "contDynamics/linearSysDT/post contDynamics/linearSysDT/reach")
 PROOF_ALGORITHM(
     "NonlinDASys.reach",
     "dae_linearization",

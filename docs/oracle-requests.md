@@ -1504,31 +1504,33 @@ takes `sinRange` and `cosRange`, so that the `expr` ops agree with `Expr::enclos
 CORA.cpp holds a matrix polytope as the polytope of its stacked vertices (`VPolytope.vec`), so the
 sum, the interval matrix, a numeric factor and the corner matrices are tested bit for bit through
 `polytope.plus`, `polytope.interval`, `polytope.mtimes`, `matZonotope.vertices` and
-`intervalMatrix.vertices` (`test_lean_matrix_polytope`). Missing:
+`intervalMatrix.vertices` (`test_lean_matrix_polytope`). The branch `oracle/both-sides` of CORALean
+serves the product, the power and the conversions, compared in `test_lean_mat_polytope_products`,
+which skips them with an oracle that lacks them:
 
-| op (proposed) | CORALean definition | request fields | reply |
+| op | CORALean definition | request fields | reply |
 |---|---|---|---|
-| `matPolytope.mtimes` | `VPolytope.matMul` (`VPolytope/Float/Operations/MatMul.lean`) | `V`, `V2` (arrays of vertex matrices) | `V` (vertex matrices), `E` (error interval matrix) |
-| `matPolytope.mpower` | `VPolytope.mpower` (`Mpower.lean`) | `V`, `exponent` | as `matPolytope.mtimes` |
-| `polytope.vec` | `VPolytope.vec`, `VPolytope.matPolytope` (`Vec.lean`, `MatPolytope.lean`): no arithmetic | `V` | `V` |
+| `matPolytope.mtimes` | `VPolytope.matMul` (`matMul_outer`) | `mP`, `mP2` (`V` the vertex matrices, `E` the error interval matrix if any) | `mP` |
+| `matPolytope.mpower` | `VPolytope.mpower` | `mP`, `exponent` | `mP` |
+| `matPolytope.polytope`, `.ofPolytope` | `VPolytope.vec`, `VPolytope.matPolytope`: no arithmetic | `mP`; `P` | `P`; `mP` |
 
 `VPolytope.matZonotope` and `MatExp.expmIndPolytope` have real definitions only, so `mat_zonotope` and the
 exponential of a matrix polytope are property tests.
 
 ## Grid partitions (PR "port/matrix-sets")
 
-`cora::dynamics::Partition` follows CORALean's `GridPartition` (`src/CORALean/DiscrDynamics/GridPartition/`),
-which the oracle does not serve. Request `partition`: `dividers` (one array per dimension), `cells` or
-`segments`; CORALean numbers cells from 1 and writes the outside as 0.
+`cora::dynamics::Partition` follows CORALean's `GridPartition` (`src/CORALean/DiscrDynamics/GridPartition/`).
+The branch `oracle/both-sides` of CORALean serves its float definitions `partition.nrOfCells`,
+`cellSegments`, `cellIndices`, `cellIntervals`, `cellPolytopes`, `cellZonotopes` and `cellCenter`, compared
+in `test_lean_partition`, which skips them with an oracle that lacks them. A request has `dividers` (one
+column per dimension) and `cells` or `segments`; the oracle numbers cells from 1 and writes the outside
+as 0. `ofInterval`, `intersectingCells` and `exactIntersectingCells` have real definitions only, so
+they are property tests.
 
-| op (proposed) | CORALean definition | request fields | reply |
-|---|---|---|---|
-| `gridPartition.cellIntervals` | `GridPartition.cellIntervals` (float) | `dividers`, `cells` | `I` (intervals) |
-| `gridPartition.cellZonotopes`, `.cellPolytopes` | the float definitions of the same names | `dividers`, `cells` | `Z` (zonotopes), `P` (polytopes) |
-| `gridPartition.cellCenter` | `GridPartition.cellCenter` (float brackets) | `dividers`, `cells` | `I` (intervals) |
-| `gridPartition.cellSegments`, `.cellIndices`, `.nrOfCells` | the float definitions of the same names (integers only) | `dividers`, `cells` or `segments` | integers |
+## The reachable sets of a discrete-time system (cert/both-sides)
 
-`ofInterval`, `intersectingCells` and `exactIntersectingCells` have real definitions only, so they are property tests.
+`linearSysDT.reach` (branch `oracle/both-sides` of CORALean) runs the one step of `LinearSysDT.reach` per
+input set, compared in `test_lean_linear_sys_dt_reach`, which skips it with an oracle that lacks it.
 
 ## Options of the sets (PR "port/options-1")
 

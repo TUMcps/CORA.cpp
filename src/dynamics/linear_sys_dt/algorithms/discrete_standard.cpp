@@ -1,6 +1,6 @@
 // discrete_standard - the algorithm "standard" of LinearSysDT::reach
 //
-//           R(k+1) = A R(k) + B (U + u(k)) + c + E W
+//           R(k+1) = A R(k) + (B (U + u(k)) + E W + c)
 //
 // The sets are reduced to zonotope_order times n generators by Girard's method after each step. The
 // initial set is the set of the initial states; U is the deviation of the input from the nominal
@@ -27,13 +27,15 @@
 //    [1] A. A. Kurzhanskiy, P. Varaiya. "Reach set computation and control synthesis for
 //        discrete-time dynamical systems with disturbances", Automatica 47(7), 2011, pp. 1414-1426.
 
-// Authors:       Claude Opus 5.5, Claude Sonnet 5.5
+// Authors:       Claude Opus 5.5, Claude Sonnet 5.5, Claude Opus 5.6
 // Written:       30-November-2026
-// Last update:   23-December-2026
+// Last update:   27-December-2026
 // Reviewed:      ---
 
 // CORA authors: Matthias Althoff
 // CORA: contDynamics/@linearSysDT/reach.m
+// CORA: contDynamics/@linearSysDT/post.m
+// CORALean: ContDynamics/LinearSysDT/Operations/Reach.lean
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
@@ -57,45 +59,42 @@ namespace cora::dynamics::alg {
 
 namespace {
 
-/// The uncertain input of step k mapped by B, with the constant offset; none without input set.
+/// The nominal input of step k (m); none if the problem has none.
 template <class S>
-std::optional<Zonotope> aux_input_of(const LinearSysDT &self, const ReachProblem<S> &problem,
-                                     int64_t k) {
-    if (!self.B()) {
-        return std::nullopt;
+std::optional<Tensor> aux_nominal_input(const ReachProblem<S> &problem, int64_t k) {
+    if (!problem.input || problem.input->ndim() == 1) {
+        return problem.input;
     }
-    const Tensor u =
-        problem.input ? (problem.input->ndim() == 1 ? *problem.input
-                                                    : problem.input->slice(0, k, k + 1).squeeze(0))
-                      : self.B()->zeros_like(Shape{self.input_dim()});
-    if (problem.input_set) {
-        return (*problem.input_set + u).linear_map(*self.B());
-    }
-    return std::nullopt;
+    return problem.input->slice(0, k, k + 1).squeeze(0);
 }
 
-/// The set of the next step: the mapped set plus the input, the offset and the disturbance,
-/// reduced.
+/// The sum of two sets, either of them absent.
+void aux_add(std::optional<Zonotope> &sum, const Zonotope &Z) { sum = sum ? sum->plus(Z) : Z; }
+
+/// The input of the states in step k as one set, B (U + u(k)) + E W + c; none if all are absent.
 template <class S>
-S aux_next_set(const LinearSysDT &self, const S &X0, const ReachProblem<S> &problem, int64_t k,
-               int order) {
-    const int64_t m = self.input_dim();
-    S X = X0.linear_map(self.A());
-    if (const std::optional<Zonotope> U = aux_input_of(self, problem, k)) {
-        X = X + *U;
-    } else if (self.B() && problem.input) {
-        // a nominal input without uncertainty is a translation
-        const Tensor u = problem.input->ndim() == 1 ? *problem.input
-                                                    : problem.input->slice(0, k, k + 1).squeeze(0);
-        X = X + self.B()->matmul(u.reshape(Shape{m, 1})).reshape(Shape{self.dim()});
+std::optional<Zonotope> aux_input(const LinearSysDT &sys, const ReachProblem<S> &problem,
+                                  int64_t k) {
+    const auto point = [&](const Tensor &x) {
+        return Zonotope(x, sys.A().zeros_like({0, x.shape()[0]}));
+    };
+    std::optional<Zonotope> sum;
+    // the input, a point without an input set
+    const std::optional<Tensor> u = aux_nominal_input(problem, k);
+    if (sys.B() && (problem.input_set || u)) {
+        const Zonotope U = !problem.input_set ? point(*u)
+                           : u                ? *problem.input_set + *u
+                                              : *problem.input_set;
+        sum = U.linear_map(*sys.B());
     }
-    if (self.c()) {
-        X = X + *self.c();
-    }
+    // the disturbance and the offset
     if (problem.disturbance_set) {
-        X = X + problem.disturbance_set->linear_map(*self.E());
+        aux_add(sum, problem.disturbance_set->linear_map(*sys.E()));
     }
-    return X.reduce(order);
+    if (sys.c()) {
+        aux_add(sum, point(*sys.c()));
+    }
+    return sum;
 }
 
 /// The reachable sets of `sys` from the initial set of `problem`, in its class S.
@@ -106,12 +105,16 @@ ReachSet<S> aux_run(const LinearSysDT &sys, const ReachProblem<S> &problem, int 
     // 2. the reach set of the time points, with the sampling time
     ReachSet<S> R;
     R.time_step = sys.time_step();
-    // 3. the current set
+    // 3. the current set, and the input, the same set in every step unless it has a row per step
     S X = *problem.initial_set;
+    const bool varying = problem.input && problem.input->ndim() > 1;
+    std::optional<Zonotope> U = aux_input(sys, problem, 0);
     // 4. the set of each step, then the one mapped to the next, which must be finite
     for (int64_t k = 0; k < steps; ++k) {
         R.time_point.push_back(X);
-        X = aux_next_set(sys, X, problem, k, order);
+        U = varying && k > 0 ? aux_input(sys, problem, k) : U;
+        X = X.linear_map(sys.A());
+        X = (U ? X + *U : X).reduce(order);
         priv_check_finite_discrete(X);
     }
     // 5. the set after the last step
