@@ -1,5 +1,8 @@
 """find_library - the artifact of a libcora built from the sources of this commit, if a recent run has one
 
+The artifact's name is NAME-<hash of all that goes into the library>. It prints the outputs of the step, one
+per line; the run is the one that has the artifact, else the current one, which then has to build it.
+
 Syntax:
           python scripts/ci/find_library.py NAME
 
@@ -8,10 +11,7 @@ Inputs:
           GITHUB_REPOSITORY, GITHUB_RUN_ID, GITHUB_TOKEN - set in every job of GitHub Actions
 
 Outputs:
-          the outputs of the step, one per line:
-          name=NAME-<hash of all that goes into the library>
-          run=<the run that has this artifact, else the current one, which has to build it>
-          found=true or false
+          name=<the artifact>, run=<its run>, found=<true or false>
 
 See also: .github/workflows/library.yml
 """
@@ -47,8 +47,7 @@ def main():
 
 # -----------------------------------------  AUXILIARY  ------------------------------------------ #
 
-# all that the library is made of: its sources, the examples that the generated documentation names, the build
-# files, and the workflow that holds the compiler flags of CI
+# all that the library is made of; the generated documentation names the examples, build.yml has CI's flags
 SOURCES = ("src", "include", "examples", "scripts/cmake", "scripts/gen_docs.cpp", "scripts/coralean.cmake",
            "CMakeLists.txt", "CMakePresets.json", ".github/workflows/build.yml", ".github/workflows/library.yml")
 
