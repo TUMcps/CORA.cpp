@@ -1,5 +1,5 @@
 {
- "coralean_commit": "d19028732fd596751fd4b55a7383aa3d5c691606",
+ "coralean_commit": "25b38063cac8ecf158a13bbd363a17510898a41f",
  "rule": "A test certifies a row (status oracle) only if the oracle operations the row depends on are proven: the CORALean definition an operation evaluates has a theorem that it is sound (encloses, exact, inner, or a sound verdict) that names it and covers the path the nearest run takes, or the operation computes nothing to prove (trivial, reviewed). What the script cannot establish is not certified. #641",
  "operations": {
   "atomicProposition.canBeFalse": {
@@ -11034,6 +11034,57 @@
    ],
    "rows": [
     "nn/layers/nnGroupSortLayer"
+   ]
+  },
+  "nnLayer.lineJacobian": {
+   "handler": "src/CORALean/Examples/Oracle/Ops/NnOps.lean: handleNnLayerOp",
+   "lean": [
+    "squareLineJacobianFloat",
+    "singhLineJacobianFloat",
+    "secantLineJacobianFloat",
+    "LineJacobian.doubledFloat"
+   ],
+   "theorems": [
+    {
+     "name": "CORALean.squareLineJacobianFloat_outer",
+     "states": "encloses (outer)"
+    },
+    {
+     "name": "CORALean.singhLineJacobianFloat_outer",
+     "states": "encloses (outer)"
+    },
+    {
+     "name": "CORALean.secantLineJacobianFloat_outer",
+     "states": "encloses (outer)"
+    },
+    {
+     "name": "CORALean.LineJacobian.Holds.doubledFloat",
+     "states": "states the result"
+    },
+    {
+     "name": "CORALean.squareChordTangentRelaxation_lineJacobian",
+     "states": "states the result"
+    },
+    {
+     "name": "CORALean.singhLineJacobian_isDerivativeOf",
+     "states": "states the result"
+    },
+    {
+     "name": "CORALean.secantLineJacobian_isDerivativeOf",
+     "states": "states the result"
+    },
+    {
+     "name": "CORALean.LineJacobian.IsDerivativeOf.doubled",
+     "states": "states the result"
+    }
+   ],
+   "status": "proven",
+   "note": "the handler runs `squareLineJacobianFloat`, `singhLineJacobianFloat` or `secantLineJacobianFloat` per neuron, tanh's from the sigmoid's on the doubled range, and refuses what the theorems exclude (`l < u` for sigmoid and tanh, a doubling that rounds). `..Float_outer`: the brackets hold the real numbers; `..isDerivativeOf`, `squareChordTangentRelaxation_lineJacobian`: those are the derivatives of the line's slope, offset and error in both bounds",
+   "tests": [
+    "tests/global/oracle/test_lean_nn_line_jacobians.cpp"
+   ],
+   "rows": [
+    "coracpp/neuralNetwork/zono_line_jacobians"
    ]
   },
   "nnLayer.mergeBuckets": {
@@ -25838,6 +25889,20 @@
      "ops": [
       "neuralNetwork.evaluateGraph",
       "neuralNetwork.rootCheck"
+     ],
+     "certified": true
+    }
+   }
+  },
+  "tests/global/oracle/test_lean_nn_line_jacobians.cpp": {
+   "ops": [
+    "nnLayer.lineJacobian"
+   ],
+   "certified": true,
+   "rows": {
+    "coracpp/neuralNetwork/zono_line_jacobians": {
+     "ops": [
+      "nnLayer.lineJacobian"
      ],
      "certified": true
     }

@@ -36,7 +36,7 @@
 #define PROOF_ALGORITHM(...)
 #endif
 
-PROOF_COMMIT("d19028732fd596751fd4b55a7383aa3d5c691606")
+PROOF_COMMIT("25b38063cac8ecf158a13bbd363a17510898a41f")
 
 // the oracle operations: name, status, reason, theorems, what a proven one is restricted to
 PROOF_OP(
@@ -1883,6 +1883,13 @@ PROOF_OP(
     "",
     "CORALean.groupSortFloat_perm;CORALean.groupSortFloat_sorted",
     "")
+PROOF_OP(
+    "nnLayer.lineJacobian",
+    proven,
+    "",
+    "CORALean.LineJacobian.Holds.doubledFloat;CORALean.LineJacobian.IsDerivativeOf.doubled",
+    "the square, sigmoid and tanh; where the line has no kink: not at `|l| = |u|` for Singh's "
+    "line and for the rounding's share of the secant's")
 PROOF_OP("nnLayer.mergeBuckets", proven, "", "CORALean.ActivationKind.mergeValues_iff", "")
 PROOF_OP(
     "nnLayer.productBackward",
@@ -4923,6 +4930,13 @@ PROOF_ROW(
     "with a slot for every neuron: the oracle does not take these steps with fewer slots")
 PROOF_ROW("coracpp/neuralNetwork/verify_split_heuristics", "", "neuralNetwork.verifyHeuristic", "")
 PROOF_ROW("coracpp/neuralNetwork/zono_bounds_line", "", "nnLayer.relaxation", "")
+PROOF_ROW(
+    "coracpp/neuralNetwork/zono_line_jacobians",
+    "",
+    "nnLayer.lineJacobian",
+    "the square's, sigmoid's and tanh's lines for l < u, away from |l| = |u|; the square's "
+    "rounding margin has no derivative in the code; the other activations' lines are held "
+    "(derivative 0), which no theorem covers")
 PROOF_ROW("coracpp/neuralNetwork/zono_lines", "", "nnLayer.relaxation", "")
 PROOF_ROW(
     "coracpp/neuralNetwork/zonotope_gradients",
