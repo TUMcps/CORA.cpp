@@ -113,9 +113,9 @@ void linear_sys_identify_and_verify() {
     const Tensor u = Tensor::zeros({M, K, 1});
     const Trajectory run = sampled.simulate(x0, double(K - 1) * 0.01, u);
     const Trajectory T(u, run.x(), std::nullopt, run.t());
-    const LinearFit typed = LinearSys::identify(T, alg::Dmd{});
-    const LinearFit named = LinearSys::identify(T, "dmd");
-    check(test::close(typed.sys.A(), named.sys.A(), 0.0) && test::close(typed.c, named.c, 0.0),
+    const LinearSys typed = LinearSys::identify(T, alg::Dmd{});
+    const LinearSys named = LinearSys::identify(T, "dmd");
+    check(test::close(typed.A(), named.A(), 0.0) && test::close(*typed.c(), *named.c(), 0.0),
           "LinearSys.identify by name");
     check(raises([&] { (void)LinearSys::identify(T, "dmdd"); }, Error::wrong_value),
           "LinearSys.identify: an unknown name is refused");

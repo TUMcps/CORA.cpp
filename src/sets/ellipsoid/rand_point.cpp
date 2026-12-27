@@ -20,6 +20,7 @@
 //             "standard" (default)   uniform in the volume of the ellipsoid
 //             "uniform"              the same as "standard"
 //             "extreme"              on the boundary
+//             "gaussian"             normally distributed (rand_point_gaussian)
 //
 // Outputs:
 //           p - the points (N, n), N = num_samples
@@ -70,9 +71,10 @@ void aux_check_inputs(int64_t num_samples, const std::string &type) {
         CORA_FAIL(Error::wrong_value,
                   "the number of points must be nonnegative, got " + std::to_string(num_samples));
     }
-    if (!(type == "standard" || type == "uniform" || type == "extreme")) {
+    if (!(type == "standard" || type == "uniform" || type == "extreme" || type == "gaussian")) {
         CORA_FAIL(Error::no_specific_alg,
-                  "unknown type '" + type + "'; use \"standard\", \"uniform\" or \"extreme\"");
+                  "unknown type '" + type +
+                      "'; use \"standard\", \"uniform\", \"extreme\" or \"gaussian\"");
     }
 }
 
@@ -121,7 +123,11 @@ Tensor Ellipsoid::rand_point(int64_t num_samples, const std::string &type, Rng &
         aux_check_inputs(num_samples, type);
     }
 
-    // 1. the points
+    // 1. normal draws
+    if (type == "gaussian") {
+        return rand_point_gaussian(num_samples, 0.7, rng);
+    }
+    // 2. the other types
     return rand_point_impl(num_samples, rng, type);
 }
 

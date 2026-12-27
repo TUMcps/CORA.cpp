@@ -74,6 +74,7 @@
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/dynamics/dynamics/cont_dynamics.h"
+#include "cora/dynamics/trajectory/trajectory.h"
 #include "cora/global/display.h"
 #include "cora/global/tensor/tensor.h"
 #include "cora/global/tensor/tolerance.h"
@@ -174,6 +175,10 @@ class Specification {
     template <class S>
     bool check(const dynamics::ReachSet<S> &R, Tol tol = std::nullopt) const;
 
+    /// Whether every point of every trajectory (its states x) satisfies it; one that is active in a
+    /// window without a point is violated, since nothing is known there.
+    bool check(const dynamics::Trajectory &trajectory) const;
+
     /// Whether every set of a sequence (such as ReachSet::time_interval) does.
     template <class S>
     bool check(const std::vector<S> &sets) const {
@@ -249,6 +254,36 @@ bool isequal(const std::vector<Specification> &specs1, const std::vector<Specifi
 std::pair<std::vector<Specification>, std::vector<Specification>>
 split_logic(const std::vector<Specification> &specs);
 
+/// Where a list of specifications is violated first (first_violation).
+struct Violation {
+    /// The index of the specification in the list.
+    int64_t specification = 0;
+    /// The step of the reachable set or the time point of the trajectory; the row of points; -1 if
+    /// the window of the specification holds nothing to check, and for a single set.
+    int64_t step = -1;
+    /// The trajectory, and its realization; -1 for sets and points.
+    int64_t trajectory = -1, sample = -1;
+};
+
+/// The first specification that the set R, which exists over `time` (none: untimed), violates.
+std::optional<Violation> first_violation(const std::vector<Specification> &specs,
+                                         const sets::ContSet &R,
+                                         const std::optional<TimeSpan> &time = std::nullopt);
+
+/// The first specification that a point (N, n) violates, and that point.
+std::optional<Violation> first_violation(const std::vector<Specification> &specs,
+                                         const Tensor &points,
+                                         const std::vector<double> &times = {});
+
+/// The first specification that a trajectory violates, and the first such point of its states.
+std::optional<Violation> first_violation(const std::vector<Specification> &specs,
+                                         const dynamics::Trajectory &trajectory);
+
+/// The first specification that a reachable set violates, and the first such step.
+template <class S>
+std::optional<Violation> first_violation(const std::vector<Specification> &specs,
+                                         const dynamics::ReachSet<S> &R);
+
 /// The specifications with the sets projected onto `dims`.
 std::vector<Specification> project(const std::vector<Specification> &specs,
                                    const std::vector<int64_t> &dims);
@@ -267,6 +302,10 @@ Tensor robustness(const Specification &spec, const Tensor &points);
 /// if none), the trajectory interpolated at the window's center if no point is in it.
 double robustness(const Specification &spec, const Tensor &points,
                   const std::vector<double> &times);
+
+/// The least robustness over the trajectories: of the outputs y, or of the states x without
+/// outputs.
+double robustness(const std::vector<Specification> &specs, const dynamics::Trajectory &trajectory);
 
 /// The least robustness over a list of specifications, per point or over the trajectory.
 Tensor robustness(const std::vector<Specification> &specs, const Tensor &points);

@@ -31,7 +31,6 @@
 // Reviewed:      ---
 
 // CORA authors: Matthias Althoff
-// CORA: contDynamics/@linearSysDT/post.m
 // CORA: contDynamics/@contDynamics/observe_stripBased.m
 // CORA: contDynamics/@contDynamics/private/priv_observe_intersectionMethod_I.m
 // CORA: contDynamics/@contDynamics/private/priv_observe_intersectionMethod_II.m

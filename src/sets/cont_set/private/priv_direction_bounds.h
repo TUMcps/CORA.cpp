@@ -52,6 +52,9 @@ Interval priv_direction_ranges(const Tensor &d, const std::function<double(const
 /// empty if the largest are -Inf, as for the empty set.
 Interval priv_range_of(const Tensor &lower, const Tensor &upper);
 
+/// The point (..., n) of a set that is unbounded along d: Inf sign(d_i), and 0 where d_i = 0.
+Tensor priv_infinite_point(const Tensor &d);
+
 /// Raises unless d is a direction of dimension n, the type "upper" or "lower" and splits not
 /// negative.
 void priv_check_directions(const Tensor &d, int64_t n, const std::string &type, int splits);

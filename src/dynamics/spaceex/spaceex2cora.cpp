@@ -1,10 +1,10 @@
 // spaceex2cora - a SpaceEx model as the finished system
 //
 // The xml file gives a network of hybrid automata; its base components become a parallel hybrid
-// automaton, or their product one flat automaton. One component is a hybrid automaton, one
-// location without transitions a linear or nonlinear system; a linear flow with an offset c is an
-// automaton of one location, which holds c. CORA writes a MATLAB file instead. A cfg file adds the
-// initial set, the input set, the forbidden states and the times.
+// automaton, or their product one flat automaton. One component is a hybrid automaton, one location
+// without transitions a linear or nonlinear system. A linear one holds its affine outputs, except
+// beside forbidden states: those are sets of the states. A cfg file adds the initial set, the input
+// set, the forbidden states and the times.
 //
 // In a location without an invariant a run may stay, as in SpaceEx. CORA makes its jumps happen as
 // soon as their guards hold, which leaves out runs of the model; urgent asks for that.
@@ -55,6 +55,7 @@
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
+#include "cora/dynamics/linear_sys/linear_sys.h"
 #include "cora/dynamics/spaceex/spaceex.h"
 #include "cora/global/error.h"
 #include "cora/global/settings.h"
@@ -62,8 +63,10 @@
 
 #include <cstddef>
 #include <filesystem>
+#include <optional>
 #include <string>
 #include <utility>
+#include <variant>
 #include <vector>
 
 namespace cora::dynamics {
@@ -121,6 +124,15 @@ std::vector<Instance> aux_instances(const std::vector<Template> &templates, std:
     return parallel ? all : std::vector<Instance>{priv_product(all)};
 }
 
+/// A linear system without its outputs if there are forbidden states: those are sets of x, and
+/// verify reads a specification on y. SpaceExModel::output keeps the outputs.
+void aux_specs_on_states(SpaceExModel &model) {
+    const auto *sys = std::get_if<LinearSys>(&model.system);
+    if (sys != nullptr && !model.specs.empty()) {
+        model.system = LinearSys(sys->A(), sys->B(), sys->c(), std::nullopt);
+    }
+}
+
 } // namespace
 
 
@@ -149,6 +161,8 @@ SpaceExModel spaceex2cora(const std::string &xml_file, bool parallel, const std:
         urgent);
     // 5. the initial set, the specifications and the times
     priv_apply_config(config, components, names, model);
+    // 6. forbidden states are sets of the states
+    aux_specs_on_states(model);
     return model;
 }
 

@@ -1,4 +1,4 @@
-// priv_reach_standard_sound - the steps of "standard" with sound rounding, for one system
+// priv_reach_standard_sound - the proven steps of "standard", for one system
 //
 // The steps of priv_verify_zonotope_step at one step size, whose enclosures are computed once. The
 // set over a step is made from the zonotope at its start, and the varying input's solution grows by

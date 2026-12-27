@@ -171,7 +171,6 @@ void use_cora_colors(const std::string &scheme);
 void plot(Figure &fig, const sets::ContSet &S, const PlotDims &dims = {0, 1},
           const PlotOptions &options = {});
 
-/// The time-interval sets of R (two dimensions, one region; three, their faces).
 /// The set of Taylor models (one per coordinate) as their polynomial zonotope.
 void plot(Figure &fig, const std::vector<sets::Taylm> &T, const PlotDims &dims = {0, 1},
           const PlotOptions &options = {});
@@ -189,9 +188,11 @@ void plot_zono(Figure &fig, const sets::ConZonotope &cz, const PlotDims &dims = 
 void plot_splits(Figure &fig, const sets::PolyZonotope &pz, int splits,
                  const PlotDims &dims = {0, 1}, const PlotOptions &options = {});
 
+/// The same of a constrained polynomial zonotope: the pieces that meet the constraints.
 void plot_splits(Figure &fig, const sets::ConPolyZono &cpz, int splits,
                  const PlotDims &dims = {0, 1}, const PlotOptions &options = {});
 
+/// The same of a constrained zonotope.
 void plot_splits(Figure &fig, const sets::ConZonotope &cz, int splits,
                  const PlotDims &dims = {0, 1}, const PlotOptions &options = {});
 
@@ -203,6 +204,7 @@ void plot(Figure &fig, const sets::ProbZonotope &P, const PlotDims &dims = {0, 1
 void plot_single_gen(Figure &fig, const sets::ProbZonotope &P, const std::string &type = "solid",
                      std::optional<double> m = std::nullopt, const PlotOptions &options = {});
 
+/// The time-interval sets of R (two dimensions, one region; three, their faces).
 template <class S>
 void plot(Figure &fig, const dynamics::ReachSet<S> &R, const PlotDims &dims = {0, 1},
           const PlotOptions &options = {});

@@ -5,9 +5,9 @@ mink_diff, isequal, eq, ne, decompose, project_high_dim, project_on_hyperplane,
 generate_random, lift, norm, enclose and the unchecked and_, contains_ and isIntersecting_ forms.
 """
 
-# Authors:       Claude Sonnet 5.5, Claude Opus 5.5
+# Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Claude Opus 5.6
 # Written:       03-November-2026
-# Last update:   11-November-2026
+# Last update:   27-December-2026
 # Reviewed:      ---
 
 # CORA authors: Tobias Ladner, Mark Wetzlinger, Niklas Kochdumper
@@ -20,6 +20,8 @@ generate_random, lift, norm, enclose and the unchecked and_, contains_ and isInt
 # CORA: contSet/@contSet/enlarge.m
 # CORA: contSet/@contSet/minus.m
 # CORA: contSet/@contSet/minkDiff.m
+# CORA: contSet/@contSet/and.m
+# CORA: contSet/@contSet/contains.m
 # CORA: contSet/@contSet/isequal.m
 # CORA: contSet/@contSet/eq.m
 # CORA: contSet/@contSet/ne.m

@@ -1,4 +1,4 @@
-// priv_reach_standard_sound - the steps of "standard" with sound rounding, for one system
+// priv_reach_standard_sound - the proven steps of "standard", for one system
 //
 // Every step is one of priv_verify_zonotope_step with no budget: only the axis-aligned generators
 // of the varying input join the box. Then the state is reduced to the order.

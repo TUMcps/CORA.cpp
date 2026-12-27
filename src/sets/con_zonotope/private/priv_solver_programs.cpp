@@ -5,14 +5,15 @@
 // (priv_linear_programs.cpp).
 //
 // Syntax:
-//           auto p = priv_maximizer_point(H, std::move(best));
+//           PrivSupport s = priv_with_maximizer(H, value, std::move(best));
 //
 // Inputs:
 //           H - a single constrained zonotope on the host
+//           value - the proved bound
 //           best - the certificate of the program of a support
 //
 // Outputs:
-//           p - the point c + G x (n values)
+//           s - the value, the point c + G x (n values) and the factors x
 //
 // See also: priv_linear_programs, priv_maximizer
 
@@ -40,9 +41,9 @@ namespace cora::sets {
 
 // ===========================================  MAIN  =========================================== //
 
-std::vector<double> priv_maximizer_point(const HostConZonotope &H, LinProgResult best) {
+PrivSupport priv_with_maximizer(const HostConZonotope &H, double value, LinProgResult best) {
     // 1. the factors of the maximizer
-    const std::vector<double> x = priv_maximizer(std::move(best), std::size_t(H.m));
+    std::vector<double> x = priv_maximizer(std::move(best), std::size_t(H.m));
     // 2. the point c + G x
     std::vector<double> point = H.c;
     // 3. every generator times its factor, added in order
@@ -51,8 +52,8 @@ std::vector<double> priv_maximizer_point(const HostConZonotope &H, LinProgResult
             point[i] += H.G[i * H.m + j] * x[j];
         }
     }
-    // 4. the point
-    return point;
+    // 4. with the value
+    return {value, std::move(point), std::move(x)};
 }
 
 } // namespace cora::sets

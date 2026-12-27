@@ -458,6 +458,10 @@ class ConZonotope : public ContSet {
     /// constraints stay.
     ConZonotope linear_map(const Tensor &M) const;
 
+    /// [M] * cz for an interval matrix ((k, n) bounds): an enclosure, the center of [M] times the
+    /// set plus the radius times the largest |x| of the generators as a box; the constraints stay.
+    ConZonotope linear_map(const Interval &M) const;
+
     /// The Minkowski difference {x | x + S in this set} with a zonotope, an interval
     /// or a point (n): method "exact" (default), "inner:vertices" or "inner:Vinod". Not a batch.
     using ContSet::mink_diff;
@@ -491,16 +495,17 @@ class ConZonotope : public ContSet {
 
     using ContSet::rand_point;
 
-    /// num_samples random points as rows (num_samples, n): type "standard" is a random convex
-    /// combination of the candidate vertices (the set's zonotope formula without constraints),
-    /// "extreme" the support point in a random direction. Not a batch with constraints.
+    /// num_samples random points (num_samples, n): "standard" (a convex combination of candidate
+    /// vertices; of the generators without constraints), "extreme" (a support point) or a walk
+    /// "uniform[:hitAndRun|:billiardWalk|:ballWalk]". Not a batch with constraints.
     Tensor rand_point(int64_t num_samples, const std::string &type, Rng &rng) const;
     /// The same from a fresh Rng(kSeed).
     Tensor rand_point(int64_t num_samples, const std::string &type) const;
 
-    /// A set that encloses this one with at most about order * n generators (method
-    /// "girard") by Girard's rule on the lifted zonotope [G; A]. Not a batch.
-    ConZonotope reduce(int order = 1, const std::string &method = "girard") const;
+    /// A set that encloses this one with at most about order * n generators, by the method of that
+    /// name (Zonotope::reduce, default "girard") on the lifted zonotope [G; A]; for "adaptive"
+    /// order is the share diag_percent. Not a batch but with "girard".
+    ConZonotope reduce(double order = 1, const std::string &method = "girard") const;
 
     /// A set with fewer constraints that contains this one: the redundant ones removed and, with
     /// nr_con, further ones until nr_con are left; see reduce_constraints.cpp.
@@ -554,6 +559,7 @@ class ConZonotope : public ContSet {
     int64_t dim_impl() const override { return c_.shape().back(); }
     Tensor center_impl() const override;
     Tensor support_function_impl(const Tensor &d) const override;
+    SupportVector support_vector_impl(const Tensor &d) const override;
     Interval interval_impl() const override;
     Tensor rand_point_impl(int64_t num_samples, Rng &rng) const override;
     Tensor rand_point_type_impl(int64_t num_samples, const std::string &type,

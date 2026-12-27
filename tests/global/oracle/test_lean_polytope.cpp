@@ -6,9 +6,9 @@
 // interval, and the vertices that convHull and enclosePoints keep (CORALean lists every point,
 // CORA.cpp the extreme ones: compared after compact 'V').
 
-// Authors:       Claude Sonnet 5.5, Claude Opus 5.5
+// Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Claude Opus 5.6
 // Written:       04-November-2026
-// Last update:   09-December-2026
+// Last update:   27-December-2026
 // Reviewed:      ---
 
 // ORACLE: contSet/@polytope/Inf.m
@@ -20,6 +20,7 @@
 // ORACLE: contSet/@polytope/interval.m
 // ORACLE: contSet/@polytope/contains_.m
 // ORACLE: contSet/@polytope/convHull_.m
+// ORACLE: contSet/@polytope/enclose.m
 // ORACLE: contSet/@polytope/enclosePoints.m
 // ORACLE: contSet/@polytope/reduceOverDomain.m
 // ORACLE: contSet/@interval/polytope.m
@@ -243,6 +244,8 @@ int main() {
         test::check(
             oracle::agree("convHull", a.convex_hull(b), lean::Polytope(aux_extreme(theirs))),
             "convHull: the extreme vertices of the oracle's list");
+        test::check(oracle::agree("enclose", a.enclose(b), lean::Polytope(aux_extreme(theirs))),
+                    "enclose: the same hull");
     });
     // the hull of points: CORALean lists them all, CORA.cpp the extreme ones
     oracle::run("polytope.enclosePoints", [](oracle::Random &rnd) {

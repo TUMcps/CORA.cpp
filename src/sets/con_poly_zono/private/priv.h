@@ -5,7 +5,6 @@
 //
 // Syntax:
 //           ConPolyZono S = priv_set(c, G, GI, E, cons);
-//           Tensor R = priv_block_rows(A, B);
 //           std::optional<Interval> dom = priv_contract_poly(A, b, EC, p, method);
 //           std::vector<Tensor> V = priv_constrained_plane_pieces(set);
 //           ConPolyZono C = priv_compact_all(S, tol);
@@ -45,18 +44,16 @@ Exponents priv_identity_exponents(int64_t h);
 ConPolyZono priv_set(const Tensor &c, const Tensor &G, const Tensor &GI, Exponents E,
                      PolyLevelSet cons);
 
-/// The generator rows of two sets on blocks of coordinates: A (h1, n1) over B (h2, n2) as
-/// (h1 + h2, n1 + n2), +0 elsewhere.
-Tensor priv_block_rows(const Tensor &A, const Tensor &B);
-
 /// The zonotope of an interval: the center (inf + sup) / 2 and one
 /// generator per side, of the radius max(sup - c, c - inf) (none dropped).
 Zonotope priv_box_zonotope(const Interval &I);
 
-/// The factor domain [-1, 1]^p contracted by the rows -b + A x^EC = 0 in one pass, by the method
+/// The factor domain dom (none: [-1, 1]^p) contracted by the rows -b + A x^EC = 0 in one pass, by
+/// the method
 /// ("forwardBackward", "linearize", "interval", "polynomial" or "all"); none if it is empty.
 std::optional<Interval> priv_contract_poly(const Tensor &A, const Tensor &b, const Exponents &EC,
-                                           int64_t p, const std::string &method);
+                                           int64_t p, const std::string &method,
+                                           const std::optional<Interval> &dom = std::nullopt);
 
 /// The zonotope of the set on the factor domain that the constraints leave by the method ("none":
 /// the whole domain); none if nothing is left (priv_contracted_zonotope.cpp).

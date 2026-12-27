@@ -165,8 +165,7 @@ class LinParamSys : public ContDynamics {
     Record record_impl() const override;
     Trajectory simulate_impl(const SimulationProblem &problem) const override;
     Tensor dynamics_impl(const Tensor &x, const std::optional<Tensor> &u) const override;
-    Tensor flow_impl(const Tensor &x, const std::optional<Tensor> &u, double tau,
-                     const Tensor &offset) const override;
+    Tensor flow_impl(const Tensor &x, const std::optional<Tensor> &u, double tau) const override;
 
   private:
     // Private -------------------------------------------------------------------------------------

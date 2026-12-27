@@ -249,6 +249,12 @@ class ConPolyZono : public ContSet {
     /// The independent generators as dependent ones on new factors.
     ConPolyZono dependent() const;
 
+    /// Whether the constraints are shown to leave no point: the domain of the factors, halved
+    /// `splits` times along its longest side, is contracted at most `iterations` times by a method
+    /// of rescale until nothing is left. False says nothing.
+    bool is_empty_by_contraction(const std::string &method = "linearize", int iterations = 1,
+                                 int splits = 0) const;
+
     /// Whether the set may meet a polytope or an interval: false is certain, true says nothing.
     /// tol (default: 0) widens the equalities.
     bool is_intersecting(const Polytope &P, Tol tol = std::nullopt) const;
@@ -258,7 +264,6 @@ class ConPolyZono : public ContSet {
     /// The same against a zonotope, constrained zonotope, bundle, (constrained) polynomial
     /// zonotope or capsule, by a linear program; false is certain. Also polytope and interval.
     bool is_intersecting(const ContSet &S, Tol tol = std::nullopt) const;
-
 
     /// Whether the stored data agree within tol, field by field.
     bool isequal(const ConPolyZono &S, Tol tol = std::nullopt) const;
@@ -323,6 +328,9 @@ class ConPolyZono : public ContSet {
     /// The halves along the factor of the largest summed squared length; a set without factors
     /// twice.
     std::pair<ConPolyZono, ConPolyZono> split_longest_gen() const;
+
+    /// The identifier of the factor that split_longest_gen halves; none for a set without factors.
+    std::optional<int64_t> longest_gen_factor() const;
 
     using ContSet::support_function;
     /// The largest ("upper") or least ("lower") value of d'x over the set for directions d (...,

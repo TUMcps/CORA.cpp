@@ -36,9 +36,10 @@ class Rng;
 
 namespace cora::sets {
 
-/// Raises Error::wrong_value for a negative number of points or a type other than "standard" and
-/// "extreme".
-void priv_check_rand_point(int64_t N, const std::string &type);
+/// Raises Error::wrong_value for a negative number of points or a type other than "standard",
+/// "extreme" and the further ones of the class.
+void priv_check_rand_point(int64_t N, const std::string &type,
+                           const std::vector<std::string> &further = {});
 
 /// k different indices of 0..m-1, drawn uniformly, in random order.
 std::vector<std::size_t> priv_random_subset(std::size_t m, std::size_t k, Rng &rng);

@@ -34,8 +34,8 @@ struct BackwardProblem {
     std::optional<sets::Polytope> target_set = std::nullopt;
     /// The set U of the input u(t), in the input space of B; none: no input.
     std::optional<sets::Zonotope> input_set = std::nullopt;
-    /// The set W of the disturbance w(t) added to the state derivative, in the state space; none:
-    /// no disturbance.
+    /// The set W of the disturbance w(t), added to the state derivative as E w, or as w without E;
+    /// none: no disturbance.
     std::optional<sets::Zonotope> disturbance_set = std::nullopt;
     double t_final = 0; ///< the time horizon, positive
 

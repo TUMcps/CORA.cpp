@@ -210,6 +210,17 @@ void linear_systems() {
         const auto back = std::get<LinearSys>(spaceex2cora(file.path()).system);
         check(back.A().data() == A.data(), "A digit for digit");
     }
+    // every term that a file can hold is a term of the system that comes back
+    const LinearSys full(matrix(rng, 2, 2), matrix(rng, 2, 1), vector(rng, 2), matrix(rng, 1, 2),
+                         matrix(rng, 1, 1), vector(rng, 1));
+    const test::TempFile file("full.xml");
+    cora2spaceex(full, file.path());
+    check(std::get<LinearSys>(spaceex2cora(file.path()).system) == full, "c, C, D and k");
+    const Tensor A = Tensor::eye(1);
+    const LinearSys disturbed(A, A, std::nullopt, std::nullopt, std::nullopt, std::nullopt, A);
+    check(
+        test::raises([&] { cora2spaceex(disturbed, file.path()); }, Error::not_supported, "[B E]"),
+        "a disturbance has no place in a file");
     // y = C x + D u + k stands in the field output
     SpaceExModel model{.name = "model", .system = LinearSys(matrix(rng, 2, 2), matrix(rng, 2, 1))};
     model.output = {Expr::var(0) * 2.5 - Expr::var(2) + 0.1, Expr::var(1)};
@@ -272,7 +283,7 @@ void parallel_automata() {
                 const Location loc = location(rng, l, n, 2, {"", "go"}, l[1] == '1' ? 1 : 0, true);
                 const auto &sys = std::get<LinearSys>(loc.flow());
                 const Location with_C(l, loc.invariant(), loc.transitions(),
-                                      LinearSys(sys.A(), *sys.B(), C), loc.c());
+                                      LinearSys(sys.A(), sys.B(), sys.c(), C));
                 locations.push_back(matrix_output ? with_C
                                                   : loc.with_output({sin(Expr::var(0)) + 0.5,
                                                                      Expr::var(int(n) - 1) * 3.0}));

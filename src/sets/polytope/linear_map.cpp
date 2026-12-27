@@ -6,23 +6,27 @@
 // matmul_right is X M, and matmul the product of two matrix polytopes: the hull of the products of
 // their vertices holds every product X Y. The image is exact. A vertex set maps its vertices, also
 // in a batch (a zero matrix gives the origin), by a product summed in a fixed order on lean. The
-// image of halfspaces is computed in private/priv_halfspace_image.cpp.
+// image of halfspaces is computed in private/priv_halfspace_image.cpp. An interval matrix [M] =
+// T + [-R, R] gives an enclosure of a bounded polytope: T P plus the box of the radius R times the
+// largest |x| in P.
 //
 // Syntax:
 //           Pres = P.linear_map(M);
 //           Pres = M * P;
+//           Pres = P.linear_map(I);
 //           Pres = A.matmul_right(N);
 //           Pres = A.matmul(B);
 //
 // Inputs:
 //           P - polytope of dimension n
 //           M - matrix (..., m, n); of a matrix polytope (..., m, r) or (1, 1)
+//           I - an interval matrix: an Interval with bounds (m, n)
 //           A - a matrix polytope with vertex matrices (r, c)
 //           B - a matrix polytope with vertex matrices (c, k); a 1 x 1 set multiplies every entry
 //           N - matrix (..., c, k) or (1, 1)
 //
 // Outputs:
-//           Pres - the image, of dimension m
+//           Pres - the image, of dimension m; for an interval matrix a set that contains it
 //
 // See also: Polytope::plus, Polytope::project
 
@@ -40,6 +44,7 @@
 #include "cora/global/error.h"
 #include "cora/global/settings.h"
 #include "cora/global/tensor/tensor.h"
+#include "cora/sets/interval/interval.h"
 #include "cora/sets/polytope/polytope.h"
 #include "cora/sets/set.h"
 #include "global/format.h"
@@ -62,6 +67,19 @@ void aux_check_inputs(const Polytope &self, const Tensor &M) {
                   "the matrix needs " + std::to_string(self.dim()) +
                       " columns (the dimension of the set), got the shape " +
                       shape_text(M.defined() ? M.shape() : Shape{}));
+    }
+}
+
+/// Raises if the interval matrix does not fit a single vector polytope.
+void aux_check_inputs(const Polytope &self, const Interval &M) {
+    if (self.elem_rank() != 1 || (self.is_h_rep() ? self.A() : self.V()).ndim() != 2) {
+        CORA_FAIL(Error::not_supported, "an interval matrix maps a single polytope of vectors");
+    }
+    if (!(M.elem_rank() == 2 && M.inf().ndim() == 2 && M.inf().size(-1) == self.dim())) {
+        CORA_FAIL(Error::dimension_mismatch,
+                  "the interval matrix needs " + std::to_string(self.dim()) +
+                      " columns (the dimension of the set), got the shape " +
+                      shape_text(M.inf().shape()));
     }
 }
 
@@ -102,6 +120,18 @@ void aux_check_matrix_map(const Polytope &self, const Tensor &M) {
     }
 }
 
+
+// Steps -------------------------------------------------------------------------------------------
+
+/// The largest |x_i| over the box, which must be finite.
+Tensor aux_magnitudes(const Interval &box) {
+    const Tensor largest = box.inf().abs().maximum(box.sup().abs());
+    if (largest.isfinite().min().item() == 0.0) {
+        CORA_FAIL(Error::not_supported, "an interval matrix maps a bounded polytope only");
+    }
+    return largest;
+}
+
 } // namespace
 
 
@@ -129,6 +159,25 @@ Polytope Polytope::linear_map(const Tensor &M) const {
     }
     // 4. the vertices map on columns, a fixed order of the product
     return Polytope(M.matmul(V_.matrix_transpose()).matrix_transpose());
+}
+
+Polytope Polytope::linear_map(const Interval &M) const {
+    // check inputs
+    InputChecks checks;
+    if (checks.on()) {
+        aux_check_inputs(*this, M);
+    }
+
+    // 1. the box of the polytope
+    const Interval box = interval();
+    // 2. the empty set has no image
+    if (box.is_empty()) {
+        return empty(M.inf().size(-2));
+    }
+    // 3. what the radius of the matrix adds: at most R |x| in each coordinate
+    const Tensor reach = M.half_width().matmul(aux_magnitudes(box).expand_dims(-1)).squeeze(-1);
+    // 4. the image under the center, plus that box
+    return linear_map(M.center()).plus(Interval(-reach, reach));
 }
 
 Polytope Polytope::matmul_right(const Tensor &N) const {

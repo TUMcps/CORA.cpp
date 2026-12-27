@@ -95,10 +95,10 @@ class Location {
   public:
     // Construction --------------------------------------------------------------------------------
 
-    /// The flow x' = A x + B u + c of `flow` (its C the output of a component) and the input c
-    /// (n, 1; none: zero) inside `invariant`, left by `transitions`.
+    /// The flow x' = A x + B u + c of `flow` (its C x + D u + k the output of a component) inside
+    /// `invariant`, left by `transitions`; c (n) gives the offset of a flow without one.
     Location(std::string name, Region invariant, std::vector<Transition> transitions,
-             LinearSys flow, std::optional<Tensor> c = std::nullopt);
+             LinearSys flow, const std::optional<Tensor> &c = std::nullopt);
 
     /// The flow x' = A x + B u + c of a linear parametric system, with its own c.
     Location(std::string name, Region invariant, std::vector<Transition> transitions,

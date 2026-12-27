@@ -215,6 +215,7 @@ class Polygon : public ContSet {
     int64_t dim_impl() const override { return 2; }
     Tensor center_impl() const override;
     Tensor support_function_impl(const Tensor &d) const override;
+    SupportVector support_vector_impl(const Tensor &d) const override;
     Set linear_map_impl(const Tensor &M) const override;
     Set translate_impl(const Tensor &v) const override;
     Interval interval_impl() const override;

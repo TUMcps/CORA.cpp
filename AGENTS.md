@@ -43,6 +43,7 @@ The MCP server (`cora-mcp`, `cora.mcp`) serves the project docs through its tool
 
 ### Sets (`cora.sets`, `cora::sets`)
 
+- `AdaptiveReduction`: What Zonotope::reduce_adaptive did (reduce_adaptive_report).
 - `Capsule`: The capsule {c + t g + r b | |t| <= 1, |b|_2 <= 1}: a segment thickened by a ball.
 - `ConPolyZono`: The constrained polynomial zonotope {c + G x^E + GI y | A x^R = b}: a polynomial zonotope cut by polynomial equalities.
 - `ConZonotope`: The constrained zonotope {c + G b | |b|_inf <= 1, A b = b'}: a zonotope cut by linear equalities.
@@ -57,6 +58,7 @@ The MCP server (`cora-mcp`, `cora.mcp`) serves the project docs through its tool
 - `Polygon`: The polygon: a possibly non-convex region of the plane, a union of convex pieces.
 - `Polytope`: The polytope {x | A x <= b, Ae x = be} in halfspace form, or conv(V) in vertex form.
 - `ProbZonotope`: A probabilistic zonotope: the Gaussian laws N(mu, Sigma) of a covariance Sigma, one for every mean mu of a zonotope.
+- `SupportVector`: The point where a linear function d'x is largest (or least) over a set (support_vector).
 - `Taylm`: A Taylor model: a polynomial in variables on the box [-1, 1]^vars, plus a remainder interval.
 - `ZonoBundle`: The zonotope bundle: the intersection of several zonotopes.
 - `Zonotope`: The set {c + G b | |b|_inf <= 1} of a center and generators, batched, or a set of matrices.
@@ -64,7 +66,7 @@ The MCP server (`cora-mcp`, `cora.mcp`) serves the project docs through its tool
 ### Dynamics: continuous (`cora.dynamics`, `cora::dynamics`)
 
 - `LinParamSys`: The linear system x' = A x + B u + c with A in a matrix set.
-- `LinearSys`: The linear system x' = A x + B u, y = C x.
+- `LinearSys`: The linear system x' = A x + B u + c + E w, y = C x + D u + k + F v.
 - `NonlinDASys`: The differential-algebraic system x' = f(x, y, u), 0 = g(x, y, u).
 - `NonlinearSys`: The nonlinear system x' = f(x, u).
 
@@ -89,6 +91,7 @@ The MCP server (`cora-mcp`, `cora.mcp`) serves the project docs through its tool
 
 ### Algorithms (`cora.dynamics.alg`, `cora::dynamics::alg`)
 
+- `Adaptive`: The linear algorithm "adaptive": the steps and the reduction are tuned to an error bound.
 - `BackwardAe`: The backward algorithm "backward_ae": the states that cannot avoid the target: for every input some disturbance reaches it, outer or inner, at the end time or per step.
 - `BackwardEa`: The backward algorithm "backward_ea": the states from which some input reaches the target against every disturbance, outer or inner, at the end time or per step.
 - `ConformWhite`: The conformance algorithm "white" [3]: the generators of the uncertain sets are scaled by factors alpha in [a_min, a_max] and their centers moved by at most cp_lim, so that every measured output lies in the reachable output set (task "reg") or its class wins (task "class").
@@ -198,6 +201,7 @@ The MCP server (`cora-mcp`, `cora.mcp`) serves the project docs through its tool
 - `StlInterval`: A time interval of open or closed ends.
 - `TentativeKleeneSignal`: The observations of a Kleene value: where it can be true and where it can be false.
 - `TrajectoryAnalyzer`: Evaluates atomic propositions along a simulated trajectory.
+- `Violation`: Where a list of specifications is violated first (first_violation).
 
 ### Settings (`cora`, `cora`)
 
@@ -268,6 +272,7 @@ ok = spec.check(R);
 ok = spec.check(R, {t0, t1});
 ok = spec.check(reach_set);
 ok = spec.check(reach_set, tol);
+ok = spec.check(trajectory);
 ok = spec.check_points(points);
 ok = spec.check_points(points, times);
 ```
@@ -277,6 +282,7 @@ ok = spec.check(R)
 ok = spec.check(R, {t0, t1})
 ok = spec.check(reach_set)
 ok = spec.check(reach_set, tol)
+ok = spec.check(trajectory)
 ok = spec.check_points(points)
 ok = spec.check_points(points, times)
 ```

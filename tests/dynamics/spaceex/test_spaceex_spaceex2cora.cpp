@@ -174,13 +174,12 @@ void linear() {
         convert(component("c", params({"i", "j", "I", "k"}) +
                                    location(1, "i' == -(3*i - j)/4 + sin(0)*j && j' = 2*(I + 1) & ",
                                             "k == i + 2*j")));
-    const Location &loc = std::get<HybridAutomaton>(m.system).locations().at(0);
-    const auto &sys = std::get<LinearSys>(loc.flow());
+    const auto &sys = std::get<LinearSys>(m.system);
     check(m.states == std::vector<std::string>{"i", "j"} &&
               m.inputs == std::vector<std::string>{"I"},
           "states and inputs by the flow");
     check(close(sys.A(), {-0.75, 0.25, 0, 0}) && close(*sys.B(), {0, 2}), "A and B");
-    check(loc.transitions().empty() && close(loc.c(), {0, 2}), "the location holds the offset c");
+    check(close(*sys.c(), {0, 2}) && !sys.D() && !sys.k(), "the offset c");
     check(m.components[0].outputs == std::vector<std::string>{"k"} && sys.C() &&
               close(*sys.C(), {1, 2}),
           "the output k == i + 2 j");
@@ -311,9 +310,9 @@ void parallel_inputs() {
                              bind("b", "b1", {{"z", "z"}, {"w", "y"}, {"v", "u2"}}));
     const SpaceExModel m = convert(a + b + net);
     check(m.inputs == std::vector<std::string>({"u1", "u2"}), "two global inputs (CORA: one)");
-    const MergedFlow f = std::get<ParallelHybridAutomaton>(m.system).merge_flows({0, 0});
-    const auto &sys = std::get<LinearSys>(f.flow);
-    check(close(sys.A(), {-1, 0, 2, 0}) && close(*sys.B(), {1, 0, 3, 5}) && close(*f.c, {0, 1}),
+    const Flow f = std::get<ParallelHybridAutomaton>(m.system).merge_flows({0, 0});
+    const auto &sys = std::get<LinearSys>(f);
+    check(close(sys.A(), {-1, 0, 2, 0}) && close(*sys.B(), {1, 0, 3, 5}) && close(*sys.c(), {0, 1}),
           "z' = 2 x + 3 u1 + 1 + 5 u2");
 }
 

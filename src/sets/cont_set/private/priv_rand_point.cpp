@@ -45,17 +45,23 @@ namespace cora::sets {
 
 // ===========================================  MAIN  =========================================== //
 
-void priv_check_rand_point(int64_t N, const std::string &type) {
+void priv_check_rand_point(int64_t N, const std::string &type,
+                           const std::vector<std::string> &further) {
     // 1. the number of points is not negative
     if (N < 0) {
         CORA_FAIL(Error::wrong_value, "the number of points must be "
                                       "nonnegative, got " +
                                           std::to_string(N));
     }
-    // 2. the type is one of the two known
-    if (type != "standard" && type != "extreme") {
+    // 2. the type is one of those known
+    if (type != "standard" && type != "extreme" &&
+        std::find(further.begin(), further.end(), type) == further.end()) {
+        std::string known = "\"standard\"";
+        for (const std::string &name : further) {
+            known += ", \"" + name + "\"";
+        }
         CORA_FAIL(Error::wrong_value,
-                  "unknown type '" + type + "'; use \"standard\" or \"extreme\"");
+                  "unknown type '" + type + "'; use " + known + " or \"extreme\"");
     }
 }
 

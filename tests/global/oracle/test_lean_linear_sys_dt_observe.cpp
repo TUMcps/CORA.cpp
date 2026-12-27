@@ -29,7 +29,6 @@
 // ORACLE: contDynamics/@linearSysDT/private/priv_observe_intersectionFree.m
 // ORACLE: contDynamics/@linearSysDT/private/priv_observe_intersectionFreeAdaptive.m
 // ORACLE: contDynamics/@linearSysDT/private/priv_observe_volMinB.m
-// ORACLE: contDynamics/@linearSysDT/post.m
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 

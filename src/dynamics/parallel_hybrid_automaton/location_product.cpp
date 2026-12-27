@@ -32,7 +32,6 @@
 #include "cora/dynamics/hybrid_automaton/location/location.h"
 #include "cora/dynamics/hybrid_automaton/region.h"
 #include "cora/dynamics/hybrid_automaton/transition/transition.h"
-#include "cora/dynamics/linear_sys/linear_sys.h"
 #include "cora/dynamics/parallel_hybrid_automaton/parallel_hybrid_automaton.h"
 #include "cora/global/settings.h"
 #include "dynamics/parallel_hybrid_automaton/private/priv.h"
@@ -73,17 +72,16 @@ Location ParallelHybridAutomaton::location_product(const std::vector<int64_t> &l
     }
 
     // 1. the merged parts
-    MergedFlow flow = merge_flows(locations);
+    Flow flow = merge_flows(locations);
     Region inv = merge_invariants(locations);
     std::vector<Transition> trans = merge_transition_sets(locations);
-    // 2. the location of a linear flow
-    if (auto *linear = std::get_if<LinearSys>(&flow.flow)) {
-        return Location(aux_name(*this, locations), std::move(inv), std::move(trans),
-                        std::move(*linear), flow.c);
-    }
-    // 3. the location of a nonlinear flow
-    return Location(aux_name(*this, locations), std::move(inv), std::move(trans),
-                    std::get<NonlinearSys>(flow.flow));
+    // 2. the location of the linear or nonlinear flow
+    return std::visit(
+        [&](auto &sys) {
+            return Location(aux_name(*this, locations), std::move(inv), std::move(trans),
+                            std::move(sys));
+        },
+        flow);
 }
 
 } // namespace cora::dynamics

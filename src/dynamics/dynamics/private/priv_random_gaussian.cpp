@@ -55,9 +55,11 @@ std::vector<std::optional<Tensor>> aux_inputs(const ReachProblem<sets::Set> &pro
     std::vector<std::optional<Tensor>> inputs;
     inputs.reserve(static_cast<std::size_t>(pieces));
     for (int64_t b = 0; b < pieces; ++b) {
-        inputs.push_back(problem.input_set ? std::optional<Tensor>(priv_gaussian_points(
-                                                 sets::Set(*problem.input_set), N, p_conf, rng))
-                                           : std::nullopt);
+        inputs.push_back(
+            problem.input_set
+                ? std::optional<Tensor>(
+                      sets::Set(*problem.input_set)->rand_point_gaussian(N, p_conf, rng))
+                : std::nullopt);
     }
     return inputs;
 }
@@ -71,7 +73,7 @@ Trajectory priv_random_gaussian(const ReachProblem<sets::Set> &problem,
                                 const alg::RandomGaussian &alg, int64_t N, Rng &rng,
                                 const SimulatePiece &simulate) {
     // 1. the start points
-    const Tensor x0 = priv_gaussian_points(*problem.initial_set, N, alg.p_conf, rng);
+    const Tensor x0 = (*problem.initial_set)->rand_point_gaussian(N, alg.p_conf, rng);
     // 2. the input of every piece
     const std::vector<std::optional<Tensor>> inputs =
         aux_inputs(problem, N, alg.p_conf, alg.nr_const_inp, rng);

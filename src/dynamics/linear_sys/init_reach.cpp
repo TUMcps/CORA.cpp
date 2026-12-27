@@ -4,14 +4,15 @@
 //
 // From R_init it computes the sets over the first step and at its end with the solution of the
 // time-varying input V = B U (the series up to taylor_terms with the remainder box E dt, reduced to
-// zonotope_order; 50 for alg::WrappingFree) and of the constant input B u_trans. A center of U is
-// moved into u_trans first: the series is the solution at the end of the step and holds the earlier
-// times only if 0 is in U (docs/cora-differences.md). It returns the
+// zonotope_order; 50 for alg::WrappingFree) and of the constant input B u_trans. A center of U and
+// the offset c are moved into B u_trans first: the series is the solution at the end of the step
+// and holds the earlier times only if 0 is in U (docs/cora-differences.md). It returns the
 // homogeneous sets, the input solution of the step, the sum of the input solutions so far (a box
 // for alg::WrappingFree, which keeps no wrapping) and the constant part, which the next steps of
 // post use. A single system, not a batch of matrices A. Raises Error::wrong_value if an input is
 // given without B or an option is invalid; Error::dimension_mismatch if R_init, U or u_trans do not
-// fit n or the columns of B; Error::not_supported for a batch of matrices A or another algorithm.
+// fit n or the columns of B; Error::not_supported for a batch of matrices A, another algorithm or a
+// system with a disturbance matrix E.
 //
 // Syntax:
 //           ReachStep s = sys.init_reach(R_init, U, u_trans, alg);
@@ -36,7 +37,7 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Claude Sonnet 5.6
 // Written:       06-November-2026
-// Last update:   24-December-2026
+// Last update:   27-December-2026
 // Reviewed:      ---
 
 // CORA authors: Mark Wetzlinger, Matthias Althoff
@@ -52,6 +53,8 @@
 #include "cora/global/tensor/tensor.h"
 #include "cora/sets/interval/interval.h"
 #include "cora/sets/zonotope/zonotope.h"
+#include "dynamics/dynamics/private/priv_linear_terms.h"
+#include "dynamics/linear_sys/private/priv_canonical_problem.h"
 #include "dynamics/linear_sys/private/priv_steps.h"
 #include "dynamics/linear_sys/private/priv_taylor_lin_sys.h"
 
@@ -115,7 +118,7 @@ InputPart aux_input_part(const LinearSys &sys, TaylorLinSys &taylor,
     const Zonotope RV_reduced = has_V ? RV.reduce(o.zonotope_order) : RV;
     return {RV_reduced, s.integral};
 }
-/// The constant input: its point B u, and its solution over the first step, the point mapped by
+/// The constant input: its point B u + c, and its solution over the first step, the point mapped by
 /// the integral of the series with the remainder (the origin without input).
 struct ConstantPart {
     std::optional<Zonotope> point;
@@ -123,12 +126,20 @@ struct ConstantPart {
 };
 ConstantPart aux_constant_part(const LinearSys &sys, const std::optional<Tensor> &u,
                                const Tensor &integral, const Interval &E, double dt) {
-    if (!u) {
+    const bool offset = !priv_zero_term(sys.c());
+    if (!u && !offset) {
         return {std::nullopt,
                 Zonotope(sys.A().zeros_like({sys.dim()}), sys.A().zeros_like({0, sys.dim()}))};
     }
-    const Zonotope point(sys.B()->matmul(u->expand_dims(-1)).squeeze(-1),
-                         sys.A().zeros_like({0, sys.dim()}));
+    // B u, the offset c or both
+    std::optional<Tensor> value;
+    if (u) {
+        value = sys.B()->matmul(u->expand_dims(-1)).squeeze(-1);
+    }
+    if (offset) {
+        value = value ? *value + *sys.c() : *sys.c();
+    }
+    const Zonotope point(*value, sys.A().zeros_like({0, sys.dim()}));
     const Interval e_at_int = Interval::matrix(integral + E.inf() * dt, integral + E.sup() * dt);
     return {point, point.linear_map(e_at_int)};
 }
@@ -185,6 +196,7 @@ ReachStep LinearSys::init_reach(const Zonotope &R_init, const std::optional<Zono
     InputChecks checks;
     if (checks.on()) {
         aux_check_inputs(*this, R_init, U, u_trans, B_, alg);
+        priv_require_no_disturbance(*this);
     }
 
     // 1. the algorithm and its options

@@ -1,9 +1,9 @@
 // priv_sound_reach - the hybrid reach that is proven to hold every run
 //
 // Every branch is a stay in a location from a bundle and an uncertain start time to the horizon or
-// out of the invariant, with the jumps through the guards its sets meet. All rounding errors are in
-// the sets. It covers automata of LinearSys or of NonlinearSys flows with polytope regions; the
-// reason why a problem is not one of them is given as text.
+// out of the invariant, with the jumps through the guards its sets meet. The proof
+// takes sums rounded outward. It covers automata of LinearSys or of NonlinearSys flows with
+// polytope regions; the reason why a problem is not one of them is given as text.
 //
 // Syntax:
 //           std::string why = priv_sound_refusal(locations, problem, a);

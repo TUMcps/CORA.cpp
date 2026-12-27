@@ -10,6 +10,7 @@
 //
 // Syntax:
 //           Zred = Z.reduce_adaptive(diag_percent);
+//           auto [Zred, error, reduced] = Z.reduce_adaptive_report(diag_percent);
 //
 // Inputs:
 //           Z - a zonotope of dimension n
@@ -17,6 +18,9 @@
 //
 // Outputs:
 //           Zred - a zonotope that contains Z
+//           error - twice the norm of the cumulated box, a bound of the Hausdorff distance of the
+//             two sets
+//           reduced - the indices of the generators that became the box, 0-based
 //
 // Guarantee: outer
 //
@@ -135,11 +139,13 @@ Split aux_split(const Sums &sums, int64_t h) {
 }
 
 /// Boxes the longest prefix of the ranked rest within the allowed distance (the bound only grows).
-void aux_box_prefix(const Gens &gens, Split &sp, double d_h_max) {
+/// Returns twice the norm of the cumulated box, a bound of the distance.
+double aux_box_prefix(const Gens &gens, Split &sp, double d_h_max) {
     const int64_t n = gens.n;
     LazyRank rank(std::move(sp.rest));
     std::vector<double> cumulated(static_cast<std::size_t>(n), 0.0),
         col(static_cast<std::size_t>(n));
+    double error = 0.0;
     while (!rank.empty()) {
         const std::size_t j = rank.peek().second;
         // the first of the largest entries drops out
@@ -155,12 +161,26 @@ void aux_box_prefix(const Gens &gens, Split &sp, double d_h_max) {
                 cumulated[i] = cumulated[i] + col[i];
             }
         }
-        if (!(2 * aux_norm(cumulated) <= d_h_max)) {
+        const double reach = 2 * aux_norm(cumulated);
+        if (!(reach <= d_h_max)) {
             break;
         }
+        error = reach;
         sp.boxed[j] = 1;
         rank.pop();
     }
+    return error;
+}
+
+/// The indices of the boxed generators.
+std::vector<int64_t> aux_indices(const std::vector<char> &boxed) {
+    std::vector<int64_t> indices;
+    for (std::size_t j = 0; j < boxed.size(); ++j) {
+        if (boxed[j]) {
+            indices.push_back(int64_t(j));
+        }
+    }
+    return indices;
 }
 
 /// The kept generators in index order, then one diagonal generator per dimension for the box of the
@@ -215,7 +235,7 @@ void aux_check_inputs(double diag_percent, const Tensor &c, const Tensor &G) {
 
 // The reduction -----------------------------------------------------------------------------------
 
-Zonotope Zonotope::reduce_adaptive(double diag_percent) const {
+AdaptiveReduction Zonotope::reduce_adaptive_report(double diag_percent) const {
     // check inputs
     InputChecks checks;
     if (checks.on()) {
@@ -233,9 +253,20 @@ Zonotope Zonotope::reduce_adaptive(double diag_percent) const {
     // 5. the generators with metric 0 are boxed
     Split split = aux_split(sums, gens.h);
     // 6. then the longest prefix of the ranked rest
-    aux_box_prefix(gens, split, d_h_max);
-    // 7. the kept generators, then the box of the reduced ones
-    return aux_reduced(c_, gens, split.boxed);
+    const double error = aux_box_prefix(gens, split, d_h_max);
+    // 7. the kept generators, then the box of the reduced ones, and which these are
+    return {aux_reduced(c_, gens, split.boxed), error, aux_indices(split.boxed)};
+}
+
+Zonotope Zonotope::reduce_adaptive(double diag_percent) const {
+    // check inputs
+    InputChecks checks;
+    if (checks.on()) {
+        aux_check_inputs(diag_percent, c_, G_);
+    }
+
+    // 1. the zonotope of the report
+    return reduce_adaptive_report(diag_percent).zonotope;
 }
 
 } // namespace cora::sets

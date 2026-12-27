@@ -1,7 +1,7 @@
 // reduce - a zonotope bundle with fewer generators in every member
 //
 // Every member is reduced on its own, which only enlarges it, so the intersection grows: the result
-// is an enclosure.
+// is an enclosure. The methods are those of Zonotope::reduce, which checks the order and the name.
 //
 // Syntax:
 //           R = bundle.reduce();
@@ -11,9 +11,12 @@
 // Inputs:
 //           bundle - a zonotope bundle of dimension n
 //           order - the largest number of generators per dimension, at least 1 (Error::wrong_value
-//             otherwise); optional, default 1
+//             otherwise); optional, default 1; for the method "adaptive" the share of the norm of
+//             the box of a member that the distance may reach
 //           method - how a member is reduced (optional):
-//             "girard" (default)   Girard's method; any other string is Error::not_supported
+//             "girard" (default)   Girard's method
+//             "adaptive"           as many generators boxed as the share allows
+//             any other method of Zonotope::reduce
 //
 // Outputs:
 //           R - a bundle of the reduced members
@@ -30,7 +33,6 @@
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
-#include "cora/global/error.h"
 #include "cora/global/settings.h"
 #include "cora/sets/set.h"
 #include "cora/sets/zono_bundle/zono_bundle.h"
@@ -46,29 +48,15 @@ namespace cora::sets {
 
 namespace {
 
-/// Every member reduced to the order.
-ZonoBundle aux_reduced(const std::vector<Zonotope> &members, int order) {
+/// Every member reduced by the method.
+ZonoBundle aux_reduced(const std::vector<Zonotope> &members, const std::string &method,
+                       double order) {
     std::vector<Zonotope> reduced;
     reduced.reserve(members.size());
     for (const Zonotope &Z : members) {
-        reduced.push_back(Z.reduce(order));
+        reduced.push_back(Z.reduce(method, order));
     }
     return ZonoBundle(std::move(reduced));
-}
-
-
-// Checks ------------------------------------------------------------------------------------------
-
-/// Raises if the inputs of ZonoBundle::reduce are wrong.
-void aux_check_inputs(int order, const std::string &method) {
-    if (!(order >= 1)) {
-        CORA_FAIL(Error::wrong_value,
-                  "the zonotope order must be at least 1, got " + std::to_string(order));
-    }
-    if (!(method == "girard")) {
-        CORA_FAIL(Error::not_supported,
-                  "the method '" + method + "' is not supported; use \"girard\"");
-    }
 }
 
 } // namespace
@@ -76,18 +64,18 @@ void aux_check_inputs(int order, const std::string &method) {
 
 // ===========================================  MAIN  =========================================== //
 
-ZonoBundle ZonoBundle::reduce(int order, const std::string &method) const {
+ZonoBundle ZonoBundle::reduce(double order, const std::string &method) const {
     // check inputs
     InputChecks checks;
-    if (checks.on()) {
-        aux_check_inputs(order, method);
-    }
 
-    // 1. every member reduced
-    return aux_reduced(Z_, order);
+    // 1. the zonotope checks the order and the method
+    checks.hand_over();
+
+    // 2. every member reduced
+    return aux_reduced(Z_, method, order);
 }
 
-Set ZonoBundle::reduce_impl(int order) const { return aux_reduced(Z_, order); }
+Set ZonoBundle::reduce_impl(int order) const { return aux_reduced(Z_, "girard", order); }
 
 } // namespace cora::sets
 

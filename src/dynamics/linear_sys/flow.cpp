@@ -1,19 +1,17 @@
 // flow - the exact state of a linear system after a time under a constant input
 //
 // The flow of x' = A x + B u + c under a constant input u is exact: the state after the time tau
-// is the upper block of exp([A, B u + c; 0, 0] tau) [x; 1]. The offset c is that of the location
-// of a hybrid automaton; without one it is zero. The entry point is ContDynamics::flow.
+// is the upper block of exp([A, B u + c; 0, 0] tau) [x; 1]. The disturbance is zero. The entry
+// point is ContDynamics::flow.
 //
 // Syntax:
 //           Tensor x1 = sys.flow(x, u, tau);
-//           Tensor x1 = sys.flow(x, u, tau, offset);
 //
 // Inputs:
 //           sys - a linear system with n states
 //           x - the state (n)
 //           u - the constant input (m); none: no input, which a system without B needs
 //           tau - the time, any number
-//           offset - the constant offset c of the vector field (n); optional, default: zero
 //
 // Outputs:
 //           x1 - the state at the time tau (n)
@@ -22,7 +20,7 @@
 
 // Authors:       Claude Opus 5.5, Claude Sonnet 5.5
 // Written:       11-December-2026
-// Last update:   ---
+// Last update:   27-December-2026
 // Reviewed:      ---
 
 // CORA.cpp only: the steps behind CORA's simulate of a location (ode45 there)
@@ -40,12 +38,11 @@ namespace cora::dynamics {
 
 // ===========================================  MAIN  =========================================== //
 
-Tensor LinearSys::flow_impl(const Tensor &x, const std::optional<Tensor> &u, double tau,
-                            const Tensor &offset) const {
+Tensor LinearSys::flow_impl(const Tensor &x, const std::optional<Tensor> &u, double tau) const {
     // 1. the number of states
     const int64_t n = dim();
     // 2. the constant part of the affine term: the offset, zero without one
-    Tensor affine = offset.defined() ? offset : A().zeros_like(Shape{n});
+    Tensor affine = c_ ? *c_ : A().zeros_like(Shape{n});
     // 3. the input part B u of the affine term
     if (B_ && u) {
         affine = affine + B_->matmul(u->reshape(Shape{u->shape()[0], 1})).squeeze(-1);

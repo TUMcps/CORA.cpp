@@ -122,6 +122,7 @@ Trajectory NonlinearARX::simulate(const Tensor &y0, double t_final,
 
 Trajectory NonlinearARX::simulate_impl(const SimulationProblem &problem) const {
     // 1. the input of the problem, as the signal simulate reads
+    reject_unused(problem);
     const std::optional<Tensor> u = priv_simulation_input(problem, time_step());
     // 2. the runs from the windows
     return simulate(problem.initial_state, problem.t_final, u);

@@ -529,12 +529,10 @@ py::object aux_transition_reset(const Transition &t) {
     return std::visit([](const auto &r) { return py::cast(r); }, t.reset());
 }
 
-/// ParallelHybridAutomaton.merge_flows: the merged system and its offset (None if nonlinear).
-py::tuple aux_merge_flows(const ParallelHybridAutomaton &PHA,
-                          const std::vector<int64_t> &locations) {
-    MergedFlow f = PHA.merge_flows(locations);
-    const py::object c = f.c ? py::object(values(*f.c)) : py::none();
-    return std::visit([&](auto &sys) { return py::make_tuple(py::cast(sys), c); }, f.flow);
+/// ParallelHybridAutomaton.merge_flows: the merged system, a LinearSys or a NonlinearSys.
+py::object aux_merge_flows(const ParallelHybridAutomaton &PHA,
+                           const std::vector<int64_t> &locations) {
+    return std::visit([](const auto &sys) { return py::cast(sys); }, PHA.merge_flows(locations));
 }
 /// The display and equality of a class that is already bound.
 template <class T>

@@ -100,14 +100,6 @@ struct ParallelSimulationProblem {
     double time_step = 0.01; ///< the points of the runs and the steps of the inputs
 };
 
-/// The merged flow of a location tuple: the system and its constant offset (linear flows only).
-struct MergedFlow {
-    /// The merged system: linear if every component's flow is, else nonlinear.
-    Flow flow;
-    /// The offset c of a linear flow; none for a nonlinear one.
-    std::optional<Tensor> c;
-};
-
 
 // The Automaton -----------------------------------------------------------------------------------
 
@@ -182,7 +174,7 @@ class ParallelHybridAutomaton {
     std::vector<int64_t> location_tuple(int64_t index) const;
 
     /// The flow of the joint state in a location tuple, the inputs bound.
-    MergedFlow merge_flows(const std::vector<int64_t> &locations) const;
+    Flow merge_flows(const std::vector<int64_t> &locations) const;
 
     /// The invariant of the joint state: the lifted invariants intersected.
     Region merge_invariants(const std::vector<int64_t> &locations) const;
