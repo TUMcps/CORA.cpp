@@ -109,6 +109,9 @@ def main():
         return 1 if stale else 0
     for path, text in expected.items():
         path.write_text(text, encoding="utf-8")
+    # no failure: a change of the sources moves lines, and the next measurement repairs it
+    vnn = cov.load_json(root / cov.FOLDER / "vnncomp.json").get("instances", {})
+    print("\n".join(moved_lines(root, {**measured, **vnn})) or "benchmarks: no measured line has moved")
     print("benchmarks: wrote docs/coverage/benchmarks.json, docs/coverage/benchmarks.md and the README table")
     return 0
 
@@ -568,10 +571,11 @@ def measure(root, build, names, timeout, committed):
     for name in names:
         for counter in Path(build).rglob("*.gcda"):
             counter.unlink()
+        # one thread: with more they wait for each other at every line's counter (RND06: hours, else 38 min);
         # its own process group, so that a timeout stops the program and not only ctest
         process = subprocess.Popen(["ctest", "--test-dir", str(build), "-R", f"^benchmark/{name}$",
                                     "--timeout", str(timeout)], text=True, stdout=subprocess.PIPE,
-                                   start_new_session=True)
+                                   start_new_session=True, env={**os.environ, "OMP_NUM_THREADS": "1"})
         try:
             output, _ = process.communicate(timeout=timeout + 30)
             code = process.returncode
@@ -613,6 +617,28 @@ def missing_files(root, measured):
         only = " ".join(f"--only {name}" for name in gone)
         lines.append("docs/coverage/benchmarks.json lists files that a change deleted or renamed. Measure these "
                      f"instances again (coverage preset, minutes each):\n"
+                     f"  python3 scripts/coverage/benchmarks.py {only}")
+    return lines
+
+
+def moved_lines(root, measured):
+    """The lines that say which measured numbers are a comment, blank or past the end today: the file changed
+    since, so all its numbers are off, and proven lines would count as not run."""
+    sources, moved = {}, {}
+    for name, entry in measured.items():
+        for file, numbers in entry.get("lines", {}).items():
+            path = Path(root) / file
+            if file not in sources:
+                sources[file] = path.read_text(encoding="utf-8").split("\n") if path.exists() else None
+            text = sources[file]
+            if text is not None and any(n > len(text) or not text[n - 1].strip()
+                                        or text[n - 1].lstrip().startswith("//") for n in numbers):
+                moved.setdefault(file, []).append(name)
+    lines = [f"  {file}: its lines moved after they were measured for {', '.join(names)}"
+             for file, names in sorted(moved.items())]
+    if moved:
+        only = " ".join(f"--only {name}" for name in sorted({n for names in moved.values() for n in names}))
+        lines.append(f"Measure them again (vnncomp.json with vnncomp.py):\n"
                      f"  python3 scripts/coverage/benchmarks.py {only}")
     return lines
 
