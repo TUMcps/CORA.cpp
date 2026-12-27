@@ -125,11 +125,11 @@ std::string bind(const std::string &id, const std::string &as,
 
 /// The model of the components.
 SpaceExModel convert(const std::string &components, bool parallel = true,
-                     const std::string &root = "") {
+                     const std::string &root = "", bool urgent = false) {
     const test::TempFile file("model.xml",
                               "<?xml version=\"1.0\"?>\n<!-- a test -->\n<sspaceex>\n" +
                                   components + "</sspaceex>\n");
-    return spaceex2cora(file.path(), parallel, root);
+    return spaceex2cora(file.path(), parallel, root, "", "", urgent);
 }
 
 /// The value of the flow x' = <formula> of one state x and one input u at (x, u).
@@ -238,18 +238,18 @@ void outputs() {
     check(close(reset.A(), {2.0}) && close(*reset.c(), {1.0}), "the reset x := 2 x + 1");
 }
 
-/// The invariant of the location left by the guards, where the model gives none.
+/// The invariant of the location left by the guards with urgent jumps, where the model gives none.
 Region left_by(const std::vector<std::string> &guards, const std::string &invariant = "") {
     std::string jumps;
     for (const std::string &g : guards) {
         jumps += transition(1, 1, g);
     }
-    const SpaceExModel m =
-        convert(component("c", params({"x"}) + location(1, "x' == 1", invariant) + jumps));
+    const SpaceExModel m = convert(
+        component("c", params({"x"}) + location(1, "x' == 1", invariant) + jumps), true, "", true);
     return std::get<HybridAutomaton>(m.system).locations().front().invariant();
 }
 
-/// An empty invariant is the complement of the guards.
+/// With urgent jumps an empty invariant is the complement of the guards.
 void empty_invariants() {
     const auto holds = [](const Region &r, double x) {
         return std::get<Polytope>(r).contains(test::vec({x})).all();
@@ -318,11 +318,14 @@ void parallel_inputs() {
 }
 
 /// Conditions on inputs are dropped, which leaves the invariant and the guards larger and forces no
-/// jump: the set of a run may stay where the model lets it.
+/// jump, also where the jumps are urgent. Without an invariant a run may stay, unless they are.
 void conditions_on_inputs() {
-    const auto invariant = [](const std::string &inv, const std::string &guard) {
-        const SpaceExModel m = convert(component(
-            "c", params({"x", "u"}) + location(1, "x' == u", inv) + transition(1, 1, guard)));
+    const auto invariant = [](const std::string &inv, const std::string &guard,
+                              bool urgent = true) {
+        const SpaceExModel m =
+            convert(component("c", params({"x", "u"}) + location(1, "x' == u", inv) +
+                                       transition(1, 1, guard)),
+                    true, "", urgent);
         const Location &loc = std::get<HybridAutomaton>(m.system).locations().at(0);
         return std::pair(std::get<Polytope>(loc.invariant()),
                          std::get<Polytope>(loc.transitions()[0].guard()));
@@ -335,7 +338,9 @@ void conditions_on_inputs() {
     check(stay.contains(test::vec({100})).all() && test::same_polytope(larger, from_5),
           "a guard that also waits for the input forces no jump");
     check(!invariant("", "x >= 5").first.contains(test::vec({6})).all(),
-          "without an invariant, as CORA");
+          "urgent without an invariant, as CORA");
+    check(invariant("", "x >= 5", false).first.contains(test::vec({6})).all(),
+          "without an invariant a run may stay");
     check(invariant("true", "x >= 5").first.contains(test::vec({6})).all(), "true lets a run stay");
 }
 

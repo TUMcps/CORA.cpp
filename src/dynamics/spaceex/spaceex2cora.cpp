@@ -6,9 +6,11 @@
 // automaton of one location, which holds c. CORA writes a MATLAB file instead. A cfg file adds the
 // initial set, the input set, the forbidden states and the times.
 //
-// Warnings: a dropped condition on an input (the sets get larger), a missing derivative (taken as
-// 0) and a missing invariant (jumps happen as soon as they can, as in CORA). Vectors, inequalities
-// in flows and resets, and alternatives in the xml file are refused.
+// In a location without an invariant a run may stay, as in SpaceEx. CORA makes its jumps happen as
+// soon as their guards hold, which leaves out runs of the model; urgent asks for that.
+//
+// Warnings: a dropped condition on an input (the sets get larger) and a missing derivative (taken
+// as 0). Vectors, inequalities in flows and resets, and alternatives in the xml file are refused.
 //
 // Raises Error::file_not_found for a missing file; Error::converter_issue for a broken one and
 // Error::not_supported for what CORA.cpp has no form of, both with the file and the line.
@@ -19,6 +21,7 @@
 //           model = spaceex2cora(xml_file, parallel, root_id);
 //           model = spaceex2cora(xml_file, parallel, root_id, cfg_file);
 //           model = spaceex2cora(xml_file, parallel, root_id, cfg_file, name);
+//           model = spaceex2cora(xml_file, parallel, root_id, cfg_file, name, urgent);
 //
 // Inputs:
 //           xml_file - the path of the xml file, any string (the ending .xml may be left out)
@@ -27,6 +30,8 @@
 //             system of the cfg file if the model has it, else the last component
 //           cfg_file - (optional) the path of the cfg file, any string; default: none
 //           name - (optional) the name of the model, any string; default: that of the xml file
+//           urgent - (optional) whether the jumps of a location without an invariant happen as
+//             soon as their guards hold, as in CORA; default: false
 //
 // Outputs:
 //           model - the system, the names of the file and the contents of the cfg file
@@ -121,7 +126,7 @@ std::vector<Instance> aux_instances(const std::vector<Template> &templates, std:
 // ===========================================  MAIN  =========================================== //
 
 SpaceExModel spaceex2cora(const std::string &xml_file, bool parallel, const std::string &root_id,
-                          const std::string &cfg_file, const std::string &name) {
+                          const std::string &cfg_file, const std::string &name, bool urgent) {
     // check inputs
     InputChecks checks;
     if (checks.on()) {
@@ -139,7 +144,8 @@ SpaceExModel spaceex2cora(const std::string &xml_file, bool parallel, const std:
     const std::vector<Component> components = priv_classify(std::move(instances), names);
     // 4. the system, its name by default that of the file
     SpaceExModel model = priv_formalize(
-        components, names, name.empty() ? std::filesystem::path(xml_file).stem().string() : name);
+        components, names, name.empty() ? std::filesystem::path(xml_file).stem().string() : name,
+        urgent);
     // 5. the initial set, the specifications and the times
     priv_apply_config(config, components, names, model);
     return model;

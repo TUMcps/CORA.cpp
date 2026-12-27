@@ -62,9 +62,10 @@ inline std::string data_file(const std::string &name) {
     return std::string(CORACPP_TEST_DATA) + "/spaceex/" + name;
 }
 
-/// The model of the test data with the name.
+/// The model of the test data with the name, its jumps urgent as in CORA, whose results are the
+/// reference.
 inline cora::dynamics::SpaceExModel load(const std::string &name, bool parallel = true) {
-    return cora::dynamics::spaceex2cora(data_file(name + ".xml"), parallel);
+    return cora::dynamics::spaceex2cora(data_file(name + ".xml"), parallel, "", "", "", true);
 }
 
 /// The text of a file.
