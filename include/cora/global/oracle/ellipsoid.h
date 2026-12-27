@@ -95,6 +95,10 @@ class Ellipsoid {
     /// CORA's M E, Q = M Q M' symmetrized in CORA's order (`ellipsoid.mtimesCora`).
     Ellipsoid linear_map_cora(const Tensor &M) const;
 
+    /// The enclosure of the sum with E2 by Halder's shape at the weight beta (`ellipsoid.plus`); a
+    /// point shifts and in one dimension the radii add.
+    Ellipsoid plus(const Ellipsoid &E2, double beta) const;
+
     /// The dimension (`ellipsoid.dim`) and whether an entry is NaN (`ellipsoid.isnan`).
     int64_t dim() const;
 
@@ -112,6 +116,9 @@ class Ellipsoid {
     /// rotations T and U (`ellipsoid.enclosePoints`, k Newton steps).
     static Ellipsoid enclose_points(const Tensor &points, const Tensor &T, const Tensor &U,
                                     int k = 100);
+
+
+    // Comparison and size -------------------------------------------------------------------------
 
     /// Whether the ellipsoids are equal (`ellipsoid.isequal`).
     bool isequal(const Ellipsoid &E2, double tol = 0) const;

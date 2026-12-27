@@ -66,6 +66,10 @@ bool priv_is_bigger_tolerance(const Ellipsoid &E1, const Ellipsoid &E2);
 /// matrices are symmetric up to tol, M1 has eigenvalues at least tol and M2 at least -tol.
 std::pair<Tensor, Tensor> priv_simdiag(const Tensor &M1, const Tensor &M2, double tol);
 
+/// The weight b of Halder's enclosure (1 + 1/b) Q1 + (1 + b) Q2 of the sum of two ellipsoids with
+/// the shapes Q1 (positive definite) and Q2; Error::not_supported if its loop does not converge.
+double priv_halder_weight(const Tensor &Q1, const Tensor &Q2, double tol);
+
 /// The generators of Q (..., n, n), U sqrt(D) from Q = U D U' (G G' = Q), one per column of the
 /// matrix (n, n): the kernel of Ellipsoid::generators, which returns them as rows (n, n).
 Tensor priv_generator_columns(const Tensor &Q);

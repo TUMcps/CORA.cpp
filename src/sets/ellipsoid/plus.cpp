@@ -45,7 +45,6 @@
 // CORA authors: Victor Gassmann, Mark Wetzlinger
 // CORA: contSet/@ellipsoid/plus.m
 // CORA: contSet/@ellipsoid/private/priv_plusEllipsoid.m
-// CORA: contSet/@ellipsoid/private/priv_plusEllipsoidOA_halder.m
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
@@ -53,14 +52,12 @@
 #include "cora/global/settings.h"
 #include "cora/global/tensor/tensor.h"
 #include "cora/global/tensor/tolerance.h"
-#include "cora/global/within_tol.h"
 #include "cora/sets/ellipsoid/ellipsoid.h"
 #include "cora/sets/set.h"
 #include "global/format.h"
 #include "sets/ellipsoid/private/priv.h"
 
 #include <algorithm>
-#include <cmath>
 #include <cstddef>
 #include <string>
 #include <vector>
@@ -103,7 +100,7 @@ void aux_check_inputs(const Ellipsoid &self, const Ellipsoid &S, const std::stri
     }
 }
 
-/// The weight beta of Halder's enclosure: the fixed point of the eigenvalues l of Q1^-1 Q2. It
+/// The weight beta of Halder's enclosure (priv_halder_weight). It
 /// needs the method 'outer:halder' and full-dimensional ellipsoids; an algorithm that cannot go on
 /// fails, checks or not.
 double aux_halder_weight(const Ellipsoid &self, const Ellipsoid &S, const std::string &method,
@@ -116,30 +113,7 @@ double aux_halder_weight(const Ellipsoid &self, const Ellipsoid &S, const std::s
         CORA_FAIL(Error::not_supported,
                   std::string("the enclosure of two degenerate ellipsoids is not supported"));
     }
-    // the eigenvalues l of Q1^-1 Q2, from the simultaneous diagonalization
-    const std::vector<double> l = priv_simdiag(self.Q(), S.Q(), tol).second.diagonal().data();
-    // the fixed point of the weight
-    double beta = 0.5, next = beta;
-    for (int step = 0;; ++step) {
-        double numerator = 0.0, denominator = 0.0;
-        for (const double li : l) {
-            numerator += 1.0 / (1.0 + beta * li);
-            denominator += li / (1.0 + beta * li);
-        }
-        next = std::sqrt(numerator / denominator);
-        if (within_tol(beta, next, tol)) {
-            break;
-        }
-        if (step >= numerics::kFixedPointSteps) {
-            CORA_FAIL(Error::not_supported,
-                      std::string("the fixed point of Halder did not converge"));
-        }
-        beta = next;
-    }
-    if (!(next > 0.0 && !within_tol(next, 0.0, tol))) {
-        CORA_FAIL(Error::special_error, std::string("the weight of Halder is almost zero"));
-    }
-    return next;
+    return priv_halder_weight(self.Q(), S.Q(), tol);
 }
 
 /// The enclosure of the sum of two ellipsoids by Halder's weight.

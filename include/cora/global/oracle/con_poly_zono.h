@@ -132,6 +132,10 @@ class ConPolyZono {
     /// The sum that CORALean computes exactly, without enclosing.
     ConPolyZono exact_plus(const ConPolyZono &S) const;
 
+    /// The set of the segments between the points of this set and of S at equal factors, which
+    /// share factors, exponents and constraints.
+    ConPolyZono enclose(const ConPolyZono &S) const;
+
     /// The Cartesian product of the constrained polynomial zonotope and another one.
     ConPolyZono cart_prod(const ConPolyZono &S) const;
 
