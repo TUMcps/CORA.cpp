@@ -3,7 +3,7 @@
  "rows": {
   "contSet/affine/affine": "oracle",
   "contSet/capsule/and_": "out-of-scope",
-  "contSet/capsule/capsule": "property",
+  "contSet/capsule/capsule": "ported",
   "contSet/capsule/center": "oracle",
   "contSet/capsule/conPolyZono": "oracle",
   "contSet/capsule/contains_": "oracle",

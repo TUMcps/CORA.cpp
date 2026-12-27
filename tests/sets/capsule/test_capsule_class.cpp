@@ -11,7 +11,6 @@
 // CORA: contSet/@zonotope/capsule.m
 // PROPERTY: contSet/@zonotope/capsule.m
 // PROPERTY: contSet/@interval/capsule.m
-// PROPERTY: contSet/@capsule/capsule.m
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
