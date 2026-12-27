@@ -63,6 +63,10 @@ class Ellipsoid {
     /// Whether Q has full rank (`ellipsoid.isFullDim`, a certificate: true is proved).
     bool is_full_dim() const;
 
+    /// Whether the ellipsoid is a "point" or the "origin" (`ellipsoid.representsa`): true is
+    /// proved.
+    bool representsa(const std::string &type, double tol = 0) const;
+
     /// Whether E2 - q2 lies in E - q (`ellipsoid.isBigger`, a certificate: true is proved).
     bool is_bigger(const Ellipsoid &E2) const;
 

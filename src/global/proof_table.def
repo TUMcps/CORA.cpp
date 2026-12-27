@@ -7717,6 +7717,7 @@ PROOF_FILE("src/sets/con_poly_zono/rescale.cpp", "contSet/conPolyZono/rescale")
 PROOF_FILE("src/sets/con_poly_zono/split.cpp", "contSet/conPolyZono/split")
 PROOF_FILE("src/sets/con_poly_zono/split_dep_factor.cpp", "contSet/conPolyZono/splitDepFactor")
 PROOF_FILE("src/sets/con_poly_zono/split_longest_gen.cpp", "contSet/conPolyZono/splitLongestGen")
+PROOF_FILE("src/sets/con_poly_zono/support_function.cpp", "contSet/conPolyZono/supportFunc_")
 PROOF_FILE("src/sets/con_poly_zono/unite.cpp", "contSet/conPolyZono/or")
 PROOF_FILE("src/sets/con_poly_zono/vertices.cpp", "contSet/conPolyZono/vertices_")
 PROOF_FILE("src/sets/con_poly_zono/zonotope.cpp", "contSet/conPolyZono/zonotope")
@@ -7839,6 +7840,7 @@ PROOF_FILE("src/sets/cont_set/project_on_hyperplane.cpp", "contSet/contSet/proje
 PROOF_FILE("src/sets/cont_set/rand_point.cpp", "contSet/contSet/randPoint")
 PROOF_FILE("src/sets/cont_set/reduce.cpp", "contSet/contSet/reduce")
 PROOF_FILE("src/sets/cont_set/representsa.cpp", "contSet/contSet/representsa_")
+PROOF_FILE("src/sets/cont_set/representsa_as.cpp", "contSet/contSet/representsa")
 PROOF_FILE(
     "src/sets/cont_set/support_function.cpp",
     "contSet/contSet/supportFunc contSet/contSet/supportFunc_")
@@ -7922,6 +7924,7 @@ PROOF_FILE(
 PROOF_FILE("src/sets/ellipsoid/project.cpp", "contSet/ellipsoid/project")
 PROOF_FILE("src/sets/ellipsoid/rand_point.cpp", "contSet/ellipsoid/randPoint_")
 PROOF_FILE("src/sets/ellipsoid/reduce.cpp", "contSet/ellipsoid/reduce")
+PROOF_FILE("src/sets/ellipsoid/representsa.cpp", "contSet/ellipsoid/representsa_")
 PROOF_FILE("src/sets/ellipsoid/semi_axes.cpp", "contSet/ellipsoid/radius")
 PROOF_FILE("src/sets/ellipsoid/support_function.cpp", "contSet/ellipsoid/supportFunc_")
 PROOF_FILE("src/sets/ellipsoid/unite.cpp", "contSet/ellipsoid/or")
@@ -8160,6 +8163,7 @@ PROOF_FILE(
     "syntaxTree/mtimes specification/syntaxTree/prod specification/syntaxTree/sinh "
     "specification/syntaxTree/sum specification/syntaxTree/tanh specification/syntaxTree/uplus")
 PROOF_FILE("src/sets/level_set/private/priv_tighten_other.h", "coracpp/levelSet/functions")
+PROOF_FILE("src/sets/level_set/representsa.cpp", "contSet/levelSet/representsa_")
 PROOF_FILE("src/sets/level_set/split_equality.cpp", "contSet/levelSet/splitEquality")
 PROOF_FILE("src/sets/level_set/tighten_domain.cpp", "contSet/levelSet/tightenDomain")
 PROOF_FILE(
@@ -8616,6 +8620,7 @@ PROOF_FILE(
     "src/sets/zonotope/private/priv_reduce_helpers.cpp",
     "contSet/zonotope/priv_evaluateRotations contSet/zonotope/priv_kmeansFilter contSet/"
     "zonotope/priv_reduceGirard")
+PROOF_FILE("src/sets/zonotope/private/priv_reduce_pca.cpp", "contSet/zonotope/priv_reducePCA")
 PROOF_FILE(
     "src/sets/zonotope/private/priv_scale_lp.cpp",
     "contSet/zonotope/priv_reduceScale contSet/zonotope/priv_reduceScaleHausdorff")

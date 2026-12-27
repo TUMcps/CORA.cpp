@@ -9,12 +9,13 @@
 // dim and isnan read the set. The difference of two ellipsoids and the degenerate clouds have no
 // oracle op.
 
-// Authors:       Claude Opus 5.5
+// Authors:       Claude Opus 5.5, Claude Opus 5.6
 // Written:       25-November-2026
-// Last update:   ---
+// Last update:   27-December-2026
 // Reviewed:      ---
 
 // ORACLE: contSet/@ellipsoid/supportFunc_.m
+// ORACLE: contSet/@ellipsoid/representsa_.m
 // ORACLE: contSet/@ellipsoid/minkDiff.m
 // ORACLE: contSet/@ellipsoid/enclosePoints.m
 // ORACLE: contSet/@ellipsoid/dim.m
@@ -101,6 +102,16 @@ int main() {
     oracle::run("ellipsoid.dim", [](oracle::Random &rnd) {
         const Ellipsoid E = aux_ellipsoid(rnd, 3);
         oracle::check(E.dim(), lean::Ellipsoid(E).dim());
+    });
+    // a point and the origin; an ellipsoid with a shape is neither
+    oracle::run("ellipsoid.representsa", [](oracle::Random &rnd) {
+        const Tensor zero = Tensor::zeros({3, 3}), q = rnd.point(3);
+        for (const Ellipsoid &E :
+             {Ellipsoid(q, zero), Ellipsoid(q.zeros_like(), zero), aux_ellipsoid(rnd, 3)}) {
+            for (const char *type : {"point", "origin"}) {
+                oracle::check(E.representsa(type), lean::Ellipsoid(E).representsa(type));
+            }
+        }
     });
     oracle::run("ellipsoid.isnan", [](oracle::Random &rnd) {
         const Ellipsoid E = aux_ellipsoid(rnd, 3);

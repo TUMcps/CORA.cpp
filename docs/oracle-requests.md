@@ -1525,3 +1525,17 @@ which the oracle does not serve. Request `partition`: `dividers` (one array per 
 | `gridPartition.cellSegments`, `.cellIndices`, `.nrOfCells` | the float definitions of the same names (integers only) | `dividers`, `cells` or `segments` | integers |
 
 `ofInterval`, `intersectingCells` and `exactIntersectingCells` have real definitions only, so they are property tests.
+
+## Options of the sets (PR "port/options-1")
+
+| op (proposed) | CORALean definition | request fields | reply |
+|---|---|---|---|
+| `levelSet.representsa` | `LevelSet.representsa_emptySet`, `LevelSet.representsa_fullspace` (`LevelSet/Float/Operations/`, sufficient only) | the constraints as in `levelSet.decideBox`, `type`, the bounds `lo`, `hi` of the rows over R^n | `value` |
+| `polygon.representsa` with `type` `point`, `origin` | none yet: `Polygon.representsaEmptySet` is the only one | `pgon`, `type` | `value` |
+| `conPolyZono.interval` with `method` | none: `ConPolyZono.interval` drops the constraint. CORA's 'conZonotope' (the box of `ConPolyZono.con_zonotope`), 'interval' (the zonotope on the contracted domain, served as `conPolyZono.rescale` at a given domain) and 'split' (the hull over `splitLongestGen`) | `cPZ`, `method`, the domain or the domains `D` that the contractor found | `I` |
+| `conZonotope.zonotope` with `method` `nullSpace` | none: `ConZonotope.zonotope` drops the constraint, so `zonotope.and` returns the first zonotope. With the null space and the ranges of its coordinates as certificates, the default `Zonotope::intersect` could be compared | `cZ`, `T`, `p`, the ranges | `Z` |
+| `zonotope.volume` with `method` `reduce` | none: `Zonotope.volume` is real only; the reduction is `Zonotope.reducePCA` at a rotation `U` | `Z`, `order`, `U` | `value`, an upper bound |
+| `conZonotope.innerZonotope` | none: the step of `zonotope.minkDiff` with 'inner:conZonotope' after the intersections (served as `conZonotope.and`) | `cZ`, `T`, `p`, the box of the program | `Z`, `null` where the check fails |
+
+The float ops `supportFunc` take the `type` "upper" only: the tests compare the lower value with
+`-h(-d)` of the op.

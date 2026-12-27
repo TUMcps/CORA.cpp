@@ -167,6 +167,11 @@ class LevelSet : public detail::DimensionSet {
         return is_intersecting(S, tol);
     }
 
+    /// Whether the set is the kind `type`: "levelSet" always, "probZonotope" never, "emptySet" and
+    /// "fullspace" by the interval evaluation of f over R^n, where true is certain and false says
+    /// nothing. Other types are Error::not_supported; tol is checked and unused.
+    bool representsa(const std::string &type, Tol tol = std::nullopt) const;
+
     /// The set split into its equality constraints and the others; None for a part without
     /// constraints.
     std::pair<std::optional<LevelSet>, std::optional<LevelSet>> split_equality() const;
@@ -186,6 +191,9 @@ class LevelSet : public detail::DimensionSet {
     Tensor rand_point_impl(int64_t num_samples, Rng &rng) const override;
     Set project_impl(const std::vector<int64_t> &dims) const override;
     Tensor vertices_impl() const override;
+    bool representsa_impl(const std::string &type, Tol tol) const override {
+        return representsa(type, tol);
+    }
     Record record_impl() const override;
     Mask contains_points_impl(const Tensor &p, const std::string &method, Tol tol) const override;
     Set lift_impl(int64_t N, const std::vector<int64_t> &proj) const override;

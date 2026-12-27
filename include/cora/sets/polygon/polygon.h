@@ -171,8 +171,9 @@ class Polygon : public ContSet {
     /// The polygon without the vertices of its pieces that turn by an angle of sine at most tol.
     Polygon remove_collinear_points(double tol = 0.0) const;
 
-    /// Whether the polygon is also a set of the class type: "emptySet" (no piece has a vertex) or
-    /// "polygon".
+    /// Whether the polygon is also a set of the kind `type`: "emptySet" (no piece has a vertex),
+    /// "point" or "origin" (all vertices agree up to the distance tol, default 0), "polygon"
+    /// always and "fullspace" never.
     bool representsa(const std::string &type, Tol tol = std::nullopt) const;
 
     /// The difference: every piece cut by the pieces of S.
