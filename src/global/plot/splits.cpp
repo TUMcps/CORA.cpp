@@ -96,7 +96,8 @@ bool aux_meets_zero(const PolyZonotope &pz, std::size_t first) {
 /// The zonotopes of the pieces of a constrained polynomial zonotope: split as the polynomial
 /// zonotope of (x, h(a) - b), the pieces that miss h(a) = b dropped.
 std::vector<Zonotope> aux_constrained(const ConPolyZono &S, int splits) {
-    const Tensor &A = S.A();
+    // A (m, q) has one column per constraint monomial: as generators, one row each
+    const Tensor A = S.A().matrix_transpose();
     const int64_t h = S.generators().size(0), p = A.size(0), m = S.b().size(0), n = S.dim();
     const Tensor G = Tensor::concat({Tensor::concat({S.generators(), A.zeros_like({h, m})}, -1),
                                      Tensor::concat({A.zeros_like({p, n}), A}, -1)},
