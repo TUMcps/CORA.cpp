@@ -38,6 +38,10 @@
 #include "cora/global/tensor/tensor.h"
 #include "cora/global/tensor/tolerance.h"
 
+#include <cstdint>
+#include <optional>
+#include <vector>
+
 namespace cora {
 
 
@@ -79,6 +83,17 @@ Tensor within_distance(const Tensor &a, const Tensor &b, Tol tol) {
     const Tensor reach = outside_reach(t, a.abs().minimum(b.abs()));
     // 5. within that and finite, or equal (also the equal infinities)
     return difference.less_equal(reach).multiply(difference.isfinite()).maximum(a.equal(b));
+}
+
+bool all_within_tol(const Tensor &a, const Tensor &b, double tol) {
+    // 1. the shapes, then every entry
+    return std::vector<int64_t>(a.shape()) == std::vector<int64_t>(b.shape()) &&
+           (a.numel() == 0 || within_tol(a, b, tol).min().item() != 0);
+}
+
+bool all_within_tol(const std::optional<Tensor> &a, const std::optional<Tensor> &b, double tol) {
+    // 1. both absent, or both present and equal
+    return a.has_value() == b.has_value() && (!a || all_within_tol(*a, *b, tol));
 }
 
 } // namespace cora

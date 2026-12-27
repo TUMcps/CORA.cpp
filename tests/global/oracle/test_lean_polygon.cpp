@@ -20,6 +20,8 @@
 // ORACLE: contSet/@polygon/or.m
 // ORACLE: contSet/@polygon/linComb.m
 // ORACLE: contSet/@polygon/project.m
+// ORACLE: contSet/@polygon/lift_.m
+// ORACLE: contSet/@polygon/projectHighDim_.m
 // ORACLE: contSet/@polygon/convHull_.m
 // ORACLE: contSet/@polygon/polytope.m
 // ORACLE: contSet/@polygon/interval.m
@@ -144,6 +146,10 @@ int main() {
     oracle::run("polygon.project", [](oracle::Random &rnd) {
         const Polygon A = aux_polygon(rnd, 2);
         aux_check("project", A.project({1, 0}), lean::Polygon(A).project({1, 0}));
+        // lift and project_high_dim into the plane are project
+        aux_check("lift", A.lift(2, std::vector<int64_t>{1, 0}), lean::Polygon(A).project({1, 0}));
+        aux_check("project_high_dim", A.project_high_dim(2, {1, 0}),
+                  lean::Polygon(A).project({1, 0}));
     });
     // the hull, the interval, the pieces and the support bound
     oracle::run("polygon.convHull", [](oracle::Random &rnd) {

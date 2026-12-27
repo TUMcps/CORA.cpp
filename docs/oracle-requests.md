@@ -1562,3 +1562,10 @@ The float ops `supportFunc` take the `type` "upper" only: the tests compare the 
 | `zonotope.reduceAdaptive` with the error and the reduced generators | `Zonotope.reduceAdaptive` replies the zonotope only | as now | `Z`, `dHerror`, `gredIdx` |
 | `conZonotope.mtimesInterval`, `polytope.mtimesInterval` | none for an interval matrix: `Zonotope.mtimesInterval` on the generators is the first one | `cZ` or `P`, `M` | `cZ`, `P` |
 | `supportFunc` with the point `x` | the values are proven; the point is the solution of the solver, with the value `d'x` it could be checked | the set, `d`, `x` | `value` |
+
+## Simple functions (PR "port/simple-functions")
+
+| op (proposed) | CORALean definition | request fields | reply |
+|---|---|---|---|
+| `levelSet.compact`, `levelSet.isequal` | `LevelSet.compact_`, `LevelSet.isequal` (real only, noncomputable): CORA.cpp compares the functions by tree and by values, so a test would compare verdicts on expressions whose equality is known | the constraints as in `levelSet.decideBox` | `ls`, `value` |
+| `polygon.minkDiff` | `Polygon.minkDiff` (`Polygon/Float/Operations/`): an inner approximation from the H-representation of each minuend piece; CORA.cpp sweeps each convex piece of the subtrahend along the boundary (exact in exact arithmetic), so a test compares by containment | `pgon`, `subtrahend` | `pgon` |

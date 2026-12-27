@@ -44,6 +44,7 @@
 #include "cora/global/rng.h"
 #include "cora/global/settings.h"
 #include "cora/global/tensor/tensor.h"
+#include "cora/global/tensor/tolerance.h"
 #include "cora/global/threads.h"
 #include "cora/nn/neural_network/neural_network.h"
 #include "cora/nn/train/train.h"
@@ -778,6 +779,25 @@ void def_display(py::class_<T, Options...> &cls) {
                 return cora::print(obj.record(), cora::code_format(format));
             },
             py::arg("format") = "python", cora::docs::print_Record_Format);
+}
+
+/// isequal(other, tol), == and != of a class with a method isequal; == of another type is
+/// NotImplemented.
+template <class T, class... Options>
+py::class_<T, Options...> &def_equality(py::class_<T, Options...> &cls, const char *doc) {
+    cls.def(
+           "isequal", [](const T &a, const T &b, cora::Tol tol) { return a.isequal(b, tol); },
+           py::arg("other"), py::arg("tol") = py::none(), doc)
+        .def("__eq__",
+             [](const T &a, const py::object &b) -> py::object {
+                 return py::isinstance<T>(b) ? py::cast(a.isequal(b.cast<const T &>()))
+                                             : cora::python::not_implemented();
+             })
+        .def("__ne__", [](const T &a, const py::object &b) -> py::object {
+            return py::isinstance<T>(b) ? py::cast(!a.isequal(b.cast<const T &>()))
+                                        : cora::python::not_implemented();
+        });
+    return cls;
 }
 
 // NOLINTEND(backend,clones)

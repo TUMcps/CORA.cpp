@@ -138,8 +138,7 @@ Tensor Zonotope::volume(const std::string &method, int order) const {
 
     // 1. a matrix zonotope by its stacked matrices; "reduce" exactly after the reduction
     if (elem_rank_ == 2 || method == "reduce") {
-        return elem_rank_ == 2 ? stacked().volume(method, order)
-                               : priv_reduce_pca(*this, order).volume();
+        return elem_rank_ == 2 ? stacked().volume(method, order) : reduce_pca(order).volume();
     }
     // 2. dimension, and number of generators
     const int64_t n = dim(), m = nr_generators();

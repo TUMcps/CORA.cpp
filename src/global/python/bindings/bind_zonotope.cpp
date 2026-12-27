@@ -542,7 +542,7 @@ void bind_zonotope(py::module_ &m) {
              docs::Zonotope_reduce_adaptive)
         .def("reduce_adaptive_report", &Zonotope::reduce_adaptive_report, py::arg("diag_percent"),
              docs::Zonotope_reduce_adaptive_report)
-        .def("reduce_pca", &Zonotope::reduce_pca, docs::Zonotope_reduce_pca)
+        .def("reduce_pca", &Zonotope::reduce_pca, py::arg("order") = 1, docs::Zonotope_reduce_pca)
         .def("reduce_under_approx", &Zonotope::reduce_under_approx, py::arg("method"),
              py::arg("order"), docs::Zonotope_reduce_under_approx)
         .def("representsa", &Zonotope::representsa, py::arg("type"), py::arg("tol") = py::none(),

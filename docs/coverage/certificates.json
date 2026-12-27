@@ -13725,7 +13725,8 @@
     "tests/global/oracle/test_lean_polygon.cpp"
    ],
    "rows": [
-    "contSet/polygon/contains_"
+    "contSet/polygon/contains_",
+    "contSet/polygon/lift_"
    ]
   },
   "polygon.convHull": {
@@ -13746,7 +13747,8 @@
    "rows": [
     "contSet/contSet/convHull",
     "contSet/contSet/convHull_",
-    "contSet/polygon/convHull_"
+    "contSet/polygon/convHull_",
+    "contSet/polygon/lift_"
    ]
   },
   "polygon.empty": {
@@ -13766,7 +13768,8 @@
    ],
    "rows": [
     "contSet/contSet/empty",
-    "contSet/polygon/empty"
+    "contSet/polygon/empty",
+    "contSet/polygon/lift_"
    ]
   },
   "polygon.interval": {
@@ -13789,7 +13792,8 @@
     "tests/global/oracle/test_lean_polygon.cpp"
    ],
    "rows": [
-    "contSet/polygon/interval"
+    "contSet/polygon/interval",
+    "contSet/polygon/lift_"
    ]
   },
   "polygon.isBounded": {
@@ -13802,7 +13806,8 @@
     "tests/global/oracle/test_lean_polygon.cpp"
    ],
    "rows": [
-    "contSet/polygon/isBounded"
+    "contSet/polygon/isBounded",
+    "contSet/polygon/lift_"
    ]
   },
   "polygon.isConvex": {
@@ -13821,7 +13826,8 @@
     "tests/global/oracle/test_lean_polygon.cpp"
    ],
    "rows": [
-    "contSet/polygon/isConvex"
+    "contSet/polygon/isConvex",
+    "contSet/polygon/lift_"
    ]
   },
   "polygon.isFullDim": {
@@ -13844,7 +13850,8 @@
     "tests/global/oracle/test_lean_polygon.cpp"
    ],
    "rows": [
-    "contSet/polygon/isFullDim"
+    "contSet/polygon/isFullDim",
+    "contSet/polygon/lift_"
    ]
   },
   "polygon.isIntersecting": {
@@ -13864,7 +13871,8 @@
     "tests/global/oracle/test_lean_polygon.cpp"
    ],
    "rows": [
-    "contSet/polygon/isIntersecting_"
+    "contSet/polygon/isIntersecting_",
+    "contSet/polygon/lift_"
    ]
   },
   "polygon.isequal": {
@@ -13884,7 +13892,8 @@
    ],
    "rows": [
     "contSet/contSet/isequal",
-    "contSet/polygon/isequal"
+    "contSet/polygon/isequal",
+    "contSet/polygon/lift_"
    ]
   },
   "polygon.linComb": {
@@ -13907,6 +13916,7 @@
     "tests/global/oracle/test_lean_polygon.cpp"
    ],
    "rows": [
+    "contSet/polygon/lift_",
     "contSet/polygon/linComb"
    ]
   },
@@ -13926,6 +13936,7 @@
     "tests/global/oracle/test_lean_polygon.cpp"
    ],
    "rows": [
+    "contSet/polygon/lift_",
     "contSet/polygon/minus"
    ]
   },
@@ -13945,6 +13956,7 @@
     "tests/global/oracle/test_lean_polygon.cpp"
    ],
    "rows": [
+    "contSet/polygon/lift_",
     "contSet/polygon/mtimes"
    ]
   },
@@ -13965,6 +13977,7 @@
    ],
    "rows": [
     "contSet/contSet/or",
+    "contSet/polygon/lift_",
     "contSet/polygon/or"
    ]
   },
@@ -13984,6 +13997,7 @@
     "tests/global/oracle/test_lean_polygon.cpp"
    ],
    "rows": [
+    "contSet/polygon/lift_",
     "contSet/polygon/plus"
    ]
   },
@@ -14005,6 +14019,7 @@
    ],
    "rows": [
     "contSet/contSet/polytope",
+    "contSet/polygon/lift_",
     "contSet/polygon/polytope"
    ]
   },
@@ -14025,7 +14040,9 @@
    ],
    "rows": [
     "contSet/contSet/project",
-    "contSet/polygon/project"
+    "contSet/polygon/lift_",
+    "contSet/polygon/project",
+    "contSet/polygon/projectHighDim_"
    ]
   },
   "polygon.representsa": {
@@ -14046,6 +14063,7 @@
    "rows": [
     "contSet/contSet/representsa",
     "contSet/contSet/representsa_",
+    "contSet/polygon/lift_",
     "contSet/polygon/representsa_"
    ]
   },
@@ -14065,6 +14083,7 @@
     "tests/global/oracle/test_lean_polygon.cpp"
    ],
    "rows": [
+    "contSet/polygon/lift_",
     "contSet/polygon/splitIntoConvexSets"
    ]
   },
@@ -14085,6 +14104,7 @@
     "tests/global/oracle/test_lean_polygon.cpp"
    ],
    "rows": [
+    "contSet/polygon/lift_",
     "contSet/polygon/supportFunc_"
    ]
   },
@@ -14104,6 +14124,7 @@
     "tests/global/oracle/test_lean_polygon.cpp"
    ],
    "rows": [
+    "contSet/polygon/lift_",
     "contSet/polygon/times"
    ]
   },
@@ -16921,7 +16942,8 @@
     "tests/global/oracle/test_lean_taylm_functions.cpp"
    ],
    "rows": [
-    "contSet/affine/affine"
+    "contSet/affine/affine",
+    "contSet/interval/affine"
    ]
   },
   "taylm.asin": {
@@ -28147,6 +28169,31 @@
      ],
      "certified": true
     },
+    "contSet/polygon/lift_": {
+     "ops": [
+      "polygon.contains",
+      "polygon.convHull",
+      "polygon.empty",
+      "polygon.interval",
+      "polygon.isBounded",
+      "polygon.isConvex",
+      "polygon.isFullDim",
+      "polygon.isIntersecting",
+      "polygon.isequal",
+      "polygon.linComb",
+      "polygon.minus",
+      "polygon.mtimes",
+      "polygon.or",
+      "polygon.plus",
+      "polygon.polytope",
+      "polygon.project",
+      "polygon.representsa",
+      "polygon.splitIntoConvexSets",
+      "polygon.supportFunc",
+      "polygon.times"
+     ],
+     "certified": true
+    },
     "contSet/polygon/linComb": {
      "ops": [
       "polygon.linComb"
@@ -28184,6 +28231,12 @@
      "certified": true
     },
     "contSet/polygon/project": {
+     "ops": [
+      "polygon.project"
+     ],
+     "certified": true
+    },
+    "contSet/polygon/projectHighDim_": {
      "ops": [
       "polygon.project"
      ],
@@ -30351,6 +30404,12 @@
    "certified": true,
    "rows": {
     "contSet/affine/affine": {
+     "ops": [
+      "taylm.affine"
+     ],
+     "certified": true
+    },
+    "contSet/interval/affine": {
      "ops": [
       "taylm.affine"
      ],

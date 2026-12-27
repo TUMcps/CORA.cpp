@@ -33,6 +33,7 @@
 #include "cora/global/settings.h"
 #include "cora/global/tensor/tensor.h"
 #include "cora/sets/polygon/polygon.h"
+#include "sets/polygon/private/priv.h"
 
 #include <algorithm>
 #include <array>
@@ -48,9 +49,6 @@ namespace cora::sets {
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
 namespace {
-
-/// A ring of the outline: its vertices as (x, y).
-using Ring = std::vector<std::array<double, 2>>;
 
 /// The least singular value of the matrix with the columns u and v.
 double aux_least_singular_value(const std::array<double, 2> &u, const std::array<double, 2> &v) {
@@ -79,19 +77,6 @@ Ring aux_without_collinear(const Ring &ring, double tol) {
         }
     }
     return kept;
-}
-
-/// The rings of an outline (N, 2), separated by a row of NaN.
-std::vector<Ring> aux_rings(const std::vector<double> &V) {
-    std::vector<Ring> rings(1);
-    for (std::size_t i = 0; i + 1 < V.size(); i += 2) {
-        if (std::isnan(V[i])) {
-            rings.emplace_back();
-        } else {
-            rings.back().push_back({V[i], V[i + 1]});
-        }
-    }
-    return rings;
 }
 
 /// The rings without their collinear vertices, joined by NaN rows, as (x, y) numbers.
@@ -131,7 +116,7 @@ CORA_FROM_NUMBERS Polygon Polygon::remove_collinear_points(double tol) const {
     }
 
     // 1. the rings of the outline
-    const std::vector<Ring> rings = aux_rings(vertices().data());
+    const std::vector<Ring> rings = priv_rings(vertices().data());
     // 2. each ring without its collinear vertices, the rings joined by NaN rows
     const std::vector<double> out = aux_join(rings, tol);
     // 3. the polygon of the outline

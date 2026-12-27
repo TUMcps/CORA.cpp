@@ -24,7 +24,9 @@
 // Last update:   02-December-2026
 // Reviewed:      ---
 
+// CORA authors: Matthias Althoff
 // CORA.cpp only: a member of NonlinDASys, split from nonlin_das_sys.cpp
+// CORA: contDynamics/@nonlinDASys/getfcn.m
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 

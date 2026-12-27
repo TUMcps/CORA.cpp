@@ -297,6 +297,10 @@ Expr acosh(const Expr &a);
 /// The inverse hyperbolic tangent of an expression.
 Expr atanh(const Expr &a);
 
+/// Whether two lists of expressions describe the same functions: the same trees, else the same
+/// values at random points; tol is that of the constants and the values.
+bool isequal(const std::vector<Expr> &f, const std::vector<Expr> &g, double tol);
+
 /// f with variable i replaced by values[i]; the operations rebuilt, so constants fold again.
 Expr substitute(const Expr &f, const std::vector<Expr> &values);
 

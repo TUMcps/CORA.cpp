@@ -560,9 +560,9 @@ class Zonotope : public ContSet {
     reduce_min_sub(const std::string &method, std::optional<double> order = std::nullopt,
                    bool compose_volume = false) const;
 
-    /// The reduction by the principal axes: with more nonzero generators than dimensions, the box
-    /// of the generators in their principal axes (the left singular vectors of G G'). Not a batch.
-    Zonotope reduce_pca() const;
+    /// The reduction by the principal axes: with more than n * order nonzero generators, all but
+    /// the n (order - 1) costliest to box become their box in their principal axes. Not a batch.
+    Zonotope reduce_pca(int order = 1) const;
 
     /// The kept generators grown by the removed ones, which are distributed over frames of n kept
     /// generators. Not a batch.

@@ -11,6 +11,7 @@
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
+#include "cora/global/error.h"
 #include "cora/global/tensor/tensor.h"
 #include "cora/global/tensor/tolerance.h"
 #include "cora/sets/cont_set/cont_set.h"
@@ -290,6 +291,47 @@ auto aux_vertex_matrices(const Interval &A) {
     return matrices;
 }
 
+/// The positions that a Python int, slice or list names among n entries.
+std::vector<int64_t> aux_positions(const py::handle &key, int64_t n) {
+    std::vector<int64_t> indices;
+    if (py::isinstance<py::slice>(key)) {
+        size_t start = 0, stop = 0, step = 0, count = 0;
+        if (!key.cast<py::slice>().compute(static_cast<size_t>(n), &start, &stop, &step, &count)) {
+            PyErr_Clear();
+            CORA_FAIL(Error::wrong_value, "the slice has a step of zero");
+        }
+        for (size_t i = 0; i < count; ++i, start += step) {
+            indices.push_back(static_cast<int64_t>(start));
+        }
+        return indices;
+    }
+    indices = py::isinstance<py::int_>(key) ? std::vector<int64_t>{key.cast<int64_t>()}
+                                            : key.cast<std::vector<int64_t>>();
+    // a negative position counts from the end
+    for (int64_t &i : indices) {
+        i += i < 0 ? n : 0;
+    }
+    return indices;
+}
+
+/// I[key]: the entries of a vector or the rows of a matrix; I[rows, cols] of a matrix.
+Interval aux_getitem(const Interval &I, const py::object &key) {
+    const int first = -static_cast<int>(I.elem_rank());
+    if (I.elem_rank() == 2 && py::isinstance<py::tuple>(key)) {
+        const auto pair = key.cast<std::pair<py::object, py::object>>();
+        return I.take(aux_positions(pair.first, I.inf().size(-2)), -2)
+            .take(aux_positions(pair.second, I.inf().size(-1)), -1);
+    }
+    return I.take(aux_positions(key, I.inf().size(first)), first);
+}
+/// Interval `elem_shape` for Python.
+std::vector<int64_t> aux_elem_shape(const Interval &I) { return I.elem_shape(); }
+
+/// Interval `reshape` for Python.
+Interval aux_reshape(const Interval &I, const std::vector<int64_t> &shape) {
+    return I.reshape(Shape(shape));
+}
+
 } // namespace
 
 
@@ -330,7 +372,17 @@ void bind_interval(py::module_ &m) {
 
     // Operations ----------------------------------------------------------------------------------
 
-    cls.def("mat_polytope", &Interval::mat_polytope, docs::Interval_mat_polytope)
+    cls.def_property_readonly("elem_shape", &aux_elem_shape, docs::Interval_elem_shape)
+        .def("length", &Interval::length, docs::Interval_length)
+        .def("__len__", &Interval::length)
+        .def("is_scalar", &Interval::is_scalar, docs::Interval_is_scalar)
+        .def("reshape", &aux_reshape, py::arg("shape"), docs::Interval_reshape)
+        .def("take", &Interval::take, py::arg("indices"), py::arg("axis") = -1, docs::Interval_take)
+        .def("assign", &Interval::assign, py::arg("indices"), py::arg("values"),
+             py::arg("axis") = -1, docs::Interval_assign)
+        .def("__getitem__", &aux_getitem)
+        .def("affine", &Interval::affine, docs::Interval_affine)
+        .def("mat_polytope", &Interval::mat_polytope, docs::Interval_mat_polytope)
         .def("abs", &Interval::abs, docs::Interval_abs)
         .def("__abs__", &Interval::abs)
         .def("acos", &Interval::acos, docs::Interval_acos)
