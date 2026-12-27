@@ -579,7 +579,8 @@ std::vector<int64_t> priv_window_bounds(const ZonoNet &net, const ZonoBounds &bo
 
 // The parts without a CORALean theorem -----------------------------------------------------------
 
-/// The partial derivatives of a line's slope m, offset o and radius r in l and u.
+/// The partial derivatives of a line's slope m, offset o and radius r in l and u (CORALean's
+/// LineJacobian, which has theorems).
 struct LineJacobian {
     Tensor m_l, m_u, o_l, o_u, r_l, r_u;
 };

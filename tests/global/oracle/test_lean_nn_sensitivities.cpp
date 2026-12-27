@@ -2,8 +2,7 @@
 //
 // Bit for bit on lean: ZonoNet::sensitivity at points of ReLU chains against
 // neuralNetwork.sensitivity with a floor: the Jacobian, the largest |S| per input, and the sums and
-// the largest of |S| per activation layer. The Jacobian has a theorem; the other numbers only order
-// the splits and have none, so this test certifies no row.
+// the largest of |S| per activation layer.
 
 // Authors:       Claude Opus 5.6
 // Written:       25-December-2026

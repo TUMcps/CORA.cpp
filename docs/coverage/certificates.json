@@ -1,5 +1,5 @@
 {
- "coralean_commit": "3499c829fec0c5769662db4c536a1a1e314c65d6",
+ "coralean_commit": "25b38063cac8ecf158a13bbd363a17510898a41f",
  "rule": "A test certifies a row (status oracle) only if the oracle operations the row depends on are proven: the CORALean definition an operation evaluates has a theorem that it is sound (encloses, exact, inner, or a sound verdict) that names it and covers the path the nearest run takes, or the operation computes nothing to prove (trivial, reviewed). What the script cannot establish is not certified. #641",
  "operations": {
   "atomicProposition.canBeFalse": {
@@ -10530,12 +10530,27 @@
   "neuralNetwork.sensitivity:floor": {
    "handler": "src/CORALean/Examples/Oracle/Ops/NnOps.lean: handleNeuralNetworkOp",
    "lean": [
-    "Float.IntervalChain.sensitivityStack"
+    "Float.IntervalChain.ofReluLayers",
+    "Float.IntervalChain.sensitivityStack",
+    "Float.IntervalChain.sensitivityMagnitudes"
    ],
-   "theorems": [],
-   "status": "unproven",
-   "note": "`input`, `layer_sum` and `layer_max`, the sums and the largest of |S|, order verify's splits and have no theorem",
-   "missing": "`input`, `layer_sum` and `layer_max`, the sums and the largest of |S|, order verify's splits and have no theorem",
+   "theorems": [
+    {
+     "name": "CORALean.Float.IntervalChain.sensitivityMagnitudes_outer",
+     "states": "encloses (outer)"
+    },
+    {
+     "name": "CORALean.Float.IntervalChain.sensitivityStack_outer",
+     "states": "encloses (outer)"
+    },
+    {
+     "name": "CORALean.Float.IntervalChain.ofReluLayers_encloses",
+     "states": "encloses"
+    }
+   ],
+   "status": "proven",
+   "note": "`IntervalChain.sensitivityMagnitudes_outer`: the largest |S| per input and the sums and the largest |S| per activation, each of the real Jacobians, lie in the float boxes, for a chain that `Encloses` its real one; `ofReluLayers_encloses` gives that for every chain the oracle builds; the Jacobian `J` by `sensitivityStack_outer`",
+   "missing": "`IntervalChain.sensitivityMagnitudes_outer`: the largest |S| per input and the sums and the largest |S| per activation, each of the real Jacobians, lie in the float boxes, for a chain that `Encloses` its real one; `ofReluLayers_encloses` gives that for every chain the oracle builds; the Jacobian `J` by `sensitivityStack_outer`",
    "tests": [
     "tests/global/oracle/test_lean_nn_sensitivities.cpp"
    ],
@@ -10543,15 +10558,33 @@
     "coracpp/neuralNetwork/zonotope_gradients"
    ]
   },
-  "neuralNetwork.slopeGradient": {
+  "neuralNetwork.slopeGradient:box": {
    "handler": "src/CORALean/Examples/Oracle/Ops/NnOps.lean: handleNeuralNetworkOp",
    "lean": [
-    "Float.ReluLayer.slopeGradient"
+    "ReluChain.slopeGradientFloat",
+    "Float.ReluLayer.encloseChain"
    ],
-   "theorems": [],
-   "status": "unproven",
-   "note": "no theorem about `Float.ReluLayer.slopeGradient`",
-   "missing": "no theorem about `Float.ReluLayer.slopeGradient`",
+   "theorems": [
+    {
+     "name": "CORALean.ReluChain.slopeGradientFloat_outer",
+     "states": "encloses (outer)"
+    },
+    {
+     "name": "CORALean.ReluChain.slopeGradient_hasDerivAt",
+     "states": "states the result"
+    },
+    {
+     "name": "CORALean.Float.ReluLayer.encloseChain_real",
+     "states": "states the result"
+    },
+    {
+     "name": "CORALean.Float.ReluLayer.encloseChain_enclosesSharing",
+     "states": "encloses"
+    }
+   ],
+   "status": "proven",
+   "note": "`ReluChain.slopeGradientFloat_outer`: the brackets hold the real reverse pass, forward pass included, with no hypothesis; `ReluChain.slopeGradient_hasDerivAt`: that is the derivative in each slope of the pairing with the output zonotope where no line has a kink; `ReluLayer.encloseChain_real`: that zonotope is `encloseChain`'s without rounding, at slopes in [0, 1]",
+   "missing": "`ReluChain.slopeGradientFloat_outer`: the brackets hold the real reverse pass, forward pass included, with no hypothesis; `ReluChain.slopeGradient_hasDerivAt`: that is the derivative in each slope of the pairing with the output zonotope where no line has a kink; `ReluLayer.encloseChain_real`: that zonotope is `encloseChain`'s without rounding, at slopes in [0, 1]",
    "tests": [
     "tests/global/oracle/test_lean_nn_gradients.cpp"
    ],
@@ -11001,6 +11034,57 @@
    ],
    "rows": [
     "nn/layers/nnGroupSortLayer"
+   ]
+  },
+  "nnLayer.lineJacobian": {
+   "handler": "src/CORALean/Examples/Oracle/Ops/NnOps.lean: handleNnLayerOp",
+   "lean": [
+    "squareLineJacobianFloat",
+    "singhLineJacobianFloat",
+    "secantLineJacobianFloat",
+    "LineJacobian.doubledFloat"
+   ],
+   "theorems": [
+    {
+     "name": "CORALean.squareLineJacobianFloat_outer",
+     "states": "encloses (outer)"
+    },
+    {
+     "name": "CORALean.singhLineJacobianFloat_outer",
+     "states": "encloses (outer)"
+    },
+    {
+     "name": "CORALean.secantLineJacobianFloat_outer",
+     "states": "encloses (outer)"
+    },
+    {
+     "name": "CORALean.LineJacobian.Holds.doubledFloat",
+     "states": "states the result"
+    },
+    {
+     "name": "CORALean.squareChordTangentRelaxation_lineJacobian",
+     "states": "states the result"
+    },
+    {
+     "name": "CORALean.singhLineJacobian_isDerivativeOf",
+     "states": "states the result"
+    },
+    {
+     "name": "CORALean.secantLineJacobian_isDerivativeOf",
+     "states": "states the result"
+    },
+    {
+     "name": "CORALean.LineJacobian.IsDerivativeOf.doubled",
+     "states": "states the result"
+    }
+   ],
+   "status": "proven",
+   "note": "the handler runs `squareLineJacobianFloat`, `singhLineJacobianFloat` or `secantLineJacobianFloat` per neuron, tanh's from the sigmoid's on the doubled range, and refuses what the theorems exclude (`l < u` for sigmoid and tanh, a doubling that rounds). `..Float_outer`: the brackets hold the real numbers; `..isDerivativeOf`, `squareChordTangentRelaxation_lineJacobian`: those are the derivatives of the line's slope, offset and error in both bounds",
+   "tests": [
+    "tests/global/oracle/test_lean_nn_line_jacobians.cpp"
+   ],
+   "rows": [
+    "coracpp/neuralNetwork/zono_line_jacobians"
    ]
   },
   "nnLayer.mergeBuckets": {
@@ -25613,17 +25697,17 @@
    "ops": [
     "neuralNetwork.backpropZonotopeBatch",
     "neuralNetwork.evaluatePoint",
-    "neuralNetwork.slopeGradient"
+    "neuralNetwork.slopeGradient:box"
    ],
-   "certified": false,
+   "certified": true,
    "rows": {
     "coracpp/neuralNetwork/zonotope_gradients": {
      "ops": [
       "neuralNetwork.backpropZonotopeBatch",
       "neuralNetwork.evaluatePoint",
-      "neuralNetwork.slopeGradient"
+      "neuralNetwork.slopeGradient:box"
      ],
-     "certified": false
+     "certified": true
     }
    }
   },
@@ -25810,6 +25894,20 @@
     }
    }
   },
+  "tests/global/oracle/test_lean_nn_line_jacobians.cpp": {
+   "ops": [
+    "nnLayer.lineJacobian"
+   ],
+   "certified": true,
+   "rows": {
+    "coracpp/neuralNetwork/zono_line_jacobians": {
+     "ops": [
+      "nnLayer.lineJacobian"
+     ],
+     "certified": true
+    }
+   }
+  },
   "tests/global/oracle/test_lean_nn_normal_form.cpp": {
    "ops": [
     "neuralNetwork.normalForm"
@@ -25961,13 +26059,13 @@
    "ops": [
     "neuralNetwork.sensitivity:floor"
    ],
-   "certified": false,
+   "certified": true,
    "rows": {
     "coracpp/neuralNetwork/zonotope_gradients": {
      "ops": [
       "neuralNetwork.sensitivity:floor"
      ],
-     "certified": false
+     "certified": true
     }
    }
   },

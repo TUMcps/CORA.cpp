@@ -8,11 +8,14 @@
 
 // Authors:       Claude Opus 5.5, Claude Sonnet 5.6, Claude Opus 5.6
 // Written:       22-December-2026
-// Last update:   24-December-2026
+// Last update:   27-December-2026
 // Reviewed:      ---
 
 // CORA.cpp only: CORA differentiates its own lines
 // CORA.cpp: coracpp/neuralNetwork/zono_line_jacobians
+// CORALean: NN/Layers/Theorems/Real/SecantLineJacobianIsDerivativeOf.lean,
+// CORALean: NN/Layers/Theorems/Real/SinghLineJacobianIsDerivativeOf.lean,
+// CORALean: NN/Layers/Theorems/SquareChordTangentRelaxationLineJacobian.lean
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
@@ -53,8 +56,9 @@ LineJacobian aux_sigmoid_jacobian(const SigmoidSlope &s, const Tensor &l, const 
     const Tensor &m = s.m, zero = l.zeros_like();
     const Tensor dl = s.at_l.multiply(1.0 - s.at_l), du = s.at_u.multiply(s.mirror_u);
     const auto [m_l, m_u] = aux_slope_jacobian(s, dl, du);
-    // the stationary points +-2 atanh sqrt(1 - 4 m), clipped, and the values there and at the ends
-    const Tensor xu = (1.0 - m.minimum(0.25) * 4.0).maximum(0.0).sqrt().atanh() * 2.0;
+    // the stationary points +-2 atanh sqrt(1 - 4 m) (by log as the oracle), clipped, and the values
+    const Tensor root = (1.0 - m.minimum(0.25) * 4.0).maximum(0.0).sqrt();
+    const Tensor xu = (1.0 + root).divide(1.0 - root).log() * 0.5 * 2.0;
     const Tensor xt = xu.maximum(l).minimum(u), xb = xu.negative().maximum(l).minimum(u);
     const Tensor vt = xt.sigmoid() - m.multiply(xt), vb = xb.sigmoid() - m.multiply(xb);
     const Tensor vl = s.at_l - m.multiply(l), vu = s.at_u - m.multiply(u);
@@ -113,7 +117,8 @@ LineJacobian aux_sigmoid_singh_jacobian(const Tensor &l, const Tensor &u) {
             sign.multiply(hi_u - lo_u) * 0.5};
 }
 
-/// The line of x^2 (priv_square_line): m = l + u, o = -(l u + m^2 / 4) / 2, r = (u - l)^2 / 8.
+/// The line of x^2 (priv_square_line): m = l + u, o = -(l u + m^2 / 4) / 2, r = (u - l)^2 / 8;
+/// the rounding's margin in r, 8 eps max(l^2, u^2), is left out.
 LineJacobian aux_square_jacobian(const Tensor &l, const Tensor &u) {
     const Tensor one = l.ones_like(), mid = (l + u) * 0.5, quarter = (u - l) * 0.25;
     return {one, one, (u + mid) * -0.5, (l + mid) * -0.5, quarter.negative(), quarter};
