@@ -39,6 +39,7 @@ CORA_FOLDER("dynamics/nonlinear_arx", "NonlinearARX")
 CORA_FOLDER("dynamics/nonlinear_sys", "NonlinearSys")
 CORA_FOLDER("dynamics/nonlinear_sys_dt", "NonlinearSysDT")
 CORA_FOLDER("dynamics/parallel_hybrid_automaton", "ParallelHybridAutomaton")
+CORA_FOLDER("dynamics/partition", "Partition")
 CORA_FOLDER("dynamics/trajectory", "Trajectory")
 // global
 CORA_FOLDER("global", "")

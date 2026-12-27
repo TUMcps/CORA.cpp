@@ -1506,3 +1506,18 @@ sum, the interval matrix, a numeric factor and the corner matrices are tested bi
 
 `VPolytope.matZonotope` and `MatExp.expmIndPolytope` have real definitions only, so `mat_zonotope` and the
 exponential of a matrix polytope are property tests.
+
+## Grid partitions (PR "port/matrix-sets")
+
+`cora::dynamics::Partition` follows CORALean's `GridPartition` (`src/CORALean/DiscrDynamics/GridPartition/`),
+which the oracle does not serve. Request `partition`: `dividers` (one array per dimension), `cells` or
+`segments`; CORALean numbers cells from 1 and writes the outside as 0.
+
+| op (proposed) | CORALean definition | request fields | reply |
+|---|---|---|---|
+| `gridPartition.cellIntervals` | `GridPartition.cellIntervals` (float) | `dividers`, `cells` | `I` (intervals) |
+| `gridPartition.cellZonotopes`, `.cellPolytopes` | the float definitions of the same names | `dividers`, `cells` | `Z` (zonotopes), `P` (polytopes) |
+| `gridPartition.cellCenter` | `GridPartition.cellCenter` (float brackets) | `dividers`, `cells` | `I` (intervals) |
+| `gridPartition.cellSegments`, `.cellIndices`, `.nrOfCells` | the float definitions of the same names (integers only) | `dividers`, `cells` or `segments` | integers |
+
+`ofInterval`, `intersectingCells` and `exactIntersectingCells` have real definitions only, so they are property tests.
