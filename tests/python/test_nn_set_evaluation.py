@@ -3,7 +3,7 @@
 
 # Authors:       Claude Sonnet 5.5, Claude Opus 5.6
 # Written:       23-November-2026
-# Last update:   24-December-2026
+# Last update:   27-December-2026
 # Reviewed:      ---
 
 # CORA authors: Niklas Kochdumper, Tobias Ladner, Laura Luetzow
@@ -67,6 +67,27 @@ class SetEvaluation(unittest.TestCase):
                 self.assertTrue(Y.contains(nn.evaluate(p)))
 
     # a polynomial zonotope through a gather or a convolution raises an error
+    def test_unknown_keywords_are_refused(self):
+        # every function with the options names a wrong keyword, CORA's spelling too
+        nn = network(ReLU())
+        Z = cora.sets.Zonotope(np.zeros(2), 0.1 * np.eye(2))
+        calls = [
+            lambda **kw: nn.evaluate(Z, **kw),
+            lambda **kw: nn.evaluate(cora.sets.PolyZonotope(Z), **kw),
+            lambda **kw: nn.evaluate(np.zeros(2), **kw),
+            lambda **kw: nn.evaluate_taylm([], **kw),
+            lambda **kw: nn.evaluate_with_input(Z, **kw),
+            lambda **kw: nn.approx_errors(cora.sets.PolyZonotope(Z), **kw),
+        ]
+        for call in calls:
+            for keyword in ("add_approx_error_to_GI", "reuse_bounds", "maxpool_type", "poly_metod"):
+                with self.assertRaises(cora.errors.RedundantNameValuePair) as caught:
+                    call(**{keyword: 1})
+                self.assertIn(f"unknown keyword '{keyword}'", str(caught.exception))
+                self.assertIn("poly_method, regression_error", str(caught.exception))
+        # a known one is taken
+        self.assertEqual(nn.evaluate(Z, poly_method="regression", num_generators=20).dim, 2)
+
     def test_no_poly_zonotope_through_a_plan(self):
         P = cora.sets.PolyZonotope(np.zeros(2), np.eye(2), np.zeros((0, 2)), [[1, 0], [0, 1]], [1, 2])
         gather = cora.nn.Gather([1, 0], 2, np.zeros(2))

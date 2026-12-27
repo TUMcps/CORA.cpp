@@ -184,6 +184,12 @@ class ConPolyZono : public ContSet {
     /// axes, scaled by an upper bound of the quadratic form by the method (default "split").
     Ellipsoid ellipsoid(const std::string &method = "split") const;
 
+    using ContSet::interval;
+    /// The interval enclosure with the constraints (interval() ignores them): "conZonotope" by the
+    /// enclosing one, "interval" on the factor domain that they leave, "split" by 2^8 pieces; empty
+    /// if the set is proved empty.
+    Interval interval(const std::string &method) const;
+
     /// A polytope that contains the set: that of con_zonotope(method, contraction).
     Polytope polytope(const std::string &method = "all",
                       const std::string &contraction = "linearize") const;

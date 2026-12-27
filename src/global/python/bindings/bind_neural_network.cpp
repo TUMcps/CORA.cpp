@@ -59,6 +59,7 @@
 #include "cora/sets/zonotope/zonotope.h"
 #include "global/python/bindings/bindings.h"
 
+#include <algorithm>
 #include <array>
 #include <cstdint>
 #include <dictobject.h>
@@ -132,8 +133,36 @@ std::vector<std::vector<int>> nn_orders_of(const py::object &orders) {
     return out;
 }
 
+/// Refuses a keyword that is no option of the network's evaluation; the message lists the options.
+void refuse_unknown_nn_options(const py::kwargs &kwargs) {
+    const std::vector<std::string> known = {"add_approx_error_to_gi",
+                                            "bound_approx",
+                                            "do_pre_order_reduction",
+                                            "max_gens_post",
+                                            "num_generators",
+                                            "orders",
+                                            "poly_method",
+                                            "regression_error",
+                                            "remove_gi",
+                                            "use_approx_error"};
+    std::string list;
+    for (const std::string &name : known) {
+        list += (list.empty() ? "" : ", ") + name;
+    }
+    for (const auto &item : kwargs) {
+        const std::string key = py::cast<std::string>(item.first);
+        if (std::find(known.begin(), known.end(), key) == known.end()) {
+            const std::string hint = did_you_mean(key, known);
+            CORA_FAIL(Error::redundant_name_value_pair,
+                      "unknown keyword '" + key + "'" + hint +
+                          (hint.empty() ? "; the options are " : " The options are ") + list);
+        }
+    }
+}
+
 /// The options of the network's evaluation from keyword arguments.
 NnOptions nn_options_of(const py::kwargs &kwargs) {
+    refuse_unknown_nn_options(kwargs);
     NnOptions options;
     // a keyword that is given and not None sets its field
     const auto read = [&](const char *key, auto &field) {
@@ -622,6 +651,7 @@ void bind_neural_network(py::module_ &m) {
             "evaluate",
             [](const NeuralNetwork &nn, const py::object &x,
                const py::kwargs &kwargs) -> py::object {
+                refuse_unknown_nn_options(kwargs); // points take no option, but no wrong one either
                 if (py::isinstance<Zonotope>(x)) {
                     return py::cast(nn.evaluate(py::cast<Zonotope>(x), nn_options_of(kwargs)));
                 }

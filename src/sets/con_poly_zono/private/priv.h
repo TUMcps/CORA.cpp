@@ -58,6 +58,19 @@ Zonotope priv_box_zonotope(const Interval &I);
 std::optional<Interval> priv_contract_poly(const Tensor &A, const Tensor &b, const Exponents &EC,
                                            int64_t p, const std::string &method);
 
+/// The zonotope of the set on the factor domain that the constraints leave by the method ("none":
+/// the whole domain); none if nothing is left (priv_contracted_zonotope.cpp).
+std::optional<Zonotope> priv_contracted_zonotope(const ConPolyZono &S, const std::string &method);
+
+/// An interval enclosure of the range of d'x over the set for one direction d (n) by the method
+/// ("conZonotope", "interval" or "split", in `splits` halvings); empty if the set is proved empty.
+Interval priv_direction_range(const ConPolyZono &S, const Tensor &d, const std::string &method,
+                              int splits);
+
+/// Raises unless the method of the interval and of the support function is known: "quadProg" is
+/// Error::not_supported, any other Error::wrong_value.
+void priv_check_range_method(const std::string &method);
+
 /// Raises Error::wrong_value unless method is "all", "extend" or "linearize" and contraction
 /// is a contractor of rescale or "none".
 void priv_check_enclosure_methods(const std::string &method, const std::string &contraction);

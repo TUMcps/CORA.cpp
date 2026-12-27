@@ -194,6 +194,11 @@ auto aux_quad_map(const ConPolyZono &S, const std::vector<py::object> &Q) {
     return S.quad_map(matrices);
 }
 
+/// ConPolyZono `interval` for Python; None as the method: the closed form without the constraints.
+Interval aux_interval(const ConPolyZono &S, const std::optional<std::string> &method) {
+    return method ? S.interval(*method) : S.interval();
+}
+
 } // namespace
 
 
@@ -281,6 +286,7 @@ void bind_con_poly_zono(py::module_ &m) {
             py::arg("contraction") = "linearize", docs::ConPolyZono_con_zonotope)
         .def("ellipsoid", &ConPolyZono::ellipsoid, py::arg("method") = "split",
              docs::ConPolyZono_ellipsoid)
+        .def("interval", &aux_interval, py::arg("method") = py::none(), docs::ConPolyZono_interval)
         .def("polytope", &ConPolyZono::polytope, py::arg("method") = "all",
              py::arg("contraction") = "linearize", docs::ConPolyZono_polytope)
         .def("zonotope", &ConPolyZono::zonotope, py::arg("method") = "linearize",

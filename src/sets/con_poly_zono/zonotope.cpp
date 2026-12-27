@@ -46,12 +46,9 @@
 #include "cora/global/settings.h"
 #include "cora/global/tensor/tensor.h"
 #include "cora/sets/con_poly_zono/con_poly_zono.h"
-#include "cora/sets/interval/interval.h"
 #include "sets/con_poly_zono/private/priv.h"
 
 #include <algorithm>
-#include <cstddef>
-#include <cstdint>
 #include <optional>
 #include <string>
 #include <vector>
@@ -73,25 +70,6 @@ void aux_check_inputs(const std::string &method) {
     }
 }
 
-
-// The domain --------------------------------------------------------------------------------------
-
-/// The domain [-1, 1]^p of the factors, cut by the constraints with the method ("none": whole).
-Interval aux_domain(const ConPolyZono &S, const std::string &method) {
-    const int64_t p = int64_t(S.ids().size());
-    const Interval whole(Tensor::like(S.c(), std::vector<double>(std::size_t(p), -1.0), {p}),
-                         Tensor::like(S.c(), std::vector<double>(std::size_t(p), 1.0), {p}));
-    if (S.A().shape()[0] == 0 || method == "none") {
-        return whole;
-    }
-    const std::optional<Interval> cut =
-        priv_contract_poly(S.A(), S.b(), S.constraint_exponents(), p, method);
-    if (!cut) {
-        CORA_FAIL(Error::empty_set, "the constraints leave no point of the domain");
-    }
-    return *cut;
-}
-
 } // namespace
 
 
@@ -108,10 +86,14 @@ Zonotope ConPolyZono::zonotope(const std::string &method) const {
     if (method == "drop") {
         return {c(), Tensor::concat({generators(), independent_generators()}, -2)};
     }
-    // 2. the polynomial zonotope on the contracted domain of the factors
-    const PolyZonotope S = poly_part().get_subset(ids(), aux_domain(*this, method));
-    // 3. its zonotope
-    return S.zonotope();
+    // 2. the zonotope of the polynomial zonotope on the contracted domain of the factors
+    const std::optional<Zonotope> Z = priv_contracted_zonotope(*this, method);
+    // 3. no factor value left: the set is empty
+    if (!Z) {
+        CORA_FAIL(Error::empty_set, "the constraints leave no point of the domain");
+    }
+    // 4. its zonotope
+    return *Z;
 }
 
 } // namespace cora::sets
