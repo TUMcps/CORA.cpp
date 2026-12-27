@@ -226,13 +226,6 @@ auto aux_plus(const Ellipsoid &E, const py::object &S, const std::string &method
     return E.plus(point_of(S, "the vector"));
 }
 
-/// Ellipsoid `rand_point` for Python.
-auto aux_rand_point(const Ellipsoid &E, int64_t num_samples, const std::string &type,
-                    std::optional<std::reference_wrapper<cora::Rng>> rng) {
-    return matrix(rng ? E.rand_point(num_samples, type, rng->get())
-                      : E.rand_point(num_samples, type));
-}
-
 /// Ellipsoid `unite` for Python.
 auto aux_unite(const Ellipsoid &E, const py::object &S, const std::string &method) {
     if (py::isinstance<Ellipsoid>(S)) {
@@ -367,9 +360,6 @@ void bind_ellipsoid(py::module_ &m) {
         .def_static("origin", &Ellipsoid::origin, py::arg("n"), docs::Ellipsoid_origin)
         .def("plus", &aux_plus, py::arg("S"), py::arg("method") = "outer:halder",
              py::arg("L") = py::none(), docs::Ellipsoid_plus_Ellipsoid_string_Tensor)
-        .def("rand_point", &aux_rand_point, py::arg("num_samples") = 1,
-             py::arg("type") = "standard", py::arg("rng") = py::none(),
-             docs::Ellipsoid_rand_point_int64t_string_Rng)
         .def(
             "semi_axes", [](const Ellipsoid &E, int64_t i) { return values(E.semi_axes(i)); },
             py::arg("i") = 1, docs::Ellipsoid_semi_axes)

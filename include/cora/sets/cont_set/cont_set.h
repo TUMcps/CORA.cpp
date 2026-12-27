@@ -177,6 +177,16 @@ class ContSet {
     Tensor rand_point(int64_t num_samples, Rng &rng) const;
     /// One point, or num_samples of them, from a fresh Rng(kSeed).
     Tensor rand_point(int64_t num_samples = 1) const;
+    /// num_samples points of the type "standard" (default), "extreme" (points of the boundary: the
+    /// vertices of an interval or a polygon first, the maximizers of random directions) or a walk
+    /// of the class; Error::not_supported for a type that the class does not have.
+    Tensor rand_point(int64_t num_samples, const std::string &type, Rng &rng) const;
+    /// The same from a fresh Rng(kSeed).
+    Tensor rand_point(int64_t num_samples, const std::string &type) const;
+    /// All extreme points as rows (p, n), for num_samples = "all" and the type "extreme", of a
+    /// class with finitely many: the vertices; for a polynomial zonotope the images of the corners
+    /// of the factor box, which need not be vertices.
+    Tensor rand_point(const std::string &num_samples, const std::string &type = "extreme") const;
 
     /// The projection onto the dimensions `dims` (0-based), in that order.
     Set project(const std::vector<int64_t> &dims) const;
@@ -321,6 +331,11 @@ class ContSet {
     virtual Tensor support_function_impl(const Tensor &d) const = 0;
     virtual Interval interval_impl() const = 0;
     virtual Tensor rand_point_impl(int64_t num_samples, Rng &rng) const = 0;
+    /// The points of a type other than "standard"; not_supported for a class without the type.
+    virtual Tensor rand_point_type_impl(int64_t num_samples, const std::string &type,
+                                        Rng &rng) const;
+    /// All extreme points; not_supported for a class that has infinitely many.
+    virtual Tensor rand_point_all_impl() const;
     virtual Set project_impl(const std::vector<int64_t> &dims) const = 0;
     virtual Tensor vertices_impl() const = 0;
     /// The class, the summary and the fields of the set.

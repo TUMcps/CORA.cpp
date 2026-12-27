@@ -266,13 +266,6 @@ auto aux_quad_map(const Zonotope &Z, const Zonotope &Z2, const py::list &Q) {
     return Z.quad_map(Z2, matrix_list_of(Q));
 }
 
-/// Zonotope `rand_point` for Python.
-auto aux_rand_point(const Zonotope &Z, int64_t num_samples, const std::string &type,
-                    std::optional<std::reference_wrapper<cora::Rng>> rng) {
-    return matrix(rng ? Z.rand_point(num_samples, type, rng->get())
-                      : Z.rand_point(num_samples, type));
-}
-
 /// Zonotope `split` for Python.
 auto aux_split(const Zonotope &Z, const py::object &dir) { return Z.split(point_of(dir, "dir")); }
 
@@ -490,9 +483,6 @@ void bind_zonotope(py::module_ &m) {
             py::arg("Q"), docs::Zonotope_quad_map_vectorTensor)
         .def("quad_map", &aux_quad_map, py::arg("Z2"), py::arg("Q"),
              docs::Zonotope_quad_map_Zonotope_vectorTensor)
-        .def("rand_point", &aux_rand_point, py::arg("num_samples") = 1,
-             py::arg("type") = "standard", py::arg("rng") = py::none(),
-             docs::Zonotope_rand_point_int64t_string_Rng)
         .def("rank", &Zonotope::rank, py::arg("tol") = py::none(), docs::Zonotope_rank)
         .def("reduce", py::overload_cast<int>(&Zonotope::reduce, py::const_), py::arg("order") = 1,
              docs::Zonotope_reduce_int)

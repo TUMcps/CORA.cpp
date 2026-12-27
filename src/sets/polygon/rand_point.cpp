@@ -4,25 +4,32 @@
 // area, then a point uniform in it (the unit square folded into the triangle). Raises
 // Error::empty_set for a polygon without area.
 //
+// Extreme points are different vertices of the outer boundary as long as there are enough; beyond,
+// all vertices and then points of its edges, the closing edge of every region included. "all" gives
+// the vertices. The boundary of a hole is not drawn.
+//
 // Syntax:
 //           X = pgon.rand_point();
 //           X = pgon.rand_point(num_samples);
 //           X = pgon.rand_point(num_samples, rng);
+//           X = pgon.rand_point(num_samples, type, rng);
+//           X = pgon.rand_point("all");
 //
 // Inputs:
 //           pgon - a polygon with an area
 //           num_samples - the number of points, optional (default 1)
 //           rng - the random number generator, optional (default: a fresh Rng(kSeed)); its
 //             seed makes the points repeatable
+//           type - "standard" (default) or "extreme"
 //
 // Outputs:
 //           X - the points (N, 2), N = num_samples
 //
 // See also: contains, triangulation
 
-// Authors:       Claude Opus 5.5
+// Authors:       Claude Opus 5.5, Claude Opus 5.6
 // Written:       25-November-2026
-// Last update:   02-December-2026
+// Last update:   27-December-2026
 // Reviewed:      ---
 
 // CORA authors: Niklas Kochdumper
@@ -36,11 +43,15 @@
 #include "cora/global/tensor/tensor.h"
 #include "cora/sets/cont_set/cont_set.h"
 #include "cora/sets/polygon/polygon.h"
+#include "sets/cont_set/private/priv_rand_point.h"
 #include "sets/polygon/private/priv.h"
 
+#include <algorithm>
 #include <array>
+#include <cmath>
 #include <cstddef>
 #include <cstdint>
+#include <string>
 #include <vector>
 
 namespace cora::sets {
@@ -48,6 +59,7 @@ namespace cora::sets {
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
 namespace {
+// The triangles -----------------------------------------------------------------------------------
 
 /// The triangles of the polygon's disjoint parts, with the running total of their areas.
 struct Triangles {
@@ -94,6 +106,48 @@ std::vector<double> aux_fold_into_triangles(const Triangles &T, const std::vecto
     return out;
 }
 
+
+// The boundary ------------------------------------------------------------------------------------
+
+/// An edge of the boundary, from a vertex to the next one of its region.
+using Edge = std::array<Point, 2>;
+
+/// The edges of the outline V (p, 2), whose regions are separated by NaN rows.
+std::vector<Edge> aux_edges(const Tensor &V) {
+    const std::vector<double> v = V.data();
+    std::vector<Edge> edges;
+    std::size_t first = 0; // the first edge of the region
+    for (std::size_t k = 0; k + 1 < v.size(); k += 2) {
+        if (std::isnan(v[k])) {
+            first = edges.size();
+            continue;
+        }
+        // the edge closes the region until the next vertex takes its end
+        const Point p = {v[k], v[k + 1]};
+        if (edges.size() > first) {
+            edges.back()[1] = p;
+        }
+        edges.push_back({p, edges.size() > first ? edges[first][0] : p});
+    }
+    return edges;
+}
+
+/// N points (x, y per point): different vertices, and beyond them all vertices and random points of
+/// random edges.
+std::vector<double> aux_extreme(const std::vector<Edge> &edges, std::size_t N, Rng &rng) {
+    std::vector<double> out;
+    for (const std::size_t k : priv_random_subset(edges.size(), std::min(N, edges.size()), rng)) {
+        out.insert(out.end(), {edges[k][0][0], edges[k][0][1]});
+    }
+    while (out.size() < 2 * N) {
+        const auto pick = std::size_t(rng.uniform(0.0, double(edges.size())));
+        const auto &[a, b] = edges[std::min(pick, edges.size() - 1)];
+        const double t = rng.uniform(0.0, 1.0);
+        out.insert(out.end(), {a[0] + t * (b[0] - a[0]), a[1] + t * (b[1] - a[1])});
+    }
+    return out;
+}
+
 } // namespace
 
 
@@ -110,6 +164,34 @@ Tensor Polygon::rand_point_impl(int64_t num_samples, Rng &rng) const {
     const std::vector<double> out = aux_fold_into_triangles(triangles, u, num_samples);
     // 5. as a tensor
     return Tensor::like(like_, out, {num_samples, 2});
+}
+
+Tensor Polygon::rand_point_type_impl(int64_t num_samples, const std::string &type, Rng &rng) const {
+    // 1. "extreme" is the only other type
+    if (type != "extreme") {
+        return ContSet::rand_point_type_impl(num_samples, type, rng);
+    }
+    // 2. the edges of the outer boundary: the vertices are their starts
+    const std::vector<Edge> edges = aux_edges(vertices());
+    // 3. none: nothing to draw
+    if (edges.empty()) {
+        CORA_FAIL(Error::empty_set, "the empty polygon has no extreme points");
+    }
+    // 4. different vertices, then points of the edges
+    return Tensor::like(like_, aux_extreme(edges, std::size_t(num_samples), rng), {num_samples, 2});
+}
+
+Tensor Polygon::rand_point_all_impl() const {
+    // 1. the edges of the outer boundary
+    const std::vector<Edge> edges = aux_edges(vertices());
+    // 2. room for their starts
+    std::vector<double> out;
+    // 3. the start of each
+    for (const Edge &e : edges) {
+        out.insert(out.end(), {e[0][0], e[0][1]});
+    }
+    // 4. as a tensor
+    return Tensor::like(like_, out, {int64_t(edges.size()), 2});
 }
 
 } // namespace cora::sets

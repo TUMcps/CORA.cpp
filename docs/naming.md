@@ -112,8 +112,9 @@ changed, and the reasons are listed below.
 | `Z.G`, `generators(Z)` | `Z.generators()` | `Z.generators` |
 | `dim(S)` | `S.dim()` | `S.dim` |
 | `I.inf`, `I.sup`, `rad(I)`, `radius(I)` | `I.inf()`, `I.sup()`, `I.half_width()`, `I.ball_radius()` | `I.inf`, `I.sup`, `I.half_width`, `I.ball_radius()` |
-| `supportFunc(S, d)` | `S.support_function(d)` | `S.support_function(d)` |
-| `randPoint(S, N, type)` | `S.rand_point(num_samples, rng)`, `Z.rand_point(num_samples, type, rng)`; `S.rand_point()` is one point of a fresh `Rng(kSeed)` | `S.rand_point(num_samples, type, rng=rng)`, `S.rand_point()` |
+| `supportFunc(S, d, type)` | `S.support_function(d, type)` with 'upper' (default) or 'lower', `S.support_function_range(d)`; `S.support_function(d, type, method, splits)` of the polynomial zonotopes | the same |
+| `randPoint(S, N, type)` | `S.rand_point(num_samples, rng)`, `Z.rand_point(num_samples, type, rng)`; `S.rand_point()` is one point of a fresh `Rng(kSeed)`; `S.rand_point("all")` | `S.rand_point(num_samples, type, rng=rng)`, `S.rand_point()`, `S.rand_point("all")` |
+| `[res, S2] = representsa(S, type, tol)` | `S.representsa(type, tol)`; `S.representsa_as(type, tol)` is `S2`, none where `res` is false | the same |
 | `interval(S)` | `S.interval()` | `S.interval()` |
 | `project(S, dims)` | `S.project(dims)` | `S.project(dims)` |
 | `vertices(S)` | `S.vertices()` | `S.vertices()` |

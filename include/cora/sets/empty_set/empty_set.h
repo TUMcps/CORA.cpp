@@ -168,7 +168,11 @@ class EmptySet : public detail::DimensionSet {
     Tensor center_impl() const override;
     Tensor support_function_impl(const Tensor &d) const override;
     Interval interval_impl() const override;
+    // no points of any type
     Tensor rand_point_impl(int64_t num_samples, Rng &rng) const override;
+    Tensor rand_point_type_impl(int64_t num_samples, const std::string &type,
+                                Rng &rng) const override;
+    Tensor rand_point_all_impl() const override;
     Set project_impl(const std::vector<int64_t> &dims) const override;
     Tensor vertices_impl() const override;
     bool representsa_impl(const std::string &type, Tol tol) const override {

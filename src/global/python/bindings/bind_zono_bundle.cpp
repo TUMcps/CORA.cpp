@@ -171,13 +171,6 @@ auto aux_plus(const ZonoBundle &Z, const py::object &S) {
     return Z.plus(point_of(S, "the point"));
 }
 
-/// ZonoBundle `rand_point` for Python.
-auto aux_rand_point(const ZonoBundle &Z, int64_t num_samples, const std::string &type,
-                    std::optional<std::reference_wrapper<cora::Rng>> rng) {
-    return matrix(rng ? Z.rand_point(num_samples, type, rng->get())
-                      : Z.rand_point(num_samples, type));
-}
-
 /// ZonoBundle `reduce` for Python.
 auto aux_reduce(const ZonoBundle &Z, int order, const std::string &method) {
     return Z.reduce(order, method);
@@ -254,9 +247,6 @@ void bind_zono_bundle(py::module_ &m) {
             "quad_map",
             [](const ZonoBundle &Z, const py::list &Q) { return Z.quad_map(matrix_list_of(Q)); },
             py::arg("Q"), docs::ZonoBundle_quad_map)
-        .def("rand_point", &aux_rand_point, py::arg("num_samples") = 1,
-             py::arg("type") = "standard", py::arg("rng") = py::none(),
-             docs::ZonoBundle_rand_point_int64t_string_Rng)
         .def("reduce", &aux_reduce, py::arg("order") = 1, py::arg("method") = "girard",
              docs::ZonoBundle_reduce)
         .def("reduce_combined", &ZonoBundle::reduce_combined, py::arg("method") = "methC",

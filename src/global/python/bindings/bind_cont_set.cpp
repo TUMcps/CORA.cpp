@@ -232,21 +232,23 @@ auto aux_cont_set_support_function_range(const ContSet &S, const py::object &d) 
     return S.support_function_range(point_of(d, "the direction"));
 }
 
+/// ContSet `rand_point` for Python: a number of points, or "all" extreme ones.
+auto aux_cont_set_rand_point(const ContSet &S,
+                             const std::variant<int64_t, std::string> &num_samples,
+                             const std::optional<std::string> &type,
+                             std::optional<std::reference_wrapper<cora::Rng>> rng) {
+    if (const auto *all = std::get_if<std::string>(&num_samples)) {
+        return values(S.rand_point(*all, type.value_or("extreme")));
+    }
+    cora::Rng fresh(kSeed);
+    return values(S.rand_point(std::get<int64_t>(num_samples), type.value_or("standard"),
+                               rng ? rng->get() : fresh));
+}
+
 /// ContSet `representsa_as` for Python: None if the set is not of the kind.
 py::object aux_cont_set_representsa_as(const ContSet &S, const std::string &type, Tol tol) {
     const std::optional<Set> out = S.representsa_as(type, tol);
     return out ? object_of(*out) : py::none();
-}
-
-/// ContSet `rand_point` for Python.
-auto aux_cont_set_rand_point(const ContSet &S, int64_t num_samples, const std::string &type,
-                             std::optional<std::reference_wrapper<cora::Rng>> rng) {
-    // a class with one sampler answers 'standard' only, as every class takes the type
-    if (type != "standard") {
-        CORA_FAIL(Error::not_supported,
-                  "this class samples with type 'standard' only, got '" + type + "'");
-    }
-    return values(rng ? S.rand_point(num_samples, rng->get()) : S.rand_point(num_samples));
 }
 
 /// ContSet `project` for Python.
@@ -438,8 +440,8 @@ void bind_cont_set(py::module_ &m) {
              docs::ContSet_support_function_range)
         .def("interval", &ContSet::interval, docs::ContSet_interval)
         .def("rand_point", &aux_cont_set_rand_point, py::arg("num_samples") = 1,
-             py::arg("type") = "standard", py::arg("rng") = py::none(),
-             docs::ContSet_rand_point_int64t_Rng)
+             py::arg("type") = py::none(), py::arg("rng") = py::none(),
+             docs::ContSet_rand_point_int64t_string_Rng)
         .def("project", &aux_cont_set_project, py::arg("dims"), docs::ContSet_project)
         .def(
             "vertices", [](const ContSet &S) { return values(S.vertices()); },

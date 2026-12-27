@@ -241,13 +241,6 @@ auto aux_quad_map(const ConZonotope &Z, const ConZonotope &Z2, const py::list &Q
     return Z.quad_map(Z2, matrix_list_of(Q));
 }
 
-/// ConZonotope `rand_point` for Python.
-auto aux_rand_point(const ConZonotope &Z, int64_t num_samples, const std::string &type,
-                    std::optional<std::reference_wrapper<cora::Rng>> rng) {
-    return matrix(rng ? Z.rand_point(num_samples, type, rng->get())
-                      : Z.rand_point(num_samples, type));
-}
-
 /// ConZonotope `reduce` for Python.
 auto aux_reduce(const ConZonotope &Z, int order, const std::string &method) {
     return Z.reduce(order, method);
@@ -368,9 +361,6 @@ void bind_con_zonotope(py::module_ &m) {
             py::arg("Q"), docs::ConZonotope_quad_map_vectorTensor)
         .def("quad_map", &aux_quad_map, py::arg("Z2"), py::arg("Q"),
              docs::ConZonotope_quad_map_ConZonotope_vectorTensor)
-        .def("rand_point", &aux_rand_point, py::arg("num_samples") = 1,
-             py::arg("type") = "standard", py::arg("rng") = py::none(),
-             docs::ConZonotope_rand_point_int64t_string_Rng)
         .def("reduce", &aux_reduce, py::arg("order") = 1, py::arg("method") = "girard",
              docs::ConZonotope_reduce)
         .def("representsa", &ConZonotope::representsa, py::arg("type"), py::arg("tol") = py::none(),

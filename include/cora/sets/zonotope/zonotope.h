@@ -484,8 +484,8 @@ class Zonotope : public ContSet {
     using ContSet::rand_point;
 
     /// num_samples random points c + G b, rows (..., num_samples, n): b ~ U[-1, 1]^m for type
-    /// "standard", b from the corners {-1, 1}^m (points on the boundary) for "extreme". Those of a
-    /// matrix zonotope are matrices (..., num_samples, r, c).
+    /// "standard", b from the corners {-1, 1}^m for "extreme", which may give inner points. Those
+    /// of a matrix zonotope are matrices (..., num_samples, r, c).
     Tensor rand_point(int64_t num_samples, const std::string &type, Rng &rng) const;
     /// The same from a fresh Rng(kSeed).
     Tensor rand_point(int64_t num_samples, const std::string &type) const;
@@ -699,6 +699,11 @@ class Zonotope : public ContSet {
     Tensor support_function_impl(const Tensor &d) const override;
     Interval interval_impl() const override;
     Tensor rand_point_impl(int64_t num_samples, Rng &rng) const override;
+    Tensor rand_point_type_impl(int64_t num_samples, const std::string &type,
+                                Rng &rng) const override {
+        return rand_point(num_samples, type, rng);
+    }
+    Tensor rand_point_all_impl() const override { return vertices_impl(); }
     Tensor rand_point_impl(int64_t num_samples, Rng &rng, const std::string &type) const;
     Set project_impl(const std::vector<int64_t> &dims) const override;
     Tensor vertices_impl() const override;

@@ -434,6 +434,10 @@ class Ellipsoid : public ContSet {
     Tensor support_function_impl(const Tensor &d) const override;
     Interval interval_impl() const override;
     Tensor rand_point_impl(int64_t num_samples, Rng &rng) const override;
+    Tensor rand_point_type_impl(int64_t num_samples, const std::string &type,
+                                Rng &rng) const override {
+        return rand_point(num_samples, type, rng);
+    }
     Set project_impl(const std::vector<int64_t> &dims) const override;
     // the plots take the outline and the surface points
     Tensor vertices_impl() const override;

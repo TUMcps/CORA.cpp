@@ -201,7 +201,11 @@ class Polygon : public ContSet {
     Set linear_map_impl(const Tensor &M) const override;
     Set translate_impl(const Tensor &v) const override;
     Interval interval_impl() const override;
+    // the random points, the vertices and the predicates
     Tensor rand_point_impl(int64_t num_samples, Rng &rng) const override;
+    Tensor rand_point_type_impl(int64_t num_samples, const std::string &type,
+                                Rng &rng) const override;
+    Tensor rand_point_all_impl() const override;
     Set project_impl(const std::vector<int64_t> &dims) const override;
     Tensor vertices_impl() const override;
     bool representsa_impl(const std::string &type, Tol tol) const override {

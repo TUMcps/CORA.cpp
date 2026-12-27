@@ -229,13 +229,6 @@ auto aux_isequal(const Polytope &P, const py::object &S, Tol tol) {
     return P.isequal(point_of(S, "the point"), tol);
 }
 
-/// Polytope `rand_point` for Python.
-auto aux_rand_point(const Polytope &P, int64_t num_samples, const std::string &type,
-                    std::optional<std::reference_wrapper<cora::Rng>> rng) {
-    return matrix(rng ? P.rand_point(num_samples, type, rng->get())
-                      : P.rand_point(num_samples, type));
-}
-
 /// Polytope `reduce` for Python.
 auto aux_reduce(const Polytope &P, int order, const std::string &method,
                 std::optional<std::reference_wrapper<cora::Rng>> rng) {
@@ -367,9 +360,6 @@ void bind_polytope(py::module_ &m) {
         .def("normalize_constraints", &Polytope::normalize_constraints, py::arg("type") = "b",
              docs::Polytope_normalize_constraints)
         .def_static("origin", &Polytope::origin, py::arg("n"), docs::Polytope_origin)
-        .def("rand_point", &aux_rand_point, py::arg("num_samples") = 1,
-             py::arg("type") = "standard", py::arg("rng") = py::none(),
-             docs::Polytope_rand_point_int64t_string_Rng)
         .def("reduce", &aux_reduce, py::arg("order") = 1, py::arg("method") = "rand",
              py::arg("rng") = py::none(), docs::Polytope_reduce)
         .def("reduce_over_domain", &Polytope::reduce_over_domain, py::arg("dom"),

@@ -552,6 +552,11 @@ class ConZonotope : public ContSet {
     Tensor support_function_impl(const Tensor &d) const override;
     Interval interval_impl() const override;
     Tensor rand_point_impl(int64_t num_samples, Rng &rng) const override;
+    Tensor rand_point_type_impl(int64_t num_samples, const std::string &type,
+                                Rng &rng) const override {
+        return rand_point(num_samples, type, rng);
+    }
+    Tensor rand_point_all_impl() const override { return vertices_impl(); }
     Tensor rand_point_impl(int64_t num_samples, Rng &rng, const std::string &type) const;
     Set project_impl(const std::vector<int64_t> &dims) const override;
     Tensor vertices_impl() const override;
