@@ -159,6 +159,18 @@ class CertifiedLines(unittest.TestCase):
             {"file": "tests/t.cpp", "lines": [{"line_number": 1, "count": 1}], "functions": []}]}
         self.assertEqual(cl.read_gcov(json.dumps(document) * 2, self.root), {"src/plus.cpp": ({5}, {(3, 8)})})
 
+    # benchmarks.py --carry: measured lines keep their text when a file changes
+    def test_carried_lines(self):
+        old = ["// f", "int f(int x) {", "    x += 1;", "    return x;", "}", "", "int g() {", "    return 2;", "}"]
+        # a comment above and a new function between them: nothing that was measured changed
+        new = old[:1] + ["// more"] + old[1:6] + ["int h() {", "    return 3;", "}", ""] + old[6:]
+        self.assertEqual(bench.carry_lines(old, new, [2, 3, 4, 8]), ([3, 4, 5, 13], False))
+        # a new line in a measured function, and in one that no instance runs
+        self.assertEqual(bench.carry_lines(old, old[:3] + ["    x *= 2;"] + old[3:], [2, 3, 4]), ([2, 3, 5], True))
+        self.assertEqual(bench.carry_lines(old, old[:7] + ["    h();"] + old[7:], [2, 3, 4]), ([2, 3, 4], False))
+        # a measured line is gone
+        self.assertEqual(bench.carry_lines(old, old[:2] + old[3:], [2, 3, 4]), ([2, 3], True))
+
     # replay.py: the build files, the outcome of a test
     @unittest.skipIf(os.name == "nt", "replay.py rebuilds libcora.so, on Linux only")
     def test_the_objects_of_the_replay(self):
