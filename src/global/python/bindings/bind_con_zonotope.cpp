@@ -246,6 +246,14 @@ auto aux_reduce(const ConZonotope &Z, double order, const std::string &method) {
     return Z.reduce(order, method);
 }
 
+/// ConZonotope `linear_map` for Python.
+auto aux_linear_map(const ConZonotope &Z, const py::object &M) {
+    if (py::isinstance<Interval>(M)) {
+        return Z.linear_map(py::cast<Interval>(M));
+    }
+    return Z.linear_map(tensor_of(M, "the matrix"));
+}
+
 /// ConZonotope `unite` for Python.
 auto aux_unite(const ConZonotope &Z, const py::object &S, const std::string &method,
                const std::optional<int> &order) {
@@ -361,6 +369,7 @@ void bind_con_zonotope(py::module_ &m) {
             py::arg("Q"), docs::ConZonotope_quad_map_vectorTensor)
         .def("quad_map", &aux_quad_map, py::arg("Z2"), py::arg("Q"),
              docs::ConZonotope_quad_map_ConZonotope_vectorTensor)
+        .def("linear_map", &aux_linear_map, py::arg("M"), docs::ConZonotope_linear_map_Tensor)
         .def("reduce", &aux_reduce, py::arg("order") = 1, py::arg("method") = "girard",
              docs::ConZonotope_reduce)
         .def("representsa", &ConZonotope::representsa, py::arg("type"), py::arg("tol") = py::none(),

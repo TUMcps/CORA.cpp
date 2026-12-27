@@ -48,10 +48,12 @@ ConPolyZono priv_set(const Tensor &c, const Tensor &G, const Tensor &GI, Exponen
 /// generator per side, of the radius max(sup - c, c - inf) (none dropped).
 Zonotope priv_box_zonotope(const Interval &I);
 
-/// The factor domain [-1, 1]^p contracted by the rows -b + A x^EC = 0 in one pass, by the method
+/// The factor domain dom (none: [-1, 1]^p) contracted by the rows -b + A x^EC = 0 in one pass, by
+/// the method
 /// ("forwardBackward", "linearize", "interval", "polynomial" or "all"); none if it is empty.
 std::optional<Interval> priv_contract_poly(const Tensor &A, const Tensor &b, const Exponents &EC,
-                                           int64_t p, const std::string &method);
+                                           int64_t p, const std::string &method,
+                                           const std::optional<Interval> &dom = std::nullopt);
 
 /// The zonotope of the set on the factor domain that the constraints leave by the method ("none":
 /// the whole domain); none if nothing is left (priv_contracted_zonotope.cpp).

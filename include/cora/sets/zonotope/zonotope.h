@@ -201,9 +201,10 @@ class Zonotope : public ContSet {
     /// exponents and the factors 1, ..., h; no independent generators.
     PolyZonotope poly_zonotope() const;
 
-    /// The same set in halfspace form: the facets [C; -C] x <= [d; d'] of the cross products of its
-    /// generators, in a fixed order and arithmetic. Not a batch.
-    Polytope polytope() const;
+    /// The facets [C; -C] x <= [d; d'] by the cross products of its generators ("exact"), or a set
+    /// around it with few: the box and the box in the principal axes intersected ("outer:tight") or
+    /// the one of less volume ("outer:volume"). Not a batch.
+    Polytope polytope(const std::string &method = "exact") const;
 
 
     // Operations ----------------------------------------------------------------------------------
@@ -321,6 +322,11 @@ class Zonotope : public ContSet {
     /// The Minkowski sum in which the first min(m, m2, k) generators are added pairwise (the
     /// sums of points with the same coefficients on them), a subset of the plus; k defaults to all.
     Zonotope exact_plus(const Zonotope &Z2, std::optional<int64_t> k = std::nullopt) const;
+
+    /// The generators behind the halfspaces of polytope(): entry i holds the indices (0-based) of
+    /// the n - 1 generators that span the facets of row i and of row i + k, k = P.b().numel() / 2;
+    /// empty for a flat zonotope or a line. Not a batch.
+    std::vector<std::vector<int64_t>> facet_generators() const;
 
     /// The indices (0-based) of the zonotopes of a list without those that another kept one
     /// contains.
@@ -615,6 +621,10 @@ class Zonotope : public ContSet {
 
     /// As above for the direction aux_dir with the part along orig_dir removed.
     std::pair<Zonotope, Zonotope> split(const Tensor &orig_dir, const Tensor &aux_dir) const;
+
+    /// The two halves by the plane through the zonotope normal to dir as bundles of the zonotope
+    /// and a half of a box around it along dir: tighter than split(dir). Not a batch.
+    std::pair<ZonoBundle, ZonoBundle> split_bundle(const Tensor &dir) const;
 
     /// The pieces on the two sides of the plane a'x = d: both halves of the direction split at that
     /// plane, or the zonotope alone if the plane misses it. Not a batch.

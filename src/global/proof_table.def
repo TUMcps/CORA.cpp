@@ -5950,6 +5950,9 @@ PROOF_FILE(
     "contDynamics/linParamSys/linParamSys")
 PROOF_FILE("include/cora/dynamics/linear_arx/linear_arx.h", "contDynamics/linearARX/linearARX")
 PROOF_FILE(
+    "include/cora/dynamics/linear_sys/algorithms/adaptive.h",
+    "contDynamics/linearSys/priv_reach_adaptive")
+PROOF_FILE(
     "include/cora/dynamics/linear_sys/algorithms/backward_ae.h",
     "contDynamics/linearSys/priv_reach_backward_AE_timeinterval contDynamics/linearSys/priv_"
     "reach_backward_AE_timepoint")
@@ -6523,6 +6526,9 @@ PROOF_FILE("src/dynamics/linear_arx/private/priv_conform.cpp", "contDynamics/lin
 PROOF_FILE("src/dynamics/linear_arx/reach.cpp", "contDynamics/linearARX/reach")
 PROOF_FILE("src/dynamics/linear_arx/simulate.cpp", "contDynamics/linearARX/simulate")
 PROOF_FILE("src/dynamics/linear_sys/affine_solution.cpp", "contDynamics/linearSys/affineSolution")
+PROOF_FILE(
+    "src/dynamics/linear_sys/algorithms/adaptive.cpp",
+    "contDynamics/linearSys/priv_reach_adaptive")
 PROOF_FILE(
     "src/dynamics/linear_sys/algorithms/backward_ae.cpp",
     "contDynamics/linearSys/priv_reach_backward_AE_timeinterval contDynamics/linearSys/priv_"
@@ -7676,6 +7682,7 @@ PROOF_FILE("src/sets/capsule/rand_point.cpp", "contSet/capsule/randPoint_")
 PROOF_FILE("src/sets/capsule/reduce.cpp", "contSet/capsule/reduce")
 PROOF_FILE("src/sets/capsule/representsa.cpp", "contSet/capsule/representsa_")
 PROOF_FILE("src/sets/capsule/support_function.cpp", "contSet/capsule/supportFunc_")
+PROOF_FILE("src/sets/capsule/support_vector.cpp", "contSet/capsule/supportFunc_")
 PROOF_FILE("src/sets/capsule/vertices.cpp", "contSet/capsule/plot3D contSet/capsule/vertices_")
 PROOF_FILE("src/sets/capsule/volume.cpp", "contSet/capsule/volume_")
 PROOF_FILE("src/sets/capsule/zonotope.cpp", "contSet/capsule/zonotope")
@@ -7701,6 +7708,7 @@ PROOF_FILE("src/sets/con_poly_zono/intersect.cpp", "contSet/conPolyZono/and_")
 PROOF_FILE(
     "src/sets/con_poly_zono/interval.cpp",
     "contSet/conPolyZono/interval contSet/conPolyZono/supportFunc_")
+PROOF_FILE("src/sets/con_poly_zono/is_empty_by_contraction.cpp", "contSet/conPolyZono/representsa_")
 PROOF_FILE("src/sets/con_poly_zono/is_full_dim.cpp", "contSet/conPolyZono/isFullDim")
 PROOF_FILE("src/sets/con_poly_zono/is_intersecting.cpp", "contSet/conPolyZono/isIntersecting_")
 PROOF_FILE("src/sets/con_poly_zono/isequal.cpp", "contSet/conPolyZono/isequal")
@@ -7787,6 +7795,9 @@ PROOF_FILE(
 PROOF_FILE(
     "src/sets/con_zonotope/private/priv_vertex_candidates.cpp",
     "contSet/conZonotope/priv_potVertices")
+PROOF_FILE(
+    "src/sets/con_zonotope/private/priv_walk_points.cpp",
+    "contSet/conZonotope/randPoint_ contSet/zonotope/randPoint_")
 PROOF_FILE("src/sets/con_zonotope/project.cpp", "contSet/conZonotope/project")
 PROOF_FILE("src/sets/con_zonotope/quad_map.cpp", "contSet/conZonotope/quadMap")
 PROOF_FILE("src/sets/con_zonotope/rand_point.cpp", "contSet/conZonotope/randPoint_")
@@ -7799,6 +7810,7 @@ PROOF_FILE(
     "contSet/conZonotope/priv_ksi_optimizer contSet/conZonotope/rescale")
 PROOF_FILE("src/sets/con_zonotope/split.cpp", "contSet/conZonotope/split")
 PROOF_FILE("src/sets/con_zonotope/support_function.cpp", "contSet/conZonotope/supportFunc_")
+PROOF_FILE("src/sets/con_zonotope/support_vector.cpp", "contSet/conZonotope/supportFunc_")
 PROOF_FILE("src/sets/con_zonotope/unite.cpp", "contSet/conZonotope/or")
 PROOF_FILE("src/sets/con_zonotope/vertices.cpp", "contSet/conZonotope/vertices_")
 PROOF_FILE("src/sets/con_zonotope/zono_bundle.cpp", "contSet/conZonotope/zonoBundle")
@@ -7839,6 +7851,9 @@ PROOF_FILE(
     "src/sets/cont_set/private/priv_certificates.cpp",
     "contSet/ellipsoid/isBigger contSet/ellipsoid/isFullDim contSet/polytope/isFullDim contSet/"
     "zonotope/isFullDim")
+PROOF_FILE(
+    "src/sets/cont_set/private/priv_uniform_walk.cpp",
+    "contSet/conZonotope/randPoint_ contSet/polytope/randPoint_ contSet/zonotope/randPoint_")
 PROOF_FILE("src/sets/cont_set/private/priv_vertex_tensor.cpp", "coracpp/contSet/vertex_tensor")
 PROOF_FILE("src/sets/cont_set/project.cpp", "contSet/contSet/project")
 PROOF_FILE(
@@ -7846,12 +7861,14 @@ PROOF_FILE(
     "contSet/contSet/projectHighDim contSet/contSet/projectHighDim_")
 PROOF_FILE("src/sets/cont_set/project_on_hyperplane.cpp", "contSet/contSet/projectOnHyperplane")
 PROOF_FILE("src/sets/cont_set/rand_point.cpp", "contSet/contSet/randPoint")
+PROOF_FILE("src/sets/cont_set/rand_point_gaussian.cpp", "contSet/contSet/randPoint")
 PROOF_FILE("src/sets/cont_set/reduce.cpp", "contSet/contSet/reduce")
 PROOF_FILE("src/sets/cont_set/representsa.cpp", "contSet/contSet/representsa_")
 PROOF_FILE("src/sets/cont_set/representsa_as.cpp", "contSet/contSet/representsa")
 PROOF_FILE(
     "src/sets/cont_set/support_function.cpp",
     "contSet/contSet/supportFunc contSet/contSet/supportFunc_")
+PROOF_FILE("src/sets/cont_set/support_vector.cpp", "contSet/contSet/supportFunc")
 PROOF_FILE("src/sets/cont_set/times.cpp", "contSet/contSet/times")
 PROOF_FILE("src/sets/cont_set/uminus.cpp", "contSet/contSet/uminus")
 PROOF_FILE("src/sets/cont_set/unite.cpp", "contSet/contSet/or")
@@ -7935,6 +7952,7 @@ PROOF_FILE("src/sets/ellipsoid/reduce.cpp", "contSet/ellipsoid/reduce")
 PROOF_FILE("src/sets/ellipsoid/representsa.cpp", "contSet/ellipsoid/representsa_")
 PROOF_FILE("src/sets/ellipsoid/semi_axes.cpp", "contSet/ellipsoid/radius")
 PROOF_FILE("src/sets/ellipsoid/support_function.cpp", "contSet/ellipsoid/supportFunc_")
+PROOF_FILE("src/sets/ellipsoid/support_vector.cpp", "contSet/ellipsoid/supportFunc_")
 PROOF_FILE("src/sets/ellipsoid/unite.cpp", "contSet/ellipsoid/or")
 PROOF_FILE(
     "src/sets/ellipsoid/vertices.cpp",
@@ -7942,8 +7960,9 @@ PROOF_FILE(
 PROOF_FILE("src/sets/ellipsoid/volume.cpp", "contSet/ellipsoid/volume_")
 PROOF_FILE(
     "src/sets/ellipsoid/zonotope.cpp",
-    "contSet/ellipsoid/priv_encParallelotope contSet/ellipsoid/priv_inscParallelotope contSet/"
-    "ellipsoid/zonotope")
+    "contSet/ellipsoid/priv_encParallelotope contSet/ellipsoid/priv_encZonotope contSet/"
+    "ellipsoid/priv_inscParallelotope contSet/ellipsoid/priv_inscZonotope contSet/ellipsoid/"
+    "zonotope")
 PROOF_FILE("src/sets/empty_set/ball_radius.cpp", "contSet/emptySet/radius")
 PROOF_FILE("src/sets/empty_set/center.cpp", "contSet/emptySet/center")
 PROOF_FILE("src/sets/empty_set/compact.cpp", "contSet/contSet/compact")
@@ -7976,6 +7995,7 @@ PROOF_FILE(
     "src/sets/empty_set/representsa.cpp",
     "contSet/contSet/representsa contSet/emptySet/representsa_")
 PROOF_FILE("src/sets/empty_set/support_function.cpp", "contSet/emptySet/supportFunc_")
+PROOF_FILE("src/sets/empty_set/support_vector.cpp", "contSet/emptySet/supportFunc_")
 PROOF_FILE("src/sets/empty_set/vertices.cpp", "contSet/emptySet/vertices_")
 PROOF_FILE("src/sets/empty_set/volume.cpp", "contSet/emptySet/volume_")
 PROOF_FILE("src/sets/fullspace/ball_radius.cpp", "contSet/fullspace/radius")
@@ -8011,6 +8031,7 @@ PROOF_FILE(
     "src/sets/fullspace/representsa.cpp",
     "contSet/contSet/representsa contSet/fullspace/representsa_")
 PROOF_FILE("src/sets/fullspace/support_function.cpp", "contSet/fullspace/supportFunc_")
+PROOF_FILE("src/sets/fullspace/support_vector.cpp", "contSet/fullspace/supportFunc_")
 PROOF_FILE("src/sets/fullspace/vertices.cpp", "contSet/fullspace/vertices_")
 PROOF_FILE("src/sets/fullspace/volume.cpp", "contSet/fullspace/volume_")
 PROOF_FILE("src/sets/interval/abs.cpp", "contSet/interval/abs others/intervalMatrix/abs")
@@ -8124,6 +8145,7 @@ PROOF_FILE("src/sets/interval/split.cpp", "contSet/interval/split")
 PROOF_FILE("src/sets/interval/sqrt.cpp", "contSet/interval/sqrt")
 PROOF_FILE("src/sets/interval/sum.cpp", "contSet/interval/sum")
 PROOF_FILE("src/sets/interval/support_function.cpp", "contSet/interval/supportFunc_")
+PROOF_FILE("src/sets/interval/support_vector.cpp", "contSet/interval/supportFunc_")
 PROOF_FILE(
     "src/sets/interval/supremum.cpp",
     "contSet/interval/supremum others/intervalMatrix/supremum")
@@ -8285,6 +8307,7 @@ PROOF_FILE(
     "contSet/polygon/mldivide contSet/polygon/subtract")
 PROOF_FILE("src/sets/polygon/split_into_convex_sets.cpp", "contSet/polygon/splitIntoConvexSets")
 PROOF_FILE("src/sets/polygon/support_function.cpp", "contSet/polygon/supportFunc_")
+PROOF_FILE("src/sets/polygon/support_vector.cpp", "contSet/polygon/supportFunc_")
 PROOF_FILE("src/sets/polygon/triangulation.cpp", "contSet/polygon/triangulation")
 PROOF_FILE("src/sets/polygon/unite.cpp", "contSet/polygon/or")
 PROOF_FILE("src/sets/polygon/vertices.cpp", "contSet/polygon/vertices_")
@@ -8409,6 +8432,7 @@ PROOF_FILE("src/sets/polytope/stacked.cpp", "others/matPolytope/plot others/matP
 PROOF_FILE(
     "src/sets/polytope/support_function.cpp",
     "contSet/polytope/priv_supportFunc contSet/polytope/supportFunc_")
+PROOF_FILE("src/sets/polytope/support_vector.cpp", "contSet/polytope/supportFunc_")
 PROOF_FILE("src/sets/polytope/unite.cpp", "contSet/polytope/or")
 PROOF_FILE(
     "src/sets/polytope/vertex_matrices.cpp",
@@ -8527,6 +8551,7 @@ PROOF_FILE("src/sets/zono_bundle/representsa.cpp", "contSet/zonoBundle/represent
 PROOF_FILE("src/sets/zono_bundle/shrink.cpp", "contSet/zonoBundle/shrink")
 PROOF_FILE("src/sets/zono_bundle/split.cpp", "contSet/zonoBundle/split")
 PROOF_FILE("src/sets/zono_bundle/support_function.cpp", "contSet/zonoBundle/supportFunc_")
+PROOF_FILE("src/sets/zono_bundle/support_vector.cpp", "contSet/zonoBundle/supportFunc_")
 PROOF_FILE("src/sets/zono_bundle/unite.cpp", "contSet/zonoBundle/or")
 PROOF_FILE("src/sets/zono_bundle/vertices.cpp", "contSet/zonoBundle/vertices_")
 PROOF_FILE("src/sets/zono_bundle/volume.cpp", "contSet/zonoBundle/volume_")
@@ -8563,6 +8588,7 @@ PROOF_FILE("src/sets/zonotope/enclose.cpp", "contSet/zonotope/enclose")
 PROOF_FILE("src/sets/zonotope/enclose_many.cpp", "contSet/zonotope/encloseMany")
 PROOF_FILE("src/sets/zonotope/enclose_points.cpp", "contSet/zonotope/enclosePoints")
 PROOF_FILE("src/sets/zonotope/exact_plus.cpp", "contSet/zonotope/exactPlus")
+PROOF_FILE("src/sets/zonotope/facet_generators.cpp", "contSet/zonotope/polytope")
 PROOF_FILE("src/sets/zonotope/filter_out.cpp", "contSet/zonotope/filterOut")
 PROOF_FILE("src/sets/zonotope/from_interval_matrix.cpp", "others/intervalMatrix/matZonotope")
 PROOF_FILE("src/sets/zonotope/generate_random.cpp", "contSet/zonotope/generateRandom")
@@ -8695,6 +8721,7 @@ PROOF_FILE("src/sets/zonotope/split_first_gen.cpp", "contSet/zonotope/splitFirst
 PROOF_FILE("src/sets/zonotope/split_longest_gen.cpp", "contSet/zonotope/splitLongestGen")
 PROOF_FILE("src/sets/zonotope/stacked.cpp", "others/matZonotope/zonotope")
 PROOF_FILE("src/sets/zonotope/support_function.cpp", "contSet/zonotope/supportFunc_")
+PROOF_FILE("src/sets/zonotope/support_vector.cpp", "contSet/zonotope/supportFunc_")
 PROOF_FILE("src/sets/zonotope/tensor_multiplication.cpp", "contSet/zonotope/tensorMultiplication")
 PROOF_FILE(
     "src/sets/zonotope/tensor_multiplication_zono.cpp",
@@ -8751,6 +8778,7 @@ PROOF_FILE("src/specification/finite_signal/indicator.cpp", "specification/finit
 PROOF_FILE("src/specification/finite_signal/max.cpp", "specification/finiteSignal/max")
 PROOF_FILE("src/specification/finite_signal/set.cpp", "specification/finiteSignal/set")
 PROOF_FILE("src/specification/finite_signal/until.cpp", "specification/finiteSignal/until")
+PROOF_FILE("src/specification/first_violation.cpp", "specification/specification/check")
 PROOF_FILE("src/specification/four_valued/and_.cpp", "specification/fourValued/and")
 PROOF_FILE("src/specification/four_valued/from_bool.cpp", "specification/fourValued/fromBool")
 PROOF_FILE("src/specification/four_valued/from_kleene.cpp", "specification/fourValued/fromKleene")
@@ -9028,6 +9056,7 @@ PROOF_ALGORITHM(
     "LinearSys.identify",
     "opt",
     "contDynamics/linearSys/priv_identifyOpt contDynamics/nonlinearSys/priv_identifyOpt")
+PROOF_ALGORITHM("LinearSys.reach", "adaptive", "contDynamics/linearSys/priv_reach_adaptive")
 PROOF_ALGORITHM(
     "LinearSys.reach",
     "decomposition",

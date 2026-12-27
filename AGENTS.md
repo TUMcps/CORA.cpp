@@ -199,6 +199,7 @@ The MCP server (`cora-mcp`, `cora.mcp`) serves the project docs through its tool
 - `StlInterval`: A time interval of open or closed ends.
 - `TentativeKleeneSignal`: The observations of a Kleene value: where it can be true and where it can be false.
 - `TrajectoryAnalyzer`: Evaluates atomic propositions along a simulated trajectory.
+- `Violation`: Where a list of specifications is violated first (first_violation).
 
 ### Settings (`cora`, `cora`)
 
@@ -269,6 +270,7 @@ ok = spec.check(R);
 ok = spec.check(R, {t0, t1});
 ok = spec.check(reach_set);
 ok = spec.check(reach_set, tol);
+ok = spec.check(trajectory);
 ok = spec.check_points(points);
 ok = spec.check_points(points, times);
 ```
@@ -278,6 +280,7 @@ ok = spec.check(R)
 ok = spec.check(R, {t0, t1})
 ok = spec.check(reach_set)
 ok = spec.check(reach_set, tol)
+ok = spec.check(trajectory)
 ok = spec.check_points(points)
 ok = spec.check_points(points, times)
 ```

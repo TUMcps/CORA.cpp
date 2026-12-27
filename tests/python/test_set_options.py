@@ -60,6 +60,19 @@ class SetOptions(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "support_function_range"):
             boxes()[0].support_function(d, "range")
 
+    def test_support_vector(self):
+        d = np.array([1.0, -2.0])
+        for S in boxes()[:5]:
+            best, least = S.support_vector(d), S.support_vector(d, "lower")
+            self.assertAlmostEqual(float(best.value), 4.0)
+            np.testing.assert_allclose(best.x, [2.0, -1.0], atol=1e-9)
+            np.testing.assert_allclose(least.x, [0.0, 1.0], atol=1e-9)
+        # the factors of the generators, for the zonotopes
+        np.testing.assert_allclose(Zonotope([0.0], [[2.0]]).support_vector([1.0]).factors, [1.0])
+        self.assertIsNone(boxes()[0].support_vector(d).factors)
+        with self.assertRaisesRegex(Exception, "support_vector"):
+            boxes()[5].support_vector(d)
+
     def test_rand_point_types(self):
         corners = {(0.0, -1.0), (0.0, 1.0), (2.0, -1.0), (2.0, 1.0)}
         rng = cora.Rng(2)
@@ -103,6 +116,79 @@ class SetOptions(unittest.TestCase):
         both = Zonotope([0.0, 0.0], G) & Zonotope([1.0, 0.0], G)
         for x in ([0.0, 0.0], [1.0, 0.0], [0.5, 0.5]):
             self.assertTrue(both.contains(np.array(x), tol=1e-7))
+
+    def test_converted_pairs(self):
+        # every pair of the box with itself in another class
+        for A in boxes():
+            for B in boxes():
+                S = cora.sets.plus(A, B)
+                # the support function of a polynomial zonotope is a bound
+                value = float(S.support_function(np.array([1.0, 0.0])))
+                self.assertGreater(value, 4.0 - 1e-6)
+                if not isinstance(S, PolyZonotope):
+                    self.assertAlmostEqual(value, 4.0, 6)
+                self.assertEqual(cora.sets.cart_prod(A, B).dim, 4)
+        # the method of the class
+        P = PolyZonotope(boxes()[1])
+        self.assertEqual(P.cart_prod(P).dim, 4)
+
+    def test_reduce_by_name(self):
+        Z = Zonotope([0.0, 0.0], [[1.0, 0.0], [3.0, 3.0], [0.0, 2.0]])
+        report = Z.reduce_adaptive_report(0.0)
+        self.assertEqual((report.reduced, report.error), ([0, 2], 0.0))
+        self.assertEqual(report.zonotope.nr_generators, 3)
+        self.assertEqual(Z.reduce("adaptive", 10.0).nr_generators, 2)
+        self.assertLessEqual(ConZonotope(Z).reduce(1, "pca").generators.shape[1], 2)
+        self.assertEqual(ZonoBundle([Z, Z]).reduce(1, "combastel").zonotopes[0].nr_generators, 2)
+
+    def test_random_points(self):
+        rng = cora.Rng(1)
+        for S in [boxes()[k] for k in (1, 2, 3, 4)]:
+            points = S.rand_point(5, "uniform:hitAndRun", rng)
+            self.assertTrue(np.all(S.contains(points, tol=1e-8)))
+        self.assertEqual(boxes()[0].rand_point_gaussian(4, 0.9, rng).shape, (4, 2))
+
+    def test_smaller_outputs(self):
+        Z = Zonotope([0.0, 0.0], [[1.0, 0.0], [0.0, 1.0], [1.0, 1.0]])
+        self.assertEqual(sorted(Z.facet_generators()), [[0], [1], [2]])
+        self.assertTrue(Z.polytope("outer:volume").contains(Z, tol=1e-9))
+        # the halves of the box around it
+        lower, upper = Z.split_bundle([1.0, 0.0])
+        self.assertAlmostEqual(float(lower.support_function(np.array([1.0, 0.0]))), 0.0)
+        self.assertAlmostEqual(float(upper.support_function(np.array([-1.0, 0.0]))), 0.0)
+        M = Interval.from_center_delta([[2.0, 0.0]], [[1.0, 0.0]])
+        for S in boxes()[1:5]:
+            image = S.linear_map(M)
+            self.assertAlmostEqual(float(image.support_function(np.array([1.0]))), 6.0, 6)
+        # the longest generator and the factors left
+        P = PolyZonotope(Z)
+        self.assertEqual(P.longest_gen_factor(), P.id[2])
+        self.assertFalse(ConPolyZono(P).is_empty_by_contraction("all", 2, 1))
+        self.assertEqual(Ellipsoid(np.eye(2)).zonotope("outer:norm", 5).nr_generators, 5)
+
+    def test_first_violation_of_a_list(self):
+        Spec = cora.specification.Specification
+        specs = [Spec.safe_set(Interval([-5.0], [5.0])), Spec.safe_set(Interval([-1.0], [1.0]))]
+        far = np.array([[0.0], [0.5], [3.0]])
+        at = Spec.first_violation_of(specs, far)
+        self.assertEqual((at.specification, at.step, at.trajectory), (1, 2, -1))
+        self.assertIsNone(Spec.first_violation_of(specs, far[:2]))
+        self.assertEqual(Spec.first_violation_of(specs, Interval([0.0], [2.0])).specification, 1)
+        T = cora.dynamics.Trajectory(x=far, time_step=0.1)
+        at = Spec.first_violation_of(specs, T)
+        self.assertEqual((at.specification, at.step, at.trajectory, at.sample), (1, 2, 0, 0))
+        self.assertTrue(specs[0].check(T))
+        self.assertFalse(specs[1].check(T))
+        # the point 3 is 2 beyond the bound 1
+        self.assertAlmostEqual(Spec.robustness(specs, T), -2.0)
+
+    def test_reach_within_an_error(self):
+        sys = cora.dynamics.LinearSys(np.array([[-1.0]]))
+        R = sys.reach(
+            initial_set=Interval([1.0], [2.0]).zonotope(), t_final=1.0, alg="adaptive", error=0.01
+        )
+        self.assertEqual(len(R.time), len(R.time_interval) + 1)
+        self.assertLess(R.time_point[-1].interval().sup[0], 2 * np.exp(-1) + 0.01)
 
 
 if __name__ == "__main__":

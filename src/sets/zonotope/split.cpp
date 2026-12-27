@@ -3,8 +3,10 @@
 // One pair per coordinate of the box (no argument); the pair of halves (c - g/2 and c + g/2, g
 // halved) of the box or of the generator N of the reduced zonotope; the pair of the direction
 // split, whose generators lose their part along dir, which becomes the generator of the pieces; for
-// a plane both pieces, or Z alone if it misses Z. The generators of the box are indexed by
-// coordinate, so a flat coordinate does not shift the index.
+// a plane both pieces, or Z alone if it misses Z. The bundles cut the box around Z in an
+// orthonormal basis with dir / |dir| first and keep Z as a member, so they lose nothing beside the
+// cut. The generators of the box are indexed by coordinate, so a flat coordinate does not shift the
+// index.
 //
 // Syntax:
 //           pieces = Z.split();
@@ -12,6 +14,7 @@
 //           [Z1, Z2] = Z.split(N, max_order);
 //           [Z1, Z2] = Z.split(dir);
 //           [Z1, Z2] = Z.split(orig_dir, aux_dir);
+//           [B1, B2] = Z.split_bundle(dir);
 //           pieces = Z.split(a, d);
 //
 // Inputs:
@@ -29,6 +32,8 @@
 //           pieces - the pieces that cover Z, or the box
 //           Z1 - the first piece
 //           Z2 - the second piece
+//           B1 - the bundle of the first piece, on the side of -dir
+//           B2 - the bundle of the second piece
 //
 // See also: split_first_gen, split_longest_gen, reduce
 
@@ -44,9 +49,12 @@
 
 #include "cora/global/error.h"
 #include "cora/global/settings.h"
+#include "cora/global/tensor/tensor.h"
 #include "cora/sets/interval/interval.h"
+#include "cora/sets/zono_bundle/zono_bundle.h"
 #include "cora/sets/zonotope/zonotope.h"
 #include "global/format.h"
+#include "global/gram_schmidt.h"
 #include "sets/zonotope/private/priv.h"
 
 #include <cmath>
@@ -66,6 +74,15 @@ namespace {
 Zonotope aux_box(const Zonotope &Z) {
     const Interval I = Z.interval();
     return {I.center(), I.half_width().expand_dims(-1).diag()};
+}
+
+/// An orthonormal basis (n, n) as rows, the first one dir / |dir|.
+Tensor aux_basis(const Tensor &dir) {
+    std::vector<double> flat;
+    for (const std::vector<double> &row : gram_schmidt(dir.data())) {
+        flat.insert(flat.end(), row.begin(), row.end());
+    }
+    return Tensor::like(dir, flat, {dir.numel(), dir.numel()});
 }
 
 /// The unit vector of dir (n, 1).
@@ -251,6 +268,23 @@ std::pair<Zonotope, Zonotope> Zonotope::split(const Tensor &dir) const {
     const auto [rest, new_gen] = aux_decompose(G_, aux_unit(dir.expand_dims(-1)));
     // 2. halves
     return aux_cut(c_, rest, new_gen, 0.0);
+}
+
+std::pair<ZonoBundle, ZonoBundle> Zonotope::split_bundle(const Tensor &dir) const {
+    // check inputs
+    InputChecks checks;
+    if (checks.on()) {
+        aux_check_inputs(*this, c_, dir);
+    }
+
+    // 1. an orthonormal basis as rows, the unit vector of the direction first
+    const Tensor basis = aux_basis(dir);
+    // 2. the halves of the box around the zonotope in this basis
+    const auto [lower, upper] = priv_split_generator(aux_box(linear_map(basis)), 0);
+    // 3. each turned back, with the zonotope as the other member
+    const Tensor back = basis.matrix_transpose();
+    return {ZonoBundle({*this, lower.linear_map(back)}),
+            ZonoBundle({*this, upper.linear_map(back)})};
 }
 
 std::pair<Zonotope, Zonotope> Zonotope::split(const Tensor &orig_dir, const Tensor &aux_dir) const {

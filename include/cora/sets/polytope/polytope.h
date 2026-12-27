@@ -236,8 +236,9 @@ class Polytope : public ContSet {
     /// The polytope that holds a polynomial zonotope.
     explicit Polytope(const PolyZonotope &poly);
 
-    /// The polytope of another set class, as the member of that class.
-    explicit Polytope(const Zonotope &Z);
+    /// The polytope of another set class, as the member of that class; of a zonotope by the method
+    /// "exact", "outer:tight" or "outer:volume".
+    explicit Polytope(const Zonotope &Z, const std::string &method = "exact");
 
     /// The polytope of a constrained zonotope.
     explicit Polytope(const ConZonotope &cz);
@@ -471,8 +472,12 @@ class Polytope : public ContSet {
 
     /// M P for a matrix M (..., m, n): exact; vertices map, halfspaces by the
     /// inverse of a square M or the singular value decomposition of a wide or tall one. The zero
-    /// matrix gives the origin. An interval matrix is Error::not_supported.
+    /// matrix gives the origin.
     Polytope linear_map(const Tensor &M) const;
+
+    /// [M] P for an interval matrix ((m, n) bounds) and a bounded P, an enclosure: the image under
+    /// the center of [M] plus the box of its radius times P.
+    Polytope linear_map(const Interval &M) const;
 
     /// The product of two matrix polytopes: the hull of the products of a vertex of each, those of
     /// the second varying fastest. The products of the members lie in it.

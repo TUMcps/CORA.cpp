@@ -72,7 +72,7 @@ Polytope::Polytope(const EmptySet &E) : Polytope(E.polytope()) {}
 
 Polytope::Polytope(const Fullspace &F) : Polytope(F.polytope()) {}
 
-Polytope::Polytope(const Zonotope &Z) : Polytope(Z.polytope()) {}
+Polytope::Polytope(const Zonotope &Z, const std::string &method) : Polytope(Z.polytope(method)) {}
 
 Polytope::Polytope(const ConZonotope &cz) : Polytope(cz.polytope()) {}
 

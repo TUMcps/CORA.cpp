@@ -401,6 +401,8 @@ void bind_poly_zonotope(py::module_ &m) {
         .def("split", &aux_split, py::arg("dim") = py::none(), docs::PolyZonotope_split_int64t)
         .def("split_dep_factor", &PolyZonotope::split_dep_factor, py::arg("id"),
              docs::PolyZonotope_split_dep_factor)
+        .def("longest_gen_factor", &PolyZonotope::longest_gen_factor,
+             docs::PolyZonotope_longest_gen_factor)
         .def("split_longest_gen", &PolyZonotope::split_longest_gen,
              docs::PolyZonotope_split_longest_gen)
         .def_static("stack", &PolyZonotope::stack, py::arg("sets"), docs::PolyZonotope_stack)

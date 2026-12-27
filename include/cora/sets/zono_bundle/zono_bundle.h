@@ -238,6 +238,9 @@ class ZonoBundle : public ContSet {
     /// M * bundle for a matrix M (..., k, n): every member mapped, an enclosure.
     ZonoBundle linear_map(const Tensor &M) const;
 
+    /// [M] * bundle for an interval matrix ((k, n) bounds): every member mapped, an enclosure.
+    ZonoBundle linear_map(const Interval &M) const;
+
     /// The origin {0} in n >= 1 dimensions: one member without generators.
     static ZonoBundle origin(int64_t n);
 

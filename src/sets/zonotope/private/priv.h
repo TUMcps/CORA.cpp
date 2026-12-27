@@ -298,6 +298,9 @@ Zonotope priv_tensor_multiplication(const Zonotope &Z, const Tensor &M,
 /// order of the first half of the halfspaces; a single zonotope without zero generators.
 Tensor priv_zonotope_facet_normals(const Zonotope &Z);
 
+/// The n - 1 generators (0-based) behind each of these normals, as one flat list.
+std::vector<int64_t> priv_zonotope_facet_columns(const Zonotope &Z);
+
 /// The inverse of A (n x n, by rows) by Gauss-Jordan elimination without pivoting, rounded and
 /// not checked.
 std::vector<std::vector<double>> priv_basis_inverse(std::vector<std::vector<double>> A);

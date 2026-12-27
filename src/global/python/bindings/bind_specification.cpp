@@ -12,6 +12,7 @@
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/dynamics/dynamics/cont_dynamics.h"
+#include "cora/dynamics/trajectory/trajectory.h"
 #include "cora/global/tensor/tensor.h"
 #include "cora/global/tensor/tolerance.h"
 #include "cora/sets/cont_set/cont_set.h"
@@ -79,6 +80,11 @@ auto aux_specification_check_reach_set(const Specification &spec, const ReachSet
     return spec.check(R, tol);
 }
 
+/// Specification `check` for Python.
+auto aux_specification_check_trajectory(const Specification &spec, const Trajectory &trajectory) {
+    return spec.check(trajectory);
+}
+
 /// Specification `check_points` for Python.
 auto aux_specification_check_points(const Specification &spec, const py::object &points,
                                     const std::vector<double> &times) {
@@ -107,11 +113,34 @@ auto aux_specification_isequal_lists(const std::vector<Specification> &a,
 py::object aux_specification_robustness(const std::vector<Specification> &specs,
                                         const py::object &points,
                                         const std::optional<std::vector<double>> &times) {
+    if (py::isinstance<Trajectory>(points)) {
+        return py::float_(robustness(specs, py::cast<Trajectory>(points)));
+    }
     const Tensor P = matrix_of(points, "the points");
     if (times) {
         return py::float_(robustness(specs, P, *times));
     }
     return values(robustness(specs, P));
+}
+
+/// Specification `first_violation_of` for Python: a set, a reachable set, trajectories or points.
+std::optional<Violation> aux_first_violation_of(const std::vector<Specification> &specs,
+                                                const py::object &S, const py::object &time) {
+    if (py::isinstance<ContSet>(S)) {
+        return first_violation(specs, py::cast<const ContSet &>(S),
+                               time.is_none()
+                                   ? std::nullopt
+                                   : std::optional(py::cast<std::pair<double, double>>(time)));
+    }
+    if (py::isinstance<ReachSet<>>(S)) {
+        return first_violation(specs, py::cast<const ReachSet<> &>(S));
+    }
+    if (py::isinstance<Trajectory>(S)) {
+        return first_violation(specs, py::cast<const Trajectory &>(S));
+    }
+    return first_violation(specs, matrix_of(S, "the points"),
+                           time.is_none() ? std::vector<double>()
+                                          : py::cast<std::vector<double>>(time));
 }
 
 } // namespace
@@ -120,6 +149,15 @@ py::object aux_specification_robustness(const std::vector<Specification> &specs,
 // ===========================================  MAIN  =========================================== //
 
 void bind_specification(py::module_ &m) {
+    // Violation -----------------------------------------------------------------------------------
+
+    py::class_<Violation>(m, "Violation", docs::Violation)
+        .def_readonly("specification", &Violation::specification, docs::Violation_specification)
+        .def_readonly("step", &Violation::step, docs::Violation_step)
+        .def_readonly("trajectory", &Violation::trajectory, docs::Violation_trajectory)
+        .def_readonly("sample", &Violation::sample, docs::Violation_sample);
+
+
     // Specification -------------------------------------------------------------------------------
 
     py::class_<Specification> cls(m, "Specification", docs::Specification);
@@ -150,6 +188,8 @@ void bind_specification(py::module_ &m) {
              docs::Specification_check_ContSet_TimeSpan)
         .def("check", &aux_specification_check_reach_set, py::arg("reach_set"),
              py::arg("tol") = py::none(), docs::Specification_check_ContSet_TimeSpan)
+        .def("check", &aux_specification_check_trajectory, py::arg("trajectory"),
+             docs::Specification_check_Trajectory)
         .def("check_points", &aux_specification_check_points, py::arg("points"),
              py::arg("times") = std::vector<double>(), docs::Specification_check_points)
         .def("project", &Specification::project, py::arg("dims"), docs::Specification_project)
@@ -167,6 +207,8 @@ void bind_specification(py::module_ &m) {
              docs::Specification_check_vectorS)
         .def("first_violation", &aux_specification_first_violation, py::arg("sets"),
              docs::Specification_first_violation)
+        .def_static("first_violation_of", &aux_first_violation_of, py::arg("specs"), py::arg("S"),
+                    py::arg("time") = py::none(), docs::Violation)
         .def_static("add", &cora::specification::add, py::arg("specs1"), py::arg("specs2"),
                     docs::add_vectorSpecification_vectorSpecification)
         .def_static("split_logic", &split_logic, py::arg("specs"), docs::split_logic)

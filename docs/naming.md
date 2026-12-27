@@ -228,7 +228,12 @@ changed, and the reasons are listed below.
 | `quadMap(Z, Q)`, `quadMap(Z, Z2, Q)` | `Z.quad_map(Q)`, `Z.quad_map(Z2, Q)` | `Z.quad_map(Q)`, `Z.quad_map(Z2, Q)` |
 | `quadMap(I, Q)` | `I.quad_map(Q)`, `I.quad_map(I2, Q)` | `I.quad_map(Q)`, `I.quad_map(I2, Q)` |
 | `split(Z)`, `split(Z, N)`, `split(Z, N, maxOrder)`, `split(Z, dir)`, `split(Z, hs)` | `Z.split()`, `Z.split(N)`, `Z.split(N, max_order)`, `Z.split(dir)`, `Z.split(a, d)` | the same |
+| `split(Z, dir, 'bundle')` | `Z.split_bundle(dir)` | the same |
+| `[P, comb] = polytope(Z)`, `polytope(Z, 'outer:tight')` | `Z.polytope()` and `Z.facet_generators()` for `comb`, `Z.polytope("outer:tight")` | the same |
 | `[Z, dHerror, gredIdx] = reduce(Z, 'adaptive', pct)` | `Z.reduce_adaptive_report(pct)` with the fields `zonotope`, `error` and `reduced` | the same |
+| `[pZ1, pZ2, factor] = splitLongestGen(pZ)` | `pZ.split_longest_gen()`, `pZ.longest_gen_factor()` | the same |
+| `representsa_(cPZ, 'emptySet', tol, method, iter, splits)` | `cPZ.is_empty_by_contraction(method, iterations, splits)` | the same |
+| `[res, indSpec, indObj] = check(spec, S)` | `first_violation(specs, S)` with the fields `specification`, `step`, `trajectory` and `sample` | `Specification.first_violation_of(specs, S)` |
 | `splitFirstGen(Z)`, `splitLongestGen(Z)` | `Z.split_first_gen()`, `Z.split_longest_gen()` | the same |
 | `reduceUnderApprox(Z, method, order)` | `Z.reduce_under_approx(method, order)` | `Z.reduce_under_approx(method, order)` |
 | `or(Z, S, alg, order)` | `Z.unite(S, method, order)` | `Z.unite(S, method, order)`, `Z \| S` |

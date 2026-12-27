@@ -491,6 +491,9 @@ class PolyZonotope : public ContSet {
     /// The halves along the factor of the largest exponent in the longest dependent generator.
     std::pair<PolyZonotope, PolyZonotope> split_longest_gen() const;
 
+    /// The identifier of the factor that split_longest_gen halves.
+    int64_t longest_gen_factor() const;
+
     /// The sets one below the other, in pairs, over shared factors: equal identifiers
     /// stay one factor, so independent sets need different ones; cart_prod puts them side by side.
     static PolyZonotope stack(const std::vector<PolyZonotope> &sets);

@@ -458,6 +458,10 @@ class ConZonotope : public ContSet {
     /// constraints stay.
     ConZonotope linear_map(const Tensor &M) const;
 
+    /// [M] * cz for an interval matrix ((k, n) bounds): an enclosure, the center of [M] times the
+    /// set plus the radius times the largest |x| of the generators as a box; the constraints stay.
+    ConZonotope linear_map(const Interval &M) const;
+
     /// The Minkowski difference {x | x + S in this set} with a zonotope, an interval
     /// or a point (n): method "exact" (default), "inner:vertices" or "inner:Vinod". Not a batch.
     using ContSet::mink_diff;

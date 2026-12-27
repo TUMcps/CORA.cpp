@@ -241,6 +241,11 @@ auto aux_linear_map(const Zonotope &Z, const py::object &M) {
     return Z.linear_map(tensor_of(M, "the matrix"));
 }
 
+/// Zonotope `split_bundle` for Python.
+auto aux_split_bundle(const Zonotope &Z, const py::object &dir) {
+    return Z.split_bundle(tensor_of(dir, "the direction"));
+}
+
 /// Zonotope `mink_diff` for Python.
 auto aux_mink_diff(const Zonotope &Z, const py::object &S2,
                    const std::optional<std::string> &method) {
@@ -397,7 +402,7 @@ void bind_zonotope(py::module_ &m) {
         .def("ellipsoid", &Zonotope::ellipsoid, py::arg("method") = "outer:norm_bnd",
              docs::Zonotope_ellipsoid)
         .def("poly_zonotope", &Zonotope::poly_zonotope, docs::Zonotope_poly_zonotope)
-        .def("polytope", &Zonotope::polytope, docs::Zonotope_polytope);
+        .def("polytope", &Zonotope::polytope, py::arg("method") = "exact", docs::Zonotope_polytope);
 
 
     // Operations ----------------------------------------------------------------------------------
@@ -554,6 +559,8 @@ void bind_zonotope(py::module_ &m) {
              docs::Zonotope_split_Tensor_double)
         .def("split", &aux_split_along, py::arg("orig_dir"), py::arg("aux_dir"),
              docs::Zonotope_split_Tensor_Tensor)
+        .def("split_bundle", &aux_split_bundle, py::arg("dir"), docs::Zonotope_split_bundle)
+        .def("facet_generators", &Zonotope::facet_generators, docs::Zonotope_facet_generators)
         .def("split_first_gen", &Zonotope::split_first_gen, docs::Zonotope_split_first_gen)
         .def("split_longest_gen", &Zonotope::split_longest_gen, docs::Zonotope_split_longest_gen)
         .def_static("stack", &Zonotope::stack, py::arg("zonotopes"), docs::Zonotope_stack)
