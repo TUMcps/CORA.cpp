@@ -406,8 +406,6 @@ request carries the constraint as the oracle's expression tree (`{"op":..,"args"
 |---|---|---|---|
 | `levelSet.contains` | `LevelSet.containsPoint` (`LevelSet/Float/Operations/ContainsPoint.lean`) | `f` (expression trees), `ops`, `points`, `tol` | `res` |
 | `levelSet.isIntersecting` | `LevelSet.isIntersecting_uniform`, `_cell` (`LevelSet/Float/Operations/IsIntersecting*.lean`) | `f`, `ops`, `I` (interval), `tol` | `res` |
-| `levelSet.complement` | `LevelSet.not` (`LevelSet/Real/Operations/Not.lean`, no float layer) | `f`, `op` | `f` (the negated tree), `op` |
-| `levelSet.splitEquality`, `levelSet.lift` | `LevelSet.splitEquality`, `LevelSet.lift_` (real layer, route b) | `f`, `ops`, `N`, `dims` | the two level sets, or the lifted one |
 
 ## Differential-algebraic systems (PR "port/nln-dae")
 
@@ -1082,16 +1080,17 @@ CORALean has no definition of the trace `robustness` of `stl` (`STL.Tree.Satisfi
 
 ## Syntax tree backward steps and logic specifications (PR "port/spec4b")
 
-CORALean has float definitions of the backward steps of CORA's `syntaxTree`
-(`SyntaxTree.funHanSinFloat`, `funHanCosFloat`, `funHanTanFloat` with `periodicFloat`,
-`SyntaxTree.backpropagationFloat`), generic over the scalar with outward rounding; the oracle serves
-none. CORA.cpp's contractor (`LevelSet::tighten_domain`) follows their structure with one ulp of
-widening instead of directed rounding, so it is checked by the stated property (every solution in
-the interval stays) and by hand cases, not bit for bit. `splitLogic` has no CORALean counterpart.
+Served and compared bit for bit: `levelSet.tightenDomain` (`test_lean_level_set_tighten_domain`). For
+the inverse and the hyperbolic functions the oracle serves `syntaxTree.contract`
+(`SyntaxTree.contractFloat`), which CORA.cpp does not follow: where a node cannot take the value it is
+asked for, `SyntaxTree.backpropagationFloat` passes the empty interval on, and a sum with a wide
+operand or a square root makes a nonempty one of it. In a trial on 2781 random boxes this lost the
+answer "no solution" 546 times. It would be the same algorithm if the definition stopped at the
+empty interval. CORA.cpp's own pass (`priv_tighten_other`) does. `splitLogic` has no CORALean
+counterpart.
 
 | op (proposed) | CORALean definition | request fields | reply |
 |---|---|---|---|
-| `levelSet.tightenDomain` (sin, cos, tan) | `SyntaxTree.backpropagationFloat`, `funHanSinFloat`, `funHanCosFloat`, `funHanTanFloat` | `eq` (expression tree), `I` (interval) | the contracted interval, or none |
 | `specification.splitLogic` | none | the list of specifications | the two lists |
 
 ## Ellipsoids and constrained zonotopes (PR "oracle/sets-ellipsoid-conzono", part of #213)
@@ -1283,7 +1282,6 @@ interval is `{"lb","ub","lc","rc"}`. All definitions are under `src/CORALean/Spe
 | `fourValuedSignal.{at,indicator,uniformSignal,set,not,and_,or_,combine,findIntervals,fromKleeneSignal,toKleeneSignal,merge,conclusiveInterval,until}` | `FourValuedSignal.at`, `.indicator`, `.uniformSignal`, `.set`, `.not`, `.fromKleeneSignal`, `.eq` (`FourValuedSignal/Operations/Basic.lean`), `.and_`, `.or_`, `.combine`, `.findIntervals`, `.toKleeneSignal`, `.merge`, `.conclusiveInterval`, `.until`/`.untilFloat` (`<Name>.lean`) | as above, `ignore`, `mapInconclusiveTo` | `sig`, `intervals`, `interval`, `value` |
 | `finiteSignal.{mk,at,combine,cutoff,findIntervals,indicator,max,set,until}` | `FiniteSignal.mk` (`FiniteSignal/Operations/Mk.lean`), `.at`, `.combine`, `.cutoff`, `.findIntervals`, `.indicator`, `.max`, `.set?` (`<Name>.lean`), `.until?` (`Until.lean`, Boolean) and `.untilFloat` (`UntilFloat.lean`) | `time`, `value`, the interval, `dur`, the operation by name, `low`, `up` | `sig`, `intervals`, `value` |
 | `tentativeKleeneSignal.{emptySignal,observe,setInvalid,getInterval}` | `TentativeKleeneSignal.emptySignal`, `.setInvalid` (`TentativeKleeneSignal/Operations/Basic.lean`), `.observe`, `.getInterval`, `.toFourValued` (`<Name>.lean`) | `canBeTrue`, `canBeFalse`, the interval, `value` | `canBeTrue`, `canBeFalse` or `sig` |
-| `finiteKleeneSignalBuilder.{mk,setPossiblyTrue,setPossiblyFalse,kleeneSignal}` | `FiniteKleeneSignalBuilder.mk`, `.setPossiblyTrue`, `.setPossiblyFalse`, `.kleeneSignal` (`FiniteKleeneSignalBuilder/Operations/<Name>.lean`) | `dur`, the intervals marked true and false, in order | `sig` |
 | `atomicProposition.{containsLoc,evaluatePoint,canBeTrue,canBeFalse}` | `AtomicProposition.containsLoc` (`AtomicProposition/Operations/Basic.lean`), `.evaluatePoint`, `.canBeTrue`, `.canBeFalse` (`<Name>.lean`) | the set (zonotope, polytope), `dims`, `locs`, `x` or `S`, `loc` | `value` |
 
 ## The float primitives and the exponent algebra (PR "cert-batch3", part of #602)
@@ -1452,12 +1450,9 @@ closed time interval, so the request holds `inf` and `sup` and the reply the two
 closure), `polygon/hausdorffDist` (`Polygon/Real/Operations/HausdorffDist.lean`: the request holds two
 polygons or a polygon and points, the reply one number; CORA.cpp's `Polygon::hausdorff_distance`
 follows CORA's vertex rule, the definition is the exact distance, so the test compares by containment
-until the float definition exists), `zonoBundle/conPolyZono`
-(`Conversion/Float/Operations/ZonoBundle_to_ConPolyZono.lean`: the request holds the bundle, the
-reply the center, the generators, the exponents and the constraint of the conversion) and
-`zonoBundle/convHull_` (the same hull of two bundles). Their CORA.cpp tests are
-`test_stl_interval_stl_interval`, `test_polygon_hausdorff_distance`,
-`test_zono_bundle_con_poly_zono` and `test_zono_bundle_convex_hull`.
+until the float definition exists) and `zonoBundle/convHull_` (the same hull of two bundles). Their
+CORA.cpp tests are `test_stl_interval_stl_interval`, `test_polygon_hausdorff_distance` and
+`test_zono_bundle_convex_hull`.
 
 
 ## Enclosures of constrained polynomial zonotopes and zonotope bundles (PR "polyzono-port2", part of #621)
@@ -1499,7 +1494,7 @@ takes `sinRange` and `cosRange`, so that the `expr` ops agree with `Expr::enclos
 - `zonotope.zonotopeNorm`, `zonotopeNormAt`: lower bounds; CORA.cpp's `zonotope_norm` is the minimum of a linear program, and it
   has no norm at a given direction.
 - `atomicProposition.canBeTrue`: CORA.cpp's `is_intersecting` of two boxes carries the repository tolerance, so boxes one double
-  apart meet there and not in the op (its 'false' is the stricter one). `evaluatePoint` and `canBeFalse` are exact on boxes and
+  apart meet there and not in the op; the two are compared in a tolerance scope of 0. `evaluatePoint` and `canBeFalse` are exact on boxes and
   certified; under a tolerance scope `can_be_false` answers false for a set that leaves the box by up to the tolerance, which is
   no proof. Other set classes have no op.
 - `polytope.compact` `AtoAe` is bit for bit (`test_lean_polytope_maps`); the row `polytope/compact_` stays uncertified, the

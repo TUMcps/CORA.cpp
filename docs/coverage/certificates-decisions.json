@@ -2876,6 +2876,77 @@
     "dtype:requireNearestSolver"
    ],
    "limits": "a bound of a program is proven only where the exact check finds one; `meets` is the solver's answer"
+  },
+  "conPolyZono.ofConZonotope": {
+   "status": "proven",
+   "reason": "the handler runs `ConZonotope.conPolyZono`: every factor an identifier, the rows as constraints; the set holds the constrained zonotope",
+   "lean": [
+    "Float.ConZonotope.conPolyZono"
+   ],
+   "theorems": [
+    "Float.ConZonotope.conPolyZono_contains"
+   ]
+  },
+  "finiteKleeneSignalBuilder.finiteKleeneSignalBuilder": {
+   "status": "proven",
+   "reason": "the handler runs `FiniteKleeneSignalBuilder.mk?`: none for a negative duration, else the builder on which nothing is possible, on the reals the floats are read as (`mk?_mapTime`)",
+   "lean": [
+    "FiniteKleeneSignalBuilder.mk?"
+   ],
+   "theorems": [
+    "FiniteKleeneSignalBuilder.mk?_spec",
+    "FiniteKleeneSignalBuilder.mk?_mapTime"
+   ],
+   "flags": []
+  },
+  "levelSet.complement": {
+   "status": "proven",
+   "reason": "the handler runs `ExprLevelSet.complement`: the set is the complement of the one inequality; the request's constants are only checked to be finite at a guaranteed dtype",
+   "lean": [
+    "Float.ExprLevelSet.complement"
+   ],
+   "theorems": [
+    "Float.ExprLevelSet.complement_exact"
+   ],
+   "flags": [
+    "dtype:dops.guaranteed"
+   ]
+  },
+  "levelSet.lift": {
+   "status": "proven",
+   "reason": "the handler runs `ExprLevelSet.lift`: the points whose coordinates `dims` lie in the set; the request's constants are only checked to be finite at a guaranteed dtype",
+   "lean": [
+    "Float.ExprLevelSet.lift"
+   ],
+   "theorems": [
+    "Float.ExprLevelSet.lift_exact"
+   ],
+   "flags": [
+    "dtype:dops.guaranteed"
+   ]
+  },
+  "levelSet.splitEquality": {
+   "status": "proven",
+   "reason": "the handler runs `ExprLevelSet.splitEquality`: the two parts meet in the set; the request's constants are only checked to be finite at a guaranteed dtype",
+   "lean": [
+    "Float.ExprLevelSet.splitEquality"
+   ],
+   "theorems": [
+    "Float.ExprLevelSet.splitEquality_exact"
+   ],
+   "flags": [
+    "dtype:dops.guaranteed"
+   ]
+  },
+  "taylm.supportFunc": {
+   "status": "proven",
+   "reason": "the handler runs `Taylm.boundDot` in the direction, and in the opposite one for the lower bound: no point of the models lies above it",
+   "lean": [
+    "Float.Taylm.boundDot"
+   ],
+   "theorems": [
+    "Float.Taylm.boundDot_le"
+   ]
   }
  },
  "trivial": {
@@ -3213,7 +3284,12 @@
   "coracpp/neuralNetwork/conv_windows": "the windows of convolutions, in chains with ReLU between them; not those of a gather",
   "coracpp/expr/evalPoint": "points: a real power other than 1/2 and atanh are refused by CORALean and not compared; the ranges over boxes are not certified",
   "coracpp/neuralNetwork/zonotope_gradients": "networks of ReLUs; the gradient is the derivative away from the kinks of the lines: a bound at zero, a chord's slope (both ends of the line's error equal), a generator's entry passing through zero",
-  "coracpp/neuralNetwork/zono_line_jacobians": "the square's, sigmoid's and tanh's lines for l < u, away from |l| = |u|; the square's rounding margin has no derivative in the code; the other activations' lines are held (derivative 0), which no theorem covers"
+  "coracpp/neuralNetwork/zono_line_jacobians": "the square's, sigmoid's and tanh's lines for l < u, away from |l| = |u|; the square's rounding margin has no derivative in the code; the other activations' lines are held (derivative 0), which no theorem covers",
+  "specification/atomicProposition/canBeTrue": "a proposition on a box and a box of states, at the tolerance 0 (`ToleranceScope`); at the default one the answer is also true for boxes that are a rounding apart",
+  "contSet/zonoBundle/representsa_": "the type emptySet",
+  "contSet/contSet/and": "two intervals or two polytopes in halfspace form; the intersection of zonotopes is another algorithm than the oracle's",
+  "contSet/contSet/contains": "intervals in intervals; intervals and zonotopes in polytopes",
+  "contSet/contSet/plus": "two intervals or two zonotopes"
  },
  "rows": {
   "coracpp/global/linprog_simplex": "the solver only suggests: test_lean_linprog compares its answers (`linprogFloat`, no theorem); what is proven is linprog's check of them",
