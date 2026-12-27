@@ -42,6 +42,12 @@ Tensor priv_stack_columns(const Tensor &T) {
     return T.matrix_transpose().reshape(priv_replace_tail(T, 2, {T.size(-2) * T.size(-1), 1}));
 }
 
+Tensor priv_unstack_columns(const Tensor &T, int64_t rows) {
+    // 1. the columns one after the other are the rows of the transposed matrices
+    const int64_t cols = T.size(-1) / rows;
+    return T.reshape(priv_replace_tail(T, 1, {cols, rows})).matrix_transpose();
+}
+
 Tensor priv_stack_generators(const Tensor &Gs) {
     // 1. the number h of generators
     const int64_t h = Gs.size(-3);

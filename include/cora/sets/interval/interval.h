@@ -379,6 +379,9 @@ class Interval : public ContSet {
     /// bound is Error::out_of_domain.
     Interval log() const;
 
+    /// The matrix polytope of the corner matrices of an interval matrix: the same set. Not a batch.
+    Polytope mat_polytope() const;
+
     /// [A] [B] by the sum of the hulls of the corner products, and [A] M for a matrix of numbers
     /// (M [A] is linear_map). An interval is the column (n, 1);
     /// an interval B gives an interval.

@@ -9,6 +9,7 @@
 //
 // Syntax:
 //           Polytope P(V);
+//           Polytope A = Polytope::matrix(W);
 //           Polytope P(A, b);
 //           Polytope P(A, b, Ae, be);
 //           Polytope P = Polytope::equalities(Ae, be);
@@ -26,6 +27,7 @@
 //
 // Inputs:
 //           V - vertices (batch..., p, n), one per row, p = 0 for none; finite unless n = 1
+//           W - vertex matrices (batch..., p, r, c), finite
 //           A - inequality matrix (batch..., m, n)
 //           b - inequality offset (batch..., m)
 //           Ae - equality matrix (batch..., k, n)
@@ -43,6 +45,7 @@
 // Outputs:
 //           P - the polytope of the vertices V, or of the rows A x <= b and Ae x = be (no rows is
 //             R^n); the one of the other set; the empty set; R^n; the set {0}
+//           A - the matrix polytope of the vertex matrices W
 //
 // See also: empty, inf, constraints, conversions
 
@@ -65,6 +68,7 @@
 #include "cora/sets/cont_set/cont_set.h"
 #include "global/blocks.h"
 #include "global/format.h"
+#include "sets/zonotope/private/priv_stacking.h"
 
 #include <cmath>
 #include <cstddef>
@@ -217,6 +221,19 @@ std::pair<Tensor, Tensor> aux_inequality_block(const Tensor &Ae, const Tensor &b
             none ? be : zeros_block(Ae, 0, 1).squeeze(-1)};
 }
 
+/// Raises if the inputs of Polytope::matrix are wrong.
+void aux_check_inputs(const Tensor &W) {
+    if (!(W.defined() && W.ndim() >= 3 && W.size(-2) >= 1 && W.size(-1) >= 1)) {
+        CORA_FAIL(Error::wrong_input_in_constructor,
+                  "the vertex matrices must be (..., p, r, c) with r, c >= 1, got " +
+                      (W.defined() ? shape_text(W.shape()) : std::string("()")));
+    }
+    if (aux_has_nan(W) || aux_has_inf(W)) {
+        CORA_FAIL(Error::wrong_input_in_constructor,
+                  std::string("the vertex matrices have to be finite"));
+    }
+}
+
 /// Raises if the inputs of Polytope::equalities are wrong.
 void aux_check_inputs(const Tensor &Ae, const Tensor &be) {
     // the equalities are matrices over the same dimension
@@ -279,6 +296,22 @@ Polytope::Polytope(const Tensor &A, Tensor b)
     : Polytope(A, std::move(b),
                A.defined() && A.ndim() >= 2 ? zeros_block(A, 0, A.shape().back()) : Tensor(),
                A.defined() && A.ndim() >= 2 ? zeros_block(A, 0, 1).squeeze(-1) : Tensor()) {}
+
+Polytope Polytope::matrix(const Tensor &W) {
+    // check inputs
+    InputChecks checks;
+    if (checks.on()) {
+        aux_check_inputs(W);
+    }
+
+    // 1. the matrices stacked column by column, one vertex per row
+    Polytope P(priv_stack_columns(W).squeeze(-1));
+    // 2. the shape of the matrices
+    P.elem_rank_ = 2;
+    P.rows_ = W.size(-2);
+    // 3. the matrix polytope
+    return P;
+}
 
 // equalities only: an equality block without rows serves as the empty inequality block
 Polytope Polytope::equalities(Tensor Ae, Tensor be) {

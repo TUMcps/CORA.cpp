@@ -14,12 +14,15 @@
 //             max_order);
 //           mat_exp::ZonotopeExpmMixedResult R = mat_exp::expm_independent_mixed(Z,
 //             intermediate_order, max_order);
+//           mat_exp::PolytopeExpmMixedResult R = mat_exp::expm_independent_mixed(P,
+//             intermediate_order, max_order);
 //
 // Inputs:
 //           A - an interval matrix (..., n, n)
 //           Z - a matrix zonotope with center (batch..., n, n), a square set
 //           intermediate_order - where the first part ends, at least 1
 //           max_order - the order of the series, nonnegative
+//           P - a square matrix polytope, for its form (mat_exp/polytope)
 //
 // Outputs:
 //           R.enclosure - the first part: an interval matrix for A, a matrix zonotope for Z

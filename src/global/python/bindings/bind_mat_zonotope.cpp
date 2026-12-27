@@ -1,4 +1,4 @@
-// bind_mat_zonotope - the Python binding of mat zonotope
+// bind_mat_zonotope - the Python binding of the exponentials of matrix zonotopes and polytopes
 //
 // See also: bindings/bindings.h, bindings.cpp
 
@@ -13,6 +13,7 @@
 
 #include "cora/global/error.h"
 #include "cora/global/tensor/tensor.h"
+#include "cora/sets/polytope/polytope.h"
 #include "cora/sets/zonotope/zonotope.h"
 #include "global/python/bindings/bindings.h"
 
@@ -101,8 +102,8 @@ void bind_mat_zonotope(py::module_ &parent) {
 
     m.def("dependent_terms", static_cast<ZonotopePair>(&mat_exp::dependent_terms), py::arg("A"),
           py::arg("r"), docs::dependent_terms_Zonotope_double);
-    m.def("matrix_power", &mat_exp::matrix_power, py::arg("A"), py::arg("exponent"),
-          docs::matrix_power);
+    m.def("matrix_power", py::overload_cast<const Zonotope &, int64_t>(&mat_exp::matrix_power),
+          py::arg("A"), py::arg("exponent"), docs::matrix_power_Zonotope_int64t);
     m.def("powers", &aux_powers, py::arg("A"), py::arg("max_order"),
           py::arg("initial_order") = py::none(), py::arg("initial_power") = py::none(),
           docs::powers_Zonotope_int64t_int64t_Zonotope);
@@ -121,6 +122,27 @@ void bind_mat_zonotope(py::module_ &parent) {
           docs::expm_independent_mixed_Zonotope_int64t_int64t);
     m.def("expm_one_param", &aux_expm_one_param, py::arg("A"), py::arg("r"), py::arg("max_order"),
           py::arg("u_trans") = py::none(), docs::expm_one_param);
+
+
+    // Matrix polytopes ----------------------------------------------------------------------------
+
+    using mat_exp::PolytopeExpmMixedResult;
+    py::class_<PolytopeExpmMixedResult>(m, "PolytopeExpmMixedResult", docs::PolytopeExpmMixedResult)
+        .def_readonly("enclosure", &PolytopeExpmMixedResult::enclosure,
+                      docs::PolytopeExpmMixedResult_enclosure)
+        .def_readonly("remainder", &PolytopeExpmMixedResult::remainder,
+                      docs::PolytopeExpmMixedResult_remainder);
+    m.def("matrix_power", py::overload_cast<const Polytope &, int64_t>(&mat_exp::matrix_power),
+          py::arg("A"), py::arg("exponent"), docs::matrix_power_Polytope_int64t);
+    m.def("expm", py::overload_cast<const Polytope &, int64_t>(&mat_exp::expm), py::arg("A"),
+          py::arg("max_order") = 10, docs::expm_Polytope_int64t);
+    m.def("expm_independent",
+          py::overload_cast<const Polytope &, int64_t>(&mat_exp::expm_independent), py::arg("A"),
+          py::arg("max_order"), docs::expm_independent_Polytope_int64t);
+    using PolytopeMixed = PolytopeExpmMixedResult (*)(const Polytope &, int64_t, int64_t);
+    m.def("expm_independent_mixed", static_cast<PolytopeMixed>(&mat_exp::expm_independent_mixed),
+          py::arg("A"), py::arg("intermediate_order"), py::arg("max_order"),
+          docs::expm_independent_mixed_Polytope_int64t_int64t);
 }
 
 // NOLINTEND(backend,clones)

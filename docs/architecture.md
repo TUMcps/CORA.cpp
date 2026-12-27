@@ -375,6 +375,9 @@ factories.
   containment, volume, norm and `representsa` are the zonotope's operations, which dispatch on
   the element rank. `matmul`, `transpose`, `stacked` (CORA's `matZonotope.zonotope`, the matrices
   stacked column by column), `vertex_matrices` and `from_interval_matrix` are `Zonotope` methods.
+- A matrix polytope has none either: `Polytope::matrix` holds the vertex matrices stacked column by column, so
+  every operation of a polytope acts on the stacked set; `linear_map`, `matmul`, `plus`, `compact("V")` and
+  `interval_matrix` are the matrix operations (`linear_sys/mat_exp` for powers and the exponential).
 - The exponential family (`expm`, `expm_independent`, `expm_mixed`, `dependent_terms`,
   `exponential_remainder`, `powers` and CORA's other algorithms) is free functions of
   `cora::dynamics::mat_exp` on an `Interval`. Their matrix-zonotope overloads (`expm_one_param`,

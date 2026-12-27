@@ -7170,12 +7170,16 @@
    "status": "proven",
    "note": "the handler runs `Float.Interval.matPolytope`; `Float.Interval.matPolytope_contains` states what a sound result is",
    "tests": [
-    "tests/global/oracle/test_lean_interval_matrix_vertices.cpp"
+    "tests/global/oracle/test_lean_interval_matrix_vertices.cpp",
+    "tests/global/oracle/test_lean_matrix_polytope.cpp"
    ],
    "rows": [
     "contSet/contSet/vertices",
     "contSet/contSet/vertices_",
-    "others/intervalMatrix/vertices"
+    "others/intervalMatrix/matPolytope",
+    "others/intervalMatrix/vertices",
+    "others/matPolytope/simplePlus",
+    "others/matZonotope/matPolytope"
    ]
   },
   "intervalMatrix.volume": {
@@ -9545,11 +9549,15 @@
    "status": "proven",
    "note": "the handler runs `Float.Zonotope.matPolytope`; `Float.Zonotope.matPolytope_contains` states what a sound result is",
    "tests": [
-    "tests/global/oracle/test_lean_mat_zonotope_vertices.cpp"
+    "tests/global/oracle/test_lean_mat_zonotope_vertices.cpp",
+    "tests/global/oracle/test_lean_matrix_polytope.cpp"
    ],
    "rows": [
     "contSet/contSet/vertices",
     "contSet/contSet/vertices_",
+    "others/intervalMatrix/matPolytope",
+    "others/matPolytope/simplePlus",
+    "others/matZonotope/matPolytope",
     "others/matZonotope/vertices"
    ]
   },
@@ -14456,11 +14464,16 @@
    "status": "proven",
    "tests": [
     "tests/global/oracle/test_lean_cont_set.cpp",
+    "tests/global/oracle/test_lean_matrix_polytope.cpp",
     "tests/global/oracle/test_lean_polytope.cpp"
    ],
    "rows": [
     "contSet/contSet/interval",
-    "contSet/polytope/interval"
+    "contSet/polytope/interval",
+    "others/intervalMatrix/matPolytope",
+    "others/matPolytope/intervalMatrix",
+    "others/matPolytope/simplePlus",
+    "others/matZonotope/matPolytope"
    ]
   },
   "polytope.isBounded": {
@@ -14685,11 +14698,15 @@
    "status": "proven",
    "tests": [
     "tests/global/oracle/test_lean_cont_set.cpp",
+    "tests/global/oracle/test_lean_matrix_polytope.cpp",
     "tests/global/oracle/test_lean_polytope_maps.cpp"
    ],
    "rows": [
     "contSet/contSet/mtimes",
-    "contSet/polytope/mtimes"
+    "contSet/polytope/mtimes",
+    "others/intervalMatrix/matPolytope",
+    "others/matPolytope/simplePlus",
+    "others/matZonotope/matPolytope"
    ]
   },
   "polytope.normalizeConstraints": {
@@ -14788,10 +14805,15 @@
    ],
    "status": "proven",
    "tests": [
+    "tests/global/oracle/test_lean_matrix_polytope.cpp",
     "tests/global/oracle/test_lean_polytope_maps.cpp"
    ],
    "rows": [
-    "contSet/polytope/plus"
+    "contSet/polytope/plus",
+    "others/intervalMatrix/matPolytope",
+    "others/matPolytope/plus",
+    "others/matPolytope/simplePlus",
+    "others/matZonotope/matPolytope"
    ]
   },
   "polytope.polyZonotope": {
@@ -25159,6 +25181,60 @@
     "others/matZonotope/vertices": {
      "ops": [
       "matZonotope.vertices"
+     ],
+     "certified": true
+    }
+   }
+  },
+  "tests/global/oracle/test_lean_matrix_polytope.cpp": {
+   "ops": [
+    "intervalMatrix.vertices",
+    "matZonotope.vertices",
+    "polytope.interval",
+    "polytope.mtimes",
+    "polytope.plus"
+   ],
+   "certified": true,
+   "rows": {
+    "others/intervalMatrix/matPolytope": {
+     "ops": [
+      "intervalMatrix.vertices",
+      "matZonotope.vertices",
+      "polytope.interval",
+      "polytope.mtimes",
+      "polytope.plus"
+     ],
+     "certified": true
+    },
+    "others/matPolytope/intervalMatrix": {
+     "ops": [
+      "polytope.interval"
+     ],
+     "certified": true
+    },
+    "others/matPolytope/plus": {
+     "ops": [
+      "polytope.plus"
+     ],
+     "certified": true
+    },
+    "others/matPolytope/simplePlus": {
+     "ops": [
+      "intervalMatrix.vertices",
+      "matZonotope.vertices",
+      "polytope.interval",
+      "polytope.mtimes",
+      "polytope.plus"
+     ],
+     "certified": true
+    },
+    "others/matZonotope/matPolytope": {
+     "ops": [
+      "intervalMatrix.vertices",
+      "matZonotope.vertices",
+      "polytope.interval",
+      "polytope.mtimes",
+      "polytope.plus"
      ],
      "certified": true
     }

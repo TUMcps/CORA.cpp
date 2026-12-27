@@ -330,7 +330,8 @@ void bind_interval(py::module_ &m) {
 
     // Operations ----------------------------------------------------------------------------------
 
-    cls.def("abs", &Interval::abs, docs::Interval_abs)
+    cls.def("mat_polytope", &Interval::mat_polytope, docs::Interval_mat_polytope)
+        .def("abs", &Interval::abs, docs::Interval_abs)
         .def("__abs__", &Interval::abs)
         .def("acos", &Interval::acos, docs::Interval_acos)
         .def("acosh", &Interval::acosh, docs::Interval_acosh)

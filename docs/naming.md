@@ -90,6 +90,7 @@ changed, and the reasons are listed below.
 | `contDynamics` | `Dynamics`, with `ContDynamics` (continuous time) and `DiscDynamics` (discrete time) | `cora.dynamics.Dynamics`, `ContDynamics`, `DiscDynamics` |
 | `zonotope(c, G)` | `Zonotope(c, G.T)`: one generator per row | `cora.sets.Zonotope(c, G.T)` |
 | `matZonotope(C, G)` | `Zonotope::matrix(C, G)`, G (h, rows, cols) | `cora.sets.Zonotope.matrix(C, G)` |
+| `matPolytope(V)`, `V` (rows, cols, p) | `Polytope::matrix(V)`, `V` (p, rows, cols); `vertex_matrices`, `stacked` (CORA's `polytope(matP)`) | `cora.sets.Polytope.matrix(V)` |
 | `M * Z` | `M * Z`, `matmul(M, Z)` | `M @ Z` (`*` is for numbers) |
 | `interval(inf, sup)` | `Interval(inf, sup)` | `cora.sets.Interval(inf, sup)` |
 | `fullspace(n)`, `fullspace.Inf(n)` | `Fullspace(n)`, `Fullspace::inf(n)` | `cora.sets.Fullspace(n)`, `cora.sets.Fullspace.inf(n)` |

@@ -42,6 +42,9 @@ Shape priv_replace_tail(const Tensor &t, int k, std::initializer_list<int64_t> t
 
 Tensor priv_stack_columns(const Tensor &T);
 
+/// The vectors T (..., r c) as matrices (..., r, c), read column by column.
+Tensor priv_unstack_columns(const Tensor &T, int64_t rows);
+
 Tensor priv_stack_generators(const Tensor &Gs);
 
 Tensor priv_join(const Tensor &A, const Tensor &B);

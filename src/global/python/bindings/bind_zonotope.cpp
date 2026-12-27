@@ -471,6 +471,7 @@ void bind_zonotope(py::module_ &m) {
              docs::Zonotope_linear_combination)
         .def("linear_map", &aux_linear_map, py::arg("M"), docs::Zonotope_linear_map_Tensor)
         .def("mat_zonotope", &Zonotope::mat_zonotope, docs::Zonotope_mat_zonotope)
+        .def("mat_polytope", &Zonotope::mat_polytope, docs::Zonotope_mat_polytope)
         .def("mink_diff", &aux_mink_diff, py::arg("S2"), py::arg("method") = py::none(),
              docs::Zonotope_mink_diff_Zonotope_string)
         .def("minnorm", &aux_minnorm, docs::Zonotope_minnorm)

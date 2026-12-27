@@ -99,6 +99,23 @@ auto aux_cart_prod(const Polytope &P, const py::object &S) {
     return P.cart_prod(point_of(S, "the point"));
 }
 
+/// Polytope `elem_shape` for Python.
+auto aux_elem_shape(const Polytope &P) {
+    const Shape shape = P.elem_shape();
+    return std::vector<int64_t>(shape.begin(), shape.end());
+}
+
+/// Polytope `vertex_matrices` for Python.
+auto aux_vertex_matrices(const Polytope &P) { return matrix(P.vertex_matrices()); }
+
+/// Polytope `matrix` for Python.
+auto aux_matrix(const Array &W) { return Polytope::matrix(tensor_of(W, "the vertex matrices")); }
+
+/// Polytope `matmul_right` for Python.
+auto aux_matmul_right(const Polytope &P, const Array &N) {
+    return P.matmul_right(tensor_of(N, "the matrix"));
+}
+
 /// Polytope `compact` for Python.
 auto aux_compact(const Polytope &P, const std::optional<std::string> &method, Tol tol) {
     return P.compact(method.value_or("all"), tol);
@@ -266,7 +283,8 @@ void bind_polytope(py::module_ &m) {
         .def(py::init<const PolyZonotope &>(), py::arg("pZ"), docs::Polytope_Polytope_PolyZonotope)
         .def(py::init(&aux_from_constraints), py::arg("A"), py::arg("b") = py::none(),
              py::arg("Ae") = py::none(), py::arg("be") = py::none(),
-             docs::Polytope_Polytope_Tensor_Tensor_Tensor_Tensor);
+             docs::Polytope_Polytope_Tensor_Tensor_Tensor_Tensor)
+        .def_static("matrix", &aux_matrix, py::arg("vertex_matrices"), docs::Polytope_matrix);
 
 
     // Basic ---------------------------------------------------------------------------------------
@@ -280,7 +298,8 @@ void bind_polytope(py::module_ &m) {
         .def_property_readonly(
             "Ae", [](const Polytope &P) { return matrix(P.Ae()); }, docs::Polytope_Ae)
         .def_property_readonly(
-            "be", [](const Polytope &P) { return values(P.be()); }, docs::Polytope_be);
+            "be", [](const Polytope &P) { return values(P.be()); }, docs::Polytope_be)
+        .def_property_readonly("elem_rank", &Polytope::elem_rank, docs::Polytope_elem_rank);
 
 
     // Conversions ---------------------------------------------------------------------------------
@@ -298,7 +317,15 @@ void bind_polytope(py::module_ &m) {
 
     // Operations ----------------------------------------------------------------------------------
 
-    cls.def("box", &Polytope::box, docs::Polytope_box)
+    cls.def("vertex_matrices", &aux_vertex_matrices, docs::Polytope_vertex_matrices)
+        .def("stacked", &Polytope::stacked, docs::Polytope_stacked)
+        .def("matmul", &Polytope::matmul, py::arg("Q"), docs::Polytope_matmul)
+        .def("matmul_right", &aux_matmul_right, py::arg("N"), docs::Polytope_matmul_right)
+        .def("interval_matrix", &Polytope::interval_matrix, docs::Polytope_interval_matrix)
+        .def("mat_zonotope", &Polytope::mat_zonotope, docs::Polytope_mat_zonotope)
+        .def("mat_polytope", &Polytope::mat_polytope, docs::Polytope_mat_polytope)
+        .def_property_readonly("elem_shape", &aux_elem_shape, docs::Polytope_elem_shape)
+        .def("box", &Polytope::box, docs::Polytope_box)
         .def("cart_prod", &aux_cart_prod, py::arg("S"), docs::Polytope_cart_prod_Polytope)
         .def(
             "center_by",

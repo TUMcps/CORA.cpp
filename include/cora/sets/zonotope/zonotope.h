@@ -414,6 +414,9 @@ class Zonotope : public ContSet {
     /// [M] * Z for an interval matrix (an Interval with (..., n, n) bounds): an enclosure.
     Zonotope linear_map(const Interval &M) const;
 
+    /// The matrix polytope of the corner matrices of a matrix zonotope: the same set. Not a batch.
+    Polytope mat_polytope() const;
+
     /// The same set as a matrix zonotope of n x 1 matrices.
     Zonotope mat_zonotope() const;
 

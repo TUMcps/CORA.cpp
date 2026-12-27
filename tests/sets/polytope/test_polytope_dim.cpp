@@ -41,6 +41,7 @@ void dimensions(const std::string &b) {
 
 int main() {
     test::for_each_backend(dimensions);
+    check(test::raises([] { test::square_v().dim(3); }, Error::wrong_value), "dim: rc");
     // with the checks off
     ChecksScope off(false);
     check(test::square_v().dim() == 2, "dim: the same with the checks off");

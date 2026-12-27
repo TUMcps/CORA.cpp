@@ -7,10 +7,12 @@
 //
 // Syntax:
 //           Zonotope P = mat_exp::matrix_power(A, k);
+//           Polytope Q = mat_exp::matrix_power(P, k);
 //
 // Inputs:
 //           A - a matrix zonotope with center (batch..., n, n), a square set
 //           k - the exponent, a nonnegative integer
+//           P - a square matrix polytope, for its form (mat_exp/polytope)
 //
 // Outputs:
 //           P - the power as a matrix zonotope

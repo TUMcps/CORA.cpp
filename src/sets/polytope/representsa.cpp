@@ -47,6 +47,7 @@
 
 // CORA authors: Viktor Kotsev, Mark Wetzlinger, Adrian Kulmburg
 // CORA: contSet/@polytope/representsa_.m
+// CORA: matrixSet/@matPolytope/isempty.m
 // CORA: contSet/@polytope/isemptyobject.m
 // CORA: contSet/@contSet/representsa_emptyObject.m
 

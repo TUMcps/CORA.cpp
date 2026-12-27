@@ -117,11 +117,43 @@ py::object aux_polytope_sum(const Polytope &A, const py::object &o) {
     if (py::isinstance<Interval>(o)) {
         return py::cast(A.plus(py::cast<Interval>(o)));
     }
+    // a matrix polytope is shifted by a matrix or a number
+    if (A.elem_rank() == 2) {
+        if (is_number(o)) {
+            const Tensor W = A.vertex_matrices();
+            return py::cast(A.plus(W.full_like({1, 1}, py::cast<double>(o))));
+        }
+        const std::optional<Tensor> M = as_tensor(o);
+        return M ? py::cast(A.plus(*M)) : not_implemented();
+    }
     // a point (..., n) as it is, a number on every coordinate
     if (const auto v = aux_shift_of(o, A.dim(), "the point")) {
         return py::cast(A.plus(*v));
     }
     return not_implemented();
+}
+
+/// The operator `__matmul__` of Polytope.
+py::object aux_polytope_matmul(const Polytope &A, const py::object &o) {
+    if (A.elem_rank() == 2 && py::isinstance<Polytope>(o)) {
+        return py::cast(A.matmul(py::cast<Polytope>(o)));
+    }
+    // of a matrix polytope X @ M, of a polytope of vectors x @ M for every point x
+    if (const std::optional<Tensor> M = as_tensor(o)) {
+        if (A.elem_rank() == 2) {
+            return py::cast(A.matmul_right(M->ndim() == 1 ? M->expand_dims(-1) : *M));
+        }
+        return py::cast(M->ndim() == 1 ? M->expand_dims(-2) * A : M->matrix_transpose() * A);
+    }
+    return not_implemented();
+}
+
+/// A polytope times a number: a matrix polytope scales its vertex matrices.
+py::object aux_polytope_scaled(const Polytope &A, double s) {
+    if (A.elem_rank() == 2) {
+        return py::cast(Polytope::matrix(A.vertex_matrices() * s));
+    }
+    return aux_scaled<Polytope>(A, s);
 }
 
 /// The `polygon_sum` of the operators.
@@ -437,7 +469,8 @@ void bind_operators(py::module_ &m) {
     aux_method(P, "__sub__", aux_polytope_sub);
     bind_products<Polytope>(
         P, "Polytope", [](const Polytope &A, const Tensor &M) { return py::cast(M * A); },
-        aux_scaled<Polytope>);
+        aux_polytope_scaled);
+    aux_method(P, "__matmul__", &aux_polytope_matmul);
 
 
     // Polygon -------------------------------------------------------------------------------------

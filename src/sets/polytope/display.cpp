@@ -27,6 +27,8 @@
 // CORA authors: Viktor Kotsev, Mark Wetzlinger, Tobias Ladner
 // CORA: contSet/@polytope/display.m
 // CORA: contSet/@polytope/getPrintSetInfo.m
+// CORA: matrixSet/@matPolytope/display.m
+// CORA: matrixSet/@matPolytope/getPrintSetInfo.m
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
@@ -35,6 +37,7 @@
 
 #include <cstdint>
 #include <string>
+#include <vector>
 
 namespace cora::sets {
 
@@ -47,7 +50,18 @@ Record Polytope::record_impl() const {
     const std::string matlab = A_.defined()    ? A_.ndim() > 2 ? "" : "polytope"
                                : V_.ndim() > 2 ? ""
                                                : "polytope";
-    // 2. a polytope of vertices: the vertices, as columns in MATLAB
+    // 2. a matrix polytope: its vertex matrices
+    if (elem_rank_ == 2) {
+        const Tensor W = vertex_matrices();
+        const std::vector<int64_t> shape = W.shape();
+        return Record{.type = "Polytope",
+                      .summary = dims_text({shape.end() - 2, shape.end()}) + " matrices, " +
+                                 counted(V_.size(-2), "vertex", "vertices") + batch_text(shape, 3),
+                      .fields = {{"V", W, RecordField::positional}},
+                      .factory = "matrix",
+                      .variable = "P"};
+    }
+    // 3. a polytope of vertices: the vertices, as columns in MATLAB
     if (!A_.defined()) {
         return Record{.type = "Polytope",
                       .summary = dimension + ", " + counted(V_.size(-2), "vertex", "vertices") +
@@ -56,7 +70,7 @@ Record Polytope::record_impl() const {
                       .matlab = matlab,
                       .variable = "P"};
     }
-    // 3. result: the inequalities, the equalities if any
+    // 4. result: the inequalities, the equalities if any
     const int64_t k = Ae_.defined() && Ae_.ndim() >= 2 ? Ae_.size(-2) : 0;
     return Record{.type = "Polytope",
                   .summary = dimension + ", " + counted(A_.size(-2), "inequality", "inequalities") +

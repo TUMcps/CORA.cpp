@@ -182,6 +182,17 @@ bool priv_in_hull(const Rows &points, const Row &x) {
     return !linprog_checked() || aux_proved(points, x, r.x);
 }
 
+Tensor priv_flatten_pairs(const Tensor &pairs) {
+    // 1. the axes of the two vertex counts become one
+    std::vector<int64_t> shape = pairs.shape();
+    const std::size_t at = shape.size() - 4;
+    // 2. their product, the second axis gone
+    shape[at] *= shape[at + 1];
+    shape.erase(shape.begin() + static_cast<std::ptrdiff_t>(at) + 1);
+    // 3. the list of pairs
+    return pairs.reshape(shape);
+}
+
 std::vector<int64_t> priv_extreme_points(const Rows &points) {
     // 1. the number of points, and which are kept
     const std::size_t count = points.size();
