@@ -232,6 +232,12 @@ auto aux_cont_set_support_function_range(const ContSet &S, const py::object &d) 
     return S.support_function_range(point_of(d, "the direction"));
 }
 
+/// ContSet `representsa_as` for Python: None if the set is not of the kind.
+py::object aux_cont_set_representsa_as(const ContSet &S, const std::string &type, Tol tol) {
+    const std::optional<Set> out = S.representsa_as(type, tol);
+    return out ? object_of(*out) : py::none();
+}
+
 /// ContSet `rand_point` for Python.
 auto aux_cont_set_rand_point(const ContSet &S, int64_t num_samples, const std::string &type,
                              std::optional<std::reference_wrapper<cora::Rng>> rng) {
@@ -443,6 +449,8 @@ void bind_cont_set(py::module_ &m) {
              docs::ContSet_volume)
         .def("representsa", &ContSet::representsa, py::arg("type"), py::arg("tol") = py::none(),
              docs::ContSet_representsa)
+        .def("representsa_as", &aux_cont_set_representsa_as, py::arg("type"),
+             py::arg("tol") = py::none(), docs::ContSet_representsa_as)
         .def("boundary_point", &aux_cont_set_boundary_point, py::arg("dir"),
              py::arg("start") = py::none(), docs::ContSet_boundary_point)
         .def("is_full_dim", &ContSet::is_full_dim, py::arg("tol") = py::none(),

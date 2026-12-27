@@ -194,6 +194,10 @@ class ContSet {
     /// "interval", "zonotope", "polytope", ...: those the class knows); Error::noops for a class
     /// without it.
     bool representsa(const std::string &type, Tol tol = std::nullopt) const;
+    /// The set as a set of the kind `type`, if representsa(type, tol) holds, else none. The origin
+    /// and a point are the interval [p, p], a parallelotope is a Zonotope, a halfspace and a
+    /// (constrained) hyperplane a Polytope; Error::not_supported if no conversion exists.
+    std::optional<Set> representsa_as(const std::string &type, Tol tol = std::nullopt) const;
 
     /// The point where the ray from `start` in the direction dir leaves the set (the start
     /// defaults to the center; it must lie in the set). dir is a nonzero vector (n); the empty set
