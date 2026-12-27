@@ -70,6 +70,16 @@ auto aux_enclose_points(const py::object &points) {
     return Polygon::enclose_points(matrix_of(points, "the points"));
 }
 
+/// Polygon `quad_map` for Python.
+auto aux_quad_map(const Polygon &pgon, const py::list &Q) {
+    return pgon.quad_map(matrix_list_of(Q));
+}
+
+/// Polygon `quad_map` for Python.
+auto aux_quad_map_mixed(const Polygon &pgon, const Polygon &S, const py::list &Q) {
+    return pgon.quad_map(S, matrix_list_of(Q));
+}
+
 /// Polygon `hausdorff_distance` for Python: to a polygon or to points.
 auto aux_hausdorff_distance(const Polygon &pgon, const py::object &S) {
     if (py::isinstance<Polygon>(S)) {
@@ -122,6 +132,7 @@ void bind_polygon(py::module_ &m) {
         .def_static("generate_random", &Polygon::generate_random, py::arg("rng"),
                     py::arg("nr_points") = 100, docs::Polygon_generate_random)
         .def("get_regions", &Polygon::get_regions, docs::Polygon_get_regions)
+        .def("get_holes", &Polygon::get_holes, docs::Polygon_get_holes)
         .def("hausdorff_distance", &aux_hausdorff_distance, py::arg("S"),
              docs::Polygon_hausdorff_distance_Polygon)
         .def("intersect", &Polygon::intersect, py::arg("S"), docs::Polygon_intersect)
@@ -133,6 +144,9 @@ void bind_polygon(py::module_ &m) {
         .def("linear_combination", &Polygon::linear_combination, py::arg("S"),
              docs::Polygon_linear_combination)
         .def("plus", &aux_plus, py::arg("S"), docs::Polygon_plus_Polygon)
+        .def("quad_map", &aux_quad_map, py::arg("Q"), docs::Polygon_quad_map_vectorTensor)
+        .def("quad_map", &aux_quad_map_mixed, py::arg("S"), py::arg("Q"),
+             docs::Polygon_quad_map_Polygon_vectorTensor)
         .def("remove_collinear_points", &Polygon::remove_collinear_points, py::arg("tol") = 0.0,
              docs::Polygon_remove_collinear_points)
         .def("representsa", &Polygon::representsa, py::arg("type"), py::arg("tol") = py::none(),

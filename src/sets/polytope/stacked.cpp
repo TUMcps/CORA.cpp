@@ -1,7 +1,8 @@
 // stacked - a matrix polytope as the polytope of its stacked matrices
 //
 // Every vertex matrix column by column, as one vector of dimension r c: the set is the same, so
-// plot(fig, A) and the operations of a polytope act on these vectors. Exact.
+// plot(fig, A) and the operations of a polytope act on these vectors, among them representsa and
+// representsa_as of the matrix polytope. Exact.
 //
 // Syntax:
 //           P = A.stacked();
@@ -22,6 +23,7 @@
 // CORA authors: Matthias Althoff, Tobias Ladner
 // CORA: matrixSet/@matPolytope/polytope.m
 // CORA: matrixSet/@matPolytope/plot.m
+// CORA: matrixSet/@matPolytope/representsa.m
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 

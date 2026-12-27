@@ -10,6 +10,7 @@
 // CORA authors: Matthias Althoff, Tobias Ladner
 // CORA: matrixSet/@matPolytope/polytope.m
 // CORA: matrixSet/@matPolytope/plot.m
+// CORA: matrixSet/@matPolytope/representsa.m
 // PROPERTY: matrixSet/@matPolytope/polytope.m
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
@@ -74,6 +75,14 @@ void aux_plot() {
           "the plot of the stacked set");
 }
 
+/// representsa of the matrix polytope is that of its stacked entries, with the converted set.
+void aux_representsa() {
+    check(!aux_example().stacked().representsa("point"), "two matrices are not a point");
+    const Polytope one = Polytope::matrix(Tensor::from_data({1, 2, 0, 1}, Shape{1, 2, 2}));
+    check(one.stacked().representsa("point"), "one matrix is a point");
+    check(one.stacked().representsa_as("point").has_value(), "the point as a set");
+}
+
 } // namespace
 
 
@@ -83,6 +92,7 @@ int main() {
     test::for_each_backend([](const std::string &) {
         aux_columns();
         aux_plot();
+        aux_representsa();
     });
     ChecksScope off(false);
     check(aux_example().stacked().dim() == 4, "the same with the checks off");

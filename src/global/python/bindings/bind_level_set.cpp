@@ -65,6 +65,23 @@ auto aux_from_expressions(const std::vector<Expr> &eq, int64_t n,
     return LevelSet(eq, n, std::move(o));
 }
 
+/// LevelSet `enclose_points` for Python.
+auto aux_enclose_points(const py::object &points, const std::string &method, int order) {
+    return LevelSet::enclose_points(tensor_of(points, "the points"), method, order);
+}
+
+/// LevelSet `generate_random` for Python.
+auto aux_generate_random(cora::Rng &rng, std::optional<int64_t> n,
+                         std::optional<int64_t> nr_equations, const std::vector<std::string> &ops,
+                         int max_exponent) {
+    std::vector<CompOp> o;
+    o.reserve(ops.size());
+    for (const std::string &s : ops) {
+        o.push_back(comp_op_of(s));
+    }
+    return LevelSet::generate_random(rng, n, nr_equations, o, max_exponent);
+}
+
 /// A LevelSet from Python arguments.
 auto aux_from_expression(const Expr &eq, int64_t n, const std::string &op) {
     return LevelSet(eq, n, comp_op_of(op));
@@ -133,6 +150,13 @@ void bind_level_set(py::module_ &m) {
     // Operations ----------------------------------------------------------------------------------
 
     cls.def("complement", &LevelSet::complement, docs::LevelSet_complement)
+        .def_static("enclose_points", &aux_enclose_points, py::arg("points"),
+                    py::arg("method") = "multiple", py::arg("order") = 4,
+                    docs::LevelSet_enclose_points)
+        .def_static("generate_random", &aux_generate_random, py::arg("rng"),
+                    py::arg("n") = py::none(), py::arg("nr_equations") = py::none(),
+                    py::arg("ops") = std::vector<std::string>{"<=", "<"},
+                    py::arg("max_exponent") = 3, docs::LevelSet_generate_random)
         .def("isequal", &LevelSet::isequal, py::arg("other"), py::arg("tol") = py::none(),
              docs::LevelSet_isequal)
         .def("contains", &aux_contains, py::arg("S"), py::arg("method") = "exact",

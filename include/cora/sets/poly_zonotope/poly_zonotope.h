@@ -121,6 +121,7 @@ struct Verbatim {};
 class ConPolyZono;
 class ConZonotope;
 class Capsule;
+class LevelSet;
 class Taylm;
 class Ellipsoid;
 class ZonoBundle;
@@ -194,8 +195,8 @@ class PolyZonotope : public ContSet {
     /// The set of a constrained zonotope: ConZonotope::poly_zonotope.
     explicit PolyZonotope(const ConZonotope &cz);
 
-    /// Refused with Error::not_supported: the conversion needs a Taylor model.
-    explicit PolyZonotope(const Capsule &);
+    /// The set of a capsule: Capsule::poly_zonotope.
+    explicit PolyZonotope(const Capsule &C);
 
     /// The polynomial zonotope of an ellipsoid, which holds it: Ellipsoid::poly_zonotope.
     explicit PolyZonotope(const Ellipsoid &E);
@@ -215,6 +216,10 @@ class PolyZonotope : public ContSet {
     /// An ellipsoid that contains the set: the shape of the interval enclosure in the principal
     /// axes, scaled by an upper bound of the quadratic form by the method (default "bernstein").
     Ellipsoid ellipsoid(const std::string &method = "bernstein") const;
+
+    /// A level set that contains this set, of polynomials of degree at most order, see
+    /// level_set.cpp.
+    LevelSet level_set(int order = 2) const;
 
     /// A polytope that contains the set: the hull of the images of the corners of the factors,
     /// the generators of exponent >= 2 enclosed by a zonotope first.
@@ -530,6 +535,7 @@ class PolyZonotope : public ContSet {
     Set linear_map_impl(const Tensor &M) const override;
     Tensor support_function_impl(const Tensor &d) const override;
     Interval interval_impl() const override;
+    Tensor volume_impl(const std::string &method, int order) const override;
     Tensor rand_point_impl(int64_t num_samples, Rng &rng) const override;
     Tensor rand_point_type_impl(int64_t num_samples, const std::string &type,
                                 Rng &rng) const override;

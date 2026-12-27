@@ -376,6 +376,8 @@ void bind_con_zonotope(py::module_ &m) {
              docs::ConZonotope_representsa)
         .def("rescale", &ConZonotope::rescale, py::arg("method") = "exact",
              docs::ConZonotope_rescale)
+        .def("reduce_constraints", &ConZonotope::reduce_constraints, py::arg("nr_con") = py::none(),
+             docs::ConZonotope_reduce_constraints)
         .def("split", py::overload_cast<>(&ConZonotope::split, py::const_),
              docs::ConZonotope_split_none)
         .def("split", py::overload_cast<int64_t>(&ConZonotope::split, py::const_), py::arg("N"),

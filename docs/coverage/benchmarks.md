@@ -61,7 +61,7 @@ The kinds, with their reasons (`coracpp-algorithms.json`, "excluded"):
 | BRKDC01 | 43 | 27 | 6 | 9 | 1 | 0 | 0 | 23 | 5 | 14/15 |
 | BRKNC01 | 60 | 31 | 8 | 20 | 1 | 0 | 0 | 30 | 11 | 16/19 |
 | BRKNC01-sampled | 45 | 28 | 7 | 9 | 1 | 0 | 0 | 24 | 5 | 15/16 |
-| BRKNP01 | 78 | 49 | 9 | 18 | 2 | 0 | 0 | 29 | 11 | 34/38 |
+| BRKNP01 | 78 | 49 | 9 | 19 | 1 | 0 | 0 | 29 | 11 | 34/38 |
 | BRKNP01-sampled | 60 | 43 | 7 | 9 | 1 | 0 | 0 | 24 | 6 | 29/30 |
 | CBC01 | 34 | 20 | 6 | 7 | 1 | 0 | 0 | 21 | 6 | 6/7 |
 | CBC02 | 34 | 20 | 6 | 7 | 1 | 0 | 0 | 21 | 6 | 6/7 |
@@ -551,7 +551,7 @@ No CORA function of their own (`coracpp-algorithms.json`, [coracpp-algorithms.md
 
 <details><summary>BRKNP01: 34/38</summary>
 
-`contDynamics/contDynamics/contDynamics` (untested), `contDynamics/linParamSys/linParamSys` (ported), `contDynamics/linParamSys/priv_mappingMatrix` (property), `contSet/contSet/capsule` (property), `contSet/contSet/contSet` (ported), `contSet/contSet/dim` (ported), `contSet/contSet/ellipsoid` (property), `contSet/contSet/enclosePoints` (property), `contSet/contSet/polygon` (property), `contSet/contSet/randPoint_` (property), `contSet/contSet/representsa_emptyObject` (ported), `contSet/interval/interval` (ported), `contSet/polytope/dim` (ported), `contSet/polytope/isemptyobject` (untested), `contSet/zonotope/dim` (ported), `contSet/zonotope/generators` (ported), `contSet/zonotope/zonotope` (ported), `hybridDynamics/hybridAutomaton/hybridAutomaton` (ported), `hybridDynamics/linearReset/linearReset` (ported), `hybridDynamics/location/location` (ported), `hybridDynamics/location/reach` (property), `hybridDynamics/parallelHybridAutomaton/priv_checkLivelock` (ported), `hybridDynamics/transition/transition` (ported), `others/intervalMatrix/interval` (property), `others/matPolytope/dim` (ported), `others/matPolytope/isempty` (ported), `others/matPolytope/size` (ported), `others/matZonotope/matZonotope` (property), `others/matZonotope/numgens` (ported)
+`contDynamics/contDynamics/contDynamics` (untested), `contDynamics/linParamSys/linParamSys` (ported), `contDynamics/linParamSys/priv_mappingMatrix` (property), `contSet/contSet/capsule` (property), `contSet/contSet/contSet` (ported), `contSet/contSet/dim` (ported), `contSet/contSet/ellipsoid` (property), `contSet/contSet/enclosePoints` (property), `contSet/contSet/polygon` (property), `contSet/contSet/randPoint_` (property), `contSet/contSet/representsa_emptyObject` (ported), `contSet/interval/interval` (ported), `contSet/polytope/dim` (ported), `contSet/polytope/isemptyobject` (ported), `contSet/zonotope/dim` (ported), `contSet/zonotope/generators` (ported), `contSet/zonotope/zonotope` (ported), `hybridDynamics/hybridAutomaton/hybridAutomaton` (ported), `hybridDynamics/linearReset/linearReset` (ported), `hybridDynamics/location/location` (ported), `hybridDynamics/location/reach` (property), `hybridDynamics/parallelHybridAutomaton/priv_checkLivelock` (ported), `hybridDynamics/transition/transition` (ported), `others/intervalMatrix/interval` (property), `others/matPolytope/dim` (ported), `others/matPolytope/isempty` (ported), `others/matPolytope/size` (ported), `others/matZonotope/matZonotope` (property), `others/matZonotope/numgens` (ported)
 
 </details>
 
