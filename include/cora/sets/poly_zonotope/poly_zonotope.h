@@ -244,6 +244,9 @@ class PolyZonotope : public ContSet {
     /// The Cartesian product with a zonotope: its generators are independent.
     PolyZonotope cart_prod(const Zonotope &Z) const;
 
+    /// The Cartesian product with a polynomial zonotope: the factors of S get new identifiers.
+    PolyZonotope cart_prod(const PolyZonotope &S) const;
+
     /// The set without the constant and zero generators and the factors that no generator uses.
     /// The only method is "all" (the default); tol is checked and unused.
     PolyZonotope compact(const std::optional<std::string> &method = std::nullopt,

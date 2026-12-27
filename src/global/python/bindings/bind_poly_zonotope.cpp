@@ -128,6 +128,14 @@ auto aux_isequal(const PolyZonotope &P, const py::object &S, Tol tol) {
     return P.isequal(py::cast<PolyZonotope>(S), tol);
 }
 
+/// PolyZonotope `cart_prod` for Python.
+auto aux_cart_prod(const PolyZonotope &P, const py::object &S) {
+    if (py::isinstance<PolyZonotope>(S)) {
+        return P.cart_prod(py::cast<PolyZonotope>(S));
+    }
+    return P.cart_prod(py::cast<Zonotope>(S));
+}
+
 /// PolyZonotope `linear_map` for Python.
 auto aux_linear_map(const PolyZonotope &P, const py::object &M) {
     if (py::isinstance<Interval>(M)) {
@@ -306,7 +314,7 @@ void bind_poly_zonotope(py::module_ &m) {
             py::arg("tol") = py::none(), docs::PolyZonotope_added_terms_hessian)
         .def("approx_volume_ratio", &PolyZonotope::approx_volume_ratio,
              py::arg("method") = "interval", docs::PolyZonotope_approx_volume_ratio)
-        .def("cart_prod", &PolyZonotope::cart_prod, py::arg("Z"), docs::PolyZonotope_cart_prod)
+        .def("cart_prod", &aux_cart_prod, py::arg("S"), docs::PolyZonotope_cart_prod_Zonotope)
         .def("compact", &aux_compact, py::arg("method") = py::none(), py::arg("tol") = py::none(),
              docs::PolyZonotope_compact)
         .def("compact_gens", &PolyZonotope::compact_gens, docs::PolyZonotope_compact_gens)
