@@ -38,7 +38,6 @@
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
-#include "cora/global/error.h"
 #include "cora/global/tensor/tensor.h"
 #include "cora/sets/ellipsoid/ellipsoid.h"
 #include "cora/sets/set.h"
@@ -47,8 +46,6 @@
 #include <cmath>
 #include <cstddef>
 #include <cstdint>
-#include <optional>
-#include <string>
 #include <vector>
 
 namespace cora::dynamics {
@@ -58,19 +55,6 @@ namespace cora::dynamics {
 namespace {
 
 using sets::Ellipsoid;
-
-/// The ellipsoid of a set of the data.
-Ellipsoid aux_ellipsoid(const std::optional<sets::Set> &S, const char *what) {
-    if (!S) {
-        CORA_FAIL(Error::wrong_value,
-                  std::string("ESO-A and ESO-B need the ellipsoid ") + what + " of the problem");
-    }
-    if (!S->is<Ellipsoid>()) {
-        CORA_FAIL(Error::not_supported, std::string("ESO-A and ESO-B need an ellipsoid ") + what +
-                                            ", got a " + S->class_name());
-    }
-    return S->as<Ellipsoid>();
-}
 
 /// The cut of ESO-A and ESO-B: the ellipsoid R with the measurement y.
 struct Cutter {
@@ -100,7 +84,7 @@ Ellipsoid aux_predict(const ObserveData &d, const Ellipsoid &R, const Ellipsoid 
 
 /// The cut of the observer: the width phi of the strip and the noise of Liu et al.
 Cutter aux_cutter(const ObserveData &d, bool liu) {
-    const Ellipsoid V = aux_ellipsoid(d.V, "V");
+    const Ellipsoid V = priv_observe_ellipsoid(d.V, "V");
     const double phi = std::sqrt(V.Q().svd()[1].max().item());
     return {d, liu, V, phi,
             Ellipsoid::StripMeasurement{V.Q(), V.Q().inv().cholesky().matrix_transpose()}};
@@ -113,10 +97,10 @@ Cutter aux_cutter(const ObserveData &d, bool liu) {
 
 std::vector<sets::Set> priv_observe_eso(const ObserveData &d, bool liu) {
     // 1. the disturbance, and the cut of the observer
-    const Ellipsoid W = aux_ellipsoid(d.W, "W");
+    const Ellipsoid W = priv_observe_ellipsoid(d.W, "W");
     const Cutter cut = aux_cutter(d, liu);
     // 2. the first estimate: X0 cut by y(0)
-    Ellipsoid R = cut(aux_ellipsoid(d.X0, "X0"), d.y[0]);
+    Ellipsoid R = cut(priv_observe_ellipsoid(d.X0, "X0"), d.y[0]);
     std::vector<sets::Set> out{sets::Set(R)};
     // 3. each step: the prediction, cut by the next measurement
     for (std::size_t k = 0; k + 1 < d.y.size(); ++k) {

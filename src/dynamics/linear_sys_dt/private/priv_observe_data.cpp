@@ -10,6 +10,8 @@
 // Syntax:
 //           ObserveData d = priv_observe_data(sys, problem);
 //           Zonotope Z = priv_observe_zonotope(S, like, dim, what);
+//           Tensor G = priv_observe_columns(S, like, dim, what);
+//           Ellipsoid E = priv_observe_ellipsoid(S, what);
 //
 // Inputs:
 //           sys - a linear discrete-time system
@@ -22,6 +24,8 @@
 // Outputs:
 //           d - the matrices A and C, the measurements y, the known parts drift and the sets
 //           Z - the zonotope; Error::not_supported for another class
+//           G - its generators (dim, m), one per column, m >= 1
+//           E - the ellipsoid; Error::not_supported for another class
 //
 // See also: observe, linear_observe.h
 
@@ -198,6 +202,29 @@ sets::Zonotope priv_observe_zonotope(const std::optional<sets::Set> &S, const Te
     // 2. the zonotope itself; none is the point 0
     return S ? S->as<sets::Zonotope>()
              : sets::Zonotope(like.zeros_like(Shape{dim}), like.zeros_like(Shape{0, dim}));
+}
+
+Tensor priv_observe_columns(const std::optional<sets::Set> &S, const Tensor &like, int64_t dim,
+                            const char *what) {
+    // 1. the generators
+    const Tensor G = priv_observe_zonotope(S, like, dim, what).generators();
+    // 2. as columns; a point has the generator 0
+    return G.shape()[0] > 0 ? G.matrix_transpose() : like.zeros_like(Shape{dim, 1});
+}
+
+sets::Ellipsoid priv_observe_ellipsoid(const std::optional<sets::Set> &S, const char *what) {
+    // 1. a missing set is refused
+    if (!S) {
+        CORA_FAIL(Error::wrong_value,
+                  std::string("the observer needs the ellipsoid ") + what + " of the problem");
+    }
+    // 2. another class too
+    if (!S->is<sets::Ellipsoid>()) {
+        CORA_FAIL(Error::not_supported, std::string("the observer needs an ellipsoid ") + what +
+                                            ", got a " + S->class_name());
+    }
+    // 3. the ellipsoid
+    return S->as<sets::Ellipsoid>();
 }
 
 } // namespace cora::dynamics

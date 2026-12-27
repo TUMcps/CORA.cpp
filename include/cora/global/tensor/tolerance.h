@@ -290,6 +290,13 @@ inline constexpr double kSemidefShortStep = 1e-8; ///< a step this short ends th
 inline constexpr double kSemidefRank = 1e-12;     ///< a pivot below this (relative) is 0
 
 
+// Gains of observers ------------------------------------------------------------------------------
+
+inline constexpr double kObserverRate = 1e-3;  ///< the width at which the search of a rate ends
+inline constexpr double kObserverSlack = 1.01; ///< the factor on the least amplification
+inline constexpr double kObserverRidge = 1e-3; ///< the ridge of a covariance over its mean
+
+
 // Ellipsoids --------------------------------------------------------------------------------------
 
 inline constexpr double kEllipsoidNormZero = 1e-10; ///< ellipsoid_norm: smaller values count as 0

@@ -1,13 +1,14 @@
 // p_rad_c - the observer PRadC of LinearSysDT::observe
 //
-// PRad-C [1]: all strips at once by the given gain (n, p).
+// PRad-C [1]: all strips at once by the gain (n, p).
 //
 // Syntax:
+//           R = sys.observe(problem, alg::PRadC{});
 //           R = sys.observe(problem, alg::PRadC{.gain = L});
 //
 // Options:
-//           gain - the gain (n, p); CORA computes it by a semidefinite
-//             program; required
+//           gain - the gain (n, p); optional, default: the one
+//             of least P-radius, by a semidefinite program
 //           zonotope_order - the estimates are reduced to zonotope_order * n generators (Girard);
 //             >= 1; default: 20
 //
@@ -17,9 +18,9 @@
 //    [1] M. Althoff, J. J. Rath. "Comparison of set-based techniques for guaranteed state
 //        estimation of linear disturbed systems", Automatica 130, 2021, 109662.
 
-// Authors:       Claude Opus 5.5
+// Authors:       Claude Opus 5.5, Claude Opus 5.6
 // Written:       17-December-2026
-// Last update:   ---
+// Last update:   27-December-2026
 // Reviewed:      ---
 
 // CORA authors: Matthias Althoff
@@ -38,9 +39,9 @@
 
 namespace cora::dynamics::alg {
 
-/// PRad-C [1]: all strips at once by the given gain (n, p).
+/// PRad-C [1]: all strips at once by the gain (n, p).
 struct PRadC {
-    std::optional<Tensor> gain = std::nullopt; ///< the gain (n, p) of all strips
+    std::optional<Tensor> gain = std::nullopt; ///< the gain (n, p) of all strips; none: computed
     int zonotope_order = 20; ///< the estimates are reduced to zonotope_order * n generators
 
     /// The name of the algorithm, "prad_c".

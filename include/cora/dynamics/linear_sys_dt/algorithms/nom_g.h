@@ -1,13 +1,14 @@
 // nom_g - the observer NomG of LinearSysDT::observe
 //
-// Nom-G [1]: the Luenberger recursion of the zonotope with the given gain L (n, p).
+// Nom-G [1]: the Luenberger recursion of the zonotope with the gain L (n, p).
 //
 // Syntax:
+//           R = sys.observe(problem, alg::NomG{});
 //           R = sys.observe(problem, alg::NomG{.gain = L});
 //
 // Options:
-//           gain - the gain (n, p); CORA computes it by a semidefinite
-//             program; required
+//           gain - the gain (n, p); optional, default: the one
+//             of the analytic center of the contracting ones, by a semidefinite program
 //           zonotope_order - the estimates are reduced to zonotope_order * n generators (Girard);
 //             >= 1; default: 20
 //
@@ -17,9 +18,9 @@
 //    [1] M. Althoff, J. J. Rath. "Comparison of set-based techniques for guaranteed state
 //        estimation of linear disturbed systems", Automatica 130, 2021, 109662.
 
-// Authors:       Claude Opus 5.5
+// Authors:       Claude Opus 5.5, Claude Opus 5.6
 // Written:       17-December-2026
-// Last update:   ---
+// Last update:   27-December-2026
 // Reviewed:      ---
 
 // CORA authors: Matthias Althoff
@@ -38,9 +39,9 @@
 
 namespace cora::dynamics::alg {
 
-/// Nom-G [1]: the Luenberger recursion of the zonotope with the given gain L (n, p).
+/// Nom-G [1]: the Luenberger recursion of the zonotope with the gain L (n, p).
 struct NomG {
-    std::optional<Tensor> gain = std::nullopt; ///< the observer gain L (n, p)
+    std::optional<Tensor> gain = std::nullopt; ///< the observer gain L (n, p); none: computed
     int zonotope_order = 20; ///< the estimates are reduced to zonotope_order * n generators
 
     /// The name of the algorithm, "nom_g".

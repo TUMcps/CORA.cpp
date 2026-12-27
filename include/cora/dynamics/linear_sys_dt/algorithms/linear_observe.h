@@ -8,10 +8,9 @@
 // - without intersection (zonotopes): FRadC (adaptive gain), PRadE and NomG with a gain;
 // - interval: HinfG with a gain;
 // - constrained zonotopes: CznA (exact intersection) and CznB [5];
-// - ellipsoids: EsoA [6] and EsoB [7].
-// The gains of PRad-A to PRad-E, Nom-G and Hinf-G are the solutions of semidefinite programs in
-// CORA (YALMIP); CORA.cpp takes them as the option gain, and every estimate encloses the state for
-// any gain (the intersection with a strip and the error recursion are sound for every gain).
+// - ellipsoids: EsoA [6] and EsoB [7], and EsoC and EsoD with a gain (boxes of an ellipsoid).
+// A gain that is not given is computed by semidefinite programs. The intersection with a strip and
+// the error recursion are sound for any gain; EsoC and EsoD check their certificate for theirs.
 //
 // Syntax:
 //           ObserveProblem problem{.initial_set = X0, .disturbance_set = W, .noise_set = V,
@@ -23,7 +22,8 @@
 //           zonotope_order - the sets are reduced to zonotope_order * n generators (Girard);
 //             >= 1; default: 20
 //           gain - the gain of PRadA (n, p), one column per output strip, of PRadB-PRadD (n, p) for
-//             all strips, and the observer gain L (n, p) of PRadE, NomG and HinfG; required
+//             all strips, and the observer gain L (n, p) of PRadE, NomG, HinfG, EsoC and EsoD;
+//             optional, default: computed
 //
 // See also: linear_sys_dt.h, zonotope.h (intersect_strip), con_zonotope.h, ellipsoid.h
 //
@@ -45,7 +45,7 @@
 
 // Authors:       Claude Opus 5.5
 // Written:       17-December-2026
-// Last update:   ---
+// Last update:   27-December-2026
 // Reviewed:      ---
 
 // CORA authors: Matthias Althoff
@@ -59,6 +59,8 @@
 #include "cora/dynamics/linear_sys_dt/algorithms/czn_b.h"
 #include "cora/dynamics/linear_sys_dt/algorithms/eso_a.h"
 #include "cora/dynamics/linear_sys_dt/algorithms/eso_b.h"
+#include "cora/dynamics/linear_sys_dt/algorithms/eso_c.h"
+#include "cora/dynamics/linear_sys_dt/algorithms/eso_d.h"
 #include "cora/dynamics/linear_sys_dt/algorithms/f_rad_a.h"
 #include "cora/dynamics/linear_sys_dt/algorithms/f_rad_b.h"
 #include "cora/dynamics/linear_sys_dt/algorithms/f_rad_c.h"
@@ -79,7 +81,7 @@ namespace cora::dynamics::alg {
 
 /// The set-based observers of a linear discrete-time system; the first is the default.
 using LinearObserve = std::variant<FRadA, FRadB, FRadC, VolMinA, VolMinB, PRadA, PRadB, PRadC,
-                                   PRadD, PRadE, NomG, HinfG, CznA, CznB, EsoA, EsoB>;
+                                   PRadD, PRadE, NomG, HinfG, CznA, CznB, EsoA, EsoB, EsoC, EsoD>;
 
 } // namespace cora::dynamics::alg
 

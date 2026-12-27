@@ -6015,6 +6015,12 @@ PROOF_FILE(
     "include/cora/dynamics/linear_sys_dt/algorithms/eso_b.h",
     "contDynamics/linearSysDT/priv_observe_ESO_B")
 PROOF_FILE(
+    "include/cora/dynamics/linear_sys_dt/algorithms/eso_c.h",
+    "contDynamics/linearSysDT/priv_observe_ESO_C")
+PROOF_FILE(
+    "include/cora/dynamics/linear_sys_dt/algorithms/eso_d.h",
+    "contDynamics/linearSysDT/priv_observe_ESO_D")
+PROOF_FILE(
     "include/cora/dynamics/linear_sys_dt/algorithms/f_rad_a.h",
     "contDynamics/linearSysDT/priv_observe_FRadA")
 PROOF_FILE(
@@ -6943,6 +6949,20 @@ PROOF_FILE(
 PROOF_FILE(
     "src/dynamics/linear_sys_dt/private/priv_observe_eso.cpp",
     "contDynamics/linearSysDT/priv_observe_ESO_A contDynamics/linearSysDT/priv_observe_ESO_B")
+PROOF_FILE(
+    "src/dynamics/linear_sys_dt/private/priv_observe_eso_interval.cpp",
+    "contDynamics/linearSysDT/priv_observe_ESO_C contDynamics/linearSysDT/priv_observe_ESO_D "
+    "contDynamics/linearSysDT/priv_observe_gain_ESO_C contDynamics/linearSysDT/priv_observe_"
+    "gain_ESO_D")
+PROOF_FILE(
+    "src/dynamics/linear_sys_dt/private/priv_observe_gain_h_inf.cpp",
+    "contDynamics/linearSysDT/priv_observe_gain_HinfG contDynamics/linearSysDT/priv_observe_"
+    "gain_NomG")
+PROOF_FILE(
+    "src/dynamics/linear_sys_dt/private/priv_observe_gain_p_rad.cpp",
+    "contDynamics/linearSysDT/priv_observe_gain_PRadA contDynamics/linearSysDT/priv_observe_"
+    "gain_PRadB contDynamics/linearSysDT/priv_observe_gain_PRadC contDynamics/linearSysDT/priv_"
+    "observe_gain_PRadD contDynamics/linearSysDT/priv_observe_gain_PRadE")
 PROOF_FILE(
     "src/dynamics/linear_sys_dt/private/priv_observe_intersection_free.cpp",
     "contDynamics/linearSysDT/priv_observe_FRadC contDynamics/linearSysDT/priv_observe_NomG "
@@ -8001,6 +8021,9 @@ PROOF_FILE(
 PROOF_FILE("src/sets/ellipsoid/private/priv_max_volume.cpp", "contSet/polytope/ellipsoid")
 PROOF_FILE("src/sets/ellipsoid/private/priv_min_volume.cpp", "coracpp/ellipsoid/volume_programs")
 PROOF_FILE(
+    "src/sets/ellipsoid/private/priv_norm_zonotope.cpp",
+    "contSet/ellipsoid/priv_encZonotope contSet/ellipsoid/priv_inscZonotope")
+PROOF_FILE(
     "src/sets/ellipsoid/private/priv_or_ellipsoid_oa.cpp",
     "contSet/ellipsoid/priv_orEllipsoidOA")
 PROOF_FILE(
@@ -8025,8 +8048,9 @@ PROOF_FILE(
 PROOF_FILE("src/sets/ellipsoid/volume.cpp", "contSet/ellipsoid/volume_")
 PROOF_FILE(
     "src/sets/ellipsoid/zonotope.cpp",
-    "contSet/ellipsoid/priv_encParallelotope contSet/ellipsoid/priv_inscParallelotope contSet/"
-    "ellipsoid/zonotope")
+    "contSet/ellipsoid/priv_encParallelotope contSet/ellipsoid/priv_encZonotope contSet/"
+    "ellipsoid/priv_inscParallelotope contSet/ellipsoid/priv_inscZonotope contSet/ellipsoid/"
+    "zonotope")
 PROOF_FILE("src/sets/empty_set/ball_radius.cpp", "contSet/emptySet/radius")
 PROOF_FILE("src/sets/empty_set/center.cpp", "contSet/emptySet/center")
 PROOF_FILE("src/sets/empty_set/compact.cpp", "contSet/contSet/compact")
@@ -8699,8 +8723,8 @@ PROOF_FILE("src/sets/zonotope/mink_diff.cpp", "contSet/zonotope/minkDiff")
 PROOF_FILE("src/sets/zonotope/minnorm.cpp", "contSet/zonotope/minnorm")
 PROOF_FILE(
     "src/sets/zonotope/norm.cpp",
-    "contSet/interval/norm_ contSet/zonotope/norm_ contSet/zonotope/priv_norm_exact others/"
-    "matZonotope/norm")
+    "contSet/interval/norm_ contSet/zonotope/norm_ contSet/zonotope/priv_norm_exact contSet/"
+    "zonotope/priv_norm_ub others/matZonotope/norm")
 PROOF_FILE("src/sets/zonotope/origin.cpp", "contSet/zonotope/origin")
 PROOF_FILE("src/sets/zonotope/orth_vectors.cpp", "contSet/zonotope/orthVectors")
 PROOF_FILE("src/sets/zonotope/plus.cpp", "contSet/zonotope/plus others/matZonotope/plus")
@@ -8731,6 +8755,9 @@ PROOF_FILE(
     "contSet/zonotope/priv_reduceGirard")
 PROOF_FILE("src/sets/zonotope/private/priv_is_box.cpp", "contSet/zonotope/representsa_")
 PROOF_FILE("src/sets/zonotope/private/priv_norm_exact.cpp", "contSet/zonotope/priv_norm_exact")
+PROOF_FILE(
+    "src/sets/zonotope/private/priv_norm_ub.cpp",
+    "contSet/ellipsoid/contains_ contSet/zonotope/priv_norm_ub")
 PROOF_FILE("src/sets/zonotope/private/priv_quad_map_problem.cpp", "contSet/zonotope/quadMap")
 PROOF_FILE("src/sets/zonotope/private/priv_quad_map_rows.cpp", "contSet/zonotope/quadMap")
 PROOF_FILE(

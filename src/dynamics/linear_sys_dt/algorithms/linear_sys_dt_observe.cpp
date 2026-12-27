@@ -27,6 +27,8 @@
 #include "cora/dynamics/linear_sys_dt/algorithms/czn_b.h"
 #include "cora/dynamics/linear_sys_dt/algorithms/eso_a.h"
 #include "cora/dynamics/linear_sys_dt/algorithms/eso_b.h"
+#include "cora/dynamics/linear_sys_dt/algorithms/eso_c.h"
+#include "cora/dynamics/linear_sys_dt/algorithms/eso_d.h"
 #include "cora/dynamics/linear_sys_dt/algorithms/f_rad_a.h"
 #include "cora/dynamics/linear_sys_dt/algorithms/f_rad_b.h"
 #include "cora/dynamics/linear_sys_dt/algorithms/f_rad_c.h"
@@ -76,6 +78,8 @@ void aux_register_others() {
     register_algorithm<alg::CznB>(&LinearSysDT::observe, alg::CznB::name);
     register_algorithm<alg::EsoA>(&LinearSysDT::observe, alg::EsoA::name);
     register_algorithm<alg::EsoB>(&LinearSysDT::observe, alg::EsoB::name);
+    register_algorithm<alg::EsoC>(&LinearSysDT::observe, alg::EsoC::name);
+    register_algorithm<alg::EsoD>(&LinearSysDT::observe, alg::EsoD::name);
 }
 
 } // namespace

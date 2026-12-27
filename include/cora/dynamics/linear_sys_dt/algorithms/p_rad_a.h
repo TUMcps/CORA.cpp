@@ -1,13 +1,14 @@
 // p_rad_a - the observer PRadA of LinearSysDT::observe
 //
-// PRad-A [1]: the strips one by one, strip i by column i of the given gain (n, p).
+// PRad-A [1]: the strips one by one, strip i by column i of the gain (n, p).
 //
 // Syntax:
+//           R = sys.observe(problem, alg::PRadA{});
 //           R = sys.observe(problem, alg::PRadA{.gain = L});
 //
 // Options:
-//           gain - the gain (n, p), strip i by column i; CORA computes it by a semidefinite
-//             program; required
+//           gain - the gain (n, p), strip i by column i; optional, default: the one
+//             of least P-radius per strip, by a semidefinite program
 //           zonotope_order - the estimates are reduced to zonotope_order * n generators (Girard);
 //             >= 1; default: 20
 //
@@ -17,9 +18,9 @@
 //    [1] M. Althoff, J. J. Rath. "Comparison of set-based techniques for guaranteed state
 //        estimation of linear disturbed systems", Automatica 130, 2021, 109662.
 
-// Authors:       Claude Opus 5.5
+// Authors:       Claude Opus 5.5, Claude Opus 5.6
 // Written:       17-December-2026
-// Last update:   ---
+// Last update:   27-December-2026
 // Reviewed:      ---
 
 // CORA authors: Matthias Althoff
@@ -38,9 +39,9 @@
 
 namespace cora::dynamics::alg {
 
-/// PRad-A [1]: the strips one by one, strip i by column i of the given gain (n, p).
+/// PRad-A [1]: the strips one by one, strip i by column i of the gain (n, p).
 struct PRadA {
-    std::optional<Tensor> gain = std::nullopt; ///< the gain (n, p), one column per strip
+    std::optional<Tensor> gain = std::nullopt; ///< the gain (n, p); none: computed
     int zonotope_order = 20; ///< the estimates are reduced to zonotope_order * n generators
 
     /// The name of the algorithm, "prad_a".
