@@ -7,6 +7,7 @@
 
 // CORA authors: Niklas Kochdumper
 // CORA: contSet/@polygon/quadMap.m
+// PROPERTY: contSet/@polygon/quadMap.m
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 

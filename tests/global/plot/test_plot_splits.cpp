@@ -59,6 +59,15 @@ int main() {
     Figure common;
     plot(common, ConPolyZono(box()), {0, 1, 2});
     check(common.layers().size() == 1, "and by the common plot");
+    // one constraint on two factors: A (1, 2), one row, the pieces on a1 = a2
+    Figure diagonal;
+    plot_splits(diagonal,
+                ConPolyZono(vec({0.0, 0.0}), Tensor::eye(2), Exponents{{1, 0}, {0, 1}},
+                            Tensor({{1.0, -1.0}}), vec({0.0}), Exponents{{1, 0}, {0, 1}},
+                            Tensor::zeros({0, 2}), {1, 2}),
+                2);
+    check(diagonal.layers().size() == 1 && !diagonal.layers()[0].polygons.empty(),
+          "a constraint of more monomials than equations");
     Figure plane;
     plot_splits(plane, ConZonotope(Zonotope(vec({0.0, 0.0}), Tensor::eye(2))), 1);
     check(plane.layers().size() == 1 && !plane.layers()[0].polygons.empty(),

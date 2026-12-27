@@ -9,6 +9,7 @@
 // CORA: contSet/@zonotope/lift_.m
 // CORA: contSet/@contSet/lift.m
 // PROPERTY: contSet/@zonotope/lift_.m
+// PROPERTY: contSet/@contSet/lift.m
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 

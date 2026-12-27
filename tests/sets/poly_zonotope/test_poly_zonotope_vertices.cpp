@@ -7,6 +7,7 @@
 
 // CORA authors: Niklas Kochdumper
 // CORA: contSet/@polyZonotope/polygon.m
+// PROPERTY: contSet/@polyZonotope/polygon.m
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 

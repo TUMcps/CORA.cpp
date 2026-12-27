@@ -83,7 +83,7 @@ class Constructor(unittest.TestCase):
         # the origin: a point, no generators
         O = cora.sets.PolyZonotope.origin(3)
         np.testing.assert_array_equal(O.c, np.zeros(3))
-        self.assertEqual((O.G.shape[1], O.GI.shape[1]), (0, 0))
+        self.assertEqual((O.G.shape, O.GI.shape), ((0, 3), (0, 3)))
 
     # sets built independently have different factors: exact_plus and stack do not merge them
     def test_independent_ids(self):
