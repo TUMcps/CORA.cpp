@@ -396,6 +396,13 @@ PROOF_OP(
     "materialise_eq`): the order is ignored, nothing computed",
     "",
     "")
+PROOF_OP(
+    "ellipsoid.representsa",
+    proven,
+    "",
+    "CORALean.Float.Ellipsoid.representsa_origin_sound;CORALean.Float.Ellipsoid.representsa_"
+    "point_sound",
+    "")
 PROOF_OP("ellipsoid.supportFunc", proven, "", "CORALean.Float.Ellipsoid.supportFuncUp_le", "")
 PROOF_OP("emptySet.and", proven, "", "CORALean.Real.EmptySet.and_exact", "")
 PROOF_OP("emptySet.center", proven, "", "CORALean.Real.EmptySet.center_isSome_iff", "")
@@ -4150,6 +4157,7 @@ PROOF_ROW("contSet/ellipsoid/origin", "", "ellipsoid.origin", "")
 PROOF_ROW("contSet/ellipsoid/polyZonotope", "", "ellipsoid.polyZonotope", "")
 PROOF_ROW("contSet/ellipsoid/project", "", "ellipsoid.project", "")
 PROOF_ROW("contSet/ellipsoid/reduce", "", "ellipsoid.reduce", "")
+PROOF_ROW("contSet/ellipsoid/representsa_", "", "ellipsoid.representsa", "")
 PROOF_ROW("contSet/ellipsoid/supportFunc_", "", "ellipsoid.supportFunc", "")
 PROOF_ROW("contSet/emptySet/and_", "", "emptySet.and", "")
 PROOF_ROW("contSet/emptySet/center", "", "emptySet.center", "")

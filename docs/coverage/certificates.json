@@ -2190,6 +2190,30 @@
     "contSet/ellipsoid/reduce"
    ]
   },
+  "ellipsoid.representsa": {
+   "handler": "src/CORALean/Examples/Oracle/Ops/EllipsoidOps.lean: handleEllipsoidOp",
+   "lean": [
+    "Float.Ellipsoid.representsa_origin",
+    "Float.Ellipsoid.representsa_point"
+   ],
+   "theorems": [
+    {
+     "name": "CORALean.Float.Ellipsoid.representsa_origin_sound",
+     "states": "sound verdict"
+    },
+    {
+     "name": "CORALean.Float.Ellipsoid.representsa_point_sound",
+     "states": "sound verdict"
+    }
+   ],
+   "status": "proven",
+   "tests": [
+    "tests/global/oracle/test_lean_ellipsoid_support.cpp"
+   ],
+   "rows": [
+    "contSet/ellipsoid/representsa_"
+   ]
+  },
   "ellipsoid.supportFunc": {
    "handler": "src/CORALean/Examples/Oracle/Ops/EllipsoidOps.lean: handleEllipsoidOp",
    "lean": [
@@ -21736,6 +21760,7 @@
     "ellipsoid.enclosePoints",
     "ellipsoid.isnan",
     "ellipsoid.minkDiff",
+    "ellipsoid.representsa",
     "ellipsoid.supportFunc"
    ],
    "certified": true,
@@ -21761,6 +21786,12 @@
     "contSet/ellipsoid/minkDiff": {
      "ops": [
       "ellipsoid.minkDiff"
+     ],
+     "certified": true
+    },
+    "contSet/ellipsoid/representsa_": {
+     "ops": [
+      "ellipsoid.representsa"
      ],
      "certified": true
     },
