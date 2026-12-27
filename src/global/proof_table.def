@@ -4668,7 +4668,12 @@ PROOF_ROW("contSet/zonotope/polytope", "", "zonotope.polytope", "")
 PROOF_ROW("contSet/zonotope/priv_reduceAdaptive", "", "zonotope.reduce", "")
 PROOF_ROW("contSet/zonotope/priv_reduceCombastel", "", "zonotope.reduce", "")
 PROOF_ROW("contSet/zonotope/priv_reduceGirard", "", "zonotope.reduce", "")
-PROOF_ROW("contSet/zonotope/priv_reducePCA", "", "zonotope.reducePCA", "")
+PROOF_ROW(
+    "contSet/zonotope/priv_reducePCA",
+    "",
+    "zonotope.reducePCA",
+    "order 1 (the default); a higher order keeps the generators that CORA.cpp selects beside "
+    "the certified box of the others, and their sum is not compared")
 PROOF_ROW(
     "contSet/zonotope/priv_reduceScale",
     "what is proven is the check that the scaled template contains the zonotope, and only "
@@ -6309,14 +6314,23 @@ PROOF_FILE(
 PROOF_FILE(
     "src/dynamics/hybrid_automaton/best_initial_location.cpp",
     "hybridDynamics/hybridAutomaton/bestInitialMode")
+PROOF_FILE("src/dynamics/hybrid_automaton/display.cpp", "hybridDynamics/hybridAutomaton/display")
 PROOF_FILE(
     "src/dynamics/hybrid_automaton/hybrid_automaton.cpp",
     "hybridDynamics/hybridAutomaton/hybridAutomaton")
 PROOF_FILE("src/dynamics/hybrid_automaton/identify.cpp", "hybridDynamics/hybridAutomaton/identify")
 PROOF_FILE(
+    "src/dynamics/hybrid_automaton/isequal.cpp",
+    "hybridDynamics/hybridAutomaton/eq hybridDynamics/hybridAutomaton/isequal hybridDynamics/"
+    "hybridAutomaton/ne")
+PROOF_FILE(
     "src/dynamics/hybrid_automaton/linear_reset/evaluate.cpp",
     "hybridDynamics/linearReset/evaluate")
 PROOF_FILE("src/dynamics/hybrid_automaton/linear_reset/eye.cpp", "hybridDynamics/linearReset/eye")
+PROOF_FILE(
+    "src/dynamics/hybrid_automaton/linear_reset/isequal.cpp",
+    "hybridDynamics/linearReset/eq hybridDynamics/linearReset/isequal hybridDynamics/"
+    "linearReset/ne")
 PROOF_FILE("src/dynamics/hybrid_automaton/linear_reset/lift.cpp", "hybridDynamics/linearReset/lift")
 PROOF_FILE(
     "src/dynamics/hybrid_automaton/linear_reset/linear_reset.cpp",
@@ -6330,6 +6344,10 @@ PROOF_FILE(
 PROOF_FILE(
     "src/dynamics/hybrid_automaton/linear_reset/synchronize.cpp",
     "hybridDynamics/linearReset/synchronize")
+PROOF_FILE("src/dynamics/hybrid_automaton/location/display.cpp", "hybridDynamics/location/display")
+PROOF_FILE(
+    "src/dynamics/hybrid_automaton/location/isequal.cpp",
+    "hybridDynamics/location/eq hybridDynamics/location/isequal hybridDynamics/location/ne")
 PROOF_FILE(
     "src/dynamics/hybrid_automaton/location/location.cpp",
     "hybridDynamics/location/location")
@@ -6415,6 +6433,10 @@ PROOF_FILE(
     "src/dynamics/hybrid_automaton/nonlinear_reset/evaluate.cpp",
     "hybridDynamics/nonlinearReset/evaluate")
 PROOF_FILE(
+    "src/dynamics/hybrid_automaton/nonlinear_reset/isequal.cpp",
+    "hybridDynamics/nonlinearReset/eq hybridDynamics/nonlinearReset/isequal hybridDynamics/"
+    "nonlinearReset/ne")
+PROOF_FILE(
     "src/dynamics/hybrid_automaton/nonlinear_reset/jacobian.cpp",
     "hybridDynamics/nonlinearReset/derivatives")
 PROOF_FILE(
@@ -6463,6 +6485,13 @@ PROOF_FILE("src/dynamics/hybrid_automaton/simulate.cpp", "hybridDynamics/hybridA
 PROOF_FILE(
     "src/dynamics/hybrid_automaton/simulate_random.cpp",
     "hybridDynamics/hybridAutomaton/simulateRandom")
+PROOF_FILE(
+    "src/dynamics/hybrid_automaton/transition/display.cpp",
+    "hybridDynamics/transition/display")
+PROOF_FILE(
+    "src/dynamics/hybrid_automaton/transition/isequal.cpp",
+    "hybridDynamics/transition/eq hybridDynamics/transition/isequal hybridDynamics/transition/"
+    "ne")
 PROOF_FILE("src/dynamics/hybrid_automaton/transition/lift.cpp", "hybridDynamics/transition/lift")
 PROOF_FILE(
     "src/dynamics/hybrid_automaton/transition/synchronize.cpp",
@@ -6966,9 +6995,11 @@ PROOF_FILE("src/dynamics/neur_net_contr_sys/verify.cpp", "contDynamics/neurNetCo
 PROOF_FILE(
     "src/dynamics/nonlin_das_sys/algorithms/dae_linearization.cpp",
     "contDynamics/contDynamics/reach")
+PROOF_FILE("src/dynamics/nonlin_das_sys/basic.cpp", "contDynamics/nonlinDASys/getfcn")
 PROOF_FILE(
     "src/dynamics/nonlin_das_sys/consistent_initial_state.cpp",
     "contDynamics/nonlinDASys/consistentInitialState")
+PROOF_FILE("src/dynamics/nonlin_das_sys/constraints.cpp", "contDynamics/nonlinDASys/getfcn")
 PROOF_FILE(
     "src/dynamics/nonlin_das_sys/constraints_columns.cpp",
     "coracpp/nonlinDASys/derivative_evaluation")
@@ -7036,7 +7067,9 @@ PROOF_FILE(
 PROOF_FILE(
     "src/dynamics/nonlinear_sys/display.cpp",
     "contDynamics/nonlinearSys/display contDynamics/nonlinearSys/getPrintSystemInfo")
-PROOF_FILE("src/dynamics/nonlinear_sys/dynamics.cpp", "coracpp/nonlinearSys/derivative_evaluation")
+PROOF_FILE(
+    "src/dynamics/nonlinear_sys/dynamics.cpp",
+    "contDynamics/nonlinearSys/getfcn coracpp/nonlinearSys/derivative_evaluation")
 PROOF_FILE(
     "src/dynamics/nonlinear_sys/dynamics_columns.cpp",
     "coracpp/nonlinearSys/derivative_evaluation")
@@ -7050,6 +7083,10 @@ PROOF_FILE(
     "contDynamics/nonlinearSys/identify contDynamics/nonlinearSys/priv_identifyDMD "
     "contDynamics/nonlinearSys/priv_identifyNested contDynamics/nonlinearSys/priv_identifyOpt "
     "contDynamics/nonlinearSys/priv_identifySparse")
+PROOF_FILE(
+    "src/dynamics/nonlinear_sys/isequal.cpp",
+    "contDynamics/nonlinearSys/eq contDynamics/nonlinearSys/isequal contDynamics/nonlinearSys/"
+    "ne")
 PROOF_FILE("src/dynamics/nonlinear_sys/jacobian.cpp", "coracpp/nonlinearSys/derivative_evaluation")
 PROOF_FILE(
     "src/dynamics/nonlinear_sys/jacobian_columns.cpp",
@@ -7172,6 +7209,13 @@ PROOF_FILE(
     "src/dynamics/nonlinear_sys_dt/reach.cpp",
     "contDynamics/nonlinearSysDT/post contDynamics/nonlinearSysDT/reach")
 PROOF_FILE("src/dynamics/nonlinear_sys_dt/simulate.cpp", "contDynamics/nonlinearSysDT/simulate")
+PROOF_FILE(
+    "src/dynamics/parallel_hybrid_automaton/display.cpp",
+    "hybridDynamics/parallelHybridAutomaton/display")
+PROOF_FILE(
+    "src/dynamics/parallel_hybrid_automaton/isequal.cpp",
+    "hybridDynamics/parallelHybridAutomaton/eq hybridDynamics/parallelHybridAutomaton/isequal "
+    "hybridDynamics/parallelHybridAutomaton/ne")
 PROOF_FILE(
     "src/dynamics/parallel_hybrid_automaton/location_product.cpp",
     "hybridDynamics/parallelHybridAutomaton/locationProduct")
@@ -8008,8 +8052,10 @@ PROOF_FILE("src/sets/fullspace/volume.cpp", "contSet/fullspace/volume_")
 PROOF_FILE("src/sets/interval/abs.cpp", "contSet/interval/abs others/intervalMatrix/abs")
 PROOF_FILE("src/sets/interval/acos.cpp", "contSet/interval/acos")
 PROOF_FILE("src/sets/interval/acosh.cpp", "contSet/interval/acosh")
+PROOF_FILE("src/sets/interval/affine.cpp", "contSet/interval/affine")
 PROOF_FILE("src/sets/interval/asin.cpp", "contSet/interval/asin")
 PROOF_FILE("src/sets/interval/asinh.cpp", "contSet/interval/asinh")
+PROOF_FILE("src/sets/interval/assign.cpp", "contSet/interval/subsasgn")
 PROOF_FILE("src/sets/interval/atan.cpp", "contSet/interval/atan")
 PROOF_FILE("src/sets/interval/atan2.cpp", "contSet/interval/atan2")
 PROOF_FILE("src/sets/interval/atanh.cpp", "contSet/interval/atanh")
@@ -8040,6 +8086,7 @@ PROOF_FILE(
     "contSet/interval/string others/intervalMatrix/display others/intervalMatrix/"
     "getPrintSetInfo")
 PROOF_FILE("src/sets/interval/divide.cpp", "contSet/interval/mrdivide")
+PROOF_FILE("src/sets/interval/elem_shape.cpp", "contSet/interval/size")
 PROOF_FILE("src/sets/interval/ellipsoid.cpp", "contSet/interval/ellipsoid")
 PROOF_FILE("src/sets/interval/empty.cpp", "contSet/interval/empty")
 PROOF_FILE("src/sets/interval/enclose.cpp", "contSet/interval/enclose")
@@ -8063,9 +8110,11 @@ PROOF_FILE("src/sets/interval/interval_matrix.cpp", "contSet/interval/intervalMa
 PROOF_FILE("src/sets/interval/is_bounded.cpp", "contSet/interval/isBounded")
 PROOF_FILE("src/sets/interval/is_full_dim.cpp", "contSet/interval/isFullDim")
 PROOF_FILE("src/sets/interval/is_intersecting.cpp", "contSet/interval/isIntersecting_")
+PROOF_FILE("src/sets/interval/is_scalar.cpp", "contSet/interval/isscalar")
 PROOF_FILE("src/sets/interval/isequal.cpp", "contSet/interval/isequal")
 PROOF_FILE("src/sets/interval/isnan.cpp", "contSet/interval/isnan")
 PROOF_FILE("src/sets/interval/kron.cpp", "contSet/interval/kron")
+PROOF_FILE("src/sets/interval/length.cpp", "contSet/interval/length")
 PROOF_FILE("src/sets/interval/less.cpp", "contSet/interval/lt")
 PROOF_FILE("src/sets/interval/less_equal.cpp", "contSet/interval/le")
 PROOF_FILE("src/sets/interval/lift.cpp", "contSet/interval/lift_")
@@ -8108,6 +8157,7 @@ PROOF_FILE(
     "src/sets/interval/representsa.cpp",
     "contSet/contSet/representsa contSet/contSet/representsa_emptyObject contSet/interval/"
     "representsa_ others/intervalMatrix/representsa")
+PROOF_FILE("src/sets/interval/reshape.cpp", "contSet/interval/reshape")
 PROOF_FILE("src/sets/interval/round.cpp", "contSet/interval/round")
 PROOF_FILE("src/sets/interval/sign.cpp", "contSet/interval/sign")
 PROOF_FILE("src/sets/interval/sin.cpp", "contSet/interval/sin")
@@ -8119,6 +8169,7 @@ PROOF_FILE("src/sets/interval/support_function.cpp", "contSet/interval/supportFu
 PROOF_FILE(
     "src/sets/interval/supremum.cpp",
     "contSet/interval/supremum others/intervalMatrix/supremum")
+PROOF_FILE("src/sets/interval/take.cpp", "contSet/interval/subsref")
 PROOF_FILE("src/sets/interval/tan.cpp", "contSet/interval/tan")
 PROOF_FILE("src/sets/interval/tanh.cpp", "contSet/interval/tanh")
 PROOF_FILE("src/sets/interval/times.cpp", "contSet/interval/times")
@@ -8134,6 +8185,7 @@ PROOF_FILE("src/sets/interval/vertex_matrices.cpp", "others/intervalMatrix/verti
 PROOF_FILE("src/sets/interval/vertices.cpp", "contSet/interval/vertices_")
 PROOF_FILE("src/sets/interval/volume.cpp", "contSet/interval/volume_ others/intervalMatrix/volume")
 PROOF_FILE("src/sets/interval/zonotope.cpp", "contSet/interval/zonotope")
+PROOF_FILE("src/sets/level_set/compact.cpp", "contSet/levelSet/compact_")
 PROOF_FILE("src/sets/level_set/complement.cpp", "contSet/levelSet/not")
 PROOF_FILE("src/sets/level_set/contains.cpp", "contSet/levelSet/contains_")
 PROOF_FILE("src/sets/level_set/display.cpp", "contSet/levelSet/display")
@@ -8141,6 +8193,7 @@ PROOF_FILE("src/sets/level_set/fun_han.cpp", "coracpp/levelSet/functions")
 PROOF_FILE("src/sets/level_set/gradient.cpp", "coracpp/levelSet/functions")
 PROOF_FILE("src/sets/level_set/intersect.cpp", "contSet/levelSet/and_")
 PROOF_FILE("src/sets/level_set/is_intersecting.cpp", "contSet/levelSet/isIntersecting_")
+PROOF_FILE("src/sets/level_set/isequal.cpp", "contSet/levelSet/isequal")
 PROOF_FILE(
     "src/sets/level_set/level_set.cpp",
     "contSet/levelSet/Inf contSet/levelSet/dim contSet/levelSet/empty contSet/levelSet/levelSet")
@@ -8246,6 +8299,7 @@ PROOF_FILE("src/sets/poly_zonotope/support_function.cpp", "contSet/polyZonotope/
 PROOF_FILE("src/sets/poly_zonotope/vertices.cpp", "contSet/polyZonotope/polygon")
 PROOF_FILE("src/sets/poly_zonotope/zonotope.cpp", "contSet/polyZonotope/zonotope")
 PROOF_FILE("src/sets/polygon/center.cpp", "contSet/polygon/center")
+PROOF_FILE("src/sets/polygon/compact.cpp", "contSet/polygon/compact_")
 PROOF_FILE("src/sets/polygon/contains.cpp", "contSet/polygon/contains_")
 PROOF_FILE("src/sets/polygon/convex_hull.cpp", "contSet/polygon/convHull_ contSet/polygon/polytope")
 PROOF_FILE(
@@ -8264,8 +8318,10 @@ PROOF_FILE("src/sets/polygon/is_convex.cpp", "contSet/polygon/isConvex")
 PROOF_FILE("src/sets/polygon/is_full_dim.cpp", "contSet/polygon/isFullDim")
 PROOF_FILE("src/sets/polygon/is_intersecting.cpp", "contSet/polygon/isIntersecting_")
 PROOF_FILE("src/sets/polygon/isequal.cpp", "contSet/polygon/isequal")
+PROOF_FILE("src/sets/polygon/lift.cpp", "contSet/polygon/lift_ contSet/polygon/projectHighDim_")
 PROOF_FILE("src/sets/polygon/linear_combination.cpp", "contSet/polygon/linComb")
 PROOF_FILE("src/sets/polygon/linear_map.cpp", "contSet/polygon/mtimes contSet/polygon/times")
+PROOF_FILE("src/sets/polygon/mink_diff.cpp", "contSet/polygon/minkDiff")
 PROOF_FILE("src/sets/polygon/plus.cpp", "contSet/polygon/minus contSet/polygon/plus")
 PROOF_FILE("src/sets/polygon/polygon.cpp", "contSet/polygon/polygon")
 PROOF_FILE("src/sets/polygon/project.cpp", "contSet/polygon/project")
@@ -8620,7 +8676,6 @@ PROOF_FILE(
     "src/sets/zonotope/private/priv_reduce_helpers.cpp",
     "contSet/zonotope/priv_evaluateRotations contSet/zonotope/priv_kmeansFilter contSet/"
     "zonotope/priv_reduceGirard")
-PROOF_FILE("src/sets/zonotope/private/priv_reduce_pca.cpp", "contSet/zonotope/priv_reducePCA")
 PROOF_FILE(
     "src/sets/zonotope/private/priv_scale_lp.cpp",
     "contSet/zonotope/priv_reduceScale contSet/zonotope/priv_reduceScaleHausdorff")

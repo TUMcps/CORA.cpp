@@ -2,7 +2,9 @@
 //
 // See also: nonlin_das_sys
 
+// CORA authors: Matthias Althoff
 // CORA.cpp only: the small members of the class
+// CORA: contDynamics/@nonlinDASys/getfcn.m
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 

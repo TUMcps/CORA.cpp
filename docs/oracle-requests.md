@@ -1539,3 +1539,11 @@ which the oracle does not serve. Request `partition`: `dividers` (one array per 
 
 The float ops `supportFunc` take the `type` "upper" only: the tests compare the lower value with
 `-h(-d)` of the op.
+
+## Simple functions (PR "port/simple-functions")
+
+| op (proposed) | CORALean definition | request fields | reply |
+|---|---|---|---|
+| `levelSet.compact`, `levelSet.isequal` | `LevelSet.compact_`, `LevelSet.isequal` (real only, noncomputable): CORA.cpp compares the functions by tree and by values, so a test would compare verdicts on expressions whose equality is known | the constraints as in `levelSet.decideBox` | `ls`, `value` |
+| `polygon.minkDiff` | `Polygon.minkDiff` (`Polygon/Float/Operations/`): an inner approximation from the H-representation of each minuend piece; CORA.cpp sweeps each convex piece of the subtrahend along the boundary (exact in exact arithmetic), so a test compares by containment | `pgon`, `subtrahend` | `pgon` |
+
