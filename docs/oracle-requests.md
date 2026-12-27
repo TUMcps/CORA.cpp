@@ -1601,3 +1601,10 @@ the lift too. CORALean has the adaptive reach of `NonlinDASys` over the reals on
 |---|---|---|---|
 | `markovChain.convertTransitionMatrix` | `MarkovChain.convertTransitionMatrix` (over the reals; a float form is wanted) | the matrices per input, `gamma` | `T`, `OT`, `projMat`, `GammaFull` |
 | `markovChain.stretch` | `MarkovChain.stretch` (over the reals; a float form is wanted) | `T`, `OT`, `factor` | `T`, `OT` |
+
+## Guard intersections without an intersection (PR "port/classes")
+
+| op (proposed) | CORALean definition | request fields | reply |
+|---|---|---|---|
+| `location.guardIntersectHyperplaneMap` | `Location.guardIntersectHyperplaneMapFloat` (proved outer) | `A`, `U`, the normal, `d`, `R0`, `tmax`, `taylorTerms`, `guardOrder`, `zonotopeOrder`, `p` | the zonotope or none |
+| `location.guardIntersectPancake` | `NonlinearSys.WithSteps.guardIntersectPancake` (over the reals; a float form is wanted) | the flow, `R0`, the guard, the step sizes | the sets |

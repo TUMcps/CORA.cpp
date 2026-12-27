@@ -127,6 +127,9 @@ CLONE_TOKENS = 100  # this many tokens repeated (literals abstracted) is duplica
 NOT_AN_ALG = {
     "ConZonotopeGuard": "a guard intersection of HybridStandard (its option guard_intersect)",
     "NondetGuard": "a guard intersection of HybridStandard (its option guard_intersect)",
+    "PolytopeGuard": "a guard intersection of HybridStandard (its option guard_intersect)",
+    "HyperplaneMap": "a guard intersection of HybridStandard (its option guard_intersect)",
+    "Pancake": "a guard intersection of HybridStandard (its option guard_intersect)",
     "ZonoGirard": "a guard intersection of HybridStandard (its option guard_intersect)",
 }
 

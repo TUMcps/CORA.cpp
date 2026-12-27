@@ -20,7 +20,10 @@
 #include "cora/dynamics/hybrid_automaton/algorithms/guard_intersect.h"
 #include "cora/dynamics/hybrid_automaton/algorithms/hybrid_identify.h"
 #include "cora/dynamics/hybrid_automaton/algorithms/hybrid_standard.h"
+#include "cora/dynamics/hybrid_automaton/algorithms/hyperplane_map.h"
 #include "cora/dynamics/hybrid_automaton/algorithms/nondet_guard.h"
+#include "cora/dynamics/hybrid_automaton/algorithms/pancake.h"
+#include "cora/dynamics/hybrid_automaton/algorithms/polytope_guard.h"
 #include "cora/dynamics/hybrid_automaton/algorithms/zono_girard.h"
 #include "cora/dynamics/hybrid_automaton/input_bind.h"
 #include "cora/dynamics/hybrid_automaton/linear_reset/linear_reset.h"
@@ -41,6 +44,7 @@
 #include "cora/dynamics/parallel_hybrid_automaton/parallel_hybrid_automaton.h"
 #include "cora/global/error.h"
 #include "cora/global/expr.h"
+#include "cora/global/options.h"
 #include "cora/global/rng.h"
 #include "cora/global/tensor/tensor.h"
 #include "cora/sets/cont_set/cont_set.h"
@@ -83,6 +87,13 @@ Region region_of(const py::object &o) {
 alg::GuardIntersect hybrid_guard_method(const std::string &name,
                                         const std::vector<std::string> &enclose, int guard_order,
                                         const std::string &box, int fm_passes) {
+    // the methods that map the start set, with their default options
+    if (name == "hyperplane_map") {
+        return alg::HyperplaneMap{};
+    }
+    if (name == "pancake") {
+        return alg::Pancake{};
+    }
     // the enclosure methods by their names
     std::vector<alg::Enclose> methods;
     for (const std::string &e : enclose) {
@@ -112,11 +123,15 @@ alg::GuardIntersect hybrid_guard_method(const std::string &name,
     if (name == "nondet_guard") {
         return alg::NondetGuard{methods, boxing, fm_passes};
     }
+    if (name == "polytope") {
+        return alg::PolytopeGuard{methods, boxing, fm_passes};
+    }
     if (name == "con_zonotope") {
         return alg::ConZonotopeGuard{methods, guard_order, boxing, fm_passes};
     }
-    CORA_FAIL(Error::wrong_value, "guard_intersect is 'zono_girard', 'nondet_guard' or "
-                                  "'con_zonotope', got '" +
+    CORA_FAIL(Error::wrong_value, "guard_intersect is 'zono_girard', 'nondet_guard', "
+                                  "'con_zonotope', 'polytope', 'hyperplane_map' or 'pancake', "
+                                  "got '" +
                                       name + "'");
 }
 
@@ -340,7 +355,8 @@ std::vector<alg::FlowAlgorithm> aux_flows(const py::object &flow) {
 alg::HybridStandard aux_hybrid_alg(const py::object &time_step, const std::string &algorithm,
                                    const py::object &flow, const std::string &guard_intersect,
                                    const std::vector<std::string> &enclose, int guard_order,
-                                   const std::string &box, int fm_passes) {
+                                   const std::string &box, int fm_passes, bool intersect_invariant,
+                                   const py::dict &guard_options) {
     if (algorithm != alg::HybridStandard::name) {
         CORA_FAIL(Error::wrong_value,
                   "alg must be 'standard', the one algorithm of HybridAutomaton.reach, got '" +
@@ -350,7 +366,22 @@ alg::HybridStandard aux_hybrid_alg(const py::object &time_step, const std::strin
     a.time_step = is_number(time_step) ? std::vector<double>{py::cast<double>(time_step)}
                                        : py::cast<std::vector<double>>(time_step);
     a.flow = aux_flows(flow);
+    a.intersect_invariant = intersect_invariant;
     a.guard_intersect = hybrid_guard_method(guard_intersect, enclose, guard_order, box, fm_passes);
+    // the options of the methods that map the start set; the others have arguments of their own
+    py::dict rest;
+    for (const auto &item : guard_options) {
+        rest[item.first] = item.second;
+    }
+    if (auto *map = std::get_if<alg::HyperplaneMap>(&a.guard_intersect)) {
+        *map = fill_checked(*map, rest);
+        refuse_leftovers(rest, field_names<alg::HyperplaneMap>());
+    } else if (auto *pancake = std::get_if<alg::Pancake>(&a.guard_intersect)) {
+        *pancake = fill_checked(*pancake, rest);
+        refuse_leftovers(rest, field_names<alg::Pancake>());
+    } else {
+        refuse_leftovers(rest, {});
+    }
     return a;
 }
 
@@ -376,7 +407,8 @@ auto aux_hybrid_automaton_reach(const HybridAutomaton &HA, const Zonotope &initi
                                 const std::string &algorithm, const py::object &flow,
                                 const std::string &guard_intersect,
                                 const std::vector<std::string> &enclose, int guard_order,
-                                const std::string &box, int fm_passes, const py::list &specs) {
+                                const std::string &box, int fm_passes, const py::list &specs,
+                                bool intersect_invariant, const py::dict &guard_options) {
     HybridReachProblem p;
     p.initial_set = initial_set;
     p.t_final = t_final;
@@ -391,7 +423,7 @@ auto aux_hybrid_automaton_reach(const HybridAutomaton &HA, const Zonotope &initi
     }
     return HA.reach(p,
                     aux_hybrid_alg(time_step, algorithm, flow, guard_intersect, enclose,
-                                   guard_order, box, fm_passes),
+                                   guard_order, box, fm_passes, intersect_invariant, guard_options),
                     aux_hybrid_specs(specs));
 }
 
@@ -422,7 +454,8 @@ auto aux_parallel_reach(const ParallelHybridAutomaton &PHA, const Zonotope &init
                         const std::string &algorithm, const py::object &flow,
                         const std::string &guard_intersect, const std::vector<std::string> &enclose,
                         int guard_order, const std::string &box, int fm_passes,
-                        const py::list &specs) {
+                        const py::list &specs, bool intersect_invariant,
+                        const py::dict &guard_options) {
     const ParallelReachProblem p{.initial_set = initial_set,
                                  .start_locations = start_locations,
                                  .t_start = t_start,
@@ -431,7 +464,8 @@ auto aux_parallel_reach(const ParallelHybridAutomaton &PHA, const Zonotope &init
                                  .final_locations = final_locations};
     return PHA.reach(p,
                      aux_hybrid_alg(time_step, algorithm, flow, guard_intersect, enclose,
-                                    guard_order, box, fm_passes),
+                                    guard_order, box, fm_passes, intersect_invariant,
+                                    guard_options),
                      aux_hybrid_specs(specs));
 }
 
@@ -655,6 +689,7 @@ void bind_hybrid(py::module_ &m) {
              py::arg("guard_intersect") = "zono_girard",
              py::arg("enclose") = std::vector<std::string>{"box"}, py::arg("guard_order") = 0,
              py::arg("box") = "fm", py::arg("fm_passes") = 10, py::arg("specs") = py::list(),
+             py::arg("intersect_invariant") = false, py::arg("guard_options") = py::dict(),
              docs::HybridAutomaton_reach_HybridReachProblem_HybridReach_vectorHybridSpecification)
         .def("simulate", &aux_hybrid_automaton_simulate, py::arg("initial_state"),
              py::arg("t_final"), py::arg("start_location") = 0, py::arg("t_start") = 0.0,
@@ -716,6 +751,7 @@ void bind_hybrid(py::module_ &m) {
              py::arg("guard_intersect") = "zono_girard",
              py::arg("enclose") = std::vector<std::string>{"box"}, py::arg("guard_order") = 0,
              py::arg("box") = "fm", py::arg("fm_passes") = 10, py::arg("specs") = py::list(),
+             py::arg("intersect_invariant") = false, py::arg("guard_options") = py::dict(),
              docs::ParallelHybridAutomaton_reach)
         .def("simulate", &aux_parallel_simulate, py::arg("initial_state"), py::arg("t_final"),
              py::arg("start_locations"), py::arg("t_start") = 0.0, py::arg("input") = py::none(),

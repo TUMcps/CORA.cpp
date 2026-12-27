@@ -5922,8 +5922,17 @@ PROOF_FILE(
     "include/cora/dynamics/hybrid_automaton/algorithms/hybrid_standard.h",
     "hybridDynamics/hybridAutomaton/reach")
 PROOF_FILE(
+    "include/cora/dynamics/hybrid_automaton/algorithms/hyperplane_map.h",
+    "hybridDynamics/location/guardIntersect_hyperplaneMap")
+PROOF_FILE(
     "include/cora/dynamics/hybrid_automaton/algorithms/nondet_guard.h",
     "hybridDynamics/location/guardIntersect")
+PROOF_FILE(
+    "include/cora/dynamics/hybrid_automaton/algorithms/pancake.h",
+    "hybridDynamics/location/guardIntersect_pancake")
+PROOF_FILE(
+    "include/cora/dynamics/hybrid_automaton/algorithms/polytope_guard.h",
+    "hybridDynamics/location/guardIntersect_polytope")
 PROOF_FILE(
     "include/cora/dynamics/hybrid_automaton/algorithms/zono_girard.h",
     "hybridDynamics/location/guardIntersect")
@@ -6380,6 +6389,9 @@ PROOF_FILE(
     "src/dynamics/hybrid_automaton/location/private/priv_check_flow.cpp",
     "hybridDynamics/location/checkFlow")
 PROOF_FILE(
+    "src/dynamics/hybrid_automaton/location/private/priv_cut_by_invariant.cpp",
+    "hybridDynamics/location/potOut")
+PROOF_FILE(
     "src/dynamics/hybrid_automaton/location/private/priv_defect.cpp",
     "coracpp/location/defect")
 PROOF_FILE(
@@ -6401,11 +6413,17 @@ PROOF_FILE(
     "src/dynamics/hybrid_automaton/location/private/priv_guard_intersect_con_zonotope.cpp",
     "hybridDynamics/location/guardIntersect_conZonotope")
 PROOF_FILE(
+    "src/dynamics/hybrid_automaton/location/private/priv_guard_intersect_hyperplane_map.cpp",
+    "hybridDynamics/location/guardIntersect_hyperplaneMap")
+PROOF_FILE(
     "src/dynamics/hybrid_automaton/location/private/priv_guard_intersect_level_set.cpp",
     "hybridDynamics/location/guardIntersect_levelSet")
 PROOF_FILE(
     "src/dynamics/hybrid_automaton/location/private/priv_guard_intersect_nondet_guard.cpp",
     "hybridDynamics/location/guardIntersect_nondetGuard")
+PROOF_FILE(
+    "src/dynamics/hybrid_automaton/location/private/priv_guard_intersect_pancake.cpp",
+    "hybridDynamics/location/guardIntersect_pancake")
 PROOF_FILE(
     "src/dynamics/hybrid_automaton/location/private/priv_guard_intersect_zono_girard.cpp",
     "hybridDynamics/location/guardIntersect_zonoGirard")

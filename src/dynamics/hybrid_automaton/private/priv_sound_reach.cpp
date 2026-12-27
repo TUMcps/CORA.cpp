@@ -165,7 +165,7 @@ std::string aux_refused(const HybridReachProblem &problem, const alg::HybridStan
     if (std::count(enclose.begin(), enclose.end(), alg::Enclose::flow) > 0) {
         return "enclose has the basis flow";
     }
-    return a.time_point_swap ? "" : "time_point_swap is off";
+    return a.time_point_swap ? priv_sound_method_refusal(a) : "time_point_swap is off";
 }
 
 /// Why a location, its transitions or its steps are not covered; empty if they are.

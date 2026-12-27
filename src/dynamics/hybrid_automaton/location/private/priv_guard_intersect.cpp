@@ -54,13 +54,18 @@
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/dynamics/dynamics/cont_dynamics.h"
+#include "cora/dynamics/hybrid_automaton/algorithms/con_zonotope_guard.h"
 #include "cora/dynamics/hybrid_automaton/algorithms/guard_intersect.h"
+#include "cora/dynamics/hybrid_automaton/algorithms/hyperplane_map.h"
 #include "cora/dynamics/hybrid_automaton/algorithms/nondet_guard.h"
+#include "cora/dynamics/hybrid_automaton/algorithms/pancake.h"
+#include "cora/dynamics/hybrid_automaton/algorithms/polytope_guard.h"
 #include "cora/dynamics/hybrid_automaton/algorithms/zono_girard.h"
 #include "cora/dynamics/hybrid_automaton/location/location.h"
 #include "cora/dynamics/hybrid_automaton/region.h"
 #include "cora/global/error.h"
 #include "cora/global/tensor/tensor.h"
+#include "cora/sets/interval/interval.h"
 #include "cora/sets/level_set/level_set.h"
 #include "cora/sets/polytope/polytope.h"
 #include "cora/sets/set.h"
@@ -71,6 +76,7 @@
 #include <cstddef>
 #include <cstdint>
 #include <optional>
+#include <string>
 #include <type_traits>
 #include <utility>
 #include <variant>
@@ -112,17 +118,63 @@ std::optional<Set> aux_enclose(const Location &loc, const std::vector<Set> &P,
     return std::visit(
         [&](const auto &m) -> std::optional<Set> {
             using M = std::decay_t<decltype(m)>;
-            const std::vector<Tensor> B = priv_calc_basis(loc, P, guard, m.enclose, U_state);
-            if constexpr (std::is_same_v<M, alg::ZonoGirard>) {
-                return priv_guard_intersect_zono_girard(P, guard, B, dense);
-            } else if constexpr (std::is_same_v<M, alg::NondetGuard>) {
-                return priv_guard_intersect_nondet_guard(P, guard, B, m.box, m.fm_passes, dense);
+            if constexpr (std::is_same_v<M, alg::HyperplaneMap> ||
+                          std::is_same_v<M, alg::Pancake>) {
+                return std::nullopt; // these map the set before the crossing (aux_map_start)
             } else {
-                return priv_guard_intersect_con_zonotope(P, guard, B, m.guard_order, m.box,
-                                                         m.fm_passes, dense);
+                const std::vector<Tensor> B = priv_calc_basis(loc, P, guard, m.enclose, U_state);
+                if constexpr (std::is_same_v<M, alg::ZonoGirard>) {
+                    return priv_guard_intersect_zono_girard(P, guard, B, dense);
+                } else if constexpr (std::is_same_v<M, alg::NondetGuard>) {
+                    return priv_guard_intersect_nondet_guard(P, guard, B, m.box, m.fm_passes,
+                                                             dense);
+                } else if constexpr (std::is_same_v<M, alg::PolytopeGuard>) {
+                    const alg::ConZonotopeGuard cut = m.cut();
+                    return priv_guard_intersect_con_zonotope(P, guard, B, cut.guard_order, cut.box,
+                                                             cut.fm_passes, dense);
+                } else {
+                    return priv_guard_intersect_con_zonotope(P, guard, B, m.guard_order, m.box,
+                                                             m.fm_passes, dense);
+                }
             }
         },
         method);
+}
+
+/// The crossing of the sets of a group: the set at its start, which must be before the guard.
+HyperplaneCrossing aux_crossing(const GuardGroup &group, const ReachSet<Set> &R, bool time_point,
+                                const Polytope &guard) {
+    const int64_t first = group.sets.front() - (time_point ? 1 : 0);
+    if (first < 0 || priv_meets(guard, R.time_point[std::size_t(first)])) {
+        CORA_FAIL(
+            Error::not_supported,
+            std::string("the guard intersections hyperplane_map and pancake need a set before "
+                        "the guard; the first set of the location meets it already"));
+    }
+    // the box of the sets over the crossing, and the longest of its steps
+    const auto last = std::size_t(group.sets.back() - (time_point ? 1 : 0));
+    Interval over = R.time_interval[std::size_t(first)]->interval();
+    double dt = 0;
+    for (std::size_t k = std::size_t(first); k <= last; ++k) {
+        over = over.unite(R.time_interval[k]->interval());
+        dt = std::max(dt, R.time_interval_times[k][1] - R.time_interval_times[k][0]);
+    }
+    return {priv_zonotopes(R.time_point[std::size_t(first)]).front(), over, dt,
+            int(last) - int(first) + 1};
+}
+
+/// The set before the crossing taken to the guard, a hyperplane.
+Set aux_map_start(const Location &loc, const HyperplaneCrossing &K, const Polytope &guard,
+                  const Zonotope &U_state, const alg::GuardIntersect &method) {
+    if (!priv_is_hyperplane(guard)) {
+        CORA_FAIL(Error::not_supported,
+                  std::string("the guard intersections hyperplane_map and pancake need a guard "
+                              "with an equality constraint, a hyperplane"));
+    }
+    if (const auto *map = std::get_if<alg::HyperplaneMap>(&method)) {
+        return priv_guard_intersect_hyperplane_map(loc, K, guard, U_state, *map);
+    }
+    return priv_guard_intersect_pancake(loc, K, guard, U_state, std::get<alg::Pancake>(method));
 }
 
 /// The guard numbers that were hit, ascending and without repeats.
@@ -196,6 +248,21 @@ std::optional<Set> aux_enclose_crossing(const Location &loc, const GuardGroup &g
     return aux_enclose(loc, P, guard, U_state, method, dense);
 }
 
+/// The enclosure of the crossing of a group: of its sets, or of the set before them.
+std::optional<Set> aux_enclose_group(const Location &loc, const GuardGroup &group, bool time_point,
+                                     const ReachSet<Set> &R, const Zonotope &U_state,
+                                     const alg::GuardIntersect &method, bool check_flow,
+                                     bool dense) {
+    const Region &region = loc.transitions()[std::size_t(group.transition)].guard();
+    const auto *guard = std::get_if<Polytope>(&region);
+    if (guard != nullptr && priv_maps_start(method)) {
+        return aux_map_start(loc, aux_crossing(group, R, time_point, *guard), *guard, U_state,
+                             method);
+    }
+    return aux_enclose_crossing(loc, group, time_point ? R.time_point : R.time_interval, U_state,
+                                method, check_flow && !time_point, dense);
+}
+
 } // namespace
 
 
@@ -227,19 +294,17 @@ std::vector<GuardIntersection> priv_guard_intersect(const Location &loc, const G
                                                     bool check_flow, bool dense) {
     // 1. the enclosures
     std::vector<GuardIntersection> out;
-    // 2. the sets that the hits index
-    const std::vector<Set> &sets = hits.time_point ? R.time_point : R.time_interval;
-    // 3. every crossing of a guard
+    // 2. every crossing of a guard
     for (const GuardGroup &group : priv_guard_groups(hits)) {
-        // 3.a its enclosure, where the flow check applies to time-interval sets only
-        const std::optional<Set> S = aux_enclose_crossing(loc, group, sets, U_state, method,
-                                                          check_flow && !hits.time_point, dense);
-        // 3.b kept where it is not empty
+        // 2.a its enclosure, where the flow check applies to time-interval sets only
+        const std::optional<Set> S =
+            aux_enclose_group(loc, group, hits.time_point, R, U_state, method, check_flow, dense);
+        // 2.b kept where it is not empty
         if (S) {
             out.push_back({group.transition, group.sets.front(), group.sets.back(), *S});
         }
     }
-    // 4. the enclosures
+    // 3. the enclosures
     return out;
 }
 

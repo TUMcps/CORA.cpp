@@ -344,7 +344,8 @@ changed, and the reasons are listed below.
 | `location(name, inv, trans, sys)` (sys with c) | `Location(name, inv, trans, flow, c)` | `cora.dynamics.Location(name, inv, trans, flow, c)` |
 | `hybridAutomaton(name, loc)`, `reach(HA, params, options, spec)` | `HybridAutomaton(name, locs)`, `HA.reach(problem, alg, specs)` | `cora.dynamics.HybridAutomaton`, `HA.reach(X0, t_final=..., ...)` |
 | `params.startLoc`, `params.finalLoc`, `params.tStart` | `HybridReachProblem::start_location`, `final_locations`, `t_start` | the same keywords |
-| `options.guardIntersect`, `options.enclose`, `options.guardOrder` | `alg::ZonoGirard`, `alg::NondetGuard`, `alg::ConZonotopeGuard{enclose, guard_order}` | `guard_intersect="zono_girard"`, `enclose=["box"]`, `guard_order` |
+| `options.guardIntersect`, `options.enclose`, `options.guardOrder` | `alg::ZonoGirard`, `alg::NondetGuard`, `alg::ConZonotopeGuard{enclose, guard_order}`, `alg::PolytopeGuard`, `alg::HyperplaneMap`, `alg::Pancake` | `guard_intersect="zono_girard"`, `enclose=["box"]`, `guard_order`, `guard_options={"steps": 100}` |
+| `options.intersectInvariant` | `alg::HybridStandard{.intersect_invariant = true}` | `intersect_invariant=True` |
 | `CORAerror('CORA:wrongValue', ...)` | `cora::Error`, id `Error::wrong_value` | `cora.errors.WrongValue` (a `ValueError`) |
 | `CORAwarning('CORA:...', ...)` | `cora::warn(Warning::approximation, message)` (kinds of `warnings.def`) | `cora.CORAWarning`, one subclass per kind (`cora.errors.ApproximationWarning`) |
 | `CHECKS_ENABLED` | `ChecksScope`, `set_checks_enabled`, CMake `CORACPP_CHECKS` | `with cora.checks(False):` |

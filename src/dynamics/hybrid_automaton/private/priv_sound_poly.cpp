@@ -376,8 +376,8 @@ std::string priv_sound_poly_refusal(const std::vector<Location> &locations,
     if (std::count(enclose.begin(), enclose.end(), alg::Enclose::flow) > 0) {
         return "enclose has the basis flow";
     }
-    // 3. every location: its flow, its regions and its transitions
-    std::string why;
+    // 3. the guard intersection, then every location: its flow, its regions and its transitions
+    std::string why = priv_sound_method_refusal(a);
     // 4. the reason of the first location that is not covered
     for (std::size_t i = 0; i < locations.size() && why.empty(); ++i) {
         why = aux_refused(locations[i], priv_flow_of(locations[i], int64_t(i), a));

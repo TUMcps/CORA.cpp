@@ -19,14 +19,18 @@
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/dynamics/hybrid_automaton/algorithms/con_zonotope_guard.h"
+#include "cora/dynamics/hybrid_automaton/algorithms/hyperplane_map.h"
 #include "cora/dynamics/hybrid_automaton/algorithms/nondet_guard.h"
+#include "cora/dynamics/hybrid_automaton/algorithms/pancake.h"
+#include "cora/dynamics/hybrid_automaton/algorithms/polytope_guard.h"
 #include "cora/dynamics/hybrid_automaton/algorithms/zono_girard.h"
 
 #include <variant>
 
 namespace cora::dynamics::alg {
 /// The guard intersection methods.
-using GuardIntersect = std::variant<ZonoGirard, NondetGuard, ConZonotopeGuard>;
+using GuardIntersect =
+    std::variant<ZonoGirard, NondetGuard, ConZonotopeGuard, PolytopeGuard, HyperplaneMap, Pancake>;
 
 } // namespace cora::dynamics::alg
 

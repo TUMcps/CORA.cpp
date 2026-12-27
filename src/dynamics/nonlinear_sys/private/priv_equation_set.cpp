@@ -67,20 +67,6 @@ Range aux_range_about_center(const Zonotope &Z, std::vector<Tensor> &dz) {
     return {I.inf().expand_dims(-1), I.sup().expand_dims(-1)};
 }
 
-/// The remainder of order 2, a box of r components.
-Zonotope aux_error_second_order(const NonlinearSys &g, const Zonotope &R,
-                                const std::optional<Zonotope> &U) {
-    std::vector<Tensor> dz;
-    const Range x_box = aux_range_about_center(R, dz);
-    std::optional<Range> u_box;
-    if (U) {
-        u_box = aux_range_about_center(*U, dz);
-    }
-    const Tensor l =
-        priv_second_order_remainder(g.hessian_enclosure(x_box, u_box), dz, g.output_dim());
-    return Zonotope(l.squeeze(-1).zeros_like(), l.diag());
-}
-
 /// Half the quadratic map of R x U around the point by the Hessian there.
 Zonotope aux_quadratic(const NonlinearSys &g, const Tensor &x_star, const Tensor &u_star,
                        const Zonotope &R, const std::optional<Interval> &U) {
@@ -111,6 +97,22 @@ Zonotope aux_linear_part(const NonlinearSys &g, const Zonotope &R, const std::op
 
 // ===========================================  MAIN  =========================================== //
 
+Zonotope priv_second_order_error(const NonlinearSys &g, const Zonotope &R,
+                                 const std::optional<Zonotope> &U) {
+    // 1. the boxes of the states and the inputs, and the distances from their centers
+    std::vector<Tensor> dz;
+    const Range x_box = aux_range_about_center(R, dz);
+    std::optional<Range> u_box;
+    // 2. the inputs, if there are any
+    if (U) {
+        u_box = aux_range_about_center(*U, dz);
+    }
+    // 3. half the largest quadratic form of the Hessians over the boxes
+    const Tensor l =
+        priv_second_order_remainder(g.hessian_enclosure(x_box, u_box), dz, g.output_dim());
+    return Zonotope(l.squeeze(-1).zeros_like(), l.diag());
+}
+
 Zonotope priv_output_error_third_order(const NonlinearSys &g, const Tensor &x_star,
                                        const Tensor &u_star, const Zonotope &R,
                                        const std::optional<Zonotope> &U) {
@@ -136,7 +138,7 @@ Zonotope priv_equation_set(const NonlinearSys &g, const Zonotope &R,
     // 3. the remainder of the order, none for an affine equation
     return g.is_affine() ? linear
            : tensor_order == 2
-               ? linear + aux_error_second_order(g, R, U)
+               ? linear + priv_second_order_error(g, R, U)
                : linear + priv_output_error_third_order(g, x, u ? *u : x.zeros_like({0}), R, U);
 }
 

@@ -550,7 +550,7 @@ std::vector<GuardJump> aux_leave(const Location &loc, int64_t index, const Reach
                                  const Zonotope &U_state, const std::optional<Zonotope> &U,
                                  const alg::HybridStandard &alg, double widen) {
     const GuardHits hits = priv_pot_int(loc, R, final_locations);
-    if (alg.time_point_swap) {
+    if (alg.time_point_swap && !priv_maps_start(alg.guard_intersect)) {
         if (const auto pinned = priv_pin_crossing(loc, R, hits, U_state, alg.check_flow)) {
             return aux_jumps(loc, index, pinned->hits, pinned->R, U_state, U, alg, widen);
         }
@@ -630,12 +630,15 @@ LocationResult priv_location_reach(const Location &loc, int64_t index, const Set
     if (!verified) {
         return out;
     }
-    // 5. an uncertain start time widens the times of the sets
-    const double widen = t_start[1] - t_start[0];
-    // 6. the jumps through the guards that the sets meet
-    out.jumps = aux_leave(loc, index, out.R, final_locations, U_state, U, alg, widen);
-    // 7. the times of the sets widened
-    aux_widen_times(out.R, widen);
+    // 5. the jumps through the guards that the sets meet, their times widened by those of the start
+    out.jumps =
+        aux_leave(loc, index, out.R, final_locations, U_state, U, alg, t_start[1] - t_start[0]);
+    // 6. and those of the sets
+    aux_widen_times(out.R, t_start[1] - t_start[0]);
+    // 7. the sets cut by the invariant, if asked for
+    if (alg.intersect_invariant) {
+        priv_cut_by_invariant(loc, out.R);
+    }
     // 8. the sets and the jumps
     return out;
 }

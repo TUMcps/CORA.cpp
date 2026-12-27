@@ -206,6 +206,10 @@ sets::Zonotope priv_output_error_third_order(const NonlinearSys &g, const Tensor
                                              const Tensor &u_star, const sets::Zonotope &R,
                                              const std::optional<sets::Zonotope> &U);
 
+/// The remainder of order 2 of g over the boxes of R and U, linearized at their centers: a box.
+sets::Zonotope priv_second_order_error(const NonlinearSys &g, const sets::Zonotope &R,
+                                       const std::optional<sets::Zonotope> &U);
+
 /// The set {g(x, u) | x in R, u in U} of an equation g of r components: its linearization at the
 /// centers and the remainder of the tensor order 2 or 3.
 sets::Zonotope priv_equation_set(const NonlinearSys &g, const sets::Zonotope &R,
