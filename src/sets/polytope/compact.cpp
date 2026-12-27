@@ -184,7 +184,12 @@ Polytope Polytope::compact(const std::optional<std::string> &method_arg, Tol tol
     if (compacted.keeps_vertices) {
         compacted.set.V_ = method == "V" ? aux_extreme_vertices(V_, dim()) : V_;
     }
-    // 5. the result
+    // 5. a matrix polytope stays one as long as it keeps its vertices
+    if (compacted.set.is_v_rep()) {
+        compacted.set.elem_rank_ = elem_rank_;
+        compacted.set.rows_ = rows_;
+    }
+    // 6. the result
     return std::move(compacted.set);
 }
 

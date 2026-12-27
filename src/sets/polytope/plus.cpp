@@ -31,6 +31,8 @@
 
 // CORA authors: Viktor Kotsev, Mark Wetzlinger
 // CORA: contSet/@polytope/plus.m
+// CORA: matrixSet/@matPolytope/plus.m
+// CORA: matrixSet/@matPolytope/simplePlus.m
 // CORA: contSet/@polytope/private/priv_plus_minus_vector.m
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
@@ -128,9 +130,20 @@ std::tuple<Tensor, Tensor, Tensor, Tensor> aux_shifted_halfspaces(const Polytope
 
 // Checks ------------------------------------------------------------------------------------------
 
+/// Whether matrices of the shapes a and b add: each size is equal or one of the two is 1.
+bool aux_broadcasts(const Shape &a, const Shape &b) {
+    return (a[0] == b[0] || a[0] == 1 || b[0] == 1) && (a[1] == b[1] || a[1] == 1 || b[1] == 1);
+}
+
 /// Raises if the inputs of Polytope::plus are wrong.
 void aux_check_inputs(const Polytope &self, const Polytope &S) {
-    if (!(S.dim() == self.dim())) {
+    if (!(S.elem_rank() == self.elem_rank() &&
+          (self.elem_rank() == 1 || aux_broadcasts(self.elem_shape(), S.elem_shape())))) {
+        CORA_FAIL(Error::dimension_mismatch, "the sets have elements of different shapes, " +
+                                                 shape_text(self.elem_shape()) + " and " +
+                                                 shape_text(S.elem_shape()));
+    }
+    if (!(self.elem_rank() == 2 || S.dim() == self.dim())) {
         CORA_FAIL(Error::dimension_mismatch, "the sets differ in dimension, " +
                                                  std::to_string(self.dim()) + " and " +
                                                  std::to_string(S.dim()));
@@ -152,6 +165,18 @@ void aux_check_inputs(const Polytope &self, const Tensor &v) {
     }
 }
 
+/// Raises if v is not a matrix of the shape of the elements of a matrix polytope.
+void aux_check_matrix(const Polytope &self, const Tensor &v) {
+    const Shape elem = self.elem_shape();
+    if (!(v.defined() && v.ndim() >= 2 && (v.size(-2) == elem[0] || v.size(-2) == 1) &&
+          (v.size(-1) == elem[1] || v.size(-1) == 1))) {
+        CORA_FAIL(Error::dimension_mismatch,
+                  "the summand must be a matrix (..., " + std::to_string(elem[0]) + ", " +
+                      std::to_string(elem[1]) + ") or broadcast to it, got the shape " +
+                      (v.defined() ? shape_text(v.shape()) : std::string("()")));
+    }
+}
+
 } // namespace
 
 
@@ -166,11 +191,17 @@ Polytope Polytope::plus(const Polytope &S) const {
         aux_check_inputs(*this, S);
     }
 
-    // 1. single polytopes: the sum of the rows or the vertices
+    // 1. matrix polytopes: all sums of a vertex of each, those of S varying fastest
+    if (elem_rank_ == 2) {
+        return matrix(priv_flatten_pairs(vertex_matrices().expand_dims(-3) +
+                                         S.vertex_matrices().expand_dims(-4)));
+    }
+
+    // 2. single polytopes: the sum of the rows or the vertices
     if (aux_is_single(*this, S)) {
         return aux_single_sum(*this, S);
     }
-    // 2. a batch: all sums of the vertices
+    // 3. a batch: all sums of the vertices
     return Polytope(aux_vertex_sums(V_, S.V()));
 }
 
@@ -184,22 +215,26 @@ Polytope Polytope::plus(const Tensor &v) const {
     // check inputs
     InputChecks checks;
     if (checks.on()) {
-        aux_check_inputs(*this, v);
+        elem_rank_ == 2 ? aux_check_matrix(*this, v) : aux_check_inputs(*this, v);
     }
 
-    // 1. the parts of the shifted set
+    // 1. a matrix polytope: every vertex matrix shifted by the matrix v
+    if (elem_rank_ == 2) {
+        return matrix(vertex_matrices() + v.expand_dims(-3));
+    }
+    // 2. the parts of the shifted set
     Parts parts;
-    // 2. emptiness stays
+    // 3. emptiness stays
     parts.empty = empty_;
-    // 3. the halfspaces shifted
+    // 4. the halfspaces shifted
     if (is_h_rep()) {
         std::tie(parts.A, parts.b, parts.Ae, parts.be) = aux_shifted_halfspaces(*this, v);
     }
-    // 4. the vertices shifted
+    // 5. the vertices shifted
     if (is_v_rep()) {
         parts.V = V_ + v.expand_dims(-2);
     }
-    // 5. the shifted polytope
+    // 6. the shifted polytope
     return Polytope(std::move(parts));
 }
 

@@ -25,15 +25,22 @@
 
 // CORA authors: Mark Wetzlinger
 // CORA: contSet/@interval/randPoint_.m
+// CORA: matrixSet/@intervalMatrix/randPoint.m
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
+#include "cora/global/error.h"
+#include "cora/global/settings.h"
 #include "cora/global/tensor/tensor.h"
 #include "cora/sets/interval/interval.h"
 
 #include "cora/global/rng.h"
+#include "sets/cont_set/private/priv_rand_point.h"
+#include "sets/interval/private/priv_vec.h"
+#include "sets/zonotope/private/priv_stacking.h"
 
 #include <cstdint>
+#include <string>
 #include <vector>
 
 namespace cora::sets {
@@ -55,15 +62,53 @@ Tensor aux_fractions(const Tensor &like, int64_t num_samples, Rng &rng) {
     return Tensor::like(like, u, shape);
 }
 
+
+/// Every entry of the points (..., N, r, c) at the bound of its half.
+Tensor aux_corners(const Tensor &points, const Tensor &inf, const Tensor &sup) {
+    const Tensor lo = inf.expand_dims(-3), hi = sup.expand_dims(-3);
+    return Tensor::where(points.greater((lo + hi) * 0.5), hi, lo);
+}
+
+
+// Checks ------------------------------------------------------------------------------------------
+
+/// Raises if the inputs of Interval::rand_point with a type are wrong.
+void aux_check_inputs(int64_t num_samples, const std::string &type, int elem_rank) {
+    priv_check_rand_point(num_samples, type);
+    if (!(type == "standard" || (type == "extreme" && elem_rank == 2))) {
+        CORA_FAIL(Error::not_supported, "the type '" + type +
+                                            "' is not supported; use \"standard\", or \"extreme\" "
+                                            "for an interval matrix");
+    }
+}
+
 } // namespace
 
 
 // ===========================================  MAIN  =========================================== //
 
+Tensor Interval::rand_point(int64_t num_samples, const std::string &type, Rng &rng) const {
+    // check inputs
+    InputChecks checks;
+    if (checks.on()) {
+        aux_check_inputs(num_samples, type, elem_rank_);
+    }
+
+    // 1. points between the bounds
+    const Tensor points = rand_point_impl(num_samples, rng);
+    // 2. extreme: every entry at the bound of its half
+    return type == "extreme" ? aux_corners(points, inf_, sup_) : points;
+}
+
 Tensor Interval::rand_point_impl(int64_t num_samples, Rng &rng) const {
-    // 1. inf + diag(sup - inf) * u scales row i of the fractions u by the width of side i.
+    // 1. an interval matrix: points of the stacked interval, read back as matrices
+    if (elem_rank_ == 2) {
+        const Tensor points = priv_vec(*this).rand_point_impl(num_samples, rng);
+        return priv_unstack_columns(points, inf_.size(-2));
+    }
+    // 2. inf + diag(sup - inf) * u scales row i of the fractions u by the width of side i.
     const Tensor lo = inf_matrix();
-    // 2. the points as columns (..., n, num_samples), returned as rows
+    // 3. the points as columns (..., n, num_samples), returned as rows
     return (lo + (sup_matrix() - lo).diag().matmul(aux_fractions(lo, num_samples, rng)))
         .matrix_transpose();
 }

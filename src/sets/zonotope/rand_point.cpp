@@ -17,7 +17,8 @@
 //             "extreme"              c + G b with b in {-1, 1}^m
 //
 // Outputs:
-//           P - the points as rows (..., N, n), N = num_samples
+//           P - the points as rows (..., N, n), N = num_samples; of a matrix zonotope the matrices
+//             (..., N, r, c)
 //
 // See also: Interval::rand_point, LinearSys::simulate_random
 //
@@ -34,6 +35,7 @@
 
 // CORA authors: Matthias Althoff, Mark Wetzlinger, Adrian Kulmburg, Severin Prenitzer
 // CORA: contSet/@zonotope/randPoint_.m
+// CORA: matrixSet/@matZonotope/randPoint.m
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
@@ -42,6 +44,7 @@
 #include "cora/global/tensor/tensor.h"
 #include "cora/sets/zonotope/zonotope.h"
 #include "sets/cont_set/private/priv_rand_point.h"
+#include "sets/zonotope/private/priv_stacking.h"
 
 #include "cora/global/rng.h"
 
@@ -109,17 +112,22 @@ Tensor Zonotope::rand_point_impl(int64_t num_samples, Rng &rng) const {
 }
 
 Tensor Zonotope::rand_point_impl(int64_t num_samples, Rng &rng, const std::string &type) const {
-    // 1. columns: center and generators, drawn in this order
+    // 1. a matrix zonotope: points of the stacked set, read back as matrices
+    if (elem_rank_ == 2) {
+        const Tensor points = stacked().rand_point_impl(num_samples, rng, type);
+        return priv_unstack_columns(points, c_.size(-2));
+    }
+    // 2. columns: center and generators, drawn in this order
     const Tensor c = c_.expand_dims(-1), G = G_.matrix_transpose();
-    // 2. standard: c + G b with factors in [-1, 1], as rows (..., num_samples, n)
+    // 3. standard: c + G b with factors in [-1, 1], as rows (..., num_samples, n)
     if (type == "standard") {
         return (c + G.matmul(aux_factors(c, G, num_samples, rng, false))).matrix_transpose();
     }
-    // 3. extreme: c + G b with factors at the ends, as rows (..., num_samples, n)
+    // 4. extreme: c + G b with factors at the ends, as rows (..., num_samples, n)
     if (type == "extreme") {
         return (c + G.matmul(aux_factors(c, G, num_samples, rng, true))).matrix_transpose();
     }
-    // 4. other types are not known
+    // 5. other types are not known
     CORA_FAIL(Error::wrong_value, "unknown type '" + type + "'; use \"standard\" or \"extreme\"");
 }
 

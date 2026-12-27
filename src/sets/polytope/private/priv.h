@@ -245,6 +245,9 @@ Tensor priv_offset_ratios(const Tensor &A, const Tensor &b, const Tensor &x);
 /// (linprog_checked), only with exact weights.
 bool priv_in_hull(const Rows &points, const Row &x);
 
+/// The pairs (..., p, q, r, c) of vertex matrices as one list (..., p q, r, c), q varying fastest.
+Tensor priv_flatten_pairs(const Tensor &pairs);
+
 /// The indices of the extreme points of the cloud, in order; of equal points the first is kept.
 std::vector<int64_t> priv_extreme_points(const Rows &points);
 

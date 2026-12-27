@@ -12,11 +12,13 @@
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/dynamics/dynamics/cont_dynamics.h"
+#include "cora/dynamics/partition/partition.h"
 #include "cora/global/error.h"
 #include "cora/global/geometry.h"
 #include "cora/global/options.h"
 #include "cora/global/plot/color.h"
 #include "cora/global/plot/figure.h"
+#include "cora/global/plot/plot.h"
 #include "cora/global/plot/tikz.h"
 #include "cora/sets/cont_set/cont_set.h"
 #include "global/python/bindings/bindings.h"
@@ -295,6 +297,18 @@ auto aux_figure_plot_trajectory(Figure &fig, const Trajectory &T, const std::vec
 }
 
 /// Figure `plot` for Python.
+auto aux_figure_plot_partition(Figure &fig, const Partition &C, const std::vector<int64_t> &dims,
+                               const py::kwargs &kwargs) {
+    // the keyword cells picks the cells, the others are plot options
+    py::kwargs options = py::reinterpret_borrow<py::kwargs>(kwargs.attr("copy")());
+    std::optional<std::vector<int64_t>> cells;
+    if (options.contains("cells")) {
+        cells = py::cast<std::optional<std::vector<int64_t>>>(options.attr("pop")("cells"));
+    }
+    plot(fig, C, dims, options_of(options), cells);
+}
+
+/// Figure `plot` for Python.
 auto aux_figure_plot_points(Figure &fig, const py::object &data, const std::vector<int64_t> &dims,
                             const py::kwargs &kwargs) {
     // points (N, n)
@@ -456,6 +470,8 @@ void bind_plot(py::module_ &m) {
              "Draws the halfspaces of a specification onto dims")
         .def("plot", &aux_figure_plot_trajectory, py::arg("obj"), py::arg("dims"),
              "Draws the trajectories of simulate")
+        .def("plot", &aux_figure_plot_partition, py::arg("obj"), py::arg("dims"),
+             "Draws the cells of a partition; cells picks them")
         .def("plot", &aux_figure_plot_points, py::arg("obj"), py::arg("dims"),
              "Draws points (N, n)")
         .def("plot_over_time", &aux_figure_plot_over_time_reach_set, py::arg("obj"), py::arg("dim"),

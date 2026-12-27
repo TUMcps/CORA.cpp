@@ -27,6 +27,8 @@
 // CORA authors: Matthias Althoff, Tobias Ladner
 // CORA: contSet/@zonotope/display.m
 // CORA: contSet/@zonotope/getPrintSetInfo.m
+// CORA: matrixSet/@matZonotope/display.m
+// CORA: matrixSet/@matZonotope/getPrintSetInfo.m
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 

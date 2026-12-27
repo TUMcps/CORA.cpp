@@ -25,6 +25,7 @@
 
 #include "cora/global/tensor/tensor.h"
 #include "cora/sets/interval/interval.h"
+#include "cora/sets/polytope/polytope.h"
 #include "cora/sets/zonotope/zonotope.h"
 
 #include <cstdint>
@@ -198,6 +199,32 @@ ZonotopeExpmMixedResult expm_mixed(const sets::Zonotope &A, double r, int64_t in
 /// generator (Althoff and Dolan, ACC 2012), with the remainder box beside it.
 ExpmOneParamResult expm_one_param(const sets::Zonotope &A, double r, int64_t max_order,
                                   const std::optional<sets::Zonotope> &u_trans = std::nullopt);
+
+
+// Matrix polytopes (Polytope::matrix), their sums with the extreme vertices ----------------------
+
+/// The two parts of the exponential of a matrix polytope.
+struct PolytopeExpmMixedResult {
+    /// The sum of the series to the intermediate order, a matrix polytope.
+    sets::Polytope enclosure;
+    /// The rest of the series, an interval matrix.
+    sets::Interval remainder;
+};
+
+/// The power A^k of a square matrix polytope: the identity for 0, A for 1, else the products of
+/// the vertices, left to right.
+sets::Polytope matrix_power(const sets::Polytope &A, int64_t exponent);
+
+/// The enclosure of exp(M) over a square matrix polytope: as expm_independent.
+sets::Polytope expm(const sets::Polytope &A, int64_t max_order = 10);
+
+/// The Taylor series to max_order with the remainder box of the interval matrix.
+sets::Polytope expm_independent(const sets::Polytope &A, int64_t max_order);
+
+/// The series in two parts: the matrix polytope of the sum to intermediate_order, and the interval
+/// matrix of the rest of it up to max_order with the remainder.
+PolytopeExpmMixedResult expm_independent_mixed(const sets::Polytope &A, int64_t intermediate_order,
+                                               int64_t max_order);
 
 } // namespace cora::dynamics::mat_exp
 

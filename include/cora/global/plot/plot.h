@@ -40,6 +40,7 @@
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/dynamics/dynamics/cont_dynamics.h"
+#include "cora/dynamics/partition/partition.h"
 #include "cora/dynamics/trajectory/trajectory.h"
 #include "cora/global/plot/color.h"
 #include "cora/global/plot/figure.h"
@@ -195,6 +196,11 @@ void plot_rand_point(Figure &fig, const sets::ContSet &S, const PlotDims &dims, 
 /// each halfspace of a safe set, the halfspace of an unsafe set.
 void plot(Figure &fig, const specification::Specification &spec, const PlotDims &dims = {0, 1},
           const PlotOptions &options = {});
+
+/// Draws the cells of a partition on two dimensions, all cells by default, in light gray.
+void plot(Figure &fig, const dynamics::Partition &C, const PlotDims &dims = {0, 1},
+          const PlotOptions &options = {},
+          const std::optional<std::vector<int64_t>> &cells = std::nullopt);
 
 /// Trajectories as `LinearSys::simulate` returns them, x[k] the points (N, n) at time k: a line
 /// per trajectory.

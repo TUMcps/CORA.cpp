@@ -237,6 +237,7 @@ inline constexpr double kZeroError = 1e-12;        ///< identify: an error this 
 inline constexpr int64_t kPowerProduct = 64; ///< integer powers up to this many factors: products
 inline constexpr int64_t kMaxPowerGenerators = int64_t{1} << 24; ///< most generators of the powers
 inline constexpr int64_t kMaxPieces = int64_t{1} << 24; ///< most intervals that partition returns
+inline constexpr double kCellTolerance = 1e-12; ///< how close a set is to a cell that it meets
 inline constexpr int64_t kVertexCandidates = int64_t{1} << 20; ///< most bases that vertices try
 inline constexpr int64_t kSubsetBlock = int64_t{1} << 22;      ///< entries per block of volume
 

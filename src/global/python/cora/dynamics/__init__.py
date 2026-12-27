@@ -7,7 +7,8 @@ the problems and results of reachability analysis (`ReachProblem`, `ReachSet` an
 identification.
 The built-in algorithms are the classes of `alg`; one written in Python is registered with
 `register_algorithm`, its options typed as in `options` (`Option`, `TimeStep`, ...). `mat_exp` is
-the matrix exponential of the linear systems.
+the matrix exponential of the linear systems. `spaceex2cora` reads the models of SpaceEx,
+`cora2spaceex` writes them.
 
     from cora.dynamics import LinearSys, ReachProblem, alg
     from cora.sets import Zonotope
@@ -28,6 +29,7 @@ See also: cora.sets, cora.specification, cora.plotting
 from .._cora import (
     AffineSolution,
     CanonicalForm,
+    CellShares,
     ConformCheck,
     ConformResult,
     ConstantSolution,
@@ -43,6 +45,7 @@ from .._cora import (
     HybridAutomaton,
     HybridReachSet,
     InputBind,
+    IntersectingCells,
     LinearARX,
     Linearized,
     LinearReset,
@@ -59,6 +62,7 @@ from .._cora import (
     NonlinearSysDT,
     OneStep,
     ParallelHybridAutomaton,
+    Partition,
     ReachProblem,
     ReachProblemPolytope,
     ReachProblemPolyZonotope,
@@ -67,14 +71,18 @@ from .._cora import (
     ReachSetSet,
     ReachState,
     ReachStep,
+    SpaceExComponent,
+    SpaceExModel,
     Trajectory,
     TrajectoryError,
     Transition,
     VerifyLoop,
     VerifyResult,
+    cora2spaceex,
     create_test_suite,
     krylov_subspace,
     mat_exp,
+    spaceex2cora,
 )
 from .._home import adopt
 from . import alg
@@ -106,6 +114,7 @@ __all__ = [
     "ZonotopeOrder",
     "alg",
     "CanonicalForm",
+    "CellShares",
     "ConformCheck",
     "ConformResult",
     "ConstantSolution",
@@ -121,6 +130,7 @@ __all__ = [
     "HybridAutomaton",
     "HybridReachSet",
     "InputBind",
+    "IntersectingCells",
     "LinParamSys",
     "LinearARX",
     "LinearReset",
@@ -137,6 +147,7 @@ __all__ = [
     "NonlinearSysDT",
     "OneStep",
     "ParallelHybridAutomaton",
+    "Partition",
     "ReachProblem",
     "ReachProblemPolyZonotope",
     "ReachProblemPolytope",
@@ -145,16 +156,20 @@ __all__ = [
     "ReachSetSet",
     "ReachState",
     "ReachStep",
+    "SpaceExComponent",
+    "SpaceExModel",
     "Step",
     "Trajectory",
     "TrajectoryError",
     "Transition",
     "VerifyLoop",
     "VerifyResult",
+    "cora2spaceex",
     "create_test_suite",
     "krylov_subspace",
     "mat_exp",
     "register_algorithm",
+    "spaceex2cora",
 ]
 
 adopt(__name__)

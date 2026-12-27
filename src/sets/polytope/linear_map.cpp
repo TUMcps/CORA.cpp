@@ -2,17 +2,24 @@
 //
 //                    M * P = {M x | x in P}
 //
-// The image is exact. A vertex set maps its vertices, also in a batch (a zero matrix gives the
-// origin), by a product summed in a fixed order on lean. The image of halfspaces is computed in
-// private/priv_halfspace_image.cpp.
+// Of a matrix polytope it is the product M X with every matrix X; a 1 x 1 matrix M scales it.
+// matmul_right is X M, and matmul the product of two matrix polytopes: the hull of the products of
+// their vertices holds every product X Y. The image is exact. A vertex set maps its vertices, also
+// in a batch (a zero matrix gives the origin), by a product summed in a fixed order on lean. The
+// image of halfspaces is computed in private/priv_halfspace_image.cpp.
 //
 // Syntax:
 //           Pres = P.linear_map(M);
 //           Pres = M * P;
+//           Pres = A.matmul_right(N);
+//           Pres = A.matmul(B);
 //
 // Inputs:
 //           P - polytope of dimension n
-//           M - matrix (..., m, n)
+//           M - matrix (..., m, n); of a matrix polytope (..., m, r) or (1, 1)
+//           A - a matrix polytope with vertex matrices (r, c)
+//           B - a matrix polytope with vertex matrices (c, k); a 1 x 1 set multiplies every entry
+//           N - matrix (..., c, k) or (1, 1)
 //
 // Outputs:
 //           Pres - the image, of dimension m
@@ -26,6 +33,7 @@
 
 // CORA authors: Viktor Kotsev, Mark Wetzlinger
 // CORA: contSet/@polytope/mtimes.m
+// CORA: matrixSet/@matPolytope/mtimes.m
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
@@ -37,6 +45,7 @@
 #include "global/format.h"
 #include "sets/polytope/private/priv.h"
 
+#include <cstdint>
 #include <string>
 
 namespace cora::sets {
@@ -56,6 +65,43 @@ void aux_check_inputs(const Polytope &self, const Tensor &M) {
     }
 }
 
+/// Whether the elements of a matrix polytope are numbers (1, 1), which multiply every matrix.
+bool aux_is_number(const Polytope &self) {
+    return self.elem_shape()[0] == 1 && self.elem_shape()[1] == 1;
+}
+
+/// Raises if the factors of a matrix product of Polytope do not fit.
+void aux_check_inputs(const Polytope &self, const Polytope &Q) {
+    if (!(self.elem_rank() == 2 && Q.elem_rank() == 2 &&
+          (self.elem_shape()[1] == Q.elem_shape()[0] || aux_is_number(self) || aux_is_number(Q)))) {
+        CORA_FAIL(Error::dimension_mismatch,
+                  "matmul needs two matrix polytopes of shapes (r, c) and (c, k), got " +
+                      shape_text(self.elem_shape()) + " and " + shape_text(Q.elem_shape()));
+    }
+}
+
+/// Raises if the inputs of Polytope::matmul_right are wrong.
+void aux_check_inputs(const Tensor &N, const Polytope &self) {
+    if (!(self.elem_rank() == 2 && N.defined() && N.ndim() >= 2 &&
+          (N.size(-2) == self.elem_shape()[1] || (N.ndim() == 2 && N.numel() == 1)))) {
+        CORA_FAIL(Error::dimension_mismatch,
+                  "matmul_right needs a matrix polytope and a matrix with as many rows as its "
+                  "elements have columns, got the shape " +
+                      shape_text(N.defined() ? N.shape() : Shape{}));
+    }
+}
+
+/// Raises if the matrix of Polytope::linear_map does not fit the matrices of a matrix polytope.
+void aux_check_matrix_map(const Polytope &self, const Tensor &M) {
+    const int64_t r = self.elem_shape()[0];
+    if (!(M.defined() && M.ndim() >= 2 && (M.size(-1) == r || (M.ndim() == 2 && M.numel() == 1)))) {
+        CORA_FAIL(Error::dimension_mismatch,
+                  "the matrix needs " + std::to_string(r) +
+                      " columns (the rows of the elements), got the shape " +
+                      shape_text(M.defined() ? M.shape() : Shape{}));
+    }
+}
+
 } // namespace
 
 
@@ -65,19 +111,50 @@ Polytope Polytope::linear_map(const Tensor &M) const {
     // check inputs
     InputChecks checks;
     if (checks.on()) {
-        aux_check_inputs(*this, M);
+        elem_rank_ == 2 ? aux_check_matrix_map(*this, M) : aux_check_inputs(*this, M);
     }
 
-    // 1. halfspaces: their own image
+    // 1. a matrix polytope: M X for every vertex matrix X, or its multiple by a number
+    if (elem_rank_ == 2) {
+        const Tensor W = vertex_matrices();
+        return matrix(M.numel() == 1 && rows_ != 1 ? W * M.item() : M.expand_dims(-3).matmul(W));
+    }
+    // 2. halfspaces: their own image
     if (!is_v_rep()) {
         return priv_halfspace_image(*this, M);
     }
-    // 2. a zero matrix maps every vertex to the origin
+    // 3. a zero matrix maps every vertex to the origin
     if (M.detach().abs().max().item() == 0.0) {
         return origin(M.shape()[M.ndim() - 2]);
     }
-    // 3. the vertices map on columns, a fixed order of the product
+    // 4. the vertices map on columns, a fixed order of the product
     return Polytope(M.matmul(V_.matrix_transpose()).matrix_transpose());
+}
+
+Polytope Polytope::matmul_right(const Tensor &N) const {
+    // check inputs
+    InputChecks checks;
+    if (checks.on()) {
+        aux_check_inputs(N, *this);
+    }
+
+    // 1. X N for every vertex matrix X, or its multiple by a number
+    const Tensor W = vertex_matrices();
+    return matrix(N.numel() == 1 && W.size(-1) != 1 ? W * N.item() : W.matmul(N.expand_dims(-3)));
+}
+
+Polytope Polytope::matmul(const Polytope &Q) const {
+    // check inputs
+    InputChecks checks;
+    if (checks.on()) {
+        aux_check_inputs(*this, Q);
+    }
+
+    // 1. the vertex matrices paired on two axes
+    const Tensor A = vertex_matrices().expand_dims(-3), B = Q.vertex_matrices().expand_dims(-4);
+    // 2. all products of a vertex of each; a set of numbers multiplies every entry
+    const bool numbers = aux_is_number(*this) || aux_is_number(Q);
+    return matrix(priv_flatten_pairs(numbers ? A.multiply(B) : A.matmul(B)));
 }
 
 Set Polytope::linear_map_impl(const Tensor &M) const { return linear_map(M); }

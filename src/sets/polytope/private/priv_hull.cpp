@@ -38,6 +38,7 @@
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/global/linprog.h"
+#include "cora/global/tensor/tensor.h"
 #include "cora/global/tensor/tolerance.h"
 #include "global/exact_rational.h"
 #include "sets/polytope/private/priv.h"
@@ -180,6 +181,17 @@ bool priv_in_hull(const Rows &points, const Row &x) {
     }
     // 4. checked, only weights that hold exactly: no point outside is inside, no hull shrinks
     return !linprog_checked() || aux_proved(points, x, r.x);
+}
+
+Tensor priv_flatten_pairs(const Tensor &pairs) {
+    // 1. the axes of the two vertex counts become one
+    std::vector<int64_t> shape = pairs.shape();
+    const std::size_t at = shape.size() - 4;
+    // 2. their product, the second axis gone
+    shape[at] *= shape[at + 1];
+    shape.erase(shape.begin() + static_cast<std::ptrdiff_t>(at) + 1);
+    // 3. the list of pairs
+    return pairs.reshape(shape);
 }
 
 std::vector<int64_t> priv_extreme_points(const Rows &points) {

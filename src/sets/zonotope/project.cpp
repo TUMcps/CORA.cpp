@@ -24,6 +24,7 @@
 
 // CORA authors: Matthias Althoff
 // CORA: contSet/@zonotope/project.m
+// CORA: matrixSet/@matZonotope/plot.m
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
@@ -43,11 +44,15 @@ namespace cora::sets {
 // ===========================================  MAIN  =========================================== //
 
 Set Zonotope::project_impl(const std::vector<int64_t> &dims) const {
-    // 1. the rows of the identity that are kept
+    // 1. a matrix zonotope: its stacked entries, as CORA plots it
+    if (elem_rank_ == 2) {
+        return stacked().project_impl(dims);
+    }
+    // 2. the rows of the identity that are kept
     const Tensor P = select_dims(c_, dims, dim());
-    // 2. center and generators mapped
+    // 3. center and generators mapped
     auto [c, G] = Tensor::zonotope_linear_map(P, c_, G_);
-    // 3. zonotope
+    // 4. zonotope
     return Zonotope(std::move(c), std::move(G));
 }
 

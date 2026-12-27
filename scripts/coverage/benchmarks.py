@@ -38,6 +38,8 @@ Exit code:
 # -----------------------------------------  BEGIN CODE  ----------------------------------------- #
 
 import argparse
+import difflib
+import functools
 import json
 import os
 import re
@@ -62,6 +64,9 @@ def main():
     parser.add_argument("--files", action="store_true", help="only check that every measured file exists")
     parser.add_argument("--remeasure", action="store_true", help="with --check: also run every instance again")
     parser.add_argument("--render-only", action="store_true", help="render the committed measurement")
+    parser.add_argument("--carry", metavar="BASE", help="move the measured lines, those of vnncomp.json and "
+                        "certified-lines.json too, along the changes since the commit BASE, and name the instances "
+                        "whose functions changed")
     parser.add_argument("--only", action="append", default=[], help="measure just this instance")
     parser.add_argument("--timeout", type=int, default=1800, help="seconds per instance (default 1800)")
     parser.add_argument("--build-dir", default="build/coverage")
@@ -69,6 +74,9 @@ def main():
     # the instances come from a measurement, or from the committed file (--render-only)
     root = REPO
     data = root / cov.FOLDER / "benchmarks.json"
+    if args.carry:
+        carry(root, args.carry)
+        args.render_only = True
     committed = cov.load_json(data)
     if args.render_only or args.files or (args.check and not args.remeasure):
         measured = committed.get("instances", {})
@@ -606,6 +614,76 @@ def build_programs(root, preset):
 
 
 # ============================================  CHECK  =========================================== #
+
+def carry_lines(old, new, numbers):
+    """The numbers of the same lines after a change of a file from `old` to `new` (lists of lines), and whether
+    a function with a measured line changed, so that its measurement no longer holds."""
+    target, changed = {}, []
+    for tag, i1, i2, j1, j2 in difflib.SequenceMatcher(None, old, new, autojunk=False).get_opcodes():
+        if tag == "equal":
+            target.update(zip(range(i1 + 1, i2 + 1), range(j1 + 1, j2 + 1), strict=True))
+        else:
+            changed.append((j1, j2))
+    carried = [target[n] for n in numbers if n in target]
+
+    # the lines of the function around the lines i, ..., j - 1: up to a line that starts in the first column
+    def around(text, i, j):
+        while i > 0 and not re.match(r"[A-Za-z}]", text[i - 1]):
+            i -= 1
+        while j < len(text) and not text[j].startswith("}"):
+            j += 1
+        return range(i + 1, j + 1)
+
+    def is_code(lines):
+        code = [line for line in lines if line.strip() and not line.lstrip().startswith(("//", "#include"))]
+        # a declaration of a member runs nothing
+        return any(not re.match(r"[^={}()]*\([^{}=]*\)[^{}=]*;$|[^({=]*;$", line.strip()) for line in code)
+
+    stale = len(carried) < len(numbers)
+    for j1, j2 in changed:
+        if j2 > j1 and is_code(new[j1:j2]) and new[j1:j2][0][:1].isspace():
+            stale = stale or bool(set(around(new, j1, j2)) & set(carried))
+    return carried, stale
+
+
+def carry(root, base):
+    """Moves the lines of benchmarks.json, vnncomp.json and certified-lines.json along the changes since `base`,
+    whose numbers were right, and prints the instances to measure again. The hashes of certified-lines.json stay,
+    so `certified_lines.py check --fresh` still names what changed since the tests ran."""
+    def committed(name):
+        """The text of a file at `base`, "" if it is not there."""
+        return subprocess.run(["git", "show", f"{base}:{name}"], cwd=root, text=True, encoding="utf-8",
+                              capture_output=True).stdout
+
+    @functools.cache
+    def texts(file):
+        """The lines of a file at `base` and now, or None if they are the same or the file is gone."""
+        old, now = committed(file).split("\n"), root / file
+        new = now.read_text(encoding="utf-8").split("\n") if now.exists() else old
+        return None if old == new else (old, new)
+
+    again = {}
+    for name in ("benchmarks.json", "vnncomp.json"):
+        entries = json.loads(committed(f"{cov.FOLDER}/{name}"))["instances"]
+        for instance, entry in entries.items():
+            for file, numbers in entry.get("lines", {}).items():
+                if texts(file):
+                    entry["lines"][file], stale = carry_lines(*texts(file), numbers)
+                    # the bindings run when the module loads, and are left out of the shares
+                    if stale and not file.startswith("src/global/python/"):
+                        again.setdefault(file, []).append(instance)
+        (root / cov.FOLDER / name).write_text(dump(entries), encoding="utf-8")
+    # the certificate tests: the lines run and the ends of the functions
+    data = json.loads(committed(f"{cov.FOLDER}/{certified_lines.DATA}"))
+    for file, entry in data["files"].items():
+        if texts(file):
+            entry["lines"] = carry_lines(*texts(file), entry["lines"])[0]
+            ranges = [carry_lines(*texts(file), limits)[0] for limits in entry["functions"]]
+            entry["functions"] = [limits for limits in ranges if len(limits) == 2]
+    (root / cov.FOLDER / certified_lines.DATA).write_text(certified_lines.dump(data), encoding="utf-8")
+    for file, names in sorted(again.items()):
+        print(f"  {file}: a measured function changed; measure again: {', '.join(names)}")
+
 
 def missing_files(root, measured):
     """The lines that say which instances list a file that is gone, and how to measure them again."""

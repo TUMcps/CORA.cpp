@@ -7,8 +7,14 @@
 // empty members are flagged in empty_mask(). The other form is computed when asked for
 // (constraints, vertices).
 //
+// A matrix polytope (Polytope::matrix) is the convex hull of vertex matrices (r, c). It holds them
+// stacked column by column, as vectors of dimension r c, so every operation of a polytope acts on
+// the stacked matrices and returns a vector polytope. linear_map, matmul, plus, compact("V") and
+// interval_matrix are the matrix operations; its exponential and powers are in linear_sys/mat_exp.
+//
 // Syntax:
 //           Polytope P(V);
+//           Polytope A = Polytope::matrix(W);
 //           Polytope P(A, b);
 //           Polytope P(A, b, Ae, be);
 //           Polytope P = Polytope::equalities(Ae, be);
@@ -26,6 +32,7 @@
 //
 // Inputs:
 //           V - vertices (batch..., p, n), one per row, p = 0 for none; finite unless n = 1
+//           W - vertex matrices (batch..., p, r, c), finite
 //           A - inequality matrix (batch..., m, n)
 //           b - inequality offset (batch..., m)
 //           Ae - equality matrix (batch..., k, n)
@@ -43,6 +50,7 @@
 // Outputs:
 //           P - the polytope of the vertices V, or of the rows A x <= b and Ae x = be (no rows is
 //             R^n); the one of the other set; the empty set; R^n; the set {0}
+//           A - the matrix polytope of the vertex matrices W
 //
 // See also: cora/sets/cont_set/cont_set.h, cora/sets/zonotope/zonotope.h
 
@@ -53,6 +61,7 @@
 
 // CORA authors: Viktor Kotsev, Mark Wetzlinger, Tobias Ladner, Niklas Kochdumper
 // CORA: contSet/@polytope/polytope.m
+// CORA: matrixSet/@matPolytope/matPolytope.m
 // CORA: contSet/@interval/polytope.m
 // CORA: contSet/@emptySet/polytope.m
 // CORA: contSet/@fullspace/polytope.m
@@ -101,6 +110,8 @@ class Polytope : public ContSet {
     Tensor Ae_; ///< the equality rows Ae x = be, Ae (..., k, n)
     Tensor be_; ///< the equality offsets be (..., k)
     Tensor V_;  ///< the vertices (..., p, n), one per row; undefined for a halfspace polytope
+    int64_t elem_rank_ = 1; ///< the element dims: 1 a polytope of vectors, 2 of matrices
+    int64_t rows_ = 0;      ///< the rows of the vertex matrices; 0 for a polytope of vectors
 
   public:
     /// The class id of Polytope.
@@ -182,6 +193,9 @@ class Polytope : public ContSet {
     /// fine.
     static Polytope equalities(Tensor Ae, Tensor be);
 
+    /// The matrix polytope conv(W_1, ..., W_p) of the vertex matrices W (batch..., p, r, c).
+    static Polytope matrix(const Tensor &W);
+
 
     // Basic ---------------------------------------------------------------------------------------
 
@@ -202,6 +216,9 @@ class Polytope : public ContSet {
 
     /// The equality offset be.
     const Tensor &be() const;
+
+    /// The rank of the elements: 1 a polytope of vectors, 2 a matrix polytope.
+    int64_t elem_rank() const noexcept { return elem_rank_; }
 
 
     // Conversions ---------------------------------------------------------------------------------
@@ -321,6 +338,14 @@ class Polytope : public ContSet {
     /// The convex hull with a point.
     Polytope convex_hull(const Tensor &p) const;
 
+    /// The shape of one element: (n) for vectors, (r, c) for matrices.
+    Shape elem_shape() const;
+
+    using ContSet::dim;
+
+    /// The rows (rc = 1) or the columns (rc = 2) of the elements; a vector is a column (n, 1).
+    int64_t dim(int rc) const;
+
     /// The Euclidean distance to a polytope, or of each point (..., n) to the set, shape (...):
     /// Inf for the empty set, 0 for a set that meets. Not a batch.
     double distance(const Polytope &S) const;
@@ -386,6 +411,9 @@ class Polytope : public ContSet {
     /// The intersection with a point, as a polytope.
     Polytope intersect(const Tensor &p, Tol tol = std::nullopt) const;
 
+    /// The interval matrix around a matrix polytope; interval() bounds the stacked entries.
+    Interval interval_matrix() const;
+
     /// Whether the set has a nonempty interior, numerically within tol. While answers are
     /// checked (linprog_checked) a true is in addition proved. Not a batch.
     bool is_full_dim(Tol tol = std::nullopt) const;
@@ -446,8 +474,22 @@ class Polytope : public ContSet {
     /// matrix gives the origin. An interval matrix is Error::not_supported.
     Polytope linear_map(const Tensor &M) const;
 
+    /// The product of two matrix polytopes: the hull of the products of a vertex of each, those of
+    /// the second varying fastest. The products of the members lie in it.
+    Polytope matmul(const Polytope &Q) const;
+
+    /// The product X M of every matrix X of a matrix polytope with M (..., c, k): exact.
+    Polytope matmul_right(const Tensor &M) const;
+
     /// The programs of the set in the box (what a constrained zonotope asks of its factors).
     LinearPrograms linear_programs(std::vector<double> lb, std::vector<double> ub) const;
+
+    /// The vertices of a polytope as a matrix polytope of column matrices (n, 1). Not a batch.
+    Polytope mat_polytope() const;
+
+    /// The matrix zonotope that holds a matrix polytope: enclose_points of the stacked vertices,
+    /// without its zero generators. Not a batch.
+    Zonotope mat_zonotope() const;
 
     /// The Minkowski difference {x | x + S in this set} (through
     /// ContSet::mink_diff) of a set with a support function: method "exact" (default;
@@ -543,6 +585,9 @@ class Polytope : public ContSet {
     /// every row kept as it is (intersect drops a P2 that is R^n). One dimension and batch shape.
     Polytope stack_rows(const Polytope &P2) const;
 
+    /// The polytope of the stacked matrices (column by column), of dimension r c.
+    Polytope stacked() const;
+
     /// The convex hull of the union: convex_hull.
     Polytope unite(const Polytope &S) const;
 
@@ -554,6 +599,9 @@ class Polytope : public ContSet {
 
     /// The vertices (..., p, n), one per row; Error::special_error if only the halfspaces are held.
     const Tensor &V() const;
+
+    /// The vertex matrices (batch..., p, r, c) of a matrix polytope, as they are held.
+    Tensor vertex_matrices() const;
 
     /// The volume: Inf if unbounded, 0 if empty or flat (by the hull of the
     /// vertices). Not a batch.

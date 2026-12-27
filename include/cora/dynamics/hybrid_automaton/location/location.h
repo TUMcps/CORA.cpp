@@ -49,6 +49,7 @@
 #include "cora/dynamics/lin_param_sys/lin_param_sys.h"
 #include "cora/dynamics/linear_sys/linear_sys.h"
 #include "cora/dynamics/nonlinear_sys/nonlinear_sys.h"
+#include "cora/global/expr.h"
 #include "cora/global/tensor/tensor.h"
 
 #include <cstdint>
@@ -85,6 +86,7 @@ class Location {
     std::vector<Transition> transitions_; ///< the transitions that leave the location
     Flow flow_;                           ///< the continuous dynamics
     Tensor c_;                            ///< the constant offset of the flow (n)
+    std::vector<tensor::Expr> output_;    ///< the outputs g(x, u); none: C of the flow, else x
 
   public:
     // Construction --------------------------------------------------------------------------------
@@ -125,6 +127,10 @@ class Location {
     /// The constant offset c of the flow.
     const Tensor &c() const noexcept { return c_; }
 
+    /// The outputs y = g(x, u) on the variables x and then u; empty if they are C x of a linear
+    /// flow, or the states.
+    const std::vector<tensor::Expr> &output() const noexcept { return output_; }
+
     /// The number of states.
     int64_t dim() const {
         return std::visit([](const auto &f) { return f.dim(); }, flow_);
@@ -138,6 +144,10 @@ class Location {
 
     /// The input matrix B of a linear flow, if it has one (a nonlinear flow has none).
     const std::optional<Tensor> &B() const;
+
+    /// The same location with the outputs y = g(x, u), which the inputs of other components of a
+    /// parallel hybrid automaton read: the expressions g on the variables x and then u.
+    Location with_output(std::vector<tensor::Expr> g) const;
 };
 
 } // namespace cora::dynamics

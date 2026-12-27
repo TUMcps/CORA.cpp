@@ -286,6 +286,11 @@ class Zonotope : public ContSet {
                        const std::vector<std::vector<Tensor>> &T,
                        const std::vector<std::vector<int64_t>> &ind = {}) const;
 
+    using ContSet::dim;
+
+    /// The rows (rc = 1) or the columns (rc = 2) of the elements; a vector is a column (n, 1).
+    int64_t dim(int rc) const;
+
     /// n generators (as columns, (n, n)) that span a parallelotope of small volume around the
     /// zonotope: of the filter_length1 longest generators, the n-subsets of the filter_length2
     /// largest determinants (default n + 5 and n + 3), and of them the least volume. Not a batch.
@@ -414,6 +419,9 @@ class Zonotope : public ContSet {
     /// [M] * Z for an interval matrix (an Interval with (..., n, n) bounds): an enclosure.
     Zonotope linear_map(const Interval &M) const;
 
+    /// The matrix polytope of the corner matrices of a matrix zonotope: the same set. Not a batch.
+    Polytope mat_polytope() const;
+
     /// The same set as a matrix zonotope of n x 1 matrices.
     Zonotope mat_zonotope() const;
 
@@ -476,7 +484,8 @@ class Zonotope : public ContSet {
     using ContSet::rand_point;
 
     /// num_samples random points c + G b, rows (..., num_samples, n): b ~ U[-1, 1]^m for type
-    /// "standard", b from the corners {-1, 1}^m (points on the boundary) for "extreme".
+    /// "standard", b from the corners {-1, 1}^m (points on the boundary) for "extreme". Those of a
+    /// matrix zonotope are matrices (..., num_samples, r, c).
     Tensor rand_point(int64_t num_samples, const std::string &type, Rng &rng) const;
     /// The same from a fresh Rng(kSeed).
     Tensor rand_point(int64_t num_samples, const std::string &type) const;
@@ -571,6 +580,10 @@ class Zonotope : public ContSet {
     /// Whether the zonotope is also a set of the class ("origin", "point", "interval",
     /// "capsule", ...), judged after dropping the zero generators; tol default 0. Not a batch.
     bool representsa(const std::string &type, Tol tol = std::nullopt) const;
+
+    /// A matrix zonotope of the shape (rows, cols) with the same entries, read and written column
+    /// by column as MATLAB's reshape.
+    Zonotope reshape(int64_t rows, int64_t cols) const;
 
     /// The rotation by angle (radians) in the plane of the two states dims (0-based, different):
     /// the center and every generator turn by [cos -sin; sin cos] there. Exact in real numbers.

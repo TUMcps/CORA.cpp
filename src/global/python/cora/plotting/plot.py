@@ -67,7 +67,7 @@ Outputs:
 
 # -----------------------------------------  BEGIN CODE  ----------------------------------------- #
 
-from .._cora import ContSet, Figure, ReachSet, Specification, Trajectory
+from .._cora import ContSet, Figure, Partition, ReachSet, Specification, Trajectory
 
 
 def core_figure(ax):
@@ -167,6 +167,9 @@ def plot(obj, dims=(0, 1), ax=None, label=None, **style):
     ax = _axes(ax, len(dims) == 3)
     options = _core_options(label, style)
     data = _data(obj)
+    # the cells of a partition are picked by the core, not by matplotlib
+    if isinstance(obj, Partition) and "cells" in style:
+        options["cells"] = style.pop("cells")
     figure = core_figure(ax)
     figure.plot(data, [int(d) for d in dims], **options)
     return _show(ax, figure, style)
@@ -253,7 +256,7 @@ def _core_options(label, style):
 def _data(obj):
     """What the core plots: a set, a reachable set, a trajectory, a specification or an array
     (torch or numpy) of points (N, n)."""
-    if isinstance(obj, (ContSet, ReachSet, Trajectory, Specification)):
+    if isinstance(obj, (ContSet, ReachSet, Trajectory, Specification, Partition)):
         return obj
     try:
         import numpy as np
@@ -264,7 +267,7 @@ def _data(obj):
         return array
     raise TypeError(
         f"cora.plotting.plot does not know how to draw a {type(obj).__name__}; it draws a "
-        "ReachSet, Zonotope, Interval, Trajectory, Specification or points (N, n)"
+        "ReachSet, Zonotope, Interval, Trajectory, Specification, Partition or points (N, n)"
     )
 
 

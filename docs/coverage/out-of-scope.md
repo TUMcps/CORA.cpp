@@ -93,6 +93,11 @@ coverage tables count them separately; a method that a source tags cannot be lis
 | `specification/specification/plotOverTime` | plots the bounds of a specification over time in MATLAB, a time axis with the bounds of one dimension per time interval; the plotting module of CORA.cpp draws regions of the state space (`plot(fig, spec)`), not time series |
 | `specification/onlineReachSetAnalyzer/plot` | plots the tree of nodes of the analyzer as a MATLAB digraph; the nodes, their children and their signals are what `nodes()` and `OnlineAnalyzerNode::to_string` give |
 | `specification/stl/subsref` | MATLAB indexing plumbing of the class `stl` (`phi.lhs`, `phi(i)`); the parts of a formula are the accessors of `Stl` |
+| `others/matZonotope/subsref` | MATLAB indexing of a matrix zonotope (`matZ(i)`, `matZ(rows, :)`, `matZ(:, cols)`, `matZ(rows, cols)`): the entries are those of the tensors `center()` and `generators()`, which are indexed and given to `Zonotope::matrix` again |
+| `others/intervalMatrix/subsref` | MATLAB indexing of an interval matrix (`I(rows, cols)` and its properties): the entries are those of the tensors `inf()` and `sup()`, which are indexed and given to `Interval::matrix` again |
+| `others/matZonotope/replaceId` | replaces identifiers of the generators, which a CORA `matZonotope` does not have (`mZ.id` fails on every call, CORALean's `Zonotope.replaceIdMat_cora_counterexample`); a `Zonotope` has no identifiers either |
+| `others/matrixSet/matrixSet` | the constructor of MATLAB's abstract base class of the matrix sets: CORA.cpp's matrix sets are `Interval`, `Zonotope` and `Polytope` |
+| `others/matrixSet/getPrintSetInfo` | the base method only raises `CORA:noops`; every class has its own (`display`) |
 | `specification/pointSegmentSignal/plot` | plots the signal over time in MATLAB; the values and time points are what `time_points` and `values` give, and the plotting module of CORA.cpp draws sets, not signals |
 | `specification/kleeneSignal/plot` | plots the signal over time in MATLAB; the values and time points are what `time_points` and `values` give, and the plotting module of CORA.cpp draws sets, not signals |
 | `specification/fourValuedSignal/plot` | plots the signal over time in MATLAB; the values and time points are what `time_points` and `values` give, and the plotting module of CORA.cpp draws sets, not signals |
@@ -138,6 +143,9 @@ coverage tables count them separately; a method that a source tags cannot be lis
 | `contDynamics/linearSys/full` | a storage conversion: a LinearSys holds A dense or as a SparseMatrix from its construction (the constructor of the other form), and B and C are dense tensors, so no operation converts the matrices |
 | `contDynamics/linearSys/sparse` | a storage conversion: see `contDynamics/linearSys/full`; build the system from a SparseMatrix to get a sparse A |
 | `contDynamics/linearSys/priv_checkSpecification` | CORA's reach checks the specification after every step and stops at the first violation; CORA.cpp's reach has no specification option, the specification is checked on the finished sets by `Specification::check`, and `verify` decides it |
+| `others/spaceex2cora/replaceImagVarnames` | MATLAB reads the names i and j as the imaginary unit; the formula parser of CORA.cpp has no complex numbers, so a variable may have these names |
+| `others/spaceex2cora/printDynamicsFile` | writes a MATLAB file with a nonlinear function: spaceex2cora returns the finished system and generates no file |
+| `others/spaceex2cora/printMatrixConverter` | prints a matrix as MATLAB code for the generated file: spaceex2cora generates no file |
 
 ## Not comparable with CORALean
 

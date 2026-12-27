@@ -1494,3 +1494,34 @@ takes `sinRange` and `cosRange`, so that the `expr` ops agree with `Expr::enclos
 - `polytope.compact` `AtoAe` is bit for bit (`test_lean_polytope_maps`); the row `polytope/compact_` stays uncertified, the
   default method `all` has no op.
 
+
+## Matrix polytopes (PR "port/matrix-sets")
+
+CORA.cpp holds a matrix polytope as the polytope of its stacked vertices (`VPolytope.vec`), so the
+sum, the interval matrix, a numeric factor and the corner matrices are tested bit for bit through
+`polytope.plus`, `polytope.interval`, `polytope.mtimes`, `matZonotope.vertices` and
+`intervalMatrix.vertices` (`test_lean_matrix_polytope`). Missing:
+
+| op (proposed) | CORALean definition | request fields | reply |
+|---|---|---|---|
+| `matPolytope.mtimes` | `VPolytope.matMul` (`VPolytope/Float/Operations/MatMul.lean`) | `V`, `V2` (arrays of vertex matrices) | `V` (vertex matrices), `E` (error interval matrix) |
+| `matPolytope.mpower` | `VPolytope.mpower` (`Mpower.lean`) | `V`, `exponent` | as `matPolytope.mtimes` |
+| `polytope.vec` | `VPolytope.vec`, `VPolytope.matPolytope` (`Vec.lean`, `MatPolytope.lean`): no arithmetic | `V` | `V` |
+
+`VPolytope.matZonotope` and `MatExp.expmIndPolytope` have real definitions only, so `mat_zonotope` and the
+exponential of a matrix polytope are property tests.
+
+## Grid partitions (PR "port/matrix-sets")
+
+`cora::dynamics::Partition` follows CORALean's `GridPartition` (`src/CORALean/DiscrDynamics/GridPartition/`),
+which the oracle does not serve. Request `partition`: `dividers` (one array per dimension), `cells` or
+`segments`; CORALean numbers cells from 1 and writes the outside as 0.
+
+| op (proposed) | CORALean definition | request fields | reply |
+|---|---|---|---|
+| `gridPartition.cellIntervals` | `GridPartition.cellIntervals` (float) | `dividers`, `cells` | `I` (intervals) |
+| `gridPartition.cellZonotopes`, `.cellPolytopes` | the float definitions of the same names | `dividers`, `cells` | `Z` (zonotopes), `P` (polytopes) |
+| `gridPartition.cellCenter` | `GridPartition.cellCenter` (float brackets) | `dividers`, `cells` | `I` (intervals) |
+| `gridPartition.cellSegments`, `.cellIndices`, `.nrOfCells` | the float definitions of the same names (integers only) | `dividers`, `cells` or `segments` | integers |
+
+`ofInterval`, `intersectingCells` and `exactIntersectingCells` have real definitions only, so they are property tests.

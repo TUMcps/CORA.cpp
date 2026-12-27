@@ -13,6 +13,7 @@
 //           mat_exp::ExpmResult R = mat_exp::expm_independent(A, max_order, initial_order,
 //             initial_power);
 //           Zonotope E = mat_exp::expm_independent(Z, max_order);
+//           Polytope E = mat_exp::expm_independent(P, max_order);
 //
 // Inputs:
 //           A - an interval matrix (..., n, n)
@@ -20,6 +21,7 @@
 //           max_order - the order of the series, nonnegative
 //           initial_order - the order of initial_power, nonnegative
 //           initial_power - the power [A]^initial_order, an interval matrix (..., n, n)
+//           P - a square matrix polytope, for its form (mat_exp/polytope)
 //
 // Outputs:
 //           R - the result for an interval matrix as for expm: enclosure, powers, first_order and
