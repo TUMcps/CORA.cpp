@@ -393,7 +393,7 @@ CORALean needs for each is:
 
 | op (proposed) | CORALean definition | request fields | reply | why not served |
 |---|---|---|---|---|
-| `taylm.reexpand` | served by oracle batch 15, not used by a test | | | not bit for bit: CORA.cpp forms `((c C(e,j)) m^(e-j)) r^j` with `std::pow`, `Taylm.binomCoef` forms `c ((C m^(e-j)) r^j)` with its own powers (the last bit of a coefficient) |
+| `taylm.reexpand` | `test_lean_taylm_bounds` | | | bit for bit (`Taylm.reexpandMerged`) |
 | `taylm.interval` with `method` | served by oracle batch 15 | | | `int` bit for bit. `bernstein` (30 of 60 random models bit for bit, else up to 4e-15: binomial ratios per coefficient against one linear map per variable), `bnb` (28 of 60, up to 7e-15: another stopping width and order of the boxes), `bnbAdv` (11 of 60, up to 1.1: CORALean's `eps` is relative and its lower bound looser; both held every sampled value). `linQuad` has no definition in the oracle |
 
 CORALean has float definitions of the level-set queries; the oracle serves none of them, so the
@@ -1006,38 +1006,12 @@ its own bound.
 
 ### Discrete-time nonlinear systems (port batch nlsdt)
 
-CORALean has `NonlinearSysDT.reach`, `simulate` and `linearize` (generic over the scalar and the set
-representation, with a `LinStep` certificate whose constant interval encloses `f(x*, u*) - A x*`),
-but the pinned oracle serves no `nonlinearSysDT` operation, so CORA.cpp tests `reach`, `post`,
-`outputSet` and `simulate` as properties (sampled trajectories lie in the sets) and by hand cases.
-`f` and the output equation are symbolic expressions; the oracle needs the same expression language
-as `nonlinearSys` (`docs/oracle-requests.md`, nonlinear section). CORA.cpp's recipe for one step of
-`nonlinearSysDT.reach`, which a CORALean batch can instantiate its `LinStep` with:
+Served: `nonlinearSysDT.reach`, `nonlinearSysDT.reachPoly` and `nonlinearARX.reach` are CORA.cpp's steps
+(`NonlinearSysDT.reachFloat`, `reachPolyFloat`, `NonlinearARX.reachFloat`), with the theorems that every
+run stays in the sets (`test_lean_nonlinear_sys_dt_reach`); `simulate` and `computeGO` are in the section
+of the output models. Debt: the output set of an output equation (`outputSet.m`) with its error.
 
-| op (proposed) | request fields | reply and order |
-|---|---|---|
-| `nonlinearSysDT.simulate` | `f`, `x0`, `u` (a constant or one per step), `steps` | the states `f(x, u)` applied `steps` times, each by nearest evaluation of the expression tree in its written order |
-| `nonlinearSysDT.post` | `f`, `dt`, `R` (c, G), `U` (c, G), `zonotopeOrder`, `tensorOrder` (2 or 3), `errorOrder` | the zonotope after one step and the added error, as the recipe below |
-
-Recipe of `post` (CORA's `linReach`, `priv_linearize`, `priv_linError_mixed_noInt`, `priv_linError_thirdOrder`):
-
-1. Linearization point: `p_x` the center of `R`, `p_u` the center of `U` (the input 0 without a set). No half step of the flow
-   (unlike `nonlinearSys`): `f0 = f(p_x, p_u)`, `A`, `B` the Jacobians there.
-2. Affine part: `Rdelta = R - p_x`; `Udelta = B (U - p_u)`; `Rtp = A Rdelta + (Udelta + f0)`, generators in the order
-   `[A G_R, B G_U]`, center `f0`.
-3. Error set, from the intervals `IHx = interval(Rdelta)`, `IHu = interval(U - p_u)` and `Z =
-   cartProd(reduce(Rdelta, errorOrder), U - p_u)`:
-   - Tensor order 2: the Hessian of each component as an interval matrix over `IHx + p_x` and `IHu + p_u` (a second derivative that
-     vanishes identically is the exact 0). `H_mid` the `0.5 (inf + sup)`, `H_rad` the `0.5 (sup - inf)` of each entry;
-     `error = 0.5 quadMap(Z, H_mid) + zonotope([-e, e])` with `e_i = 0.5 (dz' H_rad_i) dz`, `dz = max(|inf|, |sup|)` of `[IHx; IHu]`
-     (the row `dz' H_rad` first, then times `dz`).
-   - Tensor order 3: `error = 0.5 quadMap(Z, H(p_x, p_u))` plus the interval `1/6 sum_j dz_j (dz'
-     T_ij dz)` over the `j` with a nonzero third derivative `T_ij` evaluated over the intervals (the
-     quadratic form `(dz' T_ij) dz` first, times `dz_j`), `dz = [IHx; IHu]` (not absolute values).
-   - Both: reduced to `zonotopeOrder` n generators (Girard).
-4. Result: `reduce(Rtp + error, zonotopeOrder)`; the first set of `reach` (the initial set) is not reduced.
-
-The output set follows `outputSet.m` the same way: `y0 = g(p_x, p_u)`, `J (R - p_x) + D (U - p_u) + y0`, plus the error of the
+The output set follows the step: `y0 = g(p_x, p_u)`, `J (R - p_x) + D (U - p_u) + y0`, plus the error of the
 tensor order of the output equation (order 2: the interval `0.5 dz' max|H_i| dz` over `R` and `U`
 themselves; order 3: the Hessian at the point maps `Z - p` and the third derivatives over the
 intervals give the interval).
@@ -1216,7 +1190,7 @@ rows are oracle debt and their tests are property tests and comparisons with MAT
 |---|---|---|---|
 | `linearARX.simulate` | `LinearARX.simulate` (`LinearARX/Operations/Simulate.lean`) | `Abar` (`p` matrices), `Bbar` (`p + 1` matrices), `y0` (the window, `p q`), `u` (a column per time point) | `y` (a column per time point) |
 | `linearARX.computeGO` | `LinearARX.computeGOFloat` (`LinearARX/Operations/ComputeGOFloat.lean`; interval matrices, points at `nearest`) | `Abar`, `Bbar`, `nk` | `C` (`nk` matrices), `D` (`nk` lists of `nk` matrices) |
-| `linearARX.reach` | `LinearARX.reachOutExact` (`LinearARX/Definitions/ReachOutExact.lean`; a set, real) | `Abar`, `Bbar`, `Y0`, `U` (zonotopes), `u`, `nk` | the output zonotopes (a containment test, `*_enclosure`, until a float definition exists) |
+| `linearARX.reach` | `LinearARX.reachFloat` (`LinearARX/Operations/ReachFloat.lean`; every run lies in the sets) | `A`, `B`, `Y0`, `U`, `V`, `u`, `K` | `Y`, served and compared in `test_lean_output_models` |
 | `linearARX.identify` (`dmd`) | `LinearARX.identify`, `identifyCandidate`, `identifyRegressor` (`LinearARX/Operations/Identify*.lean`; real, the SVD as input) | `y`, `u` (a column per time point, per trajectory), `p`, the SVD of the regressors | `Abar`, `Bbar` of the chosen rank, the errors of every rank |
 | `linearSysDT.linearARX` | `LinearARX.ofObserver`, `LinearARX.ofCharpoly` (`LinearARX/Operations/OfObserver.lean`, `OfCharpoly.lean`; real) | `A`, `B`, `C`, `D`, `p` (observer) | `Abar`, `Bbar` (a tolerance test: CORA.cpp's observer form is one of the deadbeat models) |
 | `nonlinearARX.simulate` | `NonlinearARX.simulate` (`NonlinearARX/Operations/Simulate.lean`) | `f` (the expression tree of `Expr::to_json`), `q`, `m`, `p`, `y0`, `u` | `y` |
@@ -1379,7 +1353,7 @@ formalization requests as well.
 | `reachSetAnalyzer.{reachSetAnalyzer,analyzeTimeInterval,analyzeSingle,analyze,signals}` | served: `ReachSetAnalyzer.mk?`, `.analyzeTimeInterval`, `.analyzeSingle`, `.analyze`, `.signals` (`ReachSetAnalyzer/Operations/<Name>.lean`), the sets boxes | `aps` (name, set, locations), `dur`, `masks`, the reachable set | the Kleene signals by name |
 | `trajectoryAnalyzer.analyze` | served: `TrajectoryAnalyzer.analyze` (`TrajectoryAnalyzer/Operations/Analyze.lean`), the propositions boxes | `aps`, `dur`, `t`, `x`, `loc` | the Boolean signals by name |
 | `onlineAnalyzerNode.{mk,observeSet,propagate,setPropagated}` | through `onlineReachSetAnalyzer` only; `OnlineAnalyzerNode.mk?`, `.observeSet`/`.observeSetFloat`, `.propagate`/`.propagateFloat`, `.setPropagated`/`.setPropagatedFloat` | the node, the set, the interval, the location, the signals of the children | the node and the propagated interval |
-| `onlineReachSetAnalyzer.{onlineReachSetAnalyzer,observeSet,forcePropagation,getVerdict}` | served at `nearest`: `OnlineReachSetAnalyzer.mk?`, `.observeSetFloat`, `.forcePropagationFloat`, `.getVerdict`, the propositions boxes | `phi`, `propFreq`, a list of observations (set, interval, location) | the verdict (`0..3`) |
+| `onlineReachSetAnalyzer.{onlineReachSetAnalyzer,observeSet,forcePropagation,getVerdict}` | served, times compared exactly: `OnlineReachSetAnalyzer.mk?`, `.observeSetFloat`, `.forcePropagationFloat`, `.getVerdict`, the propositions boxes | `phi`, `propFreq`, a list of observations (set, interval, location) | the verdict (`0..3`) |
 | `stl.{consistentTimeStep,sampledTime,stl2rtl}` | served at `nearest`: `STL.Tree.scaleTimeFloat`, `sampledTimeFloat` (CORA.cpp's `Rewriter` without predicate tables), `stl2rtlFloat` (`STL/Operations/Tree<Name>Float.lean`); `tol` is `kStepMultiple` | `phi`, `dt`, `tol`, `nnf`, `isSampled` | the formula, or the RTL formula and its clauses |
 | `stl.evalPredicates` (and `sampledTime` with tables) | none: the tables are read by the identifiers of the parts, which `STL.Tree` does not carry through the rewriting | `phi`, the predicate tables | the formula |
 | `stl.convert2set` | served at `nearest` for a linear predicate: `STL.Tree.convert2setFloat` (`STL/Operations/TreeConvert2setFloat.lean`, CORA.cpp's `aux_affine` rounded in its order); the level set of a nonlinear predicate not | `phi` | the polytope |
@@ -1391,10 +1365,10 @@ formalization requests as well.
 
 ## Set-based observers (PR "observers", #615)
 
-Needs the oracle tag of the CORALean MR that adds `linearSysDT.observeStripBased`,
-`observePropagation` and `observeInterval` (`Ops/LinearSysDTOps.lean`, `nearest` only): CORALean
-definitions in CORA.cpp's order with `c`, `k`, `D`, `E`, `F` and a noise set off the origin
-(`LinearSysDT/Operations/Observe*CoraFloat.lean`, the data `ObserveDataCoraFloat`).
+`linearSysDT.observeStripBased`, `observePropagation` and `observeInterval` are CORALean's definitions in
+CORA.cpp's order with `c`, `k`, `D`, `E`, `F` and a noise set off the origin
+(`LinearSysDT/Operations/Observe*CoraFloat.lean`, the data `ObserveDataCoraFloat`); each has a soundness
+theorem (`observe*CoraFloat_outer`), for every gain and every choice.
 
 | observers | tested | against |
 |---|---|---|
@@ -1433,9 +1407,9 @@ test; until then the tests compare by containment of sampled points and CORA's p
 | `ellipsoid/lplus`, `lminkDiff`, `plus`, `minkDiff` with directions | the support-matched sum and difference along a direction (`vecalign` as CORA's reflector product) | `test_ellipsoid_lplus`, `test_ellipsoid_lmink_diff` |
 | `ellipsoid/priv_boundary` | the points of the equal-area partition of the sphere | `test_ellipsoid_boundary`, `test_eq_point_set` |
 
-Two conversions of an ellipsoid are certified in CORA.cpp's order by `test_lean_ellipsoid_conversions`:
-`ellipsoid/conPolyZono` (`Ellipsoid.conPolyZonoCora`) and `ellipsoid/polyZonotope` (`Ellipsoid.polyZonotopeCora`),
-both from the backend's `svd` of `Q` as an input. Two stay oracle debt: `ellipsoid/levelSet` (CORALean's
+Two conversions of an ellipsoid are compared bit for bit by `test_lean_ellipsoid_conversions`:
+`ellipsoid/conPolyZono` (`Ellipsoid.conPolyZono`, whose set holds the ellipsoid) and `ellipsoid/polyZonotope`
+(`Ellipsoid.polyZonotopeCora`, from the backend's `svd` of `Q` as an input, without a theorem). Two stay oracle debt: `ellipsoid/levelSet` (CORALean's
 `Ellipsoid.levelSet` is exact, CORA.cpp's form needs the backend's inverse of `Q` and is an expression, which
 the oracle does not compare) and `ellipsoid/polygon` (`Ellipsoid.polygon`, float; CORA.cpp's builds `Polygon(V)`
 from the equal-area points of `boundary`, and neither `Polygon(V)` nor `eq_point_set` has a definition in

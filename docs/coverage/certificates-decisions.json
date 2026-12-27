@@ -186,8 +186,14 @@
    ]
   },
   "capsule.supportFunc": {
-   "status": "unproven",
-   "reason": "`Float.Capsule.boundDotUp` has no theorem"
+   "status": "proven",
+   "reason": "the handler runs `Float.Capsule.boundDotUp`: no point of the capsule lies above it in the direction",
+   "lean": [
+    "Float.Capsule.boundDotUp"
+   ],
+   "theorems": [
+    "Float.Capsule.boundDotUp_le"
+   ]
   },
   "conPolyZono.and": {
    "status": "proven",
@@ -3042,6 +3048,34 @@
    "status": "trivial",
    "reason": "the constant `true`, nothing computed",
    "lean": []
+  },
+  "taylm.fromPolyZonotope": {
+   "status": "proven",
+   "reason": "the handler runs `PolyZonotope.taylmCora`, one model per coordinate over the factors: the models hold the set",
+   "lean": [
+    "Float.PolyZonotope.taylmCora"
+   ],
+   "theorems": [
+    "Float.PolyZonotope.taylmCora_contains"
+   ]
+  },
+  "onlineReachSetAnalyzer.getVerdict": {
+   "status": "proven",
+   "reason": "the handler builds the analyzer of the formula (`mk?`), runs `observeSetFloat` on every observation and reads the verdict of the root: with exact ties (`eps = 0`), a propagation after every observation and disjoint times a True or False is the exact analyzer's, whose root is the four-valued semantics of the formula; the dtype branch only refuses another `eps` at the guaranteed dtypes",
+   "lean": [
+    "OnlineReachSetAnalyzer.mk?",
+    "OnlineReachSetAnalyzer.observeSetFloat",
+    "OnlineReachSetAnalyzer.getVerdict"
+   ],
+   "theorems": [
+    "OnlineReachSetAnalyzer.mk?_spec",
+    "OnlineReachSetAnalyzer.observeSetFloat_sound",
+    "OnlineReachSetAnalyzer.observeSet_correct",
+    "OnlineReachSetAnalyzer.getVerdict_toRealAnalyzer"
+   ],
+   "flags": [
+    "dtype:dops.guaranteed"
+   ]
   }
  },
  "trivial": {
@@ -3326,7 +3360,7 @@
   "contSet/contSet/vertices_": "sets of EmptySet, Interval, Interval (matrices), Polygon, Zonotope and Zonotope (matrices)",
   "contSet/contSet/zonoBundle": "sets of Interval and Zonotope",
   "contSet/contSet/zonotope": "sets of Capsule, Interval, PolyZonotope, ZonoBundle and Zonotope (matrices)",
-  "contSet/taylm/interval": "the method 'int'; 'bnb', 'bnbAdv', 'linQuad' and 'bernstein' are not compared bit for bit",
+  "contSet/taylm/interval": "the methods 'int', 'bnb', 'bnbAdv' and 'bernstein'; not 'linQuad'",
   "contDynamics/nonlinearSysDT/simulate": "expressions of sums, products, sin, cos and exp are compared; the trees must be certified smooth on the run",
   "contDynamics/nonlinearSysDT/computeGO": "expressions of sums, products, sin, cos and exp are compared; the trees must be certified smooth on the run",
   "contDynamics/nonlinearARX/simulate": "expressions of sums, products, sin, cos and exp are compared; the trees must be certified smooth on the run",
@@ -3401,7 +3435,18 @@
   "contDynamics/linearSysDT/post": "the step of reach, from a zonotope",
   "others/matPolytope/mtimes": "two matrix polytopes of fitting shapes; a 1x1 set is an interval of numbers here and is not compared",
   "others/matPolytope/mpower": "square matrices of two rows and more; a 1x1 set is kept as its two ends",
-  "contSet/polytope/matPolytope": "vertex form"
+  "contSet/polytope/matPolytope": "vertex form",
+  "contDynamics/linearSysDT/executeObserver": "the observers FRad-A to C, PRad-A to E, Nom-G, VolMin-B (over zonotopes) and Hinf-G (over boxes); not VolMin-A, whose gain is a linear program's, nor those over ellipsoids and constrained zonotopes",
+  "contDynamics/contDynamics/observe_stripBased": "for linear systems: FRad-A and B, PRad-A to D and VolMin-B; not VolMin-A, whose gain is a linear program's",
+  "contDynamics/nonlinearSysDT/reach": "from zonotopes and polynomial zonotopes, for fields of sums, products, quotients, integer powers, sqrt, exp, log, sin, cos, tan and atan; the states and the errors, not the output sets of an output equation",
+  "contDynamics/nonlinearSysDT/post": "the step of reach, for the same sets and fields",
+  "contDynamics/nonlinearSysDT/linReach": "the step of reach, for the same sets and fields",
+  "contDynamics/nonlinearARX/reach": "for the fields of nonlinearSysDT/reach; initial sets that are zonotopes",
+  "contDynamics/linearARX/reach": "zonotopes as initial, input and noise sets",
+  "specification/onlineReachSetAnalyzer/observeSet": "observations of nonempty, pairwise disjoint times that are final, with a propagation after every one; a verdict true or false (unknown is not claimed); propositions that are boxes",
+  "specification/onlineReachSetAnalyzer/getVerdict": "as for observeSet",
+  "contSet/ellipsoid/plus": "without directions; shape matrices that CORALean's Cholesky check certifies, or zero ones (a matrix with nonzero entries below the machine precision counts as zero in CORA.cpp)",
+  "contSet/conPolyZono/enclose": "two sets with the same factors, exponents and constraints; an interval as the added set is taken as its zonotope"
  },
  "rows": {
   "coracpp/global/linprog_simplex": "the solver only suggests: test_lean_linprog compares its answers (`linprogFloat`, no theorem); what is proven is linprog's check of them",
@@ -3414,6 +3459,7 @@
   "contDynamics/linearSys/errorSolution_adaptive": "only a radius that the tuning reads is compared",
   "contDynamics/nonlinearSys/linearize": "only unproven steps call it, no test compares its result",
   "hybridDynamics/location/reach": "compared only with CORALean's float steps as the flow and time_point_swap false; the benchmarks run the default options",
-  "hybridDynamics/location/potInt": "the time-triggered branch, on by default, keeps one time point by a tolerance and is not proven"
+  "hybridDynamics/location/potInt": "the time-triggered branch, on by default, keeps one time point by a tolerance and is not proven",
+  "specification/onlineReachSetAnalyzer/forcePropagation": "a forced propagation ends the observations early: no theorem speaks of the verdict after it (`observeSetFloat_sound` covers the observations alone)"
  }
 }

@@ -15,6 +15,7 @@
 // Reviewed:      ---
 
 // ORACLE: contDynamics/@linearSysDT/executeObserver.m
+// ORACLE: contDynamics/@contDynamics/observe_stripBased.m
 // ORACLE: contDynamics/@linearSysDT/private/priv_observe_FRadA.m
 // ORACLE: contDynamics/@linearSysDT/private/priv_observe_FRadB.m
 // ORACLE: contDynamics/@linearSysDT/private/priv_observe_FRadC.m

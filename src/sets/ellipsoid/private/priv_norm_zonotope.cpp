@@ -4,7 +4,7 @@
 // shape matrix (R R' = Q) the generators are R p_i / s [1]: around the ellipsoid if s is the
 // distance of the boundary of the zonotope of the p_i to 0, inside it if s is at least the largest
 // norm of its points. Opposite vectors are one generator twice: where a partition has some, the
-// inner zonotope takes one half of that of 2 m regions, for an odd m of 2 m + 2 without the pole.
+// zonotope takes one half of that of 2 m regions, for an odd m of 2 m + 2 without the pole.
 //
 // Syntax:
 //           Tensor P = priv_sphere_points(like, n, total);
@@ -62,13 +62,14 @@ bool aux_aligned(const Tensor &P) {
     return cosines.abs().max().item() > 1.0 - default_tol(P.dtype());
 }
 
-/// The unit vectors (m, r) of an outer or inner zonotope, one per row.
-Tensor aux_directions(const Tensor &like, int64_t r, int64_t m, bool outer) {
+/// The unit vectors (m, r) of a zonotope, one per row, no two of them parallel where that is
+/// possible.
+Tensor aux_directions(const Tensor &like, int64_t r, int64_t m) {
     if (r == 1) {
         return like.ones_like({1, 1});
     }
     const Tensor P = priv_sphere_points(like, r, m);
-    if (outer || !aux_aligned(P)) {
+    if (!aux_aligned(P)) {
         return P;
     }
     // half of a symmetric partition; for an odd number one more, without the pole
@@ -97,7 +98,7 @@ Tensor priv_norm_zonotope(const Tensor &R, int64_t m, NormScale scale) {
     const int64_t r = R.shape()[1];
     const bool outer = scale == NormScale::distance;
     // 2. the zonotope of the unit vectors
-    const Zonotope Z(R.zeros_like({r}), aux_directions(R, r, m, outer));
+    const Zonotope Z(R.zeros_like({r}), aux_directions(R, r, m));
     // 3. its smallest or largest norm
     const Tensor::Norm two = Tensor::Norm::two;
     const double s = outer ? Z.minnorm().first.item()

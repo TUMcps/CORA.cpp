@@ -87,6 +87,10 @@ class Taylm {
     Taylm power(int k) const;
     /// The range over the variables' box (CORA's interval, method "int").
     std::array<double, 2> bounds() const;
+    /// The range by a method of CORA's interval: "int", "bnb", "bnbAdv" or "bernstein".
+    std::array<double, 2> bounds(const std::string &method, double eps) const;
+    /// The model at m + r b, over new variables b on [-1, 1] (CORA's reexpand).
+    Taylm reexpand(const Tensor &m, const Tensor &r) const;
 
     /// The elementary function `op` (sin, cos, tan, exp, log, asin, acos, atan, sinh, cosh,
     /// tanh) of the model, CORA.cpp's expansion; the oracle refuses a model outside the domain.

@@ -43,7 +43,6 @@
 
 #include "cora/sets/poly_zonotope/poly_zonotope.h"
 #include "cora/sets/zonotope/zonotope.h"
-#include "dynamics/linear_sys/private/priv_float_scalars.h"
 #include "dynamics/nonlinear_sys/private/priv.h"
 #include "dynamics/nonlinear_sys/private/priv_adaptive.h"
 #include "dynamics/nonlinear_sys/private/priv_poly_adaptive.h"
@@ -137,19 +136,12 @@ std::vector<int64_t> aux_enclose_ids(const PolyZonotope &A) {
 }
 
 /// The independent generators of the enclosure: the independent parts as zonotopes of the center
-/// 0, combined.
+/// 0, enclosed (the pairs' half sums, the centers, the half differences, the rest of the longer).
 Tensor aux_enclose_independent(const PolyZonotope &A, const PolyZonotope &B) {
     const Tensor zero = A.center().zeros_like();
-    const Zonotope Z = priv_lin_comb(Zonotope(zero, A.independent_generators()),
-                                     Zonotope(zero, B.independent_generators()));
-    Tensor GI = Z.generators();
-    const int64_t q = A.independent_generators().shape()[0];
-    // as many generators in both: [(G1 + G2)/2; (c1 - c2)/2; (G1 - G2)/2], the center in the middle
-    if (q == B.independent_generators().shape()[0]) {
-        GI = Tensor::concat(
-            {GI.slice(-2, 0, q), GI.slice(-2, 2 * q, 2 * q + 1), GI.slice(-2, q, 2 * q)}, -2);
-    }
-    return GI;
+    return Zonotope(zero, A.independent_generators())
+        .enclose(Zonotope(zero, B.independent_generators()))
+        .generators();
 }
 
 /// The indices of the dependent and independent generators that go and that stay.

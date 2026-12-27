@@ -90,8 +90,7 @@ Ellipsoid Interval::ellipsoid(const std::string &method) const {
     if (method == "inner") {
         return Ellipsoid(center(), half_width().expand_dims(-1).square().diag());
     }
-    // 2. outer: radii that reach both ends; those below the minimum are widened to it, unless they
-    // are 0
+    // 2. outer: radii that reach both ends, small ones widened, those of flat edges 0
     const Tensor c = center(), rad = (sup_ - c).maximum(c - inf_);
     const Tensor positive = rad.greater(rad.zeros_like());
     const Tensor widened = Tensor::where(
