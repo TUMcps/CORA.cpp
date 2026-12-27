@@ -83,6 +83,12 @@ Tensor within_distance(const Tensor &a, const Tensor &b, Tol tol = std::nullopt)
 /// within_tol of every entry, as a 0/1 mask; tol resolves for the dtype of a.
 Tensor within_tol(const Tensor &a, const Tensor &b, Tol tol = std::nullopt);
 
+/// Whether a and b have one shape and every entry is within_tol: how isequal compares matrices.
+bool all_within_tol(const Tensor &a, const Tensor &b, double tol);
+
+/// The same for optional tensors: both absent, or both present and all_within_tol.
+bool all_within_tol(const std::optional<Tensor> &a, const std::optional<Tensor> &b, double tol);
+
 } // namespace cora
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

@@ -520,6 +520,22 @@ py::tuple aux_merge_flows(const ParallelHybridAutomaton &PHA,
     const py::object c = f.c ? py::object(values(*f.c)) : py::none();
     return std::visit([&](auto &sys) { return py::make_tuple(py::cast(sys), c); }, f.flow);
 }
+/// The display and equality of a class that is already bound.
+template <class T>
+void aux_def_record_and_equality(const char *doc) {
+    auto cls = py::reinterpret_borrow<py::class_<T>>(py::type::of<T>());
+    def_display(cls);
+    def_equality(cls, doc);
+}
+
+/// isequal of a reset against the other kind.
+template <class T, class Other>
+void aux_def_reset_isequal(const char *doc) {
+    auto cls = py::reinterpret_borrow<py::class_<T>>(py::type::of<T>());
+    cls.def(
+        "isequal", [](const T &a, const Other &b, Tol tol) { return a.isequal(b, tol); },
+        py::arg("other"), py::arg("tol") = py::none(), doc);
+}
 } // namespace
 
 
@@ -726,6 +742,20 @@ void bind_hybrid(py::module_ &m) {
              py::arg("t_final"), py::arg("start_locations"), py::arg("num_samples"), py::arg("rng"),
              py::arg("t_start") = 0.0, py::arg("input_set") = py::none(),
              py::arg("time_step") = 0.01, docs::ParallelHybridAutomaton_simulate_random);
+
+
+    // Display and equality ------------------------------------------------------------------------
+
+    aux_def_record_and_equality<LinearReset>(docs::LinearReset_isequal_LinearReset_Tol);
+    aux_def_record_and_equality<NonlinearReset>(docs::NonlinearReset_isequal_NonlinearReset_Tol);
+    aux_def_record_and_equality<Transition>(docs::Transition_isequal);
+    aux_def_record_and_equality<Location>(docs::Location_isequal);
+    aux_def_record_and_equality<HybridAutomaton>(docs::HybridAutomaton_isequal);
+    aux_def_record_and_equality<ParallelHybridAutomaton>(docs::ParallelHybridAutomaton_isequal);
+    aux_def_reset_isequal<LinearReset, NonlinearReset>(
+        docs::LinearReset_isequal_NonlinearReset_Tol);
+    aux_def_reset_isequal<NonlinearReset, LinearReset>(
+        docs::NonlinearReset_isequal_LinearReset_Tol);
 }
 
 // NOLINTEND(backend,clones)

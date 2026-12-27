@@ -43,9 +43,11 @@
 #include "cora/dynamics/hybrid_automaton/region.h"
 #include "cora/dynamics/hybrid_automaton/transition/transition.h"
 #include "cora/dynamics/trajectory/trajectory.h"
+#include "cora/global/display.h"
 #include "cora/global/options.h"
 #include "cora/global/rng.h"
 #include "cora/global/tensor/tensor.h"
+#include "cora/global/tensor/tolerance.h"
 #include "cora/sets/poly_zonotope/poly_zonotope.h"
 #include "cora/sets/zonotope/zonotope.h"
 
@@ -152,7 +154,22 @@ class ParallelHybridAutomaton {
     int64_t number_of_locations() const;
 
 
+    // Operators -----------------------------------------------------------------------------------
+
+    /// isequal at the default tolerance.
+    bool operator==(const ParallelHybridAutomaton &other) const { return isequal(other); }
+
+    /// The negation of operator==.
+    bool operator!=(const ParallelHybridAutomaton &other) const { return !isequal(other); }
+
+
     // Operations ----------------------------------------------------------------------------------
+
+    /// The record of display, repr and to_json, see the file display.cpp.
+    Record record() const;
+
+    /// Whether the two are equal up to tol (the default tolerance), see the file isequal.cpp.
+    bool isequal(const ParallelHybridAutomaton &other, Tol tol = std::nullopt) const;
 
     /// The index of a location tuple (component 0 counts fastest).
     int64_t location_index(const std::vector<int64_t> &locations) const;

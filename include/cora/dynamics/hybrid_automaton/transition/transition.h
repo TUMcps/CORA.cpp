@@ -43,6 +43,8 @@
 #include "cora/dynamics/hybrid_automaton/linear_reset/linear_reset.h"
 #include "cora/dynamics/hybrid_automaton/nonlinear_reset/nonlinear_reset.h"
 #include "cora/dynamics/hybrid_automaton/region.h"
+#include "cora/global/display.h"
+#include "cora/global/tensor/tolerance.h"
 #include "cora/sets/interval/interval.h"
 #include "cora/sets/set.h"
 #include "cora/sets/zonotope/zonotope.h"
@@ -105,6 +107,9 @@ class Transition {
     /// The transition of an interval guard, a reset, the target location and a label.
     Transition(const sets::Interval &guard, Reset reset, int64_t target, std::string label = "");
 
+    /// Whether the guard is the whole space: the transition fires at once.
+    bool is_instant() const;
+
 
     // Basic ---------------------------------------------------------------------------------------
 
@@ -120,11 +125,23 @@ class Transition {
     /// The synchronization label; "" for none.
     const std::string &label() const noexcept { return label_; }
 
-    /// Whether the guard is the whole space: the transition fires at once.
-    bool is_instant() const;
+
+    // Operators -----------------------------------------------------------------------------------
+
+    /// isequal at the default tolerance.
+    bool operator==(const Transition &other) const { return isequal(other); }
+
+    /// The negation of operator==.
+    bool operator!=(const Transition &other) const { return !isequal(other); }
 
 
     // Operations ----------------------------------------------------------------------------------
+
+    /// The record of display, repr and to_json, see the file display.cpp.
+    Record record() const;
+
+    /// Whether the two are equal up to tol (the default tolerance), see the file isequal.cpp.
+    bool isequal(const Transition &other, Tol tol = std::nullopt) const;
 
     /// The transition of n states in N states: the guard on the states state_bind, the reset lifted
     /// (LinearReset::lift); the target and the label stay.

@@ -133,6 +133,8 @@ void bind_level_set(py::module_ &m) {
     // Operations ----------------------------------------------------------------------------------
 
     cls.def("complement", &LevelSet::complement, docs::LevelSet_complement)
+        .def("isequal", &LevelSet::isequal, py::arg("other"), py::arg("tol") = py::none(),
+             docs::LevelSet_isequal)
         .def("contains", &aux_contains, py::arg("S"), py::arg("method") = "exact",
              py::arg("tol") = py::none(), docs::LevelSet_contains_Tensor_string_Tol)
         .def("fun_han", &aux_fun_han, py::arg("x"), docs::LevelSet_fun_han_Tensor)

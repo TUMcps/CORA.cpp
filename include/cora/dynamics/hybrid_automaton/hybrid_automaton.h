@@ -38,10 +38,12 @@
 #include "cora/dynamics/hybrid_automaton/algorithms/hybrid_reach.h"
 #include "cora/dynamics/hybrid_automaton/location/location.h"
 #include "cora/dynamics/trajectory/trajectory.h"
+#include "cora/global/display.h"
 #include "cora/global/options.h"
 #include "cora/global/options_by_name.h"
 #include "cora/global/rng.h"
 #include "cora/global/tensor/tensor.h"
+#include "cora/global/tensor/tolerance.h"
 #include "cora/sets/poly_zonotope/poly_zonotope.h"
 #include "cora/sets/set.h"
 #include "cora/sets/zonotope/zonotope.h"
@@ -155,12 +157,27 @@ class HybridAutomaton {
     int64_t dim() const { return locations_.front().dim(); }
 
 
+    // Operators -----------------------------------------------------------------------------------
+
+    /// isequal at the default tolerance.
+    bool operator==(const HybridAutomaton &other) const { return isequal(other); }
+
+    /// The negation of operator==.
+    bool operator!=(const HybridAutomaton &other) const { return !isequal(other); }
+
+
     // Operations ----------------------------------------------------------------------------------
 
     /// The location to simulate the run x (K, n) from: of those whose
     /// invariant holds x(0), the one whose flow follows the run best.
     int64_t best_initial_location(const Tensor &x, double time_step,
                                   const std::optional<Tensor> &u = std::nullopt) const;
+
+    /// The record of display, repr and to_json, see the file display.cpp.
+    Record record() const;
+
+    /// Whether the two are equal up to tol (the default tolerance), see the file isequal.cpp.
+    bool isequal(const HybridAutomaton &other, Tol tol = std::nullopt) const;
 
 
     // Simulation ----------------------------------------------------------------------------------

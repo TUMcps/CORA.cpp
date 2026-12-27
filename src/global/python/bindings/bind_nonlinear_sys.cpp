@@ -161,6 +161,11 @@ auto aux_post(const NonlinearSys &sys, const NonlinearStep &step, const std::opt
     return sys.post(step, U, step_algorithm<alg::NonlinearReach>(alg, options));
 }
 
+/// NonlinearSys `isequal` against a linear system.
+bool aux_isequal_linear(const NonlinearSys &a, const LinearSys &b, Tol tol) {
+    return a.isequal(b, tol);
+}
+
 } // namespace
 
 
@@ -240,6 +245,9 @@ void bind_nonlinear_sys(py::module_ &m) {
     m.def("sqrt", [](const Expr &a) { return sqrt(a); }, py::arg("e"), docs::sqrt);
 
     py::class_<NonlinearSys, ContDynamics> cls(m, "NonlinearSys", docs::NonlinearSys);
+    def_equality(cls, docs::NonlinearSys_isequal_NonlinearSys_Tol)
+        .def("isequal", &aux_isequal_linear, py::arg("other"), py::arg("tol") = py::none(),
+             docs::NonlinearSys_isequal_LinearSys_Tol);
 
 
     // Construction --------------------------------------------------------------------------------

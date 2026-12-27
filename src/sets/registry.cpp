@@ -548,6 +548,8 @@ constexpr Table aux_build() {
     aux_add_predicate<BinaryOp::is_intersecting, Fullspace, Capsule>(
         t, [](const Fullspace &F, const Capsule &C, Tol tol) { return F.is_intersecting(C, tol); });
     // equality: the pair of the class of lower precedence, which the other converts to
+    aux_add_predicate<BinaryOp::isequal, LevelSet, LevelSet>(
+        t, [](const LevelSet &A, const LevelSet &B, Tol tol) { return A.isequal(B, tol); });
     aux_add_predicate<BinaryOp::isequal, Capsule, Capsule>(
         t, [](const Capsule &A, const Capsule &B, Tol tol) { return A.isequal(B, tol); });
     // the sum of a capsule with a capsule, an interval or a zonotope
