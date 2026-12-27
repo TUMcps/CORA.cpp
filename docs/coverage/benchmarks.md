@@ -14,7 +14,7 @@ The rows are CORA's public functions and its private ones (`private/priv_*.m`, r
 algorithms of CORA.cpp without a CORA function are rows of their own (`coracpp-algorithms.md`) and are
 counted in the lines, not in these row numbers.
 
-Over the 89 instances, 2064 of 2204 rows (93.6%) that they execute and that can be bit-exact are bit-exact against CORALean's `nearest` oracle (the rows summed per instance, CORA's private functions included; constructors and accessors are left out, see `docs/coverage/README.md`).
+Over the 89 instances, 2077 of 2216 rows (93.7%) that they execute and that can be bit-exact are bit-exact against CORALean's `nearest` oracle (the rows summed per instance, CORA's private functions included; constructors and accessors are left out, see `docs/coverage/README.md`).
 
 ## Executed source lines, by status
 
@@ -22,7 +22,7 @@ The lines of `src/` and `include/` that the instances of a category execute (a l
 
 | category | instances | counted lines | certified | proven, not run | open miss | property | ported | untested | todo | suggestions | left out |
 |---|---|---|---|---|---|---|---|---|---|---|---|
-| AFF | 51 | 7104 | 6695 | 36 | 29 | 271 | 73 | 0 | 0 | 437 | 292 |
+| AFF | 51 | 7101 | 6746 | 36 | 29 | 217 | 73 | 0 | 0 | 437 | 292 |
 | NLN | 12 | 7076 | 6790 | 17 | 37 | 158 | 74 | 0 | 0 | 208 | 396 |
 | AINNCS | 26 | 3571 | 3473 | 4 | 12 | 82 | 0 | 0 | 0 | 227 | 376 |
 | VNN-COMP | 79 | 4044 | 3915 | 7 | 63 | 55 | 4 | 0 | 0 | 412 | 101 |
@@ -69,7 +69,7 @@ The kinds, with their reasons (`coracpp-algorithms.json`, "excluded"):
 | CBF01 | 34 | 20 | 6 | 7 | 1 | 0 | 0 | 21 | 6 | 6/7 |
 | CBF02 | 34 | 20 | 6 | 7 | 1 | 0 | 0 | 21 | 6 | 6/7 |
 | CBF03 | 34 | 20 | 6 | 7 | 1 | 0 | 0 | 21 | 6 | 6/7 |
-| CVDP23 | 108 | 81 | 9 | 16 | 2 | 0 | 0 | 28 | 13 | 63/67 |
+| CVDP23 | 112 | 85 | 9 | 16 | 2 | 0 | 0 | 28 | 13 | 67/71 |
 | CartPole-reach | 94 | 69 | 8 | 15 | 2 | 0 | 0 | 34 | 10 | 49/50 |
 | CartPole-reach-report | 101 | 76 | 8 | 15 | 2 | 0 | 0 | 34 | 10 | 56/57 |
 | DTN01 | 44 | 21 | 7 | 15 | 1 | 0 | 0 | 24 | 9 | 8/11 |
@@ -96,8 +96,8 @@ The kinds, with their reasons (`coracpp-algorithms.json`, "excluded"):
 | LALO20_W001 | 50 | 33 | 7 | 9 | 1 | 0 | 0 | 24 | 6 | 19/20 |
 | LALO20_W005 | 50 | 33 | 7 | 9 | 1 | 0 | 0 | 24 | 6 | 19/20 |
 | LALO20_W01 | 60 | 44 | 7 | 8 | 1 | 0 | 0 | 24 | 6 | 29/30 |
-| LOVO25 | 110 | 80 | 8 | 21 | 1 | 0 | 0 | 32 | 14 | 61/64 |
-| LOVO25-script | 130 | 96 | 8 | 25 | 1 | 0 | 0 | 34 | 16 | 77/80 |
+| LOVO25 | 114 | 84 | 8 | 21 | 1 | 0 | 0 | 32 | 14 | 65/68 |
+| LOVO25-script | 134 | 100 | 8 | 25 | 1 | 0 | 0 | 34 | 16 | 81/84 |
 | NAV-robust | 92 | 65 | 8 | 17 | 2 | 0 | 0 | 36 | 11 | 44/45 |
 | NAV-standard | 98 | 71 | 8 | 17 | 2 | 0 | 0 | 36 | 11 | 50/51 |
 | PLAA01_BND42 | 59 | 42 | 7 | 9 | 1 | 0 | 0 | 24 | 6 | 28/29 |
@@ -127,7 +127,7 @@ The kinds, with their reasons (`coracpp-algorithms.json`, "excluded"):
 | SRA07 | 78 | 49 | 8 | 19 | 2 | 0 | 0 | 29 | 12 | 34/37 |
 | SRA08 | 78 | 49 | 8 | 19 | 2 | 0 | 0 | 29 | 12 | 34/37 |
 | SRNA01 | 50 | 26 | 7 | 15 | 2 | 0 | 0 | 25 | 10 | 12/15 |
-| SRU01 | 65 | 37 | 9 | 17 | 2 | 0 | 0 | 28 | 11 | 22/26 |
+| SRU01 | 65 | 38 | 8 | 17 | 2 | 0 | 0 | 28 | 11 | 23/26 |
 | SRU02 | 78 | 49 | 8 | 19 | 2 | 0 | 0 | 29 | 12 | 34/37 |
 | Single_Pendulum-reach | 91 | 66 | 8 | 15 | 2 | 0 | 0 | 34 | 10 | 46/47 |
 | TORA-reach-sigmoid | 92 | 67 | 8 | 15 | 2 | 0 | 0 | 34 | 10 | 47/48 |
@@ -175,7 +175,6 @@ The to-do list for CORALean batches: `CORALean` is what CORALean has for the row
 | `contSet/polytope/priv_feasiblePoint` | property | - | 1 | CVDP23 |
 | `contSet/taylm/getCoef` | ported | out-of-scope | 1 | LOVO25-script |
 | `contSet/taylm/getRem` | ported | out-of-scope | 1 | LOVO25-script |
-| `contSet/zonotope/zonotopeNorm` | property | float | 1 | SRU01 |
 | `others/matPolytope/isempty` | ported | out-of-scope | 1 | BRKNP01 |
 
 ## Files with no CORA counterpart
@@ -597,7 +596,7 @@ No CORA function of their own (`coracpp-algorithms.json`, [coracpp-algorithms.md
 
 </details>
 
-<details><summary>CVDP23: 63/67</summary>
+<details><summary>CVDP23: 67/71</summary>
 
 `contDynamics/contDynamics/contDynamics` (untested), `contDynamics/contDynamics/derivatives` (ported), `contSet/contSet/capsule` (property), `contSet/contSet/contSet` (ported), `contSet/contSet/dim` (ported), `contSet/contSet/ellipsoid` (property), `contSet/contSet/enclosePoints` (property), `contSet/contSet/polygon` (property), `contSet/contSet/randPoint_` (property), `contSet/contSet/reorder` (untested), `contSet/interval/interval` (ported), `contSet/polytope/dim` (ported), `contSet/polytope/priv_feasiblePoint` (property), `contSet/zonotope/dim` (ported), `contSet/zonotope/generators` (ported), `contSet/zonotope/zonotope` (ported), `hybridDynamics/hybridAutomaton/hybridAutomaton` (ported), `hybridDynamics/linearReset/linearReset` (ported), `hybridDynamics/location/location` (ported), `hybridDynamics/location/reach` (property), `hybridDynamics/parallelHybridAutomaton/priv_checkLivelock` (ported), `hybridDynamics/transition/transition` (ported), `others/intervalMatrix/interval` (property), `others/matPolytope/dim` (ported), `others/matPolytope/size` (ported), `others/matZonotope/matZonotope` (property), `others/matZonotope/numgens` (ported)
 
@@ -753,13 +752,13 @@ No CORA function of their own (`coracpp-algorithms.json`, [coracpp-algorithms.md
 
 </details>
 
-<details><summary>LOVO25: 61/64</summary>
+<details><summary>LOVO25: 65/68</summary>
 
 `contDynamics/contDynamics/contDynamics` (untested), `contDynamics/contDynamics/derivatives` (ported), `contDynamics/nonlinearSys/simulate` (ported), `contSet/conZonotope/conZonotope` (ported), `contSet/conZonotope/generators` (ported), `contSet/contSet/capsule` (property), `contSet/contSet/contSet` (ported), `contSet/contSet/dim` (ported), `contSet/contSet/ellipsoid` (property), `contSet/contSet/enclosePoints` (property), `contSet/contSet/polygon` (property), `contSet/contSet/randPoint_` (property), `contSet/interval/interval` (ported), `contSet/levelSet/dim` (ported), `contSet/levelSet/levelSet` (ported), `contSet/polytope/dim` (ported), `contSet/zonotope/dim` (ported), `contSet/zonotope/generators` (ported), `contSet/zonotope/zonotope` (ported), `hybridDynamics/hybridAutomaton/hybridAutomaton` (ported), `hybridDynamics/linearReset/linearReset` (ported), `hybridDynamics/location/location` (ported), `hybridDynamics/location/reach` (property), `hybridDynamics/parallelHybridAutomaton/priv_checkLivelock` (ported), `hybridDynamics/transition/transition` (ported), `others/intervalMatrix/interval` (property), `others/matPolytope/dim` (ported), `others/matPolytope/size` (ported), `others/matZonotope/matZonotope` (property), `others/matZonotope/numgens` (ported)
 
 </details>
 
-<details><summary>LOVO25-script: 77/80</summary>
+<details><summary>LOVO25-script: 81/84</summary>
 
 `contDynamics/contDynamics/contDynamics` (untested), `contDynamics/contDynamics/derivatives` (ported), `contSet/conZonotope/conZonotope` (ported), `contSet/conZonotope/generators` (ported), `contSet/contSet/capsule` (property), `contSet/contSet/contSet` (ported), `contSet/contSet/dim` (ported), `contSet/contSet/ellipsoid` (property), `contSet/contSet/enclosePoints` (property), `contSet/contSet/polygon` (property), `contSet/contSet/randPoint_` (property), `contSet/interval/interval` (ported), `contSet/levelSet/dim` (ported), `contSet/levelSet/levelSet` (ported), `contSet/polytope/dim` (ported), `contSet/taylm/dim` (ported), `contSet/taylm/getCoef` (ported), `contSet/taylm/getRem` (ported), `contSet/taylm/taylm` (ported), `contSet/zonotope/dim` (ported), `contSet/zonotope/generators` (ported), `contSet/zonotope/zonotope` (ported), `hybridDynamics/hybridAutomaton/hybridAutomaton` (ported), `hybridDynamics/linearReset/linearReset` (ported), `hybridDynamics/location/location` (ported), `hybridDynamics/location/reach` (property), `hybridDynamics/parallelHybridAutomaton/priv_checkLivelock` (ported), `hybridDynamics/transition/transition` (ported), `others/intervalMatrix/interval` (property), `others/matPolytope/dim` (ported), `others/matPolytope/matPolytope` (ported), `others/matPolytope/size` (ported), `others/matZonotope/matZonotope` (property), `others/matZonotope/numgens` (ported)
 
@@ -939,9 +938,9 @@ No CORA function of their own (`coracpp-algorithms.json`, [coracpp-algorithms.md
 
 </details>
 
-<details><summary>SRU01: 22/26</summary>
+<details><summary>SRU01: 23/26</summary>
 
-`contDynamics/contDynamics/contDynamics` (untested), `contDynamics/linearSys/linearSys` (ported), `contSet/contSet/capsule` (property), `contSet/contSet/contSet` (ported), `contSet/contSet/dim` (ported), `contSet/contSet/ellipsoid` (property), `contSet/contSet/enclosePoints` (property), `contSet/contSet/polygon` (property), `contSet/contSet/randPoint_` (property), `contSet/contSet/reorder` (untested), `contSet/interval/interval` (ported), `contSet/polytope/dim` (ported), `contSet/zonotope/dim` (ported), `contSet/zonotope/generators` (ported), `contSet/zonotope/zonotope` (ported), `contSet/zonotope/zonotopeNorm` (property), `hybridDynamics/hybridAutomaton/hybridAutomaton` (ported), `hybridDynamics/linearReset/linearReset` (ported), `hybridDynamics/location/location` (ported), `hybridDynamics/location/reach` (property), `hybridDynamics/parallelHybridAutomaton/priv_checkLivelock` (ported), `hybridDynamics/transition/transition` (ported), `others/intervalMatrix/interval` (property), `others/matPolytope/dim` (ported), `others/matPolytope/size` (ported), `others/matZonotope/matZonotope` (property), `others/matZonotope/numgens` (ported), `others/matZonotope/plot` (ported)
+`contDynamics/contDynamics/contDynamics` (untested), `contDynamics/linearSys/linearSys` (ported), `contSet/contSet/capsule` (property), `contSet/contSet/contSet` (ported), `contSet/contSet/dim` (ported), `contSet/contSet/ellipsoid` (property), `contSet/contSet/enclosePoints` (property), `contSet/contSet/polygon` (property), `contSet/contSet/randPoint_` (property), `contSet/contSet/reorder` (untested), `contSet/interval/interval` (ported), `contSet/polytope/dim` (ported), `contSet/zonotope/dim` (ported), `contSet/zonotope/generators` (ported), `contSet/zonotope/zonotope` (ported), `hybridDynamics/hybridAutomaton/hybridAutomaton` (ported), `hybridDynamics/linearReset/linearReset` (ported), `hybridDynamics/location/location` (ported), `hybridDynamics/location/reach` (property), `hybridDynamics/parallelHybridAutomaton/priv_checkLivelock` (ported), `hybridDynamics/transition/transition` (ported), `others/intervalMatrix/interval` (property), `others/matPolytope/dim` (ported), `others/matPolytope/size` (ported), `others/matZonotope/matZonotope` (property), `others/matZonotope/numgens` (ported), `others/matZonotope/plot` (ported)
 
 </details>
 

@@ -7,9 +7,9 @@
 // Polytopes go through the generic entry too, each operation in the form (rows or vertices) that
 // the oracle serves it for.
 
-// Authors:       Claude Sonnet 5.5, Claude Opus 5.5
+// Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Claude Opus 5.6
 // Written:       03-November-2026
-// Last update:   24-December-2026
+// Last update:   27-December-2026
 // Reviewed:      ---
 
 // ORACLE: contSet/@contSet/center.m
@@ -24,7 +24,10 @@
 // ORACLE: contSet/@contSet/minkDiff.m
 // ORACLE: contSet/@contSet/projectOnHyperplane.m
 // ORACLE: contSet/@contSet/projectHighDim_.m
+// ORACLE: contSet/@contSet/plus.m
+// ORACLE: contSet/@contSet/and.m
 // ORACLE: contSet/@contSet/and_.m
+// ORACLE: contSet/@contSet/contains.m
 // ORACLE: contSet/@contSet/contains_.m
 // ORACLE: contSet/@contSet/isIntersecting.m
 // ORACLE: contSet/@contSet/isIntersecting_.m
@@ -288,8 +291,25 @@ int main() {
             const Interval I = rnd.box(n);
             const Tensor shift = (I.sup() - I.inf()) * 0.3;
             const Interval J(I.inf() + shift, I.sup() + shift);
-            oracle::check(cora::sets::detail::intersect_impl(I, J).as<Interval>(),
-                          lean::Interval(I).intersect(lean::Interval(J)));
+            const lean::Interval theirs = lean::Interval(I).intersect(lean::Interval(J));
+            oracle::check(cora::sets::detail::intersect_impl(I, J).as<Interval>(), theirs);
+            // with the checks of the public entry
+            oracle::check(cora::sets::intersect(I, J).as<Interval>(), theirs);
+        }
+    });
+
+    // the sum of two sets of one class
+    oracle::run("interval.plus", [&](oracle::Random &rnd) {
+        for (const auto &[n, m] : sizes) {
+            const Interval I = rnd.box(n), J = rnd.box(n);
+            oracle::check(cora::sets::plus(I, J).as<Interval>(),
+                          lean::Interval(I).plus(lean::Interval(J)));
+        }
+    });
+    oracle::run("zonotope.plus", [&](oracle::Random &rnd) {
+        for (const auto &[n, m] : sizes) {
+            const Zonotope Z = rnd.zonotope(n, m), S = rnd.zonotope(n, 2);
+            oracle::check(cora::sets::plus(Z, S).as<Zonotope>(), lean::Zonotope(Z).plus(S));
         }
     });
 
@@ -350,8 +370,10 @@ int main() {
     // the generic entry on polytopes, in the form each operation of the oracle takes
     oracle::run("polytopeOfRows", [](oracle::Random &rnd) {
         const Polytope P = aux_halfspaces(rnd), Q = aux_halfspaces(rnd);
-        oracle::check("polytope.and", cora::sets::detail::intersect_impl(P, Q).as<Polytope>(),
-                      lean::Polytope(P).intersect(Q));
+        for (const Set &both :
+             {cora::sets::detail::intersect_impl(P, Q), cora::sets::intersect(P, Q)}) {
+            oracle::check("polytope.and", both.as<Polytope>(), lean::Polytope(P).intersect(Q));
+        }
         const Tensor v = rnd.vector(3);
         oracle::check("polytope.minus", aux_set(P).minus(v.squeeze(-1)).as<Polytope>(),
                       lean::Polytope(P).minus(v));

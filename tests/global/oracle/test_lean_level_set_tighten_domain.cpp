@@ -3,13 +3,14 @@
 // The oracle's levelSet.tightenDomain (LevelSet.tightenDomainFloat at nearest), bit for bit, on the
 // trees of CORALean: random boxes for one constraint of every operation (sums, products, quotients,
 // negation, odd and even powers, a negative power, square root, exponential, logarithm, sine,
-// cosine, tangent, arctangent), periodic boxes far from 0 and systems of two constraints. An empty
-// box of the oracle's (a lower bound above the upper one) is none here. Ranges that overflow are
-// checked on our side alone.
+// cosine, tangent, arctangent, the sums, products and entries of matrix products of several
+// expressions, the square of one), periodic boxes far from 0 and systems of two constraints. An
+// empty box of the oracle's (a lower bound above the upper one) is none here. Ranges that overflow
+// are checked on our side alone.
 
 // Authors:       Claude Sonnet 5.6
 // Written:       22-December-2026
-// Last update:   24-December-2026
+// Last update:   27-December-2026
 // Reviewed:      ---
 
 // ORACLE: contSet/@levelSet/tightenDomain.m
@@ -27,6 +28,10 @@
 // ORACLE: specification/syntaxTree.m:tan
 // ORACLE: specification/syntaxTree.m:atan
 // ORACLE: specification/syntaxTree.m:uminus
+// ORACLE: specification/syntaxTree.m:sum
+// ORACLE: specification/syntaxTree.m:prod
+// ORACLE: specification/syntaxTree.m:mtimes
+// ORACLE: specification/syntaxTree.m:mpower
 // ORACLE: coracpp/expr/enclose
 // ORACLE: coracpp/levelSet/functions
 
@@ -107,6 +112,9 @@ void aux_operations(oracle::Random &rnd) {
         {"add", x + y - 1.0},
         {"sub", x - y - 0.5},
         {"mul", x * y - 0.4},
+        // both factors exclude 0, so that each is cut by a quotient
+        {"mul, positive", (x + 6.5) * (y + 6.7) - 43.0},
+        {"mul, negative", (x - 6.5) * (y - 6.9) - 45.0},
         {"div", x / (y + 5.0) - 0.2},
         {"neg", -x - y * y},
         {"square", pow(x, 2) + pow(y, 2) - 1.0},
@@ -121,6 +129,11 @@ void aux_operations(oracle::Random &rnd) {
         {"cos", cos(x) - y * 0.5},
         {"tan", tan(x * 0.2) - y},
         {"atan", atan(x) - y},
+        // the sum and the product of an array, an entry of a matrix product, a squared scalar
+        {"sum", (x + y) + 0.5 * x - 0.3},
+        {"prod", (x * y) * (x + 5.0) - 0.3},
+        {"mtimes", (2.0 * x + y * y) + x * 3.0 - 1.0},
+        {"mpower", pow(x + y, 2) - 0.7},
     };
     // six small and six wide boxes per operation
     for (const auto &[name, f] : all) {

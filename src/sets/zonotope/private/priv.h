@@ -7,9 +7,9 @@
 //
 // See also: zonotope.h
 
-// Authors:       Claude Sonnet 5.5, Claude Opus 5.5
+// Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Claude Opus 5.6
 // Written:       03-November-2026
-// Last update:   22-December-2026
+// Last update:   27-December-2026
 // Reviewed:      ---
 
 #pragma once
@@ -233,7 +233,9 @@ struct ZonotopeNorm {
 
 /// The norm of the point p (n values) w.r.t. the generators of Z (its center is ignored):
 /// min s such that G beta = p, |beta|_inf <= s, by a linear program; infinity if there is none.
-ZonotopeNorm priv_zonotope_norm_minimizer(const HostZonotope &Z, const std::vector<double> &p);
+/// With check the value is at most s, proved exactly (the solver's where no bound is proved).
+ZonotopeNorm priv_zonotope_norm_minimizer(const HostZonotope &Z, const std::vector<double> &p,
+                                          bool check = false);
 
 /// The value of priv_zonotope_norm_minimizer.
 double priv_zonotope_norm(const HostZonotope &Z, const std::vector<double> &p);
@@ -296,6 +298,10 @@ Tensor priv_zonotope_facet_normals(const Zonotope &Z);
 
 /// The n - 1 generators (0-based) behind each of these normals, as one flat list.
 std::vector<int64_t> priv_zonotope_facet_columns(const Zonotope &Z);
+
+/// The cross products of the generators whose unit vectors these normals are, as constant rows
+/// (k, n), in the same order.
+Tensor priv_zonotope_facet_crosses(const Zonotope &Z);
 
 /// The inverse of A (n x n, by rows) by Gauss-Jordan elimination without pivoting, rounded and
 /// not checked.

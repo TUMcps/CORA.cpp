@@ -22,6 +22,10 @@
 // CORA: specification/syntaxTree.m:tan
 // CORA: specification/syntaxTree.m:atan
 // CORA: specification/syntaxTree.m:uminus
+// CORA: specification/syntaxTree.m:mtimes
+// CORA: specification/syntaxTree.m:mpower
+// CORA: specification/syntaxTree.m:sum
+// CORA: specification/syntaxTree.m:prod
 // CORALean: Specification/SyntaxTree/Operations/PeriodicFloat.lean
 // CORA.cpp: coracpp/levelSet/functions
 

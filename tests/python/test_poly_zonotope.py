@@ -1,15 +1,16 @@
 """test_poly_zonotope - the PolyZonotope class in Python: constructors, queries and set operations.
 """
 
-# Authors:       Claude Sonnet 5.5, Claude Sonnet 5.6
+# Authors:       Claude Sonnet 5.5, Claude Sonnet 5.6, Claude Opus 5.6
 # Written:       11-November-2026
-# Last update:   21-December-2026
+# Last update:   27-December-2026
 # Reviewed:      ---
 
 # CORA authors: Niklas Kochdumper, Tobias Ladner
 # CORA: contSet/@polyZonotope/polyZonotope.m
 # CORA: contSet/@zonotope/polyZonotope.m
 # CORA: contSet/@interval/polyZonotope.m
+# CORA: contSet/@polyZonotope/origin.m
 # CORA: contSet/@polyZonotope/dim.m
 # CORA: contSet/@polyZonotope/center.m
 # CORA: contSet/@polyZonotope/zonotope.m
@@ -79,6 +80,10 @@ class Constructor(unittest.TestCase):
         np.testing.assert_array_equal(Z.E, np.eye(2, dtype=int))
         box = cora.sets.PolyZonotope(cora.sets.Interval(np.array([0.0, 0.0]), np.array([2.0, 4.0])))
         np.testing.assert_allclose(box.c, [1, 2])
+        # the origin: a point, no generators
+        O = cora.sets.PolyZonotope.origin(3)
+        np.testing.assert_array_equal(O.c, np.zeros(3))
+        self.assertEqual((O.G.shape[1], O.GI.shape[1]), (0, 0))
 
     # sets built independently have different factors: exact_plus and stack do not merge them
     def test_independent_ids(self):

@@ -406,8 +406,6 @@ request carries the constraint as the oracle's expression tree (`{"op":..,"args"
 |---|---|---|---|
 | `levelSet.contains` | `LevelSet.containsPoint` (`LevelSet/Float/Operations/ContainsPoint.lean`) | `f` (expression trees), `ops`, `points`, `tol` | `res` |
 | `levelSet.isIntersecting` | `LevelSet.isIntersecting_uniform`, `_cell` (`LevelSet/Float/Operations/IsIntersecting*.lean`) | `f`, `ops`, `I` (interval), `tol` | `res` |
-| `levelSet.complement` | `LevelSet.not` (`LevelSet/Real/Operations/Not.lean`, no float layer) | `f`, `op` | `f` (the negated tree), `op` |
-| `levelSet.splitEquality`, `levelSet.lift` | `LevelSet.splitEquality`, `LevelSet.lift_` (real layer, route b) | `f`, `ops`, `N`, `dims` | the two level sets, or the lifted one |
 
 ## Differential-algebraic systems (PR "port/nln-dae")
 
@@ -540,7 +538,6 @@ kept out of `oracle`; each stays until the named change.
 |---|---|---|---|
 | `zonotope/polytope` | `zonotope.polytope` (`Zonotope.hPolytopeFacets`) | the same facets, in the reverse order of `nchoosek`; sorted, the rows still differ in the last bits on random zonotopes (tested for 2 to 4 dimensions): CORA.cpp projects each cross product onto the orthogonal complement of its generators (`priv_zonotope_facet_normals`, kept for the gradient), CORALean normalizes the cross product itself | an oracle variant, or CORA.cpp dropping the projection (it costs the torch gradient) |
 | `zonotope/vertices_` | `zonotope.vertices` | CORA's `aux_vertices2Dfast` walks `V(:,i+1) = V(:,i) + 2 g_i` and shifts by the box, CORALean's `Zonotope.polygon` evaluates each corner as `c - sum g + 2 sum_{j<k} g`: another evaluation order, and for more than two dimensions `2^h` corners instead of the hull | `Zonotope.polygon` as a cumulative walk |
-| `conZonotope/supportFunc_`, `zonoBundle/supportFunc_` | `conZonotope.supportFunc`, `zonoBundle.supportFunc` | an upper bound from a checked dual certificate, CORA's value is the optimum of the linear program | none |
 | `conZonotope/isFullDim`, `conZonotope/rescale` | `conZonotope.isFullDim` | certified one way; `ConZonotope.rescale` takes the ranges of the factors as arguments, CORA finds them by linear programs or Gauss-Jordan | an op `conZonotope.rescale` with the ranges, to test the scaling alone |
 | `polytope/constraints`, `polytope/polytope` | none | `VPolytope.hPolytope` encloses the vertices along given directions `Aq`; CORA computes the facets of the hull | a facet enumeration in CORALean |
 | `linearSys/reach` | `linearSys.reach` | CORALean's step is the interval-matrix one (`reachFloat`), tested by tolerance in `test_lean_linear_sys_steps_agreement` | the closed-form step |
@@ -1082,16 +1079,17 @@ CORALean has no definition of the trace `robustness` of `stl` (`STL.Tree.Satisfi
 
 ## Syntax tree backward steps and logic specifications (PR "port/spec4b")
 
-CORALean has float definitions of the backward steps of CORA's `syntaxTree`
-(`SyntaxTree.funHanSinFloat`, `funHanCosFloat`, `funHanTanFloat` with `periodicFloat`,
-`SyntaxTree.backpropagationFloat`), generic over the scalar with outward rounding; the oracle serves
-none. CORA.cpp's contractor (`LevelSet::tighten_domain`) follows their structure with one ulp of
-widening instead of directed rounding, so it is checked by the stated property (every solution in
-the interval stays) and by hand cases, not bit for bit. `splitLogic` has no CORALean counterpart.
+Served and compared bit for bit: `levelSet.tightenDomain` (`test_lean_level_set_tighten_domain`). For
+the inverse and the hyperbolic functions the oracle serves `syntaxTree.contract`
+(`SyntaxTree.contractFloat`), which CORA.cpp does not follow: where a node cannot take the value it is
+asked for, `SyntaxTree.backpropagationFloat` passes the empty interval on, and a sum with a wide
+operand or a square root makes a nonempty one of it. In a trial on 2781 random boxes this lost the
+answer "no solution" 546 times. It would be the same algorithm if the definition stopped at the
+empty interval. CORA.cpp's own pass (`priv_tighten_other`) does. `splitLogic` has no CORALean
+counterpart.
 
 | op (proposed) | CORALean definition | request fields | reply |
 |---|---|---|---|
-| `levelSet.tightenDomain` (sin, cos, tan) | `SyntaxTree.backpropagationFloat`, `funHanSinFloat`, `funHanCosFloat`, `funHanTanFloat` | `eq` (expression tree), `I` (interval) | the contracted interval, or none |
 | `specification.splitLogic` | none | the list of specifications | the two lists |
 
 ## Ellipsoids and constrained zonotopes (PR "oracle/sets-ellipsoid-conzono", part of #213)
@@ -1283,7 +1281,6 @@ interval is `{"lb","ub","lc","rc"}`. All definitions are under `src/CORALean/Spe
 | `fourValuedSignal.{at,indicator,uniformSignal,set,not,and_,or_,combine,findIntervals,fromKleeneSignal,toKleeneSignal,merge,conclusiveInterval,until}` | `FourValuedSignal.at`, `.indicator`, `.uniformSignal`, `.set`, `.not`, `.fromKleeneSignal`, `.eq` (`FourValuedSignal/Operations/Basic.lean`), `.and_`, `.or_`, `.combine`, `.findIntervals`, `.toKleeneSignal`, `.merge`, `.conclusiveInterval`, `.until`/`.untilFloat` (`<Name>.lean`) | as above, `ignore`, `mapInconclusiveTo` | `sig`, `intervals`, `interval`, `value` |
 | `finiteSignal.{mk,at,combine,cutoff,findIntervals,indicator,max,set,until}` | `FiniteSignal.mk` (`FiniteSignal/Operations/Mk.lean`), `.at`, `.combine`, `.cutoff`, `.findIntervals`, `.indicator`, `.max`, `.set?` (`<Name>.lean`), `.until?` (`Until.lean`, Boolean) and `.untilFloat` (`UntilFloat.lean`) | `time`, `value`, the interval, `dur`, the operation by name, `low`, `up` | `sig`, `intervals`, `value` |
 | `tentativeKleeneSignal.{emptySignal,observe,setInvalid,getInterval}` | `TentativeKleeneSignal.emptySignal`, `.setInvalid` (`TentativeKleeneSignal/Operations/Basic.lean`), `.observe`, `.getInterval`, `.toFourValued` (`<Name>.lean`) | `canBeTrue`, `canBeFalse`, the interval, `value` | `canBeTrue`, `canBeFalse` or `sig` |
-| `finiteKleeneSignalBuilder.{mk,setPossiblyTrue,setPossiblyFalse,kleeneSignal}` | `FiniteKleeneSignalBuilder.mk`, `.setPossiblyTrue`, `.setPossiblyFalse`, `.kleeneSignal` (`FiniteKleeneSignalBuilder/Operations/<Name>.lean`) | `dur`, the intervals marked true and false, in order | `sig` |
 | `atomicProposition.{containsLoc,evaluatePoint,canBeTrue,canBeFalse}` | `AtomicProposition.containsLoc` (`AtomicProposition/Operations/Basic.lean`), `.evaluatePoint`, `.canBeTrue`, `.canBeFalse` (`<Name>.lean`) | the set (zonotope, polytope), `dims`, `locs`, `x` or `S`, `loc` | `value` |
 
 ## The float primitives and the exponent algebra (PR "cert-batch3", part of #602)
@@ -1452,12 +1449,9 @@ closed time interval, so the request holds `inf` and `sup` and the reply the two
 closure), `polygon/hausdorffDist` (`Polygon/Real/Operations/HausdorffDist.lean`: the request holds two
 polygons or a polygon and points, the reply one number; CORA.cpp's `Polygon::hausdorff_distance`
 follows CORA's vertex rule, the definition is the exact distance, so the test compares by containment
-until the float definition exists), `zonoBundle/conPolyZono`
-(`Conversion/Float/Operations/ZonoBundle_to_ConPolyZono.lean`: the request holds the bundle, the
-reply the center, the generators, the exponents and the constraint of the conversion) and
-`zonoBundle/convHull_` (the same hull of two bundles). Their CORA.cpp tests are
-`test_stl_interval_stl_interval`, `test_polygon_hausdorff_distance`,
-`test_zono_bundle_con_poly_zono` and `test_zono_bundle_convex_hull`.
+until the float definition exists) and `zonoBundle/convHull_` (the same hull of two bundles). Their
+CORA.cpp tests are `test_stl_interval_stl_interval`, `test_polygon_hausdorff_distance` and
+`test_zono_bundle_convex_hull`.
 
 
 ## Enclosures of constrained polynomial zonotopes and zonotope bundles (PR "polyzono-port2", part of #621)
@@ -1493,13 +1487,12 @@ takes `sinRange` and `cosRange`, so that the `expr` ops agree with `Expr::enclos
 
 ## Served by oracle batch 15, but not what CORA.cpp computes
 
-- `conZonotope.supportFunc`, `zonoBundle.supportFunc` with `lambda` (`boundDotDual`): CORA.cpp's `support_function` returns the
-  value of its linear program (`priv_support`), not the bound at its dual vector. It would have to hand over the dual and add in
-  the op's order.
-- `zonotope.zonotopeNorm`, `zonotopeNormAt`: lower bounds; CORA.cpp's `zonotope_norm` is the minimum of a linear program, and it
-  has no norm at a given direction.
+- `conZonotope.supportFunc`, `zonoBundle.supportFunc` with `lambda` (`boundDotDual`): CORA.cpp's `support_function` is the proved
+  bound of its linear program, which `conZonotope.factorPrograms` with `certify` serves bit for bit.
+- `zonotope.zonotopeNorm`, `zonotopeNormAt`: lower bounds at directions; CORA.cpp's `zonotope_norm` is the proved bound of a
+  linear program (`global.linprog` with `certify`), and it has no norm at a given direction.
 - `atomicProposition.canBeTrue`: CORA.cpp's `is_intersecting` of two boxes carries the repository tolerance, so boxes one double
-  apart meet there and not in the op (its 'false' is the stricter one). `evaluatePoint` and `canBeFalse` are exact on boxes and
+  apart meet there and not in the op; the two are compared in a tolerance scope of 0. `evaluatePoint` and `canBeFalse` are exact on boxes and
   certified; under a tolerance scope `can_be_false` answers false for a set that leaves the box by up to the tolerance, which is
   no proof. Other set classes have no op.
 - `polytope.compact` `AtoAe` is bit for bit (`test_lean_polytope_maps`); the row `polytope/compact_` stays uncertified, the
@@ -1511,31 +1504,33 @@ takes `sinRange` and `cosRange`, so that the `expr` ops agree with `Expr::enclos
 CORA.cpp holds a matrix polytope as the polytope of its stacked vertices (`VPolytope.vec`), so the
 sum, the interval matrix, a numeric factor and the corner matrices are tested bit for bit through
 `polytope.plus`, `polytope.interval`, `polytope.mtimes`, `matZonotope.vertices` and
-`intervalMatrix.vertices` (`test_lean_matrix_polytope`). Missing:
+`intervalMatrix.vertices` (`test_lean_matrix_polytope`). The branch `oracle/both-sides` of CORALean
+serves the product, the power and the conversions, compared in `test_lean_mat_polytope_products`,
+which skips them with an oracle that lacks them:
 
-| op (proposed) | CORALean definition | request fields | reply |
+| op | CORALean definition | request fields | reply |
 |---|---|---|---|
-| `matPolytope.mtimes` | `VPolytope.matMul` (`VPolytope/Float/Operations/MatMul.lean`) | `V`, `V2` (arrays of vertex matrices) | `V` (vertex matrices), `E` (error interval matrix) |
-| `matPolytope.mpower` | `VPolytope.mpower` (`Mpower.lean`) | `V`, `exponent` | as `matPolytope.mtimes` |
-| `polytope.vec` | `VPolytope.vec`, `VPolytope.matPolytope` (`Vec.lean`, `MatPolytope.lean`): no arithmetic | `V` | `V` |
+| `matPolytope.mtimes` | `VPolytope.matMul` (`matMul_outer`) | `mP`, `mP2` (`V` the vertex matrices, `E` the error interval matrix if any) | `mP` |
+| `matPolytope.mpower` | `VPolytope.mpower` | `mP`, `exponent` | `mP` |
+| `matPolytope.polytope`, `.ofPolytope` | `VPolytope.vec`, `VPolytope.matPolytope`: no arithmetic | `mP`; `P` | `P`; `mP` |
 
 `VPolytope.matZonotope` and `MatExp.expmIndPolytope` have real definitions only, so `mat_zonotope` and the
 exponential of a matrix polytope are property tests.
 
 ## Grid partitions (PR "port/matrix-sets")
 
-`cora::dynamics::Partition` follows CORALean's `GridPartition` (`src/CORALean/DiscrDynamics/GridPartition/`),
-which the oracle does not serve. Request `partition`: `dividers` (one array per dimension), `cells` or
-`segments`; CORALean numbers cells from 1 and writes the outside as 0.
+`cora::dynamics::Partition` follows CORALean's `GridPartition` (`src/CORALean/DiscrDynamics/GridPartition/`).
+The branch `oracle/both-sides` of CORALean serves its float definitions `partition.nrOfCells`,
+`cellSegments`, `cellIndices`, `cellIntervals`, `cellPolytopes`, `cellZonotopes` and `cellCenter`, compared
+in `test_lean_partition`, which skips them with an oracle that lacks them. A request has `dividers` (one
+column per dimension) and `cells` or `segments`; the oracle numbers cells from 1 and writes the outside
+as 0. `ofInterval`, `intersectingCells` and `exactIntersectingCells` have real definitions only, so
+they are property tests.
 
-| op (proposed) | CORALean definition | request fields | reply |
-|---|---|---|---|
-| `gridPartition.cellIntervals` | `GridPartition.cellIntervals` (float) | `dividers`, `cells` | `I` (intervals) |
-| `gridPartition.cellZonotopes`, `.cellPolytopes` | the float definitions of the same names | `dividers`, `cells` | `Z` (zonotopes), `P` (polytopes) |
-| `gridPartition.cellCenter` | `GridPartition.cellCenter` (float brackets) | `dividers`, `cells` | `I` (intervals) |
-| `gridPartition.cellSegments`, `.cellIndices`, `.nrOfCells` | the float definitions of the same names (integers only) | `dividers`, `cells` or `segments` | integers |
+## The reachable sets of a discrete-time system (cert/both-sides)
 
-`ofInterval`, `intersectingCells` and `exactIntersectingCells` have real definitions only, so they are property tests.
+`linearSysDT.reach` (branch `oracle/both-sides` of CORALean) runs the one step of `LinearSysDT.reach` per
+input set, compared in `test_lean_linear_sys_dt_reach`, which skips it with an oracle that lacks it.
 
 ## Options of the sets (PR "port/options-1")
 

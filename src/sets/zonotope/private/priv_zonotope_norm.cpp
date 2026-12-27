@@ -4,16 +4,18 @@
 // at the origin must be scaled to reach p. A linear program in (s, beta), in coordinates in which
 // the generators and the point are of the size one: every coordinate is multiplied by a power of
 // two, and so is p, by which the norm scales too, so that the absolute tolerances of the solver
-// hold for sets of any size. The values are the solver's, not proved. The normal y it suggests
-// proves p out of reach where y'p > |G'y|_1, which its user checks.
+// hold for sets of any size. The values are the solver's, not proved; with check s is the lower
+// bound that linprog proves. The normal y it suggests proves p out of reach where y'p > |G'y|_1,
+// which its user checks.
 //
 // Syntax:
 //           double s = priv_zonotope_norm(Z, p);
-//           ZonotopeNorm r = priv_zonotope_norm_minimizer(Z, p);
+//           ZonotopeNorm r = priv_zonotope_norm_minimizer(Z, p, check);
 //
 // Inputs:
 //           Z - zonotope (its center is ignored)
 //           p - a point (n values)
+//           check - whether s is proved (default: false)
 //
 // Outputs:
 //           s - the norm; infinity if p is not in the span of the generators
@@ -25,9 +27,9 @@
 //    [1] A. Kulmburg, M. Althoff. "On the co-NP-completeness of the zonotope containment problem",
 //        European Journal of Control, 2021.
 
-// Authors:       Claude Sonnet 5.5, Claude Opus 5.5
+// Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Claude Opus 5.6
 // Written:       03-November-2026
-// Last update:   22-December-2026
+// Last update:   27-December-2026
 // Reviewed:      ---
 
 // CORA authors: Adrian Kulmburg
@@ -108,7 +110,7 @@ void aux_scale(HostZonotope &Z, std::vector<double> &p, const Exponents &e) {
 /// the coordinates. The equality multipliers mu of the program give the normal -mu.
 ZonotopeNorm aux_unscale(const LinProgResult &r, const Exponents &e) {
     ZonotopeNorm out;
-    out.value = std::ldexp(r.fval, e.point);
+    out.value = std::ldexp(std::isfinite(r.lower) ? r.lower : r.fval, e.point);
     for (std::size_t j = 1; j < r.x.size(); ++j) {
         out.minimizer.push_back(std::ldexp(r.x[j], e.point));
     }
@@ -150,7 +152,8 @@ LinProg aux_program(const HostZonotope &Z, const std::vector<double> &p) {
 
 // ===========================================  MAIN  =========================================== //
 
-ZonotopeNorm priv_zonotope_norm_minimizer(const HostZonotope &Z, const std::vector<double> &p) {
+ZonotopeNorm priv_zonotope_norm_minimizer(const HostZonotope &Z, const std::vector<double> &p,
+                                          bool check) {
     // 1. without generators only the origin is reached
     if (Z.m == 0) {
         return aux_without_generators(p);
@@ -162,7 +165,7 @@ ZonotopeNorm priv_zonotope_norm_minimizer(const HostZonotope &Z, const std::vect
     std::vector<double> point = p;
     aux_scale(scaled, point, e);
     // 4. the program min s such that G beta = p and |beta|_inf <= s, solved
-    const LinProgResult r = linprog(aux_program(scaled, point), false);
+    const LinProgResult r = linprog(aux_program(scaled, point), check);
     // 5. no solution (or none with its point): p is not in the span of the generators
     if (r.status != LinProgResult::Status::optimal || r.x.size() != std::size_t(Z.m) + 1) {
         return {kInf, {}, {}};
