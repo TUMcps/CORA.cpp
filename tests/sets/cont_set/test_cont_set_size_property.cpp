@@ -32,6 +32,7 @@
 // PROPERTY: matrixSet/@matPolytope/vertices.m
 // PROPERTY: matrixSet/@matZonotope/dim.m
 // PROPERTY: matrixSet/@matZonotope/size.m
+// PROPERTY: matrixSet/@matZonotope/numgens.m
 // PROPERTY: matrixSet/@matZonotope/isempty.m
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //

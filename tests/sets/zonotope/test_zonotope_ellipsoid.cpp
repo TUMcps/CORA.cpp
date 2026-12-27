@@ -11,6 +11,7 @@
 // CORA: contSet/@zonotope/private/priv_inscEllipsoid.m
 // PROPERTY: contSet/@zonotope/private/priv_encEllipsoid.m
 // PROPERTY: contSet/@zonotope/private/priv_inscEllipsoid.m
+// PROPERTY: contSet/@zonotope/ellipsoid.m
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 

@@ -7,6 +7,7 @@
 
 // CORA authors: Matthias Althoff, Niklas Kochdumper
 // CORA: contSet/@conZonotope/reduceConstraints.m
+// PROPERTY: contSet/@conZonotope/reduceConstraints.m
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 

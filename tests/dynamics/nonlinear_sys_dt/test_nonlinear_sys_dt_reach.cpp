@@ -22,6 +22,10 @@
 // PROPERTY: contDynamics/@nonlinearSysDT/reach.m
 // PROPERTY: contDynamics/@nonlinearSysDT/linReach.m
 // PROPERTY: contDynamics/@contDynamics/outputSet.m
+// PROPERTY: contDynamics/@nonlinearSysDT/post.m
+// PROPERTY: contDynamics/@nonlinearSysDT/private/priv_linearize.m
+// PROPERTY: contDynamics/@nonlinearSysDT/private/priv_linError_mixed_noInt.m
+// PROPERTY: contDynamics/@nonlinearSysDT/private/priv_linError_thirdOrder.m
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 

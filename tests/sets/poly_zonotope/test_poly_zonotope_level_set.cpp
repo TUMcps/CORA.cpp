@@ -7,6 +7,7 @@
 
 // CORA authors: Niklas Kochdumper
 // CORA: contSet/@polyZonotope/levelSet.m
+// PROPERTY: contSet/@polyZonotope/levelSet.m
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
