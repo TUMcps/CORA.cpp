@@ -19,6 +19,7 @@
 
 // ORACLE: coracpp/hybridAutomaton/reach_sound
 // ORACLE: hybridDynamics/@hybridAutomaton/reach.m
+// ORACLE: hybridDynamics/@location/guardIntersect_polytope.m
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
