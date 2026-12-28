@@ -3166,6 +3166,29 @@
    "theorems": [
     "Float.Ellipsoid.spectraShadow_exact"
    ]
+  },
+  "linearReset.lift": {
+   "status": "proven",
+   "reason": "the handler runs `LinearReset.lift` and `LinearReset.liftInput`, which read as the old reset at the bound states and inputs (injective binds)",
+   "lean": [
+    "LinearReset.lift",
+    "LinearReset.liftInput"
+   ],
+   "theorems": [
+    "LinearReset.lift_bind",
+    "LinearReset.lift_of_not_mem",
+    "LinearReset.liftInput_bind"
+   ]
+  },
+  "nonlinearReset.lift": {
+   "status": "proven",
+   "reason": "the handler runs `NonlinearReset.liftCora`: at a bound state its expression reads as the old one (injective binds)",
+   "lean": [
+    "NonlinearReset.liftCora"
+   ],
+   "theorems": [
+    "NonlinearReset.liftCora_bind"
+   ]
   }
  },
  "trivial": {
