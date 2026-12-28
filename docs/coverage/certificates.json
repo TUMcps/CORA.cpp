@@ -1,5 +1,5 @@
 {
- "coralean_commit": "8d10b39f748a668a085ca221b4e734e199290d06",
+ "coralean_commit": "0dc2e16ec681fd3f78214ee3906675d0663dc785",
  "rule": "A test certifies a row (status oracle) only if the oracle operations the row depends on are proven: the CORALean definition an operation evaluates has a theorem that it is sound (encloses, exact, inner, or a sound verdict) that names it and covers the path the nearest run takes, or the operation computes nothing to prove (trivial, reviewed). What the script cannot establish is not certified. #641 Extended certificates, counted as such and marked: `reals` (the theorem is about the definition at the reals), `one-sided` (one answer of a verdict is proven), `constructor` (the object is CORALean's own construction, and what is evaluated on it is proven).",
  "operations": {
   "atomicProposition.build": {
@@ -10684,6 +10684,26 @@
    ],
    "rows": [
     "others/matZonotope/center"
+   ]
+  },
+  "matZonotope.dependentTerms": {
+   "handler": "src/CORALean/Examples/Oracle/Ops/MatZonotopeOps.lean: handleMatZonotopeOp",
+   "lean": [
+    "MatExp.dependentTermsMatZonoFloat"
+   ],
+   "theorems": [
+    {
+     "name": "CORALean.MatExp.dependentTermsMatZonoFloat_outer",
+     "states": "encloses (outer)"
+    }
+   ],
+   "status": "reals",
+   "note": "CORA.cpp's terms, generic in the scalar and run on floats; at the reals the two matrix zonotopes hold the square and the second order sum of every member",
+   "tests": [
+    "tests/global/oracle/test_lean_dependent_terms.cpp"
+   ],
+   "rows": [
+    "others/matZonotope/dependentTerms"
    ]
   },
   "matZonotope.expmOneParamSeries": {
@@ -24772,6 +24792,21 @@
      ],
      "certified": true,
      "kind": "rounded"
+    }
+   }
+  },
+  "tests/global/oracle/test_lean_dependent_terms.cpp": {
+   "ops": [
+    "matZonotope.dependentTerms"
+   ],
+   "certified": true,
+   "rows": {
+    "others/matZonotope/dependentTerms": {
+     "ops": [
+      "matZonotope.dependentTerms"
+     ],
+     "certified": true,
+     "kind": "reals"
     }
    }
   },

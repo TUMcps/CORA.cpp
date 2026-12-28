@@ -36,7 +36,7 @@
 #define PROOF_ALGORITHM(...)
 #endif
 
-PROOF_COMMIT("8d10b39f748a668a085ca221b4e734e199290d06")
+PROOF_COMMIT("0dc2e16ec681fd3f78214ee3906675d0663dc785")
 
 // the oracle operations: name, status, reason, theorems, what a proven one is restricted to
 PROOF_OP(
@@ -1747,6 +1747,14 @@ PROOF_OP(
     "matZonotope.center",
     proven,
     "nothing to prove: an accessor or a query of the stored data: nothing computed",
+    "",
+    "")
+PROOF_OP(
+    "matZonotope.dependentTerms",
+    conditional,
+    "a certificate of the kind `reals` only: CORA.cpp's terms, generic in the scalar and run "
+    "on floats; at the reals the two matrix zonotopes hold the square and the second order sum "
+    "of every member",
     "",
     "")
 PROOF_OP(
@@ -6384,6 +6392,7 @@ PROOF_ROW(
     "")
 PROOF_ROW("others/matZonotope/center", "", "matZonotope.center", "")
 PROOF_ROW("others/matZonotope/contains", "", "zonotope.containsBox zonotope.containsFacets", "")
+PROOF_ROW("others/matZonotope/dependentTerms", "", "matZonotope.dependentTerms", "")
 PROOF_ROW(
     "others/matZonotope/expmOneParam",
     "",

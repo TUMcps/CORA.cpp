@@ -3606,6 +3606,16 @@
    "theorems": [
     "Float.Interval.gridPoints_mem"
    ]
+  },
+  "matZonotope.dependentTerms": {
+   "status": "reals",
+   "reason": "CORA.cpp's terms, generic in the scalar and run on floats; at the reals the two matrix zonotopes hold the square and the second order sum of every member",
+   "lean": [
+    "MatExp.dependentTermsMatZonoFloat"
+   ],
+   "theorems": [
+    "MatExp.dependentTermsMatZonoFloat_outer"
+   ]
   }
  },
  "trivial": {
