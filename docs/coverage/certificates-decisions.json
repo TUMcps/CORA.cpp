@@ -44,6 +44,26 @@
   }
  },
  "overrides": {
+  "interval.cosExtrema": {
+   "status": "reals",
+   "reason": "`Float.Interval.cosExtrema`, CORA.cpp's formula, generic in the scalar: at the reals the box holds every cosine of the points. The machine's cosine, ceiling and sums at round-to-nearest are not covered",
+   "lean": [
+    "Float.Interval.cosExtrema"
+   ],
+   "theorems": [
+    "Float.Interval.mem_cosExtrema"
+   ]
+  },
+  "interval.sinExtrema": {
+   "status": "reals",
+   "reason": "`Float.Interval.sinExtrema`, CORA.cpp's formula, generic in the scalar: at the reals the box holds every sine of the points. The machine's cosine, ceiling and sums at round-to-nearest are not covered",
+   "lean": [
+    "Float.Interval.sinExtrema"
+   ],
+   "theorems": [
+    "Float.Interval.mem_sinExtrema"
+   ]
+  },
   "zonotope.containsBox": {
    "status": "proven",
    "reason": "the handler runs `Zonotope.containsZonotopeBox`: true means the box holds the set, decided exactly",

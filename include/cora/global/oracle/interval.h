@@ -136,6 +136,11 @@ class Interval {
     /// The cosine of the interval, enclosed with order p.
     Interval cos(int p = 20) const;
 
+    /// CORA.cpp's cosine and sine from the machine's cosine at round-to-nearest
+    /// (`interval.cosExtrema`, `sinExtrema`): dtype nearest only.
+    Interval cos_extrema() const;
+    Interval sin_extrema() const;
+
     /// The tangent of the interval, enclosed with order p.
     Interval tan(int p = 20) const;
 
