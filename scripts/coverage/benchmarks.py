@@ -582,6 +582,10 @@ def dump(instances):
     return re.sub(r"\[\s*(\d[\d,\s]*?)\s*\]", lambda m: "[" + re.sub(r"\s+", " ", m.group(1)) + "]", text) + "\n"
 
 
+# Over the time limit under gcov: the same steps on a part (Docking: a quarter of the set's widths).
+MEASURE_ENVIRONMENT = {"Docking-constraint-polygon": {"CORACPP_DOCKING_PIECE": "0.25,1,1,0,0"}}
+
+
 def measure(root, build, names, timeout, committed):
     """`{instance: {"lines": {file: [...]}}}` or `{"skipped": reason}` from running each on its own. An
     instance that the machine is too small for (ctest: Skipped) keeps its committed measurement. With one
@@ -593,7 +597,8 @@ def measure(root, build, names, timeout, committed):
         # its own process group, so that a timeout stops the program and not only ctest
         process = subprocess.Popen(["ctest", "--test-dir", str(build), "-R", f"^benchmark/{name}$",
                                     "--timeout", str(timeout)], text=True, stdout=subprocess.PIPE,
-                                   start_new_session=True, env={**os.environ, "OMP_NUM_THREADS": "1"})
+                                   start_new_session=True,
+                                   env={**os.environ, "OMP_NUM_THREADS": "1", **MEASURE_ENVIRONMENT.get(name, {})})
         try:
             output, _ = process.communicate(timeout=timeout + 30)
             code = process.returncode

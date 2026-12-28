@@ -11,10 +11,12 @@
 
 // CORA.cpp only: the cosine of VNN-COMP's networks has no CORA layer
 // CORA.cpp: coracpp/neuralNetwork/trig_layers
+// PROPERTY: coracpp/neuralNetwork/trig_layers
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/global/error.h"
+#include "cora/global/rng.h"
 #include "cora/global/settings.h"
 #include "cora/global/tensor/tensor.h"
 #include "cora/nn/layer/layer.h"
@@ -26,6 +28,7 @@
 
 #include <cmath>
 #include <cstddef>
+#include <cstdint>
 #include <string>
 #include <vector>
 
@@ -73,6 +76,25 @@ void the_layer_is_its_pair(const std::string &b) {
           b + ": the function on a point");
 }
 
+/// On random sizes and points the layer is cos(x) per entry, one value per input.
+void random_points_give_the_function(const std::string &b) {
+    Rng rng(51);
+    for (int t = 0; t < 8; ++t) {
+        const int64_t n = 1 + t % 4;
+        const NeuralNetwork net({Cos(n)});
+        check(net.input_dim() == n && net.output_dim() == n, b + ": the size of the layer");
+        // three random points per size
+        const std::vector<double> x = rng.uniform(std::size_t(3 * n), -7, 7);
+        std::vector<double> want;
+        want.reserve(x.size());
+        for (const double v : x) {
+            want.push_back(std::cos(v));
+        }
+        check(test::close(net.evaluate(Tensor::from_data(x, {3, n})), want, 1e-12),
+              b + ": the function on random points");
+    }
+}
+
 void wrong_sizes_are_refused(const std::string &b) {
     const Tensor W({{1.0, -1.0}, {0.5, 2.0}}), bias({0.25, -0.5});
     check(test::raises([] { NeuralNetwork({Cos()}); }, Error::wrong_input_in_constructor),
@@ -97,6 +119,7 @@ void wrong_sizes_are_refused(const std::string &b) {
 int main() {
     test::for_each_backend([](const std::string &b) {
         the_layer_is_its_pair(b);
+        random_points_give_the_function(b);
         wrong_sizes_are_refused(b);
     });
     return test::finish("Cos layer");

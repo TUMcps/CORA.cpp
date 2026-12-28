@@ -16,6 +16,7 @@
 // PROPERTY: contDynamics/@nonlinearSys/falsify.m
 // CORA: contDynamics/@nonlinearSysDT/falsify.m
 // CORA: hybridDynamics/@hybridAutomaton/falsify.m
+// PROPERTY: hybridDynamics/@hybridAutomaton/falsify.m
 // PROPERTY: contDynamics/@nonlinearSysDT/falsify.m
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
@@ -289,6 +290,17 @@ void hybrid() {
         check(hit.falsified && hit.robustness < 0, std::string(name) + ": the bounce");
         o.max_time = 0.5;
         check(!falsify(ball, p, {high(3.0)}, o).falsified, std::string(name) + ": unreachable");
+    }
+    // random heights: below the bounce a run is found, above the start none
+    Rng rng(9);
+    for (int t = 0; t < 4; ++t) {
+        FalsifyOptions o;
+        o.max_time = 10;
+        const double low = rng.uniform(0.2, 0.5), up = rng.uniform(1.3, 3.0);
+        const FalsifyResult hit = falsify(ball, p, {high(low)}, o);
+        check(hit.falsified && hit.robustness < 0, "random: a height after the bounce");
+        o.max_time = 0.5;
+        check(!falsify(ball, p, {high(up)}, o).falsified, "random: above the start");
     }
     check(test::raises([&] { (void)falsify(ball, p, {high(1.0)}, {}, 3); }, Error::wrong_value),
           "no such location");

@@ -11,6 +11,7 @@
 
 // CORA authors: Mark Wetzlinger
 // CORA: contDynamics/@nonlinDASys/outputSet.m
+// PROPERTY: contDynamics/@nonlinDASys/outputSet.m
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
