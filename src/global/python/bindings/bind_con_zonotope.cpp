@@ -18,6 +18,7 @@
 #include "cora/sets/cont_set/cont_set.h"
 #include "cora/sets/interval/interval.h"
 #include "cora/sets/polytope/polytope.h"
+#include "cora/sets/spectra_shadow/spectra_shadow.h"
 #include "cora/sets/zono_bundle/zono_bundle.h"
 #include "cora/sets/zonotope/zonotope.h"
 #include "global/python/bindings/bindings.h"
@@ -311,6 +312,7 @@ void bind_con_zonotope(py::module_ &m) {
     cls.def("con_poly_zono", &ConZonotope::con_poly_zono, docs::ConZonotope_con_poly_zono)
         .def("poly_zonotope", &ConZonotope::poly_zonotope, docs::ConZonotope_poly_zonotope)
         .def("polytope", &ConZonotope::polytope, docs::ConZonotope_polytope)
+        .def("spectra_shadow", &ConZonotope::spectra_shadow, docs::ConZonotope_spectra_shadow)
         .def("zono_bundle", &ConZonotope::zono_bundle, docs::ConZonotope_zono_bundle)
         .def("zonotope", &ConZonotope::zonotope, py::arg("method") = "nullSpace",
              docs::ConZonotope_zonotope);

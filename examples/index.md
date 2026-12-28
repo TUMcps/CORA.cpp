@@ -12,6 +12,7 @@ Each line: the file, then its summary. `cora.mcp` serves this list (the tool `ex
 - [python/example_linear_arx_01.py](python/example_linear_arx_01.py): a linear ARX model: from a state-space system, from data, its reach sets
 - [python/example_linear_learn_01_dynamics.py](python/example_linear_learn_01_dynamics.py): learn a system matrix whose reachable sets contain measurements
 - [python/example_linear_learn_02_conformal.py](python/example_linear_learn_02_conformal.py): a learned linear model with a conformal guarantee on a nonlinear system
+- [python/example_linear_prob_01.py](python/example_linear_prob_01.py): the laws of a linear system driven by white noise
 - [python/example_linear_reach_01_5dim.py](python/example_linear_reach_01_5dim.py): reachability of a five-dimensional linear system
 - [python/example_linear_reach_02_algorithms.py](python/example_linear_reach_02_algorithms.py): the two algorithms of reach: standard and wrapping-free
 - [python/example_linear_reach_03_specification.py](python/example_linear_reach_03_specification.py): checking a reachable set against a specification
@@ -27,6 +28,7 @@ Each line: the file, then its summary. `cora.mcp` serves this list (the tool `ex
 - [python/example_linear_sys_dt_conform_02_gray_box.py](python/example_linear_sys_dt_conform_02_gray_box.py): model parameters by gradient descent through conform
 - [python/example_linear_sys_dt_conform_03_gpu.py](python/example_linear_sys_dt_conform_03_gpu.py): conformance synthesis with the data on the GPU
 - [python/example_linear_sys_dt_identify_01.py](python/example_linear_sys_dt_identify_01.py): identification of a linear system, discrete and continuous
+- [python/example_markov_chain_01.py](python/example_markov_chain_01.py): a Markov chain of a car on a road
 - [python/example_neural_network_rl_01_quadrocopter.py](python/example_neural_network_rl_01_quadrocopter.py): point-based and set-based DDPG on the 1D quadrocopter
 - [python/example_neural_network_rl_02_pendulum.py](python/example_neural_network_rl_02_pendulum.py): point-based and set-based TD3 on the inverted pendulum
 - [python/example_neural_network_rl_03_gymnasium.py](python/example_neural_network_rl_03_gymnasium.py): set-based reinforcement learning on a Gymnasium environment
@@ -38,6 +40,7 @@ Each line: the file, then its summary. `cora.mcp` serves this list (the tool `ex
 - [python/example_neural_network_train_05_gpu.py](python/example_neural_network_train_05_gpu.py): training on the GPU
 - [python/example_neural_network_verify_01.py](python/example_neural_network_verify_01.py): certify a classifier against perturbations of its input
 - [python/example_nonlinear_arx_01.py](python/example_nonlinear_arx_01.py): a nonlinear ARX model: identified from data, its reachable outputs
+- [python/example_nonlinear_param_01.py](python/example_nonlinear_param_01.py): reachability of a nonlinear system with an uncertain parameter
 - [python/example_nonlinear_reach_01_van_der_pol.py](python/example_nonlinear_reach_01_van_der_pol.py): reachability of the van der Pol oscillator
 - [python/example_nonlinear_sys_dt_conform_01.py](python/example_nonlinear_sys_dt_conform_01.py): conformance synthesis of a pendulum, with outliers
 - [python/example_nonlinear_sys_dt_identify_01.py](python/example_nonlinear_sys_dt_identify_01.py): identification of nonlinear systems, discrete and continuous
@@ -45,10 +48,12 @@ Each line: the file, then its summary. `cora.mcp` serves this list (the tool `ex
 - [python/example_plot_sets_01.py](python/example_plot_sets_01.py): a set in one, two and three dimensions
 - [python/example_plot_tikz_01_group.py](python/example_plot_tikz_01_group.py): four axes written as one pgfplots group plot
 - [python/example_plot_zoom_01_inset.py](python/example_plot_zoom_01_inset.py): a reachable set over time with a zoomed inset of its end
+- [python/example_set_spectra_shadow.py](python/example_set_spectra_shadow.py): spectrahedral shadows and what is computed with them
 - [python/example_spaceex_reach_01_bouncing_ball.py](python/example_spaceex_reach_01_bouncing_ball.py): reachability of a SpaceEx model
 - [python/example_stl_model_check_01.py](python/example_stl_model_check_01.py): model checking an STL formula on a reachable set
 - [python/example_usage_01_intervals.py](python/example_usage_01_intervals.py): two intervals, their intersection, a figure and its TikZ export
 - [python/example_zonotope_01.py](python/example_zonotope_01.py): a zonotope that is rotated and shrunk again and again
+- [python/example_zoo_01.py](python/example_zoo_01.py): a function bounded by several enclosures at once
 
 ## cpp
 
@@ -57,6 +62,7 @@ Each line: the file, then its summary. `cora.mcp` serves this list (the tool `ex
 - [cpp/example_lean_reach_01_oracle.cpp](cpp/example_lean_reach_01_oracle.cpp): reachable sets with CORALean as the oracle, in floating point
 - [cpp/example_linear_arx_01.cpp](cpp/example_linear_arx_01.cpp): a linear ARX model: from a state-space system, from data, its reach sets
 - [cpp/example_linear_conformal_01_pendulum.cpp](cpp/example_linear_conformal_01_pendulum.cpp): a linear model of a pendulum with a conformal guarantee
+- [cpp/example_linear_prob_01.cpp](cpp/example_linear_prob_01.cpp): the laws of a linear system driven by white noise
 - [cpp/example_linear_reach_01_5dim.cpp](cpp/example_linear_reach_01_5dim.cpp): reachability of a five-dimensional linear system
 - [cpp/example_linear_reach_02_algorithms.cpp](cpp/example_linear_reach_02_algorithms.cpp): the two algorithms of reach: standard and wrapping-free
 - [cpp/example_linear_reach_03_specification.cpp](cpp/example_linear_reach_03_specification.cpp): checking a reachable set against a specification
@@ -69,6 +75,7 @@ Each line: the file, then its summary. `cora.mcp` serves this list (the tool `ex
 - [cpp/example_linear_sys_dt_conform_01_pedestrian.cpp](cpp/example_linear_sys_dt_conform_01_pedestrian.cpp): reachset conformance synthesis of a pedestrian
 - [cpp/example_linear_sys_dt_conform_02_gpu.cpp](cpp/example_linear_sys_dt_conform_02_gpu.cpp): conformance synthesis with the data on the GPU
 - [cpp/example_linear_sys_dt_identify_01.cpp](cpp/example_linear_sys_dt_identify_01.cpp): identification of a linear system, discrete and continuous
+- [cpp/example_markov_chain_01.cpp](cpp/example_markov_chain_01.cpp): a Markov chain of a car on a road
 - [cpp/example_neural_network_rl_01_quadrocopter.cpp](cpp/example_neural_network_rl_01_quadrocopter.cpp): point-based and set-based DDPG on the 1D quadrocopter
 - [cpp/example_neural_network_rl_02_pendulum.cpp](cpp/example_neural_network_rl_02_pendulum.cpp): point-based and set-based TD3 on the inverted pendulum
 - [cpp/example_neural_network_rl_04_nav.cpp](cpp/example_neural_network_rl_04_nav.cpp): does set-based training give a controller that can be verified
@@ -79,6 +86,7 @@ Each line: the file, then its summary. `cora.mcp` serves this list (the tool `ex
 - [cpp/example_neural_network_train_05_gpu.cpp](cpp/example_neural_network_train_05_gpu.cpp): training on the GPU
 - [cpp/example_neural_network_verify_01.cpp](cpp/example_neural_network_verify_01.cpp): a set of inputs propagated through a ReLU network
 - [cpp/example_nonlinear_arx_01.cpp](cpp/example_nonlinear_arx_01.cpp): a nonlinear ARX model: identified from data, its reachable outputs
+- [cpp/example_nonlinear_param_01.cpp](cpp/example_nonlinear_param_01.cpp): reachability of a nonlinear system with an uncertain parameter
 - [cpp/example_nonlinear_reach_01_van_der_pol.cpp](cpp/example_nonlinear_reach_01_van_der_pol.cpp): reachability of the van der Pol oscillator
 - [cpp/example_nonlinear_sys_dt_conform_01.cpp](cpp/example_nonlinear_sys_dt_conform_01.cpp): conformance synthesis of a pendulum, with outliers
 - [cpp/example_nonlinear_sys_dt_identify_01.cpp](cpp/example_nonlinear_sys_dt_identify_01.cpp): identification of nonlinear systems
@@ -86,7 +94,9 @@ Each line: the file, then its summary. `cora.mcp` serves this list (the tool `ex
 - [cpp/example_plot_sets_01.cpp](cpp/example_plot_sets_01.cpp): a set in one, two and three dimensions
 - [cpp/example_plot_tikz_01_group.cpp](cpp/example_plot_tikz_01_group.cpp): four axes written as one pgfplots group plot
 - [cpp/example_plot_zoom_01_inset.cpp](cpp/example_plot_zoom_01_inset.cpp): a reachable set over time with a zoomed inset of its end
+- [cpp/example_set_spectra_shadow.cpp](cpp/example_set_spectra_shadow.cpp): spectrahedral shadows and what is computed with them
 - [cpp/example_spaceex_reach_01_bouncing_ball.cpp](cpp/example_spaceex_reach_01_bouncing_ball.cpp): reachability of a SpaceEx model
 - [cpp/example_stl_model_check_01.cpp](cpp/example_stl_model_check_01.cpp): model checking an STL formula on a reachable set
 - [cpp/example_usage_01_intervals.cpp](cpp/example_usage_01_intervals.cpp): two intervals, their intersection, a figure and its TikZ export
 - [cpp/example_zonotope_01.cpp](cpp/example_zonotope_01.cpp): a zonotope that is rotated and shrunk again and again
+- [cpp/example_zoo_01.cpp](cpp/example_zoo_01.cpp): a function bounded by several enclosures at once

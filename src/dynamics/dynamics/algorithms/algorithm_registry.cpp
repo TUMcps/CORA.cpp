@@ -110,6 +110,8 @@ bool aux_built_ins() {
     detail::register_nonlinear_sys_dt_identify();
     // the parametric systems, the ARX models, the algebraic and hybrid systems
     detail::register_lin_param_sys_reach();
+    detail::register_lin_prob_sys_reach();
+    detail::register_nonlin_param_sys_reach();
     detail::register_nonlinear_arx_reach();
     detail::register_nonlinear_arx_conform();
     detail::register_nonlinear_arx_identify();

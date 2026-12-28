@@ -19,6 +19,7 @@
 
 // ORACLE: coracpp/hybridAutomaton/reach_sound
 // ORACLE: hybridDynamics/@hybridAutomaton/reach.m
+// ORACLE: hybridDynamics/@location/guardIntersect_polytope.m
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
@@ -27,6 +28,7 @@
 #include "cora/dynamics/dynamics/algorithms/common_options.h"
 #include "cora/dynamics/dynamics/algorithms/steps.h"
 #include "cora/dynamics/dynamics/cont_dynamics.h"
+#include "cora/dynamics/hybrid_automaton/algorithms/polytope_guard.h"
 #include "cora/dynamics/hybrid_automaton/hybrid_automaton.h"
 #include "cora/dynamics/hybrid_automaton/linear_reset/linear_reset.h"
 #include "cora/dynamics/hybrid_automaton/location/location.h"
@@ -257,13 +259,16 @@ HybridAutomaton aux_nonlinear() {
 
 // The cases ---------------------------------------------------------------------------------------
 
-/// The guard methods: one and two bases, an uncertain guard, constrained zonotopes.
+/// The guard methods: one and two bases, an uncertain guard, constrained zonotopes, those
+/// without a reduction.
 std::vector<alg::GuardIntersect> aux_methods() {
     using alg::Enclose;
-    return {alg::ZonoGirard{{Enclose::box}}, alg::ZonoGirard{{Enclose::pca}},
+    return {alg::ZonoGirard{{Enclose::box}},
+            alg::ZonoGirard{{Enclose::pca}},
             alg::ZonoGirard{{Enclose::box, Enclose::pca}},
             alg::NondetGuard{{Enclose::pca, Enclose::box}, alg::CutBox::fm, 4},
-            alg::ConZonotopeGuard{{Enclose::box, Enclose::pca}, 3, alg::CutBox::fm, 4}};
+            alg::ConZonotopeGuard{{Enclose::box, Enclose::pca}, 3, alg::CutBox::fm, 4},
+            alg::PolytopeGuard{{Enclose::box, Enclose::pca}, alg::CutBox::fm, 4}};
 }
 
 /// Linear flows with a varying input: every method, a horizon that no step divides.

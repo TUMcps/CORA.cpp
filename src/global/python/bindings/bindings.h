@@ -20,6 +20,7 @@
 #include "cora/dynamics/dynamics/cont_dynamics.h"
 #include "cora/dynamics/hybrid_automaton/hybrid_automaton.h"
 #include "cora/dynamics/lin_param_sys/lin_param_sys.h"
+#include "cora/dynamics/lin_prob_sys/lin_prob_sys.h"
 #include "cora/dynamics/linear_arx/linear_arx.h"
 #include "cora/dynamics/linear_sys/krylov_subspace.h"
 #include "cora/dynamics/linear_sys/linear_sys.h"
@@ -27,6 +28,7 @@
 #include "cora/dynamics/linear_sys_dt/linear_sys_dt.h"
 #include "cora/dynamics/neur_net_contr_sys/neur_net_contr_sys.h"
 #include "cora/dynamics/nonlin_das_sys/nonlin_das_sys.h"
+#include "cora/dynamics/nonlin_param_sys/nonlin_param_sys.h"
 #include "cora/dynamics/nonlinear_arx/nonlinear_arx.h"
 #include "cora/dynamics/nonlinear_sys/nonlinear_sys.h"
 #include "cora/dynamics/nonlinear_sys_dt/nonlinear_sys_dt.h"
@@ -542,6 +544,45 @@ inline py::object run_simulate_random(const py::object &self, const py::args &ar
         });
 }
 
+/// The problem of a call without an algorithm, from an object, a dict or the keywords; `extra` are
+/// keywords of the caller.
+template <class P>
+P problem_alone(const py::args &args, const py::kwargs &kwargs,
+                const std::vector<std::string> &extra = {}) {
+    py::dict rest;
+    for (const auto &item : kwargs) {
+        if (std::find(extra.begin(), extra.end(), py::cast<std::string>(item.first)) ==
+            extra.end()) {
+            rest[item.first] = item.second;
+        }
+    }
+    const P problem = problem_of_call<P>(args, rest);
+    std::vector<std::string> known = field_names<P>();
+    known.insert(known.end(), extra.begin(), extra.end());
+    refuse_leftovers(rest, known);
+    return problem;
+}
+
+/// simulate of a system with parameters, which takes no algorithm.
+template <class Sys>
+dynamics::Trajectory simulate_parametric(const Sys &sys, const py::args &args,
+                                         const py::kwargs &kwargs) {
+    return sys.simulate(problem_alone<dynamics::SimulationProblem>(args, kwargs));
+}
+
+/// simulate_random of a system with parameters, which takes no algorithm.
+template <class Sys>
+dynamics::Trajectory simulate_random_parametric(const Sys &sys, const py::args &args,
+                                                const py::kwargs &kwargs) {
+    const auto problem =
+        problem_alone<dynamics::ReachProblem<sets::Set>>(args, kwargs, {"num_samples", "rng"});
+    const int64_t num_samples = py::cast<int64_t>(required(kwargs, "num_samples"));
+    if (kwargs.contains("rng") && !kwargs["rng"].is_none()) {
+        return sys.simulate_random(problem, num_samples, py::cast<cora::Rng &>(kwargs["rng"]));
+    }
+    return sys.simulate_random(problem, num_samples);
+}
+
 /// The initial set of a call of reach (none if it has none): the initial_set of a problem object
 /// or dict as the first argument, the first argument itself, or the keyword initial_set.
 inline py::object initial_set_argument(const py::args &args, const py::kwargs &kwargs) {
@@ -724,6 +765,7 @@ void bind_capsule(py::module_ &m);
 void bind_poly_zonotope(py::module_ &m);
 // ... and the next ones, in the order of the module.
 void bind_con_poly_zono(py::module_ &m);
+void bind_spectra_shadow(py::module_ &m);
 void bind_mat_exp(py::module_ &m);
 void bind_mat_zonotope(py::module_ &m);
 void bind_operators(py::module_ &m);
@@ -737,9 +779,12 @@ void bind_conformance(py::module_ &m);
 void bind_identification(py::module_ &m);
 void bind_level_set(py::module_ &m);
 void bind_taylm(py::module_ &m);
+void bind_zoo(py::module_ &m);
 void bind_prob_zonotope(py::module_ &m);
 void bind_nonlin_das_sys(py::module_ &m);
 void bind_lin_param_sys(py::module_ &m);
+void bind_lin_prob_sys(py::module_ &m);
+void bind_nonlin_param_sys(py::module_ &m);
 void bind_neural_network(py::module_ &m);
 // ... and the next ones, in the order of the module.
 void bind_train(py::module_ &m);
@@ -756,6 +801,7 @@ void bind_atomic_proposition(py::module_ &m);
 void bind_analyzers(py::module_ &m);
 void bind_hybrid(py::module_ &m);
 void bind_partition(py::module_ &m);
+void bind_markov_chain(py::module_ &m);
 void bind_spaceex(py::module_ &m);
 void bind_lean(py::module_ &m);
 void bind_help(py::module_ &m);

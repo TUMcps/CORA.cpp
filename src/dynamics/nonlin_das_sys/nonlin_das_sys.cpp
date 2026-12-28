@@ -1,6 +1,6 @@
 // nonlin_das_sys - the constructors of the nonlinear differential-algebraic system
 //
-//           x' = f(x, y, u),   0 = g(x, y, u)
+//           x' = f(x, y, u),   0 = g(x, y, u),   z = h(x, y, u)
 //
 // The constructor calls f and g on symbolic states, algebraic variables and inputs, z = (x, y, u),
 // and differentiates the result once; the second derivatives are derived on their first use,
@@ -11,6 +11,7 @@
 //
 // Syntax:
 //           NonlinDASys sys(f, g, n, m, p);
+//           NonlinDASys sys(f, g, n, m, p, h, r);
 //
 // Inputs:
 //           f - the dynamics of the states, written on symbolic states x[0..n-1], algebraic
@@ -20,6 +21,8 @@
 //           n - the number of states
 //           m - the number of inputs
 //           p - the number of algebraic variables, and of constraints
+//           h - the output equation, written on the same variables; default: the outputs are x
+//           r - the number of outputs, at least 1
 //
 // Outputs:
 //           sys - the differential-algebraic system x' = f(x, y, u), 0 = g(x, y, u) with n states,
@@ -40,6 +43,7 @@
 
 #include "cora/dynamics/nonlin_das_sys/nonlin_das_sys.h"
 #include "cora/dynamics/dynamics/dynamics.h"
+#include "cora/dynamics/nonlinear_sys/nonlinear_sys.h"
 #include "cora/global/error.h"
 #include "cora/global/expr.h"
 #include "cora/global/settings.h"
@@ -128,6 +132,18 @@ NonlinDASys::NonlinDASys(const DaeDynamics &f, const DaeDynamics &g, int64_t n, 
     }
     // 7. the Jacobian of (f, g) over z, row-major
     jacobian_ = aux_jacobian(f_, g_, n + p + m);
+}
+
+NonlinDASys::NonlinDASys(const DaeDynamics &f, const DaeDynamics &g, int64_t n, int64_t m,
+                         int64_t p, const DaeDynamics &h, int64_t r)
+    : NonlinDASys(f, g, n, m, p) {
+    // 1. h with (x, y) as its states
+    const auto equation = [&h, n](const std::vector<Expr> &z, const std::vector<Expr> &u) {
+        const auto split = z.begin() + n;
+        return h(std::vector<Expr>(z.begin(), split), std::vector<Expr>(split, z.end()), u);
+    };
+    // 2. its derivatives
+    output_ = std::make_shared<const NonlinearSys>(equation, n + p, m, r);
 }
 
 } // namespace cora::dynamics

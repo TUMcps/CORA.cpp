@@ -24,6 +24,7 @@
 #include "cora/dynamics/dynamics/algorithms/register_algorithm.h"
 #include "cora/dynamics/dynamics/cont_dynamics.h"
 #include "cora/dynamics/nonlin_das_sys/algorithms/dae_linearization.h"
+#include "cora/dynamics/nonlin_das_sys/algorithms/dae_linearization_adaptive.h"
 #include "cora/dynamics/nonlin_das_sys/nonlin_das_sys.h"
 #include "cora/global/options_by_name.h"
 #include "dynamics/dynamics/algorithms/built_in.h"
@@ -38,6 +39,9 @@ namespace cora::dynamics::detail {
 void register_nonlin_das_sys_reach() {
     // 1. dae_linearization (the default)
     register_algorithm<alg::DaeLinearization>(&NonlinDASys::reach, "dae_linearization");
+    // 2. dae_linearization_adaptive
+    register_algorithm<alg::DaeLinearizationAdaptive>(&NonlinDASys::reach,
+                                                      "dae_linearization_adaptive");
 }
 
 } // namespace cora::dynamics::detail

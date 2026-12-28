@@ -17,6 +17,9 @@ x' = -x + y, 0 = y - x/2 - u is x' = -x/2 + u with y = x/2 + u; x' = y, 0 = y - 
 # CORA: contDynamics/@nonlinDASys/simulate.m
 # CORA: contDynamics/@nonlinDASys/steadyState.m
 # CORA: contDynamics/@contDynamics/reach.m
+# CORA: contDynamics/@nonlinDASys/linReach_adaptive.m
+# CORA: contDynamics/@nonlinDASys/outputSet.m
+# CORA: contDynamics/@nonlinDASys/reach_adaptive.m
 
 # -----------------------------------------  BEGIN CODE  ----------------------------------------- #
 
@@ -54,6 +57,22 @@ class NonlinDASys(unittest.TestCase):
             t = 0.05 * k
             exact = np.exp(-t / 2) + 0.4 * (1 - np.exp(-t / 2))
             self.assertTrue(R.time_point[k].contains(np.array([exact])), k)
+
+    def test_adaptive_reach_and_the_outputs(self):
+        # the steps cover the horizon; the output z = x y + u holds the exact one, x(t)^3
+        sys = cora.dynamics.NonlinDASys(lambda x, y, u: [-1 * x[0]], lambda x, y, u: [y[0] - x[0] ** 2],
+                                        1, h=lambda x, y, u: [x[0] * y[0]], outputs=1)
+        X0 = cora.sets.Zonotope(np.array([1.0]), np.array([[0.1]]))
+        R = sys.reach(initial_set=X0, y0_guess=np.array([1.0]), t_final=0.5,
+                      alg="dae_linearization_adaptive")
+        # the steps end at the horizon
+        self.assertTrue(sys.has_output_equation)
+        self.assertAlmostEqual(R.time[-1], 0.5)
+        self.assertTrue(R.time_point[-1].contains([np.exp(-0.5)]))
+        # the outputs, by both orders of the remainder
+        for order in (2, 3):
+            Z = sys.output_set(R, tensor_order_output=order)
+            self.assertTrue(Z.time_point[-1].contains([np.exp(-1.5)]))
 
     def test_simulate_follows_the_reduced_system(self):
         run = linear_system().simulate([1.0], [0.0], 1.0, 0.1, u=[0.2])

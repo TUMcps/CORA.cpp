@@ -134,25 +134,6 @@ Zonotope aux_error_second_order(const NonlinearSys &g, const Expansion &P, const
     return Zonotope(P.y0.zeros_like({r}), l.diag());
 }
 
-/// The error of order 3: the Hessian at the point maps the set around it; the third derivatives
-/// over the boxes.
-Zonotope aux_error_third_order(const NonlinearSys &g, const Expansion &P, const Zonotope &R,
-                               const Interval &Ix, const std::optional<Interval> &Iu) {
-    const Zonotope Z = P.Uset ? R.cart_prod(*Iu) : R;
-    const Tensor p = P.Uset ? Tensor::concat({P.p_x, P.p_u}, -1) : P.p_x;
-    Zonotope error = (Z - p).quad_map(g.hessian(P.p_x, P.u_point)) * 0.5;
-    std::optional<Interval> IUr;
-    if (Iu) {
-        IUr = Interval(Iu->inf() - P.p_u, Iu->sup() - P.p_u);
-    }
-    const std::optional<Interval> third =
-        priv_third_order_box(g, Interval(Ix.inf() - P.p_x, Ix.sup() - P.p_x), IUr, P.p_x, P.p_u);
-    if (third) {
-        error = error + *third;
-    }
-    return error;
-}
-
 /// The error: none for a linear output equation; on the zonotope R (the enclosure of the states).
 Zonotope aux_error(const NonlinearSys &g, const Expansion &P, const Zonotope &R,
                    const alg::DiscreteLinearization &alg, int64_t r) {
@@ -165,7 +146,7 @@ Zonotope aux_error(const NonlinearSys &g, const Expansion &P, const Zonotope &R,
         Iu = P.Uset->interval();
     }
     return alg.tensor_order_output == 2 ? aux_error_second_order(g, P, Ix, Iu, r)
-                                        : aux_error_third_order(g, P, R, Ix, Iu);
+                                        : priv_output_error_third_order(g, P.p_x, P.p_u, R, P.Uset);
 }
 
 

@@ -17,6 +17,7 @@
 #include "cora/sets/con_poly_zono/con_poly_zono.h"
 #include "cora/sets/cont_set/cont_set.h"
 #include "cora/sets/interval/interval.h"
+#include "cora/sets/spectra_shadow/spectra_shadow.h"
 #include "cora/sets/zonotope/zonotope.h"
 #include "global/python/bindings/bindings.h"
 
@@ -135,6 +136,7 @@ void bind_capsule(py::module_ &m) {
         .def("polytope", &Capsule::polytope, py::arg("method") = "exact", docs::Capsule_polytope)
         .def("zonotope", &Capsule::zonotope, docs::Capsule_zonotope)
         .def("con_poly_zono", &Capsule::con_poly_zono, docs::Capsule_con_poly_zono)
+        .def("spectra_shadow", &Capsule::spectra_shadow, docs::Capsule_spectra_shadow)
         .def("poly_zonotope", &Capsule::poly_zonotope, docs::Capsule_poly_zonotope);
 
 

@@ -67,6 +67,7 @@ class ConPolyZono;
 class ConZonotope;
 class PolyZonotope;
 class Polytope;
+class SpectraShadow;
 
 /// The zonotope bundle: the intersection of several zonotopes.
 class ZonoBundle : public ContSet {
@@ -115,6 +116,9 @@ class ZonoBundle : public ContSet {
 
     /// The halfspace form: the intersection of the polytopes of the members.
     Polytope polytope() const;
+
+    /// The same set as a spectrahedral shadow. Not a batch.
+    SpectraShadow spectra_shadow() const;
 
     /// The member of least volume, the product of the sums of |G| per row: an enclosure of the
     /// bundle. Not a batch.

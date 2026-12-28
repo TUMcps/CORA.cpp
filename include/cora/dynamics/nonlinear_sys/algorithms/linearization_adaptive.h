@@ -51,8 +51,9 @@
 #include <vector>
 
 namespace cora::dynamics {
+class NonlinParamSys;
 class NonlinearSys;
-}
+} // namespace cora::dynamics
 
 namespace cora::dynamics::alg {
 /// The algorithm "lin-adaptive" [Wetzlinger et al., NAHS 2022]: step size, tensor order (2 or 3)
@@ -95,6 +96,9 @@ struct LinearizationAdaptive {
     /// The steps of the algorithm on `sys` from the initial set (and the input set) of `problem`.
     /// The steps refer to `sys` and `problem`, which must outlive them.
     Steps<> start(const NonlinearSys &sys, const ReachProblem<> &problem) const;
+
+    /// The same for a system with uncertain parameters, which are further states or inputs.
+    Steps<> start(const NonlinParamSys &sys, const ReachProblem<> &problem) const;
 };
 
 } // namespace cora::dynamics::alg

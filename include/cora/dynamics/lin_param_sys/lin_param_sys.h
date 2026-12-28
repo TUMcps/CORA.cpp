@@ -44,15 +44,20 @@
 #include "cora/dynamics/dynamics/cont_dynamics.h"
 #include "cora/dynamics/dynamics/dynamics.h"
 #include "cora/dynamics/lin_param_sys/algorithms/lin_param_reach.h"
+#include "cora/dynamics/linear_sys/linear_sys.h"
+#include "cora/dynamics/trajectory/trajectory.h"
 #include "cora/global/options_by_name.h"
+#include "cora/global/rng.h"
 #include "cora/global/tensor/tensor.h"
 #include "cora/sets/interval/interval.h"
+#include "cora/sets/set.h"
 #include "cora/sets/zonotope/zonotope.h"
 
 #include <cstdint>
 #include <memory>
 #include <optional>
 #include <string_view>
+#include <utility>
 
 namespace cora::dynamics {
 
@@ -131,12 +136,40 @@ class LinParamSys : public ContDynamics {
     ParamType type() const noexcept { return type_; }
 
 
+    // Operations ----------------------------------------------------------------------------------
+
+    /// The linear system of one matrix of the set: x' = (C + sum_i p_i G_i) x + B u + c with the
+    /// parameters p (h) in [-1, 1].
+    LinearSys at(const Tensor &p) const;
+
+
+    // Simulation ----------------------------------------------------------------------------------
+
+    /// simulate from `num_samples` random points of initial_set (any set), inputs of input_set and
+    /// parameters in [-1, 1], one constant parameter vector per run.
+    Trajectory simulate_random(const ReachProblem<sets::Set> &problem, int64_t num_samples,
+                               Rng &rng) const;
+
+    /// The same from a fresh Rng(kSeed): the trajectories are the same at each call.
+    Trajectory simulate_random(const ReachProblem<sets::Set> &problem, int64_t num_samples) const;
+
+
     // Reachability --------------------------------------------------------------------------------
+
+    /// What every input v(t) in V (n) adds within one step of the algorithm.
+    sets::Zonotope error_solution(const sets::Zonotope &V, const alg::LinParamReach &alg) const;
+
 
     /// The first step from R_init for the inputs in U plus the constant u_trans (m); U should
     /// hold the origin, as reach makes it.
     LinParamStep init_reach(const sets::Zonotope &R_init, const sets::Zonotope &U,
                             const Tensor &u_trans, const alg::LinParamReach &alg) const;
+
+    /// The first step for the constant input u_const (n), whose generator i has the parameter of
+    /// generator i of A, and the inputs v(t) in U: the states over the step and at its end.
+    std::pair<sets::Zonotope, sets::Zonotope>
+    init_reach_input_dependence(const sets::Zonotope &R_init, const sets::Zonotope &U,
+                                const sets::Zonotope &u_const, const alg::LinParamReach &alg) const;
 
     /// The step after R, with its mappings.
     LinParamStep post(const LinParamStep &R, const alg::LinParamReach &alg) const;

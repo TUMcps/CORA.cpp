@@ -13,6 +13,7 @@
 
 #include "cora/dynamics/dynamics/cont_dynamics.h"
 #include "cora/sets/poly_zonotope/poly_zonotope.h"
+#include "cora/sets/prob_zonotope/prob_zonotope.h"
 #include "cora/sets/set.h"
 #include "cora/sets/zonotope/zonotope.h"
 #include "global/python/bindings/bindings.h"
@@ -147,6 +148,8 @@ void bind_problems(py::module_ &m) {
     bind_reach_set<Zonotope>(m, "ReachSet", "The reachable sets: lists of zonotopes.");
     bind_reach_set<PolyZonotope>(m, "ReachSetPolyZonotope",
                                  "The reachable sets: lists of polynomial zonotopes.");
+    bind_reach_set<ProbZonotope>(m, "ReachSetProbZonotope",
+                                 "The reachable laws: lists of probabilistic zonotopes.");
     bind_reach_set<Set>(m, "ReachSetSet", "The reachable sets of one visit of a location.");
 
 
@@ -157,6 +160,9 @@ void bind_problems(py::module_ &m) {
     bind_reach_problem<PolyZonotope>(
         m, "ReachProblemPolyZonotope",
         "What reach is asked from a polynomial zonotope, which the sets stay (CORA's params).");
+    bind_reach_problem<ProbZonotope>(
+        m, "ReachProblemProbZonotope",
+        "What reach is asked from a probabilistic zonotope (LinProbSys; CORA's params).");
     bind_reach_problem<Polytope>(
         m, "ReachProblemPolytope",
         "What reach is asked from a polytope, for an inner approximation (CORA's params).");

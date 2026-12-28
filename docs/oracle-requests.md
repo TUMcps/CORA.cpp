@@ -1541,3 +1541,61 @@ The float ops `supportFunc` take the `type` "upper" only: the tests compare the 
 | `capsule.polyZonotope` | `Capsule.polyZonotope` (the box of the capsule), bound; CORA.cpp follows it, no op to compare with | `set` | `pz` |
 | `polygon.quadMap` | `Polygon.quadMap` (`Polygon/Float/Operations/QuadMap.lean`); CORA.cpp maps its own triangulation and outlines with four halvings, so a test compares by containment | `pgon`, `Q`, `splits` | `pgon` |
 | `location.potOut` | `Location.potOut` (`HybridDynamics/Operations/LocationPotOut.lean`) | the invariant, the sets, `minInd`, `maxInd` | `sets` |
+
+## Several enclosures of one value (PR "port/classes")
+
+`Zoo` applies the operations of `Interval` and `Taylm` member by member, as CORALean's float `Zoo`
+(`src/CORALean/ContSet/Zoo/Float/Operations/`), whose members are one Taylor model and one interval; the operations of
+the members have oracle ops and bit-exact tests of their own. A zoo is `{"T": model, "I": interval}` in the encodings of
+`taylm.*` and `interval.*`.
+
+| op (proposed) | CORALean definition | request fields | reply |
+|---|---|---|---|
+| `zoo.plus`, `zoo.minus`, `zoo.times`, `zoo.rdivide` | `Zoo.plus`, `Zoo.minus`, `Zoo.times`, `Zoo.rdivide` (`Basic.lean`, `Plus.lean`) | `Z1`, `Z2` | `Z` |
+| `zoo.uminus` | `Zoo.uminus` (`Basic.lean`) | `Z` | `Z` |
+| `zoo.interval` | `Zoo.interval` (`Basic.lean`; the model by the bounds of its monomials, "taylm(int)") | `Z` | `I` |
+
+## Systems with parameters and algebraic variables (PR "port/classes")
+
+CORA.cpp's `NonlinParamSys::reach` with `alg::Linearization` runs `NonlinearSys::reach` on the system with the
+parameters as states, as CORALean's proven `NonlinParamSys.reachFloat`: its sets are checked bit for bit against the
+lifted `NonlinearSys` (`test_nonlin_param_sys_reach.cpp`), whose steps have oracle ops. An op of its own would check
+the lift too. CORALean has the adaptive reach of `NonlinDASys` over the reals only.
+
+| op (proposed) | CORALean definition | request fields | reply |
+|---|---|---|---|
+| `nonlinParamSys.reach` | `NonlinParamSys.reachFloat` (`ContDynamics/NonlinParamSys/Operations/ReachFloat.lean`) | those of `nonlinearSys.reach`, the dynamics over `x`, `u`, `p`, and `P` (a zonotope) | those of `nonlinearSys.reach` |
+| `nonlinParamSys.linearize` | `NonlinParamSys.linearizeFloat` (`LinearizeFloat.lean`) | the dynamics, `R`, `U`, `P`, `timeStep` | the point, the value and the Jacobians |
+| `nonlinDASys.outputSet` | `NonlinDASys.OutputFloatModel.outputSetLinearFloat` (`OutputSetLinearFloat.lean`) | the output equation, `R`, `R_y`, `U` | `Y` |
+
+## Linear systems with white noise (PR "port/classes")
+
+| op (proposed) | CORALean definition | request fields | reply |
+|---|---|---|---|
+| `linProbSys.noiseCovariance` | `noiseCovariance` (real layer; `noiseCovariance_add` and `LinProbSys.post_cov` prove the recursion that CORA.cpp's `reach` uses): a float definition with a proven bound of its error is wanted | `A`, `C`, `t` | `Sigma` |
+
+## Markov chains (PR "port/classes")
+
+| op (proposed) | CORALean definition | request fields | reply |
+|---|---|---|---|
+| `markovChain.convertTransitionMatrix` | `MarkovChain.convertTransitionMatrix` (over the reals; a float form is wanted) | the matrices per input, `gamma` | `T`, `OT`, `projMat`, `GammaFull` |
+| `markovChain.stretch` | `MarkovChain.stretch` (over the reals; a float form is wanted) | `T`, `OT`, `factor` | `T`, `OT` |
+
+## Guard intersections without an intersection (PR "port/classes")
+
+| op (proposed) | CORALean definition | request fields | reply |
+|---|---|---|---|
+| `location.guardIntersectHyperplaneMap` | `Location.guardIntersectHyperplaneMapFloat` (proved outer) | `A`, `U`, the normal, `d`, `R0`, `tmax`, `taylorTerms`, `guardOrder`, `zonotopeOrder`, `p` | the zonotope or none |
+| `location.guardIntersectPancake` | `NonlinearSys.WithSteps.guardIntersectPancake` (over the reals; a float form is wanted) | the flow, `R0`, the guard, the step sizes | the sets |
+
+## Spectrahedral shadows (PR "port/classes")
+
+`SpectraShadow` follows CORALean's float layer (`src/CORALean/ContSet/SpectraShadow/Float/Operations/`) without
+the error box, block by block; a set is `A` (`m + 1` matrices), `c`, `G` and the box `I_error`.
+
+| op (proposed) | CORALean definition | request fields | reply |
+|---|---|---|---|
+| `spectraShadow.plus`, `.inter`, `.cartProd`, `.convHull`, `.or` | `SpectraShadow.plus`, `.inter`, `.cartProd`, `.convHull_`, `.or` | `S1`, `S2` | `S` |
+| `spectraShadow.mtimes`, `.project` | `SpectraShadow.mtimes`, `.project` | `S`, `M` or `dims` | `S` |
+| `spectraShadow.generateESumRep` | `SpectraShadow.generateESumRep` | `S` | `B`, `C` |
+| `zonotope.spectraShadow`, `conZonotope.spectraShadow`, `polytope.spectraShadow`, `ellipsoid.spectraShadow`, `capsule.spectraShadow`, `interval.spectraShadow`, `zonoBundle.spectraShadow` | the definitions of these names in `ContSet/Conversion/Float/Operations/` | the set | `S` |

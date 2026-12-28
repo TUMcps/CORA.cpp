@@ -21,6 +21,7 @@
 #include "cora/sets/interval/interval.h"
 #include "cora/sets/poly_zonotope/poly_zonotope.h"
 #include "cora/sets/polytope/polytope.h"
+#include "cora/sets/spectra_shadow/spectra_shadow.h"
 #include "cora/sets/zono_bundle/zono_bundle.h"
 #include "cora/sets/zonotope/zonotope.h"
 #include "global/python/bindings/bindings.h"
@@ -399,6 +400,7 @@ void bind_zonotope(py::module_ &m) {
 
     cls.def("capsule", &Zonotope::capsule, docs::Zonotope_capsule)
         .def("con_poly_zono", &Zonotope::con_poly_zono, docs::Zonotope_con_poly_zono)
+        .def("spectra_shadow", &Zonotope::spectra_shadow, docs::Zonotope_spectra_shadow)
         .def("ellipsoid", &Zonotope::ellipsoid, py::arg("method") = "outer:norm_bnd",
              docs::Zonotope_ellipsoid)
         .def("poly_zonotope", &Zonotope::poly_zonotope, docs::Zonotope_poly_zonotope)
