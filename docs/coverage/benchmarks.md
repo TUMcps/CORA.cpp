@@ -22,8 +22,8 @@ The lines of `src/` and `include/` that the instances of a category execute (a l
 
 | category | instances | counted lines | certified | of it `rounded` | proven, not run | open miss | property | ported | untested | todo | suggestions | left out |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
-| AFF | 51 | 7097 | 6742 | 6742 | 36 | 29 | 217 | 73 | 0 | 0 | 437 | 291 |
-| NLN | 12 | 7042 | 6756 | 6756 | 17 | 37 | 158 | 74 | 0 | 0 | 208 | 395 |
+| AFF | 51 | 7097 | 6772 | 6759 | 36 | 29 | 204 | 56 | 0 | 0 | 437 | 291 |
+| NLN | 12 | 7042 | 6786 | 6773 | 17 | 37 | 145 | 57 | 0 | 0 | 208 | 395 |
 | AINNCS | 26 | 3566 | 3468 | 3468 | 4 | 12 | 82 | 0 | 0 | 0 | 227 | 376 |
 | VNN-COMP | 79 | 4044 | 3915 | 3915 | 7 | 63 | 55 | 4 | 0 | 0 | 412 | 101 |
 
@@ -445,7 +445,7 @@ No CORA function of their own (`coracpp-algorithms.json`, [coracpp-algorithms.md
 - `coracpp/global/directed_rounding` (oracle): 38 instances
 - `coracpp/global/exact_time` (oracle): 72 instances
 - `coracpp/global/float_primitives` (oracle): 81 instances
-- `coracpp/global/horizon_step` (ported): 36 instances
+- `coracpp/global/horizon_step` (oracle): 36 instances
 - `coracpp/global/linprog` (oracle): 35 instances
 - `coracpp/global/linprog_certify` (oracle): 35 instances
 - `coracpp/global/linprog_simplex` (property): 35 instances
@@ -456,7 +456,7 @@ No CORA function of their own (`coracpp-algorithms.json`, [coracpp-algorithms.md
 - `coracpp/global/trajectory` (oracle): 19 instances
 - `coracpp/global/trajectory_data` (property): 19 instances
 - `coracpp/global/verify_time` (oracle): 14 instances
-- `coracpp/global/within_tol` (property): 11 instances
+- `coracpp/global/within_tol` (oracle): 11 instances
 - `coracpp/hybridAutomaton/reach_sound` (oracle): 25 instances
 - `coracpp/hybridAutomaton/regions` (property): 25 instances
 - `coracpp/levelSet/functions` (oracle): 3 instances

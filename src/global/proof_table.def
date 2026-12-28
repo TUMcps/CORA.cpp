@@ -36,7 +36,7 @@
 #define PROOF_ALGORITHM(...)
 #endif
 
-PROOF_COMMIT("312d68604ccb5b7630ee1fd73440c625d0c6943f")
+PROOF_COMMIT("68010eb551248084ffb224c8a9cbbff19d1368e8")
 
 // the oracle operations: name, status, reason, theorems, what a proven one is restricted to
 PROOF_OP(
@@ -277,6 +277,12 @@ PROOF_OP(
     "",
     "CORALean.Float.ConZonotope.convexHull_subset_linComb",
     "")
+PROOF_OP(
+    "conZonotope.cubMapMerged",
+    proven,
+    "",
+    "CORALean.Float.ConZonotope.cubMapMerged_outer",
+    "")
 PROOF_OP("conZonotope.cut", proven, "", "CORALean.Float.cutFloat_outer", "")
 PROOF_OP(
     "conZonotope.dim",
@@ -290,6 +296,12 @@ PROOF_OP(
     proven,
     "",
     "CORALean.Float.ConZonotope.empty_exact;CORALean.Float.ConZonotope.excessHPolytope_sound",
+    "")
+PROOF_OP(
+    "conZonotope.encloseShared",
+    proven,
+    "",
+    "CORALean.Float.ConZonotope.encloseShared_outer",
     "")
 PROOF_OP(
     "conZonotope.factorPrograms",
@@ -351,6 +363,7 @@ PROOF_OP(
 PROOF_OP("conZonotope.origin", proven, "", "CORALean.Float.ConZonotope.origin_exact", "")
 PROOF_OP("conZonotope.plus", proven, "", "CORALean.Float.ConZonotope.plus_outer", "")
 PROOF_OP("conZonotope.project", proven, "", "CORALean.Float.ConZonotope.project_outer", "")
+PROOF_OP("conZonotope.quadMapTri", proven, "", "CORALean.Float.ConZonotope.quadMapTri_outer", "")
 PROOF_OP(
     "conZonotope.reduce",
     proven,
@@ -766,12 +779,7 @@ PROOF_OP(
     "support function of R^n",
     "",
     "")
-PROOF_OP(
-    "fullspace.vertices",
-    unproven,
-    "the corners are computed inline in the handler; no theorem",
-    "",
-    "")
+PROOF_OP("fullspace.vertices", proven, "", "CORALean.Real.Fullspace.vertices_eq_vertexIsTop", "")
 PROOF_OP("fullspace.volume", proven, "", "CORALean.Real.Fullspace.volume_eq", "")
 PROOF_OP("global.drawIds", proven, "", "CORALean.Float.PolyZonotope.drawIds_fresh", "")
 PROOF_OP(
@@ -813,6 +821,7 @@ PROOF_OP(
     "hasDerivAt",
     "")
 PROOF_OP("global.exprSubstitute", proven, "", "CORALean.ExprData.eval_substituteFloat", "")
+PROOF_OP("global.horizonStep", proven, "", "CORALean.Reach.horizonStep_covers", "")
 PROOF_OP("global.linprog", proven, "", "CORALean.LinProg.certify_sound", "")
 PROOF_OP("global.linprogScale", proven, "", "CORALean.LinProg.scaleRows_feasible", "")
 PROOF_OP(
@@ -841,6 +850,15 @@ PROOF_OP(
     "",
     "")
 PROOF_OP("global.vertexTensor", proven, "", "CORALean.vertexTensor_exact", "")
+PROOF_OP(
+    "global.withinTol",
+    conditional,
+    "a certificate of the kind `reals` only: `Float.withinTolQuot`, CORA.cpp's three tests, "
+    "generic in the scalar: at the reals it answers true exactly if the numbers are within tol "
+    "absolutely or relative to the smaller magnitude, or equal. The difference and the "
+    "quotient at round-to-nearest are not covered",
+    "",
+    "")
 PROOF_OP("hybridAutomaton.reach", proven, "", "CORALean.HybridAutomaton.reachQueueFloat_outer", "")
 PROOF_OP(
     "hybridAutomaton.reachSound",
@@ -911,6 +929,14 @@ PROOF_OP(
 PROOF_OP("interval.conZonotope", proven, "", "CORALean.Float.Interval.conZonotope_contains", "")
 PROOF_OP("interval.contains", proven, "", "CORALean.Float.step_containsBox_sound", "")
 PROOF_OP("interval.convHull", proven, "", "CORALean.Float.Interval.convHull_outer", "")
+PROOF_OP(
+    "interval.cosExtrema",
+    conditional,
+    "a certificate of the kind `reals` only: `Float.Interval.cosExtrema`, CORA.cpp's formula, "
+    "generic in the scalar: at the reals the box holds every cosine of the points. The "
+    "machine's cosine, ceiling and sums at round-to-nearest are not covered",
+    "",
+    "")
 PROOF_OP("interval.cosh", proven, "", "CORALean.Float.Interval.cosh_outer", "")
 PROOF_OP("interval.ctranspose", proven, "", "CORALean.Float.Interval.ctranspose_exact", "")
 PROOF_OP(
@@ -1052,6 +1078,14 @@ PROOF_OP(
     "")
 PROOF_OP("interval.round", proven, "", "CORALean.Float.Interval.round_outer", "")
 PROOF_OP("interval.signCora", proven, "", "CORALean.Float.Interval.signCora_outer", "")
+PROOF_OP(
+    "interval.sinExtrema",
+    conditional,
+    "a certificate of the kind `reals` only: `Float.Interval.sinExtrema`, CORA.cpp's formula, "
+    "generic in the scalar: at the reals the box holds every sine of the points. The machine's "
+    "cosine, ceiling and sums at round-to-nearest are not covered",
+    "",
+    "")
 PROOF_OP("interval.sinh", proven, "", "CORALean.Float.Interval.sinh_outer", "")
 PROOF_OP("interval.split", proven, "", "CORALean.Float.Interval.splitAt_cover", "")
 PROOF_OP("interval.sqrtCora", proven, "", "CORALean.Float.Interval.sqrtCora_outer", "")
@@ -1104,6 +1138,32 @@ PROOF_OP(
     "CORALean.Float.MatExp.dependentTerms_outer",
     "")
 PROOF_OP("intervalMatrix.exactSquare", proven, "", "CORALean.Float.Interval.exactSquare_outer", "")
+PROOF_OP(
+    "intervalMatrix.expmDependent",
+    proven,
+    "",
+    "CORALean.Float.MatExp.expIntervalDependent_outer",
+    "")
+PROOF_OP(
+    "intervalMatrix.expmIndMixedSum",
+    proven,
+    "",
+    "CORALean.Float.MatExp.expIntervalIndependentMixed_outer",
+    "")
+PROOF_OP(
+    "intervalMatrix.expmMixedSum",
+    proven,
+    "",
+    "CORALean.Float.MatExp.expIntervalMixed_outer",
+    "")
+PROOF_OP(
+    "intervalMatrix.expmSeries",
+    proven,
+    "",
+    "CORALean.Float.MatExp.expIntervalTaylorSeries_outer;CORALean.Float.MatExp."
+    "expIntervalHorner_outer;CORALean.Float.MatExp.expIntervalScaling_outer",
+    "")
+PROOF_OP("intervalMatrix.expmSum", proven, "", "CORALean.Float.MatExp.expIntervalSum_outer", "")
 PROOF_OP(
     "intervalMatrix.exponentialRemainder",
     proven,
@@ -1648,12 +1708,19 @@ PROOF_OP(
     "",
     "")
 PROOF_OP(
+    "matZonotope.expmIndMixedSum",
+    proven,
+    "",
+    "CORALean.Float.MatExp.expMatZonoIndependentMixed_outer",
+    "")
+PROOF_OP(
     "matZonotope.expmOneParamSeries",
     unproven,
     "no theorem about `MatExp.expmOneParamSeriesFloat`; served at nearest only "
     "(requireUnguaranteed)",
     "",
     "")
+PROOF_OP("matZonotope.expmSum", proven, "", "CORALean.Float.MatExp.expMatZonoSum_outer", "")
 PROOF_OP(
     "matZonotope.intervalMatrix",
     proven,
@@ -1781,12 +1848,10 @@ PROOF_OP(
     "cases another one that accepts it can be reported")
 PROOF_OP(
     "neuralNetwork.computeFGSMAttack",
-    conditional,
-    "`Float.IntervalChain.fgsmAttack_outer` assumes `c.Encloses r` and `r.IsSmooth`: the "
-    "oracle builds the chain with its private activation boxes (`aux_chain`, `aux_reluBox`, "
-    "`aux_reluSlope`); the theorem assumes `c.Encloses r`, whose `act` case needs "
-    "`EnclosesScalar` for those boxes, which no proof gives",
+    proven,
     "",
+    "CORALean.Float.IntervalChain.fgsmAttack_backprop;CORALean.Float.IntervalChain."
+    "ofReluLayers_encloses",
     "")
 PROOF_OP(
     "neuralNetwork.computeReducedNetwork",
@@ -1859,12 +1924,10 @@ PROOF_OP(
     "")
 PROOF_OP(
     "neuralNetwork.getInputNeuronOrder",
-    conditional,
-    "`Float.IntervalChain.getInputNeuronOrder_eq` assumes `c.Encloses r` and `r.IsSmooth`: the "
-    "oracle builds the chain with its private activation boxes (`aux_chain`, `aux_reluBox`, "
-    "`aux_reluSlope`); the theorem assumes `c.Encloses r`, whose `act` case needs "
-    "`EnclosesScalar` for those boxes, which no proof gives",
+    proven,
     "",
+    "CORALean.Float.IntervalChain.getInputNeuronOrder_backprop;CORALean.Float.IntervalChain."
+    "ofReluLayers_encloses",
     "")
 PROOF_OP(
     "neuralNetwork.getNumNeurons",
@@ -1906,11 +1969,9 @@ PROOF_OP(
     "")
 PROOF_OP(
     "neuralNetwork.normalForm",
-    conditional,
-    "`Float.WeightNetwork.normalForm_encloses` assumes `N.Encloses N'`; `WeightLayer.Encloses` "
-    "needs `EnclosesScalar` for the activations the oracle's `aux_build` makes, which no lemma "
-    "discharges",
+    proven,
     "",
+    "CORALean.Float.WeightNetwork.normalForm_encloses",
     "")
 PROOF_OP(
     "neuralNetwork.prepareForZonoBatchEval",
@@ -1986,9 +2047,10 @@ PROOF_OP(
     "")
 PROOF_OP(
     "neuralNetwork.verifyPgd",
-    unproven,
-    "no theorem about `Float.SetBasedNet.verifyPgd`; served at nearest only "
-    "(requireUnguaranteed)",
+    conditional,
+    "a certificate of the kind `reals` only: every counterexample found passed the confirm "
+    "check: at the reals it lies in an input box, its output is the network's and meets a row "
+    "system of that case",
     "",
     "")
 PROOF_OP(
@@ -2961,9 +3023,9 @@ PROOF_OP(
     "")
 PROOF_OP(
     "stl.assignIdentifiers",
-    unproven,
-    "only `assignIdentifiers_toReal` (commutes with the real definition) and a membership fact;"
-    " no theorem says what the numbering satisfies",
+    conditional,
+    "a certificate of the kind `reals` only: at the reals, two traces on which every numbered "
+    "part agrees satisfy the formula at the same times",
     "",
     "")
 PROOF_OP("stl.combineNext", proven, "", "CORALean.STL.Tree.combineNextFloat_toReal", "")
@@ -2982,9 +3044,9 @@ PROOF_OP(
     "")
 PROOF_OP(
     "stl.convert2set",
-    unproven,
-    "served at nearest only: the coefficients are rounded to nearest (refused at guaranteed "
-    "dtypes; no theorem)",
+    conditional,
+    "a certificate of the kind `reals` only: at the reals, every state satisfying the linear "
+    "predicate lies in the polytope",
     "",
     "")
 PROOF_OP(
@@ -3634,9 +3696,9 @@ PROOF_OP(
     "")
 PROOF_OP(
     "zonotope.reduceUnderApproxSum",
-    unproven,
-    "no theorem about `Float.Zonotope.reduceUnderApproxSumCora`; served at nearest only "
-    "(requireUnguaranteed)",
+    conditional,
+    "a certificate of the kind `reals` only: the generators summed with the signs of their "
+    "first entries: at the reals the result lies in the input",
     "",
     "")
 PROOF_OP(
@@ -4128,6 +4190,7 @@ PROOF_ROW("contSet/capsule/lift_", "", "capsule.lift", "")
 PROOF_ROW("contSet/capsule/mtimes", "", "capsule.mtimes", "")
 PROOF_ROW("contSet/capsule/origin", "", "capsule.origin", "")
 PROOF_ROW("contSet/capsule/plus", "", "capsule.plus", "")
+PROOF_ROW("contSet/capsule/polyZonotope", "", "interval.polyZonotope", "")
 PROOF_ROW("contSet/capsule/polytope", "", "capsule.polytope", "")
 PROOF_ROW("contSet/capsule/project", "", "capsule.project", "")
 PROOF_ROW("contSet/capsule/radius", "", "capsule.radius", "")
@@ -4281,8 +4344,10 @@ PROOF_ROW(
     "the hull of two sets by the method exact (Raghuraman and Koeln), the bounds of the scaled "
     "factors as slack rows here and as inequalities there; not exact:Kochdumper, not a list of "
     "sets")
+PROOF_ROW("contSet/conZonotope/cubMap", "", "conZonotope.cubMapMerged", "")
 PROOF_ROW("contSet/conZonotope/dim", "", "conZonotope.dim", "")
 PROOF_ROW("contSet/conZonotope/empty", "", "conZonotope.empty", "")
+PROOF_ROW("contSet/conZonotope/enclose", "", "conZonotope.encloseShared", "")
 PROOF_ROW("contSet/conZonotope/intersectStrip", "", "conZonotope.intersectStrip", "")
 PROOF_ROW(
     "contSet/conZonotope/interval",
@@ -4313,6 +4378,7 @@ PROOF_ROW(
     "conZonotope.rescaleIter global.linprog",
     "")
 PROOF_ROW("contSet/conZonotope/project", "", "conZonotope.project", "")
+PROOF_ROW("contSet/conZonotope/quadMap", "", "conZonotope.quadMapTri", "")
 PROOF_ROW("contSet/conZonotope/reduce", "", "conZonotope.reduce", "")
 PROOF_ROW("contSet/conZonotope/representsa_", "", "conZonotope.representsa", "")
 PROOF_ROW("contSet/conZonotope/rescale", "", "conZonotope.rescale conZonotope.rescaleIter", "")
@@ -4628,6 +4694,7 @@ PROOF_ROW(
     "without directions; shape matrices that CORALean's Cholesky check certifies, or zero ones "
     "(a matrix with nonzero entries below the machine precision counts as zero in CORA.cpp)")
 PROOF_ROW("contSet/ellipsoid/polyZonotope", "", "ellipsoid.polyZonotope", "")
+PROOF_ROW("contSet/ellipsoid/priv_plusEllipsoid", "", "ellipsoid.plus", "")
 PROOF_ROW("contSet/ellipsoid/project", "", "ellipsoid.project", "")
 PROOF_ROW("contSet/ellipsoid/reduce", "", "ellipsoid.reduce", "")
 PROOF_ROW("contSet/ellipsoid/representsa_", "", "ellipsoid.representsa", "")
@@ -4736,6 +4803,7 @@ PROOF_ROW(
 PROOF_ROW("contSet/interval/conZonotope", "", "interval.conZonotope zonotope.conZonotope", "")
 PROOF_ROW("contSet/interval/contains_", "", "interval.contains polytope.contains", "")
 PROOF_ROW("contSet/interval/convHull_", "", "interval.convHull", "")
+PROOF_ROW("contSet/interval/cos", "", "interval.cosExtrema interval.sinExtrema", "")
 PROOF_ROW("contSet/interval/cosh", "", "interval.cosh", "")
 PROOF_ROW("contSet/interval/ctranspose", "", "interval.ctranspose", "")
 PROOF_ROW("contSet/interval/diag", "", "interval.diag", "")
@@ -4794,6 +4862,7 @@ PROOF_ROW("contSet/interval/reduce", "", "interval.reduce", "")
 PROOF_ROW("contSet/interval/representsa_", "", "interval.representsa", "")
 PROOF_ROW("contSet/interval/round", "", "interval.round", "")
 PROOF_ROW("contSet/interval/sign", "", "interval.signCora", "")
+PROOF_ROW("contSet/interval/sin", "", "interval.cosExtrema interval.sinExtrema", "")
 PROOF_ROW("contSet/interval/sinh", "", "interval.sinh", "")
 PROOF_ROW(
     "contSet/interval/spectraShadow",
@@ -4887,6 +4956,7 @@ PROOF_ROW(
     "",
     "nonlinearSys.linReachPolyAdaptivePass nonlinearSys.reachPolyAdaptive",
     "")
+PROOF_ROW("contSet/polyZonotope/priv_removeZeroExponents", "", "polyZonotope.compact", "")
 PROOF_ROW("contSet/polyZonotope/project", "", "polyZonotope.project", "")
 PROOF_ROW("contSet/polyZonotope/quadMap", "", "polyZonotope.quadMap", "")
 PROOF_ROW("contSet/polyZonotope/reduce", "", "polyZonotope.reduce", "")
@@ -5004,6 +5074,7 @@ PROOF_ROW(
     "relative to the vertices: those of a vertex form; the vertices of a halfspace form are "
     "computed without a certificate")
 PROOF_ROW("contSet/polytope/polytope", "", "interval.polytope", "")
+PROOF_ROW("contSet/polytope/priv_cartProd", "", "polytope.cartProd", "")
 PROOF_ROW("contSet/polytope/priv_compact_2D", "", "polytope.keepRows", "")
 PROOF_ROW("contSet/polytope/priv_compact_nD", "", "polytope.keepRows", "")
 PROOF_ROW(
@@ -5029,11 +5100,14 @@ PROOF_ROW(
     "the feasible point is the solver's raw answer (`chebyshevCenterFloat`, no theorem)",
     "conZonotope.factorPrograms polytope.boxPrograms polytope.programs",
     "")
+PROOF_ROW("contSet/polytope/priv_minkDiff", "", "polytope.minkDiffCora", "")
 PROOF_ROW(
     "contSet/polytope/priv_normalizeConstraints",
     "",
-    "polytope.compactRows:normalizeOffsets polytope.compactRows:normalizeRows",
+    "polytope.compactRows:normalizeOffsets polytope.compactRows:normalizeRows polytope."
+    "normalizeConstraints",
     "")
+PROOF_ROW("contSet/polytope/priv_plus_minus_vector", "", "polytope.plus", "")
 PROOF_ROW(
     "contSet/polytope/priv_representsa_emptySet",
     "",
@@ -5300,7 +5374,11 @@ PROOF_ROW("contSet/zonotope/projectHighDim_", "", "zonotope.projectHighDim", "")
 PROOF_ROW("contSet/zonotope/quadMap", "", "zonotope.quadMap zonotope.quadMapTri", "")
 PROOF_ROW("contSet/zonotope/radius", "", "zonotope.radiusCora", "")
 PROOF_ROW("contSet/zonotope/reduce", "", "zonotope.reduce", "")
-PROOF_ROW("contSet/zonotope/reduceUnderApprox", "", "zonotope.reduceUnderApproxSum", "")
+PROOF_ROW(
+    "contSet/zonotope/reduceUnderApprox",
+    "",
+    "zonotope.reduceUnderApproxSum",
+    "the method 'sum', the only one CORA.cpp's proven path runs")
 PROOF_ROW("contSet/zonotope/representsa_", "", "zonotope.representsa", "")
 PROOF_ROW("contSet/zonotope/rotate", "", "zonotope.rotate", "")
 PROOF_ROW("contSet/zonotope/simplex", "", "zonotope.simplex", "")
@@ -5454,6 +5532,7 @@ PROOF_ROW("coracpp/expr/substitute", "", "global.exprSubstitute", "")
 PROOF_ROW("coracpp/global/directed_rounding", "", "floatPrimitives.directed", "")
 PROOF_ROW("coracpp/global/exact_time", "", "global.exactTime", "")
 PROOF_ROW("coracpp/global/float_primitives", "", "floatPrimitives.calls", "")
+PROOF_ROW("coracpp/global/horizon_step", "", "global.horizonStep", "")
 PROOF_ROW(
     "coracpp/global/linprog",
     "",
@@ -5484,6 +5563,7 @@ PROOF_ROW(
     "rests on it")
 PROOF_ROW("coracpp/global/trajectory_data", "", "global.trajectory:uniform", "")
 PROOF_ROW("coracpp/global/verify_time", "", "global.timeSetdiff", "")
+PROOF_ROW("coracpp/global/within_tol", "", "global.withinTol", "")
 PROOF_ROW(
     "coracpp/hybridAutomaton/reach_sound",
     "",
@@ -6035,7 +6115,11 @@ PROOF_ROW(
 PROOF_ROW("nn/neuralNetwork/calcSensitivity", "", "neuralNetwork.sensitivity", "")
 PROOF_ROW("nn/neuralNetwork/castWeights", "", "neuralNetwork.castWeights", "")
 PROOF_ROW("nn/neuralNetwork/computeFGSMAttack", "", "neuralNetwork.computeFGSMAttack", "")
-PROOF_ROW("nn/neuralNetwork/computePGDAttack", "", "neuralNetwork.verifyPgd", "")
+PROOF_ROW(
+    "nn/neuralNetwork/computePGDAttack",
+    "",
+    "neuralNetwork.verifyPgd",
+    "a counterexample found is one; finding none proves nothing")
 PROOF_ROW("nn/neuralNetwork/computeReducedNetwork", "", "neuralNetwork.computeReducedNetwork", "")
 PROOF_ROW(
     "nn/neuralNetwork/evaluate",
@@ -6083,6 +6167,27 @@ PROOF_ROW("others/intervalMatrix/contains", "", "intervalMatrix.contains", "")
 PROOF_ROW("others/intervalMatrix/dependentTerms", "", "intervalMatrix.dependentTerms", "")
 PROOF_ROW("others/intervalMatrix/exactSquare", "", "intervalMatrix.exactSquare", "")
 PROOF_ROW(
+    "others/intervalMatrix/expm",
+    "",
+    "intervalMatrix.expmDependent intervalMatrix.expmIndMixedSum intervalMatrix.expmMixedSum "
+    "intervalMatrix.expmSeries intervalMatrix.expmSum",
+    "")
+PROOF_ROW(
+    "others/intervalMatrix/expmDifferentAlgorithms",
+    "",
+    "intervalMatrix.expmDependent intervalMatrix.expmIndMixedSum intervalMatrix.expmMixedSum "
+    "intervalMatrix.expmSeries intervalMatrix.expmSum",
+    "")
+PROOF_ROW("others/intervalMatrix/expmInd", "", "intervalMatrix.expmIndMixedSum", "")
+PROOF_ROW("others/intervalMatrix/expmIndMixed", "", "intervalMatrix.expmIndMixedSum", "")
+PROOF_ROW("others/intervalMatrix/expmMixed", "", "intervalMatrix.expmMixedSum", "")
+PROOF_ROW(
+    "others/intervalMatrix/expmTaylorHornerScaling",
+    "",
+    "intervalMatrix.expmDependent intervalMatrix.expmIndMixedSum intervalMatrix.expmMixedSum "
+    "intervalMatrix.expmSeries intervalMatrix.expmSum",
+    "")
+PROOF_ROW(
     "others/intervalMatrix/exponentialRemainder",
     "",
     "intervalMatrix.exponentialRemainder",
@@ -6102,6 +6207,30 @@ PROOF_ROW("others/intervalMatrix/mtimes", "", "intervalMatrix.mtimes", "")
 PROOF_ROW("others/intervalMatrix/norm", "", "intervalMatrix.norm", "")
 PROOF_ROW("others/intervalMatrix/plus", "", "intervalMatrix.plus", "")
 PROOF_ROW("others/intervalMatrix/powers", "", "intervalMatrix.powers", "")
+PROOF_ROW(
+    "others/intervalMatrix/priv_hornerTaylorSeries",
+    "",
+    "intervalMatrix.expmDependent intervalMatrix.expmIndMixedSum intervalMatrix.expmMixedSum "
+    "intervalMatrix.expmSeries intervalMatrix.expmSum",
+    "")
+PROOF_ROW(
+    "others/intervalMatrix/priv_intervalMatrixRemainder",
+    "",
+    "intervalMatrix.expmDependent intervalMatrix.expmIndMixedSum intervalMatrix.expmMixedSum "
+    "intervalMatrix.expmSeries intervalMatrix.expmSum",
+    "")
+PROOF_ROW(
+    "others/intervalMatrix/priv_scalingSquaringHornerTaylorSeries",
+    "",
+    "intervalMatrix.expmDependent intervalMatrix.expmIndMixedSum intervalMatrix.expmMixedSum "
+    "intervalMatrix.expmSeries intervalMatrix.expmSum",
+    "")
+PROOF_ROW(
+    "others/intervalMatrix/priv_taylorSeries",
+    "",
+    "intervalMatrix.expmDependent intervalMatrix.expmIndMixedSum intervalMatrix.expmMixedSum "
+    "intervalMatrix.expmSeries intervalMatrix.expmSum",
+    "")
 PROOF_ROW("others/intervalMatrix/rad", "", "intervalMatrix.rad", "")
 PROOF_ROW("others/intervalMatrix/representsa", "", "intervalMatrix.representsa", "")
 PROOF_ROW("others/intervalMatrix/supremum", "", "intervalMatrix.supremum", "")
@@ -6135,6 +6264,9 @@ PROOF_ROW(
     "")
 PROOF_ROW("others/matZonotope/center", "", "matZonotope.center", "")
 PROOF_ROW("others/matZonotope/contains", "", "zonotope.containsBox zonotope.containsFacets", "")
+PROOF_ROW("others/matZonotope/expm", "", "matZonotope.expmIndMixedSum matZonotope.expmSum", "")
+PROOF_ROW("others/matZonotope/expmInd", "", "matZonotope.expmIndMixedSum", "")
+PROOF_ROW("others/matZonotope/expmIndMixed", "", "matZonotope.expmIndMixedSum", "")
 PROOF_ROW(
     "others/matZonotope/expmOneParam",
     "",
